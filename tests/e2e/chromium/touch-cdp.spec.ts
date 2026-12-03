@@ -121,8 +121,9 @@ test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', 
 
     await touch.start([{ x: b.x, y: b.y, id: 3 }]);
     await expect.poll(async () => (await snap(page)).input.action2Held).toBe(true);
+    await touch.move([{ x: b.x + 3, y: b.y + 3, id: 3 }]); // Capture wird erst beim nächsten Zeigerereignis wirksam
     await page.getByTestId('action2').evaluate((el) => el.releasePointerCapture((window as unknown as { __pid: number }).__pid));
-    await touch.move([{ x: b.x + 1, y: b.y, id: 3 }]); // nächstes Zeigerereignis verarbeitet die Aufhebung
+    await touch.move([{ x: b.x + 6, y: b.y + 6, id: 3 }]); // nächstes Zeigerereignis verarbeitet die Aufhebung
     await expect.poll(async () => (await snap(page)).input.action2Held).toBe(false);
   });
 
