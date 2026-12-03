@@ -15,6 +15,8 @@ const run = (over: Record<string, unknown> = {}) => ({
   event: 'push',
   status: 'completed',
   conclusion: 'success',
+  run_started_at: '2026-01-01T10:00:00Z',
+  run_attempt: 1,
   ...over,
 });
 const allGreen = (id = 10) => ({ [id]: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: 'success' })) });
@@ -42,29 +44,83 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
     expect(failed.reasons.join()).toContain('failure');
   });
 
-  it('verweigert, wenn ein Pflicht-Job rot ist oder fehlt – insbesondere die E2E-Tests', () => {
-    const e2e = REQUIRED_JOBS.find((n: string) => n.startsWith('Browser-Tests (Playwright, Chromium)'))!;
-    const red = { 10: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: name === e2e ? 'failure' : 'success' })) };
-    const r1 = evaluateGate([run()], red, target);
-    expect(r1.ok).toBe(false);
-    expect(r1.reasons.join()).toContain(e2e);
-
-    const missing = { 10: (REQUIRED_JOBS as string[]).filter((n) => n !== e2e).map((name) => ({ name, conclusion: 'success' })) };
-    expect(evaluateGate([run()], missing, target).ok).toBe(false);
-    const skipped = { 10: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: name === e2e ? 'skipped' : 'success' })) };
-    expect(evaluateGate([run()], skipped, target).ok).toBe(false);
+  it('verweigert, wenn ein Pflicht-Job rot ist, fehlt, übersprungen oder abgebrochen wurde', () => {
+    for (const name of REQUIRED_JOBS as string[]) {
+      const withJob = (conclusion: string | null) => ({
+        10: (REQUIRED_JOBS as string[]).map((n) => ({ name: n, conclusion: n === name ? conclusion : 'success' })),
+      });
+      for (const c of ['failure', 'skipped', 'cancelled', null]) {
+        const r = evaluateGate([run()], withJob(c), target);
+        expect(r.ok, `${name}: ${c}`).toBe(false);
+        expect(r.reasons.join()).toContain(name);
+      }
+      const missing = { 10: (REQUIRED_JOBS as string[]).filter((n) => n !== name).map((n) => ({ name: n, conclusion: 'success' })) };
+      const r = evaluateGate([run()], missing, target);
+      expect(r.ok, `${name}: fehlt`).toBe(false);
+      expect(r.reasons.join()).toContain(name);
+    }
   });
 
-  it('der jüngste Lauf entscheidet: früher grün, später rot → verweigert; früher rot, später grün (Re-Run) → erlaubt', () => {
-    const red = { 11: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: 'failure' })) };
-    const jobs = { ...allGreen(10), ...red };
-    expect(evaluateGate([run({ id: 10 }), run({ id: 11, conclusion: 'failure' })], jobs, target).ok).toBe(false);
-    const jobs2 = { ...allGreen(11), 10: red[11] };
-    expect(evaluateGate([run({ id: 10, conclusion: 'failure' }), run({ id: 11 })], jobs2, target).ok).toBe(true);
+  it('WebKit und Audit sind Pflicht-Jobs (tatsächliche Job-Namen aus ci.yml)', () => {
+    expect(REQUIRED_JOBS).toContain('Browser-Tests (Playwright, WebKit)');
+    expect(REQUIRED_JOBS).toContain('Abhängigkeiten (npm audit)');
   });
 
-  it('Pflicht-Jobs enthalten Typprüfung/Unit/Build, E2E (WebGL) und E2E (Canvas-Fallback)', () => {
-    expect(REQUIRED_JOBS.length).toBeGreaterThanOrEqual(3);
+  describe('jüngster Lauf entscheidet (GMA-P1-07 / R02)', () => {
+    const older = run({ id: 10, run_started_at: '2026-01-01T10:00:00Z' });
+    const newer = (over: Record<string, unknown>) => run({ id: 11, run_started_at: '2026-01-01T11:00:00Z', ...over });
+    const jobs = { ...allGreen(10), ...allGreen(11) };
+
+    it('älterer grüner Lauf, neuerer queued → verweigert', () => {
+      const r = evaluateGate([older, newer({ status: 'queued', conclusion: null })], jobs, target);
+      expect(r.ok).toBe(false);
+      expect(r.reasons.join()).toContain('11');
+    });
+    it('älterer grüner Lauf, neuerer in_progress → verweigert', () => {
+      expect(evaluateGate([older, newer({ status: 'in_progress', conclusion: null })], jobs, target).ok).toBe(false);
+    });
+    it('älterer grüner Lauf, neuerer fehlgeschlagen → verweigert', () => {
+      expect(evaluateGate([older, newer({ conclusion: 'failure' })], jobs, target).ok).toBe(false);
+    });
+    it('älterer grüner Lauf, neuerer abgebrochen → verweigert', () => {
+      expect(evaluateGate([older, newer({ conclusion: 'cancelled' })], jobs, target).ok).toBe(false);
+    });
+    it('Reihenfolge der Eingabe spielt keine Rolle', () => {
+      expect(evaluateGate([newer({ status: 'queued', conclusion: null }), older], jobs, target).ok).toBe(false);
+    });
+    it('neuester Lauf vollständig erfolgreich (älterer rot) → erlaubt, Lauf 11 entscheidet', () => {
+      const r = evaluateGate([run({ id: 10, conclusion: 'failure' }), newer({})], jobs, target);
+      expect(r).toMatchObject({ ok: true, runId: 11 });
+    });
+    it('Wiederholung (Re-Run, gleiche ID, neuer Versuch) ist der jüngste Lauf – auch gegenüber höherer ID', () => {
+      // Lauf 10 wurde nach Lauf 11 erneut gestartet (run_started_at neuer) und läuft noch.
+      const rerun = run({ id: 10, run_attempt: 2, status: 'in_progress', conclusion: null, run_started_at: '2026-01-01T12:00:00Z' });
+      expect(evaluateGate([rerun, newer({})], jobs, target).ok).toBe(false);
+      // Erfolgreicher zweiter Versuch mit Jobs des zweiten Versuchs → erlaubt.
+      const done = run({ id: 10, run_attempt: 2, run_started_at: '2026-01-01T12:00:00Z' });
+      const j2 = { 10: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: 'success', run_attempt: 2 })), ...allGreen(11) };
+      expect(evaluateGate([done, newer({})], j2, target)).toMatchObject({ ok: true, runId: 10 });
+      // Jobs des ersten Versuchs dürfen für den zweiten nicht zählen.
+      const j1 = { 10: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: 'success', run_attempt: 1 })) };
+      expect(evaluateGate([done], j1, target).ok).toBe(false);
+    });
+    it('nicht bestimmbare Reihenfolge oder fehlende Jobs blockieren', () => {
+      expect(evaluateGate([run({ run_started_at: undefined })], allGreen(), target).ok).toBe(false);
+      expect(evaluateGate([older, newer({ run_started_at: older.run_started_at })], jobs, target).ok).toBe(false);
+      expect(evaluateGate([run()], {}, target).ok).toBe(false);
+    });
+    it('Läufe fremder SHA/Zweige/Ereignisse beeinflussen die Auswahl nicht', () => {
+      const foreign = [
+        newer({ head_sha: 'b'.repeat(40), conclusion: 'failure' }),
+        newer({ head_branch: 'feature', conclusion: 'failure' }),
+        newer({ event: 'pull_request', conclusion: 'failure' }),
+      ];
+      expect(evaluateGate([older, ...foreign], jobs, target)).toMatchObject({ ok: true, runId: 10 });
+    });
+  });
+
+  it('Pflicht-Jobs: Typprüfung/Unit/Build, Audit, E2E (WebGL), E2E (Canvas-Fallback), WebKit', () => {
+    expect(REQUIRED_JOBS.length).toBe(5);
   });
 });
 
@@ -94,6 +150,14 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
 
   it('jeder Pflicht-Job des Gates existiert unter genau diesem Namen in ci.yml', () => {
     for (const name of REQUIRED_JOBS as string[]) expect(ci, name).toContain(`name: ${name}`);
+  });
+
+  it('alle Actions sind auf vollständige Commit-SHAs gepinnt (Versionstag als Kommentar)', () => {
+    for (const [file, text] of [['ci.yml', ci], ['pages.yml', pages]] as [string, string][]) {
+      const uses = text.split('\n').filter((l) => /^\s*(- )?uses:/.test(l));
+      expect(uses.length, file).toBeGreaterThan(0);
+      for (const l of uses) expect(l, `${file}: ${l}`).toMatch(/uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    }
   });
 
   it('Pages: nur manuell (workflow_dispatch), nur main, keine Standardrechte, Gate vor Build und Deploy', () => {

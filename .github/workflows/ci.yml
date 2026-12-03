@@ -3,6 +3,7 @@ name: CI
 # Läuft bei jedem Push auf main und bei jedem Pull-Request. Der manuelle Pages-Workflow (pages.yml)
 # verlangt für den zu veröffentlichenden Commit einen erfolgreichen Push-Lauf dieses Workflows
 # (scripts/ci-gate.mjs, Liste REQUIRED_JOBS – die `name:`-Werte unten müssen dazu passen).
+# Pflicht-Jobs des Gates: checks, audit, e2e, e2e-canvas, e2e-webkit.
 on:
   push:
     branches: [main]
@@ -16,10 +17,10 @@ jobs:
     name: Typprüfung, Unit-Tests, Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4 # TODO(GMA-P1-07): auf Commit-SHA pinnen, siehe DECISIONS.md D-P1-07
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -29,16 +30,17 @@ jobs:
       # Regulärer Produktions-Build; das Skript prüft zusätzlich, dass keine Testschnittstelle enthalten ist.
       - run: npm run build
 
-  # Sicherheitsprüfung der Abhängigkeiten. Bewusst eigener Job (nicht Teil des Deployment-Gates):
-  # neue Advisories dürfen die Prüfung eines unveränderten Commits nicht nachträglich rot färben.
+  # Sicherheitsprüfung der Abhängigkeiten. Eigener Job und Pflicht-Job des Deployment-Gates (D-P1-R02).
+  # Hinweis: Das Gate prüft das Ergebnis des jüngsten Laufs; ein später neu veröffentlichtes Advisory
+  # färbt einen bereits abgeschlossenen Lauf nicht nachträglich rot – für eine Neubewertung CI erneut ausführen.
   audit:
     name: Abhängigkeiten (npm audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -50,10 +52,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: checks
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -64,7 +66,7 @@ jobs:
       - run: npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape
         env:
           CI: 'true'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: playwright-report-chromium
@@ -76,10 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: checks
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -90,24 +92,24 @@ jobs:
       - run: npx playwright test --project=chromium-canvas-fallback
         env:
           CI: 'true'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: playwright-report-canvas
           path: playwright-report/
           retention-days: 7
 
-  # WebKit (Safari-Engine, Emulation – kein echtes iPad). Noch NICHT Teil des Deployment-Gates, bis ein
-  # erster grüner Lauf beobachtet wurde (lokal konnte WebKit nicht installiert werden, siehe TESTING.md).
+  # WebKit (Safari-Engine, Emulation – kein echtes iPad). Pflicht-Job des Deployment-Gates (D-P1-R02);
+  # lokal konnte WebKit nicht installiert werden, ein erster grüner CI-Lauf steht aus (siehe TESTING.md).
   e2e-webkit:
     name: Browser-Tests (Playwright, WebKit)
     runs-on: ubuntu-latest
     needs: checks
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -117,7 +119,7 @@ jobs:
         env:
           CI: 'true'
           GMA_WEBKIT: '1'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: playwright-report-webkit
