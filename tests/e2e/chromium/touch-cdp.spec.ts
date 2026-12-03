@@ -5,7 +5,10 @@
 import type { Page } from '@playwright/test';
 import { expect, openGame, simWait, snap, teleport, test, type Touch } from '../helpers';
 
+// Zustandsbasiert: erst auf tatsächliche Sichtbarkeit warten (HUD-Elemente erscheinen verzögert, z. B. die
+// Aktionstaste nach dem Teleportieren), dann die Bounding-Box lesen. Budget großzügig für Software-WebGL.
 const center = async (page: Page, testId: string): Promise<{ x: number; y: number }> => {
+  await expect(page.getByTestId(testId)).toBeVisible({ timeout: 15_000 });
   const b = (await page.getByTestId(testId).boundingBox())!;
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 };
@@ -24,6 +27,11 @@ async function holdJoystickRight(page: Page, touch: Touch): Promise<void> {
 }
 
 test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', () => {
+  // Gesamtbudget = Summe der längsten Wartekette (Mehrfinger-Test): Spielstart ≤ 30 s (waitForFunction) + Sichtbarkeit 15 s
+  // + Einsteigen 5 s + Geschwindigkeit/Wegstrecke 20 s + Lenken 15 s = 85 s → 90 s. Nur für langsames Software-WebGL
+  // nötig; im Normalfall enden die Tests nach wenigen Sekunden, da alle Wartepunkte zustandsbasiert sind.
+  test.describe.configure({ timeout: 90_000 });
+
   test('Joystick bewegt die Spielfigur in alle Richtungen und stoppt beim Loslassen', async ({ page, touch }) => {
     await openGame(page);
     const j = await center(page, 'joystick');
@@ -59,8 +67,17 @@ test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', 
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
 
     await touch.move([{ x: j.x, y: j.y - 55, id: 1 }]); // Gas
-    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBeGreaterThan(20);
-    expect((await snap(page)).vehicles[0]!.x).toBeGreaterThan(car.x + 5);
+    // Geschwindigkeit UND Wegstrecke gemeinsam abwarten: Geschwindigkeit > 20 allein heißt noch nicht, dass die
+    // Wegstrecke erreicht ist (Beschleunigungsphase). Grenzwerte unverändert (speed > 20, x > Start + 5).
+    await expect
+      .poll(
+        async () => {
+          const v = (await snap(page)).vehicles[0]!;
+          return v.speed > 20 && v.x > car.x + 5;
+        },
+        { timeout: 20_000, message: 'Fahrzeug erreicht Geschwindigkeit > 20 und Wegstrecke > 5' },
+      )
+      .toBe(true);
 
     const h0 = (await snap(page)).vehicles[0]!.heading;
     await touch.move([{ x: j.x + 40, y: j.y - 40, id: 1 }]); // Gas + rechts lenken
@@ -125,6 +142,42 @@ test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', 
     await page.getByTestId('action2').evaluate((el) => el.releasePointerCapture((window as unknown as { __pid: number }).__pid));
     await touch.move([{ x: b.x + 6, y: b.y + 6, id: 3 }]); // nächstes Zeigerereignis verarbeitet die Aufhebung
     await expect.poll(async () => (await snap(page)).input.action2Held).toBe(false);
+  });
+
+  test('R01: abgebrochener Tipp (pointerdown + touchCancel vor dem nächsten Simulationsschritt) wechselt kein Fahrzeug', async ({ page, touch }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    const b = await center(page, 'action1');
+    // Verzögerter Simulationsschritt (wie im Codex-Nachreview): Bildanforderungen werden angehalten, bis der Tipp vorbei ist.
+    await page.evaluate(() => {
+      const w = window as unknown as { __held: FrameRequestCallback[] | null; __raf: typeof requestAnimationFrame };
+      w.__raf = window.requestAnimationFrame.bind(window);
+      w.__held = [];
+      window.requestAnimationFrame = (cb) => (w.__held!.push(cb), w.__held!.length);
+    });
+    const resume = (): Promise<void> =>
+      page.evaluate(() => {
+        const w = window as unknown as { __held: FrameRequestCallback[] | null; __raf: typeof requestAnimationFrame };
+        window.requestAnimationFrame = w.__raf;
+        const held = w.__held ?? [];
+        w.__held = null;
+        for (const cb of held) w.__raf(cb);
+      });
+    try {
+      await touch.start([{ x: b.x, y: b.y, id: 1 }]);
+      await touch.cancel();
+    } finally {
+      await resume();
+    }
+    const steps = (await snap(page)).simSteps;
+    await simWait(page, 0.5);
+    expect((await snap(page)).simSteps).toBeGreaterThan(steps);
+    expect((await snap(page)).mode).toBe('onFoot');
+    // Gegenprobe: ein regulärer Tipp danach funktioniert weiterhin genau einmal.
+    await touch.start([{ x: b.x, y: b.y, id: 2 }]);
+    await touch.end();
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
   });
 
   test('gehaltene Aktionstaste wird beim Öffnen des Menüs gelöst', async ({ page, touch }) => {

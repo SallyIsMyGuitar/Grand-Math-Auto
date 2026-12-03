@@ -9,12 +9,15 @@ test.describe('Touch-Layout und Tippen (iPad-Querformat-Emulation)', () => {
     await expect(page.getByTestId('joystick')).toBeVisible();
     const joy = (await page.getByTestId('joystick').boundingBox())!;
     expect(joy.width).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId('menu-button')).toBeVisible();
     const menu = (await page.getByTestId('menu-button').boundingBox())!;
     expect(menu.height).toBeGreaterThanOrEqual(44);
     const vp = page.viewportSize()!;
     expect(joy.x + joy.width).toBeLessThan(vp.width / 2); // links unten
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
+    // Aktionstaste erscheint erst nach dem nächsten HUD-Update → auf Sichtbarkeit warten, dann messen.
+    await expect(page.getByTestId('action1')).toBeVisible({ timeout: 15_000 });
     const act = (await page.getByTestId('action1').boundingBox())!;
     expect(act.height).toBeGreaterThanOrEqual(44);
     expect(act.x).toBeGreaterThan(vp.width / 2); // rechts unten
