@@ -1,0 +1,21 @@
+# Design System
+Status: Stil bestätigt; Maße, Palette und Layoutdetails vorläufig.
+
+## Grafik
+Senkrechte 2D-Draufsicht, feste Kamera-Zoomstufe, 16-Bit-Pixel-Art kombiniert mit minimalistischen Flächen. Straßen und Flächen sehr einfach, Standardgebäude/Fahrzeuge einfach, Wahrzeichen und Lehrkraftporträts individuell. Keine fremden GTA-Grafiken oder Logo-Kopie. Porträts 128×128, Weltsprites 32×32 als Zielwerte, vier Richtungen. Pixelraster und Skalierung am Prototyp prüfen.
+
+| Rolle | Vorschlag |
+|---|---|
+| Vegetation | #789B60 |
+| Dächer | #B77752 |
+| Straßen | #777D83 |
+| Mission | #DDBB65 |
+| Terminal | #5999C5 |
+
+Farbe nie als einziges Signal. Kontrast und Lesbarkeit auf echten Geräten prüfen. Einheitliche Symbole und deutschsprachige Beschriftungen. Titelpanorama kombiniert Diedorf, Friedberg, Gersthofen und Augsburg (zentral). Eigenständiges Logo; Markenprüfung offen. Keine fertigen Assets in diesem Paket.
+
+## UI
+HUD: oben links Stadt/Jahrgang/XP/Rang und aktives Ziel, oben rechts Buch/Menü/Minimap; unten links Joystick, unten rechts bis zu zwei kontextuelle Aktionen. Modal: Aufgabe, Dialog, Übersichtskarte, Buch, Menü. Welt pausiert. Menü siehe GDD. Touchflächen als vorläufiges Ziel mindestens 44 CSS-Pixel, Abstand und Safe Areas beachten. Keine Funktion allein über Hover. Tastaturfokus sichtbar; Eingabefelder und Bruchdarstellung auf iPad testen. Keine Dialekte, kein Tutorial.
+
+## Bewegungen und Sound
+Laufanimation, Fahrzeugdrehung, Ampeln, XP und Rangaufstieg. Keine Partikel oder dynamischen Schatten. Umgebung und Effekte getrennt abschaltbar; Umgebung während Aufgaben still. Keine Musik, Stimme oder negative Fehlersounds. Assetregister mit Herkunft, Lizenz, Bearbeitung und Freigabe pflegen (noch anzulegen). Einwilligungen außerhalb des öffentlichen Repositorys verwalten.
