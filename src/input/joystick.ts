@@ -16,6 +16,17 @@ export function joystickVector(dx: number, dy: number, radius: number, deadzone 
   return { x: (dx / len) * scaled, y: (dy / len) * scaled };
 }
 
+/**
+ * Fahrzeuglenkung aus dem horizontalen Versatz allein (-1…1): eigene Totzone und proportionale Skalierung.
+ * Der vertikale Versatz geht bewusst nicht ein.
+ */
+export function joystickSteer(dx: number, radius: number, deadzone = 0.15): number {
+  if (radius <= 0) return 0;
+  const norm = Math.abs(dx) / radius;
+  if (norm <= deadzone) return 0;
+  return Math.sign(dx) * Math.min(1, (norm - deadzone) / (1 - deadzone));
+}
+
 /** Begrenzt die Anzeige des Joystick-Knopfs auf den Radius. */
 export function clampToRadius(dx: number, dy: number, radius: number): JoystickVector {
   const len = Math.hypot(dx, dy);

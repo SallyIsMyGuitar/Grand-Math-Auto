@@ -1,6 +1,5 @@
 // Spiellogik im Browser (Tastatur). Läuft in Chromium-Projekten gegen den instrumentierten E2E-Build.
 // Zeitangaben sind SPIELZEIT (ausgeführte 1/60-s-Schritte), nicht Echtzeit: lange Frames holen bewusst weniger nach.
-import { EXIT_MAX_SPEED } from '../../../src/config';
 import { type Snapshot, expect, openGame, resetStats, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
 
 test.describe('Renderer', () => {
@@ -65,11 +64,10 @@ test.describe('Fahrzeug', () => {
     await keys.up('KeyP');
     // Freie Strecke mit sicherer Fahrt (unabhängig von der Dauer der bisherigen Schritte): Bremse wird in Fahrt gedrückt.
     await teleportVehicle(page, 'auto-01', 300, 600, 0, 150);
-    expect(150).toBeGreaterThan(EXIT_MAX_SPEED);
 
     // Bremse (L gehalten) bis Stillstand: kein Ausstieg durch Halten, Beschriftung wechselt auf „Aussteigen“.
     await keys.down('KeyL');
-    await expect.poll(async () => Math.abs((await snap(page)).vehicles[0]!.speed), { timeout: 15_000 }).toBeLessThan(0.5);
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBe(0);
     await simWait(page, 0.5);
     expect((await snap(page)).mode).toBe('driving');
     await expect(page.getByTestId('action1')).toContainText('Aussteigen');
@@ -142,7 +140,7 @@ test.describe('Fahrzeug', () => {
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
   });
 
-  test('Kartenrand: Kontakt nachgewiesen, Fahrzeug bleibt in der Karte und reagiert auf Gegenlenken', async ({ page, keys }) => {
+  test('Kartenrand: Kontakt nachgewiesen, Fahrzeug löst sich per Gas und Gegenlenken tatsächlich vom Rand', async ({ page, keys }) => {
     await openGame(page);
     const map = (await snap(page)).map;
     // Auf freier Straße nahe dem Ostrand starten (Fahrzeug blickt nach Osten).
@@ -166,17 +164,77 @@ test.describe('Fahrzeug', () => {
     expect(pressing.mode).toBe('driving');
     expect(Number.isFinite(pressing.vehicles[0]!.heading)).toBe(true);
 
-    // 2) Gas weg: Das Fahrzeug rollt aus (Rückwärtsgang gibt es nicht mehr; L würde im Stillstand aussteigen).
+    // 2) Gegenlenken bei gehaltenem Gas (ohne Rückwärtsgang): Das Fahrzeug löst sich tatsächlich vom Rand.
+    await keys.down('KeyA');
+    await expect
+      .poll(async () => (await snap(page)).vehicles[0]!.x, { timeout: 30_000, message: 'Fahrzeug fährt vom Rand weg' })
+      .toBeLessThan(pressing.vehicles[0]!.x - 60);
+    const away = await snap(page);
+    expect(away.mode).toBe('driving');
+    expect(away.extremes.maxX).toBeLessThanOrEqual(map.width - 11 + 0.5); // gedreht: halbe Fahrzeugbreite bis zum Rand
+    await keys.up('KeyA');
     await keys.up('KeyP');
-    await expect.poll(async () => Math.abs((await snap(page)).vehicles[0]!.speed), { timeout: 20_000 }).toBeLessThan(0.5);
-    expect((await snap(page)).mode).toBe('driving');
 
     // 3) Danach wieder normal lenkbar: Gas + Lenken ändert den Kurs.
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 20_000 }).toBe(0);
     const h0 = (await snap(page)).vehicles[0]!.heading;
     await keys.down('KeyP');
     await keys.hold('KeyA', 0.5);
     await keys.up('KeyP');
     expect((await snap(page)).vehicles[0]!.heading).toBeLessThan(h0);
+  });
+
+  test('Kartenecke: Fahrzeug manövriert sich per Gas und Lenken tatsächlich aus der Nordostecke heraus', async ({ page, keys }) => {
+    await openGame(page);
+    const map = (await snap(page)).map;
+    const cornerDist = (v: { x: number; y: number }): number => Math.hypot(map.width - v.x, v.y);
+    // Einsteigen an der Ausgangsposition, dann auf freie Fläche nahe der Nordostecke setzen, Blick nach Nordosten (−45°).
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    await keys.tap('KeyL');
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    await teleportVehicle(page, 'auto-01', map.width - 150, 150, -Math.PI / 4);
+    await resetStats(page);
+
+    // 1) In die Ecke fahren: Kontakt und Nähe zur Ecke nachweisen.
+    await keys.down('KeyP');
+    await expect
+      .poll(async () => (await snap(page)).obstacleContacts, { timeout: 20_000, message: 'Kollisionskontakt in der Ecke' })
+      .toBeGreaterThan(5);
+    await expect
+      .poll(async () => cornerDist((await snap(page)).vehicles[0]!), { timeout: 20_000, message: 'Fahrzeug steckt in der Ecke' })
+      .toBeLessThan(90);
+    const stuck = (await snap(page)).vehicles[0]!;
+
+    // 2) Gegenlenken (nach links) bei gehaltenem Gas: Das Fahrzeug fährt tatsächlich aus der Ecke heraus.
+    await keys.down('KeyA');
+    await expect
+      .poll(async () => cornerDist((await snap(page)).vehicles[0]!), { timeout: 30_000, message: 'Fahrzeug verlässt die Ecke' })
+      .toBeGreaterThan(cornerDist(stuck) + 60);
+    const out = await snap(page);
+    expect(out.mode).toBe('driving');
+    expect(out.extremes.maxX).toBeLessThanOrEqual(map.width - 11 + 0.5);
+    expect(out.extremes.minY).toBeGreaterThanOrEqual(11 - 0.5);
+    await keys.up('KeyA');
+    await keys.up('KeyP');
+  });
+
+  test('R04: P zu Fuß gehalten und mit L eingestiegen – das Fahrzeug fährt nicht an; erst nach Loslassen und neuem Druck', async ({ page, keys }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    await expect(page.getByTestId('action1')).toContainText('Einsteigen');
+    await keys.down('KeyP');
+    await keys.tap('KeyL');
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    await simWait(page, 0.8);
+    expect((await snap(page)).vehicles[0]!.speed).toBe(0); // P wird weiter gehalten
+    await keys.up('KeyP');
+    await simWait(page, 0.1);
+    expect((await snap(page)).vehicles[0]!.speed).toBe(0);
+    await keys.down('KeyP');
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 20_000 }).toBeGreaterThan(20);
+    await keys.up('KeyP');
   });
 
   test('Bremse (L): Bremsweg deutlich kürzer als freies Ausrollen aus gleicher Geschwindigkeit', async ({ page, keys }) => {

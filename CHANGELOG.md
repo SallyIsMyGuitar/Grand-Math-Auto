@@ -1,6 +1,16 @@
 # Changelog
 
 ## 0.2.5-prototype – 2026-12-03 – Phase 1.5 / GAME-02: Optimierung der Spielsteuerung (zur Nachprüfung bereit)
+**Phase 1.5.1 (Korrekturen nach Codex-Review, Commit `889996d`, CHANGES REQUESTED).** Version bleibt `0.2.5-prototype` (noch nicht freigegeben oder veröffentlicht). Noch nicht erneut unabhängig geprüft.
+- **R01 (P1):** Aussteigen und die Beschriftung „Aussteigen“ gelten nur bei exaktem Stillstand (`speed === 0`); bei jeder Restgeschwindigkeit bleibt „Bremsen“. Die Schwelle `EXIT_MAX_SPEED` (60 px/s) entfällt.
+- **R02 (P2):** Die Touch-Lenkung wird aus dem horizontalen Versatz allein berechnet (eigene Totzone, proportional, begrenzt); der vertikale Versatz hat keinen Einfluss. Fußbewegung unverändert radial.
+- **R03 (P2):** Die ursprüngliche Vornormalisierung der Tastaturachse für die Fußbewegung ist wiederhergestellt; die Fahrzeuglenkung erhält den rohen horizontalen Tastaturwert separat.
+- **R04 (P2):** Ein beim Einsteigen bereits gehaltenes P beschleunigt das Fahrzeug nicht; erst nach vollständigem Loslassen und neuem Druck.
+- **R05 (P2):** Der Touch-Pausentest setzt Geschwindigkeit und Berührung bei angehaltener Simulation (deterministisch, ohne Wartezeiten oder Retries).
+- Kartenrand-/Ecken-Regressionstests prüfen wieder die tatsächliche Positionsänderung.
+- Keine neuen Abhängigkeiten, keine Fahrzeugparameter geändert, kein Rückwärtsgang.
+
+**Ursprüngliche Änderungen 0.2.5-prototype:**
 Baut auf `main` (`d5e89fc`) auf. **Abnahme der neuen Steuerung offen bis zum erneuten physischen iPad-Test.**
 - Aktionstasten **L** (unten) und **P** (oben) ersetzen E und F vollständig.
 - Fahrzeug: Joystick/A/D lenken ausschließlich horizontal (proportional); **P** beschleunigt, **L** bremst (Vorrang vor Gas); W/S, Pfeil hoch/runter und vertikaler Joystick wirken im Fahrzeug nicht mehr; kein Rückwärtsgang. Zu Fuß unverändert.

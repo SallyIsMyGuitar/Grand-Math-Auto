@@ -94,4 +94,16 @@ Aufgabe 4: Pull Request siehe Abschlussbericht. Kein Merge, kein Deployment. Nic
 
 | ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
 |---|---|---|---|---|---|
-| GAME-02 | P2 | Tasten L (unten) / P (oben); Lenkung nur horizontal; P Gas, L Bremse mit Vorrang; Bremsen → Aussteigen im Stillstand, Ausstieg nur per neuer Betätigung (T31–T33) | src/input/{InputState,keyboard}.ts, src/game/{core,loop}.ts, src/ui/hud.ts | unit core/input/loop (L/P, Lenkung, Bremsvorrang, Beschriftungswechsel, Autorepeat, Reset); e2e game, touch-cdp, tap, app | siehe TESTING.md |
+| GAME-02 | P2 | Tasten L (unten) / P (oben); Lenkung nur horizontal; P Gas, L Bremse mit Vorrang; Bremsen → Aussteigen bei `speed === 0`, Ausstieg nur per neuer Betätigung; P1.5.1: Stillstand exakt, getrennte Lenkachse, ursprüngliche Fußnormalisierung, Gas nach Einsteigen gesperrt (T31–T35) | src/input/{InputState,keyboard}.ts, src/game/{core,loop}.ts, src/ui/hud.ts | unit core/input/loop (L/P, Lenkung, Bremsvorrang, Beschriftungswechsel, Autorepeat, Reset); e2e game, touch-cdp, tap, app | siehe TESTING.md |
+
+### P1.5.1 – Korrekturen nach Codex-Review von PR #3 (Commit `889996d`, CHANGES REQUESTED: 1 × P1, 4 × P2)
+**Umgesetzt und lokal geprüft – NICHT abgenommen. Offen: gezielte Nachprüfung durch Codex, GitHub-CI inkl. WebKit für den neuen Commit, erneuter physischer iPad-Test.**
+
+| ID | Prio | Befund → Korrektur | Dateien | Tests |
+|---|---|---|---|---|
+| R01 | P1 | Stillstandsschwelle 60 px/s → Aussteigen/Beschriftung nur bei `speed === 0` (T32) | src/game/core.ts, src/config.ts | unit core (Restgeschwindigkeiten 59,8 / 50 / 1e-9, Stillstand, gehaltene Bremse, Beschriftung je Schritt); e2e game, touch-cdp |
+| R02 | P2 | Touch-Lenkung aus radial normalisiertem x → eigener Lenkwert aus `dx` (T33) | src/input/{InputState,joystick,touch}.ts | unit input (dx = 50 px bei dy = 0/80 px, rein vertikal, Totzone, Begrenzung, Reset); e2e touch-cdp |
+| R03 | P2 | Ursprüngliche Tastatur-Vornormalisierung wiederhergestellt, roher horizontaler Wert nur für die Lenkung (T33) | src/input/keyboard.ts | unit input (alle 256 Tastenmasken gegen Referenz d5e89fc; D+S mit Joystick x = −0,8) |
+| R04 | P2 | Beim Einsteigen gehaltenes P sperrt das Gas bis zum vollständigen Loslassen (T34) | src/game/core.ts | unit core, loop (Autorepeat, mehrere Quellen, Reset, Pause); e2e game |
+| R05 | P2 | Pausentest deterministisch: Geschwindigkeit und Touch bei angehaltener Simulation (`freezeFrames`), keine Wartezeiten/Retries | tests/e2e/helpers.ts, tests/e2e/chromium/touch-cdp.spec.ts | 20 Wiederholungen ohne Retry |
+| Rand | – | Randtests prüfen wieder die tatsächliche Positionsänderung (Rand und Ecke, T35) | tests/e2e/chromium/game.spec.ts | e2e game |

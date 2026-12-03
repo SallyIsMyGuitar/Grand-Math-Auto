@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { EXIT_MAX_SPEED } from '../../src/config';
 import { computeZoom } from '../../src/game/camera';
 import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
 import diedorfTest from '../../src/world/maps/diedorf-test.json';
@@ -60,12 +59,12 @@ describe('Einsteigen und Aussteigen', () => {
     nextToCar(core);
     core.tryEnter();
     for (let i = 0; i < 90; i++) core.step(1 / 60, frame({ action2Held: true }));
-    expect(Math.abs(core.activeVehicle!.speed)).toBeGreaterThan(EXIT_MAX_SPEED);
+    expect(Math.abs(core.activeVehicle!.speed)).toBeGreaterThan(100);
     expect(core.getContextActions().find((a) => a.slot === 'action1')).toMatchObject({ label: 'Bremsen', enabled: true });
     core.step(1 / 60, frame({ action1Pressed: true }));
     expect(core.mode).toBe('driving');
 
-    for (let i = 0; i < 240 && Math.abs(core.activeVehicle!.speed) > 1; i++) core.step(1 / 60, frame({ action1Held: true }));
+    for (let i = 0; i < 240 && core.activeVehicle!.speed !== 0; i++) core.step(1 / 60, frame({ action1Held: true }));
     expect(core.canExit()).toBe(true);
     core.step(1 / 60, frame({ action1Pressed: true }));
     expect(core.mode).toBe('onFoot');
@@ -402,3 +401,121 @@ describe('Fahrzeugsteuerung L/P (GAME-02)', () => {
     expect(core.mode).toBe('onFoot');
   });
 });
+
+describe('R01 (P1.5.1): Aussteigen nur bei tatsächlichem Stillstand (speed === 0)', () => {
+  const drive = (): GameCore => {
+    const core = make();
+    nextToCar(core);
+    core.step(1 / 60, frame({ action1Pressed: true }));
+    expect(core.mode).toBe('driving');
+    return core;
+  };
+  const lower = (core: GameCore) => core.getContextActions().find((a) => a.slot === 'action1')!;
+
+  it.each([59.8, 50, 1, 1e-9, -1e-9, -30])('Restgeschwindigkeit %s px/s: „Bremsen“, L-Druck steigt nicht aus', (speed) => {
+    const core = drive();
+    core.activeVehicle!.speed = speed;
+    expect(core.isStopped()).toBe(false);
+    expect(core.canExit()).toBe(false);
+    expect(lower(core)).toMatchObject({ label: 'Bremsen', enabled: true });
+    expect(core.tryExit()).toBe(false);
+    core.step(1 / 60, frame({ action1Pressed: true, action1Held: true }));
+    expect(core.mode).toBe('driving');
+  });
+
+  it('exakter Stillstand: „Aussteigen“ und sicherer Ausstieg durch neuen Druck', () => {
+    const core = drive();
+    expect(core.activeVehicle!.speed).toBe(0);
+    expect(core.isStopped()).toBe(true);
+    expect(lower(core)).toMatchObject({ label: 'Aussteigen', enabled: true });
+    core.step(1 / 60, frame({ action1Pressed: true }));
+    expect(core.mode).toBe('onFoot');
+    expect(circleOverlapsAny(core.player.x, core.player.y, PLAYER.radius, core.map.colliders)).toBe(false);
+  });
+
+  it('Beschriftung und Berechtigung teilen sich dieselbe Bedingung (in jedem Schritt des Ausrollens und Bremsens)', () => {
+    for (const braking of [false, true]) {
+      const core = drive();
+      for (let i = 0; i < 120; i++) core.step(1 / 60, frame({ action2Held: true }));
+      let stopped = false;
+      for (let i = 0; i < 400 && !stopped; i++) {
+        core.step(1 / 60, frame({ action1Held: braking }));
+        const stoppedNow = core.activeVehicle!.speed === 0;
+        expect(lower(core).label).toBe(stoppedNow ? 'Aussteigen' : 'Bremsen');
+        expect(core.canExit()).toBe(stoppedNow);
+        stopped = stoppedNow;
+      }
+      expect(stopped).toBe(true);
+    }
+  });
+
+  it('Ausrollen und Bremsen erreichen exakt 0 (Voraussetzung für speed === 0)', () => {
+    for (const braking of [false, true]) {
+      const core = drive();
+      for (let i = 0; i < 120; i++) core.step(1 / 60, frame({ action2Held: true }));
+      for (let i = 0; i < 400; i++) core.step(1 / 60, frame({ action1Held: braking }));
+      expect(core.activeVehicle!.speed).toBe(0);
+    }
+  });
+
+  it('gehaltene Bremse bis zum Stillstand steigt nicht aus; erst ein neuer Druck im Stillstand', () => {
+    const core = drive();
+    for (let i = 0; i < 120; i++) core.step(1 / 60, frame({ action2Held: true }));
+    core.step(1 / 60, frame({ action1Pressed: true, action1Held: true })); // Druck in Fahrt
+    for (let i = 0; i < 400; i++) core.step(1 / 60, frame({ action1Held: true }));
+    expect(core.activeVehicle!.speed).toBe(0);
+    expect(core.mode).toBe('driving');
+    core.step(1 / 60, frame({ action1Pressed: true, action1Held: true }));
+    expect(core.mode).toBe('onFoot');
+  });
+});
+
+describe('R04 (P1.5.1): kein unbeabsichtigtes Anfahren beim Einsteigen', () => {
+  const nearCar = (): GameCore => {
+    const core = make();
+    nextToCar(core);
+    return core;
+  };
+  const speed = (core: GameCore): number => core.activeVehicle!.speed;
+
+  it('P zu Fuß gehalten, Einsteigen mit L: das Fahrzeug bleibt im Einstiegsschritt und danach stehen', () => {
+    const core = nearCar();
+    core.step(1 / 60, frame({ action2Held: true })); // zu Fuß: P ohne Wirkung
+    core.step(1 / 60, frame({ action1Pressed: true, action2Held: true })); // Einsteigen bei gehaltenem P
+    expect(core.mode).toBe('driving');
+    expect(speed(core)).toBe(0);
+    for (let i = 0; i < 120; i++) core.step(1 / 60, frame({ action2Held: true }));
+    expect(speed(core)).toBe(0);
+  });
+
+  it('nach vollständigem Loslassen und erneutem Drücken beschleunigt das Fahrzeug', () => {
+    const core = nearCar();
+    core.step(1 / 60, frame({ action1Pressed: true, action2Held: true }));
+    for (let i = 0; i < 30; i++) core.step(1 / 60, frame({ action2Held: true }));
+    expect(speed(core)).toBe(0);
+    core.step(1 / 60, frame({})); // losgelassen
+    expect(speed(core)).toBe(0);
+    for (let i = 0; i < 30; i++) core.step(1 / 60, frame({ action2Held: true })); // bewusster neuer Druck
+    expect(speed(core)).toBeGreaterThan(50);
+  });
+
+  it('reguläres Einsteigen ohne P und anschließendes Beschleunigen funktionieren; P im selben Schritt nach dem Einsteigen nicht nötig', () => {
+    const core = nearCar();
+    core.step(1 / 60, frame({ action1Pressed: true }));
+    expect(speed(core)).toBe(0);
+    core.step(1 / 60, frame({ action2Held: true }));
+    expect(speed(core)).toBeGreaterThan(0);
+  });
+
+  it('die Sperre gilt je Einsteigen: nach Aussteigen und erneutem Einsteigen mit gehaltenem P wieder gesperrt', () => {
+    const core = nearCar();
+    core.step(1 / 60, frame({ action1Pressed: true }));
+    core.step(1 / 60, frame({ action1Pressed: true })); // Aussteigen (Stillstand)
+    expect(core.mode).toBe('onFoot');
+    core.step(1 / 60, frame({ action1Pressed: true, action2Held: true }));
+    expect(core.mode).toBe('driving');
+    for (let i = 0; i < 30; i++) core.step(1 / 60, frame({ action2Held: true }));
+    expect(speed(core)).toBe(0);
+  });
+});
+

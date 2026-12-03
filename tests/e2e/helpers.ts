@@ -66,6 +66,31 @@ export const frames = (page: Page, n = 5): Promise<void> =>
     n,
   );
 
+/**
+ * Hält die Bildschleife an (requestAnimationFrame-Aufrufe werden gesammelt), sodass bis zur Wiederaufnahme keine
+ * Simulationsschritte laufen. Rückgabe: Funktion zur Wiederaufnahme. Zustandsbasiert: Die Funktion kehrt erst zurück,
+ * wenn ein bereits laufendes Bild ausgelaufen und die Schleife nachweislich angehalten ist (neue Anforderung abgefangen).
+ * Nur für Tests in Chromium-Seiten des instrumentierten Builds; verändert keinen Produktionscode.
+ */
+export async function freezeFrames(page: Page): Promise<() => Promise<void>> {
+  type W = { __held: FrameRequestCallback[] | null; __raf: typeof requestAnimationFrame };
+  await page.evaluate(() => {
+    const w = window as unknown as W;
+    w.__raf = window.requestAnimationFrame.bind(window);
+    w.__held = [];
+    window.requestAnimationFrame = (cb) => (w.__held!.push(cb), w.__held!.length);
+  });
+  await page.waitForFunction(() => ((window as unknown as W).__held?.length ?? 0) > 0);
+  return () =>
+    page.evaluate(() => {
+      const w = window as unknown as W;
+      window.requestAnimationFrame = w.__raf;
+      const held = w.__held ?? [];
+      w.__held = null;
+      for (const cb of held) w.__raf(cb);
+    });
+}
+
 /** Tastatur mit Garantie: Alles, was ein Test gedrückt hält, wird auch nach Fehlern wieder losgelassen. */
 export class Keys {
   private readonly held = new Set<string>();

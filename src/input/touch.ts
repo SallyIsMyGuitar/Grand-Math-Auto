@@ -1,4 +1,4 @@
-import { clampToRadius, joystickVector } from './joystick';
+import { clampToRadius, joystickSteer, joystickVector } from './joystick';
 import type { ActionId, InputState, ResettableSource } from './InputState';
 
 const SOURCE = 'touch';
@@ -56,6 +56,7 @@ export class VirtualJoystick implements ResettableSource {
     const dy = e.clientY - (rect.top + rect.height / 2);
     const v = joystickVector(dx, dy, this.radius);
     this.input.setAxis(SOURCE, v.x, v.y);
+    this.input.setSteer(SOURCE, joystickSteer(dx, this.radius));
     const k = clampToRadius(dx, dy, this.radius);
     this.knob.style.transform = `translate(${k.x}px, ${k.y}px)`;
   }
@@ -64,6 +65,7 @@ export class VirtualJoystick implements ResettableSource {
   release(): void {
     this.pointerId = null;
     this.input.setAxis(SOURCE, 0, 0);
+    this.input.setSteer(SOURCE, 0);
     this.knob.style.transform = 'translate(0px, 0px)';
   }
 

@@ -20,7 +20,7 @@ export interface E2eSnapshot {
   /** Tatsächlich verwendeter Renderer (Phaser.AUTO kann auf Canvas zurückfallen). */
   renderer: 'webgl' | 'canvas';
   /** Aktueller Eingabezustand der gemeinsamen Eingabe (Neutralität nach Resets prüfen). */
-  input: { axisX: number; axisY: number; action1Held: boolean; action2Held: boolean; locked: boolean };
+  input: { axisX: number; axisY: number; steer: number; action1Held: boolean; action2Held: boolean; locked: boolean };
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
@@ -92,6 +92,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         input: {
           axisX: axis.x,
           axisY: axis.y,
+          steer: input.getSteer(),
           action1Held: input.isHeld('action1'),
           action2Held: input.isHeld('action2'),
           locked: input.isLocked,

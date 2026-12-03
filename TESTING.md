@@ -104,6 +104,20 @@ R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-
 
 **Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
 
+### Tatsächlich ausgeführte Prüfungen Phase 1.5.1 (Korrekturen nach Codex-Review, 03.12.2026)
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Basis: `889996d`.
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm run check` (typecheck, test, build inkl. „keine Testschnittstelle“) | bestanden; 196 Unit-Tests |
+| `npm audit` | 0 Schwachstellen |
+| `npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape --project=chromium-canvas-fallback --retries=0 --workers=3` | 142/142 bestanden, 0 Wiederholungen, 2,4 min |
+| `npx playwright test --project=chromium-ipad-landscape -g "gehaltene untere Taste" --repeat-each=20 --retries=0 --workers=4` (R05) | 20/20 bestanden |
+
+Abdeckung: R01 (Restgeschwindigkeit 59,8 / 50 / 1e-9 px/s: „Bremsen“ und kein Ausstieg; exakter Stillstand: „Aussteigen“; Beschriftung in jedem Schritt identisch zur Berechtigung; gehaltene Bremse); R02 (dx = 50 px bei dy = 0/80 px gleicher Lenkwert, rein vertikal 0, Totzone, Begrenzung, Reset; Unit und E2E); R03 (alle 256 Tastenmasken gegen die Referenz von `d5e89fc`, D+S mit Joystick x = −0,8, Lenkung unabhängig von W/S); R04 (P gehalten + Einsteigen, Autorepeat, gemischte Quellen, Reset, Pause, reguläres Einsteigen); R05 (Simulation per `freezeFrames` angehalten, Geschwindigkeit und Touch ohne dazwischenliegende Simulationszeit, Prüfung nach dem ersten Schritt); Kartenrand und Nordostecke mit tatsächlicher Positionsänderung.
+**Nicht ausgeführt:** WebKit (lokal nicht installierbar, läuft in der GitHub-CI), echtes iPad, GitHub-CI für den neuen Commit (nach dem Push). Gegenprobe der neuen Tests gegen den alten Code wurde nicht systematisch durchgeführt.
+**Bekannte Einschränkung:** Ohne Rückwärtsgang löst sich das Fahrzeug von Rand und Ecke nur mit gehaltenem Gas und Lenkung (kein Drehen im Stand); `speed === 0` setzt voraus, dass die Fahrphysik exakt 0 erreicht (per Test belegt).
+
 ### Tatsächlich ausgeführte Prüfungen Phase 1.5 / GAME-02 (03.12.2026)
 Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Ausgangscommit `d5e89fc` (main).
 

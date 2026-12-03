@@ -1,4 +1,4 @@
-import { ACCESS_REACH, ENTER_DISTANCE, EXIT_MAX_SPEED, PLAYER } from '../config';
+import { ACCESS_REACH, ENTER_DISTANCE, PLAYER } from '../config';
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { circleOverlapsAny, segmentClear } from '../world/collision';
@@ -39,6 +39,11 @@ export class GameCore {
   activeVehicleId: string | null = null;
   /** Wird true, solange die Spielfigur oder das Fahrzeug ein Hindernis berührt. */
   touchingObstacle = false;
+  /**
+   * Gas gesperrt: P war beim Einsteigen bereits aktiv. Die Sperre endet erst, wenn P (alle Quellen) einmal
+   * vollständig losgelassen wurde; Autorepeat erzeugt kein Loslassen und hebt sie daher nicht auf (R04).
+   */
+  private throttleLocked = false;
 
   constructor(readonly map: WorldMap) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -52,14 +57,17 @@ export class GameCore {
 
   step(dt: number, input: InputFrame): void {
     if (input.action1Pressed) {
-      if (this.mode === 'onFoot') this.tryEnter();
-      else this.tryExit();
+      if (this.mode === 'onFoot') {
+        // Ein beim Einsteigen bereits gehaltenes P ist kein bewusstes Gas (R04).
+        if (this.tryEnter()) this.throttleLocked = input.action2Held;
+      } else this.tryExit();
     }
 
     const vehicle = this.activeVehicle;
     if (this.mode === 'driving' && vehicle) {
+      if (!input.action2Held) this.throttleLocked = false;
       const driveInput: VehicleInput = {
-        throttle: input.action2Held ? 1 : 0,
+        throttle: input.action2Held && !this.throttleLocked ? 1 : 0,
         steer: input.steer,
         handbrake: input.action1Held, // Bremse hat Vorrang vor Gas (stepVehicle)
       };
@@ -152,10 +160,13 @@ export class GameCore {
     return this.usableAccessPoints(v)[0] ?? null;
   }
 
-  /** Stillstand im Sinne des Aussteigens (gleiche Schwelle für Beschriftung und Ausstieg). */
+  /**
+   * Stillstand im Sinne des Aussteigens: Geschwindigkeit exakt 0 (die Fahrphysik erreicht 0 exakt, siehe
+   * `approach` in vehicle.ts). Beschriftung und Ausstiegsberechtigung verwenden diese eine Bedingung.
+   */
   isStopped(): boolean {
     const v = this.activeVehicle;
-    return this.mode === 'driving' && !!v && Math.abs(v.speed) <= EXIT_MAX_SPEED;
+    return this.mode === 'driving' && !!v && v.speed === 0;
   }
 
   canExit(): boolean {

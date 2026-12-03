@@ -23,10 +23,12 @@ export interface ResettableSource {
  * Quellen schreiben nur hierher; das Spiel liest nur von hier.
  *
  * Achse: x > 0 rechts, y > 0 unten (Bildschirmkoordinaten), Länge ≤ 1.
- * Zu Fuß: Bewegungsrichtung. Im Fahrzeug: y < 0 Gas, y > 0 Bremse/Rückwärts, x Lenkung.
+ * Zu Fuß: Bewegungsrichtung. Im Fahrzeug lenkt der separate Lenkwert (getSteer); Gas und Bremse sind die Aktionen P und L.
  */
 export class InputState {
   private readonly axes = new Map<string, Axis>();
+  /** Horizontale Lenkachse je Quelle (-1…1), unabhängig von der radialen Fußachse. */
+  private readonly steers = new Map<string, number>();
   private readonly held = new Map<ActionId, Set<string>>();
   /** Vorgemerkte, noch nicht konsumierte Aktionsflanken je Aktion und Quelle (für gezieltes Verwerfen). */
   private readonly pressed = new Map<ActionId, Set<string>>();
@@ -60,6 +62,13 @@ export class InputState {
     if (this.locked && (x !== 0 || y !== 0)) return;
     if (x === 0 && y === 0) this.axes.delete(source);
     else this.axes.set(source, { x, y });
+  }
+
+  /** Lenkwert der Quelle für die Fahrzeuglenkung (nur horizontal, -1…1). 0 entfernt den Eintrag. */
+  setSteer(source: string, value: number): void {
+    if (this.locked && value !== 0) return;
+    if (value === 0) this.steers.delete(source);
+    else this.steers.set(source, Math.max(-1, Math.min(1, value)));
   }
 
   setAction(source: string, action: ActionId, down: boolean): void {
@@ -96,12 +105,12 @@ export class InputState {
   }
 
   /**
-   * Lenkung im Fahrzeug: nur die horizontale Komponente aller Quellen, auf -1…1 begrenzt.
+   * Lenkung im Fahrzeug: Summe der horizontalen Lenkwerte aller Quellen, auf -1…1 begrenzt.
    * Vertikale Bewegungen (Joystick oben/unten, W/S) haben hier keine Wirkung.
    */
   getSteer(): number {
     let x = 0;
-    for (const a of this.axes.values()) x += a.x;
+    for (const v of this.steers.values()) x += v;
     return Math.max(-1, Math.min(1, x));
   }
 
@@ -125,6 +134,7 @@ export class InputState {
   reset(): void {
     for (const source of this.sources) source.reset();
     this.axes.clear();
+    this.steers.clear();
     for (const s of this.held.values()) s.clear();
     for (const s of this.pressed.values()) s.clear();
   }

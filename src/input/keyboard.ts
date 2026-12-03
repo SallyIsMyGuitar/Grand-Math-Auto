@@ -27,8 +27,11 @@ export class KeyboardSource implements ResettableSource {
     const any = (codes: string[]): number => (codes.some((c) => this.down.has(c)) ? 1 : 0);
     const x = any(RIGHT) - any(LEFT);
     const y = any(DOWN) - any(UP);
-    // Nicht normalisiert: im Fahrzeug lenkt A/D unabhängig von W/S voll (getSteer); zu Fuß begrenzt getAxis() auf Länge 1.
-    this.input.setAxis('keyboard', x, y);
+    // Fußachse wie im Ausgangszustand normalisiert; die Fahrzeuglenkung erhält den rohen horizontalen Wert,
+    // damit A/D unabhängig von W/S vollen Einschlag behalten.
+    const len = Math.hypot(x, y) || 1;
+    this.input.setAxis('keyboard', x / len, y / len);
+    this.input.setSteer('keyboard', x);
 
     const action = ACTION_KEYS[code];
     if (action) this.input.setAction('keyboard', action, isDown);
@@ -38,6 +41,7 @@ export class KeyboardSource implements ResettableSource {
   reset(): void {
     this.down.clear();
     this.input.setAxis('keyboard', 0, 0);
+    this.input.setSteer('keyboard', 0);
     this.input.setAction('keyboard', 'action1', false);
     this.input.setAction('keyboard', 'action2', false);
   }

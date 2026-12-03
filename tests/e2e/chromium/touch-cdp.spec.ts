@@ -3,7 +3,7 @@
 // Natives Mehrfinger-Verhalten von iPadOS (Systemgesten, Palm Rejection, Safari-Overlays) bleibt dem
 // Test auf einem echten iPad vorbehalten (TESTING.md, iPad-Checkliste).
 import type { Page } from '@playwright/test';
-import { expect, openGame, simWait, snap, teleport, teleportVehicle, test, type Touch } from '../helpers';
+import { expect, freezeFrames, openGame, simWait, snap, teleport, teleportVehicle, test, type Touch } from '../helpers';
 
 // Zustandsbasiert: erst auf tatsächliche Sichtbarkeit warten (HUD-Elemente erscheinen verzögert, z. B. die
 // Aktionstaste nach dem Teleportieren), dann die Bounding-Box lesen. Budget großzügig für Software-WebGL.
@@ -94,7 +94,7 @@ test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', 
 
     // Dritter Finger auf der unteren Taste (L): Bremse hat Vorrang trotz gehaltenem P und Lenkung.
     await touch.start([{ x: lower.x, y: lower.y, id: 4 }]);
-    await expect.poll(async () => Math.abs((await snap(page)).vehicles[0]!.speed), { timeout: 20_000 }).toBeLessThan(0.5);
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 20_000 }).toBe(0);
     await simWait(page, 0.5);
     expect((await snap(page)).mode).toBe('driving'); // gehaltene Bremse steigt nie aus
     expect((await snap(page)).vehicles[0]!.speed).toBe(0);
@@ -109,7 +109,8 @@ test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', 
     // Alle Finger weg, ausrollen; erst ein neuer, bewusster Tipp steigt aus.
     await touch.end();
     await expect.poll(async () => (await snap(page)).input).toMatchObject({ axisX: 0, axisY: 0, action1Held: false, action2Held: false });
-    await expect.poll(async () => Math.abs((await snap(page)).vehicles[0]!.speed), { timeout: 20_000 }).toBeLessThan(0.5);
+    await expect(page.getByTestId('action1')).toContainText('Aussteigen', { timeout: 20_000 }); // Stillstand: speed === 0
+    expect((await snap(page)).vehicles[0]!.speed).toBe(0);
     expect((await snap(page)).mode).toBe('driving');
     await touch.start([{ x: lower.x, y: lower.y, id: 5 }]);
     await touch.end();
@@ -251,17 +252,57 @@ test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', 
     await teleport(page, car.x, car.y - 30);
     await page.getByTestId('action1').tap();
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
-    await teleportVehicle(page, 'auto-01', 300, 600, 0, 150); // in Fahrt: L bremst, steigt nicht aus
-    const b = await center(page, 'action1');
-    await touch.start([{ x: b.x, y: b.y, id: 3 }]);
-    await expect.poll(async () => (await snap(page)).input.action1Held).toBe(true);
-    expect((await snap(page)).mode).toBe('driving');
+    const b = await center(page, 'action1'); // Sichtbarkeit abwarten, bevor die Simulation angehalten wird
+
+    // Startgeschwindigkeit und Berührung laufen in einem angehaltenen Simulationszustand ab: zwischen dem Setzen der
+    // Geschwindigkeit und dem Touch vergeht keine Simulationszeit (kein Abbremsen bis zum Stillstand dazwischen).
+    const resume = await freezeFrames(page);
+    let frozen;
+    try {
+      frozen = (await snap(page)).simSteps;
+      await teleportVehicle(page, 'auto-01', 300, 600, 0, 150);
+      const moving = (await snap(page)).vehicles[0]!;
+      expect(moving.speed).toBe(150); // das Fahrzeug bewegt sich tatsächlich
+      await touch.start([{ x: b.x, y: b.y, id: 3 }]);
+      await expect.poll(async () => (await snap(page)).input.action1Held).toBe(true);
+      expect((await snap(page)).simSteps).toBe(frozen); // bis hierher ist keine Simulationszeit vergangen
+    } finally {
+      await resume();
+    }
+
+    // Nach dem ersten Simulationsschritt: weiterhin im Fahrzeug (L in Fahrt bremst, steigt nicht aus).
+    await expect.poll(async () => (await snap(page)).simSteps).toBeGreaterThan(frozen);
+    const afterStep = await snap(page);
+    expect(afterStep.mode).toBe('driving');
+    expect(afterStep.activeVehicleId).toBe('auto-01');
+    expect(afterStep.vehicles[0]!.speed).toBeLessThan(150); // Bremse wirkt
+
+    // Pause: Eingabe wird gelöst, nach dem Fortsetzen löst der noch aufliegende Finger nichts aus.
     await page.keyboard.press('Escape');
     expect((await snap(page)).input).toMatchObject({ action1Held: false, locked: true });
     await page.keyboard.press('Escape');
     await touch.end();
     await simWait(page, 0.4);
-    expect((await snap(page)).mode).toBe('driving');
+    const end = await snap(page);
+    expect(end.mode).toBe('driving');
+    expect(end.input.action1Held).toBe(false);
+  });
+
+  test('R02: Lenkwert hängt nur vom horizontalen Joystick-Versatz ab (dx = 50 px bei dy = 0 und dy = 80 px)', async ({ page, touch }) => {
+    await openGame(page);
+    const j = await center(page, 'joystick');
+    await touch.start([{ x: j.x, y: j.y, id: 1 }]);
+    await touch.move([{ x: j.x + 50, y: j.y, id: 1 }]);
+    await expect.poll(async () => (await snap(page)).input.steer, { timeout: 15_000 }).toBeGreaterThan(0.7);
+    const flat = (await snap(page)).input.steer;
+    await touch.move([{ x: j.x + 50, y: j.y + 80, id: 1 }]);
+    await expect.poll(async () => (await snap(page)).input.axisY, { timeout: 15_000 }).toBeGreaterThan(0.5);
+    expect((await snap(page)).input.steer).toBe(flat);
+    await touch.move([{ x: j.x, y: j.y + 80, id: 1 }]); // rein vertikal
+    await expect.poll(async () => (await snap(page)).input.axisX, { timeout: 15_000 }).toBeCloseTo(0, 5);
+    expect((await snap(page)).input.steer).toBe(0);
+    await touch.end();
+    await expect.poll(async () => (await snap(page)).input).toMatchObject({ axisX: 0, axisY: 0, steer: 0 });
   });
 
   test('gehaltene Aktionstaste wird beim Öffnen des Menüs gelöst', async ({ page, touch }) => {
