@@ -1,4 +1,4 @@
-import { ACCESS_REACH, ENTER_DISTANCE, EXIT_MAX_SPEED, PLAYER } from '../config';
+import { ACCESS_REACH, ENTER_DISTANCE, PLAYER } from '../config';
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { circleOverlapsAny, segmentClear } from '../world/collision';
@@ -11,18 +11,26 @@ export type PlayMode = 'onFoot' | 'driving';
 export interface InputFrame {
   axisX: number;
   axisY: number;
-  /** Aktionstaste 1 wurde seit dem letzten Schritt gedrückt (Flanke). */
+  /** Lenkung im Fahrzeug (-1 links … +1 rechts), nur horizontale Anteile. */
+  steer: number;
+  /** Untere Aktionstaste (L): wurde seit dem letzten Schritt gedrückt (Flanke): Einsteigen/Aussteigen. */
   action1Pressed: boolean;
-  /** Aktionstaste 2 wird gehalten. */
+  /** Untere Aktionstaste (L) wird gehalten: Bremsen im Fahrzeug. */
+  action1Held: boolean;
+  /** Obere Aktionstaste (P) wird gehalten: Beschleunigen im Fahrzeug. */
   action2Held: boolean;
+  /** Zahl der vollständigen P-Freigaben über alle Eingabequellen. */
+  throttleReleaseCount: number;
 }
 
-export const NO_INPUT: InputFrame = { axisX: 0, axisY: 0, action1Pressed: false, action2Held: false };
+export const NO_INPUT: InputFrame = {
+  axisX: 0, axisY: 0, steer: 0, action1Pressed: false, action1Held: false, action2Held: false, throttleReleaseCount: 0,
+};
 
 export interface ContextAction {
   slot: 'action1' | 'action2';
   /** Tastaturkürzel, für die Anzeige. */
-  key: 'E' | 'F';
+  key: 'L' | 'P';
   label: string;
   enabled: boolean;
 }
@@ -35,6 +43,11 @@ export class GameCore {
   activeVehicleId: string | null = null;
   /** Wird true, solange die Spielfigur oder das Fahrzeug ein Hindernis berührt. */
   touchingObstacle = false;
+  /**
+   * Gas gesperrt: P war beim Einsteigen bereits aktiv. Die Sperre endet erst, wenn P (alle Quellen) einmal
+   * vollständig losgelassen wurde; Autorepeat erzeugt kein Loslassen und hebt sie daher nicht auf (R04).
+   */
+  private throttleLockedAt: number | null = null;
 
   constructor(readonly map: WorldMap) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -48,16 +61,19 @@ export class GameCore {
 
   step(dt: number, input: InputFrame): void {
     if (input.action1Pressed) {
-      if (this.mode === 'onFoot') this.tryEnter();
-      else this.tryExit();
+      if (this.mode === 'onFoot') {
+        // Ein beim Einsteigen bereits gehaltenes P ist kein bewusstes Gas (R04).
+        if (this.tryEnter()) this.throttleLockedAt = input.action2Held ? input.throttleReleaseCount : null;
+      } else this.tryExit();
     }
 
     const vehicle = this.activeVehicle;
     if (this.mode === 'driving' && vehicle) {
+      if (!input.action2Held || this.throttleLockedAt !== input.throttleReleaseCount) this.throttleLockedAt = null;
       const driveInput: VehicleInput = {
-        throttle: -input.axisY,
-        steer: input.axisX,
-        handbrake: input.action2Held,
+        throttle: input.action2Held && this.throttleLockedAt === null ? 1 : 0,
+        steer: input.steer,
+        handbrake: input.action1Held, // Bremse hat Vorrang vor Gas (stepVehicle)
       };
       this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, this.map.colliders, CAR);
       this.player.x = vehicle.x;
@@ -148,10 +164,19 @@ export class GameCore {
     return this.usableAccessPoints(v)[0] ?? null;
   }
 
+  /**
+   * Stillstand im Sinne des Aussteigens: Geschwindigkeit exakt 0 (die Fahrphysik erreicht 0 exakt, siehe
+   * `approach` in vehicle.ts). Beschriftung und Ausstiegsberechtigung verwenden diese eine Bedingung.
+   */
+  isStopped(): boolean {
+    const v = this.activeVehicle;
+    return this.mode === 'driving' && !!v && v.speed === 0;
+  }
+
   canExit(): boolean {
     const v = this.activeVehicle;
-    if (this.mode !== 'driving' || !v) return false;
-    return Math.abs(v.speed) <= EXIT_MAX_SPEED && this.findExitPosition(v) !== null;
+    if (!v || !this.isStopped()) return false;
+    return this.findExitPosition(v) !== null;
   }
 
   tryExit(): boolean {
@@ -171,12 +196,14 @@ export class GameCore {
   getContextActions(): ContextAction[] {
     if (this.mode === 'driving') {
       return [
-        { slot: 'action1', key: 'E', label: 'Aussteigen', enabled: this.canExit() },
-        { slot: 'action2', key: 'F', label: 'Handbremse', enabled: true },
+        { slot: 'action2', key: 'P', label: 'Beschleunigen', enabled: true },
+        this.isStopped()
+          ? { slot: 'action1', key: 'L', label: 'Aussteigen', enabled: this.canExit() }
+          : { slot: 'action1', key: 'L', label: 'Bremsen', enabled: true },
       ];
     }
     if (this.nearbyVehicle()) {
-      return [{ slot: 'action1', key: 'E', label: 'Einsteigen', enabled: true }];
+      return [{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }];
     }
     return [];
   }

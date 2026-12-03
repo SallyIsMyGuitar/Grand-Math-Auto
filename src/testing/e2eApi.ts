@@ -20,7 +20,7 @@ export interface E2eSnapshot {
   /** Tatsächlich verwendeter Renderer (Phaser.AUTO kann auf Canvas zurückfallen). */
   renderer: 'webgl' | 'canvas';
   /** Aktueller Eingabezustand der gemeinsamen Eingabe (Neutralität nach Resets prüfen). */
-  input: { axisX: number; axisY: number; action1Held: boolean; action2Held: boolean; locked: boolean };
+  input: { axisX: number; axisY: number; steer: number; action1Held: boolean; action2Held: boolean; locked: boolean };
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
@@ -33,19 +33,29 @@ export interface E2eSnapshot {
 
 let pauseChanges = 0;
 
+export type StepSnapshot = Pick<E2eSnapshot, 'mode' | 'activeVehicleId' | 'vehicles'>;
+
 /** Zählt Kontakte und Extremwerte in jedem Simulationsschritt (zwischen zwei Abfragen entgeht nichts). */
 class StepStats {
   contacts = 0;
   extremes = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  private nextStep: ((snapshot: StepSnapshot) => void) | undefined;
   reset(): void {
     this.contacts = 0;
     this.extremes = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  }
+  afterNextStep(): Promise<StepSnapshot> {
+    return new Promise((resolve) => { this.nextStep = resolve; });
   }
   attach(app: AppInstance): void {
     const core = app.core;
     const original = core.step.bind(core);
     core.step = (dt, input) => {
       original(dt, input);
+      if (this.nextStep) {
+        this.nextStep({ mode: core.mode, activeVehicleId: core.activeVehicleId, vehicles: core.vehicles.map((v) => ({ ...v })) });
+        this.nextStep = undefined;
+      }
       if (core.touchingObstacle) this.contacts++;
       for (const v of core.vehicles) {
         this.extremes.minX = Math.min(this.extremes.minX, v.x);
@@ -92,6 +102,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         input: {
           axisX: axis.x,
           axisY: axis.y,
+          steer: input.getSteer(),
           action1Held: input.isHeld('action1'),
           action2Held: input.isHeld('action2'),
           locked: input.isLocked,
@@ -117,6 +128,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       Object.assign(v, { x, y, heading, speed });
     },
     resetStats: (): void => stats.reset(),
+    afterNextStep: (): Promise<StepSnapshot> => stats.afterNextStep(),
     /** Spielinstanz beenden (Listener-Abbau prüfen). */
     destroy: (): void => {
       cur().destroy();

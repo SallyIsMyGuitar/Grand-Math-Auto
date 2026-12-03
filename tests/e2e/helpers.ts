@@ -4,6 +4,7 @@ export type Snapshot = import('../../src/testing/e2eApi').E2eSnapshot;
 
 type Api = {
   snapshot(): Snapshot;
+  afterNextStep(): Promise<import('../../src/testing/e2eApi').StepSnapshot>;
   teleportPlayer(x: number, y: number): void;
   teleportVehicle(id: string, x: number, y: number, heading: number, speed?: number): void;
   resetStats(): void;
@@ -30,6 +31,10 @@ export async function openGame(page: Page, query = ''): Promise<string[]> {
 
 export const snap = (page: Page): Promise<Snapshot> =>
   page.evaluate(() => (window as unknown as GmaWindow).__gma!.snapshot());
+
+/** Registriert die Messung sofort. Das Ergebnis kann nach Freigabe der Bildschleife gelesen werden. */
+export const captureNextStep = (page: Page) =>
+  page.evaluateHandle(() => ({ result: (window as unknown as GmaWindow).__gma!.afterNextStep() }));
 
 export const teleport = (page: Page, x: number, y: number): Promise<void> =>
   page.evaluate(([px, py]) => (window as unknown as GmaWindow).__gma!.teleportPlayer(px!, py!), [x, y]);
@@ -65,6 +70,31 @@ export const frames = (page: Page, n = 5): Promise<void> =>
       }),
     n,
   );
+
+/**
+ * Hält die Bildschleife an (requestAnimationFrame-Aufrufe werden gesammelt), sodass bis zur Wiederaufnahme keine
+ * Simulationsschritte laufen. Rückgabe: Funktion zur Wiederaufnahme. Zustandsbasiert: Die Funktion kehrt erst zurück,
+ * wenn ein bereits laufendes Bild ausgelaufen und die Schleife nachweislich angehalten ist (neue Anforderung abgefangen).
+ * Nur für Tests in Chromium-Seiten des instrumentierten Builds; verändert keinen Produktionscode.
+ */
+export async function freezeFrames(page: Page): Promise<() => Promise<void>> {
+  type W = { __held: FrameRequestCallback[] | null; __raf: typeof requestAnimationFrame };
+  await page.evaluate(() => {
+    const w = window as unknown as W;
+    w.__raf = window.requestAnimationFrame.bind(window);
+    w.__held = [];
+    window.requestAnimationFrame = (cb) => (w.__held!.push(cb), w.__held!.length);
+  });
+  await page.waitForFunction(() => ((window as unknown as W).__held?.length ?? 0) > 0);
+  return () =>
+    page.evaluate(() => {
+      const w = window as unknown as W;
+      window.requestAnimationFrame = w.__raf;
+      const held = w.__held ?? [];
+      w.__held = null;
+      for (const cb of held) w.__raf(cb);
+    });
+}
 
 /** Tastatur mit Garantie: Alles, was ein Test gedrückt hält, wird auch nach Fehlern wieder losgelassen. */
 export class Keys {
@@ -127,11 +157,14 @@ export class Touch {
     for (const p of points) this.active.set(p.id, p);
     await this.send('touchMove', [...this.active.values()]);
   }
-  /** Beendet alle (oder die angegebenen) Finger. */
+  /**
+   * Beendet alle (oder die angegebenen) Finger. Bei Input.dispatchTouchEvent/touchEnd sind die übergebenen Punkte
+   * diejenigen, die losgelassen werden (leere Liste = alle); die übrigen bleiben aktiv.
+   */
   async end(ids?: number[]): Promise<void> {
-    const remaining = ids ? [...this.active.values()].filter((p) => !ids.includes(p.id)) : [];
+    const ended = ids ? [...this.active.values()].filter((p) => ids.includes(p.id)) : [];
     for (const id of ids ?? [...this.active.keys()]) this.active.delete(id);
-    await this.send('touchEnd', remaining);
+    await this.send('touchEnd', ended);
   }
   async cancel(): Promise<void> {
     await this.send('touchCancel', []);

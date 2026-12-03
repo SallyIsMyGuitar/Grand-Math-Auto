@@ -8,8 +8,11 @@ export function readInputFrame(input: InputState, consumeEdges: boolean): InputF
   return {
     axisX: axis.x,
     axisY: axis.y,
+    steer: input.getSteer(),
+    action1Held: input.isHeld('action1'),
     action1Pressed: consumeEdges && input.consumePressed('action1'),
     action2Held: input.isHeld('action2'),
+    throttleReleaseCount: input.throttleReleaseCount,
   };
 }
 

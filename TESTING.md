@@ -104,6 +104,45 @@ R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-
 
 **Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
 
+### P1.5.1 – Nachbesserung auf PR #3
+
+R01 bis R03 sowie die Prüfungen der tatsächlichen Positionsänderung an Kartenrand und Nordostecke sind in `04f1890` implementiert. Die Nachbesserung auf diesem Commit schließt zwei Lücken:
+
+- **R04:** `tests/unit/loop.test.ts` prüft, dass P erst nach Freigabe der letzten Quelle wieder wirkt. Vollständiges Loslassen und bewusstes erneutes Drücken finden direkt nacheinander zwischen zwei Simulationsschritten statt. Pause, Fokusreset und Tastatur-Autorepeat bleiben abgedeckt.
+- **R05:** Der CDP-Pausentest prüft die gesetzte Fahrgeschwindigkeit vor dem Touch bei angehaltener Bildschleife. Die E2E-Instrumentierung erfasst den ersten Physikschritt, auch wenn ein Bild mehrere Schritte ausführt. Der Test prüft darin Bremswirkung und Fahrzeugmodus, danach Pause mit Eingabereset und die Wiederaufnahme bis zum Stillstand mit weiter aufliegendem Finger.
+- **Kartenrand und Kartenecke:** Beide Tests haben ein Gesamtbudget von 90 s für Software-WebGL. Im lokalen Desktop-Lauf mit dem vorherigen 30-s-Gesamtbudget hatte das Fahrzeug den Rand bereits verlassen, als der Test beim anschließenden Ausrollen abbrach. Die Assertions und die zustandsbasierten Wartebedingungen bleiben erhalten.
+
+`npm run check` bestand mit 196 Unit-Tests und Produktions-Build-Prüfung. `npm audit` meldete 0 Schwachstellen. Der Touch-Pausentest bestand unter Chromium 156 in der iPad-Emulation mit `--repeat-each=20 --retries=0` 20 von 20 Läufen. Die Gegenprobe für R04 mit dem Quellcode aus `04f1890` reproduzierte den Fehler: Trotz vollständiger Freigabe und neuem P-Druck blieb die Geschwindigkeit bei 0.
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.5.1 (Korrekturen nach Codex-Review, 03.12.2026) – Commit `04f1890`
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Geprüfter Ausgangscommit des Reviews: `889996d`.
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm run check` (typecheck, test, build inkl. „keine Testschnittstelle“) | bestanden; 196 Unit-Tests |
+| `npm audit` | 0 Schwachstellen |
+| `npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape --project=chromium-canvas-fallback --retries=0 --workers=3` | 142/142 bestanden, 0 Wiederholungen, 2,4 min |
+| `npx playwright test --project=chromium-ipad-landscape -g "gehaltene untere Taste" --repeat-each=20 --retries=0 --workers=4` (R05) | 20/20 bestanden |
+
+Abdeckung: R01 (Restgeschwindigkeit 59,8 / 50 / 1e-9 px/s: „Bremsen“ und kein Ausstieg; exakter Stillstand: „Aussteigen“; Beschriftung in jedem Schritt identisch zur Berechtigung; gehaltene Bremse); R02 (dx = 50 px bei dy = 0/80 px gleicher Lenkwert, rein vertikal 0, Totzone, Begrenzung, Reset; Unit und E2E); R03 (alle 256 Tastenmasken gegen die Referenz von `d5e89fc`, D+S mit Joystick x = −0,8, Lenkung unabhängig von W/S); R04 (P gehalten + Einsteigen, Autorepeat, gemischte Quellen, Reset, Pause, reguläres Einsteigen); R05 (Simulation per `freezeFrames` angehalten, Geschwindigkeit und Touch ohne dazwischenliegende Simulationszeit, Abfrage nach Wiederaufnahme der Simulation); Kartenrand und Nordostecke mit tatsächlicher Positionsänderung.
+**Nicht ausgeführt:** WebKit (lokal nicht installierbar, läuft in der GitHub-CI), echtes iPad, GitHub-CI war bei Erstellung dieses ursprünglichen Berichts noch nicht geprüft. Gegenprobe der neuen Tests gegen den alten Code wurde nicht systematisch durchgeführt.
+**Bekannte Einschränkung:** Ohne Rückwärtsgang löst sich das Fahrzeug von Rand und Ecke nur mit gehaltenem Gas und Lenkung (kein Drehen im Stand); `speed === 0` setzt voraus, dass die Fahrphysik exakt 0 erreicht (per Test belegt).
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.5 / GAME-02 (03.12.2026)
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Ausgangscommit `d5e89fc` (main).
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci`, `npm run check` (typecheck, test, build inkl. „keine Testschnittstelle“) | bestanden |
+| `npm test` | 8 Dateien, 168 bestanden (vorher 151; +17 neue, mehrere angepasst) |
+| `npm audit` | 0 Schwachstellen |
+| Chromium Desktop + iPad + Canvas-Fallback, **1 Worker**, `CI=true`, `--trace off`, `--retries=0` | 135/135 bestanden, 0 Wiederholungen, 5,8 min |
+
+Neue/angepasste Abdeckung: L/P-Belegung, E/F nicht mehr belegt, zu Fuß unverändert, proportionale horizontale Lenkung, vertikale Eingaben ohne Wirkung, Gas (P), Bremse (L), Lenken+Gas, Lenken+Bremse, Bremsvorrang, Beschriftungswechsel Bremsen→Aussteigen (genau einmal, kein Flackern), kein Ausstieg bei gehaltener Bremse oder Autorepeat, Ausstieg nur nach neuer Betätigung, Reset (Blur, Pause, Pointercancel, lostpointercapture), Tastenpositionen (P über L) und Beschriftungen, Mehrfinger (Joystick + P + L gleichzeitig).
+**Testhilfen:** `Touch.end(ids)` hat in Chromium (CDP `touchEnd`) die übergebenen Punkte als *beendet* zu behandeln; die bisherige Umsetzung sendete die verbleibenden Finger und beendete damit die falschen. Korrigiert (nur Testhilfe; kein Produktfehler). Beim Test des Handbremsen-Bremswegs wird L jetzt synchron im selben Browseraufruf wie Teleport/Start-Snapshot gedrückt (L im Stillstand würde aussteigen).
+**Nicht ausgeführt:** WebKit (lokal nicht installierbar), echtes iPad (Abnahme der neuen Steuerung offen bis zum erneuten iPad-Test), GitHub-CI (erfolgt über den PR). Gegenprobe mit altem Code wurde für GAME-02 nicht durchgeführt (Verhaltensänderung, keine Fehlerbehebung).
+**iPad-Checkliste ergänzen:** untere/obere Taste treffsicher mit zwei Fingern (Joystick + P/L), Beschriftungswechsel Bremsen→Aussteigen sichtbar und nicht flackernd, Stillstandsschwelle (60 px/s) angemessen, kein versehentliches Aussteigen, Hardwaretastatur L/P/A/D.
+
 ### Tatsächlich ausgeführte Prüfungen Phase 1.4 (03.12.2026)
 Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.4-prototype.
 
@@ -155,9 +194,9 @@ Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumen
 - [ ] Safe Areas (Kamera-Notch/Home-Indikator, Randgesten) – HUD nicht verdeckt
 - [ ] Hochkant ↔ Querformat-Wechsel, Größenänderung (Split View/Stage Manager)
 - [ ] Verhalten bei App-Wechsel, Sperren, Tab-Wechsel: Eingabe wird gelöst, Menü öffnet sich
-- [ ] Aktionstasten treffsicher (Einsteigen/Aussteigen/Handbremse), Zustand „deaktiviert“ erkennbar
+- [ ] Aktionstasten treffsicher (Einsteigen/Beschleunigen/Bremsen/Aussteigen), Zustand „deaktiviert“ erkennbar
 - [ ] Kontrast und Lesbarkeit im Freien/bei geringer Helligkeit; Farbe nie einziges Signal
-- [ ] Hardwaretastatur am iPad (WASD/Pfeile/E/F/Esc)
+- [ ] Hardwaretastatur am iPad (WASD/Pfeile/L/P/Esc)
 - [ ] Fahrverhalten (Tempo, Lenkung) als Spielgefühl beurteilen – Werte sind vorläufig (O06)
 
 Ergänzt in Phase 1.1 (nur auf echtem Gerät prüfbar, nicht durch Emulation ersetzbar):

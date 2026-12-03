@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { InputState } from '../../src/input/InputState';
-import { clampToRadius, joystickVector } from '../../src/input/joystick';
+import { clampToRadius, joystickSteer, joystickVector } from '../../src/input/joystick';
 import { KeyboardSource } from '../../src/input/keyboard';
-import { ActionButton } from '../../src/input/touch';
+import { ActionButton, VirtualJoystick } from '../../src/input/touch';
 
 describe('KeyboardSource → InputState', () => {
   it('bildet WASD und Pfeiltasten auf dieselbe Achse ab', () => {
@@ -29,16 +29,16 @@ describe('KeyboardSource → InputState', () => {
     expect(input.getAxis()).toEqual({ x: 0, y: 0 });
   });
 
-  it('E und F lösen Aktion 1 und 2 aus; ein Druck wird genau einmal gemeldet', () => {
+  it('L und P lösen Aktion 1 und 2 aus; ein Druck wird genau einmal gemeldet', () => {
     const input = new InputState();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyE', true);
-    kb.handleKey('KeyE', false); // Tipp zwischen zwei Frames
+    kb.handleKey('KeyL', true);
+    kb.handleKey('KeyL', false); // Tipp zwischen zwei Frames
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
-    kb.handleKey('KeyF', true);
+    kb.handleKey('KeyP', true);
     expect(input.isHeld('action2')).toBe(true);
-    kb.handleKey('KeyF', false);
+    kb.handleKey('KeyP', false);
     expect(input.isHeld('action2')).toBe(false);
   });
 
@@ -51,7 +51,7 @@ describe('KeyboardSource → InputState', () => {
     const input = new InputState();
     const kb = new KeyboardSource(input);
     kb.handleKey('KeyW', true);
-    kb.handleKey('KeyF', true);
+    kb.handleKey('KeyP', true);
     input.reset();
     kb.reset();
     expect(input.getAxis()).toEqual({ x: 0, y: 0 });
@@ -154,11 +154,11 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
     expect(input.getAxis()).toEqual(NEUTRAL);
   });
 
-  it('Fahrzeugsteuerung: Gas + Lenken + Handbremse werden vollständig zurückgesetzt', () => {
+  it('Fahrzeugsteuerung: Gas + Lenken + Bremse werden vollständig zurückgesetzt', () => {
     const { input, target } = setup();
     press(target, 'KeyW');
     press(target, 'KeyD');
-    press(target, 'KeyF');
+    press(target, 'KeyP');
     expect(input.getAxis().y).toBeLessThan(0);
     expect(input.isHeld('action2')).toBe(true);
     input.reset();
@@ -174,8 +174,8 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
 
   it('vorgemerkte Aktionsflanken werden verworfen (E getippt, dann Reset vor dem nächsten Schritt)', () => {
     const { input, target } = setup();
-    press(target, 'KeyE');
-    release(target, 'KeyE');
+    press(target, 'KeyL');
+    release(target, 'KeyL');
     input.reset();
     expect(input.consumePressed('action1')).toBe(false);
   });
@@ -205,7 +205,7 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
     input.setLocked(true); // Menü öffnet
     expect(input.getAxis()).toEqual(NEUTRAL);
     press(target, 'KeyW');
-    press(target, 'KeyE');
+    press(target, 'KeyL');
     input.setAxis('touch', 1, 0);
     input.setAction('touch', 'action2', true);
     expect(input.getAxis()).toEqual(NEUTRAL);
@@ -224,7 +224,7 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
   it('Tab-Wechsel/visibilitychange nutzt denselben Reset-Pfad wie Blur (gleiche Methode)', () => {
     const { input, target } = setup();
     press(target, 'KeyA');
-    press(target, 'KeyE');
+    press(target, 'KeyL');
     input.reset(); // Szene ruft bei blur UND visibilitychange hud.releaseInputs() → input.reset()
     expect(input.getAxis()).toEqual(NEUTRAL);
     expect(input.consumePressed('action1')).toBe(false);
@@ -245,8 +245,8 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
     const first = new KeyboardSource(input).attach(target);
     first(); // Instanz 1 beendet
     new KeyboardSource(input).attach(target); // Instanz 2
-    press(target, 'KeyE');
-    release(target, 'KeyE');
+    press(target, 'KeyL');
+    release(target, 'KeyL');
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
   });
@@ -315,8 +315,8 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
   it('Tastatur- und Touch-Flanken löschen sich nicht gegenseitig', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyE', true);
-    kb.handleKey('KeyE', false); // Flanke der Tastatur vorgemerkt
+    kb.handleKey('KeyL', true);
+    kb.handleKey('KeyL', false); // Flanke der Tastatur vorgemerkt
     ptr(el, 'pointerdown');
     ptr(el, 'pointercancel'); // Touch-Abbruch darf die Tastaturflanke nicht löschen
     expect(input.consumePressed('action1')).toBe(true);
@@ -324,8 +324,8 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
     // Umgekehrt: Touch-Tipp bleibt, auch wenn die Tastatur danach zurückgesetzt wird.
     ptr(el, 'pointerdown');
     ptr(el, 'pointerup');
-    kb.handleKey('KeyE', true);
-    kb.handleKey('KeyE', false);
+    kb.handleKey('KeyL', true);
+    kb.handleKey('KeyL', false);
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
   });
@@ -333,7 +333,7 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
   it('Abbruch bei gleichzeitig gehaltener Tastatur-Taste: Taste bleibt gehalten', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyE', true);
+    kb.handleKey('KeyL', true);
     ptr(el, 'pointerdown');
     ptr(el, 'pointercancel');
     expect(input.isHeld('action1')).toBe(true);
@@ -389,8 +389,8 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
       const kb = new KeyboardSource(input);
       ptr(el, 'pointerdown');
       ptr(el, 'pointerup');
-      kb.handleKey('KeyE', true);
-      kb.handleKey('KeyE', false);
+      kb.handleKey('KeyL', true);
+      kb.handleKey('KeyL', false);
       ptr(el, 'pointerdown');
       ptr(el, 'pointercancel');
       expect(input.consumePressed('action1')).toBe(true);
@@ -403,7 +403,7 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
       ptr(el, 'pointerdown');
       ptr(el, 'pointerup');
       ptr(el, 'pointerdown'); // zweite Berührung liegt noch
-      kb.handleKey('KeyE', true);
+      kb.handleKey('KeyL', true);
       input.reset();
       expect(input.isHeld('action1')).toBe(false);
       expect(input.consumePressed('action1')).toBe(false);
@@ -455,12 +455,12 @@ describe('R01 (Phase 1.4): kontinuierliche Aktion action2 speichert keine Flanke
   it('Tastatur und Touch gleichzeitig: gehalten, solange eine Quelle hält', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyF', true);
+    kb.handleKey('KeyP', true);
     ptr(el, 'pointerdown');
     ptr(el, 'pointerup');
     expect(input.isHeld('action2')).toBe(true); // Tastatur hält weiter
     ptr(el, 'pointerdown');
-    kb.handleKey('KeyF', false);
+    kb.handleKey('KeyP', false);
     expect(input.isHeld('action2')).toBe(true); // Touch hält weiter
     ptr(el, 'pointercancel');
     expect(input.isHeld('action2')).toBe(false);
@@ -470,7 +470,7 @@ describe('R01 (Phase 1.4): kontinuierliche Aktion action2 speichert keine Flanke
   it('Reset löst die Handbremse (Touch und Tastatur)', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyF', true);
+    kb.handleKey('KeyP', true);
     ptr(el, 'pointerdown');
     input.reset();
     kb.reset();
@@ -505,3 +505,278 @@ describe('R01 (Phase 1.4): kontinuierliche Aktion action2 speichert keine Flanke
     expect(input.consumePressed('action1')).toBe(false);
   });
 });
+
+describe('GAME-02: Tastenbelegung L/P und Fahrzeuglenkung', () => {
+  const setup = () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    const target = new EventTarget();
+    kb.attach(target);
+    return { input, kb, target };
+  };
+
+  it('L ist untere Aktion (Flanke + gehalten), P ist obere Aktion (nur gehalten); E und F sind nicht mehr belegt', () => {
+    const { input, kb, target } = setup();
+    expect(kb.handleKey('KeyE', true)).toBe(false);
+    expect(kb.handleKey('KeyF', true)).toBe(false);
+    press(target, 'KeyL');
+    expect(input.isHeld('action1')).toBe(true);
+    expect(input.consumePressed('action1')).toBe(true);
+    release(target, 'KeyL');
+    press(target, 'KeyP');
+    expect(input.isHeld('action2')).toBe(true);
+    expect(input.consumePressed('action2')).toBe(false);
+    release(target, 'KeyP');
+    expect(input.isHeld('action2')).toBe(false);
+  });
+
+  it('Tastatur-Autorepeat erzeugt keine zweite Flanke (kein Ausstieg bei gehaltenem L)', () => {
+    const { input, target } = setup();
+    press(target, 'KeyL');
+    expect(input.consumePressed('action1')).toBe(true);
+    for (let i = 0; i < 20; i++) target.dispatchEvent(Object.assign(keyEvent('keydown', 'KeyL'), { repeat: true }));
+    expect(input.consumePressed('action1')).toBe(false);
+    expect(input.isHeld('action1')).toBe(true);
+    release(target, 'KeyL');
+    press(target, 'KeyL'); // bewusste erneute Betätigung
+    expect(input.consumePressed('action1')).toBe(true);
+  });
+
+  it('getSteer: A/D und Pfeile lenken voll, unabhängig von W/S und Pfeil hoch/runter', () => {
+    const { input, target } = setup();
+    press(target, 'KeyD');
+    press(target, 'KeyW');
+    expect(input.getSteer()).toBe(1);
+    release(target, 'KeyD');
+    press(target, 'ArrowLeft');
+    press(target, 'ArrowDown');
+    expect(input.getSteer()).toBe(-1);
+    release(target, 'ArrowLeft');
+    expect(input.getSteer()).toBe(0); // nur vertikal: keine Lenkung
+  });
+
+  it('getSteer: proportional, begrenzt, unabhängig von der Fußachse; Loslassen neutral', () => {
+    const input = new InputState();
+    input.setAxis('touch', 0.9, -0.8);
+    expect(input.getSteer()).toBe(0); // Fußachse allein lenkt nicht
+    input.setSteer('touch', 0.5);
+    expect(input.getSteer()).toBe(0.5);
+    input.setSteer('touch', -0.25);
+    expect(input.getSteer()).toBe(-0.25);
+    input.setSteer('touch', 7);
+    expect(input.getSteer()).toBe(1);
+    input.setSteer('touch', 0);
+    expect(input.getSteer()).toBe(0);
+  });
+
+  it('getSteer summiert Quellen und begrenzt auf -1…1; zu Fuß bleibt getAxis normalisiert', () => {
+    const { input, target } = setup();
+    input.setAxis('touch', 0.8, 0);
+    input.setSteer('touch', 0.8);
+    press(target, 'KeyD');
+    expect(input.getSteer()).toBe(1);
+    release(target, 'KeyD');
+    press(target, 'KeyD');
+    press(target, 'KeyS');
+    const a = input.getAxis();
+    expect(Math.hypot(a.x, a.y)).toBeCloseTo(1);
+  });
+
+  it('Gleichzeitig: Lenken (Joystick), Beschleunigen (P-Taste) und Bremsen (L-Taste) mit getrennten Quellen', () => {
+    const input = new InputState();
+    const el1 = fakeButton();
+    const el2 = fakeButton();
+    new ActionButton(el1 as unknown as HTMLElement, 'action1', input);
+    new ActionButton(el2 as unknown as HTMLElement, 'action2', input);
+    input.setSteer('touch', 0.6);
+    ptr(el2, 'pointerdown', 2);
+    ptr(el1, 'pointerdown', 3);
+    expect(input.getSteer()).toBe(0.6);
+    expect(input.isHeld('action1')).toBe(true);
+    expect(input.isHeld('action2')).toBe(true);
+    ptr(el1, 'pointercancel', 3);
+    expect(input.isHeld('action1')).toBe(false);
+    expect(input.isHeld('action2')).toBe(true);
+    input.reset();
+    expect(input.isHeld('action2')).toBe(false);
+    expect(input.getSteer()).toBe(0);
+  });
+
+  it('Reset und Pause (setLocked) lösen L, P und Lenkung', () => {
+    const { input, target } = setup();
+    press(target, 'KeyL');
+    press(target, 'KeyP');
+    press(target, 'KeyD');
+    input.setLocked(true);
+    expect(input.isHeld('action1')).toBe(false);
+    expect(input.isHeld('action2')).toBe(false);
+    expect(input.getSteer()).toBe(0);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+});
+
+/** Minimales Joystick-Element für Node: Mittelpunkt (0, 0), Zeiger-Events mit clientX/clientY. */
+function fakeJoystick() {
+  const base = new EventTarget() as EventTarget & {
+    setPointerCapture: (id: number) => void;
+    getBoundingClientRect: () => { left: number; top: number; width: number; height: number };
+  };
+  base.setPointerCapture = () => undefined;
+  base.getBoundingClientRect = () => ({ left: -50, top: -50, width: 100, height: 100 });
+  const knob = { style: { transform: '' } };
+  return { base, knob };
+}
+const pointerAt = (t: EventTarget, type: string, clientX: number, clientY: number, pointerId = 1): void => {
+  t.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { pointerId, clientX, clientY }));
+};
+
+describe('R02 (P1.5.1): unabhängige horizontale Touch-Lenkachse', () => {
+  const R = 56; // Joystick-Radius (VirtualJoystick)
+
+  it('joystickSteer: Totzone, proportional, Begrenzung, Vorzeichen', () => {
+    expect(joystickSteer(0, R)).toBe(0);
+    expect(joystickSteer(0.15 * R, R)).toBe(0); // Rand der Totzone
+    expect(joystickSteer(-0.1 * R, R)).toBe(0);
+    expect(joystickSteer(R, R)).toBe(1);
+    expect(joystickSteer(-3 * R, R)).toBe(-1);
+    expect(joystickSteer(3 * R, R)).toBe(1);
+    expect(joystickSteer(28, R)).toBeCloseTo((0.5 - 0.15) / 0.85);
+    expect(joystickSteer(-28, R)).toBeCloseTo(-(0.5 - 0.15) / 0.85);
+    expect(joystickSteer(10, 0)).toBe(0);
+  });
+
+  it('der vertikale Versatz geht nicht ein: dx = 50 px bei dy = 0 und dy = 80 px ergibt denselben Lenkwert', () => {
+    const steer = (dx: number, dy: number): number => {
+      const input = new InputState();
+      const { base, knob } = fakeJoystick();
+      new VirtualJoystick(base as unknown as HTMLElement, knob as unknown as HTMLElement, input);
+      pointerAt(base, 'pointerdown', dx, dy);
+      return input.getSteer();
+    };
+    const a = steer(50, 0);
+    expect(a).toBeGreaterThan(0.8);
+    expect(steer(50, 80)).toBe(a);
+    expect(steer(50, -80)).toBe(a);
+    expect(steer(-50, 80)).toBe(-a);
+    expect(steer(0, 80)).toBe(0); // rein vertikal
+    expect(steer(0, -80)).toBe(0);
+    expect(steer(5, 80)).toBe(0); // horizontale Totzone trotz großem dy
+  });
+
+  it('Fußachse bleibt radial (bisherige Berechnung), Lenkwert separat; Loslassen und Reset setzen beide zurück', () => {
+    const input = new InputState();
+    const { base, knob } = fakeJoystick();
+    new VirtualJoystick(base as unknown as HTMLElement, knob as unknown as HTMLElement, input);
+    pointerAt(base, 'pointerdown', 50, 80);
+    const v = joystickVector(50, 80, R);
+    expect(input.getAxis().x).toBeCloseTo(v.x);
+    expect(input.getAxis().y).toBeCloseTo(v.y);
+    expect(input.getSteer()).toBeCloseTo(joystickSteer(50, R));
+    pointerAt(base, 'pointerup', 50, 80);
+    expect(input.getAxis()).toEqual({ x: 0, y: 0 });
+    expect(input.getSteer()).toBe(0);
+
+    pointerAt(base, 'pointerdown', -50, 10);
+    expect(input.getSteer()).toBeLessThan(0);
+    input.reset();
+    expect(input.getAxis()).toEqual({ x: 0, y: 0 });
+    expect(input.getSteer()).toBe(0);
+  });
+
+  it('Pause (setLocked) löst den Lenkwert und ignoriert neue Werte', () => {
+    const input = new InputState();
+    input.setSteer('touch', 0.7);
+    input.setLocked(true);
+    expect(input.getSteer()).toBe(0);
+    input.setSteer('touch', 0.7);
+    expect(input.getSteer()).toBe(0);
+    input.setLocked(false);
+    expect(input.getSteer()).toBe(0);
+  });
+});
+
+describe('R03 (P1.5.1): Fußsteuerung wie im Ausgangscommit d5e89fc', () => {
+  /** Referenz: Tastaturachse und Summenbildung exakt wie in d5e89fc (vornormiert, dann Länge ≤ 1). */
+  const referenceKeyboard = (keys: Set<string>): { x: number; y: number } => {
+    const any = (codes: string[]): number => (codes.some((c) => keys.has(c)) ? 1 : 0);
+    const x = any(['KeyD', 'ArrowRight']) - any(['KeyA', 'ArrowLeft']);
+    const y = any(['KeyS', 'ArrowDown']) - any(['KeyW', 'ArrowUp']);
+    const len = Math.hypot(x, y) || 1;
+    return { x: x / len, y: y / len };
+  };
+  const referenceSum = (axes: { x: number; y: number }[]): { x: number; y: number } => {
+    let x = 0;
+    let y = 0;
+    for (const a of axes) {
+      x += a.x;
+      y += a.y;
+    }
+    const len = Math.hypot(x, y);
+    return len > 1 ? { x: x / len, y: y / len } : { x, y };
+  };
+
+  it('alle Tastenkombinationen ergeben dieselbe Achse wie im Ausgangscommit', () => {
+    const codes = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
+    for (let mask = 0; mask < 1 << codes.length; mask++) {
+      const keys = new Set(codes.filter((_, i) => mask & (1 << i)));
+      const input = new InputState();
+      const kb = new KeyboardSource(input);
+      for (const c of keys) kb.handleKey(c, true);
+      const got = input.getAxis();
+      const want = referenceSum([referenceKeyboard(keys)]);
+      expect(got.x).toBeCloseTo(want.x, 12);
+      expect(got.y).toBeCloseTo(want.y, 12);
+    }
+  });
+
+  it('diagonale Tastatur hat Länge 1 (nicht √2)', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyD', true);
+    kb.handleKey('KeyS', true);
+    expect(Math.hypot(input.getAxis().x, input.getAxis().y)).toBeCloseTo(1, 12);
+  });
+
+  it('gemischte Eingabe D+S und Joystick x = −0,8 reproduziert das Ausgangsverhalten (keine Richtungsumkehr)', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyD', true);
+    kb.handleKey('KeyS', true);
+    input.setAxis('touch', -0.8, 0);
+    const want = referenceSum([referenceKeyboard(new Set(['KeyD', 'KeyS'])), { x: -0.8, y: 0 }]);
+    const got = input.getAxis();
+    expect(got.x).toBeCloseTo(want.x, 12);
+    expect(got.y).toBeCloseTo(want.y, 12);
+    expect(got.x).toBeLessThan(0); // Ausgangsverhalten: leicht nach links-unten, nicht nach rechts
+    expect(got.y).toBeGreaterThan(0.7);
+  });
+
+  it('Fahrzeuglenkung per Tastatur: A/D voll und unabhängig von W/S, auch bei diagonaler Fußachse', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyD', true);
+    expect(input.getSteer()).toBe(1);
+    kb.handleKey('KeyS', true); // diagonal: Fußachse x = 0,707, Lenkung bleibt 1
+    expect(input.getAxis().x).toBeCloseTo(Math.SQRT1_2);
+    expect(input.getSteer()).toBe(1);
+    kb.handleKey('KeyW', true); // W+S heben sich auf
+    expect(input.getSteer()).toBe(1);
+    kb.handleKey('KeyD', false);
+    kb.handleKey('ArrowLeft', true);
+    expect(input.getSteer()).toBe(-1);
+    kb.handleKey('KeyA', true);
+    kb.handleKey('ArrowLeft', false);
+    kb.handleKey('KeyA', false);
+    expect(input.getSteer()).toBe(0);
+  });
+
+  it('Reset der Tastatur setzt auch den Lenkwert zurück', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyD', true);
+    input.reset();
+    expect(input.getSteer()).toBe(0);
+    expect(input.getAxis()).toEqual({ x: 0, y: 0 });
+  });
+});
+

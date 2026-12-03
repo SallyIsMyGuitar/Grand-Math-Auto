@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.5-prototype – 2026-12-03 – Phase 1.5 / GAME-02: Optimierung der Spielsteuerung (zur Nachprüfung bereit)
+**Phase 1.5.1 (Korrekturen nach Codex-Review, Commit `889996d`, CHANGES REQUESTED).** Version bleibt `0.2.5-prototype` (noch nicht freigegeben oder veröffentlicht). Noch nicht erneut unabhängig geprüft.
+- **R01 (P1):** Aussteigen und die Beschriftung „Aussteigen“ gelten nur bei exaktem Stillstand (`speed === 0`); bei jeder Restgeschwindigkeit bleibt „Bremsen“. Die Schwelle `EXIT_MAX_SPEED` (60 px/s) entfällt.
+- **R02 (P2):** Die Touch-Lenkung wird aus dem horizontalen Versatz allein berechnet (eigene Totzone, proportional, begrenzt); der vertikale Versatz hat keinen Einfluss. Fußbewegung unverändert radial.
+- **R03 (P2):** Die ursprüngliche Vornormalisierung der Tastaturachse für die Fußbewegung ist wiederhergestellt; die Fahrzeuglenkung erhält den rohen horizontalen Tastaturwert separat.
+- **R04 (P2):** Ein beim Einsteigen bereits gehaltenes P beschleunigt das Fahrzeug nicht; erst nach vollständigem Loslassen aller Quellen und neuem Druck. Das gilt auch zwischen Simulationsschritten.
+- **R05 (P2):** Der Touch-Pausentest setzt Geschwindigkeit und Berührung bei angehaltener Simulation, erfasst den ersten Schritt und prüft Pause, Eingabereset und Wiederaufnahme bis zum Stillstand.
+- Kartenrand-/Ecken-Regressionstests prüfen wieder die tatsächliche Positionsänderung.
+- Keine neuen Abhängigkeiten, keine Fahrzeugparameter geändert, kein Rückwärtsgang.
+
+**Ursprüngliche Änderungen 0.2.5-prototype:**
+Baut auf `main` (`d5e89fc`) auf. **Abnahme der neuen Steuerung offen bis zum erneuten physischen iPad-Test.**
+- Aktionstasten **L** (unten) und **P** (oben) ersetzen E und F vollständig.
+- Fahrzeug: Joystick/A/D lenken ausschließlich horizontal (proportional); **P** beschleunigt, **L** bremst (Vorrang vor Gas); W/S, Pfeil hoch/runter und vertikaler Joystick wirken im Fahrzeug nicht mehr; kein Rückwärtsgang. Zu Fuß unverändert.
+- Untere Taste: „Einsteigen“ → im Fahrzeug „Bremsen“ → im Stillstand „Aussteigen“ (Ausstieg nur per neuer Betätigung, nie durch Halten oder Tastatur-Wiederholung). Obere Taste „Beschleunigen“ nur im Fahrzeug.
+- Rückmeldung: Der bisherige technische Prototyp wurde vom Game Director auf einem physischen iPad getestet; alle bisherigen Funktionen funktionieren laut Abnahmebericht. Optimierungswunsch: getrennte Lenkung/Gas/Bremse.
+- Keine neuen Abhängigkeiten, keine Änderung der Fahrzeugparameter.
+
 ## 0.2.4-prototype – 2026-12-03 – Phase 1.4: zwei gezielte Fehlerkorrekturen (zur Nachprüfung bereit)
 Baut auf Commit `5b09226` (Branch `claude/cool-heisenberg-u95iq7`, Draft-PR #1) auf. **Noch nicht unabhängig freigegeben.**
 - **R01:** `InputState` merkt Aktionsflanken nur noch für einmalige Aktionen (`EDGE_ACTIONS`, derzeit `action1`). Die kontinuierliche Handbremse (`action2`) wird ausschließlich über den gehaltenen Zustand gelesen; pro Tipp bleibt kein Eintrag mehr zurück.

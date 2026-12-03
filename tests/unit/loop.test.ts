@@ -3,6 +3,7 @@ import { FIXED_STEP_SECONDS, MAX_FRAME_SECONDS } from '../../src/config';
 import { GameCore } from '../../src/game/core';
 import { FixedStepLoop, readInputFrame } from '../../src/game/loop';
 import { InputState } from '../../src/input/InputState';
+import { KeyboardSource } from '../../src/input/keyboard';
 import diedorfTest from '../../src/world/maps/diedorf-test.json';
 import { buildWorldMap } from '../../src/world/worldMap';
 
@@ -84,7 +85,7 @@ describe('Fester Simulationsschritt', () => {
     core.player.x = v.x;
     core.player.y = v.y - 30;
     loop.update(0, false);
-    input.setAction('keyboard', 'action1', true); // Tipp: E hinunter und wieder hoch
+    input.setAction('keyboard', 'action1', true); // Tipp: L hinunter und wieder hoch
     input.setAction('keyboard', 'action1', false);
 
     const steps = loop.update(100, false); // 6 Schritte in einem Bild
@@ -94,6 +95,16 @@ describe('Fester Simulationsschritt', () => {
     expect(input.consumePressed('action1')).toBe(false);
     expect(loop.update(200, false)).toBeGreaterThan(0);
     expect(core.mode).toBe('driving'); // keine Wiederholung in Folgebildern
+  });
+
+  it('readInputFrame liefert Lenkung (nur horizontal), L gehalten und P gehalten', () => {
+    const input = new InputState();
+    input.setAxis('touch', 0.4, -1);
+    input.setSteer('touch', 0.4);
+    input.setAction('touch#1', 'action2', true);
+    expect(readInputFrame(input, true)).toMatchObject({ steer: 0.4, action1Held: false, action2Held: true });
+    input.setAction('touch#2', 'action1', true);
+    expect(readInputFrame(input, false)).toMatchObject({ action1Held: true, action1Pressed: false });
   });
 
   it('readInputFrame: Flanke nur mit consumeEdges, gehaltene Handbremse immer', () => {
@@ -117,5 +128,133 @@ describe('Fester Simulationsschritt', () => {
     expect(core.mode).toBe('onFoot');
     loop.update(40, false);
     expect(core.mode).toBe('driving');
+  });
+});
+
+describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schleife + Eingabequellen)', () => {
+  const FRAME = 1000 / 60;
+  const drive = () => {
+    const { core, input, loop } = setup();
+    const kb = new KeyboardSource(input);
+    const v = core.vehicles[0]!;
+    core.player.x = v.x;
+    core.player.y = v.y - 30;
+    let t = 0;
+    loop.update(t, false);
+    const run = (frames: number): void => {
+      for (let i = 0; i < frames; i++) loop.update((t += FRAME), false);
+    };
+    const speed = (): number => core.vehicles[0]!.speed;
+    const tapL = (): void => {
+      kb.handleKey('KeyL', true);
+      kb.handleKey('KeyL', false);
+    };
+    return { core, input, kb, run, speed, tapL };
+  };
+  it('P halten, mit L einsteigen, P weiter halten: Fahrzeug bleibt stehen; Loslassen + neuer Druck: es beschleunigt', () => {
+    const { core, kb, run, speed, tapL } = drive();
+    kb.handleKey('KeyP', true);
+    run(5);
+    tapL();
+    run(3);
+    expect(core.mode).toBe('driving');
+    expect(speed()).toBe(0);
+    run(120);
+    expect(speed()).toBe(0);
+    kb.handleKey('KeyP', false);
+    run(2);
+    expect(speed()).toBe(0);
+    kb.handleKey('KeyP', true);
+    run(30);
+    expect(speed()).toBeGreaterThan(50);
+  });
+
+  it('Tastatur-Autorepeat umgeht die Sperre nicht', () => {
+    const input = new InputState();
+    const core = new GameCore(buildWorldMap(diedorfTest));
+    const loop = new FixedStepLoop(core, input);
+    const target = new EventTarget();
+    new KeyboardSource(input).attach(target);
+    const key = (type: 'keydown' | 'keyup', code: string, rep = false): void =>
+      void target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { code, repeat: rep }));
+    const v = core.vehicles[0]!;
+    core.player.x = v.x;
+    core.player.y = v.y - 30;
+    let t = 0;
+    loop.update(t, false);
+    const run = (n: number): void => {
+      for (let i = 0; i < n; i++) loop.update((t += FRAME), false);
+    };
+    key('keydown', 'KeyP');
+    run(3);
+    key('keydown', 'KeyL');
+    key('keyup', 'KeyL');
+    run(3);
+    expect(core.mode).toBe('driving');
+    for (let i = 0; i < 60; i++) {
+      key('keydown', 'KeyP', true); // Autorepeat bei gehaltener Taste
+      run(2);
+    }
+    expect(core.vehicles[0]!.speed).toBe(0);
+    key('keyup', 'KeyP');
+    run(2);
+    key('keydown', 'KeyP');
+    run(30);
+    expect(core.vehicles[0]!.speed).toBeGreaterThan(50);
+  });
+
+  it('mehrere Eingabequellen: die Sperre endet erst, wenn alle Quellen P losgelassen haben', () => {
+    const { input, kb, run, speed, tapL } = drive();
+    kb.handleKey('KeyP', true);
+    input.setAction('touch#1', 'action2', true);
+    run(3);
+    tapL();
+    run(3);
+    kb.handleKey('KeyP', false); // Touch hält weiter
+    run(60);
+    expect(speed()).toBe(0);
+    kb.handleKey('KeyP', true); // Tastatur wieder, Touch hält durchgehend
+    run(60);
+    expect(speed()).toBe(0);
+    input.setAction('touch#1', 'action2', false);
+    kb.handleKey('KeyP', false);
+    // Vollständiges Loslassen und bewusster neuer Druck können zwischen zwei Schritten liegen.
+    input.setAction('touch#2', 'action2', true);
+    run(30);
+    expect(speed()).toBeGreaterThan(50);
+  });
+
+  it('Eingabe-Reset (Fokusverlust) und Pause: danach kein Gas aus dem alten Halten, neuer Druck wirkt', () => {
+    for (const how of ['reset', 'pause'] as const) {
+      const { input, kb, run, speed, tapL } = drive();
+      kb.handleKey('KeyP', true);
+      run(3);
+      tapL();
+      run(3);
+      expect(speed()).toBe(0);
+      if (how === 'reset') input.reset();
+      else {
+        input.setLocked(true);
+        run(5);
+        input.setLocked(false);
+      }
+      expect(input.isHeld('action2')).toBe(false);
+      run(30);
+      expect(speed()).toBe(0);
+      kb.handleKey('KeyP', true);
+      run(30);
+      expect(speed(), how).toBeGreaterThan(50);
+    }
+  });
+
+  it('regulär: Einsteigen ohne P, danach P halten beschleunigt', () => {
+    const { core, kb, run, speed, tapL } = drive();
+    tapL();
+    run(3);
+    expect(core.mode).toBe('driving');
+    expect(speed()).toBe(0);
+    kb.handleKey('KeyP', true);
+    run(30);
+    expect(speed()).toBeGreaterThan(50);
   });
 });

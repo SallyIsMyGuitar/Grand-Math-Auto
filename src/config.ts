@@ -19,8 +19,6 @@ export const PLAYER = {
 export const ENTER_DISTANCE = 44;
 /** Maximale Entfernung (Spielfigur – Fahrzeugzugangspunkt), von der aus eingestiegen werden kann. */
 export const ACCESS_REACH = 36;
-/** Höchstgeschwindigkeit, bis zu der ausgestiegen werden darf. */
-export const EXIT_MAX_SPEED = 60;
 
 export const COLORS = {
   grass: 0x789b60,

@@ -2,7 +2,7 @@ export type ActionId = 'action1' | 'action2';
 export const ACTION_IDS: readonly ActionId[] = ['action1', 'action2'];
 /**
  * Einmalige Aktionen: nur hier werden Flanken vorgemerkt und per consumePressed() konsumiert.
- * Alle anderen Aktionen (action2 = Handbremse) sind kontinuierlich und werden ausschließlich über isHeld() gelesen;
+ * Kontinuierliche Aktionen (action2 = Gas) werden über isHeld() gelesen;
  * für sie wird keine Flanke gespeichert (sonst wüchse der Bestand je Berührungssequenz ungenutzt an).
  */
 export const EDGE_ACTIONS: readonly ActionId[] = ['action1'];
@@ -23,15 +23,18 @@ export interface ResettableSource {
  * Quellen schreiben nur hierher; das Spiel liest nur von hier.
  *
  * Achse: x > 0 rechts, y > 0 unten (Bildschirmkoordinaten), Länge ≤ 1.
- * Zu Fuß: Bewegungsrichtung. Im Fahrzeug: y < 0 Gas, y > 0 Bremse/Rückwärts, x Lenkung.
+ * Zu Fuß: Bewegungsrichtung. Im Fahrzeug lenkt der separate Lenkwert (getSteer); Gas und Bremse sind die Aktionen P und L.
  */
 export class InputState {
   private readonly axes = new Map<string, Axis>();
+  /** Horizontale Lenkachse je Quelle (-1…1), unabhängig von der radialen Fußachse. */
+  private readonly steers = new Map<string, number>();
   private readonly held = new Map<ActionId, Set<string>>();
   /** Vorgemerkte, noch nicht konsumierte Aktionsflanken je Aktion und Quelle (für gezieltes Verwerfen). */
   private readonly pressed = new Map<ActionId, Set<string>>();
   private readonly sources = new Set<ResettableSource>();
   private locked = false;
+  private throttleReleases = 0;
 
   constructor() {
     for (const id of ACTION_IDS) {
@@ -62,6 +65,13 @@ export class InputState {
     else this.axes.set(source, { x, y });
   }
 
+  /** Lenkwert der Quelle für die Fahrzeuglenkung (nur horizontal, -1…1). 0 entfernt den Eintrag. */
+  setSteer(source: string, value: number): void {
+    if (this.locked && value !== 0) return;
+    if (value === 0) this.steers.delete(source);
+    else this.steers.set(source, Math.max(-1, Math.min(1, value)));
+  }
+
   setAction(source: string, action: ActionId, down: boolean): void {
     const sources = this.held.get(action);
     if (!sources || (this.locked && down)) return;
@@ -69,7 +79,7 @@ export class InputState {
       if (!sources.has(source)) this.pressed.get(action)?.add(source);
       sources.add(source);
     } else {
-      sources.delete(source);
+      this.releaseAction(source, action);
     }
   }
 
@@ -78,8 +88,18 @@ export class InputState {
    * konsumierte Flanke genau dieser Quelle. Flanken anderer Quellen bleiben erhalten.
    */
   cancelAction(source: string, action: ActionId): void {
-    this.held.get(action)?.delete(source);
+    this.releaseAction(source, action);
     this.pressed.get(action)?.delete(source);
+  }
+
+  private releaseAction(source: string, action: ActionId): void {
+    const sources = this.held.get(action)!;
+    if (sources.delete(source) && action === 'action2' && sources.size === 0) this.throttleReleases++;
+  }
+
+  /** Zählt vollständiges Loslassen von P auch zwischen zwei Simulationsschritten. */
+  get throttleReleaseCount(): number {
+    return this.throttleReleases;
   }
 
   /** Summe aller Quellen, auf Länge 1 begrenzt. */
@@ -93,6 +113,16 @@ export class InputState {
     const len = Math.hypot(x, y);
     if (len > 1) return { x: x / len, y: y / len };
     return { x, y };
+  }
+
+  /**
+   * Lenkung im Fahrzeug: Summe der horizontalen Lenkwerte aller Quellen, auf -1…1 begrenzt.
+   * Vertikale Bewegungen (Joystick oben/unten, W/S) haben hier keine Wirkung.
+   */
+  getSteer(): number {
+    let x = 0;
+    for (const v of this.steers.values()) x += v;
+    return Math.max(-1, Math.min(1, x));
   }
 
   isHeld(action: ActionId): boolean {
@@ -114,7 +144,9 @@ export class InputState {
    */
   reset(): void {
     for (const source of this.sources) source.reset();
+    if (this.isHeld('action2')) this.throttleReleases++;
     this.axes.clear();
+    this.steers.clear();
     for (const s of this.held.values()) s.clear();
     for (const s of this.pressed.values()) s.clear();
   }
