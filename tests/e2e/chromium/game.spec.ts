@@ -1,6 +1,6 @@
 // Spiellogik im Browser (Tastatur). Läuft in Chromium-Projekten gegen den instrumentierten E2E-Build.
 // Zeitangaben sind SPIELZEIT (ausgeführte 1/60-s-Schritte), nicht Echtzeit: lange Frames holen bewusst weniger nach.
-import { expect, openGame, resetStats, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
+import { type Snapshot, expect, openGame, resetStats, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
 
 test.describe('Renderer', () => {
   test('der tatsächlich verwendete Renderer entspricht dem Projekt (WebGL bzw. erzwungener Canvas-Fallback)', async ({ page }, testInfo) => {
@@ -128,19 +128,37 @@ test.describe('Fahrzeug', () => {
     await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
 
+    // Beide Messungen starten schrittgenau identisch: Die Handbremse wird VOR dem Start gehalten (Fahrzeug steht),
+    // Teleport mit Startgeschwindigkeit und Start-Snapshot erfolgen synchron in einem einzigen Browseraufruf
+    // (kein Simulationsschritt dazwischen). Das Ende wird im Browser pro Frame erkannt; Playwright-Abfragen
+    // (Round-Trips) fügen weder Schritte hinzu noch verfälschen sie die Messung.
     const runOut = async (handbrake: boolean): Promise<{ distance: number; steps: number }> => {
-      await teleportVehicle(page, 'auto-01', X0, Y0, 0, 150);
-      const s0 = await snap(page);
+      await teleportVehicle(page, 'auto-01', X0, Y0, 0, 0);
       if (handbrake) await keys.down('KeyF');
       try {
-        await expect
-          .poll(async () => Math.abs((await snap(page)).vehicles[0]!.speed), { timeout: 20_000 })
-          .toBeLessThan(0.5);
+        await expect.poll(async () => (await snap(page)).input.action2Held).toBe(handbrake);
+        return await page.evaluate(
+          ({ x0, y0 }) =>
+            new Promise<{ distance: number; steps: number }>((resolve, reject) => {
+              const g = (window as unknown as {
+                __gma: { snapshot(): Snapshot; teleportVehicle(id: string, x: number, y: number, h: number, speed: number): void };
+              }).__gma;
+              g.teleportVehicle('auto-01', x0, y0, 0, 150);
+              const steps0 = g.snapshot().simSteps;
+              const t0 = performance.now();
+              const check = (): void => {
+                const s = g.snapshot();
+                if (Math.abs(s.vehicles[0]!.speed) < 0.5) resolve({ distance: s.vehicles[0]!.x - x0, steps: s.simSteps - steps0 });
+                else if (performance.now() - t0 > 20_000) reject(new Error('Fahrzeug kam nicht zum Stillstand'));
+                else requestAnimationFrame(check);
+              };
+              requestAnimationFrame(check);
+            }),
+          { x0: X0, y0: Y0 },
+        );
       } finally {
         if (handbrake) await keys.up('KeyF');
       }
-      const s1 = await snap(page);
-      return { distance: s1.vehicles[0]!.x - X0, steps: s1.simSteps - s0.simSteps };
     };
 
     const coast = await runOut(false);
