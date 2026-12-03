@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CAR, IDLE_VEHICLE_INPUT, createVehicle, stepVehicle } from '../../src/entities/vehicle';
+import { PLAYER } from '../../src/config';
+import { stepPlayer } from '../../src/entities/player';
+import { CAR, IDLE_VEHICLE_INPUT, createVehicle, stepVehicle, vehicleOverlapsAny } from '../../src/entities/vehicle';
 import { borderRects, circleOverlapsAny } from '../../src/world/collision';
 
 const open: never[] = [];
@@ -91,5 +93,68 @@ describe('Fahrzeugphysik (Arcade)', () => {
       expect(v.y).toBeLessThan(400);
     }
     expect(circleOverlapsAny(v.x, v.y, 10, colliders)).toBe(false);
+  });
+});
+
+describe('Kollisionen bei hoher Geschwindigkeit, engen Ecken und Mehrfachkontakten (GMA-P1-05)', () => {
+  const dt = 1 / 60;
+  const wall = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+
+  it('dünne Wand (2 px) wird bei Höchstgeschwindigkeit nicht durchdrungen', () => {
+    const colliders = [wall(500, 0, 2, 400)];
+    const v = createVehicle('t', 200, 200, 0);
+    v.speed = CAR.maxSpeed;
+    for (let i = 0; i < 240; i++) {
+      stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, dt, colliders);
+      expect(vehicleOverlapsAny(v.x, v.y, v.heading, colliders), `Schritt ${i}`).toBe(false);
+      expect(v.x).toBeLessThan(500);
+    }
+  });
+
+  it('auch mit großem Zeitschritt (Framezeit-Kappung 0,1 s) bleibt die Karte begrenzt', () => {
+    const colliders = [wall(500, 0, 16, 400)];
+    const v = createVehicle('t', 400, 200, 0);
+    v.speed = CAR.maxSpeed;
+    // Der Hauptloop nutzt nie mehr als 1/60 s; hier zur Absicherung bewusst 3 × 1/60.
+    for (let i = 0; i < 60; i++) stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, dt * 3, colliders);
+    expect(v.x).toBeLessThan(500);
+  });
+
+  it('enge Ecke (zwei Wände im rechten Winkel): Fahrzeug bleibt frei von beiden Wänden und bleibt endlich', () => {
+    const colliders = [wall(500, 0, 16, 600), wall(0, 500, 600, 16)]; // Ecke bei (500, 500)
+    const v = createVehicle('t', 380, 380, Math.PI / 4);
+    v.speed = CAR.maxSpeed;
+    let contacts = 0;
+    for (let i = 0; i < 300; i++) {
+      if (stepVehicle(v, { throttle: 1, steer: i % 40 < 20 ? 0.6 : -0.6, handbrake: false }, dt, colliders)) contacts++;
+      expect(Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.speed)).toBe(true);
+      expect(vehicleOverlapsAny(v.x, v.y, v.heading, colliders), `Schritt ${i}`).toBe(false);
+    }
+    expect(contacts).toBeGreaterThan(20); // Szenario berührt die Wände tatsächlich
+    expect(v.x).toBeLessThan(500);
+    expect(v.y).toBeLessThan(500);
+  });
+
+  it('Mehrfachkontakt (Wand + Baum + Wand): kein Eindringen, keine NaN-Werte', () => {
+    // Lücken zwischen den Hindernissen sind breiter als das Auto (22 px), Überlappung wäre also vermeidbar.
+    const colliders = [wall(500, 0, 16, 460), wall(0, 420, 700, 16), wall(440, 340, 28, 28)];
+    const v = createVehicle('t', 360, 350, 0.3);
+    v.speed = 200;
+    let contacts = 0;
+    for (let i = 0; i < 300; i++) {
+      if (stepVehicle(v, { throttle: 1, steer: Math.sin(i / 7), handbrake: false }, dt, colliders)) contacts++;
+      expect(Number.isFinite(v.x) && Number.isFinite(v.y)).toBe(true);
+      expect(vehicleOverlapsAny(v.x, v.y, v.heading, colliders), `Schritt ${i}`).toBe(false);
+    }
+    expect(contacts).toBeGreaterThan(20);
+  });
+
+  it('Spielfigur: enge Ecke und hohe Dauerbewegung ohne Eindringen', () => {
+    const colliders = [wall(300, 0, 16, 400), wall(0, 300, 400, 16)];
+    const p = { x: 250, y: 250, facing: 0 };
+    for (let i = 0; i < 300; i++) {
+      stepPlayer(p, 1, 1, dt, colliders);
+      expect(circleOverlapsAny(p.x, p.y, PLAYER.radius, colliders), `Schritt ${i}`).toBe(false);
+    }
   });
 });

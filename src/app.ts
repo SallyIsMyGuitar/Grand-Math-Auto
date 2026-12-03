@@ -1,0 +1,51 @@
+import Phaser from 'phaser';
+import { GameCore } from './game/core';
+import { InputState } from './input/InputState';
+import { KeyboardSource } from './input/keyboard';
+import { GameScene } from './scenes/GameScene';
+import diedorfTest from './world/maps/diedorf-test.json';
+import { buildWorldMap } from './world/worldMap';
+
+/** Eine laufende Spielinstanz samt aller Ressourcen, die beim Beenden freizugeben sind. */
+export interface AppInstance {
+  readonly core: GameCore;
+  readonly input: InputState;
+  readonly game: Phaser.Game;
+  readonly scene: GameScene;
+  /** Beendet Spiel, HUD und alle globalen Listener. Danach kann eine neue Instanz gestartet werden. */
+  destroy(): void;
+}
+
+export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement): AppInstance {
+  const core = new GameCore(buildWorldMap(diedorfTest));
+  const input = new InputState();
+  const detachKeyboard = new KeyboardSource(input).attach(window);
+
+  const scene = new GameScene(core, input, hudRoot);
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: gameRoot,
+    backgroundColor: '#2b2f33',
+    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+    // Eigene Eingabeabstraktion: Phaser-Eingabe wird nicht benötigt.
+    input: { keyboard: false, mouse: false, touch: false, gamepad: false },
+    disableContextMenu: true,
+    render: { antialias: true, roundPixels: true },
+    scene,
+  });
+
+  let destroyed = false;
+  return {
+    core,
+    input,
+    game,
+    scene,
+    destroy: () => {
+      if (destroyed) return;
+      destroyed = true;
+      detachKeyboard();
+      scene.teardown(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame)
+      game.destroy(true);
+    },
+  };
+}

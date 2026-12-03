@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1-prototype – 2026-12-03 – Phase 1.1: Nachbesserungen nach Code-Review (zur Nachprüfung bereit)
+Behebt die neun Befunde GMA-P1-01 … GMA-P1-09 des unabhängigen Reviews (Codex, geprüfter Commit 9c155dd). Implementiert, **noch nicht unabhängig freigegeben**.
+- **GMA-P1-01 (P1):** Einheitlicher Eingabe-Reset (Tastatur, Joystick, Aktionstasten, Flanken); Pause sperrt Eingaben; Reset auch bei Rückkehr aus dem Hintergrund.
+- **GMA-P1-02:** Kartenvalidierung: Pflichtfelder, Zahlen, Randdicken; Spawnprüfung mit derselben Fahrzeuggeometrie wie die Physik.
+- **GMA-P1-03:** Einsteigen/Aussteigen berücksichtigt Hindernisse (Zäune, Gebäude, Kartenrand); Ausweichseite beim Aussteigen.
+- **GMA-P1-04:** E2E-Tests in browserübergreifende und Chromium-spezifische (CDP) aufgeteilt; WebKit-Projekt führt nur kompatible Tests aus.
+- **GMA-P1-05:** Zustandsbasierte statt zeitbasierter E2E-Tests (Spielzeit), sichere Freigabe gehaltener Eingaben, Kartenrand-/Brems-/Pointer-/Pausen-Tests, Unit-Tests für festen Simulationsschritt, Framezeit-Kappung, Flankenkonsum, hohe Geschwindigkeit, enge Ecken, Mehrfachkontakte; Canvas-Fallback-Projekt; Produktionsstart ohne Testparameter.
+- **GMA-P1-06:** Testschnittstelle nur im getrennten E2E-Build (`--mode e2e`, `dist-e2e/`); `?e2e` wirkt im regulären Build nicht; Build-Prüfskript.
+- **GMA-P1-07:** Pages-Workflow mit Gate (nur `main`, exakter Commit, erfolgreiche CI inkl. E2E), minimalen Rechten; CI um Canvas-Fallback-, WebKit- und Audit-Job erweitert. Actions noch nicht auf SHA gepinnt (offen).
+- **GMA-P1-08:** Menü mit Fokusführung (Fokus auf „Weiterspielen“, Fokusfalle, `inert`-Hintergrund, Fokusrückgabe, Dialog-Semantik).
+- **GMA-P1-09:** Lebenszyklus: `createApp()/destroy()`, Listener- und HUD-Abbau, keine doppelten Listener nach Neustart.
+- Version `0.2.1-prototype`. Keine neuen Spielfunktionen, keine neuen Abhängigkeiten.
+
 ## 0.2.0-prototype – 2026-12-03 – Technischer Prototyp (Phase 1), zur Prüfung bereit
 - Projektgrundlage: Vite, TypeScript (strict), Phaser 3.90, Vitest, Playwright, Lockdatei, CI-Workflow, manueller Pages-Workflow.
 - Testkarte „Diedorf (Testkarte)“ (Platzhalter, JSON-datengetrieben) mit Straßen, Gehwegen, Grünflächen, Gebäuden, Kollisionsobjekten und Kartenbegrenzung.

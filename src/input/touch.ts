@@ -1,5 +1,5 @@
 import { clampToRadius, joystickVector } from './joystick';
-import type { ActionId, InputState } from './InputState';
+import type { ActionId, InputState, ResettableSource } from './InputState';
 
 const SOURCE = 'touch';
 
@@ -12,9 +12,10 @@ export function detectTouchDevice(win: Window = window): boolean {
 }
 
 /** Virtueller Joystick: Pointer Events, Mehrfingerbedienung (jeder Finger nur sein Element). */
-export class VirtualJoystick {
+export class VirtualJoystick implements ResettableSource {
   private pointerId: number | null = null;
   private readonly radius: number;
+  private readonly unregister: () => void;
 
   constructor(
     private readonly base: HTMLElement,
@@ -22,6 +23,7 @@ export class VirtualJoystick {
     private readonly input: InputState,
   ) {
     this.radius = 56;
+    this.unregister = input.registerSource(this);
     base.addEventListener('pointerdown', this.onDown);
     base.addEventListener('pointermove', this.onMove);
     base.addEventListener('pointerup', this.onEnd);
@@ -64,17 +66,33 @@ export class VirtualJoystick {
     this.input.setAxis(SOURCE, 0, 0);
     this.knob.style.transform = 'translate(0px, 0px)';
   }
+
+  reset(): void {
+    this.release();
+  }
+
+  destroy(): void {
+    this.base.removeEventListener('pointerdown', this.onDown);
+    this.base.removeEventListener('pointermove', this.onMove);
+    this.base.removeEventListener('pointerup', this.onEnd);
+    this.base.removeEventListener('pointercancel', this.onEnd);
+    this.base.removeEventListener('lostpointercapture', this.onEnd);
+    this.unregister();
+    this.release();
+  }
 }
 
 /** Verknüpft ein Button-Element mit einer Aktion der gemeinsamen Eingabe. */
-export class ActionButton {
+export class ActionButton implements ResettableSource {
   private pointerId: number | null = null;
+  private readonly unregister: () => void;
 
   constructor(
     private readonly el: HTMLElement,
     private readonly action: ActionId,
     private readonly input: InputState,
   ) {
+    this.unregister = input.registerSource(this);
     el.addEventListener('pointerdown', this.onDown);
     el.addEventListener('pointerup', this.onEnd);
     el.addEventListener('pointercancel', this.onEnd);
@@ -99,5 +117,18 @@ export class ActionButton {
     this.pointerId = null;
     this.input.setAction(SOURCE, this.action, false);
     this.el.classList.remove('pressed');
+  }
+
+  reset(): void {
+    this.release();
+  }
+
+  destroy(): void {
+    this.el.removeEventListener('pointerdown', this.onDown);
+    this.el.removeEventListener('pointerup', this.onEnd);
+    this.el.removeEventListener('pointercancel', this.onEnd);
+    this.el.removeEventListener('lostpointercapture', this.onEnd);
+    this.unregister();
+    this.release();
   }
 }

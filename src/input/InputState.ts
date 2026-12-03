@@ -6,6 +6,12 @@ export interface Axis {
   y: number;
 }
 
+/** Eine Eingabequelle mit eigenem Zustand (Tastatur, Joystick, Aktionstaste, …). */
+export interface ResettableSource {
+  /** Verwirft allen internen Zustand (gehaltene Tasten, aktive Finger) und meldet Neutralzustand. */
+  reset(): void;
+}
+
 /**
  * Gemeinsame Eingabeabstraktion für Tastatur und Touch (und künftige Quellen).
  * Quellen schreiben nur hierher; das Spiel liest nur von hier.
@@ -17,19 +23,38 @@ export class InputState {
   private readonly axes = new Map<string, Axis>();
   private readonly held = new Map<ActionId, Set<string>>();
   private readonly pressed = new Set<ActionId>();
+  private readonly sources = new Set<ResettableSource>();
+  private locked = false;
 
   constructor() {
     for (const id of ACTION_IDS) this.held.set(id, new Set());
   }
 
+  /** Meldet eine Quelle an, damit reset() auch ihren internen Zustand verwirft. Gibt die Abmeldung zurück. */
+  registerSource(source: ResettableSource): () => void {
+    this.sources.add(source);
+    return () => void this.sources.delete(source);
+  }
+
+  /** Gesperrt (Pause/Menü): neue Eingaben werden ignoriert. Jeder Wechsel setzt alles zurück. */
+  setLocked(locked: boolean): void {
+    this.locked = locked;
+    this.reset();
+  }
+
+  get isLocked(): boolean {
+    return this.locked;
+  }
+
   setAxis(source: string, x: number, y: number): void {
+    if (this.locked && (x !== 0 || y !== 0)) return;
     if (x === 0 && y === 0) this.axes.delete(source);
     else this.axes.set(source, { x, y });
   }
 
   setAction(source: string, action: ActionId, down: boolean): void {
     const sources = this.held.get(action);
-    if (!sources) return;
+    if (!sources || (this.locked && down)) return;
     if (down) {
       if (!sources.has(source)) this.pressed.add(action);
       sources.add(source);
@@ -60,8 +85,13 @@ export class InputState {
     return this.pressed.delete(action);
   }
 
-  /** Setzt alle Eingaben zurück (Fokusverlust, Menü, Pause). */
+  /**
+   * Einziger Reset-Pfad (Fokusverlust, Tab-Wechsel, Menü, Pause): leert den gemeinsamen Zustand
+   * inklusive vorgemerkter Aktionsflanken und lässt alle angemeldeten Quellen ihren eigenen
+   * Zustand verwerfen. Ein späteres keyup/pointerup ist dafür nicht nötig.
+   */
   reset(): void {
+    for (const source of this.sources) source.reset();
     this.axes.clear();
     for (const s of this.held.values()) s.clear();
     this.pressed.clear();

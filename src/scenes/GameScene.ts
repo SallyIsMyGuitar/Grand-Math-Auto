@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { FIXED_STEP_SECONDS, MAX_FRAME_SECONDS } from '../config';
 import { computeZoom } from '../game/camera';
-import { GameCore, type InputFrame } from '../game/core';
+import type { GameCore } from '../game/core';
+import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import { Hud } from '../ui/hud';
 import { createPlayerGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
@@ -12,8 +12,9 @@ export class GameScene extends Phaser.Scene {
   private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics>();
   private cameraTarget!: Phaser.GameObjects.Zone;
   private paused = false;
-  private accumulator = 0;
-  private lastTime: number | null = null;
+  private loop!: FixedStepLoop;
+  private cleanups: (() => void)[] = [];
+  private tornDown = true;
 
   constructor(
     private readonly core: GameCore,
@@ -31,7 +32,20 @@ export class GameScene extends Phaser.Scene {
     return this.hud;
   }
 
+  /** Bisher ausgeführte Simulationsschritte (Spielzeit = Schritte × FIXED_STEP_SECONDS). */
+  get simSteps(): number {
+    return this.loop?.stepCount ?? 0;
+  }
+
   create(): void {
+    // Zustand für (Neu-)Start zurücksetzen; Aufräumen übernimmt teardown() bei SHUTDOWN/DESTROY.
+    this.paused = false;
+    this.tornDown = false;
+    this.vehicleGfx.clear();
+    this.loop = new FixedStepLoop(this.core, this.input_);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
+    this.events.once(Phaser.Scenes.Events.DESTROY, this.teardown, this);
+
     const map = this.core.map.data;
     const world = this.add.graphics();
     drawWorld(world, map);
@@ -46,7 +60,9 @@ export class GameScene extends Phaser.Scene {
     cam.setBackgroundColor(0x2b2f33);
     cam.roundPixels = true;
     this.applyZoom();
-    this.scale.on('resize', () => this.applyZoom());
+    const onResize = (): void => this.applyZoom();
+    this.scale.on('resize', onResize);
+    this.cleanups.push(() => this.scale.off('resize', onResize));
 
     const target = this.core.getCameraTarget();
     this.cameraTarget = this.add.zone(target.x, target.y, 1, 1);
@@ -58,15 +74,32 @@ export class GameScene extends Phaser.Scene {
     });
     this.syncGraphics();
 
-    // Eingaben bei Fokusverlust zurücksetzen (verhindert „hängende“ Tasten).
+    // Eingaben bei Fokusverlust bzw. Rückkehr aus dem Hintergrund zurücksetzen („hängende“ Tasten).
     const release = (): void => this.hud.releaseInputs();
+    const onVisibility = (): void => {
+      release();
+      if (document.hidden) this.hud.setPaused(true);
+    };
     window.addEventListener('blur', release);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        release();
-        this.hud.setPaused(true);
-      }
-    });
+    document.addEventListener('visibilitychange', onVisibility);
+    this.cleanups.push(
+      () => window.removeEventListener('blur', release),
+      () => document.removeEventListener('visibilitychange', onVisibility),
+    );
+  }
+
+  /**
+   * Entfernt alle globalen Listener und das HUD (Szenenneustart, Zerstören der Spielinstanz).
+   * Idempotent und synchron aufrufbar: Phaser.Game.destroy() läuft erst im nächsten Frame, ein
+   * unmittelbar folgender Neustart darf nie auf ein noch lebendes altes HUD treffen.
+   */
+  teardown(): void {
+    if (this.tornDown) return;
+    this.tornDown = true;
+    for (const c of this.cleanups.splice(0)) c();
+    this.hud?.destroy();
+    this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
+    this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
   }
 
   /** Fester Zoom je Bildschirmhöhe; vom Spieler nicht veränderbar. */
@@ -76,33 +109,10 @@ export class GameScene extends Phaser.Scene {
 
   override update(time: number): void {
     // Echte Frame-Zeit statt Phaser-Glättung; feste Simulationsschritte für Bildraten-Unabhängigkeit.
-    const frame = this.lastTime === null ? 0 : Math.min((time - this.lastTime) / 1000, MAX_FRAME_SECONDS);
-    this.lastTime = time;
-    if (this.paused) {
-      this.accumulator = 0;
-    } else {
-      this.accumulator += frame;
-      // Eingabe nur lesen, wenn ein Schritt läuft: sonst ginge ein Tastendruck verloren.
-      let first = true;
-      while (this.accumulator >= FIXED_STEP_SECONDS) {
-        const input = this.readInput(first);
-        this.core.step(FIXED_STEP_SECONDS, input);
-        first = false;
-        this.accumulator -= FIXED_STEP_SECONDS;
-      }
-    }
+    if (this.tornDown) return;
+    this.loop.update(time, this.paused);
     this.syncGraphics();
     this.hud.update();
-  }
-
-  private readInput(consumeEdges: boolean): InputFrame {
-    const axis = this.input_.getAxis();
-    return {
-      axisX: axis.x,
-      axisY: axis.y,
-      action1Pressed: consumeEdges && this.input_.consumePressed('action1'),
-      action2Held: this.input_.isHeld('action2'),
-    };
   }
 
   private syncGraphics(): void {

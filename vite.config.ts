@@ -2,14 +2,22 @@ import { defineConfig } from 'vitest/config';
 
 // Relativer Basispfad: funktioniert lokal, im Preview und unter dem
 // GitHub-Pages-Projektpfad (/Grand-Math-Auto/) ohne feste Pfadangabe.
-export default defineConfig({
-  base: './',
-  build: {
-    target: 'es2022',
-    chunkSizeWarningLimit: 1500,
-  },
-  test: {
-    include: ['tests/unit/**/*.test.ts'],
-    environment: 'node',
-  },
+//
+// Build-Trennung: Der reguläre Build (`vite build`, Ausgabe dist/) enthält keine Testschnittstelle.
+// Nur `vite build --mode e2e` (Ausgabe dist-e2e/) setzt __GMA_E2E__ und bindet src/testing/e2eApi.ts ein.
+export default defineConfig(({ mode }) => {
+  const e2e = mode === 'e2e';
+  return {
+    base: './',
+    define: { __GMA_E2E__: JSON.stringify(e2e) },
+    build: {
+      target: 'es2022',
+      chunkSizeWarningLimit: 1500,
+      outDir: e2e ? 'dist-e2e' : 'dist',
+    },
+    test: {
+      include: ['tests/unit/**/*.test.ts'],
+      environment: 'node',
+    },
+  };
 });

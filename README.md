@@ -1,7 +1,7 @@
 # Grand-Math-Auto
 Gewaltfreies Open-World-Mathematikspiel zur Grundwissenswiederholung an bayerischen Realschulen.
 
-**Stand:** Phase 1 – technischer Prototyp (Testkarte „Diedorf“, Spielfigur, Fahrzeug, Touch/Tastatur). Keine Mathematikinhalte. Zur Prüfung bereit, nicht freigegeben (siehe `TASKS.md`, `CHANGELOG.md`).
+**Stand:** Phase 1.1 – technischer Prototyp nach Code-Review-Nachbesserung (Testkarte „Diedorf“, Spielfigur, Fahrzeug, Touch/Tastatur). Keine Mathematikinhalte. Nachbesserungen implementiert und zur unabhängigen Nachprüfung bereit, **nicht freigegeben** (siehe `TASKS.md`, `CHANGELOG.md`).
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.
@@ -16,19 +16,26 @@ Der Dev-Server läuft unter `http://localhost:5173`. Für das iPad im selben WLA
 ## Befehle
 | Befehl | Zweck |
 |---|---|
-| `npm run dev` | Entwicklungsserver |
+| `npm run dev` | Entwicklungsserver (reguläre Spielvariante, ohne Testschnittstelle) |
 | `npm run typecheck` | TypeScript (strict) prüfen |
 | `npm test` | Unit-Tests (Vitest) |
-| `npm run build` | Typprüfung + Produktions-Build nach `dist/` |
-| `npm run preview` | Produktions-Build lokal ausliefern |
-| `npm run test:e2e` | Browser-Tests (Playwright, baut selbst) |
+| `npm run build` | **Regulärer Produktions-Build** nach `dist/` (Typprüfung, Build, Prüfung auf Testschnittstelle). Nur dieser wird veröffentlicht. |
+| `npm run build:e2e` | **Instrumentierter E2E-Build** nach `dist-e2e/` (mit `window.__gma`). Nie veröffentlichen. |
+| `npm run check` | Typprüfung + Unit-Tests + regulärer Build |
+| `npm run preview` | Regulären Build lokal ausliefern |
+| `npm run test:e2e` | Alle Browser-Tests (Playwright; baut beide Builds selbst) |
+| `npm run test:e2e:chromium` / `test:e2e:canvas` / `test:e2e:webkit` | Einzelne Projekte (Chromium regulär + iPad-Emulation / Canvas-Fallback / WebKit) |
 
-Playwright benötigt installierte Browser: `npx playwright install chromium`. In Umgebungen mit vorinstalliertem Chromium: `GMA_CHROMIUM_PATH=/Pfad/zu/chromium npm run test:e2e`. WebKit-Projekt optional mit `GMA_WEBKIT=1` (WebKit muss installiert sein).
+Playwright benötigt installierte Browser: `npx playwright install chromium` (WebKit: `npx playwright install webkit`, Linux zusätzlich `--with-deps`). In Umgebungen mit vorinstalliertem Chromium: `GMA_CHROMIUM_PATH=/Pfad/zu/chrome npm run test:e2e`. Das WebKit-Projekt läuft nur mit `GMA_WEBKIT=1`. Details und Einschränkungen: `TESTING.md`.
+
+## Veröffentlichung (GitHub Pages)
+Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
 
 ## Steuerung
 - Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)
 - `E`: Einsteigen/Aussteigen · `F`: Handbremse (im Fahrzeug) · `Esc`: Menü
 - Im Fahrzeug: Hoch = Gas, Runter = Bremse/Rückwärts, Links/Rechts = Lenken
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
+- Menü: Fokus liegt auf „Weiterspielen“; Tab bleibt im Dialog; `Esc` oder „Weiterspielen“ schließt und gibt den Fokus zurück.
 
 Dokumentation: `GDD.md`, `ARCHITECTURE.md`, `TESTING.md`, `AGENTS.md`.

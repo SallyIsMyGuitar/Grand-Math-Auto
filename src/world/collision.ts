@@ -97,6 +97,21 @@ export function borderRects(width: number, height: number, thickness: number): R
   ];
 }
 
+/**
+ * Prüft, ob ein Kreis (Radius r) entlang der Strecke a→b frei von Rechtecken bleibt.
+ * Einfache geometrische Prüfung ohne Wegfindung: die Strecke wird in Schritten von höchstens
+ * r/2 abgetastet (dünne Zäune ab 1 Pixel Dicke werden dadurch sicher erkannt, solange r ≥ 2).
+ */
+export function segmentClear(a: Vec2, b: Vec2, r: number, rects: readonly Rect[]): boolean {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const steps = Math.max(1, Math.ceil(len / (r / 2)));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    if (circleOverlapsAny(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, r, rects)) return false;
+  }
+  return true;
+}
+
 export function distance(a: Vec2, b: Vec2): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }

@@ -9,12 +9,17 @@ export class Hud {
   private readonly joystick: VirtualJoystick;
   private readonly buttons: Record<ActionId, { el: HTMLButtonElement; ctl: ActionButton }>;
   private readonly menu: HTMLElement;
+  private readonly menuPanel: HTMLElement;
+  private readonly resumeButton: HTMLButtonElement;
   private readonly menuButton: HTMLButtonElement;
   private lastActionsKey = '';
   private paused = false;
+  private previousFocus: HTMLElement | null = null;
+  private destroyed = false;
+  private readonly cleanups: (() => void)[] = [];
 
   constructor(
-    root: HTMLElement,
+    private readonly root: HTMLElement,
     private readonly core: GameCore,
     private readonly input: InputState,
     private readonly onPauseChange: (paused: boolean) => void,
@@ -40,9 +45,9 @@ export class Hud {
         <button type="button" class="action-button" data-testid="action2" data-slot="action2" tabindex="-1" hidden></button>
       </div>
       <div class="menu-overlay" data-testid="menu" hidden>
-        <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p>Technischer Prototyp. Spielstand, Einstellungen, Weltwechsel und Missionen sind noch nicht verfügbar.</p>
+          <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen, Weltwechsel und Missionen sind noch nicht verfügbar.</p>
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten · E: Einsteigen/Aussteigen · F: Handbremse · Esc: Menü</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
         </div>
@@ -64,13 +69,42 @@ export class Hud {
     };
     this.menu = q('.menu-overlay');
     this.menuButton = q<HTMLButtonElement>('.menu-button');
-    this.menuButton.addEventListener('click', () => this.setPaused(true));
-    q('.menu-resume').addEventListener('click', () => this.setPaused(false));
+    this.menuPanel = q('.menu-panel');
+    this.resumeButton = q<HTMLButtonElement>('.menu-resume');
 
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Escape' && !e.repeat) this.setPaused(!this.paused);
+    this.listen(this.menuButton, 'click', () => this.setPaused(true));
+    this.listen(this.resumeButton, 'click', () => this.setPaused(false));
+    this.listen(window, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.code === 'Escape' && !ke.repeat) this.setPaused(!this.paused);
+      else if (ke.code === 'Tab' && this.paused) this.trapTab(ke);
     });
-    window.addEventListener('resize', () => this.minimap.resize());
+    this.listen(window, 'resize', () => this.minimap.resize());
+  }
+
+  private listen(target: EventTarget, type: string, handler: (e: Event) => void): void {
+    target.addEventListener(type, handler);
+    this.cleanups.push(() => target.removeEventListener(type, handler));
+  }
+
+  /** Tab/Shift+Tab bleiben im geöffneten Dialog (Fokusfalle). */
+  private trapTab(e: KeyboardEvent): void {
+    const focusables = [...this.menuPanel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (!first || !last) return void e.preventDefault();
+    const active = document.activeElement;
+    if (!this.menuPanel.contains(active) || (e.shiftKey && active === first) || (!e.shiftKey && active === last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  }
+
+  /** Hintergrund (HUD-Elemente außer dem Menü) für Tastatur, Zeiger und Screenreader sperren. */
+  private setBackgroundInert(inert: boolean): void {
+    for (const child of Array.from(this.root.children)) {
+      if (child !== this.menu) (child as HTMLElement).inert = inert;
+    }
   }
 
   get isPaused(): boolean {
@@ -80,17 +114,40 @@ export class Hud {
   setPaused(paused: boolean): void {
     if (this.paused === paused) return;
     this.paused = paused;
+    // Gesperrt + zurückgesetzt: Pause nimmt Tastatur, Touch und vorgemerkte Aktionen weg (in beide Richtungen).
+    this.input.setLocked(paused);
+    // Fokus merken, bevor der Hintergrund gesperrt wird (inert entzieht dem Element den Fokus).
+    const active = document.activeElement;
+    if (paused) this.previousFocus = active instanceof HTMLElement && active !== document.body ? active : null;
     this.menu.hidden = !paused;
-    this.releaseInputs();
+    this.setBackgroundInert(paused);
+    if (paused) {
+      this.resumeButton.focus({ preventScroll: true });
+    } else {
+      const back = this.previousFocus;
+      this.previousFocus = null;
+      if (back?.isConnected && !back.hidden) back.focus({ preventScroll: true });
+      else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    }
     this.onPauseChange(paused);
   }
 
-  /** Alle Touch-Eingaben lösen (Fokusverlust, Menü). */
+  /** Alle Eingabequellen (Tastatur, Joystick, Tasten, Flanken) zurücksetzen: Fokusverlust, Tab-Wechsel. */
   releaseInputs(): void {
-    this.joystick.release();
-    this.buttons.action1.ctl.release();
-    this.buttons.action2.ctl.release();
     this.input.reset();
+  }
+
+  /** Entfernt alle Listener und den DOM-Inhalt; danach darf ein neues HUD dieselbe Wurzel nutzen. */
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    for (const c of this.cleanups.splice(0)) c();
+    this.joystick.destroy();
+    this.buttons.action1.ctl.destroy();
+    this.buttons.action2.ctl.destroy();
+    this.input.setLocked(false);
+    this.root.classList.remove('touch-mode');
+    this.root.replaceChildren();
   }
 
   update(): void {

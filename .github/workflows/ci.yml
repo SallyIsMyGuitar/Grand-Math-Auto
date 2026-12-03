@@ -1,5 +1,8 @@
 name: CI
 
+# Läuft bei jedem Push auf main und bei jedem Pull-Request. Der manuelle Pages-Workflow (pages.yml)
+# verlangt für den zu veröffentlichenden Commit einen erfolgreichen Push-Lauf dieses Workflows
+# (scripts/ci-gate.mjs, Liste REQUIRED_JOBS – die `name:`-Werte unten müssen dazu passen).
 on:
   push:
     branches: [main]
@@ -13,7 +16,9 @@ jobs:
     name: Typprüfung, Unit-Tests, Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4 # TODO(GMA-P1-07): auf Commit-SHA pinnen, siehe DECISIONS.md D-P1-07
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -21,7 +26,24 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Regulärer Produktions-Build; das Skript prüft zusätzlich, dass keine Testschnittstelle enthalten ist.
       - run: npm run build
+
+  # Sicherheitsprüfung der Abhängigkeiten. Bewusst eigener Job (nicht Teil des Deployment-Gates):
+  # neue Advisories dürfen die Prüfung eines unveränderten Commits nicht nachträglich rot färben.
+  audit:
+    name: Abhängigkeiten (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit
 
   e2e:
     name: Browser-Tests (Playwright, Chromium)
@@ -29,18 +51,75 @@ jobs:
     needs: checks
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # Chromium mit regulärem Rendering: Desktop und iPad-Querformat-Emulation (instrumentierter E2E-Build)
+      # plus Tests gegen den regulären Produktions-Build (prod.spec.ts, ohne __gma).
+      - run: npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-chromium
+          path: playwright-report/
+          retention-days: 7
+
+  e2e-canvas:
+    name: Browser-Tests (Playwright, Chromium Canvas-Fallback)
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # WebGL ist abgeschaltet, Phaser fällt auf Canvas zurück. Das ist KEIN WebGL-Test (der Test
+      # „Renderer entspricht dem Projekt“ weist den tatsächlichen Renderer aus).
+      - run: npx playwright test --project=chromium-canvas-fallback
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-canvas
+          path: playwright-report/
+          retention-days: 7
+
+  # WebKit (Safari-Engine, Emulation – kein echtes iPad). Noch NICHT Teil des Deployment-Gates, bis ein
+  # erster grüner Lauf beobachtet wurde (lokal konnte WebKit nicht installiert werden, siehe TESTING.md).
+  e2e-webkit:
+    name: Browser-Tests (Playwright, WebKit)
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --project=webkit-ipad-landscape
+        env:
+          CI: 'true'
+          GMA_WEBKIT: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-webkit
           path: playwright-report/
           retention-days: 7

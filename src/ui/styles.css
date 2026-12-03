@@ -228,6 +228,11 @@ body {
   border-radius: 8px;
 }
 
+.menu-resume:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: 3px;
+}
+
 button:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;

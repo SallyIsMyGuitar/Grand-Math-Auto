@@ -1,4 +1,4 @@
-import { resolveCircle } from '../world/collision';
+import { circleOverlapsAny, resolveCircle } from '../world/collision';
 import type { Rect } from '../world/types';
 
 export interface VehicleParams {
@@ -61,6 +61,23 @@ export function collisionCircleOffsets(p: VehicleParams): { offsets: number[]; r
   const radius = p.width / 2;
   const half = p.length / 2 - radius;
   return { offsets: [-half, 0, half], radius };
+}
+
+/**
+ * Überlappt das Fahrzeug an dieser Pose ein Hindernis? Verwendet exakt dieselben Kollisionskreise
+ * wie die Laufzeitphysik (Spawnprüfung, Aussteigen und Physik teilen sich damit eine Geometrie).
+ */
+export function vehicleOverlapsAny(
+  x: number,
+  y: number,
+  heading: number,
+  colliders: readonly Rect[],
+  params: VehicleParams = CAR,
+): boolean {
+  const { offsets, radius } = collisionCircleOffsets(params);
+  return offsets.some((off) =>
+    circleOverlapsAny(x + Math.cos(heading) * off, y + Math.sin(heading) * off, radius, colliders),
+  );
 }
 
 /**

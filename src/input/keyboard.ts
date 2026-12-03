@@ -1,4 +1,4 @@
-import type { ActionId, InputState } from './InputState';
+import type { ActionId, InputState, ResettableSource } from './InputState';
 
 const UP = ['KeyW', 'ArrowUp'];
 const DOWN = ['KeyS', 'ArrowDown'];
@@ -9,14 +9,18 @@ const ACTION_KEYS: Record<string, ActionId> = { KeyE: 'action1', KeyF: 'action2'
 const GAME_KEYS = new Set([...UP, ...DOWN, ...LEFT, ...RIGHT, ...Object.keys(ACTION_KEYS)]);
 
 /** Übersetzt Tastaturcodes (KeyboardEvent.code, layoutunabhängig) in die gemeinsame Eingabe. */
-export class KeyboardSource {
+export class KeyboardSource implements ResettableSource {
   private readonly down = new Set<string>();
+  private readonly unregister: () => void;
 
-  constructor(private readonly input: InputState) {}
+  constructor(private readonly input: InputState) {
+    this.unregister = input.registerSource(this);
+  }
 
   /** Gibt true zurück, wenn die Taste vom Spiel belegt ist. */
   handleKey(code: string, isDown: boolean): boolean {
     if (!GAME_KEYS.has(code)) return false;
+    if (this.input.isLocked) return true; // Pause: Taste gehört dem Spiel, wirkt aber nicht
     if (isDown) this.down.add(code);
     else this.down.delete(code);
 
@@ -38,15 +42,18 @@ export class KeyboardSource {
     this.input.setAction('keyboard', 'action2', false);
   }
 
-  attach(target: Window): () => void {
-    const onDown = (e: KeyboardEvent): void => {
+  /** Registriert die Tastaturlistener; die Rückgabe entfernt sie und meldet die Quelle ab. */
+  attach(target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>): () => void {
+    const onDown = (rawEvent: Event): void => {
+      const e = rawEvent as KeyboardEvent;
       if (e.repeat) {
         if (GAME_KEYS.has(e.code)) e.preventDefault();
         return;
       }
       if (this.handleKey(e.code, true)) e.preventDefault();
     };
-    const onUp = (e: KeyboardEvent): void => {
+    const onUp = (rawEvent: Event): void => {
+      const e = rawEvent as KeyboardEvent;
       if (this.handleKey(e.code, false)) e.preventDefault();
     };
     target.addEventListener('keydown', onDown);
@@ -54,6 +61,8 @@ export class KeyboardSource {
     return () => {
       target.removeEventListener('keydown', onDown);
       target.removeEventListener('keyup', onUp);
+      this.unregister();
+      this.reset();
     };
   }
 }

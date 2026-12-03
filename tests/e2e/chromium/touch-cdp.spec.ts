@@ -1,0 +1,143 @@
+// Chromium-spezifisch: echte Touch-Ereignisse über das Chrome DevTools Protocol (CDPSession).
+// WebKit/Safari bietet kein CDP, daher läuft diese Datei dort bewusst nicht (playwright.config.ts).
+// Natives Mehrfinger-Verhalten von iPadOS (Systemgesten, Palm Rejection, Safari-Overlays) bleibt dem
+// Test auf einem echten iPad vorbehalten (TESTING.md, iPad-Checkliste).
+import type { Page } from '@playwright/test';
+import { expect, openGame, simWait, snap, teleport, test, type Touch } from '../helpers';
+
+const center = async (page: Page, testId: string): Promise<{ x: number; y: number }> => {
+  const b = (await page.getByTestId(testId).boundingBox())!;
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+};
+
+/** Merkt sich die pointerId des letzten pointerdown auf einem Element (für lostpointercapture-Tests). */
+const trackPointerId = (page: Page, testId: string): Promise<void> =>
+  page.getByTestId(testId).evaluate((el) => {
+    el.addEventListener('pointerdown', (e) => ((window as unknown as { __pid: number }).__pid = (e as PointerEvent).pointerId));
+  });
+
+async function holdJoystickRight(page: Page, touch: Touch): Promise<void> {
+  const j = await center(page, 'joystick');
+  await touch.start([{ x: j.x, y: j.y, id: 1 }]);
+  await touch.move([{ x: j.x + 50, y: j.y, id: 1 }]);
+  await expect.poll(async () => (await snap(page)).input.axisX, { timeout: 15_000 }).toBeGreaterThan(0.5);
+}
+
+test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', () => {
+  test('Joystick bewegt die Spielfigur in alle Richtungen und stoppt beim Loslassen', async ({ page, touch }) => {
+    await openGame(page);
+    const j = await center(page, 'joystick');
+    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]] as const) {
+      const before = (await snap(page)).player;
+      await touch.start([{ x: j.x, y: j.y, id: 1 }]);
+      await touch.move([{ x: j.x + dx * 50, y: j.y + dy * 50, id: 1 }]);
+      await expect
+        .poll(async () => {
+          const p = (await snap(page)).player;
+          return (p.x - before.x) * dx + (p.y - before.y) * dy;
+        }, { timeout: 15_000, message: `Richtung ${dx},${dy}` })
+        .toBeGreaterThan(10);
+      await touch.end();
+    }
+    expect((await snap(page)).input.axisX).toBe(0);
+    const stopped = (await snap(page)).player;
+    await simWait(page, 0.3);
+    expect((await snap(page)).player).toEqual(stopped);
+  });
+
+  test('Mehrfingerbedienung: Joystick gehalten + Aktionstaste getippt, Fahren mit Joystick', async ({ page, touch }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    const j = await center(page, 'joystick');
+    const a = await center(page, 'action1');
+
+    await touch.start([{ x: j.x, y: j.y, id: 1 }]);
+    await touch.move([{ x: j.x, y: j.y - 10, id: 1 }]); // innerhalb der Totzone
+    await touch.start([{ x: a.x, y: a.y, id: 2 }]); // zweiter Finger tippt, erster liegt weiter
+    await touch.end([2]);
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+
+    await touch.move([{ x: j.x, y: j.y - 55, id: 1 }]); // Gas
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBeGreaterThan(20);
+    expect((await snap(page)).vehicles[0]!.x).toBeGreaterThan(car.x + 5);
+
+    const h0 = (await snap(page)).vehicles[0]!.heading;
+    await touch.move([{ x: j.x + 40, y: j.y - 40, id: 1 }]); // Gas + rechts lenken
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.heading, { timeout: 15_000 }).toBeGreaterThan(h0);
+  });
+
+  test('Touch-Eingaben werden bei Pause gelöst; der noch aufliegende Finger bewegt nach dem Fortsetzen nichts', async ({ page, touch }) => {
+    await openGame(page);
+    await holdJoystickRight(page, touch);
+    await page.keyboard.press('Escape');
+    expect((await snap(page)).input).toMatchObject({ axisX: 0, axisY: 0, locked: true });
+    await page.keyboard.press('Escape');
+    const a = (await snap(page)).player;
+    await touch.move([{ x: (await center(page, 'joystick')).x + 50, y: (await center(page, 'joystick')).y, id: 1 }]);
+    await simWait(page, 0.4);
+    expect((await snap(page)).player).toEqual(a); // Finger liegt noch, ist aber „verloren“
+    expect((await snap(page)).input.axisX).toBe(0);
+    await touch.end();
+  });
+
+  test('pointercancel (touchCancel) löst den Joystick', async ({ page, touch }) => {
+    await openGame(page);
+    await holdJoystickRight(page, touch);
+    await touch.cancel();
+    await expect.poll(async () => (await snap(page)).input.axisX).toBe(0);
+    const a = (await snap(page)).player;
+    await simWait(page, 0.4);
+    expect((await snap(page)).player).toEqual(a);
+  });
+
+  test('lostpointercapture löst den Joystick', async ({ page, touch }) => {
+    await openGame(page);
+    await trackPointerId(page, 'joystick');
+    await holdJoystickRight(page, touch);
+    await page.getByTestId('joystick').evaluate((el) => el.releasePointerCapture((window as unknown as { __pid: number }).__pid));
+    // Laut Spezifikation wird die Aufhebung beim nächsten Zeigerereignis verarbeitet → Finger minimal bewegen.
+    const j = await center(page, 'joystick');
+    await touch.move([{ x: j.x + 51, y: j.y, id: 1 }]);
+    await expect.poll(async () => (await snap(page)).input.axisX).toBe(0);
+    const a = (await snap(page)).player;
+    await simWait(page, 0.4);
+    expect((await snap(page)).player).toEqual(a);
+  });
+
+  test('Aktionstaste (Handbremse): pointercancel und lostpointercapture lösen sie', async ({ page, touch }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    await page.getByTestId('action1').tap();
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    await trackPointerId(page, 'action2');
+
+    const b = await center(page, 'action2');
+    await touch.start([{ x: b.x, y: b.y, id: 3 }]);
+    await expect.poll(async () => (await snap(page)).input.action2Held).toBe(true);
+    await touch.cancel();
+    await expect.poll(async () => (await snap(page)).input.action2Held).toBe(false);
+
+    await touch.start([{ x: b.x, y: b.y, id: 3 }]);
+    await expect.poll(async () => (await snap(page)).input.action2Held).toBe(true);
+    await page.getByTestId('action2').evaluate((el) => el.releasePointerCapture((window as unknown as { __pid: number }).__pid));
+    await touch.move([{ x: b.x + 1, y: b.y, id: 3 }]); // nächstes Zeigerereignis verarbeitet die Aufhebung
+    await expect.poll(async () => (await snap(page)).input.action2Held).toBe(false);
+  });
+
+  test('gehaltene Aktionstaste wird beim Öffnen des Menüs gelöst', async ({ page, touch }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    await page.getByTestId('action1').tap();
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    const b = await center(page, 'action2');
+    await touch.start([{ x: b.x, y: b.y, id: 3 }]);
+    await expect.poll(async () => (await snap(page)).input.action2Held).toBe(true);
+    await page.keyboard.press('Escape');
+    expect((await snap(page)).input).toMatchObject({ action2Held: false, locked: true });
+    await page.keyboard.press('Escape');
+    expect((await snap(page)).input.action2Held).toBe(false);
+  });
+});

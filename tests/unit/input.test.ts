@@ -101,3 +101,152 @@ describe('Virtueller Joystick (Mathematik)', () => {
     expect(joystickVector(10, 10, 0)).toEqual({ x: 0, y: 0 });
   });
 });
+
+/** Minimale Tastaturereignisse für Node (kein DOM): reicht für KeyboardSource.attach. */
+function keyEvent(type: 'keydown' | 'keyup', code: string, repeat = false): Event {
+  return Object.assign(new Event(type, { cancelable: true }), { code, repeat });
+}
+const press = (t: EventTarget, code: string): boolean => t.dispatchEvent(keyEvent('keydown', code));
+const release = (t: EventTarget, code: string): boolean => t.dispatchEvent(keyEvent('keyup', code));
+const NEUTRAL = { x: 0, y: 0 };
+
+describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
+  const setup = () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    const target = new EventTarget();
+    const detach = kb.attach(target);
+    return { input, kb, target, detach };
+  };
+
+  it('Regression: D halten, Blur, D-keyup entfällt, S kurz drücken – die alte Richtung bleibt aus', () => {
+    const { input, target } = setup();
+    press(target, 'KeyD');
+    expect(input.getAxis()).toEqual({ x: 1, y: 0 });
+
+    input.reset(); // blur: gemeinsamer Reset – KEIN keyup für D
+
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    press(target, 'KeyS');
+    expect(input.getAxis()).toEqual({ x: 0, y: 1 }); // nur S, nicht D+S diagonal
+    release(target, 'KeyS');
+    expect(input.getAxis()).toEqual(NEUTRAL); // vorher: hängendes D → {x: 1, y: 0}
+  });
+
+  it('das Loslassen der verlorenen Taste ist nicht nötig; ein spätes keyup schadet nicht', () => {
+    const { input, target } = setup();
+    press(target, 'KeyD');
+    input.reset();
+    release(target, 'KeyD');
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    press(target, 'KeyA');
+    release(target, 'KeyA');
+    expect(input.getAxis()).toEqual(NEUTRAL);
+  });
+
+  it('Auto-Repeat einer weiter gehaltenen Taste reaktiviert sie nach dem Reset nicht', () => {
+    const { input, target } = setup();
+    press(target, 'KeyD');
+    input.reset();
+    target.dispatchEvent(keyEvent('keydown', 'KeyD', true));
+    target.dispatchEvent(keyEvent('keydown', 'KeyD', true));
+    expect(input.getAxis()).toEqual(NEUTRAL);
+  });
+
+  it('Fahrzeugsteuerung: Gas + Lenken + Handbremse werden vollständig zurückgesetzt', () => {
+    const { input, target } = setup();
+    press(target, 'KeyW');
+    press(target, 'KeyD');
+    press(target, 'KeyF');
+    expect(input.getAxis().y).toBeLessThan(0);
+    expect(input.isHeld('action2')).toBe(true);
+    input.reset();
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    expect(input.isHeld('action2')).toBe(false);
+    // Neue Eingabe nach dem Reset: nur Lenken links, kein altes Gas/Rechts.
+    press(target, 'KeyA');
+    expect(input.getAxis()).toEqual({ x: -1, y: 0 });
+    release(target, 'KeyA');
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    expect(input.isHeld('action2')).toBe(false);
+  });
+
+  it('vorgemerkte Aktionsflanken werden verworfen (E getippt, dann Reset vor dem nächsten Schritt)', () => {
+    const { input, target } = setup();
+    press(target, 'KeyE');
+    release(target, 'KeyE');
+    input.reset();
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+
+  it('Touch-Zustand: angemeldete Quellen (Joystick, Aktionstaste) werden mit zurückgesetzt', () => {
+    const { input } = setup();
+    let touchActive = true;
+    input.registerSource({
+      reset: () => {
+        touchActive = false;
+        input.setAxis('touch', 0, 0);
+        input.setAction('touch', 'action1', false);
+      },
+    });
+    input.setAxis('touch', 0.5, 0.5);
+    input.setAction('touch', 'action1', true);
+    input.reset();
+    expect(touchActive).toBe(false);
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    expect(input.isHeld('action1')).toBe(false);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+
+  it('Menü-Pause (setLocked): gehaltene Eingaben werden gelöscht, neue ignoriert, nach dem Fortsetzen neutral', () => {
+    const { input, target } = setup();
+    press(target, 'KeyD');
+    input.setLocked(true); // Menü öffnet
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    press(target, 'KeyW');
+    press(target, 'KeyE');
+    input.setAxis('touch', 1, 0);
+    input.setAction('touch', 'action2', true);
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    expect(input.isHeld('action2')).toBe(false);
+    expect(input.consumePressed('action1')).toBe(false);
+
+    input.setLocked(false); // Weiterspielen, W/D/E sind physisch evtl. noch gedrückt
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    release(target, 'KeyW');
+    release(target, 'KeyD');
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    press(target, 'KeyS');
+    expect(input.getAxis()).toEqual({ x: 0, y: 1 });
+  });
+
+  it('Tab-Wechsel/visibilitychange nutzt denselben Reset-Pfad wie Blur (gleiche Methode)', () => {
+    const { input, target } = setup();
+    press(target, 'KeyA');
+    press(target, 'KeyE');
+    input.reset(); // Szene ruft bei blur UND visibilitychange hud.releaseInputs() → input.reset()
+    expect(input.getAxis()).toEqual(NEUTRAL);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+
+  it('Abmelden: nach detach() sind Listener entfernt und die Quelle wird nicht mehr zurückgesetzt', () => {
+    const { input, target, detach } = setup();
+    press(target, 'KeyD');
+    detach();
+    expect(input.getAxis()).toEqual(NEUTRAL); // detach setzt zurück
+    press(target, 'KeyD');
+    expect(input.getAxis()).toEqual(NEUTRAL); // Listener weg
+  });
+
+  it('doppeltes attach() nach Neustart: jeder Tastendruck wird nur einmal gezählt', () => {
+    const input = new InputState();
+    const target = new EventTarget();
+    const first = new KeyboardSource(input).attach(target);
+    first(); // Instanz 1 beendet
+    new KeyboardSource(input).attach(target); // Instanz 2
+    press(target, 'KeyE');
+    release(target, 'KeyE');
+    expect(input.consumePressed('action1')).toBe(true);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+});

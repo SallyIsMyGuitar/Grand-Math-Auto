@@ -1,7 +1,7 @@
-import { ENTER_DISTANCE, EXIT_MAX_SPEED, PLAYER } from '../config';
+import { ACCESS_REACH, ENTER_DISTANCE, EXIT_MAX_SPEED, PLAYER } from '../config';
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
-import { circleOverlapsAny } from '../world/collision';
+import { circleOverlapsAny, segmentClear } from '../world/collision';
 import type { Vec2 } from '../world/types';
 import type { WorldMap } from '../world/worldMap';
 
@@ -68,14 +68,59 @@ export class GameCore {
     }
   }
 
-  /** Nächstgelegenes Fahrzeug in Einstiegsreichweite (nur zu Fuß). */
+  /**
+   * Zugangspunkte rund um das Fahrzeug in Vorzugsreihenfolge (links, rechts, hinten, vorn).
+   * Dieselben Punkte dienen als Einstiegsziel und als Ausstiegsposition.
+   */
+  accessPoints(v: VehicleState): Vec2[] {
+    const side = CAR.width / 2 + PLAYER.radius + 4;
+    const end = CAR.length / 2 + PLAYER.radius + 4;
+    const cos = Math.cos(v.heading);
+    const sin = Math.sin(v.heading);
+    return [
+      { x: v.x - sin * side, y: v.y + cos * side }, // links (aus Fahrersicht, in Bildschirmrichtung)
+      { x: v.x + sin * side, y: v.y - cos * side },
+      { x: v.x - cos * end, y: v.y - sin * end },
+      { x: v.x + cos * end, y: v.y + sin * end },
+    ];
+  }
+
+  /**
+   * Nutzbare Zugangspunkte in Vorzugsreihenfolge: innerhalb der Karte, für die Spielfigur frei und
+   * vom Fahrzeugmittelpunkt auf geradem Weg erreichbar (keine Wand/kein Zaun dazwischen).
+   */
+  usableAccessPoints(v: VehicleState): Vec2[] {
+    const { width, height } = this.map.data;
+    const center: Vec2 = { x: v.x, y: v.y };
+    return this.accessPoints(v).filter(
+      (p) =>
+        p.x >= 0 &&
+        p.y >= 0 &&
+        p.x <= width &&
+        p.y <= height &&
+        !circleOverlapsAny(p.x, p.y, PLAYER.radius, this.map.colliders) &&
+        segmentClear(center, p, PLAYER.radius, this.map.colliders),
+    );
+  }
+
+  /** Kann die Spielfigur das Fahrzeug erreichen? Abstand genügt nicht: der Weg muss frei sein. */
+  canEnterVehicle(v: VehicleState): boolean {
+    if (Math.hypot(v.x - this.player.x, v.y - this.player.y) > ENTER_DISTANCE) return false;
+    const from: Vec2 = { x: this.player.x, y: this.player.y };
+    return this.usableAccessPoints(v).some(
+      (p) =>
+        Math.hypot(p.x - from.x, p.y - from.y) <= ACCESS_REACH && segmentClear(from, p, PLAYER.radius, this.map.colliders),
+    );
+  }
+
+  /** Nächstgelegenes erreichbares Fahrzeug (nur zu Fuß). */
   nearbyVehicle(): VehicleState | null {
     if (this.mode !== 'onFoot') return null;
     let best: VehicleState | null = null;
-    let bestDist = ENTER_DISTANCE;
+    let bestDist = Infinity;
     for (const v of this.vehicles) {
       const d = Math.hypot(v.x - this.player.x, v.y - this.player.y);
-      if (d <= bestDist) {
+      if (d < bestDist && this.canEnterVehicle(v)) {
         best = v;
         bestDist = d;
       }
@@ -94,24 +139,13 @@ export class GameCore {
     return true;
   }
 
-  /** Freie Position neben dem Fahrzeug (links, rechts, hinten, vorn) oder null. */
+  /**
+   * Erste nutzbare Ausstiegsposition: Zielposition frei und Weg vom Fahrzeugmittelpunkt dorthin
+   * frei von Kollisionsobjekten (kein Aussteigen durch Zäune). Ist die bevorzugte Seite blockiert,
+   * wird die nächste Seite genommen. Null, wenn keine Seite nutzbar ist.
+   */
   findExitPosition(v: VehicleState): Vec2 | null {
-    const side = CAR.width / 2 + PLAYER.radius + 4;
-    const end = CAR.length / 2 + PLAYER.radius + 4;
-    const cos = Math.cos(v.heading);
-    const sin = Math.sin(v.heading);
-    const candidates: Vec2[] = [
-      { x: v.x - sin * side, y: v.y + cos * side }, // links (aus Fahrersicht, in Bildschirmrichtung)
-      { x: v.x + sin * side, y: v.y - cos * side },
-      { x: v.x - cos * end, y: v.y - sin * end },
-      { x: v.x + cos * end, y: v.y + sin * end },
-    ];
-    const { width, height } = this.map.data;
-    for (const c of candidates) {
-      const inside = c.x >= 0 && c.y >= 0 && c.x <= width && c.y <= height;
-      if (inside && !circleOverlapsAny(c.x, c.y, PLAYER.radius, this.map.colliders)) return c;
-    }
-    return null;
+    return this.usableAccessPoints(v)[0] ?? null;
   }
 
   canExit(): boolean {

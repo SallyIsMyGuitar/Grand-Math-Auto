@@ -15,7 +15,7 @@ Ziel möglichst konstante 60 FPS und unter 5 s Ladezeit bei guter Verbindung; Ha
 ## Definition of Done
 Anforderungen erfüllt; automatisierte Tests bestanden; unabhängiges Review; keine relevanten bekannten Fehler; Dokumentation aktualisiert; bei Mathematik fachliche Freigabe. Testresultate mit Version, Umgebung und Datum festhalten; nicht ausgeführte Tests ausdrücklich markieren. Release zusätzlich vollständige Quellenabdeckung und Asset-/Namensfreigaben prüfen.
 
-## Phase 1 – Testlauf technischer Prototyp (03.12.2026)
+## Phase 1 – Testlauf technischer Prototyp (03.12.2026, Stand vor dem Review; historisch)
 Umgebung: Linux-Container (4 CPU), Node 22.23.5, npm 10.9.9, Chromium 1243 (vorinstalliert, headless, Software-WebGL). Version 0.2.0-prototype.
 
 | Prüfung | Befehl | Ergebnis |
@@ -29,6 +29,36 @@ Umgebung: Linux-Container (4 CPU), Node 22.23.5, npm 10.9.9, Chromium 1243 (vori
 Durch die E2E-Tests abgedeckt: Spielstart ohne Konsolenfehler, Canvas/Minimap gezeichnet, HUD, WASD/Pfeile, Diagonale, Kollision (Gebäude, Kartenrand), Fokusverlust, Einsteigen/Fahren/Lenken/Handbremse/Aussteigen, harmlose Fahrzeugkollision, Menü/Pause, echte Touch-Ereignisse (CDP) für Joystick, Aktionstasten, Mehrfingerbedienung, Mindestgrößen (≥ 44 CSS-px).
 
 **Nicht ausgeführt / nicht geprüft:** WebKit/Safari (Download in dieser Umgebung nicht möglich; Projekt `GMA_WEBKIT=1` vorbereitet), echtes iPad, Leistung (FPS, Ladezeit) auf Zielgeräten, der GitHub-Actions-Workflow (noch nicht gelaufen), Pages-Deployment. Die Chromium-Emulation ersetzt kein echtes iPad.
+
+## Phase 1.1 – Teststrategie nach dem Review
+
+### Builds und Browser-Projekte (bitte nicht vermischen)
+| Variante | Befehl / Projekt | Inhalt | Wofür |
+|---|---|---|---|
+| **Regulärer Produktions-Build** | `npm run build` → `dist/` | keine Testschnittstelle (`window.__gma` fehlt, auch mit `?e2e`) | wird veröffentlicht; `tests/e2e/prod.spec.ts`, `scripts/verify-prod-build.mjs` |
+| **Instrumentierter E2E-Build** | `npm run build:e2e` → `dist-e2e/` | `window.__gma` (Snapshot, Teleport, Neustart) | alle Spiel-Tests; **nie veröffentlichen** |
+| Chromium, reguläres Rendering | Projekte `chromium-desktop`, `chromium-ipad-landscape` | WebGL, soweit die Umgebung es bereitstellt (Renderer wird im Test ausgewiesen) | Spiel-Tests |
+| Chromium, **Canvas-Fallback** | Projekt `chromium-canvas-fallback` | WebGL per Startparameter abgeschaltet; Phaser rendert auf Canvas | **kein WebGL-Test**; zeigt, dass der Fallback funktioniert |
+| WebKit (Safari-Engine) | Projekt `webkit-ipad-landscape` (`GMA_WEBKIT=1`) | nur `cross/`, `touch/`, `prod.spec.ts` | Engine-Kompatibilität; **kein** echtes Safari/iPad |
+| Touch-Emulation | `chromium-ipad-landscape` (+ WebKit) | `hasTouch`, 1180×820; CDP-Touch nur Chromium | Layout, Tippen, Mehrfinger-Logik |
+| Physisches iPad | – | – | **manuell**, siehe Checkliste; durch nichts oben ersetzbar |
+
+Testordner: `tests/e2e/cross/` (browserübergreifend: Start, Layout, Menü, Fokus, Tastatur, Reset, Lebenszyklus), `tests/e2e/touch/` (Tippen/Layout auf Touchprojekten, browserübergreifend), `tests/e2e/chromium/` (Fahrphysik, **CDP**-Mehrfingertouch – nur Chromium), `tests/e2e/prod.spec.ts` (regulärer Build). Die Zuordnung erfolgt in `playwright.config.ts` per `testMatch`; es werden keine Tests übersprungen, um Läufe „grün“ zu machen.
+
+### Zeitbasis der E2E-Tests
+Die Simulation holt bei langen Frames bewusst höchstens 0,1 s nach. Tests warten deshalb auf **Spielzeit** (`simWait`: ausgeführte 1/60-s-Schritte aus `snapshot().simSteps`), nicht auf Echtzeit; Timeouts (Echtzeit) sind großzügig. Gehaltene Tasten/Finger werden von den Fixtures `keys`/`touch` auch nach Fehlern losgelassen. Der Fixed-Step-/Kappungs-/Flankenkonsum-Nachweis ist deterministisch als Unit-Test (`tests/unit/loop.test.ts`) umgesetzt.
+
+### Was nur auf einem echten iPad prüfbar ist (Mehrfinger/Systemebene)
+Die CDP-Touch-Tests erzeugen echte Pointer-Events in Chromium, aber **keine** iPadOS-Systemgesten. Nicht emulierbar: Vier-/Fünf-Finger-Gesten, Kanten-Wischen, Stage Manager/Split View, Palm Rejection/Pencil, Bildschirmtastatur, Safari-Overlays und Safe Areas, App-Wechsel/Sperren (tatsächliches `pointercancel`/`blur`/`visibilitychange` durch das System), Leistung/Bildrate/Thermik. Siehe iPad-Checkliste unten.
+
+### Pages und Deployment-Einstellungen (manuell durch den Game Director)
+Der Workflow `pages.yml` erzwingt per Code: manuell ausgelöst, Ref = `refs/heads/main`, CI-Push-Lauf mit allen Pflicht-Jobs für **exakt denselben Commit** (`scripts/ci-gate.mjs`), Build nur regulär, Upload nur `dist/`. Das Repository selbst konnte von dieser Umgebung weder geändert noch geprüft werden. Folgende Einstellungen sind **manuell vorzunehmen und nicht verifiziert**:
+1. **Settings → Pages → Build and deployment → Source: „GitHub Actions“.**
+2. **Settings → Environments → `github-pages`:** *Deployment branches and tags* = „Selected branches and tags“ → nur `main` (verhindert Deployments ungeprüfter Entwicklungsbranches zusätzlich auf Plattformebene); *Required reviewers* = Game Director (Freigabeklick vor jedem Deployment); „Allow administrators to bypass“ nach Bedarf ausschalten.
+3. **Settings → Branches → Branch protection / Ruleset für `main`:** Pull-Request erforderlich; erforderliche Statusprüfungen: `Typprüfung, Unit-Tests, Build`, `Browser-Tests (Playwright, Chromium)`, `Browser-Tests (Playwright, Chromium Canvas-Fallback)`; Force-Push und Löschen verbieten. (Die Namen müssen den `name:`-Werten in `ci.yml` und `REQUIRED_JOBS` in `scripts/ci-gate.mjs` entsprechen.)
+4. **Settings → Actions → General → Workflow permissions:** „Read repository contents“ als Standard (die Workflows fordern Zusatzrechte jobweise an).
+5. **Actions auf Commit-SHA pinnen (offen, DECISIONS.md T17):** Die SHAs konnten hier nicht ermittelt werden (kein Zugriff auf fremde Repositories). Empfehlung: SHAs der verwendeten Actions (`checkout`, `setup-node`, `upload-artifact`, `upload-pages-artifact`, `deploy-pages`) prüfen und eintragen; optional Dependabot für `github-actions` aktivieren.
+6. Nach der ersten Ausführung auf GitHub: Gate-Job und die neuen Jobs `e2e-canvas`, `e2e-webkit`, `audit` einmal grün beobachten. **Bis dahin gilt der Workflow als nur statisch geprüft** (YAML-Syntax, Struktur-Tests in `tests/unit/ci-gate.test.ts`, Gate-Logik mit Testdaten); er wurde nicht auf GitHub ausgeführt.
 
 ## Auf einem echten iPad zu prüfen (offen, TECH-01 / P1-H)
 Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumentieren.
@@ -44,3 +74,12 @@ Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumen
 - [ ] Kontrast und Lesbarkeit im Freien/bei geringer Helligkeit; Farbe nie einziges Signal
 - [ ] Hardwaretastatur am iPad (WASD/Pfeile/E/F/Esc)
 - [ ] Fahrverhalten (Tempo, Lenkung) als Spielgefühl beurteilen – Werte sind vorläufig (O06)
+
+Ergänzt in Phase 1.1 (nur auf echtem Gerät prüfbar, nicht durch Emulation ersetzbar):
+- [ ] **Eingabe-Reset (GMA-P1-01):** Finger/Taste halten, dann App-Wechsel, Home-Geste, Kontrollzentrum, Benachrichtigung, Sperren, Hardwaretastatur trennen: Nach Rückkehr bewegt sich nichts von allein; Menü ist offen.
+- [ ] **Systemgesten und Mehrfinger (nativ):** Vier-/Fünf-Finger-Gesten, Kanten-Wischen (Dock, App-Wechsler), Stage Manager, Split View, Pencil-Eingaben, Palm Rejection: Joystick/Aktionstasten bleiben konsistent, kein hängender Finger (pointercancel/lostpointercapture treten real auf).
+- [ ] **Menüfokus (GMA-P1-08) mit Hardwaretastatur:** Enter öffnet das Menü, Fokus liegt auf „Weiterspielen“, Tab/Shift+Tab verlassen den Dialog nicht, Esc schließt, Fokus kehrt zurück; mit VoiceOver wird der Dialog als Dialog angesagt und der Hintergrund nicht erreicht.
+- [ ] **Einsteigen/Aussteigen (GMA-P1-03):** Einsteigen funktioniert nicht durch Zäune/Wände (Zaun der Testkarte bei x 1000–1120, y 860–868); Aussteigen wählt sinnvolle Seite, auch dicht an Wänden und am Kartenrand.
+- [ ] **Renderer:** Safari nutzt WebGL (kein Canvas-Fallback) – Anzeige im Safari-Web-Inspector prüfen; Bildrate WebGL vs. Canvas notieren.
+- [ ] **Canvas-Auflösung (V10):** Schärfe auf Retina beurteilen; erst danach über Änderung entscheiden.
+- [ ] **Zurück-/Vorwärts-Cache und Neuladen:** Seite verlassen und per Zurück öffnen: Spiel startet sauber, keine doppelte Steuerung.
