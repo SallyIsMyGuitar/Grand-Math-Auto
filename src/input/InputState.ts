@@ -1,5 +1,11 @@
 export type ActionId = 'action1' | 'action2';
 export const ACTION_IDS: readonly ActionId[] = ['action1', 'action2'];
+/**
+ * Einmalige Aktionen: nur hier werden Flanken vorgemerkt und per consumePressed() konsumiert.
+ * Alle anderen Aktionen (action2 = Handbremse) sind kontinuierlich und werden ausschließlich über isHeld() gelesen;
+ * für sie wird keine Flanke gespeichert (sonst wüchse der Bestand je Berührungssequenz ungenutzt an).
+ */
+export const EDGE_ACTIONS: readonly ActionId[] = ['action1'];
 
 export interface Axis {
   x: number;
@@ -30,7 +36,7 @@ export class InputState {
   constructor() {
     for (const id of ACTION_IDS) {
       this.held.set(id, new Set());
-      this.pressed.set(id, new Set());
+      if (EDGE_ACTIONS.includes(id)) this.pressed.set(id, new Set());
     }
   }
 
@@ -93,7 +99,7 @@ export class InputState {
     return (this.held.get(action)?.size ?? 0) > 0;
   }
 
-  /** Liefert true genau einmal pro Tastendruck (auch bei Tipp zwischen zwei Frames). */
+  /** Liefert true genau einmal pro Tastendruck (auch bei Tipp zwischen zwei Frames). Nur für EDGE_ACTIONS; sonst immer false. */
   consumePressed(action: ActionId): boolean {
     const sources = this.pressed.get(action);
     if (!sources || sources.size === 0) return false;

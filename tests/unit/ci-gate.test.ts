@@ -20,7 +20,7 @@ const run = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 const job = (name: string, i: number, over: Record<string, unknown> = {}) => ({
-  id: 1000 + i, run_id: 10, run_attempt: 1, head_sha: SHA, name, conclusion: 'success', ...over,
+  id: 1000 + i, run_id: 10, run_attempt: 1, head_sha: SHA, name, status: 'completed', conclusion: 'success', ...over,
 });
 /** Vollständige Jobliste eines Laufs/Versuchs im Format von fetchAttemptJobs. */
 const jobList = (jobs: Record<string, unknown>[], total = jobs.length) => ({ total_count: total, jobs });
@@ -122,6 +122,41 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
         newer({ event: 'pull_request', conclusion: 'failure' }),
       ];
       expect(evaluateGate([older, ...foreign], jobs, target)).toMatchObject({ ok: true, runId: 10 });
+    });
+  });
+
+  describe('Jobstatus und -ergebnis gemeinsam (Phase 1.4 / R02)', () => {
+    const gate = (over: Record<string, unknown>, only?: string) =>
+      evaluateGate([run()], { 10: jobList((REQUIRED_JOBS as string[]).map((n, i) => job(n, i, !only || n === only ? over : {}))) }, target);
+    const missing = (key: string) => ({ [key]: undefined });
+
+    it('completed + success wird akzeptiert', () => {
+      expect(gate({ status: 'completed', conclusion: 'success' }).ok).toBe(true);
+    });
+
+    it('blockiert bei jedem der fünf Pflichtjobs einzeln', () => {
+      const bad: Record<string, unknown>[] = [
+        { status: 'in_progress' }, { status: 'queued' }, missing('status'),
+        missing('conclusion'), { conclusion: 'failure' }, { conclusion: 'skipped' },
+      ];
+      for (const name of REQUIRED_JOBS as string[]) {
+        for (const over of bad) {
+          const r = gate(over, name);
+          expect(r.ok, `${name}: ${JSON.stringify(over)}`).toBe(false);
+          expect(r.reasons.join()).toContain(name);
+        }
+      }
+    });
+
+    it('Matrix: nur completed + success wird akzeptiert', () => {
+      const statuses = ['completed', 'in_progress', 'queued', 'waiting', 'requested', 'pending', null, undefined, '', 'Completed'];
+      const conclusions = ['success', 'failure', 'skipped', 'cancelled', 'neutral', 'timed_out', 'action_required', 'stale', null, undefined, '', 'Success'];
+      for (const status of statuses) {
+        for (const conclusion of conclusions) {
+          const ok = gate({ status, conclusion }, REQUIRED_JOBS[2] as string).ok;
+          expect(ok, `${status} / ${conclusion}`).toBe(status === 'completed' && conclusion === 'success');
+        }
+      }
     });
   });
 

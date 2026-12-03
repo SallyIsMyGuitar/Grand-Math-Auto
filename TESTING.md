@@ -104,6 +104,21 @@ R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-
 
 **Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
 
+### Tatsächlich ausgeführte Prüfungen Phase 1.4 (03.12.2026)
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.4-prototype.
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | Exit 0 |
+| `npm run check` (typecheck, test, build inkl. „keine Testschnittstelle“) | bestanden |
+| `npm test` | 8 Dateien, 151 bestanden (vorher 142; +9: 6 R01, 3 R02) |
+| `npm audit` | 0 Schwachstellen |
+| Chromium Desktop + iPad + Canvas-Fallback, **1 Worker**, `CI=true`, `--trace off` (enthält die R01-/Touch-E2E-Tests) | 128/128 bestanden (89 + 39), 0 Wiederholungen, 5,5 min |
+
+**Gegenproben:** Mit altem `InputState.ts` schlagen „1000 Handbremsentipps …“ und „Tastatur und Touch gleichzeitig …“ fehl; mit altem `ci-gate.mjs` schlagen „blockiert bei jedem der fünf Pflichtjobs einzeln“ und die Status-/Ergebnis-Matrix fehl (alter Code akzeptierte z. B. `in_progress` + `success`).
+**Matrix R02:** 10 Statuswerte × 12 Ergebniswerte (inkl. `null`, fehlend, leer, falsche Groß-/Kleinschreibung); nur `completed` + `success` wird akzeptiert.
+**Nicht ausgeführt:** WebKit (lokal nicht installierbar, siehe oben), echtes iPad, Gate gegen die echte GitHub-API. Browserübergreifende Prüfung inkl. WebKit erfolgt über die GitHub-CI.
+
 ### Tatsächlich ausgeführte Prüfungen Phase 1.3 (03.12.2026)
 Umgebung: Linux-Container, Node 22.x, Chromium 1243 (Pfad per `GMA_CHROMIUM_PATH`), Playwright 1.65.2. Version 0.2.3-prototype.
 

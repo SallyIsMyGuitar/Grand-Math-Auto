@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4-prototype – 2026-12-03 – Phase 1.4: zwei gezielte Fehlerkorrekturen (zur Nachprüfung bereit)
+Baut auf Commit `5b09226` (Branch `claude/cool-heisenberg-u95iq7`, Draft-PR #1) auf. **Noch nicht unabhängig freigegeben.**
+- **R01:** `InputState` merkt Aktionsflanken nur noch für einmalige Aktionen (`EDGE_ACTIONS`, derzeit `action1`). Die kontinuierliche Handbremse (`action2`) wird ausschließlich über den gehaltenen Zustand gelesen; pro Tipp bleibt kein Eintrag mehr zurück.
+- **R02:** Deployment-Gate verlangt für jeden Pflicht-Job gleichzeitig `status === 'completed'` und `conclusion === 'success'`; fehlende oder widersprüchliche Angaben blockieren.
+- Keine Änderung am Spielverhalten, keine neuen Abhängigkeiten, kein Phaser-Upgrade.
+
 ## 0.2.3-prototype – 2026-12-03 – Phase 1.3: letzte gezielte Korrekturen (zur Nachprüfung bereit)
 Baut auf Commit `fca3df4` (Branch `claude/tender-maxwell-muhkig`) auf. **Noch nicht unabhängig freigegeben.**
 - **R01:** Aktionstaste vergibt je Berührung einen eigenen Quellschlüssel; ein abgebrochener Tipp (`pointercancel`, `lostpointercapture`) löscht nicht mehr die Flanke eines zuvor gültig beendeten Tipps.

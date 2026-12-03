@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 
 /**
  * Pflicht-Jobs des Workflows ci.yml (Namen müssen mit den `name:` in ci.yml übereinstimmen).
- * Jeder dieser Jobs muss im jüngsten Lauf mit "success" enden; fehlend, übersprungen, abgebrochen
+ * Jeder dieser Jobs muss im jüngsten Lauf status "completed" UND conclusion "success" haben; fehlend, übersprungen, abgebrochen
  * oder fehlgeschlagen verhindert die Veröffentlichung.
  */
 export const REQUIRED_JOBS = [
@@ -27,7 +27,7 @@ const time = (r) => Date.parse(r.run_started_at ?? '');
  *   run_started_at?: string, run_attempt?: number }[]} runs
  *   Alle Workflow-Läufe von ci.yml für den SHA (jeder Status, nicht nur erfolgreiche)
  * @param {Record<number, { total_count: number, jobs: { id: number, run_id: number, run_attempt: number, head_sha: string,
- *   name: string, conclusion: string | null }[] }>} jobsByRun
+ *   name: string, status: string, conclusion: string | null }[] }>} jobsByRun
  *   Vollständige Jobliste (alle Seiten) des Ausführungsversuchs `run_attempt` des jeweiligen Laufs
  * @param {{ sha: string, branch: string, required?: string[] }} target
  * @returns {{ ok: boolean, reasons: string[], runId?: number }}
@@ -81,7 +81,10 @@ export function evaluateGate(runs, jobsByRun, target) {
         if (matching.length === 0) reasons.push(`Pflicht-Job "${name}" fehlt im CI-Lauf ${latest.id}.`);
         if (matching.length > 1) reasons.push(`Pflicht-Job "${name}" ist nicht eindeutig (${matching.length} Treffer).`);
         for (const job of matching) {
-          if (job.conclusion !== 'success') reasons.push(`Pflicht-Job "${name}" ist "${job.conclusion}" (erwartet: success).`);
+          // Beide Bedingungen gleichzeitig: nur "completed" + "success" zählt; fehlende oder widersprüchliche Angaben blockieren.
+          if (job.status !== 'completed' || job.conclusion !== 'success') {
+            reasons.push(`Pflicht-Job "${name}" hat Status "${job.status}" und Ergebnis "${job.conclusion}" (erwartet: completed und success).`);
+          }
         }
       }
     }

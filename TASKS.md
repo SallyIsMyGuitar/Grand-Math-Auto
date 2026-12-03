@@ -79,3 +79,12 @@ R03-Analyse: Reproduziert wurde ein **Test-Synchronisationsfehler** (Mehrfinger-
 
 Aufgabe 4: Pull Request siehe Abschlussbericht. Kein Merge, kein Deployment. Nicht freigegeben bleibt Phase 1 insgesamt.
 
+## Phase 1.4 – Zwei gezielte Fehlerkorrekturen (nach Codex-Prüfung der Phase 1.3, Commit 5b09226)
+**Implementiert und lokal geprüft – NICHT unabhängig freigegeben; Review durch Codex und GitHub-CI (inkl. WebKit) stehen aus.**
+
+| ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
+|---|---|---|---|---|---|
+| R01 (GMA-P1-01) | P2 | Flanken nur für `EDGE_ACTIONS` (`action1`); Handbremse nur über Gehalten-Zustand (T29) | src/input/InputState.ts | unit input.test.ts „R01 (Phase 1.4)“ (6 neue) | bestanden; Gegenprobe mit altem Code: 2 Tests schlagen fehl |
+| R02 (GMA-P1-07) | P2 | Pflicht-Job: `status === 'completed'` und `conclusion === 'success'` (T30) | scripts/ci-gate.mjs | unit ci-gate.test.ts „Jobstatus und -ergebnis gemeinsam“ (3 neue, inkl. Matrix 10×12) | bestanden; Gegenprobe mit altem Code: 2 Tests schlagen fehl |
+
+

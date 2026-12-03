@@ -412,3 +412,96 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
     });
   });
 });
+
+describe('R01 (Phase 1.4): kontinuierliche Aktion action2 speichert keine Flanken', () => {
+  /** Interne Bestände: nur zur Prüfung auf Wachstum (kein öffentlicher Zugriff vorgesehen). */
+  const stores = (input: InputState) => {
+    const i = input as unknown as { pressed: Map<string, Set<string>>; held: Map<string, Set<string>> };
+    const size = (m: Map<string, Set<string>>) => [...m.values()].reduce((n, s) => n + s.size, 0);
+    return { pressed: size(i.pressed), held: size(i.held), pressedHasAction2: i.pressed.has('action2') };
+  };
+  const setup = (action: 'action1' | 'action2' = 'action2') => {
+    const input = new InputState();
+    const el = fakeButton();
+    new ActionButton(el as unknown as HTMLElement, action, input);
+    return { input, el };
+  };
+
+  it('1000 Handbremsentipps erzeugen keine anwachsende Sammlung vorgemerkter Flanken', () => {
+    const { input, el } = setup();
+    for (let i = 0; i < 1000; i++) {
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointerup');
+    }
+    expect(stores(input)).toEqual({ pressed: 0, held: 0, pressedHasAction2: false });
+    expect(input.consumePressed('action2')).toBe(false);
+  });
+
+  it('Handbremse ist während des Haltens aktiv und danach neutral (Loslassen und Abbruch)', () => {
+    const { input, el } = setup();
+    ptr(el, 'pointerdown');
+    expect(input.isHeld('action2')).toBe(true);
+    ptr(el, 'pointerup');
+    expect(input.isHeld('action2')).toBe(false);
+    ptr(el, 'pointerdown');
+    expect(input.isHeld('action2')).toBe(true);
+    ptr(el, 'pointercancel');
+    expect(input.isHeld('action2')).toBe(false);
+    ptr(el, 'pointerdown');
+    ptr(el, 'lostpointercapture');
+    expect(input.isHeld('action2')).toBe(false);
+  });
+
+  it('Tastatur und Touch gleichzeitig: gehalten, solange eine Quelle hält', () => {
+    const { input, el } = setup();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyF', true);
+    ptr(el, 'pointerdown');
+    ptr(el, 'pointerup');
+    expect(input.isHeld('action2')).toBe(true); // Tastatur hält weiter
+    ptr(el, 'pointerdown');
+    kb.handleKey('KeyF', false);
+    expect(input.isHeld('action2')).toBe(true); // Touch hält weiter
+    ptr(el, 'pointercancel');
+    expect(input.isHeld('action2')).toBe(false);
+    expect(stores(input)).toMatchObject({ pressed: 0, held: 0 });
+  });
+
+  it('Reset löst die Handbremse (Touch und Tastatur)', () => {
+    const { input, el } = setup();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyF', true);
+    ptr(el, 'pointerdown');
+    input.reset();
+    kb.reset();
+    expect(input.isHeld('action2')).toBe(false);
+    expect(stores(input)).toMatchObject({ pressed: 0, held: 0 });
+  });
+
+  it('keine wachsenden Quellenbestände nach wiederholten abgeschlossenen, abgebrochenen und konsumierten Sequenzen', () => {
+    for (const action of ['action1', 'action2'] as const) {
+      const { input, el } = setup(action);
+      for (let i = 0; i < 200; i++) {
+        ptr(el, 'pointerdown');
+        ptr(el, 'pointerup'); // abgeschlossen
+        ptr(el, 'pointerdown');
+        ptr(el, 'pointercancel'); // abgebrochen
+        ptr(el, 'pointerdown');
+        input.consumePressed(action); // konsumiert (während gehalten)
+        ptr(el, 'pointerup');
+        input.consumePressed(action);
+      }
+      expect(stores(input), action).toMatchObject({ pressed: 0, held: 0 });
+    }
+  });
+
+  it('action1 behält die Flanke: gültiger Tipp, dann abgebrochener Tipp (Regression)', () => {
+    const { input, el } = setup('action1');
+    ptr(el, 'pointerdown');
+    ptr(el, 'pointerup');
+    ptr(el, 'pointerdown');
+    ptr(el, 'pointercancel');
+    expect(input.consumePressed('action1')).toBe(true);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+});

@@ -1,6 +1,6 @@
 {
   "name": "grand-math-auto",
-  "version": "0.2.3-prototype",
+  "version": "0.2.4-prototype",
   "private": true,
   "description": "Grand Math Auto – gewaltfreies Open-World-Mathematikspiel (Phase 1: technischer Prototyp)",
   "type": "module",
