@@ -110,8 +110,9 @@ R01 bis R03 sowie die Prüfungen der tatsächlichen Positionsänderung an Karten
 
 - **R04:** `tests/unit/loop.test.ts` prüft, dass P erst nach Freigabe der letzten Quelle wieder wirkt. Vollständiges Loslassen und bewusstes erneutes Drücken finden direkt nacheinander zwischen zwei Simulationsschritten statt. Pause, Fokusreset und Tastatur-Autorepeat bleiben abgedeckt.
 - **R05:** Der CDP-Pausentest prüft die gesetzte Fahrgeschwindigkeit vor dem Touch bei angehaltener Bildschleife. Die E2E-Instrumentierung erfasst den ersten Physikschritt, auch wenn ein Bild mehrere Schritte ausführt. Der Test prüft darin Bremswirkung und Fahrzeugmodus, danach Pause mit Eingabereset und die Wiederaufnahme bis zum Stillstand mit weiter aufliegendem Finger.
+- **Kartenrand und Kartenecke:** Beide Tests haben ein Gesamtbudget von 90 s für Software-WebGL. Im lokalen Desktop-Lauf mit dem vorherigen 30-s-Gesamtbudget hatte das Fahrzeug den Rand bereits verlassen, als der Test beim anschließenden Ausrollen abbrach. Die Assertions und die zustandsbasierten Wartebedingungen bleiben erhalten.
 
-`npm run check` bestand mit 196 Unit-Tests und Produktions-Build-Prüfung. `npm audit` meldete 0 Schwachstellen. Die Gegenprobe für R04 mit dem Quellcode aus `04f1890` reproduzierte den Fehler: Trotz vollständiger Freigabe und neuem P-Druck blieb die Geschwindigkeit bei 0.
+`npm run check` bestand mit 196 Unit-Tests und Produktions-Build-Prüfung. `npm audit` meldete 0 Schwachstellen. Der Touch-Pausentest bestand unter Chromium 156 in der iPad-Emulation mit `--repeat-each=20 --retries=0` 20 von 20 Läufen. Die Gegenprobe für R04 mit dem Quellcode aus `04f1890` reproduzierte den Fehler: Trotz vollständiger Freigabe und neuem P-Druck blieb die Geschwindigkeit bei 0.
 
 ### Tatsächlich ausgeführte Prüfungen Phase 1.5.1 (Korrekturen nach Codex-Review, 03.12.2026) – Commit `04f1890`
 Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Geprüfter Ausgangscommit des Reviews: `889996d`.

@@ -141,6 +141,8 @@ test.describe('Fahrzeug', () => {
   });
 
   test('Kartenrand: Kontakt nachgewiesen, Fahrzeug löst sich per Gas und Gegenlenken tatsächlich vom Rand', async ({ page, keys }) => {
+    // Randkontakt, Wegfahren und erneuter Stillstand brauchen bei Software-WebGL mehrere Zustands-Wartephasen.
+    test.setTimeout(90_000);
     await openGame(page);
     const map = (await snap(page)).map;
     // Auf freier Straße nahe dem Ostrand starten (Fahrzeug blickt nach Osten).
@@ -185,6 +187,7 @@ test.describe('Fahrzeug', () => {
   });
 
   test('Kartenecke: Fahrzeug manövriert sich per Gas und Lenken tatsächlich aus der Nordostecke heraus', async ({ page, keys }) => {
+    test.setTimeout(90_000);
     await openGame(page);
     const map = (await snap(page)).map;
     const cornerDist = (v: { x: number; y: number }): number => Math.hypot(map.width - v.x, v.y);
