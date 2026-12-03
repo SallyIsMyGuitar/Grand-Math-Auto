@@ -11,18 +11,22 @@ export type PlayMode = 'onFoot' | 'driving';
 export interface InputFrame {
   axisX: number;
   axisY: number;
-  /** Aktionstaste 1 wurde seit dem letzten Schritt gedrückt (Flanke). */
+  /** Lenkung im Fahrzeug (-1 links … +1 rechts), nur horizontale Anteile. */
+  steer: number;
+  /** Untere Aktionstaste (L): wurde seit dem letzten Schritt gedrückt (Flanke): Einsteigen/Aussteigen. */
   action1Pressed: boolean;
-  /** Aktionstaste 2 wird gehalten. */
+  /** Untere Aktionstaste (L) wird gehalten: Bremsen im Fahrzeug. */
+  action1Held: boolean;
+  /** Obere Aktionstaste (P) wird gehalten: Beschleunigen im Fahrzeug. */
   action2Held: boolean;
 }
 
-export const NO_INPUT: InputFrame = { axisX: 0, axisY: 0, action1Pressed: false, action2Held: false };
+export const NO_INPUT: InputFrame = { axisX: 0, axisY: 0, steer: 0, action1Pressed: false, action1Held: false, action2Held: false };
 
 export interface ContextAction {
   slot: 'action1' | 'action2';
   /** Tastaturkürzel, für die Anzeige. */
-  key: 'E' | 'F';
+  key: 'L' | 'P';
   label: string;
   enabled: boolean;
 }
@@ -55,9 +59,9 @@ export class GameCore {
     const vehicle = this.activeVehicle;
     if (this.mode === 'driving' && vehicle) {
       const driveInput: VehicleInput = {
-        throttle: -input.axisY,
-        steer: input.axisX,
-        handbrake: input.action2Held,
+        throttle: input.action2Held ? 1 : 0,
+        steer: input.steer,
+        handbrake: input.action1Held, // Bremse hat Vorrang vor Gas (stepVehicle)
       };
       this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, this.map.colliders, CAR);
       this.player.x = vehicle.x;
@@ -148,10 +152,16 @@ export class GameCore {
     return this.usableAccessPoints(v)[0] ?? null;
   }
 
+  /** Stillstand im Sinne des Aussteigens (gleiche Schwelle für Beschriftung und Ausstieg). */
+  isStopped(): boolean {
+    const v = this.activeVehicle;
+    return this.mode === 'driving' && !!v && Math.abs(v.speed) <= EXIT_MAX_SPEED;
+  }
+
   canExit(): boolean {
     const v = this.activeVehicle;
-    if (this.mode !== 'driving' || !v) return false;
-    return Math.abs(v.speed) <= EXIT_MAX_SPEED && this.findExitPosition(v) !== null;
+    if (!v || !this.isStopped()) return false;
+    return this.findExitPosition(v) !== null;
   }
 
   tryExit(): boolean {
@@ -171,12 +181,14 @@ export class GameCore {
   getContextActions(): ContextAction[] {
     if (this.mode === 'driving') {
       return [
-        { slot: 'action1', key: 'E', label: 'Aussteigen', enabled: this.canExit() },
-        { slot: 'action2', key: 'F', label: 'Handbremse', enabled: true },
+        { slot: 'action2', key: 'P', label: 'Beschleunigen', enabled: true },
+        this.isStopped()
+          ? { slot: 'action1', key: 'L', label: 'Aussteigen', enabled: this.canExit() }
+          : { slot: 'action1', key: 'L', label: 'Bremsen', enabled: true },
       ];
     }
     if (this.nearbyVehicle()) {
-      return [{ slot: 'action1', key: 'E', label: 'Einsteigen', enabled: true }];
+      return [{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }];
     }
     return [];
   }

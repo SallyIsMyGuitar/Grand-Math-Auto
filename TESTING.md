@@ -104,6 +104,21 @@ R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-
 
 **Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
 
+### Tatsächlich ausgeführte Prüfungen Phase 1.5 / GAME-02 (03.12.2026)
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Ausgangscommit `d5e89fc` (main).
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci`, `npm run check` (typecheck, test, build inkl. „keine Testschnittstelle“) | bestanden |
+| `npm test` | 8 Dateien, 168 bestanden (vorher 151; +17 neue, mehrere angepasst) |
+| `npm audit` | 0 Schwachstellen |
+| Chromium Desktop + iPad + Canvas-Fallback, **1 Worker**, `CI=true`, `--trace off`, `--retries=0` | 135/135 bestanden, 0 Wiederholungen, 5,8 min |
+
+Neue/angepasste Abdeckung: L/P-Belegung, E/F nicht mehr belegt, zu Fuß unverändert, proportionale horizontale Lenkung, vertikale Eingaben ohne Wirkung, Gas (P), Bremse (L), Lenken+Gas, Lenken+Bremse, Bremsvorrang, Beschriftungswechsel Bremsen→Aussteigen (genau einmal, kein Flackern), kein Ausstieg bei gehaltener Bremse oder Autorepeat, Ausstieg nur nach neuer Betätigung, Reset (Blur, Pause, Pointercancel, lostpointercapture), Tastenpositionen (P über L) und Beschriftungen, Mehrfinger (Joystick + P + L gleichzeitig).
+**Testhilfen:** `Touch.end(ids)` hat in Chromium (CDP `touchEnd`) die übergebenen Punkte als *beendet* zu behandeln; die bisherige Umsetzung sendete die verbleibenden Finger und beendete damit die falschen. Korrigiert (nur Testhilfe; kein Produktfehler). Beim Test des Handbremsen-Bremswegs wird L jetzt synchron im selben Browseraufruf wie Teleport/Start-Snapshot gedrückt (L im Stillstand würde aussteigen).
+**Nicht ausgeführt:** WebKit (lokal nicht installierbar), echtes iPad (Abnahme der neuen Steuerung offen bis zum erneuten iPad-Test), GitHub-CI (erfolgt über den PR). Gegenprobe mit altem Code wurde für GAME-02 nicht durchgeführt (Verhaltensänderung, keine Fehlerbehebung).
+**iPad-Checkliste ergänzen:** untere/obere Taste treffsicher mit zwei Fingern (Joystick + P/L), Beschriftungswechsel Bremsen→Aussteigen sichtbar und nicht flackernd, Stillstandsschwelle (60 px/s) angemessen, kein versehentliches Aussteigen, Hardwaretastatur L/P/A/D.
+
 ### Tatsächlich ausgeführte Prüfungen Phase 1.4 (03.12.2026)
 Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.4-prototype.
 
@@ -155,9 +170,9 @@ Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumen
 - [ ] Safe Areas (Kamera-Notch/Home-Indikator, Randgesten) – HUD nicht verdeckt
 - [ ] Hochkant ↔ Querformat-Wechsel, Größenänderung (Split View/Stage Manager)
 - [ ] Verhalten bei App-Wechsel, Sperren, Tab-Wechsel: Eingabe wird gelöst, Menü öffnet sich
-- [ ] Aktionstasten treffsicher (Einsteigen/Aussteigen/Handbremse), Zustand „deaktiviert“ erkennbar
+- [ ] Aktionstasten treffsicher (Einsteigen/Beschleunigen/Bremsen/Aussteigen), Zustand „deaktiviert“ erkennbar
 - [ ] Kontrast und Lesbarkeit im Freien/bei geringer Helligkeit; Farbe nie einziges Signal
-- [ ] Hardwaretastatur am iPad (WASD/Pfeile/E/F/Esc)
+- [ ] Hardwaretastatur am iPad (WASD/Pfeile/L/P/Esc)
 - [ ] Fahrverhalten (Tempo, Lenkung) als Spielgefühl beurteilen – Werte sind vorläufig (O06)
 
 Ergänzt in Phase 1.1 (nur auf echtem Gerät prüfbar, nicht durch Emulation ersetzbar):

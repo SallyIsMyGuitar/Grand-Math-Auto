@@ -95,6 +95,16 @@ export class InputState {
     return { x, y };
   }
 
+  /**
+   * Lenkung im Fahrzeug: nur die horizontale Komponente aller Quellen, auf -1…1 begrenzt.
+   * Vertikale Bewegungen (Joystick oben/unten, W/S) haben hier keine Wirkung.
+   */
+  getSteer(): number {
+    let x = 0;
+    for (const a of this.axes.values()) x += a.x;
+    return Math.max(-1, Math.min(1, x));
+  }
+
   isHeld(action: ActionId): boolean {
     return (this.held.get(action)?.size ?? 0) > 0;
   }

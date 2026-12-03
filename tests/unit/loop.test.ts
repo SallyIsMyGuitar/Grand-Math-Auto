@@ -84,7 +84,7 @@ describe('Fester Simulationsschritt', () => {
     core.player.x = v.x;
     core.player.y = v.y - 30;
     loop.update(0, false);
-    input.setAction('keyboard', 'action1', true); // Tipp: E hinunter und wieder hoch
+    input.setAction('keyboard', 'action1', true); // Tipp: L hinunter und wieder hoch
     input.setAction('keyboard', 'action1', false);
 
     const steps = loop.update(100, false); // 6 Schritte in einem Bild
@@ -94,6 +94,15 @@ describe('Fester Simulationsschritt', () => {
     expect(input.consumePressed('action1')).toBe(false);
     expect(loop.update(200, false)).toBeGreaterThan(0);
     expect(core.mode).toBe('driving'); // keine Wiederholung in Folgebildern
+  });
+
+  it('readInputFrame liefert Lenkung (nur horizontal), L gehalten und P gehalten', () => {
+    const input = new InputState();
+    input.setAxis('touch', 0.4, -1);
+    input.setAction('touch#1', 'action2', true);
+    expect(readInputFrame(input, true)).toMatchObject({ steer: 0.4, action1Held: false, action2Held: true });
+    input.setAction('touch#2', 'action1', true);
+    expect(readInputFrame(input, false)).toMatchObject({ action1Held: true, action1Pressed: false });
   });
 
   it('readInputFrame: Flanke nur mit consumeEdges, gehaltene Handbremse immer', () => {

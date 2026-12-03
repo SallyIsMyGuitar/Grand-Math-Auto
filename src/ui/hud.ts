@@ -41,14 +41,14 @@ export class Hud {
         </div>
       </div>
       <div class="hud-bottom-right">
-        <button type="button" class="action-button" data-testid="action1" data-slot="action1" tabindex="-1" hidden></button>
         <button type="button" class="action-button" data-testid="action2" data-slot="action2" tabindex="-1" hidden></button>
+        <button type="button" class="action-button" data-testid="action1" data-slot="action1" tabindex="-1" hidden></button>
       </div>
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
           <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen, Weltwechsel und Missionen sind noch nicht verfügbar.</p>
-          <p class="menu-controls">Steuerung: WASD oder Pfeiltasten · E: Einsteigen/Aussteigen · F: Handbremse · Esc: Menü</p>
+          <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, Bremsen, Aussteigen · Esc: Menü</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
         </div>
       </div>`;

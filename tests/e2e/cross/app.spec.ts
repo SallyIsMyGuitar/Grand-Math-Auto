@@ -101,20 +101,21 @@ test.describe('Eingabe-Reset (GMA-P1-01)', () => {
     expect(rest.input).toMatchObject(NEUTRAL);
   });
 
-  test('Fahrzeugsteuerung: nach Blur wirken Gas und Lenkung nicht fort, Handbremse ist gelöst', async ({ page, keys }) => {
+  test('Fahrzeugsteuerung: nach Blur wirken Gas (P) und Lenkung nicht fort', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
-    await keys.tap('KeyE');
+    await keys.tap('KeyL');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
 
-    await keys.down('KeyW');
-    await keys.down('KeyF');
+    await keys.down('KeyP');
+    await keys.down('KeyD');
     await expect.poll(async () => (await snap(page)).input.action2Held).toBe(true);
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBeGreaterThan(20);
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
     expect((await snap(page)).input).toMatchObject(NEUTRAL);
 
-    // Neue Eingabe: nur Lenken. Gas (W) darf nicht mehr wirken → Fahrzeug rollt aus.
+    // Neue Eingabe: nur Lenken. Gas (P) darf nicht mehr wirken → Fahrzeug rollt aus.
     await keys.down('KeyA');
     await keys.up('KeyA');
     await expect.poll(async () => Math.abs((await snap(page)).vehicles[0]!.speed), { timeout: 15_000 }).toBeLessThan(1);
@@ -166,7 +167,7 @@ test.describe('Eingabe-Reset (GMA-P1-01)', () => {
     await page.keyboard.press('Escape');
     const a = await snap(page);
     expect(a.paused).toBe(true);
-    for (const key of ['KeyD', 'KeyS', 'ArrowRight', 'KeyE']) await keys.tap(key);
+    for (const key of ['KeyD', 'KeyS', 'ArrowRight', 'KeyL']) await keys.tap(key);
     await keys.down('KeyD');
     await frames(page, 15);
     await keys.up('KeyD');
@@ -237,7 +238,7 @@ test.describe('Menü und Tastaturfokus (GMA-P1-08)', () => {
     await page.getByTestId('menu-button').focus();
     await page.keyboard.press('Enter');
     const a = await snap(page);
-    for (const k of ['KeyD', 'KeyS', 'ArrowRight', 'Tab', 'KeyE']) await keys.tap(k);
+    for (const k of ['KeyD', 'KeyS', 'ArrowRight', 'Tab', 'KeyL']) await keys.tap(k);
     await keys.down('KeyD');
     await frames(page, 15);
     await keys.up('KeyD');

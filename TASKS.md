@@ -88,3 +88,10 @@ Aufgabe 4: Pull Request siehe Abschlussbericht. Kein Merge, kein Deployment. Nic
 | R02 (GMA-P1-07) | P2 | Pflicht-Job: `status === 'completed'` und `conclusion === 'success'` (T30) | scripts/ci-gate.mjs | unit ci-gate.test.ts „Jobstatus und -ergebnis gemeinsam“ (3 neue, inkl. Matrix 10×12) | bestanden; Gegenprobe mit altem Code: 2 Tests schlagen fehl |
 
 
+
+## Phase 1.5 – Optimierung der Spielsteuerung (P1.5 / GAME-02)
+**Implementiert und lokal geprüft – NICHT abgenommen. Offen: unabhängiges Review (Codex), GitHub-CI inkl. WebKit, erneuter physischer iPad-Test durch den Game Director.** Vorausgegangen: erfolgreicher physischer iPad-Test des bisherigen Prototyps (Rückmeldung Game Director, siehe DECISIONS.md).
+
+| ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
+|---|---|---|---|---|---|
+| GAME-02 | P2 | Tasten L (unten) / P (oben); Lenkung nur horizontal; P Gas, L Bremse mit Vorrang; Bremsen → Aussteigen im Stillstand, Ausstieg nur per neuer Betätigung (T31–T33) | src/input/{InputState,keyboard}.ts, src/game/{core,loop}.ts, src/ui/hud.ts | unit core/input/loop (L/P, Lenkung, Bremsvorrang, Beschriftungswechsel, Autorepeat, Reset); e2e game, touch-cdp, tap, app | siehe TESTING.md |

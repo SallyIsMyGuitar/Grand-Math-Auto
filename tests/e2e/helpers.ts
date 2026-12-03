@@ -127,11 +127,14 @@ export class Touch {
     for (const p of points) this.active.set(p.id, p);
     await this.send('touchMove', [...this.active.values()]);
   }
-  /** Beendet alle (oder die angegebenen) Finger. */
+  /**
+   * Beendet alle (oder die angegebenen) Finger. Bei Input.dispatchTouchEvent/touchEnd sind die übergebenen Punkte
+   * diejenigen, die losgelassen werden (leere Liste = alle); die übrigen bleiben aktiv.
+   */
   async end(ids?: number[]): Promise<void> {
-    const remaining = ids ? [...this.active.values()].filter((p) => !ids.includes(p.id)) : [];
+    const ended = ids ? [...this.active.values()].filter((p) => ids.includes(p.id)) : [];
     for (const id of ids ?? [...this.active.keys()]) this.active.delete(id);
-    await this.send('touchEnd', remaining);
+    await this.send('touchEnd', ended);
   }
   async cancel(): Promise<void> {
     await this.send('touchCancel', []);

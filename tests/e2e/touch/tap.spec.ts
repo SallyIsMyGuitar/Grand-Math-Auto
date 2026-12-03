@@ -30,6 +30,11 @@ test.describe('Touch-Layout und Tippen (iPad-Querformat-Emulation)', () => {
     await page.getByTestId('action1').tap();
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await expect(page.getByTestId('action1')).toContainText('Aussteigen');
+    // Feste Positionen: obere Taste „Beschleunigen“ (P) über der unteren Taste „Aussteigen“ (L).
+    await expect(page.getByTestId('action2')).toContainText('Beschleunigen');
+    const upper = (await page.getByTestId('action2').boundingBox())!;
+    const lower = (await page.getByTestId('action1').boundingBox())!;
+    expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y);
     await page.getByTestId('action1').tap();
     await expect.poll(async () => (await snap(page)).mode).toBe('onFoot');
   });

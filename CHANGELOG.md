@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.5-prototype – 2026-12-03 – Phase 1.5 / GAME-02: Optimierung der Spielsteuerung (zur Nachprüfung bereit)
+Baut auf `main` (`d5e89fc`) auf. **Abnahme der neuen Steuerung offen bis zum erneuten physischen iPad-Test.**
+- Aktionstasten **L** (unten) und **P** (oben) ersetzen E und F vollständig.
+- Fahrzeug: Joystick/A/D lenken ausschließlich horizontal (proportional); **P** beschleunigt, **L** bremst (Vorrang vor Gas); W/S, Pfeil hoch/runter und vertikaler Joystick wirken im Fahrzeug nicht mehr; kein Rückwärtsgang. Zu Fuß unverändert.
+- Untere Taste: „Einsteigen“ → im Fahrzeug „Bremsen“ → im Stillstand „Aussteigen“ (Ausstieg nur per neuer Betätigung, nie durch Halten oder Tastatur-Wiederholung). Obere Taste „Beschleunigen“ nur im Fahrzeug.
+- Rückmeldung: Der bisherige technische Prototyp wurde vom Game Director auf einem physischen iPad getestet; alle bisherigen Funktionen funktionieren laut Abnahmebericht. Optimierungswunsch: getrennte Lenkung/Gas/Bremse.
+- Keine neuen Abhängigkeiten, keine Änderung der Fahrzeugparameter.
+
 ## 0.2.4-prototype – 2026-12-03 – Phase 1.4: zwei gezielte Fehlerkorrekturen (zur Nachprüfung bereit)
 Baut auf Commit `5b09226` (Branch `claude/cool-heisenberg-u95iq7`, Draft-PR #1) auf. **Noch nicht unabhängig freigegeben.**
 - **R01:** `InputState` merkt Aktionsflanken nur noch für einmalige Aktionen (`EDGE_ACTIONS`, derzeit `action1`). Die kontinuierliche Handbremse (`action2`) wird ausschließlich über den gehaltenen Zustand gelesen; pro Tipp bleibt kein Eintrag mehr zurück.

@@ -33,8 +33,10 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 
 ## Steuerung
 - Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)
-- `E`: Einsteigen/Aussteigen · `F`: Handbremse (im Fahrzeug) · `Esc`: Menü
-- Im Fahrzeug: Hoch = Gas, Runter = Bremse/Rückwärts, Links/Rechts = Lenken
+- Untere Aktionstaste `L`: Einsteigen · im Fahrzeug Bremsen (halten) · im Stillstand Aussteigen (neu drücken) · `Esc`: Menü
+- Obere Aktionstaste `P` (nur im Fahrzeug): Beschleunigen (halten)
+- Im Fahrzeug: A/D bzw. Pfeil links/rechts (Touch: Joystick horizontal) lenken; W/S, Pfeil hoch/runter und vertikaler Joystick wirken nicht; Bremse hat Vorrang vor Gas; kein Rückwärtsgang
+- Aussteigen erst durch erneutes, bewusstes Drücken im Stillstand – gehaltene Bremse oder Tastatur-Wiederholung steigt nie aus
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
 - Menü: Fokus liegt auf „Weiterspielen“; Tab bleibt im Dialog; `Esc` oder „Weiterspielen“ schließt und gibt den Fokus zurück.
 
