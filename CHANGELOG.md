@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0-prototype – 2026-12-03 – Phase 2 / P2.1 (GAME-03): Erste Lehrkraft und erstes Auftragsterminal (zur Prüfung bereit)
+Baut auf `main` (`e71e808`, Version 0.2.5-prototype) auf. **Noch nicht unabhängig geprüft, noch nicht auf einem physischen iPad getestet, nicht abgenommen.**
+- **Abnahme Phase 1 dokumentiert:** Der Game Director hat `0.2.5-prototype` nach dem physischen iPad-Praxistest abgenommen und Phase 2 freigegeben. Reviewstatus mit den vorliegenden Prüfergebnissen abgeglichen (CI inkl. WebKit zu `e71e808` grün, Pages-Workflow gelaufen; eine Codex-Nachprüfung der P1.5.1-Korrekturen ist nicht belegt und bleibt offen) – siehe TASKS.md.
+- **Rückwärtsfahren** als offener technischer Erweiterungspunkt festgehalten (EXT-01, O11/D20); nicht Teil von P2.1, Fahrzeugsteuerung unverändert.
+- **Lehrkraft:** genau eine stationäre Platzhalter-Lehrkraft `lehrkraft-01` (Kartendaten, neutrale programmgesteuerte Figur, keine externen Grafiken, keine Personendaten) an einem erreichbaren Standort zwischen Start und Kreuzung.
+- **Auftragsterminal:** genau ein Terminal `terminal-01` am Gehweg, visuell von der Lehrkraft unterscheidbar (blauer Kasten mit Bildschirm statt goldener Figur), auf der Minimap gekennzeichnet (Dreieck; Lehrkraft: Raute).
+- **Steuerung:** Die untere Taste L zeigt zu Fuß in Reichweite „Sprechen“ (Lehrkraft) bzw. „Öffnen“ (Terminal). Reichweite 48 px, keine Interaktion durch Hindernisse, nicht im Fahrzeug, kein automatisches Öffnen. Bei mehreren Möglichkeiten gewinnt das nächste Ziel (Gleichstand: Fahrzeug, Lehrkraft, Terminal, ID). Keine dritte Taste; L/P unverändert.
+- **Dialogfenster** (HTML/CSS) über den gemeinsamen Pausemechanismus: Welt pausiert, Eingabe gesperrt und beim Schließen zurückgesetzt, Fokusführung, Schließen per Schaltfläche (Touch/Maus/Tastatur) oder Esc, Schaltfläche mindestens 44 px.
+- **Missionsvorbereitung:** Lehrkraft und Terminal zeigen eine klar als „Vorschau – noch keine Mission“ gekennzeichnete Angebotsvorschau (`offer` mit stabiler ID und `preview: true`); keine Aufgaben, keine Annahme. Erste Begegnung mit der Lehrkraft wird in der laufenden Sitzung erfasst („Neu entdeckt!“), ohne XP und ohne Speicherung.
+- Keine neuen Abhängigkeiten, keine Änderung an Fahrzeugphysik, Kollision oder Eingabeabstraktion.
+
 ## 0.2.5-prototype – 2026-12-03 – Phase 1.5 / GAME-02: Optimierung der Spielsteuerung (zur Nachprüfung bereit)
 **Phase 1.5.1 (Korrekturen nach Codex-Review, Commit `889996d`, CHANGES REQUESTED).** Version bleibt `0.2.5-prototype` (noch nicht freigegeben oder veröffentlicht). Noch nicht erneut unabhängig geprüft.
 - **R01 (P1):** Aussteigen und die Beschriftung „Aussteigen“ gelten nur bei exaktem Stillstand (`speed === 0`); bei jeder Restgeschwindigkeit bleibt „Bremsen“. Die Schwelle `EXIT_MAX_SPEED` (60 px/s) entfällt.

@@ -1,8 +1,8 @@
-import { ACCESS_REACH, ENTER_DISTANCE, PLAYER } from '../config';
+import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config';
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { circleOverlapsAny, segmentClear } from '../world/collision';
-import type { Vec2 } from '../world/types';
+import type { Provider, ProviderKind, Vec2 } from '../world/types';
 import type { WorldMap } from '../world/worldMap';
 
 export type PlayMode = 'onFoot' | 'driving';
@@ -35,10 +35,31 @@ export interface ContextAction {
   enabled: boolean;
 }
 
+/** Beschriftung der unteren Aktionstaste je Anbieterart. */
+export const PROVIDER_ACTION_LABEL: Record<ProviderKind, string> = { teacher: 'Sprechen', terminal: 'Öffnen' };
+
+/** Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft vor Terminal, danach nach ID. */
+const TIE_RANK = { vehicle: 0, teacher: 1, terminal: 2 } as const;
+
+/** Ziel der unteren Aktionstaste zu Fuß. */
+export type InteractionTarget =
+  | { kind: 'vehicle'; vehicle: VehicleState }
+  | { kind: 'provider'; provider: Provider };
+
+/** Bewusst ausgelöste Anbieterinteraktion, die das HUD als Dialog öffnen soll. */
+export interface InteractionRequest {
+  provider: Provider;
+  /** Erste Begegnung mit dieser Lehrkraft in der laufenden Sitzung (Entdeckung). */
+  firstDiscovery: boolean;
+}
+
 /** Spiellogik ohne Phaser-Abhängigkeit (testbar). */
 export class GameCore {
   readonly player: PlayerState;
   readonly vehicles: VehicleState[];
+  readonly providers: readonly Provider[];
+  /** Entdeckte Lehrkräfte der laufenden Sitzung. Bewusst weder gespeichert noch mit XP verknüpft (GAME-05). */
+  readonly discoveredTeacherIds = new Set<string>();
   mode: PlayMode = 'onFoot';
   activeVehicleId: string | null = null;
   /** Wird true, solange die Spielfigur oder das Fahrzeug ein Hindernis berührt. */
@@ -48,10 +69,13 @@ export class GameCore {
    * vollständig losgelassen wurde; Autorepeat erzeugt kein Loslassen und hebt sie daher nicht auf (R04).
    */
   private throttleLockedAt: number | null = null;
+  /** Ausgelöste, vom HUD noch nicht übernommene Interaktion. Solange sie ansteht, läuft die Simulation nicht weiter. */
+  private pendingInteraction: InteractionRequest | null = null;
 
   constructor(readonly map: WorldMap) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
     this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading));
+    this.providers = map.data.providers;
   }
 
   get activeVehicle(): VehicleState | null {
@@ -60,10 +84,19 @@ export class GameCore {
   }
 
   step(dt: number, input: InputFrame): void {
+    // Eine ausgelöste Interaktion hält die Welt an, bis das HUD sie übernommen hat (auch innerhalb desselben Bildes).
+    if (this.pendingInteraction) return;
     if (input.action1Pressed) {
       if (this.mode === 'onFoot') {
+        const target = this.getInteractionTarget();
+        if (target?.kind === 'provider') {
+          this.beginInteraction(target.provider);
+          return;
+        }
         // Ein beim Einsteigen bereits gehaltenes P ist kein bewusstes Gas (R04).
-        if (this.tryEnter()) this.throttleLockedAt = input.action2Held ? input.throttleReleaseCount : null;
+        if (target?.kind === 'vehicle' && this.tryEnter()) {
+          this.throttleLockedAt = input.action2Held ? input.throttleReleaseCount : null;
+        }
       } else this.tryExit();
     }
 
@@ -192,6 +225,51 @@ export class GameCore {
     return true;
   }
 
+  /** Anbieter in Reichweite und ohne Hindernis auf der Strecke (nur zu Fuß, nie im Fahrzeug). */
+  canInteractWith(p: Provider): boolean {
+    if (this.mode !== 'onFoot') return false;
+    if (Math.hypot(p.x - this.player.x, p.y - this.player.y) > PROVIDER_REACH) return false;
+    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, PLAYER.radius, this.map.colliders);
+  }
+
+  /**
+   * Ziel der unteren Aktionstaste zu Fuß. Bei mehreren Möglichkeiten gewinnt das nächste Ziel (Abstand zum Mittelpunkt,
+   * auf 1/1000 px gerundet); bei Gleichstand Fahrzeug vor Lehrkraft vor Terminal, danach die kleinere ID. Das Ergebnis
+   * hängt nicht von der Reihenfolge der Kartendaten ab.
+   */
+  getInteractionTarget(): InteractionTarget | null {
+    if (this.mode !== 'onFoot') return null;
+    const px = this.player.x;
+    const py = this.player.y;
+    const key = (x: number, y: number): number => Math.round(Math.hypot(x - px, y - py) * 1000);
+    type Candidate = { target: InteractionTarget; dist: number; rank: number; id: string };
+    const candidates: Candidate[] = [];
+    const vehicle = this.nearbyVehicle();
+    if (vehicle) {
+      candidates.push({ target: { kind: 'vehicle', vehicle }, dist: key(vehicle.x, vehicle.y), rank: TIE_RANK.vehicle, id: vehicle.id });
+    }
+    for (const provider of this.providers) {
+      if (this.canInteractWith(provider)) {
+        candidates.push({ target: { kind: 'provider', provider }, dist: key(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
+      }
+    }
+    candidates.sort((a, b) => a.dist - b.dist || a.rank - b.rank || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    return candidates[0]?.target ?? null;
+  }
+
+  private beginInteraction(provider: Provider): void {
+    const firstDiscovery = provider.kind === 'teacher' && !this.discoveredTeacherIds.has(provider.id);
+    if (firstDiscovery) this.discoveredTeacherIds.add(provider.id);
+    this.pendingInteraction = { provider, firstDiscovery };
+  }
+
+  /** Übergibt die anstehende Interaktion (genau einmal) und gibt die Simulation wieder frei. */
+  takeInteraction(): InteractionRequest | null {
+    const request = this.pendingInteraction;
+    this.pendingInteraction = null;
+    return request;
+  }
+
   /** Kontextabhängige Aktionstasten für das HUD (höchstens zwei). */
   getContextActions(): ContextAction[] {
     if (this.mode === 'driving') {
@@ -202,8 +280,10 @@ export class GameCore {
           : { slot: 'action1', key: 'L', label: 'Bremsen', enabled: true },
       ];
     }
-    if (this.nearbyVehicle()) {
-      return [{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }];
+    const target = this.getInteractionTarget();
+    if (target?.kind === 'vehicle') return [{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }];
+    if (target?.kind === 'provider') {
+      return [{ slot: 'action1', key: 'L', label: PROVIDER_ACTION_LABEL[target.provider.kind], enabled: true }];
     }
     return [];
   }

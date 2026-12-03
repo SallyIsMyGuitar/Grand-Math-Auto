@@ -233,6 +233,49 @@ body {
   outline-offset: 3px;
 }
 
+/* Anbieterdialog (Lehrkraft/Terminal) nutzt Overlay und Panel des Menüs */
+.dialog-panel {
+  width: min(520px, calc(100vw - 2 * var(--gap)));
+}
+
+.dialog-badge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #23272b;
+  background: var(--ui-accent);
+  border-radius: 6px;
+}
+
+.dialog-new {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--ui-accent);
+}
+
+.dialog-offer {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 2px dashed rgba(244, 244, 241, 0.6);
+  border-radius: 8px;
+}
+
+.dialog-offer h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.dialog-offer p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.dialog-close {
+  min-height: 48px;
+}
+
 button:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;

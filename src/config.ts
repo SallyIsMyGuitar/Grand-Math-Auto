@@ -20,6 +20,12 @@ export const ENTER_DISTANCE = 44;
 /** Maximale Entfernung (Spielfigur – Fahrzeugzugangspunkt), von der aus eingestiegen werden kann. */
 export const ACCESS_REACH = 36;
 
+/**
+ * Maximale Entfernung (Mittelpunkt Spielfigur – Mittelpunkt Anbieter) für Lehrkraft/Terminal. Zusätzlich muss die
+ * Strecke frei von Hindernissen sein (keine Interaktion durch Wände).
+ */
+export const PROVIDER_REACH = 48;
+
 export const COLORS = {
   grass: 0x789b60,
   grassDark: 0x66874f,
@@ -38,4 +44,8 @@ export const COLORS = {
   vehicle: 0xc8453a,
   vehicleDark: 0x8e2d26,
   glass: 0xcfe6f2,
+  /** Mission (DESIGN_SYSTEM.md) */
+  teacher: 0xddbb65,
+  /** Terminal (DESIGN_SYSTEM.md) */
+  terminal: 0x5999c5,
 } as const;

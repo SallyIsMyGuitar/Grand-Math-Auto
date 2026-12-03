@@ -10,6 +10,7 @@ export interface WorldMap {
 }
 
 const OBSTACLE_KINDS = ['tree', 'water', 'fence'];
+const PROVIDER_KINDS = ['teacher', 'terminal'];
 
 type Rec = Record<string, unknown>;
 
@@ -85,6 +86,20 @@ export function validateMapShape(data: unknown): string[] {
     if (!isNum(v['x']) || !isNum(v['y'])) errors.push(`${label}: x und y müssen endliche Zahlen sein`);
     if (!isNum(v['heading'])) errors.push(`${label}: "heading" muss eine endliche Zahl (Radiant) sein`);
   });
+  checkList(data, 'providers', errors, (p, label) => {
+    if (!isRec(p)) return void errors.push(`${label}: Objekt erwartet`);
+    if (!isStr(p['id'])) errors.push(`${label}: "id" fehlt`);
+    if (!PROVIDER_KINDS.includes(p['kind'] as string)) errors.push(`${label}: "kind" muss ${PROVIDER_KINDS.join('/')} sein`);
+    if (!isStr(p['displayName'])) errors.push(`${label}: "displayName" fehlt`);
+    if (!isStr(p['greeting'])) errors.push(`${label}: "greeting" fehlt`);
+    if (!isNum(p['x']) || !isNum(p['y'])) errors.push(`${label}: x und y müssen endliche Zahlen sein`);
+    const offer = p['offer'];
+    if (!isRec(offer) || !isStr(offer['id']) || !isStr(offer['title']) || !isStr(offer['description'])) {
+      errors.push(`${label}: "offer" braucht id, title und description`);
+    } else if (offer['preview'] !== true) {
+      errors.push(`${label}: "offer.preview" muss true sein (echte Missionsangebote gehören zu GAME-04)`);
+    }
+  });
   return errors;
 }
 
@@ -108,6 +123,14 @@ export function buildWorldMap(raw: unknown): WorldMap {
     if (vehicleIds.has(v.id)) errors.push(`doppelte Fahrzeug-ID ${v.id}`);
     vehicleIds.add(v.id);
   }
+  const providerIds = new Set<string>();
+  const offerIds = new Set<string>();
+  for (const p of data.providers) {
+    if (providerIds.has(p.id)) errors.push(`doppelte Anbieter-ID ${p.id}`);
+    providerIds.add(p.id);
+    if (offerIds.has(p.offer.id)) errors.push(`doppelte Angebots-ID ${p.offer.id}`);
+    offerIds.add(p.offer.id);
+  }
 
   const colliders: Rect[] = [
     ...data.buildings,
@@ -123,6 +146,11 @@ export function buildWorldMap(raw: unknown): WorldMap {
     // Dieselbe Fahrzeuggeometrie (Kollisionskreise) wie in der Laufzeitphysik.
     if (!inside(v.x, v.y) || vehicleOverlapsAny(v.x, v.y, v.heading, colliders)) {
       errors.push(`Fahrzeug ${v.id} startet außerhalb der Karte oder in einem Kollisionsobjekt`);
+    }
+  }
+  for (const p of data.providers) {
+    if (!inside(p.x, p.y) || circleOverlapsAny(p.x, p.y, PLAYER.radius, colliders)) {
+      errors.push(`Anbieter ${p.id} steht außerhalb der Karte oder in einem Kollisionsobjekt`);
     }
   }
 

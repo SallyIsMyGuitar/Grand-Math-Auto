@@ -1,7 +1,7 @@
 # Grand-Math-Auto
 Gewaltfreies Open-World-Mathematikspiel zur Grundwissenswiederholung an bayerischen Realschulen.
 
-**Stand:** Phase 1.1 – technischer Prototyp nach Code-Review-Nachbesserung (Testkarte „Diedorf“, Spielfigur, Fahrzeug, Touch/Tastatur). Keine Mathematikinhalte. Nachbesserungen implementiert und zur unabhängigen Nachprüfung bereit, **nicht freigegeben** (siehe `TASKS.md`, `CHANGELOG.md`).
+**Stand:** Phase 1 (technischer Prototyp `0.2.5-prototype`) vom Game Director nach dem physischen iPad-Praxistest abgenommen, Phase 2 freigegeben. Aktuell: P2.1 / GAME-03 (`0.3.0-prototype`) – erste Lehrkraft und erstes Auftragsterminal als Vorschau, **noch nicht geprüft/abgenommen**. Keine Mathematikinhalte. Details: `TASKS.md`, `CHANGELOG.md`.
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.
@@ -33,11 +33,12 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 
 ## Steuerung
 - Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)
-- Untere Aktionstaste `L`: Einsteigen · im Fahrzeug Bremsen (halten) · im Stillstand Aussteigen (neu drücken) · `Esc`: Menü
+- Untere Aktionstaste `L`: Einsteigen · in Reichweite der Lehrkraft „Sprechen“, am Terminal „Öffnen“ (nur zu Fuß, nie automatisch) · im Fahrzeug Bremsen (halten) · im Stillstand Aussteigen (neu drücken) · `Esc`: Menü bzw. Dialog schließen
 - Obere Aktionstaste `P` (nur im Fahrzeug): Beschleunigen (halten)
 - Im Fahrzeug: A/D bzw. Pfeil links/rechts (Touch: Joystick horizontal) lenken; W/S, Pfeil hoch/runter und vertikaler Joystick wirken nicht; Bremse hat Vorrang vor Gas; kein Rückwärtsgang
 - Aussteigen erst durch erneutes, bewusstes Drücken im Stillstand – gehaltene Bremse oder Tastatur-Wiederholung steigt nie aus
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
+- Dialog (Lehrkraft/Terminal): Welt pausiert, Fokus liegt auf „Schließen“; `Esc` oder „Schließen“ beendet ihn. Es ist nur eine Vorschau, es gibt noch keine Aufträge.
 - Menü: Fokus liegt auf „Weiterspielen“; Tab bleibt im Dialog; `Esc` oder „Weiterspielen“ schließt und gibt den Fokus zurück.
 
 Dokumentation: `GDD.md`, `ARCHITECTURE.md`, `TESTING.md`, `AGENTS.md`.
