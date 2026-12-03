@@ -32,6 +32,8 @@ export interface E2eSnapshot {
   obstacleContacts: number;
   /** Extremwerte der Fahrzeugmittelpunkte (alle Fahrzeuge) über alle Schritte seit resetStats(). */
   extremes: { minX: number; maxX: number; minY: number; maxY: number };
+  /** Kameraposition (Scroll in Weltpixeln). */
+  camera: { x: number; y: number };
   /** Kartengröße und Randdicke zum Prüfen von Randkontakten. */
   map: { width: number; height: number; borderThickness: number };
 }
@@ -118,6 +120,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         pauseChanges,
         obstacleContacts: stats.contacts,
         extremes: { ...stats.extremes },
+        camera: { x: scene.cameras?.main?.scrollX ?? 0, y: scene.cameras?.main?.scrollY ?? 0 },
         map: {
           width: core.map.data.width,
           height: core.map.data.height,

@@ -1,7 +1,7 @@
 # Grand-Math-Auto
 Gewaltfreies Open-World-Mathematikspiel zur Grundwissenswiederholung an bayerischen Realschulen.
 
-**Stand:** Phase 1 (technischer Prototyp `0.2.5-prototype`) vom Game Director nach dem physischen iPad-Praxistest abgenommen, Phase 2 freigegeben. Aktuell: P2.1 / GAME-03 (`0.3.0-prototype`) – erste Lehrkraft und erstes Auftragsterminal als Vorschau, **noch nicht geprüft/abgenommen**. Keine Mathematikinhalte. Details: `TASKS.md`, `CHANGELOG.md`.
+**Stand:** Phase 1 (technischer Prototyp `0.2.5-prototype`) vom Game Director nach dem physischen iPad-Praxistest abgenommen, Phase 2 freigegeben. Aktuell: P2.1 / GAME-03 (`0.3.1-prototype`) – erste Lehrkraft und erstes Auftragsterminal als Vorschau; Korrekturrunde P2.1.1 nach Codex-Review umgesetzt, **gezielte Nachprüfung durch Codex und iPad-Test offen, nicht abgenommen**. Keine Mathematikinhalte. Details: `TASKS.md`, `CHANGELOG.md`.
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.

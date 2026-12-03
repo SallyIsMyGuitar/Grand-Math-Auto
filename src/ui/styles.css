@@ -189,10 +189,13 @@ body {
 .menu-overlay {
   inset: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
   background: rgba(0, 0, 0, 0.55);
   pointer-events: auto;
+  /* Geringe Bildschirmhöhe: nur der Dialog scrollt, nie die Spielwelt. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: calc(var(--safe-top) + var(--gap)) calc(var(--safe-right) + var(--gap)) calc(var(--safe-bottom) + var(--gap)) calc(var(--safe-left) + var(--gap));
 }
 
 .menu-overlay[hidden] {
@@ -201,7 +204,9 @@ body {
 
 .menu-panel {
   max-width: 460px;
-  margin: var(--gap);
+  /* auto statt align-items: center: bei zu hohem Panel bleibt der Anfang erreichbar (kein Abschneiden oben). */
+  margin: auto;
+  flex: 0 1 auto;
   padding: 24px;
   background: #2b2f33;
   border: 2px solid var(--ui-border);
@@ -236,6 +241,15 @@ body {
 /* Anbieterdialog (Lehrkraft/Terminal) nutzt Overlay und Panel des Menüs */
 .dialog-panel {
   width: min(520px, calc(100vw - 2 * var(--gap)));
+}
+
+@media (max-height: 420px) {
+  .menu-panel {
+    padding: 12px 16px;
+  }
+  .dialog-offer {
+    margin: 8px 0;
+  }
 }
 
 .dialog-badge {

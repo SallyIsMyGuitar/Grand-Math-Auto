@@ -16,7 +16,8 @@ type Rec = Record<string, unknown>;
 
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+/** Pflichttext: nicht leer und nicht nur Whitespace. */
+const isStr = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 
 function checkRect(r: unknown, label: string, errors: string[]): r is Rect {
   if (!isRec(r)) {

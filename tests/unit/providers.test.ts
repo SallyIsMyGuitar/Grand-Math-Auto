@@ -146,6 +146,40 @@ describe('Kartenvalidierung der Anbieter', () => {
   });
 });
 
+describe('R05: Pflichttexte aus Leerzeichen werden abgewiesen', () => {
+  type Edit = (d: MapData) => void;
+  const cases: [string, string, Edit][] = [
+    ['displayName des Anbieters', 'displayName', (d) => { d.providers[0]!.displayName = '  '; }],
+    ['greeting des Anbieters', 'greeting', (d) => { d.providers[0]!.greeting = ' \t\n '; }],
+    ['offer.title', 'offer', (d) => { d.providers[0]!.offer.title = '  '; }],
+    ['offer.description', 'offer', (d) => { d.providers[1]!.offer.description = '   '; }],
+    ['offer.id', 'offer', (d) => { d.providers[1]!.offer.id = ' '; }],
+    ['Anbieter-ID', 'id', (d) => { d.providers[0]!.id = '  '; }],
+    ['displayName der Karte', 'displayName', (d) => { d.displayName = '  '; }],
+    ['id der Karte', 'id', (d) => { d.id = '  '; }],
+  ];
+  for (const [name, needle, edit] of cases) {
+    it(`${name}: nur Whitespace ist ungültig`, () => {
+      const d = base();
+      edit(d);
+      expect(validateMapShape(d).join('\n')).toContain(needle);
+      expect(() => buildWorldMap(d)).toThrow(/Ungültige Karte/);
+    });
+  }
+
+  it('leerer String bleibt ungültig, gültige Texte (auch mit Randleerzeichen) bleiben zulässig', () => {
+    const empty = base();
+    empty.providers[0]!.displayName = '';
+    expect(validateMapShape(empty)).not.toEqual([]);
+    const ok = base();
+    ok.providers[0]!.displayName = ' Frau Beispiel ';
+    ok.providers[0]!.offer.title = 'Titel';
+    expect(validateMapShape(ok)).toEqual([]);
+    expect(() => buildWorldMap(ok)).not.toThrow();
+    expect(validateMapShape(base())).toEqual([]);
+  });
+});
+
 describe('Reichweite und Beschriftung', () => {
   const teacher = provider('lehrkraft', 'teacher', 400, 400);
   const terminal = provider('terminal', 'terminal', 400, 400);
@@ -266,9 +300,30 @@ describe('Bewusste Aktion öffnet genau einen Dialog', () => {
     input.setAction('test', 'action1', true);
     const loop = new FixedStepLoop(c, input);
     loop.update(0, false);
-    loop.update(100, false); // 6 Schritte in einem Bild; der erste löst die Interaktion aus
+    const steps = loop.update(100, false); // 6 Schritte wären fällig; der erste löst die Interaktion aus
     expect(c.player.x).toBe(420);
     expect(c.takeInteraction()).not.toBeNull();
+    // R03: gezählt wird nur, was tatsächlich lief (der auslösende Schritt), nicht die verworfenen Reste.
+    expect(steps).toBe(1);
+    expect(loop.stepCount).toBe(1);
+  });
+
+  it('R03: nach dem Öffnen sammelt sich keine Zeit an; nach dem Schließen gibt es keinen Bewegungssprung', () => {
+    const c = custom([provider('p', 'teacher', 400, 400)]);
+    c.player.x = 420;
+    const input = new InputState();
+    input.setAxis('test', 1, 0);
+    input.setAction('test', 'action1', true);
+    const loop = new FixedStepLoop(c, input);
+    loop.update(0, false);
+    loop.update(100, false);
+    c.takeInteraction();
+    // Pause (Dialog offen), danach Fortsetzen mit neutraler Eingabe und einem einzelnen Bild von genau einem Schritt.
+    loop.update(116, true);
+    input.reset();
+    input.setAxis('test', 1, 0);
+    expect(loop.update(133, false)).toBe(1);
+    expect(loop.stepCount).toBe(2);
   });
 });
 
@@ -363,6 +418,78 @@ describe('Konkurrierende Interaktionen', () => {
     expect(c.getInteractionTarget()?.kind).toBe('provider');
     c.player.y = 430;
     expect(c.getInteractionTarget()?.kind).toBe('vehicle');
+  });
+
+  describe('R02: deterministische Fahrzeugauswahl', () => {
+    const car = (id: string, x: number, y: number, heading = 0) => ({ id, type: 'car' as const, x, y, heading });
+    function withVehicles(vehicles: ReturnType<typeof car>[], providers: Provider[] = [], at = { x: 700, y: 600 }): GameCore {
+      const data: MapData = { ...base(), buildings: [], obstacles: [], vehicles, providers, spawn: { x: 100, y: 100 } };
+      const core = new GameCore(buildWorldMap(data));
+      core.player.x = at.x;
+      core.player.y = at.y;
+      return core;
+    }
+    const entered = (c: GameCore): string | null => {
+      c.step(1 / 60, PRESS);
+      return c.activeVehicleId;
+    };
+
+    it('Codex-Konfiguration: Gleichstand 24 px, beide Reihenfolgen steigen in auto-01 ein', () => {
+      const a = car('auto-01', 676, 600);
+      const b = car('auto-02', 724, 600);
+      for (const list of [[a, b], [b, a]]) {
+        const c = withVehicles(list);
+        expect(c.canEnterVehicle(c.vehicles.find((v) => v.id === 'auto-01')!)).toBe(true);
+        expect(c.canEnterVehicle(c.vehicles.find((v) => v.id === 'auto-02')!)).toBe(true);
+        expect(labels(c)).toEqual(['Einsteigen']);
+        expect(c.nearbyVehicle()?.id).toBe('auto-01');
+        expect(c.getInteractionTarget()).toMatchObject({ kind: 'vehicle', vehicle: { id: 'auto-01' } });
+        expect(entered(c)).toBe('auto-01');
+      }
+    });
+
+    it('nächstes erreichbares Fahrzeug gewinnt, unabhängig von Reihenfolge und ID', () => {
+      const near = car('auto-02', 680, 600);
+      const far = car('auto-01', 730, 600);
+      for (const list of [[near, far], [far, near]]) {
+        const c = withVehicles(list);
+        expect(c.nearbyVehicle()?.id).toBe('auto-02');
+        expect(entered(c)).toBe('auto-02');
+      }
+    });
+
+    it('ein näheres, aber nicht erreichbares Fahrzeug blockiert das erreichbare nicht', () => {
+      const blocked = car('auto-01', 700, 566); // näher (34 px), aber ein Zaun liegt dazwischen
+      const free = car('auto-02', 740, 600); // 40 px, frei erreichbar
+      for (const list of [[blocked, free], [free, blocked]]) {
+        const data: MapData = {
+          ...base(), buildings: [], vehicles: list, providers: [], spawn: { x: 100, y: 100 },
+          obstacles: [{ x: 680, y: 580, w: 40, h: 2, kind: 'fence' }], // Zaun zwischen Spielfigur und auto-01
+        };
+        const c = new GameCore(buildWorldMap(data));
+        c.player.x = 700;
+        c.player.y = 600;
+        expect(c.canEnterVehicle(c.vehicles.find((v) => v.id === 'auto-01')!)).toBe(false);
+        expect(c.nearbyVehicle()?.id).toBe('auto-02');
+        expect(entered(c)).toBe('auto-02');
+      }
+    });
+
+    it('Fahrzeug gleich weit wie Anbieter: Fahrzeug gewinnt; Beschriftung und Aktion stimmen überein', () => {
+      const t = provider('lehrkraft-00', 'teacher', 724, 600);
+      for (const list of [[car('auto-01', 676, 600), car('auto-02', 700, 624)], [car('auto-02', 700, 624), car('auto-01', 676, 600)]]) {
+        const c = withVehicles(list, [t]);
+        expect(labels(c)).toEqual(['Einsteigen']);
+        expect(entered(c)).toBe('auto-01');
+        expect(c.takeInteraction()).toBeNull();
+      }
+    });
+
+    it('Gleitkomma-Rauschen unter 1/1000 px entscheidet nicht (ID entscheidet)', () => {
+      const a = car('auto-01', 676, 600);
+      const b = car('auto-02', 724 + 1e-9, 600);
+      for (const list of [[a, b], [b, a]]) expect(withVehicles(list).nearbyVehicle()?.id).toBe('auto-01');
+    });
   });
 
   it('ein blockierter, näherer Anbieter nimmt dem erreichbaren Fahrzeug die Aktion nicht weg', () => {

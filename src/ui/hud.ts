@@ -93,6 +93,15 @@ export class Hud {
     this.listen(this.menuButton, 'click', () => this.setPaused(true));
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
+    // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
+    // Sonst würde nach dem Schließen eines Overlays die Schaltfläche mit zurückgegebenem Fokus ausgelöst (R01).
+    this.listen(window, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.repeat && (ke.code === 'Enter' || ke.code === 'NumpadEnter' || ke.code === 'Space') && ke.target instanceof Node && root.contains(ke.target)) {
+        ke.preventDefault();
+        ke.stopImmediatePropagation();
+      }
+    }, true);
     this.listen(window, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
       if (ke.code === 'Escape' && !ke.repeat) {
@@ -104,9 +113,9 @@ export class Hud {
     this.listen(window, 'resize', () => this.minimap.resize());
   }
 
-  private listen(target: EventTarget, type: string, handler: (e: Event) => void): void {
-    target.addEventListener(type, handler);
-    this.cleanups.push(() => target.removeEventListener(type, handler));
+  private listen(target: EventTarget, type: string, handler: (e: Event) => void, capture = false): void {
+    target.addEventListener(type, handler, capture);
+    this.cleanups.push(() => target.removeEventListener(type, handler, capture));
   }
 
   /** Tab/Shift+Tab bleiben im geöffneten Dialog (Fokusfalle). */

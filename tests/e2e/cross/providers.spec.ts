@@ -298,3 +298,153 @@ test.describe('Fahrzeug und konkurrierende Angebote', () => {
     expect((await snap(page)).dialogProviderId).toBeNull();
   });
 });
+
+test.describe('P2.1.1 R01: gehaltenes Enter/Leertaste nach dem Schließen (Autorepeat, Fokusrückgabe)', () => {
+  /** Menü per Tab-Fokus und Enter öffnen, per Escape schließen: der Fokus liegt danach wieder auf „Menü“. */
+  async function focusMenuButtonViaMenu(page: Page): Promise<void> {
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('menu-button')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('menu')).toBeHidden();
+    await expect(page.getByTestId('menu-button')).toBeFocused();
+  }
+
+  test('Enter beim Schließen gehalten: genau ein Übergang, keine Menü- oder Dialogaktion durch Wiederholungen', async ({ page, keys }) => {
+    await openGame(page);
+    await focusMenuButtonViaMenu(page);
+    await standNear(page, 'teacher', 'Sprechen');
+    await keys.tap('KeyL');
+    await expect(page.getByTestId('dialog-close')).toBeFocused();
+    const before = await snap(page);
+
+    await keys.down('Enter'); // erster Druck schließt den Dialog
+    await expect(dialog(page)).toBeHidden();
+    await expect(page.getByTestId('menu-button')).toBeFocused(); // Fokus kehrt zurück
+    for (let i = 0; i < 4; i++) await keys.down('Enter'); // Wiederholungsimpulse (repeat: true)
+    await frames(page, 5);
+    await expect(page.getByTestId('menu')).toBeHidden();
+    await expect(visibleDialogs(page)).toHaveCount(0);
+    let s = await snap(page);
+    expect(s.paused).toBe(false);
+    expect(s.dialogProviderId).toBeNull();
+    expect(s.pauseChanges - before.pauseChanges).toBe(0); // das Menü wurde nie umgeschaltet (Dialog zählt nicht als Menüwechsel)
+    expect(s.input).toMatchObject({ ...NEUTRAL, locked: false });
+    await expect(page.getByTestId('menu-button')).toBeFocused();
+
+    await keys.up('Enter');
+    await frames(page, 3);
+    expect((await snap(page)).paused).toBe(false);
+
+    // Erneute, bewusste Betätigung wirkt wieder (Menü öffnet), reguläre Tastaturbedienung bleibt erhalten.
+    await keys.tap('Enter');
+    await expect(page.getByTestId('menu')).toBeVisible();
+    await expect(page.getByTestId('menu-resume')).toBeFocused();
+    await keys.tap('Enter');
+    await expect(page.getByTestId('menu')).toBeHidden();
+    s = await snap(page);
+    expect(s.paused).toBe(false);
+  });
+
+  test('Enter auf „Menü“ gehalten: Menü öffnet genau einmal, kein Hin und Her über „Weiterspielen“', async ({ page, keys }) => {
+    await openGame(page);
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('menu-button')).toBeFocused();
+    const before = await snap(page);
+    await keys.down('Enter');
+    await expect(page.getByTestId('menu')).toBeVisible();
+    for (let i = 0; i < 4; i++) await keys.down('Enter');
+    await frames(page, 5);
+    await expect(page.getByTestId('menu')).toBeVisible();
+    expect((await snap(page)).pauseChanges - before.pauseChanges).toBe(1);
+    await keys.up('Enter');
+    await keys.tap('Enter'); // bewusst auf „Weiterspielen“
+    await expect(page.getByTestId('menu')).toBeHidden();
+  });
+
+  test('Leertaste beim Schließen gehalten: genau ein Übergang, kein Menü danach', async ({ page, keys }) => {
+    await openGame(page);
+    await focusMenuButtonViaMenu(page);
+    await standNear(page, 'terminal', 'Öffnen');
+    await keys.tap('KeyL');
+    await expect(page.getByTestId('dialog-close')).toBeFocused();
+    const before = await snap(page);
+    await keys.down('Space');
+    for (let i = 0; i < 4; i++) await keys.down('Space');
+    await keys.up('Space'); // Schaltfläche löst bei Leertaste beim Loslassen aus
+    await expect(dialog(page)).toBeHidden();
+    await frames(page, 5);
+    await expect(page.getByTestId('menu')).toBeHidden();
+    const s = await snap(page);
+    expect(s.paused).toBe(false);
+    expect(s.pauseChanges - before.pauseChanges).toBe(0);
+    await expect(page.getByTestId('menu-button')).toBeFocused();
+  });
+});
+
+test.describe('P2.1.1 R03: Kamera steht nach dem Öffnen eines Dialogs', () => {
+  test('Kamera zeigt nach dem Öffnen aus der Bewegung keinen Nachlauf; die Welt steht', async ({ page, keys }) => {
+    await openGame(page);
+    await standNear(page, 'teacher', 'Sprechen');
+    await keys.down('KeyD'); // in Bewegung öffnen: die Kamera folgt noch geglättet
+    await keys.tap('KeyL');
+    await expect(dialog(page)).toBeVisible();
+    const a = await snap(page);
+    await frames(page, 15);
+    const b = await snap(page);
+    await keys.up('KeyD');
+    expect(b.camera).toEqual(a.camera);
+    expect(b.player).toEqual(a.player);
+    expect(b.simSteps).toBe(a.simSteps);
+  });
+});
+
+test.describe('P2.1.1 R04: Dialog bei geringer Bildschirmhöhe', () => {
+  const sizes = [
+    { width: 568, height: 320 },
+    { width: 1180, height: 820 },
+  ];
+  for (const size of sizes) {
+    test(`${size.width} × ${size.height}: Inhalt und „Schließen“ erreichbar, Welt scrollt nicht`, async ({ page, keys }) => {
+      await page.setViewportSize(size);
+      await openGame(page);
+      await standNear(page, 'teacher', 'Sprechen');
+      await keys.tap('KeyL');
+      await expect(dialog(page)).toBeVisible();
+
+      const topOk = async (): Promise<void> => {
+        const title = await page.getByTestId('dialog-title').boundingBox();
+        expect(title!.y).toBeGreaterThanOrEqual(0); // Anfang des Inhalts nie oben abgeschnitten
+      };
+      await topOk();
+
+      const close = page.getByTestId('dialog-close');
+      await close.scrollIntoViewIfNeeded();
+      const box = (await close.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height + 0.5);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width + 0.5);
+
+      // Nur der Dialog scrollt, nie die Spielwelt/Seite.
+      const scroll = await page.evaluate(() => ({
+        page: document.scrollingElement!.scrollTop + document.scrollingElement!.scrollLeft,
+        body: getComputedStyle(document.body).overflow,
+      }));
+      expect(scroll.page).toBe(0);
+      expect(scroll.body).toBe('hidden');
+      if (size.height >= 800) {
+        const overflowing = await page.getByTestId('dialog').evaluate((el) => el.scrollHeight > el.clientHeight);
+        expect(overflowing).toBe(false);
+      }
+
+      // Die Schaltfläche ist tatsächlich bedienbar (Hit-Test durch echten Klick).
+      await close.click();
+      await expect(dialog(page)).toBeHidden();
+      expect((await snap(page)).paused).toBe(false);
+    });
+  }
+});

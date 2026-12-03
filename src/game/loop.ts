@@ -48,6 +48,11 @@ export class FixedStepLoop {
       this.core.step(this.step, readInputFrame(this.input, steps === 0));
       this.accumulator -= this.step;
       steps++;
+      // Löste dieser Schritt eine Interaktion aus, steht die Welt: keine weiteren Schritte, keine angesammelte Zeit.
+      if (this.core.hasPendingInteraction) {
+        this.accumulator = 0;
+        break;
+      }
     }
     this.stepCount += steps;
     return steps;

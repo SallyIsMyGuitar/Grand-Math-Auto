@@ -46,6 +46,18 @@ export type InteractionTarget =
   | { kind: 'vehicle'; vehicle: VehicleState }
   | { kind: 'provider'; provider: Provider };
 
+interface Candidate {
+  target: InteractionTarget;
+  dist: number;
+  rank: number;
+  id: string;
+}
+
+/** Nächstes Ziel zuerst; bei Gleichstand Fahrzeug vor Lehrkraft vor Terminal, danach kleinere ID. */
+function compareCandidates(a: Candidate, b: Candidate): number {
+  return a.dist - b.dist || a.rank - b.rank || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
 /** Bewusst ausgelöste Anbieterinteraktion, die das HUD als Dialog öffnen soll. */
 export interface InteractionRequest {
   provider: Provider;
@@ -162,19 +174,24 @@ export class GameCore {
     );
   }
 
-  /** Nächstgelegenes erreichbares Fahrzeug (nur zu Fuß). */
+  /** Erreichbare Fahrzeuge in Auswahlreihenfolge: nächstes zuerst, bei Gleichstand kleinere ID (unabhängig von der Kartenreihenfolge). */
+  private reachableVehicles(): Candidate[] {
+    if (this.mode !== 'onFoot') return [];
+    return this.vehicles
+      .filter((v) => this.canEnterVehicle(v))
+      .map((vehicle): Candidate => ({
+        target: { kind: 'vehicle', vehicle },
+        dist: this.distanceKey(vehicle.x, vehicle.y),
+        rank: TIE_RANK.vehicle,
+        id: vehicle.id,
+      }))
+      .sort(compareCandidates);
+  }
+
+  /** Nächstgelegenes erreichbares Fahrzeug (nur zu Fuß); gleiche Regel wie in getInteractionTarget(). */
   nearbyVehicle(): VehicleState | null {
-    if (this.mode !== 'onFoot') return null;
-    let best: VehicleState | null = null;
-    let bestDist = Infinity;
-    for (const v of this.vehicles) {
-      const d = Math.hypot(v.x - this.player.x, v.y - this.player.y);
-      if (d < bestDist && this.canEnterVehicle(v)) {
-        best = v;
-        bestDist = d;
-      }
-    }
-    return best;
+    const best = this.reachableVehicles()[0]?.target;
+    return best?.kind === 'vehicle' ? best.vehicle : null;
   }
 
   tryEnter(): boolean {
@@ -239,28 +256,30 @@ export class GameCore {
    */
   getInteractionTarget(): InteractionTarget | null {
     if (this.mode !== 'onFoot') return null;
-    const px = this.player.x;
-    const py = this.player.y;
-    const key = (x: number, y: number): number => Math.round(Math.hypot(x - px, y - py) * 1000);
-    type Candidate = { target: InteractionTarget; dist: number; rank: number; id: string };
-    const candidates: Candidate[] = [];
-    const vehicle = this.nearbyVehicle();
-    if (vehicle) {
-      candidates.push({ target: { kind: 'vehicle', vehicle }, dist: key(vehicle.x, vehicle.y), rank: TIE_RANK.vehicle, id: vehicle.id });
-    }
+    const candidates: Candidate[] = this.reachableVehicles();
     for (const provider of this.providers) {
       if (this.canInteractWith(provider)) {
-        candidates.push({ target: { kind: 'provider', provider }, dist: key(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
+        candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
       }
     }
-    candidates.sort((a, b) => a.dist - b.dist || a.rank - b.rank || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    candidates.sort(compareCandidates);
     return candidates[0]?.target ?? null;
+  }
+
+  /** Abstand zur Spielfigur, auf 1/1000 px gerundet (Gleichstand ohne Gleitkomma-Zufall). */
+  private distanceKey(x: number, y: number): number {
+    return Math.round(Math.hypot(x - this.player.x, y - this.player.y) * 1000);
   }
 
   private beginInteraction(provider: Provider): void {
     const firstDiscovery = provider.kind === 'teacher' && !this.discoveredTeacherIds.has(provider.id);
     if (firstDiscovery) this.discoveredTeacherIds.add(provider.id);
     this.pendingInteraction = { provider, firstDiscovery };
+  }
+
+  /** Steht eine ausgelöste Interaktion an? Solange ja, führt step() nichts aus. */
+  get hasPendingInteraction(): boolean {
+    return this.pendingInteraction !== null;
   }
 
   /** Übergibt die anstehende Interaktion (genau einmal) und gibt die Simulation wieder frei. */

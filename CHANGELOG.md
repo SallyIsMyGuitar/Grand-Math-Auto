@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1-prototype – 2026-12-03 – P2.1.1: Korrekturen nach Codex-Review von PR #4 (zur gezielten Nachprüfung bereit)
+Korrekturrunde zu `b96403b` (0.3.0-prototype; Review: A CHANGES REQUESTED, B APPROVED). **Nicht unabhängig freigegeben, nicht auf einem physischen iPad getestet.** Keine Funktionserweiterung, keine neuen Abhängigkeiten, Fahrzeugsteuerung und -physik unverändert.
+- **R01 (P2):** Gehaltenes Enter/Leertaste löst nach dem Schließen des Anbieterdialogs kein Pausenmenü mehr aus; Wiederholungsimpulse aktivieren keine HUD-Schaltfläche (ereignisbasiert, ohne Zeitsperre). Maus und Touch unverändert.
+- **R02 (P2):** Fahrzeugauswahl deterministisch: ein gemeinsamer Kandidatenvergleich (Abstand, Fahrzeug vor Lehrkraft vor Terminal, kleinere ID) für Beschriftung und Auslösung; unabhängig von der Kartenreihenfolge.
+- **R03 (P3):** Der Schrittzähler zählt nur ausgeführte Schritte (nach einer ausgelösten Interaktion keine weiteren Schritte, keine angesammelte Zeit); die Kamera wird bei Pausenbeginn auf das Ziel gesetzt (kein Nachlauf). Schritt 1/60 s unverändert.
+- **R04 (P3):** Modale Dialoge scrollen bei geringer Höhe (568 × 320 geprüft); „Schließen“ vollständig erreichbar, Spielwelt scrollt nicht.
+- **R05 (P3):** Pflichttexte der Karte und Anbieter, die nur aus Whitespace bestehen, werden abgewiesen.
+- **Dokumentation:** Unabhängige Nachprüfung von P1.5.1 (APPROVED, PR #4) und Phase-1-Abschluss in TASKS.md/DECISIONS.md (D21); TECH-01 bleibt offen; GDD.md um die Beschriftungen „Sprechen“/„Öffnen“ ergänzt; DECISIONS.md T41.
+
 ## 0.3.0-prototype – 2026-12-03 – Phase 2 / P2.1 (GAME-03): Erste Lehrkraft und erstes Auftragsterminal (zur Prüfung bereit)
 Baut auf `main` (`e71e808`, Version 0.2.5-prototype) auf. **Noch nicht unabhängig geprüft, noch nicht auf einem physischen iPad getestet, nicht abgenommen.**
 - **Abnahme Phase 1 dokumentiert:** Der Game Director hat `0.2.5-prototype` nach dem physischen iPad-Praxistest abgenommen und Phase 2 freigegeben. Reviewstatus mit den vorliegenden Prüfergebnissen abgeglichen (CI inkl. WebKit zu `e71e808` grün, Pages-Workflow gelaufen; eine Codex-Nachprüfung der P1.5.1-Korrekturen ist nicht belegt und bleibt offen) – siehe TASKS.md.

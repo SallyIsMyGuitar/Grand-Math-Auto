@@ -253,3 +253,22 @@ Ergänzt in Phase 1.1 (nur auf echtem Gerät prüfbar, nicht durch Emulation ers
 - [ ] **Renderer:** Safari nutzt WebGL (kein Canvas-Fallback) – Anzeige im Safari-Web-Inspector prüfen; Bildrate WebGL vs. Canvas notieren.
 - [ ] **Canvas-Auflösung (V10):** Schärfe auf Retina beurteilen; erst danach über Änderung entscheiden.
 - [ ] **Zurück-/Vorwärts-Cache und Neuladen:** Seite verlassen und per Zurück öffnen: Spiel startet sauber, keine doppelte Steuerung.
+
+## P2.1.1 – Korrekturrunde nach Codex-Review (03.12.2026, Version 0.3.1-prototype)
+Umgebung: Linux-Container, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`), Playwright 1.65.2. Die Ergebnisse zu 0.3.0 oben bleiben unverändert (historisch).
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm run check` (Typprüfung, Unit-Tests, Produktions-Build inkl. „keine Testschnittstelle“) | bestanden; 9 Dateien, **240 Unit-Tests** (vorher 225; +15 in `tests/unit/providers.test.ts`) |
+| `npm audit` | 0 Schwachstellen |
+| `CI=true npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape --project=chromium-canvas-fallback --retries=0 --workers=3 --trace off` | **221/221 bestanden**, 0 Wiederholungen, 3,1 min (Produktions-Build über `prod.spec.ts` enthalten) |
+
+**Neue Tests:** Unit R02 (5: Codex-Konfiguration in beiden Reihenfolgen, Abstand, nicht erreichbares näheres Fahrzeug, Fahrzeug vs. Anbieter, Gleitkomma-Rauschen), R03 (2), R05 (9). Browser (`tests/e2e/cross/providers.spec.ts`): R01 (Enter nach Dialog mit Tab-Fokus, Escape, Fokusrückgabe und mehreren Wiederholungsimpulsen; Enter auf „Menü“; Leertaste), R03 (Kamera/Welt stehen), R04 (568 × 320 und 1180 × 820).
+
+**Gegenproben auf dem fehlerhaften Stand `b96403b`** (Quellcode von HUD, Kern, Schleife, Szene, CSS und Kartenvalidierung zurückgesetzt, neue Tests unverändert; nur das Feld `camera` der Testschnittstelle blieb): Unit: 12 neue Tests schlagen fehl (R05 ×8, R03 ×2, R02 ×2). Browser (`chromium-desktop`, 6 neue Tests): 4 schlagen fehl (R01 Enter nach Dialog, R01 Enter auf „Menü“, R03 Kamera, R04 568 × 320), 2 bestehen (R01 Leertaste: war nie fehlerhaft, dient als Regressionsschutz; R04 1180 × 820). Nach Wiederherstellung der Korrektur bestehen alle.
+
+**Nicht ausgeführt:**
+- **WebKit-Projekt** lokal (Download blockiert/Browser nicht installiert); muss in der GitHub-CI für den neuen Commit grün sein.
+- **Physisches iPad** (Hardwaretastatur, Safe Areas, Touch-Bedienung des Dialogs bei kleiner Höhe).
+- Gegenprobe zu R02 im Browser: R02 ist nur per Unit-Test abgesichert (Kartenreihenfolge ist im Browser nicht veränderbar).
+- Automatisierte Prüfung der Kamera erfasst Position der Kamera, nicht Pixel.

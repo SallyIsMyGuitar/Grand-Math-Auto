@@ -72,6 +72,12 @@ export class GameScene extends Phaser.Scene {
 
     this.hud = new Hud(this.hudRoot, this.core, this.input_, (p) => {
       this.paused = p;
+      // Die geglättete Kameranachführung läuft pro Bild weiter: bei Pausenbeginn direkt auf das Ziel setzen (kein Nachlauf).
+      if (p) {
+        const t = this.core.getCameraTarget();
+        this.cameraTarget.setPosition(t.x, t.y);
+        cam.centerOn(t.x, t.y);
+      }
     });
     this.syncGraphics();
 
