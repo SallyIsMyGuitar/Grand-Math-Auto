@@ -218,8 +218,8 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
     expect(speed()).toBe(0);
     input.setAction('touch#1', 'action2', false);
     kb.handleKey('KeyP', false);
-    run(2);
-    input.setAction('touch#2', 'action2', true); // bewusster neuer Druck per Touch
+    // Vollständiges Loslassen und bewusster neuer Druck können zwischen zwei Schritten liegen.
+    input.setAction('touch#2', 'action2', true);
     run(30);
     expect(speed()).toBeGreaterThan(50);
   });
@@ -238,7 +238,8 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
         run(5);
         input.setLocked(false);
       }
-      run(30); // P ist physisch evtl. noch gedrückt, Autorepeat wird von attach() verworfen: kein Gas
+      expect(input.isHeld('action2')).toBe(false);
+      run(30);
       expect(speed()).toBe(0);
       kb.handleKey('KeyP', true);
       run(30);

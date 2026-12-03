@@ -104,8 +104,17 @@ R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-
 
 **Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
 
-### Tatsächlich ausgeführte Prüfungen Phase 1.5.1 (Korrekturen nach Codex-Review, 03.12.2026)
-Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Basis: `889996d`.
+### P1.5.1 – Nachbesserung auf PR #3
+
+R01 bis R03 sowie die Prüfungen der tatsächlichen Positionsänderung an Kartenrand und Nordostecke sind in `04f1890` implementiert. Die Nachbesserung auf diesem Commit schließt zwei Lücken:
+
+- **R04:** `tests/unit/loop.test.ts` prüft, dass P erst nach Freigabe der letzten Quelle wieder wirkt. Vollständiges Loslassen und bewusstes erneutes Drücken finden direkt nacheinander zwischen zwei Simulationsschritten statt. Pause, Fokusreset und Tastatur-Autorepeat bleiben abgedeckt.
+- **R05:** Der CDP-Pausentest prüft die gesetzte Fahrgeschwindigkeit vor dem Touch bei angehaltener Bildschleife. Die E2E-Instrumentierung erfasst den ersten Physikschritt, auch wenn ein Bild mehrere Schritte ausführt. Der Test prüft darin Bremswirkung und Fahrzeugmodus, danach Pause mit Eingabereset und die Wiederaufnahme bis zum Stillstand mit weiter aufliegendem Finger.
+
+`npm run check` bestand mit 196 Unit-Tests und Produktions-Build-Prüfung. `npm audit` meldete 0 Schwachstellen. Die Gegenprobe für R04 mit dem Quellcode aus `04f1890` reproduzierte den Fehler: Trotz vollständiger Freigabe und neuem P-Druck blieb die Geschwindigkeit bei 0.
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.5.1 (Korrekturen nach Codex-Review, 03.12.2026) – Commit `04f1890`
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.5-prototype. Geprüfter Ausgangscommit des Reviews: `889996d`.
 
 | Befehl | Ergebnis |
 |---|---|
@@ -114,8 +123,8 @@ Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-brows
 | `npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape --project=chromium-canvas-fallback --retries=0 --workers=3` | 142/142 bestanden, 0 Wiederholungen, 2,4 min |
 | `npx playwright test --project=chromium-ipad-landscape -g "gehaltene untere Taste" --repeat-each=20 --retries=0 --workers=4` (R05) | 20/20 bestanden |
 
-Abdeckung: R01 (Restgeschwindigkeit 59,8 / 50 / 1e-9 px/s: „Bremsen“ und kein Ausstieg; exakter Stillstand: „Aussteigen“; Beschriftung in jedem Schritt identisch zur Berechtigung; gehaltene Bremse); R02 (dx = 50 px bei dy = 0/80 px gleicher Lenkwert, rein vertikal 0, Totzone, Begrenzung, Reset; Unit und E2E); R03 (alle 256 Tastenmasken gegen die Referenz von `d5e89fc`, D+S mit Joystick x = −0,8, Lenkung unabhängig von W/S); R04 (P gehalten + Einsteigen, Autorepeat, gemischte Quellen, Reset, Pause, reguläres Einsteigen); R05 (Simulation per `freezeFrames` angehalten, Geschwindigkeit und Touch ohne dazwischenliegende Simulationszeit, Prüfung nach dem ersten Schritt); Kartenrand und Nordostecke mit tatsächlicher Positionsänderung.
-**Nicht ausgeführt:** WebKit (lokal nicht installierbar, läuft in der GitHub-CI), echtes iPad, GitHub-CI für den neuen Commit (nach dem Push). Gegenprobe der neuen Tests gegen den alten Code wurde nicht systematisch durchgeführt.
+Abdeckung: R01 (Restgeschwindigkeit 59,8 / 50 / 1e-9 px/s: „Bremsen“ und kein Ausstieg; exakter Stillstand: „Aussteigen“; Beschriftung in jedem Schritt identisch zur Berechtigung; gehaltene Bremse); R02 (dx = 50 px bei dy = 0/80 px gleicher Lenkwert, rein vertikal 0, Totzone, Begrenzung, Reset; Unit und E2E); R03 (alle 256 Tastenmasken gegen die Referenz von `d5e89fc`, D+S mit Joystick x = −0,8, Lenkung unabhängig von W/S); R04 (P gehalten + Einsteigen, Autorepeat, gemischte Quellen, Reset, Pause, reguläres Einsteigen); R05 (Simulation per `freezeFrames` angehalten, Geschwindigkeit und Touch ohne dazwischenliegende Simulationszeit, Abfrage nach Wiederaufnahme der Simulation); Kartenrand und Nordostecke mit tatsächlicher Positionsänderung.
+**Nicht ausgeführt:** WebKit (lokal nicht installierbar, läuft in der GitHub-CI), echtes iPad, GitHub-CI war bei Erstellung dieses ursprünglichen Berichts noch nicht geprüft. Gegenprobe der neuen Tests gegen den alten Code wurde nicht systematisch durchgeführt.
 **Bekannte Einschränkung:** Ohne Rückwärtsgang löst sich das Fahrzeug von Rand und Ecke nur mit gehaltenem Gas und Lenkung (kein Drehen im Stand); `speed === 0` setzt voraus, dass die Fahrphysik exakt 0 erreicht (per Test belegt).
 
 ### Tatsächlich ausgeführte Prüfungen Phase 1.5 / GAME-02 (03.12.2026)

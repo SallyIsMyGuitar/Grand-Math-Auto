@@ -5,8 +5,8 @@
 - **R01 (P1):** Aussteigen und die Beschriftung „Aussteigen“ gelten nur bei exaktem Stillstand (`speed === 0`); bei jeder Restgeschwindigkeit bleibt „Bremsen“. Die Schwelle `EXIT_MAX_SPEED` (60 px/s) entfällt.
 - **R02 (P2):** Die Touch-Lenkung wird aus dem horizontalen Versatz allein berechnet (eigene Totzone, proportional, begrenzt); der vertikale Versatz hat keinen Einfluss. Fußbewegung unverändert radial.
 - **R03 (P2):** Die ursprüngliche Vornormalisierung der Tastaturachse für die Fußbewegung ist wiederhergestellt; die Fahrzeuglenkung erhält den rohen horizontalen Tastaturwert separat.
-- **R04 (P2):** Ein beim Einsteigen bereits gehaltenes P beschleunigt das Fahrzeug nicht; erst nach vollständigem Loslassen und neuem Druck.
-- **R05 (P2):** Der Touch-Pausentest setzt Geschwindigkeit und Berührung bei angehaltener Simulation (deterministisch, ohne Wartezeiten oder Retries).
+- **R04 (P2):** Ein beim Einsteigen bereits gehaltenes P beschleunigt das Fahrzeug nicht; erst nach vollständigem Loslassen aller Quellen und neuem Druck. Das gilt auch zwischen Simulationsschritten.
+- **R05 (P2):** Der Touch-Pausentest setzt Geschwindigkeit und Berührung bei angehaltener Simulation, erfasst den ersten Schritt und prüft Pause, Eingabereset und Wiederaufnahme bis zum Stillstand.
 - Kartenrand-/Ecken-Regressionstests prüfen wieder die tatsächliche Positionsänderung.
 - Keine neuen Abhängigkeiten, keine Fahrzeugparameter geändert, kein Rückwärtsgang.
 

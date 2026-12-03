@@ -19,9 +19,13 @@ export interface InputFrame {
   action1Held: boolean;
   /** Obere Aktionstaste (P) wird gehalten: Beschleunigen im Fahrzeug. */
   action2Held: boolean;
+  /** Zahl der vollständigen P-Freigaben über alle Eingabequellen. */
+  throttleReleaseCount: number;
 }
 
-export const NO_INPUT: InputFrame = { axisX: 0, axisY: 0, steer: 0, action1Pressed: false, action1Held: false, action2Held: false };
+export const NO_INPUT: InputFrame = {
+  axisX: 0, axisY: 0, steer: 0, action1Pressed: false, action1Held: false, action2Held: false, throttleReleaseCount: 0,
+};
 
 export interface ContextAction {
   slot: 'action1' | 'action2';
@@ -43,7 +47,7 @@ export class GameCore {
    * Gas gesperrt: P war beim Einsteigen bereits aktiv. Die Sperre endet erst, wenn P (alle Quellen) einmal
    * vollständig losgelassen wurde; Autorepeat erzeugt kein Loslassen und hebt sie daher nicht auf (R04).
    */
-  private throttleLocked = false;
+  private throttleLockedAt: number | null = null;
 
   constructor(readonly map: WorldMap) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -59,15 +63,15 @@ export class GameCore {
     if (input.action1Pressed) {
       if (this.mode === 'onFoot') {
         // Ein beim Einsteigen bereits gehaltenes P ist kein bewusstes Gas (R04).
-        if (this.tryEnter()) this.throttleLocked = input.action2Held;
+        if (this.tryEnter()) this.throttleLockedAt = input.action2Held ? input.throttleReleaseCount : null;
       } else this.tryExit();
     }
 
     const vehicle = this.activeVehicle;
     if (this.mode === 'driving' && vehicle) {
-      if (!input.action2Held) this.throttleLocked = false;
+      if (!input.action2Held || this.throttleLockedAt !== input.throttleReleaseCount) this.throttleLockedAt = null;
       const driveInput: VehicleInput = {
-        throttle: input.action2Held && !this.throttleLocked ? 1 : 0,
+        throttle: input.action2Held && this.throttleLockedAt === null ? 1 : 0,
         steer: input.steer,
         handbrake: input.action1Held, // Bremse hat Vorrang vor Gas (stepVehicle)
       };

@@ -4,6 +4,7 @@ export type Snapshot = import('../../src/testing/e2eApi').E2eSnapshot;
 
 type Api = {
   snapshot(): Snapshot;
+  afterNextStep(): Promise<import('../../src/testing/e2eApi').StepSnapshot>;
   teleportPlayer(x: number, y: number): void;
   teleportVehicle(id: string, x: number, y: number, heading: number, speed?: number): void;
   resetStats(): void;
@@ -30,6 +31,10 @@ export async function openGame(page: Page, query = ''): Promise<string[]> {
 
 export const snap = (page: Page): Promise<Snapshot> =>
   page.evaluate(() => (window as unknown as GmaWindow).__gma!.snapshot());
+
+/** Registriert die Messung sofort. Das Ergebnis kann nach Freigabe der Bildschleife gelesen werden. */
+export const captureNextStep = (page: Page) =>
+  page.evaluateHandle(() => ({ result: (window as unknown as GmaWindow).__gma!.afterNextStep() }));
 
 export const teleport = (page: Page, x: number, y: number): Promise<void> =>
   page.evaluate(([px, py]) => (window as unknown as GmaWindow).__gma!.teleportPlayer(px!, py!), [x, y]);
