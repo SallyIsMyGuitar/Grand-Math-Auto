@@ -22,12 +22,16 @@ export interface ResettableSource {
 export class InputState {
   private readonly axes = new Map<string, Axis>();
   private readonly held = new Map<ActionId, Set<string>>();
-  private readonly pressed = new Set<ActionId>();
+  /** Vorgemerkte, noch nicht konsumierte Aktionsflanken je Aktion und Quelle (für gezieltes Verwerfen). */
+  private readonly pressed = new Map<ActionId, Set<string>>();
   private readonly sources = new Set<ResettableSource>();
   private locked = false;
 
   constructor() {
-    for (const id of ACTION_IDS) this.held.set(id, new Set());
+    for (const id of ACTION_IDS) {
+      this.held.set(id, new Set());
+      this.pressed.set(id, new Set());
+    }
   }
 
   /** Meldet eine Quelle an, damit reset() auch ihren internen Zustand verwirft. Gibt die Abmeldung zurück. */
@@ -56,11 +60,20 @@ export class InputState {
     const sources = this.held.get(action);
     if (!sources || (this.locked && down)) return;
     if (down) {
-      if (!sources.has(source)) this.pressed.add(action);
+      if (!sources.has(source)) this.pressed.get(action)?.add(source);
       sources.add(source);
     } else {
       sources.delete(source);
     }
+  }
+
+  /**
+   * Abgebrochene Eingabe (z. B. pointercancel): lässt die Aktion los UND verwirft die noch nicht
+   * konsumierte Flanke genau dieser Quelle. Flanken anderer Quellen bleiben erhalten.
+   */
+  cancelAction(source: string, action: ActionId): void {
+    this.held.get(action)?.delete(source);
+    this.pressed.get(action)?.delete(source);
   }
 
   /** Summe aller Quellen, auf Länge 1 begrenzt. */
@@ -82,7 +95,10 @@ export class InputState {
 
   /** Liefert true genau einmal pro Tastendruck (auch bei Tipp zwischen zwei Frames). */
   consumePressed(action: ActionId): boolean {
-    return this.pressed.delete(action);
+    const sources = this.pressed.get(action);
+    if (!sources || sources.size === 0) return false;
+    sources.clear();
+    return true;
   }
 
   /**
@@ -94,6 +110,6 @@ export class InputState {
     for (const source of this.sources) source.reset();
     this.axes.clear();
     for (const s of this.held.values()) s.clear();
-    this.pressed.clear();
+    for (const s of this.pressed.values()) s.clear();
   }
 }

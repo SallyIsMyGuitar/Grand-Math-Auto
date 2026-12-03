@@ -94,9 +94,9 @@ export class ActionButton implements ResettableSource {
   ) {
     this.unregister = input.registerSource(this);
     el.addEventListener('pointerdown', this.onDown);
-    el.addEventListener('pointerup', this.onEnd);
-    el.addEventListener('pointercancel', this.onEnd);
-    el.addEventListener('lostpointercapture', this.onEnd);
+    el.addEventListener('pointerup', this.onUp);
+    el.addEventListener('pointercancel', this.onCancel);
+    el.addEventListener('lostpointercapture', this.onCancel);
   }
 
   private readonly onDown = (e: PointerEvent): void => {
@@ -108,14 +108,26 @@ export class ActionButton implements ResettableSource {
     this.el.classList.add('pressed');
   };
 
-  private readonly onEnd = (e: PointerEvent): void => {
+  /** Regulär beendeter Tipp: die vorgemerkte Flanke bleibt bis zum nächsten Simulationsschritt erhalten. */
+  private readonly onUp = (e: PointerEvent): void => {
     if (e.pointerId !== this.pointerId) return;
     this.release();
   };
 
-  release(): void {
+  /**
+   * Abbruch (pointercancel) oder unerwarteter Verlust von Pointer Capture: die Berührung gilt nicht als
+   * Tipp. Nach einem regulären pointerup ist pointerId bereits null, ein folgendes lostpointercapture
+   * wird dadurch ignoriert.
+   */
+  private readonly onCancel = (e: PointerEvent): void => {
+    if (e.pointerId !== this.pointerId) return;
+    this.release(true);
+  };
+
+  release(cancelled = false): void {
     this.pointerId = null;
-    this.input.setAction(SOURCE, this.action, false);
+    if (cancelled) this.input.cancelAction(SOURCE, this.action);
+    else this.input.setAction(SOURCE, this.action, false);
     this.el.classList.remove('pressed');
   }
 
@@ -125,10 +137,10 @@ export class ActionButton implements ResettableSource {
 
   destroy(): void {
     this.el.removeEventListener('pointerdown', this.onDown);
-    this.el.removeEventListener('pointerup', this.onEnd);
-    this.el.removeEventListener('pointercancel', this.onEnd);
-    this.el.removeEventListener('lostpointercapture', this.onEnd);
+    this.el.removeEventListener('pointerup', this.onUp);
+    this.el.removeEventListener('pointercancel', this.onCancel);
+    this.el.removeEventListener('lostpointercapture', this.onCancel);
     this.unregister();
-    this.release();
+    this.release(true);
   }
 }

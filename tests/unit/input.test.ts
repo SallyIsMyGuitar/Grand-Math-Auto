@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { InputState } from '../../src/input/InputState';
 import { clampToRadius, joystickVector } from '../../src/input/joystick';
 import { KeyboardSource } from '../../src/input/keyboard';
+import { ActionButton } from '../../src/input/touch';
 
 describe('KeyboardSource → InputState', () => {
   it('bildet WASD und Pfeiltasten auf dieselbe Achse ab', () => {
@@ -248,5 +249,94 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
     release(target, 'KeyE');
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
+  });
+});
+
+/** Minimales Element für Node (kein DOM): reicht für ActionButton. */
+function fakeButton() {
+  const el = new EventTarget() as EventTarget & {
+    setPointerCapture: (id: number) => void;
+    getAttribute: () => null;
+    classList: { add: (c: string) => void; remove: (c: string) => void };
+  };
+  el.setPointerCapture = () => undefined;
+  el.getAttribute = () => null;
+  el.classList = { add: () => undefined, remove: () => undefined };
+  return el;
+}
+const ptr = (t: EventTarget, type: string, pointerId = 1): void => {
+  t.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { pointerId }));
+};
+
+describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
+  const setup = () => {
+    const input = new InputState();
+    const el = fakeButton();
+    const btn = new ActionButton(el as unknown as HTMLElement, 'action1', input);
+    return { input, el, btn };
+  };
+
+  it('Regression: pointerdown, dann pointercancel vor dem nächsten Schritt → keine Aktionsflanke', () => {
+    const { input, el } = setup();
+    ptr(el, 'pointerdown');
+    expect(input.isHeld('action1')).toBe(true);
+    ptr(el, 'pointercancel');
+    expect(input.isHeld('action1')).toBe(false);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+
+  it('unerwarteter Verlust von Pointer Capture vor dem Konsumieren → keine Aktionsflanke', () => {
+    const { input, el } = setup();
+    ptr(el, 'pointerdown');
+    ptr(el, 'lostpointercapture');
+    expect(input.isHeld('action1')).toBe(false);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+
+  it('regulärer kurzer Tipp zwischen zwei Schritten: genau eine Flanke (auch mit folgendem lostpointercapture)', () => {
+    const { input, el } = setup();
+    ptr(el, 'pointerdown');
+    ptr(el, 'pointerup');
+    ptr(el, 'lostpointercapture'); // folgt im Browser regulär auf pointerup
+    expect(input.isHeld('action1')).toBe(false);
+    expect(input.consumePressed('action1')).toBe(true);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+
+  it('Abbruch eines anderen Pointers wirkt nicht auf den aktiven Tipp', () => {
+    const { input, el } = setup();
+    ptr(el, 'pointerdown', 1);
+    ptr(el, 'pointercancel', 2);
+    expect(input.isHeld('action1')).toBe(true);
+    ptr(el, 'pointerup', 1);
+    expect(input.consumePressed('action1')).toBe(true);
+  });
+
+  it('Tastatur- und Touch-Flanken löschen sich nicht gegenseitig', () => {
+    const { input, el } = setup();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyE', true);
+    kb.handleKey('KeyE', false); // Flanke der Tastatur vorgemerkt
+    ptr(el, 'pointerdown');
+    ptr(el, 'pointercancel'); // Touch-Abbruch darf die Tastaturflanke nicht löschen
+    expect(input.consumePressed('action1')).toBe(true);
+
+    // Umgekehrt: Touch-Tipp bleibt, auch wenn die Tastatur danach zurückgesetzt wird.
+    ptr(el, 'pointerdown');
+    ptr(el, 'pointerup');
+    kb.handleKey('KeyE', true);
+    kb.handleKey('KeyE', false);
+    expect(input.consumePressed('action1')).toBe(true);
+    expect(input.consumePressed('action1')).toBe(false);
+  });
+
+  it('Abbruch bei gleichzeitig gehaltener Tastatur-Taste: Taste bleibt gehalten', () => {
+    const { input, el } = setup();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyE', true);
+    ptr(el, 'pointerdown');
+    ptr(el, 'pointercancel');
+    expect(input.isHeld('action1')).toBe(true);
+    expect(input.consumePressed('action1')).toBe(true); // Flanke der Tastatur
   });
 });
