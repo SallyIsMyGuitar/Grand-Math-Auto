@@ -34,6 +34,33 @@ export interface VehicleSpawn {
   heading: number;
 }
 
+export type ProviderKind = 'teacher' | 'terminal';
+
+/**
+ * Angebotsvorschau eines Missionsanbieters (GAME-03). Reine Platzhalterdaten: `preview` ist immer `true`, es gibt
+ * weder Aufgaben noch Annahme. GAME-04 ersetzt die Vorschau über die stabile `id` durch echte Missionsangebote.
+ */
+export interface OfferPreview {
+  id: string;
+  title: string;
+  description: string;
+  preview: true;
+}
+
+/** Stationärer Missionsanbieter (Lehrkraft oder Auftragsterminal) an einer festen Weltposition. */
+export interface Provider {
+  /** Stabile, eindeutige ID (Verweis aus späteren Missionen und Speicherständen). */
+  id: string;
+  kind: ProviderKind;
+  /** Neutraler, fiktiver Anzeigename (keine reale Person). */
+  displayName: string;
+  x: number;
+  y: number;
+  /** Kurzer Begrüßungstext im Dialogfenster. */
+  greeting: string;
+  offer: OfferPreview;
+}
+
 /** Datenformat einer Karte (JSON). Die Testkarte ist nicht die endgültige Spielwelt. */
 export interface MapData {
   id: string;
@@ -50,4 +77,6 @@ export interface MapData {
   buildings: Building[];
   obstacles: Obstacle[];
   vehicles: VehicleSpawn[];
+  /** Stationäre Lehrkräfte und Auftragsterminals. */
+  providers: Provider[];
 }

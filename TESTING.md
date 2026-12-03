@@ -1,5 +1,5 @@
 # Teststrategie und Qualitätsstandards
-Status: Testplan; für den technischen Prototyp (Phase 1) sind Unit- und Chromium-Browser-Tests umgesetzt und ausgeführt (siehe unten). Mathematiktests existieren noch nicht.
+Status: Testplan; Stand P2.1 siehe Abschnitt „Phase 2“; für den technischen Prototyp (Phase 1) sind Unit- und Chromium-Browser-Tests umgesetzt und ausgeführt (siehe unten). Mathematiktests existieren noch nicht.
 
 ## Ebenen
 - Unit (Vitest): Generatoren, Antwortvalidierung, XP/Rang, Fortschritt, Missionszustände, Speicherprüfung und Migration.
@@ -184,6 +184,52 @@ Umgebung: Linux-Container, Node 22.x, Chromium 1243 (Pfad per `GMA_CHROMIUM_PATH
 
 **Nicht ausgeführt:** WebKit (`npx playwright install webkit` scheitert an fehlenden Systemabhängigkeiten; `install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (CI, Gate, Pages); Repository-/Environment-Einstellungen. WebKit-/Safari-Kompatibilität bleibt unbestätigt.
 
+## Phase 2 – P2.1 / GAME-03 (03.12.2026)
+
+### Tatsächlich ausgeführte Prüfungen (Version 0.3.0-prototype, Ausgangscommit `e71e808`)
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2.
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm run check` (Typprüfung, Unit-Tests, regulärer Build inkl. „keine Testschnittstelle“) | bestanden; 9 Dateien, **225 Unit-Tests** (vorher 196; +29 in `tests/unit/providers.test.ts`) |
+| `npm audit` | 0 Schwachstellen |
+| `CI=true npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape --project=chromium-canvas-fallback --retries=0 --workers=3 --trace off` | **203/203 bestanden**, 0 Wiederholungen, 2,9 min |
+
+**Erster Gesamtlauf: 6 Fehlschläge, behoben.** (1) Ein Selektorfehler im HUD (`.menu-resume` traf die Schließen-Schaltfläche des neuen Dialogs; Menü-Tests rot) war ein Produktfehler und ist korrigiert (Selektoren über `data-testid`). (2) Zwei bestehende Tests (`Menü ist als modaler Dialog ausgezeichnet`, `Beenden entfernt alle eigenen globalen Listener …`) nahmen genau ein `.menu-panel` bzw. `.menu-overlay` an; sie wurden an die neue Struktur angepasst (Menü gezielt über `data-testid`; zwei Overlays: Menü und Dialog). Inhaltlich unverändert, keine Assertion gelockert.
+
+Abdeckung der Abnahmekriterien (Auftrag Abschnitt 5):
+1. Vorhanden/erreichbar: Unit (IDs, Position, Hindernisfreiheit, Flächensuche vom Spawn aus), E2E (zu Fuß vom Start zu Lehrkraft und Terminal, Minimap-Markierung per Pixelprobe).
+2. Reichweite: Unit (48 px, Grenzfälle ±0,5 px), E2E (außerhalb keine Taste, L öffnet nichts).
+3. Hindernisse: Unit (Zaun, synthetische Karte; Baum der Testkarte), E2E (Baum vor Terminal blockiert trotz Abstand < Reichweite, freie Seite funktioniert).
+4. Genau ein Dialog: Unit (eine Anfrage, zweiter Druck erzeugt keine), E2E (`[role=dialog]:visible` = 1, auch Touch).
+5. Annäherung allein: Unit (120 Schritte), E2E (1 s Spielzeit neben der Lehrkraft).
+6. Fahrzeug: Unit und E2E (im Fahrzeug nur „Aussteigen“/„Bremsen“, kein Dialog).
+7. Konkurrenz: Unit (näher gewinnt, unabhängig von Datenreihenfolge, Gleichstand Fahrzeug > Lehrkraft > Terminal > ID, blockierter Anbieter), E2E (Lehrkraft vs. Auto).
+8. Pause: Unit (Welt steht bis `takeInteraction`, auch mehrere Schritte je Bild über `FixedStepLoop`), E2E (`simSteps`, Position, Fahrzeuge unverändert, gedrückte Tasten ohne Wirkung).
+9. Nach dem Schließen: Unit (Sperre/Entsperren löscht Halte-Zustände, Autorepeat nach dem Schließen), E2E (Eingabe neutral, Steuerung funktioniert, gehaltenes L/D öffnet bzw. bewegt nichts).
+10. Touch und Tastatur: E2E `touch/providers-touch.spec.ts` (Tippen öffnet/schließt, Schaltfläche ≥ 44 × 44 CSS-px, Dialog im Viewport, Tippen hinter dem Dialog wirkungslos) und Tastatur (Fokus auf „Schließen“, Tab bleibt im Dialog, sichtbarer Fokusrahmen, `inert`, Enter/Esc).
+11. Keine Annahme: E2E (nur eine Schaltfläche „Schließen“, keine „annehmen“-Schaltfläche, Kennzeichnung „Vorschau“); Unit (Angebote nur `preview: true`, Validierung lehnt sonst ab; Kern hält keinen Missions-/XP-/Speicherzustand).
+12. Regression: alle bisherigen Tests (Chromium Desktop, iPad-Emulation, Canvas-Fallback) bestanden (siehe oben, 203/203).
+13. Build/CI: regulärer Build bestanden; CI-Workflows unverändert (neue Testdateien werden über `playwright.config.ts` den bestehenden Projekten zugeordnet, auch WebKit: `cross/providers` und `touch/*`).
+
+**Nicht ausgeführt:**
+- **WebKit-Projekt** lokal nicht ausgeführt (Browser hier nicht installiert); läuft in der GitHub-CI (noch nicht beobachtet).
+- **Physischer iPad-Test** (siehe Checkliste). WebKit-/Chromium-Emulation ist kein Ersatz.
+- **GitHub-CI** für diesen Stand: noch nicht beobachtet.
+- Gegenprobe (Mutation) der neuen Tests gegen fehlerhaften Code: nicht systematisch durchgeführt; ein Selektorfehler im HUD wurde allerdings von den bestehenden Menü-Tests aufgedeckt.
+- Unabhängiges Review (Codex): steht aus.
+
+**Bekannte Einschränkungen:** Anbieter sind nicht körperlich (die Spielfigur kann über sie laufen); Interaktion hängt am Mittelpunktabstand ≤ 48 px mit freier Strecke; im Gleichstand zählt ein fester Rang. Der Test „zu Fuß erreichbar“ nutzt Tastaturbewegung mit Zustandsabfragen; Fenster der Reichweite (ca. 0,4–0,7 s Spielzeit) sind in langsamen Läufen knapp, daher wird die Taste erst nach Sichtbarkeit der Aktion losgelassen.
+
+### Zusätzlich auf dem physischen iPad zu prüfen (P2.1)
+- [ ] Lehrkraft und Terminal sind gut auffindbar und im Spielbild unterscheidbar (Form und Farbe); Minimap-Markierungen (Raute/Dreieck) erkennbar.
+- [ ] Untere Aktionstaste erscheint mit „Sprechen“ bzw. „Öffnen“ in angemessener Reichweite; kein Öffnen durch bloße Annäherung; Reichweite (48 px) und Treffsicherheit beurteilen.
+- [ ] Dialog per Tippen öffnen und schließen: „Schließen“ gut treffbar (Daumen), Dialog nicht von Safe Areas verdeckt, Text lesbar; kein versehentliches Doppelöffnen/-schließen durch den Tipp, der den Dialog öffnet.
+- [ ] Während des Dialogs bewegt sich nichts; nach dem Schließen läuft die Steuerung ohne hängenden Joystick oder hängende Taste weiter (auch, wenn der Joystick beim Öffnen gehalten wurde).
+- [ ] Hardwaretastatur: L öffnet, Fokus liegt auf „Schließen“, Tab bleibt im Dialog, Enter/Esc schließen, gehaltenes L öffnet nicht erneut.
+- [ ] Neben einem geparkten Auto neben Lehrkraft/Terminal: Auswahl „nächstes Ziel“ ist nachvollziehbar.
+- [ ] Dialogtext als Vorschau verständlich; es wird keine Mission vorgetäuscht.
+
 ## Auf einem echten iPad zu prüfen (offen, TECH-01 / P1-H)
 Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumentieren.
 - [ ] Laden und Start im Safari-Querformat; Bildaufbau scharf (Retina; Canvas läuft aktuell mit 1× CSS-Auflösung → Schärfe beurteilen)
@@ -207,3 +253,22 @@ Ergänzt in Phase 1.1 (nur auf echtem Gerät prüfbar, nicht durch Emulation ers
 - [ ] **Renderer:** Safari nutzt WebGL (kein Canvas-Fallback) – Anzeige im Safari-Web-Inspector prüfen; Bildrate WebGL vs. Canvas notieren.
 - [ ] **Canvas-Auflösung (V10):** Schärfe auf Retina beurteilen; erst danach über Änderung entscheiden.
 - [ ] **Zurück-/Vorwärts-Cache und Neuladen:** Seite verlassen und per Zurück öffnen: Spiel startet sauber, keine doppelte Steuerung.
+
+## P2.1.1 – Korrekturrunde nach Codex-Review (03.12.2026, Version 0.3.1-prototype)
+Umgebung: Linux-Container, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`), Playwright 1.65.2. Die Ergebnisse zu 0.3.0 oben bleiben unverändert (historisch).
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm run check` (Typprüfung, Unit-Tests, Produktions-Build inkl. „keine Testschnittstelle“) | bestanden; 9 Dateien, **240 Unit-Tests** (vorher 225; +15 in `tests/unit/providers.test.ts`) |
+| `npm audit` | 0 Schwachstellen |
+| `CI=true npx playwright test --project=chromium-desktop --project=chromium-ipad-landscape --project=chromium-canvas-fallback --retries=0 --workers=3 --trace off` | **221/221 bestanden**, 0 Wiederholungen, 3,1 min (Produktions-Build über `prod.spec.ts` enthalten) |
+
+**Neue Tests:** Unit R02 (5: Codex-Konfiguration in beiden Reihenfolgen, Abstand, nicht erreichbares näheres Fahrzeug, Fahrzeug vs. Anbieter, Gleitkomma-Rauschen), R03 (2), R05 (9). Browser (`tests/e2e/cross/providers.spec.ts`): R01 (Enter nach Dialog mit Tab-Fokus, Escape, Fokusrückgabe und mehreren Wiederholungsimpulsen; Enter auf „Menü“; Leertaste), R03 (Kamera/Welt stehen), R04 (568 × 320 und 1180 × 820).
+
+**Gegenproben auf dem fehlerhaften Stand `b96403b`** (Quellcode von HUD, Kern, Schleife, Szene, CSS und Kartenvalidierung zurückgesetzt, neue Tests unverändert; nur das Feld `camera` der Testschnittstelle blieb): Unit: 12 neue Tests schlagen fehl (R05 ×8, R03 ×2, R02 ×2). Browser (`chromium-desktop`, 6 neue Tests): 4 schlagen fehl (R01 Enter nach Dialog, R01 Enter auf „Menü“, R03 Kamera, R04 568 × 320), 2 bestehen (R01 Leertaste: war nie fehlerhaft, dient als Regressionsschutz; R04 1180 × 820). Nach Wiederherstellung der Korrektur bestehen alle.
+
+**Nicht ausgeführt:**
+- **WebKit-Projekt** lokal (Download blockiert/Browser nicht installiert); muss in der GitHub-CI für den neuen Commit grün sein.
+- **Physisches iPad** (Hardwaretastatur, Safe Areas, Touch-Bedienung des Dialogs bei kleiner Höhe).
+- Gegenprobe zu R02 im Browser: R02 ist nur per Unit-Test abgesichert (Kartenreihenfolge ist im Browser nicht veränderbar).
+- Automatisierte Prüfung der Kamera erfasst Position der Kamera, nicht Pixel.

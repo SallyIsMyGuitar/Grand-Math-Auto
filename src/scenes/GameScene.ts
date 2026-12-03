@@ -4,7 +4,7 @@ import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import { Hud } from '../ui/hud';
-import { createPlayerGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
+import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 
 export class GameScene extends Phaser.Scene {
   private hud!: Hud;
@@ -51,6 +51,7 @@ export class GameScene extends Phaser.Scene {
     drawWorld(world, map);
     world.setDepth(0);
 
+    for (const p of this.core.providers) createProviderGraphic(this, p);
     for (const v of this.core.vehicles) this.vehicleGfx.set(v.id, createVehicleGraphic(this));
     this.playerGfx = createPlayerGraphic(this);
 
@@ -71,6 +72,12 @@ export class GameScene extends Phaser.Scene {
 
     this.hud = new Hud(this.hudRoot, this.core, this.input_, (p) => {
       this.paused = p;
+      // Die geglättete Kameranachführung läuft pro Bild weiter: bei Pausenbeginn direkt auf das Ziel setzen (kein Nachlauf).
+      if (p) {
+        const t = this.core.getCameraTarget();
+        this.cameraTarget.setPosition(t.x, t.y);
+        cam.centerOn(t.x, t.y);
+      }
     });
     this.syncGraphics();
 
@@ -111,6 +118,9 @@ export class GameScene extends Phaser.Scene {
     // Echte Frame-Zeit statt Phaser-Glättung; feste Simulationsschritte für Bildraten-Unabhängigkeit.
     if (this.tornDown) return;
     this.loop.update(time, this.paused);
+    // Bewusste Interaktion (untere Aktionstaste) öffnet den Dialog; die Welt steht ab sofort (zentrale Pause).
+    const interaction = this.core.takeInteraction();
+    if (interaction) this.hud.openDialog(interaction);
     this.syncGraphics();
     this.hud.update();
   }

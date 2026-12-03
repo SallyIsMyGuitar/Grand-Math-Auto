@@ -21,12 +21,19 @@ export interface E2eSnapshot {
   renderer: 'webgl' | 'canvas';
   /** Aktueller Eingabezustand der gemeinsamen Eingabe (Neutralität nach Resets prüfen). */
   input: { axisX: number; axisY: number; steer: number; action1Held: boolean; action2Held: boolean; locked: boolean };
+  /** Anbieter der Karte (Lehrkräfte/Terminals) und Ziel der unteren Aktionstaste. */
+  providers: { id: string; kind: string; x: number; y: number }[];
+  /** Offener Anbieterdialog (ID) oder null; Entdeckungen der laufenden Sitzung. */
+  dialogProviderId: string | null;
+  discoveredTeacherIds: string[];
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
   obstacleContacts: number;
   /** Extremwerte der Fahrzeugmittelpunkte (alle Fahrzeuge) über alle Schritte seit resetStats(). */
   extremes: { minX: number; maxX: number; minY: number; maxY: number };
+  /** Kameraposition (Scroll in Weltpixeln). */
+  camera: { x: number; y: number };
   /** Kartengröße und Randdicke zum Prüfen von Randkontakten. */
   map: { width: number; height: number; borderThickness: number };
 }
@@ -107,9 +114,13 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
           action2Held: input.isHeld('action2'),
           locked: input.isLocked,
         },
+        providers: core.providers.map((p) => ({ id: p.id, kind: p.kind, x: p.x, y: p.y })),
+        dialogProviderId: scene.hudRef?.openDialogProviderId ?? null,
+        discoveredTeacherIds: [...core.discoveredTeacherIds],
         pauseChanges,
         obstacleContacts: stats.contacts,
         extremes: { ...stats.extremes },
+        camera: { x: scene.cameras?.main?.scrollX ?? 0, y: scene.cameras?.main?.scrollY ?? 0 },
         map: {
           width: core.map.data.width,
           height: core.map.data.height,

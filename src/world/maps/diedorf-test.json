@@ -292,5 +292,35 @@
    "y": 900,
    "heading": -1.5707963267948966
   }
+ ],
+ "providers": [
+  {
+   "id": "lehrkraft-01",
+   "kind": "teacher",
+   "displayName": "Lehrkraft (Platzhalter)",
+   "x": 700,
+   "y": 505,
+   "greeting": "Hallo! Ich bin eine Platzhalter-Lehrkraft im technischen Prototyp. Später biete ich hier Mathe-Aufträge an.",
+   "offer": {
+    "id": "angebot-lehrkraft-01",
+    "title": "Vorschau: Auftrag der Lehrkraft",
+    "description": "Hier erscheint später ein Auftrag. Es gibt noch keine Aufgaben, und der Auftrag kann noch nicht angenommen werden.",
+    "preview": true
+   }
+  },
+  {
+   "id": "terminal-01",
+   "kind": "terminal",
+   "displayName": "Auftragsterminal",
+   "x": 1014,
+   "y": 532,
+   "greeting": "Auftragsterminal (Platzhalter). Hier werden später Aufträge angezeigt.",
+   "offer": {
+    "id": "angebot-terminal-01",
+    "title": "Vorschau: Auftrag am Terminal",
+    "description": "Hier erscheint später ein Auftrag. Es gibt noch keine Aufgaben, und der Auftrag kann noch nicht angenommen werden.",
+    "preview": true
+   }
+  }
  ]
 }

@@ -66,6 +66,31 @@ export class Minimap {
       ctx.stroke();
     }
 
+    // Anbieter: Form unterscheidet die Art (Lehrkraft = Raute, Terminal = Dreieck), Farbe nur zusätzlich.
+    ctx.lineWidth = Math.max(1, u / 4);
+    ctx.strokeStyle = '#23272b';
+    for (const pr of this.core.providers) {
+      const cx = pr.x * s;
+      const cy = pr.y * s;
+      const r = u * 1.5;
+      ctx.beginPath();
+      if (pr.kind === 'teacher') {
+        ctx.fillStyle = hex(COLORS.teacher);
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r, cy);
+      } else {
+        ctx.fillStyle = hex(COLORS.terminal);
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r, cy + r);
+        ctx.lineTo(cx - r, cy + r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
     const p = this.core.player;
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#23272b';

@@ -250,7 +250,7 @@ test.describe('Menü und Tastaturfokus (GMA-P1-08)', () => {
 
   test('Menü ist als modaler Dialog ausgezeichnet', async ({ page }) => {
     await openGame(page);
-    const attrs = await page.locator('.menu-panel').evaluate((el) => ({
+    const attrs = await page.locator('[data-testid="menu"] .menu-panel').evaluate((el) => ({
       role: el.getAttribute('role'),
       modal: el.getAttribute('aria-modal'),
       label: document.getElementById(el.getAttribute('aria-labelledby') ?? '')?.textContent,
@@ -343,7 +343,8 @@ test.describe('Lebenszyklus und Listener (GMA-P1-09)', () => {
       await expect.poll(async () => (await snap(page)).simSteps).toBeGreaterThan(0);
       expect(windowOnly(await listeners(page))).toEqual(first);
     }
-    await expect(page.locator('.menu-overlay')).toHaveCount(1);
+    // Menü und Anbieterdialog (GAME-03): je ein Overlay, nach Neustarts nie mehr.
+    await expect(page.locator('.menu-overlay')).toHaveCount(2);
     await expect(page.locator('#game canvas')).toHaveCount(1);
 
     // document:visibilitychange: Phaser 3.90 (VisibilityHandler) entfernt seinen eigenen Handler nie

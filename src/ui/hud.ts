@@ -1,4 +1,4 @@
-import type { ContextAction, GameCore } from '../game/core';
+import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
 import type { ActionId, InputState } from '../input/InputState';
 import { Minimap } from './minimap';
@@ -9,11 +9,15 @@ export class Hud {
   private readonly joystick: VirtualJoystick;
   private readonly buttons: Record<ActionId, { el: HTMLButtonElement; ctl: ActionButton }>;
   private readonly menu: HTMLElement;
-  private readonly menuPanel: HTMLElement;
+  private readonly dialog: HTMLElement;
+  private readonly dialogClose: HTMLButtonElement;
   private readonly resumeButton: HTMLButtonElement;
   private readonly menuButton: HTMLButtonElement;
   private lastActionsKey = '';
+  /** Pause = ein modales Overlay (Menü oder Anbieterdialog) ist offen. Ein gemeinsamer Mechanismus für beide. */
   private paused = false;
+  private activeOverlay: HTMLElement | null = null;
+  private dialogProviderId: string | null = null;
   private previousFocus: HTMLElement | null = null;
   private destroyed = false;
   private readonly cleanups: (() => void)[] = [];
@@ -44,6 +48,19 @@ export class Hud {
         <button type="button" class="action-button" data-testid="action2" data-slot="action2" tabindex="-1" hidden></button>
         <button type="button" class="action-button" data-testid="action1" data-slot="action1" tabindex="-1" hidden></button>
       </div>
+      <div class="menu-overlay dialog-overlay" data-testid="dialog" hidden>
+        <div class="menu-panel dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-greeting">
+          <p class="dialog-badge" data-testid="dialog-badge">Vorschau – noch keine Mission</p>
+          <h2 id="dialog-title" data-testid="dialog-title"></h2>
+          <p class="dialog-new" data-testid="dialog-discovery" hidden>Neu entdeckt!</p>
+          <p id="dialog-greeting" data-testid="dialog-greeting"></p>
+          <div class="dialog-offer">
+            <h3 data-testid="dialog-offer-title"></h3>
+            <p data-testid="dialog-offer-text"></p>
+          </div>
+          <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
+        </div>
+      </div>
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
@@ -67,43 +84,59 @@ export class Hud {
       action1: { el: b1, ctl: new ActionButton(b1, 'action1', input) },
       action2: { el: b2, ctl: new ActionButton(b2, 'action2', input) },
     };
-    this.menu = q('.menu-overlay');
+    this.menu = q('[data-testid="menu"]');
     this.menuButton = q<HTMLButtonElement>('.menu-button');
-    this.menuPanel = q('.menu-panel');
-    this.resumeButton = q<HTMLButtonElement>('.menu-resume');
+    this.dialog = q('[data-testid="dialog"]');
+    this.dialogClose = q<HTMLButtonElement>('[data-testid="dialog-close"]');
+    this.resumeButton = q<HTMLButtonElement>('[data-testid="menu-resume"]');
 
     this.listen(this.menuButton, 'click', () => this.setPaused(true));
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
+    this.listen(this.dialogClose, 'click', () => this.closeDialog());
+    // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
+    // Sonst würde nach dem Schließen eines Overlays die Schaltfläche mit zurückgegebenem Fokus ausgelöst (R01).
     this.listen(window, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
-      if (ke.code === 'Escape' && !ke.repeat) this.setPaused(!this.paused);
+      if (ke.repeat && (ke.code === 'Enter' || ke.code === 'NumpadEnter' || ke.code === 'Space') && ke.target instanceof Node && root.contains(ke.target)) {
+        ke.preventDefault();
+        ke.stopImmediatePropagation();
+      }
+    }, true);
+    this.listen(window, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.code === 'Escape' && !ke.repeat) {
+        if (this.dialogProviderId !== null) this.closeDialog();
+        else this.setPaused(!this.paused);
+      }
       else if (ke.code === 'Tab' && this.paused) this.trapTab(ke);
     });
     this.listen(window, 'resize', () => this.minimap.resize());
   }
 
-  private listen(target: EventTarget, type: string, handler: (e: Event) => void): void {
-    target.addEventListener(type, handler);
-    this.cleanups.push(() => target.removeEventListener(type, handler));
+  private listen(target: EventTarget, type: string, handler: (e: Event) => void, capture = false): void {
+    target.addEventListener(type, handler, capture);
+    this.cleanups.push(() => target.removeEventListener(type, handler, capture));
   }
 
   /** Tab/Shift+Tab bleiben im geöffneten Dialog (Fokusfalle). */
   private trapTab(e: KeyboardEvent): void {
-    const focusables = [...this.menuPanel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+    const panel = this.activeOverlay;
+    if (!panel) return;
+    const focusables = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
     if (!first || !last) return void e.preventDefault();
     const active = document.activeElement;
-    if (!this.menuPanel.contains(active) || (e.shiftKey && active === first) || (!e.shiftKey && active === last)) {
+    if (!panel.contains(active) || (e.shiftKey && active === first) || (!e.shiftKey && active === last)) {
       e.preventDefault();
       (e.shiftKey ? last : first).focus();
     }
   }
 
-  /** Hintergrund (HUD-Elemente außer dem Menü) für Tastatur, Zeiger und Screenreader sperren. */
+  /** Hintergrund (HUD-Elemente außer dem offenen Overlay) für Tastatur, Zeiger und Screenreader sperren. */
   private setBackgroundInert(inert: boolean): void {
     for (const child of Array.from(this.root.children)) {
-      if (child !== this.menu) (child as HTMLElement).inert = inert;
+      (child as HTMLElement).inert = inert && child !== this.activeOverlay;
     }
   }
 
@@ -111,25 +144,66 @@ export class Hud {
     return this.paused;
   }
 
+  /** Menü öffnen/schließen. Schließt auch einen offenen Anbieterdialog. */
   setPaused(paused: boolean): void {
     if (this.paused === paused) return;
-    this.paused = paused;
+    if (paused) this.openOverlay(this.menu, this.resumeButton);
+    else this.closeOverlay();
+  }
+
+  /** Anbieterdialog (Lehrkraft/Terminal) öffnen; pausiert wie das Menü. Nur aus dem laufenden Spiel. */
+  openDialog(request: InteractionRequest): void {
+    if (this.paused) return;
+    const { provider, firstDiscovery } = request;
+    const set = (id: string, text: string): void => {
+      this.dialog.querySelector(`[data-testid="${id}"]`)!.textContent = text;
+    };
+    set('dialog-title', provider.displayName);
+    set('dialog-greeting', provider.greeting);
+    set('dialog-offer-title', provider.offer.title);
+    set('dialog-offer-text', provider.offer.description);
+    this.dialog.querySelector<HTMLElement>('[data-testid="dialog-discovery"]')!.hidden = !firstDiscovery;
+    this.dialogProviderId = provider.id;
+    this.openOverlay(this.dialog, this.dialogClose);
+  }
+
+  closeDialog(): void {
+    if (this.dialogProviderId !== null) this.closeOverlay();
+  }
+
+  /** ID des Anbieters, dessen Dialog offen ist (sonst null). */
+  get openDialogProviderId(): string | null {
+    return this.dialogProviderId;
+  }
+
+  private openOverlay(overlay: HTMLElement, focusTarget: HTMLElement): void {
+    this.paused = true;
     // Gesperrt + zurückgesetzt: Pause nimmt Tastatur, Touch und vorgemerkte Aktionen weg (in beide Richtungen).
-    this.input.setLocked(paused);
+    this.input.setLocked(true);
     // Fokus merken, bevor der Hintergrund gesperrt wird (inert entzieht dem Element den Fokus).
     const active = document.activeElement;
-    if (paused) this.previousFocus = active instanceof HTMLElement && active !== document.body ? active : null;
-    this.menu.hidden = !paused;
-    this.setBackgroundInert(paused);
-    if (paused) {
-      this.resumeButton.focus({ preventScroll: true });
-    } else {
-      const back = this.previousFocus;
-      this.previousFocus = null;
-      if (back?.isConnected && !back.hidden) back.focus({ preventScroll: true });
-      else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    }
-    this.onPauseChange(paused);
+    this.previousFocus = active instanceof HTMLElement && active !== document.body ? active : null;
+    this.activeOverlay = overlay;
+    overlay.hidden = false;
+    this.setBackgroundInert(true);
+    focusTarget.focus({ preventScroll: true });
+    this.onPauseChange(true);
+  }
+
+  private closeOverlay(): void {
+    const overlay = this.activeOverlay;
+    this.paused = false;
+    // Entsperren setzt erneut zurück: nichts, was während des Overlays gehalten wurde, wirkt danach weiter.
+    this.input.setLocked(false);
+    if (overlay) overlay.hidden = true;
+    this.activeOverlay = null;
+    this.dialogProviderId = null;
+    this.setBackgroundInert(false);
+    const back = this.previousFocus;
+    this.previousFocus = null;
+    if (back?.isConnected && !back.hidden) back.focus({ preventScroll: true });
+    else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    this.onPauseChange(false);
   }
 
   /** Alle Eingabequellen (Tastatur, Joystick, Tasten, Flanken) zurücksetzen: Fokusverlust, Tab-Wechsel. */

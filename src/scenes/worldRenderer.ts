@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, PLAYER } from '../config';
 import { CAR } from '../entities/vehicle';
-import type { MapData } from '../world/types';
+import type { MapData, Provider } from '../world/types';
 
 /** Zeichnet die statische Testkarte programmgesteuert (Platzhaltergrafik, einfache Flächen). */
 export function drawWorld(g: Phaser.GameObjects.Graphics, map: MapData): void {
@@ -91,5 +91,41 @@ export function createVehicleGraphic(scene: Phaser.Scene): Phaser.GameObjects.Gr
   g.fillStyle(COLORS.glass, 1);
   g.fillRect(5, -w / 2 + 3, 6, w - 6);
   g.setDepth(5);
+  return g;
+}
+
+/**
+ * Platzhaltergrafik eines Anbieters (programmgesteuert, keine Fremdassets, keine reale Person).
+ * Lehrkraft: goldene Figur mit Buch; Terminal: blauer Kasten mit Bildschirm. Unterscheidung über Form und Farbe.
+ */
+export function createProviderGraphic(scene: Phaser.Scene, provider: Provider): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  const dark = COLORS.playerOutline;
+  if (provider.kind === 'teacher') {
+    g.lineStyle(2, COLORS.teacher, 0.5);
+    g.strokeCircle(0, 0, 15); // dezenter Ring: hier gibt es etwas zu tun
+    g.fillStyle(COLORS.teacher, 1);
+    g.fillCircle(0, 0, 9);
+    g.lineStyle(2, dark, 1);
+    g.strokeCircle(0, 0, 9);
+    g.fillStyle(dark, 1);
+    g.fillRect(-4, -5, 8, 10); // Buch
+    g.fillStyle(0xffffff, 1);
+    g.fillRect(-2, -3, 4, 6);
+  } else {
+    g.lineStyle(2, COLORS.terminal, 0.5);
+    g.strokeRect(-17, -17, 34, 34);
+    g.fillStyle(COLORS.terminal, 1);
+    g.fillRect(-9, -11, 18, 22);
+    g.lineStyle(2, dark, 1);
+    g.strokeRect(-9, -11, 18, 22);
+    g.fillStyle(0xe8f4fb, 1);
+    g.fillRect(-6, -8, 12, 9); // Bildschirm
+    g.fillStyle(dark, 1);
+    g.fillRect(-6, 4, 4, 3);
+    g.fillRect(2, 4, 4, 3);
+  }
+  g.setPosition(provider.x, provider.y);
+  g.setDepth(4);
   return g;
 }

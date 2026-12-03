@@ -1,5 +1,5 @@
 # Aufgabenregister
-Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert (Phase 1.3 siehe unten); Review-Befunde in Phase 1.1 nachgebessert und zur unabhängigen Nachprüfung bereit (nicht freigegeben); keine Aufgabe ist „fertig“, solange unabhängiges Review und echter iPad-Test fehlen. IDs und Zuordnungen sind Vorschläge.
+Status: Stand 03.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0.2.5-prototype nach physischem iPad-Praxistest, Phase 2 freigegeben; Details und Reviewstatus im Abschnitt „Phase-1-Abnahme und Reviewstatus“). Phase 2 läuft mit P2.1 / GAME-03 (Codex-Review: CHANGES REQUESTED; Korrekturrunde P2.1.1 umgesetzt, gezielte Nachprüfung und iPad-Test offen). Die unabhängige Nachprüfung von P1.5.1 ist seit dem Review von PR #4 erfolgreich abgeschlossen (APPROVED). Die Statusangaben in den Abschnitten Phase 1.1–1.5 sind historisch und beschreiben den Stand zum jeweiligen Zeitpunkt. IDs und Zuordnungen sind Vorschläge.
 
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
@@ -9,10 +9,10 @@ Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert (Phase
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben |
 | EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle |
 | EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe |
-| TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert |
-| GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **bereit für Review** (Unit- und Chromium-E2E-Tests bestanden) |
-| GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **bereit für Review; echter iPad-Test offen** (Checkliste in TESTING.md) |
-| GAME-03 | NPC und Terminal | GAME-01 | Interaktionen, keine ungewollte Missionsannahme |
+| TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert — **offen**: Der Praxistest hat stattgefunden, Gerät, iPadOS- und Safari-Version sind in den Projektdokumenten aber nicht erfasst |
+| GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
+| GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
+| GAME-03 | NPC und Terminal | GAME-01 | Interaktionen, keine ungewollte Missionsannahme — **P2.1 implementiert; Codex-Review: CHANGES REQUESTED (R01–R05); P2.1.1 umgesetzt, gezielte Nachprüfung durch Codex und physischer iPad-Test offen** (siehe Abschnitt „Phase 2 – P2.1“) |
 | GAME-04 | Missionen und Aufgabenoverlay | GAME-03, EDU-04 | Zustände, Pause, Hilfe, Skip, Abschluss getestet |
 | GAME-05 | XP, Buch, Speicherung | GAME-04 | Schwellen freigegeben, Export/Import/Reset getestet |
 | ART-01 | Assetstil und Platzhalter | GAME-01 | Einheitlicher Stil, Herkunft dokumentiert — Prototyp nutzt nur programmgesteuerte Platzhalter (keine Fremd-Assets); Stilabnahme offen |
@@ -22,6 +22,7 @@ Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert (Phase
 | WORLD-03 | Gersthofen | WORLD-02 | Geprüfte Abdeckung 8 I/II/III |
 | WORLD-04 | Augsburg | WORLD-03 | Geprüfte Abdeckung 9 I/II/III und Wahrzeichen |
 | REL-01 | Gesamtprüfung und Veröffentlichung | WORLD-04, ART-02 | Alle Releasegates erfüllt |
+| EXT-01 | Rückwärtsfahren | GAME-02 | **Offener technischer Erweiterungspunkt** für eine spätere Entwicklungsaufgabe; kein Abnahmeblocker von Phase 1, **nicht Teil von P2.1**; Fahrzeugsteuerung bleibt unverändert (siehe DECISIONS.md O11) |
 
 Vor Implementierung jeder Aufgabe konkrete Akzeptanzkriterien und Verantwortliche ergänzen. Offene Designentscheidungen siehe DECISIONS.md. Kein Status „fertig“ ohne Definition of Done.
 
@@ -37,7 +38,7 @@ Umfang: A Projektgrundlage, B Testwelt, C Spielfigur, D Steuerung, E Fahrzeug, F
 | P1-E | Testfahrzeug (Ein-/Aussteigen, Gas, Bremse, Lenken, harmlose Kollisionen) | umgesetzt, Review offen |
 | P1-F | HUD: Weltname, Minimap, Menü, Joystick, Aktionstasten | umgesetzt, Review offen |
 | P1-G | Automatisierte Tests | umgesetzt (Chromium); WebKit/echtes iPad nicht ausgeführt |
-| P1-H | Echter iPad-Test (TECH-01) | **offen** |
+| P1-H | Echter iPad-Test (TECH-01) | **durchgeführt und abgenommen** (Game Director, 03.12.2026, Version 0.2.5-prototype); Geräteprofil nicht erfasst (TECH-01 offen) |
 
 ## Phase 1.1 – Nachbesserung nach Code-Review (Codex, geprüfter Commit 9c155dd)
 Alle Befunde: **implementiert, bereit zur unabhängigen Nachprüfung – NICHT unabhängig freigegeben.** Testergebnisse: Unit 106/106, Playwright 126/126 (Chromium regulär, iPad-Emulation, Canvas-Fallback), Details und Umgebung in TESTING.md. WebKit und echtes iPad: nicht ausgeführt.
@@ -107,3 +108,49 @@ Aufgabe 4: Pull Request siehe Abschlussbericht. Kein Merge, kein Deployment. Nic
 | R04 | P2 | Beim Einsteigen gehaltenes P sperrt das Gas bis zum vollständigen Loslassen. Eine Freigabe zwischen Simulationsschritten zählt ebenfalls (T34). | src/game/{core,loop}.ts, src/input/InputState.ts | unit core, loop (Autorepeat, mehrere Quellen, Reset, Pause, schnelle Freigabe); e2e game |
 | R05 | P2 | Geschwindigkeit und Touch bei angehaltener Simulation setzen, Zustand im ersten Schritt erfassen und Pause sowie Fortsetzung bis zum Stillstand mit weiter aufliegendem Finger prüfen | src/testing/e2eApi.ts, tests/e2e/helpers.ts, tests/e2e/chromium/touch-cdp.spec.ts | Wiederholungen ohne Retry, siehe TESTING.md |
 | Rand | – | Randtests prüfen wieder die tatsächliche Positionsänderung (Rand und Ecke, T35) | tests/e2e/chromium/game.spec.ts | e2e game |
+
+
+## Phase-1-Abnahme und Reviewstatus (Stand 03.12.2026)
+**Abnahme:** Der Game Director hat Version `0.2.5-prototype` am 03.12.2026 nach dem physischen iPad-Praxistest ausdrücklich abgenommen und Phase 2 freigegeben. Die Abnahme beruht auf dem Praxistest des Game Directors; ein schriftlicher Prüfbericht liegt dem Repository nicht bei. Rückwärtsfahren ist ein offener technischer Erweiterungspunkt (EXT-01) und kein Abnahmeblocker.
+
+**Abgleich des dokumentierten Reviewstatus mit den tatsächlich vorliegenden Prüfergebnissen** (geprüft am 03.12.2026 über die GitHub-API des Repositories und die Projektdokumente):
+
+| Gegenstand | Dokumentierter Stand (vor diesem Abgleich) | Tatsächlich vorliegend |
+|---|---|---|
+| Codex-Review PR #3, Commit `889996d` | CHANGES REQUESTED (1 × P1, 4 × P2), nur in TASKS/DECISIONS beschrieben | Befund und Ergebnis sind nur in diesen Dokumenten festgehalten; an PR #3 selbst sind über die API weder Reviews noch Kommentare abrufbar (0). Befund nicht unabhängig nachprüfbar, aber alle fünf Korrekturen (R01–R05) sind umgesetzt (`04f1890`, `9cdd066`, `7f87b22`). |
+| Codex-Nachprüfung der Korrekturen P1.5.1 | „Nachprüfung durch Codex steht aus“ | **Nicht vorhanden/nicht belegt.** Es gibt keine dokumentierte Codex-Nachprüfung der Commits `04f1890`–`7f87b22`. Dieser Punkt bleibt offen und wird nicht durch die Abnahme des Game Directors ersetzt oder als „reviewt“ ausgewiesen. |
+| GitHub-CI inkl. WebKit für die Korrekturen | „ausstehend“ | **Vorhanden:** CI-Läufe zu `04f1890`, `9cdd066` und `7f87b22` (Pull Request) sowie `e71e808` (Merge-Commit auf `main`): alle Jobs grün (Typprüfung/Unit/Build, Audit, Chromium, Canvas-Fallback, **WebKit**). Der erste Lauf zu `889996d` war rot (Chromium); er wurde durch die Korrekturen behoben. |
+| Pages-Workflow (Gate) | „nie auf GitHub ausgeführt“ | **Gelaufen:** Workflow „GitHub Pages (manuell)“ zu `e71e808` erfolgreich, Gate-Job grün. Damit ist das Gate erstmals real beobachtet. Die Repository-Einstellungen (Environment, Branch-Schutz) bleiben unverifiziert (TESTING.md). |
+| Physischer iPad-Test | offen | **Durchgeführt** (Game Director), Version 0.2.5-prototype abgenommen. Geräteprofil nicht dokumentiert (TECH-01). |
+| Unabhängiges Review (AGENTS.md Nr. 4) | – | Für Phase 1 insgesamt: Codex-Befunde zu `9c155dd` (Phase 1.1–1.4) und `889996d` (1.5) sind laut Dokumentation bearbeitet; die jeweils letzte Nachprüfung (1.5.1) fehlt. **Empfehlung:** Codex-Nachprüfung zusammen mit dem Review von P2.1 nachholen. |
+
+**Nachtrag P2.1.1 (Stand 03.12.2026) – unabhängige Nachprüfung von P1.5.1 abgeschlossen:** Der Reviewabgleich oben ist historisch und bleibt unverändert. Inzwischen liegt die Nachprüfung vor: Codex hat am Commit `b96403b10767d4d7bba96d284fcc1bdc99e00add` (PR #4, [Review 6179952333](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/pull/4#pullrequestreview-6179952333), Teil B) die Korrekturen von P1.5.1 **APPROVED**: alle vereinbarten Prüfungen R01–R05 sowie die Kartenrand-Regressionen bestanden. Der technische GitHub-Reviewstatus lautet COMMENTED, weil ein eigener PR nicht mit „Approve“ bewertet werden kann. Damit ist die zuvor offene Codex-Nachprüfung (Zeile „Codex-Nachprüfung der Korrekturen P1.5.1“) erfolgreich geschlossen; Phase 1 ist vom Game Director abgenommen und unabhängig nachgeprüft. **TECH-01 bleibt offen**, bis das tatsächliche iPad-Geräteprofil dokumentiert ist.
+
+## Phase 2 – P2.1 / GAME-03: Erste Lehrkraft und erstes Auftragsterminal
+**Implementiert und lokal geprüft – NICHT abgenommen. Codex-Review zu `b96403b` (0.3.0-prototype): CHANGES REQUESTED; Korrekturen siehe P2.1.1 unten (Version `0.3.1-prototype`). Offen: gezielte Nachprüfung durch Codex, GitHub-CI inkl. WebKit für den neuen Commit, physischer iPad-Test durch den Game Director.** Version `0.3.0-prototype` im geprüften Commit. Ausgangscommit: `e71e808` (`main`).
+
+Akzeptanzkriterien (Auftrag): Lehrkraft und Terminal vorhanden und erreichbar; Interaktion nur in Reichweite und nicht durch Hindernisse; nur bewusst (untere Taste L: „Sprechen“/„Öffnen“); nicht im Fahrzeug; deterministische Auswahl bei Konkurrenz; Welt pausiert im Dialog; Schließen ohne hängende Eingaben; Touch und Tastatur; keine Missionsannahme; Regressionstests und Build unverändert grün.
+
+| ID | Teilaufgabe | Status |
+|---|---|---|
+| P2.1-A | Lehrkraft `lehrkraft-01` (datengetrieben in der Kartendatei, Platzhalterfigur, Entdeckung nur in der Sitzung) | umgesetzt, Review offen |
+| P2.1-B | Auftragsterminal `terminal-01` (datengetrieben, Minimap-Markierung, eigene Form und Farbe) | umgesetzt, Review offen |
+| P2.1-C | Steuerung: kontextabhängige untere Taste L („Sprechen“/„Öffnen“), Reichweite, Sichtlinie, nicht im Fahrzeug, deterministische Auswahl | umgesetzt, Review offen |
+| P2.1-D | Dialogfenster (HTML/CSS, gemeinsame Pause, Fokusführung, Touch/Tastatur, Schließen ohne hängende Eingaben) | umgesetzt, Review offen |
+| P2.1-E | Missionsvorbereitung: Angebotsvorschau (`preview: true`) je Anbieter, keine Annahme | umgesetzt, Review offen |
+| P2.1-F | Tests (Unit, Browser) und Dokumentation | umgesetzt; WebKit lokal nicht ausgeführt, iPad offen |
+
+Entscheidungen: DECISIONS.md T36–T40. Nicht enthalten (Auftrag): Mathematikaufgaben, Annahme/Zustandsautomat, XP/Ränge, Speicherung, Buch, Sound, finale Assets.
+
+### P2.1.1 – Korrekturen nach Codex-Review von PR #4 (Commit `b96403b`, A: CHANGES REQUESTED, B: APPROVED)
+**Umgesetzt und lokal geprüft – NICHT abgenommen. Offen: gezielte Nachprüfung durch Codex, GitHub-CI inkl. WebKit für den neuen Commit, physischer iPad-Test.** Version `0.3.1-prototype`. Keine Funktionserweiterung; Entscheidungen: DECISIONS.md T41.
+
+| ID | Prio | Befund → Korrektur | Dateien | Tests |
+|---|---|---|---|---|
+| R01 | P2 | Gehaltenes Enter öffnete nach dem Schließen des Anbieterdialogs über die Wiederholungsimpulse das Pausenmenü → Wiederholungsimpulse von Enter/Leertaste aktivieren keine HUD-Schaltfläche (ereignisbasiert, kein Debouncing) | src/ui/hud.ts | e2e cross/providers.spec.ts „P2.1.1 R01“ (3: Enter nach Dialog mit Tab-Fokus und Fokusrückgabe, Enter auf „Menü“, Leertaste); Gegenprobe auf `b96403b`: Enter-Tests schlagen fehl |
+| R02 | P2 | Vorauswahl in `nearbyVehicle()` → eine Kandidatenliste für Beschriftung und Auslösung (Abstand, Rang, ID), unabhängig von der Kartenreihenfolge | src/game/core.ts | unit providers.test.ts „R02“ (5, inkl. Codex-Konfiguration in beiden Reihenfolgen); Gegenprobe auf `b96403b`: schlägt fehl |
+| R03 | P3 | Zähler bis 6 statt 1 Schritt; Kameranachlauf → Schleife bricht nach auslösendem Schritt ab und verwirft die Restzeit; Kamera wird bei Pausenbeginn auf das Ziel gesetzt | src/game/loop.ts, src/game/core.ts, src/scenes/GameScene.ts, src/testing/e2eApi.ts | unit providers.test.ts (2); e2e „P2.1.1 R03“ (Kamera/Welt stehen); Gegenprobe: schlagen fehl |
+| R04 | P3 | Dialog bei 568 × 320 abgeschnitten → Overlay scrollt (`overflow-y: auto`, `margin: auto`, Safe Areas, kompaktere Abstände bei Höhe ≤ 420 px) | src/ui/styles.css | e2e „P2.1.1 R04“ (568 × 320 und 1180 × 820); Gegenprobe: 568 × 320 schlägt fehl |
+| R05 | P3 | Whitespace-Pflichttexte akzeptiert → `isStr` prüft nach `trim()` | src/world/worldMap.ts | unit providers.test.ts „R05“ (9); Gegenprobe: schlagen fehl |
+
+Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abnahme und Reviewstatus“ und DECISIONS.md D21. Grenzen eingehalten: kein Rückwärtsfahren (EXT-01), keine Mathematik, Missionen, XP, Speicherung, neue Anbieter oder Abhängigkeiten.
