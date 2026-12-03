@@ -1,0 +1,121 @@
+export type ActionId = 'action1' | 'action2';
+export const ACTION_IDS: readonly ActionId[] = ['action1', 'action2'];
+/**
+ * Einmalige Aktionen: nur hier werden Flanken vorgemerkt und per consumePressed() konsumiert.
+ * Alle anderen Aktionen (action2 = Handbremse) sind kontinuierlich und werden ausschließlich über isHeld() gelesen;
+ * für sie wird keine Flanke gespeichert (sonst wüchse der Bestand je Berührungssequenz ungenutzt an).
+ */
+export const EDGE_ACTIONS: readonly ActionId[] = ['action1'];
+
+export interface Axis {
+  x: number;
+  y: number;
+}
+
+/** Eine Eingabequelle mit eigenem Zustand (Tastatur, Joystick, Aktionstaste, …). */
+export interface ResettableSource {
+  /** Verwirft allen internen Zustand (gehaltene Tasten, aktive Finger) und meldet Neutralzustand. */
+  reset(): void;
+}
+
+/**
+ * Gemeinsame Eingabeabstraktion für Tastatur und Touch (und künftige Quellen).
+ * Quellen schreiben nur hierher; das Spiel liest nur von hier.
+ *
+ * Achse: x > 0 rechts, y > 0 unten (Bildschirmkoordinaten), Länge ≤ 1.
+ * Zu Fuß: Bewegungsrichtung. Im Fahrzeug: y < 0 Gas, y > 0 Bremse/Rückwärts, x Lenkung.
+ */
+export class InputState {
+  private readonly axes = new Map<string, Axis>();
+  private readonly held = new Map<ActionId, Set<string>>();
+  /** Vorgemerkte, noch nicht konsumierte Aktionsflanken je Aktion und Quelle (für gezieltes Verwerfen). */
+  private readonly pressed = new Map<ActionId, Set<string>>();
+  private readonly sources = new Set<ResettableSource>();
+  private locked = false;
+
+  constructor() {
+    for (const id of ACTION_IDS) {
+      this.held.set(id, new Set());
+      if (EDGE_ACTIONS.includes(id)) this.pressed.set(id, new Set());
+    }
+  }
+
+  /** Meldet eine Quelle an, damit reset() auch ihren internen Zustand verwirft. Gibt die Abmeldung zurück. */
+  registerSource(source: ResettableSource): () => void {
+    this.sources.add(source);
+    return () => void this.sources.delete(source);
+  }
+
+  /** Gesperrt (Pause/Menü): neue Eingaben werden ignoriert. Jeder Wechsel setzt alles zurück. */
+  setLocked(locked: boolean): void {
+    this.locked = locked;
+    this.reset();
+  }
+
+  get isLocked(): boolean {
+    return this.locked;
+  }
+
+  setAxis(source: string, x: number, y: number): void {
+    if (this.locked && (x !== 0 || y !== 0)) return;
+    if (x === 0 && y === 0) this.axes.delete(source);
+    else this.axes.set(source, { x, y });
+  }
+
+  setAction(source: string, action: ActionId, down: boolean): void {
+    const sources = this.held.get(action);
+    if (!sources || (this.locked && down)) return;
+    if (down) {
+      if (!sources.has(source)) this.pressed.get(action)?.add(source);
+      sources.add(source);
+    } else {
+      sources.delete(source);
+    }
+  }
+
+  /**
+   * Abgebrochene Eingabe (z. B. pointercancel): lässt die Aktion los UND verwirft die noch nicht
+   * konsumierte Flanke genau dieser Quelle. Flanken anderer Quellen bleiben erhalten.
+   */
+  cancelAction(source: string, action: ActionId): void {
+    this.held.get(action)?.delete(source);
+    this.pressed.get(action)?.delete(source);
+  }
+
+  /** Summe aller Quellen, auf Länge 1 begrenzt. */
+  getAxis(): Axis {
+    let x = 0;
+    let y = 0;
+    for (const a of this.axes.values()) {
+      x += a.x;
+      y += a.y;
+    }
+    const len = Math.hypot(x, y);
+    if (len > 1) return { x: x / len, y: y / len };
+    return { x, y };
+  }
+
+  isHeld(action: ActionId): boolean {
+    return (this.held.get(action)?.size ?? 0) > 0;
+  }
+
+  /** Liefert true genau einmal pro Tastendruck (auch bei Tipp zwischen zwei Frames). Nur für EDGE_ACTIONS; sonst immer false. */
+  consumePressed(action: ActionId): boolean {
+    const sources = this.pressed.get(action);
+    if (!sources || sources.size === 0) return false;
+    sources.clear();
+    return true;
+  }
+
+  /**
+   * Einziger Reset-Pfad (Fokusverlust, Tab-Wechsel, Menü, Pause): leert den gemeinsamen Zustand
+   * inklusive vorgemerkter Aktionsflanken und lässt alle angemeldeten Quellen ihren eigenen
+   * Zustand verwerfen. Ein späteres keyup/pointerup ist dafür nicht nötig.
+   */
+  reset(): void {
+    for (const source of this.sources) source.reset();
+    this.axes.clear();
+    for (const s of this.held.values()) s.clear();
+    for (const s of this.pressed.values()) s.clear();
+  }
+}

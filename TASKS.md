@@ -1,21 +1,21 @@
 # Aufgabenregister
-Status: Konzeptbaseline erstellt; Implementierung nicht begonnen. IDs und Zuordnungen sind Vorschläge. Alle folgenden Aufgaben offen.
+Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert (Phase 1.3 siehe unten); Review-Befunde in Phase 1.1 nachgebessert und zur unabhängigen Nachprüfung bereit (nicht freigegeben); keine Aufgabe ist „fertig“, solange unabhängiges Review und echter iPad-Test fehlen. IDs und Zuordnungen sind Vorschläge.
 
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
 | SET-01 | GitHub-Repository und Branchprozess | Freigabe | Dokumente eingecheckt, main geschützt soweit verfügbar |
-| SET-02 | Stack und CI einrichten | SET-01 | Lockfile, Typprüfung, Tests und Build reproduzierbar |
+| SET-02 | Stack und CI einrichten | SET-01 | Lockfile, Typprüfung, Tests und Build reproduzierbar — **bereit für Review** (lokal ausgeführt; GitHub-Actions-Lauf noch nicht beobachtet) |
 | EDU-01 | Offizielle Quellen abrufen und prüfen | keine | Alle Profile und Zeichenkatalog verifiziert oder Blocker dokumentiert |
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben |
 | EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle |
 | EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe |
 | TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert |
-| GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren |
-| GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen |
+| GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **bereit für Review** (Unit- und Chromium-E2E-Tests bestanden) |
+| GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **bereit für Review; echter iPad-Test offen** (Checkliste in TESTING.md) |
 | GAME-03 | NPC und Terminal | GAME-01 | Interaktionen, keine ungewollte Missionsannahme |
 | GAME-04 | Missionen und Aufgabenoverlay | GAME-03, EDU-04 | Zustände, Pause, Hilfe, Skip, Abschluss getestet |
 | GAME-05 | XP, Buch, Speicherung | GAME-04 | Schwellen freigegeben, Export/Import/Reset getestet |
-| ART-01 | Assetstil und Platzhalter | GAME-01 | Einheitlicher Stil, Herkunft dokumentiert |
+| ART-01 | Assetstil und Platzhalter | GAME-01 | Einheitlicher Stil, Herkunft dokumentiert — Prototyp nutzt nur programmgesteuerte Platzhalter (keine Fremd-Assets); Stilabnahme offen |
 | ART-02 | Einwilligungen, Titelbild, Logo, Rechte | Freigabe | Nur freigegebene Assets, Namensprüfung |
 | WORLD-01 | Diedorf vervollständigen | GAME-05, EDU-02 | Vollständige geprüfte Abdeckung 5/6 |
 | WORLD-02 | Friedberg | WORLD-01 | Geprüfte Abdeckung 7 I/II/III |
@@ -24,3 +24,67 @@ Status: Konzeptbaseline erstellt; Implementierung nicht begonnen. IDs und Zuordn
 | REL-01 | Gesamtprüfung und Veröffentlichung | WORLD-04, ART-02 | Alle Releasegates erfüllt |
 
 Vor Implementierung jeder Aufgabe konkrete Akzeptanzkriterien und Verantwortliche ergänzen. Offene Designentscheidungen siehe DECISIONS.md. Kein Status „fertig“ ohne Definition of Done.
+
+## Phase 1 – Arbeitsumfang (Auftrag vom 03.12.2026)
+Umfang: A Projektgrundlage, B Testwelt, C Spielfigur, D Steuerung, E Fahrzeug, F minimale UI, G Tests. Nicht enthalten: siehe Auftrag Abschnitt 7 (keine Mathematik, Missionen, XP, Speicherstand, Sound, finale Assets).
+
+| ID | Teilaufgabe | Status |
+|---|---|---|
+| P1-A | Vite/TypeScript-strict/Phaser, Ordnerstruktur, Builds, Vitest, Playwright, CI, Pages-Workflow (manuell) | umgesetzt, Review offen |
+| P1-B | Testkarte (Straßen, Gehwege, Grün, Gebäude, Begrenzung, Kollision) | umgesetzt, Review offen |
+| P1-C | Spielfigur, Kollision, senkrechte Vogelperspektive, Folgekamera, fester Zoom | umgesetzt, Review offen |
+| P1-D | Eingabeabstraktion, Joystick, zwei Aktionstasten, WASD/Pfeile, E/F | umgesetzt, Review offen; echtes iPad ungetestet |
+| P1-E | Testfahrzeug (Ein-/Aussteigen, Gas, Bremse, Lenken, harmlose Kollisionen) | umgesetzt, Review offen |
+| P1-F | HUD: Weltname, Minimap, Menü, Joystick, Aktionstasten | umgesetzt, Review offen |
+| P1-G | Automatisierte Tests | umgesetzt (Chromium); WebKit/echtes iPad nicht ausgeführt |
+| P1-H | Echter iPad-Test (TECH-01) | **offen** |
+
+## Phase 1.1 – Nachbesserung nach Code-Review (Codex, geprüfter Commit 9c155dd)
+Alle Befunde: **implementiert, bereit zur unabhängigen Nachprüfung – NICHT unabhängig freigegeben.** Testergebnisse: Unit 106/106, Playwright 126/126 (Chromium regulär, iPad-Emulation, Canvas-Fallback), Details und Umgebung in TESTING.md. WebKit und echtes iPad: nicht ausgeführt.
+
+| Review-ID | Prio | Implementierte Lösung | Geänderte Dateien | Regressionstests | Ergebnis | Verbleibende Einschränkungen |
+|---|---|---|---|---|---|---|
+| GMA-P1-01 | P1 | `InputState.reset()` + `registerSource()` + `setLocked()`; Reset bei blur und visibilitychange (beide Richtungen); Pause sperrt Eingaben | src/input/InputState.ts, keyboard.ts, touch.ts, src/ui/hud.ts, src/scenes/GameScene.ts | tests/unit/input.test.ts (Reset-Block, 10 Tests); e2e cross/app.spec.ts „Eingabe-Reset“ (5), chromium/touch-cdp.spec.ts | bestanden; Mutation (Quellen-Reset entfernt) wird erkannt | Weiter gehaltene Taste wirkt nach Reset erst nach erneutem Drücken (gewollt); reale Systemgesten nur auf iPad prüfbar |
+| GMA-P1-02 | P2 | `validateMapShape` + `vehicleOverlapsAny` (gleiche Geometrie wie Physik) | src/world/worldMap.ts, src/entities/vehicle.ts | tests/unit/map.test.ts (11 neue) | bestanden | Eigene, einfache Validierung; Rechtecküberlappungen untereinander werden nicht geprüft |
+| GMA-P1-03 | P2 | Vier Zugangspunkte, `segmentClear`, Einstieg/Ausstieg mit Hindernis- und Erreichbarkeitsprüfung | src/game/core.ts, src/world/collision.ts, src/config.ts | tests/unit/core.test.ts (10 neue); e2e game.spec „Zaun“ | bestanden | Gerade-Strecken-Prüfung, keine Wegfindung; Diedorf-Karte selbst nicht geändert |
+| GMA-P1-04 | P2 | Ordner cross/touch/chromium + `testMatch`; CDP-Helfer mit Chromium-Guard | playwright.config.ts, tests/e2e/** | alle E2E | Chromium bestanden; **WebKit nicht ausgeführt** (Download 403) | Safari-Kompatibilität unbestätigt; Mehrfinger/Systemgesten nur auf echtem iPad |
+| GMA-P1-05 | P2 | Spielzeit-Waits (`simWait`), Fixtures `keys`/`touch`, `FixedStepLoop`, neue Unit-/E2E-Tests, Canvas-Projekt, prod.spec | src/game/loop.ts, tests/e2e/helpers.ts, tests/e2e/**, tests/unit/loop.test.ts, vehicle.test.ts | siehe Dateien | bestanden (126/126 E2E; Renderer je Projekt ausgewiesen) | Ein CDP-Test (Aktionstaste) musste wegen Capture-Timing angepasst werden (Testartefakt, kein Produktfehler) |
+| GMA-P1-06 | P2 | `__GMA_E2E__`/`--mode e2e`, `dist-e2e/`, `e2eApi.ts`, `verify-prod-build.mjs` | vite.config.ts, src/main.ts, src/testing/e2eApi.ts, scripts/verify-prod-build.mjs | e2e prod.spec.ts (5), unit ci-gate.test.ts | bestanden | – |
+| GMA-P1-07 | P2 | Gate-Job, `scripts/ci-gate.mjs`, minimale Rechte, nur `dist/` | .github/workflows/pages.yml, ci.yml, scripts/ci-gate.mjs | tests/unit/ci-gate.test.ts (14) | Nur statisch/mit Testdaten geprüft; **nie auf GitHub ausgeführt** | Actions nicht auf SHA gepinnt; Environment-/Branch-Regeln manuell (TESTING.md) |
+| GMA-P1-08 | P2 | Fokus auf „Weiterspielen“, Fokusfalle, `inert`, Fokusrückgabe, ARIA | src/ui/hud.ts, src/ui/styles.css | e2e cross/app.spec.ts „Menü und Tastaturfokus“ (7) | bestanden (nur Chromium; WebKit nicht ausgeführt) | VoiceOver/Safari nicht geprüft |
+| GMA-P1-09 | P3 | `createApp()/destroy()`, `GameScene.teardown()`, `Hud.destroy()`, Quellen-Abmeldung | src/app.ts, src/scenes/GameScene.ts, src/ui/hud.ts, src/input/*.ts | e2e cross/app.spec.ts „Lebenszyklus“ (2); unit input.test (attach/detach) | bestanden; Mutation erkannt | Phaser 3.90 entfernt eigenen document-visibilitychange-Listener nie (Upstream) |
+
+## Phase 1.2 – Restbefunde nach zweitem Review (Codex, geprüfter Commit cdc04c3)
+Alle drei: **implementiert und lokal geprüft, bereit zur gezielten Nachprüfung – NICHT unabhängig freigegeben.**
+
+| ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
+|---|---|---|---|---|---|
+| R01 (GMA-P1-01) | P2 | Flanken je Quelle, `cancelAction`, `pointerup` vs. `pointercancel`/`lostpointercapture` getrennt (T22) | src/input/InputState.ts, touch.ts | unit input.test.ts „Abgebrochener Touch“ (6); e2e touch-cdp „R01“ (Bildanforderungen angehalten + touchCancel) | bestanden; Unit- und E2E-Test schlagen auf altem Code fehl (reproduziert) |
+| R02 (GMA-P1-07) | P2 | Jüngster Lauf zuerst, Re-Run, WebKit+Audit Pflicht (T23) | scripts/ci-gate.mjs, ci.yml | unit ci-gate.test.ts (alle geforderten Fälle) | bestanden mit Testdaten; **nie auf GitHub ausgeführt** |
+| R03 (GMA-P1-05) | P2 | Zustandsbasierte Waits (T25) | tests/e2e/chromium/touch-cdp.spec.ts, touch/tap.spec.ts | betroffene Tests 8× je Projekt wiederholt | bestanden |
+| SHA-Pins | – | T24 | .github/workflows/*.yml | unit: alle `uses:` gepinnt | bestanden; actionlint ohne Befund |
+
+R03-Analyse: Reproduziert wurde ein **Test-Synchronisationsfehler** (Mehrfinger-Test: `speed > 20` erreicht, Wegstrecke noch 704,3 < 705; Fahrzeug fuhr korrekt). Kein Programmfehler, kein Infrastruktur-Timeout. Die Sichtbarkeitsrennen (Aktionstaste nach Teleport) traten lokal nicht auf, wurden aber vorsorglich zustandsbasiert gemacht.
+
+## Phase 1.3 – Letzte gezielte Korrekturen (nach Codex-Abschlussreview der Phase 1.2, Commit fca3df4)
+**Implementiert und lokal geprüft – NICHT unabhängig freigegeben; Review durch Codex steht aus.**
+
+| ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
+|---|---|---|---|---|---|
+| R01 (GMA-P1-01) | P2 | Jede Berührungssequenz einer Aktionstaste erhält einen eigenen Quellschlüssel (`touch#n`); ein Abbruch verwirft nur die Flanke dieser Sequenz (T26) | src/input/touch.ts | unit input.test.ts „R01 (Phase 1.3)“ (6 neue); e2e touch-cdp „R01 (Phase 1.3)“ (CDP, Doppeltipp) | bestanden; Gegenprobe mit altem Code: 2 Unit-Tests und der E2E-Test schlagen fehl |
+| R02 (GMA-P1-07) | P2 | Versuchsspezifischer Jobs-Endpunkt, Pagination, Vollständigkeits- und Zuordnungsprüfung (T27) | scripts/ci-gate.mjs | unit ci-gate.test.ts (neue Gruppen „Vollständigkeit und Versuchszuordnung“, „fetchAttemptJobs“) | bestanden; Gegenprobe: alter Code akzeptierte die 3 Codex-Fälle, neuer blockiert |
+| T-Worker | – | CI: 1 Worker je Playwright-Job (T28) | playwright.config.ts | vollständiger Lauf mit 1 Worker | 89/89 + 39/39 ohne Retry |
+| T-Sync | – | Zustandsbasierte Wartebedingung im Test „Escape löst nach Beenden und Neustart …“ (T28) | tests/e2e/cross/app.spec.ts | 30× Canvas ohne Retry | vorher 4 von 15 instabil, jetzt 30/30 |
+| T-Doku | – | 90-s-Budget und Stabilitätszahlen korrigiert | touch-cdp.spec.ts, TESTING.md | – | – |
+
+Aufgabe 4: Pull Request siehe Abschlussbericht. Kein Merge, kein Deployment. Nicht freigegeben bleibt Phase 1 insgesamt.
+
+## Phase 1.4 – Zwei gezielte Fehlerkorrekturen (nach Codex-Prüfung der Phase 1.3, Commit 5b09226)
+**Implementiert und lokal geprüft – NICHT unabhängig freigegeben; Review durch Codex und GitHub-CI (inkl. WebKit) stehen aus.**
+
+| ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
+|---|---|---|---|---|---|
+| R01 (GMA-P1-01) | P2 | Flanken nur für `EDGE_ACTIONS` (`action1`); Handbremse nur über Gehalten-Zustand (T29) | src/input/InputState.ts | unit input.test.ts „R01 (Phase 1.4)“ (6 neue) | bestanden; Gegenprobe mit altem Code: 2 Tests schlagen fehl |
+| R02 (GMA-P1-07) | P2 | Pflicht-Job: `status === 'completed'` und `conclusion === 'success'` (T30) | scripts/ci-gate.mjs | unit ci-gate.test.ts „Jobstatus und -ergebnis gemeinsam“ (3 neue, inkl. Matrix 10×12) | bestanden; Gegenprobe mit altem Code: 2 Tests schlagen fehl |
+
+

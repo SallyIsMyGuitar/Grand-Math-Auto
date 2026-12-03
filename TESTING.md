@@ -1,5 +1,5 @@
 # Teststrategie und Qualitätsstandards
-Status: Testplan, keine Tests ausgeführt; noch kein Spielcode.
+Status: Testplan; für den technischen Prototyp (Phase 1) sind Unit- und Chromium-Browser-Tests umgesetzt und ausgeführt (siehe unten). Mathematiktests existieren noch nicht.
 
 ## Ebenen
 - Unit (Vitest): Generatoren, Antwortvalidierung, XP/Rang, Fortschritt, Missionszustände, Speicherprüfung und Migration.
@@ -14,3 +14,157 @@ Ziel möglichst konstante 60 FPS und unter 5 s Ladezeit bei guter Verbindung; Ha
 
 ## Definition of Done
 Anforderungen erfüllt; automatisierte Tests bestanden; unabhängiges Review; keine relevanten bekannten Fehler; Dokumentation aktualisiert; bei Mathematik fachliche Freigabe. Testresultate mit Version, Umgebung und Datum festhalten; nicht ausgeführte Tests ausdrücklich markieren. Release zusätzlich vollständige Quellenabdeckung und Asset-/Namensfreigaben prüfen.
+
+## Phase 1 – Testlauf technischer Prototyp (03.12.2026, Stand vor dem Review; historisch)
+Umgebung: Linux-Container (4 CPU), Node 22.23.5, npm 10.9.9, Chromium 1243 (vorinstalliert, headless, Software-WebGL). Version 0.2.0-prototype.
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| TypeScript strict | `npm run typecheck` | bestanden |
+| Unit-Tests (6 Dateien: Kollision, Karte, Spielfigur, Fahrzeug, Eingabe/Joystick-Mathematik, Spielkern inkl. Ein-/Aussteigen, Zoom) | `npm test` | 46 von 46 bestanden |
+| Produktions-Build | `npm run build` | bestanden (Bundle ca. 1,2 MB, 326 kB gzip, überwiegend Phaser) |
+| Browser-Tests Chromium Desktop + Chromium „iPad-Querformat“ (Touch-Emulation 1180×820) | `GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e` | 40 bestanden, 6 absichtlich übersprungen (projektspezifisch) |
+| Mutationsprobe (Spielerkollision entfernt) | manuell | Tests schlugen erwartungsgemäß fehl (3), danach zurückgesetzt |
+
+Durch die E2E-Tests abgedeckt: Spielstart ohne Konsolenfehler, Canvas/Minimap gezeichnet, HUD, WASD/Pfeile, Diagonale, Kollision (Gebäude, Kartenrand), Fokusverlust, Einsteigen/Fahren/Lenken/Handbremse/Aussteigen, harmlose Fahrzeugkollision, Menü/Pause, echte Touch-Ereignisse (CDP) für Joystick, Aktionstasten, Mehrfingerbedienung, Mindestgrößen (≥ 44 CSS-px).
+
+**Nicht ausgeführt / nicht geprüft:** WebKit/Safari (Download in dieser Umgebung nicht möglich; Projekt `GMA_WEBKIT=1` vorbereitet), echtes iPad, Leistung (FPS, Ladezeit) auf Zielgeräten, der GitHub-Actions-Workflow (noch nicht gelaufen), Pages-Deployment. Die Chromium-Emulation ersetzt kein echtes iPad.
+
+## Phase 1.1 – Teststrategie nach dem Review
+
+### Builds und Browser-Projekte (bitte nicht vermischen)
+| Variante | Befehl / Projekt | Inhalt | Wofür |
+|---|---|---|---|
+| **Regulärer Produktions-Build** | `npm run build` → `dist/` | keine Testschnittstelle (`window.__gma` fehlt, auch mit `?e2e`) | wird veröffentlicht; `tests/e2e/prod.spec.ts`, `scripts/verify-prod-build.mjs` |
+| **Instrumentierter E2E-Build** | `npm run build:e2e` → `dist-e2e/` | `window.__gma` (Snapshot, Teleport, Neustart) | alle Spiel-Tests; **nie veröffentlichen** |
+| Chromium, reguläres Rendering | Projekte `chromium-desktop`, `chromium-ipad-landscape` | WebGL, soweit die Umgebung es bereitstellt (Renderer wird im Test ausgewiesen) | Spiel-Tests |
+| Chromium, **Canvas-Fallback** | Projekt `chromium-canvas-fallback` | WebGL per Startparameter abgeschaltet; Phaser rendert auf Canvas | **kein WebGL-Test**; zeigt, dass der Fallback funktioniert |
+| WebKit (Safari-Engine) | Projekt `webkit-ipad-landscape` (`GMA_WEBKIT=1`) | nur `cross/`, `touch/`, `prod.spec.ts` | Engine-Kompatibilität; **kein** echtes Safari/iPad |
+| Touch-Emulation | `chromium-ipad-landscape` (+ WebKit) | `hasTouch`, 1180×820; CDP-Touch nur Chromium | Layout, Tippen, Mehrfinger-Logik |
+| Physisches iPad | – | – | **manuell**, siehe Checkliste; durch nichts oben ersetzbar |
+
+Testordner: `tests/e2e/cross/` (browserübergreifend: Start, Layout, Menü, Fokus, Tastatur, Reset, Lebenszyklus), `tests/e2e/touch/` (Tippen/Layout auf Touchprojekten, browserübergreifend), `tests/e2e/chromium/` (Fahrphysik, **CDP**-Mehrfingertouch – nur Chromium), `tests/e2e/prod.spec.ts` (regulärer Build). Die Zuordnung erfolgt in `playwright.config.ts` per `testMatch`; es werden keine Tests übersprungen, um Läufe „grün“ zu machen.
+
+### Zeitbasis der E2E-Tests
+Die Simulation holt bei langen Frames bewusst höchstens 0,1 s nach. Tests warten deshalb auf **Spielzeit** (`simWait`: ausgeführte 1/60-s-Schritte aus `snapshot().simSteps`), nicht auf Echtzeit; Timeouts (Echtzeit) sind großzügig. Gehaltene Tasten/Finger werden von den Fixtures `keys`/`touch` auch nach Fehlern losgelassen. Der Fixed-Step-/Kappungs-/Flankenkonsum-Nachweis ist deterministisch als Unit-Test (`tests/unit/loop.test.ts`) umgesetzt.
+
+### Was nur auf einem echten iPad prüfbar ist (Mehrfinger/Systemebene)
+Die CDP-Touch-Tests erzeugen echte Pointer-Events in Chromium, aber **keine** iPadOS-Systemgesten. Nicht emulierbar: Vier-/Fünf-Finger-Gesten, Kanten-Wischen, Stage Manager/Split View, Palm Rejection/Pencil, Bildschirmtastatur, Safari-Overlays und Safe Areas, App-Wechsel/Sperren (tatsächliches `pointercancel`/`blur`/`visibilitychange` durch das System), Leistung/Bildrate/Thermik. Siehe iPad-Checkliste unten.
+
+### Pages und Deployment-Einstellungen (manuell durch den Game Director)
+Der Workflow `pages.yml` erzwingt per Code: manuell ausgelöst, Ref = `refs/heads/main`, CI-Push-Lauf mit allen Pflicht-Jobs für **exakt denselben Commit** (`scripts/ci-gate.mjs`), Build nur regulär, Upload nur `dist/`. Das Repository selbst konnte von dieser Umgebung weder geändert noch geprüft werden. Folgende Einstellungen sind **manuell vorzunehmen und nicht verifiziert**:
+1. **Settings → Pages → Build and deployment → Source: „GitHub Actions“.**
+2. **Settings → Environments → `github-pages`:** *Deployment branches and tags* = „Selected branches and tags“ → nur `main` (verhindert Deployments ungeprüfter Entwicklungsbranches zusätzlich auf Plattformebene); *Required reviewers* = Game Director (Freigabeklick vor jedem Deployment); „Allow administrators to bypass“ nach Bedarf ausschalten.
+3. **Settings → Branches → Branch protection / Ruleset für `main`:** Pull-Request erforderlich; erforderliche Statusprüfungen (exakt die Job-Namen aus `ci.yml`, identisch zu `REQUIRED_JOBS`): `Typprüfung, Unit-Tests, Build`, `Abhängigkeiten (npm audit)`, `Browser-Tests (Playwright, Chromium)`, `Browser-Tests (Playwright, Chromium Canvas-Fallback)`, `Browser-Tests (Playwright, WebKit)`; Force-Push und Löschen verbieten. (Die Namen müssen den `name:`-Werten in `ci.yml` und `REQUIRED_JOBS` in `scripts/ci-gate.mjs` entsprechen.)
+4. **Settings → Actions → General → Workflow permissions:** „Read repository contents“ als Standard (die Workflows fordern Zusatzrechte jobweise an).
+5. **Actions auf Commit-SHA gepinnt (DECISIONS.md T24).** Optional: Dependabot für `github-actions` aktivieren, damit die Pins gepflegt werden; die SHAs bei Gelegenheit gegen die Release-Seiten der Actions gegenreprüfen.
+6. Nach der ersten Ausführung auf GitHub: Gate-Job und die neuen Jobs `e2e-canvas`, `e2e-webkit`, `audit` einmal grün beobachten. **Bis dahin gilt der Workflow als nur statisch geprüft** (YAML-Syntax, Struktur-Tests in `tests/unit/ci-gate.test.ts`, Gate-Logik mit Testdaten); er wurde nicht auf GitHub ausgeführt.
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.1 (03.12.2026)
+Umgebung: Linux-Container, Node v22.23.5, npm 10.9.9, Chromium 1243 (vorinstalliert, Pfad per `GMA_CHROMIUM_PATH`, headless), Playwright 1.65.2. Version 0.2.1-prototype.
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `npm ci` | 0 | Installation aus Lockfile |
+| `npm run typecheck` | 0 | bestanden |
+| `npm test` | 0 | 8 Dateien, 106 bestanden, 0 fehlgeschlagen, 0 übersprungen |
+| `npm run build` | 0 | regulärer Build, „keine Testschnittstelle“-Prüfung bestanden |
+| `npm run check` | 0 | typecheck + 106 Unit-Tests + Build |
+| `npm run test:e2e` (mit `GMA_CHROMIUM_PATH`) | 0 | 126 bestanden, 0 fehlgeschlagen, 0 übersprungen |
+| `npm audit` | 0 | 0 Schwachstellen |
+
+E2E-Aufteilung: `chromium-desktop` 39 (regulär, WebGL), `chromium-ipad-landscape` 48 (Touch-Emulation inkl. CDP), `chromium-canvas-fallback` 39 (erzwungener Canvas; der Renderer-Test weist je Projekt den tatsächlichen Renderer aus). Alle Spieltests liefen gegen den instrumentierten E2E-Build, `prod.spec.ts` gegen den regulären Build. Skips: keine. Ein früherer Lauf dieser Session hatte Fehlschläge (lostpointercapture-Timing, Listener-Test im Canvas-Fallback); sie wurden als Testartefakte bzw. Phaser-Upstream-Verhalten analysiert und korrigiert, nicht durch Lockern von Assertions.
+
+**Nicht ausgeführt / nicht prüfbar:**
+- **WebKit:** `npx playwright install webkit` scheiterte (Download-Host `playwright.download.prss.microsoft.com` vom Netzwerk-Proxy mit 403 blockiert; nach Freigabe des Hosts wurde der Wiederholungsversuch von der Berechtigungsprüfung der Umgebung abgelehnt). Das WebKit-Projekt ist konfiguriert, aber **ungetestet**; Safari-Kompatibilität ist **nicht bestätigt**.
+- Echtes iPad, Leistung/FPS, Ladezeit.
+- GitHub-Actions-Läufe (CI und Pages) und die Repository-/Environment-Einstellungen.
+- `npm run test:e2e` ohne `GMA_CHROMIUM_PATH` scheitert in dieser Umgebung (Playwright erwartet Chromium-Revision 1255, installiert ist 1243).
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.2 (03.12.2026, Restbefunde R01–R03)
+Umgebung wie oben (Chromium 1243 per `GMA_CHROMIUM_PATH`). Version 0.2.2-prototype.
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `npm ci` | 0 | Installation aus Lockfile |
+| `npm run typecheck` | 0 | bestanden |
+| `npm test` | 0 | 8 Dateien, 122 bestanden |
+| `npm run build` / `npm run check` | 0 | bestanden (inkl. Prüfung „keine Testschnittstelle“) |
+| `npm audit` | 0 | 0 Schwachstellen |
+| `playwright test --project=chromium-desktop` | 0 | 39 bestanden |
+| `playwright test --project=chromium-ipad-landscape` | 0 | 49 bestanden (inkl. neuer R01-Test) |
+| `playwright test --project=chromium-canvas-fallback` | 0 | 39 bestanden |
+| Stabilität: `chromium/` + `touch/` in allen drei Projekten, `--repeat-each=3` | 0 | 105/105 bestanden (35 Testfälle × 3) |
+| Stabilität: `chromium/touch-cdp` + `touch/` im iPad-Projekt, `--repeat-each=8` | 0 | 88/88 bestanden (11 Testfälle × 8; die ursprüngliche Angabe „80/80“ war falsch und wird hiermit berichtigt) |
+| R01-E2E 5× mit Fix / 1× mit altem Code (`src/input` zurückgestellt) | 0 / 1 | bestanden / **schlägt fehl** (Fahrzeugwechsel nach touchCancel – Fehler reproduziert) |
+| `actionlint` (go install, v. aktuell) | 0 | keine Befunde |
+
+Reproduktion R01: Unit-Tests (`Regression: pointerdown, dann pointercancel…`, `unerwarteter Verlust von Pointer Capture…`) und der E2E-Test halten Bildanforderungen an (verzögerter Simulationsschritt), senden `touchStart` + CDP-`touchCancel` und geben die Bilder erst danach frei. Mit altem Code wechselt die Spielfigur ins Fahrzeug, mit Fix nicht.
+R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-Synchronisation; Geschwindigkeit war schon > 20). Ein Sichtbarkeitsproblem der Aktionstaste trat lokal nicht auf. Der CI-Retry (`retries: 1` unter `CI`) ist unverändert bestehend und wurde nicht erweitert.
+
+**Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.4 (03.12.2026)
+Umgebung: Linux-Container, Node 22.x, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`), Playwright 1.65.2. Version 0.2.4-prototype.
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | Exit 0 |
+| `npm run check` (typecheck, test, build inkl. „keine Testschnittstelle“) | bestanden |
+| `npm test` | 8 Dateien, 151 bestanden (vorher 142; +9: 6 R01, 3 R02) |
+| `npm audit` | 0 Schwachstellen |
+| Chromium Desktop + iPad + Canvas-Fallback, **1 Worker**, `CI=true`, `--trace off` (enthält die R01-/Touch-E2E-Tests) | 128/128 bestanden (89 + 39), 0 Wiederholungen, 5,5 min |
+
+**Gegenproben:** Mit altem `InputState.ts` schlagen „1000 Handbremsentipps …“ und „Tastatur und Touch gleichzeitig …“ fehl; mit altem `ci-gate.mjs` schlagen „blockiert bei jedem der fünf Pflichtjobs einzeln“ und die Status-/Ergebnis-Matrix fehl (alter Code akzeptierte z. B. `in_progress` + `success`).
+**Matrix R02:** 10 Statuswerte × 12 Ergebniswerte (inkl. `null`, fehlend, leer, falsche Groß-/Kleinschreibung); nur `completed` + `success` wird akzeptiert.
+**Nicht ausgeführt:** WebKit (lokal nicht installierbar, siehe oben), echtes iPad, Gate gegen die echte GitHub-API. Browserübergreifende Prüfung inkl. WebKit erfolgt über die GitHub-CI.
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.3 (03.12.2026)
+Umgebung: Linux-Container, Node 22.x, Chromium 1243 (Pfad per `GMA_CHROMIUM_PATH`), Playwright 1.65.2. Version 0.2.3-prototype.
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | Exit 0 |
+| `npm run typecheck` | bestanden |
+| `npm test` | 8 Dateien, 142 bestanden (vorher 122; +20: 6 R01, 14 R02) |
+| `npm run build` / `npm run check` | bestanden (inkl. „keine Testschnittstelle“) |
+| `npm audit` | 0 Schwachstellen |
+| Chromium Desktop + iPad, **1 Worker**, `CI=true` (Retries aktiv) | 89/89 bestanden, 0 Wiederholungen, 3,9 min |
+| Chromium Canvas-Fallback, 1 Worker, `CI=true` | 39/39 bestanden, 0 Wiederholungen |
+| R01-E2E (2 Tests) iPad-Projekt, `--repeat-each=10`, ohne Retry | 20/20 bestanden |
+| Stabilität `chromium/` + `touch/`, drei Projekte, `--repeat-each=3`, ohne Retry | 108/108 bestanden (36 Testfälle × 3) |
+| `actionlint` | keine Befunde |
+
+**Gegenproben:** Mit altem `touch.ts` schlagen die beiden Unit-Kernfälle (Tipp + abgebrochener Tipp, je pointercancel und lostpointercapture) und der neue CDP-Test fehl. Das alte `ci-gate.mjs` akzeptierte Lauf ohne `run_attempt`, Job ohne `run_attempt` und `total_count: 6` mit fünf Jobs (Skript mit denselben Daten); das neue blockiert alle drei.
+
+**Zur Instabilität (Aufgabe 3):** Der erste vollständige Lauf mit 1 Worker bestand 89/89 (Chromium). Im anschließenden Canvas-Lauf bestand `cross/app.spec.ts` „Escape löst nach Beenden und Neustart genau einen Pausewechsel aus“ **erst im Retry** (**instabil**). Ohne Retry trat der Fehler bei ca. 4 von 15 Wiederholungen auf (erhielt 2 bzw. 0 statt 1 Pausewechsel; WebGL-Desktop 15/15). Ursache: Der Test wartete nach den letzten beiden Neustarts nicht, bis das neue Spiel läuft. Korrektur: zustandsbasierte Wartebedingung (`simSteps > 0`), Assertions unverändert; danach 30/30 ohne Retry. Eine Race im Neustartpfad des Spiels selbst wurde nicht beobachtet, kann aber nicht ausgeschlossen werden (nur über die Testschnittstelle auslösbar). Die sieben Fehlschläge aus Codex' gemeinsamem Lauf mit mehreren Workern wurden hier nicht erneut reproduziert; die Worker-Reduktion ist daher eine vorsorgliche Maßnahme, kein bewiesener Fix.
+
+**Zeitbudget:** Das 90-s-Budget der CDP-Touch-Tests ist eine Obergrenze je Test, nicht die Summe garantierter Wartezeiten; die theoretisch längste Wartekette des Mehrfingertests beträgt rund 100 s. Budget unverändert.
+
+**GitHub-API-Semantik:** Gegen die offizielle OpenAPI-Beschreibung (github/rest-api-description) geprüft: `GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs`, `per_page`/`page`, Antwort `total_count` + `jobs`; `run_attempt` ist dort kein Pflichtfeld des Job-Objekts, wird vom Gate daher ausdrücklich verlangt. Nicht gegen eine echte GitHub-Antwort ausgeführt.
+
+**Nicht ausgeführt:** WebKit (`npx playwright install webkit` scheitert an fehlenden Systemabhängigkeiten; `install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (CI, Gate, Pages); Repository-/Environment-Einstellungen. WebKit-/Safari-Kompatibilität bleibt unbestätigt.
+
+## Auf einem echten iPad zu prüfen (offen, TECH-01 / P1-H)
+Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumentieren.
+- [ ] Laden und Start im Safari-Querformat; Bildaufbau scharf (Retina; Canvas läuft aktuell mit 1× CSS-Auflösung → Schärfe beurteilen)
+- [ ] Bildrate (Ziel 60 FPS) bei Fahrt und Laufen; Ladezeit (Ziel < 5 s)
+- [ ] Joystick: Größe, Totzone, Reaktion, Daumenposition; Auslenkung bis zum Rand und darüber hinaus
+- [ ] Mehrfingerbedienung: Joystick und Aktionstaste gleichzeitig; Drei-/Vierfinger-Systemgesten stören nicht
+- [ ] Kein ungewolltes Zoomen (Doppeltipp, Pinch), kein Scrollen/Overscroll, kein Textmarkieren/Lupe, kein Kontextmenü bei langem Drücken
+- [ ] Safe Areas (Kamera-Notch/Home-Indikator, Randgesten) – HUD nicht verdeckt
+- [ ] Hochkant ↔ Querformat-Wechsel, Größenänderung (Split View/Stage Manager)
+- [ ] Verhalten bei App-Wechsel, Sperren, Tab-Wechsel: Eingabe wird gelöst, Menü öffnet sich
+- [ ] Aktionstasten treffsicher (Einsteigen/Aussteigen/Handbremse), Zustand „deaktiviert“ erkennbar
+- [ ] Kontrast und Lesbarkeit im Freien/bei geringer Helligkeit; Farbe nie einziges Signal
+- [ ] Hardwaretastatur am iPad (WASD/Pfeile/E/F/Esc)
+- [ ] Fahrverhalten (Tempo, Lenkung) als Spielgefühl beurteilen – Werte sind vorläufig (O06)
+
+Ergänzt in Phase 1.1 (nur auf echtem Gerät prüfbar, nicht durch Emulation ersetzbar):
+- [ ] **Eingabe-Reset (GMA-P1-01):** Finger/Taste halten, dann App-Wechsel, Home-Geste, Kontrollzentrum, Benachrichtigung, Sperren, Hardwaretastatur trennen: Nach Rückkehr bewegt sich nichts von allein; Menü ist offen.
+- [ ] **Systemgesten und Mehrfinger (nativ):** Vier-/Fünf-Finger-Gesten, Kanten-Wischen (Dock, App-Wechsler), Stage Manager, Split View, Pencil-Eingaben, Palm Rejection: Joystick/Aktionstasten bleiben konsistent, kein hängender Finger (pointercancel/lostpointercapture treten real auf).
+- [ ] **Menüfokus (GMA-P1-08) mit Hardwaretastatur:** Enter öffnet das Menü, Fokus liegt auf „Weiterspielen“, Tab/Shift+Tab verlassen den Dialog nicht, Esc schließt, Fokus kehrt zurück; mit VoiceOver wird der Dialog als Dialog angesagt und der Hintergrund nicht erreicht.
+- [ ] **Einsteigen/Aussteigen (GMA-P1-03):** Einsteigen funktioniert nicht durch Zäune/Wände (Zaun der Testkarte bei x 1000–1120, y 860–868); Aussteigen wählt sinnvolle Seite, auch dicht an Wänden und am Kartenrand.
+- [ ] **Renderer:** Safari nutzt WebGL (kein Canvas-Fallback) – Anzeige im Safari-Web-Inspector prüfen; Bildrate WebGL vs. Canvas notieren.
+- [ ] **Canvas-Auflösung (V10):** Schärfe auf Retina beurteilen; erst danach über Änderung entscheiden.
+- [ ] **Zurück-/Vorwärts-Cache und Neuladen:** Seite verlassen und per Zurück öffnen: Spiel startet sauber, keine doppelte Steuerung.

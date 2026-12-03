@@ -1,0 +1,46 @@
+// Regulärer Produktions-Build (ohne Instrumentierung), Port 4173. Alle Projekte, auch WebKit.
+import { expect, test } from '@playwright/test';
+import { PROD_PORT } from './ports';
+
+const PROD = `http://localhost:${PROD_PORT}`;
+
+test.describe('Regulärer Produktions-Build', () => {
+  for (const query of ['', '?e2e', '?e2e=1&touch=0']) {
+    test(`Start mit "${query || '(ohne Parameter)'}": Spiel läuft, window.__gma fehlt`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+      page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
+      await page.goto(`${PROD}/${query}`);
+      await expect(page.locator('#game canvas')).toBeVisible();
+      await expect(page.getByTestId('menu-button')).toBeVisible();
+      await expect(page.getByTestId('world-label')).toContainText('Diedorf (Testkarte)');
+      await page.waitForTimeout(500); // Zeit, in der eine asynchron nachgeladene Testschnittstelle erscheinen würde
+      expect(await page.evaluate(() => '__gma' in window)).toBe(false);
+      expect(await page.evaluate(() => (window as unknown as { __gma?: unknown }).__gma)).toBeUndefined();
+      expect(await page.evaluate(() => document.documentElement.dataset['gmaBuild'])).toBeUndefined();
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('Menü und Tastatur funktionieren ohne Testschnittstelle (Escape pausiert genau einmal)', async ({ page }) => {
+    await page.goto(`${PROD}/`);
+    await expect(page.getByTestId('menu-button')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('menu')).toBeVisible();
+    await expect(page.getByTestId('menu-resume')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('menu')).toBeHidden();
+  });
+
+  test('ausgelieferte Dateien enthalten keine Testschnittstelle', async ({ page, request }) => {
+    await page.goto(`${PROD}/`);
+    const scripts = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src));
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const src of scripts) {
+      const body = await (await request.get(src)).text();
+      for (const marker of ['__gma', 'teleportPlayer', 'teleportVehicle', 'installE2eApi']) {
+        expect(body.includes(marker), `${src}: ${marker}`).toBe(false);
+      }
+    }
+  });
+});

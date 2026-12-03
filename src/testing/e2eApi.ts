@@ -1,0 +1,136 @@
+import Phaser from 'phaser';
+import type { AppInstance } from '../app';
+import { Hud } from '../ui/hud';
+
+/**
+ * Testschnittstelle (window.__gma) – ausschließlich im instrumentierten E2E-Build (`vite build --mode e2e`).
+ * Enthält bewusst verändernde Funktionen (Teleport, Neustart) und gehört nie in den regulären Build.
+ */
+export interface E2eSnapshot {
+  mode: 'onFoot' | 'driving';
+  player: { x: number; y: number; facing: number };
+  vehicles: { id: string; x: number; y: number; heading: number; speed: number }[];
+  activeVehicleId: string | null;
+  actions: { slot: string; key: string; label: string; enabled: boolean }[];
+  paused: boolean;
+  zoom: number;
+  /** Ausgeführte Simulationsschritte (je 1/60 s Spielzeit). */
+  simSteps: number;
+  touchingObstacle: boolean;
+  /** Tatsächlich verwendeter Renderer (Phaser.AUTO kann auf Canvas zurückfallen). */
+  renderer: 'webgl' | 'canvas';
+  /** Aktueller Eingabezustand der gemeinsamen Eingabe (Neutralität nach Resets prüfen). */
+  input: { axisX: number; axisY: number; action1Held: boolean; action2Held: boolean; locked: boolean };
+  /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
+  pauseChanges: number;
+  /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
+  obstacleContacts: number;
+  /** Extremwerte der Fahrzeugmittelpunkte (alle Fahrzeuge) über alle Schritte seit resetStats(). */
+  extremes: { minX: number; maxX: number; minY: number; maxY: number };
+  /** Kartengröße und Randdicke zum Prüfen von Randkontakten. */
+  map: { width: number; height: number; borderThickness: number };
+}
+
+let pauseChanges = 0;
+
+/** Zählt Kontakte und Extremwerte in jedem Simulationsschritt (zwischen zwei Abfragen entgeht nichts). */
+class StepStats {
+  contacts = 0;
+  extremes = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  reset(): void {
+    this.contacts = 0;
+    this.extremes = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  }
+  attach(app: AppInstance): void {
+    const core = app.core;
+    const original = core.step.bind(core);
+    core.step = (dt, input) => {
+      original(dt, input);
+      if (core.touchingObstacle) this.contacts++;
+      for (const v of core.vehicles) {
+        this.extremes.minX = Math.min(this.extremes.minX, v.x);
+        this.extremes.maxX = Math.max(this.extremes.maxX, v.x);
+        this.extremes.minY = Math.min(this.extremes.minY, v.y);
+        this.extremes.maxY = Math.max(this.extremes.maxY, v.y);
+      }
+    };
+  }
+}
+
+export function installE2eApi(initial: AppInstance, create: () => AppInstance): void {
+  let app: AppInstance | null = initial;
+  // Zählt Pausenwechsel über alle HUD-Instanzen (auch zerstörte): ein verbliebener Listener würde doppelt zählen.
+  const original = Hud.prototype.setPaused;
+  Hud.prototype.setPaused = function (this: Hud, paused: boolean): void {
+    if (this.isPaused !== paused) pauseChanges++;
+    original.call(this, paused);
+  };
+
+  const stats = new StepStats();
+  stats.attach(initial);
+
+  const cur = (): AppInstance => {
+    if (!app) throw new Error('Keine laufende Spielinstanz');
+    return app;
+  };
+
+  const api = {
+    snapshot: (): E2eSnapshot => {
+      const { core, game, scene, input } = cur();
+      const axis = input.getAxis();
+      return {
+        mode: core.mode,
+        player: { ...core.player },
+        vehicles: core.vehicles.map((v) => ({ ...v })),
+        activeVehicleId: core.activeVehicleId,
+        actions: core.getContextActions(),
+        paused: scene.hudRef?.isPaused ?? false,
+        zoom: scene.cameras?.main?.zoom ?? 0,
+        simSteps: scene.simSteps,
+        touchingObstacle: core.touchingObstacle,
+        renderer: game.renderer.type === Phaser.CANVAS ? 'canvas' : 'webgl',
+        input: {
+          axisX: axis.x,
+          axisY: axis.y,
+          action1Held: input.isHeld('action1'),
+          action2Held: input.isHeld('action2'),
+          locked: input.isLocked,
+        },
+        pauseChanges,
+        obstacleContacts: stats.contacts,
+        extremes: { ...stats.extremes },
+        map: {
+          width: core.map.data.width,
+          height: core.map.data.height,
+          borderThickness: core.map.data.borderThickness,
+        },
+      };
+    },
+    teleportPlayer: (x: number, y: number): void => {
+      const { core } = cur();
+      core.player.x = x;
+      core.player.y = y;
+    },
+    teleportVehicle: (id: string, x: number, y: number, heading: number, speed = 0): void => {
+      const v = cur().core.vehicles.find((c) => c.id === id);
+      if (!v) throw new Error(`Fahrzeug ${id} unbekannt`);
+      Object.assign(v, { x, y, heading, speed });
+    },
+    resetStats: (): void => stats.reset(),
+    /** Spielinstanz beenden (Listener-Abbau prüfen). */
+    destroy: (): void => {
+      cur().destroy();
+      app = null;
+    },
+    /** Spielinstanz beenden und neu starten. */
+    restart: (): void => {
+      app?.destroy();
+      app = create();
+      stats.reset();
+      stats.attach(app);
+    },
+    isRunning: (): boolean => app !== null,
+  };
+  (window as unknown as { __gma: typeof api }).__gma = api;
+  document.documentElement.dataset['gmaBuild'] = 'e2e';
+}

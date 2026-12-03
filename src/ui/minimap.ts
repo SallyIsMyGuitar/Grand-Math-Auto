@@ -1,0 +1,87 @@
+import { COLORS } from '../config';
+import type { GameCore } from '../game/core';
+
+const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
+
+/** Einfache Minimap (Canvas 2D): statische Karte einmal vorrendern, Figuren je Frame ergänzen. */
+export class Minimap {
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly background: HTMLCanvasElement;
+  private scale = 1;
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly core: GameCore,
+  ) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D nicht verfügbar');
+    this.ctx = ctx;
+    this.background = document.createElement('canvas');
+    this.resize();
+  }
+
+  /** An CSS-Größe und Geräte-Pixelverhältnis anpassen und Hintergrund neu zeichnen. */
+  resize(): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = this.canvas.clientWidth || 168;
+    const cssH = this.canvas.clientHeight || 126;
+    this.canvas.width = Math.round(cssW * dpr);
+    this.canvas.height = Math.round(cssH * dpr);
+    this.background.width = this.canvas.width;
+    this.background.height = this.canvas.height;
+    this.scale = this.canvas.width / this.core.map.data.width;
+    this.drawBackground();
+  }
+
+  private drawBackground(): void {
+    const ctx = this.background.getContext('2d');
+    if (!ctx) return;
+    const d = this.core.map.data;
+    const s = this.scale;
+    ctx.fillStyle = hex(COLORS.grass);
+    ctx.fillRect(0, 0, this.background.width, this.background.height);
+    ctx.fillStyle = hex(COLORS.road);
+    for (const r of d.roads) ctx.fillRect(r.x * s, r.y * s, r.w * s, r.h * s);
+    ctx.fillStyle = hex(COLORS.roof);
+    for (const b of d.buildings) ctx.fillRect(b.x * s, b.y * s, b.w * s, b.h * s);
+    for (const o of d.obstacles) {
+      ctx.fillStyle = hex(o.kind === 'water' ? COLORS.water : o.kind === 'tree' ? COLORS.tree : COLORS.hedge);
+      ctx.fillRect(o.x * s, o.y * s, Math.max(o.w * s, 1), Math.max(o.h * s, 1));
+    }
+  }
+
+  draw(): void {
+    const ctx = this.ctx;
+    const s = this.scale;
+    ctx.drawImage(this.background, 0, 0);
+    const u = Math.max(2, this.canvas.width / 60);
+
+    for (const v of this.core.vehicles) {
+      ctx.fillStyle = hex(COLORS.vehicle);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1, u / 4);
+      ctx.beginPath();
+      ctx.rect(v.x * s - u, v.y * s - u, 2 * u, 2 * u);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const p = this.core.player;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#23272b';
+    ctx.lineWidth = Math.max(1, u / 3);
+    ctx.beginPath();
+    ctx.arc(p.x * s, p.y * s, u * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Blickrichtungsstrich (Form statt nur Farbe)
+    ctx.beginPath();
+    ctx.moveTo(p.x * s, p.y * s);
+    ctx.lineTo(p.x * s + Math.cos(p.facing) * u * 2.4, p.y * s + Math.sin(p.facing) * u * 2.4);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#23272b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, this.canvas.width - 2, this.canvas.height - 2);
+  }
+}

@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.2.4-prototype – 2026-12-03 – Phase 1.4: zwei gezielte Fehlerkorrekturen (zur Nachprüfung bereit)
+Baut auf Commit `5b09226` (Branch `claude/cool-heisenberg-u95iq7`, Draft-PR #1) auf. **Noch nicht unabhängig freigegeben.**
+- **R01:** `InputState` merkt Aktionsflanken nur noch für einmalige Aktionen (`EDGE_ACTIONS`, derzeit `action1`). Die kontinuierliche Handbremse (`action2`) wird ausschließlich über den gehaltenen Zustand gelesen; pro Tipp bleibt kein Eintrag mehr zurück.
+- **R02:** Deployment-Gate verlangt für jeden Pflicht-Job gleichzeitig `status === 'completed'` und `conclusion === 'success'`; fehlende oder widersprüchliche Angaben blockieren.
+- Keine Änderung am Spielverhalten, keine neuen Abhängigkeiten, kein Phaser-Upgrade.
+
+## 0.2.3-prototype – 2026-12-03 – Phase 1.3: letzte gezielte Korrekturen (zur Nachprüfung bereit)
+Baut auf Commit `fca3df4` (Branch `claude/tender-maxwell-muhkig`) auf. **Noch nicht unabhängig freigegeben.**
+- **R01:** Aktionstaste vergibt je Berührung einen eigenen Quellschlüssel; ein abgebrochener Tipp (`pointercancel`, `lostpointercapture`) löscht nicht mehr die Flanke eines zuvor gültig beendeten Tipps.
+- **R02:** Deployment-Gate liest die Jobs über den versuchsspezifischen Endpunkt (mit Pagination), verlangt gültige `run_attempt`-Werte, ordnet Jobs Lauf, Versuch und SHA eindeutig zu und blockiert bei fehlenden, widersprüchlichen oder unvollständigen Daten.
+- **CI:** ein Playwright-Worker je Job; ein Test mit fehlender Wartebedingung korrigiert; 90-s-Budget und Stabilitätszahlen in Kommentar/Doku berichtigt.
+- Keine Änderung am Spielverhalten, keine neuen Abhängigkeiten, keine Änderung an Actions/Phaser.
+
+## 0.2.2-prototype – 2026-12-03 – Phase 1.2: Restbefunde R01–R03 (zur gezielten Nachprüfung bereit)
+Baut auf Branch `claude/admiring-wright-83a31e`, Commit `cdc04c3` auf (fast-forward, Entwicklungsbranch `claude/tender-maxwell-muhkig`). **Noch nicht unabhängig freigegeben.**
+- **R01 (GMA-P1-01):** Abgebrochener Touch (`pointercancel`, unerwarteter `lostpointercapture`) verwirft die noch nicht konsumierte Aktionsflanke genau dieser Quelle (`InputState.cancelAction`); regulärer Tipp (`pointerup`) bleibt zwischen zwei Schritten erhalten.
+- **R02 (GMA-P1-07):** Deployment-Gate bestimmt zuerst den jüngsten CI-Push-Lauf (alle Status, Re-Runs über `run_started_at`), dann dessen Ergebnis; WebKit und Audit sind Pflicht-Jobs; nicht eindeutig bestimmbar → blockiert.
+- **R03 (GMA-P1-05):** Touch-E2E-Tests warten zustandsbasiert (Sichtbarkeit vor Bounding-Box, Geschwindigkeit und Wegstrecke gemeinsam), Zeitbudget begründet.
+- **SHA-Pins:** Alle fünf Actions auf geprüfte Commit-SHAs (Versionstag als Kommentar).
+- Keine Änderung am Spielverhalten, keine neuen Abhängigkeiten.
+
+## 0.2.1-prototype – 2026-12-03 – Phase 1.1: Nachbesserungen nach Code-Review (zur Nachprüfung bereit)
+Behebt die neun Befunde GMA-P1-01 … GMA-P1-09 des unabhängigen Reviews (Codex, geprüfter Commit 9c155dd). Implementiert, **noch nicht unabhängig freigegeben**.
+- **GMA-P1-01 (P1):** Einheitlicher Eingabe-Reset (Tastatur, Joystick, Aktionstasten, Flanken); Pause sperrt Eingaben; Reset auch bei Rückkehr aus dem Hintergrund.
+- **GMA-P1-02:** Kartenvalidierung: Pflichtfelder, Zahlen, Randdicken; Spawnprüfung mit derselben Fahrzeuggeometrie wie die Physik.
+- **GMA-P1-03:** Einsteigen/Aussteigen berücksichtigt Hindernisse (Zäune, Gebäude, Kartenrand); Ausweichseite beim Aussteigen.
+- **GMA-P1-04:** E2E-Tests in browserübergreifende und Chromium-spezifische (CDP) aufgeteilt; WebKit-Projekt führt nur kompatible Tests aus.
+- **GMA-P1-05:** Zustandsbasierte statt zeitbasierter E2E-Tests (Spielzeit), sichere Freigabe gehaltener Eingaben, Kartenrand-/Brems-/Pointer-/Pausen-Tests, Unit-Tests für festen Simulationsschritt, Framezeit-Kappung, Flankenkonsum, hohe Geschwindigkeit, enge Ecken, Mehrfachkontakte; Canvas-Fallback-Projekt; Produktionsstart ohne Testparameter.
+- **GMA-P1-06:** Testschnittstelle nur im getrennten E2E-Build (`--mode e2e`, `dist-e2e/`); `?e2e` wirkt im regulären Build nicht; Build-Prüfskript.
+- **GMA-P1-07:** Pages-Workflow mit Gate (nur `main`, exakter Commit, erfolgreiche CI inkl. E2E), minimalen Rechten; CI um Canvas-Fallback-, WebKit- und Audit-Job erweitert. Actions noch nicht auf SHA gepinnt (offen).
+- **GMA-P1-08:** Menü mit Fokusführung (Fokus auf „Weiterspielen“, Fokusfalle, `inert`-Hintergrund, Fokusrückgabe, Dialog-Semantik).
+- **GMA-P1-09:** Lebenszyklus: `createApp()/destroy()`, Listener- und HUD-Abbau, keine doppelten Listener nach Neustart.
+- Version `0.2.1-prototype`. Keine neuen Spielfunktionen, keine neuen Abhängigkeiten.
+
+## 0.2.0-prototype – 2026-12-03 – Technischer Prototyp (Phase 1), zur Prüfung bereit
+- Projektgrundlage: Vite, TypeScript (strict), Phaser 3.90, Vitest, Playwright, Lockdatei, CI-Workflow, manueller Pages-Workflow.
+- Testkarte „Diedorf (Testkarte)“ (Platzhalter, JSON-datengetrieben) mit Straßen, Gehwegen, Grünflächen, Gebäuden, Kollisionsobjekten und Kartenbegrenzung.
+- Spielfigur, Folgekamera mit festem Zoom, gemeinsame Eingabeabstraktion für Tastatur und Touch (Joystick, zwei Aktionstasten).
+- Testfahrzeuge mit Arcade-Physik, Ein-/Aussteigen und harmlosen Kollisionen.
+- HUD: Weltanzeige, Minimap, Menü (Pause), kontextabhängige Aktionstasten.
+- Unit-Tests (Vitest) und Browser-Tests (Playwright/Chromium). Nicht enthalten: Mathematik, Missionen, XP, Speicherstand, Sound, finale Assets.
+- Nicht geprüft: echtes iPad, WebKit/Safari, Leistung auf Zielgeräten, GitHub-Actions-Lauf.
+
 ## 0.1.0 – 2026-12-02 – Konzeptbaseline
 - GDD mit 20 Kapiteln und 13 begleitende Markdown-Dokumente aus der abgeschlossenen Konzeptphase erstellt.
 - Bestätigte Regeln, Vorschläge und offene Arbeitsschritte getrennt gekennzeichnet.

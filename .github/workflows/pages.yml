@@ -1,0 +1,96 @@
+name: GitHub Pages (manuell)
+
+# Bewusst nur manuell auslösbar: Veröffentlichung erst nach Freigabe des Game Directors
+# (ARCHITECTURE.md: „Deployment nur geprüfter Versionen“).
+#
+# Absicherung (GMA-P1-07):
+#  1. Nur der Zweig main darf veröffentlicht werden (Gate-Job, zusätzlich Environment-Regel, siehe README/TESTING.md).
+#  2. Der Commit ist exakt identifiziert: github.sha beim Auslösen. Alle Jobs checken genau diesen Commit aus.
+#  3. Für diesen Commit muss ein erfolgreicher CI-Push-Lauf mit allen Pflicht-Jobs (inkl. E2E) existieren.
+#  4. Veröffentlicht wird ausschließlich der reguläre Produktions-Build (dist/), nie dist-e2e/; ein Skript
+#     bricht ab, falls dist/ eine Testschnittstelle enthält.
+#
+# Voraussetzungen (manuell im Repository, siehe TESTING.md „Pages/Deployment“):
+#  - Settings → Pages → Quelle „GitHub Actions“.
+#  - Settings → Environments → github-pages: „Deployment branches“ = nur main; Required reviewer = Game Director.
+on:
+  workflow_dispatch:
+
+# Standard: keine Rechte. Jeder Job fordert nur, was er braucht.
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Gate (nur main, Commit vollständig geprüft)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # CI-Läufe und Jobs dieses Commits lesen
+    steps:
+      - name: Nur der freigegebene Hauptzweig
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Veröffentlichung nur von refs/heads/main, nicht von $GITHUB_REF"
+            exit 1
+          fi
+          echo "Zu veröffentlichender Commit: $GITHUB_SHA ($GITHUB_REF)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: CI-Gate für genau diesen Commit
+        run: node scripts/ci-gate.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    name: Regulärer Produktions-Build
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Commit prüfen
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo "::error::Ausgechecktes HEAD weicht vom ausgelösten Commit ab"; exit 1; }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # Regulärer Build (kein --mode e2e); prüft am Ende selbst auf Testschnittstellen.
+      - run: npm run build
+      - name: Kein instrumentiertes Artefakt
+        run: |
+          node scripts/verify-prod-build.mjs dist
+          test ! -e dist-e2e
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: dist
+
+  deploy:
+    name: Veröffentlichen
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

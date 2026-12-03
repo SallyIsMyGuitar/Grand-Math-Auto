@@ -1,0 +1,164 @@
+import { expect, test as base, type CDPSession, type Page } from '@playwright/test';
+
+export type Snapshot = import('../../src/testing/e2eApi').E2eSnapshot;
+
+type Api = {
+  snapshot(): Snapshot;
+  teleportPlayer(x: number, y: number): void;
+  teleportVehicle(id: string, x: number, y: number, heading: number, speed?: number): void;
+  resetStats(): void;
+  destroy(): void;
+  restart(): void;
+  isRunning(): boolean;
+};
+type GmaWindow = { __gma?: Api };
+
+/** Öffnet den instrumentierten E2E-Build (Basis-URL der Playwright-Konfiguration) und wartet auf die Szene. */
+export async function openGame(page: Page, query = ''): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+  });
+  await page.goto(`/${query}`);
+  await page.waitForFunction(() => {
+    const g = (window as unknown as GmaWindow).__gma;
+    return !!g && g.isRunning() && g.snapshot().zoom > 0 && g.snapshot().simSteps > 0;
+  });
+  return errors;
+}
+
+export const snap = (page: Page): Promise<Snapshot> =>
+  page.evaluate(() => (window as unknown as GmaWindow).__gma!.snapshot());
+
+export const teleport = (page: Page, x: number, y: number): Promise<void> =>
+  page.evaluate(([px, py]) => (window as unknown as GmaWindow).__gma!.teleportPlayer(px!, py!), [x, y]);
+
+export const teleportVehicle = (page: Page, id: string, x: number, y: number, heading: number, speed = 0): Promise<void> =>
+  page.evaluate(
+    ([i, px, py, h, sp]) =>
+      (window as unknown as GmaWindow).__gma!.teleportVehicle(i as string, px as number, py as number, h as number, sp as number),
+    [id, x, y, heading, speed],
+  );
+
+export const resetStats = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as GmaWindow).__gma!.resetStats());
+export const restartGame = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as GmaWindow).__gma!.restart());
+export const destroyGame = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as GmaWindow).__gma!.destroy());
+
+/**
+ * Wartet auf Spielzeit statt auf Echtzeit: Die Simulation holt bei langen Frames bewusst weniger
+ * Spielzeit nach (Framezeit-Kappung). Gezählt werden ausgeführte 1/60-s-Schritte. Das Timeout ist
+ * großzügig (Echtzeit), damit langsame Renderer nicht zu Fehlschlägen führen.
+ */
+export async function simWait(page: Page, seconds: number, timeout = 20_000): Promise<void> {
+  const target = (await snap(page)).simSteps + Math.max(1, Math.round(seconds * 60));
+  await expect.poll(async () => (await snap(page)).simSteps, { timeout, message: `Simulation läuft ${seconds} s Spielzeit` }).toBeGreaterThanOrEqual(target);
+}
+
+/** Wartet auf gezeichnete Bilder (für Pausenprüfungen, in denen keine Spielzeit vergeht). */
+export const frames = (page: Page, n = 5): Promise<void> =>
+  page.evaluate(
+    (count) =>
+      new Promise<void>((resolve) => {
+        const tick = (left: number): void => (left <= 0 ? resolve() : void requestAnimationFrame(() => tick(left - 1)));
+        tick(count);
+      }),
+    n,
+  );
+
+/** Tastatur mit Garantie: Alles, was ein Test gedrückt hält, wird auch nach Fehlern wieder losgelassen. */
+export class Keys {
+  private readonly held = new Set<string>();
+  constructor(private readonly page: Page) {}
+
+  async down(code: string): Promise<void> {
+    this.held.add(code);
+    await this.page.keyboard.down(code);
+  }
+  async up(code: string): Promise<void> {
+    await this.page.keyboard.up(code);
+    this.held.delete(code);
+  }
+  /** Taste für die angegebene Spielzeit halten; wird auch bei Fehlern losgelassen. */
+  async hold(code: string | string[], seconds: number): Promise<void> {
+    const codes = Array.isArray(code) ? code : [code];
+    try {
+      for (const c of codes) await this.down(c);
+      await simWait(this.page, seconds);
+    } finally {
+      for (const c of [...codes].reverse()) await this.up(c).catch(() => undefined);
+    }
+  }
+  /** Kurzes Tippen (down + up) – laut Spezifikation unabhängig von der Framezeit. */
+  async tap(code: string): Promise<void> {
+    await this.page.keyboard.press(code);
+  }
+  async releaseAll(): Promise<void> {
+    for (const c of [...this.held]) {
+      await this.page.keyboard.up(c).catch(() => undefined);
+      this.held.delete(c);
+    }
+  }
+}
+
+type TouchPoint = { x: number; y: number; id: number };
+
+/** Echte Touch-Ereignisse über CDP (Pointer Events mit pointerType=touch). Nur Chromium. */
+export class Touch {
+  private cdp: CDPSession | null = null;
+  private active = new Map<number, TouchPoint>();
+  constructor(private readonly page: Page) {}
+
+  private async session(): Promise<CDPSession> {
+    if (this.page.context().browser()?.browserType().name() !== 'chromium') {
+      throw new Error('Touch (CDP) ist nur in Chromium verfügbar; für WebKit browserübergreifende Tests (page.touchscreen.tap) verwenden.');
+    }
+    this.cdp ??= await this.page.context().newCDPSession(this.page);
+    return this.cdp;
+  }
+  private async send(type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', points: TouchPoint[]): Promise<void> {
+    await (await this.session()).send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  }
+  async start(points: TouchPoint[]): Promise<void> {
+    for (const p of points) this.active.set(p.id, p);
+    await this.send('touchStart', [...this.active.values()]);
+  }
+  async move(points: TouchPoint[]): Promise<void> {
+    for (const p of points) this.active.set(p.id, p);
+    await this.send('touchMove', [...this.active.values()]);
+  }
+  /** Beendet alle (oder die angegebenen) Finger. */
+  async end(ids?: number[]): Promise<void> {
+    const remaining = ids ? [...this.active.values()].filter((p) => !ids.includes(p.id)) : [];
+    for (const id of ids ?? [...this.active.keys()]) this.active.delete(id);
+    await this.send('touchEnd', remaining);
+  }
+  async cancel(): Promise<void> {
+    await this.send('touchCancel', []);
+    this.active.clear();
+  }
+  async releaseAll(): Promise<void> {
+    if (this.active.size === 0 || !this.cdp) return;
+    await this.end().catch(() => undefined);
+  }
+}
+
+export const test = base.extend<{ keys: Keys; touch: Touch }>({
+  keys: async ({ page }, use) => {
+    const keys = new Keys(page);
+    try {
+      await use(keys);
+    } finally {
+      await keys.releaseAll();
+    }
+  },
+  touch: async ({ page }, use) => {
+    const touch = new Touch(page);
+    try {
+      await use(touch);
+    } finally {
+      await touch.releaseAll();
+    }
+  },
+});
+export { expect };

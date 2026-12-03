@@ -1,0 +1,133 @@
+import { PLAYER } from '../config';
+import { vehicleOverlapsAny } from '../entities/vehicle';
+import { borderRects, circleOverlapsAny } from './collision';
+import type { MapData, Rect } from './types';
+
+export interface WorldMap {
+  data: MapData;
+  /** Alle kollidierenden Rechtecke: Gebäude, Hindernisse und Kartenbegrenzung. */
+  colliders: Rect[];
+}
+
+const OBSTACLE_KINDS = ['tree', 'water', 'fence'];
+
+type Rec = Record<string, unknown>;
+
+const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+
+function checkRect(r: unknown, label: string, errors: string[]): r is Rect {
+  if (!isRec(r)) {
+    errors.push(`${label}: Objekt erwartet`);
+    return false;
+  }
+  if (![r['x'], r['y'], r['w'], r['h']].every(isNum)) {
+    errors.push(`${label}: x, y, w, h müssen endliche Zahlen sein`);
+    return false;
+  }
+  if ((r['w'] as number) <= 0 || (r['h'] as number) <= 0) {
+    errors.push(`${label}: Breite und Höhe müssen größer als 0 sein`);
+    return false;
+  }
+  return true;
+}
+
+function checkList(data: Rec, key: string, errors: string[], each: (item: unknown, label: string) => void): void {
+  const list = data[key];
+  if (!Array.isArray(list)) {
+    errors.push(`Pflichtfeld "${key}" fehlt oder ist keine Liste`);
+    return;
+  }
+  list.forEach((item, i) => each(item, `${key}[${i}]`));
+}
+
+/**
+ * Strukturprüfung der Rohdaten (vor jeder Geometrieberechnung). Gibt verständliche Fehlermeldungen
+ * zurück; bewusst ohne Validierungsbibliothek.
+ */
+export function validateMapShape(data: unknown): string[] {
+  const errors: string[] = [];
+  if (!isRec(data)) return ['Kartendaten müssen ein Objekt sein'];
+
+  if (!isStr(data['id'])) errors.push('Pflichtfeld "id" fehlt oder ist leer');
+  if (!isStr(data['displayName'])) errors.push('Pflichtfeld "displayName" fehlt oder ist leer');
+  if (typeof data['placeholder'] !== 'boolean') errors.push('Pflichtfeld "placeholder" muss true/false sein');
+  for (const key of ['width', 'height', 'borderThickness']) {
+    const v = data[key];
+    if (!isNum(v)) errors.push(`Pflichtfeld "${key}" fehlt oder ist keine endliche Zahl`);
+    else if (v <= 0) errors.push(`"${key}" muss größer als 0 sein (ist ${v})`);
+  }
+
+  const spawn = data['spawn'];
+  if (!isRec(spawn) || !isNum(spawn['x']) || !isNum(spawn['y'])) {
+    errors.push('Pflichtfeld "spawn" braucht endliche Zahlen x und y');
+  }
+
+  checkList(data, 'roads', errors, (r, label) => {
+    if (checkRect(r, label, errors) && typeof (r as unknown as Rec)['horizontal'] !== 'boolean') {
+      errors.push(`${label}: "horizontal" muss true/false sein`);
+    }
+  });
+  checkList(data, 'sidewalks', errors, (r, label) => void checkRect(r, label, errors));
+  checkList(data, 'buildings', errors, (r, label) => {
+    if (checkRect(r, label, errors) && !isStr((r as unknown as Rec)['id'])) errors.push(`${label}: "id" fehlt`);
+  });
+  checkList(data, 'obstacles', errors, (r, label) => {
+    if (checkRect(r, label, errors) && !OBSTACLE_KINDS.includes((r as unknown as Rec)['kind'] as string)) {
+      errors.push(`${label}: "kind" muss ${OBSTACLE_KINDS.join('/')} sein`);
+    }
+  });
+  checkList(data, 'vehicles', errors, (v, label) => {
+    if (!isRec(v)) return void errors.push(`${label}: Objekt erwartet`);
+    if (!isStr(v['id'])) errors.push(`${label}: "id" fehlt`);
+    if (v['type'] !== 'car') errors.push(`${label}: "type" muss "car" sein`);
+    if (!isNum(v['x']) || !isNum(v['y'])) errors.push(`${label}: x und y müssen endliche Zahlen sein`);
+    if (!isNum(v['heading'])) errors.push(`${label}: "heading" muss eine endliche Zahl (Radiant) sein`);
+  });
+  return errors;
+}
+
+/** Baut die Laufzeitwelt aus den Kartendaten und prüft sie. Wirft bei Fehlern. */
+export function buildWorldMap(raw: unknown): WorldMap {
+  const shapeErrors = validateMapShape(raw);
+  if (shapeErrors.length > 0) {
+    const id = isRec(raw) && isStr(raw['id']) ? raw['id'] : '?';
+    throw new Error(`Ungültige Karte "${id}":\n- ${shapeErrors.join('\n- ')}`);
+  }
+  const data = raw as MapData;
+  const errors: string[] = [];
+
+  const ids = new Set<string>();
+  for (const b of data.buildings) {
+    if (ids.has(b.id)) errors.push(`doppelte Gebäude-ID ${b.id}`);
+    ids.add(b.id);
+  }
+  const vehicleIds = new Set<string>();
+  for (const v of data.vehicles) {
+    if (vehicleIds.has(v.id)) errors.push(`doppelte Fahrzeug-ID ${v.id}`);
+    vehicleIds.add(v.id);
+  }
+
+  const colliders: Rect[] = [
+    ...data.buildings,
+    ...data.obstacles,
+    ...borderRects(data.width, data.height, data.borderThickness),
+  ];
+
+  const inside = (x: number, y: number): boolean => x >= 0 && y >= 0 && x <= data.width && y <= data.height;
+  if (!inside(data.spawn.x, data.spawn.y) || circleOverlapsAny(data.spawn.x, data.spawn.y, PLAYER.radius, colliders)) {
+    errors.push('Spawnpunkt liegt außerhalb der Karte oder in einem Kollisionsobjekt');
+  }
+  for (const v of data.vehicles) {
+    // Dieselbe Fahrzeuggeometrie (Kollisionskreise) wie in der Laufzeitphysik.
+    if (!inside(v.x, v.y) || vehicleOverlapsAny(v.x, v.y, v.heading, colliders)) {
+      errors.push(`Fahrzeug ${v.id} startet außerhalb der Karte oder in einem Kollisionsobjekt`);
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Ungültige Karte "${data.id}":\n- ${errors.join('\n- ')}`);
+  }
+  return { data, colliders };
+}
