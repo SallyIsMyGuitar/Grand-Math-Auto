@@ -60,6 +60,27 @@ Der Workflow `pages.yml` erzwingt per Code: manuell ausgelöst, Ref = `refs/head
 5. **Actions auf Commit-SHA pinnen (offen, DECISIONS.md T17):** Die SHAs konnten hier nicht ermittelt werden (kein Zugriff auf fremde Repositories). Empfehlung: SHAs der verwendeten Actions (`checkout`, `setup-node`, `upload-artifact`, `upload-pages-artifact`, `deploy-pages`) prüfen und eintragen; optional Dependabot für `github-actions` aktivieren.
 6. Nach der ersten Ausführung auf GitHub: Gate-Job und die neuen Jobs `e2e-canvas`, `e2e-webkit`, `audit` einmal grün beobachten. **Bis dahin gilt der Workflow als nur statisch geprüft** (YAML-Syntax, Struktur-Tests in `tests/unit/ci-gate.test.ts`, Gate-Logik mit Testdaten); er wurde nicht auf GitHub ausgeführt.
 
+### Tatsächlich ausgeführte Prüfungen Phase 1.1 (03.12.2026)
+Umgebung: Linux-Container, Node v22.23.5, npm 10.9.9, Chromium 1243 (vorinstalliert, Pfad per `GMA_CHROMIUM_PATH`, headless), Playwright 1.65.2. Version 0.2.1-prototype.
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `npm ci` | 0 | Installation aus Lockfile |
+| `npm run typecheck` | 0 | bestanden |
+| `npm test` | 0 | 8 Dateien, 106 bestanden, 0 fehlgeschlagen, 0 übersprungen |
+| `npm run build` | 0 | regulärer Build, „keine Testschnittstelle“-Prüfung bestanden |
+| `npm run check` | 0 | typecheck + 106 Unit-Tests + Build |
+| `npm run test:e2e` (mit `GMA_CHROMIUM_PATH`) | 0 | 126 bestanden, 0 fehlgeschlagen, 0 übersprungen |
+| `npm audit` | 0 | 0 Schwachstellen |
+
+E2E-Aufteilung: `chromium-desktop` 39 (regulär, WebGL), `chromium-ipad-landscape` 48 (Touch-Emulation inkl. CDP), `chromium-canvas-fallback` 39 (erzwungener Canvas; der Renderer-Test weist je Projekt den tatsächlichen Renderer aus). Alle Spieltests liefen gegen den instrumentierten E2E-Build, `prod.spec.ts` gegen den regulären Build. Skips: keine. Ein früherer Lauf dieser Session hatte Fehlschläge (lostpointercapture-Timing, Listener-Test im Canvas-Fallback); sie wurden als Testartefakte bzw. Phaser-Upstream-Verhalten analysiert und korrigiert, nicht durch Lockern von Assertions.
+
+**Nicht ausgeführt / nicht prüfbar:**
+- **WebKit:** `npx playwright install webkit` scheiterte (Download-Host `playwright.download.prss.microsoft.com` vom Netzwerk-Proxy mit 403 blockiert; nach Freigabe des Hosts wurde der Wiederholungsversuch von der Berechtigungsprüfung der Umgebung abgelehnt). Das WebKit-Projekt ist konfiguriert, aber **ungetestet**; Safari-Kompatibilität ist **nicht bestätigt**.
+- Echtes iPad, Leistung/FPS, Ladezeit.
+- GitHub-Actions-Läufe (CI und Pages) und die Repository-/Environment-Einstellungen.
+- `npm run test:e2e` ohne `GMA_CHROMIUM_PATH` scheitert in dieser Umgebung (Playwright erwartet Chromium-Revision 1255, installiert ist 1243).
+
 ## Auf einem echten iPad zu prüfen (offen, TECH-01 / P1-H)
 Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumentieren.
 - [ ] Laden und Start im Safari-Querformat; Bildaufbau scharf (Retina; Canvas läuft aktuell mit 1× CSS-Auflösung → Schärfe beurteilen)

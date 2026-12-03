@@ -1,5 +1,5 @@
 # Aufgabenregister
-Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert und zur Prüfung bereit; keine Aufgabe ist „fertig“, solange unabhängiges Review und echter iPad-Test fehlen. IDs und Zuordnungen sind Vorschläge.
+Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert; Review-Befunde in Phase 1.1 nachgebessert und zur unabhängigen Nachprüfung bereit (nicht freigegeben); keine Aufgabe ist „fertig“, solange unabhängiges Review und echter iPad-Test fehlen. IDs und Zuordnungen sind Vorschläge.
 
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
@@ -38,3 +38,18 @@ Umfang: A Projektgrundlage, B Testwelt, C Spielfigur, D Steuerung, E Fahrzeug, F
 | P1-F | HUD: Weltname, Minimap, Menü, Joystick, Aktionstasten | umgesetzt, Review offen |
 | P1-G | Automatisierte Tests | umgesetzt (Chromium); WebKit/echtes iPad nicht ausgeführt |
 | P1-H | Echter iPad-Test (TECH-01) | **offen** |
+
+## Phase 1.1 – Nachbesserung nach Code-Review (Codex, geprüfter Commit 9c155dd)
+Alle Befunde: **implementiert, bereit zur unabhängigen Nachprüfung – NICHT unabhängig freigegeben.** Testergebnisse: Unit 106/106, Playwright 126/126 (Chromium regulär, iPad-Emulation, Canvas-Fallback), Details und Umgebung in TESTING.md. WebKit und echtes iPad: nicht ausgeführt.
+
+| Review-ID | Prio | Implementierte Lösung | Geänderte Dateien | Regressionstests | Ergebnis | Verbleibende Einschränkungen |
+|---|---|---|---|---|---|---|
+| GMA-P1-01 | P1 | `InputState.reset()` + `registerSource()` + `setLocked()`; Reset bei blur und visibilitychange (beide Richtungen); Pause sperrt Eingaben | src/input/InputState.ts, keyboard.ts, touch.ts, src/ui/hud.ts, src/scenes/GameScene.ts | tests/unit/input.test.ts (Reset-Block, 10 Tests); e2e cross/app.spec.ts „Eingabe-Reset“ (5), chromium/touch-cdp.spec.ts | bestanden; Mutation (Quellen-Reset entfernt) wird erkannt | Weiter gehaltene Taste wirkt nach Reset erst nach erneutem Drücken (gewollt); reale Systemgesten nur auf iPad prüfbar |
+| GMA-P1-02 | P2 | `validateMapShape` + `vehicleOverlapsAny` (gleiche Geometrie wie Physik) | src/world/worldMap.ts, src/entities/vehicle.ts | tests/unit/map.test.ts (11 neue) | bestanden | Eigene, einfache Validierung; Rechtecküberlappungen untereinander werden nicht geprüft |
+| GMA-P1-03 | P2 | Vier Zugangspunkte, `segmentClear`, Einstieg/Ausstieg mit Hindernis- und Erreichbarkeitsprüfung | src/game/core.ts, src/world/collision.ts, src/config.ts | tests/unit/core.test.ts (10 neue); e2e game.spec „Zaun“ | bestanden | Gerade-Strecken-Prüfung, keine Wegfindung; Diedorf-Karte selbst nicht geändert |
+| GMA-P1-04 | P2 | Ordner cross/touch/chromium + `testMatch`; CDP-Helfer mit Chromium-Guard | playwright.config.ts, tests/e2e/** | alle E2E | Chromium bestanden; **WebKit nicht ausgeführt** (Download 403) | Safari-Kompatibilität unbestätigt; Mehrfinger/Systemgesten nur auf echtem iPad |
+| GMA-P1-05 | P2 | Spielzeit-Waits (`simWait`), Fixtures `keys`/`touch`, `FixedStepLoop`, neue Unit-/E2E-Tests, Canvas-Projekt, prod.spec | src/game/loop.ts, tests/e2e/helpers.ts, tests/e2e/**, tests/unit/loop.test.ts, vehicle.test.ts | siehe Dateien | bestanden (126/126 E2E; Renderer je Projekt ausgewiesen) | Ein CDP-Test (Aktionstaste) musste wegen Capture-Timing angepasst werden (Testartefakt, kein Produktfehler) |
+| GMA-P1-06 | P2 | `__GMA_E2E__`/`--mode e2e`, `dist-e2e/`, `e2eApi.ts`, `verify-prod-build.mjs` | vite.config.ts, src/main.ts, src/testing/e2eApi.ts, scripts/verify-prod-build.mjs | e2e prod.spec.ts (5), unit ci-gate.test.ts | bestanden | – |
+| GMA-P1-07 | P2 | Gate-Job, `scripts/ci-gate.mjs`, minimale Rechte, nur `dist/` | .github/workflows/pages.yml, ci.yml, scripts/ci-gate.mjs | tests/unit/ci-gate.test.ts (14) | Nur statisch/mit Testdaten geprüft; **nie auf GitHub ausgeführt** | Actions nicht auf SHA gepinnt; Environment-/Branch-Regeln manuell (TESTING.md) |
+| GMA-P1-08 | P2 | Fokus auf „Weiterspielen“, Fokusfalle, `inert`, Fokusrückgabe, ARIA | src/ui/hud.ts, src/ui/styles.css | e2e cross/app.spec.ts „Menü und Tastaturfokus“ (7) | bestanden (nur Chromium; WebKit nicht ausgeführt) | VoiceOver/Safari nicht geprüft |
+| GMA-P1-09 | P3 | `createApp()/destroy()`, `GameScene.teardown()`, `Hud.destroy()`, Quellen-Abmeldung | src/app.ts, src/scenes/GameScene.ts, src/ui/hud.ts, src/input/*.ts | e2e cross/app.spec.ts „Lebenszyklus“ (2); unit input.test (attach/detach) | bestanden; Mutation erkannt | Phaser 3.90 entfernt eigenen document-visibilitychange-Listener nie (Upstream) |
