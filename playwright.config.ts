@@ -60,6 +60,9 @@ if (process.env['GMA_WEBKIT'] === '1') {
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // CI: ein Worker je Playwright-Job. Mit mehreren Workern auf dem Software-WebGL-Runner scheiterten 7 von 127 Tests
+  // (Ursache nicht abschließend belegt, vermutlich Ressourcenkonkurrenz); jeder davon bestand einzeln. Lokal: Standardanzahl.
+  workers: process.env['CI'] ? 1 : undefined,
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {

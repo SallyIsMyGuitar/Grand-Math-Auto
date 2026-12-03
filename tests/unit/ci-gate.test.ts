@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/ci-gate.mjs, mit JSDoc)
-import { REQUIRED_JOBS, evaluateGate } from '../../scripts/ci-gate.mjs';
+import { REQUIRED_JOBS, evaluateGate, fetchAttemptJobs } from '../../scripts/ci-gate.mjs';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/verify-prod-build.mjs)
 import { FORBIDDEN_MARKERS, findForbidden } from '../../scripts/verify-prod-build.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +19,14 @@ const run = (over: Record<string, unknown> = {}) => ({
   run_attempt: 1,
   ...over,
 });
-const allGreen = (id = 10) => ({ [id]: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: 'success' })) });
+const job = (name: string, i: number, over: Record<string, unknown> = {}) => ({
+  id: 1000 + i, run_id: 10, run_attempt: 1, head_sha: SHA, name, conclusion: 'success', ...over,
+});
+/** Vollständige Jobliste eines Laufs/Versuchs im Format von fetchAttemptJobs. */
+const jobList = (jobs: Record<string, unknown>[], total = jobs.length) => ({ total_count: total, jobs });
+const greenJobs = (runId = 10, attempt = 1) =>
+  (REQUIRED_JOBS as string[]).map((name, i) => job(name, runId * 100 + i, { run_id: runId, run_attempt: attempt }));
+const allGreen = (id = 10, attempt = 1) => ({ [id]: jobList(greenJobs(id, attempt)) });
 const target = { sha: SHA, branch: 'main' };
 
 describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
@@ -47,14 +54,14 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
   it('verweigert, wenn ein Pflicht-Job rot ist, fehlt, übersprungen oder abgebrochen wurde', () => {
     for (const name of REQUIRED_JOBS as string[]) {
       const withJob = (conclusion: string | null) => ({
-        10: (REQUIRED_JOBS as string[]).map((n) => ({ name: n, conclusion: n === name ? conclusion : 'success' })),
+        10: jobList((REQUIRED_JOBS as string[]).map((n, i) => job(n, i, { conclusion: n === name ? conclusion : 'success' }))),
       });
       for (const c of ['failure', 'skipped', 'cancelled', null]) {
         const r = evaluateGate([run()], withJob(c), target);
         expect(r.ok, `${name}: ${c}`).toBe(false);
         expect(r.reasons.join()).toContain(name);
       }
-      const missing = { 10: (REQUIRED_JOBS as string[]).filter((n) => n !== name).map((n) => ({ name: n, conclusion: 'success' })) };
+      const missing = { 10: jobList((REQUIRED_JOBS as string[]).map((n, i) => job(n, i)).filter((j) => j.name !== name)) };
       const r = evaluateGate([run()], missing, target);
       expect(r.ok, `${name}: fehlt`).toBe(false);
       expect(r.reasons.join()).toContain(name);
@@ -98,11 +105,10 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
       expect(evaluateGate([rerun, newer({})], jobs, target).ok).toBe(false);
       // Erfolgreicher zweiter Versuch mit Jobs des zweiten Versuchs → erlaubt.
       const done = run({ id: 10, run_attempt: 2, run_started_at: '2026-01-01T12:00:00Z' });
-      const j2 = { 10: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: 'success', run_attempt: 2 })), ...allGreen(11) };
+      const j2 = { ...allGreen(10, 2), ...allGreen(11) };
       expect(evaluateGate([done, newer({})], j2, target)).toMatchObject({ ok: true, runId: 10 });
       // Jobs des ersten Versuchs dürfen für den zweiten nicht zählen.
-      const j1 = { 10: (REQUIRED_JOBS as string[]).map((name) => ({ name, conclusion: 'success', run_attempt: 1 })) };
-      expect(evaluateGate([done], j1, target).ok).toBe(false);
+      expect(evaluateGate([done], allGreen(10, 1), target).ok).toBe(false);
     });
     it('nicht bestimmbare Reihenfolge oder fehlende Jobs blockieren', () => {
       expect(evaluateGate([run({ run_started_at: undefined })], allGreen(), target).ok).toBe(false);
@@ -116,6 +122,114 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
         newer({ event: 'pull_request', conclusion: 'failure' }),
       ];
       expect(evaluateGate([older, ...foreign], jobs, target)).toMatchObject({ ok: true, runId: 10 });
+    });
+  });
+
+  describe('Vollständigkeit und Versuchszuordnung (Phase 1.3 / R02)', () => {
+    const green = () => greenJobs(10, 1);
+    const blocked = (r: unknown, jobs: unknown, part?: string) => {
+      const res = evaluateGate(r as never, { 10: jobs } as never, target);
+      expect(res.ok).toBe(false);
+      if (part) expect(res.reasons.join(' ')).toContain(part);
+    };
+
+    it('Lauf ohne oder mit ungültiger Versuchsnummer blockiert', () => {
+      for (const v of [undefined, null, 0, -1, 1.5, '1', NaN]) {
+        const res = evaluateGate([run({ run_attempt: v })], allGreen(), target);
+        expect(res.ok, String(v)).toBe(false);
+        expect(res.reasons.join()).toContain('run_attempt');
+      }
+    });
+
+    it('Job ohne oder mit ungültiger Versuchsnummer blockiert', () => {
+      for (const v of [undefined, null, 0, -2, 1.5, '1']) {
+        const jobs = green();
+        jobs[2] = { ...jobs[2]!, run_attempt: v } as never;
+        blocked([run()], jobList(jobs), 'run_attempt');
+      }
+    });
+
+    it('Jobs eines anderen Ausführungsversuchs blockieren (älterer und späterer)', () => {
+      for (const attempt of [1, 3]) {
+        const jobs = green();
+        jobs[0] = { ...jobs[0]!, run_attempt: attempt } as never;
+        blocked([run({ run_attempt: 2 })], jobList(jobs), 'Versuch');
+      }
+    });
+
+    it('Jobs eines anderen Laufs oder Commits blockieren', () => {
+      const other = green();
+      other[1] = { ...other[1]!, run_id: 99 } as never;
+      blocked([run()], jobList(other), 'Lauf');
+      const sha = green();
+      sha[1] = { ...sha[1]!, head_sha: 'b'.repeat(40) } as never;
+      blocked([run()], jobList(sha), 'Commit');
+    });
+
+    it('unvollständige Jobliste (total_count 6, nur fünf geliefert) blockiert – auch wenn alle fünf grün sind', () => {
+      blocked([run()], jobList(green(), 6), 'unvollständig');
+    });
+
+    it('abweichende Gesamtanzahl blockiert (mehr oder weniger Jobs als total_count; ungültiges total_count)', () => {
+      blocked([run()], jobList(green(), 4), 'unvollständig');
+      for (const t of [undefined, null, 0, '5', -1]) blocked([run()], { total_count: t, jobs: green() });
+      blocked([run()], { total_count: 5 });
+    });
+
+    it('doppelte Job-IDs blockieren', () => {
+      const jobs = green();
+      jobs[3] = { ...jobs[3]!, id: jobs[0]!.id } as never;
+      blocked([run()], jobList(jobs), 'doppelt');
+    });
+
+    it('Pflicht-Job doppelt vorhanden (z. B. zusätzlicher Treffer) ist nicht eindeutig → blockiert', () => {
+      blocked([run()], jobList([...green(), job(REQUIRED_JOBS[0] as string, 77)]), 'eindeutig');
+    });
+
+    it('zusätzliche, nicht erforderliche Jobs sind erlaubt, solange alles konsistent ist', () => {
+      expect(evaluateGate([run()], { 10: jobList([...green(), job('Zusatz', 88, { conclusion: 'skipped' })]) }, target).ok).toBe(true);
+    });
+
+    it('vollständige erfolgreiche Jobliste des richtigen Versuchs wird akzeptiert (Versuch 2)', () => {
+      expect(evaluateGate([run({ run_attempt: 2 })], allGreen(10, 2), target)).toMatchObject({ ok: true, runId: 10 });
+    });
+
+    it('fehlende Jobdaten zum Lauf blockieren', () => {
+      expect(evaluateGate([run()], {}, target).ok).toBe(false);
+    });
+  });
+
+  describe('fetchAttemptJobs: versuchsspezifischer Endpunkt, Pagination, API-Fehler', () => {
+    const page = (total: number, jobs: unknown[]) => ({ total_count: total, jobs });
+
+    it('ruft den offiziellen Endpunkt …/runs/{run_id}/attempts/{n}/jobs mit per_page=100 auf', () => {
+      const paths: string[] = [];
+      const r = fetchAttemptJobs((p: string) => (paths.push(p), page(1, [{ id: 1 }])), 'o/r', 42, 3);
+      expect(paths).toEqual(['repos/o/r/actions/runs/42/attempts/3/jobs?per_page=100&page=1']);
+      expect(r).toEqual({ total_count: 1, jobs: [{ id: 1 }] });
+    });
+
+    it('liest alle Seiten, bis total_count erreicht ist', () => {
+      const all = Array.from({ length: 230 }, (_, i) => ({ id: i + 1 }));
+      const seen: string[] = [];
+      const api = (p: string) => {
+        seen.push(p);
+        const n = Number(/&page=(\d+)/.exec(p)![1]);
+        return page(230, all.slice((n - 1) * 100, n * 100));
+      };
+      const r = fetchAttemptJobs(api, 'o/r', 1, 1);
+      expect(seen.length).toBe(3);
+      expect(r.jobs.map((j: { id: number }) => j.id)).toEqual(all.map((j) => j.id));
+    });
+
+    it('API-Fehler, leere Folgeseite, ungültige Antwort und sich ändernde Gesamtanzahl werfen', () => {
+      expect(() => fetchAttemptJobs(() => { throw new Error('HTTP 502'); }, 'o/r', 1, 1)).toThrow('HTTP 502');
+      expect(() => fetchAttemptJobs((p: string) => (p.includes('page=1') ? page(150, Array(100).fill({ id: 1 })) : page(150, [])), 'o/r', 1, 1)).toThrow('unvollständig');
+      expect(() => fetchAttemptJobs(() => ({}), 'o/r', 1, 1)).toThrow('Ungültige');
+      expect(() => fetchAttemptJobs(() => ({ total_count: 'x', jobs: [] }), 'o/r', 1, 1)).toThrow('Ungültige');
+      let n = 0;
+      expect(() => fetchAttemptJobs(() => page(++n === 1 ? 150 : 151, Array(100).fill({ id: 1 })), 'o/r', 1, 1)).toThrow('total_count');
+      expect(() => fetchAttemptJobs(() => page(1, [{ id: 1 }, { id: 2 }]), 'o/r', 1, 1)).toThrow('zu groß');
     });
   });
 

@@ -1,5 +1,5 @@
 # Aufgabenregister
-Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert; Review-Befunde in Phase 1.1 nachgebessert und zur unabhängigen Nachprüfung bereit (nicht freigegeben); keine Aufgabe ist „fertig“, solange unabhängiges Review und echter iPad-Test fehlen. IDs und Zuordnungen sind Vorschläge.
+Status: Stand 03.12.2026 – Phase 1 (technischer Prototyp) implementiert (Phase 1.3 siehe unten); Review-Befunde in Phase 1.1 nachgebessert und zur unabhängigen Nachprüfung bereit (nicht freigegeben); keine Aufgabe ist „fertig“, solange unabhängiges Review und echter iPad-Test fehlen. IDs und Zuordnungen sind Vorschläge.
 
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
@@ -65,3 +65,17 @@ Alle drei: **implementiert und lokal geprüft, bereit zur gezielten Nachprüfung
 | SHA-Pins | – | T24 | .github/workflows/*.yml | unit: alle `uses:` gepinnt | bestanden; actionlint ohne Befund |
 
 R03-Analyse: Reproduziert wurde ein **Test-Synchronisationsfehler** (Mehrfinger-Test: `speed > 20` erreicht, Wegstrecke noch 704,3 < 705; Fahrzeug fuhr korrekt). Kein Programmfehler, kein Infrastruktur-Timeout. Die Sichtbarkeitsrennen (Aktionstaste nach Teleport) traten lokal nicht auf, wurden aber vorsorglich zustandsbasiert gemacht.
+
+## Phase 1.3 – Letzte gezielte Korrekturen (nach Codex-Abschlussreview der Phase 1.2, Commit fca3df4)
+**Implementiert und lokal geprüft – NICHT unabhängig freigegeben; Review durch Codex steht aus.**
+
+| ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
+|---|---|---|---|---|---|
+| R01 (GMA-P1-01) | P2 | Jede Berührungssequenz einer Aktionstaste erhält einen eigenen Quellschlüssel (`touch#n`); ein Abbruch verwirft nur die Flanke dieser Sequenz (T26) | src/input/touch.ts | unit input.test.ts „R01 (Phase 1.3)“ (6 neue); e2e touch-cdp „R01 (Phase 1.3)“ (CDP, Doppeltipp) | bestanden; Gegenprobe mit altem Code: 2 Unit-Tests und der E2E-Test schlagen fehl |
+| R02 (GMA-P1-07) | P2 | Versuchsspezifischer Jobs-Endpunkt, Pagination, Vollständigkeits- und Zuordnungsprüfung (T27) | scripts/ci-gate.mjs | unit ci-gate.test.ts (neue Gruppen „Vollständigkeit und Versuchszuordnung“, „fetchAttemptJobs“) | bestanden; Gegenprobe: alter Code akzeptierte die 3 Codex-Fälle, neuer blockiert |
+| T-Worker | – | CI: 1 Worker je Playwright-Job (T28) | playwright.config.ts | vollständiger Lauf mit 1 Worker | 89/89 + 39/39 ohne Retry |
+| T-Sync | – | Zustandsbasierte Wartebedingung im Test „Escape löst nach Beenden und Neustart …“ (T28) | tests/e2e/cross/app.spec.ts | 30× Canvas ohne Retry | vorher 4 von 15 instabil, jetzt 30/30 |
+| T-Doku | – | 90-s-Budget und Stabilitätszahlen korrigiert | touch-cdp.spec.ts, TESTING.md | – | – |
+
+Aufgabe 4: Pull Request siehe Abschlussbericht. Kein Merge, kein Deployment. Nicht freigegeben bleibt Phase 1 insgesamt.
+

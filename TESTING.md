@@ -94,8 +94,8 @@ Umgebung wie oben (Chromium 1243 per `GMA_CHROMIUM_PATH`). Version 0.2.2-prototy
 | `playwright test --project=chromium-desktop` | 0 | 39 bestanden |
 | `playwright test --project=chromium-ipad-landscape` | 0 | 49 bestanden (inkl. neuer R01-Test) |
 | `playwright test --project=chromium-canvas-fallback` | 0 | 39 bestanden |
-| Stabilität: `chromium/` + `touch/` in allen drei Projekten, `--repeat-each=3` | 0 | 105/105 bestanden |
-| Stabilität: `chromium/touch-cdp` + `touch/` im iPad-Projekt, `--repeat-each=8` | 0 | 80/80 bestanden |
+| Stabilität: `chromium/` + `touch/` in allen drei Projekten, `--repeat-each=3` | 0 | 105/105 bestanden (35 Testfälle × 3) |
+| Stabilität: `chromium/touch-cdp` + `touch/` im iPad-Projekt, `--repeat-each=8` | 0 | 88/88 bestanden (11 Testfälle × 8; die ursprüngliche Angabe „80/80“ war falsch und wird hiermit berichtigt) |
 | R01-E2E 5× mit Fix / 1× mit altem Code (`src/input` zurückgestellt) | 0 / 1 | bestanden / **schlägt fehl** (Fahrzeugwechsel nach touchCancel – Fehler reproduziert) |
 | `actionlint` (go install, v. aktuell) | 0 | keine Befunde |
 
@@ -103,6 +103,32 @@ Reproduktion R01: Unit-Tests (`Regression: pointerdown, dann pointercancel…`, 
 R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-Synchronisation; Geschwindigkeit war schon > 20). Ein Sichtbarkeitsproblem der Aktionstaste trat lokal nicht auf. Der CI-Retry (`retries: 1` unter `CI`) ist unverändert bestehend und wurde nicht erweitert.
 
 **Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.3 (03.12.2026)
+Umgebung: Linux-Container, Node 22.x, Chromium 1243 (Pfad per `GMA_CHROMIUM_PATH`), Playwright 1.65.2. Version 0.2.3-prototype.
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | Exit 0 |
+| `npm run typecheck` | bestanden |
+| `npm test` | 8 Dateien, 142 bestanden (vorher 122; +20: 6 R01, 14 R02) |
+| `npm run build` / `npm run check` | bestanden (inkl. „keine Testschnittstelle“) |
+| `npm audit` | 0 Schwachstellen |
+| Chromium Desktop + iPad, **1 Worker**, `CI=true` (Retries aktiv) | 89/89 bestanden, 0 Wiederholungen, 3,9 min |
+| Chromium Canvas-Fallback, 1 Worker, `CI=true` | 39/39 bestanden, 0 Wiederholungen |
+| R01-E2E (2 Tests) iPad-Projekt, `--repeat-each=10`, ohne Retry | 20/20 bestanden |
+| Stabilität `chromium/` + `touch/`, drei Projekte, `--repeat-each=3`, ohne Retry | 108/108 bestanden (36 Testfälle × 3) |
+| `actionlint` | keine Befunde |
+
+**Gegenproben:** Mit altem `touch.ts` schlagen die beiden Unit-Kernfälle (Tipp + abgebrochener Tipp, je pointercancel und lostpointercapture) und der neue CDP-Test fehl. Das alte `ci-gate.mjs` akzeptierte Lauf ohne `run_attempt`, Job ohne `run_attempt` und `total_count: 6` mit fünf Jobs (Skript mit denselben Daten); das neue blockiert alle drei.
+
+**Zur Instabilität (Aufgabe 3):** Der erste vollständige Lauf mit 1 Worker bestand 89/89 (Chromium). Im anschließenden Canvas-Lauf bestand `cross/app.spec.ts` „Escape löst nach Beenden und Neustart genau einen Pausewechsel aus“ **erst im Retry** (**instabil**). Ohne Retry trat der Fehler bei ca. 4 von 15 Wiederholungen auf (erhielt 2 bzw. 0 statt 1 Pausewechsel; WebGL-Desktop 15/15). Ursache: Der Test wartete nach den letzten beiden Neustarts nicht, bis das neue Spiel läuft. Korrektur: zustandsbasierte Wartebedingung (`simSteps > 0`), Assertions unverändert; danach 30/30 ohne Retry. Eine Race im Neustartpfad des Spiels selbst wurde nicht beobachtet, kann aber nicht ausgeschlossen werden (nur über die Testschnittstelle auslösbar). Die sieben Fehlschläge aus Codex' gemeinsamem Lauf mit mehreren Workern wurden hier nicht erneut reproduziert; die Worker-Reduktion ist daher eine vorsorgliche Maßnahme, kein bewiesener Fix.
+
+**Zeitbudget:** Das 90-s-Budget der CDP-Touch-Tests ist eine Obergrenze je Test, nicht die Summe garantierter Wartezeiten; die theoretisch längste Wartekette des Mehrfingertests beträgt rund 100 s. Budget unverändert.
+
+**GitHub-API-Semantik:** Gegen die offizielle OpenAPI-Beschreibung (github/rest-api-description) geprüft: `GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs`, `per_page`/`page`, Antwort `total_count` + `jobs`; `run_attempt` ist dort kein Pflichtfeld des Job-Objekts, wird vom Gate daher ausdrücklich verlangt. Nicht gegen eine echte GitHub-Antwort ausgeführt.
+
+**Nicht ausgeführt:** WebKit (`npx playwright install webkit` scheitert an fehlenden Systemabhängigkeiten; `install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (CI, Gate, Pages); Repository-/Environment-Einstellungen. WebKit-/Safari-Kompatibilität bleibt unbestätigt.
 
 ## Auf einem echten iPad zu prüfen (offen, TECH-01 / P1-H)
 Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumentieren.

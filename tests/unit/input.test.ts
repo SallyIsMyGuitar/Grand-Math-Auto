@@ -339,4 +339,76 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
     expect(input.isHeld('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(true); // Flanke der Tastatur
   });
+  describe('R01 (Phase 1.3): Berührungssequenzen sind getrennt', () => {
+    it('Tipp, dann abgebrochener Tipp vor demselben Schritt: die gültige Aktion bleibt (pointercancel)', () => {
+      const { input, el } = setup();
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointerup');
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointercancel');
+      expect(input.isHeld('action1')).toBe(false);
+      expect(input.consumePressed('action1')).toBe(true);
+      expect(input.consumePressed('action1')).toBe(false);
+    });
+
+    it('dasselbe mit unerwartetem lostpointercapture', () => {
+      const { input, el } = setup();
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointerup');
+      ptr(el, 'lostpointercapture'); // regulär nach pointerup, ohne Wirkung
+      ptr(el, 'pointerdown');
+      ptr(el, 'lostpointercapture');
+      expect(input.isHeld('action1')).toBe(false);
+      expect(input.consumePressed('action1')).toBe(true);
+      expect(input.consumePressed('action1')).toBe(false);
+    });
+
+    it('mehrere gültige Tipps vor einem Schritt ergeben weiterhin genau eine Flanke', () => {
+      const { input, el } = setup();
+      for (let i = 0; i < 3; i++) {
+        ptr(el, 'pointerdown');
+        ptr(el, 'pointerup');
+      }
+      expect(input.consumePressed('action1')).toBe(true);
+      expect(input.consumePressed('action1')).toBe(false);
+    });
+
+    it('Abbruch nach bereits erfolgter Konsumierung löst nichts erneut aus', () => {
+      const { input, el } = setup();
+      ptr(el, 'pointerdown');
+      expect(input.consumePressed('action1')).toBe(true);
+      ptr(el, 'pointercancel');
+      expect(input.consumePressed('action1')).toBe(false);
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointerup');
+      expect(input.consumePressed('action1')).toBe(true); // neuer Tipp funktioniert
+    });
+
+    it('Tastatur und Touch gleichzeitig: abgebrochener Touch verwirft weder Tastatur- noch früheren Touch-Tipp', () => {
+      const { input, el } = setup();
+      const kb = new KeyboardSource(input);
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointerup');
+      kb.handleKey('KeyE', true);
+      kb.handleKey('KeyE', false);
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointercancel');
+      expect(input.consumePressed('action1')).toBe(true);
+      expect(input.consumePressed('action1')).toBe(false);
+    });
+
+    it('Reset verwirft alle vorgemerkten Eingaben (auch mehrere Touch-Sequenzen und Tastatur)', () => {
+      const { input, el } = setup();
+      const kb = new KeyboardSource(input);
+      ptr(el, 'pointerdown');
+      ptr(el, 'pointerup');
+      ptr(el, 'pointerdown'); // zweite Berührung liegt noch
+      kb.handleKey('KeyE', true);
+      input.reset();
+      expect(input.isHeld('action1')).toBe(false);
+      expect(input.consumePressed('action1')).toBe(false);
+      ptr(el, 'pointerup', 1); // spätes Loslassen schadet nicht
+      expect(input.consumePressed('action1')).toBe(false);
+    });
+  });
 });

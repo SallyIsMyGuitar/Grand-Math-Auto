@@ -310,6 +310,9 @@ test.describe('Lebenszyklus und Listener (GMA-P1-09)', () => {
     // Mehrfach neu starten: weiterhin genau ein Wechsel pro Tastendruck.
     await restartGame(page);
     await restartGame(page);
+    // Zustandsbasiert warten, bis das neu gestartete Spiel läuft (Szene erzeugt, Listener angemeldet); sonst trifft Escape
+    // ein noch im Aufbau befindliches Spiel (0 Wechsel) bzw. zählt eine noch nicht abgeschlossene Zwischeninstanz.
+    await expect.poll(async () => (await snap(page)).simSteps).toBeGreaterThan(0);
     const mid = (await snap(page)).pauseChanges;
     await page.keyboard.press('Escape');
     expect((await snap(page)).pauseChanges - mid).toBe(1);

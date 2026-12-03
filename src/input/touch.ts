@@ -85,6 +85,9 @@ export class VirtualJoystick implements ResettableSource {
 /** Verknüpft ein Button-Element mit einer Aktion der gemeinsamen Eingabe. */
 export class ActionButton implements ResettableSource {
   private pointerId: number | null = null;
+  /** Eigener Quellschlüssel je Berührungssequenz: ein späterer Abbruch trifft nur seine eigene Flanke (R01). */
+  private touchKey: string | null = null;
+  private touchSeq = 0;
   private readonly unregister: () => void;
 
   constructor(
@@ -103,8 +106,9 @@ export class ActionButton implements ResettableSource {
     e.preventDefault(); // kein Fokus, kein Doppeltipp-Zoom
     if (this.pointerId !== null || this.el.getAttribute('aria-disabled') === 'true') return;
     this.pointerId = e.pointerId;
+    this.touchKey = `${SOURCE}#${++this.touchSeq}`;
     this.el.setPointerCapture(e.pointerId);
-    this.input.setAction(SOURCE, this.action, true);
+    this.input.setAction(this.touchKey, this.action, true);
     this.el.classList.add('pressed');
   };
 
@@ -125,9 +129,13 @@ export class ActionButton implements ResettableSource {
   };
 
   release(cancelled = false): void {
+    const key = this.touchKey;
     this.pointerId = null;
-    if (cancelled) this.input.cancelAction(SOURCE, this.action);
-    else this.input.setAction(SOURCE, this.action, false);
+    this.touchKey = null;
+    if (key !== null) {
+      if (cancelled) this.input.cancelAction(key, this.action);
+      else this.input.setAction(key, this.action, false);
+    }
     this.el.classList.remove('pressed');
   }
 

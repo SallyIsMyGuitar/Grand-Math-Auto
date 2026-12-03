@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3-prototype – 2026-12-03 – Phase 1.3: letzte gezielte Korrekturen (zur Nachprüfung bereit)
+Baut auf Commit `fca3df4` (Branch `claude/tender-maxwell-muhkig`) auf. **Noch nicht unabhängig freigegeben.**
+- **R01:** Aktionstaste vergibt je Berührung einen eigenen Quellschlüssel; ein abgebrochener Tipp (`pointercancel`, `lostpointercapture`) löscht nicht mehr die Flanke eines zuvor gültig beendeten Tipps.
+- **R02:** Deployment-Gate liest die Jobs über den versuchsspezifischen Endpunkt (mit Pagination), verlangt gültige `run_attempt`-Werte, ordnet Jobs Lauf, Versuch und SHA eindeutig zu und blockiert bei fehlenden, widersprüchlichen oder unvollständigen Daten.
+- **CI:** ein Playwright-Worker je Job; ein Test mit fehlender Wartebedingung korrigiert; 90-s-Budget und Stabilitätszahlen in Kommentar/Doku berichtigt.
+- Keine Änderung am Spielverhalten, keine neuen Abhängigkeiten, keine Änderung an Actions/Phaser.
+
 ## 0.2.2-prototype – 2026-12-03 – Phase 1.2: Restbefunde R01–R03 (zur gezielten Nachprüfung bereit)
 Baut auf Branch `claude/admiring-wright-83a31e`, Commit `cdc04c3` auf (fast-forward, Entwicklungsbranch `claude/tender-maxwell-muhkig`). **Noch nicht unabhängig freigegeben.**
 - **R01 (GMA-P1-01):** Abgebrochener Touch (`pointercancel`, unerwarteter `lostpointercapture`) verwirft die noch nicht konsumierte Aktionsflanke genau dieser Quelle (`InputState.cancelAction`); regulärer Tipp (`pointerup`) bleibt zwischen zwei Schritten erhalten.

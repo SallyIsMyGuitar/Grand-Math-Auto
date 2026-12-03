@@ -27,9 +27,10 @@ async function holdJoystickRight(page: Page, touch: Touch): Promise<void> {
 }
 
 test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', () => {
-  // Gesamtbudget = Summe der längsten Wartekette (Mehrfinger-Test): Spielstart ≤ 30 s (waitForFunction) + Sichtbarkeit 15 s
-  // + Einsteigen 5 s + Geschwindigkeit/Wegstrecke 20 s + Lenken 15 s = 85 s → 90 s. Nur für langsames Software-WebGL
-  // nötig; im Normalfall enden die Tests nach wenigen Sekunden, da alle Wartepunkte zustandsbasiert sind.
+  // Testbudget 90 s: Obergrenze je Test, KEINE Summe garantierter Wartezeiten. Die längste Wartekette (Mehrfingertest) kann
+  // theoretisch länger sein (Spielstart ≤ 30 s, zweimal Sichtbarkeit je ≤ 15 s, Einsteigen 5 s, Geschwindigkeit/Wegstrecke ≤ 20 s,
+  // Lenken ≤ 15 s = 100 s) – dann bricht das Testbudget zuerst ab. Im Normalfall enden die Tests nach wenigen Sekunden, da alle
+  // Wartepunkte zustandsbasiert sind; das Budget deckt nur langsames Software-WebGL ab und wurde nicht erhöht.
   test.describe.configure({ timeout: 90_000 });
 
   test('Joystick bewegt die Spielfigur in alle Richtungen und stoppt beim Loslassen', async ({ page, touch }) => {
@@ -178,6 +179,39 @@ test.describe('Touch-Steuerung per CDP (Chromium-Emulation, kein echtes iPad)', 
     await touch.start([{ x: b.x, y: b.y, id: 2 }]);
     await touch.end();
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+  });
+
+  test('R01 (Phase 1.3): gültiger Tipp, dann abgebrochener Tipp vor demselben Simulationsschritt – der gültige Tipp bleibt', async ({ page, touch }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    const b = await center(page, 'action1');
+    await page.evaluate(() => {
+      const w = window as unknown as { __held: FrameRequestCallback[] | null; __raf: typeof requestAnimationFrame };
+      w.__raf = window.requestAnimationFrame.bind(window);
+      w.__held = [];
+      window.requestAnimationFrame = (cb) => (w.__held!.push(cb), w.__held!.length);
+    });
+    try {
+      await touch.start([{ x: b.x, y: b.y, id: 1 }]);
+      await touch.end();
+      await touch.start([{ x: b.x, y: b.y, id: 2 }]);
+      await touch.cancel();
+    } finally {
+      await page.evaluate(() => {
+        const w = window as unknown as { __held: FrameRequestCallback[] | null; __raf: typeof requestAnimationFrame };
+        window.requestAnimationFrame = w.__raf;
+        const held = w.__held ?? [];
+        w.__held = null;
+        for (const cb of held) w.__raf(cb);
+      });
+    }
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    // Die Flanke wurde genau einmal konsumiert: das Fahrzeug wird nicht sofort wieder verlassen.
+    const steps = (await snap(page)).simSteps;
+    await simWait(page, 0.5);
+    expect((await snap(page)).simSteps).toBeGreaterThan(steps);
+    expect((await snap(page)).mode).toBe('driving');
   });
 
   test('gehaltene Aktionstaste wird beim Öffnen des Menüs gelöst', async ({ page, touch }) => {
