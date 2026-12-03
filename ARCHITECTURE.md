@@ -30,3 +30,7 @@ Vorgeschlagenes Schema: schemaVersion, cityId, cityPositions, profile, settings,
 
 ## Veröffentlichung
 Vite-Basispfad passend zum GitHub-Pages-Projektpfad; CI mit Installation aus Lockfile, Typprüfung, Tests und Build. Deployment nur geprüfter Versionen. Hostingbedingungen und tatsächliche Geräteleistung vor Freigabe prüfen. Keine echten Lehrkraftbilder vor Einwilligung in öffentliches Repository aufnehmen.
+
+## Stand Phase 1 (03.12.2026)
+Umgesetzte Struktur (weicht vom Vorschlag oben ab, weil nur Prototyp-Module existieren): `src/config.ts`; `src/world/` (Typen, Kollision, Kartenvalidierung, `maps/*.json`); `src/entities/` (Spielfigur, Fahrzeugphysik); `src/game/` (`GameCore` ohne Phaser, Kamerazoom); `src/input/` (`InputState`, Tastatur, Joystick, Touch); `src/ui/` (HUD, Minimap, CSS); `src/scenes/` (Phaser-Szene, Zeichnen der Testkarte). Tests unter `tests/unit` und `tests/e2e`. Module `traffic`, `missions`, `math`, `progress`, `persistence`, `audio`, `content` sind noch nicht angelegt. Entscheidungen siehe DECISIONS.md (T01–T11).
+Bekannte Einschränkungen: Fahrzeuge sind für die Spielfigur und untereinander noch keine Hindernisse; Canvas rendert mit 1× CSS-Auflösung; Karte wird als eine statische Graphics-Ebene gezeichnet (für größere Karten später auf Texturen/Tilemap umstellen).

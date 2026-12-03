@@ -22,5 +22,20 @@ Stand 02.12.2026. Konsolidierte Entscheidungen aus der Konzeptphase, keine wört
 | D17 | 14 Markdown-Dokumente, GitHub als Projektgedächtnis | bestätigt |
 | D18 | Eigenverantwortliche Wiederholung, keine Lernplanung | bestätigt |
 
+## Technische Entscheidungen Phase 1 (03.12.2026, Lead Developer; vom Game Director zu bestätigen)
+| ID | Entscheidung | Begründung / Alternativen | Dateien |
+|---|---|---|---|
+| T01 | Phaser **3.90.0** statt 4.x (aktuell `latest` 4.2.1) | Ausgereifte, weit getestete Version; Phaser 4 ist neu. Spiellogik ist Phaser-unabhängig, Wechsel später möglich. | package.json |
+| T02 | Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Playwright 1.65.2, exakt gepinnt + `package-lock.json`; Node ≥ 22.12 | Zum Setup-Zeitpunkt jeweils `latest`; Kompatibilität durch Build/Tests geprüft. KaTeX noch nicht installiert (keine Mathematik in Phase 1). | package.json, .nvmrc |
+| T03 | Spiellogik (`src/game`, `entities`, `world`, `input`) ohne Phaser; Phaser nur für Rendering/Kamera, DOM für HUD | Trennung gemäß ARCHITECTURE.md, gute Testbarkeit | src/ |
+| T04 | Einheitliche Eingabe: Achse + zwei Aktionen. Zu Fuß = Bewegungsrichtung; im Fahrzeug Hoch = Gas, Runter = Bremse/Rückwärts, Seitlich = Lenken | Eine Abstraktion für Touch und Tastatur (Auftrag D/E) | src/input |
+| T05 | E = Einsteigen/Aussteigen, F = Handbremse (nur im Fahrzeug); Aussteigen nur bei Tempo ≤ 60 und freier Austrittsfläche | Zwei kontextabhängige Tasten; F ist eine prototypische Belegung, nicht Teil des GDD | src/game/core.ts |
+| T06 | Fester Simulationsschritt 1/60 s, Zoom je Bildschirmhöhe auf Viertelstufen (ca. 360 Welt-px Höhe sichtbar) | Bildratenunabhängig; konstante Sichtweite auf unterschiedlichen Geräten; vom Spieler nicht veränderbar | GameScene.ts, game/camera.ts |
+| T07 | Vite `base: './'` (relativ) | Funktioniert unter jedem GitHub-Pages-Projektpfad ohne feste Pfadangabe | vite.config.ts |
+| T08 | Pages-Workflow nur manuell (`workflow_dispatch`) | „Deployment nur geprüfter Versionen“; keine Veröffentlichung des Prototyps ohne Freigabe | .github/workflows/pages.yml |
+| T09 | Kein ESLint/Prettier in Phase 1 | Keine zusätzlichen Abhängigkeiten ohne Freigabe; `tsc --strict` + Tests | – |
+| T10 | Joystick nur auf Touchgeräten sichtbar (`pointer: coarse` oder `maxTouchPoints > 0`; `?touch=1/0` überschreibt) | Desktop bleibt aufgeräumt | src/input/touch.ts |
+| T11 | Testschnittstelle `window.__gma` nur im Dev-Modus oder mit `?e2e` | Playwright-Zustandsprüfung; ändert keine Spielfunktion | src/main.ts |
+
 ## Offene Entscheidungen
 O01 Quellenkatalog und genaue fachliche Notation; O02 Generatorfamilien und Parameter; O03 XP-/Rang-/Sternwerte und adaptive Schwellen; O04 Codeknack-Mechanik; O05 aktive Mission bei Stadtwechsel/Neustart; O06 Karte, Fahrzeugwerte, konkrete Lehrer-/Missionszuordnung; O07 Assetrechte, Einwilligungen, Namensprüfung; O08 Gerätemessung und Versionen; O09 Speicherformat/Migration; O10 endgültiger Untertitel und Logo. Vorläufige Entwürfe in Fachdateien sind keine Freigabe. Neue Entscheidungen mit Datum, Begründung, Alternativen und betroffenen Dateien ergänzen.
