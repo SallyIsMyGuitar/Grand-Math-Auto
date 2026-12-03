@@ -53,3 +53,15 @@ Alle Befunde: **implementiert, bereit zur unabhängigen Nachprüfung – NICHT u
 | GMA-P1-07 | P2 | Gate-Job, `scripts/ci-gate.mjs`, minimale Rechte, nur `dist/` | .github/workflows/pages.yml, ci.yml, scripts/ci-gate.mjs | tests/unit/ci-gate.test.ts (14) | Nur statisch/mit Testdaten geprüft; **nie auf GitHub ausgeführt** | Actions nicht auf SHA gepinnt; Environment-/Branch-Regeln manuell (TESTING.md) |
 | GMA-P1-08 | P2 | Fokus auf „Weiterspielen“, Fokusfalle, `inert`, Fokusrückgabe, ARIA | src/ui/hud.ts, src/ui/styles.css | e2e cross/app.spec.ts „Menü und Tastaturfokus“ (7) | bestanden (nur Chromium; WebKit nicht ausgeführt) | VoiceOver/Safari nicht geprüft |
 | GMA-P1-09 | P3 | `createApp()/destroy()`, `GameScene.teardown()`, `Hud.destroy()`, Quellen-Abmeldung | src/app.ts, src/scenes/GameScene.ts, src/ui/hud.ts, src/input/*.ts | e2e cross/app.spec.ts „Lebenszyklus“ (2); unit input.test (attach/detach) | bestanden; Mutation erkannt | Phaser 3.90 entfernt eigenen document-visibilitychange-Listener nie (Upstream) |
+
+## Phase 1.2 – Restbefunde nach zweitem Review (Codex, geprüfter Commit cdc04c3)
+Alle drei: **implementiert und lokal geprüft, bereit zur gezielten Nachprüfung – NICHT unabhängig freigegeben.**
+
+| ID | Prio | Lösung | Geänderte Dateien | Regressionstests | Ergebnis |
+|---|---|---|---|---|---|
+| R01 (GMA-P1-01) | P2 | Flanken je Quelle, `cancelAction`, `pointerup` vs. `pointercancel`/`lostpointercapture` getrennt (T22) | src/input/InputState.ts, touch.ts | unit input.test.ts „Abgebrochener Touch“ (6); e2e touch-cdp „R01“ (Bildanforderungen angehalten + touchCancel) | bestanden; Unit- und E2E-Test schlagen auf altem Code fehl (reproduziert) |
+| R02 (GMA-P1-07) | P2 | Jüngster Lauf zuerst, Re-Run, WebKit+Audit Pflicht (T23) | scripts/ci-gate.mjs, ci.yml | unit ci-gate.test.ts (alle geforderten Fälle) | bestanden mit Testdaten; **nie auf GitHub ausgeführt** |
+| R03 (GMA-P1-05) | P2 | Zustandsbasierte Waits (T25) | tests/e2e/chromium/touch-cdp.spec.ts, touch/tap.spec.ts | betroffene Tests 8× je Projekt wiederholt | bestanden |
+| SHA-Pins | – | T24 | .github/workflows/*.yml | unit: alle `uses:` gepinnt | bestanden; actionlint ohne Befund |
+
+R03-Analyse: Reproduziert wurde ein **Test-Synchronisationsfehler** (Mehrfinger-Test: `speed > 20` erreicht, Wegstrecke noch 704,3 < 705; Fahrzeug fuhr korrekt). Kein Programmfehler, kein Infrastruktur-Timeout. Die Sichtbarkeitsrennen (Aktionstaste nach Teleport) traten lokal nicht auf, wurden aber vorsorglich zustandsbasiert gemacht.

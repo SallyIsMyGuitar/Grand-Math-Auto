@@ -55,9 +55,9 @@ Die CDP-Touch-Tests erzeugen echte Pointer-Events in Chromium, aber **keine** iP
 Der Workflow `pages.yml` erzwingt per Code: manuell ausgelöst, Ref = `refs/heads/main`, CI-Push-Lauf mit allen Pflicht-Jobs für **exakt denselben Commit** (`scripts/ci-gate.mjs`), Build nur regulär, Upload nur `dist/`. Das Repository selbst konnte von dieser Umgebung weder geändert noch geprüft werden. Folgende Einstellungen sind **manuell vorzunehmen und nicht verifiziert**:
 1. **Settings → Pages → Build and deployment → Source: „GitHub Actions“.**
 2. **Settings → Environments → `github-pages`:** *Deployment branches and tags* = „Selected branches and tags“ → nur `main` (verhindert Deployments ungeprüfter Entwicklungsbranches zusätzlich auf Plattformebene); *Required reviewers* = Game Director (Freigabeklick vor jedem Deployment); „Allow administrators to bypass“ nach Bedarf ausschalten.
-3. **Settings → Branches → Branch protection / Ruleset für `main`:** Pull-Request erforderlich; erforderliche Statusprüfungen: `Typprüfung, Unit-Tests, Build`, `Browser-Tests (Playwright, Chromium)`, `Browser-Tests (Playwright, Chromium Canvas-Fallback)`; Force-Push und Löschen verbieten. (Die Namen müssen den `name:`-Werten in `ci.yml` und `REQUIRED_JOBS` in `scripts/ci-gate.mjs` entsprechen.)
+3. **Settings → Branches → Branch protection / Ruleset für `main`:** Pull-Request erforderlich; erforderliche Statusprüfungen (exakt die Job-Namen aus `ci.yml`, identisch zu `REQUIRED_JOBS`): `Typprüfung, Unit-Tests, Build`, `Abhängigkeiten (npm audit)`, `Browser-Tests (Playwright, Chromium)`, `Browser-Tests (Playwright, Chromium Canvas-Fallback)`, `Browser-Tests (Playwright, WebKit)`; Force-Push und Löschen verbieten. (Die Namen müssen den `name:`-Werten in `ci.yml` und `REQUIRED_JOBS` in `scripts/ci-gate.mjs` entsprechen.)
 4. **Settings → Actions → General → Workflow permissions:** „Read repository contents“ als Standard (die Workflows fordern Zusatzrechte jobweise an).
-5. **Actions auf Commit-SHA pinnen (offen, DECISIONS.md T17):** Die SHAs konnten hier nicht ermittelt werden (kein Zugriff auf fremde Repositories). Empfehlung: SHAs der verwendeten Actions (`checkout`, `setup-node`, `upload-artifact`, `upload-pages-artifact`, `deploy-pages`) prüfen und eintragen; optional Dependabot für `github-actions` aktivieren.
+5. **Actions auf Commit-SHA gepinnt (DECISIONS.md T24).** Optional: Dependabot für `github-actions` aktivieren, damit die Pins gepflegt werden; die SHAs bei Gelegenheit gegen die Release-Seiten der Actions gegenreprüfen.
 6. Nach der ersten Ausführung auf GitHub: Gate-Job und die neuen Jobs `e2e-canvas`, `e2e-webkit`, `audit` einmal grün beobachten. **Bis dahin gilt der Workflow als nur statisch geprüft** (YAML-Syntax, Struktur-Tests in `tests/unit/ci-gate.test.ts`, Gate-Logik mit Testdaten); er wurde nicht auf GitHub ausgeführt.
 
 ### Tatsächlich ausgeführte Prüfungen Phase 1.1 (03.12.2026)
@@ -80,6 +80,29 @@ E2E-Aufteilung: `chromium-desktop` 39 (regulär, WebGL), `chromium-ipad-landscap
 - Echtes iPad, Leistung/FPS, Ladezeit.
 - GitHub-Actions-Läufe (CI und Pages) und die Repository-/Environment-Einstellungen.
 - `npm run test:e2e` ohne `GMA_CHROMIUM_PATH` scheitert in dieser Umgebung (Playwright erwartet Chromium-Revision 1255, installiert ist 1243).
+
+### Tatsächlich ausgeführte Prüfungen Phase 1.2 (03.12.2026, Restbefunde R01–R03)
+Umgebung wie oben (Chromium 1243 per `GMA_CHROMIUM_PATH`). Version 0.2.2-prototype.
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `npm ci` | 0 | Installation aus Lockfile |
+| `npm run typecheck` | 0 | bestanden |
+| `npm test` | 0 | 8 Dateien, 122 bestanden |
+| `npm run build` / `npm run check` | 0 | bestanden (inkl. Prüfung „keine Testschnittstelle“) |
+| `npm audit` | 0 | 0 Schwachstellen |
+| `playwright test --project=chromium-desktop` | 0 | 39 bestanden |
+| `playwright test --project=chromium-ipad-landscape` | 0 | 49 bestanden (inkl. neuer R01-Test) |
+| `playwright test --project=chromium-canvas-fallback` | 0 | 39 bestanden |
+| Stabilität: `chromium/` + `touch/` in allen drei Projekten, `--repeat-each=3` | 0 | 105/105 bestanden |
+| Stabilität: `chromium/touch-cdp` + `touch/` im iPad-Projekt, `--repeat-each=8` | 0 | 80/80 bestanden |
+| R01-E2E 5× mit Fix / 1× mit altem Code (`src/input` zurückgestellt) | 0 / 1 | bestanden / **schlägt fehl** (Fahrzeugwechsel nach touchCancel – Fehler reproduziert) |
+| `actionlint` (go install, v. aktuell) | 0 | keine Befunde |
+
+Reproduktion R01: Unit-Tests (`Regression: pointerdown, dann pointercancel…`, `unerwarteter Verlust von Pointer Capture…`) und der E2E-Test halten Bildanforderungen an (verzögerter Simulationsschritt), senden `touchStart` + CDP-`touchCancel` und geben die Bilder erst danach frei. Mit altem Code wechselt die Spielfigur ins Fahrzeug, mit Fix nicht.
+R03: Der Mehrfinger-Test scheiterte reproduzierbar mit `x = 704,33 > 705` (Test-Synchronisation; Geschwindigkeit war schon > 20). Ein Sichtbarkeitsproblem der Aktionstaste trat lokal nicht auf. Der CI-Retry (`retries: 1` unter `CI`) ist unverändert bestehend und wurde nicht erweitert.
+
+**Nicht ausgeführt:** WebKit (`npx playwright install webkit` bricht in der Host-Validierung ab: Systemabhängigkeiten fehlen, `playwright install-deps` würde Systempakete installieren und wurde nicht ausgeführt); echtes iPad; GitHub-Actions-Läufe (Gate, WebKit-Job, Pages); Repository-Einstellungen. WebKit-/Safari-Kompatibilität bleibt **unbestätigt**.
 
 ## Auf einem echten iPad zu prüfen (offen, TECH-01 / P1-H)
 Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumentieren.

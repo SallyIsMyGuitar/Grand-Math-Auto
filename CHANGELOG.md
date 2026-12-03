@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2-prototype – 2026-12-03 – Phase 1.2: Restbefunde R01–R03 (zur gezielten Nachprüfung bereit)
+Baut auf Branch `claude/admiring-wright-83a31e`, Commit `cdc04c3` auf (fast-forward, Entwicklungsbranch `claude/tender-maxwell-muhkig`). **Noch nicht unabhängig freigegeben.**
+- **R01 (GMA-P1-01):** Abgebrochener Touch (`pointercancel`, unerwarteter `lostpointercapture`) verwirft die noch nicht konsumierte Aktionsflanke genau dieser Quelle (`InputState.cancelAction`); regulärer Tipp (`pointerup`) bleibt zwischen zwei Schritten erhalten.
+- **R02 (GMA-P1-07):** Deployment-Gate bestimmt zuerst den jüngsten CI-Push-Lauf (alle Status, Re-Runs über `run_started_at`), dann dessen Ergebnis; WebKit und Audit sind Pflicht-Jobs; nicht eindeutig bestimmbar → blockiert.
+- **R03 (GMA-P1-05):** Touch-E2E-Tests warten zustandsbasiert (Sichtbarkeit vor Bounding-Box, Geschwindigkeit und Wegstrecke gemeinsam), Zeitbudget begründet.
+- **SHA-Pins:** Alle fünf Actions auf geprüfte Commit-SHAs (Versionstag als Kommentar).
+- Keine Änderung am Spielverhalten, keine neuen Abhängigkeiten.
+
 ## 0.2.1-prototype – 2026-12-03 – Phase 1.1: Nachbesserungen nach Code-Review (zur Nachprüfung bereit)
 Behebt die neun Befunde GMA-P1-01 … GMA-P1-09 des unabhängigen Reviews (Codex, geprüfter Commit 9c155dd). Implementiert, **noch nicht unabhängig freigegeben**.
 - **GMA-P1-01 (P1):** Einheitlicher Eingabe-Reset (Tastatur, Joystick, Aktionstasten, Flanken); Pause sperrt Eingaben; Reset auch bei Rückkehr aus dem Hintergrund.
