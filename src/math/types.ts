@@ -38,11 +38,41 @@ export type RequiredForm =
 /** Ergebniszustand der Antwortvalidierung. */
 export type ValidationState = 'correct' | 'needs_form' | 'incorrect' | 'invalid_input';
 
-/** Exakte rationale Zahl; kanonisch: ggT(n, d) = 1, d > 0. */
+/**
+ * Exakte rationale Zahl in kanonischer Form: ggT(n, d) = 1, d > 0,
+ * |n| ≤ 10^9 und d ≤ 10^9 (siehe rational.ts). JSON-kompatibel (Number-Komponenten).
+ */
 export interface Rational {
   readonly n: number;
   readonly d: number;
 }
+
+/**
+ * Rationale Darstellung ohne Kanonisierungsgarantie (z. B. Ergebnis von
+ * expandTo): Zähler und Nenner sind sichere ganze Zahlen, der Nenner ist ≠ 0,
+ * die Darstellung kann ungekürzt sein.
+ */
+export interface Fraction {
+  readonly n: number;
+  readonly d: number;
+}
+
+/**
+ * Deklarative Abbildung gleich großer Teilflächen (rechteckiges Raster).
+ * Die Teilflächen sind zeilenweise von links nach rechts, von oben nach unten
+ * ab 0 nummeriert; `gefaerbt` enthält die Nummern der eingefärbten Teilflächen
+ * (aufsteigend, ohne Doppelungen). Gesamtzahl der Teilflächen: zeilen · spalten.
+ * Vollständig aus den mathematischen Parametern abgeleitet, JSON-kompatibel.
+ */
+export interface TeilflaechenFigure {
+  readonly kind: 'teilflaechen-raster';
+  readonly zeilen: number;
+  readonly spalten: number;
+  readonly gefaerbt: readonly number[];
+}
+
+/** Optionale Abbildung einer Aufgabe (derzeit nur Teilflächen-Raster). */
+export type TaskFigure = TeilflaechenFigure;
 
 /** Ein Rechenschritt einer Musterlösung (Text und Formel getrennt). */
 export interface SolutionStep {
@@ -73,16 +103,26 @@ export interface MathTask {
   readonly profile: ProfileAssignment;
   readonly difficulty: DifficultyLevel;
   readonly seed: string;
-  /** Stabiler kanonischer Aufgabenfingerprint (16 Hex-Zeichen). */
+  /**
+   * Stabiler Fingerprint des präsentierten Aufgabeninhalts (16 Hex-Zeichen):
+   * prompt, promptFormula, figure, answerType, requiredForm, targetDenominator.
+   * Unabhängig von Seed, Generator-ID, Stufe und Variante.
+   */
   readonly fingerprint: string;
   /** Mathematisch relevante, kanonisierte Parameter. */
   readonly params: TaskParams;
   /** Aufgabenvariante (stabil, z. B. 'standard', 'sachkontext-temperatur'). */
   readonly variant: string;
-  /** Klartext-Aufgabenstellung (ohne HTML, ohne Formelsyntax). */
+  /**
+   * Aufgabentext (Klartext, ohne HTML, ohne Formelsyntax): Anweisung bzw.
+   * Sachkontext. Der mathematische Ausdruck steht – sofern vorhanden – nur in
+   * `promptFormula` und nicht zusätzlich im Klartext (keine doppelte Darstellung).
+   */
   readonly prompt: string;
-  /** Optionale KaTeX-Darstellung der Aufgabenstellung. */
+  /** KaTeX-Darstellung des Aufgabenausdrucks (amtliche Darstellung), sonst null. */
   readonly promptFormula: string | null;
+  /** Optionale deklarative Abbildung (null, wenn die Aufgabe keine hat). */
+  readonly figure: TaskFigure | null;
   readonly answerType: AnswerType;
   /** Erwarteter mathematischer Wert (exakt, kanonisch). */
   readonly expected: Rational;

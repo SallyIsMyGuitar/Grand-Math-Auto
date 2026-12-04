@@ -2,11 +2,11 @@
 // LehrplanPLUS Realschule 5, Lernbereich 2 (Ganze Zahlen);
 // Grundlegende Inhalte 5 (Stand 23.04.2025), S. 13–14.
 
-import type { GeneratorDefinition, GeneratorRequest, MathTask, Rational, SolutionStep } from '../types';
+import type { GeneratorDefinition, GeneratorRequest, Hint, MathTask, Rational, SolutionStep } from '../types';
 import { fromInteger } from '../rational';
-import { formatInteger, katexInteger } from '../formatting';
+import { MINUS, formatInteger, katexInteger } from '../formatting';
 import { createRandom } from '../random';
-import { buildTask, intChainKatex, intChainPlain, levelOrThrow, plainInt } from './helpers';
+import { buildTask, intChainKatex, levelOrThrow, plainOp, plainSigned } from './helpers';
 
 const GENERATOR_ID = 'M05-INT-01';
 const TOPIC_ID = 'RS-M5-LB2';
@@ -142,11 +142,88 @@ function chainSolution(values: readonly number[], ops: readonly ('+' | '-')[]): 
   return steps;
 }
 
+/**
+ * Aufgabenabhängige Hinweise zur tatsächlich zuerst auszuführenden Rechnung
+ * a ± b (bei Ketten: Rechnung von links nach rechts). Hinweis 1 nennt die Methode,
+ * Hinweis 2 wendet sie auf die konkreten Zahlen an, ohne das Ergebnis zu verraten.
+ */
+export function firstOperationHints(
+  a: number,
+  op: '+' | '-',
+  b: number,
+  chainLength: number,
+): { hint1: Hint; hint2: Hint } {
+  const first = plainOp(a, op, b);
+  const goOn = chainLength > 2 ? ' Rechne danach schrittweise von links nach rechts weiter und notiere jedes Zwischenergebnis.' : '';
+  if (op === '+') {
+    if (b === 0 || a === 0) {
+      return {
+        hint1: { text: `Das Addieren von null ändert eine Zahl nicht.`, formula: null },
+        hint2: { text: `Bei ${first} ist ein Summand null.${goOn}`, formula: null },
+      };
+    }
+    if (a > 0 && b > 0) {
+      return {
+        hint1: { text: `Addiere die beiden positiven Zahlen.`, formula: null },
+        hint2: { text: `Rechne ${first}.${goOn}`, formula: null },
+      };
+    }
+    if (a < 0 && b < 0) {
+      return {
+        hint1: {
+          text: `Beim Addieren zweier negativer Zahlen addierst du die Beträge; das Ergebnis ist negativ.`,
+          formula: null,
+        },
+        hint2: { text: `Addiere die Beträge ${Math.abs(a)} und ${Math.abs(b)} und setze ein Minus davor.${goOn}`, formula: null },
+      };
+    }
+    if (b < 0) {
+      return {
+        hint1: {
+          text: `Das Addieren einer negativen Zahl entspricht dem Subtrahieren ihres Betrags.`,
+          formula: `a + (-b) = a - b`,
+        },
+        hint2: { text: `Schreibe ${first} als ${plainSigned(a)} ${MINUS} ${Math.abs(b)} und rechne dann.${goOn}`, formula: null },
+      };
+    }
+    return {
+      hint1: {
+        text: `Haben die Summanden verschiedene Vorzeichen, bestimmst du den Unterschied der Beträge; das Vorzeichen des Ergebnisses ist das der Zahl mit dem größeren Betrag.`,
+        formula: null,
+      },
+      hint2: { text: `Vergleiche die Beträge ${Math.abs(a)} und ${Math.abs(b)} bei ${first}.${goOn}`, formula: null },
+    };
+  }
+  if (b < 0) {
+    return {
+      hint1: {
+        text: `Das Subtrahieren einer negativen Zahl entspricht dem Addieren ihrer Gegenzahl.`,
+        formula: `a - (-b) = a + b`,
+      },
+      hint2: { text: `Ersetze ${first} durch ${plainSigned(a)} + ${Math.abs(b)} und rechne dann.${goOn}`, formula: null },
+    };
+  }
+  if (b === 0) {
+    return {
+      hint1: { text: `Das Subtrahieren von null ändert eine Zahl nicht.`, formula: null },
+      hint2: { text: `Bei ${first} wird null subtrahiert.${goOn}`, formula: null },
+    };
+  }
+  return {
+    hint1: {
+      text: `Eine Subtraktion kannst du als Addition der Gegenzahl schreiben.`,
+      formula: `a - b = a + (-b)`,
+    },
+    hint2: { text: `Schreibe ${first} als ${plainSigned(a)} + ${plainSigned(-b)} und rechne dann.${goOn}`, formula: null },
+  };
+}
+
 function generate(request: GeneratorRequest): MathTask {
   const level = levelOrThrow(request.level);
   if (level === 2) {
     const t = level2Task(request);
     const expected: Rational = fromInteger(t.result);
+    const l2Hints = firstOperationHints(t.values[0] ?? 0, '+', t.values[1] ?? 0, 2);
     return buildTask({
       generatorId: GENERATOR_ID,
       topicId: TOPIC_ID,
@@ -160,14 +237,8 @@ function generate(request: GeneratorRequest): MathTask {
       expected,
       requiredForm: 'integer',
       targetDenominator: null,
-      hint1: {
-        text: `Unterscheide Vorzeichen und Rechenzeichen: Das Rechenzeichen sagt, ob addiert oder subtrahiert wird; das Vorzeichen sagt, ob die Zahl positiv oder negativ ist.`,
-        formula: null,
-      },
-      hint2: {
-        text: `Starte bei ${plainInt(t.values[0] ?? 0)} und trage die Änderung ${plainInt(t.values[1] ?? 0)} auf der Zahlengeraden ab: Nach rechts bei positiver, nach links bei negativer Änderung.`,
-        formula: null,
-      },
+      hint1: l2Hints.hint1,
+      hint2: l2Hints.hint2,
       solution: [
         {
           text: `Notiere die Rechnung als ${t.noun === 'Die Temperatur beträgt anschließend' ? 'Temperaturänderung' : 'Änderung'}:`,
@@ -184,6 +255,7 @@ function generate(request: GeneratorRequest): MathTask {
 
   const t = level === 1 ? level1Task(request) : level3Task(request);
   const expected: Rational = fromInteger(t.result);
+  const chainHints = firstOperationHints(t.values[0] ?? 0, t.ops[0] ?? '+', t.values[1] ?? 0, t.values.length);
   return buildTask({
     generatorId: GENERATOR_ID,
     topicId: TOPIC_ID,
@@ -194,23 +266,14 @@ function generate(request: GeneratorRequest): MathTask {
       operanden: [...t.values],
       operationen: [...t.ops],
     },
-    prompt: `Berechne: ${intChainPlain(t.values, t.ops)}`,
+    prompt: `Berechne.`,
     promptFormula: `${intChainKatex(t.values, t.ops)} = \\;?`,
     answerType: 'number',
     expected,
     requiredForm: 'integer',
     targetDenominator: null,
-    hint1: {
-      text: `Unterscheide Vorzeichen und Rechenzeichen. Eine Subtraktion lässt sich durch die Addition der Gegenzahl ersetzen: „Minus und Minus“ ergibt Plus.`,
-      formula: `a - (-b) = a + b`,
-    },
-    hint2: {
-      text:
-        t.ops.length >= 2
-          ? `Rechen schrittweise von links nach rechts und notiere jedes Zwischenergebnis: ${plainInt(t.values[0] ?? 0)} ${t.ops[0]} ${plainInt(t.values[1] ?? 0)} …`
-          : `Setze bei ${plainInt(t.values[0] ?? 0)} an und überlege, ob ${plainInt(t.values[1] ?? 0)} addiert oder abgezogen wird.`,
-      formula: null,
-    },
+    hint1: chainHints.hint1,
+    hint2: chainHints.hint2,
     solution: chainSolution(t.values, t.ops),
   });
 }

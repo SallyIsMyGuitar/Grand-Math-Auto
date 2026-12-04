@@ -1,9 +1,23 @@
-// Kanonischer Aufgabenfingerprint (P2.2.1).
-// Basis: Generator-ID, Variante, Stufe, kanonisierte mathematische Parameter
-// und geforderte Antwortform. Nicht der Seed: inhaltlich identische Aufgaben
-// erhalten denselben Fingerprint.
+// Inhaltsbezogener Aufgabenfingerprint (P2.2.1.1).
+//
+// Identifiziert den dem Schüler tatsächlich präsentierten Aufgabeninhalt und die
+// geforderte Antwortform: Aufgabentext, Aufgabenausdruck (KaTeX), Abbildungsdaten,
+// Antworttyp, Darstellungsform und Zielnenner.
+// NICHT enthalten: Seed, Generator-ID, Schwierigkeitsstufe, interne Variantenbezeichnung,
+// Hinweise, Musterlösung. Keine symbolische Äquivalenzprüfung: „3 + 5“ und „5 + 3“
+// sind verschiedene Aufgaben. Hash: FNV-ähnlich über der kanonischen JSON-Darstellung
+// (Objektschlüssel sortiert), 16 Hex-Zeichen.
 
-import type { TaskParams } from './types';
+import type { TaskFigure } from './types';
+
+export interface FingerprintContent {
+  readonly prompt: string;
+  readonly promptFormula: string | null;
+  readonly figure: TaskFigure | null;
+  readonly answerType: string;
+  readonly requiredForm: string;
+  readonly targetDenominator: number | null;
+}
 
 function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -11,9 +25,9 @@ function canonicalize(value: unknown): unknown {
   }
   if (value !== null && typeof value === 'object') {
     const record = value as Record<string, unknown>;
-    const keys = Object.keys(record).sort();
-    const result: Record<string, unknown> = {};
-    for (const key of keys) {
+    // Prototypfreies Objekt: auch ein Schlüssel „__proto__“ bleibt ein gewöhnlicher Schlüssel.
+    const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+    for (const key of Object.keys(record).sort()) {
       result[key] = canonicalize(record[key]);
     }
     return result;
@@ -21,22 +35,13 @@ function canonicalize(value: unknown): unknown {
   return value;
 }
 
-/** FNV-1a über den kanonisierten Parametern; 16 Hex-Zeichen. */
-export function taskFingerprint(
-  generatorId: string,
-  variant: string,
-  difficulty: number,
-  params: TaskParams,
-  requiredForm: string,
-): string {
-  const canonical = {
-    generatorId,
-    variant,
-    difficulty,
-    params: canonicalize(params),
-    requiredForm,
-  };
-  const json = JSON.stringify(canonical);
+/** Kanonische JSON-Darstellung des Aufgabeninhalts (Schlüsselreihenfolge sortiert). */
+export function canonicalContentJson(content: FingerprintContent): string {
+  return JSON.stringify(canonicalize(content));
+}
+
+export function taskFingerprint(content: FingerprintContent): string {
+  const json = canonicalContentJson(content);
   let h1 = 0x811c9dc5;
   let h2 = 0x01000193;
   for (let i = 0; i < json.length; i++) {
@@ -45,6 +50,6 @@ export function taskFingerprint(
     h2 = (h2 + json.charCodeAt(i) * (i + 1)) | 0;
     h2 = Math.imul(h2 ^ (h2 >>> 13), 1274126177);
   }
-  const hex = ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'));
+  const hex = (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
   return hex.toUpperCase();
 }

@@ -56,6 +56,7 @@ Neues Modul `src/math/` gemäß Modultabelle (Phaser-unabhängig, keine UI-Abhä
 - `types.ts` – Generatorvertrag (`GeneratorDefinition`, `GeneratorRequest`, `MathTask`), Antwort- und Formtypen, JSON-kompatible Parameter- und Rationaldaten für spätere Speicherung.
 - `random.ts` – deterministischer Seed-Zufall (xmur3 + mulberry32), `canonicalSeed` für Tests/Missionen.
 - `rational.ts` – exakte rationale Arithmetik (kanonisch: ggT = 1, Nenner positiv; Grenze 10^9).
+- *(P2.2.1.1)* `rational.ts` rechnet intern mit BigInt (kürzen, dann Grenzen prüfen; öffentlicher Typ `{n, d}` bleibt JSON-kompatibel); `validation.ts` bewahrt Eingabeart und Nennervorzeichen für die Formprüfung; `fingerprint.ts` hasht den präsentierten Inhalt (Text, Formel, Abbildung, Antwortform); `MathTask.figure` trägt deklarative Abbildungsdaten (`teilflaechen-raster`), ohne Renderer; `generators/helpers.ts` enthält `simplifySteps`.
 - `formatting.ts` – sichtbare mathematische Darstellung nach Zeichenkatalog (typografisches Minus, Multiplikationspunkt, Divisionsdoppelpunkt, senkrechte Brüche als KaTeX-Strings).
 - `fingerprint.ts` – kanonischer, seedunabhängiger Aufgabenfingerprint (16 Hex-Zeichen).
 - `validation.ts` – Antwortvalidierung mit Zuständen correct/needs_form/incorrect/invalid_input und dokumentierten Parsergrenzen.

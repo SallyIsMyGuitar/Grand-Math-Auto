@@ -8,10 +8,13 @@ import type { GeneratorDefinition, GeneratorRequest, MathTask } from '../types';
 import { fromInteger } from '../rational';
 import { katexInteger } from '../formatting';
 import { createRandom } from '../random';
-import { buildTask, plainInt, plainSigned, nonZeroInt } from './helpers';
+import { buildTask, plainSigned, nonZeroInt } from './helpers';
 
 const GENERATOR_ID = 'M05-INT-03';
 const TOPIC_ID = 'RS-M5-LB2';
+
+/** Deterministischer Fallback für (a · b + c) : d − e (Klammerwert 9, durch 3 teilbar). */
+export const INT03_FALLBACK = { a: 2, b: 4, c: 1, d: 3 } as const;
 
 function divisorsOf(n: number, max: number): number[] {
   const abs = Math.abs(n);
@@ -48,7 +51,6 @@ function generate(request: GeneratorRequest): MathTask {
     const product = b * c;
     const result = op === '+' ? a + product : a - product;
     const chainKatex = `${katexInteger(a)} ${op} ${katexInteger(b)} \\cdot ${katexInteger(c)}`;
-    const chainPlain = `${plainSigned(a)} ${op} ${plainSigned(b)} \u00b7 ${plainSigned(c)}`;
     return buildTask({
       generatorId: GENERATOR_ID,
       topicId: TOPIC_ID,
@@ -56,7 +58,7 @@ function generate(request: GeneratorRequest): MathTask {
       request,
       variant: 'punkt-vor-strich',
       params: { a, op, b, c },
-      prompt: `Berechne: ${chainPlain}`,
+      prompt: `Berechne.`,
       promptFormula: `${chainKatex} = \\;?`,
       answerType: 'number',
       expected: fromInteger(result),
@@ -67,7 +69,7 @@ function generate(request: GeneratorRequest): MathTask {
         formula: null,
       },
       hint2: {
-        text: `Berechne zuerst das Produkt ${plainInt(b)} · ${plainInt(c)} und verbinde es danach mit ${plainInt(a)}.`,
+        text: `Berechne zuerst das Produkt ${plainSigned(b)} · ${plainSigned(c)} und verbinde es danach mit ${plainSigned(a)}.`,
         formula: `${katexInteger(b)} \\cdot ${katexInteger(c)} = ${katexInteger(product)}`,
       },
       solution: [
@@ -93,7 +95,7 @@ function generate(request: GeneratorRequest): MathTask {
       variant: 'sachkontext-kisten',
       params: { kisten: crates, jeKiste: perCrate, entnommen: removed },
       prompt: `Für ein Dorffest werden ${crates} Kisten mit jeweils ${perCrate} Flaschen bereitgestellt. Es werden ${removed} Flaschen entnommen. Wie viele Flaschen sind noch vorhanden?`,
-      promptFormula: `${crates} \\cdot ${perCrate} - ${removed} = \\;?`,
+      promptFormula: null,
       answerType: 'number',
       expected: fromInteger(result),
       requiredForm: 'integer',
@@ -133,7 +135,7 @@ function generate(request: GeneratorRequest): MathTask {
       request,
       variant: 'klammern-produkt',
       params: { a, b, minusC: -c, d },
-      prompt: `Berechne: ${a} − [ ${plainInt(b)} · (${plainInt(-c)}) + ${plainInt(d)} ]`,
+      prompt: `Berechne.`,
       promptFormula: `${formula} = \\;?`,
       answerType: 'number',
       expected: fromInteger(result),
@@ -144,7 +146,7 @@ function generate(request: GeneratorRequest): MathTask {
         formula: null,
       },
       hint2: {
-        text: `Berechne zuerst das Produkt ${plainInt(b)} · (${plainInt(-c)}).`,
+        text: `Berechne zuerst das Produkt ${plainSigned(b)} · ${plainSigned(-c)}.`,
         formula: `${katexInteger(b)} \\cdot (${katexInteger(-c)}) = ${katexInteger(product)}`,
       },
       solution: [
@@ -157,8 +159,12 @@ function generate(request: GeneratorRequest): MathTask {
   }
   if (pattern === 1) {
     // (a + b) · c − d, mit Division-Alternative: (a·b + c) : d − e
-    const a = rand.int(-8, 8);
     const b = rand.int(2, 9);
+    // Klammerwert ≠ 0, damit die Vernetzungsaufgabe nicht durch ein Nullprodukt trivial wird.
+    let a = rand.int(-8, 8);
+    if (a + b === 0) {
+      a = b;
+    }
     const inner = a + b;
     const c = nonZeroInt((min, max) => rand.int(min, max), -6, 6);
     const product = inner * c;
@@ -172,7 +178,7 @@ function generate(request: GeneratorRequest): MathTask {
       request,
       variant: 'klammer-produkt-minus',
       params: { a, b, c, d },
-      prompt: `Berechne: ( ${plainSigned(a)} + ${plainSigned(b)} ) · ${plainSigned(c)} − ${plainSigned(d)}`,
+      prompt: `Berechne.`,
       promptFormula: `${formula} = \\;?`,
       answerType: 'number',
       expected: fromInteger(result),
@@ -183,7 +189,7 @@ function generate(request: GeneratorRequest): MathTask {
         formula: null,
       },
       hint2: {
-        text: `Berechne zuerst die Klammer ( ${plainInt(a)} + ${plainInt(b)} ) und multipliziere das Ergebnis mit ${plainInt(c)}.`,
+        text: `Berechne zuerst die Klammer ( ${plainSigned(a)} + ${plainSigned(b)} ) und multipliziere das Ergebnis mit ${plainSigned(c)}.`,
         formula: `\\left( ${katexInteger(a)} + ${katexInteger(b)} \\right) \\cdot ${katexInteger(c)} = ${katexInteger(product)}`,
       },
       solution: [
@@ -206,18 +212,15 @@ function generate(request: GeneratorRequest): MathTask {
     b = rand.int(2, 8);
     c = rand.int(-15, 15);
     sum = a * b + c;
-    divisors = divisorsOf(sum, 12).filter((x) => x > 1);
+    divisors = sum === 0 ? [] : divisorsOf(sum, 12).filter((x) => x > 1);
     if (divisors.length > 0) {
       d = rand.pick(divisors);
       break;
     }
   }
   if (divisors.length === 0) {
-    a = 2;
-    b = 4;
-    c = 1;
+    ({ a, b, c, d } = INT03_FALLBACK);
     sum = a * b + c;
-    d = 3;
   }
   const quotient = sum / d;
   const e = rand.int(-12, 12);
@@ -230,7 +233,7 @@ function generate(request: GeneratorRequest): MathTask {
     request,
     variant: 'klammer-division',
     params: { a, b, c, d, e },
-    prompt: `Berechne: ( ${plainSigned(a)} · ${plainSigned(b)} + ${plainSigned(c)} ) : ${plainSigned(d)} − ${plainSigned(e)}`,
+    prompt: `Berechne.`,
     promptFormula: `${formula} = \\;?`,
     answerType: 'number',
     expected: fromInteger(result),
@@ -241,7 +244,7 @@ function generate(request: GeneratorRequest): MathTask {
       formula: null,
     },
     hint2: {
-      text: `Werte die Klammer aus und teile anschließend durch ${plainInt(d)}.`,
+      text: `Werte die Klammer aus und teile anschließend durch ${plainSigned(d)}.`,
       formula: `\\left( ${katexInteger(a)} \\cdot ${katexInteger(b)} + ${katexInteger(c)} \\right) = ${katexInteger(sum)}`,
     },
     solution: [

@@ -1,27 +1,34 @@
-// Mathematische Antwortvalidierung (P2.2.1).
+// Mathematische Antwortvalidierung (P2.2.1, Nachbesserung P2.2.1.1).
 // Deterministisch, exakt (rationale Arithmetik), ohne eval.
 //
-// Parsergrenzen (dokumentiert, um Überläufe und Präzisionsverluste auszuschließen):
-// - Eingabelänge maximal 40 Zeichen; keine inneren Leerzeichen.
+// Eingabevertrag (Parser):
+// - Rohlänge höchstens 40 Zeichen (geprüft VOR trim()); danach wird getrimmt.
+//   Keine Leerzeichen innerhalb der Eingabe.
 // - Zulässige Zeichen: Ziffern, Tastaturminus '-', typografisches Minus '−',
 //   Dezimalkomma ',', Dezimalpunkt '.', Bruchstrich '/'.
-// - Minus nur am Anfang von Zähler bzw. Nenner.
-// - Bruch: genau ein '/'; Zähler und Nenner ganze Zahlen, |Wert| ≤ 1 000 000 000,
-//   Nenner ≠ 0.
-// - Dezimalzahl: genau ein Komma oder Punkt, 1 bis 6 Nachkommastellen.
-//   Ein Dezimalpunkt mit genau drei Nachkommastellen wird abgelehnt
-//   (möglicherweise ein Tausendertrennzeichen, z. B. „1.000“).
+// - Minus nur am Anfang von Zähler bzw. Nenner (bzw. der Zahl).
+// - Ganze Zahl: Ziffernfolge beliebiger Länge (führende Nullen erlaubt, solange die
+//   Gesamtlänge ≤ 40 bleibt); es zählt der Wert: |Wert| ≤ 10^9.
+// - Bruch (nur Antworttyp 'fraction'): genau ein '/'; Zähler und Nenner ganze Zahlen
+//   mit |Wert| ≤ 10^9, Nenner ≠ 0; Vorzeichen des Nenners bleibt für die Formprüfung erhalten.
+// - Dezimalzahl: genau ein Trennzeichen, Komma ODER Punkt gleichwertig (kein Tausenderpunkt),
+//   1 bis 6 Nachkommastellen, mindestens eine Ziffer vor dem Trennzeichen.
+//   Umwandlung exakt (BigInt), dann vollständige Kürzung, dann Grenzprüfung am gekürzten
+//   Wert (|n| ≤ 10^9, d ≤ 10^9): „1001,000000“ und „1000000000,0“ sind gültig.
 // - Keine Ausdrücke, keine Exponentialschreibweise, kein NaN/Infinity.
+// Prüfreihenfolge: Syntax → Definitionsbereich → Wert → geforderte Darstellungsform.
 
 import type { AnswerType, Rational, RequiredForm, ValidationState } from './types';
-import { makeRational, valueEq } from './rational';
+import { RATIONAL_LIMIT, reduceExact, valueEq } from './rational';
 
 export interface ParsedInput {
   /** Kanonischer Wert der Eingabe (ggT = 1, Nenner positiv). */
   readonly value: Rational;
-  /** Ursprünglicher (vorzeichennormalisierter) Nenner der Eingabe. */
+  readonly kind: 'integer' | 'decimal' | 'fraction';
+  /** Ursprünglicher Zähler der Eingabe (bei Brüchen mit Vorzeichen, sonst der Wert). */
+  readonly originalNumerator: number;
+  /** Ursprünglicher Nenner MIT Vorzeichen (bei Brüchen); 1 bei ganzen Zahlen und Dezimalzahlen. */
   readonly originalDenominator: number;
-  readonly kind: 'integer' | 'fraction' | 'decimal';
 }
 
 export interface ValidationResult {
@@ -29,33 +36,50 @@ export interface ValidationResult {
   readonly message: string;
 }
 
-const MAX_INPUT_LENGTH = 40;
-const MAX_ABS = 1_000_000_000;
-const MAX_DECIMALS = 6;
+export const MAX_INPUT_LENGTH = 40;
+export const MAX_DECIMALS = 6;
 
-const VALID_CHARS = /^[0-9\-,.\-\u2212/ ]+$/;
-const UNSIGNED_INT = /^[0-9]{1,10}$/;
-const SIGNED_INT = /^-?[0-9]{1,10}$/;
+const LIMIT_BIG = BigInt(RATIONAL_LIMIT);
+
+const VALID_CHARS = /^[0-9\-,./−]+$/;
+const UNSIGNED_INT = /^[0-9]+$/;
+const SIGNED_INT = /^-?[0-9]+$/;
+
+function integerField(text: string, label: string): bigint {
+  if (!SIGNED_INT.test(text)) {
+    throw new Error(`${label} muss eine ganze Zahl sein.`);
+  }
+  const value = BigInt(text);
+  if ((value < 0n ? -value : value) > LIMIT_BIG) {
+    throw new Error('Zahl außerhalb des erlaubten Bereichs.');
+  }
+  return value;
+}
+
+function canonical(n: bigint, d: bigint): Rational {
+  try {
+    return reduceExact(n, d);
+  } catch {
+    throw new Error('Zahl außerhalb des erlaubten Bereichs.');
+  }
+}
 
 /** Parst eine Schülereingabe; wirft bei unzulässiger Eingabe einen Fehler mit Grund. */
 export function parseInput(raw: string, answerType: AnswerType): ParsedInput {
+  if (raw.length > MAX_INPUT_LENGTH) {
+    throw new Error('Eingabe zu lang.');
+  }
   const trimmed = raw.trim();
   if (trimmed.length === 0) {
     throw new Error('Leere Eingabe.');
   }
-  if (trimmed.length > MAX_INPUT_LENGTH) {
-    throw new Error('Eingabe zu lang.');
+  if (/\s/.test(trimmed)) {
+    throw new Error('Keine Leerzeichen innerhalb der Eingabe.');
   }
   if (!VALID_CHARS.test(trimmed)) {
     throw new Error('Unzulässige Zeichen.');
   }
-  if (trimmed !== trimmed.trim() || /\s/.test(trimmed)) {
-    throw new Error('Keine Leerzeichen innerhalb der Eingabe.');
-  }
-  const unified = trimmed.replaceAll('\u2212', '-');
-  if (unified.indexOf('-') > 0 && !unified.includes('/')) {
-    throw new Error('Minus nur am Anfang erlaubt.');
-  }
+  const unified = trimmed.replaceAll('−', '-');
 
   if (unified.includes('/')) {
     if (answerType !== 'fraction') {
@@ -66,59 +90,48 @@ export function parseInput(raw: string, answerType: AnswerType): ParsedInput {
       throw new Error('Genau ein Bruchstrich erlaubt.');
     }
     const [numRaw, denRaw] = parts as [string, string];
-    if (!SIGNED_INT.test(numRaw) || !SIGNED_INT.test(denRaw)) {
-      throw new Error('Zähler und Nenner müssen ganze Zahlen sein.');
-    }
-    const n = Number(numRaw);
-    const d = Number(denRaw);
-    if (d === 0) {
+    const n = integerField(numRaw, 'Zähler');
+    const d = integerField(denRaw, 'Nenner');
+    if (d === 0n) {
       throw new Error('Nenner darf nicht null sein.');
     }
-    if (Math.abs(n) > MAX_ABS || Math.abs(d) > MAX_ABS) {
-      throw new Error('Zahl außerhalb des erlaubten Bereichs.');
-    }
-    const value = makeRational(n, d);
-    return { value, originalDenominator: Math.abs(d), kind: 'fraction' };
+    return {
+      value: canonical(n, d),
+      kind: 'fraction',
+      originalNumerator: Number(n),
+      originalDenominator: Number(d),
+    };
   }
 
-  const sepIndex = unified.search(/[,.]/);
-  if (sepIndex === -1) {
-    if (!SIGNED_INT.test(unified)) {
-      throw new Error('Keine gültige ganze Zahl.');
-    }
-    const n = Number(unified);
-    if (Math.abs(n) > MAX_ABS) {
-      throw new Error('Zahl außerhalb des erlaubten Bereichs.');
-    }
-    return { value: makeRational(n, 1), originalDenominator: 1, kind: 'integer' };
+  const separators = unified.match(/[,.]/g) ?? [];
+  if (separators.length === 0) {
+    const n = integerField(unified, 'Eingabe');
+    return {
+      value: canonical(n, 1n),
+      kind: 'integer',
+      originalNumerator: Number(n),
+      originalDenominator: 1,
+    };
   }
-
-  const sepCount = (unified.match(/[,./]/g) ?? []).length;
-  if (sepCount !== 1) {
+  if (separators.length !== 1) {
     throw new Error('Nur ein Dezimaltrennzeichen erlaubt.');
   }
-  const separator = unified[sepIndex] as ',' | '.';
+  const sepIndex = unified.search(/[,.]/);
   const intPart = unified.slice(0, sepIndex);
   const decPart = unified.slice(sepIndex + 1);
   if (!SIGNED_INT.test(intPart)) {
     throw new Error('Keine gültige Zahl vor dem Trennzeichen.');
   }
-  if (!UNSIGNED_INT.test(decPart) || decPart.length < 1) {
+  if (!UNSIGNED_INT.test(decPart)) {
     throw new Error('Nachkommastellen müssen Ziffern sein.');
   }
   if (decPart.length > MAX_DECIMALS) {
     throw new Error('Höchstens sechs Nachkommastellen.');
   }
-  if (separator === '.' && decPart.length === 3) {
-    throw new Error('Dezimalpunkt mit drei Nachkommastellen ist unzulässig (Tausendertrennzeichen?).');
-  }
-  const intDigits = intPart.replace('-', '');
-  const scale = 10 ** decPart.length;
-  const n = Number(`${intDigits}${decPart}`) * (intPart.startsWith('-') ? -1 : 1);
-  if (Math.abs(n) > MAX_ABS * scale) {
-    throw new Error('Zahl außerhalb des erlaubten Bereichs.');
-  }
-  return { value: makeRational(n, scale), originalDenominator: 1, kind: 'decimal' };
+  const negative = intPart.startsWith('-');
+  const digits = BigInt(`${negative ? intPart.slice(1) : intPart}${decPart}`);
+  const value = canonical(negative ? -digits : digits, 10n ** BigInt(decPart.length));
+  return { value, kind: 'decimal', originalNumerator: value.n, originalDenominator: 1 };
 }
 
 /**
@@ -153,6 +166,19 @@ export function validateAnswer(
   return { state: 'correct', message: 'Richtig!' };
 }
 
+function needsForm(message: string): ValidationResult {
+  return { state: 'needs_form', message: `Richtig gerechnet – ${message}` };
+}
+
+function gcdAbs(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    [x, y] = [y, x % y];
+  }
+  return x;
+}
+
 function checkForm(
   parsed: ParsedInput,
   expected: Rational,
@@ -162,57 +188,44 @@ function checkForm(
   switch (requiredForm) {
     case 'any':
       return null;
-    case 'integer': {
-      if (parsed.originalDenominator === 1) {
-        return null;
-      }
-      return {
-        state: 'needs_form',
-        message: 'Richtig gerechnet – gib das Ergebnis als ganze Zahl an.',
-      };
-    }
+    case 'integer':
+      // Nur eine syntaktisch ganze Zahl; wertgleiche Dezimal- oder Brucheingaben nicht.
+      return parsed.kind === 'integer' ? null : needsForm('gib das Ergebnis als ganze Zahl an.');
     case 'fraction_reduced': {
+      if (parsed.kind === 'integer') {
+        return null;
+      }
       if (parsed.kind === 'decimal') {
-        return {
-          state: 'needs_form',
-          message: `Richtig gerechnet – gib das Ergebnis als ${
-            expected.d === 1 ? 'ganze Zahl' : 'vollständig gekürzten Bruch'
-          } an.`,
-        };
+        return needsForm(
+          `gib das Ergebnis als ${expected.d === 1 ? 'ganze Zahl' : 'vollständig gekürzten Bruch'} an.`,
+        );
       }
-      if (parsed.originalDenominator === 1 && expected.d === 1) {
+      const negativeDenominator = parsed.originalDenominator < 0;
+      const reduced = gcdAbs(parsed.originalNumerator, parsed.originalDenominator) === 1;
+      if (!negativeDenominator && reduced) {
         return null;
       }
-      const n = parsed.value.n;
-      const d = parsed.value.d;
-      const isReducedForm =
-        parsed.value.n === 0
-          ? parsed.originalDenominator === 1
-          : gcd11(n, d) === 1 && parsed.value.d === parsed.originalDenominator;
-      if (isReducedForm) {
-        return null;
+      if (negativeDenominator && reduced) {
+        return needsForm('verwende einen positiven Nenner (das Vorzeichen gehört in den Zähler).');
       }
-      return {
-        state: 'needs_form',
-        message: 'Richtig gerechnet – kürze vollständig!',
-      };
+      if (negativeDenominator) {
+        return needsForm('kürze vollständig und verwende einen positiven Nenner.');
+      }
+      return needsForm('kürze vollständig!');
     }
     case 'fraction_denominator': {
       if (targetDenominator === null) {
         throw new Error('fraction_denominator erfordert einen Zielnenner.');
       }
-      if (parsed.originalDenominator === targetDenominator) {
+      if (parsed.kind === 'fraction' && parsed.originalDenominator === targetDenominator) {
         return null;
       }
-      return {
-        state: 'needs_form',
-        message: `Richtig gerechnet – gib den Bruch mit dem Nenner ${targetDenominator} an.`,
-      };
+      if (parsed.kind === 'fraction' && parsed.originalDenominator === -targetDenominator) {
+        return needsForm(`verwende den positiven Nenner ${targetDenominator}.`);
+      }
+      return needsForm(`gib den Bruch mit dem Nenner ${targetDenominator} an.`);
     }
     default:
       return null;
-  }
-  function gcd11(a: number, b: number): number {
-    return b === 0 ? Math.abs(a) : gcd11(b, a % b);
   }
 }

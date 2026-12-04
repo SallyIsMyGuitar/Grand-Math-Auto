@@ -166,8 +166,24 @@ Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abna
 | M05-INT-02 | Multiplikation/Division ganzer Zahlen, 3 Stufen, Divisor ≠ 0, Divisionen rückwärts | implementiert, 1000 Instanzen je Stufe geprüft |
 | M05-INT-03 | Verbundene Rechenoperationen, 3 Stufen, Punkt vor Strich, Klammern | implementiert, 1000 Instanzen je Stufe geprüft |
 | M06-FRAC-01 | Kürzen und Erweitern, 3 Stufen, Zielnenner ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
-| M06-FRAC-02 | Addition/Subtraktion von Brüchen, 3 Stufen, kgN ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
+| M06-FRAC-02 | Addition/Subtraktion von Brüchen, 3 Stufen, kleinster gemeinsamer Nenner ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
 | Quellenprüfung | Zeichenkatalog, Grundlegende Inhalte 5/6, Fachlehrpläne 5/6 abgerufen und mit Seiten dokumentiert | durchgeführt (siehe CURRICULUM_SOURCES.md, MATH_STYLE_GUIDE.md) |
 | Offen | 20 weitere Generatorfamilien; ISB-Gleichungen (P2.2.4); vollständige Quellenextraktion (EDU-01/EDU-02); UI-Integration (P2.3) | geplant |
+
+### P2.2.1.1 – Mathematikengine, Nachbesserung nach Codex-Review (04.12.2026, Claude Sonnet 5.5, 0.4.1-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Grundlage: Review CHANGES REQUESTED zu `80291b3` (R01–R10, siehe DECISIONS.md T49–T56).
+
+| Befund | Status |
+|---|---|
+| R01 exakte Arithmetik | korrigiert, getestet (BigInt-Referenz, Grenzfälle) |
+| R02 Darstellungsform | korrigiert, getestet (Formmatrix) |
+| R03 Kürzungsbehauptungen | korrigiert, strukturell geprüft |
+| R04 Dezimalparser | korrigiert, getestet |
+| R05 Bruchteil-Variante | umgesetzt (deklarative Abbildung, kein Renderer) |
+| R06 Generatorgrenzen | korrigiert, getestet |
+| R07 Fingerprint | korrigiert, getestet |
+| R08/R09 Hinweise, Sprache | korrigiert; natürliche Sprache nur stichprobenhaft/regelbasiert geprüft |
+| R10 Tests/Gegenproben | erweitert, 10 Mutationen |
+| Offen | GitHub-CI für den neuen Commit, Codex-Nachprüfung, fachliche Abnahme (Game Director), WebKit lokal nicht ausführbar; UI-Darstellung der Abbildung (P2.3) |
 
 P2.1 / GAME-03 bleibt wie dokumentiert in Korrekturrunde P2.1.1 (gezielte Nachprüfung durch Codex und iPad-Test des Game Directors offen); TECH-01 bleibt offen; EXT-01 (Rückwärtsfahren) bleibt späterer Erweiterungspunkt.

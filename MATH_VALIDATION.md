@@ -33,3 +33,33 @@ Prüfreihenfolge: (1) Eingabesyntax, (2) Definitionsbereich, (3) mathematischer 
 | Zielnenner 30, erwartet 20/30 | 2/3 | needs_form |
 | Zielnenner 30, erwartet 20/30 | 20/30 | correct |
 | Zielnenner 30, erwartet 20/30 | 40/60 | needs_form |
+
+## Nachbesserung P2.2.1.1 (04.12.2026, 0.4.1-prototype) – ersetzt die obigen Parser-/Formangaben, soweit abweichend
+**Arithmetik:** intern BigInt, öffentlicher Typ `{n, d}` (JSON-Numbers). Kürzen vor Grenzprüfung; Grenzen am gekürzten Ergebnis: |n| ≤ 10^9, 1 ≤ d ≤ 10^9. Überschreitung → kontrollierter Fehler, nie ein gerundeter Wert.
+
+**Parser:** Rohlänge ≤ 40 Zeichen (vor `trim()`); Dezimalzahl mit Komma **oder** Punkt gleichwertig, 1–6 Nachkommastellen, kein Tausenderpunkt; exakte Umwandlung per BigInt (`0,125` = 1/8), danach Kürzen und Grenzprüfung (`1000000000,0` und `1001,000000` gültig; 7 Nachkommastellen ungültig). Führende Nullen sind erlaubt (`007`, `0,50`), zählen zur Rohlänge, aber nicht zum Wert. Brüche: Zähler und Nenner |Wert| ≤ 10^9; Nenner 0 → `invalid_input`; Minus nur am Anfang von Zähler oder Nenner; Prüfreihenfolge Syntax → Definitionsbereich → Wert → Form.
+
+**Formregeln** (Eingabeart und Nennervorzeichen bleiben erhalten):
+| Form | Zulässig | `needs_form` bei wertgleicher Eingabe |
+|---|---|---|
+| `integer` | ganze Zahl (`5`, `-5`, `007`) | `5/1`, `10/2`, `5,0`, `5.0` |
+| `fraction_reduced` | ganze Zahl oder Bruch mit positivem Nenner und ggT(|Zähler|; Nenner) = 1 (auch `5/1`, `0/1`) | `2/4`, `-2/-3`, `2/-3`, `0,5`, `0/5` |
+| `fraction_denominator` (Ziel N) | Bruch mit ursprünglichem Nenner genau N | anderer Nenner, ganze Zahl, Dezimalzahl, negativer Nenner (`-20/-30`) |
+| `any` | jede unterstützte wertgleiche Schreibweise | – |
+
+**Referenzfälle (Auswahl, tests/unit/math-validation.test.ts):**
+| Erwartung | Form | Eingabe | Ergebnis |
+|---|---|---|---|
+| 2/3 | fraction_reduced | `2/3` | correct |
+| 2/3 | fraction_reduced | `-2/-3` | needs_form (positiven Nenner verwenden) |
+| −2/3 | fraction_reduced | `2/-3` | needs_form |
+| 2/3 | fraction_reduced | `4/6` | needs_form (kürzen) |
+| 5 | integer | `10/2`, `5,0` | needs_form |
+| 5 | fraction_reduced | `5`, `5/1` | correct |
+| 1/2 | any | `0.500`, `0,500`, `1/2` | correct |
+| 1/8 | any | `0,125`, `0.125` | correct |
+| 20/30 (Ziel 30) | fraction_denominator | `20/30` | correct |
+| 20/30 (Ziel 30) | fraction_denominator | `2/3`, `40/60` | needs_form |
+| 1 (Ziel 1) | fraction_denominator | `1/1` | correct; `1` → needs_form |
+| beliebig | – | 41 Zeichen, `1/0`, `1/2/3`, `1,5,5` | invalid_input |
+Rückmeldungen bei `needs_form` beginnen mit „Richtig gerechnet“ und nennen die tatsächliche Abweichung.

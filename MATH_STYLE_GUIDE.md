@@ -36,3 +36,10 @@ Geprüft an den Originalquellen: Zeichenkatalog (LehrplanPLUS, Stand 12.07.2022,
 | Prozent (%) | Prozentrechnung | Zeichenkatalog S. 3; GI 6 S. 22 |
 
 **Dokumentierter Konflikt:** Die Planungsbezeichnung „O = Oberflächeninhalt“ ist im offiziellen Zeichenkatalog nicht verzeichnet (dort ist O der Koordinatenursprung); die Schreibweise O = 6·a·a ist jedoch in den Grundlegenden Inhalten 6, S. 14, amtlich belegt. Für P2.2.3 (Oberflächeninhalt) ist vor Implementierung die Verwendung von O gegen die Koordinatenursprungs-Bedeutung abzuwägen und mit dem Game Director abzustimmen. Eingabesyntax bleibt von der sichtbaren Darstellung getrennt: Schülerinnen und Schüler geben kein LaTeX und keine typografischen Sonderzeichen ein (vgl. MATH_VALIDATION.md).
+
+## Darstellung in Aufgaben (P2.2.1.1, 04.12.2026)
+- Anweisung bzw. Sachkontext im Text (`prompt`), der Rechenausdruck separat als Formel (`promptFormula`, senkrechter Bruchstrich); kein doppelter Ausdruck im Text.
+- Typografisches Minus (−), Multiplikationspunkt (·), Divisionsdoppelpunkt (:); negative Zahlen in Rechnungen und Hinweisen geklammert; keine Schrägstrich-Brüche in sichtbaren Texten (Schrägstrich nur in Eingaben der Schülerinnen und Schüler).
+- Fachsprache: „Zielnenner“, „Nenner“, „Zähler“, „kleinster gemeinsamer Nenner“ (ausgeschrieben, keine Abkürzung „kgN“ im sichtbaren Text), Arbeitsauftrag „Rechne schrittweise.“; Erweitern/Kürzen mit „von null verschieden“ und „die beide teilt“.
+- „bereits vollständig gekürzt“ nur mit belegtem ggT = 1.
+- Eine KaTeX-Oberfläche ist in diesem Paket nicht enthalten; die Strings sind für die spätere Anzeige (P2.3) vorgesehen.

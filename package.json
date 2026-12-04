@@ -1,6 +1,6 @@
 {
   "name": "grand-math-auto",
-  "version": "0.4.0-prototype",
+  "version": "0.4.1-prototype",
   "private": true,
   "description": "Grand Math Auto – gewaltfreies Open-World-Mathematikspiel (Phase 2: spielbarer Prototyp mit mathematischer Basisengine)",
   "type": "module",
@@ -19,7 +19,8 @@
     "dev:e2e": "vite --mode e2e",
     "test:e2e:chromium": "playwright test --project=chromium-desktop --project=chromium-ipad-landscape",
     "test:e2e:canvas": "playwright test --project=chromium-canvas-fallback",
-    "test:e2e:webkit": "playwright test --project=webkit-ipad-landscape"
+    "test:e2e:webkit": "playwright test --project=webkit-ipad-landscape",
+    "test:mutations": "node scripts/mutation-checks.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

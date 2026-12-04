@@ -42,3 +42,18 @@ Die Beispiele aus dem Entwicklungsauftrag ((−8)+13=5, 7−(−4)=11, (−9)−
 
 ### Testergebnisse
 299 Unit-Tests bestanden (davon 59 neue Mathematik-Tests); 15 000 Generatorinstanzen geprüft; Details in TESTING.md. Browser-Tests in der Sandbox nicht ausführbar (fehlende Systembibliotheken), GitHub-CI ausstehend.
+
+## Nachbesserung P2.2.1.1 (04.12.2026, 0.4.1-prototype)
+**Aufgabenvertrag:** `prompt` = Anweisung bzw. Sachkontext; `promptFormula` = mathematischer Ausdruck (KaTeX mit senkrechtem Bruchstrich) oder `null` (Sachaufgaben, Abbildungsaufgaben); `figure` = deklarative Abbildung oder `null`. Der Ausdruck steht nur einmal (kein Klartext-Duplikat); sichtbare Texte enthalten keine Schrägstrich-Brüche und kein ASCII-Minus vor Zahlen.
+
+**Fingerprint:** kanonisches JSON (sortierte Schlüssel) über `prompt`, `promptFormula`, `figure`, `answerType`, `requiredForm`, `targetDenominator`; unabhängig von Seed, Generator-ID, Stufe, Variante, Parametern, Hinweisen und Lösung; keine symbolische Äquivalenz (3 + 5 ≠ 5 + 3).
+
+**Neue Variante M06-FRAC-01 Stufe 2 „Bruchteile erkennen und kürzen“** (`bruchteil-kuerzen`, ca. 48 %): `figure = { kind: 'teilflaechen-raster', zeilen, spalten, gefaerbt }`; Teilflächen zeilenweise ab 0, `gefaerbt` = die ersten n Nummern; zeilen · spalten = Ausgangsnenner d ∈ {4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20}; 2 ≤ n < d, ggT(n; d) > 1; Antwortform `fraction_reduced`. Kein Renderer in diesem Paket (P2.3/Geometrie).
+
+**Geltende Grenzen (Ergänzung):** FRAC-02 nie Zähler = Nenner (alle Stufen, Fallbacks); FRAC-01 Stufe 3 Ausgangsbruch ≠ Zielform (Zielnenner nie Vielfaches des Ausgangsnenners); INT-02 Stufe 3 keine Nullfaktoren, keine ±1-Divisoren, ganzzahlige Zwischenergebnisse, mindestens ein negativer Operand; INT-03 Stufe 3 Klammerwerte ≠ 0; FRAC-02 Stufe 2 Varianten liefern tatsächlich die benannten Ergebnisse (null, negativ, ganzzahlig, Standard).
+
+**Hinweise:** Hinweis 1 nennt die Methode, Hinweis 2 wendet sie auf die Aufgabenzahlen an; INT-01 richtet sich nach der zuerst auszuführenden Rechnung; INT-02 unterscheidet Nullfälle; keine pauschale Regel „Minus und Minus ergibt Plus“ ohne Kontext.
+
+**Musterlösungen:** `simplifySteps` (Null → „= 0“; Nenner teilt Zähler → Division; ggT > 1 → Kürzungsfaktor; ggT = 1 → „bereits vollständig gekürzt“ mit belegtem ggT).
+
+**Tests:** 341 Unit-Tests, 15 000 Instanzen, 10 Mutationen (siehe TESTING.md). Nicht fachlich abgenommen.

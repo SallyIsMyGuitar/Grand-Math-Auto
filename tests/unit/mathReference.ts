@@ -272,43 +272,161 @@ export function referenceExpected(generatorId: string, params: Record<string, un
   }
 }
 
-/** Prüft einen Lösungsschritt mit Formel auf korrekte Gleichheitsketten. */
-export function checkStepFormula(formula: string): void {
-  if (formula.includes('ggT')) {
-    const m = /ggT\\?\(\\?(\d+);?\s*(\d+)\\?\)\s*=\s*(-?\d+)/.exec(
-      formula.replaceAll('\\operatorname{ggT}', 'ggT'),
-    );
-    if (m) {
-      const g = bgcd(BigInt(String(m[1])), BigInt(String(m[2])));
-      if (g !== BigInt(String(m[3]))) {
-        throw new Error(`ggT-Schritt falsch: ${formula}`);
-      }
-      return;
-    }
-    throw new Error(`Nicht prüfbarer ggT-Schritt: ${formula}`);
-  }
-  if (formula.includes('?') || formula.includes('xrightarrow') || formula.includes('\\text')) {
-    return;
-  }
-  const prepared = formula
-    .replaceAll(/\\tfrac\{(-?\d+)\}\{(\d+)\}/g, '$1/$2')
-    .replaceAll(/\\frac\{(-?\d+)\}\{(\d+)\}/g, '$1/$2')
+/** Wandelt die im Projekt verwendete KaTeX-Teilmenge in den Klartext des Referenzparsers. */
+export function katexToPlain(formula: string): string {
+  return formula
+    .replaceAll(/\\[tg]?frac\{(-?\d+)\}\{(\d+)\}/g, '$1/$2')
     .replaceAll('\\cdot', '*')
     .replaceAll('\\left', '')
     .replaceAll('\\right', '')
-    .replaceAll('\\;', '')
-    .replaceAll('\\,', '')
-    .replaceAll('(', '(')
     .replaceAll('[', '(')
     .replaceAll(']', ')');
-  const parts = prepared.split('=').map((p) => p.trim()).filter((p) => p.length > 0);
-  if (parts.length < 2) {
-    return;
+}
+
+export interface Fr {
+  n: bigint;
+  d: bigint;
+}
+
+/** Alle Brüche der Form \tfrac{a}{b} / \frac{a}{b} einer Formel in Reihenfolge (ungekürzt). */
+export function fractionsIn(formula: string): Fr[] {
+  const out: Fr[] = [];
+  for (const m of formula.matchAll(/(-?)\\[tg]?frac\{(\d+)\}\{(\d+)\}/g)) {
+    out.push({ n: BigInt(`${m[1] ?? ''}${m[2] ?? '0'}`), d: BigInt(m[3] ?? '1') });
   }
-  const values = parts.map((p) => evaluateExact(p));
-  for (let i = 1; i < values.length; i++) {
-    if (!beq(values[i - 1] as BigRat, values[i] as BigRat)) {
-      throw new Error(`Falsche Gleichheitskette: ${formula}`);
+  return out;
+}
+
+/** Rechte Seite der letzten Gleichung einer Formelkette (ungekürzt, falls Bruch). */
+export function rightmostValue(formula: string): Fr {
+  const rhs = formula.split('=').pop() ?? '';
+  const frs = fractionsIn(rhs);
+  if (frs.length === 1 && /^\s*-?\\[tg]?frac\{\d+\}\{\d+\}\s*$/.test(rhs)) {
+    return frs[0] as Fr;
+  }
+  const v = evaluateExact(katexToPlain(rhs));
+  return { n: v.n, d: v.d };
+}
+
+const GGT = /^\\operatorname\{ggT\}\((\d+);\s*(\d+)\)\s*=\s*(\d+)$/;
+
+/**
+ * Strenge Prüfung einer Lösungsformel: JEDES Segment muss vollständig auswertbar sein
+ * (kein Überspringen). Segmente trennt „, \quad“. ggT-Segmente werden per ggT geprüft,
+ * alle übrigen Segmente als Gleichheitskette exakt ausgewertet.
+ */
+export function checkSolutionFormula(formula: string): void {
+  for (const segment of formula.split(/,\s*\\quad\s*/)) {
+    const seg = segment.trim();
+    const g = GGT.exec(seg);
+    if (g) {
+      if (bgcd(BigInt(g[1] as string), BigInt(g[2] as string)) !== BigInt(g[3] as string)) {
+        throw new Error(`ggT-Schritt falsch: ${formula}`);
+      }
+      continue;
+    }
+    if (seg.includes('ggT')) {
+      throw new Error(`Nicht auswertbarer ggT-Schritt: ${formula}`);
+    }
+    const parts = katexToPlain(seg).split('=').map((p) => p.trim());
+    if (parts.some((p) => p.length === 0)) {
+      throw new Error(`Leere Formelseite: ${formula}`);
+    }
+    const values = parts.map((p) => evaluateExact(p));
+    for (let i = 1; i < values.length; i++) {
+      if (!beq(values[i - 1] as BigRat, values[i] as BigRat)) {
+        throw new Error(`Falsche Gleichheitskette: ${formula}`);
+      }
+    }
+  }
+}
+
+export interface StepLike {
+  text: string;
+  formula: string | null;
+}
+
+/**
+ * Strukturprüfung der Textbehauptungen einer Musterlösung (keine Prüfung natürlicher Sprache):
+ * - „bereits vollständig gekürzt“ nur bei ggT = 1 des unmittelbar zuvor erreichten Bruchs;
+ * - „Kürzungsfaktor g“: Faktor = ggT des Ausgangsbruchs, beide Komponenten durch g geteilt;
+ * - „Der Nenner D teilt den Zähler N“: wahr und Umformung vollständig zur ganzen Zahl;
+ * - „Der Zähler ist 0“: Zähler des Bruchs tatsächlich 0;
+ * - „Erweiterungsfaktor/mit F“: Zähler und Nenner mit F multipliziert; „denn K : D = F“ stimmt.
+ */
+export function checkSolutionClaims(steps: readonly StepLike[]): void {
+  let previous: Fr | null = null;
+  let lastGgt: { a: bigint; b: bigint; g: bigint } | null = null;
+  for (const step of steps) {
+    const { text, formula } = step;
+    if (formula !== null) {
+      const ggt = GGT.exec(formula.trim());
+      if (ggt) {
+        lastGgt = { a: BigInt(ggt[1] as string), b: BigInt(ggt[2] as string), g: BigInt(ggt[3] as string) };
+      }
+    }
+    if (text.includes('bereits vollständig gekürzt')) {
+      if (!formula || !lastGgt || lastGgt.g !== 1n || previous === null) {
+        throw new Error(`Kürzungsbehauptung ohne ggT-Beleg: ${text}`);
+      }
+      const abs = previous.n < 0n ? -previous.n : previous.n;
+      if (abs !== lastGgt.a || previous.d !== lastGgt.b) {
+        throw new Error(`ggT-Beleg gehört nicht zum vorherigen Bruch: ${text}`);
+      }
+    }
+    const factor = /Kürzungsfaktor (\d+) dividieren/.exec(text);
+    if (factor) {
+      const g = BigInt(factor[1] as string);
+      const frs = formula ? fractionsIn(formula) : [];
+      if (frs.length !== 2 || lastGgt === null || lastGgt.g !== g) {
+        throw new Error(`Kürzungsfaktor ohne passenden ggT: ${text}`);
+      }
+      const [from, to] = frs as [Fr, Fr];
+      const absFrom = from.n < 0n ? -from.n : from.n;
+      if (absFrom !== lastGgt.a || from.d !== lastGgt.b || from.n !== to.n * g || from.d !== to.d * g) {
+        throw new Error(`Kürzung stimmt nicht mit dem Kürzungsfaktor überein: ${text} / ${formula}`);
+      }
+    }
+    const divides = /Der Nenner (\d+) teilt den Zähler (\d+)/.exec(text);
+    if (divides) {
+      const frs = formula ? fractionsIn(formula) : [];
+      const [from] = frs as [Fr];
+      const absN = from.n < 0n ? -from.n : from.n;
+      if (BigInt(divides[2] as string) % BigInt(divides[1] as string) !== 0n || from.d !== BigInt(divides[1] as string) || absN !== BigInt(divides[2] as string)) {
+        throw new Error(`Teilbarkeitsbehauptung falsch: ${text} / ${formula}`);
+      }
+    }
+    if (text.startsWith('Der Zähler ist 0')) {
+      const frs = formula ? fractionsIn(formula) : [];
+      if (frs.length !== 1 || (frs[0] as Fr).n !== 0n) {
+        throw new Error(`Nullzähler-Behauptung falsch: ${text} / ${formula}`);
+      }
+    }
+    const expand = /(?:Erweiterungsfaktor|mit(?: dem Erweiterungsfaktor)?) (\d+)(?: erweitert| multiplizieren)/.exec(text);
+    if (expand && formula) {
+      const frs = fractionsIn(formula);
+      const f = BigInt(expand[1] as string);
+      if (frs.length !== 2) {
+        throw new Error(`Erweiterung ohne zwei Brüche: ${text}`);
+      }
+      const [from, to] = frs as [Fr, Fr];
+      if (to.n !== from.n * f || to.d !== from.d * f) {
+        throw new Error(`Erweiterung stimmt nicht mit dem Faktor überein: ${text} / ${formula}`);
+      }
+    }
+    const because = /denn (\d+) : (\d+) = (\d+)/.exec(text);
+    if (because && BigInt(because[1] as string) !== BigInt(because[2] as string) * BigInt(because[3] as string)) {
+      throw new Error(`Faktorbegründung falsch: ${text}`);
+    }
+    if (formula !== null) {
+      const frs = fractionsIn(formula);
+      if (frs.length > 0 && !GGT.test(formula.trim())) {
+        const rhs = formula.split('=').pop() ?? '';
+        const rf = fractionsIn(rhs);
+        if (rf.length === 1) {
+          previous = rf[0] as Fr;
+        }
+      }
     }
   }
 }

@@ -2,10 +2,12 @@
 // Formatierung und Aufgabenfingerprint (P2.2.1).
 
 import { describe, expect, it } from 'vitest';
-import { add, div, eq, expandTo, fromInteger, gcd, isInteger, isReduced, lcm, makeRational, mul, sub, valueEq } from '../../src/math/rational';
+import { add, div, eq, expandTo, fromInteger, gcd, isInteger, isReduced, lcm, makeRational, mul, negate, sub, valueEq } from '../../src/math/rational';
 import { canonicalSeed, createRandom } from '../../src/math/random';
 import { formatInteger, fractionPlain, katexInteger } from '../../src/math/formatting';
-import { taskFingerprint } from '../../src/math/fingerprint';
+import { canonicalContentJson, taskFingerprint, type FingerprintContent } from '../../src/math/fingerprint';
+import { RATIONAL_LIMIT } from '../../src/math/rational';
+import { bdiv, beq, bgcd, bmul, bsub, badd, type BigRat } from './mathReference';
 
 describe('Rationale Arithmetik', () => {
   it('kanonisiert Nenner und Vorzeichen', () => {
@@ -104,20 +106,181 @@ describe('Mathematische Formatierung', () => {
   });
 });
 
-describe('Aufgabenfingerprint', () => {
-  it('ist unabhängig vom Seed und stabil', () => {
-    const params = { a: 5, b: 3, op: '+' };
-    const f1 = taskFingerprint('G', 'v', 1, params, 'integer');
-    const f2 = taskFingerprint('G', 'v', 1, { op: '+', b: 3, a: 5 }, 'integer');
-    expect(f1).toBe(f2);
-    expect(f1).toMatch(/^[0-9A-F]{16}$/);
+const LIMIT = BigInt(RATIONAL_LIMIT);
+
+function inLimit(r: BigRat): boolean {
+  return (r.n < 0n ? -r.n : r.n) <= LIMIT && r.d <= LIMIT;
+}
+
+function big(r: { n: number; d: number }): BigRat {
+  return { n: BigInt(r.n), d: BigInt(r.d) };
+}
+
+describe('Exakte rationale Arithmetik im gesamten Wertebereich (R01)', () => {
+  const a = makeRational(999_999_999, 1_000_000_000);
+  const b = makeRational(999_999_998, 999_999_999);
+
+  it('unterscheidet Werte, deren Kreuzprodukte sich um 1 unterscheiden', () => {
+    expect(valueEq(a, b)).toBe(false);
+    expect(valueEq(b, a)).toBe(false);
+    expect(valueEq(a, makeRational(999_999_999, 1_000_000_000))).toBe(true);
+    // nichtkanonische Darstellungen werden exakt verglichen
+    expect(valueEq({ n: 2_000_000_000, d: 4_000_000_000 }, makeRational(1, 2))).toBe(true);
+    expect(valueEq({ n: 9_007_199_254_740_991, d: 1 }, { n: 9_007_199_254_740_990, d: 1 })).toBe(false);
+    expect(() => valueEq({ n: 1, d: 0 }, makeRational(1, 2))).toThrow();
   });
 
-  it('unterscheidet inhaltlich verschiedene Aufgaben', () => {
-    const f1 = taskFingerprint('G', 'v', 1, { a: 5 }, 'integer');
-    const f2 = taskFingerprint('G', 'v', 1, { a: 6 }, 'integer');
-    const f3 = taskFingerprint('G', 'v', 1, { a: 5 }, 'any');
-    expect(f1).not.toBe(f2);
-    expect(f1).not.toBe(f3);
+  it('liefert zulässige gekürzte Ergebnisse trotz großer Zwischenprodukte', () => {
+    expect(add(a, { n: -a.n, d: a.d })).toEqual({ n: 0, d: 1 });
+    expect(sub(a, a)).toEqual({ n: 0, d: 1 });
+    expect(mul(a, makeRational(1_000_000_000, 999_999_999))).toEqual({ n: 1, d: 1 });
+    expect(div(a, a)).toEqual({ n: 1, d: 1 });
+    expect(div(b, b)).toEqual({ n: 1, d: 1 });
+    expect(makeRational(2_000_000_000, 4_000_000_000)).toEqual({ n: 1, d: 2 });
+  });
+
+  it('wirft kontrolliert statt zu runden', () => {
+    expect(() => mul(a, a)).toThrow(); // 999999998000000001/10^18 liegt außerhalb
+    expect(() => add(a, b)).toThrow();
+    expect(() => makeRational(1_000_000_001, 1)).toThrow();
+    expect(() => makeRational(Number.MAX_SAFE_INTEGER + 1, 1)).toThrow();
+    expect(() => makeRational(0.5, 1)).toThrow();
+  });
+
+  it('ggT und kgV für ganze Zahlen exakt', () => {
+    expect(lcm(999_999_992, 999_999_992)).toBe(999_999_992);
+    expect(() => lcm(999_999_999, 999_999_998)).toThrow(); // 999999997000000002 > 2^53 − 1
+    expect(BigInt(lcm(94_906_265, 94_906_266))).toBe(94_906_265n * 94_906_266n);
+    expect(lcm(3_000_000, 4_000_000)).toBe(12_000_000);
+    expect(gcd(999_999_999, 999_999_998)).toBe(1);
+    expect(gcd(2 ** 52, 2 ** 40)).toBe(2 ** 40);
+    expect(() => gcd(2 ** 53, 2)).toThrow();
+  });
+
+  it('expandTo erzeugt exakte, absichtlich ungekürzte Darstellungen oder wirft', () => {
+    expect(() => expandTo(fromInteger(999_999_999), 999_999_999)).toThrow(); // 999999998000000001 > 2^53 − 1
+    expect(expandTo(fromInteger(999_999_999), 9_007)).toEqual({ n: 999_999_999 * 9_007, d: 9_007 });
+    expect(expandTo(makeRational(1, 2), 4)).toEqual({ n: 2, d: 4 });
+    expect(isReduced(expandTo(makeRational(1, 2), 4))).toBe(false);
+    expect(valueEq(expandTo(makeRational(999_999_999, 1_000_000_000), 1_000_000_000), makeRational(999_999_999, 1_000_000_000))).toBe(true);
+    const e = expandTo(makeRational(999_999_999, 1_000_000_000), 9_000_000_000);
+    expect(BigInt(e.n)).toBe(999_999_999n * 9n);
+    expect(Number.isSafeInteger(e.n)).toBe(true);
+  });
+
+  it('normalisiert −0', () => {
+    expect(Object.is(negateZero(), 0)).toBe(true);
+    expect(Object.is(fromInteger(-0).n, 0)).toBe(true);
+  });
+
+  it('stimmt über den gesamten Wertebereich mit einer unabhängigen BigInt-Referenz überein', () => {
+    const rand = createRandom('r01-reference');
+    const pickComponent = (): number => {
+      switch (rand.int(0, 4)) {
+        case 0:
+          return rand.int(1, 20);
+        case 1:
+          return rand.int(1, 1_000_000_000);
+        case 2:
+          return 1_000_000_000 - rand.int(0, 50);
+        case 3:
+          return rand.int(1, 1_000_000_000) % 31_623;
+        default:
+          return rand.int(1, 1_000_000);
+      }
+    };
+    const randomRational = (): { n: number; d: number } => {
+      const d = Math.max(1, pickComponent());
+      const n = pickComponent() * (rand.bool() ? 1 : -1);
+      return makeRational(n, d);
+    };
+    let compared = 0;
+    let beyondSafe = 0;
+    let thrown = 0;
+    for (let i = 0; i < 4000; i++) {
+      const x = randomRational();
+      // Jedes vierte Paar: y = d/m, damit sich große Faktoren beim Kürzen aufheben.
+      const y = i % 4 === 0 ? makeRational(x.d, Math.max(1, pickComponent())) : randomRational();
+      const bx = big(x);
+      const by = big(y);
+      expect(valueEq(x, y)).toBe(beq(bx, by));
+      const cases: [string, () => { n: number; d: number }, () => BigRat | null][] = [
+        ['add', () => add(x, y), () => badd(bx, by)],
+        ['sub', () => sub(x, y), () => bsub(bx, by)],
+        ['mul', () => mul(x, y), () => bmul(bx, by)],
+        ['div', () => div(x, y), () => (y.n === 0 ? null : bdiv(bx, by))],
+      ];
+      for (const [, actual, reference] of cases) {
+        const ref = reference();
+        if (ref === null) {
+          expect(actual).toThrow();
+          continue;
+        }
+        if (inLimit(ref)) {
+          const got = actual();
+          expect(got).toEqual({ n: Number(ref.n), d: Number(ref.d) });
+          compared++;
+          if (bx.d * by.d > BigInt(Number.MAX_SAFE_INTEGER)) {
+            beyondSafe++;
+          }
+        } else {
+          expect(actual).toThrow();
+          thrown++;
+        }
+      }
+      if (x.n !== 0) {
+        expect(makeRational(x.n * 2, x.d * 2)).toEqual(x);
+      }
+      expect(bgcd(BigInt(x.n), BigInt(x.d))).toBe(1n);
+    }
+    expect(compared).toBeGreaterThan(1500);
+    // Zulässige Ergebnisse, deren ungekürzte Zwischenprodukte 2^53 − 1 überschreiten:
+    expect(beyondSafe).toBeGreaterThan(50);
+    expect(thrown).toBeGreaterThan(100);
+  });
+});
+
+function negateZero(): number {
+  return negate(fromInteger(0)).n;
+}
+
+describe('Aufgabenfingerprint (inhaltsbezogen)', () => {
+  const content: FingerprintContent = {
+    prompt: 'Berechne.',
+    promptFormula: '3 + 5 = \;?',
+    figure: null,
+    answerType: 'number',
+    requiredForm: 'integer',
+    targetDenominator: null,
+  };
+
+  it('ist stabil und hat 16 Hex-Zeichen', () => {
+    expect(taskFingerprint(content)).toMatch(/^[0-9A-F]{16}$/);
+    expect(taskFingerprint({ ...content })).toBe(taskFingerprint(content));
+  });
+
+  it('unterscheidet Inhalt, Antwortform, Zielnenner und Abbildung', () => {
+    const f = taskFingerprint(content);
+    expect(taskFingerprint({ ...content, promptFormula: '3 + 6 = \;?' })).not.toBe(f);
+    expect(taskFingerprint({ ...content, promptFormula: '5 + 3 = \;?' })).not.toBe(f);
+    expect(taskFingerprint({ ...content, requiredForm: 'any' })).not.toBe(f);
+    expect(taskFingerprint({ ...content, targetDenominator: 30 })).not.toBe(taskFingerprint({ ...content, targetDenominator: 60 }));
+    const fig = { kind: 'teilflaechen-raster', zeilen: 1, spalten: 6, gefaerbt: [0, 1, 2, 3] } as const;
+    expect(taskFingerprint({ ...content, figure: fig })).not.toBe(f);
+    expect(taskFingerprint({ ...content, figure: { ...fig, gefaerbt: [0, 1, 2] } })).not.toBe(taskFingerprint({ ...content, figure: fig }));
+  });
+
+  it('kanonische Objektschlüsselreihenfolge, auch verschachtelt', () => {
+    const a = { ...content, figure: { kind: 'teilflaechen-raster', zeilen: 2, spalten: 3, gefaerbt: [0] } } as FingerprintContent;
+    const b = {
+      figure: { gefaerbt: [0], spalten: 3, zeilen: 2, kind: 'teilflaechen-raster' },
+      targetDenominator: null,
+      requiredForm: 'integer',
+      answerType: 'number',
+      promptFormula: '3 + 5 = \;?',
+      prompt: 'Berechne.',
+    } as FingerprintContent;
+    expect(canonicalContentJson(a)).toBe(canonicalContentJson(b));
+    expect(taskFingerprint(a)).toBe(taskFingerprint(b));
   });
 });
