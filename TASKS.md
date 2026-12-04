@@ -186,4 +186,15 @@ Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abna
 | R10 Tests/Gegenproben | erweitert, 10 Mutationen |
 | Offen | GitHub-CI für den neuen Commit, Codex-Nachprüfung, fachliche Abnahme (Game Director), WebKit lokal nicht ausführbar; UI-Darstellung der Abbildung (P2.3) |
 
+### P2.2.1.2 – Restkorrekturen nach Abschlussreview von PR #5 (04.12.2026, Mistral Large 4, 0.4.2-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Grundlage: Review CHANGES REQUESTED `pullrequestreview-6191331351` zu `fbcdb93` (Abschlussreview zu P2.2.1.1); die übrigen sechs Punkte sind unabhängig bestätigt. Keine Architekturänderung, keine neuen Abhängigkeiten, keine erneute Implementierung funktionierender Komponenten.
+
+| Befund | Status |
+|---|---|
+| R06 INT-03 Stufe 3: Klammerwert null (`review/493`, `review/721`) | korrigiert (Ziehen des letzten Summanden stellt Klammerwert ≠ 0 sicher), Regressionstests + systematische Prüfung aller Stufe-3-Muster in den 15 000 Generatorprüfungen |
+| R07 Öffentliche `taskFingerprint(task)` berücksichtigte Zusatzfelder | korrigiert (Feldauswahl der sechs Inhaltsfelder an der gemeinsamen Serialisierungsstelle), Regressionstests (Seed/Generator/Stufe/Variante/Hinweise/Lösung ohne Einfluss; Duplikate gleicher Fingerprint) |
+| R08 INT-01-Hinweis bei Gegenzahlen (`review/48`, `review/131`, `review/110`) | korrigiert (Sonderfall „Gegenzahlen – Summe ist null“ vor der Betrag-Regel, alle Stufen/Teilschritte), Regressionstests |
+| R10 Mutationsskript meldete Startfehler als „erkannt“ | korrigiert (nur JSON-Bericht mit ≥ 1 fehlgeschlagenem Test bei > 0 ausgeführten Tests gilt; Infrastrukturfehler → Exit 2), 10/10 Mutationen erkannt, Kontrollprobe bestanden |
+| Offen | GitHub-CI für den neuen Commit (inkl. Browser-Projekte), unabhängige Nachprüfung der vier Restbefunde, fachliche Abnahme (Game Director) |
+
 P2.1 / GAME-03 bleibt wie dokumentiert in Korrekturrunde P2.1.1 (gezielte Nachprüfung durch Codex und iPad-Test des Game Directors offen); TECH-01 bleibt offen; EXT-01 (Rückwärtsfahren) bleibt späterer Erweiterungspunkt.

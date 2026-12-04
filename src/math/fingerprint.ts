@@ -35,9 +35,26 @@ function canonicalize(value: unknown): unknown {
   return value;
 }
 
-/** Kanonische JSON-Darstellung des Aufgabeninhalts (Schlüsselreihenfolge sortiert). */
+/**
+ * Feldauswahl des Fingerprints: AUSSCHLIESSLICH der präsentierte Aufgabeninhalt.
+ * Zusätzliche Eigenschaften des übergebenen Objekts (z. B. seed, variant,
+ * Lösung, gespeicherter Fingerprint einer vollständigen MathTask) dürfen
+ * nicht in den Hash einfließen – daher explizite Auswahl statt Typ-Annahme.
+ */
+function pickContent(content: FingerprintContent): FingerprintContent {
+  return {
+    prompt: content.prompt,
+    promptFormula: content.promptFormula,
+    figure: content.figure,
+    answerType: content.answerType,
+    requiredForm: content.requiredForm,
+    targetDenominator: content.targetDenominator,
+  };
+}
+
+/** Kanonische JSON-Darstellung des Aufgabeninhalts (nur die sechs Inhaltsfelder, Schlüsselreihenfolge sortiert). */
 export function canonicalContentJson(content: FingerprintContent): string {
-  return JSON.stringify(canonicalize(content));
+  return JSON.stringify(canonicalize(pickContent(content)));
 }
 
 export function taskFingerprint(content: FingerprintContent): string {

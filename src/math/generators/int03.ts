@@ -123,8 +123,12 @@ function generate(request: GeneratorRequest): MathTask {
     const a = rand.int(10, 25);
     const b = rand.int(2, 6);
     const c = rand.int(2, 6);
-    const d = rand.int(-10, 10);
     const product = b * -c;
+    // Dokumentierte Grenze (T53): Der Klammerwert darf nicht null sein.
+    let d = rand.int(-10, 10);
+    while (product + d === 0) {
+      d = rand.int(-10, 10);
+    }
     const inner = product + d;
     const result = a - inner;
     const formula = `${a} - \\left[ ${katexInteger(b)} \\cdot (${katexInteger(-c)}) + ${katexInteger(d)} \\right]`;

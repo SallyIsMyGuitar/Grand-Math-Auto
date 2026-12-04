@@ -162,6 +162,12 @@ export function firstOperationHints(
         hint2: { text: `Bei ${first} ist ein Summand null.${goOn}`, formula: null },
       };
     }
+    if (a === -b) {
+      return {
+        hint1: { text: `Die beiden Zahlen sind Gegenzahlen. Ihre Summe ist null.`, formula: null },
+        hint2: { text: `Bei ${first} heben sich die beiden Zahlen gegenseitig auf.${goOn}`, formula: null },
+      };
+    }
     if (a > 0 && b > 0) {
       return {
         hint1: { text: `Addiere die beiden positiven Zahlen.`, formula: null },

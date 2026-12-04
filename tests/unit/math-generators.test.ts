@@ -225,6 +225,7 @@ function checkSolution(task: MathTask): void {
 function expectedInt01Hint1(a: number, op: string, b: number): string {
   if (op === '+') {
     if (a === 0 || b === 0) return 'Addieren von null';
+    if (a === -b) return 'Gegenzahlen';
     if (a > 0 && b > 0) return 'Addiere die beiden positiven Zahlen';
     if (a < 0 && b < 0) return 'zweier negativer Zahlen';
     if (b < 0) return 'Addieren einer negativen Zahl';
@@ -321,6 +322,10 @@ function checkFamily(task: MathTask): void {
       expect(task.grade).toBe(5);
       expect(task.requiredForm).toBe('integer');
       if (task.difficulty === 3) {
+        if (task.variant === 'klammern-produkt') {
+          // Dokumentierte Grenze (T53): Der Klammerwert darf nicht null sein.
+          expect((params['b'] as number) * (params['minusC'] as number) + (params['d'] as number)).not.toBe(0);
+        }
         if (task.variant === 'klammer-produkt-minus') {
           expect((params['a'] as number) + (params['b'] as number)).not.toBe(0);
         }
@@ -765,6 +770,70 @@ describe('Regressionen aus dem Review (R03, Kürzungserklärung)', () => {
       checkSolutionClaims([{ text: 'Ausgangsbruch:', formula: `${n < 0 ? '-' : ''}\\tfrac{${Math.abs(n)}}{${d}}` }, ...steps]);
       expect(steps.some((x) => x.text.includes(claimText))).toBe(bgcd(BigInt(Math.abs(n)), BigInt(d)) === 1n && n !== 0);
     }
+  });
+});
+
+describe('Regressionen P2.2.1.2 (Review-Abschlussbefunde R06 und R08)', () => {
+  it('R06: M05-INT-03 Stufe 3 – Klammerwert nie null, Review-Seeds review/493 und review/721', () => {
+    for (const seed of ['review/493', 'review/721']) {
+      const t = generateTask('M05-INT-03', 3, seed);
+      expect(t.variant).toBe('klammern-produkt');
+      const p = t.params as Record<string, number>;
+      expect((p['b'] as number) * (p['minusC'] as number) + (p['d'] as number)).not.toBe(0);
+      // präsentierte Klammer enthält keinen verschwindenden Wert
+      expect(t.promptFormula).not.toBeNull();
+    }
+    // systematisch über alle Stufe-3-Varianten
+    for (let i = 0; i < INSTANCES; i++) {
+      const t = generateTask('M05-INT-03', 3, `regr06/${i}`);
+      const p = t.params as Record<string, number>;
+      if (t.variant === 'klammern-produkt') {
+        expect((p['b'] as number) * (p['minusC'] as number) + (p['d'] as number)).not.toBe(0);
+      } else if (t.variant === 'klammer-produkt-minus') {
+        expect((p['a'] as number) + (p['b'] as number)).not.toBe(0);
+      } else {
+        expect((p['a'] as number) * (p['b'] as number) + (p['c'] as number)).not.toBe(0);
+      }
+    }
+  });
+
+  it('R08: M05-INT-01 – Gegenzahlen erhalten den Aufhebungshinweis (Review-Seeds review/48, review/131, review/110)', () => {
+    const cases: [1 | 2 | 3, string][] = [
+      [1, 'review/48'],
+      [2, 'review/131'],
+      [3, 'review/110'],
+    ];
+    for (const [level, seed] of cases) {
+      const t = generateTask('M05-INT-01', level, seed);
+      const params = t.params as Record<string, unknown>;
+      const [a, b] = level === 2
+        ? [params['start'] as number, params['delta'] as number]
+        : [(params['operanden'] as number[])[0] as number, (params['operanden'] as number[])[1] as number];
+      // erste Rechnung ist die Gegenzahlen-Summe null (Stufe 3: erster Teilschritt der Kette)
+      expect(a).toBe(-b);
+      if (level !== 3) expect(t.expected.n).toBe(0);
+      expect(t.hint1.text).toContain('Gegenzahlen');
+      expect(t.hint1.text).toContain('Summe ist null');
+      expect(t.hint1.text).not.toContain('größeren Betrag');
+    }
+    // systematisch: jede erste Rechnung a + b mit a = −b in allen Stufen
+    let found = 0;
+    for (const level of LEVELS) {
+      for (let i = 0; i < INSTANCES; i++) {
+        const t = generateTask('M05-INT-01', level, `regr08/${level}/${i}`);
+        const params = t.params as Record<string, unknown>;
+        const [a, b] = level === 2
+          ? [params['start'] as number, params['delta'] as number]
+          : [(params['operanden'] as number[])[0] as number, (params['operanden'] as number[])[1] as number];
+        const op = level === 2 ? '+' : ((params['operationen'] as string[])[0] as string);
+        if (op === '+' && a !== 0 && a === -b) {
+          found++;
+          expect(t.hint1.text).toContain('Gegenzahlen');
+          expect(t.hint1.text).not.toContain('größeren Betrag');
+        }
+      }
+    }
+    expect(found).toBeGreaterThan(10);
   });
 });
 

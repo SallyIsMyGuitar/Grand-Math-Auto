@@ -13,6 +13,14 @@ Game Director: Stefan Späth (Entscheidungen, fachliche Freigabe). ChatGPT: Proj
 
 Bestätigte Modellzuordnung Phase 2 (vom Game Director bestätigt, dokumentiert in DECISIONS.md D22): P2.2.1 Mathematische Basisengine – GLM 5.3; P2.2.2 Größen – DeepSeek V4.1 Flash; P2.2.3 Geometrie und SVG – Claude Sonnet 5.5; P2.2.4 Terme und Gleichungen – GLM 5.3; P2.2.5 Direkte Proportionalität – DeepSeek V4.1 Flash; P2.3 Missionssystem – Claude Sonnet 5.5; P2.4 Fortschrittssystem und P2.5 Spielstandssystem – noch festzulegen.
 
+## Modellauswahl (zukünftige Regel)
+Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umgebung und Denkaufwand; der Game Director entscheidet über die tatsächliche Modellauswahl. Bei Mistral-gehosteten Modellen in Mistral Vibe Cloud ist der Denkaufwand automatisch und nicht manuell einstellbar. Reguläre Reviews sollen bevorzugt mit GPT-6.2 Sol und mittlerem oder hohem Denkaufwand erfolgen; GPT-6.2 Astra ist komplexen Eskalationen vorbehalten. Nachprüfungen konzentrieren sich auf offene Reviewbefunde und tatsächlich geänderte Komponenten; bereits erfolgreich durchgeführte Prüfungen werden nicht ohne konkreten Anlass wiederholt. Die vollständigen automatisierten Qualitätsanforderungen und CI-Pflichtjobs bleiben unverändert.
+
+## Tatsächlich eingesetzte Entwicklermodelle für P2.2.1
+- Erstimplementierung (P2.2.1, 0.4.0-prototype): GLM 5.3.
+- P2.2.1.1 (0.4.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel.
+- P2.2.1.2 (0.4.2-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 

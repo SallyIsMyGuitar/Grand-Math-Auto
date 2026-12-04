@@ -1,7 +1,11 @@
-// Gezielte Gegenproben (P2.2.1.1, R10): setzt bekannte Ursprungsfehler als Mutation in eine
+// Gezielte Gegenproben (P2.2.1.2, R10): setzt bekannte Ursprungsfehler als Mutation in eine
 // KOPIE des Projekts ein und verlangt, dass die Mathematik-Unit-Tests dadurch scheitern.
 // Der Quellcode im Arbeitsverzeichnis wird nie verändert (kein Wiederherstellen nötig).
-// Aufruf: npm run test:mutations   (Exit-Code 1, wenn eine Mutation überlebt)
+// Eine Mutation gilt AUSSCHLIESSLICH als erkannt, wenn Vitest tatsächlich gelaufen ist und
+// der maschinenlesbare JSON-Bericht mindestens einen fehlgeschlagenen Test ausweist.
+// Konfigurationsfehler, Startfehler, Timeouts, fehlende/ungültige Berichte oder null
+// ausgeführte/fehlgeschlagene Tests sind Infrastrukturfehler und brechen mit Exit-Code 2 ab.
+// Aufruf: npm run test:mutations   (Exit-Code 1, wenn eine Mutation überlebt; 2 bei Infrastrukturfehler)
 
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -59,8 +63,14 @@ const mutations = [
   },
   {
     id: 'G7',
-    befund: 'R07 Fingerprint enthält die interne Variantenbezeichnung',
-    edits: [['src/math/generators/helpers.ts', 'const fingerprintContent = {', 'const fingerprintContent = {\n    variant: input.variant,']],
+    befund: 'R07 Fingerprint enthält die interne Variantenbezeichnung (Feldauswahl an der Serialisierungsstelle)',
+    edits: [
+      [
+        'src/math/fingerprint.ts',
+        '    targetDenominator: content.targetDenominator,\n  };',
+        '    targetDenominator: content.targetDenominator,\n    variant: (content as { variant?: string }).variant,\n  };',
+      ],
+    ],
   },
   {
     id: 'G8',
@@ -74,20 +84,60 @@ const mutations = [
   },
   {
     id: 'G10',
-    befund: 'R08 INT-01 Hinweis „Subtraktion negativer Zahl“ bei jeder Aufgabe',
+    befund: 'R08 INT-01 Hinweiszweig „Addition“ wird für alle Operationen deaktiviert',
     edits: [['src/math/generators/int01.ts', 'if (op === \'+\') {\n    if (b === 0 || a === 0) {', "if (op === '+' && false) {\n    if (b === 0 || a === 0) {"]],
   },
 ];
 
+const REPORT = '.mutation-report.json';
+
+/**
+ * Führt Vitest mit JSON-Reporter aus und liest den maschinenlesbaren Bericht.
+ * Rückgabe: { spawnError, status, signal, report } – report ist null, wenn keiner geschrieben wurde.
+ */
 function run(cwd) {
+  const reportPath = join(cwd, REPORT);
+  rmSync(reportPath, { force: true });
   const result = spawnSync(
     process.execPath,
-    [join(cwd, 'node_modules/vitest/vitest.mjs'), 'run', ...TESTS, '--reporter=dot'],
+    [join(cwd, 'node_modules/vitest/vitest.mjs'), 'run', ...TESTS, '--reporter=json', `--outputFile=${reportPath}`],
     { cwd, encoding: 'utf8', timeout: 300_000 },
   );
-  const text = `${result.stdout}\n${result.stderr}`;
-  const failed = /Tests\s+(\d+) failed/.exec(text);
-  return { status: result.status, failed: failed ? Number(failed[1]) : 0 };
+  let report = null;
+  if (existsSync(reportPath)) {
+    try {
+      report = JSON.parse(readFileSync(reportPath, 'utf8'));
+    } catch {
+      report = null;
+    }
+  }
+  return { spawnError: result.error ?? null, status: result.status, signal: result.signal ?? null, report };
+}
+
+/**
+ * Klassifikation eines Laufs:
+ * - 'detected': Bericht vorhanden, mindestens ein Test ausgeführt, mindestens einer fehlgeschlagen.
+ * - 'survived': Bericht vorhanden, Tests ausgeführt, keiner fehlgeschlagen (Mutation nicht erkannt).
+ * - 'infra': jedes andere Problem (Startfehler, Signal/Timeout, fehlender/ungültiger Bericht,
+ *   null ausgeführte Tests) – niemals eine Mutationserkennung.
+ */
+function classify(outcome) {
+  if (outcome.spawnError || outcome.status === null || outcome.signal !== null) {
+    return { kind: 'infra', reason: `Prozessstart/-fehler (${outcome.spawnError?.code ?? outcome.signal ?? 'unbekannt'})` };
+  }
+  const report = outcome.report;
+  if (report === null || typeof report !== 'object') {
+    return { kind: 'infra', reason: 'kein verwertbarer JSON-Testbericht (z. B. Konfigurationsfehler)' };
+  }
+  const total = Number(report.numTotalTests ?? 0);
+  const failed = Number(report.numFailedTests ?? 0);
+  if (!Number.isFinite(total) || total <= 0) {
+    return { kind: 'infra', reason: 'null ausgeführte Tests' };
+  }
+  if (failed > 0) {
+    return { kind: 'detected', failed, total };
+  }
+  return { kind: 'survived', failed, total };
 }
 
 const work = mkdtempSync(join(tmpdir(), 'gma-mutation-'));
@@ -98,11 +148,17 @@ try {
   }
   symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'), 'dir');
 
-  const baseline = run(work);
-  console.log(`Ausgangsstand (unmutiert): ${baseline.status === 0 ? 'bestanden' : 'FEHLGESCHLAGEN'}`);
-  if (baseline.status !== 0) {
+  const baselineOutcome = run(work);
+  const baseline = classify(baselineOutcome);
+  if (baseline.kind === 'infra') {
+    console.error(`Ausgangsstand: Infrastrukturfehler – ${baseline.reason}`);
+    process.exit(2);
+  }
+  if (baseline.kind !== 'survived' || baselineOutcome.status !== 0) {
+    console.error(`Ausgangsstand (unmutiert): FEHLGESCHLAGEN (${baseline.failed} Tests fehlgeschlagen)`);
     process.exit(1);
   }
+  console.log(`Ausgangsstand (unmutiert): bestanden (${baseline.total} Tests)`);
 
   for (const mutation of mutations) {
     const originals = new Map();
@@ -116,16 +172,37 @@ try {
       }
       writeFileSync(path, source.replace(find, () => replace));
     }
-    const outcome = run(work);
-    const killed = outcome.status !== 0;
-    if (!killed) survived++;
-    console.log(
-      `${mutation.id} ${killed ? 'ERKANNT  ' : 'ÜBERLEBT '} ${mutation.befund}${killed ? ` (${outcome.failed} Tests fehlgeschlagen)` : ''}`,
-    );
+    const verdict = classify(run(work));
+    if (verdict.kind === 'infra') {
+      console.error(`${mutation.id}: Infrastrukturfehler – ${verdict.reason} (keine Mutationserkennung)`);
+      for (const [file, original] of originals) {
+        writeFileSync(join(work, file), original); // Kopie zurücksetzen
+      }
+      process.exit(2);
+    }
+    if (verdict.kind === 'detected') {
+      console.log(`${mutation.id} ERKANNT   ${mutation.befund} (${verdict.failed} von ${verdict.total} Tests fehlgeschlagen)`);
+    } else {
+      survived++;
+      console.log(`${mutation.id} ÜBERLEBT  ${mutation.befund} (${verdict.total} Tests gelaufen, 0 fehlgeschlagen)`);
+    }
     for (const [file, original] of originals) {
       writeFileSync(join(work, file), original); // Kopie zurücksetzen
     }
   }
+
+  // Kontrollprobe (ursprünglicher Falsch-positiv-Fall): selbst bei bestandener Baseline darf ein
+  // Vitest-Startfehler (hier: defekte Konfiguration) NIEMALS als erkannte Mutation zählen.
+  const configPath = join(work, 'vite.config.ts');
+  const configOriginal = readFileSync(configPath, 'utf8');
+  writeFileSync(configPath, 'export default { /* absichtlich defekt für die Kontrollprobe */\n');
+  const probe = classify(run(work));
+  writeFileSync(configPath, configOriginal);
+  if (probe.kind !== 'infra') {
+    console.error(`Kontrollprobe FEHLGESCHLAGEN: Infrastrukturfehler wurde als „${probe.kind}“ gewertet`);
+    process.exit(2);
+  }
+  console.log(`Kontrollprobe bestanden: Vitest-Startfehler (defekte Konfiguration) ist kein „ERKANNT“ – ${probe.reason}`);
 } finally {
   if (existsSync(work)) {
     rmSync(work, { recursive: true, force: true });

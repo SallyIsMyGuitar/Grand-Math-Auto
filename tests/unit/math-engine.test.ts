@@ -6,6 +6,8 @@ import { add, div, eq, expandTo, fromInteger, gcd, isInteger, isReduced, lcm, ma
 import { canonicalSeed, createRandom } from '../../src/math/random';
 import { formatInteger, fractionPlain, katexInteger } from '../../src/math/formatting';
 import { canonicalContentJson, taskFingerprint, type FingerprintContent } from '../../src/math/fingerprint';
+import { generateTask } from '../../src/math/registry';
+import type { MathTask } from '../../src/math/types';
 import { RATIONAL_LIMIT } from '../../src/math/rational';
 import { bdiv, beq, bgcd, bmul, bsub, badd, type BigRat } from './mathReference';
 
@@ -282,5 +284,35 @@ describe('Aufgabenfingerprint (inhaltsbezogen)', () => {
     } as FingerprintContent;
     expect(canonicalContentJson(a)).toBe(canonicalContentJson(b));
     expect(taskFingerprint(a)).toBe(taskFingerprint(b));
+  });
+
+  it('R07: öffentlich auf eine vollständige MathTask angewendet – nur die sechs Inhaltsfelder zählen', () => {
+    // Review-Seeds: identisch präsentierte Aufgaben mit gleicher Antwortform.
+    const a = generateTask('M06-FRAC-02', 1, 'review/41');
+    const b = generateTask('M06-FRAC-02', 1, 'review/54');
+    expect(a.promptFormula).toBe(b.promptFormula);
+    expect(taskFingerprint(a)).toBe(taskFingerprint(b));
+    expect(taskFingerprint(a)).toBe(a.fingerprint);
+    expect(taskFingerprint(b)).toBe(b.fingerprint);
+
+    const clone = (changes: Partial<MathTask>): MathTask => ({ ...a, ...changes });
+    const reference = taskFingerprint(a);
+    // Änderung allein des Seeds / der Generator-ID / der Stufe / der internen Variante
+    // / der Hinweise / der Musterlösung verändert den öffentlichen Fingerprint nicht.
+    expect(taskFingerprint(clone({ seed: 'other' }))).toBe(reference);
+    expect(taskFingerprint(clone({ generatorId: 'M99-XX-00' }))).toBe(reference);
+    expect(taskFingerprint(clone({ difficulty: 3 }))).toBe(reference);
+    expect(taskFingerprint(clone({ variant: 'interne-andere-variante' }))).toBe(reference);
+    expect(taskFingerprint(clone({ hint1: { text: 'Völlig anderer Hinweis.', formula: null } }))).toBe(reference);
+    expect(taskFingerprint(clone({ solution: [{ text: 'Andere Lösung.', formula: null }] }))).toBe(reference);
+    expect(taskFingerprint(clone({ params: { andere: [1, 2, 3] } }))).toBe(reference);
+    // zusätzliche Laufzeit-Eigenschaften am Objekt haben keinen Einfluss
+    expect(taskFingerprint({ ...a, extra: 'metadaten' } as MathTask)).toBe(reference);
+
+    // unterschiedliche mathematische Aufgaben und Antwortformen bleiben unterscheidbar
+    expect(taskFingerprint(clone({ promptFormula: '3 + 6 = \\;?' }))).not.toBe(reference);
+    expect(taskFingerprint(clone({ requiredForm: 'any' }))).not.toBe(reference);
+    expect(taskFingerprint(generateTask('M06-FRAC-02', 1, 'review/42'))).not.toBe(reference);
+    expect(taskFingerprint(generateTask('M05-INT-01', 1, 'review/41'))).not.toBe(reference);
   });
 });
