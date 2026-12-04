@@ -380,3 +380,14 @@ Ausgangspunkt `3631269b`. **Lokal ausgeführt – nicht unabhängig nachgeprüft
 | `git diff --check` | sauber |
 
 Gezielte Regressionen: `convertQuantity` (t ↔ kg, rationale Werte, gleiche Einheit, Größenartfremdes, kontrollierte Ablehnung), fachliche Referenz je GRO-01-Vorlage, Größenordnungsabstand der Optionen, Zeitfaktoren, GRO-02-Sachkontext (2 km 350 m = 2,35 km), Film- und Kabelaufgaben, Tabellenzellen gegen Parameter, verschiedene Dreisatz-Tabellenzeilen, Plausibilitätsrichtung (mehr/weniger), beide Maßstabsrichtungen (`1 : ?`, `? : 1`), Zieleinheitszugriff, Dativformen, `choices: null` im Fingerprint, die im Review genannten Seeds. Keine KaTeX-Massenprüfung, keine zusätzlichen 30 000 Stichproben, Browser-Tests nicht lokal wiederholt (Spielcode unverändert); GitHub-CI siehe PR #6.
+
+## P2.2.2.2 – Gezielte Restkorrekturen (04.12.2026, Version 0.5.2-prototype)
+Ausgangspunkt `541bce5`. Review `pullrequestreview-6197936882`: nur R01, R02, R09; R03–R08 unberührt. **Lokal ausgeführt – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.**
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm run check` (Typprüfung, Tests, Build) | erfolgreich: **417/417 Unit-Tests**, davon **5 neue gezielte Tests** in `tests/unit/math-generators-gro-review.test.ts`; bestehende 30 000 Generatorprüfungen unverändert bestanden |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | sauber |
+
+Gezielte Regressionen (Review 6197936882): GRO-01-Hinweise enthalten keine Optionsliste (insbesondere nicht die richtige Antwort an erster Stelle; Gegenprobe mit dem alten Hinweis von `M05-GRO-01#2#0` schlägt fehl), GRO-02-Sachkontext-Hinweis lautet „350 m = (350 : 1000) km = 0,35 km“ und keine Vorlage setzt eine Maßzahlrechnung einer Größe gleich (Gegenprobe mit „350 m sind 350 : 1000 = 0,35 km“ aus `M05-GRO-02#3#15` wird erkannt), Geldvalidierung über den öffentlichen Validator `validateAnswer` (erwartet 22,50: „22,5“, „22,50“ und „22.5“ correct; „22,51“ und „22,49“ incorrect). Keine neuen Generatorstichproben, Browser-Tests nicht lokal wiederholt; GitHub-CI siehe PR #6.

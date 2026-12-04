@@ -135,3 +135,7 @@ Vier verbindliche Qualitätskriterien für alle künftigen Sachaufgabengenerator
 **Zieleinheit für P2.3 (Renderer):** Die Einheit der erwarteten Antwort steht strukturiert in `task.params`: zuerst `ziel`, sonst `nach`, sonst `einheit` (erster vorhandener Schlüssel). Aufgaben der Maßstabsbestimmung (`massstab-bestimmen`, `massstab-vergroesserung`) haben keine Einheit; ihre Antwortform steht in `params.antwortform` (`'1:?'` oder `'?:1'`, die erwartete Zahl steht in `task.expected`). Kein Parsen von Aufgabentexten oder KaTeX-Formeln. GRO-04 Stufe 3 enthält die neue Variante `massstab-vergroesserung` (Beispiel: 3 cm Original, 12 cm Zeichnung → Antwort 4, vollständig 4 : 1).
 
 **Fingerprint:** Der Schlüssel `choices: null` änderte einmalig die Fingerprints aller bisherigen numerischen Aufgaben (DECISIONS.md T73); keine Migration.
+
+## Korrekturrunde P2.2.2.2 (04.12.2026, 0.5.2-prototype): Hinweisregeln nach Review 6197936882
+- **Hinweise verraten keine Antwort:** GRO-01-Hinweis 2 listet die Antwortoptionen nicht auf (die richtige Antwort stand dort stets an erster Stelle, unabhängig von der gemischten Anzeigereihenfolge). Hinweise führen nur mit Vergleichsgrößen und Denkstrategien zur Lösung.
+- **Einheitenkorrekte Gleichungen auch in Hinweisen:** Umrechnungen in Hinweistexten führen die Einheit mit, z. B. `350 m = (350 : 1000) km = 0,35 km`; eine Maßzahlrechnung (`350 : 1000 = 0,35`) wird nie einer Größe gleichgesetzt. Siehe MATH_STYLE_GUIDE.md.

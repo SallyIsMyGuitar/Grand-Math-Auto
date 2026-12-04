@@ -328,7 +328,7 @@ function plausibelDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom
       formula: null,
     },
     hint2: {
-      text: `${szenario.hinweis} Zur Auswahl stehen: ${drafts.map((d) => d.text).join(', ')}.`,
+      text: `${szenario.hinweis}`,
       formula: null,
     },
     solution: [

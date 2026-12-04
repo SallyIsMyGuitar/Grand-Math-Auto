@@ -251,3 +251,13 @@ Missionsintegration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
 | R08 Maßstab | `? : 1` generiert und getestet, Zieleinheiten für P2.3 dokumentiert | umgesetzt |
 | R09 Tests | 29 neue gezielte Tests | bestanden |
 | Offen | GitHub-CI, unabhängige Nachprüfung (Codex), fachliche Abnahme (Game Director) | offen |
+
+### P2.2.2.2 – Gezielte Restkorrekturen (04.12.2026, Mistral Large 4, Denkaufwand automatisch, 0.5.2-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Bezug: Review `pullrequestreview-6197936882` zu `541bce5`. Nur R01, R02, R09; R03–R08 unberührt. Bestehender Branch und PR #6; keine neuen Abhängigkeiten.
+
+| Punkt | Umfang | Status |
+|---|---|---|
+| R01 GRO-01 | Optionsliste aus Hinweis 2 entfernt (richtige Antwort stand stets zuerst); Vergleichsgrößen/Denkstrategien bleiben | umgesetzt, Regressionstest + Gegenprobe |
+| R02 GRO-02 | Hinweis „350 m = (350 : 1000) km = 0,35 km“ statt „350 m sind 350 : 1000 = 0,35 km“; alle Umrechnungsvorlagen geprüft | umgesetzt, Regressionstest + Gegenprobe |
+| R09 Tests | 5 neue Tests: GRO-01-Hinweise ohne Optionsliste, GRO-02 ohne Maßzahl-Größen-Gleichsetzung, Geldvalidierung via `validateAnswer` (22,50: „22,5“/„22,50“ correct, falsch incorrect) | bestanden (417/417 Unit-Tests) |
+| Offen | GitHub-CI, unabhängige Nachprüfung, fachliche Abnahme (Game Director) | offen |

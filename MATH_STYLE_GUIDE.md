@@ -64,7 +64,8 @@ Weitere Festlegungen dieses Pakets:
 - Umrechnungsschritte werden als Gleichungsketten geschrieben, in denen jede Seite wertgleich ist, z. B.
   `2{,}5\ \text{kg} = 2{,}5 \cdot 1000\ \text{g} = 2500\ \text{g}` und
   `750\ \text{g} = \tfrac{750}{1000}\ \text{kg} = 0{,}75\ \text{kg}`. Die frühere, fachlich falsche Schreibweise
-  „750 g : 1000 = 0,75 kg“ (Einheit nur auf der rechten Seite) wird nicht verwendet.
+  „750 g : 1000 = 0,75 kg“ (Einheit nur auf der rechten Seite) wird nicht verwendet – auch nicht in Hinweistexten
+  (P2.2.2.2: dort `350 m = (350 : 1000) km = 0,35 km`).
 - Der Dreisatz wird in der schulüblichen Dreizeilenform dargestellt:
   `6\ \text{Dosen} \;\widehat{=}\; 18\ \text{€}`, `1\ \text{Dose} \;\widehat{=}\; 3\ \text{€}`,
   `5\ \text{Dosen} \;\widehat{=}\; 15\ \text{€}`; der Rechenbefehl steht im Text des Lösungsschritts.
@@ -73,3 +74,6 @@ Weitere Festlegungen dieses Pakets:
 
 ## Sachaufgaben – Qualitätskriterien (P2.2.2.1, 04.12.2026)
 Mathematische Korrektheit, fachliche Eindeutigkeit, Alltagsrealismus und didaktischer Mehrwert (Details: TASK_GENERATORS.md). Gegenstand und Größe müssen zusammenpassen; höhere Stufen brauchen zusätzliche mathematische Anforderungen. Einheitennamen stehen grammatisch passend („in Kilometern“, „in Sekunden“); Geldbeträge in Sachtexten dürfen zwei Nachkommastellen haben (2,50 €), die Eingabe bleibt wertbasiert.
+
+## Hinweise (P2.2.2.2, 04.12.2026)
+Hinweise dürfen die richtige Antwort oder ihre Position nicht verraten: keine Optionsliste im Hinweis, auch nicht mit gemischter Anzeigereihenfolge (die interne Reihenfolge beginnt stets mit der richtigen Antwort). Hinweise führen mit passenden Vergleichsgrößen und Denkstrategien zur Lösung, z. B. „Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l).“ Gleichungen in Hinweisen sind ebenso einheitenkorrekt wie in Musterlösungen.

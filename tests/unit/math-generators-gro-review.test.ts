@@ -1,8 +1,11 @@
-// Gezielte Regressionstests zu Review 6197312672 (P2.2.2.1, 0.5.1-prototype).
+// Gezielte Regressionstests zu Review 6197312672 (P2.2.2.1, 0.5.1-prototype) und
+// Review 6197936882 (P2.2.2.2, 0.5.2-prototype).
 // Ergänzt math-generators-gro.test.ts ausschließlich dort, wo das Review konkrete
 // Lücken gezeigt hat: fachliche Größenvorstellungen, Zeitfaktoren, Schwierigkeitsstufen,
 // Dreisatz-Tabellen, Plausibilitätsaussagen, Maßstabsrichtungen, Sachtext/Parameter-Abgleich,
-// Einheitennamen im Dativ und die exakte Einheitenumrechnung.
+// Einheitennamen im Dativ, die exakte Einheitenumrechnung, verräterische Optionslisten in
+// Hinweisen (R01), mathematisch korrekte Einheitenrechnung (R02) und die Geldvalidierung
+// über den öffentlichen Validator (R09).
 
 import { describe, expect, it } from 'vitest';
 import type { MathTask } from '../../src/math/types';
@@ -11,6 +14,7 @@ import { canonicalSeed } from '../../src/math/random';
 import { fromInteger, makeRational } from '../../src/math/rational';
 import { canonicalContentJson } from '../../src/math/fingerprint';
 import { convertQuantity } from '../../src/math/units';
+import { validateAnswer } from '../../src/math/validation';
 import { bmake, formatRatGerman, refRational } from './mathReference';
 
 const FAMILIES = ['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04', 'M05-GRO-05'] as const;
@@ -149,10 +153,8 @@ describe('R01: GRO-01 Größenvorstellungen sind fachlich eindeutig', () => {
     const anker: Record<string, string> = { geld: 'Brötchen', masse: 'Schokolade', laenge: 'Schritt', zeit: 'Lied', hohlmass: 'Teelöffel' };
     for (const task of scan('M05-GRO-01', 2)) {
       expect(task.hint1.text).toContain(anker[String(p(task)['groesse'])] as string);
-      // Hinweis 2 nennt die vier Optionen, aber nie allein die richtige Antwort.
-      for (const choice of task.choices ?? []) {
-        expect(task.hint2.text).toContain(choice.text);
-      }
+      // Hinweis 2 nennt keine Optionsliste (Review 6197936882 R01).
+      expect(task.hint2.text).not.toContain('Zur Auswahl stehen');
       if (task.prompt.includes('Trinkglas')) {
         expect(task.hint2.text).toContain('Teelöffel');
         expect(task.hint2.text).toContain('Milchpackung');
@@ -188,7 +190,7 @@ describe('R02: GRO-02 Stufe 3 verlangt mehr als eine einfache Kommaumrechnung', 
       expect(params['nach']).toBe(params['gross']);
       // Ergebnis ist nie ganzzahlig und steht in der größeren Einheit (ganz + rest/faktor).
       expect(task.expected.d).toBeGreaterThan(1);
-      expect(task.hint2.text).toContain(`${String(params['rest'])} ${String(params['klein'])} sind`);
+      expect(task.hint2.text).toContain(`${String(params['rest'])} ${String(params['klein'])} = (`);
     }
   });
 
@@ -464,6 +466,81 @@ describe('R09: Review-Seeds erfüllen die korrigierten Qualitätskriterien', () 
       }
       expect(task.hint1.text).not.toBe(task.hint2.text);
     }
+  });
+});
+
+describe('R01 (Review 6197936882): GRO-01-Hinweise ohne verräterische Optionsliste', () => {
+  /** Erkennt eine Optionsliste im Hinweis, deren erster Eintrag die richtige Antwort ist. */
+  function optionslisteMitRichtigerAntwortErst(hintText: string, richtigeAntwort: string): boolean {
+    const match = hintText.match(/Zur Auswahl stehen: (.+)\.$/);
+    if (match === null) {
+      return false;
+    }
+    return (match[1] as string).split(', ')[0] === richtigeAntwort;
+  }
+
+  it('keine GRO-01-Vorlage listet die Optionen im Hinweis auf', () => {
+    for (const level of [1, 2, 3] as const) {
+      for (const task of scan('M05-GRO-01', level, 300)) {
+        expect(task.hint1.text).not.toContain('Zur Auswahl stehen');
+        expect(task.hint2.text).not.toContain('Zur Auswahl stehen');
+        const richtig = (task.choices ?? []).find((choice) => choice.id === task.expectedChoiceId)?.text ?? '';
+        expect(optionslisteMitRichtigerAntwortErst(task.hint1.text, richtig)).toBe(false);
+        expect(optionslisteMitRichtigerAntwortErst(task.hint2.text, richtig)).toBe(false);
+      }
+    }
+  });
+
+  it('Gegenprobe: die Optionsliste des Vorgängers (M05-GRO-01#2#0) wird erkannt', () => {
+    const task = fromSeed('M05-GRO-01#2#0');
+    const richtig = (task.choices ?? []).find((choice) => choice.id === task.expectedChoiceId)?.text as string;
+    expect(richtig).toBe('250 ml');
+    const alterHinweis =
+      'Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l). Zur Auswahl stehen: 250 ml, 2,5 ml, 25 ml, 2500 ml.';
+    expect(optionslisteMitRichtigerAntwortErst(alterHinweis, richtig)).toBe(true);
+    expect(optionslisteMitRichtigerAntwortErst(task.hint2.text, richtig)).toBe(false);
+  });
+});
+
+describe('R02 (Review 6197936882): mathematisch korrekte Einheitenrechnung in GRO-02', () => {
+  /** Maßzahlrechnung darf nicht einer Größe gleichgesetzt werden: „350 m sind 350 : 1000 = 0,35 km“. */
+  const unzulaessigeGleichsetzung = /\d+(?:,\d+)? [A-Za-z€]+ sind \d+ : \d+ = /;
+
+  it('keine Vorlage setzt eine Maßzahlrechnung einer Größe gleich; die Einheit wird mitgeführt', () => {
+    for (const level of [1, 2, 3] as const) {
+      for (const task of scan('M05-GRO-02', level, 300)) {
+        for (const text of texte(task)) {
+          expect(text).not.toMatch(unzulaessigeGleichsetzung);
+        }
+      }
+    }
+    for (const task of scan('M05-GRO-02', 3).filter((t) => t.variant === 'sachkontext')) {
+      const params = p(task);
+      const rest = String(params['rest']);
+      const klein = String(params['klein']);
+      const gross = String(params['gross']);
+      expect(task.hint2.text).toContain(`${rest} ${klein} = (${rest} : ${refFactor(gross, klein)}) ${gross} =`);
+    }
+  });
+
+  it('Gegenprobe: der beanstandete Hinweis von M05-GRO-02#3#15 wird erkannt', () => {
+    const task = fromSeed('M05-GRO-02#3#15');
+    expect(task.hint2.text).toContain('350 m = (350 : 1000) km = 0,35 km');
+    expect(task.hint2.text).not.toMatch(unzulaessigeGleichsetzung);
+    const alterHinweis = '350 m sind 350 : 1000 = 0,35 km. Addiere dazu 2 km.';
+    expect(alterHinweis).toMatch(unzulaessigeGleichsetzung);
+  });
+});
+
+describe('R09 (Review 6197936882): Geldvalidierung über den öffentlichen Antwortvalidator', () => {
+  const erwartet = makeRational(45, 2); // 22,50 €
+
+  it('bei erwartet 22,50 sind „22,5“ und „22,50“ correct, ein falscher Geldbetrag incorrect', () => {
+    expect(validateAnswer('22,5', 'number', erwartet, 'any', null).state).toBe('correct');
+    expect(validateAnswer('22,50', 'number', erwartet, 'any', null).state).toBe('correct');
+    expect(validateAnswer('22.5', 'number', erwartet, 'any', null).state).toBe('correct');
+    expect(validateAnswer('22,51', 'number', erwartet, 'any', null).state).toBe('incorrect');
+    expect(validateAnswer('22,49', 'number', erwartet, 'any', null).state).toBe('incorrect');
   });
 });
 

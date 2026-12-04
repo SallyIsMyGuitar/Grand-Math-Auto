@@ -369,7 +369,7 @@ function sachkontextDraft(kind: QuantityKind, rand: ReturnType<typeof createRand
       formula: `1\\ \\text{${gross}} = ${faktor}\\ \\text{${klein}}`,
     },
     hint2Override: {
-      text: `${rest} ${klein} sind ${rest} : ${faktor} = ${maszzahlText(restGross)} ${gross}. Addiere dazu ${ganz} ${gross}.`,
+      text: `${rest} ${klein} = (${rest} : ${faktor}) ${gross} = ${maszzahlText(restGross)} ${gross}. Addiere dazu ${ganz} ${gross}.`,
       formula: null,
     },
     solution: [
