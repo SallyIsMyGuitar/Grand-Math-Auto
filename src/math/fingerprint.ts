@@ -2,13 +2,15 @@
 //
 // Identifiziert den dem Schüler tatsächlich präsentierten Aufgabeninhalt und die
 // geforderte Antwortform: Aufgabentext, Aufgabenausdruck (KaTeX), Abbildungsdaten,
-// Antworttyp, Darstellungsform und Zielnenner.
+// Antworttyp, Darstellungsform, Zielnenner und – bei Single-Choice-Aufgaben – die
+// präsentierten Antwortmöglichkeiten.
 // NICHT enthalten: Seed, Generator-ID, Schwierigkeitsstufe, interne Variantenbezeichnung,
-// Hinweise, Musterlösung. Keine symbolische Äquivalenzprüfung: „3 + 5“ und „5 + 3“
+// Hinweise, Musterlösung, Kennungen der richtigen Antwort (nur Anzeigetexte und deren
+// Reihenfolge zählen). Keine symbolische Äquivalenzprüfung: „3 + 5“ und „5 + 3“
 // sind verschiedene Aufgaben. Hash: FNV-ähnlich über der kanonischen JSON-Darstellung
 // (Objektschlüssel sortiert), 16 Hex-Zeichen.
 
-import type { TaskFigure } from './types';
+import type { AnswerChoice, TaskFigure } from './types';
 
 export interface FingerprintContent {
   readonly prompt: string;
@@ -17,6 +19,12 @@ export interface FingerprintContent {
   readonly answerType: string;
   readonly requiredForm: string;
   readonly targetDenominator: number | null;
+  /**
+   * Antwortmöglichkeiten in Präsentationsreihenfolge (sonst null). Zulässig sind
+   * Anzeigetexte oder vollständige Antwortmöglichkeiten; in den Hash gehen
+   * ausschließlich die Anzeigetexte ein. Ein fehlendes Feld zählt wie null.
+   */
+  readonly choices?: readonly (string | AnswerChoice)[] | null;
 }
 
 function canonicalize(value: unknown): unknown {
@@ -41,6 +49,13 @@ function canonicalize(value: unknown): unknown {
  * Lösung, gespeicherter Fingerprint einer vollständigen MathTask) dürfen
  * nicht in den Hash einfließen – daher explizite Auswahl statt Typ-Annahme.
  */
+function choiceTexts(choices: readonly (string | AnswerChoice)[] | null | undefined): readonly string[] | null {
+  if (choices === null || choices === undefined) {
+    return null;
+  }
+  return choices.map((choice) => (typeof choice === 'string' ? choice : choice.text));
+}
+
 function pickContent(content: FingerprintContent): FingerprintContent {
   return {
     prompt: content.prompt,
@@ -49,10 +64,11 @@ function pickContent(content: FingerprintContent): FingerprintContent {
     answerType: content.answerType,
     requiredForm: content.requiredForm,
     targetDenominator: content.targetDenominator,
+    choices: choiceTexts(content.choices),
   };
 }
 
-/** Kanonische JSON-Darstellung des Aufgabeninhalts (nur die sechs Inhaltsfelder, Schlüsselreihenfolge sortiert). */
+/** Kanonische JSON-Darstellung des Aufgabeninhalts (nur die sieben Inhaltsfelder, Schlüsselreihenfolge sortiert). */
 export function canonicalContentJson(content: FingerprintContent): string {
   return JSON.stringify(canonicalize(pickContent(content)));
 }

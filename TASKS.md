@@ -8,7 +8,7 @@ Status: Stand 03.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0
 | EDU-01 | Offizielle Quellen abrufen und prüfen | keine | Alle Profile und Zeichenkatalog verifiziert oder Blocker dokumentiert |
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben |
 | EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle — **Vertrag für P2.2.1 umgesetzt und getestet (299 Unit-Tests, 15 000 Generatorinstanzen); unabhängiges Review und fachliche Freigabe offen** |
-| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** (siehe Abschnitt „Phase 2.2 – P2.2.1“) |
+| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** – **P2.2.2: fünf Familien zum Lernbereich 4 „Größen“ (M05-GRO-01 bis M05-GRO-05) ergänzt, 30 000 Generatorprüfungen; ebenfalls bereit, nicht freigegeben** (siehe Abschnitt „Phase 2.2 – P2.2.1“) |
 | TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert — **offen**: Der Praxistest hat stattgefunden, Gerät, iPadOS- und Safari-Version sind in den Projektdokumenten aber nicht erfasst |
 | GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
 | GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
@@ -217,3 +217,21 @@ Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abna
 | Offen | GitHub-CI für den neuen Commit, unabhängige Nachprüfung, fachliche Abnahme (Game Director) |
 
 P2.1 / GAME-03 bleibt wie dokumentiert in Korrekturrunde P2.1.1 (gezielte Nachprüfung durch Codex und iPad-Test des Game Directors offen); TECH-01 bleibt offen; EXT-01 (Rückwärtsfahren) bleibt späterer Erweiterungspunkt.
+
+### P2.2.2 – Größen, Jahrgangsstufe 5 (04.12.2026, DeepSeek V4.1 Flash, 0.5.0-prototype)
+**Implementiert und lokal geprüft – NICHT unabhängig geprüft, NICHT fachlich abgenommen.** Basis: main-Commit
+`5524e46` (freigegebene Basisengine 0.4.4-prototype). Keine Änderung bestehender Spielmechanik, keine UI, keine
+Missionsintegration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
+
+| Bestandteil | Umfang | Status |
+|---|---|---|
+| Umrechnungstabelle | `src/math/units.ts`: fünf Größenarten, 18 Einheiten, ganzzahlige Faktoren, exakte Umrechnung | implementiert, gegen amtliche Zahlen geprüft |
+|M05-GRO-01|Größenvorstellungen und Einheiten (Single Choice, 2 + 5 + 2 Varianten)|implementiert, 1000 Instanzen je Stufe|
+|M05-GRO-02|Einheitenumrechnungen (Geld, Masse, Länge, Zeit, Hohlmaß; 2 + 2 + 2 Varianten)|implementiert, 1000 Instanzen je Stufe|
+|M05-GRO-03|Rechnen mit Größen (4 + 2 + 2 Varianten, Tabellenvariante deklarativ)|implementiert, 1000 Instanzen je Stufe|
+|M05-GRO-04|Maßstab (2 + 3 + 2 Varianten, Verkleinerung und Vergrößerung)|implementiert, 1000 Instanzen je Stufe|
+|M05-GRO-05|Dreisatz (2 + 5 + 2 Varianten, Dreizeilenform mit ≙)|implementiert, 1000 Instanzen je Stufe|
+|Aufgabenvertrag|`single_choice`, `choices`, `expectedChoiceId`, Tabellen-Abbildung, Fingerprint mit Optionen|erweitert, bestehende Aufgaben unverändert|
+|Quellenprüfung|Fachlehrplan LB4, Grundlegende Inhalte 5 (S. 6–7), Zeichenkatalog (S. 3–4) abgerufen und dokumentiert|durchgeführt (siehe CURRICULUM_SOURCES.md)|
+|Tests|383 Unit-Tests, 30 000 Generatorprüfungen, unabhängige Einheitentabelle|bestanden (siehe TESTING.md)|
+|Offen|GitHub-CI des PR, unabhängiges Review (Codex), fachliche Abnahme (Game Director), Renderer für Tabellen und Optionen (P2.3), maßstabsgetreue Zeichenaufgaben (UI erforderlich)|offen |

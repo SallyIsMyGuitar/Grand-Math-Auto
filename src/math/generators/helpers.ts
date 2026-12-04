@@ -1,6 +1,7 @@
 // Gemeinsame Helfer der Aufgabengeneratoren (P2.2.1).
 
 import type {
+  AnswerChoice,
   DifficultyLevel,
   GeneratorRequest,
   Hint,
@@ -10,6 +11,7 @@ import type {
   TaskFigure,
   TaskParamValue,
 } from '../types';
+import type { RandomSource } from '../random';
 import { taskFingerprint } from '../fingerprint';
 import { gcd } from '../rational';
 import {
@@ -52,11 +54,15 @@ export function buildTask(input: {
   expected: Rational;
   requiredForm: MathTask['requiredForm'];
   targetDenominator: number | null;
+  choices?: readonly AnswerChoice[] | null;
+  expectedChoiceId?: string | null;
   hint1: Hint;
   hint2: Hint;
   solution: readonly SolutionStep[];
 }): MathTask {
   const figure = input.figure ?? null;
+  const choices = input.choices ?? null;
+  const expectedChoiceId = input.expectedChoiceId ?? null;
   // Fingerprint-Inhalt: nur der präsentierte Aufgabeninhalt (siehe fingerprint.ts).
   const fingerprintContent = {
     prompt: input.prompt,
@@ -65,6 +71,7 @@ export function buildTask(input: {
     answerType: input.answerType,
     requiredForm: input.requiredForm,
     targetDenominator: input.targetDenominator,
+    choices: choices === null ? null : choices.map((choice) => choice.text),
   };
   return {
     generatorId: input.generatorId,
@@ -83,6 +90,8 @@ export function buildTask(input: {
     expected: input.expected,
     requiredForm: input.requiredForm,
     targetDenominator: input.targetDenominator,
+    choices,
+    expectedChoiceId,
     calculatorAllowed: false,
     hint1: input.hint1,
     hint2: input.hint2,
@@ -200,4 +209,64 @@ export function simplifySteps(n: number, d: number): SolutionStep[] {
       formula: `${raw} = ${fractionKatexRaw(n / g, d / g)}`,
     },
   ];
+}
+
+// ---------------------------------------------------------------------------
+// Single-Choice-Antwortmöglichkeiten (P2.2.2)
+// ---------------------------------------------------------------------------
+
+/** Entwurf einer Antwortmöglichkeit vor der deterministischen Reihenfolge. */
+export interface ChoiceDraft {
+  readonly text: string;
+  readonly correct: boolean;
+}
+
+export interface ChoiceSet {
+  readonly choices: readonly AnswerChoice[];
+  readonly expectedChoiceId: string;
+  /** 0-basierter Index der richtigen Antwortmöglichkeit in `choices`. */
+  readonly expectedIndex: number;
+}
+
+/** Deterministische Fisher-Yates-Mischung (keine zusätzliche Zufallsquelle). */
+export function shuffle<T>(items: readonly T[], rand: RandomSource): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = rand.int(0, i);
+    const a = result[i] as T;
+    const b = result[j] as T;
+    result[i] = b;
+    result[j] = a;
+  }
+  return result;
+}
+
+const CHOICE_IDS = ['A', 'B', 'C', 'D'] as const;
+
+/**
+ * Baut die Antwortmöglichkeiten: genau eine richtige, 3 bis 4 eindeutige Texte,
+ * deterministisch gemischte Reihenfolge, IDs A–D nach der Präsentationsreihenfolge.
+ */
+export function choiceSet(drafts: readonly ChoiceDraft[], rand: RandomSource): ChoiceSet {
+  if (drafts.length < 3 || drafts.length > 4) {
+    throw new Error('Single-Choice erfordert 3 bis 4 Antwortmöglichkeiten.');
+  }
+  const correctDrafts = drafts.filter((draft) => draft.correct);
+  if (correctDrafts.length !== 1) {
+    throw new Error('Single-Choice erfordert genau eine richtige Antwortmöglichkeit.');
+  }
+  if (new Set(drafts.map((draft) => draft.text)).size !== drafts.length) {
+    throw new Error('Antwortmöglichkeiten müssen sich im Text unterscheiden.');
+  }
+  const mixed = shuffle(drafts, rand);
+  const choices = mixed.map((draft, index) => ({
+    id: CHOICE_IDS[index] as string,
+    text: draft.text,
+  }));
+  const expectedIndex = mixed.findIndex((draft) => draft.correct);
+  const expectedChoiceId = choices[expectedIndex]?.id;
+  if (expectedChoiceId === undefined) {
+    throw new Error('Richtige Antwortmöglichkeit nicht gefunden.');
+  }
+  return { choices, expectedChoiceId, expectedIndex };
 }

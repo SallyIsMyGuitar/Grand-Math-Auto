@@ -63,3 +63,33 @@ Prüfreihenfolge: (1) Eingabesyntax, (2) Definitionsbereich, (3) mathematischer 
 | 1 (Ziel 1) | fraction_denominator | `1/1` | correct; `1` → needs_form |
 | beliebig | – | 41 Zeichen, `1/0`, `1/2/3`, `1,5,5` | invalid_input |
 Rückmeldungen bei `needs_form` beginnen mit „Richtig gerechnet“ und nennen die tatsächliche Abweichung.
+
+## Single-Choice-Antworten (P2.2.2, `validateChoiceAnswer`)
+Für Auswahlaufgaben (bisher nur M05-GRO-01) gilt ein eigener, absichtlich kleiner Validator:
+`validateChoiceAnswer(answerId, choices, expectedChoiceId)`. Bewertet wird **ausschließlich die stabile
+Antwort-ID**, niemals der Anzeigetext.
+
+| Fall | Sollverhalten |
+|---|---|
+| ID der richtigen Antwortmöglichkeit | `correct` |
+| ID einer anderen präsentierten Antwortmöglichkeit | `incorrect` |
+| unbekannte ID (z. B. `E`, `a`, leer) | `invalid_input` |
+| `choices` leer oder `expectedChoiceId` nicht enthalten | kontrollierter Fehler (Generator-/Datenfehler, keine Schülereingabe) |
+| mehr als eine richtige Option | bereits im Generator ausgeschlossen (`choiceSet` wirft) |
+
+`validateAnswer` gilt unverändert für `number` und `fraction`; ein Aufruf mit `single_choice` wirft einen Fehler
+(Fehlbedienung, keine Schülereingabe). Es gibt keine Teiltreffer, keine Toleranzen und keine Freitextantworten.
+Fingerprint und Reihenfolge: die Optionen werden deterministisch (Fisher-Yates mit dem Seed-Zufall) gemischt; die IDs
+A–D entstehen **nach** der Mischung. Der Fingerprint enthält die Anzeigetexte in Präsentationsreihenfolge, nicht die
+ID der richtigen Antwort.
+
+## Exakte Antworten ohne Rundung (P2.2.2, Bezug O13)
+Dieses Paket verwendet **ausschließlich exakte Antworten**:
+- Alle Ergebnisse sind rationale Werte; Vergleiche laufen über die exakte rationale Arithmetik (kein Gleitkomma).
+- Jedes erwartete Ergebnis ist als **endliche Dezimalzahl mit höchstens sechs Nachkommastellen** oder als ganze Zahl
+  darstellbar und damit mit dem bestehenden Zahlenparser eingebbar (in allen 15 000 neuen Instanzen geprüft).
+- Es gibt **keine** Antworttoleranz und **kein** Rundungssystem. Ein allgemeines Rundungs- und Toleranzsystem bleibt
+  zurückgestellt (O13); Aufgaben mit erforderlicher Rundung werden in diesem Paket nicht erzeugt.
+- Formforderung je Aufgabe: ganzzahlige Ergebnisse `integer` (Dezimal- oder Brucheingabe wertgleich → `needs_form`),
+  Ergebnisse mit Nachkommastellen `any` (jede wertgleiche Darstellung, z. B. `0,75` oder `3/4` bei `answerType
+  number` nur als Dezimalzahl, da der Parser für `number` keine Bruchstrich-Eingabe zulässt).

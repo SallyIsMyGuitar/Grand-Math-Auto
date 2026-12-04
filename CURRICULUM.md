@@ -24,5 +24,6 @@ Für die mathematische Basisengine implementierte Themen-IDs (stabil, JSON-kompa
 |---|---|---|---|---|---|
 | RS-M5-LB2 | 5 | LB 2 Ganze Zahlen | S. 13–15 | alle | implementiert (M05-INT-01/02/03); zur fachlichen Abnahme bereit, nicht freigegeben |
 | RS-M6-LB1 | 6 | LB 1 Rationale Zahlen | S. 3–4 | alle | implementiert (M06-FRAC-01/02); zur fachlichen Abnahme bereit, nicht freigegeben |
+| RS-M5-LB4 | 5 | LB 4 Größen | S. 6–7 | alle | implementiert (M05-GRO-01/02/03/04/05); zur fachlichen Abnahme bereit, nicht freigegeben |
 
-Die übrigen 20 Generatorfamilien des P2.2-Katalogs sind geplant und nicht implementiert. Die vollständige Quellen-/Themenmatrix der Jahrgangsstufen 5–9 (EDU-02) bleibt offen; die Profiltrennung (I / II/III) greift erst ab Jahrgangsstufe 7.
+15 der 25 Generatorfamilien des P2.2-Katalogs sind implementiert (M05-INT-01/02/03, M06-FRAC-01/02, M05-GRO-01 bis M05-GRO-05); die übrigen 15 Familien sind geplant und nicht implementiert. Die vollständige Quellen-/Themenmatrix der Jahrgangsstufen 5–9 (EDU-02) bleibt offen; die Profiltrennung (I / II/III) greift erst ab Jahrgangsstufe 7.

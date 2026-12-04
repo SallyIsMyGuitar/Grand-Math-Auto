@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.5.0-prototype – 2026-12-04 – P2.2.2: Fünf Generatorfamilien zum Lernbereich 4 „Größen“ (Jahrgangsstufe 5)
+Neues Entwicklungspaket auf der freigegebenen Basisengine (`5524e46`, 0.4.4-prototype). **Lokal geprüft – nicht
+unabhängig nachgeprüft, nicht fachlich abgenommen.** Keine Änderung bestehender Spielmechanik, keine Missions-,
+UI- oder Renderer-Integration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
+- **M05-GRO-01 Größenvorstellungen und Einheiten:** Maßzahl/Maßeinheit unterscheiden, passende Maßeinheit wählen,
+  plausible Größenordnungen (Geld, Masse, Länge, Zeit, Hohlmaß), Vergleiche „am größten/am kleinsten“ über
+  verschiedene Einheiten. Neu: Antworttyp `single_choice` mit vier Optionen, stabilen IDs A–D, deterministischer
+  Reihenfolge und Validierung ausschließlich über die Antwort-ID.
+- **M05-GRO-02 Einheitenumrechnungen:** ganzzahlige Umrechnungen in beide Richtungen, Kommaschreibweise,
+  Alltagsbrüche, gemischte Einheiten (z. B. 2 h 35 min) und Sachkontexte; alle fünf Größenarten.
+- **M05-GRO-03 Rechnen mit Größen:** Summe, Differenz, Vervielfachen, Teilen; Rechnen über verschiedene Einheiten;
+  mehrschrittige Sachaufgaben und eine deklarative Tabelle.
+- **M05-GRO-04 Maßstab:** wirkliche Länge, Zeichnungslänge, Maßstabsbestimmung („1 : ?“), Verkleinerungen 1 : n und
+  Vergrößerungen n : 1 mit Einheitenumrechnung; keine Flächen-/Volumenmaßstäbe, keine Zeichenaufgaben (UI offen).
+- **M05-GRO-05 Dreisatz:** Vermehrfachen/Teilen, klassischer Dreisatz mit Kommawerten, mehrschrittige Aufgaben mit
+  Umrechnung und Tabellenangaben; Musterlösung in der schulüblichen Dreizeilenform mit ≙ (amtliches Zeichen
+  „entspricht“); keine indirekte Proportionalität, keine Prozentrechnung.
+- **Technik:** neue zentrale Umrechnungstabelle `src/math/units.ts` (ganzzahlige Faktoren, exakte rationale
+  Arithmetik, keine Gleitkommavergleiche); Aufgabenvertrag minimal erweitert (`single_choice`, `choices`,
+  `expectedChoiceId`, Tabellen-Abbildung); Fingerprint berücksichtigt die präsentierten Antwortmöglichkeiten, nicht
+  die ID der richtigen Antwort; alle Antworten exakt, ohne Rundung und ohne Toleranz (O13).
+- **Tests:** 383 Unit-Tests (davon 39 neue), **30 000 Generatorprüfungen** (15 000 neue), unabhängige Einheitentabelle
+  und ein eigener Größenparser in `tests/unit/mathReference.ts`, Vergleich mit den amtlichen Umrechnungszahlen und
+  Beispielen; `npm audit` 0 Schwachstellen; `git diff --check` sauber. Browser-Tests nicht lokal wiederholt
+  (Spielcode unverändert); GitHub-CI siehe PR.
+- **Dokumentation:** CURRICULUM.md, CURRICULUM_SOURCES.md, TASK_GENERATORS.md (inkl. Korrektur der veralteten
+  Fingerprint-Beschreibung nach T51), MATH_VALIDATION.md, MATH_STYLE_GUIDE.md, DECISIONS.md (T59–T68), TESTING.md,
+  TASKS.md, ARCHITECTURE.md, AGENTS.md. Version 0.5.0-prototype. Kein Merge, kein Deployment, keine Freigabe.
+
 ## 0.4.4-prototype – 2026-12-04 – P2.2.1.4: Bewusste Umfangsänderung – automatisches Mutationsskript entfernt (Game-Director-Entscheidung)
 Nach Review `pullrequestreview-6194847897` (neun von zehn Befunde bestätigt; R10 offen, betraf ausschließlich die Zuverlässigkeit des eigenentwickelten Mutations-Hilfsskripts). **Entscheidung des Game Directors:** kein eigenes Mutationstest-Framework weiterentwickeln; das automatische Mutationsskript wird aus dem Projektumfang entfernt. **R10 wird nicht als technisch erfolgreich repariert dargestellt** – das beanstandete Hilfsskript (`scripts/mutation-checks.mjs`, npm-Befehl `test:mutations`) wurde aufgrund dieser Entscheidung entfernt und die entsprechende Anforderung aufgehoben. Gezielte manuelle Gegenproben bleiben bei zukünftigen kritischen Implementierungen möglich, sind aber kein verpflichtender automatischer Prüfungsbestandteil. Historische Reviewberichte und Testergebnisse bleiben erhalten.
 - Entfernt: `scripts/mutation-checks.mjs`, npm-Skript `test:mutations`. Keine weiteren Referenzen auf das Skript in CI oder Doku.

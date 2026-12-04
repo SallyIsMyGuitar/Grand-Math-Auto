@@ -17,8 +17,11 @@ export type DifficultyLevel = 1 | 2 | 3;
  */
 export type ProfileAssignment = 'alle';
 
-/** Antworttyp: Zahl oder strukturierter Bruch mit Zähler und Nenner. */
-export type AnswerType = 'number' | 'fraction';
+/**
+ * Antworttyp: Zahl, strukturierter Bruch mit Zähler und Nenner oder genau eine
+ * von mehreren vorgegebenen Antwortmöglichkeiten (Single Choice, P2.2.2).
+ */
+export type AnswerType = 'number' | 'fraction' | 'single_choice';
 
 /**
  * Geforderte Darstellungsform der Antwort.
@@ -71,8 +74,29 @@ export interface TeilflaechenFigure {
   readonly gefaerbt: readonly number[];
 }
 
-/** Optionale Abbildung einer Aufgabe (derzeit nur Teilflächen-Raster). */
-export type TaskFigure = TeilflaechenFigure;
+/**
+ * Deklarative Tabelle ohne Renderer (P2.2.2): Spaltenüberschriften und Zeilen
+ * als reine Textzellen. Alle Inhalte sind aus den mathematischen Parametern
+ * abgeleitet; JSON-kompatibel.
+ */
+export interface TabelleFigure {
+  readonly kind: 'tabelle';
+  readonly spalten: readonly string[];
+  readonly zeilen: readonly (readonly string[])[];
+}
+
+/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster oder Tabelle. */
+export type TaskFigure = TeilflaechenFigure | TabelleFigure;
+
+/**
+ * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,
+ * von der Präsentationsreihenfolge abgeleitete Kennung (A, B, C, D); der
+ * Anzeigetext steht in `text`.
+ */
+export interface AnswerChoice {
+  readonly id: string;
+  readonly text: string;
+}
 
 /** Ein Rechenschritt einer Musterlösung (Text und Formel getrennt). */
 export interface SolutionStep {
@@ -105,8 +129,10 @@ export interface MathTask {
   readonly seed: string;
   /**
    * Stabiler Fingerprint des präsentierten Aufgabeninhalts (16 Hex-Zeichen):
-   * prompt, promptFormula, figure, answerType, requiredForm, targetDenominator.
-   * Unabhängig von Seed, Generator-ID, Stufe und Variante.
+   * prompt, promptFormula, figure, answerType, requiredForm, targetDenominator
+   * und die Antwortmöglichkeiten (choices, nur Anzeigetexte in
+   * Präsentationsreihenfolge). Unabhängig von Seed, Generator-ID, Stufe,
+   * Variante und von der ID der richtigen Antwort.
    */
   readonly fingerprint: string;
   /** Mathematisch relevante, kanonisierte Parameter. */
@@ -124,11 +150,24 @@ export interface MathTask {
   /** Optionale deklarative Abbildung (null, wenn die Aufgabe keine hat). */
   readonly figure: TaskFigure | null;
   readonly answerType: AnswerType;
-  /** Erwarteter mathematischer Wert (exakt, kanonisch). */
+  /**
+   * Erwarteter mathematischer Wert (exakt, kanonisch) bei `number` und
+   * `fraction`. Bei `single_choice` ist `expected` der 0-basierte Index der
+   * richtigen Antwortmöglichkeit in `choices` (ganze Zahl); maßgeblich für die
+   * Validierung ist dort `expectedChoiceId`.
+   */
   readonly expected: Rational;
   readonly requiredForm: RequiredForm;
   /** Zielnenner, falls requiredForm === 'fraction_denominator'. */
   readonly targetDenominator: number | null;
+  /**
+   * Antwortmöglichkeiten in Präsentationsreihenfolge (nur `single_choice`),
+   * sonst null. Genau eine davon ist richtig; die Reihenfolge ist deterministisch
+   * aus dem Seed abgeleitet.
+   */
+  readonly choices: readonly AnswerChoice[] | null;
+  /** Stabile ID der richtigen Antwortmöglichkeit (nur `single_choice`), sonst null. */
+  readonly expectedChoiceId: string | null;
   /** Alle Aufgaben dieses Pakets: ohne Taschenrechner. */
   readonly calculatorAllowed: false;
   readonly hint1: Hint;

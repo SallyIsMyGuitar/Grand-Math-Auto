@@ -37,6 +37,8 @@ import {
 } from './mathReference';
 
 const FAMILY_IDS = ['M05-INT-01', 'M05-INT-02', 'M05-INT-03', 'M06-FRAC-01', 'M06-FRAC-02'] as const;
+/** Familien aus P2.2.2 (Größen); eigene Prüfdatei math-generators-gro.test.ts. */
+const GRO_FAMILY_IDS = ['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04', 'M05-GRO-05'] as const;
 const LEVELS = [1, 2, 3] as const;
 const INSTANCES = 1000;
 
@@ -412,7 +414,7 @@ function checkFigure(task: MathTask): void {
   const params = task.params as Record<string, number>;
   const figure = task.figure;
   expect(figure).not.toBeNull();
-  if (figure === null) return;
+  if (figure === null || figure.kind !== 'teilflaechen-raster') return;
   expect(figure.kind).toBe('teilflaechen-raster');
   const total = figure.zeilen * figure.spalten;
   expect(Number.isInteger(figure.zeilen) && figure.zeilen >= 1).toBe(true);
@@ -520,11 +522,16 @@ function checkTask(task: MathTask, generatorId: string, level: 1 | 2 | 3, seed: 
 // ---------------------------------------------------------------------------
 
 describe('Generator-Registry', () => {
-  it('enthält genau die fünf implementierten Familien mit stabilen IDs', () => {
-    expect(generators.map((g) => g.generatorId)).toEqual([...FAMILY_IDS]);
-    expect(() => getGenerator('M05-GRO-01')).toThrow();
+  it('enthält genau die zehn implementierten Familien mit stabilen IDs', () => {
+    expect(generators.map((g) => g.generatorId)).toEqual([...FAMILY_IDS, ...GRO_FAMILY_IDS]);
+    expect(() => getGenerator('M05-GEO-01')).toThrow();
+    const themen: Record<string, string> = {};
+    for (const id of [...FAMILY_IDS, ...GRO_FAMILY_IDS]) {
+      themen[id] = id.startsWith('M06') ? 'RS-M6-LB1' : id.startsWith('M05-INT') ? 'RS-M5-LB2' : 'RS-M5-LB4';
+    }
     for (const g of generators) {
-      expect(g.topicId).toBe(g.grade === 5 ? 'RS-M5-LB2' : 'RS-M6-LB1');
+      expect(g.topicId).toBe(themen[g.generatorId]);
+      expect(g.grade).toBe(g.generatorId.startsWith('M06') ? 6 : 5);
     }
   });
 

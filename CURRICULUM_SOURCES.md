@@ -26,3 +26,52 @@ Für dieses Entwicklungspaket direkt abgerufen und inhaltlich geprüft (PDF-Voll
 - **Fachlehrplan Mathematik 6** (Realschule): https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/6/mathematik – Lernbereich 1 „Rationale Zahlen“ (Grundlage von M06-FRAC-01/02), Lernbereich 3 „Flächeninhalt ebener Figuren“, Lernbereich 5 „Terme und Gleichungen“, Lernbereich 6 „Direkte Proportionalität“.
 
 Die ISB-Übersicht Gleichungen (l311733) war für dieses Paket nicht erforderlich und wurde nicht geprüft; sie bleibt für P2.2.4 offen. Die vollständige Quellenextraktion sämtlicher Jahrgangsstufen (EDU-01) bleibt offen.
+
+## Verifizierte Quellen P2.2.2 – Größen (abgerufen am 04.12.2026)
+Für dieses Entwicklungspaket tatsächlich abgerufen und ausgewertet:
+
+- **Fachlehrplan Mathematik 5 (Realschule)** – https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/5/mathematik (abgerufen 04.12.2026).
+  Ausgewertet: **Lernbereich 4 „Größen“ (ca. 20 Std.)** mit sieben Kompetenzerwartungen: (1) Maßzahl und Maßeinheit
+  unterscheiden, passende Maßeinheiten verwenden, Größenvorstellungen zum Schätzen nutzen; (2) Einheiten der Größen
+  *Geld, Masse, Länge, Zeit* und *Hohlmaß* situationsgerecht in größere und kleinere Einheiten umrechnen; (3) Komma-
+  schreibweise und Alltagsbrüche als Schreibweisen nutzen; (4) bei Vergrößerungen und Verkleinerungen den Maßstab
+  ermitteln, Längen mit dem Maßstab berechnen und Zeichnungen maßstabsgetreu ausführen; (5) den Dreisatz bei
+  sachbezogenen Aufgaben anwenden; (6) relevante Größenangaben aus Texten, Bildern und Tabellen entnehmen und
+  Alltagsaufgaben mit Lösungsstrategien (z. B. Dreisatz) lösen. Grundlage der Familien M05-GRO-01 bis M05-GRO-05.
+- **Grundlegende Inhalte Mathematik 5, Realschule**, Stand **23.04.2025**, 19 Seiten –
+  https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf (abgerufen 04.12.2026; die
+  Serviceinformationsseite https://www.lehrplanplus.bayern.de/serviceinformation/l275286 verweist auf dieses PDF und
+  ordnet es „Mathematik 5–10, Realschule“ zu). Einschlägig ist der Abschnitt **„Größen und Maßstab“, S. 6–7**:
+  - S. 6: Beispiel „25 cm“ mit der Unterscheidung **Maßzahl / Maßeinheit**;
+    **Geld** 1 € = 100 ct (Beispiele 3,23 € = 323 ct; 6721 ct = 67,21 €);
+    **Zeit** 1 a = 365 d, 1 d = 24 h, 1 h = 60 min, 1 min = 60 s (Beispiele 72 h = 3 d; 100 min = 1 h 40 min;
+    3/4 h = 45 min; 0,5 min = 30 s);
+    **Masse** „Umwandlungszahl 1000“: 1 t = 1000 kg, 1 kg = 1000 g, 1 g = 1000 mg (Beispiele 6000 kg = 6 t;
+    34 kg = 34 000 000 mg; 1/4 t = 250 kg; 1,5 kg = 1500 g);
+    **Maßstab** (Beginn): Verkleinerungen und Vergrößerungen, Beispiel „Maßstab 1 : 25 000“ (1 cm auf der Landkarte
+    entspricht 25 000 cm in Wirklichkeit) und „Maßstab 4 : 1“ (4 cm im Bild entsprechen 1 cm in Wirklichkeit).
+  - S. 7: **Länge** „Umwandlungszahl 1000“: 1 km = 1000 m; „Umwandlungszahl 10“: 1 m = 10 dm = 100 cm = 1000 mm,
+    1 dm = 10 cm, 1 cm = 10 mm (Beispiele 450 cm = 45 dm; 3 km = 300 000 cm; 1,35 m = 135 cm; 50 cm = 0,5 m);
+    **Hohlmaß** 1 hl = 100 l; „Umwandlungszahl 10“: 1 l = 10 dl = 100 cl = 1000 ml, 1 dl = 10 cl, 1 cl = 10 ml
+    (Beispiele 0,5 l = 500 ml; 25 hl = 2500 l; 25 cl = 250 ml = 0,25 l; 3/4 l = 0,75 l = 750 ml).
+  Die Einheitenzeichen (€, ct, t, kg, g, mg, km, m, dm, cm, mm, d, h, min, s, hl, l, dl, cl, ml) und alle
+  Umrechnungszahlen dieses Pakets stammen aus diesem Abschnitt.
+- **Zeichenkatalog Realschule Mathematik 5–10**, Stand **12.07.2022**, 5 Seiten –
+  https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf (abgerufen 04.12.2026; Serviceseite
+  https://www.lehrplanplus.bayern.de/serviceinformation/l100441). Für dieses Paket einschlägig: S. 3
+  „· , :“ (Mal, geteilt durch), „a/b“ (Bruch mit Zähler a und Nenner b), „≙“ (entspricht), „=“ (ist gleich);
+  S. 4 „LE, FE, VE“ (Längen-, Flächen-, Volumeneinheit).
+
+**Einschränkungen der Quellenprüfung (ehrlich dokumentiert):**
+- Die PDFs wurden als **maschinell extrahierter Volltext** ausgewertet; eine **visuelle Kontrolle des Satzbilds und
+  der Abbildungen** (Zeichnungen, Fotos, Maßstabsbeispiele als Grafik) hat **nicht** stattgefunden. Seitenangaben
+  beziehen sich auf die Seitenzählung des extrahierten Dokuments („Seite 6 von 19“ bzw. „Seite 3 von 5“).
+- Das amtliche Beispiel „25 cl = 250 ml = 0,25 l“ betrifft **Deziliter und Zentiliter**. Diese beiden Einheiten sind
+  im Paket **nicht** implementiert (Beschränkung auf hl, l, ml, siehe DECISIONS.md T62); die Umrechnungszahlen
+  wurden dennoch geprüft (1 l = 10 dl = 100 cl = 1000 ml).
+- Kalenderbezogene Zeitangaben (Jahr, Monat) sind im amtlichen Abschnitt enthalten (1 a = 365 d), werden laut
+  Entwicklungsauftrag aber **nicht** verwendet (unterschiedlich lange Monate und Jahre). Ausgeschlossen sind damit
+  auch Aufgaben mit Jahres- und Monatsumrechnungen.
+- „Maßstabsgetreue Zeichenaufgaben“ sind Bestandteil des Lehrplans, in diesem Paket aber **zurückgestellt**
+  (keine Benutzeroberfläche, keine Messung an einer tatsächlich angezeigten Bildschirmstrecke; DECISIONS.md T65).
+- Die vollständige Quellenextraktion aller Jahrgangsstufen (EDU-01) und der Profilkatalog (EDU-02) bleiben offen.
