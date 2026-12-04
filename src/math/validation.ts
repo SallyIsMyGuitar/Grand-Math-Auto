@@ -18,7 +18,7 @@
 // - Keine Ausdrücke, keine Exponentialschreibweise, kein NaN/Infinity.
 // Prüfreihenfolge: Syntax → Definitionsbereich → Wert → geforderte Darstellungsform.
 
-import type { AnswerType, Rational, RequiredForm, ValidationState } from './types';
+import type { AnswerChoice, AnswerType, Rational, RequiredForm, ValidationState } from './types';
 import { RATIONAL_LIMIT, reduceExact, valueEq } from './rational';
 
 export interface ParsedInput {
@@ -145,6 +145,9 @@ export function validateAnswer(
   requiredForm: RequiredForm,
   targetDenominator: number | null,
 ): ValidationResult {
+  if (answerType === 'single_choice') {
+    throw new Error('Single-Choice-Antworten werden mit validateChoiceAnswer geprüft.');
+  }
   let parsed: ParsedInput;
   try {
     parsed = parseInput(raw, answerType);
@@ -228,4 +231,37 @@ function checkForm(
     default:
       return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Single-Choice-Antworten (P2.2.2)
+// ---------------------------------------------------------------------------
+//
+// Bewertet wird ausschließlich die stabile Antwort-ID, nie der Anzeigetext:
+// - unbekannte oder leere ID -> invalid_input
+// - ID der richtigen Antwortmöglichkeit -> correct
+// - ID einer anderen präsentierten Antwortmöglichkeit -> incorrect
+// Es gibt keine Teiltreffer und keine Toleranzen.
+
+/** Prüft eine Single-Choice-Antwort anhand der Antwort-ID. */
+export function validateChoiceAnswer(
+  answerId: string,
+  choices: readonly AnswerChoice[],
+  expectedChoiceId: string,
+): ValidationResult {
+  if (choices.length === 0) {
+    throw new Error('Single-Choice-Aufgabe ohne Antwortmöglichkeiten.');
+  }
+  const known = choices.some((choice) => choice.id === expectedChoiceId);
+  if (!known) {
+    throw new Error(`Richtige Antwort-ID ${expectedChoiceId} ist keine Antwortmöglichkeit.`);
+  }
+  const selected = choices.find((choice) => choice.id === answerId);
+  if (selected === undefined) {
+    return { state: 'invalid_input', message: 'Diese Antwortmöglichkeit gibt es nicht.' };
+  }
+  if (selected.id === expectedChoiceId) {
+    return { state: 'correct', message: 'Richtig!' };
+  }
+  return { state: 'incorrect', message: 'Das ist noch nicht die richtige Antwortmöglichkeit.' };
 }

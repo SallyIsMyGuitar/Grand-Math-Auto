@@ -64,3 +64,20 @@ Neues Modul `src/math/` gemäß Modultabelle (Phaser-unabhängig, keine UI-Abhä
 - `generators/` – Helfer und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 (je drei Stufen, gestufte Hinweise, dynamische Musterlösungen).
 
 Keine Änderungen an Welt, Eingabe, Fahrzeugen, HUD oder Szenen; kein Aufgabenoverlay, kein Missionssystem, kein Spielstandsystem (Datenvertrag vorbereitet, siehe DECISIONS.md T42–T48).
+
+## Stand Phase 2.2 – P2.2.2 Größen (04.12.2026)
+Erweiterung des Moduls `src/math/` (weiterhin Phaser-unabhängig, kein Spielcode importiert es):
+- `units.ts` – zentrale, bewusst kleine Umrechnungstabelle (fünf Größenarten, 18 Einheiten, ganzzahlige Faktoren),
+  exakte Umrechnung über die rationale Arithmetik, Formatierung von Größenangaben („Maßzahl Maßeinheit“).
+- `types.ts` – Antworttyp `single_choice`, `choices`/`expectedChoiceId`, Abbildungsart `tabelle`.
+- `validation.ts` – `validateChoiceAnswer` (Bewertung ausschließlich über die Antwort-ID); `validateAnswer` unverändert
+  für `number`/`fraction`.
+- `fingerprint.ts` – zusätzlich die Anzeigetexte der Antwortmöglichkeiten in Präsentationsreihenfolge.
+- `generators/groHelpers.ts` und `generators/gro01.ts` … `gro05.ts` – fünf Familien zum Lernbereich 4 (RS-M5-LB4,
+  Jahrgangsstufe 5) mit drei Stufen, gestuften Hinweisen und dynamischen Musterlösungen; `registry.ts` registriert
+  zehn Familien.
+- Tests: `tests/unit/mathReference.ts` (unabhängige Einheitentabelle, Größenparser, Erwartungswerte) und
+  `tests/unit/math-generators-gro.test.ts` (15 000 Instanzen).
+
+Keine Änderungen an Welt, Eingabe, Fahrzeugen, HUD, Szenen, Missionssystem oder Speicherung; kein Renderer für die
+neuen Tabellen und Antwortmöglichkeiten (P2.3).

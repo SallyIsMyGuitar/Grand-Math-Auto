@@ -312,3 +312,82 @@ Lokal ausgeführt (Node ≥ 22, Sandbox); tatsächliche Ergebnisse:
 ## P2.2.1.4 – Bewusste Umfangsänderung (04.12.2026, Version 0.4.4-prototype)
 Nach Review `pullrequestreview-6194847897` (R10 offen, nur Hilfsskript betroffen) entfernt der Game Director das automatische Mutationsskript bewusst aus dem Projektumfang: `scripts/mutation-checks.mjs` und `test:mutations` entfallen, R10 wird **nicht** als technisch repariert dargestellt, sondern die Anforderung wurde aufgehoben (DECISIONS.md D23). Manuelle Gegenproben bleiben situativ möglich, sind aber kein Pflichtbestandteil.
 Lokal ausgeführt: `npm run check` – Typprüfung strict, **344/344 Unit-Tests** (alle bestehenden mathematischen Regressionstests erhalten), **15 000 Generatorinstanzen** bestanden, Produktionsbuild ok; `npm audit` 0 Schwachstellen; `git diff --check` sauber. Die früheren Abschnitte mit `test:mutations`-Ergebnissen bleiben als historischer Stand erhalten. Browser-Tests nicht lokal wiederholt – GitHub-CI von PR #5.
+
+## P2.2.2 – Größen, Jahrgangsstufe 5 (04.12.2026, Version 0.5.0-prototype)
+Ausgangspunkt: main-Commit `5524e46` (Basisengine 0.4.4-prototype). **Lokal ausgeführt – nicht unabhängig
+nachgeprüft, nicht fachlich abgenommen.** Keine neuen Abhängigkeiten, kein Mutationsskript (D23).
+
+### Tatsächlich ausgeführte Befehle und Ergebnisse
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | erfolgreich (Lockfile unverändert, keine neuen Pakete) |
+| `npm run typecheck` (`tsc --noEmit`, strict) | ohne Fehler |
+| `npm test` (`vitest run`) | **383/383 Unit-Tests bestanden** (13 Dateien); davon **39 neue Größen-Tests** in `tests/unit/math-generators-gro.test.ts`, die übrigen 344 unverändert |
+| `npm run build` (tsc, vite build, `verify-prod-build`) | erfolgreich; Produktionsbundle ohne Testschnittstelle |
+| `npm run check` | erfolgreich (Typprüfung, Tests, Build) |
+| `npm audit` | **0 Schwachstellen** |
+| `git diff --check` | keine Whitespace-Fehler |
+
+### Umfang der Generatorprüfungen
+- **15 000 neue Instanzen**: 5 Familien × 3 Stufen × 1000 Seeds (`canonicalSeed`), je Instanz:
+  Determinismus (zweiter Aufruf byteweise gleich), verlustfreier JSON-Rundlauf, Fingerprint-Format,
+  unabhängiger Erwartungswert, alle Gleichungsketten der Musterlösung, Dreisatzverhältnis, Varianten- und
+  Familiengrenzen, Textregeln, Darstellbarkeit und Validierung der richtigen Antwort.
+- **Zusammen mit P2.2.1: 30 000 reguläre Generatorprüfungen.**
+- Variantenabdeckung: alle 32 vorgesehenen Varianten treten je Familie und Stufe auf; jede mindestens 20-mal
+  (geprüft über 1000 Seeds), alle fünf Größenarten in M05-GRO-02 Stufe 1 und M05-GRO-01 Stufe 2.
+- Fingerprint-Vielfalt: mehr als 200 verschiedene Aufgaben je Familie und Stufe, ausgenommen M05-GRO-04
+  (bewusst kleiner Aufgabenraum: mehr als 60).
+
+### Unabhängige Referenzprüfung
+`tests/unit/mathReference.ts` wurde um eine zweite, vom Produktcode unabhängige Grundlage erweitert:
+- eigene Einheitentabelle mit BigInt-Faktoren (nicht `src/math/units.ts`),
+- eigener Tokenizer und Auswerter für Größenformeln (Punkt vor Strich, `\text{…}`-Einheiten, `\tfrac`, ≙),
+- eigene Erwartungswertberechnung je Familie aus den Aufgabenparametern,
+- eigener Dezimalformatierer (`formatRatGerman`) zum Vergleich der angezeigten Werte.
+
+Geprüft wird unter anderem:
+- **Gleichungsketten der Musterlösung**: jedes „=“-Segment muss dieselbe Größenart und denselben exakten Wert in der
+  Basiseinheit haben; Endwert und Größenart müssen zum erwarteten Ergebnis passen.
+- **Dreisatzzeilen**: alle „a ≙ b“-Zeilen müssen dasselbe exakte Verhältnis haben; die letzte Zeile muss das Ergebnis
+  nennen; die ersten beiden Mengen müssen der gegebenen Anzahl bzw. 1 entsprechen (Stufen 1 und 2).
+- **Amtliche Umrechnungszahlen**: die Produkttabelle und die Referenz werden gegen die Zahlen aus GI 5 S. 6–7
+  geprüft (100, 10, 1000, 24, 60) und gegen die amtlichen Beispiele (3,23 € = 323 ct; 6721 ct = 67,21 €;
+  3/4 h = 45 min; 0,5 min = 30 s; 72 h = 3 d; 1/4 t = 250 kg; 1,5 kg = 1500 g; 450 cm = 45 dm; 3 km = 300 000 cm;
+  1,35 m = 135 cm; 50 cm = 0,5 m; 0,5 l = 500 ml; 25 hl = 2500 l; 3/4 l = 750 ml).
+- **Verwechslungsschutz**: 1,5 h = 90 min (nicht 150 min); 2,30 € = 230 ct (nicht 203 ct); 100 min = 5/3 h.
+- **Sensitivitätsproben des Prüfers**: falsche Ketten (2 kg = 2500 g), Größenartwechsel (1 kg = 100 cm),
+  falsche Faktoren (1 h = 100 min), falsche Maßstabsrechnung (100000 cm : 4 cm = 24000) und falsche
+  Dreisatzschreibweise (`=` statt ≙) werden erkannt.
+- **Single-Choice**: genau eine richtige Option je Aufgabe (über die unabhängig bestimmte richtige Antwort), vier
+  eindeutige Texte, IDs A–D, `expected` = Index der richtigen Option, `expectedChoiceId` = deren ID, unbekannte IDs
+  → `invalid_input`, falsche ID → `incorrect`, Fingerprint unabhängig von der Position der richtigen Antwort.
+
+### Nicht ausgeführt
+- **Playwright-Browser-Tests** wurden nicht lokal wiederholt: Der Spielcode ist unverändert, die Änderungen betreffen
+  ausschließlich `src/math/` und Tests. Der Status der fünf CI-Pflichtjobs wird über GitHub Actions geprüft.
+- Kein unabhängiges Review (Codex) und keine fachliche Abnahme (Game Director) – der Bericht behauptet beides nicht.
+- Keine visuelle Prüfung der amtlichen PDFs (nur Volltextextraktion, siehe CURRICULUM_SOURCES.md).
+
+## P2.2.2.1 – Korrekturen der Größen-Generatoren (04.12.2026, Version 0.5.1-prototype)
+Ausgangspunkt `3631269b`. **Lokal ausgeführt – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.**
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | erfolgreich |
+| `npm run check` (Typprüfung, Tests, Build) | erfolgreich: **412/412 Unit-Tests** (14 Dateien), davon **29 neue gezielte Tests** in `tests/unit/math-generators-gro-review.test.ts`; bestehende 30 000 Generatorprüfungen unverändert bestanden |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | sauber |
+
+Gezielte Regressionen: `convertQuantity` (t ↔ kg, rationale Werte, gleiche Einheit, Größenartfremdes, kontrollierte Ablehnung), fachliche Referenz je GRO-01-Vorlage, Größenordnungsabstand der Optionen, Zeitfaktoren, GRO-02-Sachkontext (2 km 350 m = 2,35 km), Film- und Kabelaufgaben, Tabellenzellen gegen Parameter, verschiedene Dreisatz-Tabellenzeilen, Plausibilitätsrichtung (mehr/weniger), beide Maßstabsrichtungen (`1 : ?`, `? : 1`), Zieleinheitszugriff, Dativformen, `choices: null` im Fingerprint, die im Review genannten Seeds. Keine KaTeX-Massenprüfung, keine zusätzlichen 30 000 Stichproben, Browser-Tests nicht lokal wiederholt (Spielcode unverändert); GitHub-CI siehe PR #6.
+
+## P2.2.2.2 – Gezielte Restkorrekturen (04.12.2026, Version 0.5.2-prototype)
+Ausgangspunkt `541bce5`. Review `pullrequestreview-6197936882`: nur R01, R02, R09; R03–R08 unberührt. **Lokal ausgeführt – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.**
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm run check` (Typprüfung, Tests, Build) | erfolgreich: **417/417 Unit-Tests**, davon **5 neue gezielte Tests** in `tests/unit/math-generators-gro-review.test.ts`; bestehende 30 000 Generatorprüfungen unverändert bestanden |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | sauber |
+
+Gezielte Regressionen (Review 6197936882): GRO-01-Hinweise enthalten keine Optionsliste (insbesondere nicht die richtige Antwort an erster Stelle; Gegenprobe mit dem alten Hinweis von `M05-GRO-01#2#0` schlägt fehl), GRO-02-Sachkontext-Hinweis lautet „350 m = (350 : 1000) km = 0,35 km“ und keine Vorlage setzt eine Maßzahlrechnung einer Größe gleich (Gegenprobe mit „350 m sind 350 : 1000 = 0,35 km“ aus `M05-GRO-02#3#15` wird erkannt), Geldvalidierung über den öffentlichen Validator `validateAnswer` (erwartet 22,50: „22,5“, „22,50“ und „22.5“ correct; „22,51“ und „22,49“ incorrect). Keine neuen Generatorstichproben, Browser-Tests nicht lokal wiederholt; GitHub-CI siehe PR #6.

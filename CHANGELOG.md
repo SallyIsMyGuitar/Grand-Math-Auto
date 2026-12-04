@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.5.2-prototype – 2026-12-04 – P2.2.2.2: Gezielte Restkorrekturen nach Review `pullrequestreview-6197936882`
+Korrekturrunde zu `541bce5518a266290c101b5a1db4bbdeb72bbde3` (0.5.1-prototype; Review CHANGES REQUESTED, nur R01/R02/R09 offen). Entwicklermodell: Mistral Large 4 (Mistral Hosted, Denkaufwand automatisch). **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.** Nur R01, R02 und R09 bearbeitet; R03–R08 unverändert. Keine neuen Abhängigkeiten, keine Änderung an Spielcode, Missionen, UI oder der freigegebenen Basisengine.
+- **R01 GRO-01:** Die Optionsliste („Zur Auswahl stehen: …“, richtige Antwort stets an erster Stelle) wurde vollständig aus Hinweis 2 der Plausibilitätsvorlagen entfernt; die Hinweise führen nur noch mit Vergleichsgrößen und Denkstrategien zur Lösung (Beispiel Trinkglas: „Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l).“). Alle betroffenen GRO-01-Vorlagen geprüft.
+- **R02 GRO-02:** Die unzulässige Gleichsetzung von Maßzahl und Größe im Hinweis („350 m sind 350 : 1000 = 0,35 km“) durch die korrekte Größengleichung ersetzt: „350 m = (350 : 1000) km = 0,35 km. Addiere dazu 2 km.“ Alle Vorlagen des Umrechnungsmusters geprüft (Hinweise und Musterlösungen); Umrechnungsarithmetik unverändert.
+- **R09 Tests:** 5 neue gezielte Regressionstests in `tests/unit/math-generators-gro-review.test.ts` (insgesamt 417 Unit-Tests), inkl. Gegenproben, die die ursprünglichen Fehler am alten Wortlaut erkennen, und Geldvalidierung über den öffentlichen Validator `validateAnswer` (erwartet 22,50: „22,5“ und „22,50“ correct, „22,51“/„22,49“ incorrect); bestehende 30 000 Generatorprüfungen unverändert.
+- **Dokumentation:** TASKS.md, TESTING.md, TASK_GENERATORS.md, MATH_STYLE_GUIDE.md (Hinweise verraten keine Antwort; Gleichungen in Hinweisen einheitenkorrekt), AGENTS.md. Version 0.5.2-prototype. Kein Merge, kein Deployment, keine Freigabe.
+
+## 0.5.1-prototype – 2026-12-04 – P2.2.2.1: Korrekturen der Größen-Generatoren nach Review `pullrequestreview-6197312672`
+Korrekturrunde zu `3631269b329935cc36990ca67fa36000921c5992` (0.5.0-prototype; Review CHANGES REQUESTED, CI 5/5 grün). Entwicklermodell: Claude Sonnet 5.5 (Denkaufwand mittel). **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.** Keine neuen Abhängigkeiten, keine Änderung an Spielcode, Missionen, UI oder der freigegebenen Basisengine.
+- **R01 GRO-01:** sämtliche statischen Größenvorstellungen fachlich überarbeitet (u. a. „einfaches neues Kinderfahrrad“ 200 €, Linienbus, Hühnerei, reguläre Fußballspielzeit 90 min ohne Pause, Trinkglas 250 ml mit korrekten Teelöffel-/Milchpackungs-Vergleichen, Schokolade statt Briefmarke); Optionen unterscheiden sich um mindestens eine Größenordnung; Hinweis 1 mit Alltagsankern der Größenart, Hinweis 2 gegenstandsbezogen; Zeitvergleich nennt die tatsächlichen Faktoren (60, 3600, 24).
+- **R02 GRO-02 Stufe 3:** Zweig `sachkontext` verlangt jetzt gemischte Einheiten, die in der größeren Einheit mit Komma zusammenzuführen sind (2 km 350 m = 2,35 km); Hinweise nennen die tatsächlichen Schritte; keine Operation „durch 1“; realistische Zeitkontexte (Film statt Unterrichtsstunde).
+- **R03 GRO-03:** Sachtexte mit eindeutiger Frage (Film „ohne Pause insgesamt … Wie lang ist der Teil, der danach noch zu sehen ist?“), gegenstandsbezogene mehrschrittige Aufgaben (Kabel: Länge statt Masse, Beutel Äpfel, Flaschen Saft), Tabellen mit passender Spaltenüberschrift; Parameter `kisten`/`jeKiste`/`verpackung` zu `anzahl`/`jeStueck`/`zusatz` umbenannt.
+- **R04 GRO-05:** Proportionalität steht im Aufgabentext (gleich lange Stangen, gleich schwere Beutel usw.), Kommawerte je Gegenstand realistisch; Tabelle mit verschiedenen Zeilen und von beiden Zeilen verschiedener Zielanzahl; Plausibilitätskontrolle mit richtiger Richtung (mehr bzw. weniger Schrauben); große Industrieschrauben.
+- **R05:** Einheitennamen im Dativ („in Kilometern“, „in Sekunden“) über die Tabelle in `units.ts`; Geldbeträge in Dreisatz-Sachtexten mit zwei Nachkommastellen (reine Darstellung, wertgleiche Eingaben bleiben richtig).
+- **R06 `convertQuantity`:** gekürzter Faktorquotient statt großer Zwischenwerte (2 t → 2000 kg, 5000 kg → 5 t, 6000 kg → 6 t); Wertebereichsgrenzen der Rationalarithmetik unverändert.
+- **R07:** der Fingerprint-Schlüssel `choices: null` ändert einmalig alle bisherigen numerischen Fingerprints (T63); wegen fehlendem Spielstandssystem akzeptiert, keine Migration, Hashalgorithmus unverändert (DECISIONS.md T73).
+- **R08:** neue Variante `massstab-vergroesserung` (Stufe 3, Antwortform `? : 1`); strukturierte Antwortform `params.antwortform` (`'1:?'` bzw. `'?:1'`); Zugriff auf Zieleinheiten für P2.3 dokumentiert (TASK_GENERATORS.md).
+- **R09 Tests:** 29 neue gezielte Tests in `tests/unit/math-generators-gro-review.test.ts` (insgesamt 412 Unit-Tests; die bestehenden 30 000 Generatorprüfungen laufen unverändert in den Projekttests).
+- **Dokumentation:** vier Qualitätskriterien für Sachaufgabengeneratoren (TASK_GENERATORS.md, MATH_STYLE_GUIDE.md), DECISIONS.md T69–T73, TASKS.md, TESTING.md, AGENTS.md. Version 0.5.1-prototype. Kein Merge, kein Deployment, keine Freigabe.
+
+## 0.5.0-prototype – 2026-12-04 – P2.2.2: Fünf Generatorfamilien zum Lernbereich 4 „Größen“ (Jahrgangsstufe 5)
+Neues Entwicklungspaket auf der freigegebenen Basisengine (`5524e46`, 0.4.4-prototype). **Lokal geprüft – nicht
+unabhängig nachgeprüft, nicht fachlich abgenommen.** Keine Änderung bestehender Spielmechanik, keine Missions-,
+UI- oder Renderer-Integration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
+- **M05-GRO-01 Größenvorstellungen und Einheiten:** Maßzahl/Maßeinheit unterscheiden, passende Maßeinheit wählen,
+  plausible Größenordnungen (Geld, Masse, Länge, Zeit, Hohlmaß), Vergleiche „am größten/am kleinsten“ über
+  verschiedene Einheiten. Neu: Antworttyp `single_choice` mit vier Optionen, stabilen IDs A–D, deterministischer
+  Reihenfolge und Validierung ausschließlich über die Antwort-ID.
+- **M05-GRO-02 Einheitenumrechnungen:** ganzzahlige Umrechnungen in beide Richtungen, Kommaschreibweise,
+  Alltagsbrüche, gemischte Einheiten (z. B. 2 h 35 min) und Sachkontexte; alle fünf Größenarten.
+- **M05-GRO-03 Rechnen mit Größen:** Summe, Differenz, Vervielfachen, Teilen; Rechnen über verschiedene Einheiten;
+  mehrschrittige Sachaufgaben und eine deklarative Tabelle.
+- **M05-GRO-04 Maßstab:** wirkliche Länge, Zeichnungslänge, Maßstabsbestimmung („1 : ?“), Verkleinerungen 1 : n und
+  Vergrößerungen n : 1 mit Einheitenumrechnung; keine Flächen-/Volumenmaßstäbe, keine Zeichenaufgaben (UI offen).
+- **M05-GRO-05 Dreisatz:** Vermehrfachen/Teilen, klassischer Dreisatz mit Kommawerten, mehrschrittige Aufgaben mit
+  Umrechnung und Tabellenangaben; Musterlösung in der schulüblichen Dreizeilenform mit ≙ (amtliches Zeichen
+  „entspricht“); keine indirekte Proportionalität, keine Prozentrechnung.
+- **Technik:** neue zentrale Umrechnungstabelle `src/math/units.ts` (ganzzahlige Faktoren, exakte rationale
+  Arithmetik, keine Gleitkommavergleiche); Aufgabenvertrag minimal erweitert (`single_choice`, `choices`,
+  `expectedChoiceId`, Tabellen-Abbildung); Fingerprint berücksichtigt die präsentierten Antwortmöglichkeiten, nicht
+  die ID der richtigen Antwort; alle Antworten exakt, ohne Rundung und ohne Toleranz (O13).
+- **Tests:** 383 Unit-Tests (davon 39 neue), **30 000 Generatorprüfungen** (15 000 neue), unabhängige Einheitentabelle
+  und ein eigener Größenparser in `tests/unit/mathReference.ts`, Vergleich mit den amtlichen Umrechnungszahlen und
+  Beispielen; `npm audit` 0 Schwachstellen; `git diff --check` sauber. Browser-Tests nicht lokal wiederholt
+  (Spielcode unverändert); GitHub-CI siehe PR.
+- **Dokumentation:** CURRICULUM.md, CURRICULUM_SOURCES.md, TASK_GENERATORS.md (inkl. Korrektur der veralteten
+  Fingerprint-Beschreibung nach T51), MATH_VALIDATION.md, MATH_STYLE_GUIDE.md, DECISIONS.md (T59–T68), TESTING.md,
+  TASKS.md, ARCHITECTURE.md, AGENTS.md. Version 0.5.0-prototype. Kein Merge, kein Deployment, keine Freigabe.
+
 ## 0.4.4-prototype – 2026-12-04 – P2.2.1.4: Bewusste Umfangsänderung – automatisches Mutationsskript entfernt (Game-Director-Entscheidung)
 Nach Review `pullrequestreview-6194847897` (neun von zehn Befunde bestätigt; R10 offen, betraf ausschließlich die Zuverlässigkeit des eigenentwickelten Mutations-Hilfsskripts). **Entscheidung des Game Directors:** kein eigenes Mutationstest-Framework weiterentwickeln; das automatische Mutationsskript wird aus dem Projektumfang entfernt. **R10 wird nicht als technisch erfolgreich repariert dargestellt** – das beanstandete Hilfsskript (`scripts/mutation-checks.mjs`, npm-Befehl `test:mutations`) wurde aufgrund dieser Entscheidung entfernt und die entsprechende Anforderung aufgehoben. Gezielte manuelle Gegenproben bleiben bei zukünftigen kritischen Implementierungen möglich, sind aber kein verpflichtender automatischer Prüfungsbestandteil. Historische Reviewberichte und Testergebnisse bleiben erhalten.
 - Entfernt: `scripts/mutation-checks.mjs`, npm-Skript `test:mutations`. Keine weiteren Referenzen auf das Skript in CI oder Doku.

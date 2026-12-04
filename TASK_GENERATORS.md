@@ -28,7 +28,7 @@ Implementiert und automatisch geprüft (15 000 Instanzen, unabhängige BigInt-Re
 Geplant (noch nicht implementiert): M05-GRO-01 bis M05-GRO-05, M05-GEO-01 bis M05-GEO-03, M06-GEO-01 bis M06-GEO-06, M06-ALG-01 bis M06-ALG-03, M06-PROP-01 bis M06-PROP-03 (insgesamt 20 weitere Familien; siehe Entwicklungsauftrag P2.2, Abschnitt 6).
 
 ### Umgesetzter Vertrag (src/math/types.ts, `MathTask`)
-Generator-ID; Themen-ID; Jahrgangsstufe; Profilzuordnung („alle“); Schwierigkeitsstufe 1–3; Seed; stabiler kanonischer Fingerprint (16 Hex, aus Generator/Variante/Stufe/Parametern/Antwortform, seedunabhängig); kanonische mathematische Parameter (`params`, JSON-kompatibel); Aufgabenvariante; Aufgabentext und optionale KaTeX-Formel getrennt; Antworttyp (`number`, `fraction`); erwarteter Wert (exakt rational, kanonisch); geforderte Darstellungsform (`integer`, `fraction_reduced`, `fraction_denominator`, `any`); Zielnenner; Taschenrechnerkennzeichnung (alle Aufgaben dieses Pakets: „Ohne Taschenrechner“); zwei gestufte Hinweise; vollständige dynamische Musterlösung (Rechenschritte mit Text und Formel getrennt, alle Gleichungsketten mathematisch geprüft).
+Generator-ID; Themen-ID; Jahrgangsstufe; Profilzuordnung („alle“); Schwierigkeitsstufe 1–3; Seed; stabiler kanonischer Fingerprint (16 Hex-Zeichen) **ausschließlich aus dem präsentierten Aufgabeninhalt** – `prompt`, `promptFormula`, `figure`, `answerType`, `requiredForm`, `targetDenominator`, `choices` (Anzeigetexte der Antwortmöglichkeiten in Präsentationsreihenfolge); unabhängig von Seed, Generator-ID, Stufe, interner Variantenbezeichnung, Hinweisen, Musterlösung und von der ID der richtigen Antwort (maßgeblich ist T51, ergänzt durch T57 und T63); kanonische mathematische Parameter (`params`, JSON-kompatibel); Aufgabenvariante; Aufgabentext und optionale KaTeX-Formel getrennt; Antworttyp (`number`, `fraction`); erwarteter Wert (exakt rational, kanonisch); geforderte Darstellungsform (`integer`, `fraction_reduced`, `fraction_denominator`, `any`); Zielnenner; Taschenrechnerkennzeichnung (alle Aufgaben dieses Pakets: „Ohne Taschenrechner“); zwei gestufte Hinweise; vollständige dynamische Musterlösung (Rechenschritte mit Text und Formel getrennt, alle Gleichungsketten mathematisch geprüft).
 
 ### Parameterbereiche und Varianten je Familie
 **M05-INT-01** – Stufe 1: zwei Operanden −20…20, Operation +/−, alle vier Vorzeichenkombinationen, null zugelassen. Stufe 2: Sachkontexte (Temperatur, Höhe, Kontostand als Punktekonto ohne Geldmechanik, Zahlengerade), Startwert −40…40, Änderung ±1…55 (Beträge ≤ 100), Antwort mit Einheit und Antwortsatz. Stufe 3: 3–4 Operanden −20…20, schrittweise Lösung von links nach rechts.
@@ -57,3 +57,85 @@ Die Beispiele aus dem Entwicklungsauftrag ((−8)+13=5, 7−(−4)=11, (−9)−
 **Musterlösungen:** `simplifySteps` (Null → „= 0“; Nenner teilt Zähler → Division; ggT > 1 → Kürzungsfaktor; ggT = 1 → „bereits vollständig gekürzt“ mit belegtem ggT).
 
 **Tests:** 341 Unit-Tests, 15 000 Instanzen, 10 Mutationen (siehe TESTING.md). Nicht fachlich abgenommen.
+
+## Status P2.2.2 (04.12.2026): fünf Familien zum Lernbereich 4 „Größen“ (Jahrgangsstufe 5)
+Implementiert und automatisch geprüft (15 000 neue Instanzen, unabhängige Referenz mit eigener Einheitentabelle),
+**zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben**.
+Themen-ID für alle fünf Familien: **RS-M5-LB4**, Profil „alle“, Jahrgangsstufe 5, Taschenrechner „Ohne Taschenrechner“.
+
+| Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
+|---|---|---|---|---|---|
+| M05-GRO-01 | RS-M5-LB4 | 5 | Größenvorstellungen und Einheiten (Single Choice) | LehrplanPLUS RS 5 LB4; Grundlegende Inhalte 5 (23.04.2025) S. 6 | implementiert |
+| M05-GRO-02 | RS-M5-LB4 | 5 | Einheitenumrechnungen | ebenda, S. 6–7 | implementiert |
+| M05-GRO-03 | RS-M5-LB4 | 5 | Rechnen mit Größen | ebenda, S. 6–7 | implementiert |
+| M05-GRO-04 | RS-M5-LB4 | 5 | Maßstab | ebenda, S. 6–7 (Maßstab 1 : 25 000; 4 : 1) | implementiert |
+| M05-GRO-05 | RS-M5-LB4 | 5 | Dreisatz | ebenda, S. 6–7; Zeichenkatalog S. 3 (≙ „entspricht“) | implementiert |
+
+### Varianten und Parameterbereiche je Familie
+- **M05-GRO-01** – Stufe 1: `einheit-waehlen` (passende Maßeinheit zu einer Alltagssituation; vier Einheitenzeichen,
+  genau eine aus der richtigen Größenart) und `masszahl-einheit` (vier Aussagen zur Unterscheidung von Maßzahl und
+  Maßeinheit). Stufe 2: `plausibel-geld`, `plausibel-masse`, `plausibel-laenge`, `plausibel-zeit`,
+  `plausibel-hohlmass` (je zwei Alltagsszenarien, vier Angaben derselben Einheit in unterschiedlichen
+  Zehnerpotenzen). Stufe 3: `groesste` und `kleinste` (vier Angaben derselben Größenart in verschiedenen Einheiten
+  mit exakt verschiedenen Werten). Immer vier Antwortmöglichkeiten, IDs A–D nach Präsentationsreihenfolge.
+- **M05-GRO-02** – Stufe 1: `umrechnung-kleinere-einheit` und `umrechnung-groessere-einheit` (ganzzahlige Werte,
+  ganzzahlige Ergebnisse, beide Richtungen; Faktoren 10, 24, 60, 100, 1000). Stufe 2: `kommaschreibweise` (eine Seite
+  endliche Dezimalzahl, andere Seite ganzzahlig) und `alltagsbruch` (1/2, 1/4, 3/4, 1/5 … mit Nenner 2, 4 oder 5).
+  Stufe 3: `gemischte-einheiten` (z. B. 2 h 35 min → min) und `sachkontext` (fünf Alltagsszenarien). Alle fünf
+  Größenarten (Geld, Masse, Länge, Zeit, Hohlmaß) treten auf; die Zieleinheit ist stets vorgegeben, die Antwort ist
+  eine Maßzahl.
+- **M05-GRO-03** – Stufe 1: `summe`, `differenz`, `vielfaches` (Faktor 2–6), `teilung` (Divisor 2–9, Dividend
+  rückwärts konstruiert) in derselben Einheit, ganzzahlig. Stufe 2: `verschiedene-einheiten` und `sachaufgabe`
+  (Umrechnung in eine gemeinsame Einheit, Kommaschreibweise, alltagstaugliche Einheitenpaare). Stufe 3:
+  `mehrschrittig` (Anzahl · Masse je Stück + Verpackung) und `tabelle` (deklarative Tabelle mit zwei bis drei
+  Posten). Nur gleichartige Größen, stets positive Ergebnisse, kein Divisor null.
+- **M05-GRO-04** – Stufe 1: `wirkliche-laenge` und `zeichnungslaenge` (Maßstäbe 1 : 10 bis 1 : 100, beide Längen in
+  cm). Stufe 2: `massstab-bestimmen` (gesuchte Zahl der Form „1 : ?“, beide Einheiten vorher in cm), `karte`
+  (cm → km) und `modell` (cm → m). Stufe 3: `karte-mehrschrittig` (zwei Teilstücke, cm → km) und `vergroesserung`
+  (Maßstab 2 : 1 bis 10 : 1, Bildlänge so begrenzt, dass höchstens 3 cm Wirklichkeit entstehen, Antwort in mm).
+- **M05-GRO-05** – Stufe 1: `vervielfachen` und `teilen` (Wert für eine Einheit ganzzahlig, alle Zwischenwerte
+  ganzzahlig). Stufe 2: `dreisatz-geld`, `dreisatz-masse`, `dreisatz-laenge`, `dreisatz-zeit`, `dreisatz-hohlmass`
+  (Wert für eine Einheit mit einer oder zwei Nachkommastellen, beide Richtungen). Stufe 3: `dreisatz-einheiten`
+  (Dreisatz plus Umrechnung g → kg) und `dreisatz-tabelle` (zwei Tabellenzeilen zur Kontrolle, Hochrechnung,
+  Umrechnung, Plausibilitätskontrolle).
+
+### Erweiterungen des Aufgabenvertrags (nur so weit erforderlich)
+- **Antworttyp `single_choice`** zusätzlich zu `number` und `fraction`. Nur M05-GRO-01 nutzt ihn; die numerischen
+  Antworttypen und ihre Formregeln bleiben unverändert.
+- **`choices`**: Antwortmöglichkeiten in Präsentationsreihenfolge (`{ id, text }`, IDs A–D) oder `null`.
+  **`expectedChoiceId`**: stabile ID der richtigen Antwortmöglichkeit oder `null`. Bei `single_choice` enthält
+  `expected` den 0-basierten Index der richtigen Option (ganze Zahl); `requiredForm` ist dann `any` und
+  `targetDenominator` ist `null`. Der Index ist redundant zu `expectedChoiceId` und wird in den Tests gegengeprüft.
+- **`figure`** kennt zusätzlich `{ kind: 'tabelle', spalten, zeilen }` (reine Textzellen, kein Renderer).
+- **`answerType`/`requiredForm`** je Aufgabe: ganzzahlige Ergebnisse der Größen-Familien fordern `integer`,
+  Ergebnisse mit Nachkommastellen `any` (keine Formforderung, exakter Wertvergleich).
+- **Fingerprint** enthält zusätzlich `choices` (nur die Anzeigetexte in Präsentationsreihenfolge); die ID der
+  richtigen Antwort und die interne Reihenfolge der Optionen vor der Mischung gehen nicht ein (T63).
+
+### Grenzen und ausgeschlossene Inhalte
+- Keine Deziliter/Zentiliter (amtlich vorhanden, projektseitig ausgeschlossen, T62), keine Jahres-/Monatsrechnungen,
+  keine Flächen- oder Volumenmaßstäbe, keine indirekte Proportionalität, keine Prozentrechnung, keine
+  Quotientengleichung als Lösungsweg, keine maßstabsgetreuen Zeichenaufgaben (keine UI, T65).
+- Keine Rundung und keine Toleranz: alle Ergebnisse sind exakt und als endliche Dezimalzahl (höchstens sechs
+  Nachkommastellen) darstellbar; geprüft für alle 15 000 Instanzen (T64).
+- Keine zufallsabhängigen unbegrenzten Schleifen: alle Auswahlschritte sind begrenzt (`rand.pick` auf vorbereiteten
+  Listen, `shuffle` statt Ziehen ohne Zurücklegen).
+
+### Testergebnisse
+383 Unit-Tests bestanden (39 neue Größen-Tests, davon 15 Generatorprüfungen mit je 1000 Instanzen); insgesamt 30 000
+Generatorinstanzen (15 000 aus P2.2.1 und 15 000 neue); Details in TESTING.md.
+
+## Korrekturrunde P2.2.2.1 (04.12.2026, 0.5.1-prototype): Qualitätskriterien und Zugriff auf Zieleinheiten
+Vier verbindliche Qualitätskriterien für alle künftigen Sachaufgabengeneratoren:
+1. **Mathematische Korrektheit** (Text, Formel, Parameter und Ergebnis stimmen überein).
+2. **Fachliche Eindeutigkeit** (gesuchte Größe, Proportionalität bzw. Voraussetzungen stehen im Text; genau eine richtige Antwort).
+3. **Alltagsrealismus** (Gegenstand und Größe passen zusammen; Wertebereiche je Sachkontext; keine zufällige Kombination von Gegenstand und Zahl).
+4. **Didaktischer Mehrwert** (höhere Stufen verlangen zusätzliche mathematische Anforderungen, nicht nur längere Texte oder größere Zahlen).
+
+**Zieleinheit für P2.3 (Renderer):** Die Einheit der erwarteten Antwort steht strukturiert in `task.params`: zuerst `ziel`, sonst `nach`, sonst `einheit` (erster vorhandener Schlüssel). Aufgaben der Maßstabsbestimmung (`massstab-bestimmen`, `massstab-vergroesserung`) haben keine Einheit; ihre Antwortform steht in `params.antwortform` (`'1:?'` oder `'?:1'`, die erwartete Zahl steht in `task.expected`). Kein Parsen von Aufgabentexten oder KaTeX-Formeln. GRO-04 Stufe 3 enthält die neue Variante `massstab-vergroesserung` (Beispiel: 3 cm Original, 12 cm Zeichnung → Antwort 4, vollständig 4 : 1).
+
+**Fingerprint:** Der Schlüssel `choices: null` änderte einmalig die Fingerprints aller bisherigen numerischen Aufgaben (DECISIONS.md T73); keine Migration.
+
+## Korrekturrunde P2.2.2.2 (04.12.2026, 0.5.2-prototype): Hinweisregeln nach Review 6197936882
+- **Hinweise verraten keine Antwort:** GRO-01-Hinweis 2 listet die Antwortoptionen nicht auf (die richtige Antwort stand dort stets an erster Stelle, unabhängig von der gemischten Anzeigereihenfolge). Hinweise führen nur mit Vergleichsgrößen und Denkstrategien zur Lösung.
+- **Einheitenkorrekte Gleichungen auch in Hinweisen:** Umrechnungen in Hinweistexten führen die Einheit mit, z. B. `350 m = (350 : 1000) km = 0,35 km`; eine Maßzahlrechnung (`350 : 1000 = 0,35`) wird nie einer Größe gleichgesetzt. Siehe MATH_STYLE_GUIDE.md.

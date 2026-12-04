@@ -16,12 +16,15 @@ Bestätigte Modellzuordnung Phase 2 (vom Game Director bestätigt, dokumentiert 
 ## Modellauswahl (zukünftige Regel)
 Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umgebung und Denkaufwand; der Game Director entscheidet über die tatsächliche Modellauswahl. Bei Mistral-gehosteten Modellen in Mistral Vibe Cloud ist der Denkaufwand automatisch und nicht manuell einstellbar. Reguläre Reviews sollen bevorzugt mit GPT-6.2 Sol und mittlerem oder hohem Denkaufwand erfolgen; GPT-6.2 Astra ist komplexen Eskalationen vorbehalten. Nachprüfungen konzentrieren sich auf offene Reviewbefunde und tatsächlich geänderte Komponenten; bereits erfolgreich durchgeführte Prüfungen werden nicht ohne konkreten Anlass wiederholt. Die vollständigen automatisierten Qualitätsanforderungen und CI-Pflichtjobs bleiben unverändert.
 
-## Tatsächlich eingesetzte Entwicklermodelle für P2.2.1
+## Tatsächlich eingesetzte Entwicklermodelle für P2.2.1 und P2.2.2
 - Erstimplementierung (P2.2.1, 0.4.0-prototype): GLM 5.3.
 - P2.2.1.1 (0.4.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel.
 - P2.2.1.2 (0.4.2-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
 - P2.2.1.3 (0.4.3-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
 - P2.2.1.4 (0.4.4-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
+- P2.2.2 (0.5.0-prototype): DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
+- P2.2.2.1 (0.5.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel.
+- P2.2.2.2 (0.5.2-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
 
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.

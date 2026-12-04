@@ -43,3 +43,37 @@ Geprüft an den Originalquellen: Zeichenkatalog (LehrplanPLUS, Stand 12.07.2022,
 - Fachsprache: „Zielnenner“, „Nenner“, „Zähler“, „kleinster gemeinsamer Nenner“ (ausgeschrieben, keine Abkürzung „kgN“ im sichtbaren Text), Arbeitsauftrag „Rechne schrittweise.“; Erweitern/Kürzen mit „von null verschieden“ und „die beide teilt“.
 - „bereits vollständig gekürzt“ nur mit belegtem ggT = 1.
 - Eine KaTeX-Oberfläche ist in diesem Paket nicht enthalten; die Strings sind für die spätere Anzeige (P2.3) vorgesehen.
+
+## Größen und Maßstab (P2.2.2, 04.12.2026)
+Belegt am Zeichenkatalog (Stand 12.07.2022, S. 3–4) und an den Grundlegenden Inhalten 5 (Stand 23.04.2025, S. 6–7).
+
+| Schreibweise | Verwendung | Beleg |
+|---|---|---|
+| `25 cm`, `3,23 €`, `2 h 35 min` | Größenangabe = Maßzahl + Leerzeichen + Maßeinheit; gemischte Angabe mit einem Leerzeichen zwischen beiden Einheiten | GI 5 S. 6–7 |
+| € , ct , t , kg , g , mg , km , m , dm , cm , mm , d , h , min , s , hl , l , ml | amtliche Einheitenzeichen dieses Pakets | GI 5 S. 6–7 |
+| `1 : 25 000`, `4 : 1` | Maßstab als Verhältnis mit Leerzeichen um den Doppelpunkt; gesuchte Zahl in der Form „1 : ?“ bzw. „? : 1“ | GI 5 S. 6–7 (amtlich „Maßstab 1 : 25 000“, „Maßstab 4 : 1“) |
+| `≙` (KaTeX `\widehat{=}`) | Dreisatzzeile „a entspricht b“ | Zeichenkatalog S. 3 „entspricht“ |
+| `·` und `:` | Mal und geteilt durch, auch in Größenrechnungen | Zeichenkatalog S. 3; GI 5 S. 2 |
+| `\text{kg}` in KaTeX-Formeln | Einheit innerhalb einer Formel (Einheitenzeichen stehen aufrecht, nicht kursiv) | Konvention dieses Pakets |
+| `2{,}5` in KaTeX, `2,5` im Klartext | deutsches Dezimalkomma; in Formeln in geschweiften Klammern, damit KaTeX kein Spatium setzt | Konvention dieses Projekts (vgl. GI 6 S. 5) |
+
+Weitere Festlegungen dieses Pakets:
+- Aufgabe, Formel und strukturierte Darstellung bleiben getrennt: `prompt` (Anweisung/Sachkontext), `promptFormula`
+  (KaTeX), `figure` (deklarative Tabelle). Tabellen werden als `{ kind: 'tabelle', spalten, zeilen }` übergeben und
+  **nicht** in diesem Paket gerendert.
+- Umrechnungsschritte werden als Gleichungsketten geschrieben, in denen jede Seite wertgleich ist, z. B.
+  `2{,}5\ \text{kg} = 2{,}5 \cdot 1000\ \text{g} = 2500\ \text{g}` und
+  `750\ \text{g} = \tfrac{750}{1000}\ \text{kg} = 0{,}75\ \text{kg}`. Die frühere, fachlich falsche Schreibweise
+  „750 g : 1000 = 0,75 kg“ (Einheit nur auf der rechten Seite) wird nicht verwendet – auch nicht in Hinweistexten
+  (P2.2.2.2: dort `350 m = (350 : 1000) km = 0,35 km`).
+- Der Dreisatz wird in der schulüblichen Dreizeilenform dargestellt:
+  `6\ \text{Dosen} \;\widehat{=}\; 18\ \text{€}`, `1\ \text{Dose} \;\widehat{=}\; 3\ \text{€}`,
+  `5\ \text{Dosen} \;\widehat{=}\; 15\ \text{€}`; der Rechenbefehl steht im Text des Lösungsschritts.
+- Keine Flächen- und Volumenmaßstäbe, keine Maßstabsangaben als Bruch, keine Schrägstriche in sichtbaren Texten;
+  Brüche erscheinen als KaTeX-Brüche mit senkrechtem Bruchstrich.
+
+## Sachaufgaben – Qualitätskriterien (P2.2.2.1, 04.12.2026)
+Mathematische Korrektheit, fachliche Eindeutigkeit, Alltagsrealismus und didaktischer Mehrwert (Details: TASK_GENERATORS.md). Gegenstand und Größe müssen zusammenpassen; höhere Stufen brauchen zusätzliche mathematische Anforderungen. Einheitennamen stehen grammatisch passend („in Kilometern“, „in Sekunden“); Geldbeträge in Sachtexten dürfen zwei Nachkommastellen haben (2,50 €), die Eingabe bleibt wertbasiert.
+
+## Hinweise (P2.2.2.2, 04.12.2026)
+Hinweise dürfen die richtige Antwort oder ihre Position nicht verraten: keine Optionsliste im Hinweis, auch nicht mit gemischter Anzeigereihenfolge (die interne Reihenfolge beginnt stets mit der richtigen Antwort). Hinweise führen mit passenden Vergleichsgrößen und Denkstrategien zur Lösung, z. B. „Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l).“ Gleichungen in Hinweisen sind ebenso einheitenkorrekt wie in Musterlösungen.
