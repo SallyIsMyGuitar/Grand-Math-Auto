@@ -20,6 +20,7 @@ Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umge
 - Erstimplementierung (P2.2.1, 0.4.0-prototype): GLM 5.3.
 - P2.2.1.1 (0.4.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel.
 - P2.2.1.2 (0.4.2-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
+- P2.2.1.3 (0.4.3-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
 
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.

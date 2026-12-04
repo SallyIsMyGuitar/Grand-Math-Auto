@@ -301,3 +301,10 @@ Lokal ausgeführt (Node ≥ 22, Sandbox); tatsächliche Ergebnisse:
 - `npm audit`: 0 Schwachstellen. `git diff --check`: sauber.
 - **Nicht ausgeführt (Sandbox-Einschränkung):** Playwright-Browser-Tests lokal nicht startbar (fehlende Systembibliotheken); die GitHub-CI von PR #5 muss die Browser-Projekte bestätigen. Keine erneute unabhängige 15 000er-Stichprobe und keine erneute vollständige KaTeX-Prüfung entwickelt.
 - **Grenzen der Prüfung:** unverändert – natürliche Sprache nur regelbasiert geprüft; Mathematik nicht fachlich freigegeben; Nachprüfung konzentriert sich auf R06/R07/R08/R10.
+
+## P2.2.1.3 – Zwei Restkorrekturen nach Review `pullrequestreview-6193382988` (04.12.2026, Version 0.4.3-prototype)
+Lokal ausgeführt (Node ≥ 22, Sandbox); tatsächliche Ergebnisse:
+- `npm run check`: Typprüfung strict, **344/344 Unit-Tests**, 15 000 Generatorinstanzen bestanden, Produktionsbuild ok.
+- **R06:** `review/493` und `review/721` erneut geprüft – Klammerwerte −1 bzw. 1 (nie null), deterministisch regenerierbar; alle Stufe-3-Varianten systematisch in den Generatorprüfungen abgedeckt.
+- **R10:** `npm run test:mutations` – 10/10 Mutationen erkannt, jeweils mit namentlich nachgewiesenem zuständigen Test und Assertionfehler/Produktcode-Fehler; Gegenprobe 1 (unveränderter Code: zuständige Tests grün, pro Mutation einzeln verifiziert), Gegenprobe 2 (Produktcodefehler → Erkennung, siehe G1–G10), Gegenprobe 3 (sachfremder Fehlschlag → keine Erkennung), Gegenprobe 4 (werfender beforeEach-Hook → keine Erkennung, Infrastrukturfehler), Gegenprobe 5 (defekte Konfiguration → Exit 2), Gegenprobe 6 (fehlender Bericht → Infrastrukturfehler), Gegenprobe 7 (null zuständige Tests → Infrastrukturfehler). Gesamtexit 0.
+- `npm audit`: 0 Schwachstellen. `git diff --check`: sauber. Browser-Tests nicht lokal wiederholt – GitHub-CI von PR #5.

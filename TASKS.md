@@ -197,4 +197,13 @@ Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abna
 | R10 Mutationsskript meldete Startfehler als „erkannt“ | korrigiert (nur JSON-Bericht mit ≥ 1 fehlgeschlagenem Test bei > 0 ausgeführten Tests gilt; Infrastrukturfehler → Exit 2), 10/10 Mutationen erkannt, Kontrollprobe bestanden |
 | Offen | GitHub-CI für den neuen Commit (inkl. Browser-Projekte), unabhängige Nachprüfung der vier Restbefunde, fachliche Abnahme (Game Director) |
 
+### P2.2.1.3 – Zwei Restkorrekturen nach Review `pullrequestreview-6193382988` (04.12.2026, Mistral Large 4, 0.4.3-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Acht von zehn Reviewbefunde unabhängig bestätigt, CI 5/5 grün; nur R06 und R10 nachgebessert.
+
+| Befund | Status |
+|---|---|
+| R06 unbegrenzte Ziehschleife in INT-03 Stufe 3 | korrigiert (direkte Auswahl des Summanden aus den zulässigen Werten in [−10, 10] ohne Nullklammer-Wert, garantierte Terminierung); `review/493`/`review/721` erneut getestet |
+| R10 falsch-positive Mutationserkennung bei Hook-Fehler | korrigiert (pro Mutation zuständige Tests zugeordnet und allein ausgeführt; Erkennung nur bei Assertionfehler/Produktcode-Fehler eines zuständigen Tests; Gegenproben 1–7 bestanden) |
+| Offen | GitHub-CI für den neuen Commit, unabhängige Nachprüfung der zwei Restbefunde, fachliche Abnahme (Game Director) |
+
 P2.1 / GAME-03 bleibt wie dokumentiert in Korrekturrunde P2.1.1 (gezielte Nachprüfung durch Codex und iPad-Test des Game Directors offen); TECH-01 bleibt offen; EXT-01 (Rückwärtsfahren) bleibt späterer Erweiterungspunkt.

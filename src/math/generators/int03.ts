@@ -124,11 +124,16 @@ function generate(request: GeneratorRequest): MathTask {
     const b = rand.int(2, 6);
     const c = rand.int(2, 6);
     const product = b * -c;
-    // Dokumentierte Grenze (T53): Der Klammerwert darf nicht null sein.
-    let d = rand.int(-10, 10);
-    while (product + d === 0) {
-      d = rand.int(-10, 10);
+    // Dokumentierte Grenze (T53): Der Klammerwert darf nicht null sein. Der
+    // unzulässige Summand wird direkt aus der Kandidatenliste ausgeschlossen
+    // (garantierte Terminierung, keine Nachziehschleife).
+    const candidates: number[] = [];
+    for (let v = -10; v <= 10; v++) {
+      if (product + v !== 0) {
+        candidates.push(v);
+      }
     }
+    const d = rand.pick(candidates);
     const inner = product + d;
     const result = a - inner;
     const formula = `${a} - \\left[ ${katexInteger(b)} \\cdot (${katexInteger(-c)}) + ${katexInteger(d)} \\right]`;
