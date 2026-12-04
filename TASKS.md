@@ -206,4 +206,14 @@ Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abna
 | R10 falsch-positive Mutationserkennung bei Hook-Fehler | korrigiert (pro Mutation zuständige Tests zugeordnet und allein ausgeführt; Erkennung nur bei Assertionfehler/Produktcode-Fehler eines zuständigen Tests; Gegenproben 1–7 bestanden) |
 | Offen | GitHub-CI für den neuen Commit, unabhängige Nachprüfung der zwei Restbefunde, fachliche Abnahme (Game Director) |
 
+### P2.2.1.4 – Bewusste Umfangsänderung: Mutations-Hilfsskript entfernt (04.12.2026, Mistral Large 4, 0.4.4-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Nach Review `pullrequestreview-6194847897` (neun von zehn Befunde bestätigt; R10 offen und nur das Hilfsskript betreffend) entscheidet der Game Director: `scripts/mutation-checks.mjs` und `test:mutations` werden entfernt, kein Ersatzframework. R10 wird nicht als technisch repariert dargestellt – die Anforderung an ein automatisches Mutationsskript wurde aufgehoben (DECISIONS.md D23). Manuelle Gegenproben bleiben situativ möglich.
+
+| Bestandteil | Status |
+|---|---|
+| `scripts/mutation-checks.mjs`, npm-Befehl `test:mutations` | entfernt |
+| 344 Unit-Tests inkl. mathematischer Regressionstests, 15 000 Generatorprüfungen, BigInt-Referenz | unverändert erhalten |
+| Mathematikengine, Spielcode, fünf CI-Pflichtjobs, Abhängigkeiten | unverändert |
+| Offen | GitHub-CI für den neuen Commit, unabhängige Nachprüfung, fachliche Abnahme (Game Director) |
+
 P2.1 / GAME-03 bleibt wie dokumentiert in Korrekturrunde P2.1.1 (gezielte Nachprüfung durch Codex und iPad-Test des Game Directors offen); TECH-01 bleibt offen; EXT-01 (Rückwärtsfahren) bleibt späterer Erweiterungspunkt.
