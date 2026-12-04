@@ -231,7 +231,10 @@ function level3(request: GeneratorRequest): MassstabDraft {
   if (rand.bool()) {
     const massstab = rand.pick([10000, 25000, 50000] as const);
     const a = rand.int(2, 6);
-    const b = rand.int(2, 6);
+    let b = rand.int(2, 6);
+    if (b === a) {
+      b = a === 6 ? 5 : a + 1;
+    }
     const gesamt = a + b;
     const wirklichCm = gesamt * massstab;
     const ergebnis = cmInKm(wirklichCm);
