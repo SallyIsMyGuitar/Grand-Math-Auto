@@ -9,7 +9,9 @@ Verbindliche Prozessbaseline für Grand Math Auto.
 6. Dokumentation, Aufgabenstatus, Entscheidungen und Changelog passend aktualisieren. Erst nach Definition of Done integrieren.
 
 ## Rollen
-Game Director: Stefan Späth (Entscheidungen, fachliche Freigabe). ChatGPT: Konzeption und Spezifikationen. Claude Sonnet 5.5: geplanter Hauptentwickler. Claude Opus 5.5: geplanter technischer Berater. Codex: Code-Review (gewünschte Modellkonfiguration beim Setup prüfen). GLM 5.3 über Mistral: geplante Routineimplementierungen. Modellverfügbarkeit nicht bestätigt. Rollen sind keine automatisch laufenden Agenten.
+Game Director: Stefan Späth (Entscheidungen, fachliche Freigabe). ChatGPT: Projektkoordination, Konzeption und Spezifikationen. Codex: unabhängige technische Code-Reviews. Rollen sind keine automatisch laufenden Agenten.
+
+Bestätigte Modellzuordnung Phase 2 (vom Game Director bestätigt, dokumentiert in DECISIONS.md D22): P2.2.1 Mathematische Basisengine – GLM 5.3; P2.2.2 Größen – DeepSeek V4.1 Flash; P2.2.3 Geometrie und SVG – Claude Sonnet 5.5; P2.2.4 Terme und Gleichungen – GLM 5.3; P2.2.5 Direkte Proportionalität – DeepSeek V4.1 Flash; P2.3 Missionssystem – Claude Sonnet 5.5; P2.4 Fortschrittssystem und P2.5 Spielstandssystem – noch festzulegen.
 
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.

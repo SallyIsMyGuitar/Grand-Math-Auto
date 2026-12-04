@@ -272,3 +272,12 @@ Umgebung: Linux-Container, Chromium (`GMA_CHROMIUM_PATH=/opt/pw-browsers/chromiu
 - **Physisches iPad** (Hardwaretastatur, Safe Areas, Touch-Bedienung des Dialogs bei kleiner Höhe).
 - Gegenprobe zu R02 im Browser: R02 ist nur per Unit-Test abgesichert (Kartenreihenfolge ist im Browser nicht veränderbar).
 - Automatisierte Prüfung der Kamera erfasst Position der Kamera, nicht Pixel.
+
+## P2.2.1 – Mathematische Basisengine (04.12.2026, Version 0.4.0-prototype)
+**Lokal ausgeführt:** `npm ci` (0 Sicherheitslücken), `npm run typecheck` (strict, ohne Befund), `npm test` (299 Unit-Tests bestanden, davon 59 neue Mathematik-Tests in `math-engine.test.ts`, `math-validation.test.ts`, `math-generators.test.ts`), `npm run build` (Produktionsbuild inkl. `verify-prod-build.mjs`: „dist enthält keine Testschnittstelle“), `npm audit` (0 vulnerabilities).
+
+**Generatorprüfungen:** 5 Familien × 3 Stufen × 1000 = 15 000 deterministische Instanzen; je Instanz geprüft: Reproduzierbarkeit (erneute Erzeugung byteweise identisch), unabhängige Referenzberechnung aus den Aufgabenparametern (separate BigInt-Implementierung mit eigenem Ausdrucksparser, `tests/unit/mathReference.ts`), Parameter- und Definitionsbereichsgrenzen, Varianten- und Vorzeichenabdeckung (positiv/negativ/null), Formregeln, Fingerprints (Inhaltsduplikate erhalten denselben Fingerprint) und mathematische Korrektheit sämtlicher Gleichungsketten der Musterlösungsschritte. Zusätzlich Coverage-Prüfungen (null als Faktor/Dividend/Ergebnis, unechte Brüche, ganzzahlige und negative Ergebnisse, kgN ≤ 120, Zielnenner ≤ 120) und Gegenproben, die absichtlich fehlerhafte Vorzeichenlogik, entfernte Kürzungsprüfung, ignorierte Punkt-vor-Strich-Regel, falsche Zielnenner und falsche Gleichungsketten erkennen müssen (alle erkannt).
+
+**Nicht ausgeführt (Sandbox-Einschränkung, wahrheitsgemäß):** Die Playwright-Browser-Tests (Chromium, Canvas-Fallback, WebKit) konnten lokal nicht gestartet werden – der Sandbox fehlen Systembibliotheken für die Browser (`libglib-2.0.so.0` u. a.), Root-Rechte zur Installation sind nicht vorhanden. Da kein Spielcode `src/math` importiert und sich Spielverhalten und E2E-Tests nicht ändern, ist das Risiko gering; die GitHub-CI des Pull Requests muss die Browser-Projekte bestätigen. Physischer iPad-Test: nicht Teil dieses Pakets.
+
+**Reviewstatus:** unabhängiges Codex-Review und fachliche Abnahme durch den Game Director offen; keine Freigabe.

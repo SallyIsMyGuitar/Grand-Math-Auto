@@ -7,8 +7,8 @@ Status: Stand 03.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0
 | SET-02 | Stack und CI einrichten | SET-01 | Lockfile, Typprüfung, Tests und Build reproduzierbar — **bereit für Review** (lokal ausgeführt; GitHub-Actions-Lauf noch nicht beobachtet) |
 | EDU-01 | Offizielle Quellen abrufen und prüfen | keine | Alle Profile und Zeichenkatalog verifiziert oder Blocker dokumentiert |
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben |
-| EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle |
-| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe |
+| EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle — **Vertrag für P2.2.1 umgesetzt und getestet (299 Unit-Tests, 15 000 Generatorinstanzen); unabhängiges Review und fachliche Freigabe offen** |
+| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** (siehe Abschnitt „Phase 2.2 – P2.2.1“) |
 | TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert — **offen**: Der Praxistest hat stattgefunden, Gerät, iPadOS- und Safari-Version sind in den Projektdokumenten aber nicht erfasst |
 | GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
 | GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
@@ -154,3 +154,20 @@ Entscheidungen: DECISIONS.md T36–T40. Nicht enthalten (Auftrag): Mathematikauf
 | R05 | P3 | Whitespace-Pflichttexte akzeptiert → `isStr` prüft nach `trim()` | src/world/worldMap.ts | unit providers.test.ts „R05“ (9); Gegenprobe: schlagen fehl |
 
 Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abnahme und Reviewstatus“ und DECISIONS.md D21. Grenzen eingehalten: kein Rückwärtsfahren (EXT-01), keine Mathematik, Missionen, XP, Speicherung, neue Anbieter oder Abhängigkeiten.
+
+
+## Phase 2.2 – P2.2.1 / Mathematische Basisengine (GLM 5.3, 04.12.2026)
+**Implementiert und lokal geprüft – NICHT unabhängig geprüft, NICHT fachlich abgenommen.** Offen: GitHub-CI (inkl. Chromium, Canvas-Fallback, WebKit; lokal in der Sandbox nicht ausführbar), unabhängiges Codex-Review, fachliche Prüfung durch den Game Director. Basis: main-Commit `242819e`.
+
+| Bestandteil | Umfang | Status |
+|---|---|---|
+| Basisengine | `src/math/`: types, random, rational, formatting, fingerprint, validation, registry | implementiert, 59 neue Unit-Tests |
+| M05-INT-01 | Addition/Subtraktion ganzer Zahlen, 3 Stufen, Sachkontexte, ohne Taschenrechner | implementiert, 1000 Instanzen je Stufe geprüft |
+| M05-INT-02 | Multiplikation/Division ganzer Zahlen, 3 Stufen, Divisor ≠ 0, Divisionen rückwärts | implementiert, 1000 Instanzen je Stufe geprüft |
+| M05-INT-03 | Verbundene Rechenoperationen, 3 Stufen, Punkt vor Strich, Klammern | implementiert, 1000 Instanzen je Stufe geprüft |
+| M06-FRAC-01 | Kürzen und Erweitern, 3 Stufen, Zielnenner ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
+| M06-FRAC-02 | Addition/Subtraktion von Brüchen, 3 Stufen, kgN ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
+| Quellenprüfung | Zeichenkatalog, Grundlegende Inhalte 5/6, Fachlehrpläne 5/6 abgerufen und mit Seiten dokumentiert | durchgeführt (siehe CURRICULUM_SOURCES.md, MATH_STYLE_GUIDE.md) |
+| Offen | 20 weitere Generatorfamilien; ISB-Gleichungen (P2.2.4); vollständige Quellenextraktion (EDU-01/EDU-02); UI-Integration (P2.3) | geplant |
+
+P2.1 / GAME-03 bleibt wie dokumentiert in Korrekturrunde P2.1.1 (gezielte Nachprüfung durch Codex und iPad-Test des Game Directors offen); TECH-01 bleibt offen; EXT-01 (Rückwärtsfahren) bleibt späterer Erweiterungspunkt.
