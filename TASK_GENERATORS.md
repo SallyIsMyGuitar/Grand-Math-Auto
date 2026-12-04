@@ -124,3 +124,14 @@ Themen-ID für alle fünf Familien: **RS-M5-LB4**, Profil „alle“, Jahrgangss
 ### Testergebnisse
 383 Unit-Tests bestanden (39 neue Größen-Tests, davon 15 Generatorprüfungen mit je 1000 Instanzen); insgesamt 30 000
 Generatorinstanzen (15 000 aus P2.2.1 und 15 000 neue); Details in TESTING.md.
+
+## Korrekturrunde P2.2.2.1 (04.12.2026, 0.5.1-prototype): Qualitätskriterien und Zugriff auf Zieleinheiten
+Vier verbindliche Qualitätskriterien für alle künftigen Sachaufgabengeneratoren:
+1. **Mathematische Korrektheit** (Text, Formel, Parameter und Ergebnis stimmen überein).
+2. **Fachliche Eindeutigkeit** (gesuchte Größe, Proportionalität bzw. Voraussetzungen stehen im Text; genau eine richtige Antwort).
+3. **Alltagsrealismus** (Gegenstand und Größe passen zusammen; Wertebereiche je Sachkontext; keine zufällige Kombination von Gegenstand und Zahl).
+4. **Didaktischer Mehrwert** (höhere Stufen verlangen zusätzliche mathematische Anforderungen, nicht nur längere Texte oder größere Zahlen).
+
+**Zieleinheit für P2.3 (Renderer):** Die Einheit der erwarteten Antwort steht strukturiert in `task.params`: zuerst `ziel`, sonst `nach`, sonst `einheit` (erster vorhandener Schlüssel). Aufgaben der Maßstabsbestimmung (`massstab-bestimmen`, `massstab-vergroesserung`) haben keine Einheit; ihre Antwortform steht in `params.antwortform` (`'1:?'` oder `'?:1'`, die erwartete Zahl steht in `task.expected`). Kein Parsen von Aufgabentexten oder KaTeX-Formeln. GRO-04 Stufe 3 enthält die neue Variante `massstab-vergroesserung` (Beispiel: 3 cm Original, 12 cm Zeichnung → Antwort 4, vollständig 4 : 1).
+
+**Fingerprint:** Der Schlüssel `choices: null` änderte einmalig die Fingerprints aller bisherigen numerischen Aufgaben (DECISIONS.md T73); keine Migration.

@@ -26,7 +26,7 @@ import type {
 import type { QuantityKind } from '../units';
 import { fromInteger, makeRational, add, sub, mul } from '../rational';
 import { createRandom } from '../random';
-import { QUANTITY_KINDS, getUnit, maszzahlText, quantityKatex, unitsOf } from '../units';
+import { QUANTITY_KINDS, getUnit, maszzahlText, quantityKatex, unitInText, unitsOf } from '../units';
 import { buildTask, levelOrThrow } from './helpers';
 import { conversionPairs } from './groHelpers';
 
@@ -84,7 +84,7 @@ function level1(request: GeneratorRequest): Gro3Draft {
     return {
       variant: art,
       params: { art, operanden: [a, b], einheit },
-      prompt: `${art === 'summe' ? 'Addiere' : 'Subtrahiere'} die beiden Größen. Gib das Ergebnis in ${unit.name} (${einheit}) an.`,
+      prompt: `${art === 'summe' ? 'Addiere' : 'Subtrahiere'} die beiden Größen. Gib das Ergebnis in ${unitInText(einheit)} an.`,
       promptFormula: `${quantityKatex(fromInteger(a), einheit)} ${art === 'summe' ? '+' : '-'} ${quantityKatex(fromInteger(b), einheit)} = \\;?\\ \\text{${einheit}}`,
       figure: null,
       ergebnis,
@@ -117,7 +117,7 @@ function level1(request: GeneratorRequest): Gro3Draft {
     return {
       variant: art,
       params: { art, operanden: [wert], faktor, einheit },
-      prompt: `Vervielfache die Größe mit der natürlichen Zahl ${faktor}. Gib das Ergebnis in ${unit.name} (${einheit}) an.`,
+      prompt: `Vervielfache die Größe mit der natürlichen Zahl ${faktor}. Gib das Ergebnis in ${unitInText(einheit)} an.`,
       promptFormula: `${faktor} \\cdot ${quantityKatex(fromInteger(wert), einheit)} = \\;?\\ \\text{${einheit}}`,
       figure: null,
       ergebnis,
@@ -150,7 +150,7 @@ function level1(request: GeneratorRequest): Gro3Draft {
   return {
     variant: art,
     params: { art, operanden: [dividend], divisor, einheit },
-    prompt: `Teile die Größe durch die natürliche Zahl ${divisor}. Gib das Ergebnis in ${unit.name} (${einheit}) an.`,
+    prompt: `Teile die Größe durch die natürliche Zahl ${divisor}. Gib das Ergebnis in ${unitInText(einheit)} an.`,
     promptFormula: `${quantityKatex(fromInteger(dividend), einheit)} : ${divisor} = \\;?\\ \\text{${einheit}}`,
     figure: null,
     ergebnis,
@@ -173,13 +173,13 @@ function level1(request: GeneratorRequest): Gro3Draft {
   };
 }
 
-/** Alltagstaugliche Einheitenpaare der Sachaufgaben (keine Tonne für ein Paket). */
+/** Alltagstaugliche Einheitenpaare der Sachaufgaben: Größenordnung des Gegenstands passt zu beiden Einheiten. */
 const ALLTAGS_PAARE: Readonly<Record<QuantityKind, readonly string[]>> = {
   geld: ['€/ct'],
-  masse: ['kg/g', 'g/mg'],
-  laenge: ['m/cm', 'km/m'],
-  zeit: ['h/min', 'min/s', 'd/h'],
-  hohlmass: ['l/ml', 'hl/l'],
+  masse: ['kg/g'],
+  laenge: ['m/cm'],
+  zeit: ['h/min'],
+  hohlmass: ['l/ml'],
 };
 
 /** Summe oder Differenz mit zwei verschiedenen Einheiten derselben Größenart. */
@@ -203,10 +203,8 @@ function mixedDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>, s
   if (ergebnis.n <= 0) {
     throw new Error('Nicht positive Größe erzeugt.');
   }
-  const zielName = getUnit(ziel).name;
-
   const kontext = sachkontext ? `${SACHKONTEXT[kind](art, a, pair.gross, b, pair.klein)} ` : '';
-  const prompt = `${kontext}Gib das Ergebnis in ${zielName} (${ziel}) an.`;
+  const prompt = `${kontext}Gib das Ergebnis in ${unitInText(ziel)} an.`;
 
   return {
     variant: sachkontext ? 'sachaufgabe' : 'verschiedene-einheiten',
@@ -259,36 +257,45 @@ function zielGrobUnit(zielGrob: boolean, pair: { gross: string; klein: string })
   return zielGrob ? pair.gross : pair.klein;
 }
 
+/** Sachtexte mit eindeutiger Fragestellung; die gesuchte Größe steht im Text, die Zieleinheit im Zusatzsatz. */
 const SACHKONTEXT: Readonly<Record<QuantityKind, (art: 'summe' | 'differenz', a: number, gross: string, b: number, klein: string) => string>> = {
   geld: (art, a, gross, b, klein) =>
     art === 'summe'
-      ? `Ein Einkauf kostet ${a} ${gross}, dazu kommen ${b} ${klein} für eine Tüte.`
-      : `Ein Einkauf kostet ${a} ${gross}; mit einer Ermäßigung werden ${b} ${klein} abgezogen.`,
+      ? `Ein Einkauf kostet ${a} ${gross}, dazu kommen ${b} ${klein} für eine Tüte. Wie viel kostet alles zusammen?`
+      : `Ein Einkauf kostet ${a} ${gross}; mit einem Gutschein werden ${b} ${klein} abgezogen. Wie viel muss bezahlt werden?`,
   masse: (art, a, gross, b, klein) =>
     art === 'summe'
-      ? `Auf eine Waage kommen ${a} ${gross} Mehl und ${b} ${klein} Zucker.`
-      : `Ein Paket wiegt ${a} ${gross}; die Verpackung wiegt ${b} ${klein}.`,
+      ? `Auf eine Waage kommen ${a} ${gross} Mehl und ${b} ${klein} Zucker. Wie schwer ist beides zusammen?`
+      : `Ein Paket wiegt mit Verpackung ${a} ${gross}; die Verpackung allein wiegt ${b} ${klein}. Wie schwer ist der Inhalt ohne Verpackung?`,
   laenge: (art, a, gross, b, klein) =>
     art === 'summe'
-      ? `Zwei Stäbe sind ${a} ${gross} und ${b} ${klein} lang und werden aneinandergelegt.`
-      : `Ein Seil ist ${a} ${gross} lang; ein Stück von ${b} ${klein} wird abgeschnitten.`,
+      ? `Zwei Stäbe sind ${a} ${gross} und ${b} ${klein} lang und werden aneinandergelegt. Wie lang sind sie zusammen?`
+      : `Ein Seil ist ${a} ${gross} lang; ein Stück von ${b} ${klein} wird abgeschnitten. Wie lang ist der Rest?`,
   zeit: (art, a, gross, b, klein) =>
     art === 'summe'
-      ? `Ein Arbeitsauftrag braucht ${a} ${gross} Vorbereitung und ${b} ${klein} Ausführung.`
-      : `Ein Film dauert ${a} ${gross}; nach ${b} ${klein} beginnt die Pause.`,
+      ? `Ein Bastelprojekt braucht ${a} ${gross} für die Vorbereitung und ${b} ${klein} für die Ausführung. Wie lange dauert es insgesamt?`
+      : `Ein Film dauert ohne Pause insgesamt ${a} ${gross}. Nach ${b} ${klein} wird die Vorführung unterbrochen. Wie lang ist der Teil des Films, der danach noch zu sehen ist?`,
   hohlmass: (art, a, gross, b, klein) =>
     art === 'summe'
-      ? `In einen Eimer werden ${a} ${gross} Wasser und ${b} ${klein} Saft gefüllt.`
-      : `Eine Flasche enthält ${a} ${gross}; daraus werden ${b} ${klein} entnommen.`,
+      ? `In einen Krug werden ${a} ${gross} Wasser und ${b} ${klein} Saft gefüllt. Wie viel Flüssigkeit ist im Krug?`
+      : `Ein Kanister enthält ${a} ${gross}; daraus werden ${b} ${klein} entnommen. Wie viel Flüssigkeit bleibt im Kanister?`,
 };
 
 interface L3Config {
   readonly kind: QuantityKind;
   readonly gross: string;
   readonly klein: string;
+  /** Tabellenposten (Gegenstände, deren Größe zur Größenart passt). */
   readonly waren: readonly string[];
-  /** Für den Sachkontext der mehrschrittigen Variante verwendbar. */
-  readonly koerperlich: boolean;
+  /** Spaltenüberschrift der Tabelle und Fragesatz zur Größenart. */
+  readonly spalte: string;
+  readonly tabellenFrage: string;
+  /** Mehrschrittige Sachaufgabe: Stückwerte der gleichartigen Teile (Größenordnung passt zum Gegenstand). */
+  readonly stueckWerte: readonly Rational[];
+  /** Bezeichnung des Gesamtwerts in Hinweisen und Lösung („Masse“, „Länge“, „Flüssigkeitsmenge“). */
+  readonly gesamtWort: string;
+  /** Aufgabentext der mehrschrittigen Variante (nur für Kinds mit Sachbezug). */
+  readonly mehrschrittig: ((anzahl: number, jeStueck: string, zusatz: string) => string) | null;
 }
 
 const L3_KINDS: readonly L3Config[] = [
@@ -297,38 +304,71 @@ const L3_KINDS: readonly L3Config[] = [
     gross: 'kg',
     klein: 'g',
     waren: ['Mehl', 'Zucker', 'Reis'],
-    koerperlich: true,
+    spalte: 'Masse je Packung',
+    tabellenFrage: 'Wie viel wiegen alle Packungen zusammen?',
+    stueckWerte: [
+      { n: 1, d: 2 },
+      { n: 3, d: 4 },
+      { n: 5, d: 4 },
+      { n: 3, d: 2 },
+      { n: 5, d: 2 },
+    ],
+    gesamtWort: 'Masse',
+    mehrschrittig: (anzahl, jeStueck, zusatz) =>
+      `Für ein Fest werden ${anzahl} Beutel Äpfel mit je ${jeStueck} kg gekauft. Zusätzlich werden ${zusatz} g Nüsse gekauft. Wie viel Kilogramm Lebensmittel sind es insgesamt?`,
   },
   {
     kind: 'hohlmass',
     gross: 'l',
     klein: 'ml',
     waren: ['Saft', 'Wasser', 'Sirup'],
-    koerperlich: true,
+    spalte: 'Inhalt je Flasche',
+    tabellenFrage: 'Wie viel Flüssigkeit ist es insgesamt?',
+    stueckWerte: [
+      { n: 1, d: 2 },
+      { n: 3, d: 4 },
+      { n: 5, d: 4 },
+      { n: 3, d: 2 },
+    ],
+    gesamtWort: 'Flüssigkeitsmenge',
+    mehrschrittig: (anzahl, jeStueck, zusatz) =>
+      `Für ein Schulfest werden ${anzahl} Flaschen Apfelsaft mit je ${jeStueck} l bereitgestellt. Außerdem steht ein Krug mit ${zusatz} ml Wasser da. Wie viel Liter Flüssigkeit sind es insgesamt?`,
   },
   {
     kind: 'laenge',
     gross: 'm',
     klein: 'cm',
     waren: ['Kabel', 'Schnur', 'Band'],
-    koerperlich: true,
+    spalte: 'Länge je Stück',
+    tabellenFrage: 'Wie lang sind alle Stücke zusammen?',
+    stueckWerte: [
+      { n: 1, d: 2 },
+      { n: 3, d: 4 },
+      { n: 3, d: 2 },
+      { n: 5, d: 2 },
+      { n: 7, d: 2 },
+    ],
+    gesamtWort: 'Länge',
+    mehrschrittig: (anzahl, jeStueck, zusatz) =>
+      `Für eine Lichterkette werden ${anzahl} Kabelstücke mit je ${jeStueck} m verwendet. Zusätzlich wird ein weiteres Kabelstück von ${zusatz} cm benötigt. Wie viel Meter Kabel werden insgesamt gebraucht?`,
   },
   {
     kind: 'geld',
     gross: '€',
     klein: 'ct',
     waren: ['Hefte', 'Stifte', 'Ordner'],
-    koerperlich: false,
+    spalte: 'Preis je Stück',
+    tabellenFrage: 'Wie viel kosten alle Posten zusammen?',
+    stueckWerte: [
+      { n: 1, d: 2 },
+      { n: 3, d: 4 },
+      { n: 5, d: 4 },
+      { n: 3, d: 2 },
+      { n: 5, d: 2 },
+    ],
+    gesamtWort: 'Gesamtpreis',
+    mehrschrittig: null,
   },
-];
-
-const KISTEN_WERTE: readonly Rational[] = [
-  { n: 1, d: 2 },
-  { n: 3, d: 4 },
-  { n: 5, d: 4 },
-  { n: 5, d: 2 },
-  { n: 7, d: 4 },
-  { n: 7, d: 2 },
 ];
 
 function level2(request: GeneratorRequest): Gro3Draft {
@@ -340,51 +380,53 @@ function level2(request: GeneratorRequest): Gro3Draft {
 function level3(request: GeneratorRequest): Gro3Draft {
   const rand = createRandom(`${GENERATOR_ID}|L3|${request.seed}`);
   const mehrschrittig = rand.bool();
-  const konfig = mehrschrittig ? rand.pick(L3_KINDS.filter((k) => k.koerperlich)) : rand.pick(L3_KINDS);
+  const konfig = mehrschrittig ? rand.pick(L3_KINDS.filter((k) => k.mehrschrittig !== null)) : rand.pick(L3_KINDS);
   const { gross, klein } = konfig;
   const faktor = getUnit(gross).factor / getUnit(klein).factor;
 
-  if (mehrschrittig) {
-    const kisten = rand.int(2, 9);
-    const jeKiste = rand.pick(KISTEN_WERTE);
-    const verpackung = (rand.int(1, 3) * faktor) / 4;
-    const ware = mul(fromInteger(kisten), jeKiste);
-    const verpackungGross = makeRational(verpackung, faktor);
-    const ergebnis = add(ware, verpackungGross);
+  if (mehrschrittig && konfig.mehrschrittig !== null) {
+    const anzahl = rand.int(2, 9);
+    const jeStueck = rand.pick(konfig.stueckWerte);
+    const zusatz = (rand.int(1, 3) * faktor) / 4;
+    const teil = mul(fromInteger(anzahl), jeStueck);
+    const zusatzGross = makeRational(zusatz, faktor);
+    const ergebnis = add(teil, zusatzGross);
+    const wort = konfig.gesamtWort;
     return {
       variant: 'mehrschrittig',
       params: {
         groesse: konfig.kind,
-        kisten,
-        jeKiste: { n: jeKiste.n, d: jeKiste.d },
-        verpackung,
+        anzahl,
+        jeStueck: { n: jeStueck.n, d: jeStueck.d },
+        zusatz,
         gross,
         klein,
+        ziel: gross,
       },
-      prompt: `In ${kisten} Kisten ist ${konfig.waren[0] ?? 'Ware'} verpackt, je ${maszzahlText(jeKiste)} ${gross}. Dazu kommt Verpackung mit insgesamt ${verpackung} ${klein}. Wie viel ${getUnit(gross).name} (${gross}) sind es insgesamt?`,
-      promptFormula: `${kisten} \\cdot ${quantityKatex(jeKiste, gross)} + ${quantityKatex(fromInteger(verpackung), klein)} = \\;?\\ \\text{${gross}}`,
+      prompt: `${konfig.mehrschrittig(anzahl, maszzahlText(jeStueck), String(zusatz))} Gib das Ergebnis in ${unitInText(gross)} an.`,
+      promptFormula: null,
       figure: null,
       ergebnis,
       hint1: {
-        text: `Rechne zuerst die Masse aller Kisten aus (Anzahl mal Masse je Kiste) und forme danach die Verpackung in die größere Einheit um; zum Schluss addierst du beide Anteile.`,
+        text: `Rechne zuerst den Gesamtwert der ${anzahl} gleichartigen Teile aus (Anzahl mal Wert je Teil). Forme dann die Zusatzangabe in ${getUnit(gross).dativ} um und addiere beide Anteile.`,
         formula: null,
       },
       hint2: {
-        text: `Multipliziere ${maszzahlText(jeKiste)} ${gross} mit ${kisten} und rechne ${verpackung} ${klein} in ${gross} um (Umrechnungszahl ${faktor}).`,
+        text: `Multipliziere ${maszzahlText(jeStueck)} ${gross} mit ${anzahl}; rechne ${zusatz} ${klein} mit der Umrechnungszahl ${faktor} in ${gross} um und addiere.`,
         formula: null,
       },
       solution: [
         {
-          text: `Masse aller Kisten:`,
-          formula: `${kisten} \\cdot ${quantityKatex(jeKiste, gross)} = ${quantityKatex(ware, gross)}`,
+          text: `${wort} der ${anzahl} gleichartigen Teile:`,
+          formula: `${anzahl} \\cdot ${quantityKatex(jeStueck, gross)} = ${quantityKatex(teil, gross)}`,
         },
         {
-          text: `Verpackung in die größere Einheit umrechnen:`,
-          formula: `${quantityKatex(fromInteger(verpackung), klein)} = ${quantityKatex(verpackungGross, gross)}`,
+          text: `Zusatzangabe in die größere Einheit umrechnen:`,
+          formula: `${quantityKatex(fromInteger(zusatz), klein)} = ${quantityKatex(zusatzGross, gross)}`,
         },
         {
           text: `Beide Anteile addieren:`,
-          formula: `${quantityKatex(ware, gross)} + ${quantityKatex(verpackungGross, gross)} = ${quantityKatex(ergebnis, gross)}`,
+          formula: `${quantityKatex(teil, gross)} + ${quantityKatex(zusatzGross, gross)} = ${quantityKatex(ergebnis, gross)}`,
         },
         { text: `Insgesamt sind es ${maszzahlText(ergebnis)} ${gross}.`, formula: null },
       ],
@@ -398,7 +440,7 @@ function level3(request: GeneratorRequest): Gro3Draft {
   let summe = fromInteger(0);
   for (let i = 0; i < postenAnzahl; i++) {
     const anzahl = rand.int(2, 6);
-    const wert = rand.pick(KISTEN_WERTE);
+    const wert = rand.pick(konfig.stueckWerte);
     const inKlein = i === 1;
     const einheit = inKlein ? klein : gross;
     const wertAngezeigt = inKlein ? mul(wert, fromInteger(faktor)) : wert;
@@ -410,11 +452,11 @@ function level3(request: GeneratorRequest): Gro3Draft {
   const ergebnis = summe;
   const figure: TaskFigure = {
     kind: 'tabelle',
-    spalten: ['Posten', 'Anzahl', `Menge je Stück`],
+    spalten: ['Posten', 'Anzahl', konfig.spalte],
     zeilen,
   };
   const teilschritte: SolutionStep[] = posten.map((p, index) => ({
-    text: `Menge für ${namen[index] ?? 'Ware'} berechnen:`,
+    text: `Teilwert für ${namen[index] ?? 'Ware'} berechnen:`,
     formula: `${p.anzahl} \\cdot ${quantityKatex(p.wert, p.einheit)} = ${quantityKatex(mul(fromInteger(p.anzahl), p.wert), p.einheit)}`,
   }));
   return {
@@ -423,16 +465,17 @@ function level3(request: GeneratorRequest): Gro3Draft {
       groesse: konfig.kind,
       gross,
       klein,
+      ziel: gross,
       anzahlen: posten.map((p) => p.anzahl),
       werte: posten.map((p) => ({ n: p.wert.n, d: p.wert.d })),
       einheiten: posten.map((p) => p.einheit),
     },
-    prompt: `Die Tabelle zeigt mehrere Posten mit ihren Mengen. Wie viel ${getUnit(gross).name} (${gross}) sind es insgesamt?`,
+    prompt: `Die Tabelle zeigt mehrere Posten mit Anzahl und ${konfig.spalte.toLowerCase()}. ${konfig.tabellenFrage} Gib das Ergebnis in ${unitInText(gross)} an.`,
     promptFormula: null,
     figure,
     ergebnis,
     hint1: {
-      text: `Entnimm der Tabelle je Zeile die Anzahl und die Menge je Stück, berechne daraus die Menge des Postens und addiere alle Posten. Achte auf die Einheiten.`,
+      text: `Entnimm der Tabelle je Zeile die Anzahl und den Wert je Stück, berechne daraus den Wert des Postens und addiere alle Posten. Achte auf die Einheiten.`,
       formula: null,
     },
     hint2: {

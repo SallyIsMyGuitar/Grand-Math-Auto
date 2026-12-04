@@ -28,6 +28,7 @@ import type { QuantityKind } from '../units';
 import { div, fromInteger, makeRational, mul } from '../rational';
 import { createRandom } from '../random';
 import { QUANTITY_KINDS, maszzahlText, quantityKatex } from '../units';
+import { geldText } from './groHelpers';
 import { buildTask, levelOrThrow } from './helpers';
 
 const GENERATOR_ID = 'M05-GRO-05';
@@ -52,10 +53,14 @@ interface KindKontext {
   readonly einheit: string;
   readonly ding: string;
   readonly mehrzahl: string;
+  /** Satz, der die direkte Proportionalität eindeutig festlegt (gleiche Stücke, gleiches Tempo, …). */
+  readonly gleich: string;
   /** Sachkontext mit gegebener Anzahl und Angabe. */
   readonly satz: (anzahl: number, angabe: string) => string;
   /** Frage nach der gesuchten Anzahl. */
   readonly frage: (anzahl: number) => string;
+  /** Wertebereich je Stück für Stufe 2 (Kommawerte), passend zum Gegenstand. */
+  readonly kommaWerte: readonly Rational[];
 }
 
 const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
@@ -63,38 +68,82 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
     einheit: '€',
     ding: 'Dose',
     mehrzahl: 'Dosen',
+    gleich: 'Alle Dosen kosten gleich viel.',
     satz: (anzahl, angabe) => `${anzahl} Dosen kosten ${angabe}.`,
     frage: (anzahl) => `Wie viel kosten ${anzahl} Dosen?`,
+    kommaWerte: [
+      { n: 6, d: 5 },
+      { n: 3, d: 2 },
+      { n: 17, d: 10 },
+      { n: 5, d: 2 },
+      { n: 7, d: 2 },
+      { n: 9, d: 2 },
+    ],
   },
   masse: {
     einheit: 'kg',
     ding: 'Beutel',
     mehrzahl: 'Beutel',
+    gleich: 'Alle Beutel Kartoffeln sind gleich schwer.',
     satz: (anzahl, angabe) => `${anzahl} Beutel wiegen ${angabe}.`,
     frage: (anzahl) => `Wie viel wiegen ${anzahl} Beutel?`,
+    kommaWerte: [
+      { n: 3, d: 4 },
+      { n: 3, d: 2 },
+      { n: 5, d: 2 },
+      { n: 9, d: 2 },
+    ],
   },
   laenge: {
     einheit: 'm',
     ding: 'Stange',
     mehrzahl: 'Stangen',
+    gleich: 'Alle Stangen sind gleich lang.',
     satz: (anzahl, angabe) => `${anzahl} Stangen sind zusammen ${angabe} lang.`,
     frage: (anzahl) => `Wie lang sind ${anzahl} Stangen zusammen?`,
+    kommaWerte: [
+      { n: 6, d: 5 },
+      { n: 3, d: 2 },
+      { n: 9, d: 4 },
+      { n: 5, d: 2 },
+      { n: 7, d: 2 },
+    ],
   },
   zeit: {
     einheit: 'min',
     ding: 'Runde',
     mehrzahl: 'Runden',
+    gleich: 'Eine Läuferin läuft mit gleichbleibendem Tempo; alle Runden sind gleich lang.',
     satz: (anzahl, angabe) => `${anzahl} Runden dauern ${angabe}.`,
     frage: (anzahl) => `Wie lange dauern ${anzahl} Runden?`,
+    kommaWerte: [
+      { n: 9, d: 4 },
+      { n: 5, d: 2 },
+      { n: 7, d: 2 },
+      { n: 18, d: 5 },
+      { n: 9, d: 2 },
+    ],
   },
   hohlmass: {
     einheit: 'l',
     ding: 'Eimer',
     mehrzahl: 'Eimer',
+    gleich: 'Alle Eimer sind gleich groß und gleich voll gefüllt.',
     satz: (anzahl, angabe) => `${anzahl} Eimer fassen ${angabe}.`,
     frage: (anzahl) => `Wie viel fassen ${anzahl} Eimer?`,
+    kommaWerte: [
+      { n: 9, d: 2 },
+      { n: 15, d: 2 },
+      { n: 17, d: 2 },
+      { n: 21, d: 2 },
+    ],
   },
 };
+
+/** Angabe für den Aufgabentext; Geldbeträge mit zwei Nachkommastellen (reine Darstellung). */
+function angabeText(kind: QuantityKind, wert: Rational): string {
+  return kind === 'geld' ? `${geldText(wert)} €` : `${maszzahlText(wert)} ${KONTEXTE[kind].einheit}`;
+}
 
 function dreisatzSteps(
   menge1: number,
@@ -132,7 +181,7 @@ function level1(request: GeneratorRequest): DreisatzDraft {
   const wert1 = fromInteger(einheitswert * menge1);
   const wert2 = fromInteger(einheitswert * menge2);
   const mehr = menge2 > menge1;
-  const angabe1 = `${maszzahlText(wert1)} ${kontext.einheit}`;
+  const angabe1 = angabeText(kind, wert1);
   return {
     variant: mehr ? 'vervielfachen' : 'teilen',
     params: {
@@ -142,7 +191,7 @@ function level1(request: GeneratorRequest): DreisatzDraft {
       wert1: einheitswert * menge1,
       einheit: kontext.einheit,
     },
-    prompt: `${kontext.satz(menge1, angabe1)} ${kontext.frage(menge2)} Gib das Ergebnis in ${kontext.einheit} an.`,
+    prompt: `${kontext.gleich} ${kontext.satz(menge1, angabe1)} ${kontext.frage(menge2)} Gib das Ergebnis in ${kontext.einheit} an.`,
     promptFormula: null,
     figure: null,
     ergebnis: wert2,
@@ -161,25 +210,11 @@ function level1(request: GeneratorRequest): DreisatzDraft {
   };
 }
 
-/** Werte für eine Einheit mit ein oder zwei Nachkommastellen (exakt als Bruch). */
-const KOMMA_WERTE: readonly Rational[] = [
-  { n: 1, d: 4 },
-  { n: 1, d: 2 },
-  { n: 3, d: 4 },
-  { n: 6, d: 5 },
-  { n: 3, d: 2 },
-  { n: 17, d: 10 },
-  { n: 5, d: 2 },
-  { n: 34, d: 10 },
-  { n: 45, d: 10 },
-  { n: 125, d: 10 },
-];
-
 function level2(request: GeneratorRequest): DreisatzDraft {
   const rand = createRandom(`${GENERATOR_ID}|L2|${request.seed}`);
   const kind = rand.pick(QUANTITY_KINDS);
   const kontext = KONTEXTE[kind];
-  const einheitswert = rand.pick(KOMMA_WERTE);
+  const einheitswert = rand.pick(kontext.kommaWerte);
   const menge1 = rand.int(2, 7);
   let menge2 = rand.int(2, 9);
   if (menge2 === menge1) {
@@ -188,7 +223,7 @@ function level2(request: GeneratorRequest): DreisatzDraft {
   const wert1 = mul(einheitswert, fromInteger(menge1));
   const wert2 = mul(einheitswert, fromInteger(menge2));
   const mehr = menge2 > menge1;
-  const angabe1 = `${maszzahlText(wert1)} ${kontext.einheit}`;
+  const angabe1 = angabeText(kind, wert1);
   return {
     variant: `dreisatz-${kind}`,
     params: {
@@ -198,7 +233,7 @@ function level2(request: GeneratorRequest): DreisatzDraft {
       wert1: { n: wert1.n, d: wert1.d },
       einheit: kontext.einheit,
     },
-    prompt: `${kontext.satz(menge1, angabe1)} ${kontext.frage(menge2)} Gib das Ergebnis in ${kontext.einheit} an.`,
+    prompt: `${kontext.gleich} ${kontext.satz(menge1, angabe1)} ${kontext.frage(menge2)} Gib das Ergebnis in ${kontext.einheit} an.`,
     promptFormula: null,
     figure: null,
     ergebnis: wert2,
@@ -224,7 +259,8 @@ function level3(request: GeneratorRequest): DreisatzDraft {
   const rand = createRandom(`${GENERATOR_ID}|L3|${request.seed}`);
   const grammJeStueck = rand.pick(GRAMM_JE_STUECK);
   const menge1 = rand.int(2, 8);
-  const menge2 = rand.pick(GERADE_MENGEN);
+  // Zweite Angabe unterscheidet sich von der ersten (keine identischen Tabellenzeilen).
+  const menge2 = rand.pick(GERADE_MENGEN.filter((m) => m !== menge1));
   const wert1 = grammJeStueck * menge1;
   const wert2 = grammJeStueck * menge2;
   const ergebnis = makeRational(wert2, 1000);
@@ -240,12 +276,12 @@ function level3(request: GeneratorRequest): DreisatzDraft {
         einheit: 'g',
         ziel: 'kg',
       },
-      prompt: `${menge1} m eines Kabels wiegen ${wert1} g. Wie viel Kilogramm wiegen ${menge2} m dieses Kabels? Gib das Ergebnis in Kilogramm (kg) an.`,
+      prompt: `Ein Kabel hat auf der ganzen Länge die gleiche Masse je Meter. ${menge1} m des Kabels wiegen ${wert1} g. Wie viel wiegen ${menge2} m dieses Kabels? Gib das Ergebnis in Kilogramm (kg) an.`,
       promptFormula: null,
       figure: null,
       ergebnis,
       hint1: {
-        text: `Rechne zuerst mit dem Dreisatz auf ein Meter herunter und dann auf die gesuchte Länge hoch. Anschließend formst du die Masse von Gramm in Kilogramm um (1 kg = 1000 g).`,
+        text: `Rechne zuerst mit dem Dreisatz auf 1 m herunter und dann auf die gesuchte Länge hoch. Anschließend formst du die Masse von Gramm in Kilogramm um (1 kg = 1000 g).`,
         formula: `1\\ \\text{kg} = 1000\\ \\text{g}`,
       },
       hint2: {
@@ -255,7 +291,7 @@ function level3(request: GeneratorRequest): DreisatzDraft {
       solution: [
         { text: `Gegeben:`, formula: `${menge1}\\ \\text{m} ${ENTSPRICHT} ${wert1}\\ \\text{g}` },
         {
-          text: `Durch ${menge1} teilen (Masse für ein Meter):`,
+          text: `Durch ${menge1} teilen (Masse für 1 m):`,
           formula: `1\\ \\text{m} ${ENTSPRICHT} ${grammJeStueck}\\ \\text{g}`,
         },
         {
@@ -271,7 +307,8 @@ function level3(request: GeneratorRequest): DreisatzDraft {
     };
   }
 
-  const menge3 = rand.pick([8, 10, 12, 14, 16, 18, 20] as const);
+  // Gesuchte Anzahl unterscheidet sich von beiden Tabellenzeilen; sie kann kleiner oder größer sein.
+  const menge3 = rand.pick([5, 8, 10, 12, 14, 16, 18, 20].filter((m) => m !== menge1 && m !== menge2));
   const wert3 = grammJeStueck * menge3;
   const ergebnisTabelle = makeRational(wert3, 1000);
   const figure: TaskFigure = {
@@ -295,12 +332,12 @@ function level3(request: GeneratorRequest): DreisatzDraft {
       einheit: 'g',
       ziel: 'kg',
     },
-    prompt: `Die Tabelle zeigt die Masse gleichartiger Schrauben. Wie viel Kilogramm wiegen ${menge3} solcher Schrauben? Gib das Ergebnis in Kilogramm (kg) an.`,
+    prompt: `Die Tabelle zeigt die Masse großer Industrieschrauben, die alle gleich schwer sind. Wie viel wiegen ${menge3} solcher Schrauben? Gib das Ergebnis in Kilogramm (kg) an.`,
     promptFormula: null,
     figure,
     ergebnis: ergebnisTabelle,
     hint1: {
-      text: `Entnimm der Tabelle eine Zeile, rechne mit dem Dreisatz auf eine Schraube herunter und prüfe das Ergebnis an der zweiten Zeile. Danach rechnest du auf die gesuchte Stückzahl hoch und formst in Kilogramm um.`,
+      text: `Entnimm der Tabelle eine Zeile, rechne mit dem Dreisatz auf eine Schraube herunter und prüfe das Ergebnis an der zweiten Zeile; beide Zeilen müssen dieselbe Masse je Schraube ergeben. Danach rechnest du auf die gesuchte Stückzahl hoch und formst in Kilogramm um.`,
       formula: `1\\ \\text{kg} = 1000\\ \\text{g}`,
     },
     hint2: {
@@ -325,7 +362,7 @@ function level3(request: GeneratorRequest): DreisatzDraft {
         formula: `${wert3}\\ \\text{g} = ${quantityKatex(ergebnisTabelle, 'kg')}`,
       },
       {
-        text: `Plausibilitätskontrolle: ${menge3} Schrauben wiegen mehr als ${menge2} Schrauben (${maszzahlText(ergebnisTabelle)} kg gegenüber ${maszzahlText(vergleich)} kg); das Ergebnis ist schlüssig.`,
+        text: `Plausibilitätskontrolle: ${menge3} Schrauben sind ${menge3 > menge2 ? 'mehr' : 'weniger'} als ${menge2} Schrauben; deshalb ist ihre Masse ${menge3 > menge2 ? 'größer' : 'kleiner'} als die von ${menge2} Schrauben (${maszzahlText(ergebnisTabelle)} kg gegenüber ${maszzahlText(vergleich)} kg). Das Ergebnis ist schlüssig.`,
         formula: null,
       },
       { text: `Das Ergebnis lautet ${maszzahlText(ergebnisTabelle)} kg.`, formula: null },

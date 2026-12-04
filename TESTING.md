@@ -368,3 +368,15 @@ Geprüft wird unter anderem:
   ausschließlich `src/math/` und Tests. Der Status der fünf CI-Pflichtjobs wird über GitHub Actions geprüft.
 - Kein unabhängiges Review (Codex) und keine fachliche Abnahme (Game Director) – der Bericht behauptet beides nicht.
 - Keine visuelle Prüfung der amtlichen PDFs (nur Volltextextraktion, siehe CURRICULUM_SOURCES.md).
+
+## P2.2.2.1 – Korrekturen der Größen-Generatoren (04.12.2026, Version 0.5.1-prototype)
+Ausgangspunkt `3631269b`. **Lokal ausgeführt – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.**
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | erfolgreich |
+| `npm run check` (Typprüfung, Tests, Build) | erfolgreich: **412/412 Unit-Tests** (14 Dateien), davon **29 neue gezielte Tests** in `tests/unit/math-generators-gro-review.test.ts`; bestehende 30 000 Generatorprüfungen unverändert bestanden |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | sauber |
+
+Gezielte Regressionen: `convertQuantity` (t ↔ kg, rationale Werte, gleiche Einheit, Größenartfremdes, kontrollierte Ablehnung), fachliche Referenz je GRO-01-Vorlage, Größenordnungsabstand der Optionen, Zeitfaktoren, GRO-02-Sachkontext (2 km 350 m = 2,35 km), Film- und Kabelaufgaben, Tabellenzellen gegen Parameter, verschiedene Dreisatz-Tabellenzeilen, Plausibilitätsrichtung (mehr/weniger), beide Maßstabsrichtungen (`1 : ?`, `? : 1`), Zieleinheitszugriff, Dativformen, `choices: null` im Fingerprint, die im Review genannten Seeds. Keine KaTeX-Massenprüfung, keine zusätzlichen 30 000 Stichproben, Browser-Tests nicht lokal wiederholt (Spielcode unverändert); GitHub-CI siehe PR #6.

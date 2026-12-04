@@ -61,7 +61,7 @@ const EXPECTED_VARIANTS: Record<string, Record<number, string[]>> = {
   'M05-GRO-04': {
     1: ['wirkliche-laenge', 'zeichnungslaenge'],
     2: ['massstab-bestimmen', 'karte', 'modell'],
-    3: ['karte-mehrschrittig', 'vergroesserung'],
+    3: ['karte-mehrschrittig', 'vergroesserung', 'massstab-vergroesserung'],
   },
   'M05-GRO-05': {
     1: ['vervielfachen', 'teilen'],
@@ -69,6 +69,11 @@ const EXPECTED_VARIANTS: Record<string, Record<number, string[]>> = {
     3: ['dreisatz-einheiten', 'dreisatz-tabelle'],
   },
 };
+
+/** Maßstabsaufgaben, bei denen die Antwort eine einheitenlose Zahl der Antwortform 1 : ? bzw. ? : 1 ist. */
+function istMassstabsbestimmung(task: MathTask): boolean {
+  return task.variant === 'massstab-bestimmen' || task.variant === 'massstab-vergroesserung';
+}
 
 function params(task: MathTask): Record<string, unknown> {
   return task.params as Record<string, unknown>;
@@ -125,7 +130,7 @@ function checkTexts(task: MathTask): void {
 function checkSolution(task: MathTask): void {
   const einheit = answerUnit(task, params(task));
   // Bei der Maßstabsbestimmung ist die Antwort eine einheitenlose Zahl (1 : n).
-  const dimErwartet = task.variant === 'massstab-bestimmen' ? null : refUnit(einheit).kind;
+  const dimErwartet = istMassstabsbestimmung(task) ? null : refUnit(einheit).kind;
   const expectedInBase = bmul(toBig(task), { n: dimErwartet === null ? 1n : refUnit(einheit).factor, d: 1n });
   let letzteKette: Quantity | null = null;
   const paare: { left: Quantity; right: Quantity }[] = [];
@@ -176,8 +181,9 @@ function checkSolution(task: MathTask): void {
   const schluss = task.solution[task.solution.length - 1];
   expect(schluss?.formula ?? null).toBeNull();
   const schlussText = (schluss as { text: string }).text;
-  if (task.variant === 'massstab-bestimmen') {
-    expect(schlussText).toContain(`1 : ${formatRatGerman(toBig(task))}`);
+  if (istMassstabsbestimmung(task)) {
+    const zahl = formatRatGerman(toBig(task));
+    expect(schlussText).toContain(params(task)['antwortform'] === '?:1' ? `${zahl} : 1` : `1 : ${zahl}`);
   } else {
     expect(schlussText).toContain(`${formatRatGerman(toBig(task))} ${einheit}`);
   }
@@ -291,7 +297,9 @@ function checkFamilyLimits(task: MathTask): void {
       const von = typeof p['von'] === 'string' ? p['von'] : String(p['gross']);
       const nach = String(p['nach'] ?? p['klein']);
       expect(refUnit(von).kind).toBe(refUnit(nach).kind);
-      expect(von).not.toBe(nach);
+      if (p['ganz'] === undefined) {
+        expect(von).not.toBe(nach);
+      }
       if (task.difficulty === 1) {
         expect(task.expected.d).toBe(1);
         const wert = refRational(p['wert']);
@@ -387,7 +395,16 @@ function checkFamilyLimits(task: MathTask): void {
         const massstab = BigInt(Number(p['massstab']));
         expect(massstab >= 2n).toBe(true);
         expect(task.prompt).toContain(`${massstab} : 1`);
+      } else if (aufgabe === 'massstab-vergroesserung') {
+        expect(p['antwortform']).toBe('?:1');
+        expect(task.prompt).toContain('? : 1');
+        expect(task.promptFormula).toContain('? : 1');
+        expect(task.expected.d).toBe(1);
+        expect(task.expected.n).toBeGreaterThanOrEqual(2);
+        // Zeichnung ist länger als das Original; Antwort = Zeichnungslänge : wirkliche Länge
+        expect(beq(toBig(task), bmake(BigInt(Number(p['zeichnung'])), BigInt(Number(p['wirklich'])))) ).toBe(true);
       } else if (aufgabe === 'massstab-bestimmen') {
+        expect(p['antwortform']).toBe('1:?');
         expect(task.prompt).toContain('1 : ?');
         expect(task.promptFormula).toContain('1 : ');
         expect(task.expected.d).toBe(1);
@@ -708,7 +725,7 @@ describe('Grenzen und Sonderfälle der Größen-Familien', () => {
   it('M05-GRO-04 Stufe 1 hält beide Längen in derselben Einheit', () => {
     for (const task of sample('M05-GRO-04', 1)) {
       expect(params(task)['einheit']).toBe('cm');
-      expect(task.prompt).toContain('Zentimeter (cm)');
+      expect(task.prompt).toContain('Zentimetern (cm)');
     }
   });
 

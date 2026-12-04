@@ -70,3 +70,6 @@ Weitere Festlegungen dieses Pakets:
   `5\ \text{Dosen} \;\widehat{=}\; 15\ \text{€}`; der Rechenbefehl steht im Text des Lösungsschritts.
 - Keine Flächen- und Volumenmaßstäbe, keine Maßstabsangaben als Bruch, keine Schrägstriche in sichtbaren Texten;
   Brüche erscheinen als KaTeX-Brüche mit senkrechtem Bruchstrich.
+
+## Sachaufgaben – Qualitätskriterien (P2.2.2.1, 04.12.2026)
+Mathematische Korrektheit, fachliche Eindeutigkeit, Alltagsrealismus und didaktischer Mehrwert (Details: TASK_GENERATORS.md). Gegenstand und Größe müssen zusammenpassen; höhere Stufen brauchen zusätzliche mathematische Anforderungen. Einheitennamen stehen grammatisch passend („in Kilometern“, „in Sekunden“); Geldbeträge in Sachtexten dürfen zwei Nachkommastellen haben (2,50 €), die Eingabe bleibt wertbasiert.

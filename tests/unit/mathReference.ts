@@ -817,7 +817,9 @@ export function referenceQuantityExpected(generatorId: string, params: Record<st
     case 'M05-GRO-02': {
       if (typeof params['ganz'] === 'number') {
         const ratio = refFactorRatio(str('gross'), str('klein'));
-        return badd(bmul(bmake(BigInt(num('ganz')), 1n), bmake(ratio, 1n)), bmake(BigInt(num('rest')), 1n));
+        const inKlein = badd(bmul(bmake(BigInt(num('ganz')), 1n), bmake(ratio, 1n)), bmake(BigInt(num('rest')), 1n));
+        // Zieleinheit laut params.nach (klein oder gross): Umrechnung der gemischten Angabe.
+        return refConvert(inKlein, str('klein'), str('nach'));
       }
       const von = str('von');
       const nach = str('nach');
@@ -851,9 +853,9 @@ export function referenceQuantityExpected(generatorId: string, params: Record<st
         return art === 'summe' ? badd(links, rechts) : bsub(links, rechts);
       }
       const gross = str('gross');
-      if (params['kisten'] !== undefined) {
-        const ware = bmul(bmake(BigInt(num('kisten')), 1n), refRational(params['jeKiste']));
-        const verpackung = refConvert(bmake(BigInt(num('verpackung')), 1n), str('klein'), gross);
+      if (params['anzahl'] !== undefined) {
+        const ware = bmul(bmake(BigInt(num('anzahl')), 1n), refRational(params['jeStueck']));
+        const verpackung = refConvert(bmake(BigInt(num('zusatz')), 1n), str('klein'), gross);
         return badd(ware, verpackung);
       }
       const anzahlen = liste('anzahlen').map((value) => refRational(value));
@@ -888,6 +890,11 @@ export function referenceQuantityExpected(generatorId: string, params: Record<st
         const teile = liste('teile').map((value) => BigInt(value as number));
         const gesamt = (teile[0] as bigint) + (teile[1] as bigint);
         return bdiv(bmul(bmake(gesamt, 1n), bmake(BigInt(num('massstab')), 1n)), bmake(100_000n, 1n));
+      }
+      if (aufgabe === 'massstab-vergroesserung') {
+        const zeichnung = refConvert(bmake(BigInt(num('zeichnung')), 1n), str('einheitZeichnung'), 'cm');
+        const wirklich = refConvert(bmake(BigInt(num('wirklich')), 1n), str('einheitWirklich'), 'cm');
+        return bdiv(zeichnung, wirklich);
       }
       if (aufgabe === 'vergroesserung') {
         const cm = bdiv(bmake(BigInt(num('bild')), 1n), bmake(BigInt(num('massstab')), 1n));

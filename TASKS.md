@@ -235,3 +235,19 @@ Missionsintegration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
 |Quellenprüfung|Fachlehrplan LB4, Grundlegende Inhalte 5 (S. 6–7), Zeichenkatalog (S. 3–4) abgerufen und dokumentiert|durchgeführt (siehe CURRICULUM_SOURCES.md)|
 |Tests|383 Unit-Tests, 30 000 Generatorprüfungen, unabhängige Einheitentabelle|bestanden (siehe TESTING.md)|
 |Offen|GitHub-CI des PR, unabhängiges Review (Codex), fachliche Abnahme (Game Director), Renderer für Tabellen und Optionen (P2.3), maßstabsgetreue Zeichenaufgaben (UI erforderlich)|offen |
+
+### P2.2.2.1 – Korrekturen der Größen-Generatoren (04.12.2026, Claude Sonnet 5.5, Denkaufwand mittel, 0.5.1-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Bezug: Review `pullrequestreview-6197312672` zu `3631269b`. Bestehender Branch und PR #6; keine neuen Abhängigkeiten.
+
+| Punkt | Umfang | Status |
+|---|---|---|
+| R01 GRO-01 | alle Größenvorstellungen fachlich überarbeitet, Hinweise passend zur Größenart | umgesetzt, Referenztest je Vorlage |
+| R02 GRO-02 | Stufe 3 `sachkontext` mit gemischten Einheiten → Kommazahl | umgesetzt |
+| R03 GRO-03 | eindeutige Fragen, gegenstandsbezogene Kontexte, korrekte Größenart in Lösungen | umgesetzt |
+| R04 GRO-05 | Proportionalität im Text, verschiedene Tabellenzeilen, richtige Plausibilitätsrichtung | umgesetzt |
+| R05 Sprache | Dativ-Einheitennamen, Geld mit zwei Nachkommastellen im Text | umgesetzt |
+| R06 `convertQuantity` | gekürzter Faktorquotient | umgesetzt, Regressionstests |
+| R07 Fingerprint | einmaliger Wechsel dokumentiert (T73) | dokumentiert |
+| R08 Maßstab | `? : 1` generiert und getestet, Zieleinheiten für P2.3 dokumentiert | umgesetzt |
+| R09 Tests | 29 neue gezielte Tests | bestanden |
+| Offen | GitHub-CI, unabhängige Nachprüfung (Codex), fachliche Abnahme (Game Director) | offen |

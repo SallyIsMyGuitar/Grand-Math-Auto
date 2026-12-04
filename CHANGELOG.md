@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.1-prototype – 2026-12-04 – P2.2.2.1: Korrekturen der Größen-Generatoren nach Review `pullrequestreview-6197312672`
+Korrekturrunde zu `3631269b329935cc36990ca67fa36000921c5992` (0.5.0-prototype; Review CHANGES REQUESTED, CI 5/5 grün). Entwicklermodell: Claude Sonnet 5.5 (Denkaufwand mittel). **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.** Keine neuen Abhängigkeiten, keine Änderung an Spielcode, Missionen, UI oder der freigegebenen Basisengine.
+- **R01 GRO-01:** sämtliche statischen Größenvorstellungen fachlich überarbeitet (u. a. „einfaches neues Kinderfahrrad“ 200 €, Linienbus, Hühnerei, reguläre Fußballspielzeit 90 min ohne Pause, Trinkglas 250 ml mit korrekten Teelöffel-/Milchpackungs-Vergleichen, Schokolade statt Briefmarke); Optionen unterscheiden sich um mindestens eine Größenordnung; Hinweis 1 mit Alltagsankern der Größenart, Hinweis 2 gegenstandsbezogen; Zeitvergleich nennt die tatsächlichen Faktoren (60, 3600, 24).
+- **R02 GRO-02 Stufe 3:** Zweig `sachkontext` verlangt jetzt gemischte Einheiten, die in der größeren Einheit mit Komma zusammenzuführen sind (2 km 350 m = 2,35 km); Hinweise nennen die tatsächlichen Schritte; keine Operation „durch 1“; realistische Zeitkontexte (Film statt Unterrichtsstunde).
+- **R03 GRO-03:** Sachtexte mit eindeutiger Frage (Film „ohne Pause insgesamt … Wie lang ist der Teil, der danach noch zu sehen ist?“), gegenstandsbezogene mehrschrittige Aufgaben (Kabel: Länge statt Masse, Beutel Äpfel, Flaschen Saft), Tabellen mit passender Spaltenüberschrift; Parameter `kisten`/`jeKiste`/`verpackung` zu `anzahl`/`jeStueck`/`zusatz` umbenannt.
+- **R04 GRO-05:** Proportionalität steht im Aufgabentext (gleich lange Stangen, gleich schwere Beutel usw.), Kommawerte je Gegenstand realistisch; Tabelle mit verschiedenen Zeilen und von beiden Zeilen verschiedener Zielanzahl; Plausibilitätskontrolle mit richtiger Richtung (mehr bzw. weniger Schrauben); große Industrieschrauben.
+- **R05:** Einheitennamen im Dativ („in Kilometern“, „in Sekunden“) über die Tabelle in `units.ts`; Geldbeträge in Dreisatz-Sachtexten mit zwei Nachkommastellen (reine Darstellung, wertgleiche Eingaben bleiben richtig).
+- **R06 `convertQuantity`:** gekürzter Faktorquotient statt großer Zwischenwerte (2 t → 2000 kg, 5000 kg → 5 t, 6000 kg → 6 t); Wertebereichsgrenzen der Rationalarithmetik unverändert.
+- **R07:** der Fingerprint-Schlüssel `choices: null` ändert einmalig alle bisherigen numerischen Fingerprints (T63); wegen fehlendem Spielstandssystem akzeptiert, keine Migration, Hashalgorithmus unverändert (DECISIONS.md T73).
+- **R08:** neue Variante `massstab-vergroesserung` (Stufe 3, Antwortform `? : 1`); strukturierte Antwortform `params.antwortform` (`'1:?'` bzw. `'?:1'`); Zugriff auf Zieleinheiten für P2.3 dokumentiert (TASK_GENERATORS.md).
+- **R09 Tests:** 29 neue gezielte Tests in `tests/unit/math-generators-gro-review.test.ts` (insgesamt 412 Unit-Tests; die bestehenden 30 000 Generatorprüfungen laufen unverändert in den Projekttests).
+- **Dokumentation:** vier Qualitätskriterien für Sachaufgabengeneratoren (TASK_GENERATORS.md, MATH_STYLE_GUIDE.md), DECISIONS.md T69–T73, TASKS.md, TESTING.md, AGENTS.md. Version 0.5.1-prototype. Kein Merge, kein Deployment, keine Freigabe.
+
 ## 0.5.0-prototype – 2026-12-04 – P2.2.2: Fünf Generatorfamilien zum Lernbereich 4 „Größen“ (Jahrgangsstufe 5)
 Neues Entwicklungspaket auf der freigegebenen Basisengine (`5524e46`, 0.4.4-prototype). **Lokal geprüft – nicht
 unabhängig nachgeprüft, nicht fachlich abgenommen.** Keine Änderung bestehender Spielmechanik, keine Missions-,

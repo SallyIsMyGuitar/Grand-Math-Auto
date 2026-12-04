@@ -6,7 +6,12 @@
 // Stufe 1: einfache Verkleinerungen 1 : n, beide Längen in derselben Einheit.
 // Stufe 2: Maßstab bestimmen, Karten- und Modellkontexte mit Umrechnung
 //          zwischen cm und m bzw. km.
-// Stufe 3: mehrschrittige Maßstabsaufgaben und einfache Vergrößerungen n : 1.
+// Stufe 3: mehrschrittige Maßstabsaufgaben und einfache Vergrößerungen n : 1,
+//          einschließlich der Bestimmung eines Vergrößerungsmaßstabs (Antwortform ? : 1).
+//
+// Strukturierte Antwortform (params.antwortform): '1:?' (Verkleinerung, gesucht ist die
+// Zahl nach dem Doppelpunkt) bzw. '?:1' (Vergrößerung, gesucht ist die Zahl vor dem
+// Doppelpunkt). Die erwartete Antwort ist in beiden Fällen die gesuchte Zahl.
 //
 // Keine Flächen- oder Volumenmaßstäbe. Maßstabsgetreue Zeichenaufgaben sind
 // Bestandteil des Lehrplans, benötigen aber eine geeignete Benutzeroberfläche
@@ -63,7 +68,7 @@ function level1(request: GeneratorRequest): MassstabDraft {
     return {
       variant: 'wirkliche-laenge',
       params: { aufgabe: 'wirkliche-laenge', zeichnung, massstab, einheit: 'cm' },
-      prompt: `Eine Strecke ist auf einer Zeichnung ${zeichnung} cm lang. Der Maßstab beträgt 1 : ${massstab}. Wie lang ist die Strecke in Wirklichkeit? Gib das Ergebnis in Zentimeter (cm) an.`,
+      prompt: `Eine Strecke ist auf einer Zeichnung ${zeichnung} cm lang. Der Maßstab beträgt 1 : ${massstab}. Wie lang ist die Strecke in Wirklichkeit? Gib das Ergebnis in Zentimetern (cm) an.`,
       promptFormula: `\\text{Maßstab } 1 : ${massstab}`,
       ergebnis,
       hint1: {
@@ -71,7 +76,7 @@ function level1(request: GeneratorRequest): MassstabDraft {
         formula: null,
       },
       hint2: {
-        text: `Multipliziere die Länge auf der Zeichnung (${zeichnung} cm) mit ${massstab}. Beide Längen bleiben in Zentimeter.`,
+        text: `Multipliziere die Länge auf der Zeichnung (${zeichnung} cm) mit ${massstab}. Beide Längen bleiben in Zentimetern.`,
         formula: null,
       },
       solution: [
@@ -92,7 +97,7 @@ function level1(request: GeneratorRequest): MassstabDraft {
   return {
     variant: 'zeichnungslaenge',
     params: { aufgabe: 'zeichnungslaenge', wirklich, massstab, einheit: 'cm' },
-    prompt: `Eine Strecke ist in Wirklichkeit ${wirklich} cm lang und soll im Maßstab 1 : ${massstab} gezeichnet werden. Wie lang wird die Strecke auf der Zeichnung? Gib das Ergebnis in Zentimeter (cm) an.`,
+    prompt: `Eine Strecke ist in Wirklichkeit ${wirklich} cm lang und soll im Maßstab 1 : ${massstab} gezeichnet werden. Wie lang wird die Strecke auf der Zeichnung? Gib das Ergebnis in Zentimetern (cm) an.`,
     promptFormula: `\\text{Maßstab } 1 : ${massstab}`,
     ergebnis,
     hint1: {
@@ -100,7 +105,7 @@ function level1(request: GeneratorRequest): MassstabDraft {
       formula: null,
     },
     hint2: {
-      text: `Dividiere die wirkliche Länge (${wirklich} cm) durch ${massstab}. Beide Längen bleiben in Zentimeter.`,
+      text: `Dividiere die wirkliche Länge (${wirklich} cm) durch ${massstab}. Beide Längen bleiben in Zentimetern.`,
       formula: null,
     },
     solution: [
@@ -125,7 +130,7 @@ function karteDraft(massstab: number, zeichnung: number, rand: ReturnType<typeof
     return {
       variant: 'karte',
       params: { aufgabe: 'karte', zeichnung, massstab, ziel: 'km' },
-      prompt: `Auf einer Karte im Maßstab 1 : ${massstab} ist eine Strecke ${zeichnung} cm lang. Wie lang ist die Strecke in Wirklichkeit? Gib das Ergebnis in Kilometer (km) an.`,
+      prompt: `Auf einer Karte im Maßstab 1 : ${massstab} ist eine Strecke ${zeichnung} cm lang. Wie lang ist die Strecke in Wirklichkeit? Gib das Ergebnis in Kilometern (km) an.`,
       promptFormula: `\\text{Maßstab } 1 : ${massstab}`,
       ergebnis,
       hint1: {
@@ -138,7 +143,7 @@ function karteDraft(massstab: number, zeichnung: number, rand: ReturnType<typeof
       },
       solution: [
         {
-          text: `Zuerst die wirkliche Länge in Zentimeter berechnen:`,
+          text: `Zuerst die wirkliche Länge in Zentimetern berechnen:`,
           formula: `${zeichnung}\\ \\text{cm} \\cdot ${massstab} = ${wirklichCm}\\ \\text{cm}`,
         },
         {
@@ -153,7 +158,7 @@ function karteDraft(massstab: number, zeichnung: number, rand: ReturnType<typeof
   return {
     variant: 'modell',
     params: { aufgabe: 'modell', modell: zeichnung, massstab, ziel: 'm' },
-    prompt: `Ein Modell im Maßstab 1 : ${massstab} ist ${zeichnung} cm lang. Wie lang ist das Original? Gib das Ergebnis in Meter (m) an.`,
+    prompt: `Ein Modell im Maßstab 1 : ${massstab} ist ${zeichnung} cm lang. Wie lang ist das Original? Gib das Ergebnis in Metern (m) an.`,
     promptFormula: `\\text{Maßstab } 1 : ${massstab}`,
     ergebnis,
     hint1: {
@@ -166,7 +171,7 @@ function karteDraft(massstab: number, zeichnung: number, rand: ReturnType<typeof
     },
     solution: [
       {
-        text: `Zuerst die wirkliche Länge in Zentimeter berechnen:`,
+        text: `Zuerst die wirkliche Länge in Zentimetern berechnen:`,
         formula: `${zeichnung}\\ \\text{cm} \\cdot ${massstab} = ${wirklichCm}\\ \\text{cm}`,
       },
       {
@@ -200,6 +205,7 @@ function level2(request: GeneratorRequest): MassstabDraft {
       einheitZeichnung: 'cm',
       einheitWirklich,
       form: 'verkleinerung',
+      antwortform: '1:?',
     },
     prompt: `Auf einer Karte ist eine Strecke ${zeichnung} cm lang. In Wirklichkeit ist dieselbe Strecke ${wirklich} ${einheitWirklich} lang. Gib den Maßstab in der Form 1 : ? an.`,
     promptFormula: `1 : \\;?`,
@@ -226,9 +232,63 @@ function level2(request: GeneratorRequest): MassstabDraft {
   };
 }
 
+/** Gegenstände mit realistischer wirklicher Länge in cm (für Vergrößerungen). */
+const KLEINE_GEGENSTAENDE: readonly { readonly artikel: string; readonly name: string; readonly pronomen: string; readonly cm: number }[] = [
+  { artikel: 'Eine', name: 'Büroklammer', pronomen: 'sie', cm: 3 },
+  { artikel: 'Ein', name: 'Bleistiftspitzer', pronomen: 'er', cm: 2 },
+  { artikel: 'Eine', name: 'Schraube', pronomen: 'sie', cm: 4 },
+  { artikel: 'Ein', name: 'Radiergummi', pronomen: 'er', cm: 5 },
+  { artikel: 'Ein', name: 'Schlüssel', pronomen: 'er', cm: 6 },
+];
+
+function vergroesserungMassstabDraft(rand: ReturnType<typeof createRandom>): MassstabDraft {
+  const gegenstand = rand.pick(KLEINE_GEGENSTAENDE);
+  const massstab = rand.pick([2, 3, 4, 5, 10] as const);
+  const wirklich = gegenstand.cm;
+  const zeichnung = wirklich * massstab;
+  return {
+    variant: 'massstab-vergroesserung',
+    params: {
+      aufgabe: 'massstab-vergroesserung',
+      zeichnung,
+      wirklich,
+      einheitZeichnung: 'cm',
+      einheitWirklich: 'cm',
+      form: 'vergroesserung',
+      antwortform: '?:1',
+    },
+    prompt: `${gegenstand.artikel} ${gegenstand.name} ist in Wirklichkeit ${wirklich} cm lang. Auf einer Zeichnung ist ${gegenstand.pronomen} ${zeichnung} cm lang. Gib den Maßstab der Zeichnung in der Form ? : 1 an.`,
+    promptFormula: `\\;? : 1`,
+    ergebnis: fromInteger(massstab),
+    hint1: {
+      text: `Bei einer Vergrößerung ist die Zeichnung länger als das Original. Beim Maßstab ? : 1 steht vor dem Doppelpunkt die Zeichnungslänge, nach dem Doppelpunkt die wirkliche Länge. Bestimme, wie oft die wirkliche Länge in der Zeichnungslänge enthalten ist.`,
+      formula: null,
+    },
+    hint2: {
+      text: `Beide Längen sind in Zentimetern angegeben. Dividiere die Zeichnungslänge ${zeichnung} cm durch die wirkliche Länge ${wirklich} cm.`,
+      formula: null,
+    },
+    solution: [
+      {
+        text: `Beide Längen stehen bereits in derselben Einheit; die Zeichnungslänge ist größer, also liegt eine Vergrößerung vor.`,
+        formula: null,
+      },
+      {
+        text: `Zeichnungslänge durch die wirkliche Länge teilen:`,
+        formula: `${zeichnung}\\ \\text{cm} : ${wirklich}\\ \\text{cm} = ${massstab}`,
+      },
+      { text: `Der Maßstab lautet ${massstab} : 1.`, formula: null },
+    ],
+  };
+}
+
 function level3(request: GeneratorRequest): MassstabDraft {
   const rand = createRandom(`${GENERATOR_ID}|L3|${request.seed}`);
-  if (rand.bool()) {
+  const zweig = rand.int(0, 2);
+  if (zweig === 2) {
+    return vergroesserungMassstabDraft(rand);
+  }
+  if (zweig === 0) {
     const massstab = rand.pick([10000, 25000, 50000] as const);
     const a = rand.int(2, 6);
     let b = rand.int(2, 6);
@@ -241,7 +301,7 @@ function level3(request: GeneratorRequest): MassstabDraft {
     return {
       variant: 'karte-mehrschrittig',
       params: { aufgabe: 'karte-mehrschrittig', teile: [a, b], massstab, ziel: 'km' },
-      prompt: `Ein Wanderweg besteht aus zwei Teilstücken. Auf einer Karte im Maßstab 1 : ${massstab} sind die Teilstücke ${a} cm und ${b} cm lang. Wie lang ist der ganze Wanderweg in Wirklichkeit? Gib das Ergebnis in Kilometer (km) an.`,
+      prompt: `Ein Wanderweg besteht aus zwei Teilstücken. Auf einer Karte im Maßstab 1 : ${massstab} sind die Teilstücke ${a} cm und ${b} cm lang. Wie lang ist der ganze Wanderweg in Wirklichkeit? Gib das Ergebnis in Kilometern (km) an.`,
       promptFormula: `\\text{Maßstab } 1 : ${massstab}`,
       ergebnis,
       hint1: {
@@ -284,7 +344,7 @@ function level3(request: GeneratorRequest): MassstabDraft {
   return {
     variant: 'vergroesserung',
     params: { aufgabe: 'vergroesserung', bild, massstab, form: 'vergroesserung', ziel: 'mm' },
-    prompt: `Ein Bild einer Ameise im Maßstab ${massstab} : 1 ist ${bild} cm lang. Wie lang ist die Ameise in Wirklichkeit? Gib das Ergebnis in Millimeter (mm) an.`,
+    prompt: `Ein Bild einer Ameise im Maßstab ${massstab} : 1 ist ${bild} cm lang. Wie lang ist die Ameise in Wirklichkeit? Gib das Ergebnis in Millimetern (mm) an.`,
     promptFormula: `\\text{Maßstab } ${massstab} : 1`,
     ergebnis,
     hint1: {

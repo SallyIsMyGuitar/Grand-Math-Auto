@@ -11,7 +11,7 @@
 // Hohlmaßes (projektseitig auf hl, l und ml begrenzt, siehe DECISIONS.md).
 
 import type { Rational } from './types';
-import { div, makeRational, mul } from './rational';
+import { makeRational, mul } from './rational';
 import { formatDecimalFromRational } from './formatting';
 
 /** Größenarten des Lernbereichs 4. */
@@ -20,30 +20,32 @@ export type QuantityKind = 'geld' | 'masse' | 'laenge' | 'zeit' | 'hohlmass';
 export interface UnitDefinition {
   readonly symbol: string;
   readonly name: string;
+  /** Dativ Plural für Sätze wie „in Kilometern“ (keine allgemeine Flexion, nur diese Tabelle). */
+  readonly dativ: string;
   readonly kind: QuantityKind;
   /** Ganzzahliger Faktor bezogen auf die kleinste Einheit der Größenart. */
   readonly factor: number;
 }
 
 const UNIT_LIST: readonly UnitDefinition[] = [
-  { symbol: 'ct', name: 'Cent', kind: 'geld', factor: 1 },
-  { symbol: '€', name: 'Euro', kind: 'geld', factor: 100 },
-  { symbol: 'mg', name: 'Milligramm', kind: 'masse', factor: 1 },
-  { symbol: 'g', name: 'Gramm', kind: 'masse', factor: 1000 },
-  { symbol: 'kg', name: 'Kilogramm', kind: 'masse', factor: 1_000_000 },
-  { symbol: 't', name: 'Tonne', kind: 'masse', factor: 1_000_000_000 },
-  { symbol: 'mm', name: 'Millimeter', kind: 'laenge', factor: 1 },
-  { symbol: 'cm', name: 'Zentimeter', kind: 'laenge', factor: 10 },
-  { symbol: 'dm', name: 'Dezimeter', kind: 'laenge', factor: 100 },
-  { symbol: 'm', name: 'Meter', kind: 'laenge', factor: 1000 },
-  { symbol: 'km', name: 'Kilometer', kind: 'laenge', factor: 1_000_000 },
-  { symbol: 's', name: 'Sekunde', kind: 'zeit', factor: 1 },
-  { symbol: 'min', name: 'Minute', kind: 'zeit', factor: 60 },
-  { symbol: 'h', name: 'Stunde', kind: 'zeit', factor: 3600 },
-  { symbol: 'd', name: 'Tag', kind: 'zeit', factor: 86_400 },
-  { symbol: 'ml', name: 'Milliliter', kind: 'hohlmass', factor: 1 },
-  { symbol: 'l', name: 'Liter', kind: 'hohlmass', factor: 1000 },
-  { symbol: 'hl', name: 'Hektoliter', kind: 'hohlmass', factor: 100_000 },
+  { symbol: 'ct', name: 'Cent', dativ: 'Cent', kind: 'geld', factor: 1 },
+  { symbol: '€', name: 'Euro', dativ: 'Euro', kind: 'geld', factor: 100 },
+  { symbol: 'mg', name: 'Milligramm', dativ: 'Milligramm', kind: 'masse', factor: 1 },
+  { symbol: 'g', name: 'Gramm', dativ: 'Gramm', kind: 'masse', factor: 1000 },
+  { symbol: 'kg', name: 'Kilogramm', dativ: 'Kilogramm', kind: 'masse', factor: 1_000_000 },
+  { symbol: 't', name: 'Tonne', dativ: 'Tonnen', kind: 'masse', factor: 1_000_000_000 },
+  { symbol: 'mm', name: 'Millimeter', dativ: 'Millimetern', kind: 'laenge', factor: 1 },
+  { symbol: 'cm', name: 'Zentimeter', dativ: 'Zentimetern', kind: 'laenge', factor: 10 },
+  { symbol: 'dm', name: 'Dezimeter', dativ: 'Dezimetern', kind: 'laenge', factor: 100 },
+  { symbol: 'm', name: 'Meter', dativ: 'Metern', kind: 'laenge', factor: 1000 },
+  { symbol: 'km', name: 'Kilometer', dativ: 'Kilometern', kind: 'laenge', factor: 1_000_000 },
+  { symbol: 's', name: 'Sekunde', dativ: 'Sekunden', kind: 'zeit', factor: 1 },
+  { symbol: 'min', name: 'Minute', dativ: 'Minuten', kind: 'zeit', factor: 60 },
+  { symbol: 'h', name: 'Stunde', dativ: 'Stunden', kind: 'zeit', factor: 3600 },
+  { symbol: 'd', name: 'Tag', dativ: 'Tagen', kind: 'zeit', factor: 86_400 },
+  { symbol: 'ml', name: 'Milliliter', dativ: 'Millilitern', kind: 'hohlmass', factor: 1 },
+  { symbol: 'l', name: 'Liter', dativ: 'Litern', kind: 'hohlmass', factor: 1000 },
+  { symbol: 'hl', name: 'Hektoliter', dativ: 'Hektolitern', kind: 'hohlmass', factor: 100_000 },
 ];
 
 /** Alle Größenarten in fester Reihenfolge. */
@@ -67,6 +69,11 @@ export function getUnit(symbol: string): UnitDefinition {
     throw new Error(`Unbekannte Einheit: ${symbol}`);
   }
   return unit;
+}
+
+/** Einheitenname im Dativ Plural mit Zeichen, z. B. „Kilometern (km)“ (für „Gib das Ergebnis in … an“). */
+export function unitInText(symbol: string): string {
+  return `${getUnit(symbol).dativ} (${symbol})`;
 }
 
 /** Alle Einheiten einer Größenart, aufsteigend nach Faktor. */
@@ -107,7 +114,9 @@ export function convertQuantity(value: Rational, fromSymbol: string, toSymbol: s
   if (from.symbol === to.symbol) {
     return value;
   }
-  return div(mul(value, makeRational(from.factor, 1)), makeRational(to.factor, 1));
+  // Erst den gekürzten Faktorquotienten bilden (z. B. t → kg = 1000), dann multiplizieren:
+  // So entstehen keine unnötig großen Zwischenwerte (2 t → 2000 kg, 6000 kg → 6 t).
+  return mul(value, makeRational(from.factor, to.factor));
 }
 
 /** Exakte Maßzahl als deutscher Dezimaltext; nicht endliche Dezimalzahlen werfen einen Fehler. */

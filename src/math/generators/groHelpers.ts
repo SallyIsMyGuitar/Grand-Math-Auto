@@ -59,3 +59,10 @@ export function terminatingDivisor(faktor: number): number {
   }
   return 1;
 }
+
+/** Geldbetrag in Sachtexten mit zwei Nachkommastellen, z. B. „2,50“ (nur Darstellung, keine Eingabeform). */
+export function geldText(wert: { readonly n: number; readonly d: number }): string {
+  const cent = Math.round((wert.n * 100) / wert.d);
+  const euro = Math.floor(cent / 100);
+  return `${euro},${String(cent % 100).padStart(2, '0')}`;
+}

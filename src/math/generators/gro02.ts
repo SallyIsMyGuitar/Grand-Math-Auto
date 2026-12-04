@@ -6,7 +6,9 @@
 //          beide Richtungen (kleinere und größere Einheit).
 // Stufe 2: Kommaschreibweise (eine Seite endliche Dezimalzahl) und einfache
 //          Alltagsbrüche (1/2, 1/4, 3/4, 1/5 …).
-// Stufe 3: gemischte Einheiten (z. B. 2 h 35 min) und Sachkontexte.
+// Stufe 3: gemischte Einheiten (z. B. 2 h 35 min) und Sachkontexte mit gemischten
+//          Einheiten, die in einer gemeinsamen größeren Einheit mit Komma
+//          anzugeben sind (z. B. 2 km 350 m = 2,35 km).
 //
 // Die Zieleinheit ist immer vorgegeben; die Antwort ist eine Maßzahl. Alle
 // Werte sind exakt (rational) und als endliche Dezimalzahl darstellbar.
@@ -23,7 +25,7 @@ import type {
 import type { QuantityKind } from '../units';
 import { fromInteger, makeRational } from '../rational';
 import { createRandom } from '../random';
-import { QUANTITY_KINDS, getUnit, maszzahlKatex, maszzahlText, quantityKatex, quantityText } from '../units';
+import { QUANTITY_KINDS, getUnit, maszzahlKatex, maszzahlText, quantityKatex, quantityText, unitInText } from '../units';
 import { buildTask, levelOrThrow } from './helpers';
 import { conversionPairs, decimalDivisors, terminatingDivisor, type ConversionPair } from './groHelpers';
 
@@ -42,6 +44,9 @@ interface ConversionDraft {
   readonly ergebnis: Rational;
   readonly hint1: Hint;
   readonly hint2: Hint;
+  /** Eigene Hinweise für Aufgaben, deren Schritte nicht einer einfachen Umrechnung entsprechen. */
+  readonly hint1Override?: Hint;
+  readonly hint2Override?: Hint;
   readonly solution: readonly SolutionStep[];
 }
 
@@ -90,19 +95,19 @@ function conversionHints(wert: Rational, von: string, nach: string): { hint1: Hi
       formula: `1\\ \\text{${gross.symbol}} = ${faktor}\\ \\text{${klein.symbol}}`,
     },
     hint2: {
-      text: `Die Maßzahl ${maszzahlText(wert)} steht in ${vonUnit.name} und soll in ${nachUnit.name} angegeben werden. ${inKleinereEinheit ? `Multipliziere ${maszzahlText(wert)} mit ${faktor}.` : `Dividiere ${maszzahlText(wert)} durch ${faktor}.`}`,
+      text: `Die Maßzahl ${maszzahlText(wert)} steht in ${vonUnit.dativ} und soll in ${nachUnit.dativ} angegeben werden. ${inKleinereEinheit ? `Multipliziere ${maszzahlText(wert)} mit ${faktor}.` : `Dividiere ${maszzahlText(wert)} durch ${faktor}.`}`,
       formula: null,
     },
   };
 }
 
 function targetPrompt(nach: string): string {
-  return `Gib die Maßzahl in ${getUnit(nach).name} (${nach}) an.`;
+  return `Gib die Maßzahl in ${unitInText(nach)} an.`;
 }
 
 function makeDraft(draft: Omit<ConversionDraft, 'hint1' | 'hint2'>): ConversionDraft {
   const hints = conversionHints(draft.wert, draft.von, draft.nach);
-  return { ...draft, hint1: hints.hint1, hint2: hints.hint2 };
+  return { ...draft, hint1: draft.hint1Override ?? hints.hint1, hint2: draft.hint2Override ?? hints.hint2 };
 }
 
 /** Paar, das eine ganzzahlige Umrechnungszahl mit passender Teilbarkeit liefert. */
@@ -243,17 +248,58 @@ function level2(request: GeneratorRequest): ConversionDraft {
 }
 
 interface Scenario {
-  readonly von: string;
-  readonly nach: string;
-  readonly text: (angabe: string) => string;
+  readonly gross: string;
+  readonly klein: string;
+  /** Maßzahlen der größeren Einheit (ganzzahlig). */
+  readonly ganz: readonly [number, number];
+  /** Maßzahlen der kleineren Einheit, die als Rest im Sachkontext vorkommen (ergeben endliche Dezimalzahlen). */
+  readonly rest: readonly number[];
+  readonly text: (ganz: string, rest: string) => string;
+  readonly frage: string;
 }
 
+/** Realistische Wertebereiche je Größenart; Gegenstand und Größe passen zusammen. */
 const SCENARIOS: Readonly<Record<QuantityKind, Scenario>> = {
-  geld: { von: '€', nach: 'ct', text: (a) => `Ein Heft kostet ${a}. Wie viel Cent sind das?` },
-  masse: { von: 'kg', nach: 'g', text: (a) => `Ein Paket Mehl wiegt ${a}. Wie viel Gramm sind das?` },
-  laenge: { von: 'km', nach: 'm', text: (a) => `Eine Strecke ist ${a} lang. Wie viel Meter sind das?` },
-  zeit: { von: 'h', nach: 'min', text: (a) => `Eine Unterrichtsstunde dauert ${a}. Wie viel Minuten sind das?` },
-  hohlmass: { von: 'l', nach: 'ml', text: (a) => `Eine Flasche enthält ${a}. Wie viel Milliliter sind das?` },
+  geld: {
+    gross: '€',
+    klein: 'ct',
+    ganz: [2, 25],
+    rest: [5, 10, 20, 25, 40, 50, 75, 90],
+    text: (g, r) => `Ein Einkauf kostet ${g} € und ${r} ct.`,
+    frage: 'Wie viel Euro sind das?',
+  },
+  masse: {
+    gross: 'kg',
+    klein: 'g',
+    ganz: [1, 6],
+    rest: [50, 100, 125, 200, 250, 350, 400, 500, 750],
+    text: (g, r) => `Ein Paket wiegt ${g} kg und ${r} g.`,
+    frage: 'Wie viel Kilogramm sind das?',
+  },
+  laenge: {
+    gross: 'km',
+    klein: 'm',
+    ganz: [1, 9],
+    rest: [100, 150, 200, 250, 350, 400, 500, 750],
+    text: (g, r) => `Ein Wanderweg ist ${g} km und ${r} m lang.`,
+    frage: 'Wie viel Kilometer sind das?',
+  },
+  zeit: {
+    gross: 'h',
+    klein: 'min',
+    ganz: [1, 4],
+    rest: [6, 12, 15, 24, 30, 36, 42, 45, 48],
+    text: (g, r) => `Ein Film dauert ${g} h und ${r} min.`,
+    frage: 'Wie viele Stunden sind das?',
+  },
+  hohlmass: {
+    gross: 'l',
+    klein: 'ml',
+    ganz: [1, 5],
+    rest: [100, 125, 200, 250, 350, 400, 500, 750],
+    text: (g, r) => `In einem Krug sind ${g} l und ${r} ml Wasser.`,
+    frage: 'Wie viel Liter sind das?',
+  },
 };
 
 function gemischtDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>): ConversionDraft {
@@ -264,13 +310,21 @@ function gemischtDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>
   const ergebnis = fromInteger(gesamt);
   return makeDraft({
     variant: 'gemischte-einheiten',
-    params: { groesse: kind, gross: pair.gross, klein: pair.klein, ganz, rest },
+    params: { groesse: kind, gross: pair.gross, klein: pair.klein, ganz, rest, nach: pair.klein },
     prompt: `Die Angabe enthält zwei Einheiten derselben Größenart. ${targetPrompt(pair.klein)}`,
     promptFormula: `${ganz}\\ \\text{${pair.gross}}\\ ${rest}\\ \\text{${pair.klein}} = \\;?\\ \\text{${pair.klein}}`,
     wert: fromInteger(gesamt),
     von: pair.klein,
     nach: pair.klein,
     ergebnis,
+    hint1Override: {
+      text: `Die Angabe besteht aus zwei Teilen. Rechne den Teil in der größeren Einheit in die kleinere Einheit um (mit der Umrechnungszahl multiplizieren) und addiere dann den Rest.`,
+      formula: `1\\ \\text{${pair.gross}} = ${pair.faktor}\\ \\text{${pair.klein}}`,
+    },
+    hint2Override: {
+      text: `${ganz} ${pair.gross} sind ${ganz * pair.faktor} ${pair.klein}. Addiere dazu die restlichen ${rest} ${pair.klein}.`,
+      formula: null,
+    },
     solution: [
       {
         text: `Umrechnungszahl dieser beiden Einheiten:`,
@@ -292,35 +346,50 @@ function gemischtDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>
   });
 }
 
+/** Gemischte Angabe im Sachkontext: Der kleinere Teil wird umgerechnet, dann addiert; Ergebnis mit Komma. */
 function sachkontextDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>): ConversionDraft {
   const scenario = SCENARIOS[kind];
-  const faktor = getUnit(scenario.von).factor / getUnit(scenario.nach).factor;
-  const nennerKandidaten = decimalDivisors(faktor);
-  const nenner = rand.pick(nennerKandidaten);
-  const zaehlerKandidaten: number[] = [];
-  const grenze = Math.min(3 * nenner, Math.floor((100000 * nenner) / faktor));
-  for (let n = 1; n <= grenze; n++) {
-    if (n % nenner !== 0) {
-      zaehlerKandidaten.push(n);
-    }
-  }
-  if (zaehlerKandidaten.length === 0) {
-    throw new Error('Keine Kommazahl im zulässigen Bereich.');
-  }
-  const n = rand.pick(zaehlerKandidaten);
-  const wert = makeRational(n, nenner);
-  const ergebnis = fromInteger((n * faktor) / nenner);
-  const angabe = `${maszzahlText(wert)} ${scenario.von}`;
+  const { gross, klein } = scenario;
+  const faktor = getUnit(gross).factor / getUnit(klein).factor;
+  const ganz = rand.int(scenario.ganz[0], scenario.ganz[1]);
+  const rest = rand.pick(scenario.rest);
+  const restGross = makeRational(rest, faktor);
+  const ergebnis = makeRational(ganz * faktor + rest, faktor);
   return makeDraft({
     variant: 'sachkontext',
-    params: { groesse: kind, von: scenario.von, nach: scenario.nach, wert: { n, d: nenner } },
-    prompt: `${scenario.text(angabe)} ${targetPrompt(scenario.nach)}`,
+    params: { groesse: kind, gross, klein, ganz, rest, nach: gross },
+    prompt: `${scenario.text(String(ganz), String(rest))} ${scenario.frage} ${targetPrompt(gross)}`,
     promptFormula: null,
-    wert,
-    von: scenario.von,
-    nach: scenario.nach,
+    wert: fromInteger(ganz * faktor + rest),
+    von: klein,
+    nach: gross,
     ergebnis,
-    solution: conversionSteps(wert, scenario.von, scenario.nach, ergebnis),
+    hint1Override: {
+      text: `Die Angabe besteht aus zwei Teilen. Gesucht ist alles in ${getUnit(gross).dativ}: Rechne nur den kleineren Teil mit der Umrechnungszahl in die größere Einheit um (dividieren) und addiere ihn zum ganzen Teil.`,
+      formula: `1\\ \\text{${gross}} = ${faktor}\\ \\text{${klein}}`,
+    },
+    hint2Override: {
+      text: `${rest} ${klein} sind ${rest} : ${faktor} = ${maszzahlText(restGross)} ${gross}. Addiere dazu ${ganz} ${gross}.`,
+      formula: null,
+    },
+    solution: [
+      {
+        text: `Umrechnungszahl dieser beiden Einheiten:`,
+        formula: `1\\ \\text{${gross}} = ${faktor}\\ \\text{${klein}}`,
+      },
+      {
+        text: `Den kleineren Teil in die größere Einheit umrechnen (dividieren):`,
+        formula: `${quantityKatex(fromInteger(rest), klein)} = ${quantityKatex(restGross, gross)}`,
+      },
+      {
+        text: `Beide Teile in derselben Einheit addieren:`,
+        formula: `${quantityKatex(fromInteger(ganz), gross)} + ${quantityKatex(restGross, gross)} = ${quantityKatex(ergebnis, gross)}`,
+      },
+      {
+        text: `Die gesuchte Maßzahl ist ${maszzahlText(ergebnis)}; die vollständige Angabe lautet ${quantityText(ergebnis, gross)}.`,
+        formula: null,
+      },
+    ],
   });
 }
 
