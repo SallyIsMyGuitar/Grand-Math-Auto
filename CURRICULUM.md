@@ -16,3 +16,13 @@ Stabile Themen-ID, Jahrgang, Profilzugehörigkeit, Originalbezeichnung, Quelle u
 
 ## Abdeckungsregel
 Jedes offizielle Grundwissenselement muss mindestens einer geprüften Aufgabenfamilie zugeordnet sein. Jede Familie muss zur Quelle zurückverfolgbar sein. Nicht sinnvoll automatisierbare Elemente ausdrücklich markieren und mit Game Director eine fachlich geeignete Aufgabenform entscheiden. Keine Inhalte aus späteren Jahrgängen zur künstlichen Steigerung der Schwierigkeit. Abdeckungsmatrix erst nach Quellenprüfung erstellen.
+
+## Umsetzung P2.2.1 (04.12.2026)
+Für die mathematische Basisengine implementierte Themen-IDs (stabil, JSON-kompatibel):
+
+| Themen-ID | Jahrgang | LehrplanPLUS-Lernbereich | Grundlegende Inhalte | Profile | Status |
+|---|---|---|---|---|---|
+| RS-M5-LB2 | 5 | LB 2 Ganze Zahlen | S. 13–15 | alle | implementiert (M05-INT-01/02/03); zur fachlichen Abnahme bereit, nicht freigegeben |
+| RS-M6-LB1 | 6 | LB 1 Rationale Zahlen | S. 3–4 | alle | implementiert (M06-FRAC-01/02); zur fachlichen Abnahme bereit, nicht freigegeben |
+
+Die übrigen 20 Generatorfamilien des P2.2-Katalogs sind geplant und nicht implementiert. Die vollständige Quellen-/Themenmatrix der Jahrgangsstufen 5–9 (EDU-02) bleibt offen; die Profiltrennung (I / II/III) greift erst ab Jahrgangsstufe 7.

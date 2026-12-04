@@ -7,8 +7,8 @@ Status: Stand 03.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0
 | SET-02 | Stack und CI einrichten | SET-01 | Lockfile, Typprüfung, Tests und Build reproduzierbar — **bereit für Review** (lokal ausgeführt; GitHub-Actions-Lauf noch nicht beobachtet) |
 | EDU-01 | Offizielle Quellen abrufen und prüfen | keine | Alle Profile und Zeichenkatalog verifiziert oder Blocker dokumentiert |
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben |
-| EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle |
-| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe |
+| EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle — **Vertrag für P2.2.1 umgesetzt und getestet (299 Unit-Tests, 15 000 Generatorinstanzen); unabhängiges Review und fachliche Freigabe offen** |
+| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** (siehe Abschnitt „Phase 2.2 – P2.2.1“) |
 | TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert — **offen**: Der Praxistest hat stattgefunden, Gerät, iPadOS- und Safari-Version sind in den Projektdokumenten aber nicht erfasst |
 | GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
 | GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
@@ -154,3 +154,66 @@ Entscheidungen: DECISIONS.md T36–T40. Nicht enthalten (Auftrag): Mathematikauf
 | R05 | P3 | Whitespace-Pflichttexte akzeptiert → `isStr` prüft nach `trim()` | src/world/worldMap.ts | unit providers.test.ts „R05“ (9); Gegenprobe: schlagen fehl |
 
 Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abnahme und Reviewstatus“ und DECISIONS.md D21. Grenzen eingehalten: kein Rückwärtsfahren (EXT-01), keine Mathematik, Missionen, XP, Speicherung, neue Anbieter oder Abhängigkeiten.
+
+
+## Phase 2.2 – P2.2.1 / Mathematische Basisengine (GLM 5.3, 04.12.2026)
+**Implementiert und lokal geprüft – NICHT unabhängig geprüft, NICHT fachlich abgenommen.** Offen: GitHub-CI (inkl. Chromium, Canvas-Fallback, WebKit; lokal in der Sandbox nicht ausführbar), unabhängiges Codex-Review, fachliche Prüfung durch den Game Director. Basis: main-Commit `242819e`.
+
+| Bestandteil | Umfang | Status |
+|---|---|---|
+| Basisengine | `src/math/`: types, random, rational, formatting, fingerprint, validation, registry | implementiert, 59 neue Unit-Tests |
+| M05-INT-01 | Addition/Subtraktion ganzer Zahlen, 3 Stufen, Sachkontexte, ohne Taschenrechner | implementiert, 1000 Instanzen je Stufe geprüft |
+| M05-INT-02 | Multiplikation/Division ganzer Zahlen, 3 Stufen, Divisor ≠ 0, Divisionen rückwärts | implementiert, 1000 Instanzen je Stufe geprüft |
+| M05-INT-03 | Verbundene Rechenoperationen, 3 Stufen, Punkt vor Strich, Klammern | implementiert, 1000 Instanzen je Stufe geprüft |
+| M06-FRAC-01 | Kürzen und Erweitern, 3 Stufen, Zielnenner ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
+| M06-FRAC-02 | Addition/Subtraktion von Brüchen, 3 Stufen, kleinster gemeinsamer Nenner ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
+| Quellenprüfung | Zeichenkatalog, Grundlegende Inhalte 5/6, Fachlehrpläne 5/6 abgerufen und mit Seiten dokumentiert | durchgeführt (siehe CURRICULUM_SOURCES.md, MATH_STYLE_GUIDE.md) |
+| Offen | 20 weitere Generatorfamilien; ISB-Gleichungen (P2.2.4); vollständige Quellenextraktion (EDU-01/EDU-02); UI-Integration (P2.3) | geplant |
+
+### P2.2.1.1 – Mathematikengine, Nachbesserung nach Codex-Review (04.12.2026, Claude Sonnet 5.5, 0.4.1-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Grundlage: Review CHANGES REQUESTED zu `80291b3` (R01–R10, siehe DECISIONS.md T49–T56).
+
+| Befund | Status |
+|---|---|
+| R01 exakte Arithmetik | korrigiert, getestet (BigInt-Referenz, Grenzfälle) |
+| R02 Darstellungsform | korrigiert, getestet (Formmatrix) |
+| R03 Kürzungsbehauptungen | korrigiert, strukturell geprüft |
+| R04 Dezimalparser | korrigiert, getestet |
+| R05 Bruchteil-Variante | umgesetzt (deklarative Abbildung, kein Renderer) |
+| R06 Generatorgrenzen | korrigiert, getestet |
+| R07 Fingerprint | korrigiert, getestet |
+| R08/R09 Hinweise, Sprache | korrigiert; natürliche Sprache nur stichprobenhaft/regelbasiert geprüft |
+| R10 Tests/Gegenproben | erweitert, 10 Mutationen |
+| Offen | GitHub-CI für den neuen Commit, Codex-Nachprüfung, fachliche Abnahme (Game Director), WebKit lokal nicht ausführbar; UI-Darstellung der Abbildung (P2.3) |
+
+### P2.2.1.2 – Restkorrekturen nach Abschlussreview von PR #5 (04.12.2026, Mistral Large 4, 0.4.2-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Grundlage: Review CHANGES REQUESTED `pullrequestreview-6191331351` zu `fbcdb93` (Abschlussreview zu P2.2.1.1); die übrigen sechs Punkte sind unabhängig bestätigt. Keine Architekturänderung, keine neuen Abhängigkeiten, keine erneute Implementierung funktionierender Komponenten.
+
+| Befund | Status |
+|---|---|
+| R06 INT-03 Stufe 3: Klammerwert null (`review/493`, `review/721`) | korrigiert (Ziehen des letzten Summanden stellt Klammerwert ≠ 0 sicher), Regressionstests + systematische Prüfung aller Stufe-3-Muster in den 15 000 Generatorprüfungen |
+| R07 Öffentliche `taskFingerprint(task)` berücksichtigte Zusatzfelder | korrigiert (Feldauswahl der sechs Inhaltsfelder an der gemeinsamen Serialisierungsstelle), Regressionstests (Seed/Generator/Stufe/Variante/Hinweise/Lösung ohne Einfluss; Duplikate gleicher Fingerprint) |
+| R08 INT-01-Hinweis bei Gegenzahlen (`review/48`, `review/131`, `review/110`) | korrigiert (Sonderfall „Gegenzahlen – Summe ist null“ vor der Betrag-Regel, alle Stufen/Teilschritte), Regressionstests |
+| R10 Mutationsskript meldete Startfehler als „erkannt“ | korrigiert (nur JSON-Bericht mit ≥ 1 fehlgeschlagenem Test bei > 0 ausgeführten Tests gilt; Infrastrukturfehler → Exit 2), 10/10 Mutationen erkannt, Kontrollprobe bestanden |
+| Offen | GitHub-CI für den neuen Commit (inkl. Browser-Projekte), unabhängige Nachprüfung der vier Restbefunde, fachliche Abnahme (Game Director) |
+
+### P2.2.1.3 – Zwei Restkorrekturen nach Review `pullrequestreview-6193382988` (04.12.2026, Mistral Large 4, 0.4.3-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Acht von zehn Reviewbefunde unabhängig bestätigt, CI 5/5 grün; nur R06 und R10 nachgebessert.
+
+| Befund | Status |
+|---|---|
+| R06 unbegrenzte Ziehschleife in INT-03 Stufe 3 | korrigiert (direkte Auswahl des Summanden aus den zulässigen Werten in [−10, 10] ohne Nullklammer-Wert, garantierte Terminierung); `review/493`/`review/721` erneut getestet |
+| R10 falsch-positive Mutationserkennung bei Hook-Fehler | korrigiert (pro Mutation zuständige Tests zugeordnet und allein ausgeführt; Erkennung nur bei Assertionfehler/Produktcode-Fehler eines zuständigen Tests; Gegenproben 1–7 bestanden) |
+| Offen | GitHub-CI für den neuen Commit, unabhängige Nachprüfung der zwei Restbefunde, fachliche Abnahme (Game Director) |
+
+### P2.2.1.4 – Bewusste Umfangsänderung: Mutations-Hilfsskript entfernt (04.12.2026, Mistral Large 4, 0.4.4-prototype)
+**Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Nach Review `pullrequestreview-6194847897` (neun von zehn Befunde bestätigt; R10 offen und nur das Hilfsskript betreffend) entscheidet der Game Director: `scripts/mutation-checks.mjs` und `test:mutations` werden entfernt, kein Ersatzframework. R10 wird nicht als technisch repariert dargestellt – die Anforderung an ein automatisches Mutationsskript wurde aufgehoben (DECISIONS.md D23). Manuelle Gegenproben bleiben situativ möglich.
+
+| Bestandteil | Status |
+|---|---|
+| `scripts/mutation-checks.mjs`, npm-Befehl `test:mutations` | entfernt |
+| 344 Unit-Tests inkl. mathematischer Regressionstests, 15 000 Generatorprüfungen, BigInt-Referenz | unverändert erhalten |
+| Mathematikengine, Spielcode, fünf CI-Pflichtjobs, Abhängigkeiten | unverändert |
+| Offen | GitHub-CI für den neuen Commit, unabhängige Nachprüfung, fachliche Abnahme (Game Director) |
+
+P2.1 / GAME-03 bleibt wie dokumentiert in Korrekturrunde P2.1.1 (gezielte Nachprüfung durch Codex und iPad-Test des Game Directors offen); TECH-01 bleibt offen; EXT-01 (Rückwärtsfahren) bleibt späterer Erweiterungspunkt.

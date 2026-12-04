@@ -1,0 +1,203 @@
+// Gemeinsame Helfer der Aufgabengeneratoren (P2.2.1).
+
+import type {
+  DifficultyLevel,
+  GeneratorRequest,
+  Hint,
+  MathTask,
+  Rational,
+  SolutionStep,
+  TaskFigure,
+  TaskParamValue,
+} from '../types';
+import { taskFingerprint } from '../fingerprint';
+import { gcd } from '../rational';
+import {
+  MINUS,
+  fractionKatex,
+  fractionKatexRaw,
+  fractionPlain,
+  katexBinary,
+  katexInteger,
+} from '../formatting';
+
+export const CALCULATOR_LABEL = 'Ohne Taschenrechner';
+
+/** Ganze Zahl aus [min, max] ohne null (deterministisch, begrenzte Versuche). */
+export function nonZeroInt(
+  rand: (min: number, max: number) => number,
+  min: number,
+  max: number,
+): number {
+  for (let i = 0; i < 32; i++) {
+    const v = rand(min, max);
+    if (v !== 0) {
+      return v;
+    }
+  }
+  return min <= 1 && max >= 1 ? 1 : min;
+}
+
+export function buildTask(input: {
+  generatorId: string;
+  topicId: string;
+  grade: 5 | 6;
+  request: GeneratorRequest;
+  variant: string;
+  params: Record<string, TaskParamValue | readonly TaskParamValue[]>;
+  prompt: string;
+  promptFormula: string | null;
+  figure?: TaskFigure | null;
+  answerType: MathTask['answerType'];
+  expected: Rational;
+  requiredForm: MathTask['requiredForm'];
+  targetDenominator: number | null;
+  hint1: Hint;
+  hint2: Hint;
+  solution: readonly SolutionStep[];
+}): MathTask {
+  const figure = input.figure ?? null;
+  // Fingerprint-Inhalt: nur der präsentierte Aufgabeninhalt (siehe fingerprint.ts).
+  const fingerprintContent = {
+    prompt: input.prompt,
+    promptFormula: input.promptFormula,
+    figure,
+    answerType: input.answerType,
+    requiredForm: input.requiredForm,
+    targetDenominator: input.targetDenominator,
+  };
+  return {
+    generatorId: input.generatorId,
+    topicId: input.topicId,
+    grade: input.grade,
+    profile: 'alle',
+    difficulty: input.request.level,
+    seed: input.request.seed,
+    fingerprint: taskFingerprint(fingerprintContent),
+    params: normalizeNegativeZero(input.params) as MathTask['params'],
+    variant: input.variant,
+    prompt: input.prompt,
+    promptFormula: input.promptFormula,
+    figure,
+    answerType: input.answerType,
+    expected: input.expected,
+    requiredForm: input.requiredForm,
+    targetDenominator: input.targetDenominator,
+    calculatorAllowed: false,
+    hint1: input.hint1,
+    hint2: input.hint2,
+    solution: input.solution,
+  };
+}
+
+/** Vorzeichenkette einer Addition/Subtraktion, z. B. „−8 + 13 = −5“. */
+export function intChainKatex(values: readonly number[], ops: readonly ('+' | '-')[]): string {
+  let out = katexInteger(values[0] ?? 0);
+  for (let i = 0; i < ops.length; i++) {
+    out += ` ${ops[i]} ${katexInteger(values[i + 1] ?? 0)}`;
+  }
+  return out;
+}
+
+/** Rechenzeichen in Klartext (typografisches Minus). */
+export function opSymbol(op: '+' | '-'): string {
+  return op === '+' ? '+' : MINUS;
+}
+
+/** Ganze Zahl mit Klammern bei negativen Werten (Klartext). */
+export function plainSigned(n: number): string {
+  return n < 0 ? `(${plainInt(n)})` : String(n);
+}
+
+/** Einzelrechnung in Klartext, negative Operanden geklammert, z. B. „(−8) + 13“. */
+export function plainOp(a: number, op: '+' | '-', b: number): string {
+  return `${plainSigned(a)} ${opSymbol(op)} ${plainSigned(b)}`;
+}
+
+export function plainInt(n: number): string {
+  return n < 0 ? `${MINUS}${Math.abs(n)}` : String(n);
+}
+
+export function mulKatex(a: number, b: number): string {
+  return katexBinary(a, '\u00b7', b);
+}
+
+export function divKatex(a: number, b: number): string {
+  return katexBinary(a, ':', b);
+}
+
+export function frac(r: Rational): string {
+  return fractionPlain(r);
+}
+
+export function fracTex(r: Rational): string {
+  return fractionKatex(r);
+}
+
+export function levelOrThrow(level: number): DifficultyLevel {
+  if (level !== 1 && level !== 2 && level !== 3) {
+    throw new Error(`Ungültige Schwierigkeitsstufe: ${level}`);
+  }
+  return level;
+}
+
+/** Normalisiert JavaScript-Werte −0 zu 0 (verlustfreier JSON-Rundlauf der Parameter). */
+export function normalizeNegativeZero(value: unknown): unknown {
+  if (typeof value === 'number') {
+    return value === 0 ? 0 : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(normalizeNegativeZero);
+  }
+  if (value !== null && typeof value === 'object') {
+    const result: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      result[key] = normalizeNegativeZero(entry);
+    }
+    return result;
+  }
+  return value;
+}
+
+/**
+ * Musterlösung zum Vereinfachen eines tatsächlich vorliegenden Bruchs n/d (d > 0):
+ * Zähler 0, Nenner teilt Zähler, ggT > 1 (mit Kürzungsfaktor) oder bereits gekürzt.
+ * Die Aussage „bereits vollständig gekürzt“ erscheint nur, wenn ggT(|n|; d) = 1 gilt.
+ */
+export function simplifySteps(n: number, d: number): SolutionStep[] {
+  if (d <= 1) {
+    return [];
+  }
+  const raw = fractionKatexRaw(n, d);
+  const absN = Math.abs(n);
+  if (n === 0) {
+    return [{ text: `Der Zähler ist 0; null durch eine von null verschiedene Zahl ergibt null:`, formula: `${raw} = 0` }];
+  }
+  const g = gcd(absN, d);
+  if (g === d) {
+    return [
+      {
+        text: `Der Nenner ${d} teilt den Zähler ${absN}; der Bruch lässt sich zu einer ganzen Zahl vereinfachen:`,
+        formula: `${raw} = ${katexInteger(n)} : ${d} = ${katexInteger(n / d)}`,
+      },
+    ];
+  }
+  if (g === 1) {
+    return [
+      {
+        text: `Zähler und Nenner haben keinen gemeinsamen Teiler außer 1; der Bruch ist bereits vollständig gekürzt:`,
+        formula: `\\operatorname{ggT}(${absN}; ${d}) = 1`,
+      },
+    ];
+  }
+  return [
+    {
+      text: `Größten gemeinsamen Teiler von Zähler und Nenner bestimmen; er ist der Kürzungsfaktor:`,
+      formula: `\\operatorname{ggT}(${absN}; ${d}) = ${g}`,
+    },
+    {
+      text: `Zähler und Nenner durch den Kürzungsfaktor ${g} dividieren:`,
+      formula: `${raw} = ${fractionKatexRaw(n / g, d / g)}`,
+    },
+  ];
+}

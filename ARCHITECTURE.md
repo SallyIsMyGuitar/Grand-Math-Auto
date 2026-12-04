@@ -50,3 +50,17 @@ Bekannte Einschränkungen: Fahrzeuge sind für die Spielfigur und untereinander 
 - **Dialog im HUD:** `Hud.openDialog()` und das Menü teilen `openOverlay`/`closeOverlay` (Sperre/Reset der Eingabe, `inert`, Fokus, Fokusrückgabe; T38). `GameScene.update` übergibt die Interaktion nach dem Simulationsschritt an das HUD; die Szene pausiert über denselben Rückruf wie beim Menü.
 - **Darstellung:** `createProviderGraphic` (programmgesteuert), Minimap-Marker mit unterschiedlicher Form (Raute/Dreieck).
 - **Bekannte Einschränkungen:** Anbieter sind nicht körperlich (die Spielfigur kann darüberlaufen); Dialoginhalte sind Platzhaltertexte; die Missionsangebote sind absichtlich ohne Zustand.
+
+## Stand Phase 2.2 – P2.2.1 Mathematische Basisengine (04.12.2026)
+Neues Modul `src/math/` gemäß Modultabelle (Phaser-unabhängig, keine UI-Abhängigkeit, kein Spielcode importiert es):
+- `types.ts` – Generatorvertrag (`GeneratorDefinition`, `GeneratorRequest`, `MathTask`), Antwort- und Formtypen, JSON-kompatible Parameter- und Rationaldaten für spätere Speicherung.
+- `random.ts` – deterministischer Seed-Zufall (xmur3 + mulberry32), `canonicalSeed` für Tests/Missionen.
+- `rational.ts` – exakte rationale Arithmetik (kanonisch: ggT = 1, Nenner positiv; Grenze 10^9).
+- *(P2.2.1.1)* `rational.ts` rechnet intern mit BigInt (kürzen, dann Grenzen prüfen; öffentlicher Typ `{n, d}` bleibt JSON-kompatibel); `validation.ts` bewahrt Eingabeart und Nennervorzeichen für die Formprüfung; `fingerprint.ts` hasht den präsentierten Inhalt (Text, Formel, Abbildung, Antwortform); `MathTask.figure` trägt deklarative Abbildungsdaten (`teilflaechen-raster`), ohne Renderer; `generators/helpers.ts` enthält `simplifySteps`.
+- `formatting.ts` – sichtbare mathematische Darstellung nach Zeichenkatalog (typografisches Minus, Multiplikationspunkt, Divisionsdoppelpunkt, senkrechte Brüche als KaTeX-Strings).
+- `fingerprint.ts` – kanonischer, seedunabhängiger Aufgabenfingerprint (16 Hex-Zeichen).
+- `validation.ts` – Antwortvalidierung mit Zuständen correct/needs_form/incorrect/invalid_input und dokumentierten Parsergrenzen.
+- `registry.ts` – Registrierung über stabile Generator-/Themen-IDs; `generateTask(generatorId, level, seed)`.
+- `generators/` – Helfer und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 (je drei Stufen, gestufte Hinweise, dynamische Musterlösungen).
+
+Keine Änderungen an Welt, Eingabe, Fahrzeugen, HUD oder Szenen; kein Aufgabenoverlay, kein Missionssystem, kein Spielstandsystem (Datenvertrag vorbereitet, siehe DECISIONS.md T42–T48).

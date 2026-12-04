@@ -6,3 +6,40 @@ Alle Aufgaben, Hilfen und Lösungen in korrekter hochdeutscher Fachsprache und g
 Vorläufige Konventionen zur fachlichen Prüfung: deutsches Dezimalkomma, typografisches Minus, konsistente Variablen und Einheiten, exakte Werte bis zur geforderten Rundung. Geometrische Beschriftung, Mengen-/Intervallschreibweise, Gleichungsumformungen und weitere Konventionen anhand des offiziellen Zeichenkatalogs festlegen, nicht als bereits geprüft behandeln.
 
 Endbrüche vollständig kürzen. Wertgleicher ungekürzter Bruch: „Richtig gerechnet – kürze vollständig!“; nicht als fachlich falsch bezeichnen, aber noch nicht als gelöst verbuchen. Musterlösungen aus denselben Parametern wie die Aufgabe erzeugen; Rechenweg erklären statt lediglich Ergebnis anzeigen. Hilfen schrittweise, konstruktiv und ohne negative Bewertung der Person.
+
+## Verifizierte Notation (P2.2.1, 04.12.2026)
+Geprüft an den Originalquellen: Zeichenkatalog (LehrplanPLUS, Stand 12.07.2022, RS M 5–10, 5 Seiten) und Grundlegende Inhalte Mathematik RS 5 (Stand 23.04.2025) und RS 6 (Stand 19.04.2024). Für P2.2.1 umgesetzt in `src/math/formatting.ts`; die übrigen Konventionen sind für spätere Pakete (Geometrie P2.2.3, Terme/Gleichungen P2.2.4, Proportionalität P2.2.5) dokumentiert, aber noch nicht implementiert.
+
+| Schreibweise | Bedeutung | Beleg |
+|---|---|---|
+| · (Multiplikationspunkt), : (Division) | Rechenzeichen | Zeichenkatalog S. 3; GI 5 S. 2 |
+| deutsches Dezimalkomma | Dezimaldarstellung | GI 6 S. 5 |
+| typografisches Minus (−) | sichtbare Darstellung negativer Zahlen | GI 5 S. 13 |
+| senkrechter Bruchstrich (KaTeX `	frac`) | Bruchdarstellung | Zeichenkatalog S. 3 |
+| ℕ, ℕ₀, ℤ, ℚ, ℝ | Zahlenmengen | Zeichenkatalog S. 1 |
+| G, L, D, W | Grund-, Lösungs-, Definitions-, Wertemenge | Zeichenkatalog S. 1 |
+| { }; M1 \ M2; ∣; ∤ | Mengenschreibweise, Restmenge, Teiler | Zeichenkatalog S. 1 |
+| ∣a∣ | Betrag | Zeichenkatalog S. 2 |
+| ⇔, ⇒, ≟ | äquivalent, folgt | Zeichenkatalog S. 2 |
+| ≙ | ist zugeordnet, wird abgebildet auf | Zeichenkatalog S. 2 |
+| f(x), T₁, T₂ | Funktionsterm, Terme (Terme werden mit T bezeichnet) | Zeichenkatalog S. 2; GI 6 S. 17 (T(x) = 0,5·x + 2) |
+| ∝ | direkt proportional, ähnlich zu | Zeichenkatalog S. 2; GI 6 S. 21 (P ∝ W) |
+| ≙ (Dreisatz) | „entspricht“ im Dreisatzschema | GI 6 S. 21–23 |
+| u, A, V | Umfang, Flächeninhalt, Volumen | Zeichenkatalog S. 4 |
+| O | Oberflächeninhalt von Würfel und Quader | GI 6 S. 14 (O = 6·a·a); Hinweis: im Zeichenkatalog ist O der Koordinatenursprung – siehe Konflikthinweis |
+| P(x∣y), O(0∣0) | Punkt mit Koordinaten x und y; Ursprung | Zeichenkatalog S. 3; GI 5 S. 12 |
+| AB (Strecke), AB̄ (Länge) | Strecke und Streckenlänge | Zeichenkatalog S. 4 |
+| ⊥, ∥ | senkrecht auf, parallel zu | Zeichenkatalog S. 4 |
+| GW, PW, p | Grundwert, Prozentwert, Prozentsatz | GI 6 S. 22–23 |
+| k | Proportionalitätsfaktor (k = P/W) | GI 6 S. 21 |
+| ggT, kgV | größter gemeinsamer Teiler, kleinstes gemeinsames Vielfaches | GI 5 S. 5 |
+| Prozent (%) | Prozentrechnung | Zeichenkatalog S. 3; GI 6 S. 22 |
+
+**Dokumentierter Konflikt:** Die Planungsbezeichnung „O = Oberflächeninhalt“ ist im offiziellen Zeichenkatalog nicht verzeichnet (dort ist O der Koordinatenursprung); die Schreibweise O = 6·a·a ist jedoch in den Grundlegenden Inhalten 6, S. 14, amtlich belegt. Für P2.2.3 (Oberflächeninhalt) ist vor Implementierung die Verwendung von O gegen die Koordinatenursprungs-Bedeutung abzuwägen und mit dem Game Director abzustimmen. Eingabesyntax bleibt von der sichtbaren Darstellung getrennt: Schülerinnen und Schüler geben kein LaTeX und keine typografischen Sonderzeichen ein (vgl. MATH_VALIDATION.md).
+
+## Darstellung in Aufgaben (P2.2.1.1, 04.12.2026)
+- Anweisung bzw. Sachkontext im Text (`prompt`), der Rechenausdruck separat als Formel (`promptFormula`, senkrechter Bruchstrich); kein doppelter Ausdruck im Text.
+- Typografisches Minus (−), Multiplikationspunkt (·), Divisionsdoppelpunkt (:); negative Zahlen in Rechnungen und Hinweisen geklammert; keine Schrägstrich-Brüche in sichtbaren Texten (Schrägstrich nur in Eingaben der Schülerinnen und Schüler).
+- Fachsprache: „Zielnenner“, „Nenner“, „Zähler“, „kleinster gemeinsamer Nenner“ (ausgeschrieben, keine Abkürzung „kgN“ im sichtbaren Text), Arbeitsauftrag „Rechne schrittweise.“; Erweitern/Kürzen mit „von null verschieden“ und „die beide teilt“.
+- „bereits vollständig gekürzt“ nur mit belegtem ggT = 1.
+- Eine KaTeX-Oberfläche ist in diesem Paket nicht enthalten; die Strings sind für die spätere Anzeige (P2.3) vorgesehen.
