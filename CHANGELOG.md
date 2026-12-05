@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.2-prototype – 2026-12-05 – P2.2.4.2: Algebra-Restkorrekturen nach Review 6205397146 (PR #8)
+Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich K01, K02, K04, K05, K06; K03 und K07 waren bestanden. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
+- **K01:** Referenzprüfer wertet Funktionsköpfe (`T(9)`, `T(x)`) mit der Termdefinition aus den Parametern aus; vier verbindliche Gegenproben.
+- **K02:** Gegenbeispieloptionen aus strukturierten Aussagen, Klartext und KaTeX identisch; Referenz prüft beide Darstellungen (Gegenproben: vertauschte Formeln, veränderter Zahlenwert).
+- **K04:** „Eintrittskarte“ einheitlich, Fass mit gleich großen, vollständig gefüllten Eimern; gezielte Sachtexttests.
+- **K05:** Grundmengenoptionen mit zwei Werten aus G und einem außerhalb (feste Kandidatenliste, deterministisch); unabhängige Ablenkerqualitätsprüfung.
+- **K06:** Aussagekraft über die Gegenproben aus K01, K02, K04, K05. 541 Unit-Tests; Abnahmebericht und Geometrievorschau neu erzeugt.
+
 ## 0.7.0-prototype – 2026-12-05 – P2.2.4: Terme und Gleichungen (Teile A und B)
 Entwicklermodell: GLM 5.3 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `vibe/p2-2-4-terme-gleichungen-fc3636`. **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik, Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; bestehende Generatoren unverändert.
 - **Drei neue Familien (Thema `RS-M6-LB5`, Jg. 6, Profil „alle“, ohne Taschenrechner; je drei Stufen):** M06-ALG-01 Terme und Termwerte (inkl. Wertetabellen nach dem `tabelle`-Vertrag), M06-ALG-02 Termumformungen und Termäquivalenz (ausschließlich Single Choice, strukturelle Normalformprüfung, Gegenbeispiele), M06-ALG-03 Gleichungen und Sachaufgaben (x + b = c und a · x = c mit Umformungsstrich; Zahlrätsel und Sachaufgaben rückwärts; Grundmengen ℕ/ℤ/ℚ, leere Lösungsmengen als Single Choice).

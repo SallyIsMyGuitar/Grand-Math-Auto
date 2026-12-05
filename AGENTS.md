@@ -30,6 +30,8 @@ Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umge
 - P2.2.3 (0.6.0-prototype): Claude Sonnet 5.5, Denkaufwand Hoch (Claude Code, Cloud-Sitzung). Unabhängige Prüfung (GPT-6.2 Sol / Codex) und fachliche Abnahme durch den Game Director stehen aus; P2.2.3 ist nicht freigegeben.
 - P2.2.3.1 (0.6.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Korrekturen K01–K06 nach Review. Nachprüfung und fachliche Abnahme stehen aus.
 - P2.2.4 (0.7.0-prototype): GLM 5.3 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch): Terme und Gleichungen (M06-ALG-01 bis 03) in den Teilen A und B auf dem Branch vibe/p2-2-4-terme-gleichungen-fc3636. Unabhängige Prüfung und fachliche Abnahme stehen aus.
+- P2.2.4.1 (0.7.1-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch): Korrekturen K01–K07.
+- P2.2.4.2 (0.7.2-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Restkorrekturen K01, K02, K04, K05, K06 nach Review 6205397146 auf PR #8. Nachprüfung und fachliche Abnahme stehen aus.
 
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.

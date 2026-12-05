@@ -441,3 +441,13 @@ Neu: `tests/unit/math-generators-alg-b.test.ts` (10 Tests); `tests/unit/algRefer
 | Abnahmebeispiele | `docs/abnahme/P2.2.4-terme-gleichungen.md` um drei reguläre Gleichungsaufgaben (Stufen 1–3) und Spezialbeispiele (Grundmengenprüfung, leere Lösungsmenge inkl. null über ℕ, Bruchlösung, Dezimallösung mit negativem Koeffizienten, Zahlrätsel rückwärts, Sachaufgabe) ergänzt |
 
 **Nicht ausgeführt bzw. offen:** keine zusätzliche flächendeckende Stichprobe und keine lokale vollständige Wiederholung der Spiel-Browser-Tests (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6, des Zeichenkatalogs und der ISB-Übersicht Gleichungen nicht heruntergeladen. P2.2.4 ist bis dahin nicht freigegeben.
+
+## P2.2.4.2 – Algebra-Restkorrekturen (05.12.2026, 0.7.2-prototype)
+| Prüfung | Ergebnis |
+|---|---|
+| `npm run check` | erfolgreich: **541/541 Unit-Tests** (19 Dateien), Build und `verify-prod-build` |
+| Generatorprüfungen | bestehende 66 000 unverändert bestanden; keine zusätzliche Stichprobe |
+| Neue Gegenproben | K01: `T(9) = 5x + 3`, `T(9) = 47`, `T(8) = 5 · 9 + 3`, `T(9) = 5 · 8 + 3 = 43` (T(x) = 5x + 3); K02: vertauschte Formeln, veränderter Zahlenwert und geänderte Behauptung; K04: fehlende Gebührenangabe, „verschieden schwer“, fehlendes „vollständig“, „unterschiedlich groß“, vertauschte Zahlen, alter Fass-Text; K05: altes Format (alle Werte außerhalb von ℤ), Beispiel `{2}, {2,5}, ∅, {3}` zulässig, doppelte Option, fehlende rechnerische Lösung, widersprüchliche Formel |
+| Wirksamkeit | gegen den Produktionsstand 0.7.1 schlagen die neuen K02-, K04- und K05-Tests fehl |
+| Fingerprints | nur M06-ALG-03/L3/Seed `c` bewusst geändert (neuer Sachtext) |
+| Nicht ausgeführt | vollständige Spiel-E2E-Tests, erneute Geometrie- und Lehrplanprüfung (nicht im Auftrag) |

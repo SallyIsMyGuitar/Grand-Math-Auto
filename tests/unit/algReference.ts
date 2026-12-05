@@ -251,53 +251,64 @@ export function parseKonst(ausdruck: string): { n: bigint; d: bigint } {
   return lin.b;
 }
 
+/** Termdefinitionen je Funktionsname (unabh\u00e4ngig aus den Aufgabenparametern bestimmt). */
+export type Termdefinitionen = Readonly<Record<string, BLin>>;
+
 /**
  * Pr\u00fcft eine Gleichungskette (Segmente durch \u201e=\u201c verbunden; Teile durch \u201e,\u201c
- * getrennt). Ein f\u00fchrender Funktionsausdruck wie \u201eT(6)\u201c oder \u201eK((\u22124))\u201c wird nicht
- * einfach \u00fcbersprungen: Ein allgemeiner Termkopf \u201eT(x)\u201c verlangt, dass alle folgenden
- * Segmente dieselbe lineare Normalform haben; ein konkreter Termwertkopf \u201eT(9)\u201c
- * verlangt, dass alle folgenden Segmente konstante Termwerte derselben Zahl sind
- * (\u201eT(9) = 5x + 3\u201c ist damit ein erkennbarer Fehler). Gibt eine Liste von Problemen zur\u00fcck.
+ * getrennt). Ein f\u00fchrender Funktionskopf wie \u201eT(9)\u201c oder \u201eK((\u22124))\u201c wird mit der
+ * \u00fcbergebenen Termdefinition ausgewertet: Bei konkretem Argument ist der Kopfwert
+ * linWert(Definition, Argument), und jedes folgende Segment muss exakt diesen Wert
+ * ergeben (\u201eT(9) = 5x + 3\u201c, \u201eT(9) = 47\u201c, \u201eT(8) = 5 \u00b7 9 + 3\u201c und
+ * \u201eT(9) = 5 \u00b7 8 + 3 = 43\u201c sind Fehler). Bei Argument x muss jedes folgende Segment die
+ * Normalform der Definition haben. Ohne \u00fcbergebene Definitionen gilt die schw\u00e4chere
+ * Pr\u00fcfung (nur Konstanz bzw. Kettengleichheit). Gibt eine Liste von Problemen zur\u00fcck.
  */
-export function pruefeKette(formula: string): string[] {
+export function pruefeKette(formula: string, definitionen?: Termdefinitionen): string[] {
   const probleme: string[] = [];
   const normalisiert = formula.replace(/\{,\}/g, '.');
   for (const teil of normalisiert.split(',')) {
-    const segmente = teil.split('=').map((s) => s.trim()).filter((s) => s.length > 0);
+    const segmente = teil
+      .replace(/\\[;, ]/g, ' ')
+      .split('=')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
     if (segmente.length === 0) {
       continue;
     }
     let start = 0;
+    let kopfWert: { n: bigint; d: bigint } | null = null;
+    let kopfForm: BLin | null = null;
     let kopfIstKonkreterWert: boolean | null = null;
     const kopf = /^([A-Za-z_]\w*)\(([^=]*)\)$/.exec(segmente[0] as string);
     if (kopf !== null) {
       start = 1;
+      const argument = (kopf[2] as string).trim();
+      const definition = definitionen?.[kopf[1] as string];
+      if (definitionen !== undefined && definition === undefined) {
+        probleme.push(`Funktionskopf \u201e${segmente[0]}\u201c ohne bekannte Termdefinition.`);
+      }
       try {
-        parseKonst((kopf[2] as string).trim());
+        const wert = parseKonst(argument);
         kopfIstKonkreterWert = true;
+        if (definition !== undefined) {
+          kopfWert = linWert(definition, wert);
+        }
       } catch {
         kopfIstKonkreterWert = false;
-      }
-    }
-    if (segmente.length - start === 0) {
-      continue;
-    }
-    if (segmente.length - start === 1) {
-      try {
-        const lin = parseLin(segmente[start] as string);
-        // Ohne \u00fcbersprungenen Funktionskopf ist ein einzelnes Segment nur als
-        // Termdarstellung (mit Variable) zul\u00e4ssig, nicht als Konstante.
-        if (istKonstant(lin) && start === 0) {
-          probleme.push(`Einzelnes konstantes Segment ohne Gleichheit: \u201e${teil.trim()}\u201c`);
+        if (definition !== undefined) {
+          try {
+            const arg = parseLin(argument);
+            if (bEq(arg.a, { n: 1n, d: 1n }) && bEq(arg.b, { n: 0n, d: 1n })) {
+              kopfForm = definition;
+            } else {
+              probleme.push(`Funktionskopf \u201e${segmente[0]}\u201c: Argument ist weder Zahl noch x.`);
+            }
+          } catch {
+            probleme.push(`Funktionskopf \u201e${segmente[0]}\u201c: Argument nicht auswertbar.`);
+          }
         }
-        // Konkreter Termwertkopf (z. B. T(9)) verlangt einen konstanten Termwert.
-        if (kopfIstKonkreterWert === true && !istKonstant(lin)) {
-          probleme.push(`Funktionskopf mit konkretem Wert \u201e${segmente[0]}\u201c verlangt konstanten Termwert, nicht \u201e${segmente[start]}\u201c.`);
-        }
-      } catch {
-        probleme.push(`Segment \u201e${segmente[start]}\u201c nicht auswertbar.`);
       }
-      continue;
     }
     const formen: BLin[] = [];
     for (let i = start; i < segmente.length; i++) {
@@ -305,12 +316,21 @@ export function pruefeKette(formula: string): string[] {
         const lin = parseLin(segmente[i] as string);
         if (kopfIstKonkreterWert === true && !istKonstant(lin)) {
           probleme.push(`Funktionskopf mit konkretem Wert \u201e${segmente[0]}\u201c verlangt konstanten Termwert, nicht \u201e${segmente[i]}\u201c in \u201e${teil.trim()}\u201c.`);
+        } else if (kopfWert !== null && !bEq(lin.b, kopfWert)) {
+          probleme.push(`Termwert falsch: \u201e${segmente[0]}\u201c ist ${kopfWert.n}${kopfWert.d === 1n ? '' : `/${kopfWert.d}`}, aber \u201e${segmente[i]}\u201c ergibt ${lin.b.n}${lin.b.d === 1n ? '' : `/${lin.b.d}`} in \u201e${teil.trim()}\u201c.`);
+        }
+        if (kopfForm !== null && !linEq(lin, kopfForm)) {
+          probleme.push(`Funktionskopf \u201e${segmente[0]}\u201c: \u201e${segmente[i]}\u201c ist nicht der definierte Term in \u201e${teil.trim()}\u201c.`);
         }
         formen.push(lin);
       } catch (fehler) {
         probleme.push(`Segment \u201e${segmente[i]}\u201c nicht auswertbar: ${fehler instanceof Error ? fehler.message : '?'}`);
         formen.push(konst(0));
       }
+    }
+    if (formen.length === 1 && start === 0 && istKonstant(formen[0] as BLin)) {
+      // Ohne Funktionskopf ist ein einzelnes Segment nur als Termdarstellung zul\u00e4ssig.
+      probleme.push(`Einzelnes konstantes Segment ohne Gleichheit: \u201e${teil.trim()}\u201c`);
     }
     for (let i = 1; i < formen.length; i++) {
       if (!linEq(formen[0] as BLin, formen[i] as BLin)) {

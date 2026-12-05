@@ -32,7 +32,7 @@ import type {
   SolutionStep,
   TaskParamValue,
 } from '../types';
-import { fromInteger, isInteger, makeRational } from '../rational';
+import { abs, add, div, fromInteger, isInteger, makeRational, mul, negate, sub } from '../rational';
 import { formatDecimalFromRational, MINUS } from '../formatting';
 import { createRandom, type RandomSource } from '../random';
 import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers';
@@ -393,6 +393,99 @@ function gcd(x: number, y: number): number {
   return a;
 }
 
+/** Zugehörigkeit einer rationalen Zahl zur Grundmenge (ℕ ohne null, ℤ, ℚ). */
+function inGrundmenge(g: Grundmenge, r: Rational): boolean {
+  if (g === 'Q') {
+    return true;
+  }
+  return r.d === 1 && (g === 'Z' || r.n >= 1);
+}
+
+const gleicheZahl = (p: Rational, q: Rational): boolean => p.n * q.d === q.n * p.d;
+
+/**
+ * Begrenzte, feste Kandidatenliste typischer Fehlwerte (Rundung, Vorzeichen-, Umkehr-
+ * und Operationsfehler). Die Reihenfolge ist fest; die Auswahl erfolgt deterministisch
+ * als erster passender Kandidat, ohne Zufallsschleife.
+ */
+function fehlwertKandidaten(form: GleichungForm, loesung: Rational): readonly Rational[] {
+  const { a, b, c } = form;
+  const eins = fromInteger(1);
+  const halb = makeRational(1, 2);
+  return [
+    fromInteger(Math.floor(loesung.n / loesung.d)),
+    fromInteger(Math.ceil(loesung.n / loesung.d)),
+    add(loesung, eins),
+    sub(loesung, eins),
+    abs(loesung),
+    negate(loesung),
+    div(add(c, b), a),
+    mul(sub(c, b), a),
+    sub(c, b),
+    c,
+    b,
+    div(c, add(a, eins)),
+    add(loesung, halb),
+    sub(loesung, halb),
+    fromInteger(1),
+    fromInteger(2),
+    fromInteger(3),
+    fromInteger(4),
+  ];
+}
+
+/**
+ * Antwortoptionen einer Grundmengenaufgabe: stets L = ∅ und drei einelementige Mengen,
+ * davon genau zwei mit Werten aus der Grundmenge und eine mit einem Wert außerhalb.
+ * Leere Lösungsmenge: die rechnerische (unzulässige) Lösung ist der Wert außerhalb,
+ * zwei weitere Werte gehören zur Grundmenge, erfüllen die Gleichung aber nicht.
+ * Nicht leere Lösungsmenge: die richtige Lösung und ein Fehlwert aus der Grundmenge,
+ * dazu ein Fehlwert außerhalb der Grundmenge. Damit sind Anzahl und Art der Ablenker
+ * in beiden Fällen gleich.
+ */
+function grundmengenOptionen(
+  g: Grundmenge,
+  form: GleichungForm,
+  loesung: Rational,
+  mitglied: boolean,
+  loesungAnzeige: string,
+): ChoiceDraft[] {
+  const benutzt: Rational[] = [loesung];
+  const waehle = (innen: boolean, anzahl: number): Rational[] => {
+    const gewaehlt: Rational[] = [];
+    for (const k of fehlwertKandidaten(form, loesung)) {
+      if (gewaehlt.length >= anzahl) {
+        break;
+      }
+      if (inGrundmenge(g, k) !== innen || formatDecimalFromRational(k) === null) {
+        continue;
+      }
+      if (benutzt.some((u) => gleicheZahl(u, k))) {
+        continue;
+      }
+      gewaehlt.push(k);
+      benutzt.push(k);
+    }
+    if (gewaehlt.length < anzahl) {
+      throw new Error('Nicht genügend plausible Ablenker für die Grundmengenaufgabe.');
+    }
+    return gewaehlt;
+  };
+  const menge = (r: Rational, korrekt: boolean): ChoiceDraft => ({
+    text: `L = {${r === loesung ? loesungAnzeige : wertText(r)}}`,
+    formula: `L = \\{${wertKatex(r)}\\}`,
+    correct: korrekt,
+  });
+  const leer: ChoiceDraft = { text: `L = ${LEER}`, formula: `L = \\emptyset`, correct: !mitglied };
+  if (!mitglied) {
+    const [innen1, innen2] = waehle(true, 2) as [Rational, Rational];
+    return [leer, menge(loesung, false), menge(innen1, false), menge(innen2, false)];
+  }
+  const [innen] = waehle(true, 1) as [Rational];
+  const [aussen] = waehle(false, 1) as [Rational];
+  return [leer, menge(loesung, true), menge(innen, false), menge(aussen, false)];
+}
+
 function grundmengenPruefung(rand: RandomSource): Alg3Draft {
   // Grundmengenprüfung als Single Choice unabhängig vom Ergebnis: zulässige und
   // unzulässige rechnerische Lösungen in derselben Grundmenge und Aufgabenstruktur;
@@ -442,14 +535,7 @@ function grundmengenPruefung(rand: RandomSource): Alg3Draft {
   if (loesungAnzeige === null) {
     throw new Error('Rechnerische Lösung ist keine endliche Dezimalzahl (Konfigurationsfehler).');
   }
-  const abweichung1 = makeRational(loesung.n + loesung.d, loesung.d);
-  const abweichung2 = makeRational(loesung.n - loesung.d, loesung.d);
-  const optionen: ChoiceDraft[] = [
-    { text: `L = ${LEER}`, formula: `L = \\emptyset`, correct: !mitglied },
-    { text: `L = {${loesungAnzeige}}`, formula: `L = \\{${wertKatex(loesung)}\\}`, correct: mitglied },
-    { text: `L = {${wertText(abweichung1)}}`, formula: `L = \\{${wertKatex(abweichung1)}\\}`, correct: false },
-    { text: `L = {${wertText(abweichung2)}}`, formula: `L = \\{${wertKatex(abweichung2)}\\}`, correct: false },
-  ];
+  const optionen = grundmengenOptionen(g, form, loesung, mitglied, loesungAnzeige);
   const base: Omit<Alg3Draft, 'solution' | 'hint1' | 'hint2' | 'drafts' | 'answerType' | 'requiredForm' | 'prompt'> = {
     variant: 'grundmengenpruefung',
     params: {
@@ -555,10 +641,10 @@ const SACH_KONTEXTE: readonly SachKontext[] = [
   {
     name: 'ticket',
     text: (n, b, c) =>
-      `Für ${n} gleich teure Eintrittskarten und eine einmalige Buchungsgebühr von ${b} € bezahlt eine Gruppe insgesamt ${c} €.`,
+      `Eine Gruppe kauft ${n} gleich teure Eintrittskarten und zahlt einmalig eine Buchungsgebühr von ${b} €. Der Gesamtpreis einschließlich der Gebühr beträgt ${c} €.`,
     frage: 'Wie viel Euro kostet eine Eintrittskarte?',
     einheit: 'Euro',
-    antwort: (x) => `Antwort: Eine Kinokarte kostet ${x} €; das ist ein üblicher Kinopreis, die Lösung passt zum Sachverhalt.`,
+    antwort: (x) => `Antwort: Eine Eintrittskarte kostet ${x} €; der Wert ist positiv und passt zum Sachverhalt.`,
   },
   {
     name: 'kiste',
@@ -571,7 +657,7 @@ const SACH_KONTEXTE: readonly SachKontext[] = [
   {
     name: 'fass',
     text: (n, b, c) =>
-      `Ein Fass enthält ${c} l Wasser. Beim Abfüllen in ${n} gleich große Eimer bleiben am Ende ${b} l im Fass übrig.`,
+      `Ein Fass enthält ${c} l Wasser. Daraus werden ${n} Eimer vollständig gefüllt; alle Eimer sind gleich groß. Danach bleiben ${b} l im Fass übrig.`,
     frage: 'Wie viel Liter fasst ein Eimer?',
     einheit: 'l',
     antwort: (x) => `Antwort: Ein Eimer fasst ${x} l; der Wert ist positiv und passt zum Sachverhalt.`,

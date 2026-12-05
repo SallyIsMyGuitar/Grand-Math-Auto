@@ -19,7 +19,7 @@ import { validateAnswer, validateChoiceAnswer } from '../../src/math/validation'
 import { taskFingerprint } from '../../src/math/fingerprint';
 import { makeRational } from '../../src/math/rational';
 import { maszzahlText } from '../../src/math/units';
-import { bnorm, bdiv, bsub, parseKonst, pruefeKette } from './algReference';
+import { bnorm, bdiv, bsub, parseKonst, parseLin, pruefeKette } from './algReference';
 
 const ALG3_ID = 'M06-ALG-03';
 const LEVELS = [1, 2, 3] as const;
@@ -41,7 +41,7 @@ const FINGERPRINT_BASIS_B: readonly (readonly [string, 1 | 2 | 3, string, string
   ['M06-ALG-02', 3, 'f', '2997E11A2B65009B'],
   ['M06-ALG-03', 1, 'a', 'C71ACE3FE9D39449'],
   ['M06-ALG-03', 2, 'b', 'F197857EA6A8B627'],
-  ['M06-ALG-03', 3, 'c', '7C092024546B83EA'],
+  ['M06-ALG-03', 3, 'c', '01C7D450FA6267F9'],
 ];
 
 const rat = (v: unknown): { n: number; d: number } => v as { n: number; d: number };
@@ -595,3 +595,285 @@ function finde(variante: string): MathTask {
   }
   throw new Error(`Keine Instanz von ${variante} gefunden.`);
 }
+
+// ---------------------------------------------------------------------------
+// P2.2.4.2 K05: Ablenkerqualität der Grundmengenaufgaben (unabhängige Prüfung)
+// ---------------------------------------------------------------------------
+
+type Bruch = { n: bigint; d: bigint };
+
+/** Zahl aus Klartext („−0,5“, „6,5“) oder KaTeX („(-4)“, „6{,}5“) exakt als Bruch. */
+function leseMengenwert(roh: string): Bruch {
+  return parseKonst(roh.replace(/\\[{}]/g, '').replace(/−/g, '-'));
+}
+
+/** Liest „L = ∅“ / „L = {v}“ (Klartext) bzw. „L = \emptyset“ / „L = \{v\}“ (KaTeX); null = leer. */
+function leseMenge(text: string): { leer: true } | { leer: false; wert: Bruch } {
+  if (text === 'L = ∅' || text === 'L = \\emptyset') {
+    return { leer: true };
+  }
+  const m = /^L = (?:\{|\\\{)(.+?)(?:\}|\\\})$/.exec(text);
+  if (m === null) {
+    throw new Error(`Unbekanntes Mengenformat: ${text}`);
+  }
+  return { leer: false, wert: leseMengenwert(m[1] as string) };
+}
+
+const gleich = (p: Bruch, q: Bruch): boolean => p.n === q.n && p.d === q.d;
+
+/**
+ * Unabhängige Prüfung der Ablenkerqualität einer Grundmengenaufgabe: Gleichung und
+ * Grundmenge werden aus dem sichtbaren Aufgabeninhalt gelesen, die Lösung exakt
+ * berechnet. Jede Option wird in Klartext und Formel ausgewertet.
+ */
+function pruefeAblenkerqualitaet(task: {
+  prompt: string;
+  promptFormula: string | null;
+  choices: readonly { text: string; formula?: string | null }[] | null;
+}): string[] {
+  const probleme: string[] = [];
+  const istN = task.prompt.includes('ℕ');
+  const istZ = task.prompt.includes('ℤ');
+  if (istN === istZ) {
+    return ['Grundmenge nicht eindeutig im Aufgabentext.'];
+  }
+  const inG = (v: Bruch): boolean => v.d === 1n && (istZ || v.n >= 1n);
+  const seiten = (task.promptFormula ?? '').split('=');
+  if (seiten.length !== 2) {
+    return ['Gleichung nicht lesbar.'];
+  }
+  const links = parseLin(seiten[0] as string);
+  const rechts = parseLin(seiten[1] as string);
+  const loesung = bdiv(bsub(rechts.b, links.b), bsub(links.a, rechts.a));
+  const choices = task.choices ?? [];
+  if (choices.length !== 4) {
+    probleme.push(`Erwartet 4 Optionen, gefunden ${choices.length}.`);
+  }
+  const mengen = choices.map((c) => {
+    const text = leseMenge(c.text);
+    if (c.formula !== undefined && c.formula !== null) {
+      const formel = leseMenge(c.formula);
+      const gleichDargestellt = text.leer === formel.leer && (text.leer || (!formel.leer && gleich(text.wert, formel.wert)));
+      if (!gleichDargestellt) {
+        probleme.push(`Klartext „${c.text}“ und Formel „${c.formula}“ zeigen verschiedene Mengen.`);
+      }
+    }
+    return text;
+  });
+  const leere = mengen.filter((m) => m.leer).length;
+  const werte = mengen.flatMap((m) => (m.leer ? [] : [m.wert]));
+  if (leere !== 1 || werte.length !== 3) {
+    probleme.push('Erwartet genau eine leere Menge und drei einelementige Mengen.');
+  }
+  for (let i = 0; i < werte.length; i++) {
+    for (let j = i + 1; j < werte.length; j++) {
+      if (gleich(werte[i] as Bruch, werte[j] as Bruch)) {
+        probleme.push('Doppelte einelementige Optionen.');
+      }
+    }
+  }
+  const loesungMitglied = inG(loesung);
+  const loesend = werte.filter((v) => gleich(v, loesung));
+  const innenFalsch = werte.filter((v) => inG(v) && !gleich(v, loesung));
+  const aussenFalsch = werte.filter((v) => !inG(v) && !gleich(v, loesung));
+  // Profil unabhängig vom Ergebnis: stets genau zwei Werte aus G und ein Wert außerhalb von G.
+  if (werte.filter(inG).length !== 2 || werte.filter((v) => !inG(v)).length !== 1) {
+    probleme.push('Profil verrät das Ergebnis: erwartet zwei Werte aus G und einen außerhalb von G.');
+  }
+  if (loesungMitglied) {
+    if (loesend.length !== 1) {
+      probleme.push('Nicht leere Lösungsmenge: richtiger Wert fehlt.');
+    }
+    if (innenFalsch.length !== 1 || aussenFalsch.length !== 1) {
+      probleme.push('Nicht leere Lösungsmenge: erwartet je einen Ablenker innerhalb und außerhalb von G.');
+    }
+  } else {
+    if (loesend.length !== 1 || inG(loesend[0] as Bruch)) {
+      probleme.push('Leere Lösungsmenge: die rechnerische, unzulässige Lösung fehlt als Ablenker.');
+    }
+    if (innenFalsch.length < 2) {
+      probleme.push('Leere Lösungsmenge: weniger als zwei Werte aus G, die die Gleichung nicht erfüllen.');
+    }
+  }
+  return probleme;
+}
+
+const mengenOption = (wert: string) => ({
+  text: wert === '' ? 'L = ∅' : `L = {${wert}}`,
+  formula: wert === '' ? 'L = \\emptyset' : `L = \\{${wert.replace(',', '{,}').replace('−', '-')}\\}`,
+});
+
+describe('K05: Ablenkerqualität der Grundmengenaufgaben (alle erzeugten Aufgaben)', () => {
+  it('2 500 Instanzen: Profil unabhängig vom Ergebnis, bei leerer Lösungsmenge ≥ 2 Werte aus G', () => {
+    let leer = 0;
+    let wert = 0;
+    const probleme: string[] = [];
+    const arten = new Set<string>();
+    for (let i = 0; i < 2500; i++) {
+      const task = generateTask(ALG3_ID, 2, `ablenker-${i}`);
+      if (task.variant !== 'grundmengenpruefung') {
+        continue;
+      }
+      probleme.push(...pruefeAblenkerqualitaet(task).map((p) => `${task.seed}: ${p}`));
+      arten.add(`${String(task.params['grundmenge'])}-${String(task.params['loesungsmenge'])}`);
+      if (task.params['loesungsmenge'] === 'leer') {
+        leer++;
+      } else {
+        wert++;
+      }
+    }
+    expect(probleme.slice(0, 5)).toEqual([]);
+    expect(leer).toBeGreaterThan(100);
+    expect(wert).toBeGreaterThan(100);
+    expect([...arten].sort()).toEqual(['N-leer', 'N-wert', 'Z-leer', 'Z-wert']);
+  });
+
+  it('Gegenprobe: Beispiel aus dem Auftrag (G = ℤ, 2x = 5: {2}, {2,5}, ∅, {3}) ist zulässig', () => {
+    const task = {
+      prompt: 'Löse die Gleichung … Grundmenge G = ℤ (ganze Zahlen).',
+      promptFormula: '2x = 5',
+      choices: [mengenOption('2'), mengenOption('2,5'), mengenOption(''), mengenOption('3')],
+    };
+    expect(pruefeAblenkerqualitaet(task)).toEqual([]);
+  });
+
+  it('Gegenprobe: ursprüngliches Format (alle Zahlen außerhalb von ℤ) wird als verräterisch erkannt', () => {
+    const task = {
+      prompt: 'Löse die Gleichung … Grundmenge G = ℤ (ganze Zahlen).',
+      promptFormula: '2x = 5',
+      choices: [mengenOption(''), mengenOption('2,5'), mengenOption('3,5'), mengenOption('1,5')],
+    };
+    const probleme = pruefeAblenkerqualitaet(task);
+    expect(probleme.some((p) => p.includes('Profil verrät'))).toBe(true);
+    expect(probleme.some((p) => p.includes('weniger als zwei Werte aus G'))).toBe(true);
+  });
+
+  it('Gegenproben: doppelte Option, fehlende unzulässige Lösung und widersprüchliche Formel werden erkannt', () => {
+    const basis = {
+      prompt: 'Löse die Gleichung … Grundmenge G = ℤ (ganze Zahlen).',
+      promptFormula: '2x = 5',
+    };
+    const doppelt = { ...basis, choices: [mengenOption('2'), mengenOption('2'), mengenOption(''), mengenOption('2,5')] };
+    expect(pruefeAblenkerqualitaet(doppelt).length).toBeGreaterThan(0);
+    const ohneRechnerisch = { ...basis, choices: [mengenOption('2'), mengenOption('3'), mengenOption(''), mengenOption('1,5')] };
+    expect(pruefeAblenkerqualitaet(ohneRechnerisch).some((p) => p.includes('rechnerische'))).toBe(true);
+    const widerspruch = {
+      ...basis,
+      choices: [mengenOption('2'), { text: 'L = {2,5}', formula: 'L = \\{3\\}' }, mengenOption(''), mengenOption('3')],
+    };
+    expect(pruefeAblenkerqualitaet(widerspruch).some((p) => p.includes('verschiedene Mengen'))).toBe(true);
+  });
+
+  it('Gegenprobe an erzeugter Aufgabe: Ablenker aus G durch Wert außerhalb ersetzt wird erkannt', () => {
+    const task = finde('grundmengenpruefung');
+    expect(pruefeAblenkerqualitaet(task)).toEqual([]);
+    const choices = task.choices as NonNullable<MathTask['choices']>;
+    const geaendert = choices.map((c, i) => (i === choices.findIndex((o) => /^L = \{/.test(o.text) && o.id !== task.expectedChoiceId) ? { ...c, text: 'L = {9,5}', formula: 'L = \\{9{,}5\\}' } : c));
+    expect(pruefeAblenkerqualitaet({ ...task, choices: geaendert }).length).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// P2.2.4.2 K04: Sachtexte mit eindeutiger Modellierung n · x + b = c
+// ---------------------------------------------------------------------------
+
+/** Liest n, b, c aus dem Aufgabentext und prüft Wortlaut der Modellierungsannahmen. */
+function pruefeSachtext(
+  variante: string,
+  text: string,
+  erwartet: { n: number; b: number; c: number },
+): string[] {
+  const probleme: string[] = [];
+  const muster: Record<string, RegExp> = {
+    'sachaufgabe-ticket':
+      /^Eine Gruppe kauft (\d+) gleich teure Eintrittskarten und zahlt einmalig eine Buchungsgebühr von (\d+) €\. Der Gesamtpreis einschließlich der Gebühr beträgt (\d+) €\./,
+    'sachaufgabe-kiste':
+      /^Eine leere Kiste wiegt (\d+) kg\. Gefüllt mit (\d+) gleich schweren Teilen wiegt die Kiste insgesamt (\d+) kg\./,
+    'sachaufgabe-fass':
+      /^Ein Fass enthält (\d+) l Wasser\. Daraus werden (\d+) Eimer vollständig gefüllt; alle Eimer sind gleich groß\. Danach bleiben (\d+) l im Fass übrig\./,
+  };
+  const m = muster[variante]?.exec(text);
+  if (m === undefined || m === null) {
+    return [`Sachtext von ${variante} fehlt Modellierungsangabe: „${text}“`];
+  }
+  const zahlen = m.slice(1).map(Number);
+  // Reihenfolge der Zahlen im Text je Kontext: ticket (n, b, c), kiste (b, n, c), fass (c, n, b).
+  const [n, b, c] =
+    variante === 'sachaufgabe-ticket'
+      ? [zahlen[0], zahlen[1], zahlen[2]]
+      : variante === 'sachaufgabe-kiste'
+        ? [zahlen[1], zahlen[0], zahlen[2]]
+        : [zahlen[1], zahlen[2], zahlen[0]];
+  if (n !== erwartet.n || b !== erwartet.b || c !== erwartet.c) {
+    probleme.push(`Zahlen im Text (${n}, ${b}, ${c}) ≠ Parameter (${erwartet.n}, ${erwartet.b}, ${erwartet.c}).`);
+  }
+  if ((c as number) <= (b as number) || ((c as number) - (b as number)) % (n as number) !== 0) {
+    probleme.push('Gleichung n · x + b = c hat keine ganzzahlige positive Lösung.');
+  }
+  return probleme;
+}
+
+describe('K04: Sachtexte (Eintrittskarte, gleich schwere Teile, vollständig gefüllte Eimer)', () => {
+  const erzeuge = (variante: string): MathTask[] => {
+    const liste: MathTask[] = [];
+    for (let i = 0; i < 600; i++) {
+      const task = generateTask(ALG3_ID, 3, `sachtext-${i}`);
+      if (task.variant === variante) {
+        liste.push(task);
+      }
+    }
+    return liste;
+  };
+  const params = (task: MathTask) => ({
+    n: (task.params['a'] as { n: number }).n,
+    b: (task.params['b'] as { n: number }).n,
+    c: (task.params['c'] as { n: number }).n,
+  });
+
+  it('Eintrittskarte: Gesamtpreis einschließlich Gebühr; durchgehend „Eintrittskarte“, nie „Kinokarte“', () => {
+    const liste = erzeuge('sachaufgabe-ticket');
+    expect(liste.length).toBeGreaterThan(20);
+    for (const task of liste) {
+      expect(pruefeSachtext(task.variant, task.prompt, params(task))).toEqual([]);
+      const alles = [task.prompt, ...task.solution.map((s) => s.text), task.hint1.text, task.hint2.text].join(' ');
+      expect(alles).not.toMatch(/Kino/);
+      expect(task.solution.map((s) => s.text).join(' ')).toContain('Eine Eintrittskarte kostet');
+    }
+  });
+
+  it('Kiste: gleich schwere Teile, Berechnung unverändert', () => {
+    const liste = erzeuge('sachaufgabe-kiste');
+    expect(liste.length).toBeGreaterThan(20);
+    for (const task of liste) {
+      expect(pruefeSachtext(task.variant, task.prompt, params(task))).toEqual([]);
+      const { n, b, c } = params(task);
+      expect(task.expected.n).toBe((c - b) / n);
+    }
+  });
+
+  it('Fass: alle Eimer gleich groß und vollständig gefüllt', () => {
+    const liste = erzeuge('sachaufgabe-fass');
+    expect(liste.length).toBeGreaterThan(20);
+    for (const task of liste) {
+      expect(pruefeSachtext(task.variant, task.prompt, params(task))).toEqual([]);
+      expect(task.prompt).toContain('vollständig gefüllt');
+      expect(task.prompt).toContain('gleich groß');
+    }
+  });
+
+  it('Gegenproben: Weglassen von Gebühr-, Gleichheits- oder Füllangabe sowie vertauschte Zahlen werden erkannt', () => {
+    const ticket = erzeuge('sachaufgabe-ticket')[0] as MathTask;
+    const kiste = erzeuge('sachaufgabe-kiste')[0] as MathTask;
+    const fass = erzeuge('sachaufgabe-fass')[0] as MathTask;
+    expect(pruefeSachtext(ticket.variant, ticket.prompt.replace('einschließlich der Gebühr ', ''), params(ticket)).length).toBeGreaterThan(0);
+    expect(pruefeSachtext(kiste.variant, kiste.prompt.replace('gleich schweren', 'verschieden schweren'), params(kiste)).length).toBeGreaterThan(0);
+    expect(pruefeSachtext(fass.variant, fass.prompt.replace('vollständig ', ''), params(fass)).length).toBeGreaterThan(0);
+    expect(pruefeSachtext(fass.variant, fass.prompt.replace('gleich groß', 'unterschiedlich groß'), params(fass)).length).toBeGreaterThan(0);
+    const p = params(ticket);
+    expect(pruefeSachtext(ticket.variant, ticket.prompt, { n: p.b, b: p.n, c: p.c }).length).toBeGreaterThan(0);
+    // Alte Formulierungen werden abgelehnt.
+    expect(
+      pruefeSachtext('sachaufgabe-fass', 'Ein Fass enthält 40 l Wasser. Beim Abfüllen in 5 gleich große Eimer bleiben am Ende 5 l im Fass übrig.', { n: 5, b: 5, c: 40 }).length,
+    ).toBeGreaterThan(0);
+  });
+});

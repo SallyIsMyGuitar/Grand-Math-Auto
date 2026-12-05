@@ -429,6 +429,24 @@ function rechengesetzeKombinieren(rand: RandomSource): Alg2Draft {
   };
 }
 
+interface GegenbeispielAussage {
+  readonly x: number;
+  readonly w1: number;
+  readonly w2: number;
+  /** Behauptung der Option: Termwerte gleich (true) oder verschieden (false). */
+  readonly gleich: boolean;
+  /** Nur die wahre Behauptung „verschieden“ mit richtigen Termwerten ist ein Gegenbeispiel. */
+  readonly korrekt: boolean;
+}
+
+function gegenbeispielText(a: GegenbeispielAussage, klar: (z: number) => string): string {
+  return `F\u00fcr x = ${klar(a.x)} sind die Termwerte ${a.gleich ? 'gleich' : 'verschieden'}: T\u2081(${klar(a.x)}) = ${klar(a.w1)} und T\u2082(${klar(a.x)}) = ${klar(a.w2)}.`;
+}
+
+function gegenbeispielFormel(a: GegenbeispielAussage): string {
+  return `T_1(${a.x}) = ${a.w1},\\; T_2(${a.x}) = ${a.w2},\\; ${a.w1} ${a.gleich ? '=' : '\\neq'} ${a.w2}`;
+}
+
 function gegenbeispiel(rand: RandomSource): Alg2Draft {
   // Gegenbeispielaufgabe: zwei verschiedene lineare Terme haben h\u00f6chstens eine
   // Belegung mit gleichem Termwert. Konstruktion \u00fcber den ganzzahligen Schnitt
@@ -444,33 +462,21 @@ function gegenbeispiel(rand: RandomSource): Alg2Draft {
   const t2 = linFromIntegers(a2, b2);
   const w1 = a1 * xAnders + b1;
   const w2 = a2 * xAnders + b2;
-  const zahl = (z: number): string => String(z);
   const klar = (z: number): string => (z < 0 ? `\u2212${Math.abs(z)}` : String(z));
   const prompt =
     'Untersuche, ob die beiden Terme \u00e4quivalent sind. Welche Aussage beschreibt ein g\u00fcltiges Gegenbeispiel mit einer konkreten Belegung?';
   const promptFormula = `T_1(x) = ${linKatex(t1)},\\; T_2(x) = ${linKatex(t2)}`;
-  const drafts: ChoiceDraft[] = [
-    gleichungOption(
-      `F\u00fcr x = ${klar(xGleich)} sind die Termwerte gleich: T\u2081(${zahl(xGleich)}) = ${klar(wertGleich)} und T\u2082(${zahl(xGleich)}) = ${klar(wertGleich)}.`,
-      `T_1(${zahl(xGleich)}) = ${zahl(wertGleich)},\\; T_2(${zahl(xGleich)}) = ${zahl(wertGleich)}`,
-      false,
-    ),
-    gleichungOption(
-      `F\u00fcr x = ${klar(xAnders)} sind die Termwerte verschieden: T\u2081(${zahl(xAnders)}) = ${klar(w1)} und T\u2082(${zahl(xAnders)}) = ${klar(w2)}.`,
-      `T_1(${zahl(xAnders)}) = ${zahl(w1)},\\; T_2(${zahl(xAnders)}) = ${zahl(w2)}`,
-      true,
-    ),
-    gleichungOption(
-      `F\u00fcr x = ${klar(xGleich)} sind die Termwerte verschieden.`,
-      `T_1(${zahl(xGleich)}) = ${zahl(wertGleich)},\\; T_2(${zahl(xGleich)}) = ${zahl(wertGleich)}`,
-      false,
-    ),
-    gleichungOption(
-      `F\u00fcr x = ${klar(xAnders)} sind die Termwerte gleich.`,
-      `T_1(${zahl(xAnders)}) = ${zahl(w1)},\\; T_2(${zahl(xAnders)}) = ${zahl(w2)}`,
-      false,
-    ),
+  // Jede Option ist eine strukturierte Aussage; Klartext und KaTeX-Formel werden
+  // aus denselben Feldern erzeugt (K02: keine Widersprüche zwischen den Darstellungen).
+  const aussagen: readonly GegenbeispielAussage[] = [
+    { x: xGleich, w1: wertGleich, w2: wertGleich, gleich: true, korrekt: false },
+    { x: xAnders, w1, w2, gleich: false, korrekt: true },
+    { x: xGleich, w1: wertGleich, w2: wertGleich, gleich: false, korrekt: false },
+    { x: xAnders, w1, w2, gleich: true, korrekt: false },
   ];
+  const drafts: ChoiceDraft[] = aussagen.map((aussage) =>
+    gleichungOption(gegenbeispielText(aussage, klar), gegenbeispielFormel(aussage), aussage.korrekt),
+  );
   return {
     variant: 'gegenbeispiel',
     params: {
@@ -497,11 +503,11 @@ function gegenbeispiel(rand: RandomSource): Alg2Draft {
     solution: [
       {
         text: `Beide Terme an der Stelle x = ${klar(xGleich)} auswerten (gleiche Termwerte):`,
-        formula: `T_1(${zahl(xGleich)}) = ${zahl(wertGleich)},\\; T_2(${zahl(xGleich)}) = ${zahl(wertGleich)}`,
+        formula: `T_1(${xGleich}) = ${wertGleich},\\; T_2(${xGleich}) = ${wertGleich}`,
       },
       {
         text: `Beide Terme an der Stelle x = ${klar(xAnders)} auswerten (ungleiche Termwerte):`,
-        formula: `T_1(${zahl(xAnders)}) = ${zahl(w1)},\\; T_2(${zahl(xAnders)}) = ${zahl(w2)}`,
+        formula: `T_1(${xAnders}) = ${w1},\\; T_2(${xAnders}) = ${w2}`,
       },
       {
         text: `F\u00fcr x = ${klar(xAnders)} sind die Termwerte verschieden (${klar(w1)} \u2260 ${klar(w2)}); das ist das Gegenbeispiel, das die \u00c4quivalenz widerlegt.`,

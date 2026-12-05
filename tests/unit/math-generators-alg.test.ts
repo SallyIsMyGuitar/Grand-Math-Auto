@@ -27,6 +27,7 @@ import {
   parseLin,
   pruefeGleichung,
   pruefeKette,
+  type Termdefinitionen,
 } from './algReference';
 
 const ALG_IDS = ['M06-ALG-01', 'M06-ALG-02'] as const;
@@ -100,7 +101,11 @@ function hinweisVerrat(task: MathTask): string[] {
 }
 
 /** Musterlösung: alle Formelschritte sind korrekte Gleichungsketten. */
-function pruefeLoesung(task: MathTask, ersetzt?: (formel: string) => string): string[] {
+function pruefeLoesung(
+  task: MathTask,
+  ersetzt?: (formel: string) => string,
+  definitionen?: Termdefinitionen,
+): string[] {
   const probleme: string[] = [];
   if (task.solution.length < 2) {
     probleme.push('Musterlösung mit weniger als zwei Schritten.');
@@ -113,7 +118,7 @@ function pruefeLoesung(task: MathTask, ersetzt?: (formel: string) => string): st
       continue;
     }
     const formel = ersetzt ? ersetzt(schritt.formula) : schritt.formula;
-    probleme.push(...pruefeKette(formel).map((p) => `Lösungsschritt: ${p}`));
+    probleme.push(...pruefeKette(formel, definitionen).map((p) => `Lösungsschritt: ${p}`));
   }
   if (task.hint1.text.length === 0 || task.hint2.text.length === 0) {
     probleme.push('Leerer Hinweis.');
@@ -168,6 +173,30 @@ function pruefeWertetabelle(task: MathTask): string[] {
     }
   }
   return probleme;
+}
+
+/** Termdefinitionen (T, K, u) einer ALG-01-Aufgabe, unabhängig aus den Parametern bestimmt. */
+function termDefinitionen(task: MathTask): Termdefinitionen {
+  const p = task.params;
+  switch (p['art']) {
+    case 'termwert':
+    case 'wertetabelle':
+    case 'term-zuordnung':
+      return { T: blin(num(p['a']), num(p['b'])) };
+    case 'termwert-klammer':
+      return { T: blin(num(p['f']), num(p['f']) * num(p['c']) + num(p['b'])) };
+    case 'termwert-dezimal':
+      return { T: { a: zahl(rat(p['a'])), b: bnorm(BigInt(num(p['b'])), 1n) } };
+    case 'termwert-mehrfach':
+      return { T: blin(num(p['f']) + num(p['g']), num(p['f']) * num(p['c']) + num(p['b'])) };
+    case 'sachkontext':
+    case 'darstellungswechsel':
+      return { K: blin(num(p['preisProStueck']), num(p['grundpreis'])) };
+    case 'geometrie-zusammenhang':
+      return { u: blin(2, 2 * num(p['c']) + 2 * num(p['f'])) };
+    default:
+      throw new Error(`Unbekannte ALG-01-Art: ${String(p['art'])}`);
+  }
 }
 
 /** Erwartungswert aus den Aufgabenparametern (unabhängige BigInt-Referenz). */
@@ -228,7 +257,10 @@ function pruefeInstanz(task: MathTask): string[] {
     probleme.push(...textHygiene(task.promptFormula).filter((x) => x.includes('Schrägstrich')));
   }
   probleme.push(...hinweisVerrat(task));
-  probleme.push(...pruefeLoesung(task));
+  if (task.promptFormula !== null) {
+    probleme.push(...pruefeKette(task.promptFormula, termDefinitionen(task)).map((p) => `Angabe: ${p}`));
+  }
+  probleme.push(...pruefeLoesung(task, undefined, termDefinitionen(task)));
   probleme.push(...pruefeWertetabelle(task));
 
   if (task.answerType === 'number') {
@@ -320,6 +352,65 @@ function pruefeTextFormelTerm(wahl: { text: string; formula?: string | null }): 
   }
 }
 
+interface GegenbeispielBefund {
+  readonly probleme: string[];
+  readonly istGegenbeispiel: boolean;
+  readonly x: number;
+}
+
+/**
+ * Wertet eine Gegenbeispiel-Option in beiden Darstellungen aus (Klartext, KaTeX),
+ * prüft ihre inhaltliche Übereinstimmung und die mathematische Wahrheit.
+ */
+function pruefeGegenbeispielOption(
+  wahl: { text: string; formula?: string | null },
+  t1: ReturnType<typeof blin>,
+  t2: ReturnType<typeof blin>,
+): GegenbeispielBefund {
+  const probleme: string[] = [];
+  const zahlText = (z: string): number => Number(z.replace('\u2212', '-'));
+  const text =
+    /^F\u00fcr x = (\u2212?\d+) sind die Termwerte (gleich|verschieden): T\u2081\((\u2212?\d+)\) = (\u2212?\d+) und T\u2082\((\u2212?\d+)\) = (\u2212?\d+)\.$/.exec(
+      wahl.text,
+    );
+  const formel =
+    /^T_1\((-?\d+)\) = (-?\d+),\\; T_2\((-?\d+)\) = (-?\d+),\\; (-?\d+) (=|\\neq) (-?\d+)$/.exec(
+      wahl.formula ?? '',
+    );
+  if (text === null || formel === null) {
+    return { probleme: [`Option nicht auswertbar: \u201e${wahl.text}\u201c / \u201e${wahl.formula ?? ''}\u201c`], istGegenbeispiel: false, x: NaN };
+  }
+  const x = zahlText(text[1] as string);
+  const textGleich = text[2] === 'gleich';
+  const tx = [zahlText(text[3] as string), zahlText(text[5] as string)];
+  const tw = [zahlText(text[4] as string), zahlText(text[6] as string)];
+  const fx = [zahlText(formel[1] as string), zahlText(formel[3] as string)];
+  const fw = [zahlText(formel[2] as string), zahlText(formel[4] as string)];
+  const fRelGleich = formel[6] === '=';
+  if (tx.some((v) => v !== x) || fx.some((v) => v !== x)) {
+    probleme.push('Belegung in Klartext und Formel stimmt nicht überein.');
+  }
+  if (tw[0] !== fw[0] || tw[1] !== fw[1]) {
+    probleme.push('Termwerte in Klartext und Formel stimmen nicht überein.');
+  }
+  if (zahlText(formel[5] as string) !== fw[0] || zahlText(formel[7] as string) !== fw[1]) {
+    probleme.push('Vergleichsaussage der Formel bezieht sich nicht auf die angegebenen Termwerte.');
+  }
+  if (textGleich !== fRelGleich) {
+    probleme.push('Behauptung (gleich/verschieden) in Klartext und Formel widerspricht sich.');
+  }
+  const echt1 = linWert(t1, bnorm(BigInt(x), 1n));
+  const echt2 = linWert(t2, bnorm(BigInt(x), 1n));
+  const werteStimmen =
+    bEq(echt1, bnorm(BigInt(tw[0] as number), 1n)) && bEq(echt2, bnorm(BigInt(tw[1] as number), 1n));
+  const echtGleich = bEq(echt1, echt2);
+  return {
+    probleme,
+    istGegenbeispiel: probleme.length === 0 && werteStimmen && !textGleich && !echtGleich,
+    x,
+  };
+}
+
 /** ALG-02: strukturelle Prüfung aller Optionen anhand der unabhängigen Referenz. */
 function pruefeAlg02(task: MathTask): string[] {
   const probleme: string[] = [];
@@ -357,28 +448,20 @@ function pruefeAlg02(task: MathTask): string[] {
     if (bEq(vA1, vA2)) {
       probleme.push('Zweite Belegung liefert gleiche Termwerte (kein Gegenbeispiel).');
     }
-    // Jede Option unabh\u00e4ngig bewerten: Belegung und Behauptung aus dem Klartext,
-    // angegebene Termwerte in der Formel m\u00fcssen stimmen (Kettenpr\u00fcfung nach Ersetzung).
-    const aussagenWahr = choices.map((wahl) => {
-      const m = /F\u00fcr x = (\u2212?\d+) sind die Termwerte (gleich|verschieden)/.exec(wahl.text);
-      if (m === null) {
-        probleme.push(`Gegenbeispiel-Option ohne konkrete Belegung: \u201e${wahl.text}\u201c`);
-        return false;
-      }
-      const z = Number((m[1] as string).replace('\u2212', '-'));
-      const behauptetGleich = (m[2] as string) === 'gleich';
-      const tatsaechlichGleich = bEq(linWert(t1, bnorm(BigInt(z), 1n)), linWert(t2, bnorm(BigInt(z), 1n)));
-      probleme.push(
-        ...pruefeKette(ersetzeTerme(wahl.formula as string, t1, t2)).map((x) => `Option ${wahl.id}: ${x}`),
-      );
-      return behauptetGleich === tatsaechlichGleich;
-    });
-    // Genau eine Option ist ein g\u00fcltiges Gegenbeispiel (wahre "verschieden"-Aussage).
-    wahrheiten = choices.map((wahl, i) => (aussagenWahr[i] ?? false) && /verschieden/.test(wahl.text));
-    const promptErsetzt = ersetzeTerme(task.promptFormula as string, t1, t2);
+    // Jede Option wird in Klartext UND Formel ausgewertet; beide müssen dieselbe
+    // Aussage enthalten (K02). Gegenbeispiel = wahre Behauptung „verschieden“.
+    const bewertet = choices.map((wahl) => pruefeGegenbeispielOption(wahl, t1, t2));
+    for (const [i, b] of bewertet.entries()) {
+      probleme.push(...b.probleme.map((x) => `Option ${choices[i]?.id}: ${x}`));
+    }
+    wahrheiten = bewertet.map((b) => b.istGegenbeispiel);
+    const belegungen = new Set(bewertet.map((b) => b.x));
+    if (belegungen.size !== 2 || !belegungen.has(xGleich) || !belegungen.has(xAnders)) {
+      probleme.push('Gegenbeispiel: Optionen verwenden nicht genau die beiden Belegungen der Parameter.');
+    }
     probleme.push(
-      ...pruefeKette(promptErsetzt).map((x) => `Angabe: ${x}`),
-      ...pruefeLoesung(task, (f) => ersetzeTerme(f, t1, t2)),
+      ...pruefeKette(task.promptFormula as string, { T_1: t1, T_2: t2 }).map((x) => `Angabe: ${x}`),
+      ...pruefeLoesung(task, undefined, { T_1: t1, T_2: t2 }),
     );
   } else if (art === 'rechengesetze') {
     wahrheiten = choices.map((wahl) => pruefeGleichung(wahl.formula as string));
@@ -636,14 +719,40 @@ describe('Gegenproben (erkennen falscher Umformungen, Vorzeichen, Tabellenwerte,
   });
 });
 
-  it('Funktionsköpfe in Ketten werden geprüft: T(9) = 5x + 3 ist ein Fehler, T(x) = 5x + 3 und T(9) = 48 sind korrekt', () => {
-    // Regression gegen den ursprünglichen Fehler (Review K01, Seed review-15).
-    expect(pruefeKette('T(9) = 5x + 3').length).toBeGreaterThan(0);
-    expect(pruefeKette('T(9) = 5x + 3 = 48').length).toBeGreaterThan(0);
-    expect(pruefeKette('T(x) = 5x + 3')).toEqual([]);
-    expect(pruefeKette('T(9) = 5 \\cdot 9 + 3 = 48')).toEqual([]);
-    expect(pruefeKette('T(9) = 5 \\cdot 9 + 3 = 47').length).toBeGreaterThan(0);
-    expect(pruefeKette('K((-4)) = 9 + (-2) \\cdot (-4) = 17')).toEqual([]);
+  it('K01: Funktionsköpfe werden mit der Termdefinition T(x) = 5x + 3 ausgewertet (Gegenproben, Seed review-15)', () => {
+    const T = { T: blin(5, 3) };
+    // Zu akzeptieren:
+    expect(pruefeKette('T(9) = 48', T)).toEqual([]);
+    expect(pruefeKette('T(9) = 5 \\cdot 9 + 3 = 48', T)).toEqual([]);
+    expect(pruefeKette('T(x) = 5x + 3', T)).toEqual([]);
+    expect(pruefeKette('K((-4)) = 9 + (-2) \\cdot (-4) = 17', { K: blin(-2, 9) })).toEqual([]);
+    // Die vier verbindlichen Gegenproben:
+    expect(pruefeKette('T(9) = 5x + 3', T).length).toBeGreaterThan(0);
+    expect(pruefeKette('T(9) = 47', T).length).toBeGreaterThan(0);
+    expect(pruefeKette('T(8) = 5 \\cdot 9 + 3', T).length).toBeGreaterThan(0);
+    expect(pruefeKette('T(9) = 5 \\cdot 8 + 3 = 43', T).length).toBeGreaterThan(0);
+    // Weitere: allgemeiner Kopf mit falschem Term, unbekannte Funktion, falsches Folgeglied.
+    expect(pruefeKette('T(x) = 5x + 4', T).length).toBeGreaterThan(0);
+    expect(pruefeKette('T(9) = 5 \\cdot 9 + 3 = 47', T).length).toBeGreaterThan(0);
+    expect(pruefeKette('S(9) = 48', T).length).toBeGreaterThan(0);
+  });
+
+  it('K01/K06: Mutation einer ALG-01-Musterlösung (Funktionskopf-Argument vertauscht) wird erkannt', () => {
+    let geprueft = 0;
+    for (let i = 0; i < 400; i++) {
+      const task = generateTask('M06-ALG-01', 3, `regression-k01-mut-${i}`);
+      const kopf = task.solution.find((st) => st.formula !== null && /^T\(-?\d+\) = /.test(st.formula));
+      if (kopf === undefined || task.variant !== 'wertetabelle') {
+        continue;
+      }
+      const defs = termDefinitionen(task);
+      expect(pruefeKette(kopf.formula as string, defs)).toEqual([]);
+      const x = num(task.params['gesuchtX']);
+      const mutiert = (kopf.formula as string).replace(/^T\(-?\d+\)/, `T(${x + 1})`);
+      expect(pruefeKette(mutiert, defs).length).toBeGreaterThan(0);
+      geprueft++;
+    }
+    expect(geprueft).toBeGreaterThan(10);
   });
 
   it('Wertetabellen-Musterlösung unterscheidet allgemeinen Term T(x) und konkreten Termwert T(9)', () => {
@@ -663,7 +772,7 @@ describe('Gegenproben (erkennen falscher Umformungen, Vorzeichen, Tabellenwerte,
     }
   });
 
-  it('Gegenbeispielaufgabe: konkrete Belegungen, genau ein g\u00fcltiges Gegenbeispiel (Regression K02)', () => {
+  it('K02: Gegenbeispieloptionen zeigen in Klartext und Formel dieselbe Aussage; genau ein Gegenbeispiel', () => {
     let gefunden = 0;
     for (let i = 0; i < 300; i++) {
       const task = generateTask('M06-ALG-02', 3, `regression-k02-${i}`);
@@ -672,12 +781,46 @@ describe('Gegenproben (erkennen falscher Umformungen, Vorzeichen, Tabellenwerte,
       }
       gefunden++;
       const choices = task.choices as NonNullable<MathTask['choices']>;
-      const richtige = choices.find((c) => c.id === task.expectedChoiceId) as { text: string };
-      expect(richtige.text).toMatch(/F\u00fcr x = \u2212?\d+ sind die Termwerte verschieden: T\u2081\(-?\d+\) = /);
-      const belegungen = new Set(choices.map((c) => /F\u00fcr x = (\u2212?\d+)/.exec(c.text)?.[1]));
-      expect(belegungen.size).toBe(2);
+      const t1 = blin(num(task.params['a1']), num(task.params['b1']));
+      const t2 = blin(num(task.params['a2']), num(task.params['b2']));
+      const bewertet = choices.map((c) => pruefeGegenbeispielOption(c, t1, t2));
+      expect(bewertet.flatMap((b) => b.probleme)).toEqual([]);
+      expect(bewertet.filter((b) => b.istGegenbeispiel)).toHaveLength(1);
+      expect(choices[bewertet.findIndex((b) => b.istGegenbeispiel)]?.id).toBe(task.expectedChoiceId);
+      expect(new Set(bewertet.map((b) => b.x)).size).toBe(2);
     }
     expect(gefunden).toBeGreaterThan(10);
+  });
+
+  it('K02: Gegenproben – vertauschte Formeln zweier Optionen und veränderter Zahlenwert im Klartext werden erkannt', () => {
+    const task = findeTask('M06-ALG-02', 3, 'gegenbeispiel');
+    const choices = task.choices as NonNullable<MathTask['choices']>;
+    const t1 = blin(num(task.params['a1']), num(task.params['b1']));
+    const t2 = blin(num(task.params['a2']), num(task.params['b2']));
+    const befunde = (wahl: typeof choices): string[] => wahl.flatMap((c) => pruefeGegenbeispielOption(c, t1, t2).probleme);
+    expect(befunde(choices)).toEqual([]);
+    // Formeln je zweier verschiedener Optionen vertauschen: jede Vertauschung wird erkannt.
+    for (let i = 0; i < choices.length; i++) {
+      for (let j = i + 1; j < choices.length; j++) {
+        const vertauscht = choices.map((c, k) =>
+          k === i ? { ...c, formula: choices[j]?.formula } : k === j ? { ...c, formula: choices[i]?.formula } : c,
+        );
+        expect(befunde(vertauscht).length, `Vertauschung ${i}/${j}`).toBeGreaterThan(0);
+      }
+    }
+    // Einen Zahlenwert im Klartext verändern (Termwert T₁): Widerspruch zur Formel.
+    for (const [i, c] of choices.entries()) {
+      const mutiert = choices.map((o, k) =>
+        k === i ? { ...o, text: o.text.replace(/(T\u2081\([^)]*\) = )(\u2212?)(\d+)/, (_m, a, v, z) => `${a}${v}${Number(z) + 1}`) } : o,
+      );
+      expect(mutiert[i]?.text).not.toBe(c.text);
+      expect(befunde(mutiert).length, `Zahlenmutation ${i}`).toBeGreaterThan(0);
+    }
+    // Falsche Behauptung gleich/verschieden im Klartext (statt Formel) wird erkannt.
+    const behauptung = choices.map((o, k) =>
+      k === 0 ? { ...o, text: o.text.replace(/gleich|verschieden/, (m) => (m === 'gleich' ? 'verschieden' : 'gleich')) } : o,
+    );
+    expect(befunde(behauptung).length).toBeGreaterThan(0);
   });
 
   it('Summanden-Umformung enth\u00e4lt nie einen trivialen 0x-Summanden (Regression K03)', () => {
