@@ -345,10 +345,8 @@ function ausklammern(rand: RandomSource): Alg2Draft {
 
 function summandenUmformen(rand: RandomSource): Alg2Draft {
   const a1 = rand.int(2, 6);
-  let a2 = 0;
-  while (a2 === a1 || a1 * a2 === a1 + a2) {
-    a2 = rand.int(1, 6);
-  }
+  // Kandidatenliste statt Zufallsschleife: a2 nie null, nie gleich a1, nie a1*a2 = a1+a2.
+  const a2 = rand.pick([1, 2, 3, 4, 5, 6].filter((k) => k !== a1 && a1 * k !== a1 + k));
   const b1 = rand.int(2, 9);
   const b2 = rand.int(1, 9);
   const ziel = linFromIntegers(a1 + a2, b1 - b2);
@@ -432,53 +430,81 @@ function rechengesetzeKombinieren(rand: RandomSource): Alg2Draft {
 }
 
 function gegenbeispiel(rand: RandomSource): Alg2Draft {
-  const a = rand.int(2, 5);
-  const c = rand.int(2, 5);
-  const delta = rand.int(1, Math.max(1, a * c - 1));
-  const t = a * c - delta;
-  const prompt = 'Welche Aussage über die beiden Terme ist für alle Zahlen x richtig?';
-  const promptFormula = `T_1(x) = ${katexKlammer(a, c)},\\; T_2(x) = ${a}x ${t < 0 ? '-' : '+'} ${Math.abs(t)}`;
+  // Gegenbeispielaufgabe: zwei verschiedene lineare Terme haben h\u00f6chstens eine
+  // Belegung mit gleichem Termwert. Konstruktion \u00fcber den ganzzahligen Schnitt
+  // xGleich; die zweite Belegung xAnders ist verschieden und liefert verschiedene Werte.
+  const a1 = rand.int(2, 5);
+  const a2 = rand.pick([2, 3, 4, 5].filter((k) => k !== a1));
+  const xGleich = rand.int(-3, 6);
+  const wertGleich = rand.int(-9, 15);
+  const b1 = wertGleich - a1 * xGleich;
+  const b2 = wertGleich - a2 * xGleich;
+  const xAnders = rand.pick([-4, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].filter((k) => k !== xGleich));
+  const t1 = linFromIntegers(a1, b1);
+  const t2 = linFromIntegers(a2, b2);
+  const w1 = a1 * xAnders + b1;
+  const w2 = a2 * xAnders + b2;
+  const zahl = (z: number): string => String(z);
+  const klar = (z: number): string => (z < 0 ? `\u2212${Math.abs(z)}` : String(z));
+  const prompt =
+    'Untersuche, ob die beiden Terme \u00e4quivalent sind. Welche Aussage beschreibt ein g\u00fcltiges Gegenbeispiel mit einer konkreten Belegung?';
+  const promptFormula = `T_1(x) = ${linKatex(t1)},\\; T_2(x) = ${linKatex(t2)}`;
   const drafts: ChoiceDraft[] = [
     gleichungOption(
-      `T₁(x) ist für jedes x um ${delta} größer als T₂(x).`,
-      `T_1(x) = T_2(x) + ${delta}`,
+      `F\u00fcr x = ${klar(xGleich)} sind die Termwerte gleich: T\u2081(${zahl(xGleich)}) = ${klar(wertGleich)} und T\u2082(${zahl(xGleich)}) = ${klar(wertGleich)}.`,
+      `T_1(${zahl(xGleich)}) = ${zahl(wertGleich)},\\; T_2(${zahl(xGleich)}) = ${zahl(wertGleich)}`,
+      false,
+    ),
+    gleichungOption(
+      `F\u00fcr x = ${klar(xAnders)} sind die Termwerte verschieden: T\u2081(${zahl(xAnders)}) = ${klar(w1)} und T\u2082(${zahl(xAnders)}) = ${klar(w2)}.`,
+      `T_1(${zahl(xAnders)}) = ${zahl(w1)},\\; T_2(${zahl(xAnders)}) = ${zahl(w2)}`,
       true,
     ),
     gleichungOption(
-      `T₁(x) und T₂(x) sind für alle x gleich.`,
-      `T_1(x) = T_2(x)`,
+      `F\u00fcr x = ${klar(xGleich)} sind die Termwerte verschieden.`,
+      `T_1(${zahl(xGleich)}) = ${zahl(wertGleich)},\\; T_2(${zahl(xGleich)}) = ${zahl(wertGleich)}`,
       false,
     ),
     gleichungOption(
-      `T₁(x) ist für jedes x um ${delta} kleiner als T₂(x).`,
-      `T_2(x) = T_1(x) + ${delta}`,
-      false,
-    ),
-    gleichungOption(
-      `Für x = 1 gilt T₁(x) = T₂(x).`,
-      `T_1(1) = T_2(1)`,
+      `F\u00fcr x = ${klar(xAnders)} sind die Termwerte gleich.`,
+      `T_1(${zahl(xAnders)}) = ${zahl(w1)},\\; T_2(${zahl(xAnders)}) = ${zahl(w2)}`,
       false,
     ),
   ];
   return {
     variant: 'gegenbeispiel',
-    params: { art: 'gegenbeispiel', a, c, t, delta, optionen: drafts.map((d) => d.text) },
+    params: {
+      art: 'gegenbeispiel',
+      a1,
+      b1,
+      a2,
+      b2,
+      xGleich,
+      xAnders,
+      wertGleich,
+      optionen: drafts.map((d) => d.text),
+    },
     prompt,
     promptFormula,
     hint1: {
-      text: 'Multipliziere T₁ aus und vergleiche beide Terme in der Normalform: Was ist der Unterschied?',
+      text: 'Zwei verschiedene lineare Terme k\u00f6nnen h\u00f6chstens an einer Stelle gleiche Termwerte haben. Werte beide Terme an den angebotenen Stellen aus und vergleiche die Termwerte.',
       formula: null,
     },
     hint2: {
-      text: `Berechne beide Terme für ein x deiner Wahl, z. B. x = 0, und vergleiche die Werte.`,
+      text: 'Setze die jeweilige Zahl f\u00fcr x in beide Terme ein und berechne beide Termwerte getrennt; ein einziger abweichender Termwert gen\u00fcgt als Gegenbeispiel.',
       formula: null,
     },
     solution: [
-      { text: 'T₁ ausmultiplizieren:', formula: `T_1(x) = ${katexKlammer(a, c)} = ${a}x + ${a * c}` },
-      { text: 'Differenz der Terme bestimmen:', formula: `T_1(x) - T_2(x) = ${a * c} ${t < 0 ? '+' : '-'} ${Math.abs(t)} = ${delta}` },
-      { text: `Die Differenz ist für jedes x gleich ${delta}, also gilt:`, formula: `T_1(x) = T_2(x) + ${delta}` },
       {
-        text: `Einzelne gleiche Termwerte genügen nicht als Äquivalenznachweis; hier liefern sie sogar ein Gegenbeispiel: Für x = 0 ist T₁(0) = ${a * c} und T₂(0) = ${t}.`,
+        text: `Beide Terme an der Stelle x = ${klar(xGleich)} auswerten (gleiche Termwerte):`,
+        formula: `T_1(${zahl(xGleich)}) = ${zahl(wertGleich)},\\; T_2(${zahl(xGleich)}) = ${zahl(wertGleich)}`,
+      },
+      {
+        text: `Beide Terme an der Stelle x = ${klar(xAnders)} auswerten (ungleiche Termwerte):`,
+        formula: `T_1(${zahl(xAnders)}) = ${zahl(w1)},\\; T_2(${zahl(xAnders)}) = ${zahl(w2)}`,
+      },
+      {
+        text: `F\u00fcr x = ${klar(xAnders)} sind die Termwerte verschieden (${klar(w1)} \u2260 ${klar(w2)}); das ist das Gegenbeispiel, das die \u00c4quivalenz widerlegt.`,
         formula: null,
       },
     ],

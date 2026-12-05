@@ -27,7 +27,7 @@ const INSTANCES = 1000;
 
 const ERWARTETE_VARIANTEN: Record<number, string[]> = {
   1: ['loesen-addition', 'loesen-multiplikation'],
-  2: ['loesen-bruch', 'loesen-dezimal', 'grundmenge-leer'],
+  2: ['loesen-bruch', 'loesen-dezimal', 'grundmengenpruefung'],
   3: ['zahlraetsel', 'sachaufgabe-fass', 'sachaufgabe-kiste', 'sachaufgabe-ticket'],
 };
 
@@ -151,6 +151,56 @@ export function refUmformungOk(erwartet: string, gefunden: string): boolean {
   return erwartet === gefunden;
 }
 
+type LoesungsmengeDarstellung = { leer: true } | { leer: false; wert: { n: bigint; d: bigint } };
+
+/** Lösungsmenge aus dem Klartext („L = \u2205“ oder „L = {…}“); null bei unbekanntem Format. */
+function lmAusText(text: string): LoesungsmengeDarstellung | null {
+  if (text === 'L = \u2205') {
+    return { leer: true };
+  }
+  const m = /^L = \{(.+)\}$/.exec(text);
+  if (m === null) {
+    return null;
+  }
+  try {
+    return { leer: false, wert: parseKonst((m[1] as string).replace(/\{,\}/g, '.')) };
+  } catch {
+    return null;
+  }
+}
+
+/** Lösungsmenge aus der KaTeX-Formel („L = \emptyset“ oder „L = \{…\}“); null bei unbekanntem Format. */
+function lmAusFormel(formula: string | null | undefined): LoesungsmengeDarstellung | null {
+  if (formula === null || formula === undefined) {
+    return null;
+  }
+  if (formula === 'L = \\emptyset') {
+    return { leer: true };
+  }
+  const m = /^L = \\{(.+)\\}$/.exec(formula.replace(/\{,\}/g, '.'));
+  if (m === null) {
+    return null;
+  }
+  try {
+    return { leer: false, wert: parseKonst(m[1] as string) };
+  } catch {
+    return null;
+  }
+}
+
+/** Zwei Darstellungen derselben Lösungsmenge vergleichen. */
+function lmGleich(a: LoesungsmengeDarstellung, b: LoesungsmengeDarstellung): boolean {
+  if (a.leer !== b.leer) {
+    return false;
+  }
+  if (a.leer) {
+    return true;
+  }
+  const wa = (a as { leer: false; wert: { n: bigint; d: bigint } }).wert;
+  const wb = (b as { leer: false; wert: { n: bigint; d: bigint } }).wert;
+  return wa.n === wb.n && wa.d === wb.d;
+}
+
 /** Prüft eine komplette M06-ALG-03-Instanz gegen die unabhängige Referenz. */
 function pruefeInstanz(task: MathTask): string[] {
   const probleme: string[] = [];
@@ -174,16 +224,19 @@ function pruefeInstanz(task: MathTask): string[] {
   const mitglied = refMitglied(g, loesung);
 
   // Konsistenz: Wert-Aufgaben brauchen Mitglied, leere Aufgaben kein Mitglied.
+  const istGrundmengenpruefung = task.variant === 'grundmengenpruefung';
   if (loesungsmenge === 'wert') {
     if (!mitglied) {
       probleme.push('Fälschlich leere Lösungsmenge behauptet: Wert-Aufgabe, aber Lösung ∉ G.');
     }
-    if (task.answerType === 'single_choice') {
+    if (task.answerType === 'single_choice' && !istGrundmengenpruefung) {
       probleme.push('Wert-Aufgabe als Single Choice ausgegeben.');
     }
-    const expected = task.expected;
-    if (!(bnorm(BigInt(expected.n), BigInt(expected.d)).n === loesung.n && bnorm(BigInt(expected.n), BigInt(expected.d)).d === loesung.d)) {
-      probleme.push(`Erwarteter Wert ${expected.n}/${expected.d} ≠ Referenz ${loesung.n}/${loesung.d}.`);
+    if (task.answerType !== 'single_choice') {
+      const expected = task.expected;
+      if (!(bnorm(BigInt(expected.n), BigInt(expected.d)).n === loesung.n && bnorm(BigInt(expected.n), BigInt(expected.d)).d === loesung.d)) {
+        probleme.push(`Erwarteter Wert ${expected.n}/${expected.d} ≠ Referenz ${loesung.n}/${loesung.d}.`);
+      }
     }
   } else {
     if (mitglied) {
@@ -327,20 +380,17 @@ function pruefeInstanz(task: MathTask): string[] {
       probleme.push('Single Choice ohne Optionen.');
     } else {
       const wahrheiten = choices.map((wahl) => {
-        const text = wahl.text;
-        if (text === 'L = \u2205') {
+        const ausText = lmAusText(wahl.text);
+        const ausFormel = lmAusFormel(wahl.formula);
+        if (ausText === null || ausFormel === null || !lmGleich(ausText, ausFormel)) {
+          probleme.push(`Option ${wahl.id}: Klartext und KaTeX-Formel zeigen nicht dieselbe Lösungsmenge („${wahl.text}“ / „${wahl.formula ?? ''}“).`);
+          return false;
+        }
+        if (ausText.leer) {
           return !mitglied;
         }
-        const match = /^L = \{(.+)\}$/.exec(text);
-        if (match === null) {
-          return false;
-        }
-        try {
-          const wert = parseKonst(match[1] as string);
-          return mitglied && wert.n === loesung.n && wert.d === loesung.d;
-        } catch {
-          return false;
-        }
+        const wert = (ausText as { leer: false; wert: { n: bigint; d: bigint } }).wert;
+        return mitglied && wert.n === loesung.n && wert.d === loesung.d;
       });
       if (wahrheiten.filter(Boolean).length !== 1) {
         probleme.push(`Erwartet genau eine richtige Option, gefunden: ${wahrheiten.filter(Boolean).length}`);
@@ -453,7 +503,7 @@ describe('Gegenproben Gleichungen', () => {
   });
 
   it('Fälschlich leere Lösungsmenge (Grundmenge geändert) wird von der Konsistenzprüfung erkannt', () => {
-    const task = finde('grundmenge-leer');
+    const task = finde('grundmengenpruefung');
     const kaputt = { ...task, params: { ...task.params, grundmenge: 'Q' } } as MathTask;
     const probleme = pruefeInstanz(kaputt);
     expect(probleme.some((x) => x.includes('Lösungsmenge'))).toBe(true);
@@ -488,10 +538,57 @@ describe('Gegenproben Gleichungen', () => {
   });
 });
 
+  it('Grundmengenpr\u00fcfung: gleiches Single-Choice-Format f\u00fcr leere und nicht leere L\u00f6sungsmenge (Regression K05)', () => {
+    let leer = 0;
+    let wert = 0;
+    for (let i = 0; i < 400; i++) {
+      const task = generateTask(ALG3_ID, 2, `regression-k05-${i}`);
+      if (task.variant !== 'grundmengenpruefung') {
+        continue;
+      }
+      expect(task.answerType).toBe('single_choice');
+      const choices = task.choices as NonNullable<MathTask['choices']>;
+      expect(choices.length).toBe(4);
+      expect(choices.some((c) => c.text === 'L = \u2205')).toBe(true);
+      expect(choices.filter((c) => /^L = \{/.test(c.text)).length).toBe(3);
+      if (task.params['loesungsmenge'] === 'leer') {
+        leer++;
+      } else {
+        wert++;
+      }
+      expect(pruefeInstanz(task)).toEqual([]);
+    }
+    expect(leer).toBeGreaterThan(10);
+    expect(wert).toBeGreaterThan(10);
+  });
+
+  it('Verr\u00e4terische KaTeX-Option wird erkannt: L = \u2205 mit Formel L = {0} schl\u00e4gt fehl (Regression K06)', () => {
+    let task: MathTask | null = null;
+    for (let i = 0; i < 2000 && task === null; i++) {
+      const t = generateTask(ALG3_ID, 2, `gegenprobe-k06-${i}`);
+      if (t.variant === 'grundmengenpruefung' && t.params['loesungsmenge'] === 'leer') {
+        task = t;
+      }
+    }
+    if (task === null) {
+      throw new Error('Keine grundmengenpruefung mit leerer L\u00f6sungsmenge gefunden.');
+    }
+    const t = task;
+    expect(pruefeInstanz(t)).toEqual([]);
+    const kaputt = {
+      ...t,
+      choices: (t.choices as NonNullable<MathTask['choices']>).map((c) =>
+        c.id === t.expectedChoiceId ? { ...c, formula: 'L = \\{0\\}' } : c,
+      ),
+    } as MathTask;
+    expect(pruefeInstanz(kaputt).length).toBeGreaterThan(0);
+  });
+
+
 /** Sucht die erste Instanz einer Variante (deterministisch, begrenzte Suche). */
 function finde(variante: string): MathTask {
   for (let i = 0; i < 5000; i++) {
-    const task = generateTask(ALG3_ID, variante.startsWith('sachaufgabe') || variante === 'zahlraetsel' ? 3 : variante === 'grundmenge-leer' || variante === 'loesen-bruch' || variante === 'loesen-dezimal' ? 2 : 1, `gegenprobe-algb-${i}`);
+    const task = generateTask(ALG3_ID, variante.startsWith('sachaufgabe') || variante === 'zahlraetsel' ? 3 : variante === 'grundmengenpruefung' || variante === 'loesen-bruch' || variante === 'loesen-dezimal' ? 2 : 1, `gegenprobe-algb-${i}`);
     if (task.variant === variante) {
       return task;
     }

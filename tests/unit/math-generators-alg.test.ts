@@ -16,6 +16,7 @@ import { taskFingerprint } from '../../src/math/fingerprint';
 import { makeRational } from '../../src/math/rational';
 import { maszzahlText } from '../../src/math/units';
 import {
+  bEq,
   blin,
   bnorm,
   ersetzeTerme,
@@ -305,6 +306,20 @@ function pruefeSingleChoice(task: MathTask): string[] {
   return probleme;
 }
 
+/** Klartext und KaTeX-Formel einer Term-Option m\u00fcssen denselben Term zeigen (K06). */
+function pruefeTextFormelTerm(wahl: { text: string; formula?: string | null }): string[] {
+  if (wahl.formula === null || wahl.formula === undefined) {
+    return [];
+  }
+  try {
+    return linEq(parseLin(wahl.text), parseLin(wahl.formula))
+      ? []
+      : [`Klartext \u201e${wahl.text}\u201c und Formel \u201e${wahl.formula}\u201c sind nicht derselbe Term.`];
+  } catch {
+    return [`Term-Option nicht auswertbar: \u201e${wahl.text}\u201c / \u201e${wahl.formula}\u201c`];
+  }
+}
+
 /** ALG-02: strukturelle Prüfung aller Optionen anhand der unabhängigen Referenz. */
 function pruefeAlg02(task: MathTask): string[] {
   const probleme: string[] = [];
@@ -322,17 +337,44 @@ function pruefeAlg02(task: MathTask): string[] {
   }
   let wahrheiten: boolean[];
   if (art === 'gegenbeispiel') {
-    const t1 = { a: bnorm(BigInt(num(p['a'])), 1n), b: bnorm(BigInt(num(p['a']) * num(p['c'])), 1n) };
-    const t2 = { a: bnorm(BigInt(num(p['a'])), 1n), b: bnorm(BigInt(num(p['t'])), 1n) };
-    wahrheiten = choices.map((wahl) => pruefeGleichung(ersetzeTerme(wahl.formula as string, t1, t2)));
-    const delta = num(p['a']) * num(p['c']) - num(p['t']);
-    const diff = linSub(t1, t2);
-    if (!(diff.a.n === 0n && diff.b.n === BigInt(delta))) {
-      probleme.push('Termdifferenz passt nicht zu delta.');
+    const t1 = blin(num(p['a1']), num(p['b1']));
+    const t2 = blin(num(p['a2']), num(p['b2']));
+    const xGleich = num(p['xGleich']);
+    const xAnders = num(p['xAnders']);
+    if (num(p['a1']) === num(p['a2'])) {
+      probleme.push('Gegenbeispiel: gleiche Koeffizienten (Terme k\u00f6nnten \u00e4quivalent sein).');
     }
-    if (delta <= 0) {
-      probleme.push('Nicht positive Differenz im Gegenbeispiel.');
+    if (xGleich === xAnders) {
+      probleme.push('Gegenbeispiel: beide Belegungen identisch.');
     }
+    const vG1 = linWert(t1, bnorm(BigInt(xGleich), 1n));
+    const vG2 = linWert(t2, bnorm(BigInt(xGleich), 1n));
+    if (!bEq(vG1, vG2) || !bEq(vG1, bnorm(BigInt(num(p['wertGleich'])), 1n))) {
+      probleme.push('Behauptete Gleichstelle liefert nicht den behaupteten gleichen Termwert.');
+    }
+    const vA1 = linWert(t1, bnorm(BigInt(xAnders), 1n));
+    const vA2 = linWert(t2, bnorm(BigInt(xAnders), 1n));
+    if (bEq(vA1, vA2)) {
+      probleme.push('Zweite Belegung liefert gleiche Termwerte (kein Gegenbeispiel).');
+    }
+    // Jede Option unabh\u00e4ngig bewerten: Belegung und Behauptung aus dem Klartext,
+    // angegebene Termwerte in der Formel m\u00fcssen stimmen (Kettenpr\u00fcfung nach Ersetzung).
+    const aussagenWahr = choices.map((wahl) => {
+      const m = /F\u00fcr x = (\u2212?\d+) sind die Termwerte (gleich|verschieden)/.exec(wahl.text);
+      if (m === null) {
+        probleme.push(`Gegenbeispiel-Option ohne konkrete Belegung: \u201e${wahl.text}\u201c`);
+        return false;
+      }
+      const z = Number((m[1] as string).replace('\u2212', '-'));
+      const behauptetGleich = (m[2] as string) === 'gleich';
+      const tatsaechlichGleich = bEq(linWert(t1, bnorm(BigInt(z), 1n)), linWert(t2, bnorm(BigInt(z), 1n)));
+      probleme.push(
+        ...pruefeKette(ersetzeTerme(wahl.formula as string, t1, t2)).map((x) => `Option ${wahl.id}: ${x}`),
+      );
+      return behauptetGleich === tatsaechlichGleich;
+    });
+    // Genau eine Option ist ein g\u00fcltiges Gegenbeispiel (wahre "verschieden"-Aussage).
+    wahrheiten = choices.map((wahl, i) => (aussagenWahr[i] ?? false) && /verschieden/.test(wahl.text));
     const promptErsetzt = ersetzeTerme(task.promptFormula as string, t1, t2);
     probleme.push(
       ...pruefeKette(promptErsetzt).map((x) => `Angabe: ${x}`),
@@ -355,6 +397,9 @@ function pruefeAlg02(task: MathTask): string[] {
       probleme.push('Aufgabenformel hat nicht die Zielnormalform.');
     }
     const formen = choices.map((wahl) => parseLin(wahl.formula as string));
+    for (const wahl of choices) {
+      probleme.push(...pruefeTextFormelTerm(wahl));
+    }
     for (let i = 0; i < formen.length; i++) {
       for (let j = i + 1; j < formen.length; j++) {
         if (linEq(formen[i] as never, formen[j] as never)) {
@@ -395,6 +440,9 @@ function pruefeTermZuordnung(task: MathTask): string[] {
     probleme.push('Passender Term nicht als richtige Antwort markiert.');
   }
   const formen = choices.map((wahl) => parseLin(wahl.formula as string));
+  for (const wahl of choices) {
+    probleme.push(...pruefeTextFormelTerm(wahl));
+  }
   for (let i = 0; i < formen.length; i++) {
     for (let j = i + 1; j < formen.length; j++) {
       if (linEq(formen[i] as never, formen[j] as never)) {
@@ -587,6 +635,65 @@ describe('Gegenproben (erkennen falscher Umformungen, Vorzeichen, Tabellenwerte,
     expect(pruefeGleichung(richtige.formula)).toBe(true);
   });
 });
+
+  it('Funktionsköpfe in Ketten werden geprüft: T(9) = 5x + 3 ist ein Fehler, T(x) = 5x + 3 und T(9) = 48 sind korrekt', () => {
+    // Regression gegen den ursprünglichen Fehler (Review K01, Seed review-15).
+    expect(pruefeKette('T(9) = 5x + 3').length).toBeGreaterThan(0);
+    expect(pruefeKette('T(9) = 5x + 3 = 48').length).toBeGreaterThan(0);
+    expect(pruefeKette('T(x) = 5x + 3')).toEqual([]);
+    expect(pruefeKette('T(9) = 5 \\cdot 9 + 3 = 48')).toEqual([]);
+    expect(pruefeKette('T(9) = 5 \\cdot 9 + 3 = 47').length).toBeGreaterThan(0);
+    expect(pruefeKette('K((-4)) = 9 + (-2) \\cdot (-4) = 17')).toEqual([]);
+  });
+
+  it('Wertetabellen-Musterlösung unterscheidet allgemeinen Term T(x) und konkreten Termwert T(9)', () => {
+    for (let i = 0; i < 200; i++) {
+      const task = generateTask('M06-ALG-01', 3, `regression-k01-${i}`);
+      if (task.variant !== 'wertetabelle') {
+        continue;
+      }
+      for (const schritt of task.solution) {
+        if (schritt.formula === null) {
+          continue;
+        }
+        // Konkreter Termwertkopf T(<zahl>) darf nie gleich einem allgemeinen Term mit x sein.
+        expect(schritt.formula).not.toMatch(/^[A-Za-z_]\w*\(-?\d+\) = [^=]*x/);
+      }
+      expect(pruefeLoesung(task)).toEqual([]);
+    }
+  });
+
+  it('Gegenbeispielaufgabe: konkrete Belegungen, genau ein g\u00fcltiges Gegenbeispiel (Regression K02)', () => {
+    let gefunden = 0;
+    for (let i = 0; i < 300; i++) {
+      const task = generateTask('M06-ALG-02', 3, `regression-k02-${i}`);
+      if (task.variant !== 'gegenbeispiel') {
+        continue;
+      }
+      gefunden++;
+      const choices = task.choices as NonNullable<MathTask['choices']>;
+      const richtige = choices.find((c) => c.id === task.expectedChoiceId) as { text: string };
+      expect(richtige.text).toMatch(/F\u00fcr x = \u2212?\d+ sind die Termwerte verschieden: T\u2081\(-?\d+\) = /);
+      const belegungen = new Set(choices.map((c) => /F\u00fcr x = (\u2212?\d+)/.exec(c.text)?.[1]));
+      expect(belegungen.size).toBe(2);
+    }
+    expect(gefunden).toBeGreaterThan(10);
+  });
+
+  it('Summanden-Umformung enth\u00e4lt nie einen trivialen 0x-Summanden (Regression K03)', () => {
+    let gefunden = 0;
+    for (let i = 0; i < 300; i++) {
+      const task = generateTask('M06-ALG-02', 2, `regression-k03-${i}`);
+      if (task.variant !== 'summanden-umformen') {
+        continue;
+      }
+      gefunden++;
+      const a2 = num(task.params['a2']);
+      expect(a2).not.toBe(0);
+      expect(task.promptFormula).toContain(`${a2}x`);
+    }
+    expect(gefunden).toBeGreaterThan(10);
+  });
 
 /** Sucht die erste Instanz einer Variante (deterministisch, begrenzte Suche). */
 function findeTask(id: string, level: 1 | 2 | 3, variante: string): MathTask {

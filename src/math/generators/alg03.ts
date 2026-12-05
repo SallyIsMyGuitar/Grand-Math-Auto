@@ -393,52 +393,65 @@ function gcd(x: number, y: number): number {
   return a;
 }
 
-function grundmengeLeer(rand: RandomSource): Alg3Draft {
-  const muster = rand.int(0, 2);
+function grundmengenPruefung(rand: RandomSource): Alg3Draft {
+  // Grundmengenprüfung als Single Choice unabhängig vom Ergebnis: zulässige und
+  // unzulässige rechnerische Lösungen in derselben Grundmenge und Aufgabenstruktur;
+  // Optionen sind immer L = ∅ und drei einelementige Mengen.
+  const muster = rand.int(0, 3);
   let form: GleichungForm;
   let g: Grundmenge;
   let loesung: Rational;
-  let erklaerung: string;
   if (muster === 0) {
-    // a · x = c mit ungeradem c über G = ℤ: rechnerisch eine Halbe Zahl.
+    // a · x = c mit ungeradem c über G = ℤ: rechnerisch eine halbe Zahl.
     const a = 2;
     const c = 2 * rand.int(1, 8) + 1;
     form = { a: fromInteger(a), b: fromInteger(0), c: fromInteger(c) };
     g = 'Z';
     loesung = makeRational(c, a);
-    erklaerung = 'Die rechnerische Lösung ist kein Element von ℤ, weil sie keine ganze Zahl ist.';
   } else if (muster === 1) {
     // x + b = c mit rechnerischer Lösung 0 über G = ℕ (ℕ ohne null).
     const b = rand.int(2, 9);
     form = { a: fromInteger(1), b: fromInteger(b), c: fromInteger(b) };
     g = 'N';
     loesung = fromInteger(0);
-    erklaerung = 'Die Grundmenge ℕ enthält die null nicht (ℕ₀ wäre die Menge mit null); 0 gehört nicht zu ℕ.';
-  } else {
+  } else if (muster === 2) {
     // x + b = c mit negativer rechnerischer Lösung über G = ℕ.
     const x = -rand.int(1, 9);
     const b = rand.int(3, 12);
     form = { a: fromInteger(1), b: fromInteger(b), c: fromInteger(x + b) };
     g = 'N';
     loesung = fromInteger(x);
-    erklaerung = 'Negative Zahlen gehören nicht zur Grundmenge ℕ.';
+  } else if (rand.bool()) {
+    // zulässig: x + b = c über G = ℕ mit Lösung ≥ 1.
+    const x = rand.int(1, 9);
+    const b = rand.int(2, 12);
+    form = { a: fromInteger(1), b: fromInteger(b), c: fromInteger(x + b) };
+    g = 'N';
+    loesung = fromInteger(x);
+  } else {
+    // zulässig: a · x = c über G = ℤ mit ganzzahliger Lösung.
+    const a = rand.int(2, 6);
+    const x = rand.int(-6, 6);
+    form = { a: fromInteger(a), b: fromInteger(0), c: fromInteger(a * x) };
+    g = 'Z';
+    loesung = fromInteger(x);
   }
-  const gmZeichen = g === 'N' ? N_ZEICHEN : Z_ZEICHEN;
+  const mitglied = loesung.d === 1 && (g === 'Z' || loesung.n >= 1);
+  const loesungsmenge: 'wert' | 'leer' = mitglied ? 'wert' : 'leer';
   const loesungAnzeige = formatDecimalFromRational(loesung);
   if (loesungAnzeige === null) {
     throw new Error('Rechnerische Lösung ist keine endliche Dezimalzahl (Konfigurationsfehler).');
   }
-  const halbe = (loesung.n - 1) / 2;
-  const abweichung1 = muster === 0 ? fromInteger(halbe + 4) : fromInteger(loesung.n + 1);
-  const abweichung2 = muster === 0 ? fromInteger(halbe - 1) : fromInteger(loesung.n - 1);
+  const abweichung1 = makeRational(loesung.n + loesung.d, loesung.d);
+  const abweichung2 = makeRational(loesung.n - loesung.d, loesung.d);
   const optionen: ChoiceDraft[] = [
-    { text: `L = ${LEER}`, formula: `L = \\emptyset`, correct: true },
-    { text: `L = {${loesungAnzeige}}`, formula: `L = \\{${wertKatex(loesung)}\\}`, correct: false },
+    { text: `L = ${LEER}`, formula: `L = \\emptyset`, correct: !mitglied },
+    { text: `L = {${loesungAnzeige}}`, formula: `L = \\{${wertKatex(loesung)}\\}`, correct: mitglied },
     { text: `L = {${wertText(abweichung1)}}`, formula: `L = \\{${wertKatex(abweichung1)}\\}`, correct: false },
     { text: `L = {${wertText(abweichung2)}}`, formula: `L = \\{${wertKatex(abweichung2)}\\}`, correct: false },
   ];
   const base: Omit<Alg3Draft, 'solution' | 'hint1' | 'hint2' | 'drafts' | 'answerType' | 'requiredForm' | 'prompt'> = {
-    variant: 'grundmenge-leer',
+    variant: 'grundmengenpruefung',
     params: {
       art: form.b.n === 0 ? 'multiplikation' : 'addition',
       a: { n: form.a.n, d: form.a.d },
@@ -446,13 +459,13 @@ function grundmengeLeer(rand: RandomSource): Alg3Draft {
       c: { n: form.c.n, d: form.c.d },
       grundmenge: g,
       loesung: { n: loesung.n, d: loesung.d },
-      loesungsmenge: 'leer',
+      loesungsmenge,
     },
     promptFormula: angabeKatex(form),
     grundmenge: g,
     form,
     loesung,
-    loesungsmenge: 'leer',
+    loesungsmenge,
   };
   return {
     ...base,
@@ -465,25 +478,15 @@ function grundmengeLeer(rand: RandomSource): Alg3Draft {
       formula: null,
     },
     hint2: {
-      text: erklaerung,
+      text: 'Bestimme den Wert von x durch die passende Umkehroperation. Prüfe anschließend, ob er zur Grundmenge gehört.',
       formula: null,
     },
-    solution: [
-      {
-        text: `Rechnerisch lösen (Umkehroperation auf beiden Seiten):`,
-        formula: umformungKatex(form),
-      },
-      { text: 'Rechnerischer Wert:', formula: `x = ${wertKatex(loesung)}` },
-      { text: `Probe mit dem rechnerischen Wert in der ursprünglichen Gleichung:`, formula: probeKatex(form, loesung) },
-      {
-        text: `Grundmengenprüfung: ${loesungAnzeige} ${NICHT_ELEMENT} G (G = ${gmZeichen}). Die Gleichung hat über der Grundmenge keine Lösung.`,
-        formula: null,
-      },
-      { text: 'Damit lautet die Lösungsmenge:', formula: `L = \\emptyset` },
-    ],
+    solution: [],
     drafts: optionen,
   };
 }
+
+
 
 // ---------------------------------------------------------------------------
 // Stufe 3: Zahlrätsel und Sachaufgaben (Rückwärtsrechnen, keine Strichumformung)
@@ -552,8 +555,8 @@ const SACH_KONTEXTE: readonly SachKontext[] = [
   {
     name: 'ticket',
     text: (n, b, c) =>
-      `Für ${n} Kinokarten mit gleichem Preis wird zusammen ein Preis von ${c} € bezahlt. Dazu kommt einmalig eine Bearbeitungsgebühr von ${b} €.`,
-    frage: 'Wie viel Euro kostet eine Kinokarte?',
+      `Für ${n} gleich teure Eintrittskarten und eine einmalige Buchungsgebühr von ${b} € bezahlt eine Gruppe insgesamt ${c} €.`,
+    frage: 'Wie viel Euro kostet eine Eintrittskarte?',
     einheit: 'Euro',
     antwort: (x) => `Antwort: Eine Kinokarte kostet ${x} €; das ist ein üblicher Kinopreis, die Lösung passt zum Sachverhalt.`,
   },
@@ -638,7 +641,7 @@ function level2(request: GeneratorRequest): Alg3Draft {
   const art = rand.int(0, 2);
   if (art === 0) return loesenDezimal(rand);
   if (art === 1) return loesenBruch(rand);
-  return grundmengeLeer(rand);
+  return grundmengenPruefung(rand);
 }
 
 function level3(request: GeneratorRequest): Alg3Draft {

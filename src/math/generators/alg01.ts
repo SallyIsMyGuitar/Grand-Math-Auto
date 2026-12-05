@@ -364,8 +364,8 @@ function wertetabelle(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: `Gesucht ist der Termwert an der Stelle x = ${gesuchtX}:`, formula: `T(${gesuchtX}) = ${linKatex(term)}` },
-      { text: 'Einsetzen und multiplizieren:', formula: `T(${gesuchtX}) = ${a} \\cdot ${gesuchtX} + ${b}` },
+      { text: 'Allgemeiner Term (gilt f\u00fcr jede Belegung von x):', formula: `T(x) = ${linKatex(term)}` },
+      { text: `Gesucht ist der konkrete Termwert an der Stelle x = ${gesuchtX}; einsetzen und multiplizieren:`, formula: `T(${gesuchtX}) = ${a} \\cdot ${gesuchtX} + ${b}` },
       { text: 'Produkt und Summe berechnen:', formula: `${a * gesuchtX} + ${b} = ${maszzahlKatex(wert)}` },
     ],
     drafts: null,

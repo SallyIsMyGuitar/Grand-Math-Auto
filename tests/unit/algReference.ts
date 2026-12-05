@@ -252,10 +252,12 @@ export function parseKonst(ausdruck: string): { n: bigint; d: bigint } {
 }
 
 /**
- * Prüft eine Gleichungskette (Segmente durch „=“ verbunden; Teile durch „,“
- * getrennt). Ein führender Funktionsausdruck wie „T(6)“ oder „K((−4))“ wird als
- * Bezeichner der linken Seite übersprungen. Alle Segmente einer Kette müssen
- * dieselbe lineare Normalform haben. Gibt eine Liste von Problemen zurück.
+ * Pr\u00fcft eine Gleichungskette (Segmente durch \u201e=\u201c verbunden; Teile durch \u201e,\u201c
+ * getrennt). Ein f\u00fchrender Funktionsausdruck wie \u201eT(6)\u201c oder \u201eK((\u22124))\u201c wird nicht
+ * einfach \u00fcbersprungen: Ein allgemeiner Termkopf \u201eT(x)\u201c verlangt, dass alle folgenden
+ * Segmente dieselbe lineare Normalform haben; ein konkreter Termwertkopf \u201eT(9)\u201c
+ * verlangt, dass alle folgenden Segmente konstante Termwerte derselben Zahl sind
+ * (\u201eT(9) = 5x + 3\u201c ist damit ein erkennbarer Fehler). Gibt eine Liste von Problemen zur\u00fcck.
  */
 export function pruefeKette(formula: string): string[] {
   const probleme: string[] = [];
@@ -266,8 +268,16 @@ export function pruefeKette(formula: string): string[] {
       continue;
     }
     let start = 0;
-    if (/^[A-Za-z_]\w*\(([^=]*)\)$/.test(segmente[0] as string)) {
+    let kopfIstKonkreterWert: boolean | null = null;
+    const kopf = /^([A-Za-z_]\w*)\(([^=]*)\)$/.exec(segmente[0] as string);
+    if (kopf !== null) {
       start = 1;
+      try {
+        parseKonst((kopf[2] as string).trim());
+        kopfIstKonkreterWert = true;
+      } catch {
+        kopfIstKonkreterWert = false;
+      }
     }
     if (segmente.length - start === 0) {
       continue;
@@ -275,22 +285,30 @@ export function pruefeKette(formula: string): string[] {
     if (segmente.length - start === 1) {
       try {
         const lin = parseLin(segmente[start] as string);
-        // Ohne übersprungene Funktionsseite ist ein einzelnes Segment nur als
-        // Termdarstellung (mit Variable) zulässig, nicht als Konstante.
+        // Ohne \u00fcbersprungenen Funktionskopf ist ein einzelnes Segment nur als
+        // Termdarstellung (mit Variable) zul\u00e4ssig, nicht als Konstante.
         if (istKonstant(lin) && start === 0) {
-          probleme.push(`Einzelnes konstantes Segment ohne Gleichheit: „${teil.trim()}“`);
+          probleme.push(`Einzelnes konstantes Segment ohne Gleichheit: \u201e${teil.trim()}\u201c`);
+        }
+        // Konkreter Termwertkopf (z. B. T(9)) verlangt einen konstanten Termwert.
+        if (kopfIstKonkreterWert === true && !istKonstant(lin)) {
+          probleme.push(`Funktionskopf mit konkretem Wert \u201e${segmente[0]}\u201c verlangt konstanten Termwert, nicht \u201e${segmente[start]}\u201c.`);
         }
       } catch {
-        probleme.push(`Segment „${segmente[start]}“ nicht auswertbar.`);
+        probleme.push(`Segment \u201e${segmente[start]}\u201c nicht auswertbar.`);
       }
       continue;
     }
     const formen: BLin[] = [];
     for (let i = start; i < segmente.length; i++) {
       try {
-        formen.push(parseLin(segmente[i] as string));
+        const lin = parseLin(segmente[i] as string);
+        if (kopfIstKonkreterWert === true && !istKonstant(lin)) {
+          probleme.push(`Funktionskopf mit konkretem Wert \u201e${segmente[0]}\u201c verlangt konstanten Termwert, nicht \u201e${segmente[i]}\u201c in \u201e${teil.trim()}\u201c.`);
+        }
+        formen.push(lin);
       } catch (fehler) {
-        probleme.push(`Segment „${segmente[i]}“ nicht auswertbar: ${fehler instanceof Error ? fehler.message : '?'}`);
+        probleme.push(`Segment \u201e${segmente[i]}\u201c nicht auswertbar: ${fehler instanceof Error ? fehler.message : '?'}`);
         formen.push(konst(0));
       }
     }
@@ -304,8 +322,8 @@ export function pruefeKette(formula: string): string[] {
 }
 
 /**
- * Prüft eine Gleichung („links = rechts“): Die Normalformen beider Seiten müssen
- * übereinstimmen. Damit wird eine „für alle x“-Behauptung strukturell geprüft,
+ * Pr\u00fcft eine Gleichung (\u201elinks = rechts\u201c): Die Normalformen beider Seiten m\u00fcssen
+ * \u00fcbereinstimmen. Damit wird eine \u201ef\u00fcr alle x\u201c-Behauptung strukturell gepr\u00fcft,
  * nicht anhand einzelner Termwerte.
  */
 export function pruefeGleichung(formula: string): boolean {
