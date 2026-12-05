@@ -64,6 +64,8 @@ export function buildTask(input: {
   const choices = input.choices ?? null;
   const expectedChoiceId = input.expectedChoiceId ?? null;
   // Fingerprint-Inhalt: nur der präsentierte Aufgabeninhalt (siehe fingerprint.ts).
+  // Vollständige Antwortmöglichkeiten (mit optionaler Formel), keine Reduktion
+  // auf Texte: choiceTexts lässt fehlende Formeln unverändert weg (alte Fingerprints).
   const fingerprintContent = {
     prompt: input.prompt,
     promptFormula: input.promptFormula,
@@ -71,7 +73,7 @@ export function buildTask(input: {
     answerType: input.answerType,
     requiredForm: input.requiredForm,
     targetDenominator: input.targetDenominator,
-    choices: choices === null ? null : choices.map((choice) => choice.text),
+    choices,
   };
   return {
     generatorId: input.generatorId,
@@ -219,6 +221,8 @@ export function simplifySteps(n: number, d: number): SolutionStep[] {
 export interface ChoiceDraft {
   readonly text: string;
   readonly correct: boolean;
+  /** Optionale KaTeX-Formel der Antwortmöglichkeit (P2.2.4), sonst undefined/null. */
+  readonly formula?: string | null;
 }
 
 export interface ChoiceSet {
@@ -262,6 +266,7 @@ export function choiceSet(drafts: readonly ChoiceDraft[], rand: RandomSource): C
   const choices = mixed.map((draft, index) => ({
     id: CHOICE_IDS[index] as string,
     text: draft.text,
+    ...(draft.formula !== undefined && draft.formula !== null ? { formula: draft.formula } : {}),
   }));
   const expectedIndex = mixed.findIndex((draft) => draft.correct);
   const expectedChoiceId = choices[expectedIndex]?.id;

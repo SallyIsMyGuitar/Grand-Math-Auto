@@ -199,10 +199,20 @@ export type TaskFigure = TeilflaechenFigure | TabelleFigure | EbeneFigur | Schra
  * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,
  * von der Präsentationsreihenfolge abgeleitete Kennung (A, B, C, D); der
  * Anzeigetext steht in `text`.
+ *
+ * Renderer-Vertrag (P2.3): Ist `formula` vorhanden und nicht null, zeigt der
+ * Renderer die KaTeX-Formel anstelle oder zusätzlich zum Anzeigetext (z. B. Terme
+ * und Gleichungen in M06-ALG-02); `text` ist in diesem Fall eine Klartextfassung
+ * oder Einordnung desselben Inhalts und wird nicht zusätzlich als Klartext-Formel
+ * dargestellt. Bewertet wird ausschließlich `id` (validateChoiceAnswer);
+ * `formula` ist reine Darstellung, geht aber in den Fingerprint ein.
+ * Rückwärtskompatibel: bestehende Aufgaben haben kein `formula`.
  */
 export interface AnswerChoice {
   readonly id: string;
   readonly text: string;
+  /** Optionale KaTeX-Darstellung der Antwortmöglichkeit (kein HTML), sonst undefined/null. */
+  readonly formula?: string | null;
 }
 
 /** Ein Rechenschritt einer Musterlösung (Text und Formel getrennt). */

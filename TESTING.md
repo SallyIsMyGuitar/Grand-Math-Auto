@@ -410,3 +410,18 @@ Inhalt der neuen Tests: Registry (9 Familien, Themen, Profil), 27 Kombinationen 
 
 ## P2.2.3.1 – Geometriekorrekturen (05.12.2026, Version 0.6.1-prototype)
 Neue Datei `tests/unit/geo-review-regression.test.ts` (20 Tests) mit den Review-Seeds (`review-0`, `review-2`, `review-3`). Gegenproben: alter Wortlaut (K01/K04), Raster unter der Füllung (K02), Tausch `bc`/`ac` der ersten beiden Netzflächen sowie jede Einzelvertauschung in allen 128 Gürtel-Netzen – Produktionsprüfung **und** unabhängige Referenz (`referenzZuordnung`, ohne `pruefeNetz`) erkennen sie (K03), umgekehrtes Sweep-Flag erzeugter Winkelbögen (K05), berührende bzw. aus der konkaven Figur ragende Aussparungen (K06). Gegen den Code von 0.6.0 laufen 15 der 20 Tests rot; K05 gegen die alte `geoChecks.ts` ebenfalls. Visuelle Prüfung nur der betroffenen Abbildungen (Chromium, 820 px): L-Figur, Raster, gedrehte Figur A₁–A₃ mit rechten Winkeln, Quadernetz. Der Raster-Test sichert die wirksame Zeichenreihenfolge; die Sichtbarkeit wurde zusätzlich im Browser geprüft.
+
+## P2.2.4 Teil A – Terme und Termumformungen (05.12.2026, Branch vibe/p2-2-4-terme-gleichungen-fc3636)
+Neu: `tests/unit/math-generators-alg.test.ts` (20 Tests) und `tests/unit/algReference.ts` (unabhängige Referenz: eigene BigInt-Brucharithmetik, eigener rekursiver Ausdruckauswerter für lineare Terme in der Schulgrammatik inkl. deutschem Dezimalkomma, Multiplikationspunkt, typografischem Minus, Klammern, impliziter Multiplikation wie „5x“; Normalisierung auf a·x + b; Gleichungskettenprüfung; T₁/T₂-Einsetzung). Angepasst: `tests/unit/math-generators-geo.test.ts` (Registry-Slice 10–19 statt 10–Ende).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm ci` | erfolgreich, 0 Schwachstellen |
+| `npm run check` (Typprüfung, Tests, Build, `verify-prod-build`) | erfolgreich: **514/514 Unit-Tests** (18 Dateien), davon 20 neue; Build ohne Testschnittstelle |
+| `git diff --check` | sauber |
+| Generatorprüfungen | 2 Familien × 3 Stufen × 1 000 = **6 000 neue Instanzen** (insgesamt 36 000): Termwerte und Vorzeichen (unabhängig nachgerechnet aus `params`), Rechenreihenfolge/Klammern, Wertetabellen (Zellen aus Parametern rekonstruiert, genau eine gesuchte Zelle, keine doppelten Einsetzwerte), Termnormalisierung/Äquivalenz strukturell (nie Einzelwerte), Eindeutigkeit aller Antwortoptionen (keine äquivalenten Doppelantworten), Gegenbeispiel-Differenzen, Lösungsketten (inkl. T₁/T₂), öffentlicher Validator (`validateAnswer`, `validateChoiceAnswer`; Ganzzahlform erzwingt `needs_form`), Determinismus, JSON-Rundlauf, Fingerprint-Rekursion |
+| Fingerprints | 12 Basis-Seeds vor P2.2.4 unverändert (Regressionstest); `AnswerChoice.formula` geht nur bei Vorhandensein in den Hash ein |
+| Gegenproben | 7: Vorzeichenfehler in der Klammer, falsches Ausmultiplizieren (4(x+3)=4x+3), mutierter Tabellenwert, äquivalente Doppelantworten, Einzelwert-Gleichheit begründet keine Äquivalenz, falsche Antwortposition, wahre und falsche Schülerbehauptung in `fehler-erkennen` |
+| Abnahmebeispiele | `docs/abnahme/P2.2.4-terme-gleichungen.md` aus dem tatsächlichen Code erzeugt (6 reguläre, 7 Spezialbeispiele) |
+
+**Nicht ausgeführt bzw. offen:** Playwright-E2E lokal nicht wiederholt (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6 und des Zeichenkatalogs nicht heruntergeladen. Teil B (M06-ALG-03, Gleichungen) folgt auf demselben Branch.

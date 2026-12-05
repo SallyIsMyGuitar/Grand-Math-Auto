@@ -173,3 +173,28 @@ Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teilo
 
 ### Testergebnisse
 474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und MATH_VALIDATION.md.
+
+## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6)
+Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) folgt auf demselben Branch.
+
+| Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
+|---|---|---|---|---|---|
+| M06-ALG-01 | RS-M6-LB5 | 6 | Terme und Termwerte | Fachlehrplan RS 6 LB 5 (05.12.2026 tatsächlich abgerufen; PDFs der Grundlege­enden Inhalte/Zeichenkatalog nicht heruntergeladen) | implementiert |
+| M06-ALG-02 | RS-M6-LB5 | 6 | Termumformungen und Termäquivalenz (Single Choice) | ebenda | implementiert |
+
+### Varianten und Parameterbereiche
+- **M06-ALG-01** – Stufe 1: `termwert-natuerlich` (T(x) = a·x + b, a 2…9, b 2–15, x 2–9), `termwert-ganzzahl` (x −9…−1, b ≠ 0, negative Einsetzwerte geklammert), `term-zuordnung` (sprachliche Beschreibung → vier Terme, a ≠ b). Stufe 2: `termwert-klammer` (f·(x ± c) + b, Klammer zuerst, x negativ), `termwert-dezimal` (Dezimalkoeffizient 0,5…4,5 in Halben, Ergebnis „any“), `sachkontext-kino/-schwimmbad/-fahrrad` (Grundpreis + Stückpreis · Anzahl, Punkt vor Strich). Stufe 3: `wertetabelle` (Tabelle mit genau einer gesuchten Zelle, x 0–12 ohne Doppelungen), `darstellungswechsel` (Sachtext → Term → Tabelle), `termwert-mehrfach` (Klammer + zwei Produkte), `geometrie-zusammenhang` (Rechteckumfang u(x) = 2·(x + c) + 2·f).
+- **M06-ALG-02** – ausschließlich Single Choice mit vier Optionen (Anzeigetext + KaTeX-Formel), genau einer richtigen, deterministisch gemischt. Stufe 1: `zusammenfassen`, `rechengesetze-kommutativ-addition/-multiplikation/-assoziativ-addition` (wahre Gesetzesaussage unter drei falschen), `aequivalenz-einfach`. Stufe 2: `ausmultiplizieren`, `ausklammern` (Distributivgesetz beide Richtungen), `summanden-umformen`. Stufe 3: `rechengesetze-kombinieren`, `gegenbeispiel` (T₁ = a·(x + c), T₂ = ax + t, Differenz δ > 0; eine wahre Aussage), `fehler-erkennen` (Schülerbehauptung ist nachweisbar falsch, per Test geprüft).
+
+### Interne Termdarstellung und Datenvertrag
+- **Strukturierte Linearform** (`src/math/generators/linTerm.ts`): { a, b } exakt rational; Addition, Subtraktion, Skalierung, Termwert – exakt über `rational.ts`. **Keine** allgemeine Algebraengine, kein `eval`, kein `new Function`. Termäquivalenz wird strukturell über die Normalform geprüft, nie über einzelne Termwerte; ein Gegenbeispiel (ein einziger abweichender Termwert) widerlegt eine Äquivalenzbehauptung.
+- **`AnswerChoice.formula`** (optional, rückwärtskompatibel): optionale KaTeX-Formel einer Antwortmöglichkeit; bewertet wird weiterhin ausschließlich `id`. **Renderer-Vertrag für P2.3** (dokumentiert in `src/math/types.ts`): ist `formula` vorhanden, rendert das Aufgabenoverlay die KaTeX-Formel (statt/zusêtzlich zum Klartext); `text` ist dann Klartextfassung, kein HTML.
+- **Fingerprint:** Die mathematische Formel einer Antwortmöglichkeit geht genau dann in den Hash ein, wenn sie vorhanden ist; es gibt kein pauschales neues Null-Feld. **Alle bisherigen Fingerprints sind unverändert** (Regressionstest mit 12 Basis-Seeds gegenüber main 337ba5d).
+- **Wertetabellen** folgen dem bestehenden `tabelle`-Vertrag: genau eine gesuchte Zelle („?“), keine doppelten Einsetzwerte, alle angegebenen Zellen aus denselben Parametern rekonstruierbar (Referenzprüfung), gesuchte Zeile enthält keine verräterischen Angaben.
+- **Formregeln:** ganzzahlige Termwerte verlangen `integer` (Dezimal- oder Brucheingabe gleicher Wert → `needs_form`), Dezimalwerte `any`; kein Rundung, keine Toleranz. Antworttypen `number` und `single_choice`.
+
+### Grenzen und ausgeschlossene Inhalte
+Keine Gleichungen, keine Lösungsmengen, keine Variablenisolierung (Teil B), keine Bruchterme mit Variablen, keine nichtlinearen Terme, keine freie Termeingabe, keine Inhalte späterer Jahrgangsstufen, keine negativen Ziel-Differenzen beim Gegenbeispiel. Ablenker stammen aus begrenzten Kandidatenlisten mit Normalformfilter (keine äquivalenten Doppelantworten, keine unbegrenzten Zufallsschleifen).
+
+### Testergebnisse (Teil A)
+514 Unit-Tests bestanden (20 neue in `tests/unit/math-generators-alg.test.ts`, unabhängige Referenz `tests/unit/algReference.ts` mit eigener BigInt-Arithmetik und eigenem Ausdrucksauswerter); 2 × 3 × 1 000 = 6 000 neue Generatorinstanzen (insgesamt 36 000); sieben Gegenproben (Vorzeichenfehler, falsches Ausmultiplizieren, falscher Tabellenwert, äquivalente Doppelantworten, unzulässige Äquivalenzbehauptung, falsche Antwortposition, wahre Schülerbehauptung würde erkannt). `npm ci`, `npm run check`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
