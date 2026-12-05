@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.7.3-prototype – 2026-12-05 – P2.2.4.3: Letzte Restkorrekturen nach Review 6206657030 (PR #8)
+Claude Sonnet 5.5, Denkaufwand Mittel. Nur K04, K05, K06. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
+- **K04:** kontextspezifische Begriffe (Buchungsgebühr, Gewicht der leeren Kiste, im Fass verbleibende Wassermenge) in Hinweisen, Lösungsweg und Antwort.
+- **K05:** Fehlwert aus G bei nicht leerer Lösungsmenge ober- oder unterhalb der Lösung (seedabhängig, Grenze von ℕ beachtet).
+- **K06:** Regressionstests für Sachbegriffe und Rangverteilung mit Gegenproben.
+
+## 0.7.2-prototype – 2026-12-05 – P2.2.4.2: Algebra-Restkorrekturen nach Review 6205397146 (PR #8)
+Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich K01, K02, K04, K05, K06; K03 und K07 waren bestanden. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
+- **K01:** Referenzprüfer wertet Funktionsköpfe (`T(9)`, `T(x)`) mit der Termdefinition aus den Parametern aus; vier verbindliche Gegenproben.
+- **K02:** Gegenbeispieloptionen aus strukturierten Aussagen, Klartext und KaTeX identisch; Referenz prüft beide Darstellungen (Gegenproben: vertauschte Formeln, veränderter Zahlenwert).
+- **K04:** „Eintrittskarte“ einheitlich, Fass mit gleich großen, vollständig gefüllten Eimern; gezielte Sachtexttests.
+- **K05:** Grundmengenoptionen mit zwei Werten aus G und einem außerhalb (feste Kandidatenliste, deterministisch); unabhängige Ablenkerqualitätsprüfung.
+- **K06:** Aussagekraft über die Gegenproben aus K01, K02, K04, K05. 541 Unit-Tests; Abnahmebericht und Geometrievorschau neu erzeugt.
+
+## 0.7.0-prototype – 2026-12-05 – P2.2.4: Terme und Gleichungen (Teile A und B)
+Entwicklermodell: GLM 5.3 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `vibe/p2-2-4-terme-gleichungen-fc3636`. **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik, Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; bestehende Generatoren unverändert.
+- **Drei neue Familien (Thema `RS-M6-LB5`, Jg. 6, Profil „alle“, ohne Taschenrechner; je drei Stufen):** M06-ALG-01 Terme und Termwerte (inkl. Wertetabellen nach dem `tabelle`-Vertrag), M06-ALG-02 Termumformungen und Termäquivalenz (ausschließlich Single Choice, strukturelle Normalformprüfung, Gegenbeispiele), M06-ALG-03 Gleichungen und Sachaufgaben (x + b = c und a · x = c mit Umformungsstrich; Zahlrätsel und Sachaufgaben rückwärts; Grundmengen ℕ/ℤ/ℚ, leere Lösungsmengen als Single Choice).
+- **Interne Termdarstellung:** kleine strukturierte Linearform { a, b } exakt rational (`src/math/generators/linTerm.ts`); kein eval, kein new Function, keine allgemeine Algebraengine, kein Mengen- oder Gleichungsparser.
+- **Datenvertrag:** `AnswerChoice.formula` (optional, rückwärtskompatibel; Renderer-Vertrag für P2.3 in `src/math/types.ts` dokumentiert); mathematische Antwortoptionen gehen in den Fingerprint, sobald vorhanden – **alle bisherigen Fingerprints unverändert** (Regressionstests mit 12 Basis-Seeds und Teil-A-/Teil-B-Seeds).
+- **Abnahmebericht:** `docs/abnahme/P2.2.4-terme-gleichungen.md` (9 reguläre Beispiele aus Teil A und B sowie Spezialbeispiele zu Grundmengenprüfung, leerer Lösungsmenge, Bruchlösung, Rückwärtsrechnen und Sachaufgaben), erzeugt aus dem tatsächlichen Code.
+- **Quellen:** Fachlehrplan RS 6 (LB 5) tatsächlich abgerufen; ISB-Übersicht „Gleichungen“ (l311733) Landingpage abgerufen, PDF nicht heruntergeladen; Grundlegende Inhalte 6 und Zeichenkatalog als PDF nicht heruntergeladen (siehe CURRICULUM_SOURCES.md).
+- **Tests:** 30 neue Unit-Tests (524 insgesamt), 9 000 neue Generatorinstanzen (insgesamt 66 000), unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter, 12 Gegenproben; `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich.
+- **Dokumentation:** AGENTS, ARCHITECTURE, CURRICULUM(_SOURCES), MATH_STYLE_GUIDE, TASK_GENERATORS, MATH_VALIDATION, DECISIONS (T89–T99), TESTING, TASKS, ROADMAP; überholte P2.2.3-Statusangaben wahrheitsgemäß korrigiert. Kein Merge, kein Deployment, keine Freigabe.
+
+
 ## 0.6.1-prototype – 2026-12-05 – P2.2.3.1: Geometriekorrekturen nach unabhängigem Review (PR #7, Review 6199370225)
 Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich die Befunde K01–K06; Rechenwerte, Generatorfamilien und Architektur unverändert. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
 - **K01:** „Alle Winkel … sind rechte Winkel“ (L-Figuren, Ergänzung, Grundstück) ersetzt durch „Alle benachbarten Seiten (der abgebildeten Figur) stehen senkrecht aufeinander.“ (`geo01.ts`, `geo03.ts`); L-Figuren tragen keine Markierung am 270°-Winkel.

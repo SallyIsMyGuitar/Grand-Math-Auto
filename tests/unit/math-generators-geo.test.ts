@@ -43,7 +43,7 @@ const haeufigkeiten: string[] = [];
 describe('Registry der Geometrie-Familien', () => {
   it('enthält die neun Familien mit Themen-IDs, Jahrgangsstufe und Profil „alle“', () => {
     const ids = generators.map((g) => g.generatorId);
-    expect(ids.slice(10)).toEqual([...GEO_IDS]);
+    expect(ids.slice(10, 19)).toEqual([...GEO_IDS]);
     for (const id of GEO_IDS) {
       const g = getGenerator(id);
       expect(g.topicId).toBe(id.startsWith('M05') ? 'RS-M5-LB5' : 'RS-M6-LB3');

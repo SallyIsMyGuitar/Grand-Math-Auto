@@ -21,10 +21,16 @@ export interface FingerprintContent {
   readonly targetDenominator: number | null;
   /**
    * Antwortmöglichkeiten in Präsentationsreihenfolge (sonst null). Zulässig sind
-   * Anzeigetexte oder vollständige Antwortmöglichkeiten; in den Hash gehen
-   * ausschließlich die Anzeigetexte ein. Ein fehlendes Feld zählt wie null.
+   * Anzeigetexte oder vollständige Antwortmöglichkeiten. In den Hash gehen die
+   * Anzeigetexte ein; außerdem die mathematische Formel (`formula`) genau dann,
+   * wenn eine Antwortmöglichkeit sie trägt (P2.2.4). Antwortmöglichkeiten ohne
+   * `formula` fließen unverändert nur über ihren Anzeigetext ein – alle
+   * bisherigen Fingerprints bleiben dadurch unverändert (kein pauschales
+   * neues Null-Feld). Ein fehlendes Feld zählt wie null.
    */
-  readonly choices?: readonly (string | AnswerChoice)[] | null;
+  readonly choices?:
+    | readonly (string | AnswerChoice | { readonly text: string; readonly formula: string })[]
+    | null;
 }
 
 function canonicalize(value: unknown): unknown {
@@ -49,11 +55,24 @@ function canonicalize(value: unknown): unknown {
  * Lösung, gespeicherter Fingerprint einer vollständigen MathTask) dürfen
  * nicht in den Hash einfließen – daher explizite Auswahl statt Typ-Annahme.
  */
-function choiceTexts(choices: readonly (string | AnswerChoice)[] | null | undefined): readonly string[] | null {
+function choiceTexts(
+  choices:
+    | readonly (string | AnswerChoice | { readonly text: string; readonly formula: string })[]
+    | null
+    | undefined,
+): readonly (string | { readonly text: string; readonly formula: string })[] | null {
   if (choices === null || choices === undefined) {
     return null;
   }
-  return choices.map((choice) => (typeof choice === 'string' ? choice : choice.text));
+  return choices.map((choice) => {
+    if (typeof choice === 'string') {
+      return choice;
+    }
+    if (choice.formula !== undefined && choice.formula !== null) {
+      return { text: choice.text, formula: choice.formula };
+    }
+    return choice.text;
+  });
 }
 
 function pickContent(content: FingerprintContent): FingerprintContent {

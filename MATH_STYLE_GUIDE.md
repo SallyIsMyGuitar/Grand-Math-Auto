@@ -88,3 +88,10 @@ Hinweise dürfen die richtige Antwort oder ihre Position nicht verraten: keine O
 - **Gleichungsketten** sind einheitenkorrekt (`A = \tfrac{1}{2} \cdot 6\ \text{cm} \cdot 8\ \text{cm} = \tfrac{1}{2} \cdot 48\ \text{cm}^{2} = 24\ \text{cm}^{2}`); Summenzeilen ohne Formelzeichenpräfix. Flächeneinheiten werden schrittweise mit dem Faktor 100 umgerechnet (mm² – cm² – dm² – m² – a – ha – km²).
 - **Seitenlängen schräger Seiten** werden nur angegeben oder als Ablenker verwendet, nie berechnet (kein Satz des Pythagoras).
 - Die Notation (O, u, Höhenbezeichnung) folgt den Auftragsvorgaben; der Abgleich mit dem Zeichenkatalog ist offen (CURRICULUM_SOURCES.md, DECISIONS.md O14).
+
+## Terme und Gleichungen (P2.2.4, 05.12.2026)
+- **Grund- und Lösungsmengen:** G, L, ∅ und Mengenklammern im Klartext; in KaTeX `\\mathbb{N}`, `\\mathbb{Z}`, `\\mathbb{Q}`, `\\emptyset`, `\\{ \\}`. ℕ ist die Menge der natürlichen Zahlen **ohne** null (ℕ₀ würde die null enthalten und wird nicht als Grundmenge verwendet); 0 ∈ ℤ, 0 ∉ ℕ. Ein ∅ im Klartext und in KaTeX.
+- **Umformungsstrich:** schulübliche Strichnotation in KaTeX-Formeln (`x + 7 = 12 \\;|\\; -7`); die Operation hinter dem Strich gilt auf beiden Seiten. Formale Äquivalenzumformungen nur bei x + b = c und a · x = c (a ≠ 0, keine Division durch null); mehrschrittige Gleichungen a·x + b = c werden rückwärts gerechnet und nie mit dem Strich umgeformt.
+- **⇔ (Klartext) kennzeichnet Äquivalenzaussagen** („dieselbe zulässige Operation auf beiden Seiten“); Rechenketten in Lösungen bleiben Gleichungen mit „=“.
+- **Lösungsdarstellung:** Lösungsmenge als eigene Zeile (`L = \\{5\\}`); Probe immer an der ursprünglichen Gleichung; Grundmengenentscheidung (∈/∉ G) immer vor der Lösungsmengenangabe. Bei eindeutigen Lösungen gibt der Schüler nur den Wert ein (Anzeige „L = { Eingabefeld }“, Renderer-Vertrag P2.3).
+- **Terme:** T(x), T₁(x), T₂(x) (tiefgestellte Indizes in KaTeX als `T_1`); Bruchkoeffizienten und -lösungen als `\\tfrac`, Dezimalwerte mit `{,}` in KaTeX bzw. Komma im Klartext; keine Schrägstrich-Brüche im sichtbaren Klartext.

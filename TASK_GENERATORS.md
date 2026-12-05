@@ -173,3 +173,49 @@ Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teilo
 
 ### Testergebnisse
 474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und MATH_VALIDATION.md.
+
+## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6; mit Teil B abgeschlossen, siehe unten)
+Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) folgt auf demselben Branch.
+
+| Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
+|---|---|---|---|---|---|
+| M06-ALG-01 | RS-M6-LB5 | 6 | Terme und Termwerte | Fachlehrplan RS 6 LB 5 (05.12.2026 tatsächlich abgerufen; PDFs der Grundlege­enden Inhalte/Zeichenkatalog nicht heruntergeladen) | implementiert |
+| M06-ALG-02 | RS-M6-LB5 | 6 | Termumformungen und Termäquivalenz (Single Choice) | ebenda | implementiert |
+
+### Varianten und Parameterbereiche
+- **M06-ALG-01** – Stufe 1: `termwert-natuerlich` (T(x) = a·x + b, a 2…9, b 2–15, x 2–9), `termwert-ganzzahl` (x −9…−1, b ≠ 0, negative Einsetzwerte geklammert), `term-zuordnung` (sprachliche Beschreibung → vier Terme, a ≠ b). Stufe 2: `termwert-klammer` (f·(x ± c) + b, Klammer zuerst, x negativ), `termwert-dezimal` (Dezimalkoeffizient 0,5…4,5 in Halben, Ergebnis „any“), `sachkontext-kino/-schwimmbad/-fahrrad` (Grundpreis + Stückpreis · Anzahl, Punkt vor Strich). Stufe 3: `wertetabelle` (Tabelle mit genau einer gesuchten Zelle, x 0–12 ohne Doppelungen), `darstellungswechsel` (Sachtext → Term → Tabelle), `termwert-mehrfach` (Klammer + zwei Produkte), `geometrie-zusammenhang` (Rechteckumfang u(x) = 2·(x + c) + 2·f).
+- **M06-ALG-02** – ausschließlich Single Choice mit vier Optionen (Anzeigetext + KaTeX-Formel), genau einer richtigen, deterministisch gemischt. Stufe 1: `zusammenfassen`, `rechengesetze-kommutativ-addition/-multiplikation/-assoziativ-addition` (wahre Gesetzesaussage unter drei falschen), `aequivalenz-einfach`. Stufe 2: `ausmultiplizieren`, `ausklammern` (Distributivgesetz beide Richtungen), `summanden-umformen`. Stufe 3: `rechengesetze-kombinieren`, `gegenbeispiel` (zwei verschiedene lineare Terme, konstruiert mit ganzzahliger Gleichstelle; vier Aussagen zu zwei konkreten Belegungen, genau eine gültiges Gegenbeispiel mit verschiedenen Termwerten), `fehler-erkennen` (Schülerbehauptung ist nachweisbar falsch, per Test geprüft).
+
+### Interne Termdarstellung und Datenvertrag
+- **Strukturierte Linearform** (`src/math/generators/linTerm.ts`): { a, b } exakt rational; Addition, Subtraktion, Skalierung, Termwert – exakt über `rational.ts`. **Keine** allgemeine Algebraengine, kein `eval`, kein `new Function`. Termäquivalenz wird strukturell über die Normalform geprüft, nie über einzelne Termwerte; ein Gegenbeispiel (ein einziger abweichender Termwert) widerlegt eine Äquivalenzbehauptung.
+- **`AnswerChoice.formula`** (optional, rückwärtskompatibel): optionale KaTeX-Formel einer Antwortmöglichkeit; bewertet wird weiterhin ausschließlich `id`. **Renderer-Vertrag für P2.3** (dokumentiert in `src/math/types.ts`): ist `formula` vorhanden, rendert das Aufgabenoverlay die KaTeX-Formel (statt/zusêtzlich zum Klartext); `text` ist dann Klartextfassung, kein HTML.
+- **Fingerprint:** Die mathematische Formel einer Antwortmöglichkeit geht genau dann in den Hash ein, wenn sie vorhanden ist; es gibt kein pauschales neues Null-Feld. **Alle bisherigen Fingerprints sind unverändert** (Regressionstest mit 12 Basis-Seeds gegenüber main 337ba5d).
+- **Wertetabellen** folgen dem bestehenden `tabelle`-Vertrag: genau eine gesuchte Zelle („?“), keine doppelten Einsetzwerte, alle angegebenen Zellen aus denselben Parametern rekonstruierbar (Referenzprüfung), gesuchte Zeile enthält keine verräterischen Angaben.
+- **Formregeln:** ganzzahlige Termwerte verlangen `integer` (Dezimal- oder Brucheingabe gleicher Wert → `needs_form`), Dezimalwerte `any`; kein Rundung, keine Toleranz. Antworttypen `number` und `single_choice`.
+
+### Grenzen und ausgeschlossene Inhalte
+Keine Gleichungen, keine Lösungsmengen, keine Variablenisolierung (Teil B), keine Bruchterme mit Variablen, keine nichtlinearen Terme, keine freie Termeingabe, keine Inhalte späterer Jahrgangsstufen, keine negativen Ziel-Differenzen beim Gegenbeispiel. Ablenker stammen aus begrenzten Kandidatenlisten mit Normalformfilter (keine äquivalenten Doppelantworten, keine unbegrenzten Zufallsschleifen).
+
+### Testergebnisse (Teil A)
+514 Unit-Tests bestanden (20 neue in `tests/unit/math-generators-alg.test.ts`, unabhängige Referenz `tests/unit/algReference.ts` mit eigener BigInt-Arithmetik und eigenem Ausdrucksauswerter); 2 × 3 × 1 000 = 6 000 neue Generatorinstanzen (insgesamt 36 000); sieben Gegenproben (Vorzeichenfehler, falsches Ausmultiplizieren, falscher Tabellenwert, äquivalente Doppelantworten, unzulässige Äquivalenzbehauptung, falsche Antwortposition, wahre Schülerbehauptung würde erkannt). `npm ci`, `npm run check`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
+
+## Status P2.2.4 Teil B (05.12.2026, 0.7.1-prototype nach Review 6204278006): M06-ALG-03 – Gleichungen und Sachaufgaben
+Implementiert und automatisch geprüft (3 000 neue Instanzen, unabhängige BigInt-Referenz), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Damit sind **22 Generatorfamilien** registriert. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (ergänzt um drei reguläre Gleichungsaufgaben und Spezialbeispiele).
+
+| Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
+|---|---|---|---|---|---|
+| M06-ALG-03 | RS-M6-LB5 | 6 | Gleichungen und Sachaufgaben | Fachlehrplan RS 6 LB 5 (05.12.2026 abgerufen); ISB-Übersicht „Gleichungen“ (l311733) Landingpage abgerufen, PDF nicht heruntergeladen | implementiert |
+
+### Varianten, Parametergrenzen und Abgrenzung der Gleichungsformen
+- **Stufe 1:** `loesen-addition` (x + b = c, b ≠ 0, x 2–12 bzw. −9–9, G ∈ {ℕ, ℤ, ℚ}, Lösung immer in G) und `loesen-multiplikation` (a · x = c, a 2–9 ≠ 0). Ganzzahlige Lösungen, Umformungsstrich, Probe, L = {…}; Antworttyp number mit `integer`.
+- **Stufe 2:** `loesen-dezimal` (Additions- oder Multiplikationsform mit Dezimalwerten und negativen Koeffizienten/Lösungen, G = ℚ, Antwort number `any`), `loesen-bruch` (a ∈ {3, 7, 9}, c teilerfremd zu a, echte Bruchlösung wie 1/3, Antworttyp fraction mit `fraction_reduced`), `grundmengenpruefung` (rechnerische Lösung ∈ oder ∉ G: halbe Zahl über ℤ, null oder negativ über ℕ, dazu zulässige Fälle über ℕ/ℤ; **immer Single Choice** mit `L = ∅` und drei einelementigen Mengen (stets zwei Werte aus G und einer außerhalb; bei leerer Lösungsmenge ist die rechnerische Lösung der Wert außerhalb und zwei Werte aus G erfüllen die Gleichung nicht); Hinweis 2 nennt den rechnerischen Wert nicht).
+- **Stufe 3:** `zahlraetsel` („Das a-fache einer Zahl, vermehrt/vermindert um b, ergibt c“; a 2–5, b 2–9, natürliche Lösung) und `sachaufgabe-ticket/-kiste/-fass` (n · x + b = c, n 3–6; Eintrittskarten mit Gesamtpreis einschließlich Gebühr, gleich schwere Teile, vollständig gefüllte gleich große Eimer). Beide ausschließlich **rückwärts** gelöst (letzte Operation zuerst umkehren, dann : n) **ohne** formale Äquivalenzumformungen; Probe, Grundmengenentscheidung, Lösungsmenge, Antwortsatz mit Bewertung im Sachzusammenhang.
+- **Abgrenzung (verbindlich):** Formale Äquivalenzumformungen nur bei x + b = c und a · x = c (a ≠ 0); keine Strichumformung bei a·x + b = c, keine Variablen auf beiden Seiten, keine Bruchgleichungen mit Variablen im Nenner, keine quadratischen Gleichungen, Ungleichungen, Intervalle oder Gleichungssysteme, keine Gleichungen mit unendlich vielen Lösungen, keine Koeffizienten null.
+
+### Grundmengen, Lösungsmengen und Antwortvertrag
+- ℕ = {1, 2, 3, …} **ohne** null (ℕ₀ wird nicht verwendet); ℤ enthält die null; ℚ alle rationalen Zahlen. Mitgliedschaft exakt an der kanonischen Rational-Darstellung geprüft (Referenz BigInt). Die Familie enthält sowohl zulässige (alle `loesen-*`, numerische Eingabe) als auch unzulässige rechnerische Lösungen; die Grundmengenprüfungs-Variante `grundmengenpruefung` ist unabhängig vom Ergebnis stets Single Choice (`L = ∅` oder `L = {x}`).
+- Strukturierte Metadaten: `params.grundmenge` ('N'|'Z'|'Q'), `params.loesungsmenge` ('wert': Renderer zeigt „L = { Eingabefeld }“, der Schüler gibt nur den Wert ein; 'leer': Single Choice mit „L = ∅“). Keine neuen Antworttypen, kein Mengenparser, kein Gleichungsparser.
+- Bei eindeutigen Lösungen gelten die bestehenden Antworttypen number (`integer`/`any`) und fraction (`fraction_reduced`); Musterlösungen enthalten Lösungsweg, Probe an der ursprünglichen Gleichung, Grundmengenentscheidung, Lösungsmenge und (bei Sachaufgaben) Antwortsatz. Umformungsstrich und ⇔-Klartextzeichen wie im MATH_STYLE_GUIDE.md beschrieben.
+
+### Testergebnisse (Teil B)
+524 Unit-Tests bestanden (10 neue in `tests/unit/math-generators-alg-b.test.ts`); 3 × 1 000 = 3 000 neue Generatorinstanzen (insgesamt 66 000); fünf Gegenproben (Division durch null, Lösung außerhalb der Grundmenge, fälschlich leere Lösungsmenge, falsche Umkehroperation, fehlerhafte Äquivalenzumformung/falsche Probe); Fingerprints von Teil A gegenüber Teil B unverändert (Regressionstest). `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
