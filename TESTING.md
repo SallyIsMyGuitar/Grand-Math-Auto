@@ -451,3 +451,6 @@ Neu: `tests/unit/math-generators-alg-b.test.ts` (10 Tests); `tests/unit/algRefer
 | Wirksamkeit | gegen den Produktionsstand 0.7.1 schlagen die neuen K02-, K04- und K05-Tests fehl |
 | Fingerprints | nur M06-ALG-03/L3/Seed `c` bewusst geändert (neuer Sachtext) |
 | Nicht ausgeführt | vollständige Spiel-E2E-Tests, erneute Geometrie- und Lehrplanprüfung (nicht im Auftrag) |
+
+## P2.2.4.3 – Letzte Restkorrekturen (0.7.3-prototype)
+`npm run check`: 545/545 Unit-Tests; bestehende 66 000 Generatorprüfungen bestanden; `npm audit` 0, `git diff --check` sauber. Rangverteilung nicht leerer Grundmengenaufgaben (4 000 Seeds, Ablenker aus G kleiner / größer / Randfall nur oberhalb): ℕ 65 / 77 / 16, ℤ 82 / 85 / 0. Gegenproben: alter Fass-Lösungsweg und ausschließliche Auswahl x + 1 werden abgelehnt. Nicht ausgeführt: Spiel-E2E lokal, Geometrie-/Lehrplanprüfung.

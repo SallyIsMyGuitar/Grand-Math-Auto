@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3-prototype – 2026-12-05 – P2.2.4.3: Letzte Restkorrekturen nach Review 6206657030 (PR #8)
+Claude Sonnet 5.5, Denkaufwand Mittel. Nur K04, K05, K06. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
+- **K04:** kontextspezifische Begriffe (Buchungsgebühr, Gewicht der leeren Kiste, im Fass verbleibende Wassermenge) in Hinweisen, Lösungsweg und Antwort.
+- **K05:** Fehlwert aus G bei nicht leerer Lösungsmenge ober- oder unterhalb der Lösung (seedabhängig, Grenze von ℕ beachtet).
+- **K06:** Regressionstests für Sachbegriffe und Rangverteilung mit Gegenproben.
+
 ## 0.7.2-prototype – 2026-12-05 – P2.2.4.2: Algebra-Restkorrekturen nach Review 6205397146 (PR #8)
 Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich K01, K02, K04, K05, K06; K03 und K07 waren bestanden. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
 - **K01:** Referenzprüfer wertet Funktionsköpfe (`T(9)`, `T(x)`) mit der Termdefinition aus den Parametern aus; vier verbindliche Gegenproben.

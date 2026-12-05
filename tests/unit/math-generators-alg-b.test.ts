@@ -877,3 +877,131 @@ describe('K04: Sachtexte (Eintrittskarte, gleich schwere Teile, vollständig gef
     ).toBeGreaterThan(0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// P2.2.4.3 K04/K06: kontextspezifische Begriffe und Rangmuster der Ablenker
+// ---------------------------------------------------------------------------
+
+/** Begriffe, die in Hinweisen, Lösungsweg und Antwortsatz je Sachkontext (nicht) vorkommen dürfen. */
+function pruefeSachbegriffe(variante: string, task: Pick<MathTask, 'hint1' | 'hint2' | 'solution' | 'prompt'>): string[] {
+  const text = [task.prompt, task.hint1.text, task.hint2.text, ...task.solution.map((s) => s.text)].join(' ');
+  const regeln: Record<string, { muss: RegExp; verboten: RegExp }> = {
+    'sachaufgabe-ticket': { muss: /Buchungsgebühr/, verboten: /Gewicht|Zusatz|Wassermenge|Eimer|Kiste|Kino/ },
+    'sachaufgabe-kiste': { muss: /Gewicht der leeren Kiste/, verboten: /Gebühr|Wassermenge|Eimer|Eintrittskarte/ },
+    'sachaufgabe-fass': { muss: /verbleibende Wassermenge/, verboten: /Gebühr|Zusatzgewicht|Gewicht|Kiste|Eintrittskarte/ },
+  };
+  const regel = regeln[variante];
+  if (regel === undefined) {
+    return [`Unbekannte Variante ${variante}`];
+  }
+  const probleme: string[] = [];
+  if (!regel.muss.test(text)) {
+    probleme.push(`${variante}: erwarteter Begriff fehlt.`);
+  }
+  const falsch = regel.verboten.exec(text);
+  if (falsch !== null) {
+    probleme.push(`${variante}: unpassender Begriff „${falsch[0]}“.`);
+  }
+  if (/\p{L}\/\p{L}/u.test(task.solution.map((s) => s.text).join(' '))) {
+    probleme.push(`${variante}: generische Sammelformulierung mit Schrägstrich im Lösungsweg.`);
+  }
+  return probleme;
+}
+
+/** Zählt bei nicht leerer Lösungsmenge, ob der grundmengenkonforme Ablenker kleiner oder größer als die Lösung ist. */
+function rangStatistik(
+  aufgaben: readonly { loesung: Bruch; ablenker: Bruch }[],
+): { kleinerAblenker: number; groesserAblenker: number } {
+  let kleinerAblenker = 0;
+  let groesserAblenker = 0;
+  for (const a of aufgaben) {
+    if (a.ablenker.n * a.loesung.d < a.loesung.n * a.ablenker.d) {
+      kleinerAblenker++;
+    } else {
+      groesserAblenker++;
+    }
+  }
+  return { kleinerAblenker, groesserAblenker };
+}
+
+function sammleRang(): Record<'N' | 'Z', { loesung: Bruch; ablenker: Bruch; beideRichtungen: boolean }[]> {
+  const ergebnis: Record<'N' | 'Z', { loesung: Bruch; ablenker: Bruch; beideRichtungen: boolean }[]> = { N: [], Z: [] };
+  for (let i = 0; i < 4000; i++) {
+    const task = generateTask(ALG3_ID, 2, `rang-${i}`);
+    if (task.variant !== 'grundmengenpruefung' || task.params['loesungsmenge'] !== 'wert') {
+      continue;
+    }
+    const g = task.params['grundmenge'] as 'N' | 'Z';
+    const l = zahl(rat(task.params['loesung']));
+    const inG = (v: Bruch): boolean => v.d === 1n && (g === 'Z' || v.n >= 1n);
+    const werte = (task.choices ?? [])
+      .filter((c) => c.text !== 'L = ∅')
+      .map((c) => leseMenge(c.text))
+      .flatMap((m) => (m.leer ? [] : [m.wert]))
+      .filter((v) => inG(v) && !gleich(v, l));
+    expect(werte).toHaveLength(1);
+    ergebnis[g].push({
+      loesung: l,
+      ablenker: werte[0] as Bruch,
+      beideRichtungen: inG({ n: l.n - 1n, d: 1n }),
+    });
+  }
+  return ergebnis;
+}
+
+describe('K04 (P2.2.4.3): kontextspezifische Begriffe in Sachaufgaben', () => {
+  it('Ticket, Kiste und Fass verwenden in Text, Hinweisen, Lösungsweg und Antwort nur passende Begriffe', () => {
+    const gesehen = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const task = generateTask(ALG3_ID, 3, `begriffe-${i}`);
+      if (!task.variant.startsWith('sachaufgabe')) {
+        continue;
+      }
+      gesehen.add(task.variant);
+      expect(pruefeSachbegriffe(task.variant, task)).toEqual([]);
+    }
+    expect(gesehen.size).toBe(3);
+  });
+
+  it('Gegenprobe: der alte Fass-Lösungsweg („Gebühr/das Zusatzgewicht“) wird abgelehnt (Seed probe-3)', () => {
+    const task = generateTask(ALG3_ID, 3, 'probe-3');
+    expect(task.variant).toBe('sachaufgabe-fass');
+    expect(pruefeSachbegriffe(task.variant, task)).toEqual([]);
+    const alt = {
+      ...task,
+      solution: task.solution.map((s) =>
+        s.text.startsWith('Rückwärtsrechnen') ? { ...s, text: 'Rückwärtsrechnen, die Gebühr/das Zusatzgewicht zuerst abziehen:' } : s,
+      ),
+    };
+    expect(alt.solution.some((s) => s.text.includes('Gebühr/das Zusatzgewicht'))).toBe(true);
+    expect(pruefeSachbegriffe(task.variant, alt).length).toBeGreaterThan(0);
+  });
+});
+
+describe('K05/K06 (P2.2.4.3): Rangmuster der grundmengenkonformen Ablenker', () => {
+  const daten = sammleRang();
+
+  it('Bei nicht leerer Lösungsmenge ist der Ablenker aus G für ℕ und ℤ regelmäßig kleiner und größer als die Lösung', () => {
+    const bericht: string[] = [];
+    for (const g of ['N', 'Z'] as const) {
+      const alle = daten[g];
+      const frei = alle.filter((a) => a.beideRichtungen);
+      const stat = rangStatistik(frei);
+      const rand = rangStatistik(alle.filter((a) => !a.beideRichtungen));
+      bericht.push(`${g}: gesamt ${alle.length}; beide Richtungen möglich ${frei.length} (Ablenker kleiner ${stat.kleinerAblenker}, größer ${stat.groesserAblenker}); Randfälle ${alle.length - frei.length} (kleiner ${rand.kleinerAblenker}, größer ${rand.groesserAblenker})`);
+      expect(frei.length).toBeGreaterThan(40);
+      expect(stat.kleinerAblenker / frei.length).toBeGreaterThan(0.25);
+      expect(stat.groesserAblenker / frei.length).toBeGreaterThan(0.25);
+      // Randfälle (ℕ, x = 1): nur die Richtung nach oben ist zulässig.
+      expect(rand.kleinerAblenker).toBe(0);
+    }
+    console.info(bericht.join('\n'));
+  });
+
+  it('Gegenprobe: die bisherige ausschließliche Auswahl x + 1 wird erkannt', () => {
+    const alt = daten.Z.map((a) => ({ ...a, ablenker: { n: a.loesung.n + 1n, d: 1n } }));
+    const stat = rangStatistik(alt);
+    expect(stat.kleinerAblenker).toBe(0);
+    expect(stat.kleinerAblenker / alt.length).toBeLessThan(0.25);
+  });
+});

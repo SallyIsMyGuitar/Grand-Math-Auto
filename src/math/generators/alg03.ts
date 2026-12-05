@@ -408,15 +408,15 @@ const gleicheZahl = (p: Rational, q: Rational): boolean => p.n * q.d === q.n * p
  * und Operationsfehler). Die Reihenfolge ist fest; die Auswahl erfolgt deterministisch
  * als erster passender Kandidat, ohne Zufallsschleife.
  */
-function fehlwertKandidaten(form: GleichungForm, loesung: Rational): readonly Rational[] {
+function fehlwertKandidaten(form: GleichungForm, loesung: Rational, abwaertsZuerst: boolean): readonly Rational[] {
   const { a, b, c } = form;
   const eins = fromInteger(1);
   const halb = makeRational(1, 2);
   return [
     fromInteger(Math.floor(loesung.n / loesung.d)),
     fromInteger(Math.ceil(loesung.n / loesung.d)),
-    add(loesung, eins),
-    sub(loesung, eins),
+    abwaertsZuerst ? sub(loesung, eins) : add(loesung, eins),
+    abwaertsZuerst ? add(loesung, eins) : sub(loesung, eins),
     abs(loesung),
     negate(loesung),
     div(add(c, b), a),
@@ -441,7 +441,8 @@ function fehlwertKandidaten(form: GleichungForm, loesung: Rational): readonly Ra
  * zwei weitere Werte gehören zur Grundmenge, erfüllen die Gleichung aber nicht.
  * Nicht leere Lösungsmenge: die richtige Lösung und ein Fehlwert aus der Grundmenge,
  * dazu ein Fehlwert außerhalb der Grundmenge. Damit sind Anzahl und Art der Ablenker
- * in beiden Fällen gleich.
+ * in beiden Fällen gleich. Die Richtung des Fehlwerts aus G (x − 1 oder x + 1 zuerst) kommt aus dem
+ * Seed-Zufall; ist sie unzulässig (z. B. unter der Grenze von ℕ), greift die andere.
  */
 function grundmengenOptionen(
   g: Grundmenge,
@@ -449,11 +450,12 @@ function grundmengenOptionen(
   loesung: Rational,
   mitglied: boolean,
   loesungAnzeige: string,
+  abwaertsZuerst: boolean,
 ): ChoiceDraft[] {
   const benutzt: Rational[] = [loesung];
   const waehle = (innen: boolean, anzahl: number): Rational[] => {
     const gewaehlt: Rational[] = [];
-    for (const k of fehlwertKandidaten(form, loesung)) {
+    for (const k of fehlwertKandidaten(form, loesung, abwaertsZuerst)) {
       if (gewaehlt.length >= anzahl) {
         break;
       }
@@ -535,7 +537,7 @@ function grundmengenPruefung(rand: RandomSource): Alg3Draft {
   if (loesungAnzeige === null) {
     throw new Error('Rechnerische Lösung ist keine endliche Dezimalzahl (Konfigurationsfehler).');
   }
-  const optionen = grundmengenOptionen(g, form, loesung, mitglied, loesungAnzeige);
+  const optionen = grundmengenOptionen(g, form, loesung, mitglied, loesungAnzeige, rand.bool());
   const base: Omit<Alg3Draft, 'solution' | 'hint1' | 'hint2' | 'drafts' | 'answerType' | 'requiredForm' | 'prompt'> = {
     variant: 'grundmengenpruefung',
     params: {
@@ -635,6 +637,12 @@ interface SachKontext {
   readonly frage: string;
   readonly einheit: string;
   readonly antwort: (x: number, einheit: string) => string;
+  /** Bedeutung von x, Zusatzgröße, Gesamtgröße und Anzahlwort im jeweiligen Sachtext. */
+  readonly gesucht: string;
+  readonly zusatz: string;
+  readonly gesamt: string;
+  readonly anzahlWort: string;
+  readonly abzug: string;
 }
 
 const SACH_KONTEXTE: readonly SachKontext[] = [
@@ -644,6 +652,11 @@ const SACH_KONTEXTE: readonly SachKontext[] = [
       `Eine Gruppe kauft ${n} gleich teure Eintrittskarten und zahlt einmalig eine Buchungsgebühr von ${b} €. Der Gesamtpreis einschließlich der Gebühr beträgt ${c} €.`,
     frage: 'Wie viel Euro kostet eine Eintrittskarte?',
     einheit: 'Euro',
+    gesucht: 'Preis einer Eintrittskarte in Euro',
+    zusatz: 'die Buchungsgebühr',
+    gesamt: 'Gesamtpreis',
+    anzahlWort: 'Eintrittskarten',
+    abzug: 'die Buchungsgebühr',
     antwort: (x) => `Antwort: Eine Eintrittskarte kostet ${x} €; der Wert ist positiv und passt zum Sachverhalt.`,
   },
   {
@@ -652,6 +665,11 @@ const SACH_KONTEXTE: readonly SachKontext[] = [
       `Eine leere Kiste wiegt ${b} kg. Gefüllt mit ${n} gleich schweren Teilen wiegt die Kiste insgesamt ${c} kg.`,
     frage: 'Wie viel kg wiegt ein Teil?',
     einheit: 'kg',
+    gesucht: 'Gewicht eines Teils in kg',
+    zusatz: 'das Gewicht der leeren Kiste',
+    gesamt: 'Gesamtgewicht',
+    anzahlWort: 'Teile',
+    abzug: 'das Gewicht der leeren Kiste',
     antwort: (x) => `Antwort: Ein Teil wiegt ${x} kg; der Wert ist positiv und passt zum Sachverhalt.`,
   },
   {
@@ -660,6 +678,11 @@ const SACH_KONTEXTE: readonly SachKontext[] = [
       `Ein Fass enthält ${c} l Wasser. Daraus werden ${n} Eimer vollständig gefüllt; alle Eimer sind gleich groß. Danach bleiben ${b} l im Fass übrig.`,
     frage: 'Wie viel Liter fasst ein Eimer?',
     einheit: 'l',
+    gesucht: 'Inhalt eines Eimers in l',
+    zusatz: 'die im Fass verbleibende Wassermenge',
+    gesamt: 'Wassermenge im Fass zu Beginn',
+    anzahlWort: 'Eimer',
+    abzug: 'die im Fass verbleibende Wassermenge',
     antwort: (x) => `Antwort: Ein Eimer fasst ${x} l; der Wert ist positiv und passt zum Sachverhalt.`,
   },
 ];
@@ -694,17 +717,17 @@ function sachaufgabe(rand: RandomSource): Alg3Draft {
     answerType: 'number',
     requiredForm: 'integer',
     hint1: {
-      text: 'Stelle eine Gleichung der Form „Anzahl · gesuchter Wert + Zusatz = Gesamt“ auf und rechne dann rückwärts (letzte Operation zuerst umkehren).',
+      text: `Stelle eine Gleichung der Form „Anzahl · ${kontext.gesucht.replace(/ in (Euro|kg|l)$/, '')} + ${kontext.zusatz.replace(/^(die|das) /, '')} = ${kontext.gesamt}“ auf und rechne dann rückwärts (letzte Operation zuerst umkehren).`,
       formula: null,
     },
     hint2: {
-      text: `Ziehe zuerst ${b} ab und dividiere danach durch ${n}. Prüfe den gefundenen Wert im Sachzusammenhang.`,
+      text: `Ziehe zuerst ${kontext.abzug} (${b} ${kontext.einheit === 'Euro' ? '€' : kontext.einheit}) ab und dividiere danach durch ${n}. Prüfe den gefundenen Wert im Sachzusammenhang.`,
       formula: null,
     },
     solution: [
-      { text: `Gleichung aufstellen (x = gesuchter Betrag in ${kontext.einheit}):`, formula: `${n} \\cdot x + ${b} = ${c}` },
-      { text: 'Rückwärtsrechnen, die Gebühr/das Zusatzgewicht zuerst abziehen:', formula: `${c} - ${b} = ${c - b}` },
-      { text: 'Danach durch die Anzahl teilen:', formula: `${c - b} : ${n} = ${x}` },
+      { text: `Gleichung aufstellen (x = ${kontext.gesucht}):`, formula: `${n} \\cdot x + ${b} = ${c}` },
+      { text: `Rückwärtsrechnen, zuerst ${kontext.abzug} abziehen:`, formula: `${c} - ${b} = ${c - b}` },
+      { text: `Danach durch die Anzahl der ${kontext.anzahlWort} teilen:`, formula: `${c - b} : ${n} = ${x}` },
       { text: 'Probe an der ursprünglichen Gleichung:', formula: `${n} \\cdot ${x} + ${b} = ${c}` },
       { text: `${x} ${ELEMENT} G (G = ${Q_ZEICHEN}); die Lösungsmenge lautet:`, formula: loesungsmengeKatex(loesung) },
       { text: kontext.antwort(x, kontext.einheit), formula: null },
