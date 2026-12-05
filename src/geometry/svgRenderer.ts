@@ -412,6 +412,7 @@ function renderEbene(figur: EbeneFigur, id: string): RenderErgebnis {
   const unten: string[] = [];
   const oben: string[] = [];
   const defs: string[] = [];
+  let rasterSvg: string | null = null;
   for (const fl of figur.flaechen) {
     const ps = flaechenPunkte(figur, fl).map((p) => abb.an(p));
     belegung.umriss(ps);
@@ -440,14 +441,28 @@ function renderEbene(figur: EbeneFigur, id: string): RenderErgebnis {
       const b = abb.an([x1, y]);
       linien.push(`M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}`);
     }
-    const umriss = aussen.map((fl) => pfad(flaechenPunkte(figur, fl).map((p) => abb.an(p)))).join(' ');
-    defs.push(`<clipPath id="${id}-raster"><path d="${umriss}"/></clipPath>`);
-    unten.push(`<path d="${linien.join('')}" fill="none" stroke="${FARBEN.raster}" stroke-width="1" clip-path="url(#${id}-raster)" data-art="raster"/>`);
+    // Raster nur innerhalb der Figur und ohne Aussparungen (even-odd); gezeichnet wird es erst
+    // nach den deckenden Flächenfüllungen, sonst würde es übermalt.
+    const umriss = [...aussen, ...figur.flaechen.filter((fl) => fl.rolle === 'aussparung')]
+      .map((fl) => pfad(flaechenPunkte(figur, fl).map((p) => abb.an(p))))
+      .join(' ');
+    defs.push(`<clipPath id="${id}-raster"><path d="${umriss}" clip-rule="evenodd"/></clipPath>`);
+    rasterSvg = `<path d="${linien.join('')}" fill="none" stroke="${FARBEN.raster}" stroke-width="1" clip-path="url(#${id}-raster)" data-art="raster"/>`;
   }
 
   // Flächen
   let teilIndex = 0;
-  for (const fl of figur.flaechen) {
+  // Reihenfolge: Füllungen, Raster, Aussparungen (decken das Raster ab), danach Ränder und Hilfslinien.
+  const reihenfolge = [
+    ...figur.flaechen.filter((x) => x.rolle !== 'aussparung'),
+    ...figur.flaechen.filter((x) => x.rolle === 'aussparung'),
+  ];
+  let rasterGesetzt = false;
+  for (const fl of reihenfolge) {
+    if (fl.rolle === 'aussparung' && !rasterGesetzt && rasterSvg !== null) {
+      unten.push(rasterSvg);
+      rasterGesetzt = true;
+    }
     const ps = flaechenPunkte(figur, fl).map((p) => abb.an(p));
     if (fl.rolle === 'figur') {
       unten.push(`<path d="${pfad(ps)}" fill="${FARBEN.flaeche}" stroke="${FARBEN.linie}" stroke-width="2.6" stroke-linejoin="round" data-art="begrenzung"/>`);
@@ -462,6 +477,9 @@ function renderEbene(figur: EbeneFigur, id: string): RenderErgebnis {
         `<pattern id="${id}-schraffur" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${FARBEN.aussparung}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${FARBEN.hilfslinie}" stroke-width="1.6"/></pattern>`,
       );
     }
+  }
+  if (rasterSvg !== null && !rasterGesetzt) {
+    unten.push(rasterSvg);
   }
   // Rand der Gesamtfigur oben (nach den Teilflächen) erneut zeichnen, damit er nicht überdeckt wird.
   for (const fl of aussen) {

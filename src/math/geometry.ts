@@ -64,6 +64,18 @@ function segmentsCross(p1: Vec, p2: Vec, p3: Vec, p4: Vec): boolean {
     ((d3 > GEO_EPS && d4 < -GEO_EPS) || (d3 < -GEO_EPS && d4 > GEO_EPS));
 }
 
+function aufStrecke(a: Vec, b: Vec, p: Vec): boolean {
+  return Math.abs(cross(a, b, p)) < GEO_EPS &&
+    Math.min(a[0], b[0]) - GEO_EPS <= p[0] && p[0] <= Math.max(a[0], b[0]) + GEO_EPS &&
+    Math.min(a[1], b[1]) - GEO_EPS <= p[1] && p[1] <= Math.max(a[1], b[1]) + GEO_EPS;
+}
+
+/** Zwei Strecken haben mindestens einen gemeinsamen Punkt (Überschneidung, Berührung, Überlappung). */
+function segmentsTouch(p1: Vec, p2: Vec, p3: Vec, p4: Vec): boolean {
+  return segmentsCross(p1, p2, p3, p4) || aufStrecke(p3, p4, p1) || aufStrecke(p3, p4, p2) ||
+    aufStrecke(p1, p2, p3) || aufStrecke(p1, p2, p4);
+}
+
 /** Punkt strikt im Inneren eines einfachen Polygons (Strahlverfahren; Randpunkte gelten als nicht innen). */
 export function pointInsidePolygon(p: Vec, poly: readonly Vec[]): boolean {
   let inside = false;
@@ -99,7 +111,8 @@ export function isSimplePolygon(points: readonly Vec[]): boolean {
       if (i === 0 && j === n - 1) {
         continue;
       }
-      if (segmentsCross(points[i] as Vec, points[(i + 1) % n] as Vec, points[j] as Vec, points[(j + 1) % n] as Vec)) {
+      // Nicht benachbarte Ränder dürfen sich weder kreuzen noch berühren.
+      if (segmentsTouch(points[i] as Vec, points[(i + 1) % n] as Vec, points[j] as Vec, points[(j + 1) % n] as Vec)) {
         return false;
       }
     }
@@ -272,6 +285,26 @@ export function massInKoordinatenEinheit(figur: EbeneFigur, mass: GeoMass): numb
 }
 
 /**
+ * Geschlossene Aussparung vollständig im Inneren der Außenfigur: Ecken und Kantenmitten strikt
+ * innen, kein gemeinsamer Punkt von Aussparungs- und Außenrand, keine Außenecke in der Aussparung
+ * (gilt auch für konkave Außenfiguren).
+ */
+function aussparungImInneren(loch: readonly Vec[], aussen: readonly Vec[]): boolean {
+  const kanten = <T,>(pts: readonly Vec[], fn: (a: Vec, b: Vec) => T): T[] =>
+    pts.map((a, i) => fn(a, pts[(i + 1) % pts.length] as Vec));
+  if (!loch.every((p) => pointInsidePolygon(p, aussen))) {
+    return false;
+  }
+  if (!kanten(loch, (a, b) => pointInsidePolygon([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], aussen)).every(Boolean)) {
+    return false;
+  }
+  if (aussen.some((p) => pointInsidePolygon(p, loch))) {
+    return false;
+  }
+  return !kanten(loch, (a, b) => kanten(aussen, (c, d) => segmentsTouch(a, b, c, d)).some(Boolean)).some(Boolean);
+}
+
+/**
  * Plausibilitätsprüfung einer ebenen Figur. Gibt eine Liste von Fehlern zurück (leer = gültig):
  * eindeutige Punktnamen, endliche Koordinaten, einfache Polygone gegen den Uhrzeigersinn,
  * Aussparungen im Inneren, Maße passend zu den Punktabständen, rechte Winkel tatsächlich
@@ -318,7 +351,7 @@ export function pruefeEbeneFigur(figur: EbeneFigur): string[] {
   if (aussen && aussen.punkte.every(hat)) {
     const rand = flaechenPunkte(figur, aussen);
     for (const f of figur.flaechen.filter((g) => g.rolle === 'aussparung' && g.punkte.every(hat))) {
-      if (!flaechenPunkte(figur, f).every((p) => pointInsidePolygon(p, rand))) {
+      if (!aussparungImInneren(flaechenPunkte(figur, f), rand)) {
         fehler.push('Aussparung liegt nicht vollständig im Inneren der Figur');
       }
     }
@@ -581,6 +614,7 @@ export function pruefeNetz(figur: EbeneFigur): string[] {
   if (netz.koerper === 'quader' && istWuerfel) {
     fehler.push('Quadernetz faltet zu einem Würfel');
   }
+  const achsen = new Map<number, number>();
   for (let i = 0; i < 6; i++) {
     const r = rechtecke[i] as Rechteck;
     const seiten = [r.x1 - r.x0, r.y1 - r.y0].sort((x, y) => x - y);
@@ -597,6 +631,60 @@ export function pruefeNetz(figur: EbeneFigur): string[] {
     const andere = [0, 1, 2].filter((ax) => ax !== festeAchse).map((ax) => abmessungen[ax] as number).sort((x, y) => x - y);
     if (!gleich(andere[0] as number, seiten[0] as number) || !gleich(andere[1] as number, seiten[1] as number)) {
       fehler.push('Netzfläche passt nicht zu den Kantenlängen des gefalteten Körpers');
+    }
+    achsen.set(i, festeAchse);
+  }
+  fehler.push(...pruefeNetzZuordnung(figur, netz, achsen, abmessungen));
+  return fehler;
+}
+
+/**
+ * Prüft die Zuordnung ab/ac/bc gegen die gefaltete Lage: Gegenüberliegende Flächen (gleiche
+ * Normalenachse) tragen dieselbe Zuordnung, beim Quader kommen ab, ac und bc je auf genau einer
+ * Achse vor (je zweimal), beim Würfel gilt überall ab. Der Buchstabe, der in der Zuordnung fehlt,
+ * benennt die Normalenachse; deren Abmessung muss zur Maßangabe dieses Buchstabens passen.
+ * Bei gleichen Kantenlängen sind mehrere Buchstabenzuordnungen geometrisch gleichwertig und gültig.
+ */
+function pruefeNetzZuordnung(
+  figur: EbeneFigur,
+  netz: GeoNetz,
+  achsen: ReadonlyMap<number, number>,
+  abmessungen: readonly number[],
+): string[] {
+  const fehler: string[] = [];
+  const nachAchse = new Map<number, string[]>();
+  for (const [i, ax] of achsen) {
+    const z = netz.zuordnung[i];
+    if (z !== undefined) {
+      nachAchse.set(ax, [...(nachAchse.get(ax) ?? []), z]);
+    }
+  }
+  if (nachAchse.size !== 3 || [...nachAchse.values()].some((l) => l.length !== 2 || l[0] !== l[1])) {
+    return ['Gegenüberliegende Netzflächen haben unterschiedliche Zuordnungen'];
+  }
+  const labels = [...nachAchse.values()].map((l) => l[0] as string);
+  const wertVon = (b: string): number | null => {
+    const m = figur.masse.find((x) => x.bezeichner === b);
+    return m ? massInKoordinatenEinheit(figur, m) : null;
+  };
+  if (netz.koerper === 'wuerfel') {
+    if (labels.some((l) => l !== 'ab')) {
+      fehler.push('Würfelnetz: alle Flächen müssen ab zugeordnet sein');
+    }
+    const a = wertVon('a');
+    if (a !== null && abmessungen.some((d) => Math.abs(d - a) > GEO_EPS)) {
+      fehler.push('Würfelnetz: Kantenlänge a passt nicht zur gefalteten Abmessung');
+    }
+    return fehler;
+  }
+  if (new Set(labels).size !== 3) {
+    return ['Quadernetz: ab, ac und bc müssen je genau auf einem gegenüberliegenden Flächenpaar stehen'];
+  }
+  for (const [ax, [l]] of nachAchse) {
+    const buchstabe = ['a', 'b', 'c'].find((b) => !(l as string).includes(b)) as string;
+    const w = wertVon(buchstabe);
+    if (w !== null && Math.abs((abmessungen[ax] as number) - w) > GEO_EPS) {
+      fehler.push(`Netzzuordnung ${l} passt nicht zur Abmessung ${buchstabe} des gefalteten Körpers`);
     }
   }
   return fehler;

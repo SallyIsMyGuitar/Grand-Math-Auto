@@ -257,7 +257,7 @@ function lForm(rand: RandomSource, mitHilfslinie: boolean): GeoDraft {
     params: { aufgabe: mitHilfslinie ? 'l-form-zerlegt' : 'l-form-umfang', breite: W, hoehe: H, ausschnittBreite: w, ausschnittHoehe: h, drehung: dreh, einheit: 'cm', ziel: 'cm' },
     prompt: mitHilfslinie
       ? 'Die abgebildete Figur ist aus zwei Rechtecken zusammengesetzt. Die gestrichelte Linie ist nur eine Hilfslinie. Berechne den Umfang der Figur. Gib das Ergebnis in Zentimetern (cm) an.'
-      : 'Alle Winkel der abgebildeten Figur sind rechte Winkel. Berechne den Umfang der Figur. Gib das Ergebnis in Zentimetern (cm) an.',
+      : 'Alle benachbarten Seiten der abgebildeten Figur stehen senkrecht aufeinander. Berechne den Umfang der Figur. Gib das Ergebnis in Zentimetern (cm) an.',
     promptFormula: null,
     figure: b.build(),
     ergebnis: R(summe),

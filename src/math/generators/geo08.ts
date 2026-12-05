@@ -101,7 +101,7 @@ function haus(art: Aufsatz, rand: RandomSource): GeoDraft {
     ergebnis: gesamt.v,
     hint1: { text: HINWEIS_ZERLEGEN, formula: null },
     hint2: {
-      text: `Die erste Teilfläche ist ein Rechteck. Die zweite Teilfläche ist ${art === 'dreieck' ? 'ein Dreieck: Grundseite ist die Breite des Rechtecks' : 'ein Trapez: Die parallelen Seiten sind die Breite des Rechtecks und die obere Seite'}.`,
+      text: `Die erste Teilfläche ist ein Rechteck. Die zweite Teilfläche ist ${art === 'dreieck' ? 'ein Dreieck: Seine Grundseite ist die Strecke DC, die gemeinsame Seite mit dem Rechteck' : 'ein Trapez: Seine parallelen Seiten sind die Strecke DC (gemeinsame Seite mit dem Rechteck) und die Strecke FE'}.`,
       formula: null,
     },
     solution: [
@@ -142,7 +142,7 @@ function rechteckParallelogramm(rand: RandomSource): GeoDraft {
     figure: figur,
     ergebnis: gesamt.v,
     hint1: { text: HINWEIS_ZERLEGEN, formula: null },
-    hint2: { text: 'Die zweite Teilfläche ist ein Parallelogramm. Seine Grundseite ist die gemeinsame senkrechte Seite mit dem Rechteck, die zugehörige Höhe steht waagerecht dazu.', formula: null },
+    hint2: { text: 'Die Teilfläche A₂ ist ein Parallelogramm. Seine Grundseite ist die Strecke BC, die gemeinsame Seite mit dem Rechteck A₁. Die zugehörige Höhe steht senkrecht auf BC und ist angegeben.', formula: null },
     solution: [
       teil(1, 'Flächeninhalt des Rechtecks:', `${qk(W)} \\cdot ${qk(H1)}`, a1),
       teil(2, 'Flächeninhalt des Parallelogramms (Grundseite und zugehörige Höhe):', `${qk(H1)} \\cdot ${qk(U)}`, a2),
@@ -189,7 +189,7 @@ function parallelogrammDreieck(rand: RandomSource): GeoDraft {
     figure: figur,
     ergebnis: gesamt.v,
     hint1: { text: HINWEIS_ZERLEGEN, formula: null },
-    hint2: { text: 'Die obere Seite des Parallelogramms ist genauso lang wie die Grundseite. Sie ist zugleich die Grundseite des Dreiecks.', formula: null },
+    hint2: { text: 'Die Seite DC des Parallelogramms A₁ ist genauso lang wie die Grundseite AB. Sie ist zugleich die Grundseite des Dreiecks A₂.', formula: null },
     solution: [
       teil(1, 'Flächeninhalt des Parallelogramms:', `${qk(G)} \\cdot ${qk(H)}`, a1),
       teil(2, 'Flächeninhalt des Dreiecks (Grundseite gleich lang wie die Grundseite des Parallelogramms):', `${HALB_KATEX} \\cdot ${qk(G)} \\cdot ${qk(H2)}`, a2),
@@ -282,11 +282,11 @@ function dreiTeilfiguren(rand: RandomSource): GeoDraft {
     figure: figur,
     ergebnis: gesamt.v,
     hint1: { text: HINWEIS_ZERLEGEN, formula: null },
-    hint2: { text: 'Alle drei Teilfiguren haben dieselbe Höhe. Bei den beiden Dreiecken ist jeweils die waagerechte Seite die Grundseite.', formula: null },
+    hint2: { text: 'Alle drei Teilfiguren haben dieselbe Höhe. Bei den beiden Dreiecken A₁ und A₃ liegen die Grundseiten AE und FB auf der Strecke AB; die Höhe steht senkrecht dazu.', formula: null },
     solution: [
-      teil(1, 'Flächeninhalt des linken Dreiecks:', `${HALB_KATEX} \\cdot ${qk(U1)} \\cdot ${qk(H)}`, a1),
+      teil(1, 'Flächeninhalt des Dreiecks A₁ (Grundseite AE):', `${HALB_KATEX} \\cdot ${qk(U1)} \\cdot ${qk(H)}`, a1),
       teil(2, 'Flächeninhalt des Rechtecks:', `${qk(W)} \\cdot ${qk(H)}`, a2),
-      teil(3, 'Flächeninhalt des rechten Dreiecks:', `${HALB_KATEX} \\cdot ${qk(U2)} \\cdot ${qk(H)}`, a3),
+      teil(3, 'Flächeninhalt des Dreiecks A₃ (Grundseite FB):', `${HALB_KATEX} \\cdot ${qk(U2)} \\cdot ${qk(H)}`, a3),
       { text: 'Teilflächen addieren:', formula: `A = ${qk(a1)} + ${qk(a2)} + ${qk(a3)} = ${qk(gesamt)}` },
       gesamtSatz(`Der Flächeninhalt der Figur beträgt ${zt(gesamt.v)} cm².`),
     ],

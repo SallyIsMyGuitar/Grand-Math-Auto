@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.1-prototype – 2026-12-05 – P2.2.3.1: Geometriekorrekturen nach unabhängigem Review (PR #7, Review 6199370225)
+Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich die Befunde K01–K06; Rechenwerte, Generatorfamilien und Architektur unverändert. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
+- **K01:** „Alle Winkel … sind rechte Winkel“ (L-Figuren, Ergänzung, Grundstück) ersetzt durch „Alle benachbarten Seiten (der abgebildeten Figur) stehen senkrecht aufeinander.“ (`geo01.ts`, `geo03.ts`); L-Figuren tragen keine Markierung am 270°-Winkel.
+- **K02:** Renderer zeichnet das Einheitsraster nach den Flächenfüllungen und vor Aussparungen und Rändern; Zuschnitt auf die Figur ohne Aussparungen (even-odd).
+- **K03:** `pruefeNetz` prüft die Zuordnung ab/ac/bc gegen die gefaltete Lage (gegenüberliegende Flächen gleich, je Zuordnung genau ein Flächenpaar, Abmessung der Normalenachse passt zur Maßangabe); gleichwertige Zuordnungen bei a = b oder b = c und Würfel bleiben gültig.
+- **K04:** Richtungsangaben (links/rechts/oben/unten/waagerecht) in `geo08.ts` und `geo03.ts` durch Streckenbezeichnungen und Teilflächen A₁–A₃ ersetzt.
+- **K05:** Testprüfung `pruefeSvg` leitet den Bogenmittelpunkt aus dem Sweep-Flag ab und verlangt, dass er auf der Figur liegt und die Bogenenden auf den Schenkeln liegen; umgekehrte Bogenrichtung wird erkannt. Produktionsdarstellung unverändert.
+- **K06:** `isSimplePolygon` erkennt Berührungen nicht benachbarter Ränder; Aussparungen: Kantenmitten innen, keine gemeinsamen Punkte mit dem Außenrand, keine Außenecke in der Aussparung.
+- **K07:** `tests/unit/geo-review-regression.test.ts` (20 Tests, 494 insgesamt); Abnahmebericht neu erzeugt (27 Beispiele + 15 Spezialbeispiele, darunter die Review-Seeds).
+
 ## 0.6.0-prototype – 2026-12-05 – P2.2.3: Neun Generatorfamilien zu Geometrie mit SVG-Abbildungen (Jahrgangsstufen 5 und 6)
 Neues Entwicklungspaket auf der Basisengine (Ausgang `5bf70a4`, 0.5.2-prototype). Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Hoch. **Lokal geprüft – nicht unabhängig geprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik, Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; bestehende Generatoren unverändert.
 - **Neun Familien (je drei Stufen, Profil „alle“):** M05-GEO-01 Umfang, M05-GEO-02 Rechteck/Quadrat, M05-GEO-03 zusammengesetzte Figuren und Flächeneinheiten (Thema `RS-M5-LB5`); M06-GEO-01 Dreieck, M06-GEO-02 Parallelogramm, M06-GEO-03 Trapez, M06-GEO-04 Drachenviereck und Raute, M06-GEO-05 zusammengesetzte Flächen, M06-GEO-06 Oberfläche von Würfel und Quader (Thema `RS-M6-LB3`).

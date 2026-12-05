@@ -41,6 +41,8 @@ interface Spezial {
   readonly variante: string;
   /** Optionale zusätzliche Bedingung an die Aufgabe. */
   readonly bedingung?: (t: MathTask) => boolean;
+  /** Fester Seed (Review-Regressionsexemplare); die Variante wird dann nur geprüft. */
+  readonly festerSeed?: string;
 }
 
 export const SPEZIALBEISPIELE: readonly Spezial[] = [
@@ -55,6 +57,10 @@ export const SPEZIALBEISPIELE: readonly Spezial[] = [
   { name: 'quader-schraegbild', beschreibung: 'Schrägbild eines Quaders (verdeckte Kanten gestrichelt)', generatorId: 'M06-GEO-06', level: 1, variante: 'quader-schraegbild' },
   { name: 'wuerfelnetz', beschreibung: 'Würfelnetz', generatorId: 'M06-GEO-06', level: 2, variante: 'netz-wuerfel' },
   { name: 'quadernetz', beschreibung: 'Quadernetz', generatorId: 'M06-GEO-06', level: 2, variante: 'netz-quader' },
+  { name: 'review-l-figur', beschreibung: 'Review P2.2.3.1 (K01): L-Figur, Umfang – „Alle benachbarten Seiten … senkrecht“', generatorId: 'M05-GEO-01', level: 3, variante: 'l-form-umfang', festerSeed: 'review-0' },
+  { name: 'review-raster', beschreibung: 'Review P2.2.3.1 (K02): sichtbares Einheitsflächenraster', generatorId: 'M05-GEO-03', level: 1, variante: 'quadrate-zaehlen', festerSeed: 'review-0' },
+  { name: 'review-drehung', beschreibung: 'Review P2.2.3.1 (K04): gedrehte zusammengesetzte Figur mit Teilflächen A₁, A₂, A₃', generatorId: 'M06-GEO-05', level: 3, variante: 'drei-teilfiguren', festerSeed: 'review-3' },
+  { name: 'review-quadernetz', beschreibung: 'Review P2.2.3.1 (K03): Quadernetz mit geprüfter Flächenzuordnung', generatorId: 'M06-GEO-06', level: 2, variante: 'netz-quader', festerSeed: 'review-2' },
 ];
 
 export function beispielSeed(generatorId: string, level: number): string {
@@ -63,6 +69,12 @@ export function beispielSeed(generatorId: string, level: number): string {
 
 /** Erster Seed `spezial-<name>-<i>`, dessen Aufgabe die gewünschte Variante hat. */
 export function spezialSeed(s: Spezial): string {
+  if (s.festerSeed !== undefined) {
+    if (generateTask(s.generatorId, s.level, s.festerSeed).variant !== s.variante) {
+      throw new Error(`Fester Seed ${s.festerSeed} liefert nicht die Variante ${s.variante}`);
+    }
+    return s.festerSeed;
+  }
   for (let i = 0; i < 5000; i++) {
     const seed = `spezial-${s.name}-${i}`;
     const t = generateTask(s.generatorId, s.level, seed);

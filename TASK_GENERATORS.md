@@ -140,7 +140,7 @@ Vier verbindliche Qualitätskriterien für alle künftigen Sachaufgabengenerator
 - **Hinweise verraten keine Antwort:** GRO-01-Hinweis 2 listet die Antwortoptionen nicht auf (die richtige Antwort stand dort stets an erster Stelle, unabhängig von der gemischten Anzeigereihenfolge). Hinweise führen nur mit Vergleichsgrößen und Denkstrategien zur Lösung.
 - **Einheitenkorrekte Gleichungen auch in Hinweisen:** Umrechnungen in Hinweistexten führen die Einheit mit, z. B. `350 m = (350 : 1000) km = 0,35 km`; eine Maßzahlrechnung (`350 : 1000 = 0,35`) wird nie einer Größe gleichgesetzt. Siehe MATH_STYLE_GUIDE.md.
 
-## Status P2.2.3 (05.12.2026, 0.6.0-prototype): neun Familien zu Geometrie mit SVG-Abbildungen
+## Status P2.2.3 (05.12.2026, 0.6.0-prototype; korrigiert in 0.6.1-prototype, P2.2.3.1): neun Familien zu Geometrie mit SVG-Abbildungen
 Implementiert und automatisch geprüft (27 000 Instanzen, unabhängige Referenz aus der Abbildung), **zur unabhängigen technischen Prüfung (GPT-6.2 Sol / Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Profil „alle“, Taschenrechner „Ohne Taschenrechner“, je drei Stufen. Beispielvorschau: `docs/abnahme/P2.2.3-geometrie-vorschau.html` (27 Beispielaufgaben mit Seed `beispiel-<ID>-L<n>` und 11 Spezialbeispiele `spezial-<name>-<i>`).
 
 | Generator-ID | Themen-ID | Jg. | Familie | Varianten (Stufe 1 / 2 / 3) |

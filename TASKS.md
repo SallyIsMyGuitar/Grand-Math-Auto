@@ -276,3 +276,6 @@ Missionsintegration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
 | Tests | 474 Unit-Tests (57 neu), 27 000 Generatorinstanzen, 12 Gegenproben | bestanden (siehe TESTING.md) |
 | Quellenprüfung | Fachlehrpläne, Grundlegende Inhalte, Zeichenkatalog | **nicht durchgeführt** (Quellen nicht erreichbar, siehe CURRICULUM_SOURCES.md, O14) |
 | Offen | GitHub-CI für den PR-Head, unabhängige Prüfung (GPT-6.2 Sol / Codex), fachliche Abnahme durch den Game Director anhand der Vorschau, Einbindung der Abbildungen in das Aufgabenoverlay (P2.3), Prüfung in WebKit/auf dem iPad | offen |
+
+### P2.2.3.1 – Geometriekorrekturen nach Review (05.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.6.1-prototype)
+Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkelaussage, Rasterreihenfolge, Netzflächenzuordnung, orientierungsunabhängige Texte, Winkelbogen-Test, Polygonprüfung). 20 neue Regressionstests mit Gegenproben (494 Unit-Tests), Abnahmevorschau neu erzeugt. Status: lokal geprüft; unabhängige Nachprüfung, GitHub-CI und fachliche Abnahme offen; **nicht freigegeben**. Quellenstatus O14 unverändert offen.

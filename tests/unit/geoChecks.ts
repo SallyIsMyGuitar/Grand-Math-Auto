@@ -281,26 +281,62 @@ export function pruefeSvg(r: RenderErgebnis, figur: EbeneFigur | SchraegbildFigu
   const boegen = [...svg.matchAll(/<path d="M([-\d.]+) ([-\d.]+) A([-\d.]+) ([-\d.]+) 0 0 ([01]) ([-\d.]+) ([-\d.]+)"[^>]*data-art="rechter-winkel"/g)];
   const punkte = [...svg.matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="[-\d.]+"[^>]*data-art="rechter-winkel-punkt"/g)];
   if (boegen.length !== erwartet || punkte.length !== erwartet) fehler.push(`Winkelmarken: ${boegen.length} Bögen, ${punkte.length} Punkte, erwartet ${erwartet}`);
+  // Gezeichnete Linien und deren Punkte (ohne die Winkelmarken selbst): Scheitel liegt auf einer Linie, Schenkel führen zu Punkten.
+  const ecken: V[] = [];
+  const linien: [V, V][] = [];
+  for (const m of svg.matchAll(/<path d="([^"]+)"[^>]*data-art="(?!rechter-winkel)[^"]*"/g)) {
+    const d = m[1] as string;
+    const zahlen = [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((z) => Number(z[0]));
+    const pts: V[] = [];
+    for (let k = 0; k + 1 < zahlen.length; k += 2) pts.push([zahlen[k] as number, zahlen[k + 1] as number]);
+    ecken.push(...pts);
+    pts.forEach((q, k) => {
+      if (k + 1 < pts.length) linien.push([q, pts[k + 1] as V]);
+      else if (/Z/i.test(d)) linien.push([q, pts[0] as V]);
+    });
+  }
   boegen.forEach((b, i) => {
-    const [x0, y0, r0, , , x1, y1] = b.slice(1).map(Number) as [number, number, number, number, number, number, number];
+    const [x0, y0, r0, , sweep, x1, y1] = b.slice(1).map(Number) as [number, number, number, number, number, number, number];
     const d = punkte[i];
     if (!d) return;
     const [px, py] = [Number(d[1]), Number(d[2])];
-    // Scheitel ist der Punkt, der von beiden Bogenenden den Abstand r0 hat (rechtwinkliges Dreieck): Mitte der Sehne + Sehnenhälfte senkrecht.
     const sehne = Math.hypot(x1 - x0, y1 - y0);
     if (Math.abs(sehne - r0 * Math.SQRT2) > 0.05 * r0) fehler.push('Winkelbogen ist kein 90°-Bogen');
     const mx = (x0 + x1) / 2;
     const my = (y0 + y1) / 2;
-    // Der Punkt liegt auf der Winkelhalbierenden: auf der Geraden durch Sehnenmitte und Scheitel.
     const nx = -(y1 - y0) / sehne;
     const ny = (x1 - x0) / sehne;
+    // Zwei mögliche Mittelpunkte eines Kreisbogens mit Radius r0 durch beide Endpunkte; der SVG-Parameter
+    // sweep (large-arc = 0) legt fest, welcher davon tatsächlich gezeichnet wird: Bei sweep = 1 gilt
+    // kreuz(Anfang − M, Ende − M) > 0 (Bogen im Uhrzeigersinn auf dem Bildschirm, y nach unten).
     const kandidaten: V[] = [[mx + (nx * sehne) / 2, my + (ny * sehne) / 2], [mx - (nx * sehne) / 2, my - (ny * sehne) / 2]];
-    const scheitel = kandidaten.sort((a, c) => Math.hypot(a[0] - px, a[1] - py) - Math.hypot(c[0] - px, c[1] - py))[0] as V;
-    const zumPunkt: V = [px - scheitel[0], py - scheitel[1]];
-    const zuMitte: V = [mx - scheitel[0], my - scheitel[1]];
+    const wirksam = kandidaten.find((c) => ((x0 - c[0]) * (y1 - c[1]) - (y0 - c[1]) * (x1 - c[0]) > 0) === (sweep === 1)) as V;
+    // Der Scheitel ist der Eckpunkt der Figur, an dem beide Bogenenden auf Schenkeln liegen; die Sweep-Richtung
+    // muss genau diesen Punkt als Bogenmittelpunkt ergeben (sonst wölbt sich der Bogen aus dem Winkel heraus).
+    const nah = (u: V, v: V): boolean => Math.hypot(u[0] - v[0], u[1] - v[1]) < 0.05 * Math.max(1, r0);
+    const aufLinie = linien.some(([u, v]) => {
+      const len = Math.hypot(v[0] - u[0], v[1] - u[1]);
+      const t = ((wirksam[0] - u[0]) * (v[0] - u[0]) + (wirksam[1] - u[1]) * (v[1] - u[1])) / (len * len);
+      return len > 0 && t > -0.01 && t < 1.01 && Math.hypot(u[0] + t * (v[0] - u[0]) - wirksam[0], u[1] + t * (v[1] - u[1]) - wirksam[1]) < 0.05 * Math.max(1, r0);
+    });
+    if (!aufLinie) fehler.push('Winkelbogen: Mittelpunkt (aus Sweep-Richtung) liegt nicht auf der Figur – Bogenrichtung falsch');
+    const aufSchenkel = (q: V): boolean => ecken.some((e) => {
+      if (nah(e, wirksam)) return false;
+      const ex = e[0] - wirksam[0];
+      const ey = e[1] - wirksam[1];
+      const qx = q[0] - wirksam[0];
+      const qy = q[1] - wirksam[1];
+      return Math.abs(ex * qy - ey * qx) < 0.02 * Math.hypot(ex, ey) * Math.hypot(qx, qy) && ex * qx + ey * qy > 0;
+    });
+    if (!aufSchenkel([x0, y0]) || !aufSchenkel([x1, y1])) fehler.push('Winkelbogen verläuft nicht zwischen den tatsächlichen Winkelschenkeln');
+    const zumPunkt: V = [px - wirksam[0], py - wirksam[1]];
+    const zuMitte: V = [mx - wirksam[0], my - wirksam[1]];
     const kreuz = zumPunkt[0] * zuMitte[1] - zumPunkt[1] * zuMitte[0];
     const abstandPunkt = Math.hypot(zumPunkt[0], zumPunkt[1]);
-    if (Math.abs(kreuz) > 0.02 * abstandPunkt * Math.hypot(zuMitte[0], zuMitte[1])) fehler.push('Punkt liegt nicht auf der Winkelhalbierenden');
+    // Punkt auf der Winkelhalbierenden innerhalb des Winkelbereichs (gleiche Seite wie die Sehnenmitte)
+    if (Math.abs(kreuz) > 0.02 * abstandPunkt * Math.hypot(zuMitte[0], zuMitte[1]) || zumPunkt[0] * zuMitte[0] + zumPunkt[1] * zuMitte[1] <= 0) {
+      fehler.push('Punkt liegt nicht auf der Winkelhalbierenden im Winkelbereich');
+    }
     if (abstandPunkt >= r0 * 0.9 || abstandPunkt <= 0.2 * r0) fehler.push('Punkt liegt auf dem Bogen oder am Scheitel');
   });
   // Gesuchte Größen: nur Bezeichnung oder „?“

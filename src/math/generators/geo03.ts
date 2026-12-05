@@ -222,7 +222,7 @@ function lForm(rand: RandomSource): GeoDraft {
   return {
     variant: 'l-form',
     params: { aufgabe: 'l-form', breite: m.W, hoehe: m.H, ausschnittBreite: m.w, ausschnittHoehe: m.h, zerlegung: senkrecht ? 'senkrecht' : 'waagerecht', drehung: dreh, einheit: 'cm', ziel: 'cm²' },
-    prompt: 'Die abgebildete Figur ist aus zwei Rechtecken zusammengesetzt. Alle Winkel sind rechte Winkel. Berechne den Flächeninhalt der Figur. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
+    prompt: 'Die abgebildete Figur ist aus zwei Rechtecken zusammengesetzt. Alle benachbarten Seiten stehen senkrecht aufeinander. Berechne den Flächeninhalt der Figur. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
     promptFormula: null,
     figure: fig,
     ergebnis: R(a),
@@ -238,11 +238,11 @@ function lForm(rand: RandomSource): GeoDraft {
     },
     solution: [
       {
-        text: senkrecht ? 'Fehlende Breite des linken Rechtecks:' : 'Fehlende Höhe des unteren Rechtecks:',
+        text: senkrecht ? 'Fehlende Seitenlänge EF des ersten Teilrechtecks:' : 'Fehlende Seitenlänge BC des ersten Teilrechtecks:',
         formula: senkrecht ? `\\overline{EF} = ${e(m.W)} - ${e(m.w)} = ${e(fehlt1)}` : `\\overline{BC} = ${e(m.H)} - ${e(m.h)} = ${e(fehlt1)}`,
       },
       {
-        text: senkrecht ? 'Fehlende Höhe des rechten Rechtecks:' : 'Fehlende Breite des oberen Rechtecks:',
+        text: senkrecht ? 'Fehlende Seitenlänge BC des zweiten Teilrechtecks:' : 'Fehlende Seitenlänge EF des zweiten Teilrechtecks:',
         formula: senkrecht ? `\\overline{BC} = ${e(m.H)} - ${e(m.h)} = ${e(fehlt2)}` : `\\overline{EF} = ${e(m.W)} - ${e(m.w)} = ${e(fehlt2)}`,
       },
       { text: 'Flächeninhalt des ersten Teilrechtecks:', formula: `A_{1} = ${e(l1)} \\cdot ${e(b1)} = ${c(a1)}` },
@@ -275,7 +275,7 @@ function ergaenzung(rand: RandomSource): GeoDraft {
   return {
     variant: 'ergaenzung',
     params: { aufgabe: 'ergaenzung', breite: m.W, hoehe: m.H, ausschnittBreite: m.w, ausschnittHoehe: m.h, drehung: dreh, einheit: 'cm', ziel: 'cm²' },
-    prompt: 'Die abgebildete Figur entsteht aus einem Rechteck, dem an einer Ecke ein kleineres Rechteck fehlt. Alle Winkel sind rechte Winkel. Berechne den Flächeninhalt der Figur. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
+    prompt: 'Die abgebildete Figur entsteht aus einem Rechteck, dem an einer Ecke ein kleineres Rechteck fehlt. Alle benachbarten Seiten stehen senkrecht aufeinander. Berechne den Flächeninhalt der Figur. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
     promptFormula: null,
     figure: fig,
     ergebnis: R(a),
@@ -361,7 +361,7 @@ function grundstueck(rand: RandomSource): GeoDraft {
   return {
     variant: 'sachaufgabe-grundstueck',
     params: { aufgabe: 'sachaufgabe-grundstueck', breite: m.W, hoehe: m.H, ausschnittBreite: m.w, ausschnittHoehe: m.h, drehung: dreh, einheit: 'm', ziel: 'a' },
-    prompt: 'Das abgebildete Grundstück ist ein Rechteck, dem an einer Ecke ein kleineres Rechteck fehlt. Alle Winkel sind rechte Winkel. Berechne den Flächeninhalt des Grundstücks. Gib das Ergebnis in Ar (a) an.',
+    prompt: 'Das abgebildete Grundstück ist ein Rechteck, dem an einer Ecke ein kleineres Rechteck fehlt. Alle benachbarten Seiten stehen senkrecht aufeinander. Berechne den Flächeninhalt des Grundstücks. Gib das Ergebnis in Ar (a) an.',
     promptFormula: null,
     figure: fig,
     ergebnis: R(ar),
