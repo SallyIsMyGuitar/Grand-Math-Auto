@@ -75,3 +75,9 @@ Für dieses Entwicklungspaket tatsächlich abgerufen und ausgewertet:
 - „Maßstabsgetreue Zeichenaufgaben“ sind Bestandteil des Lehrplans, in diesem Paket aber **zurückgestellt**
   (keine Benutzeroberfläche, keine Messung an einer tatsächlich angezeigten Bildschirmstrecke; DECISIONS.md T65).
 - Die vollständige Quellenextraktion aller Jahrgangsstufen (EDU-01) und der Profilkatalog (EDU-02) bleiben offen.
+
+## Quellen P2.2.3 – Geometrie (05.12.2026): **nicht erneut abgerufen, nicht geprüft**
+Für P2.2.3 war der Abruf der amtlichen Quellen in der Entwicklungssitzung nicht möglich:
+- Fachlehrplan Mathematik 5 und 6 (Realschule), Lernbereiche 5 bzw. 3, die PDFs „Grundlegende Inhalte“ 5 und 6 sowie der Zeichenkatalog RS M 5–10 auf `www.lehrplanplus.bayern.de` lieferten über den Sitzungsproxy HTTP 403 bzw. keine Namensauflösung. Nach einer Freigabe des Hosts in der Umgebung wurden weitere Versuche abgelehnt; es gab keinen anderen Zugang.
+- **Es wurde keine Quellenprüfung durchgeführt.** Die Familien folgen den Inhalts-, Notations- und Darstellungsvorgaben des Entwicklungsauftrags (Game Director) sowie den bereits in P2.2.1 dokumentierten Angaben (Grundlegende Inhalte 5 S. 16, Grundlegende Inhalte 6 S. 14, Fachlehrplan 5 LB 5 und 6 LB 3). Diese Angaben stammen aus P2.2.1 und sind für P2.2.3 nicht erneut bestätigt.
+- **Vor der fachlichen Abnahme** sind abzugleichen (DECISIONS.md O14): Umfang und Inhalte der Lernbereiche, Formelzeichen (u, A, O), Bezeichnung der Höhen (h_a, h_b), Darstellung von Flächeneinheiten (a und ha), Flächenkennzeichnung und Winkelmarkierung gegenüber den amtlichen Dokumenten.

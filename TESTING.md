@@ -391,3 +391,22 @@ Ausgangspunkt `541bce5`. Review `pullrequestreview-6197936882`: nur R01, R02, R0
 | `git diff --check` | sauber |
 
 Gezielte Regressionen (Review 6197936882): GRO-01-Hinweise enthalten keine Optionsliste (insbesondere nicht die richtige Antwort an erster Stelle; Gegenprobe mit dem alten Hinweis von `M05-GRO-01#2#0` schlägt fehl), GRO-02-Sachkontext-Hinweis lautet „350 m = (350 : 1000) km = 0,35 km“ und keine Vorlage setzt eine Maßzahlrechnung einer Größe gleich (Gegenprobe mit „350 m sind 350 : 1000 = 0,35 km“ aus `M05-GRO-02#3#15` wird erkannt), Geldvalidierung über den öffentlichen Validator `validateAnswer` (erwartet 22,50: „22,5“, „22,50“ und „22.5“ correct; „22,51“ und „22,49“ incorrect). Keine neuen Generatorstichproben, Browser-Tests nicht lokal wiederholt; GitHub-CI siehe PR #6.
+
+## P2.2.3 – Geometrie und SVG-Abbildungen (05.12.2026, Version 0.6.0-prototype)
+Ausgangspunkt `5bf70a4`. **Lokal ausgeführt – nicht unabhängig geprüft, nicht fachlich abgenommen.**
+
+| Befehl | Ergebnis |
+|---|---|
+| `npm ci` | erfolgreich |
+| `npm run check` (Typprüfung, Tests, Build, `verify-prod-build`) | erfolgreich: **474/474 Unit-Tests** (16 Dateien), davon **57 neue** (`math-generators-geo.test.ts` 55, `geometry-report.test.ts` 2); Build ohne Testschnittstelle |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | sauber |
+| Build-Trennung | im `dist`-Ordner kommen weder Renderer, Abnahmebericht, Netz-/Schrägbildcode noch Geometrie-Generatoren vor (Suche nach `renderFigure`, `svgRenderer`, `data-art`, `pruefeNetz`, `GEO-01`: je 0 Treffer); kein Modul außerhalb von `src/math` und `src/geometry` importiert diese |
+| `GMA_CHROMIUM=/opt/pw-browsers/chromium node scripts/geometry-visual-check.mjs <Ordner>` | 38 Abbildungen × 3 Fensterbreiten (iPad quer 1180, iPad hoch 820, schmal 390): Text innerhalb des Bildes, keine Überlappung, Schrift ≥ 11 px, keine Skripte – „Keine Auffälligkeiten.“; Screenshots stichprobenartig angesehen |
+
+Inhalt der neuen Tests: Registry (9 Familien, Themen, Profil), 27 Kombinationen × 1 000 Instanzen (Referenz aus der Abbildung, Gleichungsketten, Texthygiene, Figurdaten, SVG, Parser, Determinismus, JSON-Rundlauf, Fingerprint, erwartete Variantenmenge), Formen der Abbildungen (Parallelogramm, Trapez, Drachenviereck, Raute, außen liegende Höhe, Netze und alle 64 Gürtel-Netze je Körper, Schrägbilder), Flächeneinheiten (49 Paare, Grenzfälle, Größenartfehler, bestehende Umrechnungen), strukturierte Zieleinheit, 12 Gegenproben, Aktualität des Abnahmeberichts. Die bestehenden Tests wurden nur für die Registrierung angepasst (`math-generators.test.ts`, `math-generators-gro.test.ts`: Prüfung der ersten zehn Familien statt aller).
+
+**Nicht ausgeführt bzw. nicht möglich:** Playwright-E2E (Chromium, Canvas-Fallback, WebKit) lokal nicht wiederholt (Spielcode unverändert; GitHub-CI siehe PR); visuelle Prüfung nur in Chromium, nicht in WebKit/auf dem iPad; keine Quellenprüfung (CURRICULUM_SOURCES.md); keine unabhängige Prüfung und keine fachliche Abnahme. Neuerzeugung des Abnahmeberichts nach jeder Code- oder Versionsänderung: `GMA_WRITE_REPORT=1 npx vitest run tests/unit/geometry-report.test.ts`.
+
+## P2.2.3.1 – Geometriekorrekturen (05.12.2026, Version 0.6.1-prototype)
+Neue Datei `tests/unit/geo-review-regression.test.ts` (20 Tests) mit den Review-Seeds (`review-0`, `review-2`, `review-3`). Gegenproben: alter Wortlaut (K01/K04), Raster unter der Füllung (K02), Tausch `bc`/`ac` der ersten beiden Netzflächen sowie jede Einzelvertauschung in allen 128 Gürtel-Netzen – Produktionsprüfung **und** unabhängige Referenz (`referenzZuordnung`, ohne `pruefeNetz`) erkennen sie (K03), umgekehrtes Sweep-Flag erzeugter Winkelbögen (K05), berührende bzw. aus der konkaven Figur ragende Aussparungen (K06). Gegen den Code von 0.6.0 laufen 15 der 20 Tests rot; K05 gegen die alte `geoChecks.ts` ebenfalls. Visuelle Prüfung nur der betroffenen Abbildungen (Chromium, 820 px): L-Figur, Raster, gedrehte Figur A₁–A₃ mit rechten Winkeln, Quadernetz. Der Raster-Test sichert die wirksame Zeichenreihenfolge; die Sichtbarkeit wurde zusätzlich im Browser geprüft.

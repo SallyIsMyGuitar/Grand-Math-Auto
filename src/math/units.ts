@@ -11,18 +11,21 @@
 // Hohlmaßes (projektseitig auf hl, l und ml begrenzt, siehe DECISIONS.md).
 
 import type { Rational } from './types';
-import { makeRational, mul } from './rational';
+import { reduceExact } from './rational';
 import { formatDecimalFromRational } from './formatting';
 
 /** Größenarten des Lernbereichs 4. */
 export type QuantityKind = 'geld' | 'masse' | 'laenge' | 'zeit' | 'hohlmass';
+
+/** Alle Größenarten der Einheitentabelle: Lernbereich 4 und – seit P2.2.3 – der Flächeninhalt (M5-LB5, M6-LB3). */
+export type UnitKind = QuantityKind | 'flaeche';
 
 export interface UnitDefinition {
   readonly symbol: string;
   readonly name: string;
   /** Dativ Plural für Sätze wie „in Kilometern“ (keine allgemeine Flexion, nur diese Tabelle). */
   readonly dativ: string;
-  readonly kind: QuantityKind;
+  readonly kind: UnitKind;
   /** Ganzzahliger Faktor bezogen auf die kleinste Einheit der Größenart. */
   readonly factor: number;
 }
@@ -46,13 +49,24 @@ const UNIT_LIST: readonly UnitDefinition[] = [
   { symbol: 'ml', name: 'Milliliter', dativ: 'Millilitern', kind: 'hohlmass', factor: 1 },
   { symbol: 'l', name: 'Liter', dativ: 'Litern', kind: 'hohlmass', factor: 1000 },
   { symbol: 'hl', name: 'Hektoliter', dativ: 'Hektolitern', kind: 'hohlmass', factor: 100_000 },
+  // Flächeninhalt (P2.2.3): Bezugseinheit mm²; benachbarte Einheiten unterscheiden sich um den Faktor 100.
+  // 1 km² = 10^12 mm² ist größer als die Rational-Grenze 10^9; Umrechnungen laufen deshalb über BigInt
+  // (siehe convertQuantity), der Faktor selbst wird nie als Rational gebildet.
+  { symbol: 'mm²', name: 'Quadratmillimeter', dativ: 'Quadratmillimetern', kind: 'flaeche', factor: 1 },
+  { symbol: 'cm²', name: 'Quadratzentimeter', dativ: 'Quadratzentimetern', kind: 'flaeche', factor: 100 },
+  { symbol: 'dm²', name: 'Quadratdezimeter', dativ: 'Quadratdezimetern', kind: 'flaeche', factor: 10_000 },
+  { symbol: 'm²', name: 'Quadratmeter', dativ: 'Quadratmetern', kind: 'flaeche', factor: 1_000_000 },
+  { symbol: 'a', name: 'Ar', dativ: 'Ar', kind: 'flaeche', factor: 100_000_000 },
+  { symbol: 'ha', name: 'Hektar', dativ: 'Hektar', kind: 'flaeche', factor: 10_000_000_000 },
+  { symbol: 'km²', name: 'Quadratkilometer', dativ: 'Quadratkilometern', kind: 'flaeche', factor: 1_000_000_000_000 },
 ];
 
-/** Alle Größenarten in fester Reihenfolge. */
+/** Größenarten des Lernbereichs 4 in fester Reihenfolge (ohne Flächeninhalt; bestehende Generatoren ziehen daraus). */
 export const QUANTITY_KINDS: readonly QuantityKind[] = ['geld', 'masse', 'laenge', 'zeit', 'hohlmass'];
 
 /** Deutsche Bezeichnung einer Größenart (für Aufgabentexte). */
-export const QUANTITY_KIND_NAMES: Readonly<Record<QuantityKind, string>> = {
+export const QUANTITY_KIND_NAMES: Readonly<Record<UnitKind, string>> = {
+  flaeche: 'Flächeninhalt',
   geld: 'Geld',
   masse: 'Masse',
   laenge: 'Länge',
@@ -77,11 +91,11 @@ export function unitInText(symbol: string): string {
 }
 
 /** Alle Einheiten einer Größenart, aufsteigend nach Faktor. */
-export function unitsOf(kind: QuantityKind): readonly UnitDefinition[] {
+export function unitsOf(kind: UnitKind): readonly UnitDefinition[] {
   return UNIT_LIST.filter((u) => u.kind === kind);
 }
 
-export function kindOf(symbol: string): QuantityKind {
+export function kindOf(symbol: string): UnitKind {
   return getUnit(symbol).kind;
 }
 
@@ -114,9 +128,14 @@ export function convertQuantity(value: Rational, fromSymbol: string, toSymbol: s
   if (from.symbol === to.symbol) {
     return value;
   }
-  // Erst den gekürzten Faktorquotienten bilden (z. B. t → kg = 1000), dann multiplizieren:
-  // So entstehen keine unnötig großen Zwischenwerte (2 t → 2000 kg, 6000 kg → 6 t).
-  return mul(value, makeRational(from.factor, to.factor));
+  // Exakte BigInt-Rechnung: value · (from.factor / to.factor), erst NACH der Kürzung gegen die
+  // Rational-Grenzen geprüft. Der Faktor allein darf größer als 10^9 sein (km² → mm²: 10^12),
+  // solange das gekürzte Ergebnis darstellbar ist (1000 mm² = 1/10^9 km²). Nicht darstellbare
+  // Ergebnisse führen zu einem kontrollierten Fehler, nie zu einem gerundeten Wert.
+  return reduceExact(
+    BigInt(value.n) * BigInt(from.factor),
+    BigInt(value.d) * BigInt(to.factor),
+  );
 }
 
 /** Exakte Maßzahl als deutscher Dezimaltext; nicht endliche Dezimalzahlen werfen einen Fehler. */
@@ -136,8 +155,14 @@ export function quantityText(value: Rational, unitSymbol: string): string {
 
 /** KaTeX-Darstellung einer Größenangabe, z. B. „2{,}5\ \text{kg}“. */
 export function quantityKatex(value: Rational, unitSymbol: string): string {
+  return `${maszzahlKatex(value)}\\ ${unitKatex(unitSymbol)}`;
+}
+
+/** KaTeX-Darstellung eines Einheitenzeichens, aufrecht; Flächeneinheiten mit Hochstellung (z. B. cm² als text-cm hoch 2). */
+export function unitKatex(unitSymbol: string): string {
   getUnit(unitSymbol);
-  return `${maszzahlKatex(value)}\\ \\text{${unitSymbol}}`;
+  const base = unitSymbol.replace('²', '');
+  return base === unitSymbol ? `\\text{${unitSymbol}}` : `\\text{${base}}^{2}`;
 }
 
 /** KaTeX-Darstellung einer Maßzahl (deutsches Dezimalkomma in geschweiften Klammern). */

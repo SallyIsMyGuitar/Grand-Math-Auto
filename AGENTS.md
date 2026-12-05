@@ -26,6 +26,10 @@ Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umge
 - P2.2.2.1 (0.5.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel.
 - P2.2.2.2 (0.5.2-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch).
 
+## Tatsächlich eingesetztes Entwicklermodell für P2.2.3
+- P2.2.3 (0.6.0-prototype): Claude Sonnet 5.5, Denkaufwand Hoch (Claude Code, Cloud-Sitzung). Unabhängige Prüfung (GPT-6.2 Sol / Codex) und fachliche Abnahme durch den Game Director stehen aus; P2.2.3 ist nicht freigegeben.
+- P2.2.3.1 (0.6.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Korrekturen K01–K06 nach Review. Nachprüfung und fachliche Abnahme stehen aus.
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 

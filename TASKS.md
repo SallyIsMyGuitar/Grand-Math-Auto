@@ -1,5 +1,5 @@
 # Aufgabenregister
-Status: Stand 03.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0.2.5-prototype nach physischem iPad-Praxistest, Phase 2 freigegeben; Details und Reviewstatus im Abschnitt „Phase-1-Abnahme und Reviewstatus“). Phase 2 läuft mit P2.1 / GAME-03 (Codex-Review: CHANGES REQUESTED; Korrekturrunde P2.1.1 umgesetzt, gezielte Nachprüfung und iPad-Test offen). Die unabhängige Nachprüfung von P1.5.1 ist seit dem Review von PR #4 erfolgreich abgeschlossen (APPROVED). Die Statusangaben in den Abschnitten Phase 1.1–1.5 sind historisch und beschreiben den Stand zum jeweiligen Zeitpunkt. IDs und Zuordnungen sind Vorschläge.
+Status: Stand 05.12.2026 (P2.2.3 ergänzt; übrige Angaben Stand 03.12.2026) – **Phase 1 vom Game Director abgenommen** (Version 0.2.5-prototype nach physischem iPad-Praxistest, Phase 2 freigegeben; Details und Reviewstatus im Abschnitt „Phase-1-Abnahme und Reviewstatus“). Phase 2 läuft mit P2.1 / GAME-03 (Codex-Review: CHANGES REQUESTED; Korrekturrunde P2.1.1 umgesetzt, gezielte Nachprüfung und iPad-Test offen). Die unabhängige Nachprüfung von P1.5.1 ist seit dem Review von PR #4 erfolgreich abgeschlossen (APPROVED). Die Statusangaben in den Abschnitten Phase 1.1–1.5 sind historisch und beschreiben den Stand zum jeweiligen Zeitpunkt. IDs und Zuordnungen sind Vorschläge.
 
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Status: Stand 03.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0
 | EDU-01 | Offizielle Quellen abrufen und prüfen | keine | Alle Profile und Zeichenkatalog verifiziert oder Blocker dokumentiert |
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben |
 | EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle — **Vertrag für P2.2.1 umgesetzt und getestet (299 Unit-Tests, 15 000 Generatorinstanzen); unabhängiges Review und fachliche Freigabe offen** |
-| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** – **P2.2.2: fünf Familien zum Lernbereich 4 „Größen“ (M05-GRO-01 bis M05-GRO-05) ergänzt, 30 000 Generatorprüfungen; ebenfalls bereit, nicht freigegeben** (siehe Abschnitt „Phase 2.2 – P2.2.1“) |
+| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** – **P2.2.2: fünf Familien zum Lernbereich 4 „Größen“ (M05-GRO-01 bis M05-GRO-05) ergänzt, 30 000 Generatorprüfungen; ebenfalls bereit, nicht freigegeben** – **P2.2.3: neun Familien zu Geometrie mit SVG-Abbildungen (M05-GEO-01/02/03, M06-GEO-01 bis 06), 27 000 Generatorprüfungen; bereit zur unabhängigen Prüfung, nicht freigegeben, Quellenabgleich offen** (siehe Abschnitt „Phase 2.2 – P2.2.1“) |
 | TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert — **offen**: Der Praxistest hat stattgefunden, Gerät, iPadOS- und Safari-Version sind in den Projektdokumenten aber nicht erfasst |
 | GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
 | GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
@@ -261,3 +261,21 @@ Missionsintegration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
 | R02 GRO-02 | Hinweis „350 m = (350 : 1000) km = 0,35 km“ statt „350 m sind 350 : 1000 = 0,35 km“; alle Umrechnungsvorlagen geprüft | umgesetzt, Regressionstest + Gegenprobe |
 | R09 Tests | 5 neue Tests: GRO-01-Hinweise ohne Optionsliste, GRO-02 ohne Maßzahl-Größen-Gleichsetzung, Geldvalidierung via `validateAnswer` (22,50: „22,5“/„22,50“ correct, falsch incorrect) | bestanden (417/417 Unit-Tests) |
 | Offen | GitHub-CI, unabhängige Nachprüfung, fachliche Abnahme (Game Director) | offen |
+
+### P2.2.3 – Geometrie und SVG-Abbildungen (05.12.2026, Claude Sonnet 5.5, Denkaufwand Hoch, 0.6.0-prototype)
+**Implementiert und lokal geprüft – NICHT unabhängig geprüft, NICHT fachlich abgenommen, NICHT freigegeben.** Basis: main-Commit `5bf70a4` (0.5.2-prototype). Keine Änderung an Spielwelt, Fahrphysik, Touchsteuerung, Missionssystem, HUD, XP, Rang, Spielstand; keine neue Abhängigkeit; kein Mutationsskript (D23).
+
+| Bestandteil | Umfang | Status |
+|---|---|---|
+| M05-GEO-01/02/03 | Umfang, Rechteck/Quadrat, zusammengesetzte Figuren und Flächeneinheiten (RS-M5-LB5) | implementiert, je Stufe 1 000 Instanzen geprüft |
+| M06-GEO-01 bis 06 | Dreieck, Parallelogramm, Trapez, Drachenviereck/Raute, zusammengesetzte Flächen, Oberfläche Würfel/Quader (RS-M6-LB3) | implementiert, je Stufe 1 000 Instanzen geprüft |
+| Flächeneinheiten | mm², cm², dm², m², a, ha, km² exakt (`units.ts`) | umgesetzt, 49 Paare gegen unabhängige Tabelle |
+| Datenvertrag | `TaskFigure` um `ebene-figur` und `schraegbild` erweitert; Prüfung der Figuren und Netzfaltbarkeit | umgesetzt |
+| SVG-Renderer | `src/geometry/svgRenderer.ts`, rechte Winkel nur als Winkelbogen mit Punkt, nicht im Spiel/Produktionsbuild | umgesetzt, visuell in Chromium geprüft |
+| Abnahmebericht | `docs/abnahme/P2.2.3-geometrie-vorschau.html` (27 Beispiele + 11 Spezialbeispiele) | erzeugt |
+| Tests | 474 Unit-Tests (57 neu), 27 000 Generatorinstanzen, 12 Gegenproben | bestanden (siehe TESTING.md) |
+| Quellenprüfung | Fachlehrpläne, Grundlegende Inhalte, Zeichenkatalog | **nicht durchgeführt** (Quellen nicht erreichbar, siehe CURRICULUM_SOURCES.md, O14) |
+| Offen | GitHub-CI für den PR-Head, unabhängige Prüfung (GPT-6.2 Sol / Codex), fachliche Abnahme durch den Game Director anhand der Vorschau, Einbindung der Abbildungen in das Aufgabenoverlay (P2.3), Prüfung in WebKit/auf dem iPad | offen |
+
+### P2.2.3.1 – Geometriekorrekturen nach Review (05.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.6.1-prototype)
+Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkelaussage, Rasterreihenfolge, Netzflächenzuordnung, orientierungsunabhängige Texte, Winkelbogen-Test, Polygonprüfung). 20 neue Regressionstests mit Gegenproben (494 Unit-Tests), Abnahmevorschau neu erzeugt. Status: lokal geprüft; unabhängige Nachprüfung, GitHub-CI und fachliche Abnahme offen; **nicht freigegeben**. Quellenstatus O14 unverändert offen.

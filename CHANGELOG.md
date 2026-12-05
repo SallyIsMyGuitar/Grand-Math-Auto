@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.1-prototype – 2026-12-05 – P2.2.3.1: Geometriekorrekturen nach unabhängigem Review (PR #7, Review 6199370225)
+Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich die Befunde K01–K06; Rechenwerte, Generatorfamilien und Architektur unverändert. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
+- **K01:** „Alle Winkel … sind rechte Winkel“ (L-Figuren, Ergänzung, Grundstück) ersetzt durch „Alle benachbarten Seiten (der abgebildeten Figur) stehen senkrecht aufeinander.“ (`geo01.ts`, `geo03.ts`); L-Figuren tragen keine Markierung am 270°-Winkel.
+- **K02:** Renderer zeichnet das Einheitsraster nach den Flächenfüllungen und vor Aussparungen und Rändern; Zuschnitt auf die Figur ohne Aussparungen (even-odd).
+- **K03:** `pruefeNetz` prüft die Zuordnung ab/ac/bc gegen die gefaltete Lage (gegenüberliegende Flächen gleich, je Zuordnung genau ein Flächenpaar, Abmessung der Normalenachse passt zur Maßangabe); gleichwertige Zuordnungen bei a = b oder b = c und Würfel bleiben gültig.
+- **K04:** Richtungsangaben (links/rechts/oben/unten/waagerecht) in `geo08.ts` und `geo03.ts` durch Streckenbezeichnungen und Teilflächen A₁–A₃ ersetzt.
+- **K05:** Testprüfung `pruefeSvg` leitet den Bogenmittelpunkt aus dem Sweep-Flag ab und verlangt, dass er auf der Figur liegt und die Bogenenden auf den Schenkeln liegen; umgekehrte Bogenrichtung wird erkannt. Produktionsdarstellung unverändert.
+- **K06:** `isSimplePolygon` erkennt Berührungen nicht benachbarter Ränder; Aussparungen: Kantenmitten innen, keine gemeinsamen Punkte mit dem Außenrand, keine Außenecke in der Aussparung.
+- **K07:** `tests/unit/geo-review-regression.test.ts` (20 Tests, 494 insgesamt); Abnahmebericht neu erzeugt (27 Beispiele + 15 Spezialbeispiele, darunter die Review-Seeds).
+
+## 0.6.0-prototype – 2026-12-05 – P2.2.3: Neun Generatorfamilien zu Geometrie mit SVG-Abbildungen (Jahrgangsstufen 5 und 6)
+Neues Entwicklungspaket auf der Basisengine (Ausgang `5bf70a4`, 0.5.2-prototype). Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Hoch. **Lokal geprüft – nicht unabhängig geprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik, Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; bestehende Generatoren unverändert.
+- **Neun Familien (je drei Stufen, Profil „alle“):** M05-GEO-01 Umfang, M05-GEO-02 Rechteck/Quadrat, M05-GEO-03 zusammengesetzte Figuren und Flächeneinheiten (Thema `RS-M5-LB5`); M06-GEO-01 Dreieck, M06-GEO-02 Parallelogramm, M06-GEO-03 Trapez, M06-GEO-04 Drachenviereck und Raute, M06-GEO-05 zusammengesetzte Flächen, M06-GEO-06 Oberfläche von Würfel und Quader (Thema `RS-M6-LB3`).
+- **Flächeneinheiten:** mm², cm², dm², m², a, ha, km² in `units.ts` (exakt, BigInt über gekürzte Faktorquotienten); bestehende Umrechnungen unverändert.
+- **Datenvertrag:** `TaskFigure` um deklarative, JSON-kompatible Figuren erweitert (`ebene-figur`, `schraegbild`); Prüfung der Figurdaten und der Netzfaltbarkeit in `src/math/geometry.ts`.
+- **SVG-Renderer** `src/geometry/svgRenderer.ts` (eigenständig, keine neue Bibliothek, **nicht** in Spiel und Produktionsbuild eingebunden); rechte Winkel ausschließlich als 90°-Winkelbogen mit Punkt auf der Winkelhalbierenden.
+- **Abnahmebericht:** `docs/abnahme/P2.2.3-geometrie-vorschau.html` (27 Beispielaufgaben mit festen Seeds, 11 Spezialbeispiele), erzeugt aus dem Code, nicht Teil des Produktionsbuilds.
+- **Tests:** 55 + 2 neue Unit-Tests (474 insgesamt), 27 000 Generatorinstanzen mit unabhängiger Referenz aus der Abbildung, 12 Gegenproben; visuelle Chromium-Prüfung (38 Abbildungen × 3 Breiten).
+- **Quellen:** Fachlehrpläne und Zeichenkatalog waren in dieser Sitzung nicht abrufbar; keine neue Quellenprüfung (siehe CURRICULUM_SOURCES.md).
+- **Dokumentation:** MATH_STYLE_GUIDE, TASK_GENERATORS, MATH_VALIDATION, CURRICULUM(_SOURCES), ARCHITECTURE, DECISIONS (T74–T87), TESTING, TASKS, ROADMAP, AGENTS. Kein Merge, kein Deployment, keine Freigabe.
+
 ## 0.5.2-prototype – 2026-12-04 – P2.2.2.2: Gezielte Restkorrekturen nach Review `pullrequestreview-6197936882`
 Korrekturrunde zu `541bce5518a266290c101b5a1db4bbdeb72bbde3` (0.5.1-prototype; Review CHANGES REQUESTED, nur R01/R02/R09 offen). Entwicklermodell: Mistral Large 4 (Mistral Hosted, Denkaufwand automatisch). **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen.** Nur R01, R02 und R09 bearbeitet; R03–R08 unverändert. Keine neuen Abhängigkeiten, keine Änderung an Spielcode, Missionen, UI oder der freigegebenen Basisengine.
 - **R01 GRO-01:** Die Optionsliste („Zur Auswahl stehen: …“, richtige Antwort stets an erster Stelle) wurde vollständig aus Hinweis 2 der Plausibilitätsvorlagen entfernt; die Hinweise führen nur noch mit Vergleichsgrößen und Denkstrategien zur Lösung (Beispiel Trinkglas: „Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l).“). Alle betroffenen GRO-01-Vorlagen geprüft.

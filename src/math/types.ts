@@ -85,8 +85,115 @@ export interface TabelleFigure {
   readonly zeilen: readonly (readonly string[])[];
 }
 
-/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster oder Tabelle. */
-export type TaskFigure = TeilflaechenFigure | TabelleFigure;
+// ---------------------------------------------------------------------------
+// Geometrische Abbildungen (P2.2.3): deklarativ, JSON-kompatibel, ohne Renderer-Logik.
+// Alle Werte stammen aus denselben Parametern wie Aufgabentext und Erwartungswert.
+// ---------------------------------------------------------------------------
+
+/**
+ * Punkt einer ebenen Figur in mathematischen Koordinaten (y nach oben) in der
+ * Koordinateneinheit der Figur. Eckpunkte tragen Großbuchstaben; Hilfspunkte
+ * (z. B. Höhenfußpunkte) sind `beschriftet: false`.
+ */
+export interface GeoPunkt {
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly beschriftet: boolean;
+}
+
+/**
+ * Geschlossenes Polygon aus Punktnamen, Eckpunkte gegen den Uhrzeigersinn.
+ * - 'figur': äußere Begrenzung (durchgezogen),
+ * - 'teil': Teilfläche (Zerlegung, Netzfläche), Rand als Hilfslinie bzw. Faltkante,
+ * - 'aussparung': herausgeschnittene Fläche (schraffiert, Rand durchgezogen).
+ * `kennzeichnung` (z. B. „A_1“) wird mittig in der Fläche gezeigt, sonst null.
+ */
+export interface GeoFlaeche {
+  readonly punkte: readonly string[];
+  readonly rolle: 'figur' | 'teil' | 'aussparung';
+  readonly kennzeichnung: string | null;
+}
+
+/** Zusätzliche Strecke: Höhe, Diagonale, Hilfslinie (Zerlegung/Ergänzung) oder Verlängerung einer Grundseite. */
+export interface GeoStrecke {
+  readonly von: string;
+  readonly bis: string;
+  readonly art: 'hoehe' | 'diagonale' | 'hilfslinie' | 'verlaengerung';
+}
+
+/**
+ * Maßangabe an einer Strecke zwischen zwei Punkten. `wert` ist die Länge in `einheit`
+ * (kann von der Koordinateneinheit der Figur abweichen); bei `gesucht` steht kein Wert
+ * in den Daten (Anzeige „bezeichner = ?“), bei `wert: null` ohne `gesucht` nur der Bezeichner.
+ * `platz`: 'aussen' = auf der vom Figurenschwerpunkt abgewandten Seite, 'links'/'rechts'
+ * relativ zur Richtung von → bis (links = gegen den Uhrzeigersinn).
+ */
+export interface GeoMass {
+  readonly von: string;
+  readonly bis: string;
+  readonly bezeichner: string;
+  readonly wert: Rational | null;
+  readonly einheit: string;
+  readonly gesucht: boolean;
+  readonly platz: 'aussen' | 'links' | 'rechts';
+}
+
+/** Rechter Winkel am `scheitel` zwischen den Schenkeln zu `schenkel1` und `schenkel2` (Darstellung: Winkelbogen mit Punkt). */
+export interface GeoRechterWinkel {
+  readonly scheitel: string;
+  readonly schenkel1: string;
+  readonly schenkel2: string;
+}
+
+/**
+ * Netz eines Würfels oder Quaders: Topologie-Kennung und Zuordnung der Netzflächen
+ * (die Polygone mit Rolle 'teil' in Reihenfolge) zu den Kantenpaaren des Körpers:
+ * 'ab' (Länge · Breite), 'ac' (Länge · Höhe), 'bc' (Breite · Höhe).
+ */
+export interface GeoNetz {
+  readonly koerper: 'wuerfel' | 'quader';
+  readonly topologie: string;
+  readonly zuordnung: readonly ('ab' | 'ac' | 'bc')[];
+}
+
+/** Ebene Figur (Dreieck, Vierecke, zusammengesetzte Flächen, Körpernetze, Einheitsraster). */
+export interface EbeneFigur {
+  readonly kind: 'ebene-figur';
+  /** Längeneinheit der Koordinaten (z. B. 'cm'); Flächeneinheiten sind ausgeschlossen. */
+  readonly einheit: string;
+  readonly punkte: readonly GeoPunkt[];
+  readonly flaechen: readonly GeoFlaeche[];
+  readonly strecken: readonly GeoStrecke[];
+  readonly masse: readonly GeoMass[];
+  readonly rechteWinkel: readonly GeoRechterWinkel[];
+  /** Kantenlänge der Einheitsquadrate eines Hilfsgitters (Koordinateneinheit) oder null. */
+  readonly raster: number | null;
+  readonly netz: GeoNetz | null;
+}
+
+/** Kantenlänge eines Schrägbilds (Länge a, Breite b, Höhe c; beim Würfel nur a). */
+export interface GeoKante {
+  readonly bezeichner: 'a' | 'b' | 'c';
+  readonly wert: Rational;
+  readonly einheit: string;
+}
+
+/**
+ * Schrägbild eines Würfels oder Quaders: unverzerrte Vorderfläche (a · c), Tiefenkante b
+ * unter `winkelGrad` mit dem Verkürzungsfaktor `verkuerzung`; die Kantenlängen sind die
+ * tatsächlichen Längen, nicht die Bildschirmlängen.
+ */
+export interface SchraegbildFigur {
+  readonly kind: 'schraegbild';
+  readonly koerper: 'wuerfel' | 'quader';
+  readonly kanten: readonly GeoKante[];
+  readonly winkelGrad: number;
+  readonly verkuerzung: Rational;
+}
+
+/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur oder Schrägbild. */
+export type TaskFigure = TeilflaechenFigure | TabelleFigure | EbeneFigur | SchraegbildFigur;
 
 /**
  * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,
