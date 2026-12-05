@@ -78,6 +78,7 @@ type Token = { art: 'zahl'; wert: { n: bigint; d: bigint } } | { art: 'x' } | { 
 
 function tokenize(ausdruck: string): Token[] {
   const text = ausdruck
+    .replace(/\\tfrac\{(-?\d+)\}\{(\d+)\}/g, '(($1)/($2))')
     .replace(/\\cdot/g, '*')
     .replace(/\\times/g, '*')
     .replace(/·/g, '*')

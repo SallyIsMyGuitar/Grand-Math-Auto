@@ -425,3 +425,19 @@ Neu: `tests/unit/math-generators-alg.test.ts` (20 Tests) und `tests/unit/algRefe
 | Abnahmebeispiele | `docs/abnahme/P2.2.4-terme-gleichungen.md` aus dem tatsächlichen Code erzeugt (6 reguläre, 7 Spezialbeispiele) |
 
 **Nicht ausgeführt bzw. offen:** Playwright-E2E lokal nicht wiederholt (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6 und des Zeichenkatalogs nicht heruntergeladen. Teil B (M06-ALG-03, Gleichungen) folgt auf demselben Branch.
+
+## P2.2.4 Teil B – Gleichungen und Gesamtabschluss (05.12.2026, 0.7.0-prototype)
+Neu: `tests/unit/math-generators-alg-b.test.ts` (10 Tests); `tests/unit/algReference.ts` um \tfrac-Tokenisierung erweitert. Angepasst: `tests/unit/math-generators-alg.test.ts` (Registry-Slice 19–21 für Teil A, da M06-ALG-03 folgt).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm ci` | erfolgreich |
+| `npm run check` (Typprüfung, Tests, Build, `verify-prod-build`) | erfolgreich: **524/524 Unit-Tests** (18 Dateien), davon 30 neue für P2.2.4 (20 Teil A, 10 Teil B); Build ohne Testschnittstelle, keine Spielintegration, keine neuen Abhängigkeiten |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | sauber |
+| Generatorprüfungen gesamt | **66 000**: bestehende 57 000 (P2.2.1 15 000, P2.2.2 15 000, P2.2.3 27 000) + 9 000 neu aus P2.2.4 (Teil A 6 000, Teil B 3 000). Teil B: exakte Lösung aus den Parametern nachgerechnet, Probe, Grundmengenmitgliedschaft (ℕ ohne null, ℤ, ℚ), zulässige Lösungsstrategie, korrekte Umkehroperationen, gültige Äquivalenzumformungen (keine Division durch null), eindeutige Antwortoptionen, öffentlicher Validator (number/fraction/single_choice, `needs_form` bei ungekürzten Brüchen), Determinismus, JSON-Rundlauf, Fingerprints |
+| Fingerprints | 12 Basis-Seeds vor P2.2.4 unverändert (Teil-A-Test); 6 Teil-A-Seeds und 3 Teil-B-Seeds gegenüber dem Teil-A-Stand unverändert (Teil-B-Regressionstest) |
+| Gegenproben Teil B | 5: Division durch null (Referenz wirft; a = 0 ausgeschlossen), Lösung außerhalb der Grundmenge (2x = 5 über ℤ/ℚ/ℕ-Mitgliedschaft), fälschlich leere Lösungsmenge (mutierte Grundmenge/loesungsmenge wird gemeldet), falsche Umkehroperation (| − 5, | + 7, | : 4 statt | : 2), fehlerhafte Äquivalenzumformung/falsche Probe (Kettenprüung) |
+| Abnahmebeispiele | `docs/abnahme/P2.2.4-terme-gleichungen.md` um drei reguläre Gleichungsaufgaben (Stufen 1–3) und Spezialbeispiele (Grundmengenprüfung, leere Lösungsmenge inkl. null über ℕ, Bruchlösung, Dezimallösung mit negativem Koeffizienten, Zahlrätsel rückwärts, Sachaufgabe) ergänzt |
+
+**Nicht ausgeführt bzw. offen:** keine zusätzliche flächendeckende Stichprobe und keine lokale vollständige Wiederholung der Spiel-Browser-Tests (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6, des Zeichenkatalogs und der ISB-Übersicht Gleichungen nicht heruntergeladen. P2.2.4 ist bis dahin nicht freigegeben.

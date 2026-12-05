@@ -93,3 +93,14 @@ Erweiterung des Moduls `src/math/` und neues, eigenständiges Modul `src/geometr
 - `scripts/geometry-visual-check.mjs` – Chromium-Sichtprüfung der Beispielabbildungen (nicht Teil der CI).
 
 Keine Änderungen an Welt, Eingabe, Fahrzeugen, HUD, Szenen, Missionssystem oder Speicherung; Einbindung der Abbildungen in das Aufgabenoverlay ist Teil von P2.3.
+
+## Stand Phase 2.2 – P2.2.4 Terme und Gleichungen (05.12.2026, 0.7.0-prototype)
+Erweiterung des Moduls `src/math/` (Phaser- und DOM-unabhängig, keine Spielintegration):
+- `src/math/generators/linTerm.ts` – kleine strukturierte Linearform { a, b } (exakt rational, keine allgemeine Algebraengine, kein eval).
+- `src/math/generators/alg01.ts` – M06-ALG-01 Terme und Termwerte (number/single_choice, Wertetabellen nach dem `tabelle`-Vertrag).
+- `src/math/generators/alg02.ts` – M06-ALG-02 Termumformungen und Termäquivalenz (ausschließlich Single Choice, strukturelle Normalformprüfung).
+- `src/math/generators/alg03.ts` – M06-ALG-03 Gleichungen und Sachaufgaben: formale Äquivalenzumformungen (Umformungsstrich) nur bei x + b = c und a · x = c (a ≠ 0); mehrschrittige Formen a·x + b = c ausschließlich rückwärts; Grundmengen ℕ (ohne null), ℤ, ℚ; leere Lösungsmengen als Single Choice; strukturierte Metadaten `params.grundmenge`, `params.loesungsmenge` ('wert': Anzeige „L = { Eingabefeld }“, nur Werteingabe; 'leer': L = ∅).
+- `src/math/types.ts` – `AnswerChoice.formula` (optional, rückwärtskompatibel; Renderer-Vertrag für P2.3 dokumentiert); `fingerprint.ts` hasst die Formel nur bei Vorhandensein (alle bisherigen Fingerprints unverändert).
+- `registry.ts` registriert 22 Familien; Abnahmebeispiele unter `docs/abnahme/P2.2.4-terme-gleichungen.md`.
+
+Keine Änderungen an Welt, Eingabe, Fahrzeugen, HUD, Szenen, Missionssystem oder Speicherung; keine neuen Abhängigkeiten.

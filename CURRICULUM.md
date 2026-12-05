@@ -37,8 +37,8 @@ Für die mathematische Basisengine implementierte Themen-IDs (stabil, JSON-kompa
 ## Umsetzung P2.2.4 Teil A (05.12.2026)
 | Themen-ID | Jahrgang | LehrplanPLUS-Lernbereich | Grundlegende Inhalte | Profile | Status |
 |---|---|---|---|---|---|
-| RS-M6-LB5 | 6 | LB 5 Terme und Gleichungen | PDF nicht heruntergeladen; Fachlehrplan online abgerufen (LB 5, ca. 15 Std.) | alle | implementiert (M06-ALG-01/02); zur unabhängigen Prüfung und fachlichen Abnahme bereit, nicht freigegeben |
+| RS-M6-LB5 | 6 | LB 5 Terme und Gleichungen | PDF nicht heruntergeladen; Fachlehrplan online abgerufen (LB 5, ca. 15 Std.); ISB-Übersicht Gleichungen (l311733) abgerufen (PDF nicht heruntergeladen) | alle | implementiert (M06-ALG-01/02/03); zur unabhängigen Prüfung und fachlichen Abnahme bereit, nicht freigegeben |
 
-Mit P2.2.4 Teil A sind 21 Generatorfamilien implementiert (5 aus P2.2.1, 5 aus P2.2.2, 9 aus P2.2.3, 2 aus P2.2.4). Teil B (Gleichungen, M06-ALG-03) folgt auf demselben Branch. Die vollständige Quellen-/Themenmatrix (EDU-02) bleibt offen.
+Mit P2.2.4 (Teile A und B) sind 22 Generatorfamilien implementiert (5 aus P2.2.1, 5 aus P2.2.2, 9 aus P2.2.3, 3 aus P2.2.4: M06-ALG-01 Terme und Termwerte, M06-ALG-02 Termumformungen und Termäquivalenz, M06-ALG-03 Gleichungen und Sachaufgaben). Die vollständige Quellen-/Themenmatrix (EDU-02) bleibt offen.
 
 Mit P2.2.3 waren 19 Generatorfamilien implementiert (5 aus P2.2.1, 5 aus P2.2.2, 9 aus P2.2.3). Der Satz „15 der 25 Generatorfamilien …“ oben war schon vor P2.2.3 nicht mit den fünf aufgezählten plus fünf Größenfamilien (zusammen 10) vereinbar; die Gesamtzahl des geplanten P2.2-Katalogs ist hier nicht neu festgestellt. Die vollständige Quellen-/Themenmatrix (EDU-02) bleibt offen.

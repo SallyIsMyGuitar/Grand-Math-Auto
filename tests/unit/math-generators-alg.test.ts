@@ -406,10 +406,10 @@ function pruefeTermZuordnung(task: MathTask): string[] {
 }
 
 describe('Registry der Terme-Familien', () => {
-  it('enthält 21 Familien; ALG-01 und ALG-02 sind registriert (RS-M6-LB5, Jg. 6)', () => {
-    expect(generators).toHaveLength(21);
+  it('enthält 22 Familien; ALG-01 und ALG-02 sind registriert (RS-M6-LB5, Jg. 6)', () => {
+    expect(generators).toHaveLength(22);
     const ids = generators.map((g) => g.generatorId);
-    expect(ids.slice(19)).toEqual([...ALG_IDS]);
+    expect(ids.slice(19, 21)).toEqual([...ALG_IDS]);
     for (const id of ALG_IDS) {
       const g = getGenerator(id);
       expect(g.topicId).toBe('RS-M6-LB5');

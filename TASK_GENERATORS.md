@@ -174,7 +174,7 @@ Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teilo
 ### Testergebnisse
 474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und MATH_VALIDATION.md.
 
-## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6)
+## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6; mit Teil B abgeschlossen, siehe unten)
 Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) folgt auf demselben Branch.
 
 | Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
@@ -198,3 +198,24 @@ Keine Gleichungen, keine Lösungsmengen, keine Variablenisolierung (Teil B), kei
 
 ### Testergebnisse (Teil A)
 514 Unit-Tests bestanden (20 neue in `tests/unit/math-generators-alg.test.ts`, unabhängige Referenz `tests/unit/algReference.ts` mit eigener BigInt-Arithmetik und eigenem Ausdrucksauswerter); 2 × 3 × 1 000 = 6 000 neue Generatorinstanzen (insgesamt 36 000); sieben Gegenproben (Vorzeichenfehler, falsches Ausmultiplizieren, falscher Tabellenwert, äquivalente Doppelantworten, unzulässige Äquivalenzbehauptung, falsche Antwortposition, wahre Schülerbehauptung würde erkannt). `npm ci`, `npm run check`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
+
+## Status P2.2.4 Teil B (05.12.2026, 0.7.0-prototype): M06-ALG-03 – Gleichungen und Sachaufgaben
+Implementiert und automatisch geprüft (3 000 neue Instanzen, unabhängige BigInt-Referenz), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Damit sind **22 Generatorfamilien** registriert. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (ergänzt um drei reguläre Gleichungsaufgaben und Spezialbeispiele).
+
+| Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
+|---|---|---|---|---|---|
+| M06-ALG-03 | RS-M6-LB5 | 6 | Gleichungen und Sachaufgaben | Fachlehrplan RS 6 LB 5 (05.12.2026 abgerufen); ISB-Übersicht „Gleichungen“ (l311733) Landingpage abgerufen, PDF nicht heruntergeladen | implementiert |
+
+### Varianten, Parametergrenzen und Abgrenzung der Gleichungsformen
+- **Stufe 1:** `loesen-addition` (x + b = c, b ≠ 0, x 2–12 bzw. −9–9, G ∈ {ℕ, ℤ, ℚ}, Lösung immer in G) und `loesen-multiplikation` (a · x = c, a 2–9 ≠ 0). Ganzzahlige Lösungen, Umformungsstrich, Probe, L = {…}; Antworttyp number mit `integer`.
+- **Stufe 2:** `loesen-dezimal` (Additions- oder Multiplikationsform mit Dezimalwerten und negativen Koeffizienten/Lösungen, G = ℚ, Antwort number `any`), `loesen-bruch` (a ∈ {3, 7, 9}, c teilerfremd zu a, echte Bruchlösung wie 1/3, Antworttyp fraction mit `fraction_reduced`), `grundmenge-leer` (rechnerische Lösung ∉ G: halbe Zahl über ℤ, null oder negativ über ℕ; Single Choice, genau eine richtige Option „L = ∅“ unter drei falschen Wertmengen).
+- **Stufe 3:** `zahlraetsel` („Das a-fache einer Zahl, vermehrt/vermindert um b, ergibt c“; a 2–5, b 2–9, natürliche Lösung) und `sachaufgabe-ticket/-kiste/-fass` (n · x + b = c, n 3–6). Beide ausschließlich **rückwärts** gelöst (letzte Operation zuerst umkehren, dann : n) **ohne** formale Äquivalenzumformungen; Probe, Grundmengenentscheidung, Lösungsmenge, Antwortsatz mit Bewertung im Sachzusammenhang.
+- **Abgrenzung (verbindlich):** Formale Äquivalenzumformungen nur bei x + b = c und a · x = c (a ≠ 0); keine Strichumformung bei a·x + b = c, keine Variablen auf beiden Seiten, keine Bruchgleichungen mit Variablen im Nenner, keine quadratischen Gleichungen, Ungleichungen, Intervalle oder Gleichungssysteme, keine Gleichungen mit unendlich vielen Lösungen, keine Koeffizienten null.
+
+### Grundmengen, Lösungsmengen und Antwortvertrag
+- ℕ = {1, 2, 3, …} **ohne** null (ℕ₀ wird nicht verwendet); ℤ enthält die null; ℚ alle rationalen Zahlen. Mitgliedschaft exakt an der kanonischen Rational-Darstellung geprüft (Referenz BigInt). Die Familie enthält sowohl zulässige (alle `loesen-*`) als auch unzulässige rechnerische Lösungen (`grundmenge-leer`).
+- Strukturierte Metadaten: `params.grundmenge` ('N'|'Z'|'Q'), `params.loesungsmenge` ('wert': Renderer zeigt „L = { Eingabefeld }“, der Schüler gibt nur den Wert ein; 'leer': Single Choice mit „L = ∅“). Keine neuen Antworttypen, kein Mengenparser, kein Gleichungsparser.
+- Bei eindeutigen Lösungen gelten die bestehenden Antworttypen number (`integer`/`any`) und fraction (`fraction_reduced`); Musterlösungen enthalten Lösungsweg, Probe an der ursprünglichen Gleichung, Grundmengenentscheidung, Lösungsmenge und (bei Sachaufgaben) Antwortsatz. Umformungsstrich und ⇔-Klartextzeichen wie im MATH_STYLE_GUIDE.md beschrieben.
+
+### Testergebnisse (Teil B)
+524 Unit-Tests bestanden (10 neue in `tests/unit/math-generators-alg-b.test.ts`); 3 × 1 000 = 3 000 neue Generatorinstanzen (insgesamt 66 000); fünf Gegenproben (Division durch null, Lösung außerhalb der Grundmenge, fälschlich leere Lösungsmenge, falsche Umkehroperation, fehlerhafte Äquivalenzumformung/falsche Probe); Fingerprints von Teil A gegenüber Teil B unverändert (Regressionstest). `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
