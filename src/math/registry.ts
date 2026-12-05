@@ -12,8 +12,17 @@ import { gro02 } from './generators/gro02';
 import { gro03 } from './generators/gro03';
 import { gro04 } from './generators/gro04';
 import { gro05 } from './generators/gro05';
+import { geo01 } from './generators/geo01';
+import { geo02 } from './generators/geo02';
+import { geo03 } from './generators/geo03';
+import { geo04 } from './generators/geo04';
+import { geo05 } from './generators/geo05';
+import { geo06 } from './generators/geo06';
+import { geo07 } from './generators/geo07';
+import { geo08 } from './generators/geo08';
+import { geo09 } from './generators/geo09';
 
-/** Alle implementierten Generatorfamilien (P2.2.1 und P2.2.2). */
+/** Alle implementierten Generatorfamilien (P2.2.1, P2.2.2 und P2.2.3). */
 export const generators: readonly GeneratorDefinition[] = [
   int01,
   int02,
@@ -25,6 +34,15 @@ export const generators: readonly GeneratorDefinition[] = [
   gro03,
   gro04,
   gro05,
+  geo01,
+  geo02,
+  geo03,
+  geo04,
+  geo05,
+  geo06,
+  geo07,
+  geo08,
+  geo09,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

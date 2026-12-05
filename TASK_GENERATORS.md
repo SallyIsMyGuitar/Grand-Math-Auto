@@ -139,3 +139,37 @@ Vier verbindliche Qualitätskriterien für alle künftigen Sachaufgabengenerator
 ## Korrekturrunde P2.2.2.2 (04.12.2026, 0.5.2-prototype): Hinweisregeln nach Review 6197936882
 - **Hinweise verraten keine Antwort:** GRO-01-Hinweis 2 listet die Antwortoptionen nicht auf (die richtige Antwort stand dort stets an erster Stelle, unabhängig von der gemischten Anzeigereihenfolge). Hinweise führen nur mit Vergleichsgrößen und Denkstrategien zur Lösung.
 - **Einheitenkorrekte Gleichungen auch in Hinweisen:** Umrechnungen in Hinweistexten führen die Einheit mit, z. B. `350 m = (350 : 1000) km = 0,35 km`; eine Maßzahlrechnung (`350 : 1000 = 0,35`) wird nie einer Größe gleichgesetzt. Siehe MATH_STYLE_GUIDE.md.
+
+## Status P2.2.3 (05.12.2026, 0.6.0-prototype): neun Familien zu Geometrie mit SVG-Abbildungen
+Implementiert und automatisch geprüft (27 000 Instanzen, unabhängige Referenz aus der Abbildung), **zur unabhängigen technischen Prüfung (GPT-6.2 Sol / Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Profil „alle“, Taschenrechner „Ohne Taschenrechner“, je drei Stufen. Beispielvorschau: `docs/abnahme/P2.2.3-geometrie-vorschau.html` (27 Beispielaufgaben mit Seed `beispiel-<ID>-L<n>` und 11 Spezialbeispiele `spezial-<name>-<i>`).
+
+| Generator-ID | Themen-ID | Jg. | Familie | Varianten (Stufe 1 / 2 / 3) |
+|---|---|---|---|---|
+| M05-GEO-01 | RS-M5-LB5 | 5 | Umfang | `quadrat-umfang`, `rechteck-umfang` / `quadrat-seite-gesucht`, `rechteck-seite-gesucht`, `vieleck-umfang` / `l-form-umfang`, `l-form-zerlegt`, `zaun-einheiten` |
+| M05-GEO-02 | RS-M5-LB5 | 5 | Flächeninhalt Rechteck und Quadrat | `quadrat-flaeche`, `rechteck-flaeche` / `rechteck-seite-gesucht`, `sachaufgabe-flaeche`, `seite-vervielfacht` / `einheiten-gemischt`, `sachaufgabe-fliesen`, `umrechnung-flaeche` |
+| M05-GEO-03 | RS-M5-LB5 | 5 | Zusammengesetzte Figuren und Flächeneinheiten | `einheiten-einfach`, `quadrate-zaehlen` / `l-form`, `mehrstufig-einheiten` / `aussparung`, `ergaenzung`, `sachaufgabe-grundstueck` |
+| M06-GEO-01 | RS-M6-LB3 | 6 | Dreieck | `flaeche-rechtwinklig`, `flaeche-spitzwinklig` / `grundseite-gesucht`, `hoehe-gesucht`, `sachaufgabe` / `angaben-auswaehlen`, `einheiten-umrechnung`, `hoehe-ausserhalb` |
+| M06-GEO-02 | RS-M6-LB3 | 6 | Parallelogramm | `flaeche-a`, `flaeche-b` / `hoehe-gesucht`, `sachaufgabe`, `seite-gesucht` / `einheiten-umrechnung`, `seiten-hoehen-auswahl`, `zweites-paar` |
+| M06-GEO-03 | RS-M6-LB3 | 6 | Trapez | `flaeche-rechtwinklig`, `flaeche-trapez` / `hoehe-gesucht`, `sachaufgabe`, `seite-gesucht` / `einheiten-umrechnung`, `seite-aus-beziehung`, `umkehr-mit-einheiten` |
+| M06-GEO-04 | RS-M6-LB3 | 6 | Drachenviereck und Raute | `flaeche-drachenviereck`, `flaeche-raute` / `diagonale-gesucht`, `relevante-groessen`, `sachaufgabe` / `sachaufgabe-einheiten`, `teilstrecken-drachenviereck`, `teilstrecken-raute` |
+| M06-GEO-05 | RS-M6-LB3 | 6 | Zusammengesetzte Flächen | `rechteck-dreieck`, `rechteck-parallelogramm` / `parallelogramm-dreieck`, `rechteck-trapez`, `teilmass-erschliessen` / `aussparung-dreieck`, `drei-teilfiguren`, `giebelwand-einheiten` |
+| M06-GEO-06 | RS-M6-LB3 | 6 | Oberflächeninhalt Würfel und Quader | `quader-schraegbild`, `wuerfel-schraegbild` / `netz-quader`, `netz-wuerfel`, `quader-dezimal` / `karton-sachaufgabe`, `quader-netz-einheiten`, `wuerfel-umrechnung` |
+
+(Die Variantennamen sind die Werte von `task.variant`; je Stufe werden die Varianten annähernd gleichverteilt gezogen.)
+
+### Formeln
+u = 2 · (a + b), u = 4 · a; A = a · b, A = a · a; A = ½ · g · h (Dreieck); A = a · h_a bzw. A = b · h_b (Parallelogramm); A = ½ · (a + c) · h (Trapez); A = ½ · e · f (Drachenviereck, Raute); Summe bzw. Differenz der Teilflächen; O = 6 · a · a (Würfel), O = 2 · (a · b + a · c + b · c) (Quader). Alle Rechenwerte sind exakt rational; Ergebnisse sind ganze Zahlen oder endliche Dezimalzahlen (`integer` bzw. `any`).
+
+### Zieleinheit und Datenvertrag
+- Die Zieleinheit der Antwort steht in `task.params.ziel` (Einheitenzeichen, z. B. `cm²`, `m²`, `a`, `cm`). Zählaufgaben ohne Einheit (Fliesen in M05-GEO-02, Stufe 3) haben `ziel: null`. Der Aufgabentext nennt die Einheit im Dativ („in Quadratzentimetern (cm²)“).
+- `task.figure` ist eine JSON-kompatible, renderer-unabhängige Beschreibung: `ebene-figur` (Punkte mit Koordinaten, Flächen mit Rolle `figur`/`teil`/`aussparung`, Strecken der Art `hoehe`/`diagonale`/`hilfslinie`/`verlaengerung`, Maße, rechte Winkel, Raster, optional Netz) oder `schraegbild` (Körper, Kanten, Winkel 45°, Verkürzung ½). Koordinaten dienen nur der Darstellung (Gleitkomma auf sechs Stellen), nicht der Rechnung. Der Fingerprint enthält die Figur.
+- Bestehende Aufgaben (P2.2.1/P2.2.2) und ihre Figuren (`teilflaechen-raster`, `tabelle`) bleiben unverändert.
+
+### Renderer
+`renderFigure(figur, { id })` aus `src/geometry/svgRenderer.ts` liefert `{ svg, titel, beschreibung, viewBox, beschriftungen }` oder `null` (für Figuren, die dieser Renderer nicht zeichnet). Der Renderer ist nicht Teil des Spiels und des Produktionsbuilds; das Aufgabenoverlay (P2.3) bindet ihn später ein.
+
+### Grenzen und ausgeschlossene Inhalte
+Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teiloberflächen, keine Zeichen-/Konstruktionsaufgaben, keine Prozentrechnung, keine Terme mit Variablen; Netze nur der Familie „Gürtel-4“ (DECISIONS.md T82). Bei Würfel und Quader wird nie das Volumen verlangt.
+
+### Testergebnisse
+474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und MATH_VALIDATION.md.

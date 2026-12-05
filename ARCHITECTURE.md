@@ -81,3 +81,15 @@ Erweiterung des Moduls `src/math/` (weiterhin Phaser-unabhängig, kein Spielcode
 
 Keine Änderungen an Welt, Eingabe, Fahrzeugen, HUD, Szenen, Missionssystem oder Speicherung; kein Renderer für die
 neuen Tabellen und Antwortmöglichkeiten (P2.3).
+
+## Stand Phase 2.2 – P2.2.3 Geometrie und SVG-Abbildungen (05.12.2026)
+Erweiterung des Moduls `src/math/` und neues, eigenständiges Modul `src/geometry/` (beide Phaser- und DOM-unabhängig; kein Spielcode importiert sie):
+- `src/math/units.ts` – Größenart `flaeche` mit sieben Einheiten (mm² bis km²), exakte BigInt-Umrechnung.
+- `src/math/types.ts` – `TaskFigure` erweitert um `ebene-figur` und `schraegbild` (deklarativ, JSON-kompatibel).
+- `src/math/geometry.ts` – Figurenaufbau (`FigurBuilder`), Prüfungen (`pruefeEbeneFigur`, `pruefeNetz` mit Faltsimulation), Schrägbildgeometrie; exportiert über `src/math/index.ts`.
+- `src/math/generators/geo01.ts` … `geo09.ts` mit Helfern (`geoHelpers.ts`, `geoFiguren.ts`, `geoViereck.ts`, `geoTripel.ts`); `registry.ts` registriert 19 Familien.
+- `src/geometry/svgRenderer.ts` – `renderFigure(figur, { id })` erzeugt reines SVG (keine Skripte, keine externen Ressourcen). `src/geometry/report.ts` – Abnahmebericht (`baueAbnahmebericht`). **Build-Trennung:** weder Renderer noch Bericht werden von `src/main.ts`, den Szenen oder dem HUD importiert und sind damit nicht im Produktionsbuild (geprüft, siehe TESTING.md).
+- `docs/abnahme/P2.2.3-geometrie-vorschau.html` – statische Beispielvorschau zur fachlichen Abnahme (aus dem Code erzeugt, vom Test `tests/unit/geometry-report.test.ts` auf Aktualität geprüft; Neuerzeugung mit `GMA_WRITE_REPORT=1 npx vitest run tests/unit/geometry-report.test.ts`).
+- `scripts/geometry-visual-check.mjs` – Chromium-Sichtprüfung der Beispielabbildungen (nicht Teil der CI).
+
+Keine Änderungen an Welt, Eingabe, Fahrzeugen, HUD, Szenen, Missionssystem oder Speicherung; Einbindung der Abbildungen in das Aufgabenoverlay ist Teil von P2.3.

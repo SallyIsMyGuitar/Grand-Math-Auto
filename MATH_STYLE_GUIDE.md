@@ -77,3 +77,14 @@ Mathematische Korrektheit, fachliche Eindeutigkeit, Alltagsrealismus und didakti
 
 ## Hinweise (P2.2.2.2, 04.12.2026)
 Hinweise dürfen die richtige Antwort oder ihre Position nicht verraten: keine Optionsliste im Hinweis, auch nicht mit gemischter Anzeigereihenfolge (die interne Reihenfolge beginnt stets mit der richtigen Antwort). Hinweise führen mit passenden Vergleichsgrößen und Denkstrategien zur Lösung, z. B. „Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l).“ Gleichungen in Hinweisen sind ebenso einheitenkorrekt wie in Musterlösungen.
+
+## Geometrie und Abbildungen (P2.2.3, 05.12.2026)
+- **Rechte Winkel** werden ausschließlich als 90°-Winkelbogen mit einem Punkt auf der Winkelhalbierenden gekennzeichnet; keine Quadratmarkierung. Jeder markierte Winkel misst tatsächlich 90° (maschinell geprüft).
+- **Linienstile** unterscheiden sich im Strichmuster, nicht nur in der Farbe: Begrenzung durchgezogen dick; Höhe durchgezogen dünn; Diagonale Strich-Punkt; Hilfslinie gestrichelt; Verlängerung der Grundseite gepunktet; verdeckte Kante im Schrägbild kurz gestrichelt.
+- **Beschriftung:** 16 px Schrift im Bild (Figur höchstens 340 × 280 px, gleichmäßig skaliert), Eckpunkte gegen den Uhrzeigersinn, weißer Textrand, kein Text auf einer Linie; Streckennamen mit Überstreichung (`AM` als \overline{AM}); Maße mit Einheit („8 cm“). **Gesuchte Größen** stehen nur mit Bezeichnung oder „?“ in der Abbildung, nie mit Wert; Titel und Beschreibung der Abbildung nennen nie die Lösung.
+- **Flächenkennzeichnung:** Teilflächen zusammengesetzter Figuren sind einheitlich getönt, Aussparungen schraffiert (ohne zusätzliche Kennzeichnung); Netze sind einheitlich gefüllt.
+- **Schrägbild:** Vorderfläche unverzerrt, Tiefenkanten unter 45° mit halber Länge; die drei verdeckten Kanten gestrichelt.
+- **Formelzeichen:** u (Umfang), A (Flächeninhalt), O (Oberflächeninhalt); Seiten a, b, c, parallele Seiten eines Trapezes a und c mit Höhe h, Diagonalen e und f mit Schnittpunkt M, Höhen h_a, h_b in KaTeX. Im Klartext keine Indizes (kein „A_1“, „h_a“): „erste/zweite Teilfläche“, „zugehörige Höhe“.
+- **Gleichungsketten** sind einheitenkorrekt (`A = \tfrac{1}{2} \cdot 6\ \text{cm} \cdot 8\ \text{cm} = \tfrac{1}{2} \cdot 48\ \text{cm}^{2} = 24\ \text{cm}^{2}`); Summenzeilen ohne Formelzeichenpräfix. Flächeneinheiten werden schrittweise mit dem Faktor 100 umgerechnet (mm² – cm² – dm² – m² – a – ha – km²).
+- **Seitenlängen schräger Seiten** werden nur angegeben oder als Ablenker verwendet, nie berechnet (kein Satz des Pythagoras).
+- Die Notation (O, u, Höhenbezeichnung) folgt den Auftragsvorgaben; der Abgleich mit dem Zeichenkatalog ist offen (CURRICULUM_SOURCES.md, DECISIONS.md O14).

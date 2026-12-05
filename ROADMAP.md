@@ -13,3 +13,5 @@ Keine Zeitplanung; Reihenfolge bestätigt, konkrete Gates vorgeschlagen.
 | 7 – Release | Gesamtprüfung, Geräteperformance, Datenschutz, Rechte, Freigabe, GitHub Pages |
 
 Quellenextraktion, Generatorentwicklung und Assetproduktion können parallel erfolgen, soweit Abhängigkeiten erfüllt sind. Jede Stufe mit Tests und Review. Prototyp ist nicht gleich vollständige Version. Keine Veröffentlichung ungeprüfter mathematischer Inhalte.
+
+Stand 05.12.2026: In Phase 2 sind die Generatoren P2.2.1 (Basisengine), P2.2.2 (Größen) und P2.2.3 (Geometrie mit SVG-Abbildungen, 0.6.0-prototype) implementiert und lokal geprüft; unabhängige Prüfung und fachliche Abnahme von P2.2.3 stehen aus. Die Abbildungen sind noch nicht in das Spiel eingebunden (Aufgabenoverlay: P2.3).

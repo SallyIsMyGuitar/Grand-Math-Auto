@@ -522,14 +522,15 @@ function checkTask(task: MathTask, generatorId: string, level: 1 | 2 | 3, seed: 
 // ---------------------------------------------------------------------------
 
 describe('Generator-Registry', () => {
-  it('enthält genau die zehn implementierten Familien mit stabilen IDs', () => {
-    expect(generators.map((g) => g.generatorId)).toEqual([...FAMILY_IDS, ...GRO_FAMILY_IDS]);
-    expect(() => getGenerator('M05-GEO-01')).toThrow();
+  it('enthält die zehn Familien aus P2.2.1/P2.2.2 mit stabilen IDs (Geometrie: eigene Prüfdatei)', () => {
+    const ids = generators.map((g) => g.generatorId);
+    expect(ids.slice(0, 10)).toEqual([...FAMILY_IDS, ...GRO_FAMILY_IDS]);
+    expect(() => getGenerator('M99-XXX-01')).toThrow();
     const themen: Record<string, string> = {};
     for (const id of [...FAMILY_IDS, ...GRO_FAMILY_IDS]) {
       themen[id] = id.startsWith('M06') ? 'RS-M6-LB1' : id.startsWith('M05-INT') ? 'RS-M5-LB2' : 'RS-M5-LB4';
     }
-    for (const g of generators) {
+    for (const g of generators.slice(0, 10)) {
       expect(g.topicId).toBe(themen[g.generatorId]);
       expect(g.grade).toBe(g.generatorId.startsWith('M06') ? 6 : 5);
     }

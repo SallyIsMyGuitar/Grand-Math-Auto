@@ -93,3 +93,22 @@ Dieses Paket verwendet **ausschließlich exakte Antworten**:
 - Formforderung je Aufgabe: ganzzahlige Ergebnisse `integer` (Dezimal- oder Brucheingabe wertgleich → `needs_form`),
   Ergebnisse mit Nachkommastellen `any` (jede wertgleiche Darstellung, z. B. `0,75` oder `3/4` bei `answerType
   number` nur als Dezimalzahl, da der Parser für `number` keine Bruchstrich-Eingabe zulässt).
+
+## Geometrie-Generatoren (P2.2.3, 05.12.2026)
+Die Antworten der neun Geometrie-Familien sind exakte Zahlen (`number`, `integer` bzw. `any`, keine Rundung, kein Toleranzsystem). Neue Validierungslogik ist nicht erforderlich; die Parser- und Formregeln aus P2.2.1/P2.2.2 gelten unverändert (Dezimalkomma, `integer` bei ganzzahligen Ergebnissen).
+
+**Prüfstrategie der Generatoren (`tests/unit/math-generators-geo.test.ts`, `geoChecks.ts`, `geoReference.ts`):** je Familie und Stufe 1 000 Instanzen (27 000 insgesamt), jeweils:
+1. Referenzwert **aus der Abbildung** berechnet (Polygonfläche per Gaußscher Trapezformel, Umfang aus den Randstrecken, gesuchte Strecke, Summe der Netzflächen, Kantenmaße des Schrägbilds) und exakt mit `expected` verglichen – nicht mit der Generatorformel;
+2. jede Gleichungskette der Musterlösung und der Hinweise mit einem eigenen Größenauswerter geprüft (Größenart, Hochstellung der Einheit, Wert; Formelzeichen nur am Kettenanfang);
+3. Texthygiene (kein Backslash im Klartext, kein Schrägstrich-Bruch, kein ASCII-Minus, keine Indizes im Klartext, Hinweise verraten das Ergebnis nicht);
+4. Figurdaten (`pruefeEbeneFigur`, `pruefeNetz`) und SVG-Struktur (`pruefeSvg`: wohlgeformt, keine Skripte/externen Ressourcen, gültige viewBox, Titel, Beschreibung und `role="img"`, rechte Winkel nur als 90°-Bogen mit Punkt auf der Winkelhalbierenden, gesuchte Größen nur als „= ?“ und nicht in der Beschreibung genannt, Beschriftungen innerhalb der viewBox und überlappungsfrei);
+5. Parser über `validateAnswer`: die richtige Antwort (Maßzahl mit Dezimalkomma) wird akzeptiert; Faktor 10, Faktor 1/10 und +1 werden nicht akzeptiert;
+6. Determinismus (gleicher Seed → gleiche Aufgabe), JSON-Rundlauf der Aufgabe, Fingerprint.
+
+**Flächeneinheiten:** alle 49 Paare der sieben Einheiten gegen die unabhängige Tabelle `REF_AREA_UNITS` (mm² = 1, cm² = 100, dm² = 10 000, m² = 10^6, a = 10^8, ha = 10^10, km² = 10^12); Grenzfälle 1 000 mm² = 1/10^9 km², 1 mm² = 1/10 000 dm²; nicht darstellbare Ergebnisse (Grenze 10^9) werfen kontrolliert; Umrechnung zwischen verschiedenen Größenarten wird abgelehnt; bestehende Umrechnungen unverändert.
+
+**Gegenproben (12):** die Prüfungen schlagen bei bewusst falschen Daten an: Flächenfaktor 10 statt 100; Umfang mit Zerlegungslinie; Dreieck ohne ½; falsche Höhenzuordnung; Trapez mit nur einer parallelen Seite; halbe statt ganzer Diagonale; Aussparung addiert statt subtrahiert; vergessene Quaderfläche; ungültiges Netz; falscher Maßwert in der Abbildung; fehlerhafte Winkelmarkierung (Punkt verschoben bzw. quadratische Markierung); gesuchte Seite mit Wert im Bild.
+
+**Variantenhäufigkeit:** je Familie und Stufe sind die Varianten annähernd gleich verteilt (Beispiel M06-GEO-06 Stufe 2: `netz-quader` 346, `netz-wuerfel` 336, `quader-dezimal` 318 von 1 000). Verschiedene Fingerprints je Familie und Stufe: 154 bis 941 von 1 000 (Stufen mit kleinem Parameterraum wiederholen Aufgaben; das ist akzeptiert, solange kein Spielstandssystem Wiederholungen ausschließt). Ausgabe der Zahlen: `GMA_VERBOSE=1 npx vitest run tests/unit/math-generators-geo.test.ts`.
+
+**Grenzen:** Die Prüfungen sind automatisiert und arbeiten auf Datenebene. Sie ersetzen weder die unabhängige Prüfung (GPT-6.2 Sol / Codex) noch die fachliche Abnahme (Game Director). Die sprachliche Angemessenheit der Texte und der Abgleich mit den amtlichen Quellen sind nicht automatisch prüfbar.
