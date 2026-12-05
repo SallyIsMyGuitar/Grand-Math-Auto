@@ -279,3 +279,18 @@ Missionsintegration, keine neuen Abhängigkeiten, kein Mutationsskript (D23).
 
 ### P2.2.3.1 – Geometriekorrekturen nach Review (05.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.6.1-prototype)
 Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkelaussage, Rasterreihenfolge, Netzflächenzuordnung, orientierungsunabhängige Texte, Winkelbogen-Test, Polygonprüfung). 20 neue Regressionstests mit Gegenproben (494 Unit-Tests), Abnahmevorschau neu erzeugt. Status: lokal geprüft; unabhängige Nachprüfung, GitHub-CI und fachliche Abnahme offen; **nicht freigegeben**. Quellenstatus O14 unverändert offen.
+
+### P2.2.5 Teil A – Direkte Proportionalität (06.12.2026, DeepSeek V4.1 Flash, Denkaufwand automatisch, 0.7.3-prototype)
+**Implementiert und lokal geprüft – NICHT unabhängig geprüft, NICHT fachlich abgenommen, NICHT freigegeben.** Basis: main-Commit `fa943f8` (0.7.3-prototype), Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Keine Änderung an Spielwelt, Fahrphysik, Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; keine Versionsanhebung (Teil B hebt auf 0.8.0-prototype an).
+
+| Bestandteil | Umfang | Status |
+|---|---|---|
+| M06-PROP-01 | Direkte Proportionalität erkennen und darstellen (RS-M6-LB6): 9 Varianten in drei Stufen, darunter Graphauswahl mit vier Teilgraphen | implementiert, je Stufe 1000 Instanzen geprüft |
+| M06-PROP-02 | Dreisatz und Verhältnisgleichungen: 9 Varianten in drei Stufen inkl. Einheitenumrechnung und Tabelle | implementiert, je Stufe 1000 Instanzen geprüft |
+| Datenvertrag | `TaskFigure` um `zuordnungsgraph` erweitert; Prüfung in `src/math/zuordnung.ts` | umgesetzt |
+| SVG-Renderer | `renderZuordnungsgraph` im bestehenden Renderer; Achsen mit echten Teilstrichwerten, Ursprung O, Kennungen A–D, gesuchte Stelle als `?` | umgesetzt, Beschriftungsgeometrie rechnerisch für alle Instanzen geprüft |
+| Abnahmebericht | `docs/abnahme/P2.2.5-proportionalitaet.md` (6 reguläre + 8 Spezialbeispiele mit Seed und Fingerprint), `docs/abnahme/P2.2.5-graphen-vorschau.html` | erzeugt, per Test gegen den Code geprüft |
+| Tests | 575 Unit-Tests (30 neu), 6000 neue Generatorinstanzen (72 000 insgesamt), 11 Gegenproben, 15 gepinnte Alt-Fingerprints | bestanden |
+| Quellenprüfung | Fachlehrplan 6 LB6, GI 6 (19.04.2024) S. 20–22 vollständig abgerufen und ausgewertet | durchgeführt, Einschränkungen dokumentiert |
+| Sichtprüfung im Browser | `scripts/zuordnung-visual-check.mjs` und Vorschauseite liegen vor | **nicht ausgeführt** (Chromium fehlt Systembibliothek, keine Root-Rechte) – O15 |
+| Offen | Teil B (M06-PROP-03 Prozentrechnung, 0.8.0-prototype), unabhängige Prüfung, fachliche Abnahme, Browser-Sichtprüfung, Einbindung der Graphen in das Aufgabenoverlay (P2.3) | offen |

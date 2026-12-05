@@ -9,3 +9,4 @@ export * from './formatting';
 export * from './fingerprint';
 export * from './registry';
 export * from './geometry';
+export * from './zuordnung';

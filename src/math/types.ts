@@ -192,8 +192,75 @@ export interface SchraegbildFigur {
   readonly verkuerzung: Rational;
 }
 
-/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur oder Schrägbild. */
-export type TaskFigure = TeilflaechenFigure | TabelleFigure | EbeneFigur | SchraegbildFigur;
+// ---------------------------------------------------------------------------
+// Zuordnungsgraphen (P2.2.5): deklarativ, JSON-kompatibel, ohne Renderer-Logik.
+// Alle Zahlen sind exakte endliche Dezimalzahlen in Achseneinheiten (keine
+// Gleitkommanäherungen aus dem Sachmodell).
+// ---------------------------------------------------------------------------
+
+/**
+ * Achse eines Zuordnungsgraphen. `max` ist der größte beschriftete Achsenwert,
+ * `teilung` die Anzahl der gleich großen Abschnitte von 0 bis `max`. Die
+ * Teilstriche liegen bei k · max / teilung (k = 0 … teilung) und werden mit
+ * ihrem echten Wert beschriftet; der Ursprung O trägt keine Doppelbeschriftung.
+ */
+export interface ZuordnungsAchse {
+  readonly bezeichnung: string;
+  readonly einheit: string | null;
+  readonly max: number;
+  readonly teilung: number;
+}
+
+/**
+ * Punkt eines Graphen in Achseneinheiten. `kennzeichen` wird neben dem Punkt
+ * angezeigt (z. B. „P₁“), sonst null. Ein Punkt mit `gesucht: true` wird
+ * **nicht** gesetzt: Die Darstellung markiert nur seine x-Stelle mit einem
+ * Fragezeichen, damit die gesuchte Lösung nicht ablesbar ist.
+ */
+export interface ZuordnungsPunkt {
+  readonly x: number;
+  readonly y: number;
+  readonly kennzeichen: string | null;
+  readonly gesucht: boolean;
+}
+
+/**
+ * Ein Teilgraph einer Zuordnung.
+ * - 'ursprungshalbgerade': durchgehende Halbgerade durch den Ursprung (k > 0),
+ *   also die Darstellung einer direkten Proportionalität;
+ * - 'gerade': durchgehende Gerade mit Achsenabschnitt ≠ 0 (nicht proportional);
+ * - 'keine': nur die eingezeichneten Punkte (diskret; keine durchgehende
+ *   Verbindung – bei diskreten Anzahlen ohne fachliche Rechtfertigung Pflicht).
+ * `kennung` beschriftet den Teilgraphen (Auswahlaufgaben A–D), sonst null.
+ * `achsenabschnitt` ist der y-Wert bei x = 0 (bei 'ursprungshalbgerade' 0).
+ */
+export interface ZuordnungsGraph {
+  readonly kennung: string | null;
+  readonly punkte: readonly ZuordnungsPunkt[];
+  readonly verbindung: 'ursprungshalbgerade' | 'gerade' | 'keine';
+  readonly achsenabschnitt: number;
+}
+
+/**
+ * Zuordnungsgraph mit x- und y-Achse. `gitter` zeichnet Hilfslinien an den
+ * Teilstrichen (nur bei eindeutigem Raster sinnvoll). Mehrere Graphen in einer
+ * Abbildung sind durch Strichmuster und die Kennungen A–D unterscheidbar.
+ */
+export interface ZuordnungsgraphFigure {
+  readonly kind: 'zuordnungsgraph';
+  readonly xAchse: ZuordnungsAchse;
+  readonly yAchse: ZuordnungsAchse;
+  readonly graphen: readonly ZuordnungsGraph[];
+  readonly gitter: boolean;
+}
+
+/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur, Schrägbild oder Zuordnungsgraph. */
+export type TaskFigure =
+  | TeilflaechenFigure
+  | TabelleFigure
+  | EbeneFigur
+  | SchraegbildFigur
+  | ZuordnungsgraphFigure;
 
 /**
  * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,

@@ -125,3 +125,18 @@ Die Antworten der neun Geometrie-Familien sind exakte Zahlen (`number`, `integer
 - **Grundmengenprüfung:** ℕ ohne null, ℤ, ℚ an der kanonischen Rational-Darstellung; gehört die rechnerische Lösung nicht zu G, ist L = ∅ (Single Choice mit genau einer richtigen Option). Wert-Aufgaben verlangen Mitgliedschaft; die Konsistenzprüfung meldet fälschlich leere und fälschlich nicht-leere Mengen.
 - **Lösungsstrategie:** Umformungsstrich nur bei x + b = c und a · x = c, stets mit der schulüblichen Umkehroperation (| − b bzw. | + |b|, | : a), dieselbe zulässige Operation auf beiden Seiten; a·x + b = c nur rückwärts. Jede Musterlösung enthält Probe an der ursprünglichen Gleichung, Grundmengenentscheidung (∈/∉), Lösungsmenge und Antwortsatz bei Sachaufgaben.
 - **Antwortvertrag:** eindeutige Lösungen als Wert über die bestehenden Typen number (`integer`, `any`) und fraction (`fraction_reduced`; ungekürzte Eingabe → `needs_form`); Renderer zeigt „L = { Eingabefeld }“ aus `params.loesungsmenge` = 'wert'. Keine neuen Antworttypen, kein Mengen- oder Gleichungsparser.
+
+## Antwortvertrag der Proportionalitäts-Familien (P2.2.5 Teil A, 06.12.2026)
+Kein neuer Antworttyp und kein neuer Parser; verwendet werden ausschließlich `number` und `single_choice`.
+
+- **`number` mit `requiredForm: 'any'`**, wenn das Ergebnis ein Geldbetrag in € ist (dann sind `10,5` und `10,50` gleichwertig) oder wenn es nicht ganzzahlig ist.
+- **`number` mit `requiredForm: 'integer'`**, wenn das Ergebnis eine ganze Zahl ohne Geldbezug ist (z. B. `x = 35`, `300 Gewinne`, `4 kg`, `k = 3`).
+- **Einheit:** Die Einheit steht im Aufgabentext („Gib das Ergebnis in … an.“), nicht in der Eingabe. Der Antwortsatz der Musterlösung nennt Wert und Einheit
+  („Das Ergebnis lautet 28,80 €.“); Geldbeträge erscheinen dort immer mit zwei Nachkommastellen.
+- **`single_choice`:** Bewertung ausschließlich über die stabile Antwort-ID (`validateChoiceAnswer`); `expected` enthält den 0-basierten Index der richtigen
+  Option, `requiredForm` ist `any`, `targetDenominator` ist `null`. Als richtig gilt genau eine Option; die übrigen sind fachlich falsch, nicht nur anders formuliert.
+  Bei Verhältnisgleichungen werden die Optionen als KaTeX-Brüche gezeigt; ihre Lösungen für x sind paarweise verschieden (im Generator geprüft).
+- **Keine Antwortmöglichkeit ist eine wertgleiche Umformung einer anderen:** Bei Zuordnungsvorschriften unterscheiden sich die Vorschriften strukturell,
+  bei Faktorangaben unterscheiden sich die Zahlenwerte, bei Verhältnisgleichungen die Lösungen für x.
+- **Keine Eingabe von Einheiten, Prozentzeichen oder Formeln**; keine Toleranzen, keine Rundung. Ergebnisse sind stets exakt rationale Werte und als endliche
+  Dezimalzahl mit höchstens sechs Nachkommastellen darstellbar (für alle 6000 Instanzen geprüft).

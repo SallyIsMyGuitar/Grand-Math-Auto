@@ -34,6 +34,9 @@ Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umge
 - P2.2.4.2 (0.7.2-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Restkorrekturen K01, K02, K04, K05, K06 nach Review 6205397146 auf PR #8. Nachprüfung und fachliche Abnahme stehen aus.
 - P2.2.4.3 (0.7.3-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung): Restkorrekturen K04–K06 nach Review 6206657030 auf PR #8.
 
+## Tatsächlich eingesetztes Entwicklermodell für P2.2.5
+- P2.2.5 Teil A (Direkte Proportionalität, M06-PROP-01/02): DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch), Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Noch ohne Versionsanhebung (0.7.3-prototype); Teil B folgt auf demselben Branch und hebt auf 0.8.0-prototype an. Unabhängige Prüfung und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 

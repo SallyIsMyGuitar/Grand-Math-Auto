@@ -454,3 +454,24 @@ Neu: `tests/unit/math-generators-alg-b.test.ts` (10 Tests); `tests/unit/algRefer
 
 ## P2.2.4.3 – Letzte Restkorrekturen (0.7.3-prototype)
 `npm run check`: 545/545 Unit-Tests; bestehende 66 000 Generatorprüfungen bestanden; `npm audit` 0, `git diff --check` sauber. Rangverteilung nicht leerer Grundmengenaufgaben (4 000 Seeds, Ablenker aus G kleiner / größer / Randfall nur oberhalb): ℕ 65 / 77 / 16, ℤ 82 / 85 / 0. Gegenproben: alter Fass-Lösungsweg und ausschließliche Auswahl x + 1 werden abgelehnt. Nicht ausgeführt: Spiel-E2E lokal, Geometrie-/Lehrplanprüfung.
+
+## Phase 2 – P2.2.5 Teil A: Direkte Proportionalität (06.12.2026)
+Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2. Branch `vibe/p2-2-5-proportionalitaet-25f40c`, Version 0.7.3-prototype (keine Versionsanhebung in Teil A).
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Installation aus Lockfile | `npm ci` | 46 Pakete, 0 Schwachstellen |
+| Typprüfung | `npm run typecheck` | bestanden |
+| Unit-Tests | `npm test` | 575 Tests in 22 Dateien bestanden (545 vorher + 30 neue) |
+| Produktions-Build inkl. Build-Trennung | `npm run build` | bestanden; `dist` enthält keine Testschnittstelle |
+| Gesamtprüfung | `npm run check` | bestanden |
+| Abhängigkeiten | `npm audit` | 0 Schwachstellen |
+| Whitespace-/Konfliktprüfung | `git diff --check` | keine Befunde |
+
+**Neue Generatorprüfungen (6000 Instanzen):** `tests/unit/math-generators-prop.test.ts` prüft 2 Familien × 3 Stufen × 1000 Seeds. Je Instanz: Determinismus (Fingerprint, Text, Parameter, Erwartungswert), verlustfreier JSON-Rundlauf, Unabhängigkeit des Fingerprints vom Seed, tatsächliches Auftreten aller vorgesehenen Varianten, Mindestvielfalt (≥ 300 verschiedene Fingerprints je Familie und Stufe, ≥ 40 je Variante) und die vollständige Prüfung aus `tests/unit/propChecks.ts`. Zusammen mit den früheren Paketen sind es **72 000 Generatorinstanzen**; Teil B ergänzt auf 75 000.
+
+**Unabhängige Referenz (`tests/unit/propReference.ts`, `tests/unit/propChecks.ts`):** eigene BigInt-Arithmetik und eigene Auswertung der sichtbaren Inhalte – Quotienten aus den Tabellenzellen der Abbildung, Proportionalitätsfaktor aus den Graphpunkten, Auflösen der angezeigten Verhältnisgleichung nach x, Klassifikation jeder Antwortmöglichkeit (Zuordnungsvorschrift über f(0)/f(1)/f(2), Tabellenprüfung über die Quotienten, Gegenbeispiel über die beiden Wertepaare, Graphauswahl über die Ursprungshalbgerade der Abbildung, fehlerhafte Zeile über die Mehrheit der Quotienten). Zusätzlich: alle Lösungsformeln als Gleichheits- bzw. Entspricht-Ketten, Antwortsatz mit Wert und Einheit, Centgenauigkeit der Geldbeträge, Eingeb- und Bewertbarkeit über den öffentlichen Validator, Abbildungsvertrag und – für jede Graphaufgabe – die Beschriftungsgeometrie (alle Labels im viewBox, keine Überlappung).
+
+**Gezielte Gegenproben (`tests/unit/prop-review-regression.test.ts`, 20 Tests, davon 11 Gegenproben):** falscher Quotient in der Tabelle, Division durch null (x = 0), Gerade mit falschem Ursprung, fehlerhafte Graphkoordinaten, vertauschte Verhältnisse in der Antwortauswahl, doppelt richtige Antwortmöglichkeit, falsche Einheitenumrechnung (g statt kg), um Faktor 100 verfälschter Antwortwert, im Aufgabentext verratene Lösung, verfälschte Tabelle, verfälschte Zuordnungsvorschrift. Jede Gegenprobe verändert sichtbaren Aufgabeninhalt bzw. den Antwortvertrag und weist nach, dass die Prüfung den Fehler meldet. Zusätzlich: Teilstriche tragen echte Werte, Ursprungshalbgerade wird nur bei k > 0 durch den Ursprung erkannt, der Abbildungsvertrag lehnt falsche Achsen/Geraden/Punkte/doppelte Kennungen ab, der Renderer zeichnet alle Kennungen und den Ursprung ohne Überlappung, und 15 Fingerprints aus P2.2.1–P2.2.4 sind unverändert (zusätzlich 330 Stichproben gegen den Stand von `main` verglichen).
+
+**Nicht ausgeführt:** Browser-Sichtprüfung der Graphen (Chromium startet in dieser Umgebung nicht: `libglib-2.0.so.0` fehlt, `playwright install-deps` benötigt Root-Rechte). Die Vorschauseite und das Prüfskript liegen bereit; die geometrische Beschriftungsprüfung erfolgt ersatzweise rechnerisch für alle Instanzen. Keine Spiel-E2E-Tests (unverändert nicht betroffen), keine erneute Prüfung der Geometrie und Algebra.

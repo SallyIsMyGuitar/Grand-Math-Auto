@@ -297,3 +297,26 @@ Nur K04, K05, K06; Berechnungen und Architektur unverändert.
 | T111 | **K04:** Sachkontexte tragen eigene Begriffe für Text, Hinweise, Lösungsweg und Antwort: Ticket „Buchungsgebühr“, Kiste „Gewicht der leeren Kiste“, Fass „im Fass verbleibende Wassermenge“; keine Sammelformulierung mit Schrägstrich. | Review K04 (probe-3). | src/math/generators/alg03.ts |
 | T112 | **K05:** Bei nicht leerer Lösungsmenge wird die Richtung des Fehlwerts aus G (x − 1 oder x + 1 zuerst) seedabhängig gewählt; unzulässige Kandidaten (z. B. 0 in ℕ) entfallen, dann greift die andere Richtung. Alle bestätigten Regeln bleiben. | Review K05 (probe-2, probe-62). | src/math/generators/alg03.ts |
 | T113 | **K06:** Tests für Sachbegriffe (Gegenprobe: alter Fass-Lösungsweg) und Rangverteilung getrennt nach ℕ/ℤ (Gegenprobe: ausschließlich x + 1). Verteilung nicht erzwungen, nur Anteil > 25 % je Richtung. | Review K06. | tests/unit/math-generators-alg-b.test.ts |
+
+## Phase 2 – P2.2.5 Teil A / Direkte Proportionalität – Technische Entscheidungen (DeepSeek V4.1 Flash, Mistral Hosted, Denkaufwand automatisch; vom Game Director zu bestätigen)
+Grundlage: main-Commit `fa943f8` (0.7.3-prototype). Auftragsvorgabe: keine neue Abhängigkeit, keine Spielintegration, keine Versionsanhebung, kein PR; Teil B auf demselben Branch.
+
+T89: **Neue Abbildungsart `zuordnungsgraph`** statt Erweiterung der Geometriefiguren. Begründung: Geometrie-Graphen sind geschlossene Polygone mit Maßangaben; ein Achsenkreuz mit Teilstrichen, Ursprung und mehreren Teilgraphen hat einen anderen Vertrag. Die bestehenden Abbildungsarten und der Geometrie-Renderer bleiben unverändert (per Fingerprint-Stichprobe und Renderer-Regressionstest belegt).
+
+T90: **Achsen sind linear von 0 bis `max` geteilt** (`teilung` gleich große Abschnitte); jeder Teilstrich trägt seinen echten Wert, der Ursprung trägt `O` statt `0`. Damit ist keine absichtlich falsch skalierte, aber maßstäblich wirkende Darstellung möglich. Die x- und y-Achse dürfen unterschiedliche Einheiten je Pixel haben (verschiedene Größenarten); das ändert die Proportionalitätsaussage nicht.
+
+T91: **Gesuchte Stellen werden nicht gezeichnet.** Ein Punkt mit `gesucht: true` erscheint nur als `?` an seiner x-Stelle mit gestrichelter senkrechter Hilfslinie; sein y-Wert steht weder im Bild noch in Titel/Beschreibung. Damit ist die Lösung nicht ablesbar und der Fingerprint enthält keine Preisgabe (der y-Wert der gesuchten Stelle bleibt in den Daten, damit die Referenzprüfung die Konsistenz belegen kann).
+
+T92: **Diskrete Werte ohne durchgehende Linie.** `verbindung: 'keine'` ist für diskrete Anzahlen Pflicht; eine durchgehende Linie (`ursprungshalbgerade` oder `gerade`) nur bei fachlich kontinuierlichen Größen. Eine Gerade mit Achsenabschnitt 0 ist als `gerade` unzulässig (wäre eine Ursprungshalbgerade) – der Datenprüfer lehnt das ab, damit kein Distraktor versehentlich proportional wirkt.
+
+T93: **Single Choice bei Zuordnungsvorschriften statt Freitext.** Die vier Vorschriften stehen als KaTeX-Formel in der Antwortmöglichkeit, der Klartext nennt den Sachkontext. Bewertet wird die Antwort-ID; als richtig gilt genau eine Vorschrift, geprüft durch Auswertung von f(0), f(1), f(2) aus der angezeigten Formel (nicht aus den Generatorparametern).
+
+T94: **Antwortform:** Geldbeträge in € immer `requiredForm: 'any'` (10,5 = 10,50), ganzzahlige Ergebnisse ohne Geldbezug `integer`. Die Einheit steht im Aufgabentext, nicht in der Eingabe. Kein neuer Antworttyp.
+
+T95: **Verhältnisgleichungen im Klartext mit Doppelpunkt** (`3 : 4,50 = 7 : x`) als Klartextfassung der Antwortmöglichkeit, in KaTeX als echter Bruch. Grund: Schrägstrichbrüche sind in sichtbaren Texten unzulässig, und die Optionstexte müssen sich unterscheiden. Die Optionen werden im Generator so gewählt, dass ihre Lösungen für x paarweise verschieden sind; wertgleiche Umformungen der richtigen Gleichung sind ausgeschlossen.
+
+T96: **Keine Dezimalzahlen im Zähler eines KaTeX-Bruchs** (`\tfrac{1{,}5}{2}`). Die Referenzprüfung der Musterlösungen wertet nur Brüche mit ganzzahligen Komponenten aus; Dezimalquotienten werden deshalb als `1,5 : 2 = 0,75` geschrieben. Das ist zugleich die schulübliche Schreibweise.
+
+T97: **Grenzen der Sichtprüfung:** Die gezielte Browser-Sichtprüfung der Graphen konnte in dieser Umgebung nicht ausgeführt werden (Chromium startet nicht: fehlende Systembibliothek `libglib-2.0.so.0`; `playwright install-deps` scheitert an fehlenden Root-Rechten). Ersatzweise prüft die Testsuite für jede der 6000 Instanzen mit Graph, dass alle Beschriftungen im viewBox liegen und sich nicht überlappen. Die Vorschauseite `docs/abnahme/P2.2.5-graphen-vorschau.html` und das Prüfskript `scripts/zuordnung-visual-check.mjs` liegen für die Nachprüfung auf einem Rechner mit lauffähigem Chromium bereit (offener Punkt O15).
+
+O15 (P2.2.5 Teil A): Vor der fachlichen Abnahme ist die gezielte Browser-Sichtprüfung der Zuordnungsgraphen nachzuholen (`node scripts/zuordnung-visual-check.mjs` auf einem Rechner mit lauffähigem Chromium; Seitenbreiten 1180, 820 und 390 CSS-Pixel). Zusätzlich sind die Graphen gegen die Abbildungen der Grundlegenden Inhalte 6, S. 20–21, visuell abzugleichen (Achsenbezeichnung, Ursprungsbezeichnung O, Darstellung der Ursprungshalbgeraden).

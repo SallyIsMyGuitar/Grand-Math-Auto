@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.3-prototype + P2.2.5 Teil A (Direkte Proportionalität) – Branch `vibe/p2-2-5-proportionalitaet-25f40c`
+Noch ohne Versionsanhebung (Teil B hebt auf 0.8.0-prototype an).
+- **M06-PROP-01 Direkte Proportionalität erkennen und darstellen** (RS-M6-LB6, Jahrgangsstufe 6, Profil alle, ohne Taschenrechner):
+  neun Varianten in drei Stufen – Zuordnungsvorschriften beurteilen, Tabellen prüfen, Gegenbeispiele unterscheiden, Proportionalitätsfaktor
+  bestimmen, Tabellenwerte ergänzen, Werte am Graphen ablesen, Ursprungshalbgerade unter vier Teilgraphen erkennen, fehlerhafte Tabellenzeilen
+  finden, Aussagen beurteilen.
+- **M06-PROP-02 Dreisatz und Verhältnisgleichungen**: neun Varianten – Dreisatz über die Einheit (Stückpreise, Mengen, gleichmäßige
+  Leistungen), Verhältnisgleichungen durch Kürzen und Erweitern lösen (auch als Single Choice), Dreisatz mit Einheitenumrechnung,
+  Angaben aus einer Tabelle, Verhältnisgleichung in einem Sachkontext.
+- **Neue Abbildungsart `zuordnungsgraph`** (deklarativ, JSON-kompatibel) mit Achsen, Teilstrichen, Ursprung O, Punkten und den
+  Verbindungsarten Ursprungshalbgerade, Gerade und einzelne Punkte; Datenprüfung in `src/math/zuordnung.ts`, Zeichnung im bestehenden
+  SVG-Renderer (`src/geometry/svgRenderer.ts`). Geometrie- und Algebra-Abbildungen sowie alle bisherigen Fingerprints bleiben unverändert.
+- Tests: 6000 neue Generatorinstanzen (2 Familien × 3 Stufen × 1000 Seeds), damit 72 000 insgesamt; unabhängige Nachrechnung aus den
+  sichtbaren Inhalten, 12 Gegenproben, 20 Regressionstests, Graphvorschau unter `docs/abnahme/P2.2.5-graphen-vorschau.html`.
+- P2.2.5 ist nicht freigegeben: unabhängige Prüfung und fachliche Abnahme stehen aus.
+
 ## 0.7.3-prototype – 2026-12-05 – P2.2.4.3: Letzte Restkorrekturen nach Review 6206657030 (PR #8)
 Claude Sonnet 5.5, Denkaufwand Mittel. Nur K04, K05, K06. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
 - **K04:** kontextspezifische Begriffe (Buchungsgebühr, Gewicht der leeren Kiste, im Fass verbleibende Wassermenge) in Hinweisen, Lösungsweg und Antwort.

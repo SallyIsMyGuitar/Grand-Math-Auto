@@ -219,3 +219,50 @@ Implementiert und automatisch geprüft (3 000 neue Instanzen, unabhängige BigIn
 
 ### Testergebnisse (Teil B)
 524 Unit-Tests bestanden (10 neue in `tests/unit/math-generators-alg-b.test.ts`); 3 × 1 000 = 3 000 neue Generatorinstanzen (insgesamt 66 000); fünf Gegenproben (Division durch null, Lösung außerhalb der Grundmenge, fälschlich leere Lösungsmenge, falsche Umkehroperation, fehlerhafte Äquivalenzumformung/falsche Probe); Fingerprints von Teil A gegenüber Teil B unverändert (Regressionstest). `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
+
+## Status P2.2.5 Teil A (06.12.2026): Direkte Proportionalität, 24 Familien
+Implementiert und automatisch geprüft (6000 neue Instanzen, unabhängige Referenz aus den sichtbaren Inhalten),
+**zur unabhängigen technischen Prüfung und fachlichen Abnahme bereit – nicht freigegeben**. Noch ohne Versionsanhebung (0.7.3-prototype); Teil B folgt auf demselben Branch.
+
+| Generator-ID | Themen-ID | Jg. | Familie | Quelle (geprüft) | Status |
+|---|---|---|---|---|---|
+| M06-PROP-01 | RS-M6-LB6 | 6 | Direkte Proportionalität erkennen und darstellen | Fachlehrplan RS 6 LB6; GI 6 (19.04.2024) S. 20–22 | implementiert |
+| M06-PROP-02 | RS-M6-LB6 | 6 | Dreisatz und Verhältnisgleichungen | ebenda, S. 22 | implementiert |
+| M06-PROP-03 | RS-M6-LB6 | 6 | Prozentrechnung | ebenda, S. 22–23 | Teil B, offen |
+
+Gemeinsam: Profil „alle“, Jahrgangsstufe 6, „Ohne Taschenrechner“, genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung.
+
+### Varianten und Parametergrenzen
+**M06-PROP-01** (9 Varianten, je 3 Stufen)
+- Stufe 1 – `regel-zuordnen` (vier Zuordnungsvorschriften, genau eine mit y = k·x, k > 0; Gegenstücke y = 2·x + 5, y = 30 : x, y = 120 − 4·x), `tabelle-pruefen`
+  (drei Wertepaare, Quotienten gleich oder in der letzten Zeile abweichend; Optionen: k richtig, k falsch, „nicht proportional“, „umgekehrt proportional“),
+  `gegenbeispiel` (vier Angaben mit je zwei Wertepaaren, genau eine mit ungleichen Quotienten).
+- Stufe 2 – `faktor-bestimmen` (Tabelle mit drei Zeilen, k = y : x, k ∈ {1/4, 1/2, 3/4, 1, 3/2, 2, 5/2, 3}), `tabelle-ergaenzen` (dritte Zeile gesucht,
+  x ∈ 5…9), `graph-ablesen` (Ursprungshalbgerade, x-Achse 0…8 oder 0…10 in Schritten von 2, k ∈ {1,5; 2; 2,5; 3; 4}; gesuchte Stelle und ihr y-Wert liegen
+  genau auf Teilstrichen, damit ohne Rundung ablesbar).
+- Stufe 3 – `graph-auswahl` (eine Abbildung mit vier Teilgraphen A–D: genau eine Ursprungshalbgerade, eine Gerade mit Achsenabschnitt 2, eine mit
+  Achsenabschnitt 1, eine Punktfolge ohne Verbindung), `fehlerhafte-tabelle` (vier Zeilen, genau ein y-Wert falsch; Optionen „Zeile 1“ bis „Zeile 4“),
+  `aussage-beurteilen` (gegebenes Wertepaar, gesuchter Wert, falscher Wert, falscher Faktor, falsche Verdopplungsaussage).
+
+**M06-PROP-02** (9 Varianten, je 3 Stufen)
+- Stufe 1 – `dreisatz-hochrechnen` (Stückpreise/Massen, 2…6 → 5…12 Einheiten), `dreisatz-einheit` (Herunterrechnen auf eine Einheit),
+  `dreisatz-leistung` (gleichmäßige Leistung: Runden → Zeit, Flaschen → Inhalt). Wert je Einheit mit höchstens zwei Nachkommastellen.
+- Stufe 2 – `verhaeltnisgleichung-loesen` (`a/b = c/x`, Lösung durch Kürzen und Erweitern), `verhaeltnisgleichung-kuerzen` (`a/b = x/d`),
+  `verhaeltnisgleichung-auswahl` (drei vorgelegte Gleichungen, deren Lösungen für x paarweise verschieden sind – im Generator geprüft).
+- Stufe 3 – `dreisatz-einheiten` (3…8 → 10…20 Personen, Mehl in g, Ergebnis in kg), `dreisatz-tabelle` (Tabelle mit zwei vollständigen Zeilen und
+  gesuchter dritter Zeile, Ergebnis in kg), `verhaeltnisgleichung-sachkontext` (Stichprobe 5…9 Lose, Anteil 1…4, Gesamtmenge 15…81 Lose).
+
+### Grenzen und ausgeschlossene Inhalte
+- Keine Prozentrechnung (Teil B), keine Zinsrechnung, keine mehrstufigen prozentualen Veränderungen, keine Rückwärtsrechnung mit verändertem Grundwert.
+- Indirekte Proportionalität erscheint **nur** als begründetes Gegenbeispiel (y = 30 : x) und nie als Aufgabentyp.
+- Keine Division durch null: Anzahlen ≥ 2, Divisoren ≥ 2, keine Tabellenzeile mit x = 0; bei x = 0 wird kein Quotient gebildet.
+- Keine Rundung und keine Toleranz; alle Ergebnisse sind exakte endliche Dezimalzahlen.
+- Keine formalen Bruchgleichungsumformungen (kein Kreuzmultiplikationsformalismus als Lösungsweg), keine Gleichungssysteme, keine Algebra jenseits des Dreisatzes.
+- Keine neue Grafikbibliothek, keine allgemeine Funktionsplotter-Engine, keine Änderung der Geometrieabbildungen.
+
+### Abbildungsvertrag `zuordnungsgraph`
+`{ kind: 'zuordnungsgraph', xAchse, yAchse, graphen, gitter }` mit `ZuordnungsAchse { bezeichnung, einheit|null, max, teilung }`,
+`ZuordnungsGraph { kennung|null, punkte, verbindung, achsenabschnitt }` und
+`ZuordnungsPunkt { x, y, kennzeichen|null, gesucht }`. Geprüft von `pruefeZuordnungsFigur` (Achsen, Teilstriche, Punktlagen, Ursprungstreue,
+Quotientengleichheit einer Ursprungshalbgeraden, Achsenabschnitt ≠ 0 bei Geraden, keine doppelten x-Werte bei Punktfolgen, höchstens eine gesuchte Stelle).
+Gezeichnet von `renderZuordnungsgraph` im bestehenden SVG-Renderer; die Daten gehen vollständig in den Fingerprint ein.

@@ -24,8 +24,10 @@ import { geo09 } from './generators/geo09';
 import { alg01 } from './generators/alg01';
 import { alg02 } from './generators/alg02';
 import { alg03 } from './generators/alg03';
+import { prop01 } from './generators/prop01';
+import { prop02 } from './generators/prop02';
 
-/** Alle implementierten Generatorfamilien (P2.2.1, P2.2.2, P2.2.3 und P2.2.4). */
+/** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5). */
 export const generators: readonly GeneratorDefinition[] = [
   int01,
   int02,
@@ -49,6 +51,8 @@ export const generators: readonly GeneratorDefinition[] = [
   alg01,
   alg02,
   alg03,
+  prop01,
+  prop02,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

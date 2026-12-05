@@ -95,3 +95,30 @@ Hinweise dürfen die richtige Antwort oder ihre Position nicht verraten: keine O
 - **⇔ (Klartext) kennzeichnet Äquivalenzaussagen** („dieselbe zulässige Operation auf beiden Seiten“); Rechenketten in Lösungen bleiben Gleichungen mit „=“.
 - **Lösungsdarstellung:** Lösungsmenge als eigene Zeile (`L = \\{5\\}`); Probe immer an der ursprünglichen Gleichung; Grundmengenentscheidung (∈/∉ G) immer vor der Lösungsmengenangabe. Bei eindeutigen Lösungen gibt der Schüler nur den Wert ein (Anzeige „L = { Eingabefeld }“, Renderer-Vertrag P2.3).
 - **Terme:** T(x), T₁(x), T₂(x) (tiefgestellte Indizes in KaTeX als `T_1`); Bruchkoeffizienten und -lösungen als `\\tfrac`, Dezimalwerte mit `{,}` in KaTeX bzw. Komma im Klartext; keine Schrägstrich-Brüche im sichtbaren Klartext.
+
+## Direkte Proportionalität und Zuordnungsgraphen (P2.2.5 Teil A, 06.12.2026)
+Belegt an den Grundlegenden Inhalten 6 (Stand 19.04.2024), S. 20–22, und am Zeichenkatalog (Stand 12.07.2022, S. 3).
+
+| Schreibweise | Verwendung | Beleg |
+|---|---|---|
+| `k` | Proportionalitätsfaktor als konstanter Quotient `y : x` (amtlich „der konstante Quotient P/W = k“) | GI 6 S. 21 |
+| `k = 2{,}5` in KaTeX, `k = 2,5` im Klartext | Faktorangabe in Antwortmöglichkeiten und Lösungen | GI 6 S. 21; deutsches Dezimalkomma GI 6 S. 5 |
+| „direkt proportional“, „verhältnis- bzw. quotientengleich“, „Ursprungshalbgerade“ | Fachbegriffe des Lernbereichs, ausgeschrieben (kein Kürzel) | Fachlehrplan 6 LB 6; GI 6 S. 21 |
+| `\tfrac{a}{b} = \tfrac{c}{x}` | Verhältnisgleichung mit einer gesuchten Größe | GI 6 S. 22 |
+| `a \;\widehat{=}\; b` | Dreisatzzeile „a entspricht b“ | Zeichenkatalog S. 3; GI 6 S. 22 |
+| `2{,}5 \cdot x`, `2 \cdot x + 5`, `30 : x` | Zuordnungsvorschriften (nur im Rahmen der Gegenbeispiele) | eigene Konvention |
+| Achsenbeschriftung „Menge in kg“, „Preis in €“ | Größe und Einheit in einer Zeile über bzw. neben der Achse | eigene Konvention (Größenangabe GI 5 S. 6) |
+| Ursprungsbezeichnung `O` | Ursprung des Achsenkreuzes | Zeichenkatalog S. 3 |
+
+Festlegungen dieses Pakets:
+- **Zuordnungsgraph:** Achsen beginnen bei 0 und tragen Teilstriche mit ihren echten Werten; jeder Teilungsschritt ist eine endliche Dezimalzahl.
+  Die Beschriftung „0“ entfällt am Ursprung (dort steht `O`). Teilgraphen unterscheiden sich in **Strichmuster und Kennung (A–D)**, nicht nur in der Farbe.
+- **Gesuchte Stellen** werden mit `?` und einer gestrichelten senkrechten Hilfslinie markiert; der gesuchte y-Wert erscheint **nicht** im Bild und nicht in den accessible-Texten.
+- **Diskret vs. kontinuierlich:** Diskrete Anzahlen (Stück, Personen, Lose) werden als einzelne Punkte ohne durchgehende Verbindung dargestellt; eine
+  durchgehende Linie erscheint nur bei fachlich kontinuierlichen Größen (Menge in kg, Inhalt in l, Zeit). Eine Ursprungshalbgerade wird immer durchgezogen gezeichnet.
+- **Verhältnisgleichungen** erscheinen als echte KaTeX-Brüche; in der Klartextfassung der Antwortmöglichkeiten wird die amtliche Verhältnisschreibweise mit
+  Doppelpunkt verwendet (`3 : 4,50 = 7 : x`), nie ein Schrägstrichbruch.
+- **Quotienten bei x = 0** werden nie gebildet: Tabellen enthalten keine Zeile mit x = 0, und in Lösungen wird der Ursprung getrennt betrachtet
+  („Der Punkt (0|0) gehört zur Ursprungshalbgeraden; ein Quotient wird dort nicht gebildet“).
+- **Keine falschen Gleichheitsketten:** Gleichungsketten enthalten nur wertgleiche Seiten; Dezimalzahlen stehen nie im Zähler eines KaTeX-Bruchs,
+  stattdessen wird die Divisionsschreibweise mit Doppelpunkt verwendet (`1,5 : 2 = 0,75`).
