@@ -43,4 +43,19 @@ test.describe('Regulärer Produktions-Build', () => {
       }
     }
   });
+
+  test('Testansicht des Aufgabenoverlays ist im Produktions-Build nicht enthalten', async ({ page, request }) => {
+    // vite preview liefert für unbekannte Pfade die Startseite aus (SPA-Fallback); entscheidend ist, dass die Testansicht fehlt.
+    await page.goto(`${PROD}/overlay-test.html`);
+    await expect(page.locator('#ov-form')).toHaveCount(0);
+    await expect(page.locator('[data-ov="root"]')).toHaveCount(0);
+    expect(await page.evaluate(() => '__gmaOverlay' in window)).toBe(false);
+    const scripts = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map((x) => (x as HTMLScriptElement).src));
+    for (const src of scripts) {
+      const body = await (await request.get(src)).text();
+      for (const marker of ['__gmaOverlay', 'overlay-test', 'overlayTest', 'gma-ov-']) {
+        expect(body.includes(marker), `${src}: ${marker}`).toBe(false);
+      }
+    }
+  });
 });

@@ -511,3 +511,142 @@
 .gma-ov-choice-formula {
   font-size: 22px;
 }
+
+/* Rückmeldung, Hilfe und Abschlussübersicht (P2.3.2-D) */
+.gma-ov-feedback[data-state] {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 3px solid var(--ov-ink);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.gma-ov-feedback[data-state='']:not(:empty) {
+  display: none;
+}
+
+.gma-ov-feedback[data-state='correct'] {
+  background: var(--ov-ok-bg);
+  color: var(--ov-ok);
+  border-color: var(--ov-ok);
+}
+
+.gma-ov-feedback[data-state='incorrect'] {
+  background: var(--ov-bad-bg);
+  color: var(--ov-bad);
+  border-color: var(--ov-bad);
+  border-style: double;
+  border-width: 6px;
+}
+
+.gma-ov-feedback[data-state='needs_form'] {
+  background: var(--ov-warn-bg);
+  color: var(--ov-warn);
+  border-color: var(--ov-warn);
+  border-style: dashed;
+}
+
+.gma-ov-feedback[data-state='invalid_input'] {
+  background: #e8f0fe;
+  color: #1c3f7a;
+  border-color: #1c3f7a;
+  border-style: dotted;
+}
+
+.gma-ov-feedback[data-state='solution'] {
+  background: #f1eefc;
+  color: #3b2a7a;
+  border-color: #3b2a7a;
+}
+
+.gma-ov-fb-icon {
+  flex: none;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.gma-ov-help {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.gma-ov-help:empty {
+  display: none;
+}
+
+.gma-ov-card {
+  padding: 12px 16px;
+  background: #fff;
+  border: 2px solid var(--ov-line);
+  border-left-width: 8px;
+  border-radius: 8px;
+}
+
+.gma-ov-card h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.gma-ov-card p {
+  margin: 0 0 6px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-card ol {
+  margin: 0;
+  padding-left: 26px;
+}
+
+.gma-ov-card li {
+  margin: 0 0 10px;
+}
+
+.gma-ov-help-formula {
+  font-size: 26px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-help-formula .katex {
+  white-space: normal;
+}
+
+.gma-ov-body[data-answer='summary'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gma-ov-summary {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  overflow-y: auto;
+}
+
+.gma-ov-summary h3 {
+  margin: 0 0 16px;
+  font-size: 26px;
+}
+
+.gma-ov-summary dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 24px;
+  margin: 0 0 24px;
+  font-size: 22px;
+}
+
+.gma-ov-summary dt.gma-ov-sub {
+  padding-left: 24px;
+  font-size: 19px;
+}
+
+.gma-ov-summary dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}

@@ -338,9 +338,9 @@ test.describe('Aufgabenoverlay: unvollständige und ungültige Eingaben', () => 
     await ov(page, 'check').click();
     expect((await progress(page)).result).toBe('solved');
     await expect(ov(page, 'check')).toBeDisabled();
+    // Nach der Lösung ist das Feld gesperrt; der Fokus liegt auf „Weiter“ (Enter dort löst bewusst „Weiter“ aus).
     const before = await fieldText(page, 'text');
     await page.keyboard.type('99');
-    await page.keyboard.press('Enter');
     expect(await fieldText(page, 'text')).toBe(before);
     expect(await progress(page)).toMatchObject({ result: 'solved', incorrectAttempts: 0 });
   });

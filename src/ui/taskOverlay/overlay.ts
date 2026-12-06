@@ -7,9 +7,9 @@
 
 import 'katex/dist/katex.min.css';
 import './overlay.css';
-import type { AnswerChoice, MathTask } from '../../math/types';
+import type { AnswerChoice, Hint, MathTask, SolutionStep } from '../../math/types';
 import type { ValidationResult } from '../../math/validation';
-import { abandonMission, submitAnswer } from '../../missions/state';
+import { abandonMission, missionStatistics, nextTask, requestHelp, returnToWorld, skipTask, submitAnswer } from '../../missions/state';
 import type { ActiveMission, MissionState, MissionTask } from '../../missions/types';
 import {
   EMPTY_INPUT,
@@ -40,6 +40,10 @@ export interface TaskOverlayOptions {
 
 let overlaySeq = 0;
 
+/** Beschriftung der Hilfe-Schaltfläche je erreichter Stufe (die nächste Stufe wird angeboten). */
+const HELP_LABELS: readonly string[] = ['Hilfe: Hinweis 1', 'Hilfe: Hinweis 2', 'Hilfe: Musterlösung'];
+const HELP_NAMES: readonly string[] = ['Hilfe anfordern: Hinweis 1 anzeigen', 'Hilfe anfordern: Hinweis 2 anzeigen', 'Hilfe anfordern: Musterlösung anzeigen'];
+
 /** Tasten des Ziffernblocks: [Beschriftung, Eingabeaktion, zugängliche Bezeichnung]. */
 type KeyDef = readonly [label: string, action: KeyAction, name: string];
 const digit = (d: string): KeyDef => [d, { type: 'char', ch: d }, `Ziffer ${d}`];
@@ -68,6 +72,7 @@ export class TaskOverlay {
   private progressEl!: HTMLElement;
   private abortButton!: HTMLButtonElement;
   private panel!: HTMLElement;
+  private body!: HTMLElement;
   private left!: HTMLElement;
   private right!: HTMLElement;
   private confirmEl!: HTMLElement;
@@ -79,7 +84,12 @@ export class TaskOverlay {
   private keys: HTMLButtonElement[] = [];
   private choiceButtons: HTMLButtonElement[] = [];
   private checkButton!: HTMLButtonElement;
+  private helpButton!: HTMLButtonElement;
+  private nextButton!: HTMLButtonElement;
   private feedbackEl!: HTMLElement;
+  private helpEl!: HTMLElement;
+  /** Hilfestufe, die zuletzt dargestellt wurde (neue Stufen werden in den sichtbaren Bereich gescrollt). */
+  private shownHelp = 0;
 
   constructor(options: TaskOverlayOptions = {}) {
     this.options = options;
@@ -157,11 +167,12 @@ export class TaskOverlay {
       ),
     );
 
+    this.body = el('div', { class: 'gma-ov-body', attrs: { 'data-ov': 'body' } }, this.left, this.right);
     this.panel = el(
       'div',
       { class: 'gma-ov-panel', attrs: { 'data-ov': 'panel' } },
       el('header', { class: 'gma-ov-head' }, el('div', { class: 'gma-ov-headtext' }, this.titleEl, this.countEl), this.progressEl, this.abortButton),
-      el('div', { class: 'gma-ov-body', attrs: { 'data-ov': 'body' } }, this.left, this.right),
+      this.body,
     );
     this.root = el(
       'div',
@@ -204,9 +215,14 @@ export class TaskOverlay {
     return t;
   }
 
-  /** Eingaben sind nur für eine offene Aufgabe zulässig (nach `correct` gesperrt). */
+  /** Eingaben sind nur für eine offene Aufgabe ohne Musterlösung zulässig (nach `correct` und nach der Musterlösung gesperrt). */
   private get inputOpen(): boolean {
-    return this.state.status === 'active' && this.current.progress.result === 'open';
+    return this.state.status === 'active' && this.current.progress.result === 'open' && this.current.progress.help < 3;
+  }
+
+  /** „Weiter“ ist nach richtiger Antwort, nach der Musterlösung (Überspringen) bzw. bei bereits übersprungener Aufgabe möglich. */
+  private get canProceed(): boolean {
+    return this.state.status === 'active' && !this.inputOpen;
   }
 
   private setState(next: MissionState): void {
@@ -228,7 +244,6 @@ export class TaskOverlay {
     this.lastSubmitted = null;
     this.feedback = null;
     this.meta = answerMeta(task);
-    this.left.parentElement?.setAttribute('data-answer', task.answerType);
     this.fields = {};
     this.keys = [];
     this.choiceButtons = [];
@@ -258,14 +273,21 @@ export class TaskOverlay {
     }
     if (task.answerType !== 'single_choice') this.left.append(this.buildAnswerArea(task));
     this.feedbackEl = el('div', { class: 'gma-ov-feedback', attrs: { role: 'status', 'aria-live': 'polite', 'data-ov': 'feedback' } });
-    this.left.append(this.feedbackEl);
+    this.helpEl = el('div', { class: 'gma-ov-help', attrs: { 'data-ov': 'help' } });
+    this.left.append(this.feedbackEl, this.helpEl);
     this.left.scrollTop = 0;
+    this.shownHelp = 0;
+    this.body.setAttribute('data-answer', task.answerType);
 
     this.checkButton = el('button', { class: 'gma-ov-btn gma-ov-btn-primary gma-ov-check', text: 'Antwort prüfen', attrs: { type: 'button', 'data-ov': 'check', 'data-native': '' } });
     this.checkButton.addEventListener('click', (e) => this.onAction(e, () => this.submit()), { signal: this.abort?.signal });
+    this.helpButton = el('button', { class: 'gma-ov-btn', attrs: { type: 'button', 'data-ov': 'help-button', 'data-native': '' } });
+    this.helpButton.addEventListener('click', (e) => this.onAction(e, () => this.help()), { signal: this.abort?.signal });
+    this.nextButton = el('button', { class: 'gma-ov-btn gma-ov-btn-primary gma-ov-check', text: 'Weiter', attrs: { type: 'button', 'data-ov': 'next', 'data-native': '' } });
+    this.nextButton.addEventListener('click', (e) => this.onAction(e, () => this.proceed()), { signal: this.abort?.signal });
     this.right.replaceChildren(
       task.answerType === 'single_choice' ? this.buildChoices(task.choices ?? []) : this.buildKeypad(task.answerType),
-      el('div', { class: 'gma-ov-actions' }, this.checkButton),
+      el('div', { class: 'gma-ov-actions' }, this.checkButton, this.nextButton, this.helpButton),
     );
     this.refresh();
   }
@@ -426,14 +448,103 @@ export class TaskOverlay {
       b.disabled = !open;
       b.tabIndex = selected || (this.input.choice === null && b === this.choiceButtons[0]) ? 0 : -1;
     }
+    this.checkButton.hidden = !open;
     this.checkButton.disabled = !open || serialize(this.input, type) === '';
+    this.nextButton.hidden = !this.canProceed;
+    const help = this.current.progress.help;
+    this.helpButton.hidden = !open;
+    this.helpButton.textContent = HELP_LABELS[help] ?? '';
+    this.helpButton.setAttribute('aria-label', HELP_NAMES[help] ?? '');
     this.renderFeedback();
+    this.renderHelp();
   }
 
+  /** Rückmeldung zum letzten Prüfergebnis bzw. zur Musterlösung; Symbol und Text, nie nur Farbe. */
   private renderFeedback(): void {
     const f = this.feedback;
-    this.feedbackEl.dataset['state'] = f?.state ?? '';
-    this.feedbackEl.textContent = f === null ? '' : f.message;
+    const progress = this.current.progress;
+    let state = '';
+    let icon = '';
+    let label = '';
+    let text = '';
+    if (progress.help === 3) {
+      state = 'solution';
+      icon = '\u2139';
+      label = 'Musterlösung angezeigt.';
+      text = 'Lies die Musterlösung in Ruhe. Tippe danach auf „Weiter“.';
+    } else if (f !== null) {
+      state = f.state;
+      switch (f.state) {
+        case 'correct':
+          icon = '\u2714';
+          label = 'Richtig!';
+          text = 'Gut gemacht. Tippe auf „Weiter“, wenn du bereit bist.';
+          break;
+        case 'incorrect':
+          icon = '\u2716';
+          label = 'Noch nicht richtig.';
+          text = `${f.message} Versuche es noch einmal oder hole dir Hilfe.`;
+          break;
+        case 'needs_form':
+          icon = '\u2757';
+          label = 'Form beachten:';
+          text = f.message;
+          break;
+        case 'invalid_input':
+          icon = '\u2753';
+          label = 'Diese Eingabe kann nicht geprüft werden.';
+          text = `${f.message} Das zählt nicht als Fehlversuch.`;
+          break;
+      }
+    }
+    this.feedbackEl.dataset['state'] = state;
+    this.feedbackEl.replaceChildren(
+      ...(state === ''
+        ? []
+        : [el('span', { class: 'gma-ov-fb-icon', text: icon, attrs: { 'aria-hidden': 'true' } }), el('span', {}, el('strong', { text: `${label} ` }), text)]),
+    );
+  }
+
+  /** Bereits freigeschaltete Hilfen bleiben sichtbar; neue Stufen erscheinen nacheinander (Inhalte aus MathTask). */
+  private renderHelp(): void {
+    const task = this.current.task;
+    const level = this.current.progress.help;
+    const cards: HTMLElement[] = [];
+    if (level >= 1) cards.push(this.hintCard('Hinweis 1', task.hint1, 'hint1'));
+    if (level >= 2) cards.push(this.hintCard('Hinweis 2', task.hint2, 'hint2'));
+    if (level >= 3) cards.push(this.solutionCard(task.solution));
+    this.helpEl.replaceChildren(...cards);
+    if (level > this.shownHelp) {
+      const card = cards[cards.length - 1];
+      if (card) this.left.scrollTop = card.getBoundingClientRect().top - this.left.getBoundingClientRect().top + this.left.scrollTop - 8;
+    }
+    this.shownHelp = level;
+  }
+
+  private mathBlock(formula: string | null): HTMLElement | null {
+    if (formula === null || formula === '') return null;
+    const f = el('div', { class: 'gma-ov-help-formula' });
+    setMath(f, formula);
+    return f;
+  }
+
+  private hintCard(title: string, hint: Hint, id: string): HTMLElement {
+    return el(
+      'section',
+      { class: 'gma-ov-card', attrs: { 'data-ov': id, 'aria-label': title } },
+      el('h3', { text: title }),
+      el('p', { text: hint.text }),
+      this.mathBlock(hint.formula),
+    );
+  }
+
+  private solutionCard(steps: readonly SolutionStep[]): HTMLElement {
+    return el(
+      'section',
+      { class: 'gma-ov-card gma-ov-solution', attrs: { 'data-ov': 'solution', 'aria-label': 'Musterlösung' } },
+      el('h3', { text: 'Musterlösung' }),
+      el('ol', {}, ...steps.map((step) => el('li', {}, el('p', { text: step.text }), this.mathBlock(step.formula)))),
+    );
   }
 
   // -------------------------------------------------------------------------------------------------
@@ -457,10 +568,78 @@ export class TaskOverlay {
     this.setState(result.state);
     this.feedback = result.validation;
     this.refresh();
+    if (result.validation.state === 'correct') this.nextButton.focus({ preventScroll: true });
   }
 
+  /** Nächste Hilfestufe der offenen Aufgabe (Hinweis 1, Hinweis 2, Musterlösung); nie ein Fehlversuch. */
+  private help(): void {
+    if (!this.inputOpen) return;
+    this.setState(requestHelp(this.state));
+    this.refresh();
+    if (this.current.progress.help === 3) this.nextButton.focus({ preventScroll: true });
+  }
+
+  /** „Weiter“: nach der Musterlösung zunächst skipTask, danach nextTask; nur vorwärts, nie ohne Abschluss der Aufgabe. */
+  private proceed(): void {
+    if (!this.canProceed) return;
+    if (this.current.progress.result === 'open') this.setState(skipTask(this.state));
+    this.setState(nextTask(this.state));
+    if (this.state.status === 'completed') this.renderSummary();
+    else {
+      this.renderTask();
+      this.focusInitial();
+    }
+  }
+
+  private renderSummary(): void {
+    const mission = this.mission;
+    const stats = missionStatistics(mission);
+    const n = mission.tasks.length;
+    this.countEl.textContent = 'Alle Aufgaben bearbeitet';
+    this.progressEl.setAttribute('aria-valuenow', String(n));
+    this.progressEl.setAttribute('aria-label', 'Alle Aufgaben bearbeitet');
+    this.progressEl.replaceChildren(...mission.tasks.map(() => el('span', { class: 'gma-ov-seg done' })));
+    this.abortButton.hidden = true;
+    const row = (label: string, value: number, name: string, sub = false): HTMLElement[] => [
+      el('dt', { class: sub ? 'gma-ov-sub' : '', text: label }),
+      el('dd', { text: String(value), attrs: { 'data-ov': name } }),
+    ];
+    const done = el('button', { class: 'gma-ov-btn gma-ov-btn-primary', text: 'Weiterspielen', attrs: { type: 'button', 'data-ov': 'continue', 'data-native': '' } });
+    done.addEventListener('click', (e) => this.onAction(e, () => this.continuePlaying()), { signal: this.abort?.signal });
+    this.body.setAttribute('data-answer', 'summary');
+    this.body.replaceChildren(
+      el(
+        'section',
+        { class: 'gma-ov-summary', attrs: { 'data-ov': 'summary', 'aria-label': 'Abschlussübersicht' } },
+        el('h3', { text: this.titleEl.textContent ?? '' }),
+        el(
+          'dl',
+          {},
+          ...row('Selbstständig gelöste Aufgaben', stats.solvedIndependently, 'stat-independent'),
+          ...row('Davon im ersten Versuch gelöst', stats.solvedFirstAttempt, 'stat-first', true),
+          ...row('Mit Hilfe gelöste Aufgaben', stats.solvedWithHints, 'stat-hints'),
+          ...row('Mit Musterlösung bearbeitete Aufgaben', stats.workedWithSolution, 'stat-solution'),
+          ...row('Insgesamt bearbeitete Aufgaben', stats.taskCount, 'stat-total'),
+        ),
+        done,
+      ),
+    );
+    done.focus({ preventScroll: true });
+  }
+
+  private continuePlaying(): void {
+    if (this.state.status !== 'completed') return;
+    const next = returnToWorld(this.state);
+    this.setState(next);
+    this.close();
+    this.options.onReturnToWorld?.(next);
+  }
+
+  /** Eingabetaste: prüft die Antwort; nach Abschluss der Aufgabe geht sie weiter; in der Übersicht spielt sie weiter. */
   private primaryAction(): void {
-    this.submit();
+    if (this.state.status === 'completed') this.continuePlaying();
+    else if (this.inputOpen) this.submit();
+    else this.proceed();
   }
 
   // -------------------------------------------------------------------------------------------------
@@ -525,6 +704,13 @@ export class TaskOverlay {
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+    if (this.state.status === 'completed') {
+      if (e.key === 'Enter' && !(e.target instanceof Element && e.target.closest('button[data-native]'))) {
+        e.preventDefault();
+        if (!e.repeat) this.primaryAction();
+      }
+      return;
+    }
     const target = e.target instanceof Element ? e.target : null;
     const onNativeButton = target?.closest('button[data-native]') != null;
     if (e.key === 'Enter') {
@@ -543,6 +729,7 @@ export class TaskOverlay {
       if (!onNativeButton && target?.closest('button') == null) e.preventDefault();
       return;
     }
+    if (!this.inputOpen) return;
     const task = this.current.task;
     if (task.answerType === 'single_choice') {
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
