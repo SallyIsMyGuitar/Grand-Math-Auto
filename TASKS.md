@@ -1,5 +1,5 @@
 # Aufgabenregister
-Status: Stand 05.12.2026 (P2.2.3 ergänzt; übrige Angaben Stand 03.12.2026) – **Phase 1 vom Game Director abgenommen** (Version 0.2.5-prototype nach physischem iPad-Praxistest, Phase 2 freigegeben; Details und Reviewstatus im Abschnitt „Phase-1-Abnahme und Reviewstatus“). Phase 2 läuft mit P2.1 / GAME-03 (Codex-Review: CHANGES REQUESTED; Korrekturrunde P2.1.1 umgesetzt, gezielte Nachprüfung und iPad-Test offen). Die unabhängige Nachprüfung von P1.5.1 ist seit dem Review von PR #4 erfolgreich abgeschlossen (APPROVED). Die Statusangaben in den Abschnitten Phase 1.1–1.5 sind historisch und beschreiben den Stand zum jeweiligen Zeitpunkt. IDs und Zuordnungen sind Vorschläge.
+Status: Stand 06.12.2026 (P2.2.5 abgeschlossen; P2.2.6 GitHub-Actions-Wartung ergänzt; übrige Angaben Stand 03.12.2026) – **Phase 1 vom Game Director abgenommen** (Version 0.2.5-prototype nach physischem iPad-Praxistest, Phase 2 freigegeben; Details und Reviewstatus im Abschnitt „Phase-1-Abnahme und Reviewstatus“). Phase 2 läuft mit P2.1 / GAME-03 (Codex-Review: CHANGES REQUESTED; Korrekturrunde P2.1.1 umgesetzt, gezielte Nachprüfung und iPad-Test offen). Die unabhängige Nachprüfung von P1.5.1 ist seit dem Review von PR #4 erfolgreich abgeschlossen (APPROVED). Die Statusangaben in den Abschnitten Phase 1.1–1.5 sind historisch und beschreiben den Stand zum jeweiligen Zeitpunkt. IDs und Zuordnungen sind Vorschläge.
 
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
@@ -340,3 +340,15 @@ Behebt K01–K09 des unabhängigen Reviews zu PR #9 (diskrete Graphen, Dreisatz-
 | K09 Abnahmebericht und Vorschauen neu erzeugt | erzeugt, per Test gegen den Code geprüft |
 | Sichtprüfung O15/O16 | im unabhängigen Review erfolgreich (Chromium); geänderte Graphen in dieser Sitzung erneut gezielt geprüft |
 | O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfung | **weiterhin offen** |
+
+### P2.2.6 – GitHub-Actions-Wartung (06.12.2026, GLM 5.3 Flash, Mistral Hosted, Denkaufwand automatisch, 0.8.3-prototype unverändert)
+Reine Infrastrukturwartung, kein Spielcode, keine npm-Abhängigkeit, keine Versionsanhebung. Beseitigt die Node-20-Deprecation-Warnungen aus CI-Lauf 47643516829 und Pages-Lauf 47645307012, indem alle Actions auf Versionen mit Node.js-24-Laufzeit angehoben werden (Details, SHAs und Quellen: TESTING.md „GitHub Actions – Versionsstand (P2.2.6)“, Entscheidungen T114–T116).
+
+| Bestandteil | Status |
+|---|---|
+| `actions/checkout` v4.4.0 → v7.0.1, `actions/setup-node` v4.4.0 → v7.2.0, `actions/upload-artifact` v4.6.2 → v7.0.2 | umgesetzt, SHAs am Tag und Commit verifiziert (`node24`) |
+| `actions/upload-pages-artifact` v3.0.1 → v5.0.0 (Composite-Action ohne eigene Laufzeit; transitive bewegliche Referenz `actions/upload-artifact@v4` → festgeschriebener Pin `v7.0.0`, `node24`), `actions/deploy-pages` v4.0.5 → v5.0.1 | umgesetzt; ab v5.0.0 schließt das Pages-Artefakt versteckte Dateien standardmäßig aus – für den regulären GMA-Build geprüft: `dist/` enthält keine versteckten Dateien |
+| `.github/dependabot.yml` (nur `github-actions`, wöchentlich montags, Europe/Berlin, höchstens fünf offene PRs, kein Auto-Merge) | neu angelegt |
+| Unverändert | fünf CI-Pflichtjobs und Namen, CI-Auslöser, manuelles Pages-Deployment, Gate für exakt `github.sha`, `permissions`, Produktions-Build/Build-Trennung, `.nvmrc`/Node-Version des Projekts, Playwright-Konfiguration, npm-Abhängigkeiten, Version 0.8.3-prototype |
+| CI (fünf Pflichtjobs, PR-Head) | ausgeführt, siehe TESTING.md/PR-Beschreibung |
+| Pages-Workflow | **nicht ausgeführt**; `workflow_dispatch` nur für `refs/heads/main`, daher erst nach dem Merge unter regulären Bedingungen prüfbar |
