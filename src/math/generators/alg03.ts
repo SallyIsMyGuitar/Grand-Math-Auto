@@ -45,7 +45,6 @@ const Z_ZEICHEN = '\u2124';
 const Q_ZEICHEN = '\u211A';
 const LEER = '\u2205';
 const ELEMENT = '\u2208';
-const NICHT_ELEMENT = '\u2209';
 
 type Grundmenge = 'N' | 'Z' | 'Q';
 
@@ -154,14 +153,14 @@ function umformungsLoesung(draft: Omit<Alg3Draft, 'solution' | 'hint1' | 'hint2'
   if (draft.loesungsmenge === 'leer') {
     schritte.push(
       {
-        text: `${draft.loesung.n === 0 ? '0' : wertText(draft.loesung)} ${NICHT_ELEMENT} G (G = ${gmZeichen}); der rechnerische Wert gehört nicht zur Grundmenge.`,
-        formula: null,
+        text: `Der rechnerische Wert gehört nicht zur Grundmenge (G = ${gmZeichen}):`,
+        formula: `${wertKatex(draft.loesung)} \\notin G`,
       },
       { text: `Damit lautet die Lösungsmenge:`, formula: `L = \\emptyset` },
     );
   } else {
     schritte.push(
-      { text: `${wertText(draft.loesung)} ${ELEMENT} G (G = ${gmZeichen}); der Wert gehört zur Grundmenge.`, formula: null },
+      { text: `Der Wert gehört zur Grundmenge (G = ${gmZeichen}):`, formula: `${wertKatex(draft.loesung)} \\in G` },
       { text: 'Damit lautet die Lösungsmenge:', formula: loesungsmengeKatex(draft.loesung) },
     );
   }

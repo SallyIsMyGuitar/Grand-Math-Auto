@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generators } from '../../src/math/registry';
+import { generateTask, generators } from '../../src/math/registry';
 import type { AnswerType } from '../../src/math/types';
 import { typedCorrect, typedString } from './overlayTyping';
 import { validateAnswer, validateChoiceAnswer } from '../../src/math/validation';
@@ -7,7 +7,8 @@ import {
   EMPTY_INPUT,
   answerMeta,
   applyKey,
-  choiceShowsText,
+  choiceMode,
+  choiceParts,
   keyToAction,
   serialize,
   type AnswerInput,
@@ -85,14 +86,53 @@ describe('Eingabelogik (reine Aufbereitung)', () => {
   });
 });
 
-describe('Darstellung von Antwortmöglichkeiten', () => {
-  it('Klartext wird nur ergänzt, wenn er mehr als die Schreibweise der Formel enthält', () => {
-    expect(choiceShowsText('3x + 8', '3x + 8')).toBe(false);
-    expect(choiceShowsText('L = {−3}', 'L = \\{(-3)\\}')).toBe(false);
-    expect(choiceShowsText('4 : 3 = 8 : x', '\\tfrac{4}{3} = \\tfrac{8}{x}')).toBe(false);
-    expect(choiceShowsText('7 Flaschen gehören zu 10,5 l.', '10{,}5\\ \\text{l}')).toBe(true);
-    expect(choiceShowsText('Der Proportionalitätsfaktor beträgt k = 2,5.', null)).toBe(true);
-    expect(choiceShowsText('Richtig wäre 10x.', '5 \\cdot (x + 5) = 10x')).toBe(true);
+describe('Darstellung von Antwortmöglichkeiten (T141(b): Datenvertrag statt Wortfilter)', () => {
+  it('Regel nach Generator-ID und Variante', () => {
+    expect(choiceMode('M05-GRO-01', 'einheit-waehlen')).toBe('text');
+    expect(choiceMode('M06-PROP-03', 'groesse-erkennen')).toBe('text');
+    expect(choiceMode('M06-ALG-01', 'term-zuordnung')).toBe('formula');
+    expect(choiceMode('M06-ALG-03', 'grundmengenpruefung')).toBe('formula');
+    expect(choiceMode('M06-PROP-02', 'verhaeltnisgleichung-auswahl')).toBe('formula');
+    expect(choiceMode('M06-ALG-02', 'zusammenfassen')).toBe('formula');
+    expect(choiceMode('M06-ALG-02', 'rechengesetze-kombinieren')).toBe('formula');
+    expect(choiceMode('M06-ALG-02', 'rechengesetze-kommutativ-multiplikation')).toBe('text');
+    expect(choiceMode('M06-ALG-02', 'gegenbeispiel')).toBe('text');
+    expect(choiceMode('M06-ALG-02', 'fehler-erkennen')).toBe('text');
+    expect(choiceMode('M06-PROP-01', 'regel-zuordnen')).toBe('context-formula');
+    expect(choiceMode('M06-PROP-01', 'aussage-beurteilen')).toBe('text');
+    expect(choiceMode('M06-PROP-01', 'gegenbeispiel')).toBe('text');
+  });
+
+  it('Bestandteile: nie ein mathematischer Ausdruck doppelt, Text ohne Formel immer sichtbar', () => {
+    expect(choiceParts('text', 'x')).toEqual({ text: true, formula: false });
+    expect(choiceParts('formula', 'x')).toEqual({ text: false, formula: true });
+    expect(choiceParts('context-formula', 'x')).toEqual({ text: true, formula: true });
+    for (const mode of ['text', 'formula', 'context-formula'] as const) {
+      expect(choiceParts(mode, null)).toEqual({ text: true, formula: false });
+      expect(choiceParts(mode, '')).toEqual({ text: true, formula: false });
+    }
+  });
+
+  it('jede vorhandene Single-Choice-Variante: einheitlich je Aufgabe und ohne Doppelung der Aussage', () => {
+    const seen = new Set<string>();
+    for (const g of generators) {
+      for (const level of [1, 2, 3] as const) {
+        for (let i = 0; i < 120; i++) {
+          const t = generateTask(g.generatorId, level, `ov-mode-${i}`);
+          if (t.answerType !== 'single_choice' || t.choices === null) continue;
+          seen.add(`${g.generatorId}/${t.variant}`);
+          const mode = choiceMode(t.generatorId, t.variant);
+          const parts = t.choices.map((c) => choiceParts(mode, c.formula));
+          // einheitlich: alle Optionen derselben Aufgabe haben denselben Aufbau
+          expect(new Set(parts.map((p) => `${p.text}/${p.formula}`)).size, `${g.generatorId}/${t.variant}`).toBe(1);
+          if (mode === 'context-formula') {
+            // Kontext und Vorschrift: die Formel steht nicht schon im Text
+            for (const c of t.choices) expect(c.text.includes('y ='), `${t.seed}`).toBe(false);
+          }
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(30);
   });
 });
 

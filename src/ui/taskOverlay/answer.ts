@@ -130,12 +130,53 @@ export function displayText(s: string): string {
   return s.replaceAll('-', '−');
 }
 
+/** Darstellung der Antwortmöglichkeiten einer Aufgabe (einheitlich für alle Optionen). */
+export type ChoiceMode =
+  /** vollständige Textaussage; eine ggf. vorhandene Formel wiederholt nur den Text und wird nicht gezeigt */
+  | 'text'
+  /** reiner mathematischer Ausdruck: nur die KaTeX-Formel (der Text ist deren Klartextfassung) */
+  | 'formula'
+  /** Sachkontext (Text) und mathematische Vorschrift (Formel), beide genau einmal */
+  | 'context-formula';
+
+/** Varianten von M06-ALG-02, deren Optionen reine Terme sind; alle anderen Varianten sind vollständige Aussagen. */
+const ALG02_TERM_VARIANTS: ReadonlySet<string> = new Set([
+  'zusammenfassen',
+  'aequivalenz-einfach',
+  'ausklammern',
+  'summanden-umformen',
+  'ausmultiplizieren',
+  'rechengesetze-kombinieren',
+]);
+
 /**
- * Darstellung einer Antwortmöglichkeit: Die Formel ist die maßgebliche Darstellung; der Klartext (`text`) wird zusätzlich
- * gezeigt, sobald er mehr als eine Klartextfassung des Ausdrucks ist, also mindestens ein Wort (drei oder mehr
- * Buchstaben in Folge) enthält und damit Sachkontext oder eine Aussage trägt.
+ * Deterministische Darstellungsregel nach Generator-ID und strukturierter Variante (kein Wortfilter, keine Texterkennung):
+ * - M06-ALG-01, M06-ALG-03, M06-PROP-02: reine mathematische Optionen → Formel;
+ * - M06-ALG-02: Termvarianten → Formel; Aussagevarianten (Rechengesetze, Fehler erkennen, Gegenbeispiel) → vollständiger Text;
+ * - M06-PROP-01: `regel-zuordnen` → Sachkontext und Vorschrift; alle übrigen Varianten → vollständiger Text;
+ * - alle weiteren Generatoren (M05-GRO-01, M06-PROP-03, künftige): vollständiger Text.
+ * Gilt für alle Optionen einer Aufgabe gleich, damit die Darstellung nicht auf die richtige Antwort schließen lässt.
  */
-export function choiceShowsText(text: string, formula: string | null | undefined): boolean {
-  if (formula === null || formula === undefined || formula === '') return true;
-  return /\p{L}{3,}/u.test(text);
+export function choiceMode(generatorId: string, variant: string): ChoiceMode {
+  switch (generatorId) {
+    case 'M06-ALG-01':
+    case 'M06-ALG-03':
+    case 'M06-PROP-02':
+      return 'formula';
+    case 'M06-ALG-02':
+      return ALG02_TERM_VARIANTS.has(variant) ? 'formula' : 'text';
+    case 'M06-PROP-01':
+      return variant === 'regel-zuordnen' ? 'context-formula' : 'text';
+    default:
+      return 'text';
+  }
+}
+
+/** Welche Bestandteile einer Option im Modus angezeigt werden; fehlt die Formel, wird stets der Text gezeigt. */
+export function choiceParts(mode: ChoiceMode, formula: string | null | undefined): { readonly text: boolean; readonly formula: boolean } {
+  const hasFormula = typeof formula === 'string' && formula !== '';
+  if (!hasFormula) return { text: true, formula: false };
+  if (mode === 'text') return { text: true, formula: false };
+  if (mode === 'formula') return { text: false, formula: true };
+  return { text: true, formula: true };
 }

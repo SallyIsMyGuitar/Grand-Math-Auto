@@ -315,8 +315,21 @@
   font-size: 26px;
 }
 
+.gma-ov-unit-caption {
+  flex: 1 0 100%;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.gma-ov-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .gma-ov-domain {
   font-size: 22px;
+  margin-inline-start: 20px;
 }
 
 .gma-ov-field {

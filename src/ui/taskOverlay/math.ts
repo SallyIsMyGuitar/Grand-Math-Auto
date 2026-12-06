@@ -13,15 +13,6 @@ function strictMode(code: string, message: string): 'error' | 'ignore' {
   return euro && (code === 'symbolNotInFont' || code === 'unknownSymbol') ? 'ignore' : 'error';
 }
 
-/**
- * Darstellungsvertrag (Befund P2.3.2): Die Generatoren schreiben das Prozentzeichen als `\text{%}`. In KaTeX beginnt `%`
- * einen Kommentar; die Formel wäre unlesbar bzw. fehlerhaft. Das Overlay setzt deshalb ausschließlich diese Zeichenfolge
- * auf `\text{\%}` um (reine Darstellung, Aufgabendaten und Fingerprints bleiben unverändert).
- */
-function normalize(tex: string): string {
-  return tex.replaceAll('\\text{%}', '\\text{\\%}');
-}
-
 const OPTIONS: katex.KatexOptions = {
   displayMode: false,
   throwOnError: true,
@@ -34,7 +25,7 @@ const OPTIONS: katex.KatexOptions = {
 
 /** Rendert KaTeX nach HTML (nur KaTeX-Markup). Wirft bei fehlerhafter Formel. */
 export function katexHtml(tex: string, displayMode = false): string {
-  return katex.renderToString(normalize(tex), { ...OPTIONS, displayMode });
+  return katex.renderToString(tex, { ...OPTIONS, displayMode });
 }
 
 /** Meldungen fehlerhafter Formeln (für Tests und spätere Diagnose); wird nie automatisch geleert. */

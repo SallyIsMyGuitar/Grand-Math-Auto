@@ -37,7 +37,11 @@ describe('KaTeX-Darstellung aller Generatorformeln (strikt, ohne Fehler)', () =>
       }
       expect(html, gefaehrlich).not.toMatch(/<a[\s>]|<img|<script| href="| src="| onclick=/);
     }
-    expect(katexHtml('15\\ \\text{%}')).toContain('%');
+    // T141(a): Das TeX-Prozentzeichen ist an der Quelle maskiert; der Renderer ersetzt nichts.
+    expect(katexHtml('15\\ \\text{\\%}')).toContain('%');
+    expect(() => katexHtml('15\\ \\text{%}')).toThrow();
+    // gültiger Literal-Fall bleibt unverändert (keine pauschale Ersetzung)
+    expect(katexHtml('\\verb|\\text{%}|')).toContain('\\text{%}');
     expect(katexHtml('\\tfrac{1}{2}')).not.toContain('<script');
   });
 });

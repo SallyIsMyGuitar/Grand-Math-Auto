@@ -200,15 +200,15 @@ function loesungProzentwert(input: {
     return [
       {
         text: `Gegeben: Der Grundwert ${g.text} entspricht 100 %.`,
-        formula: `100\\ \\text{%}${ENTSPRICHT}${g.katex}`,
+        formula: `100\\ \\text{\\%}${ENTSPRICHT}${g.katex}`,
       },
       {
         text: 'Beide Seiten durch 100 teilen, um den Wert für ein Prozent zu erhalten:',
-        formula: `1\\ \\text{%}${ENTSPRICHT}${menge(je, input.einheit).katex}`,
+        formula: `1\\ \\text{\\%}${ENTSPRICHT}${menge(je, input.einheit).katex}`,
       },
       {
         text: `Beide Seiten mit ${input.p} vervielfachen:`,
-        formula: `${input.p}\\ \\text{%}${ENTSPRICHT}${w.katex}`,
+        formula: `${input.p}\\ \\text{\\%}${ENTSPRICHT}${w.katex}`,
       },
       { text: `Der Prozentwert beträgt ${w.text}.`, formula: null },
     ];
@@ -236,15 +236,15 @@ function loesungGrundwert(input: {
     return [
       {
         text: `Gegeben: Der Prozentwert ${w.text} entspricht ${input.p} %.`,
-        formula: `${input.p}\\ \\text{%}${ENTSPRICHT}${w.katex}`,
+        formula: `${input.p}\\ \\text{\\%}${ENTSPRICHT}${w.katex}`,
       },
       {
         text: `Beide Seiten durch ${input.p} teilen, um den Wert für ein Prozent zu erhalten:`,
-        formula: `1\\ \\text{%}${ENTSPRICHT}${menge(je, input.einheit).katex}`,
+        formula: `1\\ \\text{\\%}${ENTSPRICHT}${menge(je, input.einheit).katex}`,
       },
       {
         text: 'Beide Seiten mit 100 vervielfachen:',
-        formula: `100\\ \\text{%}${ENTSPRICHT}${g.katex}`,
+        formula: `100\\ \\text{\\%}${ENTSPRICHT}${g.katex}`,
       },
       { text: `Der Grundwert beträgt ${g.text}.`, formula: null },
     ];
@@ -274,11 +274,11 @@ function loesungProzentsatz(input: {
     return [
       {
         text: `Gegeben: Der Grundwert ${g.text} entspricht 100 %.`,
-        formula: `${g.katex}${ENTSPRICHT}100\\ \\text{%}`,
+        formula: `${g.katex}${ENTSPRICHT}100\\ \\text{\\%}`,
       },
       {
         text: 'Beide Seiten durch 100 teilen, um den Wert für ein Prozent zu erhalten:',
-        formula: `1\\ \\text{%}${ENTSPRICHT}${menge(je, input.einheit).katex}`,
+        formula: `1\\ \\text{\\%}${ENTSPRICHT}${menge(je, input.einheit).katex}`,
       },
       {
         text: `Der Prozentwert ${w.text} gehört zum Prozentsatz ${pText}:`,

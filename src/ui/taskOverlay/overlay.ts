@@ -15,7 +15,8 @@ import {
   EMPTY_INPUT,
   answerMeta,
   applyKey,
-  choiceShowsText,
+  choiceMode,
+  choiceParts,
   displayText,
   keyToAction,
   serialize,
@@ -261,7 +262,8 @@ export class TaskOverlay {
       el('p', { class: 'gma-ov-badge', text: task.calculatorAllowed ? 'Taschenrechner erlaubt' : 'Ohne Taschenrechner', attrs: { 'data-ov': 'calc' } }),
       el('p', { class: 'gma-ov-prompt', text: task.prompt, attrs: { 'data-ov': 'prompt' } }),
     );
-    if (task.promptFormula !== null) {
+    // Maßstabsaufgaben mit Antwortform „1 : ?“/„? : 1“: die Angabe steht bereits im Aufgabentext und am Antwortfeld (strukturiert über `antwortform`).
+    if (task.promptFormula !== null && this.meta.scaleForm === null) {
       const formula = el('div', { class: 'gma-ov-formula', attrs: { 'data-ov': 'formula' } });
       setMath(formula, task.promptFormula);
       this.left.append(formula);
@@ -332,12 +334,15 @@ export class TaskOverlay {
       core = this.makeField('text', 'Antwort');
     }
     if (m.solutionSet) {
-      area.append(part('L = {', 'set-open'), core, part('}', 'set-close'));
+      // Lösungsmenge (einheitenlos), Grundmenge und Zieleinheit sind getrennte Angaben.
+      if (m.unit !== null) area.append(el('span', { class: 'gma-ov-unit-caption', text: `Maßzahl in ${m.unit}`, attrs: { 'data-ov': 'unit' } }));
+      area.append(el('span', { class: 'gma-ov-set' }, part('L = {', 'set-open'), core, part('}', 'set-close')));
       if (m.domain !== null) {
         const domain = el('span', { class: 'gma-ov-domain', attrs: { 'data-ov': 'domain' } });
         setMath(domain, `G = \\mathbb{${m.domain}}`);
         area.append(domain);
       }
+      return area;
     } else if (m.scaleForm === '1:?') {
       area.append(part('1 :', 'scale'), core);
     } else if (m.scaleForm === '?:1') {
@@ -373,11 +378,12 @@ export class TaskOverlay {
 
   private buildChoices(choices: readonly AnswerChoice[]): HTMLElement {
     const group = el('div', { class: 'gma-ov-choices', attrs: { role: 'radiogroup', 'aria-label': 'Antwortmöglichkeiten', 'data-ov': 'choices' } });
+    const mode = choiceMode(this.current.task.generatorId, this.current.task.variant);
     for (const choice of choices) {
       const body = el('span', { class: 'gma-ov-choice-body' });
-      const hasFormula = typeof choice.formula === 'string' && choice.formula !== '';
-      if (choiceShowsText(choice.text, choice.formula)) body.append(el('span', { class: 'gma-ov-choice-text', text: choice.text }));
-      if (hasFormula) {
+      const parts = choiceParts(mode, choice.formula);
+      if (parts.text) body.append(el('span', { class: 'gma-ov-choice-text', text: choice.text }));
+      if (parts.formula) {
         const f = el('span', { class: 'gma-ov-choice-formula' });
         setMath(f, choice.formula as string);
         body.append(f);

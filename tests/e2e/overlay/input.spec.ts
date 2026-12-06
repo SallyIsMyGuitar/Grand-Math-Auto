@@ -227,13 +227,13 @@ test.describe('Aufgabenoverlay: single_choice', () => {
     expect((await progress(page)).result).toBe('solved');
   });
 
-  test('Sachkontext bleibt erhalten: Antworttext wird zusätzlich zur Formel gezeigt, wenn er mehr als die Schreibweise enthält', async ({ page }) => {
+  test('Sachkontext bleibt erhalten: vollständige Textaussage ohne zusätzliche Formelzeile (T141(b))', async ({ page }) => {
     const p = first((t) => t.generatorId === 'M06-PROP-01' && t.params['art'] === 'aussage-beurteilen' && (t.choices ?? []).some((c) => c.formula));
     await openTestView(page, taskQuery(p.generator, p.level, p.seed));
     for (const c of p.task.choices!) {
       const b = ov(page, 'choices').locator(`[data-choice-id="${c.id}"]`);
-      await expect(b).toContainText(c.text.replace(/\s+/g, ' ').slice(0, 12));
-      if (c.formula) await expect(b.locator('.katex')).toHaveCount(1);
+      await expect(b.locator('.gma-ov-choice-text')).toHaveText(c.text);
+      await expect(b.locator('.katex')).toHaveCount(0);
     }
   });
 });

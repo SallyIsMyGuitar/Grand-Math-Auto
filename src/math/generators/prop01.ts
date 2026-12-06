@@ -224,14 +224,12 @@ function regelZuordnen(rand: RandomSource): Prop1Draft {
         text: 'Direkt proportional ist eine Zuordnung genau dann, wenn alle Paare quotientengleich sind, also y : x immer denselben Wert k ergibt.',
         formula: null,
       },
-      {
-        text: `Richtig ist die Zuordnung mit der Vorschrift y = ${richtig.katex}: ${richtig.begruendung}`,
-        formula: null,
-      },
-      ...falsche.map((regel) => ({
-        text: `Nicht direkt proportional ist y = ${regel.katex}: ${regel.begruendung}`,
-        formula: null,
-      })),
+      { text: 'Richtig ist die Zuordnung mit der Vorschrift:', formula: `y = ${richtig.katex}` },
+      { text: richtig.begruendung, formula: null },
+      ...falsche.flatMap((regel) => [
+        { text: 'Nicht direkt proportional ist die Zuordnung mit der Vorschrift:', formula: `y = ${regel.katex}` },
+        { text: regel.begruendung, formula: null },
+      ]),
       { text: 'Die richtige Antwort ist die Zuordnung mit der konstanten Quotienten y : x.', formula: null },
     ],
   };
