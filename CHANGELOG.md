@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.1.1: Reviewkorrekturen K01–K05 (06.12.2026, 0.8.3-prototype unverändert)
+Review 6211616228 auf PR #12. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zur unabhängigen Nachprüfung, nicht freigegeben.**
+- K01: `completeMission` nicht mehr öffentlich; Abschluss nur über `nextTask`.
+- K02: Missionsseeds über 199 Zeichen (`maxMissionSeedLength`) werden als `MissionGenerationError` (`invalid_seed`) abgelehnt; gültige Seeds unverändert.
+- K03/K04: Tests mit festem Sollwert 20 Versuche und Verteilung `[2, 3]` (Gegenproben durchgeführt, danach rückgängig gemacht).
+- K05: Dokumentationsstand (T117–T130 bestätigt, Architekturstand) bereinigt.
+
 ## Unveröffentlicht – P2.3.1-D/E/F: Missionskern fertiggestellt (06.12.2026, 0.8.3-prototype unverändert)
 Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Bereit für das unabhängige Review, nicht freigegeben.**
 - D: `requestHelp` (Hilfestufen 1–3), `skipTask` (nur nach Musterlösung), Antwortsperre nach Musterlösung (T127, T128).

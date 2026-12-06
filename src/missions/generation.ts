@@ -15,7 +15,7 @@ import type { MissionDefinition } from './types';
 
 export const MAX_ATTEMPTS_PER_TASK = 20;
 
-export type MissionGenerationErrorReason = 'invalid_definition' | 'space_exhausted' | 'generator_failed' | 'invalid_sequence';
+export type MissionGenerationErrorReason = 'invalid_definition' | 'invalid_seed' | 'space_exhausted' | 'generator_failed' | 'invalid_sequence';
 
 /** Eindeutiger Fehler: Die Mission darf nicht gestartet werden (keine Teilfolge). */
 export class MissionGenerationError extends Error {
@@ -26,6 +26,18 @@ export class MissionGenerationError extends Error {
     super(message);
     this.name = 'MissionGenerationError';
   }
+}
+
+/** Kürzestes Seedlimit aller freigegebenen Generatoren inkl. generatorinterner Präfixe (M06-PROP-01: 233 Zeichen). */
+const GENERATOR_SEED_LIMIT = 233;
+
+/**
+ * Höchstzulässige Länge des Missionsseeds: Aufgabenseed `<Missionsseed>#<Missions-ID>#<Position>#<Versuch>` darf das
+ * Generatorlimit nicht überschreiten (3 Trenner + einstellige Position + zweistelliger Versuch = 6 Zeichen).
+ * Beide Missionen: 233 − 28 − 6 = 199. Längere Seeds werden abgelehnt, nie gekürzt.
+ */
+export function maxMissionSeedLength(definition: MissionDefinition): number {
+  return GENERATOR_SEED_LIMIT - definition.id.length - 6;
 }
 
 type TaskGenerateFn = (generatorId: GeneratorId, level: DifficultyLevel, seed: string) => MathTask;
@@ -46,6 +58,13 @@ export function generateMissionTasks(
   }
   if (pool.length === 0 || (definition.distinctGenerators && definition.taskCount > pool.length)) {
     throw new MissionGenerationError('invalid_definition', `${definition.id}: Generatorpool reicht nicht für ${definition.taskCount} Aufgaben`);
+  }
+
+  if (missionSeed.length > maxMissionSeedLength(definition)) {
+    throw new MissionGenerationError(
+      'invalid_seed',
+      `${definition.id}: Missionsseed zu lang (${missionSeed.length} > ${maxMissionSeedLength(definition)} Zeichen)`,
+    );
   }
 
   const baseSeed = `${missionSeed}#${definition.id}`;

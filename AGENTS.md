@@ -53,6 +53,7 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 - P2.3.1-A (Missionsdaten und Zustandsmodell): Claude Opus 5.5, Claude Code, Denkaufwand Hoch.
 - P2.3.1-B (Aufgabenauswahl und Generierung): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung), Denkaufwand Mittel. Review und Abnahme stehen aus.
 - P2.3.1-C (Antwortverarbeitung und Statistik): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Review und Abnahme stehen aus.
+- P2.3.1.1 (Reviewkorrekturen K01–K05 nach Review 6211616228): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Korrekturen umgesetzt, bereit zur unabhängigen Nachprüfung, noch nicht freigegeben.
 - P2.3.1-D/E/F (Hilfen, Wechsel/Abschluss/Abbruch, Integration): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. P2.3.1 ist implementiert und bereit für das unabhängige Review (GPT-6.2 Sol / Codex), nicht unabhängig freigegeben.
 
 ## Grenzen

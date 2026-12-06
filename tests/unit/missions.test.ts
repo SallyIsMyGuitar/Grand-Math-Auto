@@ -5,12 +5,11 @@ import { generateTask, generators, getGenerator } from '../../src/math/registry'
 import type { MathTask } from '../../src/math/types';
 import {
   IDLE,
-  MAX_ATTEMPTS_PER_TASK,
+  maxMissionSeedLength,
   MissionGenerationError,
   abandonMission,
   acceptMission,
   checkTaskSequence,
-  completeMission,
   generateMissionTasks,
   getMissionDefinition,
   missionDefinitions,
@@ -40,6 +39,13 @@ function tasksFor(generatorIds: readonly string[], count: number, prefix = 'm'):
 
 const teacherTasks = (): MathTask[] => tasksFor(TEACHER.generatorIds, 5);
 const terminalTasks = (): MathTask[] => tasksFor(TERMINAL.generatorIds.slice(0, 5), 5);
+
+/** Öffentlicher Ablauf: jede Aufgabe über Musterlösung und Skip bearbeiten, jeweils „Weiter“ → completed. */
+function finishBySkipping(state: MissionState): MissionState {
+  let s = state;
+  while (s.status === 'active') s = nextTask(skipTask(requestHelp(requestHelp(requestHelp(s)))));
+  return s;
+}
 
 function withResults(state: MissionState, results: readonly TaskResult[]): MissionState {
   if (state.status !== 'active') throw new Error('Testvoraussetzung: aktive Mission');
@@ -144,7 +150,7 @@ describe('Missionszustand', () => {
     const active = acceptMission(IDLE, TEACHER, teacherTasks());
     expect(() => acceptMission(active, TERMINAL, terminalTasks())).toThrow(/annehmen.*active/);
     expect(() => acceptMission(active, TEACHER, teacherTasks())).toThrow(/annehmen.*active/);
-    const completed = completeMission(withResults(active, ['solved', 'solved', 'skipped', 'solved', 'solved']));
+    const completed = finishBySkipping(active);
     expect(() => acceptMission(completed, TERMINAL, terminalTasks())).toThrow(/annehmen.*completed/);
   });
 
@@ -154,9 +160,8 @@ describe('Missionszustand', () => {
 
   it('Abschluss erst nach Bearbeitung aller Aufgaben, auch mit Musterlösung', () => {
     const active = acceptMission(IDLE, TERMINAL, terminalTasks());
-    expect(() => completeMission(active)).toThrow(/aller Aufgaben/);
-    expect(() => completeMission(withResults(active, ['solved', 'solved', 'solved', 'solved', 'open']))).toThrow();
-    const done = completeMission(withResults(active, ['skipped', 'skipped', 'skipped', 'skipped', 'skipped']));
+    expect(() => nextTask(active)).toThrow(/offene Aufgabe/);
+    const done = finishBySkipping(active);
     expect(done.status).toBe('completed');
   });
 
@@ -172,13 +177,13 @@ describe('Missionszustand', () => {
     for (let i = 0; i < 3; i++) {
       state = acceptMission(state, TEACHER, tasksFor(TEACHER.generatorIds, 5, `runde${i}`));
       expect(() => returnToWorld(state)).toThrow(/zurückkehren/);
-      state = returnToWorld(completeMission(withResults(state, Array(5).fill('solved'))));
+      state = returnToWorld(finishBySkipping(state));
       expect(state.status).toBe('idle');
     }
   });
 
   it('ungültige Übergänge aus idle werfen', () => {
-    expect(() => completeMission(IDLE)).toThrow(/abschließen.*idle/);
+    expect(() => nextTask(IDLE)).toThrow(/weiter.*idle/);
     expect(() => abandonMission(IDLE)).toThrow(/abbrechen.*idle/);
     expect(() => returnToWorld(IDLE)).toThrow(/zurückkehren.*idle/);
   });
@@ -187,7 +192,7 @@ describe('Missionszustand', () => {
     const active = acceptMission(IDLE, TEACHER, teacherTasks());
     const snapshot = JSON.stringify(active);
     abandonMission(active);
-    completeMission(withResults(active, Array(5).fill('solved')));
+    finishBySkipping(active);
     expect(JSON.stringify(active)).toBe(snapshot);
   });
 
@@ -198,6 +203,12 @@ describe('Missionszustand', () => {
 });
 
 describe('Modulgrenzen', () => {
+  it('completeMission ist nicht öffentlich: nextTask ist der einzige Abschlussweg (K01)', async () => {
+    const api = (await import('../../src/missions')) as Record<string, unknown>;
+    expect(api.completeMission).toBeUndefined();
+    expect(typeof api.nextTask).toBe('function');
+  });
+
   it('src/missions hängt nicht von Phaser, DOM oder Spielwelt ab', () => {
     const dir = join(__dirname, '../../src/missions');
     for (const file of readdirSync(dir)) {
@@ -244,6 +255,8 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
         const families = new Set(tasks.map((t) => t.generatorId));
         if (def === TEACHER) {
           expect(families).toEqual(new Set(['M06-FRAC-01', 'M06-FRAC-02']));
+          const counts = ['M06-FRAC-01', 'M06-FRAC-02'].map((id) => tasks.filter((t) => t.generatorId === id).length).sort();
+          expect(counts).toEqual([2, 3]);
           teacherMix += 1;
         } else {
           expect(families.size).toBe(5);
@@ -267,19 +280,24 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
     expect(fps(generateMissionTasks(TEACHER, 'k', fake))).toEqual(fps(tasks));
   });
 
-  it('bricht bei erschöpftem Aufgabenraum nach begrenzten Versuchen mit eindeutigem Fehler ab', () => {
-    let calls = 0;
-    const constant = (id: string, level: 1 | 2 | 3, seed: string): MathTask => {
-      calls++;
+  it('bricht bei erschöpftem Aufgabenraum nach genau 20 Versuchen der zweiten Aufgabe mit space_exhausted ab', () => {
+    const calls: string[] = [];
+    // Jeder Versuch liefert denselben Fingerprint: Aufgabe 0 gelingt sofort, Aufgabe 1 kollidiert immer.
+    const colliding = (id: string, level: 1 | 2 | 3, seed: string): MathTask => {
+      calls.push(seed);
       return { ...generateTask(id, level, seed), fingerprint: 'immer-gleich' };
     };
-    expect(() => generateMissionTasks(TERMINAL, 's', constant)).toThrow(MissionGenerationError);
+    let error: unknown;
     try {
-      generateMissionTasks(TERMINAL, 's', constant);
+      generateMissionTasks(TERMINAL, 's', colliding);
     } catch (e) {
-      expect((e as MissionGenerationError).reason).toBe('space_exhausted');
+      error = e;
     }
-    expect(calls).toBe(2 * (1 + MAX_ATTEMPTS_PER_TASK));
+    expect(error).toBeInstanceOf(MissionGenerationError);
+    expect((error as MissionGenerationError).reason).toBe('space_exhausted');
+    expect(calls.filter((x) => x.includes('#0#'))).toHaveLength(1);
+    expect(calls.filter((x) => x.includes('#1#'))).toHaveLength(20); // fester Sollwert, nicht MAX_ATTEMPTS_PER_TASK
+    expect(calls).toHaveLength(21);
   });
 
   it('meldet Generatorfehler und startet keine unvollständige Mission', () => {
@@ -299,6 +317,31 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
     expect(error).toBeInstanceOf(MissionGenerationError);
     expect((error as MissionGenerationError).reason).toBe('generator_failed');
     expect(IDLE.status).toBe('idle');
+  });
+
+  it('prüft die Seedlänge vor der Generierung einheitlich als MissionGenerationError (K02)', () => {
+    // Obergrenze: 233 (kürzester Generatorlimit, M06-PROP-01) − Missions-ID − 6 Zeichen für `#`, Position, Versuch.
+    for (const def of [TEACHER, TERMINAL]) {
+      const max = maxMissionSeedLength(def);
+      expect(max).toBe(199);
+      expect(generateMissionTasks(def, 'x'.repeat(max))).toHaveLength(5);
+      for (const len of [max + 1, 218, 220, 300]) {
+        let error: unknown;
+        try {
+          generateMissionTasks(def, 'x'.repeat(len));
+        } catch (e) {
+          error = e;
+        }
+        expect(error, `${def.id} ${len}`).toBeInstanceOf(MissionGenerationError);
+        expect((error as MissionGenerationError).reason).toBe('invalid_seed');
+      }
+    }
+  });
+
+  it('sichert das Generatorlimit der Seedlänge ab: alle Generatoren akzeptieren 233 Zeichen', () => {
+    for (const g of generators) {
+      expect(() => g.generate({ level: 1, seed: 'x'.repeat(233) }), g.generatorId).not.toThrow();
+    }
   });
 
   it('lehnt ungeeignete Definitionen ab', () => {
@@ -547,7 +590,7 @@ describe('Aufgabenwechsel, Abschluss und Abbruch (P2.3.1-E)', () => {
     for (let i = 0; i < 5; i++) s = nextTask(skip(s));
     expect(s.status).toBe('completed');
     expect(missionStatistics((s as { mission: import('../../src/missions').ActiveMission }).mission).workedWithSolution).toBe(5);
-    for (const act of [nextTask, requestHelp, skipTask, abandonMission, completeMission, (x: MissionState) => submitAnswer(x, '1')]) {
+    for (const act of [nextTask, requestHelp, skipTask, abandonMission, (x: MissionState) => submitAnswer(x, '1')]) {
       expect(() => act(s)).toThrow(/nicht zulässig/);
     }
   });
@@ -555,9 +598,13 @@ describe('Aufgabenwechsel, Abschluss und Abbruch (P2.3.1-E)', () => {
   it('verhindert vorzeitigen Abschluss', () => {
     let s = start();
     for (let i = 0; i < 4; i++) s = nextTask(answer(s));
-    expect(() => completeMission(s)).toThrow();
     expect(s.status).toBe('active');
     expect(index(s)).toBe(4);
+    // letzte Aufgabe richtig beantwortet: noch keine automatische Fertigstellung, erst „Weiter“
+    const answered = answer(s);
+    expect(answered.status).toBe('active');
+    expect(nextTask(answered).status).toBe('completed');
+    expect(() => nextTask(s)).toThrow(/offene Aufgabe/);
   });
 
   it('bricht in jedem Bearbeitungsstand ohne Nachteil ab und übernimmt nichts in eine neue Mission', () => {

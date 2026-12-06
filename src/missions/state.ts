@@ -69,8 +69,8 @@ export function acceptMission(
   return { status: 'active', mission };
 }
 
-/** Abschluss: nur wenn alle Aufgaben gelöst oder übersprungen sind (auch mit Musterlösung). */
-export function completeMission(state: MissionState): MissionState {
+/** Interner Helfer von `nextTask` (einziger Abschlussweg, nicht exportiert): nur wenn alle Aufgaben gelöst oder übersprungen sind (auch mit Musterlösung). */
+function completeMission(state: MissionState): MissionState {
   if (state.status !== 'active') {
     throw transitionError('abschließen', state);
   }

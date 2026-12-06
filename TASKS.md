@@ -393,3 +393,14 @@ Ausgangscommit `c8c996e`. Entwickler: Claude Sonnet 5.5, Claude Code, Denkaufwan
 | E | `nextTask`, Abschluss, Abbruch, Sperre in `completed` (T129) | umgesetzt |
 | F | Integrationstest, Dokumentation (T130) | umgesetzt |
 | Offen | Review und Abnahme; P2.3.2 Aufgabenoverlay, P2.3.3 Spielintegration (Seed-Vergabe bei Annahme, Ablösung der `OfferPreview`), CI-Status des PR |
+
+### P2.3.1.1 – Reviewkorrekturen K01–K05 (06.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `5d1d993`, Review 6211616228 auf PR #12 (CHANGES REQUESTED). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Korrekturen umgesetzt, bereit zur unabhängigen Nachprüfung; noch nicht freigegeben.** T117–T130 bestätigt.
+
+| Befund | Korrektur | Status |
+|---|---|---|
+| K01 (blockierend) | `completeMission` nicht mehr öffentlich; `nextTask` einziger Abschlussweg | umgesetzt |
+| K02 | Seedlängenprüfung (≤ 199) als `MissionGenerationError` `invalid_seed` | umgesetzt |
+| K03 | Kollisionstest mit festem Sollwert 20; Gegenprobe (21) schlägt fehl | umgesetzt |
+| K04 | Verteilung `[2, 3]` je Seed; Gegenprobe (4:1) schlägt fehl | umgesetzt |
+| K05 | Dokumentationsstand bereinigt | umgesetzt |
