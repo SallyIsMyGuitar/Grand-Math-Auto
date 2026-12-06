@@ -13,7 +13,7 @@ import { canonicalSeed } from '../../src/math/random';
 import { taskFingerprint } from '../../src/math/fingerprint';
 import { makeRational } from '../../src/math/rational';
 import { renderFigure } from '../../src/geometry/svgRenderer';
-import { katexMaskierungsbefunde, pruefeGraphSvg, pruefePropTask } from './propChecks';
+import { gleichungsSymmetrieBefunde, katexMaskierungsbefunde, pruefeGraphSvg, pruefePropTask } from './propChecks';
 import { refGleich, refGleichungLoesen, refNumber, refVerhaeltnisgleichung } from './propReference';
 
 const N = 1000;
@@ -583,5 +583,60 @@ describe('K08 – Häufigkeitsmuster der Gleichungsoptionen (Seed M06-PROP-02#2#
         }
       }
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// P2.2.5.3 (K05b): symmetrische Häufigkeitsstruktur der Gleichungsoptionen
+// ---------------------------------------------------------------------------
+
+describe('K05b (P2.2.5.3) – symmetrische Optionskonstruktion', () => {
+  const aufgaben = stichprobe('M06-PROP-02', 2, 'verhaeltnisgleichung-auswahl');
+  const formelnVon = (task: MathTask): string[] => (task.choices ?? []).map((choice) => choice.formula ?? '');
+
+  it('je Position zwei verschiedene Zahlen je genau zweimal, keine Sonderzahl, vier verschiedene Lösungswerte', () => {
+    expect(aufgaben.length).toBeGreaterThan(200);
+    for (const task of aufgaben) {
+      expect(gleichungsSymmetrieBefunde(formelnVon(task)), task.seed).toEqual([]);
+    }
+  });
+
+  it('Rang des Lösungswerts und Position der richtigen Option sind nicht systematisch', () => {
+    const rang = [0, 0, 0, 0];
+    const position = [0, 0, 0, 0];
+    for (const task of aufgaben) {
+      const werte = formelnVon(task).map((formel) => {
+        const { links, rechts } = refVerhaeltnisgleichung(formel);
+        return refGleichungLoesen(links, rechts);
+      });
+      const richtig = (task.choices ?? []).findIndex((choice) => choice.id === task.expectedChoiceId);
+      position[richtig] = (position[richtig] ?? 0) + 1;
+      const r = werte.filter((wert) => wert.n * werte[richtig]!.d < werte[richtig]!.n * wert.d).length;
+      rang[r] = (rang[r] ?? 0) + 1;
+    }
+    for (const anzahl of [...rang, ...position]) {
+      expect(anzahl / aufgaben.length).toBeGreaterThan(0.08);
+      expect(anzahl / aufgaben.length).toBeLessThan(0.5);
+    }
+  });
+
+  it('Gegenprobe: Optionen mit einer nur einmal vorkommenden Sonderzahl werden abgelehnt', () => {
+    const altesMuster = [
+      '\\tfrac{3}{4} = \\tfrac{9}{x}',
+      '\\tfrac{3}{9} = \\tfrac{4}{x}',
+      '\\tfrac{4}{3} = \\tfrac{9}{x}',
+      '\\tfrac{3}{4} = \\tfrac{12}{x}',
+    ];
+    expect(gleichungsSymmetrieBefunde(altesMuster).length).toBeGreaterThan(0);
+  });
+
+  it('Beispiel: 2/3 = 8/x, 2/5 = 6/x, 4/3 = 6/x, 4/5 = 8/x ist symmetrisch mit Lösungen 12, 15, 4,5, 10', () => {
+    const symmetrisch = [
+      '\\tfrac{2}{3} = \\tfrac{8}{x}',
+      '\\tfrac{2}{5} = \\tfrac{6}{x}',
+      '\\tfrac{4}{3} = \\tfrac{6}{x}',
+      '\\tfrac{4}{5} = \\tfrac{8}{x}',
+    ];
+    expect(gleichungsSymmetrieBefunde(symmetrisch)).toEqual([]);
   });
 });

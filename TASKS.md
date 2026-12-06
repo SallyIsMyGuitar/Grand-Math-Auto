@@ -310,6 +310,15 @@ Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkela
 | Sichtprüfung im Browser | Vorschauseite und `scripts/prozentstreifen-visual-check.mjs` liegen vor | ursprünglich nicht ausführbar (fehlende Systembibliothek); **O16 abgeschlossen:** im unabhängigen Review erfolgreich, in P2.2.5.1 gezielt wiederholt |
 | Offen | unabhängige Prüfung (GPT-6.2 Sol / Codex), fachliche Abnahme, amtliche PDF-Sichtprüfung (O15/O16 Browser-Sichtprüfungen abgeschlossen), Einbindung der Abbildungen in das Aufgabenoverlay (P2.3) | offen |
 
+### P2.2.5.3 – Letzte Restkorrekturen nach Review 6210144087 (06.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.8.3-prototype)
+Behebt K05b (symmetrische Gleichungsoptionen) und K09 (ROADMAP-Status P2.2.4). **Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.**
+
+| Bestandteil | Status |
+|---|---|
+| K05b vier Optionen mit je zwei Zahlen je zweimal pro Position, keine Sonderzahl (`prop02.ts`) | umgesetzt; Gegenprobe gegen 4a932e9 scheitert dort |
+| K09 ROADMAP.md P2.2.4 abgeschlossen/freigegeben/gemergt/deployed | bereinigt |
+| O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfung | **weiterhin offen**; O15/O16 abgeschlossen |
+
 ### P2.2.5.2 – Gezielte Restkorrekturen nach Review 6209976531 (06.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.8.2-prototype)
 Behebt K01 (diskreter Ablesepunkt), K05b (Gleichungsoptionen), K08 (Regressionstests) und K09 (Dokumentationskonsistenz). **Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.**
 

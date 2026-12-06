@@ -29,7 +29,7 @@ import type {
   TabelleFigure,
   TaskParamValue,
 } from '../types';
-import { add, div, fromInteger, gcd, isInteger, makeRational, mul, sub } from '../rational';
+import { div, fromInteger, gcd, isInteger, makeRational, mul } from '../rational';
 import { createRandom, type RandomSource } from '../random';
 import { convertQuantity, maszzahlText } from '../units';
 import { fractionKatex } from '../formatting';
@@ -386,120 +386,109 @@ function verhaeltnisgleichungKuerzen(rand: RandomSource): Prop2Draft {
   };
 }
 
-/** Drei bekannte Zahlen einer Verhältnisgleichung in Lesereihenfolge der drei freien Plätze. */
+/** Eine Gleichungsoption a : b = c : x mit den drei bekannten Zahlen in Lesereihenfolge. */
 type Dreier = readonly [Rational, Rational, Rational];
-/** Vier Plätze a : b = c : d; genau ein Platz trägt die Unbekannte x. */
-type Plaetze = readonly (Rational | 'x')[];
 
-/** Füllt die drei freien Plätze (alle außer `xPlatz`) in Lesereihenfolge mit den bekannten Zahlen. */
-function plaetzeMit(z: Dreier, xPlatz: number): Plaetze {
-  let naechste = 0;
-  return [0, 1, 2, 3].map((platz) => (platz === xPlatz ? 'x' : (z[naechste++] as Rational)));
+/** Lösungswert von a : b = c : x durch Kreuzmultiplikation (a · x = b · c). */
+function loesungswert([a, b, c]: Dreier): Rational {
+  return div(mul(b, c), a);
 }
 
-/** Lösungswert von a : b = c : d nach x durch Kreuzmultiplikation (a · d = b · c). */
-function loesungswert(plaetze: Plaetze): Rational {
-  const [a, b, c, d] = plaetze;
-  const zahl = (wert: Rational | 'x' | undefined): Rational => wert as Rational;
-  if (a === 'x') return div(mul(zahl(b), zahl(c)), zahl(d));
-  if (b === 'x') return div(mul(zahl(a), zahl(d)), zahl(c));
-  if (c === 'x') return div(mul(zahl(a), zahl(d)), zahl(b));
-  return div(mul(zahl(b), zahl(c)), zahl(a));
-}
-
-/** Alle sechs Anordnungen dreier Zahlen. */
-function anordnungen(z: Dreier): Dreier[] {
-  const [p, q, r] = z;
-  return [
-    [p, q, r],
-    [p, r, q],
-    [q, p, r],
-    [q, r, p],
-    [r, p, q],
-    [r, q, p],
-  ];
+/** Endlicher Dezimalbruch (Nenner enthält nur die Faktoren 2 und 5): der Wert ist ohne Rundung darstellbar. */
+function istEndlicherDezimalbruch(wert: Rational): boolean {
+  let d = wert.d;
+  for (const faktor of [2, 5]) {
+    while (d % faktor === 0) d /= faktor;
+  }
+  return d === 1;
 }
 
 /**
- * Kandidaten für die vier Gleichungsoptionen (K05b). Aus drei Zahlen (Anzahl n1, Betrag g1, gesuchte
- * Anzahl n2) ergeben sich bei fester Stelle von x genau drei verschiedene Lösungswerte (je nachdem,
- * welche Zahl der Unbekannten gegenüberliegt): n1 (richtig), g1 oder n2 (Zuordnungsfehler). Jede
- * Klasse hat zwei gleichwertige Anordnungen; gewählt wird zufällig. Vier verschiedene Werte aus
- * denselben drei Zahlen sind nicht möglich; die vierte Option ersetzt deshalb in einer Anordnung eine
- * Zahl durch eine typische Fehlgröße (Unterschied oder Summe der Anzahlen) und hat einen eigenen
- * Lösungswert. Das Tripel ist nur zulässig, wenn alle Lösungswerte paarweise verschieden sind.
+ * Vier Gleichungsoptionen mit identischer Struktur a : b = c : x (K05b, P2.2.5.3). Je Gleichungsposition
+ * stehen genau zwei verschiedene Zahlen, jede genau zweimal: Position a ∈ {n1, a'}, b ∈ {g1, b'},
+ * c ∈ {n2, c'}. Die vier Optionen sind die Kombinationen mit gerader Anzahl von Ersetzungen:
+ *   richtig  (n1, g1, n2),  (n1, b', c'),  (a', g1, c'),  (a', b', n2).
+ * Jede falsche Option unterscheidet sich von der richtigen in genau zwei Plätzen; keine Zahl kommt nur
+ * in einer Option vor. Die Ersatzzahlen a' (Anzahl), c' (Anzahl) und b' (Vielfaches des Stückwerts)
+ * stammen aus denselben Bereichen wie n1, n2 und g1 und werden aus endlichen Listen gewählt. Zulässig
+ * ist eine Wahl nur, wenn die vier Lösungswerte paarweise verschieden, positiv und endliche Dezimalbrüche sind.
  */
-function auswahlKandidaten(
-  n1: Rational,
-  g1: Rational,
-  n2: Rational,
-  gesamt2: Rational,
-  xPlatz: number,
-): { richtig: Dreier[]; falsch: Dreier[][]; extra: Dreier[] } | null {
-  const alle = anordnungen([n1, g1, n2]);
-  const wert = (z: Dreier): Rational => loesungswert(plaetzeMit(z, xPlatz));
-  const richtig = alle.filter((z) => gleichWert(wert(z), gesamt2));
-  const uebrige = alle.filter((z) => !gleichWert(wert(z), gesamt2));
-  const klassen: Dreier[][] = [];
-  for (const z of uebrige) {
-    const klasse = klassen.find((eintrag) => gleichWert(wert(eintrag[0] as Dreier), wert(z)));
-    if (klasse) klasse.push(z);
-    else klassen.push([z]);
-  }
-  if (richtig.length !== 2 || klassen.length !== 2 || klassen.some((klasse) => klasse.length !== 2)) {
-    return null;
-  }
-  const werte = [gesamt2, ...klassen.map((klasse) => wert(klasse[0] as Dreier))];
-  const extra: Dreier[] = [];
-  for (const d of [sub(n2, n1), add(n1, n2)]) {
-    for (const z of alle) {
-      for (let platz = 0; platz < 3; platz++) {
-        const ersetzt = [...z] as [Rational, Rational, Rational];
-        ersetzt[platz] = d;
-        const eindeutigeZahlen = ersetzt.every((x, i) => ersetzt.findIndex((y) => gleichWert(x, y)) === i);
-        const w = wert(ersetzt);
-        if (eindeutigeZahlen && w.n > 0 && !werte.some((v) => gleichWert(v, w))) {
-          extra.push(ersetzt);
+function optionsKandidatenBerechnen(
+  wert: Rational,
+  n1: number,
+  n2: number,
+): { richtig: Dreier; falsche: readonly (readonly [Dreier, Dreier, Dreier])[] } {
+  const g1 = mul(wert, fromInteger(n1));
+  const gesamt2 = mul(wert, fromInteger(n2));
+  const richtig: Dreier = [fromInteger(n1), g1, fromInteger(n2)];
+  const falsche: (readonly [Dreier, Dreier, Dreier])[] = [];
+  for (let a = 2; a <= 5; a++) {
+    for (let k = 2; k <= 6; k++) {
+      for (let c = 6; c <= 9; c++) {
+        if (a === n1 || k === n1 || c === n2) continue;
+        const a2 = fromInteger(a);
+        const b2 = mul(wert, fromInteger(k));
+        const c2 = fromInteger(c);
+        const b: Dreier = [fromInteger(n1), b2, c2];
+        const cc: Dreier = [a2, g1, c2];
+        const d: Dreier = [a2, b2, fromInteger(n2)];
+        const werte = [gesamt2, loesungswert(b), loesungswert(cc), loesungswert(d)];
+        const verschieden = werte.every((w, i) => werte.findIndex((v) => gleichWert(v, w)) === i);
+        // Alle sechs Zahlen verschieden: keine Zahl steht in mehreren Positionen (kein neues Häufigkeitsmuster).
+        const zahlen = [richtig[0], richtig[1], richtig[2], a2, b2, c2];
+        const sechsVerschieden = zahlen.every((z, i) => zahlen.findIndex((v) => gleichWert(v, z)) === i);
+        if (verschieden && sechsVerschieden && werte.every((w) => w.n > 0 && istEndlicherDezimalbruch(w))) {
+          falsche.push([b, cc, d]);
         }
       }
     }
   }
-  return extra.length > 0 ? { richtig, falsch: klassen, extra } : null;
+  return { richtig, falsche };
+}
+
+const optionsCache = new Map<string, ReturnType<typeof optionsKandidatenBerechnen>>();
+
+/** Zwischengespeicherte, rein deterministische Kandidatenliste (gleiche Eingabe, gleiche Liste). */
+function optionsKandidaten(wert: Rational, n1: number, n2: number): ReturnType<typeof optionsKandidatenBerechnen> {
+  const schluessel = `${wert.n}/${wert.d}|${n1}|${n2}`;
+  let treffer = optionsCache.get(schluessel);
+  if (treffer === undefined) {
+    treffer = optionsKandidatenBerechnen(wert, n1, n2);
+    optionsCache.set(schluessel, treffer);
+  }
+  return treffer;
 }
 
 function verhaeltnisgleichungAuswahl(rand: RandomSource): Prop2Draft {
   const ware = rand.pick(WAREN);
-  // Endliche Kandidatenliste statt Zufallsschleife: nur Zahlentripel mit vier verschiedenen Lösungswerten.
-  // Die Stelle von x ist konstant: rechter Nenner (a : b = c : x).
-  const xPlatz = 3;
-  const kombinationen: { wert: Rational; n1: number; n2: number }[] = [];
+  // Endliche Kandidatenliste statt Zufallsschleife: alle (Stückwert, n1, n2) mit mindestens einer
+  // zulässigen symmetrischen Optionswahl. Die Stelle von x ist konstant: rechter Nenner (a : b = c : x).
+  // Der Rang des richtigen Lösungswerts unter den vier Werten wird zufällig vorgegeben (0–3), damit er
+  // keine Erkennungsregel liefert; gibt es für den Zielrang keinen Kandidaten, gilt die ganze Liste.
+  const eintraege: { wert: Rational; n1: number; n2: number; falsche: readonly [Dreier, Dreier, Dreier]; rang: number }[] = [];
   for (const wert of ware.werte) {
     for (let n1 = 2; n1 <= 5; n1++) {
       for (let n2 = 6; n2 <= 9; n2++) {
-        const g1 = mul(wert, fromInteger(n1));
-        const g2 = mul(wert, fromInteger(n2));
-        if (auswahlKandidaten(fromInteger(n1), g1, fromInteger(n2), g2, xPlatz) !== null) {
-          kombinationen.push({ wert, n1, n2 });
+        const gesamt = mul(wert, fromInteger(n2));
+        for (const falsche of optionsKandidaten(wert, n1, n2).falsche) {
+          const rang = falsche.filter((z) => loesungswert(z).n * gesamt.d < gesamt.n * loesungswert(z).d).length;
+          eintraege.push({ wert, n1, n2, falsche, rang });
         }
       }
     }
   }
-  const { wert, n1, n2 } = rand.pick(kombinationen);
+  const zielRang = rand.int(0, 3);
+  const passend = eintraege.filter((eintrag) => eintrag.rang === zielRang);
+  const { wert, n1, n2, falsche } = rand.pick(passend.length > 0 ? passend : eintraege);
   const gesamt1 = mul(wert, fromInteger(n1));
   const gesamt2 = mul(wert, fromInteger(n2));
-  const kandidaten = auswahlKandidaten(fromInteger(n1), gesamt1, fromInteger(n2), gesamt2, xPlatz) as NonNullable<
-    ReturnType<typeof auswahlKandidaten>
-  >;
-  const gewaehlteRichtige = rand.pick(kandidaten.richtig);
-  const dreier: Dreier[] = [
-    gewaehlteRichtige,
-    ...kandidaten.falsch.map((klasse) => rand.pick(klasse)),
-    rand.pick(kandidaten.extra),
-  ];
-  const darstellung = (plaetze: Plaetze, text: (wert: Rational) => string): string[] =>
+  const gewaehlteRichtige = optionsKandidaten(wert, n1, n2).richtig;
+  const dreier: Dreier[] = [gewaehlteRichtige, ...falsche];
+  const plaetzeMit = (z: Dreier): (Rational | 'x')[] => [z[0], z[1], z[2], 'x'];
+  const darstellung = (plaetze: readonly (Rational | 'x')[], text: (wert: Rational) => string): string[] =>
     plaetze.map((platz) => (platz === 'x' ? 'x' : text(platz)));
   const optionen = dreier.map((z) => {
-    const plaetze = plaetzeMit(z, xPlatz);
+    const plaetze = plaetzeMit(z);
     const t = darstellung(plaetze, zahlText);
     const k = darstellung(plaetze, zahlKatex);
     return {
@@ -509,7 +498,7 @@ function verhaeltnisgleichungAuswahl(rand: RandomSource): Prop2Draft {
   });
   const gemischt = shuffle(optionen, rand);
   const eingesetzt = darstellung(
-    plaetzeMit(gewaehlteRichtige, xPlatz).map((platz) => (platz === 'x' ? gesamt2 : platz)),
+    plaetzeMit(gewaehlteRichtige).map((platz) => (platz === 'x' ? gesamt2 : platz)),
     zahlKatex,
   );
   return {

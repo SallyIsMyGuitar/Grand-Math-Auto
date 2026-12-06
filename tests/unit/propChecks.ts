@@ -983,6 +983,60 @@ function pruefeVerhaeltnisHinweise(task: MathTask, befunde: string[]): void {
 }
 
 /**
+ * Symmetrische Häufigkeitsstruktur der Gleichungsoptionen (K05b, P2.2.5.3): Je Position
+ * (Zähler links, Nenner links, Zähler rechts) kommen genau zwei verschiedene Zahlen vor, jede
+ * genau zweimal; keine Zahl steht nur in einer einzigen Option; die vier Lösungswerte sind
+ * paarweise verschieden.
+ */
+export function gleichungsSymmetrieBefunde(formeln: readonly string[]): string[] {
+  const befunde: string[] = [];
+  if (formeln.length !== 4) {
+    return ['Genau vier Gleichungsoptionen erwartet.'];
+  }
+  const zahlen = formeln.map((formel) => {
+    const { links, rechts } = refVerhaeltnisgleichung(formel);
+    return [links.zaehler, links.nenner, rechts.zaehler].map((wert) =>
+      wert === 'x' ? 'x' : `${wert.n}/${wert.d}`,
+    );
+  });
+  for (let position = 0; position < 3; position++) {
+    const zaehler = new Map<string, number>();
+    for (const optionsZahlen of zahlen) {
+      const wert = optionsZahlen[position] as string;
+      zaehler.set(wert, (zaehler.get(wert) ?? 0) + 1);
+    }
+    if (zaehler.size !== 2 || [...zaehler.values()].some((anzahl) => anzahl !== 2)) {
+      befunde.push(
+        `Gleichungsposition ${position + 1}: erwartet zwei verschiedene Zahlen je zweimal, gefunden ${[...zaehler.entries()].map(([zahl, anzahl]) => `${zahl}×${anzahl}`).join(', ')}.`,
+      );
+    }
+  }
+  const vorkommen = new Map<string, number>();
+  for (const optionsZahlen of zahlen) {
+    for (const zahl of new Set(optionsZahlen)) {
+      vorkommen.set(zahl, (vorkommen.get(zahl) ?? 0) + 1);
+    }
+  }
+  for (const [zahl, anzahl] of vorkommen) {
+    if (anzahl < 2) {
+      befunde.push(`Die Zahl ${zahl} kommt nur in einer Option vor (Sonderzahl).`);
+    }
+  }
+  const werte = formeln.map((formel) => {
+    const { links, rechts } = refVerhaeltnisgleichung(formel);
+    return refGleichungLoesen(links, rechts);
+  });
+  for (let i = 0; i < werte.length; i++) {
+    for (let j = i + 1; j < werte.length; j++) {
+      if (beq(werte[i] as BigRat, werte[j] as BigRat)) {
+        befunde.push(`Die Lösungswerte der Optionen ${i + 1} und ${j + 1} stimmen überein.`);
+      }
+    }
+  }
+  return befunde;
+}
+
+/**
  * Verhältnisgleichungs-Auswahl (K05b): alle Optionen mit der Unbekannten an derselben
  * Position, paarweise nicht gleichwertig (verschiedener Lösungswert).
  */
@@ -998,6 +1052,7 @@ function pruefeGleichungsOptionen(task: MathTask, befunde: string[]): void {
   if (new Set(positionen).size !== 1) {
     befunde.push('Die Position der Unbekannten x unterscheidet sich zwischen den Antwortmöglichkeiten.');
   }
+  befunde.push(...gleichungsSymmetrieBefunde(formeln));
   for (let i = 0; i < formeln.length; i++) {
     for (let j = i + 1; j < formeln.length; j++) {
       if (refGleichwertig(formeln[i] as string, formeln[j] as string)) {

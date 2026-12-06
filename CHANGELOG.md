@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.3-prototype – 2026-12-06 – P2.2.5.3: Letzte Restkorrekturen (K05b, K09 nach Review 6210144087, PR #9)
+Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** Alle übrigen Befunde waren bestanden.
+- **K05b** Verhältnisgleichungsauswahl symmetrisch neu konstruiert (`prop02.ts`): vier Optionen `a : b = c : x`, je Position zwei verschiedene Zahlen je genau zweimal (a ∈ {n1, a'}, b ∈ {g1, b'}, c ∈ {n2, c'}; Optionen (n1,g1,n2), (n1,b',c'), (a',g1,c'), (a',b',n2)). Keine Sonderzahl, vier verschiedene Lösungswerte, alle sechs Zahlen verschieden. Auswahl aus endlichen, zwischengespeicherten Kandidatenlisten; Zielrang des richtigen Lösungswerts zufällig vorgegeben (Verteilung Rang 0–3: 77/91/72/101 von 341). Keine Zufallsschleife.
+- **K05b-Tests** `gleichungsSymmetrieBefunde` (`propChecks.ts`, damit Teil der vollständigen Prüfung aller Instanzen) und vier gezielte Tests in `prop-korrekturen.test.ts`; Symmetrie- und Rangtest scheitern am Produktionscode von 4a932e9.
+- **K09** ROADMAP.md: Widerspruch zu P2.2.4 beseitigt (abgeschlossen, freigegeben, gemergt, deployed; Prüfung/Abnahme ausstehend nur noch für P2.2.3 und P2.2.5). Übrige Dokumente einmalig geprüft: historische Einträge sind als solche gekennzeichnet.
+- Abnahmebericht und versionsabhängige Vorschauen neu erzeugt. **Offen:** O14 und amtliche PDF-Sichtprüfung; O15/O16 bleiben abgeschlossen.
+
 ## 0.8.2-prototype – 2026-12-06 – P2.2.5.2: Gezielte Restkorrekturen (K01, K05b, K08, K09 nach Review 6209976531, PR #9)
 Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** K02, K03, K04, K05a, K06, K07 unverändert.
 - **K01** Diskrete Ablesegraphen (`verbindung: 'keine'`) zeichnen jetzt auch den gesuchten Stützpunkt (Seed abnahme-M06-PROP-01-L2-0: Punkt (2|2)); keine Verbindung der Punkte, Hilfslinie vom Punkt zur x-Achse, der y-Wert steht nur in der regulären Achsenbeschriftung. Bei stetigen Graphen bleibt die gesuchte Stelle unmarkiert (Ablesen an der Linie). SVG-Beschreibung unterscheidet beide Fälle.
