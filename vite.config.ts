@@ -4,7 +4,8 @@ import { defineConfig } from 'vitest/config';
 // GitHub-Pages-Projektpfad (/Grand-Math-Auto/) ohne feste Pfadangabe.
 //
 // Build-Trennung: Der reguläre Build (`vite build`, Ausgabe dist/) enthält keine Testschnittstelle.
-// Nur `vite build --mode e2e` (Ausgabe dist-e2e/) setzt __GMA_E2E__ und bindet src/testing/e2eApi.ts ein.
+// Nur `vite build --mode e2e` (Ausgabe dist-e2e/) setzt __GMA_E2E__ und bindet src/testing/e2eApi.ts ein;
+// nur dieser Build enthält zudem die Testansicht overlay-test.html (src/testing/overlayTest.ts).
 export default defineConfig(({ mode }) => {
   const e2e = mode === 'e2e';
   return {
@@ -14,6 +15,8 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       chunkSizeWarningLimit: 1500,
       outDir: e2e ? 'dist-e2e' : 'dist',
+      // Testansicht des Aufgabenoverlays (P2.3.2): zusätzlicher Einstieg ausschließlich im E2E-Build.
+      ...(e2e ? { rollupOptions: { input: { main: 'index.html', overlayTest: 'overlay-test.html' } } } : {}),
     },
     test: {
       include: ['tests/unit/**/*.test.ts'],

@@ -1,0 +1,252 @@
+/* Aufgabenoverlay (P2.3.2). Optimiert für iPad-Querformat; kein Zeitdruck, keine Animationen. */
+
+.gma-ov {
+  --ov-ink: #1b1f23;
+  --ov-paper: #f6f5f0;
+  --ov-head: #2b2f33;
+  --ov-accent: #ddbb65;
+  --ov-line: #6b7178;
+  --ov-focus: #0b57d0;
+  --ov-ok: #14532d;
+  --ov-ok-bg: #e3f4e6;
+  --ov-warn: #7a4a00;
+  --ov-warn-bg: #fff1cc;
+  --ov-bad: #7f1d1d;
+  --ov-bad-bg: #fde8e8;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(8px, var(--safe-top, 0px)) max(12px, var(--safe-right, 0px)) max(8px, var(--safe-bottom, 0px)) max(12px, var(--safe-left, 0px));
+  background: rgba(20, 22, 25, 0.78);
+  color: var(--ov-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gma-ov *,
+.gma-ov *::before,
+.gma-ov *::after {
+  box-sizing: border-box;
+}
+
+.gma-ov :focus-visible {
+  outline: 4px solid var(--ov-focus);
+  outline-offset: 2px;
+}
+
+.gma-ov-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 100%);
+  height: 100%;
+  max-height: 880px;
+  overflow: hidden;
+  background: var(--ov-paper);
+  border: 3px solid var(--ov-head);
+  border-radius: 12px;
+}
+
+.gma-ov-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--ov-head);
+  color: #f4f4f1;
+}
+
+.gma-ov-headtext {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.gma-ov-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-count {
+  font-size: 16px;
+  color: var(--ov-accent);
+}
+
+.gma-ov-progress {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  width: min(240px, 30%);
+}
+
+.gma-ov-seg {
+  flex: 1 1 0;
+  height: 14px;
+  border: 2px solid #f4f4f1;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.gma-ov-seg.done {
+  background: #f4f4f1;
+}
+
+.gma-ov-seg.now {
+  background: var(--ov-accent);
+  border-color: var(--ov-accent);
+}
+
+.gma-ov-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+
+.gma-ov-left,
+.gma-ov-right {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 20px;
+}
+
+.gma-ov-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 3px solid var(--ov-head);
+  background: #ebe9e1;
+}
+
+.gma-ov-badge {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 2px 10px;
+  border: 2px solid var(--ov-ink);
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gma-ov-prompt {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-formula {
+  margin: 8px 0 14px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 2px solid var(--ov-line);
+  border-radius: 8px;
+  font-size: 30px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-formula .katex {
+  font-size: 1em;
+  white-space: normal;
+}
+
+.gma-ov-formula[data-formula-error] {
+  font-size: 18px;
+  color: var(--ov-bad);
+}
+
+/* Schaltflächen */
+.gma-ov-btn {
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ov-ink);
+  background: #fff;
+  border: 3px solid var(--ov-ink);
+  border-radius: 10px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.gma-ov-btn:disabled {
+  color: #5b6168;
+  border-color: #8b9097;
+  border-style: dashed;
+  background: #e4e2da;
+  cursor: default;
+}
+
+.gma-ov-btn-primary {
+  background: var(--ov-accent);
+}
+
+.gma-ov-btn-quiet {
+  min-height: 48px;
+  color: #f4f4f1;
+  background: transparent;
+  border-color: #f4f4f1;
+}
+
+/* Sicherheitsabfrage */
+.gma-ov-confirm {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 22, 25, 0.7);
+}
+
+.gma-ov-confirm[hidden] {
+  display: none;
+}
+
+.gma-ov-confirm-box {
+  width: min(560px, 100%);
+  padding: 20px 24px;
+  background: var(--ov-paper);
+  border: 3px solid var(--ov-head);
+  border-radius: 12px;
+}
+
+.gma-ov-confirm-box h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.gma-ov-confirm-box p {
+  margin: 0 0 16px;
+}
+
+.gma-ov-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.gma-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -10,6 +10,7 @@ import { E2E_PORT, PROD_PORT } from './tests/e2e/ports';
  *  - cross/    browserübergreifend (Chromium + WebKit): Start, Layout, Menü, Fokus, Tastatur, Reset, Lebenszyklus.
  *  - touch/    Tippen/Layout auf Touch-Geräten, browserübergreifend (iPad-Projekte, auch WebKit).
  *  - chromium/ nur Chromium: Fahrphysik per Tastatur und CDP-Mehrfingertouch (CDPSession gibt es in WebKit nicht).
+ *  - overlay/  Aufgabenoverlay (P2.3.2) über overlay-test.html des E2E-Builds, ohne Canvas-Fallback-Projekt.
  *  - prod.spec.ts gegen den regulären Build, in allen Projekten.
  *
  * Projekte:
@@ -27,6 +28,8 @@ const launch = (args: string[] = []) => ({
 });
 
 const desktopTests = [/cross\/(app|desktop|providers)\.spec\.ts/, /chromium\/game\.spec\.ts/, /prod\.spec\.ts/];
+// Aufgabenoverlay (P2.3.2): Testansicht des E2E-Builds; kein Canvas-Bezug, daher nicht im Canvas-Fallback-Projekt.
+const overlayTests = [/overlay\/.*\.spec\.ts/];
 const touchTests = [/cross\/(app|providers)\.spec\.ts/, /touch\/.*\.spec\.ts/, /chromium\/.*\.spec\.ts/, /prod\.spec\.ts/];
 const touchEmulation = {
   ...devices['Desktop Chrome'],
@@ -36,10 +39,10 @@ const touchEmulation = {
 };
 
 const projects: PlaywrightTestConfig['projects'] = [
-  { name: 'chromium-desktop', testMatch: desktopTests, use: { ...devices['Desktop Chrome'], launchOptions: launch() } },
+  { name: 'chromium-desktop', testMatch: [...desktopTests, ...overlayTests], use: { ...devices['Desktop Chrome'], launchOptions: launch() } },
   {
     name: 'chromium-ipad-landscape',
-    testMatch: touchTests,
+    testMatch: [...touchTests, ...overlayTests],
     use: { ...touchEmulation, launchOptions: launch() },
   },
   {
@@ -52,7 +55,7 @@ if (process.env['GMA_WEBKIT'] === '1') {
   projects.push({
     name: 'webkit-ipad-landscape',
     // Nur browserübergreifende Tests – nichts, was CDP oder Chromium-Flags voraussetzt.
-    testMatch: [/cross\/(app|providers)\.spec\.ts/, /touch\/.*\.spec\.ts/, /prod\.spec\.ts/],
+    testMatch: [/cross\/(app|providers)\.spec\.ts/, /touch\/.*\.spec\.ts/, /prod\.spec\.ts/, ...overlayTests],
     use: { ...devices['iPad (gen 7) landscape'] },
   });
 }
