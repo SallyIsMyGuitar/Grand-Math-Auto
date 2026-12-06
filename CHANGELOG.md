@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.2-A bis D: Aufgabenoverlay (07.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-task-overlay` (Ausgangscommit `e90fb15`). Claude Sonnet 5.5, Claude Code Cloud-Sitzung, Denkaufwand Mittel. **Implementiert, bereit für das unabhängige Review; nicht unabhängig freigegeben, nicht in das Spiel integriert.** Keine Versionsanhebung; einzige neue Abhängigkeit: KaTeX 0.19.1.
+- A: Overlay-Grundstruktur, Layout, KaTeX, Lebenszyklus, Testansicht (nur E2E-Build/Dev).
+- B: alle sechs Abbildungsarten (bestehender SVG-Renderer).
+- C: eigene Eingabetastatur, Antworttypen number/fraction/single_choice, physische Tastatur, Einheiten-/Maßstab-/Mengen-/Grundmengenanzeigen.
+- D: Rückmeldungen, Hilfekette, Sperre, „Weiter“, Abschlussübersicht, Abbruch mit Bestätigung; Tests für 25 Familien × 3 Stufen und beide Missionen.
+- Entscheidungen T134–T141 (Vorschläge).
+
 ## Unveröffentlicht – P2.3.1.1: Reviewkorrekturen K01–K05 (06.12.2026, 0.8.3-prototype unverändert)
 Review 6211616228 auf PR #12. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zur unabhängigen Nachprüfung, nicht freigegeben.**
 - K01: `completeMission` nicht mehr öffentlich; Abschluss nur über `nextTask`.

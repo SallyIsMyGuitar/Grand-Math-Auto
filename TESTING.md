@@ -555,3 +555,9 @@ Nicht ausgeführt: keine erneute Geometrie-, Algebra-, Architektur- oder Lehrpla
 `tests/unit/missions.test.ts` (Definitionen, Zustand, Generierung inkl. 1.000 Missionsseeds je Definition, Antworten, Hilfen, Wechsel, Abschluss, Abbruch) und `tests/unit/missions-integration.test.ts` (vollständige Abläufe beider Auftraggeber mit echten Generatoren und Validierung, Serialisierbarkeit, Nicht-Mutation, fehlerhafte Generierung). Keine E2E-Tests, da noch keine Spielintegration besteht.
 
 Reviewkorrekturen P2.3.1.1: Regressionstests für K01 (Schnittstelle ohne `completeMission`, Abschluss nur über `nextTask`), K02 (Seedlängen 199/200/218/220/300 je Definition; Generatorlimit 233 aller Familien), K03 (exakt 20 Versuche für Position 1) und K04 (Verteilung `[2, 3]`). Gegenproben (Grenze 21; erzwungene 4:1-Verteilung) wurden einmalig manuell durchgeführt und zurückgenommen.
+
+## P2.3.2 Aufgabenoverlay (07.12.2026)
+- Unit (`npm test`): `overlay-math.test.ts`, `overlay-answer.test.ts` – 771 Tests gesamt, bestanden.
+- Browser (`tests/e2e/overlay/*.spec.ts`, `tests/e2e/prod.spec.ts`; Build `--mode e2e`): shell, figures, input, flow – alle 25 Familien × 3 Stufen (Rendering, Eingabe, Hilfekette, Abschluss), beide Missionsdefinitionen als vollständiger Lauf, gezielte Fälle (Fehlversuche, ungültige Eingaben, Sperren, Abbruch mit Bestätigung, Fokus-Falle, Tastaturisolation). Lokal bestanden auf `chromium-desktop` und `chromium-ipad-landscape`: 262 Tests (letzter Gesamtlauf).
+- **Nicht lokal ausgeführt:** WebKit (nicht verfügbar; CI-Job `webkit-ipad-landscape`), Canvas-Fallback-Projekt (unverändert, nicht neu bewertet), echter iPad-Test (Game Director).
+- Während der Umsetzung korrigierte Testannahmen: Statistikerwartung der Lehrkraft-Mission (zwei Aufgaben mit Musterlösung) und Enter nach Lösung (löst „Weiter“ aus).
