@@ -59,6 +59,9 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 - P2.3.2-A bis D (Aufgabenoverlay, Branch `feature/p2-3-task-overlay`): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung), Denkaufwand Mittel. P2.3.1 ist abgeschlossen und gemergt (PR #12). P2.3.2 ist implementiert und bereit für das unabhängige Review (GPT-6.2 Sol / Codex); nicht unabhängig freigegeben, nicht in das Spiel integriert.
 - P2.3.2.1 (Reviewkorrekturen K01–K08 nach Review 6212182450 auf PR #13): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung), Denkaufwand Hoch. Implementiert, bereit für die unabhängige Nachprüfung; keine technische oder fachliche Freigabe; physischer iPad-Test steht aus.
 
+### CI-Hotfix Vitest-Worker (07.12.2026)
+- Branch `fix/ci-vitest-workers`: DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Reine CI-Korrektur nach dem Merge von PR #13: ausschließlich der Schritt `npm test` im Job `checks` bekommt `env: VITEST_MAX_WORKERS: '1'`, weil die unabhängigen Reviews die vollständige Suite nur mit einem Worker und unveränderten Zeitlimits stabil durchliefen. Keine Änderung an Tests, Zeitlimits, Retries, Generatoren, Spielmechanik, Abhängigkeiten, Version, den fünf CI-Pflichtjobs oder dem Deployment-Gate; Auslöser des Gate-Jobs bleibt unverändert. Unabhängige Prüfung und Freigabe stehen aus.
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 
