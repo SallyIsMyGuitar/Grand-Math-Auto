@@ -1,10 +1,23 @@
 # Changelog
 
+## 0.8.1-prototype – 2026-12-06 – P2.2.5.1: Proportionalitätskorrekturen (K01–K09 nach Review 6209480030, PR #9)
+Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** Keine neue Abhängigkeit; Prozentberechnungen, Prozentstreifenvertrag, Antwortvalidator und Architektur unverändert.
+- **K01** Flaschenanzahlen im Ablesegraphen sind diskret: nur ganzzahlige Stützpunkte (`verbindung: 'keine'`), gesuchte Stelle ist eine zulässige Anzahl; Masse/Preis bleibt Ursprungshalbgerade. Abbildungsvertrag unverändert.
+- **K02** Dreisatz: gegebene und gesuchte Anzahl stets verschieden (endliche Kandidatenlisten), gesuchte Menge nie gleich einer sichtbaren Angabe gleicher Größenart; alle Dreisatz- und Verhältnisvarianten geprüft.
+- **K03** Hinweise zu Verhältnisgleichungen erklären Kürzen/Erweitern anhand der bekannten entsprechenden Größen (Zähler bzw. Nenner), kein Verweis auf die Unbekannte, kein Kürzen bei nicht kürzbarem Bruch (Losaufgabe).
+- **K04** Strichmuster hängen nur von der Position A–D ab, nicht von der Richtigkeit; SVG-Beschreibung nennt neutral Linie/Punkte mit Koordinaten (keine Einordnung als Ursprungshalbgerade); `data-art` der Linien neutral (`graphlinie`).
+- **K05a** Mengenablenker liegt oberhalb oder unterhalb des richtigen Werts (positiv, typische Abweichungen ± k, ± 2k, ± 1, ± 2). **K05b** Alle vier Verhältnisgleichungen mit x im rechten Nenner; Ablenker aus Zuordnungsfehlern, paarweise nicht gleichwertig.
+- **K06** KaTeX-Operator `\cdot` in drei Formeln von M06-PROP-03 korrigiert (`48cdot 100`); Rechnungen unverändert.
+- **K07** Fingerprint normalisiert bei schematischen Prozentstreifen die nicht sichtbaren Anteile (`fingerprint.ts`, 1/n je Abschnitt). Fingerprints der 22 früheren Familien unverändert (Prüfsummentest).
+- **K08** Referenzprüfung: Ablesen von Achsenbeschriftungen gegen Koordinaten und Skala am gezeichneten SVG, Sachtexte (Zahlen, Einheiten) gegen Rechenmodell und Erwartungswert, KaTeX-Maskierung, Hinweisprüfung, Optionsstruktur. Beide Review-Mutationen werden erkannt (Test `prop-mutation.test.ts`, auch gegen den Vorgängercode belegt).
+- **K09** Dokumentation, Abnahmebericht und Vorschauen neu erzeugt; P2.2.4 als abgeschlossen/freigegeben/gemergt/deployed vermerkt; PROP-03 hat 13 Varianten; Graphenauswahl-Vorschau mit zwei verschiedenen Seeds.
+- **Offen:** O14 (Quellenabgleich P2.2.3) und amtliche PDF-Sichtprüfung weiterhin offen. O15/O16: erfolgreiche Chromium-Sichtprüfung im unabhängigen Review dokumentiert; die geänderten Graphen wurden in dieser Sitzung gezielt erneut in Chromium geprüft (`scripts/zuordnung-visual-check.mjs`, `scripts/prozentstreifen-visual-check.mjs`: keine Auffälligkeiten).
+
 ## 0.8.0-prototype – 2026-12-07 – P2.2.5 Teil B: Prozentrechnung und Gesamtabschluss (Teile A und B)
 DeepSeek V4.1 Flash, Denkaufwand automatisch (Mistral Hosted in Mistral Vibe Cloud). Branch `vibe/p2-2-5-proportionalitaet-25f40c`.
 **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik,
 Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; PROP-01/02 unverändert.
-- **M06-PROP-03 Prozentrechnung** (RS-M6-LB6, Jahrgangsstufe 6, Profil alle, ohne Taschenrechner): zwölf Varianten in drei Stufen –
+- **M06-PROP-03 Prozentrechnung** (RS-M6-LB6, Jahrgangsstufe 6, Profil alle, ohne Taschenrechner): 13 Varianten in drei Stufen (4 + 4 + 5) –
   einfache Prozentsätze und Erkennen der drei Grundgrößen, allgemeine Prozentwert-, Grundwert- und Prozentsatzaufgaben mit Dezimalkomma,
   Ablesen am Prozentstreifen, einstufige Rabatte und Preissteigerungen, Sportstatistik, Anteile von Personengruppen, Füllstände mit
   Einheitenumrechnung (hl → l). Genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung, ganzzahlige Anzahlen,

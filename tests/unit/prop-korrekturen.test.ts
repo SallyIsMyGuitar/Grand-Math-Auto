@@ -1,0 +1,460 @@
+// Gezielte Regressionstests P2.2.5.1 (Korrekturen K01–K07 nach Review zu P2.2.5).
+//
+// Geprüft werden nicht nur Einzelaufgaben, sondern die tatsächlichen Verteilungen der
+// vorhandenen Generatorstichprobe (je 1000 Seeds): Rang der Mengenoption, Strichmuster der
+// richtigen und falschen Graphen, Position der Unbekannten in den Gleichungsoptionen.
+// Gegenproben zum Fingerprint (K07) verändern gezielt sichtbare und nicht sichtbare Daten.
+
+import { describe, expect, it } from 'vitest';
+import type { MathTask, ProzentstreifenFigure, ZuordnungsgraphFigure } from '../../src/math/types';
+import { createHash } from 'node:crypto';
+import { generateTask, generators } from '../../src/math/registry';
+import { canonicalSeed } from '../../src/math/random';
+import { taskFingerprint } from '../../src/math/fingerprint';
+import { makeRational } from '../../src/math/rational';
+import { renderFigure } from '../../src/geometry/svgRenderer';
+import { katexMaskierungsbefunde, pruefePropTask } from './propChecks';
+import { refNumber } from './propReference';
+
+const N = 1000;
+
+function stichprobe(familie: string, level: 1 | 2 | 3, variante: string, anzahl = N): MathTask[] {
+  const liste: MathTask[] = [];
+  for (let i = 0; i < anzahl; i++) {
+    const task = generateTask(familie, level, canonicalSeed(familie, level, i));
+    if (task.variant === variante) {
+      liste.push(task);
+    }
+  }
+  return liste;
+}
+
+function kopie<T>(wert: T): T {
+  return JSON.parse(JSON.stringify(wert)) as T;
+}
+
+function graph(task: MathTask): ZuordnungsgraphFigure {
+  const figure = task.figure;
+  if (!figure || figure.kind !== 'zuordnungsgraph') {
+    throw new Error('Aufgabe ohne Graphen');
+  }
+  return figure;
+}
+
+function streifen(task: MathTask): ProzentstreifenFigure {
+  const figure = task.figure;
+  if (!figure || figure.kind !== 'prozentstreifen') {
+    throw new Error('Aufgabe ohne Prozentstreifen');
+  }
+  return figure;
+}
+
+describe('K01 – diskrete Zuordnungen (Flaschenanzahlen)', () => {
+  const aufgaben = stichprobe('M06-PROP-01', 2, 'graph-ablesen');
+
+  it('Flaschenkontext: nur ganzzahlige Stützpunkte, keine durchgehende Linie; Masse/Preis: Ursprungshalbgerade', () => {
+    let diskret = 0;
+    let stetig = 0;
+    for (const task of aufgaben) {
+      const figur = graph(task);
+      const istFlaschen = figur.xAchse.bezeichnung === 'Anzahl Flaschen';
+      const svg = renderFigure(figur)?.svg ?? '';
+      if (istFlaschen) {
+        diskret += 1;
+        expect(task.prompt, task.seed).toContain('Flaschen');
+        expect(figur.graphen[0]?.verbindung, task.seed).toBe('keine');
+        for (const punkt of figur.graphen[0]?.punkte ?? []) {
+          expect(Number.isInteger(punkt.x), `${task.seed}: x = ${punkt.x}`).toBe(true);
+        }
+        expect(svg, task.seed).not.toContain('data-art="graphlinie"');
+        expect(svg.match(/data-art="zuordnungspunkt"/g)?.length, task.seed).toBeGreaterThanOrEqual(3);
+      } else {
+        stetig += 1;
+        expect(figur.graphen[0]?.verbindung, task.seed).toBe('ursprungshalbgerade');
+        expect(svg.match(/data-art="graphlinie"/g)?.length, task.seed).toBe(1);
+      }
+      expect(pruefePropTask(task), task.seed).toEqual([]);
+    }
+    expect(diskret, 'diskrete Aufgaben fehlen').toBeGreaterThan(100);
+    expect(stetig, 'stetige Aufgaben fehlen').toBeGreaterThan(100);
+  });
+
+  it('Seed M06-PROP-01#2#0 ist eine zulässige Ablesestelle (kein Halbgeradenbild für Flaschen)', () => {
+    const task = generateTask('M06-PROP-01', 2, 'M06-PROP-01#2#0');
+    expect(task.variant).toBe('graph-ablesen');
+    expect(pruefePropTask(task)).toEqual([]);
+  });
+
+  it('Gegenprobe: durchgehende Linie bei Flaschenanzahlen wird erkannt', () => {
+    const task = kopie(aufgaben.find((eintrag) => graph(eintrag).xAchse.bezeichnung === 'Anzahl Flaschen') as MathTask);
+    (graph(task).graphen as unknown as { verbindung: string }[])[0]!.verbindung = 'ursprungshalbgerade';
+    expect(pruefePropTask(task).some((befund) => befund.includes('durchgehende Linie'))).toBe(true);
+  });
+
+  it('Gegenprobe: nicht ganzzahlige gesuchte Ablesestelle wird erkannt', () => {
+    const task = kopie(aufgaben.find((eintrag) => graph(eintrag).xAchse.bezeichnung === 'Anzahl Flaschen') as MathTask);
+    const punkte = graph(task).graphen[0]!.punkte as unknown as { x: number; gesucht: boolean }[];
+    const gesucht = punkte.find((punkt) => punkt.gesucht)!;
+    gesucht.x = gesucht.x + 0.5;
+    expect(pruefePropTask(task).some((befund) => befund.includes('ganze Zahl') || befund.includes('ganzzahlig'))).toBe(true);
+  });
+});
+
+describe('K02 – gesuchte Menge ist nie die angegebene', () => {
+  it('Seed M06-PROP-02#1#78 und die ganze Stichprobe (Dreisatzvarianten Stufe 1 und 3)', () => {
+    const seed = generateTask('M06-PROP-02', 1, 'M06-PROP-02#1#78');
+    expect(pruefePropTask(seed)).toEqual([]);
+    for (const [level, varianten] of [
+      [1, ['dreisatz-hochrechnen', 'dreisatz-leistung', 'dreisatz-einheit']],
+      [3, ['dreisatz-einheiten', 'dreisatz-tabelle']],
+    ] as const) {
+      for (const variante of varianten) {
+        const liste = stichprobe('M06-PROP-02', level, variante);
+        expect(liste.length, variante).toBeGreaterThan(100);
+        for (const task of liste) {
+          const params = task.params as Record<string, number>;
+          if (variante === 'dreisatz-hochrechnen' || variante === 'dreisatz-leistung') {
+            expect(params['n1'], task.seed).not.toBe(params['n2']);
+          }
+          expect(pruefePropTask(task), task.seed).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it('Gegenprobe: gleiche gegebene und gesuchte Anzahl wird erkannt', () => {
+    const original = stichprobe('M06-PROP-02', 1, 'dreisatz-hochrechnen')[0] as MathTask;
+    const task = kopie(original);
+    const n1 = (task.params as Record<string, number>)['n1'] as number;
+    const n2 = (task.params as Record<string, number>)['n2'] as number;
+    const mutiert: MathTask = { ...task, prompt: task.prompt.replace(new RegExp(`(Wie \\S+ \\S+) ${n2} `), `$1 ${n1} `) };
+    expect(pruefePropTask(mutiert).some((befund) => befund.includes('gegebenen überein') || befund.includes('Rechenmodell'))).toBe(true);
+  });
+});
+
+describe('K03 – Hinweise zu Verhältnisgleichungen', () => {
+  it('Hinweise erklären Kürzen/Erweitern anhand der bekannten entsprechenden Größen (alle Positionen von x)', () => {
+    let nenner = 0;
+    let zaehler = 0;
+    for (const variante of ['verhaeltnisgleichung-loesen', 'verhaeltnisgleichung-kuerzen'] as const) {
+      for (const task of stichprobe('M06-PROP-02', 2, variante)) {
+        const hinweise = `${task.hint1.text} ${task.hint2.text}`;
+        if (variante === 'verhaeltnisgleichung-loesen') {
+          nenner += 1;
+          expect(hinweise, task.seed).toContain('Zähler');
+        } else {
+          zaehler += 1;
+          expect(hinweise, task.seed).toContain('Nenner');
+        }
+        expect(hinweise, task.seed).not.toMatch(/zugehörige[rn]? (Nenner|Zähler)|gesuchte[rn]? (Nenner|Zähler)/);
+        expect(pruefePropTask(task), task.seed).toEqual([]);
+      }
+    }
+    for (const task of stichprobe('M06-PROP-02', 3, 'verhaeltnisgleichung-sachkontext')) {
+      const hinweise = `${task.hint1.text} ${task.hint2.text}`;
+      expect(hinweise, task.seed).toContain('Nenner');
+      expect(pruefePropTask(task), task.seed).toEqual([]);
+    }
+    expect(nenner).toBeGreaterThan(100);
+    expect(zaehler).toBeGreaterThan(100);
+  });
+
+  it('Seed M06-PROP-02#2#1: Hinweis verweist nicht auf die Unbekannte', () => {
+    const task = generateTask('M06-PROP-02', 2, 'M06-PROP-02#2#1');
+    expect(pruefePropTask(task)).toEqual([]);
+    expect(task.hint2.text).not.toMatch(/gesuchte/);
+  });
+
+  it('Gegenprobe: alter Hinweis „der zugehörige Nenner ist der gesuchte Wert“ wird erkannt', () => {
+    const task = kopie(stichprobe('M06-PROP-02', 2, 'verhaeltnisgleichung-loesen')[0] as MathTask);
+    const mutiert: MathTask = {
+      ...task,
+      hint2: { ...task.hint2, text: `${task.hint2.text} Der zugehörige Nenner ist der gesuchte Wert.` },
+    };
+    expect(pruefePropTask(mutiert).some((befund) => befund.includes('unbekannten'))).toBe(true);
+  });
+
+  it('Gegenprobe: Hinweis „Kürze“ bei nicht kürzbarem Bruch wird erkannt', () => {
+    const task = kopie(
+      stichprobe('M06-PROP-02', 3, 'verhaeltnisgleichung-sachkontext').find((eintrag) => {
+        const { p, q } = eintrag.params as Record<string, number>;
+        return p === 3 && q === 7;
+      }) as MathTask,
+    );
+    const mutiert: MathTask = { ...task, hint1: { ...task.hint1, text: `Kürze zuerst. ${task.hint1.text}` } };
+    expect(pruefePropTask(mutiert).some((befund) => befund.includes('nicht kürzbar'))).toBe(true);
+  });
+});
+
+/** Strichmuster der gezeichneten Linien je Kennung (leer = durchgezogen). */
+function strichmuster(svg: string): Map<string, string> {
+  const ergebnis = new Map<string, string>();
+  for (const treffer of svg.matchAll(/<path [^>]*?(?:stroke-dasharray="([^"]*)" )?data-art="graphlinie" data-kennung="([^"]*)"\/>/g)) {
+    ergebnis.set(treffer[2] as string, treffer[1] ?? '');
+  }
+  return ergebnis;
+}
+
+describe('K04 – Strichmuster und SVG-Beschreibung verraten nicht den richtigen Graphen', () => {
+  const aufgaben = stichprobe('M06-PROP-01', 3, 'graph-auswahl');
+
+  it('jedes Strichmuster kommt bei richtigen und falschen Graphen regelmäßig vor', () => {
+    const richtig = new Map<string, number>();
+    const falsch = new Map<string, number>();
+    for (const task of aufgaben) {
+      const svg = renderFigure(graph(task))?.svg ?? '';
+      const korrekt = (task.params as Record<string, string>)['proportional'] as string;
+      for (const [kennung, muster] of strichmuster(svg)) {
+        const ziel = kennung === korrekt ? richtig : falsch;
+        ziel.set(muster, (ziel.get(muster) ?? 0) + 1);
+      }
+    }
+    const alle = ['', '8 4', '2 3', '10 3 2 3'];
+    for (const muster of alle) {
+      const r = richtig.get(muster) ?? 0;
+      const f = falsch.get(muster) ?? 0;
+      expect(r, `Muster „${muster}“ bei richtigen Graphen`).toBeGreaterThan(aufgaben.length * 0.15);
+      expect(f, `Muster „${muster}“ bei falschen Graphen`).toBeGreaterThan(aufgaben.length * 0.15);
+    }
+    // Anteil der richtigen Graphen je Muster liegt nahe 1/4 (keine Kopplung an die Richtigkeit).
+    for (const muster of alle) {
+      const r = richtig.get(muster) ?? 0;
+      expect(r / aufgaben.length, `Anteil richtig bei „${muster}“`).toBeGreaterThan(0.18);
+      expect(r / aufgaben.length, `Anteil richtig bei „${muster}“`).toBeLessThan(0.32);
+    }
+  });
+
+  it('SVG-Beschreibung und -Attribute klassifizieren den richtigen Graphen nicht', () => {
+    for (const task of aufgaben.slice(0, 200)) {
+      const ergebnis = renderFigure(graph(task));
+      const svg = ergebnis?.svg ?? '';
+      expect(ergebnis?.beschreibung, task.seed).not.toMatch(/Halbgerade|Ursprungshalbgerade|nicht enthält|proportional/i);
+      expect(svg, task.seed).not.toMatch(/ursprungshalbgerade|data-art="gerade"/i);
+      expect(ergebnis?.beschreibung, task.seed).toContain('markierten Punkten');
+    }
+    // Die Beschreibung nennt dennoch die tatsächlichen Koordinaten der markierten Punkte.
+    const task = aufgaben[0] as MathTask;
+    const figur = graph(task);
+    const beschreibung = renderFigure(figur)?.beschreibung ?? '';
+    for (const punkt of figur.graphen[0]!.punkte) {
+      expect(beschreibung).toContain(`(${punkt.x}|${punkt.y})`);
+    }
+  });
+
+  it('Seed abnahme-M06-PROP-01-L3-1: richtiger Graph ist nicht systematisch durchgezogen', () => {
+    const task = generateTask('M06-PROP-01', 3, 'abnahme-M06-PROP-01-L3-1');
+    expect(task.variant).toBe('graph-auswahl');
+    expect(pruefePropTask(task)).toEqual([]);
+  });
+});
+
+describe('K05a – Rang der Mengenoptionen', () => {
+  const aufgaben = stichprobe('M06-PROP-01', 3, 'aussage-beurteilen');
+
+  it('der richtige Wert ist regelmäßig die größere und regelmäßig die kleinere Mengenoption', () => {
+    let kleiner = 0;
+    let groesser = 0;
+    for (const task of aufgaben) {
+      const mengen = (task.choices ?? []).filter((choice) => choice.formula !== null && choice.formula !== undefined);
+      expect(mengen.length, task.seed).toBe(2);
+      const werte = mengen.map((choice) => refNumber(choice.formula as string));
+      const richtig = mengen.findIndex((choice) => choice.id === task.expectedChoiceId);
+      const a = Number(werte[richtig]!.n) / Number(werte[richtig]!.d);
+      const b = Number(werte[1 - richtig]!.n) / Number(werte[1 - richtig]!.d);
+      expect(a, `${task.seed}: Ablenker gleich`).not.toBe(b);
+      expect(b, `${task.seed}: Ablenker nicht positiv`).toBeGreaterThan(0);
+      if (a < b) {
+        kleiner += 1;
+      } else {
+        groesser += 1;
+      }
+      expect(pruefePropTask(task), task.seed).toEqual([]);
+    }
+    expect(kleiner / aufgaben.length, 'richtige Option ist die kleinere').toBeGreaterThan(0.3);
+    expect(groesser / aufgaben.length, 'richtige Option ist die größere').toBeGreaterThan(0.3);
+  });
+
+  it('Seed M06-PROP-01#3#5 ist gültig', () => {
+    expect(pruefePropTask(generateTask('M06-PROP-01', 3, 'M06-PROP-01#3#5'))).toEqual([]);
+  });
+});
+
+describe('K05b – Verhältnisgleichungsauswahl', () => {
+  const aufgaben = stichprobe('M06-PROP-02', 2, 'verhaeltnisgleichung-auswahl');
+
+  it('alle Optionen haben x an derselben Stelle, genau eine ist richtig, keine ist gleichwertig', () => {
+    expect(aufgaben.length).toBeGreaterThan(200);
+    for (const task of aufgaben) {
+      const formeln = (task.choices ?? []).map((choice) => choice.formula ?? '');
+      expect(formeln.length, task.seed).toBe(4);
+      const stellen = formeln.map((formel) => /= \\tfrac\{.+\}\{x\}$/.test(formel) && formel.split('x').length === 2);
+      expect(stellen.every(Boolean), `${task.seed}: x nicht überall im rechten Nenner: ${formeln.join(' | ')}`).toBe(true);
+      expect(new Set(formeln).size, task.seed).toBe(4);
+      expect(pruefePropTask(task), task.seed).toEqual([]);
+    }
+  });
+
+  it('Seed M06-PROP-02#2#0: Position von x verrät die Antwort nicht', () => {
+    const task = generateTask('M06-PROP-02', 2, 'M06-PROP-02#2#0');
+    expect(task.variant).toBe('verhaeltnisgleichung-auswahl');
+    expect((task.choices ?? []).every((choice) => (choice.formula ?? '').endsWith('{x}'))).toBe(true);
+  });
+
+  it('Gegenprobe: eine Option mit x an anderer Stelle wird erkannt', () => {
+    const task = kopie(aufgaben[0] as MathTask);
+    const choices = task.choices as unknown as { formula: string }[];
+    choices[0]!.formula = choices[0]!.formula.replace(/\\tfrac\{([^}]*)\}\{x\}$/, '\\tfrac{x}{$1}');
+    expect(pruefePropTask(task).some((befund) => befund.includes('Position der Unbekannten'))).toBe(true);
+  });
+
+  it('Gegenprobe: gleichwertige Doppelantwort wird erkannt', () => {
+    const task = kopie(aufgaben[0] as MathTask);
+    const choices = task.choices as unknown as { formula: string; text: string }[];
+    // a/b = c/x  ist gleichwertig zu  a/c = b/x?  Nein – gleichwertig ist a/b = c/x  und  a/c = b/x  ⇔ a x = b c …
+    const [a, b, c] = /\\tfrac\{([^}]*)\}\{([^}]*)\} = \\tfrac\{([^}]*)\}\{x\}/.exec(choices[0]!.formula)!.slice(1, 4);
+    choices[1]!.formula = `\\tfrac{${a}}{${c}} = \\tfrac{${b}}{x}`;
+    expect(pruefePropTask(task).some((befund) => befund.includes('gleichwertig'))).toBe(true);
+  });
+});
+
+describe('K06 – KaTeX-Multiplikationsoperator', () => {
+  it('Prozentwert-Formel enthält \\cdot (kein „48cdot 100“)', () => {
+    const task = generateTask('M06-PROP-03', 3, 'abnahme-M06-PROP-03-L3-35');
+    for (const schritt of task.solution) {
+      expect(schritt.formula ?? '', 'fehlerhaft maskiert').not.toMatch(/\dcdot/);
+    }
+    expect(pruefePropTask(task)).toEqual([]);
+  });
+
+  it('alle Formeln der Familien PROP-01/02/03 sind richtig maskiert (alle Stufen)', () => {
+    for (const familie of ['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03']) {
+      for (const level of [1, 2, 3] as const) {
+        for (let i = 0; i < 300; i++) {
+          const task = generateTask(familie, level, canonicalSeed(familie, level, i));
+          const formeln = [task.promptFormula, ...task.solution.map((schritt) => schritt.formula), ...(task.choices ?? []).map((choice) => choice.formula)];
+          for (const formel of formeln) {
+            if (formel !== null && formel !== undefined) {
+              expect(katexMaskierungsbefunde(formel), `${task.seed}: ${formel}`).toEqual([]);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('Gegenprobe: „48cdot 100 : 80 = 60“ und ein Tabulatorzeichen (\\t) werden erkannt', () => {
+    expect(katexMaskierungsbefunde('48cdot 100 : 80 = 60').length).toBeGreaterThan(0);
+    expect(katexMaskierungsbefunde('\tfrac{1}{2}').length).toBeGreaterThan(0);
+    expect(katexMaskierungsbefunde('48\\cdot 100 : 80 = 60')).toEqual([]);
+    expect(katexMaskierungsbefunde('\\tfrac{1}{2} \;\\widehat{=}\; 3\\ \\text{Hefte}')).toEqual([]);
+    const task = kopie(generateTask('M06-PROP-03', 3, 'abnahme-M06-PROP-03-L3-35'));
+    const schritt = task.solution.find((eintrag) => eintrag.formula !== null && eintrag.formula.includes('\\cdot')) as {
+      formula: string | null;
+    };
+    schritt.formula = (schritt.formula as string).replace('\\cdot', 'cdot');
+    expect(pruefePropTask(task).some((befund) => befund.includes('ohne Rückstrich'))).toBe(true);
+  });
+});
+
+describe('K07 – präsentationsbezogener Fingerprint (schematische Prozentstreifen)', () => {
+  const task = generateTask('M06-PROP-03', 2, 'abnahme-M06-PROP-03-L2-2');
+  const figur = streifen(task);
+
+  function fingerprintMit(figure: ProzentstreifenFigure): string {
+    return taskFingerprint({
+      prompt: task.prompt,
+      promptFormula: task.promptFormula,
+      figure,
+      answerType: task.answerType,
+      requiredForm: task.requiredForm,
+      targetDenominator: task.targetDenominator,
+      choices: task.choices,
+    });
+  }
+
+  function mitAnteilen(basis: ProzentstreifenFigure, p: number): ProzentstreifenFigure {
+    return {
+      ...basis,
+      abschnitte: basis.abschnitte.map((abschnitt, index) => ({
+        ...abschnitt,
+        anteil: index === 0 ? makeRational(p, 100) : makeRational(100 - p, 100),
+      })),
+    };
+  }
+
+  it('Ausgangslage: der Streifen ist schematisch, der Fingerprint stimmt', () => {
+    expect(figur.darstellung).toBe('schematisch');
+    expect(figur.abschnitte.length).toBe(2);
+    expect(fingerprintMit(figur)).toBe(task.fingerprint);
+  });
+
+  it('unsichtbare Anteile 5/95 gegen 50/50: gleiches SVG und gleicher Fingerprint', () => {
+    const a = mitAnteilen(figur, 5);
+    const b = mitAnteilen(figur, 50);
+    expect(renderFigure(a, { id: 'x' })?.svg).toBe(renderFigure(b, { id: 'x' })?.svg);
+    expect(fingerprintMit(a)).toBe(fingerprintMit(b));
+    expect(fingerprintMit(a)).toBe(task.fingerprint);
+  });
+
+  it('sichtbare Beschriftung geändert: anderer Fingerprint', () => {
+    const geaendert: ProzentstreifenFigure = {
+      ...figur,
+      abschnitte: figur.abschnitte.map((abschnitt, index) =>
+        index === 1 ? { ...abschnitt, beschriftung: `${abschnitt.beschriftung} (Rest)` } : abschnitt,
+      ),
+    };
+    expect(renderFigure(geaendert, { id: 'x' })?.svg).not.toBe(renderFigure(figur, { id: 'x' })?.svg);
+    expect(fingerprintMit(geaendert)).not.toBe(fingerprintMit(figur));
+    const gesamt: ProzentstreifenFigure = { ...figur, gesamtBeschriftung: `${figur.gesamtBeschriftung}!` };
+    expect(fingerprintMit(gesamt)).not.toBe(fingerprintMit(figur));
+  });
+
+  it('maßstäbliche sichtbare Anteile geändert: anderer Fingerprint', () => {
+    const massstab: ProzentstreifenFigure = { ...figur, darstellung: 'massstaeblich' };
+    const a = mitAnteilen(massstab, 5);
+    const b = mitAnteilen(massstab, 50);
+    expect(renderFigure(a, { id: 'x' })?.svg).not.toBe(renderFigure(b, { id: 'x' })?.svg);
+    expect(fingerprintMit(a)).not.toBe(fingerprintMit(b));
+  });
+
+  it('Darstellungsart (schematisch ↔ maßstäblich) bleibt im Fingerprint unterscheidbar', () => {
+    const massstab: ProzentstreifenFigure = { ...mitAnteilen(figur, 50), darstellung: 'massstaeblich' };
+    expect(fingerprintMit(massstab)).not.toBe(fingerprintMit(mitAnteilen(figur, 50)));
+  });
+
+  it('Fingerprints sind seedunabhängig und über alle schematischen Aufgaben konsistent', () => {
+    let schematisch = 0;
+    for (let i = 0; i < 300; i++) {
+      const t = generateTask('M06-PROP-03', 2, canonicalSeed('M06-PROP-03', 2, i));
+      if (t.figure?.kind !== 'prozentstreifen' || t.figure.darstellung !== 'schematisch') {
+        continue;
+      }
+      schematisch += 1;
+      const gleich = taskFingerprint({ ...t, figure: mitAnteilen(t.figure, 50) });
+      expect(gleich, t.seed).toBe(t.fingerprint);
+    }
+    expect(schematisch).toBeGreaterThan(20);
+  });
+});
+
+describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert (K07)', () => {
+  it('Prüfsumme über 22 Familien × 3 Stufen × 200 Seeds entspricht dem Stand 0.8.0-prototype', () => {
+    const hash = createHash('sha256');
+    let familien = 0;
+    for (const generator of generators) {
+      if (generator.generatorId.startsWith('M06-PROP')) {
+        continue;
+      }
+      familien += 1;
+      for (const level of [1, 2, 3] as const) {
+        for (let i = 0; i < 200; i++) {
+          const task = generateTask(generator.generatorId, level, canonicalSeed(generator.generatorId, level, i));
+          hash.update(`${generator.generatorId}${task.fingerprint}\n`);
+        }
+      }
+    }
+    expect(familien).toBe(22);
+    // Berechnet am Ausgangscommit a050ce0 (0.8.0-prototype) und nach den Korrekturen (0.8.1-prototype).
+    expect(hash.digest('hex')).toBe('75f1c56953e32e38b48945908ac69324cc2efbb1d008f934f1173eee832b44bf');
+  });
+});

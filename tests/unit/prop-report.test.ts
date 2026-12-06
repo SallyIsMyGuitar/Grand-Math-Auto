@@ -18,7 +18,7 @@ import pkg from '../../package.json';
 const DATEI = resolve(__dirname, '../../docs/abnahme/P2.2.5-graphen-vorschau.html');
 const DATEI_PROZENT = resolve(__dirname, '../../docs/abnahme/P2.2.5-prozentstreifen-vorschau.html');
 const MARKDOWN = resolve(__dirname, '../../docs/abnahme/P2.2.5-proportionalitaet.md');
-const BEISPIELE = 6 + 8 + 3 + 8;
+const BEISPIELE = 6 + 9 + 3 + 8;
 
 describe('Graphvorschau P2.2.5 Teil A', () => {
   const html = baueGraphVorschau(pkg.version);
@@ -28,6 +28,14 @@ describe('Graphvorschau P2.2.5 Teil A', () => {
     expect(html).not.toMatch(/<script|<link|<img|http:\/\/(?!www\.w3\.org)|https:\/\//);
     expect(html).toContain('Nicht freigegeben');
     expect(html.match(/<svg /g)?.length).toBe(VORSCHAUE_FAELLE.length);
+  });
+
+  it('Graphauswahl: zwei verschiedene Seeds mit unterschiedlicher richtiger Kennung', () => {
+    const seeds = [...html.matchAll(/Variante <code>graph-auswahl<\/code> · Seed <code>([^<]+)<\/code>/g)].map((treffer) => treffer[1]);
+    expect(seeds.length).toBe(2);
+    expect(new Set(seeds).size).toBe(2);
+    const alle = [...html.matchAll(/Seed <code>([^<]+)<\/code>/g)].map((treffer) => treffer[1]);
+    expect(new Set(alle).size).toBe(alle.length);
   });
 
   it('entspricht der eingecheckten Fassung', () => {

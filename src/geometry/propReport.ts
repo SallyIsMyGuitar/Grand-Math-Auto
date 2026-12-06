@@ -18,12 +18,14 @@ export interface Vorschaufall {
   readonly level: 1 | 2 | 3;
   readonly start: number;
   readonly variante: string;
+  /** Optional: Der Aufgabentext muss diesen Text enthalten (Auswahl eines Sachkontexts). */
+  readonly enthaelt?: string;
 }
 
 /** Fälle der Vorschau: Ablesen am Graphen und Graphauswahl mit vier Teilgraphen. */
 export const VORSCHAUE_FAELLE: readonly Vorschaufall[] = [
-  { titel: 'Ablesen am Graphen (Menge/Preis)', generatorId: 'M06-PROP-01', level: 2, start: 0, variante: 'graph-ablesen' },
-  { titel: 'Ablesen am Graphen (Anzahl/Inhalt)', generatorId: 'M06-PROP-01', level: 2, start: 1, variante: 'graph-ablesen' },
+  { titel: 'Ablesen am Graphen (Menge/Preis, stetig: Ursprungshalbgerade)', generatorId: 'M06-PROP-01', level: 2, start: 0, variante: 'graph-ablesen', enthaelt: 'Preis in €' },
+  { titel: 'Ablesen am Graphen (Flaschen/Inhalt, diskret: einzelne Punkte)', generatorId: 'M06-PROP-01', level: 2, start: 0, variante: 'graph-ablesen', enthaelt: 'Flaschen' },
   { titel: 'Vier Teilgraphen A–D', generatorId: 'M06-PROP-01', level: 3, start: 0, variante: 'graph-auswahl' },
   { titel: 'Vier Teilgraphen A–D (andere Anordnung)', generatorId: 'M06-PROP-01', level: 3, start: 1, variante: 'graph-auswahl' },
 ];
@@ -31,11 +33,25 @@ export const VORSCHAUE_FAELLE: readonly Vorschaufall[] = [
 export function baueGraphVorschau(version: string): string {
   const abschnitte: string[] = [];
   let nummer = 0;
+  // Jeder Fall zeigt einen anderen Seed; bei der Graphauswahl außerdem eine andere richtige Kennung.
+  const gezeigteSeeds = new Set<string>();
+  const gezeigteKennungen = new Set<string>();
   for (const fall of VORSCHAUE_FAELLE) {
     for (let i = fall.start; i < fall.start + 500; i++) {
       const task = generateTask(fall.generatorId, fall.level, canonicalSeed(fall.generatorId, fall.level, i));
       if (task.variant !== fall.variante || task.figure?.kind !== 'zuordnungsgraph') {
         continue;
+      }
+      if (fall.enthaelt !== undefined && !task.prompt.includes(fall.enthaelt)) {
+        continue;
+      }
+      const kennung = (task.params as Record<string, unknown>)['proportional'];
+      if (gezeigteSeeds.has(task.seed) || (typeof kennung === 'string' && gezeigteKennungen.has(kennung))) {
+        continue;
+      }
+      gezeigteSeeds.add(task.seed);
+      if (typeof kennung === 'string') {
+        gezeigteKennungen.add(kennung);
       }
       const ergebnis = renderFigure(task.figure, { id: `f${nummer}` });
       abschnitte.push(
@@ -224,7 +240,7 @@ function beispielBlock(task: MathTask, titel: string): string {
   return zeilen.join('\n');
 }
 
-/** Abnahmebeispiele Teil A als Markdown (sechs reguläre und acht Spezialbeispiele). */
+/** Abnahmebeispiele Teil A als Markdown (sechs reguläre und neun Spezialbeispiele). */
 export function baueAbnahmebeispiele(version: string): string {
   const regulaer = ABNAHME_REGULAER.map((eintrag) =>
     findeAufgabe(eintrag.generatorId, eintrag.level, eintrag.variante),
@@ -241,6 +257,10 @@ export function baueAbnahmebeispiele(version: string): string {
     {
       titel: 'Spezial: Steigungsfaktor 4 mit gesuchter Stelle auf einem Teilstrich',
       aufgabe: findeAufgabe('M06-PROP-01', 2, 'graph-ablesen', (task) => (task.params as Record<string, unknown>)['k'] === 4),
+    },
+    {
+      titel: 'Spezial: diskrete Flaschenanzahl (nur ganzzahlige Stützpunkte, keine durchgehende Linie)',
+      aufgabe: findeAufgabe('M06-PROP-01', 2, 'graph-ablesen', (task) => task.prompt.includes('Flaschen')),
     },
     {
       titel: 'Spezial: Proportionalitätsfaktor als Dezimalzahl',
@@ -302,7 +322,8 @@ export function baueAbnahmebeispiele(version: string): string {
   ];
   const kopf =
     `# Abnahmebeispiele P2.2.5 – Direkte Proportionalität und Prozentrechnung (${version})\n\n` +
-    'Status: erzeugt aus dem tatsächlichen Generatorcode. Kein HTML-Renderer; KaTeX-Formeln, Tabellen, Graph- und Prozentstreifendaten sind als Daten angegeben. Teil A: sechs reguläre Beispielaufgaben (je eine Variante pro Familie und Stufe) und acht Spezialbeispiele. Teil B: drei reguläre Beispielaufgaben und acht Spezialbeispiele. Nicht unabhängig nachgeprüft, nicht fachlich abgenommen; P2.2.5 ist **nicht freigegeben**.\n\n' +
+    'Status: erzeugt aus dem tatsächlichen Generatorcode. Kein HTML-Renderer; KaTeX-Formeln, Tabellen, Graph- und Prozentstreifendaten sind als Daten angegeben. Teil A: sechs reguläre Beispielaufgaben (je eine Variante pro Familie und Stufe) und neun Spezialbeispiele. Teil B: drei reguläre Beispielaufgaben und acht Spezialbeispiele. Nicht unabhängig nachgeprüft, nicht fachlich abgenommen; P2.2.5 ist **nicht freigegeben**.\n\n' +
+    'Stand P2.2.5.1: Durch die Korrekturen K01–K07 haben sich die Aufgaben und damit die Fingerprints der betroffenen PROP-Aufgaben gegenüber 0.8.0-prototype geändert (diskrete Flaschengraphen, Dreisatz-Kandidatenlisten, Hinweise, Gleichungsoptionen, schematische Prozentstreifen); alle Seeds und aktuellen Fingerprints stehen in den Beispielen unten und in den beiden Vorschauen. Die Fingerprints der 22 früheren Generatorfamilien sind unverändert. O14 und die amtliche PDF-Sichtprüfung sind weiterhin offen.\n\n' +
     'Abbildungen: Die Vorschauen unter `docs/abnahme/P2.2.5-graphen-vorschau.html` und `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html` werden aus demselben Code erzeugt (`GMA_WRITE_REPORT=1 npx vitest run tests/unit/prop-report.test.ts`).\n\n' +
     '## Sechs reguläre Beispielaufgaben Teil A\n\n';
   return (

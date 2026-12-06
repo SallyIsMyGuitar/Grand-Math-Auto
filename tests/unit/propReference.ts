@@ -361,3 +361,102 @@ export function refStreifenFigure(task: MathTask): ProzentstreifenFigure {
   }
   return figure;
 }
+
+// ---------------------------------------------------------------------------
+// P2.2.5.1: Sachtexte (Dreisatz) und Graphen aus den sichtbaren Inhalten lesen
+// ---------------------------------------------------------------------------
+
+export interface RefDreisatzText {
+  readonly n1: BigRat;
+  readonly gesamt1: BigRat;
+  readonly einheit: string;
+  /** Gesuchte Anzahl; null bei der Frage nach dem Wert einer einzelnen Einheit. */
+  readonly n2: BigRat | null;
+}
+
+/**
+ * Liest „N Dinge kosten/wiegen/dauern/fassen Betrag Einheit.“ und die gesuchte Anzahl
+ * („Wie viel … M Dinge?“) aus einem Dreisatz-Sachtext. Zahlen und Einheiten stammen
+ * ausschließlich aus dem sichtbaren Text.
+ */
+export function refDreisatzText(prompt: string): RefDreisatzText {
+  const satz = /(\d+) [A-Za-zÄÖÜäöüß]+ (?:kosten|wiegen|dauern|fassen) (\d+(?:,\d+)?) (€|kg|min|l)\./.exec(prompt);
+  if (!satz) {
+    throw new Error('Gegebene Angabe des Sachtextes nicht lesbar');
+  }
+  const frage = /Wie (?:viel|lange) (?:kosten|wiegen|dauern|fassen) (\d+) [A-Za-zÄÖÜäöüß]+\?/.exec(prompt);
+  return {
+    n1: refNumber(satz[1] as string),
+    gesamt1: refNumber(satz[2] as string),
+    einheit: satz[3] as string,
+    n2: frage ? refNumber(frage[1] as string) : null,
+  };
+}
+
+export interface RefMehlText {
+  readonly personen1: BigRat;
+  readonly gramm1: BigRat;
+  readonly personen2: BigRat;
+}
+
+/** Liest „Für N Personen werden G g Mehl benötigt … für M Personen?“ (Einheitenaufgabe, Stufe 3). */
+export function refMehlText(prompt: string): RefMehlText {
+  const treffer = /Für (\d+) Personen werden (\d+) g Mehl benötigt.*? für (\d+) Personen\?/.exec(prompt);
+  if (!treffer) {
+    throw new Error('Mehl-Sachtext nicht lesbar');
+  }
+  return {
+    personen1: refNumber(treffer[1] as string),
+    gramm1: refNumber(treffer[2] as string),
+    personen2: refNumber(treffer[3] as string),
+  };
+}
+
+/** Liest „Stichprobe von q Losen waren p Gewinne … alle g Lose“ (Verhältnisgleichung im Sachkontext). */
+export function refLosText(prompt: string): { p: BigRat; q: BigRat; gesamt: BigRat } {
+  const treffer = /Stichprobe von (\d+) Losen waren (\d+) .*?alle (\d+) Lose/.exec(prompt);
+  if (!treffer) {
+    throw new Error('Los-Sachtext nicht lesbar');
+  }
+  return {
+    q: refNumber(treffer[1] as string),
+    p: refNumber(treffer[2] as string),
+    gesamt: refNumber(treffer[3] as string),
+  };
+}
+
+/**
+ * Unabhängiger Proportionalitätstest für die Punkte eines Teilgraphen (auch ohne
+ * durchgehende Verbindung): alle Punkte mit x > 0 haben denselben Quotienten, Punkte
+ * mit x = 0 liegen im Ursprung.
+ */
+export function refPunkteAufUrsprungsgerade(
+  graph: ZuordnungsgraphFigure['graphen'][number],
+): { proportional: boolean; k: number | null } {
+  if (graph.achsenabschnitt !== 0) {
+    return { proportional: false, k: null };
+  }
+  let k: number | null = null;
+  for (const punkt of graph.punkte) {
+    if (punkt.x === 0) {
+      if (punkt.y !== 0) {
+        return { proportional: false, k: null };
+      }
+      continue;
+    }
+    const quotient = punkt.y / punkt.x;
+    if (k === null) {
+      k = quotient;
+    } else if (Math.abs(quotient - k) > 1e-9) {
+      return { proportional: false, k: null };
+    }
+  }
+  return { proportional: k !== null && k > 0, k };
+}
+
+/** Gleichwertigkeit zweier Verhältnisgleichungen derselben Unbekannten: gleicher Lösungswert. */
+export function refGleichwertig(a: string, b: string): boolean {
+  const la = refVerhaeltnisgleichung(a);
+  const lb = refVerhaeltnisgleichung(b);
+  return beq(refGleichungLoesen(la.links, la.rechts), refGleichungLoesen(lb.links, lb.rechts));
+}

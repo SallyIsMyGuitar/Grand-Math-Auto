@@ -7,7 +7,7 @@
 // gezielt sichtbare Inhalte; jede solche Veränderung muss hier zu einem Befund
 // führen.
 
-import type { MathTask } from '../../src/math/types';
+import type { MathTask, ZuordnungsgraphFigure } from '../../src/math/types';
 import { taskFingerprint } from '../../src/math/fingerprint';
 import { pruefeZuordnungsFigur } from '../../src/math/zuordnung';
 import { pruefeProzentstreifenFigur } from '../../src/math/prozent';
@@ -34,8 +34,13 @@ import {
   refErsteProzentzahl,
   refFrage,
   refGleichungLoesen,
+  refDreisatzText,
+  refGleichwertig,
   refGraphFigure,
   refGroessen,
+  refLosText,
+  refMehlText,
+  refPunkteAufUrsprungsgerade,
   refInLiter,
   refIstUrsprungshalbgerade,
   refKausText,
@@ -291,7 +296,9 @@ export function refPropExpected(task: MathTask): BigRat {
       if (!graph) {
         throw new Error('Graph fehlt');
       }
-      const { proportional, k } = refIstUrsprungshalbgerade(graph);
+      // Auch diskrete Graphen (nur Stützpunkte) liegen auf einer Ursprungsgeraden; ob die
+      // Verbindungsart zum Sachkontext passt, prüft pruefeGraphKontext.
+      const { proportional, k } = refPunkteAufUrsprungsgerade(graph);
       if (!proportional || k === null) {
         throw new Error('Graph ist keine Ursprungshalbgerade');
       }
@@ -303,14 +310,16 @@ export function refPropExpected(task: MathTask): BigRat {
     }
     case 'dreisatz-hochrechnen':
     case 'dreisatz-leistung': {
-      const n1 = paramNum(task, 'n1');
-      const n2 = paramNum(task, 'n2');
-      const gesamt1 = paramRat(task, 'gesamt1');
-      return bmul(bdiv(gesamt1, { n: BigInt(n1), d: 1n }), { n: BigInt(n2), d: 1n });
+      // Zahlen und Einheit stammen aus dem sichtbaren Sachtext, nicht aus den Parametern.
+      const text = refDreisatzText(task.prompt);
+      if (text.n2 === null) {
+        throw new Error('Gesuchte Anzahl im Sachtext nicht lesbar');
+      }
+      return bmul(bdiv(text.gesamt1, text.n1), text.n2);
     }
     case 'dreisatz-einheit': {
-      const n1 = paramNum(task, 'n1');
-      return bdiv(paramRat(task, 'gesamt1'), { n: BigInt(n1), d: 1n });
+      const text = refDreisatzText(task.prompt);
+      return bdiv(text.gesamt1, text.n1);
     }
     case 'verhaeltnisgleichung-loesen':
     case 'verhaeltnisgleichung-kuerzen':
@@ -323,11 +332,10 @@ export function refPropExpected(task: MathTask): BigRat {
       return refGleichungLoesen(links, rechts);
     }
     case 'dreisatz-einheiten': {
-      const personen1 = paramNum(task, 'personen1');
-      const personen2 = paramNum(task, 'personen2');
-      const gesamt1 = paramRat(task, 'gesamt1');
-      const jePerson = bdiv(gesamt1, { n: BigInt(personen1), d: 1n });
-      return bdiv(bmul(jePerson, { n: BigInt(personen2), d: 1n }), { n: 1000n, d: 1n });
+      // Sichtbarer Sachtext: Personenzahlen und Masse in g; Ergebnis in kg.
+      const text = refMehlText(task.prompt);
+      const jePerson = bdiv(text.gramm1, text.personen1);
+      return bdiv(bmul(jePerson, text.personen2), { n: 1000n, d: 1n });
     }
     case 'dreisatz-tabelle': {
       const zeilen = refTable(task).zeilen;
@@ -448,12 +456,13 @@ function refFaktorAusAngabe(task: MathTask): BigRat {
   return bdiv(refNumber(angabe[2] as string), refNumber(angabe[1] as string));
 }
 
-/** Erwarteter Wert der Gleichungsauswahl (aus dem Aufgabentext und den Parametern). */
+/** Erwarteter Wert der Gleichungsauswahl (aus dem sichtbaren Aufgabentext). */
 function verhaeltnisAuswahlErwartet(task: MathTask): BigRat {
-  const n1 = paramNum(task, 'n1');
-  const n2 = paramNum(task, 'n2');
-  const gesamt1 = paramRat(task, 'gesamt1');
-  return bmul(bdiv(gesamt1, { n: BigInt(n1), d: 1n }), { n: BigInt(n2), d: 1n });
+  const text = refDreisatzText(task.prompt);
+  if (text.n2 === null) {
+    throw new Error('Gesuchte Anzahl im Sachtext nicht lesbar');
+  }
+  return bmul(bdiv(text.gesamt1, text.n1), text.n2);
 }
 
 function pruefeFormeln(task: MathTask, befunde: string[]): void {
@@ -563,7 +572,15 @@ function pruefeAbbildung(task: MathTask, befunde: string[]): void {
       if (gezeichnet.svg.includes('<script')) {
         befunde.push('Abbildung: Skript im SVG.');
       }
+      for (const befund of pruefeGraphSvg(figure, gezeichnet.svg)) {
+        befunde.push(`Abbildung: ${befund}`);
+      }
+      // Die SVG-Metadaten (Beschreibung, data-Attribute) dürfen die Lösung nicht klassifizieren.
+      if (/Ursprungshalbgerade|ursprungshalbgerade/.test(gezeichnet.svg)) {
+        befunde.push('Abbildung: SVG nennt die Ursprungshalbgerade ausdrücklich.');
+      }
     }
+    pruefeGraphKontext(task, figure, befunde);
     for (const graph of figure.graphen) {
       for (const punkt of graph.punkte) {
         if (punkt.gesucht) {
@@ -634,6 +651,352 @@ function pruefeAbbildung(task: MathTask, befunde: string[]): void {
   }
 }
 
+// ---------------------------------------------------------------------------
+// P2.2.5.1: zusätzliche unabhängige Prüfungen (K01–K08)
+// ---------------------------------------------------------------------------
+
+function zahlAusAnzeige(text: string): number {
+  return Number(text.replace(',', '.'));
+}
+
+/**
+ * Liest den gezeichneten Zuordnungsgraphen wie eine Schülerin oder ein Schüler: Aus den
+ * sichtbaren Teilstrichbeschriftungen der beiden Achsen und den Bildpunkten der
+ * gezeichneten Punkte, Linien und der Hilfslinie der gesuchten Stelle werden Koordinaten
+ * abgelesen und mit den Abbildungsdaten verglichen. Dadurch fallen falsche Beschriftungen
+ * (z. B. verdoppelte y-Teilstrichwerte) auf, auch wenn Punkte und Daten stimmen.
+ */
+export function pruefeGraphSvg(figur: ZuordnungsgraphFigure, svg: string): string[] {
+  const befunde: string[] = [];
+  const ursprung = /<path d="M([-\d.]+) ([-\d.]+)L[^"]*"[^>]*data-art="x-achse"/.exec(svg);
+  if (!ursprung) {
+    return ['Achsen: Ursprung im SVG nicht lesbar.'];
+  }
+  const ux = Number(ursprung[1]);
+  const uy = Number(ursprung[2]);
+  const texte = [...svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)"[^>]*>([^<]*)<\/text>/g)].map(
+    (treffer) => ({
+      x: Number(treffer[1]),
+      y: Number(treffer[2]),
+      anker: treffer[3] as string,
+      text: treffer[4] as string,
+    }),
+  );
+  const zahlen = texte.filter((eintrag) => /^\d+(?:,\d+)?$/.test(eintrag.text));
+  const xTicks = zahlen.filter((eintrag) => eintrag.anker === 'middle' && Math.abs(eintrag.y - (uy + 14)) < 1);
+  const yTicks = zahlen.filter((eintrag) => eintrag.anker === 'end' && Math.abs(eintrag.x - (ux - 7)) < 1);
+  if (xTicks.length !== figur.xAchse.teilung) {
+    befunde.push(`x-Achse: ${xTicks.length} sichtbare Teilstrichwerte statt ${figur.xAchse.teilung}.`);
+  }
+  if (yTicks.length !== figur.yAchse.teilung) {
+    befunde.push(`y-Achse: ${yTicks.length} sichtbare Teilstrichwerte statt ${figur.yAchse.teilung}.`);
+  }
+  // Skala: Wert je Bildpunkt Abstand vom Ursprung; alle sichtbaren Teilstriche müssen dieselbe Skala ergeben.
+  const skala = (ticks: typeof xTicks, abstand: (t: (typeof xTicks)[number]) => number): number | null => {
+    let r: number | null = null;
+    for (const tick of ticks) {
+      const rt = zahlAusAnzeige(tick.text) / abstand(tick);
+      if (r === null) {
+        r = rt;
+      } else if (Math.abs(rt - r) > 1e-3 * Math.abs(r)) {
+        befunde.push(`Teilstrichbeschriftung „${tick.text}“ passt nicht zur Skala der Achse.`);
+      }
+    }
+    return r;
+  };
+  const rx = skala(xTicks, (tick) => tick.x - ux);
+  const ry = skala(yTicks, (tick) => uy - tick.y);
+  if (rx === null || ry === null) {
+    return [...befunde, 'Achsen: Skala nicht lesbar.'];
+  }
+  const lesX = (px: number): number => rx * (px - ux);
+  const lesY = (py: number): number => ry * (uy - py);
+  const nahe = (a: number, b: number, achsenMax: number): boolean => Math.abs(a - b) <= 0.02 * achsenMax;
+
+  const kreise = [...svg.matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)"[^>]*data-art="zuordnungspunkt"\/>/g)].map(
+    (treffer) => ({ x: Number(treffer[1]), y: Number(treffer[2]) }),
+  );
+  const sichtbar = figur.graphen.flatMap((graph) => graph.punkte.filter((punkt) => !punkt.gesucht));
+  if (kreise.length !== sichtbar.length) {
+    befunde.push(`Es sind ${kreise.length} Punkte gezeichnet statt ${sichtbar.length}.`);
+  } else {
+    kreise.forEach((kreis, index) => {
+      const punkt = sichtbar[index] as { x: number; y: number };
+      if (!nahe(lesX(kreis.x), punkt.x, figur.xAchse.max) || !nahe(lesY(kreis.y), punkt.y, figur.yAchse.max)) {
+        befunde.push(
+          `Punkt wird als (${lesX(kreis.x).toFixed(2)}|${lesY(kreis.y).toFixed(2)}) abgelesen statt (${punkt.x}|${punkt.y}).`,
+        );
+      }
+    });
+  }
+  const hilfslinien = [...svg.matchAll(/<path d="M([-\d.]+) [-\d.]+L[^"]*"[^>]*data-art="gesucht-hilfslinie"\/>/g)].map((treffer) =>
+    Number(treffer[1]),
+  );
+  const gesucht = figur.graphen.flatMap((graph) => graph.punkte.filter((punkt) => punkt.gesucht));
+  if (hilfslinien.length !== gesucht.length) {
+    befunde.push('Hilfslinie der gesuchten Stelle fehlt oder ist überzählig.');
+  } else {
+    hilfslinien.forEach((px, index) => {
+      if (!nahe(lesX(px), (gesucht[index] as { x: number }).x, figur.xAchse.max)) {
+        befunde.push(`Gesuchte Stelle wird bei x = ${lesX(px).toFixed(2)} statt ${(gesucht[index] as { x: number }).x} abgelesen.`);
+      }
+    });
+  }
+  // Gezeichnete Linien liegen auf der Geraden durch die sichtbaren Punkte des Teilgraphen.
+  const linien = [...svg.matchAll(/<path d="M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)"[^>]*data-art="(?:graphlinie|ursprungshalbgerade|gerade)"/g)].map((treffer) => ({
+    a: [Number(treffer[1]), Number(treffer[2])] as const,
+    b: [Number(treffer[3]), Number(treffer[4])] as const,
+  }));
+  const verbundene = figur.graphen.filter((graph) => graph.verbindung !== 'keine');
+  if (linien.length !== verbundene.length) {
+    befunde.push(`Es sind ${linien.length} Linien gezeichnet statt ${verbundene.length}.`);
+  } else {
+    linien.forEach((linie, index) => {
+      const offen = (verbundene[index] as ZuordnungsgraphFigure['graphen'][number]).punkte.filter((punkt) => !punkt.gesucht);
+      const p0 = offen[0];
+      const p1 = offen.find((punkt) => punkt.x !== (p0?.x ?? 0));
+      if (!p0 || !p1) {
+        return;
+      }
+      const steigung = (p1.y - p0.y) / (p1.x - p0.x);
+      for (const ende of [linie.a, linie.b]) {
+        const soll = p0.y + steigung * (lesX(ende[0]) - p0.x);
+        if (!nahe(lesY(ende[1]), soll, figur.yAchse.max)) {
+          befunde.push('Gezeichnete Linie verläuft nicht durch die abgelesenen Punkte.');
+          break;
+        }
+      }
+    });
+  }
+  return befunde;
+}
+
+/**
+ * Sachkontext des Ablesegraphen (K01): Flaschenanzahlen sind diskret (nur ganzzahlige
+ * Stützpunkte, keine Halbgerade), Massen und Preise stetig (Ursprungshalbgerade).
+ */
+function pruefeGraphKontext(task: MathTask, figur: ZuordnungsgraphFigure, befunde: string[]): void {
+  if (task.variant !== 'graph-ablesen') {
+    return;
+  }
+  const graph = figur.graphen[0];
+  if (!graph) {
+    return;
+  }
+  // Zählgrößen („Anzahl …“, Flaschen) sind diskret, Massen stetig.
+  const diskret = /^Anzahl/.test(figur.xAchse.bezeichnung) || /Flasche/.test(task.prompt);
+  if (diskret) {
+    if (graph.verbindung !== 'keine') {
+      befunde.push('Diskrete Flaschenanzahl ist als durchgehende Linie dargestellt.');
+    }
+    for (const punkt of graph.punkte) {
+      if (!Number.isInteger(punkt.x)) {
+        befunde.push(`Flaschenanzahl ${punkt.x} ist keine ganze Zahl.`);
+      }
+      if (punkt.gesucht && !Number.isInteger(punkt.x)) {
+        befunde.push('Gesuchte Ablesestelle ist keine zulässige (ganzzahlige) Anzahl.');
+      }
+    }
+  } else if (graph.verbindung !== 'ursprungshalbgerade') {
+    befunde.push('Stetige Zuordnung ist nicht als Ursprungshalbgerade dargestellt.');
+  }
+}
+
+/**
+ * Sichtbare Zahlen und Einheiten der Sachtexte gegen das Rechenmodell (Parameter)
+ * abgleichen und die Lösung auf Verrat prüfen (K02).
+ */
+function pruefeSachtext(task: MathTask, befunde: string[]): void {
+  const gleich = (a: BigRat, b: BigRat): boolean => beq(a, b);
+  const zahl = (wert: number): BigRat => ({ n: BigInt(wert), d: 1n });
+  try {
+    switch (task.variant) {
+      case 'dreisatz-hochrechnen':
+      case 'dreisatz-leistung':
+      case 'dreisatz-einheit':
+      case 'verhaeltnisgleichung-auswahl': {
+        const text = refDreisatzText(task.prompt);
+        if (!gleich(text.n1, zahl(paramNum(task, 'n1')))) {
+          befunde.push('Sachtext: Anzahl weicht vom Rechenmodell ab.');
+        }
+        if (!gleich(text.gesamt1, paramRat(task, 'gesamt1'))) {
+          befunde.push('Sachtext: Angabe weicht vom Rechenmodell ab.');
+        }
+        if (task.variant !== 'verhaeltnisgleichung-auswahl') {
+          if (text.einheit !== erwarteteEinheit(task)) {
+            befunde.push(`Sachtext: Einheit ${text.einheit} weicht vom Rechenmodell ab.`);
+          }
+        }
+        if (task.variant === 'dreisatz-einheit') {
+          if (text.n2 !== null) {
+            befunde.push('Sachtext: unerwartete gesuchte Anzahl.');
+          }
+        } else {
+          if (text.n2 === null || !gleich(text.n2, zahl(paramNum(task, 'n2')))) {
+            befunde.push('Sachtext: gesuchte Anzahl weicht vom Rechenmodell ab.');
+          }
+          if (text.n2 !== null && gleich(text.n1, text.n2)) {
+            befunde.push('Gesuchte Anzahl stimmt mit der gegebenen überein.');
+          }
+          if (text.n2 !== null && gleich(bmul(bdiv(text.gesamt1, text.n1), text.n2), text.gesamt1)) {
+            befunde.push('Die gesuchte Menge stimmt mit der angegebenen überein.');
+          }
+        }
+        break;
+      }
+      case 'dreisatz-einheiten': {
+        const text = refMehlText(task.prompt);
+        if (!gleich(text.personen1, zahl(paramNum(task, 'personen1')))) {
+          befunde.push('Sachtext: Personenzahl weicht vom Rechenmodell ab.');
+        }
+        if (!gleich(text.gramm1, paramRat(task, 'gesamt1'))) {
+          befunde.push('Sachtext: Masse in g weicht vom Rechenmodell ab.');
+        }
+        if (!gleich(text.personen2, zahl(paramNum(task, 'personen2')))) {
+          befunde.push('Sachtext: gesuchte Personenzahl weicht vom Rechenmodell ab.');
+        }
+        break;
+      }
+      case 'verhaeltnisgleichung-sachkontext': {
+        const text = refLosText(task.prompt);
+        if (
+          !gleich(text.p, zahl(paramNum(task, 'p'))) ||
+          !gleich(text.q, zahl(paramNum(task, 'q'))) ||
+          !gleich(text.gesamt, zahl(paramNum(task, 'gesamt')))
+        ) {
+          befunde.push('Sachtext: Zahlen des Losbeispiels weichen vom Rechenmodell ab.');
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  } catch (error) {
+    befunde.push(`Sachtext nicht lesbar: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Maskierungsfehler in KaTeX (K06): fehlender Rückstrich vor Makros („48cdot 100“) oder
+ * Steuerzeichen, die ein einfacher Rückstrich in einem Zeichenkettenliteral erzeugt („\t“).
+ */
+export function katexMaskierungsbefunde(text: string): string[] {
+  const befunde: string[] = [];
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(text)) {
+    befunde.push(`Steuerzeichen (fehlerhafte Maskierung) in „${text}“`);
+  }
+  const ohneTexte = text.replace(/\\text\{[^}]*\}/g, '');
+  const fehlend = /(?<![\\A-Za-z])(cdot|tfrac|dfrac|frac|widehat|times|quad|approx|ldots|div)(?![A-Za-z])/.exec(ohneTexte);
+  if (fehlend) {
+    befunde.push(`KaTeX-Makro „${fehlend[1] as string}“ ohne Rückstrich in „${text}“`);
+  }
+  return befunde;
+}
+
+function pruefeKatexMaskierung(task: MathTask, befunde: string[]): void {
+  const texte: string[] = [task.prompt, task.hint1.text, task.hint2.text];
+  const formeln: string[] = [];
+  for (const formel of [task.promptFormula, task.hint1.formula, task.hint2.formula]) {
+    if (formel !== null && formel !== undefined) {
+      formeln.push(formel);
+    }
+  }
+  for (const schritt of task.solution) {
+    texte.push(schritt.text);
+    if (schritt.formula !== null) {
+      formeln.push(schritt.formula);
+    }
+  }
+  for (const choice of task.choices ?? []) {
+    texte.push(choice.text);
+    if (choice.formula !== null && choice.formula !== undefined) {
+      formeln.push(choice.formula);
+    }
+  }
+  for (const text of [...texte, ...formeln]) {
+    befunde.push(...katexMaskierungsbefunde(text));
+  }
+}
+
+/**
+ * Hinweise zu Verhältnisgleichungen (K03): Sie müssen zur dargestellten Gleichung passen –
+ * kein Kürzen bei nicht kürzbarem Bruch, Erweitern anhand der bekannten entsprechenden
+ * Größen (Zähler bzw. Nenner), kein Verweis auf die Unbekannte und keine verratene Lösung.
+ */
+function pruefeVerhaeltnisHinweise(task: MathTask, befunde: string[]): void {
+  if (
+    task.variant !== 'verhaeltnisgleichung-loesen' &&
+    task.variant !== 'verhaeltnisgleichung-kuerzen' &&
+    task.variant !== 'verhaeltnisgleichung-sachkontext'
+  ) {
+    return;
+  }
+  if (task.promptFormula === null) {
+    return;
+  }
+  const { links, rechts } = refVerhaeltnisgleichung(task.promptFormula);
+  const hinweise = `${task.hint1.text} ${task.hint2.text}`;
+  const bekannt = links.zaehler !== 'x' && links.nenner !== 'x' ? links : rechts;
+  const ggt = (a: bigint, b: bigint): bigint => (b === 0n ? a : ggt(b, a % b));
+  if (bekannt.zaehler !== 'x' && bekannt.nenner !== 'x') {
+    const kuerzbar = ggt(bekannt.zaehler.n, bekannt.nenner.n) > 1n;
+    if (/kürze/i.test(hinweise) && !kuerzbar) {
+      befunde.push('Hinweis verlangt Kürzen, obwohl der bekannte Bruch nicht kürzbar ist.');
+    }
+    if (!/kürze/i.test(hinweise) && kuerzbar && task.variant !== 'verhaeltnisgleichung-sachkontext') {
+      befunde.push('Hinweis nennt das Kürzen des bekannten Bruchs nicht.');
+    }
+  }
+  if (/zugehörige[rn]? (Nenner|Zähler)|gesuchte[rn]? (Nenner|Zähler)/.test(hinweise)) {
+    befunde.push('Hinweis verweist auf den unbekannten Zähler oder Nenner statt auf die bekannten entsprechenden Größen.');
+  }
+  const unbekannterNenner = rechts.nenner === 'x' || links.nenner === 'x';
+  const entsprechend = unbekannterNenner ? 'Zähler' : 'Nenner';
+  if (!hinweise.includes(entsprechend)) {
+    befunde.push(`Hinweis erklärt das Erweitern nicht anhand der bekannten ${entsprechend}.`);
+  }
+  const bekannteZahlen = [links.zaehler, links.nenner, rechts.zaehler, rechts.nenner]
+    .filter((wert): wert is BigRat => wert !== 'x')
+    .map((wert) => formatRatGerman(wert));
+  const gegenueber = unbekannterNenner
+    ? (rechts.nenner === 'x' ? rechts.zaehler : links.zaehler)
+    : (rechts.zaehler === 'x' ? rechts.nenner : links.nenner);
+  if (gegenueber !== 'x' && !new RegExp(`(?<![\\d,])${formatRatGerman(gegenueber)}(?![\\d,])`).test(task.hint2.text)) {
+    befunde.push('Hinweis 2 nennt die bekannte entsprechende Größe der gesuchten Stelle nicht.');
+  }
+  const loesung = formatRatGerman(bmake(BigInt(task.expected.n), BigInt(task.expected.d)));
+  if (new RegExp(`(?<![\\d,])${loesung}(?![\\d,])`).test(hinweise)) {
+    befunde.push('Hinweis nennt die Lösung.');
+  }
+  void bekannteZahlen;
+}
+
+/**
+ * Verhältnisgleichungs-Auswahl (K05b): alle Optionen mit der Unbekannten an derselben
+ * Position, paarweise nicht gleichwertig (verschiedener Lösungswert).
+ */
+function pruefeGleichungsOptionen(task: MathTask, befunde: string[]): void {
+  if (task.variant !== 'verhaeltnisgleichung-auswahl' || task.choices === null) {
+    return;
+  }
+  const formeln = task.choices.map((choice) => choice.formula ?? '');
+  const positionen = formeln.map((formel) => {
+    const { links, rechts } = refVerhaeltnisgleichung(formel);
+    return [links.zaehler, links.nenner, rechts.zaehler, rechts.nenner].findIndex((wert) => wert === 'x');
+  });
+  if (new Set(positionen).size !== 1) {
+    befunde.push('Die Position der Unbekannten x unterscheidet sich zwischen den Antwortmöglichkeiten.');
+  }
+  for (let i = 0; i < formeln.length; i++) {
+    for (let j = i + 1; j < formeln.length; j++) {
+      if (refGleichwertig(formeln[i] as string, formeln[j] as string)) {
+        befunde.push(`Antwortmöglichkeiten ${i + 1} und ${j + 1} sind mathematisch gleichwertig.`);
+      }
+    }
+  }
+}
+
 /**
  * Prüft eine Aufgabe vollständig und gibt alle Befunde zurück (leer = in Ordnung).
  * Geprüft werden Struktur, Fingerprint, Abbildungsdaten, Antwort, Anzeige und
@@ -674,6 +1037,10 @@ export function pruefePropTask(task: MathTask): string[] {
 
   pruefeAbbildung(task, befunde);
   pruefeFormeln(task, befunde);
+  pruefeKatexMaskierung(task, befunde);
+  pruefeSachtext(task, befunde);
+  pruefeVerhaeltnisHinweise(task, befunde);
+  pruefeGleichungsOptionen(task, befunde);
 
   if (task.answerType === 'single_choice') {
     const choices = task.choices;

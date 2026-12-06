@@ -300,7 +300,7 @@ Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkela
 
 | Bestandteil | Umfang | Status |
 |---|---|---|
-| M06-PROP-03 | Prozentrechnung (RS-M6-LB6): zwölf Varianten in drei Stufen, alle drei Grundaufgaben (Prozentwert, Grundwert, Prozentsatz) in mehreren Stufen, Rabatte/Preissteigerungen, Sportstatistik, Personengruppen, Füllstände mit Einheitenumrechnung | implementiert, je Stufe 1000 Instanzen geprüft |
+| M06-PROP-03 | Prozentrechnung (RS-M6-LB6): 13 Varianten in drei Stufen (4 + 4 + 5), alle drei Grundaufgaben (Prozentwert, Grundwert, Prozentsatz) in mehreren Stufen, Rabatte/Preissteigerungen, Sportstatistik, Personengruppen, Füllstände mit Einheitenumrechnung | implementiert, je Stufe 1000 Instanzen geprüft |
 | Datenvertrag | `TaskFigure` um `prozentstreifen` erweitert; Prüfung in `src/math/prozent.ts`; Renderer `renderProzentstreifen` | umgesetzt |
 | Prozentstreifen | Gesamtstreifen 100 %, proportionale Teilflächen, Beschriftung der bekannten Größen, gesuchte Größe mit „?“, bei gesuchtem Prozentsatz schematisch und sichtbar „nicht maßstäblich“ | umgesetzt, Beschriftungsgeometrie rechnerisch geprüft |
 | Antwortvertrag | Prozentzahlenwert (15) mit `requiredForm = 'integer'`; kein neuer Antworttyp, kein neuer Parser | umgesetzt |
@@ -309,3 +309,14 @@ Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkela
 | Quellenprüfung | Fachlehrplan RS 6 LB6 (4. Kompetenzerwartung) und GI 6 S. 22–24 (Volltext) tatsächlich abgerufen | durchgeführt, Einschränkungen dokumentiert |
 | Sichtprüfung im Browser | Vorschauseite und `scripts/prozentstreifen-visual-check.mjs` liegen vor | **nicht ausgeführt** (Chromium ohne Systembibliothek, keine Root-Rechte) – O16 |
 | Offen | unabhängige Prüfung (GPT-6.2 Sol / Codex), fachliche Abnahme, Browser-Sichtprüfungen O15/O16, Einbindung der Abbildungen in das Aufgabenoverlay (P2.3) | offen |
+
+### P2.2.5.1 – Proportionalitätskorrekturen nach Review 6209480030 (06.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.8.1-prototype)
+Behebt K01–K09 des unabhängigen Reviews zu PR #9 (diskrete Graphen, Dreisatz-Kandidatenlisten, Hinweise, Strichmuster/SVG-Beschreibung, Antwortoptionen, KaTeX-Operator, Fingerprint-Normalisierung, Referenztests, Dokumentation). **Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** P2.2.4 ist abgeschlossen, freigegeben, gemergt und deployed.
+
+| Bestandteil | Status |
+|---|---|
+| K01–K07 Produktkorrekturen (`prop01.ts`, `prop02.ts`, `prop03.ts`, `svgRenderer.ts`, `fingerprint.ts`) | umgesetzt, gezielte Regressionstests |
+| K08 Referenzprüfung (SVG-Ablesen, Sachtext gegen Rechenmodell, Mutationstests) | umgesetzt; beide Review-Mutationen erkannt |
+| K09 Abnahmebericht und Vorschauen neu erzeugt | erzeugt, per Test gegen den Code geprüft |
+| Sichtprüfung O15/O16 | im unabhängigen Review erfolgreich (Chromium); geänderte Graphen in dieser Sitzung erneut gezielt geprüft |
+| O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfung | **weiterhin offen** |

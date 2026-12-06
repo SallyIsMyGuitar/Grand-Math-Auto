@@ -154,6 +154,23 @@ function frage(ware: Ware, anzahl: number): string {
   }
 }
 
+/** Gleichheit zweier exakter Werte. */
+function gleichWert(a: Rational, b: Rational): boolean {
+  return a.n * b.d === b.n * a.d;
+}
+
+/**
+ * Verrät die Aufgabe ihre Lösung? Ja, wenn der gesuchte Wert numerisch mit einer im
+ * Aufgabentext oder in der Abbildung sichtbaren Zahl derselben Größenart übereinstimmt (K02):
+ * dann wäre die Antwort „abschreibbar“ bzw. die gesuchte Menge mit der angegebenen identisch.
+ * Zählwerte (Anzahl der Hefte) werden nur dort verglichen, wo sie dieselbe Größenart tragen.
+ */
+function verraetLoesung(erwartet: Rational, sichtbar: readonly (number | Rational)[]): boolean {
+  return sichtbar.some((zahl) =>
+    gleichWert(erwartet, typeof zahl === 'number' ? fromInteger(zahl) : zahl),
+  );
+}
+
 /** Formregel: Geldbeträge ohne Formzwang, sonst ganze Zahl bei ganzzahligen Ergebnissen. */
 function formFuer(wert: Rational, einheit: string | null): 'integer' | 'any' {
   if (einheit === '€') {
@@ -166,11 +183,22 @@ function formFuer(wert: Rational, einheit: string | null): 'integer' | 'any' {
 // Stufe 1: Dreisatz über die Einheit
 // ---------------------------------------------------------------------------
 
+const DREISATZ_N1: readonly number[] = [2, 3, 4, 5, 6];
+const DREISATZ_N2: readonly number[] = [5, 6, 7, 8, 9, 10, 11, 12];
+/** Zulässige (gegebene, gesuchte) Anzahlen: nie gleich, gesuchte Anzahl stets verschieden von der gegebenen. */
+const DREISATZ_PAARE: readonly { readonly n1: number; readonly n2: number }[] = DREISATZ_N1.flatMap((n1) =>
+  DREISATZ_N2.filter((n2) => n2 !== n1).map((n2) => ({ n1, n2 })),
+);
+
 function dreisatzAufgabe(rand: RandomSource, variant: string, auswahl: readonly Ware[]): Prop2Draft {
   const ware = rand.pick(auswahl);
   const wert = rand.pick(ware.werte);
-  const n1 = rand.int(2, 6);
-  const n2 = rand.int(5, 12);
+  // Endliche Kandidatenlisten (K02): gegebene und gesuchte Anzahl sind verschieden, und der
+  // gesuchte Wert stimmt mit keiner sichtbaren Zahl überein.
+  const paare = DREISATZ_PAARE.filter(
+    ({ n1, n2 }) => !verraetLoesung(mul(wert, fromInteger(n2)), [mul(wert, fromInteger(n1))]),
+  );
+  const { n1, n2 } = rand.pick(paare);
   const gesamt1 = mul(wert, fromInteger(n1));
   const gesamt2 = mul(wert, fromInteger(n2));
   return {
@@ -216,7 +244,8 @@ function dreisatzAufgabe(rand: RandomSource, variant: string, auswahl: readonly 
 function dreisatzEinheit(rand: RandomSource): Prop2Draft {
   const ware = rand.pick(WAREN);
   const wert = rand.pick(ware.werte);
-  const n1 = rand.int(2, 6);
+  const anzahlen = DREISATZ_N1.filter((n) => !verraetLoesung(wert, [mul(wert, fromInteger(n))]));
+  const n1 = rand.pick(anzahlen);
   const gesamt1 = mul(wert, fromInteger(n1));
   return {
     variant: 'dreisatz-einheit',
@@ -275,7 +304,7 @@ function verhaeltnisgleichungLoesen(rand: RandomSource): Prop2Draft {
   const s = rand.int(2, 9);
   const c = kp * s;
   const x = kq * s;
-  if (x === c || x === b || a === c) {
+  if (x === c || x === b || x === a || x === kp || x === kq || a === c) {
     return verhaeltnisgleichungLoesen(rand);
   }
   return {
@@ -289,11 +318,11 @@ function verhaeltnisgleichungLoesen(rand: RandomSource): Prop2Draft {
     requiredForm: 'integer',
     drafts: null,
     hint1: {
-      text: 'Bei einer Verhältnisgleichung sind beide Verhältnisse gleichwertig. Kürze zuerst den vollständig bekannten Bruch und erweitere ihn anschließend so, dass der Nenner zum zweiten Verhältnis passt.',
+      text: 'Bei einer Verhältnisgleichung sind beide Verhältnisse gleichwertig. Kürze zuerst den vollständig bekannten Bruch. Der zweite Bruch entsteht aus dem gekürzten durch Erweitern; vergleiche dafür die beiden Zähler.',
       formula: null,
     },
     hint2: {
-      text: `Kürze ${a} und ${b} mit ihrem gemeinsamen Teiler und bringe den gekürzten Bruch anschließend auf den Zähler ${c}. Der zugehörige Nenner ist der gesuchte Wert.`,
+      text: `Kürze ${a} und ${b} mit ihrem gemeinsamen Teiler auf ${kp} und ${kq}. Mit welcher Zahl musst du den Zähler ${kp} multiplizieren, um ${c} zu erhalten? Mit derselben Zahl erweiterst du den Nenner ${kq}.`,
       formula: null,
     },
     solution: [
@@ -325,7 +354,7 @@ function verhaeltnisgleichungKuerzen(rand: RandomSource): Prop2Draft {
   const b = q * t;
   const d = q * s;
   const x = p * s;
-  if (x === a || x === d || a === d) {
+  if (x === a || x === b || x === d || x === p || x === q || a === d) {
     return verhaeltnisgleichungKuerzen(rand);
   }
   return {
@@ -339,11 +368,11 @@ function verhaeltnisgleichungKuerzen(rand: RandomSource): Prop2Draft {
     requiredForm: 'integer',
     drafts: null,
     hint1: {
-      text: 'Kürze zuerst den vollständig bekannten Bruch. Danach kannst du den Zähler des zweiten Verhältnisses durch Erweitern bestimmen.',
+      text: 'Kürze zuerst den vollständig bekannten Bruch. Der zweite Bruch entsteht aus dem gekürzten durch Erweitern; vergleiche dafür die beiden Nenner.',
       formula: null,
     },
     hint2: {
-      text: `Kürze ${a} und ${b} vollständig. Erweitere den gekürzten Bruch anschließend so, dass der Nenner ${d} entsteht; der zugehörige Zähler ist der gesuchte Wert.`,
+      text: `Kürze ${a} und ${b} vollständig auf ${p} und ${q}. Mit welcher Zahl musst du den Nenner ${q} multiplizieren, um ${d} zu erhalten? Mit derselben Zahl erweiterst du den Zähler ${p}.`,
       formula: null,
     },
     solution: [
@@ -364,28 +393,34 @@ function verhaeltnisgleichungAuswahl(rand: RandomSource): Prop2Draft {
   const n2 = rand.int(6, 9);
   const gesamt1 = mul(wert, fromInteger(n1));
   const gesamt2 = mul(wert, fromInteger(n2));
-  const kandidaten: { text: string; formula: string }[] = [
-    {
-      text: `${n1} : ${zahlText(gesamt1)} = ${n2} : x`,
-      formula: `\\tfrac{${n1}}{${zahlKatex(gesamt1)}} = \\tfrac{${n2}}{x}`,
-    },
-    {
-      text: `${n1} : ${zahlText(gesamt1)} = x : ${n2}`,
-      formula: `\\tfrac{${n1}}{${zahlKatex(gesamt1)}} = \\tfrac{x}{${n2}}`,
-    },
-    {
-      text: `${n1} : ${n2} = x : ${zahlText(gesamt1)}`,
-      formula: `\\tfrac{${n1}}{${n2}} = \\tfrac{x}{${zahlKatex(gesamt1)}}`,
-    },
+  // Alle vier Verhältnisgleichungen haben die Form a : b = c : x (x stets im Nenner der rechten
+  // Seite), damit die Position der Unbekannten die richtige Antwort nicht verrät (K05b).
+  // Die Ablenker entstehen aus typischen Zuordnungsfehlern; jede Gleichung hat einen anderen
+  // Lösungswert, es gibt also genau eine richtige und keine gleichwertigen Doppelantworten.
+  const zahl = (wert: number | Rational): { text: string; katex: string } =>
+    typeof wert === 'number' ? { text: String(wert), katex: String(wert) } : { text: zahlText(wert), katex: zahlKatex(wert) };
+  const aufbau = (a: number | Rational, b: number | Rational, c: number | Rational): { text: string; formula: string; wert: Rational } => {
+    const za = zahl(a);
+    const zb = zahl(b);
+    const zc = zahl(c);
+    const ra = typeof a === 'number' ? fromInteger(a) : a;
+    const rb = typeof b === 'number' ? fromInteger(b) : b;
+    const rc = typeof c === 'number' ? fromInteger(c) : c;
+    return {
+      text: `${za.text} : ${zb.text} = ${zc.text} : x`,
+      formula: `\\tfrac{${za.katex}}{${zb.katex}} = \\tfrac{${zc.katex}}{x}`,
+      wert: div(mul(rb, rc), ra),
+    };
+  };
+  const kandidaten = [
+    aufbau(n1, gesamt1, n2), // richtig: Anzahl zu Betrag, Anzahl zu gesuchtem Betrag
+    aufbau(gesamt1, n1, n2), // Betrag und Anzahl in der linken Seite vertauscht
+    aufbau(n2, gesamt1, n1), // gegebene und gesuchte Anzahl vertauscht
+    aufbau(n1, gesamt1, n2 - n1), // Unterschied der Anzahlen statt der gesuchten Anzahl
   ];
-  const werte = [
-    gesamt2,
-    div(mul(fromInteger(n1), fromInteger(n2)), gesamt1),
-    div(mul(fromInteger(n1), gesamt1), fromInteger(n2)),
-  ];
-  const gleich = (a: Rational, b: Rational): boolean => a.n === b.n && a.d === b.d;
-  const eindeutig = werte.every((eintrag, index) => werte.findIndex((anderer) => gleich(eintrag, anderer)) === index);
-  if (!eindeutig) {
+  const werte = kandidaten.map((kandidat) => kandidat.wert);
+  const eindeutig = werte.every((eintrag, index) => werte.findIndex((anderer) => gleichWert(eintrag, anderer)) === index);
+  if (!eindeutig || !gleichWert(werte[0] as Rational, gesamt2)) {
     return verhaeltnisgleichungAuswahl(rand);
   }
   const gemischt = shuffle(kandidaten, rand);
@@ -445,10 +480,20 @@ const MEHL_KONTEXT = {
 };
 
 function dreisatzEinheiten(rand: RandomSource): Prop2Draft {
-  const personen1 = rand.pick(MEHL_KONTEXT.personen);
-  const gramm = rand.pick(MEHL_KONTEXT.grammJePerson);
-  const personen2 = rand.pick([10, 12, 15, 20] as const);
-  void personen1;
+  // Endliche Kandidatenliste (K02): das Ergebnis in kg stimmt mit keiner sichtbaren Zahl überein.
+  const kombinationen = MEHL_KONTEXT.personen.flatMap((personen1) =>
+    MEHL_KONTEXT.grammJePerson.flatMap((gramm) =>
+      ([10, 12, 15, 20] as const)
+        .filter(
+          (personen2) =>
+            !verraetLoesung(convertQuantity(fromInteger(gramm * personen2), 'g', 'kg'), [
+              convertQuantity(fromInteger(gramm * personen1), 'g', 'kg'),
+            ]),
+        )
+        .map((personen2) => ({ personen1, gramm, personen2 })),
+    ),
+  );
+  const { personen1, gramm, personen2 } = rand.pick(kombinationen);
   const gesamt1 = gramm * personen1;
   const gesamt2 = gramm * personen2;
   const ergebnis = convertQuantity(fromInteger(gesamt2), 'g', 'kg');
@@ -501,10 +546,22 @@ function dreisatzEinheiten(rand: RandomSource): Prop2Draft {
 }
 
 function dreisatzTabelle(rand: RandomSource): Prop2Draft {
-  const gramm = rand.pick(MEHL_KONTEXT.grammJePerson);
-  const personen1 = rand.pick([3, 4, 5] as const);
-  const personen2 = rand.pick([6, 7, 8] as const);
-  const personen3 = rand.pick([10, 12, 15, 20] as const);
+  const kombinationen = MEHL_KONTEXT.grammJePerson.flatMap((gramm) =>
+    ([3, 4, 5] as const).flatMap((personen1) =>
+      ([6, 7, 8] as const).flatMap((personen2) =>
+        ([10, 12, 15, 20] as const)
+          .filter(
+            (personen3) =>
+              !verraetLoesung(convertQuantity(fromInteger(gramm * personen3), 'g', 'kg'), [
+                convertQuantity(fromInteger(gramm * personen1), 'g', 'kg'),
+                convertQuantity(fromInteger(gramm * personen2), 'g', 'kg'),
+              ]),
+          )
+          .map((personen3) => ({ gramm, personen1, personen2, personen3 })),
+      ),
+    ),
+  );
+  const { gramm, personen1, personen2, personen3 } = rand.pick(kombinationen);
   const gesamt1 = gramm * personen1;
   const gesamt2 = gramm * personen2;
   const gesamt3 = gramm * personen3;
@@ -569,9 +626,10 @@ function dreisatzTabelle(rand: RandomSource): Prop2Draft {
 function verhaeltnisgleichungSachkontext(rand: RandomSource): Prop2Draft {
   const p = rand.int(1, 4);
   const q = rand.int(5, 9);
-  const gesamt = q * rand.int(3, 9);
-  const x = p * (gesamt / q);
-  if (!Number.isInteger(x) || x === q) {
+  const faktor = rand.int(3, 9);
+  const gesamt = q * faktor;
+  const x = p * faktor;
+  if (x === q || x === p || x === gesamt) {
     return verhaeltnisgleichungSachkontext(rand);
   }
   return {
@@ -585,20 +643,24 @@ function verhaeltnisgleichungSachkontext(rand: RandomSource): Prop2Draft {
     requiredForm: 'integer',
     drafts: null,
     hint1: {
-      text: 'Das Verhältnis „Gewinne zu Losen“ ist in der Stichprobe und in der Gesamtmenge gleich. Stelle daraus eine Verhältnisgleichung auf und löse sie.',
+      text: 'Das Verhältnis „Gewinne zu Losen“ ist in der Stichprobe und in der Gesamtmenge gleich. Stelle daraus eine Verhältnisgleichung auf; der zweite Bruch entsteht aus dem ersten durch Erweitern. Vergleiche dafür die beiden Nenner.',
       formula: null,
     },
     hint2: {
-      text: `Kürze zuerst das Verhältnis ${p} zu ${q}. Erweitere den gekürzten Bruch anschließend so, dass der Nenner ${gesamt} entsteht; der zugehörige Zähler ist der gesuchte Wert.`,
+      text: `Mit welcher Zahl musst du den Nenner ${q} multiplizieren, um ${gesamt} zu erhalten? Mit derselben Zahl erweiterst du den Zähler ${p}.`,
       formula: null,
     },
     solution: [
       {
-        text: 'Verhältnis der Stichprobe vollständig kürzen:',
-        formula: `\\tfrac{${p}}{${q}} = ${fractionKatex(makeRational(p, q))}`,
+        text: `Erweiterungsfaktor aus den beiden Nennern bestimmen (${q} soll zu ${gesamt} werden):`,
+        formula: `${gesamt} : ${q} = ${faktor}`,
       },
       {
-        text: `Auf die Gesamtzahl ${gesamt} erweitern:`,
+        text: `Den Zähler ${p} mit demselben Faktor multiplizieren:`,
+        formula: `${p} \\cdot ${faktor} = ${x}`,
+      },
+      {
+        text: 'Beide Brüche sind damit gleichwertig:',
         formula: `\\tfrac{${p}}{${q}} = \\tfrac{${x}}{${gesamt}}`,
       },
       { text: `Unter allen ${gesamt} Losen sind ${x} ${x === 1 ? 'Gewinn' : 'Gewinne'} zu erwarten.`, formula: null },

@@ -11,6 +11,7 @@
 // (Objektschlüssel sortiert), 16 Hex-Zeichen.
 
 import type { AnswerChoice, TaskFigure } from './types';
+import { makeRational } from './rational';
 
 export interface FingerprintContent {
   readonly prompt: string;
@@ -75,11 +76,30 @@ function choiceTexts(
   });
 }
 
+/**
+ * Normalisierung nicht präsentierter Abbildungsdaten (K07): Bei einem schematischen
+ * Prozentstreifen sind alle Abschnitte gleich breit gezeichnet; der Datenwert `anteil` ist
+ * dann nicht sichtbar und geht nur als gleicher Anteil 1/n in den Fingerprint ein.
+ * Beschriftungen, Darstellungsart, Gesuchtkennzeichen und bei maßstäblichen Streifen
+ * die Anteile (sichtbare Breiten) bleiben unverändert. Alle übrigen Abbildungen
+ * werden nicht angefasst – bisherige Fingerprints ändern sich dadurch nicht.
+ */
+function praesentierteFigur(figure: TaskFigure | null): TaskFigure | null {
+  if (figure !== null && figure.kind === 'prozentstreifen' && figure.darstellung === 'schematisch') {
+    const gleicherAnteil = makeRational(1, figure.abschnitte.length);
+    return {
+      ...figure,
+      abschnitte: figure.abschnitte.map((abschnitt) => ({ ...abschnitt, anteil: gleicherAnteil })),
+    };
+  }
+  return figure;
+}
+
 function pickContent(content: FingerprintContent): FingerprintContent {
   return {
     prompt: content.prompt,
     promptFormula: content.promptFormula,
-    figure: content.figure,
+    figure: praesentierteFigur(content.figure),
     answerType: content.answerType,
     requiredForm: content.requiredForm,
     targetDenominator: content.targetDenominator,

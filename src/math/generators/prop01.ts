@@ -35,7 +35,7 @@ import type {
   ZuordnungsGraph,
   ZuordnungsgraphFigure,
 } from '../types';
-import { add, fromInteger, isInteger, makeRational, mul } from '../rational';
+import { add, fromInteger, isInteger, makeRational, mul, sub } from '../rational';
 import { createRandom, type RandomSource } from '../random';
 import {
   PROP_TOPIC_ID,
@@ -467,14 +467,40 @@ interface GraphVorlage {
   readonly gesucht: number;
   readonly yEinheit: string;
   readonly xBezeichnung: string;
+  /** Einheit der x-Achse; null, wenn die Bezeichnung die Einheit schon nennt („Anzahl Flaschen“). */
+  readonly xEinheit: string | null;
   readonly yBezeichnung: string;
+  /**
+   * Diskreter Sachkontext (Anzahlen von Flaschen): Es gibt nur ganzzahlige x-Werte,
+   * deshalb werden ausschließlich zulässige Stützpunkte gezeichnet (keine Halbgerade).
+   * Stetiger Sachkontext (Masse in kg): Ursprungshalbgerade.
+   */
+  readonly diskret: boolean;
 }
 
 /**
+ * Sachkontexte der Ablesaufgabe. Masse und Preis sind stetig (jede Masse ist
+ * möglich → Ursprungshalbgerade); Flaschenanzahlen sind diskret (nur ganze
+ * Anzahlen → einzelne Stützpunkte auf der Ursprungshalbgeraden).
+ */
+const GRAPH_KONTEXTE: readonly {
+  readonly yEinheit: string;
+  readonly faktoren: readonly number[];
+  readonly xBezeichnung: string;
+  readonly xEinheit: string | null;
+  readonly yBezeichnung: string;
+  readonly diskret: boolean;
+}[] = [
+  { yEinheit: '€', faktoren: [1.5, 2, 2.5, 3, 4], xBezeichnung: 'Menge', xEinheit: 'kg', yBezeichnung: 'Preis', diskret: false },
+  { yEinheit: 'l', faktoren: [0.5, 1, 1.5, 2], xBezeichnung: 'Anzahl Flaschen', xEinheit: null, yBezeichnung: 'Inhalt', diskret: true },
+];
+
+/**
  * Zulässige Vorlagen für das Ablesen am Graphen. Beide Achsen werden in
- * gleich großen Schritten der Weite 2 geteilt; die gesuchte Stelle liegt auf
+ * gleich großen Schritten geteilt; die gesuchte Stelle liegt auf
  * einem Teilstrich der x-Achse, und ihr y-Wert liegt genau auf einem Teilstrich
- * der y-Achse. Damit ist das Ergebnis exakt ablesbar (keine Rundung).
+ * der y-Achse. Damit ist das Ergebnis exakt ablesbar (keine Rundung). Bei diskretem
+ * Sachkontext sind alle Teilstrichwerte der x-Achse ganzzahlig (zulässige Anzahlen).
  */
 function graphVorlagen(): GraphVorlage[] {
   const vorlagen: GraphVorlage[] = [];
@@ -487,14 +513,17 @@ function graphVorlagen(): GraphVorlage[] {
     for (let i = 1; i < achse.teilung; i++) {
       teilstriche.push(i * schritt);
     }
-    for (const k of [1.5, 2, 2.5, 3, 4]) {
-      const yMax = k * achse.xMax;
-      const schrittY = yMax / achse.teilung;
-      for (const gesucht of teilstriche) {
-        if (Math.abs((k * gesucht) / schrittY - Math.round((k * gesucht) / schrittY)) > 1e-9) {
-          continue;
-        }
-        for (const yEinheit of ['€', 'l']) {
+    for (const kontext of GRAPH_KONTEXTE) {
+      for (const k of kontext.faktoren) {
+        const yMax = k * achse.xMax;
+        const schrittY = yMax / achse.teilung;
+        for (const gesucht of teilstriche) {
+          if (Math.abs((k * gesucht) / schrittY - Math.round((k * gesucht) / schrittY)) > 1e-9) {
+            continue;
+          }
+          if (kontext.diskret && !Number.isInteger(gesucht)) {
+            continue;
+          }
           vorlagen.push({
             k,
             xMax: achse.xMax,
@@ -502,9 +531,11 @@ function graphVorlagen(): GraphVorlage[] {
             teilung: achse.teilung,
             punkte: teilstriche.filter((x) => x !== gesucht),
             gesucht,
-            yEinheit,
-            xBezeichnung: yEinheit === '€' ? 'Menge' : 'Anzahl',
-            yBezeichnung: yEinheit === '€' ? 'Preis' : 'Inhalt',
+            yEinheit: kontext.yEinheit,
+            xBezeichnung: kontext.xBezeichnung,
+            xEinheit: kontext.xEinheit,
+            yBezeichnung: kontext.yBezeichnung,
+            diskret: kontext.diskret,
           });
         }
       }
@@ -517,8 +548,12 @@ const GRAPH_VORLAGEN: readonly GraphVorlage[] = graphVorlagen();
 
 function graphAblesen(rand: RandomSource): Prop1Draft {
   const vorlage = rand.pick(GRAPH_VORLAGEN);
-  const xEinheit = vorlage.yEinheit === '€' ? 'kg' : 'Stück';
   const ergebnis = makeRational(Math.round(vorlage.k * vorlage.gesucht * 1000), 1000);
+  const kRational = makeRational(Math.round(vorlage.k * 1000), 1000);
+  const xText = vorlage.xEinheit === null ? vorlage.xBezeichnung : `${vorlage.xBezeichnung} in ${vorlage.xEinheit}`;
+  const xWertText = vorlage.xEinheit === null ? `${vorlage.gesucht} Flaschen` : `${vorlage.gesucht} ${vorlage.xEinheit}`;
+  const kontrollX = vorlage.punkte[0] as number;
+  const kontrollY = makeRational(Math.round(kontrollX * vorlage.k * 1000), 1000);
   const graphen: ZuordnungsGraph[] = [
     {
       kennung: null,
@@ -527,21 +562,25 @@ function graphAblesen(rand: RandomSource): Prop1Draft {
         ...vorlage.punkte.map((x) => ({ x, y: x * vorlage.k, kennzeichen: null, gesucht: false })),
         { x: vorlage.gesucht, y: vorlage.k * vorlage.gesucht, kennzeichen: null, gesucht: true },
       ],
-      verbindung: 'ursprungshalbgerade',
+      // Diskrete Anzahlen: nur zulässige (ganzzahlige) Stützpunkte, keine durchgehende Linie.
+      verbindung: vorlage.diskret ? 'keine' : 'ursprungshalbgerade',
       achsenabschnitt: 0,
     },
   ];
   const figur: ZuordnungsgraphFigure = {
     kind: 'zuordnungsgraph',
-    xAchse: { bezeichnung: vorlage.xBezeichnung, einheit: xEinheit, max: vorlage.xMax, teilung: vorlage.teilung },
+    xAchse: { bezeichnung: vorlage.xBezeichnung, einheit: vorlage.xEinheit, max: vorlage.xMax, teilung: vorlage.teilung },
     yAchse: { bezeichnung: vorlage.yBezeichnung, einheit: vorlage.yEinheit, max: vorlage.yMax, teilung: vorlage.teilung },
     graphen,
     gitter: true,
   };
+  const einleitung = vorlage.diskret
+    ? `Die eingezeichneten Punkte gehören zu einer direkt proportionalen Zuordnung (${xText}, ${vorlage.yBezeichnung} in ${vorlage.yEinheit}); Flaschen werden nur ganz gezählt, deshalb sind nur einzelne Punkte eingezeichnet.`
+    : `Der Graph stellt eine direkt proportionale Zuordnung dar (${xText}, ${vorlage.yBezeichnung} in ${vorlage.yEinheit}).`;
   return {
     variant: 'graph-ablesen',
     params: { art: 'graph-ablesen', k: vorlage.k, x: vorlage.gesucht, y: vorlage.k * vorlage.gesucht, einheit: vorlage.yEinheit },
-    prompt: `Der Graph stellt eine direkt proportionale Zuordnung dar (${vorlage.xBezeichnung} in ${xEinheit}, ${vorlage.yBezeichnung} in ${vorlage.yEinheit}). An der mit ? markierten Stelle gehört der x-Wert ${vorlage.gesucht} ${xEinheit} dazu. Bestimme den zugehörigen y-Wert mit dem Graphen. Gib das Ergebnis in ${vorlage.yEinheit} an.`,
+    prompt: `${einleitung} An der mit ? markierten Stelle gehört der x-Wert ${xWertText} dazu. Bestimme den zugehörigen y-Wert mit dem Graphen. Gib das Ergebnis in ${vorlage.yEinheit} an.`,
     promptFormula: null,
     figure: figur,
     answerType: 'number',
@@ -549,7 +588,9 @@ function graphAblesen(rand: RandomSource): Prop1Draft {
     requiredForm: formFuer(ergebnis, vorlage.yEinheit),
     drafts: null,
     hint1: {
-      text: 'Der Graph einer direkten Proportionalität ist eine Ursprungshalbgerade: Vom Ursprung O aus steigt die Gerade gleichmäßig. Gehe auf der waagerechten Achse zum markierten x-Wert und lies den y-Wert auf der senkrechten Achse ab.',
+      text: vorlage.diskret
+        ? 'Die Punkte liegen auf einer Halbgeraden durch den Ursprung O. Weil nur ganze Anzahlen vorkommen, sind nur einzelne Punkte eingezeichnet. Lies bei einem Punkt den x-Wert und den y-Wert ab.'
+        : 'Der Graph einer direkten Proportionalität ist eine Ursprungshalbgerade: Vom Ursprung O aus steigt die Gerade gleichmäßig. Gehe auf der waagerechten Achse zum markierten x-Wert und lies den y-Wert auf der senkrechten Achse ab.',
       formula: null,
     },
     hint2: {
@@ -558,16 +599,18 @@ function graphAblesen(rand: RandomSource): Prop1Draft {
     },
     solution: [
       {
-        text: `Senkrecht über x = ${vorlage.gesucht} ${xEinheit} trifft die Halbgerade die Höhe, die auf der senkrechten Achse abzulesen ist.`,
+        text: vorlage.diskret
+          ? `Die Anzahl der Flaschen ist ganzzahlig, deshalb sind nur einzelne Punkte gezeichnet; sie liegen auf einer Halbgeraden durch O. Der gesuchte y-Wert gehört zu x = ${xWertText}.`
+          : `Senkrecht über x = ${xWertText} trifft die Halbgerade die Höhe, die auf der senkrechten Achse abzulesen ist.`,
         formula: null,
       },
       {
         text: 'Zur Kontrolle den Quotienten eines gut ablesbaren Punktes bilden:',
-        formula: `\\tfrac{${vorlage.punkte[0] as number * vorlage.k}}{${vorlage.punkte[0] as number}} = ${zahlKatex(makeRational(Math.round(vorlage.k * 1000), 1000))}`,
+        formula: `\\tfrac{${zahlKatex(kontrollY)}}{${kontrollX}} = ${zahlKatex(kRational)}`,
       },
       {
         text: `Mit diesem Faktor den gesuchten y-Wert bestätigen:`,
-        formula: `${zahlKatex(makeRational(Math.round(vorlage.k * 1000), 1000))} \\cdot ${vorlage.gesucht} = ${zahlKatex(ergebnis)}`,
+        formula: `${zahlKatex(kRational)} \\cdot ${vorlage.gesucht} = ${zahlKatex(ergebnis)}`,
       },
       { text: `Der gesuchte Wert beträgt ${angabeText(ergebnis, vorlage.yEinheit)}.`, formula: null },
     ],
@@ -652,7 +695,9 @@ function graphAuswahl(rand: RandomSource): Prop1Draft {
     kind: 'zuordnungsgraph',
     xAchse: { bezeichnung: 'Größe x', einheit: null, max: 10, teilung: 5 },
     yAchse: { bezeichnung: 'Größe y', einheit: null, max: 10, teilung: 5 },
-    graphen: graphen.map((eintrag) => eintrag.graph),
+    // Reihenfolge A–D: Das Strichmuster hängt vom Platz in der Abbildung ab, nicht von der
+    // mathematischen Richtigkeit (die richtige Kennung ist zufällig, K04).
+    graphen: [...graphen].sort((a, b) => a.kennung.localeCompare(b.kennung)).map((eintrag) => eintrag.graph),
     gitter: true,
   };
   return {
@@ -757,7 +802,14 @@ function aussageBeurteilen(rand: RandomSource): Prop1Draft {
   const y1 = mul(k, fromInteger(x1));
   const x2 = rand.int(6, 9);
   const richtig = mul(k, fromInteger(x2));
-  const falsch = add(richtig, fromInteger(rand.int(1, 3)));
+  // Ablenker oberhalb ODER unterhalb des richtigen Werts (K05a): typische Abweichungen sind
+  // eine Anzahl daneben (± 1 · k, ± 2 · k) oder eine feste Differenz (± 1, ± 2).
+  // Der Wert bleibt positiv (Anzahl > 0 entspricht einer Größe > 0).
+  const abweichungen = [k, mul(k, fromInteger(2)), fromInteger(1), fromInteger(2)];
+  const nachOben = rand.bool();
+  const unten = abweichungen.map((abweichung) => sub(richtig, abweichung)).filter((wert) => wert.n > 0);
+  const oben = abweichungen.map((abweichung) => add(richtig, abweichung));
+  const falsch = rand.pick(!nachOben && unten.length > 0 ? unten : oben);
   return {
     variant: 'aussage-beurteilen',
     params: { art: 'aussage-beurteilen', k, x1, y1, x2, richtig },

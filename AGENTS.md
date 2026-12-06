@@ -11,7 +11,7 @@ Verbindliche Prozessbaseline für Grand Math Auto.
 ## Rollen
 Game Director: Stefan Späth (Entscheidungen, fachliche Freigabe). ChatGPT: Projektkoordination, Konzeption und Spezifikationen. Codex: unabhängige technische Code-Reviews. Rollen sind keine automatisch laufenden Agenten.
 
-Bestätigte Modellzuordnung Phase 2 (vom Game Director bestätigt, dokumentiert in DECISIONS.md D22): P2.2.1 Mathematische Basisengine – GLM 5.3; P2.2.2 Größen – DeepSeek V4.1 Flash; P2.2.3 Geometrie und SVG – Claude Sonnet 5.5; P2.2.4 Terme und Gleichungen – GLM 5.3; P2.2.5 Direkte Proportionalität – DeepSeek V4.1 Flash; P2.3 Missionssystem – Claude Sonnet 5.5; P2.4 Fortschrittssystem und P2.5 Spielstandssystem – noch festzulegen.
+Bestätigte Modellzuordnung Phase 2 (vom Game Director bestätigt, dokumentiert in DECISIONS.md D22): P2.2.1 Mathematische Basisengine – GLM 5.3; P2.2.2 Größen – DeepSeek V4.1 Flash; P2.2.3 Geometrie und SVG – Claude Sonnet 5.5; P2.2.4 Terme und Gleichungen – GLM 5.3 (abgeschlossen, freigegeben, gemergt und deployed); P2.2.5 Direkte Proportionalität – DeepSeek V4.1 Flash; P2.3 Missionssystem – Claude Sonnet 5.5; P2.4 Fortschrittssystem und P2.5 Spielstandssystem – noch festzulegen.
 
 ## Modellauswahl (zukünftige Regel)
 Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umgebung und Denkaufwand; der Game Director entscheidet über die tatsächliche Modellauswahl. Bei Mistral-gehosteten Modellen in Mistral Vibe Cloud ist der Denkaufwand automatisch und nicht manuell einstellbar. Reguläre Reviews sollen bevorzugt mit GPT-6.2 Sol und mittlerem oder hohem Denkaufwand erfolgen; GPT-6.2 Astra ist komplexen Eskalationen vorbehalten. Nachprüfungen konzentrieren sich auf offene Reviewbefunde und tatsächlich geänderte Komponenten; bereits erfolgreich durchgeführte Prüfungen werden nicht ohne konkreten Anlass wiederholt. Die vollständigen automatisierten Qualitätsanforderungen und CI-Pflichtjobs bleiben unverändert.
@@ -36,6 +36,7 @@ Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umge
 
 ## Tatsächlich eingesetztes Entwicklermodell für P2.2.5
 - P2.2.5 Teil A (Direkte Proportionalität, M06-PROP-01/02) und Teil B (Prozentrechnung, M06-PROP-03): DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch), Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Teil A ohne Versionsanhebung (0.7.3-prototype), Teil B hebt auf 0.8.0-prototype an. Unabhängige Prüfung (GPT-6.2 Sol / Codex, Denkaufwand Mittel) und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
+- P2.2.5.1 (0.8.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Korrekturen K01–K09 nach Review 6209480030 auf PR #9, Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Unabhängige Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
 
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.

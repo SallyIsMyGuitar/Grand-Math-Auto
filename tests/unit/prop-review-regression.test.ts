@@ -315,8 +315,8 @@ describe('Zuordnungsgraph: Datenvertrag und Darstellung', () => {
       expect(ergebnis?.beschriftungen.some((beschriftung) => beschriftung.text === kennung)).toBe(true);
     }
     expect(ergebnis?.beschriftungen.some((beschriftung) => beschriftung.text === 'O')).toBe(true);
-    expect(svg).toContain('data-art="ursprungshalbgerade"');
-    expect(svg).toContain('data-art="gerade"');
+    expect(svg).toContain('data-art="graphlinie"');
+    expect(svg).not.toContain('data-art="ursprungshalbgerade"');
     expect(svg).not.toContain('<script');
     const [x0, y0, breite, hoehe] = ergebnis?.viewBox as [number, number, number, number];
     const labels = ergebnis?.beschriftungen ?? [];

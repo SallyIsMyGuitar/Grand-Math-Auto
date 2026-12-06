@@ -278,7 +278,7 @@ Basis: Teil A auf Branch `vibe/p2-2-5-proportionalitaet-25f40c`; P2.2.5 ist dami
 
 Gemeinsam mit Teil A: Profil „alle“, Jahrgangsstufe 6, „Ohne Taschenrechner“, genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung.
 
-### Varianten und Parametergrenzen (zwölf Varianten in drei Stufen)
+### Varianten und Parametergrenzen (13 Varianten in drei Stufen: 4 + 4 + 5)
 - **Stufe 1** – `prozentwert-einfach` (Prozentsatz p ∈ {10, 20, 25, 50, 75}; Grundwerte ganze Euro aus {40 … 800} bzw. Vielfache von 20 aus {20 … 600} bzw. Liter {200 … 8000}, damit der Prozentwert ganzzahlig bzw. centgenau bleibt; in der Hälfte der Fälle mit maßstäblichem Prozentstreifen),
   `grundwert-einfach` (p ∈ {20, 25, 50}, Gesamtstreifen gesucht), `prozentzahl-einfach` (einfache Prozentsätze, Antwort als Prozentzahlenwert),
   `groesse-erkennen` (Single Choice: Grundwert GW / Prozentwert PW / Prozentsatz p zu einer benannten Angabe; Grundgesamtheiten Kinder oder Euro).

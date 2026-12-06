@@ -774,7 +774,7 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
         const xEndeWert = Math.min(figur.xAchse.max, figur.yAchse.max / k);
         ende = [sx(xEndeWert), sy(k * xEndeWert)];
         inhalt.push(
-          `<path d="M${f(sx(0))} ${f(sy(0))}L${f(ende[0])} ${f(ende[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="ursprungshalbgerade" data-kennung="${esc(graph.kennung ?? '')}"/>`,
+          `<path d="M${f(sx(0))} ${f(sy(0))}L${f(ende[0])} ${f(ende[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="graphlinie" data-kennung="${esc(graph.kennung ?? '')}"/>`,
         );
       }
     } else if (graph.verbindung === 'gerade') {
@@ -787,7 +787,7 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
         const b: Vec = [sx(xEndeWert), sy(g.achsenabschnitt + g.steigung * xEndeWert)];
         ende = b;
         inhalt.push(
-          `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="gerade" data-kennung="${esc(graph.kennung ?? '')}"/>`,
+          `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="graphlinie" data-kennung="${esc(graph.kennung ?? '')}"/>`,
         );
       }
     }
@@ -819,19 +819,21 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
   const titel = 'Zuordnungsgraph';
   const achsen = `${achsenText(figur.xAchse)} (waagerecht, 0 bis ${zuordnungZahlText(figur.xAchse.max)}) und ${achsenText(figur.yAchse)} (senkrecht, 0 bis ${zuordnungZahlText(figur.yAchse.max)})`;
   const teile: string[] = [`Achsen: ${achsen}`, 'der Ursprung ist mit O bezeichnet'];
+  // Neutrale Beschreibung der gezeichneten Merkmale (Linie ja/nein, markierte Punkte mit Koordinaten);
+  // keine Einordnung als Ursprungshalbgerade o. Ä. – die Beschreibung darf die Lösung nicht verraten.
   for (const graph of figur.graphen) {
     const name = graph.kennung === null ? 'Graph' : `Graph ${graph.kennung}`;
-    const art =
-      graph.verbindung === 'ursprungshalbgerade'
-        ? 'durchgehende Halbgerade durch den Ursprung'
-        : graph.verbindung === 'gerade'
-          ? 'durchgehende Gerade, die den Ursprung nicht enthält'
-          : 'einzelne Punkte ohne durchgehende Verbindung';
-    const punkte = graph.punkte.length;
-    teile.push(`${name}: ${art}, ${punkte} markierte ${punkte === 1 ? 'Stelle' : 'Stellen'}`);
+    const markiert = graph.punkte
+      .filter((punkt) => !punkt.gesucht)
+      .map((punkt) => `(${zuordnungZahlText(punkt.x)}|${zuordnungZahlText(punkt.y)})`)
+      .join(', ');
+    const linie = graph.verbindung === 'keine' ? 'einzelne, nicht verbundene Punkte' : 'durchgehende Linie mit den markierten Punkten';
+    teile.push(`${name}: ${linie} ${markiert}`);
   }
-  if (figur.graphen.some((graph) => graph.punkte.some((punkt) => punkt.gesucht))) {
-    teile.push('die gesuchte Stelle ist mit einem Fragezeichen markiert, ihr y-Wert ist nicht angegeben');
+  for (const graph of figur.graphen) {
+    for (const punkt of graph.punkte.filter((eintrag) => eintrag.gesucht)) {
+      teile.push(`Die gesuchte Stelle bei x = ${zuordnungZahlText(punkt.x)} ist mit einem Fragezeichen markiert, ihr y-Wert ist nicht angegeben`);
+    }
   }
   const beschreibung = `${titel}. ${teile.join('. ')}.`;
 

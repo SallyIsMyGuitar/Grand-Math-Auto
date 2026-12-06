@@ -311,7 +311,7 @@ function loesungProzentwertZahlen(input: {
   return [
     {
       text: `Prozentwert = Grundwert · Prozentzahl : 100; der Grundwert ist ${input.gwText}.`,
-      formula: `${zahlKatex(input.gw)}\cdot ${input.p} : ${PROZENT_GESAMT} = ${zahlKatex(input.pw)}`,
+      formula: `${zahlKatex(input.gw)}\\cdot ${input.p} : ${PROZENT_GESAMT} = ${zahlKatex(input.pw)}`,
     },
     { text: input.antwort, formula: null },
   ];
@@ -328,7 +328,7 @@ function loesungGrundwertZahlen(input: {
   return [
     {
       text: `Grundwert = Prozentwert · 100 : Prozentzahl; der Prozentwert ist ${input.pwText}.`,
-      formula: `${zahlKatex(input.pw)}\cdot ${PROZENT_GESAMT} : ${input.p} = ${zahlKatex(input.gw)}`,
+      formula: `${zahlKatex(input.pw)}\\cdot ${PROZENT_GESAMT} : ${input.p} = ${zahlKatex(input.gw)}`,
     },
     { text: input.antwort, formula: null },
   ];
@@ -344,7 +344,7 @@ function loesungProzentsatzZahlen(input: {
   return [
     {
       text: 'Prozentzahl = Prozentwert · 100 : Grundwert',
-      formula: `${zahlKatex(input.pw)}\cdot ${PROZENT_GESAMT} : ${zahlKatex(input.gw)} = ${input.p}`,
+      formula: `${zahlKatex(input.pw)}\\cdot ${PROZENT_GESAMT} : ${zahlKatex(input.gw)} = ${input.p}`,
     },
     { text: input.antwort, formula: null },
   ];
