@@ -83,8 +83,8 @@ export class Hud {
     this.missionOverlay = new TaskOverlay({
       parent: root,
       onStateChange: (state) => this.missions.update(state),
-      onAbandoned: () => this.closeOverlay(),
-      onReturnToWorld: () => this.closeOverlay(),
+      onAbandoned: () => this.returnToWorld(),
+      onReturnToWorld: () => this.returnToWorld(),
     });
 
     const q = <T extends HTMLElement>(sel: string): T => {
@@ -236,6 +236,17 @@ export class Hud {
       this.dialogAccept.hidden = false;
       this.dialogClose.focus({ preventScroll: true });
     }
+  }
+
+  /**
+   * Gemeinsame Rückkehr nach Abschluss („Weiterspielen“) und Abbruch (T156). Das Overlay hat sich bereits geschlossen und
+   * den Missionszustand auf idle gesetzt. Einmalig: ein doppelter Rückruf oder ein veralteter Aufruf bei laufender Welt ist
+   * wirkungslos. Pause, Eingabesperre (setzt alle Eingaben zurück) und Inert werden über denselben Pfad wie beim
+   * Schließen anderer Overlays freigegeben; Position und Spielobjekte bleiben unberührt.
+   */
+  private returnToWorld(): void {
+    if (!this.paused || this.missionOverlay.isOpen || this.missions.state.status !== 'idle') return;
+    this.closeOverlay();
   }
 
   /** Aufgabenoverlay geöffnet (Spielwelt pausiert, Eingabe gesperrt). */

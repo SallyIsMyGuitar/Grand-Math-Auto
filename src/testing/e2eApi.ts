@@ -33,7 +33,7 @@ export interface E2eSnapshot {
   /** Extremwerte der Fahrzeugmittelpunkte (alle Fahrzeuge) über alle Schritte seit resetStats(). */
   extremes: { minX: number; maxX: number; minY: number; maxY: number };
   /** Missionszustand (Besitzer: MissionController) und Aufgabenoverlay (Zahl der Overlays im DOM). */
-  mission: { status: string; missionId: string | null; taskCount: number; overlayOpen: boolean; overlayCount: number };
+  mission: { seed: string | null; status: string; missionId: string | null; taskCount: number; overlayOpen: boolean; overlayCount: number };
   /** Kameraposition (Scroll in Weltpixeln). */
   camera: { x: number; y: number };
   /** Kartengröße und Randdicke zum Prüfen von Randkontakten. */
@@ -41,6 +41,7 @@ export interface E2eSnapshot {
 }
 
 let pauseChanges = 0;
+let lastSeed: string | null = null;
 
 export type StepSnapshot = Pick<E2eSnapshot, 'mode' | 'activeVehicleId' | 'vehicles'>;
 
@@ -87,6 +88,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
 
   const stats = new StepStats();
   stats.attach(initial);
+  initial.missions.onAccepted((e) => (lastSeed = e.seed));
 
   const cur = (): AppInstance => {
     if (!app) throw new Error('Keine laufende Spielinstanz');
@@ -123,6 +125,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         obstacleContacts: stats.contacts,
         extremes: { ...stats.extremes },
         mission: {
+          seed: lastSeed,
           status: missions.state.status,
           missionId: missions.state.status === 'idle' ? null : missions.state.mission.missionId,
           taskCount: missions.state.status === 'idle' ? 0 : missions.state.mission.tasks.length,
@@ -166,6 +169,8 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       app = create();
       stats.reset();
       stats.attach(app);
+      lastSeed = null;
+      app.missions.onAccepted((e) => (lastSeed = e.seed));
     },
     isRunning: (): boolean => app !== null,
   };

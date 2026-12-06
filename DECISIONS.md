@@ -470,3 +470,12 @@ T151–T155 sind **Vorschläge der Umsetzung**, noch nicht bestätigt. Implement
 | T153 | **Eingabe-Reset über `InputState.setLocked(true)`** beim Öffnen (vorhandener einziger Reset-Pfad) statt Listener-Abhängigkeit. | Schützt auch vor früheren Capture-Listenern; unabhängig vom Fokus. | `src/ui/hud.ts` |
 | T154 | **Fehler beim Öffnen:** Overlay schließen, Mission über `abandonMission` verwerfen, Dialog mit Meldung erneut zeigen; Pause bleibt. Generierungsfehler bleiben im Dialog. | Kein unbedienbarer Zustand, keine freigegebene Eingabe. | `src/ui/hud.ts` |
 | T155 | **Vorläufige Freigabe bei Abbruch/Rückkehr:** `onAbandoned`/`onReturnToWorld` rufen `closeOverlay()` (Pause/Sperre frei). Kein weiterer Produktionsablauf; Rückmeldung, Fokus- und Positionsdetails bleiben Paket C. | Sonst bliebe die Welt nach einem Abbruch dauerhaft eingefroren. | `src/ui/hud.ts` |
+
+## Phase 2 – P2.3.3-C / Abschluss, Abbruch, Rückkehr (07.12.2026; Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel)
+T156–T158 sind **Vorschläge der Umsetzung**, noch nicht bestätigt. Implementierter Zwischenstand, nicht freigegeben.
+
+| ID | Entscheidung | Begründung | Dateien |
+|---|---|---|---|
+| T156 | **Eine gemeinsame Rückkehr** `Hud.returnToWorld()` für „Weiterspielen“ und Abbruch (Ablösung der vorläufigen Verdrahtung T155). Einmalig durch Bedingung (Pause an, Overlay zu, Mission `idle`). | Beide Wege sind nach dem Overlay identisch; keine Zustandsmaschine nötig. | `src/ui/hud.ts` |
+| T157 | **Kein neuer Reset-Code:** `setLocked(false)` setzt alle Eingaben zurück; gehaltene Tasten wirken nicht, Autorepeat wird ignoriert (`repeat`), neue Eingaben funktionieren sofort. | Vorhandener einziger Reset-Pfad. | – |
+| T158 | **Testschnittstelle:** `snapshot().mission.seed` (nur E2E-Build), Aufgaben werden in den Tests über den Seed mit dem realen Missionskern reproduziert und tatsächlich gelöst. | Keine Umgehung der Mathematik. | `src/testing/e2eApi.ts` |

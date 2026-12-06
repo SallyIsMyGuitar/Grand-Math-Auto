@@ -388,3 +388,8 @@ Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Implementierter Zwischenstan
 - Annahme einer Mission öffnet das Aufgabenoverlay (Lehrkraft und Terminal) mit der Missionsdefinition und den fünf vorab erzeugten Aufgaben; der Anbieterdialog wird ersetzt, die Spielwelt bleibt durchgehend pausiert, Eingaben werden zurückgesetzt und gesperrt (T151–T155).
 - Nur E2E-Build: `snapshot().mission`, `failGeneration()`. Neue Browsertests `mission-overlay.spec.ts`, `mission-touch.spec.ts`.
 - Noch nicht enthalten: vollständige Abschluss-/Abbruch-/Rückkehrintegration (Paket C).
+
+## Unveröffentlicht – P2.3.3-C: Missionsabschluss, Abbruch und Rückkehr (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand, nicht freigegeben.**
+- Beide Missionen sind vollständig spielbar, abschließbar (Statistik aus `missionStatistics`), abbrechbar (Sicherheitsabfrage) und unbegrenzt wiederholbar (neuer Seed je Annahme). Gemeinsame, einmalige Rückkehr in die Spielwelt (T156–T158); keine Änderung an Missionskern, Generatoren, Steuerung, Fahrphysik.
+- Neue Browsertests `mission-lifecycle.spec.ts` und ein Touchtest.

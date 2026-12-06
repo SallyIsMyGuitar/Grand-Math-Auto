@@ -448,3 +448,11 @@ Ausgangscommit `98b6c81`. Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Im
 |---|---|---|
 | B | Overlay nach Annahme öffnen, durchgehende Pause, Eingabe-Reset, Fehlerbehandlung beim Öffnen | umgesetzt |
 | C | Abschluss, Abbruch, Rückkehr (Rückmeldung, Fokus, Position) vollständig | offen |
+
+### P2.3.3-C – Missionsabschluss, Abbruch, Rückkehr (07.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `1b349b5`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand; nicht gemergt, nicht deployed, keine unabhängige Prüfung, nicht freigegeben.** T156–T158 Umsetzungsvorschläge.
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| C | Abschluss, Abbruch, gemeinsame Rückkehr, Eingabe-Reset, Wiederholbarkeit, Tests | umgesetzt |
+| D | offen; Hinweise: siehe Vormerkung bei P2.3.3-A; Review von P2.3.3 A–C; physischer iPad-Test; Fokusziel nach Rückkehr (aktuell zuvor fokussiertes Element bzw. kein Fokus) | offen |
