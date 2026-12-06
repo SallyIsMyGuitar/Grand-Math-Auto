@@ -88,6 +88,7 @@ export class TaskOverlay {
   private helpButton!: HTMLButtonElement;
   private nextButton!: HTMLButtonElement;
   private feedbackEl!: HTMLElement;
+  private continueButton: HTMLButtonElement | null = null;
   private helpEl!: HTMLElement;
   /** Hilfestufe, die zuletzt dargestellt wurde (neue Stufen werden in den sichtbaren Bereich gescrollt). */
   private shownHelp = 0;
@@ -245,6 +246,7 @@ export class TaskOverlay {
     this.lastSubmitted = null;
     this.feedback = null;
     this.meta = answerMeta(task);
+    this.continueButton = null;
     this.fields = {};
     this.keys = [];
     this.choiceButtons = [];
@@ -273,10 +275,14 @@ export class TaskOverlay {
       renderFigureInto(figure, task.figure);
       this.left.append(figure);
     }
-    if (task.answerType !== 'single_choice') this.left.append(this.buildAnswerArea(task));
+    // Antwortfeld und Rückmeldung stehen in einem unten haftenden Bereich („dock“) und bleiben auch bei langen Aufgaben
+    // sichtbar; Hinweise und Musterlösung erscheinen darüber im scrollbaren Teil.
     this.feedbackEl = el('div', { class: 'gma-ov-feedback', attrs: { role: 'status', 'aria-live': 'polite', 'data-ov': 'feedback' } });
     this.helpEl = el('div', { class: 'gma-ov-help', attrs: { 'data-ov': 'help' } });
-    this.left.append(this.feedbackEl, this.helpEl);
+    const dock = el('div', { class: 'gma-ov-dock', attrs: { 'data-ov': 'dock' } });
+    if (task.answerType !== 'single_choice') dock.append(this.buildAnswerArea(task));
+    dock.append(this.feedbackEl);
+    this.left.append(this.helpEl, dock);
     this.left.scrollTop = 0;
     this.shownHelp = 0;
     this.body.setAttribute('data-answer', task.answerType);
@@ -411,8 +417,11 @@ export class TaskOverlay {
 
   private moveChoice(delta: number): void {
     const ids = this.choiceButtons.map((b) => b.dataset['choiceId'] as string);
-    const current = this.input.choice === null ? -1 : ids.indexOf(this.input.choice);
-    const next = (current + delta + ids.length) % ids.length;
+    // Ausgangspunkt wie bei einer Radio-Gruppe: die fokussierte Option, sonst die ausgewählte, sonst Gruppenrand.
+    const focused = this.choiceButtons.findIndex((b) => b === document.activeElement);
+    const selected = this.input.choice === null ? -1 : ids.indexOf(this.input.choice);
+    const current = focused >= 0 ? focused : selected;
+    const next = current < 0 ? (delta > 0 ? 0 : ids.length - 1) : (current + delta + ids.length) % ids.length;
     this.selectChoice(ids[next] as string);
     this.choiceButtons[next]?.focus();
   }
@@ -630,6 +639,7 @@ export class TaskOverlay {
         done,
       ),
     );
+    this.continueButton = done;
     done.focus({ preventScroll: true });
   }
 
@@ -684,9 +694,14 @@ export class TaskOverlay {
     if (!this.root) return;
     let first: HTMLElement | undefined;
     if (this.confirmOpen) first = this.confirmStay;
-    else if (this.fields.text ?? this.fields[this.input.active]) first = this.fields.text ?? this.fields[this.input.active];
-    else first = this.choiceButtons.find((b) => b.tabIndex === 0) ?? focusableIn(this.right)[0] ?? this.left;
-    first?.focus({ preventScroll: true });
+    else if (this.state.status === 'completed') first = this.continueButton ?? undefined;
+    else {
+      // Nur Elemente der aktuellen Aufgabenansicht (verbunden und fokussierbar), nie Referenzen entfernter Ansichten.
+      const field = this.fields.text ?? this.fields[this.input.active];
+      first = field?.isConnected ? field : (this.choiceButtons.find((b) => b.isConnected && b.tabIndex === 0) ?? focusableIn(this.right)[0] ?? this.left);
+    }
+    if (first?.isConnected) first.focus({ preventScroll: true });
+    else this.root.focus({ preventScroll: true });
   }
 
   private onKeyUp(e: KeyboardEvent): void {
@@ -697,6 +712,12 @@ export class TaskOverlay {
     // Keine Taste erreicht die Spielsteuerung, solange das Overlay offen ist.
     e.stopPropagation();
     if (!this.root) return;
+    // Enter-Autorepeat zentral: Eine gehaltene Taste löst nie eine weitere Aktion aus – weder zustandsabhängig noch über die
+    // native Aktivierung der gerade fokussierten Schaltfläche (Fokus kann sich während des Haltens ändern).
+    if (e.key === 'Enter' && e.repeat) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Tab') {
       this.trapTab(e);
       return;
@@ -713,18 +734,14 @@ export class TaskOverlay {
     if (this.state.status === 'completed') {
       if (e.key === 'Enter' && !(e.target instanceof Element && e.target.closest('button[data-native]'))) {
         e.preventDefault();
-        if (!e.repeat) this.primaryAction();
+        this.primaryAction();
       }
       return;
     }
     const target = e.target instanceof Element ? e.target : null;
     const onNativeButton = target?.closest('button[data-native]') != null;
     if (e.key === 'Enter') {
-      // Gehaltene Enter-Taste löst nie mehrfach aus. Auf Aktionsschaltflächen gilt deren eigene (einmalige) Aktivierung.
-      if (e.repeat) {
-        e.preventDefault();
-        return;
-      }
+      // Auf Aktionsschaltflächen gilt deren eigene (einmalige) Aktivierung.
       if (!onNativeButton) {
         e.preventDefault();
         this.primaryAction();

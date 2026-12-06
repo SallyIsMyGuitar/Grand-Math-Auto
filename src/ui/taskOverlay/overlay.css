@@ -390,6 +390,27 @@
   border-radius: 2px;
 }
 
+/* Antwortfeld und Rückmeldung haften am unteren Rand der Aufgabenspalte (P2.3.2.1, K05) */
+.gma-ov-left {
+  padding-bottom: 0;
+}
+
+.gma-ov-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-bottom: 12px;
+  background: var(--ov-paper);
+}
+
+.gma-ov-dock:has(.gma-ov-answer, .gma-ov-feedback:not(:empty)) {
+  border-top: 2px solid #d8d4c6;
+}
+
+.gma-ov-help {
+  margin-bottom: 8px;
+}
+
 /* Rückmeldung */
 .gma-ov-feedback {
   margin: 8px 0;
