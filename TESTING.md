@@ -1,5 +1,5 @@
 # Teststrategie und Qualitätsstandards
-Status: Testplan; Stand P2.1 siehe Abschnitt „Phase 2“; für den technischen Prototyp (Phase 1) sind Unit- und Chromium-Browser-Tests umgesetzt und ausgeführt (siehe unten). Mathematiktests existieren noch nicht.
+Status: Testplan. Die Abschnitte zu den Phasen und Teilaufgaben beschreiben den historischen Prüfstand zum jeweiligen Zeitpunkt; dementsprechend sind auch einige Zeitaussagen (z. B. „steht aus“) historisch zu lesen. Aktueller Stand (07.12.2026, vom Game Director bestätigt): P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt (PR #4 bis PR #10) und deployed (DECISIONS.md D24); O14 und die amtlichen PDF-Sichtprüfungen bleiben offen.
 
 ## Ebenen
 - Unit (Vitest): Generatoren, Antwortvalidierung, XP/Rang, Fortschritt, Missionszustände, Speicherprüfung und Migration.
@@ -499,7 +499,7 @@ Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.
 
 **Nicht ausgeführt (historischer Stand; O15 inzwischen abgeschlossen, siehe DECISIONS.md):** Browser-Sichtprüfung der Graphen (Chromium startet in dieser Umgebung nicht: `libglib-2.0.so.0` fehlt, `playwright install-deps` benötigt Root-Rechte). Die Vorschauseite und das Prüfskript liegen bereit; die geometrische Beschriftungsprüfung erfolgt ersatzweise rechnerisch für alle Instanzen. Keine Spiel-E2E-Tests (unverändert nicht betroffen), keine erneute Prüfung der Geometrie und Algebra.
 
-## Phase 2 – P2.2.5 Teil B: Prozentrechnung (07.12.2026)
+## Phase 2 – P2.2.5 Teil B: Prozentrechnung (06.12.2026; Datumsbereinigung, siehe CHANGELOG.md 0.8.0-prototype)
 Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2. Branch `vibe/p2-2-5-proportionalitaet-25f40c`, Version **0.8.0-prototype**. Chromium nicht lauffähig (siehe unten, O16).
 
 | Prüfung | Befehl | Ergebnis |

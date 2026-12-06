@@ -1,5 +1,5 @@
 # Grundwissenskatalog
-**Status: offen; Strukturvorlage, kein vollständiger fachlich geprüfter Katalog.**
+**Status: offen; Strukturvorlage, kein vollständiger fachlich geprüfter Katalog.** Die Spaltenangaben je Zeile beschreiben den historischen Stand zum Zeitpunkt der jeweiligen Umsetzung; P2.2.1 bis P2.2.5 sind inzwischen abgeschlossen, gemergt und deployed – vom Game Director bestätigt (DECISIONS.md D24). Der Quellenabgleich O14 (Geometrie) bleibt offen.
 
 Verbindlicher Umfang: offizielles Grundwissen 5–9 der bayerischen Realschule. 5/6 gemeinsam; 7–9 gemeinsame und profilspezifische Inhalte I sowie II/III. Alle Inhalte sollen in der ersten vollständigen Version abgedeckt sein. Quellen siehe CURRICULUM_SOURCES.md.
 
@@ -54,7 +54,7 @@ Thema **RS-M6-LB6 „Direkte Proportionalität“**, Jahrgangsstufe 6, Profil �
 
 Abgrenzung (Teil A): keine Prozentrechnung (Teil B), keine indirekte Proportionalität als Aufgabentyp (nur als begründetes Gegenbeispiel), keine Zinsrechnung, keine mehrstufigen prozentualen Veränderungen, keine Rundung, keine formalen Bruchgleichungsumformungen.
 
-## Umsetzung P2.2.5 Teil B – Prozentrechnung (07.12.2026)
+## Umsetzung P2.2.5 Teil B – Prozentrechnung (06.12.2026; Datumsbereinigung, siehe CHANGELOG.md 0.8.0-prototype)
 M06-PROP-03 setzt die vierte Kompetenzerwartung des Lernbereichs 6 um (GI 6, S. 22–24: Prozentbegriff, GW/PW/p, Prozentwert-, Prozentsatz- und Grundwertberechnung mit Verhältnisgleichung und Dreisatz). Alle drei Grundaufgaben kommen in mehreren Stufen vor: Stufe 1 einfache Prozentsätze (10 %, 20 %, 25 %, 50 %, 75 %), Erkennen der drei Grundgrößen, einfache Berechnungen; Stufe 2 allgemeinere Prozentsätze, alle drei Grundaufgaben mit Dezimalkomma, Ablesen am Prozentstreifen; Stufe 3 einstufige Rabatte und Preissteigerungen, Sportstatistik, Anteile von Personengruppen, Füllstände mit Einheitenumrechnung.
 
 Mit P2.2.5 Teil B sind **25 Generatorfamilien** implementiert (5 P2.2.1, 5 P2.2.2, 9 P2.2.3, 3 P2.2.4, 3 P2.2.5) und **75 000 Generatorinstanzen** geprüft. Abgrenzung: keine Zinsrechnung, keine mehrstufigen prozentualen Veränderungen (Rabatt auf Rabatt), keine Rückwärtsrechnung mit verändertem Grundwert, keine Rundung, keine Inhalte späterer Jahrgangsstufen. Die vollständige Quellen-/Themenmatrix (EDU-02) bleibt offen.

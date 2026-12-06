@@ -1,6 +1,8 @@
 # Technische Architektur
 Status: Konzeptbaseline; Modulnamen und Schnittstellen sind Umsetzungsvorschläge.
 
+Hinweis: Die Abschnitte „Stand …“ beschreiben den historischen Entwicklungsstand zum jeweils angegebenen Zeitpunkt und bleiben unverändert erhalten. Aktueller Stand (07.12.2026, vom Game Director bestätigt): P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt (PR #4 bis PR #10) und deployed. Die Module `missions`, `progress`, `persistence`, `audio` und `content` (eigenständiges Modul) sind weiterhin nicht angelegt. P2.3 – Missionssystem (GAME-04) befindet sich in der Konzeption; für die erste spielbare Missionsintegration ist Variante B bestätigt (Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben; DECISIONS.md D24). P2.5 – Spielstandssystem ist zurückgestellt, bis das Spiel in Grundzügen funktioniert; der neue Umsetzungszeitpunkt bleibt offen (D24).
+
 ## Stack
 Phaser, TypeScript (strict), Vite, HTML/CSS, KaTeX, SVG, JSON, Vitest, Playwright, GitHub Actions/Pages. Versionen beim Setup auf Kompatibilität prüfen und per Lockfile festschreiben. Keine serverseitige Logik, Datenbank oder Laufzeit-KI. Assets lokal mit dem Build ausliefern; keine externen CDN-Abhängigkeiten zur Laufzeit.
 
@@ -113,7 +115,7 @@ Zwei Familien (M06-PROP-01/02, Thema `RS-M6-LB6`, Jahrgangsstufe 6, Profil „al
 - **SVG-Renderer minimal erweitert** (`src/geometry/svgRenderer.ts`, Funktion `renderZuordnungsgraph`): Achsenkreuz mit Pfeilspitzen, mathematisch geteilten Achsen (jeder Teilstrich trägt seinen echten Wert), Ursprung O, optionalem Hilfsgitter, Teilgraphen mit unterschiedlichen Strichmustern und Kennungen A–D. Gesuchte Stellen erscheinen als Fragezeichen mit gestrichelter senkrechter Hilfslinie; der gesuchte y-Wert steht nirgends im Bild. Beschriftungen werden kollisionsfrei platziert und in `RenderErgebnis.beschriftungen` zurückgegeben. Keine neue Bibliothek, keine allgemeine Funktionsplotter-Engine.
 - **Unverändert:** bestehende Abbildungsarten (`teilflaechen-raster`, `tabelle`, `ebene-figur`, `schraegbild`), Geometrie-Renderer, Algebra-Generatoren und alle bisherigen Fingerprints (330 Stichproben gegen den Stand von `main` geprüft). Die Abbildungen sind nicht in das Spiel eingebunden und nicht Teil des Produktionsbuilds (Build-Trennung unverändert; `npm run build` prüft weiterhin, dass `dist` keine Testschnittstelle enthält).
 
-## Stand Phase 2.2 – P2.2.5 Teil B Prozentrechnung (07.12.2026, 0.8.0-prototype)
+## Stand Phase 2.2 – P2.2.5 Teil B Prozentrechnung (06.12.2026, 0.8.0-prototype) (historischer Stand; Datumsbereinigung: Commit a050ce0 vom 06.12.2026, Merge PR #9 am 06.12.2026)
 Dritte Familie des Lernbereichs 6 (M06-PROP-03, Thema `RS-M6-LB6`, Jahrgangsstufe 6, Profil „alle“, ohne Taschenrechner). Teil A (M06-PROP-01/02) bleibt unverändert; die Fingerprints der Teil-A-Beispiele im Abnahmebericht sind identisch.
 
 - **Neue Abbildungsart `prozentstreifen`** in `TaskFigure` (`src/math/types.ts`): Abschnitte mit exaktem Anteil (`Rational`), sichtbarer Beschriftung und der Markierung `gesucht`; Gesamtbeschriftung („100 % ≙ 240,00 €“ bzw. „100 % ≙ ?“) und die Darstellung `massstaeblich` oder `schematisch`. Der Gesamtstreifen entspricht immer 100 %; die Summe der Anteile ist exakt 1. Vollständig aus den Aufgabenparametern abgeleitet, JSON-kompatibel, ohne Renderer-Logik.
