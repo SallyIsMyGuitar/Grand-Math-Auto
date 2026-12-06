@@ -40,6 +40,9 @@ Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umge
 - P2.2.5.3 (0.8.3-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung): letzte Restkorrekturen K05b (symmetrische Gleichungsoptionen) und K09 (ROADMAP-Status) nach Review 6210144087 auf PR #9. Unabhängige Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
 - P2.2.5.1 (0.8.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Korrekturen K01–K09 nach Review 6209480030 auf PR #9, Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Unabhängige Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
 
+## Tatsächlich eingesetztes Entwicklermodell für P2.2.6
+- P2.2.6 (0.8.3-prototype unverändert): GLM 5.3 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch): reine Infrastrukturwartung der GitHub Actions (Node.js 24 statt 20), Dependabot für `github-actions`, Dokumentation. Kein Spielcode, keine npm-Abhängigkeit, keine Versionsanhebung. Der Pages-Workflow ist erst nach dem Merge unter regulären Bedingungen prüfbar; P2.2.1–P2.2.5 bleiben abgeschlossen, O14 bleibt offen.
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 

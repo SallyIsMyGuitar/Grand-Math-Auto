@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.3-prototype – Infrastrukturwartung P2.2.6: GitHub Actions auf Node.js 24 (06.12.2026)
+GLM 5.3 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `vibe/p2-2-6-github-actions-25cdf8`. **Reine Infrastrukturwartung: keine Versionsanhebung, kein Spielcode, keine npm-Abhängigkeit, keine Änderung an Jobs, Auslösern, Rechten oder Gate-Logik.**
+- Alle Actions auf stabile Versionen mit Node.js-24-Laufzeit angehoben, weiterhin mit vollständigem Commit-SHA und Versionskommentar gepinnt: checkout v4.4.0 → **v7.0.1** (`3d3c42e5aac5ba805825da76410c181273ba90b1`), setup-node v4.4.0 → **v7.2.0** (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`), upload-artifact v4.6.2 → **v7.0.2** (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`), upload-pages-artifact v3.0.1 → **v5.0.0** (`fc324d3547104276b827a68afc52ff2a11cc49c9`), deploy-pages v4.0.5 → **v5.0.1** (`368f82528645a54fb793d4d04e342629a3f51346`).
+- Transitive Abhängigkeit berücksichtigt: upload-pages-artifact v5.0.0 pinnt intern `actions/upload-artifact` v7.0.0 (`bbbca2ddaa5d8feaa63e36b76fdaad77386f024f`, Node 24) statt v4.6.2 (Node 20).
+- Neu `.github/dependabot.yml`: nur Paketökosystem `github-actions`, wöchentlich montags, Zeitzone Europe/Berlin, höchstens fünf offene Update-PRs; kein Auto-Merge, keine automatische Freigabe, keine npm-Updates.
+- Keine Unterdrückung der Warnungen per Umgebungsvariable. Unverändert: fünf CI-Pflichtjobs und Namen, CI-Auslöser, manuelles Pages-Deployment, Gate für exakt `github.sha`, `permissions`, Produktions-Build/Build-Trennung, Node-Version des Projekts (`.nvmrc` = 22), Playwright-Konfiguration, npm-Abhängigkeiten.
+- Dokumentation: TESTING.md „GitHub Actions – Versionsstand (P2.2.6)“ (alte/neue Version, SHA, Laufzeit, transitive Abhängigkeiten, Quelle je Action), DECISIONS.md T114–T116, TASKS.md P2.2.6, AGENTS.md.
+- **Offen:** Der Pages-Workflow (`workflow_dispatch`, nur `refs/heads/main`) ist noch nicht mit den neuen Versionen gelaufen; nach dem Merge zu beobachten. P2.2.1–P2.2.5 bleiben abgeschlossen, O14 bleibt offen.
+
 ## 0.8.3-prototype – 2026-12-06 – P2.2.5.3: Letzte Restkorrekturen (K05b, K09 nach Review 6210144087, PR #9)
 Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** Alle übrigen Befunde waren bestanden.
 - **K05b** Verhältnisgleichungsauswahl symmetrisch neu konstruiert (`prop02.ts`): vier Optionen `a : b = c : x`, je Position zwei verschiedene Zahlen je genau zweimal (a ∈ {n1, a'}, b ∈ {g1, b'}, c ∈ {n2, c'}; Optionen (n1,g1,n2), (n1,b',c'), (a',g1,c'), (a',b',n2)). Keine Sonderzahl, vier verschiedene Lösungswerte, alle sechs Zahlen verschieden. Auswahl aus endlichen, zwischengespeicherten Kandidatenlisten; Zielrang des richtigen Lösungswerts zufällig vorgegeben (Verteilung Rang 0–3: 77/91/72/101 von 341). Keine Zufallsschleife.

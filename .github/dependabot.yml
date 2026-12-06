@@ -1,0 +1,13 @@
+version: 2
+
+# Nur GitHub Actions. Die Actions sind auf Commit-SHAs gepinnt (DECISIONS.md T114); Dependabot hält diese Pins
+# wöchentlich nach. Kein Auto-Merge, keine automatische Freigabe, keine npm-Updates (Pakete bleiben exakt gepinnt
+# und werden bewusst von Hand gepflegt).
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
