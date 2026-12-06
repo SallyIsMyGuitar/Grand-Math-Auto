@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.1-C: Antwortverarbeitung und Statistik (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
+- `src/missions/state.ts`: `submitAnswer` (Bewertung ausschließlich über die vorhandene Validierung; Zähler für Fehlversuche und Formkorrekturen; ungültige Eingaben ohne Wirkung; nur aktuelle offene Aufgabe in aktiver Mission) und `missionStatistics` (abgeleitet, überschneidungsfrei).
+- T121–T123 bestätigt; T124–T126 neu. 12 neue Testfälle (673 → 685 Unit-Tests).
+
 ## Unveröffentlicht – P2.3.1-B: Aufgabenauswahl und Generierung (06.12.2026, 0.8.3-prototype unverändert)
 Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
 - Neu `src/missions/generation.ts`: `generateMissionTasks(definition, missionSeed)` erzeugt alle fünf Aufgaben vor Missionsbeginn (Stufe 1, Familienauswahl nach geringster Nutzung, Seed `<Missionsseed>#<Missions-ID>#<Position>#<Versuch>`, Fingerprint-Deduplizierung mit höchstens 20 Versuchen je Aufgabe, `MissionGenerationError` statt Teilfolge).

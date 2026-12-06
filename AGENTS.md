@@ -51,7 +51,8 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 
 ## Tatsächlich eingesetzte Entwicklermodelle für P2.3
 - P2.3.1-A (Missionsdaten und Zustandsmodell): Claude Opus 5.5, Claude Code, Denkaufwand Hoch.
-- P2.3.1-B (Aufgabenauswahl und Generierung): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung); der Denkaufwand ist in der Sitzung nicht ausgewiesen. Review und Abnahme stehen aus.
+- P2.3.1-B (Aufgabenauswahl und Generierung): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung), Denkaufwand Mittel. Review und Abnahme stehen aus.
+- P2.3.1-C (Antwortverarbeitung und Statistik): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Review und Abnahme stehen aus.
 
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.

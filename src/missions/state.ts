@@ -5,7 +5,8 @@
 // active → idle (abandonMission, ohne Strafe), completed → idle (returnToWorld).
 
 import type { MathTask } from '../math/types';
-import type { ActiveMission, MissionDefinition, MissionState, TaskProgress } from './types';
+import { validateAnswer, validateChoiceAnswer, type ValidationResult } from '../math/validation';
+import type { ActiveMission, MissionDefinition, MissionState, MissionStatistics, TaskProgress } from './types';
 
 export const IDLE: MissionState = { status: 'idle' };
 
@@ -93,4 +94,75 @@ export function returnToWorld(state: MissionState): MissionState {
     throw transitionError('zurückkehren', state);
   }
   return IDLE;
+}
+
+/**
+ * Verarbeitet eine Antwort auf die aktuelle Aufgabe der aktiven Mission (keine automatische Navigation).
+ * `input` ist die Texteingabe (number/fraction) bzw. die Antwort-ID (single_choice). Bewertet wird
+ * ausschließlich mit den Validierungsfunktionen der Mathematik-Engine:
+ * - correct → Aufgabe `solved`;
+ * - incorrect → fachlicher Fehlversuch; needs_form → Formkorrektur; invalid_input → nichts gezählt (Aufgabe bleibt offen).
+ * Nur für die aktuell offene Aufgabe; sonst Fehler wie bei den übrigen Übergängen (u. a. bei wiederholter Übermittlung nach `correct`).
+ */
+export function submitAnswer(
+  state: MissionState,
+  input: string,
+): { state: MissionState; validation: ValidationResult } {
+  if (state.status !== 'active') {
+    throw transitionError('antworten', state);
+  }
+  const { mission } = state;
+  const current = mission.tasks[mission.currentIndex];
+  if (current === undefined || current.progress.result !== 'open') {
+    throw new Error('Antwort nur für die aktuell offene Aufgabe zulässig');
+  }
+  const task = current.task;
+  let validation: ValidationResult;
+  if (task.answerType === 'single_choice') {
+    if (task.expectedChoiceId === null) {
+      throw new Error('Single-Choice-Aufgabe ohne richtige Antwort-ID');
+    }
+    validation = validateChoiceAnswer(input, task.choices ?? [], task.expectedChoiceId);
+  } else {
+    validation = validateAnswer(input, task.answerType, task.expected, task.requiredForm, task.targetDenominator);
+  }
+
+  const p = current.progress;
+  const progress: TaskProgress =
+    validation.state === 'correct'
+      ? { ...p, result: 'solved' }
+      : validation.state === 'incorrect'
+        ? { ...p, incorrectAttempts: p.incorrectAttempts + 1 }
+        : validation.state === 'needs_form'
+          ? { ...p, needsFormAttempts: p.needsFormAttempts + 1 }
+          : p;
+  const tasks = mission.tasks.map((t, i) => (i === mission.currentIndex ? { ...t, progress } : t));
+  return { state: { status: 'active', mission: { ...mission, tasks } }, validation };
+}
+
+/**
+ * Leitet die Bearbeitungsstatistik aus dem Bearbeitungszustand ab (nichts wird gespeichert).
+ * Die Kategorien selbstständig / mit Hilfe / mit Musterlösung überschneiden sich nicht;
+ * `solvedFirstAttempt` ist eine Teilmenge von `solvedIndependently`. Offene und (ohne Musterlösung)
+ * übersprungene Aufgaben zählen in keiner Kategorie.
+ */
+export function missionStatistics(mission: ActiveMission): MissionStatistics {
+  let solvedIndependently = 0;
+  let solvedFirstAttempt = 0;
+  let solvedWithHints = 0;
+  let workedWithSolution = 0;
+  for (const { progress: p } of mission.tasks) {
+    if (p.result === 'open') continue;
+    if (p.help === 3) {
+      workedWithSolution++;
+    } else if (p.result === 'solved') {
+      if (p.help === 0) {
+        solvedIndependently++;
+        if (p.incorrectAttempts === 0 && p.needsFormAttempts === 0) solvedFirstAttempt++;
+      } else {
+        solvedWithHints++;
+      }
+    }
+  }
+  return { taskCount: mission.tasks.length, solvedIndependently, solvedFirstAttempt, solvedWithHints, workedWithSolution };
 }

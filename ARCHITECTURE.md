@@ -133,3 +133,5 @@ Neues Modul `src/missions/` (Branch `feature/p2-3-missions`, nicht gemergt; Phas
 Alle Daten sind JSON-kompatibel; es gibt keine Speicherung (Neuladen verwirft die Mission). Aufgabenerzeugung, Antwortverarbeitung, Hilfe/Skip, Statistikberechnung und UI folgen in den Schritten B–E (Entscheidungen T117–T120).
 
 **P2.3.1-B:** `src/missions/generation.ts` – `generateMissionTasks(definition, missionSeed)` erzeugt die vollständige Aufgabenfolge (reine Funktion über `generateTask`, Missionsseed vom Aufrufer; Fehler als `MissionGenerationError`, nie eine Teilfolge). Die Folge erfüllt `checkTaskSequence` und damit `acceptMission`. Aufgaben werden ausschließlich in fester Reihenfolge bearbeitet (O17, entschieden). Entscheidungen T121–T123.
+
+**P2.3.1-C:** `src/missions/state.ts` – `submitAnswer(state, input)` verarbeitet eine Antwort auf die aktuelle offene Aufgabe (Validierung nur über `src/math/validation.ts`) und liefert neuen Zustand plus `ValidationResult`; `missionStatistics(mission)` leitet `MissionStatistics` aus den Bearbeitungszuständen ab. Beide sind reine Funktionen; kein automatischer Aufgabenwechsel. Entscheidungen T124–T126.

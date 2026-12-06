@@ -387,7 +387,7 @@ T117–T120 sind vom Game Director bestätigt (P2.3.1-B-Auftrag).
 
 O17 (P2.3.1-A) – **entschieden (Game Director):** Aufgaben werden ausschließlich in fester Reihenfolge bearbeitet; kein Zurückspringen, keine freie Aufgabennavigation (`ActiveMission.currentIndex` läuft nur vorwärts). Weiterhin offen: Ablösung der `OfferPreview` (`angebot-lehrkraft-01`, `angebot-terminal-01`) durch die Missions-IDs bei der Spielintegration.
 
-## Phase 2 – P2.3.1-B / Aufgabenauswahl und Generierung (06.12.2026; vom Game Director zu bestätigen)
+## Phase 2 – P2.3.1-B / Aufgabenauswahl und Generierung (06.12.2026; T121–T123 vom Game Director bestätigt)
 Grundlage: `849ce35`. Nur Auswahl und Erzeugung der fünf Aufgaben je Mission; keine Antwortverarbeitung, keine UI, keine Persistenz, keine Versionsanhebung.
 
 | ID | Entscheidung | Begründung | Dateien |
@@ -395,3 +395,12 @@ Grundlage: `849ce35`. Nur Auswahl und Erzeugung der fünf Aufgaben je Mission; k
 | T121 | **Familienauswahl:** je Aufgabe zufällig unter den Familien mit der geringsten bisherigen Nutzung (Seed `<Missionsseed>#<Missions-ID>\|familie`). Terminal: Ziehung ohne Zurücklegen, fünf verschiedene Familien aus 25. Lehrkraft: ausgeglichene, zufällig geordnete 3:2-Folge; beide Familien kommen immer vor. | Eine Regel für beide Missionen; keine zusätzliche Konfiguration. | src/missions/generation.ts |
 | T122 | **Aufgabenseed `<Missionsseed>#<Missions-ID>#<Position>#<Versuch>`; Deduplizierung über `MathTask.fingerprint`.** Bei Kollision wird mit dem nächsten Versuch neu erzeugt, höchstens `MAX_ATTEMPTS_PER_TASK` = 20 Versuche je Aufgabe. | Deterministisch bei gleichem Missionsseed, neue Folge bei neuem Seed, keine Endlosschleife. | src/missions/generation.ts |
 | T123 | **Fehlerbehandlung:** `generateMissionTasks` wirft `MissionGenerationError` (`invalid_definition`, `space_exhausted`, `generator_failed`, `invalid_sequence`) und liefert nie eine Teilfolge; die fertige Folge wird mit `checkTaskSequence` geprüft. Generatorfehler werden nicht wiederholt. Der Missionsseed wird vom Aufrufer geliefert (Seed-Vergabe bei Annahme folgt mit der Spielintegration). | Keine unvollständige Mission. | src/missions/generation.ts |
+
+## Phase 2 – P2.3.1-C / Antwortverarbeitung und Statistik (06.12.2026; vom Game Director zu bestätigen)
+Grundlage: `5744964`. Keine Änderung an Generierung, Generatoren oder Validierungsregeln.
+
+| ID | Entscheidung | Begründung | Dateien |
+|---|---|---|---|
+| T124 | **`submitAnswer(state, input)` ist eine reine Zustandsfunktion** und bewertet nur über `validateAnswer` (number/fraction) bzw. `validateChoiceAnswer` (single_choice, Eingabe = Antwort-ID). `correct` → `solved`; `incorrect` → +1 Fehlversuch; `needs_form` → +1 Formkorrektur; `invalid_input` → Zustand unverändert. Rückgabe: neuer Zustand und `ValidationResult`. `currentIndex` bleibt unverändert (Aufgabenwechsel: Schritt E). | Keine eigene Bewertungslogik; Navigation bleibt getrennt. | src/missions/state.ts |
+| T125 | **Zulässigkeit:** Antworten nur im Zustand `active` und nur für die aktuelle, noch offene Aufgabe; sonst Fehler wie bei den Übergängen aus Schritt A. Eine zweite Übermittlung nach `correct` wirft daher und wertet nicht doppelt. Eine offene Aufgabe nach angezeigter Musterlösung (Hilfestufe 3) bleibt beantwortbar. | Keine doppelte Wertung, konsistent mit T120. | src/missions/state.ts |
+| T126 | **`missionStatistics(mission)` leitet die Statistik ab, nichts wird gespeichert.** Offen zählt nirgends. Hilfestufe 3 und abschließend bearbeitet (`solved`/`skipped`) → mit Musterlösung. Sonst `solved` mit Hilfe 0 → selbstständig (Erstversuch, wenn weder Fehlversuche noch Formkorrekturen); `solved` mit Hilfe 1/2 → mit Hilfe. `skipped` ohne Musterlösung zählt nirgends. Kategorien überschneidungsfrei, Erstversuch ⊆ selbstständig. | Bildet die bestätigten Wertungsregeln direkt ab. | src/missions/state.ts |

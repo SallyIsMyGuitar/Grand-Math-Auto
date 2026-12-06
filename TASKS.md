@@ -373,3 +373,13 @@ Branch `feature/p2-3-missions`, Ausgangscommit `849ce35`. Entwickler: Claude Son
 | `generateMissionTasks` (`src/missions/generation.ts`): fünf Aufgaben, Stufe 1, Familienauswahl, Seed-Ableitung, Fingerprint-Deduplizierung, begrenzte Wiederholung, `MissionGenerationError` (T121–T123) | umgesetzt |
 | Tests in `tests/unit/missions.test.ts` (inkl. je 1.000 Missionsseeds je Definition) | bestanden |
 | Nicht enthalten | Seed-Vergabe bei Annahme, Antwortverarbeitung (C), Hilfe/Skip (D), Abschluss (E), UI, Persistenz |
+
+### P2.3.1-C – Antwortverarbeitung und Statistik (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`, Ausgangscommit `5744964`. Entwickler: Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. T121–T123 vom Game Director bestätigt. **Review und Abnahme stehen aus.**
+
+| Bestandteil | Status |
+|---|---|
+| `submitAnswer` (number, fraction, single_choice; vier Validierungszustände), Zulässigkeitsprüfung (T124, T125) | umgesetzt |
+| `missionStatistics` (abgeleitet, überschneidungsfrei; T126) | umgesetzt |
+| Tests in `tests/unit/missions.test.ts` | 12 neue Testfälle (bestanden); gesamt 685 Unit-Tests (673 + 12), Typprüfung und Produktionsbuild bestanden |
+| Nicht enthalten | Hilfe-/Skip-Übergänge (D), Aufgabenwechsel und Abschluss (E), UI, Persistenz |

@@ -14,7 +14,9 @@ import {
   generateMissionTasks,
   getMissionDefinition,
   missionDefinitions,
+  missionStatistics,
   returnToWorld,
+  submitAnswer,
   type MissionState,
   type MissionTask,
   type TaskResult,
@@ -299,5 +301,128 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
   it('lehnt ungeeignete Definitionen ab', () => {
     expect(() => generateMissionTasks({ ...TEACHER, level: 2 }, 's')).toThrow(MissionGenerationError);
     expect(() => generateMissionTasks({ ...TERMINAL, generatorIds: ['M05-INT-01', 'M05-INT-02'] }, 's')).toThrow(MissionGenerationError);
+  });
+});
+
+describe('Antwortverarbeitung und Statistik (P2.3.1-C)', () => {
+  /** Findet je Antworttyp eine Aufgabe (Registry, Stufe 1) samt richtiger Eingabe. */
+  function find(pred: (t: MathTask) => boolean): MathTask {
+    for (const g of generators) {
+      for (let i = 0; i < 40; i++) {
+        const t = generateTask(g.generatorId, 1, `c-${i}`);
+        if (pred(t)) return t;
+      }
+    }
+    throw new Error('keine passende Aufgabe');
+  }
+  const numberTask = find((t) => t.answerType === 'number' && t.expected.d === 1 && t.requiredForm !== 'fraction_denominator');
+  const fractionTask = find((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced' && t.expected.d > 1);
+  const choiceTask = find((t) => t.answerType === 'single_choice');
+  const correctInput = (t: MathTask): string =>
+    t.answerType === 'single_choice' ? t.expectedChoiceId! : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`;
+
+  /** Aktive Mission mit beliebiger Aufgabenfolge (Testzustand; Folge wird nicht geprüft). */
+  function activeWith(tasks: MathTask[]): MissionState {
+    const s = acceptMission(IDLE, TERMINAL, terminalTasks());
+    if (s.status !== 'active') throw new Error('aktiv erwartet');
+    return { status: 'active', mission: { ...s.mission, tasks: tasks.map((task) => ({ task, progress: s.mission.tasks[0]!.progress })) } };
+  }
+  const progressOf = (s: MissionState, i = 0) => (s.status === 'active' ? s.mission.tasks[i]!.progress : (() => { throw new Error('aktiv'); })());
+  const missionOf = (s: MissionState) => {
+    if (s.status === 'idle') throw new Error('Mission erwartet');
+    return s.mission;
+  };
+  const submit = (s: MissionState, input: string) => submitAnswer(s, input);
+  const wrongFor = (t: MathTask): string =>
+    t.answerType === 'single_choice' ? t.choices!.find((c) => c.id !== t.expectedChoiceId)!.id : String(t.expected.n + 7);
+
+  it.each([numberTask, fractionTask, choiceTask])('wertet richtige Antworten aller Typen ($answerType) als gelöst', (t) => {
+    const r = submit(activeWith([t]), correctInput(t));
+    expect(r.validation.state).toBe('correct');
+    expect(progressOf(r.state)).toMatchObject({ result: 'solved', incorrectAttempts: 0, needsFormAttempts: 0 });
+  });
+
+  it.each([numberTask, fractionTask, choiceTask])('zählt wiederholte fachliche Fehlversuche ($answerType)', (t) => {
+    let s = activeWith([t]);
+    for (let k = 1; k <= 3; k++) {
+      const r = submit(s, wrongFor(t));
+      expect(r.validation.state).toBe('incorrect');
+      s = r.state;
+      expect(progressOf(s)).toMatchObject({ result: 'open', incorrectAttempts: k });
+    }
+    expect(progressOf(submit(s, correctInput(t)).state)).toMatchObject({ result: 'solved', incorrectAttempts: 3 });
+  });
+
+  it('zählt Formkorrektur ohne Fehlversuch; Aufgabe bleibt offen', () => {
+    const base = fractionTask.expected;
+    const unreduced = `${base.n * 2}/${base.d * 2}`;
+    const r = submit(activeWith([fractionTask]), unreduced);
+    expect(r.validation.state).toBe('needs_form');
+    expect(progressOf(r.state)).toMatchObject({ result: 'open', incorrectAttempts: 0, needsFormAttempts: 1 });
+    const done = submit(r.state, correctInput(fractionTask)).state;
+    expect(progressOf(done)).toMatchObject({ result: 'solved', needsFormAttempts: 1 });
+    expect(missionStatistics(missionOf(done))).toMatchObject({ solvedIndependently: 1, solvedFirstAttempt: 0 });
+  });
+
+  it('zählt ungültige Eingaben nicht (Erstversuch bleibt erhalten)', () => {
+    for (const [t, bad] of [[numberTask, 'abc'], [choiceTask, 'gibt-es-nicht']] as const) {
+      const r = submit(activeWith([t]), bad);
+      expect(r.validation.state).toBe('invalid_input');
+      expect(progressOf(r.state)).toEqual(progressOf(activeWith([t])));
+      const done = submit(r.state, correctInput(t)).state;
+      expect(missionStatistics(missionOf(done))).toMatchObject({ solvedIndependently: 1, solvedFirstAttempt: 1 });
+    }
+  });
+
+  it('verändert weder die Aufgaben noch den Eingangszustand und geht nicht automatisch weiter', () => {
+    const s = activeWith([numberTask, fractionTask]);
+    const before = JSON.stringify(s);
+    const r = submit(s, correctInput(numberTask));
+    expect(JSON.stringify(s)).toBe(before);
+    if (r.state.status !== 'active') throw new Error('aktiv');
+    expect(r.state.mission.currentIndex).toBe(0);
+    expect(r.state.mission.tasks.map((t) => t.task)).toEqual([numberTask, fractionTask]);
+  });
+
+  it('schützt vor doppelter Wertung und Antworten auf nicht aktuelle oder außerhalb aktiver Missionen', () => {
+    const solved = submit(activeWith([numberTask]), correctInput(numberTask)).state;
+    expect(() => submit(solved, correctInput(numberTask))).toThrow();
+    expect(() => submit(IDLE, '1')).toThrow(/nicht zulässig/);
+    const completed: MissionState = { status: 'completed', mission: missionOf(solved) };
+    expect(() => submit(completed, '1')).toThrow(/nicht zulässig/);
+    const skipped = withResults(acceptMission(IDLE, TERMINAL, terminalTasks()), ['skipped', 'open', 'open', 'open', 'open']);
+    expect(() => submit(skipped, '1')).toThrow();
+  });
+
+  /** Testzustand für noch nicht implementierte Hilfe-/Skip-Übergänge (Schritt D). */
+  function stat(...p: Array<Partial<import('../../src/missions').TaskProgress>>) {
+    const s = activeWith(Array.from({ length: p.length }, () => numberTask));
+    if (s.status !== 'active') throw new Error('aktiv');
+    const tasks = s.mission.tasks.map((t, i) => ({ ...t, progress: { ...t.progress, ...p[i] } }));
+    return missionStatistics({ ...s.mission, tasks });
+  }
+
+  it('wertet Hilfe, Musterlösung, übersprungene und offene Aufgaben gemäß den Regeln', () => {
+    expect(stat({ result: 'solved', help: 1 })).toMatchObject({ solvedWithHints: 1, solvedIndependently: 0 });
+    expect(stat({ result: 'solved', help: 2, incorrectAttempts: 2 })).toMatchObject({ solvedWithHints: 1 });
+    expect(stat({ result: 'solved', help: 3 })).toMatchObject({ workedWithSolution: 1, solvedIndependently: 0, solvedWithHints: 0 });
+    expect(stat({ result: 'skipped', help: 3 })).toMatchObject({ workedWithSolution: 1 });
+    expect(stat({ result: 'skipped', help: 0 })).toEqual({ taskCount: 1, solvedIndependently: 0, solvedFirstAttempt: 0, solvedWithHints: 0, workedWithSolution: 0 });
+    expect(stat({ result: 'open', help: 1 })).toMatchObject({ solvedWithHints: 0 });
+    expect(stat({ result: 'open', help: 3 })).toMatchObject({ workedWithSolution: 0 });
+    expect(stat({ result: 'solved', incorrectAttempts: 2 })).toMatchObject({ solvedIndependently: 1, solvedFirstAttempt: 0 });
+  });
+
+  it('liefert für eine gemischte Mission konsistente, überschneidungsfreie Kategorien', () => {
+    const st = stat(
+      { result: 'solved' },
+      { result: 'solved', incorrectAttempts: 1 },
+      { result: 'solved', help: 2 },
+      { result: 'skipped', help: 3 },
+      { result: 'open' },
+    );
+    expect(st).toEqual({ taskCount: 5, solvedIndependently: 2, solvedFirstAttempt: 1, solvedWithHints: 1, workedWithSolution: 1 });
+    expect(st.solvedFirstAttempt).toBeLessThanOrEqual(st.solvedIndependently);
+    expect(st.solvedIndependently + st.solvedWithHints + st.workedWithSolution).toBeLessThanOrEqual(st.taskCount);
   });
 });
