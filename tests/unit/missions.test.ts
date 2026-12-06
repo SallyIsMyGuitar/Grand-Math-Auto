@@ -15,6 +15,8 @@ import {
   getMissionDefinition,
   missionDefinitions,
   missionStatistics,
+  requestHelp,
+  skipTask,
   returnToWorld,
   submitAnswer,
   type MissionState,
@@ -424,5 +426,78 @@ describe('Antwortverarbeitung und Statistik (P2.3.1-C)', () => {
     expect(st).toEqual({ taskCount: 5, solvedIndependently: 2, solvedFirstAttempt: 1, solvedWithHints: 1, workedWithSolution: 1 });
     expect(st.solvedFirstAttempt).toBeLessThanOrEqual(st.solvedIndependently);
     expect(st.solvedIndependently + st.solvedWithHints + st.workedWithSolution).toBeLessThanOrEqual(st.taskCount);
+  });
+});
+
+describe('Hilfen und Musterlösung (P2.3.1-D)', () => {
+  const start = (def = TERMINAL, seed = 'd') => acceptMission(IDLE, def, generateMissionTasks(def, seed));
+  const cur = (s: MissionState) => {
+    if (s.status !== 'active') throw new Error('aktiv erwartet');
+    return { ...s.mission.tasks[s.mission.currentIndex]!, index: s.mission.currentIndex };
+  };
+  const correct = (s: MissionState) => {
+    const t = cur(s).task;
+    return t.answerType === 'single_choice' ? t.expectedChoiceId! : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`;
+  };
+  const stats = (s: MissionState) => (s.status === 'idle' ? null : missionStatistics(s.mission));
+
+  it('schaltet Hilfe ohne Fehlversuch nacheinander frei (0 → 1 → 2 → 3), nicht darüber hinaus, ohne Mutation', () => {
+    const s0 = start();
+    const before = JSON.stringify(s0);
+    let s = s0;
+    for (const level of [1, 2, 3]) {
+      s = requestHelp(s);
+      expect(cur(s).progress).toEqual({ result: 'open', help: level, incorrectAttempts: 0, needsFormAttempts: 0 });
+      expect(cur(s).index).toBe(0);
+    }
+    expect(JSON.stringify(s0)).toBe(before);
+    expect(() => requestHelp(s)).toThrow(/Höchste Hilfestufe/);
+    expect(cur(s).task.hint1.text.length).toBeGreaterThan(0);
+    expect(cur(s).task.solution.length).toBeGreaterThan(0);
+  });
+
+  it('lässt nach Hinweis 1 und 2 beliebig viele Antworten zu; Zähler bleiben durch Hilfe unverändert', () => {
+    let s = requestHelp(start());
+    for (let k = 1; k <= 3; k++) {
+      const wrong = cur(s).task.answerType === 'single_choice' ? cur(s).task.choices!.find((c) => c.id !== cur(s).task.expectedChoiceId)!.id : String(cur(s).task.expected.n + 7);
+      s = submitAnswer(s, wrong).state;
+      s = k === 2 ? requestHelp(s) : s;
+      expect(cur(s).progress.incorrectAttempts).toBe(k);
+    }
+    s = submitAnswer(s, correct(s)).state;
+    expect(cur(s).progress).toMatchObject({ result: 'solved', help: 2, incorrectAttempts: 3 });
+    expect(stats(s)).toMatchObject({ solvedWithHints: 1, solvedIndependently: 0, workedWithSolution: 0 });
+  });
+
+  it('sperrt Antworten nach der Musterlösung; Aufgabe bleibt offen', () => {
+    const s = requestHelp(requestHelp(requestHelp(start())));
+    expect(() => submitAnswer(s, correct(s))).toThrow(/Musterlösung/);
+    expect(cur(s).progress.result).toBe('open');
+    expect(stats(s)?.workedWithSolution).toBe(0);
+  });
+
+  it('erlaubt Skip nur bei Stufe 3 und wertet die Aufgabe als mit Musterlösung bearbeitet', () => {
+    let s = start();
+    for (let level = 0; level < 3; level++) {
+      expect(() => skipTask(s)).toThrow(/Musterlösung/);
+      s = requestHelp(s);
+    }
+    const before = JSON.stringify(s);
+    const skipped = skipTask(s);
+    expect(JSON.stringify(s)).toBe(before);
+    expect(cur(skipped)).toMatchObject({ index: 0, progress: { result: 'skipped', help: 3 } });
+    expect(stats(skipped)).toEqual({ taskCount: 5, solvedIndependently: 0, solvedFirstAttempt: 0, solvedWithHints: 0, workedWithSolution: 1 });
+  });
+
+  it('verhindert Hilfe, Skip und Antwort für bearbeitete Aufgaben und außerhalb aktiver Missionen', () => {
+    const solved = submitAnswer(start(), correct(start())).state;
+    expect(() => requestHelp(solved)).toThrow();
+    expect(() => skipTask(solved)).toThrow();
+    const skipped = skipTask(requestHelp(requestHelp(requestHelp(start()))));
+    expect(() => requestHelp(skipped)).toThrow();
+    expect(() => skipTask(skipped)).toThrow();
+    expect(() => submitAnswer(skipped, '1')).toThrow();
+    expect(() => requestHelp(IDLE)).toThrow(/nicht zulässig/);
+    expect(() => skipTask(IDLE)).toThrow(/nicht zulässig/);
   });
 });

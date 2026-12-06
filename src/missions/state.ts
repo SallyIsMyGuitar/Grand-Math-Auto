@@ -6,7 +6,7 @@
 
 import type { MathTask } from '../math/types';
 import { validateAnswer, validateChoiceAnswer, type ValidationResult } from '../math/validation';
-import type { ActiveMission, MissionDefinition, MissionState, MissionStatistics, TaskProgress } from './types';
+import type { ActiveMission, HelpLevel, MissionDefinition, MissionState, MissionStatistics, TaskProgress } from './types';
 
 export const IDLE: MissionState = { status: 'idle' };
 
@@ -102,7 +102,8 @@ export function returnToWorld(state: MissionState): MissionState {
  * ausschließlich mit den Validierungsfunktionen der Mathematik-Engine:
  * - correct → Aufgabe `solved`;
  * - incorrect → fachlicher Fehlversuch; needs_form → Formkorrektur; invalid_input → nichts gezählt (Aufgabe bleibt offen).
- * Nur für die aktuell offene Aufgabe; sonst Fehler wie bei den übrigen Übergängen (u. a. bei wiederholter Übermittlung nach `correct`).
+ * Nur für die aktuell offene Aufgabe ohne freigeschaltete Musterlösung; sonst Fehler wie bei den übrigen Übergängen
+ * (u. a. bei wiederholter Übermittlung nach `correct`).
  */
 export function submitAnswer(
   state: MissionState,
@@ -115,6 +116,9 @@ export function submitAnswer(
   const current = mission.tasks[mission.currentIndex];
   if (current === undefined || current.progress.result !== 'open') {
     throw new Error('Antwort nur für die aktuell offene Aufgabe zulässig');
+  }
+  if (current.progress.help === 3) {
+    throw new Error('Nach der Musterlösung sind keine Antworten mehr zulässig (nur noch „Weiter“)');
   }
   const task = current.task;
   let validation: ValidationResult;
@@ -165,4 +169,64 @@ export function missionStatistics(mission: ActiveMission): MissionStatistics {
     }
   }
   return { taskCount: mission.tasks.length, solvedIndependently, solvedFirstAttempt, solvedWithHints, workedWithSolution };
+}
+
+/** Aktuelle Aufgabe einer aktiven Mission, sofern noch offen; sonst Fehler (Hilfe, Skip, Antworten). */
+function openCurrent(state: MissionState, action: string): { mission: ActiveMission; progress: TaskProgress } {
+  if (state.status !== 'active') {
+    throw transitionError(action, state);
+  }
+  const current = state.mission.tasks[state.mission.currentIndex];
+  if (current === undefined || current.progress.result !== 'open') {
+    throw new Error(`„${action}“ nur für die aktuell offene Aufgabe zulässig`);
+  }
+  return { mission: state.mission, progress: current.progress };
+}
+
+function withProgress(mission: ActiveMission, progress: TaskProgress): MissionState {
+  const tasks = mission.tasks.map((t, i) => (i === mission.currentIndex ? { ...t, progress } : t));
+  return { status: 'active', mission: { ...mission, tasks } };
+}
+
+/**
+ * Schaltet die nächste Hilfestufe der aktuellen Aufgabe frei (0 → 1 → 2 → 3: Hinweis 1, Hinweis 2, Musterlösung).
+ * Jederzeit möglich, ohne Fehlversuch; keine Rücksetzung; über Stufe 3 hinaus Fehler. Zähler bleiben unverändert.
+ * Die Inhalte stammen aus `MathTask.hint1`, `hint2` und `solution`.
+ */
+export function requestHelp(state: MissionState): MissionState {
+  const { mission, progress } = openCurrent(state, 'Hilfe');
+  if (progress.help === 3) {
+    throw new Error('Höchste Hilfestufe (Musterlösung) bereits freigeschaltet');
+  }
+  return withProgress(mission, { ...progress, help: (progress.help + 1) as HelpLevel });
+}
+
+/**
+ * Explizite Skip-Aktion („Weiter“ nach der Musterlösung): nur bei Hilfestufe 3; die Aufgabe gilt als
+ * `skipped` (mit Musterlösung bearbeitet, nicht gelöst). Keine Ersatzaufgabe, keine Navigation.
+ */
+export function skipTask(state: MissionState): MissionState {
+  const { mission, progress } = openCurrent(state, 'Überspringen');
+  if (progress.help !== 3) {
+    throw new Error('Überspringen ist erst nach der Musterlösung zulässig');
+  }
+  return withProgress(mission, { ...progress, result: 'skipped' });
+}
+
+/**
+ * Explizite Weiter-Aktion: nur wenn die aktuelle Aufgabe `solved` oder `skipped` ist. Wechselt zur nächsten
+ * Aufgabe (nur vorwärts); nach der letzten Aufgabe geht die Mission nach `completed`.
+ */
+export function nextTask(state: MissionState): MissionState {
+  if (state.status !== 'active') {
+    throw transitionError('weiter', state);
+  }
+  const { mission } = state;
+  if (mission.tasks[mission.currentIndex]?.progress.result === 'open') {
+    throw new Error('Eine offene Aufgabe kann nicht verlassen werden');
+  }
+  if (mission.currentIndex >= mission.tasks.length - 1) {
+    return completeMission(state);
+  }
+  return { status: 'active', mission: { ...mission, currentIndex: mission.currentIndex + 1 } };
 }
