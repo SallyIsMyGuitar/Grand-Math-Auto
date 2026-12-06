@@ -236,7 +236,7 @@ function aequivalenzEinfach(rand: RandomSource): Alg2Draft {
     solution: [
       { text: 'Beim Vertauschen der Summanden gilt das Kommutativgesetz der Addition:', formula: `${b} + ${a}x = ${a}x + ${b}` },
       { text: 'Koeffizient und konstanter Summand bleiben unver\u00e4ndert; nur die Reihenfolge \u00e4ndert sich.', formula: null },
-      { text: `Ablenker wie ${linKatex(ablenkerBeispiel)} haben eine andere Bedeutung: Ein einziges eingesetztes x (z. B. x = 0) gen\u00fcgt als Gegenbeispiel.`, formula: null },
+      { text: `Ablenker wie ${linPlain(ablenkerBeispiel)} haben eine andere Bedeutung: Ein einziges eingesetztes x (z. B. x = 0) gen\u00fcgt als Gegenbeispiel.`, formula: null },
     ],
     drafts,
   };

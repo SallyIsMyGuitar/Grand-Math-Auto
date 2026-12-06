@@ -1,0 +1,687 @@
+/* Aufgabenoverlay (P2.3.2). Optimiert für iPad-Querformat; kein Zeitdruck, keine Animationen. */
+
+.gma-ov {
+  --ov-ink: #1b1f23;
+  --ov-paper: #f6f5f0;
+  --ov-head: #2b2f33;
+  --ov-accent: #ddbb65;
+  --ov-line: #6b7178;
+  --ov-focus: #0b57d0;
+  --ov-ok: #14532d;
+  --ov-ok-bg: #e3f4e6;
+  --ov-warn: #7a4a00;
+  --ov-warn-bg: #fff1cc;
+  --ov-bad: #7f1d1d;
+  --ov-bad-bg: #fde8e8;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(8px, var(--safe-top, 0px)) max(12px, var(--safe-right, 0px)) max(8px, var(--safe-bottom, 0px)) max(12px, var(--safe-left, 0px));
+  background: rgba(20, 22, 25, 0.78);
+  color: var(--ov-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gma-ov *,
+.gma-ov *::before,
+.gma-ov *::after {
+  box-sizing: border-box;
+}
+
+.gma-ov :focus-visible {
+  outline: 4px solid var(--ov-focus);
+  outline-offset: 2px;
+}
+
+.gma-ov-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 100%);
+  height: 100%;
+  max-height: 880px;
+  overflow: hidden;
+  background: var(--ov-paper);
+  border: 3px solid var(--ov-head);
+  border-radius: 12px;
+}
+
+.gma-ov-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--ov-head);
+  color: #f4f4f1;
+}
+
+.gma-ov-headtext {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.gma-ov-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-count {
+  font-size: 16px;
+  color: var(--ov-accent);
+}
+
+.gma-ov-progress {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  width: min(240px, 30%);
+}
+
+.gma-ov-seg {
+  flex: 1 1 0;
+  height: 14px;
+  border: 2px solid #f4f4f1;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.gma-ov-seg.done {
+  background: #f4f4f1;
+}
+
+.gma-ov-seg.now {
+  background: var(--ov-accent);
+  border-color: var(--ov-accent);
+}
+
+.gma-ov-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+
+.gma-ov-left,
+.gma-ov-right {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 20px;
+}
+
+.gma-ov-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 0;
+  border-left: 3px solid var(--ov-head);
+  background: #ebe9e1;
+}
+
+.gma-ov-badge {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 2px 10px;
+  border: 2px solid var(--ov-ink);
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gma-ov-prompt {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-formula {
+  margin: 8px 0 14px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 2px solid var(--ov-line);
+  border-radius: 8px;
+  font-size: 30px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-formula .katex {
+  font-size: 1em;
+  white-space: normal;
+}
+
+.gma-ov-formula[data-formula-error] {
+  font-size: 18px;
+  color: var(--ov-bad);
+}
+
+/* Schaltflächen */
+.gma-ov-btn {
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ov-ink);
+  background: #fff;
+  border: 3px solid var(--ov-ink);
+  border-radius: 10px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.gma-ov-btn:disabled {
+  color: #5b6168;
+  border-color: #8b9097;
+  border-style: dashed;
+  background: #e4e2da;
+  cursor: default;
+}
+
+.gma-ov-btn-primary {
+  background: var(--ov-accent);
+}
+
+.gma-ov-btn-quiet {
+  min-height: 48px;
+  color: #f4f4f1;
+  background: transparent;
+  border-color: #f4f4f1;
+}
+
+/* Sicherheitsabfrage */
+.gma-ov-confirm {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 22, 25, 0.7);
+}
+
+.gma-ov-confirm[hidden] {
+  display: none;
+}
+
+.gma-ov-confirm-box {
+  width: min(560px, 100%);
+  padding: 20px 24px;
+  background: var(--ov-paper);
+  border: 3px solid var(--ov-head);
+  border-radius: 12px;
+}
+
+.gma-ov-confirm-box h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.gma-ov-confirm-box p {
+  margin: 0 0 16px;
+}
+
+.gma-ov-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.gma-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Abbildungen und Tabellen (P2.3.2-B) */
+.gma-ov-figure {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 14px;
+  padding: 12px;
+  background: #fff;
+  border: 2px solid var(--ov-line);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.gma-ov-figure svg {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  height: auto;
+}
+
+.gma-ov-figure-error {
+  margin: 0;
+  color: var(--ov-bad);
+  font-weight: 700;
+}
+
+.gma-ov-table {
+  border-collapse: collapse;
+  font-size: 22px;
+  text-align: center;
+  max-width: 100%;
+}
+
+.gma-ov-table th,
+.gma-ov-table td {
+  min-width: 72px;
+  padding: 8px 16px;
+  border: 2px solid var(--ov-ink);
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-table th {
+  background: #e8f0fe;
+}
+
+/* Antwortbereich (P2.3.2-C) */
+.gma-ov-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 30px;
+}
+
+.gma-ov-ans-text,
+.gma-ov-unit {
+  font-weight: 600;
+}
+
+.gma-ov-unit {
+  font-size: 26px;
+}
+
+.gma-ov-unit-caption {
+  flex: 1 0 100%;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.gma-ov-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gma-ov-domain {
+  font-size: 22px;
+  margin-inline-start: 20px;
+}
+
+.gma-ov-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 150px;
+  min-height: 64px;
+  padding: 4px 14px;
+  background: #fff;
+  border: 3px solid var(--ov-line);
+  border-radius: 8px;
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-field.active {
+  border-color: var(--ov-focus);
+  box-shadow: 0 0 0 4px #bcd4ff;
+}
+
+.gma-ov-field.locked {
+  background: #e4e2da;
+  border-style: dashed;
+}
+
+.gma-ov-caret {
+  display: none;
+  width: 3px;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--ov-ink);
+}
+
+.gma-ov-field.active .gma-ov-caret {
+  display: inline-block;
+}
+
+.gma-ov-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.gma-ov-fraction .gma-ov-field {
+  min-width: 120px;
+  justify-content: center;
+}
+
+.gma-ov-bar {
+  display: block;
+  height: 5px;
+  background: var(--ov-ink);
+  border-radius: 2px;
+}
+
+/* Antwortfeld und Rückmeldung haften am unteren Rand der Aufgabenspalte (P2.3.2.1, K05) */
+.gma-ov-left {
+  padding-bottom: 0;
+}
+
+.gma-ov-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-bottom: 12px;
+  background: var(--ov-paper);
+}
+
+.gma-ov-dock:has(.gma-ov-answer, .gma-ov-feedback:not(:empty)) {
+  border-top: 2px solid #d8d4c6;
+}
+
+.gma-ov-help {
+  margin-bottom: 8px;
+}
+
+/* Rückmeldung */
+.gma-ov-feedback {
+  margin: 8px 0;
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-feedback:empty {
+  display: none;
+}
+
+/* Eingabetastatur */
+.gma-ov-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.gma-ov-key {
+  min-height: clamp(52px, 8.5vh, 68px);
+  padding: 0;
+  font: inherit;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ov-ink);
+  background: #fff;
+  border: 3px solid var(--ov-ink);
+  border-radius: 10px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.gma-ov-key:disabled {
+  color: #5b6168;
+  border-color: #8b9097;
+  border-style: dashed;
+  background: #e4e2da;
+  cursor: default;
+}
+
+.gma-ov-key-wide {
+  min-height: 52px;
+}
+
+.gma-ov-key-wide + .gma-ov-key-wide {
+  grid-column: span 2;
+}
+
+.gma-ov-key-text {
+  font-size: 20px;
+}
+
+.gma-ov-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding: 10px 0 16px;
+  background: #ebe9e1;
+}
+
+/* Auswahlantworten brauchen mehr Breite (Texte und Formeln). */
+.gma-ov-body[data-answer='single_choice'] {
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 48%);
+}
+
+/* Single Choice */
+.gma-ov-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gma-ov-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 20px;
+  text-align: left;
+  color: var(--ov-ink);
+  background: #fff;
+  border: 3px solid var(--ov-ink);
+  border-radius: 10px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.gma-ov-choice.selected {
+  background: #e8f0fe;
+  border-color: var(--ov-focus);
+  box-shadow: 0 0 0 4px #bcd4ff;
+}
+
+.gma-ov-choice:disabled {
+  color: #3b4046;
+  cursor: default;
+}
+
+.gma-ov-choice-mark {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--ov-ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.gma-ov-choice.selected .gma-ov-choice-mark {
+  background: radial-gradient(circle, var(--ov-focus) 0 45%, #fff 50%);
+}
+
+.gma-ov-choice-id {
+  flex: none;
+  font-weight: 800;
+  min-width: 1.2em;
+}
+
+.gma-ov-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-choice-formula {
+  font-size: 22px;
+}
+
+/* Rückmeldung, Hilfe und Abschlussübersicht (P2.3.2-D) */
+.gma-ov-feedback[data-state] {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 3px solid var(--ov-ink);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.gma-ov-feedback[data-state=''],
+.gma-ov-feedback:empty {
+  display: none;
+}
+
+.gma-ov-feedback[data-state='correct'] {
+  background: var(--ov-ok-bg);
+  color: var(--ov-ok);
+  border-color: var(--ov-ok);
+}
+
+.gma-ov-feedback[data-state='incorrect'] {
+  background: var(--ov-bad-bg);
+  color: var(--ov-bad);
+  border-color: var(--ov-bad);
+  border-style: double;
+  border-width: 6px;
+}
+
+.gma-ov-feedback[data-state='needs_form'] {
+  background: var(--ov-warn-bg);
+  color: var(--ov-warn);
+  border-color: var(--ov-warn);
+  border-style: dashed;
+}
+
+.gma-ov-feedback[data-state='invalid_input'] {
+  background: #e8f0fe;
+  color: #1c3f7a;
+  border-color: #1c3f7a;
+  border-style: dotted;
+}
+
+.gma-ov-feedback[data-state='solution'] {
+  background: #f1eefc;
+  color: #3b2a7a;
+  border-color: #3b2a7a;
+}
+
+.gma-ov-fb-icon {
+  flex: none;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.gma-ov-help {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.gma-ov-help:empty {
+  display: none;
+}
+
+.gma-ov-card {
+  padding: 12px 16px;
+  background: #fff;
+  border: 2px solid var(--ov-line);
+  border-left-width: 8px;
+  border-radius: 8px;
+}
+
+.gma-ov-card h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.gma-ov-card p {
+  margin: 0 0 6px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-card ol {
+  margin: 0;
+  padding-left: 26px;
+}
+
+.gma-ov-card li {
+  margin: 0 0 10px;
+}
+
+.gma-ov-help-formula {
+  font-size: 26px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.gma-ov-help-formula .katex {
+  white-space: normal;
+}
+
+.gma-ov-body[data-answer='summary'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gma-ov-summary {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  overflow-y: auto;
+}
+
+.gma-ov-summary h3 {
+  margin: 0 0 16px;
+  font-size: 26px;
+}
+
+.gma-ov-summary dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 24px;
+  margin: 0 0 24px;
+  font-size: 22px;
+}
+
+.gma-ov-summary dt.gma-ov-sub {
+  padding-left: 24px;
+  font-size: 19px;
+}
+
+.gma-ov-summary dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}

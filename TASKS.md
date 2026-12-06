@@ -394,6 +394,17 @@ Ausgangscommit `c8c996e`. Entwickler: Claude Sonnet 5.5, Claude Code, Denkaufwan
 | F | Integrationstest, Dokumentation (T130) | umgesetzt |
 | Offen | Review und Abnahme; P2.3.2 Aufgabenoverlay, P2.3.3 Spielintegration (Seed-Vergabe bei Annahme, Ablösung der `OfferPreview`), CI-Status des PR |
 
+### P2.3.2 – Aufgabenoverlay (A–D) (07.12.2026, 0.8.3-prototype unverändert; Review CHANGES REQUESTED, Korrekturen siehe P2.3.2.1)
+Ausgangscommit `e90fb15` (PR #12 gemergt; T117–T133 bestätigt). Entwickler: Claude Sonnet 5.5, Claude Code Cloud-Sitzung, Denkaufwand Mittel. **Implementiert, bereit für das unabhängige Review (GPT-6.2 Sol / Codex); nicht unabhängig freigegeben.**
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| A | Grundstruktur, Layout, KaTeX, Lebenszyklus, Testansicht | umgesetzt |
+| B | Abbildungen (sechs Arten) | umgesetzt |
+| C | Eingabetastatur, Antworttypen, Anzeigemetadaten | umgesetzt |
+| D | Rückmeldung, Hilfekette, Wechsel, Abschluss, Abbruch, Gesamttests | umgesetzt |
+| Offen | Review; echter iPad-Test durch den Game Director; WebKit-Lauf (lokal nicht verfügbar, CI); P2.3.3 Spielintegration (Pause/Eingabe-Reset beim Öffnen, Seed-Vergabe, Lehrkraft/Terminal) |
+
 ### P2.3.1.1 – Reviewkorrekturen K01–K05 (06.12.2026, 0.8.3-prototype unverändert)
 Ausgangscommit `5d1d993`, Review 6211616228 auf PR #12 (CHANGES REQUESTED). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Korrekturen umgesetzt, bereit zur unabhängigen Nachprüfung; noch nicht freigegeben.** T117–T130 bestätigt.
 
@@ -404,3 +415,19 @@ Ausgangscommit `5d1d993`, Review 6211616228 auf PR #12 (CHANGES REQUESTED). Clau
 | K03 | Kollisionstest mit festem Sollwert 20; Gegenprobe (21) schlägt fehl | umgesetzt |
 | K04 | Verteilung `[2, 3]` je Seed; Gegenprobe (4:1) schlägt fehl | umgesetzt |
 | K05 | Dokumentationsstand bereinigt | umgesetzt |
+
+### P2.3.2.1 – Reviewkorrekturen K01–K08 (07.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `d9201d5`, Review 6212182450 auf PR #13 (CHANGES REQUESTED; K01–K05 blockierend, K06–K08 nicht blockierend). Claude Sonnet 5.5, Claude Code Cloud-Sitzung, Denkaufwand Hoch. T117–T140, T141(a), T141(b) bestätigt. **Implementiert, bereit für die unabhängige Nachprüfung; keine technische oder fachliche Freigabe.**
+
+| Befund | Korrektur | Status |
+|---|---|---|
+| K01 Auswahlantworten | `choiceMode` nach Generator-ID/Variante (T141(b)) | umgesetzt |
+| K02 Musterlösungen | ALG-03 Grundmengenprüfung, PROP-01 Vorschriften im Formelfeld (T142) | umgesetzt |
+| K03 Einheit Sachgleichung | „Maßzahl in kg“, `L` und `G` getrennt (T143) | umgesetzt |
+| K04 Enter-Autorepeat | zentral verworfen (T144) | umgesetzt |
+| K05 Sichtbarkeit | haftender Antwortbereich (T144) | umgesetzt |
+| K06 Fokus-Falle | Fokusziel Weiterspielen (T144) | umgesetzt |
+| K07 Pfeiltasten | Start bei fokussierter Option (T144) | umgesetzt |
+| K08 Prozentzeichen | Quelle korrigiert, Renderer unverändert (T141(a)) | umgesetzt |
+| Typografie | M05-GRO-04 Maßstab, M06-ALG-02 Minus | umgesetzt |
+| Offen | unabhängige Nachprüfung, fachliche Abnahme (Nachweisbilder), physischer iPad-Test, WebKit-Lauf (CI); weitere ASCII-Minuszeichen in Hinweisen und Aufgabentexten anderer Familien (z. B. M06-ALG-01 „x = -3“, M05-GRO-03 Hinweis) wurden nicht verändert (Aufgabentexte sind Fingerprint-Bestandteil) |

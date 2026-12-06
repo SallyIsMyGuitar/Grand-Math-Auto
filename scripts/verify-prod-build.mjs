@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** Zeichenketten, die nur im E2E-Build vorkommen dürfen. */
-export const FORBIDDEN_MARKERS = ['__gma', 'teleportPlayer', 'teleportVehicle', 'gmaBuild', 'installE2eApi'];
+export const FORBIDDEN_MARKERS = ['__gma', 'teleportPlayer', 'teleportVehicle', 'gmaBuild', 'installE2eApi', '__gmaOverlay', 'overlay-test', 'overlayTest'];
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {

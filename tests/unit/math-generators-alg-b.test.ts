@@ -282,6 +282,9 @@ function pruefeInstanz(task: MathTask): string[] {
     erwarteteFormeln.add(refLoesungsmenge(loesung));
   }
 
+  // Grundmengenprüfung der Musterlösung (P2.3.2.1, freigegebene Darstellungskorrektur): Wert und Zugehörigkeit als Formelfeld.
+  erwarteteFormeln.add(`${refWert(loesung)} \\${loesungsmenge === 'wert' ? 'in' : 'notin'} G`);
+
   let hatL = false;
   for (const schritt of task.solution) {
     if (schritt.text.length === 0) {
@@ -304,7 +307,7 @@ function pruefeInstanz(task: MathTask): string[] {
       continue;
     }
     if (erwarteteFormeln.has(schritt.formula)) {
-      if (!/^L = /.test(schritt.formula) && !/^x = /.test(schritt.formula) && !schritt.formula.includes('x')) {
+      if (!/^L = /.test(schritt.formula) && !/^x = /.test(schritt.formula) && !/ \\(not)?in G$/.test(schritt.formula) && !schritt.formula.includes('x')) {
         // Rechenketten zusätzlich mathematisch prüfen (Probe, Rückwärtsrechnen);
         // Formeln mit x sind Gleichungsangaben und per Zeichenvergleich gesichert.
         probleme.push(...pruefeKette(schritt.formula).map((x) => `Kette: ${x}`));

@@ -47,7 +47,7 @@ export function prozentZahlText(p: Rational): string {
 
 /** Prozentzahl in KaTeX, z. B. „15\ \text{%}“ (Prozentzeichen aufrecht wie eine Einheit). */
 export function prozentZahlKatex(p: Rational): string {
-  return `${maszzahlKatex(p)}\\ \\text{%}`;
+  return `${maszzahlKatex(p)}\\ \\text{\\%}`;
 }
 
 /** Alle Prozentzahlen einer Beschriftung in der Reihenfolge ihres Auftretens. */

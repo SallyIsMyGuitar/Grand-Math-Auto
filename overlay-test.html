@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Grand Math Auto – Testansicht Aufgabenoverlay (nur Entwicklung)</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+    <style>
+      body { overflow: auto; touch-action: auto; }
+      #test-root { padding: 16px; max-width: 760px; font-size: 16px; }
+      #test-root label { display: block; margin: 8px 0; }
+      #test-root select, #test-root input { font: inherit; min-height: 40px; min-width: 240px; -webkit-user-select: text; user-select: text; }
+      #test-root button { font: inherit; min-height: 44px; padding: 0 16px; }
+      #ov-status { margin-top: 16px; font-family: ui-monospace, monospace; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <main id="test-root">
+      <h1>Testansicht Aufgabenoverlay</h1>
+      <p>Nur Entwicklung und automatisierte Prüfung (instrumentierter Build, nicht Teil des Spiels).</p>
+      <form id="ov-form">
+        <label>Modus
+          <select id="ov-mode" name="mode">
+            <option value="task">Einzelaufgabe (Familie, Stufe, Seed)</option>
+            <option value="mission-lehrkraft-01-brueche">Mission Lehrkraft (Bruchrechnung)</option>
+            <option value="mission-terminal-01-gemischt">Mission Terminal (gemischt)</option>
+          </select>
+        </label>
+        <label>Generatorfamilie <select id="ov-generator" name="generator"></select></label>
+        <label>Stufe
+          <select id="ov-level" name="level"><option>1</option><option>2</option><option>3</option></select>
+        </label>
+        <label>Seed <input id="ov-seed" name="seed" value="test-1" autocomplete="off" /></label>
+        <button type="submit" id="ov-open">Overlay öffnen</button>
+      </form>
+      <div id="ov-status" role="status" data-ov-test="status"></div>
+    </main>
+    <script type="module" src="/src/testing/overlayTest.ts"></script>
+  </body>
+</html>
