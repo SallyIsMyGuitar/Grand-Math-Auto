@@ -294,3 +294,18 @@ Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkela
 | Quellenprüfung | Fachlehrplan 6 LB6, GI 6 (19.04.2024) S. 20–22 vollständig abgerufen und ausgewertet | durchgeführt, Einschränkungen dokumentiert |
 | Sichtprüfung im Browser | `scripts/zuordnung-visual-check.mjs` und Vorschauseite liegen vor | **nicht ausgeführt** (Chromium fehlt Systembibliothek, keine Root-Rechte) – O15 |
 | Offen | Teil B (M06-PROP-03 Prozentrechnung, 0.8.0-prototype), unabhängige Prüfung, fachliche Abnahme, Browser-Sichtprüfung, Einbindung der Graphen in das Aufgabenoverlay (P2.3) | offen |
+
+### P2.2.5 Teil B – Prozentrechnung und Gesamtabschluss (07.12.2026, DeepSeek V4.1 Flash, Denkaufwand automatisch, 0.8.0-prototype)
+**Implementiert und lokal geprüft – NICHT unabhängig geprüft, NICHT fachlich abgenommen, NICHT freigegeben.** Basis: Teil A auf Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Keine Änderung an PROP-01/02, Spielwelt, Fahrphysik, Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit.
+
+| Bestandteil | Umfang | Status |
+|---|---|---|
+| M06-PROP-03 | Prozentrechnung (RS-M6-LB6): zwölf Varianten in drei Stufen, alle drei Grundaufgaben (Prozentwert, Grundwert, Prozentsatz) in mehreren Stufen, Rabatte/Preissteigerungen, Sportstatistik, Personengruppen, Füllstände mit Einheitenumrechnung | implementiert, je Stufe 1000 Instanzen geprüft |
+| Datenvertrag | `TaskFigure` um `prozentstreifen` erweitert; Prüfung in `src/math/prozent.ts`; Renderer `renderProzentstreifen` | umgesetzt |
+| Prozentstreifen | Gesamtstreifen 100 %, proportionale Teilflächen, Beschriftung der bekannten Größen, gesuchte Größe mit „?“, bei gesuchtem Prozentsatz schematisch und sichtbar „nicht maßstäblich“ | umgesetzt, Beschriftungsgeometrie rechnerisch geprüft |
+| Antwortvertrag | Prozentzahlenwert (15) mit `requiredForm = 'integer'`; kein neuer Antworttyp, kein neuer Parser | umgesetzt |
+| Abnahmebericht | `docs/abnahme/P2.2.5-proportionalitaet.md` (6 + 3 reguläre und 8 + 8 Spezialbeispiele mit Seed und Fingerprint), `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html` | erzeugt, per Test gegen den Code geprüft |
+| Tests | 594 Unit-Tests (19 neu), 3000 neue Generatorinstanzen (**75 000 insgesamt**, 25 Familien), 12 Gegenproben | bestanden |
+| Quellenprüfung | Fachlehrplan RS 6 LB6 (4. Kompetenzerwartung) und GI 6 S. 22–24 (Volltext) tatsächlich abgerufen | durchgeführt, Einschränkungen dokumentiert |
+| Sichtprüfung im Browser | Vorschauseite und `scripts/prozentstreifen-visual-check.mjs` liegen vor | **nicht ausgeführt** (Chromium ohne Systembibliothek, keine Root-Rechte) – O16 |
+| Offen | unabhängige Prüfung (GPT-6.2 Sol / Codex), fachliche Abnahme, Browser-Sichtprüfungen O15/O16, Einbindung der Abbildungen in das Aufgabenoverlay (P2.3) | offen |

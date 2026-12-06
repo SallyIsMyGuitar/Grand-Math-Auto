@@ -13,7 +13,14 @@
 // - gesuchte Größen stehen nur mit Bezeichnung oder „?“ im Bild, nie mit Wert,
 // - Eckpunkte sind gegen den Uhrzeigersinn benannt (Vorgabe der Datenstruktur).
 
-import type { EbeneFigur, GeoMass, SchraegbildFigur, TaskFigure, ZuordnungsgraphFigure } from '../math/types';
+import type {
+  EbeneFigur,
+  GeoMass,
+  ProzentstreifenFigure,
+  SchraegbildFigur,
+  TaskFigure,
+  ZuordnungsgraphFigure,
+} from '../math/types';
 import type { Vec } from '../math/geometry';
 import { flaechenPunkte, schraegbildGeometrie } from '../math/geometry';
 import { maszzahlText } from '../math/units';
@@ -27,6 +34,14 @@ import {
   zuordnungTextBreite,
   zuordnungZahlText,
 } from '../math/zuordnung';
+import {
+  PROZENTSTREIFEN_BREITE,
+  PROZENTSTREIFEN_HOEHE,
+  PROZENTSTREIFEN_MINDESTABSTAND,
+  PROZENTSTREIFEN_SCHRIFT,
+  prozentstreifenBreiten,
+  prozentstreifenTextBreite,
+} from '../math/prozent';
 
 export const SCHRIFTGROESSE = 16;
 const TIEF = 11.5;
@@ -835,6 +850,135 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
 }
 
 // ---------------------------------------------------------------------------
+// Prozentstreifen (P2.2.5 Teil B)
+// ---------------------------------------------------------------------------
+//
+// Der Gesamtstreifen entspricht 100 %. Maßstäblich sind die Abschnittsbreiten
+// proportional zum Anteil; schematisch sind alle Abschnitte gleich breit und der
+// Streifen wird ausdrücklich als „nicht maßstäblich“ gekennzeichnet. Die
+// Beschriftung steht unter dem Streifen und wird zeilenweise so versetzt, dass
+// sie weder abgeschnitten wird noch sich überlappt. Gesuchte Größen tragen ein
+// Fragezeichen; der gesuchte Wert erscheint nirgends im Bild.
+
+const PS_SCHRIFT = PROZENTSTREIFEN_SCHRIFT;
+const PS_ZEILE = 17;
+const PS_ERSTE_ZEILE = PROZENTSTREIFEN_HOEHE + 16;
+const PS_MAX_ZEILE = 3;
+
+function renderProzentstreifen(figur: ProzentstreifenFigure, id: string): RenderErgebnis {
+  const breite = PROZENTSTREIFEN_BREITE;
+  const hoehe = PROZENTSTREIFEN_HOEHE;
+  const breiten = prozentstreifenBreiten(figur);
+  const inhalt: string[] = [];
+  const texte: ZuText[] = [];
+  const belegt: Box[] = [];
+  const kanten: number[] = [];
+
+  let x = 0;
+  figur.abschnitte.forEach((abschnitt, index) => {
+    const abschnittBreite = breiten[index] ?? 0;
+    kanten.push(x);
+    const farbe = abschnitt.gesucht
+      ? FARBEN.aussparung
+      : (FARBEN.teilFarben[index % FARBEN.teilFarben.length] as string);
+    const strich = abschnitt.gesucht ? ' stroke-dasharray="6 3"' : '';
+    inhalt.push(
+      `<rect x="${f(x)}" y="0" width="${f(abschnittBreite)}" height="${f(hoehe)}" fill="${farbe}" stroke="${FARBEN.linie}" stroke-width="2"${strich} data-art="abschnitt"/>`,
+    );
+    x += abschnittBreite;
+  });
+  inhalt.push(
+    `<rect x="0" y="0" width="${f(breite)}" height="${f(hoehe)}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.6" data-art="prozentstreifen-rahmen"/>`,
+  );
+
+  const zeileY = (reihe: number): number => PS_ERSTE_ZEILE + reihe * PS_ZEILE;
+  const textBei = (text: string, mitte: number, y: number): ZuText => {
+    const textBreite = prozentstreifenTextBreite(text, PS_SCHRIFT);
+    const xMitte = textBreite >= breite ? breite / 2 : Math.min(Math.max(mitte, textBreite / 2), breite - textBreite / 2);
+    return { text, x: xMitte, y, anker: 'middle', groesse: PS_SCHRIFT, art: 'flaeche' };
+  };
+  const kollidiert = (box: Box): boolean =>
+    belegt.some(
+      (a) =>
+        box.x0 < a.x1 + PROZENTSTREIFEN_MINDESTABSTAND &&
+        a.x0 < box.x1 + PROZENTSTREIFEN_MINDESTABSTAND &&
+        box.y0 < a.y1 &&
+        a.y0 < box.y1,
+    );
+  const setze = (text: string, mitte: number, reihe: number): number => {
+    let gewaehlt = reihe;
+    let t = textBei(text, mitte, zeileY(gewaehlt));
+    while (kollidiert(zuTextBox(t)) && gewaehlt < PS_MAX_ZEILE) {
+      gewaehlt += 1;
+      t = textBei(text, mitte, zeileY(gewaehlt));
+    }
+    texte.push(t);
+    inhalt.push(zuTextSvg(t));
+    belegt.push(zuTextBox(t));
+    return gewaehlt;
+  };
+
+  let letzteZeile = 0;
+  figur.abschnitte.forEach((abschnitt, index) => {
+    const mitte = (kanten[index] ?? 0) + (breiten[index] ?? 0) / 2;
+    letzteZeile = Math.max(letzteZeile, setze(abschnitt.beschriftung, mitte, 0));
+  });
+  setze(figur.gesamtBeschriftung, breite / 2, letzteZeile + 1);
+
+  const schematisch = figur.darstellung === 'schematisch';
+  if (schematisch) {
+    const hinweis: ZuText = {
+      text: 'schematisch (nicht maßstäblich)',
+      x: breite / 2,
+      y: -10,
+      anker: 'middle',
+      groesse: PS_SCHRIFT,
+      art: 'flaeche',
+    };
+    texte.push(hinweis);
+    inhalt.push(zuTextSvg(hinweis));
+  }
+
+  const gesucht = figur.abschnitte.filter((abschnitt) => abschnitt.gesucht).length;
+  const teile: string[] = [
+    `Prozentstreifen: Der Gesamtstreifen entspricht 100 % und ist in ${figur.abschnitte.length} ${figur.abschnitte.length === 1 ? 'Abschnitt' : 'Abschnitte'} geteilt`,
+  ];
+  figur.abschnitte.forEach((abschnitt, index) => {
+    teile.push(`Abschnitt ${index + 1} ist mit „${abschnitt.beschriftung}“ beschriftet`);
+  });
+  teile.push(`Der Gesamtstreifen ist mit „${figur.gesamtBeschriftung}“ beschriftet`);
+  if (schematisch) {
+    teile.push('Die Abschnitte sind gleich breit gezeichnet, die Darstellung ist nicht maßstäblich');
+  } else {
+    teile.push('Die Breiten der Abschnitte sind proportional zu den Anteilen');
+  }
+  if (gesucht > 0) {
+    teile.push(
+      'Der gesuchte Abschnitt ist mit einem Fragezeichen markiert, sein Wert ist nicht angegeben',
+    );
+  } else {
+    teile.push('Die gesuchte Größe ist in der Gesamtbeschriftung mit einem Fragezeichen markiert');
+  }
+  const beschreibung = `${teile.join('. ')}.`;
+
+  const y0 = schematisch ? -24 : -6;
+  const y1 = zeileY(letzteZeile + 1) + 12;
+  const titel = 'Prozentstreifen';
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${f(y0)} ${f(breite)} ${f(y1 - y0)}" width="${f(breite)}" height="${f(y1 - y0)}" role="img" aria-labelledby="${id}-titel ${id}-beschr" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" style="max-width:100%;height:auto">` +
+    `<title id="${id}-titel">${esc(titel)}</title><desc id="${id}-beschr">${esc(beschreibung)}</desc>` +
+    inhalt.join('') +
+    '</svg>';
+  return {
+    svg,
+    titel,
+    beschreibung,
+    viewBox: [0, y0, breite, Math.round((y1 - y0) * 100) / 100],
+    beschriftungen: texte.map((t) => ({ art: t.art, text: t.text, ...zuTextBox(t) })),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Gemeinsamer Abschluss
 // ---------------------------------------------------------------------------
 
@@ -866,9 +1010,9 @@ function fertig(
 }
 
 /**
- * Zeichnet eine ebene Figur, ein Schrägbild oder einen Zuordnungsgraphen als
- * SVG-Zeichenkette. Teilflächen-Raster und Tabellen (ältere Figurenarten)
- * gehören nicht zu diesem Renderer.
+ * Zeichnet eine ebene Figur, ein Schrägbild, einen Zuordnungsgraphen oder einen
+ * Prozentstreifen als SVG-Zeichenkette. Teilflächen-Raster und Tabellen
+ * (ältere Figurenarten) gehören nicht zu diesem Renderer.
  */
 export function renderFigure(figur: TaskFigure, optionen: RenderOptionen = {}): RenderErgebnis | null {
   const id = (optionen.id ?? 'fig').replace(/[^A-Za-z0-9_-]/g, '-');
@@ -880,6 +1024,9 @@ export function renderFigure(figur: TaskFigure, optionen: RenderOptionen = {}): 
   }
   if (figur.kind === 'zuordnungsgraph') {
     return renderZuordnungsgraph(figur, id);
+  }
+  if (figur.kind === 'prozentstreifen') {
+    return renderProzentstreifen(figur, id);
   }
   return null;
 }

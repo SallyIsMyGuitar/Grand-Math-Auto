@@ -140,3 +140,18 @@ Kein neuer Antworttyp und kein neuer Parser; verwendet werden ausschließlich `n
   bei Faktorangaben unterscheiden sich die Zahlenwerte, bei Verhältnisgleichungen die Lösungen für x.
 - **Keine Eingabe von Einheiten, Prozentzeichen oder Formeln**; keine Toleranzen, keine Rundung. Ergebnisse sind stets exakt rationale Werte und als endliche
   Dezimalzahl mit höchstens sechs Nachkommastellen darstellbar (für alle 6000 Instanzen geprüft).
+
+## Antwortvertrag der Prozentrechnung (P2.2.5 Teil B, 07.12.2026)
+M06-PROP-03 nutzt ausschließlich die vorhandenen Antworttypen `number` und `single_choice`; es gibt **keinen neuen Antworttyp und keinen neuen Parser**.
+
+| Gesuchte Größe | `answerType` | `expected` | `requiredForm` | Eingabebeispiele |
+|---|---|---|---|---|
+| Prozentwert PW | number | exakter Betrag (€, l, kg, Anzahl) | `any` (€) bzw. `integer` (Anzahl, Liter) | `36`, `36,00` (€); `48` (Anzahl) |
+| Grundwert GW | number | exakter Betrag | `any` (€) bzw. `integer` | `320`, `320,00` (€); `60` (Personen) |
+| Prozentsatz p | number | **Prozentzahlenwert** (ganze Zahl) | `integer` | `15` (nicht `0,15`, nicht `15 %`) |
+| Größe benennen | single_choice | Index der richtigen Option | `any` | Auswahl `A`–`C` |
+
+- **Prozentnotation:** Der Antwortvertrag legt den Prozentzahlenwert fest (15 bei vorgegebenem Prozentzeichen). Das Prozentzeichen steht im Aufgabentext und im Antwortsatz, nicht in der Eingabe; die Eingabe `15` wird als `correct` bewertet, `0,15` als `incorrect`.
+- **Exaktheit:** Alle Werte sind exakte Brüche (`Rational`). Geldbeträge sind centgenau (`expected · 100` ganzzahlig), diskrete Anzahlen und Prozentzahlen ganzzahlig; der öffentliche Validator `validateAnswer` erhält dieselben Werte und `requiredForm` wie im Spiel.
+- **Grenzen:** Grundwert immer positiv (keine Division durch null); 0 % und 100 % kommen als Ergebnis nicht vor, weil die Generatoren Prozentsätze aus 5–85 % (bzw. 10–75 % in Stufe 1) ziehen; ein Prozentsatz von 0 oder 100 wird damit nicht abgefragt. Prozentsätze mit Dezimalkomma (z. B. 22,5 % wie im amtlichen Beispiel) sind bewusst ausgeschlossen, weil sie ohne Rundung nicht exakt als ganzzahliger Prozentzahlenwert darstellbar wären.
+- **Prozentstreifen:** Die Abbildung ist kein Antwortkanal. Bei gesuchtem Prozentsatz ist die Darstellung schematisch (gleiche Breiten, sichtbarer Hinweis „nicht maßstäblich“); ein maßstäblicher Streifen mit gesuchtem Abschnitt ohne Prozentangabe wird von `pruefeProzentstreifenFigur` als lösungsverratend abgelehnt.

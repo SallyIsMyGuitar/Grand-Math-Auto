@@ -1,7 +1,35 @@
 # Changelog
 
+## 0.8.0-prototype – 2026-12-07 – P2.2.5 Teil B: Prozentrechnung und Gesamtabschluss (Teile A und B)
+DeepSeek V4.1 Flash, Denkaufwand automatisch (Mistral Hosted in Mistral Vibe Cloud). Branch `vibe/p2-2-5-proportionalitaet-25f40c`.
+**Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik,
+Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; PROP-01/02 unverändert.
+- **M06-PROP-03 Prozentrechnung** (RS-M6-LB6, Jahrgangsstufe 6, Profil alle, ohne Taschenrechner): zwölf Varianten in drei Stufen –
+  einfache Prozentsätze und Erkennen der drei Grundgrößen, allgemeine Prozentwert-, Grundwert- und Prozentsatzaufgaben mit Dezimalkomma,
+  Ablesen am Prozentstreifen, einstufige Rabatte und Preissteigerungen, Sportstatistik, Anteile von Personengruppen, Füllstände mit
+  Einheitenumrechnung (hl → l). Genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung, ganzzahlige Anzahlen,
+  centgenaue Geldbeträge, Grundwert positiv.
+- **Antwortvertrag:** Bei gesuchtem Prozentsatz wird der Prozentzahlenwert eingegeben (15 bei vorgegebenem Prozentzeichen),
+  `requiredForm = 'integer'`; kein neuer Antworttyp und kein neuer Parser.
+- **Neue Abbildungsart `prozentstreifen`** (deklarativ, JSON-kompatibel): Gesamtstreifen entspricht 100 %, Teilflächen proportional zu den
+  Anteilen, Beschriftung der bekannten Größen, gesuchte Größen mit „?“. Ist der Prozentsatz gesucht, wird schematisch gezeichnet (gleiche
+  Breiten, sichtbar „nicht maßstäblich“), damit die Abbildung die Lösung nicht verrät. Datenprüfung in `src/math/prozent.ts`, Zeichnung im
+  bestehenden SVG-Renderer. Geometrie-, Algebra- und Teil-A-Abbildungen sowie alle bisherigen Fingerprints bleiben unverändert.
+- **Tests:** 3000 neue Generatorinstanzen (1 Familie × 3 Stufen × 1000 Seeds), damit **75 000** insgesamt bei 25 Familien; 594 Unit-Tests
+  (19 neu), unabhängige Nachrechnung aus den sichtbaren Inhalten, zwölf Gegenproben (u. a. vertauschter Grundwert, Faktor 100, falsche
+  Bezugsgröße beim Preisnachlass, Division durch null, verräterischer Prozentstreifen); `npm ci`, `npm run check`, `npm audit` (0
+  Schwachstellen) und `git diff --check` erfolgreich.
+- **Quellen:** Fachlehrplan RS 6 LB6 (4. Kompetenzerwartung) und Grundlegende Inhalte 6, S. 22–24, in dieser Sitzung tatsächlich abgerufen
+  und ausgewertet; Prozentstreifen ist eine Projektentscheidung (im amtlichen Material nicht abgebildet). Einschränkungen in CURRICULUM_SOURCES.md.
+- **Abnahme:** `docs/abnahme/P2.2.5-proportionalitaet.md` um drei reguläre und acht Spezialbeispiele ergänzt, neue Vorschau
+  `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html`; Browser-Sichtprüfung in dieser Umgebung nicht möglich (O16), rechnerische
+  Beschriftungsprüfung ersatzweise in der Testsuite. Versionsabhängige Berichte neu erzeugt.
+- **Korrektur:** Die P2.2.4-Statusangabe „Teil B folgt auf demselben Branch“ ist überholt und wurde in TASK_GENERATORS.md richtiggestellt
+  (Teil B ist seit 0.7.0-prototype umgesetzt; P2.2.4 bleibt nicht freigegeben).
+- P2.2.5 ist **nicht freigegeben**; unabhängige Prüfung (GPT-6.2 Sol / Codex) und fachliche Abnahme stehen aus.
+
 ## 0.7.3-prototype + P2.2.5 Teil A (Direkte Proportionalität) – Branch `vibe/p2-2-5-proportionalitaet-25f40c`
-Noch ohne Versionsanhebung (Teil B hebt auf 0.8.0-prototype an).
+Ohne Versionsanhebung; Teil B hat die Version anschließend auf 0.8.0-prototype angehoben.
 - **M06-PROP-01 Direkte Proportionalität erkennen und darstellen** (RS-M6-LB6, Jahrgangsstufe 6, Profil alle, ohne Taschenrechner):
   neun Varianten in drei Stufen – Zuordnungsvorschriften beurteilen, Tabellen prüfen, Gegenbeispiele unterscheiden, Proportionalitätsfaktor
   bestimmen, Tabellenwerte ergänzen, Werte am Graphen ablesen, Ursprungshalbgerade unter vier Teilgraphen erkennen, fehlerhafte Tabellenzeilen

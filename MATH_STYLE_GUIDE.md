@@ -122,3 +122,22 @@ Festlegungen dieses Pakets:
   („Der Punkt (0|0) gehört zur Ursprungshalbgeraden; ein Quotient wird dort nicht gebildet“).
 - **Keine falschen Gleichheitsketten:** Gleichungsketten enthalten nur wertgleiche Seiten; Dezimalzahlen stehen nie im Zähler eines KaTeX-Bruchs,
   stattdessen wird die Divisionsschreibweise mit Doppelpunkt verwendet (`1,5 : 2 = 0,75`).
+
+## Prozentrechnung und Prozentstreifen (P2.2.5 Teil B, 07.12.2026)
+Belegt am Zeichenkatalog (Stand 12.07.2022, S. 3 „Prozent“) und an den Grundlegenden Inhalten 6 (Stand 19.04.2024), S. 22–24.
+
+| Schreibweise | Verwendung | Beleg |
+|---|---|---|
+| `15 %` (Zahl, Leerzeichen, Prozentzeichen) | sichtbare Prozentangabe in Text, Beschriftung und Lösung | GI 6 S. 22 („19 %“, „3,6 %“) |
+| `\text{%}` in KaTeX | Prozentzeichen aufrecht wie eine Einheit, z. B. `15\ \text{%}` | Konvention dieses Pakets (analog `\text{kg}`) |
+| GW, PW, p | Grundwert, Prozentwert, Prozentsatz (Prozentzahl) | GI 6 S. 22 (3.1) |
+| `100\ \text{%}\;\widehat{=}\;380` / `1\ \text{%}\;\widehat{=}\;3{,}8` / `15\ \text{%}\;\widehat{=}\;57` | Dreisatzschema der Prozentrechnung, Prozentwert links | GI 6 S. 23 |
+| `22{,}5\ \text{%}\;\widehat{=}\;117` … `100\ \text{%}\;\widehat{=}\;520` | Dreisatzschema der Grundwertberechnung | GI 6 S. 24 |
+| `380\ \text{Schüler}\cdot 15 : 100 = 57\ \text{Schüler}` | exakte Gleichungskette, wenn der 1-%-Schritt nicht exakt darstellbar ist | Konvention dieses Projekts |
+| `p = 15` als Antwort | Antwortvertrag: Prozentzahlenwert bei vorgegebenem Prozentzeichen | Auftrag P2.2.5 Teil B; GI 6 S. 22 (p/100 = p %) |
+
+Weitere Festlegungen:
+- **Antwortvertrag:** Bei gesuchtem Prozentsatz wird der Prozentzahlenwert eingegeben (15, nicht 0,15), `requiredForm` ist `integer`. Kein neuer Antworttyp, kein neuer Parser.
+- **Prozentstreifen:** Der Gesamtstreifen entspricht 100 %. Beschriftung der bekannten Größen unter dem Streifen in der Form „Prozentsatz % ≙ Wert“ (z. B. „25 % ≙ 40 Kinder“), gesuchte Größen mit „?“; die Gesamtbeschriftung lautet „100 % ≙ Wert“ bzw. „100 % ≙ ?“. Ist der Prozentsatz selbst gesucht, wird der Streifen **schematisch** (gleiche Breiten, sichtbarer Zusatz „schematisch (nicht maßstäblich)“) gezeichnet oder weggelassen – eine maßstäbliche Teilfläche wäre die Lösung.
+- **Keine falschen Gleichheitsketten:** Jede Zeile ist wertgleich; Größenangaben stehen auf beiden Seiten einer Gleichungskette, Dreisatzzeilen tragen links den Prozentsatz und rechts die Größe.
+- **Keine lösungsverratenden Hinweise:** Hinweise nennen Grundwert, Prozentwert oder Prozentsatz, nie das Ergebnis; der zweite Hinweis beschreibt den 1-%-Schritt bzw. die Rückrechnung.

@@ -6,7 +6,12 @@
 // sichtbaren Aufgabeninhalte (Aufgabentext, KaTeX-Formel, Tabellenzellen,
 // Graphdaten) und nicht die Produktionsparameter.
 
-import type { MathTask, TabelleFigure, ZuordnungsgraphFigure } from '../../src/math/types';
+import type {
+  MathTask,
+  ProzentstreifenFigure,
+  TabelleFigure,
+  ZuordnungsgraphFigure,
+} from '../../src/math/types';
 import { bmake, bmul, bdiv, beq, formatRatGerman, type BigRat } from './mathReference';
 
 /** Vorgesehene Varianten je Familie und Stufe; alle müssen tatsächlich auftreten. */
@@ -21,7 +26,22 @@ export const PROP_VARIANTS: Readonly<Record<string, Readonly<Record<number, read
     2: ['verhaeltnisgleichung-loesen', 'verhaeltnisgleichung-kuerzen', 'verhaeltnisgleichung-auswahl'],
     3: ['dreisatz-einheiten', 'dreisatz-tabelle', 'verhaeltnisgleichung-sachkontext'],
   },
+  'M06-PROP-03': {
+    1: ['prozentwert-einfach', 'grundwert-einfach', 'prozentzahl-einfach', 'groesse-erkennen'],
+    2: ['prozentwert-allgemein', 'grundwert-berechnen', 'prozentsatz-berechnen', 'prozentstreifen-ablesen'],
+    3: ['rabatt', 'preissteigerung', 'sportstatistik', 'personengruppe', 'fuellstand'],
+  },
 };
+
+/** Zählwörter, deren Werte ganzzahlig sein müssen (diskrete Anzahlen). */
+export const PROP_ZAEHLWOERTER: readonly string[] = [
+  'Kinder',
+  'Personen',
+  'Mitglieder',
+  'Jugendliche',
+  'Treffer',
+  'Würfe',
+];
 
 /** Deutsche Zahl (Komma oder Punkt) exakt als Bruch; Einheiten und Leerzeichen werden entfernt. */
 export function refNumber(text: string): BigRat {
@@ -271,4 +291,73 @@ export function refNumberValue(value: BigRat): number {
 /** Gleichheit zweier exakter Brüche. */
 export function refGleich(a: BigRat, b: BigRat): boolean {
   return beq(a, b);
+}
+
+
+// ---------------------------------------------------------------------------
+// Prozentrechnung (P2.2.5 Teil B): unabhängiges Lesen der sichtbaren Angaben
+// ---------------------------------------------------------------------------
+
+/** Einheiten, die in den Sachtexten der Prozentaufgaben vorkommen (längere zuerst). */
+const EINHEIT_MUSTER = '€|hl|ml|l|kg|g|Kinder|Personen|Mitglieder|Jugendliche|Treffer|Würfe';
+
+/** Alle Prozentzahlen eines Textes in der Reihenfolge ihres Auftretens. */
+export function refProzentZahlen(text: string): BigRat[] {
+  return [...text.matchAll(/(\d+(?:,\d+)?)\s*%/g)].map((treffer) => refNumber(treffer[1] as string));
+}
+
+export interface RefGroesse {
+  readonly wert: BigRat;
+  readonly einheit: string;
+}
+
+/** Alle Größenangaben „Zahl Einheit“ eines Textes in der Reihenfolge ihres Auftretens. */
+export function refGroessen(text: string): RefGroesse[] {
+  const muster = new RegExp(`(\\d+(?:,\\d+)?)\\s*(${EINHEIT_MUSTER})(?![A-Za-zÄÖÜäöüß²³])`, 'g');
+  return [...text.matchAll(muster)].map((treffer) => ({
+    wert: refNumber(treffer[1] as string),
+    einheit: treffer[2] as string,
+  }));
+}
+
+/** Erste Größenangabe; wirft, wenn keine vorhanden ist. */
+export function refErsteGroesse(text: string): RefGroesse {
+  const erste = refGroessen(text)[0];
+  if (!erste) {
+    throw new Error(`Keine Größenangabe in „${text}“`);
+  }
+  return erste;
+}
+
+/** Erste Prozentzahl; wirft, wenn keine vorhanden ist. */
+export function refErsteProzentzahl(text: string): BigRat {
+  const erste = refProzentZahlen(text)[0];
+  if (!erste) {
+    throw new Error(`Keine Prozentzahl in „${text}“`);
+  }
+  return erste;
+}
+
+/** Letzter Satz (oder die letzten beiden Sätze) eines Aufgabentextes; enthält die Frage. */
+export function refFrage(text: string): string {
+  return text.split('. ').slice(-2).join('. ');
+}
+
+/** Volumenangabe in Liter (hl = 100 l, ml = 0,001 l). */
+export function refInLiter(groesse: RefGroesse): BigRat {
+  if (groesse.einheit === 'hl') {
+    return bmul(groesse.wert, { n: 100n, d: 1n });
+  }
+  if (groesse.einheit === 'ml') {
+    return bdiv(groesse.wert, { n: 1000n, d: 1n });
+  }
+  return groesse.wert;
+}
+
+export function refStreifenFigure(task: MathTask): ProzentstreifenFigure {
+  const figure = task.figure;
+  if (!figure || figure.kind !== 'prozentstreifen') {
+    throw new Error('Aufgabe ohne Prozentstreifen');
+  }
+  return figure;
 }

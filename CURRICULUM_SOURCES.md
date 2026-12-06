@@ -113,3 +113,20 @@ In dieser Sitzung waren die LehrplanPLUS-Seiten und das PDF der Grundlegenden In
 - Das PDF des **Zeichenkatalogs** (RS M 5–10) wurde in dieser Sitzung **nicht erneut heruntergeladen**; die verwendeten Zeichen (≙ „entspricht“, echter Bruchstrich, deutsches Dezimalkomma, ∝) folgen dem in P2.2.1 geprüften Stand (12.07.2022).
 - Direkte HTTP-Abrufe über die Kommandozeile sind in dieser Umgebung gesperrt; die PDFs konnten nur über den Dokumentenabruf des Assistenten gelesen werden.
 - Ein Abgleich der Aufgabentexte mit einem Schulbuch hat nicht stattgefunden.
+
+## Verifizierte Quellen P2.2.5 Teil B – Prozentrechnung (tatsächlich abgerufen am 07.12.2026)
+- **Fachlehrplan Mathematik 6, Realschule** (`https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/6/mathematik`): HTML-Seite erneut vollständig abgerufen. Lernbereich 6 „Direkte Proportionalität“, vierte Kompetenzerwartung wörtlich: „identifizieren den Prozentsatz, Grundwert und Prozentwert in Sachverhalten und nutzen den Dreisatz und Verhältnisgleichungen bei der rechnerischen Ermittlung von Prozentwert, Grundwert und Prozentsatz“. Diese Erwartung trägt M06-PROP-03; die Prozentrechnung steht damit in LB6 (nicht in LB1, wo nur das Umwandeln zwischen Bruch, Dezimalzahl und Prozent gefordert ist).
+- **Grundlegende Inhalte Mathematik 6, Realschule**, Stand **19.04.2024**, 24 Seiten (`https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf`): **PDF-Volltext in dieser Sitzung tatsächlich abgerufen** (Dokumentdatum 19.04.2024). Einschlägig für Teil B:
+  - **S. 22, Nr. 3 „Prozentrechnung“**: „Bruchteile gibt man oft in Prozent (‚von Hundert‘) an. Dabei gilt: 1/100 = 0,01 = 1 %; p/100 = p %“, mit Beispielen (19/100 = 19 %, 1/2 = 50 %, 2/5 = 40 %, 6/200 = 3 %, 36/1000 = 3,6 %).
+  - **S. 22, Nr. 3.1 „Begriffe der Prozentrechnung“**: Beispiel „Von 135 Schülerinnen erhielten 60 %, also 81 Schülerinnen Urkunden“ mit den amtlichen Bezeichnungen **Grundwert (GW)**, **Prozentsatz (p)**, **Prozentwert (PW)**.
+  - **S. 23, Nr. 3.2 „Berechnungen“**: „Die Zahlen- bzw. Größenpaare bei der Prozentrechnung sind quotientengleich. Es gilt: Prozentsatz p / 100 = Prozentwert PW / Grundwert GW“; Prozentwertberechnung (15 % von 380 → 57), Prozentsatzberechnung (260 von 650 → 40 %), jeweils mit Verhältnisgleichung **und** Dreisatzschema (`100 % ≙ 380`, `1 % ≙ 3,8`, `15 % ≙ 57` bzw. `100 % ≙ 650`, `1 % ≙ 6,5`, `40 % ≙ 260`).
+  - **S. 24**: Grundwertberechnung (117 Schüler = 22,5 % → GW = 520) mit Verhältnisgleichung und Dreisatz (`22,5 % ≙ 117`, `1 % ≙ 5,2`, `100 % ≙ 520`).
+  - Die Dreisatzzeilen dieses Projekts folgen exakt diesem amtlichen Schema; wo der 1-%-Schritt nicht centgenau bzw. nicht ganzzahlig darstellbar ist, tritt eine exakte Gleichungskette an seine Stelle (keine Rundung).
+- **Serviceinformationen** `…/serviceinformation/l293189` (Grundlegende Inhalte Jahrgangsstufe 6) und `…/serviceinformation/l100441` (Zeichenkatalog) erneut abgerufen; beide verlinken die genannten PDFs und ordnen sie „Mathematik 5–10, Realschule“ zu.
+
+**Einschränkungen (ehrlich dokumentiert):**
+- Der **Prozentstreifen** ist eine Projektentscheidung zur Veranschaulichung (Anschluss an die Kompetenz „Darstellungsformen verwenden“ und an die 100-%-Zeilen des Dreisatzes). Die Grundlegenden Inhalte 6, S. 22–24, zeigen **keinen** Prozentstreifen; ein amtliches Muster dieser Abbildung wurde nicht geprüft.
+- Neue **22,5 %**-artige Prozentsätze (nicht ganzzahlig) kommen im Vorbild vor, werden im Generator aber **nicht** verwendet, weil der Antwortvertrag den ganzzahligen Prozentzahlenwert verlangt (keine Rundung).
+- Das PDF des **Zeichenkatalogs** (RS M 5–10, Stand 12.07.2022) wurde in dieser Sitzung nicht erneut heruntergeladen; die verwendeten Zeichen (≙, % als aufrechtes Einheitenzeichen, deutsches Dezimalkomma) folgen dem in P2.2.1 geprüften Stand.
+- Eine visuelle Kontrolle der Abbildungen des PDFs (Satzbild, Graphen) hat nicht stattgefunden; die Auswertung beruht auf dem maschinell extrahierten Volltext (Seitenzählung „Seite x von 24“).
+- Ein Abgleich mit einem Schulbuch hat nicht stattgefunden.

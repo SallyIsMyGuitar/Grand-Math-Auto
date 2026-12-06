@@ -26,6 +26,7 @@ import { alg02 } from './generators/alg02';
 import { alg03 } from './generators/alg03';
 import { prop01 } from './generators/prop01';
 import { prop02 } from './generators/prop02';
+import { prop03 } from './generators/prop03';
 
 /** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5). */
 export const generators: readonly GeneratorDefinition[] = [
@@ -53,6 +54,7 @@ export const generators: readonly GeneratorDefinition[] = [
   alg03,
   prop01,
   prop02,
+  prop03,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

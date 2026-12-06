@@ -174,8 +174,8 @@ Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teilo
 ### Testergebnisse
 474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und MATH_VALIDATION.md.
 
-## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6; mit Teil B abgeschlossen, siehe unten)
-Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) folgt auf demselben Branch.
+## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6)
+Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) ist auf demselben Branch in 0.7.0-prototype umgesetzt und dort dokumentiert; P2.2.4 ist damit **vollständig implementiert, aber weiterhin nicht unabhängig geprüft und nicht freigegeben**.
 
 | Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
 |---|---|---|---|---|---|
@@ -228,7 +228,7 @@ Implementiert und automatisch geprüft (6000 neue Instanzen, unabhängige Refere
 |---|---|---|---|---|---|
 | M06-PROP-01 | RS-M6-LB6 | 6 | Direkte Proportionalität erkennen und darstellen | Fachlehrplan RS 6 LB6; GI 6 (19.04.2024) S. 20–22 | implementiert |
 | M06-PROP-02 | RS-M6-LB6 | 6 | Dreisatz und Verhältnisgleichungen | ebenda, S. 22 | implementiert |
-| M06-PROP-03 | RS-M6-LB6 | 6 | Prozentrechnung | ebenda, S. 22–23 | Teil B, offen |
+| M06-PROP-03 | RS-M6-LB6 | 6 | Prozentrechnung | ebenda, S. 22–24; Fachlehrplan LB6 (4. Kompetenzerwartung) | implementiert (Teil B) |
 
 Gemeinsam: Profil „alle“, Jahrgangsstufe 6, „Ohne Taschenrechner“, genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung.
 
@@ -266,3 +266,35 @@ Gemeinsam: Profil „alle“, Jahrgangsstufe 6, „Ohne Taschenrechner“, genau
 `ZuordnungsPunkt { x, y, kennzeichen|null, gesucht }`. Geprüft von `pruefeZuordnungsFigur` (Achsen, Teilstriche, Punktlagen, Ursprungstreue,
 Quotientengleichheit einer Ursprungshalbgeraden, Achsenabschnitt ≠ 0 bei Geraden, keine doppelten x-Werte bei Punktfolgen, höchstens eine gesuchte Stelle).
 Gezeichnet von `renderZuordnungsgraph` im bestehenden SVG-Renderer; die Daten gehen vollständig in den Fingerprint ein.
+
+## Status P2.2.5 Teil B (07.12.2026): Prozentrechnung, 25 Familien (0.8.0-prototype)
+Implementiert und automatisch geprüft (3000 neue Instanzen, unabhängige Referenz aus den sichtbaren Inhalten),
+**zur unabhängigen technischen Prüfung (GPT-6.2 Sol / Codex) und fachlichen Abnahme bereit – nicht freigegeben.**
+Basis: Teil A auf Branch `vibe/p2-2-5-proportionalitaet-25f40c`; P2.2.5 ist damit vollständig implementiert (75 000 Generatorinstanzen).
+
+| Generator-ID | Themen-ID | Jg. | Familie | Quelle (geprüft) | Status |
+|---|---|---|---|---|---|
+| M06-PROP-03 | RS-M6-LB6 | 6 | Prozentrechnung (GW, PW, p; Prozentstreifen) | Fachlehrplan RS 6 LB6, 4. Kompetenzerwartung (07.12.2026 abgerufen); GI 6 (19.04.2024) S. 22–24 (Volltext abgerufen) | implementiert |
+
+Gemeinsam mit Teil A: Profil „alle“, Jahrgangsstufe 6, „Ohne Taschenrechner“, genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung.
+
+### Varianten und Parametergrenzen (zwölf Varianten in drei Stufen)
+- **Stufe 1** – `prozentwert-einfach` (Prozentsatz p ∈ {10, 20, 25, 50, 75}; Grundwerte ganze Euro aus {40 … 800} bzw. Vielfache von 20 aus {20 … 600} bzw. Liter {200 … 8000}, damit der Prozentwert ganzzahlig bzw. centgenau bleibt; in der Hälfte der Fälle mit maßstäblichem Prozentstreifen),
+  `grundwert-einfach` (p ∈ {20, 25, 50}, Gesamtstreifen gesucht), `prozentzahl-einfach` (einfache Prozentsätze, Antwort als Prozentzahlenwert),
+  `groesse-erkennen` (Single Choice: Grundwert GW / Prozentwert PW / Prozentsatz p zu einer benannten Angabe; Grundgesamtheiten Kinder oder Euro).
+- **Stufe 2** – `prozentwert-allgemein` (p ∈ {5, 12, 15, 18, 22, 24, 35, 40, 45, 55, 65, 85}; Geld-Grundwerte mit Cent, Zählwerte ganzzahlig; Prozentstreifen optional),
+  `grundwert-berechnen` (alle drei Grundaufgaben rückwärts, Prozentstreifen optional), `prozentsatz-berechnen` (Antwort Prozentzahlenwert, Prozentstreifen **schematisch**),
+  `prozentstreifen-ablesen` (alle Angaben stehen ausschließlich im Streifen: Gesamtbeschriftung und Abschnittsbeschriftung; Text enthält keine Zahl).
+- **Stufe 3** – `rabatt` (einstufig; gesucht Nachlass in Prozent oder in Euro; Grundwert ganze Euro 200–600, p ∈ {5, 10, 15, 20, 25, 30, 40, 50}),
+  `preissteigerung` (Erhöhung in Euro, Erhöhung in Prozent oder neuer Preis als zweiter Schritt), `sportstatistik` (Würfe 20–80, Treffer ganzzahlig; gesucht Quote, Treffer oder Anzahl der Würfe),
+  `personengruppe` (Personen als Vielfache von 20, 40–400; gesucht Anteil, Anzahl oder Mitgliederzahl), `fuellstand` (Tank 200–1200 l in 20-l-Schritten, Anzeige in l oder hl; gesucht Füllmenge in Litern, Füllgrad in Prozent oder Tankinhalt; mit Einheitenumrechnung 1 hl = 100 l).
+- **Antwortvertrag:** `number`; `requiredForm` = `integer` bei Zählwerten, Prozentzahlen und ganzzahligen Literangaben, `any` bei Geldbeträgen. Prozentzahlen sind immer ganzzahlig; bei gesuchtem Prozentsatz wird der Prozentzahlenwert erwartet (15 bei vorgegebenem Prozentzeichen). Diskriminante Anzahlen sind ganzzahlig, Geldbeträge centgenau, Grundwerte positiv, keine Division durch null.
+- **Nicht enthalten:** Zinsrechnung, mehrstufige prozentuale Veränderungen, Rückwärtsrechnung mit verändertem Grundwert, Rundung, Prozentsätze außerhalb 5–85 %, Prozentstreifen mit unbekanntem Anteil in maßstäblicher Darstellung.
+
+### Prozentstreifen (Abbildungsvertrag)
+`kind: 'prozentstreifen'` mit `abschnitte` (Anteil als exakter Bruch, Beschriftung, `gesucht`), `gesamtBeschriftung` („100 % ≙ Wert“ oder „100 % ≙ ?“) und `darstellung`
+(`massstaeblich` | `schematisch`). Der Gesamtstreifen entspricht 100 %, die Summe der Anteile ist exakt 1, genau eine Größe ist gesucht (Abschnitt oder Gesamtheit).
+Maßstäbliche Abschnitte sind proportional gezeichnet; ein gesuchter Abschnitt trägt dort stets seine Prozentangabe, damit die Fläche nichts verrät. Ist der Prozentsatz gesucht, ist die Darstellung schematisch (gleiche Breiten) und sichtbar als „nicht maßstäblich“ gekennzeichnet.
+
+### Testergebnisse (Teil B)
+594 Unit-Tests bestanden (23 Dateien; 19 neue: 5 Generatorprüfungen, 12 Gegenproben/Regressionen zu Prozentstreifen, 2 Vorschauprüfungen – genaue Aufteilung in TESTING.md); **3000 neue Generatorinstanzen** (1 Familie × 3 Stufen × 1000 Seeds), damit **75 000** insgesamt; elf Gegenproben (vertauschter Grundwert/Prozentwert, Faktor 100, Prozentwert als Prozentzahl, falsche Bezugsgröße beim Preisnachlass, Division durch null, nicht ganzzahlige Personenzahl, widersprüchliche Streifenbeschriftung, durch die Abbildung verratene Lösung, maßstäblicher Streifen mit gesuchtem Prozentsatz, unvollständige Streifenfläche, Überlappung/Überstand der Beschriftung). Fingerprints der Teil-A-Beispiele unverändert (Abnahmebericht gegen den Code geprüft). `npm ci`, `npm run check`, `npm audit` (0 Schwachstellen), `git diff --check` erfolgreich. Browser-Sichtprüfung der Prozentstreifen **nicht ausgeführt** (Chromium startet in dieser Umgebung nicht, offener Punkt O16).

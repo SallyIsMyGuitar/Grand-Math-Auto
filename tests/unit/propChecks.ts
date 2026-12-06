@@ -1,14 +1,16 @@
-// Unabhängige Prüfung der sichtbaren Aufgabeninhalte von M06-PROP-01/02.
+// Unabhängige Prüfung der sichtbaren Aufgabeninhalte von M06-PROP-01/02/03.
 //
 // Diese Datei enthält die eigentliche Prüflogik der Generator- und
-// Gegenproben-Tests: Sie liest Aufgabentext, KaTeX-Formel, Tabellenzellen und
-// Graphdaten der fertigen Aufgabe und rechnet daraus unabhängig nach. Die
-// Gegenproben in prop-review-regression.test.ts verändern gezielt sichtbare
-// Inhalte; jede solche Veränderung muss hier zu einem Befund führen.
+// Gegenproben-Tests: Sie liest Aufgabentext, KaTeX-Formel, Tabellenzellen,
+// Graphdaten und Prozentstreifen der fertigen Aufgabe und rechnet daraus
+// unabhängig nach. Die Gegenproben in prop-review-regression.test.ts verändern
+// gezielt sichtbare Inhalte; jede solche Veränderung muss hier zu einem Befund
+// führen.
 
 import type { MathTask } from '../../src/math/types';
 import { taskFingerprint } from '../../src/math/fingerprint';
 import { pruefeZuordnungsFigur } from '../../src/math/zuordnung';
+import { pruefeProzentstreifenFigur } from '../../src/math/prozent';
 import { validateAnswer, validateChoiceAnswer } from '../../src/math/validation';
 import { renderFigure } from '../../src/geometry/svgRenderer';
 import {
@@ -16,6 +18,8 @@ import {
   bmake,
   bmul,
   bdiv,
+  badd,
+  bsub,
   checkQuantityChain,
   checkSolutionFormula,
   dreisatzPair,
@@ -26,19 +30,29 @@ import {
 import {
   hatFreieVariable,
   refAmount,
+  refErsteGroesse,
+  refErsteProzentzahl,
+  refFrage,
   refGleichungLoesen,
   refGraphFigure,
+  refGroessen,
+  refInLiter,
   refIstUrsprungshalbgerade,
   refKausText,
   refNumber,
   refPaareAusText,
+  refNumberValue,
+  refProzentZahlen,
   refRegelProportional,
+  refStreifenFigure,
   refTable,
   refTablePairs,
   refVerhaeltnisgleichung,
+  PROP_ZAEHLWOERTER,
 } from './propReference';
 
-const PROP_FAMILIES = new Set(['M06-PROP-01', 'M06-PROP-02']);
+const PROP_FAMILIES = new Set(['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03']);
+const EINHEIT_PROZENT = '%';
 
 function params(task: MathTask): Record<string, unknown> {
   return task.params as Record<string, unknown>;
@@ -73,6 +87,166 @@ function letzteTabellenX(task: MathTask): BigRat {
     throw new Error('Letzte Tabellenzeile ohne x-Wert');
   }
   return refNumber(x);
+}
+
+/** Anzeige eines exakten Werts; nicht endliche Dezimalzahlen werden als Bruch gezeigt. */
+function sichereAnzeige(wert: BigRat, einheit: string | null): string {
+  try {
+    return refAmount(wert, einheit);
+  } catch {
+    return einheit === null ? `${wert.n}/${wert.d}` : `${wert.n}/${wert.d} ${einheit}`;
+  }
+}
+
+/** Prozentwert zu Grundwert und Prozentzahl (exakt). */
+function prozentVon(wert: BigRat, prozent: BigRat): BigRat {
+  return bdiv(bmul(wert, prozent), { n: 100n, d: 1n });
+}
+
+/** Grundwert aus Prozentwert und Prozentzahl (exakt). */
+function grundwertAus(pw: BigRat, prozent: BigRat): BigRat {
+  return bdiv(bmul(pw, { n: 100n, d: 1n }), prozent);
+}
+
+/** Prozentzahl aus Grundwert und Prozentwert (exakt). */
+function prozentzahlAus(gw: BigRat, pw: BigRat): BigRat {
+  return bdiv(bmul(pw, { n: 100n, d: 1n }), gw);
+}
+
+/**
+ * Unabhängig aus den sichtbaren Inhalten berechneter Erwartungswert der
+ * Prozentaufgaben (M06-PROP-03). Gelesen werden Aufgabentext und – bei
+ * Ableseaufgaben – ausschließlich der Prozentstreifen; die Parameter der
+ * Aufgabe werden nicht verwendet.
+ */
+export function refProzentExpected(task: MathTask): BigRat {
+  const prompt = task.prompt;
+  switch (task.variant) {
+    case 'prozentwert-einfach':
+    case 'prozentwert-allgemein':
+      return prozentVon(refErsteGroesse(prompt).wert, refErsteProzentzahl(prompt));
+    case 'grundwert-einfach':
+    case 'grundwert-berechnen':
+      return grundwertAus(refErsteGroesse(prompt).wert, refErsteProzentzahl(prompt));
+    case 'prozentzahl-einfach':
+    case 'prozentsatz-berechnen': {
+      const [gw, pw] = refGroessen(prompt);
+      if (!gw || !pw) {
+        throw new Error('Grundwert und Prozentwert nicht lesbar');
+      }
+      return prozentzahlAus(gw.wert, pw.wert);
+    }
+    case 'prozentstreifen-ablesen': {
+      const figur = refStreifenFigure(task);
+      const gesamt = refErsteGroesse(figur.gesamtBeschriftung);
+      const gesucht = figur.abschnitte.find((abschnitt) => abschnitt.gesucht);
+      if (!gesucht) {
+        throw new Error('Kein gesuchter Abschnitt im Prozentstreifen');
+      }
+      const prozent = refProzentZahlen(gesucht.beschriftung)[0];
+      if (prozent === undefined) {
+        throw new Error('Prozentsatz des markierten Abschnitts fehlt');
+      }
+      return prozentVon(gesamt.wert, prozent);
+    }
+    case 'rabatt': {
+      const prozent = refProzentZahlen(prompt);
+      if (prozent.length > 0) {
+        return prozentVon(refErsteGroesse(prompt).wert, prozent[0] as BigRat);
+      }
+      const [gw, pw] = refGroessen(prompt);
+      if (!gw || !pw) {
+        throw new Error('Grundwert und Preisnachlass nicht lesbar');
+      }
+      return prozentzahlAus(gw.wert, pw.wert);
+    }
+    case 'preissteigerung': {
+      const groessen = refGroessen(prompt);
+      if (groessen.length === 2) {
+        const alt = groessen[0] as { wert: BigRat };
+        const neu = groessen[1] as { wert: BigRat };
+        return prozentzahlAus(alt.wert, bsub(neu.wert, alt.wert));
+      }
+      const prozent = refErsteProzentzahl(prompt);
+      const basis = refErsteGroesse(prompt).wert;
+      if (refFrage(prompt).includes('neue Preis')) {
+        return prozentVon(basis, badd({ n: 100n, d: 1n }, prozent));
+      }
+      return prozentVon(basis, prozent);
+    }
+    case 'sportstatistik': {
+      const wirfe = /(\d+)-mal/.exec(prompt);
+      const treffer = refGroessen(prompt).find((groesse) => groesse.einheit === 'Treffer');
+      if (!wirfe) {
+        if (!treffer) {
+          throw new Error('Treffer nicht lesbar');
+        }
+        return grundwertAus(treffer.wert, refErsteProzentzahl(prompt));
+      }
+      const anzahlWuerfe = refNumber(wirfe[1] as string);
+      if (!treffer) {
+        return prozentVon(anzahlWuerfe, refErsteProzentzahl(prompt));
+      }
+      return prozentzahlAus(anzahlWuerfe, treffer.wert);
+    }
+    case 'personengruppe': {
+      const frage = refFrage(prompt);
+      if (frage.includes('Prozent')) {
+        const [gw, pw] = refGroessen(prompt);
+        if (!gw || !pw) {
+          throw new Error('Gruppe und Jugendliche nicht lesbar');
+        }
+        return prozentzahlAus(gw.wert, pw.wert);
+      }
+      const prozent = refErsteProzentzahl(prompt);
+      const basis = refErsteGroesse(prompt).wert;
+      if (frage.includes('Mitglieder')) {
+        return grundwertAus(basis, prozent);
+      }
+      return prozentVon(basis, prozent);
+    }
+    case 'fuellstand': {
+      const groessen = refGroessen(prompt).map((groesse) => refInLiter(groesse));
+      const prozent = refProzentZahlen(prompt)[0];
+      if (prozent === undefined) {
+        const [gw, pw] = groessen;
+        if (!gw || !pw) {
+          throw new Error('Füllmengen nicht lesbar');
+        }
+        return prozentzahlAus(gw, pw);
+      }
+      const basis = groessen[0] as BigRat;
+      if (refFrage(prompt).includes('fasst')) {
+        return grundwertAus(basis, prozent);
+      }
+      return prozentVon(basis, prozent);
+    }
+    default:
+      throw new Error(`Kein Prozentwert für ${task.variant}`);
+  }
+}
+
+/** Bedeutung einer Antwortmöglichkeit der Größenaufgabe (welche Größe ist benannt?). */
+export function refProzentChoiceCorrect(task: MathTask, text: string): boolean {
+  const angabe = /beschreibt die Angabe (.+?) in diesem Text\?/.exec(task.prompt)?.[1];
+  if (angabe === undefined) {
+    throw new Error('Angabe der Größenaufgabe nicht lesbar');
+  }
+  const [gw, pw] = refGroessen(task.prompt);
+  const prozent = refProzentZahlen(task.prompt)[0];
+  const istGrundwert = gw !== undefined && angabe === refAmount(gw.wert, gw.einheit);
+  const istProzentwert = pw !== undefined && angabe === refAmount(pw.wert, pw.einheit);
+  const istProzentsatz = prozent !== undefined && angabe === formatRatGerman(prozent);
+  if (text === 'Grundwert GW') {
+    return istGrundwert;
+  }
+  if (text === 'Prozentwert PW') {
+    return istProzentwert;
+  }
+  if (text === 'Prozentsatz p') {
+    return istProzentsatz;
+  }
+  return false;
 }
 
 /** Alle Quotienten y : x einer Tabelle; gleich oder nicht. */
@@ -250,6 +424,8 @@ export function refChoiceCorrect(task: MathTask, text: string, formula: string |
       }
       throw new Error(`Aussage nicht prüfbar: ${text}`);
     }
+    case 'groesse-erkennen':
+      return refProzentChoiceCorrect(task, text);
     case 'verhaeltnisgleichung-auswahl': {
       if (formula === null) {
         throw new Error('Verhältnisgleichung fehlt');
@@ -305,6 +481,50 @@ function pruefeFormeln(task: MathTask, befunde: string[]): void {
   }
 }
 
+/**
+ * Prüft die gezeichneten Abschnittsbreiten gegen die sichtbaren Prozentangaben:
+ * maßstäblich müssen die Breiten proportional zu den am Abschnitt stehenden
+ * Prozentzahlen sein, schematisch müssen alle Abschnitte gleich breit sein.
+ */
+function pruefeStreifenbreiten(
+  figur: import('../../src/math/types').ProzentstreifenFigure,
+  svg: string,
+  befunde: string[],
+): void {
+  const breiten = [...svg.matchAll(/<rect [^>]*data-art="abschnitt"[^>]*\/>/g)].map((treffer) =>
+    Number(/width="([^"]+)"/.exec(treffer[0])?.[1] ?? 'NaN'),
+  );
+  if (breiten.length !== figur.abschnitte.length) {
+    befunde.push('Abbildung: Anzahl der gezeichneten Abschnitte passt nicht zu den Daten.');
+    return;
+  }
+  if (breiten.some((breite) => !Number.isFinite(breite) || breite <= 0)) {
+    befunde.push('Abbildung: Abschnitt ohne Breite.');
+    return;
+  }
+  const gesamtBreite = breiten.reduce((summe, breite) => summe + breite, 0);
+  if (figur.darstellung === 'schematisch') {
+    const erste = breiten[0] as number;
+    if (breiten.some((breite) => Math.abs(breite - erste) > 0.01)) {
+      befunde.push('Abbildung: schematische Darstellung mit ungleichen Abschnittsbreiten.');
+    }
+    return;
+  }
+  figur.abschnitte.forEach((abschnitt, index) => {
+    const prozent = refProzentZahlen(abschnitt.beschriftung)[0];
+    if (prozent === undefined) {
+      return;
+    }
+    const anteil = refNumberValue(prozent) / 100;
+    const breite = breiten[index] as number;
+    if (Math.abs(breite - anteil * gesamtBreite) > 0.5) {
+      befunde.push(
+        `Abbildung: Abschnitt „${abschnitt.beschriftung}“ ist nicht proportional gezeichnet (${breite} statt ${anteil * gesamtBreite}).`,
+      );
+    }
+  });
+}
+
 function pruefeAbbildung(task: MathTask, befunde: string[]): void {
   const figure = task.figure;
   if (figure === null) {
@@ -356,6 +576,46 @@ function pruefeAbbildung(task: MathTask, befunde: string[]): void {
         }
       }
     }
+  }
+  if (figure.kind === 'prozentstreifen') {
+    for (const befund of pruefeProzentstreifenFigur(figure)) {
+      befunde.push(`Abbildung: ${befund}`);
+    }
+    const gezeichnet = renderFigure(figure, { id: 'pruefung' });
+    if (gezeichnet === null) {
+      befunde.push('Abbildung: Prozentstreifen konnte nicht gezeichnet werden.');
+      return;
+    }
+    const [x0, y0, breite, hoehe] = gezeichnet.viewBox;
+    for (const label of gezeichnet.beschriftungen) {
+      if (
+        label.x0 < x0 - 0.01 ||
+        label.x1 > x0 + breite + 0.01 ||
+        label.y0 < y0 - 0.01 ||
+        label.y1 > y0 + hoehe + 0.01
+      ) {
+        befunde.push(`Abbildung: Beschriftung „${label.text}“ ist abgeschnitten.`);
+      }
+    }
+    for (let i = 0; i < gezeichnet.beschriftungen.length; i++) {
+      for (let j = i + 1; j < gezeichnet.beschriftungen.length; j++) {
+        const a = gezeichnet.beschriftungen[i];
+        const b = gezeichnet.beschriftungen[j];
+        if (a === undefined || b === undefined) {
+          continue;
+        }
+        if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) {
+          befunde.push(`Abbildung: Beschriftungen „${a.text}“ und „${b.text}“ überlappen sich.`);
+        }
+      }
+    }
+    if (gezeichnet.svg.includes('<script')) {
+      befunde.push('Abbildung: Skript im SVG.');
+    }
+    if (!gezeichnet.svg.includes('data-art="prozentstreifen-rahmen"')) {
+      befunde.push('Abbildung: Rahmen des Prozentstreifens fehlt.');
+    }
+    pruefeStreifenbreiten(figure, gezeichnet.svg, befunde);
   }
   if (figure.kind === 'tabelle') {
     const kopf = figure.spalten;
@@ -456,18 +716,18 @@ export function pruefePropTask(task: MathTask): string[] {
   }
   let erwartet: BigRat;
   try {
-    erwartet = refPropExpected(task);
+    erwartet = task.generatorId === 'M06-PROP-03' ? refProzentExpected(task) : refPropExpected(task);
   } catch (error) {
     befunde.push(`Referenz nicht berechenbar: ${error instanceof Error ? error.message : String(error)}`);
     return befunde;
   }
   if (!beq(erwartet, bmake(BigInt(task.expected.n), BigInt(task.expected.d)))) {
     befunde.push(
-      `Erwarteter Wert ${formatRatGerman(bmake(BigInt(task.expected.n), BigInt(task.expected.d)))} statt ${formatRatGerman(erwartet)}.`,
+      `Erwarteter Wert ${sichereAnzeige(bmake(BigInt(task.expected.n), BigInt(task.expected.d)), null)} statt ${sichereAnzeige(erwartet, null)}.`,
     );
   }
   const einheit = erwarteteEinheit(task);
-  const angezeigt = refAmount(erwartet, einheit);
+  const angezeigt = sichereAnzeige(erwartet, einheit);
   const letzterSchritt = task.solution[task.solution.length - 1];
   if (letzterSchritt === undefined || !letzterSchritt.text.includes(angezeigt)) {
     befunde.push(`Ergebnis „${angezeigt}“ fehlt im Antwortsatz.`);
@@ -478,7 +738,42 @@ export function pruefePropTask(task: MathTask): string[] {
       befunde.push('Geldbetrag ist nicht centgenau.');
     }
   }
-  const eingabe = formatRatGerman(erwartet);
+  if (task.generatorId === 'M06-PROP-03') {
+    if (
+      einheit !== null &&
+      PROP_ZAEHLWOERTER.includes(einheit) &&
+      (task.expected.d !== 1 || erwartet.d !== 1n)
+    ) {
+      befunde.push(`Diskrete Anzahl „${angezeigt}“ ist nicht ganzzahlig.`);
+    }
+    if (einheit === EINHEIT_PROZENT) {
+      if (erwartet.d !== 1n) {
+        befunde.push('Prozentzahl ist nicht ganzzahlig (Antwortvertrag: Prozentzahlenwert).');
+      }
+      if (task.requiredForm !== 'integer') {
+        befunde.push('Prozentzahl ohne Formforderung „integer“.');
+      }
+    }
+    for (const text of [task.prompt, task.hint1.text, task.hint2.text, ...task.solution.map((step) => step.text)]) {
+      if (/\d%/.test(text)) {
+        befunde.push(`Prozentzeichen ohne Leerzeichen in „${text}“`);
+      }
+    }
+    const abbildung = task.figure;
+    if (abbildung !== null && abbildung.kind === 'prozentstreifen') {
+      const beschriftungen = [
+        ...abbildung.abschnitte.map((abschnitt) => abschnitt.beschriftung),
+        abbildung.gesamtBeschriftung,
+      ];
+      if (beschriftungen.some((beschriftung) => beschriftung.includes(angezeigt))) {
+        befunde.push(`Die gesuchte Lösung „${angezeigt}“ ist in der Abbildung sichtbar.`);
+      }
+      if (task.prompt.includes(angezeigt)) {
+        befunde.push(`Die gesuchte Lösung „${angezeigt}“ steht im Aufgabentext.`);
+      }
+    }
+  }
+  const eingabe = sichereAnzeige(erwartet, null);
   const geprueft = validateAnswer(eingabe, 'number', task.expected, task.requiredForm, task.targetDenominator);
   if (geprueft.state !== 'correct') {
     befunde.push(`Antwortvalidator lehnt ${eingabe} ab (${geprueft.state}).`);

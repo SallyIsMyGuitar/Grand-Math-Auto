@@ -254,13 +254,46 @@ export interface ZuordnungsgraphFigure {
   readonly gitter: boolean;
 }
 
-/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur, Schrägbild oder Zuordnungsgraph. */
+// ---------------------------------------------------------------------------
+// Prozentstreifen (P2.2.5 Teil B): deklarativ, JSON-kompatibel, ohne Renderer-Logik.
+// ---------------------------------------------------------------------------
+
+/**
+ * Ein Abschnitt eines Prozentstreifens. `anteil` ist der Anteil am Ganzen als
+ * exakter Bruch (0 < anteil ≤ 1); im maßstäblichen Streifen ist die Breite
+ * proportional dazu. `beschriftung` ist der sichtbare Text des Abschnitts und
+ * enthält bei `gesucht: true` nie den gesuchten Wert, sondern ein „?“.
+ */
+export interface ProzentstreifenAbschnitt {
+  readonly anteil: Rational;
+  readonly beschriftung: string;
+  readonly gesucht: boolean;
+}
+
+/**
+ * Prozentstreifen: Der Gesamtstreifen entspricht 100 %. `darstellung` ist
+ * - 'massstaeblich': Breiten proportional zu den Anteilen (exakt ablesbar),
+ * - 'schematisch': alle Abschnitte gleich breit und ausdrücklich als
+ *   schematisch gekennzeichnet (Pflicht, wenn der Prozentsatz gesucht ist und
+ *   eine maßstäbliche Fläche die Rechenaufgabe erledigen würde).
+ * `gesamtBeschriftung` steht unter dem Streifen (z. B. „100 % ≙ 240 €“ oder
+ * „100 % ≙ ?“) und enthält nie den gesuchten Wert.
+ */
+export interface ProzentstreifenFigure {
+  readonly kind: 'prozentstreifen';
+  readonly abschnitte: readonly ProzentstreifenAbschnitt[];
+  readonly gesamtBeschriftung: string;
+  readonly darstellung: 'massstaeblich' | 'schematisch';
+}
+
+/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur, Schrägbild, Zuordnungsgraph oder Prozentstreifen. */
 export type TaskFigure =
   | TeilflaechenFigure
   | TabelleFigure
   | EbeneFigur
   | SchraegbildFigur
-  | ZuordnungsgraphFigure;
+  | ZuordnungsgraphFigure
+  | ProzentstreifenFigure;
 
 /**
  * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,

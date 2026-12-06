@@ -63,6 +63,54 @@ export function baueGraphVorschau(version: string): string {
   );
 }
 
+/**
+ * Fälle der Prozentstreifen-Vorschau: maßstäbliche Streifen mit gesuchtem
+ * Prozentwert und gesuchtem Grundwert, schematischer Streifen mit gesuchtem
+ * Prozentsatz, Ablesen am Streifen und Füllstand.
+ */
+export const VORSCHAUE_FAELLE_PROZENT: readonly Vorschaufall[] = [
+  { titel: 'Prozentwert gesucht (maßstäblich)', generatorId: 'M06-PROP-03', level: 1, start: 0, variante: 'prozentwert-einfach' },
+  { titel: 'Grundwert gesucht (maßstäblich)', generatorId: 'M06-PROP-03', level: 1, start: 0, variante: 'grundwert-einfach' },
+  { titel: 'Prozentsatz gesucht (schematisch)', generatorId: 'M06-PROP-03', level: 2, start: 0, variante: 'prozentsatz-berechnen' },
+  { titel: 'Ablesen am Prozentstreifen', generatorId: 'M06-PROP-03', level: 2, start: 0, variante: 'prozentstreifen-ablesen' },
+  { titel: 'Füllstand mit Prozentstreifen', generatorId: 'M06-PROP-03', level: 3, start: 0, variante: 'fuellstand' },
+];
+
+export function baueProzentstreifenVorschau(version: string): string {
+  const abschnitte: string[] = [];
+  let nummer = 0;
+  for (const fall of VORSCHAUE_FAELLE_PROZENT) {
+    for (let i = fall.start; i < fall.start + 500; i++) {
+      const task = generateTask(fall.generatorId, fall.level, canonicalSeed(fall.generatorId, fall.level, i));
+      if (task.variant !== fall.variante || task.figure?.kind !== 'prozentstreifen') {
+        continue;
+      }
+      const ergebnis = renderFigure(task.figure, { id: `p${nummer}` });
+      abschnitte.push(
+        `<section class="aufgabe" id="b${nummer}"><h3>${fall.titel}</h3>` +
+          `<p class="meta">${task.generatorId} · Stufe ${task.difficulty} · Variante <code>${task.variant}</code> · Seed <code>${task.seed}</code> · Fingerprint <code>${task.fingerprint}</code></p>` +
+          `<p class="prompt">${task.prompt}</p>` +
+          `<div class="abb">${ergebnis?.svg ?? ''}</div></section>`,
+      );
+      nummer += 1;
+      break;
+    }
+  }
+  return (
+    '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    `<title>Grand Math Auto – P2.2.5 Prozentstreifen: Sichtprüfung (${version})</title>\n<style>\n` +
+    'body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#111827;line-height:1.45}\n' +
+    'h1{font-size:1.4rem}h3{margin:0 0 4px}\n.aufgabe{border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;margin:14px 0;break-inside:avoid}\n' +
+    '.meta{font-size:.82rem;color:#4b5563;margin:2px 0}.prompt{margin:6px 0}\n.abb{margin:8px 0;text-align:center}.abb svg{background:#fff;max-width:100%;height:auto}\n' +
+    'code{font-size:.85rem;background:#f3f4f6;padding:1px 4px;border-radius:3px;word-break:break-word}\n' +
+    '.hinweis{background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:10px 14px}\n</style>\n</head>\n<body>\n' +
+    `<h1>P2.2.5 Teil B – Prozentstreifen: Sichtprüfung (${version})</h1>\n` +
+    '<p class="hinweis"><b>Nicht freigegeben.</b> Die Seite wurde aus dem aktuellen Generator- und Rendererstand erzeugt und ist nicht Teil des Produktionsbuilds. Geprüfte Darstellung: Gesamtstreifen entspricht 100 %, maßstäbliche oder ausdrücklich schematische Teilflächen, Beschriftung der bekannten Größen unter dem Streifen, gesuchte Größen mit Fragezeichen.</p>\n' +
+    abschnitte.join('\n') +
+    '\n</body>\n</html>\n'
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Abnahmebeispiele (Markdown)
 // ---------------------------------------------------------------------------
@@ -80,6 +128,13 @@ export const ABNAHME_REGULAER: readonly { readonly generatorId: string; readonly
   { generatorId: 'M06-PROP-02', level: 1, variante: 'dreisatz-hochrechnen' },
   { generatorId: 'M06-PROP-02', level: 2, variante: 'verhaeltnisgleichung-loesen' },
   { generatorId: 'M06-PROP-02', level: 3, variante: 'dreisatz-einheiten' },
+];
+
+/** Drei reguläre Abnahmebeispiele Teil B (Prozentrechnung): je eine Aufgabe aus Stufe 1, 2 und 3. */
+export const ABNAHME_REGULAER_TEIL_B: readonly { readonly generatorId: string; readonly level: 1 | 2 | 3; readonly variante: string }[] = [
+  { generatorId: 'M06-PROP-03', level: 1, variante: 'prozentwert-einfach' },
+  { generatorId: 'M06-PROP-03', level: 2, variante: 'grundwert-berechnen' },
+  { generatorId: 'M06-PROP-03', level: 3, variante: 'personengruppe' },
 ];
 
 function findeAufgabe(
@@ -129,6 +184,19 @@ function beispielBlock(task: MathTask, titel: string): string {
         `  - Teilgraph ${graph.kennung ?? '—'}: ${graph.verbindung}, Achsenabschnitt ${graph.achsenabschnitt}, Punkte ${punkte}`,
       );
     }
+  }
+  if (task.figure?.kind === 'prozentstreifen') {
+    const figur = task.figure;
+    const anteilText = (anteil: { readonly n: number; readonly d: number }): string =>
+      `${(anteil.n * 100) / anteil.d} %`;
+    zeilen.push(
+      `- **Prozentstreifen:** ${figur.darstellung === 'massstaeblich' ? 'maßstäblich' : 'schematisch (nicht maßstäblich)'}; Gesamtbeschriftung „${figur.gesamtBeschriftung}“; Abschnitte: ${figur.abschnitte
+        .map(
+          (abschnitt) =>
+            `„${abschnitt.beschriftung}“ (Anteil ${anteilText(abschnitt.anteil)}${abschnitt.gesucht ? ', gesucht' : ''})`,
+        )
+        .join(' ; ')}`,
+    );
   }
   if (task.choices !== null) {
     zeilen.push('- **Antwortmöglichkeiten (Single Choice):**');
@@ -195,15 +263,58 @@ export function baueAbnahmebeispiele(version: string): string {
       aufgabe: findeAufgabe('M06-PROP-02', 3, 'verhaeltnisgleichung-sachkontext'),
     },
   ];
+  const regulaerTeilB = ABNAHME_REGULAER_TEIL_B.map((eintrag) =>
+    findeAufgabe(eintrag.generatorId, eintrag.level, eintrag.variante),
+  );
+  const spezialTeilB: Beispiel[] = [
+    {
+      titel: 'Spezial: gesuchter Prozentsatz mit schematischem Prozentstreifen',
+      aufgabe: findeAufgabe('M06-PROP-03', 2, 'prozentsatz-berechnen'),
+    },
+    {
+      titel: 'Spezial: Ablesen am Prozentstreifen (Angaben nur in der Abbildung)',
+      aufgabe: findeAufgabe('M06-PROP-03', 2, 'prozentstreifen-ablesen'),
+    },
+    {
+      titel: 'Spezial: Grundwert mit gesuchtem Gesamtstreifen',
+      aufgabe: findeAufgabe('M06-PROP-03', 1, 'grundwert-einfach'),
+    },
+    {
+      titel: 'Spezial: Größen benennen (Single Choice, Grundwert/Prozentwert/Prozentsatz)',
+      aufgabe: findeAufgabe('M06-PROP-03', 1, 'groesse-erkennen'),
+    },
+    {
+      titel: 'Spezial: Preisnachlass als Prozentsatz',
+      aufgabe: findeAufgabe('M06-PROP-03', 3, 'rabatt', (task) => (task.params as Record<string, unknown>)['modus'] === 'prozent'),
+    },
+    {
+      titel: 'Spezial: Preissteigerung mit mehrschrittigem Rechenweg',
+      aufgabe: findeAufgabe('M06-PROP-03', 3, 'preissteigerung', (task) => (task.params as Record<string, unknown>)['modus'] === 'neuer-preis'),
+    },
+    {
+      titel: 'Spezial: Füllstand mit Einheitenumrechnung (Hektoliter)',
+      aufgabe: findeAufgabe('M06-PROP-03', 3, 'fuellstand', (task) => task.prompt.includes('hl')),
+    },
+    {
+      titel: 'Spezial: Sportstatistik mit gesuchter Anzahl der Würfe',
+      aufgabe: findeAufgabe('M06-PROP-03', 3, 'sportstatistik', (task) => (task.params as Record<string, unknown>)['modus'] === 'wuerfe'),
+    },
+  ];
   const kopf =
-    `# Abnahmebeispiele P2.2.5 Teil A – Direkte Proportionalität (${version})\n\n` +
-    'Status: erzeugt aus dem tatsächlichen Generatorcode. Kein HTML-Renderer; KaTeX-Formeln, Tabellen und Graphdaten sind als Daten angegeben. Sechs reguläre Beispielaufgaben (je eine Variante pro Familie und Stufe) und acht Spezialbeispiele. Nicht unabhängig nachgeprüft, nicht fachlich abgenommen; P2.2.5 ist **nicht freigegeben**.\n\n' +
-    'Abbildung der Graphen: Die Vorschau unter `docs/abnahme/P2.2.5-graphen-vorschau.html` wird aus demselben Code erzeugt (`GMA_WRITE_REPORT=1 npx vitest run tests/unit/prop-report.test.ts`).\n\n' +
+    `# Abnahmebeispiele P2.2.5 – Direkte Proportionalität und Prozentrechnung (${version})\n\n` +
+    'Status: erzeugt aus dem tatsächlichen Generatorcode. Kein HTML-Renderer; KaTeX-Formeln, Tabellen, Graph- und Prozentstreifendaten sind als Daten angegeben. Teil A: sechs reguläre Beispielaufgaben (je eine Variante pro Familie und Stufe) und acht Spezialbeispiele. Teil B: drei reguläre Beispielaufgaben und acht Spezialbeispiele. Nicht unabhängig nachgeprüft, nicht fachlich abgenommen; P2.2.5 ist **nicht freigegeben**.\n\n' +
+    'Abbildungen: Die Vorschauen unter `docs/abnahme/P2.2.5-graphen-vorschau.html` und `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html` werden aus demselben Code erzeugt (`GMA_WRITE_REPORT=1 npx vitest run tests/unit/prop-report.test.ts`).\n\n' +
     '## Sechs reguläre Beispielaufgaben Teil A\n\n';
   return (
     kopf +
     regulaer.map((task, index) => beispielBlock(task, `${task.generatorId} · Stufe ${task.difficulty} (reguläres Beispiel ${index + 1})`)).join('\n') +
     '\n## Spezialbeispiele Teil A\n\n' +
-    spezial.map((eintrag) => beispielBlock(eintrag.aufgabe, eintrag.titel)).join('\n')
+    spezial.map((eintrag) => beispielBlock(eintrag.aufgabe, eintrag.titel)).join('\n') +
+    '\n## Drei reguläre Beispielaufgaben Teil B – Prozentrechnung\n\n' +
+    regulaerTeilB
+      .map((task, index) => beispielBlock(task, `${task.generatorId} · Stufe ${task.difficulty} (reguläres Beispiel B${index + 1})`))
+      .join('\n') +
+    '\n## Spezialbeispiele Teil B\n\n' +
+    spezialTeilB.map((eintrag) => beispielBlock(eintrag.aufgabe, eintrag.titel)).join('\n')
   );
 }

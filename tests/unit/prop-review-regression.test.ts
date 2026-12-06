@@ -7,7 +7,16 @@
 // Zuordnungsgraphen am Rand (Ursprung, Definitionslücke, Skalierung).
 
 import { describe, expect, it } from 'vitest';
-import type { MathTask, TabelleFigure, ZuordnungsgraphFigure } from '../../src/math/types';
+import type {
+  MathTask,
+  ProzentstreifenFigure,
+  TabelleFigure,
+  ZuordnungsgraphFigure,
+} from '../../src/math/types';
+import { taskFingerprint } from '../../src/math/fingerprint';
+import { pruefeProzentstreifenFigur } from '../../src/math/prozent';
+import { bmake, refRational } from './mathReference';
+import { refAmount } from './propReference';
 import { generateTask, generators } from '../../src/math/registry';
 import { canonicalSeed } from '../../src/math/random';
 import { pruefeZuordnungsFigur, ursprungsHalbgeradeFaktor, zuordnungTeilstriche } from '../../src/math/zuordnung';
@@ -403,5 +412,193 @@ describe('Registry und Abgrenzung', () => {
         }
       }
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Teil B: Prozentrechnung (M06-PROP-03)
+// ---------------------------------------------------------------------------
+
+function streifen(task: MathTask): ProzentstreifenFigure {
+  const figure = task.figure;
+  if (!figure || figure.kind !== 'prozentstreifen') {
+    throw new Error('Aufgabe ohne Prozentstreifen');
+  }
+  return figure;
+}
+
+/** Kopie mit veränderter Abbildung und passendem Fingerprint (die Abbildung geht in den Fingerprint ein). */
+function mitStreifen(task: MathTask, figur: ProzentstreifenFigure): MathTask {
+  const basis: MathTask = { ...task, figure: figur };
+  return {
+    ...basis,
+    fingerprint: taskFingerprint({
+      prompt: basis.prompt,
+      promptFormula: basis.promptFormula,
+      figure: basis.figure,
+      answerType: basis.answerType,
+      requiredForm: basis.requiredForm,
+      targetDenominator: basis.targetDenominator,
+      choices: basis.choices,
+    }),
+  };
+}
+
+function angezeigt(task: MathTask, schluessel: 'gw' | 'pw', einheit: string): string {
+  const wert = (task.params as Record<string, unknown>)[schluessel];
+  return refAmount(refRational(wert), einheit);
+}
+
+describe('Gegenproben P2.2.5 Teil B – Prozentrechnung', () => {
+  it('erkennt vertauschten Grundwert und Prozentwert im Aufgabentext', () => {
+    const original = aufgabe('M06-PROP-03', 2, 'grundwert-berechnen');
+    const einheit = String((original.params as Record<string, unknown>)['einheit']);
+    const gw = refAmount(refRational((original.params as Record<string, unknown>)['gw']), einheit);
+    const pw = refAmount(refRational((original.params as Record<string, unknown>)['pw']), einheit);
+    const mutiert: MathTask = { ...original, prompt: original.prompt.split(pw).join(gw) };
+    erwarteBefund(mutiert, 'Erwarteter Wert');
+  });
+
+  it('erkennt einen um Faktor 100 verfälschten Prozentwert', () => {
+    const original = aufgabe('M06-PROP-03', 1, 'prozentwert-einfach');
+    const mutiert: MathTask = { ...original, expected: { n: original.expected.n * 100, d: original.expected.d } };
+    erwarteBefund(mutiert, 'Erwarteter Wert');
+  });
+
+  it('erkennt einen als Prozentzahl statt als Prozentwert ausgegebenen Wert', () => {
+    const original = aufgabe('M06-PROP-03', 2, 'prozentsatz-berechnen');
+    const prozent = (original.params as Record<string, unknown>)['p'] as number;
+    const mutiert: MathTask = { ...original, expected: { n: prozent, d: 100 } };
+    erwarteBefund(mutiert, 'Erwarteter Wert');
+  });
+
+  it('erkennt eine falsche Bezugsgröße beim Preisnachlass', () => {
+    const original = aufgabe('M06-PROP-03', 3, 'rabatt', (task) => (task.params as Record<string, unknown>)['modus'] === 'prozent');
+    const gw = angezeigt(original, 'gw', '€');
+    const pw = angezeigt(original, 'pw', '€');
+    const alt = refRational((original.params as Record<string, unknown>)['gw']);
+    const neu = refRational((original.params as Record<string, unknown>)['pw']);
+    const rest = refAmount(bmake(alt.n * neu.d - neu.n * alt.d, alt.d * neu.d), '€');
+    const mutiert: MathTask = { ...original, prompt: original.prompt.split(gw).join(rest) };
+    const befunde = pruefePropTask(mutiert);
+    expect(befunde.length, `falsche Bezugsgröße nicht erkannt (${befunde.join(' | ')})`).toBeGreaterThan(0);
+    expect(original.prompt.includes(pw)).toBe(true);
+  });
+
+  it('erkennt eine Division durch null bei Prozentaufgaben', () => {
+    const original = aufgabe(
+      'M06-PROP-03',
+      2,
+      'prozentsatz-berechnen',
+      (task) => task.prompt.includes('Kinder'),
+    );
+    const gw = angezeigt(original, 'gw', 'Kinder');
+    const mutiert: MathTask = { ...original, prompt: original.prompt.split(gw).join('0 Kinder') };
+    erwarteBefund(mutiert, 'Referenz nicht berechenbar');
+  });
+
+  it('erkennt eine nicht ganzzahlige Personenzahl', () => {
+    const original = aufgabe('M06-PROP-03', 3, 'personengruppe', (task) => (task.params as Record<string, unknown>)['modus'] === 'prozentwert');
+    const mutiert: MathTask = { ...original, expected: { n: original.expected.n * 2 + 1, d: 2 } };
+    erwarteBefund(mutiert, 'nicht ganzzahlig');
+  });
+
+  it('erkennt eine widersprüchliche Prozentstreifenbeschriftung', () => {
+    const original = aufgabe('M06-PROP-03', 1, 'grundwert-einfach');
+    const figur = streifen(original);
+    const erster = figur.abschnitte[0];
+    if (!erster) {
+      throw new Error('Abschnitt fehlt');
+    }
+    const falsch = erster.beschriftung.replace(/\d+(?:,\d+)? %/, '99 %');
+    const mutiert = mitStreifen(original, {
+      ...figur,
+      abschnitte: [{ ...erster, beschriftung: falsch }, ...figur.abschnitte.slice(1)],
+    });
+    erwarteBefund(mutiert, 'passt nicht zum Anteil');
+  });
+
+  it('erkennt eine durch die Abbildung verratene gesuchte Lösung', () => {
+    const original = aufgabe('M06-PROP-03', 2, 'prozentstreifen-ablesen');
+    const figur = streifen(original);
+    const index = figur.abschnitte.findIndex((abschnitt) => abschnitt.gesucht);
+    const gesucht = figur.abschnitte[index];
+    if (!gesucht) {
+      throw new Error('Kein gesuchter Abschnitt');
+    }
+    const loesung = angezeigt(
+      original,
+      'pw',
+      String((original.params as Record<string, unknown>)['einheit']),
+    );
+    const mutiert = mitStreifen(original, {
+      ...figur,
+      abschnitte: figur.abschnitte.map((abschnitt, position) =>
+        position === index ? { ...abschnitt, beschriftung: `${abschnitt.beschriftung} ${loesung}` } : abschnitt,
+      ),
+    });
+    erwarteBefund(mutiert, 'in der Abbildung sichtbar');
+  });
+
+  it('erkennt einen maßstäblichen Streifen, der den gesuchten Prozentsatz verrät', () => {
+    const original = aufgabe('M06-PROP-03', 2, 'prozentsatz-berechnen');
+    const figur = streifen(original);
+    const mutiert = mitStreifen(original, { ...figur, darstellung: 'massstaeblich' });
+    erwarteBefund(mutiert, 'würde die Lösung verraten');
+  });
+
+  it('erkennt einen schematisch gezeichneten Streifen mit ungleichen Breiten', () => {
+    const figur: ProzentstreifenFigure = {
+      kind: 'prozentstreifen',
+      abschnitte: [
+        { anteil: { n: 1, d: 4 }, beschriftung: '25 % ≙ ?', gesucht: true },
+        { anteil: { n: 3, d: 4 }, beschriftung: '75 % ≙ 30,00 €', gesucht: false },
+      ],
+      gesamtBeschriftung: '100 % ≙ 40,00 €',
+      darstellung: 'massstaeblich',
+    };
+    expect(pruefeProzentstreifenFigur(figur)).toEqual([]);
+    const ohneProzent = pruefeProzentstreifenFigur({
+      ...figur,
+      abschnitte: [{ anteil: { n: 1, d: 4 }, beschriftung: '?', gesucht: true }],
+    });
+    expect(ohneProzent.join(' | '), 'maßstäbliche Fläche ohne Prozentangabe nicht erkannt').toContain(
+      'würde die Lösung verraten',
+    );
+    const unvollstaendig = pruefeProzentstreifenFigur({
+      ...figur,
+      abschnitte: [figur.abschnitte[0]!, { ...figur.abschnitte[1]!, anteil: { n: 1, d: 2 } }],
+    });
+    expect(unvollstaendig.join(' | ')).toContain('nicht genau aus');
+  });
+
+  it('Prozentstreifen zeichnet bekannte und gesuchte Größen ohne Überlappung', () => {
+    const task = aufgabe('M06-PROP-03', 2, 'prozentstreifen-ablesen');
+    const figur = streifen(task);
+    const ergebnis = renderFigure(figur, { id: 'pruefung' });
+    expect(ergebnis).not.toBeNull();
+    const svg = ergebnis?.svg ?? '';
+    expect(svg).toContain('data-art="abschnitt"');
+    expect(svg).toContain('data-art="prozentstreifen-rahmen"');
+    expect(svg).not.toContain('<script');
+    expect(ergebnis?.beschriftungen.some((beschriftung) => beschriftung.text.includes('?'))).toBe(true);
+    const [x0, y0, breite, hoehe] = ergebnis?.viewBox as [number, number, number, number];
+    for (const label of ergebnis?.beschriftungen ?? []) {
+      expect(label.x0, `„${label.text}“ ragt links heraus`).toBeGreaterThanOrEqual(x0);
+      expect(label.x1, `„${label.text}“ ragt rechts heraus`).toBeLessThanOrEqual(x0 + breite);
+      expect(label.y0, `„${label.text}“ ragt oben heraus`).toBeGreaterThanOrEqual(y0);
+      expect(label.y1, `„${label.text}“ ragt unten heraus`).toBeLessThanOrEqual(y0 + hoehe);
+    }
+  });
+
+  it('schematische Darstellung ist als nicht maßstäblich gekennzeichnet', () => {
+    const task = aufgabe('M06-PROP-03', 2, 'prozentsatz-berechnen');
+    const ergebnis = renderFigure(streifen(task), { id: 'pruefung' });
+    expect(ergebnis?.beschriftungen.some((beschriftung) => beschriftung.text.includes('nicht maßstäblich'))).toBe(true);
+    expect(ergebnis?.beschreibung).toContain('nicht maßstäblich');
+    const breiten = [...(ergebnis?.svg ?? '').matchAll(/<rect [^>]*data-art="abschnitt"[^>]*\/>/g)].map((treffer) =>
+      Number(/width="([^"]+)"/.exec(treffer[0])?.[1] ?? 'NaN'),
+    );
+    expect(new Set(breiten).size, 'schematische Abschnitte sind nicht gleich breit').toBe(1);
   });
 });
