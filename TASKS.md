@@ -352,3 +352,15 @@ Reine Infrastrukturwartung, kein Spielcode, keine npm-Abhängigkeit, keine Versi
 | Unverändert | fünf CI-Pflichtjobs und Namen, CI-Auslöser, manuelles Pages-Deployment, Gate für exakt `github.sha`, `permissions`, Produktions-Build/Build-Trennung, `.nvmrc`/Node-Version des Projekts, Playwright-Konfiguration, npm-Abhängigkeiten, Version 0.8.3-prototype |
 | CI (fünf Pflichtjobs, PR-Head) | ausgeführt, siehe TESTING.md/PR-Beschreibung |
 | Pages-Workflow | **nicht ausgeführt**; `workflow_dispatch` nur für `refs/heads/main`, daher erst nach dem Merge unter regulären Bedingungen prüfbar |
+
+### P2.3.1-A – Missionsdaten und Zustandsmodell (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions` auf Basis von main `a8d91a1`. Nur das technische Fundament des Missionssystems (GAME-04); Schritte B–E folgen. **Unabhängiges Review und Abnahme durch den Game Director stehen aus.**
+
+| Bestandteil | Status |
+|---|---|
+| Modul `src/missions/` (types, definitions, state, index), Phaser- und DOM-unabhängig | umgesetzt |
+| Missionsdefinitionen Lehrkraft (M06-FRAC-01/02) und Terminal (25 Familien, fünf verschiedene), je fünf Aufgaben, Stufe 1 | umgesetzt |
+| Zustandsmodell idle → active → completed → idle, Abbruch active → idle, höchstens eine aktive Mission | umgesetzt (T117–T120) |
+| Tests `tests/unit/missions.test.ts` (21 Tests) | bestanden; gesamt 664 Unit-Tests, Typprüfung und Produktionsbuild bestanden |
+| Nicht enthalten | Aufgabenerzeugung/Seeds/Deduplizierung (B), Antwortverarbeitung (C), Hilfe/Skip (D), Abschluss/Statistik (E), UI, Persistenz |
+| Offen | O17 (lineare Bearbeitung, Ablösung der Angebotsvorschau), Review, CI auf GitHub |

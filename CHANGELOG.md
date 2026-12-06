@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.1-A: Missionsdaten und Zustandsmodell (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
+- Neues Modul `src/missions/` (Phaser- und DOM-unabhängig): typisierte Missionsdefinitionen, Zustandsmodell `idle`/`active`/`completed` mit reinen Übergängen, Datenstrukturen für aktive Mission, Aufgabenfolge, Bearbeitungszustand und Abschlussstatistik (nur Typ).
+- Zwei Mathematik-Challenges: Lehrkraft `lehrkraft-01` (Bruchrechnung, M06-FRAC-01/02) und Terminal `terminal-01` (gemischt, 25 Familien, fünf verschiedene); je fünf Aufgaben, Stufe 1.
+- 21 neue Unit-Tests (`tests/unit/missions.test.ts`). Dokumentation: ARCHITECTURE.md, DECISIONS.md T117–T120 und O17, TASKS.md.
+
 ## 0.8.3-prototype – Infrastrukturwartung P2.2.6: GitHub Actions auf Node.js 24 (06.12.2026)
 GLM 5.3 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `vibe/p2-2-6-github-actions-25cdf8`. **Reine Infrastrukturwartung: keine Versionsanhebung, kein Spielcode, keine npm-Abhängigkeit, keine Änderung an Jobs, Auslösern, Rechten oder Gate-Logik.**
 - Alle Actions auf stabile Versionen mit Node.js-24-Laufzeit angehoben, weiterhin mit vollständigem Commit-SHA und Versionskommentar gepinnt: checkout v4.4.0 → **v7.0.1** (`3d3c42e5aac5ba805825da76410c181273ba90b1`), setup-node v4.4.0 → **v7.2.0** (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`), upload-artifact v4.6.2 → **v7.0.2** (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`), upload-pages-artifact v3.0.1 → **v5.0.0** (`fc324d3547104276b827a68afc52ff2a11cc49c9`), deploy-pages v4.0.5 → **v5.0.1** (`368f82528645a54fb793d4d04e342629a3f51346`).
