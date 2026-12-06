@@ -440,3 +440,11 @@ Ausgangscommit `2e637d3` (main), Branch `feature/p2-3-mission-integration`. Clau
 | A | Angebot aus Missionsdefinition, ausdrückliche Annahme, Seed-Vergabe, atomare Annahme, Fehlerbehandlung, Übergabeschnittstelle (T146–T150) | umgesetzt |
 | B | Overlay öffnen, Pause/Eingabe-Reset, Rückkehr, Abschluss/Abbruch | offen |
 | C, D | offen; **Vormerkung für Paket D** (nicht blockierende Hinweise aus dem Overlay-Review): Rückfallregel (Rückfall von `choiceMode` bei unbekannten Varianten) und Prozenttest (Test zu `\text{\%}`) – genaue Fassung aus dem Review [?] | vorgemerkt |
+
+### P2.3.3-B – Overlay-Anbindung, Spielpause, Eingabe-Reset (07.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `98b6c81`. Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Implementierter Zwischenstand; nicht gemergt, nicht deployed, kein Review, nicht freigegeben.** T151–T155 Umsetzungsvorschläge.
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| B | Overlay nach Annahme öffnen, durchgehende Pause, Eingabe-Reset, Fehlerbehandlung beim Öffnen | umgesetzt |
+| C | Abschluss, Abbruch, Rückkehr (Rückmeldung, Fokus, Position) vollständig | offen |

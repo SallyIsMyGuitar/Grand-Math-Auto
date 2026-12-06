@@ -27,10 +27,10 @@ const launch = (args: string[] = []) => ({
   args: [...(chromiumPath ? ['--no-sandbox'] : []), ...args],
 });
 
-const desktopTests = [/cross\/(app|desktop|providers)\.spec\.ts/, /chromium\/game\.spec\.ts/, /prod\.spec\.ts/];
+const desktopTests = [/cross\/(app|desktop|providers|mission-overlay)\.spec\.ts/, /chromium\/game\.spec\.ts/, /prod\.spec\.ts/];
 // Aufgabenoverlay (P2.3.2): Testansicht des E2E-Builds; kein Canvas-Bezug, daher nicht im Canvas-Fallback-Projekt.
 const overlayTests = [/overlay\/.*\.spec\.ts/];
-const touchTests = [/cross\/(app|providers)\.spec\.ts/, /touch\/.*\.spec\.ts/, /chromium\/.*\.spec\.ts/, /prod\.spec\.ts/];
+const touchTests = [/cross\/(app|providers|mission-overlay)\.spec\.ts/, /touch\/.*\.spec\.ts/, /chromium\/.*\.spec\.ts/, /prod\.spec\.ts/];
 const touchEmulation = {
   ...devices['Desktop Chrome'],
   viewport: { width: 1180, height: 820 },
@@ -55,7 +55,7 @@ if (process.env['GMA_WEBKIT'] === '1') {
   projects.push({
     name: 'webkit-ipad-landscape',
     // Nur browserübergreifende Tests – nichts, was CDP oder Chromium-Flags voraussetzt.
-    testMatch: [/cross\/(app|providers)\.spec\.ts/, /touch\/.*\.spec\.ts/, /prod\.spec\.ts/, ...overlayTests],
+    testMatch: [/cross\/(app|providers|mission-overlay)\.spec\.ts/, /touch\/.*\.spec\.ts/, /prod\.spec\.ts/, ...overlayTests],
     use: { ...devices['iPad (gen 7) landscape'] },
   });
 }

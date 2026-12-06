@@ -382,3 +382,9 @@ Behebt die neun Befunde GMA-P1-01 … GMA-P1-09 des unabhängigen Reviews (Codex
 - Noch kein Spielcode, keine Tests, keine fertigen Assets, keine Repository-Einrichtung und keine Veröffentlichungsfreigabe.
 
 Diese Versionsnummer ist ein vorgeschlagener Dokumentationsstand, keine veröffentlichte Spielversion.
+
+## Unveröffentlicht – P2.3.3-B: Overlay-Anbindung, Spielpause, Eingabe-Reset (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Implementierter Zwischenstand, nicht gemergt, nicht freigegeben.**
+- Annahme einer Mission öffnet das Aufgabenoverlay (Lehrkraft und Terminal) mit der Missionsdefinition und den fünf vorab erzeugten Aufgaben; der Anbieterdialog wird ersetzt, die Spielwelt bleibt durchgehend pausiert, Eingaben werden zurückgesetzt und gesperrt (T151–T155).
+- Nur E2E-Build: `snapshot().mission`, `failGeneration()`. Neue Browsertests `mission-overlay.spec.ts`, `mission-touch.spec.ts`.
+- Noch nicht enthalten: vollständige Abschluss-/Abbruch-/Rückkehrintegration (Paket C).

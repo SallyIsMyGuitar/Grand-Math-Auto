@@ -455,24 +455,21 @@ test.describe('P2.1.1 R04: Dialog bei geringer Bildschirmhöhe', () => {
   }
 });
 
-test.describe('Missionsannahme (P2.3.3-A, Zwischenstand ohne Overlay)', () => {
-  test('„Annehmen“: genau einmal wirksam; danach keine zweite Annahme, Schließen möglich', async ({ page, keys }) => {
+test.describe('Missionsannahme (P2.3.3-A/B): Dialog → Aufgabenoverlay', () => {
+  test('„Annehmen“: genau einmal wirksam, genau ein Overlay; erneutes Ansprechen nicht möglich', async ({ page }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.tap('KeyL');
+    await page.keyboard.press('KeyL');
     const accept = page.getByTestId('dialog-accept');
     // Zwei unmittelbar aufeinanderfolgende Betätigungen im selben Moment (Doppeltippen).
     await accept.evaluate((el) => {
       (el as HTMLButtonElement).click();
       (el as HTMLButtonElement).click();
     });
-    await expect(page.getByTestId('dialog-status')).toHaveText('Mission angenommen.');
-    await expect(accept).toBeHidden();
-    await page.getByTestId('dialog-close').click();
+    await expect(page.locator('[data-ov="root"]')).toHaveCount(1);
     await expect(dialog(page)).toBeHidden();
-    // Erneut öffnen: Mission läuft bereits, keine neue Annahme möglich.
-    await keys.tap('KeyL');
-    await expect(page.getByTestId('dialog-status')).toHaveText('Es läuft bereits eine Mission.');
-    await expect(page.getByTestId('dialog-accept')).toBeHidden();
+    const s = await snap(page);
+    expect(s.mission).toMatchObject({ status: 'active', taskCount: 5, overlayOpen: true, overlayCount: 1 });
+    expect(s.paused).toBe(true);
   });
 });

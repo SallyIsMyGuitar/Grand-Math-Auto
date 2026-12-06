@@ -55,6 +55,11 @@ body {
   position: absolute;
 }
 
+/* Aufgabenoverlay (P2.3.3-B) liegt im HUD-Wurzelelement und fängt alle Zeigerereignisse ab. */
+#hud > .gma-ov {
+  pointer-events: auto;
+}
+
 #hud button,
 .joystick-base {
   pointer-events: auto;
