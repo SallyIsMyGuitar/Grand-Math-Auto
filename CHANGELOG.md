@@ -38,7 +38,7 @@ Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung). Branch `vibe
 - **K09** Dokumentation, Abnahmebericht und Vorschauen neu erzeugt; P2.2.4 als abgeschlossen/freigegeben/gemergt/deployed vermerkt; PROP-03 hat 13 Varianten; Graphenauswahl-Vorschau mit zwei verschiedenen Seeds.
 - **Offen:** O14 (Quellenabgleich P2.2.3) und amtliche PDF-Sichtprüfung weiterhin offen. O15/O16: erfolgreiche Chromium-Sichtprüfung im unabhängigen Review dokumentiert; die geänderten Graphen wurden in dieser Sitzung gezielt erneut in Chromium geprüft (`scripts/zuordnung-visual-check.mjs`, `scripts/prozentstreifen-visual-check.mjs`: keine Auffälligkeiten).
 
-## 0.8.0-prototype – 2026-12-07 – P2.2.5 Teil B: Prozentrechnung und Gesamtabschluss (Teile A und B)
+## 0.8.0-prototype – 2026-12-06 – P2.2.5 Teil B: Prozentrechnung und Gesamtabschluss (Teile A und B) (Datumsbereinigung: Commit a050ce0 vom 06.12.2026; frühere Angabe 2026-12-07 war ein Datumsfehler)
 DeepSeek V4.1 Flash, Denkaufwand automatisch (Mistral Hosted in Mistral Vibe Cloud). Branch `vibe/p2-2-5-proportionalitaet-25f40c`.
 **Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik,
 Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; PROP-01/02 unverändert.

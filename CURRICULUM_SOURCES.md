@@ -114,7 +114,7 @@ In dieser Sitzung waren die LehrplanPLUS-Seiten und das PDF der Grundlegenden In
 - Direkte HTTP-Abrufe über die Kommandozeile sind in dieser Umgebung gesperrt; die PDFs konnten nur über den Dokumentenabruf des Assistenten gelesen werden.
 - Ein Abgleich der Aufgabentexte mit einem Schulbuch hat nicht stattgefunden.
 
-## Verifizierte Quellen P2.2.5 Teil B – Prozentrechnung (tatsächlich abgerufen am 07.12.2026)
+## Verifizierte Quellen P2.2.5 Teil B – Prozentrechnung (tatsächlich abgerufen am 06.12.2026; Datumsbereinigung, siehe CHANGELOG.md 0.8.0-prototype)
 - **Fachlehrplan Mathematik 6, Realschule** (`https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/6/mathematik`): HTML-Seite erneut vollständig abgerufen. Lernbereich 6 „Direkte Proportionalität“, vierte Kompetenzerwartung wörtlich: „identifizieren den Prozentsatz, Grundwert und Prozentwert in Sachverhalten und nutzen den Dreisatz und Verhältnisgleichungen bei der rechnerischen Ermittlung von Prozentwert, Grundwert und Prozentsatz“. Diese Erwartung trägt M06-PROP-03; die Prozentrechnung steht damit in LB6 (nicht in LB1, wo nur das Umwandeln zwischen Bruch, Dezimalzahl und Prozent gefordert ist).
 - **Grundlegende Inhalte Mathematik 6, Realschule**, Stand **19.04.2024**, 24 Seiten (`https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf`): **PDF-Volltext in dieser Sitzung tatsächlich abgerufen** (Dokumentdatum 19.04.2024). Einschlägig für Teil B:
   - **S. 22, Nr. 3 „Prozentrechnung“**: „Bruchteile gibt man oft in Prozent (‚von Hundert‘) an. Dabei gilt: 1/100 = 0,01 = 1 %; p/100 = p %“, mit Beispielen (19/100 = 19 %, 1/2 = 50 %, 2/5 = 40 %, 6/200 = 3 %, 36/1000 = 3,6 %).

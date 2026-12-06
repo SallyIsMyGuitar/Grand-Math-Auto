@@ -141,7 +141,7 @@ Kein neuer Antworttyp und kein neuer Parser; verwendet werden ausschließlich `n
 - **Keine Eingabe von Einheiten, Prozentzeichen oder Formeln**; keine Toleranzen, keine Rundung. Ergebnisse sind stets exakt rationale Werte und als endliche
   Dezimalzahl mit höchstens sechs Nachkommastellen darstellbar (für alle 6000 Instanzen geprüft).
 
-## Antwortvertrag der Prozentrechnung (P2.2.5 Teil B, 07.12.2026)
+## Antwortvertrag der Prozentrechnung (P2.2.5 Teil B, 06.12.2026; Datumsbereinigung, siehe CHANGELOG.md 0.8.0-prototype)
 M06-PROP-03 nutzt ausschließlich die vorhandenen Antworttypen `number` und `single_choice`; es gibt **keinen neuen Antworttyp und keinen neuen Parser**.
 
 | Gesuchte Größe | `answerType` | `expected` | `requiredForm` | Eingabebeispiele |

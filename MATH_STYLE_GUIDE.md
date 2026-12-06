@@ -123,7 +123,7 @@ Festlegungen dieses Pakets:
 - **Keine falschen Gleichheitsketten:** Gleichungsketten enthalten nur wertgleiche Seiten; Dezimalzahlen stehen nie im Zähler eines KaTeX-Bruchs,
   stattdessen wird die Divisionsschreibweise mit Doppelpunkt verwendet (`1,5 : 2 = 0,75`).
 
-## Prozentrechnung und Prozentstreifen (P2.2.5 Teil B, 07.12.2026)
+## Prozentrechnung und Prozentstreifen (P2.2.5 Teil B, 06.12.2026; Datumsbereinigung, siehe CHANGELOG.md 0.8.0-prototype)
 Belegt am Zeichenkatalog (Stand 12.07.2022, S. 3 „Prozent“) und an den Grundlegenden Inhalten 6 (Stand 19.04.2024), S. 22–24.
 
 | Schreibweise | Verwendung | Beleg |

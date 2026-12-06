@@ -1,5 +1,5 @@
 # Aufgabengeneratoren
-Status: Schnittstellenentwurf; fachliche Familien und Parameterbereiche noch nicht freigegeben.
+Status: Schnittstellenentwurf; fachliche Familien und Parameterbereiche noch nicht freigegeben. Die Statusangaben je Familie beschreiben den historischen Stand zum Zeitpunkt der jeweiligen Umsetzung; P2.2.1 bis P2.2.5 sind inzwischen abgeschlossen, gemergt (PR #5 bis PR #9) und deployed – vom Game Director bestätigt (DECISIONS.md D24).
 
 Generatoren sind deterministisch testbare, von Phaser unabhängige Funktionen. Pro Thema Grundlagen, Anwendung, Vernetzung. Kein Laufzeit-KI-Aufruf. Aufgaben innerhalb einer Mission nicht identisch; über Missionen hinweg Wiederholung möglich.
 
@@ -177,7 +177,7 @@ Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teilo
 ## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6)
 **Aktueller Stand (P2.2.5.2): P2.2.4 ist abgeschlossen, freigegeben, gemergt und deployed.** Die folgenden Absätze sind der historische Stand bei Fertigstellung der Teile A und B.
 
-Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) ist auf demselben Branch in 0.7.0-prototype umgesetzt und dort dokumentiert; P2.2.4 ist damit **vollständig implementiert, aber weiterhin nicht unabhängig geprüft und nicht freigegeben**.
+Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) ist auf demselben Branch in 0.7.0-prototype umgesetzt und dort dokumentiert; P2.2.4 ist damit **vollständig implementiert, aber weiterhin nicht unabhängig geprüft und nicht freigegeben** (historischer Stand; P2.2.4 ist inzwischen abgeschlossen, gemergt und deployed).
 
 | Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
 |---|---|---|---|---|---|
@@ -271,14 +271,14 @@ Gemeinsam: Profil „alle“, Jahrgangsstufe 6, „Ohne Taschenrechner“, genau
 Quotientengleichheit einer Ursprungshalbgeraden, Achsenabschnitt ≠ 0 bei Geraden, keine doppelten x-Werte bei Punktfolgen, höchstens eine gesuchte Stelle).
 Gezeichnet von `renderZuordnungsgraph` im bestehenden SVG-Renderer; die Daten gehen vollständig in den Fingerprint ein.
 
-## Status P2.2.5 Teil B (07.12.2026): Prozentrechnung, 25 Familien (0.8.0-prototype)
+## Status P2.2.5 Teil B (06.12.2026; Datumsbereinigung, siehe CHANGELOG.md 0.8.0-prototype): Prozentrechnung, 25 Familien (0.8.0-prototype)
 Implementiert und automatisch geprüft (3000 neue Instanzen, unabhängige Referenz aus den sichtbaren Inhalten),
 **zur unabhängigen technischen Prüfung (GPT-6.2 Sol / Codex) und fachlichen Abnahme bereit – nicht freigegeben.**
 Basis: Teil A auf Branch `vibe/p2-2-5-proportionalitaet-25f40c`; P2.2.5 ist damit vollständig implementiert (75 000 Generatorinstanzen).
 
 | Generator-ID | Themen-ID | Jg. | Familie | Quelle (geprüft) | Status |
 |---|---|---|---|---|---|
-| M06-PROP-03 | RS-M6-LB6 | 6 | Prozentrechnung (GW, PW, p; Prozentstreifen) | Fachlehrplan RS 6 LB6, 4. Kompetenzerwartung (07.12.2026 abgerufen); GI 6 (19.04.2024) S. 22–24 (Volltext abgerufen) | implementiert |
+| M06-PROP-03 | RS-M6-LB6 | 6 | Prozentrechnung (GW, PW, p; Prozentstreifen) | Fachlehrplan RS 6 LB6, 4. Kompetenzerwartung (06.12.2026 abgerufen); GI 6 (19.04.2024) S. 22–24 (Volltext abgerufen) | implementiert |
 
 Gemeinsam mit Teil A: Profil „alle“, Jahrgangsstufe 6, „Ohne Taschenrechner“, genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung.
 
