@@ -577,3 +577,12 @@ Korrektur: ausschließlich der CI-Schritt `npm test` im Job `checks` erhält `en
 
 - Ergebnisse (lokal): `VITEST_MAX_WORKERS=1 npm run check` – Typprüfung strict bestanden, **798 Unit-Tests in 30 Dateien bestanden** (49,94 s Testlauf), Produktionsbuild mit Markerprüfung ok; `git diff --check` ohne Befund; YAML-Syntax von `ci.yml` geprüft.
 - **Nicht ausgeführt:** Browser-Tests (Spielcode unverändert), GitHub-CI des PR (einmalige Statusabfrage).
+
+## CI-Hotfix Pages-Deployment Vitest-Worker (07.12.2026, 0.8.3-prototype unverändert)
+Der vorherige Hotfix (`.github/workflows/ci.yml`, Job `checks`) wirkte nur auf die CI; das manuelle Pages-Deployment führt im Job `build` weiterhin `npm test` aus. Der Deployment-Lauf 47696243140 für Commit `a09fe33` scheiterte genau dort: `tests/unit/math-generators-prop.test.ts`, **M06-PROP-02 Stufe 2** mit 1000 Instanzen benötigte **5086 ms** bei einem Zeitlimit von 5000 ms (kein Testfehler, reine Ressourcenabhängigkeit).
+
+Korrektur: Der Schritt `npm test` im Job `build` von `.github/workflows/pages.yml` erhält dieselbe Begrenzung `env: VITEST_MAX_WORKERS: '1'` wie `ci.yml`; die Begründung steht als YAML-Kommentar am Schritt. Unverändert bleiben Testcode, Testzeitlimits, Retry-Konfiguration, die erneute Unit-Test-Ausführung im Pages-Deployment, Deployment-Gate (`scripts/ci-gate.mjs`, `REQUIRED_JOBS`), die fünf CI-Pflichtjobs, Abhängigkeiten und Version.
+
+- Prüfung aller Workflows (`.github/workflows/`): nur `ci.yml` und `pages.yml` vorhanden; direkte oder indirekte Vitest-Aufrufe ausschließlich in den beiden Schritten `npm test` (`npm run check` wird in keinem Workflow verwendet, E2E-Schritte nutzen Playwright). Beide sind nun identisch auf einen Worker begrenzt.
+- Ergebnisse (lokal): `VITEST_MAX_WORKERS=1 npm run check` – Typprüfung strict, **798 Unit-Tests in 30 Dateien** und Produktionsbuild mit Markerprüfung bestanden; `git diff --check` ohne Befund; YAML-Syntax beider Workflows geprüft.
+- **Nicht ausgeführt:** Browser-Tests (kein Spielcode geändert), neuer Pages-Deployment-Lauf (nur durch den Game Director, kein Deployment aus diesem Auftrag), GitHub-CI des PR (einmalige Statusabfrage).
