@@ -49,6 +49,13 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 ### P2.2.6
 - P2.2.6 (0.8.3-prototype unverändert): GLM 5.3 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch): reine Infrastrukturwartung der GitHub Actions (Node.js 24 statt 20), Dependabot für `github-actions`, Dokumentation. Kein Spielcode, keine npm-Abhängigkeit, keine Versionsanhebung. Der Pages-Workflow war erst nach dem Merge unter regulären Bedingungen prüfbar; P2.2.1–P2.2.6 sind inzwischen abgeschlossen, gemergt und deployed, O14 bleibt offen.
 
+## Tatsächlich eingesetzte Entwicklermodelle für P2.3
+- P2.3.1-A (Missionsdaten und Zustandsmodell): Claude Opus 5.5, Claude Code, Denkaufwand Hoch.
+- P2.3.1-B (Aufgabenauswahl und Generierung): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung), Denkaufwand Mittel. Review und Abnahme stehen aus.
+- P2.3.1-C (Antwortverarbeitung und Statistik): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Review und Abnahme stehen aus.
+- P2.3.1.1 (Reviewkorrekturen K01–K05 nach Review 6211616228): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Korrekturen umgesetzt, bereit zur unabhängigen Nachprüfung, noch nicht freigegeben.
+- P2.3.1-D/E/F (Hilfen, Wechsel/Abschluss/Abbruch, Integration): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. P2.3.1 ist implementiert und bereit für das unabhängige Review (GPT-6.2 Sol / Codex), nicht unabhängig freigegeben.
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 

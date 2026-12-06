@@ -1,0 +1,7 @@
+// Missionssystem (P2.3.1-A, GAME-04) – öffentliche Schnittstelle.
+// Unabhängig von Phaser und DOM; keine Speicherung.
+
+export * from './types';
+export * from './definitions';
+export * from './state';
+export * from './generation';

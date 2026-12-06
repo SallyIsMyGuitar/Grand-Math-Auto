@@ -550,3 +550,8 @@ Umgebung wie P2.2.5.1 (Linux-Container, Node 22.23.5, Chromium 1243). Branch `vi
 | GitHub-CI | siehe PR #9 |
 
 Nicht ausgeführt: keine erneute Geometrie-, Algebra-, Architektur- oder Lehrplanprüfung (nicht Gegenstand des Auftrags); unabhängige Nachprüfung und fachliche Abnahme stehen aus.
+
+## Missionskern (P2.3.1)
+`tests/unit/missions.test.ts` (Definitionen, Zustand, Generierung inkl. 1.000 Missionsseeds je Definition, Antworten, Hilfen, Wechsel, Abschluss, Abbruch) und `tests/unit/missions-integration.test.ts` (vollständige Abläufe beider Auftraggeber mit echten Generatoren und Validierung, Serialisierbarkeit, Nicht-Mutation, fehlerhafte Generierung). Keine E2E-Tests, da noch keine Spielintegration besteht.
+
+Reviewkorrekturen P2.3.1.1: Regressionstests für K01 (Schnittstelle ohne `completeMission`, Abschluss nur über `nextTask`), K02 (Seedlängen 199/200/218/220/300 je Definition; Generatorlimit 233 aller Familien), K03 (exakt 20 Versuche für Position 1) und K04 (Verteilung `[2, 3]`). Gegenproben (Grenze 21; erzwungene 4:1-Verteilung) wurden einmalig manuell durchgeführt und zurückgenommen.

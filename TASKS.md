@@ -352,3 +352,55 @@ Reine Infrastrukturwartung, kein Spielcode, keine npm-Abhängigkeit, keine Versi
 | Unverändert | fünf CI-Pflichtjobs und Namen, CI-Auslöser, manuelles Pages-Deployment, Gate für exakt `github.sha`, `permissions`, Produktions-Build/Build-Trennung, `.nvmrc`/Node-Version des Projekts, Playwright-Konfiguration, npm-Abhängigkeiten, Version 0.8.3-prototype |
 | CI (fünf Pflichtjobs, PR-Head) | ausgeführt, siehe TESTING.md/PR-Beschreibung |
 | Pages-Workflow | **nicht ausgeführt**; `workflow_dispatch` nur für `refs/heads/main`, daher erst nach dem Merge unter regulären Bedingungen prüfbar |
+
+### P2.3.1-A – Missionsdaten und Zustandsmodell (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions` auf Basis von main `a8d91a1`. Nur das technische Fundament des Missionssystems (GAME-04); Schritte B–E folgen. **Unabhängiges Review und Abnahme durch den Game Director stehen aus.**
+
+| Bestandteil | Status |
+|---|---|
+| Modul `src/missions/` (types, definitions, state, index), Phaser- und DOM-unabhängig | umgesetzt |
+| Missionsdefinitionen Lehrkraft (M06-FRAC-01/02) und Terminal (25 Familien, fünf verschiedene), je fünf Aufgaben, Stufe 1 | umgesetzt |
+| Zustandsmodell idle → active → completed → idle, Abbruch active → idle, höchstens eine aktive Mission | umgesetzt (T117–T120) |
+| Tests `tests/unit/missions.test.ts` (21 Tests) | bestanden; gesamt 664 Unit-Tests, Typprüfung und Produktionsbuild bestanden |
+| Nicht enthalten | Aufgabenerzeugung/Seeds/Deduplizierung (B), Antwortverarbeitung (C), Hilfe/Skip (D), Abschluss/Statistik (E), UI, Persistenz |
+| Offen | O17 (lineare Bearbeitung, Ablösung der Angebotsvorschau), Review, CI auf GitHub |
+
+### P2.3.1-B – Aufgabenauswahl und Generierung (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`, Ausgangscommit `849ce35`. Entwickler: Claude Sonnet 5.5, Claude Code (Cloud-Sitzung). **Unabhängiges Review und Abnahme durch den Game Director stehen aus.** T117–T120 vom Game Director bestätigt; O17 entschieden (feste Reihenfolge).
+
+| Bestandteil | Status |
+|---|---|
+| `generateMissionTasks` (`src/missions/generation.ts`): fünf Aufgaben, Stufe 1, Familienauswahl, Seed-Ableitung, Fingerprint-Deduplizierung, begrenzte Wiederholung, `MissionGenerationError` (T121–T123) | umgesetzt |
+| Tests in `tests/unit/missions.test.ts` (inkl. je 1.000 Missionsseeds je Definition) | bestanden |
+| Nicht enthalten | Seed-Vergabe bei Annahme, Antwortverarbeitung (C), Hilfe/Skip (D), Abschluss (E), UI, Persistenz |
+
+### P2.3.1-C – Antwortverarbeitung und Statistik (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`, Ausgangscommit `5744964`. Entwickler: Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. T121–T123 vom Game Director bestätigt. **Review und Abnahme stehen aus.**
+
+| Bestandteil | Status |
+|---|---|
+| `submitAnswer` (number, fraction, single_choice; vier Validierungszustände), Zulässigkeitsprüfung (T124, T125) | umgesetzt |
+| `missionStatistics` (abgeleitet, überschneidungsfrei; T126) | umgesetzt |
+| Tests in `tests/unit/missions.test.ts` | 12 neue Testfälle (bestanden); gesamt 685 Unit-Tests (673 + 12), Typprüfung und Produktionsbuild bestanden |
+| Nicht enthalten | Hilfe-/Skip-Übergänge (D), Aufgabenwechsel und Abschluss (E), UI, Persistenz |
+
+### P2.3.1-D/E/F – Hilfen, Wechsel, Abschluss, Abbruch, Integration (06.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `c8c996e`. Entwickler: Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. T124–T126 bestätigt. **P2.3.1 (A–F) ist implementiert und bereit für das unabhängige Review (GPT-6.2 Sol / Codex); nicht unabhängig freigegeben.**
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| D | `requestHelp`, `skipTask`, Antwortsperre nach Musterlösung (T127, T128) | umgesetzt |
+| E | `nextTask`, Abschluss, Abbruch, Sperre in `completed` (T129) | umgesetzt |
+| F | Integrationstest, Dokumentation (T130) | umgesetzt |
+| Offen | Review und Abnahme; P2.3.2 Aufgabenoverlay, P2.3.3 Spielintegration (Seed-Vergabe bei Annahme, Ablösung der `OfferPreview`), CI-Status des PR |
+
+### P2.3.1.1 – Reviewkorrekturen K01–K05 (06.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `5d1d993`, Review 6211616228 auf PR #12 (CHANGES REQUESTED). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Korrekturen umgesetzt, bereit zur unabhängigen Nachprüfung; noch nicht freigegeben.** T117–T130 bestätigt.
+
+| Befund | Korrektur | Status |
+|---|---|---|
+| K01 (blockierend) | `completeMission` nicht mehr öffentlich; `nextTask` einziger Abschlussweg | umgesetzt |
+| K02 | Seedlängenprüfung (≤ 199) als `MissionGenerationError` `invalid_seed` | umgesetzt |
+| K03 | Kollisionstest mit festem Sollwert 20; Gegenprobe (21) schlägt fehl | umgesetzt |
+| K04 | Verteilung `[2, 3]` je Seed; Gegenprobe (4:1) schlägt fehl | umgesetzt |
+| K05 | Dokumentationsstand bereinigt | umgesetzt |

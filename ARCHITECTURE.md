@@ -1,7 +1,7 @@
 # Technische Architektur
 Status: Konzeptbaseline; Modulnamen und Schnittstellen sind Umsetzungsvorschläge.
 
-Hinweis: Die Abschnitte „Stand …“ beschreiben den historischen Entwicklungsstand zum jeweils angegebenen Zeitpunkt und bleiben unverändert erhalten. Aktueller Stand (07.12.2026, vom Game Director bestätigt): P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt (PR #4 bis PR #10) und deployed. Die Module `missions`, `progress`, `persistence`, `audio` und `content` (eigenständiges Modul) sind weiterhin nicht angelegt. P2.3 – Missionssystem (GAME-04) befindet sich in der Konzeption; für die erste spielbare Missionsintegration ist Variante B bestätigt (Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben; DECISIONS.md D24). P2.5 – Spielstandssystem ist zurückgestellt, bis das Spiel in Grundzügen funktioniert; der neue Umsetzungszeitpunkt bleibt offen (D24).
+Hinweis: Die Abschnitte „Stand …“ beschreiben den historischen Entwicklungsstand zum jeweils angegebenen Zeitpunkt und bleiben unverändert erhalten. Aktueller Stand (07.12.2026, vom Game Director bestätigt): P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt (PR #4 bis PR #10) und deployed. Die Module `progress`, `persistence`, `audio` und `content` (eigenständiges Modul) sind weiterhin nicht angelegt. Das Modul `missions` (Missionskern P2.3.1-A bis F, PR #12) ist auf dem Branch `feature/p2-3-missions` implementiert, aber noch nicht gemergt, nicht unabhängig freigegeben und nicht in das Spiel integriert (Aufgabenoverlay P2.3.2 und Spielintegration P2.3.3 stehen aus). P2.3 – Missionssystem (GAME-04) ist in Umsetzung; für die erste spielbare Missionsintegration ist Variante B bestätigt (Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben; DECISIONS.md D24). P2.5 – Spielstandssystem ist zurückgestellt, bis das Spiel in Grundzügen funktioniert; der neue Umsetzungszeitpunkt bleibt offen (D24).
 
 ## Stack
 Phaser, TypeScript (strict), Vite, HTML/CSS, KaTeX, SVG, JSON, Vitest, Playwright, GitHub Actions/Pages. Versionen beim Setup auf Kompatibilität prüfen und per Lockfile festschreiben. Keine serverseitige Logik, Datenbank oder Laufzeit-KI. Assets lokal mit dem Build ausliefern; keine externen CDN-Abhängigkeiten zur Laufzeit.
@@ -123,3 +123,32 @@ Dritte Familie des Lernbereichs 6 (M06-PROP-03, Thema `RS-M6-LB6`, Jahrgangsstuf
 - **SVG-Renderer minimal erweitert** (`src/geometry/svgRenderer.ts`, Funktion `renderProzentstreifen`): Rechtecke je Abschnitt (maßstäblich proportional, schematisch gleich breit), gestrichelter Rand und abweichende Füllung für den gesuchten Abschnitt, Beschriftung unter dem Streifen mit zeilenweiser Kollisionsvermeidung und Begrenzung auf die Streifenbreite, Gesamtbeschriftung darunter, bei schematischer Darstellung der sichtbare Zusatz „schematisch (nicht maßstäblich)“. Die Beschriftungen werden in `RenderErgebnis.beschriftungen` zurückgegeben und im Test gegen Überlappung und Überstand geprüft. Keine neue Bibliothek, keine Funktionsplotter-Engine.
 - **Arithmetik:** ausschließlich exakte rationale Rechnung (`src/math/rational.ts`), keine Gleitkomma-Rundung; Geldbeträge centgenau, diskrete Anzahlen ganzzahlig, Prozentzahlen ganzzahlig. Prozent-Dreisatzzeilen nutzen das amtliche Schema `100 % ≙ Grundwert`, `1 % ≙ …`, `p % ≙ Prozentwert` (GI 6, S. 23); wo der 1-%-Schritt nicht exakt darstellbar ist, wird eine exakte Gleichungskette `Grundwert · p : 100 = Prozentwert` verwendet.
 - **Unverändert:** bestehende Abbildungsarten, Geometrie-, Algebra- und Teil-A-Generatoren, Spielwelt, Eingabe, HUD, Missionssystem, Speicherung; keine neue Abhängigkeit. Die Abbildungen bleiben aus dem Produktionsbuild ausgeschlossen (`npm run build` prüft weiterhin, dass `dist` keine Testschnittstelle enthält).
+
+## Stand Phase 2.3 – P2.3.1-A Missionsdaten und Zustandsmodell (06.12.2026, 0.8.3-prototype unverändert)
+Neues Modul `src/missions/` (Branch `feature/p2-3-missions`, nicht gemergt; Phaser- und DOM-unabhängig, kein Spielcode importiert es):
+- `types.ts` – `MissionDefinition` (ID, Typ `math_challenge`, Anbieter-ID, Thema oder null, Aufgabenanzahl, Stufe, zulässige Generator-IDs, `distinctGenerators`), `MissionState` (`idle` | `active` | `completed`), `ActiveMission` (Missions-ID, unveränderliche Aufgabenfolge aus `MathTask`, `currentIndex`), `TaskProgress` (Ergebnis `open`/`solved`/`skipped`, Hilfestufe 0–3, fachliche Fehlversuche, `needs_form`-Eingaben) und `MissionStatistics` (nur Typ).
+- `definitions.ts` – die beiden Challenges aus D24: `mission-lehrkraft-01-brueche` (`lehrkraft-01`, RS-M6-LB1, M06-FRAC-01/02) und `mission-terminal-01-gemischt` (`terminal-01`, 25 freigegebene Familien, fünf verschiedene); jeweils fünf Aufgaben auf Stufe 1.
+- `state.ts` – reine Übergänge `acceptMission` (idle → active, prüft die übergebene Aufgabenfolge mit `checkTaskSequence`), `completeMission` (active → completed, alle Aufgaben bearbeitet; historisch – seit P2.3.1.1 intern, Abschluss nur über `nextTask`), `abandonMission` (active → idle), `returnToWorld` (completed → idle). Ungültige Übergänge werfen einen Fehler.
+
+Alle Daten sind JSON-kompatibel; es gibt keine Speicherung (Neuladen verwirft die Mission). Aufgabenerzeugung, Antwortverarbeitung, Hilfe/Skip, Statistikberechnung und UI folgen in den Schritten B–E (Entscheidungen T117–T120).
+
+**P2.3.1-B:** `src/missions/generation.ts` – `generateMissionTasks(definition, missionSeed)` erzeugt die vollständige Aufgabenfolge (reine Funktion über `generateTask`, Missionsseed vom Aufrufer; Fehler als `MissionGenerationError`, nie eine Teilfolge). Die Folge erfüllt `checkTaskSequence` und damit `acceptMission`. Aufgaben werden ausschließlich in fester Reihenfolge bearbeitet (O17, entschieden). Entscheidungen T121–T123.
+
+**P2.3.1-C:** `src/missions/state.ts` – `submitAnswer(state, input)` verarbeitet eine Antwort auf die aktuelle offene Aufgabe (Validierung nur über `src/math/validation.ts`) und liefert neuen Zustand plus `ValidationResult`; `missionStatistics(mission)` leitet `MissionStatistics` aus den Bearbeitungszuständen ab. Beide sind reine Funktionen; kein automatischer Aufgabenwechsel. Entscheidungen T124–T126.
+
+**P2.3.1-D/E/F – Öffentliche Schnittstelle von `src/missions` (alle reinen Funktionen, JSON-kompatible Daten, kein Phaser/DOM):**
+- Daten: `missionDefinitions`, `getMissionDefinition(id)`, Typen `MissionDefinition`, `MissionState`, `ActiveMission`, `MissionTask`, `TaskProgress`, `HelpLevel`, `TaskResult`, `MissionStatistics`.
+- Erzeugung: `generateMissionTasks(definition, missionSeed)`, `maxMissionSeedLength(definition)` (199 Zeichen), `MissionGenerationError` (Gründe `invalid_definition`, `invalid_seed`, `space_exhausted`, `generator_failed`, `invalid_sequence`), `MAX_ATTEMPTS_PER_TASK`. `completeMission` ist intern (nur über `nextTask`).
+- Zustand: `IDLE`, `checkTaskSequence`, `acceptMission`, `submitAnswer`, `requestHelp`, `skipTask`, `nextTask`, `abandonMission`, `returnToWorld`, `missionStatistics`.
+
+| Übergang | Voraussetzung | Wirkung |
+|---|---|---|
+| `acceptMission` | `idle`; gültige Aufgabenfolge | → `active`, Index 0 |
+| `submitAnswer` | `active`, aktuelle Aufgabe offen, Hilfestufe < 3 | correct → `solved`; sonst Zähler (incorrect/needs_form) bzw. unverändert (invalid_input) |
+| `requestHelp` | `active`, aktuelle Aufgabe offen, Stufe < 3 | Stufe +1 |
+| `skipTask` | `active`, aktuelle Aufgabe offen, Stufe 3 | `skipped` |
+| `nextTask` | `active`, aktuelle Aufgabe `solved`/`skipped` | Index +1, nach der letzten Aufgabe → `completed` |
+| `abandonMission` | `active` | → `idle` (alles verworfen, keine Strafe) |
+| `returnToWorld` | `completed` | → `idle` |
+
+Unzulässige Aufrufe werfen einen Fehler und lassen den Zustand unverändert. Statistikregeln: Hilfestufe 3 und bearbeitet → mit Musterlösung; `solved` ohne Hilfe → selbstständig (Erstversuch ohne Fehlversuche und Formkorrekturen); `solved` mit Hilfe 1/2 → mit Hilfe; offene und ohne Musterlösung übersprungene Aufgaben zählen nirgends. Entscheidungen T127–T130.

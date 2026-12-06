@@ -1,5 +1,34 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.1.1: Reviewkorrekturen K01–K05 (06.12.2026, 0.8.3-prototype unverändert)
+Review 6211616228 auf PR #12. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zur unabhängigen Nachprüfung, nicht freigegeben.**
+- K01: `completeMission` nicht mehr öffentlich; Abschluss nur über `nextTask`.
+- K02: Missionsseeds über 199 Zeichen (`maxMissionSeedLength`) werden als `MissionGenerationError` (`invalid_seed`) abgelehnt; gültige Seeds unverändert.
+- K03/K04: Tests mit festem Sollwert 20 Versuche und Verteilung `[2, 3]` (Gegenproben durchgeführt, danach rückgängig gemacht).
+- K05: Dokumentationsstand (T117–T130 bestätigt, Architekturstand) bereinigt.
+
+## Unveröffentlicht – P2.3.1-D/E/F: Missionskern fertiggestellt (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Bereit für das unabhängige Review, nicht freigegeben.**
+- D: `requestHelp` (Hilfestufen 1–3), `skipTask` (nur nach Musterlösung), Antwortsperre nach Musterlösung (T127, T128).
+- E: `nextTask` (nur vorwärts, nur nach solved/skipped; nach der letzten Aufgabe `completed`), Sperren im Zustand `completed`, Abbruch jederzeit (T129).
+- F: Integrationstest `tests/unit/missions-integration.test.ts` (T130); T124–T126 bestätigt.
+
+## Unveröffentlicht – P2.3.1-C: Antwortverarbeitung und Statistik (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
+- `src/missions/state.ts`: `submitAnswer` (Bewertung ausschließlich über die vorhandene Validierung; Zähler für Fehlversuche und Formkorrekturen; ungültige Eingaben ohne Wirkung; nur aktuelle offene Aufgabe in aktiver Mission) und `missionStatistics` (abgeleitet, überschneidungsfrei).
+- T121–T123 bestätigt; T124–T126 neu. 12 neue Testfälle (673 → 685 Unit-Tests).
+
+## Unveröffentlicht – P2.3.1-B: Aufgabenauswahl und Generierung (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
+- Neu `src/missions/generation.ts`: `generateMissionTasks(definition, missionSeed)` erzeugt alle fünf Aufgaben vor Missionsbeginn (Stufe 1, Familienauswahl nach geringster Nutzung, Seed `<Missionsseed>#<Missions-ID>#<Position>#<Versuch>`, Fingerprint-Deduplizierung mit höchstens 20 Versuchen je Aufgabe, `MissionGenerationError` statt Teilfolge).
+- T117–T120 bestätigt, O17 entschieden (feste Reihenfolge); T121–T123 neu. Neue Tests in `tests/unit/missions.test.ts`.
+
+## Unveröffentlicht – P2.3.1-A: Missionsdaten und Zustandsmodell (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
+- Neues Modul `src/missions/` (Phaser- und DOM-unabhängig): typisierte Missionsdefinitionen, Zustandsmodell `idle`/`active`/`completed` mit reinen Übergängen, Datenstrukturen für aktive Mission, Aufgabenfolge, Bearbeitungszustand und Abschlussstatistik (nur Typ).
+- Zwei Mathematik-Challenges: Lehrkraft `lehrkraft-01` (Bruchrechnung, M06-FRAC-01/02) und Terminal `terminal-01` (gemischt, 25 Familien, fünf verschiedene); je fünf Aufgaben, Stufe 1.
+- 21 neue Unit-Tests (`tests/unit/missions.test.ts`). Dokumentation: ARCHITECTURE.md, DECISIONS.md T117–T120 und O17, TASKS.md.
+
 ## 0.8.3-prototype – Infrastrukturwartung P2.2.6: GitHub Actions auf Node.js 24 (06.12.2026)
 GLM 5.3 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `vibe/p2-2-6-github-actions-25cdf8`. **Reine Infrastrukturwartung: keine Versionsanhebung, kein Spielcode, keine npm-Abhängigkeit, keine Änderung an Jobs, Auslösern, Rechten oder Gate-Logik.**
 - Alle Actions auf stabile Versionen mit Node.js-24-Laufzeit angehoben, weiterhin mit vollständigem Commit-SHA und Versionskommentar gepinnt: checkout v4.4.0 → **v7.0.1** (`3d3c42e5aac5ba805825da76410c181273ba90b1`), setup-node v4.4.0 → **v7.2.0** (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`), upload-artifact v4.6.2 → **v7.0.2** (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`), upload-pages-artifact v3.0.1 → **v5.0.0** (`fc324d3547104276b827a68afc52ff2a11cc49c9`), deploy-pages v4.0.5 → **v5.0.1** (`368f82528645a54fb793d4d04e342629a3f51346`).
