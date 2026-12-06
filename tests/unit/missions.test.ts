@@ -5,10 +5,13 @@ import { generateTask, generators, getGenerator } from '../../src/math/registry'
 import type { MathTask } from '../../src/math/types';
 import {
   IDLE,
+  MAX_ATTEMPTS_PER_TASK,
+  MissionGenerationError,
   abandonMission,
   acceptMission,
   checkTaskSequence,
   completeMission,
+  generateMissionTasks,
   getMissionDefinition,
   missionDefinitions,
   returnToWorld,
@@ -197,5 +200,104 @@ describe('Modulgrenzen', () => {
       expect(src, file).not.toMatch(/from ['"]phaser['"]|\bdocument\.|\bwindow\.|localStorage/);
       expect(src, file).not.toMatch(/from ['"]\.\.\/(world|game|scenes|ui|input)\//);
     }
+  });
+});
+
+describe('Aufgabengenerierung (P2.3.1-B)', () => {
+  const seeds = (n: number) => Array.from({ length: n }, (_, i) => `seed-${i}`);
+  const fps = (tasks: MathTask[]) => tasks.map((t) => t.fingerprint);
+
+  it.each([TEACHER, TERMINAL])('liefert je Mission fünf gültige Aufgaben der Stufe 1 ($id)', (def) => {
+    const tasks = generateMissionTasks(def, 'a');
+    expect(tasks).toHaveLength(5);
+    expect(tasks.every((t) => t.difficulty === 1 && def.generatorIds.includes(t.generatorId))).toBe(true);
+    expect(new Set(fps(tasks)).size).toBe(5);
+    expect(checkTaskSequence(def, tasks)).toEqual([]);
+  });
+
+  it('ist bei identischem Seed reproduzierbar und variiert bei verschiedenen Seeds', () => {
+    for (const def of [TEACHER, TERMINAL]) {
+      expect(fps(generateMissionTasks(def, 'x'))).toEqual(fps(generateMissionTasks(def, 'x')));
+      const folgen = new Set(seeds(20).map((s) => fps(generateMissionTasks(def, s)).join(',')));
+      expect(folgen.size).toBeGreaterThan(15);
+    }
+  });
+
+  it('ist mit acceptMission kompatibel', () => {
+    for (const def of [TEACHER, TERMINAL]) {
+      const state = acceptMission(IDLE, def, generateMissionTasks(def, 'accept'));
+      expect(state.status).toBe('active');
+    }
+  });
+
+  it('prüft beide Definitionen über je 1.000 Missionsseeds', () => {
+    for (const def of [TEACHER, TERMINAL]) {
+      let teacherMix = 0;
+      for (const s of seeds(1000)) {
+        const tasks = generateMissionTasks(def, s);
+        expect(checkTaskSequence(def, tasks)).toEqual([]);
+        const families = new Set(tasks.map((t) => t.generatorId));
+        if (def === TEACHER) {
+          expect(families).toEqual(new Set(['M06-FRAC-01', 'M06-FRAC-02']));
+          teacherMix += 1;
+        } else {
+          expect(families.size).toBe(5);
+        }
+      }
+      if (def === TEACHER) expect(teacherMix).toBe(1000);
+    }
+  });
+
+  it('wiederholt bei Fingerprint-Kollision mit abgeleitetem Seed und bleibt reproduzierbar', () => {
+    const calls: string[] = [];
+    const fake = (id: string, level: 1 | 2 | 3, seed: string): MathTask => {
+      calls.push(seed);
+      const base = generateTask(id, level, seed);
+      // Erste Versuche aller Aufgaben kollidieren mit dem Fingerprint der Vorgängeraufgabe.
+      return seed.endsWith('#0') && !seed.includes('#0#0') ? { ...base, fingerprint: 'kollision' } : base;
+    };
+    const tasks = generateMissionTasks(TEACHER, 'k', fake);
+    expect(new Set(fps(tasks)).size).toBe(5);
+    expect(calls.some((s) => s.endsWith('#1'))).toBe(true);
+    expect(fps(generateMissionTasks(TEACHER, 'k', fake))).toEqual(fps(tasks));
+  });
+
+  it('bricht bei erschöpftem Aufgabenraum nach begrenzten Versuchen mit eindeutigem Fehler ab', () => {
+    let calls = 0;
+    const constant = (id: string, level: 1 | 2 | 3, seed: string): MathTask => {
+      calls++;
+      return { ...generateTask(id, level, seed), fingerprint: 'immer-gleich' };
+    };
+    expect(() => generateMissionTasks(TERMINAL, 's', constant)).toThrow(MissionGenerationError);
+    try {
+      generateMissionTasks(TERMINAL, 's', constant);
+    } catch (e) {
+      expect((e as MissionGenerationError).reason).toBe('space_exhausted');
+    }
+    expect(calls).toBe(2 * (1 + MAX_ATTEMPTS_PER_TASK));
+  });
+
+  it('meldet Generatorfehler und startet keine unvollständige Mission', () => {
+    let n = 0;
+    const failing = (id: string, level: 1 | 2 | 3, seed: string): MathTask => {
+      if (++n === 3) throw new Error('kaputt');
+      return generateTask(id, level, seed);
+    };
+    let result: MathTask[] | undefined;
+    let error: unknown;
+    try {
+      result = generateMissionTasks(TERMINAL, 'f', failing);
+    } catch (e) {
+      error = e;
+    }
+    expect(result).toBeUndefined();
+    expect(error).toBeInstanceOf(MissionGenerationError);
+    expect((error as MissionGenerationError).reason).toBe('generator_failed');
+    expect(IDLE.status).toBe('idle');
+  });
+
+  it('lehnt ungeeignete Definitionen ab', () => {
+    expect(() => generateMissionTasks({ ...TEACHER, level: 2 }, 's')).toThrow(MissionGenerationError);
+    expect(() => generateMissionTasks({ ...TERMINAL, generatorIds: ['M05-INT-01', 'M05-INT-02'] }, 's')).toThrow(MissionGenerationError);
   });
 });

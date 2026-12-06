@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.1-B: Aufgabenauswahl und Generierung (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
+- Neu `src/missions/generation.ts`: `generateMissionTasks(definition, missionSeed)` erzeugt alle fünf Aufgaben vor Missionsbeginn (Stufe 1, Familienauswahl nach geringster Nutzung, Seed `<Missionsseed>#<Missions-ID>#<Position>#<Versuch>`, Fingerprint-Deduplizierung mit höchstens 20 Versuchen je Aufgabe, `MissionGenerationError` statt Teilfolge).
+- T117–T120 bestätigt, O17 entschieden (feste Reihenfolge); T121–T123 neu. Neue Tests in `tests/unit/missions.test.ts`.
+
 ## Unveröffentlicht – P2.3.1-A: Missionsdaten und Zustandsmodell (06.12.2026, 0.8.3-prototype unverändert)
 Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
 - Neues Modul `src/missions/` (Phaser- und DOM-unabhängig): typisierte Missionsdefinitionen, Zustandsmodell `idle`/`active`/`completed` mit reinen Übergängen, Datenstrukturen für aktive Mission, Aufgabenfolge, Bearbeitungszustand und Abschlussstatistik (nur Typ).

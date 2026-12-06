@@ -131,3 +131,5 @@ Neues Modul `src/missions/` (Branch `feature/p2-3-missions`, nicht gemergt; Phas
 - `state.ts` – reine Übergänge `acceptMission` (idle → active, prüft die übergebene Aufgabenfolge mit `checkTaskSequence`), `completeMission` (active → completed, alle Aufgaben bearbeitet), `abandonMission` (active → idle), `returnToWorld` (completed → idle). Ungültige Übergänge werfen einen Fehler.
 
 Alle Daten sind JSON-kompatibel; es gibt keine Speicherung (Neuladen verwirft die Mission). Aufgabenerzeugung, Antwortverarbeitung, Hilfe/Skip, Statistikberechnung und UI folgen in den Schritten B–E (Entscheidungen T117–T120).
+
+**P2.3.1-B:** `src/missions/generation.ts` – `generateMissionTasks(definition, missionSeed)` erzeugt die vollständige Aufgabenfolge (reine Funktion über `generateTask`, Missionsseed vom Aufrufer; Fehler als `MissionGenerationError`, nie eine Teilfolge). Die Folge erfüllt `checkTaskSequence` und damit `acceptMission`. Aufgaben werden ausschließlich in fester Reihenfolge bearbeitet (O17, entschieden). Entscheidungen T121–T123.

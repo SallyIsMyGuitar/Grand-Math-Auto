@@ -364,3 +364,12 @@ Branch `feature/p2-3-missions` auf Basis von main `a8d91a1`. Nur das technische 
 | Tests `tests/unit/missions.test.ts` (21 Tests) | bestanden; gesamt 664 Unit-Tests, Typprüfung und Produktionsbuild bestanden |
 | Nicht enthalten | Aufgabenerzeugung/Seeds/Deduplizierung (B), Antwortverarbeitung (C), Hilfe/Skip (D), Abschluss/Statistik (E), UI, Persistenz |
 | Offen | O17 (lineare Bearbeitung, Ablösung der Angebotsvorschau), Review, CI auf GitHub |
+
+### P2.3.1-B – Aufgabenauswahl und Generierung (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`, Ausgangscommit `849ce35`. Entwickler: Claude Sonnet 5.5, Claude Code (Cloud-Sitzung). **Unabhängiges Review und Abnahme durch den Game Director stehen aus.** T117–T120 vom Game Director bestätigt; O17 entschieden (feste Reihenfolge).
+
+| Bestandteil | Status |
+|---|---|
+| `generateMissionTasks` (`src/missions/generation.ts`): fünf Aufgaben, Stufe 1, Familienauswahl, Seed-Ableitung, Fingerprint-Deduplizierung, begrenzte Wiederholung, `MissionGenerationError` (T121–T123) | umgesetzt |
+| Tests in `tests/unit/missions.test.ts` (inkl. je 1.000 Missionsseeds je Definition) | bestanden |
+| Nicht enthalten | Seed-Vergabe bei Annahme, Antwortverarbeitung (C), Hilfe/Skip (D), Abschluss (E), UI, Persistenz |
