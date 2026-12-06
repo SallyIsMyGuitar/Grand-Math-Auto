@@ -347,7 +347,7 @@ Reine Infrastrukturwartung, kein Spielcode, keine npm-Abhängigkeit, keine Versi
 | Bestandteil | Status |
 |---|---|
 | `actions/checkout` v4.4.0 → v7.0.1, `actions/setup-node` v4.4.0 → v7.2.0, `actions/upload-artifact` v4.6.2 → v7.0.2 | umgesetzt, SHAs am Tag und Commit verifiziert (`node24`) |
-| `actions/upload-pages-artifact` v3.0.1 → v5.0.0 (transitiv `actions/upload-artifact` v4.6.2 → v7.0.0), `actions/deploy-pages` v4.0.5 → v5.0.1 | umgesetzt (`node24` bzw. Composite mit Node-24-Pin) |
+| `actions/upload-pages-artifact` v3.0.1 → v5.0.0 (Composite-Action ohne eigene Laufzeit; transitive bewegliche Referenz `actions/upload-artifact@v4` → festgeschriebener Pin `v7.0.0`, `node24`), `actions/deploy-pages` v4.0.5 → v5.0.1 | umgesetzt; ab v5.0.0 schließt das Pages-Artefakt versteckte Dateien standardmäßig aus – für den regulären GMA-Build geprüft: `dist/` enthält keine versteckten Dateien |
 | `.github/dependabot.yml` (nur `github-actions`, wöchentlich montags, Europe/Berlin, höchstens fünf offene PRs, kein Auto-Merge) | neu angelegt |
 | Unverändert | fünf CI-Pflichtjobs und Namen, CI-Auslöser, manuelles Pages-Deployment, Gate für exakt `github.sha`, `permissions`, Produktions-Build/Build-Trennung, `.nvmrc`/Node-Version des Projekts, Playwright-Konfiguration, npm-Abhängigkeiten, Version 0.8.3-prototype |
 | CI (fünf Pflichtjobs, PR-Head) | ausgeführt, siehe TESTING.md/PR-Beschreibung |
