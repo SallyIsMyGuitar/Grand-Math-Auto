@@ -59,3 +59,25 @@ export const api = <T>(page: Page, fn: (a: OverlayApi) => T): Promise<T> =>
 
 export const openTask = (page: Page, generator: string, level: number, seed: string): Promise<void> =>
   page.evaluate(([g, l, s]) => (window as unknown as { __gmaOverlay: { openTask(g: string, l: number, s: string): void } }).__gmaOverlay.openTask(g as string, l as number, s as string), [generator, level, seed]);
+
+/** Fortschritt der aktuellen Aufgabe aus dem Missionszustand der Testansicht. */
+export async function progress(page: Page): Promise<{ result: string; help: number; incorrectAttempts: number; needsFormAttempts: number; index: number }> {
+  return api(page, (a) => {
+    const st = a.state();
+    if (st.status !== 'active' && st.status !== 'completed') throw new Error(`Zustand ${st.status}`);
+    const m = st.mission as { currentIndex: number; tasks: { progress: { result: string; help: number; incorrectAttempts: number; needsFormAttempts: number } }[] };
+    return { ...m.tasks[m.currentIndex]!.progress, index: m.currentIndex };
+  });
+}
+
+/** Tippt Zeichen über die Bildschirmtastatur (Klick; mit hasTouch-Kontext auch Tippen). */
+export async function typeKeypad(page: Page, text: string, tap = false): Promise<void> {
+  for (const ch of text) {
+    const key = page.locator(`[data-ov="keypad"] [data-key="${ch}"]`);
+    if (tap) await key.tap();
+    else await key.click();
+  }
+}
+
+export const fieldText = async (page: Page, field: 'text' | 'num' | 'den'): Promise<string> =>
+  (await page.locator(`[data-ov="field-${field}"] .gma-ov-field-text`).textContent()) ?? '';
