@@ -183,3 +183,21 @@ test('gehaltene Tasten beim Verlassen des Overlays lösen nach der Rückkehr nic
   await keys.hold('KeyD', 0.3);
   expect((await snap(page)).player.x).toBeGreaterThan(player.x);
 });
+
+test('Pause bei Hinweisen und Musterlösung; doppeltes „Weiter“ wechselt genau eine Aufgabe', async ({ page }) => {
+  await openGame(page);
+  const { player } = await start(page, 'teacher');
+  for (let h = 1; h <= 3; h++) {
+    await helps(page, 1);
+    const a = await snap(page);
+    await frames(page, 8);
+    const b = await snap(page);
+    expect(b.paused, `Hilfestufe ${h}`).toBe(true);
+    expect(b.simSteps).toBe(a.simSteps);
+    expect(b.player).toEqual(player);
+  }
+  await ov(page, 'next').evaluate((el) => { (el as HTMLButtonElement).click(); (el as HTMLButtonElement).click(); });
+  await expect(ov(page, 'count')).toHaveText('Aufgabe 2 von 5');
+  await frames(page, 5);
+  await expect(ov(page, 'count')).toHaveText('Aufgabe 2 von 5');
+});

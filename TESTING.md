@@ -603,3 +603,23 @@ Korrektur: Der Schritt `npm test` im Job `build` von `.github/workflows/pages.ym
 - Neu: `tests/e2e/cross/mission-lifecycle.spec.ts` (reale Generatoren und Missionskern; Aufgaben über den Seed reproduziert und tatsächlich gelöst): Lehrkraft und Terminal vollständig gelöst (Statistik 5/5/0/0/5, Welt pausiert in der Übersicht, keine Auto-Rückkehr, Position unverändert); gemischter Ablauf (3/3/1/1/5); fünfmal Musterlösung (0/0/5/5) mit doppeltem „Weiterspielen“; Abbruch (Ablehnen erhält Hilfestufe/Eingabe, Bestätigen doppelt → einmal, neuer Seed, frischer Zustand); Wiederholung beider Auftraggeber mit vier verschiedenen Seeds; gehaltene Tasten (Bewegung, L, P, Enter, Autorepeat) lösen nach der Rückkehr nichts aus, neue Eingaben funktionieren. `mission-touch.spec.ts`: Joystick und Aktionstaste nach Abbruch wieder bedienbar. `playwright.config.ts`: nur `testMatch`.
 - Ergebnisse (lokal): `VITEST_MAX_WORKERS=1 npm run check` bestanden (813 Unit-Tests, Build); `git diff --check` sauber; E2E-Build; Playwright `chromium-desktop` + `chromium-ipad-landscape` vollständig: 505 bestanden, 0 Wiederholungen (Chromium-Projekte, `GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium`).
 - **Nicht ausgeführt:** WebKit, Canvas-Fallback, physischer iPad-Test; Hintergrundwechsel nach der Rückkehr und „fremde“ Pausegründe (außer dem HUD-Pausemechanismus existiert keiner, Menü und Overlay schließen sich aus).
+
+## P2.3.3-D Gesamtprüfung (07.12.2026)
+- Szenarien 1–17 sind abgedeckt durch `providers.spec.ts` (Ablehnung, Dialog), `mission-overlay.spec.ts`, `mission-lifecycle.spec.ts` (volle Missionen mit realen Generatoren/Validatoren, gemischt, 5× Musterlösung, Abbruch/Ablehnung, Wiederholung, Wechsel der Auftraggeber, Mehrfachbetätigung, gehaltene Tasten, Pause bei Hinweisen/Sicherheitsabfrage/Übersicht, Hintergrundwechsel, Generierungsfehler), `mission-touch.spec.ts` (Joystick, Touch-Tastatur) und `prod.spec.ts` (keine Testansicht im Produktionsbuild). Ergänzt in D: Pause bei Hinweisen, doppeltes „Weiter“, Touch-Tastatur im Spiel.
+- Projektzuordnung (`playwright.config.ts`): `cross/mission-*` in chromium-desktop, chromium-canvas-fallback (nur `desktopTests`: `mission-overlay`, `mission-lifecycle`), chromium-ipad-landscape und WebKit (cross-Dateien); `chromium/mission-touch` nur Chromium-iPad. CI-Workflows unverändert (`VITEST_MAX_WORKERS: '1'` in ci.yml und pages.yml).
+- K10: Prozenttest in `review-a.spec.ts` verschärft.
+- Ergebnisse siehe Abschlussbericht und PR; **nicht lokal ausführbar:** WebKit (kein WebKit-Binary), Canvas-Fallback nur soweit lokal gelaufen (siehe PR).
+
+### Abnahmecheckliste physisches iPad (Game Director; **nicht durchgeführt**)
+1. Bei der Lehrkraft „Sprechen“, Mission annehmen; Welt steht, Joystick/Tasten reagieren nicht.
+2. Brüche mit der Touch-Tastatur eingeben (Zähler, ⇅ Nenner, Löschen); schnelle wiederholte Zifferneingaben (keine verschluckten/doppelten Ziffern, keine native Bildschirmtastatur).
+3. Hinweis 1, Hinweis 2, Musterlösung; danach Antwortsperre und „Weiter“.
+4. Lange Aufgaben (Geometrie mit Abbildung): Scrollverhalten, Eingabe und Rückmeldung bleiben erreichbar.
+5. Fünf Aufgaben beenden: Abschlussübersicht, Welt bleibt pausiert; „Weiterspielen“.
+6. Rückkehr: Figur an gleicher Stelle, erneute Bewegung per Joystick, Aktionstasten L/P.
+7. Terminal: Mission annehmen und bearbeiten (gemischte Aufgaben).
+8. Abbruch: „Mission abbrechen“ → „Weiter bearbeiten“ (Stand erhalten); erneut → bestätigen.
+9. Mission erneut annehmen (neue Aufgaben, keine alten Eingaben); Wechsel Lehrkraft ↔ Terminal.
+10. Browser-/App-Hintergrundwechsel mitten in einer Aufgabe: Mission und Eingaben bleiben erhalten, Welt steht.
+11. Physische Tastatur (falls vorhanden): Ziffern, Enter, Escape/Tab im Overlay; Spieltasten wirken dort nicht.
+- **Ergebnisse P2.3.3-D (lokal, Chromium aus `/opt/pw-browsers/chromium`, 2 Worker, keine Retries):** `VITEST_MAX_WORKERS=1 npm run check` bestanden (813 Unit-Tests; die vier Abnahmebericht-Vergleiche wurden nach der Versionsanhebung durch Aktualisierung der Versionsangabe in `docs/abnahme/*` wieder grün); `git diff --check` sauber; `npm audit`: 0 Schwachstellen; `npm run build:e2e` bestanden; Playwright `chromium-desktop` + `chromium-ipad-landscape` + `chromium-canvas-fallback`: 592 bestanden. **Nicht lokal ausgeführt:** WebKit (kein WebKit-Browser installiert; CI-Job bleibt verbindlich), physischer iPad-Test.

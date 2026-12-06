@@ -208,10 +208,12 @@ test.describe('K08: Prozentzeichen im TeX-Datenvertrag', () => {
       await page.evaluate(([g, l, s]) => (window as unknown as { __gmaOverlay: { openTask(g: string, l: number, s: string): void } }).__gmaOverlay.openTask(g as string, l as number, s as string), [p.generator, p.level, p.seed]);
       await helpAll(page);
       const formulas = await katexVisible(ov(page, 'solution'));
-      for (const f of formulas.filter((x) => x.includes('%'))) {
-        expect(f, `${p.level} ${p.seed}`).toMatch(/%/);
-        expect(f.split('=')[1] ?? f.split('=')[0], `${p.level} ${p.seed}: rechte Seite`).toMatch(/\d/);
-      }
+      // K10: genau so viele sichtbare Prozentformeln wie Lösungsschritte mit \%-Formel (auch bei fehlendem %), jede mit beiden
+      // Seiten der Zuordnung (Prozentwert mit Zeichen % und Maßzahl), ohne Rohtext.
+      const expectedCount = p.task.solution.filter((st) => (st.formula ?? '').includes('\\%')).length;
+      const pct = formulas.filter((x) => x.includes('%'));
+      expect(pct.length, `${p.level} ${p.seed}: Anzahl der Prozentformeln`).toBe(expectedCount);
+      for (const f of pct) expect(f, `${p.level} ${p.seed}`).toMatch(/^(\d+(?:,\d+)?%=\d\S*|\d\S*=\d+(?:,\d+)?%)$/);
       expect(await ov(page, 'solution').locator('[data-formula-error]').count()).toBe(0);
     }
   });

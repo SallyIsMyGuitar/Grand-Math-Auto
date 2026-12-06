@@ -456,3 +456,17 @@ Ausgangscommit `1b349b5`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **
 |---|---|---|
 | C | Abschluss, Abbruch, gemeinsame Rückkehr, Eingabe-Reset, Wiederholbarkeit, Tests | umgesetzt |
 | D | offen; Hinweise: siehe Vormerkung bei P2.3.3-A; Review von P2.3.3 A–C; physischer iPad-Test; Fokusziel nach Rückkehr (aktuell zuvor fokussiertes Element bzw. kein Fokus) | offen |
+
+### P2.3.3-D – Gesamttests, Dokumentation, Version 0.9.0-prototype (07.12.2026)
+Ausgangscommit von P2.3.3: `2e637d3`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel.
+
+| Status | Stand |
+|---|---|
+| P2.3.1 | abgeschlossen, unabhängig freigegeben |
+| P2.3.2 | technisch unabhängig freigegeben, gemergt (PR #12, #13) |
+| P2.3.3 | implementiert, bereit zur unabhängigen Prüfung (Draft-PR) |
+| GAME-04 | implementiert; technische Gesamtfreigabe, fachliche Abnahme und physischer iPad-Test ausstehend |
+| P2.4 | nicht begonnen |
+| P2.5 | zurückgestellt |
+
+Offen für spätere Phasen: P2.4 (XP/Ränge), Persistenz (P2.5), Liefer-/Code-Missionen, weitere Auftraggeber, ASCII-Minuszeichen in älteren Generatoren, O14 und amtliche PDF-Sichtprüfungen.
