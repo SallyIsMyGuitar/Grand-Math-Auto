@@ -15,6 +15,7 @@ import {
   getMissionDefinition,
   missionDefinitions,
   missionStatistics,
+  nextTask,
   requestHelp,
   skipTask,
   returnToWorld,
@@ -499,5 +500,84 @@ describe('Hilfen und Musterlösung (P2.3.1-D)', () => {
     expect(() => submitAnswer(skipped, '1')).toThrow();
     expect(() => requestHelp(IDLE)).toThrow(/nicht zulässig/);
     expect(() => skipTask(IDLE)).toThrow(/nicht zulässig/);
+  });
+});
+
+describe('Aufgabenwechsel, Abschluss und Abbruch (P2.3.1-E)', () => {
+  const start = (def = TERMINAL, seed = 'e') => acceptMission(IDLE, def, generateMissionTasks(def, seed));
+  const index = (s: MissionState) => (s.status === 'idle' ? -1 : s.mission.currentIndex);
+  const answer = (s: MissionState) => {
+    if (s.status !== 'active') throw new Error('aktiv');
+    const t = s.mission.tasks[s.mission.currentIndex]!.task;
+    return submitAnswer(s, t.answerType === 'single_choice' ? t.expectedChoiceId! : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`).state;
+  };
+  const skip = (s: MissionState) => skipTask(requestHelp(requestHelp(requestHelp(s))));
+
+  it('wechselt nur nach solved oder skipped vorwärts und verlässt offene Aufgaben nicht', () => {
+    const s0 = start();
+    expect(() => nextTask(s0)).toThrow(/offene Aufgabe/);
+    expect(() => nextTask(requestHelp(s0))).toThrow(/offene Aufgabe/);
+    const before = JSON.stringify(s0);
+    const s1 = nextTask(answer(s0));
+    expect(index(s1)).toBe(1);
+    expect(index(nextTask(skip(s1)))).toBe(2);
+    expect(JSON.stringify(s0)).toBe(before);
+    // bearbeitete Aufgaben bleiben unverändert, offene bleiben offen
+    if (s1.status !== 'active') throw new Error('aktiv');
+    expect(s1.mission.tasks[0]!.progress.result).toBe('solved');
+    expect(s1.mission.tasks[1]!.progress.result).toBe('open');
+    expect(() => nextTask(s1)).toThrow();
+  });
+
+  it('läuft ohne Zurückspringen durch alle fünf Aufgaben und schließt nach der letzten ab', () => {
+    let s = start();
+    const seen: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      seen.push(index(s));
+      s = nextTask(i % 2 === 0 ? answer(s) : skip(s));
+    }
+    expect(seen).toEqual([0, 1, 2, 3, 4]);
+    expect(s.status).toBe('completed');
+    const stats = missionStatistics((s as { mission: import('../../src/missions').ActiveMission }).mission);
+    expect(stats).toMatchObject({ taskCount: 5, solvedIndependently: 3, solvedFirstAttempt: 3, workedWithSolution: 2 });
+  });
+
+  it('schließt auch nach fünf Musterlösungen ab; im Zustand completed sind alle Aktionen gesperrt', () => {
+    let s = start(TEACHER);
+    for (let i = 0; i < 5; i++) s = nextTask(skip(s));
+    expect(s.status).toBe('completed');
+    expect(missionStatistics((s as { mission: import('../../src/missions').ActiveMission }).mission).workedWithSolution).toBe(5);
+    for (const act of [nextTask, requestHelp, skipTask, abandonMission, completeMission, (x: MissionState) => submitAnswer(x, '1')]) {
+      expect(() => act(s)).toThrow(/nicht zulässig/);
+    }
+  });
+
+  it('verhindert vorzeitigen Abschluss', () => {
+    let s = start();
+    for (let i = 0; i < 4; i++) s = nextTask(answer(s));
+    expect(() => completeMission(s)).toThrow();
+    expect(s.status).toBe('active');
+    expect(index(s)).toBe(4);
+  });
+
+  it('bricht in jedem Bearbeitungsstand ohne Nachteil ab und übernimmt nichts in eine neue Mission', () => {
+    const states = [start(), requestHelp(start()), requestHelp(requestHelp(requestHelp(start()))), nextTask(answer(start())), skip(start())];
+    for (const s of states) {
+      expect(abandonMission(s)).toEqual(IDLE);
+    }
+    const again = start(TERMINAL, 'neu');
+    expect(again).toEqual(acceptMission(IDLE, TERMINAL, generateMissionTasks(TERMINAL, 'neu')));
+    expect(index(again)).toBe(0);
+  });
+
+  it('erlaubt nach Abschluss und Rückkehr eine neue Mission mit frischem Zustand', () => {
+    let s = start(TEACHER, 'a');
+    for (let i = 0; i < 5; i++) s = nextTask(skip(s));
+    expect(() => acceptMission(s, TERMINAL, generateMissionTasks(TERMINAL, 'b'))).toThrow();
+    s = returnToWorld(s);
+    expect(s).toEqual(IDLE);
+    const next = acceptMission(s, TERMINAL, generateMissionTasks(TERMINAL, 'b'));
+    if (next.status !== 'active') throw new Error('aktiv');
+    expect(next.mission.tasks.every((t) => t.progress.result === 'open' && t.progress.help === 0)).toBe(true);
   });
 });
