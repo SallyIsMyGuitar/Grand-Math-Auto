@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – CI-Hotfix Vitest-Worker (07.12.2026, 0.8.3-prototype unverändert)
+DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `fix/ci-vitest-workers`, Ausgangsstand `f60bb92` (Merge von PR #13). **Reine CI-Korrektur, keine Versionsanhebung, keine neue Abhängigkeit.**
+- Ressourcenabhängige Vitest-Zeitüberschreitungen in der GitHub-CI (`tests/unit/prop-korrekturen.test.ts` K03 Zeile 136, `tests/unit/math-generators-prop.test.ts` M06-PROP-02 Stufe 2 Zeile 31) ohne Testfehler.
+- `.github/workflows/ci.yml`: nur der Schritt `npm test` im Job `checks` erhält `env: VITEST_MAX_WORKERS: '1'`; Begründung als YAML-Kommentar. Vitest 5.1.2 wertet die Variable nativ aus.
+- Unverändert: Testcode, Testzeitlimits, Retries, Generatoren, Spielmechanik, Abhängigkeiten, Version, die fünf CI-Pflichtjobs samt Namen und das Deployment-Gate.
+- Dokumentation: TESTING.md (neuer Abschnitt CI-Hotfix Vitest-Worker), AGENTS.md.
+- Ergebnisse (lokal): `VITEST_MAX_WORKERS=1 npm run check` – Typprüfung, 798 Unit-Tests in 30 Dateien, Produktionsbuild mit Markerprüfung bestanden; `git diff --check` sauber; YAML-Syntax geprüft. GitHub-CI und unabhängige Prüfung stehen aus.
+
 ## Unveröffentlicht – P2.3.2.1: Reviewkorrekturen K01–K08 (07.12.2026, 0.8.3-prototype unverändert)
 Review 6212182450 auf PR #13. Claude Sonnet 5.5, Claude Code Cloud-Sitzung, Denkaufwand Hoch. **Bereit zur unabhängigen Nachprüfung, nicht freigegeben.**
 - K01: Auswahlantworten nach Generator-ID und Variante statt Wortheuristik (T141(b)).

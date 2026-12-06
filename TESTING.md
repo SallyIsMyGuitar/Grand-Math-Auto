@@ -569,3 +569,11 @@ Reviewkorrekturen P2.3.1.1: Regressionstests für K01 (Schnittstelle ohne `compl
 - Ergebnisse (lokal): `npm run check` (Typprüfung, 798 Unit-Tests, Produktionsbuild mit Markerprüfung) bestanden; `npm audit`: 0 Schwachstellen; `git diff --check` ohne Befund; Playwright Overlay und Produktion auf `chromium-desktop`, `chromium-ipad-landscape` und `chromium-canvas-fallback` (letzteres nur `prod.spec.ts`): 338 Tests bestanden, keine Wiederholungen, keine erhöhten Zeitlimits. Die Worker-Anzahl wurde lokal auf 3 begrenzt (`--workers=3`).
 - **Nicht ausgeführt:** WebKit (nicht installiert; CI-Pflichtjob unverändert), physischer iPad-Test (Game Director), vollständige 4.500-Aufgaben-Stichprobe des Reviews (nicht wiederholt; alle betroffenen Darstellungsvarianten sind geprüft).
 - Nachweisbilder: `scripts/overlay-review-screenshots.mjs` erzeugt die Bilder zu K01, K02, K03 und K05 aus dem E2E-Build (nicht eingecheckt, nicht im Produktionsbuild).
+
+## CI-Hotfix Vitest-Worker (07.12.2026, 0.8.3-prototype unverändert)
+In der GitHub-CI traten ressourcenabhängig Vitest-Zeitüberschreitungen auf, ohne dass ein Testfehler vorlag: `tests/unit/prop-korrekturen.test.ts` (K03, Zeile 136) und `tests/unit/math-generators-prop.test.ts` (M06-PROP-02, Stufe 2, Zeile 31). Beide Stellen prüfen rechenintensive Generator- und Hinweisschleifen; die unabhängigen Reviews führten die vollständige Suite mit `VITEST_MAX_WORKERS=1` und unveränderten Zeitlimits erfolgreich durch.
+
+Korrektur: ausschließlich der CI-Schritt `npm test` im Job `checks` erhält `env: VITEST_MAX_WORKERS: '1'` (`.github/workflows/ci.yml`). Vitest 5.1.2 wertet die Variable nativ aus (`maxWorkers`). Unverändert bleiben: Testcode, Testzeitlimits, Retry-Konfiguration, die fünf CI-Pflichtjobs samt Namen, das Deployment-Gate, Abhängigkeiten und Version.
+
+- Ergebnisse (lokal): `VITEST_MAX_WORKERS=1 npm run check` – Typprüfung strict bestanden, **798 Unit-Tests in 30 Dateien bestanden** (49,94 s Testlauf), Produktionsbuild mit Markerprüfung ok; `git diff --check` ohne Befund; YAML-Syntax von `ci.yml` geprüft.
+- **Nicht ausgeführt:** Browser-Tests (Spielcode unverändert), GitHub-CI des PR (einmalige Statusabfrage).

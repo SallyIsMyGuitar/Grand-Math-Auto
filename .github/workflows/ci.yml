@@ -26,7 +26,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # Ein einziger Vitest-Worker: Die Generator- und Hinweisprüfungen (u. a. K03 in
+      # prop-korrekturen.test.ts und M06-PROP-02 Stufe 2 in math-generators-prop.test.ts)
+      # sind rechenintensiv und liefen unter CI-Last ressourcenabhängig in das Zeitlimit.
+      # Unverändert bleiben Testcode, Zeitlimits und die Retry-Konfiguration; es ändert
+      # sich ausschließlich die Parallelität dieses Schritts.
       - run: npm test
+        env:
+          VITEST_MAX_WORKERS: '1'
       # Regulärer Produktions-Build; das Skript prüft zusätzlich, dass keine Testschnittstelle enthalten ist.
       - run: npm run build
 
