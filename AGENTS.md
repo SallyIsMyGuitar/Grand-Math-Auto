@@ -62,6 +62,11 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 ### CI-Hotfix Vitest-Worker (07.12.2026)
 - Branch `fix/ci-vitest-workers`: DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Reine CI-Korrektur nach dem Merge von PR #13: ausschließlich der Schritt `npm test` im Job `checks` bekommt `env: VITEST_MAX_WORKERS: '1'`, weil die unabhängigen Reviews die vollständige Suite nur mit einem Worker und unveränderten Zeitlimits stabil durchliefen. Keine Änderung an Tests, Zeitlimits, Retries, Generatoren, Spielmechanik, Abhängigkeiten, Version, den fünf CI-Pflichtjobs oder dem Deployment-Gate; Auslöser des Gate-Jobs bleibt unverändert. Unabhängige Prüfung und Freigabe stehen aus.
 
+### CI-Hotfix Pages-Deployment Vitest-Worker (07.12.2026)
+- Branch `fix/pages-vitest-workers`: DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch), Ausgangsstand `a09fe33`. Der Hotfix aus PR #14 begrenzte Vitest nur im Job `checks` der CI; das manuelle Pages-Deployment führte `npm test` weiterhin unbegrenzt aus und scheiterte im Lauf 47696243140 an M06-PROP-02 Stufe 2 (1000 Instanzen, 5086 ms bei 5000 ms).
+- Änderung: ausschließlich der Schritt `npm test` im Job `build` von `.github/workflows/pages.yml` erhält `env: VITEST_MAX_WORKERS: '1'` (Begründung als YAML-Kommentar), identisch zu `ci.yml`. Alle Workflows geprüft; weitere direkte oder indirekte Vitest-Aufrufe existieren nicht.
+- Unverändert: Tests, Zeitlimits, Retries, Generatoren, Mathematik-Engine, Spielmechanik, Abhängigkeiten, Version, die erneute Unit-Test-Ausführung im Pages-Deployment, das Deployment-Gate und die fünf CI-Pflichtjobs. P2.3.3 ist nicht begonnen. Unabhängige Prüfung und Freigabe stehen aus.
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 

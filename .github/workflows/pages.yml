@@ -70,7 +70,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # Ein einziger Vitest-Worker, identisch zum Job `checks` in ci.yml: Die rechenintensiven
+      # Generator- und Hinweisprüfungen (u. a. M06-PROP-02 Stufe 2) liefen unter CI-Last
+      # ressourcenabhängig in das Zeitlimit (Lauf 47696243140, Commit a09fe33). Unverändert
+      # bleiben Testcode, Zeitlimits und Retry-Konfiguration; nur die Parallelität dieses Schritts.
       - run: npm test
+        env:
+          VITEST_MAX_WORKERS: '1'
       # Regulärer Build (kein --mode e2e); prüft am Ende selbst auf Testschnittstellen.
       - run: npm run build
       - name: Kein instrumentiertes Artefakt
