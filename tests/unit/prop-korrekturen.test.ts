@@ -13,8 +13,8 @@ import { canonicalSeed } from '../../src/math/random';
 import { taskFingerprint } from '../../src/math/fingerprint';
 import { makeRational } from '../../src/math/rational';
 import { renderFigure } from '../../src/geometry/svgRenderer';
-import { katexMaskierungsbefunde, pruefePropTask } from './propChecks';
-import { refNumber } from './propReference';
+import { katexMaskierungsbefunde, pruefeGraphSvg, pruefePropTask } from './propChecks';
+import { refGleich, refGleichungLoesen, refNumber, refVerhaeltnisgleichung } from './propReference';
 
 const N = 1000;
 
@@ -309,10 +309,12 @@ describe('K05b – Verhältnisgleichungsauswahl', () => {
 
   it('Gegenprobe: gleichwertige Doppelantwort wird erkannt', () => {
     const task = kopie(aufgaben[0] as MathTask);
-    const choices = task.choices as unknown as { formula: string; text: string }[];
-    // a/b = c/x  ist gleichwertig zu  a/c = b/x?  Nein – gleichwertig ist a/b = c/x  und  a/c = b/x  ⇔ a x = b c …
-    const [a, b, c] = /\\tfrac\{([^}]*)\}\{([^}]*)\} = \\tfrac\{([^}]*)\}\{x\}/.exec(choices[0]!.formula)!.slice(1, 4);
-    choices[1]!.formula = `\\tfrac{${a}}{${c}} = \\tfrac{${b}}{x}`;
+    const choices = task.choices as unknown as { id: string; formula: string }[];
+    const richtig = choices.find((choice) => choice.id === task.expectedChoiceId)!;
+    const andere = choices.find((choice) => choice.id !== task.expectedChoiceId)!;
+    // a/b = c/x  ⇔  a·x = b·c  ⇔  a/c = b/x
+    const [a, b, c] = /\\tfrac\{(.+?)\}\{(.+?)\} = \\tfrac\{(.+?)\}\{x\}$/.exec(richtig.formula)!.slice(1, 4);
+    andere.formula = `\\tfrac{${a}}{${c}} = \\tfrac{${b}}{x}`;
     expect(pruefePropTask(task).some((befund) => befund.includes('gleichwertig'))).toBe(true);
   });
 });
@@ -456,5 +458,130 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     expect(familien).toBe(22);
     // Berechnet am Ausgangscommit a050ce0 (0.8.0-prototype) und nach den Korrekturen (0.8.1-prototype).
     expect(hash.digest('hex')).toBe('75f1c56953e32e38b48945908ac69324cc2efbb1d008f934f1173eee832b44bf');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// P2.2.5.2 (K08): gezielte Regressionstests zu K01 (diskreter Ablesepunkt) und K05b (Häufigkeitsmuster)
+// ---------------------------------------------------------------------------
+
+describe('K08 – diskreter Ablesepunkt (Seed abnahme-M06-PROP-01-L2-0)', () => {
+  const task = generateTask('M06-PROP-01', 2, 'abnahme-M06-PROP-01-L2-0');
+  const figur = graph(task);
+  const svg = renderFigure(figur, { id: 'x' })?.svg ?? '';
+  const kreise = (text: string): string[] => text.match(/<circle [^>]*data-art="zuordnungspunkt"\/>/g) ?? [];
+
+  it('Ausgangslage: diskreter Graph mit gesuchtem Stützpunkt (2|2)', () => {
+    expect(task.variant).toBe('graph-ablesen');
+    expect(figur.graphen[0]?.verbindung).toBe('keine');
+    expect(figur.graphen[0]?.punkte.find((punkt) => punkt.gesucht)).toMatchObject({ x: 2, y: 2 });
+  });
+
+  it('der gesuchte Punkt ist gezeichnet, liegt an (2|2), ist nicht verbunden und ohne Zahlenangabe', () => {
+    const anzahl = figur.graphen[0]!.punkte.length;
+    expect(kreise(svg).length).toBe(anzahl);
+    expect(pruefeGraphSvg(figur, svg)).toEqual([]);
+    expect(pruefePropTask(task)).toEqual([]);
+    expect(svg).not.toMatch(/data-art="(graphlinie|ursprungshalbgerade|gerade)"/);
+    // Die Hilfslinie endet auf der Höhe des gesuchten Punkts; die Achsenbeschriftung liefert den einzigen y-Wert.
+    expect(svg.match(/data-art="gesucht-hilfslinie"/g)?.length).toBe(1);
+  });
+
+  it('Gegenprobe: ohne den gesuchten Punkt im SVG meldet die Prüfung einen Befund', () => {
+    const gesuchtX = /<circle cx="([-\d.]+)" cy="([-\d.]+)"[^>]*data-art="zuordnungspunkt"\/>/;
+    const alle = kreise(svg);
+    // Der gesuchte Punkt liegt auf der Hilfslinie: x-Position des Lotes lesen.
+    const lot = /<path d="M([-\d.]+) [-\d.]+L[-\d.]+ [-\d.]+"[^>]*data-art="gesucht-hilfslinie"\/>/.exec(svg);
+    expect(lot).not.toBeNull();
+    const gesuchterKreis = alle.find((kreis) => Math.abs(Number(gesuchtX.exec(kreis)?.[1]) - Number(lot![1])) < 0.6);
+    expect(gesuchterKreis).toBeDefined();
+    const ohne = svg.replace(gesuchterKreis as string, '');
+    expect(kreise(ohne).length).toBe(kreise(svg).length - 1);
+    expect(pruefeGraphSvg(figur, ohne).some((befund) => befund.includes('Punkte gezeichnet'))).toBe(true);
+  });
+
+  it('alle diskreten Ablesevarianten (alle Stufen, 1000 Seeds) zeichnen den gesuchten Punkt korrekt', () => {
+    let geprueft = 0;
+    for (const level of [1, 2, 3] as const) {
+      for (const aufgabe of stichprobe('M06-PROP-01', level, 'graph-ablesen')) {
+        const f = graph(aufgabe);
+        if (!f.graphen.some((g) => g.verbindung === 'keine')) {
+          continue;
+        }
+        const text = renderFigure(f, { id: 'x' })?.svg ?? '';
+        const erwartet = f.graphen.reduce((summe, g) => summe + g.punkte.length, 0);
+        expect(kreise(text).length, aufgabe.seed).toBe(erwartet);
+        expect(pruefeGraphSvg(f, text), aufgabe.seed).toEqual([]);
+        geprueft += 1;
+      }
+    }
+    expect(geprueft).toBeGreaterThan(100);
+  });
+});
+
+/** Häufigkeitsheuristik: je Gleichungsposition (a, b, c) zählt, wie viele Optionen dieselbe Zahl tragen. */
+function haeufigkeitsTipp(formeln: string[]): number | null {
+  const zahlen = formeln.map((formel) => {
+    const { links, rechts } = refVerhaeltnisgleichung(formel);
+    return [links.zaehler, links.nenner, rechts.zaehler].map((wert) => (wert === 'x' ? 'x' : `${wert.n}/${wert.d}`));
+  });
+  const punkte = zahlen.map((optionsZahlen) =>
+    optionsZahlen.reduce(
+      (summe, zahl, position) => summe + zahlen.filter((andere) => andere[position] === zahl).length,
+      0,
+    ),
+  );
+  const maximum = Math.max(...punkte);
+  const spitzen = punkte.flatMap((wert, index) => (wert === maximum ? [index] : []));
+  return spitzen.length === 1 ? (spitzen[0] as number) : null;
+}
+
+describe('K08 – Häufigkeitsmuster der Gleichungsoptionen (Seed M06-PROP-02#2#0)', () => {
+  const aufgaben = stichprobe('M06-PROP-02', 2, 'verhaeltnisgleichung-auswahl');
+
+  it('Die Heuristik erkennt das bisherige Muster (Kontrollbeispiel: richtige Option teilt die meisten Zahlen)', () => {
+    const altesMuster = [
+      '\\tfrac{3}{4} = \\tfrac{9}{x}',
+      '\\tfrac{3}{9} = \\tfrac{4}{x}',
+      '\\tfrac{4}{3} = \\tfrac{9}{x}',
+      '\\tfrac{3}{4} = \\tfrac{12}{x}',
+    ];
+    expect(haeufigkeitsTipp(altesMuster)).toBe(0);
+  });
+
+  it('Die Heuristik trifft die richtige Option nicht systematisch (bisher 298 von 341 Fällen)', () => {
+    expect(aufgaben.length).toBeGreaterThan(200);
+    let richtig = 0;
+    let eindeutig = 0;
+    for (const task of aufgaben) {
+      const tipp = haeufigkeitsTipp((task.choices ?? []).map((choice) => choice.formula ?? ''));
+      if (tipp !== null) {
+        eindeutig += 1;
+        if ((task.choices ?? [])[tipp]?.id === task.expectedChoiceId) {
+          richtig += 1;
+        }
+      }
+    }
+    expect(richtig / aufgaben.length, 'Anteil sicher erratener Aufgaben').toBeLessThan(0.3);
+    expect(richtig / Math.max(eindeutig, 1), 'Trefferquote bei eindeutigem Tipp').toBeLessThan(0.45);
+  });
+
+  it('Jede Option wird unabhängig ausgewertet: genau eine richtig, vier verschiedene Lösungswerte', () => {
+    for (const task of aufgaben) {
+      const choices = task.choices ?? [];
+      const werte = choices.map((choice) => {
+        const { links, rechts } = refVerhaeltnisgleichung(choice.formula ?? '');
+        return refGleichungLoesen(links, rechts);
+      });
+      expect(pruefePropTask(task), task.seed).toEqual([]);
+      const richtigIndex = choices.findIndex((choice) => choice.id === task.expectedChoiceId);
+      const gleich = werte.filter((wert) => refGleich(wert, werte[richtigIndex]!));
+      expect(gleich.length, `${task.seed}: Doppelantwort`).toBe(1);
+      for (let i = 0; i < werte.length; i++) {
+        for (let j = i + 1; j < werte.length; j++) {
+          expect(refGleich(werte[i]!, werte[j]!), `${task.seed}: Optionen ${i + 1}/${j + 1} gleichwertig`).toBe(false);
+        }
+      }
+    }
   });
 });

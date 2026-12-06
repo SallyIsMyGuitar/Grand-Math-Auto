@@ -440,7 +440,7 @@ Neu: `tests/unit/math-generators-alg-b.test.ts` (10 Tests); `tests/unit/algRefer
 | Gegenproben Teil B | 5: Division durch null (Referenz wirft; a = 0 ausgeschlossen), Lösung außerhalb der Grundmenge (2x = 5 über ℤ/ℚ/ℕ-Mitgliedschaft), fälschlich leere Lösungsmenge (mutierte Grundmenge/loesungsmenge wird gemeldet), falsche Umkehroperation (| − 5, | + 7, | : 4 statt | : 2), fehlerhafte Äquivalenzumformung/falsche Probe (Kettenprüung) |
 | Abnahmebeispiele | `docs/abnahme/P2.2.4-terme-gleichungen.md` um drei reguläre Gleichungsaufgaben (Stufen 1–3) und Spezialbeispiele (Grundmengenprüfung, leere Lösungsmenge inkl. null über ℕ, Bruchlösung, Dezimallösung mit negativem Koeffizienten, Zahlrätsel rückwärts, Sachaufgabe) ergänzt |
 
-**Nicht ausgeführt bzw. offen:** keine zusätzliche flächendeckende Stichprobe und keine lokale vollständige Wiederholung der Spiel-Browser-Tests (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6, des Zeichenkatalogs und der ISB-Übersicht Gleichungen nicht heruntergeladen. P2.2.4 ist bis dahin nicht freigegeben.
+**Nicht ausgeführt bzw. offen:** keine zusätzliche flächendeckende Stichprobe und keine lokale vollständige Wiederholung der Spiel-Browser-Tests (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6, des Zeichenkatalogs und der ISB-Übersicht Gleichungen nicht heruntergeladen. P2.2.4 war bis dahin nicht freigegeben (historischer Stand; inzwischen abgeschlossen, freigegeben, gemergt und deployed).
 
 ## P2.2.4.2 – Algebra-Restkorrekturen (05.12.2026, 0.7.2-prototype)
 | Prüfung | Ergebnis |
@@ -474,7 +474,7 @@ Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.
 
 **Gezielte Gegenproben (`tests/unit/prop-review-regression.test.ts`, 20 Tests, davon 11 Gegenproben):** falscher Quotient in der Tabelle, Division durch null (x = 0), Gerade mit falschem Ursprung, fehlerhafte Graphkoordinaten, vertauschte Verhältnisse in der Antwortauswahl, doppelt richtige Antwortmöglichkeit, falsche Einheitenumrechnung (g statt kg), um Faktor 100 verfälschter Antwortwert, im Aufgabentext verratene Lösung, verfälschte Tabelle, verfälschte Zuordnungsvorschrift. Jede Gegenprobe verändert sichtbaren Aufgabeninhalt bzw. den Antwortvertrag und weist nach, dass die Prüfung den Fehler meldet. Zusätzlich: Teilstriche tragen echte Werte, Ursprungshalbgerade wird nur bei k > 0 durch den Ursprung erkannt, der Abbildungsvertrag lehnt falsche Achsen/Geraden/Punkte/doppelte Kennungen ab, der Renderer zeichnet alle Kennungen und den Ursprung ohne Überlappung, und 15 Fingerprints aus P2.2.1–P2.2.4 sind unverändert (zusätzlich 330 Stichproben gegen den Stand von `main` verglichen).
 
-**Nicht ausgeführt:** Browser-Sichtprüfung der Graphen (Chromium startet in dieser Umgebung nicht: `libglib-2.0.so.0` fehlt, `playwright install-deps` benötigt Root-Rechte). Die Vorschauseite und das Prüfskript liegen bereit; die geometrische Beschriftungsprüfung erfolgt ersatzweise rechnerisch für alle Instanzen. Keine Spiel-E2E-Tests (unverändert nicht betroffen), keine erneute Prüfung der Geometrie und Algebra.
+**Nicht ausgeführt (historischer Stand; O15 inzwischen abgeschlossen, siehe DECISIONS.md):** Browser-Sichtprüfung der Graphen (Chromium startet in dieser Umgebung nicht: `libglib-2.0.so.0` fehlt, `playwright install-deps` benötigt Root-Rechte). Die Vorschauseite und das Prüfskript liegen bereit; die geometrische Beschriftungsprüfung erfolgt ersatzweise rechnerisch für alle Instanzen. Keine Spiel-E2E-Tests (unverändert nicht betroffen), keine erneute Prüfung der Geometrie und Algebra.
 
 ## Phase 2 – P2.2.5 Teil B: Prozentrechnung (07.12.2026)
 Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2. Branch `vibe/p2-2-5-proportionalitaet-25f40c`, Version **0.8.0-prototype**. Chromium nicht lauffähig (siehe unten, O16).
@@ -501,9 +501,26 @@ Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.
 
 **Abnahmebeispiele Teil B:** `docs/abnahme/P2.2.5-proportionalitaet.md` enthält jetzt zusätzlich drei reguläre Beispielaufgaben (Stufen 1–3) und acht Spezialbeispiele (schematischer Streifen, Ablesen am Streifen, gesuchter Gesamtstreifen als Grundwert, Größen benennen, Preisnachlass als Prozentsatz, Preissteigerung mit zweitem Schritt, Füllstand mit Hektoliter-Umrechnung, Sportstatistik mit gesuchter Anzahl der Würfe), alle mit Seed und Fingerprint.
 
-**Sichtprüfung im Browser:** `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html` (fünf Fälle, aus dem Code erzeugt) und `scripts/prozentstreifen-visual-check.mjs` liegen bereit. Der Lauf in Chromium war in dieser Umgebung **nicht möglich**: `chromium` und `chrome-headless-shell` brechen mit `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file` ab (Exit 127), `playwright install-deps` benötigt Root-Rechte. Ersatzweise prüft die Testsuite die Beschriftungsgeometrie rechnerisch für jede der Streifeninstanzen (Lage im viewBox, Überlappung, Schriftgröße 13 px, Proportionstreue der Breiten). Offener Punkt **O16** in DECISIONS.md.
+**Sichtprüfung im Browser:** `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html` (fünf Fälle, aus dem Code erzeugt) und `scripts/prozentstreifen-visual-check.mjs` liegen bereit. Der Lauf in Chromium war in dieser Umgebung **nicht möglich**: `chromium` und `chrome-headless-shell` brechen mit `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file` ab (Exit 127), `playwright install-deps` benötigt Root-Rechte. Ersatzweise prüft die Testsuite die Beschriftungsgeometrie rechnerisch für jede der Streifeninstanzen (Lage im viewBox, Überlappung, Schriftgröße 13 px, Proportionstreue der Breiten). Offener Punkt **O16** in DECISIONS.md (historischer Stand; die Sichtprüfung wurde inzwischen durchgeführt, O16 ist abgeschlossen).
 
 ## Phase 2 – P2.2.5.1: Proportionalitätskorrekturen (06.12.2026, 0.8.1-prototype)
 Umgebung: Linux-Container, Node 22.23.5, Vitest 5.1.2, Chromium (vorinstalliert). Ausgeführt: `npm run check` (632 Unit-Tests in 25 Dateien, darunter die bestehenden 75 000 Generatorprüfungen; Build ok), `npm audit` (0 Schwachstellen), `git diff --check`, gezielte Chromium-Sichtprüfung (`scripts/zuordnung-visual-check.mjs`, `scripts/prozentstreifen-visual-check.mjs`: keine Auffälligkeiten). **Nicht ausgeführt:** vollständige lokale Spiel-E2E-Tests (nur CI), erneute Geometrie-/Algebra-/Lehrplanprüfung.
 - Neue Tests: `tests/unit/prop-korrekturen.test.ts` (Regressionen K01–K07 mit Verteilungen über je 1000 Seeds: Rang der Mengenoption, Strichmuster richtig/falsch, Position von x; Fingerprint-Gegenproben; Prüfsumme der 22 früheren Familien) und `tests/unit/prop-mutation.test.ts` (beide Review-Mutationen als Renderer- bzw. Textmutation). Gegen den Vorgängercode `a050ce0` ausgeführt: die K01–K07-Regressionstests schlagen dort fehl, die Mutationsproben (verdoppelte y-Teilstriche; 1500 statt 750 g) werden dort bereits erkannt.
 - Tatsächliche Verteilungen (Stichprobe 1000 Seeds/Stufe): Graphauswahl (309 Aufgaben) richtiger Graph je Strichmuster: durchgezogen 77, gestrichelt „8 4“ 74, gepunktet „2 3“ 88, Strich-Punkt 70 (vorher: 309 × durchgezogen); Mengenoption (344 Aufgaben): richtiger Wert kleiner 174, größer 170 (vorher 344 : 0); Gleichungsauswahl (341 Aufgaben): x in allen 1364 Optionen im Nenner (vorher nur bei der richtigen).
+
+## Phase 2 – P2.2.5.2: Gezielte Restkorrekturen (06.12.2026, 0.8.2-prototype)
+Umgebung wie P2.2.5.1 (Linux-Container, Node 22.23.5, Chromium 1243). Branch `vibe/p2-2-5-proportionalitaet-25f40c`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm run check` (tsc, Vite-Build, Produktionsprüfung, 639 Unit-Tests) | bestanden |
+| Unit-Tests | **639** bestanden (632 + 7 neue K08-Tests in `prop-korrekturen.test.ts`), 25 Dateien |
+| Generatorprüfungen | unverändert **75 000** Instanzen |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | ohne Befund |
+| Gegenprobe gegen Vorgängercode 4311a34 | Ablesepunkt-Test scheitert (3 statt 4 gezeichnete Punkte); Häufigkeitstest scheitert (87,4 % statt < 30 %) |
+| Häufigkeitsheuristik (häufigste Zahl je Position) | neuer Code: 33 von 341 richtig erraten (eindeutiger Tipp in 149 Fällen); Vorgängercode: 298 von 341 |
+| Chromium-Sichtprüfung `scripts/zuordnung-visual-check.mjs` (1180, 820, 390 px) | keine Auffälligkeiten; Seed abnahme-M06-PROP-01-L2-0 zusätzlich einzeln gerendert: Punkt (2|2) gezeichnet, unverbunden |
+| GitHub-CI | siehe PR #9 |
+
+Nicht ausgeführt: keine erneute Geometrie-, Algebra-, Architektur- oder Lehrplanprüfung (nicht Gegenstand des Auftrags); unabhängige Nachprüfung und fachliche Abnahme stehen aus.

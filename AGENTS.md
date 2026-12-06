@@ -29,13 +29,14 @@ Jeder Entwicklungs- und Reviewauftrag enthält eine Empfehlung für Modell, Umge
 ## Tatsächlich eingesetztes Entwicklermodell für P2.2.3
 - P2.2.3 (0.6.0-prototype): Claude Sonnet 5.5, Denkaufwand Hoch (Claude Code, Cloud-Sitzung). Unabhängige Prüfung (GPT-6.2 Sol / Codex) und fachliche Abnahme durch den Game Director stehen aus; P2.2.3 ist nicht freigegeben.
 - P2.2.3.1 (0.6.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Korrekturen K01–K06 nach Review. Nachprüfung und fachliche Abnahme stehen aus.
-- P2.2.4 (0.7.0-prototype): GLM 5.3 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch): Terme und Gleichungen (M06-ALG-01 bis 03) in den Teilen A und B auf dem Branch vibe/p2-2-4-terme-gleichungen-fc3636. Unabhängige Prüfung und fachliche Abnahme stehen aus.
+- P2.2.4 (0.7.0-prototype): GLM 5.3 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch): Terme und Gleichungen (M06-ALG-01 bis 03) in den Teilen A und B auf dem Branch vibe/p2-2-4-terme-gleichungen-fc3636. Unabhängige Prüfung und fachliche Abnahme standen damals aus (P2.2.4 ist inzwischen abgeschlossen, freigegeben, gemergt und deployed).
 - P2.2.4.1 (0.7.1-prototype): Mistral Large 4 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch): Korrekturen K01–K07.
-- P2.2.4.2 (0.7.2-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Restkorrekturen K01, K02, K04, K05, K06 nach Review 6205397146 auf PR #8. Nachprüfung und fachliche Abnahme stehen aus.
+- P2.2.4.2 (0.7.2-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Restkorrekturen K01, K02, K04, K05, K06 nach Review 6205397146 auf PR #8. Nachprüfung und fachliche Abnahme standen damals aus (inzwischen abgeschlossen).
 - P2.2.4.3 (0.7.3-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung): Restkorrekturen K04–K06 nach Review 6206657030 auf PR #8.
 
 ## Tatsächlich eingesetztes Entwicklermodell für P2.2.5
 - P2.2.5 Teil A (Direkte Proportionalität, M06-PROP-01/02) und Teil B (Prozentrechnung, M06-PROP-03): DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch), Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Teil A ohne Versionsanhebung (0.7.3-prototype), Teil B hebt auf 0.8.0-prototype an. Unabhängige Prüfung (GPT-6.2 Sol / Codex, Denkaufwand Mittel) und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
+- P2.2.5.2 (0.8.2-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung): gezielte Restkorrekturen K01 (diskreter Ablesepunkt), K05b (Gleichungsoptionen), K08 (Regressionstests), K09 (Dokumentationskonsistenz) nach Review 6209976531 auf PR #9. Unabhängige Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
 - P2.2.5.1 (0.8.1-prototype): Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung): Korrekturen K01–K09 nach Review 6209480030 auf PR #9, Branch `vibe/p2-2-5-proportionalitaet-25f40c`. Unabhängige Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist **nicht freigegeben**.
 
 ## Grenzen

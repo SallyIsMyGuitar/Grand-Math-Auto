@@ -8,7 +8,7 @@ Status: Stand 05.12.2026 (P2.2.3 ergänzt; übrige Angaben Stand 03.12.2026) –
 | EDU-01 | Offizielle Quellen abrufen und prüfen | keine | Alle Profile und Zeichenkatalog verifiziert oder Blocker dokumentiert |
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben |
 | EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle — **Vertrag für P2.2.1 umgesetzt und getestet (299 Unit-Tests, 15 000 Generatorinstanzen); unabhängiges Review und fachliche Freigabe offen** |
-| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** – **P2.2.2: fünf Familien zum Lernbereich 4 „Größen“ (M05-GRO-01 bis M05-GRO-05) ergänzt, 30 000 Generatorprüfungen; ebenfalls bereit, nicht freigegeben** – **P2.2.3: neun Familien zu Geometrie mit SVG-Abbildungen (M05-GEO-01/02/03, M06-GEO-01 bis 06), 27 000 Generatorprüfungen; bereit zur unabhängigen Prüfung, nicht freigegeben, Quellenabgleich offen** (siehe Abschnitt „Phase 2.2 – P2.2.1“)  – **P2.2.4 Teil A: zwei Familien zu Termen und Termumformungen (M06-ALG-01/02, Thema RS-M6-LB5), 6 000 neue Generatorprüfungen, 21 Familien insgesamt; bereit zur unabhängigen Prüfung, nicht freigegeben; Fachlehrplan 6 LB 5 tatsächlich abgerufen, PDFs der Grundlegenden Inhalte/des Zeichenkatalogs nicht heruntergeladen; Teil B erfüllt: M06-ALG-03 Gleichungen und Sachaufgaben ergänzt, 22 Familien, 66 000 Generatorprüfungen gesamt (0.7.0-prototype); bereit zur unabhängigen Prüfung, nicht freigegeben** (siehe TASK_GENERATORS.md) |
+| EDU-04 | Erste Generatoren implementieren | EDU-02/03 | Tests, unabhängiges Review und fachliche Freigabe — **P2.2.1: Basisengine und die fünf Familien M05-INT-01/02/03, M06-FRAC-01/02 implementiert und automatisch geprüft; zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme bereit, nicht freigegeben** – **P2.2.2: fünf Familien zum Lernbereich 4 „Größen“ (M05-GRO-01 bis M05-GRO-05) ergänzt, 30 000 Generatorprüfungen; ebenfalls bereit, nicht freigegeben** – **P2.2.3: neun Familien zu Geometrie mit SVG-Abbildungen (M05-GEO-01/02/03, M06-GEO-01 bis 06), 27 000 Generatorprüfungen; bereit zur unabhängigen Prüfung, nicht freigegeben, Quellenabgleich offen** (siehe Abschnitt „Phase 2.2 – P2.2.1“)  – **P2.2.4 Teil A: zwei Familien zu Termen und Termumformungen (M06-ALG-01/02, Thema RS-M6-LB5), 6 000 neue Generatorprüfungen, 21 Familien insgesamt; bereit zur unabhängigen Prüfung, nicht freigegeben (historischer Stand; P2.2.4 ist inzwischen abgeschlossen, freigegeben, gemergt und deployed); Fachlehrplan 6 LB 5 tatsächlich abgerufen, PDFs der Grundlegenden Inhalte/des Zeichenkatalogs nicht heruntergeladen; Teil B erfüllt: M06-ALG-03 Gleichungen und Sachaufgaben ergänzt, 22 Familien, 66 000 Generatorprüfungen gesamt (0.7.0-prototype); bereit zur unabhängigen Prüfung, nicht freigegeben** (siehe TASK_GENERATORS.md) |
 | TECH-01 | iPad-Geräteprofil erfassen | keine | Testgeräte und Browser dokumentiert — **offen**: Der Praxistest hat stattgefunden, Gerät, iPadOS- und Safari-Version sind in den Projektdokumenten aber nicht erfasst |
 | GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
 | GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
@@ -168,7 +168,7 @@ Dokumentation und Phase-1-Abschluss: siehe Nachtrag im Abschnitt „Phase-1-Abna
 | M06-FRAC-01 | Kürzen und Erweitern, 3 Stufen, Zielnenner ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
 | M06-FRAC-02 | Addition/Subtraktion von Brüchen, 3 Stufen, kleinster gemeinsamer Nenner ≤ 120 | implementiert, 1000 Instanzen je Stufe geprüft |
 | Quellenprüfung | Zeichenkatalog, Grundlegende Inhalte 5/6, Fachlehrpläne 5/6 abgerufen und mit Seiten dokumentiert | durchgeführt (siehe CURRICULUM_SOURCES.md, MATH_STYLE_GUIDE.md) |
-| Offen | 20 weitere Generatorfamilien; ISB-Gleichungen (P2.2.4); vollständige Quellenextraktion (EDU-01/EDU-02); UI-Integration (P2.3) | geplant |
+| Offen | 20 weitere Generatorfamilien; ISB-Gleichungen (P2.2.4, inzwischen abgeschlossen); vollständige Quellenextraktion (EDU-01/EDU-02); UI-Integration (P2.3) | geplant |
 
 ### P2.2.1.1 – Mathematikengine, Nachbesserung nach Codex-Review (04.12.2026, Claude Sonnet 5.5, 0.4.1-prototype)
 **Umgesetzt und lokal geprüft – NICHT unabhängig nachgeprüft, NICHT fachlich abgenommen.** Grundlage: Review CHANGES REQUESTED zu `80291b3` (R01–R10, siehe DECISIONS.md T49–T56).
@@ -292,7 +292,7 @@ Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkela
 | Abnahmebericht | `docs/abnahme/P2.2.5-proportionalitaet.md` (6 reguläre + 8 Spezialbeispiele mit Seed und Fingerprint), `docs/abnahme/P2.2.5-graphen-vorschau.html` | erzeugt, per Test gegen den Code geprüft |
 | Tests | 575 Unit-Tests (30 neu), 6000 neue Generatorinstanzen (72 000 insgesamt), 11 Gegenproben, 15 gepinnte Alt-Fingerprints | bestanden |
 | Quellenprüfung | Fachlehrplan 6 LB6, GI 6 (19.04.2024) S. 20–22 vollständig abgerufen und ausgewertet | durchgeführt, Einschränkungen dokumentiert |
-| Sichtprüfung im Browser | `scripts/zuordnung-visual-check.mjs` und Vorschauseite liegen vor | **nicht ausgeführt** (Chromium fehlt Systembibliothek, keine Root-Rechte) – O15 |
+| Sichtprüfung im Browser | `scripts/zuordnung-visual-check.mjs` und Vorschauseite liegen vor | ursprünglich nicht ausführbar (fehlende Systembibliothek); **O15 abgeschlossen:** im unabhängigen Review erfolgreich, in P2.2.5.1/P2.2.5.2 gezielt wiederholt |
 | Offen | Teil B (M06-PROP-03 Prozentrechnung, 0.8.0-prototype), unabhängige Prüfung, fachliche Abnahme, Browser-Sichtprüfung, Einbindung der Graphen in das Aufgabenoverlay (P2.3) | offen |
 
 ### P2.2.5 Teil B – Prozentrechnung und Gesamtabschluss (07.12.2026, DeepSeek V4.1 Flash, Denkaufwand automatisch, 0.8.0-prototype)
@@ -307,8 +307,19 @@ Behebt die Befunde K01–K06 des unabhängigen Reviews zu PR #7 (L-Figur-Winkela
 | Abnahmebericht | `docs/abnahme/P2.2.5-proportionalitaet.md` (6 + 3 reguläre und 8 + 8 Spezialbeispiele mit Seed und Fingerprint), `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html` | erzeugt, per Test gegen den Code geprüft |
 | Tests | 594 Unit-Tests (19 neu), 3000 neue Generatorinstanzen (**75 000 insgesamt**, 25 Familien), 12 Gegenproben | bestanden |
 | Quellenprüfung | Fachlehrplan RS 6 LB6 (4. Kompetenzerwartung) und GI 6 S. 22–24 (Volltext) tatsächlich abgerufen | durchgeführt, Einschränkungen dokumentiert |
-| Sichtprüfung im Browser | Vorschauseite und `scripts/prozentstreifen-visual-check.mjs` liegen vor | **nicht ausgeführt** (Chromium ohne Systembibliothek, keine Root-Rechte) – O16 |
-| Offen | unabhängige Prüfung (GPT-6.2 Sol / Codex), fachliche Abnahme, Browser-Sichtprüfungen O15/O16, Einbindung der Abbildungen in das Aufgabenoverlay (P2.3) | offen |
+| Sichtprüfung im Browser | Vorschauseite und `scripts/prozentstreifen-visual-check.mjs` liegen vor | ursprünglich nicht ausführbar (fehlende Systembibliothek); **O16 abgeschlossen:** im unabhängigen Review erfolgreich, in P2.2.5.1 gezielt wiederholt |
+| Offen | unabhängige Prüfung (GPT-6.2 Sol / Codex), fachliche Abnahme, amtliche PDF-Sichtprüfung (O15/O16 Browser-Sichtprüfungen abgeschlossen), Einbindung der Abbildungen in das Aufgabenoverlay (P2.3) | offen |
+
+### P2.2.5.2 – Gezielte Restkorrekturen nach Review 6209976531 (06.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.8.2-prototype)
+Behebt K01 (diskreter Ablesepunkt), K05b (Gleichungsoptionen), K08 (Regressionstests) und K09 (Dokumentationskonsistenz). **Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.**
+
+| Bestandteil | Status |
+|---|---|
+| K01 gesuchter Stützpunkt bei diskreten Ablesegraphen gezeichnet (`svgRenderer.ts`) | umgesetzt, Chromium-Sichtprüfung ohne Auffälligkeiten |
+| K05b Gleichungsoptionen mit gleichen Zahlen, Häufigkeitsmuster entfernt (`prop02.ts`) | umgesetzt; Heuristik 298/341 → 33/341 |
+| K08 zwei Regressionstests mit Gegenprobe gegen 4311a34 | umgesetzt; beide scheitern am Vorgängercode |
+| K09 widersprüchliche Statusangaben (P2.2.4, O15/O16) | bereinigt |
+| O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfung | **weiterhin offen** |
 
 ### P2.2.5.1 – Proportionalitätskorrekturen nach Review 6209480030 (06.12.2026, Claude Sonnet 5.5, Denkaufwand Mittel, 0.8.1-prototype)
 Behebt K01–K09 des unabhängigen Reviews zu PR #9 (diskrete Graphen, Dreisatz-Kandidatenlisten, Hinweise, Strichmuster/SVG-Beschreibung, Antwortoptionen, KaTeX-Operator, Fingerprint-Normalisierung, Referenztests, Dokumentation). **Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** P2.2.4 ist abgeschlossen, freigegeben, gemergt und deployed.

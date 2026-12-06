@@ -716,7 +716,11 @@ export function pruefeGraphSvg(figur: ZuordnungsgraphFigure, svg: string): strin
   const kreise = [...svg.matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)"[^>]*data-art="zuordnungspunkt"\/>/g)].map(
     (treffer) => ({ x: Number(treffer[1]), y: Number(treffer[2]) }),
   );
-  const sichtbar = figur.graphen.flatMap((graph) => graph.punkte.filter((punkt) => !punkt.gesucht));
+  // Bei diskreten Stützpunkten gehört der gesuchte Stützpunkt zu den gezeichneten Punkten (Ablesen), bei
+  // durchgehender Linie nicht (der y-Wert wird an der Linie abgelesen).
+  const sichtbar = figur.graphen.flatMap((graph) =>
+    graph.punkte.filter((punkt) => !punkt.gesucht || graph.verbindung === 'keine'),
+  );
   if (kreise.length !== sichtbar.length) {
     befunde.push(`Es sind ${kreise.length} Punkte gezeichnet statt ${sichtbar.length}.`);
   } else {
@@ -729,16 +733,22 @@ export function pruefeGraphSvg(figur: ZuordnungsgraphFigure, svg: string): strin
       }
     });
   }
-  const hilfslinien = [...svg.matchAll(/<path d="M([-\d.]+) [-\d.]+L[^"]*"[^>]*data-art="gesucht-hilfslinie"\/>/g)].map((treffer) =>
-    Number(treffer[1]),
+  const hilfslinien = [...svg.matchAll(/<path d="M([-\d.]+) [-\d.]+L[-\d.]+ ([-\d.]+)"[^>]*data-art="gesucht-hilfslinie"\/>/g)].map(
+    (treffer) => ({ x: Number(treffer[1]), yEnde: Number(treffer[2]) }),
   );
-  const gesucht = figur.graphen.flatMap((graph) => graph.punkte.filter((punkt) => punkt.gesucht));
+  const gesucht = figur.graphen.flatMap((graph) =>
+    graph.punkte.filter((punkt) => punkt.gesucht).map((punkt) => ({ ...punkt, diskret: graph.verbindung === 'keine' })),
+  );
   if (hilfslinien.length !== gesucht.length) {
     befunde.push('Hilfslinie der gesuchten Stelle fehlt oder ist überzählig.');
   } else {
-    hilfslinien.forEach((px, index) => {
-      if (!nahe(lesX(px), (gesucht[index] as { x: number }).x, figur.xAchse.max)) {
-        befunde.push(`Gesuchte Stelle wird bei x = ${lesX(px).toFixed(2)} statt ${(gesucht[index] as { x: number }).x} abgelesen.`);
+    hilfslinien.forEach((linie, index) => {
+      const soll = gesucht[index] as { x: number; y: number; diskret: boolean };
+      if (!nahe(lesX(linie.x), soll.x, figur.xAchse.max)) {
+        befunde.push(`Gesuchte Stelle wird bei x = ${lesX(linie.x).toFixed(2)} statt ${soll.x} abgelesen.`);
+      }
+      if (soll.diskret && !nahe(lesY(linie.yEnde), soll.y, figur.yAchse.max)) {
+        befunde.push(`Hilfslinie der gesuchten Stelle endet nicht am gesuchten Stützpunkt (y = ${soll.y}).`);
       }
     });
   }

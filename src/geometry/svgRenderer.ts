@@ -804,7 +804,14 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
 
     if (gesucht !== null) {
       const px = sx(gesucht.x);
-      const yOben = graph.verbindung === 'ursprungshalbgerade' ? sy(gesucht.y) : uy - 10;
+      // Stetige Halbgerade: Die Hilfslinie reicht bis zur Linie, der y-Wert wird an der Linie abgelesen.
+      // Diskrete Stützpunkte (Verbindung „keine“): Der gesuchte Stützpunkt wird gezeichnet und die
+      // Hilfslinie reicht bis zu ihm; sein y-Wert ist nur über die Achsenbeschriftung ablesbar (kein Zahlenwert im Bild).
+      const diskret = graph.verbindung === 'keine';
+      const yOben = diskret || graph.verbindung === 'ursprungshalbgerade' ? sy(gesucht.y) : uy - 10;
+      if (diskret) {
+        inhalt.push(`<circle cx="${f(px)}" cy="${f(sy(gesucht.y))}" r="3.2" fill="${FARBEN.linie}" data-art="zuordnungspunkt"/>`);
+      }
       inhalt.push(
         `<path d="M${f(px)} ${f(uy)}L${f(px)} ${f(yOben)}" fill="none" stroke="${FARBEN.hilfslinie}" stroke-width="1.4" stroke-dasharray="4 4" data-art="gesucht-hilfslinie"/>`,
       );
@@ -832,7 +839,12 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
   }
   for (const graph of figur.graphen) {
     for (const punkt of graph.punkte.filter((eintrag) => eintrag.gesucht)) {
-      teile.push(`Die gesuchte Stelle bei x = ${zuordnungZahlText(punkt.x)} ist mit einem Fragezeichen markiert, ihr y-Wert ist nicht angegeben`);
+      const diskret = figur.graphen.some((graph) => graph.verbindung === 'keine' && graph.punkte.includes(punkt));
+      teile.push(
+        diskret
+          ? `An der gesuchten Stelle bei x = ${zuordnungZahlText(punkt.x)} ist ein Punkt gezeichnet und mit einem Fragezeichen markiert; sein y-Wert ist an der y-Achse abzulesen und nicht angegeben`
+          : `Die gesuchte Stelle bei x = ${zuordnungZahlText(punkt.x)} ist mit einem Fragezeichen markiert, ihr y-Wert ist nicht angegeben`,
+      );
     }
   }
   const beschreibung = `${titel}. ${teile.join('. ')}.`;

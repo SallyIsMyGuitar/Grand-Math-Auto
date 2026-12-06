@@ -29,7 +29,7 @@ import type {
   TabelleFigure,
   TaskParamValue,
 } from '../types';
-import { div, fromInteger, gcd, isInteger, makeRational, mul } from '../rational';
+import { add, div, fromInteger, gcd, isInteger, makeRational, mul, sub } from '../rational';
 import { createRandom, type RandomSource } from '../random';
 import { convertQuantity, maszzahlText } from '../units';
 import { fractionKatex } from '../formatting';
@@ -386,44 +386,132 @@ function verhaeltnisgleichungKuerzen(rand: RandomSource): Prop2Draft {
   };
 }
 
+/** Drei bekannte Zahlen einer Verhältnisgleichung in Lesereihenfolge der drei freien Plätze. */
+type Dreier = readonly [Rational, Rational, Rational];
+/** Vier Plätze a : b = c : d; genau ein Platz trägt die Unbekannte x. */
+type Plaetze = readonly (Rational | 'x')[];
+
+/** Füllt die drei freien Plätze (alle außer `xPlatz`) in Lesereihenfolge mit den bekannten Zahlen. */
+function plaetzeMit(z: Dreier, xPlatz: number): Plaetze {
+  let naechste = 0;
+  return [0, 1, 2, 3].map((platz) => (platz === xPlatz ? 'x' : (z[naechste++] as Rational)));
+}
+
+/** Lösungswert von a : b = c : d nach x durch Kreuzmultiplikation (a · d = b · c). */
+function loesungswert(plaetze: Plaetze): Rational {
+  const [a, b, c, d] = plaetze;
+  const zahl = (wert: Rational | 'x' | undefined): Rational => wert as Rational;
+  if (a === 'x') return div(mul(zahl(b), zahl(c)), zahl(d));
+  if (b === 'x') return div(mul(zahl(a), zahl(d)), zahl(c));
+  if (c === 'x') return div(mul(zahl(a), zahl(d)), zahl(b));
+  return div(mul(zahl(b), zahl(c)), zahl(a));
+}
+
+/** Alle sechs Anordnungen dreier Zahlen. */
+function anordnungen(z: Dreier): Dreier[] {
+  const [p, q, r] = z;
+  return [
+    [p, q, r],
+    [p, r, q],
+    [q, p, r],
+    [q, r, p],
+    [r, p, q],
+    [r, q, p],
+  ];
+}
+
+/**
+ * Kandidaten für die vier Gleichungsoptionen (K05b). Aus drei Zahlen (Anzahl n1, Betrag g1, gesuchte
+ * Anzahl n2) ergeben sich bei fester Stelle von x genau drei verschiedene Lösungswerte (je nachdem,
+ * welche Zahl der Unbekannten gegenüberliegt): n1 (richtig), g1 oder n2 (Zuordnungsfehler). Jede
+ * Klasse hat zwei gleichwertige Anordnungen; gewählt wird zufällig. Vier verschiedene Werte aus
+ * denselben drei Zahlen sind nicht möglich; die vierte Option ersetzt deshalb in einer Anordnung eine
+ * Zahl durch eine typische Fehlgröße (Unterschied oder Summe der Anzahlen) und hat einen eigenen
+ * Lösungswert. Das Tripel ist nur zulässig, wenn alle Lösungswerte paarweise verschieden sind.
+ */
+function auswahlKandidaten(
+  n1: Rational,
+  g1: Rational,
+  n2: Rational,
+  gesamt2: Rational,
+  xPlatz: number,
+): { richtig: Dreier[]; falsch: Dreier[][]; extra: Dreier[] } | null {
+  const alle = anordnungen([n1, g1, n2]);
+  const wert = (z: Dreier): Rational => loesungswert(plaetzeMit(z, xPlatz));
+  const richtig = alle.filter((z) => gleichWert(wert(z), gesamt2));
+  const uebrige = alle.filter((z) => !gleichWert(wert(z), gesamt2));
+  const klassen: Dreier[][] = [];
+  for (const z of uebrige) {
+    const klasse = klassen.find((eintrag) => gleichWert(wert(eintrag[0] as Dreier), wert(z)));
+    if (klasse) klasse.push(z);
+    else klassen.push([z]);
+  }
+  if (richtig.length !== 2 || klassen.length !== 2 || klassen.some((klasse) => klasse.length !== 2)) {
+    return null;
+  }
+  const werte = [gesamt2, ...klassen.map((klasse) => wert(klasse[0] as Dreier))];
+  const extra: Dreier[] = [];
+  for (const d of [sub(n2, n1), add(n1, n2)]) {
+    for (const z of alle) {
+      for (let platz = 0; platz < 3; platz++) {
+        const ersetzt = [...z] as [Rational, Rational, Rational];
+        ersetzt[platz] = d;
+        const eindeutigeZahlen = ersetzt.every((x, i) => ersetzt.findIndex((y) => gleichWert(x, y)) === i);
+        const w = wert(ersetzt);
+        if (eindeutigeZahlen && w.n > 0 && !werte.some((v) => gleichWert(v, w))) {
+          extra.push(ersetzt);
+        }
+      }
+    }
+  }
+  return extra.length > 0 ? { richtig, falsch: klassen, extra } : null;
+}
+
 function verhaeltnisgleichungAuswahl(rand: RandomSource): Prop2Draft {
   const ware = rand.pick(WAREN);
-  const wert = rand.pick(ware.werte);
-  const n1 = rand.int(2, 5);
-  const n2 = rand.int(6, 9);
+  // Endliche Kandidatenliste statt Zufallsschleife: nur Zahlentripel mit vier verschiedenen Lösungswerten.
+  // Die Stelle von x ist konstant: rechter Nenner (a : b = c : x).
+  const xPlatz = 3;
+  const kombinationen: { wert: Rational; n1: number; n2: number }[] = [];
+  for (const wert of ware.werte) {
+    for (let n1 = 2; n1 <= 5; n1++) {
+      for (let n2 = 6; n2 <= 9; n2++) {
+        const g1 = mul(wert, fromInteger(n1));
+        const g2 = mul(wert, fromInteger(n2));
+        if (auswahlKandidaten(fromInteger(n1), g1, fromInteger(n2), g2, xPlatz) !== null) {
+          kombinationen.push({ wert, n1, n2 });
+        }
+      }
+    }
+  }
+  const { wert, n1, n2 } = rand.pick(kombinationen);
   const gesamt1 = mul(wert, fromInteger(n1));
   const gesamt2 = mul(wert, fromInteger(n2));
-  // Alle vier Verhältnisgleichungen haben die Form a : b = c : x (x stets im Nenner der rechten
-  // Seite), damit die Position der Unbekannten die richtige Antwort nicht verrät (K05b).
-  // Die Ablenker entstehen aus typischen Zuordnungsfehlern; jede Gleichung hat einen anderen
-  // Lösungswert, es gibt also genau eine richtige und keine gleichwertigen Doppelantworten.
-  const zahl = (wert: number | Rational): { text: string; katex: string } =>
-    typeof wert === 'number' ? { text: String(wert), katex: String(wert) } : { text: zahlText(wert), katex: zahlKatex(wert) };
-  const aufbau = (a: number | Rational, b: number | Rational, c: number | Rational): { text: string; formula: string; wert: Rational } => {
-    const za = zahl(a);
-    const zb = zahl(b);
-    const zc = zahl(c);
-    const ra = typeof a === 'number' ? fromInteger(a) : a;
-    const rb = typeof b === 'number' ? fromInteger(b) : b;
-    const rc = typeof c === 'number' ? fromInteger(c) : c;
-    return {
-      text: `${za.text} : ${zb.text} = ${zc.text} : x`,
-      formula: `\\tfrac{${za.katex}}{${zb.katex}} = \\tfrac{${zc.katex}}{x}`,
-      wert: div(mul(rb, rc), ra),
-    };
-  };
-  const kandidaten = [
-    aufbau(n1, gesamt1, n2), // richtig: Anzahl zu Betrag, Anzahl zu gesuchtem Betrag
-    aufbau(gesamt1, n1, n2), // Betrag und Anzahl in der linken Seite vertauscht
-    aufbau(n2, gesamt1, n1), // gegebene und gesuchte Anzahl vertauscht
-    aufbau(n1, gesamt1, n2 - n1), // Unterschied der Anzahlen statt der gesuchten Anzahl
+  const kandidaten = auswahlKandidaten(fromInteger(n1), gesamt1, fromInteger(n2), gesamt2, xPlatz) as NonNullable<
+    ReturnType<typeof auswahlKandidaten>
+  >;
+  const gewaehlteRichtige = rand.pick(kandidaten.richtig);
+  const dreier: Dreier[] = [
+    gewaehlteRichtige,
+    ...kandidaten.falsch.map((klasse) => rand.pick(klasse)),
+    rand.pick(kandidaten.extra),
   ];
-  const werte = kandidaten.map((kandidat) => kandidat.wert);
-  const eindeutig = werte.every((eintrag, index) => werte.findIndex((anderer) => gleichWert(eintrag, anderer)) === index);
-  if (!eindeutig || !gleichWert(werte[0] as Rational, gesamt2)) {
-    return verhaeltnisgleichungAuswahl(rand);
-  }
-  const gemischt = shuffle(kandidaten, rand);
+  const darstellung = (plaetze: Plaetze, text: (wert: Rational) => string): string[] =>
+    plaetze.map((platz) => (platz === 'x' ? 'x' : text(platz)));
+  const optionen = dreier.map((z) => {
+    const plaetze = plaetzeMit(z, xPlatz);
+    const t = darstellung(plaetze, zahlText);
+    const k = darstellung(plaetze, zahlKatex);
+    return {
+      text: `${t[0]} : ${t[1]} = ${t[2]} : ${t[3]}`,
+      formula: `\\tfrac{${k[0]}}{${k[1]}} = \\tfrac{${k[2]}}{${k[3]}}`,
+    };
+  });
+  const gemischt = shuffle(optionen, rand);
+  const eingesetzt = darstellung(
+    plaetzeMit(gewaehlteRichtige, xPlatz).map((platz) => (platz === 'x' ? gesamt2 : platz)),
+    zahlKatex,
+  );
   return {
     variant: 'verhaeltnisgleichung-auswahl',
     params: {
@@ -432,7 +520,7 @@ function verhaeltnisgleichungAuswahl(rand: RandomSource): Prop2Draft {
       n2,
       gesamt1,
       gesamt2,
-      gleichungen: kandidaten.map((kandidat) => kandidat.formula),
+      gleichungen: optionen.map((option) => option.formula),
     },
     prompt: `${ware.gleich} ${satz(ware, n1, angabeText(gesamt1, ware.yEinheit))} ${frage(ware, n2)} Welche Verhältnisgleichung stellt den Sachverhalt richtig dar?`,
     promptFormula: null,
@@ -440,13 +528,13 @@ function verhaeltnisgleichungAuswahl(rand: RandomSource): Prop2Draft {
     answerType: 'single_choice',
     expected: fromInteger(0),
     requiredForm: 'any',
-    drafts: gemischt.map((kandidat) => ({
-      text: kandidat.text,
-      formula: kandidat.formula,
-      correct: kandidat === kandidaten[0],
+    drafts: gemischt.map((option) => ({
+      text: option.text,
+      formula: option.formula,
+      correct: option === optionen[0],
     })),
     hint1: {
-      text: 'Bei einer direkten Proportionalität sind die Verhältnisse quotientengleich. Links und rechts müssen jeweils dieselben beiden Größen in derselben Reihenfolge stehen.',
+      text: 'Bei einer direkten Proportionalität sind die Verhältnisse quotientengleich. Entweder steht in beiden Verhältnissen dasselbe (Betrag zu Anzahl), oder es werden gleichartige Größen verglichen (Anzahl zu Anzahl, Betrag zu Betrag).',
       formula: null,
     },
     hint2: {
@@ -455,12 +543,12 @@ function verhaeltnisgleichungAuswahl(rand: RandomSource): Prop2Draft {
     },
     solution: [
       {
-        text: 'Richtig ist die Zuordnung „Anzahl zu Betrag“ auf beiden Seiten. Links steht die bekannte Angabe, rechts die gesuchte:',
-        formula: `\\tfrac{${n1}}{${zahlKatex(gesamt1)}} = \\tfrac{${n2}}{x}`,
+        text: 'Richtig ist die Gleichung, in der beide Verhältnisse quotientengleich aufgebaut sind (gleichartige Größen entsprechen einander):',
+        formula: (optionen[0] as { formula: string }).formula,
       },
       {
-        text: 'Nach x auflösen (Kürzen des linken Bruchs und Erweitern auf den Zähler rechts):',
-        formula: `${n1} : ${zahlKatex(gesamt1)} = ${n2} : ${zahlKatex(gesamt2)}`,
+        text: 'Zur Probe den berechneten Wert für x einsetzen (über Kreuz multiplizieren bzw. Kürzen und Erweitern):',
+        formula: `${eingesetzt[0]} : ${eingesetzt[1]} = ${eingesetzt[2]} : ${eingesetzt[3]}`,
       },
       {
         text: `Die Gleichung liefert x = ${zahlText(gesamt2)} ${ware.yEinheit}; die anderen Gleichungen liefern einen anderen Wert.`,

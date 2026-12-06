@@ -213,9 +213,11 @@ export interface ZuordnungsAchse {
 
 /**
  * Punkt eines Graphen in Achseneinheiten. `kennzeichen` wird neben dem Punkt
- * angezeigt (z. B. „P₁“), sonst null. Ein Punkt mit `gesucht: true` wird
- * **nicht** gesetzt: Die Darstellung markiert nur seine x-Stelle mit einem
- * Fragezeichen, damit die gesuchte Lösung nicht ablesbar ist.
+ * angezeigt (z. B. „P₁“), sonst null. Ein Punkt mit `gesucht: true` wird bei
+ * durchgehender Verbindung (Halbgerade, Gerade) **nicht** gesetzt: Die Darstellung
+ * markiert nur seine x-Stelle mit einem Fragezeichen; der y-Wert wird an der Linie
+ * abgelesen. Bei diskreten Stützpunkten (`verbindung: 'keine'`) wird der Punkt
+ * gezeichnet (Ablesen der Anzahl), sein y-Wert steht nur an der Achse.
  */
 export interface ZuordnungsPunkt {
   readonly x: number;

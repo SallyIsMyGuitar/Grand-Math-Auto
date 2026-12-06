@@ -175,6 +175,8 @@ Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teilo
 474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und MATH_VALIDATION.md.
 
 ## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6)
+**Aktueller Stand (P2.2.5.2): P2.2.4 ist abgeschlossen, freigegeben, gemergt und deployed.** Die folgenden Absätze sind der historische Stand bei Fertigstellung der Teile A und B.
+
 Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Themen-ID **RS-M6-LB5**, Profil „alle“, Jahrgangsstufe 6, Taschenrechner „Ohne Taschenrechner“. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (6 reguläre + 7 Spezialbeispiele aus dem tatsächlichen Code). Teil B (Gleichungen, M06-ALG-03) ist auf demselben Branch in 0.7.0-prototype umgesetzt und dort dokumentiert; P2.2.4 ist damit **vollständig implementiert, aber weiterhin nicht unabhängig geprüft und nicht freigegeben**.
 
 | Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |
@@ -200,6 +202,8 @@ Keine Gleichungen, keine Lösungsmengen, keine Variablenisolierung (Teil B), kei
 514 Unit-Tests bestanden (20 neue in `tests/unit/math-generators-alg.test.ts`, unabhängige Referenz `tests/unit/algReference.ts` mit eigener BigInt-Arithmetik und eigenem Ausdrucksauswerter); 2 × 3 × 1 000 = 6 000 neue Generatorinstanzen (insgesamt 36 000); sieben Gegenproben (Vorzeichenfehler, falsches Ausmultiplizieren, falscher Tabellenwert, äquivalente Doppelantworten, unzulässige Äquivalenzbehauptung, falsche Antwortposition, wahre Schülerbehauptung würde erkannt). `npm ci`, `npm run check`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
 
 ## Status P2.2.4 Teil B (05.12.2026, 0.7.1-prototype nach Review 6204278006): M06-ALG-03 – Gleichungen und Sachaufgaben
+**Aktueller Stand (P2.2.5.2): P2.2.4 ist abgeschlossen, freigegeben, gemergt und deployed.** Der folgende Absatz ist der historische Stand.
+
 Implementiert und automatisch geprüft (3 000 neue Instanzen, unabhängige BigInt-Referenz), **zur unabhängigen technischen Prüfung (Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Damit sind **22 Generatorfamilien** registriert. Abnahmebeispiele: `docs/abnahme/P2.2.4-terme-gleichungen.md` (ergänzt um drei reguläre Gleichungsaufgaben und Spezialbeispiele).
 
 | Generator-ID | Themen-ID | Jg. | Familie | Quelle (verifiziert) | Status |

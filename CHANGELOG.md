@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.2-prototype – 2026-12-06 – P2.2.5.2: Gezielte Restkorrekturen (K01, K05b, K08, K09 nach Review 6209976531, PR #9)
+Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** K02, K03, K04, K05a, K06, K07 unverändert.
+- **K01** Diskrete Ablesegraphen (`verbindung: 'keine'`) zeichnen jetzt auch den gesuchten Stützpunkt (Seed abnahme-M06-PROP-01-L2-0: Punkt (2|2)); keine Verbindung der Punkte, Hilfslinie vom Punkt zur x-Achse, der y-Wert steht nur in der regulären Achsenbeschriftung. Bei stetigen Graphen bleibt die gesuchte Stelle unmarkiert (Ablesen an der Linie). SVG-Beschreibung unterscheidet beide Fälle.
+- **K05b** Verhältnisgleichungsauswahl neu konstruiert (`prop02.ts`): x bleibt im rechten Nenner; drei Optionen verwenden dieselben drei Zahlen in unterschiedlicher Anordnung (richtige Klasse, zwei Zuordnungsfehler), die vierte ersetzt eine Zahl durch eine typische Fehlgröße (Unterschied oder Summe der Anzahlen), weil drei Zahlen bei fester x-Stelle nur drei verschiedene Lösungswerte liefern. Endliche Kandidatenliste statt Zufallsschleife; paarweise nicht gleichwertige Optionen. Häufigkeitsheuristik: bisher 298 von 341 Aufgaben (87 %) richtig erraten, jetzt 33 von 341 (ca. 10 %; bei eindeutigem Tipp 33 von 149).
+- **K08** Regressionstests (`prop-korrekturen.test.ts`): sichtbarer, positionsrichtiger Ablesepunkt samt Gegenprobe (Punkt entfernt), Häufigkeitsmuster mit Kontrollbeispiel, unabhängige Auswertung aller Optionen (Doppelantworten ausgeschlossen). Beide neuen Tests scheitern gegen den Vorgängercode 4311a34.
+- **K09** Statusangaben vereinheitlicht: P2.2.4 abgeschlossen, freigegeben, gemergt und deployed; O15/O16 (Browser-Sichtprüfung) abgeschlossen, historische Einträge verweisen auf den Abschluss.
+- **Offen:** O14 (Quellenabgleich P2.2.3) und amtliche PDF-Sichtprüfung weiterhin offen.
+
 ## 0.8.1-prototype – 2026-12-06 – P2.2.5.1: Proportionalitätskorrekturen (K01–K09 nach Review 6209480030, PR #9)
 Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** Keine neue Abhängigkeit; Prozentberechnungen, Prozentstreifenvertrag, Antwortvalidator und Architektur unverändert.
 - **K01** Flaschenanzahlen im Ablesegraphen sind diskret: nur ganzzahlige Stützpunkte (`verbindung: 'keine'`), gesuchte Stelle ist eine zulässige Anzahl; Masse/Preis bleibt Ursprungshalbgerade. Abbildungsvertrag unverändert.
@@ -35,10 +43,10 @@ Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhän
 - **Quellen:** Fachlehrplan RS 6 LB6 (4. Kompetenzerwartung) und Grundlegende Inhalte 6, S. 22–24, in dieser Sitzung tatsächlich abgerufen
   und ausgewertet; Prozentstreifen ist eine Projektentscheidung (im amtlichen Material nicht abgebildet). Einschränkungen in CURRICULUM_SOURCES.md.
 - **Abnahme:** `docs/abnahme/P2.2.5-proportionalitaet.md` um drei reguläre und acht Spezialbeispiele ergänzt, neue Vorschau
-  `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html`; Browser-Sichtprüfung in dieser Umgebung nicht möglich (O16), rechnerische
+  `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html`; Browser-Sichtprüfung in dieser Umgebung nicht möglich (O16; inzwischen abgeschlossen, siehe 0.8.1/0.8.2), rechnerische
   Beschriftungsprüfung ersatzweise in der Testsuite. Versionsabhängige Berichte neu erzeugt.
 - **Korrektur:** Die P2.2.4-Statusangabe „Teil B folgt auf demselben Branch“ ist überholt und wurde in TASK_GENERATORS.md richtiggestellt
-  (Teil B ist seit 0.7.0-prototype umgesetzt; P2.2.4 bleibt nicht freigegeben).
+  (Teil B ist seit 0.7.0-prototype umgesetzt; historischer Stand – P2.2.4 ist inzwischen abgeschlossen, freigegeben, gemergt und deployed).
 - P2.2.5 ist **nicht freigegeben**; unabhängige Prüfung (GPT-6.2 Sol / Codex) und fachliche Abnahme stehen aus.
 
 ## 0.7.3-prototype + P2.2.5 Teil A (Direkte Proportionalität) – Branch `vibe/p2-2-5-proportionalitaet-25f40c`
