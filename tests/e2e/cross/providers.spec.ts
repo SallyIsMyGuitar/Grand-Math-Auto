@@ -96,19 +96,24 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     expect((await snap(page)).paused).toBe(false);
   });
 
-  test('L öffnet genau einen Dialog (Lehrkraft); Vorschau gekennzeichnet; Entdeckung erfasst; keine Missionsannahme', async ({ page, keys }) => {
+  test('L öffnet genau einen Dialog (Lehrkraft); zeigt die echte Missionsdefinition; Entdeckung erfasst; Schließen startet keine Mission', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
     await keys.tap('KeyL');
     await expect(dialog(page)).toBeVisible();
     await expect(visibleDialogs(page)).toHaveCount(1);
     await expect(page.getByTestId('dialog-title')).toHaveText('Lehrkraft (Platzhalter)');
-    await expect(page.getByTestId('dialog-badge')).toContainText('Vorschau');
-    await expect(page.getByTestId('dialog-offer-text')).toContainText('nicht angenommen');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Bruchrechnung');
+    await expect(page.getByTestId('dialog-offer-count')).toHaveText('5 Aufgaben');
     await expect(page.getByTestId('dialog-discovery')).toBeVisible();
-    // Nur „Schließen“ – keine Annehmen-Schaltfläche, keine Aufgabe.
-    await expect(dialog(page).getByRole('button')).toHaveCount(1);
-    await expect(dialog(page).getByRole('button', { name: /annehmen/i })).toHaveCount(0);
+    // „Annehmen“ und „Schließen“; Öffnen und Schließen startet keine Mission.
+    await expect(dialog(page).getByRole('button')).toHaveCount(2);
+    await expect(page.getByTestId('dialog-accept')).toBeVisible();
+    await page.getByTestId('dialog-close').click();
+    await expect(dialog(page)).toBeHidden();
+    await keys.tap('KeyL');
+    await expect(page.getByTestId('dialog-accept')).toBeVisible();
+    await expect(page.getByTestId('dialog-status')).toHaveText('');
     const s = await snap(page);
     expect(s.dialogProviderId).toBe('lehrkraft-01');
     expect(s.discoveredTeacherIds).toEqual(['lehrkraft-01']);
@@ -121,7 +126,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     await keys.tap('KeyL');
     await expect(visibleDialogs(page)).toHaveCount(1);
     await expect(page.getByTestId('dialog-title')).toHaveText('Auftragsterminal');
-    await expect(page.getByTestId('dialog-badge')).toContainText('Vorschau');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Gemischte Aufgaben');
     await expect(page.getByTestId('dialog-discovery')).toBeHidden();
     const s = await snap(page);
     expect(s.dialogProviderId).toBe('terminal-01');
@@ -165,9 +170,10 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     await standNear(page, 'terminal', 'Öffnen');
     await page.keyboard.press('KeyL');
     await expect(page.getByTestId('dialog-close')).toBeFocused();
-    for (const combo of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    // Zwei Schaltflächen („Annehmen“, „Schließen“): Tab wechselt nur zwischen beiden, der Fokus verlässt den Dialog nie.
+    for (const [combo, focused] of [['Tab', 'dialog-accept'], ['Tab', 'dialog-close'], ['Shift+Tab', 'dialog-accept'], ['Shift+Tab', 'dialog-close']] as const) {
       await page.keyboard.press(combo);
-      await expect(page.getByTestId('dialog-close')).toBeFocused();
+      await expect(page.getByTestId(focused)).toBeFocused();
     }
     const outline = await page.getByTestId('dialog-close').evaluate((el) => {
       const cs = getComputedStyle(el);
@@ -447,4 +453,26 @@ test.describe('P2.1.1 R04: Dialog bei geringer Bildschirmhöhe', () => {
       expect((await snap(page)).paused).toBe(false);
     });
   }
+});
+
+test.describe('Missionsannahme (P2.3.3-A, Zwischenstand ohne Overlay)', () => {
+  test('„Annehmen“: genau einmal wirksam; danach keine zweite Annahme, Schließen möglich', async ({ page, keys }) => {
+    await openGame(page);
+    await standNear(page, 'teacher', 'Sprechen');
+    await keys.tap('KeyL');
+    const accept = page.getByTestId('dialog-accept');
+    // Zwei unmittelbar aufeinanderfolgende Betätigungen im selben Moment (Doppeltippen).
+    await accept.evaluate((el) => {
+      (el as HTMLButtonElement).click();
+      (el as HTMLButtonElement).click();
+    });
+    await expect(page.getByTestId('dialog-status')).toHaveText('Mission angenommen.');
+    await expect(accept).toBeHidden();
+    await page.getByTestId('dialog-close').click();
+    await expect(dialog(page)).toBeHidden();
+    // Erneut öffnen: Mission läuft bereits, keine neue Annahme möglich.
+    await keys.tap('KeyL');
+    await expect(page.getByTestId('dialog-status')).toHaveText('Es läuft bereits eine Mission.');
+    await expect(page.getByTestId('dialog-accept')).toBeHidden();
+  });
 });

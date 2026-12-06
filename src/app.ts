@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GameCore } from './game/core';
 import { InputState } from './input/InputState';
 import { KeyboardSource } from './input/keyboard';
+import { MissionController } from './missions/controller';
 import { GameScene } from './scenes/GameScene';
 import diedorfTest from './world/maps/diedorf-test.json';
 import { buildWorldMap } from './world/worldMap';
@@ -10,6 +11,8 @@ import { buildWorldMap } from './world/worldMap';
 export interface AppInstance {
   readonly core: GameCore;
   readonly input: InputState;
+  /** Maßgeblicher Missionszustand (Besitzer: MissionController). */
+  readonly missions: MissionController;
   readonly game: Phaser.Game;
   readonly scene: GameScene;
   /** Beendet Spiel, HUD und alle globalen Listener. Danach kann eine neue Instanz gestartet werden. */
@@ -21,7 +24,8 @@ export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement): AppInsta
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
-  const scene = new GameScene(core, input, hudRoot);
+  const missions = new MissionController();
+  const scene = new GameScene(core, input, hudRoot, missions);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,
@@ -38,6 +42,7 @@ export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement): AppInsta
   return {
     core,
     input,
+    missions,
     game,
     scene,
     destroy: () => {

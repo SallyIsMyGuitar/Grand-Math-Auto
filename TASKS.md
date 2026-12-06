@@ -431,3 +431,12 @@ Ausgangscommit `d9201d5`, Review 6212182450 auf PR #13 (CHANGES REQUESTED; K01�
 | K08 Prozentzeichen | Quelle korrigiert, Renderer unverändert (T141(a)) | umgesetzt |
 | Typografie | M05-GRO-04 Maßstab, M06-ALG-02 Minus | umgesetzt |
 | Offen | unabhängige Nachprüfung, fachliche Abnahme (Nachweisbilder), physischer iPad-Test, WebKit-Lauf (CI); weitere ASCII-Minuszeichen in Hinweisen und Aufgabentexten anderer Familien (z. B. M06-ALG-01 „x = -3“, M05-GRO-03 Hinweis) wurden nicht verändert (Aufgabentexte sind Fingerprint-Bestandteil) |
+
+### P2.3.3-A – Missionsangebot, Annahme und Seed-Vergabe (07.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `2e637d3` (main), Branch `feature/p2-3-mission-integration`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand; nicht gemergt, nicht deployed; P2.3.3 nicht freigegeben, kein Review.** T117–T145 bestätigt (T142–T145 vermerkt); T146–T150 Umsetzungsvorschläge.
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| A | Angebot aus Missionsdefinition, ausdrückliche Annahme, Seed-Vergabe, atomare Annahme, Fehlerbehandlung, Übergabeschnittstelle (T146–T150) | umgesetzt |
+| B | Overlay öffnen, Pause/Eingabe-Reset, Rückkehr, Abschluss/Abbruch | offen |
+| C, D | offen; **Vormerkung für Paket D** (nicht blockierende Hinweise aus dem Overlay-Review): Rückfallregel (Rückfall von `choiceMode` bei unbekannten Varianten) und Prozenttest (Test zu `\text{\%}`) – genaue Fassung aus dem Review [?] | vorgemerkt |

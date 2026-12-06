@@ -5,3 +5,4 @@ export * from './types';
 export * from './definitions';
 export * from './state';
 export * from './generation';
+export * from './controller';

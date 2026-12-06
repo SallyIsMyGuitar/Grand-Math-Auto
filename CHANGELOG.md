@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.3-A: Missionsangebot, Annahme und Seed-Vergabe (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand, nicht gemergt, nicht freigegeben.**
+- Neu: `src/missions/controller.ts` (`MissionController`, `createMissionSeed`, `findMissionForProvider`); Missionskern, Generatoren, Validierung unverändert.
+- Anbieterdialog zeigt die echte Missionsdefinition (Titel, Beschreibung, Aufgabenanzahl) mit „Annehmen“ und „Schließen“; Annahme atomar, bei Fehler verständliche Meldung und erneute Annahme möglich (T146–T150).
+- Noch nicht enthalten: Aufgabenoverlay, Pause-Übergabe, Abschluss/Abbruch (Paket B).
+- T142–T145 als bestätigt vermerkt.
+
 ## Unveröffentlicht – CI-Hotfix Pages-Deployment Vitest-Worker (07.12.2026, 0.8.3-prototype unverändert)
 DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `fix/pages-vitest-workers`, Ausgangsstand `a09fe33` (Merge von PR #14). **Reine CI-Korrektur, keine Versionsanhebung, keine neue Abhängigkeit.**
 - Der Hotfix aus PR #14 begrenzte Vitest nur im CI-Job `checks`; das manuelle Pages-Deployment führte `npm test` ohne Begrenzung aus. Deployment-Lauf 47696243140 zu Commit `a09fe33` scheiterte an `tests/unit/math-generators-prop.test.ts`, M06-PROP-02 Stufe 2 (1000 Instanzen): 5086 ms bei 5000 ms Zeitlimit.

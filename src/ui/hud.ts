@@ -1,6 +1,7 @@
 import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
 import type { ActionId, InputState } from '../input/InputState';
+import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionController } from '../missions/controller';
 import { Minimap } from './minimap';
 
 /** DOM-Overlay: Weltanzeige, Minimap, Menü, Joystick und kontextabhängige Aktionstasten. */
@@ -11,6 +12,7 @@ export class Hud {
   private readonly menu: HTMLElement;
   private readonly dialog: HTMLElement;
   private readonly dialogClose: HTMLButtonElement;
+  private readonly dialogAccept: HTMLButtonElement;
   private readonly resumeButton: HTMLButtonElement;
   private readonly menuButton: HTMLButtonElement;
   private lastActionsKey = '';
@@ -26,6 +28,7 @@ export class Hud {
     private readonly root: HTMLElement,
     private readonly core: GameCore,
     private readonly input: InputState,
+    private readonly missions: MissionController,
     private readonly onPauseChange: (paused: boolean) => void,
   ) {
     const touch = detectTouchDevice();
@@ -50,14 +53,16 @@ export class Hud {
       </div>
       <div class="menu-overlay dialog-overlay" data-testid="dialog" hidden>
         <div class="menu-panel dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-greeting">
-          <p class="dialog-badge" data-testid="dialog-badge">Vorschau – noch keine Mission</p>
           <h2 id="dialog-title" data-testid="dialog-title"></h2>
           <p class="dialog-new" data-testid="dialog-discovery" hidden>Neu entdeckt!</p>
           <p id="dialog-greeting" data-testid="dialog-greeting"></p>
           <div class="dialog-offer">
             <h3 data-testid="dialog-offer-title"></h3>
             <p data-testid="dialog-offer-text"></p>
+            <p data-testid="dialog-offer-count"></p>
           </div>
+          <p class="dialog-status" data-testid="dialog-status" role="status"></p>
+          <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
           <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
         </div>
       </div>
@@ -88,11 +93,13 @@ export class Hud {
     this.menuButton = q<HTMLButtonElement>('.menu-button');
     this.dialog = q('[data-testid="dialog"]');
     this.dialogClose = q<HTMLButtonElement>('[data-testid="dialog-close"]');
+    this.dialogAccept = q<HTMLButtonElement>('[data-testid="dialog-accept"]');
     this.resumeButton = q<HTMLButtonElement>('[data-testid="menu-resume"]');
 
     this.listen(this.menuButton, 'click', () => this.setPaused(true));
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
+    this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
     // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
     // Sonst würde nach dem Schließen eines Overlays die Schaltfläche mit zurückgegebenem Fokus ausgelöst (R01).
     this.listen(window, 'keydown', (e) => {
@@ -160,11 +167,32 @@ export class Hud {
     };
     set('dialog-title', provider.displayName);
     set('dialog-greeting', provider.greeting);
-    set('dialog-offer-title', provider.offer.title);
-    set('dialog-offer-text', provider.offer.description);
+    // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall.
+    const definition = this.missions.getOffer(provider.id);
+    set('dialog-offer-title', definition?.title ?? provider.offer.title);
+    set('dialog-offer-text', definition?.description ?? provider.offer.description);
+    set('dialog-offer-count', definition ? `${definition.taskCount} Aufgaben` : '');
+    const busy = definition !== null && this.missions.state.status !== 'idle';
+    set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');
+    this.dialogAccept.hidden = definition === null || busy;
     this.dialog.querySelector<HTMLElement>('[data-testid="dialog-discovery"]')!.hidden = !firstDiscovery;
     this.dialogProviderId = provider.id;
     this.openOverlay(this.dialog, this.dialogClose);
+  }
+
+  /** Ausdrückliche Annahme per Schaltfläche; alles Weitere (Overlay, Pause) folgt in Paket B. */
+  private acceptOffer(): void {
+    const id = this.dialogProviderId;
+    // Nach der ersten Betätigung ist die Schaltfläche ausgeblendet: weitere Klicks desselben Moments sind wirkungslos.
+    if (id === null || this.dialogAccept.hidden) return;
+    const result = this.missions.accept(id);
+    if (!result.ok) console.warn(`Missionsannahme fehlgeschlagen (${result.reason}): ${result.detail}`);
+    this.dialog.querySelector('[data-testid="dialog-status"]')!.textContent = result.ok ? 'Mission angenommen.' : result.message;
+    // Nach Erfolg oder bei bereits laufender Mission entfällt „Annehmen“; nach einem Generierungsfehler bleibt es möglich.
+    if (result.ok || result.reason !== 'generation_failed') {
+      this.dialogAccept.hidden = true;
+      this.dialogClose.focus({ preventScroll: true });
+    }
   }
 
   closeDialog(): void {
