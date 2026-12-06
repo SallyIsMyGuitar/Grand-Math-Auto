@@ -90,6 +90,20 @@ $('ov-form').addEventListener('submit', (e) => {
     return s !== undefined && s.status !== 'idle' && JSON.stringify(s.mission.tasks.map((t) => t.task)) === initialTasks;
   },
   events: (): string[] => [...events],
+  /** Öffnet eine Einzelaufgabe (Familie, Stufe, Seed) ohne Seitenwechsel. */
+  openTask: (generator: string, level: number, seed: string): void => {
+    $<HTMLSelectElement>('ov-mode').value = 'task';
+    generatorSelect.value = generator;
+    $<HTMLSelectElement>('ov-level').value = String(level);
+    $<HTMLInputElement>('ov-seed').value = seed;
+    openOverlay();
+  },
+  /** Öffnet eine Mission (Missions-ID) mit Seed. */
+  openMission: (missionId: string, seed: string): void => {
+    $<HTMLSelectElement>('ov-mode').value = missionId;
+    $<HTMLInputElement>('ov-seed').value = seed;
+    openOverlay();
+  },
   /** Mehrfache Initialisierung: öffnet das Overlay n-mal hintereinander. */
   reopen: (n: number): void => {
     for (let i = 0; i < n; i++) openOverlay();

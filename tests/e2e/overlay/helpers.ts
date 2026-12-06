@@ -50,7 +50,12 @@ type OverlayApi = {
   tasksUnchanged(): boolean;
   events(): string[];
   reopen(n: number): void;
+  openTask(generator: string, level: number, seed: string): void;
+  openMission(missionId: string, seed: string): void;
   close(): void;
 };
 export const api = <T>(page: Page, fn: (a: OverlayApi) => T): Promise<T> =>
   page.evaluate(`(${fn.toString()})(window.__gmaOverlay)`) as Promise<T>;
+
+export const openTask = (page: Page, generator: string, level: number, seed: string): Promise<void> =>
+  page.evaluate(([g, l, s]) => (window as unknown as { __gmaOverlay: { openTask(g: string, l: number, s: string): void } }).__gmaOverlay.openTask(g as string, l as number, s as string), [generator, level, seed]);

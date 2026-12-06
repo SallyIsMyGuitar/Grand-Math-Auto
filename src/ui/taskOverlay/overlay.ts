@@ -11,6 +11,7 @@ import type { MathTask } from '../../math/types';
 import { abandonMission } from '../../missions/state';
 import type { ActiveMission, MissionState, MissionTask } from '../../missions/types';
 import { el, focusableIn } from './dom';
+import { renderFigureInto } from './figure';
 import { setMath } from './math';
 
 export interface TaskOverlayOptions {
@@ -201,6 +202,11 @@ export class TaskOverlay {
       const formula = el('div', { class: 'gma-ov-formula', attrs: { 'data-ov': 'formula' } });
       setMath(formula, task.promptFormula);
       this.left.append(formula);
+    }
+    if (task.figure !== null) {
+      const figure = el('div', { class: 'gma-ov-figure', attrs: { 'data-ov': 'figure' } });
+      renderFigureInto(figure, task.figure);
+      this.left.append(figure);
     }
     this.left.scrollTop = 0;
     this.right.replaceChildren();
