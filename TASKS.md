@@ -383,3 +383,13 @@ Branch `feature/p2-3-missions`, Ausgangscommit `5744964`. Entwickler: Claude Son
 | `missionStatistics` (abgeleitet, überschneidungsfrei; T126) | umgesetzt |
 | Tests in `tests/unit/missions.test.ts` | 12 neue Testfälle (bestanden); gesamt 685 Unit-Tests (673 + 12), Typprüfung und Produktionsbuild bestanden |
 | Nicht enthalten | Hilfe-/Skip-Übergänge (D), Aufgabenwechsel und Abschluss (E), UI, Persistenz |
+
+### P2.3.1-D/E/F – Hilfen, Wechsel, Abschluss, Abbruch, Integration (06.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `c8c996e`. Entwickler: Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. T124–T126 bestätigt. **P2.3.1 (A–F) ist implementiert und bereit für das unabhängige Review (GPT-6.2 Sol / Codex); nicht unabhängig freigegeben.**
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| D | `requestHelp`, `skipTask`, Antwortsperre nach Musterlösung (T127, T128) | umgesetzt |
+| E | `nextTask`, Abschluss, Abbruch, Sperre in `completed` (T129) | umgesetzt |
+| F | Integrationstest, Dokumentation (T130) | umgesetzt |
+| Offen | Review und Abnahme; P2.3.2 Aufgabenoverlay, P2.3.3 Spielintegration (Seed-Vergabe bei Annahme, Ablösung der `OfferPreview`), CI-Status des PR |

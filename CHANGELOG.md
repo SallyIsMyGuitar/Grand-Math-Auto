@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.1-D/E/F: Missionskern fertiggestellt (06.12.2026, 0.8.3-prototype unverändert)
+Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Bereit für das unabhängige Review, nicht freigegeben.**
+- D: `requestHelp` (Hilfestufen 1–3), `skipTask` (nur nach Musterlösung), Antwortsperre nach Musterlösung (T127, T128).
+- E: `nextTask` (nur vorwärts, nur nach solved/skipped; nach der letzten Aufgabe `completed`), Sperren im Zustand `completed`, Abbruch jederzeit (T129).
+- F: Integrationstest `tests/unit/missions-integration.test.ts` (T130); T124–T126 bestätigt.
+
 ## Unveröffentlicht – P2.3.1-C: Antwortverarbeitung und Statistik (06.12.2026, 0.8.3-prototype unverändert)
 Branch `feature/p2-3-missions`. **Keine Versionsanhebung, keine Spielintegration, keine neue Abhängigkeit. Review und Abnahme stehen aus.**
 - `src/missions/state.ts`: `submitAnswer` (Bewertung ausschließlich über die vorhandene Validierung; Zähler für Fehlversuche und Formkorrekturen; ungültige Eingaben ohne Wirkung; nur aktuelle offene Aufgabe in aktiver Mission) und `missionStatistics` (abgeleitet, überschneidungsfrei).

@@ -322,7 +322,7 @@ describe('Antwortverarbeitung und Statistik (P2.3.1-C)', () => {
   const fractionTask = find((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced' && t.expected.d > 1);
   const choiceTask = find((t) => t.answerType === 'single_choice');
   const correctInput = (t: MathTask): string =>
-    t.answerType === 'single_choice' ? t.expectedChoiceId! : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`;
+    t.answerType === 'single_choice' ? t.expectedChoiceId! : t.answerType === 'number' ? String(t.expected.n / t.expected.d) : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`;
 
   /** Aktive Mission mit beliebiger Aufgabenfolge (Testzustand; Folge wird nicht geprüft). */
   function activeWith(tasks: MathTask[]): MissionState {
@@ -438,7 +438,7 @@ describe('Hilfen und Musterlösung (P2.3.1-D)', () => {
   };
   const correct = (s: MissionState) => {
     const t = cur(s).task;
-    return t.answerType === 'single_choice' ? t.expectedChoiceId! : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`;
+    return t.answerType === 'single_choice' ? t.expectedChoiceId! : t.answerType === 'number' ? String(t.expected.n / t.expected.d) : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`;
   };
   const stats = (s: MissionState) => (s.status === 'idle' ? null : missionStatistics(s.mission));
 
@@ -509,7 +509,7 @@ describe('Aufgabenwechsel, Abschluss und Abbruch (P2.3.1-E)', () => {
   const answer = (s: MissionState) => {
     if (s.status !== 'active') throw new Error('aktiv');
     const t = s.mission.tasks[s.mission.currentIndex]!.task;
-    return submitAnswer(s, t.answerType === 'single_choice' ? t.expectedChoiceId! : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`).state;
+    return submitAnswer(s, t.answerType === 'single_choice' ? t.expectedChoiceId! : t.answerType === 'number' ? String(t.expected.n / t.expected.d) : t.expected.d === 1 ? String(t.expected.n) : `${t.expected.n}/${t.expected.d}`).state;
   };
   const skip = (s: MissionState) => skipTask(requestHelp(requestHelp(requestHelp(s))));
 

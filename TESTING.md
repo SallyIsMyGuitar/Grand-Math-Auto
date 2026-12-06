@@ -550,3 +550,6 @@ Umgebung wie P2.2.5.1 (Linux-Container, Node 22.23.5, Chromium 1243). Branch `vi
 | GitHub-CI | siehe PR #9 |
 
 Nicht ausgeführt: keine erneute Geometrie-, Algebra-, Architektur- oder Lehrplanprüfung (nicht Gegenstand des Auftrags); unabhängige Nachprüfung und fachliche Abnahme stehen aus.
+
+## Missionskern (P2.3.1)
+`tests/unit/missions.test.ts` (Definitionen, Zustand, Generierung inkl. 1.000 Missionsseeds je Definition, Antworten, Hilfen, Wechsel, Abschluss, Abbruch) und `tests/unit/missions-integration.test.ts` (vollständige Abläufe beider Auftraggeber mit echten Generatoren und Validierung, Serialisierbarkeit, Nicht-Mutation, fehlerhafte Generierung). Keine E2E-Tests, da noch keine Spielintegration besteht.

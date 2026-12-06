@@ -135,3 +135,20 @@ Alle Daten sind JSON-kompatibel; es gibt keine Speicherung (Neuladen verwirft di
 **P2.3.1-B:** `src/missions/generation.ts` – `generateMissionTasks(definition, missionSeed)` erzeugt die vollständige Aufgabenfolge (reine Funktion über `generateTask`, Missionsseed vom Aufrufer; Fehler als `MissionGenerationError`, nie eine Teilfolge). Die Folge erfüllt `checkTaskSequence` und damit `acceptMission`. Aufgaben werden ausschließlich in fester Reihenfolge bearbeitet (O17, entschieden). Entscheidungen T121–T123.
 
 **P2.3.1-C:** `src/missions/state.ts` – `submitAnswer(state, input)` verarbeitet eine Antwort auf die aktuelle offene Aufgabe (Validierung nur über `src/math/validation.ts`) und liefert neuen Zustand plus `ValidationResult`; `missionStatistics(mission)` leitet `MissionStatistics` aus den Bearbeitungszuständen ab. Beide sind reine Funktionen; kein automatischer Aufgabenwechsel. Entscheidungen T124–T126.
+
+**P2.3.1-D/E/F – Öffentliche Schnittstelle von `src/missions` (alle reinen Funktionen, JSON-kompatible Daten, kein Phaser/DOM):**
+- Daten: `missionDefinitions`, `getMissionDefinition(id)`, Typen `MissionDefinition`, `MissionState`, `ActiveMission`, `MissionTask`, `TaskProgress`, `HelpLevel`, `TaskResult`, `MissionStatistics`.
+- Erzeugung: `generateMissionTasks(definition, missionSeed)`, `MissionGenerationError`, `MAX_ATTEMPTS_PER_TASK`.
+- Zustand: `IDLE`, `checkTaskSequence`, `acceptMission`, `submitAnswer`, `requestHelp`, `skipTask`, `nextTask`, `completeMission`, `abandonMission`, `returnToWorld`, `missionStatistics`.
+
+| Übergang | Voraussetzung | Wirkung |
+|---|---|---|
+| `acceptMission` | `idle`; gültige Aufgabenfolge | → `active`, Index 0 |
+| `submitAnswer` | `active`, aktuelle Aufgabe offen, Hilfestufe < 3 | correct → `solved`; sonst Zähler (incorrect/needs_form) bzw. unverändert (invalid_input) |
+| `requestHelp` | `active`, aktuelle Aufgabe offen, Stufe < 3 | Stufe +1 |
+| `skipTask` | `active`, aktuelle Aufgabe offen, Stufe 3 | `skipped` |
+| `nextTask` | `active`, aktuelle Aufgabe `solved`/`skipped` | Index +1, nach der letzten Aufgabe → `completed` |
+| `abandonMission` | `active` | → `idle` (alles verworfen, keine Strafe) |
+| `returnToWorld` | `completed` | → `idle` |
+
+Unzulässige Aufrufe werfen einen Fehler und lassen den Zustand unverändert. Statistikregeln: Hilfestufe 3 und bearbeitet → mit Musterlösung; `solved` ohne Hilfe → selbstständig (Erstversuch ohne Fehlversuche und Formkorrekturen); `solved` mit Hilfe 1/2 → mit Hilfe; offene und ohne Musterlösung übersprungene Aufgaben zählen nirgends. Entscheidungen T127–T130.
