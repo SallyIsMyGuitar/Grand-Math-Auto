@@ -1,12 +1,22 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.2.1: Reviewkorrekturen K01–K08 (07.12.2026, 0.8.3-prototype unverändert)
+Review 6212182450 auf PR #13. Claude Sonnet 5.5, Claude Code Cloud-Sitzung, Denkaufwand Hoch. **Bereit zur unabhängigen Nachprüfung, nicht freigegeben.**
+- K01: Auswahlantworten nach Generator-ID und Variante statt Wortheuristik (T141(b)).
+- K02: Musterlösungen M06-ALG-03 und M06-PROP-01 mit gesetzten Formeln (T142).
+- K03: Zieleinheit bei Sachgleichungen als „Maßzahl in …“, Grundmenge getrennt (T143).
+- K04: Enter-Autorepeat zentral verworfen. K05: haftender Antwortbereich mit Rückmeldung. K06: Fokusziel im Abschluss. K07: Pfeiltasten ab fokussierter Option (T144).
+- K08: Prozentzeichen im TeX-Datenvertrag an der Quelle (`\text{\%}`), Renderer-Normalisierung entfernt (T141(a)).
+- Typografie: doppelte Maßstabsangabe (M05-GRO-04) und Minuszeichen im Klartext (M06-ALG-02).
+- Aufgabenparameter, Antworten, Fingerprints, Hinweise und Validierung unverändert (11.250 Aufgaben gegen d9201d5 verglichen). Abnahmebericht P2.2.5 (erzeugtes Artefakt) neu erzeugt.
+
 ## Unveröffentlicht – P2.3.2-A bis D: Aufgabenoverlay (07.12.2026, 0.8.3-prototype unverändert)
 Branch `feature/p2-3-task-overlay` (Ausgangscommit `e90fb15`). Claude Sonnet 5.5, Claude Code Cloud-Sitzung, Denkaufwand Mittel. **Implementiert, bereit für das unabhängige Review; nicht unabhängig freigegeben, nicht in das Spiel integriert.** Keine Versionsanhebung; einzige neue Abhängigkeit: KaTeX 0.19.1.
 - A: Overlay-Grundstruktur, Layout, KaTeX, Lebenszyklus, Testansicht (nur E2E-Build/Dev).
 - B: alle sechs Abbildungsarten (bestehender SVG-Renderer).
 - C: eigene Eingabetastatur, Antworttypen number/fraction/single_choice, physische Tastatur, Einheiten-/Maßstab-/Mengen-/Grundmengenanzeigen.
 - D: Rückmeldungen, Hilfekette, Sperre, „Weiter“, Abschlussübersicht, Abbruch mit Bestätigung; Tests für 25 Familien × 3 Stufen und beide Missionen.
-- Entscheidungen T134–T141 (Vorschläge).
+- Entscheidungen T134–T140 (bestätigt); T141 durch T141(a)/(b) ersetzt.
 
 ## Unveröffentlicht – P2.3.1.1: Reviewkorrekturen K01–K05 (06.12.2026, 0.8.3-prototype unverändert)
 Review 6211616228 auf PR #12. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zur unabhängigen Nachprüfung, nicht freigegeben.**

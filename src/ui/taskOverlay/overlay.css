@@ -557,7 +557,8 @@
   background: #fff;
 }
 
-.gma-ov-feedback[data-state='']:not(:empty) {
+.gma-ov-feedback[data-state=''],
+.gma-ov-feedback:empty {
   display: none;
 }
 

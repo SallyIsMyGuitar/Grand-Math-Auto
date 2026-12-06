@@ -57,6 +57,7 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 - P2.3.1-D/E/F (Hilfen, Wechsel/Abschluss/Abbruch, Integration): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. P2.3.1 ist implementiert und bereit für das unabhängige Review (GPT-6.2 Sol / Codex), nicht unabhängig freigegeben.
 
 - P2.3.2-A bis D (Aufgabenoverlay, Branch `feature/p2-3-task-overlay`): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung), Denkaufwand Mittel. P2.3.1 ist abgeschlossen und gemergt (PR #12). P2.3.2 ist implementiert und bereit für das unabhängige Review (GPT-6.2 Sol / Codex); nicht unabhängig freigegeben, nicht in das Spiel integriert.
+- P2.3.2.1 (Reviewkorrekturen K01–K08 nach Review 6212182450 auf PR #13): Claude Sonnet 5.5, Claude Code (Cloud-Sitzung), Denkaufwand Hoch. Implementiert, bereit für die unabhängige Nachprüfung; keine technische oder fachliche Freigabe; physischer iPad-Test steht aus.
 
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.

@@ -129,10 +129,10 @@ Belegt am Zeichenkatalog (Stand 12.07.2022, S. 3 „Prozent“) und an den Grund
 | Schreibweise | Verwendung | Beleg |
 |---|---|---|
 | `15 %` (Zahl, Leerzeichen, Prozentzeichen) | sichtbare Prozentangabe in Text, Beschriftung und Lösung | GI 6 S. 22 („19 %“, „3,6 %“) |
-| `\text{%}` in KaTeX | Prozentzeichen aufrecht wie eine Einheit, z. B. `15\ \text{%}` | Konvention dieses Pakets (analog `\text{kg}`) |
+| `\text{\%}` in KaTeX | Prozentzeichen aufrecht wie eine Einheit, z. B. `15\ \text{\%}`; das Prozentzeichen ist in TeX zu maskieren (`\%`), da ein rohes `%` einen Kommentar beginnt (P2.3.2.1, K08) | Konvention dieses Pakets (analog `\text{kg}`) |
 | GW, PW, p | Grundwert, Prozentwert, Prozentsatz (Prozentzahl) | GI 6 S. 22 (3.1) |
-| `100\ \text{%}\;\widehat{=}\;380` / `1\ \text{%}\;\widehat{=}\;3{,}8` / `15\ \text{%}\;\widehat{=}\;57` | Dreisatzschema der Prozentrechnung, Prozentwert links | GI 6 S. 23 |
-| `22{,}5\ \text{%}\;\widehat{=}\;117` … `100\ \text{%}\;\widehat{=}\;520` | Dreisatzschema der Grundwertberechnung | GI 6 S. 24 |
+| `100\ \text{\%}\;\widehat{=}\;380` / `1\ \text{\%}\;\widehat{=}\;3{,}8` / `15\ \text{\%}\;\widehat{=}\;57` | Dreisatzschema der Prozentrechnung, Prozentwert links | GI 6 S. 23 |
+| `22{,}5\ \text{\%}\;\widehat{=}\;117` … `100\ \text{\%}\;\widehat{=}\;520` | Dreisatzschema der Grundwertberechnung | GI 6 S. 24 |
 | `380\ \text{Schüler}\cdot 15 : 100 = 57\ \text{Schüler}` | exakte Gleichungskette, wenn der 1-%-Schritt nicht exakt darstellbar ist | Konvention dieses Projekts |
 | `p = 15` als Antwort | Antwortvertrag: Prozentzahlenwert bei vorgegebenem Prozentzeichen | Auftrag P2.2.5 Teil B; GI 6 S. 22 (p/100 = p %) |
 
