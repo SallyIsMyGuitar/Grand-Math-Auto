@@ -53,7 +53,7 @@ test.describe('Regulärer Produktions-Build', () => {
     const scripts = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map((x) => (x as HTMLScriptElement).src));
     for (const src of scripts) {
       const body = await (await request.get(src)).text();
-      for (const marker of ['__gmaOverlay', 'overlay-test', 'overlayTest', 'ov-generator', 'ov-form']) {
+      for (const marker of ['__gmaOverlay', 'overlay-test', 'overlayTest', 'ov-generator', 'ov-seed', 'ov-status']) {
         expect(body.includes(marker), `${src}: ${marker}`).toBe(false);
       }
     }
