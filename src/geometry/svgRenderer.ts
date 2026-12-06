@@ -13,10 +13,35 @@
 // - gesuchte Größen stehen nur mit Bezeichnung oder „?“ im Bild, nie mit Wert,
 // - Eckpunkte sind gegen den Uhrzeigersinn benannt (Vorgabe der Datenstruktur).
 
-import type { EbeneFigur, GeoMass, SchraegbildFigur, TaskFigure } from '../math/types';
+import type {
+  EbeneFigur,
+  GeoMass,
+  ProzentstreifenFigure,
+  SchraegbildFigur,
+  TaskFigure,
+  ZuordnungsgraphFigure,
+} from '../math/types';
 import type { Vec } from '../math/geometry';
 import { flaechenPunkte, schraegbildGeometrie } from '../math/geometry';
 import { maszzahlText } from '../math/units';
+import {
+  ZUORDNUNG_PLOT_BREITE,
+  ZUORDNUNG_PLOT_HOEHE,
+  ZUORDNUNG_SCHRIFT_TICK,
+  geradeDurch,
+  ursprungsHalbgeradeFaktor,
+  zuordnungTeilstriche,
+  zuordnungTextBreite,
+  zuordnungZahlText,
+} from '../math/zuordnung';
+import {
+  PROZENTSTREIFEN_BREITE,
+  PROZENTSTREIFEN_HOEHE,
+  PROZENTSTREIFEN_MINDESTABSTAND,
+  PROZENTSTREIFEN_SCHRIFT,
+  prozentstreifenBreiten,
+  prozentstreifenTextBreite,
+} from '../math/prozent';
 
 export const SCHRIFTGROESSE = 16;
 const TIEF = 11.5;
@@ -611,6 +636,363 @@ function renderSchraegbild(figur: SchraegbildFigur, id: string): RenderErgebnis 
 }
 
 // ---------------------------------------------------------------------------
+// Zuordnungsgraphen (P2.2.5)
+// ---------------------------------------------------------------------------
+//
+// Achsenkreuz mit mathematisch geteilten Achsen (jeder Teilstrich trägt seinen
+// echten Wert), Ursprung O, durchgezogene Achsen mit Pfeilspitze und
+// Hilfsgitter. Teilgraphen unterscheiden sich in Strichmuster UND Kennung
+// (A–D), nicht nur in der Farbe. Gesuchte Stellen werden mit einem
+// Fragezeichen und einer gestrichelten senkrechten Hilfslinie markiert; der
+// gesuchte y-Wert erscheint nirgends im Bild.
+
+const ZU_LINKS = 54;
+const ZU_OBEN = 26;
+const ZU_RECHTS = 30;
+const ZU_UNTEN = 46;
+const ZU_TICK_SCHRIFT = ZUORDNUNG_SCHRIFT_TICK;
+const ZU_ACHSEN_SCHRIFT = 14;
+const ZU_STRICHMUSTER = ['', '8 4', '2 3', '10 3 2 3'];
+
+interface ZuText {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly anker: 'start' | 'middle' | 'end';
+  readonly groesse: number;
+  readonly art: Beschriftung['art'];
+}
+
+function zuTextSvg(t: ZuText): string {
+  return `<text x="${f(t.x)}" y="${f(t.y)}" text-anchor="${t.anker}" dominant-baseline="central" font-size="${t.groesse}" fill="${FARBEN.text}" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${esc(t.text)}</text>`;
+}
+
+function zuTextBox(t: ZuText): Box {
+  const w = zuordnungTextBreite(t.text, t.groesse);
+  const h = t.groesse * 1.2;
+  const links = t.anker === 'start' ? t.x : t.anker === 'end' ? t.x - w : t.x - w / 2;
+  return { x0: links, x1: links + w, y0: t.y - h / 2, y1: t.y + h / 2 };
+}
+
+function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): RenderErgebnis {
+  const ux = ZU_LINKS;
+  const uy = ZU_OBEN + ZUORDNUNG_PLOT_HOEHE;
+  const breite = ZU_LINKS + ZUORDNUNG_PLOT_BREITE + ZU_RECHTS;
+  const hoehe = ZU_OBEN + ZUORDNUNG_PLOT_HOEHE + ZU_UNTEN;
+  const sx = (wert: number): number => ux + (wert / figur.xAchse.max) * ZUORDNUNG_PLOT_BREITE;
+  const sy = (wert: number): number => uy - (wert / figur.yAchse.max) * ZUORDNUNG_PLOT_HOEHE;
+  const texte: ZuText[] = [];
+  const inhalt: string[] = [];
+  const belegt: Box[] = [];
+
+  if (figur.gitter) {
+    for (const wert of zuordnungTeilstriche(figur.xAchse).slice(1)) {
+      inhalt.push(`<path d="M${f(sx(wert))} ${f(uy)}L${f(sx(wert))} ${f(sy(figur.yAchse.max))}" fill="none" stroke="${FARBEN.raster}" stroke-width="1" data-art="gitter"/>`);
+    }
+    for (const wert of zuordnungTeilstriche(figur.yAchse).slice(1)) {
+      inhalt.push(`<path d="M${f(ux)} ${f(sy(wert))}L${f(sx(figur.xAchse.max))} ${f(sy(wert))}" fill="none" stroke="${FARBEN.raster}" stroke-width="1" data-art="gitter"/>`);
+    }
+  }
+
+  const pfeil = (a: Vec, b: Vec): string => {
+    const d = norm([b[0] - a[0], b[1] - a[1]]);
+    const n: Vec = [-d[1], d[0]];
+    const spitze: Vec = [b[0], b[1]];
+    const links: Vec = [b[0] - d[0] * 7 + n[0] * 3.4, b[1] - d[1] * 7 + n[1] * 3.4];
+    const rechts: Vec = [b[0] - d[0] * 7 - n[0] * 3.4, b[1] - d[1] * 7 - n[1] * 3.4];
+    return `<path d="M${f(spitze[0])} ${f(spitze[1])}L${f(links[0])} ${f(links[1])}L${f(rechts[0])} ${f(rechts[1])}Z" fill="${FARBEN.linie}" data-art="achse-pfeil"/>`;
+  };
+
+  const xEnde: Vec = [sx(figur.xAchse.max) + 9, uy];
+  const yEnde: Vec = [ux, sy(figur.yAchse.max) - 9];
+  inhalt.push(
+    `<path d="M${f(ux)} ${f(uy)}L${f(xEnde[0])} ${f(xEnde[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="1.8" stroke-linecap="round" data-art="x-achse"/>`,
+    pfeil([ux, uy], xEnde),
+    `<path d="M${f(ux)} ${f(uy)}L${f(yEnde[0])} ${f(yEnde[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="1.8" stroke-linecap="round" data-art="y-achse"/>`,
+    pfeil([ux, uy], yEnde),
+  );
+
+  const achsenText = (achse: { bezeichnung: string; einheit: string | null }): string =>
+    achse.einheit === null ? achse.bezeichnung : `${achse.bezeichnung} in ${achse.einheit}`;
+
+  for (const wert of zuordnungTeilstriche(figur.xAchse)) {
+    const x = sx(wert);
+    inhalt.push(`<path d="M${f(x)} ${f(uy)}L${f(x)} ${f(uy + 4)}" fill="none" stroke="${FARBEN.linie}" stroke-width="1.4" data-art="x-teilstrich"/>`);
+    if (wert > 0) {
+      const t: ZuText = { text: zuordnungZahlText(wert), x, y: uy + 14, anker: 'middle', groesse: ZU_TICK_SCHRIFT, art: 'mass' };
+      texte.push(t);
+      inhalt.push(zuTextSvg(t));
+    }
+  }
+  for (const wert of zuordnungTeilstriche(figur.yAchse)) {
+    const y = sy(wert);
+    inhalt.push(`<path d="M${f(ux)} ${f(y)}L${f(ux - 4)} ${f(y)}" fill="none" stroke="${FARBEN.linie}" stroke-width="1.4" data-art="y-teilstrich"/>`);
+    if (wert > 0) {
+      const t: ZuText = { text: zuordnungZahlText(wert), x: ux - 7, y, anker: 'end', groesse: ZU_TICK_SCHRIFT, art: 'mass' };
+      texte.push(t);
+      inhalt.push(zuTextSvg(t));
+    }
+  }
+
+  const ursprungText: ZuText = { text: 'O', x: ux - 9, y: uy + 13, anker: 'end', groesse: ZU_ACHSEN_SCHRIFT, art: 'mass' };
+  const xLabel: ZuText = { text: achsenText(figur.xAchse), x: ux + ZUORDNUNG_PLOT_BREITE / 2, y: uy + 34, anker: 'middle', groesse: ZU_ACHSEN_SCHRIFT, art: 'mass' };
+  const yLabel: ZuText = { text: achsenText(figur.yAchse), x: ux + 4, y: 11, anker: 'start', groesse: ZU_ACHSEN_SCHRIFT, art: 'mass' };
+  for (const t of [ursprungText, xLabel, yLabel]) {
+    texte.push(t);
+    inhalt.push(zuTextSvg(t));
+    belegt.push(zuTextBox(t));
+  }
+
+  const frei = (box: Box): boolean => !belegt.some((b) => schneiden(b, box));
+  const platzieren = (t: ZuText, versuche: readonly Vec[]): void => {
+    let gewaehlt: ZuText = t;
+    for (const [dx, dy] of versuche) {
+      const kandidat: ZuText = { ...t, x: t.x + dx, y: t.y + dy };
+      if (frei(zuTextBox(kandidat))) {
+        gewaehlt = kandidat;
+        break;
+      }
+    }
+    texte.push(gewaehlt);
+    inhalt.push(zuTextSvg(gewaehlt));
+    belegt.push(zuTextBox(gewaehlt));
+  };
+  const PUNKT_VERSATZ: readonly Vec[] = [[8, -9], [9, 9], [-8, -9], [-9, 9], [10, 0], [-10, 0], [0, -11], [0, 11], [14, -14]];
+  const KENNUNG_VERSATZ: readonly Vec[] = [[10, -10], [10, 12], [-10, -10], [-10, 12], [16, 0], [-16, 0]];
+  const GESUCHT_VERSATZ: readonly Vec[] = [[0, -12], [12, -12], [-12, -12], [0, -18]];
+
+  figur.graphen.forEach((graph, index) => {
+    const strich = ZU_STRICHMUSTER[index % ZU_STRICHMUSTER.length] as string;
+    const strichAttr = strich === '' ? '' : ` stroke-dasharray="${strich}"`;
+    const sichtbar = graph.punkte.filter((punkt) => !punkt.gesucht);
+    const gesucht = graph.punkte.find((punkt) => punkt.gesucht) ?? null;
+    let ende: Vec | null = null;
+
+    if (graph.verbindung === 'ursprungshalbgerade') {
+      const k = ursprungsHalbgeradeFaktor(graph);
+      if (k !== null) {
+        const xEndeWert = Math.min(figur.xAchse.max, figur.yAchse.max / k);
+        ende = [sx(xEndeWert), sy(k * xEndeWert)];
+        inhalt.push(
+          `<path d="M${f(sx(0))} ${f(sy(0))}L${f(ende[0])} ${f(ende[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="graphlinie" data-kennung="${esc(graph.kennung ?? '')}"/>`,
+        );
+      }
+    } else if (graph.verbindung === 'gerade') {
+      const g = geradeDurch(sichtbar);
+      if (g !== null) {
+        const xStart = g.achsenabschnitt >= 0 ? 0 : Math.max(0, -g.achsenabschnitt / g.steigung);
+        const xEndeWert =
+          g.steigung > 0 ? Math.min(figur.xAchse.max, Math.max(xStart, (figur.yAchse.max - g.achsenabschnitt) / g.steigung)) : figur.xAchse.max;
+        const a: Vec = [sx(xStart), sy(g.achsenabschnitt + g.steigung * xStart)];
+        const b: Vec = [sx(xEndeWert), sy(g.achsenabschnitt + g.steigung * xEndeWert)];
+        ende = b;
+        inhalt.push(
+          `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="graphlinie" data-kennung="${esc(graph.kennung ?? '')}"/>`,
+        );
+      }
+    }
+
+    for (const punkt of sichtbar) {
+      const px = sx(punkt.x);
+      const py = sy(punkt.y);
+      inhalt.push(`<circle cx="${f(px)}" cy="${f(py)}" r="3.2" fill="${FARBEN.linie}" data-art="zuordnungspunkt"/>`);
+      ende = [px, py];
+      if (punkt.kennzeichen !== null) {
+        platzieren({ text: punkt.kennzeichen, x: px, y: py, anker: 'middle', groesse: 13, art: 'punkt' }, PUNKT_VERSATZ);
+      }
+    }
+
+    if (gesucht !== null) {
+      const px = sx(gesucht.x);
+      // Stetige Halbgerade: Die Hilfslinie reicht bis zur Linie, der y-Wert wird an der Linie abgelesen.
+      // Diskrete Stützpunkte (Verbindung „keine“): Der gesuchte Stützpunkt wird gezeichnet und die
+      // Hilfslinie reicht bis zu ihm; sein y-Wert ist nur über die Achsenbeschriftung ablesbar (kein Zahlenwert im Bild).
+      const diskret = graph.verbindung === 'keine';
+      const yOben = diskret || graph.verbindung === 'ursprungshalbgerade' ? sy(gesucht.y) : uy - 10;
+      if (diskret) {
+        inhalt.push(`<circle cx="${f(px)}" cy="${f(sy(gesucht.y))}" r="3.2" fill="${FARBEN.linie}" data-art="zuordnungspunkt"/>`);
+      }
+      inhalt.push(
+        `<path d="M${f(px)} ${f(uy)}L${f(px)} ${f(yOben)}" fill="none" stroke="${FARBEN.hilfslinie}" stroke-width="1.4" stroke-dasharray="4 4" data-art="gesucht-hilfslinie"/>`,
+      );
+      platzieren({ text: '?', x: px, y: uy, anker: 'middle', groesse: 15, art: 'punkt' }, GESUCHT_VERSATZ);
+    }
+
+    if (graph.kennung !== null && ende !== null) {
+      platzieren({ text: graph.kennung, x: ende[0], y: ende[1], anker: 'middle', groesse: 15, art: 'punkt' }, KENNUNG_VERSATZ);
+    }
+  });
+
+  const titel = 'Zuordnungsgraph';
+  const achsen = `${achsenText(figur.xAchse)} (waagerecht, 0 bis ${zuordnungZahlText(figur.xAchse.max)}) und ${achsenText(figur.yAchse)} (senkrecht, 0 bis ${zuordnungZahlText(figur.yAchse.max)})`;
+  const teile: string[] = [`Achsen: ${achsen}`, 'der Ursprung ist mit O bezeichnet'];
+  // Neutrale Beschreibung der gezeichneten Merkmale (Linie ja/nein, markierte Punkte mit Koordinaten);
+  // keine Einordnung als Ursprungshalbgerade o. Ä. – die Beschreibung darf die Lösung nicht verraten.
+  for (const graph of figur.graphen) {
+    const name = graph.kennung === null ? 'Graph' : `Graph ${graph.kennung}`;
+    const markiert = graph.punkte
+      .filter((punkt) => !punkt.gesucht)
+      .map((punkt) => `(${zuordnungZahlText(punkt.x)}|${zuordnungZahlText(punkt.y)})`)
+      .join(', ');
+    const linie = graph.verbindung === 'keine' ? 'einzelne, nicht verbundene Punkte' : 'durchgehende Linie mit den markierten Punkten';
+    teile.push(`${name}: ${linie} ${markiert}`);
+  }
+  for (const graph of figur.graphen) {
+    for (const punkt of graph.punkte.filter((eintrag) => eintrag.gesucht)) {
+      const diskret = figur.graphen.some((graph) => graph.verbindung === 'keine' && graph.punkte.includes(punkt));
+      teile.push(
+        diskret
+          ? `An der gesuchten Stelle bei x = ${zuordnungZahlText(punkt.x)} ist ein Punkt gezeichnet und mit einem Fragezeichen markiert; sein y-Wert ist an der y-Achse abzulesen und nicht angegeben`
+          : `Die gesuchte Stelle bei x = ${zuordnungZahlText(punkt.x)} ist mit einem Fragezeichen markiert, ihr y-Wert ist nicht angegeben`,
+      );
+    }
+  }
+  const beschreibung = `${titel}. ${teile.join('. ')}.`;
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(breite)} ${f(hoehe)}" width="${f(breite)}" height="${f(hoehe)}" role="img" aria-labelledby="${id}-titel ${id}-beschr" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" style="max-width:100%;height:auto">` +
+    `<title id="${id}-titel">${esc(titel)}</title><desc id="${id}-beschr">${esc(beschreibung)}</desc>` +
+    inhalt.join('') +
+    '</svg>';
+  return {
+    svg,
+    titel,
+    beschreibung,
+    viewBox: [0, 0, Math.round(breite * 100) / 100, Math.round(hoehe * 100) / 100],
+    beschriftungen: texte.map((t) => ({ art: t.art, text: t.text, ...zuTextBox(t) })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Prozentstreifen (P2.2.5 Teil B)
+// ---------------------------------------------------------------------------
+//
+// Der Gesamtstreifen entspricht 100 %. Maßstäblich sind die Abschnittsbreiten
+// proportional zum Anteil; schematisch sind alle Abschnitte gleich breit und der
+// Streifen wird ausdrücklich als „nicht maßstäblich“ gekennzeichnet. Die
+// Beschriftung steht unter dem Streifen und wird zeilenweise so versetzt, dass
+// sie weder abgeschnitten wird noch sich überlappt. Gesuchte Größen tragen ein
+// Fragezeichen; der gesuchte Wert erscheint nirgends im Bild.
+
+const PS_SCHRIFT = PROZENTSTREIFEN_SCHRIFT;
+const PS_ZEILE = 17;
+const PS_ERSTE_ZEILE = PROZENTSTREIFEN_HOEHE + 16;
+const PS_MAX_ZEILE = 3;
+
+function renderProzentstreifen(figur: ProzentstreifenFigure, id: string): RenderErgebnis {
+  const breite = PROZENTSTREIFEN_BREITE;
+  const hoehe = PROZENTSTREIFEN_HOEHE;
+  const breiten = prozentstreifenBreiten(figur);
+  const inhalt: string[] = [];
+  const texte: ZuText[] = [];
+  const belegt: Box[] = [];
+  const kanten: number[] = [];
+
+  let x = 0;
+  figur.abschnitte.forEach((abschnitt, index) => {
+    const abschnittBreite = breiten[index] ?? 0;
+    kanten.push(x);
+    const farbe = abschnitt.gesucht
+      ? FARBEN.aussparung
+      : (FARBEN.teilFarben[index % FARBEN.teilFarben.length] as string);
+    const strich = abschnitt.gesucht ? ' stroke-dasharray="6 3"' : '';
+    inhalt.push(
+      `<rect x="${f(x)}" y="0" width="${f(abschnittBreite)}" height="${f(hoehe)}" fill="${farbe}" stroke="${FARBEN.linie}" stroke-width="2"${strich} data-art="abschnitt"/>`,
+    );
+    x += abschnittBreite;
+  });
+  inhalt.push(
+    `<rect x="0" y="0" width="${f(breite)}" height="${f(hoehe)}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.6" data-art="prozentstreifen-rahmen"/>`,
+  );
+
+  const zeileY = (reihe: number): number => PS_ERSTE_ZEILE + reihe * PS_ZEILE;
+  const textBei = (text: string, mitte: number, y: number): ZuText => {
+    const textBreite = prozentstreifenTextBreite(text, PS_SCHRIFT);
+    const xMitte = textBreite >= breite ? breite / 2 : Math.min(Math.max(mitte, textBreite / 2), breite - textBreite / 2);
+    return { text, x: xMitte, y, anker: 'middle', groesse: PS_SCHRIFT, art: 'flaeche' };
+  };
+  const kollidiert = (box: Box): boolean =>
+    belegt.some(
+      (a) =>
+        box.x0 < a.x1 + PROZENTSTREIFEN_MINDESTABSTAND &&
+        a.x0 < box.x1 + PROZENTSTREIFEN_MINDESTABSTAND &&
+        box.y0 < a.y1 &&
+        a.y0 < box.y1,
+    );
+  const setze = (text: string, mitte: number, reihe: number): number => {
+    let gewaehlt = reihe;
+    let t = textBei(text, mitte, zeileY(gewaehlt));
+    while (kollidiert(zuTextBox(t)) && gewaehlt < PS_MAX_ZEILE) {
+      gewaehlt += 1;
+      t = textBei(text, mitte, zeileY(gewaehlt));
+    }
+    texte.push(t);
+    inhalt.push(zuTextSvg(t));
+    belegt.push(zuTextBox(t));
+    return gewaehlt;
+  };
+
+  let letzteZeile = 0;
+  figur.abschnitte.forEach((abschnitt, index) => {
+    const mitte = (kanten[index] ?? 0) + (breiten[index] ?? 0) / 2;
+    letzteZeile = Math.max(letzteZeile, setze(abschnitt.beschriftung, mitte, 0));
+  });
+  setze(figur.gesamtBeschriftung, breite / 2, letzteZeile + 1);
+
+  const schematisch = figur.darstellung === 'schematisch';
+  if (schematisch) {
+    const hinweis: ZuText = {
+      text: 'schematisch (nicht maßstäblich)',
+      x: breite / 2,
+      y: -10,
+      anker: 'middle',
+      groesse: PS_SCHRIFT,
+      art: 'flaeche',
+    };
+    texte.push(hinweis);
+    inhalt.push(zuTextSvg(hinweis));
+  }
+
+  const gesucht = figur.abschnitte.filter((abschnitt) => abschnitt.gesucht).length;
+  const teile: string[] = [
+    `Prozentstreifen: Der Gesamtstreifen entspricht 100 % und ist in ${figur.abschnitte.length} ${figur.abschnitte.length === 1 ? 'Abschnitt' : 'Abschnitte'} geteilt`,
+  ];
+  figur.abschnitte.forEach((abschnitt, index) => {
+    teile.push(`Abschnitt ${index + 1} ist mit „${abschnitt.beschriftung}“ beschriftet`);
+  });
+  teile.push(`Der Gesamtstreifen ist mit „${figur.gesamtBeschriftung}“ beschriftet`);
+  if (schematisch) {
+    teile.push('Die Abschnitte sind gleich breit gezeichnet, die Darstellung ist nicht maßstäblich');
+  } else {
+    teile.push('Die Breiten der Abschnitte sind proportional zu den Anteilen');
+  }
+  if (gesucht > 0) {
+    teile.push(
+      'Der gesuchte Abschnitt ist mit einem Fragezeichen markiert, sein Wert ist nicht angegeben',
+    );
+  } else {
+    teile.push('Die gesuchte Größe ist in der Gesamtbeschriftung mit einem Fragezeichen markiert');
+  }
+  const beschreibung = `${teile.join('. ')}.`;
+
+  const y0 = schematisch ? -24 : -6;
+  const y1 = zeileY(letzteZeile + 1) + 12;
+  const titel = 'Prozentstreifen';
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${f(y0)} ${f(breite)} ${f(y1 - y0)}" width="${f(breite)}" height="${f(y1 - y0)}" role="img" aria-labelledby="${id}-titel ${id}-beschr" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" style="max-width:100%;height:auto">` +
+    `<title id="${id}-titel">${esc(titel)}</title><desc id="${id}-beschr">${esc(beschreibung)}</desc>` +
+    inhalt.join('') +
+    '</svg>';
+  return {
+    svg,
+    titel,
+    beschreibung,
+    viewBox: [0, y0, breite, Math.round((y1 - y0) * 100) / 100],
+    beschriftungen: texte.map((t) => ({ art: t.art, text: t.text, ...zuTextBox(t) })),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Gemeinsamer Abschluss
 // ---------------------------------------------------------------------------
 
@@ -642,8 +1024,9 @@ function fertig(
 }
 
 /**
- * Zeichnet eine ebene Figur oder ein Schrägbild als SVG-Zeichenkette.
- * Teilflächen-Raster und Tabellen (ältere Figurenarten) gehören nicht zu diesem Renderer.
+ * Zeichnet eine ebene Figur, ein Schrägbild, einen Zuordnungsgraphen oder einen
+ * Prozentstreifen als SVG-Zeichenkette. Teilflächen-Raster und Tabellen
+ * (ältere Figurenarten) gehören nicht zu diesem Renderer.
  */
 export function renderFigure(figur: TaskFigure, optionen: RenderOptionen = {}): RenderErgebnis | null {
   const id = (optionen.id ?? 'fig').replace(/[^A-Za-z0-9_-]/g, '-');
@@ -652,6 +1035,12 @@ export function renderFigure(figur: TaskFigure, optionen: RenderOptionen = {}): 
   }
   if (figur.kind === 'schraegbild') {
     return renderSchraegbild(figur, id);
+  }
+  if (figur.kind === 'zuordnungsgraph') {
+    return renderZuordnungsgraph(figur, id);
+  }
+  if (figur.kind === 'prozentstreifen') {
+    return renderProzentstreifen(figur, id);
   }
   return null;
 }

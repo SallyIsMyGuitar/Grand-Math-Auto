@@ -440,7 +440,7 @@ Neu: `tests/unit/math-generators-alg-b.test.ts` (10 Tests); `tests/unit/algRefer
 | Gegenproben Teil B | 5: Division durch null (Referenz wirft; a = 0 ausgeschlossen), Lösung außerhalb der Grundmenge (2x = 5 über ℤ/ℚ/ℕ-Mitgliedschaft), fälschlich leere Lösungsmenge (mutierte Grundmenge/loesungsmenge wird gemeldet), falsche Umkehroperation (| − 5, | + 7, | : 4 statt | : 2), fehlerhafte Äquivalenzumformung/falsche Probe (Kettenprüung) |
 | Abnahmebeispiele | `docs/abnahme/P2.2.4-terme-gleichungen.md` um drei reguläre Gleichungsaufgaben (Stufen 1–3) und Spezialbeispiele (Grundmengenprüfung, leere Lösungsmenge inkl. null über ℕ, Bruchlösung, Dezimallösung mit negativem Koeffizienten, Zahlrätsel rückwärts, Sachaufgabe) ergänzt |
 
-**Nicht ausgeführt bzw. offen:** keine zusätzliche flächendeckende Stichprobe und keine lokale vollständige Wiederholung der Spiel-Browser-Tests (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6, des Zeichenkatalogs und der ISB-Übersicht Gleichungen nicht heruntergeladen. P2.2.4 ist bis dahin nicht freigegeben.
+**Nicht ausgeführt bzw. offen:** keine zusätzliche flächendeckende Stichprobe und keine lokale vollständige Wiederholung der Spiel-Browser-Tests (Spielcode unverändert); keine unabhängige Prüfung (Codex) und keine fachliche Abnahme; PDFs der Grundlegenden Inhalte 6, des Zeichenkatalogs und der ISB-Übersicht Gleichungen nicht heruntergeladen. P2.2.4 war bis dahin nicht freigegeben (historischer Stand; inzwischen abgeschlossen, freigegeben, gemergt und deployed).
 
 ## P2.2.4.2 – Algebra-Restkorrekturen (05.12.2026, 0.7.2-prototype)
 | Prüfung | Ergebnis |
@@ -454,3 +454,76 @@ Neu: `tests/unit/math-generators-alg-b.test.ts` (10 Tests); `tests/unit/algRefer
 
 ## P2.2.4.3 – Letzte Restkorrekturen (0.7.3-prototype)
 `npm run check`: 545/545 Unit-Tests; bestehende 66 000 Generatorprüfungen bestanden; `npm audit` 0, `git diff --check` sauber. Rangverteilung nicht leerer Grundmengenaufgaben (4 000 Seeds, Ablenker aus G kleiner / größer / Randfall nur oberhalb): ℕ 65 / 77 / 16, ℤ 82 / 85 / 0. Gegenproben: alter Fass-Lösungsweg und ausschließliche Auswahl x + 1 werden abgelehnt. Nicht ausgeführt: Spiel-E2E lokal, Geometrie-/Lehrplanprüfung.
+
+## Phase 2 – P2.2.5 Teil A: Direkte Proportionalität (06.12.2026)
+Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2. Branch `vibe/p2-2-5-proportionalitaet-25f40c`, Version 0.7.3-prototype (keine Versionsanhebung in Teil A).
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Installation aus Lockfile | `npm ci` | 46 Pakete, 0 Schwachstellen |
+| Typprüfung | `npm run typecheck` | bestanden |
+| Unit-Tests | `npm test` | 575 Tests in 22 Dateien bestanden (545 vorher + 30 neue) |
+| Produktions-Build inkl. Build-Trennung | `npm run build` | bestanden; `dist` enthält keine Testschnittstelle |
+| Gesamtprüfung | `npm run check` | bestanden |
+| Abhängigkeiten | `npm audit` | 0 Schwachstellen |
+| Whitespace-/Konfliktprüfung | `git diff --check` | keine Befunde |
+
+**Neue Generatorprüfungen (6000 Instanzen):** `tests/unit/math-generators-prop.test.ts` prüft 2 Familien × 3 Stufen × 1000 Seeds. Je Instanz: Determinismus (Fingerprint, Text, Parameter, Erwartungswert), verlustfreier JSON-Rundlauf, Unabhängigkeit des Fingerprints vom Seed, tatsächliches Auftreten aller vorgesehenen Varianten, Mindestvielfalt (≥ 300 verschiedene Fingerprints je Familie und Stufe, ≥ 40 je Variante) und die vollständige Prüfung aus `tests/unit/propChecks.ts`. Zusammen mit den früheren Paketen sind es **72 000 Generatorinstanzen**; Teil B ergänzt auf 75 000.
+
+**Unabhängige Referenz (`tests/unit/propReference.ts`, `tests/unit/propChecks.ts`):** eigene BigInt-Arithmetik und eigene Auswertung der sichtbaren Inhalte – Quotienten aus den Tabellenzellen der Abbildung, Proportionalitätsfaktor aus den Graphpunkten, Auflösen der angezeigten Verhältnisgleichung nach x, Klassifikation jeder Antwortmöglichkeit (Zuordnungsvorschrift über f(0)/f(1)/f(2), Tabellenprüfung über die Quotienten, Gegenbeispiel über die beiden Wertepaare, Graphauswahl über die Ursprungshalbgerade der Abbildung, fehlerhafte Zeile über die Mehrheit der Quotienten). Zusätzlich: alle Lösungsformeln als Gleichheits- bzw. Entspricht-Ketten, Antwortsatz mit Wert und Einheit, Centgenauigkeit der Geldbeträge, Eingeb- und Bewertbarkeit über den öffentlichen Validator, Abbildungsvertrag und – für jede Graphaufgabe – die Beschriftungsgeometrie (alle Labels im viewBox, keine Überlappung).
+
+**Gezielte Gegenproben (`tests/unit/prop-review-regression.test.ts`, 20 Tests, davon 11 Gegenproben):** falscher Quotient in der Tabelle, Division durch null (x = 0), Gerade mit falschem Ursprung, fehlerhafte Graphkoordinaten, vertauschte Verhältnisse in der Antwortauswahl, doppelt richtige Antwortmöglichkeit, falsche Einheitenumrechnung (g statt kg), um Faktor 100 verfälschter Antwortwert, im Aufgabentext verratene Lösung, verfälschte Tabelle, verfälschte Zuordnungsvorschrift. Jede Gegenprobe verändert sichtbaren Aufgabeninhalt bzw. den Antwortvertrag und weist nach, dass die Prüfung den Fehler meldet. Zusätzlich: Teilstriche tragen echte Werte, Ursprungshalbgerade wird nur bei k > 0 durch den Ursprung erkannt, der Abbildungsvertrag lehnt falsche Achsen/Geraden/Punkte/doppelte Kennungen ab, der Renderer zeichnet alle Kennungen und den Ursprung ohne Überlappung, und 15 Fingerprints aus P2.2.1–P2.2.4 sind unverändert (zusätzlich 330 Stichproben gegen den Stand von `main` verglichen).
+
+**Nicht ausgeführt (historischer Stand; O15 inzwischen abgeschlossen, siehe DECISIONS.md):** Browser-Sichtprüfung der Graphen (Chromium startet in dieser Umgebung nicht: `libglib-2.0.so.0` fehlt, `playwright install-deps` benötigt Root-Rechte). Die Vorschauseite und das Prüfskript liegen bereit; die geometrische Beschriftungsprüfung erfolgt ersatzweise rechnerisch für alle Instanzen. Keine Spiel-E2E-Tests (unverändert nicht betroffen), keine erneute Prüfung der Geometrie und Algebra.
+
+## Phase 2 – P2.2.5 Teil B: Prozentrechnung (07.12.2026)
+Umgebung: Linux-Container, Node 22.23.5, npm 10.9.9, TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2. Branch `vibe/p2-2-5-proportionalitaet-25f40c`, Version **0.8.0-prototype**. Chromium nicht lauffähig (siehe unten, O16).
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Typprüfung | `npm run typecheck` | ohne Befund |
+| Unit-Tests | `npm test` | **594 Tests in 23 Dateien bestanden** (Teil A: 575; +19: 5 `math-generators-prop03.test.ts`, 12 `prop-review-regression.test.ts`, 2 `prop-report.test.ts`) |
+| Build | `npm run build` | erfolgreich; `verify-prod-build` bestätigt, dass `dist` keine Testschnittstelle enthält (Build-Trennung unverändert) |
+| Sicherheitsprüfung | `npm audit` | 0 Schwachstellen |
+| Whitespace/Patches | `git diff --check` | ohne Befund |
+| Gesamtprüfung | `npm run check` | Typprüfung, Tests und Build erfolgreich |
+
+**Neue Generatorprüfungen (3000 Instanzen):** `tests/unit/math-generators-prop03.test.ts` prüft M06-PROP-03 × 3 Stufen × 1000 Seeds; zusammen mit den früheren Paketen **75 000 Generatorinstanzen**. Je Instanz: Determinismus (Fingerprint, Text, Parameter, Erwartungswert), verlustfreier JSON-Rundlauf, Unabhängigkeit des Fingerprints vom Seed, tatsächliches Auftreten aller zwölf Varianten, Mindestvielfalt (≥ 300 verschiedene Fingerprints je Stufe, ≥ 40 je Variante) und die vollständige Prüfung aus `tests/unit/propChecks.ts`:
+- Nachrechnung **aus dem Aufgabentext** (bzw. bei `prozentstreifen-ablesen` ausschließlich aus dem Streifen): Grundwert, Prozentwert und Prozentsatz werden aus den sichtbaren Angaben gelesen und exakt (BigInt-Brüche) nachgerechnet;
+- Antwortvertrag: Prozentzahlenwert ganzzahlig mit `requiredForm = 'integer'`, diskrete Anzahlen ganzzahlig, Geldbeträge centgenau, Antwortsatz enthält den formatierten Wert, öffentlicher Validator akzeptiert die exakte Eingabe;
+- Prozentnotation: kein Prozentzeichen ohne Leerzeichen in Text, Hinweisen und Lösungen;
+- Prozentstreifen: Datenvertrag (`pruefeProzentstreifenFigur`), gezeichnete Abschnittsbreiten proportional zu den sichtbaren Prozentangaben, alle Beschriftungen im viewBox, keine Überlappung, kein Skript im SVG, Lösung nicht in Abbildung oder Aufgabentext;
+- Lösungsformeln als Entspricht- bzw. Gleichheitsketten (`dreisatzPair`, `checkQuantityChain`, `checkSolutionFormula`), Antwortoptionen in ihrer mathematischen Bedeutung.
+
+**Gezielte Gegenproben und Regressionen (12, `prop-review-regression.test.ts`):** vertauschter Grundwert/Prozentwert im Text, Faktor 100 vergessen, Prozentwert als Prozentzahl ausgegeben (`expected = p/100`), falsche Bezugsgröße beim Preisnachlass (neuer statt alter Preis), Division durch null (Grundwert 0), nicht ganzzahlige Personenzahl, widersprüchliche Prozentstreifenbeschriftung (99 % bei Anteil 20 %), durch die Abbildung verratene Lösung, maßstäblicher Streifen mit gesuchtem Prozentsatz, unvollständige Streifenfläche und maßstäbliche Fläche ohne Prozentangabe (Datenvertrag), Überlappung/Überstand der Beschriftung sowie Kennzeichnung der schematischen Darstellung mit gleich breiten Abschnitten. Jede Gegenprobe verändert genau einen sichtbaren Inhalt und weist nach, dass die unabhängige Prüfung den Fehler erkennt.
+
+**Unveränderte bisherige Fingerprints:** Der Abnahmebericht `docs/abnahme/P2.2.5-proportionalitaet.md` wird bei jedem Testlauf aus dem Code neu erzeugt und byteweise mit der eingecheckten Fassung verglichen; die Teil-A-Abschnitte (sechs reguläre und acht Spezialbeispiele mit Seed und Fingerprint) sind unverändert. Die Graphvorschau ändert sich nur in der Versionsangabe.
+
+**Abnahmebeispiele Teil B:** `docs/abnahme/P2.2.5-proportionalitaet.md` enthält jetzt zusätzlich drei reguläre Beispielaufgaben (Stufen 1–3) und acht Spezialbeispiele (schematischer Streifen, Ablesen am Streifen, gesuchter Gesamtstreifen als Grundwert, Größen benennen, Preisnachlass als Prozentsatz, Preissteigerung mit zweitem Schritt, Füllstand mit Hektoliter-Umrechnung, Sportstatistik mit gesuchter Anzahl der Würfe), alle mit Seed und Fingerprint.
+
+**Sichtprüfung im Browser:** `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html` (fünf Fälle, aus dem Code erzeugt) und `scripts/prozentstreifen-visual-check.mjs` liegen bereit. Der Lauf in Chromium war in dieser Umgebung **nicht möglich**: `chromium` und `chrome-headless-shell` brechen mit `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file` ab (Exit 127), `playwright install-deps` benötigt Root-Rechte. Ersatzweise prüft die Testsuite die Beschriftungsgeometrie rechnerisch für jede der Streifeninstanzen (Lage im viewBox, Überlappung, Schriftgröße 13 px, Proportionstreue der Breiten). Offener Punkt **O16** in DECISIONS.md (historischer Stand; die Sichtprüfung wurde inzwischen durchgeführt, O16 ist abgeschlossen).
+
+## Phase 2 – P2.2.5.1: Proportionalitätskorrekturen (06.12.2026, 0.8.1-prototype)
+Umgebung: Linux-Container, Node 22.23.5, Vitest 5.1.2, Chromium (vorinstalliert). Ausgeführt: `npm run check` (632 Unit-Tests in 25 Dateien, darunter die bestehenden 75 000 Generatorprüfungen; Build ok), `npm audit` (0 Schwachstellen), `git diff --check`, gezielte Chromium-Sichtprüfung (`scripts/zuordnung-visual-check.mjs`, `scripts/prozentstreifen-visual-check.mjs`: keine Auffälligkeiten). **Nicht ausgeführt:** vollständige lokale Spiel-E2E-Tests (nur CI), erneute Geometrie-/Algebra-/Lehrplanprüfung.
+- Neue Tests: `tests/unit/prop-korrekturen.test.ts` (Regressionen K01–K07 mit Verteilungen über je 1000 Seeds: Rang der Mengenoption, Strichmuster richtig/falsch, Position von x; Fingerprint-Gegenproben; Prüfsumme der 22 früheren Familien) und `tests/unit/prop-mutation.test.ts` (beide Review-Mutationen als Renderer- bzw. Textmutation). Gegen den Vorgängercode `a050ce0` ausgeführt: die K01–K07-Regressionstests schlagen dort fehl, die Mutationsproben (verdoppelte y-Teilstriche; 1500 statt 750 g) werden dort bereits erkannt.
+- Tatsächliche Verteilungen (Stichprobe 1000 Seeds/Stufe): Graphauswahl (309 Aufgaben) richtiger Graph je Strichmuster: durchgezogen 77, gestrichelt „8 4“ 74, gepunktet „2 3“ 88, Strich-Punkt 70 (vorher: 309 × durchgezogen); Mengenoption (344 Aufgaben): richtiger Wert kleiner 174, größer 170 (vorher 344 : 0); Gleichungsauswahl (341 Aufgaben): x in allen 1364 Optionen im Nenner (vorher nur bei der richtigen).
+
+## Phase 2 – P2.2.5.3: Letzte Restkorrekturen (06.12.2026, 0.8.3-prototype)
+Umgebung wie P2.2.5.2. `npm run check`: **643** Unit-Tests in 25 Dateien (639 + 4 neue) bestanden, Generatorprüfungen unverändert 75 000 Instanzen. Neue Tests: Symmetrie (je Position zwei Zahlen je zweimal, keine Sonderzahl, vier verschiedene Lösungswerte, 341 Aufgaben), Rang-/Positionsverteilung, zwei Gegenproben (altes Muster, Beispiel 2/3, 2/5, 4/3, 4/5 mit Lösungen 12, 15, 4,5, 10). Gegenprobe gegen den Produktionscode von 4a932e9: Symmetrie- und Rangtest scheitern (u. a. „Zahl 4/1 kommt nur in einer Option vor“). Die Symmetrieprüfung ist zusätzlich Teil von `pruefePropTask` und läuft damit in allen 75 000 Generatorprüfungen. Ergebnisse: siehe Abschlussbericht/PR #9. Nicht ausgeführt: neue Browser-Sichtprüfung (Abbildungen unverändert), lokale E2E-Tests.
+
+## Phase 2 – P2.2.5.2: Gezielte Restkorrekturen (06.12.2026, 0.8.2-prototype)
+Umgebung wie P2.2.5.1 (Linux-Container, Node 22.23.5, Chromium 1243). Branch `vibe/p2-2-5-proportionalitaet-25f40c`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm run check` (tsc, Vite-Build, Produktionsprüfung, 639 Unit-Tests) | bestanden |
+| Unit-Tests | **639** bestanden (632 + 7 neue K08-Tests in `prop-korrekturen.test.ts`), 25 Dateien |
+| Generatorprüfungen | unverändert **75 000** Instanzen |
+| `npm audit` | 0 Schwachstellen |
+| `git diff --check` | ohne Befund |
+| Gegenprobe gegen Vorgängercode 4311a34 | Ablesepunkt-Test scheitert (3 statt 4 gezeichnete Punkte); Häufigkeitstest scheitert (87,4 % statt < 30 %) |
+| Häufigkeitsheuristik (häufigste Zahl je Position) | neuer Code: 33 von 341 richtig erraten (eindeutiger Tipp in 149 Fällen); Vorgängercode: 298 von 341 |
+| Chromium-Sichtprüfung `scripts/zuordnung-visual-check.mjs` (1180, 820, 390 px) | keine Auffälligkeiten; Seed abnahme-M06-PROP-01-L2-0 zusätzlich einzeln gerendert: Punkt (2|2) gezeichnet, unverbunden |
+| GitHub-CI | siehe PR #9 |
+
+Nicht ausgeführt: keine erneute Geometrie-, Algebra-, Architektur- oder Lehrplanprüfung (nicht Gegenstand des Auftrags); unabhängige Nachprüfung und fachliche Abnahme stehen aus.

@@ -192,8 +192,110 @@ export interface SchraegbildFigur {
   readonly verkuerzung: Rational;
 }
 
-/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur oder Schrägbild. */
-export type TaskFigure = TeilflaechenFigure | TabelleFigure | EbeneFigur | SchraegbildFigur;
+// ---------------------------------------------------------------------------
+// Zuordnungsgraphen (P2.2.5): deklarativ, JSON-kompatibel, ohne Renderer-Logik.
+// Alle Zahlen sind exakte endliche Dezimalzahlen in Achseneinheiten (keine
+// Gleitkommanäherungen aus dem Sachmodell).
+// ---------------------------------------------------------------------------
+
+/**
+ * Achse eines Zuordnungsgraphen. `max` ist der größte beschriftete Achsenwert,
+ * `teilung` die Anzahl der gleich großen Abschnitte von 0 bis `max`. Die
+ * Teilstriche liegen bei k · max / teilung (k = 0 … teilung) und werden mit
+ * ihrem echten Wert beschriftet; der Ursprung O trägt keine Doppelbeschriftung.
+ */
+export interface ZuordnungsAchse {
+  readonly bezeichnung: string;
+  readonly einheit: string | null;
+  readonly max: number;
+  readonly teilung: number;
+}
+
+/**
+ * Punkt eines Graphen in Achseneinheiten. `kennzeichen` wird neben dem Punkt
+ * angezeigt (z. B. „P₁“), sonst null. Ein Punkt mit `gesucht: true` wird bei
+ * durchgehender Verbindung (Halbgerade, Gerade) **nicht** gesetzt: Die Darstellung
+ * markiert nur seine x-Stelle mit einem Fragezeichen; der y-Wert wird an der Linie
+ * abgelesen. Bei diskreten Stützpunkten (`verbindung: 'keine'`) wird der Punkt
+ * gezeichnet (Ablesen der Anzahl), sein y-Wert steht nur an der Achse.
+ */
+export interface ZuordnungsPunkt {
+  readonly x: number;
+  readonly y: number;
+  readonly kennzeichen: string | null;
+  readonly gesucht: boolean;
+}
+
+/**
+ * Ein Teilgraph einer Zuordnung.
+ * - 'ursprungshalbgerade': durchgehende Halbgerade durch den Ursprung (k > 0),
+ *   also die Darstellung einer direkten Proportionalität;
+ * - 'gerade': durchgehende Gerade mit Achsenabschnitt ≠ 0 (nicht proportional);
+ * - 'keine': nur die eingezeichneten Punkte (diskret; keine durchgehende
+ *   Verbindung – bei diskreten Anzahlen ohne fachliche Rechtfertigung Pflicht).
+ * `kennung` beschriftet den Teilgraphen (Auswahlaufgaben A–D), sonst null.
+ * `achsenabschnitt` ist der y-Wert bei x = 0 (bei 'ursprungshalbgerade' 0).
+ */
+export interface ZuordnungsGraph {
+  readonly kennung: string | null;
+  readonly punkte: readonly ZuordnungsPunkt[];
+  readonly verbindung: 'ursprungshalbgerade' | 'gerade' | 'keine';
+  readonly achsenabschnitt: number;
+}
+
+/**
+ * Zuordnungsgraph mit x- und y-Achse. `gitter` zeichnet Hilfslinien an den
+ * Teilstrichen (nur bei eindeutigem Raster sinnvoll). Mehrere Graphen in einer
+ * Abbildung sind durch Strichmuster und die Kennungen A–D unterscheidbar.
+ */
+export interface ZuordnungsgraphFigure {
+  readonly kind: 'zuordnungsgraph';
+  readonly xAchse: ZuordnungsAchse;
+  readonly yAchse: ZuordnungsAchse;
+  readonly graphen: readonly ZuordnungsGraph[];
+  readonly gitter: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Prozentstreifen (P2.2.5 Teil B): deklarativ, JSON-kompatibel, ohne Renderer-Logik.
+// ---------------------------------------------------------------------------
+
+/**
+ * Ein Abschnitt eines Prozentstreifens. `anteil` ist der Anteil am Ganzen als
+ * exakter Bruch (0 < anteil ≤ 1); im maßstäblichen Streifen ist die Breite
+ * proportional dazu. `beschriftung` ist der sichtbare Text des Abschnitts und
+ * enthält bei `gesucht: true` nie den gesuchten Wert, sondern ein „?“.
+ */
+export interface ProzentstreifenAbschnitt {
+  readonly anteil: Rational;
+  readonly beschriftung: string;
+  readonly gesucht: boolean;
+}
+
+/**
+ * Prozentstreifen: Der Gesamtstreifen entspricht 100 %. `darstellung` ist
+ * - 'massstaeblich': Breiten proportional zu den Anteilen (exakt ablesbar),
+ * - 'schematisch': alle Abschnitte gleich breit und ausdrücklich als
+ *   schematisch gekennzeichnet (Pflicht, wenn der Prozentsatz gesucht ist und
+ *   eine maßstäbliche Fläche die Rechenaufgabe erledigen würde).
+ * `gesamtBeschriftung` steht unter dem Streifen (z. B. „100 % ≙ 240 €“ oder
+ * „100 % ≙ ?“) und enthält nie den gesuchten Wert.
+ */
+export interface ProzentstreifenFigure {
+  readonly kind: 'prozentstreifen';
+  readonly abschnitte: readonly ProzentstreifenAbschnitt[];
+  readonly gesamtBeschriftung: string;
+  readonly darstellung: 'massstaeblich' | 'schematisch';
+}
+
+/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur, Schrägbild, Zuordnungsgraph oder Prozentstreifen. */
+export type TaskFigure =
+  | TeilflaechenFigure
+  | TabelleFigure
+  | EbeneFigur
+  | SchraegbildFigur
+  | ZuordnungsgraphFigure
+  | ProzentstreifenFigure;
 
 /**
  * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,

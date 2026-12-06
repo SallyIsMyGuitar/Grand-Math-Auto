@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.8.3-prototype – 2026-12-06 – P2.2.5.3: Letzte Restkorrekturen (K05b, K09 nach Review 6210144087, PR #9)
+Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** Alle übrigen Befunde waren bestanden.
+- **K05b** Verhältnisgleichungsauswahl symmetrisch neu konstruiert (`prop02.ts`): vier Optionen `a : b = c : x`, je Position zwei verschiedene Zahlen je genau zweimal (a ∈ {n1, a'}, b ∈ {g1, b'}, c ∈ {n2, c'}; Optionen (n1,g1,n2), (n1,b',c'), (a',g1,c'), (a',b',n2)). Keine Sonderzahl, vier verschiedene Lösungswerte, alle sechs Zahlen verschieden. Auswahl aus endlichen, zwischengespeicherten Kandidatenlisten; Zielrang des richtigen Lösungswerts zufällig vorgegeben (Verteilung Rang 0–3: 77/91/72/101 von 341). Keine Zufallsschleife.
+- **K05b-Tests** `gleichungsSymmetrieBefunde` (`propChecks.ts`, damit Teil der vollständigen Prüfung aller Instanzen) und vier gezielte Tests in `prop-korrekturen.test.ts`; Symmetrie- und Rangtest scheitern am Produktionscode von 4a932e9.
+- **K09** ROADMAP.md: Widerspruch zu P2.2.4 beseitigt (abgeschlossen, freigegeben, gemergt, deployed; Prüfung/Abnahme ausstehend nur noch für P2.2.3 und P2.2.5). Übrige Dokumente einmalig geprüft: historische Einträge sind als solche gekennzeichnet.
+- Abnahmebericht und versionsabhängige Vorschauen neu erzeugt. **Offen:** O14 und amtliche PDF-Sichtprüfung; O15/O16 bleiben abgeschlossen.
+
+## 0.8.2-prototype – 2026-12-06 – P2.2.5.2: Gezielte Restkorrekturen (K01, K05b, K08, K09 nach Review 6209976531, PR #9)
+Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, bestehende Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** K02, K03, K04, K05a, K06, K07 unverändert.
+- **K01** Diskrete Ablesegraphen (`verbindung: 'keine'`) zeichnen jetzt auch den gesuchten Stützpunkt (Seed abnahme-M06-PROP-01-L2-0: Punkt (2|2)); keine Verbindung der Punkte, Hilfslinie vom Punkt zur x-Achse, der y-Wert steht nur in der regulären Achsenbeschriftung. Bei stetigen Graphen bleibt die gesuchte Stelle unmarkiert (Ablesen an der Linie). SVG-Beschreibung unterscheidet beide Fälle.
+- **K05b** Verhältnisgleichungsauswahl neu konstruiert (`prop02.ts`): x bleibt im rechten Nenner; drei Optionen verwenden dieselben drei Zahlen in unterschiedlicher Anordnung (richtige Klasse, zwei Zuordnungsfehler), die vierte ersetzt eine Zahl durch eine typische Fehlgröße (Unterschied oder Summe der Anzahlen), weil drei Zahlen bei fester x-Stelle nur drei verschiedene Lösungswerte liefern. Endliche Kandidatenliste statt Zufallsschleife; paarweise nicht gleichwertige Optionen. Häufigkeitsheuristik: bisher 298 von 341 Aufgaben (87 %) richtig erraten, jetzt 33 von 341 (ca. 10 %; bei eindeutigem Tipp 33 von 149).
+- **K08** Regressionstests (`prop-korrekturen.test.ts`): sichtbarer, positionsrichtiger Ablesepunkt samt Gegenprobe (Punkt entfernt), Häufigkeitsmuster mit Kontrollbeispiel, unabhängige Auswertung aller Optionen (Doppelantworten ausgeschlossen). Beide neuen Tests scheitern gegen den Vorgängercode 4311a34.
+- **K09** Statusangaben vereinheitlicht: P2.2.4 abgeschlossen, freigegeben, gemergt und deployed; O15/O16 (Browser-Sichtprüfung) abgeschlossen, historische Einträge verweisen auf den Abschluss.
+- **Offen:** O14 (Quellenabgleich P2.2.3) und amtliche PDF-Sichtprüfung weiterhin offen.
+
+## 0.8.1-prototype – 2026-12-06 – P2.2.5.1: Proportionalitätskorrekturen (K01–K09 nach Review 6209480030, PR #9)
+Claude Sonnet 5.5, Denkaufwand Mittel (Claude Code, Cloud-Sitzung). Branch `vibe/p2-2-5-proportionalitaet-25f40c`. **Lokal geprüft – Nachprüfung und fachliche Abnahme stehen aus; P2.2.5 ist nicht freigegeben.** Keine neue Abhängigkeit; Prozentberechnungen, Prozentstreifenvertrag, Antwortvalidator und Architektur unverändert.
+- **K01** Flaschenanzahlen im Ablesegraphen sind diskret: nur ganzzahlige Stützpunkte (`verbindung: 'keine'`), gesuchte Stelle ist eine zulässige Anzahl; Masse/Preis bleibt Ursprungshalbgerade. Abbildungsvertrag unverändert.
+- **K02** Dreisatz: gegebene und gesuchte Anzahl stets verschieden (endliche Kandidatenlisten), gesuchte Menge nie gleich einer sichtbaren Angabe gleicher Größenart; alle Dreisatz- und Verhältnisvarianten geprüft.
+- **K03** Hinweise zu Verhältnisgleichungen erklären Kürzen/Erweitern anhand der bekannten entsprechenden Größen (Zähler bzw. Nenner), kein Verweis auf die Unbekannte, kein Kürzen bei nicht kürzbarem Bruch (Losaufgabe).
+- **K04** Strichmuster hängen nur von der Position A–D ab, nicht von der Richtigkeit; SVG-Beschreibung nennt neutral Linie/Punkte mit Koordinaten (keine Einordnung als Ursprungshalbgerade); `data-art` der Linien neutral (`graphlinie`).
+- **K05a** Mengenablenker liegt oberhalb oder unterhalb des richtigen Werts (positiv, typische Abweichungen ± k, ± 2k, ± 1, ± 2). **K05b** Alle vier Verhältnisgleichungen mit x im rechten Nenner; Ablenker aus Zuordnungsfehlern, paarweise nicht gleichwertig.
+- **K06** KaTeX-Operator `\cdot` in drei Formeln von M06-PROP-03 korrigiert (`48cdot 100`); Rechnungen unverändert.
+- **K07** Fingerprint normalisiert bei schematischen Prozentstreifen die nicht sichtbaren Anteile (`fingerprint.ts`, 1/n je Abschnitt). Fingerprints der 22 früheren Familien unverändert (Prüfsummentest).
+- **K08** Referenzprüfung: Ablesen von Achsenbeschriftungen gegen Koordinaten und Skala am gezeichneten SVG, Sachtexte (Zahlen, Einheiten) gegen Rechenmodell und Erwartungswert, KaTeX-Maskierung, Hinweisprüfung, Optionsstruktur. Beide Review-Mutationen werden erkannt (Test `prop-mutation.test.ts`, auch gegen den Vorgängercode belegt).
+- **K09** Dokumentation, Abnahmebericht und Vorschauen neu erzeugt; P2.2.4 als abgeschlossen/freigegeben/gemergt/deployed vermerkt; PROP-03 hat 13 Varianten; Graphenauswahl-Vorschau mit zwei verschiedenen Seeds.
+- **Offen:** O14 (Quellenabgleich P2.2.3) und amtliche PDF-Sichtprüfung weiterhin offen. O15/O16: erfolgreiche Chromium-Sichtprüfung im unabhängigen Review dokumentiert; die geänderten Graphen wurden in dieser Sitzung gezielt erneut in Chromium geprüft (`scripts/zuordnung-visual-check.mjs`, `scripts/prozentstreifen-visual-check.mjs`: keine Auffälligkeiten).
+
+## 0.8.0-prototype – 2026-12-07 – P2.2.5 Teil B: Prozentrechnung und Gesamtabschluss (Teile A und B)
+DeepSeek V4.1 Flash, Denkaufwand automatisch (Mistral Hosted in Mistral Vibe Cloud). Branch `vibe/p2-2-5-proportionalitaet-25f40c`.
+**Lokal geprüft – nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.** Keine Änderung an Spielwelt, Fahrphysik,
+Touchsteuerung, Missionssystem, HUD, XP, Rang oder Spielstand; keine neue Abhängigkeit; PROP-01/02 unverändert.
+- **M06-PROP-03 Prozentrechnung** (RS-M6-LB6, Jahrgangsstufe 6, Profil alle, ohne Taschenrechner): 13 Varianten in drei Stufen (4 + 4 + 5) –
+  einfache Prozentsätze und Erkennen der drei Grundgrößen, allgemeine Prozentwert-, Grundwert- und Prozentsatzaufgaben mit Dezimalkomma,
+  Ablesen am Prozentstreifen, einstufige Rabatte und Preissteigerungen, Sportstatistik, Anteile von Personengruppen, Füllstände mit
+  Einheitenumrechnung (hl → l). Genau eine gesuchte Größe je Aufgabe, exakte rationale Arithmetik, keine Rundung, ganzzahlige Anzahlen,
+  centgenaue Geldbeträge, Grundwert positiv.
+- **Antwortvertrag:** Bei gesuchtem Prozentsatz wird der Prozentzahlenwert eingegeben (15 bei vorgegebenem Prozentzeichen),
+  `requiredForm = 'integer'`; kein neuer Antworttyp und kein neuer Parser.
+- **Neue Abbildungsart `prozentstreifen`** (deklarativ, JSON-kompatibel): Gesamtstreifen entspricht 100 %, Teilflächen proportional zu den
+  Anteilen, Beschriftung der bekannten Größen, gesuchte Größen mit „?“. Ist der Prozentsatz gesucht, wird schematisch gezeichnet (gleiche
+  Breiten, sichtbar „nicht maßstäblich“), damit die Abbildung die Lösung nicht verrät. Datenprüfung in `src/math/prozent.ts`, Zeichnung im
+  bestehenden SVG-Renderer. Geometrie-, Algebra- und Teil-A-Abbildungen sowie alle bisherigen Fingerprints bleiben unverändert.
+- **Tests:** 3000 neue Generatorinstanzen (1 Familie × 3 Stufen × 1000 Seeds), damit **75 000** insgesamt bei 25 Familien; 594 Unit-Tests
+  (19 neu), unabhängige Nachrechnung aus den sichtbaren Inhalten, zwölf Gegenproben (u. a. vertauschter Grundwert, Faktor 100, falsche
+  Bezugsgröße beim Preisnachlass, Division durch null, verräterischer Prozentstreifen); `npm ci`, `npm run check`, `npm audit` (0
+  Schwachstellen) und `git diff --check` erfolgreich.
+- **Quellen:** Fachlehrplan RS 6 LB6 (4. Kompetenzerwartung) und Grundlegende Inhalte 6, S. 22–24, in dieser Sitzung tatsächlich abgerufen
+  und ausgewertet; Prozentstreifen ist eine Projektentscheidung (im amtlichen Material nicht abgebildet). Einschränkungen in CURRICULUM_SOURCES.md.
+- **Abnahme:** `docs/abnahme/P2.2.5-proportionalitaet.md` um drei reguläre und acht Spezialbeispiele ergänzt, neue Vorschau
+  `docs/abnahme/P2.2.5-prozentstreifen-vorschau.html`; Browser-Sichtprüfung in dieser Umgebung nicht möglich (O16; inzwischen abgeschlossen, siehe 0.8.1/0.8.2), rechnerische
+  Beschriftungsprüfung ersatzweise in der Testsuite. Versionsabhängige Berichte neu erzeugt.
+- **Korrektur:** Die P2.2.4-Statusangabe „Teil B folgt auf demselben Branch“ ist überholt und wurde in TASK_GENERATORS.md richtiggestellt
+  (Teil B ist seit 0.7.0-prototype umgesetzt; historischer Stand – P2.2.4 ist inzwischen abgeschlossen, freigegeben, gemergt und deployed).
+- P2.2.5 ist **nicht freigegeben**; unabhängige Prüfung (GPT-6.2 Sol / Codex) und fachliche Abnahme stehen aus.
+
+## 0.7.3-prototype + P2.2.5 Teil A (Direkte Proportionalität) – Branch `vibe/p2-2-5-proportionalitaet-25f40c`
+Ohne Versionsanhebung; Teil B hat die Version anschließend auf 0.8.0-prototype angehoben.
+- **M06-PROP-01 Direkte Proportionalität erkennen und darstellen** (RS-M6-LB6, Jahrgangsstufe 6, Profil alle, ohne Taschenrechner):
+  neun Varianten in drei Stufen – Zuordnungsvorschriften beurteilen, Tabellen prüfen, Gegenbeispiele unterscheiden, Proportionalitätsfaktor
+  bestimmen, Tabellenwerte ergänzen, Werte am Graphen ablesen, Ursprungshalbgerade unter vier Teilgraphen erkennen, fehlerhafte Tabellenzeilen
+  finden, Aussagen beurteilen.
+- **M06-PROP-02 Dreisatz und Verhältnisgleichungen**: neun Varianten – Dreisatz über die Einheit (Stückpreise, Mengen, gleichmäßige
+  Leistungen), Verhältnisgleichungen durch Kürzen und Erweitern lösen (auch als Single Choice), Dreisatz mit Einheitenumrechnung,
+  Angaben aus einer Tabelle, Verhältnisgleichung in einem Sachkontext.
+- **Neue Abbildungsart `zuordnungsgraph`** (deklarativ, JSON-kompatibel) mit Achsen, Teilstrichen, Ursprung O, Punkten und den
+  Verbindungsarten Ursprungshalbgerade, Gerade und einzelne Punkte; Datenprüfung in `src/math/zuordnung.ts`, Zeichnung im bestehenden
+  SVG-Renderer (`src/geometry/svgRenderer.ts`). Geometrie- und Algebra-Abbildungen sowie alle bisherigen Fingerprints bleiben unverändert.
+- Tests: 6000 neue Generatorinstanzen (2 Familien × 3 Stufen × 1000 Seeds), damit 72 000 insgesamt; unabhängige Nachrechnung aus den
+  sichtbaren Inhalten, 12 Gegenproben, 20 Regressionstests, Graphvorschau unter `docs/abnahme/P2.2.5-graphen-vorschau.html`.
+- P2.2.5 ist nicht freigegeben: unabhängige Prüfung und fachliche Abnahme stehen aus.
+
 ## 0.7.3-prototype – 2026-12-05 – P2.2.4.3: Letzte Restkorrekturen nach Review 6206657030 (PR #8)
 Claude Sonnet 5.5, Denkaufwand Mittel. Nur K04, K05, K06. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
 - **K04:** kontextspezifische Begriffe (Buchungsgebühr, Gewicht der leeren Kiste, im Fass verbleibende Wassermenge) in Hinweisen, Lösungsweg und Antwort.

@@ -42,3 +42,19 @@ Für die mathematische Basisengine implementierte Themen-IDs (stabil, JSON-kompa
 Mit P2.2.4 (Teile A und B) sind 22 Generatorfamilien implementiert (5 aus P2.2.1, 5 aus P2.2.2, 9 aus P2.2.3, 3 aus P2.2.4: M06-ALG-01 Terme und Termwerte, M06-ALG-02 Termumformungen und Termäquivalenz, M06-ALG-03 Gleichungen und Sachaufgaben). Die vollständige Quellen-/Themenmatrix (EDU-02) bleibt offen.
 
 Mit P2.2.3 waren 19 Generatorfamilien implementiert (5 aus P2.2.1, 5 aus P2.2.2, 9 aus P2.2.3). Der Satz „15 der 25 Generatorfamilien …“ oben war schon vor P2.2.3 nicht mit den fünf aufgezählten plus fünf Größenfamilien (zusammen 10) vereinbar; die Gesamtzahl des geplanten P2.2-Katalogs ist hier nicht neu festgestellt. Die vollständige Quellen-/Themenmatrix (EDU-02) bleibt offen.
+
+## Umsetzung P2.2.5 Teil A (06.12.2026)
+Thema **RS-M6-LB6 „Direkte Proportionalität“**, Jahrgangsstufe 6, Profil „alle“, ohne Taschenrechner. Grundlage: Fachlehrplan Mathematik 6 (Realschule), Lernbereich 6 (abgerufen 06.12.2026) und Grundlegende Inhalte Mathematik 6 (Stand 19.04.2024), S. 20–22 (siehe CURRICULUM_SOURCES.md).
+
+| Familie | Kompetenzerwartung (LehrplanPLUS LB6) | Grundlegende Inhalte 6 |
+|---|---|---|
+| M06-PROP-01 | „erkennen direkt proportionale Zuordnungen aus grafischen und tabellarischen Darstellungen sowie in mathematischen Aussagen und Sachsituationen, begründen die direkte Proportionalität und verwenden dabei die Begriffe verhältnis- bzw. quotientengleich, direkt proportional, Proportionalitätsfaktor und Ursprungshalbgerade“; „beschreiben Zuordnungen … auch mithilfe verschiedener Darstellungsformen (grafisch und tabellarisch)“ | S. 20–21: Zuordnungen als Füllgraphen, Preisstaffel, mitgelieferte Getränke; Definition der direkten Proportionalität, Quotientengleichheit, k = P : W, Ursprungshalbgerade |
+| M06-PROP-02 | „stellen die direkte Proportionalität grafisch, tabellarisch und sprachlich dar und nutzen den Dreisatz und Verhältnisgleichungen zur Berechnung fehlender Größen auch in Sachverhalten“ | S. 22: Berechnung fehlender Werte mit Verhältnisgleichung und mit Dreisatz |
+| M06-PROP-03 (Teil B) | „identifizieren den Prozentsatz, Grundwert und Prozentwert in Sachverhalten und nutzen den Dreisatz und Verhältnisgleichungen bei der rechnerischen Ermittlung von Prozentwert, Grundwert und Prozentsatz“ | S. 22–23: Prozentbegriff, GW/PW/p, Prozentwert, Prozentsatz, Grundwert |
+
+Abgrenzung (Teil A): keine Prozentrechnung (Teil B), keine indirekte Proportionalität als Aufgabentyp (nur als begründetes Gegenbeispiel), keine Zinsrechnung, keine mehrstufigen prozentualen Veränderungen, keine Rundung, keine formalen Bruchgleichungsumformungen.
+
+## Umsetzung P2.2.5 Teil B – Prozentrechnung (07.12.2026)
+M06-PROP-03 setzt die vierte Kompetenzerwartung des Lernbereichs 6 um (GI 6, S. 22–24: Prozentbegriff, GW/PW/p, Prozentwert-, Prozentsatz- und Grundwertberechnung mit Verhältnisgleichung und Dreisatz). Alle drei Grundaufgaben kommen in mehreren Stufen vor: Stufe 1 einfache Prozentsätze (10 %, 20 %, 25 %, 50 %, 75 %), Erkennen der drei Grundgrößen, einfache Berechnungen; Stufe 2 allgemeinere Prozentsätze, alle drei Grundaufgaben mit Dezimalkomma, Ablesen am Prozentstreifen; Stufe 3 einstufige Rabatte und Preissteigerungen, Sportstatistik, Anteile von Personengruppen, Füllstände mit Einheitenumrechnung.
+
+Mit P2.2.5 Teil B sind **25 Generatorfamilien** implementiert (5 P2.2.1, 5 P2.2.2, 9 P2.2.3, 3 P2.2.4, 3 P2.2.5) und **75 000 Generatorinstanzen** geprüft. Abgrenzung: keine Zinsrechnung, keine mehrstufigen prozentualen Veränderungen (Rabatt auf Rabatt), keine Rückwärtsrechnung mit verändertem Grundwert, keine Rundung, keine Inhalte späterer Jahrgangsstufen. Die vollständige Quellen-/Themenmatrix (EDU-02) bleibt offen.

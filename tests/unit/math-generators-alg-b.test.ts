@@ -420,10 +420,10 @@ function pruefeInstanz(task: MathTask): string[] {
 }
 
 describe('Registry', () => {
-  it('enthält 22 Familien; M06-ALG-03 ist registriert (RS-M6-LB5, Jg. 6)', () => {
-    expect(generators).toHaveLength(22);
+  it('enthält 25 Familien; M06-ALG-03 ist registriert (RS-M6-LB5, Jg. 6)', () => {
+    expect(generators).toHaveLength(25);
     const ids = generators.map((g) => g.generatorId);
-    expect(ids.slice(21)).toEqual([ALG3_ID]);
+    expect(ids.slice(21, 22)).toEqual([ALG3_ID]);
     const g = getGenerator(ALG3_ID);
     expect(g.topicId).toBe('RS-M6-LB5');
     expect(g.grade).toBe(6);
