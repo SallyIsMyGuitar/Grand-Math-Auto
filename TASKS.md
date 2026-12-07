@@ -489,3 +489,5 @@ Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Den
 | P2 `mission-lifecycle.spec.ts:32` | Echte Zeigerklicks im vollständigen Ablauf je Auftraggeber, Gegenprobe mit `pointer-events: none` | umgesetzt (T162) |
 | P3 `diedorf-test.json:303/317` | Begrüßungstexte im Vorschaufallback versprachen einen Auftrag ohne Annahme | umgesetzt (T163), Texte neutral für Regelspiel und Vorschaufallback |
 | P3 `DECISIONS.md:484` | Querverweis T146–T150 / T155 | umgesetzt (Einzelverweise) |
+
+**Nachreview 6228053077 (Prüfcommit `10f2af3`):** K01 (P2) Terminal-Zeigertest mit festem Seed und expliziter Typabdeckung, K02 (P3) Wirkungsprüfung des Rückwechsels zum Zähler, K03 (P3) Markdown-Tabelle T161–T163: umgesetzt. **Prüfpunkt für die physische iPad-Abnahme:** schneller Tipp auf „Hinweis 1“ direkt nach „Weiter“ wurde als `click.detail = 2` verworfen (Bestandsverhalten, keine Änderung am Doppelklickschutz); siehe TESTING.md, Checkliste Punkt 12.

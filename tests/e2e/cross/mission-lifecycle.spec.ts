@@ -68,6 +68,7 @@ async function expectBackInWorld(page: Page, player: Snapshot['player']): Promis
 
 /** Zeitlimit der Tests mit vielen echten Zeigeraktionen (CI-Software-Renderer: rund eine Sekunde je Aktionsprüfung). */
 const POINTER_TIMEOUT = 150_000;
+const TERMINAL_POINTER_SEED = '00000000000000000000000000000003';
 
 const stat = async (page: Page, name: string) => Number(await ov(page, name).textContent());
 
@@ -222,18 +223,42 @@ async function enterByPointer(page: Page, task: MathTask): Promise<void> {
     await typeKeypad(page, t.num);
     await ov(page, 'field-den').click();
     await typeKeypad(page, t.den);
-    await ov(page, 'field-num').click(); // Zurückwechseln: Zähler muss unverändert bleiben
+    await expect(ov(page, 'field-den')).toHaveAttribute('aria-label', /aktiv/);
+    await ov(page, 'field-num').click(); // Zurückwechseln: Zählerfeld muss aktiv werden, Eingaben wirken auf den Zähler
+    await expect(ov(page, 'field-num')).toHaveAttribute('aria-label', /aktiv/);
+    await expect(ov(page, 'field-den')).not.toHaveAttribute('aria-label', /aktiv/);
     // Anzeige normalisiert das ASCII-Minus zu „−“ (U+2212).
-    await expect(ov(page, 'field-num')).toContainText(t.num.replaceAll('-', '−'));
-    await expect(ov(page, 'field-den')).toContainText(t.den.replaceAll('-', '−'));
+    const shown = (x: string) => x.replaceAll('-', '−');
+    await ov(page, 'keypad').locator('[data-key="backspace"]').click();
+    await expect(ov(page, 'field-num')).toHaveText(shown(t.num.slice(0, -1)));
+    await expect(ov(page, 'field-den')).toHaveText(shown(t.den));
+    await typeKeypad(page, t.num.slice(-1));
+    await expect(ov(page, 'field-num')).toHaveText(shown(t.num));
+    await expect(ov(page, 'field-den')).toHaveText(shown(t.den));
   } else await page.locator(`[data-choice-id="${t.id}"]`).click();
 }
 
 for (const kind of ['teacher', 'terminal'] as const) {
   test(`${kind}: echte Zeigerklicks – Eingabe, Feldwechsel, Hinweis, Prüfen, Weiter, Weiterspielen über fünf Aufgaben`, async ({ page }) => {
     test.setTimeout(POINTER_TIMEOUT);
+    // Terminal: fester Seed (15 Nullbytes, letztes Byte 3), der Zahlen-, Bruch- und Auswahlaufgaben garantiert; nur im Test
+    // überschrieben, die produktive Seed-Erzeugung bleibt unverändert. Die Lehrkraft nutzt weiterhin echte Zufallsseeds.
+    if (kind === 'terminal') {
+      await page.addInitScript(() => {
+        const original = crypto.getRandomValues.bind(crypto);
+        crypto.getRandomValues = ((a: ArrayBufferView) => {
+          if (a instanceof Uint8Array && a.length === 16) { a.fill(0); a[15] = 3; return a; }
+          return original(a as never);
+        }) as typeof crypto.getRandomValues;
+      });
+    }
     const errors = await openGame(page);
-    const { tasks, player } = await start(page, kind);
+    const { tasks, player, seed } = await start(page, kind);
+    if (kind === 'terminal') {
+      expect(seed).toBe(TERMINAL_POINTER_SEED);
+      const types = new Set(tasks.map((t) => (t.answerType === 'single_choice' ? 'choice' : typedCorrect(t).kind)));
+      expect([...types].sort(), 'Seed muss Auswahl-, Bruch- und Zahlenaufgaben enthalten').toEqual(['choice', 'fraction', 'number']);
+    }
     for (const [i, task] of tasks.entries()) {
       await expect(ov(page, 'count')).toHaveText(`Aufgabe ${i + 1} von 5`);
       if (i === 1) { // Hinweis per Zeigerklick; die Aufgabe zählt danach als „mit Hinweis“

@@ -5,6 +5,8 @@ Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `de409b9`. Re
 - P2 Wiederholungstest wieder vierstufig (Lehrkraft → Terminal → Lehrkraft → Terminal) mit vier verschiedenen Seeds; eigenes Testlimit statt gekürzter Abdeckung.
 - P2 Neue Tests mit echten Zeigerklicks je Auftraggeber über den vollständigen Missionsablauf (Bildschirmtasten, Feldwechsel, Auswahl, Hinweis, Prüfen, Weiter, Weiterspielen); Gegenprobe mit `pointer-events: none` dokumentiert (TESTING.md).
 - P3 Querverweis in DECISIONS.md präzisiert; Begrüßungstexte in `diedorf-test.json` neutral formuliert (T163), sodass sie im regulären Spiel und im Vorschaufallback zutreffen.
+- Nachreview 6228053077: K01 Terminal-Zeigertest mit festem Seed `00000000000000000000000000000003` und expliziter Abdeckung von Zahl, Bruch und Auswahl; K02 Wirkungsprüfung des Rückwechsels zum Zähler; K03 Tabellenfehler bei T163 behoben. Beide Gegenproben dokumentiert (TESTING.md). Kein produktiver Code geändert.
+- Neuer Prüfpunkt für den physischen iPad-Test: schneller Tipp auf „Hinweis 1“ direkt nach „Weiter“ (Doppelklickschutz verwirft ihn); keine Änderung.
 - Offen: unabhängiges Nachreview, fachliche Abnahme, physischer iPad-Test.
 
 ## Unveröffentlicht – P2.3.3.1: Reviewkorrekturen K01–K09 zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
