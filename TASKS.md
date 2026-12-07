@@ -479,3 +479,15 @@ Ausgangscommit `f48a207`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **
 | A | K01 Seed-Fehlerpfad, K03 Pointer-Capture, K04 Fokusfalle, K05 Modalität nach Overlay-Fehler | umgesetzt |
 | B | K06 Pausentest, K09 Doppelklick-Test, CI-Laufzeit der Missionsabläufe | umgesetzt |
 | C | K02 Changelog, K07 Spieltexte, K08 Bestätigungen/Ablösungen | umgesetzt |
+
+### P2.3.3.2 – Testlücken aus dem Nachreview zu PR #16 (Review 6227134913, 07.12.2026, 0.9.0-prototype unverändert)
+Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** T161–T162 vom Game Director bestätigt, T163 ergänzt.
+
+| Befund | Gegenstand | Status |
+|---|---|---|
+| P2 `mission-lifecycle.spec.ts:141` | Wiederholungstest wieder mit vier Annahmen (Lehrkraft → Terminal → Lehrkraft → Terminal), vier verschiedene Seeds | umgesetzt (T161) |
+| P2 `mission-lifecycle.spec.ts:32` | Echte Zeigerklicks im vollständigen Ablauf je Auftraggeber, Gegenprobe mit `pointer-events: none` | umgesetzt (T162) |
+| P3 `diedorf-test.json:303/317` | Begrüßungstexte im Vorschaufallback versprachen einen Auftrag ohne Annahme | umgesetzt (T163), Texte neutral für Regelspiel und Vorschaufallback |
+| P3 `DECISIONS.md:484` | Querverweis T146–T150 / T155 | umgesetzt (Einzelverweise) |
+
+**Nachreview 6228053077 (Prüfcommit `10f2af3`):** K01 (P2) Terminal-Zeigertest mit festem Seed und expliziter Typabdeckung, K02 (P3) Wirkungsprüfung des Rückwechsels zum Zähler, K03 (P3) Markdown-Tabelle T161–T163: umgesetzt. **Prüfpunkt für die physische iPad-Abnahme:** schneller Tipp auf „Hinweis 1“ direkt nach „Weiter“ wurde als `click.detail = 2` verworfen (Bestandsverhalten, keine Änderung am Doppelklickschutz); siehe TESTING.md, Checkliste Punkt 12.
