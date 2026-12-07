@@ -32,6 +32,8 @@ export interface E2eSnapshot {
   obstacleContacts: number;
   /** Extremwerte der Fahrzeugmittelpunkte (alle Fahrzeuge) über alle Schritte seit resetStats(). */
   extremes: { minX: number; maxX: number; minY: number; maxY: number };
+  /** Missionszustand (Besitzer: MissionController) und Aufgabenoverlay (Zahl der Overlays im DOM). */
+  mission: { seed: string | null; status: string; missionId: string | null; taskCount: number; overlayOpen: boolean; overlayCount: number };
   /** Kameraposition (Scroll in Weltpixeln). */
   camera: { x: number; y: number };
   /** Kartengröße und Randdicke zum Prüfen von Randkontakten. */
@@ -39,6 +41,7 @@ export interface E2eSnapshot {
 }
 
 let pauseChanges = 0;
+let lastSeed: string | null = null;
 
 export type StepSnapshot = Pick<E2eSnapshot, 'mode' | 'activeVehicleId' | 'vehicles'>;
 
@@ -85,6 +88,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
 
   const stats = new StepStats();
   stats.attach(initial);
+  initial.missions.onAccepted((e) => (lastSeed = e.seed));
 
   const cur = (): AppInstance => {
     if (!app) throw new Error('Keine laufende Spielinstanz');
@@ -93,7 +97,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
 
   const api = {
     snapshot: (): E2eSnapshot => {
-      const { core, game, scene, input } = cur();
+      const { core, game, scene, input, missions } = cur();
       const axis = input.getAxis();
       return {
         mode: core.mode,
@@ -120,6 +124,14 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         pauseChanges,
         obstacleContacts: stats.contacts,
         extremes: { ...stats.extremes },
+        mission: {
+          seed: lastSeed,
+          status: missions.state.status,
+          missionId: missions.state.status === 'idle' ? null : missions.state.mission.missionId,
+          taskCount: missions.state.status === 'idle' ? 0 : missions.state.mission.tasks.length,
+          overlayOpen: scene.hudRef?.isMissionOverlayOpen ?? false,
+          overlayCount: document.querySelectorAll('[data-ov="root"]').length,
+        },
         camera: { x: scene.cameras?.main?.scrollX ?? 0, y: scene.cameras?.main?.scrollY ?? 0 },
         map: {
           width: core.map.data.width,
@@ -138,6 +150,12 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       if (!v) throw new Error(`Fahrzeug ${id} unbekannt`);
       Object.assign(v, { x, y, heading, speed });
     },
+    /** Nur Test: lässt die Aufgabengenerierung der nächsten Annahmen fehlschlagen (Fehlerpfad im Anbieterdialog). */
+    failGeneration: (fail: boolean): void => {
+      const c = cur().missions as unknown as { generate: (...a: unknown[]) => unknown; __orig?: (...a: unknown[]) => unknown };
+      c.__orig ??= c.generate;
+      c.generate = fail ? () => { throw new Error('Testfehler'); } : c.__orig;
+    },
     resetStats: (): void => stats.reset(),
     afterNextStep: (): Promise<StepSnapshot> => stats.afterNextStep(),
     /** Spielinstanz beenden (Listener-Abbau prüfen). */
@@ -151,6 +169,8 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       app = create();
       stats.reset();
       stats.attach(app);
+      lastSeed = null;
+      app.missions.onAccepted((e) => (lastSeed = e.seed));
     },
     isRunning: (): boolean => app !== null,
   };

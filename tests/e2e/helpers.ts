@@ -8,6 +8,7 @@ type Api = {
   teleportPlayer(x: number, y: number): void;
   teleportVehicle(id: string, x: number, y: number, heading: number, speed?: number): void;
   resetStats(): void;
+  failGeneration(fail: boolean): void;
   destroy(): void;
   restart(): void;
   isRunning(): boolean;
@@ -46,6 +47,7 @@ export const teleportVehicle = (page: Page, id: string, x: number, y: number, he
     [id, x, y, heading, speed],
   );
 
+export const failGeneration = (page: Page, fail: boolean): Promise<void> => page.evaluate((f) => (window as unknown as GmaWindow).__gma!.failGeneration(f), fail);
 export const resetStats = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as GmaWindow).__gma!.resetStats());
 export const restartGame = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as GmaWindow).__gma!.restart());
 export const destroyGame = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as GmaWindow).__gma!.destroy());

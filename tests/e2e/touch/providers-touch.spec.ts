@@ -26,7 +26,7 @@ test.describe('Anbieterdialog per Touch (iPad-Querformat-Emulation)', () => {
     await expect(page.getByTestId('dialog')).toBeVisible();
     await expect(page.locator('[role="dialog"]:visible')).toHaveCount(1);
     await expect(page.getByTestId('dialog-title')).toHaveText('Lehrkraft (Platzhalter)');
-    await expect(page.getByTestId('dialog-badge')).toContainText('Vorschau');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Bruchrechnung');
     await frames(page, 3);
     const a = await snap(page);
     expect(a.paused).toBe(true);

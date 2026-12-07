@@ -1,6 +1,9 @@
 import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
 import type { ActionId, InputState } from '../input/InputState';
+import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type MissionController } from '../missions/controller';
+import { abandonMission } from '../missions/state';
+import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 
 /** DOM-Overlay: Weltanzeige, Minimap, Menü, Joystick und kontextabhängige Aktionstasten. */
@@ -11,6 +14,7 @@ export class Hud {
   private readonly menu: HTMLElement;
   private readonly dialog: HTMLElement;
   private readonly dialogClose: HTMLButtonElement;
+  private readonly dialogAccept: HTMLButtonElement;
   private readonly resumeButton: HTMLButtonElement;
   private readonly menuButton: HTMLButtonElement;
   private lastActionsKey = '';
@@ -21,11 +25,14 @@ export class Hud {
   private previousFocus: HTMLElement | null = null;
   private destroyed = false;
   private readonly cleanups: (() => void)[] = [];
+  /** Das eine Aufgabenoverlay (P2.3.3-B). Der Missionszustand gehört dem MissionController; das Overlay meldet nur Änderungen. */
+  private missionOverlay!: TaskOverlay;
 
   constructor(
     private readonly root: HTMLElement,
     private readonly core: GameCore,
     private readonly input: InputState,
+    private readonly missions: MissionController,
     private readonly onPauseChange: (paused: boolean) => void,
   ) {
     const touch = detectTouchDevice();
@@ -50,25 +57,35 @@ export class Hud {
       </div>
       <div class="menu-overlay dialog-overlay" data-testid="dialog" hidden>
         <div class="menu-panel dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-greeting">
-          <p class="dialog-badge" data-testid="dialog-badge">Vorschau – noch keine Mission</p>
           <h2 id="dialog-title" data-testid="dialog-title"></h2>
           <p class="dialog-new" data-testid="dialog-discovery" hidden>Neu entdeckt!</p>
           <p id="dialog-greeting" data-testid="dialog-greeting"></p>
           <div class="dialog-offer">
             <h3 data-testid="dialog-offer-title"></h3>
             <p data-testid="dialog-offer-text"></p>
+            <p data-testid="dialog-offer-count"></p>
           </div>
+          <p class="dialog-status" data-testid="dialog-status" role="status"></p>
+          <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
           <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
         </div>
       </div>
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen, Weltwechsel und Missionen sind noch nicht verfügbar.</p>
+          <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen und Weltwechsel sind noch nicht verfügbar. Mathematikmissionen gibt es bei der Lehrkraft und am Auftragsterminal.</p>
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, Bremsen, Aussteigen · Esc: Menü</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
         </div>
       </div>`;
+
+    // Pause und Eingabesperre bleiben Sache dieses HUD (ein Mechanismus); Abbruch/Rückkehr geben sie über closeOverlay() frei.
+    this.missionOverlay = new TaskOverlay({
+      parent: root,
+      onStateChange: (state) => this.missions.update(state),
+      onAbandoned: () => this.returnToWorld(),
+      onReturnToWorld: () => this.returnToWorld(),
+    });
 
     const q = <T extends HTMLElement>(sel: string): T => {
       const el = root.querySelector<T>(sel);
@@ -88,11 +105,13 @@ export class Hud {
     this.menuButton = q<HTMLButtonElement>('.menu-button');
     this.dialog = q('[data-testid="dialog"]');
     this.dialogClose = q<HTMLButtonElement>('[data-testid="dialog-close"]');
+    this.dialogAccept = q<HTMLButtonElement>('[data-testid="dialog-accept"]');
     this.resumeButton = q<HTMLButtonElement>('[data-testid="menu-resume"]');
 
     this.listen(this.menuButton, 'click', () => this.setPaused(true));
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
+    this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
     // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
     // Sonst würde nach dem Schließen eines Overlays die Schaltfläche mit zurückgegebenem Fokus ausgelöst (R01).
     this.listen(window, 'keydown', (e) => {
@@ -104,7 +123,7 @@ export class Hud {
     }, true);
     this.listen(window, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
-      if (ke.code === 'Escape' && !ke.repeat) {
+      if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
         if (this.dialogProviderId !== null) this.closeDialog();
         else this.setPaused(!this.paused);
       }
@@ -122,7 +141,8 @@ export class Hud {
   private trapTab(e: KeyboardEvent): void {
     const panel = this.activeOverlay;
     if (!panel) return;
-    const focusables = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+    // Nur sichtbare Elemente (ausgeblendete Schaltflächen wie „Annehmen“ im Vorschau-Rückfall zählen nicht).
+    const focusables = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[hidden]'));
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
     if (!first || !last) return void e.preventDefault();
@@ -146,7 +166,7 @@ export class Hud {
 
   /** Menü öffnen/schließen. Schließt auch einen offenen Anbieterdialog. */
   setPaused(paused: boolean): void {
-    if (this.paused === paused) return;
+    if (this.paused === paused || this.missionOverlay.isOpen) return;
     if (paused) this.openOverlay(this.menu, this.resumeButton);
     else this.closeOverlay();
   }
@@ -160,11 +180,79 @@ export class Hud {
     };
     set('dialog-title', provider.displayName);
     set('dialog-greeting', provider.greeting);
-    set('dialog-offer-title', provider.offer.title);
-    set('dialog-offer-text', provider.offer.description);
+    // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall.
+    const definition = this.missions.getOffer(provider.id);
+    set('dialog-offer-title', definition?.title ?? provider.offer.title);
+    set('dialog-offer-text', definition?.description ?? provider.offer.description);
+    set('dialog-offer-count', definition ? `${definition.taskCount} Aufgaben` : '');
+    const busy = definition !== null && this.missions.state.status !== 'idle';
+    set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');
+    this.dialogAccept.hidden = definition === null || busy;
     this.dialog.querySelector<HTMLElement>('[data-testid="dialog-discovery"]')!.hidden = !firstDiscovery;
     this.dialogProviderId = provider.id;
     this.openOverlay(this.dialog, this.dialogClose);
+  }
+
+  /** Ausdrückliche Annahme per Schaltfläche. Bei Erfolg ersetzt das Aufgabenoverlay den Dialog (Pause bleibt durchgehend). */
+  private acceptOffer(): void {
+    const id = this.dialogProviderId;
+    // Nach der ersten Betätigung ist die Schaltfläche ausgeblendet: weitere Klicks desselben Moments sind wirkungslos.
+    if (id === null || this.dialogAccept.hidden) return;
+    const result = this.missions.accept(id);
+    if (result.ok) {
+      this.openMissionOverlay(id, result.event);
+      return;
+    }
+    console.warn(`Missionsannahme fehlgeschlagen (${result.reason}): ${result.detail}`);
+    this.dialog.querySelector('[data-testid="dialog-status"]')!.textContent = result.message;
+    // Bei bereits laufender Mission entfällt „Annehmen“; nach einem Generierungsfehler bleibt es möglich.
+    if (result.reason !== 'generation_failed') {
+      this.dialogAccept.hidden = true;
+      this.dialogClose.focus({ preventScroll: true });
+    }
+  }
+
+  /**
+   * Dialog → Aufgabenoverlay. `paused` bleibt true (kein Zwischenzustand, kein onPauseChange); die Eingaben werden
+   * ausdrücklich zurückgesetzt. Schlägt das Öffnen fehl, wird die Mission verworfen und der Dialog wieder angezeigt.
+   */
+  private openMissionOverlay(providerId: string, event: MissionAcceptedEvent): void {
+    this.input.setLocked(true); // setzt Tastatur, Joystick, Touch, L/P, Flanken und Autorepeat-Zustand zurück
+    try {
+      this.dialog.hidden = true;
+      this.dialogProviderId = null;
+      this.activeOverlay = null;
+      this.setBackgroundInert(true); // vor dem Anlegen des Overlays: alle vorhandenen HUD-Elemente gesperrt
+      this.missionOverlay.open(this.missions.state, event.definition.title);
+      this.activeOverlay = this.missionOverlay.getRoot();
+    } catch (error) {
+      console.error('Aufgabenoverlay konnte nicht geöffnet werden', error);
+      this.missionOverlay.close();
+      if (this.missions.state.status === 'active') this.missions.update(abandonMission(this.missions.state));
+      this.activeOverlay = this.dialog;
+      this.dialogProviderId = providerId;
+      this.setBackgroundInert(true); // vorhandener Inert-Pfad: alles außer dem wiederhergestellten Dialog gesperrt
+      this.dialog.hidden = false;
+      this.dialog.querySelector('[data-testid="dialog-status"]')!.textContent = 'Die Mission konnte nicht gestartet werden.';
+      this.dialogAccept.hidden = false;
+      this.dialogClose.focus({ preventScroll: true });
+    }
+  }
+
+  /**
+   * Gemeinsame Rückkehr nach Abschluss („Weiterspielen“) und Abbruch (T156). Das Overlay hat sich bereits geschlossen und
+   * den Missionszustand auf idle gesetzt. Einmalig: ein doppelter Rückruf oder ein veralteter Aufruf bei laufender Welt ist
+   * wirkungslos. Pause, Eingabesperre (setzt alle Eingaben zurück) und Inert werden über denselben Pfad wie beim
+   * Schließen anderer Overlays freigegeben; Position und Spielobjekte bleiben unberührt.
+   */
+  private returnToWorld(): void {
+    if (!this.paused || this.missionOverlay.isOpen || this.missions.state.status !== 'idle') return;
+    this.closeOverlay();
+  }
+
+  /** Aufgabenoverlay geöffnet (Spielwelt pausiert, Eingabe gesperrt). */
+  get isMissionOverlayOpen(): boolean {
+    return this.missionOverlay.isOpen;
   }
 
   closeDialog(): void {
@@ -215,6 +303,7 @@ export class Hud {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.missionOverlay.close();
     for (const c of this.cleanups.splice(0)) c();
     this.joystick.destroy();
     this.buttons.action1.ctl.destroy();

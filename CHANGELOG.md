@@ -1,5 +1,27 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.3.1: Reviewkorrekturen K01–K09 zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `f48a207`. **Bereit zum unabhängigen Nachreview, nicht technisch freigegeben.**
+- K01 Seed-Erzeugung im Fehlerpfad von `MissionController.accept`; K03 Pointer-Capture wird beim Reset von Joystick und Aktionstasten freigegeben; K04 Fokusfalle berücksichtigt nur sichtbare Elemente; K05 Modalität (Inert) nach fehlgeschlagenem Overlay-Aufbau wiederhergestellt.
+- K06 Pausentest vergleicht `simSteps` unmittelbar nach dem Overlay-Übergang; K09 Doppelklick-Test wartet auf den geöffneten Dialog; die Missionsabläufe in `mission-lifecycle.spec.ts` überschritten in der CI das Testlimit von 30 s und laufen nun über Tastatureingabe und direkte Aktivierung (Limits, Retries unverändert).
+- K02 Dieser Changelog wurde wiederhergestellt: Der Commit `f48a207` hatte ihn durch einen Schreibfehler in der Dokumentation geleert; die Historie stammt unverändert aus `a5f77a8` (Basis `2e637d3` plus Einträge A–C).
+- K07 Live-Spieltexte (Menü, Begrüßungen) an den spielbaren Stand angepasst; K08 Bestätigungsstand T117–T160 und Ablösungen (T149 → T151, T155 → T156) dokumentiert.
+- Offen: unabhängiges Nachreview, fachliche Abnahme, physischer iPad-Test.
+
+## Unveröffentlicht – P2.3.3-D: Gesamttests, Dokumentation, Version 0.9.0-prototype (07.12.2026)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierungsstand von P2.3 / GAME-04; bereit zur unabhängigen Gesamtprüfung, nicht freigegeben.** Version 0.8.3-prototype → **0.9.0-prototype** (`package.json`, `package-lock.json`; keine Abhängigkeitsänderung).
+- Spielablauf vollständig: Lehrkraft/Terminal → freiwillige Annahme → fünf Aufgaben mit Hinweisen/Musterlösung → Abschluss oder Abbruch → Rückkehr → beliebig viele weitere Missionen (P2.3.3-A bis D).
+- Restpunkte aus dem Overlay-Review (PR #13): K09 Rückfallregel von `choiceMode` dokumentarisch präzisiert (Verhalten unverändert); K10 Prozenttest prüft nun Anzahl und beide Seiten der sichtbaren Prozentformeln.
+- Ergänzte Browsertests: Pause bei Hinweisen/Musterlösung, doppeltes „Weiter“, Touch-Tastatur im Spiel.
+- Bekannt/offen: physischer iPad-Test, ASCII-Minuszeichen in älteren Generatorfamilien, Fokusziel nach Rückkehr.
+
+## Unveröffentlicht – P2.3.3-A: Missionsangebot, Annahme und Seed-Vergabe (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand, nicht gemergt, nicht freigegeben.**
+- Neu: `src/missions/controller.ts` (`MissionController`, `createMissionSeed`, `findMissionForProvider`); Missionskern, Generatoren, Validierung unverändert.
+- Anbieterdialog zeigt die echte Missionsdefinition (Titel, Beschreibung, Aufgabenanzahl) mit „Annehmen“ und „Schließen“; Annahme atomar, bei Fehler verständliche Meldung und erneute Annahme möglich (T146–T150).
+- Noch nicht enthalten: Aufgabenoverlay, Pause-Übergabe, Abschluss/Abbruch (Paket B).
+- T142–T145 als bestätigt vermerkt.
+
 ## Unveröffentlicht – CI-Hotfix Pages-Deployment Vitest-Worker (07.12.2026, 0.8.3-prototype unverändert)
 DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Branch `fix/pages-vitest-workers`, Ausgangsstand `a09fe33` (Merge von PR #14). **Reine CI-Korrektur, keine Versionsanhebung, keine neue Abhängigkeit.**
 - Der Hotfix aus PR #14 begrenzte Vitest nur im CI-Job `checks`; das manuelle Pages-Deployment führte `npm test` ohne Begrenzung aus. Deployment-Lauf 47696243140 zu Commit `a09fe33` scheiterte an `tests/unit/math-generators-prop.test.ts`, M06-PROP-02 Stufe 2 (1000 Instanzen): 5086 ms bei 5000 ms Zeitlimit.
@@ -375,3 +397,14 @@ Behebt die neun Befunde GMA-P1-01 … GMA-P1-09 des unabhängigen Reviews (Codex
 - Noch kein Spielcode, keine Tests, keine fertigen Assets, keine Repository-Einrichtung und keine Veröffentlichungsfreigabe.
 
 Diese Versionsnummer ist ein vorgeschlagener Dokumentationsstand, keine veröffentlichte Spielversion.
+
+## Unveröffentlicht – P2.3.3-B: Overlay-Anbindung, Spielpause, Eingabe-Reset (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Implementierter Zwischenstand, nicht gemergt, nicht freigegeben.**
+- Annahme einer Mission öffnet das Aufgabenoverlay (Lehrkraft und Terminal) mit der Missionsdefinition und den fünf vorab erzeugten Aufgaben; der Anbieterdialog wird ersetzt, die Spielwelt bleibt durchgehend pausiert, Eingaben werden zurückgesetzt und gesperrt (T151–T155).
+- Nur E2E-Build: `snapshot().mission`, `failGeneration()`. Neue Browsertests `mission-overlay.spec.ts`, `mission-touch.spec.ts`.
+- Noch nicht enthalten: vollständige Abschluss-/Abbruch-/Rückkehrintegration (Paket C).
+
+## Unveröffentlicht – P2.3.3-C: Missionsabschluss, Abbruch und Rückkehr (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand, nicht freigegeben.**
+- Beide Missionen sind vollständig spielbar, abschließbar (Statistik aus `missionStatistics`), abbrechbar (Sicherheitsabfrage) und unbegrenzt wiederholbar (neuer Seed je Annahme). Gemeinsame, einmalige Rückkehr in die Spielwelt (T156–T158); keine Änderung an Missionskern, Generatoren, Steuerung, Fahrphysik.
+- Neue Browsertests `mission-lifecycle.spec.ts` und ein Touchtest.

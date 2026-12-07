@@ -431,3 +431,51 @@ Ausgangscommit `d9201d5`, Review 6212182450 auf PR #13 (CHANGES REQUESTED; K01�
 | K08 Prozentzeichen | Quelle korrigiert, Renderer unverändert (T141(a)) | umgesetzt |
 | Typografie | M05-GRO-04 Maßstab, M06-ALG-02 Minus | umgesetzt |
 | Offen | unabhängige Nachprüfung, fachliche Abnahme (Nachweisbilder), physischer iPad-Test, WebKit-Lauf (CI); weitere ASCII-Minuszeichen in Hinweisen und Aufgabentexten anderer Familien (z. B. M06-ALG-01 „x = -3“, M05-GRO-03 Hinweis) wurden nicht verändert (Aufgabentexte sind Fingerprint-Bestandteil) |
+
+### P2.3.3-A – Missionsangebot, Annahme und Seed-Vergabe (07.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `2e637d3` (main), Branch `feature/p2-3-mission-integration`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand; nicht gemergt, nicht deployed; P2.3.3 nicht freigegeben, kein Review.** T117–T145 bestätigt (T142–T145 vermerkt); T146–T150 Umsetzungsvorschläge.
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| A | Angebot aus Missionsdefinition, ausdrückliche Annahme, Seed-Vergabe, atomare Annahme, Fehlerbehandlung, Übergabeschnittstelle (T146–T150) | umgesetzt |
+| B | Overlay öffnen, Pause/Eingabe-Reset, Rückkehr, Abschluss/Abbruch | offen |
+| C, D | offen; **Vormerkung für Paket D** (nicht blockierende Hinweise aus dem Overlay-Review): Rückfallregel (Rückfall von `choiceMode` bei unbekannten Varianten) und Prozenttest (Test zu `\text{\%}`) – genaue Fassung aus dem Review [?] | vorgemerkt |
+
+### P2.3.3-B – Overlay-Anbindung, Spielpause, Eingabe-Reset (07.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `98b6c81`. Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Implementierter Zwischenstand; nicht gemergt, nicht deployed, kein Review, nicht freigegeben.** T151–T155 Umsetzungsvorschläge.
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| B | Overlay nach Annahme öffnen, durchgehende Pause, Eingabe-Reset, Fehlerbehandlung beim Öffnen | umgesetzt |
+| C | Abschluss, Abbruch, Rückkehr (Rückmeldung, Fokus, Position) vollständig | offen |
+
+### P2.3.3-C – Missionsabschluss, Abbruch, Rückkehr (07.12.2026, 0.8.3-prototype unverändert)
+Ausgangscommit `1b349b5`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand; nicht gemergt, nicht deployed, keine unabhängige Prüfung, nicht freigegeben.** T156–T158 Umsetzungsvorschläge.
+
+| Paket | Inhalt | Status |
+|---|---|---|
+| C | Abschluss, Abbruch, gemeinsame Rückkehr, Eingabe-Reset, Wiederholbarkeit, Tests | umgesetzt |
+| D | offen; Hinweise: siehe Vormerkung bei P2.3.3-A; Review von P2.3.3 A–C; physischer iPad-Test; Fokusziel nach Rückkehr (aktuell zuvor fokussiertes Element bzw. kein Fokus) | offen |
+
+### P2.3.3-D – Gesamttests, Dokumentation, Version 0.9.0-prototype (07.12.2026)
+Ausgangscommit von P2.3.3: `2e637d3`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel.
+
+| Status | Stand |
+|---|---|
+| P2.3.1 | abgeschlossen, unabhängig freigegeben |
+| P2.3.2 | technisch unabhängig freigegeben, gemergt (PR #12, #13) |
+| P2.3.3 | implementiert, bereit zur unabhängigen Prüfung (Draft-PR) |
+| GAME-04 | implementiert; technische Gesamtfreigabe, fachliche Abnahme und physischer iPad-Test ausstehend |
+| P2.4 | nicht begonnen |
+| P2.5 | zurückgestellt |
+
+Offen für spätere Phasen: P2.4 (XP/Ränge), Persistenz (P2.5), Liefer-/Code-Missionen, weitere Auftraggeber, ASCII-Minuszeichen in älteren Generatoren, O14 und amtliche PDF-Sichtprüfungen.
+
+### P2.3.3.1 – Reviewkorrekturen K01–K09 (PR #16, 07.12.2026, 0.9.0-prototype unverändert)
+Ausgangscommit `f48a207`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** T117–T160 bestätigt.
+
+| Paket | Befunde | Status |
+|---|---|---|
+| A | K01 Seed-Fehlerpfad, K03 Pointer-Capture, K04 Fokusfalle, K05 Modalität nach Overlay-Fehler | umgesetzt |
+| B | K06 Pausentest, K09 Doppelklick-Test, CI-Laufzeit der Missionsabläufe | umgesetzt |
+| C | K02 Changelog, K07 Spieltexte, K08 Bestätigungen/Ablösungen | umgesetzt |

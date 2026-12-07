@@ -3,6 +3,7 @@ import { computeZoom } from '../game/camera';
 import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
+import type { MissionController } from '../missions/controller';
 import { Hud } from '../ui/hud';
 import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 
@@ -20,6 +21,7 @@ export class GameScene extends Phaser.Scene {
     private readonly core: GameCore,
     private readonly input_: InputState,
     private readonly hudRoot: HTMLElement,
+    private readonly missions: MissionController,
   ) {
     super('GameScene');
   }
@@ -70,7 +72,7 @@ export class GameScene extends Phaser.Scene {
     cam.startFollow(this.cameraTarget, true, 0.18, 0.18);
     cam.centerOn(target.x, target.y);
 
-    this.hud = new Hud(this.hudRoot, this.core, this.input_, (p) => {
+    this.hud = new Hud(this.hudRoot, this.core, this.input_, this.missions, (p) => {
       this.paused = p;
       // Die geglättete Kameranachführung läuft pro Bild weiter: bei Pausenbeginn direkt auf das Ziel setzen (kein Nachlauf).
       if (p) {

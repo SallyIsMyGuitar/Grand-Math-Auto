@@ -55,6 +55,11 @@ body {
   position: absolute;
 }
 
+/* Aufgabenoverlay (P2.3.3-B) liegt im HUD-Wurzelelement und fängt alle Zeigerereignisse ab. */
+#hud > .gma-ov {
+  pointer-events: auto;
+}
+
 #hud button,
 .joystick-base {
   pointer-events: auto;
@@ -252,17 +257,6 @@ body {
   }
 }
 
-.dialog-badge {
-  display: inline-block;
-  margin: 0 0 8px;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #23272b;
-  background: var(--ui-accent);
-  border-radius: 6px;
-}
-
 .dialog-new {
   margin: 0 0 8px;
   font-weight: 700;
@@ -286,8 +280,15 @@ body {
   font-size: 14px;
 }
 
-.dialog-close {
+.dialog-close,
+.dialog-accept {
   min-height: 48px;
+}
+
+.dialog-status {
+  min-height: 1.2em;
+  margin: 0 0 8px;
+  font-weight: 700;
 }
 
 button:focus-visible {
