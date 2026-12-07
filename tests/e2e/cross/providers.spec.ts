@@ -461,6 +461,10 @@ test.describe('Missionsannahme (P2.3.3-A/B): Dialog → Aufgabenoverlay', () => 
     await standNear(page, 'teacher', 'Sprechen');
     await page.keyboard.press('KeyL');
     const accept = page.getByTestId('dialog-accept');
+    // Erst wenn der Dialog sichtbar, „Annehmen“ bedienbar und der Anbieter im HUD gesetzt ist, zählt die Doppelbetätigung.
+    await expect(accept).toBeVisible();
+    await expect(accept).toBeEnabled();
+    await expect.poll(async () => (await snap(page)).dialogProviderId).toBe('lehrkraft-01');
     // Zwei unmittelbar aufeinanderfolgende Betätigungen im selben Moment (Doppeltippen).
     await accept.evaluate((el) => {
       (el as HTMLButtonElement).click();

@@ -54,17 +54,26 @@ test('durchgehende Pause, unveränderte Position; gehaltene Tasten (Bewegung, L,
   await openGame(page);
   await standNear(page, 'teacher');
   await page.keyboard.press('KeyL');
+  await expect(page.getByTestId('dialog-accept')).toBeVisible();
+  await expect.poll(async () => (await snap(page)).dialogProviderId).not.toBeNull(); // Dialog vollständig offen, Welt pausiert
   const before = await snap(page);
+  expect(before.paused).toBe(true);
   // Taste vor und während des Missionsbeginns gehalten (physisch weiter gedrückt).
   await keys.down('KeyD');
   await keys.down('KeyP');
   await page.getByTestId('dialog-accept').click();
   await expect(page.locator('[data-ov="root"]')).toHaveCount(1);
+  // K06: unmittelbar nach dem Öffnen gegen den Stand im Dialog vergleichen – auch ein einzelner Schritt im Übergang fiele auf.
+  const opened = await snap(page);
+  expect(opened.simSteps).toBe(before.simSteps);
+  expect(opened.player).toEqual(before.player);
   await frames(page, 5);
   const a = await snap(page);
   expect(a.input).toMatchObject({ axisX: 0, axisY: 0, steer: 0, action1Held: false, action2Held: false, locked: true });
   expect(a.paused).toBe(true);
-  expect(a.pauseChanges).toBe(before.pauseChanges); // kein Zwischenwechsel der Pause
+  expect(a.simSteps).toBe(before.simSteps);
+  // pauseChanges zählt nur Hud.setPaused(); eine Freigabe über onPauseChange erfasst erst der simSteps-Vergleich oben.
+  expect(a.pauseChanges).toBe(before.pauseChanges);
   // Weitere Tasteneingaben im Overlay (inkl. Enter, Leertaste, L, P, Autorepeat) erreichen die Spielsteuerung nicht.
   for (const k of ['KeyL', 'KeyP', 'KeyW', 'Space', 'Enter', 'Digit1']) await page.keyboard.press(k);
   await page.keyboard.down('KeyL');
@@ -174,6 +183,8 @@ test('K04: Dialog mit ausschließlich „Schließen“ (Annehmen ausgeblendet): 
   await openGame(page);
   await standNear(page, 'teacher');
   await page.keyboard.press('KeyL');
+  await expect(page.getByTestId('dialog-accept')).toBeVisible(); // Dialog vollständig aufgebaut, erst dann ausblenden
+  await expect.poll(async () => (await snap(page)).dialogProviderId).not.toBeNull();
   // Zustand wie im Vorschau-Rückfall (kein Angebot): „Annehmen“ ist ausgeblendet.
   await page.getByTestId('dialog-accept').evaluate((el) => { (el as HTMLButtonElement).hidden = true; });
   await page.getByTestId('dialog-close').focus();
