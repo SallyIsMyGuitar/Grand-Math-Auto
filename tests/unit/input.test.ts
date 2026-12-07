@@ -256,10 +256,15 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
 function fakeButton() {
   const el = new EventTarget() as EventTarget & {
     setPointerCapture: (id: number) => void;
+    hasPointerCapture: (id: number) => boolean;
+    releasePointerCapture: (id: number) => void;
     getAttribute: () => null;
     classList: { add: (c: string) => void; remove: (c: string) => void };
   };
-  el.setPointerCapture = () => undefined;
+  const captured = new Set<number>();
+  el.setPointerCapture = (id) => void captured.add(id);
+  el.hasPointerCapture = (id) => captured.has(id);
+  el.releasePointerCapture = (id) => void captured.delete(id);
   el.getAttribute = () => null;
   el.classList = { add: () => undefined, remove: () => undefined };
   return el;
@@ -275,6 +280,18 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
     const btn = new ActionButton(el as unknown as HTMLElement, 'action1', input);
     return { input, el, btn };
   };
+
+  it('K03: Reset (input.reset) gibt ein bestehendes Pointer-Capture frei; das folgende lostpointercapture bleibt wirkungslos', () => {
+    const { input, el } = setup();
+    ptr(el, 'pointerdown', 7);
+    expect(el.hasPointerCapture(7)).toBe(true);
+    input.reset();
+    expect(el.hasPointerCapture(7)).toBe(false);
+    ptr(el, 'lostpointercapture', 7);
+    expect(input.isHeld('action1')).toBe(false);
+    ptr(el, 'pointerdown', 8); // neue Berührung funktioniert
+    expect(input.isHeld('action1')).toBe(true);
+  });
 
   it('Regression: pointerdown, dann pointercancel vor dem nächsten Schritt → keine Aktionsflanke', () => {
     const { input, el } = setup();
@@ -619,9 +636,14 @@ describe('GAME-02: Tastenbelegung L/P und Fahrzeuglenkung', () => {
 function fakeJoystick() {
   const base = new EventTarget() as EventTarget & {
     setPointerCapture: (id: number) => void;
+    hasPointerCapture: (id: number) => boolean;
+    releasePointerCapture: (id: number) => void;
     getBoundingClientRect: () => { left: number; top: number; width: number; height: number };
   };
-  base.setPointerCapture = () => undefined;
+  const captured = new Set<number>();
+  base.setPointerCapture = (id) => void captured.add(id);
+  base.hasPointerCapture = (id) => captured.has(id);
+  base.releasePointerCapture = (id) => void captured.delete(id);
   base.getBoundingClientRect = () => ({ left: -50, top: -50, width: 100, height: 100 });
   const knob = { style: { transform: '' } };
   return { base, knob };
