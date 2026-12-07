@@ -63,6 +63,7 @@ export class VirtualJoystick implements ResettableSource {
 
   /** Lässt den Joystick los (auch bei Fokusverlust oder Menü). */
   release(): void {
+    freeCapture(this.base, this.pointerId);
     this.pointerId = null;
     this.input.setAxis(SOURCE, 0, 0);
     this.input.setSteer(SOURCE, 0);
@@ -82,6 +83,14 @@ export class VirtualJoystick implements ResettableSource {
     this.unregister();
     this.release();
   }
+}
+
+/**
+ * Gibt ein noch bestehendes natives Pointer-Capture frei (Reset durch Dialog, Menü, Fokusverlust). Aufruf vor dem
+ * Vergessen der ID; das folgende `lostpointercapture` trifft eine Quelle ohne ID und ist wirkungslos (keine Rekursion).
+ */
+function freeCapture(el: HTMLElement, pointerId: number | null): void {
+  if (pointerId !== null && el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
 }
 
 /** Verknüpft ein Button-Element mit einer Aktion der gemeinsamen Eingabe. */
@@ -132,6 +141,7 @@ export class ActionButton implements ResettableSource {
 
   release(cancelled = false): void {
     const key = this.touchKey;
+    freeCapture(this.el, this.pointerId);
     this.pointerId = null;
     this.touchKey = null;
     if (key !== null) {

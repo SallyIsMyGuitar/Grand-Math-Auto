@@ -141,7 +141,8 @@ export class Hud {
   private trapTab(e: KeyboardEvent): void {
     const panel = this.activeOverlay;
     if (!panel) return;
-    const focusables = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+    // Nur sichtbare Elemente (ausgeblendete Schaltflächen wie „Annehmen“ im Vorschau-Rückfall zählen nicht).
+    const focusables = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[hidden]'));
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
     if (!first || !last) return void e.preventDefault();
@@ -228,9 +229,9 @@ export class Hud {
       console.error('Aufgabenoverlay konnte nicht geöffnet werden', error);
       this.missionOverlay.close();
       if (this.missions.state.status === 'active') this.missions.update(abandonMission(this.missions.state));
-      this.setBackgroundInert(false);
       this.activeOverlay = this.dialog;
       this.dialogProviderId = providerId;
+      this.setBackgroundInert(true); // vorhandener Inert-Pfad: alles außer dem wiederhergestellten Dialog gesperrt
       this.dialog.hidden = false;
       this.dialog.querySelector('[data-testid="dialog-status"]')!.textContent = 'Die Mission konnte nicht gestartet werden.';
       this.dialogAccept.hidden = false;

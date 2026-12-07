@@ -71,3 +71,47 @@ test('Aufgabe mit der Touch-Tastatur im Spiel lösen (reale Aufgabe, reale Valid
   // Keine native Bildschirmtastatur: die Eingabefelder sind keine Texteingaben.
   expect(await page.locator('[data-ov="root"] input, [data-ov="root"] textarea').count()).toBe(0);
 });
+
+test('K03: bestehendes Pointer-Capture (Joystick und Aktionstaste) wird beim Öffnen des Dialogs freigegeben', async ({ page, touch }) => {
+  await openGame(page);
+  const p = (await snap(page)).providers.find((q) => q.kind === 'teacher')!;
+  await teleport(page, p.x, p.y + 20);
+  await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+  const ids = await page.evaluate(() => {
+    const w = window as unknown as { __pid: Record<string, number> };
+    w.__pid = {};
+    for (const id of ['joystick', 'action1']) {
+      document.querySelector(`[data-testid="${id}"]`)!.addEventListener('pointerdown', (e) => (w.__pid[id] = (e as PointerEvent).pointerId));
+    }
+  });
+  void ids;
+  const jb = (await page.getByTestId('joystick').boundingBox())!;
+  const ab = (await page.getByTestId('action1').boundingBox())!;
+  await touch.start([{ x: jb.x + jb.width / 2, y: jb.y + jb.height / 2, id: 1 }]);
+  await touch.move([{ x: jb.x + jb.width / 2 + 40, y: jb.y + jb.height / 2, id: 1 }]);
+  await touch.start([{ x: ab.x + ab.width / 2, y: ab.y + ab.height / 2, id: 2 }]);
+  await expect(page.getByTestId('dialog')).toBeVisible();
+  const captured = () => page.evaluate(() => {
+    const w = window as unknown as { __pid: Record<string, number> };
+    return ['joystick', 'action1'].map((id) => document.querySelector(`[data-testid="${id}"]`)!.hasPointerCapture(w.__pid[id]!));
+  });
+  expect(await captured()).toEqual([false, false]); // Dialog: Reset hat beide Captures freigegeben
+  await page.getByTestId('dialog-accept').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-ov="root"]')).toHaveCount(1);
+  expect(await captured()).toEqual([false, false]);
+  await touch.move([{ x: jb.x + jb.width / 2 + 45, y: jb.y + jb.height / 2, id: 1 }]);
+  expect((await snap(page)).input).toMatchObject({ axisX: 0, axisY: 0, action1Held: false, action2Held: false });
+  await touch.end();
+  await page.locator('[data-ov="abort"]').click();
+  await page.locator('[data-ov="confirm-abort"]').click();
+  await expect.poll(async () => (await snap(page)).paused).toBe(false);
+  const back = await snap(page);
+  expect(back.input).toMatchObject({ axisX: 0, axisY: 0, action1Held: false });
+  expect(back.dialogProviderId).toBeNull();
+  // Neue Berührung funktioniert normal.
+  await touch.start([{ x: jb.x + jb.width / 2, y: jb.y + jb.height / 2, id: 3 }]);
+  await touch.move([{ x: jb.x + jb.width / 2 + 50, y: jb.y + jb.height / 2, id: 3 }]);
+  await expect.poll(async () => (await snap(page)).player.x, { timeout: 15_000 }).toBeGreaterThan(back.player.x + 5);
+  await touch.end();
+});

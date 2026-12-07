@@ -119,3 +119,66 @@ test('Browser-Hintergrundwechsel verliert die Mission nicht und gibt die Welt ni
   expect(b.input.locked).toBe(true);
   expect(b.simSteps).toBe(a.simSteps);
 });
+
+test('K01: ausfallende Zufallsquelle (einmalig) → Meldung im Dialog, kein pageerror, erneute Annahme gelingt', async ({ page }) => {
+  const errors = await openGame(page);
+  await standNear(page, 'teacher');
+  await page.keyboard.press('KeyL');
+  await expect(page.getByTestId('dialog-accept')).toBeVisible();
+  await page.evaluate(() => {
+    const original = crypto.getRandomValues.bind(crypto);
+    let failed = false;
+    crypto.getRandomValues = ((a: ArrayBufferView) => {
+      if (!failed) { failed = true; throw new Error('Testfehler Zufallsquelle'); }
+      return original(a as Uint8Array<ArrayBuffer>);
+    }) as typeof crypto.getRandomValues;
+  });
+  await page.getByTestId('dialog-accept').click();
+  await expect(page.getByTestId('dialog-status')).toContainText('nicht erstellt');
+  expect((await snap(page)).mission).toMatchObject({ status: 'idle', overlayOpen: false, overlayCount: 0 });
+  expect(errors.filter((e) => e.startsWith('pageerror'))).toEqual([]);
+  await page.getByTestId('dialog-accept').click();
+  await expect(page.locator('[data-ov="root"]')).toHaveCount(1);
+});
+
+test('K05: Fehler beim Overlay-Aufbau → Dialog modal wiederhergestellt (HUD inert), Pause und Sperre bleiben, erneute Annahme gelingt', async ({ page }) => {
+  await openGame(page);
+  await standNear(page, 'teacher');
+  await page.keyboard.press('KeyL');
+  await expect(page.getByTestId('dialog-accept')).toBeVisible();
+  const before = await snap(page);
+  await page.evaluate(() => {
+    const hud = document.getElementById('hud')!;
+    const original = hud.append.bind(hud);
+    let failed = false;
+    hud.append = ((...nodes: (Node | string)[]) => {
+      original(...nodes);
+      if (!failed) { failed = true; throw new Error('Testfehler Overlay-Aufbau'); }
+    }) as typeof hud.append;
+  });
+  await page.getByTestId('dialog-accept').click();
+  await expect(page.getByTestId('dialog-status')).toContainText('nicht gestartet');
+  await frames(page, 8);
+  const s = await snap(page);
+  expect(s.mission).toMatchObject({ status: 'idle', overlayOpen: false, overlayCount: 0 });
+  expect(s.paused).toBe(true);
+  expect(s.input.locked).toBe(true);
+  expect(s.simSteps).toBe(before.simSteps);
+  const inert = await page.evaluate(() => [...document.getElementById('hud')!.children].map((c) => ({ id: (c as HTMLElement).dataset['testid'] ?? c.className, inert: (c as HTMLElement).inert })));
+  for (const c of inert) expect(c.inert, c.id).toBe(c.id !== 'dialog');
+  await page.getByTestId('dialog-accept').click();
+  await expect(page.locator('[data-ov="root"]')).toHaveCount(1);
+});
+
+test('K04: Dialog mit ausschließlich „Schließen“ (Annehmen ausgeblendet): Tab und Shift+Tab bleiben im Dialog', async ({ page }) => {
+  await openGame(page);
+  await standNear(page, 'teacher');
+  await page.keyboard.press('KeyL');
+  // Zustand wie im Vorschau-Rückfall (kein Angebot): „Annehmen“ ist ausgeblendet.
+  await page.getByTestId('dialog-accept').evaluate((el) => { (el as HTMLButtonElement).hidden = true; });
+  await page.getByTestId('dialog-close').focus();
+  for (const combo of ['Shift+Tab', 'Tab', 'Shift+Tab', 'Tab']) {
+    await page.keyboard.press(combo);
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-testid'))).toBe('dialog-close');
+  }
+});

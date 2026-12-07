@@ -162,3 +162,26 @@ describe('Generierungsfehler', () => {
     expect(c.state).toBe(IDLE);
   });
 });
+
+describe('Seed-Quelle fällt aus (K01)', () => {
+  it('Fehler der Seedquelle: Fehlerzustand, kein aktiver Zustand, kein Ereignis; erneute Annahme gelingt', () => {
+    let calls = 0;
+    const c = new MissionController({
+      createSeed: () => {
+        if (++calls === 1) throw new Error('Zufallsquelle nicht verfügbar');
+        return 'ersatzseed';
+      },
+    });
+    const listener = vi.fn();
+    c.onAccepted(listener);
+    const first = c.accept(LEHRKRAFT);
+    expect(first).toMatchObject({ ok: false, reason: 'generation_failed', message: MISSION_START_FAILED_MESSAGE });
+    expect(first.ok === false && first.detail).toContain('Zufallsquelle nicht verfügbar');
+    expect(c.state).toBe(IDLE);
+    expect(listener).not.toHaveBeenCalled();
+    const second = c.accept(LEHRKRAFT);
+    expect(second.ok).toBe(true);
+    expect(c.state.status).toBe('active');
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});

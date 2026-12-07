@@ -97,9 +97,11 @@ export class MissionController {
         detail: `Annahme im Zustand „${this.current.status}“ abgelehnt`,
       };
     }
-    const seed = this.createSeed();
+    let seed = '';
     let next: MissionState;
     try {
+      // Seed-Erzeugung gehört zum Fehlerpfad: eine ausfallende Zufallsquelle darf keinen unbehandelten Fehler auslösen.
+      seed = this.createSeed();
       next = acceptMission(this.current, definition, this.generate(definition, seed));
     } catch (error) {
       const detail = error instanceof MissionGenerationError ? `${error.reason}: ${error.message}` : error instanceof Error ? error.message : String(error);
