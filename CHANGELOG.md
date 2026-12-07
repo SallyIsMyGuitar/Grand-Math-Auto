@@ -1,11 +1,11 @@
 # Changelog
 
 ## Unveröffentlicht – P2.3.3.2: Testlücken aus dem Nachreview zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
-Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `de409b9`. Review 6227134913. **Bereit zum unabhängigen Review, nicht technisch freigegeben.** Keine Änderung an Spielcode, Generatoren, Abhängigkeiten oder Version.
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `de409b9`. Review 6227134913. **Bereit zum unabhängigen Nachreview, nicht technisch freigegeben.** T161–T162 bestätigt, Zeitlimit 150 s genehmigt. Geändert sind nur Tests, Doku und zwei Begrüßungstexte; keine Änderung an Spielmechanik, Generatoren, Abhängigkeiten oder Version.
 - P2 Wiederholungstest wieder vierstufig (Lehrkraft → Terminal → Lehrkraft → Terminal) mit vier verschiedenen Seeds; eigenes Testlimit statt gekürzter Abdeckung.
 - P2 Neue Tests mit echten Zeigerklicks je Auftraggeber über den vollständigen Missionsablauf (Bildschirmtasten, Feldwechsel, Auswahl, Hinweis, Prüfen, Weiter, Weiterspielen); Gegenprobe mit `pointer-events: none` dokumentiert (TESTING.md).
-- P3 Querverweis in DECISIONS.md präzisiert; Begrüßungstext im Vorschaufallback (`diedorf-test.json`) bewusst zurückgestellt und als offen geführt.
-- Offen: unabhängiges Review, fachliche Abnahme, physischer iPad-Test, Entscheidung zum Vorschautext.
+- P3 Querverweis in DECISIONS.md präzisiert; Begrüßungstexte in `diedorf-test.json` neutral formuliert (T163), sodass sie im regulären Spiel und im Vorschaufallback zutreffen.
+- Offen: unabhängiges Nachreview, fachliche Abnahme, physischer iPad-Test.
 
 ## Unveröffentlicht – P2.3.3.1: Reviewkorrekturen K01–K09 zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
 Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `f48a207`. **Bereit zum unabhängigen Nachreview, nicht technisch freigegeben.**

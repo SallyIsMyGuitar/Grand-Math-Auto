@@ -481,11 +481,11 @@ Ausgangscommit `f48a207`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **
 | C | K02 Changelog, K07 Spieltexte, K08 Bestätigungen/Ablösungen | umgesetzt |
 
 ### P2.3.3.2 – Testlücken aus dem Nachreview zu PR #16 (Review 6227134913, 07.12.2026, 0.9.0-prototype unverändert)
-Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Review; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** T161–T162 sind Umsetzungsvorschläge.
+Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** T161–T162 vom Game Director bestätigt, T163 ergänzt.
 
 | Befund | Gegenstand | Status |
 |---|---|---|
 | P2 `mission-lifecycle.spec.ts:141` | Wiederholungstest wieder mit vier Annahmen (Lehrkraft → Terminal → Lehrkraft → Terminal), vier verschiedene Seeds | umgesetzt (T161) |
 | P2 `mission-lifecycle.spec.ts:32` | Echte Zeigerklicks im vollständigen Ablauf je Auftraggeber, Gegenprobe mit `pointer-events: none` | umgesetzt (T162) |
-| P3 `diedorf-test.json:303/317` | Begrüßungstext im Vorschaufallback verspricht Auftrag ohne Annahme | **offen, zurückgestellt**, Entscheidung Game Director |
+| P3 `diedorf-test.json:303/317` | Begrüßungstexte im Vorschaufallback versprachen einen Auftrag ohne Annahme | umgesetzt (T163), Texte neutral für Regelspiel und Vorschaufallback |
 | P3 `DECISIONS.md:484` | Querverweis T146–T150 / T155 | umgesetzt (Einzelverweise) |

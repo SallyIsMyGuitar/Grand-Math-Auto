@@ -300,7 +300,7 @@
    "displayName": "Lehrkraft (Platzhalter)",
    "x": 700,
    "y": 505,
-   "greeting": "Hallo! Ich bin eine Platzhalter-Lehrkraft im technischen Prototyp. Ich biete dir einen Auftrag mit fünf Aufgaben zur Bruchrechnung an.",
+   "greeting": "Hallo! Ich bin eine Platzhalter-Lehrkraft im technischen Prototyp. Schau dir mein Angebot zur Bruchrechnung an.",
    "offer": {
     "id": "angebot-lehrkraft-01",
     "title": "Vorschau: Auftrag der Lehrkraft",
@@ -314,7 +314,7 @@
    "displayName": "Auftragsterminal",
    "x": 1014,
    "y": 532,
-   "greeting": "Auftragsterminal (Platzhalter). Hier kannst du einen Auftrag mit fünf gemischten Mathematikaufgaben annehmen.",
+   "greeting": "Auftragsterminal (Platzhalter). Hier siehst du das Angebot mit gemischten Mathematikaufgaben.",
    "offer": {
     "id": "angebot-terminal-01",
     "title": "Vorschau: Auftrag am Terminal",
