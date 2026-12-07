@@ -470,3 +470,12 @@ Ausgangscommit von P2.3.3: `2e637d3`. Claude Sonnet 5.5, Claude Code, Denkaufwan
 | P2.5 | zurückgestellt |
 
 Offen für spätere Phasen: P2.4 (XP/Ränge), Persistenz (P2.5), Liefer-/Code-Missionen, weitere Auftraggeber, ASCII-Minuszeichen in älteren Generatoren, O14 und amtliche PDF-Sichtprüfungen.
+
+### P2.3.3.1 – Reviewkorrekturen K01–K09 (PR #16, 07.12.2026, 0.9.0-prototype unverändert)
+Ausgangscommit `f48a207`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** T117–T160 bestätigt.
+
+| Paket | Befunde | Status |
+|---|---|---|
+| A | K01 Seed-Fehlerpfad, K03 Pointer-Capture, K04 Fokusfalle, K05 Modalität nach Overlay-Fehler | umgesetzt |
+| B | K06 Pausentest, K09 Doppelklick-Test, CI-Laufzeit der Missionsabläufe | umgesetzt |
+| C | K02 Changelog, K07 Spieltexte, K08 Bestätigungen/Ablösungen | umgesetzt |

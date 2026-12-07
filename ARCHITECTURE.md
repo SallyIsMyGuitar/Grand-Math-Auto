@@ -185,3 +185,6 @@ Unzulässige Aufrufe werfen einen Fehler und lassen den Zustand unverändert. St
 - **Zustandsverantwortung:** `MissionController` besitzt den `MissionState`; das Overlay meldet Änderungen (`onStateChange`), das HUD verdrahtet. **Pause und Eingabesperre:** nur `Hud` (`paused`, `InputState.setLocked`), durchgehend vom Anbieterdialog bis zur Rückkehr. **Seed:** 128 Bit `crypto.getRandomValues` je Annahme. **Anbieterzuordnung:** `MissionDefinition.providerId`.
 - **Lebenszyklus:** siehe P2.3.3-B/C oben. Reload verwirft die Mission (keine Persistenz).
 - **Bekannte Einschränkungen:** kein physischer iPad-Test; ASCII-Minuszeichen in älteren Generatorfamilien; Fokusziel nach der Rückkehr ist das zuvor fokussierte Element; Missionsfortschritt, XP, Ränge nicht vorhanden.
+
+## Stand P2.3.3.1 (07.12.2026, 0.9.0-prototype unverändert)
+- `MissionController.accept` erzeugt den Seed innerhalb des Fehlerpfads (Fehler → `generation_failed`, Zustand `idle`). `InputState`-Quellen (`VirtualJoystick`, `ActionButton`) geben beim Reset ein bestehendes Pointer-Capture frei (`freeCapture`). Die Fokusfalle des HUD berücksichtigt nur sichtbare Elemente; nach fehlgeschlagenem Overlay-Aufbau wird der Dialog samt Inert-Zustand der übrigen HUD-Elemente wiederhergestellt. Keine neuen Schnittstellen.
