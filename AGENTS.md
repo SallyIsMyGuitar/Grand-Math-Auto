@@ -65,6 +65,8 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 - P2.3.3-D (Gesamttests, Dokumentation, Version 0.9.0-prototype, Draft-PR): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. P2.3.3 implementiert, bereit zur unabhängigen Prüfung (GPT-6.2 Sol / Codex); GAME-04: technische Gesamtfreigabe, fachliche Abnahme und physischer iPad-Test ausstehend. P2.4 nicht begonnen, P2.5 zurückgestellt.
 - P2.3.3.1 (Reviewkorrekturen K01–K09 zu PR #16, Review 6213658481): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Korrekturen umgesetzt, bereit zum unabhängigen Nachreview, nicht technisch freigegeben. T117–T160 vom Game Director bestätigt.
 
+- P2.3.3.2 (Testlücken aus dem Nachreview 6227134913 zu PR #16): Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Reine Testergänzung (vierstufiger Wiederholungstest, Zeigerklick-Abläufe); implementiert, bereit zum unabhängigen Review, nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.
+
 ### CI-Hotfix Vitest-Worker (07.12.2026)
 - Branch `fix/ci-vitest-workers`: DeepSeek V4.1 Flash (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand automatisch). Reine CI-Korrektur nach dem Merge von PR #13: ausschließlich der Schritt `npm test` im Job `checks` bekommt `env: VITEST_MAX_WORKERS: '1'`, weil die unabhängigen Reviews die vollständige Suite nur mit einem Worker und unveränderten Zeitlimits stabil durchliefen. Keine Änderung an Tests, Zeitlimits, Retries, Generatoren, Spielmechanik, Abhängigkeiten, Version, den fünf CI-Pflichtjobs oder dem Deployment-Gate; Auslöser des Gate-Jobs bleibt unverändert. Unabhängige Prüfung und Freigabe stehen aus.
 

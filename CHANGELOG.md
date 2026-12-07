@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – P2.3.3.2: Testlücken aus dem Nachreview zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `de409b9`. Review 6227134913. **Bereit zum unabhängigen Review, nicht technisch freigegeben.** Keine Änderung an Spielcode, Generatoren, Abhängigkeiten oder Version.
+- P2 Wiederholungstest wieder vierstufig (Lehrkraft → Terminal → Lehrkraft → Terminal) mit vier verschiedenen Seeds; eigenes Testlimit statt gekürzter Abdeckung.
+- P2 Neue Tests mit echten Zeigerklicks je Auftraggeber über den vollständigen Missionsablauf (Bildschirmtasten, Feldwechsel, Auswahl, Hinweis, Prüfen, Weiter, Weiterspielen); Gegenprobe mit `pointer-events: none` dokumentiert (TESTING.md).
+- P3 Querverweis in DECISIONS.md präzisiert; Begrüßungstext im Vorschaufallback (`diedorf-test.json`) bewusst zurückgestellt und als offen geführt.
+- Offen: unabhängiges Review, fachliche Abnahme, physischer iPad-Test, Entscheidung zum Vorschautext.
+
 ## Unveröffentlicht – P2.3.3.1: Reviewkorrekturen K01–K09 zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
 Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `f48a207`. **Bereit zum unabhängigen Nachreview, nicht technisch freigegeben.**
 - K01 Seed-Erzeugung im Fehlerpfad von `MissionController.accept`; K03 Pointer-Capture wird beim Reset von Joystick und Aktionstasten freigegeben; K04 Fokusfalle berücksichtigt nur sichtbare Elemente; K05 Modalität (Inert) nach fehlgeschlagenem Overlay-Aufbau wiederhergestellt.

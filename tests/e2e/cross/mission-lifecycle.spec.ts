@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
 import type { MathTask } from '../../../src/math/types';
 import { typedCorrect } from '../../unit/overlayTyping';
+import { typeKeypad } from '../overlay/helpers';
 import { expect, frames, openGame, snap, teleport, test, type Snapshot } from '../helpers';
 
 const MISSION = { teacher: 'mission-lehrkraft-01-brueche', terminal: 'mission-terminal-01-gemischt' } as const;
@@ -30,8 +31,11 @@ async function start(page: Page, kind: 'teacher' | 'terminal'): Promise<{ tasks:
 }
 
 // Laufzeit: Jede Playwright-Aktionsprüfung („stabil, sichtbar“) kostet auf dem Software-Renderer der CI rund eine Sekunde; die
-// langen Abläufe überschritten damit das Testlimit von 30 s. Eingaben laufen daher über die physische Tastatur (vom Overlay
-// unterstützt), Schaltflächen werden direkt aktiviert (`activate`). Zeigerklicks und Touch sind in den übrigen Specs abgedeckt.
+// langen Abläufe überschritten damit das Testlimit von 30 s. Die Zustands- und Lebenszyklustests laufen daher über die
+// physische Tastatur (vom Overlay unterstützt), Schaltflächen werden direkt aktiviert (`activate`). `HTMLElement.click()`
+// prüft nur die Handler, nicht Trefferfläche, Überdeckung oder Sperrung per `pointer-events`. Den Zeigerpfad im vollständigen
+// Spielablauf (Bildschirmtasten, Feldwechsel, Auswahl, Hinweis, „Prüfen“, „Weiter“, „Weiterspielen“) decken daher die Tests
+// „echte Zeigerklicks“ am Dateiende ab; sie erhalten ein eigenes, größeres Zeitlimit (`POINTER_TIMEOUT`).
 const activate = (page: Page, name: string) => ov(page, name).evaluate((el) => (el as HTMLElement).click());
 
 async function typeCorrect(page: Page, task: MathTask): Promise<void> {
@@ -61,6 +65,9 @@ async function expectBackInWorld(page: Page, player: Snapshot['player']): Promis
   expect((await snap(page)).player).toEqual(player);
   expect((await snap(page)).dialogProviderId).toBeNull();
 }
+
+/** Zeitlimit der Tests mit vielen echten Zeigeraktionen (CI-Software-Renderer: rund eine Sekunde je Aktionsprüfung). */
+const POINTER_TIMEOUT = 150_000;
 
 const stat = async (page: Page, name: string) => Number(await ov(page, name).textContent());
 
@@ -138,18 +145,22 @@ test('Abbruch: Ablehnen erhält den Bearbeitungsstand, Bestätigen führt nach i
   expect(errors).toEqual([]);
 });
 
-test('Wiederholung: beide Auftraggeber unbegrenzt, jeweils neuer Seed, keine Sperre nach Abbrüchen', async ({ page }) => {
+test('Wiederholung: beide Auftraggeber unbegrenzt, jeweils neuer Seed, keine Sperre nach Abbrüchen (Lehrkraft → Terminal → Lehrkraft → Terminal)', async ({ page }) => {
+  test.setTimeout(POINTER_TIMEOUT);
   const errors = await openGame(page);
   const seeds: string[] = [];
-  for (const kind of ['teacher', 'terminal', 'teacher'] as const) {
+  const order = ['teacher', 'terminal', 'teacher', 'terminal'] as const;
+  for (const [i, kind] of order.entries()) {
     const m = await start(page, kind);
     seeds.push(m.seed);
-    expect((await snap(page)).mission.missionId).toBe(MISSION[kind]);
+    expect((await snap(page)).mission.missionId, `Annahme ${i + 1} (${kind})`).toBe(MISSION[kind]);
+    expect(m.tasks, `Annahme ${i + 1} (${kind})`).toHaveLength(5);
     await ov(page, 'abort').click();
     await ov(page, 'confirm-abort').click();
     await expectBackInWorld(page, m.player);
   }
-  expect(new Set(seeds).size).toBe(3);
+  expect(seeds).toHaveLength(4);
+  expect(new Set(seeds).size).toBe(4); // paarweise verschiedene Seeds, auch bei der zweiten Terminalannahme
   expect(errors).toEqual([]);
 });
 
@@ -200,3 +211,44 @@ test('Pause bei Hinweisen und Musterlösung; doppeltes „Weiter“ wechselt gen
   await frames(page, 5);
   await expect(ov(page, 'count')).toHaveText('Aufgabe 2 von 5');
 });
+
+// Echte Zeigerklicks (Koordinatenklick mit Trefferprüfung) statt `HTMLElement.click()`: vollständiger Spielablauf über
+// Bildschirmtasten, Feldwechsel (Zähler/Nenner), Auswahl, Hinweis, „Prüfen“, „Weiter“ und „Weiterspielen“. Ist eine Schaltfläche
+// überdeckt oder per `pointer-events: none` gesperrt, scheitert dieser Pfad, die DOM-Aktivierung der Tests oben nicht.
+async function enterByPointer(page: Page, task: MathTask): Promise<void> {
+  const t = typedCorrect(task);
+  if (t.kind === 'number') await typeKeypad(page, t.text);
+  else if (t.kind === 'fraction') {
+    await typeKeypad(page, t.num);
+    await ov(page, 'field-den').click();
+    await typeKeypad(page, t.den);
+    await ov(page, 'field-num').click(); // Zurückwechseln: Zähler muss unverändert bleiben
+    // Anzeige normalisiert das ASCII-Minus zu „−“ (U+2212).
+    await expect(ov(page, 'field-num')).toContainText(t.num.replaceAll('-', '−'));
+    await expect(ov(page, 'field-den')).toContainText(t.den.replaceAll('-', '−'));
+  } else await page.locator(`[data-choice-id="${t.id}"]`).click();
+}
+
+for (const kind of ['teacher', 'terminal'] as const) {
+  test(`${kind}: echte Zeigerklicks – Eingabe, Feldwechsel, Hinweis, Prüfen, Weiter, Weiterspielen über fünf Aufgaben`, async ({ page }) => {
+    test.setTimeout(POINTER_TIMEOUT);
+    const errors = await openGame(page);
+    const { tasks, player } = await start(page, kind);
+    for (const [i, task] of tasks.entries()) {
+      await expect(ov(page, 'count')).toHaveText(`Aufgabe ${i + 1} von 5`);
+      if (i === 1) { // Hinweis per Zeigerklick; die Aufgabe zählt danach als „mit Hinweis“
+        await ov(page, 'help-button').click();
+        await expect(ov(page, 'help-button')).toContainText('Hinweis 2');
+      }
+      await enterByPointer(page, task);
+      await ov(page, 'check').click();
+      await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
+      await ov(page, 'next').click();
+    }
+    await expect(ov(page, 'summary')).toBeVisible();
+    expect([await stat(page, 'stat-independent'), await stat(page, 'stat-hints'), await stat(page, 'stat-solution'), await stat(page, 'stat-total')]).toEqual([4, 1, 0, 5]);
+    await ov(page, 'continue').click();
+    await expectBackInWorld(page, player);
+    expect(errors).toEqual([]);
+  });
+}

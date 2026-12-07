@@ -481,7 +481,7 @@ T156–T158 sind inzwischen vom Game Director bestätigt (früherer Stand: Vorsc
 | T158 | **Testschnittstelle:** `snapshot().mission.seed` (nur E2E-Build), Aufgaben werden in den Tests über den Seed mit dem realen Missionskern reproduziert und tatsächlich gelöst. | Keine Umgehung der Mathematik. | `src/testing/e2eApi.ts` |
 
 ## Phase 2 – P2.3.3-D / Gesamtintegration (07.12.2026; Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel)
-T117–T160 (einschließlich T141(a)/(b)) sind vom Game Director bestätigt (Stand P2.3.3.1). T146–T150 sind historisch teilweise überholt, siehe Vermerke bei T149, T150 und T155.
+T117–T160 (einschließlich T141(a)/(b)) sind vom Game Director bestätigt (Stand P2.3.3.1). Historisch überholt sind T149 (→ präzisiert durch T151), T150 (Zwischenstand aus Paket A) und T155 (→ abgelöst durch T156); maßgeblich sind die Vermerke an den jeweiligen Einträgen.
 
 | ID | Entscheidung | Begründung | Dateien |
 |---|---|---|---|
@@ -490,3 +490,13 @@ T117–T160 (einschließlich T141(a)/(b)) sind vom Game Director bestätigt (Sta
 
 ## Phase 2 – P2.3.3.1 / Reviewkorrekturen K01–K09 zu PR #16 (07.12.2026; Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel)
 **Bestätigungsstand:** T117–T160 sind vom Game Director bestätigt (einschließlich T141(a) und T141(b)). Es wurden keine neuen Entscheidungen getroffen; die Korrekturen K01, K03–K07, K09 sind Fehlerbehebungen ohne Konzeptänderung, K02 und K08 betreffen die Dokumentation. Ablösungen: T149 → präzisiert durch T151; T150 historischer Zwischenstand aus Paket A; T155 → abgelöst durch T156. Unabhängiges Nachreview steht aus.
+
+## Phase 2 – P2.3.3.2 / Testlücken aus dem Nachreview zu PR #16 (07.12.2026; Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel)
+Nachreview 6227134913 (Prüfcommit `a31dd2f`, PR #16 inzwischen gemergt als `de409b9`). **Keine Spiel-, Generator- oder Konzeptänderung; reine Testabdeckung und Dokumentation.** T161–T162 sind Umsetzungsvorschläge und noch nicht vom Game Director bestätigt.
+
+| ID | Entscheidung | Begründung | Dateien |
+|---|---|---|---|
+| T161 | **Wiederholungstest wieder vierstufig** (Lehrkraft → Terminal → Lehrkraft → Terminal) im selben Spiel mit vier paarweise verschiedenen Seeds; eigenes Testlimit (`POINTER_TIMEOUT`) statt Kürzung der Abdeckung. | Review P2: Die zweite Terminalannahme samt Seed war in der CI nicht abgedeckt; die Kürzung auf drei Annahmen war nur eine Laufzeitmaßnahme (T-K09 in P2.3.3.1). | tests/e2e/cross/mission-lifecycle.spec.ts |
+| T162 | **Zeigerpfad als eigener Test je Auftraggeber:** vollständiger Ablauf mit echten Koordinatenklicks (Bildschirmtasten, Feldwechsel Zähler/Nenner, Auswahl, Hinweis, „Prüfen“, „Weiter“, „Weiterspielen“). Die übrigen Lebenszyklustests behalten die schnelle DOM-Aktivierung (`HTMLElement.click()`). | Review P2: DOM-Aktivierung umgeht Trefferprüfung und Überdeckung. Gegenprobe: Mit `pointer-events: none !important` auf „Weiter“ scheitert der Zeigertest, der DOM-Test besteht. | tests/e2e/cross/mission-lifecycle.spec.ts |
+
+**Zurückgestellt (P3, nicht blockierend):** Im Vorschaufallback (`src/world/maps/diedorf-test.json:303` und `:317`) verspricht die Begrüßung einen Auftrag, während die Vorschau keine Annahme anbietet (Missionsdefinition ausgeblendet). Das betrifft Spieltext und Vorschauverhalten, nicht die Testabdeckung; Entscheidung des Game Directors offen (O-Eintrag in TASKS.md). Der historische Querverweis in DECISIONS.md (T146–T150 / T155) ist präzisiert.
