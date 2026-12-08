@@ -1,10 +1,12 @@
 # Grand Math Auto (GMA) – Game Design Document
 
-**Version:** 0.1.0 · **Stand:** 02.12.2026 · **Status:** Konzeptbaseline, Implementierung ausstehend
+**Version:** 0.1.0 · **Stand:** 02.12.2026 · **Status:** Konzeptbaseline; Umsetzungs- und Prüfstand siehe Hinweis unten
 
 **Game Director:** Stefan Späth · **Arbeitstitel:** Grand Math Auto · **Vorgeschlagener Untertitel:** Deine Stadt. Dein Abenteuer. Deine Mathematik.
 
 Dieses Dokument fasst die bestätigten Designentscheidungen zusammen. Als Vorschläge oder offen markierte Details sind keine Freigabe zur eigenmächtigen Erweiterung. Die ergänzenden 13 Dokumente konkretisieren die Umsetzung. Bei Widersprüchen entscheidet der Game Director; die Entscheidung wird in `DECISIONS.md` festgehalten.
+
+**Umsetzungsstand (08.12.2026):** Die Konzeptbaseline bleibt inhaltlich unverändert. Umgesetzt ist Version `0.9.0-prototype`: P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt (PR #4 bis PR #10) und deployed; P2.3 – Missionssystem (GAME-04) ist technisch abgeschlossen und unabhängig freigegeben (PR #17 gemergt, Nachreview 6228945233 APPROVED), die physische Abnahme auf dem iPad hat der Game Director am 08.12.2026 durchgeführt. Offen sind die fachliche Abnahme, O14, die amtlichen PDF-Sichtprüfungen, P2.4 (nicht begonnen) und P2.5 (zurückgestellt). Maßgeblich für den Status sind `TASKS.md`, `ROADMAP.md` und `CHANGELOG.md`.
 
 ## 1. Projektvision und Spielidentität
 Eine gewaltfreie, frei erkundbare 2D-Spielwelt nach dem grundlegenden Spielgefühl von GTA 1/2 verbindet regionale Orte mit mathematischer Grundwissenswiederholung. Das Spiel ist kein Nachbau geschützter Grafiken, Karten oder Logos. Es besitzt keinen verpflichtenden Handlungsstrang. Der Spieler ist ein Abenteurer, der selbst bestimmt, wo er unterwegs ist und welche Herausforderungen er annimmt. Mathematik ist der zentrale Inhalt und nicht bloß ein Zugangsschlüssel zu einem ansonsten fachfremden Spiel.

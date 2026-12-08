@@ -1,5 +1,5 @@
 # Teststrategie und Qualitätsstandards
-Status: Testplan. Die Abschnitte zu den Phasen und Teilaufgaben beschreiben den historischen Prüfstand zum jeweiligen Zeitpunkt; dementsprechend sind auch einige Zeitaussagen (z. B. „steht aus“) historisch zu lesen. Aktueller Stand (07.12.2026, vom Game Director bestätigt): P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt (PR #4 bis PR #10) und deployed (DECISIONS.md D24); O14 und die amtlichen PDF-Sichtprüfungen bleiben offen.
+Status: Testplan. Die Abschnitte zu den Phasen und Teilaufgaben beschreiben den historischen Prüfstand zum jeweiligen Zeitpunkt; dementsprechend sind auch einige Zeitaussagen (z. B. „steht aus“) historisch zu lesen. Aktueller Stand (08.12.2026, Version `0.9.0-prototype`): P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt (PR #4 bis PR #10) und deployed (DECISIONS.md D24); P2.3 – Missionssystem (GAME-04) ist technisch abgeschlossen und unabhängig freigegeben (PR #17 gemergt, Nachreview 6228945233 APPROVED), alle fünf CI-Pflichtjobs und das Pages-Deployment waren erfolgreich; die physische Abnahme auf dem iPad hat der Game Director am 08.12.2026 durchgeführt, Einzelprüfungen der Checkliste sind nicht als bestanden dokumentiert. Offen bleiben die fachliche Abnahme, O14 und die amtlichen PDF-Sichtprüfungen.
 
 ## Ebenen
 - Unit (Vitest): Generatoren, Antwortvalidierung, XP/Rang, Fortschritt, Missionszustände, Speicherprüfung und Migration.
@@ -610,7 +610,7 @@ Korrektur: Der Schritt `npm test` im Job `build` von `.github/workflows/pages.ym
 - K10: Prozenttest in `review-a.spec.ts` verschärft.
 - Ergebnisse siehe Abschlussbericht und PR; **nicht lokal ausführbar:** WebKit (kein WebKit-Binary), Canvas-Fallback nur soweit lokal gelaufen (siehe PR).
 
-### Abnahmecheckliste physisches iPad (Game Director; **nicht durchgeführt**)
+### Abnahmecheckliste physisches iPad (Game Director; **am 08.12.2026 durchgeführt**, Einzelprüfungen nicht als bestanden dokumentiert)
 1. Bei der Lehrkraft „Sprechen“, Mission annehmen; Welt steht, Joystick/Tasten reagieren nicht.
 2. Brüche mit der Touch-Tastatur eingeben (Zähler, ⇅ Nenner, Löschen); schnelle wiederholte Zifferneingaben (keine verschluckten/doppelten Ziffern, keine native Bildschirmtastatur).
 3. Hinweis 1, Hinweis 2, Musterlösung; danach Antwortsperre und „Weiter“.
@@ -640,3 +640,17 @@ Korrektur: Der Schritt `npm test` im Job `build` von `.github/workflows/pages.ym
 - **Nachreview 6228053077 (K01–K03):** Der Terminal-Zeigertest verwendet den festen Testseed `00000000000000000000000000000003` (nur im Test über `crypto.getRandomValues` für 16-Byte-Arrays gesetzt; produktive Seed-Erzeugung unverändert) und weist Zahlen-, Bruch- und Auswahlaufgaben explizit nach (101 von 256 Zufallsseeds enthielten laut Review keine Auswahlaufgabe). Der Bruch-Rückwechsel prüft das aktive Zählerfeld (`aria-label` „aktiv“), die Wirkung von ⌫ und erneuter Eingabe auf den Zähler und den unveränderten Nenner.
 - **Gegenproben (lokal, vollständig zurückgenommen):** (1) `pointer-events: none !important` auf `[data-choice-id]`: Terminal-Zeigertest scheitert (Auswahlklick wird nicht zugestellt, Timeout). (2) Unterdrückte `click`-/`focus`-/Zeiger-Handler von `field-num` (Capture-Listener mit `stopImmediatePropagation`): Lehrkraft-Zeigertest scheitert mit „Zähler: 1“ statt „aktiv“.
 - **Ergebnisse (lokal, Chromium, 1 Worker, keine Retries):** `VITEST_MAX_WORKERS=1 npm run check` bestanden (815 Unit-Tests, Typprüfung, Build); `git diff --check` sauber; `npm run build:e2e` bestanden; alle 30 Missionslebenszyklustests (10 je Projekt: Desktop, iPad-Emulation, Canvas-Fallback) bestanden. Die vollständige Suite wurde nach K01–K03 nicht erneut ausgeführt (zuvor 608 bestanden; geändert sind nur Zeigertests und Doku). Nicht ausgeführt: WebKit, physischer iPad-Test.
+
+## P2.3-Abschluss (08.12.2026, 0.9.0-prototype unverändert)
+Kein neuer Testlauf in diesem Schritt; reine Statusdokumentation auf Grundlage der bereits vorliegenden Nachweise.
+
+| Prüfung | Nachweis |
+|---|---|
+| Unabhängiges Nachreview | **APPROVED** (Review 6228945233 zum Prüfcommit `767e819`); als Review-Kommentar geführt, technischer GitHub-Status COMMENTED, weil das verbundene Konto den PR erstellt hat |
+| CI PR-Head | alle fünf CI-Pflichtjobs erfolgreich (Lauf 47903771099, `767e819`) |
+| CI Merge-Commit | alle fünf CI-Pflichtjobs erfolgreich (Lauf 47908072236, `f8782e8`) |
+| Pages-Deployment | erfolgreich (Lauf 47912441424, manuell von `main`) |
+| Physische Abnahme auf dem iPad | am 08.12.2026 durch den Game Director durchgeführt; keine Einzelprüfungen der Checkliste im Repository dokumentiert, insbesondere nicht Punkt 12 |
+
+- **Weiter offen:** fachliche Abnahme durch den Game Director, O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfungen, TECH-01 (Geräteprofil), lokaler WebKit-Lauf (der WebKit-CI-Job ist Bestandteil der fünf Pflichtjobs), Doppelklickschutz am physischen Gerät (Checkliste Punkt 12).
+- **Bekannte Grenzen unverändert:** kein Fortschritts- oder Speicherstandssystem, ASCII-Minuszeichen in älteren Generatorfamilien, Fokusziel nach der Rückkehr, Reload verwirft eine laufende Mission.

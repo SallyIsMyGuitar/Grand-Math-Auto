@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – P2.3-Abschluss: Statusdokumentation nach Merge von PR #17 (08.12.2026, 0.9.0-prototype unverändert)
+Rein dokumentarische Bereinigung direkt auf `main` mit ausdrücklicher Genehmigung des Game Directors; kein Spielcode, keine Tests, keine Workflows, keine Versionsanhebung, kein Deployment, kein Beginn von P2.4.
+- P2.3.3.2 ist abgeschlossen: PR #17 gemergt (letzter geprüfter PR-Head `767e819`, Merge-Commit `f8782e8`); abschließendes unabhängiges Nachreview **APPROVED** (Review 6228945233, als Review-Kommentar geführt, technischer GitHub-Status COMMENTED, weil das verbundene Konto den PR erstellt hat).
+- Alle fünf CI-Pflichtjobs erfolgreich für PR-Head (Lauf 47903771099) und Merge-Commit (Lauf 47908072236); Pages-Deployment erfolgreich (Lauf 47912441424).
+- Physische Abnahme auf dem iPad durch den Game Director am 08.12.2026 durchgeführt; Einzelprüfungen der Abnahmecheckliste sind nicht als bestanden dokumentiert (insbesondere Punkt 12, Doppelklickschutz). TECH-01 (Geräteprofil) bleibt offen.
+- Aktualisiert: AGENTS.md, GDD.md, README.md, ROADMAP.md, TASKS.md, DECISIONS.md (neuer Abschnitt „Projektstand nach P2.3“, D24 als historisch gekennzeichnet), ARCHITECTURE.md, TESTING.md, CHANGELOG.md. Historische Entwicklungs- und Reviewberichte bleiben unverändert erhalten.
+- Offen: fachliche Abnahme durch den Game Director, O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfungen; P2.4 nicht begonnen, P2.5 zurückgestellt.
+
 ## Unveröffentlicht – P2.3.3.2: Testlücken aus dem Nachreview zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
 Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `de409b9`. Review 6227134913. **Bereit zum unabhängigen Nachreview, nicht technisch freigegeben.** T161–T162 bestätigt, Zeitlimit 150 s genehmigt. Geändert sind nur Tests, Doku und zwei Begrüßungstexte; keine Änderung an Spielmechanik, Generatoren, Abhängigkeiten oder Version.
 - P2 Wiederholungstest wieder vierstufig (Lehrkraft → Terminal → Lehrkraft → Terminal) mit vier verschiedenen Seeds; eigenes Testlimit statt gekürzter Abdeckung.

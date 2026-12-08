@@ -1,6 +1,8 @@
 # Entscheidungsregister
 Stand 02.12.2026. Konsolidierte Entscheidungen aus der Konzeptphase, keine wörtliche Rekonstruktion sämtlicher Kreativimpulse.
 
+Aktueller Projektstand (08.12.2026, dokumentarische Bereinigung nach P2.3): Version `0.9.0-prototype`; P2.3 – Missionssystem (GAME-04) ist technisch abgeschlossen und unabhängig freigegeben, PR #17 gemergt, physische Abnahme auf dem iPad durch den Game Director am 08.12.2026 durchgeführt; offen sind die fachliche Abnahme, O14 und die amtlichen PDF-Sichtprüfungen. Die Angaben in den Abschnitten zu den einzelnen Phasen und Paketen beschreiben den historischen Stand zum jeweiligen Zeitpunkt; Einzelheiten im Abschnitt „Projektstand nach P2.3“ am Ende des Dokuments.
+
 | ID | Entscheidung | Status |
 |---|---|---|
 | D01 | Gewaltfreie GTA-inspirierte Sandbox, Mathematik zentral, keine Storypflicht | bestätigt |
@@ -364,7 +366,7 @@ T115: **Dependabot nur für GitHub Actions.** Neu: `.github/dependabot.yml` mit 
 
 T116: **Keine Laufzeit-Unterdrückung und keine vorgetäuschte Pages-Prüfung.** Die Warnungen werden ausschließlich durch echte Node-24-Laufzeiten der Actions beseitigt; keine `ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION`- oder vergleichbare Umgebungsvariablen. Wirkung auf CI ist mit dem PR-Lauf belegbar; der Pages-Workflow (`workflow_dispatch`, nur `refs/heads/main`) kann erst nach dem Merge unter regulären Bedingungen laufen und gilt bis dahin als **nicht geprüft**. Version 0.8.3-prototype bleibt unverändert; P2.2.1–P2.2.5 bleiben abgeschlossen, O14 bleibt offen.
 
-## Phase 2 – D24 / Aktualisierung vor P2.3 (vom Game Director bestätigt, 07.12.2026)
+## Phase 2 – D24 / Aktualisierung vor P2.3 (vom Game Director bestätigt, 07.12.2026; historischer Stand vor P2.3)
 Dokumentationspflege vor P2.3; keine Implementierung, keine Versionsanhebung. Historische Reviewbefunde und Entwicklungsstände bleiben unverändert erhalten und sind als historisch gekennzeichnet.
 
 | ID | Entscheidung | Begründung | Dateien |
@@ -501,3 +503,25 @@ Nachreview 6227134913 (Prüfcommit `a31dd2f`, PR #16 inzwischen gemergt als `de4
 | T163 | **Begrüßungstexte neutral formuliert**, sodass sie im regulären Spiel und im Vorschaufallback zutreffen: Lehrkraft „Schau dir mein Angebot zur Bruchrechnung an.“, Terminal „Hier siehst du das Angebot mit gemischten Mathematikaufgaben.“ (kein Versprechen von Annahme oder Aufgabenanzahl). | Review P3: Im Vorschaufallback versprach die Begrüßung einen Auftrag, den die Vorschau nicht anbietet. Keine Änderung von Mechanik, Missionsdefinitionen oder Vorschauverhalten. | src/world/maps/diedorf-test.json |
 
 Der historische Querverweis in DECISIONS.md (T146–T150 / T155) ist präzisiert. Globale Zeitlimits, Retries und Workerzahl bleiben unverändert.
+
+## Projektstand nach P2.3 (08.12.2026, dokumentarische Bereinigung)
+Rein dokumentarischer Stand; keine neue Konzeptentscheidung. Die Entscheidungen D01–D24 und T01–T163 bleiben inhaltlich unverändert, ihre damaligen Statusangaben sind historisch.
+
+| Status | Stand |
+|---|---|
+| Version | `0.9.0-prototype` (unverändert seit P2.3.3-D, T159) |
+| P2.1, P2.2.1–P2.2.6 | abgeschlossen, gemergt (PR #4 bis PR #10), deployed |
+| P2.3.1 | abgeschlossen, unabhängig freigegeben, gemergt (PR #12) |
+| P2.3.2 | technisch unabhängig freigegeben, gemergt (PR #13) |
+| P2.3.3 / P2.3.3.1 / P2.3.3.2 | technisch abgeschlossen, unabhängig freigegeben, gemergt (PR #16, PR #17) |
+| Nachreview | **APPROVED** (Review 6228945233); als Review-Kommentar geführt, technischer GitHub-Status COMMENTED, weil das verbundene Konto den PR erstellt hat |
+| Commits | letzter geprüfter PR-Head `767e819`, Merge-Commit `f8782e8` |
+| CI | alle fünf CI-Pflichtjobs erfolgreich für PR-Head (Lauf 47903771099) und Merge-Commit (Lauf 47908072236) |
+| Deployment | Pages-Deployment Lauf 47912441424 erfolgreich (manuell, `main`) |
+| GAME-04 | technisch abgeschlossen; physische Abnahme auf dem iPad durch den Game Director am 08.12.2026 durchgeführt; fachliche Abnahme offen |
+| P2.4 | nicht begonnen |
+| P2.5 | zurückgestellt (D24) |
+
+- **Überholt:** die Angabe in D24(2), P2.3 befinde sich in der Konzeption. Punkte D24(3)–(5) (Modellzuordnung P2.3, Rückstellung P2.5, Variante B mit Lehrkraft, Terminal und je fünf Aufgaben) gelten unverändert.
+- **Physische iPad-Abnahme:** Die Abnahme ist am 08.12.2026 erfolgt. Einzelprüfungen der Checkliste in TESTING.md sind im Repository nicht als bestanden dokumentiert, insbesondere nicht Punkt 12 (Doppelklickschutz bei schnellem Tipp auf „Hinweis 1“ direkt nach „Weiter“). Das Geräteprofil (TECH-01) bleibt offen.
+- **Weiter offen:** fachliche Abnahme durch den Game Director, O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfungen (O15/O16 sind abgeschlossen), TECH-01, EXT-01, Fokusziel nach Rückkehr, ASCII-Minuszeichen in älteren Generatorfamilien.

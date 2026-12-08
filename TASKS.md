@@ -1,5 +1,5 @@
 # Aufgabenregister
-Status: Stand 07.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0.2.5-prototype nach physischem iPad-Praxistest, Phase 2 freigegeben; Details und Reviewstatus im Abschnitt „Phase-1-Abnahme und Reviewstatus“). Laut Bestätigung des Game Directors sind P2.1 und P2.2.1 bis P2.2.6 abgeschlossen, gemergt (PR #4 bis PR #10) und deployed. P2.3 – Missionssystem (GAME-04) befindet sich in der Konzeption (Variante B bestätigt, DECISIONS.md D24); P2.5 – Spielstandssystem ist zurückgestellt, der neue Umsetzungszeitpunkt bleibt offen (D24). Die Abschnitte zu den einzelnen Teilaufgaben beschreiben den historischen Stand zum jeweiligen Zeitpunkt. Die unabhängige Nachprüfung von P1.5.1 ist seit dem Review von PR #4 erfolgreich abgeschlossen (APPROVED). Die Statusangaben in den Abschnitten Phase 1.1–1.5 sind historisch und beschreiben den Stand zum jeweiligen Zeitpunkt. IDs und Zuordnungen sind Vorschläge.
+Status: Stand 08.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0.2.5-prototype nach physischem iPad-Praxistest, Phase 2 freigegeben; Details und Reviewstatus im Abschnitt „Phase-1-Abnahme und Reviewstatus“). Laut Bestätigung des Game Directors sind P2.1 und P2.2.1 bis P2.2.6 abgeschlossen, gemergt (PR #4 bis PR #10) und deployed. P2.3 – Missionssystem (GAME-04) ist technisch abgeschlossen und unabhängig freigegeben (PR #17 gemergt, Nachreview 6228945233 APPROVED; Variante B bestätigt, DECISIONS.md D24); die physische Abnahme auf dem iPad hat der Game Director am 08.12.2026 durchgeführt, die fachliche Abnahme steht aus. P2.4 ist nicht begonnen; P2.5 – Spielstandssystem ist zurückgestellt, der neue Umsetzungszeitpunkt bleibt offen (D24). Die Abschnitte zu den einzelnen Teilaufgaben beschreiben den historischen Stand zum jeweiligen Zeitpunkt. Die unabhängige Nachprüfung von P1.5.1 ist seit dem Review von PR #4 erfolgreich abgeschlossen (APPROVED). Die Statusangaben in den Abschnitten Phase 1.1–1.5 sind historisch und beschreiben den Stand zum jeweiligen Zeitpunkt. IDs und Zuordnungen sind Vorschläge.
 
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Status: Stand 07.12.2026 – **Phase 1 vom Game Director abgenommen** (Version 0
 | GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
 | GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
 | GAME-03 | NPC und Terminal | GAME-01 | Interaktionen, keine ungewollte Missionsannahme — **P2.1 und Korrekturrunde P2.1.1 abgeschlossen, gemergt (PR #4) und deployed – vom Game Director bestätigt; die Angaben im Abschnitt „Phase 2 – P2.1“ sind historisch** |
-| GAME-04 | Missionen und Aufgabenoverlay | GAME-03, EDU-04 | Zustände, Pause, Hilfe, Skip, Abschluss getestet — **in Konzeption (P2.3); Variante B vom Game Director bestätigt: Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben (DECISIONS.md D24); vorgesehenes Entwicklermodell: Claude Opus 5.5, Claude Code, Denkaufwand Hoch; unabhängiges Review: GPT-6.2 Sol / Codex** |
+| GAME-04 | Missionen und Aufgabenoverlay | GAME-03, EDU-04 | Zustände, Pause, Hilfe, Skip, Abschluss getestet — **P2.3 technisch abgeschlossen und unabhängig freigegeben (PR #17 gemergt, Nachreview 6228945233 APPROVED), deployed; physische iPad-Abnahme durch den Game Director am 08.12.2026 erfolgt; fachliche Abnahme offen**. Variante B bestätigt: Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben (DECISIONS.md D24); vorgesehenes Entwicklermodell: Claude Opus 5.5, Claude Code, Denkaufwand Hoch; unabhängiges Review: GPT-6.2 Sol / Codex |
 | GAME-05 | XP, Buch, Speicherung | GAME-04 | Schwellen freigegeben, Export/Import/Reset getestet — **offen; P2.5 (Spielstandssystem) zurückgestellt, bis das Spiel in Grundzügen funktioniert, neuer Umsetzungszeitpunkt offen (DECISIONS.md D24)** |
 | ART-01 | Assetstil und Platzhalter | GAME-01 | Einheitlicher Stil, Herkunft dokumentiert — Prototyp nutzt nur programmgesteuerte Platzhalter (keine Fremd-Assets); Stilabnahme offen |
 | ART-02 | Einwilligungen, Titelbild, Logo, Rechte | Freigabe | Nur freigegebene Assets, Namensprüfung |
@@ -469,6 +469,8 @@ Ausgangscommit von P2.3.3: `2e637d3`. Claude Sonnet 5.5, Claude Code, Denkaufwan
 | P2.4 | nicht begonnen |
 | P2.5 | zurückgestellt |
 
+*(Historischer Stand vom 07.12.2026; der aktuelle Stand steht im Abschnitt „P2.3.3-Abschluss“ am Ende dieses Dokuments.)*
+
 Offen für spätere Phasen: P2.4 (XP/Ränge), Persistenz (P2.5), Liefer-/Code-Missionen, weitere Auftraggeber, ASCII-Minuszeichen in älteren Generatoren, O14 und amtliche PDF-Sichtprüfungen.
 
 ### P2.3.3.1 – Reviewkorrekturen K01–K09 (PR #16, 07.12.2026, 0.9.0-prototype unverändert)
@@ -491,3 +493,22 @@ Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Den
 | P3 `DECISIONS.md:484` | Querverweis T146–T150 / T155 | umgesetzt (Einzelverweise) |
 
 **Nachreview 6228053077 (Prüfcommit `10f2af3`):** K01 (P2) Terminal-Zeigertest mit festem Seed und expliziter Typabdeckung, K02 (P3) Wirkungsprüfung des Rückwechsels zum Zähler, K03 (P3) Markdown-Tabelle T161–T163: umgesetzt. **Prüfpunkt für die physische iPad-Abnahme:** schneller Tipp auf „Hinweis 1“ direkt nach „Weiter“ wurde als `click.detail = 2` verworfen (Bestandsverhalten, keine Änderung am Doppelklickschutz); siehe TESTING.md, Checkliste Punkt 12.
+
+### P2.3.3-Abschluss – Merge PR #17, Nachreview und physische iPad-Abnahme (08.12.2026, 0.9.0-prototype unverändert)
+Kein neuer Entwicklungsanteil; ausschließlich Statusdokumentation. Löst die Statusangaben der Abschnitte P2.3.3-D, P2.3.3.1 und P2.3.3.2 ab.
+
+| Status | Stand |
+|---|---|
+| P2.3.1 | abgeschlossen, unabhängig freigegeben, gemergt (PR #12) |
+| P2.3.2 | technisch unabhängig freigegeben, gemergt (PR #13) |
+| P2.3.3 / P2.3.3.1 / P2.3.3.2 | technisch abgeschlossen, unabhängig freigegeben (Nachreview 6228945233 **APPROVED**), gemergt (PR #16, PR #17) |
+| Reviewstand | Entscheidung APPROVED als Review-Kommentar; technischer GitHub-Status COMMENTED, weil das verbundene Konto den PR erstellt hat |
+| Commits | letzter geprüfter PR-Head `767e819`, Merge-Commit `f8782e8` |
+| CI | alle fünf CI-Pflichtjobs erfolgreich für PR-Head (Lauf 47903771099) und Merge-Commit (Lauf 47908072236) |
+| Deployment | Pages-Deployment Lauf 47912441424 erfolgreich (manuell, `main`) |
+| GAME-04 | technisch abgeschlossen; physische iPad-Abnahme durch den Game Director am 08.12.2026 durchgeführt; fachliche Abnahme offen |
+| P2.4 | nicht begonnen |
+| P2.5 | zurückgestellt |
+
+- **Physische iPad-Abnahme:** Der Game Director hat die Abnahme am 08.12.2026 auf dem iPad durchgeführt. Die Abnahmecheckliste in TESTING.md bleibt als Nachweisliste erhalten; einzelne Prüfpunkte sind im Repository nicht als bestanden dokumentiert, insbesondere nicht Punkt 12 (Doppelklickschutz bei schnellem Tipp auf „Hinweis 1“ direkt nach „Weiter“). Das Geräteprofil (TECH-01) bleibt offen.
+- **Weiter offen:** fachliche Abnahme durch den Game Director, O14 (Quellenabgleich P2.2.3), amtliche PDF-Sichtprüfungen, TECH-01, EXT-01, Fokusziel nach Rückkehr, ASCII-Minuszeichen in älteren Generatorfamilien.

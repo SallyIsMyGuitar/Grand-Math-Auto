@@ -1,7 +1,7 @@
 # Grand-Math-Auto
 Gewaltfreies Open-World-Mathematikspiel zur Grundwissenswiederholung an bayerischen Realschulen.
 
-**Stand:** Phase 1 (technischer Prototyp `0.2.5-prototype`) vom Game Director nach dem physischen iPad-Praxistest abgenommen, Phase 2 freigegeben. Aktuell (`0.9.0-prototype`, Implementierungsstand P2.3): P2.1 und P2.2.1 bis P2.2.6 sind vom Game Director als abgeschlossen bestätigt, gemergt und deployed. P2.3 – Missionssystem (GAME-04) ist implementiert (Lehrkraft und Terminal, je fünf Mathematikaufgaben, Aufgabenoverlay, Abschluss/Abbruch/Rückkehr), die unabhängige Gesamtprüfung, die fachliche Abnahme und der physische iPad-Test stehen aus. P2.4 ist nicht begonnen; P2.5 – Spielstandssystem ist zurückgestellt. Details: `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`.
+**Stand:** Phase 1 (technischer Prototyp `0.2.5-prototype`) vom Game Director nach dem physischen iPad-Praxistest abgenommen, Phase 2 freigegeben. Aktuell (`0.9.0-prototype`): P2.1 und P2.2.1 bis P2.2.6 sind vom Game Director als abgeschlossen bestätigt, gemergt und deployed. P2.3 – Missionssystem (GAME-04) ist technisch abgeschlossen und unabhängig freigegeben (PR #17 gemergt, Nachreview 6228945233 APPROVED; Lehrkraft und Terminal, je fünf Mathematikaufgaben, Aufgabenoverlay, Abschluss/Abbruch/Rückkehr); die physische Abnahme auf dem iPad hat der Game Director am 08.12.2026 durchgeführt. Offen sind die fachliche Abnahme, der Quellenabgleich O14 und die amtlichen PDF-Sichtprüfungen. P2.4 ist nicht begonnen; P2.5 – Spielstandssystem ist zurückgestellt. Details: `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`.
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.
@@ -38,7 +38,8 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 - Im Fahrzeug: A/D bzw. Pfeil links/rechts (Touch: Joystick horizontal) lenken; W/S, Pfeil hoch/runter und vertikaler Joystick wirken nicht; Bremse hat Vorrang vor Gas; kein Rückwärtsgang
 - Aussteigen erst durch erneutes, bewusstes Drücken im Stillstand – gehaltene Bremse oder Tastatur-Wiederholung steigt nie aus
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
-- Dialog (Lehrkraft/Terminal): Welt pausiert, Fokus liegt auf „Schließen“; `Esc` oder „Schließen“ beendet ihn. Es ist nur eine Vorschau, es gibt noch keine Aufträge.
+- Dialog (Lehrkraft/Terminal): Welt pausiert, Fokus liegt auf „Schließen“; `Esc` oder „Schließen“ beendet ihn. „Annehmen“ startet eine Mission mit fünf Mathematikaufgaben.
+- Aufgabenoverlay: Welt bleibt pausiert, Antworten über die eingebaute Touch-Tastatur oder die Auswahl, Hinweise und Musterlösung möglich; Abschluss oder Abbruch führt zurück in die Spielwelt.
 - Menü: Fokus liegt auf „Weiterspielen“; Tab bleibt im Dialog; `Esc` oder „Weiterspielen“ schließt und gibt den Fokus zurück.
 
 Dokumentation: `GDD.md`, `ARCHITECTURE.md`, `TESTING.md`, `AGENTS.md`.
