@@ -1,106 +1,344 @@
 # Grand Math Auto (GMA) – Game Design Document
 
-**Version:** 0.1.0 · **Stand:** 02.12.2026 · **Status:** Konzeptbaseline, Implementierung ausstehend
+**Stand:** 08.12.2026 · **Status:** Verbindliches Zielkonzept nach der konzeptionellen Neuausrichtung (DECISIONS.md D25, N01–N100) · **Game Director:** Stefan Späth
 
-**Game Director:** Stefan Späth · **Arbeitstitel:** Grand Math Auto · **Vorgeschlagener Untertitel:** Deine Stadt. Dein Abenteuer. Deine Mathematik.
+Dieses Dokument ist die zentrale, verbindliche Quelle für das **Zielkonzept** von Grand Math Auto. Es beschreibt, was das Spiel werden soll, nicht, was bereits implementiert ist. Der tatsächliche Implementierungsstand steht in `README.md`, `ARCHITECTURE.md`, `TASKS.md` und `CHANGELOG.md`.
 
-Dieses Dokument fasst die bestätigten Designentscheidungen zusammen. Als Vorschläge oder offen markierte Details sind keine Freigabe zur eigenmächtigen Erweiterung. Die ergänzenden 13 Dokumente konkretisieren die Umsetzung. Bei Widersprüchen entscheidet der Game Director; die Entscheidung wird in `DECISIONS.md` festgehalten.
+Die Verweise in eckigen Klammern (z. B. [N08]) führen zu den Einzelentscheidungen in `DECISIONS.md`, Abschnitt „Konzeptionelle Neuausrichtung“. N01–N49 wurden gemeinsam mit dem Game Director beschlossen, N50–N100 im Auftrag des Game Directors durch den konzeptionellen Berater ergänzt. Bei Widersprüchen entscheidet der Game Director; offene Punkte (Abschnitt 16) sind durch dieses Dokument nicht stillschweigend entschieden.
 
-## 1. Projektvision und Spielidentität
-Eine gewaltfreie, frei erkundbare 2D-Spielwelt nach dem grundlegenden Spielgefühl von GTA 1/2 verbindet regionale Orte mit mathematischer Grundwissenswiederholung. Das Spiel ist kein Nachbau geschützter Grafiken, Karten oder Logos. Es besitzt keinen verpflichtenden Handlungsstrang. Der Spieler ist ein Abenteurer, der selbst bestimmt, wo er unterwegs ist und welche Herausforderungen er annimmt. Mathematik ist der zentrale Inhalt und nicht bloß ein Zugangsschlüssel zu einem ansonsten fachfremden Spiel.
+Die frühere Fassung dieses Dokuments (Konzeptbaseline 0.1.0 vom 02.12.2026 mit realen Städten, Auftragsterminals, Profilfilter und automatischer Browserspeicherung) ist durch die Neuausrichtung ersetzt. Sie bleibt über die Git-Historie und die Entscheidungen D01–D24 nachvollziehbar.
 
-## 2. Zielgruppe und Einsatz
-Schülerinnen und Schüler (SuS) der bayerischen Realschule ab Jahrgangsstufe 7 bis 10; primär schulische iPads im Querformat. Einsatz zu Hause auf freiwilliger Basis, in Vertretungsstunden oder gezielten Wiederholungsstunden. Keine synchronisierte Klassenaufgabe, keine Lehrkraftüberwachung und keine verpflichtende Bearbeitungsreihenfolge. Alle Städte sind sofort zugänglich. Die Jahrgangsstufen der Karten bezeichnen das wiederholte Grundwissen, nicht die Zugangsvoraussetzung.
+## 1. Spielidentität und Zielgruppe
+- **Spielidentität:** Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2. Grand Math Auto ist primär ein Spiel mit integrierter Mathematik, kein klassisches Lernprogramm mit spielerischer Oberfläche [N01].
+- **Zielgruppe:** Schülerinnen und Schüler der bayerischen Realschule, Jahrgangsstufen 7 bis 10. Jede Spielwelt wiederholt kumulativ das Grundwissen der vorangegangenen Jahrgangsstufen [N08].
+- **Fachliche Grundlage:** Ausschließlich die gemeinsamen mathematischen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III nach LehrplanPLUS; keine Auswahl der Wahlpflichtfächergruppe [N23, N75].
+- **Plattform:** iPad im Querformat als primäre Zielplattform, Desktop weiterhin unterstützt [N92].
+- **Spielmodus:** Ausschließlich Einzelspieler [N90]. Keine Anmeldung, keine Spielernamen, keine Online-Ranglisten [N89].
+- **Handlung:** Keine übergeordnete Hintergrundgeschichte und keine lineare Handlung. Kleine, unabhängige Geschichten entstehen durch Begegnungen und Missionen [N07].
+- **Sprache:** Ausschließlich Hochdeutsch [N99].
 
-## 3. Designprinzipien
-- Mathematik zuerst: in aktiven Missionen ungefähr 70 % Mathematik und 30 % Spielhandlung als Gestaltungsrichtwert, nicht als gemessene Zeitvorgabe.
-- Freie Wahl, keine Zeitnot, keine Strafen, keine Gewalt und keine monetären Mechaniken.
-- Einfachheit vor Funktionsumfang; gemeinsame Engine, getrennte Inhalte.
-- Fachliche Korrektheit vor Veröffentlichungsgeschwindigkeit.
-- Eigenverantwortliche Wiederholung, keine automatischen Erinnerungen oder Lernpläne.
-- Verständliche hochdeutsche Sprache, konstruktive Rückmeldung, altersgerechter Humor ohne Herabsetzung realer Personen.
+## 2. Designprinzipien
+- Spielspaß und mathematischer Mehrwert vor Funktionsumfang; möglichst einfache, robuste und realistische technische Umsetzung [N100].
+- Freie Wahl: Aufträge, Missionsgrößen, Spielwelten und Wiederholungen sind frei wählbar [N02, N11, N22, N42].
+- Konstruktive Fehlerkultur: Korrektur erlaubt, Hilfen verfügbar, keine Minuspunkte, keine verlorenen Leben, keine Zeitlimits [N13, N69–N71].
+- Gewaltfreiheit in allen Mechaniken: keine Fahrzeugentwendung, keine Schäden, gewaltfreie Kollisionen ohne Verletzungen oder Bestrafungen [N54–N56].
+- Fachliche Korrektheit nach LehrplanPLUS und schulüblichen Schreibweisen [N75].
+- Wiederverwendbare Bausteine statt Einzellösungen: gemeinsame Gebäude, Fahrzeuge, Straßen, Mechaniken und Missionstypen [N09, N32, N94].
+- Kein Wirtschaftssystem, keine Shops, keine Währungen außer XP [N03, N66].
+- Direkter Einstieg ohne Tutorial, Einführungsmission oder verpflichtende Erklärungen [N29].
 
-## 4. Core Gameplay Loop
-1. Stadt wählen oder am gespeicherten Standort fortsetzen.
-2. Zu Fuß oder mit einem verfügbaren Fahrzeug erkunden.
-3. Lehrkraft oder Auftragsterminal aufsuchen; Mission freiwillig annehmen.
-4. Mathematikaufgaben bearbeiten, bei Bedarf Hilfen nutzen; bei Liefermissionen zum Ziel fahren.
-5. Abschlussübersicht mit gelösten Aufgaben, Erstversuchen, XP und Rangfortschritt sehen.
-6. Erneut frei erkunden oder weitere Missionen annehmen.
+## 3. Zentraler Spielkreislauf
+**Erkunden → Entdecken → Mathematik lösen → Belohnung erhalten → Fortschritt im Abenteuerbuch dokumentieren → weiter erkunden.**
 
-Die Welt pausiert bei Aufgaben, Menü und anderen modalen Eingaben. Es gibt global höchstens eine aktive Mission. Ein Abbruch ist jederzeit ohne Strafe möglich. Kein direkter Missionsstart aus dem Menü. Die Karte dient der Orientierung, nicht der automatischen Navigation.
+1. **Erkunden:** Zu Fuß oder mit einem frei verfügbaren Fahrzeug durch die Stadt bewegen [N18, N54].
+2. **Entdecken:** Lehrkräfte und besondere Orte finden; Entdeckungen werden im Abenteuerbuch eingetragen [N03, N15, N16].
+3. **Mathematik lösen:** Bei einer Lehrkraft eine Mission auswählen, ausdrücklich annehmen und bearbeiten [N60].
+4. **Belohnung erhalten:** XP, gegebenenfalls Stern, Entdeckung oder Abzeichen; kurze Ergebnisübersicht [N62, N66].
+5. **Fortschritt dokumentieren:** Das Abenteuerbuch hält Lehrkräfte, Orte, Sterne, Rang und Auszeichnungen fest [N76–N81].
+6. **Weiter erkunden:** Neue Lehrkräfte, Orte und Spezialmissionen suchen oder Missionen wiederholen [N42].
 
-## 5. Vier offene Spielwelten
-| Stadt | Grundwissen | Charakter | Richtwert Durchquerung (Fahrzeug) |
+## 4. Spielwelten
+### 4.1 Struktur
+Vier eigenständige, vollständig fiktive Städte mit kumulativem Grundwissen [N05, N08, N47]:
+
+| Spielwelt | Stadt | Grundwissen | Zielgruppe |
 |---|---|---|---|
-| Diedorf | 5 + 6 | Ländliche Umgebung, Wohnhäuser, Natur | 30–45 s |
-| Friedberg | 7 | Historischer Stadtkern, Handel | 45–60 s |
-| Gersthofen | 8 | Industrie, Gewerbe, Logistik | 60–90 s |
-| Augsburg | 9 | Dichtes urbanes Umfeld, Schule, Sehenswürdigkeiten | 90–120 s |
+| Welt 1 | Zahlenheim | 5 + 6 | Jahrgangsstufe 7 |
+| Welt 2 | Termstadt | 5 + 6 + 7 | Jahrgangsstufe 8 |
+| Welt 3 | Achsenburg | 5 + 6 + 7 + 8 | Jahrgangsstufe 9 |
+| Welt 4 | Wurzelburg | 5 + 6 + 7 + 8 + 9 | Jahrgangsstufe 10 |
 
-Die Richtwerte sind vorläufige Designziele und keine reale geografische Fahrzeit. Karten sind komprimierte, stilisierte Versionen realer Orte. Größe und Verkehrsdichte nehmen zu. Grenzen entstehen durch natürliche Hindernisse oder gesperrte Straßen. Augsburg enthält eine erkennbare Frauentorstraße mit Maria-Ward-Realschule, Dom, Rathausplatz, Rathaus und Perlachturm. Ausgewählte Innenräume sind separate Spielräume, keine exakten realen Schulgrundrisse. Easter Eggs, ungewöhnliche Orte und versteckte Wege belohnen Erkundung. Versteckte Inhalte erscheinen nicht vorab als Marker. Übersichtskarte von Anfang an vollständig sichtbar. Keine Kamerarotation und kein Zoom durch Spieler.
+Diese Struktur ersetzt die frühere Aufteilung nach realen Städten und die zwischenzeitlich diskutierte zusammenhängende Einzelstadt [N08].
 
-## 6. Spielfigur, Lehrkräfte und NPCs
-Eine feste Spielfigur; keine Charakterauswahl. Senkrechte Draufsicht, Kamera folgt dem Spieler. Lehrkräfte stehen an festen Standorten und gehören jeweils genau einer Stadt an. Reale Namen und erkennbare Porträts nur mit geeigneter Einwilligung. Zielgröße Porträt 128 × 128 px, Weltsprite 32 × 32 px (vorläufige Assetvorgabe), vier einfache Richtungsdarstellungen. Lehrkräfte bleiben stationär, ohne aufwendige Animation. Entdeckung beim ersten Gespräch, unbekannte Identitäten und Orte bleiben im Buch verborgen; Anzahl je Stadt sichtbar. Gewöhnliche Fußgänger bewegen sich und haben kurze individuelle Dialoge, vergeben aber keine Missionen. Digitale stationäre Auftragsterminals sind die zweite reguläre Missionsquelle; einheitliches Erscheinungsbild, auf der Karte gekennzeichnet. Optionale Infotafeln, Briefkästen oder Denkmäler sind noch nicht verbindlich spezifiziert.
+### 4.2 Gestaltung
+- Keine Nachbildung realer Städte, Schulgebäude oder Lehrkräfte [N05].
+- Geheimnisvolle Retro-Städte mit skurrilem Humor und GTA-2-Charme [N06].
+- Zunehmende Stadtgröße; einheitlicher Grafikstil und wiederverwendbare Bausteine. Unterschiede entstehen hauptsächlich durch Kartenlayouts, Lehrkräfte, Missionen und Geheimnisse [N09].
+- Ungewöhnliche Schauplätze, versteckte Orte und geheime Zugänge [N05].
+- Startpunkt auf einem zentralen, gut erreichbaren Platz [N52].
+- Weltgrenzen durch natürliche Hindernisse und gesperrte Verkehrswege; keine unsichtbaren Wände, keine endlose Karte [N35].
+- Keine Schnellreise innerhalb einer Stadt [N58].
 
-## 7. Fahrzeuge und Verkehr
-Alle Fahrzeuge sind von Beginn an frei nutzbar; kein Diebstahl, Kauf, Besitzsystem oder Freischalten. Arcade-Steuerung mit unterscheidbarer Geschwindigkeit, Beschleunigung und Handhabung. Kein Treibstoff, Schaden, Explosionen, Polizei oder Strafsystem. Kollisionen bleiben harmlos; vor Fußgängern automatisch bremsen, keine Verletzungsdarstellung. NPC-Verkehr beachtet Ampeln. Verkehrsdichte steigt zwischen den Städten. Keine Wetter- oder Tageszeitwechsel. Konkrete Fahrzeugtypen, Werte und Verkehrsregeln im Detail werden prototypisch ermittelt.
+### 4.3 Lebendigkeit
+Reduzierte, aber lebendige Spielwelt: selbstständig fahrender Verkehr, funktionierende Ampeln, einzelne einfache Fußgänger und Umgebungsgeräusche. Dialoge hauptsächlich mit Lehrkräften. Keine komplexen Tagesabläufe, Wettereffekte, Zufallsereignisse oder Tag-Nacht-Wechsel [N19].
 
-## 8. Missionssystem
-Reguläre Missionen sind unbegrenzt wiederholbar; Sonderentdeckungen einmalig belohnbar. Lehrkräfte haben feste Themen, Terminals fest zugeordnete Themen und gemischte Aufgaben. Profile I, II/III und alle Inhalte filtern das Angebot, sind aber keine Fortschrittssperre. Drei Typen:
+### 4.4 Gebäude und Innenräume
+- Nur ausgewählte Gebäude sind betretbar; die übrigen dienen als Kulisse [N17].
+- Betreten bewusst über eine Aktionstaste; Innenräume sind separate Spielräume [N50].
+- Beim Verlassen kehrt die Spielfigur zum ursprünglichen Eingang zurück [N51].
+- Innenräume können Lehrkräfte, Missionen und Geheimnisse beherbergen [N17].
 
-| Typ | Ablauf |
+### 4.5 Besondere Orte
+Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathematische Herausforderung zugänglich [N15]. Nach der Entdeckung erscheinen sie mit Bild, Name und kurzer Beschreibung im Abenteuerbuch [N79].
+
+### 4.6 Weltenwechsel
+Über das Hauptmenü. Alle vier Welten sind grundsätzlich frei zugänglich. Der Fortschritt bleibt beim Wechsel erhalten; ein gemeinsames Abenteuerbuch umfasst alle Welten [N22]. Ränge sperren keine Spielbereiche [N04, N25].
+
+## 5. Lehrkräfte und Charaktere
+- **Einzige Auftraggeber** sind Lehrkräfte. Auftragsterminals entfallen aus dem Zielkonzept [N20].
+- Feste Standorte, fiktive Namen, individuelles Aussehen, mathematische Spezialgebiete, kurze humorvolle Dialoge und wiederholbare Missionen [N10].
+- Jede Lehrkraft hat eine charakteristische Eigenart, einen passenden Aufenthaltsort und individuellen Humor; keine komplexen Hintergrundgeschichten oder Beziehungen zwischen Charakteren [N34].
+- Kurze Textdialoge ohne Sprachausgabe [N65].
+- **Entdeckung:** Der Lehrkräfteeintrag wird bei der ersten Begegnung freigeschaltet und durch mathematische Leistungen vervollständigt [N03]. Unentdeckte Lehrkräfte erscheinen anonym mit Silhouette, Fragezeichen und rätselhaftem Hinweis; Name, Aussehen und genauer Standort bleiben verborgen [N36, N78].
+- **Wiederkehrende Lehrkräfte:** Bekannte Lehrkräfte kehren in größeren Spielwelten zurück, neue kommen hinzu. Aussehen und Persönlichkeit bleiben erhalten, die mathematischen Inhalte werden erweitert. Fortschritt und Spezialmissionen werden je Welt getrennt geführt [N39].
+- **Spielfigur:** Eine feste Spielfigur; keine Charakterauswahl, kein Charaktereditor, keine unterschiedlichen Fähigkeiten [N24].
+
+## 6. Missionen und Spezialmissionen
+### 6.1 Missionsablauf
+- Höchstens eine aktive Mission gleichzeitig [N59].
+- Annahme nach kurzer Beschreibung und ausdrücklicher Bestätigung [N60].
+- Abbruch jederzeit möglich, ohne Verlust bereits dauerhaft erworbener Fortschritte [N61].
+- Abschluss mit kurzer Ergebnisübersicht: Leistung, XP und gegebenenfalls neuer Stern [N62].
+- Missionsgegenstände werden automatisch im Hintergrund verwaltet; kein separates Inventar [N64].
+- Missionsziele erscheinen als temporäre Markierungen auf der Entdeckerkarte; keine automatische Routenberechnung, keine permanenten Richtungspfeile [N28].
+
+### 6.2 Missionsgrößen
+Drei frei wählbare Größen [N11]:
+
+| Größe | Aufgaben |
+|---|---:|
+| Kurzauftrag | 3 |
+| Standardauftrag | 5 |
+| Großauftrag | 10 |
+
+### 6.3 Missionstypen
+Fünf wiederverwendbare Mechaniken; alle enthalten mathematische Herausforderungen. Keine aufwendigen individuellen Minispiele [N32].
+
+| Typ | Kurzbeschreibung |
 |---|---|
-| Mathematik-Challenge | Kurze Serie mathematischer Aufgaben |
-| Lieferung | Aufgaben am Start, Weg zum Ziel, weitere Aufgaben; keine Frachtsimulation |
-| Code knacken | Aufgaben ergeben einen dynamischen Zifferncode; kurze und lange Varianten |
+| Mathematikauftrag | Aufgabenserie bei der Lehrkraft |
+| Lieferauftrag | Gegenstand oder Information zu einem Ziel bringen, verbunden mit Aufgaben |
+| Suchauftrag | Gegenstände oder Personen in der Stadt finden, verbunden mit Aufgaben |
+| Erkundungsauftrag | Orte aufsuchen, verbunden mit Aufgaben |
+| Rätselauftrag | Mathematische Rätsel lösen, um etwas zu öffnen oder freizuschalten |
 
-Kurze Missionen: meist 3–5 Aufgaben, etwa 1–3 Minuten; lange: meist 6–10 Aufgaben, etwa 5–10 Minuten. Nur Richtwerte, keine Countdown-Mechanik. Missionen generieren Aufgaben neu; keine identischen regulären Aufgaben innerhalb derselben Mission, Wiederholung über mehrere Missionen zulässig. Aktives Ziel auf Karte markiert, keine Pfeilnavigation/GPS. Missionsverzeichnis filtert und zeigt Orte, startet keine Mission. Ein Abbruch zieht weder XP noch sonstige Strafen nach sich. Regeln für Codebildung, XP-Höhe und Verhalten bei Stadtwechsel während einer Mission sind noch zu spezifizieren.
+Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechanik je Typ wird bei der Ausarbeitung festgelegt (Abschnitt 16).
 
-## 9. Mathematikengine
-Vollständiges offizielles Grundwissen der Jahrgangsstufen 5–9 einschließlich I und II/III; Erweiterungen über das Grundwissen hinaus sind nicht Teil der ersten vollständigen Version. Die verbindliche Themenliste entsteht aus den offiziellen Quellen (`CURRICULUM_SOURCES.md`), nicht aus einer geschätzten Liste.
+### 6.4 Wiederholbare Mathematikmissionen und Spezialmissionen
+- Jede Lehrkraft bietet wiederholbare Mathematikmissionen in drei Schwierigkeitsstufen an [N10, N12].
+- Zusätzlich bietet jede Lehrkraft eine individuelle **Spezialmission** an. Sie wird nach dem ersten Stern der Lehrkraft freigeschaltet [N38], ist einmalig erfolgreich abzuschließen und nach einem Abbruch erneut startbar [N31, N63].
+- Spezialmissionen entstehen durch unterschiedliche Geschichten, Schauplätze und Kombinationen der fünf Missionstypen [N32].
+- Bei wiederkehrenden Lehrkräften gibt es je Welt eine eigene Spezialmission [N39].
 
-Pro Thema drei Stufen: Grundlagen, Anwendung, Vernetzung. Neue Themen starten auf Grundlagen. Globale XP und themenbezogene Leistung beeinflussen die Auswahl; Fehler können die Schwierigkeit vorübergehend senken. Keine detaillierte Schwächengewichtung. Schwierigkeit bleibt in der Mission verborgen, Sterne im Abenteurerbuch. Die Stufen dürfen keine unzulässigen späteren Lerninhalte einführen.
+## 7. Mathematik und Didaktik
+### 7.1 Inhalte
+- Ausschließlich gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III; verbindliche fachliche Prüfung anhand des LehrplanPLUS erforderlich [N23, N75].
+- Kumulatives Grundwissen je Welt (Abschnitt 4.1) [N08].
+- Dynamisch generierte Aufgaben mit fachlich geprüften Parametern, bei jeder Wiederholung neu erzeugt [N37, N72].
+- Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md`. Quellen: `CURRICULUM_SOURCES.md`.
 
-Aufgabenformate: Single-/Multiple-Choice, Zahlen, Brüche, Wahr/Falsch, strukturierte Koordinaten- und Einheiteneingaben. Keine freie komplexe Formeleingabe, Handschrifterkennung oder KI-Auswertung. KaTeX und statische dynamisch erzeugte SVG-Diagramme. Antwortprüfung deterministisch und regelbasiert. Äquivalente Lösungen akzeptieren, sofern keine bestimmte Form gefordert ist; Endbrüche vollständig gekürzt. Bei wertgleichem ungekürztem Bruch: „Richtig gerechnet – kürze vollständig!“; erst nach Korrektur gelöst. Aufgaben mit „Ohne Taschenrechner“ oder „Taschenrechner erlaubt“ kennzeichnen; externe Hilfsmittel im erlaubten Fall möglich. Kein integrierter Taschenrechner, keine Formelsammlung, kein Notizblock im ersten Umfang.
+### 7.2 Schwierigkeitsstufen
+Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]:
 
-Hilfe ist immer erreichbar und wird bei Fehlern angeboten. Gestufte Hinweise, gegebenenfalls Zwischenschritte, schließlich nachvollziehbare dynamische Musterlösung. Danach vergleichbare Übung möglich; Überspringen erst nach Musterlösung erlaubt. Übersprungene Aufgabe nicht als gelöst oder eigenständig gelöst werten, keine XP-Abzüge. Genaue Übergänge und adaptive Schwellen offen. Lösungen und Notation nach bayerischen Realschulstandards. Alle bekannten mathematischen Fehler blockieren Veröffentlichung.
+| Stufe | Aufgabenstruktur |
+|---|---|
+| 1 | Einzelne grundlegende Aufgabentypen |
+| 2 | Gemischte Aufgabentypen innerhalb des Spezialgebiets |
+| 3 | Kombination mehrerer mathematischer Verfahren |
 
-## 10. Didaktik
-Das Spiel unterstützt selbstbestimmte Grundwissenswiederholung, ersetzt keinen systematischen Unterricht und keine Leistungsdiagnostik. Abenteurerbuch zeigt persönliche Aktivität und Fortschritt, keine Noten oder belastbaren Kompetenzbewertungen. Einzelne Aufgaben werden individuell generiert. Kein isolierter Übungsmodus, kein Lehrer-Dashboard, keine zentrale Übermittlung von Lernständen. SuS können freiwillig ihr Buch oder einen Screenshot zeigen. Keine Wiederholungserinnerungen, Streaks, täglichen Aufgaben oder detaillierten Schwächenprofile.
+Der Stern einer Stufe schaltet die nächste Stufe frei [N68]. Alle erreichten Stufen bleiben frei wiederholbar; nach dem dritten Stern gibt es keine weitere Stufe [N42]. Erworbene Sterne und Stufen bleiben dauerhaft erhalten [N73].
 
-## 11. Motivation, XP und Ränge
-Globale XP sind die einzige Fortschrittswährung; keine Ausgaben, keine Ranglisten, keine Geldmechanik. Mathematik liefert den Hauptanteil der XP, Entdeckungen einen kleineren einmaligen Anteil. Hilfen verursachen keine XP-Abzüge. Sechs symbolische Ränge: Neuling, Entdecker, Abenteurer, Expeditionsprofi, Meisterentdecker, Legende. XP können nach dem höchsten Rang weiter steigen. Schwellen und konkrete Belohnungswerte offen. Kein Rang sperrt Inhalte. Abschlussübersicht zeigt XP, Anzahl gelöster Aufgaben, Erstversuchserfolge, Rangfortschritt und kurzen positiven Sound.
+### 7.3 Fehlerkultur und Hilfen
+- Mehrere Lösungsversuche sind möglich [N13, N69].
+- Hilfen: zunächst ein mathematischer Hinweis, anschließend bei Bedarf die Musterlösung [N70].
+- Selbstständiges Lösen bringt mehr XP [N13].
+- Keine Minuspunkte, keine verlorenen Leben, keine Zeitlimits; Zeit ist kein Bewertungskriterium [N13, N71].
 
-## 12. Abenteurerbuch
-Globales Buch mit Stadtfiltern, Zahl bekannter/unbekannter Lehrkräfte, Entdeckungen und persönlichem Themenfortschritt (Sterne, gelöste Aufgaben). Unentdeckte Identitäten und Orte bleiben verborgen. Keine detaillierte Kompetenzdiagnose. Keine öffentliche Vergleichbarkeit. Sterne und Schwellen sind noch zu spezifizieren; sie dürfen nicht als Schulnoten bezeichnet werden.
+### 7.4 Übungsfortschritt und mathematisches Können
+Übungsfortschritt und Können werden getrennt [N30]:
+- Jede vollständig bearbeitete Mathematikmission bringt XP.
+- Sterne und Schwierigkeitsaufstiege erfordern eine Mindestleistung: mindestens 80 % der Aufgaben beim ersten Versuch ohne Hilfestellung richtig [N67].
 
-## 13. Benutzeroberfläche und Steuerung
-Querformat, Touch-first. Links virtueller Joystick (zu Fuß zweidimensional; im Fahrzeug ausschließlich horizontale Lenkung), rechts höchstens zwei beschriftete kontextabhängige Aktionstasten in fester Position (oben P: Beschleunigen, nur im Fahrzeug; unten L: zu Fuß je nach Ziel Einsteigen, Sprechen (Lehrkraft in Reichweite) oder Öffnen (Terminal in Reichweite), im Fahrzeug Bremsen, im Stillstand Aussteigen); nicht benötigte Tasten ausblenden. Oben links Stadt, Grundwissen, Rang, XP und nur bei aktiver Mission das Ziel. Oben rechts Minimap, Buch und Menü. Minimap antippbar für Übersichtskarte. Menü pausiert Welt: Weiterspielen, Spielwelt wechseln, Missionsverzeichnis, Abenteurerbuch, Spielstand sichern/laden, Einstellungen. Einstellungen: Umgebungston, Soundeffekte, mathematisches Profil, neues Spiel (Bestätigung). Erststart bietet Profilwahl I / II/III / alle Inhalte, später änderbar.
+| Missionsgröße | Mindestleistung für einen Stern |
+|---|---|
+| Kurzauftrag | 3 von 3 |
+| Standardauftrag | 4 von 5 |
+| Großauftrag | 8 von 10 |
 
-Desktop: WASD/Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts zum Lenken), P Beschleunigen, L Einsteigen/Sprechen/Öffnen/Bremsen/Aussteigen, Esc Menü, B Buch, M Karte, Maus/Tastatur für Aufgaben. Keine separate Smartphone-Optimierung, Android-Tablets nach Möglichkeit mit derselben Touch-Steuerung. Kein Tutorial. Bedienelemente eindeutig, große Touchflächen, gute Kontraste und Symbole zusätzlich zu Farbe. Aufgabenfenster als Overlay; Welt pausiert. Bildschirmtastatur und Fokusführung müssen auf iPad geprüft werden.
+Die pädagogische Eignung dieser Schwelle ist in praktischen Spieltests zu prüfen (vorläufig).
 
-## 14. Grafik, Animation, Audio
-Hybrid aus modernem 16-Bit-Pixel-Art und minimalistischer 2D-Grafik. Einfache Straßen/Flächen/Häuser, erkennbare Sehenswürdigkeiten, individuelle Lehrerporträts. Natürliche Grundfarben mit deutlichen Farbakzenten. KI-generierte Illustrationen, programmgesteuerte Flächen und wiederverwendbare Sprites. Keine fremden GTA-Assets. Funktionale Animationen: Gehen, Fahrzeugdrehung, Ampeln, kurze XP-/Rangeinblendung; keine Partikel, dynamischen Schatten, animierte Vegetation oder Wasser. Titelbildschirm: statisches Panorama aller vier Welten, Augsburg zentral, Spiellogo, vorgeschlagener Untertitel, Neues Spiel/Fortsetzen/Spielstand laden. Kein animiertes Intro.
+### 7.5 Eingabe
+Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen möglichst weiterverwendet werden [N74]. Ob und in welchem Umfang dies technisch möglich ist, wird in der technischen Bestandsaufnahme geklärt.
 
-Umgebungston (Verkehr, Vögel, Glocken, Motoren, Schritte) und positive Interaktions-/Erfolgssounds, getrennt abschaltbar. Umgebungston pausiert während Mathematikaufgaben. Keine Musik, Autoradio, Sprachausgabe oder negativen Fehlersounds. Alle Inhalte hochdeutsch, kein Dialekt.
+## 8. Fortschritt, XP, Ränge und Sterne
+### 8.1 XP
+- Ein globales XP-Konto über alle Welten [N40]. Schwierigere Aufgaben bringen mehr XP [N04].
+- XP werden bei vollständig abgeschlossenen Missionen gutgeschrieben; kein zusätzlicher Bonus für den Missionsumfang.
 
-## 15. Spielstand
-Ein lokaler Spielstand pro Browserprofil/Origin, automatische Speicherung in localStorage. Globale XP, Rangableitung, Buch, Profil, Einstellungen, Themenfortschritt und Positionen je Stadt; höchstens eine aktive Mission global. Export/Import über kompakten, versionierten, selbstständigen Kopiercode mit Validierung und Überschreibbestätigung. Keine personenbezogenen Spielerdaten. Reset nur nach Bestätigung; alter gültiger Code kann Fortschritt wiederherstellen. Kein Cloudsync, kein Konto. Verhalten bei Speicherfehlern, Versionsmigration und Unterbrechung einer Mission wird in Architektur präzisiert. Browserdaten können gelöscht werden; Export als Sicherung erklären.
+**Vorgeschlagenes XP-Balancing (vorläufig, nicht validiert):**
 
-## 16. Architektur
-Phaser, TypeScript, Vite, HTML/CSS, KaTeX, SVG, JSON, Vitest, Playwright, GitHub Actions/Pages. Kein Backend, keine Datenbank, kein Frontendframework, keine KI-Laufzeitaufrufe und keine native App. Gemeinsame Engine; separat definierte Karten, Missionen, Aufgaben und Assets. Versionen erst beim Setup festlegen. Details: `ARCHITECTURE.md`.
+| Aufgabenbearbeitung | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---:|---:|---:|
+| Beim ersten Versuch selbstständig richtig | 10 XP | 20 XP | 30 XP |
+| Nach Korrektur oder Hinweis richtig | 5 XP | 10 XP | 15 XP |
+| Mit Musterlösung abgeschlossen | 2 XP | 4 XP | 6 XP |
 
-## 17. Entwicklungsorganisation
-Game Director entscheidet und gibt Fachinhalte frei. ChatGPT: Konzeption und Spezifikationen; Claude Sonnet 5.5 als geplanter Hauptentwickler; Claude Opus 5.5 als geplanter Berater; Codex als Reviewer; GLM 5.3 als geplanter Bearbeiter von Routineaufgaben. Modellbezeichnungen sind gewünschte Besetzung, Verfügbarkeit nicht verifiziert. GitHub wird zentrale Informationsquelle. Spezifizieren, implementieren, testen, unabhängig reviewen, fachlich freigeben, integrieren, dokumentieren. Keine ungeprüften main-Änderungen. Siehe `AGENTS.md`.
+### 8.2 Ränge
+Zehn feste Ränge mit individuellen Titeln und Abzeichen in einheitlichem Grafikstil; Aufstieg durch XP; keine Einschränkung des Spielzugangs [N25, N40]:
 
-## 18. Qualitätssicherung
-Angestrebt 60 FPS auf Schüler-iPads und Ladezeit unter 5 s bei guter Verbindung; konkrete Testbedingungen festlegen. Keine Werbung, kein Tracking, möglichst keine laufenden Kosten. Internet zum Laden erforderlich, keine Offline-Garantie. Keine bekannten kritischen Fehler oder mathematischen Fehler zur Veröffentlichung. Definition of Done: Anforderungen erfüllt, Tests bestanden, unabhängiges Review, keine relevanten bekannten Fehler, Dokumentation aktualisiert und bei Mathematik fachliche Freigabe. Echte iPad-Tests obligatorisch. Siehe `TESTING.md`.
+1. Neuling · 2. Spurensucher · 3. Entdecker · 4. Abenteurer · 5. Tüftler · 6. Knobler · 7. Könner · 8. Experte · 9. Meister · 10. Legende
 
-## 19. Roadmap
-Technischer Prototyp → spielbarer Ausschnitt Diedorf → vollständiges Diedorf (5/6) → Friedberg (7) → Gersthofen (8) → Augsburg (9) → Abschlussprüfung und Veröffentlichung. Qualitätssicherung in jeder Stufe. Parallel mathematische Generatoren und Assets nach freigegebenen Spezifikationen. Keine Terminzusagen.
+Die XP-Grenzen werden im Rahmen des Balancings festgelegt (offen).
 
-## 20. Abgrenzung und offene Entscheidungen
-Nicht im Erstumfang: Gewalt, Geld, Fahrzeugbesitz, Storyzwang, Multiplayer, Ranglisten, Konten, Cloudsync, KI im Spiel, Musik, Wetter, Tageszeit, komplexe Grafik, separate Smartphone-Optimierung, integrierte Rechenwerkzeuge, Lernplanung und separate Übungsoberfläche.
+### 8.3 Sterne
+Drei Sterne je Lehrkraft und Welt, je einer pro gemeisterter Schwierigkeitsstufe [N14, N39]. Sterne sind weltbezogen, XP und Rang global.
 
-Offen: vollständige Quellenextraktion und fachliche Freigabe, Aufgaben-IDs und Generatoren, XP-/Sternschwellen, konkrete Missionsdaten, Codebildung, Verhalten aktiver Mission bei Stadtwechsel und Neustart, Kartenlayouts, Assetproduktion und Einwilligungen, Soundlizenzen, tatsächliche Geräte-/Browserprofile, Bibliotheksversionen, Repository-Einrichtung, Name/Logo-Markenprüfung und Veröffentlichungsfreigabe. Keine dieser offenen Fragen ist durch dieses Dokument stillschweigend entschieden.
+### 8.4 Spielziel und Auszeichnungen
+- **Meisterabzeichen** je Welt (vier insgesamt). Voraussetzung: alle Lehrkräfte gefunden, alle Sterne erworben, alle Spezialmissionen abgeschlossen, alle besonderen Orte entdeckt [N26, N41].
+- **Gesamtauszeichnung** für die Vervollständigung aller vier Welten [N26].
+- Missionen bleiben danach wiederholbar [N26].
+- Belohnungen sind ausschließlich XP, Sterne, Entdeckungen und Abzeichen [N66].
+
+### 8.5 Spielumfang (Richtwerte)
+
+| Spielwelt | Lehrkräfte | Besondere Orte | Sterne |
+|---|---:|---:|---:|
+| Welt 1 – Zahlenheim | 8 | 5 | 24 |
+| Welt 2 – Termstadt | 12 | 8 | 36 |
+| Welt 3 – Achsenburg | 16 | 12 | 48 |
+| Welt 4 – Wurzelburg | 20 | 15 | 60 |
+| Gesamt | 56 | 40 | 168 |
+
+56 Lehrkraftbegegnungen mit ebenso vielen Spezialmissionen bei 20 individuellen Charakteren [N33, N39]. Die endgültige Anzahl der Lehrkräfte ergibt sich aus der fachlichen Themenzuordnung [N33].
+
+## 9. Abenteuerbuch und Entdeckerkarte
+Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welten [N03, N22].
+- **Aufbau:** Gesamtübersicht und Detailansichten je Spielwelt [N76].
+- **Lehrkräfteeinträge:** Porträt, Name, Spezialgebiet, Sterne und Spezialmissionsstatus [N77]; unentdeckt mit Silhouette, Fragezeichen und rätselhaftem Hinweis [N78].
+- **Orte:** Bild, Name und kurze Beschreibung nach der Entdeckung [N79].
+- **Auszeichnungen:** eigene Übersicht für Ränge und Meisterabzeichen [N81].
+- **XP, Rang und Entdeckungsfortschritt** werden ausschließlich im Abenteuerbuch angezeigt [N27].
+- **Spielpause:** Beim Öffnen des Abenteuerbuchs pausiert die Spielwelt [N83].
+- **Benachrichtigungen:** kurze Einblendungen bei neuen Entdeckungen und Auszeichnungen [N82].
+
+**Entdeckerkarte** (Bestandteil des Abenteuerbuchs, je Welt eine eigene Karte) [N16, N80]:
+- Straßen und Gebäude von Anfang an sichtbar.
+- Eingetragen werden aktuelle Position, entdeckte Lehrkräfte, entdeckte besondere Orte und aktive Missionsziele.
+- Unentdeckte Standorte bleiben verborgen.
+
+## 10. Fahrzeuge und Spielweltinteraktion
+- Fahrzeuge sind Fortbewegungsmittel und Bestandteil bestimmter Missionen; kein Fahrzeughandel, keine Garage, kein Sammelsystem [N18].
+- Wenige wiederverwendbare Fahrzeugtypen mit unterschiedlichen Fahreigenschaften [N53].
+- Frei verfügbare, geparkte Fahrzeuge; keine Fahrzeugentwendung [N54].
+- Keine Schäden, kein Treibstoff, keine Reparaturen [N55].
+- Gewaltfreie Kollisionen ohne Verletzungen oder Bestrafungen [N56].
+- Kamera: bestehende Top-down-Perspektive mit automatischer Verfolgung der Spielfigur [N57].
+
+## 11. Benutzeroberfläche und Bedienung
+- **HUD:** minimalistisch und kontextabhängig: Steuerung, Aktionsbuttons und direkter Zugang zum Abenteuerbuch. Missionsinformationen nur während aktiver Missionen [N27].
+- **Hauptmenü:** Neues Spiel, Spielstand laden, Einstellungen [N84]. Weltenauswahl mit vier Städten und Angabe der enthaltenen Grundwissensjahrgänge [N85].
+- **Einstellungen:** Musik und Geräusche getrennt ein- und ausschaltbar [N91].
+- **Spielbeginn:** direkt, ohne Tutorial [N29].
+- **Plattform:** iPad im Querformat primär, Desktop weiterhin unterstützt [N92]. Die vorhandene Touch- und Tastatursteuerung ist in `README.md` beschrieben.
+
+## 12. Spielstand und Datenschutz
+- **Spielstand ausschließlich über einen kopierbaren Spielstandscode.** Kein automatisches dauerhaftes Speichern im Browser als reguläres Spielstandssystem, keine Benutzerkonten, keine serverseitige Speicherung [N21].
+- Der Code ist versioniert und kompakt und enthält sämtliche dauerhaften Fortschritte [N86]. Fahrzeugpositionen und laufende Missionen werden nicht gespeichert [N87].
+- Beim Spielende erscheint ein deutlicher Hinweis, den Spielstandscode zu sichern [N88].
+- Keine Anmeldung, keine Spielernamen, keine personenbezogenen Daten, keine Online-Ranglisten [N89].
+
+## 13. Grafik, Atmosphäre und Audio
+- **Grafikstil:** einheitliche Retro-Pixelgrafik in Anlehnung an GTA 2. Ausschließlich eigenständige oder rechtmäßig lizenzierte Grafikressourcen; keine fremden GTA-Assets [N93].
+- **Grafikressourcen:** wiederverwendbare Gebäude-, Straßen-, Fahrzeug- und Figurenbausteine [N94].
+- **Atmosphäre und Humor:** geheimnisvolle Retro-Städte, skurrile Charaktere und Situationen statt kindlicher Gestaltung [N06, N97].
+- **Animationen:** wenige funktionale Animationen, keine aufwendigen Zwischensequenzen [N98].
+- **Musik:** dezente instrumentale Hintergrundmusik, abschaltbar [N95].
+- **Geräusche:** Fahrzeuge, Schritte, Interaktionen und kurze Erfolgssignale [N96].
+
+## 14. Konkrete Konzeption von Zahlenheim (Welt 1)
+Zunächst wird ausschließlich Zahlenheim entwickelt und praktisch erprobt. Erst nach erfolgreicher Erprobung wird das Konzept auf weitere Welten übertragen [N33].
+
+### 14.1 Stadtaufbau
+Kompakte, zusammenhängende Stadtbereiche ohne unnötig lange Wege oder ungenutzte Flächen [N48]:
+
+| Bereich | Schauplätze |
+|---|---|
+| Stadtzentrum | Pizzeria, Supermarkt |
+| Gewerbegebiet | Lagerhalle, Autowerkstatt, Baustelle |
+| Freizeitbereich | Stadtpark, Spielhalle |
+| Stadtrand | Geheimlabor, versteckte Schauplätze |
+
+Straßenlayout: überwiegend rechtwinkliges Straßennetz mit regelmäßigen Häuserblöcken, Sackgassen, Hinterhöfen, schmalen Fußwegen und versteckten Abkürzungen [N49].
+
+### 14.2 Lehrkräfte
+Namen und grundlegende Charakterkonzepte sind beschlossen. Die fachliche Themenzuordnung steht unter dem **Vorbehalt einer vollständigen Lehrplanprüfung** und ist keine bestätigte vollständige Abdeckung des Grundwissens 5 + 6 [N43, N44].
+
+| Lehrkraft | Spezialgebiet (vorbehaltlich Lehrplanprüfung) | Aufenthaltsort | Eigenart |
+|---|---|---|---|
+| Herr Ziffer | Natürliche und ganze Zahlen, Grundrechenarten, Teilbarkeit | Lagerhalle | zählt alles, was ihm begegnet |
+| Frau Bruchmann | Bruchrechnung | Pizzeria | akzeptiert ausschließlich exakt geschnittene Pizzastücke |
+| Herr Komma | Dezimalzahlen und Prozentrechnung | Supermarkt | vergleicht ständig Preise und Sonderangebote |
+| Frau Maß | Größen, Einheiten und Maßstab | Autowerkstatt | vermisst jeden Gegenstand, bevor sie ihn benutzt |
+| Herr Winkel | Geometrische Grundbegriffe, Winkel, Symmetrie und Koordinaten | Stadtpark | kann schief stehende Gegenstände nicht ertragen |
+| Frau Kubik | Flächeninhalt, Umfang und Volumen | Baustelle | möchte jeden verfügbaren Raum optimal ausnutzen |
+| Herr Unbekannt | Terme und Gleichungen | Geheimlabor | spricht gerne in Rätseln, besitzt ein geheimnisvolles Labor |
+| Frau Zufall | Daten, Diagramme und kombinatorische Aufgaben | Spielhalle | trifft alltägliche Entscheidungen mit einem Würfel |
+
+### 14.3 Spezialmissionen
+Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45].
+
+| Lehrkraft | Mission | Handlung |
+|---|---|---|
+| Herr Ziffer | Inventurchaos | Verstreute Waren finden und Bestände berechnen |
+| Frau Bruchmann | Die perfekte Pizza | Pizzabestellungen berechnen und ausliefern |
+| Herr Komma | Schnäppchenjagd | Geschäfte anfahren und Angebote vergleichen |
+| Frau Maß | Die falsche Lieferung | Passende Ersatzteile anhand ihrer Maße finden und transportieren |
+| Herr Winkel | Alles krumm! | Orte im Stadtpark aufsuchen und geometrische Rätsel lösen |
+| Frau Kubik | Platzprobleme | Berechnen, welche Kisten in einen Lagerraum passen |
+| Herr Unbekannt | Das Geheimlabor | Durch mathematische Rätsel einen geheimen Raum öffnen |
+| Frau Zufall | Der verschwundene Würfel | Einen versteckten Würfel finden und kombinatorische Aufgaben lösen |
+
+### 14.4 Besondere Orte
+
+| Ort | Zugang |
+|---|---|
+| Versteckter Hinterhof | durch Auffinden |
+| Geheimer Aussichtspunkt | durch Auffinden |
+| Verlassene Werkstatt | durch Auffinden |
+| Unterirdischer Raum | durch mathematisches Rätsel |
+| Geheimes Forschungslabor | durch mathematisches Rätsel |
+
+Die Orte sind unabhängig von den Spezialmissionen entdeckbar. Gleichartige Schauplätze und Missionsorte (z. B. Geheimlabor von Herrn Unbekannt und Geheimes Forschungslabor, Autowerkstatt von Frau Maß und Verlassene Werkstatt) sind bei der späteren Ausarbeitung eindeutig voneinander abzugrenzen [N46].
+
+## 15. Abgrenzung des Funktionsumfangs
+**Nicht Bestandteil des Zielkonzepts:**
+- Gewalt, Fahrzeugentwendung, Fahrzeugschäden, Treibstoff, Reparaturen, Strafen [N54–N56].
+- Wirtschaftssystem, Shops, Währungen außer XP, Ansehenssystem [N03, N66].
+- Fahrzeughandel, Garage, Fahrzeugsammlung, separates Inventar [N18, N64].
+- Auftragsterminals und andere Auftraggeber als Lehrkräfte [N20].
+- Charakterauswahl, Charaktereditor, unterschiedliche Fähigkeiten [N24].
+- Tutorial, Einführungsmission, verpflichtende Erklärungen [N29].
+- Übergeordnete Handlung, lineare Story, komplexe Hintergrundgeschichten oder Charakterbeziehungen [N07, N34].
+- Komplexe Tagesabläufe, Wetter, Zufallsereignisse, Tag-Nacht-Wechsel [N19].
+- Schnellreise innerhalb einer Stadt, automatische Routenberechnung, permanente Richtungspfeile [N28, N58].
+- Zeitlimits, Minuspunkte, verlorene Leben [N13, N71].
+- Zusätzliche Schwierigkeitsstufe nach dem dritten Stern [N42].
+- Auswahl der Wahlpflichtfächergruppe [N23].
+- Automatische dauerhafte Browserspeicherung als reguläres Spielstandssystem, Benutzerkonten, serverseitige Speicherung, Online-Ranglisten, Mehrspielermodus [N21, N89, N90].
+- Sprachausgabe, aufwendige Zwischensequenzen, aufwendige individuelle Minispiele [N32, N65, N98].
+- Nachbildung realer Städte, Schulgebäude oder Lehrkräfte [N05].
+
+Weiterhin gültige Projektgrenzen (`AGENTS.md`): keine Laufzeit-KI, kein Tracking, keine Werbung, kein Backend, keine neuen Abhängigkeiten ohne begründete Freigabe.
+
+## 16. Offene konzeptionelle und fachliche Punkte
+Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument entschieden:
+1. Vollständige fachliche Grundwissenszuordnung anhand des LehrplanPLUS (gemeinsame Inhalte I und II/III).
+2. Endgültige Anzahl und Themenverteilung der Lehrkräfte.
+3. Konkrete Inhalte und Gestaltung der Welten 2–4.
+4. Konkrete Kartengrößen und Kartenlayouts.
+5. Mathematische Ausarbeitung der Spezialmissionen.
+6. XP-Balancing und Ranggrenzen.
+7. Praktische Validierung der Sternschwelle (80 %).
+8. Belohnungsdetails für besondere Orte und Spezialmissionen.
+9. Konkrete technische Umsetzung des Abenteuerbuchs.
+10. Technisches Format des Spielstandscodes.
+11. Detaillierte Zielarchitektur.
+12. Wiederverwendbarkeit einzelner vorhandener Implementierungsmodule.
+13. Neue Roadmap und Entwicklungsreihenfolge.
+
+**Klärungsbedarf aus der Konsistenzprüfung** (redaktionell erkannt, nicht entschieden; Details in `DECISIONS.md`, Abschnitt „Konzeptionelle Neuausrichtung“):
+- K-A: Rückkehr ins Hauptmenü für den Weltenwechsel während einer laufenden Sitzung (N22, N84) und ob es zusätzlich ein Pausenmenü im Spiel gibt.
+- K-B: Minimap im HUD: Das vorhandene HUD enthält eine Minimap; N27 nennt sie nicht, N28/N80 verorten die Karte im Abenteuerbuch.
+- K-C: Konkrete Spielmechanik der Missionstypen Liefer-, Such-, Erkundungs- und Rätselauftrag sowie der mathematischen Zugänge zu besonderen Orten.
+- K-D: Auswahl von Missionsgröße und Schwierigkeitsstufe im Annahmedialog (Bedienablauf).
+- K-E: Umgang mit nicht gesichertem Fortschritt beim Neuladen der Seite, da der Spielstand ausschließlich über den Code erhalten bleibt (N21, N88).

@@ -11,9 +11,18 @@ Verbindliche Prozessbaseline für Grand Math Auto.
 ## Rollen
 Game Director: Stefan Späth (Entscheidungen, fachliche Freigabe). ChatGPT: Projektkoordination, Konzeption und Spezifikationen. Codex: unabhängige technische Code-Reviews. Rollen sind keine automatisch laufenden Agenten.
 
-Bestätigte Modellzuordnung Phase 2 (ursprünglich vom Game Director bestätigt, dokumentiert in DECISIONS.md D22; P2.3 und P2.5 durch D24 aktualisiert): P2.2.1 Mathematische Basisengine – GLM 5.3; P2.2.2 Größen – DeepSeek V4.1 Flash; P2.2.3 Geometrie und SVG – Claude Sonnet 5.5; P2.2.4 Terme und Gleichungen – GLM 5.3; P2.2.5 Direkte Proportionalität – DeepSeek V4.1 Flash; P2.2.6 GitHub-Actions-Wartung – GLM 5.3 Flash (P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt und deployed); P2.3 Missionssystem (GAME-04) – Claude Opus 5.5, Claude Code, Denkaufwand Hoch (unabhängiges Review: GPT-6.2 Sol / Codex, Denkaufwand abhängig von der Komplexität); P2.4 Fortschrittssystem – noch festzulegen; P2.5 Spielstandssystem – zurückgestellt, bis das Spiel in Grundzügen funktioniert, neuer Umsetzungszeitpunkt offen.
+Bestätigte Modellzuordnung Phase 2 (ursprünglich vom Game Director bestätigt, dokumentiert in DECISIONS.md D22; P2.3 und P2.5 durch D24 aktualisiert): P2.2.1 Mathematische Basisengine – GLM 5.3; P2.2.2 Größen – DeepSeek V4.1 Flash; P2.2.3 Geometrie und SVG – Claude Sonnet 5.5; P2.2.4 Terme und Gleichungen – GLM 5.3; P2.2.5 Direkte Proportionalität – DeepSeek V4.1 Flash; P2.2.6 GitHub-Actions-Wartung – GLM 5.3 Flash (P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt und deployed); P2.3 Missionssystem (GAME-04) – Claude Opus 5.5, Claude Code, Denkaufwand Hoch (unabhängiges Review: GPT-6.2 Sol / Codex, Denkaufwand abhängig von der Komplexität); P2.4 Fortschrittssystem – noch festzulegen; P2.5 Spielstandssystem – zurückgestellt, bis das Spiel in Grundzügen funktioniert, neuer Umsetzungszeitpunkt offen. Seit 08.12.2026 sind P2.4 und P2.5 mit der Roadmap pausiert (D25).
 
-## Aktueller Projektstand (07.12.2026, vom Game Director bestätigt)
+## Konzeptionelle Neuausrichtung (08.12.2026, Game Director)
+- `GDD.md` ist die zentrale, verbindliche Quelle für das **Zielkonzept** (DECISIONS.md D25, N01–N100). Frühere Konzeptvorgaben (reale Städte, Auftragsterminals, Profilfilter, automatische Browserspeicherung, sechs Ränge, keine Musik) sind überholt, bleiben aber als historischer Stand dokumentiert.
+- Die bisherige Roadmap ist **pausiert**, einschließlich P2.4 und P2.5. Neue Entwicklungsphasen, Implementierungstickets oder Mechaniken des Zielkonzepts nur nach gesondertem Auftrag des Game Directors.
+- Ist-Stand und Zielkonzept in jeder Dokumentation klar trennen; geplante Funktionen nie als implementiert darstellen.
+- Offene Punkte und Klärungsbedarf (DECISIONS.md, Abschnitt „Konzeptionelle Neuausrichtung“) nicht eigenmächtig entscheiden.
+- Lehrkräfte, Städte und Schauplätze sind ausschließlich fiktiv (N05); keine realen Orte, Schulgebäude oder Personen nachbilden.
+
+Ist-Stand `main` (08.12.2026): P2.3 einschließlich P2.3.3.1 und P2.3.3.2 ist gemergt (PR #16, #17; `0.9.0-prototype`, Commit `f8782e8`); fachliche Abnahme und physischer iPad-Test laut Dokumentation ausstehend.
+
+## Früherer Projektstand (07.12.2026, vom Game Director bestätigt; historisch)
 P2.1 und P2.2.1 bis P2.2.6 sind abgeschlossen, gemergt und deployed. P2.3 – Missionssystem (GAME-04) befindet sich in der Konzeption; für die erste spielbare Missionsintegration ist Variante B bestätigt: Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben (DECISIONS.md D24). P2.5 – Spielstandssystem ist zurückgestellt (D24). Offen bleiben insbesondere O14 (Quellenabgleich P2.2.3) und die ausstehenden amtlichen PDF-Sichtprüfungen; die Browser-Sichtprüfungen O15/O16 sind abgeschlossen. Historische Reviewbefunde und Entwicklungsstände in den Abschnitten unten und in TASKS.md, DECISIONS.md, CHANGELOG.md sind als historischer Stand gekennzeichnet und bleiben unverändert erhalten.
 
 ## Modellauswahl (zukünftige Regel)

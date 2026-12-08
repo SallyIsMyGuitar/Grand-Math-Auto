@@ -1,7 +1,39 @@
-# Grand-Math-Auto
-Gewaltfreies Open-World-Mathematikspiel zur Grundwissenswiederholung an bayerischen Realschulen.
+# Grand Math Auto
+Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2 – ein Spiel mit integrierter Mathematik für die bayerische Realschule.
 
-**Stand:** Phase 1 (technischer Prototyp `0.2.5-prototype`) vom Game Director nach dem physischen iPad-Praxistest abgenommen, Phase 2 freigegeben. Aktuell (`0.9.0-prototype`, Implementierungsstand P2.3): P2.1 und P2.2.1 bis P2.2.6 sind vom Game Director als abgeschlossen bestätigt, gemergt und deployed. P2.3 – Missionssystem (GAME-04) ist implementiert (Lehrkraft und Terminal, je fünf Mathematikaufgaben, Aufgabenoverlay, Abschluss/Abbruch/Rückkehr), die unabhängige Gesamtprüfung, die fachliche Abnahme und der physische iPad-Test stehen aus. P2.4 ist nicht begonnen; P2.5 – Spielstandssystem ist zurückgestellt. Details: `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`.
+> **Projektstand 08.12.2026:** Das Spielkonzept wurde neu ausgerichtet (`DECISIONS.md` D25, N01–N100). Die bisherige Roadmap ist **pausiert**; eine neue Roadmap wird erst nach einem gesonderten Auftrag erstellt. Das vorhandene Spiel ist ein technischer Prototyp (`0.9.0-prototype`) auf Basis des früheren Konzepts. Funktionen des neuen Zielkonzepts sind **noch nicht implementiert**, sofern unten nicht ausdrücklich anders angegeben.
+
+## Worum es geht
+Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei verfügbaren Fahrzeugen, entdecken skurrile Lehrkräfte und versteckte Orte und lösen Mathematikmissionen. Fortschritt wird in einem **Abenteuerbuch** gesammelt.
+
+**Spielkreislauf:** Erkunden → Entdecken → Mathematik lösen → Belohnung erhalten → Fortschritt im Abenteuerbuch dokumentieren → weiter erkunden.
+
+**Zielgruppe:** Schülerinnen und Schüler der Jahrgangsstufen 7 bis 10 der bayerischen Realschule; ausschließlich gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III nach LehrplanPLUS. Primär iPad im Querformat, Desktop unterstützt.
+
+## Zielkonzept (geplant, nicht implementiert)
+**Vier fiktive Spielwelten** mit kumulativem Grundwissen, alle frei zugänglich:
+
+| Welt | Stadt | Grundwissen | Zielgruppe |
+|---|---|---|---|
+| 1 | Zahlenheim | 5 + 6 | Jgst. 7 |
+| 2 | Termstadt | 5 + 6 + 7 | Jgst. 8 |
+| 3 | Achsenburg | 5 + 6 + 7 + 8 | Jgst. 9 |
+| 4 | Wurzelburg | 5 + 6 + 7 + 8 + 9 | Jgst. 10 |
+
+**Mathematik, Missionen und Abenteuerbuch:** Lehrkräfte sind die einzigen Auftraggeber. Jede Lehrkraft hat ein mathematisches Spezialgebiet, drei Schwierigkeitsstufen und wiederholbare Missionen (Kurz-, Standard-, Großauftrag mit 3, 5 oder 10 Aufgaben) sowie eine einmalige Spezialmission nach dem ersten Stern. Aufgaben werden dynamisch generiert; Korrekturen, Hinweise und Musterlösungen sind möglich, ohne Zeitlimit und ohne Minuspunkte.
+
+**Fortschrittssysteme:** globale XP und zehn Ränge, drei Sterne je Lehrkraft und Welt, Entdeckerkarte, vier Meisterabzeichen und eine Gesamtauszeichnung. Kein Wirtschaftssystem. Spielstand ausschließlich über einen kopierbaren Spielstandscode, ohne Konten und ohne personenbezogene Daten.
+
+Zunächst wird nur **Zahlenheim** konzipiert, entwickelt und praktisch erprobt. Vollständiges Zielkonzept: `GDD.md`.
+
+## Tatsächlich implementiert (`main`, `0.9.0-prototype`)
+Technisches Fundament aus Phase 1 und Phase 2 (P2.1–P2.3) auf Basis des **früheren** Konzepts:
+- Testkarte (`diedorf-test`, Name aus dem früheren Konzept), Spielfigur, Top-down-Kamera, Touch- und Tastatursteuerung, ein Testfahrzeug mit harmlosen Kollisionen, HUD mit Minimap und Menü.
+- Mathematische Engine mit 25 Generatorfamilien zu Inhalten der Jahrgangsstufen 5 und 6, regelbasierte Validierung, KaTeX- und SVG-Darstellung.
+- Missionssystem P2.3 (GAME-04): eine Lehrkraft und ein Auftragsterminal mit je fünf Aufgaben, Aufgabenoverlay mit mathematischer Bildschirmtastatur, Hinweisen und Musterlösung, Abschluss, Abbruch und Wiederholung. Gemergt mit PR #16 und #17; laut Dokumentation stehen fachliche Abnahme und physischer iPad-Test aus.
+- **Nicht vorhanden:** XP, Ränge, Sterne, Abenteuerbuch, Entdeckerkarte, Spielstand, Innenräume, Verkehr, Audio, weitere Lehrkräfte, Welten und Missionstypen.
+
+Das Auftragsterminal ist im Code vorhanden, im Zielkonzept aber nicht mehr vorgesehen. Welche Module weiterverwendet werden, wird in einer gesonderten technischen Bestandsaufnahme geklärt. Details: `ARCHITECTURE.md`, `TASKS.md`, `CHANGELOG.md`.
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.
@@ -31,14 +63,24 @@ Playwright benötigt installierte Browser: `npx playwright install chromium` (We
 ## Veröffentlichung (GitHub Pages)
 Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
 
-## Steuerung
+## Steuerung des vorhandenen Prototyps
 - Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)
 - Untere Aktionstaste `L`: Einsteigen · in Reichweite der Lehrkraft „Sprechen“, am Terminal „Öffnen“ (nur zu Fuß, nie automatisch) · im Fahrzeug Bremsen (halten) · im Stillstand Aussteigen (neu drücken) · `Esc`: Menü bzw. Dialog schließen
 - Obere Aktionstaste `P` (nur im Fahrzeug): Beschleunigen (halten)
 - Im Fahrzeug: A/D bzw. Pfeil links/rechts (Touch: Joystick horizontal) lenken; W/S, Pfeil hoch/runter und vertikaler Joystick wirken nicht; Bremse hat Vorrang vor Gas; kein Rückwärtsgang
 - Aussteigen erst durch erneutes, bewusstes Drücken im Stillstand – gehaltene Bremse oder Tastatur-Wiederholung steigt nie aus
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
-- Dialog (Lehrkraft/Terminal): Welt pausiert, Fokus liegt auf „Schließen“; `Esc` oder „Schließen“ beendet ihn. Es ist nur eine Vorschau, es gibt noch keine Aufträge.
+- Lehrkraft und Terminal: Der Dialog zeigt das Missionsangebot mit „Annehmen“ und „Schließen“; die Welt pausiert. Nach der Annahme öffnet sich das Aufgabenoverlay mit fünf Aufgaben; Abbruch ist jederzeit möglich.
 - Menü: Fokus liegt auf „Weiterspielen“; Tab bleibt im Dialog; `Esc` oder „Weiterspielen“ schließt und gibt den Fokus zurück.
 
-Dokumentation: `GDD.md`, `ARCHITECTURE.md`, `TESTING.md`, `AGENTS.md`.
+## Projektdokumentation
+| Dokument | Inhalt |
+|---|---|
+| `GDD.md` | **Verbindliches Zielkonzept** |
+| `DECISIONS.md` | Entscheidungsregister, einschließlich Neuausrichtung N01–N100 und historischer Entscheidungen |
+| `ARCHITECTURE.md` | Tatsächlich vorhandene Architektur |
+| `ROADMAP.md`, `TASKS.md` | Historische Roadmap und Aufgaben (pausiert) |
+| `TESTING.md` | Teststrategie, Qualitätsstandards, Prüfprotokolle |
+| `CHANGELOG.md` | Änderungsprotokoll |
+| `AGENTS.md` | Arbeitsanweisungen für Entwicklerinnen, Entwickler und KI-Agenten |
+| `CURRICULUM.md`, `CURRICULUM_SOURCES.md`, `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` | Fachliche Grundlagen und Generatorverträge |

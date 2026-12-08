@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Konzeptionelle Neuausrichtung (08.12.2026, reine Dokumentationsänderung, 0.9.0-prototype unverändert)
+Auftrag des Game Directors. Ausgangsstand `main` @ `f8782e8`. **Keine Änderung an Anwendungscode, Tests, CI/CD oder Abhängigkeiten; kein Versionssprung; keine neuen implementierten Funktionen.**
+- `GDD.md` vollständig konsolidiert: neues verbindliches Zielkonzept (vier fiktive Städte Zahlenheim, Termstadt, Achsenburg, Wurzelburg mit kumulativem Grundwissen; ausschließlich Lehrkräfte als Auftraggeber; drei Missionsgrößen, drei Schwierigkeitsstufen, Spezialmissionen; Abenteuerbuch mit Entdeckerkarte; globale XP, zehn Ränge, Sterne, Meisterabzeichen; Spielstandscode; Konzeption von Zahlenheim).
+- `DECISIONS.md`: D25 und die Entscheidungen N01–N100 (einschließlich N-XP und N-RANG) mit Herkunft (gemeinsam/delegiert), vorläufigen und fachlich zu prüfenden Festlegungen; Ablösungsvermerke an D01–D03, D05–D07, D09–D13, D16; offene Punkte und Klärungsbedarf K-A bis K-E.
+- `README.md` neu gefasst (Zielkonzept vs. tatsächlich implementierter Stand); `ROADMAP.md` und zukünftige Aufgaben in `TASKS.md` als pausiert gekennzeichnet; `ARCHITECTURE.md` um die Abgrenzung von Fundament und Zielkonzept ergänzt; `AGENTS.md` mit Verweis auf das neue Zielkonzept; Statushinweise in `CURRICULUM.md` und `DESIGN_SYSTEM.md`.
+- Historische Entscheidungen, Implementierungsstände, Reviewbefunde und Abnahmeergebnisse bleiben unverändert erhalten.
+
 ## Unveröffentlicht – P2.3.3.2: Testlücken aus dem Nachreview zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
 Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `de409b9`. Review 6227134913. **Bereit zum unabhängigen Nachreview, nicht technisch freigegeben.** T161–T162 bestätigt, Zeitlimit 150 s genehmigt. Geändert sind nur Tests, Doku und zwei Begrüßungstexte; keine Änderung an Spielmechanik, Generatoren, Abhängigkeiten oder Version.
 - P2 Wiederholungstest wieder vierstufig (Lehrkraft → Terminal → Lehrkraft → Terminal) mit vier verschiedenen Seeds; eigenes Testlimit statt gekürzter Abdeckung.
