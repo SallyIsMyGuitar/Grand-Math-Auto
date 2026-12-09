@@ -1,6 +1,6 @@
 # Spielwelt Zahlenheim (Welt 1) – Spielweltbeschreibung
 
-**Stand:** 09.12.2026 · **Status:** Zielkonzept, **nicht implementiert** · **Grundlage:** DECISIONS.md D28 (Z01–Z67) · **Game Director:** Stefan Späth
+**Stand:** 09.12.2026 · **Status:** Zielkonzept, **nicht implementiert** · **Grundlage:** DECISIONS.md D28 (Z01–Z67; Entscheidungen K-Q bis K-S) · **Game Director:** Stefan Späth
 
 Dieses Dokument beschreibt die Spielwelt Zahlenheim als **Zielkonzept**. Es beschreibt, wie Zahlenheim werden soll, nicht, was bereits implementiert ist. Der tatsächliche Stand des Prototyps steht in Abschnitt 17 und in `ARCHITECTURE.md`. Es gibt noch **keinen Kartenentwurf und keine Kartendaten** für Zahlenheim.
 
@@ -9,7 +9,7 @@ Verweise in eckigen Klammern führen zu den Einzelentscheidungen in `DECISIONS.m
 ## 0. Zuständigkeiten und Lesart
 | Dokument | Zuständigkeit |
 |---|---|
-| `DECISIONS.md`, D28 | Normativer Wortlaut der Entscheidungen Z01–Z67, Herkunft, Kennzeichen, Vorrang gegenüber früheren Entscheidungen, offene Punkte K-Q bis K-S |
+| `DECISIONS.md`, D28 | Normativer Wortlaut der Entscheidungen Z01–Z67, Herkunft, Kennzeichen, Vorrang gegenüber früheren Entscheidungen, Entscheidungen K-Q bis K-S |
 | `WORLD_ZAHLENHEIM.md` (dieses Dokument) | Zusammenhängende Beschreibung der Spielwelt Zahlenheim; Teildokument des `GDD.md` für Abschnitt 14 (Welt 1), soweit es die Spielweltgestaltung betrifft; Abgleich mit dem vorhandenen Prototyp |
 | `GDD.md` | Weltübergreifende Regeln des Zielkonzepts (Spielidentität, Missionen, Didaktik, Fortschritt, Abenteuerbuch, Menüs, Spielstand) sowie Lehrkräfte, Spezialgebiete, Spezialmissionen und besondere Orte von Zahlenheim |
 | `CURRICULUM.md`, `MATH_STYLE_GUIDE.md`, `REQUIREMENTS.md` (sofern vorhanden) | Fachliche Inhalte; nicht Gegenstand dieses Dokuments |
@@ -103,7 +103,7 @@ Besondere Gebäude und Sehenswürdigkeiten je Stadtbereich [Z07] mit visuellen L
 Grundsätze:
 - Weitere gewöhnliche Gebäude dienen der Atmosphäre und räumlichen Gestaltung [Z07].
 - Nicht jedes Gebäude benötigt eine Spielfunktion; die Existenz eines Gebäudes begründet keinen Anspruch auf einen betretbaren Innenraum [Z07].
-- **Keine betretbaren Innenräume in der ersten Ausbaustufe** [Z34]. N17, N50 und N51 (ausgewählte betretbare Gebäude, Innenräume als separate Spielräume) sind damit für die erste Ausbaustufe von Zahlenheim zurückgestellt, nicht aufgehoben. Was „erste Ausbaustufe“ abgrenzt und wie Orte dargestellt werden, die bisher einen Innenraum nahelegen, ist offen (K-S).
+- **Keine betretbaren Innenräume in der ersten vollständigen Erprobungsversion** von Zahlenheim, keine separaten Innenraumkarten [Z34, K-S]. Orte und Missionen, die einen Innenraum nahelegen, werden als **Außeninteraktionen** umgesetzt (Abschnitte 12 und 13). N17, N50 und N51 (ausgewählte betretbare Gebäude, Innenräume als separate Spielräume) sind für diese Ausbaustufe zurückgestellt, nicht aufgehoben; betretbare Innenräume bleiben eine mögliche spätere Erweiterung und sind weder für die Erprobungsversion noch für das Meisterabzeichen erforderlich [K-S].
 - Jedes Stadtviertel hat eine erkennbare visuelle Identität [Z30]; Farben unterscheiden Stadtviertel und wichtige Objekte [Z55].
 - Besondere Gebäude erhalten individuelle Grafiken, gewöhnliche Gebäude verwenden wiederverwendbare grafische Bausteine [Z32, Z33, N94].
 - Ausgewählte Gebäude tragen Beschriftungen [Z31]; welche, ist **offen**.
@@ -130,7 +130,7 @@ Aufenthaltsverhalten [Z09]:
 - Kleine Idle-Animationen sind vorgesehen.
 - Keine wechselnden Aufenthaltsorte, keine komplexen Tagesabläufe; Lehrkräfte sind zuverlässig auffindbar.
 
-Lehrkräfte bleiben die einzigen regulären Auftraggeber [N20, D26]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind `GDD.md` Abschnitt 14.2 und die fachliche Konsolidierung (D27, E-08, sofern gemergt). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Wie Eigenarten und Spezialmissionen, die an frühere Schauplätze anknüpfen (z. B. Pizzastücke, Labor, Lagerhalle, Stadtpark, Spielhalle), zu den neuen Standorten passen, ist offen (K-R).
+Lehrkräfte bleiben die einzigen regulären Auftraggeber [N20, D26]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind `GDD.md` Abschnitt 14.2 und die fachliche Konsolidierung (D27, E-08, sofern gemergt). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
 
 ## 7. Startpunkt
 - Beim **erstmaligen Betreten** von Zahlenheim startet die Spielfigur auf dem **Marktplatz**; von dort ist die Stadt frei erkundbar [Z10, N52].
@@ -207,7 +207,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 ## 12. Entdeckungen
 | ID | Festlegung | Kennzeichen |
 |---|---|---|
-| Z36 | Etwa zwölf besondere Entdeckungsorte | **Richtwert** (vorläufig) |
+| Z36 | Etwa zwölf besondere Entdeckungsorte | **Richtwert** (vorläufig); Aufteilung nach K-Q |
 | Z37 | Verteilung über alle fünf Stadtbereiche | |
 | Z38 | Einige Entdeckungen abseits der Hauptstraßen | |
 | Z39 | Hinweise durch Fußgängerdialoge | |
@@ -215,10 +215,21 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 | Z41 | Keine verpflichtende Reihenfolge und kein Zeitdruck | |
 | Z42 | Keine zufällig wechselnden Entdeckungsorte | |
 
-- **Beispiele (illustrativ, keine Festlegung):** Aussichtspunkte, versteckte Gärten, historische Bauwerke, mathematische Besonderheiten, ungewöhnliche Orte.
-- Die tatsächlichen Entdeckungsorte und ihre Positionen werden beim späteren Kartenentwurf ausgearbeitet (**offen**).
-- Bestehende Regeln zum Abenteuerbuch und Fortschritt bleiben gültig: Eintrag mit Bild, Name und kurzer Beschreibung [N79], Entdeckerkarte [N16, N80], Meisterabzeichen [N41].
-- **Abgrenzung offen (K-Q):** Das GDD nennt für Zahlenheim fünf besondere Orte (N46; Richtwert 5 in N33), Z36 etwa zwölf Entdeckungsorte. Ob die Entdeckungsorte nach Z36 die besonderen Orte nach N15/N46 einschließen, ersetzen oder ergänzen und welche davon für das Meisterabzeichen (N41) zählen, ist nicht entschieden. Ebenso offen ist, ob der Aussichtshügel [Z07] dem „Geheimen Aussichtspunkt“ [N46] entspricht.
+**Struktur der Entdeckungsorte [K-Q]:** Zahlenheim erhält insgesamt etwa zwölf Entdeckungsorte (Richtwert) in zwei Gruppen:
+
+| Gruppe | Anzahl | Orte | Meisterabzeichen | Zugang |
+|---|---|---|---|---|
+| **Besondere Orte** [N46] | 5 | Versteckter Hinterhof, Geheimer Aussichtspunkt, Verlassene Werkstatt, Unterirdischer Raum, Geheimes Forschungslabor | **Voraussetzung** [N41] | Hinterhof, Aussichtspunkt, Werkstatt durch Auffinden; Unterirdischer Raum (versteckter Zugang im Freien) und Geheimes Forschungslabor (abgelegenes Laborgebäude) durch mathematisches Zugangsrätsel im Freien [N46, K-S] |
+| **Zusätzliche freiwillige Entdeckungsorte** | etwa 7 (**Richtwert**) | werden beim konkreten Levelentwurf festgelegt (**offen**) | **keine** Voraussetzung | offen (Levelentwurf, K-C) |
+
+- **Mögliche Kategorien der zusätzlichen Orte (Beispiele, keine Festlegung):** Sehenswürdigkeiten, ungewöhnliche Orte, versteckte Besonderheiten, interessante Aussichtspunkte, mathematische Besonderheiten. Die ursprünglichen Beispiele zu Z36 (Aussichtspunkte, versteckte Gärten, historische Bauwerke, mathematische Besonderheiten, ungewöhnliche Orte) sind ebenfalls nur illustrativ.
+- **Gemeinsame Eigenschaften:** Alle Entdeckungsorte werden im Abenteuerbuch dokumentiert (Bild, Name, kurze Beschreibung [N79]; Entdeckerkarte [N16, N80]); keine verpflichtende Reihenfolge, kein Zeitdruck, keine zufällig wechselnden Standorte; Verteilung über die gesamte Stadt [Z37–Z42, K-Q].
+- Die fünf besonderen Orte bleiben unabhängig von Spezialmissionen entdeckbar; bestehende mathematische Zugangsbedingungen bleiben grundsätzlich erhalten [N46, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; die Spielfigur betritt keinen Innenraum [K-S].
+- Der Geheime Aussichtspunkt [N46] darf am selben Schauplatz wie der Aussichtshügel [Z07] liegen; die Ausgestaltung erfolgt beim Levelentwurf [K-Q].
+- Die weltübergreifende Richtwerttabelle (N33, GDD 8.5) bleibt bestehen; ihre Spalte „Besondere Orte“ zählt die zusätzlichen freiwilligen Entdeckungsorte nicht mit [K-Q].
+- **Offen:** konkrete zusätzliche Orte und Positionen aller Entdeckungsorte (Levelentwurf), Abgrenzung gleichartiger Schauplätze nach N46, technische Umsetzung und Mechanik der mathematischen Zugänge (K-C).
+
+**Voraussetzungen für das Meisterabzeichen Zahlenheim** (N41, präzisiert durch K-Q): alle acht Lehrkräfte gefunden, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen, alle fünf besonderen Orte entdeckt. Zusätzliche freiwillige Entdeckungsorte und betretbare Innenräume sind **keine** Voraussetzung [K-Q, K-S].
 
 ## 13. Grundsätze für Spezialmissionen
 | ID | Festlegung |
@@ -244,7 +255,22 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 
 **Beispiele (illustrativ, nicht als Missionsinhalte freigegeben):** Zutaten für die Bäckerei berechnen und eine Lieferung abholen; geometrische Hinweise in der Altstadt auswerten; mathematisch relevante Informationen an unterschiedlichen Orten sammeln; mehrere mathematische Ergebnisse zu einem Zielhinweis verbinden.
 
-**Offen:** konkrete Missionsabläufe, Freischaltungsdetails, Belohnungen und Spielmechanik der Missionstypen (K-C), Missionsnavigation und Minimap (K-B), Größen- oder Stufenwahl bei Spezialmissionen (K-D). Die bisherigen Spezialmissionen nach N45 (GDD 14.3) bleiben bestehen; ihre Schauplätze sind an die neuen Standorte anzupassen (K-R).
+**Offen:** konkrete Missionsabläufe, Freischaltungsdetails, Belohnungen und Spielmechanik der Missionstypen (K-C), Missionsnavigation und Minimap (K-B), Größen- oder Stufenwahl bei Spezialmissionen (K-D). Die konkrete mathematische und spielmechanische Ausarbeitung der Spezialmissionen bleibt Gegenstand von K-C.
+
+**Spezialmissionen und Schauplätze [K-R, K-S]:** Persönlichkeiten (N44) und Titel (N45) bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst. Der feste Standort einer Lehrkraft ist Ausgangspunkt ihrer Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen.
+
+| Lehrkraft | Eigenart [N44] | Spezialmission [N45] | Schauplatz (Ausgangspunkt) [K-R] |
+|---|---|---|---|
+| Herr Ziffer | zählt alles | Inventurchaos | Schule und Schulmaterial |
+| Frau Bruchmann | besteht auf exakt geschnittenen Pizzastücken | Die perfekte Pizza | Bäckerei |
+| Herr Komma | vergleicht Preise und Angebote | Schnäppchenjagd | Supermarkt |
+| Frau Maß | vermisst alles vor der Benutzung | Die falsche Lieferung | Baumarkt |
+| Herr Winkel | erträgt nichts Schiefes | Alles krumm! | Marktplatz |
+| Frau Kubik | nutzt jeden Raum optimal | Platzprobleme | Lagerfläche im Außenbereich der Autowerkstatt [K-S] |
+| Herr Unbekannt | spricht in Rätseln, besitzt ein geheimnisvolles Labor | Das Geheimlabor | Ausgangspunkt Stadtbibliothek; Interaktion am Laboreingang mit Missionsdialog [K-S] |
+| Frau Zufall | entscheidet mit einem Würfel | Der verschwundene Würfel | Vereinsheim |
+
+Alle acht Spezialmissionen bleiben grundsätzlich Bestandteil der ersten vollständigen Erprobungsversion [K-S]. Die Kurzhandlungen stehen in `GDD.md` 14.3; sie sind nur hinsichtlich der räumlichen Zuordnung und der Außeninteraktionen angepasst. Neue Missionsabläufe, Aufgabenfolgen, Dialoge oder Belohnungen sind nicht festgelegt (K-C).
 
 ## 14. Grafischer Stil
 | ID | Festlegung |
@@ -292,10 +318,12 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 | Technik | – | Audioarchitektur, Musikstücke, Geräuschdateien, Verhalten auf iPads (z. B. Audiofreigabe erst nach Nutzerinteraktion) |
 
 ## 16. Offene Gestaltungs- und Architekturfragen
-**Offene Punkte aus D28 (nicht entschieden, Details in `DECISIONS.md`):**
-- **K-Q:** Verhältnis der etwa zwölf Entdeckungsorte (Z36) zu den besonderen Orten (N15, N33, N41, N46, N79), einschließlich Meisterabzeichen und Richtwerttabelle GDD 8.5.
-- **K-R:** Abstimmung von Eigenarten (N44) und Spezialmissionen (N45) auf die neuen Lehrkraftstandorte (Z08).
-- **K-S:** Abgrenzung der „ersten Ausbaustufe“ (Z34, Z67) und Darstellung von Orten, die einen Innenraum nahelegen (Unterirdischer Raum, Geheimes Forschungslabor nach N46; Spezialmission „Das Geheimlabor“ nach N45), ohne betretbare Innenräume.
+**Aus D28 entschieden (09.12.2026, Game Director; Details in `DECISIONS.md`, „Entscheidungen zu K-Q bis K-S“):**
+- **K-Q** *(entschieden)*: fünf besondere Orte als Voraussetzung für das Meisterabzeichen, etwa sieben zusätzliche freiwillige Entdeckungsorte (Abschnitt 12).
+- **K-R** *(entschieden)*: Persönlichkeiten und Titel unverändert, Schauplätze an Z08 angepasst (Abschnitt 13).
+- **K-S** *(entschieden)*: Außeninteraktionen statt betretbarer Innenräume in der ersten vollständigen Erprobungsversion (Abschnitte 5, 12, 13). Für Z34 bezeichnet „erste Ausbaustufe“ diese Erprobungsversion; Z67 ist von K-S nicht berührt.
+
+**Offene Gestaltungsfragen aus K-Q bis K-S:** konkrete zusätzliche Entdeckungsorte und Positionen aller Orte; Abgrenzung gleichartiger Schauplätze (Laboreingang in „Das Geheimlabor“ und Geheimes Forschungslabor, Autowerkstatt und Verlassene Werkstatt) beim Levelentwurf; Mechanik von Zugangsrätseln und Missionsdialogen (K-C).
 
 **Bestehende projektweite offene Punkte mit Bezug zu Zahlenheim (unverändert offen):** K-A (Haupt- und Pausenmenü, Weltwechsel, auch Weltübergänge nach Z11), K-B (Minimap), K-C (Spezialmissionsmechaniken), K-D (Missionsgröße und Schwierigkeit), K-E (Spielstand, Erhalt von Einstellungen), K-F (noch nicht fertiggestellte Welten), K-G (Hosting und Datenschutz), K-H (Fahrzeugkollisionen mit Fußgängern und Lehrkräften; teilweise präzisiert), K-K (gestalterische Detailvorgaben; teilweise präzisiert), XP- und Sternbalancing. K-J wird ausschließlich in der fachlichen Konsolidierung (D27) behandelt.
 
@@ -332,8 +360,8 @@ Ausschließlich lesende Bestandsaufnahme am Code von `main` @ `751052c` (Anwendu
 | Kategorie | Anforderungen (Z-IDs) |
 |---|---|
 | **Bereits vorhanden und grundsätzlich wiederverwendbar** | Feste senkrechte Draufsicht ohne Rotation mit automatischer Verfolgung (Z51, Z52; N57); Tastatur- und Touchsteuerung mit Joystick und Kontexttasten; Ein- und Aussteigen nur bei stehenden, abgestellten Fahrzeugen, keine gewaltsame Übernahme, keine Schäden (Z13, Z20 für die Spielfigur, Z21); bewusste Ansprache stationärer Lehrkräfte im Freien mit Spielpause (Z09 ohne Idle-Animation); Missionskern und Aufgabenoverlay für reguläre Mathematikmissionen (Abgrenzung zu Z43–Z49 nach D26); zentraler Pausezustand als Anknüpfungspunkt für Z66; keine Innenräume (Z34), konstante Beleuchtung ohne Tag-Nacht-Wechsel, Wetter oder orientierungserschwerende Effekte (Z57–Z59) |
-| **Vorhanden, aber anzupassen oder zu erweitern** | Kartenformat und Kartenvalidierung (Stadtbereiche Z02/Z06, hybrides Straßennetz Z04, Gebäudetypen und besondere Gebäude Z07, Straßennamen und Beschriftungen Z31, Parkplätze Z22, Fußwege Z35, Entdeckungsorte Z36–Z42, Start auf dem Marktplatz Z10); Kartengrenzen (künstlicher Heckenrand → natürliche Grenzen und Straßensperren Z11); Fahrzeugphysik (vier Parametersätze und Fahrzeugtypen Z12; Rückkehrlogik Z14); Kollision (Fahrzeuge als Hindernisse für Verkehr Z18, Z20); Anbieterdaten (acht Lehrkräfte an festen Standorten Z08, Idle-Animation Z09); Dialogfenster (Fußgängerdialoge Z26, Z27); Rendering (Pixel-Art, Sprites, Animationen Z50, Z54–Z56); Minimap (Zielkonzept offen, K-B) |
-| **Noch nicht vorhanden** | Automatischer Straßenverkehr, Routen, Ampeln, Vorfahrt, Verkehrsdichte (Z15–Z19, Z22); Fußgänger mit Laufwegen, Erscheinungsbildern und Dichte (Z23–Z29); Entdeckungssystem und Abenteuerbuch (Z36–Z42; N76–N83); Spezialmissionen und Missionstypen außer Mathematikauftrag (Z43–Z49); eigene Grafiken und Assets (Z30, Z32, Z33, Z50, Z53); Audio (Z60–Z67); Karte von Zahlenheim (Z01–Z07, Z11) |
+| **Vorhanden, aber anzupassen oder zu erweitern** | Kartenformat und Kartenvalidierung (Stadtbereiche Z02/Z06, hybrides Straßennetz Z04, Gebäudetypen und besondere Gebäude Z07, Straßennamen und Beschriftungen Z31, Parkplätze Z22, Fußwege Z35, Entdeckungsorte Z36–Z42, Start auf dem Marktplatz Z10); Kartengrenzen (künstlicher Heckenrand → natürliche Grenzen und Straßensperren Z11); Fahrzeugphysik (vier Parametersätze und Fahrzeugtypen Z12; Rückkehrlogik Z14); Kollision (Fahrzeuge als Hindernisse für Verkehr Z18, Z20); Anbieterdaten (acht Lehrkräfte an festen Standorten Z08, Idle-Animation Z09); Dialogfenster (Fußgängerdialoge Z26, Z27); bewusste Interaktion mit stationären Anbietern als möglicher Anknüpfungspunkt für Außeninteraktionen an Orten (K-S; Mechanik offen, K-C); Rendering (Pixel-Art, Sprites, Animationen Z50, Z54–Z56); Minimap (Zielkonzept offen, K-B) |
+| **Noch nicht vorhanden** | Automatischer Straßenverkehr, Routen, Ampeln, Vorfahrt, Verkehrsdichte (Z15–Z19, Z22); Fußgänger mit Laufwegen, Erscheinungsbildern und Dichte (Z23–Z29); Entdeckungssystem mit fünf besonderen Orten und etwa sieben zusätzlichen Entdeckungsorten und Abenteuerbuch (Z36–Z42, K-Q; N76–N83); mathematische Zugangsrätsel und Missionsdialoge im Freien (K-S); Spezialmissionen und Missionstypen außer Mathematikauftrag (Z43–Z49); eigene Grafiken und Assets (Z30, Z32, Z33, Z50, Z53); Audio (Z60–Z67); Karte von Zahlenheim (Z01–Z07, Z11) |
 | **Technische Prüfung erforderlich** | Kartengröße und Maßstab im Verhältnis zu Geh- und Fahrgeschwindigkeit (Z03; rechnerischer Hinweis: drei bis vier Minuten bei derzeit 120 Weltpixel/s entsprächen 21 600–28 800 Weltpixeln Weglänge, die Testkarte ist 1600 Weltpixel breit; keine Festlegung); Rendering großer Karten auf Schüler-iPads (statische `Graphics`-Ebene, Tilemap, Texturen) und Pixel-Art-Darstellung (`antialias`); Anzahl gleichzeitig simulierter Fahrzeuge und Fußgänger auf iPads; Erkennung des sichtbaren Kartenausschnitts für Z14; Audiowiedergabe auf iPads (Z60–Z66); Weiterverwendung der Minimap (K-B) |
 
 ## 18. Referenzen auf Z01–Z67
@@ -343,16 +371,16 @@ Ausschließlich lesende Bestandsaufnahme am Code von `main` @ `751052c` (Anwendu
 | 2 Räumliche Gliederung | Z02, Z05, Z06 |
 | 3 Größenrichtwerte | Z03 |
 | 4 Straßennetz | Z04, Z31, Z35 |
-| 5 Stadtviertel und Gebäude | Z07, Z21, Z30–Z34, Z55 |
+| 5 Stadtviertel und Gebäude | Z07, Z21, Z30–Z34, Z55; K-S |
 | 6 Lehrkraftstandorte | Z08, Z09 |
 | 7 Startpunkt | Z10 |
 | 8 Kartengrenzen | Z11 |
 | 9 Fahrzeuge | Z12, Z13, Z14 |
 | 10 Straßenverkehr | Z15–Z22 |
 | 11 Fußgänger | Z23–Z29 |
-| 12 Entdeckungen | Z36–Z42 |
-| 13 Spezialmissionen | Z43–Z49 |
+| 12 Entdeckungen | Z36–Z42; K-Q, K-S |
+| 13 Spezialmissionen | Z43–Z49; K-R, K-S |
 | 14 Grafischer Stil | Z50–Z59 |
 | 15 Audio | Z60–Z67 |
-| 16 Offene Fragen | K-Q, K-R, K-S; Z03, Z12, Z14, Z15–Z29, Z60–Z67 |
+| 16 Offene Fragen | K-Q, K-R, K-S (entschieden); Z03, Z12, Z14, Z15–Z29, Z60–Z67 |
 | 17 Abgleich | Z01–Z67 (Zuordnung in 17.2) |

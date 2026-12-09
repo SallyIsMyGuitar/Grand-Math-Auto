@@ -26,7 +26,7 @@ Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei ve
 
 Zunächst wird nur **Zahlenheim** konzipiert, entwickelt und praktisch erprobt. Vollständiges Zielkonzept: `GDD.md`.
 
-**Spielwelt Zahlenheim (D28, Z01–Z67):** fiktive bayerische Kleinstadt mit fünf Stadtbereichen (Altstadt und Marktplatz im Zentrum, Schul- und Wohnviertel, Gewerbegebiet, Freizeit- und Sportbereich, grüner Ortsrand), acht Lehrkräften an festen Standorten im Freien, Start auf dem Marktplatz, vier Fahrzeugtypen, automatischem Verkehr, Fußgängern, etwa zwölf Entdeckungsorten (Richtwert), 2D-Retro-Pixel-Art und dezentem Audio. Beschreibung: `WORLD_ZAHLENHEIM.md`. Nichts davon ist implementiert; Kartenentwurf und Kartendaten fehlen.
+**Spielwelt Zahlenheim (D28, Z01–Z67):** fiktive bayerische Kleinstadt mit fünf Stadtbereichen (Altstadt und Marktplatz im Zentrum, Schul- und Wohnviertel, Gewerbegebiet, Freizeit- und Sportbereich, grüner Ortsrand), acht Lehrkräften an festen Standorten im Freien, Start auf dem Marktplatz, vier Fahrzeugtypen, automatischem Verkehr, Fußgängern, fünf besonderen Orten und etwa sieben zusätzlichen freiwilligen Entdeckungsorten (Richtwert), Außeninteraktionen statt betretbarer Innenräume in der ersten Erprobungsversion, 2D-Retro-Pixel-Art und dezentem Audio. Beschreibung: `WORLD_ZAHLENHEIM.md`. Nichts davon ist implementiert; Kartenentwurf und Kartendaten fehlen.
 
 ## Tatsächlich implementiert (`main`, `0.9.0-prototype`)
 Technisches Fundament aus Phase 1 und Phase 2 (P2.1–P2.3) auf Basis des **früheren** Konzepts:

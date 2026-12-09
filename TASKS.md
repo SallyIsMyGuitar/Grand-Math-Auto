@@ -514,6 +514,7 @@ Branch `claude/zahlenheim-world-consolidation-56xdp9`, Ausgangscommit `751052c`.
 | Spielweltbeschreibung `WORLD_ZAHLENHEIM.md` (Abschnitte 1–18, schematische Übersicht, Zuständigkeiten) | umgesetzt (Zielkonzept, nicht implementiert) |
 | Lesende Bestandsaufnahme des Prototyps mit Zuordnung der Anforderungen (`WORLD_ZAHLENHEIM.md`, Abschnitt 17) | umgesetzt; keine Zielarchitektur, keine Aufwandsschätzung |
 | GDD (Abschnitte 4, 8.5, 10, 13, 14, 15, 16), DESIGN_SYSTEM, ARCHITECTURE, README, ROADMAP (nur Status), CHANGELOG | aktualisiert |
-| Neue offene Punkte K-Q bis K-S; K-H und K-K teilweise präzisiert | dokumentiert, nicht entschieden |
+| Neue offene Punkte K-Q bis K-S; K-H und K-K teilweise präzisiert | K-Q bis K-S am 09.12.2026 vom Game Director entschieden (siehe unten); K-H und K-K weiterhin offen |
+| Entscheidungen K-Q (Entdeckungsorte, Meisterabzeichen), K-R (Persönlichkeiten, Spezialmissionen, Schauplätze), K-S (Außeninteraktionen statt Innenräumen) in D28, `WORLD_ZAHLENHEIM.md` und GDD; Vermerke an N17, N33, N45, N46, N50, N51; N41 und N44 im Vorrangabschnitt von D28 | umgesetzt (konzeptionell entschieden, nicht implementiert); K-C offen |
 | Kartenentwurf, Kartendaten, Assets, Verkehr, Fußgänger, Audio | nicht beauftragt |
 | Unabhängiges Review (Codex) und Freigabe durch den Game Director | ausstehend |
