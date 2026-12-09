@@ -38,6 +38,13 @@ async function start(page: Page, kind: 'teacher' | 'terminal'): Promise<{ tasks:
 // „echte Zeigerklicks“ am Dateiende ab; sie erhalten ein eigenes, größeres Zeitlimit (`POINTER_TIMEOUT`).
 const activate = (page: Page, name: string) => ov(page, name).evaluate((el) => (el as HTMLElement).click());
 
+// Zeitlimit der vollständigen Missionsabläufe (Annahme, fünf Aufgaben, Übersicht, Rückkehr): Auch über Tastatur und `activate`
+// brauchen sie lokal 10–16 s und auf dem CI-Runner (Software-WebGL, Laufzeit je nach Runner-Last stark schwankend) 18–30 s;
+// mit dem Standardlimit von 30 s scheiterten sie dort wiederholt knapp, jeweils kurz vor Ablaufende (u. a. CI-Lauf 48172952520
+// zu PR #20). Für diese Datei gilt daher 90 s. Die Tests mit echten Zeigerklicks behalten ihr eigenes Limit (`POINTER_TIMEOUT`).
+const FLOW_TIMEOUT = 90_000;
+test.describe.configure({ timeout: FLOW_TIMEOUT });
+
 async function typeCorrect(page: Page, task: MathTask): Promise<void> {
   const t = typedCorrect(task);
   if (t.kind === 'number') await page.keyboard.type(t.text);
