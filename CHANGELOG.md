@@ -1,11 +1,25 @@
 # Changelog
 
+## Unveröffentlicht – Dokumentationsbereinigung nach der Konsistenzprüfung (09.12.2026, D26, reine Dokumentationsänderung, 0.9.0-prototype unverändert)
+Auftrag und Entscheidungen des Game Directors vom 09.12.2026. Ausgangsstand `main` @ `47dd31d`. **Keine Änderung an Anwendungscode, Tests, CI/CD oder Abhängigkeiten; kein Versionssprung; keine neue Roadmap.**
+- `DECISIONS.md`: D26 mit den bestätigten Entscheidungen B01 (wiederholbare Missionen nur als Aufgabenserien bei der Lehrkraft, übrige Typen nur in Spezialmissionen), B05 (zwei gestufte Hinweise, dann Musterlösung), B06 (Wertung des Erstversuchs nach Validierungszustand), B11 (N50–N100 gesammelt verbindlich) und B09 (technische Freigabe P2.3 durch Nachreview 6228945233); Präzisierungsvermerke an N02, N13, N26, N32, N37, N67, N69, N70, N82, N-XP und D08; Verbindlichkeitsregel im Abschnitt „Nummernraum und Kennzeichnung“; offene Punkte K-A bis K-E präzisiert, K-F bis K-K neu erfasst (nicht entschieden).
+- `GDD.md`: Missionstypen, Hilfen, Wertung von Lösungsversuchen, XP-Kategorien, Stufenbegriff, Gesamtauszeichnung, Benachrichtigungen, Spielende und Klärungsbedarf präzisiert; Verweise [N-XP], [N-RANG], [D26].
+- Abgelöste Anforderungen gekennzeichnet: `CURRICULUM.md` (verbindlicher Umfang mit Profilinhalten, Profilfilter), `TASK_GENERATORS.md` (Adaptivität, Profil als Auswahlkriterium, Begriff Generatorniveau), `TESTING.md` (Ebenenliste der Konzeptbaseline, Speicherfehlermeldung; Geltung der Qualitätsstandards), `DESIGN_SYSTEM.md` (Status „Stil bestätigt“, offene Detailvorgaben K-K); Verweis auf die Wertungsregeln in `MATH_VALIDATION.md`.
+- Ist-Stand in `AGENTS.md`, `README.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `TASKS.md`, `TESTING.md` nach Prüfkategorien aktualisiert und auf GitHub verifiziert: `main` @ `47dd31d` (CI erfolgreich, Lauf 48268725033); P2.3 technisch freigegeben; fachliche Abnahme und physischer iPad-Test von P2.3 offen; veröffentlicht `458c347` (Pages-Lauf 48264989452, 09.12.2026), Unterschied zu `main` nur zehn Markdown-Dokumente. Frühere Statusangaben sind als historisch gekennzeichnet; Rolle „konzeptioneller Berater“ in `AGENTS.md` beschrieben.
+- `CHANGELOG.md`: Eintrag zu PR #21 nachgetragen, Einträge P2.3.3-B und P2.3.3-C chronologisch einsortiert. **Veröffentlichungsstand:** `0.9.0-prototype` ist über den manuellen Pages-Workflow veröffentlicht (`f8782e8` am 07.12.2026, Lauf 47912441424; `458c347` am 09.12.2026, Lauf 48264989452). Die Überschriften „Unveröffentlicht“ der P2.3-Einträge beschreiben den Stand zum Zeitpunkt ihrer Erstellung und bleiben als historischer Nachweis unverändert.
+
 ## Unveröffentlicht – Konzeptionelle Neuausrichtung (08.12.2026, reine Dokumentationsänderung, 0.9.0-prototype unverändert)
 Auftrag des Game Directors. Ausgangsstand `main` @ `f8782e8`. **Keine Änderung an Anwendungscode, Tests, CI/CD oder Abhängigkeiten; kein Versionssprung; keine neuen implementierten Funktionen.**
 - `GDD.md` vollständig konsolidiert: neues verbindliches Zielkonzept (vier fiktive Städte Zahlenheim, Termstadt, Achsenburg, Wurzelburg mit kumulativem Grundwissen; ausschließlich Lehrkräfte als Auftraggeber; drei Missionsgrößen, drei Schwierigkeitsstufen, Spezialmissionen; Abenteuerbuch mit Entdeckerkarte; globale XP, zehn Ränge, Sterne, Meisterabzeichen; Spielstandscode; Konzeption von Zahlenheim).
 - `DECISIONS.md`: D25 und die Entscheidungen N01–N100 (einschließlich N-XP und N-RANG) mit Herkunft (gemeinsam/delegiert), vorläufigen und fachlich zu prüfenden Festlegungen; Ablösungsvermerke an D01–D03, D05–D07, D09–D13, D16; offene Punkte und Klärungsbedarf K-A bis K-E.
 - `README.md` neu gefasst (Zielkonzept vs. tatsächlich implementierter Stand); `ROADMAP.md` und zukünftige Aufgaben in `TASKS.md` als pausiert gekennzeichnet; `ARCHITECTURE.md` um die Abgrenzung von Fundament und Zielkonzept ergänzt; `AGENTS.md` mit Verweis auf das neue Zielkonzept; Statushinweise in `CURRICULUM.md` und `DESIGN_SYSTEM.md`.
 - Historische Entscheidungen, Implementierungsstände, Reviewbefunde und Abnahmeergebnisse bleiben unverändert erhalten.
+
+## CI-Korrektur Chromium-Browsertests (09.12.2026, PR #21, 0.9.0-prototype unverändert; veröffentlicht mit `458c347`; Eintrag nachgetragen am 09.12.2026)
+Claude Opus 5.5, Claude Code. Ausgangscommit `f8782e8`, gemergt als `458c347`. Kein Spielcode, keine Abhängigkeit, keine Version geändert. Details: `TESTING.md`, Abschnitt „CI-Korrektur Chromium-Browsertests“.
+- Dateilimit 90 s für `tests/e2e/cross/mission-lifecycle.spec.ts` (Zeigertests weiterhin 150 s); Testinhalt und Retries unverändert.
+- Pflicht-Job „Browser-Tests (Playwright, Chromium)“ als Sammeljob über drei parallele Teiljobs (`--shard=n/3`); Job-Name und erforderliche Statusprüfungen unverändert, statischer Test in `tests/unit/ci-gate.test.ts`.
+- Veröffentlicht über den Pages-Lauf 48264989452 am 09.12.2026 (Anwendungscode identisch mit `f8782e8`).
 
 ## Unveröffentlicht – P2.3.3.2: Testlücken aus dem Nachreview zu PR #16 (07.12.2026, 0.9.0-prototype unverändert)
 Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. Ausgangscommit `de409b9`. Review 6227134913. **Bereit zum unabhängigen Nachreview, nicht technisch freigegeben.** T161–T162 bestätigt, Zeitlimit 150 s genehmigt. Geändert sind nur Tests, Doku und zwei Begrüßungstexte; keine Änderung an Spielmechanik, Generatoren, Abhängigkeiten oder Version.
@@ -30,6 +44,17 @@ Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierungsstand von 
 - Restpunkte aus dem Overlay-Review (PR #13): K09 Rückfallregel von `choiceMode` dokumentarisch präzisiert (Verhalten unverändert); K10 Prozenttest prüft nun Anzahl und beide Seiten der sichtbaren Prozentformeln.
 - Ergänzte Browsertests: Pause bei Hinweisen/Musterlösung, doppeltes „Weiter“, Touch-Tastatur im Spiel.
 - Bekannt/offen: physischer iPad-Test, ASCII-Minuszeichen in älteren Generatorfamilien, Fokusziel nach Rückkehr.
+
+## Unveröffentlicht – P2.3.3-C: Missionsabschluss, Abbruch und Rückkehr (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand, nicht freigegeben.**
+- Beide Missionen sind vollständig spielbar, abschließbar (Statistik aus `missionStatistics`), abbrechbar (Sicherheitsabfrage) und unbegrenzt wiederholbar (neuer Seed je Annahme). Gemeinsame, einmalige Rückkehr in die Spielwelt (T156–T158); keine Änderung an Missionskern, Generatoren, Steuerung, Fahrphysik.
+- Neue Browsertests `mission-lifecycle.spec.ts` und ein Touchtest.
+
+## Unveröffentlicht – P2.3.3-B: Overlay-Anbindung, Spielpause, Eingabe-Reset (07.12.2026, 0.8.3-prototype unverändert)
+Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Implementierter Zwischenstand, nicht gemergt, nicht freigegeben.**
+- Annahme einer Mission öffnet das Aufgabenoverlay (Lehrkraft und Terminal) mit der Missionsdefinition und den fünf vorab erzeugten Aufgaben; der Anbieterdialog wird ersetzt, die Spielwelt bleibt durchgehend pausiert, Eingaben werden zurückgesetzt und gesperrt (T151–T155).
+- Nur E2E-Build: `snapshot().mission`, `failGeneration()`. Neue Browsertests `mission-overlay.spec.ts`, `mission-touch.spec.ts`.
+- Noch nicht enthalten: vollständige Abschluss-/Abbruch-/Rückkehrintegration (Paket C).
 
 ## Unveröffentlicht – P2.3.3-A: Missionsangebot, Annahme und Seed-Vergabe (07.12.2026, 0.8.3-prototype unverändert)
 Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand, nicht gemergt, nicht freigegeben.**
@@ -413,14 +438,3 @@ Behebt die neun Befunde GMA-P1-01 … GMA-P1-09 des unabhängigen Reviews (Codex
 - Noch kein Spielcode, keine Tests, keine fertigen Assets, keine Repository-Einrichtung und keine Veröffentlichungsfreigabe.
 
 Diese Versionsnummer ist ein vorgeschlagener Dokumentationsstand, keine veröffentlichte Spielversion.
-
-## Unveröffentlicht – P2.3.3-B: Overlay-Anbindung, Spielpause, Eingabe-Reset (07.12.2026, 0.8.3-prototype unverändert)
-Claude Sonnet 5.5, Claude Code, Denkaufwand Hoch. **Implementierter Zwischenstand, nicht gemergt, nicht freigegeben.**
-- Annahme einer Mission öffnet das Aufgabenoverlay (Lehrkraft und Terminal) mit der Missionsdefinition und den fünf vorab erzeugten Aufgaben; der Anbieterdialog wird ersetzt, die Spielwelt bleibt durchgehend pausiert, Eingaben werden zurückgesetzt und gesperrt (T151–T155).
-- Nur E2E-Build: `snapshot().mission`, `failGeneration()`. Neue Browsertests `mission-overlay.spec.ts`, `mission-touch.spec.ts`.
-- Noch nicht enthalten: vollständige Abschluss-/Abbruch-/Rückkehrintegration (Paket C).
-
-## Unveröffentlicht – P2.3.3-C: Missionsabschluss, Abbruch und Rückkehr (07.12.2026, 0.8.3-prototype unverändert)
-Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Implementierter Zwischenstand, nicht freigegeben.**
-- Beide Missionen sind vollständig spielbar, abschließbar (Statistik aus `missionStatistics`), abbrechbar (Sicherheitsabfrage) und unbegrenzt wiederholbar (neuer Seed je Annahme). Gemeinsame, einmalige Rückkehr in die Spielwelt (T156–T158); keine Änderung an Missionskern, Generatoren, Steuerung, Fahrphysik.
-- Neue Browsertests `mission-lifecycle.spec.ts` und ein Touchtest.

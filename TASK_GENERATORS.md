@@ -1,6 +1,8 @@
 # Aufgabengeneratoren
 Status: Schnittstellenentwurf; fachliche Familien und Parameterbereiche noch nicht freigegeben. Die Statusangaben je Familie beschreiben den historischen Stand zum Zeitpunkt der jeweiligen Umsetzung; P2.2.1 bis P2.2.5 sind inzwischen abgeschlossen, gemergt (PR #5 bis PR #9) und deployed – vom Game Director bestätigt (DECISIONS.md D24).
 
+> **Hinweis 09.12.2026 (D25, D26):** Verbindlich für das Zielkonzept ist `GDD.md`. Weiterhin gültig sind der Generatorvertrag, die Vorlage je Familie, Determinismus, Fingerprint, gestufte Hinweise (zwei Hinweise, dann Musterlösung; D26) und die Familienbeschreibungen als Implementierungsstand. **Historisch** sind: der Abschnitt „Adaptivität“ (automatische Anpassung, abgelöst durch die sternbasierte Freischaltung nach N12, N68) und die Profilangabe als Auswahlkriterium (abgelöst durch N23; das Feld `profile` mit dem Wert „alle“ beschreibt den Implementierungsstand). **Begriff:** Die Stufen 1–3 einer Generatorfamilie (`level`) heißen „Generatorniveau“; sie sind nicht dasselbe wie die drei Schwierigkeitsstufen einer Lehrkraft nach N37. In den Familienbeschreibungen unten bezeichnen „Stufe“ und „Schwierigkeitsstufe“ das Generatorniveau; der Wortlaut bleibt als Implementierungsnachweis unverändert. Die Zuordnung beider ist offen (DECISIONS.md K-J).
+
 Generatoren sind deterministisch testbare, von Phaser unabhängige Funktionen. Pro Thema Grundlagen, Anwendung, Vernetzung. Kein Laufzeit-KI-Aufruf. Aufgaben innerhalb einer Mission nicht identisch; über Missionen hinweg Wiederholung möglich.
 
 ## Vorgeschlagener Vertrag
@@ -12,6 +14,8 @@ Antworttypen: Single Choice, Multiple Choice, Zahl, Bruch, Wahr/Falsch, struktur
 ID; Quelle/Seite; Profil; Niveau; Aufgabenmuster; Parametergrenzen; Ausschlüsse; Antwortschema; Normalisierung; Hinweise; Musterlösung; Fingerprint; Grenzfälle; Referenztests; Review; Freigabe.
 
 ## Adaptivität
+*(Historisch, Konzeptbaseline 02.12.2026; abgelöst durch N12 und N68: Stufen werden je Lehrkraft durch Sterne freigeschaltet, keine automatische Absenkung. Siehe GDD.md Abschnitt 7.2.)*
+
 Neue Themen starten auf Grundlagen. Globale XP und Themenleistung berücksichtigen, bei Fehlern vorübergehend absenken. Genaue Schwellen, Beobachtungsfenster und Aufstiegskriterien offen. Schwierigkeit während Mission verborgen; Sterne im Buch. Keine detaillierte Schwächengewichtung oder Wiederholungsplanung.
 
 ## Status P2.2.1 (04.12.2026): Basisengine und erste fünf Familien implementiert
