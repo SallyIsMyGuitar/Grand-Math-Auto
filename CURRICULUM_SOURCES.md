@@ -1,5 +1,5 @@
 # Lehrplanquellen
-Status: vom Game Director genannte Referenzen bzw. bisherige Linkhinweise; in diesem Dokumentationsdurchlauf nicht erneut geöffnet oder vollständig ausgewertet. Keine behauptete Quellenverifikation.
+Status: vom Game Director genannte Referenzen bzw. bisherige Linkhinweise. Für die Jahrgangsstufen 5 und 6 sind die amtlichen Quellen geprüft; die unabhängige Quellenprüfung durch Codex ist abgeschlossen (Abschnitte „Quellenabgleich 09.12.2026“ und „Unabhängige Quellenprüfung (Codex)“). Die Quellen der Jahrgangsstufen 7–10 sind nicht erneut geöffnet oder ausgewertet; für sie wird keine Quellenverifikation behauptet.
 
 **Stand 09.12.2026:** Die Grundlegenden Inhalte 5 und 6 sowie der Zeichenkatalog RS M 5–10 wurden vollständig abgerufen und visuell geprüft; Ergebnisse im Abschnitt „Quellenabgleich 09.12.2026“ am Ende dieses Dokuments. Die Jahrgangsstufen 7–10 sind davon nicht betroffen und bleiben ungeprüft.
 
