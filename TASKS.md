@@ -517,4 +517,6 @@ Branch `claude/zahlenheim-world-consolidation-56xdp9`, Ausgangscommit `751052c`.
 | Neue offene Punkte K-Q bis K-S; K-H und K-K teilweise präzisiert | K-Q bis K-S am 09.12.2026 vom Game Director entschieden (siehe unten); K-H und K-K weiterhin offen |
 | Entscheidungen K-Q (Entdeckungsorte, Meisterabzeichen), K-R (Persönlichkeiten, Spezialmissionen, Schauplätze), K-S (Außeninteraktionen statt Innenräumen) in D28, `WORLD_ZAHLENHEIM.md` und GDD; Vermerke an N17, N33, N45, N46, N50, N51; N41 und N44 im Vorrangabschnitt von D28 | umgesetzt (konzeptionell entschieden, nicht implementiert); K-C offen |
 | Kartenentwurf, Kartendaten, Assets, Verkehr, Fußgänger, Audio | nicht beauftragt |
-| Unabhängiges Review (Codex) und Freigabe durch den Game Director | ausstehend |
+| Codex-Review zu `946a9b3` (CHANGES REQUESTED): Korrekturen B01 (Z14, missionsgebundene Fahrzeuge), B02 (technische Bestandsaufnahme Fahrzeuge, `WORLD_ZAHLENHEIM.md` 17), B03 (Z36, Anzahl der Entdeckungsorte), R05 (Umfang der ersten vollständigen Erprobungsversion); R06 unverändert; Verweis auf N38 | umgesetzt (Dokumentation); Nachprüfung ausstehend |
+| Zusammenführungspaket C01/D01 (gemeinsame Lehrkräftetabelle GDD 14.2, Konflikte mit PR #23, Nachführungen) | bestätigt, ausstehend; erst nach Korrektur, Freigabe und Merge von PR #23 |
+| Unabhängiges Review (Codex) und Freigabe durch den Game Director | Nachprüfung und Freigabe ausstehend |

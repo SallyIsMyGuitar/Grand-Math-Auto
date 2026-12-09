@@ -74,7 +74,7 @@ Für Zahlenheim präzisiert: automatischer Verkehr mit Ampeln, vereinfachter Vor
 - Betreten bewusst über eine Aktionstaste; Innenräume sind separate Spielräume [N50].
 - Beim Verlassen kehrt die Spielfigur zum ursprünglichen Eingang zurück [N51].
 - Innenräume können Lehrkräfte, Missionen und Geheimnisse beherbergen [N17].
-- **Zahlenheim:** In der ersten vollständigen Erprobungsversion gibt es keine betretbaren Innenräume und keine separaten Innenraumkarten [Z34, K-S]; Lehrkräfte stehen im Freien [Z09]. Orte und Missionen, die einen Innenraum nahelegen, werden als Außeninteraktionen umgesetzt (Abschnitt 14.3, 14.4) [K-S]. N17, N50 und N51 sind dafür zurückgestellt, nicht aufgehoben; betretbare Innenräume bleiben eine mögliche spätere Erweiterung und sind keine Voraussetzung für das Meisterabzeichen [K-S].
+- **Zahlenheim:** In der ersten vollständigen Erprobungsversion gibt es keine betretbaren Innenräume und keine separaten Innenraumkarten [Z34, K-S]; Lehrkräfte stehen im Freien [Z09]. Orte und Missionen, die einen Innenraum nahelegen, werden als Außeninteraktionen umgesetzt (Abschnitt 14.3, 14.4) [K-S]. Die erste vollständige Erprobungsversion enthält alle fünf besonderen Orte und alle acht Spezialmissionen; erforderliche Innenrauminteraktionen werden durch mathematische Zugangsrätsel und Außeninteraktionen ersetzt [K-S, R05; konzeptionell festgelegt, nicht implementiert]. N17, N50 und N51 sind dafür zurückgestellt, nicht aufgehoben; betretbare Innenräume bleiben eine mögliche spätere Erweiterung und sind keine Voraussetzung für das Meisterabzeichen [K-S].
 
 ### 4.5 Besondere Orte
 Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathematische Herausforderung zugänglich [N15]. Nach der Entdeckung erscheinen sie mit Bild, Name und kurzer Beschreibung im Abenteuerbuch [N79].
@@ -250,7 +250,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - Keine Schäden, kein Treibstoff, keine Reparaturen [N55].
 - Gewaltfreie Kollisionen ohne Verletzungen oder Bestrafungen [N56].
 - Kamera: bestehende Top-down-Perspektive mit automatischer Verfolgung der Spielfigur [N57].
-- **Zahlenheim:** vier Fahrzeugtypen (Kleinwagen, Sportwagen, Transporter, Traktor) mit gemeinsamer Fahrzeuglogik und unterschiedlichen Parametern [Z12]; nur abgestellte Fahrzeuge nutzbar, keine Übernahme fahrender Fahrzeuge [Z13]; unbemerkte Rückkehr abgestellter Fahrzeuge an ihren Ursprungsort [Z14]. Einzelheiten: `WORLD_ZAHLENHEIM.md`, Abschnitt 9.
+- **Zahlenheim:** vier Fahrzeugtypen (Kleinwagen, Sportwagen, Transporter, Traktor) mit gemeinsamer Fahrzeuglogik und unterschiedlichen Parametern [Z12]; nur abgestellte Fahrzeuge nutzbar, keine Übernahme fahrender Fahrzeuge [Z13]; unbemerkte Rückkehr abgestellter Fahrzeuge an ihren Ursprungsort, ausgeschlossen für Fahrzeuge, die gerade benutzt oder für eine laufende Mission benötigt werden, auch außerhalb des sichtbaren Kartenausschnitts [Z14]. Einzelheiten: `WORLD_ZAHLENHEIM.md`, Abschnitt 9.
 
 ## 11. Benutzeroberfläche und Bedienung
 - **HUD:** minimalistisch und kontextabhängig: Steuerung, Aktionsbuttons und direkter Zugang zum Abenteuerbuch. Missionsinformationen nur während aktiver Missionen [N27].
