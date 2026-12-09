@@ -1,5 +1,7 @@
 # Lehrplanquellen
-Status: vom Game Director genannte Referenzen bzw. bisherige Linkhinweise; in diesem Dokumentationsdurchlauf nicht erneut geöffnet oder vollständig ausgewertet. Keine behauptete Quellenverifikation.
+Status: vom Game Director genannte Referenzen bzw. bisherige Linkhinweise. Für die Jahrgangsstufen 5 und 6 sind die amtlichen Quellen geprüft; die unabhängige Quellenprüfung durch Codex ist abgeschlossen (Abschnitte „Quellenabgleich 09.12.2026“ und „Unabhängige Quellenprüfung (Codex)“). Die Quellen der Jahrgangsstufen 7–10 sind nicht erneut geöffnet oder ausgewertet; für sie wird keine Quellenverifikation behauptet.
+
+**Stand 09.12.2026:** Die Grundlegenden Inhalte 5 und 6 sowie der Zeichenkatalog RS M 5–10 wurden vollständig abgerufen und visuell geprüft; Ergebnisse im Abschnitt „Quellenabgleich 09.12.2026“ am Ende dieses Dokuments. Die Jahrgangsstufen 7–10 sind davon nicht betroffen und bleiben ungeprüft.
 
 ## Vom Game Director bereitgestellte PDFs
 - 5: https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf
@@ -21,7 +23,7 @@ Originale abrufen, Zuordnung und Stand prüfen, Seiten einschließlich Formeln u
 Für dieses Entwicklungspaket direkt abgerufen und inhaltlich geprüft (PDF-Volltexte und Fachlehrplan-Seiten):
 - **Zeichenkatalog** RS M 5–10, Stand 12.07.2022, 5 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf (Serviceseite l100441 verlinkt dieses Dokument; Zuordnung Mathematik 5–10 Realschule bestätigt).
 - **Grundlegende Inhalte Mathematik 5**, Realschule, Stand 23.04.2025, 19 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf – einschlägig: S. 2–3 (Symbole, Rechenregeln, Punkt vor Strich), S. 5 (ggT/kgV), S. 13–15 (Rechnen in ℤ: Addition/Subtraktion, vereinfachte Regeln, Vorzeichenregeln), S. 16 (Umfang/Flächeninhalt).
-- **Grundlegende Inhalte Mathematik 6**, Realschule, Stand 19.04.2024, 24 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf – einschlägig: S. 3 (Erweitern/Kürzen), S. 3–4 (Addition/Subtraktion von Brüchen), S. 14 (O = 6·a·a), S. 17 (T(x)), S. 21–23 (Proportionalitätsfaktor k, Dreisatz, GW/PW/p).
+- **Grundlegende Inhalte Mathematik 6**, Realschule, Stand 19.04.2024, 24 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf – einschlägig: S. 3 (Erweitern/Kürzen), S. 3–4 (Addition/Subtraktion von Brüchen), S. 14 (O = 6·a·a; *Korrektur 09.12.2026: Flächeninhalt und Oberfläche stehen auf S. 13–14, siehe Abschnitt „Quellenabgleich 09.12.2026“*), S. 17 (T(x)), S. 21–23 (Proportionalitätsfaktor k, Dreisatz, GW/PW/p).
 - **Fachlehrplan Mathematik 5** (Realschule): https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/5/mathematik – Lernbereich 2 „Ganze Zahlen“ (Grundlage von M05-INT-01/02/03), Lernbereich 4 „Größen“, Lernbereich 5 „Umfang und Flächeninhalt ebener Figuren“.
 - **Fachlehrplan Mathematik 6** (Realschule): https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/6/mathematik – Lernbereich 1 „Rationale Zahlen“ (Grundlage von M06-FRAC-01/02), Lernbereich 3 „Flächeninhalt ebener Figuren“, Lernbereich 5 „Terme und Gleichungen“, Lernbereich 6 „Direkte Proportionalität“.
 
@@ -59,7 +61,7 @@ Für dieses Entwicklungspaket tatsächlich abgerufen und ausgewertet:
 - **Zeichenkatalog Realschule Mathematik 5–10**, Stand **12.07.2022**, 5 Seiten –
   https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf (abgerufen 04.12.2026; Serviceseite
   https://www.lehrplanplus.bayern.de/serviceinformation/l100441). Für dieses Paket einschlägig: S. 3
-  „· , :“ (Mal, geteilt durch), „a/b“ (Bruch mit Zähler a und Nenner b), „≙“ (entspricht), „=“ (ist gleich);
+  „· , :“ (Mal, geteilt durch), „a/b“ (Bruch mit Zähler a und Nenner b), „≙“ (entspricht), „=“ (ist gleich) *(historische Zuordnung; „=“ steht auf Zeichenkatalog S. 2, Korrektur N11, D27)*;
   S. 4 „LE, FE, VE“ (Längen-, Flächen-, Volumeneinheit).
 
 **Einschränkungen der Quellenprüfung (ehrlich dokumentiert):**
@@ -130,3 +132,130 @@ In dieser Sitzung waren die LehrplanPLUS-Seiten und das PDF der Grundlegenden In
 - Das PDF des **Zeichenkatalogs** (RS M 5–10, Stand 12.07.2022) wurde in dieser Sitzung nicht erneut heruntergeladen; die verwendeten Zeichen (≙, % als aufrechtes Einheitenzeichen, deutsches Dezimalkomma) folgen dem in P2.2.1 geprüften Stand.
 - Eine visuelle Kontrolle der Abbildungen des PDFs (Satzbild, Graphen) hat nicht stattgefunden; die Auswertung beruht auf dem maschinell extrahierten Volltext (Seitenzählung „Seite x von 24“).
 - Ein Abgleich mit einem Schulbuch hat nicht stattgefunden.
+
+## Quellenabgleich 09.12.2026 (Grundwissensanalyse Zahlenheim, D27, O14)
+Grundlage ist der fachliche Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (Analysecommit `751052c`). Die Ergebnisse werden durch die Entscheidungen des Game Directors E-01 bis E-10 (DECISIONS.md D27) ergänzt. Der Kompetenzkatalog mit allen 105 Referenzkompetenzen steht in CURRICULUM.md.
+
+### Geprüfte amtliche Quellen (abgerufen am 09.12.2026)
+| Quelle | URL | Stand laut Dokument | Umfang | Prüfung |
+|---|---|---|---|---|
+| Grundlegende Inhalte Mathematik 5, Realschule (GI 5) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf | 23.04.2025 | 19 Seiten | vollständig, Text und jede Seite visuell (SHA-256 `106aacbb…7b48e32`; die frühere Angabe „…7e48e32“ war ein Übertragungsfehler, korrigiert nach N09) |
+| Grundlegende Inhalte Mathematik 6, Realschule (GI 6) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf | 19.04.2024 | 24 Seiten | vollständig, Text und jede Seite visuell (SHA-256 `1173e45b…85d2fe9`) |
+| Zeichenkatalog Mathematik 5–10, Realschule | https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf | 12.07.2022 | 5 Seiten | S. 2–4 visuell im Analysebericht; **S. 1 und S. 5 visuell nachgeprüft am 09.12.2026** im Rahmen von D27 (SHA-256 `34e3a1cb…605b`) |
+
+Seitenangaben: Der PDF-Seitenindex entspricht in allen drei Dokumenten der aufgedruckten Seitenangabe. Die automatische Textextraktion verliert ℤ, ℓ, Bruchstriche, Überstriche, Betragsstriche um Strecken, „≙“ und alle Abbildungen; frühere Angaben in diesem Dokument, die auf Textextraktion beruhten, sind deshalb nur eingeschränkt belastbar.
+
+### Befunde
+| Prüfpunkt | Befund aus amtlicher Quelle | Ergebnis |
+|---|---|---|
+| GI 5 S. 16 (M05-GEO-01–03, M5 LB 5) | Flächeneinheiten, u und A von Rechteck und Quadrat, zusammengesetzte Figuren | **bestätigt** |
+| GI 6, Flächeninhalt und Oberfläche (M06-GEO-01–06, M6 LB 3) | Flächenformeln auf S. 13, Oberfläche mit Netzen auf S. 14 | **Seitenverweis korrigiert: S. 13–14** (bisher „S. 14“) |
+| Lernbereichszuordnung und Jahrgangsabgrenzung der Geometrie | M05-GEO → M5 LB 5 (Rechteck, Quadrat); M06-GEO → M6 LB 3 (Dreieck, Vierecke, Oberfläche) | **bestätigt** |
+| Formelzeichen u, A | GI 5 S. 16; Zeichenkatalog S. 4 | **bestätigt** |
+| Formelzeichen O | O = Oberflächeninhalt (GI 6 S. 14) und O = Koordinatenursprung (GI 5 S. 12; Zeichenkatalog S. 3) | **beide Bedeutungen amtlich belegt**; kein Fehler, kontextabhängig |
+| Rechter Winkel | Winkelbogen mit Punkt (GI 5 S. 9, S. 11) | **bestätigt** |
+| Schrägbild | Tiefe auf der Kästchendiagonale, halbe Länge (GI 5 S. 12) | **bestätigt**; gestrichelte verdeckte Kanten sind in den GI nicht eindeutig |
+| Netze | Netze von Würfel und Quader (GI 6 S. 14) | **bestätigt**; die Auswahl der Netzformen (T82) ist eine Projektentscheidung |
+| Strecke und Streckenlänge | Strecke: AB mit Überstrich; Länge: AB mit Überstrich in Betragsstrichen (Zeichenkatalog S. 4); AB ohne Überstrich ist die Gerade (S. 3) | MATH_STYLE_GUIDE war fehlerhaft; korrigiert (D27, MSG-02); Generatoren weichen ab (Q04) |
+| Direkte Proportionalität | „~ direkt proportional, ähnlich zu“ (Zeichenkatalog S. 2); GI 6 S. 21 | MATH_STYLE_GUIDE nannte „∝“; korrigiert (MSG-01) |
+| Zuordnungs- und Entsprechungszeichen | „↦ ist zugeordnet, wird abgebildet auf“ (S. 2); „≙ entspricht“ (S. 3) | MATH_STYLE_GUIDE hatte ≙ mit der Bedeutung von ↦ belegt; korrigiert (MSG-03) |
+| „≟“ | steht nicht im Zeichenkatalog | aus der Tabelle verifizierter Notation entfernt (MSG-04) |
+| Höhe | GI 6 S. 13 verwendet g und h; der Zeichenkatalog legt keine Höhennotation fest | durch E-03a entschieden (g/h bzw. a/h_a kontextabhängig) |
+| Raute | GI 5 S. 10 bezeichnet die Seiten der Raute mit a, b, c, d und zeigt a = b = c = d; GI 6 S. 13 beschriftet die Raute mit den Diagonalen e und f | die einheitliche Seitenbezeichnung a ist **Projektentscheidung E-03c**, nicht unmittelbar durch das amtliche Beispiel vorgegeben (Präzisierung N15); Generator verwendet s (Q05) |
+| Liter | geschwungenes ℓ, Einheiten hℓ, ℓ, dℓ, cℓ, mℓ (GI 5 S. 7); 1 ℓ = 1 dm³, 1 mℓ = 1 cm³ (GI 6 S. 15) | erst durch die visuelle Prüfung erkennbar; E-03f, E-04; Generatoren verwenden „l“ und kein dℓ/cℓ (Q15) |
+| Zeit | 1 a = 365 d (GI 5 S. 6) | durch E-04 aufgenommen; Generator ohne Jahr (Q15) |
+| Tausendergliederung | gegliederte große Zahlen (25 000; GI 5 S. 6–7); vierstellige Beispiele ohne Gliederung (1500 g; 6721 ct); GI 6 S. 5 enthält auch ungegliedertes 10000 in Stufenzahl-Nennern | E-03e; Fünfstellenschwelle (K-P) und U+202F sind **Projektregeln**; das PDF-Satzbild belegt keinen bestimmten Codepoint; Q03 |
+| Zeichenkatalog S. 1 | ℕ, ℕ₀, ℤ, ℚ, ℝ, ℝ⁺; Grundmenge G, Lösungsmenge L, Definitionsmenge D, Wertemenge W; „∅ bzw. { }“ leere Menge; Teiler- und Vielfachenmengen (T₁₂, V₅); „\|“ teilt, „∤“ teilt nicht; Mengenoperationen; geschlossenes Intervall | **visuell geprüft**; bestätigt die Notation für Grund- und Lösungsmengen (E-05k). Teiler- und Vielfachenmengen betreffen die nach E-05h ausgeschlossenen Kompetenzen GW5-13, GW5-14 |
+| Zeichenkatalog S. 5 | Zeichen höherer Jahrgangsstufen, unter anderem ein Beispiel zur Wahrscheinlichkeitsnotation | **visuell geprüft**; für Jahrgangsstufe 5 und 6 nicht relevant. *Korrektur N11:* Die Punktschreibweise mit Koordinaten steht auf **S. 3**, „=“ (ist gleich) auf **S. 2**; die frühere Zuordnung zu S. 5 bzw. S. 3 war falsch |
+
+**Quellenhinweis GI 6 S. 23 (Druckfehler, unabhängig bestätigt):** Im Dreisatzschema zur Prozentwertberechnung (15 % von 380) steht an beiden Pfeilen von 1 % ≙ 3,8 zu 15 % ≙ 57 der Faktor „· 275“; richtig ist „· 15“, denn 3,8 · 15 = 57. Ausgangswerte und Ergebnis sind richtig. Der früher vermutete Druckfehler ist durch die unabhängige Sichtprüfung von Codex bestätigt (N12). Er wird in Aufgaben, Hinweisen und Musterlösungen nicht übernommen (MATH_STYLE_GUIDE.md, Abschnitt D27).
+
+### Status O14 nach Prüfkategorien
+| Kategorie | Stand |
+|---|---|
+| Quellenprüfung | **durchgeführt** (GI 5, GI 6, Zeichenkatalog S. 1–5); **unabhängige Quellenprüfung durch Codex abgeschlossen** (N07, Abschnitt „Unabhängige Quellenprüfung (Codex)“) |
+| Notation | **konzeptionell entschieden** durch E-03a–c (DECISIONS.md D27) |
+| Technische Korrektur | **ausstehend** (Q04, Q05; nicht Gegenstand von D27) |
+| Visuelle Abnahme der tatsächlich gerenderten Geometrieabbildungen | **ausstehend** (Vorschau `docs/abnahme/P2.2.3-geometrie-vorschau.html` gegen die GI) |
+| Fachliche Abnahme | **ausstehend** (Game Director) |
+
+**O14 bleibt offen.** Weitere Abdeckungslücke ohne Entscheidungsbedarf: Die Mittellinie des Trapezes m = ½ · (a + c) (GI 6 S. 13, GW6-29) wird von keinem Generator abgefragt.
+
+## Quellenübersicht für das unabhängige Nachreview (PR #23, Review-Korrekturen 09.12.2026)
+*Historischer Prüfstand zu `862a31d`. Die hier als ausstehend bezeichnete unabhängige Quellenprüfung ist inzwischen durch Codex abgeschlossen (Abschnitt „Unabhängige Quellenprüfung (Codex)“).*
+
+Das unabhängige Codex-Review des Stands `7efb99d` konnte die amtlichen Originale wegen einer Netzwerkbeschränkung nicht öffnen. Die dokumentierte Quellenprüfung vom 09.12.2026 (Abschnitt „Quellenabgleich 09.12.2026“) bleibt bestehen; sie ist **keine unabhängige Quellenprüfung**. Die unabhängige Prüfung durch das Nachreview steht aus. Die folgende Übersicht nennt die Prüfgegenstände von D27 je Quelle.
+
+| Quelle | URL | Relevante Seiten bzw. Abschnitte | Prüfgegenstände in D27 |
+|---|---|---|---|
+| Grundlegende Inhalte Mathematik 5, Realschule (Stand 23.04.2025, 19 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf | S. 2–5 (natürliche Zahlen, Rechengesetze, Potenzen, Runden, Primzahlen, Teilbarkeit; GW5-01 bis GW5-15), S. 6–7 (Größen, Einheiten, ℓ, 1 a = 365 d, Tausendergliederung „25 000“, Maßstab 1 : 25 000 und 4 : 1), S. 8–12 (geometrische Grundbegriffe, Winkel, Koordinatensystem, Schrägbild), S. 13–15 (ganze Zahlen), S. 16 (Umfang, Flächeninhalt, zusammengesetzte Figuren), S. 17–19 (Daten, Diagramme, Vierfeldertafel, Baumdiagramm S. 19) | Katalog GW5-01 bis GW5-50 (Wortlaut und Seitenangaben, CURRICULUM.md Abschnitt 4); E-03e/K-P (Tausendergliederung), E-03f/E-04 (ℓ, dℓ, cℓ, Jahr); Ausschlüsse GW5-11, GW5-13, GW5-14 (E-05h) |
+| Grundlegende Inhalte Mathematik 6, Realschule (Stand 19.04.2024, 24 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf | S. 2–4 (Brüche, gemischte Zahlen; K-N, R02–R04), S. 5–9 (Dezimalzahlen, periodische Dezimalzahlen, Runden, Division durch Dezimalzahlen „Komma verschieben“ S. 9; GW6-19), S. 10–12 (Achsenspiegelung, Konstruktionen), S. 13–14 (Flächeninhalt, Oberfläche; O14), S. 15–16 (Raumeinheiten, 1 ℓ = 1 dm³, Volumen; GW6-32 bis GW6-35), S. 17–19 (Terme, Grundmenge, numerische Wertetabelle S. 17 – GW6-38; Äquivalenzumformungen, Lösungsmenge, Probe S. 19 – GW6-44), S. 20–24 (Zuordnungen, direkte Proportionalität „~“ S. 21, Prozentrechnung; Druckfehler S. 23) | Katalog GW6-01 bis GW6-55; Einstufungen nach A01 (GW6-19, GW6-38, GW6-44); MSG-01 (Tilde); Q11/E-10 (Grundwissen 6 ohne „umgekehrt proportional“) |
+| Mathematischer Zeichenkatalog der bayerischen Realschule, Mathematik 5–10 (Stand 12.07.2022, 5 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf (Serviceseite https://www.lehrplanplus.bayern.de/serviceinformation/l100441) | S. 1 (Zahlenmengen, G, L, „∅ bzw. { }“), S. 2 („=“, „~ direkt proportional“, „↦“), S. 3 („≙ entspricht“, Malpunkt, Divisionsdoppelpunkt, waagrechter Bruchstrich, Punktschreibweise mit Koordinaten P(x \| y), Ursprung O, Gerade AB), S. 4 (Strecke mit Überstrich, Streckenlänge in Betragsstrichen, u, A), S. 5 (für Jgst. 5/6 nicht relevant; u. a. Beispiel zur Wahrscheinlichkeitsnotation) | MATH_STYLE_GUIDE.md (MSG-01 bis MSG-04; E-03b; Lösungsmengen E-05k); AF05, AF06 |
+| Fachlehrplan Mathematik 5, Realschule (LehrplanPLUS) | https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/5/mathematik | LB 4 „Größen“ (Maßzahl und Maßeinheit, „nutzen Größenvorstellungen zum Schätzen von Größen“, Rechnen mit Größen, Dreisatz), LB 5 „Umfang und Flächeninhalt“ | Ergänzungen EZ-01 bis EZ-05 (K-M); Präzisierung EZ-01 (AF20) |
+| Fachlehrplan Mathematik 6, Realschule (LehrplanPLUS) | https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/6/mathematik | LB 1 „Rationale Zahlen“ (Rechnen mit Größen), LB 3 „Flächeninhalt“ (zerlegbare Vielecke), LB 6 „Direkte Proportionalität“ (begründen; Dreisatz, Verhältnisgleichungen) | EZ-02, EZ-06; Kompetenzerwartung „begründen“ (E-05g, AF19) |
+
+**Erneuter Zugriff in dieser Sitzung (09.12.2026, Review-Korrekturen):** Alle fünf Quellen waren abrufbar (HTTP 200). Die drei PDFs sind bytegleich mit dem Stand des Quellenabgleichs (SHA-256 GI 5 `106aacbb…7b48e32`, GI 6 `1173e45b…85d2fe9`, Zeichenkatalog `34e3a1cb…ffaaec605b`). Für die Korrekturen nach A01 wurden per Textextraktion nachgelesen: GI 6 S. 9 (Regel „Man verschiebt das Komma bei Dividend und Divisor um gleich viele Stellen so weit nach rechts, bis der Divisor kommafrei ist“), GI 6 S. 17 (Darstellung von Termen in numerischen und graphischen Wertetabellen, Beispieltabelle), GI 6 S. 19 (Äquivalenzumformungen, Lösungsmenge, „Zur Probe setzt man die Lösung ein …“) sowie im Fachlehrplan 5 die Kompetenzerwartung „nutzen Größenvorstellungen zum Schätzen von Größen“ (LB 4). Eine erneute visuelle Seitenprüfung fand nicht statt. Dieser Zugriff ist keine unabhängige Prüfung im Sinne des Reviews.
+
+## Unabhängige Quellenprüfung (Codex)
+**Durchgeführt von:** Codex im Rahmen des unabhängigen Nachreviews zu PR #23, geprüfter Repository-Stand `862a31dc2255725628af38ff0a2243dbbbe16754`. Die Ergebnisse wurden vom Game Director bestätigt und in diesem Dokument nachgeführt (D27, Abschnitt „Abschließendes Nachreview und unabhängige Quellenprüfung“). Dieser Abschnitt dokumentiert die Prüfung von Codex; die Dokumentation hat sie **nicht** selbst durchgeführt.
+
+**Zugang:** Die amtlichen Originale lagen Codex als bereitgestellte Dateien vor. Die früheren Zugriffsprobleme des Erstreviews (Netzwerkbeschränkung, Abschnitt „Quellenübersicht für das unabhängige Nachreview“) sind historischer Prüfstand.
+
+### Verifizierte Originaldateien
+| Quelle | Stand | Umfang | Visuell geprüft | SHA-256 (von Codex über die bereitgestellten Original-PDF-Bytes berechnet) |
+|---|---|---:|---|---|
+| Grundlegende Inhalte Mathematik 5, Realschule (GI 5) | 23.04.2025 | 19 Seiten | S. 1–19 | `106aacbb91a7da7aef3831989fcffdec83df91a7e6cba12b39a56af1e7b48e32` |
+| Grundlegende Inhalte Mathematik 6, Realschule (GI 6) | 19.04.2024 | 24 Seiten | S. 1–24 | `1173e45bed8035f0c6e3a65c16db3e2974bbb2b4038dd264229e1ff1385d2fe9` |
+| Mathematischer Zeichenkatalog Realschule 5–10 | 12.07.2022 | 5 Seiten | S. 1–5 | `34e3a1cb6851c57d549a730c58e137422a4832ded2bdbb1ac427d8ffaaec605b` |
+
+Der korrekte GI-5-Hash endet auf `7b48e32`; die frühere abweichende Angabe „…7e48e32“ im Abschnitt „Geprüfte amtliche Quellen“ ist korrigiert (N09).
+
+### Fachlehrplan-Auszüge
+| Auszug | Datei | Export | Umfang | Prüfung |
+|---|---|---|---:|---|
+| Fachlehrplan Mathematik 5 (M5) | `LIS_PDF_09-12-2026-2.pdf` | 09.12.2026 | 4 Seiten, Lernbereiche 1–6 | vollständig gelesen und visuell geprüft |
+| Fachlehrplan Mathematik 6 (M6) | `LIS_PDF_09-12-2026.pdf` | 09.12.2026 | 3 Seiten, Lernbereiche 1–6 | vollständig gelesen und visuell geprüft |
+
+Seitenangaben zu den Fachlehrplänen (z. B. „M6 LB 3, S. 2“) beziehen sich auf diese LIS-Exporte.
+
+### Prüfumfang
+- Alle 43 GI-Seiten und alle fünf Seiten des Zeichenkatalogs gerendert und visuell geprüft.
+- Alle 105 Referenzzeilen von CURRICULUM.md (GW5-01 bis GW5-50, GW6-01 bis GW6-55) gegen die amtlichen Grundwissensdokumente abgeglichen. Die 105 Zeilen sind eine projektinterne Gliederung, keine amtlich vorgegebene Anzahl einzelner Kompetenzen.
+- Alle sechs Fachlehrplanergänzungen EZ-01 bis EZ-06 gegen die Fachlehrplan-Auszüge geprüft.
+
+### Festgestellte Quellenabweichungen und Präzisierungen (nachgeführt)
+| ID | Gegenstand | Amtlicher Beleg | Nachführung |
+|---|---|---|---|
+| N08 | Bruchstrich | waagrechter Bruchstrich bei übereinanderstehendem Zähler und Nenner (Zeichenkatalog S. 3; GI 6 S. 2–4) | MATH_STYLE_GUIDE.md, TASK_GENERATORS.md; historischer Wortlaut T52 annotiert |
+| N11 | Seitenbelege Zeichenkatalog | „=“ S. 2; Punktschreibweise mit Koordinaten S. 3; S. 5 u. a. Wahrscheinlichkeitsnotation | Befundtabelle oben und historische P2.2.2-Angabe korrigiert bzw. annotiert |
+| N12 | Druckfehler GI 6 S. 19 | Probe zu x + 8 = 5, L = {−3}: im Original „−3 + 8 = −5 (wahre Aussage)“, richtig −3 + 8 = 5 | Quellenhinweis hier, im Styleguide und bei GW6-44 |
+| N12 | Druckfehler GI 6 S. 23 | an beiden Pfeilen von 1 % ≙ 3,8 zu 15 % ≙ 57 steht „· 275“, richtig „· 15“ (3,8 · 15 = 57) | vom vermuteten zum bestätigten Druckfehler |
+| N13 | Achsenspiegelung GW6-21 | GI 6 S. 10: längen-, winkel-, geraden-, kreis- und parallelentreu, umkehrbar, Fixpunktgerade, Fixgeraden, Kongruenz (Flächentreue als Folge), Umkehr des Umlaufsinns | Referenzzeile vervollständigt |
+| N14 | Raumeinheiten GW6-32, AF12 | GI 6 S. 15: m³, dm³, cm³, mm³ mit Umrechnungszahl 1000 | amtliche Reihe und projektinterne Erweiterung bis km³ getrennt |
+| N15 | Raute | GI 5 S. 10: Seiten a, b, c, d mit a = b = c = d; GI 6 S. 13: Diagonalen e und f | Seitenbezeichnung a als Projektentscheidung E-03c gekennzeichnet |
+| N16 | GW6-05, GW6-10, GW6-42, GW6-45 | GI 6 S. 3 (gemischte Zahl als Ergebnis); S. 5 bzw. S. 6, 8, 22; S. 19 bzw. GI 5 S. 4, M6 LB 5; S. 20 bzw. S. 21, M6 LB 6 | amtliche Belege und projektseitig abgeleitete Aufgabenhandlungen getrennt |
+| N17 | Lagebeziehungen GW5-24/25 | GI 5 S. 8: Punkt auf bzw. nicht auf einer Geraden (∈, ∉), „nicht senkrecht“ | in den bestehenden Zeilen ergänzt |
+| N01, N04, N05, N06 | Abdeckungsumstufungen | GI 6 S. 17; GI 5 S. 16; GI 6 S. 22; M6 LB 3 (S. 2), GI 5 S. 16 | CURRICULUM.md Abschnitt 3b |
+| N02 | Division durch Dezimalzahlen | GI 6 S. 9: 4,97 : 3,5 = 49,7 : 35 = 1,42 | Q17 (REQUIREMENTS.md) |
+
+### Verifizierte Notationsbelege und Abgrenzung zu Projektentscheidungen
+| Gegenstand | Amtlicher Beleg | Projektregel (keine amtliche Einzelvorgabe) |
+|---|---|---|
+| Strecke, Streckenlänge | GI 5 S. 8; GI 6 S. 11; Zeichenkatalog S. 3–4 | – |
+| Winkel | positive Winkelorientierung, rechter Winkel als Bogen mit Punkt (GI 5 S. 11) | – |
+| Grundseite und Höhe | g und h (GI 6 S. 13) | seitenspezifische Höhen wie h_a (E-03a) |
+| Raute | GI 5 S. 10; GI 6 S. 13 | Seitenbezeichnung a (E-03c) |
+| Operations- und Zuordnungszeichen | „~“, „↦“, „≙“, Malpunkt, Divisionsdoppelpunkt (Zeichenkatalog S. 2–3); 0,5 · x (GI 6 S. 17); „~“ (GI 6 S. 21); „≙“ beim Dreisatz (GI 6 S. 22) | stufenabhängiger Malpunkt (E-03d) |
+| Literzeichen | geschwungenes ℓ (GI 5 S. 7; GI 6 S. 15) | – |
+| Dezimalzahlen, Brüche | Dezimalkomma und Periodenstrich (GI 6 S. 5, S. 7); waagrechter Bruchstrich (Zeichenkatalog S. 3; GI 6 S. 2–4); negative gemischte Schreibweisen (GI 6 S. 4, S. 17) | Eingabe- und Wertungsregeln R02–R04 (K-N, AF18) |
+| Tausendergliederung | gegliederte große, ungegliederte vierstellige Zahlen (GI 5 S. 6–7); ungegliedertes 10000 in Stufenzahl-Nennern (GI 6 S. 5) | Fünfstellenschwelle (K-P) und U+202F; das PDF-Satzbild belegt keinen bestimmten Codepoint |
+| Grund- und Lösungsmengen | G, L, leere Menge (Zeichenkatalog S. 1; GI 5 S. 2); endliche Grundmenge (GI 6 S. 17); rationale bzw. ganze Grundmengen (GI 6 S. 19) | strukturierte Eingabe (E-05k, AF05) |
+| Formelzeichen O | Oberflächeninhalt (GI 6 S. 14) und Koordinatenursprung (GI 5 S. 12; Zeichenkatalog S. 3) | kontextabhängige Verwendung; nicht beide Bedeutungen in einer Aufgabe |
+
+Die amtlichen Druckfehler sind **Quellenhinweise**, keine Generatorbefunde; sie werden nicht in Spielinhalte übernommen. Das Verfahren der Einsetzprobe und das Dreisatzschema bleiben gültig.
+
+### Status
+- **N07:** unabhängige Quellenprüfung durch Codex abgeschlossen.
+- **N09:** Quellenprotokoll korrigiert (Hash, Seitenbelege, Prüfstand); dokumentarisch erledigt.
+- **O14 bleibt offen:** technische Geometriekorrekturen (Q04, Q05), visuelle Abnahme der tatsächlich gerenderten Spielgeometrie und fachliche Abnahme durch den Game Director stehen aus.
+- Keine Kompetenz und keine Generatorfamilie ist durch diese Quellenprüfung fachlich freigegeben.

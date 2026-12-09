@@ -1,6 +1,6 @@
 # Grand Math Auto (GMA) – Game Design Document
 
-**Stand:** 09.12.2026 · **Status:** Verbindliches Zielkonzept nach der konzeptionellen Neuausrichtung (DECISIONS.md D25, N01–N100), präzisiert durch D26 · **Game Director:** Stefan Späth
+**Stand:** 09.12.2026 · **Status:** Verbindliches Zielkonzept nach der konzeptionellen Neuausrichtung (DECISIONS.md D25, N01–N100), präzisiert durch D26 und D27 (fachliche Konsolidierung Zahlenheim, E-01 bis E-10) · **Game Director:** Stefan Späth
 
 Dieses Dokument ist die zentrale, verbindliche Quelle für das **Zielkonzept** von Grand Math Auto. Es beschreibt, was das Spiel werden soll, nicht, was bereits implementiert ist. Der tatsächliche Implementierungsstand steht in `README.md`, `ARCHITECTURE.md`, `TASKS.md` und `CHANGELOG.md`.
 
@@ -8,12 +8,14 @@ Die Verweise in eckigen Klammern (z. B. [N08]) führen zu den Einzelentscheidung
 
 **Verbindlichkeit (D26, 09.12.2026):** Festlegungen ohne Kennzeichen sind verbindlich; der Game Director hat N50–N100 einschließlich N-XP und N-RANG gesammelt bestätigt. Als **vorläufig** gekennzeichnete Werte bleiben vorläufig, als **fachlich zu prüfen** gekennzeichnete Inhalte brauchen die fachliche Freigabe durch den Game Director, **offene** Punkte bleiben offen. Die Präzisierungen aus D26 (Verweise [D26]) haben Vorrang vor dem ursprünglichen Wortlaut der N-Entscheidungen.
 
+**Fachliche Konsolidierung (D27, 09.12.2026):** Die Entscheidungen E-01 bis E-10 (Verweise [E-xx]) präzisieren Umfang, Schwierigkeitsstufen, Notation, Taschenrechnernutzung und Lehrkräftezuordnung; sie haben Vorrang vor abweichenden früheren Angaben. Sie sind **Zielkonzept**: Keine dieser Entscheidungen ist bisher technisch umgesetzt. Der Grundwissenskatalog steht in `CURRICULUM.md`, das Qualitäts- und Anforderungsregister in `REQUIREMENTS.md`.
+
 Die frühere Fassung dieses Dokuments (Konzeptbaseline 0.1.0 vom 02.12.2026 mit realen Städten, Auftragsterminals, Profilfilter und automatischer Browserspeicherung) ist durch die Neuausrichtung ersetzt. Sie bleibt über die Git-Historie und die Entscheidungen D01–D24 nachvollziehbar.
 
 ## 1. Spielidentität und Zielgruppe
 - **Spielidentität:** Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2. Grand Math Auto ist primär ein Spiel mit integrierter Mathematik, kein klassisches Lernprogramm mit spielerischer Oberfläche [N01].
 - **Zielgruppe:** Schülerinnen und Schüler der bayerischen Realschule, Jahrgangsstufen 7 bis 10. Jede Spielwelt wiederholt kumulativ das Grundwissen der vorangegangenen Jahrgangsstufen [N08].
-- **Fachliche Grundlage:** Ausschließlich die gemeinsamen mathematischen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III nach LehrplanPLUS; keine Auswahl der Wahlpflichtfächergruppe [N23, N75].
+- **Fachliche Grundlage:** Die gemeinsamen mathematischen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III nach LehrplanPLUS als verbindlicher Mindestumfang; keine Auswahl der Wahlpflichtfächergruppe [N23, N75]. Sinnvolle Ergänzungen aus dem Fachlehrplan sind zulässig, einzelne Inhalte sind bewusst ausgeschlossen [E-02, E-05h] (Abschnitt 7.1).
 - **Plattform:** iPad im Querformat als primäre Zielplattform, Desktop weiterhin unterstützt [N92].
 - **Spielmodus:** Ausschließlich Einzelspieler [N90]. Keine Anmeldung, keine Spielernamen, keine Online-Ranglisten [N89].
 - **Handlung:** Keine übergeordnete Hintergrundgeschichte und keine lineare Handlung. Kleine, unabhängige Geschichten entstehen durch Begegnungen und Missionen [N07].
@@ -126,20 +128,32 @@ Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechan
 
 ## 7. Mathematik und Didaktik
 ### 7.1 Inhalte
-- Ausschließlich gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III; verbindliche fachliche Prüfung anhand des LehrplanPLUS erforderlich [N23, N75].
+- Gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III; verbindliche fachliche Prüfung anhand des LehrplanPLUS erforderlich [N23, N75].
+- **Fachlicher Umfang [E-02]:** Die amtlichen Grundwissensdokumente bilden grundsätzlich den verbindlichen fachlichen Mindestumfang. Sinnvolle ergänzende Inhalte des LehrplanPLUS sind zulässig, insbesondere wenn sie einen mathematischen oder didaktischen Mehrwert bieten, bereits durch fachlich geeignete Generatoren abgedeckt werden und keine Inhalte späterer Jahrgangsstufen voraussetzen. Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich.
+- **Bewusst ausgeschlossen [E-05h]:** Primfaktorzerlegung (GW5-11), Teilermengen und ggT (GW5-13), Vielfachenmengen und kgV (GW5-14) – eine bewusste Abweichung vom amtlichen Grundwissen. Primzahlen und Teilbarkeitsregeln bleiben enthalten; interne Hilfsverfahren wie die ggT-Berechnung zum Kürzen sind nicht betroffen.
+- **Zahlenheim:** Der amtliche Quellenkatalog umfasst 105 Referenzkompetenzen der Jahrgangsstufen 5 und 6, der amtliche Zielumfang 102, davon 7 mit bewusst eingeschränktem Prüfumfang. Hinzu kommen 6 zugelassene ergänzende Fachlehrplaninhalte (EZ-01 bis EZ-06, kein amtliches Grundwissen) [K-M]; der gesamte Zielumfang umfasst damit **108** Kompetenzen (`CURRICULUM.md`). Die fachliche Einzelprüfung und Freigabe des Katalogs steht aus.
+- **Hohlmaße und Zeit [E-04]:** Deziliter und Zentiliter gehören zum Aufgabenbestand, ebenso das Jahr (1 a = 365 d, ohne Schaltjahre) und die Umrechnung zwischen Hohlmaß und Raummaß.
+- **Jahrgangsabgrenzung [E-10]:** Aufgaben, Antwortoptionen und Distraktoren setzen keine Kenntnisse späterer Jahrgangsstufen voraus (z. B. „umgekehrt proportional“ weder als Option noch in Hinweisen oder Musterlösungen in Zahlenheim).
+- **Notation und Aufgabenqualität [E-03, E-09]:** verbindlich nach `MATH_STYLE_GUIDE.md` (Abschnitt D27) und den Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 - Kumulatives Grundwissen je Welt (Abschnitt 4.1) [N08].
 - Dynamisch generierte Aufgaben mit fachlich geprüften Parametern, bei jeder Wiederholung neu erzeugt [N37, N72].
 - Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` (dort als historisch gekennzeichnete Abschnitte ausgenommen). Quellen: `CURRICULUM_SOURCES.md`.
-- **Begriff Grundwissen [D26]:** bezeichnet im Projekt die gemeinsamen Inhalte der amtlichen Dokumente „Grundlegende Inhalte“ des LehrplanPLUS. Die genaue fachliche Abgrenzung ist Teil der offenen Grundwissenszuordnung (Abschnitt 16, Punkt 1).
+- **Begriff Grundwissen [D26]:** bezeichnet im Projekt die gemeinsamen Inhalte der amtlichen Dokumente „Grundlegende Inhalte“ des LehrplanPLUS. Die genaue fachliche Abgrenzung ist Teil der offenen Grundwissenszuordnung (Abschnitt 16, Punkt 1); für Zahlenheim ist sie durch E-02 und E-05h präzisiert.
 
 ### 7.2 Schwierigkeitsstufen
-Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]. **Begriff [D26]:** „Schwierigkeitsstufe“ (kurz „Stufe“) meint in diesem Dokument immer diese Missionsstufe. Die Stufen 1–3 der Generatorfamilien in `TASK_GENERATORS.md` heißen „Generatorniveau“; ihre Zuordnung zu den Schwierigkeitsstufen ist offen (K-J).
+Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]. **Begriff [D26]:** „Schwierigkeitsstufe“ (kurz „Stufe“) meint in diesem Dokument immer diese Missionsstufe. Die Stufen 1–3 der Generatorfamilien in `TASK_GENERATORS.md` heißen „Generatorniveau“. Ihre Zuordnung zu den Schwierigkeitsstufen ist durch E-01 konzeptionell entschieden (K-J), aber nicht implementiert.
 
 | Stufe | Aufgabenstruktur |
 |---|---|
 | 1 | Einzelne grundlegende Aufgabentypen |
 | 2 | Gemischte Aufgabentypen innerhalb des Spezialgebiets |
-| 3 | Kombination mehrerer mathematischer Verfahren |
+| 3 | Kombination mehrerer mathematischer Verfahren (gezielte Vernetzung [E-01]) |
+
+**Hybridmodell [E-01]:** Generatorniveaus bleiben technische Eigenschaften der einzelnen Generatorfamilien. Die didaktischen Schwierigkeitsstufen werden durch lehrkraftbezogene Aufgabenpools bzw. Rezeptdaten definiert; bestehende Generatorfamilien werden möglichst wiederverwendet.
+- **Variantenfilter [E-01a]:** Eine Mission darf Aufgaben gezielt nach Generatorfamilie, Generatorniveau und optionaler Variante auswählen. Die konkreten Parameter bleiben zufällig und seedbasiert; ohne Variantenfilter bleibt das bisherige Generatorverhalten erhalten.
+- **Vernetzung auf Stufe 3 [E-01b]:** Mindestens 50 % der Aufgaben verbinden mehrere mathematische Verfahren innerhalb einer Aufgabe sinnvoll (Kurzauftrag mindestens 2 von 3, Standardauftrag 3 von 5, Großauftrag 5 von 10). Die übrigen Aufgaben dürfen anspruchsvolle Einzelaufgaben sein. Mehr gleichartige Rechenschritte gelten nicht als Vernetzung.
+- **Über Lehrkraftgrenzen [E-01c]:** Auf Stufe 3 dürfen Kompetenzen anderer Lehrkräfte einbezogen werden; das Spezialgebiet der auftraggebenden Lehrkraft bleibt im Mittelpunkt.
+- **Darstellung [E-03d]:** Auf Stufe 1 wird der Malpunkt zwischen Koeffizient und Variable sowie vor Klammern ausdrücklich gesetzt, auf den Stufen 2 und 3 weggelassen, sofern eindeutig; maßgeblich ist die Schwierigkeitsstufe, nicht das Generatorniveau.
 
 Der Stern einer Stufe schaltet die nächste Stufe frei [N68]. Alle erreichten Stufen bleiben frei wiederholbar; nach dem dritten Stern gibt es keine weitere Stufe [N42]. Erworbene Sterne und Stufen bleiben dauerhaft erhalten [N73].
 
@@ -176,6 +190,34 @@ Folge: Beim Kurzauftrag (3 von 3) verhindert bereits eine Formkorrektur den Ster
 
 ### 7.5 Eingabe
 Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen möglichst weiterverwendet werden [N74]. Ob und in welchem Umfang dies technisch möglich ist, wird in der technischen Bestandsaufnahme geklärt.
+
+**Aufgabenformen für schwer automatisierbare Kompetenzen [E-05]** (Zielkonzept, nicht implementiert; Anforderungen AF05–AF20 in `REQUIREMENTS.md`):
+- **Konstruktionen:** erkennen, beurteilen, richtige Konstruktion auswählen, Konstruktionsschritte ordnen, Eigenschaften prüfen; kein interaktiver Zirkel, kein interaktives Lineal [E-05a].
+- **Achsenspiegelung und Koordinatensystem:** Koordinaten in allen vier Quadranten ablesen und eingeben, Punkte durch Antippen im Gitternetz eintragen, Bildfiguren auswählen, Eigenschaften prüfen; eine wiederverwendbare Gitterkomponente, auch für grafische Wertetabellen; kein freies Zeichnen [E-05b, E-05d].
+- **Schrägbilder:** Würfel und Quader erkennen und beurteilen, richtige und fehlerhafte Darstellungen unterscheiden [E-05c].
+- **Diagramme:** Säulen-, Balken-, Kreis- und Liniendiagramme ablesen, auswerten, beurteilen, Datensätzen zuordnen, fehlende Werte ergänzen; kein Diagrammeditor [E-05e].
+- **Kombinatorik:** Anzahl der Möglichkeiten bestimmen; Baumdiagramme auswerten, beurteilen, auswählen und ergänzen; kein Baumdiagrammeditor [E-05f].
+- **Begründungen:** richtige Begründung auswählen, Gegenbeispiele bestimmen, Argumente und Rechenschritte ergänzen; jede der drei Handlungen wird gesondert nachgewiesen, jedes gültige Gegenbeispiel wird akzeptiert; keine KI-basierte Freitextbewertung [E-05g, AF19].
+- **Periodische Dezimalzahlen:** erkennen, richtige Darstellung auswählen, zugehörigen Bruch eingeben; kein Eingabefeld für den Periodenstrich [E-05i].
+- **Runden:** eindeutig angegebene Rundungsstelle, exakte Prüfung des gerundeten Ergebnisses, keine allgemeine Toleranz [E-05j, E-06].
+- **Lösungsmengen:** vorgegebene Mengenklammern, Eingabefeld für ganzzahlige oder rationale Lösungen, ausdrückliche Auswahl der leeren Lösungsmenge; kein Mengeneditor [E-05k].
+- **Gemischte Zahlen:** strukturierte Eingabe in drei Feldern (Ganzzahlanteil, Zähler, Nenner) in der Anordnung der mathematischen Schreibweise, touchgeeignet; wird eine gemischte Zahl verlangt, ist ein gleichwertiger unechter Bruch eine Formkorrektur (`needs_form`) [K-N]. Das Vorzeichen gilt für die ganze gemischte Zahl (−2 3/4 = −11/4); ein leeres Ganzzahlfeld ist eine ungültige Eingabe ohne Wertung; ein unechter Bruchanteil wird zuerst auf seinen Wert geprüft (2 5/3 statt 3 2/3: Formkorrektur; 2 4/3: falsch) [K-N, R02–R04].
+- **Tausendergliederung:** Darstellung ab fünf ganzzahligen Stellen gegliedert (10 000), vierstellige Zahlen ungegliedert (2500); Eingaben ohne Gliederung bleiben zulässig [E-03e, K-P].
+- **Begriff „ggT“:** wird in sichtbaren Inhalten von Zahlenheim nicht verwendet; Kürzen wird über gemeinsame Teilbarkeit erklärt [K-O].
+
+Die eigenständige praktische Konstruktion, das Zeichnen von Schrägbildern und Diagrammen und die freie sprachliche Formulierung vollständiger Begründungen sind damit **bewusst nur teilweise** abgedeckt.
+
+### 7.6 Taschenrechner
+**Verbindliche Projektregel [E-07]**, keine amtliche Einzelvorgabe des LehrplanPLUS:
+
+| Spielwelt | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|
+| Zahlenheim | nein | nein | nein |
+| Termstadt | nein | nein | nein |
+| Achsenburg | nein | aufgabenabhängig zulässig | aufgabenabhängig zulässig |
+| Wurzelburg | nein | aufgabenabhängig zulässig | aufgabenabhängig zulässig |
+
+Die konkrete Aufgabe gibt an, ob ein Taschenrechner verwendet werden darf. In Zahlenheim und Termstadt müssen sämtliche Aufgaben ohne Taschenrechner sinnvoll lösbar sein; Schwierigkeit entsteht durch mathematisches Denken, nicht durch unangemessen aufwendige Zahlenrechnungen.
 
 ## 8. Fortschritt, XP, Ränge und Sterne
 ### 8.1 XP
@@ -278,18 +320,18 @@ Kompakte, zusammenhängende Stadtbereiche ohne unnötig lange Wege oder ungenutz
 Straßenlayout: überwiegend rechtwinkliges Straßennetz mit regelmäßigen Häuserblöcken, Sackgassen, Hinterhöfen, schmalen Fußwegen und versteckten Abkürzungen [N49].
 
 ### 14.2 Lehrkräfte
-Namen und grundlegende Charakterkonzepte sind beschlossen. Die fachliche Themenzuordnung steht unter dem **Vorbehalt einer vollständigen Lehrplanprüfung** und ist keine bestätigte vollständige Abdeckung des Grundwissens 5 + 6 [N43, N44].
+Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverändert [N43, N44, E-08]. Die Spezialgebiete sind durch E-08 verbindlich festgelegt. Jede Kompetenz des Zielumfangs hat genau eine hauptverantwortliche Lehrkraft (Zuordnung in `CURRICULUM.md`); Überschneidungen sind zulässig, besonders bei vernetzenden Aufgaben [E-01c]. Unterschiedliche fachliche Umfänge sind ausdrücklich zulässig. Die Spezialgebiete sind **keine bestätigte vollständige Abdeckung** des Grundwissens 5 + 6: Die fachliche Einzelprüfung des Katalogs steht aus. Die Zuordnung mehrdeutiger Kompetenzen am zentralen mathematischen Lernziel ist vom Game Director bestätigt [K-L]. Im gesamten Zielumfang (108) verteilen sich die Hauptzuständigkeiten auf Herrn Komma 23, Herrn Ziffer 19, Frau Kubik 18, Herrn Winkel 17, Herrn Unbekannt 9, Frau Maß 9, Frau Bruchmann 8 und Frau Zufall 5.
 
-| Lehrkraft | Spezialgebiet (vorbehaltlich Lehrplanprüfung) | Aufenthaltsort | Eigenart |
+| Lehrkraft | Spezialgebiet [E-08] | Aufenthaltsort | Eigenart |
 |---|---|---|---|
-| Herr Ziffer | Natürliche und ganze Zahlen, Grundrechenarten, Teilbarkeit | Lagerhalle | zählt alles, was ihm begegnet |
-| Frau Bruchmann | Bruchrechnung | Pizzeria | akzeptiert ausschließlich exakt geschnittene Pizzastücke |
-| Herr Komma | Dezimalzahlen und Prozentrechnung | Supermarkt | vergleicht ständig Preise und Sonderangebote |
-| Frau Maß | Größen, Einheiten und Maßstab | Autowerkstatt | vermisst jeden Gegenstand, bevor sie ihn benutzt |
-| Herr Winkel | Geometrische Grundbegriffe, Winkel, Symmetrie und Koordinaten | Stadtpark | kann schief stehende Gegenstände nicht ertragen |
-| Frau Kubik | Flächeninhalt, Umfang und Volumen | Baustelle | möchte jeden verfügbaren Raum optimal ausnutzen |
-| Herr Unbekannt | Terme und Gleichungen | Geheimlabor | spricht gerne in Rätseln, besitzt ein geheimnisvolles Labor |
-| Frau Zufall | Daten, Diagramme und kombinatorische Aufgaben | Spielhalle | trifft alltägliche Entscheidungen mit einem Würfel |
+| Herr Ziffer | Natürliche und ganze Zahlen; Grundrechenarten und Rechengesetze; Potenzen und Quadratzahlen; Primzahlen und Teilbarkeitsregeln; Runden natürlicher Zahlen (ohne die nach E-05h ausgeschlossenen Inhalte) | Lagerhalle | zählt alles, was ihm begegnet |
+| Frau Bruchmann | Bruchbegriffe und Bruchvorstellungen; Bruchrechnung; Kürzen und Erweitern; alle vier Grundrechenarten mit Brüchen; gemischte Zahlen; Bruchteile und Bestimmung des Ganzen | Pizzeria | akzeptiert ausschließlich exakt geschnittene Pizzastücke |
+| Herr Komma | Dezimalzahlen; periodische Dezimalzahlen; Runden von Dezimalzahlen; direkte Proportionalität und Zuordnungen; Dreisatz; Prozentrechnung | Supermarkt | vergleicht ständig Preise und Sonderangebote |
+| Frau Maß | Maßzahl und Maßeinheit; Längen-, Massen-, Zeit- und Geldeinheiten; Hohlmaße; Maßstab | Autowerkstatt | vermisst jeden Gegenstand, bevor sie ihn benutzt |
+| Herr Winkel | Geometrische Grundbegriffe; ebene Figuren und ihre Eigenschaften; Winkel und Lagebeziehungen; Koordinatensystem; Achsenspiegelung und Symmetrie; Verständnis geometrischer Konstruktionen | Stadtpark | kann schief stehende Gegenstände nicht ertragen |
+| Frau Kubik | Umfang und Flächeninhalt; Oberfläche und Volumen; geometrische Körper; Schrägbilder; Flächen- und Raumeinheiten; Umrechnung zwischen Raummaß und Hohlmaß | Baustelle | möchte jeden verfügbaren Raum optimal ausnutzen |
+| Herr Unbekannt | Terme und Termwerte; numerische und grafische Wertetabellen; Termumformungen und Äquivalenz; Gleichungen; Grundmengen und Lösungsmengen im algebraischen Kontext | Geheimlabor | spricht gerne in Rätseln, besitzt ein geheimnisvolles Labor |
+| Frau Zufall | Daten und Diagramme; Vierfeldertafeln; kombinatorische Aufgaben und Baumdiagramme | Spielhalle | trifft alltägliche Entscheidungen mit einem Würfel |
 
 ### 14.3 Spezialmissionen
 Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45].
@@ -339,8 +381,8 @@ Weiterhin gültige Projektgrenzen (`AGENTS.md`): keine Laufzeit-KI, kein Trackin
 
 ## 16. Offene konzeptionelle und fachliche Punkte
 Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument entschieden:
-1. Vollständige fachliche Grundwissenszuordnung anhand des LehrplanPLUS (gemeinsame Inhalte I und II/III).
-2. Endgültige Anzahl und Themenverteilung der Lehrkräfte.
+1. Vollständige fachliche Grundwissenszuordnung anhand des LehrplanPLUS (gemeinsame Inhalte I und II/III). *Für Zahlenheim liegt seit D27 ein Katalog mit 105 Referenzkompetenzen und Zuständigkeiten vor (`CURRICULUM.md`); die fachliche Einzelprüfung und Freigabe stehen aus. Für die Welten 2–4 ist nichts zugeordnet.*
+2. Endgültige Anzahl und Themenverteilung der Lehrkräfte. *Für Zahlenheim durch E-08 präzisiert (acht Lehrkräfte mit verbindlichen Spezialgebieten); für die Welten 2–4 offen.*
 3. Konkrete Inhalte und Gestaltung der Welten 2–4.
 4. Konkrete Kartengrößen und Kartenlayouts.
 5. Mathematische Ausarbeitung der Spezialmissionen.
@@ -363,5 +405,14 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 - K-G: Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG, einschließlich Ablage des Spielstandscodes (N21, N89).
 - K-H: Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften (N19, N56).
 - K-I: Abenteuerbucheinträge wiederkehrender Lehrkräfte (N36, N39, N77); erst für Welt 2 relevant.
-- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37); früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, bevor die davon abhängige Auswahl der Aufgabenfamilien und die konkrete Ausarbeitung der Schwierigkeitsstufen abgeschlossen werden, und dem Game Director zur Bestätigung vorzulegen. Die Zuordnungsregel selbst ist offen.
+- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37); früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, bevor die davon abhängige Auswahl der Aufgabenfamilien und die konkrete Ausarbeitung der Schwierigkeitsstufen abgeschlossen werden, und dem Game Director zur Bestätigung vorzulegen. *Seit D27 durch E-01 konzeptionell entschieden (Abschnitt 7.2); nicht implementiert.*
 - K-K: Geltung der gestalterischen Detailvorgaben aus `DESIGN_SYSTEM.md`, u. a. zu Fehlersounds und Umgebungsgeräuschen (N93–N98).
+
+**Klärungsbedarf aus der fachlichen Konsolidierung (D27) – seit 09.12.2026 entschieden:**
+- K-L: Zuordnung mehrdeutiger Kompetenzen am zentralen Lernziel bestätigt (GW5-01 Herr Ziffer; GW6-09, GW6-10, GW6-12, GW6-13, GW6-16, EZ-03 Herr Komma).
+- K-M: EZ-01 bis EZ-06 in den Zielumfang aufgenommen (gesamt 108).
+- K-N: Eingabe gemischter Zahlen über drei Felder (Abschnitt 7.5).
+- K-O: Kein sichtbarer Begriff „ggT“ in Zahlenheim; vorhandene Vorkommen sind Korrekturbedarf Q16.
+- K-P: Tausendergliederung ab fünf Stellen.
+
+**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`), die Bedienlösung der Eingabe gemischter Zahlen (AF18; die fachlichen Detailfragen sind durch R02–R04 entschieden), die verbleibenden Teile von O14 (die unabhängige amtliche Quellenprüfung durch Codex ist abgeschlossen, D27) sowie die fachliche und praktische Abnahme von P2.3.
