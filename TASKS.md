@@ -512,11 +512,13 @@ Branch `claude/zahlenheim-consolidation-e01-e10-4g4dmx`, Ausgangscommit `751052c
 |---|---|
 | E-01 bis E-10 mit allen Teilentscheidungen als D27 dokumentiert; Vorrang vor T62, T64, O13, N23, N37, N43, N75, K-J gekennzeichnet, historischer Wortlaut erhalten | umgesetzt |
 | Grundwissenskatalog mit 105 Referenzkompetenzen, fünf Dimensionen und Abdeckungsmatrix (CURRICULUM.md) | dokumentiert; fachliche Einzelprüfung und Freigabe ausstehend |
-| Qualitäts- und Anforderungsregister AK1–AK8, Q01–Q16, MSG-01–04, AF01–AF20 (REQUIREMENTS.md) | dokumentiert; Q01–Q16 technisch offen, AF01–AF20 nicht implementiert und nicht beauftragt |
+| Qualitäts- und Anforderungsregister AK1–AK8, Q01–Q18, MSG-01–04, AF01–AF20 (REQUIREMENTS.md) | dokumentiert; Q01–Q18 technisch offen, AF01–AF20 nicht implementiert und nicht beauftragt |
 | MATH_STYLE_GUIDE nach E-03, E-07, E-09, E-10 aktualisiert; Fehler ∝, ≙, ≟ und Überstrich korrigiert | umgesetzt (Dokument) |
 | Quellenabgleich O14 (GI 5, GI 6, Zeichenkatalog S. 1–5) in CURRICULUM_SOURCES.md | dokumentiert; O14 bleibt offen (technische Korrektur, Sichtprüfung der gerenderten Abbildungen, fachliche Abnahme) |
 | GDD, AGENTS, README, ROADMAP (nur Status), TASK_GENERATORS, MATH_VALIDATION, ARCHITECTURE, TESTING, CHANGELOG | aktualisiert |
 | Neue offene Punkte K-L bis K-P | vom Game Director entschieden und in D27 ergänzt (Zielumfang 108, Q16, AF18); nicht implementiert |
 | Unabhängiges Review (Codex) des Stands `7efb99d` | durchgeführt, Urteil CHANGES REQUESTED; Befunde A01–A08 und Nachführungen R01–R04 vom Game Director bestätigt |
 | Review-Korrekturen A01–A08, R02–R04, Präzisierung EZ-01 (Abdeckung GW6-38, GW6-44, EZ-01; Status EZ-01, EZ-03; AK4; AF18; neu AF19, AF20; Q11; U+202F; K-J-Vermerk; Quellenübersicht) | dokumentarisch umgesetzt; Änderungstabelle in CURRICULUM.md Abschnitt 3a; nicht implementiert |
-| Unabhängiges Nachreview (einschließlich unabhängiger Quellenprüfung) und Freigabe durch den Game Director | ausstehend |
+| Unabhängiges Nachreview (Codex) des Stands `862a31d` einschließlich unabhängiger amtlicher Quellenprüfung | durchgeführt; Restbefunde A01, A03, A05, A07 und N01–N17 vom Game Director bestätigt |
+| Abschließendes Korrekturpaket: Abdeckung GW6-39, GW5-43, GW6-49, EZ-06 → TEILWEISE; GW5-46 Generatorbeleg; neu Q17 (GW6-19 → Korrekturbedarf) und Q18; AF19-Rückverweise; U+202F; Q11/E-10; Quellenprotokoll (Prüfsummen, Seitenbelege, Druckfehler GI 6 S. 19 und S. 23); waagrechter Bruchstrich; GW5-24/25, GW6-05/10/21/32/42/45; AF12 | dokumentarisch umgesetzt (D27, Abschnitt „Abschließendes Nachreview und unabhängige Quellenprüfung“; CURRICULUM.md Abschnitt 3b) |
+| Fokussiertes unabhängiges Abschlussreview und Freigabe durch den Game Director | ausstehend |

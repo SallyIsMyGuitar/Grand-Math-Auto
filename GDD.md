@@ -415,4 +415,4 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 - K-O: Kein sichtbarer Begriff „ggT“ in Zahlenheim; vorhandene Vorkommen sind Korrekturbedarf Q16.
 - K-P: Tausendergliederung ab fünf Stellen.
 
-**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q16 (`REQUIREMENTS.md`), die Bedienlösung der Eingabe gemischter Zahlen (AF18; die fachlichen Detailfragen sind durch R02–R04 entschieden), die unabhängige Prüfung der amtlichen Quellen, die verbleibenden Teile von O14 sowie die fachliche und praktische Abnahme von P2.3.
+**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`), die Bedienlösung der Eingabe gemischter Zahlen (AF18; die fachlichen Detailfragen sind durch R02–R04 entschieden), die verbleibenden Teile von O14 (die unabhängige amtliche Quellenprüfung durch Codex ist abgeschlossen, D27) sowie die fachliche und praktische Abnahme von P2.3.
