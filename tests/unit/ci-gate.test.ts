@@ -301,6 +301,18 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     for (const name of REQUIRED_JOBS as string[]) expect(ci, name).toContain(`name: ${name}`);
   });
 
+  it('Chromium-Pflicht-Job: drei Teile (Sharding), Sammeljob unter dem Pflichtnamen nur bei Erfolg aller Teile grün', () => {
+    const shard = ci.slice(ci.indexOf('  e2e-shard:'), ci.indexOf('  e2e:'));
+    const agg = ci.slice(ci.indexOf('  e2e:'), ci.indexOf('  e2e-canvas:'));
+    expect(shard).toContain('shard: [1, 2, 3]');
+    expect(shard).toContain('fail-fast: false');
+    expect(shard).toContain('--project=chromium-desktop --project=chromium-ipad-landscape --shard=${{ matrix.shard }}/3');
+    expect(agg).toContain('name: Browser-Tests (Playwright, Chromium)\n');
+    expect(agg).toContain('needs: e2e-shard');
+    expect(agg).toContain('RESULT: ${{ needs.e2e-shard.result }}');
+    expect(agg).toContain('test "$RESULT" = "success"');
+  });
+
   it('alle Actions sind auf vollständige Commit-SHAs gepinnt (Versionstag als Kommentar)', () => {
     for (const [file, text] of [['ci.yml', ci], ['pages.yml', pages]] as [string, string][]) {
       const uses = text.split('\n').filter((l) => /^\s*(- )?uses:/.test(l));
