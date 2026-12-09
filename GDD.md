@@ -133,7 +133,7 @@ Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechan
 - **Bewusst ausgeschlossen [E-05h]:** Primfaktorzerlegung (GW5-11), Teilermengen und ggT (GW5-13), Vielfachenmengen und kgV (GW5-14) – eine bewusste Abweichung vom amtlichen Grundwissen. Primzahlen und Teilbarkeitsregeln bleiben enthalten; interne Hilfsverfahren wie die ggT-Berechnung zum Kürzen sind nicht betroffen.
 - **Zahlenheim:** Der amtliche Quellenkatalog umfasst 105 Referenzkompetenzen der Jahrgangsstufen 5 und 6, der amtliche Zielumfang 102, davon 7 mit bewusst eingeschränktem Prüfumfang. Hinzu kommen 6 zugelassene ergänzende Fachlehrplaninhalte (EZ-01 bis EZ-06, kein amtliches Grundwissen) [K-M]; der gesamte Zielumfang umfasst damit **108** Kompetenzen (`CURRICULUM.md`). Die fachliche Einzelprüfung und Freigabe des Katalogs steht aus.
 - **Hohlmaße und Zeit [E-04]:** Deziliter und Zentiliter gehören zum Aufgabenbestand, ebenso das Jahr (1 a = 365 d, ohne Schaltjahre) und die Umrechnung zwischen Hohlmaß und Raummaß.
-- **Jahrgangsabgrenzung [E-10]:** Aufgaben, Antwortoptionen und Distraktoren setzen keine Kenntnisse späterer Jahrgangsstufen voraus (z. B. keine Option „umgekehrt proportional“ in Zahlenheim).
+- **Jahrgangsabgrenzung [E-10]:** Aufgaben, Antwortoptionen und Distraktoren setzen keine Kenntnisse späterer Jahrgangsstufen voraus (z. B. „umgekehrt proportional“ weder als Option noch in Hinweisen oder Musterlösungen in Zahlenheim).
 - **Notation und Aufgabenqualität [E-03, E-09]:** verbindlich nach `MATH_STYLE_GUIDE.md` (Abschnitt D27) und den Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 - Kumulatives Grundwissen je Welt (Abschnitt 4.1) [N08].
 - Dynamisch generierte Aufgaben mit fachlich geprüften Parametern, bei jeder Wiederholung neu erzeugt [N37, N72].
@@ -191,18 +191,18 @@ Folge: Beim Kurzauftrag (3 von 3) verhindert bereits eine Formkorrektur den Ster
 ### 7.5 Eingabe
 Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen möglichst weiterverwendet werden [N74]. Ob und in welchem Umfang dies technisch möglich ist, wird in der technischen Bestandsaufnahme geklärt.
 
-**Aufgabenformen für schwer automatisierbare Kompetenzen [E-05]** (Zielkonzept, nicht implementiert; Anforderungen AF05–AF18 in `REQUIREMENTS.md`):
+**Aufgabenformen für schwer automatisierbare Kompetenzen [E-05]** (Zielkonzept, nicht implementiert; Anforderungen AF05–AF20 in `REQUIREMENTS.md`):
 - **Konstruktionen:** erkennen, beurteilen, richtige Konstruktion auswählen, Konstruktionsschritte ordnen, Eigenschaften prüfen; kein interaktiver Zirkel, kein interaktives Lineal [E-05a].
 - **Achsenspiegelung und Koordinatensystem:** Koordinaten in allen vier Quadranten ablesen und eingeben, Punkte durch Antippen im Gitternetz eintragen, Bildfiguren auswählen, Eigenschaften prüfen; eine wiederverwendbare Gitterkomponente, auch für grafische Wertetabellen; kein freies Zeichnen [E-05b, E-05d].
 - **Schrägbilder:** Würfel und Quader erkennen und beurteilen, richtige und fehlerhafte Darstellungen unterscheiden [E-05c].
 - **Diagramme:** Säulen-, Balken-, Kreis- und Liniendiagramme ablesen, auswerten, beurteilen, Datensätzen zuordnen, fehlende Werte ergänzen; kein Diagrammeditor [E-05e].
 - **Kombinatorik:** Anzahl der Möglichkeiten bestimmen; Baumdiagramme auswerten, beurteilen, auswählen und ergänzen; kein Baumdiagrammeditor [E-05f].
-- **Begründungen:** richtige Begründung auswählen, Gegenbeispiele bestimmen, Argumente und Rechenschritte ergänzen; keine KI-basierte Freitextbewertung [E-05g].
+- **Begründungen:** richtige Begründung auswählen, Gegenbeispiele bestimmen, Argumente und Rechenschritte ergänzen; jede der drei Handlungen wird gesondert nachgewiesen, jedes gültige Gegenbeispiel wird akzeptiert; keine KI-basierte Freitextbewertung [E-05g, AF19].
 - **Periodische Dezimalzahlen:** erkennen, richtige Darstellung auswählen, zugehörigen Bruch eingeben; kein Eingabefeld für den Periodenstrich [E-05i].
 - **Runden:** eindeutig angegebene Rundungsstelle, exakte Prüfung des gerundeten Ergebnisses, keine allgemeine Toleranz [E-05j, E-06].
 - **Lösungsmengen:** vorgegebene Mengenklammern, Eingabefeld für ganzzahlige oder rationale Lösungen, ausdrückliche Auswahl der leeren Lösungsmenge; kein Mengeneditor [E-05k].
-- **Gemischte Zahlen:** strukturierte Eingabe in drei Feldern (Ganzzahlanteil, Zähler, Nenner) in der Anordnung der mathematischen Schreibweise, touchgeeignet; wird eine gemischte Zahl verlangt, ist ein gleichwertiger unechter Bruch eine Formkorrektur (`needs_form`) [K-N].
-- **Tausendergliederung:** Darstellung ab fünf ganzzahligen Stellen gegliedert (10 000), vierstellige Zahlen ungegliedert (2500); Eingaben ohne Gliederung bleiben zulässig [E-03e, K-P].
+- **Gemischte Zahlen:** strukturierte Eingabe in drei Feldern (Ganzzahlanteil, Zähler, Nenner) in der Anordnung der mathematischen Schreibweise, touchgeeignet; wird eine gemischte Zahl verlangt, ist ein gleichwertiger unechter Bruch eine Formkorrektur (`needs_form`) [K-N]. Das Vorzeichen gilt für die ganze gemischte Zahl (−2 3/4 = −11/4); ein leeres Ganzzahlfeld ist eine ungültige Eingabe ohne Wertung; ein unechter Bruchanteil wird zuerst auf seinen Wert geprüft (2 5/3 statt 3 2/3: Formkorrektur; 2 4/3: falsch) [K-N, R02–R04].
+- **Tausendergliederung:** Darstellung ab fünf ganzzahligen Stellen gegliedert (10 000), vierstellige Zahlen ungegliedert (2500); Eingaben ohne Gliederung bleiben zulässig [E-03e, K-P].
 - **Begriff „ggT“:** wird in sichtbaren Inhalten von Zahlenheim nicht verwendet; Kürzen wird über gemeinsame Teilbarkeit erklärt [K-O].
 
 Die eigenständige praktische Konstruktion, das Zeichnen von Schrägbildern und Diagrammen und die freie sprachliche Formulierung vollständiger Begründungen sind damit **bewusst nur teilweise** abgedeckt.
@@ -415,4 +415,4 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 - K-O: Kein sichtbarer Begriff „ggT“ in Zahlenheim; vorhandene Vorkommen sind Korrekturbedarf Q16.
 - K-P: Tausendergliederung ab fünf Stellen.
 
-**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q16 (`REQUIREMENTS.md`), Detailfragen zur Eingabe gemischter Zahlen (AF18), die verbleibenden Teile von O14 sowie die fachliche und praktische Abnahme von P2.3.
+**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q16 (`REQUIREMENTS.md`), die Bedienlösung der Eingabe gemischter Zahlen (AF18; die fachlichen Detailfragen sind durch R02–R04 entschieden), die unabhängige Prüfung der amtlichen Quellen, die verbleibenden Teile von O14 sowie die fachliche und praktische Abnahme von P2.3.
