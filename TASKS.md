@@ -512,9 +512,9 @@ Branch `claude/zahlenheim-consolidation-e01-e10-4g4dmx`, Ausgangscommit `751052c
 |---|---|
 | E-01 bis E-10 mit allen Teilentscheidungen als D27 dokumentiert; Vorrang vor T62, T64, O13, N23, N37, N43, N75, K-J gekennzeichnet, historischer Wortlaut erhalten | umgesetzt |
 | Grundwissenskatalog mit 105 Referenzkompetenzen, fünf Dimensionen und Abdeckungsmatrix (CURRICULUM.md) | dokumentiert; fachliche Einzelprüfung und Freigabe ausstehend |
-| Qualitäts- und Anforderungsregister AK1–AK8, Q01–Q15, MSG-01–04, AF01–AF17 (REQUIREMENTS.md) | dokumentiert; Q01–Q15 technisch offen, AF01–AF17 nicht implementiert und nicht beauftragt |
+| Qualitäts- und Anforderungsregister AK1–AK8, Q01–Q16, MSG-01–04, AF01–AF18 (REQUIREMENTS.md) | dokumentiert; Q01–Q16 technisch offen, AF01–AF18 nicht implementiert und nicht beauftragt |
 | MATH_STYLE_GUIDE nach E-03, E-07, E-09, E-10 aktualisiert; Fehler ∝, ≙, ≟ und Überstrich korrigiert | umgesetzt (Dokument) |
 | Quellenabgleich O14 (GI 5, GI 6, Zeichenkatalog S. 1–5) in CURRICULUM_SOURCES.md | dokumentiert; O14 bleibt offen (technische Korrektur, Sichtprüfung der gerenderten Abbildungen, fachliche Abnahme) |
 | GDD, AGENTS, README, ROADMAP (nur Status), TASK_GENERATORS, MATH_VALIDATION, ARCHITECTURE, TESTING, CHANGELOG | aktualisiert |
-| Neue offene Punkte K-L bis K-P | dokumentiert, nicht entschieden |
+| Neue offene Punkte K-L bis K-P | vom Game Director entschieden und in D27 ergänzt (Zielumfang 108, Q16, AF18); nicht implementiert |
 | Unabhängiges Review (Codex) und Freigabe durch den Game Director | ausstehend |

@@ -93,4 +93,4 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 | `CHANGELOG.md` | Änderungsprotokoll |
 | `AGENTS.md` | Arbeitsanweisungen für Entwicklerinnen, Entwickler und KI-Agenten |
 | `CURRICULUM.md`, `CURRICULUM_SOURCES.md`, `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` | Fachliche Grundlagen und Generatorverträge; `CURRICULUM.md` enthält den Grundwissenskatalog mit Abdeckungsmatrix (D27) |
-| `REQUIREMENTS.md` | Qualitäts- und Anforderungsregister: Akzeptanzkriterien AK1–AK8, Qualitätsbefunde Q01–Q15, Anforderungen AF01–AF17 (D27; keine Implementierungsplanung) |
+| `REQUIREMENTS.md` | Qualitäts- und Anforderungsregister: Akzeptanzkriterien AK1–AK8, Qualitätsbefunde Q01–Q16, Anforderungen AF01–AF18 (D27; keine Implementierungsplanung) |

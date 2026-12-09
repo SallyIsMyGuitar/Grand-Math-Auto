@@ -164,7 +164,7 @@ Seitenangaben: Der PDF-Seitenindex entspricht in allen drei Dokumenten der aufge
 | Raute | Seitenlänge a (GI 5 S. 10; GI 6 S. 13) | durch E-03c bestätigt; Generator verwendet s (Q05) |
 | Liter | geschwungenes ℓ, Einheiten hℓ, ℓ, dℓ, cℓ, mℓ (GI 5 S. 7); 1 ℓ = 1 dm³, 1 mℓ = 1 cm³ (GI 6 S. 15) | erst durch die visuelle Prüfung erkennbar; E-03f, E-04; Generatoren verwenden „l“ und kein dℓ/cℓ (Q15) |
 | Zeit | 1 a = 365 d (GI 5 S. 6) | durch E-04 aufgenommen; Generator ohne Jahr (Q15) |
-| Tausendergliederung | Leerzeichen bei großen Zahlen (25 000; GI 5 S. 6–7); vierstellige Beispiele ohne Gliederung (1500 g; 6721 ct) | E-03e; Schwelle offen (K-P); Q03 |
+| Tausendergliederung | Leerzeichen bei großen Zahlen (25 000; GI 5 S. 6–7); vierstellige Beispiele ohne Gliederung (1500 g; 6721 ct) | E-03e; Schwelle ab fünf Stellen entschieden (K-P); Q03 |
 | Zeichenkatalog S. 1 | ℕ, ℕ₀, ℤ, ℚ, ℝ, ℝ⁺; Grundmenge G, Lösungsmenge L, Definitionsmenge D, Wertemenge W; „∅ bzw. { }“ leere Menge; Teiler- und Vielfachenmengen (T₁₂, V₅); „\|“ teilt, „∤“ teilt nicht; Mengenoperationen; geschlossenes Intervall | **visuell geprüft**; bestätigt die Notation für Grund- und Lösungsmengen (E-05k). Teiler- und Vielfachenmengen betreffen die nach E-05h ausgeschlossenen Kompetenzen GW5-13, GW5-14 |
 | Zeichenkatalog S. 5 | Determinante, Vektoren, Matrix-Vektor-Produkt, Punktschreibweise mit Koordinaten | **visuell geprüft**; für Jahrgangsstufe 5 und 6 nicht relevant |
 

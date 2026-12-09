@@ -131,7 +131,7 @@ Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechan
 - Gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III; verbindliche fachliche Prüfung anhand des LehrplanPLUS erforderlich [N23, N75].
 - **Fachlicher Umfang [E-02]:** Die amtlichen Grundwissensdokumente bilden grundsätzlich den verbindlichen fachlichen Mindestumfang. Sinnvolle ergänzende Inhalte des LehrplanPLUS sind zulässig, insbesondere wenn sie einen mathematischen oder didaktischen Mehrwert bieten, bereits durch fachlich geeignete Generatoren abgedeckt werden und keine Inhalte späterer Jahrgangsstufen voraussetzen. Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich.
 - **Bewusst ausgeschlossen [E-05h]:** Primfaktorzerlegung (GW5-11), Teilermengen und ggT (GW5-13), Vielfachenmengen und kgV (GW5-14) – eine bewusste Abweichung vom amtlichen Grundwissen. Primzahlen und Teilbarkeitsregeln bleiben enthalten; interne Hilfsverfahren wie die ggT-Berechnung zum Kürzen sind nicht betroffen.
-- **Zahlenheim:** Der amtliche Quellenkatalog umfasst 105 Referenzkompetenzen der Jahrgangsstufen 5 und 6, der reguläre Zielumfang vorläufig 102, davon 7 mit bewusst eingeschränktem Prüfumfang (`CURRICULUM.md`). Die fachliche Einzelprüfung und Freigabe des Katalogs steht aus.
+- **Zahlenheim:** Der amtliche Quellenkatalog umfasst 105 Referenzkompetenzen der Jahrgangsstufen 5 und 6, der amtliche Zielumfang 102, davon 7 mit bewusst eingeschränktem Prüfumfang. Hinzu kommen 6 zugelassene ergänzende Fachlehrplaninhalte (EZ-01 bis EZ-06, kein amtliches Grundwissen) [K-M]; der gesamte Zielumfang umfasst damit **108** Kompetenzen (`CURRICULUM.md`). Die fachliche Einzelprüfung und Freigabe des Katalogs steht aus.
 - **Hohlmaße und Zeit [E-04]:** Deziliter und Zentiliter gehören zum Aufgabenbestand, ebenso das Jahr (1 a = 365 d, ohne Schaltjahre) und die Umrechnung zwischen Hohlmaß und Raummaß.
 - **Jahrgangsabgrenzung [E-10]:** Aufgaben, Antwortoptionen und Distraktoren setzen keine Kenntnisse späterer Jahrgangsstufen voraus (z. B. keine Option „umgekehrt proportional“ in Zahlenheim).
 - **Notation und Aufgabenqualität [E-03, E-09]:** verbindlich nach `MATH_STYLE_GUIDE.md` (Abschnitt D27) und den Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
@@ -191,7 +191,7 @@ Folge: Beim Kurzauftrag (3 von 3) verhindert bereits eine Formkorrektur den Ster
 ### 7.5 Eingabe
 Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen möglichst weiterverwendet werden [N74]. Ob und in welchem Umfang dies technisch möglich ist, wird in der technischen Bestandsaufnahme geklärt.
 
-**Aufgabenformen für schwer automatisierbare Kompetenzen [E-05]** (Zielkonzept, nicht implementiert; Anforderungen AF05–AF17 in `REQUIREMENTS.md`):
+**Aufgabenformen für schwer automatisierbare Kompetenzen [E-05]** (Zielkonzept, nicht implementiert; Anforderungen AF05–AF18 in `REQUIREMENTS.md`):
 - **Konstruktionen:** erkennen, beurteilen, richtige Konstruktion auswählen, Konstruktionsschritte ordnen, Eigenschaften prüfen; kein interaktiver Zirkel, kein interaktives Lineal [E-05a].
 - **Achsenspiegelung und Koordinatensystem:** Koordinaten in allen vier Quadranten ablesen und eingeben, Punkte durch Antippen im Gitternetz eintragen, Bildfiguren auswählen, Eigenschaften prüfen; eine wiederverwendbare Gitterkomponente, auch für grafische Wertetabellen; kein freies Zeichnen [E-05b, E-05d].
 - **Schrägbilder:** Würfel und Quader erkennen und beurteilen, richtige und fehlerhafte Darstellungen unterscheiden [E-05c].
@@ -201,7 +201,9 @@ Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen m
 - **Periodische Dezimalzahlen:** erkennen, richtige Darstellung auswählen, zugehörigen Bruch eingeben; kein Eingabefeld für den Periodenstrich [E-05i].
 - **Runden:** eindeutig angegebene Rundungsstelle, exakte Prüfung des gerundeten Ergebnisses, keine allgemeine Toleranz [E-05j, E-06].
 - **Lösungsmengen:** vorgegebene Mengenklammern, Eingabefeld für ganzzahlige oder rationale Lösungen, ausdrückliche Auswahl der leeren Lösungsmenge; kein Mengeneditor [E-05k].
-- **Tausendergliederung:** Eingaben ohne Gliederung bleiben zulässig [E-03e].
+- **Gemischte Zahlen:** strukturierte Eingabe in drei Feldern (Ganzzahlanteil, Zähler, Nenner) in der Anordnung der mathematischen Schreibweise, touchgeeignet; wird eine gemischte Zahl verlangt, ist ein gleichwertiger unechter Bruch eine Formkorrektur (`needs_form`) [K-N].
+- **Tausendergliederung:** Darstellung ab fünf ganzzahligen Stellen gegliedert (10 000), vierstellige Zahlen ungegliedert (2500); Eingaben ohne Gliederung bleiben zulässig [E-03e, K-P].
+- **Begriff „ggT“:** wird in sichtbaren Inhalten von Zahlenheim nicht verwendet; Kürzen wird über gemeinsame Teilbarkeit erklärt [K-O].
 
 Die eigenständige praktische Konstruktion, das Zeichnen von Schrägbildern und Diagrammen und die freie sprachliche Formulierung vollständiger Begründungen sind damit **bewusst nur teilweise** abgedeckt.
 
@@ -318,7 +320,7 @@ Kompakte, zusammenhängende Stadtbereiche ohne unnötig lange Wege oder ungenutz
 Straßenlayout: überwiegend rechtwinkliges Straßennetz mit regelmäßigen Häuserblöcken, Sackgassen, Hinterhöfen, schmalen Fußwegen und versteckten Abkürzungen [N49].
 
 ### 14.2 Lehrkräfte
-Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverändert [N43, N44, E-08]. Die Spezialgebiete sind durch E-08 verbindlich festgelegt. Jede Kompetenz des Zielumfangs hat genau eine hauptverantwortliche Lehrkraft (Zuordnung in `CURRICULUM.md`); Überschneidungen sind zulässig, besonders bei vernetzenden Aufgaben [E-01c]. Unterschiedliche fachliche Umfänge sind ausdrücklich zulässig. Die Spezialgebiete sind **keine bestätigte vollständige Abdeckung** des Grundwissens 5 + 6: Die fachliche Einzelprüfung des Katalogs steht aus, mehrdeutige Zuordnungen sind dem Game Director zur Bestätigung vorgelegt (K-L).
+Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverändert [N43, N44, E-08]. Die Spezialgebiete sind durch E-08 verbindlich festgelegt. Jede Kompetenz des Zielumfangs hat genau eine hauptverantwortliche Lehrkraft (Zuordnung in `CURRICULUM.md`); Überschneidungen sind zulässig, besonders bei vernetzenden Aufgaben [E-01c]. Unterschiedliche fachliche Umfänge sind ausdrücklich zulässig. Die Spezialgebiete sind **keine bestätigte vollständige Abdeckung** des Grundwissens 5 + 6: Die fachliche Einzelprüfung des Katalogs steht aus. Die Zuordnung mehrdeutiger Kompetenzen am zentralen mathematischen Lernziel ist vom Game Director bestätigt [K-L]. Im gesamten Zielumfang (108) verteilen sich die Hauptzuständigkeiten auf Herrn Komma 23, Herrn Ziffer 19, Frau Kubik 18, Herrn Winkel 17, Herrn Unbekannt 9, Frau Maß 9, Frau Bruchmann 8 und Frau Zufall 5.
 
 | Lehrkraft | Spezialgebiet [E-08] | Aufenthaltsort | Eigenart |
 |---|---|---|---|
@@ -406,11 +408,11 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 - K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37); früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, bevor die davon abhängige Auswahl der Aufgabenfamilien und die konkrete Ausarbeitung der Schwierigkeitsstufen abgeschlossen werden, und dem Game Director zur Bestätigung vorzulegen. *Seit D27 durch E-01 konzeptionell entschieden (Abschnitt 7.2); nicht implementiert.*
 - K-K: Geltung der gestalterischen Detailvorgaben aus `DESIGN_SYSTEM.md`, u. a. zu Fehlersounds und Umgebungsgeräuschen (N93–N98).
 
-**Klärungsbedarf aus der fachlichen Konsolidierung (D27, nicht entschieden):**
-- K-L: Bestätigung der am zentralen Lernziel orientierten Zuordnung mehrdeutiger Kompetenzen (u. a. Darstellungswechsel Bruch, Dezimalzahl, Prozent).
-- K-M: Zulassung der vorhandenen ergänzenden Fachlehrplaninhalte EZ-01 bis EZ-06.
-- K-N: Eingabeform für gemischte Zahlen.
-- K-O: Sichtbarer Begriff „ggT“ in Kürz-Hinweisen trotz Ausschluss von GW5-13.
-- K-P: Schwelle der Tausendergliederung (ab vier oder ab fünf Stellen).
+**Klärungsbedarf aus der fachlichen Konsolidierung (D27) – seit 09.12.2026 entschieden:**
+- K-L: Zuordnung mehrdeutiger Kompetenzen am zentralen Lernziel bestätigt (GW5-01 Herr Ziffer; GW6-09, GW6-10, GW6-12, GW6-13, GW6-16, EZ-03 Herr Komma).
+- K-M: EZ-01 bis EZ-06 in den Zielumfang aufgenommen (gesamt 108).
+- K-N: Eingabe gemischter Zahlen über drei Felder (Abschnitt 7.5).
+- K-O: Kein sichtbarer Begriff „ggT“ in Zahlenheim; vorhandene Vorkommen sind Korrekturbedarf Q16.
+- K-P: Tausendergliederung ab fünf Stellen.
 
-**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q15 (`REQUIREMENTS.md`), die verbleibenden Teile von O14 sowie die fachliche und praktische Abnahme von P2.3.
+**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q16 (`REQUIREMENTS.md`), Detailfragen zur Eingabe gemischter Zahlen (AF18), die verbleibenden Teile von O14 sowie die fachliche und praktische Abnahme von P2.3.

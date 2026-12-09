@@ -1,8 +1,8 @@
 # Grundwissenskatalog
 
-**Stand 09.12.2026 – Konsolidierung Zahlenheim nach den Entscheidungen E-01 bis E-10 (DECISIONS.md D27).** Dieses Dokument enthält den amtlichen Quellenkatalog des Grundwissens der Jahrgangsstufen 5 und 6 (105 Referenzkompetenzen), den daraus beschlossenen GMA-Zielumfang für Zahlenheim und die Abdeckungsmatrix der vorhandenen Generatorfamilien.
+**Stand 09.12.2026 – Konsolidierung Zahlenheim nach den Entscheidungen E-01 bis E-10 und K-L bis K-P (DECISIONS.md D27).** Dieses Dokument enthält den amtlichen Quellenkatalog des Grundwissens der Jahrgangsstufen 5 und 6 (105 Referenzkompetenzen), die zugelassenen ergänzenden Fachlehrplaninhalte (6), den daraus beschlossenen GMA-Zielumfang für Zahlenheim (108) und die Abdeckungsmatrix der vorhandenen Generatorfamilien.
 
-**Status:** Der Katalog ist **nicht fachlich freigegeben.** Die Zerlegung in 105 Kompetenzen, die Statusangaben und die Zuordnungen beruhen auf dem fachlichen Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (geprüfter Stand `main` @ `751052cc4b173ee93a50d6479ba0bdd2c332684f`) und auf D27. Die fachliche Einzelprüfung und endgültige Abnahme jeder Kompetenz durch den Game Director stehen aus. Keine Zeile dieses Katalogs ist fachlich freigegeben.
+**Status:** Der Katalog ist **nicht fachlich freigegeben.** Die Zerlegung in 105 Kompetenzen, die Statusangaben und die Zuordnungen beruhen auf dem fachlichen Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (geprüfter Stand `main` @ `751052cc4b173ee93a50d6479ba0bdd2c332684f`) und auf D27. Die Zuständigkeiten (K-L) und die Aufnahme der Ergänzungen (K-M) sind konzeptionell entschieden. Die fachliche Einzelprüfung und endgültige Abnahme jeder Kompetenz durch den Game Director stehen aus. Keine Zeile dieses Katalogs ist fachlich freigegeben; die Aufnahme einer Kompetenz oder Ergänzung in den Zielumfang ist keine fachliche Freigabe ihrer Generatoren.
 
 **Abgrenzung Zielkonzept und Ist-Stand:** Spalten zu Zielumfang, Hauptlehrkraft und zulässigen Aufgabenformen beschreiben das **beschlossene Zielkonzept**. Die Spalten „Vorhandene Generatorfamilien“ und „Abdeckung“ beschreiben ausschließlich den **tatsächlich implementierten Stand** (`0.9.0-prototype`). Beschlossene, aber nicht implementierte Aufgabenformen erhöhen die Abdeckung nicht.
 
@@ -12,8 +12,9 @@ Vier Kategorien werden konsequent unterschieden:
 | Kategorie | Bedeutung | Umfang |
 |---|---|---|
 | Amtliches Grundwissen | Inhalte der amtlichen Dokumente „Grundlegende Inhalte“ (GI) Mathematik 5 und 6 der Realschule; bildet grundsätzlich den verbindlichen fachlichen Mindestumfang (E-02) | 105 Referenzkompetenzen (GW5-01 bis GW5-50, GW6-01 bis GW6-55) |
-| Verpflichtender GMA-Zielumfang | amtliches Grundwissen ohne die bewusst ausgeschlossenen Kompetenzen; umfasst auch Kompetenzen mit bewusst eingeschränktem Prüfumfang | vorläufig 102 Referenzkompetenzen (95 verpflichtend vorgesehen, 7 bewusst eingeschränkt) |
-| Zugelassene Ergänzungen | sinnvolle ergänzende Inhalte des Fachlehrplans (LehrplanPLUS) mit mathematischem oder didaktischem Mehrwert, ohne Inhalte späterer Jahrgangsstufen (E-02) | Kandidaten in Abschnitt 8; ihre Zulassung im Einzelnen ist nicht bestätigt (K-M) |
+| Amtlicher GMA-Zielumfang | amtliches Grundwissen ohne die bewusst ausgeschlossenen Kompetenzen; umfasst auch Kompetenzen mit bewusst eingeschränktem Prüfumfang | 102 Referenzkompetenzen (95 verpflichtend vorgesehen, 7 bewusst eingeschränkt) |
+| Zugelassene Ergänzungen | sinnvolle ergänzende Inhalte des Fachlehrplans (LehrplanPLUS) mit mathematischem oder didaktischem Mehrwert, ohne Inhalte späterer Jahrgangsstufen (E-02); **kein amtliches Grundwissen** | 6 ergänzende Fachlehrplaninhalte EZ-01 bis EZ-06, verbindlich aufgenommen (K-M, Abschnitt 8) |
+| **Gesamter GMA-Zielumfang** | amtlicher Zielumfang und zugelassene Ergänzungen | **108** (95 + 7 + 6) |
 | Bewusst ausgeschlossen | ausdrückliche Abweichung vom amtlichen Grundwissen durch den Game Director (E-05h); hat Vorrang vor der allgemeinen Grundwissensregel | GW5-11, GW5-13, GW5-14 |
 
 Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Die ausgeschlossenen Kompetenzen bleiben im Quellenkatalog sichtbar.
@@ -25,7 +26,7 @@ Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Di
 
 **Dimension 1 – Amtliche Grundlage:** Alle 105 Einträge in Abschnitt 4 sind **amtliches Grundwissen**. Ergänzende Fachlehrplaninhalte stehen getrennt in Abschnitt 8 (Kennung EZ).
 
-**Dimension 2 – GMA-Zielumfang:** *verpflichtend* (verpflichtend vorgesehen) · *eingeschränkt* (bewusst eingeschränkter Prüfumfang nach E-05) · *ausgeschlossen* (bewusst ausgeschlossen, E-05h) · *Ergänzung* (zugelassene ergänzende Kompetenz, nur Abschnitt 8).
+**Dimension 2 – GMA-Zielumfang:** *verpflichtend* (verpflichtend vorgesehen) · *eingeschränkt* (bewusst eingeschränkter Prüfumfang nach E-05) · *ausgeschlossen* (bewusst ausgeschlossen, E-05h) · *zugelassene Ergänzung* (zugelassene ergänzende Kompetenz nach K-M, nur Abschnitt 8).
 
 **Dimension 3 – Tatsächliche technische Abdeckung** durch die vorhandenen 25 Generatorfamilien, gemessen an der amtlichen Kompetenz: *VOLL* · *TEILWEISE* · *FEHLT* · *PRÜFUNG OFFEN*. Die Werte sind unverändert aus dem Analysebericht übernommen. Für eine Kompetenz mit eingeschränktem Prüfumfang darf künftig höchstens „VOLL (eingeschränkter Zielumfang)“ angegeben werden; eine vollständige Abdeckung der ursprünglichen amtlichen Kompetenz wird dadurch nicht behauptet.
 
@@ -45,8 +46,9 @@ Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Di
 | R | Konstruktionsschritte in die richtige Reihenfolge bringen | E-05a | nicht vorhanden (AF09) |
 | L | strukturierte Lösungsmenge (vorgegebene Mengenklammern, Eingabefeld, Auswahl der leeren Menge) | E-05k | nicht vorhanden (AF05) |
 | E | fehlende Werte oder Einträge in Diagramm oder Baumdiagramm ergänzen | E-05e, E-05f | nicht vorhanden (AF10) |
+| M | gemischte Zahl in drei getrennten Feldern (Ganzzahlanteil, Zähler, Nenner) | K-N | nicht vorhanden (AF18) |
 
-Die Anforderungen AF01–AF17 und die Qualitätsbefunde Q01–Q15 stehen in `REQUIREMENTS.md`.
+Die Anforderungen AF01–AF18 und die Qualitätsbefunde Q01–Q16 stehen in `REQUIREMENTS.md`.
 
 ## 3. Zählungen
 Statuszählungen nach Kompetenzen; sie sind ungewichtet und keine Aussage über fachlichen Anteil oder Entwicklungsaufwand. Die Werte wurden aus den Tabellen in Abschnitt 4 maschinell ausgezählt und mit dem Analysebericht (Kapitel 1, 5 und 6.1) abgeglichen.
@@ -59,21 +61,29 @@ Statuszählungen nach Kompetenzen; sie sind ungewichtet und keine Aussage über 
 | Amtlicher Quellenkatalog Jgst. 6 | 55 | 14 | 18 | 23 | 0 |
 | **Amtlicher Quellenkatalog gesamt** | 105 | 26 | 29 | 49 | 1 |
 | davon bewusst ausgeschlossen (E-05h) | 3 | 0 | 0 | 3 | 0 |
-| **GMA-Zielumfang gesamt** | 102 | 26 | 29 | 46 | 1 |
+| **Amtlicher GMA-Zielumfang** | 102 | 26 | 29 | 46 | 1 |
 | davon verpflichtend vorgesehen | 95 | 26 | 29 | 39 | 1 |
 | davon bewusst eingeschränkter Prüfumfang | 7 | 0 | 0 | 7 | 0 |
+| **Zugelassene Ergänzungen** (EZ-01 bis EZ-06, kein amtliches Grundwissen) | 6 | 6 | 0 | 0 | 0 |
+| **Gesamter GMA-Zielumfang** | 108 | 32 | 29 | 46 | 1 |
 
-| Hauptlehrkraft | Kompetenzen | davon eingeschränkt | VOLL | TEILWEISE | FEHLT | PRÜFUNG OFFEN | Generatorfamilien mit Hauptbezug |
-|---|---:|---:|---:|---:|---:|---:|---|
-| Herr Ziffer | 19 | 0 | 4 | 8 | 7 | 0 | M05-INT-01/02/03; M06-ALG-02 nur teilweise (GW5-07/08) |
-| Frau Bruchmann | 8 | 0 | 1 | 3 | 4 | 0 | M06-FRAC-01/02 |
-| Herr Komma | 22 | 1 | 7 | 9 | 6 | 0 | M06-PROP-01/02/03, M05-GRO-05 |
-| Frau Maß | 7 | 0 | 5 | 2 | 0 | 0 | M05-GRO-01/02/04 (M05-GRO-03 nur Ergänzung) |
-| Herr Winkel | 17 | 4 | 0 | 1 | 16 | 0 | keine (M06-PROP-01 nur teilweise für GW5-34) |
-| Frau Kubik | 15 | 1 | 7 | 1 | 6 | 1 | M05-GEO-01/02/03, M06-GEO-01 bis 06 |
-| Herr Unbekannt | 9 | 0 | 2 | 5 | 2 | 0 | M06-ALG-01/02/03 |
-| Frau Zufall | 5 | 1 | 0 | 0 | 5 | 0 | keine |
-| **Summe** | 102 | 7 | 26 | 29 | 46 | 1 | – |
+„VOLL“ bei den Ergänzungen bezieht sich auf den ergänzenden Inhalt selbst (Abschnitt 8); die Abdeckung des amtlichen Grundwissens erhöht sich dadurch nicht.
+
+**Hauptzuständigkeit im gesamten Zielumfang** (K-L bestätigt; Abdeckungsspalten über alle Kompetenzen der Lehrkraft einschließlich Ergänzungen):
+
+| Hauptlehrkraft | amtlicher Zielumfang | davon eingeschränkt | Ergänzungen | **Gesamt** | VOLL | TEILWEISE | FEHLT | PRÜFUNG OFFEN | Generatorfamilien mit Hauptbezug |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Herr Ziffer | 19 | 0 | 0 | 19 | 4 | 8 | 7 | 0 | M05-INT-01/02/03; M06-ALG-02 nur teilweise (GW5-07/08) |
+| Frau Bruchmann | 8 | 0 | 0 | 8 | 1 | 3 | 4 | 0 | M06-FRAC-01/02 |
+| Herr Komma | 22 | 1 | 1 (EZ-03) | 23 | 8 | 9 | 6 | 0 | M06-PROP-01/02/03, M05-GRO-05 |
+| Frau Maß | 7 | 0 | 2 (EZ-01, EZ-02) | 9 | 7 | 2 | 0 | 0 | M05-GRO-01/02/03/04 |
+| Herr Winkel | 17 | 4 | 0 | 17 | 0 | 1 | 16 | 0 | keine (M06-PROP-01 nur teilweise für GW5-34) |
+| Frau Kubik | 15 | 1 | 3 (EZ-04 bis EZ-06) | 18 | 10 | 1 | 6 | 1 | M05-GEO-01/02/03, M06-GEO-01 bis 06 |
+| Herr Unbekannt | 9 | 0 | 0 | 9 | 2 | 5 | 2 | 0 | M06-ALG-01/02/03 |
+| Frau Zufall | 5 | 1 | 0 | 5 | 0 | 0 | 5 | 0 | keine |
+| **Summe** | 102 | 7 | 6 | **108** | 32 | 29 | 46 | 1 | – |
+
+Ohne Ergänzungen (nur amtlicher Zielumfang) gelten die Abdeckungswerte VOLL 26, TEILWEISE 29, FEHLT 46, PRÜFUNG OFFEN 1; die Ergänzungen sind sämtlich VOLL (Herr Komma +1, Frau Maß +2, Frau Kubik +3).
 
 | Jgst. | Lernbereich | Kompetenzen | ausgeschlossen | VOLL | TEILWEISE | FEHLT | PRÜFUNG OFFEN |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -90,7 +100,16 @@ Statuszählungen nach Kompetenzen; sie sind ungewichtet und keine Aussage über 
 | 6 | LB 5 – Terme und Gleichungen | 9 | 0 | 2 | 5 | 2 | 0 |
 | 6 | LB 6 – Direkte Proportionalität | 11 | 0 | 7 | 4 | 0 | 0 |
 
-Fachliche Freigabe: 0 von 105 Einträgen freigegeben; 22 mit Korrekturbedarf, 83 offen (davon die drei ausgeschlossenen Kompetenzen).
+Fachliche Freigabe (kein Eintrag freigegeben):
+
+| Umfang | Einträge | fachlich freigegeben | Korrekturbedarf | Offen |
+|---|---:|---:|---:|---:|
+| Amtlicher Quellenkatalog | 105 | 0 | 24 | 81 (davon die drei ausgeschlossenen Kompetenzen) |
+| Amtlicher GMA-Zielumfang | 102 | 0 | 24 | 78 |
+| Zugelassene Ergänzungen | 6 | 0 | 3 | 3 |
+| Gesamter GMA-Zielumfang | 108 | 0 | 27 | 81 |
+
+*Änderung gegenüber dem ersten Stand von D27 (22 Korrekturbedarf):* GW6-04 und GW6-05 wechseln von „Offen“ zu „Korrekturbedarf“, weil der neue Qualitätsbefund Q16 (sichtbarer Begriff „ggT“, Entscheidung K-O) ihre abdeckenden Familien M06-FRAC-01 und M06-FRAC-02 betrifft (Regel in Dimension 4). Alle übrigen Freigabestatus sind unverändert.
 
 ## 4. Katalog und Abdeckungsmatrix
 
@@ -100,7 +119,7 @@ Fachliche Freigabe: 0 von 105 Einträgen freigegeben; 22 mit Korrekturbedarf, 83
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW5-01 | 5 | LB 1 | Zahlenmengen ℕ, ℕ₀, ℤ, Grundmenge G, Lösungsmenge L und leere Menge kennen; Zeichen ∈, ∉, =, ≠, <, ≤, >, ≥ verwenden | GI 5 S. 2 | verpflichtend | Herr Ziffer | A | M06-ALG-03 (Grundmengenprüfung) | TEILWEISE | Zugehörigkeit zu ℕ/ℕ₀/ℤ, ∈/∉, Vergleichszeichen | Zuordnung zur Bestätigung vorgelegt (K-L) | – | Offen |
+| GW5-01 | 5 | LB 1 | Zahlenmengen ℕ, ℕ₀, ℤ, Grundmenge G, Lösungsmenge L und leere Menge kennen; Zeichen ∈, ∉, =, ≠, <, ≤, >, ≥ verwenden | GI 5 S. 2 | verpflichtend | Herr Ziffer | A | M06-ALG-03 (Grundmengenprüfung) | TEILWEISE | Zugehörigkeit zu ℕ/ℕ₀/ℤ, ∈/∉, Vergleichszeichen | – | – | Offen |
 | GW5-02 | 5 | LB 1 | Fachbegriffe der Grundrechenarten (Summand/Summe, Minuend/Subtrahend/Differenz, Faktor/Produkt, Dividend/Divisor/Quotient) zuordnen | GI 5 S. 2 | verpflichtend | Herr Ziffer | A | – | FEHLT | Begriffszuordnung | – | – | Offen |
 | GW5-03 | 5 | LB 1 | Potenz, Basis und Exponent benennen; Potenzen natürlicher Zahlen berechnen | GI 5 S. 2 | verpflichtend | Herr Ziffer | Z, A | – | FEHLT | Potenzwerte, Basis/Exponent | kleine Basen und Exponenten (ohne Taschenrechner, E-07) | – | Offen |
 | GW5-04 | 5 | LB 1 | Quadratzahlen 1² bis 20² sicher abrufen | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z | – | FEHLT | Abruf, auch rückwärts | – | – | Offen |
@@ -182,22 +201,22 @@ Fachliche Freigabe: 0 von 105 Einträgen freigegeben; 22 mit Korrekturbedarf, 83
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW6-01 | 6 | LB 1 | Zähler, Nenner; echte und unechte Brüche, gemischte Zahlen umwandeln | GI 6 S. 2 (Anwendung S. 3–4) | verpflichtend | Frau Bruchmann | B, A | – | FEHLT | echt/unecht, Umwandeln in gemischte Zahl | Eingabeform für gemischte Zahlen nicht entschieden (K-N) | – | Offen |
+| GW6-01 | 6 | LB 1 | Zähler, Nenner; echte und unechte Brüche, gemischte Zahlen umwandeln | GI 6 S. 2 (Anwendung S. 3–4) | verpflichtend | Frau Bruchmann | B, M, A | – | FEHLT | echt/unecht, Umwandeln in gemischte Zahl | Eingabe gemischter Zahlen in drei Feldern entschieden (K-N), nicht implementiert (AF18) | – | Offen |
 | GW6-02 | 6 | LB 1 | Bruch als Teil eines Ganzen, Anteil mehrerer Ganzer, Quotient, relative Häufigkeit und Operator | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | M06-FRAC-01 (Niveau 2, Raster), M05-GRO-02 (Alltagsbruch) | TEILWEISE | Quotient, relativer Anteil, Operator | – | – | Offen |
 | GW6-03 | 6 | LB 1 | Bruchzahlen (auch negative) an der Zahlengeraden darstellen und vergleichen | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | – | FEHLT | Ablesen, Vergleichen | – | – | Offen |
-| GW6-04 | 6 | LB 1 | Brüche erweitern und kürzen | GI 6 S. 3 | verpflichtend | Frau Bruchmann | B | M06-FRAC-01 | VOLL | – | – | – | Offen |
-| GW6-05 | 6 | LB 1 | Gleich- und ungleichnamige Brüche sowie gemischte Zahlen addieren und subtrahieren | GI 6 S. 3 | verpflichtend | Frau Bruchmann | B | M06-FRAC-02 | TEILWEISE | gemischte Zahlen | Eingabeform gemischter Zahlen offen (K-N) | – | Offen |
+| GW6-04 | 6 | LB 1 | Brüche erweitern und kürzen | GI 6 S. 3 | verpflichtend | Frau Bruchmann | B | M06-FRAC-01 | VOLL | – | sichtbarer Begriff „ggT“ in Hinweisen und Musterlösungen zu ersetzen (K-O) | Q16 | Korrekturbedarf |
+| GW6-05 | 6 | LB 1 | Gleich- und ungleichnamige Brüche sowie gemischte Zahlen addieren und subtrahieren | GI 6 S. 3 | verpflichtend | Frau Bruchmann | B, M | M06-FRAC-02 | TEILWEISE | gemischte Zahlen | Eingabe gemischter Zahlen entschieden (K-N), nicht implementiert (AF18); sichtbarer Begriff „ggT“ in Musterlösungen zu ersetzen (K-O) | Q16 | Korrekturbedarf |
 | GW6-06 | 6 | LB 1 | Brüche multiplizieren (auch mit ganzen Zahlen, gemischten Zahlen, negativen Brüchen) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | – | FEHLT | vollständig | – | – | Offen |
 | GW6-07 | 6 | LB 1 | Brüche dividieren mit dem Kehrwert (auch gemischte Zahlen, negative Brüche) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | – | FEHLT | vollständig | – | – | Offen |
 | GW6-08 | 6 | LB 1 | Stellenwerte z, h, t, zt von Dezimalzahlen | GI 6 S. 5 | verpflichtend | Herr Komma | Z, A | – | FEHLT | Ziffer an einer Stelle | – | – | Offen |
-| GW6-09 | 6 | LB 1 | Bruch in Dezimalzahl umwandeln (Stufenzahl-Nenner, Erweitern, Division); endliche und periodische Ergebnisse | GI 6 S. 5 | eingeschränkt | Herr Komma | Z, A | – | FEHLT | endliche Ergebnisse; periodische Darstellung erkennen und auswählen | keine Eingabe des Periodenstrichs; eigenständige Eingabe periodischer Dezimalzahlen nicht verpflichtend (E-05i); Zuordnung zur Bestätigung vorgelegt (K-L) | – | Offen |
-| GW6-10 | 6 | LB 1 | Wichtige Bruchteile (1/2, 1/4, 3/4, 1/5, 1/10 …) als Dezimalzahl und Prozent kennen | GI 6 S. 5 | verpflichtend | Herr Komma | Z, B, A | – | FEHLT | Zuordnen Bruch, Dezimalzahl, Prozent | Zuordnung zur Bestätigung vorgelegt (K-L) | – | Offen |
+| GW6-09 | 6 | LB 1 | Bruch in Dezimalzahl umwandeln (Stufenzahl-Nenner, Erweitern, Division); endliche und periodische Ergebnisse | GI 6 S. 5 | eingeschränkt | Herr Komma | Z, A | – | FEHLT | endliche Ergebnisse; periodische Darstellung erkennen und auswählen | keine Eingabe des Periodenstrichs; eigenständige Eingabe periodischer Dezimalzahlen nicht verpflichtend (E-05i) | – | Offen |
+| GW6-10 | 6 | LB 1 | Wichtige Bruchteile (1/2, 1/4, 3/4, 1/5, 1/10 …) als Dezimalzahl und Prozent kennen | GI 6 S. 5 | verpflichtend | Herr Komma | Z, B, A | – | FEHLT | Zuordnen Bruch, Dezimalzahl, Prozent | – | – | Offen |
 | GW6-11 | 6 | LB 1 | Bruchteil einer Größe und das Ganze aus einem Bruchteil bestimmen | GI 6 S. 6 | verpflichtend | Frau Bruchmann | Z, B | M05-GRO-02 (Niveau 2), M05-GRO-05 | TEILWEISE | Ganzes aus Bruchteil | – | – | Offen |
-| GW6-12 | 6 | LB 1 | Prozent als Hundertstel; 1 %, 25 %, 315 % | GI 6 S. 6, S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 | TEILWEISE | Bruch ↔ Prozent, über 100 % | Überschneidung mit GW6-51; Zuordnung zur Bestätigung vorgelegt (K-L) | – | Offen |
-| GW6-13 | 6 | LB 1 | Endliche Dezimalzahl in Bruch umwandeln und kürzen | GI 6 S. 7 | verpflichtend | Herr Komma | B | – | FEHLT | vollständig | Zuordnung zur Bestätigung vorgelegt (K-L) | – | Offen |
+| GW6-12 | 6 | LB 1 | Prozent als Hundertstel; 1 %, 25 %, 315 % | GI 6 S. 6, S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 | TEILWEISE | Bruch ↔ Prozent, über 100 % | Überschneidung mit GW6-51 | – | Offen |
+| GW6-13 | 6 | LB 1 | Endliche Dezimalzahl in Bruch umwandeln und kürzen | GI 6 S. 7 | verpflichtend | Herr Komma | B | – | FEHLT | vollständig | – | – | Offen |
 | GW6-14 | 6 | LB 1 | Rein periodische Dezimalzahlen in Brüche umwandeln (wie im GI-Beispiel) | GI 6 S. 7 | verpflichtend | Herr Komma | B, A | – | FEHLT | vollständig | Umfang des GI-Beispiels fachlich prüfen; kein Periodenstrich-Eingabefeld (E-05i) | – | Offen |
 | GW6-15 | 6 | LB 1 | Dezimalzahlen auf Einer, Zehntel, Hundertstel runden, auch negative | GI 6 S. 7 | verpflichtend | Herr Komma | Z | – | FEHLT | vollständig | Rundungsstelle eindeutig angeben; exakte Prüfung, keine Toleranz (E-05j) | – | Offen |
-| GW6-16 | 6 | LB 1 | Darstellungswechsel grafisch, Bruch, Dezimalzahl und Prozent | GI 6 S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 (Niveau 2, Prozentstreifen), M06-FRAC-01 (Niveau 2) | TEILWEISE | Dezimalzahl ↔ Prozent ↔ Bruch | Zuordnung zur Bestätigung vorgelegt (K-L) | – | Offen |
+| GW6-16 | 6 | LB 1 | Darstellungswechsel grafisch, Bruch, Dezimalzahl und Prozent | GI 6 S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 (Niveau 2, Prozentstreifen), M06-FRAC-01 (Niveau 2) | TEILWEISE | Dezimalzahl ↔ Prozent ↔ Bruch | – | – | Offen |
 | GW6-17 | 6 | LB 1 | Dezimalzahlen addieren und subtrahieren | GI 6 S. 8 | verpflichtend | Herr Komma | Z | eingebettet (M06-ALG-01/03 Niveau 2, GRO) | TEILWEISE | eigenständiges Üben | – | – | Offen |
 | GW6-18 | 6 | LB 1 | Dezimalzahlen multiplizieren (Kommaregel) | GI 6 S. 8 | verpflichtend | Herr Komma | Z | eingebettet (M06-GEO-06 Niveau 2, PROP) | TEILWEISE | eigenständiges Üben | – | – | Offen |
 | GW6-19 | 6 | LB 1 | Durch Dezimalzahlen dividieren (Komma verschieben) | GI 6 S. 9 | verpflichtend | Herr Komma | Z | eingebettet (Divisor als Dezimalzahl nicht nachgewiesen) | TEILWEISE | Division durch eine Dezimalzahl | – | – | Offen |
@@ -270,7 +289,7 @@ Fachliche Freigabe: 0 von 105 Einträgen freigegeben; 22 mit Korrekturbedarf, 83
 | GW5-13 | Teilermengen und ggT über Teilermengen | GI 5 S. 5 | dito |
 | GW5-14 | Vielfachenmengen und kgV über Vielfachenmengen | GI 5 S. 5 | dito |
 
-Bewusste Entscheidung des Game Directors und **Abweichung vom amtlichen Grundwissen.** Primzahlen (GW5-10) und Teilbarkeitsregeln (GW5-12) bleiben enthalten. Interne mathematische Hilfsverfahren, z. B. die Berechnung des ggT zum Kürzen von Brüchen, sind nicht betroffen; bestehende Algorithmen werden nicht entfernt. Ob Hinweise und Musterlösungen beim Kürzen den Begriff „ggT“ sichtbar verwenden dürfen (derzeit in M06-FRAC-01), ist nicht entschieden (K-O).
+Bewusste Entscheidung des Game Directors und **Abweichung vom amtlichen Grundwissen.** Primzahlen (GW5-10) und Teilbarkeitsregeln (GW5-12) bleiben enthalten. Interne mathematische Hilfsverfahren, z. B. die Berechnung des ggT zum Kürzen von Brüchen, sind nicht betroffen; bestehende Algorithmen werden nicht entfernt. Nach K-O wird der Begriff „ggT“ bzw. „größter gemeinsamer Teiler“ in allen für Spielerinnen und Spieler sichtbaren Inhalten von Zahlenheim (Aufgabenstellungen, Hinweise, Musterlösungen, Rückmeldungen) vermieden; stattdessen werden verständliche Formulierungen zur gemeinsamen Teilbarkeit und zum Kürzen verwendet. Die vorhandenen sichtbaren Vorkommen in M06-FRAC-01 und M06-FRAC-02 sind offener technischer Korrekturbedarf (Q16).
 
 ## 6. Bewusst eingeschränkter Prüfumfang (E-05)
 Diese sieben Kompetenzen gehören zum Zielumfang. Ihre eigenständige praktische Ausführung (Zeichnen, Konstruieren, Darstellen, Eingabe der Periode) wird bewusst nicht vollständig geprüft. Eine künftige Abdeckung gilt nur für den eingeschränkten Zielumfang, nie für die ursprüngliche amtliche Kompetenz.
@@ -294,7 +313,7 @@ Weitere bewusste Teilabdeckungen ohne eigene Katalogzeile:
 ## 7. Fachliche Zuständigkeit und Vernetzung (E-08, E-01c)
 **Grundsatz:** Jede aufgenommene Kompetenz hat genau eine Hauptlehrkraft. Unterschiedliche Umfänge sind zulässig; es gibt keine künstliche Gleichverteilung (E-08). Vernetzende Aufgaben über Lehrkraftgrenzen hinweg sind auf Stufe 3 zulässig, solange das Spezialgebiet der auftraggebenden Lehrkraft im Mittelpunkt bleibt (E-01c).
 
-**Zuordnungsentscheidungen bei mehrdeutigen Kompetenzen** (am zentralen Lernziel orientiert; dem Game Director zur Bestätigung vorgelegt, K-L):
+**Zuordnungsentscheidungen bei mehrdeutigen Kompetenzen** (am zentralen mathematischen Lernziel orientiert; vom Game Director bestätigt, K-L, 09.12.2026). Die Spalte „Alternative“ dokumentiert die ursprünglich geprüfte Möglichkeit; sie bleibt als Vernetzungsmöglichkeit nach E-01c bestehen.
 
 | Referenz-ID | Zugeordnet | Alternative | Begründung |
 |---|---|---|---|
@@ -320,24 +339,24 @@ Weitere bewusste Teilabdeckungen ohne eigene Katalogzeile:
 | GW6-11 | Frau Bruchmann | Frau Maß, Herr Komma | Bruchteile von Größen; Dreisatz |
 | GW6-50 | Herr Komma | Frau Maß | Dreisatz mit Größen (M05-GRO-05) |
 
-## 8. Ergänzende Fachlehrplaninhalte (Kandidaten nach E-02)
-Vorhandene Generatorfamilien decken Inhalte ab, die nur im Fachlehrplan stehen (Analysebericht Kapitel 5.3). Nach E-02 sind solche Inhalte zulässig, wenn sie mathematischen oder didaktischen Mehrwert bieten, durch fachlich geeignete Generatoren abgedeckt sind und keine Inhalte späterer Jahrgangsstufen voraussetzen. Die Kriterien Mehrwert und Jahrgangsgemäßheit sind nach dem Analysebericht erfüllt; die **fachliche Eignung der Generatoren ist nicht abgenommen.** Die Einträge sind deshalb Kandidaten; ihre Zulassung im Einzelnen bestätigt der Game Director (K-M). Sie zählen nicht zum Zielumfang von 102 Kompetenzen.
+## 8. Zugelassene ergänzende Fachlehrplaninhalte (E-02, K-M)
+Vorhandene Generatorfamilien decken Inhalte ab, die nur im Fachlehrplan stehen (Analysebericht Kapitel 5.3). Nach E-02 sind solche Inhalte zulässig, wenn sie mathematischen oder didaktischen Mehrwert bieten, durch fachlich geeignete Generatoren abgedeckt sind und keine Inhalte späterer Jahrgangsstufen voraussetzen. Der Game Director hat alle sechs Einträge am 09.12.2026 **verbindlich in den Zielumfang von Zahlenheim aufgenommen** (K-M). Sie sind **kein amtliches Grundwissen** und werden deshalb getrennt vom amtlichen Quellenkatalog (Abschnitt 4) geführt; der gesamte Zielumfang umfasst 108 Kompetenzen (102 amtlich, 6 Ergänzungen). Die Aufnahme ist **keine fachliche Freigabe** der Generatoren; Qualitätsbefunde und Freigabestatus bleiben unverändert. *(Historisch: Im ersten Stand von D27 waren die Einträge Kandidaten und zählten nicht zum Zielumfang.)*
 
 | Kennung | Amtliche Grundlage | Inhalt | Quelle | GMA-Zielumfang | Hauptlehrkraft | Generatorfamilien | Abdeckung | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|
-| EZ-01 | Ergänzender Fachlehrplaninhalt | Größenvorstellungen, Schätzen und Plausibilität | FLP M5 LB 4 | Ergänzung (Kandidat) | Frau Maß | M05-GRO-01 | VOLL | Q15 | Offen |
-| EZ-02 | Ergänzender Fachlehrplaninhalt | Rechnen mit Größen | FLP M5 LB 4, FLP M6 LB 1 | Ergänzung (Kandidat) | Frau Maß | M05-GRO-03 | VOLL | Q02, Q15 | Korrekturbedarf |
-| EZ-03 | Ergänzender Fachlehrplaninhalt | Dreisatz mit Größen bereits in Jgst. 5 | FLP M5 LB 4 (GI erst in Jgst. 6: GW6-50) | Ergänzung (Kandidat) | Herr Komma | M05-GRO-05 | VOLL | Q15 | Offen |
-| EZ-04 | Ergänzender Fachlehrplaninhalt | Umfang von Vielecken | FLP M5 LB 5 | Ergänzung (Kandidat) | Frau Kubik | M05-GEO-01 (Niveau 2) | VOLL | Q04 | Korrekturbedarf |
-| EZ-05 | Ergänzender Fachlehrplaninhalt | Umkehraufgaben zu Umfang und Flächeninhalt (Seite gesucht) | FLP M5 LB 5 | Ergänzung (Kandidat) | Frau Kubik | M05-GEO-01, M05-GEO-02 | VOLL | Q04 | Korrekturbedarf |
-| EZ-06 | Ergänzender Fachlehrplaninhalt | Flächeninhalt zerlegbarer Vielecke aus Dreiecken, Parallelogrammen und Trapezen | FLP M6 LB 3 (Methode in GI 5 S. 16) | Ergänzung (Kandidat) | Frau Kubik | M06-GEO-05 | VOLL | – | Offen |
+| EZ-01 | Ergänzender Fachlehrplaninhalt | Größenvorstellungen, Schätzen und Plausibilität | FLP M5 LB 4 | zugelassene Ergänzung | Frau Maß | M05-GRO-01 | VOLL | Q15 | Offen |
+| EZ-02 | Ergänzender Fachlehrplaninhalt | Rechnen mit Größen | FLP M5 LB 4, FLP M6 LB 1 | zugelassene Ergänzung | Frau Maß | M05-GRO-03 | VOLL | Q02, Q15 | Korrekturbedarf |
+| EZ-03 | Ergänzender Fachlehrplaninhalt | Dreisatz mit Größen bereits in Jgst. 5 | FLP M5 LB 4 (GI erst in Jgst. 6: GW6-50) | zugelassene Ergänzung | Herr Komma | M05-GRO-05 | VOLL | Q15 | Offen |
+| EZ-04 | Ergänzender Fachlehrplaninhalt | Umfang von Vielecken | FLP M5 LB 5 | zugelassene Ergänzung | Frau Kubik | M05-GEO-01 (Niveau 2) | VOLL | Q04 | Korrekturbedarf |
+| EZ-05 | Ergänzender Fachlehrplaninhalt | Umkehraufgaben zu Umfang und Flächeninhalt (Seite gesucht) | FLP M5 LB 5 | zugelassene Ergänzung | Frau Kubik | M05-GEO-01, M05-GEO-02 | VOLL | Q04 | Korrekturbedarf |
+| EZ-06 | Ergänzender Fachlehrplaninhalt | Flächeninhalt zerlegbarer Vielecke aus Dreiecken, Parallelogrammen und Trapezen | FLP M6 LB 3 (Methode in GI 5 S. 16) | zugelassene Ergänzung | Frau Kubik | M06-GEO-05 | VOLL | – | Offen |
 
-„VOLL“ bezieht sich hier auf den ergänzenden Inhalt selbst, nicht auf eine amtliche Grundwissenskompetenz. Die Abdeckung dieser Familien wird nicht als GI-Abdeckung gezählt.
+„VOLL“ bezieht sich hier auf den ergänzenden Inhalt selbst, nicht auf eine amtliche Grundwissenskompetenz. Die Abdeckung dieser Familien wird nicht als GI-Abdeckung gezählt; im gesamten Zielumfang (Abschnitt 3) wird sie getrennt ausgewiesen.
 
 **Inhalte nur im Fachlehrplan ohne Generator** (nicht im Katalog, zur Abgrenzung; Analysebericht Kapitel 3.3): in M5 andere Zahlensysteme, Zehnerpotenzschreibweise großer Zahlen, exponentielles Wachstum, schriftliche Rechenverfahren (ob sie als Grundwissen gemeint sind, ist fachlich unsicher), Winkel messen und zeichnen, Ecken/Kanten/Flächen, Netze in Jgst. 5, Kopfgeometrie, Schätzen und Plausibilität (soweit nicht EZ-01), Dreisatz in Jgst. 5 (soweit nicht EZ-03), maßstabsgetreues Zeichnen, Daten kritisch analysieren; in M6 Abbilden mit Software, Füllgraphen zeichnen, Grundmengenwechsel bei Gleichungen über das GI-Beispiel hinaus. Eine Aufnahme wäre eine neue Ergänzung nach E-02 und ist nicht beantragt.
 
 ## 9. Abdeckungsregel (präzisiert durch D27)
-- Jede Kompetenz des Zielumfangs (102) muss mindestens einer fachlich abgenommenen Aufgabenfamilie zugeordnet sein; für eingeschränkte Kompetenzen gilt dies für den eingeschränkten Zielumfang (Abschnitt 6).
+- Jede Kompetenz des gesamten Zielumfangs (108: 102 amtlich, 6 Ergänzungen) muss mindestens einer fachlich abgenommenen Aufgabenfamilie zugeordnet sein; für eingeschränkte Kompetenzen gilt dies für den eingeschränkten Zielumfang (Abschnitt 6).
 - Jede Familie muss zur amtlichen Quelle oder, bei Ergänzungen, zum Fachlehrplan zurückverfolgbar sein.
 - Keine Inhalte späterer Jahrgangsstufen, auch nicht als Distraktor (E-02, E-10).
 - Alle Aufgaben müssen ohne Taschenrechner sinnvoll lösbar sein (E-07, Projektregel für Zahlenheim).
