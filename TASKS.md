@@ -504,3 +504,16 @@ Branch `claude/project-thread-lsu7xt`, Ausgangscommit `47dd31d`. Reine Dokumenta
 | Ist-Stand (Commit, CI, technische Freigabe P2.3, Veröffentlichung) in AGENTS.md, README.md, ROADMAP.md, ARCHITECTURE.md, TASKS.md, CHANGELOG.md | umgesetzt |
 | Offene Punkte K-A bis K-E präzisiert, K-F bis K-K neu erfasst | dokumentiert, nicht entschieden |
 | Unabhängiges Review (Codex) und Freigabe durch den Game Director | ausstehend |
+
+## Spielweltkonzeption Zahlenheim (09.12.2026, D28)
+Branch `claude/zahlenheim-world-consolidation-56xdp9`, Ausgangscommit `751052c`. Reine Dokumentationsänderung nach den Entscheidungen Z01–Z67 des Game Directors; kein Anwendungscode, keine Kartendaten, keine Assets, keine Tests, keine CI, keine Abhängigkeiten, keine Version, keine neue Roadmap. Getrennt von der fachlichen Konsolidierung (D27, PR #23).
+
+| Umfang | Status |
+|---|---|
+| Z01–Z67 als D28 dokumentiert (Herkunft, Kennzeichen, Bezüge), Vorrang vor N48, N43 (Aufenthaltsorte), N49 (teilweise), Zurückstellung von N17/N50/N51 für die erste Ausbaustufe; Präzisierungsvermerke an N17, N19, N33, N35, N45, N46, N48–N54, N57, N91, N93, N95, N96, N98 und K-H | umgesetzt |
+| Spielweltbeschreibung `WORLD_ZAHLENHEIM.md` (Abschnitte 1–18, schematische Übersicht, Zuständigkeiten) | umgesetzt (Zielkonzept, nicht implementiert) |
+| Lesende Bestandsaufnahme des Prototyps mit Zuordnung der Anforderungen (`WORLD_ZAHLENHEIM.md`, Abschnitt 17) | umgesetzt; keine Zielarchitektur, keine Aufwandsschätzung |
+| GDD (Abschnitte 4, 8.5, 10, 13, 14, 15, 16), DESIGN_SYSTEM, ARCHITECTURE, README, ROADMAP (nur Status), CHANGELOG | aktualisiert |
+| Neue offene Punkte K-Q bis K-S; K-H und K-K teilweise präzisiert | dokumentiert, nicht entschieden |
+| Kartenentwurf, Kartendaten, Assets, Verkehr, Fußgänger, Audio | nicht beauftragt |
+| Unabhängiges Review (Codex) und Freigabe durch den Game Director | ausstehend |

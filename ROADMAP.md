@@ -6,6 +6,7 @@
 > - **Präzisierung (D26, 09.12.2026):** Die Präzisierungen des Zielkonzepts nach der Konsistenzprüfung ändern nichts an der Pause; eine neue Roadmap entsteht weiterhin nur nach gesondertem Auftrag.
 > - **Pausiert:** P2.4 (Fortschrittssystem), P2.5 (Spielstandssystem) und die Phasen 3–7. Sie werden erst nach einem gesonderten Auftrag neu bewertet.
 > - **Keine neue Roadmap:** Eine neue Entwicklungsreihenfolge wird erst nach fachlicher Ausarbeitung und technischer Bestandsaufnahme beauftragt. Festgelegt ist lediglich, dass zunächst nur Zahlenheim (Welt 1) entwickelt und praktisch erprobt wird (N33).
+> - **Spielwelt Zahlenheim (D28, 09.12.2026):** Die Spielweltkonzeption Z01–Z67 ist dokumentiert (`WORLD_ZAHLENHEIM.md`), aber nicht implementiert. Sie ist **keine** Roadmap und legt keine Entwicklungsreihenfolge fest; die Roadmap bleibt pausiert.
 
 ## Historische Roadmap (Stand bis 07.12.2026)
 Keine Zeitplanung; Reihenfolge bestätigt, konkrete Gates vorgeschlagen.

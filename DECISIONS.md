@@ -545,9 +545,9 @@ Der historische Querverweis in DECISIONS.md (T146–T150 / T155) ist präzisiert
 | N14 | Sterne | Drei Sterne je Lehrkraft, je einer pro gemeisterter Schwierigkeitsstufe. | G | |
 | N15 | Besondere Orte | Teils durch bloßes Auffinden entdeckt, teils durch mathematische Herausforderungen zugänglich. | G | |
 | N16 | Entdeckerkarte | Teil des Abenteuerbuchs; Straßen und Gebäude von Anfang an sichtbar; entdeckte Lehrkräfte und besondere Orte eingetragen, unentdeckte Standorte verborgen; eigene Karte je Welt. | G | |
-| N17 | Innenräume | Nur ausgewählte Gebäude betretbar, übrige als Kulisse; Innenräume können Lehrkräfte, Missionen und Geheimnisse enthalten. | G | |
+| N17 | Innenräume | Nur ausgewählte Gebäude betretbar, übrige als Kulisse; Innenräume können Lehrkräfte, Missionen und Geheimnisse enthalten. | G | *für die erste Ausbaustufe von Zahlenheim zurückgestellt durch D28/Z34 (K-S)* |
 | N18 | Fahrzeuge | Fortbewegungsmittel und Bestandteil bestimmter Missionen; kein Handel, keine Garage, kein Sammelsystem. | G | |
-| N19 | Lebendigkeit | Reduzierte, lebendige Welt: selbstständiger Verkehr, funktionierende Ampeln, einzelne einfache Fußgänger, Umgebungsgeräusche; Dialoge hauptsächlich mit Lehrkräften; keine komplexen Tagesabläufe, Wetter, Zufallsereignisse oder Tag-Nacht-Wechsel. | G | ersetzt D03 teilweise |
+| N19 | Lebendigkeit | Reduzierte, lebendige Welt: selbstständiger Verkehr, funktionierende Ampeln, einzelne einfache Fußgänger, Umgebungsgeräusche; Dialoge hauptsächlich mit Lehrkräften; keine komplexen Tagesabläufe, Wetter, Zufallsereignisse oder Tag-Nacht-Wechsel. | G | ersetzt D03 teilweise · *für Zahlenheim präzisiert durch D28/Z15–Z29, Z58, Z59* |
 | N20 | Auftraggeber | Ausschließlich Lehrkräfte. Auftragsterminals entfallen aus dem Zielkonzept; vorhandener Terminalcode wird im Rahmen der Dokumentationsänderung nicht verändert. | G | ersetzt D03, D24 (5) teilweise |
 | N21 | Spielstand | Ausschließlich über kopierbaren Spielstandscode; kein automatisches dauerhaftes Speichern im Browser als reguläres Spielstandssystem; keine Konten, keine serverseitige Speicherung. | G | ersetzt D10 |
 | N22 | Weltenwechsel | Über das Hauptmenü; alle vier Welten grundsätzlich frei zugänglich; Fortschritt bleibt erhalten; ein gemeinsames Abenteuerbuch für alle Welten. | G | |
@@ -569,9 +569,9 @@ Der historische Querverweis in DECISIONS.md (T146–T150 / T155) ist präzisiert
 |---|---|---|---|---|
 | N31 | Spezialmissionen | Jede Lehrkraft bietet zusätzlich eine individuelle, einmalig erfolgreich abzuschließende Spezialmission. | G | |
 | N32 | Missionstypen | Fünf wiederverwendbare Mechaniken: Mathematik-, Liefer-, Such-, Erkundungs-, Rätselauftrag; alle mit Mathematik; Spezialmissionen durch Geschichten, Schauplätze und Kombinationen; keine aufwendigen Minispiele. | G | ersetzt D05 teilweise; präzisiert durch D26 (B01) |
-| N33 | Spielumfang | Richtwerte Lehrkräfte/Orte/Sterne: Welt 1 8/5/24, Welt 2 12/8/36, Welt 3 16/12/48, Welt 4 20/15/60, gesamt 56/40/168; 56 Spezialmissionen; endgültige Lehrkräftezahl aus der Themenzuordnung. Zunächst nur Welt 1 entwickeln und erproben, danach Übertragung. | G | vorläufig (Richtwerte); ersetzt D16 teilweise |
+| N33 | Spielumfang | Richtwerte Lehrkräfte/Orte/Sterne: Welt 1 8/5/24, Welt 2 12/8/36, Welt 3 16/12/48, Welt 4 20/15/60, gesamt 56/40/168; 56 Spezialmissionen; endgültige Lehrkräftezahl aus der Themenzuordnung. Zunächst nur Welt 1 entwickeln und erproben, danach Übertragung. | G | vorläufig (Richtwerte); ersetzt D16 teilweise · *Richtwert „Besondere Orte“ Welt 1: Verhältnis zu Z36 offen (D28, K-Q)* |
 | N34 | Persönlichkeiten | Charakteristische Eigenart, passender Aufenthaltsort, individueller Humor; keine komplexen Hintergrundgeschichten oder Beziehungen. | G | |
-| N35 | Weltgrenzen | Natürliche Hindernisse und gesperrte Verkehrswege; keine unsichtbaren Wände, keine endlose Karte. | G | |
+| N35 | Weltgrenzen | Natürliche Hindernisse und gesperrte Verkehrswege; keine unsichtbaren Wände, keine endlose Karte. | G | *präzisiert durch D28/Z11* |
 | N36 | Entdeckungshinweise | Unentdeckte Lehrkräfte als anonymer Eintrag mit rätselhaftem Hinweis; Name, Aussehen, genauer Standort verborgen. | G | |
 | N37 | Aufgabenstruktur | Stufe 1 einzelne grundlegende Aufgabentypen; Stufe 2 gemischte Typen im Spezialgebiet; Stufe 3 Kombination mehrerer Verfahren; Aufgaben bei jeder Wiederholung neu generiert. | G | Begriff redaktionell präzisiert durch D26 („Schwierigkeitsstufe“ vs. „Generatorniveau“); Zuordnungsregel offen (K-J) |
 | N38 | Spezialmissionsfreischaltung | Nach dem ersten Stern der jeweiligen Lehrkraft. | G | |
@@ -585,23 +585,23 @@ Der historische Querverweis in DECISIONS.md (T146–T150 / T155) ist präzisiert
 |---|---|---|---|---|
 | N43 | Lehrkräfte Welt 1 | Herr Ziffer (natürliche und ganze Zahlen, Grundrechenarten, Teilbarkeit; Lagerhalle), Frau Bruchmann (Bruchrechnung; Pizzeria), Herr Komma (Dezimalzahlen, Prozentrechnung; Supermarkt), Frau Maß (Größen, Einheiten, Maßstab; Autowerkstatt), Herr Winkel (geometrische Grundbegriffe, Winkel, Symmetrie, Koordinaten; Stadtpark), Frau Kubik (Flächeninhalt, Umfang, Volumen; Baustelle), Herr Unbekannt (Terme und Gleichungen; Geheimlabor), Frau Zufall (Daten, Diagramme, kombinatorische Aufgaben; Spielhalle). Namen und Charakterkonzepte beschlossen. | G | fachlich zu prüfen (Themenzuordnung, keine bestätigte Lehrplanabdeckung) |
 | N44 | Persönlichkeiten Welt 1 | Ziffer zählt alles; Bruchmann akzeptiert nur exakt geschnittene Pizzastücke; Komma vergleicht Preise und Angebote; Maß vermisst alles vor Benutzung; Winkel erträgt nichts Schiefes; Kubik nutzt jeden Raum optimal; Unbekannt spricht in Rätseln, besitzt ein geheimnisvolles Labor; Zufall entscheidet mit einem Würfel. | G | |
-| N45 | Spezialmissionen Welt 1 | Inventurchaos (Ziffer), Die perfekte Pizza (Bruchmann), Schnäppchenjagd (Komma), Die falsche Lieferung (Maß), Alles krumm! (Winkel), Platzprobleme (Kubik), Das Geheimlabor (Unbekannt), Der verschwundene Würfel (Zufall); Handlungen siehe GDD.md 14.3; mathematische und technische Ausarbeitung später. | G | |
-| N46 | Besondere Orte Welt 1 | Versteckter Hinterhof, Geheimer Aussichtspunkt, Verlassene Werkstatt (durch Auffinden); Unterirdischer Raum, Geheimes Forschungslabor (durch mathematisches Rätsel); unabhängig von Spezialmissionen entdeckbar; gleichartige Schauplätze später eindeutig abgrenzen. | G | |
+| N45 | Spezialmissionen Welt 1 | Inventurchaos (Ziffer), Die perfekte Pizza (Bruchmann), Schnäppchenjagd (Komma), Die falsche Lieferung (Maß), Alles krumm! (Winkel), Platzprobleme (Kubik), Das Geheimlabor (Unbekannt), Der verschwundene Würfel (Zufall); Handlungen siehe GDD.md 14.3; mathematische und technische Ausarbeitung später. | G | *Schauplätze auf die Standorte nach Z08 abzustimmen (D28, K-R)* |
+| N46 | Besondere Orte Welt 1 | Versteckter Hinterhof, Geheimer Aussichtspunkt, Verlassene Werkstatt (durch Auffinden); Unterirdischer Raum, Geheimes Forschungslabor (durch mathematisches Rätsel); unabhängig von Spezialmissionen entdeckbar; gleichartige Schauplätze später eindeutig abgrenzen. | G | *Verhältnis zu Z36 und Z34 offen (D28, K-Q, K-S)* |
 | N47 | Städtenamen | Zahlenheim (5+6), Termstadt (5–7), Achsenburg (5–8), Wurzelburg (5–9). | G | ersetzt D02 (Städte) |
-| N48 | Stadtaufbau Zahlenheim | Zentrum: Pizzeria, Supermarkt; Gewerbegebiet: Lagerhalle, Autowerkstatt, Baustelle; Freizeitbereich: Stadtpark, Spielhalle; Stadtrand: Geheimlabor, versteckte Schauplätze; kompakt, ohne unnötig lange Wege. | G | |
-| N49 | Straßenlayout | Überwiegend rechtwinkliges Netz, regelmäßige Blöcke, Sackgassen, Hinterhöfe, schmale Fußwege, versteckte Abkürzungen. | G | |
+| N48 | Stadtaufbau Zahlenheim | Zentrum: Pizzeria, Supermarkt; Gewerbegebiet: Lagerhalle, Autowerkstatt, Baustelle; Freizeitbereich: Stadtpark, Spielhalle; Stadtrand: Geheimlabor, versteckte Schauplätze; kompakt, ohne unnötig lange Wege. | G | *ersetzt durch D28/Z02, Z05–Z07 (Stadtbereiche, Anordnung, Gebäude); Standorte der Lehrkräfte nach Z08* |
+| N49 | Straßenlayout | Überwiegend rechtwinkliges Netz, regelmäßige Blöcke, Sackgassen, Hinterhöfe, schmale Fußwege, versteckte Abkürzungen. | G | *für Zahlenheim teilweise ersetzt durch D28/Z04 (hybrides Straßennetz); Fußwege und versteckte Abkürzungen bestätigt (Z35)* |
 
 ### Ergänzende Entscheidungen zur Spielwelt (delegiert)
 | ID | Thema | Entscheidung | Herkunft | Kennzeichen |
 |---|---|---|---|---|
-| N50 | Gebäudezugang | Bewusstes Betreten über Aktionstaste; separate Innenräume. | B | |
-| N51 | Gebäudeausgang | Rückkehr zum ursprünglichen Eingang. | B | |
-| N52 | Startpunkt | Zentraler, gut erreichbarer Platz in jeder Stadt. | B | |
-| N53 | Fahrzeugtypen | Wenige wiederverwendbare Typen mit unterschiedlichen Fahreigenschaften. | B | |
-| N54 | Fahrzeugzugang | Frei verfügbare, geparkte Fahrzeuge; keine Entwendung. | B | |
+| N50 | Gebäudezugang | Bewusstes Betreten über Aktionstaste; separate Innenräume. | B | *für die erste Ausbaustufe von Zahlenheim zurückgestellt durch D28/Z34* |
+| N51 | Gebäudeausgang | Rückkehr zum ursprünglichen Eingang. | B | *für die erste Ausbaustufe von Zahlenheim zurückgestellt durch D28/Z34* |
+| N52 | Startpunkt | Zentraler, gut erreichbarer Platz in jeder Stadt. | B | *präzisiert durch D28/Z10 (Marktplatz)* |
+| N53 | Fahrzeugtypen | Wenige wiederverwendbare Typen mit unterschiedlichen Fahreigenschaften. | B | *präzisiert durch D28/Z12 (vier Typen)* |
+| N54 | Fahrzeugzugang | Frei verfügbare, geparkte Fahrzeuge; keine Entwendung. | B | *präzisiert durch D28/Z13, Z14* |
 | N55 | Fahrzeugschäden | Keine Schäden, kein Treibstoff, keine Reparaturen. | B | |
 | N56 | Kollisionen | Gewaltfrei, ohne Verletzungen oder Bestrafungen. | B | |
-| N57 | Kamera | Bestehende Top-down-Perspektive mit automatischer Verfolgung. | B | |
+| N57 | Kamera | Bestehende Top-down-Perspektive mit automatischer Verfolgung. | B | *bestätigt durch D28/Z51, Z52* |
 | N58 | Schnellreise | Keine Schnellreise innerhalb einer Stadt. | B | |
 
 ### Ergänzende Missionsentscheidungen (delegiert)
@@ -653,18 +653,18 @@ Der historische Querverweis in DECISIONS.md (T146–T150 / T155) ist präzisiert
 | N88 | Spielende | Deutlicher Hinweis auf Sicherung des Spielstandscodes. | B | |
 | N89 | Datenschutz | Keine Anmeldung, Spielernamen, personenbezogenen Daten, Online-Ranglisten, serverseitige Speicherung. | B | |
 | N90 | Mehrspielermodus | Ausschließlich Einzelspieler. | B | |
-| N91 | Einstellungen | Musik und Geräusche getrennt schaltbar. | B | ersetzt D13 teilweise |
+| N91 | Einstellungen | Musik und Geräusche getrennt schaltbar. | B | ersetzt D13 teilweise · *präzisiert durch D28/Z65; dauerhafte Speicherung offen (K-E)* |
 | N92 | Bedienung | iPad im Querformat primär, Desktop weiterhin unterstützt. | B | |
 
 ### Gestalterische Leitlinien (delegiert)
 | ID | Thema | Entscheidung | Herkunft | Kennzeichen |
 |---|---|---|---|---|
-| N93 | Grafikstil | Einheitliche Retro-Pixelgrafik in Anlehnung an GTA 2; eigenständige oder rechtmäßig lizenzierte Ressourcen. | B | ersetzt D12 teilweise |
+| N93 | Grafikstil | Einheitliche Retro-Pixelgrafik in Anlehnung an GTA 2; eigenständige oder rechtmäßig lizenzierte Ressourcen. | B | ersetzt D12 teilweise · *präzisiert durch D28/Z50, Z53 (GTA 1 und GTA 2 nur als Inspiration)* |
 | N94 | Grafikressourcen | Wiederverwendbare Gebäude-, Straßen-, Fahrzeug- und Figurenbausteine. | B | |
-| N95 | Musik | Dezente instrumentale Hintergrundmusik, abschaltbar. | B | ersetzt D13 („keine Musik“) |
-| N96 | Geräusche | Fahrzeuge, Schritte, Interaktionen, kurze Erfolgssignale. | B | |
+| N95 | Musik | Dezente instrumentale Hintergrundmusik, abschaltbar. | B | ersetzt D13 („keine Musik“) · *präzisiert durch D28/Z64* |
+| N96 | Geräusche | Fahrzeuge, Schritte, Interaktionen, kurze Erfolgssignale. | B | *präzisiert durch D28/Z60–Z63* |
 | N97 | Humor | Skurrile Charaktere und Situationen statt kindlicher Gestaltung. | B | |
-| N98 | Animationen | Wenige funktionale Animationen, keine aufwendigen Zwischensequenzen. | B | |
+| N98 | Animationen | Wenige funktionale Animationen, keine aufwendigen Zwischensequenzen. | B | *für Zahlenheim ergänzt durch D28/Z56 (kleine Animationen)* |
 | N99 | Spielsprache | Ausschließlich Hochdeutsch. | B | |
 | N100 | Entwicklungsprinzip | Spielspaß und mathematischer Mehrwert vor Funktionsumfang; einfache, robuste, realistische Umsetzung. | B | |
 
@@ -754,9 +754,171 @@ Ergänzt bzw. erweitert am 09.12.2026; **nicht entschieden**. K-A bis K-E aus D2
 | K-E | Umgang mit nicht gesichertem Fortschritt: Bedeutung von „Spielende“ (N88), da eine Web-App meist ohne Ereignis endet; Neuladen der Seite; Verwerfen eines Hintergrund-Tabs durch iPadOS/Safari; Erhalt der Einstellungen (N91), die kein Fortschritt im Sinne von N86 sind. N21 schließt Browserspeicherung nur „als reguläres Spielstandssystem“ aus. | N21, N84, N86, N87, N88, N91, N92 | vor der technischen Zielarchitektur, spätestens vor der ersten Erprobung mit Schülerinnen und Schülern | Größtes praktisches Risiko auf Schüler-iPads: unbemerkter Verlust von Sternen und Abzeichen. |
 | K-F | Darstellung der noch nicht entwickelten Welten 2–4 in der Weltenauswahl, solange nur Zahlenheim entwickelt und erprobt wird (Befund B21). | N22, N33, N85 | vor der ersten Erprobungsversion | Hauptmenü und Erwartung der Spielerinnen und Spieler. |
 | K-G | Datenschutzbewertung für den Schuleinsatz nach kirchlichem Datenschutzrecht (KDG): Hosting über GitHub Pages (Protokollierung von IP-Adressen durch den Anbieter), Hinweise für Schulen, empfohlene Ablage des Spielstandscodes. Der Code selbst enthält keine personenbezogenen Daten (N89). Das frühere Gate „Datenschutz“ der historischen Roadmap-Phase 7 ist pausiert (Befund B22). | N21, N89; AGENTS.md „Grenzen“ | vor der ersten Erprobung mit Schülerinnen und Schülern | Einsatzfähigkeit an Schulen. |
-| K-H | Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften; N56 schließt Verletzungen aus, eine konkrete Regel fehlt (Befund B23). | N01, N19, N56 | bei der Gestaltung der Spielwelt Zahlenheim | Gewaltfreiheit in der Wahrnehmung; Verkehrs- und Fußgängerlogik. |
+| K-H | Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften; N56 schließt Verletzungen aus, eine konkrete Regel fehlt (Befund B23). | N01, N19, N56 | bei der Gestaltung der Spielwelt Zahlenheim | Gewaltfreiheit in der Wahrnehmung; Verkehrs- und Fußgängerlogik. *Teilweise präzisiert durch D28 (Z18, Z20: automatische Fahrzeuge halten vor Fußgängern; Kollisionen führen zum Abbremsen oder Anhalten); für das von der Spielfigur gesteuerte Fahrzeug gegenüber Fußgängern und Lehrkräften weiterhin offen.* |
 | K-I | Abenteuerbucheinträge wiederkehrender Lehrkräfte: ein Eintrag je Charakter oder je Begegnung; Entdeckung je Welt oder weltübergreifend (Befund B24). | N36, N39, N76, N77 | vor der Ausarbeitung von Welt 2 | Datenmodell des Abenteuerbuchs; für Zahlenheim ohne Wirkung. |
 | K-J | Zuordnung von Schwierigkeitsstufen (N37) zu Generatorfamilien und Generatorniveaus je Lehrkraft; insbesondere, wie Stufe 3 („Kombination mehrerer Verfahren“) erzeugt wird (Befund B07). | N12, N37, N72, N-XP; offene Grundwissenszuordnung | früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, und zwar bevor die davon abhängige Auswahl der Aufgabenfamilien und die konkrete Ausarbeitung der Schwierigkeitsstufen abgeschlossen werden; dem Game Director zur Bestätigung vorzulegen. Die Zuordnungsregel selbst bleibt offen. | Wiederverwendung der 25 Generatorfamilien. |
 | K-K | Geltung der gestalterischen Detailvorgaben aus DESIGN_SYSTEM.md für das Zielkonzept, insbesondere „keine negativen Fehlersounds“, „Umgebung während Aufgaben still“, Pixelmaße und Palette (Befund B10). | N93–N98 | bei der gestalterischen Ausarbeitung von Zahlenheim | Grafik- und Audiovorgaben. |
 
 Weiterhin offen bleiben die 13 „Offenen Punkte der Neuausrichtung“ (oben). Hinweis zu Punkt 1/2: Die implementierten Familien zur direkten Proportionalität (M06-PROP-01/02, RS-M6-LB6) sind in N43 keiner Lehrkraft ausdrücklich zugeordnet; das ist im Rahmen der Grundwissenszuordnung zu klären.
+
+## Spielwelt Zahlenheim (09.12.2026, Game Director)
+**Reine Dokumentationsänderung.** Keine Änderung an Anwendungscode, Kartendaten, Tests, CI/CD oder Abhängigkeiten; keine Assets; kein Versionssprung (0.9.0-prototype unverändert); keine neue Roadmap, die Roadmap bleibt pausiert (D25). Ausgangsstand: `main` @ `751052c` (Merge von PR #22). Parallel läuft die fachliche Konsolidierung E-01 bis E-10 (PR #23, Entscheidungseintrag D27, offene Punkte K-L bis K-P); sie ist zum Zeitpunkt dieses Eintrags nicht gemergt. Dieser Eintrag verwendet deshalb **D28** und für neue offene Punkte **K-Q bis K-S**, um Nummernkollisionen zu vermeiden.
+
+| ID | Entscheidung | Begründung | Dateien |
+|---|---|---|---|
+| D28 | **Spielweltkonzeption Zahlenheim:** Der Game Director hat 67 Designentscheidungen zur Spielwelt Zahlenheim für verbindlich erklärt (Z01–Z67 unten). Z01–Z14 hat er einzeln bestätigt; Z15–Z67 hat sein konzeptioneller Berater im Rahmen einer ausdrücklich delegierten Entscheidung festgelegt. Die zusammenhängende Spielweltbeschreibung steht in `WORLD_ZAHLENHEIM.md` (Teildokument des `GDD.md` für die Spielweltgestaltung von Welt 1). Fachliche Spezialgebiete der Lehrkräfte, Kompetenzmatrix, Notation, K-J und O13 sind nicht Gegenstand von D28. **Keine der Entscheidungen ist implementiert**; der Abgleich mit dem Prototyp steht in `WORLD_ZAHLENHEIM.md`, Abschnitt 17. | Auftrag des Game Directors vom 09.12.2026 („Spielweltkonzeption Zahlenheim“). | DECISIONS.md, WORLD_ZAHLENHEIM.md (neu), GDD.md, DESIGN_SYSTEM.md, ARCHITECTURE.md, README.md, ROADMAP.md, TASKS.md, CHANGELOG.md |
+
+### Nummernraum und Kennzeichnung
+- Präfix **Z** (Zahlenheim); Z01–Z67 entsprechen der Nummerierung des Auftrags. Der Präfix vermeidet Kollisionen mit D01–D28, T01–T163, O01–O17, N01–N100, B01–B24, E-01–E-10, K-A ff. und den Reviewkorrekturen K01 ff.
+- **Herkunft:** **G** = vom Game Director einzeln bestätigt (Z01–Z14); **B** = im Rahmen einer ausdrücklich delegierten Entscheidung durch den konzeptionellen Berater festgelegt (Z15–Z67). Alle 67 Entscheidungen sind nach Angabe des Game Directors verbindlich; eine erneute Einzelbestätigung ist nicht vorgesehen.
+- **Kennzeichen:** ohne Kennzeichen = verbindliche Festlegung; **Richtwert** = vorläufiger Gestaltungsrichtwert, keine technische Grenze; **Beispiele illustrativ** = die im Auftrag genannten Beispiele legen keinen Inhalt fest; **Details offen** = technische oder gestalterische Einzelheiten werden später festgelegt.
+- Der Wortlaut ist sinngemäß verdichtet; die ausführliche Fassung mit Erläuterungen steht in `WORLD_ZAHLENHEIM.md`.
+
+### Stadt und Struktur (Z01–Z14)
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z01 | Stadtcharakter | Gewachsene bayerische Kleinstadt mit historischem Stadtkern, neueren Wohngebieten, kleinem Gewerbegebiet und grünem Ortsrand; fiktiv, kein maßstabsgetreuer Nachbau eines realen Orts. | G | | N05, N06 |
+| Z02 | Stadtbereiche | Fünf klar erkennbare Stadtbereiche: Altstadt und Marktplatz; Schul- und Wohnviertel; Gewerbegebiet; Freizeit- und Sportbereich; grüner Ortsrand. | G | | ersetzt N48 |
+| Z03 | Größe | Kleinste der vier Spielwelten; etwa 60 Gebäude, etwa 20 Straßen, Durchquerung zu Fuß in etwa drei bis vier Minuten, fünf erkennbare Stadtbereiche. Kartengröße, Weltkoordinaten, Maßstab und Geschwindigkeiten werden später anhand der Engine abgestimmt. | G | **Richtwert** (keine technischen Grenzwerte); Details offen | N09, N33 |
+| Z04 | Straßennetz | Hybrid: gut befahrbare umlaufende Hauptverbindung zwischen den Stadtbereichen; engere, verwinkelte Gassen im historischen Stadtkern; regelmäßigere Straßen im Wohn- und Gewerbegebiet; zusätzliche Fußwege und Abkürzungen; geeignet für eine spätere einfache Umsetzung des automatischen Verkehrs. | G | | ersetzt N49 teilweise |
+| Z05 | Historischer Stadtkern | Altstadt und Marktplatz liegen zentral und bilden das Herz der Stadt; der Marktplatz ist ein wichtiger Orientierungspunkt. | G | | N52 |
+| Z06 | Räumliche Anordnung | Zentrum: Altstadt und Marktplatz; Nordwesten: Schul- und Wohnviertel; Nordosten: Gewerbegebiet; Südwesten: Freizeit- und Sportbereich; Südosten: grüner Ortsrand. Genaue Straßenführung und Gebäudepositionen beim späteren Kartenentwurf. | G | grobe Anordnung verbindlich; Details offen | ersetzt N48 |
+| Z07 | Besondere Gebäude | Altstadt: Rathaus, Marktplatz mit Brunnen, Kirche, Bäckerei, Eisdiele. Schul- und Wohnviertel: Schule, Stadtbibliothek, Wohnhäuser, Spielplatz. Gewerbegebiet: Supermarkt, Baumarkt, Tankstelle, Autowerkstatt. Freizeit- und Sportbereich: Fußballplatz, Vereinsheim, Freibad, Sporthalle. Grüner Ortsrand: Bauernhof, Weiher, kleines Waldstück, Feld- und Wanderwege, Aussichtshügel. Weitere gewöhnliche Gebäude für Atmosphäre; nicht jedes Gebäude braucht eine Spielfunktion; kein Anspruch auf betretbare Innenräume. | G | | ersetzt N48; N17 |
+| Z08 | Standorte der Lehrkräfte | Herr Ziffer: Schule (Schul- und Wohnviertel); Frau Bruchmann: Bäckerei (Altstadt); Herr Komma: Supermarkt (Gewerbegebiet); Frau Maß: Baumarkt (Gewerbegebiet); Herr Winkel: Marktplatz (Altstadt); Frau Kubik: Autowerkstatt (Gewerbegebiet); Herr Unbekannt: Stadtbibliothek (Schul- und Wohnviertel); Frau Zufall: Vereinsheim (Freizeit- und Sportbereich). Spezialgebiete unverändert aus der fachlichen Konsolidierung (E-08). Der grüne Ortsrand erhält zunächst keinen regulären Lehrkraftstandort und eignet sich für versteckte Entdeckungen. | G | | ersetzt die Aufenthaltsorte in N43 und N48; N44, N45 siehe K-R |
+| Z09 | Aufenthaltsverhalten | Lehrkräfte stehen an festen Standorten im Freien; direkte Ansprache ohne Betreten eines Gebäudes; kleine Idle-Animationen; keine wechselnden Aufenthaltsorte oder komplexen Tagesabläufe; zuverlässig auffindbar. | G | | N10, N17, N19, N34 |
+| Z10 | Startpunkt | Beim erstmaligen Betreten startet die Spielfigur auf dem Marktplatz; freie Erkundung; kein eigenes Wohnhaus, keine verpflichtende Einführungsmission. Spätere Spielstände und Rückkehrpositionen sind nicht festgelegt. | G | | präzisiert N52; N29; K-A, K-E |
+| Z11 | Kartengrenzen | Natürliche Grenzen (Wald, Gewässer, dichte Vegetation, unpassierbares Gelände) und glaubwürdige Straßensperren an Ausfallstraßen; keine sichtbar künstlichen Kartenränder. Spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts. | G | | präzisiert N35; N22, K-A |
+| Z12 | Fahrzeugtypen | Vier steuerbare Typen: Kleinwagen, Sportwagen, Transporter, Traktor; gemeinsame Fahrzeuglogik, unterschiedliche Parameter für Geschwindigkeit, Beschleunigung und Wendigkeit. Fahrräder und Busse sind keine verpflichtenden steuerbaren Typen. | G | Parameter offen | präzisiert N53 |
+| Z13 | Fahrzeugzugang | Ausschließlich abgestellte Fahrzeuge (Parkplätze, Straßenränder, vor Gebäuden) nutzbar; fahrende Fahrzeuge nicht übernehmbar; keine gewaltsame Übernahme, kein Fahrzeugbesitz, keine Garage. | G | | präzisiert N54; N18 |
+| Z14 | Rückkehr abgestellter Fahrzeuge | Nach dem Aussteigen bleibt das Fahrzeug zunächst stehen; später kann es unbemerkt an seinen ursprünglichen Standort zurückkehren: nicht im sichtbaren Kartenausschnitt, kein Zurücksetzen eines benutzten Fahrzeugs, kein sichtbares Verschwinden oder Erscheinen, laufende Missionen berücksichtigt. | G | Rücksetzlogik offen (technische Konzeption) | N54, N87 |
+
+### Straßenverkehr (Z15–Z22)
+Die Verkehrssimulation dient Atmosphäre und Spielgefühl. Nicht vorgesehen: vollständige Straßenverkehrssimulation, komplexe Überholmanöver, vollständige Umsetzung realer Verkehrsregeln, Fahrzeugschäden oder Verletzungen. Anzahl gleichzeitig aktiver Fahrzeuge, Fahrspuren, Routenmodelle, Kollisionsregeln und Ampelphasen werden erst in der technischen Konzeption festgelegt.
+
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z15 | Verkehr | Dynamischer automatischer Straßenverkehr mit unterschiedlichen Fahrtrouten. | B | Details offen | N19 |
+| Z16 | Ampeln | Funktionierende Ampeln an wichtigen Kreuzungen. | B | Details offen | N19 |
+| Z17 | Vorfahrt | Vereinfachte Vorfahrtsregeln und gegenseitige Rücksichtnahme. | B | Details offen | |
+| Z18 | Anhalten | Automatische Fahrzeuge halten vor Hindernissen und Fußgängern. | B | | N56, K-H |
+| Z19 | Verkehrsdichte | Unterschiedliche Verkehrsdichte je Stadtviertel. | B | Details offen | |
+| Z20 | Kollisionen | Kollisionen führen zum Abbremsen oder Anhalten, ohne Fahrzeugschäden. | B | Kollisionsregeln offen | N55, N56, K-H |
+| Z21 | Ausschlüsse | Keine Polizei, Verfolgungsjagden, Strafen oder Tankmechanik. | B | | N01, N55 |
+| Z22 | Parkplätze | Parkplätze und abgestellte Fahrzeuge an sinnvollen Standorten. | B | | N54, Z13 |
+
+### Fußgänger (Z23–Z29)
+Fußgänger beleben die Welt auch außerhalb aktiver Missionen. Sie sind keine regulären mathematischen Auftraggeber; die Regelungen zu Lehrkräften als Auftraggeber (N20, D26/B01) bleiben unverändert. Keine komplexe Lebenssimulation, keine Verletzungen, keine Gewaltmechaniken.
+
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z23 | Fußgänger | Selbstständig umherlaufende Fußgänger. | B | | präzisiert N19 |
+| Z24 | Erscheinungsbild | Unterschiedliche Kleidung und Erscheinungsbilder. | B | | N94 |
+| Z25 | Laufwege | Vorgegebene, variierende Laufwege. | B | Details offen | |
+| Z26 | Dialoge | Kurze individuelle, teilweise humorvolle Dialoge. | B | | N19, N65, N97 |
+| Z27 | Hinweise | Manche Fußgänger geben Hinweise auf besondere Orte. | B | | N15, Z39 |
+| Z28 | Ausschluss | Keine komplizierten Tagesabläufe oder personenbezogenen Verhaltenssimulationen. | B | | N19 |
+| Z29 | Dichte | Unterschiedliche Fußgängerdichte je Stadtviertel. | B | Details offen | |
+
+### Stadtgestaltung (Z30–Z35)
+Visuelle Leitbilder (gestalterische Vorgaben; Grafikdateien und Assets folgen später): **Altstadt** Ziegeldächer, gepflasterte Gassen, Brunnen, Kirche, Rathaus, kleinere Geschäfte; **Schul- und Wohnviertel** Schule, Bibliothek, Einfamilienhäuser, Gärten, Spielplatz; **Gewerbegebiet** größere Gebäude, breite Straßen, Parkplätze, Supermarkt, Baumarkt, Werkstatt; **Freizeit- und Sportbereich** Fußballplatz, Vereinsheim, Freibad, Sporthalle, Grünflächen; **grüner Ortsrand** Bauernhof, Wiesen, Weiher, Waldstück, Aussichtshügel, Feldwege.
+
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z30 | Viertelidentität | Jedes Stadtviertel besitzt eine erkennbare visuelle Identität. | B | | N09 |
+| Z31 | Beschriftungen | Straßennamen und ausgewählte Gebäudebeschriftungen. | B | Namen und Auswahl offen; fiktiv nach N05 | N05 |
+| Z32 | Besondere Gebäude | Besondere Gebäude erhalten individuelle Grafiken. | B | | N94 |
+| Z33 | Gewöhnliche Gebäude | Gewöhnliche Gebäude verwenden wiederverwendbare grafische Bausteine. | B | | N94 |
+| Z34 | Innenräume | Keine betretbaren Innenräume in der ersten Ausbaustufe. | B | Abgrenzung „erste Ausbaustufe“ offen (K-S) | stellt N17, N50, N51 für Zahlenheim zurück |
+| Z35 | Fußwege | Fußwege und versteckte Abkürzungen zwischen den Vierteln. | B | | N49 |
+
+### Entdeckungen (Z36–Z42)
+Mögliche Entdeckungen (**Beispiele illustrativ**, keine Festlegung konkreter Orte): Aussichtspunkte, versteckte Gärten, historische Bauwerke, mathematische Besonderheiten, ungewöhnliche Orte. Tatsächliche Entdeckungsorte und ihre Positionen werden beim späteren Kartenentwurf ausgearbeitet. Bestehende Entscheidungen zu Abenteuerbuch und Fortschritt bleiben gültig.
+
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z36 | Anzahl | Etwa zwölf besondere Entdeckungsorte. | B | **Richtwert** (vorläufig); Verhältnis zu N46/N33 offen (K-Q) | N15, N33, N46 |
+| Z37 | Verteilung | Verteilung über alle fünf Stadtbereiche. | B | | Z02 |
+| Z38 | Lage | Einige Entdeckungen abseits der Hauptstraßen. | B | | N05 |
+| Z39 | Hinweise | Hinweise durch Fußgängerdialoge. | B | | Z27, N36 |
+| Z40 | Dokumentation | Dokumentation der Entdeckungen im Abenteuerbuch. | B | | N03, N79, N80 |
+| Z41 | Freiheit | Keine verpflichtende Reihenfolge und kein Zeitdruck. | B | | N02, N71 |
+| Z42 | Feste Orte | Keine zufällig wechselnden Entdeckungsorte. | B | | N19 |
+
+### Spezialmissionen (Z43–Z49)
+Bestehende Regelungen aus D25 und D26 bleiben erhalten: Wiederholbare reguläre Mathematikmissionen bestehen aus mathematischen Aufgabenserien bei Lehrkräften; Liefer-, Such-, Erkundungs- und Rätselaufträge sind Spezialmissionen vorbehalten und dürfen kombiniert werden; Lehrkräfte bleiben die regulären Auftraggeber. **Beispiele illustrativ, nicht als Missionsinhalte freigegeben:** Zutaten für die Bäckerei berechnen und eine Lieferung abholen; geometrische Hinweise in der Altstadt auswerten; mathematisch relevante Informationen an unterschiedlichen Orten sammeln; mehrere Ergebnisse zu einem Zielhinweis verbinden. Konkrete Missionsabläufe, Freischaltungen, Belohnungen und Mechaniken bleiben Gegenstand von K-C.
+
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z43 | Orte | Spezialmissionen nutzen konkrete Orte der Spielwelt. | B | | N32, N45 |
+| Z44 | Mathematik | Mathematik ist für die Lösung des Auftrags erforderlich. | B | | N32 |
+| Z45 | Wege | Fahrten und Wege bleiben überschaubar. | B | | N48, N58 |
+| Z46 | Zeit | Keine Zeitlimits. | B | | N13, N71 |
+| Z47 | Fehler | Keine Strafen bei falschen Antworten. | B | | N13 |
+| Z48 | Kombination | Verschiedene Missionstypen dürfen kombiniert werden. | B | | D26/B01 |
+| Z49 | Geschichten | Individuelle, humorvolle Geschichten. | B | | N07, N32, N97 |
+
+### Grafischer Stil (Z50–Z59)
+GTA 1 und GTA 2 dienen ausschließlich als spielmechanische und atmosphärische Inspiration; keine Übernahme geschützter Grafiken, Karten, Fahrzeugdesigns, Logos oder Audioinhalte. Sprite-Größen, Tile-Größen, Farbpaletten, Renderingverfahren und Asset-Pipeline sind nicht festgelegt.
+
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z50 | Stil | Einheitlicher 2D-Retro-Pixel-Art-Stil. | B | Pixelmaße und Palette offen (K-K) | präzisiert N93 |
+| Z51 | Perspektive | Feste senkrechte Vogelperspektive. | B | | bestätigt N57 |
+| Z52 | Kamera | Keine isometrische oder frei drehbare Kamera. | B | | bestätigt N57 |
+| Z53 | Eigenständigkeit | Eigenständige Grafiken statt übernommener GTA-Grafiken. | B | | N93 |
+| Z54 | Erkennbarkeit | Gut erkennbare Fahrzeuge und Spielfiguren. | B | | |
+| Z55 | Farben | Farben unterscheiden Stadtviertel und wichtige Objekte. | B | Farbe nie einziges Signal (DESIGN_SYSTEM.md) | Z30 |
+| Z56 | Animationen | Kleine Animationen für Wasser, Vegetation, Figuren und Fahrzeuge. | B | | ergänzt N98 für Zahlenheim |
+| Z57 | Orientierung | Keine grafischen Effekte, die die Orientierung erschweren. | B | | |
+| Z58 | Beleuchtung | Konstante Tagesbeleuchtung. | B | | N19 |
+| Z59 | Tag und Wetter | Kein dynamischer Tag-Nacht-Wechsel oder Wetterwechsel in Zahlenheim. | B | | N19 (gilt weiterhin für alle Welten) |
+
+### Audio (Z60–Z67)
+Audio dient der Atmosphäre und darf nicht von mathematischen Aufgaben ablenken. Eigenständige oder entsprechend lizenzierte Audioinhalte. Technische Audioarchitektur, Musikstücke und Geräuschdateien bleiben offen. Z65 entscheidet nicht, ob Einstellungen dauerhaft im Browser gespeichert werden (K-E).
+
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen | Bezug |
+|---|---|---|---|---|---|
+| Z60 | Umgebung | Dezente Umgebungsgeräusche je Stadtviertel. | B | | präzisiert N96, N19 |
+| Z61 | Fahrzeuge | Motor- und Fahrgeräusche. | B | | N96 |
+| Z62 | Schritte | Schritte und einfache Interaktionsgeräusche. | B | | N96 |
+| Z63 | Natur | Naturgeräusche am Ortsrand. | B | | |
+| Z64 | Musik | Optionale instrumentale Hintergrundmusik mit Retro-Charakter. | B | | präzisiert N95 |
+| Z65 | Einstellungen | Musik und Geräusche separat einstellbar. | B | Bedienform offen; Speicherung offen (K-E) | präzisiert N91 |
+| Z66 | Aufgaben | Während Mathematikaufgaben wird die Spielwelt akustisch zurückgenommen. | B | Ausmaß offen (K-K) | K-K |
+| Z67 | Sprache | Keine Sprachausgabe in der ersten Ausbaustufe. | B | | N65 |
+
+### Vorrang und abgelöste Angaben
+Der historische Wortlaut der folgenden Einträge bleibt unverändert; D28 hat für Zahlenheim Vorrang. Bei N43 und N44 steht der Verweis nur hier, weil die Zeilen gleichzeitig von D27 (PR #23) überarbeitet werden.
+
+| Früherer Eintrag | Wirkung von D28 |
+|---|---|
+| N48 (Stadtaufbau Zahlenheim: Zentrum Pizzeria, Supermarkt; Gewerbegebiet Lagerhalle, Autowerkstatt, Baustelle; Freizeitbereich Stadtpark, Spielhalle; Stadtrand Geheimlabor) | **Ersetzt** durch Z02, Z05–Z07. Kompaktheit ohne unnötig lange Wege bleibt (Z45). |
+| N43 (Aufenthaltsorte der Lehrkräfte: Lagerhalle, Pizzeria, Supermarkt, Autowerkstatt, Stadtpark, Baustelle, Geheimlabor, Spielhalle) | **Aufenthaltsorte ersetzt** durch Z08. Namen, Charakterkonzepte und Spezialgebiete bleiben unverändert (Spezialgebiete nach D27/E-08). |
+| N49 (überwiegend rechtwinkliges Straßennetz) | **Für Zahlenheim teilweise ersetzt** durch Z04 (hybrides Netz). Fußwege und versteckte Abkürzungen bleiben (Z35); Sackgassen und Hinterhöfe sind weder bestätigt noch ausgeschlossen. |
+| N17, N50, N51 (betretbare Gebäude, Innenräume) | **Für die erste Ausbaustufe von Zahlenheim zurückgestellt** durch Z34; nicht aufgehoben (K-S). Lehrkräfte stehen im Freien (Z09). |
+| N19 (einzelne einfache Fußgänger, Dialoge hauptsächlich mit Lehrkräften) | **Präzisiert** durch Z15–Z29: Fußgänger mit Laufwegen, Dichte je Viertel und kurzen Dialogen; Lehrkräfte bleiben die einzigen regulären Auftraggeber. Ausschluss von Wetter, Tag-Nacht-Wechsel und komplexen Tagesabläufen bestätigt (Z28, Z58, Z59). |
+| N35, N52, N53, N54, N57 | **Präzisiert bzw. bestätigt** durch Z11, Z10, Z12, Z13/Z14, Z51/Z52. |
+| N91, N93, N95, N96, N98 | **Präzisiert** durch Z65, Z50/Z53, Z64, Z60–Z63, Z56. |
+| D12 (Hybridgrafik), D13 (keine Musik) | Bereits durch N93/N95 abgelöst; Z50 und Z64 bestätigen diese Ablösung. |
+| K-H (Kollisionen mit Fußgängern und Lehrkräften) | **Teilweise präzisiert** durch Z18 und Z20; für das von der Spielfigur gesteuerte Fahrzeug weiterhin offen. |
+| K-K (gestalterische Detailvorgaben aus DESIGN_SYSTEM.md) | **Teilweise präzisiert:** Stil (Z50), Perspektive (Z51, Z52), Animationen (Z56), Umgebungsgeräusche und Musik (Z60–Z64), getrennte Einstellungen (Z65) und Zurücknahme der Welt während Aufgaben (Z66). **Weiterhin offen:** Pixelmaße, Palette, „keine negativen Fehlersounds“ und ob „zurückgenommen“ (Z66) stumm oder leiser bedeutet. |
+
+Unverändert gültig und durch D28 nicht berührt: D25/D26 (Rolle der Missionstypen, Lehrkräfte als einzige reguläre Auftraggeber, Hilfen, Wertung), N22 (Weltenwechsel über das Hauptmenü), N33 als Richtwerttabelle (bis zur Klärung von K-Q), N44 (Eigenarten), N45 (Spezialmissionen; Schauplätze siehe K-R), N46 (besondere Orte; siehe K-Q, K-S), N55, N56, N58, N65, N87. Keine fachliche oder praktische Abnahme wird durch D28 abgeschlossen.
+
+### Überschneidungen mit der fachlichen Konsolidierung (D27, PR #23)
+- **Getrennte Gegenstände:** D27 regelt Mathematik (Umfang, Stufen, Notation, Aufgabenformen, Taschenrechner, Spezialgebiete, Qualitätsbefunde); D28 regelt die Spielwelt. D28 ändert keine Spezialgebiete, K-J und O13 nicht.
+- **Gemeinsamer Bezug Lehrkräfte:** D27/E-08 legt die Spezialgebiete fest, Z08 die Standorte. Die Tabelle in `GDD.md` 14.2 enthält in der Spalte „Aufenthaltsort“ noch die Orte nach N43; D28 vermerkt die Ablösung unter der Tabelle. Nach dem Merge beider PRs ist die Spalte redaktionell auf Z08 umzustellen.
+- **Nummern:** D27 und K-L bis K-P gehören zu PR #23; D28 und K-Q bis K-S zu diesem Eintrag. Werden die PRs in anderer Reihenfolge gemergt, bleiben die Nummern gültig.
+- **Merge-Konflikte (Probe-Merge mit dem PR-#23-Stand `8d3a429` am 09.12.2026):** ausschließlich rein textuelle Konflikte an den Anhängen am Ende von `DECISIONS.md` und `TASKS.md` sowie am Anfang von `CHANGELOG.md`. `GDD.md`, `README.md`, `ROADMAP.md` und `ARCHITECTURE.md` lassen sich automatisch zusammenführen. Auflösung: beide Blöcke behalten, D27 vor D28 bzw. chronologisch. Die Ist-Stand-Angaben (`AGENTS.md`, `README.md`, `ROADMAP.md`, `ARCHITECTURE.md`) aktualisiert PR #23; dieser Eintrag ändert sie bewusst nicht.
+- **Spätere Querverweise:** `AGENTS.md` (Hinweis auf D28 und `WORLD_ZAHLENHEIM.md`) nach dem Merge beider PRs ergänzen; in `GDD.md` 16 den Hinweis „Klärungsbedarf aus der Spielweltkonzeption“ nach dem Block K-L bis K-P einordnen.
+
+### Offene Entscheidungen aus der Spielweltkonzeption
+Bei der Konsolidierung festgestellt; **nicht entschieden**. Nummern im Anschluss an K-L bis K-P (D27).
+
+| ID | Gegenstand | Betroffene Anforderungen und Abhängigkeiten | Spätester sinnvoller Zeitpunkt | Auswirkungen |
+|---|---|---|---|---|
+| K-Q | Verhältnis der etwa zwölf Entdeckungsorte (Z36) zu den besonderen Orten (N15, N46; Richtwert 5 für Welt 1 in N33 und GDD 8.5): eingeschlossen, ersetzt oder ergänzt; welche Orte für das Meisterabzeichen (N41) zählen; ob der Aussichtshügel (Z07) dem „Geheimen Aussichtspunkt“ (N46) entspricht; Folgen für die Gesamtzahl 40 in N33. | N15, N33, N41, N46, N79; Z07, Z36–Z42; K-C (mathematische Zugänge) | beim Kartenentwurf für Zahlenheim | Umfang des Entdeckungssystems, Abenteuerbuch, Bedingung des Meisterabzeichens. |
+| K-R | Abstimmung von Eigenarten und Spezialmissionen auf die neuen Standorte (Z08): z. B. Frau Bruchmann (Pizzastücke, „Die perfekte Pizza“) an der Bäckerei, Herr Unbekannt (geheimnisvolles Labor, „Das Geheimlabor“) an der Stadtbibliothek, Herr Ziffer („Inventurchaos“, früher Lagerhalle) an der Schule, Herr Winkel („Alles krumm!“ im Stadtpark) am Marktplatz, Frau Kubik („Platzprobleme“, früher Baustelle) an der Autowerkstatt, Frau Maß („Die falsche Lieferung“, früher Autowerkstatt) am Baumarkt, Frau Zufall („Der verschwundene Würfel“, früher Spielhalle) am Vereinsheim. | N44, N45; Z08, Z43, Z49; K-C | vor der Ausarbeitung der Spezialmissionen (K-C) | Konsistenz von Charakteren, Schauplätzen und Geschichten. |
+| K-S | Abgrenzung der „ersten Ausbaustufe“ (Z34, Z67) und Darstellung von Orten, die einen Innenraum nahelegen, ohne betretbare Innenräume: Unterirdischer Raum, Geheimes Forschungslabor (N46), geheimer Raum in „Das Geheimlabor“ (N45), Lagerraum in „Platzprobleme“ (N45). | N17, N45, N46, N50, N51; Z07, Z34, Z67; K-C | beim Kartenentwurf und vor der Ausarbeitung der Spezialmissionen | Umfang der ersten Ausbaustufe; Weiterverwendung von N50/N51 in späteren Stufen. |
+
+Weiterhin offen und durch D28 nicht entschieden: K-A (einschließlich möglicher Weltübergänge nach Z11), K-B, K-C, K-D, K-E (einschließlich Speicherung der Einstellungen nach Z65), K-F, K-G, K-H (teilweise präzisiert), K-I, K-K (teilweise präzisiert), XP- und Sternbalancing sowie die offenen Punkte der Neuausrichtung (u. a. Kartengrößen und Kartenlayouts). K-J und O13 werden ausschließlich in der fachlichen Konsolidierung (D27) behandelt.
