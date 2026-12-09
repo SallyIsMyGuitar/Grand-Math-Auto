@@ -337,7 +337,7 @@ Die erste vollständige Erprobungsversion enthält alle acht Spezialmissionen [K
 - Audioarchitektur [Z60–Z67].
 
 ## 17. Abgleich mit dem vorhandenen Prototyp
-Ausschließlich lesende Bestandsaufnahme am Code von `main` @ `751052c` (Anwendungscode-Stand `f8782e8`, `0.9.0-prototype`). Sie dient der Transparenz über die Differenz zwischen Zielkonzept und Prototyp und ist **keine** Implementierungsarchitektur, keine Aufwandsschätzung und keine Roadmap.
+Ausschließlich lesende Bestandsaufnahme am Code von `main` @ `751052c` (Anwendungscode unverändert bis `main` @ `8e80c92`; Anwendungscode-Stand `f8782e8`, `0.9.0-prototype`). Sie dient der Transparenz über die Differenz zwischen Zielkonzept und Prototyp und ist **keine** Implementierungsarchitektur, keine Aufwandsschätzung und keine Roadmap.
 
 ### 17.1 Befund am Code
 | Bereich | Tatsächlicher Bestand | Fundstelle |
