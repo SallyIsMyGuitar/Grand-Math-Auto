@@ -85,6 +85,8 @@ ID der richtigen Antwort.
 
 ## Exakte Antworten ohne Rundung (P2.2.2, Bezug O13)
 Dieses Paket verwendet **ausschließlich exakte Antworten**:
+
+> **Zielkonzept seit 09.12.2026 (D27/E-05j, E-06):** O13 ist konzeptionell entschieden. Rundungsaufgaben für natürliche Zahlen und Dezimalzahlen sind zulässig; die Rundungsstelle wird in der Aufgabe eindeutig angegeben, das gerundete Ergebnis wird **exakt** geprüft, eine allgemeine Fehlertoleranz gibt es nicht. Numerische Eingaben ohne Tausendergliederung bleiben zulässig (E-03e). Lösungsmengen werden künftig strukturiert eingegeben (Mengenklammern, Eingabefeld, ausdrückliche Auswahl der leeren Menge; E-05k). Technisch ist davon nichts umgesetzt (REQUIREMENTS.md AF05, AF11, AF14). Der folgende Abschnitt beschreibt den Implementierungsstand.
 - Alle Ergebnisse sind rationale Werte; Vergleiche laufen über die exakte rationale Arithmetik (kein Gleitkomma).
 - Jedes erwartete Ergebnis ist als **endliche Dezimalzahl mit höchstens sechs Nachkommastellen** oder als ganze Zahl
   darstellbar und damit mit dem bestehenden Zahlenparser eingebbar (in allen 15 000 neuen Instanzen geprüft).

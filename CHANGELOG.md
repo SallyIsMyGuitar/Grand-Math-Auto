@@ -1,6 +1,17 @@
 # Changelog
 
-## Unveröffentlicht – Dokumentationsbereinigung nach der Konsistenzprüfung (09.12.2026, D26, reine Dokumentationsänderung, 0.9.0-prototype unverändert)
+## Unveröffentlicht – Fachliche Konsolidierung Zahlenheim (09.12.2026, D27, reine Dokumentationsänderung, 0.9.0-prototype unverändert)
+Entscheidungen E-01 bis E-10 des Game Directors vom 09.12.2026 auf Grundlage der Zahlenheim-Grundwissensanalyse. Ausgangsstand `main` @ `751052c`. **Keine Änderung an Anwendungscode, Generatoren, Tests, CI/CD oder Abhängigkeiten; kein Versionssprung; keine neue Roadmap.**
+- `DECISIONS.md`: D27 mit E-01 bis E-10 und allen Teilentscheidungen; Tabelle „Vorrang und abgelöste Angaben“ (T62 teilweise, T64, O13, O14 teilweise, T84, N23, N37, N43, N75, K-J); Ablösungsvermerke an den historischen Einträgen; neue offene Punkte K-L bis K-P.
+- `CURRICULUM.md`: neuer Grundwissenskatalog mit allen 105 amtlichen Referenzkompetenzen (GW5-01–GW5-50, GW6-01–GW6-55), Dimensionen amtliche Grundlage, GMA-Zielumfang, technische Abdeckung, fachliche Freigabe und Hauptzuständigkeit; Zählungen; drei Ausschlüsse (E-05h); sieben eingeschränkte Kompetenzen; Kandidaten für Ergänzungen EZ-01–EZ-06. Bisheriger Inhalt als historischer Stand erhalten.
+- `REQUIREMENTS.md` (neu): Akzeptanzkriterien AK1–AK8, Qualitätsbefunde Q01–Q15, Styleguide-Befunde MSG-01–MSG-04, Anforderungen AF01–AF17; ausdrücklich keine Implementierungsplanung.
+- `MATH_STYLE_GUIDE.md`: Abschnitt „Verbindliche Notation und Fachsprache (D27)“; Korrekturen ~ statt ∝, ↦/≙, ≟, Strecke/Streckenlänge; Konflikt zum Formelzeichen O als geklärt gekennzeichnet; Quellenhinweis zum Druckfehler GI 6 S. 23.
+- `CURRICULUM_SOURCES.md`: Abschnitt „Quellenabgleich 09.12.2026“ (GI 5, GI 6, Zeichenkatalog S. 1–5 visuell geprüft); GI-6-Seitenverweis auf S. 13–14 korrigiert; Status O14 nach Prüfkategorien.
+- `GDD.md`: fachlicher Umfang, Hybridmodell der Schwierigkeitsstufen, Aufgabenformen, Taschenrechnerregel (neuer Abschnitt 7.6), verbindliche Spezialgebiete der Lehrkräfte, offene Punkte K-L bis K-P.
+- `TASK_GENERATORS.md`, `MATH_VALIDATION.md`, `ARCHITECTURE.md`, `TESTING.md`: Hinweise auf D27 (Zielkonzept, nicht implementiert).
+- `AGENTS.md`, `README.md`, `ROADMAP.md`, `TASKS.md`: Ist-Stand auf GitHub geprüft: `main` @ `751052c` (CI-Lauf 48335213521 erfolgreich), veröffentlicht über Pages-Lauf 48339398961; ROADMAP nur Status- und Referenzpräzisierung.
+
+## Dokumentationsbereinigung nach der Konsistenzprüfung (09.12.2026, D26, reine Dokumentationsänderung, 0.9.0-prototype unverändert; gemergt mit PR #22 als `751052c`, veröffentlicht am 09.12.2026)
 Auftrag und Entscheidungen des Game Directors vom 09.12.2026. Ausgangsstand `main` @ `47dd31d`. **Keine Änderung an Anwendungscode, Tests, CI/CD oder Abhängigkeiten; kein Versionssprung; keine neue Roadmap.**
 - `DECISIONS.md`: D26 mit den bestätigten Entscheidungen B01 (wiederholbare Missionen nur als Aufgabenserien bei der Lehrkraft, übrige Typen nur in Spezialmissionen), B05 (zwei gestufte Hinweise, dann Musterlösung), B06 (Wertung des Erstversuchs nach Validierungszustand), B11 (N50–N100 gesammelt verbindlich) und B09 (technische Freigabe P2.3 durch Nachreview 6228945233); Präzisierungsvermerke an N02, N13, N26, N32, N37, N67, N69, N70, N82, N-XP und D08; Verbindlichkeitsregel im Abschnitt „Nummernraum und Kennzeichnung“; offene Punkte K-A bis K-E präzisiert, K-F bis K-K neu erfasst (nicht entschieden).
 - `GDD.md`: Missionstypen, Hilfen, Wertung von Lösungsversuchen, XP-Kategorien, Stufenbegriff, Gesamtauszeichnung, Benachrichtigungen, Spielende und Klärungsbedarf präzisiert; Verweise [N-XP], [N-RANG], [D26].

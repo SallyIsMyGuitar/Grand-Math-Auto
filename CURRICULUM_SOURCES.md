@@ -1,6 +1,8 @@
 # Lehrplanquellen
 Status: vom Game Director genannte Referenzen bzw. bisherige Linkhinweise; in diesem Dokumentationsdurchlauf nicht erneut geöffnet oder vollständig ausgewertet. Keine behauptete Quellenverifikation.
 
+**Stand 09.12.2026:** Die Grundlegenden Inhalte 5 und 6 sowie der Zeichenkatalog RS M 5–10 wurden vollständig abgerufen und visuell geprüft; Ergebnisse im Abschnitt „Quellenabgleich 09.12.2026“ am Ende dieses Dokuments. Die Jahrgangsstufen 7–10 sind davon nicht betroffen und bleiben ungeprüft.
+
 ## Vom Game Director bereitgestellte PDFs
 - 5: https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf
 - 6: https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf
@@ -21,7 +23,7 @@ Originale abrufen, Zuordnung und Stand prüfen, Seiten einschließlich Formeln u
 Für dieses Entwicklungspaket direkt abgerufen und inhaltlich geprüft (PDF-Volltexte und Fachlehrplan-Seiten):
 - **Zeichenkatalog** RS M 5–10, Stand 12.07.2022, 5 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf (Serviceseite l100441 verlinkt dieses Dokument; Zuordnung Mathematik 5–10 Realschule bestätigt).
 - **Grundlegende Inhalte Mathematik 5**, Realschule, Stand 23.04.2025, 19 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf – einschlägig: S. 2–3 (Symbole, Rechenregeln, Punkt vor Strich), S. 5 (ggT/kgV), S. 13–15 (Rechnen in ℤ: Addition/Subtraktion, vereinfachte Regeln, Vorzeichenregeln), S. 16 (Umfang/Flächeninhalt).
-- **Grundlegende Inhalte Mathematik 6**, Realschule, Stand 19.04.2024, 24 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf – einschlägig: S. 3 (Erweitern/Kürzen), S. 3–4 (Addition/Subtraktion von Brüchen), S. 14 (O = 6·a·a), S. 17 (T(x)), S. 21–23 (Proportionalitätsfaktor k, Dreisatz, GW/PW/p).
+- **Grundlegende Inhalte Mathematik 6**, Realschule, Stand 19.04.2024, 24 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf – einschlägig: S. 3 (Erweitern/Kürzen), S. 3–4 (Addition/Subtraktion von Brüchen), S. 14 (O = 6·a·a; *Korrektur 09.12.2026: Flächeninhalt und Oberfläche stehen auf S. 13–14, siehe Abschnitt „Quellenabgleich 09.12.2026“*), S. 17 (T(x)), S. 21–23 (Proportionalitätsfaktor k, Dreisatz, GW/PW/p).
 - **Fachlehrplan Mathematik 5** (Realschule): https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/5/mathematik – Lernbereich 2 „Ganze Zahlen“ (Grundlage von M05-INT-01/02/03), Lernbereich 4 „Größen“, Lernbereich 5 „Umfang und Flächeninhalt ebener Figuren“.
 - **Fachlehrplan Mathematik 6** (Realschule): https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/6/mathematik – Lernbereich 1 „Rationale Zahlen“ (Grundlage von M06-FRAC-01/02), Lernbereich 3 „Flächeninhalt ebener Figuren“, Lernbereich 5 „Terme und Gleichungen“, Lernbereich 6 „Direkte Proportionalität“.
 
@@ -130,3 +132,51 @@ In dieser Sitzung waren die LehrplanPLUS-Seiten und das PDF der Grundlegenden In
 - Das PDF des **Zeichenkatalogs** (RS M 5–10, Stand 12.07.2022) wurde in dieser Sitzung nicht erneut heruntergeladen; die verwendeten Zeichen (≙, % als aufrechtes Einheitenzeichen, deutsches Dezimalkomma) folgen dem in P2.2.1 geprüften Stand.
 - Eine visuelle Kontrolle der Abbildungen des PDFs (Satzbild, Graphen) hat nicht stattgefunden; die Auswertung beruht auf dem maschinell extrahierten Volltext (Seitenzählung „Seite x von 24“).
 - Ein Abgleich mit einem Schulbuch hat nicht stattgefunden.
+
+## Quellenabgleich 09.12.2026 (Grundwissensanalyse Zahlenheim, D27, O14)
+Grundlage ist der fachliche Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (Analysecommit `751052c`). Die Ergebnisse werden durch die Entscheidungen des Game Directors E-01 bis E-10 (DECISIONS.md D27) ergänzt. Der Kompetenzkatalog mit allen 105 Referenzkompetenzen steht in CURRICULUM.md.
+
+### Geprüfte amtliche Quellen (abgerufen am 09.12.2026)
+| Quelle | URL | Stand laut Dokument | Umfang | Prüfung |
+|---|---|---|---|---|
+| Grundlegende Inhalte Mathematik 5, Realschule (GI 5) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf | 23.04.2025 | 19 Seiten | vollständig, Text und jede Seite visuell (SHA-256 `106aacbb…7e48e32`) |
+| Grundlegende Inhalte Mathematik 6, Realschule (GI 6) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf | 19.04.2024 | 24 Seiten | vollständig, Text und jede Seite visuell (SHA-256 `1173e45b…85d2fe9`) |
+| Zeichenkatalog Mathematik 5–10, Realschule | https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf | 12.07.2022 | 5 Seiten | S. 2–4 visuell im Analysebericht; **S. 1 und S. 5 visuell nachgeprüft am 09.12.2026** im Rahmen von D27 (SHA-256 `34e3a1cb…605b`) |
+
+Seitenangaben: Der PDF-Seitenindex entspricht in allen drei Dokumenten der aufgedruckten Seitenangabe. Die automatische Textextraktion verliert ℤ, ℓ, Bruchstriche, Überstriche, Betragsstriche um Strecken, „≙“ und alle Abbildungen; frühere Angaben in diesem Dokument, die auf Textextraktion beruhten, sind deshalb nur eingeschränkt belastbar.
+
+### Befunde
+| Prüfpunkt | Befund aus amtlicher Quelle | Ergebnis |
+|---|---|---|
+| GI 5 S. 16 (M05-GEO-01–03, M5 LB 5) | Flächeneinheiten, u und A von Rechteck und Quadrat, zusammengesetzte Figuren | **bestätigt** |
+| GI 6, Flächeninhalt und Oberfläche (M06-GEO-01–06, M6 LB 3) | Flächenformeln auf S. 13, Oberfläche mit Netzen auf S. 14 | **Seitenverweis korrigiert: S. 13–14** (bisher „S. 14“) |
+| Lernbereichszuordnung und Jahrgangsabgrenzung der Geometrie | M05-GEO → M5 LB 5 (Rechteck, Quadrat); M06-GEO → M6 LB 3 (Dreieck, Vierecke, Oberfläche) | **bestätigt** |
+| Formelzeichen u, A | GI 5 S. 16; Zeichenkatalog S. 4 | **bestätigt** |
+| Formelzeichen O | O = Oberflächeninhalt (GI 6 S. 14) und O = Koordinatenursprung (GI 5 S. 12; Zeichenkatalog S. 3) | **beide Bedeutungen amtlich belegt**; kein Fehler, kontextabhängig |
+| Rechter Winkel | Winkelbogen mit Punkt (GI 5 S. 9, S. 11) | **bestätigt** |
+| Schrägbild | Tiefe auf der Kästchendiagonale, halbe Länge (GI 5 S. 12) | **bestätigt**; gestrichelte verdeckte Kanten sind in den GI nicht eindeutig |
+| Netze | Netze von Würfel und Quader (GI 6 S. 14) | **bestätigt**; die Auswahl der Netzformen (T82) ist eine Projektentscheidung |
+| Strecke und Streckenlänge | Strecke: AB mit Überstrich; Länge: AB mit Überstrich in Betragsstrichen (Zeichenkatalog S. 4); AB ohne Überstrich ist die Gerade (S. 3) | MATH_STYLE_GUIDE war fehlerhaft; korrigiert (D27, MSG-02); Generatoren weichen ab (Q04) |
+| Direkte Proportionalität | „~ direkt proportional, ähnlich zu“ (Zeichenkatalog S. 2); GI 6 S. 21 | MATH_STYLE_GUIDE nannte „∝“; korrigiert (MSG-01) |
+| Zuordnungs- und Entsprechungszeichen | „↦ ist zugeordnet, wird abgebildet auf“ (S. 2); „≙ entspricht“ (S. 3) | MATH_STYLE_GUIDE hatte ≙ mit der Bedeutung von ↦ belegt; korrigiert (MSG-03) |
+| „≟“ | steht nicht im Zeichenkatalog | aus der Tabelle verifizierter Notation entfernt (MSG-04) |
+| Höhe | GI 6 S. 13 verwendet g und h; der Zeichenkatalog legt keine Höhennotation fest | durch E-03a entschieden (g/h bzw. a/h_a kontextabhängig) |
+| Raute | Seitenlänge a (GI 5 S. 10; GI 6 S. 13) | durch E-03c bestätigt; Generator verwendet s (Q05) |
+| Liter | geschwungenes ℓ, Einheiten hℓ, ℓ, dℓ, cℓ, mℓ (GI 5 S. 7); 1 ℓ = 1 dm³, 1 mℓ = 1 cm³ (GI 6 S. 15) | erst durch die visuelle Prüfung erkennbar; E-03f, E-04; Generatoren verwenden „l“ und kein dℓ/cℓ (Q15) |
+| Zeit | 1 a = 365 d (GI 5 S. 6) | durch E-04 aufgenommen; Generator ohne Jahr (Q15) |
+| Tausendergliederung | Leerzeichen bei großen Zahlen (25 000; GI 5 S. 6–7); vierstellige Beispiele ohne Gliederung (1500 g; 6721 ct) | E-03e; Schwelle offen (K-P); Q03 |
+| Zeichenkatalog S. 1 | ℕ, ℕ₀, ℤ, ℚ, ℝ, ℝ⁺; Grundmenge G, Lösungsmenge L, Definitionsmenge D, Wertemenge W; „∅ bzw. { }“ leere Menge; Teiler- und Vielfachenmengen (T₁₂, V₅); „\|“ teilt, „∤“ teilt nicht; Mengenoperationen; geschlossenes Intervall | **visuell geprüft**; bestätigt die Notation für Grund- und Lösungsmengen (E-05k). Teiler- und Vielfachenmengen betreffen die nach E-05h ausgeschlossenen Kompetenzen GW5-13, GW5-14 |
+| Zeichenkatalog S. 5 | Determinante, Vektoren, Matrix-Vektor-Produkt, Punktschreibweise mit Koordinaten | **visuell geprüft**; für Jahrgangsstufe 5 und 6 nicht relevant |
+
+**Quellenhinweis GI 6 S. 23:** Im Dreisatzschema zur Prozentwertberechnung (15 % von 380) stehen an den Pfeilen „· 275“ statt „· 15“. Das ist ein offensichtlicher Druckfehler der amtlichen Quelle. Er wird in Aufgaben, Hinweisen und Musterlösungen nicht übernommen (MATH_STYLE_GUIDE.md, Abschnitt D27).
+
+### Status O14 nach Prüfkategorien
+| Kategorie | Stand |
+|---|---|
+| Quellenprüfung | **durchgeführt** (GI 5, GI 6, Zeichenkatalog S. 1–5) |
+| Notation | **konzeptionell entschieden** durch E-03a–c (DECISIONS.md D27) |
+| Technische Korrektur | **ausstehend** (Q04, Q05; nicht Gegenstand von D27) |
+| Visuelle Abnahme der tatsächlich gerenderten Geometrieabbildungen | **ausstehend** (Vorschau `docs/abnahme/P2.2.3-geometrie-vorschau.html` gegen die GI) |
+| Fachliche Abnahme | **ausstehend** (Game Director) |
+
+**O14 bleibt offen.** Weitere Abdeckungslücke ohne Entscheidungsbedarf: Die Mittellinie des Trapezes m = ½ · (a + c) (GI 6 S. 13, GW6-29) wird von keinem Generator abgefragt.

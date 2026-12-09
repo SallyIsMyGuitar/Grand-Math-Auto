@@ -1,14 +1,14 @@
 # Grand Math Auto
 Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2 – ein Spiel mit integrierter Mathematik für die bayerische Realschule.
 
-> **Projektstand 09.12.2026:** Das Spielkonzept wurde neu ausgerichtet (`DECISIONS.md` D25, N01–N100) und nach einer Konsistenzprüfung präzisiert (D26). Die bisherige Roadmap ist **pausiert**; eine neue Roadmap wird erst nach einem gesonderten Auftrag erstellt. Das vorhandene Spiel ist ein technischer Prototyp (`0.9.0-prototype`) auf Basis des früheren Konzepts. Funktionen des neuen Zielkonzepts sind **noch nicht implementiert**, sofern unten nicht ausdrücklich anders angegeben.
+> **Projektstand 09.12.2026:** Das Spielkonzept wurde neu ausgerichtet (`DECISIONS.md` D25, N01–N100) und nach einer Konsistenzprüfung präzisiert (D26). Die fachliche Konsolidierung von Zahlenheim (D27, Entscheidungen E-01 bis E-10) legt Umfang, Schwierigkeitsstufen, Notation und Lehrkräftezuordnung fest; sie ist **nicht implementiert** (Katalog in `CURRICULUM.md`, Anforderungen in `REQUIREMENTS.md`). Die bisherige Roadmap ist **pausiert**; eine neue Roadmap wird erst nach einem gesonderten Auftrag erstellt. Das vorhandene Spiel ist ein technischer Prototyp (`0.9.0-prototype`) auf Basis des früheren Konzepts. Funktionen des neuen Zielkonzepts sind **noch nicht implementiert**, sofern unten nicht ausdrücklich anders angegeben.
 
 ## Worum es geht
 Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei verfügbaren Fahrzeugen, entdecken skurrile Lehrkräfte und versteckte Orte und lösen Mathematikmissionen. Fortschritt wird in einem **Abenteuerbuch** gesammelt.
 
 **Spielkreislauf:** Erkunden → Entdecken → Mathematik lösen → Belohnung erhalten → Fortschritt im Abenteuerbuch dokumentieren → weiter erkunden.
 
-**Zielgruppe:** Schülerinnen und Schüler der Jahrgangsstufen 7 bis 10 der bayerischen Realschule; ausschließlich gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III nach LehrplanPLUS. Primär iPad im Querformat, Desktop unterstützt.
+**Zielgruppe:** Schülerinnen und Schüler der Jahrgangsstufen 7 bis 10 der bayerischen Realschule; gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III nach LehrplanPLUS als Mindestumfang, mit zugelassenen Ergänzungen und bewussten Ausschlüssen (D27). Primär iPad im Querformat, Desktop unterstützt.
 
 ## Zielkonzept (geplant, nicht implementiert)
 **Vier fiktive Spielwelten** mit kumulativem Grundwissen, alle frei zugänglich:
@@ -38,11 +38,11 @@ Das Auftragsterminal ist im Code vorhanden, im Zielkonzept aber nicht mehr vorge
 ### Prüf- und Veröffentlichungsstand (09.12.2026)
 | Kategorie | Stand |
 |---|---|
-| Automatisiert geprüft | CI für `main` @ `47dd31d` erfolgreich ([Lauf 48268725033](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48268725033)) |
+| Automatisiert geprüft | CI für `main` @ `751052c` erfolgreich ([Lauf 48335213521](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48335213521)) |
 | Unabhängig technisch freigegeben | Phase 1 (D21), P2.3 (D26); P2.1–P2.2.6 als abgeschlossen bestätigt (D24) |
-| Fachlich abgenommen | Phase 1 (D19); P2.3 offen |
+| Fachlich abgenommen | Phase 1 (D19); P2.3 offen; keine Kompetenz des Grundwissenskatalogs und keine Generatorfamilie fachlich freigegeben (D27) |
 | Praktisch erprobt (physisches iPad) | Phase 1 (`0.2.5-prototype`); P2.3 offen |
-| Veröffentlicht (GitHub Pages) | `458c347` am 09.12.2026 ([Lauf 48264989452](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48264989452)), `0.9.0-prototype`; `main` weicht nur in zehn Markdown-Dokumenten ab |
+| Veröffentlicht (GitHub Pages) | `751052c` am 09.12.2026 ([Lauf 48339398961](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48339398961)), `0.9.0-prototype`; entspricht `main` |
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.
@@ -92,4 +92,5 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 | `TESTING.md` | Teststrategie, Qualitätsstandards, Prüfprotokolle |
 | `CHANGELOG.md` | Änderungsprotokoll |
 | `AGENTS.md` | Arbeitsanweisungen für Entwicklerinnen, Entwickler und KI-Agenten |
-| `CURRICULUM.md`, `CURRICULUM_SOURCES.md`, `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` | Fachliche Grundlagen und Generatorverträge |
+| `CURRICULUM.md`, `CURRICULUM_SOURCES.md`, `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` | Fachliche Grundlagen und Generatorverträge; `CURRICULUM.md` enthält den Grundwissenskatalog mit Abdeckungsmatrix (D27) |
+| `REQUIREMENTS.md` | Qualitäts- und Anforderungsregister: Akzeptanzkriterien AK1–AK8, Qualitätsbefunde Q01–Q15, Anforderungen AF01–AF17 (D27; keine Implementierungsplanung) |

@@ -1,5 +1,29 @@
 # Mathematischer Styleguide
-Status: Grundregeln bestätigt; fachspezifische Notation nach Quellenprüfung zu ergänzen.
+Status: Grundregeln bestätigt. **Stand 09.12.2026: verbindliche Notation nach den Entscheidungen des Game Directors E-03 bis E-10 (DECISIONS.md D27)** im Abschnitt „Verbindliche Notation und Fachsprache (D27)“; dieser Abschnitt hat Vorrang vor abweichenden Angaben in den späteren, paketbezogenen Abschnitten. Die Regeln sind **Zielvorgaben**: Die vorhandenen Generatoren erfüllen sie teilweise noch nicht (Qualitätsbefunde Q01–Q15 in `REQUIREMENTS.md`).
+
+## Verbindliche Notation und Fachsprache (D27, 09.12.2026)
+Statuskategorien: **Quelle geprüft** (amtliche Quelle visuell geprüft, siehe CURRICULUM_SOURCES.md, Abschnitt „Quellenabgleich 09.12.2026“) · **entschieden** (Notation durch den Game Director konzeptionell entschieden) · **Korrektur ausstehend** (technische Korrektur im Anwendungscode steht aus) · **visuelle Abnahme ausstehend** (Sichtprüfung der tatsächlich gerenderten Abbildungen fehlt) · **fachliche Abnahme ausstehend** (Abnahme durch den Game Director fehlt; gilt für alle Zeilen).
+
+| Thema | Verbindliche Regel | Amtlicher Beleg | Status |
+|---|---|---|---|
+| Grundseite und Höhe (E-03a) | Beide Schreibweisen kontextabhängig zulässig: allgemeine Flächenformeln und einfache Grundlagenaufgaben mit g und h (A = ½ · g · h, A = g · h); beschriftete Figuren und seitenspezifische Aufgaben mit a und h_a, b und h_b usw. Aufgabenstellung, Abbildung, Hinweise und Musterlösung verwenden innerhalb einer Aufgabe dieselbe Schreibweise. | GI 6 S. 13 (g, h); der Zeichenkatalog legt keine Höhennotation fest | Quelle geprüft; entschieden; Konsistenzprüfung der Generatoren und visuelle Abnahme ausstehend (O14) |
+| Strecke und Streckenlänge (E-03b) | Strecke: AB mit Überstrich (KaTeX `\overline{AB}`). Streckenlänge: AB mit Überstrich in Betragsstrichen (`\lvert\overline{AB}\rvert`). Ein Überstrich allein bezeichnet keine Länge. Gerade AB ohne Überstrich, Halbgerade [AB. | Zeichenkatalog S. 3–4 | Quelle geprüft; entschieden; Korrektur ausstehend (Q04); visuelle Abnahme ausstehend (O14) |
+| Raute (E-03c) | Seitenlänge der Raute a, nicht s; Diagonalen e und f. | GI 5 S. 10; GI 6 S. 13 | Quelle geprüft; entschieden; Korrektur ausstehend (Q05) |
+| Malpunkt (E-03d) | **Stufe 1:** Malpunkt zwischen Koeffizient und Variable sowie vor Klammern ausdrücklich setzen (3 · x, 2 · (x + 1)). **Stufen 2 und 3:** Malpunkt weglassen, sofern mathematisch eindeutig und zulässig (3x, 2(x + 1)). Zwischen zwei Zahlen steht immer ein Malpunkt (3 · 4). Maßgeblich ist die **didaktische Schwierigkeitsstufe** der Mission, nicht das Generatorniveau. Innerhalb einer Aufgabe gilt die Regel einheitlich für Aufgabe, Hinweise und Musterlösung. | GI 6 S. 17 (T(x) = 0,5 · x + 2); Zeichenkatalog S. 3 (·) | entschieden; Korrektur ausstehend (Q08, AF04) |
+| Tausendergliederung (E-03e) | Große Zahlen mit geschütztem schmalem Leerzeichen gliedern (25 000; Unicode U+202F, in KaTeX `25\,000`); keine Tausenderpunkte; Dezimaltrennzeichen bleibt das Komma. Numerische Eingaben ohne Gliederung bleiben zulässig. Ab welcher Stellenzahl gegliedert wird, ist nicht ausdrücklich entschieden; die amtlichen Beispiele gliedern ab fünf Stellen (25 000; 34 000 000 mg) und vierstellige Zahlen nicht (1500 g; 6721 ct) (K-P). | GI 5 S. 6–7 | Quelle geprüft; entschieden; Korrektur ausstehend (Q03, AF14) |
+| Literzeichen (E-03f, E-04) | Geschwungenes Literzeichen ℓ (U+2113): hℓ, ℓ, dℓ, cℓ, mℓ. Deziliter und Zentiliter gehören zum Aufgabenbestand. Umrechnung Hohlmaß–Raummaß: 1 ℓ = 1 dm³, 1 mℓ = 1 cm³. | GI 5 S. 7; GI 6 S. 15 | Quelle geprüft; entschieden; Korrektur ausstehend (Q15, AF12) |
+| Zeit (E-04) | Einheiten a, d, h, min, s; für Grundwissensaufgaben gilt 1 a = 365 d, Schaltjahre werden nicht berücksichtigt. Monate bleiben nach T62 ausgeschlossen; E-04 ändert das nicht. | GI 5 S. 6 | Quelle geprüft; entschieden; Korrektur ausstehend (Q15, AF12) |
+| Direkte Proportionalität (E-09) | Zeichen „~“ (Tilde), z. B. P ~ W; **nicht** „∝“. Proportionalitätsfaktor k als konstanter Quotient. | Zeichenkatalog S. 2; GI 6 S. 21 | Quelle geprüft; Dokument korrigiert (MSG-01); im Code kommt „∝“ nicht vor |
+| Jahrgangsabgrenzung (E-10) | Keine Antwortoption „umgekehrt proportional“ in Zahlenheim; stattdessen z. B. „nicht direkt proportional“. Auch Distraktoren, Hinweise und Begründungen setzen keine Kenntnisse späterer Jahrgangsstufen voraus. | GI 6 S. 20–21 (nur direkte Proportionalität) | entschieden; Korrektur ausstehend (Q11) |
+| Grundmengen und Lösungsmengen (E-05k) | Zu jeder Variablen gehört eine Grundmenge; sie wird in jeder Termaufgabe angegeben. Zahlenmengen ℕ, ℕ₀, ℤ, ℚ; amtliches GI-Beispiel G = ℚ₀⁺. Lösungsmenge mit Mengenklammern L = {5}; leere Menge ∅ bzw. { }. Eingabe: vorgegebene Mengenklammern, Eingabefeld, ausdrückliche Auswahl der leeren Menge; schulübliche Schreibweise bleibt erhalten. | Zeichenkatalog S. 1; GI 6 S. 17, S. 19 | Quelle geprüft; entschieden; Korrektur ausstehend (Q07, AF05) |
+| Rundung (E-05j) | Rundungsstelle eindeutig angeben (z. B. „auf Hundertstel“); das gerundete Ergebnis wird exakt geprüft, keine allgemeine Toleranz; „≈“ nur dort, wo tatsächlich gerundet wird. | GI 5 S. 4; GI 6 S. 7; Zeichenkatalog S. 2 (≈) | entschieden; nicht implementiert (AF11) |
+| Periodische Dezimalzahlen (E-05i) | Periodenstrich über der Periode in Aufgaben und Lösungen; kein Eingabefeld für den Periodenstrich; Bruchantworten exakt. | GI 6 S. 5, S. 7 | entschieden; nicht implementiert (AF15) |
+| Formelzeichen O | O ist amtlich **zweifach** belegt: Oberflächeninhalt von Würfel und Quader (GI 6 S. 14) und Koordinatenursprung (GI 5 S. 12; Zeichenkatalog S. 3). Beide Verwendungen sind zulässig; die Bedeutung ergibt sich aus dem Kontext. Innerhalb einer Aufgabe darf O nicht in beiden Bedeutungen vorkommen. | GI 6 S. 14; GI 5 S. 12; Zeichenkatalog S. 3 | Quelle geprüft; der frühere „Dokumentierte Konflikt“ ist geklärt |
+| Taschenrechner (E-07) | Zahlenheim und Termstadt: in allen Stufen ohne Taschenrechner; alle Aufgaben müssen ohne Taschenrechner sinnvoll lösbar sein, Schwierigkeit entsteht durch mathematisches Denken, nicht durch aufwendige Zahlenrechnungen. Achsenburg und Wurzelburg: Stufe 1 ohne, Stufen 2 und 3 aufgabenabhängig zulässig. Die Aufgabe gibt an, ob ein Taschenrechner erlaubt ist. **Verbindliche Projektentscheidung, keine amtliche Einzelvorgabe des LehrplanPLUS.** | amtlich für Jgst. 5/6 nicht geregelt; Fachprofil: Kopfrechnen fördern, „an gegebenen Stellen bewusst auf Hilfsmittel wie den Taschenrechner verzichten“ | entschieden; Kennzeichnung je Aufgabe nach Welt und Stufe nicht implementiert (AF13) |
+| Schulübliche Fachsprache | Fachbegriffe wie in den GI und an bayerischen Realschulen üblich (z. B. Summand, Minuend, Grundwert, Prozentwert, Prozentsatz, Ursprungshalbgerade, quotientengleich); Arbeitsaufträge mit eindeutigen Operatoren; korrekte Groß- und Kleinschreibung; innerhalb einer Aufgabe einheitliche Begriffe; Variablen stehen für Zahlen, Einheiten werden nicht in Zahlvariablen eingesetzt. | GI 5, GI 6 | entschieden (E-09, AK2–AK4, AK6); Korrektur ausstehend (Q02, Q06, Q09, Q10, Q12) |
+| Realistische Sachsituationen | Personenzahlen, Geldbeträge, Maße und Zeiten passen zum Kontext (z. B. realistische Klassengrößen, kontextgerechte Beträge) und bleiben ohne Taschenrechner rechenbar. | – | entschieden (E-09, AK5); Korrektur ausstehend (Q13, Q14) |
+
+**Quellenhinweis GI 6 S. 23:** Im amtlichen Dreisatzschema zur Prozentwertberechnung stehen an den Pfeilen „· 275“, gemeint ist „· 15“ (15 % von 380). Das ist ein offensichtlicher Druckfehler der Quelle; er wird in Aufgaben, Hinweisen und Musterlösungen **nicht** übernommen.
 
 Alle Aufgaben, Hilfen und Lösungen in korrekter hochdeutscher Fachsprache und gemäß bayerischem Realschulstandard. Keine Dialekte. KaTeX für Formeln, SVG für statische Diagramme. Aufgabenstellung eindeutig, geforderte Form und Einheit explizit angeben. Taschenrechnerstatus pro Aufgabe sichtbar. Keine irreführenden Gleichheitsketten, falschen Rundungen oder unpassenden Fachbegriffen.
 
@@ -20,22 +44,22 @@ Geprüft an den Originalquellen: Zeichenkatalog (LehrplanPLUS, Stand 12.07.2022,
 | G, L, D, W | Grund-, Lösungs-, Definitions-, Wertemenge | Zeichenkatalog S. 1 |
 | { }; M1 \ M2; ∣; ∤ | Mengenschreibweise, Restmenge, Teiler | Zeichenkatalog S. 1 |
 | ∣a∣ | Betrag | Zeichenkatalog S. 2 |
-| ⇔, ⇒, ≟ | äquivalent, folgt | Zeichenkatalog S. 2 |
-| ≙ | ist zugeordnet, wird abgebildet auf | Zeichenkatalog S. 2 |
+| ⇔, ⇒ | äquivalent, daraus folgt | Zeichenkatalog S. 2 · *Korrektur 09.12.2026: Das früher hier mitgenannte „≟“ steht nicht im Zeichenkatalog (MSG-04).* |
+| ↦ | ist zugeordnet, wird abgebildet auf | Zeichenkatalog S. 2 · *Korrektur 09.12.2026: früher fälschlich „≙“; „≙“ steht auf S. 3 mit der Bedeutung „entspricht“ (MSG-03).* |
 | f(x), T₁, T₂ | Funktionsterm, Terme (Terme werden mit T bezeichnet) | Zeichenkatalog S. 2; GI 6 S. 17 (T(x) = 0,5·x + 2) |
-| ∝ | direkt proportional, ähnlich zu | Zeichenkatalog S. 2; GI 6 S. 21 (P ∝ W) |
+| ~ (Tilde) | direkt proportional, ähnlich zu | Zeichenkatalog S. 2; GI 6 S. 21 (P ~ W) · *Korrektur 09.12.2026 (D27, MSG-01): früher fälschlich „∝“.* |
 | ≙ (Dreisatz) | „entspricht“ im Dreisatzschema | GI 6 S. 21–23 |
 | u, A, V | Umfang, Flächeninhalt, Volumen | Zeichenkatalog S. 4 |
-| O | Oberflächeninhalt von Würfel und Quader | GI 6 S. 14 (O = 6·a·a); Hinweis: im Zeichenkatalog ist O der Koordinatenursprung – siehe Konflikthinweis |
+| O | Oberflächeninhalt von Würfel und Quader | GI 6 S. 14 (O = 6·a·a); zugleich Koordinatenursprung (Zeichenkatalog S. 3, GI 5 S. 12) – beide Bedeutungen amtlich, siehe Abschnitt D27 |
 | P(x∣y), O(0∣0) | Punkt mit Koordinaten x und y; Ursprung | Zeichenkatalog S. 3; GI 5 S. 12 |
-| AB (Strecke), AB̄ (Länge) | Strecke und Streckenlänge | Zeichenkatalog S. 4 |
+| AB mit Überstrich (Strecke), AB mit Überstrich in Betragsstrichen (Länge) | Strecke und Streckenlänge | Zeichenkatalog S. 4 · *Korrektur 09.12.2026 (D27, MSG-02): Früher stand hier, der Überstrich bezeichne die Länge. AB ohne Überstrich ist die Gerade durch A und B (S. 3).* |
 | ⊥, ∥ | senkrecht auf, parallel zu | Zeichenkatalog S. 4 |
 | GW, PW, p | Grundwert, Prozentwert, Prozentsatz | GI 6 S. 22–23 |
 | k | Proportionalitätsfaktor (k = P/W) | GI 6 S. 21 |
 | ggT, kgV | größter gemeinsamer Teiler, kleinstes gemeinsames Vielfaches | GI 5 S. 5 |
 | Prozent (%) | Prozentrechnung | Zeichenkatalog S. 3; GI 6 S. 22 |
 
-**Dokumentierter Konflikt:** Die Planungsbezeichnung „O = Oberflächeninhalt“ ist im offiziellen Zeichenkatalog nicht verzeichnet (dort ist O der Koordinatenursprung); die Schreibweise O = 6·a·a ist jedoch in den Grundlegenden Inhalten 6, S. 14, amtlich belegt. Für P2.2.3 (Oberflächeninhalt) ist vor Implementierung die Verwendung von O gegen die Koordinatenursprungs-Bedeutung abzuwägen und mit dem Game Director abzustimmen. Eingabesyntax bleibt von der sichtbaren Darstellung getrennt: Schülerinnen und Schüler geben kein LaTeX und keine typografischen Sonderzeichen ein (vgl. MATH_VALIDATION.md).
+**Dokumentierter Konflikt (historisch; geklärt am 09.12.2026 durch Sichtprüfung der amtlichen Quellen, D27 – O ist für Oberfläche und Koordinatenursprung amtlich belegt):** Die Planungsbezeichnung „O = Oberflächeninhalt“ ist im offiziellen Zeichenkatalog nicht verzeichnet (dort ist O der Koordinatenursprung); die Schreibweise O = 6·a·a ist jedoch in den Grundlegenden Inhalten 6, S. 14, amtlich belegt. Für P2.2.3 (Oberflächeninhalt) ist vor Implementierung die Verwendung von O gegen die Koordinatenursprungs-Bedeutung abzuwägen und mit dem Game Director abzustimmen. Eingabesyntax bleibt von der sichtbaren Darstellung getrennt: Schülerinnen und Schüler geben kein LaTeX und keine typografischen Sonderzeichen ein (vgl. MATH_VALIDATION.md).
 
 ## Darstellung in Aufgaben (P2.2.1.1, 04.12.2026)
 - Anweisung bzw. Sachkontext im Text (`prompt`), der Rechenausdruck separat als Formel (`promptFormula`, senkrechter Bruchstrich); kein doppelter Ausdruck im Text.
@@ -50,7 +74,7 @@ Belegt am Zeichenkatalog (Stand 12.07.2022, S. 3–4) und an den Grundlegenden I
 | Schreibweise | Verwendung | Beleg |
 |---|---|---|
 | `25 cm`, `3,23 €`, `2 h 35 min` | Größenangabe = Maßzahl + Leerzeichen + Maßeinheit; gemischte Angabe mit einem Leerzeichen zwischen beiden Einheiten | GI 5 S. 6–7 |
-| € , ct , t , kg , g , mg , km , m , dm , cm , mm , d , h , min , s , hl , l , ml | amtliche Einheitenzeichen dieses Pakets | GI 5 S. 6–7 |
+| € , ct , t , kg , g , mg , km , m , dm , cm , mm , d , h , min , s , hl , l , ml | Einheitenzeichen dieses Pakets (Implementierungsstand) · *Ab D27 verbindlich: ℓ statt l (hℓ, ℓ, mℓ), zusätzlich dℓ, cℓ und a (E-03f, E-04); technische Korrektur ausstehend (Q15)* | GI 5 S. 6–7 (amtlich mit ℓ) |
 | `1 : 25 000`, `4 : 1` | Maßstab als Verhältnis mit Leerzeichen um den Doppelpunkt; gesuchte Zahl in der Form „1 : ?“ bzw. „? : 1“ | GI 5 S. 6–7 (amtlich „Maßstab 1 : 25 000“, „Maßstab 4 : 1“) |
 | `≙` (KaTeX `\widehat{=}`) | Dreisatzzeile „a entspricht b“ | Zeichenkatalog S. 3 „entspricht“ |
 | `·` und `:` | Mal und geteilt durch, auch in Größenrechnungen | Zeichenkatalog S. 3; GI 5 S. 2 |
@@ -87,7 +111,7 @@ Hinweise dürfen die richtige Antwort oder ihre Position nicht verraten: keine O
 - **Formelzeichen:** u (Umfang), A (Flächeninhalt), O (Oberflächeninhalt); Seiten a, b, c, parallele Seiten eines Trapezes a und c mit Höhe h, Diagonalen e und f mit Schnittpunkt M, Höhen h_a, h_b in KaTeX. Im Klartext keine Indizes (kein „A_1“, „h_a“): „erste/zweite Teilfläche“, „zugehörige Höhe“.
 - **Gleichungsketten** sind einheitenkorrekt (`A = \tfrac{1}{2} \cdot 6\ \text{cm} \cdot 8\ \text{cm} = \tfrac{1}{2} \cdot 48\ \text{cm}^{2} = 24\ \text{cm}^{2}`); Summenzeilen ohne Formelzeichenpräfix. Flächeneinheiten werden schrittweise mit dem Faktor 100 umgerechnet (mm² – cm² – dm² – m² – a – ha – km²).
 - **Seitenlängen schräger Seiten** werden nur angegeben oder als Ablenker verwendet, nie berechnet (kein Satz des Pythagoras).
-- Die Notation (O, u, Höhenbezeichnung) folgt den Auftragsvorgaben; der Abgleich mit dem Zeichenkatalog ist offen (CURRICULUM_SOURCES.md, DECISIONS.md O14).
+- Die Notation (O, u, Höhenbezeichnung) folgt den Auftragsvorgaben; der Abgleich mit dem Zeichenkatalog ist offen (CURRICULUM_SOURCES.md, DECISIONS.md O14). *Stand 09.12.2026 (D27):* u, A und O sind amtlich bestätigt; Höhen nach E-03a kontextabhängig (g/h oder a/h_a); Streckenlängen nach E-03b mit Betragsstrichen (die Beschriftung einer Strecke in der Abbildung mit Überstrich bleibt zulässig); Rautenseite a (E-03c). Offen bleiben die technische Korrektur (Q04, Q05), die Sichtprüfung der gerenderten Abbildungen und die fachliche Abnahme (O14).
 
 ## Terme und Gleichungen (P2.2.4, 05.12.2026)
 - **Grund- und Lösungsmengen:** G, L, ∅ und Mengenklammern im Klartext; in KaTeX `\\mathbb{N}`, `\\mathbb{Z}`, `\\mathbb{Q}`, `\\emptyset`, `\\{ \\}`. ℕ ist die Menge der natürlichen Zahlen **ohne** null (ℕ₀ würde die null enthalten und wird nicht als Grundmenge verwendet); 0 ∈ ℤ, 0 ∉ ℕ. Ein ∅ im Klartext und in KaTeX.
