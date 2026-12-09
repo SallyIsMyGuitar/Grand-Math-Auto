@@ -130,7 +130,7 @@ Aufenthaltsverhalten [Z09]:
 - Kleine Idle-Animationen sind vorgesehen.
 - Keine wechselnden Aufenthaltsorte, keine komplexen Tagesabläufe; Lehrkräfte sind zuverlässig auffindbar.
 
-Lehrkräfte bleiben die einzigen regulären Auftraggeber [N20, D26]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind `GDD.md` Abschnitt 14.2 und die fachliche Konsolidierung (D27, E-08, sofern gemergt). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
+Lehrkräfte bleiben die einzigen regulären Auftraggeber [N20, D26]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind die fachliche Konsolidierung `DECISIONS.md` D27/E-08 mit der Kompetenzzuordnung in `CURRICULUM.md` und die gemeinsame Lehrkräftetabelle in `GDD.md` Abschnitt 14.2. Für die Standorte bleibt Z08 maßgeblich; die Aufenthaltsorte nach N43 sind historisch und durch Z08 ersetzt, die Eigenarten nach N44 gelten unverändert (bestätigt durch K-R). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
 
 ## 7. Startpunkt
 - Beim **erstmaligen Betreten** von Zahlenheim startet die Spielfigur auf dem **Marktplatz**; von dort ist die Stadt frei erkundbar [Z10, N52].
@@ -228,7 +228,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - Die fünf besonderen Orte bleiben unabhängig von Spezialmissionen entdeckbar; bestehende mathematische Zugangsbedingungen bleiben grundsätzlich erhalten [N46, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; die Spielfigur betritt keinen Innenraum [K-S].
 - Der Geheime Aussichtspunkt [N46] darf am selben Schauplatz wie der Aussichtshügel [Z07] liegen; die Ausgestaltung erfolgt beim Levelentwurf [K-Q].
 - Die weltübergreifende Richtwerttabelle (N33, GDD 8.5) bleibt bestehen; ihre Spalte „Besondere Orte“ zählt die zusätzlichen freiwilligen Entdeckungsorte nicht mit [K-Q].
-- **Offen:** konkrete zusätzliche Orte und Positionen aller Entdeckungsorte (Levelentwurf), Abgrenzung gleichartiger Schauplätze nach N46, technische Umsetzung und Mechanik der mathematischen Zugänge (K-C).
+- **Offen:** konkrete zusätzliche Orte und Positionen aller Entdeckungsorte (Levelentwurf), räumliche Abgrenzung gleichartiger Schauplätze, die nach N46 konzeptionell eindeutig zu unterscheiden sind (Spezialmission „Das Geheimlabor“ und besonderer Ort Geheimes Forschungslabor; Lehrkraftstandort Autowerkstatt und besonderer Ort Verlassene Werkstatt), technische Umsetzung und Mechanik der mathematischen Zugänge (K-C).
 
 **Voraussetzungen für das Meisterabzeichen Zahlenheim** (N41, präzisiert durch K-Q): alle acht Lehrkräfte gefunden, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen, alle fünf besonderen Orte entdeckt. Zusätzliche freiwillige Entdeckungsorte und betretbare Innenräume sind **keine** Voraussetzung [K-Q, K-S].
 
@@ -324,7 +324,7 @@ Die erste vollständige Erprobungsversion enthält alle acht Spezialmissionen [K
 - **K-R** *(entschieden)*: Persönlichkeiten und Titel unverändert, Schauplätze an Z08 angepasst (Abschnitt 13).
 - **K-S** *(entschieden)*: Außeninteraktionen statt betretbarer Innenräume in der ersten vollständigen Erprobungsversion (Abschnitte 5, 12, 13). Für Z34 bezeichnet „erste Ausbaustufe“ diese Erprobungsversion; Z67 ist von K-S nicht berührt.
 
-**Offene Gestaltungsfragen aus K-Q bis K-S:** konkrete zusätzliche Entdeckungsorte und Positionen aller Orte; Abgrenzung gleichartiger Schauplätze (Laboreingang in „Das Geheimlabor“ und Geheimes Forschungslabor, Autowerkstatt und Verlassene Werkstatt) beim Levelentwurf; Mechanik von Zugangsrätseln und Missionsdialogen (K-C).
+**Offene Gestaltungsfragen aus K-Q bis K-S:** konkrete zusätzliche Entdeckungsorte und Positionen aller Orte; räumliche Abgrenzung gleichartiger Schauplätze beim Levelentwurf (Laboreingang der Spezialmission „Das Geheimlabor“ und besonderer Ort Geheimes Forschungslabor sowie aktive Autowerkstatt als Lehrkraftstandort und besonderer Ort Verlassene Werkstatt sind konzeptionell eindeutig zu unterscheiden [N46]); Mechanik von Zugangsrätseln und Missionsdialogen (K-C).
 
 **Bestehende projektweite offene Punkte mit Bezug zu Zahlenheim (unverändert offen):** K-A (Haupt- und Pausenmenü, Weltwechsel, auch Weltübergänge nach Z11), K-B (Minimap), K-C (Spezialmissionsmechaniken), K-D (Missionsgröße und Schwierigkeit), K-E (Spielstand, Erhalt von Einstellungen), K-F (noch nicht fertiggestellte Welten), K-G (Hosting und Datenschutz), K-H (Fahrzeugkollisionen mit Fußgängern und Lehrkräften; teilweise präzisiert), K-K (gestalterische Detailvorgaben; teilweise präzisiert), XP- und Sternbalancing. K-J wird ausschließlich in der fachlichen Konsolidierung (D27) behandelt.
 
