@@ -1,10 +1,12 @@
 # Grand Math Auto (GMA) – Game Design Document
 
-**Stand:** 08.12.2026 · **Status:** Verbindliches Zielkonzept nach der konzeptionellen Neuausrichtung (DECISIONS.md D25, N01–N100) · **Game Director:** Stefan Späth
+**Stand:** 09.12.2026 · **Status:** Verbindliches Zielkonzept nach der konzeptionellen Neuausrichtung (DECISIONS.md D25, N01–N100), präzisiert durch D26 · **Game Director:** Stefan Späth
 
 Dieses Dokument ist die zentrale, verbindliche Quelle für das **Zielkonzept** von Grand Math Auto. Es beschreibt, was das Spiel werden soll, nicht, was bereits implementiert ist. Der tatsächliche Implementierungsstand steht in `README.md`, `ARCHITECTURE.md`, `TASKS.md` und `CHANGELOG.md`.
 
 Die Verweise in eckigen Klammern (z. B. [N08]) führen zu den Einzelentscheidungen in `DECISIONS.md`, Abschnitt „Konzeptionelle Neuausrichtung“. N01–N49 wurden gemeinsam mit dem Game Director beschlossen, N50–N100 im Auftrag des Game Directors durch den konzeptionellen Berater ergänzt. Bei Widersprüchen entscheidet der Game Director; offene Punkte (Abschnitt 16) sind durch dieses Dokument nicht stillschweigend entschieden.
+
+**Verbindlichkeit (D26, 09.12.2026):** Festlegungen ohne Kennzeichen sind verbindlich; der Game Director hat N50–N100 einschließlich N-XP und N-RANG gesammelt bestätigt. Als **vorläufig** gekennzeichnete Werte bleiben vorläufig, als **fachlich zu prüfen** gekennzeichnete Inhalte brauchen die fachliche Freigabe durch den Game Director, **offene** Punkte bleiben offen. Die Präzisierungen aus D26 (Verweise [D26]) haben Vorrang vor dem ursprünglichen Wortlaut der N-Entscheidungen.
 
 Die frühere Fassung dieses Dokuments (Konzeptbaseline 0.1.0 vom 02.12.2026 mit realen Städten, Auftragsterminals, Profilfilter und automatischer Browserspeicherung) ist durch die Neuausrichtung ersetzt. Sie bleibt über die Git-Historie und die Entscheidungen D01–D24 nachvollziehbar.
 
@@ -93,7 +95,7 @@ Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathemati
 - Missionsziele erscheinen als temporäre Markierungen auf der Entdeckerkarte; keine automatische Routenberechnung, keine permanenten Richtungspfeile [N28].
 
 ### 6.2 Missionsgrößen
-Drei frei wählbare Größen [N11]:
+Drei frei wählbare Größen für die wiederholbaren Mathematikmissionen [N11, D26]:
 
 | Größe | Aufgaben |
 |---|---:|
@@ -112,12 +114,14 @@ Fünf wiederverwendbare Mechaniken; alle enthalten mathematische Herausforderung
 | Erkundungsauftrag | Orte aufsuchen, verbunden mit Aufgaben |
 | Rätselauftrag | Mathematische Rätsel lösen, um etwas zu öffnen oder freizuschalten |
 
-Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechanik je Typ wird bei der Ausarbeitung festgelegt (Abschnitt 16).
+**Verwendung der Typen [D26]:** Wiederholbare Missionen sind ausschließlich Mathematikaufträge, also Aufgabenserien bei der jeweiligen Lehrkraft. Liefer-, Such-, Erkundungs- und Rätselauftrag sind den individuellen Spezialmissionen vorbehalten; eine Spezialmission kann mehrere Typen kombinieren. Alle fünf Typen bleiben Bestandteil des Zielkonzepts.
+
+Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechanik je Typ wird bei der Ausarbeitung festgelegt (Abschnitt 16, K-C).
 
 ### 6.4 Wiederholbare Mathematikmissionen und Spezialmissionen
-- Jede Lehrkraft bietet wiederholbare Mathematikmissionen in drei Schwierigkeitsstufen an [N10, N12].
+- Jede Lehrkraft bietet wiederholbare Mathematikmissionen in drei Schwierigkeitsstufen an [N10, N12]. Sie bestehen ausschließlich aus mathematischen Aufgabenserien bei der Lehrkraft [D26].
 - Zusätzlich bietet jede Lehrkraft eine individuelle **Spezialmission** an. Sie wird nach dem ersten Stern der Lehrkraft freigeschaltet [N38], ist einmalig erfolgreich abzuschließen und nach einem Abbruch erneut startbar [N31, N63].
-- Spezialmissionen entstehen durch unterschiedliche Geschichten, Schauplätze und Kombinationen der fünf Missionstypen [N32].
+- Spezialmissionen entstehen durch unterschiedliche Geschichten, Schauplätze und Kombinationen der fünf Missionstypen [N32]. Nur in Spezialmissionen kommen Liefer-, Such-, Erkundungs- und Rätselauftrag vor [D26].
 - Bei wiederkehrenden Lehrkräften gibt es je Welt eine eigene Spezialmission [N39].
 
 ## 7. Mathematik und Didaktik
@@ -125,10 +129,11 @@ Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechan
 - Ausschließlich gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III; verbindliche fachliche Prüfung anhand des LehrplanPLUS erforderlich [N23, N75].
 - Kumulatives Grundwissen je Welt (Abschnitt 4.1) [N08].
 - Dynamisch generierte Aufgaben mit fachlich geprüften Parametern, bei jeder Wiederholung neu erzeugt [N37, N72].
-- Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md`. Quellen: `CURRICULUM_SOURCES.md`.
+- Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` (dort als historisch gekennzeichnete Abschnitte ausgenommen). Quellen: `CURRICULUM_SOURCES.md`.
+- **Begriff Grundwissen [D26]:** bezeichnet im Projekt die gemeinsamen Inhalte der amtlichen Dokumente „Grundlegende Inhalte“ des LehrplanPLUS. Die genaue fachliche Abgrenzung ist Teil der offenen Grundwissenszuordnung (Abschnitt 16, Punkt 1).
 
 ### 7.2 Schwierigkeitsstufen
-Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]:
+Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]. **Begriff [D26]:** „Schwierigkeitsstufe“ (kurz „Stufe“) meint in diesem Dokument immer diese Missionsstufe. Die Stufen 1–3 der Generatorfamilien in `TASK_GENERATORS.md` heißen „Generatorniveau“; ihre Zuordnung zu den Schwierigkeitsstufen ist offen (K-J).
 
 | Stufe | Aufgabenstruktur |
 |---|---|
@@ -140,7 +145,8 @@ Der Stern einer Stufe schaltet die nächste Stufe frei [N68]. Alle erreichten St
 
 ### 7.3 Fehlerkultur und Hilfen
 - Mehrere Lösungsversuche sind möglich [N13, N69].
-- Hilfen: zunächst ein mathematischer Hinweis, anschließend bei Bedarf die Musterlösung [N70].
+- Gestufte Hilfen [N70, D26]: **Hinweis 1** gibt einen kleinen mathematischen Denkanstoß, **Hinweis 2** eine konkretere mathematische Hilfestellung, danach steht die **Musterlösung** zur Verfügung.
+- Schon die Nutzung von Hinweis 1 schließt die Wertung als selbstständig gelösten Erstversuch aus; zwischen Hinweis 1 und Hinweis 2 gibt es keine XP-Abstufung [D26].
 - Selbstständiges Lösen bringt mehr XP [N13].
 - Keine Minuspunkte, keine verlorenen Leben, keine Zeitlimits; Zeit ist kein Bewertungskriterium [N13, N71].
 
@@ -157,15 +163,26 @@ Der Stern einer Stufe schaltet die nächste Stufe frei [N68]. Alle erreichten St
 
 Die pädagogische Eignung dieser Schwelle ist in praktischen Spieltests zu prüfen (vorläufig).
 
+**Wertung von Lösungsversuchen [D26]:** Die differenzierte Antwortvalidierung (`MATH_VALIDATION.md`) bleibt erhalten.
+
+| Ergebnis der Prüfung | Wertung |
+|---|---|
+| Leere oder ungültige Eingabe (`invalid_input`) | kein Lösungsversuch; der Erstversuch bleibt erhalten |
+| Mathematisch richtig, aber in unzulässiger Form (`needs_form`, z. B. nicht vollständig gekürzter Bruch, wenn vollständiges Kürzen verlangt ist) | getrennt von falschen Ergebnissen erfasst; kein richtiger Erstversuch |
+| Mathematisch falsch (`incorrect`), auch durch Tippfehler | Fehlversuch |
+| Richtig (`correct`) als erste gewertete Eingabe ohne Hinweis | richtiger Erstversuch, zählt für den Stern |
+
+Folge: Beim Kurzauftrag (3 von 3) verhindert bereits eine Formkorrektur den Stern.
+
 ### 7.5 Eingabe
 Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen möglichst weiterverwendet werden [N74]. Ob und in welchem Umfang dies technisch möglich ist, wird in der technischen Bestandsaufnahme geklärt.
 
 ## 8. Fortschritt, XP, Ränge und Sterne
 ### 8.1 XP
 - Ein globales XP-Konto über alle Welten [N40]. Schwierigere Aufgaben bringen mehr XP [N04].
-- XP werden bei vollständig abgeschlossenen Missionen gutgeschrieben; kein zusätzlicher Bonus für den Missionsumfang.
+- XP werden bei vollständig abgeschlossenen Missionen gutgeschrieben; kein zusätzlicher Bonus für den Missionsumfang [N-XP].
 
-**Vorgeschlagenes XP-Balancing (vorläufig, nicht validiert):**
+**Vorgeschlagenes XP-Balancing (vorläufig, nicht validiert) [N-XP, präzisiert durch D26]:** Die Stufen sind Schwierigkeitsstufen (Abschnitt 7.2). „Beim ersten Versuch selbstständig richtig“ heißt: erste gewertete Eingabe richtig, ohne Hinweis. „Nach Korrektur oder Hinweis richtig“ umfasst richtige Lösungen nach einem Fehlversuch, nach einer Formkorrektur oder nach Hinweis 1 oder 2, ohne Unterschied zwischen den Hinweisen.
 
 | Aufgabenbearbeitung | Stufe 1 | Stufe 2 | Stufe 3 |
 |---|---:|---:|---:|
@@ -174,7 +191,7 @@ Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen m
 | Mit Musterlösung abgeschlossen | 2 XP | 4 XP | 6 XP |
 
 ### 8.2 Ränge
-Zehn feste Ränge mit individuellen Titeln und Abzeichen in einheitlichem Grafikstil; Aufstieg durch XP; keine Einschränkung des Spielzugangs [N25, N40]:
+Zehn feste Ränge mit individuellen Titeln und Abzeichen in einheitlichem Grafikstil; Aufstieg durch XP; keine Einschränkung des Spielzugangs [N25, N40, N-RANG]:
 
 1. Neuling · 2. Spurensucher · 3. Entdecker · 4. Abenteurer · 5. Tüftler · 6. Knobler · 7. Könner · 8. Experte · 9. Meister · 10. Legende
 
@@ -185,7 +202,7 @@ Drei Sterne je Lehrkraft und Welt, je einer pro gemeisterter Schwierigkeitsstufe
 
 ### 8.4 Spielziel und Auszeichnungen
 - **Meisterabzeichen** je Welt (vier insgesamt). Voraussetzung: alle Lehrkräfte gefunden, alle Sterne erworben, alle Spezialmissionen abgeschlossen, alle besonderen Orte entdeckt [N26, N41].
-- **Gesamtauszeichnung** für die Vervollständigung aller vier Welten [N26].
+- **Gesamtauszeichnung** für die Vervollständigung aller vier Welten, also für alle vier Meisterabzeichen [N26, D26].
 - Missionen bleiben danach wiederholbar [N26].
 - Belohnungen sind ausschließlich XP, Sterne, Entdeckungen und Abzeichen [N66].
 
@@ -209,7 +226,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - **Auszeichnungen:** eigene Übersicht für Ränge und Meisterabzeichen [N81].
 - **XP, Rang und Entdeckungsfortschritt** werden ausschließlich im Abenteuerbuch angezeigt [N27].
 - **Spielpause:** Beim Öffnen des Abenteuerbuchs pausiert die Spielwelt [N83].
-- **Benachrichtigungen:** kurze Einblendungen bei neuen Entdeckungen und Auszeichnungen [N82].
+- **Benachrichtigungen:** kurze Einblendungen bei neuen Entdeckungen und Auszeichnungen [N82]. Dazu gehört auch ein Rangaufstieg; die Einblendung widerspricht N27 nicht [D26].
 
 **Entdeckerkarte** (Bestandteil des Abenteuerbuchs, je Welt eine eigene Karte) [N16, N80]:
 - Straßen und Gebäude von Anfang an sichtbar.
@@ -234,7 +251,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 ## 12. Spielstand und Datenschutz
 - **Spielstand ausschließlich über einen kopierbaren Spielstandscode.** Kein automatisches dauerhaftes Speichern im Browser als reguläres Spielstandssystem, keine Benutzerkonten, keine serverseitige Speicherung [N21].
 - Der Code ist versioniert und kompakt und enthält sämtliche dauerhaften Fortschritte [N86]. Fahrzeugpositionen und laufende Missionen werden nicht gespeichert [N87].
-- Beim Spielende erscheint ein deutlicher Hinweis, den Spielstandscode zu sichern [N88].
+- Beim Spielende erscheint ein deutlicher Hinweis, den Spielstandscode zu sichern [N88]. Was „Spielende“ in einer Web-App bedeutet und wie mit ungesichertem Fortschritt umgegangen wird, ist offen (K-E).
 - Keine Anmeldung, keine Spielernamen, keine personenbezogenen Daten, keine Online-Ranglisten [N89].
 
 ## 13. Grafik, Atmosphäre und Audio
@@ -336,9 +353,15 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 12. Wiederverwendbarkeit einzelner vorhandener Implementierungsmodule.
 13. Neue Roadmap und Entwicklungsreihenfolge.
 
-**Klärungsbedarf aus der Konsistenzprüfung** (redaktionell erkannt, nicht entschieden; Details in `DECISIONS.md`, Abschnitt „Konzeptionelle Neuausrichtung“):
-- K-A: Rückkehr ins Hauptmenü für den Weltenwechsel während einer laufenden Sitzung (N22, N84) und ob es zusätzlich ein Pausenmenü im Spiel gibt.
-- K-B: Minimap im HUD: Das vorhandene HUD enthält eine Minimap; N27 nennt sie nicht, N28/N80 verorten die Karte im Abenteuerbuch.
-- K-C: Konkrete Spielmechanik der Missionstypen Liefer-, Such-, Erkundungs- und Rätselauftrag sowie der mathematischen Zugänge zu besonderen Orten.
-- K-D: Auswahl von Missionsgröße und Schwierigkeitsstufe im Annahmedialog (Bedienablauf).
-- K-E: Umgang mit nicht gesichertem Fortschritt beim Neuladen der Seite, da der Spielstand ausschließlich über den Code erhalten bleibt (N21, N88).
+**Klärungsbedarf aus den Konsistenzprüfungen** (nicht entschieden; Details, Abhängigkeiten und späteste Entscheidungszeitpunkte in `DECISIONS.md`, Abschnitte „Konzeptionelle Neuausrichtung“ und „Bereinigung nach der Konsistenzprüfung“). K-E, K-F und K-G sind spätestens vor der ersten praktischen Erprobung mit Schülerinnen und Schülern zu klären:
+- K-A: Rückkehr ins Hauptmenü für den Weltenwechsel während einer laufenden Sitzung (N22, N84), ob es zusätzlich ein Pausenmenü im Spiel gibt, Weltenwechsel bei aktiver Mission und Erhalt des Fortschritts beim Wechsel innerhalb der Sitzung.
+- K-B: Minimap im HUD: Das vorhandene HUD enthält eine Minimap; N27 nennt sie nicht, N28/N80 verorten die Karte im Abenteuerbuch. Ohne Minimap müsste bei Spezialmissionen mit Liefer-, Such- oder Erkundungsanteil das Abenteuerbuch geöffnet werden, was die Welt pausiert (N83).
+- K-C: Konkrete Spielmechanik der Missionstypen Liefer-, Such-, Erkundungs- und Rätselauftrag sowie der mathematischen Zugänge zu besonderen Orten. Ihre Rolle (nur in Spezialmissionen) ist durch D26 geklärt.
+- K-D: Auswahl von Missionsgröße und Schwierigkeitsstufe im Annahmedialog (Bedienablauf); zusätzlich, ob Spezialmissionen eine eigene Größen- oder Stufenwahl haben.
+- K-E: Umgang mit nicht gesichertem Fortschritt, da der Spielstand ausschließlich über den Code erhalten bleibt: Bedeutung von „Spielende“, Neuladen der Seite, Verwerfen eines Hintergrund-Tabs durch iPadOS, Erhalt der Einstellungen (N21, N86, N88, N91).
+- K-F: Darstellung der noch nicht entwickelten Welten 2–4 in der Weltenauswahl während der Entwicklung und Erprobung von Zahlenheim (N22, N33, N85).
+- K-G: Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG, einschließlich Ablage des Spielstandscodes (N21, N89).
+- K-H: Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften (N19, N56).
+- K-I: Abenteuerbucheinträge wiederkehrender Lehrkräfte (N36, N39, N77); erst für Welt 2 relevant.
+- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37); früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, bevor die davon abhängige Auswahl der Aufgabenfamilien und die konkrete Ausarbeitung der Schwierigkeitsstufen abgeschlossen werden, und dem Game Director zur Bestätigung vorzulegen. Die Zuordnungsregel selbst ist offen.
+- K-K: Geltung der gestalterischen Detailvorgaben aus `DESIGN_SYSTEM.md`, u. a. zu Fehlersounds und Umgebungsgeräuschen (N93–N98).

@@ -1,9 +1,11 @@
 # Grundwissenskatalog
 
 > **Hinweis 08.12.2026 (D25):** Nach der konzeptionellen Neuausrichtung umfasst das Spiel ausschließlich die **gemeinsamen** Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III, kumulativ je fiktiver Spielwelt: Zahlenheim 5 + 6, Termstadt 5–7, Achsenburg 5–8, Wurzelburg 5–9 (N08, N23, N47). Die Zuordnung zu realen Städten und die profilspezifischen Inhalte in der Tabelle unten sind historisch. Die vollständige fachliche Zuordnung anhand des LehrplanPLUS ist offen.
+>
+> **Ergänzung 09.12.2026 (D26):** Ebenfalls historisch und durch N23 abgelöst sind der Absatz „Verbindlicher Umfang“ (profilspezifische Inhalte, Abdeckung aller Inhalte 5–9 I und II/III) und im Katalogschema die Profilzugehörigkeit als Filterkriterium („Profilfilter aus Metadaten ableiten“). Die Profilangabe „alle“ in den Umsetzungsabschnitten beschreibt den implementierten Stand. Ob die Abdeckungsregel unverändert für die gemeinsamen Inhalte gilt, wird mit der offenen Grundwissenszuordnung geklärt (GDD Abschnitt 16, Punkt 1). „Grundwissen“ bezeichnet die gemeinsamen Inhalte der amtlichen „Grundlegenden Inhalte“ (DECISIONS.md D26).
 **Status: offen; Strukturvorlage, kein vollständiger fachlich geprüfter Katalog.** Die Spaltenangaben je Zeile beschreiben den historischen Stand zum Zeitpunkt der jeweiligen Umsetzung; P2.2.1 bis P2.2.5 sind inzwischen abgeschlossen, gemergt und deployed – vom Game Director bestätigt (DECISIONS.md D24). Der Quellenabgleich O14 (Geometrie) bleibt offen.
 
-Verbindlicher Umfang: offizielles Grundwissen 5–9 der bayerischen Realschule. 5/6 gemeinsam; 7–9 gemeinsame und profilspezifische Inhalte I sowie II/III. Alle Inhalte sollen in der ersten vollständigen Version abgedeckt sein. Quellen siehe CURRICULUM_SOURCES.md.
+*Historisch (Konzeptbaseline 02.12.2026, abgelöst durch N23, D25):* Verbindlicher Umfang: offizielles Grundwissen 5–9 der bayerischen Realschule. 5/6 gemeinsam; 7–9 gemeinsame und profilspezifische Inhalte I sowie II/III. Alle Inhalte sollen in der ersten vollständigen Version abgedeckt sein. Quellen siehe CURRICULUM_SOURCES.md.
 
 | Stadt | Jahrgang | Profil | Quellenextraktion | Freigabe |
 |---|---|---|---|---|
@@ -14,9 +16,10 @@ Verbindlicher Umfang: offizielles Grundwissen 5–9 der bayerischen Realschule. 
 | Augsburg | 9 | I / II/III | offen | offen |
 
 ## Katalogschema je Eintrag (Vorschlag)
-Stabile Themen-ID, Jahrgang, Profilzugehörigkeit, Originalbezeichnung, Quelle und Seite, konkret geforderte Inhalte, Voraussetzungen, zulässige Aufgabenformen, Taschenrechnerregel, Generator-IDs für Grundlagen/Anwendung/Vernetzung, Tests, Reviewstatus, fachliche Freigabe. Gemeinsame Inhalte nur einmal definieren, Profilfilter aus Metadaten ableiten. Keine Zuordnung ohne Quellenbeleg.
+Stabile Themen-ID, Jahrgang, Profilzugehörigkeit, Originalbezeichnung, Quelle und Seite, konkret geforderte Inhalte, Voraussetzungen, zulässige Aufgabenformen, Taschenrechnerregel, Generator-IDs für Grundlagen/Anwendung/Vernetzung, Tests, Reviewstatus, fachliche Freigabe. Gemeinsame Inhalte nur einmal definieren, Profilfilter aus Metadaten ableiten *(Profilfilter historisch, abgelöst durch N23)*. Keine Zuordnung ohne Quellenbeleg.
 
 ## Abdeckungsregel
+*(Geltung für das Zielkonzept im Rahmen der offenen Grundwissenszuordnung zu bestätigen; bezogen auf die gemeinsamen Inhalte nach N23.)*
 Jedes offizielle Grundwissenselement muss mindestens einer geprüften Aufgabenfamilie zugeordnet sein. Jede Familie muss zur Quelle zurückverfolgbar sein. Nicht sinnvoll automatisierbare Elemente ausdrücklich markieren und mit Game Director eine fachlich geeignete Aufgabenform entscheiden. Keine Inhalte aus späteren Jahrgängen zur künstlichen Steigerung der Schwierigkeit. Abdeckungsmatrix erst nach Quellenprüfung erstellen.
 
 ## Umsetzung P2.2.1 (04.12.2026)

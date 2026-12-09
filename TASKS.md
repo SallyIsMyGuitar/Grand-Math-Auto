@@ -4,7 +4,7 @@ Status: **Neuausrichtung 08.12.2026:** Bisherige zukünftige Aufgaben sind pausi
 | ID | Aufgabe | Abhängigkeit | Akzeptanzkriterium |
 |---|---|---|---|
 | SET-01 | GitHub-Repository und Branchprozess | Freigabe | Dokumente eingecheckt, main geschützt soweit verfügbar |
-| SET-02 | Stack und CI einrichten | SET-01 | Lockfile, Typprüfung, Tests und Build reproduzierbar — **bereit für Review** (lokal ausgeführt; GitHub-Actions-Lauf noch nicht beobachtet) |
+| SET-02 | Stack und CI einrichten | SET-01 | Lockfile, Typprüfung, Tests und Build reproduzierbar — **bereit für Review** (lokal ausgeführt; GitHub-Actions-Lauf noch nicht beobachtet; *historischer Stand 03.12.2026 — die CI läuft inzwischen regelmäßig auf GitHub, zuletzt erfolgreich für `main` @ `47dd31d`, Lauf 48268725033*) |
 | EDU-01 | Offizielle Quellen abrufen und prüfen | keine | Alle Profile und Zeichenkatalog verifiziert oder Blocker dokumentiert — **betroffen von D25:** künftig ausschließlich gemeinsame Inhalte der WPFG I und II/III (N23); Fortführung im Rahmen der fachlichen Ausarbeitung, bis dahin pausiert |
 | EDU-02 | Grundwissenskatalog erstellen | EDU-01 | Vollständige Quellen-/Themenmatrix, fachlich freigegeben — **betroffen von D25:** kumulatives Grundwissen je Welt und gemeinsame Inhalte I und II/III (N08, N23); pausiert bis zur fachlichen Ausarbeitung |
 | EDU-03 | Generator-/Validierungsverträge präzisieren | EDU-01 | Review und Testfälle — **Vertrag für P2.2.1 umgesetzt und getestet (299 Unit-Tests, 15 000 Generatorinstanzen); unabhängiges Review und fachliche Freigabe offen (historischer Stand; P2.2.1 ist inzwischen abgeschlossen, gemergt und deployed – vom Game Director bestätigt)** |
@@ -13,7 +13,7 @@ Status: **Neuausrichtung 08.12.2026:** Bisherige zukünftige Aufgaben sind pausi
 | GAME-01 | Testkarte und Kamera | SET-02 | Begehbar, Kollisionen funktionieren — **mit Phase 1 abgenommen (03.12.2026)** |
 | GAME-02 | Touch/Tastatur und Fahrzeuge | GAME-01 | Steuerung auf realem iPad geprüft, harmlose Kollisionen — **vom Game Director am 03.12.2026 nach physischem iPad-Praxistest abgenommen (0.2.5-prototype)**; Rückwärtsfahren: siehe EXT-01 |
 | GAME-03 | NPC und Terminal | GAME-01 | Interaktionen, keine ungewollte Missionsannahme — **P2.1 und Korrekturrunde P2.1.1 abgeschlossen, gemergt (PR #4) und deployed – vom Game Director bestätigt; die Angaben im Abschnitt „Phase 2 – P2.1“ sind historisch** |
-| GAME-04 | Missionen und Aufgabenoverlay | GAME-03, EDU-04 | Zustände, Pause, Hilfe, Skip, Abschluss getestet — **in Konzeption (P2.3); Variante B vom Game Director bestätigt: Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben (DECISIONS.md D24); vorgesehenes Entwicklermodell: Claude Opus 5.5, Claude Code, Denkaufwand Hoch; unabhängiges Review: GPT-6.2 Sol / Codex** — **Stand 08.12.2026:** P2.3 einschließlich P2.3.3.1/P2.3.3.2 in `main` gemergt (PR #16, #17, `0.9.0-prototype`); fachliche Abnahme und physischer iPad-Test laut Dokumentation ausstehend. Weitere Missionsentwicklung **pausiert (D25)**; Terminal und Variante B entsprechen nicht mehr dem Zielkonzept (N11, N20) |
+| GAME-04 | Missionen und Aufgabenoverlay | GAME-03, EDU-04 | Zustände, Pause, Hilfe, Skip, Abschluss getestet — **Aktueller Stand 09.12.2026:** P2.3 gemergt, technisch freigegeben (Nachreview 6228945233, D26) und deployed; fachliche Abnahme und physischer iPad-Test ausstehend; weitere Missionsentwicklung pausiert (D25). *Historischer Verlauf:* **in Konzeption (P2.3); Variante B vom Game Director bestätigt: Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben (DECISIONS.md D24); vorgesehenes Entwicklermodell: Claude Opus 5.5, Claude Code, Denkaufwand Hoch; unabhängiges Review: GPT-6.2 Sol / Codex** — **Stand 08.12.2026:** P2.3 einschließlich P2.3.3.1/P2.3.3.2 in `main` gemergt (PR #16, #17, `0.9.0-prototype`); fachliche Abnahme und physischer iPad-Test laut Dokumentation ausstehend. Weitere Missionsentwicklung **pausiert (D25)**; Terminal und Variante B entsprechen nicht mehr dem Zielkonzept (N11, N20) |
 | GAME-05 | XP, Buch, Speicherung | GAME-04 | Schwellen freigegeben, Export/Import/Reset getestet — **offen; P2.5 (Spielstandssystem) zurückgestellt, bis das Spiel in Grundzügen funktioniert, neuer Umsetzungszeitpunkt offen (DECISIONS.md D24)** — **pausiert (D25, 08.12.2026)** |
 | ART-01 | Assetstil und Platzhalter | GAME-01 | Einheitlicher Stil, Herkunft dokumentiert — Prototyp nutzt nur programmgesteuerte Platzhalter (keine Fremd-Assets); Stilabnahme offen — **pausiert (D25, 08.12.2026)** |
 | ART-02 | Einwilligungen, Titelbild, Logo, Rechte | Freigabe | Nur freigegebene Assets, Namensprüfung — **pausiert (D25, 08.12.2026)** |
@@ -474,7 +474,7 @@ Ausgangscommit von P2.3.3: `2e637d3`. Claude Sonnet 5.5, Claude Code, Denkaufwan
 Offen für spätere Phasen: P2.4 (XP/Ränge), Persistenz (P2.5), Liefer-/Code-Missionen, weitere Auftraggeber, ASCII-Minuszeichen in älteren Generatoren, O14 und amtliche PDF-Sichtprüfungen.
 
 ### P2.3.3.1 – Reviewkorrekturen K01–K09 (PR #16, 07.12.2026, 0.9.0-prototype unverändert)
-Ausgangscommit `f48a207`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** T117–T160 bestätigt.
+Ausgangscommit `f48a207`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** *(Historischer Stand; technisch freigegeben durch das Nachreview 6228945233 zu PR #17, DECISIONS.md D26. Fachliche Abnahme und physischer iPad-Test stehen weiterhin aus.)* T117–T160 bestätigt.
 
 | Paket | Befunde | Status |
 |---|---|---|
@@ -483,7 +483,7 @@ Ausgangscommit `f48a207`. Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **
 | C | K02 Changelog, K07 Spieltexte, K08 Bestätigungen/Ablösungen | umgesetzt |
 
 ### P2.3.3.2 – Testlücken aus dem Nachreview zu PR #16 (Review 6227134913, 07.12.2026, 0.9.0-prototype unverändert)
-Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** T161–T162 vom Game Director bestätigt, T163 ergänzt.
+Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Denkaufwand Mittel. **Bereit zum unabhängigen Nachreview; nicht technisch freigegeben; fachliche Abnahme und physischer iPad-Test ausstehend.** *(Historischer Stand; technisch freigegeben durch das Nachreview 6228945233 zu PR #17, DECISIONS.md D26. Fachliche Abnahme und physischer iPad-Test stehen weiterhin aus.)* T161–T162 vom Game Director bestätigt, T163 ergänzt.
 
 | Befund | Gegenstand | Status |
 |---|---|---|
@@ -493,3 +493,14 @@ Ausgangscommit `de409b9` (Merge von PR #16). Claude Sonnet 5.5, Claude Code, Den
 | P3 `DECISIONS.md:484` | Querverweis T146–T150 / T155 | umgesetzt (Einzelverweise) |
 
 **Nachreview 6228053077 (Prüfcommit `10f2af3`):** K01 (P2) Terminal-Zeigertest mit festem Seed und expliziter Typabdeckung, K02 (P3) Wirkungsprüfung des Rückwechsels zum Zähler, K03 (P3) Markdown-Tabelle T161–T163: umgesetzt. **Prüfpunkt für die physische iPad-Abnahme:** schneller Tipp auf „Hinweis 1“ direkt nach „Weiter“ wurde als `click.detail = 2` verworfen (Bestandsverhalten, keine Änderung am Doppelklickschutz); siehe TESTING.md, Checkliste Punkt 12.
+
+## Dokumentationsbereinigung nach der Konsistenzprüfung (09.12.2026, D26)
+Branch `claude/project-thread-lsu7xt`, Ausgangscommit `47dd31d`. Reine Dokumentationsänderung nach Freigabe des Game Directors; kein Anwendungscode, keine Tests, keine CI, keine Version, keine neue Roadmap.
+
+| Umfang | Status |
+|---|---|
+| Entscheidungen B01, B05, B06, B11, B09 als D26 dokumentiert, betroffene N-Entscheidungen und GDD präzisiert | umgesetzt |
+| Abgelöste Anforderungen in CURRICULUM.md, TASK_GENERATORS.md, TESTING.md, DESIGN_SYSTEM.md gekennzeichnet | umgesetzt |
+| Ist-Stand (Commit, CI, technische Freigabe P2.3, Veröffentlichung) in AGENTS.md, README.md, ROADMAP.md, ARCHITECTURE.md, TASKS.md, CHANGELOG.md | umgesetzt |
+| Offene Punkte K-A bis K-E präzisiert, K-F bis K-K neu erfasst | dokumentiert, nicht entschieden |
+| Unabhängiges Review (Codex) und Freigabe durch den Game Director | ausstehend |

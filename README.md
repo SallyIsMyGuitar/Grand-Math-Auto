@@ -1,7 +1,7 @@
 # Grand Math Auto
 Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2 – ein Spiel mit integrierter Mathematik für die bayerische Realschule.
 
-> **Projektstand 08.12.2026:** Das Spielkonzept wurde neu ausgerichtet (`DECISIONS.md` D25, N01–N100). Die bisherige Roadmap ist **pausiert**; eine neue Roadmap wird erst nach einem gesonderten Auftrag erstellt. Das vorhandene Spiel ist ein technischer Prototyp (`0.9.0-prototype`) auf Basis des früheren Konzepts. Funktionen des neuen Zielkonzepts sind **noch nicht implementiert**, sofern unten nicht ausdrücklich anders angegeben.
+> **Projektstand 09.12.2026:** Das Spielkonzept wurde neu ausgerichtet (`DECISIONS.md` D25, N01–N100) und nach einer Konsistenzprüfung präzisiert (D26). Die bisherige Roadmap ist **pausiert**; eine neue Roadmap wird erst nach einem gesonderten Auftrag erstellt. Das vorhandene Spiel ist ein technischer Prototyp (`0.9.0-prototype`) auf Basis des früheren Konzepts. Funktionen des neuen Zielkonzepts sind **noch nicht implementiert**, sofern unten nicht ausdrücklich anders angegeben.
 
 ## Worum es geht
 Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei verfügbaren Fahrzeugen, entdecken skurrile Lehrkräfte und versteckte Orte und lösen Mathematikmissionen. Fortschritt wird in einem **Abenteuerbuch** gesammelt.
@@ -20,7 +20,7 @@ Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei ve
 | 3 | Achsenburg | 5 + 6 + 7 + 8 | Jgst. 9 |
 | 4 | Wurzelburg | 5 + 6 + 7 + 8 + 9 | Jgst. 10 |
 
-**Mathematik, Missionen und Abenteuerbuch:** Lehrkräfte sind die einzigen Auftraggeber. Jede Lehrkraft hat ein mathematisches Spezialgebiet, drei Schwierigkeitsstufen und wiederholbare Missionen (Kurz-, Standard-, Großauftrag mit 3, 5 oder 10 Aufgaben) sowie eine einmalige Spezialmission nach dem ersten Stern. Aufgaben werden dynamisch generiert; Korrekturen, Hinweise und Musterlösungen sind möglich, ohne Zeitlimit und ohne Minuspunkte.
+**Mathematik, Missionen und Abenteuerbuch:** Lehrkräfte sind die einzigen Auftraggeber. Jede Lehrkraft hat ein mathematisches Spezialgebiet, drei Schwierigkeitsstufen und wiederholbare Mathematikmissionen als Aufgabenserien (Kurz-, Standard-, Großauftrag mit 3, 5 oder 10 Aufgaben) sowie eine einmalige Spezialmission nach dem ersten Stern. Liefer-, Such-, Erkundungs- und Rätselaufträge kommen nur in Spezialmissionen vor. Aufgaben werden dynamisch generiert; Korrekturen, zwei gestufte Hinweise und eine Musterlösung sind möglich, ohne Zeitlimit und ohne Minuspunkte.
 
 **Fortschrittssysteme:** globale XP und zehn Ränge, drei Sterne je Lehrkraft und Welt, Entdeckerkarte, vier Meisterabzeichen und eine Gesamtauszeichnung. Kein Wirtschaftssystem. Spielstand ausschließlich über einen kopierbaren Spielstandscode, ohne Konten und ohne personenbezogene Daten.
 
@@ -30,10 +30,19 @@ Zunächst wird nur **Zahlenheim** konzipiert, entwickelt und praktisch erprobt. 
 Technisches Fundament aus Phase 1 und Phase 2 (P2.1–P2.3) auf Basis des **früheren** Konzepts:
 - Testkarte (`diedorf-test`, Name aus dem früheren Konzept), Spielfigur, Top-down-Kamera, Touch- und Tastatursteuerung, ein Testfahrzeug mit harmlosen Kollisionen, HUD mit Minimap und Menü.
 - Mathematische Engine mit 25 Generatorfamilien zu Inhalten der Jahrgangsstufen 5 und 6, regelbasierte Validierung, KaTeX- und SVG-Darstellung.
-- Missionssystem P2.3 (GAME-04): eine Lehrkraft und ein Auftragsterminal mit je fünf Aufgaben, Aufgabenoverlay mit mathematischer Bildschirmtastatur, Hinweisen und Musterlösung, Abschluss, Abbruch und Wiederholung. Gemergt mit PR #16 und #17; laut Dokumentation stehen fachliche Abnahme und physischer iPad-Test aus.
+- Missionssystem P2.3 (GAME-04): eine Lehrkraft und ein Auftragsterminal mit je fünf Aufgaben, Aufgabenoverlay mit mathematischer Bildschirmtastatur, Hinweisen und Musterlösung, Abschluss, Abbruch und Wiederholung. Gemergt mit PR #16 und #17 und technisch freigegeben (Nachreview 6228945233, `DECISIONS.md` D26); fachliche Abnahme und physischer iPad-Test stehen aus.
 - **Nicht vorhanden:** XP, Ränge, Sterne, Abenteuerbuch, Entdeckerkarte, Spielstand, Innenräume, Verkehr, Audio, weitere Lehrkräfte, Welten und Missionstypen.
 
 Das Auftragsterminal ist im Code vorhanden, im Zielkonzept aber nicht mehr vorgesehen. Welche Module weiterverwendet werden, wird in einer gesonderten technischen Bestandsaufnahme geklärt. Details: `ARCHITECTURE.md`, `TASKS.md`, `CHANGELOG.md`.
+
+### Prüf- und Veröffentlichungsstand (09.12.2026)
+| Kategorie | Stand |
+|---|---|
+| Automatisiert geprüft | CI für `main` @ `47dd31d` erfolgreich ([Lauf 48268725033](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48268725033)) |
+| Unabhängig technisch freigegeben | Phase 1 (D21), P2.3 (D26); P2.1–P2.2.6 als abgeschlossen bestätigt (D24) |
+| Fachlich abgenommen | Phase 1 (D19); P2.3 offen |
+| Praktisch erprobt (physisches iPad) | Phase 1 (`0.2.5-prototype`); P2.3 offen |
+| Veröffentlicht (GitHub Pages) | `458c347` am 09.12.2026 ([Lauf 48264989452](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48264989452)), `0.9.0-prototype`; `main` weicht nur in zehn Markdown-Dokumenten ab |
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.

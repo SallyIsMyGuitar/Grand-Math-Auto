@@ -1,6 +1,8 @@
 # Design System
 
 > **Hinweis 08.12.2026 (D25):** Dieses Dokument beschreibt den Gestaltungsstand des früheren Konzepts. Verbindlich für das Zielkonzept ist `GDD.md`: einheitliche Retro-Pixelgrafik in Anlehnung an GTA 2 (N93), dezente abschaltbare Musik (N95), HUD ohne XP- und Ranganzeige (N27), fiktive Städte statt Panorama realer Orte (N05), keine Auftragsterminals (N20). Abweichende Angaben unten (Terminalfarbe, Titelpanorama, HUD-Inhalte, „keine Musik“) sind historisch.
+>
+> **Ergänzung 09.12.2026 (D26):** Der Status „Stil bestätigt“ bezieht sich auf den früheren Hybridstil (D12) und ist historisch; maßgeblich ist N93. Ebenfalls historisch sind die „Wahrzeichen“ realer Städte und die Verwaltung von Einwilligungen realer Personen, da Lehrkräfte und Orte ausschließlich fiktiv sind (N05). Weiter als vorläufige Arbeitsgrundlage nutzbar, solange das GDD nichts anderes festlegt: Farbe nie als einziges Signal, Kontrast- und Gerätetests, deutschsprachige Beschriftungen, Touchflächen mindestens 44 CSS-Pixel, keine Funktion nur über Hover, sichtbarer Tastaturfokus, Assetregister. **Offen (K-K):** ob Pixelmaße und Palette, „keine negativen Fehlersounds“ und „Umgebung während Aufgaben still“ für das Zielkonzept gelten; zu entscheiden bei der gestalterischen Ausarbeitung von Zahlenheim.
 Status: Stil bestätigt; Maße, Palette und Layoutdetails vorläufig.
 
 ## Grafik
