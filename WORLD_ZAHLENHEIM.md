@@ -74,7 +74,8 @@ Alle Werte sind **Richtwerte**, keine verbindlichen technischen Grenzwerte und k
 | Gebäude | etwa 60 |
 | Straßen | etwa 20 |
 | Durchquerung zu Fuß | etwa drei bis vier Minuten |
-| Stadtbereiche | fünf erkennbare Bereiche |
+
+Die **fünf Stadtbereiche** sind keine Richtwerte, sondern verbindlich beschlossen [Z02, Z06]; ihre konkreten Abmessungen und Grenzen sind offen.
 
 **Offen:** Kartengröße, Weltkoordinaten, Maßstab und konkrete Bewegungsgeschwindigkeiten werden später anhand der vorhandenen Engine abgestimmt [Z03]. Die Zahl der besonderen Orte und Entdeckungsorte ist in Abschnitt 12 behandelt.
 
