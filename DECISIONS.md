@@ -1,24 +1,26 @@
 # Entscheidungsregister
 Stand 02.12.2026. Konsolidierte Entscheidungen aus der Konzeptphase, keine wörtliche Rekonstruktion sämtlicher Kreativimpulse.
 
+**Hinweis (08.12.2026):** Die konzeptionelle Neuausrichtung (D25, N01–N100, Abschnitt „Konzeptionelle Neuausrichtung“ am Ende) löst mehrere der folgenden Konzeptentscheidungen ganz oder teilweise ab. Sie bleiben als historischer Stand erhalten und sind im Statusfeld gekennzeichnet.
+
 | ID | Entscheidung | Status |
 |---|---|---|
-| D01 | Gewaltfreie GTA-inspirierte Sandbox, Mathematik zentral, keine Storypflicht | bestätigt |
-| D02 | Vier frei zugängliche Städte, komprimierte Realität, 5–9 | bestätigt |
-| D03 | Fester Avatar, stationäre Lehrer, bewegte NPCs, Terminals | bestätigt |
+| D01 | Gewaltfreie GTA-inspirierte Sandbox, Mathematik zentral, keine Storypflicht | bestätigt · historisch; teilweise abgelöst durch N01, N07 (D25) |
+| D02 | Vier frei zugängliche Städte, komprimierte Realität, 5–9 | bestätigt · historisch; abgelöst durch N05, N08, N47 (D25) |
+| D03 | Fester Avatar, stationäre Lehrer, bewegte NPCs, Terminals | bestätigt · historisch; teilweise abgelöst durch N10, N19, N20, N39 (D25) |
 | D04 | Fahrzeuge frei, harmlose Kollisionen, keine Besitz-/Geldmechanik | bestätigt |
-| D05 | Drei Missionstypen, wiederholbar, höchstens eine aktiv, kein Zeitdruck | bestätigt |
-| D06 | Drei Schwierigkeitsstufen, einfache adaptive Anpassung | bestätigt |
-| D07 | Vollständiges offizielles Grundwissen I und II/III, Profilfilter | bestätigt |
+| D05 | Drei Missionstypen, wiederholbar, höchstens eine aktiv, kein Zeitdruck | bestätigt · historisch; teilweise abgelöst durch N02, N11, N32 (D25) |
+| D06 | Drei Schwierigkeitsstufen, einfache adaptive Anpassung | bestätigt · historisch; teilweise abgelöst durch N12, N68 (D25) |
+| D07 | Vollständiges offizielles Grundwissen I und II/III, Profilfilter | bestätigt · historisch; abgelöst durch N23 (D25) |
 | D08 | Regelbasierte Validierung, gestufte Hilfen, Skip nach Lösung, gekürzte Endbrüche | bestätigt |
-| D09 | XP, sechs Ränge, Buch, keine Ranglisten/Überwachung | bestätigt |
-| D10 | Lokale Speicherung und portabler Code, keine Konten | bestätigt |
-| D11 | Tablet-first, Tastatur, minimalistische UI, nur Hochdeutsch | bestätigt |
-| D12 | Hybridgrafik, natürliche Farben, statisches Panorama, funktionale Animationen | bestätigt |
-| D13 | Keine Musik, Umgebung und positive Effekte separat schaltbar | bestätigt |
+| D09 | XP, sechs Ränge, Buch, keine Ranglisten/Überwachung | bestätigt · historisch; teilweise abgelöst durch N03, N25, N-RANG (D25) |
+| D10 | Lokale Speicherung und portabler Code, keine Konten | bestätigt · historisch; abgelöst durch N21 (D25) |
+| D11 | Tablet-first, Tastatur, minimalistische UI, nur Hochdeutsch | bestätigt · historisch; teilweise abgelöst durch N27 (D25) |
+| D12 | Hybridgrafik, natürliche Farben, statisches Panorama, funktionale Animationen | bestätigt · historisch; teilweise abgelöst durch N93 (D25) |
+| D13 | Keine Musik, Umgebung und positive Effekte separat schaltbar | bestätigt · historisch; teilweise abgelöst durch N91, N95 (D25) |
 | D14 | Grand Math Auto als Arbeitstitel, Rechteprüfung vor Veröffentlichung | bestätigt / Prüfung offen |
 | D15 | Phaser/TS/Vite und ergänzender Stack, modular, statisch | bestätigt |
-| D16 | Schrittweise Roadmap, KI-Rollen, Reviews und Fachfreigabe | bestätigt |
+| D16 | Schrittweise Roadmap, KI-Rollen, Reviews und Fachfreigabe | bestätigt · historisch; teilweise abgelöst durch D25, N33 |
 | D17 | 14 Markdown-Dokumente, GitHub als Projektgedächtnis | bestätigt |
 | D18 | Eigenverantwortliche Wiederholung, keine Lernplanung | bestätigt |
 
@@ -501,3 +503,206 @@ Nachreview 6227134913 (Prüfcommit `a31dd2f`, PR #16 inzwischen gemergt als `de4
 | T163 | **Begrüßungstexte neutral formuliert**, sodass sie im regulären Spiel und im Vorschaufallback zutreffen: Lehrkraft „Schau dir mein Angebot zur Bruchrechnung an.“, Terminal „Hier siehst du das Angebot mit gemischten Mathematikaufgaben.“ (kein Versprechen von Annahme oder Aufgabenanzahl). | Review P3: Im Vorschaufallback versprach die Begrüßung einen Auftrag, den die Vorschau nicht anbietet. Keine Änderung von Mechanik, Missionsdefinitionen oder Vorschauverhalten. | src/world/maps/diedorf-test.json |
 
 Der historische Querverweis in DECISIONS.md (T146–T150 / T155) ist präzisiert. Globale Zeitlimits, Retries und Workerzahl bleiben unverändert.
+
+## Konzeptionelle Neuausrichtung (08.12.2026, Game Director)
+**Reine Dokumentationsänderung.** Keine Implementierung, keine Änderung am Anwendungscode, an Tests oder CI, kein Versionssprung (0.9.0-prototype unverändert), keine neue Roadmap. Ausgangsstand: `main` @ `f8782e8` (P2.3 einschließlich PR #16 und #17 gemergt).
+
+| ID | Entscheidung | Begründung | Dateien |
+|---|---|---|---|
+| D25 | **Konzeptionelle Neuausrichtung:** Der Game Director hat in einem Brainstorming ein neues Zielkonzept beschlossen (N01–N100 unten). Das neu konsolidierte `GDD.md` ist die zentrale, verbindliche Quelle für das Zielkonzept. Die bisherige Roadmap (Phasen 3–7 sowie P2.4 und spätere Entwicklungsphasen) ist **pausiert**; sie wird erst nach einem gesonderten Auftrag neu bewertet. Das technische Fundament (P1, P2.1–P2.3) bleibt erhalten; historische Tatsachen, Entscheidungen und Abnahmeergebnisse bleiben unverändert dokumentiert. | Auftrag des Game Directors vom 08.12.2026. | GDD.md, DECISIONS.md, README.md, ROADMAP.md, TASKS.md, ARCHITECTURE.md, AGENTS.md, CHANGELOG.md, CURRICULUM.md, DESIGN_SYSTEM.md |
+
+### Nummernraum und Kennzeichnung
+- Die Entscheidungen tragen den Präfix **N** (Neuausrichtung) und behalten die Nummern des Auftrags: **N01–N100** entspricht 01–100. Der Präfix vermeidet Kollisionen mit D01–D25, T01–T163, O01–O16 und den Reviewkorrekturen K01 ff.
+- **Herkunft:** **G** = gemeinsam mit dem Game Director beschlossen (N01–N49); **B** = auf ausdrücklichen Auftrag des Game Directors durch den konzeptionellen Berater ergänzt (N50–N100 sowie N-XP und N-RANG).
+- **Kennzeichen:** **ersetzt** = löst eine frühere Entscheidung ganz oder teilweise ab (siehe „Ersetzte historische Entscheidungen“); **vorläufig** = vorläufiger Balancing- oder Richtwert, nicht validiert; **fachlich zu prüfen** = steht unter dem Vorbehalt der Prüfung anhand des LehrplanPLUS.
+- Bei mehrfach diskutierten Themen gilt die zuletzt beschlossene Variante. Der Wortlaut ist sinngemäß verdichtet; maßgeblich für die Ausgestaltung ist `GDD.md`.
+
+### Grundkonzept und Spielidentität
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N01 | Spielidentität | Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2; primär ein Spiel mit integrierter Mathematik, kein Lernprogramm mit spielerischer Oberfläche. | G | ersetzt D01 teilweise |
+| N02 | Missionskonzept | Gemischtes Auftragssystem aus kurzen Mathematikmissionen und Abenteuermissionen (Bewegung, Fahrzeuge, Spielwelt, Mathematik); freie Auftragswahl. | G | ersetzt D05 teilweise |
+| N03 | Abenteuerbuch | Zentrales Fortschritts- und Sammelsystem mit Lehrkräften, Orten und Rängen; Lehrkräfteeinträge bei erster Begegnung freigeschaltet, durch mathematische Leistungen vervollständigt. Kein Wirtschaftssystem, keine Shops, kein Ansehenssystem. | G | ersetzt D09 teilweise |
+| N04 | Fortschritt | XP durch absolvierte Missionen; schwierigere Aufgaben bringen mehr XP; Ränge sperren keine Spielbereiche. | G | |
+| N05 | Spielwelt | Vollständig fiktive Welt mit fiktiven Lehrkräften, ungewöhnlichen Schauplätzen, versteckten Orten und geheimen Zugängen; keine Nachbildung realer Städte, Schulgebäude oder Lehrkräfte. | G | ersetzt D02 teilweise |
+| N06 | Atmosphäre | Geheimnisvolle Retro-Städte mit skurrilem Humor und GTA-2-Charme. | G | |
+| N07 | Handlung | Keine übergeordnete Hintergrundgeschichte, keine lineare Handlung; kleine unabhängige Geschichten durch Begegnungen und Missionen. | G | |
+
+### Spielwelten
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N08 | Weltstruktur | Vier eigenständige Spielwelten mit kumulativem Grundwissen: Welt 1 = 5+6 (Jgst. 7), Welt 2 = 5–7 (Jgst. 8), Welt 3 = 5–8 (Jgst. 9), Welt 4 = 5–9 (Jgst. 10). Ersetzt die Aufteilung nach realen Städten und die zwischenzeitlich diskutierte Einzelstadt. | G | ersetzt D02 |
+| N09 | Weltgestaltung | Vier fiktive Städte mit zunehmender Größe; einheitlicher Grafikstil, wiederverwendbare Gebäude, Fahrzeuge, Straßen und Mechaniken; Unterschiede v. a. durch Kartenlayouts, Lehrkräfte, Missionen und Geheimnisse. | G | |
+| N10 | Lehrkräfte | Feste Standorte, fiktive Namen, individuelles Aussehen, mathematische Spezialgebiete, kurze humorvolle Dialoge, wiederholbare Missionen. | G | ersetzt D03 teilweise |
+
+### Mathematik, Fortschritt und Abenteuerbuch
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N11 | Missionsumfang | Drei frei wählbare Größen: Kurzauftrag 3, Standardauftrag 5, Großauftrag 10 Aufgaben. | G | |
+| N12 | Schwierigkeitsgrad | Drei aufeinander aufbauende Stufen je Lehrkraft; individueller Fortschritt je Lehrkraft und Spielwelt. | G | ersetzt D06 teilweise |
+| N13 | Fehlerkultur | Korrektur falscher Antworten erlaubt; Hinweise und Musterlösungen verfügbar; selbstständiges Lösen bringt mehr XP; keine Minuspunkte, verlorenen Leben oder Zeitlimits. | G | |
+| N14 | Sterne | Drei Sterne je Lehrkraft, je einer pro gemeisterter Schwierigkeitsstufe. | G | |
+| N15 | Besondere Orte | Teils durch bloßes Auffinden entdeckt, teils durch mathematische Herausforderungen zugänglich. | G | |
+| N16 | Entdeckerkarte | Teil des Abenteuerbuchs; Straßen und Gebäude von Anfang an sichtbar; entdeckte Lehrkräfte und besondere Orte eingetragen, unentdeckte Standorte verborgen; eigene Karte je Welt. | G | |
+| N17 | Innenräume | Nur ausgewählte Gebäude betretbar, übrige als Kulisse; Innenräume können Lehrkräfte, Missionen und Geheimnisse enthalten. | G | |
+| N18 | Fahrzeuge | Fortbewegungsmittel und Bestandteil bestimmter Missionen; kein Handel, keine Garage, kein Sammelsystem. | G | |
+| N19 | Lebendigkeit | Reduzierte, lebendige Welt: selbstständiger Verkehr, funktionierende Ampeln, einzelne einfache Fußgänger, Umgebungsgeräusche; Dialoge hauptsächlich mit Lehrkräften; keine komplexen Tagesabläufe, Wetter, Zufallsereignisse oder Tag-Nacht-Wechsel. | G | ersetzt D03 teilweise |
+| N20 | Auftraggeber | Ausschließlich Lehrkräfte. Auftragsterminals entfallen aus dem Zielkonzept; vorhandener Terminalcode wird im Rahmen der Dokumentationsänderung nicht verändert. | G | ersetzt D03, D24 (5) teilweise |
+| N21 | Spielstand | Ausschließlich über kopierbaren Spielstandscode; kein automatisches dauerhaftes Speichern im Browser als reguläres Spielstandssystem; keine Konten, keine serverseitige Speicherung. | G | ersetzt D10 |
+| N22 | Weltenwechsel | Über das Hauptmenü; alle vier Welten grundsätzlich frei zugänglich; Fortschritt bleibt erhalten; ein gemeinsames Abenteuerbuch für alle Welten. | G | |
+| N23 | Wahlpflichtfächergruppen | Ausschließlich gemeinsame Grundwissensinhalte der WPFG I und II/III; keine Auswahl der WPFG; verbindliche Prüfung anhand des LehrplanPLUS. | G | ersetzt D07; fachlich zu prüfen |
+| N24 | Spielfigur | Eine feste Spielfigur; keine Charakterauswahl, kein Editor, keine unterschiedlichen Fähigkeiten. | G | |
+| N25 | Ränge | Zehn feste Ränge mit Titeln und Abzeichen; Aufstieg durch XP; keine Zugangsbeschränkung. | G | ersetzt D09 teilweise |
+| N26 | Spielziel | Vier weltbezogene Meisterabzeichen und eine Gesamtauszeichnung; Missionen bleiben danach wiederholbar. | G | |
+
+### Benutzeroberfläche und Bedienung
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N27 | HUD | Minimalistisch, kontextabhängig: Steuerung, Aktionsbuttons, direkter Zugang zum Abenteuerbuch; Missionsinformationen nur bei aktiver Mission; XP, Rang und Entdeckungsfortschritt ausschließlich im Abenteuerbuch. | G | ersetzt D11 teilweise |
+| N28 | Missionsnavigation | Temporäre Missionsmarkierungen auf der Entdeckerkarte; keine automatische Routenberechnung, keine permanenten Richtungspfeile. | G | |
+| N29 | Spielbeginn | Direkter Einstieg ohne Tutorial, Einführungsmission oder verpflichtende Erklärungen. | G | |
+| N30 | Missionserfolg | Trennung von Übungsfortschritt und Können: jede vollständig bearbeitete Mathematikmission bringt XP; Sterne und Aufstiege erfordern eine Mindestleistung. | G | |
+
+### Spezialmissionen und Spielumfang
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N31 | Spezialmissionen | Jede Lehrkraft bietet zusätzlich eine individuelle, einmalig erfolgreich abzuschließende Spezialmission. | G | |
+| N32 | Missionstypen | Fünf wiederverwendbare Mechaniken: Mathematik-, Liefer-, Such-, Erkundungs-, Rätselauftrag; alle mit Mathematik; Spezialmissionen durch Geschichten, Schauplätze und Kombinationen; keine aufwendigen Minispiele. | G | ersetzt D05 teilweise |
+| N33 | Spielumfang | Richtwerte Lehrkräfte/Orte/Sterne: Welt 1 8/5/24, Welt 2 12/8/36, Welt 3 16/12/48, Welt 4 20/15/60, gesamt 56/40/168; 56 Spezialmissionen; endgültige Lehrkräftezahl aus der Themenzuordnung. Zunächst nur Welt 1 entwickeln und erproben, danach Übertragung. | G | vorläufig (Richtwerte); ersetzt D16 teilweise |
+| N34 | Persönlichkeiten | Charakteristische Eigenart, passender Aufenthaltsort, individueller Humor; keine komplexen Hintergrundgeschichten oder Beziehungen. | G | |
+| N35 | Weltgrenzen | Natürliche Hindernisse und gesperrte Verkehrswege; keine unsichtbaren Wände, keine endlose Karte. | G | |
+| N36 | Entdeckungshinweise | Unentdeckte Lehrkräfte als anonymer Eintrag mit rätselhaftem Hinweis; Name, Aussehen, genauer Standort verborgen. | G | |
+| N37 | Aufgabenstruktur | Stufe 1 einzelne grundlegende Aufgabentypen; Stufe 2 gemischte Typen im Spezialgebiet; Stufe 3 Kombination mehrerer Verfahren; Aufgaben bei jeder Wiederholung neu generiert. | G | |
+| N38 | Spezialmissionsfreischaltung | Nach dem ersten Stern der jeweiligen Lehrkraft. | G | |
+| N39 | Wiederkehrende Lehrkräfte | Bekannte Lehrkräfte kehren in größeren Welten zurück, neue kommen hinzu; Aussehen und Persönlichkeit bleiben, Inhalte werden erweitert; Fortschritt und Spezialmissionen je Welt getrennt. Richtwerte: 20 Charaktere, 56 Begegnungen. | G | ersetzt D03 teilweise |
+| N40 | Rangsystem | Ein globales XP-Konto und ein gemeinsamer Rang über alle Welten. | G | |
+| N41 | Meisterabzeichen | Voraussetzung: alle Lehrkräfte gefunden, alle Sterne, alle Spezialmissionen, alle besonderen Orte einer Welt. | G | |
+| N42 | Wiederholbarkeit | Alle erreichten Stufen frei wiederholbar; keine weitere Stufe nach dem dritten Stern. | G | |
+
+### Konkrete Konzeption von Welt 1
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N43 | Lehrkräfte Welt 1 | Herr Ziffer (natürliche und ganze Zahlen, Grundrechenarten, Teilbarkeit; Lagerhalle), Frau Bruchmann (Bruchrechnung; Pizzeria), Herr Komma (Dezimalzahlen, Prozentrechnung; Supermarkt), Frau Maß (Größen, Einheiten, Maßstab; Autowerkstatt), Herr Winkel (geometrische Grundbegriffe, Winkel, Symmetrie, Koordinaten; Stadtpark), Frau Kubik (Flächeninhalt, Umfang, Volumen; Baustelle), Herr Unbekannt (Terme und Gleichungen; Geheimlabor), Frau Zufall (Daten, Diagramme, kombinatorische Aufgaben; Spielhalle). Namen und Charakterkonzepte beschlossen. | G | fachlich zu prüfen (Themenzuordnung, keine bestätigte Lehrplanabdeckung) |
+| N44 | Persönlichkeiten Welt 1 | Ziffer zählt alles; Bruchmann akzeptiert nur exakt geschnittene Pizzastücke; Komma vergleicht Preise und Angebote; Maß vermisst alles vor Benutzung; Winkel erträgt nichts Schiefes; Kubik nutzt jeden Raum optimal; Unbekannt spricht in Rätseln, besitzt ein geheimnisvolles Labor; Zufall entscheidet mit einem Würfel. | G | |
+| N45 | Spezialmissionen Welt 1 | Inventurchaos (Ziffer), Die perfekte Pizza (Bruchmann), Schnäppchenjagd (Komma), Die falsche Lieferung (Maß), Alles krumm! (Winkel), Platzprobleme (Kubik), Das Geheimlabor (Unbekannt), Der verschwundene Würfel (Zufall); Handlungen siehe GDD.md 14.3; mathematische und technische Ausarbeitung später. | G | |
+| N46 | Besondere Orte Welt 1 | Versteckter Hinterhof, Geheimer Aussichtspunkt, Verlassene Werkstatt (durch Auffinden); Unterirdischer Raum, Geheimes Forschungslabor (durch mathematisches Rätsel); unabhängig von Spezialmissionen entdeckbar; gleichartige Schauplätze später eindeutig abgrenzen. | G | |
+| N47 | Städtenamen | Zahlenheim (5+6), Termstadt (5–7), Achsenburg (5–8), Wurzelburg (5–9). | G | ersetzt D02 (Städte) |
+| N48 | Stadtaufbau Zahlenheim | Zentrum: Pizzeria, Supermarkt; Gewerbegebiet: Lagerhalle, Autowerkstatt, Baustelle; Freizeitbereich: Stadtpark, Spielhalle; Stadtrand: Geheimlabor, versteckte Schauplätze; kompakt, ohne unnötig lange Wege. | G | |
+| N49 | Straßenlayout | Überwiegend rechtwinkliges Netz, regelmäßige Blöcke, Sackgassen, Hinterhöfe, schmale Fußwege, versteckte Abkürzungen. | G | |
+
+### Ergänzende Entscheidungen zur Spielwelt (delegiert)
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N50 | Gebäudezugang | Bewusstes Betreten über Aktionstaste; separate Innenräume. | B | |
+| N51 | Gebäudeausgang | Rückkehr zum ursprünglichen Eingang. | B | |
+| N52 | Startpunkt | Zentraler, gut erreichbarer Platz in jeder Stadt. | B | |
+| N53 | Fahrzeugtypen | Wenige wiederverwendbare Typen mit unterschiedlichen Fahreigenschaften. | B | |
+| N54 | Fahrzeugzugang | Frei verfügbare, geparkte Fahrzeuge; keine Entwendung. | B | |
+| N55 | Fahrzeugschäden | Keine Schäden, kein Treibstoff, keine Reparaturen. | B | |
+| N56 | Kollisionen | Gewaltfrei, ohne Verletzungen oder Bestrafungen. | B | |
+| N57 | Kamera | Bestehende Top-down-Perspektive mit automatischer Verfolgung. | B | |
+| N58 | Schnellreise | Keine Schnellreise innerhalb einer Stadt. | B | |
+
+### Ergänzende Missionsentscheidungen (delegiert)
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N59 | Aktive Missionen | Maximal eine aktive Mission gleichzeitig. | B | |
+| N60 | Missionsannahme | Kurze Beschreibung und ausdrückliche Annahme. | B | |
+| N61 | Missionsabbruch | Jederzeit, ohne Verlust dauerhaft erworbener Fortschritte. | B | |
+| N62 | Missionsabschluss | Kurze Ergebnisübersicht mit Leistung, XP, ggf. neuem Stern. | B | |
+| N63 | Spezialmissionen | Einmalig erfolgreich abzuschließen, nach Abbruch erneut startbar. | B | |
+| N64 | Missionsgegenstände | Automatische Verwaltung im Hintergrund; kein separates Inventar. | B | |
+| N65 | Dialoge | Kurze Textdialoge ohne Sprachausgabe. | B | |
+| N66 | Belohnungen | XP, Sterne, Entdeckungen, Abzeichen; keine weiteren Währungen. | B | |
+
+### Ergänzende didaktische Entscheidungen (delegiert)
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N67 | Sternvergabe | Mindestens 80 % der Aufgaben beim ersten Versuch ohne Hilfestellung richtig: Kurzauftrag 3 von 3, Standardauftrag 4 von 5, Großauftrag 8 von 10. | B | vorläufig (in Spieltests zu prüfen) |
+| N68 | Schwierigkeitsaufstieg | Der jeweilige Stern schaltet die nächste Stufe frei. | B | ersetzt D06 teilweise |
+| N69 | Fehlerkorrektur | Mehrere Lösungsversuche möglich. | B | |
+| N70 | Hilfestellungen | Zunächst mathematischer Hinweis, anschließend bei Bedarf Musterlösung. | B | |
+| N71 | Zeitdruck | Keine Zeitmessung als Bewertungskriterium. | B | |
+| N72 | Aufgabenvariation | Dynamisch generierte Aufgaben mit fachlich geprüften Parametern. | B | fachlich zu prüfen (Parameter) |
+| N73 | Wiederholung | Erworbene Sterne und Stufen bleiben dauerhaft erhalten. | B | |
+| N74 | Mathematische Eingabe | Bestehendes Aufgabenoverlay und mathematische Bildschirmtastatur möglichst weiterverwenden. | B | Wiederverwendbarkeit offen |
+| N75 | Fachliche Qualität | Strikte Orientierung am LehrplanPLUS Realschule Bayern, gemeinsame Inhalte der WPFG, schulübliche Schreibweisen, fachlich korrekte Aufgaben. | B | fachlich zu prüfen |
+| N-XP | XP-Balancing | Je Aufgabe Stufe 1/2/3: erster Versuch selbstständig richtig 10/20/30 XP; nach Korrektur oder Hinweis richtig 5/10/15 XP; mit Musterlösung abgeschlossen 2/4/6 XP. Gutschrift bei vollständig abgeschlossenen Missionen; kein Bonus für den Missionsumfang. | B | **vorläufig** (keine validierte Anforderung) |
+
+### Ergänzende Entscheidungen zum Abenteuerbuch (delegiert)
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N76 | Aufbau | Gesamtübersicht und Detailansichten je Welt. | B | |
+| N77 | Lehrkräfteeinträge | Porträt, Name, Spezialgebiet, Sterne, Spezialmissionsstatus. | B | |
+| N78 | Unentdeckte Einträge | Silhouette, Fragezeichen, rätselhafter Hinweis. | B | |
+| N79 | Orte | Bild, Name, kurze Beschreibung nach Entdeckung. | B | |
+| N80 | Karte | Aktuelle Position, entdeckte Lehrkräfte und Orte, aktive Missionsziele. | B | |
+| N81 | Auszeichnungen | Eigene Übersicht für Ränge und Meisterabzeichen. | B | |
+| N82 | Benachrichtigungen | Kurze Einblendungen bei neuen Entdeckungen und Auszeichnungen. | B | |
+| N83 | Spielpause | Beim Öffnen des Abenteuerbuchs pausiert die Spielwelt. | B | |
+| N-RANG | Rangbezeichnungen | 1 Neuling, 2 Spurensucher, 3 Entdecker, 4 Abenteurer, 5 Tüftler, 6 Knobler, 7 Könner, 8 Experte, 9 Meister, 10 Legende; einheitlicher Grafikstil der Abzeichen; XP-Grenzen später im Balancing. | B | ersetzt D09 (sechs Ränge); Ranggrenzen offen |
+
+### Ergänzende Entscheidungen zu Spielmenü und Speicherung (delegiert)
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N84 | Hauptmenü | Neues Spiel, Spielstand laden, Einstellungen. | B | |
+| N85 | Weltenauswahl | Vier Städte mit Angabe der enthaltenen Grundwissensjahrgänge. | B | |
+| N86 | Spielstandscode | Versioniert, kompakt, mit sämtlichen dauerhaften Fortschritten. | B | Format offen |
+| N87 | Speicherumfang | Keine Fahrzeugpositionen oder laufenden Missionen. | B | |
+| N88 | Spielende | Deutlicher Hinweis auf Sicherung des Spielstandscodes. | B | |
+| N89 | Datenschutz | Keine Anmeldung, Spielernamen, personenbezogenen Daten, Online-Ranglisten, serverseitige Speicherung. | B | |
+| N90 | Mehrspielermodus | Ausschließlich Einzelspieler. | B | |
+| N91 | Einstellungen | Musik und Geräusche getrennt schaltbar. | B | ersetzt D13 teilweise |
+| N92 | Bedienung | iPad im Querformat primär, Desktop weiterhin unterstützt. | B | |
+
+### Gestalterische Leitlinien (delegiert)
+| ID | Thema | Entscheidung | Herkunft | Kennzeichen |
+|---|---|---|---|---|
+| N93 | Grafikstil | Einheitliche Retro-Pixelgrafik in Anlehnung an GTA 2; eigenständige oder rechtmäßig lizenzierte Ressourcen. | B | ersetzt D12 teilweise |
+| N94 | Grafikressourcen | Wiederverwendbare Gebäude-, Straßen-, Fahrzeug- und Figurenbausteine. | B | |
+| N95 | Musik | Dezente instrumentale Hintergrundmusik, abschaltbar. | B | ersetzt D13 („keine Musik“) |
+| N96 | Geräusche | Fahrzeuge, Schritte, Interaktionen, kurze Erfolgssignale. | B | |
+| N97 | Humor | Skurrile Charaktere und Situationen statt kindlicher Gestaltung. | B | |
+| N98 | Animationen | Wenige funktionale Animationen, keine aufwendigen Zwischensequenzen. | B | |
+| N99 | Spielsprache | Ausschließlich Hochdeutsch. | B | |
+| N100 | Entwicklungsprinzip | Spielspaß und mathematischer Mehrwert vor Funktionsumfang; einfache, robuste, realistische Umsetzung. | B | |
+
+### Ersetzte historische Entscheidungen
+Die folgenden Entscheidungen bleiben als historischer Stand oben unverändert stehen; ihr Statusfeld trägt einen Ablösungsvermerk. Maßgeblich für das Zielkonzept sind die genannten N-Entscheidungen.
+
+| Frühere Entscheidung | Abgelöst durch | Was sich ändert |
+|---|---|---|
+| D01 Sandbox, keine Storypflicht | N01, N07 | Vorbild GTA 2, Spiel mit integrierter Mathematik; Kern (gewaltfrei, Mathematik zentral, keine Storypflicht) bleibt. |
+| D02 Vier reale Städte (Diedorf, Friedberg, Gersthofen, Augsburg), komprimierte Realität, 5–9 | N05, N08, N47 | Vier fiktive Städte (Zahlenheim, Termstadt, Achsenburg, Wurzelburg), kumulatives Grundwissen, Zielgruppe Jgst. 7–10; keine realen Wahrzeichen oder Schulgebäude. |
+| D03 Bewegte NPCs, Terminals als zweite Missionsquelle | N10, N19, N20, N39 | Ausschließlich Lehrkräfte als Auftraggeber; Fußgänger einfach, Dialoge hauptsächlich mit Lehrkräften; wiederkehrende Lehrkräfte. |
+| D05 Drei Missionstypen (Mathematik-Challenge, Lieferung, Code knacken) | N02, N11, N32 | Fünf Missionstypen, drei Missionsgrößen; „Code knacken“ ist kein eigener Typ mehr. Wiederholbarkeit, eine aktive Mission, kein Zeitdruck bleiben (N42, N59, N71). |
+| D06 Drei Stufen mit einfacher adaptiver Anpassung | N12, N14, N37, N68 | Stufen je Lehrkraft, Freischaltung durch Sterne statt automatischer Anpassung. |
+| D07 Vollständiges Grundwissen I und II/III, Profilfilter | N23 | Nur gemeinsame Inhalte; keine Profil- bzw. WPFG-Auswahl. |
+| D09 XP, sechs Ränge, Buch | N03, N25, N-RANG | Zehn Ränge, Abenteuerbuch mit Entdeckerkarte, Sterne und Meisterabzeichen. Keine Ranglisten bleibt (N89). |
+| D10 Lokale Speicherung (localStorage) und portabler Code | N21, N86–N88 | Ausschließlich Spielstandscode; keine automatische Browserspeicherung als reguläres System. |
+| D11 Tablet-first, minimalistische UI | N27, N92 | HUD ohne XP/Rang; Plattform und Sprache bleiben. |
+| D12 Hybridgrafik, statisches Panorama | N93, N94, N98 | Einheitliche Retro-Pixelgrafik; Panorama realer Städte entfällt. |
+| D13 Keine Musik | N91, N95 | Dezente instrumentale Musik, getrennt schaltbar. |
+| D16 Schrittweise Roadmap (Diedorf → … → Augsburg) | D25, N33 | Roadmap pausiert; zunächst nur Zahlenheim; neue Roadmap erst nach gesondertem Auftrag. |
+| D24 (5) Variante B (Lehrkraft und Terminal, je fünf Aufgaben) | N11, N20 | Gilt weiterhin als historisch korrekt umgesetzter Implementierungsstand von P2.3; im Zielkonzept entfallen Terminals, Missionsgrößen 3/5/10. |
+| D22/D24 Modellzuordnung P2.4/P2.5 | D25 | P2.4 und P2.5 sind mit der Roadmap pausiert; Zuordnung wird bei der neuen Roadmap neu bewertet. |
+
+Unberührt bleiben D04 (Fahrzeuge frei, harmlose Kollisionen; durch N54–N56 bestätigt), D08 (regelbasierte Validierung, gestufte Hilfen, gekürzte Endbrüche), D14 (Arbeitstitel, Rechteprüfung offen), D15 (Stack), D17 (Dokumente als Projektgedächtnis), D18 (eigenverantwortliche Wiederholung), D19–D21, D23 sowie alle technischen Entscheidungen T01–T163.
+
+**Offene Entscheidungen O01–O16:** O04 (Codeknack-Mechanik) und O05 (aktive Mission bei Stadtwechsel/Neustart) sind durch N32 bzw. N87 gegenstandslos; O09 (Speicherformat) geht im offenen Punkt „Technisches Format des Spielstandscodes“ auf; O06 (Karte, Fahrzeugwerte, Lehrer-/Missionszuordnung) und O03 (XP-/Rang-/Sternwerte) bestehen in den offenen Punkten unten fort. O01, O02, O07, O08, O10–O16 bleiben unverändert offen bzw. abgeschlossen wie dokumentiert.
+
+### Offene Punkte der Neuausrichtung
+Ausdrücklich offen, nicht eigenständig zu entscheiden: vollständige Grundwissenszuordnung anhand des LehrplanPLUS; endgültige Anzahl und Themenverteilung der Lehrkräfte; Inhalte und Gestaltung der Welten 2–4; Kartengrößen und -layouts; mathematische Ausarbeitung der Spezialmissionen; XP-Balancing und Ranggrenzen; praktische Validierung der Sternschwelle; Belohnungsdetails für besondere Orte und Spezialmissionen; technische Umsetzung des Abenteuerbuchs; technisches Format des Spielstandscodes; detaillierte Zielarchitektur; Wiederverwendbarkeit vorhandener Implementierungsmodule; neue Roadmap und Entwicklungsreihenfolge.
+
+### Klärungsbedarf aus der Konsistenzprüfung
+Bei der Übernahme festgestellt; redaktionell kenntlich gemacht, **nicht** entschieden:
+
+| ID | Punkt | Bezug |
+|---|---|---|
+| K-A | Weg zurück ins Hauptmenü für den Weltenwechsel während einer Sitzung; ob es zusätzlich ein Pausenmenü im Spiel gibt. | N22, N84 |
+| K-B | Minimap im HUD: Das vorhandene HUD hat eine Minimap; N27 nennt sie nicht, N28/N80 verorten die Karte im Abenteuerbuch. | N27, N28, N80 |
+| K-C | Konkrete Spielmechanik von Liefer-, Such-, Erkundungs- und Rätselauftrag sowie der mathematischen Zugänge zu besonderen Orten. | N15, N32 |
+| K-D | Bedienablauf zur Wahl von Missionsgröße und Schwierigkeitsstufe bei der Annahme. | N11, N42, N60 |
+| K-E | Umgang mit nicht gesichertem Fortschritt beim Neuladen der Seite, da der Spielstand ausschließlich über den Code erhalten bleibt. | N21, N88 |
+
+Redaktionelle Festlegungen (ohne konzeptionelle Wirkung): Präfix N und Bezeichner N-XP/N-RANG für die beiden unnummerierten Blöcke; einheitliche Begriffe „Abenteuerbuch“ (statt früher „Abenteurerbuch“), „Lehrkraft“, „Spielwelt/Welt“, „Spielstandscode“, „Wahlpflichtfächergruppe (WPFG)“; die Ergebnisübersicht beim Missionsabschluss (N62) zeigt XP im Missionskontext und widerspricht N27 nicht.

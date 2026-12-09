@@ -1,4 +1,6 @@
 # Grundwissenskatalog
+
+> **Hinweis 08.12.2026 (D25):** Nach der konzeptionellen Neuausrichtung umfasst das Spiel ausschließlich die **gemeinsamen** Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III, kumulativ je fiktiver Spielwelt: Zahlenheim 5 + 6, Termstadt 5–7, Achsenburg 5–8, Wurzelburg 5–9 (N08, N23, N47). Die Zuordnung zu realen Städten und die profilspezifischen Inhalte in der Tabelle unten sind historisch. Die vollständige fachliche Zuordnung anhand des LehrplanPLUS ist offen.
 **Status: offen; Strukturvorlage, kein vollständiger fachlich geprüfter Katalog.** Die Spaltenangaben je Zeile beschreiben den historischen Stand zum Zeitpunkt der jeweiligen Umsetzung; P2.2.1 bis P2.2.5 sind inzwischen abgeschlossen, gemergt und deployed – vom Game Director bestätigt (DECISIONS.md D24). Der Quellenabgleich O14 (Geometrie) bleibt offen.
 
 Verbindlicher Umfang: offizielles Grundwissen 5–9 der bayerischen Realschule. 5/6 gemeinsam; 7–9 gemeinsame und profilspezifische Inhalte I sowie II/III. Alle Inhalte sollen in der ersten vollständigen Version abgedeckt sein. Quellen siehe CURRICULUM_SOURCES.md.

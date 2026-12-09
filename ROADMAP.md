@@ -1,4 +1,12 @@
 # Entwicklungsroadmap
+
+> **Status 08.12.2026: pausiert und durch die konzeptionelle Neuausrichtung überholt** (DECISIONS.md D25, N01–N100; Zielkonzept in `GDD.md`). Die Phasen und Gates unten beschreiben die **historische** Roadmap auf Basis des früheren Konzepts (reale Städte, Terminals, Profilfilter). Sie bleiben als Nachweis erhalten, werden aber nicht weiterverfolgt.
+>
+> - **Ist-Stand:** Phase 1 vom Game Director abgenommen (D19, D21); aus Phase 2 sind P2.1, P2.2.1–P2.2.6 und P2.3 (einschließlich P2.3.3.1/P2.3.3.2) in `main` gemergt (zuletzt PR #16 und #17, `0.9.0-prototype`, Commit `f8782e8`). Der manuelle Pages-Workflow lief für `f8782e8` am 07.12.2026 erfolgreich. Fachliche Abnahme und physischer iPad-Test von P2.3 sind laut Dokumentation ausstehend.
+> - **Pausiert:** P2.4 (Fortschrittssystem), P2.5 (Spielstandssystem) und die Phasen 3–7. Sie werden erst nach einem gesonderten Auftrag neu bewertet.
+> - **Keine neue Roadmap:** Eine neue Entwicklungsreihenfolge wird erst nach fachlicher Ausarbeitung und technischer Bestandsaufnahme beauftragt. Festgelegt ist lediglich, dass zunächst nur Zahlenheim (Welt 1) entwickelt und praktisch erprobt wird (N33).
+
+## Historische Roadmap (Stand bis 07.12.2026)
 Keine Zeitplanung; Reihenfolge bestätigt, konkrete Gates vorgeschlagen.
 
 | Phase | Ergebnis / Gate |
