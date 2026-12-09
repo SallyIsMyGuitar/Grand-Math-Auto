@@ -363,5 +363,5 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 - K-G: Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG, einschließlich Ablage des Spielstandscodes (N21, N89).
 - K-H: Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften (N19, N56).
 - K-I: Abenteuerbucheinträge wiederkehrender Lehrkräfte (N36, N39, N77); erst für Welt 2 relevant.
-- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37); früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, da sie die Auswahl der Aufgabenfamilien und die Ausarbeitung von Stufe 3 bestimmt, und dem Game Director zur Bestätigung vorzulegen. Die Zuordnung selbst ist offen.
+- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37); früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, bevor die davon abhängige Auswahl der Aufgabenfamilien und die konkrete Ausarbeitung der Schwierigkeitsstufen abgeschlossen werden, und dem Game Director zur Bestätigung vorzulegen. Die Zuordnungsregel selbst ist offen.
 - K-K: Geltung der gestalterischen Detailvorgaben aus `DESIGN_SYSTEM.md`, u. a. zu Fehlersounds und Umgebungsgeräuschen (N93–N98).
