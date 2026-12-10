@@ -71,13 +71,14 @@ Alle Werte sind **Richtwerte**, keine verbindlichen technischen Grenzwerte und k
 
 | Größe | Richtwert |
 |---|---|
+| Kartengröße | mittel (zugleich kleinste der vier Spielwelten) |
 | Gebäude | etwa 60 |
 | Straßen | etwa 20 |
 | Durchquerung zu Fuß | etwa drei bis vier Minuten |
 
 Die **fünf Stadtbereiche** sind keine Richtwerte, sondern verbindlich beschlossen [Z02, Z06]; ihre konkreten Abmessungen und Grenzen sind offen.
 
-**Offen:** Kartengröße, Weltkoordinaten, Maßstab und konkrete Bewegungsgeschwindigkeiten werden später anhand der vorhandenen Engine abgestimmt [Z03]. Die Zahl der besonderen Orte und Entdeckungsorte ist in Abschnitt 12 behandelt.
+**Offen:** Die konkreten Kartenabmessungen (nicht die Größenkategorie „mittel“), Weltkoordinaten, Maßstab und konkrete Bewegungsgeschwindigkeiten werden später anhand der vorhandenen Engine abgestimmt [Z03]. Die Zahl der besonderen Orte und Entdeckungsorte ist in Abschnitt 12 behandelt.
 
 ## 4. Straßennetz
 Hybrides Straßennetz [Z04]:
@@ -330,7 +331,7 @@ Die erste vollständige Erprobungsversion enthält alle acht Spezialmissionen [K
 **Bestehende projektweite offene Punkte mit Bezug zu Zahlenheim (unverändert offen):** K-A (Haupt- und Pausenmenü, Weltwechsel, auch Weltübergänge nach Z11), K-B (Minimap), K-C (Spezialmissionsmechaniken), K-D (Missionsgröße und Schwierigkeit), K-E (Spielstand, Erhalt von Einstellungen), K-F (noch nicht fertiggestellte Welten), K-G (Hosting und Datenschutz), K-H (Fahrzeugkollisionen mit Fußgängern und Lehrkräften; teilweise präzisiert), K-K (gestalterische Detailvorgaben; teilweise präzisiert), XP- und Sternbalancing. K-J wird ausschließlich in der fachlichen Konsolidierung (D27) behandelt.
 
 **Offene technische Fragen (spätere technische Konzeption):**
-- Kartengröße, Maßstab, Weltkoordinaten, Geh- und Fahrgeschwindigkeiten [Z03, Z12].
+- Konkrete Kartenabmessungen (Größenkategorie „mittel“ als Richtwert festgelegt), Maßstab, Weltkoordinaten, Geh- und Fahrgeschwindigkeiten [Z03, Z12].
 - Kartenformat für Stadtbereiche, Straßennamen, Beschriftungen, Parkplätze, Fahrspuren, Ampeln, Laufwege und Entdeckungsorte.
 - Rendering großer Karten und Pixel-Art-Darstellung auf Schüler-iPads.
 - Rücksetzlogik abgestellter Fahrzeuge [Z14].
@@ -364,7 +365,7 @@ Ausschließlich lesende Bestandsaufnahme am Code von `main` @ `751052c` (Anwendu
 | **Bereits vorhanden und grundsätzlich wiederverwendbar** | Feste senkrechte Draufsicht ohne Rotation mit automatischer Verfolgung (Z51, Z52; N57); Tastatur- und Touchsteuerung mit Joystick und Kontexttasten; Fahrzeuginteraktion mit Erreichbarkeitsprüfung beim Einstieg und Stillstandsprüfung beim Ausstieg, bestehende Fahrzeugphysik und Kollisionsreaktion auf statische Hindernisse ohne Schäden (Grundlage für Z12, Z13, Z20; keine gewaltsame Übernahme, keine Polizei oder Tankmechanik Z21); bewusste Ansprache stationärer Lehrkräfte im Freien mit Spielpause (Z09 ohne Idle-Animation); Missionskern und Aufgabenoverlay für reguläre Mathematikmissionen (Abgrenzung zu Z43–Z49 nach D26); zentraler Pausezustand als Anknüpfungspunkt für Z66; keine Innenräume (Z34), konstante Beleuchtung ohne Tag-Nacht-Wechsel, Wetter oder orientierungserschwerende Effekte (Z57–Z59) |
 | **Vorhanden, aber anzupassen oder zu erweitern** | Kartenformat und Kartenvalidierung (Stadtbereiche Z02/Z06, hybrides Straßennetz Z04, Gebäudetypen und besondere Gebäude Z07, Straßennamen und Beschriftungen Z31, Parkplätze Z22, Fußwege Z35, Entdeckungsorte Z36–Z42, Start auf dem Marktplatz Z10); Kartengrenzen (künstlicher Heckenrand → natürliche Grenzen und Straßensperren Z11); Fahrzeugphysik (vier Parametersätze und Fahrzeugtypen Z12); Fahrzeugzugang (ausdrückliche Beschränkung des Einstiegs auf abgestellte Fahrzeuge und Unterscheidung abgestellter und automatisch fahrender Fahrzeuge Z13; Schutz missionsgebundener Fahrzeuge und Fahrzeugrückkehr Z14); Kollision (zielkonforme Reaktionen nach Z20, Fahrzeuge als Hindernisse für Verkehr Z18); Anbieterdaten (acht Lehrkräfte an festen Standorten Z08, Idle-Animation Z09); Dialogfenster (Fußgängerdialoge Z26, Z27); bewusste Interaktion mit stationären Anbietern als möglicher Anknüpfungspunkt für Außeninteraktionen an Orten (K-S; Mechanik offen, K-C); Rendering (Pixel-Art, Sprites, Animationen Z50, Z54–Z56); Minimap (Zielkonzept offen, K-B) |
 | **Noch nicht vorhanden** | Automatischer Straßenverkehr, Routen, Ampeln, Vorfahrt, Verkehrsdichte (Z15–Z19, Z22); vollständige Zielmechanik für Fahrzeugrückkehr (Z14) und dynamische Verkehrskollisionen (Z18, Z20); Fußgänger mit Laufwegen, Erscheinungsbildern und Dichte (Z23–Z29); Entdeckungssystem mit fünf besonderen Orten und etwa sieben zusätzlichen Entdeckungsorten und Abenteuerbuch (Z36–Z42, K-Q; N76–N83); mathematische Zugangsrätsel und Missionsdialoge im Freien (K-S); Spezialmissionen und Missionstypen außer Mathematikauftrag (Z43–Z49); eigene Grafiken und Assets (Z30, Z32, Z33, Z50, Z53); Audio (Z60–Z67); Karte von Zahlenheim (Z01–Z07, Z11) |
-| **Technische Prüfung erforderlich** | Kartengröße und Maßstab im Verhältnis zu Geh- und Fahrgeschwindigkeit (Z03; rechnerischer Hinweis: drei bis vier Minuten bei derzeit 120 Weltpixel/s entsprächen 21 600–28 800 Weltpixeln Weglänge, die Testkarte ist 1600 Weltpixel breit; keine Festlegung); Rendering großer Karten auf Schüler-iPads (statische `Graphics`-Ebene, Tilemap, Texturen) und Pixel-Art-Darstellung (`antialias`); Anzahl gleichzeitig simulierter Fahrzeuge und Fußgänger auf iPads; Erkennung des sichtbaren Kartenausschnitts für Z14; Audiowiedergabe auf iPads (Z60–Z66); Weiterverwendung der Minimap (K-B) |
+| **Technische Prüfung erforderlich** | Konkrete Kartenabmessungen und Maßstab im Verhältnis zu Geh- und Fahrgeschwindigkeit (Z03; rechnerischer Hinweis: drei bis vier Minuten bei derzeit 120 Weltpixel/s entsprächen 21 600–28 800 Weltpixeln Weglänge, die Testkarte ist 1600 Weltpixel breit; keine Festlegung); Rendering großer Karten auf Schüler-iPads (statische `Graphics`-Ebene, Tilemap, Texturen) und Pixel-Art-Darstellung (`antialias`); Anzahl gleichzeitig simulierter Fahrzeuge und Fußgänger auf iPads; Erkennung des sichtbaren Kartenausschnitts für Z14; Audiowiedergabe auf iPads (Z60–Z66); Weiterverwendung der Minimap (K-B) |
 
 ## 18. Referenzen auf Z01–Z67
 | Abschnitt | Entscheidungen |

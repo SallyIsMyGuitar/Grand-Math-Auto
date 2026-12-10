@@ -410,7 +410,7 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 1. Vollständige fachliche Grundwissenszuordnung anhand des LehrplanPLUS (gemeinsame Inhalte I und II/III). *Für Zahlenheim liegt seit D27 ein Katalog mit 105 Referenzkompetenzen und Zuständigkeiten vor (`CURRICULUM.md`); die fachliche Einzelprüfung und Freigabe stehen aus. Für die Welten 2–4 ist nichts zugeordnet.*
 2. Endgültige Anzahl und Themenverteilung der Lehrkräfte. *Für Zahlenheim durch E-08 präzisiert (acht Lehrkräfte mit verbindlichen Spezialgebieten); für die Welten 2–4 offen.*
 3. Konkrete Inhalte und Gestaltung der Welten 2–4.
-4. Konkrete Kartengrößen und Kartenlayouts. *Für Zahlenheim liegen Richtwerte und die grobe Anordnung vor (Z03, Z06); Kartenentwurf und Kartendaten fehlen.*
+4. Konkrete Kartengrößen und Kartenlayouts. *Für Zahlenheim liegen Richtwerte (u. a. mittlere Kartengröße) und die verbindliche grobe Anordnung der fünf Stadtbereiche vor (Z03, Z06); konkrete Kartenabmessungen, Kartenentwurf und Kartendaten fehlen.*
 5. Mathematische Ausarbeitung der Spezialmissionen.
 6. XP-Balancing und Ranggrenzen.
 7. Praktische Validierung der Sternschwelle (80 %).
