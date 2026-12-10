@@ -552,6 +552,6 @@ Entscheidungen: DECISIONS.md „CI/CD-Optimierung“ und „Review-Korrekturen B
 | B02 Metadatenprüfung / B03 strikter Parser / B04 Rollback-Doku | siehe DECISIONS.md | umgesetzt, lokal geprüft |
 | Codex-Nachreview zu den Korrekturen | – | ausstehend |
 | Merge von PR #25, Draft-Status aufheben | nur Game Director | ausstehend |
-| Ruleset auf `CI-Ergebnis` (Quelle GitHub Actions) umstellen und unabhängig verifizieren | nur Game Director, nach dem Merge und dem vollständigen `main`-Lauf | ausstehend |
-| Aktivierungs-PR (`GMA_CI_DOCS_FAST: 'true'`), Review, Freigabe | erst nach verifizierter Ruleset-Umstellung | ausstehend, nicht erstellt |
+| Ruleset auf `CI-Ergebnis` (Quelle GitHub Actions) umstellen und unabhängig verifizieren | Game Director; Verifikation 10.12.2026 per API (DECISIONS.md, „Aktivierung des Schnellpfads“) | umgesetzt und verifiziert |
+| Aktivierungs-PR (`GMA_CI_DOCS_FAST: 'true'`): Umsetzung, vollständige CI | Branch `ci/activate-docs-fast-path`, Draft-PR | umgesetzt, Draft-PR; Codex-Review und Merge durch den Game Director ausstehend |
 | Kontrollierte GitHub-Integrationstests, reguläres Deployment, technische Gesamtabnahme | nur mit ausdrücklicher Freigabe | ausstehend |

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Aktivierung des CI-Dokumentations-Schnellpfads (10.12.2026, reine Infrastrukturänderung, 0.9.0-prototype unverändert)
+Zweite Stufe der freigegebenen CI/CD-Migration; Ausgangsstand `main` @ `3288e0f` (Merge PR #25), CI-Lauf [48620506795](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48620506795) mit zehn erfolgreichen Jobs. **Keine Änderung an Anwendungscode, Generatoren, Spielmechanik, Karten, Assets, Abhängigkeiten, Version, `pages.yml`, Klassifizierungslogik, Ergebnisjob, Concurrency oder Deployment-Gate; D26–D28 unverändert; Ruleset nicht geändert.**
+- Ruleset „Protect main“ (ID 28647805) vor der Aktivierung per API verifiziert (siehe DECISIONS.md, „Aktivierung des Schnellpfads“).
+- `.github/workflows/ci.yml`: ausschließlich `GMA_CI_DOCS_FAST: 'false'` → `'true'` (Kommentar angepasst).
+- `tests/unit/ci-gate.test.ts`: die beiden migrationsbedingten Bootstrap-Tests auf den aktivierten Schalter umgestellt; die Sicherheitstests für abweichende Schalterwerte (`'false'`, leer, Groß-/Kleinschreibung, fehlend) sind erhalten und erweitert; alle übrigen Tests unverändert.
+- Dokumentation: TESTING.md (P3-Restbefund: Integrationsfälle als ausstehend; Abnahmekriterien AK-CI-1 bis AK-CI-8), DECISIONS.md, TASKS.md, README.md, ARCHITECTURE.md, AGENTS.md.
+- Ausstehend: unabhängiges Codex-Review, Merge durch den Game Director, kontrollierte GitHub-Integrationstests (AK-CI-3), reguläres Deployment und technische Gesamtabnahme.
+
 ## Unveröffentlicht – CI/CD-Optimierung (10.12.2026, CI-01 bis CI-12, reine Infrastrukturänderung, 0.9.0-prototype unverändert)
 Freigabe der Entscheidungen CI-01 bis CI-12 durch den Game Director (10.12.2026); Ausgangsstand `main` @ `6f4af88`. **Keine Änderung an Anwendungscode, Generatoren, Spielmechanik, Kartendaten, Assets, Abhängigkeiten, `pages.yml` oder Version; D26–D28 und fachliche Dokumente unverändert.** Nicht gemergt, nicht deployed; GitHub-Einstellungen (Ruleset) nicht geändert.
 - `.github/workflows/ci.yml`: Job `classify` („Änderungsklassifizierung“), `if`-Bedingungen an den fünf technischen Jobs, Job `result` („CI-Ergebnis“), Concurrency (`ci-pr-<Nummer>` mit Abbruch, `ci-push-<SHA>` ohne Abbruch), Notschalter `GMA_CI_DOCS_FAST`; veralteter WebKit-Kommentar entfernt. Auslöser, Berechtigungen (`contents: read`), Action-Pins und Jobnamen der Pflicht-Jobs unverändert.

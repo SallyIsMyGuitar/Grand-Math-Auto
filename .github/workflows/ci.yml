@@ -28,11 +28,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Notschalter (CI-12). Während der Migration (B01) bewusst 'false': Der Schnellpfad ist implementiert und getestet,
-  # aber deaktiviert – auch reine Dokumentations-PRs werden vollständig technisch geprüft. Auf 'true' setzt ihn erst ein
-  # eigener, vollständig geprüfter Aktivierungs-PR, nachdem das Ruleset auf `CI-Ergebnis` umgestellt und verifiziert ist
-  # (DECISIONS.md, TESTING.md „CI/CD-Optimierung“). Bei 'false' ergibt die Klassifizierung immer die vollständige Prüfung.
-  GMA_CI_DOCS_FAST: 'false'
+  # Notschalter (CI-12). Seit dem Aktivierungs-PR 'true': Das Ruleset verlangt ausschließlich `CI-Ergebnis` (Quelle GitHub
+  # Actions), der Schnellpfad ist freigegeben. Nur eindeutig nachgewiesene Änderungen ausschließlich an Markdown-Dateien im
+  # Wurzelverzeichnis laufen im reduzierten Modus. Notausstieg: per vollständig geprüftem PR auf 'false' setzen; bei jedem
+  # anderen Wert als exakt 'true' ergibt die Klassifizierung immer die vollständige Prüfung (DECISIONS.md, TESTING.md).
+  GMA_CI_DOCS_FAST: 'true'
 
 jobs:
   # Änderungsklassifizierung: Ausgabe `mode` ist `docs` oder `full`. Fehlt die Ausgabe (Fehler im Job), gilt `full`, weil
