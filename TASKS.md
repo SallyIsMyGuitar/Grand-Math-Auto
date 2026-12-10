@@ -550,8 +550,8 @@ Entscheidungen: DECISIONS.md „CI/CD-Optimierung“ und „Review-Korrekturen B
 | D | Dokumentation | umgesetzt, nach Review aktualisiert |
 | B01 Notschalter `'false'` | Schnellpfad deaktiviert (Migrationsschutz) | umgesetzt |
 | B02 Metadatenprüfung / B03 strikter Parser / B04 Rollback-Doku | siehe DECISIONS.md | umgesetzt, lokal geprüft |
-| Codex-Nachreview zu den Korrekturen | – | ausstehend |
+| Codex-Nachreview zu den Korrekturen (PR #25) | – | abgeschlossen, freigegeben (HEAD `e0356eb`) |
 | Merge von PR #25, Draft-Status aufheben | nur Game Director | ausstehend |
 | Ruleset auf `CI-Ergebnis` (Quelle GitHub Actions) umstellen und unabhängig verifizieren | Game Director; Verifikation 10.12.2026 per API (DECISIONS.md, „Aktivierung des Schnellpfads“) | umgesetzt und verifiziert |
-| Aktivierungs-PR (`GMA_CI_DOCS_FAST: 'true'`): Umsetzung, vollständige CI | Branch `ci/activate-docs-fast-path`, Draft-PR | umgesetzt, Draft-PR; Codex-Review und Merge durch den Game Director ausstehend |
+| Aktivierungs-PR #27 (`GMA_CI_DOCS_FAST: 'true'`): Umsetzung, vollständige CI | Branch `ci/activate-docs-fast-path`, Draft-PR; CI-Lauf 48629978470 (HEAD `dde45b0`) erfolgreich | umgesetzt; Codex-Review: CHANGES REQUESTED (nur Dokumentation P3, Technik bestätigt); Korrekturen umgesetzt, fokussiertes Nachreview und Merge (Game Director) ausstehend |
 | Kontrollierte GitHub-Integrationstests, reguläres Deployment, technische Gesamtabnahme | nur mit ausdrücklicher Freigabe | ausstehend |
