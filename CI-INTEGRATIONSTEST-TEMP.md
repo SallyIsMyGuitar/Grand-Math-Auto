@@ -4,3 +4,4 @@ Diese Datei existiert nur auf einem temporären Testbranch und wird nie in `main
 Version A1: reine Dokumentationsänderung (Szenario IT-01).
 Version A2: gemischte Änderung (Root-Markdown plus technisch relevante Datei), Szenarien IT-02/IT-04.
 Version A3: gemischte Änderung (Root-Markdown plus technisch relevante Datei), Szenarien IT-02/IT-04.
+Version A4: gemischte Änderung (Root-Markdown plus technisch relevante Datei), Szenarien IT-02/IT-04.
