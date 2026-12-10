@@ -521,4 +521,20 @@ Branch `claude/zahlenheim-consolidation-e01-e10-4g4dmx`, Ausgangscommit `751052c
 | Review-Korrekturen A01–A08, R02–R04, Präzisierung EZ-01 (Abdeckung GW6-38, GW6-44, EZ-01; Status EZ-01, EZ-03; AK4; AF18; neu AF19, AF20; Q11; U+202F; K-J-Vermerk; Quellenübersicht) | dokumentarisch umgesetzt; Änderungstabelle in CURRICULUM.md Abschnitt 3a; nicht implementiert |
 | Unabhängiges Nachreview (Codex) des Stands `862a31d` einschließlich unabhängiger amtlicher Quellenprüfung | durchgeführt; Restbefunde A01, A03, A05, A07 und N01–N17 vom Game Director bestätigt |
 | Abschließendes Korrekturpaket: Abdeckung GW6-39, GW5-43, GW6-49, EZ-06 → TEILWEISE; GW5-46 Generatorbeleg; neu Q17 (GW6-19 → Korrekturbedarf) und Q18; AF19-Rückverweise; U+202F; Q11/E-10; Quellenprotokoll (Prüfsummen, Seitenbelege, Druckfehler GI 6 S. 19 und S. 23); waagrechter Bruchstrich; GW5-24/25, GW6-05/10/21/32/42/45; AF12 | dokumentarisch umgesetzt (D27, Abschnitt „Abschließendes Nachreview und unabhängige Quellenprüfung“; CURRICULUM.md Abschnitt 3b) |
-| Fokussiertes unabhängiges Abschlussreview und Freigabe durch den Game Director | ausstehend |
+| Fokussiertes unabhängiges Abschlussreview und Freigabe durch den Game Director | durchgeführt (Codex: APPROVED, freigegebener HEAD `10eecaf`); gemergt mit PR #23 als `8e80c92`; nicht veröffentlicht |
+
+## Spielweltkonzeption Zahlenheim (09.12.2026, D28)
+Branch `claude/zahlenheim-world-consolidation-56xdp9`, Ausgangscommit `751052c`. Reine Dokumentationsänderung nach den Entscheidungen Z01–Z67 des Game Directors; kein Anwendungscode, keine Kartendaten, keine Assets, keine Tests, keine CI, keine Abhängigkeiten, keine Version, keine neue Roadmap. Getrennt von der fachlichen Konsolidierung (D27, PR #23).
+
+| Umfang | Status |
+|---|---|
+| Z01–Z67 als D28 dokumentiert (Herkunft, Kennzeichen, Bezüge), Vorrang vor N48, N43 (Aufenthaltsorte), N49 (teilweise), Zurückstellung von N17/N50/N51 für die erste Ausbaustufe; Präzisierungsvermerke an N17, N19, N33, N35, N45, N46, N48–N54, N57, N91, N93, N95, N96, N98 und K-H | umgesetzt |
+| Spielweltbeschreibung `WORLD_ZAHLENHEIM.md` (Abschnitte 1–18, schematische Übersicht, Zuständigkeiten) | umgesetzt (Zielkonzept, nicht implementiert) |
+| Lesende Bestandsaufnahme des Prototyps mit Zuordnung der Anforderungen (`WORLD_ZAHLENHEIM.md`, Abschnitt 17) | umgesetzt; keine Zielarchitektur, keine Aufwandsschätzung |
+| GDD (Abschnitte 4, 8.5, 10, 13, 14, 15, 16), DESIGN_SYSTEM, ARCHITECTURE, README, ROADMAP (nur Status), CHANGELOG | aktualisiert |
+| Neue offene Punkte K-Q bis K-S; K-H und K-K teilweise präzisiert | K-Q bis K-S am 09.12.2026 vom Game Director entschieden (siehe unten); K-H und K-K weiterhin offen |
+| Entscheidungen K-Q (Entdeckungsorte, Meisterabzeichen), K-R (Persönlichkeiten, Spezialmissionen, Schauplätze), K-S (Außeninteraktionen statt Innenräumen) in D28, `WORLD_ZAHLENHEIM.md` und GDD; Vermerke an N17, N33, N45, N46, N50, N51; N41 und N44 im Vorrangabschnitt von D28 | umgesetzt (konzeptionell entschieden, nicht implementiert); K-C offen |
+| Kartenentwurf, Kartendaten, Assets, Verkehr, Fußgänger, Audio | nicht beauftragt |
+| Codex-Review zu `946a9b3` (CHANGES REQUESTED): Korrekturen B01 (Z14, missionsgebundene Fahrzeuge), B02 (technische Bestandsaufnahme Fahrzeuge, `WORLD_ZAHLENHEIM.md` 17), B03 (Z36, Anzahl der Entdeckungsorte), R05 (Umfang der ersten vollständigen Erprobungsversion); R06 unverändert; Verweis auf N38 | umgesetzt (Dokumentation); Nachprüfung ausstehend |
+| Zusammenführungspaket C01/D01 (gemeinsame Lehrkräftetabelle GDD 14.2, Konflikte mit PR #23, Nachführungen) | umgesetzt: `main` @ `8e80c92` per Merge übernommen, Konflikte in DECISIONS, TASKS, CHANGELOG aufgelöst, Querverweise ergänzt (DECISIONS D28, „Zusammenführung mit D27“) |
+| Unabhängiges Abschlussreview (Codex) und Freigabe durch den Game Director | ausstehend |

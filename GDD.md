@@ -12,6 +12,8 @@ Die Verweise in eckigen Klammern (z. B. [N08]) führen zu den Einzelentscheidung
 
 Die frühere Fassung dieses Dokuments (Konzeptbaseline 0.1.0 vom 02.12.2026 mit realen Städten, Auftragsterminals, Profilfilter und automatischer Browserspeicherung) ist durch die Neuausrichtung ersetzt. Sie bleibt über die Git-Historie und die Entscheidungen D01–D24 nachvollziehbar.
 
+**Spielwelt Zahlenheim (D28, 09.12.2026):** Die Entscheidungen Z01–Z67 (Verweise [Z..]) legen Stadtcharakter, Stadtbereiche, Straßennetz, Lehrkraftstandorte, Fahrzeuge, Verkehr, Fußgänger, Entdeckungen, Spezialmissionsgrundsätze, Grafikstil und Audio von Zahlenheim fest. Die zusammenhängende Beschreibung steht im Teildokument `WORLD_ZAHLENHEIM.md`; dieses Dokument enthält dazu nur Zusammenfassungen und Verweise. Die Entscheidungen sind **Zielkonzept, nicht implementiert**.
+
 ## 1. Spielidentität und Zielgruppe
 - **Spielidentität:** Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2. Grand Math Auto ist primär ein Spiel mit integrierter Mathematik, kein klassisches Lernprogramm mit spielerischer Oberfläche [N01].
 - **Zielgruppe:** Schülerinnen und Schüler der bayerischen Realschule, Jahrgangsstufen 7 bis 10. Jede Spielwelt wiederholt kumulativ das Grundwissen der vorangegangenen Jahrgangsstufen [N08].
@@ -62,18 +64,24 @@ Diese Struktur ersetzt die frühere Aufteilung nach realen Städten und die zwis
 - Startpunkt auf einem zentralen, gut erreichbaren Platz [N52].
 - Weltgrenzen durch natürliche Hindernisse und gesperrte Verkehrswege; keine unsichtbaren Wände, keine endlose Karte [N35].
 - Keine Schnellreise innerhalb einer Stadt [N58].
+- Spielwelt Zahlenheim: `WORLD_ZAHLENHEIM.md` [Z01–Z67].
 
 ### 4.3 Lebendigkeit
 Reduzierte, aber lebendige Spielwelt: selbstständig fahrender Verkehr, funktionierende Ampeln, einzelne einfache Fußgänger und Umgebungsgeräusche. Dialoge hauptsächlich mit Lehrkräften. Keine komplexen Tagesabläufe, Wettereffekte, Zufallsereignisse oder Tag-Nacht-Wechsel [N19].
+
+Für Zahlenheim präzisiert: automatischer Verkehr mit Ampeln, vereinfachter Vorfahrt und Verkehrsdichte je Viertel [Z15–Z22]; selbstständig umherlaufende Fußgänger mit kurzen, teilweise humorvollen Dialogen und Hinweisen auf besondere Orte, aber ohne Auftraggeberrolle [Z23–Z29]; konstante Tagesbeleuchtung [Z58, Z59]. Einzelheiten: `WORLD_ZAHLENHEIM.md`, Abschnitte 10 und 11.
 
 ### 4.4 Gebäude und Innenräume
 - Nur ausgewählte Gebäude sind betretbar; die übrigen dienen als Kulisse [N17].
 - Betreten bewusst über eine Aktionstaste; Innenräume sind separate Spielräume [N50].
 - Beim Verlassen kehrt die Spielfigur zum ursprünglichen Eingang zurück [N51].
 - Innenräume können Lehrkräfte, Missionen und Geheimnisse beherbergen [N17].
+- **Zahlenheim:** In der ersten vollständigen Erprobungsversion gibt es keine betretbaren Innenräume und keine separaten Innenraumkarten [Z34, K-S]; Lehrkräfte stehen im Freien [Z09]. Orte und Missionen, die einen Innenraum nahelegen, werden als Außeninteraktionen umgesetzt (Abschnitt 14.3, 14.4) [K-S]. Die erste vollständige Erprobungsversion enthält alle fünf besonderen Orte und alle acht Spezialmissionen; erforderliche Innenrauminteraktionen werden durch mathematische Zugangsrätsel und Außeninteraktionen ersetzt [K-S, R05; konzeptionell festgelegt, nicht implementiert]. N17, N50 und N51 sind dafür zurückgestellt, nicht aufgehoben; betretbare Innenräume bleiben eine mögliche spätere Erweiterung und sind keine Voraussetzung für das Meisterabzeichen [K-S].
 
 ### 4.5 Besondere Orte
 Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathematische Herausforderung zugänglich [N15]. Nach der Entdeckung erscheinen sie mit Bild, Name und kurzer Beschreibung im Abenteuerbuch [N79].
+
+**Zahlenheim [K-Q]:** Es wird zwischen den fünf **besonderen Orten** (Abschnitt 14.4; Voraussetzung für das Meisterabzeichen) und etwa sieben **zusätzlichen freiwilligen Entdeckungsorten** (keine Voraussetzung) unterschieden; zusammen etwa zwölf Entdeckungsorte (Richtwert) [Z36, K-Q]. Alle werden im Abenteuerbuch dokumentiert.
 
 ### 4.6 Weltenwechsel
 Über das Hauptmenü. Alle vier Welten sind grundsätzlich frei zugänglich. Der Fortschritt bleibt beim Wechsel erhalten; ein gemeinsames Abenteuerbuch umfasst alle Welten [N22]. Ränge sperren keine Spielbereiche [N04, N25].
@@ -243,7 +251,7 @@ Die XP-Grenzen werden im Rahmen des Balancings festgelegt (offen).
 Drei Sterne je Lehrkraft und Welt, je einer pro gemeisterter Schwierigkeitsstufe [N14, N39]. Sterne sind weltbezogen, XP und Rang global.
 
 ### 8.4 Spielziel und Auszeichnungen
-- **Meisterabzeichen** je Welt (vier insgesamt). Voraussetzung: alle Lehrkräfte gefunden, alle Sterne erworben, alle Spezialmissionen abgeschlossen, alle besonderen Orte entdeckt [N26, N41].
+- **Meisterabzeichen** je Welt (vier insgesamt). Voraussetzung: alle Lehrkräfte gefunden, alle Sterne erworben, alle Spezialmissionen abgeschlossen, alle besonderen Orte entdeckt [N26, N41]. Für Zahlenheim sind das die fünf besonderen Orte nach Abschnitt 14.4; zusätzliche freiwillige Entdeckungsorte und betretbare Innenräume sind keine Voraussetzung [K-Q, K-S].
 - **Gesamtauszeichnung** für die Vervollständigung aller vier Welten, also für alle vier Meisterabzeichen [N26, D26].
 - Missionen bleiben danach wiederholbar [N26].
 - Belohnungen sind ausschließlich XP, Sterne, Entdeckungen und Abzeichen [N66].
@@ -260,11 +268,13 @@ Drei Sterne je Lehrkraft und Welt, je einer pro gemeisterter Schwierigkeitsstufe
 
 56 Lehrkraftbegegnungen mit ebenso vielen Spezialmissionen bei 20 individuellen Charakteren [N33, N39]. Die endgültige Anzahl der Lehrkräfte ergibt sich aus der fachlichen Themenzuordnung [N33].
 
+Für Zahlenheim gilt nach K-Q: Die Spalte „Besondere Orte“ zählt nur die fünf besonderen Orte (N46). Zusätzlich gibt es etwa sieben freiwillige Entdeckungsorte (Richtwert), die in dieser Tabelle nicht mitgezählt werden; die Tabelle bleibt unverändert [N33, Z36, K-Q].
+
 ## 9. Abenteuerbuch und Entdeckerkarte
 Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welten [N03, N22].
 - **Aufbau:** Gesamtübersicht und Detailansichten je Spielwelt [N76].
 - **Lehrkräfteeinträge:** Porträt, Name, Spezialgebiet, Sterne und Spezialmissionsstatus [N77]; unentdeckt mit Silhouette, Fragezeichen und rätselhaftem Hinweis [N78].
-- **Orte:** Bild, Name und kurze Beschreibung nach der Entdeckung [N79].
+- **Orte:** Bild, Name und kurze Beschreibung nach der Entdeckung [N79]; in Zahlenheim für die besonderen Orte und die zusätzlichen freiwilligen Entdeckungsorte [K-Q]. Besondere Orte mit Zugangsrätsel gelten nach erfolgreicher Lösung als entdeckt [K-S].
 - **Auszeichnungen:** eigene Übersicht für Ränge und Meisterabzeichen [N81].
 - **XP, Rang und Entdeckungsfortschritt** werden ausschließlich im Abenteuerbuch angezeigt [N27].
 - **Spielpause:** Beim Öffnen des Abenteuerbuchs pausiert die Spielwelt [N83].
@@ -282,6 +292,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - Keine Schäden, kein Treibstoff, keine Reparaturen [N55].
 - Gewaltfreie Kollisionen ohne Verletzungen oder Bestrafungen [N56].
 - Kamera: bestehende Top-down-Perspektive mit automatischer Verfolgung der Spielfigur [N57].
+- **Zahlenheim:** vier Fahrzeugtypen (Kleinwagen, Sportwagen, Transporter, Traktor) mit gemeinsamer Fahrzeuglogik und unterschiedlichen Parametern [Z12]; nur abgestellte Fahrzeuge nutzbar, keine Übernahme fahrender Fahrzeuge [Z13]; unbemerkte Rückkehr abgestellter Fahrzeuge an ihren Ursprungsort, ausgeschlossen für Fahrzeuge, die gerade benutzt oder für eine laufende Mission benötigt werden, auch außerhalb des sichtbaren Kartenausschnitts [Z14]. Einzelheiten: `WORLD_ZAHLENHEIM.md`, Abschnitt 9.
 
 ## 11. Benutzeroberfläche und Bedienung
 - **HUD:** minimalistisch und kontextabhängig: Steuerung, Aktionsbuttons und direkter Zugang zum Abenteuerbuch. Missionsinformationen nur während aktiver Missionen [N27].
@@ -303,49 +314,64 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - **Animationen:** wenige funktionale Animationen, keine aufwendigen Zwischensequenzen [N98].
 - **Musik:** dezente instrumentale Hintergrundmusik, abschaltbar [N95].
 - **Geräusche:** Fahrzeuge, Schritte, Interaktionen und kurze Erfolgssignale [N96].
+- **Zahlenheim:** 2D-Retro-Pixel-Art in fester senkrechter Vogelperspektive, GTA 1 und GTA 2 nur als spielmechanische und atmosphärische Inspiration, konstante Tagesbeleuchtung [Z50–Z59]; Umgebungs-, Fahrzeug-, Schritt- und Naturgeräusche, optionale Retro-Musik, getrennt einstellbar, akustische Zurücknahme während Mathematikaufgaben, keine Sprachausgabe in der ersten Ausbaustufe [Z60–Z67]. Einzelheiten und offene Details: `WORLD_ZAHLENHEIM.md`, Abschnitte 14 und 15.
 
 ## 14. Konkrete Konzeption von Zahlenheim (Welt 1)
 Zunächst wird ausschließlich Zahlenheim entwickelt und praktisch erprobt. Erst nach erfolgreicher Erprobung wird das Konzept auf weitere Welten übertragen [N33].
 
 ### 14.1 Stadtaufbau
-Kompakte, zusammenhängende Stadtbereiche ohne unnötig lange Wege oder ungenutzte Flächen [N48]:
+Die Spielweltgestaltung von Zahlenheim ist in `WORLD_ZAHLENHEIM.md` beschrieben [D28, Z01–Z67]. Zusammenfassung:
+- Gewachsene, fiktive bayerische Kleinstadt; kleinste der vier Welten [Z01, Z03].
+- Fünf Stadtbereiche in verbindlicher grober Anordnung [Z02, Z06]:
 
-| Bereich | Schauplätze |
-|---|---|
-| Stadtzentrum | Pizzeria, Supermarkt |
-| Gewerbegebiet | Lagerhalle, Autowerkstatt, Baustelle |
-| Freizeitbereich | Stadtpark, Spielhalle |
-| Stadtrand | Geheimlabor, versteckte Schauplätze |
+| Lage | Stadtbereich | Besondere Gebäude und Orte [Z07] |
+|---|---|---|
+| Zentrum | Altstadt und Marktplatz | Rathaus, Marktplatz mit Brunnen, Kirche, Bäckerei, Eisdiele |
+| Nordwesten | Schul- und Wohnviertel | Schule, Stadtbibliothek, Wohnhäuser, Spielplatz |
+| Nordosten | Gewerbegebiet | Supermarkt, Baumarkt, Tankstelle, Autowerkstatt |
+| Südwesten | Freizeit- und Sportbereich | Fußballplatz, Vereinsheim, Freibad, Sporthalle |
+| Südosten | Grüner Ortsrand | Bauernhof, Weiher, kleines Waldstück, Feld- und Wanderwege, Aussichtshügel |
 
-Straßenlayout: überwiegend rechtwinkliges Straßennetz mit regelmäßigen Häuserblöcken, Sackgassen, Hinterhöfen, schmalen Fußwegen und versteckten Abkürzungen [N49].
+- Richtwerte: etwa 60 Gebäude, etwa 20 Straßen, Durchquerung zu Fuß in etwa drei bis vier Minuten; keine technischen Grenzwerte [Z03].
+- Hybrides Straßennetz mit umlaufender Hauptverbindung, verwinkelten Altstadtgassen, regelmäßigeren Straßen im Wohn- und Gewerbegebiet sowie Fußwegen und versteckten Abkürzungen [Z04, Z35].
+- Startpunkt auf dem Marktplatz [Z10]; natürliche Kartengrenzen und Straßensperren [Z11].
+
+*Historischer Stand (N48, N49; abgelöst durch D28):* Stadtzentrum mit Pizzeria und Supermarkt, Gewerbegebiet mit Lagerhalle, Autowerkstatt und Baustelle, Freizeitbereich mit Stadtpark und Spielhalle, Stadtrand mit Geheimlabor; überwiegend rechtwinkliges Straßennetz mit regelmäßigen Häuserblöcken, Sackgassen, Hinterhöfen, schmalen Fußwegen und versteckten Abkürzungen.
 
 ### 14.2 Lehrkräfte
 Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverändert [N43, N44, E-08]. Die Spezialgebiete sind durch E-08 verbindlich festgelegt. Jede Kompetenz des Zielumfangs hat genau eine hauptverantwortliche Lehrkraft (Zuordnung in `CURRICULUM.md`); Überschneidungen sind zulässig, besonders bei vernetzenden Aufgaben [E-01c]. Unterschiedliche fachliche Umfänge sind ausdrücklich zulässig. Die Spezialgebiete sind **keine bestätigte vollständige Abdeckung** des Grundwissens 5 + 6: Die fachliche Einzelprüfung des Katalogs steht aus. Die Zuordnung mehrdeutiger Kompetenzen am zentralen mathematischen Lernziel ist vom Game Director bestätigt [K-L]. Im gesamten Zielumfang (108) verteilen sich die Hauptzuständigkeiten auf Herrn Komma 23, Herrn Ziffer 19, Frau Kubik 18, Herrn Winkel 17, Herrn Unbekannt 9, Frau Maß 9, Frau Bruchmann 8 und Frau Zufall 5.
 
-| Lehrkraft | Spezialgebiet [E-08] | Aufenthaltsort | Eigenart |
-|---|---|---|---|
-| Herr Ziffer | Natürliche und ganze Zahlen; Grundrechenarten und Rechengesetze; Potenzen und Quadratzahlen; Primzahlen und Teilbarkeitsregeln; Runden natürlicher Zahlen (ohne die nach E-05h ausgeschlossenen Inhalte) | Lagerhalle | zählt alles, was ihm begegnet |
-| Frau Bruchmann | Bruchbegriffe und Bruchvorstellungen; Bruchrechnung; Kürzen und Erweitern; alle vier Grundrechenarten mit Brüchen; gemischte Zahlen; Bruchteile und Bestimmung des Ganzen | Pizzeria | akzeptiert ausschließlich exakt geschnittene Pizzastücke |
-| Herr Komma | Dezimalzahlen; periodische Dezimalzahlen; Runden von Dezimalzahlen; direkte Proportionalität und Zuordnungen; Dreisatz; Prozentrechnung | Supermarkt | vergleicht ständig Preise und Sonderangebote |
-| Frau Maß | Maßzahl und Maßeinheit; Längen-, Massen-, Zeit- und Geldeinheiten; Hohlmaße; Maßstab | Autowerkstatt | vermisst jeden Gegenstand, bevor sie ihn benutzt |
-| Herr Winkel | Geometrische Grundbegriffe; ebene Figuren und ihre Eigenschaften; Winkel und Lagebeziehungen; Koordinatensystem; Achsenspiegelung und Symmetrie; Verständnis geometrischer Konstruktionen | Stadtpark | kann schief stehende Gegenstände nicht ertragen |
-| Frau Kubik | Umfang und Flächeninhalt; Oberfläche und Volumen; geometrische Körper; Schrägbilder; Flächen- und Raumeinheiten; Umrechnung zwischen Raummaß und Hohlmaß | Baustelle | möchte jeden verfügbaren Raum optimal ausnutzen |
-| Herr Unbekannt | Terme und Termwerte; numerische und grafische Wertetabellen; Termumformungen und Äquivalenz; Gleichungen; Grundmengen und Lösungsmengen im algebraischen Kontext | Geheimlabor | spricht gerne in Rätseln, besitzt ein geheimnisvolles Labor |
-| Frau Zufall | Daten und Diagramme; Vierfeldertafeln; kombinatorische Aufgaben und Baumdiagramme | Spielhalle | trifft alltägliche Entscheidungen mit einem Würfel |
+| Lehrkraft | Spezialgebiet [E-08] | Standort im Freien [Z08] | Kompetenzen (Hauptzuständigkeit) [D27] | Eigenart [N44, K-R] |
+|---|---|---|---:|---|
+| Herr Ziffer | Natürliche und ganze Zahlen; Grundrechenarten und Rechengesetze; Potenzen und Quadratzahlen; Primzahlen und Teilbarkeitsregeln; Runden natürlicher Zahlen (ohne die nach E-05h ausgeschlossenen Inhalte) | Schule (Schul- und Wohnviertel) | 19 | zählt alles, was ihm begegnet |
+| Frau Bruchmann | Bruchbegriffe und Bruchvorstellungen; Bruchrechnung; Kürzen und Erweitern; alle vier Grundrechenarten mit Brüchen; gemischte Zahlen; Bruchteile und Bestimmung des Ganzen | Bäckerei (Altstadt) | 8 | akzeptiert ausschließlich exakt geschnittene Pizzastücke |
+| Herr Komma | Dezimalzahlen; periodische Dezimalzahlen; Runden von Dezimalzahlen; direkte Proportionalität und Zuordnungen; Dreisatz; Prozentrechnung | Supermarkt (Gewerbegebiet) | 23 | vergleicht ständig Preise und Sonderangebote |
+| Frau Maß | Maßzahl und Maßeinheit; Längen-, Massen-, Zeit- und Geldeinheiten; Hohlmaße; Maßstab | Baumarkt (Gewerbegebiet) | 9 | vermisst jeden Gegenstand, bevor sie ihn benutzt |
+| Herr Winkel | Geometrische Grundbegriffe; ebene Figuren und ihre Eigenschaften; Winkel und Lagebeziehungen; Koordinatensystem; Achsenspiegelung und Symmetrie; Verständnis geometrischer Konstruktionen | Marktplatz (Altstadt) | 17 | kann schief stehende Gegenstände nicht ertragen |
+| Frau Kubik | Umfang und Flächeninhalt; Oberfläche und Volumen; geometrische Körper; Schrägbilder; Flächen- und Raumeinheiten; Umrechnung zwischen Raummaß und Hohlmaß | Autowerkstatt (Gewerbegebiet) | 18 | möchte jeden verfügbaren Raum optimal ausnutzen |
+| Herr Unbekannt | Terme und Termwerte; numerische und grafische Wertetabellen; Termumformungen und Äquivalenz; Gleichungen; Grundmengen und Lösungsmengen im algebraischen Kontext | Stadtbibliothek (Schul- und Wohnviertel) | 9 | spricht gerne in Rätseln, besitzt ein geheimnisvolles Labor |
+| Frau Zufall | Daten und Diagramme; Vierfeldertafeln; kombinatorische Aufgaben und Baumdiagramme | Vereinsheim (Freizeit- und Sportbereich) | 5 | trifft alltägliche Entscheidungen mit einem Würfel |
+| **Summe** | | | **108** | |
+
+**Geltung:** Diese Tabelle ist die einzige aktuelle Lehrkräftetabelle. Spezialgebiete und Kompetenzzahlen folgen D27/E-08 und K-L; die vollständige Zuordnung aller 108 Kompetenzen steht ausschließlich in `CURRICULUM.md`, die Spalte „Spezialgebiet“ ist eine Zusammenfassung. Die Standorte folgen Z08 (D28); Lehrkräfte stehen im Freien [Z09], Stadtbereiche in `WORLD_ZAHLENHEIM.md`, Abschnitt 6. Die Eigenarten nach N44 sind durch K-R vollständig bestätigt; die Schauplätze der Spezialmissionen sind an die Standorte angepasst (Abschnitt 14.3).
+
+*Historisch (N43, durch Z08 ersetzt, nicht mehr verbindlich):* Aufenthaltsorte Herr Ziffer – Lagerhalle, Frau Bruchmann – Pizzeria, Herr Komma – Supermarkt, Frau Maß – Autowerkstatt, Herr Winkel – Stadtpark, Frau Kubik – Baustelle, Herr Unbekannt – Geheimlabor, Frau Zufall – Spielhalle.
 
 ### 14.3 Spezialmissionen
-Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45].
+Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45]. Grundsätze nach D28: konkrete Orte der Spielwelt, Mathematik erforderlich, überschaubare Wege, keine Zeitlimits, keine Strafen, kombinierbare Missionstypen, individuelle humorvolle Geschichten [Z43–Z49]. Titel und Persönlichkeiten bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst [K-R]. Der feste Standort der Lehrkraft ist Ausgangspunkt der Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen [K-R]. Konkrete Abläufe, Aufgabenfolgen, Dialoge und Belohnungen sind offen (K-C).
 
-| Lehrkraft | Mission | Handlung |
-|---|---|---|
-| Herr Ziffer | Inventurchaos | Verstreute Waren finden und Bestände berechnen |
-| Frau Bruchmann | Die perfekte Pizza | Pizzabestellungen berechnen und ausliefern |
-| Herr Komma | Schnäppchenjagd | Geschäfte anfahren und Angebote vergleichen |
-| Frau Maß | Die falsche Lieferung | Passende Ersatzteile anhand ihrer Maße finden und transportieren |
-| Herr Winkel | Alles krumm! | Orte im Stadtpark aufsuchen und geometrische Rätsel lösen |
-| Frau Kubik | Platzprobleme | Berechnen, welche Kisten in einen Lagerraum passen |
-| Herr Unbekannt | Das Geheimlabor | Durch mathematische Rätsel einen geheimen Raum öffnen |
-| Frau Zufall | Der verschwundene Würfel | Einen versteckten Würfel finden und kombinatorische Aufgaben lösen |
+| Lehrkraft | Mission | Handlung | Schauplatz (Ausgangspunkt) [K-R] |
+|---|---|---|---|
+| Herr Ziffer | Inventurchaos | Verstreutes Schulmaterial finden und Bestände berechnen | Schule und Schulmaterial |
+| Frau Bruchmann | Die perfekte Pizza | Pizzabestellungen berechnen und ausliefern | Bäckerei |
+| Herr Komma | Schnäppchenjagd | Geschäfte anfahren und Angebote vergleichen | Supermarkt |
+| Frau Maß | Die falsche Lieferung | Passende Ersatzteile anhand ihrer Maße finden und transportieren | Baumarkt |
+| Herr Winkel | Alles krumm! | Orte in der Stadt aufsuchen und geometrische Rätsel lösen | Marktplatz |
+| Frau Kubik | Platzprobleme | Berechnen, welche Kisten auf eine Lagerfläche passen [K-S] | Lagerfläche im Außenbereich der Autowerkstatt |
+| Herr Unbekannt | Das Geheimlabor | Durch mathematische Rätsel den Laboreingang öffnen; Interaktion am Laboreingang im Freien mit Missionsdialog [K-S] | Ausgangspunkt Stadtbibliothek |
+| Frau Zufall | Der verschwundene Würfel | Einen versteckten Würfel finden und kombinatorische Aufgaben lösen | Vereinsheim |
+
+*Historischer Wortlaut der angepassten Handlungen (N45, vor K-R/K-S):* Inventurchaos – „Verstreute Waren finden und Bestände berechnen“; Alles krumm! – „Orte im Stadtpark aufsuchen und geometrische Rätsel lösen“; Platzprobleme – „Berechnen, welche Kisten in einen Lagerraum passen“; Das Geheimlabor – „Durch mathematische Rätsel einen geheimen Raum öffnen“.
 
 ### 14.4 Besondere Orte
 
@@ -354,14 +380,14 @@ Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45].
 | Versteckter Hinterhof | durch Auffinden |
 | Geheimer Aussichtspunkt | durch Auffinden |
 | Verlassene Werkstatt | durch Auffinden |
-| Unterirdischer Raum | durch mathematisches Rätsel |
-| Geheimes Forschungslabor | durch mathematisches Rätsel |
+| Unterirdischer Raum | durch mathematisches Rätsel; versteckter Zugang im Freien mit Zugangsrätsel [K-S] |
+| Geheimes Forschungslabor | durch mathematisches Rätsel; abgelegenes Laborgebäude mit Zugangsrätsel im Außenbereich [K-S] |
 
-Die Orte sind unabhängig von den Spezialmissionen entdeckbar. Gleichartige Schauplätze und Missionsorte (z. B. Geheimlabor von Herrn Unbekannt und Geheimes Forschungslabor, Autowerkstatt von Frau Maß und Verlassene Werkstatt) sind bei der späteren Ausarbeitung eindeutig voneinander abzugrenzen [N46].
+Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung ist Voraussetzung für das Meisterabzeichen [N41, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; die Spielfigur betritt keinen Innenraum [K-S]. Der Geheime Aussichtspunkt darf am selben Schauplatz wie der Aussichtshügel (Z07) liegen; die Ausgestaltung erfolgt beim Levelentwurf [K-Q]. Dazu kommen etwa sieben **zusätzliche freiwillige Entdeckungsorte** (Richtwert), die beim Levelentwurf festgelegt werden und keine Voraussetzung für das Meisterabzeichen sind; mögliche Kategorien (Beispiele, keine Festlegung): Sehenswürdigkeiten, ungewöhnliche Orte, versteckte Besonderheiten, interessante Aussichtspunkte, mathematische Besonderheiten [K-Q]. Die Mechanik der mathematischen Zugänge ist offen (K-C). Die Orte sind unabhängig von den Spezialmissionen entdeckbar. Gleichartige Schauplätze und Missionsorte (z. B. Geheimlabor von Herrn Unbekannt und Geheimes Forschungslabor, Autowerkstatt von Frau Maß und Verlassene Werkstatt) sind bei der späteren Ausarbeitung eindeutig voneinander abzugrenzen [N46]. *Hinweis D28: Die Beispiele beziehen sich auf die früheren Aufenthaltsorte nach N43. Seit Z08 und K-R beginnt „Das Geheimlabor“ an der Stadtbibliothek und führt zu einem Laboreingang, „Platzprobleme“ spielt an der Autowerkstatt; die Abgrenzung zum Geheimen Forschungslabor und zur Verlassenen Werkstatt erfolgt beim Levelentwurf.*
 
 ## 15. Abgrenzung des Funktionsumfangs
 **Nicht Bestandteil des Zielkonzepts:**
-- Gewalt, Fahrzeugentwendung, Fahrzeugschäden, Treibstoff, Reparaturen, Strafen [N54–N56].
+- Gewalt, Fahrzeugentwendung, Fahrzeugschäden, Treibstoff, Reparaturen, Strafen [N54–N56]; Polizei, Verfolgungsjagden, Tankmechanik [Z21]; Übernahme fahrender Fahrzeuge [Z13].
 - Wirtschaftssystem, Shops, Währungen außer XP, Ansehenssystem [N03, N66].
 - Fahrzeughandel, Garage, Fahrzeugsammlung, separates Inventar [N18, N64].
 - Auftragsterminals und andere Auftraggeber als Lehrkräfte [N20].
@@ -384,7 +410,7 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 1. Vollständige fachliche Grundwissenszuordnung anhand des LehrplanPLUS (gemeinsame Inhalte I und II/III). *Für Zahlenheim liegt seit D27 ein Katalog mit 105 Referenzkompetenzen und Zuständigkeiten vor (`CURRICULUM.md`); die fachliche Einzelprüfung und Freigabe stehen aus. Für die Welten 2–4 ist nichts zugeordnet.*
 2. Endgültige Anzahl und Themenverteilung der Lehrkräfte. *Für Zahlenheim durch E-08 präzisiert (acht Lehrkräfte mit verbindlichen Spezialgebieten); für die Welten 2–4 offen.*
 3. Konkrete Inhalte und Gestaltung der Welten 2–4.
-4. Konkrete Kartengrößen und Kartenlayouts.
+4. Konkrete Kartengrößen und Kartenlayouts. *Für Zahlenheim liegen Richtwerte (u. a. mittlere Kartengröße) und die verbindliche grobe Anordnung der fünf Stadtbereiche vor (Z03, Z06); konkrete Kartenabmessungen, Kartenentwurf und Kartendaten fehlen.*
 5. Mathematische Ausarbeitung der Spezialmissionen.
 6. XP-Balancing und Ranggrenzen.
 7. Praktische Validierung der Sternschwelle (80 %).
@@ -403,16 +429,21 @@ Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument en
 - K-E: Umgang mit nicht gesichertem Fortschritt, da der Spielstand ausschließlich über den Code erhalten bleibt: Bedeutung von „Spielende“, Neuladen der Seite, Verwerfen eines Hintergrund-Tabs durch iPadOS, Erhalt der Einstellungen (N21, N86, N88, N91).
 - K-F: Darstellung der noch nicht entwickelten Welten 2–4 in der Weltenauswahl während der Entwicklung und Erprobung von Zahlenheim (N22, N33, N85).
 - K-G: Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG, einschließlich Ablage des Spielstandscodes (N21, N89).
-- K-H: Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften (N19, N56).
+- K-H: Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften (N19, N56). *Für automatische Fahrzeuge durch Z18 und Z20 präzisiert; für das von der Spielfigur gesteuerte Fahrzeug offen.*
 - K-I: Abenteuerbucheinträge wiederkehrender Lehrkräfte (N36, N39, N77); erst für Welt 2 relevant.
-- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37); früh in der fachlichen Ausarbeitung von Zahlenheim zu berücksichtigen, bevor die davon abhängige Auswahl der Aufgabenfamilien und die konkrete Ausarbeitung der Schwierigkeitsstufen abgeschlossen werden, und dem Game Director zur Bestätigung vorzulegen. *Seit D27 durch E-01 konzeptionell entschieden (Abschnitt 7.2); nicht implementiert.*
 - K-K: Geltung der gestalterischen Detailvorgaben aus `DESIGN_SYSTEM.md`, u. a. zu Fehlersounds und Umgebungsgeräuschen (N93–N98).
 
 **Klärungsbedarf aus der fachlichen Konsolidierung (D27) – seit 09.12.2026 entschieden:**
+- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37) durch E-01 konzeptionell entschieden (Hybridmodell, Abschnitt 7.2); nur die technische Umsetzung steht aus.
 - K-L: Zuordnung mehrdeutiger Kompetenzen am zentralen Lernziel bestätigt (GW5-01 Herr Ziffer; GW6-09, GW6-10, GW6-12, GW6-13, GW6-16, EZ-03 Herr Komma).
 - K-M: EZ-01 bis EZ-06 in den Zielumfang aufgenommen (gesamt 108).
 - K-N: Eingabe gemischter Zahlen über drei Felder (Abschnitt 7.5).
 - K-O: Kein sichtbarer Begriff „ggT“ in Zahlenheim; vorhandene Vorkommen sind Korrekturbedarf Q16.
 - K-P: Tausendergliederung ab fünf Stellen.
+
+**Entschiedener Klärungsbedarf aus der Spielweltkonzeption** (D28, K-Q bis K-S; am 09.12.2026 vom Game Director entschieden, Details in `DECISIONS.md`, Abschnitt „Entscheidungen zu K-Q bis K-S“):
+- K-Q *(entschieden)*: fünf besondere Orte als Voraussetzung für das Meisterabzeichen, etwa sieben zusätzliche freiwillige Entdeckungsorte (Abschnitte 4.5, 8.4, 14.4).
+- K-R *(entschieden)*: Persönlichkeiten und Spezialmissionstitel unverändert, Schauplätze an Z08 angepasst (Abschnitte 14.2, 14.3).
+- K-S *(entschieden)*: keine betretbaren Innenräume in der ersten vollständigen Erprobungsversion, Außeninteraktionen (Abschnitte 4.4, 14.3, 14.4).
 
 **Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`), die Bedienlösung der Eingabe gemischter Zahlen (AF18; die fachlichen Detailfragen sind durch R02–R04 entschieden), die verbleibenden Teile von O14 (die unabhängige amtliche Quellenprüfung durch Codex ist abgeschlossen, D27) sowie die fachliche und praktische Abnahme von P2.3.

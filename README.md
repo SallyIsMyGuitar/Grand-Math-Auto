@@ -26,6 +26,8 @@ Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei ve
 
 Zunächst wird nur **Zahlenheim** konzipiert, entwickelt und praktisch erprobt. Vollständiges Zielkonzept: `GDD.md`.
 
+**Spielwelt Zahlenheim (D28, Z01–Z67):** fiktive bayerische Kleinstadt mit fünf Stadtbereichen (Altstadt und Marktplatz im Zentrum, Schul- und Wohnviertel, Gewerbegebiet, Freizeit- und Sportbereich, grüner Ortsrand), acht Lehrkräften an festen Standorten im Freien, Start auf dem Marktplatz, vier Fahrzeugtypen, automatischem Verkehr, Fußgängern, fünf besonderen Orten und etwa sieben zusätzlichen freiwilligen Entdeckungsorten (Richtwert), Außeninteraktionen statt betretbarer Innenräume in der ersten Erprobungsversion, 2D-Retro-Pixel-Art und dezentem Audio. Beschreibung: `WORLD_ZAHLENHEIM.md`. Nichts davon ist implementiert; Kartenentwurf und Kartendaten fehlen.
+
 ## Tatsächlich implementiert (`main`, `0.9.0-prototype`)
 Technisches Fundament aus Phase 1 und Phase 2 (P2.1–P2.3) auf Basis des **früheren** Konzepts:
 - Testkarte (`diedorf-test`, Name aus dem früheren Konzept), Spielfigur, Top-down-Kamera, Touch- und Tastatursteuerung, ein Testfahrzeug mit harmlosen Kollisionen, HUD mit Minimap und Menü.
@@ -38,11 +40,11 @@ Das Auftragsterminal ist im Code vorhanden, im Zielkonzept aber nicht mehr vorge
 ### Prüf- und Veröffentlichungsstand (09.12.2026)
 | Kategorie | Stand |
 |---|---|
-| Automatisiert geprüft | CI für `main` @ `751052c` erfolgreich ([Lauf 48335213521](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48335213521)) |
+| Automatisiert geprüft | CI für `main` @ `8e80c92` (Merge PR #23, D27) erfolgreich ([Lauf 48419505680](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48419505680)) |
 | Unabhängig technisch freigegeben | Phase 1 (D21), P2.3 (D26); P2.1–P2.2.6 als abgeschlossen bestätigt (D24) |
 | Fachlich abgenommen | Phase 1 (D19); P2.3 offen; keine Kompetenz des Grundwissenskatalogs und keine Generatorfamilie fachlich freigegeben (D27) |
 | Praktisch erprobt (physisches iPad) | Phase 1 (`0.2.5-prototype`); P2.3 offen |
-| Veröffentlicht (GitHub Pages) | `751052c` am 09.12.2026 ([Lauf 48339398961](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48339398961)), `0.9.0-prototype`; entspricht `main` |
+| Veröffentlicht (GitHub Pages) | `751052c` am 09.12.2026 ([Lauf 48339398961](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48339398961)), `0.9.0-prototype`; `main` weicht nur in der Dokumentation (D27) ab |
 
 ## Lokal starten
 Voraussetzung: Node.js ≥ 22.12 (`.nvmrc`), npm.
@@ -86,6 +88,7 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 | Dokument | Inhalt |
 |---|---|
 | `GDD.md` | **Verbindliches Zielkonzept** |
+| `WORLD_ZAHLENHEIM.md` | Spielweltbeschreibung Zahlenheim (Teildokument des GDD, D28) mit Abgleich zum Prototyp |
 | `DECISIONS.md` | Entscheidungsregister, einschließlich Neuausrichtung N01–N100 und historischer Entscheidungen |
 | `ARCHITECTURE.md` | Tatsächlich vorhandene Architektur |
 | `ROADMAP.md`, `TASKS.md` | Historische Roadmap und Aufgaben (pausiert) |
