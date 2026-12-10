@@ -95,6 +95,9 @@ Die folgenden Abschnitte beschreiben den historischen Stand zum Zeitpunkt der je
 - Änderung: ausschließlich der Schritt `npm test` im Job `build` von `.github/workflows/pages.yml` erhält `env: VITEST_MAX_WORKERS: '1'` (Begründung als YAML-Kommentar), identisch zu `ci.yml`. Alle Workflows geprüft; weitere direkte oder indirekte Vitest-Aufrufe existieren nicht.
 - Unverändert: Tests, Zeitlimits, Retries, Generatoren, Mathematik-Engine, Spielmechanik, Abhängigkeiten, Version, die erneute Unit-Test-Ausführung im Pages-Deployment, das Deployment-Gate und die fünf CI-Pflichtjobs. P2.3.3 ist nicht begonnen. Unabhängige Prüfung und Freigabe stehen aus.
 
+## CI/CD-Optimierung (10.12.2026, CI-01 bis CI-12)
+Die CI klassifiziert Pull-Requests (`scripts/ci-classify.mjs`): Nur Änderungen ausschließlich an Markdown-Dateien im Wurzelverzeichnis laufen im reduzierten Modus ohne technische Prüfungen; alles andere – insbesondere `docs/**`, `.github/**`, `scripts/**`, `tests/**` und jede unbekannte Datei – und jeder Push auf `main` läuft vollständig. Erforderlicher Statuscheck und sechster Pflicht-Job des Deployment-Gates ist `CI-Ergebnis`. Dokumentations-PRs gelten dadurch **nicht** als technisch geprüft. Keine Root-Markdown-Datei darf von Build, Code, Tests oder Skripten gelesen werden (Schutztest). Rulesets, Environment- und Pages-Einstellungen ändert nur der Game Director (TESTING.md, „CI/CD-Optimierung“). Entscheidungen: DECISIONS.md.
+
 ## Grenzen
 Keine zusätzlichen Features, Laufzeit-KI, Accounts, Tracking, Werbung, Backend, Gewalt oder neue Abhängigkeiten ohne begründete Freigabe. Keine echten personenbezogenen Spielerdaten. Keine ungeklärten Assets oder Lehrkraftporträts veröffentlichen. Keine Quellenprüfung, Tests oder Freigaben behaupten, die nicht stattgefunden haben. Mathematische Fehler sind Releaseblocker.
 

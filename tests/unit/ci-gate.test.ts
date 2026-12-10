@@ -134,7 +134,7 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
       expect(gate({ status: 'completed', conclusion: 'success' }).ok).toBe(true);
     });
 
-    it('blockiert bei jedem der fünf Pflichtjobs einzeln', () => {
+    it('blockiert bei jedem der sechs Pflichtjobs einzeln', () => {
       const bad: Record<string, unknown>[] = [
         { status: 'in_progress' }, { status: 'queued' }, missing('status'),
         missing('conclusion'), { conclusion: 'failure' }, { conclusion: 'skipped' },
@@ -201,14 +201,14 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
       blocked([run()], jobList(sha), 'Commit');
     });
 
-    it('unvollständige Jobliste (total_count 6, nur fünf geliefert) blockiert – auch wenn alle fünf grün sind', () => {
-      blocked([run()], jobList(green(), 6), 'unvollständig');
+    it('unvollständige Jobliste (total_count 7, nur sechs geliefert) blockiert – auch wenn alle sechs grün sind', () => {
+      blocked([run()], jobList(green(), 7), 'unvollständig');
     });
 
     it('abweichende Gesamtanzahl blockiert (mehr oder weniger Jobs als total_count; ungültiges total_count)', () => {
-      blocked([run()], jobList(green(), 4), 'unvollständig');
-      for (const t of [undefined, null, 0, '5', -1]) blocked([run()], { total_count: t, jobs: green() });
-      blocked([run()], { total_count: 5 });
+      blocked([run()], jobList(green(), 5), 'unvollständig');
+      for (const t of [undefined, null, 0, '6', -1]) blocked([run()], { total_count: t, jobs: green() });
+      blocked([run()], { total_count: 6 });
     });
 
     it('doppelte Job-IDs blockieren', () => {
@@ -268,8 +268,9 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
     });
   });
 
-  it('Pflicht-Jobs: Typprüfung/Unit/Build, Audit, E2E (WebGL), E2E (Canvas-Fallback), WebKit', () => {
-    expect(REQUIRED_JOBS.length).toBe(5);
+  it('Pflicht-Jobs: Typprüfung/Unit/Build, Audit, E2E (WebGL), E2E (Canvas-Fallback), WebKit, CI-Ergebnis', () => {
+    expect(REQUIRED_JOBS.length).toBe(6);
+    expect(REQUIRED_JOBS).toContain('CI-Ergebnis');
   });
 });
 
@@ -308,7 +309,7 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     expect(shard).toContain('fail-fast: false');
     expect(shard).toContain('--project=chromium-desktop --project=chromium-ipad-landscape --shard=${{ matrix.shard }}/3');
     expect(agg).toContain('name: Browser-Tests (Playwright, Chromium)\n');
-    expect(agg).toContain('needs: e2e-shard');
+    expect(agg).toContain('needs: [classify, e2e-shard]');
     expect(agg).toContain('RESULT: ${{ needs.e2e-shard.result }}');
     expect(agg).toContain('test "$RESULT" = "success"');
   });
@@ -345,6 +346,80 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     expect(pages.match(/actions: read/g)?.length).toBe(1);
     expect(pages.match(/pages: write/g)?.length).toBe(1);
     expect(pages).not.toMatch(/contents: write/);
+  });
+
+  describe('CI-Struktur: Klassifizierung, Ergebnisjob, Concurrency (CI-01 ff.)', () => {
+    /** Text eines Jobs in ci.yml (von „  <id>:“ bis zum nächsten Job auf Einrückungsebene 2). */
+    const jobText = (id: string): string => {
+      const start = ci.indexOf(`\n  ${id}:\n`);
+      expect(start, `Job ${id}`).toBeGreaterThan(-1);
+      const rest = ci.slice(start + 1);
+      const next = rest.slice(1).search(/\n  [a-z0-9-]+:\n/);
+      return next < 0 ? rest : rest.slice(0, next + 1);
+    };
+    const code = (t: string) => t.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+    const NOT_DOCS = "needs.classify.outputs.mode != 'docs'";
+    const technical = ['checks', 'audit', 'e2e-shard', 'e2e', 'e2e-canvas', 'e2e-webkit'];
+
+    it('keine Workflow-Path-Filter, kein pull_request_target, kein workflow_run', () => {
+      const c = code(ci);
+      expect(c).not.toMatch(/\n\s+(paths|paths-ignore):/);
+      expect(c).not.toContain('pull_request_target');
+      expect(c).not.toContain('workflow_run');
+      expect(c).toMatch(/on:\n {2}push:\n {4}branches: \[main\]\n {2}pull_request:\n/);
+    });
+
+    it('Concurrency: je PR-Nummer mit Abbruch, auf main je Commit ohne Abbruch, getrennt von „pages“', () => {
+      expect(ci).toContain("group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('push-{0}', github.sha) }}");
+      expect(ci).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+      expect(pages).toMatch(/concurrency:\n {2}group: pages\n {2}cancel-in-progress: false/);
+    });
+
+    it('classify läuft immer (keine Bedingung am Job) und liest den Klassifikator aus der Basisrevision', () => {
+      const c = jobText('classify');
+      expect(c).toContain('name: Änderungsklassifizierung\n');
+      expect(c).not.toMatch(/\n {4}if:/);
+      expect(c).toContain('fetch-depth: 2');
+      expect(c).toContain('git show HEAD^1:scripts/ci-classify.mjs');
+      expect(c).not.toContain('node scripts/ci-classify.mjs');
+      expect(c).toContain('GMA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}');
+      // Keine Interpolation von PR-Daten in Shell-Skripte (Script-Injection): nur über env.
+      for (const run of c.match(/run: \|[\s\S]*?(?=\n {6}- |\s*$)/g) ?? []) expect(run).not.toContain('${{');
+    });
+
+    it('Notschalter GMA_CI_DOCS_FAST steht im Workflow auf "true"', () => {
+      expect(ci).toMatch(/\nenv:\n(?: {2}#.*\n)* {2}GMA_CI_DOCS_FAST: 'true'\n/);
+    });
+
+    it('jeder technische Job entfällt nur im Modus docs und hängt (außer checks/audit) von erfolgreichen checks ab', () => {
+      for (const id of technical) {
+        const c = jobText(id);
+        expect(c, id).toMatch(/\n {4}needs: \[?classify[,\]\n]/);
+        expect(c, id).toContain('!cancelled()');
+        expect(c, id).toContain(NOT_DOCS);
+        // Nie die pauschale Freigabe ohne Modusprüfung.
+        expect(c, id).not.toMatch(/\n {4}if: \$\{\{ (always\(\)|!cancelled\(\)) \}\}/);
+      }
+      for (const id of ['e2e-shard', 'e2e-canvas', 'e2e-webkit']) expect(jobText(id), id).toContain("needs.checks.result == 'success'");
+    });
+
+    it('CI-Ergebnis: Name, läuft immer, wertet alle technischen Jobs und die Klassifizierung aus', () => {
+      const c = jobText('result');
+      expect(c).toContain('name: CI-Ergebnis\n');
+      expect(c).toContain('if: ${{ always() }}');
+      expect(c).toContain('needs: [classify, checks, audit, e2e, e2e-canvas, e2e-webkit]');
+      for (const k of ['CLASSIFY', 'CHECKS', 'AUDIT', 'E2E', 'E2E_CANVAS', 'E2E_WEBKIT']) expect(c).toContain(`GMA_RESULT_${k}: `);
+      expect(c).toContain('GMA_MODE: ${{ needs.classify.outputs.mode }}');
+      expect(c).toContain('run: node scripts/ci-result.mjs');
+      // Werte nur über env, nie in run: interpolieren.
+      expect(c.slice(c.indexOf('run: node'))).not.toContain('${{');
+    });
+
+    it('Berechtigungen unverändert minimal: nur contents: read, keine Schreibrechte', () => {
+      expect(ci.match(/\npermissions:\n {2}contents: read\n/)).not.toBeNull();
+      expect(ci).not.toMatch(/(contents|pull-requests|actions|checks|statuses): write/);
+      expect(ci).not.toContain('secrets.');
+    });
   });
 
   it('regulärer Build nach dist/, E2E-Build nach dist-e2e/ (getrennte Ausgabeordner)', () => {

@@ -1121,3 +1121,29 @@ PR #23 (D27, freigegebener HEAD `10eecaf`) ist nach abschließendem Codex-Review
 | Querverweise | Vermerke an N43 (Aufenthaltsorte ersetzt durch Z08) und N44 (bestätigt durch K-R); `WORLD_ZAHLENHEIM.md` Abschnitt 6 verweist direkt auf D27/E-08 und `CURRICULUM.md`; `AGENTS.md` nennt D28; Ist-Stand-Angaben in `AGENTS.md`, `README.md`, `ROADMAP.md`, `ARCHITECTURE.md` und `TESTING.md` auf `main` @ `8e80c92` aktualisiert. |
 
 Fachliche Dokumente aus D27 (`CURRICULUM.md`, `CURRICULUM_SOURCES.md`, `REQUIREMENTS.md`, `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md`) sind durch die Zusammenführung unverändert.
+
+## CI/CD-Optimierung (CI-01 bis CI-12, 10.12.2026)
+Der Game Director hat die Empfehlungen CI-01 bis CI-12 des Architekturkonzepts (Claude Opus 5.5, Ausgangsstand `main` @ `6f4af88`) vom 10.12.2026 vollständig freigegeben. **Reine Infrastrukturänderung:** kein Anwendungscode, keine Generatoren, keine Spielmechanik, keine Abhängigkeiten, keine Versionsanhebung (`0.9.0-prototype`); D26, D27 und D28 bleiben unverändert. Pages-Workflow (`pages.yml`) und Deployment-Build bleiben unverändert (CI-08).
+
+| ID | Entscheidung |
+|---|---|
+| CI-01 | **Zentrale Klassifizierung statt Workflow-Path-Filter.** Der Job `classify` läuft immer. Path-Filter scheiden aus: Ein übersprungener Workflow ließe erforderliche Statuschecks dauerhaft ausstehend und erzeugte auf `main` keinen Prüfnachweis für das Gate. |
+| CI-02 | **Kategorie A (nur Dokumentation)** ist ausschließlich: Datei im **Wurzelverzeichnis**, Name `[A-Za-z0-9_][A-Za-z0-9_.-]*.md` (Endung klein), Änderungsart A/M/D, Dateimodus `100644`. Alles andere ist Kategorie B, ausdrücklich auch `docs/**` (enthält Vergleichsdateien von Unit-Tests), `.github/**`, `scripts/**`, `tests/**`, `src/**`, `index.html`, Konfiguration, Lockfile, Symlinks, ausführbare Dateien, Umbenennungen (als D + A bewertet) und jede unbekannte Datei. Schutztest in `tests/unit/ci-classify.test.ts`: Keine Quelle darf eine Root-`*.md` als Stringliteral nennen, `?raw`/`import.meta.glob` auf Markdown oder `publicDir` verwenden. |
+| CI-03 | **Einziger erforderlicher Statuscheck des Rulesets ist `CI-Ergebnis`** (Job `result`, `scripts/ci-result.mjs`). Ein per `if` übersprungener Job gilt für Statuschecks als bestanden; die fünf technischen Jobs sind daher nicht mehr einzeln erforderlich. |
+| CI-04 | **Variante A:** Jeder Push auf `main` läuft vollständig; reduziert wird nur bei `pull_request`. |
+| CI-05 | Variante C (Wiederverwendung von Prüfnachweisen) wird **nicht** umgesetzt; Neubewertung frühestens nach vier Wochen mit Klassifizierungsdaten. |
+| CI-06 | **Concurrency:** Gruppe `ci-pr-<Nummer>` mit `cancel-in-progress` für Pull-Requests; Gruppe `ci-push-<SHA>` ohne Abbruch für `main`; `pages` bleibt ohne Abbruch. Überholte `main`-Läufe werden nicht abgebrochen. |
+| CI-07 | `CI-Ergebnis` ist der **sechste Pflicht-Job** des Deployment-Gates (`REQUIRED_JOBS`); die Gate-Logik bleibt unverändert. |
+| CI-08 | Deployment-Build unverändert (Typprüfung, Unit-Tests und Build werden weiterhin wiederholt). |
+| CI-09 | Der Klassifikator wird bei `pull_request` aus der **Basisrevision** des Merge-Commits gelesen (`git show HEAD^1:scripts/ci-classify.mjs`), nie aus dem PR. Fehlt er dort (Einführung), gilt die vollständige Prüfung. |
+| CI-10 | Herkunft des Statuschecks im Ruleset festlegen: **nicht umgesetzt** (optional, GitHub-Einstellung). |
+| CI-11 | Leichte Prüfung im Dokumentationsmodus (z. B. `git diff --check`): **nicht umgesetzt**. |
+| CI-12 | **Notschalter** `GMA_CI_DOCS_FAST` (Workflow-`env`, `'true'`); jeder andere Wert ergibt immer die vollständige Prüfung. |
+
+**Sicherheitsinvarianten:** (I1) `docs` gibt es nur bei `pull_request`, und nur wenn jede geänderte Datei nachweislich Kategorie A ist. (I2) Jede Unsicherheit – Fehler, fehlende oder mehrdeutige Vergleichsgrundlage, leere Änderungsliste, unerwartetes Diff-Format, unbekannter Modus, Ausfall von `classify` – ergibt die vollständige Prüfung. (I3) `CI-Ergebnis` ist nur grün bei Modus `docs` mit lauter übersprungenen oder bei allen anderen Modi mit lauter erfolgreichen technischen Jobs; `docs` ist bei `push` immer rot. (I4) Jeder `main`-Lauf ist vollständig; das Gate verlangt sechs Jobs mit `completed`/`success` für den exakten Commit. (I5) PRs, die Klassifizierung, Workflow, Skripte oder Tests ändern, sind Kategorie B und werden nach den Regeln der Basisrevision vollständig geprüft. (I6) Ein Abbruch betrifft nur Läufe derselben PR-Nummer. (I7) Environment-Freigabe, Beschränkung auf `main`, Build-Trennung und Marker-Prüfung bleiben unverändert. (I8) Keine neuen Actions von Drittanbietern, keine zusätzlichen Berechtigungen (`contents: read`).
+
+**Vertrauensgrenze:** Die PR-CI ist ein Qualitätssignal, keine Sicherheitsgrenze gegen berechtigte Autoren (der Workflow stammt aus dem Merge-Ref des PRs). Die Grenze bilden Merge (PR und Game Director), der vollständige `main`-Lauf mit dem gemergten Workflow, das Gate und die Freigabe im Environment.
+
+**Folge für das Gate:** Commits vor der Einführung von `CI-Ergebnis` (z. B. `6f4af88`) haben keinen solchen Job und sind mit dem neuen Gate nicht mehr veröffentlichbar; veröffentlicht wird ab dem Merge-Commit dieser Änderung.
+
+**Erforderliche GitHub-Einstellungen** (nur durch den Game Director; nicht Teil des PRs): siehe TESTING.md, Abschnitt „CI/CD-Optimierung“. **Noch nicht verifizierte Plattformannahmen** (V1–V7 des Konzepts) sind dort aufgeführt; sie werden durch die kontrollierten GitHub-Läufe nach dem Merge belegt.

@@ -17,6 +17,8 @@ export const REQUIRED_JOBS = [
   'Browser-Tests (Playwright, Chromium)',
   'Browser-Tests (Playwright, Chromium Canvas-Fallback)',
   'Browser-Tests (Playwright, WebKit)',
+  // Ergebnisjob (CI-03/CI-07): auf main immer im Modus „vollständig“, also nur bei erfolgreichen technischen Jobs grün.
+  'CI-Ergebnis',
 ];
 
 const isPositiveInt = (n) => Number.isInteger(n) && n > 0;

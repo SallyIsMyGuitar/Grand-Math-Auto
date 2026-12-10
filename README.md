@@ -71,8 +71,11 @@ Der Dev-Server läuft unter `http://localhost:5173`. Für das iPad im selben WLA
 
 Playwright benötigt installierte Browser: `npx playwright install chromium` (WebKit: `npx playwright install webkit`, Linux zusätzlich `--with-deps`). In Umgebungen mit vorinstalliertem Chromium: `GMA_CHROMIUM_PATH=/Pfad/zu/chrome npm run test:e2e`. Das WebKit-Projekt läuft nur mit `GMA_WEBKIT=1`. Details und Einschränkungen: `TESTING.md`.
 
+## Continuous Integration
+Bei Pull-Requests klassifiziert die CI die Änderung: Ändert ein PR ausschließlich Markdown-Dateien im Wurzelverzeichnis, entfallen die technischen Prüfungen (Anzeige „nur Dokumentation – technische Prüfungen nicht ausgeführt“); jede andere oder unklare Änderung und jeder Push auf `main` läuft vollständig. Erforderlicher Statuscheck ist `CI-Ergebnis`. Überholte PR-Läufe werden abgebrochen. Details: `TESTING.md` („CI/CD-Optimierung“), `DECISIONS.md` (CI-01 bis CI-12). Die Umstellung des Rulesets auf `CI-Ergebnis` ist durch den Game Director nach dem Merge vorzunehmen.
+
 ## Veröffentlichung (GitHub Pages)
-Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
+Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Pflicht sind sechs CI-Jobs, darunter der Ergebnisjob `CI-Ergebnis`. Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
 
 ## Steuerung des vorhandenen Prototyps
 - Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)

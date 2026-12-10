@@ -3,7 +3,15 @@ name: CI
 # Läuft bei jedem Push auf main und bei jedem Pull-Request. Der manuelle Pages-Workflow (pages.yml)
 # verlangt für den zu veröffentlichenden Commit einen erfolgreichen Push-Lauf dieses Workflows
 # (scripts/ci-gate.mjs, Liste REQUIRED_JOBS – die `name:`-Werte unten müssen dazu passen).
-# Pflicht-Jobs des Gates: checks, audit, e2e, e2e-canvas, e2e-webkit.
+# Pflicht-Jobs des Gates: checks, audit, e2e, e2e-canvas, e2e-webkit und result („CI-Ergebnis“).
+#
+# Änderungsklassifizierung (DECISIONS.md CI-01 ff.): Der Job `classify` läuft immer. Nur ein pull_request, dessen Merge-
+# Ergebnis ausschließlich Markdown-Dateien im Wurzelverzeichnis ändert, ergibt `mode=docs`; dann entfallen die fünf
+# technischen Jobs (übersprungen). Jeder andere Fall – technische oder gemischte Änderung, jeder Push auf main, jede
+# Unsicherheit oder Störung der Klassifizierung – ergibt die vollständige Prüfung. Der Job `result` („CI-Ergebnis“) ist der
+# einzige erforderliche Statuscheck des Rulesets; er ist nur grün, wenn die technischen Jobs dem Modus entsprechen
+# (docs: alle übersprungen, sonst: alle erfolgreich; scripts/ci-result.mjs). Bewusst KEINE Workflow-Path-Filter: Ein
+# dadurch übersprungener Workflow ließe erforderliche Statuschecks ausstehend und erzeugte auf main keinen Prüfnachweis.
 on:
   push:
     branches: [main]
@@ -12,10 +20,60 @@ on:
 permissions:
   contents: read
 
+# Pull-Requests: eine Gruppe je PR-Nummer, ein neuer Push bricht den überholten Lauf desselben PRs ab. main: eine Gruppe
+# je Commit ohne Abbruch (der Lauf jedes Commits ist der Prüfnachweis des Deployment-Gates). Das Präfix `ci-` trennt die
+# Gruppen von der Gruppe `pages` des Deployments.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('push-{0}', github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Notschalter (CI-12): Auf 'false' setzen, um den Dokumentations-Schnellpfad abzuschalten (immer vollständige CI).
+  GMA_CI_DOCS_FAST: 'true'
+
 jobs:
+  # Änderungsklassifizierung: Ausgabe `mode` ist `docs` oder `full`. Fehlt die Ausgabe (Fehler im Job), gilt `full`, weil
+  # alle Folgejobs nur bei `mode == 'docs'` entfallen. Der Klassifikator wird bei pull_request aus der BASISREVISION des
+  # Merge-Commits gelesen (HEAD^1), nie aus dem Pull-Request: Ändert ein PR die Klassifizierung, gilt die bisherige.
+  classify:
+    name: Änderungsklassifizierung
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.classify.outputs.mode || steps.push.outputs.mode }}
+    steps:
+      - name: Kein pull_request – immer vollständige Prüfung
+        id: push
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "mode=full" >> "$GITHUB_OUTPUT"
+          echo "### Änderungsklassifizierung: vollständige Prüfung" >> "$GITHUB_STEP_SUMMARY"
+          echo "Ereignis \`$GITHUB_EVENT_NAME\`: auf main wird immer vollständig geprüft." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Änderungen klassifizieren
+        id: classify
+        if: github.event_name == 'pull_request'
+        env:
+          GMA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git show HEAD^1:scripts/ci-classify.mjs > "$RUNNER_TEMP/ci-classify.mjs"; then
+            node "$RUNNER_TEMP/ci-classify.mjs" || {
+              echo "::warning::Klassifizierung fehlgeschlagen – vollständige Prüfung"
+              echo "mode=full" >> "$GITHUB_OUTPUT"
+            }
+          else
+            echo "::warning::Klassifikator in der Basisrevision nicht vorhanden – vollständige Prüfung"
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+          fi
+
   checks:
     name: Typprüfung, Unit-Tests, Build
     runs-on: ubuntu-latest
+    needs: classify
+    if: ${{ !cancelled() && needs.classify.outputs.mode != 'docs' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +101,8 @@ jobs:
   audit:
     name: Abhängigkeiten (npm audit)
     runs-on: ubuntu-latest
+    needs: classify
+    if: ${{ !cancelled() && needs.classify.outputs.mode != 'docs' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,7 +120,8 @@ jobs:
   e2e-shard:
     name: Browser-Tests (Playwright, Chromium, Teil ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
-    needs: checks
+    needs: [classify, checks]
+    if: ${{ !cancelled() && needs.classify.outputs.mode != 'docs' && needs.checks.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
@@ -92,8 +153,8 @@ jobs:
   e2e:
     name: Browser-Tests (Playwright, Chromium)
     runs-on: ubuntu-latest
-    needs: e2e-shard
-    if: ${{ !cancelled() }}
+    needs: [classify, e2e-shard]
+    if: ${{ !cancelled() && needs.classify.outputs.mode != 'docs' }}
     steps:
       - name: Ergebnis der drei Teile prüfen
         env:
@@ -105,7 +166,8 @@ jobs:
   e2e-canvas:
     name: Browser-Tests (Playwright, Chromium Canvas-Fallback)
     runs-on: ubuntu-latest
-    needs: checks
+    needs: [classify, checks]
+    if: ${{ !cancelled() && needs.classify.outputs.mode != 'docs' && needs.checks.result == 'success' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -128,12 +190,12 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # WebKit (Safari-Engine, Emulation – kein echtes iPad). Pflicht-Job des Deployment-Gates (D-P1-R02);
-  # lokal konnte WebKit nicht installiert werden, ein erster grüner CI-Lauf steht aus (siehe TESTING.md).
+  # WebKit (Safari-Engine, Emulation – kein echtes iPad). Pflicht-Job des Deployment-Gates (D-P1-R02).
   e2e-webkit:
     name: Browser-Tests (Playwright, WebKit)
     runs-on: ubuntu-latest
-    needs: checks
+    needs: [classify, checks]
+    if: ${{ !cancelled() && needs.classify.outputs.mode != 'docs' && needs.checks.result == 'success' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -154,3 +216,30 @@ jobs:
           name: playwright-report-webkit
           path: playwright-report/
           retention-days: 7
+
+  # CI-Ergebnis: einziger erforderlicher Statuscheck des Rulesets und sechster Pflicht-Job des Deployment-Gates. Läuft
+  # immer (auch bei Fehlern und Übersprüngen) und bewertet die technischen Jobs nach dem Modus der Klassifizierung
+  # (scripts/ci-result.mjs): `docs` nur mit lauter übersprungenen Jobs, sonst nur mit lauter erfolgreichen.
+  result:
+    name: CI-Ergebnis
+    runs-on: ubuntu-latest
+    needs: [classify, checks, audit, e2e, e2e-canvas, e2e-webkit]
+    if: ${{ always() }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Ergebnis bewerten
+        env:
+          GMA_EVENT: ${{ github.event_name }}
+          GMA_MODE: ${{ needs.classify.outputs.mode }}
+          GMA_RESULT_CLASSIFY: ${{ needs.classify.result }}
+          GMA_RESULT_CHECKS: ${{ needs.checks.result }}
+          GMA_RESULT_AUDIT: ${{ needs.audit.result }}
+          GMA_RESULT_E2E: ${{ needs.e2e.result }}
+          GMA_RESULT_E2E_CANVAS: ${{ needs.e2e-canvas.result }}
+          GMA_RESULT_E2E_WEBKIT: ${{ needs.e2e-webkit.result }}
+        run: node scripts/ci-result.mjs

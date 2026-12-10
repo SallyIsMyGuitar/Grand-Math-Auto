@@ -538,3 +538,16 @@ Branch `claude/zahlenheim-world-consolidation-56xdp9`, Ausgangscommit `751052c`.
 | Codex-Review zu `946a9b3` (CHANGES REQUESTED): Korrekturen B01 (Z14, missionsgebundene Fahrzeuge), B02 (technische Bestandsaufnahme Fahrzeuge, `WORLD_ZAHLENHEIM.md` 17), B03 (Z36, Anzahl der Entdeckungsorte), R05 (Umfang der ersten vollständigen Erprobungsversion); R06 unverändert; Verweis auf N38 | umgesetzt (Dokumentation); Nachprüfung ausstehend |
 | Zusammenführungspaket C01/D01 (gemeinsame Lehrkräftetabelle GDD 14.2, Konflikte mit PR #23, Nachführungen) | umgesetzt: `main` @ `8e80c92` per Merge übernommen, Konflikte in DECISIONS, TASKS, CHANGELOG aufgelöst, Querverweise ergänzt (DECISIONS D28, „Zusammenführung mit D27“) |
 | Unabhängiges Abschlussreview (Codex) und Freigabe durch den Game Director | ausstehend |
+
+## CI/CD-Optimierung (10.12.2026, CI-01 bis CI-12)
+Entscheidungen: DECISIONS.md „CI/CD-Optimierung“. Reine Infrastruktur, keine Roadmap, keine Versionsanhebung.
+
+| Paket | Inhalt | Stand |
+|---|---|---|
+| A | `scripts/ci-classify.mjs` und Tests (Klassifizierung, Schutztest) | umgesetzt, lokal geprüft (inkl. echter Git-Merge-Commits) |
+| B | `scripts/ci-result.mjs` und Ergebnismatrix | umgesetzt, lokal geprüft |
+| C | `ci.yml` (classify, Bedingungen, `CI-Ergebnis`, Concurrency), Gate mit sechs Pflicht-Jobs, statische Tests | umgesetzt, lokal statisch geprüft; **nicht auf GitHub ausgeführt** |
+| D | Dokumentation (DECISIONS, TESTING, CHANGELOG, TASKS, README, ARCHITECTURE, AGENTS) | umgesetzt |
+| Ruleset auf `CI-Ergebnis` umstellen | nur Game Director, nach dem Merge (Reihenfolge in TESTING.md) | ausstehend |
+| Kontrollierte GitHub-Läufe (Doku-PR, gemischter PR, schnelle Pushes), V1–V7 belegen | nach Merge, je mit Freigabe | ausstehend |
+| Unabhängiges Review (Codex) und Freigabe durch den Game Director | – | ausstehend |
