@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Kontrollierte GitHub-Integrationstests AK-CI-3 (10.12.2026, reine Dokumentationsänderung, 0.9.0-prototype unverändert)
+- IT-01 bis IT-07 mit den temporären Draft-PRs #28 und #29 auf `main` @ `ae7cfb5` durchgeführt und dokumentiert (TESTING.md, DECISIONS.md); IT-08 (Isolation gegenüber `main`-Push und Pages) offen. Befunde F1 bis F4 (apt-Instabilität im Playwright-Setup, ausgelassene Läufe bei sehr schnellen Pushes, später Rerun lässt den PR-Head ohne grünes `CI-Ergebnis`, Ruleset-Historie weiterhin HTTP 403).
+- Keine Änderung an Workflows, Skripten, Tests, Anwendungscode. Test-PRs geschlossen, nicht gemergt; die Test-Branches `ci-it/pr-a` und `ci-it/pr-b` sind vom Game Director zu löschen. Kein Deployment.
+
 ## Unveröffentlicht – Aktivierung des CI-Dokumentations-Schnellpfads (10.12.2026, reine Infrastrukturänderung, 0.9.0-prototype unverändert)
 Zweite Stufe der freigegebenen CI/CD-Migration; Ausgangsstand `main` @ `3288e0f` (Merge PR #25), CI-Lauf [48620506795](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48620506795) mit zehn erfolgreichen Jobs. **Keine Änderung an Anwendungscode, Generatoren, Spielmechanik, Karten, Assets, Abhängigkeiten, Version, `pages.yml`, Klassifizierungslogik, Ergebnisjob, Concurrency oder Deployment-Gate; D26–D28 unverändert; Ruleset nicht geändert.**
 - Ruleset „Protect main“ (ID 28647805) vor der Aktivierung per API verifiziert (siehe DECISIONS.md, „Aktivierung des Schnellpfads“).
