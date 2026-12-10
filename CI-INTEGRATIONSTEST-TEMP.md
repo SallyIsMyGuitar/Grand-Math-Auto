@@ -7,3 +7,4 @@ Version A3: gemischte Änderung (Root-Markdown plus technisch relevante Datei), 
 Version A4: gemischte Änderung (Root-Markdown plus technisch relevante Datei), Szenarien IT-02/IT-04.
 Version A5: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
 Version A6: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
+Version A7: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
