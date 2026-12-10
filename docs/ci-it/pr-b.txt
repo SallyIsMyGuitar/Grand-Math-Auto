@@ -1,0 +1,1 @@
+Temporärer CI-Integrationstest B (nur technisch relevante Datei, nicht mergen).
