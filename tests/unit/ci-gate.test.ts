@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/ci-gate.mjs, mit JSDoc)
 import { REQUIRED_JOBS, evaluateGate, fetchAttemptJobs } from '../../scripts/ci-gate.mjs';
+// @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/ci-classify.mjs)
+import { runClassification } from '../../scripts/ci-classify.mjs';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/verify-prod-build.mjs)
 import { FORBIDDEN_MARKERS, findForbidden } from '../../scripts/verify-prod-build.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -387,8 +389,47 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
       for (const run of c.match(/run: \|[\s\S]*?(?=\n {6}- |\s*$)/g) ?? []) expect(run).not.toContain('${{');
     });
 
-    it('Notschalter GMA_CI_DOCS_FAST steht im Workflow auf "true"', () => {
-      expect(ci).toMatch(/\nenv:\n(?: {2}#.*\n)* {2}GMA_CI_DOCS_FAST: 'true'\n/);
+    it('Bootstrap (B01): Notschalter GMA_CI_DOCS_FAST steht im Workflow auf "false", genau einmal und nicht überschrieben', () => {
+      expect(ci).toMatch(/\nenv:\n(?: {2}#.*\n)* {2}GMA_CI_DOCS_FAST: 'false'\n/);
+      expect(code(ci).match(/GMA_CI_DOCS_FAST/g)).toHaveLength(1);
+      expect(code(ci)).not.toMatch(/GMA_CI_DOCS_FAST: ['"]?true/);
+    });
+
+    it('Bootstrap (B01): der im Workflow gesetzte Notschalter erzwingt mit dem echten Klassifikator immer full', () => {
+      const flag = /GMA_CI_DOCS_FAST: '([^']*)'/.exec(ci)?.[1];
+      const sha = (c: string) => c.repeat(40);
+      const git = (args: string[]) =>
+        args[0] === 'rev-parse' ? 'sha1' : args[0] === 'rev-list' ? `${sha('a')} ${sha('b')} ${sha('c')}` : args[0] === 'cat-file' ? '' : `:100644 100644 ${sha('1')} ${sha('2')} M\0README.md\0`;
+      const env = { GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF: 'refs/pull/1/merge', GITHUB_SHA: sha('a'), GMA_PR_NUMBER: '1', GMA_PR_HEAD_SHA: sha('c') };
+      // Gegenprobe: mit aktiviertem Schalter wäre dieselbe Eingabe docs – der Schnellpfad ist also nur durch den Schalter gesperrt.
+      expect(runClassification({ ...env, GMA_CI_DOCS_FAST: 'true' }, git).mode).toBe('docs');
+      expect(runClassification({ ...env, GMA_CI_DOCS_FAST: flag }, git).mode).toBe('full');
+    });
+
+    it('main (CI-04): Push-Lauf setzt unmittelbar mode=full, ohne Klassifizierung; Auslöser und technische Jobs unverändert', () => {
+      const c = jobText('classify');
+      const pushStep = c.slice(c.indexOf('id: push'), c.indexOf('- uses: actions/checkout'));
+      expect(pushStep).toContain("if: github.event_name != 'pull_request'");
+      expect(pushStep).toContain('echo "mode=full" >> "$GITHUB_OUTPUT"');
+      // Alle Schritte mit Klassifizierung gelten ausschließlich für pull_request.
+      expect(c.match(/if: github\.event_name == 'pull_request'/g)).toHaveLength(2);
+      expect(c).toContain('mode: ${{ steps.classify.outputs.mode || steps.push.outputs.mode }}');
+      expect(ci).toMatch(/\n {2}push:\n {4}branches: \[main\]\n/);
+    });
+
+    it('Metadaten werden dem Klassifikator nur über env übergeben (PR-Nummer, Head-SHA; GITHUB_REF/SHA sind Standardvariablen)', () => {
+      const c = jobText('classify');
+      expect(c).toContain('GMA_PR_NUMBER: ${{ github.event.pull_request.number }}');
+      expect(c).toContain('GMA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}');
+      const run = c.slice(c.indexOf('git show HEAD^1:scripts/ci-classify.mjs'));
+      expect(run.slice(0, run.indexOf('\n\n') < 0 ? undefined : run.indexOf('\n\n'))).not.toContain('${{');
+    });
+
+    it('Gate: sechs Pflicht-Jobs, unverändert in pages.yml verdrahtet (Gate vor Build und Deploy, keine zweite Jobliste)', () => {
+      expect(REQUIRED_JOBS).toHaveLength(6);
+      expect(new Set(REQUIRED_JOBS).size).toBe(6);
+      expect(pages).not.toContain('CI-Ergebnis');
+      expect(pages).toContain('node scripts/ci-gate.mjs');
     });
 
     it('jeder technische Job entfällt nur im Modus docs und hängt (außer checks/audit) von erfolgreichen checks ab', () => {

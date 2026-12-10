@@ -28,8 +28,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Notschalter (CI-12): Auf 'false' setzen, um den Dokumentations-Schnellpfad abzuschalten (immer vollständige CI).
-  GMA_CI_DOCS_FAST: 'true'
+  # Notschalter (CI-12). Während der Migration (B01) bewusst 'false': Der Schnellpfad ist implementiert und getestet,
+  # aber deaktiviert – auch reine Dokumentations-PRs werden vollständig technisch geprüft. Auf 'true' setzt ihn erst ein
+  # eigener, vollständig geprüfter Aktivierungs-PR, nachdem das Ruleset auf `CI-Ergebnis` umgestellt und verifiziert ist
+  # (DECISIONS.md, TESTING.md „CI/CD-Optimierung“). Bei 'false' ergibt die Klassifizierung immer die vollständige Prüfung.
+  GMA_CI_DOCS_FAST: 'false'
 
 jobs:
   # Änderungsklassifizierung: Ausgabe `mode` ist `docs` oder `full`. Fehlt die Ausgabe (Fehler im Job), gilt `full`, weil
@@ -57,6 +60,7 @@ jobs:
         id: classify
         if: github.event_name == 'pull_request'
         env:
+          GMA_PR_NUMBER: ${{ github.event.pull_request.number }}
           GMA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if git show HEAD^1:scripts/ci-classify.mjs > "$RUNNER_TEMP/ci-classify.mjs"; then

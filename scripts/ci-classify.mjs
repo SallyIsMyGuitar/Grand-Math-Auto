@@ -2,8 +2,8 @@
 // Entscheidet, ob ein Pull-Request ausschließlich Dokumentation ändert ("docs") und die technischen Prüfungen entfallen
 // dürfen, oder ob die vollständige CI laufen muss ("full"). Grundsatz: Jede Unsicherheit ergibt "full".
 //
-// Aufruf im Workflow (Job `classify`, nur bei pull_request; Umgebung: GITHUB_EVENT_NAME, GITHUB_SHA, GMA_PR_HEAD_SHA,
-// GMA_CI_DOCS_FAST, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY):
+// Aufruf im Workflow (Job `classify`, nur bei pull_request; Umgebung: GITHUB_EVENT_NAME, GITHUB_REF, GITHUB_SHA,
+// GMA_PR_NUMBER, GMA_PR_HEAD_SHA, GMA_CI_DOCS_FAST, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY):
 //   node ci-classify.mjs        (die Datei wird aus der BASISREVISION des Merge-Commits gelesen, nie aus dem PR)
 // Das Skript ist bewusst eigenständig (nur Node-Bordmittel) und beendet sich immer mit Exit 0; fehlt die Ausgabe
 // `mode`, behandelt der Workflow dies als "full".
@@ -18,39 +18,58 @@ const DOC_STATUS = new Set(['A', 'M', 'D']);
 /** Kategorie A: Wurzelverzeichnis, Endung exakt ".md" (klein), Name beginnt mit Buchstabe, Ziffer oder Unterstrich. */
 const DOC_PATH = /^[A-Za-z0-9_][A-Za-z0-9_.-]*\.md$/;
 
+/** Länge vollständiger Objekt-IDs je Git-Objektformat (`git rev-parse --show-object-format`). Unbekanntes Format → full. */
+const HEX_LENGTH = { sha1: 40, sha256: 64 };
+/** Änderungsarten, die der Parser überhaupt zulässt (Kategorie A nur A/M/D, siehe DOC_STATUS). */
+const KNOWN_STATUS = /^[ACDMRTUXB]$/;
+
 /**
- * Liest die Ausgabe von `git diff --raw -z --no-renames`: `:<alt> <neu> <sha> <sha> <Status>\0<Pfad>\0 …`.
- * Jede Abweichung vom erwarteten Format wirft (→ Aufrufer entscheidet "full").
+ * Liest die Ausgabe von `git diff --raw -z --no-abbrev --no-renames`: `:<alt> <neu> <id> <id> <Status>\0<Pfad>\0 …`.
+ * Es werden ausschließlich vollständige Objekt-IDs der Länge `hexLength` (Kleinbuchstaben-Hex) akzeptiert; abgekürzte,
+ * zu lange, gemischte oder ungültige IDs, Modi, Status, fehlende Felder und falsche NUL-Trennung werfen
+ * (→ Aufrufer entscheidet "full").
  * @param {Buffer | string} raw
- * @returns {{ status: string, oldMode: string, newMode: string, path: string }[]}
+ * @param {number} hexLength 40 (SHA-1) oder 64 (SHA-256)
+ * @returns {{ status: string, oldMode: string, newMode: string, oldId: string, newId: string, path: string }[]}
  */
-export function parseRawDiff(raw) {
+export function parseRawDiff(raw, hexLength) {
+  if (!Number.isInteger(hexLength) || !Object.values(HEX_LENGTH).includes(hexLength)) throw new Error('Objekt-ID-Länge nicht eindeutig bestimmbar.');
   const tokens = String(raw).split('\0');
   if (tokens.length === 0 || tokens[tokens.length - 1] !== '') throw new Error('Diff-Ausgabe nicht mit NUL abgeschlossen.');
   tokens.pop();
+  if (tokens.length % 2 !== 0) throw new Error('Diff-Eintrag ohne Pfad (ungerade Anzahl NUL-getrennter Felder).');
+  const line = new RegExp(`^:(\\d{6}) (\\d{6}) ([0-9a-f]{${hexLength}}) ([0-9a-f]{${hexLength}}) ([A-Z])$`);
   const entries = [];
   for (let i = 0; i < tokens.length; i += 2) {
-    const m = /^:(\d{6}) (\d{6}) ([0-9a-f]{7,64}) ([0-9a-f]{7,64}) ([A-Z])$/.exec(tokens[i] ?? '');
+    const m = line.exec(tokens[i] ?? '');
     if (!m) throw new Error(`Unerwartete Diff-Zeile: ${JSON.stringify(tokens[i])}`);
+    if (!KNOWN_STATUS.test(m[5])) throw new Error(`Unbekannter Änderungsstatus ${m[5]}.`);
     const path = tokens[i + 1];
     if (path === undefined || path === '') throw new Error('Diff-Eintrag ohne Pfad.');
-    entries.push({ oldMode: m[1], newMode: m[2], status: m[5], path });
+    entries.push({ oldMode: m[1], newMode: m[2], oldId: m[3], newId: m[4], status: m[5], path });
   }
   return entries;
 }
 
+const isNullId = (id) => typeof id === 'string' && /^0+$/.test(id);
+const isRealId = (id) => typeof id === 'string' && /^[0-9a-f]+$/.test(id) && !isNullId(id);
+
 /**
  * Prüft einen einzelnen Eintrag auf Kategorie A (ausschließlich Dokumentation). Gibt den Grund der Ablehnung zurück,
- * `null` bei Kategorie A.
+ * `null` bei Kategorie A. Erlaubt sind genau drei Kombinationen aus Status, Modi und Objekt-IDs:
+ *   A: 000000 → 100644, alte ID = Null-ID, neue ID = Nicht-Null-ID
+ *   M: 100644 → 100644, beide IDs Nicht-Null
+ *   D: 100644 → 000000, alte ID Nicht-Null, neue ID = Null-ID
  */
 export function whyNotDoc(e) {
   if (!e || typeof e.path !== 'string') return 'ungültiger Eintrag';
   if (!DOC_PATH.test(e.path)) return 'Pfad ist keine Markdown-Datei im Wurzelverzeichnis';
-  if (!DOC_STATUS.has(e.status)) return `Änderungsart ${e.status}`;
-  if (!DOC_MODES.has(e.oldMode) || !DOC_MODES.has(e.newMode)) return `Dateimodus ${e.oldMode} → ${e.newMode}`;
-  if (e.status === 'A' && e.oldMode !== '000000') return 'inkonsistenter Eintrag (A)';
-  if (e.status === 'D' && e.newMode !== '000000') return 'inkonsistenter Eintrag (D)';
-  if (e.status === 'M' && (e.oldMode === '000000' || e.newMode === '000000')) return 'inkonsistenter Eintrag (M)';
+  const combo = { A: ['000000', '100644', 'null', 'real'], M: ['100644', '100644', 'real', 'real'], D: ['100644', '000000', 'real', 'null'] }[e.status];
+  if (!combo) return `Änderungsart ${e.status}`;
+  if (e.oldMode !== combo[0] || e.newMode !== combo[1]) return `Dateimodus ${e.oldMode} → ${e.newMode} bei Änderungsart ${e.status}`;
+  const kind = (id) => (isNullId(id) ? 'null' : isRealId(id) ? 'real' : 'invalid');
+  if (kind(e.oldId) !== combo[2] || kind(e.newId) !== combo[3]) return `widersprüchliche Objekt-IDs bei Änderungsart ${e.status}`;
+  if (e.oldId !== undefined && e.newId !== undefined && e.oldId.length !== e.newId.length) return 'Objekt-IDs unterschiedlicher Länge';
   return null;
 }
 
@@ -75,7 +94,9 @@ const full = (reason) => ({ mode: 'full', reasons: [reason], files: [] });
 
 /**
  * Gesamtentscheidung für einen Lauf. `git(args)` liefert die Standardausgabe von `git <args>` oder wirft.
- * Nur pull_request kann "docs" ergeben; jeder Fehler ergibt "full".
+ * "docs" ist nur zulässig, wenn ALLE GitHub-Metadaten vorhanden, gültig und widerspruchsfrei sind (Ereignis, Notschalter,
+ * PR-Nummer, Merge-Ref, GITHUB_SHA, PR-Head-SHA) und die Git-Struktur dazu passt (HEAD = GITHUB_SHA, genau zwei Eltern,
+ * zweiter Elternteil = PR-Head, Basisrevision vorhanden). Jede Abweichung und jeder Fehler ergibt "full".
  * @param {Record<string, string | undefined>} env
  * @param {(args: string[]) => Buffer | string} git
  */
@@ -83,16 +104,25 @@ export function runClassification(env, git) {
   try {
     if (env.GITHUB_EVENT_NAME !== 'pull_request') return full(`Ereignis "${env.GITHUB_EVENT_NAME}" ist kein pull_request: immer vollständige Prüfung.`);
     if (env.GMA_CI_DOCS_FAST !== 'true') return full('Dokumentations-Schnellpfad abgeschaltet (GMA_CI_DOCS_FAST ist nicht "true").');
-    const head = env.GMA_PR_HEAD_SHA ?? '';
-    if (!/^[0-9a-f]{40}$/.test(head)) return full('Head-Commit des Pull-Requests nicht bestimmbar.');
+    const number = env.GMA_PR_NUMBER ?? '';
+    if (!/^[1-9][0-9]{0,9}$/.test(number)) return full('Nummer des Pull-Requests fehlt oder ist ungültig.');
+    if (env.GITHUB_REF !== `refs/pull/${number}/merge`) return full(`GITHUB_REF (${JSON.stringify(env.GITHUB_REF ?? null)}) ist nicht der erwartete Merge-Ref refs/pull/${number}/merge.`);
+    const format = String(git(['rev-parse', '--show-object-format'])).trim();
+    const hexLength = Object.hasOwn(HEX_LENGTH, format) ? HEX_LENGTH[format] : undefined;
+    if (!hexLength) return full(`Git-Objektformat "${format}" nicht eindeutig unterstützt.`);
+    const fullId = new RegExp(`^[0-9a-f]{${hexLength}}$`);
+    if (!fullId.test(env.GITHUB_SHA ?? '')) return full('GITHUB_SHA fehlt oder ist keine vollständige Objekt-ID.');
+    if (!fullId.test(env.GMA_PR_HEAD_SHA ?? '')) return full('Head-Commit des Pull-Requests fehlt oder ist keine vollständige Objekt-ID.');
     // Erwartet: HEAD ist der von GitHub erzeugte Merge-Commit (Eltern: Basis, PR-Head).
     const parents = String(git(['rev-list', '--parents', '-n', '1', 'HEAD'])).trim().split(/\s+/);
     if (parents.length !== 3) return full(`HEAD ist kein Merge-Commit mit genau zwei Eltern (${parents.length - 1} Eltern).`);
     const [commit, base, second] = parents;
-    if (env.GITHUB_SHA && commit !== env.GITHUB_SHA) return full('Ausgechecktes HEAD weicht von GITHUB_SHA ab.');
-    if (second !== head) return full('Zweiter Elternteil des Merge-Commits ist nicht der Head-Commit des Pull-Requests.');
+    if (![commit, base, second].every((id) => fullId.test(id ?? ''))) return full('Commit-Kennungen aus Git sind keine vollständigen Objekt-IDs.');
+    if (commit !== env.GITHUB_SHA) return full('Ausgechecktes HEAD weicht von GITHUB_SHA ab.');
+    if (second !== env.GMA_PR_HEAD_SHA) return full('Zweiter Elternteil des Merge-Commits ist nicht der Head-Commit des Pull-Requests.');
+    git(['cat-file', '-e', `${base}^{commit}`]); // Basisrevision muss verfügbar sein (wirft sonst)
     // Baumdifferenz Basis → Merge-Ergebnis: genau das, was der Pull-Request an main ändern würde.
-    const entries = parseRawDiff(git(['diff', '--raw', '-z', '--no-abbrev', '--no-renames', base, 'HEAD']));
+    const entries = parseRawDiff(git(['diff', '--raw', '-z', '--no-abbrev', '--no-renames', base, 'HEAD']), hexLength);
     return classifyEntries(entries);
   } catch (err) {
     return full(`Fehler bei der Änderungserkennung: ${err instanceof Error ? err.message : String(err)}`);

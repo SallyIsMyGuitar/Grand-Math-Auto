@@ -539,15 +539,19 @@ Branch `claude/zahlenheim-world-consolidation-56xdp9`, Ausgangscommit `751052c`.
 | Zusammenführungspaket C01/D01 (gemeinsame Lehrkräftetabelle GDD 14.2, Konflikte mit PR #23, Nachführungen) | umgesetzt: `main` @ `8e80c92` per Merge übernommen, Konflikte in DECISIONS, TASKS, CHANGELOG aufgelöst, Querverweise ergänzt (DECISIONS D28, „Zusammenführung mit D27“) |
 | Unabhängiges Abschlussreview (Codex) und Freigabe durch den Game Director | ausstehend |
 
-## CI/CD-Optimierung (10.12.2026, CI-01 bis CI-12)
-Entscheidungen: DECISIONS.md „CI/CD-Optimierung“. Reine Infrastruktur, keine Roadmap, keine Versionsanhebung.
+## CI/CD-Optimierung (10.12.2026, CI-01 bis CI-12, Korrekturen B01–B04)
+Entscheidungen: DECISIONS.md „CI/CD-Optimierung“ und „Review-Korrekturen B01–B04“. Reine Infrastruktur, keine Roadmap, keine Versionsanhebung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
-| A | `scripts/ci-classify.mjs` und Tests (Klassifizierung, Schutztest) | umgesetzt, lokal geprüft (inkl. echter Git-Merge-Commits) |
+| A | `scripts/ci-classify.mjs` und Tests (Klassifizierung, Schutztest) | umgesetzt; durch B02/B03 gehärtet, lokal geprüft inkl. realer Git-Tests (SHA-1, SHA-256) |
 | B | `scripts/ci-result.mjs` und Ergebnismatrix | umgesetzt, lokal geprüft |
-| C | `ci.yml` (classify, Bedingungen, `CI-Ergebnis`, Concurrency), Gate mit sechs Pflicht-Jobs, statische Tests | umgesetzt, lokal statisch geprüft; **nicht auf GitHub ausgeführt** |
-| D | Dokumentation (DECISIONS, TESTING, CHANGELOG, TASKS, README, ARCHITECTURE, AGENTS) | umgesetzt |
-| Ruleset auf `CI-Ergebnis` umstellen | nur Game Director, nach dem Merge (Reihenfolge in TESTING.md) | ausstehend |
-| Kontrollierte GitHub-Läufe (Doku-PR, gemischter PR, schnelle Pushes), V1–V7 belegen | nach Merge, je mit Freigabe | ausstehend |
-| Unabhängiges Review (Codex) und Freigabe durch den Game Director | – | ausstehend |
+| C | `ci.yml` (classify, Bedingungen, `CI-Ergebnis`, Concurrency), Gate mit sechs Pflicht-Jobs, statische Tests | umgesetzt; vollständiger Pfad auf GitHub nachgewiesen (Bootstrap-Lauf 48559397674) |
+| D | Dokumentation | umgesetzt, nach Review aktualisiert |
+| B01 Notschalter `'false'` | Schnellpfad deaktiviert (Migrationsschutz) | umgesetzt |
+| B02 Metadatenprüfung / B03 strikter Parser / B04 Rollback-Doku | siehe DECISIONS.md | umgesetzt, lokal geprüft |
+| Codex-Nachreview zu den Korrekturen | – | ausstehend |
+| Merge von PR #25, Draft-Status aufheben | nur Game Director | ausstehend |
+| Ruleset auf `CI-Ergebnis` (Quelle GitHub Actions) umstellen und unabhängig verifizieren | nur Game Director, nach dem Merge und dem vollständigen `main`-Lauf | ausstehend |
+| Aktivierungs-PR (`GMA_CI_DOCS_FAST: 'true'`), Review, Freigabe | erst nach verifizierter Ruleset-Umstellung | ausstehend, nicht erstellt |
+| Kontrollierte GitHub-Integrationstests, reguläres Deployment, technische Gesamtabnahme | nur mit ausdrücklicher Freigabe | ausstehend |
