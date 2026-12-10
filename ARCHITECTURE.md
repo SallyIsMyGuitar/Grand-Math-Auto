@@ -204,3 +204,6 @@ Unzulässige Aufrufe werfen einen Fehler und lassen den Zustand unverändert. St
 
 ## Stand P2.3.3.1 (07.12.2026, 0.9.0-prototype unverändert)
 - `MissionController.accept` erzeugt den Seed innerhalb des Fehlerpfads (Fehler → `generation_failed`, Zustand `idle`). `InputState`-Quellen (`VirtualJoystick`, `ActionButton`) geben beim Reset ein bestehendes Pointer-Capture frei (`freeCapture`). Die Fokusfalle des HUD berücksichtigt nur sichtbare Elemente; nach fehlgeschlagenem Overlay-Aufbau wird der Dialog samt Inert-Zustand der übrigen HUD-Elemente wiederhergestellt. Keine neuen Schnittstellen.
+
+## CI/CD (Stand 10.12.2026, CI-01 bis CI-12, Korrekturen B01–B04)
+`ci.yml`: `classify` → technische Jobs (nur bei vollständiger Prüfung) → `CI-Ergebnis`; Klassifizierung aus der Basisrevision mit streng geprüften GitHub-Metadaten und Raw-Diff, `main` immer vollständig (unmittelbar `mode=full`), Concurrency je PR bzw. je Commit. **Der Dokumentations-Schnellpfad ist deaktiviert** (`GMA_CI_DOCS_FAST: 'false'`, Migrationsschutz B01) und wird erst nach verifizierter Ruleset-Umstellung durch einen eigenen PR aktiviert. `pages.yml` (manuell, Gate, Build, Freigabe im Environment) ist unverändert; das Gate verlangt sechs Pflicht-Jobs. Entscheidungen und Invarianten: `DECISIONS.md`, Ablauf, Migration und offene Prüfungen: `TESTING.md`.

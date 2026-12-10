@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/ci-gate.mjs, mit JSDoc)
 import { REQUIRED_JOBS, evaluateGate, fetchAttemptJobs } from '../../scripts/ci-gate.mjs';
+// @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/ci-classify.mjs)
+import { runClassification } from '../../scripts/ci-classify.mjs';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/verify-prod-build.mjs)
 import { FORBIDDEN_MARKERS, findForbidden } from '../../scripts/verify-prod-build.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -134,7 +136,7 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
       expect(gate({ status: 'completed', conclusion: 'success' }).ok).toBe(true);
     });
 
-    it('blockiert bei jedem der fünf Pflichtjobs einzeln', () => {
+    it('blockiert bei jedem der sechs Pflichtjobs einzeln', () => {
       const bad: Record<string, unknown>[] = [
         { status: 'in_progress' }, { status: 'queued' }, missing('status'),
         missing('conclusion'), { conclusion: 'failure' }, { conclusion: 'skipped' },
@@ -201,14 +203,14 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
       blocked([run()], jobList(sha), 'Commit');
     });
 
-    it('unvollständige Jobliste (total_count 6, nur fünf geliefert) blockiert – auch wenn alle fünf grün sind', () => {
-      blocked([run()], jobList(green(), 6), 'unvollständig');
+    it('unvollständige Jobliste (total_count 7, nur sechs geliefert) blockiert – auch wenn alle sechs grün sind', () => {
+      blocked([run()], jobList(green(), 7), 'unvollständig');
     });
 
     it('abweichende Gesamtanzahl blockiert (mehr oder weniger Jobs als total_count; ungültiges total_count)', () => {
-      blocked([run()], jobList(green(), 4), 'unvollständig');
-      for (const t of [undefined, null, 0, '5', -1]) blocked([run()], { total_count: t, jobs: green() });
-      blocked([run()], { total_count: 5 });
+      blocked([run()], jobList(green(), 5), 'unvollständig');
+      for (const t of [undefined, null, 0, '6', -1]) blocked([run()], { total_count: t, jobs: green() });
+      blocked([run()], { total_count: 6 });
     });
 
     it('doppelte Job-IDs blockieren', () => {
@@ -268,8 +270,9 @@ describe('Deployment-Gate (scripts/ci-gate.mjs)', () => {
     });
   });
 
-  it('Pflicht-Jobs: Typprüfung/Unit/Build, Audit, E2E (WebGL), E2E (Canvas-Fallback), WebKit', () => {
-    expect(REQUIRED_JOBS.length).toBe(5);
+  it('Pflicht-Jobs: Typprüfung/Unit/Build, Audit, E2E (WebGL), E2E (Canvas-Fallback), WebKit, CI-Ergebnis', () => {
+    expect(REQUIRED_JOBS.length).toBe(6);
+    expect(REQUIRED_JOBS).toContain('CI-Ergebnis');
   });
 });
 
@@ -308,7 +311,7 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     expect(shard).toContain('fail-fast: false');
     expect(shard).toContain('--project=chromium-desktop --project=chromium-ipad-landscape --shard=${{ matrix.shard }}/3');
     expect(agg).toContain('name: Browser-Tests (Playwright, Chromium)\n');
-    expect(agg).toContain('needs: e2e-shard');
+    expect(agg).toContain('needs: [classify, e2e-shard]');
     expect(agg).toContain('RESULT: ${{ needs.e2e-shard.result }}');
     expect(agg).toContain('test "$RESULT" = "success"');
   });
@@ -345,6 +348,119 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     expect(pages.match(/actions: read/g)?.length).toBe(1);
     expect(pages.match(/pages: write/g)?.length).toBe(1);
     expect(pages).not.toMatch(/contents: write/);
+  });
+
+  describe('CI-Struktur: Klassifizierung, Ergebnisjob, Concurrency (CI-01 ff.)', () => {
+    /** Text eines Jobs in ci.yml (von „  <id>:“ bis zum nächsten Job auf Einrückungsebene 2). */
+    const jobText = (id: string): string => {
+      const start = ci.indexOf(`\n  ${id}:\n`);
+      expect(start, `Job ${id}`).toBeGreaterThan(-1);
+      const rest = ci.slice(start + 1);
+      const next = rest.slice(1).search(/\n  [a-z0-9-]+:\n/);
+      return next < 0 ? rest : rest.slice(0, next + 1);
+    };
+    const code = (t: string) => t.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+    const NOT_DOCS = "needs.classify.outputs.mode != 'docs'";
+    const technical = ['checks', 'audit', 'e2e-shard', 'e2e', 'e2e-canvas', 'e2e-webkit'];
+
+    it('keine Workflow-Path-Filter, kein pull_request_target, kein workflow_run', () => {
+      const c = code(ci);
+      expect(c).not.toMatch(/\n\s+(paths|paths-ignore):/);
+      expect(c).not.toContain('pull_request_target');
+      expect(c).not.toContain('workflow_run');
+      expect(c).toMatch(/on:\n {2}push:\n {4}branches: \[main\]\n {2}pull_request:\n/);
+    });
+
+    it('Concurrency: je PR-Nummer mit Abbruch, auf main je Commit ohne Abbruch, getrennt von „pages“', () => {
+      expect(ci).toContain("group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('push-{0}', github.sha) }}");
+      expect(ci).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+      expect(pages).toMatch(/concurrency:\n {2}group: pages\n {2}cancel-in-progress: false/);
+    });
+
+    it('classify läuft immer (keine Bedingung am Job) und liest den Klassifikator aus der Basisrevision', () => {
+      const c = jobText('classify');
+      expect(c).toContain('name: Änderungsklassifizierung\n');
+      expect(c).not.toMatch(/\n {4}if:/);
+      expect(c).toContain('fetch-depth: 2');
+      expect(c).toContain('git show HEAD^1:scripts/ci-classify.mjs');
+      expect(c).not.toContain('node scripts/ci-classify.mjs');
+      expect(c).toContain('GMA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}');
+      // Keine Interpolation von PR-Daten in Shell-Skripte (Script-Injection): nur über env.
+      for (const run of c.match(/run: \|[\s\S]*?(?=\n {6}- |\s*$)/g) ?? []) expect(run).not.toContain('${{');
+    });
+
+    it('Bootstrap (B01): Notschalter GMA_CI_DOCS_FAST steht im Workflow auf "false", genau einmal und nicht überschrieben', () => {
+      expect(ci).toMatch(/\nenv:\n(?: {2}#.*\n)* {2}GMA_CI_DOCS_FAST: 'false'\n/);
+      expect(code(ci).match(/GMA_CI_DOCS_FAST/g)).toHaveLength(1);
+      expect(code(ci)).not.toMatch(/GMA_CI_DOCS_FAST: ['"]?true/);
+    });
+
+    it('Bootstrap (B01): der im Workflow gesetzte Notschalter erzwingt mit dem echten Klassifikator immer full', () => {
+      const flag = /GMA_CI_DOCS_FAST: '([^']*)'/.exec(ci)?.[1];
+      const sha = (c: string) => c.repeat(40);
+      const git = (args: string[]) =>
+        args[0] === 'rev-parse' ? 'sha1' : args[0] === 'rev-list' ? `${sha('a')} ${sha('b')} ${sha('c')}` : args[0] === 'cat-file' ? '' : `:100644 100644 ${sha('1')} ${sha('2')} M\0README.md\0`;
+      const env = { GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF: 'refs/pull/1/merge', GITHUB_SHA: sha('a'), GMA_PR_NUMBER: '1', GMA_PR_HEAD_SHA: sha('c') };
+      // Gegenprobe: mit aktiviertem Schalter wäre dieselbe Eingabe docs – der Schnellpfad ist also nur durch den Schalter gesperrt.
+      expect(runClassification({ ...env, GMA_CI_DOCS_FAST: 'true' }, git).mode).toBe('docs');
+      expect(runClassification({ ...env, GMA_CI_DOCS_FAST: flag }, git).mode).toBe('full');
+    });
+
+    it('main (CI-04): Push-Lauf setzt unmittelbar mode=full, ohne Klassifizierung; Auslöser und technische Jobs unverändert', () => {
+      const c = jobText('classify');
+      const pushStep = c.slice(c.indexOf('id: push'), c.indexOf('- uses: actions/checkout'));
+      expect(pushStep).toContain("if: github.event_name != 'pull_request'");
+      expect(pushStep).toContain('echo "mode=full" >> "$GITHUB_OUTPUT"');
+      // Alle Schritte mit Klassifizierung gelten ausschließlich für pull_request.
+      expect(c.match(/if: github\.event_name == 'pull_request'/g)).toHaveLength(2);
+      expect(c).toContain('mode: ${{ steps.classify.outputs.mode || steps.push.outputs.mode }}');
+      expect(ci).toMatch(/\n {2}push:\n {4}branches: \[main\]\n/);
+    });
+
+    it('Metadaten werden dem Klassifikator nur über env übergeben (PR-Nummer, Head-SHA; GITHUB_REF/SHA sind Standardvariablen)', () => {
+      const c = jobText('classify');
+      expect(c).toContain('GMA_PR_NUMBER: ${{ github.event.pull_request.number }}');
+      expect(c).toContain('GMA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}');
+      const run = c.slice(c.indexOf('git show HEAD^1:scripts/ci-classify.mjs'));
+      expect(run.slice(0, run.indexOf('\n\n') < 0 ? undefined : run.indexOf('\n\n'))).not.toContain('${{');
+    });
+
+    it('Gate: sechs Pflicht-Jobs, unverändert in pages.yml verdrahtet (Gate vor Build und Deploy, keine zweite Jobliste)', () => {
+      expect(REQUIRED_JOBS).toHaveLength(6);
+      expect(new Set(REQUIRED_JOBS).size).toBe(6);
+      expect(pages).not.toContain('CI-Ergebnis');
+      expect(pages).toContain('node scripts/ci-gate.mjs');
+    });
+
+    it('jeder technische Job entfällt nur im Modus docs und hängt (außer checks/audit) von erfolgreichen checks ab', () => {
+      for (const id of technical) {
+        const c = jobText(id);
+        expect(c, id).toMatch(/\n {4}needs: \[?classify[,\]\n]/);
+        expect(c, id).toContain('!cancelled()');
+        expect(c, id).toContain(NOT_DOCS);
+        // Nie die pauschale Freigabe ohne Modusprüfung.
+        expect(c, id).not.toMatch(/\n {4}if: \$\{\{ (always\(\)|!cancelled\(\)) \}\}/);
+      }
+      for (const id of ['e2e-shard', 'e2e-canvas', 'e2e-webkit']) expect(jobText(id), id).toContain("needs.checks.result == 'success'");
+    });
+
+    it('CI-Ergebnis: Name, läuft immer, wertet alle technischen Jobs und die Klassifizierung aus', () => {
+      const c = jobText('result');
+      expect(c).toContain('name: CI-Ergebnis\n');
+      expect(c).toContain('if: ${{ always() }}');
+      expect(c).toContain('needs: [classify, checks, audit, e2e, e2e-canvas, e2e-webkit]');
+      for (const k of ['CLASSIFY', 'CHECKS', 'AUDIT', 'E2E', 'E2E_CANVAS', 'E2E_WEBKIT']) expect(c).toContain(`GMA_RESULT_${k}: `);
+      expect(c).toContain('GMA_MODE: ${{ needs.classify.outputs.mode }}');
+      expect(c).toContain('run: node scripts/ci-result.mjs');
+      // Werte nur über env, nie in run: interpolieren.
+      expect(c.slice(c.indexOf('run: node'))).not.toContain('${{');
+    });
+
+    it('Berechtigungen unverändert minimal: nur contents: read, keine Schreibrechte', () => {
+      expect(ci.match(/\npermissions:\n {2}contents: read\n/)).not.toBeNull();
+      expect(ci).not.toMatch(/(contents|pull-requests|actions|checks|statuses): write/);
+      expect(ci).not.toContain('secrets.');
+    });
   });
 
   it('regulärer Build nach dist/, E2E-Build nach dist-e2e/ (getrennte Ausgabeordner)', () => {

@@ -71,8 +71,11 @@ Der Dev-Server läuft unter `http://localhost:5173`. Für das iPad im selben WLA
 
 Playwright benötigt installierte Browser: `npx playwright install chromium` (WebKit: `npx playwright install webkit`, Linux zusätzlich `--with-deps`). In Umgebungen mit vorinstalliertem Chromium: `GMA_CHROMIUM_PATH=/Pfad/zu/chrome npm run test:e2e`. Das WebKit-Projekt läuft nur mit `GMA_WEBKIT=1`. Details und Einschränkungen: `TESTING.md`.
 
+## Continuous Integration
+Die CI klassifiziert Pull-Requests (CI-01 bis CI-12, `DECISIONS.md`). **Der Dokumentations-Schnellpfad ist implementiert, aber deaktiviert** (`GMA_CI_DOCS_FAST: 'false'`): Bis zur verifizierten Ruleset-Umstellung auf den Check `CI-Ergebnis` und einen eigenen Aktivierungs-PR werden alle Pull-Requests – auch reine Dokumentation – vollständig technisch geprüft; jeder Push auf `main` läuft ohnehin immer vollständig. Nach der Aktivierung entfallen die technischen Prüfungen nur für PRs, die ausschließlich Markdown-Dateien im Wurzelverzeichnis ändern (Anzeige „technische Prüfungen nicht ausgeführt“); alles Unklare läuft vollständig. Überholte PR-Läufe werden abgebrochen. Migration, Rückfall und GitHub-Einstellungen (nur Game Director): `TESTING.md` („CI/CD-Optimierung“).
+
 ## Veröffentlichung (GitHub Pages)
-Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
+Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Pflicht sind sechs CI-Jobs, darunter der Ergebnisjob `CI-Ergebnis`. Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
 
 ## Steuerung des vorhandenen Prototyps
 - Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)
