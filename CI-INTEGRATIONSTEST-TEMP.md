@@ -9,3 +9,4 @@ Version A5: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
 Version A6: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
 Version A7: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
 Version A8: gemischte Änderung für IT-07.
+Version A9: gemischte Änderung für IT-06/IT-07b.
