@@ -8,3 +8,4 @@ Version A4: gemischte Änderung (Root-Markdown plus technisch relevante Datei), 
 Version A5: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
 Version A6: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
 Version A7: gemischte Änderung (Root-Markdown plus technisch relevante Datei).
+Version A8: gemischte Änderung für IT-07.
