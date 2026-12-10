@@ -389,21 +389,24 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
       for (const run of c.match(/run: \|[\s\S]*?(?=\n {6}- |\s*$)/g) ?? []) expect(run).not.toContain('${{');
     });
 
-    it('Bootstrap (B01): Notschalter GMA_CI_DOCS_FAST steht im Workflow auf "false", genau einmal und nicht überschrieben', () => {
-      expect(ci).toMatch(/\nenv:\n(?: {2}#.*\n)* {2}GMA_CI_DOCS_FAST: 'false'\n/);
+    it('Aktivierung (CI-12): Notschalter GMA_CI_DOCS_FAST steht im Workflow auf "true", genau einmal und nicht überschrieben', () => {
+      expect(ci).toMatch(/\nenv:\n(?: {2}#.*\n)* {2}GMA_CI_DOCS_FAST: 'true'\n/);
       expect(code(ci).match(/GMA_CI_DOCS_FAST/g)).toHaveLength(1);
-      expect(code(ci)).not.toMatch(/GMA_CI_DOCS_FAST: ['"]?true/);
+      expect(code(ci)).not.toMatch(/GMA_CI_DOCS_FAST: ['"]?false/);
     });
 
-    it('Bootstrap (B01): der im Workflow gesetzte Notschalter erzwingt mit dem echten Klassifikator immer full', () => {
+    it('Notschalter: der im Workflow gesetzte Wert aktiviert den Schnellpfad; jeder abweichende Wert erzwingt mit dem echten Klassifikator immer full', () => {
       const flag = /GMA_CI_DOCS_FAST: '([^']*)'/.exec(ci)?.[1];
       const sha = (c: string) => c.repeat(40);
       const git = (args: string[]) =>
         args[0] === 'rev-parse' ? 'sha1' : args[0] === 'rev-list' ? `${sha('a')} ${sha('b')} ${sha('c')}` : args[0] === 'cat-file' ? '' : `:100644 100644 ${sha('1')} ${sha('2')} M\0README.md\0`;
       const env = { GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF: 'refs/pull/1/merge', GITHUB_SHA: sha('a'), GMA_PR_NUMBER: '1', GMA_PR_HEAD_SHA: sha('c') };
-      // Gegenprobe: mit aktiviertem Schalter wäre dieselbe Eingabe docs – der Schnellpfad ist also nur durch den Schalter gesperrt.
-      expect(runClassification({ ...env, GMA_CI_DOCS_FAST: 'true' }, git).mode).toBe('docs');
-      expect(runClassification({ ...env, GMA_CI_DOCS_FAST: flag }, git).mode).toBe('full');
+      expect(flag).toBe('true');
+      // Aktivierter Workflow-Wert: reine Root-Markdown-Änderung wird als docs klassifiziert.
+      expect(runClassification({ ...env, GMA_CI_DOCS_FAST: flag }, git).mode).toBe('docs');
+      // Sicherheitsnetz (B01) bleibt wirksam: deaktivierter oder abweichender Schalter ergibt immer die vollständige Prüfung.
+      for (const off of ['false', '', 'TRUE', 'True', '1', 'yes', ' true']) expect(runClassification({ ...env, GMA_CI_DOCS_FAST: off }, git).mode, off).toBe('full');
+      expect(runClassification({ ...env }, git).mode).toBe('full');
     });
 
     it('main (CI-04): Push-Lauf setzt unmittelbar mode=full, ohne Klassifizierung; Auslöser und technische Jobs unverändert', () => {
