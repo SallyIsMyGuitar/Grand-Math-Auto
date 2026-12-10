@@ -1,1 +1,1 @@
-Temporärer CI-Integrationstest A, Stand A5.
+Temporärer CI-Integrationstest A, Stand A6.
