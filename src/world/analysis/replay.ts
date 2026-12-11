@@ -181,6 +181,14 @@ export interface TurnAroundResult {
   switchOffset: number;
   steps: number;
   collisionSteps: number;
+  /** Größte Kursabweichung gegenüber der Startrichtung (rad, 0 … π); ≈ π heißt: das Fahrzeug hat tatsächlich gewendet. */
+  maxHeadingChange: number;
+  /** Das Fahrzeug war mindestens einmal im Wendepunkt-Umkreis (20 px um `via`). */
+  reachedVia: boolean;
+  /** Anzahl der Schritte außerhalb des erlaubten Korridors (nur mit `corridor`, sonst 0). */
+  outsideSteps: number;
+  /** Umgebende Box aller Fahrzeugmittelpunkte der gewählten Fahrt. */
+  pathBounds: { minX: number; maxX: number; minY: number; maxY: number };
 }
 
 /**
@@ -196,14 +204,24 @@ export function turnAroundReplay(
   start: VehicleState,
   via: Vec2,
   route: Vec2[],
-  opts: { exitRadius?: number; speedCaps?: number[]; switchOffsets?: number[]; maxSteps?: number } = {},
+  opts: {
+    exitRadius?: number;
+    speedCaps?: number[];
+    switchOffsets?: number[];
+    maxSteps?: number;
+    /** Mindest-Kursänderung (rad) gegenüber dem Start; ohne Angabe wird nur der Ausgang verlangt (alte Semantik). */
+    minHeadingChange?: number;
+    /** Erlaubter Fahrraum (z. B. Wendefläche und zugehörige Straße); jeder Schritt außerhalb wird gezählt und verwirft den Versuch. */
+    corridor?: Rect[];
+  } = {},
 ): TurnAroundResult {
   const exit = route[route.length - 1] ?? via;
   const exitRadius = opts.exitRadius ?? 24;
   const speedCaps = opts.speedCaps ?? [30, 40, 50, 60, 70, 85, 100];
   const offsets = opts.switchOffsets ?? [-24, -12, 0, 12, 24, 36];
   const maxSteps = opts.maxSteps ?? 1800;
-  let best: TurnAroundResult = { clean: false, scraped: false, speedCap: 0, switchOffset: 0, steps: maxSteps, collisionSteps: Infinity };
+  const minTurn = opts.minHeadingChange ?? 0;
+  let best: TurnAroundResult = { clean: false, scraped: false, speedCap: 0, switchOffset: 0, steps: maxSteps, collisionSteps: Infinity, maxHeadingChange: 0, reachedVia: false, outsideSteps: 0, pathBounds: { minX: 0, maxX: 0, minY: 0, maxY: 0 } };
   for (const cap of speedCaps) {
     for (const off of offsets) {
       const dir = Math.atan2(via.y - start.y, via.x - start.x);
@@ -212,7 +230,13 @@ export function turnAroundReplay(
       const legs = route.map((r) => pursuit(r, cap));
       let phase2 = false;
       let leg = 0;
+      let maxTurn = 0;
+      let viaSeen = false;
+      let outside = 0;
       const controller: Controller = (v, step) => {
+        maxTurn = Math.max(maxTurn, Math.abs(wrap(v.heading - start.heading)));
+        if (Math.hypot(v.x - via.x, v.y - via.y) <= 20) viaSeen = true;
+        if (opts.corridor && !opts.corridor.some((c) => v.x >= c.x && v.x <= c.x + c.w && v.y >= c.y && v.y <= c.y + c.h)) outside++;
         if (!phase2 && Math.hypot(v.x - switchPoint.x, v.y - switchPoint.y) <= 6) phase2 = true;
         if (!phase2) return toVia(v, step);
         const wp = route[leg]!;
@@ -220,9 +244,9 @@ export function turnAroundReplay(
         return legs[leg]!(v, step);
       };
       const r = runVehicleReplay(map, start, controller, { maxSteps, goal: exit, goalRadius: exitRadius });
-      if (!r.reachedGoal) continue;
+      if (!r.reachedGoal || maxTurn < minTurn || outside > 0) continue;
       const clean = r.collisionSteps === 0;
-      const cand: TurnAroundResult = { clean, scraped: !clean, speedCap: cap, switchOffset: off, steps: r.steps, collisionSteps: r.collisionSteps };
+      const cand: TurnAroundResult = { clean, scraped: !clean, speedCap: cap, switchOffset: off, steps: r.steps, collisionSteps: r.collisionSteps, maxHeadingChange: maxTurn, reachedVia: viaSeen, outsideSteps: outside, pathBounds: r.bounds };
       if (clean) return cand;
       if (!best.scraped || cand.collisionSteps < best.collisionSteps) best = cand;
     }
@@ -234,6 +258,10 @@ export interface PathReplayResult {
   reachedEnd: boolean;
   collisionSteps: number;
   steps: number;
+  /** Größte Kursabweichung gegenüber der Startrichtung (rad, 0 … π). */
+  maxHeadingChange: number;
+  /** Umgebende Box aller Fahrzeugmittelpunkte. */
+  bounds: { minX: number; maxX: number; minY: number; maxY: number };
 }
 
 /**
@@ -245,16 +273,23 @@ export function followPath(map: WorldMap, start: VehicleState, path: { x: number
   const v: VehicleState = { ...start };
   let collisionSteps = 0;
   let steps = 0;
+  let maxTurn = 0;
+  const bounds = { minX: v.x, maxX: v.x, minY: v.y, maxY: v.y };
   const last = path[path.length - 1];
   for (; steps < maxSteps && last; steps++) {
     while (k < path.length - 1 && Math.hypot(v.x - path[k]!.x, v.y - path[k]!.y) <= 9) k++;
     const look = path[Math.min(k, path.length - 1)]!;
     const err = wrap(Math.atan2(look.y - v.y, look.x - v.x) - v.heading);
     if (stepVehicle(v, { throttle: v.speed < speed ? 1 : 0, steer: Math.max(-1, Math.min(1, err * 3)), handbrake: v.speed > speed + 12 }, FIXED_STEP_SECONDS, map.vehicleColliders, CAR)) collisionSteps++;
+    maxTurn = Math.max(maxTurn, Math.abs(wrap(v.heading - start.heading)));
+    bounds.minX = Math.min(bounds.minX, v.x);
+    bounds.maxX = Math.max(bounds.maxX, v.x);
+    bounds.minY = Math.min(bounds.minY, v.y);
+    bounds.maxY = Math.max(bounds.maxY, v.y);
     if (k >= path.length - 1 && Math.hypot(v.x - last.x, v.y - last.y) <= 12) {
       steps++;
-      return { reachedEnd: true, collisionSteps, steps };
+      return { reachedEnd: true, collisionSteps, steps, maxHeadingChange: maxTurn, bounds };
     }
   }
-  return { reachedEnd: false, collisionSteps, steps };
+  return { reachedEnd: false, collisionSteps, steps, maxHeadingChange: maxTurn, bounds };
 }

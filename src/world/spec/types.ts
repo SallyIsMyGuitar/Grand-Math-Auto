@@ -212,7 +212,8 @@ export interface BuildingSpec {
 
 /**
  * Grafische Ausstattung (Paket 3): Bäume, Laternen, Bänke, Marktstände, Brunnen und ähnliche Details. Standardmäßig
- * reine Darstellung (`channel: 'keiner'`); ein Kanal kann ausdrücklich gesetzt werden.
+ * reine Darstellung (`channel: 'keiner'`); ein Kanal kann ausdrücklich gesetzt werden. Massive Objekte (Brunnen,
+ * Marktstände, Bäume, Container …) tragen einen Kollisionskanal und optional eine eigene Kollisionsfläche (`collider`).
  */
 export type DecorationKind =
   | 'baum'
@@ -227,18 +228,38 @@ export type DecorationKind =
   | 'container'
   | 'palette'
   | 'hecke'
-  | 'liege';
+  | 'liege'
+  // Spielplatz und Tankstelle (ZH-R11)
+  | 'schaukel'
+  | 'rutsche'
+  | 'wippe'
+  | 'sandkasten'
+  | 'klettergeruest'
+  | 'zapfsaeule'
+  | 'tankdach';
 export const DECORATION_KINDS: readonly DecorationKind[] = [
   'baum', 'strauch', 'laterne', 'bank', 'marktstand', 'brunnen', 'blumenkuebel', 'fahrradstaender', 'sporttor',
-  'container', 'palette', 'hecke', 'liege',
+  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach',
 ];
+
+/**
+ * Freihaltebereich um den Spielerstart (px, Radius): Kein Ausstattungsobjekt – auch kein nicht kollidierendes – darf ihn
+ * berühren, damit die Spielfigur nie sichtbar in einem Marktstand o. Ä. startet (ZH-R02).
+ */
+export const PLAYER_START_CLEARANCE = 48;
 
 export interface DecorationSpec {
   id: string;
   kind: DecorationKind;
+  /** Sichtbare Fläche (Darstellung). */
   rect: RectSpec;
   /** Kollisionskanal; Standard `keiner` (reine Darstellung, Spielphysik unverändert). */
   channel?: CollisionChannel;
+  /**
+   * Kollisionsfläche (nur mit Kanal ≠ `keiner`), vollständig innerhalb von `rect`; Standard: `rect`. Erlaubt passende
+   * Collider, z. B. nur den Stamm eines Baums statt der Krone (ZH-R02).
+   */
+  collider?: RectSpec;
   /** Farbvariante 0–5 (deterministisch, rein darstellend). */
   variant?: number;
 }
@@ -247,8 +268,12 @@ export interface DecorationSpec {
  * Ort in der Spielwelt (Paket 3): reservierter Lehrkraftstandort, besonderer Ort oder zusätzlicher Entdeckungsort.
  * Reine Ortsangabe mit Markierung; es gibt keine neue Interaktionsmechanik.
  */
-export type PlaceKind = 'lehrkraft' | 'besonderer_ort' | 'entdeckung';
-export const PLACE_KINDS: readonly PlaceKind[] = ['lehrkraft', 'besonderer_ort', 'entdeckung'];
+/**
+ * Ortsarten. `missionsort` ist ein Schauplatz einer Spezialmission im Freien (z. B. der Laboreingang der Mission „Das
+ * Geheimlabor“, K-S); er ist weder ein besonderer Ort (Meisterabzeichen) noch ein freiwilliger Entdeckungsort.
+ */
+export type PlaceKind = 'lehrkraft' | 'besonderer_ort' | 'entdeckung' | 'missionsort';
+export const PLACE_KINDS: readonly PlaceKind[] = ['lehrkraft', 'besonderer_ort', 'entdeckung', 'missionsort'];
 
 export interface PlaceSpec {
   id: string;

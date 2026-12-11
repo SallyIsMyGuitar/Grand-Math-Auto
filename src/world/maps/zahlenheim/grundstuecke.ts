@@ -57,7 +57,8 @@ export function addLots(k: MapKit): void {
   k.lot('lot-ne-halle-sued-1', 'gewerbegebiet', 'gewerbehalle', 3840, 1200, 336, 336, 'Gewerbehalle Süd');
   k.lot('lot-ne-halle-sued-2', 'gewerbegebiet', 'gewerbehalle', 3504, 1536, 336, 288, 'Lagerhalle Süd');
   k.lot('lot-ne-halle-sued-3', 'gewerbegebiet', 'gewerbehalle', 3840, 1536, 336, 288, 'Gewerbehalle Süd Ost');
-  k.lot('lot-ne-tankstelle', 'gewerbegebiet', 'tankstelle', 3504, 1824, 336, 176, 'Tankstelle');
+  // Tankstelle mit Vorfeld: Verkaufsgebäude (Bebauung) im Westen, Überdachung mit Tankinseln im Osten (ZH-R11)
+  k.lot('lot-ne-tankstelle', 'gewerbegebiet', 'tankstelle', 3504, 1824, 672, 176, 'Tankstelle mit Vorfeld');
   k.lot('lot-ne-halle-ost-2', 'gewerbegebiet', 'gewerbehalle', 4288, 1200, 256, 336, 'Gewerbehalle Ost 2');
   k.lot('lot-ne-halle-ost-3', 'gewerbegebiet', 'gewerbehalle', 4288, 1536, 256, 288, 'Gewerbehalle Ost 3');
   k.lot('lot-ne-verlassene-werkstatt', 'gewerbegebiet', 'verlassene_werkstatt', 4672, 1264, 128, 192, 'Verlassene Werkstatt am Bahndamm');

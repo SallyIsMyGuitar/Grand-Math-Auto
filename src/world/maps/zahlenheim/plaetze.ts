@@ -41,6 +41,9 @@ export function addPlazas(k: MapKit): void {
   ]);
   k.enclosed('bolzplatz', 'Trainingsfeld', { x: 352, y: 2576, w: 800, h: 128 }, 'sport', [{ edge: 'e', at: 2640 }], []);
   k.enclosed('freibad', 'Freibad', { x: 352, y: 2880, w: 544, h: 368 }, 'bad', [{ edge: 'n', at: 440 }]);
+  // Schwimmbecken: physisch begrenzte Wasserfläche (Kanal „beide“, ZH-R03). Die umlaufenden Wege (40 px an Nord, West und
+  // Ost, 84 px an der Südseite) bleiben für die Spielfigur begehbar; der Beckenrand wird in der Darstellung abgeleitet.
+  k.props.push({ id: 'freibad-becken', kind: 'water', rect: { x: 400, y: 2928, w: 448, h: 228 }, channel: 'beide' });
   k.enclosed('stadtpark', 'Stadtpark', { x: 1248, y: 2848, w: 912, h: 368 }, 'park', [
     { edge: 'n', at: 1400 },
     { edge: 'n', at: 1900 },
@@ -51,6 +54,6 @@ export function addPlazas(k: MapKit): void {
   // Absperrungen am Ende der Ausfallstraßen (Baustelle N/S, gesperrte Brücke W, geschlossener Bahnübergang O)
   k.fence('sperre-nord', 2320, 416, 128, 16);
   k.fence('sperre-sued', 2704, 3392, 128, 16);
-  k.fence('sperre-west', 304, 1744, 48, 128);
+  k.fence('sperre-west', 304, 1744, 16, 128);
   k.fence('sperre-ost', 4752, 1984, 80, 160);
 }

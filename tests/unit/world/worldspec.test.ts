@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { kanaeleSpec } from '../../../src/testing/fixtures/kanaeleFixture';
 import { loadWorld } from '../../../src/world/loadWorld';
-import diedorf from '../../../src/world/maps/diedorf-test.json';
+import diedorf from '../../../src/testing/fixtures/diedorf-test.json';
 import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
 import { analyzeWorldSpec, compileWorldSpec, validateSpecShape, validateWorldSpec } from '../../../src/world/spec/compile';
 import { deriveBarrier } from '../../../src/world/spec/derive';
@@ -264,5 +264,80 @@ describe('Wendeflächen, Parkplätze, Spawns', () => {
     const wallProp = { id: 'f', kind: 'fence' as const, rect: { x: 300, y: 220, w: 40, h: 40 } };
     expect(errorsOf(base({ props: [wallProp] }))).toMatch(/Spielerstart/);
     expect(errorsOf(base({ vehicles: [{ id: 'v', type: 'car', x: 10, y: 100, heading: 0 }] }))).toMatch(/Fahrzeug v startet/);
+  });
+});
+
+describe('Validator-Härtung (ZH-R06)', () => {
+  const dec = (extra: Record<string, unknown> = {}) => ({ id: 'd', kind: 'bank', rect: { x: 64, y: 64, w: 32, h: 16 }, ...extra });
+
+  it('unbekannte Felder auf oberster Ebene werden abgelehnt (Tippfehler „decoration“)', () => {
+    expect(errorsOf({ ...base(), decoration: [] })).toMatch(/unbekanntes Feld "decoration"/);
+    expect(validateWorldSpec(base()).errors).toEqual([]);
+  });
+
+  it('Weltgröße, ganzzahliges Raster und Randdicke sind begrenzt', () => {
+    expect(errorsOf(base({ width: 20_016 }))).toMatch(/höchstens 20000/);
+    expect(errorsOf(base({ height: 1_000_000 }))).toMatch(/höchstens 20000/);
+    expect(errorsOf(base({ grid: 16.5 }))).toMatch(/ganze Zahl/);
+    expect(errorsOf(base({ borderThickness: 240 }))).toMatch(/Kartenrand würde die ganze Karte füllen/);
+  });
+
+  it('Dekoration: Collider muss im Rechteck liegen und einen Kollisionskanal haben', () => {
+    expect(validateWorldSpec(base({ decorations: [dec({ channel: 'beide', collider: { x: 70, y: 66, w: 16, h: 8 } }) as never] })).errors).toEqual([]);
+    expect(errorsOf(base({ decorations: [dec({ channel: 'beide', collider: { x: 60, y: 66, w: 16, h: 8 } }) as never] }))).toMatch(/collider.*vollständig in "rect"/);
+    expect(errorsOf(base({ decorations: [dec({ collider: { x: 70, y: 66, w: 16, h: 8 } }) as never] }))).toMatch(/wirkungslos/);
+    expect(errorsOf(base({ decorations: [dec({ channel: 'beide', collider: { x: 70, y: 66, w: 0, h: 8 } }) as never] }))).toMatch(/collider/);
+  });
+
+  it('Ausstattung darf nicht auf fester Fläche, Hindernis oder Poller-Linie stehen', () => {
+    expect(errorsOf(base({ terrain: [{ id: 'w', kind: 'wasser', rect: { x: 48, y: 48, w: 64, h: 64 }, solid: true }], decorations: [dec() as never] }))).toMatch(/Ausstattung d liegt auf der festen Fläche w/);
+    expect(errorsOf(base({ props: [{ id: 'z', kind: 'fence', rect: { x: 80, y: 64, w: 16, h: 16 } }], decorations: [dec() as never] }))).toMatch(/Ausstattung d überlappt das Objekt z/);
+    const barrier = { id: 'b', a: { x: 48, y: 72 }, b: { x: 160, y: 72 } };
+    expect(errorsOf(base({ barriers: [barrier], decorations: [dec() as never] }))).toMatch(/Ausstattung d überlappt die Poller-Linie b/);
+  });
+
+  it('Freihaltebereich: Ausstattung im 48-px-Umkreis des Spielerstarts wird abgelehnt', () => {
+    const near = dec({ rect: { x: 340, y: 240, w: 16, h: 16 } });
+    expect(errorsOf(base({ decorations: [near as never] }))).toMatch(/Freihaltebereich \(48 px\) um den Spielerstart/);
+    const far = dec({ rect: { x: 400, y: 240, w: 16, h: 16 } });
+    expect(validateWorldSpec(base({ decorations: [far as never] })).errors).toEqual([]);
+  });
+
+  it('Straße oder Platz auf fester Fläche wird abgelehnt', () => {
+    const water = { id: 'w', kind: 'wasser' as const, rect: { x: 100, y: 100, w: 96, h: 96 }, solid: true };
+    expect(errorsOf(base({ terrain: [water], roads: [{ id: 'r', roadClass: 'quartier', axis: 'h', at: 140, from: 32, to: 400 } as never] }))).toMatch(/Straße r überlappt die feste Fläche w/);
+    expect(errorsOf(base({ terrain: [water], plazas: [{ id: 'p', rect: { x: 120, y: 120, w: 32, h: 32 }, surface: 'pflaster', carFree: false } as never] }))).toMatch(/Platz p überlappt die feste Fläche w/);
+  });
+
+  it('Parkplatzpose muss im Fahrzeugkanal frei sein (auch ohne Fahrzeug)', () => {
+    const fence = { id: 'f', kind: 'fence' as const, rect: { x: 90, y: 90, w: 32, h: 32 } };
+    expect(errorsOf(base({ props: [fence], parking: [{ id: 'pk', x: 106, y: 106, heading: 0 }] }))).toMatch(/Parkplatz pk liegt außerhalb der Karte oder in einem Kollisionsobjekt/);
+    expect(validateWorldSpec(base({ props: [fence], parking: [{ id: 'pk', x: 300, y: 106, heading: 0 }] })).errors).toEqual([]);
+  });
+
+  it('Wasserflächen: Kanal „beide“ ist Pflicht; Bad braucht ein vollständig enthaltenes Becken', () => {
+    const pool = { id: 'becken', kind: 'water' as const, rect: { x: 80, y: 80, w: 96, h: 64 } };
+    expect(errorsOf(base({ props: [{ ...pool, channel: 'fussgaenger' }] }))).toMatch(/Wasserfläche becken muss den Kanal "beide"/);
+    const bad = { id: 'bad', rect: { x: 64, y: 64, w: 160, h: 112 }, surface: 'bad', carFree: false };
+    expect(errorsOf(base({ plazas: [bad as never] }))).toMatch(/Platz bad \(Bad\): kein Becken/);
+    expect(validateWorldSpec(base({ plazas: [bad as never], props: [{ ...pool, channel: 'beide' }] })).errors).toEqual([]);
+    // Becken außerhalb des Platzes zählt nicht.
+    expect(errorsOf(base({ plazas: [bad as never], props: [{ ...pool, rect: { x: 300, y: 300, w: 96, h: 64 }, channel: 'beide' }] }))).toMatch(/kein Becken/);
+  });
+
+  it('Orte: doppelte Referenz und Standort in einem Kollisionsobjekt werden abgelehnt', () => {
+    const a = { id: 'o1', kind: 'entdeckung', name: 'A', x: 100, y: 100, ref: 'x' };
+    const b = { id: 'o2', kind: 'entdeckung', name: 'B', x: 200, y: 100, ref: 'x' };
+    expect(errorsOf(base({ places: [a, b] as never }))).toMatch(/Ort o2: Referenz "x" ist doppelt vergeben/);
+    const fence = { id: 'f', kind: 'fence' as const, rect: { x: 90, y: 90, w: 30, h: 30 } };
+    expect(errorsOf(base({ props: [fence], places: [a] as never }))).toMatch(/Ort o1 steht in einem Kollisionsobjekt/);
+  });
+
+  it('analyzeWorldSpec wirft nie, auch bei Müll in den Eingaben', () => {
+    for (const raw of [null, undefined, 5, 'x', [], {}, { schemaVersion: 2 }, { ...base(), roads: [null] }, { ...base(), buildings: 'x' }, { ...base(), places: [{ id: 1 }] }, { ...base(), terrain: [{ rect: null }] }]) {
+      expect(() => analyzeWorldSpec(raw as never)).not.toThrow();
+      const r = analyzeWorldSpec(raw as never);
+      expect(r.errors.length, JSON.stringify(raw)).toBeGreaterThan(0);
+    }
   });
 });

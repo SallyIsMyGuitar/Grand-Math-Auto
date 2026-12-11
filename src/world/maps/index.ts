@@ -1,4 +1,3 @@
-import diedorfTest from './diedorf-test.json';
 import { buildZahlenheimSpec } from './zahlenheim';
 import { loadWorld } from '../loadWorld';
 import type { WorldMap } from '../worldMap';
@@ -7,6 +6,8 @@ import type { WorldMap } from '../worldMap';
 export interface MapEntry {
   /** Wert des URL-Parameters `welt` (klein geschrieben). */
   key: string;
+  /** Anzeigename für Hinweise (z. B. beim Rückfall auf die Standardwelt). */
+  label: string;
   load(): WorldMap;
 }
 
@@ -18,12 +19,13 @@ export interface MapEntry {
 export const DEFAULT_MAP_KEY = 'zahlenheim';
 
 /**
- * Karten des Registers. `zahlenheim` (Standardwelt) wird aus der semantischen Quelle `./zahlenheim` gebaut (Paket 2:
- * Straßen und Gelände, Paket 3: Bebauung); `diedorf` ist die unveränderte technische Testfixture.
+ * Karten des Produktionsregisters: ausschließlich `zahlenheim` (Standardwelt), gebaut aus der semantischen Quelle
+ * `./zahlenheim` (Paket 2: Straßen und Gelände, Paket 3: Bebauung). Diedorf und alle weiteren Testwelten gehören nicht
+ * hierher, sondern in `src/testing/fixtureMaps.ts`; sie werden nur im instrumentierten E2E-Build eingebunden und sind
+ * damit nicht Teil des Produktionsbundles (ZH-R07, geprüft durch `scripts/verify-prod-build.mjs`).
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
-  { key: 'diedorf', load: () => loadWorld(diedorfTest) },
-  { key: 'zahlenheim', load: () => loadWorld(buildZahlenheimSpec()) },
+  { key: 'zahlenheim', label: 'Zahlenheim (Kartenprototyp)', load: () => loadWorld(buildZahlenheimSpec()) },
 ];
 
 export interface MapSelection {
@@ -57,7 +59,7 @@ export function resolveMapSelection(search: string, registry: readonly MapEntry[
 
   const first = values[0] ?? '';
   const shown = first.length > MAX_PARAM_LENGTH ? `${first.slice(0, MAX_PARAM_LENGTH)}…` : first;
-  const fail = (why: string): MapSelection => choose(fallback, first, `${why} Es wird die Welt „Diedorf (Testkarte)“ geladen.`);
+  const fail = (why: string): MapSelection => choose(fallback, first, `${why} Es wird die Welt „${fallback.label}“ geladen.`);
   if (values.length > 1) return fail('Der Parameter „welt“ ist mehrfach angegeben.');
   const key = first.trim().toLowerCase();
   if (key.length === 0) return fail('Der Parameter „welt“ ist leer.');

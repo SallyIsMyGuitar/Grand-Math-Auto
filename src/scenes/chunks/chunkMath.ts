@@ -69,7 +69,21 @@ export interface ResidencyStats {
   wanted: number;
   totalBakes: number;
   totalEvictions: number;
+  /** Höchststand der vorgehaltenen Chunks **nach** der Verdrängung (durch `maxChunks` gedeckelt, daher kein Bedarfsmaß). */
   peakResident: number;
+  /**
+   * Tatsächlicher Spitzenbedarf (ZH-R10): größte Zahl gleichzeitig benötigter Chunks (sichtbar plus Vorabbereich) in einem
+   * Bild. Anders als `peakResident` wird er nicht durch die Obergrenze gedeckelt; liegt er über `maxChunks`, reicht der
+   * Cache nicht für die Sicht.
+   */
+  peakWanted: number;
+  /** Größte Zahl gleichzeitig **sichtbarer** Chunks in einem Bild (Untergrenze des Cachebedarfs). */
+  peakVisible: number;
+  /**
+   * Größte Zahl vorgehaltener Chunks unmittelbar **vor** der Verdrängung eines Bildes: der Spitzenbedarf an Texturen
+   * einschließlich noch nicht verdrängter, nicht mehr benötigter Chunks (kurzzeitiger Spitzenwert des Speichers).
+   */
+  peakBeforeEviction: number;
   /** Bilder, in denen mehr Chunks gebraucht wurden als `maxChunks` erlaubt. */
   overLimitSteps: number;
 }
@@ -85,6 +99,9 @@ export class ChunkResidency {
   private totalBakes = 0;
   private totalEvictions = 0;
   private peak = 0;
+  private peakWanted = 0;
+  private peakVisible = 0;
+  private peakBeforeEviction = 0;
   private overLimit = 0;
   private lastVisible = 0;
   private lastWanted = 0;
@@ -122,6 +139,8 @@ export class ChunkResidency {
     for (const c of near) wanted.add(chunkKey(c.cx, c.cy));
     this.lastVisible = visible.length;
     this.lastWanted = wanted.size;
+    this.peakVisible = Math.max(this.peakVisible, visible.length);
+    this.peakWanted = Math.max(this.peakWanted, wanted.size);
 
     for (const c of visible) {
       const key = chunkKey(c.cx, c.cy);
@@ -143,6 +162,7 @@ export class ChunkResidency {
       }
     }
     if (wanted.size > maxChunks) this.overLimit++;
+    this.peakBeforeEviction = Math.max(this.peakBeforeEviction, this.lastUsed.size);
     if (this.lastUsed.size > maxChunks) {
       const candidates = [...this.lastUsed.entries()]
         .filter(([key]) => !wanted.has(key))
@@ -173,6 +193,9 @@ export class ChunkResidency {
       totalBakes: this.totalBakes,
       totalEvictions: this.totalEvictions,
       peakResident: this.peak,
+      peakWanted: this.peakWanted,
+      peakVisible: this.peakVisible,
+      peakBeforeEviction: this.peakBeforeEviction,
       overLimitSteps: this.overLimit,
     };
   }

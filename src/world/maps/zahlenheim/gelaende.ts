@@ -45,6 +45,7 @@ export function addTerrain(k: MapKit): void {
   k.terr('gelaende-pad-supermarkt', 'asphalt', { x: 2464, y: 976, w: 448, h: 112 });
   k.terr('gelaende-pad-baumarkt', 'asphalt', { x: 2912, y: 976, w: 464, h: 112 });
   k.terr('gelaende-pad-werkstatt', 'asphalt', { x: 3504, y: 1408, w: 336, h: 128 });
+  k.terr('gelaende-pad-tankstelle', 'asphalt', { x: 3504, y: 1824, w: 672, h: 176 });
   // Parkflächen Nordwesten und Südwesten
   k.terr('gelaende-pad-schule', 'asphalt', { x: 1200, y: 1136, w: 336, h: 176 });
   k.terr('gelaende-pad-bibliothek', 'asphalt', { x: 2160, y: 1136, w: 160, h: 160 });

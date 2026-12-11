@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CAR, createVehicle, vehicleOverlapsAny } from '../../../src/entities/vehicle';
 import { analyzePedestrianReach, buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
-import { followPath, pursuit, ramBoundaries, runVehicleReplay, turnAroundReplay, type Controller } from '../../../src/world/analysis/replay';
+import { followPath, pursuit, ramBoundaries, runVehicleReplay, type Controller } from '../../../src/world/analysis/replay';
+import { planEscape } from '../../../src/world/analysis/vehicleGraph';
 import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
 import { analyzeWorldSpec, compileWorldSpec } from '../../../src/world/spec/compile';
 import { ROAD_CLASS_DRIVABLE, ROAD_CLASS_WIDTH } from '../../../src/world/spec/types';
@@ -301,29 +302,89 @@ describe('Zahlenheim: durchgehende befahrbare Altstadtrouten (physikalisches Rep
   }
 });
 
-describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein Rückwärtsgang)', () => {
-  const cases = (spec.turnAreas ?? []).map((t) => {
-    const c = { x: t.rect.x + t.rect.w / 2, y: t.rect.y + t.rect.h / 2 };
-    const road = (spec.roads ?? [])
-      .filter((r) => ROAD_CLASS_DRIVABLE[r.roadClass])
-      .find((r) => overlaps(roadRect(r), t.rect) && (r.axis === 'h' ? [r.from, r.to].some((e) => e >= t.rect.x && e <= t.rect.x + t.rect.w) : [r.from, r.to].some((e) => e >= t.rect.y && e <= t.rect.y + t.rect.h)))!;
-    return { t, c, road };
+describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein Rückwärtsgang; ZH-R01)', () => {
+  /**
+   * Ausdrückliche Zuordnung Wendefläche ↔ Sackgassenstraße (keine geometrische Suche): `end` nennt das Straßenende, das in der
+   * Wendefläche liegt. Die Fahrt beginnt `d1` px vor dem Ende, fährt in die Sackgasse, muss dort um ≈ 180° wenden und den
+   * Ausgangspunkt `d2` px vor dem Ende – also **hinter** dem Start – erreichen (nicht davor wie früher).
+   */
+  const TABLE: { area: string; road: string; end: 'from' | 'to' }[] = [
+    { area: 'wende-nordtangente', road: 'ausfall-nord', end: 'from' },
+    { area: 'wende-suedtangente', road: 'ausfall-sued', end: 'to' },
+    { area: 'wende-brueckenstrasse', road: 'ausfall-west', end: 'from' },
+    { area: 'wende-freizeitstrasse', road: 'sw-freizeitstrasse', end: 'from' },
+    { area: 'wende-bahnhofstrasse', road: 'ausfall-ost', end: 'to' },
+    { area: 'wende-bahndammweg', road: 'ne-bahndammweg', end: 'to' },
+    { area: 'wende-aussichtsweg', road: 'so-aussichtsweg', end: 'to' },
+    { area: 'wende-hangweg', road: 'so-hangweg', end: 'to' },
+    { area: 'wende-waldweg', road: 'so-waldweg', end: 'to' },
+  ];
+
+  it('die Tabelle deckt genau alle Wendeflächen ab; jedes Straßenende liegt in seiner Wendefläche', () => {
+    expect(TABLE.map((t) => t.area).sort()).toEqual((spec.turnAreas ?? []).map((t) => t.id).sort());
+    for (const row of TABLE) {
+      const area = (spec.turnAreas ?? []).find((t) => t.id === row.area)!;
+      const road = (spec.roads ?? []).find((r) => r.id === row.road);
+      expect(road, `${row.area}: Straße ${row.road}`).toBeDefined();
+      if (!road) continue;
+      const end = row.end === 'from' ? road.from : road.to;
+      const p = road.axis === 'h' ? { x: end, y: road.at } : { x: road.at, y: end };
+      expect(inRect(area.rect, p.x, p.y), `${row.area}: Straßenende ${p.x},${p.y} in der Wendefläche`).toBe(true);
+      expect(ROAD_CLASS_DRIVABLE[road.roadClass], `${row.road} befahrbar`).toBe(true);
+    }
   });
 
-  for (const { t, c, road } of cases) {
-    it(`${t.id}: saubere Wende ohne Wandkontakt auf ${road.id}`, () => {
-      // Das Ende der Straße ist das Ende, das innerhalb der Wendefläche liegt; die Einfahrt kommt vom anderen Ende her.
-      const endInside = road.axis === 'h'
-        ? (road.from >= t.rect.x && road.from <= t.rect.x + t.rect.w ? road.from : road.to)
-        : (road.from >= t.rect.y && road.from <= t.rect.y + t.rect.h ? road.from : road.to);
-      const dir = endInside === road.from ? -1 : 1; // Richtung zum Ende
-      const along = (d: number) => (road.axis === 'h' ? { x: endInside - dir * d, y: road.at } : { x: road.at, y: endInside - dir * d });
-      const start = along(240);
-      const heading = road.axis === 'h' ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-      const res = turnAroundReplay(map, createVehicle('wende', start.x, start.y, heading), c, [along(200)], { exitRadius: 20, maxSteps: 2400 });
-      expect(res.clean, `${t.id}: sauber`).toBe(true);
+  /** Start 64 px vor dem Straßenende (die Spielerin ist bis ans Ende gefahren), Ausgangspunkt 140 px dahinter. */
+  const D_START = 64;
+  const D_EXIT = D_START + 140;
+  const scenario = (row: { road: string; end: 'from' | 'to' }, m = spec) => {
+    const road = (m.roads ?? []).find((r) => r.id === row.road)!;
+    const end = row.end === 'from' ? road.from : road.to;
+    const dir = row.end === 'from' ? -1 : 1; // Fahrtrichtung zum Ende hin
+    const along = (d: number) => (road.axis === 'h' ? { x: end - dir * d, y: road.at } : { x: road.at, y: end - dir * d });
+    const heading = road.axis === 'h' ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    return { road, start: along(D_START), exit: along(D_EXIT), heading, length: Math.abs(road.to - road.from) };
+  };
+
+  for (const row of TABLE) {
+    it(`${row.area} (${row.road}): Wende aus der Sackgasse mit echter Kursumkehr, ohne Wandkontakt in der Fahrphysik (Kurvenradius 28 und 32 px)`, () => {
+      const { start, exit, heading, length } = scenario(row);
+      expect(length, 'Straße ist lang genug für Start und Ausgang').toBeGreaterThan(D_EXIT + 24);
+      expect(vehicleOverlapsAny(start.x, start.y, heading, map.vehicleColliders), 'Startpose frei').toBe(false);
+      for (const R of [28, 32]) {
+        const plan = planEscape(map, { ...start, heading }, exit, 16, { turnRadius: R });
+        expect(plan, `${row.area}: Plan bei R = ${R}`).not.toBeNull();
+        const res = followPath(map, createVehicle('wende', start.x, start.y, heading), plan!.poses, 40, 4000);
+        expect(res.reachedEnd, `${row.area}: Ausgang erreicht (R = ${R})`).toBe(true);
+        expect(res.collisionSteps, `${row.area}: Kollisionsschritte (R = ${R})`).toBe(0);
+        // Die Kursumkehr ist tatsächlich erfolgt (> 149°): ohne diese Prüfung bestünde auch eine Geradeausfahrt.
+        expect(res.maxHeadingChange, `${row.area}: Kursänderung (R = ${R})`).toBeGreaterThan(2.6);
+      }
     });
   }
+
+  it('Brückenstraße: die Wende gelingt, weil die Westsperre am Ufer nur 16 px dick ist; mit der früheren 48-px-Sperre scheitert sie (Negativkontrolle)', () => {
+    const row = TABLE.find((t) => t.area === 'wende-brueckenstrasse')!;
+    const { start, exit, heading } = scenario(row);
+    expect(planEscape(map, { ...start, heading }, exit, 16, { turnRadius: 28 }), 'aktuelle Karte').not.toBeNull();
+    const old = structuredClone(spec);
+    const fence = (old.props ?? []).find((p) => p.id === 'sperre-west')!;
+    expect(fence.rect).toEqual({ x: 304, y: 1744, w: 16, h: 128 });
+    fence.rect = { x: 304, y: 1744, w: 48, h: 128 }; // frühere Ausführung
+    const oldMap = compileWorldSpec(old);
+    expect(planEscape(oldMap, { ...start, heading }, exit, 16, { turnRadius: 28 }), 'frühere Sperre').toBeNull();
+    expect(planEscape(oldMap, { ...start, heading }, exit, 16, { turnRadius: 36 }), 'frühere Sperre, R = 36').toBeNull();
+  });
+
+  it('Brückenstraße in der Fahrphysik mit dem Verfolgungsregler: Wende gelingt auf der Wendefläche samt Ufer ohne Kollision (R = 28)', () => {
+    const row = TABLE.find((t) => t.area === 'wende-brueckenstrasse')!;
+    const { start, exit, heading } = scenario(row);
+    const plan = planEscape(map, { ...start, heading }, exit, 16, { turnRadius: 28 })!;
+    const res = followPath(map, createVehicle('bruecke', start.x, start.y, heading), plan.poses, 40, 4000);
+    expect(res).toMatchObject({ reachedEnd: true, collisionSteps: 0 });
+    // Tiefste Stelle: das Fahrzeug fuhr bis ans Ende der Straße (x = 352) heran oder darüber hinaus auf das Ufer.
+    expect(res.bounds.minX).toBeLessThanOrEqual(352 + 24);
+  });
 });
 
 describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 30–50 s, Auto ≈ 15–30 s)', () => {

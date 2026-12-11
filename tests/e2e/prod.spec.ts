@@ -51,7 +51,7 @@ test.describe('Regulärer Produktions-Build', () => {
     expect(scripts.length).toBeGreaterThan(0);
     for (const src of scripts) {
       const body = await (await request.get(src)).text();
-      for (const marker of ['__gma', 'teleportPlayer', 'teleportVehicle', 'installE2eApi']) {
+      for (const marker of ['__gma', 'teleportPlayer', 'teleportVehicle', 'installE2eApi', 'Diedorf', 'diedorf', 'fixture-kanaele']) {
         expect(body.includes(marker), `${src}: ${marker}`).toBe(false);
       }
     }

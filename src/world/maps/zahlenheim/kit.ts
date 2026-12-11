@@ -55,6 +55,8 @@ export class MapKit {
   readonly vehicles: VehicleSpec[] = [];
   readonly turnAreas: TurnAreaSpec[] = [];
   readonly exceptions: SpecException[] = [];
+  /** Spielerstart (wird von `index.ts` vor der Ausstattung gesetzt; die Ausstattung hält ihn frei). */
+  playerStart: { x: number; y: number } | null = null;
 
   area(id: string, kind: AreaKind, ...rects: RectSpec[]): void {
     this.areas.push({ id, kind, rects });

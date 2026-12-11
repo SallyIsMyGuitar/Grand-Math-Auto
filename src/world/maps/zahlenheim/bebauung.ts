@@ -1,4 +1,4 @@
-import type { BuildingStyle, LotSpec, RoofKind } from '../../spec/types';
+import type { BuildingStyle, LotSpec, RectSpec, RoofKind } from '../../spec/types';
 import type { MapKit } from './kit';
 
 /**
@@ -42,8 +42,11 @@ interface ModuleOptions {
   label?: string;
 }
 
-/** Gebäudemodul auf ein Grundstück setzen (Grundriss = Grundstück). */
-function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions): void {
+/**
+ * Gebäudemodul auf ein Grundstück setzen. Standard: Grundriss = Grundstück; nur mit ausdrücklichem `footprint` (innerhalb
+ * des Grundstücks) bleibt Fläche für ein Vorfeld frei (Tankstelle).
+ */
+function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions, footprint?: RectSpec): void {
   const style: BuildingStyle = {
     module,
     roof: o.roof,
@@ -56,7 +59,7 @@ function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions): void 
     ...(o.features ? { features: [...o.features] } : {}),
     ...(o.label ? { label: o.label } : {}),
   };
-  k.buildings.push({ id: buildingId(lot.id), lotId: lot.id, typeId: module, rect: { ...lot.rect }, style });
+  k.buildings.push({ id: buildingId(lot.id), lotId: lot.id, typeId: module, rect: { ...(footprint ?? lot.rect) }, style });
 }
 
 /** Reihenhauszeile: Anzahl der Gebäudeteile aus der Länge entlang des Firsts. */
@@ -275,6 +278,8 @@ export function addBuildings(k: MapKit): void {
         });
         break;
       case 'tankstelle':
+        // Verkaufsgebäude (Shop) am Westrand des Grundstücks; östlich davon das Vorfeld mit Überdachung und Tankinseln
+        // (Ausstattung, begehbar und befahrbar bis auf die Zapfsäulen).
         build(k, lot, 'tankstelle', {
           roof: 'flach',
           pattern: 'dach',
@@ -283,7 +288,7 @@ export function addBuildings(k: MapKit): void {
           storeys: 1,
           features: ['vordach', 'lichtkuppel'],
           label: 'Tankstelle',
-        });
+        }, { x: lot.rect.x, y: lot.rect.y, w: 224, h: 80 });
         break;
       case 'vereinsheim':
         build(k, lot, 'vereinsheim', {

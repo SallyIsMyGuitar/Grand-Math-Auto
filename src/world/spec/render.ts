@@ -1,6 +1,6 @@
 import { COLORS } from '../../config';
 import { sortByLayer, type RenderItem, type RenderModel, type RenderPattern } from '../renderModel';
-import { buildingDetailItems, buildingItems, decorationItems, placeItems, poolMarkings, sportMarkings } from './buildingPaint';
+import { buildingDetailItems, buildingItems, decorationItems, placeItems, poolLaneItems, poolRimItems, sportMarkings } from './buildingPaint';
 import type { DerivedGeometry } from './derive';
 import { ROAD_CLASS_DRIVABLE, type AreaKind, type PlazaSurface, type RoadClass, type TerrainKind, type WorldSpecV2 } from './types';
 
@@ -56,6 +56,13 @@ const PLAZA: Record<PlazaSurface, Fill> = {
 const POST_FILL = 0x4a4f55;
 const FENCE = 0x7a5a3a;
 
+const inside = (r: { x: number; y: number; w: number; h: number }, o: { x: number; y: number; w: number; h: number }): boolean =>
+  r.x >= o.x && r.y >= o.y && r.x + r.w <= o.x + o.w && r.y + r.h <= o.y + o.h;
+
+/** Wasserflächen (Becken), die vollständig in `plaza` liegen. */
+const poolsOf = (spec: WorldSpecV2, plaza: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number }[] =>
+  (spec.props ?? []).filter((p) => p.kind === 'water' && inside(p.rect, plaza)).map((p) => p.rect);
+
 /** Leitet das Darstellungsmodell deterministisch aus Spec und abgeleiteter Geometrie ab. */
 export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): RenderModel {
   const items: RenderItem[] = [];
@@ -108,7 +115,8 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
   for (const b of spec.buildings ?? []) items.push(...buildingDetailItems(b));
   for (const p of spec.plazas ?? []) {
     if (p.surface === 'sport') items.push(...sportMarkings(p));
-    if (p.surface === 'bad') items.push(...poolMarkings(p));
+    // Becken: Rand unter dem Wasser (Schicht `detail`); das Wasser selbst ist das physische Objekt (Prop `water`).
+    if (p.surface === 'bad') for (const pool of poolsOf(spec, p.rect)) items.push(...poolRimItems(pool));
   }
   for (const d of spec.decorations ?? []) items.push(...decorationItems(d));
   for (const p of spec.places ?? []) items.push(...placeItems(p));
@@ -118,8 +126,11 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
       const cy = p.rect.y + p.rect.h / 2;
       items.push({ layer: 'prop', bounds: { ...p.rect }, kind: 'circle', fill: COLORS.tree, stroke: { color: COLORS.hedge, width: 2 } });
       rectItem('prop', { x: cx - 3, y: cy - 3, w: 6, h: 6 }, COLORS.trunk);
-    } else if (p.kind === 'water') rectItem('prop', p.rect, TERRAIN.wasser, { stroke: { color: 0xcfe6f2, width: 2 } });
-    else rectItem('prop', p.rect, FENCE);
+    } else if (p.kind === 'water') {
+      rectItem('prop', p.rect, TERRAIN.wasser, { stroke: { color: 0xcfe6f2, width: 2 } });
+      // Schwimmbahnen nur in Becken eines Bads (nach dem Wasser eingefügt, damit sie darüber liegen).
+      if ((spec.plazas ?? []).some((pl) => pl.surface === 'bad' && inside(p.rect, pl.rect))) items.push(...poolLaneItems(p.rect));
+    } else rectItem('prop', p.rect, FENCE);
   }
   for (const b of g.barriers) for (const post of b.posts) rectItem('post', post, POST_FILL, { stroke: { color: 0xffffff, width: 1 } });
 

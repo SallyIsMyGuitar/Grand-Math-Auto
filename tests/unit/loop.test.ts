@@ -4,7 +4,7 @@ import { GameCore } from '../../src/game/core';
 import { FixedStepLoop, readInputFrame } from '../../src/game/loop';
 import { InputState } from '../../src/input/InputState';
 import { KeyboardSource } from '../../src/input/keyboard';
-import diedorfTest from '../../src/world/maps/diedorf-test.json';
+import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import { buildWorldMap } from '../../src/world/worldMap';
 
 const setup = () => {

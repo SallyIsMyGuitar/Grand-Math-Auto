@@ -88,28 +88,60 @@ test.describe('Zahlenheim mit Chunk-Renderer', () => {
     expect(end.totalBakes).toBeGreaterThan(end.maxChunks);
     expect(end.totalEvictions).toBeGreaterThan(0);
     expect(end.peakResident).toBeLessThanOrEqual(end.maxChunks);
+    // Tatsächlicher Bedarf (nicht durch die Obergrenze gedeckelt, ZH-R10): sichtbare und benötigte Chunks passen ins Limit.
+    expect(end.peakVisible).toBeGreaterThan(0);
+    expect(end.peakVisible).toBeLessThanOrEqual(end.peakWanted);
+    expect(end.peakWanted).toBeLessThanOrEqual(end.maxChunks);
     expect(end.overLimitSteps).toBe(0);
     expect((await snap(page)).textureKeys).toBeLessThanOrEqual(baseTextures + end.maxChunks);
     expect(errors).toEqual([]);
   });
 
-  test('Neustart und Zerstören geben alle Chunk-Texturen frei', async ({ page }) => {
+  test('Neustart und Zerstören geben alle Chunk-Texturen frei', async ({ page, browserName }, testInfo) => {
+    // Phasers WebAudio-Manager wirft beim Zerstören des Spiels in WebKit gelegentlich InvalidStateError (AudioContext bereits
+    // geschlossen). Das ist Phaser-Teardown ohne Bezug zur Karte (in CI beobachtet). Geduldet wird es deshalb eng begrenzt:
+    // nur in WebKit, nur dieser Wortlaut, nur in den beiden Teardown-Fenstern (Neustart, Zerstören) und höchstens zweimal je
+    // Fenster. Fehler beim Laden und im Normalbetrieb sowie jeder andere Fehler bleiben in allen Browsern ein Testfehler.
+    const audioTeardown = /^(pageerror|console): .*InvalidStateError: (AudioDestinationNode is not initialized|Context is closed)/;
+    const tolerated: string[] = [];
+    const strictOf = (window: string[]): string[] => {
+      const rest: string[] = [];
+      for (const e of window) {
+        if (browserName === 'webkit' && audioTeardown.test(e)) tolerated.push(e);
+        else rest.push(e);
+      }
+      return rest;
+    };
+
     const errors = await openGame(page, '?welt=fixture-kanaele');
     const before = await snap(page);
+    expect(errors, 'Fehler beim Laden (nichts wird geduldet)').toEqual([]);
+
+    // Fenster 1: Neustart (zerstört und erzeugt das Phaser-Spiel neu).
+    const restartFrom = errors.length;
     await restartGame(page);
     await expect.poll(async () => (await snap(page)).chunks?.resident ?? 0).toBeGreaterThan(0);
     const after = await snap(page);
     expect(after.map.id).toBe('fixture-kanaele');
     // Chunk-Texturen hängen vom Vorab-Backen ab; verglichen werden die übrigen Texturen (Leck → Anzahl wächst).
     expect(after.textureKeys - after.chunks!.textureCount).toBe(before.textureKeys - before.chunks!.textureCount);
-    expect(errors, 'Fehler bis einschließlich Neustart').toEqual([]);
+    expect(strictOf(errors.slice(restartFrom)), 'Fehler beim Neustart').toEqual([]);
+
+    // Fenster 2: Zerstören.
+    const destroyFrom = errors.length;
     await destroyGame(page);
     expect(await page.evaluate(() => (window as unknown as { __gma: { isRunning(): boolean } }).__gma.isRunning())).toBe(false);
     await expect(page.locator('#game canvas')).toHaveCount(0);
-    // Beim Zerstören wirft Phasers WebAudio-Manager in WebKit gelegentlich InvalidStateError (AudioContext bereits geschlossen);
-    // das ist Phaser-Teardown ohne Bezug zur Karte (in CI beobachtet) und wird hier ausgenommen, alle anderen Fehler nicht.
-    const audioTeardown = /InvalidStateError: (AudioDestinationNode is not initialized|Context is closed)/;
-    expect(errors.filter((e) => !audioTeardown.test(e))).toEqual([]);
+    expect(strictOf(errors.slice(destroyFrom)), 'Fehler beim Zerstören').toEqual([]);
+
+    // Nachläufer: auch nach dem Zerstören tritt kein anderer Fehler mehr auf.
+    const settled = errors.length;
+    await page.waitForTimeout(250);
+    expect(strictOf(errors.slice(settled)), 'Nachläufer nach dem Zerstören').toEqual([]);
+
+    // Die Duldung ist begrenzt und wird sichtbar gemacht (nicht stillschweigend).
+    expect(tolerated.length, 'geduldete Teardown-Fehler (höchstens 2 je Fenster)').toBeLessThanOrEqual(4);
+    if (tolerated.length > 0) testInfo.annotations.push({ type: 'webkit-audio-teardown', description: `${tolerated.length} geduldet: ${tolerated[0]}` });
   });
 });
 

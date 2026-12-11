@@ -266,61 +266,50 @@ export function buildingDetailItems(b: BuildingSpec): RenderItem[] {
   return out;
 }
 
-export interface SportGoalBox {
-  rect: RectSpec;
-  vertical: boolean;
-}
-
-/** Spielfeldmarkierungen (Mittelkreis, Mittellinie, Strafräume, Tore) für Sportplätze. */
+/**
+ * Spielfeldmarkierungen (Außenlinie, Mittellinie, Mittelkreis, Strafräume, Tore) für Sportplätze. Die Linien liegen in
+ * der Schicht `plaza` und werden **nach** der Rasenfläche des Platzes eingefügt; in der Schicht `marking` (unter den
+ * Plätzen) wären sie vom Rasen überdeckt und unsichtbar (ZH-R04). Kleine Felder (Trainingsfeld) erhalten eine
+ * vereinfachte Markierung ohne Strafräume.
+ */
 export function sportMarkings(plaza: PlazaSpec): RenderItem[] {
   const r = plaza.rect;
   const out: RenderItem[] = [];
   const line = 0xeef3ee;
   const w = 3;
-  if (r.w >= 240 && r.h >= 200) {
-    const long = r.w >= r.h;
-    out.push(rectItem('marking', inset(r, 14), line, { noFill: true, stroke: { color: line, width: w } }));
-    if (long) {
-      const cx = r.x + r.w / 2;
-      out.push(rectItem('marking', { x: cx - w / 2, y: r.y + 14, w, h: r.h - 28 }, line));
-      out.push(circleItem('marking', cx, r.y + r.h / 2, Math.min(44, r.h * 0.18), line, { noFill: true, stroke: { color: line, width: w } }));
+  if (r.w < 240 || r.h < 96) return out;
+  out.push(rectItem('plaza', inset(r, 14), line, { noFill: true, stroke: { color: line, width: w } }));
+  const long = r.w >= r.h;
+  if (long) {
+    const cx = r.x + r.w / 2;
+    out.push(rectItem('plaza', { x: cx - w / 2, y: r.y + 14, w, h: r.h - 28 }, line));
+    out.push(circleItem('plaza', cx, r.y + r.h / 2, Math.min(44, r.h * 0.18), line, { noFill: true, stroke: { color: line, width: w } }));
+    out.push(circleItem('plaza', cx, r.y + r.h / 2, 3, line));
+    if (r.h >= 200) {
       for (const side of [-1, 1] as const) {
         const x0 = side < 0 ? r.x + 14 : r.x + r.w - 14 - 92;
-        out.push(rectItem('marking', { x: x0, y: r.y + r.h / 2 - 96, w: 92, h: 192 }, line, { noFill: true, stroke: { color: line, width: w } }));
-        out.push(rectItem('marking', { x: side < 0 ? x0 : x0 + 92, y: r.y + r.h / 2 - 56, w: w, h: 112 }, line));
+        out.push(rectItem('plaza', { x: x0, y: r.y + r.h / 2 - 96, w: 92, h: 192 }, line, { noFill: true, stroke: { color: line, width: w } }));
+        out.push(rectItem('plaza', { x: side < 0 ? x0 : x0 + 92, y: r.y + r.h / 2 - 56, w: w, h: 112 }, line));
       }
-    } else {
-      const cy = r.y + r.h / 2;
-      out.push(rectItem('marking', { x: r.x + 14, y: cy - w / 2, w: r.w - 28, h: w }, line));
-      out.push(circleItem('marking', r.x + r.w / 2, cy, Math.min(36, r.w * 0.12), line, { noFill: true, stroke: { color: line, width: w } }));
     }
+  } else {
+    const cy = r.y + r.h / 2;
+    out.push(rectItem('plaza', { x: r.x + 14, y: cy - w / 2, w: r.w - 28, h: w }, line));
+    out.push(circleItem('plaza', r.x + r.w / 2, cy, Math.min(36, r.w * 0.12), line, { noFill: true, stroke: { color: line, width: w } }));
   }
   return out;
 }
 
-/** Torpfosten an den beiden Stirnseiten eines Sportplatzes (Ausstattungsobjekte). */
-export function sportGoalBoxes(plaza: PlazaSpec): SportGoalBox[] {
-  const r = plaza.rect;
-  if (r.w < 480 || r.h < 200) return [];
-  const g: SportGoalBox[] = [];
-  const h = 64;
-  g.push({ rect: { x: r.x + 10, y: r.y + (r.h - h) / 2, w: 10, h }, vertical: true });
-  g.push({ rect: { x: r.x + r.w - 20, y: r.y + (r.h - h) / 2, w: 10, h }, vertical: true });
-  return g;
+/** Beckenrand (Umrandung) einer Wasserfläche im Bad; liegt unter dem Wasser (Schicht `detail`). */
+export function poolRimItems(pool: RectSpec): RenderItem[] {
+  return [rectItem('detail', expand(pool, 8), 0xe8e4d8, { stroke: { color: 0xb8b2a2, width: 2 } })];
 }
 
-/** Becken, Liegeflächen und Umkleiden des Freibads (aus dem Platz abgeleitet). */
-export function poolMarkings(plaza: PlazaSpec): RenderItem[] {
-  const r = plaza.rect;
-  if (r.w < 200 || r.h < 160) return [];
-  const pool = { x: r.x + 48, y: r.y + 48, w: r.w - 96, h: r.h - 140 };
-  if (pool.w <= 40 || pool.h <= 40) return [];
-  const out: RenderItem[] = [
-    rectItem('detail', expand(pool, 8), 0xe8e4d8, { stroke: { color: 0xb8b2a2, width: 2 } }),
-    rectItem('detail', pool, 0x4f92c8, { pattern: { kind: 'wasser', color: 0x9ccbe6 } }),
-  ];
+/** Schwimmbahnen über dem Wasser (Schicht `prop`, nach dem Becken eingefügt). */
+export function poolLaneItems(pool: RectSpec): RenderItem[] {
+  const out: RenderItem[] = [];
   const lanes = Math.max(2, Math.floor(pool.h / 40));
-  for (let i = 1; i < lanes; i++) out.push(rectItem('detail', { x: pool.x, y: pool.y + (pool.h * i) / lanes, w: pool.w, h: 1 }, 0xcfe6f2));
+  for (let i = 1; i < lanes; i++) out.push(rectItem('prop', { x: pool.x, y: pool.y + (pool.h * i) / lanes, w: pool.w, h: 1 }, 0xcfe6f2));
   return out;
 }
 
@@ -425,6 +414,83 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
       out.push(rectItem('prop', { x: r.x + 2, y: r.y + 2, w: r.w / 2, h: r.h - 4 }, 0x5999c5, { alpha: 0.7 }));
       break;
     }
+    case 'sandkasten': {
+      out.push(rectItem('prop', r, 0x9c7a4f, { stroke: { color: 0x6b4f2f, width: 1 } }));
+      out.push(rectItem('prop', { x: r.x + 4, y: r.y + 4, w: r.w - 8, h: r.h - 8 }, 0xe3cf98, { pattern: { kind: 'kies', color: 0xd2bb7c } }));
+      out.push(circleItem('prop', cx - r.w * 0.18, cy, Math.min(r.w, r.h) * 0.14, 0xd94f5c));
+      out.push(rectItem('prop', { x: cx + r.w * 0.1, y: cy - 4, w: 9, h: 7 }, 0x2f6b9a));
+      break;
+    }
+    case 'schaukel': {
+      // Gestell von oben: zwei Pfosten-Paare, Querholm und zwei Sitzbretter mit Ketten.
+      const horizontal = r.w >= r.h;
+      const bar = horizontal ? { x: r.x, y: cy - 2, w: r.w, h: 4 } : { x: cx - 2, y: r.y, w: 4, h: r.h };
+      out.push(rectItem('prop', bar, 0x5b6064, { stroke: { color: 0x3c4247, width: 1 } }));
+      for (const f of [0.28, 0.72]) {
+        const seat = horizontal ? { x: r.x + r.w * f - 6, y: cy + 2, w: 12, h: 6 } : { x: cx + 2, y: r.y + r.h * f - 6, w: 6, h: 12 };
+        out.push(rectItem('prop', seat, 0xd94f5c, { stroke: { color: 0x7a2a33, width: 1 } }));
+      }
+      for (const f of [0, 1]) {
+        const foot = horizontal ? { x: r.x + (r.w - 6) * f, y: cy - 8, w: 6, h: 16 } : { x: cx - 8, y: r.y + (r.h - 6) * f, w: 16, h: 6 };
+        out.push(rectItem('prop', foot, 0x4b4f53));
+      }
+      break;
+    }
+    case 'rutsche': {
+      const horizontal = r.w >= r.h;
+      const chute = horizontal ? { x: r.x + r.w * 0.3, y: r.y + 3, w: r.w * 0.7 - 3, h: r.h - 6 } : { x: r.x + 3, y: r.y + r.h * 0.3, w: r.w - 6, h: r.h * 0.7 - 3 };
+      const deck = horizontal ? { x: r.x, y: r.y, w: r.w * 0.3, h: r.h } : { x: r.x, y: r.y, w: r.w, h: r.h * 0.3 };
+      out.push(rectItem('prop', chute, 0xc9cdd2, { stroke: { color: 0x7a8086, width: 1 } }));
+      out.push(rectItem('prop', deck, 0x2f6b9a, { stroke: { color: 0x1d3f5a, width: 1 } }));
+      out.push(rectItem('prop', inset(deck, 3), 0x5a93c4));
+      break;
+    }
+    case 'wippe': {
+      const horizontal = r.w >= r.h;
+      const plank = horizontal ? { x: r.x, y: cy - 4, w: r.w, h: 8 } : { x: cx - 4, y: r.y, w: 8, h: r.h };
+      out.push(rectItem('prop', plank, 0xe6a13a, { stroke: { color: 0x8a5a1f, width: 1 } }));
+      out.push(circleItem('prop', cx, cy, 6, 0x4b4f53));
+      break;
+    }
+    case 'klettergeruest': {
+      out.push(rectItem('prop', r, 0xd9c79c, { stroke: { color: 0x7a5a3a, width: 2 } }));
+      const n = Math.max(2, Math.floor(Math.min(r.w, r.h) / 12));
+      for (let i = 1; i < n; i++) {
+        out.push(rectItem('prop', { x: r.x + (r.w * i) / n - 1, y: r.y + 2, w: 2, h: r.h - 4 }, 0x7a5a3a));
+        out.push(rectItem('prop', { x: r.x + 2, y: r.y + (r.h * i) / n - 1, w: r.w - 4, h: 2 }, 0x7a5a3a));
+      }
+      out.push(circleItem('prop', cx, cy, Math.min(r.w, r.h) * 0.16, 0xd94f5c, { stroke: { color: 0x7a2a33, width: 1 } }));
+      break;
+    }
+    case 'zapfsaeule': {
+      // Tankinsel von oben: Betonsockel mit Anfahrschutz, zwei Zapfsäulen (Pult mit Display und Schlauch).
+      const horizontal = r.w >= r.h;
+      out.push(rectItem('prop', r, 0xb9b8b0, { stroke: { color: 0x7e7d75, width: 1 } }));
+      out.push(rectItem('prop', inset(r, 2), 0xcfcdc4));
+      for (const f of [0.3, 0.7]) {
+        const pump = horizontal ? { x: r.x + r.w * f - 6, y: cy - 7, w: 12, h: 14 } : { x: cx - 7, y: r.y + r.h * f - 6, w: 14, h: 12 };
+        out.push(rectItem('prop', pump, 0xc7352f, { stroke: { color: 0x7a1f1c, width: 1 } }));
+        out.push(rectItem('prop', inset(pump, 3), 0x2b3138));
+        out.push(rectItem('prop', { x: pump.x + 1, y: pump.y + 1, w: 3, h: 3 }, 0xf2e2a8));
+      }
+      for (const corner of [[r.x, r.y], [r.x + r.w - 3, r.y], [r.x, r.y + r.h - 3], [r.x + r.w - 3, r.y + r.h - 3]] as const) {
+        out.push(rectItem('prop', { x: corner[0], y: corner[1], w: 3, h: 3 }, 0xe6c93a));
+      }
+      break;
+    }
+    case 'tankdach': {
+      // Überdachung (Draufsicht): dunkle Dachhaut mit Rand und Streifen in Markenfarben, vier Stützen; halbdurchsichtig,
+      // damit Fahrzeuge und Zapfsäulen darunter erkennbar bleiben.
+      out.push(rectItem('prop', r, 0xdcdcd4, { alpha: 0.58, stroke: { color: 0x8a8f93, width: 2 } }));
+      out.push(rectItem('prop', { x: r.x, y: r.y, w: r.w, h: 6 }, 0xc7352f, { alpha: 0.8 }));
+      out.push(rectItem('prop', { x: r.x, y: r.y + r.h - 6, w: r.w, h: 6 }, 0xc7352f, { alpha: 0.8 }));
+      const bays = Math.max(2, Math.floor(r.w / 64));
+      for (let i = 1; i < bays; i++) out.push(rectItem('prop', { x: r.x + (r.w * i) / bays - 1, y: r.y + 6, w: 2, h: r.h - 12 }, 0x8a8f93, { alpha: 0.7 }));
+      for (const corner of [[r.x + 6, r.y + 10], [r.x + r.w - 14, r.y + 10], [r.x + 6, r.y + r.h - 18], [r.x + r.w - 14, r.y + r.h - 18]] as const) {
+        out.push(rectItem('prop', { x: corner[0], y: corner[1], w: 8, h: 8 }, 0x4b4f53, { stroke: { color: 0x2b2f34, width: 1 } }));
+      }
+      break;
+    }
     default: {
       const never: never = d.kind;
       void never;
@@ -439,12 +505,14 @@ export const PLACE_COLORS: Readonly<Record<PlaceKind, number>> = {
   lehrkraft: 0xddbb65,
   besonderer_ort: 0x8e5bc9,
   entdeckung: 0x5999c5,
+  missionsort: 0xe0792b,
 };
 
 export const PLACE_RADIUS: Readonly<Record<PlaceKind, number>> = {
   lehrkraft: 15,
   besonderer_ort: 14,
   entdeckung: 10,
+  missionsort: 13,
 };
 
 /** Ortsmarkierung: Lehrkräfte als Kreis mit Punkt, besondere Orte als Raute, Entdeckungen als kleinere Raute. */
@@ -456,6 +524,11 @@ export function placeItems(p: PlaceSpec): RenderItem[] {
     out.push(circleItem('marker', p.x, p.y, rad + 3, 0x1d232a, { alpha: 0.18 }));
     out.push(circleItem('marker', p.x, p.y, rad, color, { stroke: { color: 0x2b2f34, width: 3 } }));
     out.push(circleItem('marker', p.x, p.y, rad * 0.34, 0x2b2f34));
+  } else if (p.kind === 'missionsort') {
+    // Zugangsmarke: aufrechte Tür (Rechteck mit hellem Türblatt) statt Raute – Form unterscheidet vom besonderen Ort.
+    out.push(rectItem('marker', { x: p.x - rad - 3, y: p.y - rad - 5, w: 2 * rad + 6, h: 2 * rad + 10 }, 0x1d232a, { alpha: 0.18 }));
+    out.push(rectItem('marker', { x: p.x - rad, y: p.y - rad - 2, w: 2 * rad, h: 2 * rad + 4 }, color, { stroke: { color: 0xffffff, width: 2 } }));
+    out.push(rectItem('marker', { x: p.x - rad * 0.45, y: p.y - rad * 0.7, w: rad * 0.9, h: rad * 1.5 }, 0xffffff));
   } else {
     out.push(polyItem('marker', diamond(p.x, p.y, rad + 3), 0x1d232a, { alpha: 0.18 }));
     out.push(polyItem('marker', diamond(p.x, p.y, rad), color, { stroke: { color: 0xffffff, width: 2 } }));

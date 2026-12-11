@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameCore, type InputFrame } from '../../../src/game/core';
 import { loadWorld } from '../../../src/world/loadWorld';
-import diedorf from '../../../src/world/maps/diedorf-test.json';
+import diedorf from '../../../src/testing/fixtures/diedorf-test.json';
 import { buildWorldMap, type WorldMap } from '../../../src/world/worldMap';
 import { rng } from './helpers';
 
@@ -12,7 +12,7 @@ const DIEDORF_SHA256 = 'c9d75c34aa81c1d7a3f513ca0b241726385b2765022734e3dc853a6c
 
 describe('Diedorf-Testfixture (Regression Paket 1)', () => {
   it('die Kartendatei ist byteidentisch zum Stand vor Paket 1', () => {
-    const bytes = readFileSync(new URL('../../../src/world/maps/diedorf-test.json', import.meta.url));
+    const bytes = readFileSync(new URL('../../../src/testing/fixtures/diedorf-test.json', import.meta.url));
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(DIEDORF_SHA256);
   });
 

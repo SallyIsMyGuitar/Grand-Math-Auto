@@ -4,7 +4,7 @@ import { createVehicle, stepVehicle, vehicleOverlapsAny, CAR } from '../../../sr
 import { stepPlayer } from '../../../src/entities/player';
 import { GameCore, NO_INPUT } from '../../../src/game/core';
 import { kanaeleSpec } from '../../../src/testing/fixtures/kanaeleFixture';
-import diedorf from '../../../src/world/maps/diedorf-test.json';
+import diedorf from '../../../src/testing/fixtures/diedorf-test.json';
 import { compileWorldSpec } from '../../../src/world/spec/compile';
 import { deriveBarrier } from '../../../src/world/spec/derive';
 import type { WorldSpecV2 } from '../../../src/world/spec/types';

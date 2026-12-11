@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeZoom } from '../../src/game/camera';
 import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
-import diedorfTest from '../../src/world/maps/diedorf-test.json';
+import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import { CAR } from '../../src/entities/vehicle';
 import type { MapData, Rect } from '../../src/world/types';
 import { buildWorldMap } from '../../src/world/worldMap';

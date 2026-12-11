@@ -2,8 +2,8 @@ import type { PlaceSpec } from '../../spec/types';
 import type { MapKit } from './kit';
 
 /**
- * Orte Zahlenheims (Paket 3): acht reservierte Lehrkraftstandorte (Z08), fünf besondere Orte (N46, K-Q) und sieben
- * zusätzliche freiwillige Entdeckungsorte (Richtwert „etwa sieben“). Die Orte sind reine Ortsangaben mit Markierung;
+ * Orte Zahlenheims (Paket 3): acht reservierte Lehrkraftstandorte (Z08), fünf besondere Orte (N46, K-Q), der Laboreingang
+ * der Spezialmission „Das Geheimlabor“ (K-S) und sieben zusätzliche freiwillige Entdeckungsorte (Richtwert „etwa sieben“). Die Orte sind reine Ortsangaben mit Markierung;
  * Interaktionen, Missionsangebote und das Abenteuerbuch bleiben den späteren Paketen vorbehalten (K-C, K-S).
  * Alle Positionen liegen im Freien, außerhalb von Gebäuden und festen Flächen.
  */
@@ -27,8 +27,13 @@ export function addPlaces(k: MapKit): void {
     { id: 'ort-besonderer-unterirdisch', kind: 'besonderer_ort', name: 'Unterirdischer Raum', x: 4090, y: 3320, note: 'Versteckter Zugang am Südhang (Eiskeller)' },
     { id: 'ort-besonderer-labor', kind: 'besonderer_ort', name: 'Geheimes Forschungslabor', x: 4640, y: 3136, note: 'Laborgebäude in der Waldlichtung' },
 
+    // ── Schauplatz der Spezialmission „Das Geheimlabor“ (K-S): eigener Laboreingang im Freien hinter der Stadtbibliothek ────
+    // Getrennt vom besonderen Ort „Geheimes Forschungslabor“ in der Waldlichtung (räumliche Abgrenzung gleichartiger
+    // Schauplätze, N46/K-S); Herr Unbekannt steht davor im Bibliotheksgarten (Ausgangspunkt Stadtbibliothek).
+    { id: 'ort-mission-laboreingang', kind: 'missionsort', name: 'Laboreingang', ref: 'laboreingang-geheimlabor', x: 1992, y: 744, note: 'Spezialmission „Das Geheimlabor“, hinter der Stadtbibliothek (Bibliotheksgarten)' },
+
     // ── Sieben zusätzliche freiwillige Entdeckungsorte (Richtwert; ohne Bedeutung für das Meisterabzeichen) ───
-    { id: 'ort-entdeckung-marktbrunnen', kind: 'entdeckung', name: 'Marktbrunnen', x: 2720, y: 1936, note: 'Altstadt, Marktplatz' },
+    { id: 'ort-entdeckung-marktbrunnen', kind: 'entdeckung', name: 'Marktbrunnen', x: 2720, y: 1986, note: 'Altstadt, Marktplatz, am Südrand des Brunnens' },
     { id: 'ort-entdeckung-kirchturmuhr', kind: 'entdeckung', name: 'Kirchturmuhr', x: 2048, y: 2000, note: 'Altstadt, Kirchplatz' },
     { id: 'ort-entdeckung-stadtpark', kind: 'entdeckung', name: 'Stadtparkteich', x: 1700, y: 3100, note: 'Freizeit- und Sportbereich, Stadtpark' },
     { id: 'ort-entdeckung-sprungturm', kind: 'entdeckung', name: 'Sprungturm im Freibad', x: 700, y: 3180, note: 'Freizeit- und Sportbereich, Freibad' },

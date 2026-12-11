@@ -17,6 +17,7 @@ import {
   ROAD_CLASS_WIDTH,
   TERRAIN_KINDS,
   WORLD_SPEC_SCHEMA_VERSION,
+  PLAYER_START_CLEARANCE,
   BUILDING_FEATURES,
   DECORATION_KINDS,
   PLACE_KINDS,
@@ -29,6 +30,14 @@ export const TURN_AREA_MIN = 96;
 export const TURN_AREA_REGULAR = 128;
 /** Zielbereich der Fußgängerlücke zwischen Pollern (≈ 32 px); außerhalb nur ein Hinweis. */
 const GAP_NOTE_RANGE = [28, 36] as const;
+/** Obergrenzen gegen unsinnige Kartengrößen (Schutz vor Speicher- und Laufzeitexplosion bei fehlerhaften Rohdaten). */
+export const MAX_WORLD_SIZE = 20_000;
+/** Erlaubte Felder auf oberster Ebene; unbekannte Felder (meist Tippfehler wie "decoration") sind ein Fehler (ZH-R06). */
+export const SPEC_TOP_LEVEL_KEYS: readonly string[] = [
+  'schemaVersion', 'id', 'displayName', 'placeholder', 'width', 'height', 'grid', 'borderThickness', 'playerStart', 'sidewalkWidth',
+  'exceptions', 'areas', 'terrain', 'roads', 'plazas', 'barriers', 'lots', 'buildings', 'decorations', 'places', 'props', 'parking',
+  'vehicles', 'turnAreas', 'providers',
+];
 
 export interface SpecAnalysis {
   errors: string[];
@@ -62,6 +71,9 @@ const needId = (o: Rec, label: string, errors: string[]): void => {
 export function validateSpecShape(raw: unknown): string[] {
   const errors: string[] = [];
   if (!isRec(raw)) return ['Kartenspezifikation muss ein Objekt sein'];
+  for (const key of Object.keys(raw)) {
+    if (!SPEC_TOP_LEVEL_KEYS.includes(key)) errors.push(`unbekanntes Feld "${key}" (erlaubt: ${SPEC_TOP_LEVEL_KEYS.join(', ')})`);
+  }
   if (raw['schemaVersion'] !== WORLD_SPEC_SCHEMA_VERSION) {
     errors.push(`"schemaVersion" muss ${WORLD_SPEC_SCHEMA_VERSION} sein (ist ${JSON.stringify(raw['schemaVersion'])})`);
   }
@@ -72,6 +84,11 @@ export function validateSpecShape(raw: unknown): string[] {
     const v = raw[key];
     if (!isNum(v)) errors.push(`Pflichtfeld "${key}" fehlt oder ist keine endliche Zahl`);
     else if (v <= 0) errors.push(`"${key}" muss größer als 0 sein (ist ${v})`);
+    else if ((key === 'width' || key === 'height') && v > MAX_WORLD_SIZE) errors.push(`"${key}" darf höchstens ${MAX_WORLD_SIZE} px betragen (ist ${v})`);
+  }
+  if (isNum(raw['grid']) && raw['grid'] > 0 && !Number.isInteger(raw['grid'])) errors.push(`"grid" muss eine ganze Zahl sein (ist ${raw['grid']})`);
+  if (isNum(raw['borderThickness']) && isNum(raw['width']) && isNum(raw['height']) && raw['borderThickness'] > 0 && raw['borderThickness'] * 2 >= Math.min(raw['width'], raw['height'])) {
+    errors.push('"borderThickness" ist zu groß: der Kartenrand würde die ganze Karte füllen');
   }
   if (raw['sidewalkWidth'] !== undefined && (!isNum(raw['sidewalkWidth']) || raw['sidewalkWidth'] <= 0)) {
     errors.push('"sidewalkWidth" muss eine Zahl größer als 0 sein');
@@ -162,6 +179,14 @@ export function validateSpecShape(raw: unknown): string[] {
     if (!DECORATION_KINDS.includes(d['kind'] as never)) errors.push(`${label}: "kind" muss ${DECORATION_KINDS.join('/')} sein`);
     rectOf(d['rect'], `${label}.rect`, errors);
     if (d['channel'] !== undefined && !COLLISION_CHANNELS.includes(d['channel'] as never)) errors.push(`${label}: "channel" muss ${COLLISION_CHANNELS.join('/')} sein`);
+    if (d['collider'] !== undefined) {
+      if (checkRect(d['collider'], `${label}.collider`, errors) && checkRect(d['rect'], `${label}.rect`, [])) {
+        const c = d['collider'] as Rect;
+        const r = d['rect'] as Rect;
+        if (c.x < r.x || c.y < r.y || c.x + c.w > r.x + r.w || c.y + c.h > r.y + r.h) errors.push(`${label}: "collider" muss vollständig in "rect" liegen`);
+      }
+      if (d['channel'] === undefined || d['channel'] === 'keiner') errors.push(`${label}: "collider" ohne Kollisionskanal ist wirkungslos ("channel" setzen)`);
+    }
     if (d['variant'] !== undefined && (!isNum(d['variant']) || !Number.isInteger(d['variant']) || d['variant'] < 0 || d['variant'] > 5)) errors.push(`${label}: "variant" muss eine ganze Zahl von 0 bis 5 sein`);
   });
   list(raw, 'places', errors, (pl, label) => {
@@ -332,24 +357,62 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
     }
   }
 
-  // Ausstattung (Paket 3): innerhalb der Karte, nicht auf Fahrbahnen, Gehwegen, Wendeflächen oder Gebäuden
+  // Ausstattung (Paket 3): innerhalb der Karte, nicht auf Fahrbahnen, Wendeflächen, Gebäuden, festen Flächen, Hindernissen
+  // oder Pollern und außerhalb des Freihaltebereichs um den Spielerstart.
   const buildings = spec.buildings ?? [];
+  const solidTerrain = (spec.terrain ?? []).filter((t) => t.solid);
   // Gehwege sind ausdrücklich zulässig (Laternen, Bänke, Fahrradständer stehen dort); verboten sind nur Fahrbahnen,
   // Wendeflächen und Gebäude.
   const trafficSurfaces: { id: string; rect: Rect }[] = [
     ...g.roads.map((r) => ({ id: r.spec.id, rect: r.rect })),
     ...(spec.turnAreas ?? []).map((t) => ({ id: t.id, rect: t.rect })),
   ];
+  const barrierParts: { id: string; rect: Rect }[] = g.barriers.flatMap((b) => [{ id: b.id, rect: b.line }, ...b.posts.map((rect) => ({ id: b.id, rect }))]);
+  const sx = spec.playerStart.x;
+  const sy = spec.playerStart.y;
   for (const d of spec.decorations ?? []) {
     checkInside(d.id, d.rect);
     for (const t of trafficSurfaces) if (overlaps(d.rect, t.rect)) errors.push(`Ausstattung ${d.id} überlappt ${t.id}`);
     for (const b of buildings) if (overlaps(d.rect, b.rect)) errors.push(`Ausstattung ${d.id} überlappt Gebäude ${b.id}`);
+    for (const t of solidTerrain) if (overlaps(d.rect, t.rect)) errors.push(`Ausstattung ${d.id} liegt auf der festen Fläche ${t.id}`);
+    for (const p of spec.props ?? []) if (overlaps(d.rect, p.rect)) errors.push(`Ausstattung ${d.id} überlappt das Objekt ${p.id}`);
+    for (const b of barrierParts) if (overlaps(d.rect, b.rect)) errors.push(`Ausstattung ${d.id} überlappt die Poller-Linie ${b.id}`);
+    const dx = Math.max(d.rect.x - sx, 0, sx - (d.rect.x + d.rect.w));
+    const dy = Math.max(d.rect.y - sy, 0, sy - (d.rect.y + d.rect.h));
+    if (Math.hypot(dx, dy) < PLAYER_START_CLEARANCE) errors.push(`Ausstattung ${d.id} liegt im Freihaltebereich (${PLAYER_START_CLEARANCE} px) um den Spielerstart`);
   }
 
-  // Orte (Paket 3): innerhalb der Karte, nicht in Gebäuden oder festen Flächen
-  const solidTerrain = (spec.terrain ?? []).filter((t) => t.solid);
+  // Feste Flächen (Wasser, Wald, Gleiskörper …) tragen keine Verkehrs-, Bau- oder Platzflächen.
+  for (const t of solidTerrain) {
+    for (const r of g.roads) if (overlaps(r.rect, t.rect)) errors.push(`Straße ${r.spec.id} überlappt die feste Fläche ${t.id}`);
+    for (const p of spec.plazas ?? []) if (overlaps(p.rect, t.rect)) errors.push(`Platz ${p.id} überlappt die feste Fläche ${t.id}`);
+    for (const l of spec.lots ?? []) if (overlaps(l.rect, t.rect)) errors.push(`Grundstück ${l.id} überlappt die feste Fläche ${t.id}`);
+    for (const b of buildings) if (overlaps(b.rect, t.rect)) errors.push(`Gebäude ${b.id} überlappt die feste Fläche ${t.id}`);
+    for (const w of spec.turnAreas ?? []) if (overlaps(w.rect, t.rect)) errors.push(`Wendefläche ${w.id} überlappt die feste Fläche ${t.id}`);
+  }
+
+  // Parkplätze: Pose innerhalb der Karte und im Fahrzeugkanal frei (nicht nur dort, wo ein Fahrzeug steht).
+  for (const p of spec.parking ?? []) {
+    if (!insidePoint(p.x, p.y) || vehicleOverlapsAny(p.x, p.y, p.heading, vehicle)) errors.push(`Parkplatz ${p.id} liegt außerhalb der Karte oder in einem Kollisionsobjekt (Fahrzeugkanal)`);
+  }
+
+  // Wasserflächen sind physisch begrenzt (Kanal „beide“); ein Freibad-Platz braucht ein Becken, das ganz in ihm liegt.
+  for (const w of (spec.props ?? []).filter((q) => q.kind === 'water')) {
+    if ((w.channel ?? 'beide') !== 'beide') errors.push(`Wasserfläche ${w.id} muss den Kanal "beide" tragen (sonst begehbar und befahrbar)`);
+  }
+  for (const p of plazaList.filter((q) => q.surface === 'bad')) {
+    const pools = (spec.props ?? []).filter((q) => q.kind === 'water' && q.rect.x >= p.rect.x && q.rect.y >= p.rect.y && q.rect.x + q.rect.w <= p.rect.x + p.rect.w && q.rect.y + q.rect.h <= p.rect.y + p.rect.h);
+    if (pools.length === 0) errors.push(`Platz ${p.id} (Bad): kein Becken (Objekt "water") vollständig im Platz; die sichtbare Wasserfläche muss physisch begrenzt sein`);
+  }
+
+  // Orte (Paket 3): innerhalb der Karte, nicht in Gebäuden, festen Flächen oder anderen Kollisionsobjekten
   const containsPoint = (r: Rect, x: number, y: number): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+  const seenRefs = new Set<string>();
   for (const p of spec.places ?? []) {
+    if (p.ref !== undefined) {
+      if (seenRefs.has(p.ref)) errors.push(`Ort ${p.id}: Referenz "${p.ref}" ist doppelt vergeben`);
+      seenRefs.add(p.ref);
+    }
     if (!insidePoint(p.x, p.y)) {
       errors.push(`Ort ${p.id} liegt außerhalb der Karte (${p.x},${p.y})`);
       continue;
@@ -358,6 +421,7 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
     if (house) errors.push(`Ort ${p.id} liegt im Gebäude ${house.id}`);
     const blocked = solidTerrain.find((t) => containsPoint(t.rect, p.x, p.y));
     if (blocked) errors.push(`Ort ${p.id} liegt in der festen Fläche ${blocked.id}`);
+    if (!house && !blocked && circleOverlapsAny(p.x, p.y, PLAYER.radius, player)) errors.push(`Ort ${p.id} steht in einem Kollisionsobjekt (Fußgängerkanal)`);
   }
 
   // Rasterhinweise (keine Fehler; dokumentierte Ausnahmen bleiben still)
@@ -375,9 +439,22 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
 
 /** Prüft und kompiliert eine WorldSpec v2. Wirft nicht; Fehler stehen im Ergebnis. */
 export function analyzeWorldSpec(raw: unknown): SpecAnalysis {
-  const shape = validateSpecShape(raw);
+  let shape: string[];
+  try {
+    shape = validateSpecShape(raw);
+  } catch (e) {
+    return { errors: [`Strukturprüfung abgebrochen: ${e instanceof Error ? e.message : String(e)}`], notes: [] };
+  }
   if (shape.length > 0) return { errors: shape, notes: [] };
-  const spec = raw as WorldSpecV2;
+  try {
+    return analyzeValidShape(raw as WorldSpecV2);
+  } catch (e) {
+    // Der Vertrag lautet „wirft nie“: unerwartete Fehler (z. B. aus abgeleiteter Geometrie) werden als Prüfergebnis gemeldet.
+    return { errors: [`Prüfung abgebrochen: ${e instanceof Error ? e.message : String(e)}`], notes: [] };
+  }
+}
+
+function analyzeValidShape(spec: WorldSpecV2): SpecAnalysis {
   const errors: string[] = [];
   const notes: string[] = [];
 

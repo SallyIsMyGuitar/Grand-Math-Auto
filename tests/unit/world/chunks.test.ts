@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { ChunkResidency, chunkBox, chunkGrid, chunkKey, chunksIntersecting, resolveChunkConfig, DEFAULT_CHUNK_CONFIG } from '../../../src/scenes/chunks/chunkMath';
 import { cssColor, paintChunk, type PaintContext } from '../../../src/scenes/chunks/chunkPainter';
+import { computeZoom } from '../../../src/game/camera';
 import { kanaeleSpec } from '../../../src/testing/fixtures/kanaeleFixture';
 import type { RenderModel } from '../../../src/world/renderModel';
 import { compileWorldSpec } from '../../../src/world/spec/compile';
+
+/** Sichtbereich wie `GameScene.chunkView`: Kameraausschnitt bei festem Zoom plus 64 px Sicherheitsrand. */
+function viewOf(viewport: { w: number; h: number }, cx: number, cy: number): { x: number; y: number; w: number; h: number } {
+  const zoom = computeZoom(viewport.h);
+  const w = viewport.w / zoom;
+  const h = viewport.h / zoom;
+  const m = 64;
+  return { x: cx - w / 2 - m, y: cy - h / 2 - m, w: w + 2 * m, h: h + 2 * m };
+}
 
 describe('Chunk-Mathematik', () => {
   it('Standardparameter sind Testwerte (1024 px, 12 Chunks) und validiert konfigurierbar', () => {
@@ -67,6 +77,22 @@ describe('Chunk-Verwaltung (Sichtbarkeit, Lazy, LRU, Obergrenze)', () => {
     expect(Math.max(...peaks)).toBe(3);
     expect([...res.resident].sort()).toEqual(['2:0', '3:0', '4:0']);
     expect(res.stats).toMatchObject({ totalBakes: 5, totalEvictions: 2, peakResident: 3, overLimitSteps: 0 });
+    // Bedarf: höchstens ein Chunk sichtbar (Sicht 600 × 400 liegt in einer Spalte), aber vor der Verdrängung waren vier vorgehalten.
+    expect(res.stats).toMatchObject({ peakVisible: 1, peakWanted: 1, peakBeforeEviction: 4 });
+  });
+
+  it('Spitzenbedarf ist nicht durch die Obergrenze gedeckelt: peakResident bleibt bei maxChunks, peakWanted zeigt den echten Bedarf (ZH-R10)', () => {
+    // 256-px-Chunks, Sicht 600 × 600 → mindestens 3 × 3 = 9 sichtbare Chunks bei Obergrenze 4
+    const { res } = run({ chunkSize: 256, maxChunks: 4, prefetch: 0 }, [{ x: 10, y: 10 }, { x: 300, y: 300 }], { w: 600, h: 600 });
+    const st = res.stats;
+    expect(st.peakWanted).toBeGreaterThanOrEqual(9);
+    expect(st.peakVisible).toBe(st.peakWanted); // ohne Vorabbereich sind benötigt und sichtbar dasselbe
+    expect(st.peakResident).toBe(st.peakWanted); // sichtbare Chunks werden nie verdrängt, die Obergrenze wird überschritten …
+    expect(st.peakResident).toBeGreaterThan(4);
+    expect(st.overLimitSteps).toBe(2); // … und das wird gezählt
+    // Mit Vorabbereich ist der Bedarf größer als die Sicht allein.
+    const withPrefetch = run({ chunkSize: 256, maxChunks: 64, prefetch: 300 }, [{ x: 1000, y: 1000 }], { w: 300, h: 300 }).res.stats;
+    expect(withPrefetch.peakWanted).toBeGreaterThan(withPrefetch.peakVisible);
   });
 
   it('kehrt eine verdrängte Region zurück, wird sie erneut gebacken (Cache statt Dauerspeicher)', () => {
@@ -192,5 +218,45 @@ describe('Chunk-Painter', () => {
       const inside = chunksIntersecting(item.bounds, m.width, m.height, 1024);
       expect(inside.length).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+describe('Tatsächlicher Spitzenbedarf des Chunk-Caches auf Zahlenheim (ZH-R10)', () => {
+  // Kamera über die ganze Karte (5120 × 3840) mit 32-px-Schritten; für jede Darstellungsgröße der größte gleichzeitige Bedarf.
+  const viewports: [string, { w: number; h: number }][] = [
+    ['iPad quer (1180 × 820)', { w: 1180, h: 820 }],
+    ['iPad hoch (820 × 1180)', { w: 820, h: 1180 }],
+    ['Desktop Full-HD (1920 × 1080)', { w: 1920, h: 1080 }],
+    ['Desktop WQHD (2560 × 1440)', { w: 2560, h: 1440 }],
+    ['Desktop 5K (5120 × 2880)', { w: 5120, h: 2880 }],
+    ['kleines Fenster (320 × 180, Zoom 0,5)', { w: 320, h: 180 }],
+  ];
+  const peaks = new Map<string, { visible: number; wanted: number }>();
+
+  for (const [label, vp] of viewports) {
+    it(`${label}: Spitzenbedarf liegt innerhalb der Obergrenze (12 Chunks)`, () => {
+      const res = new ChunkResidency(resolveChunkConfig(), 5120, 3840);
+      for (let y = -64; y <= 3840 + 64; y += 32) {
+        for (let x = -64; x <= 5120 + 64; x += 32) res.step(viewOf(vp, x, y), () => undefined, () => undefined);
+      }
+      const st = res.stats;
+      peaks.set(label, { visible: st.peakVisible, wanted: st.peakWanted });
+      expect(st.peakWanted, `${label}: benötigte Chunks`).toBeLessThanOrEqual(DEFAULT_CHUNK_CONFIG.maxChunks);
+      expect(st.peakVisible).toBeLessThanOrEqual(st.peakWanted);
+      expect(st.overLimitSteps).toBe(0);
+      // Der gedeckelte Höchststand ist nie größer als der Bedarf plus ein Rest nicht mehr benötigter Chunks; er ist kein Bedarfsmaß.
+      expect(st.peakBeforeEviction).toBeGreaterThanOrEqual(st.peakWanted);
+    });
+  }
+
+  it('Messwerte sind aussagekräftig: der größte Bedarf wächst mit der Darstellungsgröße und erreicht nicht die Obergrenze', () => {
+    const ipad = peaks.get('iPad quer (1180 × 820)');
+    const k5 = peaks.get('Desktop 5K (5120 × 2880)');
+    expect(ipad && k5).toBeTruthy();
+    // Beim iPad passen Sicht, Rand und Vorabbereich in höchstens 3 × 2 Chunks.
+    expect(ipad!.wanted).toBeLessThanOrEqual(6);
+    expect(k5!.wanted).toBeGreaterThanOrEqual(ipad!.wanted);
+    // Reserve zur Obergrenze: auch der größte betrachtete Bildschirm braucht weniger als 12 Chunks.
+    expect(k5!.wanted).toBeLessThan(DEFAULT_CHUNK_CONFIG.maxChunks);
   });
 });

@@ -33,6 +33,12 @@ const VIEWS = [
   ['paket3-16-aussichtshuegel', 3960, 2900],
   ['paket3-17-labor-waldlichtung', 4520, 3160],
   ['paket3-18-ortsrand-weiher', 3600, 2900],
+  // Korrekturen ZH-R01 bis ZH-R11
+  ['paket3-19-spielplatz', 1848, 1216],
+  ['paket3-20-tankstelle-vorfeld', 3840, 1912],
+  ['paket3-21-trainingsfeld', 750, 2640],
+  ['paket3-22-brueckenstrasse-wendeflaeche', 480, 1808],
+  ['paket3-23-laboreingang-bibliotheksgarten', 1992, 760],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.GMA_CHROMIUM_PATH, args: ['--no-sandbox'] });

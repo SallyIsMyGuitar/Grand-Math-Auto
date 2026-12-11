@@ -1,6 +1,6 @@
 // P2.3.3-A: Missionsangebot, Annahme und Seed-Vergabe (MissionController) mit realen Definitionen und Generatoren.
 import { describe, expect, it, vi } from 'vitest';
-import diedorfTest from '../../src/world/maps/diedorf-test.json';
+import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import {
   createMissionSeed,
   generateMissionTasks,

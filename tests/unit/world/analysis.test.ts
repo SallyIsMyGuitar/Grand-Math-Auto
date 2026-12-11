@@ -101,6 +101,17 @@ describe('Sackgasse und Wendefläche (Fahrzeugphysik ohne Rückwärtsgang)', () 
     expect(r.collisionSteps).toBeGreaterThan(50);
   });
 
+  it('Negativkontrolle Wende-Replay: Geradeausfahrt zu einem Ausgang vor dem Start gilt nur ohne Kursumkehr-Forderung als „Wende“', () => {
+    const open = deadEndMap(128);
+    // Ausgang 40 px VOR dem Start (x = 360, Fahrtrichtung West): kein Wenden nötig.
+    const lax = turnAroundReplay(open, start, { x: 80, y: 332 }, [{ x: 360, y: 332 }], { exitRadius: 20 });
+    expect(lax.clean).toBe(true);
+    expect(lax.maxHeadingChange).toBeLessThan(0.3);
+    const strict = turnAroundReplay(open, start, { x: 80, y: 332 }, [{ x: 360, y: 332 }], { exitRadius: 20, minHeadingChange: 2.6 });
+    expect(strict.clean).toBe(false);
+    expect(strict.scraped).toBe(false);
+  });
+
   it('Zustandsgraph (R = 28): Start in der Sackgasse ist ohne Wendefläche (0, 80) eine Falle, mit 96+ nicht', () => {
     const anchors = [{ x: 850, y: 300, heading: 0 }, { x: 850, y: 300, heading: Math.PI }];
     const trapped = (p: number, R: number): number => analyzeVehicleGraph(deadEndMap(p), [{ x: 400, y: 332, heading: Math.PI }], { turnRadius: R, anchors }).trappedStarts;

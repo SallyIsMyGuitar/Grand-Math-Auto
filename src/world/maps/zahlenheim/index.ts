@@ -9,6 +9,9 @@ import { addPlazas } from './plaetze';
 import { addRoads } from './strassen';
 import { addTraffic } from './verkehr';
 
+/** Spielerstart (verbindlich aus Runde A/B): auf dem Marktplatz, von Ausstattung freigehalten. */
+export const PLAYER_START = { x: 2720, y: 2040 } as const;
+
 export const ZAHLENHEIM_WIDTH = 5120;
 export const ZAHLENHEIM_HEIGHT = 3840;
 
@@ -20,6 +23,7 @@ export const ZAHLENHEIM_HEIGHT = 3840;
  */
 export function buildZahlenheimSpec(): WorldSpecV2 {
   const k = new MapKit();
+  k.playerStart = PLAYER_START;
   addTerrain(k);
   addRoads(k);
   addPlazas(k);
@@ -28,8 +32,9 @@ export function buildZahlenheimSpec(): WorldSpecV2 {
   // Paket 3: Bebauung, Ausstattung und Orte. Die Gebäude füllen ihre Grundstücke, damit die Kollisionsgeometrie der
   // Paket-2-Karte unverändert bleibt; Ausstattung und Orte sind rein darstellend.
   addBuildings(k);
-  addAusstattung(k, ZAHLENHEIM_WIDTH, ZAHLENHEIM_HEIGHT);
+  // Orte vor der Ausstattung: Ausstattung hält Ortspunkte, Spielerstart und Poller-Zugänge frei.
   addPlaces(k);
+  addAusstattung(k, ZAHLENHEIM_WIDTH, ZAHLENHEIM_HEIGHT);
   return k.toSpec({
     id: 'zahlenheim',
     displayName: 'Zahlenheim (Kartenprototyp)',
@@ -38,7 +43,7 @@ export function buildZahlenheimSpec(): WorldSpecV2 {
     height: ZAHLENHEIM_HEIGHT,
     grid: 16,
     borderThickness: 16,
-    playerStart: { x: 2720, y: 2040 },
+    playerStart: { ...PLAYER_START },
     sidewalkWidth: 16,
   });
 }

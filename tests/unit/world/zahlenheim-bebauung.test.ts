@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
-import { decorationCounts } from '../../../src/world/maps/zahlenheim/ausstattung';
+import { PLAYER } from '../../../src/config';
+import { CAR, vehicleOverlapsAny } from '../../../src/entities/vehicle';
+import { circleOverlapsAny } from '../../../src/world/collision';
+import { DECORATION_PHYSICS, decorationCounts } from '../../../src/world/maps/zahlenheim/ausstattung';
+import { PLAYER_START_CLEARANCE } from '../../../src/world/spec/types';
 import { analyzeWorldSpec, compileWorldSpec } from '../../../src/world/spec/compile';
 import { RENDER_LAYERS } from '../../../src/world/renderModel';
 import type { AreaKind, PlaceSpec } from '../../../src/world/spec/types';
@@ -38,14 +42,19 @@ describe('Zahlenheim: Bebauung (Paket 3)', () => {
     }
   });
 
-  it('Gebäude liegen vollständig in ihrem Grundstück und füllen es (Kollisionsgeometrie der Paket-2-Karte unverändert)', () => {
+  it('Gebäude liegen vollständig in ihrem Grundstück und füllen es (einzige Ausnahme: Tankstelle mit Vorfeld)', () => {
     const lotById = new Map(lots.map((l) => [l.id, l]));
+    const partial: string[] = [];
     for (const b of buildings) {
       const lot = lotById.get(b.lotId ?? '');
       expect(lot, b.id).toBeDefined();
       if (!lot) continue;
-      expect(b.rect, `${b.id}: Grundriss weicht vom Grundstück ab`).toEqual(lot.rect);
+      const within = b.rect.x >= lot.rect.x && b.rect.y >= lot.rect.y && b.rect.x + b.rect.w <= lot.rect.x + lot.rect.w && b.rect.y + b.rect.h <= lot.rect.y + lot.rect.h;
+      expect(within, `${b.id}: Grundriss liegt nicht im Grundstück`).toBe(true);
+      if (JSON.stringify(b.rect) !== JSON.stringify(lot.rect)) partial.push(b.id);
     }
+    // Die Tankstelle besteht aus Shop (Gebäude) und freiem Vorfeld mit Dach und Zapfsäulen (ZH-R11).
+    expect(partial.map((id) => buildings.find((b) => b.id === id)?.style?.module)).toEqual(['tankstelle']);
   });
 
   it('wiederverwendbare Gebäudemodule: mehrere Grundstücke teilen sich ein Modul, Landmarken haben eigene Module', () => {
@@ -151,7 +160,7 @@ describe('Zahlenheim: besondere Orte und Entdeckungsorte (N46, K-Q)', () => {
   });
 
   it('allen Orten ist eineindeutige Kennung, Name und Lage zugeordnet', () => {
-    expect(places).toHaveLength(20);
+    expect(places).toHaveLength(21);
     const ids = places.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const p of places) {
@@ -162,29 +171,118 @@ describe('Zahlenheim: besondere Orte und Entdeckungsorte (N46, K-Q)', () => {
   });
 });
 
+describe('Zahlenheim: Laboreingang der Spezialmission „Das Geheimlabor“ (ZH-R05)', () => {
+  const entrance = places.find((p) => p.id === 'ort-mission-laboreingang');
+  const lab = places.find((p) => p.id === 'ort-besonderer-labor');
+  const teacher = places.find((p) => p.ref === 'herr-unbekannt');
+  const library = lots.find((l) => l.id === 'lot-nw-bibliothek');
+
+  it('der Laboreingang ist ein eigener Ort der Art „missionsort“ mit eigener Referenz, getrennt vom besonderen Ort', () => {
+    expect(entrance?.kind).toBe('missionsort');
+    expect(entrance?.name).toBe('Laboreingang');
+    expect(entrance?.ref).toBe('laboreingang-geheimlabor');
+    expect(lab?.kind).toBe('besonderer_ort');
+    expect(byKind('besonderer_ort')).toHaveLength(5); // der Eingang zählt nicht für das Meisterabzeichen (N46/K-Q)
+    expect(new Set(places.map((p) => p.ref).filter(Boolean)).size).toBe(places.filter((p) => p.ref).length);
+  });
+
+  it('liegt im Freien hinter der Stadtbibliothek (Bibliotheksgarten, nördlich des Gebäudes), nahe Herr Unbekannt, weit vom Waldlabor', () => {
+    expect(entrance && library && teacher && lab).toBeTruthy();
+    if (!entrance || !library || !teacher || !lab) return;
+    const garden = (spec.plazas ?? []).find((p) => p.id.includes('bibliotheksgarten') || p.name === 'Bibliotheksgarten');
+    expect(garden, 'Bibliotheksgarten').toBeDefined();
+    if (garden) expect(inRect(garden.rect, entrance.x, entrance.y), 'im Garten').toBe(true);
+    expect(entrance.y, 'hinter (nördlich) der Bibliothek').toBeLessThan(library.rect.y);
+    expect(buildings.some((b) => inRect(b.rect, entrance.x, entrance.y)), 'nicht in einem Gebäude').toBe(false);
+    const d = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.hypot(a.x - b.x, a.y - b.y);
+    expect(d(entrance, teacher), 'eigener Standort, aber in Sichtweite von Herr Unbekannt').toBeGreaterThan(100);
+    expect(d(entrance, teacher)).toBeLessThan(400);
+    expect(d(entrance, lab), 'räumlich getrennt vom Forschungslabor in der Waldlichtung').toBeGreaterThan(2000);
+  });
+
+  it('ist zu Fuß erreichbar und trägt eine eigene Markierung (Tür) im Darstellungsmodell', () => {
+    const reach = pedestrianReach(map, spec.playerStart, buildPedestrianGrid(map, 8));
+    expect(pedestrianCanStandAt(reach, { x: entrance!.x, y: entrance!.y })).toBe(true);
+    const markers = (map.renderModel?.items ?? []).filter((i) => i.layer === 'marker' && i.kind === 'rect' && i.bounds.x < entrance!.x && i.bounds.x + i.bounds.w > entrance!.x && i.bounds.y < entrance!.y && i.bounds.y + i.bounds.h > entrance!.y);
+    expect(markers.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
 describe('Zahlenheim: Erreichbarkeit aller Orte, Ausstattung und Darstellung', () => {
   const grid = buildPedestrianGrid(map, 8);
   const reach = pedestrianReach(map, spec.playerStart, grid);
 
-  it('alle 20 Orte sind zu Fuß vom Marktplatz aus erreichbar', () => {
+  it('alle 21 Orte sind zu Fuß vom Marktplatz aus erreichbar', () => {
     const unreachable = places.filter((p) => !pedestrianCanStandAt(reach, { x: p.x, y: p.y })).map((p) => `${p.id} (${p.x},${p.y})`);
     expect(unreachable).toEqual([]);
   });
 
-  it('Ausstattung ist vollständig, rein darstellend und ohne Wirkung auf die Kollision', () => {
+  it('Ausstattung ist vollständig; massive Ausstattung blockiert über ihren Collider, Dekoration bleibt begehbar (ZH-R02)', () => {
     expect(decorations.length).toBeGreaterThan(200);
-    for (const d of decorations) expect(d.channel).toBe('keiner');
     const counts = decorationCounts(decorations);
-    for (const kind of ['baum', 'laterne', 'bank', 'marktstand', 'brunnen', 'sporttor', 'container', 'liege', 'fahrradstaender', 'hecke', 'blumenkuebel', 'strauch', 'palette']) {
+    for (const kind of ['baum', 'laterne', 'bank', 'marktstand', 'brunnen', 'sporttor', 'container', 'liege', 'fahrradstaender', 'hecke', 'blumenkuebel', 'strauch', 'palette', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach']) {
       expect(counts[kind] ?? 0, `Ausstattung ${kind}`).toBeGreaterThan(0);
     }
-    // Kein Ausstattungsobjekt liegt auf einer Fahrbahn oder Wendefläche (der Validator prüft es ebenfalls).
-    const roadRects = (spec.roads ?? []).map((r) => {
-      const w = r.width ?? 0;
-      return { r, w };
-    });
-    void roadRects;
+    expect(counts.marktstand).toBe(6);
+    for (const d of decorations) {
+      const physics = DECORATION_PHYSICS[d.kind];
+      expect(d.channel ?? 'keiner', `${d.id}: Kanal`).toBe(physics?.channel ?? 'keiner');
+      if (d.collider) {
+        expect(d.collider.x >= d.rect.x && d.collider.y >= d.rect.y && d.collider.x + d.collider.w <= d.rect.x + d.rect.w && d.collider.y + d.collider.h <= d.rect.y + d.rect.h, `${d.id}: Collider in Fläche`).toBe(true);
+      }
+    }
+    // Massive Ausstattung blockiert Spielfigur und Fahrzeug; durchgehbare Ausstattung (Dach, Tore, Liegen, Sandkasten) nicht.
+    const mid = (d: { rect: Rect }): { x: number; y: number } => ({ x: d.rect.x + d.rect.w / 2, y: d.rect.y + d.rect.h / 2 });
+    for (const kind of ['marktstand', 'brunnen', 'bank', 'schaukel', 'rutsche', 'klettergeruest', 'zapfsaeule', 'container', 'baum'] as const) {
+      const d = decorations.find((x) => x.kind === kind);
+      expect(d, kind).toBeDefined();
+      if (!d) continue;
+      const m = mid(d);
+      expect(circleOverlapsAny(m.x, m.y, PLAYER.radius, map.playerColliders), `${kind}: Spielfigur`).toBe(true);
+      expect(vehicleOverlapsAny(m.x, m.y, 0, map.vehicleColliders, CAR), `${kind}: Fahrzeug`).toBe(true);
+    }
+    for (const kind of ['tankdach', 'sandkasten', 'liege', 'sporttor', 'fahrradstaender'] as const) {
+      const d = decorations.find((x) => x.kind === kind);
+      expect(d, kind).toBeDefined();
+      if (!d) continue;
+      const m = mid(d);
+      expect(circleOverlapsAny(m.x, m.y, PLAYER.radius, map.playerColliders), `${kind}: Spielfigur`).toBe(false);
+    }
     expect(analysis.errors).toEqual([]);
+  });
+
+  it('Spielerstart bleibt frei: kein Collider im Freihaltebereich, Start auf dem Marktplatz (ZH-R02)', () => {
+    const s = spec.playerStart;
+    const clear = PLAYER_START_CLEARANCE;
+    expect(circleOverlapsAny(s.x, s.y, clear, map.playerColliders), 'Collider im Freihaltebereich').toBe(false);
+    expect(circleOverlapsAny(s.x, s.y, clear, map.vehicleColliders), 'Fahrzeugcollider im Freihaltebereich').toBe(false);
+    for (const d of decorations) {
+      const r = d.collider ?? d.rect;
+      const cx = Math.max(r.x, Math.min(s.x, r.x + r.w));
+      const cy = Math.max(r.y, Math.min(s.y, r.y + r.h));
+      if ((d.channel ?? 'keiner') !== 'keiner') expect(Math.hypot(cx - s.x, cy - s.y), `${d.id} am Spielerstart`).toBeGreaterThanOrEqual(clear);
+    }
+  });
+
+  it('Spielplatz und Tankstelle sind vollständig ausgestattet (ZH-R11)', () => {
+    const plaza = (spec.plazas ?? []).find((p) => p.id.includes('spielplatz'));
+    expect(plaza, 'Spielplatz-Platz').toBeDefined();
+    if (plaza) {
+      const inP = (d: { rect: Rect }): boolean => d.rect.x >= plaza.rect.x && d.rect.y >= plaza.rect.y && d.rect.x + d.rect.w <= plaza.rect.x + plaza.rect.w && d.rect.y + d.rect.h <= plaza.rect.y + plaza.rect.h;
+      const kinds = new Set(decorations.filter(inP).map((d) => d.kind));
+      for (const k of ['schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'bank']) expect(kinds, `Spielplatz: ${k}`).toContain(k);
+    }
+    const lot = lots.find((l) => l.id === 'lot-ne-tankstelle');
+    expect(lot).toBeDefined();
+    if (lot) {
+      const inL = (d: { rect: Rect }): boolean => d.rect.x >= lot.rect.x && d.rect.y >= lot.rect.y && d.rect.x + d.rect.w <= lot.rect.x + lot.rect.w && d.rect.y + d.rect.h <= lot.rect.y + lot.rect.h;
+      const kinds = decorations.filter(inL).map((d) => d.kind);
+      expect(kinds.filter((k) => k === 'zapfsaeule').length).toBeGreaterThanOrEqual(2);
+      expect(kinds).toContain('tankdach');
+      // Das Vorfeld ist asphaltiert (Gelände) und befahrbar bis zum Dach.
+      const pad = (spec.terrain ?? []).find((t) => t.id === 'gelaende-pad-tankstelle');
+      expect(pad?.kind).toBe('asphalt');
+    }
   });
 
   it('Markierungen und Beschriftungen erscheinen im Darstellungsmodell (Schichten detail/marker)', () => {
@@ -205,11 +303,47 @@ describe('Zahlenheim: Erreichbarkeit aller Orte, Ausstattung und Darstellung', (
     }
   });
 
-  it('Spielfeld- und Freibadmarkierungen sind abgeleitet (Sportplatz, Trainingsfeld, Freibad)', () => {
-    const model = map.renderModel;
-    const markings = model?.items.filter((i) => i.layer === 'marking') ?? [];
-    expect(markings.length).toBeGreaterThan(50);
-    const detail = model?.items.filter((i) => i.layer === 'detail') ?? [];
-    expect(detail.some((i) => i.fill === 0x4f92c8), 'Freibadbecken').toBe(true);
+  it('Spielfeldmarkierungen liegen NACH der Rasenfläche und sind sichtbar; auch das Trainingsfeld ist markiert (ZH-R04)', () => {
+    const items = map.renderModel?.items ?? [];
+    expect(items.length).toBeGreaterThan(0);
+    for (const id of ['fussballplatz', 'bolzplatz']) {
+      const plaza = (spec.plazas ?? []).find((p) => p.id.includes(id));
+      expect(plaza, id).toBeDefined();
+      if (!plaza) continue;
+      const fillIdx = items.findIndex((i) => i.layer === 'plaza' && JSON.stringify(i.bounds) === JSON.stringify(plaza.rect));
+      expect(fillIdx, `${id}: Rasenfläche`).toBeGreaterThanOrEqual(0);
+      const lines = items.map((it, idx) => ({ it, idx })).filter(({ it }) => it.layer === 'plaza' && it.fill === 0xeef3ee && it.bounds.x >= plaza.rect.x && it.bounds.y >= plaza.rect.y && it.bounds.x + it.bounds.w <= plaza.rect.x + plaza.rect.w && it.bounds.y + it.bounds.h <= plaza.rect.y + plaza.rect.h);
+      expect(lines.length, `${id}: Markierungselemente`).toBeGreaterThanOrEqual(3);
+      for (const { idx } of lines) expect(idx, `${id}: Markierung vor dem Rasen`).toBeGreaterThan(fillIdx);
+    }
+    // Strafräume nur auf dem großen Spielfeld.
+    const big = (spec.plazas ?? []).find((p) => p.id.includes('fussballplatz'));
+    const small = (spec.plazas ?? []).find((p) => p.id.includes('bolzplatz'));
+    const count = (r: Rect): number => items.filter((i) => i.layer === 'plaza' && i.fill === 0xeef3ee && i.bounds.x >= r.x && i.bounds.x + i.bounds.w <= r.x + r.w && i.bounds.y >= r.y && i.bounds.y + i.bounds.h <= r.y + r.h).length;
+    expect(count(big!.rect)).toBeGreaterThan(count(small!.rect));
+  });
+
+  it('Freibadbecken ist ein physisches Wasserobjekt: blockiert Fußgänger und Fahrzeug, Rand bleibt begehbar (ZH-R03)', () => {
+    const pool = (spec.props ?? []).find((p) => p.id === 'freibad-becken');
+    expect(pool?.kind).toBe('water');
+    expect(pool?.channel).toBe('beide');
+    if (!pool) return;
+    const cx = pool.rect.x + pool.rect.w / 2;
+    const cy = pool.rect.y + pool.rect.h / 2;
+    expect(circleOverlapsAny(cx, cy, PLAYER.radius, map.playerColliders), 'Spielfigur im Becken').toBe(true);
+    expect(vehicleOverlapsAny(cx, cy, 0, map.vehicleColliders, CAR), 'Fahrzeug im Becken').toBe(true);
+    // Beckenrand (8 px Umrandung der Darstellung) und Beckenumgang sind begehbar.
+    const walkY = pool.rect.y + pool.rect.h + PLAYER.radius + 4;
+    expect(pedestrianCanStandAt(reach, { x: cx, y: walkY }), 'Beckenumgang').toBe(true);
+    const model = map.renderModel?.items ?? [];
+    const rim = model.findIndex((i) => i.layer === 'detail' && i.fill === 0xe8e4d8);
+    expect(rim, 'Beckenrand').toBeGreaterThanOrEqual(0);
+    const water = model.filter((i) => i.layer === 'prop' && i.pattern?.kind === 'wasser' && JSON.stringify(i.bounds) === JSON.stringify(pool.rect));
+    expect(water.length, 'Wasserfläche').toBe(1);
+    // Alle Dekorationen im Bad (Liegen, Sprungturm) bleiben erreichbar.
+    for (const d of decorations.filter((x) => x.kind === 'liege')) {
+      const m = { x: d.rect.x + d.rect.w / 2, y: d.rect.y + d.rect.h / 2 };
+      expect(pedestrianCanStandAt(reach, m), d.id).toBe(true);
+    }
   });
 });
