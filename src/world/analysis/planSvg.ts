@@ -24,7 +24,7 @@ function itemSvg(it: RenderItem): string {
     const fill = it.noFill ? 'none' : hex(it.fill);
     return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${fill}"${op}${stroke}/>`;
   }
-  if (it.kind === 'circle') return `<circle cx="${b.x + b.w / 2}" cy="${b.y + b.h / 2}" r="${b.w / 2}" fill="${hex(it.fill)}"${stroke}/>`;
+  if (it.kind === 'circle') return `<circle cx="${b.x + b.w / 2}" cy="${b.y + b.h / 2}" r="${b.w / 2}" fill="${it.noFill ? 'none' : hex(it.fill)}"${op}${stroke}/>`;
   if (it.kind === 'poly' && it.points) {
     const pts = it.points.map((p) => `${p.x},${p.y}`).join(' ');
     return `<polygon points="${pts}" fill="${it.noFill ? 'none' : hex(it.fill)}"${stroke}/>`;

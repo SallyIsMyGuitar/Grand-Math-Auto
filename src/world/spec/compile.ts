@@ -218,7 +218,12 @@ export function validateSpecShape(raw: unknown): string[] {
     rectOf(t['rect'], `${label}.rect`, errors);
     if (t['size'] !== undefined && t['size'] !== 'regular' && t['size'] !== 'minimal') errors.push(`${label}: "size" muss regular/minimal sein`);
   });
-  if (raw['providers'] !== undefined && !Array.isArray(raw['providers'])) errors.push('"providers" muss eine Liste sein');
+  // Anbieter: jedes Element muss ein Objekt mit den Pflichtfeldern sein (sonst scheitert erst die spätere Ableitung, ZH-R06).
+  list(raw, 'providers', errors, (p, label) => {
+    needId(p, label, errors);
+    if (!isStr(p['displayName'])) errors.push(`${label}: "displayName" fehlt`);
+    if (!isNum(p['x']) || !isNum(p['y'])) errors.push(`${label}: x und y müssen endliche Zahlen sein`);
+  });
   return errors;
 }
 
@@ -306,6 +311,14 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
   ];
   for (const b of spec.buildings ?? []) {
     for (const s of surfaces) if (overlaps(b.rect, s.rect)) errors.push(`Gebäude ${b.id} überlappt ${s.id}`);
+  }
+
+  // Gebäude überlappen einander nicht (auch nicht bei verschiedenen IDs und identischem Grundriss); Angrenzen ist zulässig.
+  const houses = spec.buildings ?? [];
+  for (let i = 0; i < houses.length; i++) {
+    for (let j = i + 1; j < houses.length; j++) {
+      if (overlaps(houses[i]!.rect, houses[j]!.rect)) errors.push(`Gebäude ${houses[i]!.id} und ${houses[j]!.id} überlappen`);
+    }
   }
 
   // Plätze liegen weder auf Fahrbahnen/Gehwegen noch aufeinander noch auf Wendeflächen

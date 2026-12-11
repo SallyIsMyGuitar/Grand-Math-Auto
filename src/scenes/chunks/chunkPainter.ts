@@ -57,7 +57,7 @@ function paintItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
   } else if (item.kind === 'circle') {
     ctx.beginPath();
     ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, Math.PI * 2);
-    ctx.fill();
+    if (!item.noFill) ctx.fill();
     if (item.stroke) {
       ctx.strokeStyle = cssColor(item.stroke.color);
       ctx.lineWidth = item.stroke.width;

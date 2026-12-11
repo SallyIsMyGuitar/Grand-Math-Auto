@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { PLAYER } from '../../../src/config';
 import { createPlayer, stepPlayer } from '../../../src/entities/player';
 import { CAR, collisionCircleOffsets, createVehicle, stepVehicle } from '../../../src/entities/vehicle';
+import { paintChunk, type PaintContext } from '../../../src/scenes/chunks/chunkPainter';
+import { planSvg } from '../../../src/world/analysis/planSvg';
 import { buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { followPath } from '../../../src/world/analysis/replay';
 import { planEscape } from '../../../src/world/analysis/vehicleGraph';
@@ -213,5 +215,55 @@ describe('Orte, Fahrzeugspawns, Tore (Abnahmenachweise)', () => {
         expect(reached, `${b.id} Richtung ${sign}: Fahrzeug überquert die Sperrlinie`).toBeLessThan(60);
       }
     }
+  });
+});
+
+describe('Fußballplatz-Markierungen: Mittelkreis als ungefüllte Kontur (ZH-R04)', () => {
+  const field = (spec.plazas ?? []).find((p) => p.id === 'fussballplatz')!;
+  const cx = field.rect.x + field.rect.w / 2;
+  const cy = field.rect.y + field.rect.h / 2;
+  const radius = Math.min(44, field.rect.h * 0.18);
+  const isCenterCircle = (b: Rect): boolean => Math.abs(b.x + b.w / 2 - cx) < 0.01 && Math.abs(b.y + b.h / 2 - cy) < 0.01 && Math.abs(b.w / 2 - radius) < 0.01;
+
+  it('das Darstellungsmodell enthält den Mittelkreis als Kreis ohne Füllung, mit Kontur', () => {
+    const items = map.renderModel!.items.filter((i) => i.kind === 'circle' && isCenterCircle(i.bounds));
+    expect(items).toHaveLength(1);
+    expect(items[0]!.noFill).toBe(true);
+    expect(items[0]!.stroke?.width).toBeGreaterThan(0);
+  });
+
+  it('Spielansicht (Chunk-Painter): Kreisbahn wird nur mit stroke() gezeichnet, nie mit fill()', () => {
+    const calls: string[] = [];
+    let current = '';
+    const base = {
+      fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1,
+      fillRect: () => calls.push('fillRect'), strokeRect: () => calls.push('strokeRect'),
+      beginPath: () => { calls.push('beginPath'); current = ''; },
+      arc: (x: number, y: number, r: number) => { current = `${x},${y},${r}`; calls.push(`arc:${current}`); },
+      fill: () => calls.push(`fill:${current}`), stroke: () => calls.push(`stroke:${current}`),
+      save: () => undefined, restore: () => undefined, translate: () => undefined,
+    } satisfies PaintContext;
+    // Chunk mit dem Mittelkreis (Ursprung des Chunks auf (0,0); Mittelpunkt relativ zur Chunkkante 1024)
+    const box = { x: 0, y: 2048, w: 1026, h: 1026 }; // Chunk (0, 2) enthält den Mittelkreis bei (752, 2128)
+    const n = paintChunk(base, map.renderModel!, box);
+    expect(n).toBeGreaterThan(0);
+    const key = `${cx},${cy},${radius}`; // der Painter verschiebt per translate(); die Bogenkoordinaten bleiben Weltkoordinaten
+    expect(calls, 'Kreisbahn gezeichnet').toContain(`arc:${key}`);
+    expect(calls, 'Kontur').toContain(`stroke:${key}`);
+    expect(calls, 'keine Füllung des Mittelkreises').not.toContain(`fill:${key}`);
+    // Gegenprobe: der Mittelpunkt (Radius 3) wird dagegen gefüllt
+    expect(calls).toContain(`fill:${cx},${cy},3`);
+  });
+
+  it('Plan-Export: Mittelkreis ist ein <circle fill="none"> mit Kontur, der Mittelpunkt gefüllt – wie in der Spielansicht', () => {
+    const svg = planSvg(map, { view: { x: cx - 100, y: cy - 100, w: 200, h: 200 }, scale: 2 });
+    const circles = svg.match(/<circle [^>]*\/>/g) ?? [];
+    const ring = circles.find((c) => c.includes(`cx="${cx}"`) && c.includes(`cy="${cy}"`) && c.includes(`r="${radius}"`));
+    expect(ring, 'Mittelkreis im Plan').toBeDefined();
+    expect(ring).toContain('fill="none"');
+    expect(ring).toContain('stroke="#eef3ee"');
+    const dot = circles.find((c) => c.includes(`cx="${cx}"`) && c.includes(`cy="${cy}"`) && c.includes('r="3"'));
+    expect(dot).toBeDefined();
+    expect(dot).not.toContain('fill="none"');
   });
 });
