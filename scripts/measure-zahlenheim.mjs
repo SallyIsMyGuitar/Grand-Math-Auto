@@ -59,7 +59,7 @@ for (const r of rows) {
     schritt: r.label, renderer: r.renderer, rssMB: r.rssMB, jsHeapMB: r.heap === null ? null : Math.round(r.heap / 1048576),
     texturen: r.textures,
     chunksResident: c?.resident, berechneterTexturspeicherMB: c ? Math.round((c.computedBytes / 1048576) * 10) / 10 : null,
-    bakes: c?.totalBakes, spitzeResident: c?.peakResident, spitzeBedarf: c?.peakWanted, spitzeSichtbar: c?.peakVisible, spitzeVorVerdraengung: c?.peakBeforeEviction, evictions: c?.totalEvictions, bakeLetzteMs: c ? Math.round(c.lastBakeMs * 10) / 10 : null, bakeMaxMs: c ? Math.round(c.maxBakeMs * 10) / 10 : null, bakeSummeMs: c ? Math.round(c.totalBakeMs) : null,
+    bakes: c?.totalBakes, spitzeResident: c?.peakResident, spitzeBedarf: c?.peakWanted, spitzeSichtbar: c?.peakVisible, spitzeVorVerdraengung: c?.peakBeforeEviction, spitzeLebendeTexturen: c?.peakLiveTextures, spitzeTexturspeicherMB: c ? Math.round(((c.peakLiveTextures * c.computedBytes) / Math.max(1, c.resident) / 1048576) * 10) / 10 : null, evictions: c?.totalEvictions, bakeLetzteMs: c ? Math.round(c.lastBakeMs * 10) / 10 : null, bakeMaxMs: c ? Math.round(c.maxBakeMs * 10) / 10 : null, bakeSummeMs: c ? Math.round(c.totalBakeMs) : null,
   }));
 }
 await browser.close();

@@ -528,6 +528,27 @@ describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 30–
     for (const p of densify(chamfer(foot, 0), 32)) expect(pedestrianCanStandAt(reach, p), `${p.x},${p.y}`).toBe(true);
   });
 
+  it('zu Fuß: tatsächliche Gehzeit in der Spielerphysik (stepPlayer entlang der Strecke) 30–50 s, ohne Hängenbleiben', () => {
+    const path = densify(chamfer(foot, 0), 8);
+    const p = createPlayer(path[0]!.x, path[0]!.y);
+    let k = 1;
+    let steps = 0;
+    while (k < path.length && steps < 60 * 90) {
+      const target = path[k]!;
+      const dx = target.x - p.x;
+      const dy = target.y - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 6) { k++; continue; }
+      stepPlayer(p, dx / d, dy / d, 1 / 60, map.playerColliders);
+      steps++;
+    }
+    expect(k, 'Spielfigur erreicht das Ende der Strecke').toBe(path.length);
+    const seconds = steps / 60;
+    expect(seconds).toBeGreaterThan(30);
+    expect(seconds).toBeLessThan(50);
+    if (process.env['GMA_MEASURE']) console.log(`MESSUNG zu Fuß West–Ost: ${seconds.toFixed(1)} s, Strecke ${length(foot).toFixed(0)} px`);
+  });
+
   it('Auto: West–Ost-Querung in der Fahrphysik 15–30 s (Höchsttempo auf den Geraden, 120 px/s in den Kurven), ohne Kollision', () => {
     const corners = car.slice(1, -1);
     const path = densify(chamfer(car, 56), 8);
@@ -548,5 +569,6 @@ describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 30–
     const seconds = res.steps / 60;
     expect(seconds).toBeGreaterThan(15);
     expect(seconds).toBeLessThan(30);
+    if (process.env['GMA_MEASURE']) console.log(`MESSUNG Auto West–Ost: ${seconds.toFixed(1)} s, Strecke ${length(car).toFixed(0)} px`);
   });
 });

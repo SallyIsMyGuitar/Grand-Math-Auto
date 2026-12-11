@@ -37,7 +37,7 @@ const VIEWS = [
   ['paket3-19-spielplatz', 1848, 1216],
   ['paket3-20-tankstelle-vorfeld', 3840, 1912],
   ['paket3-21-trainingsfeld', 750, 2640],
-  ['paket3-22-brueckenstrasse-wendeflaeche', 480, 1808],
+  ['paket3-22-brueckenstrasse-wendeflaeche', 440, 1760],
   ['paket3-23-laboreingang-bibliotheksgarten', 1992, 760],
 ];
 
