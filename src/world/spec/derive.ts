@@ -56,8 +56,28 @@ export interface DerivedBarrier {
   gap: number;
 }
 
-/** Leitet Poller und Sperrlinie ab. `null` + Fehlertext, wenn die Linie nicht ableitbar ist. */
-export function deriveBarrier(b: BarrierSpec): DerivedBarrier | string {
+/** Rein arithmetische Planung einer Poller-Linie (ohne Erzeugung der Poller). */
+export interface BarrierPlan {
+  horizontal: boolean;
+  /** Anfang der Linie entlang ihrer Achse. */
+  start: number;
+  length: number;
+  /** Querkoordinate der Linienmitte. */
+  across: number;
+  postSize: number;
+  /** Anzahl der Abschnitte; es gibt `n + 1` Poller. */
+  n: number;
+  /** Abstand zweier Pollerursprünge. */
+  pitch: number;
+  /** Tatsächliche lichte Weite zwischen zwei Pollern. */
+  gap: number;
+}
+
+/**
+ * Plant die Poller-Linie rein arithmetisch (kein Poller wird erzeugt). Wird von der Validierung VOR jeder Ableitung genutzt,
+ * damit unsinnige Eingaben (winzige Maße, riesige Anzahl) nie zu einer Massenerzeugung führen (ZH-R06). Text = Fehler.
+ */
+export function planBarrier(b: BarrierSpec): BarrierPlan | string {
   const postSize = b.postSize ?? DEFAULT_POST_SIZE;
   const targetGap = b.gap ?? DEFAULT_POST_GAP;
   if (!(postSize > 0) || !(targetGap > 0)) return `${b.id}: postSize und gap müssen größer als 0 sein`;
@@ -69,6 +89,14 @@ export function deriveBarrier(b: BarrierSpec): DerivedBarrier | string {
   const n = Math.max(1, Math.round((length - postSize) / (postSize + targetGap)));
   const pitch = (length - postSize) / n;
   const across = horizontal ? b.a.y : b.a.x;
+  return { horizontal, start, length, across, postSize, n, pitch, gap: pitch - postSize };
+}
+
+/** Leitet Poller und Sperrlinie ab. `null` + Fehlertext, wenn die Linie nicht ableitbar ist. */
+export function deriveBarrier(b: BarrierSpec): DerivedBarrier | string {
+  const plan = planBarrier(b);
+  if (typeof plan === 'string') return plan;
+  const { horizontal, start, length, across, postSize, n, pitch } = plan;
   const posts: Rect[] = [];
   for (let k = 0; k <= n; k++) {
     const at = start + k * pitch;

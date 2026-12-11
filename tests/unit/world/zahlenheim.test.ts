@@ -339,13 +339,13 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
   /** Start 64 px vor dem Straßenende (die Spielerin ist bis ans Ende gefahren), Ausgangspunkt 140 px dahinter. */
   const D_START = 64;
   const D_EXIT = D_START + 140;
-  const scenario = (row: { road: string; end: 'from' | 'to' }, m = spec) => {
+  const scenario = (row: { road: string; end: 'from' | 'to' }, m = spec, dStart = D_START) => {
     const road = (m.roads ?? []).find((r) => r.id === row.road)!;
     const end = row.end === 'from' ? road.from : road.to;
     const dir = row.end === 'from' ? -1 : 1; // Fahrtrichtung zum Ende hin
     const along = (d: number) => (road.axis === 'h' ? { x: end - dir * d, y: road.at } : { x: road.at, y: end - dir * d });
     const heading = road.axis === 'h' ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-    return { road, start: along(D_START), exit: along(D_EXIT), heading, length: Math.abs(road.to - road.from) };
+    return { road, start: along(dStart), exit: along(dStart + 140), heading, length: Math.abs(road.to - road.from) };
   };
 
   for (const row of TABLE) {
@@ -365,9 +365,9 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
     });
   }
 
-  // ── Wendekorridor: Fahrzeugfläche = Straße ∪ Wendefläche mit 24-px-Saum (ZH-R01, Abnahmenachweis) ─────────────────
-  const GAP = 24;
-  const grow = (r: Rect, n: number): Rect => ({ x: r.x - n, y: r.y - n, w: r.w + 2 * n, h: r.h + 2 * n });
+  // ── Wendekorridor: Fahrzeugfläche = Straße ∪ Wendefläche, OHNE Saum (ZH-R01, Abnahmenachweis) ─────────────────────
+  /** Die Fahrt beginnt im Korridor 96 px vor dem Straßenende (die Spielerin ist in die Sackgasse hineingefahren). */
+  const D_CORR = 96;
   const subtract = (r: Rect, c: Rect): Rect[] => {
     const x1 = Math.max(r.x, c.x);
     const y1 = Math.max(r.y, c.y);
@@ -381,19 +381,25 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
     if (x2 < r.x + r.w) out.push({ x: x2, y: y1, w: r.x + r.w - x2, h: y2 - y1 });
     return out;
   };
-  /** Karte, in der alles außerhalb von Straße und Wendefläche (samt Saum) im Umkreis der Wendung unpassierbar ist. */
+  /**
+   * Karte, in der alles außerhalb von Straße ∪ Wendefläche (exakt, ohne Saum) im Umkreis der Wendung unpassierbar ist.
+   * `outside` enthält nur diese Sperrflächen (Komplement der zulässigen Fahrfläche im Fenster) für die unabhängige Geometrieprüfung.
+   */
   const corridorMap = (row: (typeof TABLE)[number], extra: Rect[] = [], m = map, sp = spec) => {
     const area = (sp.turnAreas ?? []).find((t) => t.id === row.area)!.rect;
     const road = (sp.roads ?? []).find((r) => r.id === row.road)!;
     let pieces: Rect[] = [{ x: area.x - 320, y: area.y - 320, w: area.w + 640, h: area.h + 640 }];
-    for (const keep of [roadRect(road), grow(area, GAP)]) pieces = pieces.flatMap((q) => subtract(q, keep));
+    for (const keep of [roadRect(road), area]) pieces = pieces.flatMap((q) => subtract(q, keep));
     const rects = [...(m.vehicleColliders as unknown as { rects: Rect[] }).rects, ...pieces, ...extra];
-    return { map: { ...m, vehicleColliders: createColliderSet(rects) }, area, road };
+    return { map: { ...m, vehicleColliders: createColliderSet(rects) }, outside: createColliderSet(pieces), area, road };
   };
+  /** Anzahl der Posen, deren drei Fahrzeug-Kollisionskreise die zulässige Fahrfläche (Straße ∪ Wendefläche) verlassen. */
+  const leaving = (trace: { x: number; y: number; heading: number }[], outside: ReturnType<typeof createColliderSet>): number =>
+    trace.filter((p) => vehicleOverlapsAny(p.x, p.y, p.heading, outside)).length;
 
   for (const row of TABLE) {
     it(`${row.area}: Einfahrt, Richtungsumkehr und kontaktfreie Rückfahrt ausschließlich auf Straße und Wendefläche (Replay, R = 28)`, () => {
-      const { start, exit, heading } = scenario(row);
+      const { start, exit, heading } = scenario(row, spec, D_CORR);
       const c = corridorMap(row);
       const plan = planEscape(c.map, { ...start, heading }, exit, 16, { turnRadius: 28 });
       expect(plan, `${row.area}: Plan im Wendekorridor`).not.toBeNull();
@@ -401,6 +407,9 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
       // Vollständige Fahrzeuggeometrie (drei Kollisionskreise) im Korridor: jede Berührung der Sperrflächen würde zählen.
       expect(res.reachedEnd).toBe(true);
       expect(res.collisionSteps, 'Kollisionsschritte im Korridor').toBe(0);
+      // Unabhängige Prüfung nach JEDEM Physikschritt: alle drei Kollisionskreise liegen in Straße ∪ Wendefläche (kein Saum).
+      expect(res.trace.length, 'Spur vorhanden').toBeGreaterThan(60);
+      expect(leaving(res.trace, c.outside), `${row.area}: Posen außerhalb der zulässigen Fahrfläche`).toBe(0);
       // Tatsächliche Einfahrt in die Wendefläche und Wendung dort
       const inArea = (p: { x: number; y: number }): boolean => p.x >= c.area.x && p.x <= c.area.x + c.area.w && p.y >= c.area.y && p.y <= c.area.y + c.area.h;
       const inside = res.trace.filter(inArea);
@@ -412,7 +421,7 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
     });
 
     it(`${row.area}: Negativkontrolle – ist die Wendefläche blockiert, gibt es weder Plan noch kontaktfreies Replay`, () => {
-      const { start, exit, heading } = scenario(row);
+      const { start, exit, heading } = scenario(row, spec, D_CORR);
       const area = (spec.turnAreas ?? []).find((t) => t.id === row.area)!.rect;
       const block: Rect = { x: area.x + area.w / 2 - 40, y: area.y + area.h / 2 - 40, w: 80, h: 80 };
       const c = corridorMap(row, [block]);
@@ -421,6 +430,33 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
         const res = followPath(c.map, createVehicle('wende', start.x, start.y, heading), plan.poses, 40, 4000);
         expect(res.reachedEnd && res.collisionSteps === 0, `${row.area}: blockiert, aber sauber gewendet`).toBe(false);
       }
+    });
+  }
+
+  for (const row of TABLE) {
+    it(`${row.area}: Negativkontrolle – eine kollisionsfreie Spur außerhalb von Straße ∪ Wendefläche wird erkannt`, () => {
+      const { start, heading } = scenario(row, spec, D_CORR);
+      const c = corridorMap(row);
+      // Reale Karte (ohne Korridor): kollisionsfreie, kurze Geradeausfahrten (Fahrphysik-Replay) in der Umgebung der Wendefläche,
+      // deren Posen die zulässige Fahrfläche (Straße ∪ Wendefläche) verlassen. Gesucht wird auf einem 8-px-Raster.
+      const dx = Math.cos(heading);
+      const dy = Math.sin(heading);
+      let hit = 0;
+      for (let along = -200; along <= 200 && hit < 3; along += 8) {
+        for (let off = -200; off <= 200 && hit < 3; off += 8) {
+          const sx = start.x + dx * along - dy * off;
+          const sy = start.y + dy * along + dx * off;
+          if (leaving([{ x: sx, y: sy, heading }], c.outside) === 0 || vehicleOverlapsAny(sx, sy, heading, map.vehicleColliders)) continue;
+          const path = Array.from({ length: 8 }, (_, i) => ({ x: sx + dx * 6 * i, y: sy + dy * 6 * i }));
+          const res = followPath(map, createVehicle('neg', sx, sy, heading), path, 40, 120);
+          if (res.collisionSteps === 0 && res.trace.length > 5 && leaving(res.trace, c.outside) > 0) hit++;
+        }
+      }
+      expect(hit, `${row.area}: kollisionsfreie Spuren außerhalb der Fahrfläche (müssen erkannt werden)`).toBeGreaterThanOrEqual(1);
+      // Gegenprobe: die reguläre Fahrt auf der Straßenmitte wird nicht fälschlich beanstandet.
+      const ok = followPath(map, createVehicle('pos', start.x, start.y, heading), Array.from({ length: 6 }, (_, i) => ({ x: start.x + dx * 12 * i, y: start.y + dy * 12 * i })), 40, 100);
+      expect(ok.trace.length).toBeGreaterThan(5);
+      expect(leaving(ok.trace, c.outside)).toBe(0);
     });
   }
 

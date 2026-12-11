@@ -9,6 +9,7 @@
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { auswerten, endprobe, messeFahrt } from './lib/fahrt-statistik.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -36,39 +37,35 @@ await page.keyboard.press('KeyL');
 await page.waitForFunction(() => window.__gma.snapshot().mode === 'driving');
 const startPose = (await snap()).vehicles.find((v) => v.id === car.id);
 
-const samples = [];
-const t0 = Date.now();
-await page.keyboard.down('KeyP');
-let shot = null;
-let maxSpeed = 0;
-while (Date.now() - t0 < 6000) {
-  if (samples.length && samples.at(-1).x > 4500) break;
-  await page.waitForTimeout(120);
+const vehicleOf = async () => {
   const s = await snap();
   const v = s.vehicles.find((c) => c.id === car.id);
-  samples.push({ tMs: Date.now() - t0, simSteps: s.simSteps, mode: s.mode, x: Math.round(v.x), y: Math.round(v.y), heading: +v.heading.toFixed(2), speed: Math.round(v.speed) });
-  maxSpeed = Math.max(maxSpeed, v.speed);
-  if (!shot && s.mode === 'driving' && v.speed >= 150) {
-    shot = { speed: Math.round(v.speed), x: Math.round(v.x), y: Math.round(v.y), simSteps: s.simSteps };
-    await page.screenshot({ path: `${out}/paket3-24-fahrt.png` });
-    // Messpunkt unmittelbar nach der Aufnahme: Fahrzeug bewegt sich weiter
-    const after = (await snap()).vehicles.find((c) => c.id === car.id);
-    shot.speedNachAufnahme = Math.round(after.speed);
-    shot.xNachAufnahme = Math.round(after.x);
-    shot.yNachAufnahme = Math.round(after.y);
-  }
-}
+  return { simSteps: s.simSteps, mode: s.mode, x: v.x, y: v.y, heading: v.heading, speed: v.speed, renderer: s.renderer };
+};
+const startXY = { x: startPose.x, y: startPose.y };
+await page.keyboard.down('KeyP');
+const run = await messeFahrt({
+  snap: vehicleOf,
+  sleep: (ms) => page.waitForTimeout(ms),
+  now: () => Date.now(),
+  screenshot: () => page.screenshot({ path: `${out}/paket3-24-fahrt.png` }),
+  startPose: startXY,
+});
 await page.keyboard.up('KeyP');
-const end = await snap();
+// Endprobe: auch wenn die Zeitschleife direkt nach der Aufnahme endet, gehen Nachprobe und Endposition in die Statistik ein (ZH-R12).
+const end = await vehicleOf();
+endprobe(run, end, () => Date.now());
+const samples = run.proben;
+const shot = run.aufnahme;
+const stats = auswerten(startXY, samples);
 const result = {
   fahrzeug: car.id,
   startPose: { x: Math.round(startPose.x), y: Math.round(startPose.y) },
   aufnahme: shot,
-  hoechstgeschwindigkeitPxProS: Math.round(maxSpeed),
-  zurueckgelegtPx: Math.round(Math.hypot(samples.at(-1).x - startPose.x, samples.at(-1).y - startPose.y)),
+  ...stats,
   moduswaehrendAufnahme: shot ? 'driving' : null,
   renderer: end.renderer,
-  hinweis: 'Container, Software-Rendering; Geschwindigkeit in Weltpixeln pro Sekunde laut Spielzustand; keine iPad-Werte.',
+  hinweis: 'Container, Software-Rendering; Geschwindigkeit in Weltpixeln pro Sekunde laut Spielzustand; keine iPad-Werte. Statistik aus allen Proben (Vorprobe, Nachprobe, Endprobe) ohne Doppelzählung; zurueckgelegtPx = Weg entlang der Proben, luftlinieStartEndePx = Luftlinie Start–Endposition.',
   proben: samples,
   seitenfehler: errors,
 };

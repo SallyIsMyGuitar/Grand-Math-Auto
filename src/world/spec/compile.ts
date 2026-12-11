@@ -6,6 +6,7 @@ import { PATTERN_KINDS } from '../renderModel';
 import { createColliderSet } from '../spatialIndex';
 import type { Rect } from '../types';
 import { validateMapShape, type WorldMap } from '../worldMap';
+import { validateDerivationBudget } from './budget';
 import { MIN_POST_GAP, deriveGeometry, deriveV1View, effectiveRoadWidth, type DerivedGeometry } from './derive';
 import { deriveRenderModel } from './render';
 import {
@@ -470,6 +471,11 @@ export function analyzeWorldSpec(raw: unknown): SpecAnalysis {
 function analyzeValidShape(spec: WorldSpecV2): SpecAnalysis {
   const errors: string[] = [];
   const notes: string[] = [];
+
+  // Sichere Reihenfolge (ZH-R06): Strukturprüfung (bereits erfolgt) → Werte, Weltgrenzen, Mengen und Indexaufwand rein
+  // arithmetisch prüfen → erst danach Poller und weitere Geometrien ableiten → danach Indizes bauen → Semantikprüfung.
+  const budget = validateDerivationBudget(spec);
+  if (budget.length > 0) return { errors: budget, notes };
 
   const g = deriveGeometry(spec);
   const data = deriveV1View(spec, g);

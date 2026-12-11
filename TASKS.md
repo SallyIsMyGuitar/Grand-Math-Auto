@@ -600,17 +600,18 @@ Stand: Zahlenheim ist Standardwelt im Branch (nicht gemergt, nicht deployed) und
 Quelle: Korrekturliste des Game Directors; der Volltext des Reviews lag nicht vor (Annahmen siehe ZD-13). Status: umgesetzt und getestet, **kein** unabhängiges Review, **keine** fachliche Abnahme, kein physischer iPad-Test, WebKit lokal nicht ausgeführt.
 | ID | Prio | Korrektur | Status |
 |---|---|---|---|
-| ZH-R01 | P2 | Aussagekräftige Wendeflächentests und Nachweis Brückenstraße | umgesetzt (Tabelle, Plan + Replay, Wendekorridor-Replay mit Negativkontrolle je Fläche; Brückenstraße: Lot verkleinert, Wendefläche 128 × 224, Westsperre 48 px über Wendehöhe + Nordabschluss; Sperrwirkung bei 260 px/s nachgewiesen) |
+| ZH-R01 | P2 | Aussagekräftige Wendeflächentests und Nachweis Brückenstraße | umgesetzt (Tabelle, Plan + Replay, Wendekorridor-Replay ohne Saum mit Negativkontrollen je Fläche (Blockade und Spur außerhalb der Fahrfläche), Nachreview-Korrektur; Brückenstraße: Lot verkleinert, Wendefläche 128 × 224, Westsperre 48 px über Wendehöhe + Nordabschluss; Sperrwirkung bei 260 px/s nachgewiesen) |
 | ZH-R02 | P2 | Spielerstart freihalten, massive Ausstattung mit passenden Collidern | umgesetzt (Freihaltebereich, `collider`, 441 Collider; Abnahmetests `zahlenheim-abnahme.test.ts`) |
 | ZH-R03 | P2 | Freibadbecken physisch abgrenzen | umgesetzt (Prop `water`, Kanal `beide`) |
 | ZH-R04 | P2 | Fußballfeldmarkierungen sichtbar | umgesetzt (Schicht `plaza` nach Rasen; Trainingsfeld ergänzt; Mittelkreis in Spielansicht und Plan-Export als ungefüllte Kontur korrigiert) |
 | ZH-R05 | P2 | Separater Laboreingang hinter der Bibliothek | umgesetzt als Ort `missionsort` (Interaktion nicht implementiert; Lage als Annahme ZD-13) |
-| ZH-R06 | P2 | WorldSpec-Validator absichern | umgesetzt (`worldspec.test.ts`; fünf ursprüngliche Negativfälle in `validator-negativfaelle.test.ts`; Lücken Anbieter, Gebäudeüberlappung, Extremwerte geschlossen) |
+| ZH-R06 | P2 | WorldSpec-Validator absichern | umgesetzt (`worldspec.test.ts`; fünf ursprüngliche Negativfälle in `validator-negativfaelle.test.ts`; Lücken Anbieter, Gebäudeüberlappung, Extremwerte geschlossen; Nachreview: Vorabprüfung `budget.ts` vor Ableitung und Indexaufbau, Test `ableitungsgrenzen.test.ts`) |
 | ZH-R07 | P2 | Diedorf aus dem Produktionsbundle entfernen | umgesetzt (Fixture-Pfad, Marker-Prüfung) |
 | ZH-R08 | P2 | WebKit-Fehlerbehandlung und Teardown-Test | umgesetzt (Phaser-Audio vorläufig `noAudio`, Fehlerfilter entfernt, 0 AudioContexts, Ressourcenfreigabe am alten Texture-Manager); WebKit lokal nicht ausgeführt (nur CI mit `GMA_WEBKIT=1`) |
 | ZH-R09 | P3 | Falsche Karten-Rückfallmeldung | umgesetzt (Label je Karte) |
 | ZH-R10 | P3 | Tatsächlicher Spitzenbedarf des Chunk-Caches | umgesetzt (`peakWanted`, `peakVisible`, `peakBeforeEviction`, `peakLiveTextures`; Scan-Tests und Gegenprobe voller Cache/Kamerasprung; gemessen 13 gleichzeitige Texturen bei Limit 12) |
 | ZH-R11 | P3 | Spielplatz und Tankstelle grafisch vervollständigen | umgesetzt |
+| ZH-R12 | P3 | Fahrtprotokoll konsistent auswerten (Nachreview) | umgesetzt (`scripts/lib/fahrt-statistik.mjs`, Test `zahlenheim-fahrt-statistik.test.ts`; Protokoll und Aufnahme neu erzeugt) |
 
 **Abnahmekriterien Kartenzugang (angepasst nach F1-neu):** (1) Der öffentliche Build wertet keinen URL-Parameter zur Kartenauswahl aus (Produktions-Build-Tests). (2) Paket 1: Standardwelt bleibt Diedorf; es wird keine unvollständige Zahlenheim-Karte öffentlich ausgeliefert. (3) Paket 2: Der Produktions-Build lädt ohne Parameter Zahlenheim – erst nach Freigabe des Kartenprototyps (`DEFAULT_MAP_KEY` und die Standardwelt-Tests `map-registry.test.ts`, `prod.spec.ts`, `app.spec.ts` werden dann gemeinsam umgestellt). (4) Diedorf bleibt als interne Testfixture (Regressionstests, SHA-256 der Karten-JSON) erhalten, aber nicht öffentlich erreichbar.
 
