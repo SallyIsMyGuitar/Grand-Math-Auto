@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR, collisionCircleOffsets } from '../../src/entities/vehicle';
-import diedorfTest from '../../src/world/maps/diedorf-test.json';
+import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import type { MapData } from '../../src/world/types';
 import { buildWorldMap } from '../../src/world/worldMap';
 

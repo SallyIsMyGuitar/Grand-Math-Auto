@@ -11,12 +11,15 @@ type Api = {
   failGeneration(fail: boolean): void;
   destroy(): void;
   restart(): void;
+  probeRelease(action: 'restart' | 'destroy'): import('../../src/testing/e2eApi').ReleaseProbe;
   isRunning(): boolean;
 };
 type GmaWindow = { __gma?: Api };
 
-/** Öffnet den instrumentierten E2E-Build (Basis-URL der Playwright-Konfiguration) und wartet auf die Szene. */
-export async function openGame(page: Page, query = ''): Promise<string[]> {
+/** Öffnet den instrumentierten E2E-Build (Basis-URL der Playwright-Konfiguration) und wartet auf die Szene. `defaultWorld: null` lädt ohne Weltparameter (Standardwelt). */
+export async function openGame(page: Page, query = '', defaultWorld: string | null = 'diedorf'): Promise<string[]> {
+  // Die Standardwelt ist Zahlenheim; die übrigen E2E-Tests laufen unverändert gegen die technische Testfixture Diedorf.
+  if (defaultWorld && !/[?&]welt=/.test(query)) query += `${query.includes('?') ? '&' : '?'}welt=${defaultWorld}`;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => {
@@ -197,3 +200,26 @@ export const test = base.extend<{ keys: Keys; touch: Touch }>({
   },
 });
 export { expect };
+
+/** Zählt alle Erzeugungen von AudioContext/webkitAudioContext/OfflineAudioContext (vor dem Laden der Seite aufrufen). */
+export async function installAudioProbe(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown> & { __audioContexts: number };
+    w.__audioContexts = 0;
+    for (const name of ['AudioContext', 'webkitAudioContext', 'OfflineAudioContext', 'webkitOfflineAudioContext']) {
+      const Orig = w[name] as (new (...a: unknown[]) => unknown) | undefined;
+      if (!Orig) continue;
+      w[name] = new Proxy(Orig, {
+        construct(target, args, newTarget) {
+          w.__audioContexts++;
+          return Reflect.construct(target, args, newTarget);
+        },
+      });
+    }
+  });
+}
+
+export const audioContextCount = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as { __audioContexts: number }).__audioContexts);
+
+export const probeRelease = (page: Page, action: 'restart' | 'destroy') =>
+  page.evaluate((a) => (window as unknown as GmaWindow).__gma!.probeRelease(a), action);

@@ -13,11 +13,24 @@ test.describe('Regulärer Produktions-Build', () => {
       await page.goto(`${PROD}/${query}`);
       await expect(page.locator('#game canvas')).toBeVisible();
       await expect(page.getByTestId('menu-button')).toBeVisible();
-      await expect(page.getByTestId('world-label')).toContainText('Diedorf (Testkarte)');
+      await expect(page.getByTestId('world-label')).toContainText('Zahlenheim');
       await page.waitForTimeout(500); // Zeit, in der eine asynchron nachgeladene Testschnittstelle erscheinen würde
       expect(await page.evaluate(() => '__gma' in window)).toBe(false);
       expect(await page.evaluate(() => (window as unknown as { __gma?: unknown }).__gma)).toBeUndefined();
       expect(await page.evaluate(() => document.documentElement.dataset['gmaBuild'])).toBeUndefined();
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const query of ['?welt=diedorf', '?welt=fixture-kanaele', '?welt=gibtsnicht', '?welt=']) {
+    test(`Kein URL-Parameter zur Kartenauswahl: "${query}" lädt unverändert die Standardwelt ohne Hinweis`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+      page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
+      await page.goto(`${PROD}/${query}`);
+      await expect(page.locator('#game canvas')).toBeVisible();
+      await expect(page.getByTestId('world-label')).toContainText('Zahlenheim'); // Standardwelt (F1)
+      await expect(page.getByTestId('world-notice')).toHaveCount(0);
       expect(errors).toEqual([]);
     });
   }
@@ -38,7 +51,7 @@ test.describe('Regulärer Produktions-Build', () => {
     expect(scripts.length).toBeGreaterThan(0);
     for (const src of scripts) {
       const body = await (await request.get(src)).text();
-      for (const marker of ['__gma', 'teleportPlayer', 'teleportVehicle', 'installE2eApi']) {
+      for (const marker of ['__gma', 'teleportPlayer', 'teleportVehicle', 'installE2eApi', 'Diedorf', 'diedorf', 'fixture-kanaele']) {
         expect(body.includes(marker), `${src}: ${marker}`).toBe(false);
       }
     }

@@ -560,3 +560,59 @@ Entscheidungen: DECISIONS.md „CI/CD-Optimierung“ und „Review-Korrekturen B
 | Technische Gesamtabnahme (AK-CI-7) | Codex | **APPROVED WITH LIMITATIONS** für `main` @ `2c7bfce`; der Game Director akzeptiert die Nachweisgrenzen (IT-08b offen, Ruleset-Historie HTTP 403, kein unabhängiger Live-Abruf, Abbruch von D nicht isoliert, Merge-Status nicht isoliert, fehlende Live-Snapshots um den Merge) und erteilt die betriebliche Freigabe |
 | Dokumentation Endstand (AK-CI-8) | dieser Dokumentations-PR (Branch `docs/ci-cd-final-acceptance`, Modus `docs`) | **in Review (PR #33, Draft):** für den freigegebenen Implementierungsstand erfüllt; abschließende Fortschreibung mit diesem PR, vollständige Abschlussfreigabe erst nach erfolgreichem unabhängigen Review; Dokumentations-PRs gelten nicht als technisch geprüft |
 | Manuelle Bereinigung | Game Director | Löschen der Test-Branches `ci-it/pr-a`, `ci-it/pr-b`, `ci-it-final/concurrency`, `ci-it-final/isolation` ausstehend (Agent: HTTP 403) |
+
+
+## Technisches Kartenfundament Zahlenheim (11.12.2026, ZH-01 bis ZH-08, Paket 1)
+Branch `feature/zahlenheim-foundation`, entwickelt auf `main` @ `2c7bfce`, mit `main` @ `660dc1f` (PR #33, CI/CD-Abschlussdokumentation) zusammengeführt; Anwendungscode-Version `0.9.0-prototype` unverändert. Freigabe F1–F6: DECISIONS.md. Paket 2 siehe unten. Nicht freigegeben: kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZH-01 | WorldSpec-v2-Typen, Compiler, V1-kompatible Sicht, Validierung | implementiert, getestet (`worldspec.test.ts`) |
+| ZH-02 | Kartenregister und interne Kartenwahl (F1-neu: kein öffentlicher URL-Parameter; `?welt=` nur im E2E-Build; Standardwelt-Umstellung auf Zahlenheim erst mit Paket 2) | implementiert, getestet (Unit und Browser) |
+| ZH-03 | Getrennte Kollisionskanäle, Regressionstests (Diedorf unverändert) | implementiert, getestet |
+| ZH-04 | Spatial Index, Äquivalenztests zur linearen Auflösung | implementiert, getestet |
+| ZH-05 | Chunk-Renderer-Prototyp (statisch gebackene Chunk-Texturen, Cache, Canvas-Fallback, Ressourcenfreigabe) | implementiert, getestet; Rendering-Entscheidung weiter offen |
+| ZH-06 | Kartenvalidator und Analysemodule (Fußgänger-Erreichbarkeit, Replays, Wendeflächen, Zustandsgraph) | implementiert, getestet; Grenzen dokumentiert |
+| ZH-07 | Integration, Browser-Tests, Messungen, Gesamttests | siehe TESTING.md |
+| ZH-08 | Dokumentation, Draft-PR | Draft-PR zur unabhängigen Codex-Prüfung |
+
+### Zahlenheim Paket 2 (Meilenstein A, 11.12.2026; Auftrag und Delegation: DECISIONS.md, ZD-01 bis ZD-09)
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZH-09 | Straßennetz, Gelände, Weltgrenzen, Sperren (`src/world/maps/zahlenheim/`) | implementiert, getestet (`zahlenheim.test.ts`) |
+| ZH-10 | Marktplatz, autofreie Bereiche mit Poller-Toren, Grundstücke, Parkplätze, 14 Fahrzeuge, neun Wendeflächen | implementiert, getestet |
+| ZH-11 | Darstellung (Muster, Markierungen, Gleise, provisorische Gebäude), Gesamtplan aus den Kartendaten (`planSvg`) | implementiert; Screenshots in `docs/zahlenheim/` |
+| ZH-12 | Umstellung der Standardwelt auf Zahlenheim, Anpassung Register-, Produktions- und Welten-Tests | implementiert, getestet |
+
+### Zahlenheim Paket 3 (Bebauung, Landmarken, Orte, 11.12.2026; Delegation: DECISIONS.md, ZD-10 bis ZD-12)
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZH-13 | Gebäudemodule und semantische Gebäudedaten (Dachform, Farben, Details, Beschriftung, Gebäudeteile) | implementiert, getestet |
+| ZH-14 | Bebauung aller 73 Grundstücke (26 wiederverwendbare Module, 21 Beschriftungen), Grundriss = Grundstück | implementiert, getestet (`zahlenheim-bebauung.test.ts`) |
+| ZH-15 | Ausstattung: 306 Objekte (171 Laternen, 76 Bäume, 21 Bänke, 6 Marktstände, Brunnen, Tore, Liegen, Container, Hecken) | implementiert, getestet |
+| ZH-16 | Acht reservierte Lehrkraftstandorte (Z08), fünf besondere Orte, sieben Entdeckungsorte | implementiert, getestet |
+| ZH-17 | Sportplatz-, Trainingsfeld- und Freibadmarkierungen, Gesamtplan, Screenshots | implementiert; `docs/zahlenheim/paket3-*.png` |
+| ZH-18 | Validator-, Erreichbarkeits-, Physik-, Mess- und Dokumentationsnachweise | siehe TESTING.md |
+
+Stand: Zahlenheim ist Standardwelt im Branch (nicht gemergt, nicht deployed) und vollständig bebaut. Kollisionsgeometrie, Kanäle, Spatial Index, Chunk-Renderer und Spielphysik sind gegenüber Paket 2 unverändert (weiterhin 175 Collider). Weiterhin offen: unabhängiges Review (Paket 1–3), fachliche Abnahme, physischer iPad-Test, EXT-01, K-A.
+
+### Zahlenheim Paket 3 – Korrekturen ZH-R01 bis ZH-R11 (11.12.2026; Delegation: DECISIONS.md ZD-13 bis ZD-17)
+Quelle: Korrekturliste des Game Directors; der Volltext des Reviews lag nicht vor (Annahmen siehe ZD-13). Status: umgesetzt und getestet, **kein** unabhängiges Review, **keine** fachliche Abnahme, kein physischer iPad-Test, WebKit lokal nicht ausgeführt.
+| ID | Prio | Korrektur | Status |
+|---|---|---|---|
+| ZH-R01 | P2 | Aussagekräftige Wendeflächentests und Nachweis Brückenstraße | umgesetzt (Tabelle, Plan + Replay, Wendekorridor-Replay ohne Saum mit Negativkontrollen je Fläche (Blockade und Spur außerhalb der Fahrfläche), Nachreview-Korrektur; Brückenstraße: Lot verkleinert, Wendefläche 128 × 224, Westsperre 48 px über Wendehöhe + Nordabschluss; Sperrwirkung bei 260 px/s nachgewiesen) |
+| ZH-R02 | P2 | Spielerstart freihalten, massive Ausstattung mit passenden Collidern | umgesetzt (Freihaltebereich, `collider`, 441 Collider; Abnahmetests `zahlenheim-abnahme.test.ts`) |
+| ZH-R03 | P2 | Freibadbecken physisch abgrenzen | umgesetzt (Prop `water`, Kanal `beide`) |
+| ZH-R04 | P2 | Fußballfeldmarkierungen sichtbar | umgesetzt (Schicht `plaza` nach Rasen; Trainingsfeld ergänzt; Mittelkreis in Spielansicht und Plan-Export als ungefüllte Kontur korrigiert) |
+| ZH-R05 | P2 | Separater Laboreingang hinter der Bibliothek | umgesetzt als Ort `missionsort` (Interaktion nicht implementiert; Lage als Annahme ZD-13) |
+| ZH-R06 | P2 | WorldSpec-Validator absichern | umgesetzt (`worldspec.test.ts`; fünf ursprüngliche Negativfälle in `validator-negativfaelle.test.ts`; Lücken Anbieter, Gebäudeüberlappung, Extremwerte geschlossen; Nachreview: Vorabprüfung `budget.ts` vor Ableitung und Indexaufbau, Test `ableitungsgrenzen.test.ts`) |
+| ZH-R07 | P2 | Diedorf aus dem Produktionsbundle entfernen | umgesetzt (Fixture-Pfad, Marker-Prüfung) |
+| ZH-R08 | P2 | WebKit-Fehlerbehandlung und Teardown-Test | umgesetzt (Phaser-Audio vorläufig `noAudio`, Fehlerfilter entfernt, 0 AudioContexts, Ressourcenfreigabe am alten Texture-Manager); WebKit lokal nicht ausgeführt (nur CI mit `GMA_WEBKIT=1`) |
+| ZH-R09 | P3 | Falsche Karten-Rückfallmeldung | umgesetzt (Label je Karte) |
+| ZH-R10 | P3 | Tatsächlicher Spitzenbedarf des Chunk-Caches | umgesetzt (`peakWanted`, `peakVisible`, `peakBeforeEviction`, `peakLiveTextures`; Scan-Tests und Gegenprobe voller Cache/Kamerasprung; gemessen 13 gleichzeitige Texturen bei Limit 12) |
+| ZH-R11 | P3 | Spielplatz und Tankstelle grafisch vervollständigen | umgesetzt |
+| ZH-R12 | P3 | Fahrtprotokoll konsistent auswerten (Nachreview) | umgesetzt (`scripts/lib/fahrt-statistik.mjs`, Test `zahlenheim-fahrt-statistik.test.ts`; Protokoll und Aufnahme neu erzeugt) |
+
+**Abnahmekriterien Kartenzugang (angepasst nach F1-neu):** (1) Der öffentliche Build wertet keinen URL-Parameter zur Kartenauswahl aus (Produktions-Build-Tests). (2) Paket 1: Standardwelt bleibt Diedorf; es wird keine unvollständige Zahlenheim-Karte öffentlich ausgeliefert. (3) Paket 2: Der Produktions-Build lädt ohne Parameter Zahlenheim – erst nach Freigabe des Kartenprototyps (`DEFAULT_MAP_KEY` und die Standardwelt-Tests `map-registry.test.ts`, `prod.spec.ts`, `app.spec.ts` werden dann gemeinsam umgestellt). (4) Diedorf bleibt als interne Testfixture (Regressionstests, SHA-256 der Karten-JSON) erhalten, aber nicht öffentlich erreichbar.
+
+Offen für Paket 2 (nicht Teil von Paket 1): **Umstellung der öffentlichen Standardwelt auf Zahlenheim (`DEFAULT_MAP_KEY`) nach Freigabe des Kartenprototyps, Diedorf danach nur noch als Testfixture (F1-neu)**; Übergabe der Runden A bis C; Straßen-, Gelände- und Quartierdaten; Wendeflächen und Poller-Geometrie für Zahlenheim; endgültige Entscheidung zu Poller-Spielraum und Wendeflächengröße; Weltenauswahl (K-A); Rendering-/Pixel-Art-Entscheidung; physischer iPad-Test.

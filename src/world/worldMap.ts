@@ -1,39 +1,37 @@
 import { PLAYER } from '../config';
 import { vehicleOverlapsAny } from '../entities/vehicle';
-import { borderRects, circleOverlapsAny } from './collision';
+import { borderRects, circleOverlapsAny, type Colliders } from './collision';
+import { checkRect, isNum, isRec, isStr, type Rec } from './guards';
+import type { RenderModel } from './renderModel';
+import { createColliderSet } from './spatialIndex';
+import type { WorldSpecV2 } from './spec/types';
 import type { MapData, Rect } from './types';
 
+/**
+ * Laufzeitwelt. `data` ist die v1-kompatible Sicht (Minimap, HUD, Spielkern); Karten im Format WorldSpec v2 leiten sie
+ * aus der semantischen Quelle ab. Kollisionen laufen über zwei Kanäle (ZH-03): Fußgänger und Fahrzeuge sehen
+ * jeweils die gemeinsamen Collider plus ihre kanalspezifischen. Bei v1-Karten (Diedorf) sind beide Kanäle
+ * identisch und verweisen auf dieselbe Liste `colliders`.
+ */
 export interface WorldMap {
   data: MapData;
-  /** Alle kollidierenden Rechtecke: Gebäude, Hindernisse und Kartenbegrenzung. */
+  /** Gemeinsame Collider (Kanal „beide“): Gebäude, Hindernisse und Kartenbegrenzung. Bei v1-Karten sind das alle. */
   colliders: Rect[];
+  /** Kollisionsquelle der Spielfigur (gemeinsame + nur für Fußgänger). */
+  playerColliders: Colliders;
+  /** Kollisionsquelle der Fahrzeuge (gemeinsame + nur für Fahrzeuge, z. B. unsichtbare Sperrlinien). */
+  vehicleColliders: Colliders;
+  /** Abgeleitetes, rendererunabhängiges Darstellungsmodell (nur v2-Karten; v1 nutzt den Legacy-Renderer). */
+  renderModel?: RenderModel;
+  /** Semantische Quelle (nur v2-Karten). */
+  spec?: WorldSpecV2;
+  /** Hinweise der Validierung (z. B. nicht dokumentierte Rasterabweichungen); keine Fehler. */
+  notes: string[];
 }
 
 const OBSTACLE_KINDS = ['tree', 'water', 'fence'];
 const PROVIDER_KINDS = ['teacher', 'terminal'];
 
-type Rec = Record<string, unknown>;
-
-const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-/** Pflichttext: nicht leer und nicht nur Whitespace. */
-const isStr = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
-
-function checkRect(r: unknown, label: string, errors: string[]): r is Rect {
-  if (!isRec(r)) {
-    errors.push(`${label}: Objekt erwartet`);
-    return false;
-  }
-  if (![r['x'], r['y'], r['w'], r['h']].every(isNum)) {
-    errors.push(`${label}: x, y, w, h müssen endliche Zahlen sein`);
-    return false;
-  }
-  if ((r['w'] as number) <= 0 || (r['h'] as number) <= 0) {
-    errors.push(`${label}: Breite und Höhe müssen größer als 0 sein`);
-    return false;
-  }
-  return true;
-}
 
 function checkList(data: Rec, key: string, errors: string[], each: (item: unknown, label: string) => void): void {
   const list = data[key];
@@ -158,5 +156,7 @@ export function buildWorldMap(raw: unknown): WorldMap {
   if (errors.length > 0) {
     throw new Error(`Ungültige Karte "${data.id}":\n- ${errors.join('\n- ')}`);
   }
-  return { data, colliders };
+  // v1: beide Kanäle sehen dieselbe Liste (ursprüngliche Semantik); Index nur zur Beschleunigung.
+  const set = createColliderSet(colliders);
+  return { data, colliders, playerColliders: set, vehicleColliders: set, notes: [] };
 }

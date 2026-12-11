@@ -30,7 +30,7 @@ Zunächst wird nur **Zahlenheim** konzipiert, entwickelt und praktisch erprobt. 
 
 ## Tatsächlich implementiert (`main`, `0.9.0-prototype`)
 Technisches Fundament aus Phase 1 und Phase 2 (P2.1–P2.3) auf Basis des **früheren** Konzepts:
-- Testkarte (`diedorf-test`, Name aus dem früheren Konzept), Spielfigur, Top-down-Kamera, Touch- und Tastatursteuerung, ein Testfahrzeug mit harmlosen Kollisionen, HUD mit Minimap und Menü.
+- Testkarte (`diedorf-test`, Name aus dem früheren Konzept; liegt unter `src/testing/fixtures/` und ist nur im E2E-Build enthalten), Spielfigur, Top-down-Kamera, Touch- und Tastatursteuerung, ein Testfahrzeug mit harmlosen Kollisionen, HUD mit Minimap und Menü.
 - Mathematische Engine mit 25 Generatorfamilien zu Inhalten der Jahrgangsstufen 5 und 6, regelbasierte Validierung, KaTeX- und SVG-Darstellung.
 - Missionssystem P2.3 (GAME-04): eine Lehrkraft und ein Auftragsterminal mit je fünf Aufgaben, Aufgabenoverlay mit mathematischer Bildschirmtastatur, Hinweisen und Musterlösung, Abschluss, Abbruch und Wiederholung. Gemergt mit PR #16 und #17 und technisch freigegeben (Nachreview 6228945233, `DECISIONS.md` D26); fachliche Abnahme und physischer iPad-Test stehen aus.
 - **Nicht vorhanden:** XP, Ränge, Sterne, Abenteuerbuch, Entdeckerkarte, Spielstand, Innenräume, Verkehr, Audio, weitere Lehrkräfte, Welten und Missionstypen.

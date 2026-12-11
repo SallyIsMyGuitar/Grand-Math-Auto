@@ -5,7 +5,7 @@ import { FixedStepLoop } from '../../src/game/loop';
 import { InputState } from '../../src/input/InputState';
 import { KeyboardSource } from '../../src/input/keyboard';
 import { circleOverlapsAny } from '../../src/world/collision';
-import diedorfTest from '../../src/world/maps/diedorf-test.json';
+import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import type { MapData, Provider, Rect } from '../../src/world/types';
 import { buildWorldMap, validateMapShape } from '../../src/world/worldMap';
 

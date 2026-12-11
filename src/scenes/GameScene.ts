@@ -5,6 +5,7 @@ import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
 import { Hud } from '../ui/hud';
+import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
 import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 
 export class GameScene extends Phaser.Scene {
@@ -12,6 +13,8 @@ export class GameScene extends Phaser.Scene {
   private playerGfx!: Phaser.GameObjects.Graphics;
   private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics>();
   private cameraTarget!: Phaser.GameObjects.Zone;
+  /** Chunk-Renderer (nur Karten mit Darstellungsmodell, d. h. WorldSpec v2); sonst Legacy-Darstellung. */
+  private chunks: ChunkRenderer | null = null;
   private paused = false;
   private loop!: FixedStepLoop;
   private cleanups: (() => void)[] = [];
@@ -22,6 +25,7 @@ export class GameScene extends Phaser.Scene {
     private readonly input_: InputState,
     private readonly hudRoot: HTMLElement,
     private readonly missions: MissionController,
+    private readonly mapNotice: string | null = null,
   ) {
     super('GameScene');
   }
@@ -49,9 +53,15 @@ export class GameScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.DESTROY, this.teardown, this);
 
     const map = this.core.map.data;
-    const world = this.add.graphics();
-    drawWorld(world, map);
-    world.setDepth(0);
+    const model = this.core.map.renderModel;
+    if (model) {
+      this.chunks = new ChunkRenderer(this, model);
+    } else {
+      // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
+      const world = this.add.graphics();
+      drawWorld(world, map);
+      world.setDepth(0);
+    }
 
     for (const p of this.core.providers) createProviderGraphic(this, p);
     for (const v of this.core.vehicles) this.vehicleGfx.set(v.id, createVehicleGraphic(this));
@@ -71,6 +81,7 @@ export class GameScene extends Phaser.Scene {
     this.cameraTarget = this.add.zone(target.x, target.y, 1, 1);
     cam.startFollow(this.cameraTarget, true, 0.18, 0.18);
     cam.centerOn(target.x, target.y);
+    this.chunks?.prime(this.chunkView());
 
     this.hud = new Hud(this.hudRoot, this.core, this.input_, this.missions, (p) => {
       this.paused = p;
@@ -81,6 +92,7 @@ export class GameScene extends Phaser.Scene {
         cam.centerOn(t.x, t.y);
       }
     });
+    this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
 
     // Eingaben bei Fokusverlust bzw. Rückkehr aus dem Hintergrund zurücksetzen („hängende“ Tasten).
@@ -107,6 +119,8 @@ export class GameScene extends Phaser.Scene {
     this.tornDown = true;
     for (const c of this.cleanups.splice(0)) c();
     this.hud?.destroy();
+    this.chunks?.destroy();
+    this.chunks = null;
     this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
     this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
   }
@@ -124,7 +138,27 @@ export class GameScene extends Phaser.Scene {
     const interaction = this.core.takeInteraction();
     if (interaction) this.hud.openDialog(interaction);
     this.syncGraphics();
+    this.chunks?.update(this.chunkView());
     this.hud.update();
+  }
+
+  /** Aktuell sichtbarer Weltausschnitt (Kamera) samt kleinem Sicherheitsrand gegen Nachlauf der Glättung. */
+  private chunkView(): { x: number; y: number; w: number; h: number } {
+    const cam = this.cameras.main;
+    const w = cam.width / cam.zoom;
+    const h = cam.height / cam.zoom;
+    const m = 64;
+    return { x: cam.scrollX + cam.width / 2 - w / 2 - m, y: cam.scrollY + cam.height / 2 - h / 2 - m, w: w + 2 * m, h: h + 2 * m };
+  }
+
+  /** Messwerte des Chunk-Renderers (nur Karten mit Darstellungsmodell). */
+  get chunkStats(): ChunkStats | null {
+    return this.chunks?.stats ?? null;
+  }
+
+  /** Canvas-Rückseiten der Chunk-Texturen (nur lesend; Ressourcenprüfung im E2E-Build). */
+  get chunkCanvases(): readonly HTMLCanvasElement[] {
+    return this.chunks?.canvases ?? [];
   }
 
   private syncGraphics(): void {

@@ -4,8 +4,7 @@ import { InputState } from './input/InputState';
 import { KeyboardSource } from './input/keyboard';
 import { MissionController } from './missions/controller';
 import { GameScene } from './scenes/GameScene';
-import diedorfTest from './world/maps/diedorf-test.json';
-import { buildWorldMap } from './world/worldMap';
+import { resolveMapSelection, type MapSelection } from './world/maps';
 
 /** Eine laufende Spielinstanz samt aller Ressourcen, die beim Beenden freizugeben sind. */
 export interface AppInstance {
@@ -19,13 +18,13 @@ export interface AppInstance {
   destroy(): void;
 }
 
-export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement): AppInstance {
-  const core = new GameCore(buildWorldMap(diedorfTest));
+export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement, selection: MapSelection = resolveMapSelection('')): AppInstance {
+  const core = new GameCore(selection.load());
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
   const missions = new MissionController();
-  const scene = new GameScene(core, input, hudRoot, missions);
+  const scene = new GameScene(core, input, hudRoot, missions, selection.notice);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,
@@ -35,6 +34,9 @@ export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement): AppInsta
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     disableContextMenu: true,
     render: { antialias: true, roundPixels: true },
+    // Das Spiel hat keine Audiofunktion: Phasers Tonmanager wird nicht angelegt (kein AudioContext). Vorläufig, bis eine
+    // Audioimplementierung beauftragt ist (ZH-R08); dann ist diese Option bewusst zu ändern.
+    audio: { noAudio: true },
     scene,
   });
 

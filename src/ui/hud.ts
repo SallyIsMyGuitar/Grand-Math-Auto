@@ -313,6 +313,18 @@ export class Hud {
     this.root.replaceChildren();
   }
 
+  /** Zeigt einen dauerhaften kurzen Hinweis (z. B. Rückfall der Kartenwahl). Der Text wird nie als HTML ausgewertet. */
+  showNotice(text: string | null): void {
+    if (!text) return;
+    const host = this.root.querySelector('.hud-top-left');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = 'world-hint';
+    el.dataset['testid'] = 'world-notice';
+    el.textContent = text;
+    host.appendChild(el);
+  }
+
   update(): void {
     this.updateActions(this.core.getContextActions());
     this.minimap.draw();

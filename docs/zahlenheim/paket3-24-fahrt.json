@@ -1,0 +1,345 @@
+{
+ "fahrzeug": "auto-markt-1",
+ "startPose": {
+  "x": 3400,
+  "y": 2064
+ },
+ "aufnahme": {
+  "speed": 157,
+  "x": 3463,
+  "y": 2064,
+  "simSteps": 112,
+  "speedNachAufnahme": 220,
+  "xNachAufnahme": 3523,
+  "yNachAufnahme": 2064
+ },
+ "hoechstgeschwindigkeitPxProS": 260,
+ "zurueckgelegtPx": 1133,
+ "luftlinieStartEndePx": 1133,
+ "moduswaehrendAufnahme": "driving",
+ "renderer": "webgl",
+ "hinweis": "Container, Software-Rendering; Geschwindigkeit in Weltpixeln pro Sekunde laut Spielzustand; keine iPad-Werte. Statistik aus allen Proben (Vorprobe, Nachprobe, Endprobe) ohne Doppelzählung; zurueckgelegtPx = Weg entlang der Proben, luftlinieStartEndePx = Luftlinie Start–Endposition.",
+ "proben": [
+  {
+   "art": "schleife",
+   "tMs": 159,
+   "simSteps": 74,
+   "mode": "driving",
+   "x": 3403,
+   "y": 2064,
+   "heading": 0,
+   "speed": 30
+  },
+  {
+   "art": "schleife",
+   "tMs": 313,
+   "simSteps": 84,
+   "mode": "driving",
+   "x": 3411,
+   "y": 2064,
+   "heading": 0,
+   "speed": 63
+  },
+  {
+   "art": "schleife",
+   "tMs": 471,
+   "simSteps": 93,
+   "mode": "driving",
+   "x": 3423,
+   "y": 2064,
+   "heading": 0,
+   "speed": 93
+  },
+  {
+   "art": "schleife",
+   "tMs": 628,
+   "simSteps": 103,
+   "mode": "driving",
+   "x": 3441,
+   "y": 2064,
+   "heading": 0,
+   "speed": 127
+  },
+  {
+   "art": "vor-aufnahme",
+   "tMs": 790,
+   "simSteps": 112,
+   "mode": "driving",
+   "x": 3463,
+   "y": 2064,
+   "heading": 0,
+   "speed": 157
+  },
+  {
+   "art": "nach-aufnahme",
+   "tMs": 1109,
+   "simSteps": 131,
+   "mode": "driving",
+   "x": 3523,
+   "y": 2064,
+   "heading": 0,
+   "speed": 220
+  },
+  {
+   "art": "schleife",
+   "tMs": 1266,
+   "simSteps": 141,
+   "mode": "driving",
+   "x": 3563,
+   "y": 2064,
+   "heading": 0,
+   "speed": 253
+  },
+  {
+   "art": "schleife",
+   "tMs": 1417,
+   "simSteps": 150,
+   "mode": "driving",
+   "x": 3602,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 1583,
+   "simSteps": 160,
+   "mode": "driving",
+   "x": 3645,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 1741,
+   "simSteps": 169,
+   "mode": "driving",
+   "x": 3684,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 1897,
+   "simSteps": 179,
+   "mode": "driving",
+   "x": 3727,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 2058,
+   "simSteps": 188,
+   "mode": "driving",
+   "x": 3766,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 2214,
+   "simSteps": 198,
+   "mode": "driving",
+   "x": 3810,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 2377,
+   "simSteps": 207,
+   "mode": "driving",
+   "x": 3849,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 2536,
+   "simSteps": 217,
+   "mode": "driving",
+   "x": 3892,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 2690,
+   "simSteps": 226,
+   "mode": "driving",
+   "x": 3931,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 2847,
+   "simSteps": 236,
+   "mode": "driving",
+   "x": 3974,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 3002,
+   "simSteps": 245,
+   "mode": "driving",
+   "x": 4013,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 3162,
+   "simSteps": 254,
+   "mode": "driving",
+   "x": 4052,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 3323,
+   "simSteps": 264,
+   "mode": "driving",
+   "x": 4096,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 3482,
+   "simSteps": 274,
+   "mode": "driving",
+   "x": 4139,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 3642,
+   "simSteps": 283,
+   "mode": "driving",
+   "x": 4178,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 3801,
+   "simSteps": 293,
+   "mode": "driving",
+   "x": 4221,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 3926,
+   "simSteps": 300,
+   "mode": "driving",
+   "x": 4252,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 4058,
+   "simSteps": 308,
+   "mode": "driving",
+   "x": 4286,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 4229,
+   "simSteps": 318,
+   "mode": "driving",
+   "x": 4330,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 4364,
+   "simSteps": 326,
+   "mode": "driving",
+   "x": 4364,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 4506,
+   "simSteps": 335,
+   "mode": "driving",
+   "x": 4403,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 4634,
+   "simSteps": 343,
+   "mode": "driving",
+   "x": 4438,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 4799,
+   "simSteps": 353,
+   "mode": "driving",
+   "x": 4481,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "schleife",
+   "tMs": 4923,
+   "simSteps": 360,
+   "mode": "driving",
+   "x": 4511,
+   "y": 2064,
+   "heading": 0,
+   "speed": 260
+  },
+  {
+   "art": "ende",
+   "tMs": 5004,
+   "simSteps": 365,
+   "mode": "driving",
+   "x": 4533,
+   "y": 2064,
+   "heading": 0,
+   "speed": 256
+  }
+ ],
+ "seitenfehler": []
+}

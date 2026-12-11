@@ -6,6 +6,13 @@ import { Hud } from '../ui/hud';
  * Testschnittstelle (window.__gma) – ausschließlich im instrumentierten E2E-Build (`vite build --mode e2e`).
  * Enthält bewusst verändernde Funktionen (Teleport, Neustart) und gehört nie in den regulären Build.
  */
+/** Ergebnis von `probeRelease`: Chunk-Texturen im alten Texture-Manager und noch belegte Canvas-Rückseiten vor/nach der Freigabe. */
+export interface ReleaseProbe {
+  canvasCount: number;
+  before: { chunkTextures: number; liveCanvases: number };
+  after: { chunkTextures: number; liveCanvases: number };
+}
+
 export interface E2eSnapshot {
   mode: 'onFoot' | 'driving';
   player: { x: number; y: number; facing: number };
@@ -37,7 +44,11 @@ export interface E2eSnapshot {
   /** Kameraposition (Scroll in Weltpixeln). */
   camera: { x: number; y: number };
   /** Kartengröße und Randdicke zum Prüfen von Randkontakten. */
-  map: { width: number; height: number; borderThickness: number };
+  map: { id: string; width: number; height: number; borderThickness: number };
+  /** Statistik des Chunk-Renderers (nur Karten mit Renderdaten), sonst null. */
+  chunks: import('../scenes/chunks/chunkRenderer').ChunkStats | null;
+  /** Zahl der im Phaser-Texture-Manager registrierten Texturen (Leckprüfung nach Neustart/Kartenwechsel). */
+  textureKeys: number;
 }
 
 let pauseChanges = 0;
@@ -134,10 +145,13 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         },
         camera: { x: scene.cameras?.main?.scrollX ?? 0, y: scene.cameras?.main?.scrollY ?? 0 },
         map: {
+          id: core.map.data.id,
           width: core.map.data.width,
           height: core.map.data.height,
           borderThickness: core.map.data.borderThickness,
         },
+        chunks: scene.chunkStats,
+        textureKeys: game.textures.getTextureKeys().length,
       };
     },
     teleportPlayer: (x: number, y: number): void => {
@@ -162,6 +176,23 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
     destroy: (): void => {
       cur().destroy();
       app = null;
+    },
+    /**
+     * Ressourcenprüfung (ZH-R08): hält Texture-Manager und Chunk-Canvas der laufenden Instanz fest, führt `restart` bzw.
+     * `destroy` aus und misst unmittelbar danach – am alten Texture-Manager (Phaser zerstört ihn erst im nächsten Bild)
+     * und an den alten Canvas-Rückseiten.
+     */
+    probeRelease: (action: 'restart' | 'destroy'): ReleaseProbe => {
+      const { game, scene } = cur();
+      const textures = game.textures;
+      const canvases = [...scene.chunkCanvases];
+      const measure = () => ({
+        chunkTextures: textures.getTextureKeys().filter((k) => k.startsWith('chunk:')).length,
+        liveCanvases: canvases.filter((c) => c.width > 0 || c.height > 0).length,
+      });
+      const before = measure();
+      api[action]();
+      return { canvasCount: canvases.length, before, after: measure() };
     },
     /** Spielinstanz beenden und neu starten. */
     restart: (): void => {
