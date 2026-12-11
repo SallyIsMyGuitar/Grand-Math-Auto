@@ -92,12 +92,16 @@ export function validateMapShape(data: unknown): string[] {
     if (!isStr(p['displayName'])) errors.push(`${label}: "displayName" fehlt`);
     if (!isStr(p['greeting'])) errors.push(`${label}: "greeting" fehlt`);
     if (!isNum(p['x']) || !isNum(p['y'])) errors.push(`${label}: x und y müssen endliche Zahlen sein`);
+    // Das Angebot ist optional (reine Charakter-Anbieter, G9); ist es vorhanden, gelten die bisherigen Regeln unverändert.
     const offer = p['offer'];
-    if (!isRec(offer) || !isStr(offer['id']) || !isStr(offer['title']) || !isStr(offer['description'])) {
-      errors.push(`${label}: "offer" braucht id, title und description`);
-    } else if (offer['preview'] !== true) {
-      errors.push(`${label}: "offer.preview" muss true sein (echte Missionsangebote gehören zu GAME-04)`);
+    if (offer !== undefined) {
+      if (!isRec(offer) || !isStr(offer['id']) || !isStr(offer['title']) || !isStr(offer['description'])) {
+        errors.push(`${label}: "offer" braucht id, title und description`);
+      } else if (offer['preview'] !== true) {
+        errors.push(`${label}: "offer.preview" muss true sein (echte Missionsangebote gehören zu GAME-04)`);
+      }
     }
+    if (p['concealed'] !== undefined && typeof p['concealed'] !== 'boolean') errors.push(`${label}: "concealed" muss true/false sein`);
   });
   return errors;
 }
@@ -127,6 +131,7 @@ export function buildWorldMap(raw: unknown): WorldMap {
   for (const p of data.providers) {
     if (providerIds.has(p.id)) errors.push(`doppelte Anbieter-ID ${p.id}`);
     providerIds.add(p.id);
+    if (!p.offer) continue;
     if (offerIds.has(p.offer.id)) errors.push(`doppelte Angebots-ID ${p.offer.id}`);
     offerIds.add(p.offer.id);
   }

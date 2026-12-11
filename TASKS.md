@@ -616,3 +616,16 @@ Quelle: Korrekturliste des Game Directors; der Volltext des Reviews lag nicht vo
 **Abnahmekriterien Kartenzugang (angepasst nach F1-neu):** (1) Der öffentliche Build wertet keinen URL-Parameter zur Kartenauswahl aus (Produktions-Build-Tests). (2) Paket 1: Standardwelt bleibt Diedorf; es wird keine unvollständige Zahlenheim-Karte öffentlich ausgeliefert. (3) Paket 2: Der Produktions-Build lädt ohne Parameter Zahlenheim – erst nach Freigabe des Kartenprototyps (`DEFAULT_MAP_KEY` und die Standardwelt-Tests `map-registry.test.ts`, `prod.spec.ts`, `app.spec.ts` werden dann gemeinsam umgestellt). (4) Diedorf bleibt als interne Testfixture (Regressionstests, SHA-256 der Karten-JSON) erhalten, aber nicht öffentlich erreichbar.
 
 Offen für Paket 2 (nicht Teil von Paket 1): **Umstellung der öffentlichen Standardwelt auf Zahlenheim (`DEFAULT_MAP_KEY`) nach Freigabe des Kartenprototyps, Diedorf danach nur noch als Testfixture (F1-neu)**; Übergabe der Runden A bis C; Straßen-, Gelände- und Quartierdaten; Wendeflächen und Poller-Geometrie für Zahlenheim; endgültige Entscheidung zu Poller-Spielraum und Wendeflächengröße; Weltenauswahl (K-A); Rendering-/Pixel-Art-Entscheidung; physischer iPad-Test.
+
+
+## Lehrkraft-Integration Zahlenheim (11.12.2026, ZH-19 bis ZH-24)
+Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Entscheidungen G1–G11: `INTEGRATION_LEHRKRAEFTE.md`, `DECISIONS.md` „Lehrkraft-Integration Zahlenheim“. Die IDs ZH-19 bis ZH-24 vergibt dieses Konzept (vorher nicht definiert). Kein Merge, kein Deployment; Zwischenstände nicht deploybar. **Nicht freigegeben:** kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
+
+| ID | Aufgabe | Modell (G11) | Status |
+|---|---|---|---|
+| ZH-19 | Technisches Integrationskonzept (Befunde, Schnittstellen, Aufgabenplan, Abnahmekriterien, Entscheidungsvorlage) | Sonnet 5.5 | abgeschlossen, vom Game Director mit G1–G11 freigegeben |
+| ZH-20 | Charakterkatalog (acht Lehrkräfte), Provider-Ableitung aus `places`, Validierung; Provider ohne Angebot (G9) | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Entwurfstexte nicht freigegeben |
+| ZH-21 | Sichtbarkeit und Interaktion: `GameCore.isRevealed`, Minimap-Filter, Testschnittstelle | Sonnet 5.5 | nicht begonnen |
+| ZH-22 | Darstellung: Lehrkraftfiguren (vorläufige Vektorgrafik, Idle-Animation), Entfernen der gebackenen Lehrkraftmarker | DeepSeek V4.1 Flash | nicht begonnen |
+| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | nicht begonnen |
+| ZH-24 | Unabhängiges Review (Codex) | GPT-6.2 Sol / Codex | nicht begonnen |

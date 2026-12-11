@@ -180,10 +180,13 @@ export class Hud {
     };
     set('dialog-title', provider.displayName);
     set('dialog-greeting', provider.greeting);
-    // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall.
+    // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall. Ohne beides
+    // (reiner Charakter-Anbieter, G9) entfällt der Angebotsblock vollständig: keine provisorische Mission sichtbar.
     const definition = this.missions.getOffer(provider.id);
-    set('dialog-offer-title', definition?.title ?? provider.offer.title);
-    set('dialog-offer-text', definition?.description ?? provider.offer.description);
+    const offerText = definition ?? provider.offer ?? null;
+    this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = offerText === null;
+    set('dialog-offer-title', offerText?.title ?? '');
+    set('dialog-offer-text', offerText?.description ?? '');
     set('dialog-offer-count', definition ? `${definition.taskCount} Aufgaben` : '');
     const busy = definition !== null && this.missions.state.status !== 'idle';
     set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');

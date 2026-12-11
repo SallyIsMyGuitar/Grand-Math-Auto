@@ -105,7 +105,7 @@ describe('Kartenladen und technischer Kartenrahmen', () => {
     expect(z.renderModel).toBeDefined();
   });
 
-  it('Zahlenheim (Paket 2): freigegebene Eckdaten, vollständiges Straßennetz, keine Missions-Provider', () => {
+  it('Zahlenheim (Paket 2): freigegebene Eckdaten, vollständiges Straßennetz, ohne Charakterkatalog keine Anbieter (ZH-20: mit Katalog acht Lehrkräfte, siehe zahlenheim-lehrkraefte.test.ts)', () => {
     const z = loadWorld(buildZahlenheimSpec());
     expect(z.data).toMatchObject({ width: 5120, height: 3840, borderThickness: 16, spawn: { x: 2720, y: 2040 }, placeholder: true });
     expect(z.data.roads.length).toBeGreaterThan(30);

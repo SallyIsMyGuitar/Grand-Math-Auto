@@ -9,6 +9,9 @@ import { validateMapShape, type WorldMap } from '../worldMap';
 import { validateDerivationBudget } from './budget';
 import { MIN_POST_GAP, deriveGeometry, deriveV1View, effectiveRoadWidth, type DerivedGeometry } from './derive';
 import { deriveRenderModel } from './render';
+import { deriveTeacherProviders } from './teachers';
+import type { TeacherCharacter } from '../../characters/types';
+import type { Provider } from '../types';
 import {
   AREA_KINDS,
   COLLISION_CHANNELS,
@@ -46,6 +49,14 @@ export interface SpecAnalysis {
   notes: string[];
   /** Nur bei fehlerfreier Spec. */
   map?: WorldMap;
+}
+
+/**
+ * Optionen der Kompilierung. `characters`: weltunabhängiger Charakterkatalog; daraus werden die Anbieter der Orte der Art
+ * `lehrkraft` abgeleitet (ZH-20, `src/world/spec/teachers.ts`). Ohne Katalog entstehen keine Anbieter aus Orten.
+ */
+export interface CompileOptions {
+  characters?: readonly TeacherCharacter[];
 }
 
 const OBSTACLE_KINDS = ['tree', 'water', 'fence'];
@@ -233,7 +244,7 @@ const within = (r: Rect, w: number, h: number): boolean => r.x >= 0 && r.y >= 0 
 const onGrid = (v: number, grid: number): boolean => Math.abs(v / grid - Math.round(v / grid)) < 1e-9;
 
 /** Alle IDs der Spec mit ihrer Objektart (für Eindeutigkeit und Ausnahme-Referenzen). */
-function collectIds(spec: WorldSpecV2): { id: string; kind: string }[] {
+function collectIds(spec: WorldSpecV2, providers: readonly Provider[]): { id: string; kind: string }[] {
   const out: { id: string; kind: string }[] = [];
   const push = (kind: string, items: readonly { id: string }[] | undefined): void => void items?.forEach((i) => out.push({ id: i.id, kind }));
   push('area', spec.areas);
@@ -249,13 +260,13 @@ function collectIds(spec: WorldSpecV2): { id: string; kind: string }[] {
   push('parking', spec.parking);
   push('vehicle', spec.vehicles);
   push('turnArea', spec.turnAreas);
-  push('provider', spec.providers);
+  push('provider', providers);
   return out;
 }
 
-function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders, vehicle: Colliders, vehicleRects: readonly Rect[], errors: string[], notes: string[]): void {
+function semanticChecks(spec: WorldSpecV2, providers: readonly Provider[], g: DerivedGeometry, player: Colliders, vehicle: Colliders, vehicleRects: readonly Rect[], errors: string[], notes: string[]): void {
   const { width: W, height: H, grid } = spec;
-  const ids = collectIds(spec);
+  const ids = collectIds(spec, providers);
   const seen = new Set<string>();
   for (const { id, kind } of ids) {
     if (seen.has(id)) errors.push(`doppelte ID "${id}" (${kind}); IDs sind kartenweit eindeutig`);
@@ -365,7 +376,7 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
       errors.push(`Fahrzeug ${v.id} startet außerhalb der Karte oder in einem Kollisionsobjekt (Fahrzeugkanal)`);
     }
   }
-  for (const p of spec.providers ?? []) {
+  for (const p of providers) {
     if (!insidePoint(p.x, p.y) || circleOverlapsAny(p.x, p.y, PLAYER.radius, player)) {
       errors.push(`Anbieter ${p.id} steht außerhalb der Karte oder in einem Kollisionsobjekt (Fußgängerkanal)`);
     }
@@ -452,7 +463,7 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
 }
 
 /** Prüft und kompiliert eine WorldSpec v2. Wirft nicht; Fehler stehen im Ergebnis. */
-export function analyzeWorldSpec(raw: unknown): SpecAnalysis {
+export function analyzeWorldSpec(raw: unknown, options: CompileOptions = {}): SpecAnalysis {
   let shape: string[];
   try {
     shape = validateSpecShape(raw);
@@ -461,14 +472,14 @@ export function analyzeWorldSpec(raw: unknown): SpecAnalysis {
   }
   if (shape.length > 0) return { errors: shape, notes: [] };
   try {
-    return analyzeValidShape(raw as WorldSpecV2);
+    return analyzeValidShape(raw as WorldSpecV2, options);
   } catch (e) {
     // Der Vertrag lautet „wirft nie“: unerwartete Fehler (z. B. aus abgeleiteter Geometrie) werden als Prüfergebnis gemeldet.
     return { errors: [`Prüfung abgebrochen: ${e instanceof Error ? e.message : String(e)}`], notes: [] };
   }
 }
 
-function analyzeValidShape(spec: WorldSpecV2): SpecAnalysis {
+function analyzeValidShape(spec: WorldSpecV2, options: CompileOptions): SpecAnalysis {
   const errors: string[] = [];
   const notes: string[] = [];
 
@@ -477,8 +488,13 @@ function analyzeValidShape(spec: WorldSpecV2): SpecAnalysis {
   const budget = validateDerivationBudget(spec);
   if (budget.length > 0) return { errors: budget, notes };
 
+  // Lehrkraft-Anbieter aus Orten und Katalog (ZH-20): einzige Positionsquelle bleibt `places`.
+  const teachers = deriveTeacherProviders(spec, options.characters);
+  errors.push(...teachers.errors);
+  const providers: Provider[] = [...(spec.providers ?? []), ...teachers.providers];
+
   const g = deriveGeometry(spec);
-  const data = deriveV1View(spec, g);
+  const data = deriveV1View(spec, g, teachers.providers);
   // Defensive Gegenprüfung der abgeleiteten v1-Sicht (u. a. Anbieterformat).
   errors.push(...validateMapShape(data));
 
@@ -487,12 +503,13 @@ function analyzeValidShape(spec: WorldSpecV2): SpecAnalysis {
   const playerColliders = createColliderSet(playerRects);
   const vehicleColliders = createColliderSet(vehicleRects);
 
-  semanticChecks(spec, g, playerColliders, vehicleColliders, vehicleRects, errors, notes);
+  semanticChecks(spec, providers, g, playerColliders, vehicleColliders, vehicleRects, errors, notes);
   if (errors.length > 0) return { errors, notes };
 
   // Eindeutige Anbieter-/Angebots-IDs wie in v1
   const offerIds = new Set<string>();
   for (const p of data.providers) {
+    if (!p.offer) continue;
     if (offerIds.has(p.offer.id)) errors.push(`doppelte Angebots-ID ${p.offer.id}`);
     offerIds.add(p.offer.id);
   }
@@ -511,14 +528,14 @@ function analyzeValidShape(spec: WorldSpecV2): SpecAnalysis {
 }
 
 /** Validiert eine WorldSpec v2 ohne Kompilierergebnis (Fehler und Hinweise). */
-export function validateWorldSpec(raw: unknown): { errors: string[]; notes: string[] } {
-  const { errors, notes } = analyzeWorldSpec(raw);
+export function validateWorldSpec(raw: unknown, options: CompileOptions = {}): { errors: string[]; notes: string[] } {
+  const { errors, notes } = analyzeWorldSpec(raw, options);
   return { errors, notes };
 }
 
 /** Kompiliert eine WorldSpec v2 zur Laufzeitwelt. Wirft bei Fehlern mit allen gesammelten Meldungen. */
-export function compileWorldSpec(raw: unknown): WorldMap {
-  const { errors, map } = analyzeWorldSpec(raw);
+export function compileWorldSpec(raw: unknown, options: CompileOptions = {}): WorldMap {
+  const { errors, map } = analyzeWorldSpec(raw, options);
   if (!map || errors.length > 0) {
     const id = isRec(raw) && isStr(raw['id']) ? raw['id'] : '?';
     throw new Error(`Ungültige Karte "${id}":\n- ${errors.join('\n- ')}`);

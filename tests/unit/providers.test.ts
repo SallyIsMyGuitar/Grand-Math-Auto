@@ -107,7 +107,7 @@ describe('Testkarte: Lehrkraft und Terminal (Daten)', () => {
   });
 
   it('beide tragen nur Vorschauangebote mit eindeutigen IDs und enthalten keine Mathematikaufgaben', () => {
-    const offers = map.data.providers.map((p) => p.offer);
+    const offers = map.data.providers.map((p) => p.offer!);
     expect(new Set(offers.map((o) => o.id)).size).toBe(offers.length);
     for (const o of offers) expect(o.preview).toBe(true);
   });
@@ -124,11 +124,11 @@ describe('Kartenvalidierung der Anbieter', () => {
     expect(validateMapShape(noList).join('\n')).toContain('providers');
 
     const dupe = base();
-    dupe.providers.push({ ...dupe.providers[0]!, offer: { ...dupe.providers[0]!.offer, id: 'anderes-angebot' } });
+    dupe.providers.push({ ...dupe.providers[0]!, offer: { ...dupe.providers[0]!.offer!, id: 'anderes-angebot' } });
     expect(() => buildWorldMap(dupe)).toThrow(/doppelte Anbieter-ID/);
 
     const dupeOffer = base();
-    dupeOffer.providers[1]!.offer.id = dupeOffer.providers[0]!.offer.id;
+    dupeOffer.providers[1]!.offer!.id = dupeOffer.providers[0]!.offer!.id;
     expect(() => buildWorldMap(dupeOffer)).toThrow(/doppelte Angebots-ID/);
 
     const real = base() as unknown as { providers: { offer: { preview: boolean } }[] };
@@ -151,9 +151,9 @@ describe('R05: Pflichttexte aus Leerzeichen werden abgewiesen', () => {
   const cases: [string, string, Edit][] = [
     ['displayName des Anbieters', 'displayName', (d) => { d.providers[0]!.displayName = '  '; }],
     ['greeting des Anbieters', 'greeting', (d) => { d.providers[0]!.greeting = ' \t\n '; }],
-    ['offer.title', 'offer', (d) => { d.providers[0]!.offer.title = '  '; }],
-    ['offer.description', 'offer', (d) => { d.providers[1]!.offer.description = '   '; }],
-    ['offer.id', 'offer', (d) => { d.providers[1]!.offer.id = ' '; }],
+    ['offer.title', 'offer', (d) => { d.providers[0]!.offer!.title = '  '; }],
+    ['offer.description', 'offer', (d) => { d.providers[1]!.offer!.description = '   '; }],
+    ['offer.id', 'offer', (d) => { d.providers[1]!.offer!.id = ' '; }],
     ['Anbieter-ID', 'id', (d) => { d.providers[0]!.id = '  '; }],
     ['displayName der Karte', 'displayName', (d) => { d.displayName = '  '; }],
     ['id der Karte', 'id', (d) => { d.id = '  '; }],
@@ -173,7 +173,7 @@ describe('R05: Pflichttexte aus Leerzeichen werden abgewiesen', () => {
     expect(validateMapShape(empty)).not.toEqual([]);
     const ok = base();
     ok.providers[0]!.displayName = ' Frau Beispiel ';
-    ok.providers[0]!.offer.title = 'Titel';
+    ok.providers[0]!.offer!.title = 'Titel';
     expect(validateMapShape(ok)).toEqual([]);
     expect(() => buildWorldMap(ok)).not.toThrow();
     expect(validateMapShape(base())).toEqual([]);
