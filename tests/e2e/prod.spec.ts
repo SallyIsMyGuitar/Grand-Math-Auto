@@ -22,6 +22,25 @@ test.describe('Regulärer Produktions-Build', () => {
     });
   }
 
+  test('?welt=zahlenheim startet den technischen Kartenrahmen mit Chunk-Renderer, ohne Testschnittstelle', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
+    await page.goto(`${PROD}/?welt=zahlenheim`);
+    await expect(page.locator('#game canvas')).toBeVisible();
+    await expect(page.getByTestId('world-label')).toContainText('Zahlenheim');
+    await expect(page.getByTestId('world-notice')).toHaveCount(0);
+    await expect.poll(async () => (await page.locator('#game canvas').screenshot()).length, { timeout: 10_000 }).toBeGreaterThan(1500);
+    expect(await page.evaluate(() => '__gma' in window)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('Testwelt der Kollisionskanäle ist im Produktions-Build nicht wählbar (Rückfall mit Hinweis)', async ({ page }) => {
+    await page.goto(`${PROD}/?welt=fixture-kanaele`);
+    await expect(page.getByTestId('world-label')).toContainText('Diedorf (Testkarte)');
+    await expect(page.getByTestId('world-notice')).toContainText('Unbekannte Welt');
+  });
+
   test('Menü und Tastatur funktionieren ohne Testschnittstelle (Escape pausiert genau einmal)', async ({ page }) => {
     await page.goto(`${PROD}/`);
     await expect(page.getByTestId('menu-button')).toBeVisible();

@@ -37,7 +37,11 @@ export interface E2eSnapshot {
   /** Kameraposition (Scroll in Weltpixeln). */
   camera: { x: number; y: number };
   /** Kartengröße und Randdicke zum Prüfen von Randkontakten. */
-  map: { width: number; height: number; borderThickness: number };
+  map: { id: string; width: number; height: number; borderThickness: number };
+  /** Statistik des Chunk-Renderers (nur Karten mit Renderdaten), sonst null. */
+  chunks: import('../scenes/chunks/chunkRenderer').ChunkStats | null;
+  /** Zahl der im Phaser-Texture-Manager registrierten Texturen (Leckprüfung nach Neustart/Kartenwechsel). */
+  textureKeys: number;
 }
 
 let pauseChanges = 0;
@@ -134,10 +138,13 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         },
         camera: { x: scene.cameras?.main?.scrollX ?? 0, y: scene.cameras?.main?.scrollY ?? 0 },
         map: {
+          id: core.map.data.id,
           width: core.map.data.width,
           height: core.map.data.height,
           borderThickness: core.map.data.borderThickness,
         },
+        chunks: scene.chunkStats,
+        textureKeys: game.textures.getTextureKeys().length,
       };
     },
     teleportPlayer: (x: number, y: number): void => {

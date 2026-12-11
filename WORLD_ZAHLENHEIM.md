@@ -67,7 +67,7 @@ Altstadt und Marktplatz liegen zentral und bilden das Herz der Stadt; der Marktp
 Die genaue Straßenführung, die Grenzen der Stadtbereiche und die Position einzelner Gebäude werden erst beim späteren Kartenentwurf festgelegt [Z06] (**offen**).
 
 ## 3. Größenrichtwerte
-Alle Werte sind **Richtwerte**, keine verbindlichen technischen Grenzwerte und keine Abnahmekriterien [Z03]:
+Alle Werte sind **Richtwerte**, keine verbindlichen technischen Grenzwerte und keine Abnahmekriterien [Z03]. **Klarstellung 11.12.2026 (Leveldesign-Runde A, F5 in DECISIONS.md):** Die Angabe „Durchquerung zu Fuß drei bis vier Minuten“ ist durch Weltgröße 5120 × 3840 Weltpixel, Fußdurchquerung ≈ 30–50 s und Fahrzeugdurchquerung ≈ 15–30 s ersetzt (Z03 bleibt als historischer Stand erhalten).
 
 | Größe | Richtwert |
 |---|---|

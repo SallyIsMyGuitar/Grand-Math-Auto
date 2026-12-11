@@ -332,7 +332,7 @@ Die Spielweltgestaltung von Zahlenheim ist in `WORLD_ZAHLENHEIM.md` beschrieben 
 | Südwesten | Freizeit- und Sportbereich | Fußballplatz, Vereinsheim, Freibad, Sporthalle |
 | Südosten | Grüner Ortsrand | Bauernhof, Weiher, kleines Waldstück, Feld- und Wanderwege, Aussichtshügel |
 
-- Richtwerte: etwa 60 Gebäude, etwa 20 Straßen, Durchquerung zu Fuß in etwa drei bis vier Minuten; keine technischen Grenzwerte [Z03].
+- Richtwerte: etwa 60 Gebäude, etwa 20 Straßen, Durchquerung zu Fuß in etwa drei bis vier Minuten; keine technischen Grenzwerte [Z03]. **Klarstellung 11.12.2026 (Runde A, F5 – DECISIONS.md „Technisches Kartenfundament Zahlenheim“):** Der Durchquerungsrichtwert von drei bis vier Minuten ist **nicht mehr der aktuelle Planungsrichtwert**; maßgeblich sind Weltgröße 5120 × 3840 Weltpixel, Durchquerung zu Fuß etwa 30–50 Sekunden und mit dem Fahrzeug etwa 15–30 Sekunden.
 - Hybrides Straßennetz mit umlaufender Hauptverbindung, verwinkelten Altstadtgassen, regelmäßigeren Straßen im Wohn- und Gewerbegebiet sowie Fußwegen und versteckten Abkürzungen [Z04, Z35].
 - Startpunkt auf dem Marktplatz [Z10]; natürliche Kartengrenzen und Straßensperren [Z11].
 
