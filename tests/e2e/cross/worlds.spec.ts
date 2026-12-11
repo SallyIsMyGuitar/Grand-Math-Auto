@@ -1,5 +1,6 @@
-// Kartenwahl und Welten (ZH-02, ZH-03, ZH-05, ZH-07). Browserübergreifend (Chromium, Canvas-Fallback, WebKit-Emulation).
-// Läuft gegen den instrumentierten E2E-Build, der zusätzlich die synthetische Testwelt `fixture-kanaele` enthält.
+// Interne Kartenwahl und Welten (ZH-02, ZH-03, ZH-05, ZH-07). Browserübergreifend (Chromium, Canvas-Fallback, WebKit-Emulation).
+// Läuft gegen den instrumentierten E2E-Build, der als einziger `?welt=…` auswertet (F1, geändert 11.12.2026: kein öffentlicher
+// URL-Parameter) und zusätzlich die synthetische Testwelt `fixture-kanaele` enthält.
 import { kanaeleSpec } from '../../../src/testing/fixtures/kanaeleFixture';
 import { deriveBarrier } from '../../../src/world/spec/derive';
 import { destroyGame, expect, openGame, resetStats, restartGame, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
@@ -87,7 +88,8 @@ test.describe('Zahlenheim (technischer Kartenrahmen) mit Chunk-Renderer', () => 
     await expect.poll(async () => (await snap(page)).chunks?.resident ?? 0).toBeGreaterThan(0);
     const after = await snap(page);
     expect(after.map.id).toBe('fixture-kanaele');
-    expect(after.textureKeys).toBe(before.textureKeys);
+    // Chunk-Texturen hängen vom Vorab-Backen ab; verglichen werden die übrigen Texturen (Leck → Anzahl wächst).
+    expect(after.textureKeys - after.chunks!.textureCount).toBe(before.textureKeys - before.chunks!.textureCount);
     await destroyGame(page);
     expect(await page.evaluate(() => (window as unknown as { __gma: { isRunning(): boolean } }).__gma.isRunning())).toBe(false);
     await expect(page.locator('#game canvas')).toHaveCount(0);

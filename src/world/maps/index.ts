@@ -10,7 +10,13 @@ export interface MapEntry {
   load(): WorldMap;
 }
 
-/** Standardwelt: unveränderte technische Testfixture. Die endgültige Weltenauswahl ist offen (K-A). */
+/**
+ * Standardwelt des öffentlichen Builds. **Übergangsstand Paket 1 (F1, geändert 11.12.2026):** Zielzustand ist Zahlenheim als
+ * Standardwelt unter der bestehenden URL, ohne URL-Parameter und ohne zusätzlichen öffentlichen Link; Diedorf bleibt dann
+ * ausschließlich interne Testfixture. Die Umstellung dieser Konstante erfolgt erst mit dem freigegebenen Zahlenheim-
+ * Kartenprototyp aus Paket 2 – Paket 1 liefert keine unvollständige Zahlenheim-Karte als öffentlichen Standard aus.
+ * Die endgültige Weltenauswahl (K-A) bleibt offen.
+ */
 export const DEFAULT_MAP_KEY = 'diedorf';
 
 /**
@@ -61,4 +67,13 @@ export function resolveMapSelection(search: string, registry: readonly MapEntry[
   const entry = registry.find((e) => e.key === key);
   if (!entry) return fail(`Unbekannte Welt „${shown}“.`);
   return choose(entry, first, null);
+}
+
+/**
+ * Kartenwahl eines Builds. Der URL-Parameter `welt` ist **nur für interne Tests** gedacht und wird nur im instrumentierten
+ * E2E-Build ausgewertet (`urlSelection = true`); im öffentlichen Build wird die URL vollständig ignoriert (kein Parameter,
+ * kein Hinweis) und stets die Standardwelt geladen.
+ */
+export function selectMap(search: string, registry: readonly MapEntry[], urlSelection: boolean): MapSelection {
+  return resolveMapSelection(urlSelection ? search : '', registry);
 }

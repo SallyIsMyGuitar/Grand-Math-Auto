@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureMapEntries } from '../../../src/testing/fixtureMaps';
-import { DEFAULT_MAP_KEY, MAP_REGISTRY, resolveMapSelection } from '../../../src/world/maps';
+import { DEFAULT_MAP_KEY, MAP_REGISTRY, resolveMapSelection, selectMap } from '../../../src/world/maps';
 
-describe('Kartenwahl (?welt=…, F1)', () => {
+describe('Kartenwahl (interne Testauswahl ?welt=…, F1 geändert)', () => {
   it('ohne Parameter: Standardwelt Diedorf, kein Hinweis', () => {
     for (const search of ['', '?', '?x=1', '?foo=bar&baz']) {
       const s = resolveMapSelection(search);
@@ -63,5 +63,25 @@ describe('Kartenwahl (?welt=…, F1)', () => {
     const withFixtures = [...MAP_REGISTRY, ...fixtureMapEntries];
     expect(resolveMapSelection('?welt=fixture-kanaele', withFixtures).load().data.id).toBe('fixture-kanaele');
     expect(() => resolveMapSelection('?welt=x', [{ key: 'andere', load: () => MAP_REGISTRY[0]!.load() }])).toThrow(/Standardwelt/);
+  });
+});
+
+describe('Öffentlicher Build: kein URL-Parameter zur Kartenauswahl (F1, geändert 11.12.2026)', () => {
+  it('ohne URL-Auswertung wird die URL vollständig ignoriert: Standardwelt, kein Hinweis', () => {
+    for (const search of ['?welt=zahlenheim', '?welt=diedorf', '?welt=gibtsnicht', '?welt=', '?welt=a&welt=b', '?welt=fixture-kanaele']) {
+      const s = selectMap(search, MAP_REGISTRY, false);
+      expect(s.key, search).toBe(DEFAULT_MAP_KEY);
+      expect(s.notice, search).toBeNull();
+      expect(s.requested, search).toBeNull();
+    }
+  });
+
+  it('mit URL-Auswertung (nur E2E-Build) wählt der Parameter die Welt', () => {
+    expect(selectMap('?welt=zahlenheim', MAP_REGISTRY, true).key).toBe('zahlenheim');
+    expect(selectMap('?welt=gibtsnicht', MAP_REGISTRY, true).notice).toMatch(/Unbekannte Welt/);
+  });
+
+  it('Standardwelt in Paket 1 ist Diedorf; Zahlenheim wird erst mit dem freigegebenen Prototyp aus Paket 2 Standard', () => {
+    expect(DEFAULT_MAP_KEY).toBe('diedorf');
   });
 });
