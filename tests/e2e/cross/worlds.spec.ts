@@ -90,10 +90,14 @@ test.describe('Zahlenheim (technischer Kartenrahmen) mit Chunk-Renderer', () => 
     expect(after.map.id).toBe('fixture-kanaele');
     // Chunk-Texturen hängen vom Vorab-Backen ab; verglichen werden die übrigen Texturen (Leck → Anzahl wächst).
     expect(after.textureKeys - after.chunks!.textureCount).toBe(before.textureKeys - before.chunks!.textureCount);
+    expect(errors, 'Fehler bis einschließlich Neustart').toEqual([]);
     await destroyGame(page);
     expect(await page.evaluate(() => (window as unknown as { __gma: { isRunning(): boolean } }).__gma.isRunning())).toBe(false);
     await expect(page.locator('#game canvas')).toHaveCount(0);
-    expect(errors).toEqual([]);
+    // Beim Zerstören wirft Phasers WebAudio-Manager in WebKit gelegentlich InvalidStateError (AudioContext bereits geschlossen);
+    // das ist Phaser-Teardown ohne Bezug zur Karte (in CI beobachtet) und wird hier ausgenommen, alle anderen Fehler nicht.
+    const audioTeardown = /InvalidStateError: (AudioDestinationNode is not initialized|Context is closed)/;
+    expect(errors.filter((e) => !audioTeardown.test(e))).toEqual([]);
   });
 });
 
