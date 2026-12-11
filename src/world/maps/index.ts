@@ -1,5 +1,5 @@
 import diedorfTest from './diedorf-test.json';
-import zahlenheim from './zahlenheim.json';
+import { buildZahlenheimSpec } from './zahlenheim';
 import { loadWorld } from '../loadWorld';
 import type { WorldMap } from '../worldMap';
 
@@ -11,21 +11,19 @@ export interface MapEntry {
 }
 
 /**
- * Standardwelt des öffentlichen Builds. **Übergangsstand Paket 1 (F1, geändert 11.12.2026):** Zielzustand ist Zahlenheim als
- * Standardwelt unter der bestehenden URL, ohne URL-Parameter und ohne zusätzlichen öffentlichen Link; Diedorf bleibt dann
- * ausschließlich interne Testfixture. Die Umstellung dieser Konstante erfolgt erst mit dem freigegebenen Zahlenheim-
- * Kartenprototyp aus Paket 2 – Paket 1 liefert keine unvollständige Zahlenheim-Karte als öffentlichen Standard aus.
- * Die endgültige Weltenauswahl (K-A) bleibt offen.
+ * Standardwelt des öffentlichen Builds (F1, geändert 11.12.2026): Zahlenheim unter der bestehenden URL, ohne URL-Parameter
+ * und ohne zusätzlichen öffentlichen Link. Diedorf bleibt ausschließlich interne technische Testfixture (explizit wählbar nur
+ * im instrumentierten E2E-Build und in Unit-Tests). Die endgültige Weltenauswahl (K-A) bleibt offen.
  */
-export const DEFAULT_MAP_KEY = 'diedorf';
+export const DEFAULT_MAP_KEY = 'zahlenheim';
 
 /**
- * Produktive Karten. `zahlenheim` ist in Paket 1 nur der technische Kartenrahmen (Weltgröße und Spielerstart,
- * keine Straßen, Gelände oder Gebäude); der Straßenplan folgt mit Paket 2 nach Übergabe der Leveldesign-Daten.
+ * Karten des Registers. `zahlenheim` (Standardwelt) wird aus der semantischen Quelle `./zahlenheim` gebaut (Paket 2:
+ * Straßen und Gelände, Paket 3: Bebauung); `diedorf` ist die unveränderte technische Testfixture.
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
   { key: 'diedorf', load: () => loadWorld(diedorfTest) },
-  { key: 'zahlenheim', load: () => loadWorld(zahlenheim) },
+  { key: 'zahlenheim', load: () => loadWorld(buildZahlenheimSpec()) },
 ];
 
 export interface MapSelection {

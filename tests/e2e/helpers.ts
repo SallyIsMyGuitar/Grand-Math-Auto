@@ -15,8 +15,10 @@ type Api = {
 };
 type GmaWindow = { __gma?: Api };
 
-/** Öffnet den instrumentierten E2E-Build (Basis-URL der Playwright-Konfiguration) und wartet auf die Szene. */
-export async function openGame(page: Page, query = ''): Promise<string[]> {
+/** Öffnet den instrumentierten E2E-Build (Basis-URL der Playwright-Konfiguration) und wartet auf die Szene. `defaultWorld: null` lädt ohne Weltparameter (Standardwelt). */
+export async function openGame(page: Page, query = '', defaultWorld: string | null = 'diedorf'): Promise<string[]> {
+  // Die Standardwelt ist Zahlenheim; die übrigen E2E-Tests laufen unverändert gegen die technische Testfixture Diedorf.
+  if (defaultWorld && !/[?&]welt=/.test(query)) query += `${query.includes('?') ? '&' : '?'}welt=${defaultWorld}`;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => {

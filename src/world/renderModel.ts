@@ -8,6 +8,18 @@ import type { Rect } from './types';
 export const RENDER_LAYERS = ['ground', 'terrain', 'sidewalk', 'road', 'marking', 'plaza', 'building', 'prop', 'post'] as const;
 export type RenderLayer = (typeof RENDER_LAYERS)[number];
 
+/** Bodenmuster (kleine, kachelbare Texturen; Darstellung, keine Semantik). */
+export const PATTERN_KINDS = ['pflaster', 'dach', 'acker', 'wald', 'wasser', 'gras', 'asphalt', 'kies', 'sport', 'schwellen', 'ziegel'] as const;
+export type PatternKind = (typeof PATTERN_KINDS)[number];
+
+export interface RenderPattern {
+  kind: PatternKind;
+  /** Zweitfarbe (Fugen, Streifen, Lichter). */
+  color: number;
+  /** Streifenrichtung (nur Muster mit Richtung). Standard `h`. */
+  dir?: 'h' | 'v';
+}
+
 export interface RenderStroke {
   color: number;
   width: number;
@@ -20,6 +32,10 @@ export interface RenderItem {
   kind: 'rect' | 'circle' | 'dashes';
   /** Füllfarbe 0xRRGGBB (bei `dashes`: Strichfarbe). */
   fill: number;
+  /** Keine Füllung (nur `stroke`). */
+  noFill?: boolean;
+  /** Musterfüllung statt einfarbiger Fläche (nur `rect`). */
+  pattern?: RenderPattern;
   alpha?: number;
   stroke?: RenderStroke;
   /** Nur `dashes`: gestrichelte Mittellinie innerhalb von `bounds`. */

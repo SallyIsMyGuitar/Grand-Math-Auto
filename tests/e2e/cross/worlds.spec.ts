@@ -12,8 +12,20 @@ const gapCenter = (posts[2]!.x + posts[2]!.w + posts[3]!.x) / 2;
 const postCenter = posts[4]!.x + posts[4]!.w / 2;
 
 test.describe('Kartenwahl', () => {
-  for (const query of ['', '?welt=diedorf', '?welt=DIEDORF', '?other=1']) {
-    test(`"${query || '(ohne Parameter)'}" lädt Diedorf ohne Hinweis und ohne Chunk-Renderer`, async ({ page }) => {
+  for (const query of ['', '?other=1']) {
+    test(`"${query || '(ohne Parameter)'}" lädt die Standardwelt Zahlenheim ohne Hinweis`, async ({ page }) => {
+      const errors = await openGame(page, query, null);
+      const s = await snap(page);
+      expect(s.map).toMatchObject({ id: 'zahlenheim', width: 5120, height: 3840 });
+      expect(s.chunks).not.toBeNull();
+      await expect(page.getByTestId('world-label')).toContainText('Zahlenheim');
+      await expect(page.getByTestId('world-notice')).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const query of ['?welt=diedorf', '?welt=DIEDORF']) {
+    test(`"${query}" lädt die technische Testfixture Diedorf ohne Chunk-Renderer`, async ({ page }) => {
       const errors = await openGame(page, query);
       const s = await snap(page);
       expect(s.map).toMatchObject({ id: 'diedorf-testkarte', width: 1600, height: 1200 });
@@ -31,9 +43,9 @@ test.describe('Kartenwahl', () => {
     [`?welt=${'x'.repeat(80)}`, 'zu lang'],
     ['?welt=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', 'Unbekannte Welt'],
   ] as const) {
-    test(`ungültig (${query.slice(0, 30)}): Rückfall auf Diedorf mit Hinweis`, async ({ page }) => {
+    test(`ungültig (${query.slice(0, 30)}): Rückfall auf Zahlenheim mit Hinweis`, async ({ page }) => {
       const errors = await openGame(page, query);
-      expect((await snap(page)).map.id).toBe('diedorf-testkarte');
+      expect((await snap(page)).map.id).toBe('zahlenheim');
       const notice = page.getByTestId('world-notice');
       await expect(notice).toBeVisible();
       await expect(notice).toContainText(hint);
@@ -43,7 +55,7 @@ test.describe('Kartenwahl', () => {
   }
 });
 
-test.describe('Zahlenheim (technischer Kartenrahmen) mit Chunk-Renderer', () => {
+test.describe('Zahlenheim mit Chunk-Renderer', () => {
   test('lädt 5120 × 3840, Start (2720, 2040), Chunks begrenzt, Canvas nicht leer', async ({ page }) => {
     const errors = await openGame(page, '?welt=zahlenheim');
     const s = await snap(page);

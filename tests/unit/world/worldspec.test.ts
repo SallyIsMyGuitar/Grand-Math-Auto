@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { kanaeleSpec } from '../../../src/testing/fixtures/kanaeleFixture';
 import { loadWorld } from '../../../src/world/loadWorld';
 import diedorf from '../../../src/world/maps/diedorf-test.json';
-import zahlenheim from '../../../src/world/maps/zahlenheim.json';
+import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
 import { analyzeWorldSpec, compileWorldSpec, validateSpecShape, validateWorldSpec } from '../../../src/world/spec/compile';
 import { deriveBarrier } from '../../../src/world/spec/derive';
 import { ROAD_CLASSES, ROAD_CLASS_WIDTH, type WorldSpecV2 } from '../../../src/world/spec/types';
@@ -100,19 +100,18 @@ describe('Kartenladen und technischer Kartenrahmen', () => {
     expect(d.spec).toBeUndefined();
     expect(d.renderModel).toBeUndefined();
     expect(d.data.id).toBe('diedorf-testkarte');
-    const z = loadWorld(zahlenheim);
+    const z = loadWorld(buildZahlenheimSpec());
     expect(z.spec?.schemaVersion).toBe(2);
     expect(z.renderModel).toBeDefined();
   });
 
-  it('Zahlenheim-Kartenrahmen (Paket 1): nur freigegebene Eckdaten, keine erfundene Bebauung oder Straßen', () => {
-    const z = loadWorld(zahlenheim);
+  it('Zahlenheim (Paket 2): freigegebene Eckdaten, vollständiges Straßennetz, keine Missions-Provider', () => {
+    const z = loadWorld(buildZahlenheimSpec());
     expect(z.data).toMatchObject({ width: 5120, height: 3840, borderThickness: 16, spawn: { x: 2720, y: 2040 }, placeholder: true });
-    expect(z.data.roads).toEqual([]);
-    expect(z.data.buildings).toEqual([]);
-    expect(z.data.vehicles).toEqual([]);
+    expect(z.data.roads.length).toBeGreaterThan(30);
+    expect(z.data.vehicles.length).toBeGreaterThanOrEqual(12);
     expect(z.data.providers).toEqual([]);
-    expect(z.data.displayName).toMatch(/technischer Kartenrahmen/);
+    expect(z.data.displayName).toMatch(/Zahlenheim/);
   });
 });
 

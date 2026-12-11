@@ -1,9 +1,15 @@
 import { COLORS } from '../../config';
-import { sortByLayer, type RenderItem, type RenderModel } from '../renderModel';
+import { sortByLayer, type RenderItem, type RenderModel, type RenderPattern } from '../renderModel';
 import type { DerivedGeometry } from './derive';
-import { ROAD_CLASS_DRIVABLE, type AreaKind, type TerrainKind, type WorldSpecV2 } from './types';
+import { ROAD_CLASS_DRIVABLE, type AreaKind, type PlazaSurface, type RoadClass, type TerrainKind, type WorldSpecV2 } from './types';
 
-/** Platzhalterfarben (keine endgültige Gestaltung; Runde F). Farbe unterscheidet nie allein: Formen bleiben erkennbar. */
+/** Flächenfüllung mit optionalem Muster. */
+interface Fill {
+  base: number;
+  pattern?: RenderPattern;
+}
+
+/** Selbst erstellte Platzhalter-Palette (keine endgültige Gestaltung; Runde F). Formen bleiben auch ohne Farbe erkennbar. */
 const AREA_TINT: Record<AreaKind, number> = {
   altstadt: 0xd9a35b,
   schul_wohnviertel: 0x6fa8d6,
@@ -11,48 +17,96 @@ const AREA_TINT: Record<AreaKind, number> = {
   freizeit_sport: 0x58b36b,
   gruener_ortsrand: 0x3f7f3f,
 };
-const TERRAIN_FILL: Record<TerrainKind, number> = {
-  gras: COLORS.grass,
-  wald: 0x3d6b33,
-  wasser: COLORS.water,
-  bahn: 0x5b5e63,
-  acker: 0xa88f5a,
-  huegel: 0x8fae6f,
+const TERRAIN: Record<TerrainKind, Fill> = {
+  gras: { base: COLORS.grass, pattern: { kind: 'gras', color: 0x86a96d } },
+  wald: { base: 0x335a2b, pattern: { kind: 'wald', color: 0x497b3b } },
+  wasser: { base: 0x4f8fbe, pattern: { kind: 'wasser', color: 0x9ccbe6 } },
+  bahn: { base: 0x7a766f, pattern: { kind: 'kies', color: 0x908b82 } },
+  acker: { base: 0x9c8353, pattern: { kind: 'acker', color: 0x86703f } },
+  huegel: { base: 0x8aa862, pattern: { kind: 'gras', color: 0x7a9855 } },
+  asphalt: { base: 0x6f757b, pattern: { kind: 'asphalt', color: 0x62686e } },
+  pflaster: { base: 0xbfb08c, pattern: { kind: 'pflaster', color: 0xa5966f } },
+  kies: { base: 0xc9b98c, pattern: { kind: 'kies', color: 0xb3a276 } },
+  schotter: { base: 0x8a8780, pattern: { kind: 'kies', color: 0x76736c } },
+  sportrasen: { base: 0x5da04a, pattern: { kind: 'sport', color: 0x6cae56, dir: 'v' } },
+  park: { base: 0x6aa857, pattern: { kind: 'gras', color: 0x7cb866 } },
+  hof: { base: 0xbfae85, pattern: { kind: 'kies', color: 0xa9986f } },
+  garten: { base: 0x7fae5f, pattern: { kind: 'gras', color: 0x6c9b4f } },
+  liegewiese: { base: 0x8bbd62, pattern: { kind: 'gras', color: 0x9ccd72 } },
+  baustelle: { base: 0xa99a7d, pattern: { kind: 'kies', color: 0x93856a } },
 };
-const PLAZA_FILL = 0xc9bfa5;
+const ROAD_FILL: Record<RoadClass, Fill> = {
+  haupt: { base: 0x6f757b, pattern: { kind: 'asphalt', color: 0x62686e } },
+  quartier: { base: 0x757b81, pattern: { kind: 'asphalt', color: 0x686e74 } },
+  gewerbe: { base: 0x6a7076, pattern: { kind: 'asphalt', color: 0x5d6368 } },
+  altstadt: { base: 0xb2a283, pattern: { kind: 'pflaster', color: 0x978768 } },
+  fussgaenger: { base: 0xcbbd9b, pattern: { kind: 'pflaster', color: 0xb1a37f } },
+  feldweg: { base: 0xb69f74, pattern: { kind: 'kies', color: 0xa28b61 } },
+};
+const SIDEWALK: Fill = { base: 0xc4bfb2, pattern: { kind: 'pflaster', color: 0xaaa699 } };
+const PLAZA: Record<PlazaSurface, Fill> = {
+  pflaster: { base: 0xd2c29f, pattern: { kind: 'pflaster', color: 0xb8a883 } },
+  hof: { base: 0xbfae85, pattern: { kind: 'kies', color: 0xa9986f } },
+  park: TERRAIN.park,
+  sport: TERRAIN.sportrasen,
+  bad: { base: 0xcfd8d4, pattern: { kind: 'pflaster', color: 0xb4c0bb } },
+  wiese: TERRAIN.liegewiese,
+};
 const POST_FILL = 0x4a4f55;
-const PROVISIONAL_ROOF = 0x9aa3ab;
+const PROVISIONAL_ROOF: Fill = { base: 0x9aa3ab, pattern: { kind: 'dach', color: 0x8a939b } };
+const FENCE = 0x7a5a3a;
 
 /** Leitet das Darstellungsmodell deterministisch aus Spec und abgeleiteter Geometrie ab. */
 export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): RenderModel {
   const items: RenderItem[] = [];
-  const rectItem = (layer: RenderItem['layer'], r: { x: number; y: number; w: number; h: number }, fill: number, extra: Partial<RenderItem> = {}): void => {
-    items.push({ layer, bounds: { x: r.x, y: r.y, w: r.w, h: r.h }, kind: 'rect', fill, ...extra });
+  const rectItem = (layer: RenderItem['layer'], r: { x: number; y: number; w: number; h: number }, fill: number | Fill, extra: Partial<RenderItem> = {}): void => {
+    const f: Fill = typeof fill === 'number' ? { base: fill } : fill;
+    items.push({ layer, bounds: { x: r.x, y: r.y, w: r.w, h: r.h }, kind: 'rect', fill: f.base, ...(f.pattern ? { pattern: f.pattern } : {}), ...extra });
   };
 
-  rectItem('ground', { x: 0, y: 0, w: spec.width, h: spec.height }, COLORS.grass);
-  for (const a of spec.areas ?? []) for (const r of a.rects) rectItem('ground', r, AREA_TINT[a.kind], { alpha: 0.18 });
+  rectItem('ground', { x: 0, y: 0, w: spec.width, h: spec.height }, TERRAIN.gras);
+  for (const a of spec.areas ?? []) for (const r of a.rects) rectItem('ground', r, AREA_TINT[a.kind], { alpha: 0.1 });
   for (const t of spec.terrain ?? []) {
     if (t.kind === 'gras') continue; // Grundfläche
-    rectItem('terrain', t.rect, TERRAIN_FILL[t.kind], t.kind === 'wasser' ? { stroke: { color: 0xffffff, width: 2 } } : {});
+    rectItem('terrain', t.rect, TERRAIN[t.kind], t.kind === 'wasser' ? { stroke: { color: 0xcfe6f2, width: 3 } } : {});
+    if (t.kind === 'bahn') {
+      // Gleise in Längsrichtung: Schwellen und zwei Schienen.
+      const vertical = t.rect.h >= t.rect.w;
+      for (const frac of [1 / 3, 2 / 3]) {
+        const c = (vertical ? t.rect.x : t.rect.y) + Math.round((vertical ? t.rect.w : t.rect.h) * frac);
+        const sleeper = vertical ? { x: c - 12, y: t.rect.y, w: 24, h: t.rect.h } : { x: t.rect.x, y: c - 12, w: t.rect.w, h: 24 };
+        rectItem('terrain', sleeper, { base: 0x5b4a38, pattern: { kind: 'schwellen', color: 0x4a3b2c, dir: vertical ? 'v' : 'h' } });
+        for (const off of [-8, 6]) {
+          const rail = vertical ? { x: c + off, y: t.rect.y, w: 2, h: t.rect.h } : { x: t.rect.x, y: c + off, w: t.rect.w, h: 2 };
+          rectItem('terrain', rail, 0x2d3136);
+        }
+      }
+    }
   }
-  for (const s of g.sidewalks) rectItem('sidewalk', s, COLORS.sidewalk);
+  for (const s of g.sidewalks) rectItem('sidewalk', s, SIDEWALK);
   for (const r of g.roads) {
-    rectItem('road', r.rect, ROAD_CLASS_DRIVABLE[r.spec.roadClass] ? COLORS.road : COLORS.sidewalk);
-    if (ROAD_CLASS_DRIVABLE[r.spec.roadClass] && r.spec.roadClass !== 'feldweg') {
+    rectItem('road', r.rect, ROAD_FILL[r.spec.roadClass]);
+    const cls = r.spec.roadClass;
+    if (ROAD_CLASS_DRIVABLE[cls] && (cls === 'haupt' || cls === 'quartier' || cls === 'gewerbe')) {
       items.push({
         layer: 'marking',
         bounds: { ...r.rect },
         kind: 'dashes',
         fill: COLORS.roadMarking,
-        dashes: { horizontal: r.spec.axis === 'h', dash: 24, gap: 24, thickness: 4 },
+        dashes: { horizontal: r.spec.axis === 'h', dash: 24, gap: 24, thickness: cls === 'haupt' ? 4 : 3 },
       });
     }
   }
-  for (const p of spec.plazas ?? []) rectItem('plaza', p.rect, PLAZA_FILL);
+  for (const p of spec.plazas ?? []) rectItem('plaza', p.rect, PLAZA[p.surface ?? 'pflaster']);
+  for (const p of spec.parking ?? []) {
+    const horizontal = Math.abs(Math.cos(p.heading)) >= Math.abs(Math.sin(p.heading));
+    const w = horizontal ? 52 : 30;
+    const h = horizontal ? 30 : 52;
+    rectItem('marking', { x: p.x - w / 2, y: p.y - h / 2, w, h }, COLORS.roadMarking, { noFill: true, alpha: 0.85, stroke: { color: COLORS.roadMarking, width: 2 } });
+  }
   for (const b of spec.buildings ?? []) {
     rectItem('building', { x: b.rect.x - 3, y: b.rect.y - 3, w: b.rect.w + 6, h: b.rect.h + 6 }, COLORS.wall);
-    rectItem('building', b.rect, b.provisional ? PROVISIONAL_ROOF : COLORS.roof);
+    rectItem('building', b.rect, b.provisional ? PROVISIONAL_ROOF : { base: COLORS.roof, pattern: { kind: 'ziegel', color: COLORS.roofDark } });
     const dark = b.provisional ? 0x6b747c : COLORS.roofDark;
     if (b.rect.w >= b.rect.h) rectItem('building', { x: b.rect.x + 4, y: b.rect.y + b.rect.h / 2 - 2, w: b.rect.w - 8, h: 4 }, dark);
     else rectItem('building', { x: b.rect.x + b.rect.w / 2 - 2, y: b.rect.y + 4, w: 4, h: b.rect.h - 8 }, dark);
@@ -63,8 +117,8 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
       const cy = p.rect.y + p.rect.h / 2;
       items.push({ layer: 'prop', bounds: { ...p.rect }, kind: 'circle', fill: COLORS.tree, stroke: { color: COLORS.hedge, width: 2 } });
       rectItem('prop', { x: cx - 3, y: cy - 3, w: 6, h: 6 }, COLORS.trunk);
-    } else if (p.kind === 'water') rectItem('prop', p.rect, COLORS.water, { stroke: { color: 0xffffff, width: 2 } });
-    else rectItem('prop', p.rect, COLORS.trunk);
+    } else if (p.kind === 'water') rectItem('prop', p.rect, TERRAIN.wasser, { stroke: { color: 0xcfe6f2, width: 2 } });
+    else rectItem('prop', p.rect, FENCE);
   }
   for (const b of g.barriers) for (const post of b.posts) rectItem('post', post, POST_FILL, { stroke: { color: 0xffffff, width: 1 } });
 

@@ -15,6 +15,7 @@ export const kanaeleSpec: WorldSpecV2 = {
   grid: 16,
   borderThickness: 16,
   playerStart: { x: 480, y: 576 },
+  sidewalkWidth: 16, // Gehweg grenzt an den Platz, überlappt ihn nicht
   exceptions: [{ ref: 'fx-weg-1', rule: 'grid', reason: '48-px-Fußweg: Mittellinie liegt auf dem Raster, die Kanten liegen systembedingt auf halbem Raster' }],
   areas: [
     { id: 'fx-bereich-1', kind: 'altstadt', rects: [{ x: 480, y: 96, w: 800, h: 640 }] },

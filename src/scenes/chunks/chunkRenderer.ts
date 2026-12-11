@@ -3,6 +3,7 @@ import type { RenderModel } from '../../world/renderModel';
 import type { Rect } from '../../world/types';
 import { chunkBox, chunkKey, resolveChunkConfig, ChunkResidency, type ChunkConfig, type ChunkCoord, type ResidencyStats } from './chunkMath';
 import { paintChunk } from './chunkPainter';
+import { clearPatternCache } from './patterns';
 
 /** Messwerte des Chunk-Renderers. `computedBytes` ist **berechnet**, kein beobachteter Speicherbedarf. */
 export interface ChunkStats extends ResidencyStats {
@@ -120,5 +121,6 @@ export class ChunkRenderer {
     if (this.destroyed) return;
     this.destroyed = true;
     this.residency.clear((key) => this.release(key));
+    clearPatternCache();
   }
 }

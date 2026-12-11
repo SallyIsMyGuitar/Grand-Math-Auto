@@ -563,7 +563,7 @@ Entscheidungen: DECISIONS.md „CI/CD-Optimierung“ und „Review-Korrekturen B
 
 
 ## Technisches Kartenfundament Zahlenheim (11.12.2026, ZH-01 bis ZH-08, Paket 1)
-Branch `feature/zahlenheim-foundation`, entwickelt auf `main` @ `2c7bfce`, mit `main` @ `660dc1f` (PR #33, CI/CD-Abschlussdokumentation) zusammengeführt; Anwendungscode-Version `0.9.0-prototype` unverändert. Freigabe F1–F6: DECISIONS.md. **Paket 2 nicht begonnen.** Nicht freigegeben: kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
+Branch `feature/zahlenheim-foundation`, entwickelt auf `main` @ `2c7bfce`, mit `main` @ `660dc1f` (PR #33, CI/CD-Abschlussdokumentation) zusammengeführt; Anwendungscode-Version `0.9.0-prototype` unverändert. Freigabe F1–F6: DECISIONS.md. Paket 2 siehe unten. Nicht freigegeben: kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
 
 | ID | Aufgabe | Status |
 |---|---|---|
@@ -575,6 +575,16 @@ Branch `feature/zahlenheim-foundation`, entwickelt auf `main` @ `2c7bfce`, mit `
 | ZH-06 | Kartenvalidator und Analysemodule (Fußgänger-Erreichbarkeit, Replays, Wendeflächen, Zustandsgraph) | implementiert, getestet; Grenzen dokumentiert |
 | ZH-07 | Integration, Browser-Tests, Messungen, Gesamttests | siehe TESTING.md |
 | ZH-08 | Dokumentation, Draft-PR | Draft-PR zur unabhängigen Codex-Prüfung |
+
+### Zahlenheim Paket 2 (Meilenstein A, 11.12.2026; Auftrag und Delegation: DECISIONS.md, ZD-01 bis ZD-09)
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZH-09 | Straßennetz, Gelände, Weltgrenzen, Sperren (`src/world/maps/zahlenheim/`) | implementiert, getestet (`zahlenheim.test.ts`) |
+| ZH-10 | Marktplatz, autofreie Bereiche mit Poller-Toren, Grundstücke, Parkplätze, 14 Fahrzeuge, neun Wendeflächen | implementiert, getestet |
+| ZH-11 | Darstellung (Muster, Markierungen, Gleise, provisorische Gebäude), Gesamtplan aus den Kartendaten (`planSvg`) | implementiert; Screenshots in `docs/zahlenheim/` |
+| ZH-12 | Umstellung der Standardwelt auf Zahlenheim, Anpassung Register-, Produktions- und Welten-Tests | implementiert, getestet |
+
+Stand: Zahlenheim ist Standardwelt im Branch (nicht gemergt, nicht deployed). Gebäude sind provisorische Grundrisse; **Paket 3 (Bebauung, Landmarken, Marker) folgt.** Weiterhin offen: unabhängiges Review (nach Paket 3, Paket 1–3), fachliche Abnahme, physischer iPad-Test, EXT-01, K-A.
 
 **Abnahmekriterien Kartenzugang (angepasst nach F1-neu):** (1) Der öffentliche Build wertet keinen URL-Parameter zur Kartenauswahl aus (Produktions-Build-Tests). (2) Paket 1: Standardwelt bleibt Diedorf; es wird keine unvollständige Zahlenheim-Karte öffentlich ausgeliefert. (3) Paket 2: Der Produktions-Build lädt ohne Parameter Zahlenheim – erst nach Freigabe des Kartenprototyps (`DEFAULT_MAP_KEY` und die Standardwelt-Tests `map-registry.test.ts`, `prod.spec.ts`, `app.spec.ts` werden dann gemeinsam umgestellt). (4) Diedorf bleibt als interne Testfixture (Regressionstests, SHA-256 der Karten-JSON) erhalten, aber nicht öffentlich erreichbar.
 

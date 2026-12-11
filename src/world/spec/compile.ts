@@ -10,6 +10,7 @@ import { deriveRenderModel } from './render';
 import {
   AREA_KINDS,
   COLLISION_CHANNELS,
+  PLAZA_SURFACES,
   EXCEPTION_RULES,
   ROAD_CLASSES,
   ROAD_CLASS_WIDTH,
@@ -103,6 +104,7 @@ export function validateSpecShape(raw: unknown): string[] {
     needId(p, label, errors);
     rectOf(p['rect'], `${label}.rect`, errors);
     if (typeof p['carFree'] !== 'boolean') errors.push(`${label}: "carFree" muss true/false sein`);
+    if (p['surface'] !== undefined && !PLAZA_SURFACES.includes(p['surface'] as never)) errors.push(`${label}: "surface" muss ${PLAZA_SURFACES.join('/')} sein`);
     if (p['enclosure'] !== undefined && (!Array.isArray(p['enclosure']) || !p['enclosure'].every(isStr))) errors.push(`${label}: "enclosure" muss eine Liste von IDs sein`);
   });
   list(raw, 'barriers', errors, (b, label) => {
@@ -113,8 +115,15 @@ export function validateSpecShape(raw: unknown): string[] {
     }
     for (const k of ['postSize', 'gap']) if (b[k] !== undefined && (!isNum(b[k]) || (b[k] as number) <= 0)) errors.push(`${label}: "${k}" muss größer als 0 sein`);
   });
+  list(raw, 'lots', errors, (l, label) => {
+    needId(l, label, errors);
+    if (!AREA_KINDS.includes(l['area'] as never)) errors.push(`${label}: "area" muss ${AREA_KINDS.join('/')} sein`);
+    if (!isStr(l['purpose'])) errors.push(`${label}: "purpose" fehlt`);
+    rectOf(l['rect'], `${label}.rect`, errors);
+  });
   list(raw, 'buildings', errors, (b, label) => {
     needId(b, label, errors);
+    if (b['lotId'] !== undefined && !isStr(b['lotId'])) errors.push(`${label}: "lotId" muss Text sein`);
     rectOf(b['rect'], `${label}.rect`, errors);
     if (b['typeId'] !== undefined && !isStr(b['typeId'])) errors.push(`${label}: "typeId" muss Text sein`);
     if (b['provisional'] !== undefined && typeof b['provisional'] !== 'boolean') errors.push(`${label}: "provisional" muss true/false sein`);
@@ -158,6 +167,7 @@ function collectIds(spec: WorldSpecV2): { id: string; kind: string }[] {
   push('road', spec.roads);
   push('plaza', spec.plazas);
   push('barrier', spec.barriers);
+  push('lot', spec.lots);
   push('building', spec.buildings);
   push('prop', spec.props);
   push('parking', spec.parking);
@@ -191,6 +201,7 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
   for (const t of spec.terrain ?? []) checkInside(t.id, t.rect);
   for (const r of g.roads) checkInside(r.spec.id, r.rect);
   for (const p of spec.plazas ?? []) checkInside(p.id, p.rect);
+  for (const l of spec.lots ?? []) checkInside(l.id, l.rect);
   for (const b of spec.buildings ?? []) checkInside(b.id, b.rect);
   for (const p of spec.props ?? []) checkInside(p.id, p.rect);
   for (const t of spec.turnAreas ?? []) checkInside(t.id, t.rect);
@@ -227,6 +238,29 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
     for (const s of surfaces) if (overlaps(b.rect, s.rect)) errors.push(`Gebäude ${b.id} überlappt ${s.id}`);
   }
 
+  // Plätze liegen weder auf Fahrbahnen/Gehwegen noch aufeinander noch auf Wendeflächen
+  const plazaList = spec.plazas ?? [];
+  for (const [i, p] of plazaList.entries()) {
+    for (const s of surfaces) if (s.id !== p.id && overlaps(p.rect, s.rect)) errors.push(`Platz ${p.id} überlappt ${s.id}`);
+    for (const q of plazaList.slice(i + 1)) if (overlaps(p.rect, q.rect)) errors.push(`Plätze ${p.id} und ${q.id} überlappen`);
+  }
+
+  // Grundstücke: keine Überlappung untereinander oder mit Verkehrsflächen; Gebäude liegen in ihrem Grundstück
+  const lots = spec.lots ?? [];
+  for (const [i, l] of lots.entries()) {
+    for (const s of surfaces) if (overlaps(l.rect, s.rect)) errors.push(`Grundstück ${l.id} überlappt ${s.id}`);
+    for (const m of lots.slice(i + 1)) if (overlaps(l.rect, m.rect)) errors.push(`Grundstücke ${l.id} und ${m.id} überlappen`);
+  }
+  const lotById = new Map(lots.map((l) => [l.id, l]));
+  for (const b of spec.buildings ?? []) {
+    if (b.lotId === undefined) continue;
+    const l = lotById.get(b.lotId);
+    if (!l) errors.push(`Gebäude ${b.id}: Grundstück "${b.lotId}" existiert nicht`);
+    else if (b.rect.x < l.rect.x || b.rect.y < l.rect.y || b.rect.x + b.rect.w > l.rect.x + l.rect.w || b.rect.y + b.rect.h > l.rect.y + l.rect.h) {
+      errors.push(`Gebäude ${b.id} liegt nicht vollständig in Grundstück ${b.lotId}`);
+    }
+  }
+
   // Wendeflächen
   for (const t of spec.turnAreas ?? []) {
     const need = (t.size ?? 'regular') === 'regular' ? TURN_AREA_REGULAR : TURN_AREA_MIN;
@@ -260,6 +294,7 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
     if (!ok) notes.push(`Raster: ${id} liegt nicht auf dem ${grid}-px-Raster (${r.x},${r.y},${r.w}×${r.h}); bei Absicht als Ausnahme "grid" dokumentieren`);
   };
   for (const r of g.roads) gridCheck(r.spec.id, r.rect);
+  for (const l of spec.lots ?? []) gridCheck(l.id, l.rect);
   for (const b of spec.buildings ?? []) gridCheck(b.id, b.rect);
   for (const p of spec.plazas ?? []) gridCheck(p.id, p.rect);
   for (const t of spec.turnAreas ?? []) gridCheck(t.id, t.rect);

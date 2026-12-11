@@ -3,15 +3,15 @@ import { fixtureMapEntries } from '../../../src/testing/fixtureMaps';
 import { DEFAULT_MAP_KEY, MAP_REGISTRY, resolveMapSelection, selectMap } from '../../../src/world/maps';
 
 describe('Kartenwahl (interne Testauswahl ?welt=…, F1 geändert)', () => {
-  it('ohne Parameter: Standardwelt Diedorf, kein Hinweis', () => {
+  it('ohne Parameter: Standardwelt Zahlenheim, kein Hinweis', () => {
     for (const search of ['', '?', '?x=1', '?foo=bar&baz']) {
       const s = resolveMapSelection(search);
-      expect(s.key, search).toBe('diedorf');
+      expect(s.key, search).toBe('zahlenheim');
       expect(s.notice).toBeNull();
       expect(s.requested).toBeNull();
-      expect(s.load().data.id).toBe('diedorf-testkarte');
+      expect(s.load().data.id).toBe('zahlenheim');
     }
-    expect(DEFAULT_MAP_KEY).toBe('diedorf');
+    expect(DEFAULT_MAP_KEY).toBe('zahlenheim');
   });
 
   it('bekannte Welten, unabhängig von Groß-/Kleinschreibung und Leerraum', () => {
@@ -38,9 +38,9 @@ describe('Kartenwahl (interne Testauswahl ?welt=…, F1 geändert)', () => {
     ];
     for (const [search, notice] of cases) {
       const s = resolveMapSelection(search);
-      expect(s.key, search).toBe('diedorf');
+      expect(s.key, search).toBe('zahlenheim');
       expect(s.notice, search).toMatch(notice);
-      expect(s.load().data.id).toBe('diedorf-testkarte');
+      expect(s.load().data.id).toBe('zahlenheim');
     }
   });
 
@@ -81,7 +81,9 @@ describe('Öffentlicher Build: kein URL-Parameter zur Kartenauswahl (F1, geände
     expect(selectMap('?welt=gibtsnicht', MAP_REGISTRY, true).notice).toMatch(/Unbekannte Welt/);
   });
 
-  it('Standardwelt in Paket 1 ist Diedorf; Zahlenheim wird erst mit dem freigegebenen Prototyp aus Paket 2 Standard', () => {
-    expect(DEFAULT_MAP_KEY).toBe('diedorf');
+  it('Standardwelt ist Zahlenheim (F1); Diedorf ist nur noch intern explizit wählbar', () => {
+    expect(DEFAULT_MAP_KEY).toBe('zahlenheim');
+    expect(selectMap('', MAP_REGISTRY, false).load().data.id).toBe('zahlenheim');
+    expect(selectMap('?welt=diedorf', MAP_REGISTRY, true).load().data.id).toBe('diedorf-testkarte');
   });
 });

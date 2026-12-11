@@ -31,8 +31,28 @@ export const ROAD_CLASS_DRIVABLE: Readonly<Record<RoadClass, boolean>> = {
 export type AreaKind = 'altstadt' | 'schul_wohnviertel' | 'gewerbegebiet' | 'freizeit_sport' | 'gruener_ortsrand';
 export const AREA_KINDS: readonly AreaKind[] = ['altstadt', 'schul_wohnviertel', 'gewerbegebiet', 'freizeit_sport', 'gruener_ortsrand'];
 
-export type TerrainKind = 'gras' | 'wald' | 'wasser' | 'bahn' | 'acker' | 'huegel';
-export const TERRAIN_KINDS: readonly TerrainKind[] = ['gras', 'wald', 'wasser', 'bahn', 'acker', 'huegel'];
+export type TerrainKind =
+  | 'gras'
+  | 'wald'
+  | 'wasser'
+  | 'bahn'
+  | 'acker'
+  | 'huegel'
+  // Oberflächen (nie fest, reine Bodendarstellung; Paket 2)
+  | 'asphalt'
+  | 'pflaster'
+  | 'kies'
+  | 'schotter'
+  | 'sportrasen'
+  | 'park'
+  | 'hof'
+  | 'garten'
+  | 'liegewiese'
+  | 'baustelle';
+export const TERRAIN_KINDS: readonly TerrainKind[] = [
+  'gras', 'wald', 'wasser', 'bahn', 'acker', 'huegel',
+  'asphalt', 'pflaster', 'kies', 'schotter', 'sportrasen', 'park', 'hof', 'garten', 'liegewiese', 'baustelle',
+];
 
 /**
  * Kollisionskanal eines Objekts (ZH-03): `beide` blockiert Fußgänger und Fahrzeuge, `fahrzeug` nur Fahrzeuge
@@ -81,10 +101,17 @@ export interface RoadSpec {
   sidewalks?: 'both' | 'none';
 }
 
+/** Oberfläche eines Platzes (nur Darstellung). */
+export type PlazaSurface = 'pflaster' | 'hof' | 'park' | 'sport' | 'bad' | 'wiese';
+export const PLAZA_SURFACES: readonly PlazaSurface[] = ['pflaster', 'hof', 'park', 'sport', 'bad', 'wiese'];
+
 /** Platz (z. B. Marktplatz). `carFree` verlangt eine Absperrung über `enclosure` (Poller-Linien). */
 export interface PlazaSpec {
   id: string;
+  name?: string;
   rect: RectSpec;
+  /** Oberfläche für die Darstellung (Standard `pflaster`). */
+  surface?: PlazaSurface;
   carFree: boolean;
   /** IDs von `barriers`, die den Platz fahrzeugdicht umschließen. */
   enclosure?: string[];
@@ -104,8 +131,24 @@ export interface BarrierSpec {
   gap?: number;
 }
 
+/**
+ * Baugrundstück (Paket 2/3): semantisch reservierte Fläche eines Gebäudes bzw. einer Gebäudegruppe. Grundstücke
+ * überlappen weder einander noch Verkehrsflächen. Im Kartenprototyp trägt jedes Grundstück ein provisorisches Gebäude,
+ * das Paket 3 durch die Bebauung ersetzt.
+ */
+export interface LotSpec {
+  id: string;
+  name?: string;
+  area: AreaKind;
+  rect: RectSpec;
+  /** Zweck der Reservierung (z. B. `schule`, `wohnhaus`); frei, aber stabil. */
+  purpose: string;
+}
+
 export interface BuildingSpec {
   id: string;
+  /** Grundstück, auf dem das Gebäude steht (muss vollständig darin liegen). */
+  lotId?: string;
   /** Opake Katalogkennung (Gebäudekatalog folgt mit Paket 3). */
   typeId?: string;
   rect: RectSpec;
@@ -169,6 +212,7 @@ export interface WorldSpecV2 {
   roads?: RoadSpec[];
   plazas?: PlazaSpec[];
   barriers?: BarrierSpec[];
+  lots?: LotSpec[];
   buildings?: BuildingSpec[];
   props?: PropSpec[];
   parking?: ParkingSpec[];

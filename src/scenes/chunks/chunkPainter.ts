@@ -1,4 +1,5 @@
 import type { RenderItem, RenderModel } from '../../world/renderModel';
+import { patternTile } from './patterns';
 import type { Rect } from '../../world/types';
 
 /** Der vom Painter benötigte Ausschnitt der Canvas-2D-API (für Tests ersetzbar). */
@@ -16,6 +17,8 @@ export interface PaintContext {
   save(): void;
   restore(): void;
   translate(x: number, y: number): void;
+  /** Optional: Musterfüllung (fehlt in Unit-Test-Attrappen; dann einfarbige Fläche). */
+  createPattern?(image: CanvasImageSource, repetition: string): CanvasPattern | null;
 }
 
 export const cssColor = (n: number): string => `#${(n & 0xffffff).toString(16).padStart(6, '0')}`;
@@ -27,7 +30,14 @@ function paintItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
   ctx.globalAlpha = item.alpha ?? 1;
   ctx.fillStyle = cssColor(item.fill);
   if (item.kind === 'rect') {
-    ctx.fillRect(b.x, b.y, b.w, b.h);
+    if (!item.noFill) {
+      if (item.pattern && ctx.createPattern) {
+        const tile = patternTile(item.fill, item.pattern);
+        const pat = tile ? ctx.createPattern(tile, 'repeat') : null;
+        if (pat) ctx.fillStyle = pat;
+      }
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+    }
     if (item.stroke) {
       ctx.strokeStyle = cssColor(item.stroke.color);
       ctx.lineWidth = item.stroke.width;
