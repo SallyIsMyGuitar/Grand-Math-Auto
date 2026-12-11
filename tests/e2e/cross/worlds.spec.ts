@@ -113,7 +113,7 @@ test.describe('Kollisionskanäle im Browser (Testwelt fixture-kanaele)', () => {
     await teleportVehicle(page, 'fx-auto-1', gapCenter, 580, -Math.PI / 2, 0);
     await teleport(page, gapCenter - 26, 580);
     await keys.tap('KeyL');
-    expect((await snap(page)).mode).toBe('driving');
+    await expect.poll(async () => (await snap(page)).mode, { message: 'Einsteigen' }).toBe('driving');
     await resetStats(page);
     await keys.hold('KeyP', 3);
     const s = await snap(page);
@@ -134,7 +134,7 @@ test.describe('Kollisionskanäle im Browser (Testwelt fixture-kanaele)', () => {
     await teleportVehicle(page, 'fx-auto-2', 1650, 640, 0, 0);
     await teleport(page, 1650, 640 + 28);
     await keys.tap('KeyL');
-    expect((await snap(page)).mode).toBe('driving');
+    await expect.poll(async () => (await snap(page)).mode, { message: 'Einsteigen' }).toBe('driving');
     await resetStats(page);
     await keys.hold('KeyP', 3);
     const s = await snap(page);

@@ -557,3 +557,22 @@ Entscheidungen: DECISIONS.md „CI/CD-Optimierung“ und „Review-Korrekturen B
 | Kontrollierte GitHub-Integrationstests (AK-CI-3) | PR #28/#29 (geschlossen), TESTING.md | IT-01 bis IT-05 bestanden und unabhängig bestätigt; **IT-06 und IT-07 teilweise belegt; IT-08 offen**; gemeinsame Integrationsrunde erst nach dem Nachreview von PR #30 und gesonderter Freigabe |
 | Dokumentations-PR #30 (Draft): Nachreview, Merge | Game Director nach Codex-Nachreview | ausstehend |
 | Reguläres Deployment (AK-CI-5), technische Gesamtabnahme | nur mit ausdrücklicher Freigabe des Game Directors | ausstehend |
+
+
+## Technisches Kartenfundament Zahlenheim (11.12.2026, ZH-01 bis ZH-08, Paket 1)
+Branch `feature/zahlenheim-foundation`, Basis `main` @ `2c7bfce`, Anwendungscode-Version `0.9.0-prototype` unverändert. Freigabe F1–F6: DECISIONS.md. **Paket 2 nicht begonnen.** Nicht freigegeben: kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZH-01 | WorldSpec-v2-Typen, Compiler, V1-kompatible Sicht, Validierung | implementiert, getestet (`worldspec.test.ts`) |
+| ZH-02 | Kartenregister und interne Kartenwahl (F1-neu: kein öffentlicher URL-Parameter; `?welt=` nur im E2E-Build; Standardwelt-Umstellung auf Zahlenheim erst mit Paket 2) | implementiert, getestet (Unit und Browser) |
+| ZH-03 | Getrennte Kollisionskanäle, Regressionstests (Diedorf unverändert) | implementiert, getestet |
+| ZH-04 | Spatial Index, Äquivalenztests zur linearen Auflösung | implementiert, getestet |
+| ZH-05 | Chunk-Renderer-Prototyp (statisch gebackene Chunk-Texturen, Cache, Canvas-Fallback, Ressourcenfreigabe) | implementiert, getestet; Rendering-Entscheidung weiter offen |
+| ZH-06 | Kartenvalidator und Analysemodule (Fußgänger-Erreichbarkeit, Replays, Wendeflächen, Zustandsgraph) | implementiert, getestet; Grenzen dokumentiert |
+| ZH-07 | Integration, Browser-Tests, Messungen, Gesamttests | siehe TESTING.md |
+| ZH-08 | Dokumentation, Draft-PR | Draft-PR zur unabhängigen Codex-Prüfung |
+
+**Abnahmekriterien Kartenzugang (angepasst nach F1-neu):** (1) Der öffentliche Build wertet keinen URL-Parameter zur Kartenauswahl aus (Produktions-Build-Tests). (2) Paket 1: Standardwelt bleibt Diedorf; es wird keine unvollständige Zahlenheim-Karte öffentlich ausgeliefert. (3) Paket 2: Der Produktions-Build lädt ohne Parameter Zahlenheim – erst nach Freigabe des Kartenprototyps (`DEFAULT_MAP_KEY` und die Standardwelt-Tests `map-registry.test.ts`, `prod.spec.ts`, `app.spec.ts` werden dann gemeinsam umgestellt). (4) Diedorf bleibt als interne Testfixture (Regressionstests, SHA-256 der Karten-JSON) erhalten, aber nicht öffentlich erreichbar.
+
+Offen für Paket 2 (nicht Teil von Paket 1): **Umstellung der öffentlichen Standardwelt auf Zahlenheim (`DEFAULT_MAP_KEY`) nach Freigabe des Kartenprototyps, Diedorf danach nur noch als Testfixture (F1-neu)**; Übergabe der Runden A bis C; Straßen-, Gelände- und Quartierdaten; Wendeflächen und Poller-Geometrie für Zahlenheim; endgültige Entscheidung zu Poller-Spielraum und Wendeflächengröße; Weltenauswahl (K-A); Rendering-/Pixel-Art-Entscheidung; physischer iPad-Test.

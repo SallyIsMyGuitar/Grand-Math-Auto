@@ -6,7 +6,7 @@
  * Aufruf: node scripts/measure-zahlenheim.mjs <url> [welt] [--canvas]
  *
  * Gemessen werden: berechneter Texturspeicher (Chunk-Statistik) und tatsächlich beobachteter Speicher
- * (Linux: Summe der RSS aller Chromium-Prozesse laut /proc; JS-Heap laut performance.memory), jeweils vor und nach dem
+ * (Linux: Summe der RSS aller Chromium-Prozesse laut /proc – Annahme: kein weiterer Chromium läuft; JS-Heap laut performance.memory), jeweils vor und nach dem
  * Durchqueren der Karte, sowie Bake-Zeiten. Die Werte gelten nur für diese Umgebung (Software-Rendering im Container);
  * sie ersetzen keinen Test auf dem physischen iPad.
  */
@@ -18,24 +18,17 @@ const { chromium } = require('playwright');
 const [, , url = 'http://localhost:4180', world = 'zahlenheim', flag] = process.argv;
 const canvas = flag === '--canvas';
 
-const rssOfTree = (rootPid) => {
-  const kids = new Map();
+/** Summe der RSS aller Prozesse, deren Kommandozeile den Chromium-Ordner enthält (Browser, GPU-, Renderer-Prozesse). */
+const chromiumRss = () => {
+  let total = 0;
   for (const d of readdirSync('/proc').filter((n) => /^\d+$/.test(n))) {
     try {
-      const stat = readFileSync(`/proc/${d}/stat`, 'utf8');
-      const ppid = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1]);
-      (kids.get(ppid) ?? kids.set(ppid, []).get(ppid)).push(Number(d));
+      const cmd = readFileSync(`/proc/${d}/cmdline`, 'utf8');
+      if (!cmd.includes('chromium') || !cmd.includes('chrome')) continue;
+      const m = readFileSync(`/proc/${d}/status`, 'utf8').match(/VmRSS:\s+(\d+) kB/);
+      if (m) total += Number(m[1]) * 1024;
     } catch { /* Prozess beendet */ }
   }
-  let total = 0;
-  const walk = (pid) => {
-    try {
-      const m = readFileSync(`/proc/${pid}/status`, 'utf8').match(/VmRSS:\s+(\d+) kB/);
-      if (m) total += Number(m[1]) * 1024;
-    } catch { /* ignorieren */ }
-    for (const k of kids.get(pid) ?? []) walk(k);
-  };
-  walk(rootPid);
   return total;
 };
 
@@ -44,7 +37,6 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--enable-precise-memory-info', ...(canvas ? ['--disable-webgl', '--disable-3d-apis'] : [])],
 });
 const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
-const pid = browser.process().pid;
 await page.goto(`${url}/?welt=${world}`);
 await page.waitForFunction(() => window.__gma?.isRunning() && window.__gma.snapshot().simSteps > 0);
 const sample = async (label) => {
@@ -53,7 +45,7 @@ const sample = async (label) => {
     const snap = window.__gma.snapshot();
     return { renderer: snap.renderer, chunks: snap.chunks, textures: snap.textureKeys, heap: performance.memory?.usedJSHeapSize ?? null };
   });
-  return { label, ...s, rssMB: Math.round(rssOfTree(pid) / 1048576) };
+  return { label, ...s, rssMB: Math.round(chromiumRss() / 1048576) };
 };
 const rows = [await sample('Start')];
 const route = [[4800, 3600], [320, 3600], [4800, 300], [2560, 1920], [320, 320], [4800, 1920], [320, 1920], [2560, 3600], [2560, 300], [2720, 2040]];
