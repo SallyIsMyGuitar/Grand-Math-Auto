@@ -190,6 +190,8 @@ export interface BuildingStyle {
   ridge?: 'h' | 'v';
   /** Geschosse (Metadaten für Dokumentation, steuert Anzahl der Schornsteine und Gauben). */
   storeys?: number;
+  /** Gebäudeteile entlang des Firsts (1–4): Reihenhauszeilen und Brandmauern, rein darstellend. */
+  bays?: number;
   features?: BuildingFeature[];
   /** Beschriftung ausgewählter Gebäude (Z31). */
   label?: string;

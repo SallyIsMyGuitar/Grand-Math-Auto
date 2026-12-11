@@ -1,5 +1,7 @@
 import type {
   AreaKind,
+  DecorationSpec,
+  PlaceSpec,
   BarrierSpec,
   BuildingSpec,
   LotSpec,
@@ -46,6 +48,8 @@ export class MapKit {
   readonly barriers: BarrierSpec[] = [];
   readonly lots: LotSpec[] = [];
   readonly buildings: BuildingSpec[] = [];
+  readonly decorations: DecorationSpec[] = [];
+  readonly places: PlaceSpec[] = [];
   readonly props: PropSpec[] = [];
   readonly parking: ParkingSpec[] = [];
   readonly vehicles: VehicleSpec[] = [];
@@ -161,6 +165,8 @@ export class MapKit {
       barriers: this.barriers,
       lots: this.lots,
       buildings: this.buildings,
+      decorations: this.decorations,
+      places: this.places,
       props: this.props,
       parking: this.parking,
       vehicles: this.vehicles,

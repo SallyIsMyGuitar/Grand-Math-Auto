@@ -1,7 +1,10 @@
 import type { WorldSpecV2 } from '../../spec/types';
+import { addAusstattung } from './ausstattung';
+import { addBuildings } from './bebauung';
 import { addTerrain } from './gelaende';
 import { addLots } from './grundstuecke';
 import { MapKit } from './kit';
+import { addPlaces } from './orte';
 import { addPlazas } from './plaetze';
 import { addRoads } from './strassen';
 import { addTraffic } from './verkehr';
@@ -22,10 +25,11 @@ export function buildZahlenheimSpec(): WorldSpecV2 {
   addPlazas(k);
   addLots(k);
   addTraffic(k);
-  // Kartenprototyp (Paket 2): jedes Grundstück trägt bis zur Bebauung (Paket 3) ein provisorisches Gebäude.
-  for (const lot of k.lots) {
-    k.buildings.push({ id: `bau-${lot.id.slice(4)}`, lotId: lot.id, rect: { ...lot.rect }, typeId: 'provisorisch', provisional: true });
-  }
+  // Paket 3: Bebauung, Ausstattung und Orte. Die Gebäude füllen ihre Grundstücke, damit die Kollisionsgeometrie der
+  // Paket-2-Karte unverändert bleibt; Ausstattung und Orte sind rein darstellend.
+  addBuildings(k);
+  addAusstattung(k, ZAHLENHEIM_WIDTH, ZAHLENHEIM_HEIGHT);
+  addPlaces(k);
   return k.toSpec({
     id: 'zahlenheim',
     displayName: 'Zahlenheim (Kartenprototyp)',

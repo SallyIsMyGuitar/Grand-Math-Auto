@@ -146,6 +146,7 @@ export function validateSpecShape(raw: unknown): string[] {
         if (st['pattern'] !== undefined && !PATTERN_KINDS.includes(st['pattern'] as never)) errors.push(`${label}.style: "pattern" muss ${PATTERN_KINDS.join('/')} sein`);
         if (st['ridge'] !== undefined && st['ridge'] !== 'h' && st['ridge'] !== 'v') errors.push(`${label}.style: "ridge" muss "h" oder "v" sein`);
         if (st['storeys'] !== undefined && (!isNum(st['storeys']) || st['storeys'] < 1 || st['storeys'] > 6)) errors.push(`${label}.style: "storeys" muss eine Zahl von 1 bis 6 sein`);
+        if (st['bays'] !== undefined && (!isNum(st['bays']) || !Number.isInteger(st['bays']) || st['bays'] < 1 || st['bays'] > 4)) errors.push(`${label}.style: "bays" muss eine ganze Zahl von 1 bis 4 sein`);
         if (st['features'] !== undefined) {
           if (!Array.isArray(st['features']) || !st['features'].every((f) => BUILDING_FEATURES.includes(f as never))) errors.push(`${label}.style: "features" muss eine Liste aus ${BUILDING_FEATURES.join('/')} sein`);
         }
@@ -333,9 +334,10 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
 
   // Ausstattung (Paket 3): innerhalb der Karte, nicht auf Fahrbahnen, Gehwegen, Wendeflächen oder Gebäuden
   const buildings = spec.buildings ?? [];
+  // Gehwege sind ausdrücklich zulässig (Laternen, Bänke, Fahrradständer stehen dort); verboten sind nur Fahrbahnen,
+  // Wendeflächen und Gebäude.
   const trafficSurfaces: { id: string; rect: Rect }[] = [
     ...g.roads.map((r) => ({ id: r.spec.id, rect: r.rect })),
-    ...g.sidewalks.map((r, i) => ({ id: `Gehweg ${i}`, rect: r })),
     ...(spec.turnAreas ?? []).map((t) => ({ id: t.id, rect: t.rect })),
   ];
   for (const d of spec.decorations ?? []) {
