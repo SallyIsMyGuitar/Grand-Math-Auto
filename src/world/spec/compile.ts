@@ -1,0 +1,325 @@
+import { PLAYER } from '../../config';
+import { vehicleOverlapsAny } from '../../entities/vehicle';
+import { circleOverlapsAny, type Colliders } from '../collision';
+import { checkRect, isNum, isRec, isStr, type Rec } from '../guards';
+import { createColliderSet } from '../spatialIndex';
+import type { Rect } from '../types';
+import { validateMapShape, type WorldMap } from '../worldMap';
+import { MIN_POST_GAP, deriveGeometry, deriveV1View, effectiveRoadWidth, type DerivedGeometry } from './derive';
+import { deriveRenderModel } from './render';
+import {
+  AREA_KINDS,
+  COLLISION_CHANNELS,
+  EXCEPTION_RULES,
+  ROAD_CLASSES,
+  ROAD_CLASS_WIDTH,
+  TERRAIN_KINDS,
+  WORLD_SPEC_SCHEMA_VERSION,
+  type WorldSpecV2,
+} from './types';
+
+/** Mindestgrößen der Wendeflächen (Runde B): regulär 128 × 128 px, mindestens 96 × 96 px. */
+export const TURN_AREA_MIN = 96;
+export const TURN_AREA_REGULAR = 128;
+/** Zielbereich der Fußgängerlücke zwischen Pollern (≈ 32 px); außerhalb nur ein Hinweis. */
+const GAP_NOTE_RANGE = [28, 36] as const;
+
+export interface SpecAnalysis {
+  errors: string[];
+  /** Hinweise ohne Fehlerwirkung (z. B. Rasterabweichungen ohne dokumentierte Ausnahme). */
+  notes: string[];
+  /** Nur bei fehlerfreier Spec. */
+  map?: WorldMap;
+}
+
+const OBSTACLE_KINDS = ['tree', 'water', 'fence'];
+
+function list(spec: Rec, key: string, errors: string[], each: (item: Rec, label: string) => void): void {
+  const v = spec[key];
+  if (v === undefined) return;
+  if (!Array.isArray(v)) {
+    errors.push(`"${key}" muss eine Liste sein`);
+    return;
+  }
+  v.forEach((item, i) => {
+    if (!isRec(item)) errors.push(`${key}[${i}]: Objekt erwartet`);
+    else each(item, `${key}[${i}]`);
+  });
+}
+
+const rectOf = (v: unknown, label: string, errors: string[]): void => void checkRect(v, label, errors);
+const needId = (o: Rec, label: string, errors: string[]): void => {
+  if (!isStr(o['id'])) errors.push(`${label}: "id" fehlt`);
+};
+
+/** Strukturprüfung der Rohdaten (vor jeder Ableitung). Meldet alle Fehler verständlich, wirft nie. */
+export function validateSpecShape(raw: unknown): string[] {
+  const errors: string[] = [];
+  if (!isRec(raw)) return ['Kartenspezifikation muss ein Objekt sein'];
+  if (raw['schemaVersion'] !== WORLD_SPEC_SCHEMA_VERSION) {
+    errors.push(`"schemaVersion" muss ${WORLD_SPEC_SCHEMA_VERSION} sein (ist ${JSON.stringify(raw['schemaVersion'])})`);
+  }
+  if (!isStr(raw['id'])) errors.push('Pflichtfeld "id" fehlt oder ist leer');
+  if (!isStr(raw['displayName'])) errors.push('Pflichtfeld "displayName" fehlt oder ist leer');
+  if (typeof raw['placeholder'] !== 'boolean') errors.push('Pflichtfeld "placeholder" muss true/false sein');
+  for (const key of ['width', 'height', 'grid', 'borderThickness']) {
+    const v = raw[key];
+    if (!isNum(v)) errors.push(`Pflichtfeld "${key}" fehlt oder ist keine endliche Zahl`);
+    else if (v <= 0) errors.push(`"${key}" muss größer als 0 sein (ist ${v})`);
+  }
+  if (raw['sidewalkWidth'] !== undefined && (!isNum(raw['sidewalkWidth']) || raw['sidewalkWidth'] <= 0)) {
+    errors.push('"sidewalkWidth" muss eine Zahl größer als 0 sein');
+  }
+  const start = raw['playerStart'];
+  if (!isRec(start) || !isNum(start['x']) || !isNum(start['y'])) errors.push('Pflichtfeld "playerStart" braucht endliche Zahlen x und y');
+
+  list(raw, 'exceptions', errors, (e, label) => {
+    if (!isStr(e['ref'])) errors.push(`${label}: "ref" fehlt`);
+    if (!EXCEPTION_RULES.includes(e['rule'] as never)) errors.push(`${label}: "rule" muss ${EXCEPTION_RULES.join('/')} sein`);
+    if (!isStr(e['reason'])) errors.push(`${label}: "reason" (Begründung) fehlt`);
+  });
+  list(raw, 'areas', errors, (a, label) => {
+    needId(a, label, errors);
+    if (!AREA_KINDS.includes(a['kind'] as never)) errors.push(`${label}: "kind" muss ${AREA_KINDS.join('/')} sein`);
+    if (!Array.isArray(a['rects']) || a['rects'].length === 0) errors.push(`${label}: "rects" braucht mindestens ein Rechteck`);
+    else a['rects'].forEach((r, i) => rectOf(r, `${label}.rects[${i}]`, errors));
+  });
+  list(raw, 'terrain', errors, (t, label) => {
+    needId(t, label, errors);
+    if (!TERRAIN_KINDS.includes(t['kind'] as never)) errors.push(`${label}: "kind" muss ${TERRAIN_KINDS.join('/')} sein`);
+    if (typeof t['solid'] !== 'boolean') errors.push(`${label}: "solid" muss true/false sein`);
+    rectOf(t['rect'], `${label}.rect`, errors);
+  });
+  list(raw, 'roads', errors, (r, label) => {
+    needId(r, label, errors);
+    if (!ROAD_CLASSES.includes(r['roadClass'] as never)) errors.push(`${label}: "roadClass" muss ${ROAD_CLASSES.join('/')} sein`);
+    if (r['axis'] !== 'h' && r['axis'] !== 'v') errors.push(`${label}: "axis" muss "h" oder "v" sein`);
+    for (const k of ['at', 'from', 'to']) if (!isNum(r[k])) errors.push(`${label}: "${k}" muss eine endliche Zahl sein`);
+    if (isNum(r['from']) && isNum(r['to']) && r['from'] >= r['to']) errors.push(`${label}: "from" muss kleiner als "to" sein`);
+    if (r['width'] !== undefined && (!isNum(r['width']) || r['width'] <= 0)) errors.push(`${label}: "width" muss eine Zahl größer als 0 sein`);
+    if (r['sidewalks'] !== undefined && r['sidewalks'] !== 'both' && r['sidewalks'] !== 'none') errors.push(`${label}: "sidewalks" muss both/none sein`);
+  });
+  list(raw, 'plazas', errors, (p, label) => {
+    needId(p, label, errors);
+    rectOf(p['rect'], `${label}.rect`, errors);
+    if (typeof p['carFree'] !== 'boolean') errors.push(`${label}: "carFree" muss true/false sein`);
+    if (p['enclosure'] !== undefined && (!Array.isArray(p['enclosure']) || !p['enclosure'].every(isStr))) errors.push(`${label}: "enclosure" muss eine Liste von IDs sein`);
+  });
+  list(raw, 'barriers', errors, (b, label) => {
+    needId(b, label, errors);
+    for (const k of ['a', 'b']) {
+      const pt = b[k];
+      if (!isRec(pt) || !isNum(pt['x']) || !isNum(pt['y'])) errors.push(`${label}: "${k}" braucht endliche Zahlen x und y`);
+    }
+    for (const k of ['postSize', 'gap']) if (b[k] !== undefined && (!isNum(b[k]) || (b[k] as number) <= 0)) errors.push(`${label}: "${k}" muss größer als 0 sein`);
+  });
+  list(raw, 'buildings', errors, (b, label) => {
+    needId(b, label, errors);
+    rectOf(b['rect'], `${label}.rect`, errors);
+    if (b['typeId'] !== undefined && !isStr(b['typeId'])) errors.push(`${label}: "typeId" muss Text sein`);
+    if (b['provisional'] !== undefined && typeof b['provisional'] !== 'boolean') errors.push(`${label}: "provisional" muss true/false sein`);
+  });
+  list(raw, 'props', errors, (p, label) => {
+    needId(p, label, errors);
+    if (!OBSTACLE_KINDS.includes(p['kind'] as string)) errors.push(`${label}: "kind" muss ${OBSTACLE_KINDS.join('/')} sein`);
+    rectOf(p['rect'], `${label}.rect`, errors);
+    if (p['channel'] !== undefined && !COLLISION_CHANNELS.includes(p['channel'] as never)) errors.push(`${label}: "channel" muss ${COLLISION_CHANNELS.join('/')} sein`);
+  });
+  list(raw, 'parking', errors, (p, label) => {
+    needId(p, label, errors);
+    for (const k of ['x', 'y', 'heading']) if (!isNum(p[k])) errors.push(`${label}: "${k}" muss eine endliche Zahl sein`);
+  });
+  list(raw, 'vehicles', errors, (v, label) => {
+    needId(v, label, errors);
+    if (v['type'] !== 'car') errors.push(`${label}: "type" muss "car" sein`);
+    if (v['parkingId'] !== undefined) {
+      if (!isStr(v['parkingId'])) errors.push(`${label}: "parkingId" muss Text sein`);
+    } else for (const k of ['x', 'y', 'heading']) if (!isNum(v[k])) errors.push(`${label}: "${k}" muss eine endliche Zahl sein (oder "parkingId" angeben)`);
+  });
+  list(raw, 'turnAreas', errors, (t, label) => {
+    needId(t, label, errors);
+    rectOf(t['rect'], `${label}.rect`, errors);
+    if (t['size'] !== undefined && t['size'] !== 'regular' && t['size'] !== 'minimal') errors.push(`${label}: "size" muss regular/minimal sein`);
+  });
+  if (raw['providers'] !== undefined && !Array.isArray(raw['providers'])) errors.push('"providers" muss eine Liste sein');
+  return errors;
+}
+
+const overlaps = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const within = (r: Rect, w: number, h: number): boolean => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h;
+const onGrid = (v: number, grid: number): boolean => Math.abs(v / grid - Math.round(v / grid)) < 1e-9;
+
+/** Alle IDs der Spec mit ihrer Objektart (für Eindeutigkeit und Ausnahme-Referenzen). */
+function collectIds(spec: WorldSpecV2): { id: string; kind: string }[] {
+  const out: { id: string; kind: string }[] = [];
+  const push = (kind: string, items: readonly { id: string }[] | undefined): void => void items?.forEach((i) => out.push({ id: i.id, kind }));
+  push('area', spec.areas);
+  push('terrain', spec.terrain);
+  push('road', spec.roads);
+  push('plaza', spec.plazas);
+  push('barrier', spec.barriers);
+  push('building', spec.buildings);
+  push('prop', spec.props);
+  push('parking', spec.parking);
+  push('vehicle', spec.vehicles);
+  push('turnArea', spec.turnAreas);
+  push('provider', spec.providers);
+  return out;
+}
+
+function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders, vehicle: Colliders, vehicleRects: readonly Rect[], errors: string[], notes: string[]): void {
+  const { width: W, height: H, grid } = spec;
+  const ids = collectIds(spec);
+  const seen = new Set<string>();
+  for (const { id, kind } of ids) {
+    if (seen.has(id)) errors.push(`doppelte ID "${id}" (${kind}); IDs sind kartenweit eindeutig`);
+    seen.add(id);
+  }
+  const kindOf = new Map(ids.map((e) => [e.id, e.kind]));
+  const exceptions = spec.exceptions ?? [];
+  const excepted = (ref: string, rule: string): boolean => exceptions.some((e) => e.ref === ref && e.rule === rule);
+  for (const e of exceptions) {
+    if (!kindOf.has(e.ref)) errors.push(`Ausnahme verweist auf unbekanntes Objekt "${e.ref}"`);
+    else if (e.rule === 'width' && kindOf.get(e.ref) !== 'road') errors.push(`Ausnahme "width" gilt nur für Straßen (${e.ref} ist ${kindOf.get(e.ref)})`);
+  }
+
+  // Weltgrenzen
+  const checkInside = (id: string, r: Rect): void => {
+    if (!within(r, W, H)) errors.push(`${id} liegt nicht vollständig innerhalb der Karte (${r.x},${r.y},${r.w}×${r.h})`);
+  };
+  for (const a of spec.areas ?? []) a.rects.forEach((r, i) => checkInside(`${a.id}.rects[${i}]`, r));
+  for (const t of spec.terrain ?? []) checkInside(t.id, t.rect);
+  for (const r of g.roads) checkInside(r.spec.id, r.rect);
+  for (const p of spec.plazas ?? []) checkInside(p.id, p.rect);
+  for (const b of spec.buildings ?? []) checkInside(b.id, b.rect);
+  for (const p of spec.props ?? []) checkInside(p.id, p.rect);
+  for (const t of spec.turnAreas ?? []) checkInside(t.id, t.rect);
+  errors.push(...g.barrierErrors);
+  for (const b of g.barriers) {
+    for (const [i, r] of [b.line, ...b.posts].entries()) checkInside(i === 0 ? `${b.id} (Sperrlinie)` : `${b.id} (Poller ${i - 1})`, r);
+    if (b.gap < MIN_POST_GAP) errors.push(`${b.id}: Fußgängerlücke ${b.gap.toFixed(1)} px ist zu schmal (mindestens ${MIN_POST_GAP} px)`);
+    else if (b.gap < GAP_NOTE_RANGE[0] || b.gap > GAP_NOTE_RANGE[1]) notes.push(`Hinweis: ${b.id}: Fußgängerlücke ${b.gap.toFixed(1)} px liegt außerhalb von ${GAP_NOTE_RANGE[0]}–${GAP_NOTE_RANGE[1]} px (Ziel ≈ 32 px)`);
+  }
+
+  // Straßenbreiten (konsistent zur Klasse, Abweichung nur dokumentiert)
+  for (const r of spec.roads ?? []) {
+    const w = effectiveRoadWidth(r);
+    if (w !== ROAD_CLASS_WIDTH[r.roadClass] && !excepted(r.id, 'width')) {
+      errors.push(`${r.id}: Breite ${w} px weicht von der Klasse "${r.roadClass}" (${ROAD_CLASS_WIDTH[r.roadClass]} px) ab; Ausnahme "width" mit Begründung nötig`);
+    }
+  }
+
+  // Plätze und Absperrungen
+  const barrierIds = new Set((spec.barriers ?? []).map((b) => b.id));
+  for (const p of spec.plazas ?? []) {
+    for (const ref of p.enclosure ?? []) if (!barrierIds.has(ref)) errors.push(`${p.id}: Absperrung "${ref}" existiert nicht`);
+    if (p.carFree && (p.enclosure ?? []).length === 0) errors.push(`${p.id}: autofreier Platz braucht eine Absperrung ("enclosure")`);
+  }
+
+  // Gebäude nicht auf Verkehrsflächen
+  const surfaces: { id: string; rect: Rect }[] = [
+    ...g.roads.map((r) => ({ id: r.spec.id, rect: r.rect })),
+    ...(spec.plazas ?? []).map((p) => ({ id: p.id, rect: p.rect })),
+    ...(spec.turnAreas ?? []).map((t) => ({ id: t.id, rect: t.rect })),
+    ...g.sidewalks.map((s, i) => ({ id: `Gehweg ${i}`, rect: s })),
+  ];
+  for (const b of spec.buildings ?? []) {
+    for (const s of surfaces) if (overlaps(b.rect, s.rect)) errors.push(`Gebäude ${b.id} überlappt ${s.id}`);
+  }
+
+  // Wendeflächen
+  for (const t of spec.turnAreas ?? []) {
+    const need = (t.size ?? 'regular') === 'regular' ? TURN_AREA_REGULAR : TURN_AREA_MIN;
+    if (t.rect.w < need || t.rect.h < need) errors.push(`${t.id}: Wendefläche ${t.rect.w}×${t.rect.h} px unterschreitet ${need}×${need} px (${t.size ?? 'regular'})`);
+    const blocker = vehicleRects.find((c) => overlaps(c, t.rect));
+    if (blocker) errors.push(`${t.id}: Wendefläche enthält ein Fahrzeug-Hindernis (${blocker.x},${blocker.y},${blocker.w}×${blocker.h})`);
+  }
+
+  // Spawns und Anbieter
+  const parkingIds = new Set((spec.parking ?? []).map((p) => p.id));
+  for (const v of spec.vehicles ?? []) if ('parkingId' in v && !parkingIds.has(v.parkingId)) errors.push(`Fahrzeug ${v.id}: Parkplatz "${v.parkingId}" existiert nicht`);
+  const insidePoint = (x: number, y: number): boolean => x >= 0 && y >= 0 && x <= W && y <= H;
+  if (!insidePoint(spec.playerStart.x, spec.playerStart.y) || circleOverlapsAny(spec.playerStart.x, spec.playerStart.y, PLAYER.radius, player)) {
+    errors.push('Spielerstart liegt außerhalb der Karte oder in einem Kollisionsobjekt (Fußgängerkanal)');
+  }
+  for (const v of g.vehicles) {
+    if (!insidePoint(v.x, v.y) || vehicleOverlapsAny(v.x, v.y, v.heading, vehicle)) {
+      errors.push(`Fahrzeug ${v.id} startet außerhalb der Karte oder in einem Kollisionsobjekt (Fahrzeugkanal)`);
+    }
+  }
+  for (const p of spec.providers ?? []) {
+    if (!insidePoint(p.x, p.y) || circleOverlapsAny(p.x, p.y, PLAYER.radius, player)) {
+      errors.push(`Anbieter ${p.id} steht außerhalb der Karte oder in einem Kollisionsobjekt (Fußgängerkanal)`);
+    }
+  }
+
+  // Rasterhinweise (keine Fehler; dokumentierte Ausnahmen bleiben still)
+  const gridCheck = (id: string, r: Rect): void => {
+    if (excepted(id, 'grid')) return;
+    const ok = [r.x, r.y, r.x + r.w, r.y + r.h].every((v) => onGrid(v, grid));
+    if (!ok) notes.push(`Raster: ${id} liegt nicht auf dem ${grid}-px-Raster (${r.x},${r.y},${r.w}×${r.h}); bei Absicht als Ausnahme "grid" dokumentieren`);
+  };
+  for (const r of g.roads) gridCheck(r.spec.id, r.rect);
+  for (const b of spec.buildings ?? []) gridCheck(b.id, b.rect);
+  for (const p of spec.plazas ?? []) gridCheck(p.id, p.rect);
+  for (const t of spec.turnAreas ?? []) gridCheck(t.id, t.rect);
+}
+
+/** Prüft und kompiliert eine WorldSpec v2. Wirft nicht; Fehler stehen im Ergebnis. */
+export function analyzeWorldSpec(raw: unknown): SpecAnalysis {
+  const shape = validateSpecShape(raw);
+  if (shape.length > 0) return { errors: shape, notes: [] };
+  const spec = raw as WorldSpecV2;
+  const errors: string[] = [];
+  const notes: string[] = [];
+
+  const g = deriveGeometry(spec);
+  const data = deriveV1View(spec, g);
+  // Defensive Gegenprüfung der abgeleiteten v1-Sicht (u. a. Anbieterformat).
+  errors.push(...validateMapShape(data));
+
+  const playerRects: Rect[] = [...g.shared, ...g.pedestrianOnly];
+  const vehicleRects: Rect[] = [...g.shared, ...g.vehicleOnly];
+  const playerColliders = createColliderSet(playerRects);
+  const vehicleColliders = createColliderSet(vehicleRects);
+
+  semanticChecks(spec, g, playerColliders, vehicleColliders, vehicleRects, errors, notes);
+  if (errors.length > 0) return { errors, notes };
+
+  // Eindeutige Anbieter-/Angebots-IDs wie in v1
+  const offerIds = new Set<string>();
+  for (const p of data.providers) {
+    if (offerIds.has(p.offer.id)) errors.push(`doppelte Angebots-ID ${p.offer.id}`);
+    offerIds.add(p.offer.id);
+  }
+  if (errors.length > 0) return { errors, notes };
+
+  const map: WorldMap = {
+    data,
+    colliders: g.shared,
+    playerColliders,
+    vehicleColliders,
+    renderModel: deriveRenderModel(spec, g),
+    spec,
+    notes,
+  };
+  return { errors, notes, map };
+}
+
+/** Validiert eine WorldSpec v2 ohne Kompilierergebnis (Fehler und Hinweise). */
+export function validateWorldSpec(raw: unknown): { errors: string[]; notes: string[] } {
+  const { errors, notes } = analyzeWorldSpec(raw);
+  return { errors, notes };
+}
+
+/** Kompiliert eine WorldSpec v2 zur Laufzeitwelt. Wirft bei Fehlern mit allen gesammelten Meldungen. */
+export function compileWorldSpec(raw: unknown): WorldMap {
+  const { errors, map } = analyzeWorldSpec(raw);
+  if (!map || errors.length > 0) {
+    const id = isRec(raw) && isStr(raw['id']) ? raw['id'] : '?';
+    throw new Error(`Ungültige Karte "${id}":\n- ${errors.join('\n- ')}`);
+  }
+  return map;
+}
+
+

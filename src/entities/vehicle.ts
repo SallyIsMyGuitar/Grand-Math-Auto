@@ -1,5 +1,4 @@
-import { circleOverlapsAny, resolveCircle } from '../world/collision';
-import type { Rect } from '../world/types';
+import { circleOverlapsAny, resolveCircle, type Colliders } from '../world/collision';
 
 export interface VehicleParams {
   length: number;
@@ -71,7 +70,7 @@ export function vehicleOverlapsAny(
   x: number,
   y: number,
   heading: number,
-  colliders: readonly Rect[],
+  colliders: Colliders,
   params: VehicleParams = CAR,
 ): boolean {
   const { offsets, radius } = collisionCircleOffsets(params);
@@ -89,7 +88,7 @@ export function stepVehicle(
   v: VehicleState,
   input: VehicleInput,
   dt: number,
-  colliders: readonly Rect[],
+  colliders: Colliders,
   params: VehicleParams = CAR,
 ): boolean {
   const throttle = Math.max(-1, Math.min(1, input.throttle));
@@ -123,7 +122,7 @@ export function stepVehicle(
 
 function resolveVehicleCollisions(
   v: VehicleState,
-  colliders: readonly Rect[],
+  colliders: Colliders,
   dt: number,
   params: VehicleParams,
 ): boolean {

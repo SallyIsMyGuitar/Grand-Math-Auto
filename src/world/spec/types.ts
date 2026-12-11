@@ -1,0 +1,179 @@
+import type { ObstacleKind, Provider, Vec2 } from '../types';
+
+/**
+ * WorldSpec v2 (ZH-01): die **eine semantische Quelle** einer Karte. Alles Weitere (v1-Sicht, Collider je Kanal,
+ * Index, Darstellungsmodell, Chunks) wird deterministisch daraus abgeleitet und nie unabhängig gepflegt.
+ * Koordinaten in Weltpixeln, y wächst nach unten.
+ */
+export const WORLD_SPEC_SCHEMA_VERSION = 2;
+
+/** Straßenklassen mit Regelbreite (Runde A). Abweichungen nur mit dokumentierter Ausnahme (`rule: 'width'`). */
+export type RoadClass = 'haupt' | 'quartier' | 'gewerbe' | 'altstadt' | 'fussgaenger' | 'feldweg';
+export const ROAD_CLASSES: readonly RoadClass[] = ['haupt', 'quartier', 'gewerbe', 'altstadt', 'fussgaenger', 'feldweg'];
+export const ROAD_CLASS_WIDTH: Readonly<Record<RoadClass, number>> = {
+  haupt: 96,
+  quartier: 64,
+  gewerbe: 80,
+  altstadt: 64,
+  fussgaenger: 48,
+  feldweg: 48,
+};
+/** Fahrbar = mit dem Fahrzeug befahrbare Straßenklasse; `fussgaenger` ist reine Fußfläche. */
+export const ROAD_CLASS_DRIVABLE: Readonly<Record<RoadClass, boolean>> = {
+  haupt: true,
+  quartier: true,
+  gewerbe: true,
+  altstadt: true,
+  fussgaenger: false,
+  feldweg: true,
+};
+
+export type AreaKind = 'altstadt' | 'schul_wohnviertel' | 'gewerbegebiet' | 'freizeit_sport' | 'gruener_ortsrand';
+export const AREA_KINDS: readonly AreaKind[] = ['altstadt', 'schul_wohnviertel', 'gewerbegebiet', 'freizeit_sport', 'gruener_ortsrand'];
+
+export type TerrainKind = 'gras' | 'wald' | 'wasser' | 'bahn' | 'acker' | 'huegel';
+export const TERRAIN_KINDS: readonly TerrainKind[] = ['gras', 'wald', 'wasser', 'bahn', 'acker', 'huegel'];
+
+/**
+ * Kollisionskanal eines Objekts (ZH-03): `beide` blockiert Fußgänger und Fahrzeuge, `fahrzeug` nur Fahrzeuge
+ * (unsichtbare Sperrlinie), `fussgaenger` nur die Spielfigur, `keiner` ist reine Darstellung.
+ */
+export type CollisionChannel = 'beide' | 'fahrzeug' | 'fussgaenger' | 'keiner';
+export const COLLISION_CHANNELS: readonly CollisionChannel[] = ['beide', 'fahrzeug', 'fussgaenger', 'keiner'];
+
+export interface RectSpec {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface AreaSpec {
+  id: string;
+  kind: AreaKind;
+  /** Gebiet als Vereinigung achsenparalleler Rechtecke. */
+  rects: RectSpec[];
+}
+
+export interface TerrainSpec {
+  id: string;
+  kind: TerrainKind;
+  rect: RectSpec;
+  /** true: Spielfigur und Fahrzeuge werden blockiert (Wald, Wasser, Bahntrasse …). */
+  solid: boolean;
+}
+
+/** Gerades Straßen- bzw. Wegsegment, beschrieben über Mittellinie und Ausdehnung entlang der Achse. */
+export interface RoadSpec {
+  id: string;
+  name?: string;
+  roadClass: RoadClass;
+  /** `h`: Verlauf West–Ost, Mittellinie ist eine y-Koordinate; `v`: Nord–Süd, Mittellinie ist eine x-Koordinate. */
+  axis: 'h' | 'v';
+  /** Koordinate der Mittellinie quer zur Achse. */
+  at: number;
+  /** Beginn und Ende entlang der Achse (from < to). */
+  from: number;
+  to: number;
+  /** Breite; nur mit Ausnahme `rule: 'width'` abweichend von der Klassenbreite zulässig. */
+  width?: number;
+  /** Gehwege beidseitig (Standard) oder keine. */
+  sidewalks?: 'both' | 'none';
+}
+
+/** Platz (z. B. Marktplatz). `carFree` verlangt eine Absperrung über `enclosure` (Poller-Linien). */
+export interface PlazaSpec {
+  id: string;
+  rect: RectSpec;
+  carFree: boolean;
+  /** IDs von `barriers`, die den Platz fahrzeugdicht umschließen. */
+  enclosure?: string[];
+}
+
+/**
+ * Poller-Linie (ZH-03): sichtbare Poller mit Fußgängerlücken (Ziel ≈ 32 px) und einer durchgehenden unsichtbaren
+ * Sperrlinie, die ausschließlich Fahrzeuge blockiert. Achsenparallel von `a` nach `b`.
+ */
+export interface BarrierSpec {
+  id: string;
+  a: Vec2;
+  b: Vec2;
+  /** Kantenlänge eines Pollers in px (Standard 8). */
+  postSize?: number;
+  /** Ziel-Lückenbreite zwischen Pollern in px (Standard 32). */
+  gap?: number;
+}
+
+export interface BuildingSpec {
+  id: string;
+  /** Opake Katalogkennung (Gebäudekatalog folgt mit Paket 3). */
+  typeId?: string;
+  rect: RectSpec;
+  /** true: provisorischer Grundriss, nicht Teil der freigegebenen Bebauung. */
+  provisional?: boolean;
+}
+
+export interface PropSpec {
+  id: string;
+  kind: ObstacleKind;
+  rect: RectSpec;
+  /** Kollisionskanal; Standard `beide`. */
+  channel?: CollisionChannel;
+}
+
+export interface ParkingSpec {
+  id: string;
+  x: number;
+  y: number;
+  heading: number;
+}
+
+/** Fahrzeugspawn: entweder an einem Parkplatz (Pose wird abgeleitet) oder mit eigener Pose. */
+export type VehicleSpec =
+  | { id: string; type: 'car'; parkingId: string }
+  | { id: string; type: 'car'; x: number; y: number; heading: number };
+
+/** Wendefläche (Runde B): mindestens 96 × 96 px (`minimal`), regulär 128 × 128 px. */
+export interface TurnAreaSpec {
+  id: string;
+  rect: RectSpec;
+  size?: 'regular' | 'minimal';
+}
+
+export type ExceptionRule = 'grid' | 'width';
+export const EXCEPTION_RULES: readonly ExceptionRule[] = ['grid', 'width'];
+
+/** Ausdrücklich dokumentierte Abweichung von einer Regel (ZH-01): Objekt, Regel, Begründung. */
+export interface SpecException {
+  ref: string;
+  rule: ExceptionRule;
+  reason: string;
+}
+
+export interface WorldSpecV2 {
+  schemaVersion: 2;
+  id: string;
+  displayName: string;
+  placeholder: boolean;
+  width: number;
+  height: number;
+  /** Planungsraster in px (16). Abweichungen sind nur Hinweise, keine Fehler. */
+  grid: number;
+  borderThickness: number;
+  playerStart: Vec2;
+  /** Gehwegbreite (Standard 24). */
+  sidewalkWidth?: number;
+  exceptions?: SpecException[];
+  areas?: AreaSpec[];
+  terrain?: TerrainSpec[];
+  roads?: RoadSpec[];
+  plazas?: PlazaSpec[];
+  barriers?: BarrierSpec[];
+  buildings?: BuildingSpec[];
+  props?: PropSpec[];
+  parking?: ParkingSpec[];
+  vehicles?: VehicleSpec[];
+  turnAreas?: TurnAreaSpec[];
+  /** Lehrkräfte/Terminals (v1-Format); für den technischen Kartenrahmen leer. */
+  providers?: Provider[];
+}

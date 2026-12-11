@@ -1,6 +1,5 @@
 import { PLAYER } from '../config';
-import { resolveCircle } from '../world/collision';
-import type { Rect } from '../world/types';
+import { resolveCircle, type Colliders } from '../world/collision';
 
 export interface PlayerState {
   x: number;
@@ -22,7 +21,7 @@ export function stepPlayer(
   axisX: number,
   axisY: number,
   dt: number,
-  colliders: readonly Rect[],
+  colliders: Colliders,
 ): boolean {
   const len = Math.hypot(axisX, axisY);
   if (len > 0.0001) {

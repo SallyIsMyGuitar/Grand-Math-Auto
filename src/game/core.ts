@@ -120,12 +120,12 @@ export class GameCore {
         steer: input.steer,
         handbrake: input.action1Held, // Bremse hat Vorrang vor Gas (stepVehicle)
       };
-      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, this.map.colliders, CAR);
+      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, this.map.vehicleColliders, CAR);
       this.player.x = vehicle.x;
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;
     } else {
-      this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.map.colliders);
+      this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.map.playerColliders);
     }
   }
 
@@ -159,8 +159,8 @@ export class GameCore {
         p.y >= 0 &&
         p.x <= width &&
         p.y <= height &&
-        !circleOverlapsAny(p.x, p.y, PLAYER.radius, this.map.colliders) &&
-        segmentClear(center, p, PLAYER.radius, this.map.colliders),
+        !circleOverlapsAny(p.x, p.y, PLAYER.radius, this.map.playerColliders) &&
+        segmentClear(center, p, PLAYER.radius, this.map.playerColliders),
     );
   }
 
@@ -170,7 +170,7 @@ export class GameCore {
     const from: Vec2 = { x: this.player.x, y: this.player.y };
     return this.usableAccessPoints(v).some(
       (p) =>
-        Math.hypot(p.x - from.x, p.y - from.y) <= ACCESS_REACH && segmentClear(from, p, PLAYER.radius, this.map.colliders),
+        Math.hypot(p.x - from.x, p.y - from.y) <= ACCESS_REACH && segmentClear(from, p, PLAYER.radius, this.map.playerColliders),
     );
   }
 
@@ -246,7 +246,7 @@ export class GameCore {
   canInteractWith(p: Provider): boolean {
     if (this.mode !== 'onFoot') return false;
     if (Math.hypot(p.x - this.player.x, p.y - this.player.y) > PROVIDER_REACH) return false;
-    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, PLAYER.radius, this.map.colliders);
+    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, PLAYER.radius, this.map.playerColliders);
   }
 
   /**
