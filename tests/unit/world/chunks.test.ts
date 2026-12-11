@@ -65,7 +65,7 @@ describe('Chunk-Verwaltung (Sichtbarkeit, Lazy, LRU, Obergrenze)', () => {
     expect(baked).toEqual(['0:0', '1:0', '2:0', '3:0', '4:0']);
     expect(evicted).toEqual(['0:0', '1:0']);
     expect(Math.max(...peaks)).toBe(3);
-    expect(res.resident.sort()).toEqual(['2:0', '3:0', '4:0']);
+    expect([...res.resident].sort()).toEqual(['2:0', '3:0', '4:0']);
     expect(res.stats).toMatchObject({ totalBakes: 5, totalEvictions: 2, peakResident: 3, overLimitSteps: 0 });
   });
 
@@ -107,20 +107,20 @@ describe('Chunk-Verwaltung (Sichtbarkeit, Lazy, LRU, Obergrenze)', () => {
 function recorder(): { ctx: PaintContext; calls: { op: string; args: number[]; fill: string; alpha: number }[]; translate: number[] } {
   const calls: { op: string; args: number[]; fill: string; alpha: number }[] = [];
   const state = { translate: [0, 0] };
-  const ctx = {
+  const ctx: PaintContext = {
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 1,
     globalAlpha: 1,
     fillRect(...a: number[]) {
-      calls.push({ op: 'fillRect', args: a, fill: String(this.fillStyle), alpha: this.globalAlpha });
+      calls.push({ op: 'fillRect', args: a, fill: String(ctx.fillStyle), alpha: ctx.globalAlpha });
     },
     strokeRect(...a: number[]) {
-      calls.push({ op: 'strokeRect', args: a, fill: String(this.strokeStyle), alpha: this.globalAlpha });
+      calls.push({ op: 'strokeRect', args: a, fill: String(ctx.strokeStyle), alpha: ctx.globalAlpha });
     },
     beginPath() {},
     arc(...a: number[]) {
-      calls.push({ op: 'arc', args: a, fill: String(this.fillStyle), alpha: this.globalAlpha });
+      calls.push({ op: 'arc', args: a, fill: String(ctx.fillStyle), alpha: ctx.globalAlpha });
     },
     fill() {},
     stroke() {},
@@ -129,7 +129,7 @@ function recorder(): { ctx: PaintContext; calls: { op: string; args: number[]; f
     translate(x: number, y: number) {
       state.translate = [x, y];
     },
-  } as unknown as PaintContext;
+  };
   return { ctx, calls, translate: state.translate };
 }
 

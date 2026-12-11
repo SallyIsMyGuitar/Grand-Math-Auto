@@ -3,7 +3,7 @@ import { CAR } from '../../../src/entities/vehicle';
 import { PLAYER } from '../../../src/config';
 import { stepPlayer } from '../../../src/entities/player';
 import { stepVehicle, vehicleOverlapsAny, createVehicle } from '../../../src/entities/vehicle';
-import { borderRects, circleOverlapsAny, pushCircleOutOfRect, resolveCircle, segmentClear } from '../../../src/world/collision';
+import { borderRects, circleOverlapsAny, resolveCircle, segmentClear } from '../../../src/world/collision';
 import { GridColliderSet, createColliderSet } from '../../../src/world/spatialIndex';
 import type { Rect } from '../../../src/world/types';
 import { randomRects, rng } from './helpers';
@@ -108,7 +108,7 @@ describe('Spatial Index: Äquivalenz zur linearen Kollisionsauflösung', () => {
     const rand = rng(99);
     const rects = [...randomRects(rand, 260, 3000), ...borderRects(3000, 3000, 16)];
     const set = createColliderSet(rects, 64);
-    const traceFoot = (colliders: Parameters<typeof stepPlayer>[5]): number[] => {
+    const traceFoot = (colliders: Parameters<typeof stepPlayer>[4]): number[] => {
       const r = rng(5);
       const p = { x: 20, y: 20, facing: 0 };
       const out: number[] = [];
