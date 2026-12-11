@@ -144,6 +144,8 @@ export function deriveGeometry(spec: WorldSpecV2): DerivedGeometry {
     add(channelOf(p), { ...p.rect });
     obstacles.push({ kind: p.kind, ...p.rect });
   }
+  // Ausstattung (Paket 3): Standard reine Darstellung; ein ausdrücklich gesetzter Kanal wirkt wie bei Objekten.
+  for (const d of spec.decorations ?? []) add(d.channel ?? 'keiner', { ...d.rect });
   for (const b of barriers) {
     for (const post of b.posts) {
       shared.push(post);

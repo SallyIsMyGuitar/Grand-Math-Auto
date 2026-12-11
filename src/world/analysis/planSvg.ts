@@ -25,6 +25,15 @@ function itemSvg(it: RenderItem): string {
     return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${fill}"${op}${stroke}/>`;
   }
   if (it.kind === 'circle') return `<circle cx="${b.x + b.w / 2}" cy="${b.y + b.h / 2}" r="${b.w / 2}" fill="${hex(it.fill)}"${stroke}/>`;
+  if (it.kind === 'poly' && it.points) {
+    const pts = it.points.map((p) => `${p.x},${p.y}`).join(' ');
+    return `<polygon points="${pts}" fill="${it.noFill ? 'none' : hex(it.fill)}"${stroke}/>`;
+  }
+  if (it.kind === 'label' && it.text) {
+    const size = it.textSize ?? 11;
+    const plate = it.plate ? `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${hex(it.plate.color)}" fill-opacity="${it.plate.alpha}"/>` : '';
+    return `${plate}<text x="${b.x + b.w / 2}" y="${b.y + b.h / 2}" font-size="${size}" fill="${hex(it.fill)}" text-anchor="middle" dominant-baseline="middle">${esc(it.text)}</text>`;
+  }
   const d = it.dashes!;
   if (d.horizontal) return `<line x1="${b.x}" y1="${b.y + b.h / 2}" x2="${b.x + b.w}" y2="${b.y + b.h / 2}" stroke="${hex(it.fill)}" stroke-width="${d.thickness}" stroke-dasharray="${d.dash} ${d.gap}"/>`;
   return `<line x1="${b.x + b.w / 2}" y1="${b.y}" x2="${b.x + b.w / 2}" y2="${b.y + b.h}" stroke="${hex(it.fill)}" stroke-width="${d.thickness}" stroke-dasharray="${d.dash} ${d.gap}"/>`;

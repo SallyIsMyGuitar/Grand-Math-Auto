@@ -1,5 +1,6 @@
 import { COLORS } from '../../config';
 import { sortByLayer, type RenderItem, type RenderModel, type RenderPattern } from '../renderModel';
+import { buildingDetailItems, buildingItems, decorationItems, placeItems, poolMarkings, sportMarkings } from './buildingPaint';
 import type { DerivedGeometry } from './derive';
 import { ROAD_CLASS_DRIVABLE, type AreaKind, type PlazaSurface, type RoadClass, type TerrainKind, type WorldSpecV2 } from './types';
 
@@ -53,7 +54,6 @@ const PLAZA: Record<PlazaSurface, Fill> = {
   wiese: TERRAIN.liegewiese,
 };
 const POST_FILL = 0x4a4f55;
-const PROVISIONAL_ROOF: Fill = { base: 0x9aa3ab, pattern: { kind: 'dach', color: 0x8a939b } };
 const FENCE = 0x7a5a3a;
 
 /** Leitet das Darstellungsmodell deterministisch aus Spec und abgeleiteter Geometrie ab. */
@@ -104,13 +104,14 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
     const h = horizontal ? 30 : 52;
     rectItem('marking', { x: p.x - w / 2, y: p.y - h / 2, w, h }, COLORS.roadMarking, { noFill: true, alpha: 0.85, stroke: { color: COLORS.roadMarking, width: 2 } });
   }
-  for (const b of spec.buildings ?? []) {
-    rectItem('building', { x: b.rect.x - 3, y: b.rect.y - 3, w: b.rect.w + 6, h: b.rect.h + 6 }, COLORS.wall);
-    rectItem('building', b.rect, b.provisional ? PROVISIONAL_ROOF : { base: COLORS.roof, pattern: { kind: 'ziegel', color: COLORS.roofDark } });
-    const dark = b.provisional ? 0x6b747c : COLORS.roofDark;
-    if (b.rect.w >= b.rect.h) rectItem('building', { x: b.rect.x + 4, y: b.rect.y + b.rect.h / 2 - 2, w: b.rect.w - 8, h: 4 }, dark);
-    else rectItem('building', { x: b.rect.x + b.rect.w / 2 - 2, y: b.rect.y + 4, w: 4, h: b.rect.h - 8 }, dark);
+  for (const b of spec.buildings ?? []) items.push(...buildingItems(b));
+  for (const b of spec.buildings ?? []) items.push(...buildingDetailItems(b));
+  for (const p of spec.plazas ?? []) {
+    if (p.surface === 'sport') items.push(...sportMarkings(p));
+    if (p.surface === 'bad') items.push(...poolMarkings(p));
   }
+  for (const d of spec.decorations ?? []) items.push(...decorationItems(d));
+  for (const p of spec.places ?? []) items.push(...placeItems(p));
   for (const p of spec.props ?? []) {
     if (p.kind === 'tree') {
       const cx = p.rect.x + p.rect.w / 2;

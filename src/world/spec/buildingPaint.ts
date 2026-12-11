@@ -1,0 +1,478 @@
+import type { PatternKind, RenderItem } from '../renderModel';
+import type {
+  BuildingSpec,
+  BuildingStyle,
+  DecorationSpec,
+  PlaceKind,
+  PlaceSpec,
+  PlazaSpec,
+  RectSpec,
+} from './types';
+
+/**
+ * Darstellung der Bebauung (Paket 3): Gebäude, Ausstattung, Ortsmarkierungen und Platzdetails werden allein aus den
+ * semantischen Daten abgeleitet (Determinismus, keine externen Assets). Die Kollision bleibt unberührt – sie folgt
+ * weiterhin ausschließlich dem Gebäudegrundriss und den Kollisionskanälen (ZH-03).
+ */
+
+interface Pt {
+  x: number;
+  y: number;
+}
+
+/** Farbton skalieren (Darstellungshilfe; 1 = unverändert, < 1 dunkler, > 1 heller). */
+function shade(color: number, f: number): number {
+  const ch = (v: number): number => Math.max(0, Math.min(255, Math.round(v * f)));
+  return (ch((color >> 16) & 0xff) << 16) | (ch((color >> 8) & 0xff) << 8) | ch(color & 0xff);
+}
+
+const rectItem = (layer: RenderItem['layer'], r: RectSpec, fill: number, extra: Partial<RenderItem> = {}): RenderItem => ({
+  layer,
+  bounds: { x: r.x, y: r.y, w: r.w, h: r.h },
+  kind: 'rect',
+  fill,
+  ...extra,
+});
+
+const expand = (r: RectSpec, d: number): RectSpec => ({ x: r.x - d, y: r.y - d, w: r.w + 2 * d, h: r.h + 2 * d });
+const inset = (r: RectSpec, d: number): RectSpec => ({ x: r.x + d, y: r.y + d, w: Math.max(1, r.w - 2 * d), h: Math.max(1, r.h - 2 * d) });
+
+const circleItem = (layer: RenderItem['layer'], cx: number, cy: number, radius: number, fill: number, extra: Partial<RenderItem> = {}): RenderItem => ({
+  layer,
+  bounds: { x: cx - radius, y: cy - radius, w: radius * 2, h: radius * 2 },
+  kind: 'circle',
+  fill,
+  ...extra,
+});
+
+/** Geschlossener Streckenzug (Weltpixel) mit umgebender Box. */
+function polyItem(layer: RenderItem['layer'], points: Pt[], fill: number, extra: Partial<RenderItem> = {}): RenderItem {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return {
+    layer,
+    bounds: { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y },
+    kind: 'poly',
+    fill,
+    points,
+    ...extra,
+  };
+}
+
+/** Dicke Linie als Viereck (für Grat, Kehle und Ortgang in der Draufsicht). */
+function lineQuad(a: Pt, b: Pt, width: number): Pt[] {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * (width / 2);
+  const ny = (dx / len) * (width / 2);
+  return [
+    { x: a.x + nx, y: a.y + ny },
+    { x: b.x + nx, y: b.y + ny },
+    { x: b.x - nx, y: b.y - ny },
+    { x: a.x - nx, y: a.y - ny },
+  ];
+}
+
+const labelItem = (r: RectSpec, text: string, size: number): RenderItem => {
+  const w = Math.min(r.w - 8, Math.max(28, text.length * (size * 0.62) + 10));
+  const plate: RectSpec = { x: r.x + (r.w - w) / 2, y: r.y + (r.h - size - 6) / 2, w, h: size + 6 };
+  return {
+    layer: 'detail',
+    bounds: { x: plate.x, y: plate.y, w: plate.w, h: plate.h },
+    kind: 'label',
+    fill: 0x1d232a,
+    text,
+    textSize: size,
+    plate: { color: 0xf7f3e8, alpha: 0.9 },
+  };
+};
+
+const PROVISIONAL: RenderItem[] = [];
+
+/** Fallback für Grundrisse ohne semantische Daten (Fixtures, Prüfkarten): grauer provisorischer Block. */
+function provisionalItems(b: BuildingSpec): RenderItem[] {
+  const r = b.rect;
+  const out: RenderItem[] = [
+    rectItem('building', expand(r, 3), 0xe4d9c3),
+    rectItem('building', r, 0x9aa3ab, { pattern: { kind: 'dach', color: 0x8a939b } }),
+  ];
+  if (r.w >= r.h) out.push(rectItem('building', { x: r.x + 4, y: r.y + r.h / 2 - 2, w: r.w - 8, h: 4 }, 0x6b747c));
+  else out.push(rectItem('building', { x: r.x + r.w / 2 - 2, y: r.y + 4, w: 4, h: r.h - 8 }, 0x6b747c));
+  return out;
+}
+
+/** Dachform mit First, Graten und Kehlen (in der Draufsicht erkennbares Unterscheidungsmerkmal). */
+function roofItems(r: RectSpec, s: BuildingStyle, ridge: 'h' | 'v'): RenderItem[] {
+  const out: RenderItem[] = [];
+  const dark = shade(s.roofColor, 0.78);
+  const light = shade(s.roofColor, 1.16);
+  const out_layer: RenderItem['layer'] = 'building';
+  if (s.roof === 'flach') {
+    out.push(rectItem(out_layer, inset(r, 2), s.roofColor, { pattern: { kind: s.pattern ?? 'dach', color: dark } }));
+    out.push(rectItem(out_layer, inset(r, 2), s.roofColor, { noFill: true, stroke: { color: shade(s.wall, 0.8), width: 3 } }));
+    return out;
+  }
+  if (s.roof === 'zelt') {
+    let cur = inset(r, 4);
+    const steps = 3;
+    for (let i = 0; i < steps; i++) {
+      const step = Math.min(cur.w, cur.h) * 0.16;
+      cur = inset(cur, step);
+      out.push(rectItem(out_layer, cur, i % 2 === 0 ? light : s.roofColor, { pattern: { kind: s.pattern ?? 'ziegel', color: dark } }));
+    }
+    return out;
+  }
+  const along = ridge === 'h' ? r.w : r.h;
+  const insetEnd = s.roof === 'walm' ? Math.round(along * 0.22) + 8 : 10;
+  if (ridge === 'h') {
+    const cy = r.y + r.h / 2;
+    out.push(rectItem(out_layer, { x: r.x + insetEnd, y: cy - 2, w: Math.max(4, r.w - 2 * insetEnd), h: 4 }, dark));
+    if (s.roof === 'pult') out.push(rectItem(out_layer, { x: r.x + 6, y: r.y + 4, w: r.w - 12, h: Math.max(4, r.h / 2 - 6) }, shade(s.roofColor, 0.9), { alpha: 0.55 }));
+    if (s.roof === 'walm') {
+      const y0 = r.y + r.h / 2;
+      for (const [x0, y1] of [[r.x + insetEnd, r.y], [r.x + r.w - insetEnd, r.y], [r.x + insetEnd, r.y + r.h], [r.x + r.w - insetEnd, r.y + r.h]] as const) {
+        out.push(polyItem(out_layer, lineQuad({ x: x0, y: y0 }, { x: x0 === r.x + insetEnd ? r.x + 4 : r.x + r.w - 4, y: y1 }, 3), dark));
+      }
+    }
+    // Ortgang (Giebelkanten) an den Schmalseiten
+    out.push(rectItem(out_layer, { x: r.x + 1, y: r.y + 2, w: 4, h: r.h - 4 }, shade(s.roofColor, 0.9)));
+    out.push(rectItem(out_layer, { x: r.x + r.w - 5, y: r.y + 2, w: 4, h: r.h - 4 }, shade(s.roofColor, 0.9)));
+  } else {
+    const cx = r.x + r.w / 2;
+    out.push(rectItem(out_layer, { x: cx - 2, y: r.y + insetEnd, w: 4, h: Math.max(4, r.h - 2 * insetEnd) }, dark));
+    if (s.roof === 'pult') out.push(rectItem(out_layer, { x: r.x + 4, y: r.y + 6, w: Math.max(4, r.w / 2 - 6), h: r.h - 12 }, shade(s.roofColor, 0.9), { alpha: 0.55 }));
+    if (s.roof === 'walm') {
+      const x0 = r.x + r.w / 2;
+      for (const [y0, x1] of [[r.y + insetEnd, r.x], [r.y + r.h - insetEnd, r.x], [r.y + insetEnd, r.x + r.w], [r.y + r.h - insetEnd, r.x + r.w]] as const) {
+        out.push(polyItem(out_layer, lineQuad({ x: x0, y: y0 }, { x: x1, y: y0 === r.y + insetEnd ? r.y + 4 : r.y + r.h - 4 }, 3), dark));
+      }
+    }
+    out.push(rectItem(out_layer, { x: r.x + 2, y: r.y + 1, w: r.w - 4, h: 4 }, shade(s.roofColor, 0.9)));
+    out.push(rectItem(out_layer, { x: r.x + 2, y: r.y + r.h - 5, w: r.w - 4, h: 4 }, shade(s.roofColor, 0.9)));
+  }
+  return out;
+}
+
+/** Alle Darstellungselemente eines Gebäudes in Schichtreihenfolge. */
+export function buildingItems(b: BuildingSpec): RenderItem[] {
+  const s = b.style;
+  if (!s) return [...PROVISIONAL, ...provisionalItems(b)];
+  const r = b.rect;
+  const ridge: 'h' | 'v' = s.ridge ?? (r.w >= r.h ? 'h' : 'v');
+  const dark = shade(s.roofColor, 0.78);
+  const out: RenderItem[] = [];
+
+  out.push(rectItem('building', expand(r, 3), s.wall, { stroke: { color: shade(s.wall, 0.72), width: 1 } }));
+  out.push(rectItem('building', r, s.roofColor, { pattern: { kind: s.pattern ?? 'ziegel', color: dark } }));
+  out.push(...roofItems(r, s, ridge));
+
+  const features = new Set(s.features ?? []);
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  const chimneys = (s.storeys ?? 1) >= 2 && r.w >= 96 ? 2 : 1;
+
+  if (features.has('schornstein')) {
+    for (let i = 0; i < chimneys; i++) {
+      const t = chimneys === 1 ? 0.5 : 0.3 + i * 0.4;
+      const px = ridge === 'h' ? r.x + r.w * t : cx;
+      const py = ridge === 'h' ? cy : r.y + r.h * t;
+      out.push(rectItem('building', { x: px - 5, y: py - 5, w: 10, h: 10 }, shade(s.wall, 0.92), { stroke: { color: 0x3a3a3a, width: 1 } }));
+      out.push(rectItem('building', { x: px - 2, y: py - 2, w: 4, h: 4 }, 0x2f3236));
+    }
+  }
+  if (features.has('gaube')) {
+    const n = Math.min(3, Math.max(2, Math.round((ridge === 'h' ? r.w : r.h) / 120)));
+    for (let i = 0; i < n; i++) {
+      const t = (i + 1) / (n + 1);
+      if (ridge === 'h') {
+        out.push(rectItem('building', { x: r.x + r.w * t - 8, y: r.y + 6, w: 16, h: 9 }, shade(s.wall, 1.02), { stroke: { color: dark, width: 1 } }));
+        out.push(rectItem('building', { x: r.x + r.w * t - 8, y: r.y + r.h - 15, w: 16, h: 9 }, shade(s.wall, 1.02), { stroke: { color: dark, width: 1 } }));
+      } else {
+        out.push(rectItem('building', { x: r.x + 6, y: r.y + r.h * t - 8, w: 9, h: 16 }, shade(s.wall, 1.02), { stroke: { color: dark, width: 1 } }));
+        out.push(rectItem('building', { x: r.x + r.w - 15, y: r.y + r.h * t - 8, w: 9, h: 16 }, shade(s.wall, 1.02), { stroke: { color: dark, width: 1 } }));
+      }
+    }
+  }
+  if (features.has('lichtkuppel')) {
+    const cols = Math.max(2, Math.floor(r.w / 64));
+    const rows = Math.max(1, Math.floor(r.h / 56));
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        const x = r.x + (r.w * (i + 0.5)) / cols - 7;
+        const y = r.y + (r.h * (j + 0.5)) / rows - 5;
+        out.push(rectItem('building', { x, y, w: 14, h: 10 }, 0xbfe2f2, { stroke: { color: 0x5b7c8d, width: 1 } }));
+      }
+    }
+  }
+  if (features.has('turm')) {
+    const size = Math.min(34, Math.max(24, Math.round(Math.min(r.w, r.h) * 0.28)));
+    const tx = r.x + r.w - size - 8;
+    const ty = r.y + 8;
+    out.push(rectItem('building', { x: tx, y: ty, w: size, h: size }, shade(s.wall, 1.05), { stroke: { color: shade(s.wall, 0.7), width: 2 } }));
+    out.push(rectItem('building', inset({ x: tx, y: ty, w: size, h: size }, 5), s.roofColor, { pattern: { kind: 'ziegel', color: dark } }));
+    out.push(rectItem('building', { x: tx + size / 2 - 1, y: ty + 6, w: 2, h: size - 12 }, dark));
+    if (features.has('uhr')) {
+      out.push(circleItem('building', tx + size / 2, ty + size / 2, size * 0.28, 0xf7f3e8, { stroke: { color: 0x2b2f34, width: 2 } }));
+      out.push(rectItem('building', { x: tx + size / 2 - 1, y: ty + size / 2 - size * 0.2, w: 2, h: size * 0.2 }, 0x2b2f34));
+      out.push(rectItem('building', { x: tx + size / 2 - 1, y: ty + size / 2 - 1, w: size * 0.18, h: 2 }, 0x2b2f34));
+    }
+    if (features.has('kreuz')) {
+      out.push(rectItem('building', { x: tx + size / 2 - 1.5, y: ty - 10, w: 3, h: 22 }, 0x3a3f45));
+      out.push(rectItem('building', { x: tx + size / 2 - 7, y: ty - 4, w: 14, h: 3 }, 0x3a3f45));
+    }
+    if (features.has('fahne')) {
+      out.push(rectItem('building', { x: tx + 2, y: ty - 12, w: 2, h: 14 }, 0x6b6f74));
+      out.push(rectItem('building', { x: tx + 4, y: ty - 12, w: 12, h: 8 }, 0xc8453a));
+    }
+  }
+  if (features.has('silo')) {
+    const rad = Math.min(20, Math.min(r.w, r.h) * 0.22);
+    out.push(circleItem('building', r.x + rad + 6, r.y + rad + 6, rad, 0xc9cdd2, { stroke: { color: 0x8b9095, width: 2 } }));
+    out.push(circleItem('building', r.x + rad + 6, r.y + rad + 6, rad * 0.45, 0xa7adb3));
+  }
+  return out;
+}
+
+/** Fassadennahe Details (Schilder, Markisen, Vordächer, Tore) getrennt, damit sie über dem Dach liegen. */
+export function buildingDetailItems(b: BuildingSpec): RenderItem[] {
+  const s = b.style;
+  if (!s) return [];
+  const r = b.rect;
+  const features = new Set(s.features ?? []);
+  const out: RenderItem[] = [];
+  const cx = r.x + r.w / 2;
+  if (features.has('markise')) {
+    const w = Math.min(r.w - 16, 96);
+    const stripes = 6;
+    for (let i = 0; i < stripes; i++) {
+      out.push(rectItem('detail', { x: cx - w / 2 + (w / stripes) * i, y: r.y + r.h, w: w / stripes, h: 9 }, i % 2 === 0 ? 0xe8e2d2 : 0xb8452f));
+    }
+  }
+  if (features.has('vordach')) {
+    out.push(rectItem('detail', { x: cx - Math.min(40, r.w / 3), y: r.y + r.h, w: Math.min(80, (r.w * 2) / 3), h: 7 }, 0x8a6b4a, { stroke: { color: 0x5d472f, width: 1 } }));
+  }
+  if (features.has('tor')) {
+    out.push(rectItem('detail', { x: cx - Math.min(28, r.w / 4), y: r.y + r.h - 10, w: Math.min(56, r.w / 2), h: 8 }, 0x8d9296, { stroke: { color: 0x5b6064, width: 1 } }));
+    for (let i = 1; i < 5; i++) out.push(rectItem('detail', { x: cx - Math.min(28, r.w / 4) + (i * Math.min(56, r.w / 2)) / 5, y: r.y + r.h - 9, w: 1, h: 6 }, 0x6f7478));
+  }
+  if (features.has('schild') && !s.label && r.w >= 72) {
+    const w = Math.min(48, r.w - 12);
+    out.push(rectItem('detail', { x: cx - w / 2, y: r.y + r.h - 4, w, h: 7 }, 0xf7f3e8, { stroke: { color: 0x3a3f45, width: 1 } }));
+  }
+  if (s.label && r.w >= 96 && r.h >= 56) out.push(labelItem(r, s.label, r.w >= 200 ? 12 : 10));
+  return out;
+}
+
+export interface SportGoalBox {
+  rect: RectSpec;
+  vertical: boolean;
+}
+
+/** Spielfeldmarkierungen (Mittelkreis, Mittellinie, Strafräume, Tore) für Sportplätze. */
+export function sportMarkings(plaza: PlazaSpec): RenderItem[] {
+  const r = plaza.rect;
+  const out: RenderItem[] = [];
+  const line = 0xeef3ee;
+  const w = 3;
+  if (r.w >= 240 && r.h >= 200) {
+    const long = r.w >= r.h;
+    out.push(rectItem('marking', inset(r, 14), line, { noFill: true, stroke: { color: line, width: w } }));
+    if (long) {
+      const cx = r.x + r.w / 2;
+      out.push(rectItem('marking', { x: cx - w / 2, y: r.y + 14, w, h: r.h - 28 }, line));
+      out.push(circleItem('marking', cx, r.y + r.h / 2, Math.min(44, r.h * 0.18), line, { noFill: true, stroke: { color: line, width: w } }));
+      for (const side of [-1, 1] as const) {
+        const x0 = side < 0 ? r.x + 14 : r.x + r.w - 14 - 92;
+        out.push(rectItem('marking', { x: x0, y: r.y + r.h / 2 - 96, w: 92, h: 192 }, line, { noFill: true, stroke: { color: line, width: w } }));
+        out.push(rectItem('marking', { x: side < 0 ? x0 : x0 + 92, y: r.y + r.h / 2 - 56, w: w, h: 112 }, line));
+      }
+    } else {
+      const cy = r.y + r.h / 2;
+      out.push(rectItem('marking', { x: r.x + 14, y: cy - w / 2, w: r.w - 28, h: w }, line));
+      out.push(circleItem('marking', r.x + r.w / 2, cy, Math.min(36, r.w * 0.12), line, { noFill: true, stroke: { color: line, width: w } }));
+    }
+  }
+  return out;
+}
+
+/** Torpfosten an den beiden Stirnseiten eines Sportplatzes (Ausstattungsobjekte). */
+export function sportGoalBoxes(plaza: PlazaSpec): SportGoalBox[] {
+  const r = plaza.rect;
+  if (r.w < 480 || r.h < 200) return [];
+  const g: SportGoalBox[] = [];
+  const h = 64;
+  g.push({ rect: { x: r.x + 10, y: r.y + (r.h - h) / 2, w: 10, h }, vertical: true });
+  g.push({ rect: { x: r.x + r.w - 20, y: r.y + (r.h - h) / 2, w: 10, h }, vertical: true });
+  return g;
+}
+
+/** Becken, Liegeflächen und Umkleiden des Freibads (aus dem Platz abgeleitet). */
+export function poolMarkings(plaza: PlazaSpec): RenderItem[] {
+  const r = plaza.rect;
+  if (r.w < 200 || r.h < 160) return [];
+  const pool = { x: r.x + 48, y: r.y + 48, w: r.w - 96, h: r.h - 140 };
+  if (pool.w <= 40 || pool.h <= 40) return [];
+  const out: RenderItem[] = [
+    rectItem('detail', expand(pool, 8), 0xe8e4d8, { stroke: { color: 0xb8b2a2, width: 2 } }),
+    rectItem('detail', pool, 0x4f92c8, { pattern: { kind: 'wasser', color: 0x9ccbe6 } }),
+  ];
+  const lanes = Math.max(2, Math.floor(pool.h / 40));
+  for (let i = 1; i < lanes; i++) out.push(rectItem('detail', { x: pool.x, y: pool.y + (pool.h * i) / lanes, w: pool.w, h: 1 }, 0xcfe6f2));
+  return out;
+}
+
+/** Ein Ausstattungsobjekt in der Darstellung. */
+export function decorationItems(d: DecorationSpec): RenderItem[] {
+  const r = d.rect;
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  const v = d.variant ?? 0;
+  const out: RenderItem[] = [];
+  switch (d.kind) {
+    case 'baum': {
+      const crown = [0x4a7a3a, 0x3f6f36, 0x568a42, 0x477536, 0x3b6b30, 0x5a8f4a][v % 6] ?? 0x4a7a3a;
+      const rad = Math.min(r.w, r.h) / 2;
+      out.push(circleItem('prop', cx + 3, cy + 3, rad, 0x1f3a1c, { alpha: 0.22 }));
+      out.push(circleItem('prop', cx, cy, rad, crown, { stroke: { color: shade(crown, 0.7), width: 2 } }));
+      out.push(circleItem('prop', cx - rad * 0.3, cy - rad * 0.3, rad * 0.42, shade(crown, 1.25), { alpha: 0.55 }));
+      out.push(rectItem('prop', { x: cx - 3, y: cy - 3, w: 6, h: 6 }, 0x6b4a2f));
+      break;
+    }
+    case 'strauch': {
+      const rad = Math.min(r.w, r.h) / 2;
+      out.push(circleItem('prop', cx, cy, rad, 0x6c9b4f, { stroke: { color: 0x4f7040, width: 2 } }));
+      out.push(circleItem('prop', cx - rad * 0.25, cy - rad * 0.25, rad * 0.45, 0x86b566, { alpha: 0.6 }));
+      break;
+    }
+    case 'laterne': {
+      out.push(circleItem('prop', cx, cy, Math.max(r.w, r.h) * 1.5, 0xffe9a8, { alpha: 0.12 }));
+      out.push(rectItem('prop', { x: cx - 2, y: cy - 2, w: 4, h: 4 }, 0x3c4247));
+      out.push(circleItem('prop', cx, cy, 6, 0xf2e2a8, { stroke: { color: 0x3c4247, width: 2 } }));
+      break;
+    }
+    case 'bank': {
+      const horizontal = r.w >= r.h;
+      const seat = horizontal ? { x: cx - 22, y: cy - 6, w: 44, h: 12 } : { x: cx - 6, y: cy - 22, w: 12, h: 44 };
+      out.push(rectItem('prop', seat, 0x8a6134, { stroke: { color: 0x5d472f, width: 1 } }));
+      if (horizontal) {
+        out.push(rectItem('prop', { x: seat.x + 2, y: seat.y - 4, w: seat.w - 4, h: 4 }, 0x6f4d29));
+        out.push(rectItem('prop', { x: seat.x + 3, y: seat.y + seat.h, w: 6, h: 2 }, 0x4b4f53));
+        out.push(rectItem('prop', { x: seat.x + seat.w - 9, y: seat.y + seat.h, w: 6, h: 2 }, 0x4b4f53));
+      }
+      break;
+    }
+    case 'marktstand': {
+      out.push(rectItem('prop', { x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 6 }, 0x9c7a4f, { stroke: { color: 0x6b4f2f, width: 2 } }));
+      const stripes = 5;
+      for (let i = 0; i < stripes; i++) {
+        out.push(rectItem('prop', { x: r.x + 1 + ((r.w - 2) / stripes) * i, y: r.y + 1, w: (r.w - 2) / stripes, h: 10 }, i % 2 === 0 ? 0xe8e2d2 : (v % 2 === 0 ? 0xb8452f : 0x2f6b45)));
+        out.push(rectItem('prop', { x: r.x + 1 + ((r.w - 2) / stripes) * i, y: r.y + r.h - 11, w: (r.w - 2) / stripes, h: 10 }, i % 2 === 0 ? 0xe8e2d2 : (v % 2 === 0 ? 0xb8452f : 0x2f6b45)));
+      }
+      for (const px of [r.x + 3, r.x + r.w - 6]) for (const py of [r.y + 3, r.y + r.h - 6]) out.push(rectItem('prop', { x: px, y: py, w: 3, h: 3 }, 0x4b3a24));
+      break;
+    }
+    case 'brunnen': {
+      const rad = Math.min(r.w, r.h) / 2;
+      out.push(circleItem('prop', cx, cy, rad, 0x9aa0a6, { stroke: { color: 0x767c82, width: 3 } }));
+      out.push(circleItem('prop', cx, cy, rad * 0.74, 0x5999c5, { stroke: { color: 0xcfe6f2, width: 2 } }));
+      out.push(circleItem('prop', cx, cy, rad * 0.24, 0xc9cdd2));
+      break;
+    }
+    case 'blumenkuebel': {
+      out.push(rectItem('prop', r, 0x9a6a45, { stroke: { color: 0x6f4a2f, width: 1 } }));
+      out.push(circleItem('prop', cx, cy, Math.min(r.w, r.h) * 0.36, [0xd94f5c, 0xe6a13a, 0xc9739c, 0xe8d24a, 0x9b6bd6, 0xd9553f][v % 6] ?? 0xd94f5c));
+      break;
+    }
+    case 'fahrradstaender': {
+      for (let i = 0; i < Math.max(2, Math.floor(r.w / 14)); i++) {
+        out.push(rectItem('prop', { x: r.x + 4 + i * 14, y: cy - 6, w: 3, h: 12 }, 0x5b6064, { stroke: { color: 0x3c4247, width: 1 } }));
+      }
+      break;
+    }
+    case 'sporttor': {
+      const vertical = r.h >= r.w;
+      const bar = vertical ? { x: cx - 2, y: r.y, w: 4, h: r.h } : { x: r.x, y: cy - 2, w: r.w, h: 4 };
+      out.push(rectItem('prop', bar, 0xf2f2f2, { stroke: { color: 0xb9b5aa, width: 1 } }));
+      if (vertical) {
+        out.push(rectItem('prop', { x: cx - 8, y: r.y, w: 16, h: 4 }, 0xe8e6dc));
+        out.push(rectItem('prop', { x: cx - 8, y: r.y + r.h - 4, w: 16, h: 4 }, 0xe8e6dc));
+      } else {
+        out.push(rectItem('prop', { x: r.x, y: cy - 8, w: 4, h: 16 }, 0xe8e6dc));
+        out.push(rectItem('prop', { x: r.x + r.w - 4, y: cy - 8, w: 4, h: 16 }, 0xe8e6dc));
+      }
+      break;
+    }
+    case 'container': {
+      out.push(rectItem('prop', r, [0x2f6b45, 0x8a4b2f, 0x2f4f6b, 0x6b6b2f, 0x6b2f4f, 0x4a4a4a][v % 6] ?? 0x2f6b45, { stroke: { color: 0x2b2f34, width: 1 } }));
+      for (let i = 1; i < Math.floor(r.w / 10); i++) out.push(rectItem('prop', { x: r.x + i * 10, y: r.y + 2, w: 1, h: r.h - 4 }, 0x2b2f34, { alpha: 0.35 }));
+      break;
+    }
+    case 'palette': {
+      out.push(rectItem('prop', r, 0xc3a878, { stroke: { color: 0x8a7448, width: 1 } }));
+      out.push(rectItem('prop', { x: r.x + 3, y: r.y + r.h * 0.3, w: r.w - 6, h: 2 }, 0x8a7448));
+      out.push(rectItem('prop', { x: r.x + 3, y: r.y + r.h * 0.66, w: r.w - 6, h: 2 }, 0x8a7448));
+      break;
+    }
+    case 'hecke': {
+      out.push(rectItem('prop', r, 0x4f7040, { pattern: { kind: 'gras', color: 0x3f5c33 }, stroke: { color: 0x2f4a29, width: 1 } }));
+      break;
+    }
+    case 'liege': {
+      out.push(rectItem('prop', r, 0xe8e2d2, { stroke: { color: 0xb9b5aa, width: 1 } }));
+      out.push(rectItem('prop', { x: r.x + 2, y: r.y + 2, w: r.w / 2, h: r.h - 4 }, 0x5999c5, { alpha: 0.7 }));
+      break;
+    }
+    default: {
+      const never: never = d.kind;
+      void never;
+      break;
+    }
+  }
+  return out;
+}
+
+/** Markierungsfarben der Ortsarten (Farbe ist nie das einzige Merkmal: Form und Größe unterscheiden ebenfalls). */
+export const PLACE_COLORS: Readonly<Record<PlaceKind, number>> = {
+  lehrkraft: 0xddbb65,
+  besonderer_ort: 0x8e5bc9,
+  entdeckung: 0x5999c5,
+};
+
+export const PLACE_RADIUS: Readonly<Record<PlaceKind, number>> = {
+  lehrkraft: 15,
+  besonderer_ort: 14,
+  entdeckung: 10,
+};
+
+/** Ortsmarkierung: Lehrkräfte als Kreis mit Punkt, besondere Orte als Raute, Entdeckungen als kleinere Raute. */
+export function placeItems(p: PlaceSpec): RenderItem[] {
+  const color = PLACE_COLORS[p.kind];
+  const rad = PLACE_RADIUS[p.kind];
+  const out: RenderItem[] = [];
+  if (p.kind === 'lehrkraft') {
+    out.push(circleItem('marker', p.x, p.y, rad + 3, 0x1d232a, { alpha: 0.18 }));
+    out.push(circleItem('marker', p.x, p.y, rad, color, { stroke: { color: 0x2b2f34, width: 3 } }));
+    out.push(circleItem('marker', p.x, p.y, rad * 0.34, 0x2b2f34));
+  } else {
+    out.push(polyItem('marker', diamond(p.x, p.y, rad + 3), 0x1d232a, { alpha: 0.18 }));
+    out.push(polyItem('marker', diamond(p.x, p.y, rad), color, { stroke: { color: 0xffffff, width: 2 } }));
+    out.push(polyItem('marker', diamond(p.x, p.y, rad * 0.42), 0xffffff));
+  }
+  return out;
+}
+
+const diamond = (cx: number, cy: number, rad: number): Pt[] => [
+  { x: cx, y: cy - rad },
+  { x: cx + rad, y: cy },
+  { x: cx, y: cy + rad },
+  { x: cx - rad, y: cy },
+];
+
+/** Dachmuster je Gebäudemodul (Darstellung; semantisch ohne Wirkung). */
+export const ROOF_PATTERN: Partial<Record<string, PatternKind>> = {
+  kirche: 'ziegel',
+  gewerbehalle: 'dach',
+};

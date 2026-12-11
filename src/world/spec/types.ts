@@ -1,3 +1,4 @@
+import type { PatternKind } from '../renderModel';
 import type { ObstacleKind, Provider, Vec2 } from '../types';
 
 /**
@@ -145,15 +146,118 @@ export interface LotSpec {
   purpose: string;
 }
 
+/**
+ * Dachform aus der Draufsicht (Paket 3). Die Formen sind in der senkrechten Vogelperspektive an First, Kehlen und
+ * Traufkanten erkennbar: `sattel` (Firstlinie), `walm` (verkürzter First mit Walmflächen), `pult` (First an einer
+ * Traufe), `flach` (Attika, Lichtkuppeln) und `zelt` (pyramidale Eindeckung).
+ */
+export type RoofKind = 'sattel' | 'walm' | 'pult' | 'flach' | 'zelt';
+export const ROOF_KINDS: readonly RoofKind[] = ['sattel', 'walm', 'pult', 'flach', 'zelt'];
+
+/** Erkennbare Dach- und Fassadendetails eines Gebäudes (Paket 3), rein darstellend. */
+export type BuildingFeature =
+  | 'schornstein'
+  | 'gaube'
+  | 'vordach'
+  | 'markise'
+  | 'schild'
+  | 'uhr'
+  | 'kreuz'
+  | 'turm'
+  | 'lichtkuppel'
+  | 'tor'
+  | 'silo'
+  | 'fahne';
+export const BUILDING_FEATURES: readonly BuildingFeature[] = [
+  'schornstein', 'gaube', 'vordach', 'markise', 'schild', 'uhr', 'kreuz', 'turm', 'lichtkuppel', 'tor', 'silo', 'fahne',
+];
+
+/**
+ * Semantische Gebäudedaten (Paket 3): ein wiederverwendbares Gebäudemodul (`module`) bestimmt mit Dachform, Farben und
+ * Details die Darstellung; die Kollision bleibt der Gebäudegrundriss. Keine Spielfunktion, keine neuen Mechaniken.
+ */
+export interface BuildingStyle {
+  /** Wiederverwendbares Gebäudemodul (Katalogkennung, z. B. `wohnhaus`, `rathaus`). */
+  module: string;
+  roof: RoofKind;
+  /** Fassadenfarbe 0xRRGGBB (sichtbar als Traufkante). */
+  wall: number;
+  /** Dachfarbe 0xRRGGBB. */
+  roofColor: number;
+  /** Dachmuster (Darstellung); Standard `ziegel`. */
+  pattern?: PatternKind;
+  /** Firstrichtung; Standard: entlang der längeren Gebäudeseite. */
+  ridge?: 'h' | 'v';
+  /** Geschosse (Metadaten für Dokumentation, steuert Anzahl der Schornsteine und Gauben). */
+  storeys?: number;
+  features?: BuildingFeature[];
+  /** Beschriftung ausgewählter Gebäude (Z31). */
+  label?: string;
+}
+
 export interface BuildingSpec {
   id: string;
   /** Grundstück, auf dem das Gebäude steht (muss vollständig darin liegen). */
   lotId?: string;
-  /** Opake Katalogkennung (Gebäudekatalog folgt mit Paket 3). */
+  /** Gebäudemodul (entspricht `style.module`, sofern gesetzt). */
   typeId?: string;
   rect: RectSpec;
   /** true: provisorischer Grundriss, nicht Teil der freigegebenen Bebauung. */
   provisional?: boolean;
+  /** Paket 3: semantische Gebäudedaten für die Darstellung. */
+  style?: BuildingStyle;
+}
+
+/**
+ * Grafische Ausstattung (Paket 3): Bäume, Laternen, Bänke, Marktstände, Brunnen und ähnliche Details. Standardmäßig
+ * reine Darstellung (`channel: 'keiner'`); ein Kanal kann ausdrücklich gesetzt werden.
+ */
+export type DecorationKind =
+  | 'baum'
+  | 'strauch'
+  | 'laterne'
+  | 'bank'
+  | 'marktstand'
+  | 'brunnen'
+  | 'blumenkuebel'
+  | 'fahrradstaender'
+  | 'sporttor'
+  | 'container'
+  | 'palette'
+  | 'hecke'
+  | 'liege';
+export const DECORATION_KINDS: readonly DecorationKind[] = [
+  'baum', 'strauch', 'laterne', 'bank', 'marktstand', 'brunnen', 'blumenkuebel', 'fahrradstaender', 'sporttor',
+  'container', 'palette', 'hecke', 'liege',
+];
+
+export interface DecorationSpec {
+  id: string;
+  kind: DecorationKind;
+  rect: RectSpec;
+  /** Kollisionskanal; Standard `keiner` (reine Darstellung, Spielphysik unverändert). */
+  channel?: CollisionChannel;
+  /** Farbvariante 0–5 (deterministisch, rein darstellend). */
+  variant?: number;
+}
+
+/**
+ * Ort in der Spielwelt (Paket 3): reservierter Lehrkraftstandort, besonderer Ort oder zusätzlicher Entdeckungsort.
+ * Reine Ortsangabe mit Markierung; es gibt keine neue Interaktionsmechanik.
+ */
+export type PlaceKind = 'lehrkraft' | 'besonderer_ort' | 'entdeckung';
+export const PLACE_KINDS: readonly PlaceKind[] = ['lehrkraft', 'besonderer_ort', 'entdeckung'];
+
+export interface PlaceSpec {
+  id: string;
+  kind: PlaceKind;
+  name: string;
+  x: number;
+  y: number;
+  /** Stabile Kennung des zugehörigen Inhalts (z. B. `herr-ziffer`), optional. */
+  ref?: string;
+  /** Fachbereich bzw. Kurzbeschreibung für Dokumentation und Abenteuerbuch, optional. */
+  note?: string;
 }
 
 export interface PropSpec {
@@ -214,6 +318,10 @@ export interface WorldSpecV2 {
   barriers?: BarrierSpec[];
   lots?: LotSpec[];
   buildings?: BuildingSpec[];
+  /** Grafische Ausstattung (Paket 3). */
+  decorations?: DecorationSpec[];
+  /** Lehrkraftstandorte, besondere Orte und Entdeckungsorte (Paket 3). */
+  places?: PlaceSpec[];
   props?: PropSpec[];
   parking?: ParkingSpec[];
   vehicles?: VehicleSpec[];

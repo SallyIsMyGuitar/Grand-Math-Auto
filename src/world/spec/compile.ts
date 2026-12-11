@@ -2,6 +2,7 @@ import { PLAYER } from '../../config';
 import { vehicleOverlapsAny } from '../../entities/vehicle';
 import { circleOverlapsAny, type Colliders } from '../collision';
 import { checkRect, isNum, isRec, isStr, type Rec } from '../guards';
+import { PATTERN_KINDS } from '../renderModel';
 import { createColliderSet } from '../spatialIndex';
 import type { Rect } from '../types';
 import { validateMapShape, type WorldMap } from '../worldMap';
@@ -16,6 +17,10 @@ import {
   ROAD_CLASS_WIDTH,
   TERRAIN_KINDS,
   WORLD_SPEC_SCHEMA_VERSION,
+  BUILDING_FEATURES,
+  DECORATION_KINDS,
+  PLACE_KINDS,
+  ROOF_KINDS,
   type WorldSpecV2,
 } from './types';
 
@@ -127,6 +132,43 @@ export function validateSpecShape(raw: unknown): string[] {
     rectOf(b['rect'], `${label}.rect`, errors);
     if (b['typeId'] !== undefined && !isStr(b['typeId'])) errors.push(`${label}: "typeId" muss Text sein`);
     if (b['provisional'] !== undefined && typeof b['provisional'] !== 'boolean') errors.push(`${label}: "provisional" muss true/false sein`);
+    if (b['style'] !== undefined) {
+      const st = b['style'];
+      if (!isRec(st)) errors.push(`${label}: "style" muss ein Objekt sein`);
+      else {
+        if (!isStr(st['module'])) errors.push(`${label}.style: "module" fehlt`);
+        if (!ROOF_KINDS.includes(st['roof'] as never)) errors.push(`${label}.style: "roof" muss ${ROOF_KINDS.join('/')} sein`);
+        for (const k of ['wall', 'roofColor']) {
+          const v = st[k];
+          if (!isNum(v)) errors.push(`${label}.style: "${k}" muss eine Zahl sein`);
+          else if (!Number.isInteger(v) || v < 0 || v > 0xffffff) errors.push(`${label}.style: "${k}" muss eine Farbe 0x000000–0xFFFFFF sein`);
+        }
+        if (st['pattern'] !== undefined && !PATTERN_KINDS.includes(st['pattern'] as never)) errors.push(`${label}.style: "pattern" muss ${PATTERN_KINDS.join('/')} sein`);
+        if (st['ridge'] !== undefined && st['ridge'] !== 'h' && st['ridge'] !== 'v') errors.push(`${label}.style: "ridge" muss "h" oder "v" sein`);
+        if (st['storeys'] !== undefined && (!isNum(st['storeys']) || st['storeys'] < 1 || st['storeys'] > 6)) errors.push(`${label}.style: "storeys" muss eine Zahl von 1 bis 6 sein`);
+        if (st['features'] !== undefined) {
+          if (!Array.isArray(st['features']) || !st['features'].every((f) => BUILDING_FEATURES.includes(f as never))) errors.push(`${label}.style: "features" muss eine Liste aus ${BUILDING_FEATURES.join('/')} sein`);
+        }
+        if (st['label'] !== undefined && !isStr(st['label'])) errors.push(`${label}.style: "label" muss Text sein`);
+      }
+    }
+    if (b['typeId'] !== undefined && isRec(b['style']) && isStr(b['style']['module']) && b['typeId'] !== b['style']['module']) {
+      errors.push(`${label}: "typeId" (${String(b['typeId'])}) und "style.module" (${String(b['style']['module'])}) widersprechen sich`);
+    }
+  });
+  list(raw, 'decorations', errors, (d, label) => {
+    needId(d, label, errors);
+    if (!DECORATION_KINDS.includes(d['kind'] as never)) errors.push(`${label}: "kind" muss ${DECORATION_KINDS.join('/')} sein`);
+    rectOf(d['rect'], `${label}.rect`, errors);
+    if (d['channel'] !== undefined && !COLLISION_CHANNELS.includes(d['channel'] as never)) errors.push(`${label}: "channel" muss ${COLLISION_CHANNELS.join('/')} sein`);
+    if (d['variant'] !== undefined && (!isNum(d['variant']) || !Number.isInteger(d['variant']) || d['variant'] < 0 || d['variant'] > 5)) errors.push(`${label}: "variant" muss eine ganze Zahl von 0 bis 5 sein`);
+  });
+  list(raw, 'places', errors, (pl, label) => {
+    needId(pl, label, errors);
+    if (!PLACE_KINDS.includes(pl['kind'] as never)) errors.push(`${label}: "kind" muss ${PLACE_KINDS.join('/')} sein`);
+    if (!isStr(pl['name'])) errors.push(`${label}: "name" fehlt`);
+    for (const k of ['x', 'y']) if (!isNum(pl[k])) errors.push(`${label}: "${k}" muss eine endliche Zahl sein`);
+    for (const k of ['ref', 'note']) if (pl[k] !== undefined && !isStr(pl[k])) errors.push(`${label}: "${k}" muss Text sein`);
   });
   list(raw, 'props', errors, (p, label) => {
     needId(p, label, errors);
@@ -169,6 +211,8 @@ function collectIds(spec: WorldSpecV2): { id: string; kind: string }[] {
   push('barrier', spec.barriers);
   push('lot', spec.lots);
   push('building', spec.buildings);
+  push('decoration', spec.decorations);
+  push('place', spec.places);
   push('prop', spec.props);
   push('parking', spec.parking);
   push('vehicle', spec.vehicles);
@@ -285,6 +329,33 @@ function semanticChecks(spec: WorldSpecV2, g: DerivedGeometry, player: Colliders
     if (!insidePoint(p.x, p.y) || circleOverlapsAny(p.x, p.y, PLAYER.radius, player)) {
       errors.push(`Anbieter ${p.id} steht außerhalb der Karte oder in einem Kollisionsobjekt (Fußgängerkanal)`);
     }
+  }
+
+  // Ausstattung (Paket 3): innerhalb der Karte, nicht auf Fahrbahnen, Gehwegen, Wendeflächen oder Gebäuden
+  const buildings = spec.buildings ?? [];
+  const trafficSurfaces: { id: string; rect: Rect }[] = [
+    ...g.roads.map((r) => ({ id: r.spec.id, rect: r.rect })),
+    ...g.sidewalks.map((r, i) => ({ id: `Gehweg ${i}`, rect: r })),
+    ...(spec.turnAreas ?? []).map((t) => ({ id: t.id, rect: t.rect })),
+  ];
+  for (const d of spec.decorations ?? []) {
+    checkInside(d.id, d.rect);
+    for (const t of trafficSurfaces) if (overlaps(d.rect, t.rect)) errors.push(`Ausstattung ${d.id} überlappt ${t.id}`);
+    for (const b of buildings) if (overlaps(d.rect, b.rect)) errors.push(`Ausstattung ${d.id} überlappt Gebäude ${b.id}`);
+  }
+
+  // Orte (Paket 3): innerhalb der Karte, nicht in Gebäuden oder festen Flächen
+  const solidTerrain = (spec.terrain ?? []).filter((t) => t.solid);
+  const containsPoint = (r: Rect, x: number, y: number): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+  for (const p of spec.places ?? []) {
+    if (!insidePoint(p.x, p.y)) {
+      errors.push(`Ort ${p.id} liegt außerhalb der Karte (${p.x},${p.y})`);
+      continue;
+    }
+    const house = buildings.find((b) => containsPoint(b.rect, p.x, p.y));
+    if (house) errors.push(`Ort ${p.id} liegt im Gebäude ${house.id}`);
+    const blocked = solidTerrain.find((t) => containsPoint(t.rect, p.x, p.y));
+    if (blocked) errors.push(`Ort ${p.id} liegt in der festen Fläche ${blocked.id}`);
   }
 
   // Rasterhinweise (keine Fehler; dokumentierte Ausnahmen bleiben still)

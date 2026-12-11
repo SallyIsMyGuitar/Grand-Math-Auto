@@ -19,6 +19,15 @@ export interface PaintContext {
   translate(x: number, y: number): void;
   /** Optional: Musterfüllung (fehlt in Unit-Test-Attrappen; dann einfarbige Fläche). */
   createPattern?(image: CanvasImageSource, repetition: string): CanvasPattern | null;
+  /** Optional: Streckenzüge (Rauten der Ortsmarkierungen). */
+  moveTo?(x: number, y: number): void;
+  lineTo?(x: number, y: number): void;
+  closePath?(): void;
+  /** Optional: Beschriftungen (Gebäudenamen); fehlt in Test-Attrappen. */
+  fillText?(text: string, x: number, y: number): void;
+  font?: string;
+  textAlign?: CanvasTextAlign;
+  textBaseline?: CanvasTextBaseline;
 }
 
 export const cssColor = (n: number): string => `#${(n & 0xffffff).toString(16).padStart(6, '0')}`;
@@ -53,6 +62,41 @@ function paintItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
       ctx.strokeStyle = cssColor(item.stroke.color);
       ctx.lineWidth = item.stroke.width;
       ctx.stroke();
+    }
+  } else if (item.kind === 'poly' && item.points && item.points.length >= 3) {
+    if (ctx.moveTo && ctx.lineTo && ctx.closePath) {
+      const [first, ...rest] = item.points;
+      if (first) {
+        ctx.beginPath();
+        ctx.moveTo(first.x, first.y);
+        for (const p of rest) ctx.lineTo(p.x, p.y);
+        ctx.closePath();
+        if (!item.noFill) ctx.fill();
+        if (item.stroke) {
+          ctx.strokeStyle = cssColor(item.stroke.color);
+          ctx.lineWidth = item.stroke.width;
+          ctx.stroke();
+        }
+      }
+    } else {
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+    }
+  } else if (item.kind === 'label' && item.text) {
+    const size = item.textSize ?? 11;
+    if (item.plate) {
+      ctx.globalAlpha = item.plate.alpha;
+      ctx.fillStyle = cssColor(item.plate.color);
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.globalAlpha = item.alpha ?? 1;
+    }
+    if (ctx.fillText) {
+      ctx.fillStyle = cssColor(item.fill);
+      ctx.font = `600 ${size}px "Trebuchet MS", "Verdana", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.text, b.x + b.w / 2, b.y + b.h / 2 + 1);
+      ctx.textAlign = 'start';
+      ctx.textBaseline = 'alphabetic';
     }
   } else if (item.dashes) {
     const d = item.dashes;
