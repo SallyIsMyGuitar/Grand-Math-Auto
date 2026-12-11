@@ -584,7 +584,17 @@ Branch `feature/zahlenheim-foundation`, entwickelt auf `main` @ `2c7bfce`, mit `
 | ZH-11 | Darstellung (Muster, Markierungen, Gleise, provisorische Gebäude), Gesamtplan aus den Kartendaten (`planSvg`) | implementiert; Screenshots in `docs/zahlenheim/` |
 | ZH-12 | Umstellung der Standardwelt auf Zahlenheim, Anpassung Register-, Produktions- und Welten-Tests | implementiert, getestet |
 
-Stand: Zahlenheim ist Standardwelt im Branch (nicht gemergt, nicht deployed). Gebäude sind provisorische Grundrisse; **Paket 3 (Bebauung, Landmarken, Marker) folgt.** Weiterhin offen: unabhängiges Review (nach Paket 3, Paket 1–3), fachliche Abnahme, physischer iPad-Test, EXT-01, K-A.
+### Zahlenheim Paket 3 (Bebauung, Landmarken, Orte, 11.12.2026; Delegation: DECISIONS.md, ZD-10 bis ZD-12)
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZH-13 | Gebäudemodule und semantische Gebäudedaten (Dachform, Farben, Details, Beschriftung, Gebäudeteile) | implementiert, getestet |
+| ZH-14 | Bebauung aller 73 Grundstücke (26 wiederverwendbare Module, 21 Beschriftungen), Grundriss = Grundstück | implementiert, getestet (`zahlenheim-bebauung.test.ts`) |
+| ZH-15 | Ausstattung: 306 Objekte (171 Laternen, 76 Bäume, 21 Bänke, 6 Marktstände, Brunnen, Tore, Liegen, Container, Hecken) | implementiert, getestet |
+| ZH-16 | Acht reservierte Lehrkraftstandorte (Z08), fünf besondere Orte, sieben Entdeckungsorte | implementiert, getestet |
+| ZH-17 | Sportplatz-, Trainingsfeld- und Freibadmarkierungen, Gesamtplan, Screenshots | implementiert; `docs/zahlenheim/paket3-*.png` |
+| ZH-18 | Validator-, Erreichbarkeits-, Physik-, Mess- und Dokumentationsnachweise | siehe TESTING.md |
+
+Stand: Zahlenheim ist Standardwelt im Branch (nicht gemergt, nicht deployed) und vollständig bebaut. Kollisionsgeometrie, Kanäle, Spatial Index, Chunk-Renderer und Spielphysik sind gegenüber Paket 2 unverändert (weiterhin 175 Collider). Weiterhin offen: unabhängiges Review (Paket 1–3), fachliche Abnahme, physischer iPad-Test, EXT-01, K-A.
 
 **Abnahmekriterien Kartenzugang (angepasst nach F1-neu):** (1) Der öffentliche Build wertet keinen URL-Parameter zur Kartenauswahl aus (Produktions-Build-Tests). (2) Paket 1: Standardwelt bleibt Diedorf; es wird keine unvollständige Zahlenheim-Karte öffentlich ausgeliefert. (3) Paket 2: Der Produktions-Build lädt ohne Parameter Zahlenheim – erst nach Freigabe des Kartenprototyps (`DEFAULT_MAP_KEY` und die Standardwelt-Tests `map-registry.test.ts`, `prod.spec.ts`, `app.spec.ts` werden dann gemeinsam umgestellt). (4) Diedorf bleibt als interne Testfixture (Regressionstests, SHA-256 der Karten-JSON) erhalten, aber nicht öffentlich erreichbar.
 

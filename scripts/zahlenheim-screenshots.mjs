@@ -13,16 +13,26 @@ const { chromium } = require('playwright');
 const [, , out = 'screenshots', url = 'http://localhost:4180'] = process.argv;
 mkdirSync(out, { recursive: true });
 
-/** Orte (Weltpixel) für die Ansichten. */
+/** Orte (Weltpixel) für die Ansichten (Paket 3: Bebauung, Landmarken, Ausstattung, Orte). */
 const VIEWS = [
-  ['01-markt-start', 2720, 2040],
-  ['02-altstadt-kirchplatz', 2080, 1960],
-  ['03-wohnviertel-schule', 1100, 960],
-  ['04-gewerbegebiet', 3500, 900],
-  ['05-freizeit-sport', 760, 2480],
-  ['06-ortsrand-hof', 3300, 2860],
-  ['07-ortsrand-huegel', 4000, 3000],
-  ['08-ausfall-ost-bahnuebergang', 4600, 2064],
+  ['paket3-01-markt-start', 2720, 2040],
+  ['paket3-02-marktstaende-brunnen', 2660, 1980],
+  ['paket3-03-baeckerei-eisdiele', 2620, 1860],
+  ['paket3-04-rathaus', 2600, 1620],
+  ['paket3-05-kirche-kirchplatz', 2080, 1970],
+  ['paket3-06-altstadt-nordgasse', 2100, 1490],
+  ['paket3-07-schule-schulhof', 1100, 960],
+  ['paket3-08-bibliothek-garten', 1848, 800],
+  ['paket3-09-supermarkt-baumarkt', 2950, 1020],
+  ['paket3-10-gewerbe-hallen', 3700, 745],
+  ['paket3-11-tankstelle-werkstatt', 3650, 1500],
+  ['paket3-12-vereinsheim-sporthalle', 900, 2300],
+  ['paket3-13-fussballplatz', 750, 2100],
+  ['paket3-14-freibad', 700, 3150],
+  ['paket3-15-bauernhof-hofweg', 3300, 2660],
+  ['paket3-16-aussichtshuegel', 3960, 2900],
+  ['paket3-17-labor-waldlichtung', 4520, 3160],
+  ['paket3-18-ortsrand-weiher', 3600, 2900],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.GMA_CHROMIUM_PATH, args: ['--no-sandbox'] });
