@@ -33,7 +33,8 @@ export function addTraffic(k: MapKit): void {
   // Wendeflächen an allen Sackgassen (regulär 128 × 128 px)
   k.turn('wende-nordtangente', 2320, 432);
   k.turn('wende-suedtangente', 2704, 3264);
-  k.turn('wende-brueckenstrasse', 352, 1744);
+  // Brückenstraße: 224 px hoch (y 1648–1872); die Wohngrundstücke nördlich der Straße beginnen erst bei x = 480 (ZH-R01).
+  k.turn('wende-brueckenstrasse', 352, 1648, 'regular', 224);
   k.turn('wende-freizeitstrasse', 576, 2736);
   k.turn('wende-bahnhofstrasse', 4624, 2000);
   k.turn('wende-bahndammweg', 4544, 1328);

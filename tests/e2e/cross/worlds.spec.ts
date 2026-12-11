@@ -92,6 +92,10 @@ test.describe('Zahlenheim mit Chunk-Renderer', () => {
     expect(end.peakVisible).toBeGreaterThan(0);
     expect(end.peakVisible).toBeLessThanOrEqual(end.peakWanted);
     expect(end.peakWanted).toBeLessThanOrEqual(end.maxChunks);
+    // Tatsächlich gleichzeitig vorhandene Chunk-Texturen (am Renderer gezählt, einschließlich vorübergehender Allokation vor der Verdrängung).
+    expect(end.peakLiveTextures).toBe(end.peakBeforeEviction);
+    expect(end.peakLiveTextures).toBeGreaterThanOrEqual(end.peakResident);
+    expect(end.peakLiveTextures).toBeLessThanOrEqual(end.maxChunks + end.peakVisible);
     expect(end.overLimitSteps).toBe(0);
     expect((await snap(page)).textureKeys).toBeLessThanOrEqual(baseTextures + end.maxChunks);
     expect(errors).toEqual([]);

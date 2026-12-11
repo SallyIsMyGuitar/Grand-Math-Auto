@@ -260,3 +260,70 @@ describe('Tatsächlicher Spitzenbedarf des Chunk-Caches auf Zahlenheim (ZH-R10)'
     expect(k5!.wanted).toBeLessThan(DEFAULT_CHUNK_CONFIG.maxChunks);
   });
 });
+
+describe('Spitzenbelegung bei vollem Cache und Kamerasprung (ZH-R10, Gegenprobe)', () => {
+  /** Führt Bilder aus und zählt die tatsächlich gleichzeitig vorhandenen Chunks über die bake/evict-Rückrufe (wie der Renderer). */
+  function trace(cfg: Parameters<typeof resolveChunkConfig>[0], views: { x: number; y: number; w: number; h: number }[]) {
+    const res = new ChunkResidency(resolveChunkConfig(cfg), 5120, 3840);
+    const live = new Set<string>();
+    let maxLive = 0;
+    let maxAfterStep = 0;
+    for (const v of views) {
+      res.step(
+        v,
+        (c) => {
+          live.add(chunkKey(c.cx, c.cy));
+          maxLive = Math.max(maxLive, live.size);
+        },
+        (key) => live.delete(key),
+      );
+      maxAfterStep = Math.max(maxAfterStep, live.size);
+    }
+    return { res, live, maxLive, maxAfterStep };
+  }
+
+  it('voller Cache + Sprung: die vor der Verdrängung vorhandenen Chunks werden erfasst und übersteigen das Limit', () => {
+    // Cache füllen: Sicht wandert über sechs Chunks (Limit 6), danach springt die Kamera an das andere Kartenende.
+    const walk = [0, 1, 2, 3, 4, 5].map((i) => ({ x: i * 128, y: 0, w: 200, h: 200 }));
+    const jump = { x: 4500, y: 3400, w: 500, h: 500 }; // sichtbar: 4 neue Chunks, kein Chunk des alten Bereichs
+    const { res, live, maxLive, maxAfterStep } = trace({ chunkSize: 256, maxChunks: 6, prefetch: 0, apron: 1 }, [...walk, jump]);
+    expect(res.stats.peakResident, 'gedeckelter Wert nach der Verdrängung').toBeLessThanOrEqual(6);
+    expect(maxAfterStep).toBeLessThanOrEqual(6);
+    // Tatsächlich waren kurz mehr Chunks vorhanden (neue Chunks werden gebacken, bevor alte verdrängt werden).
+    expect(maxLive).toBeGreaterThan(6);
+    expect(res.stats.peakBeforeEviction).toBe(maxLive);
+    expect(live.size).toBeLessThanOrEqual(6);
+  });
+
+  it('Vorladebereich oberhalb des Limits: sichtbare und vorab benötigte Chunks überschreiten maxChunks, alles wird gemeldet', () => {
+    const cfg = { chunkSize: 256, maxChunks: 6, prefetch: 2000, prefetchBakesPerFrame: 3, apron: 1 } as const;
+    const views = Array.from({ length: 30 }, (_, i) => ({ x: 1000 + i * 40, y: 1000 + i * 25, w: 300, h: 300 }));
+    const { res, maxLive } = trace(cfg, views);
+    const st = res.stats;
+    expect(st.peakWanted, 'Bedarf liegt über dem Limit').toBeGreaterThan(6);
+    expect(st.overLimitSteps, 'Bilder über dem Limit werden gezählt').toBeGreaterThan(0);
+    expect(st.peakBeforeEviction).toBe(maxLive);
+    expect(maxLive).toBeGreaterThanOrEqual(st.peakVisible);
+  });
+
+  it('Zahlenheim, Standardkonfiguration: voller Cache (12) und Sprünge über die Karte – Spitze vor der Verdrängung bleibt dokumentiert und begrenzt', () => {
+    const vp = { w: 1180, h: 820 };
+    const points = [[320, 320], [2560, 1920], [4800, 3600], [320, 3600], [4800, 300], [2560, 300], [2560, 3600], [4800, 1920], [320, 1920]] as const;
+    // Zwischen den Sprüngen langsam in vielen Einzelschritten (füllt den Cache, löst Vorladen aus)
+    const views: { x: number; y: number; w: number; h: number }[] = [];
+    for (let i = 0; i < points.length; i++) {
+      const [x, y] = points[i]!;
+      const [nx, ny] = points[Math.min(i + 1, points.length - 1)]!;
+      for (let s = 0; s <= 8; s++) views.push(viewOf(vp, x + ((nx - x) * s) / 80, y + ((ny - y) * s) / 80));
+      views.push(viewOf(vp, nx, ny)); // Sprung
+    }
+    const { res, maxLive } = trace({}, views);
+    const st = res.stats;
+    expect(st.peakBeforeEviction).toBe(maxLive);
+    expect(maxLive, 'Höchststand gleichzeitig vorhandener Chunks').toBeGreaterThanOrEqual(st.peakResident);
+    // Gemessene Spitze einschließlich vorübergehender Allokation: sichtbare Chunks (höchstens 4) werden vor der Verdrängung gebacken.
+    expect(maxLive).toBeLessThanOrEqual(DEFAULT_CHUNK_CONFIG.maxChunks + st.peakVisible);
+    expect(st.peakResident).toBeLessThanOrEqual(DEFAULT_CHUNK_CONFIG.maxChunks);
+    expect(st.overLimitSteps).toBe(0);
+  });
+});

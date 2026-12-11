@@ -54,6 +54,9 @@ export function addPlazas(k: MapKit): void {
   // Absperrungen am Ende der Ausfallstraßen (Baustelle N/S, gesperrte Brücke W, geschlossener Bahnübergang O)
   k.fence('sperre-nord', 2320, 416, 128, 16);
   k.fence('sperre-sued', 2704, 3392, 128, 16);
-  k.fence('sperre-west', 304, 1744, 16, 128);
+  // Brückenstraße (Westende): Sperre über die ganze Höhe der Wendefläche (y 1648–1872) und Nordabschluss; die Fläche nördlich der Straße
+  // (x 352–480) ist kein Grundstück mehr und bleibt gegen das Ufer und die Birkenweg-Lücke abgeschlossen (ZH-R01).
+  k.fence('sperre-west', 304, 1648, 48, 224);
+  k.fence('sperre-west-nord', 352, 1632, 128, 16);
   k.fence('sperre-ost', 4752, 1984, 80, 160);
 }

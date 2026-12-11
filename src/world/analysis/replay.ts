@@ -262,6 +262,8 @@ export interface PathReplayResult {
   maxHeadingChange: number;
   /** Umgebende Box aller Fahrzeugmittelpunkte. */
   bounds: { minX: number; maxX: number; minY: number; maxY: number };
+  /** Pose nach jedem Schritt (Mittelpunkt und Kurs) für Geometrieprüfungen der Fahrt. */
+  trace: { x: number; y: number; heading: number }[];
 }
 
 /**
@@ -274,6 +276,7 @@ export function followPath(map: WorldMap, start: VehicleState, path: { x: number
   let collisionSteps = 0;
   let steps = 0;
   let maxTurn = 0;
+  const trace: { x: number; y: number; heading: number }[] = [];
   const bounds = { minX: v.x, maxX: v.x, minY: v.y, maxY: v.y };
   const last = path[path.length - 1];
   for (; steps < maxSteps && last; steps++) {
@@ -282,14 +285,15 @@ export function followPath(map: WorldMap, start: VehicleState, path: { x: number
     const err = wrap(Math.atan2(look.y - v.y, look.x - v.x) - v.heading);
     if (stepVehicle(v, { throttle: v.speed < speed ? 1 : 0, steer: Math.max(-1, Math.min(1, err * 3)), handbrake: v.speed > speed + 12 }, FIXED_STEP_SECONDS, map.vehicleColliders, CAR)) collisionSteps++;
     maxTurn = Math.max(maxTurn, Math.abs(wrap(v.heading - start.heading)));
+    trace.push({ x: v.x, y: v.y, heading: v.heading });
     bounds.minX = Math.min(bounds.minX, v.x);
     bounds.maxX = Math.max(bounds.maxX, v.x);
     bounds.minY = Math.min(bounds.minY, v.y);
     bounds.maxY = Math.max(bounds.maxY, v.y);
     if (k >= path.length - 1 && Math.hypot(v.x - last.x, v.y - last.y) <= 12) {
       steps++;
-      return { reachedEnd: true, collisionSteps, steps, maxHeadingChange: maxTurn, bounds };
+      return { reachedEnd: true, collisionSteps, steps, maxHeadingChange: maxTurn, bounds, trace };
     }
   }
-  return { reachedEnd: false, collisionSteps, steps, maxHeadingChange: maxTurn, bounds };
+  return { reachedEnd: false, collisionSteps, steps, maxHeadingChange: maxTurn, bounds, trace };
 }

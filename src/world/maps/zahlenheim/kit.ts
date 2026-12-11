@@ -145,9 +145,10 @@ export class MapKit {
     if (vehicleId) this.vehicles.push({ id: vehicleId, type: 'car', parkingId: id });
   }
 
-  turn(id: string, x: number, y: number, size: 'regular' | 'minimal' = 'regular'): void {
+  /** Wendefläche; `h` verlängert sie bei Bedarf in Fahrtrichtung quer zur Straße (Standard quadratisch). */
+  turn(id: string, x: number, y: number, size: 'regular' | 'minimal' = 'regular', h?: number): void {
     const s = size === 'regular' ? 128 : 96;
-    this.turnAreas.push({ id, rect: { x, y, w: s, h: s }, size });
+    this.turnAreas.push({ id, rect: { x, y, w: s, h: h ?? s }, size });
   }
 
   /** Reihe nebeneinanderliegender Grundstücke mit gleichem Abstand. */

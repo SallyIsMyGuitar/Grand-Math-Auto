@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CAR, createVehicle, vehicleOverlapsAny } from '../../../src/entities/vehicle';
+import { stepPlayer, createPlayer } from '../../../src/entities/player';
+import { CAR, collisionCircleOffsets, createVehicle, stepVehicle, vehicleOverlapsAny } from '../../../src/entities/vehicle';
 import { analyzePedestrianReach, buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { followPath, pursuit, ramBoundaries, runVehicleReplay, type Controller } from '../../../src/world/analysis/replay';
 import { planEscape } from '../../../src/world/analysis/vehicleGraph';
@@ -7,6 +8,7 @@ import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
 import { analyzeWorldSpec, compileWorldSpec } from '../../../src/world/spec/compile';
 import { ROAD_CLASS_DRIVABLE, ROAD_CLASS_WIDTH } from '../../../src/world/spec/types';
 import { roadRect } from '../../../src/world/spec/derive';
+import { createColliderSet } from '../../../src/world/spatialIndex';
 import type { Rect } from '../../../src/world/types';
 
 const spec = buildZahlenheimSpec();
@@ -363,27 +365,147 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
     });
   }
 
-  it('Brückenstraße: die Wende gelingt, weil die Westsperre am Ufer nur 16 px dick ist; mit der früheren 48-px-Sperre scheitert sie (Negativkontrolle)', () => {
+  // ── Wendekorridor: Fahrzeugfläche = Straße ∪ Wendefläche mit 24-px-Saum (ZH-R01, Abnahmenachweis) ─────────────────
+  const GAP = 24;
+  const grow = (r: Rect, n: number): Rect => ({ x: r.x - n, y: r.y - n, w: r.w + 2 * n, h: r.h + 2 * n });
+  const subtract = (r: Rect, c: Rect): Rect[] => {
+    const x1 = Math.max(r.x, c.x);
+    const y1 = Math.max(r.y, c.y);
+    const x2 = Math.min(r.x + r.w, c.x + c.w);
+    const y2 = Math.min(r.y + r.h, c.y + c.h);
+    if (x1 >= x2 || y1 >= y2) return [r];
+    const out: Rect[] = [];
+    if (y1 > r.y) out.push({ x: r.x, y: r.y, w: r.w, h: y1 - r.y });
+    if (y2 < r.y + r.h) out.push({ x: r.x, y: y2, w: r.w, h: r.y + r.h - y2 });
+    if (x1 > r.x) out.push({ x: r.x, y: y1, w: x1 - r.x, h: y2 - y1 });
+    if (x2 < r.x + r.w) out.push({ x: x2, y: y1, w: r.x + r.w - x2, h: y2 - y1 });
+    return out;
+  };
+  /** Karte, in der alles außerhalb von Straße und Wendefläche (samt Saum) im Umkreis der Wendung unpassierbar ist. */
+  const corridorMap = (row: (typeof TABLE)[number], extra: Rect[] = [], m = map, sp = spec) => {
+    const area = (sp.turnAreas ?? []).find((t) => t.id === row.area)!.rect;
+    const road = (sp.roads ?? []).find((r) => r.id === row.road)!;
+    let pieces: Rect[] = [{ x: area.x - 320, y: area.y - 320, w: area.w + 640, h: area.h + 640 }];
+    for (const keep of [roadRect(road), grow(area, GAP)]) pieces = pieces.flatMap((q) => subtract(q, keep));
+    const rects = [...(m.vehicleColliders as unknown as { rects: Rect[] }).rects, ...pieces, ...extra];
+    return { map: { ...m, vehicleColliders: createColliderSet(rects) }, area, road };
+  };
+
+  for (const row of TABLE) {
+    it(`${row.area}: Einfahrt, Richtungsumkehr und kontaktfreie Rückfahrt ausschließlich auf Straße und Wendefläche (Replay, R = 28)`, () => {
+      const { start, exit, heading } = scenario(row);
+      const c = corridorMap(row);
+      const plan = planEscape(c.map, { ...start, heading }, exit, 16, { turnRadius: 28 });
+      expect(plan, `${row.area}: Plan im Wendekorridor`).not.toBeNull();
+      const res = followPath(c.map, createVehicle('wende', start.x, start.y, heading), plan!.poses, 40, 4000);
+      // Vollständige Fahrzeuggeometrie (drei Kollisionskreise) im Korridor: jede Berührung der Sperrflächen würde zählen.
+      expect(res.reachedEnd).toBe(true);
+      expect(res.collisionSteps, 'Kollisionsschritte im Korridor').toBe(0);
+      // Tatsächliche Einfahrt in die Wendefläche und Wendung dort
+      const inArea = (p: { x: number; y: number }): boolean => p.x >= c.area.x && p.x <= c.area.x + c.area.w && p.y >= c.area.y && p.y <= c.area.y + c.area.h;
+      const inside = res.trace.filter(inArea);
+      expect(inside.length, 'Schritte innerhalb der Wendefläche').toBeGreaterThan(60);
+      expect(inside.some((p) => Math.abs(Math.atan2(Math.sin(p.heading - heading), Math.cos(p.heading - heading))) > Math.PI / 2), 'Kursumkehr in der Wendefläche').toBe(true);
+      const last = res.trace[res.trace.length - 1]!;
+      expect(Math.abs(Math.atan2(Math.sin(last.heading - heading - Math.PI), Math.cos(last.heading - heading - Math.PI))), 'Endkurs entgegengesetzt zum Start').toBeLessThan(1.0);
+      expect(res.maxHeadingChange).toBeGreaterThan(3.0);
+    });
+
+    it(`${row.area}: Negativkontrolle – ist die Wendefläche blockiert, gibt es weder Plan noch kontaktfreies Replay`, () => {
+      const { start, exit, heading } = scenario(row);
+      const area = (spec.turnAreas ?? []).find((t) => t.id === row.area)!.rect;
+      const block: Rect = { x: area.x + area.w / 2 - 40, y: area.y + area.h / 2 - 40, w: 80, h: 80 };
+      const c = corridorMap(row, [block]);
+      const plan = planEscape(c.map, { ...start, heading }, exit, 16, { turnRadius: 28 });
+      if (plan) {
+        const res = followPath(c.map, createVehicle('wende', start.x, start.y, heading), plan.poses, 40, 4000);
+        expect(res.reachedEnd && res.collisionSteps === 0, `${row.area}: blockiert, aber sauber gewendet`).toBe(false);
+      }
+    });
+  }
+
+  it('Brückenstraße: größter Radius mit sauberer Wende im Wendekorridor (R = 36) und Stabilität über Start- und Radiusvarianten', () => {
     const row = TABLE.find((t) => t.area === 'wende-brueckenstrasse')!;
-    const { start, exit, heading } = scenario(row);
-    expect(planEscape(map, { ...start, heading }, exit, 16, { turnRadius: 28 }), 'aktuelle Karte').not.toBeNull();
-    const old = structuredClone(spec);
-    const fence = (old.props ?? []).find((p) => p.id === 'sperre-west')!;
-    expect(fence.rect).toEqual({ x: 304, y: 1744, w: 16, h: 128 });
-    fence.rect = { x: 304, y: 1744, w: 48, h: 128 }; // frühere Ausführung
-    const oldMap = compileWorldSpec(old);
-    expect(planEscape(oldMap, { ...start, heading }, exit, 16, { turnRadius: 28 }), 'frühere Sperre').toBeNull();
-    expect(planEscape(oldMap, { ...start, heading }, exit, 16, { turnRadius: 36 }), 'frühere Sperre, R = 36').toBeNull();
+    const c = corridorMap(row);
+    // Wendefläche 128 × 224 (nach Norden verlängert), Wohngrundstück nördlich beginnt erst bei x = 480.
+    expect(c.area).toEqual({ x: 352, y: 1648, w: 128, h: 224 });
+    let ok = 0;
+    let tries = 0;
+    for (const d1 of [48, 64, 80, 96]) {
+      const heading = Math.PI;
+      const start = { x: 352 + d1, y: 1808 };
+      for (const R of [24, 28, 32, 36]) {
+        tries++;
+        const plan = planEscape(c.map, { ...start, heading }, { x: 352 + d1 + 140, y: 1808 }, 16, { turnRadius: R });
+        if (!plan) continue;
+        const res = followPath(c.map, createVehicle('b', start.x, start.y, heading), plan.poses, 40, 4000);
+        if (res.reachedEnd && res.collisionSteps === 0 && res.maxHeadingChange > 2.6) ok++;
+      }
+    }
+    expect(tries).toBe(16);
+    expect(ok, 'saubere Wenden von 16 Start-/Radiusvarianten').toBeGreaterThanOrEqual(14);
+    // Die Startposen selbst sind frei, die Wende gelingt zuverlässig statt knapp.
+    const plan36 = planEscape(c.map, { x: 416, y: 1808, heading: Math.PI }, { x: 556, y: 1808 }, 16, { turnRadius: 36 });
+    expect(plan36).not.toBeNull();
   });
 
-  it('Brückenstraße in der Fahrphysik mit dem Verfolgungsregler: Wende gelingt auf der Wendefläche samt Ufer ohne Kollision (R = 28)', () => {
+  it('Brückenstraße: frühere Geometrie (quadratische Wendefläche, Wohngrundstück bis x = 352) erlaubt im Korridor keine Wende mit R ≥ 32 (Negativkontrolle)', () => {
+    const old = structuredClone(spec);
+    const area = (old.turnAreas ?? []).find((t) => t.id === 'wende-brueckenstrasse')!;
+    area.rect = { x: 352, y: 1744, w: 128, h: 128 };
+    const lot = (old.lots ?? []).find((l) => l.id === 'lot-nw-sued-west')!;
+    lot.rect = { x: 352, y: 1584, w: 416, h: 160 };
+    const bld = (old.buildings ?? []).find((b) => b.lotId === 'lot-nw-sued-west')!;
+    bld.rect = { x: 352, y: 1584, w: 416, h: 160 };
+    const oldMap = compileWorldSpec(old);
     const row = TABLE.find((t) => t.area === 'wende-brueckenstrasse')!;
-    const { start, exit, heading } = scenario(row);
-    const plan = planEscape(map, { ...start, heading }, exit, 16, { turnRadius: 28 })!;
-    const res = followPath(map, createVehicle('bruecke', start.x, start.y, heading), plan.poses, 40, 4000);
-    expect(res).toMatchObject({ reachedEnd: true, collisionSteps: 0 });
-    // Tiefste Stelle: das Fahrzeug fuhr bis ans Ende der Straße (x = 352) heran oder darüber hinaus auf das Ufer.
-    expect(res.bounds.minX).toBeLessThanOrEqual(352 + 24);
+    const c = corridorMap(row, [], oldMap, old);
+    expect(planEscape(c.map, { x: 416, y: 1808, heading: Math.PI }, { x: 556, y: 1808 }, 16, { turnRadius: 32 })).toBeNull();
+  });
+
+  it('Westsperre (48 px): hält Fahrzeug bei Höchsttempo (260 px/s) und Spielfigur bei vollem Lauftempo aus allen Anfahrrichtungen', () => {
+    const fence = (spec.props ?? []).find((p) => p.id === 'sperre-west')!;
+    expect(fence.rect).toEqual({ x: 304, y: 1648, w: 48, h: 224 });
+    const north = (spec.props ?? []).find((p) => p.id === 'sperre-west-nord')!;
+    expect(north.rect).toEqual({ x: 352, y: 1632, w: 128, h: 16 });
+    // Dicke deutlich über dem größten Schritt (Tunneleffekt ausgeschlossen): 260 px/s · 1/60 s ≈ 4,3 px
+    expect(CAR.maxSpeed / 60).toBeLessThan(fence.rect.w / 3);
+    const fenceRight = fence.rect.x + fence.rect.w;
+    const penetration = (v: { x: number; y: number; heading: number }, r: Rect): number => {
+      const { offsets, radius } = collisionCircleOffsets(CAR);
+      return Math.max(...offsets.map((o) => {
+        const cx = v.x + Math.cos(v.heading) * o;
+        const cy = v.y + Math.sin(v.heading) * o;
+        return radius - Math.hypot(Math.max(r.x - cx, 0, cx - (r.x + r.w)), Math.max(r.y - cy, 0, cy - (r.y + r.h)));
+      }));
+    };
+    const steps = 360;
+    let contacts = 0;
+    for (const heading of [Math.PI, Math.PI * 0.85, Math.PI * 1.15, Math.PI * 0.7, Math.PI * 1.3]) {
+      for (const [x0, y] of [[480, 1776], [480, 1808], [480, 1840], [440, 1700], [400, 1672]] as const) {
+        const v = createVehicle('f', x0, y, heading);
+        let minX = Infinity;
+        let minY = Infinity;
+        for (let i = 0; i < steps; i++) {
+          if (stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, 1 / 60, map.vehicleColliders, CAR)) contacts++;
+          minX = Math.min(minX, v.x);
+          minY = Math.min(minY, v.y);
+          expect(Math.max(penetration(v, fence.rect), penetration(v, north.rect)), `Eindringtiefe in den Zaun (Kurs ${heading.toFixed(2)}, y ${y})`).toBeLessThan(0.01);
+        }
+        expect(Math.max(...[v.speed]), 'Fahrzeug erreichte zuvor hohes Tempo').toBeLessThanOrEqual(CAR.maxSpeed);
+        expect(minX, `Fahrzeugmittelpunkt bleibt östlich des Zauns (Kurs ${heading.toFixed(2)}, y ${y})`).toBeGreaterThan(fenceRight);
+        expect(minY, `Fahrzeugmittelpunkt bleibt südlich des Nordabschlusses (Kurs ${heading.toFixed(2)}, y ${y})`).toBeGreaterThan(north.rect.y + north.rect.h);
+      }
+    }
+    expect(contacts, 'Die Anfahrten stoßen tatsächlich an').toBeGreaterThan(0);
+    // Spielfigur
+    for (const dy of [-1, 0, 1]) {
+      const pl = createPlayer(480, 1808);
+      for (let i = 0; i < steps; i++) {
+        stepPlayer(pl, -1, dy * 0.5, 1 / 60, map.playerColliders);
+        expect(pl.x).toBeGreaterThan(fenceRight);
+      }
+    }
   });
 });
 

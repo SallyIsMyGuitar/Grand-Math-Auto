@@ -33,7 +33,7 @@ export function addLots(k: MapKit): void {
   k.lot('lot-nw-west-2', 'schul_wohnviertel', 'wohnhaeuser', 352, 864, 416, 176);
   k.lot('lot-nw-west-3', 'schul_wohnviertel', 'wohnhaeuser', 352, 1136, 416, 176);
   k.lot('lot-nw-west-4', 'schul_wohnviertel', 'wohnhaeuser', 352, 1312, 416, 176);
-  k.lot('lot-nw-sued-west', 'schul_wohnviertel', 'wohnhaeuser', 352, 1584, 416, 160);
+  k.lot('lot-nw-sued-west', 'schul_wohnviertel', 'wohnhaeuser', 480, 1584, 288, 160);
   k.lot('lot-nw-mitte-1', 'schul_wohnviertel', 'wohnhaeuser', 864, 1136, 336, 176);
   k.lot('lot-nw-mitte-2', 'schul_wohnviertel', 'wohnhaeuser', 864, 1312, 336, 176);
   k.lot('lot-nw-mitte-3', 'schul_wohnviertel', 'wohnhaeuser', 1200, 1312, 336, 176);
