@@ -3,7 +3,7 @@
 // URL-Parameter) und zusätzlich die synthetische Testwelt `fixture-kanaele` enthält.
 import { kanaeleSpec } from '../../../src/testing/fixtures/kanaeleFixture';
 import { deriveBarrier } from '../../../src/world/spec/derive';
-import { destroyGame, expect, openGame, resetStats, restartGame, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
+import { audioContextCount, expect, installAudioProbe, openGame, probeRelease, resetStats, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
 
 const south = deriveBarrier(kanaeleSpec.barriers!.find((b) => b.id === 'fx-sperre-s')!);
 if (typeof south === 'string') throw new Error(south);
@@ -97,51 +97,62 @@ test.describe('Zahlenheim mit Chunk-Renderer', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Neustart und Zerstören geben alle Chunk-Texturen frei', async ({ page, browserName }, testInfo) => {
-    // Phasers WebAudio-Manager wirft beim Zerstören des Spiels in WebKit gelegentlich InvalidStateError (AudioContext bereits
-    // geschlossen). Das ist Phaser-Teardown ohne Bezug zur Karte (in CI beobachtet). Geduldet wird es deshalb eng begrenzt:
-    // nur in WebKit, nur dieser Wortlaut, nur in den beiden Teardown-Fenstern (Neustart, Zerstören) und höchstens zweimal je
-    // Fenster. Fehler beim Laden und im Normalbetrieb sowie jeder andere Fehler bleiben in allen Browsern ein Testfehler.
-    const audioTeardown = /^(pageerror|console): .*InvalidStateError: (AudioDestinationNode is not initialized|Context is closed)/;
-    const tolerated: string[] = [];
-    const strictOf = (window: string[]): string[] => {
-      const rest: string[] = [];
-      for (const e of window) {
-        if (browserName === 'webkit' && audioTeardown.test(e)) tolerated.push(e);
-        else rest.push(e);
-      }
-      return rest;
-    };
+  /** Verteilt die Spielfigur über die Karte, damit der Chunk-Cache voll und mehrfach verdrängt ist. */
+  const fillCache = async (page: import('@playwright/test').Page): Promise<void> => {
+    for (const [x, y] of [[4800, 3600], [320, 3600], [4800, 300], [2560, 1920], [320, 320]] as const) {
+      await teleport(page, x, y);
+      await simWait(page, 0.4);
+    }
+  };
 
-    const errors = await openGame(page, '?welt=fixture-kanaele');
+  test('Neustart und Zerstören geben alle Chunk-Ressourcen frei; kein AudioContext, keine ausgefilterten Fehler', async ({ page }) => {
+    // Phaser läuft mit `audio.noAudio` (ZH-R08): Es darf kein einziger AudioContext entstehen. Fehler werden in allen
+    // Browsern und in allen Phasen (Laden, Neustart, Zerstören, Nachlauf) ohne jede Ausnahme gezählt.
+    await installAudioProbe(page);
+    const errors = await openGame(page, '?welt=zahlenheim');
+    expect(await audioContextCount(page), 'AudioContexts nach dem Laden').toBe(0);
+    await fillCache(page);
     const before = await snap(page);
-    expect(errors, 'Fehler beim Laden (nichts wird geduldet)').toEqual([]);
+    expect(before.chunks!.resident).toBeGreaterThan(1);
 
-    // Fenster 1: Neustart (zerstört und erzeugt das Phaser-Spiel neu).
-    const restartFrom = errors.length;
-    await restartGame(page);
+    // Neustart: alter Texture-Manager und alte Canvas-Rückseiten werden geprüft (Phaser zerstört den Manager erst im nächsten Bild).
+    const r = await probeRelease(page, 'restart');
+    expect(r.before.chunkTextures, 'Chunk-Texturen vor dem Neustart').toBeGreaterThan(1);
+    expect(r.canvasCount).toBe(r.before.chunkTextures);
+    expect(r.before.liveCanvases).toBe(r.canvasCount);
+    expect(r.after, 'alter Texture-Manager und Canvas nach dem Neustart').toEqual({ chunkTextures: 0, liveCanvases: 0 });
     await expect.poll(async () => (await snap(page)).chunks?.resident ?? 0).toBeGreaterThan(0);
     const after = await snap(page);
-    expect(after.map.id).toBe('fixture-kanaele');
-    // Chunk-Texturen hängen vom Vorab-Backen ab; verglichen werden die übrigen Texturen (Leck → Anzahl wächst).
+    expect(after.map.id).toBe('zahlenheim');
+    // Der neue Cache beginnt leer (kein Übertrag); die übrigen Texturen wachsen nicht (Leck → Anzahl wächst).
+    expect(after.chunks!.totalBakes).toBeLessThanOrEqual(before.chunks!.maxChunks);
     expect(after.textureKeys - after.chunks!.textureCount).toBe(before.textureKeys - before.chunks!.textureCount);
-    expect(strictOf(errors.slice(restartFrom)), 'Fehler beim Neustart').toEqual([]);
+    expect(await audioContextCount(page), 'AudioContexts nach dem Neustart').toBe(0);
 
-    // Fenster 2: Zerstören.
-    const destroyFrom = errors.length;
-    await destroyGame(page);
+    // Zerstören
+    await fillCache(page);
+    const d = await probeRelease(page, 'destroy');
+    expect(d.before.chunkTextures).toBeGreaterThan(1);
+    expect(d.after, 'alter Texture-Manager und Canvas nach dem Zerstören').toEqual({ chunkTextures: 0, liveCanvases: 0 });
     expect(await page.evaluate(() => (window as unknown as { __gma: { isRunning(): boolean } }).__gma.isRunning())).toBe(false);
     await expect(page.locator('#game canvas')).toHaveCount(0);
-    expect(strictOf(errors.slice(destroyFrom)), 'Fehler beim Zerstören').toEqual([]);
 
-    // Nachläufer: auch nach dem Zerstören tritt kein anderer Fehler mehr auf.
-    const settled = errors.length;
-    await page.waitForTimeout(250);
-    expect(strictOf(errors.slice(settled)), 'Nachläufer nach dem Zerstören').toEqual([]);
+    // Nachlauf: auch nach dem Zerstören entsteht kein Fehler und kein AudioContext mehr.
+    await page.waitForTimeout(300);
+    expect(await audioContextCount(page), 'AudioContexts nach dem Zerstören').toBe(0);
+    expect(errors, 'Browserfehler über den gesamten Lauf (keine Ausnahme, kein Filter)').toEqual([]);
+  });
 
-    // Die Duldung ist begrenzt und wird sichtbar gemacht (nicht stillschweigend).
-    expect(tolerated.length, 'geduldete Teardown-Fehler (höchstens 2 je Fenster)').toBeLessThanOrEqual(4);
-    if (tolerated.length > 0) testInfo.annotations.push({ type: 'webkit-audio-teardown', description: `${tolerated.length} geduldet: ${tolerated[0]}` });
+  test('Kontrolle der Audio-Sonde: ein tatsächlich erzeugter AudioContext wird gezählt', async ({ page }) => {
+    await installAudioProbe(page);
+    await openGame(page, '?welt=zahlenheim');
+    expect(await audioContextCount(page)).toBe(0);
+    await page.evaluate(() => {
+      const Ctor = (window as unknown as { AudioContext?: new () => { close(): void }; webkitAudioContext?: new () => { close(): void } });
+      const C = Ctor.AudioContext ?? Ctor.webkitAudioContext;
+      void new C!().close();
+    });
+    expect(await audioContextCount(page)).toBe(1);
   });
 });
 

@@ -34,6 +34,9 @@ export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement, selection
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     disableContextMenu: true,
     render: { antialias: true, roundPixels: true },
+    // Das Spiel hat keine Audiofunktion: Phasers Tonmanager wird nicht angelegt (kein AudioContext). Vorläufig, bis eine
+    // Audioimplementierung beauftragt ist (ZH-R08); dann ist diese Option bewusst zu ändern.
+    audio: { noAudio: true },
     scene,
   });
 

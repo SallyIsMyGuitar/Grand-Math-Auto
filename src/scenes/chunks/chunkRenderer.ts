@@ -16,6 +16,8 @@ export interface ChunkStats extends ResidencyStats {
   totalBakeMs: number;
   /** Chunk-Texturen, die dieser Renderer derzeit im Texture-Manager hält (Leckprüfung). */
   textureCount: number;
+  /** Höchststand gleichzeitig vorhandener Chunk-Texturen im Texture-Manager (am Renderer gezählt, einschließlich kurzzeitiger Überschreitung vor der Verdrängung). */
+  peakLiveTextures: number;
 }
 
 interface ChunkEntry {
@@ -39,6 +41,8 @@ export class ChunkRenderer {
   private readonly entries = new Map<string, ChunkEntry>();
   private readonly id = ++instanceCounter;
   private destroyed = false;
+  /** Größte Zahl gleichzeitig tatsächlich vorhandener Chunk-Texturen (auch kurzzeitig, vor der Verdrängung). */
+  private peakLive = 0;
   private lastBakeMs = 0;
   private maxBakeMs = 0;
   private totalBakeMs = 0;
@@ -83,6 +87,7 @@ export class ChunkRenderer {
     texture?.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const image = this.scene.add.image(box.x, box.y, textureKey).setOrigin(0, 0).setDepth(0);
     this.entries.set(key, { key, textureKey, image, canvas });
+    this.peakLive = Math.max(this.peakLive, this.entries.size);
     const ms = performance.now() - t0;
     this.lastBakeMs = ms;
     this.maxBakeMs = Math.max(this.maxBakeMs, ms);
@@ -113,7 +118,16 @@ export class ChunkRenderer {
       maxBakeMs: this.maxBakeMs,
       totalBakeMs: this.totalBakeMs,
       textureCount: this.entries.size,
+      peakLiveTextures: this.peakLive,
     };
+  }
+
+  /**
+   * Canvas-Rückseiten aller vorhandenen Chunks (nur lesend, für Ressourcenprüfungen im E2E-Build; nach `release`
+   * haben freigegebene Canvas die Größe 0 × 0).
+   */
+  get canvases(): readonly HTMLCanvasElement[] {
+    return [...this.entries.values()].map((e) => e.canvas);
   }
 
   /** Gibt alle Chunk-Texturen, Bilder und Canvas-Rückseiten frei. Idempotent. */

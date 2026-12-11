@@ -156,6 +156,11 @@ export class GameScene extends Phaser.Scene {
     return this.chunks?.stats ?? null;
   }
 
+  /** Canvas-Rückseiten der Chunk-Texturen (nur lesend; Ressourcenprüfung im E2E-Build). */
+  get chunkCanvases(): readonly HTMLCanvasElement[] {
+    return this.chunks?.canvases ?? [];
+  }
+
   private syncGraphics(): void {
     for (const v of this.core.vehicles) {
       const g = this.vehicleGfx.get(v.id);
