@@ -1,7 +1,7 @@
 import { borderRects } from '../collision';
 import { DEFAULT_INDEX_CELL } from '../spatialIndex';
 import type { Rect } from '../types';
-import { MIN_LINE_THICKNESS, MIN_POST_GAP, planBarrier, roadRect } from './derive';
+import { MIN_POST_GAP, barrierLineRect, barrierPostRect, planBarrier, roadRect } from './derive';
 import type { WorldSpecV2 } from './types';
 
 /**
@@ -105,10 +105,17 @@ export function validateDerivationBudget(spec: WorldSpecV2): string[] {
       errors.push(`${b.id}: ${path}: ${plan.n + 1} Poller überschreiten die Obergrenze von ${maxPerLine} je Linie`);
       return;
     }
+    // Vollständiger geplanter Grundriss (dieselben Formeln wie die Ableitung): Sperrlinie mit tatsächlicher Dicke sowie erster und
+    // letzter Poller samt halber Kantenlänge. Alle Poller liegen quer auf derselben Mittellinie und längs zwischen diesen beiden,
+    // daher bestimmen sie die Ausdehnung der gesamten Reihe. Es wird kein einzelner Poller erzeugt.
+    const line = barrierLineRect(plan);
+    const okLine = checkInside(b.id, `${path} (Sperrlinie)`, line);
+    const okFirst = checkInside(b.id, `${path} (erster Poller)`, barrierPostRect(plan, 0));
+    const okLast = checkInside(b.id, `${path} (letzter Poller ${plan.n})`, barrierPostRect(plan, plan.n));
+    if (!okLine || !okFirst || !okLast) return;
     posts += plan.n + 1;
     postCells += (plan.n + 1) * cellsOf(plan.postSize, plan.postSize);
-    const t = Math.max(MIN_LINE_THICKNESS, plan.postSize);
-    colliders.push(plan.horizontal ? { x: plan.start, y: plan.across - t / 2, w: plan.length, h: t } : { x: plan.across - t / 2, y: plan.start, w: t, h: plan.length });
+    colliders.push(line);
   });
   if (posts > MAX_DERIVED_POSTS) errors.push(`barriers: ${posts} abgeleitete Poller überschreiten die Obergrenze von ${MAX_DERIVED_POSTS} je Karte`);
 

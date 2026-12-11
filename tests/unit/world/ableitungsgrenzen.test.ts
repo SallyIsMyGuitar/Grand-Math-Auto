@@ -140,3 +140,74 @@ describe('Ableitungsgrenzen (ZH-R06): gültige Karten bleiben gültig', () => {
     expect(calls.render).toBe(1);
   });
 });
+
+// ── Nachreview-Restbefund ZH-R06: vollständiger geplanter Grundriss der Poller-Linien vor der Ableitung ───────────────────
+describe('Poller-Grundrisse an den Weltgrenzen (ZH-R06, Restbefund)', () => {
+  const W = 640;
+  const H = 480;
+  const horiz = (id: string, y: number, extra: Record<string, unknown> = {}, x0 = 100, x1 = 260) => ({ id, a: { x: x0, y }, b: { x: x1, y }, ...extra });
+  const vert = (id: string, x: number, extra: Record<string, unknown> = {}, y0 = 100, y1 = 260) => ({ id, a: { x, y: y0 }, b: { x, y: y1 }, ...extra });
+
+  it('ursprüngliche Reproduktion: Linie (100, 0)–(260, 0), postSize 8, gap 32 → Poller und Sperrlinie reichen bis y = −4', () => {
+    const text = expectRejectedBeforeDerivation(base({ barriers: [horiz('rep', 0, { postSize: 8, gap: 32 })] }), /rep liegt nicht vollständig innerhalb der Karte/);
+    expect(text).toMatch(/barriers\[0\] \(Sperrlinie\)/);
+    expect(text).toMatch(/barriers\[0\] \(erster Poller\)/);
+    expect(text).toMatch(/barriers\[0\] \(letzter Poller \d+\)/);
+    expect(text).toMatch(/,-4,/); // geplante Ausdehnung ab y = −4 ist im Fehlertext genannt
+  });
+
+  it('umgekehrte Reihenfolge der Endpunkte liefert denselben Fehler', () => {
+    expectRejectedBeforeDerivation(base({ barriers: [horiz('rev', 0, {}, 260, 100)] }), /rev liegt nicht vollständig innerhalb der Karte/);
+    expectRejectedBeforeDerivation(base({ barriers: [vert('rev', 0, {}, 260, 100)] }), /rev liegt nicht vollständig innerhalb der Karte/);
+  });
+
+  it('horizontale und vertikale Linien auf allen vier Weltgrenzen (Poller ragen halb hinaus)', () => {
+    const lines = [
+      horiz('nord', 0), horiz('sued', H), vert('west', 0), vert('ost', W),
+      // Ecken: Linie beginnt bzw. endet exakt an der Weltgrenze
+      horiz('nord-ecke', 0, {}, 0, 160), horiz('sued-ecke', H, {}, W - 160, W), vert('west-ecke', 0, {}, 0, 160), vert('ost-ecke', W, {}, H - 160, H),
+    ];
+    for (const l of lines) expectRejectedBeforeDerivation(base({ barriers: [l] }), new RegExp(`${l.id} liegt nicht vollständig innerhalb der Karte`));
+  });
+
+  it('Sperrlinie ragt hinaus, obwohl die Poller selbst innerhalb der Welt liegen (postSize < Mindestdicke 8)', () => {
+    // postSize 2 → Poller ±1 px um die Mittellinie, Sperrlinie ±4 px
+    const lines = [horiz('l-nord', 2, { postSize: 2 }), horiz('l-sued', H - 2, { postSize: 2 }), vert('l-west', 2, { postSize: 2 }), vert('l-ost', W - 2, { postSize: 2 })];
+    for (const l of lines) {
+      const text = expectRejectedBeforeDerivation(base({ barriers: [l] }), new RegExp(`${l.id} liegt nicht vollständig innerhalb der Karte`));
+      expect(text, 'nur die Sperrlinie ist beanstandet').toMatch(/\(Sperrlinie\)/);
+      expect(text).not.toMatch(/\(erster Poller\)|\(letzter Poller/);
+    }
+  });
+
+  it('überstehende Poller an den Linienenden (Querversatz am Ende der Reihe) und Endpunkte außerhalb', () => {
+    // Endpunkt hinter der Weltgrenze: Endpunktprüfung; Linie über die volle Breite mit Mittellinie auf der Grenze: Grundrissprüfung
+    expectRejectedBeforeDerivation(base({ barriers: [horiz('ende', 200, {}, 100, W + 1)] }), /ende: barriers\[0\]: Endpunkt "b"/);
+    expectRejectedBeforeDerivation(base({ barriers: [vert('ende', 200, {}, -1, 100)] }), /ende: barriers\[0\]: Endpunkt "a"/);
+    expectRejectedBeforeDerivation(base({ barriers: [horiz('quer', H, {}, 0, W)] }), /quer liegt nicht vollständig/);
+  });
+
+  it('gültige Grundrisse, die exakt an die Weltgrenze angrenzen, werden akzeptiert (Ableitung findet statt)', () => {
+    const valid = [
+      horiz('v-nord', 4, {}, 0, W), horiz('v-sued', H - 4, {}, 0, W), vert('v-west', 4, {}, 0, H), vert('v-ost', W - 4, {}, 0, H),
+      horiz('v-dünn', 4, { postSize: 8 }, 100, 260),
+    ];
+    for (const l of valid) expect(validateDerivationBudget(base({ barriers: [l] })), l.id).toEqual([]);
+    // Bis in die Ableitung: ein gültiger, an die Grenze grenzender Grundriss erreicht die Ableitung genau einmal
+    analyzeWorldSpec(base({ barriers: [horiz('v-nord', 4, {}, 0, W)] }));
+    expect(calls.derive).toBe(1);
+  });
+
+  it('rechnerischer Fall mit rund 20 000 überstehenden Pollern wird abgelehnt, ohne Poller anzulegen', () => {
+    const size = { width: 20_000, height: 20_000 };
+    // 42 Linien à 476 Poller = 19 992 Poller, jeweils mit Mittellinie auf der Weltgrenze y = 0 → alle ragen 4 px hinaus,
+    // bleiben aber unter MAX_DERIVED_POSTS (20 000) und unter dem Indexbudget: nur die Grundrissprüfung kann sie stoppen.
+    const barriers = Array.from({ length: 42 }, (_, i) => horiz(`ueber${i}`, 0, {}, 500, 19_500));
+    const spec = base({ barriers }, size);
+    const planned = barriers.length * 476;
+    expect(planned).toBeLessThan(MAX_DERIVED_POSTS);
+    const text = expectRejectedBeforeDerivation(spec, /ueber0 liegt nicht vollständig innerhalb der Karte/);
+    expect(text).toMatch(/ueber41 liegt nicht vollständig innerhalb der Karte/);
+    expect(text, 'nicht die Mengenobergrenze, sondern der Grundriss ist die Ursache').not.toMatch(/Obergrenze/);
+  });
+});

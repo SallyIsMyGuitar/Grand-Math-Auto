@@ -92,21 +92,28 @@ export function planBarrier(b: BarrierSpec): BarrierPlan | string {
   return { horizontal, start, length, across, postSize, n, pitch, gap: pitch - postSize };
 }
 
+/** Grundriss des k-ten Pollers (0 … n) einer geplanten Linie – einzige Formel für Ableitung UND Vorabprüfung. */
+export function barrierPostRect(plan: BarrierPlan, k: number): Rect {
+  const at = plan.start + k * plan.pitch;
+  const { postSize, across } = plan;
+  return plan.horizontal ? { x: at, y: across - postSize / 2, w: postSize, h: postSize } : { x: across - postSize / 2, y: at, w: postSize, h: postSize };
+}
+
+/** Grundriss der Fahrzeug-Sperrlinie einer geplanten Linie (tatsächliche Dicke) – einzige Formel für Ableitung UND Vorabprüfung. */
+export function barrierLineRect(plan: BarrierPlan): Rect {
+  const t = Math.max(MIN_LINE_THICKNESS, plan.postSize);
+  return plan.horizontal
+    ? { x: plan.start, y: plan.across - t / 2, w: plan.length, h: t }
+    : { x: plan.across - t / 2, y: plan.start, w: t, h: plan.length };
+}
+
 /** Leitet Poller und Sperrlinie ab. `null` + Fehlertext, wenn die Linie nicht ableitbar ist. */
 export function deriveBarrier(b: BarrierSpec): DerivedBarrier | string {
   const plan = planBarrier(b);
   if (typeof plan === 'string') return plan;
-  const { horizontal, start, length, across, postSize, n, pitch } = plan;
   const posts: Rect[] = [];
-  for (let k = 0; k <= n; k++) {
-    const at = start + k * pitch;
-    posts.push(horizontal ? { x: at, y: across - postSize / 2, w: postSize, h: postSize } : { x: across - postSize / 2, y: at, w: postSize, h: postSize });
-  }
-  const t = Math.max(MIN_LINE_THICKNESS, postSize);
-  const line: Rect = horizontal
-    ? { x: start, y: across - t / 2, w: length, h: t }
-    : { x: across - t / 2, y: start, w: t, h: length };
-  return { id: b.id, horizontal, posts, line, postSize, gap: pitch - postSize };
+  for (let k = 0; k <= plan.n; k++) posts.push(barrierPostRect(plan, k));
+  return { id: b.id, horizontal: plan.horizontal, posts, line: barrierLineRect(plan), postSize: plan.postSize, gap: plan.gap };
 }
 
 const channelOf = (p: PropSpec): CollisionChannel => p.channel ?? 'beide';

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Zahlenheim Paket 3: Letzter Restbefund ZH-R06 (11.12.2026, 0.9.0-prototype unverändert)
+- **ZH-R06 (Poller-Grundrisse):** Die Vorabprüfung `budget.ts` prüft jetzt den vollständigen geplanten Grundriss jeder Poller-Linie gegen die Weltgrenzen, bevor `deriveGeometry` läuft: Sperrlinie mit tatsächlicher Dicke sowie erster und letzter Poller samt halber Kantenlänge (sie bestimmen die Ausdehnung der gesamten Reihe). Die Formeln stehen einmalig in `derive.ts` (`barrierPostRect`, `barrierLineRect`) und werden von Ableitung und Vorabprüfung gemeinsam genutzt. Fehler nennen Objekt-ID und Feldpfad, z. B. `rep liegt nicht vollständig innerhalb der Karte (barriers[0] (Sperrlinie): …)`. Mengen- und Indexbudgets unverändert. Keine Änderung an Kartendaten, Physik, Spatial Index, Rendering, Abhängigkeiten, CI.
+
 ## Unveröffentlicht – Zahlenheim Paket 3: Abschließende Korrekturen ZH-R01, ZH-R06, ZH-R12 (11.12.2026, 0.9.0-prototype unverändert)
 Nachreview (Codex, CHANGES REQUESTED, geprüfter HEAD `8a668be`): nur diese drei Restbefunde; Kartengeometrie, Spielphysik, Spatial Index, Abhängigkeiten und CI unverändert.
 - **ZH-R01:** Der Wendekorridor-Nachweis arbeitet ohne den zusätzlichen 24-px-Saum: zulässig ist exakt Straße ∪ Wendefläche. Die Fahrt beginnt 96 px vor dem Straßenende (Plan bei R = 28, Tempo 40 px/s); nach jedem Physikschritt prüft eine unabhängige Geometrieprüfung alle drei Fahrzeug-Kollisionskreise gegen das Komplement der zulässigen Fläche. Alle neun Wenden bestehen; Einfahrt, Kursumkehr, kontaktfreie Rückfahrt, Endkurs und Blockade-Negativkontrollen bleiben. Neu: je Fläche eine Negativkontrolle „kollisionsfreie, aber außerhalb der Fahrfläche verlaufende Spur wird erkannt“.
