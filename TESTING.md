@@ -959,7 +959,12 @@ Commits: `27d976b` (EXT-01 / ZH-R15), `a3dfb1a` (Issue #26), `9ddcbc9` (Issue #3
 | Issue #35 | `src/ui/zoomGuard.ts`: Gestenereignisse abbrechen, Doppeltipp auf der Spielsteuerung abbrechen, Viewport bei bleibender Vergrößerung zurücksetzen; `touch-action: manipulation` im Overlay; keine nativen Eingabefelder | `tests/unit/zoomGuard.test.ts` (9 Tests inkl. Negativkontrolle), `tests/e2e/touch/zoom.spec.ts` (5 Tests; Chromium-iPad-Emulation, WebKit in der CI); Mutation ohne `installZoomGuard()`: zwei Tests schlagen fehl. **Wirkung auf einem echten iPad nicht nachgewiesen.** |
 
 ### Ergebnisse
-- Ergebnisse der vollständigen Läufe (lokal und CI) werden im folgenden Commit nachgetragen.
+- `tsc --noEmit`: fehlerfrei.
+- Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1262 bestanden, 3 übersprungen** (55 Dateien bestanden, 1 übersprungen); neu bzw. erweitert: `core.test.ts` (Block „EXT-01“), `input.test.ts`, `zahlenheim-h1-review.test.ts` (Messreihe, Zwilling ohne Sperren), `zoomGuard.test.ts` (9).
+- `npm run build` mit `verify-prod-build`: erfolgreich.
+- Browser, Chromium (Desktop, iPad-Emulation, Canvas-Fallback), vollständige Suite am Stand `9ddcbc9` (Testcode unverändert in `a5e9672`): **755 bestanden, 0 fehlgeschlagen** (12,0 min).
+- Vorab gezielte Läufe: 125 Tests (Fahrzeug, Touch, Anbieter, Zahlenheim) und 35 Tests (Stapelreihenfolge, Zoom) in Desktop und iPad-Emulation bestanden; ein Fehlgriff im Zoomtest (Auswahlfelder der Testansicht) vor dem Commit behoben.
+- WebKit und vollständige CI des Heads: siehe den Nachtrag im PR (Lauf für `a5e9672`).
 
 ### Nicht ausgeführt, offen
 - **Physischer iPad-Test (zwingend):** Emulation und WebKit-CI sind kein endgültiger Nachweis für Issue #35 (Doppeltipp-Zoom, Pinch, bleibende Vergrößerung, Fokus) und für die neue Fahrzeugsteuerung (drei Tasten mit mehreren Fingern, Rückwärtsgang, Aussteigen). Checkliste: (1) Doppeltippen und schnelles Tippen auf L, P, E und auf die Spielfläche ohne Zoom; (2) Zweifinger-Pinch auf Spiel und Aufgabenoverlay ohne Zoom; (3) Joystick + P + L gleichzeitig, E nur im Stillstand; (4) Rückwärtsfahren mit L, Lenken im Rückwärtsgang, Loslassen; (5) Abbruchdialog in den drei Zuständen (Eingabefeld, Rückmeldung, Hinweis) vollständig sichtbar, beide Schaltflächen bedienbar; (6) nach dem Wechsel Hoch-/Querformat kein dauerhaft vergrößerter Zustand.
