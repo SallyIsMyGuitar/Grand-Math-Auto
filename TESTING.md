@@ -989,5 +989,5 @@ Anlass: unabhängiges Nachreview ZH-24.1 (Codex), CHANGES REQUESTED zu HEAD `d09
 - `tsc --noEmit`: fehlerfrei.
 - Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1282 bestanden, 3 übersprungen** (55 Dateien bestanden, 1 übersprungen), darunter die Messreihe mit 223 Anfahrten und alle bisherigen Abnahmetests (AK-23, Rammtests, 14 Ausfahrten, neun Wendeflächen, Fußgängererreichbarkeit, Diedorf-Regressionen).
 - `npm run build` mit `verify-prod-build`: erfolgreich.
-- Browser, Chromium (Desktop, iPad-Emulation, Canvas-Fallback), vollständige Suite (775 Tests): *Zwischenstand, Lauf noch nicht abgeschlossen; das Ergebnis wird nachgetragen.*
+- Browser, Chromium (Desktop, iPad-Emulation, Canvas-Fallback), vollständige Suite am Stand `aa3dbd1` plus Dokumentation (Testcode unverändert bis auf einen Zusatz in `collision-channels.test.ts`, der in der Unit-Suite läuft): **775 bestanden, 0 fehlgeschlagen** (12,6 min). Vorab gezielte Läufe: `hud-layout`, `zoom`, `zoom-cdp` je mehrfach grün (zuletzt 13 von 13 für Zoom).
 - Vollständige CI des neuen Heads: *wird nach dem Push geprüft und nachgetragen.*
