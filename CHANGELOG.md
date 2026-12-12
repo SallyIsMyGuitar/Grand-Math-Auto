@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Nachbesserung nach ZH-24.3, ZH-R26 und ZH-R27 (12.12.2026, 0.9.0-prototype unverändert)
+Branch `feature/zahlenheim-characters`, Draft-PR #36; Review ZH-24.3 (Codex): CHANGES REQUESTED zu HEAD `8220379`. Nicht gemergt, nicht deployed; gezieltes Nachreview (ZH-24.4) ausstehend. Festlegungen: `DECISIONS.md` ZD-41, ZD-42. Keine Änderung an Fahrzeugphysik, Steuerung, Kartengeometrie, Charaktergrafiken, CI oder Konzepten.
+- **ZH-R26 (P2):** Die Regel `#hud button { touch-action: none }` sperrte Pinch und Scrollen auch ab Schaltflächen in Menü, Charakterdialog und Aufgabenoverlay. Die Sperre gilt jetzt nur für Menüknopf, Fahrzeug-/Aktionstasten und Joystick. Nachweis mit echten CDP-Gesten (Pinch ab „Weiterspielen“, „Schließen“ und Tastaturtaste, Scrollen ab Aufgabentaste bei 850 × 375 px) und Negativkontrollen mit dem alten CSS.
+- **ZH-R27 (P3):** iPad-Checkliste berichtigt (Pinch in Lesekontexten erwünscht), ältere WebKit-Angaben in der PR-Beschreibung als historisch gekennzeichnet, Overlay-Test prüft die Sperre der Spielwelt nach dem Schließen (CDP-Rücksetzung nur im Test, keine Aussage über Safari).
+- **Tests und Nachweise:** `TESTING.md`, Abschnitt „ZH-24.3 Nachbesserung“.
+
 ## Unveröffentlicht – Nachbesserung nach ZH-24.2, ZH-R23 bis ZH-R25 (12.12.2026, 0.9.0-prototype unverändert)
 Branch `feature/zahlenheim-characters`, Draft-PR #36; Review ZH-24.2 (Codex): CHANGES REQUESTED zu HEAD `7e8194f`. Nicht gemergt, nicht deployed; gezieltes Nachreview (ZH-24.3) ausstehend. Festlegungen: `DECISIONS.md` ZD-38 bis ZD-40. Keine Änderung an Fahrzeugphysik, Steuerung, Kartengeometrie, Charaktergrafiken oder CI.
 - **ZH-R23 (P2):** Pinch ist in Menü, Charakterdialogen und Aufgabenoverlay möglich; die Zoom-Sperre gilt nur noch für Spielwelt und Spielsteuerung. Ursache: `touch-action: none` auf `html`/`body`, `maximum-scale`/`user-scalable=no` im Viewport-Meta und `pan-y` an den Lesekontexten. Das Viewport-Meta lautet jetzt `width=device-width, initial-scale=1.0, viewport-fit=cover`. Nachweis mit echten Zweifingergesten im Chromium-Mobilkontext (`pinch-cdp.spec.ts`), mit Positivkontrollen und Negativkontrollen; Wirkung auf iPadOS nur physisch prüfbar.
