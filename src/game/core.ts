@@ -99,6 +99,12 @@ export class GameCore {
   private brakeLockedAt: number | null = null;
   /** Sekunden, die L bei Stillstand oder Rückwärtsrollen ununterbrochen gehalten wird (ohne P); steuert den Rückwärtsgang. */
   private reverseHold = 0;
+  /**
+   * Freigabezähler von L beim letzten Fahrschritt (ZH-R18). Ändert er sich, wurde L (alle Quellen) seitdem vollständig
+   * losgelassen, auch wenn es vor dem nächsten Schritt schon wieder gedrückt ist (Pause, Reset, schnelles Neudrücken):
+   * Die Haltezeit beginnt dann neu.
+   */
+  private lastBrakeReleaseCount = 0;
   /** Ausgelöste, vom HUD noch nicht übernommene Interaktion. Solange sie ansteht, läuft die Simulation nicht weiter. */
   private pendingInteraction: InteractionRequest | null = null;
 
@@ -129,6 +135,7 @@ export class GameCore {
           this.throttleLockedAt = input.action2Held ? input.throttleReleaseCount : null;
           this.brakeLockedAt = input.action1Held ? input.brakeReleaseCount : null;
           this.reverseHold = 0;
+          this.lastBrakeReleaseCount = input.brakeReleaseCount;
         }
       }
       // Im Fahrzeug hat L keine Flankenwirkung mehr (EXT-01): Aussteigen liegt allein auf E.
@@ -161,7 +168,11 @@ export class GameCore {
    */
   private driveInput(v: VehicleState, input: InputFrame, dt: number): VehicleInput {
     const brake = input.action1Held && this.brakeLockedAt === null;
-    if (!brake || v.speed > 0 || input.action2Held) this.reverseHold = 0;
+    if (input.brakeReleaseCount !== this.lastBrakeReleaseCount) {
+      // L wurde zwischenzeitlich vollständig losgelassen: die volle Haltezeit beginnt mit diesem Schritt neu (ZH-R18).
+      this.lastBrakeReleaseCount = input.brakeReleaseCount;
+      this.reverseHold = 0;
+    } else if (!brake || v.speed > 0 || input.action2Held) this.reverseHold = 0;
     else this.reverseHold += dt;
     if (brake) {
       const reversing = this.reverseHold >= REVERSE_HOLD_SECONDS;

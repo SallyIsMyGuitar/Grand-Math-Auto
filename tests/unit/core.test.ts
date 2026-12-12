@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { computeZoom } from '../../src/game/camera';
 import { GameCore, NO_INPUT, REVERSE_HOLD_SECONDS, type InputFrame } from '../../src/game/core';
+import { readInputFrame } from '../../src/game/loop';
+import { InputState } from '../../src/input/InputState';
 import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import { CAR } from '../../src/entities/vehicle';
 import type { MapData, Rect } from '../../src/world/types';
@@ -623,6 +625,47 @@ describe('EXT-01: Rückwärtsgang mit L, Aussteigen mit E', () => {
     expect(speed(core)).toBe(0);
     run(core, 5, { action1Held: true }); // kurzer neuer Druck: noch kein Rückwärtsgang
     expect(speed(core)).toBe(0);
+  });
+
+  it('ZH-R18: Loslassen und Neudrücken zwischen zwei Schritten startet die volle Haltezeit neu', () => {
+    const core = drive();
+    run(core, 17, { action1Held: true }); // 17 Schritte = 0,283 s < REVERSE_HOLD_SECONDS
+    expect(speed(core)).toBe(0);
+    // L wird zwischen zwei Schritten losgelassen und sofort neu gedrückt: nur der Freigabezähler ändert sich.
+    run(core, 10, { action1Held: true, brakeReleaseCount: 1 });
+    expect(speed(core)).toBe(0); // 10 Schritte nach dem Neudruck: noch keine Rückwärtsfahrt
+    run(core, Math.ceil(REVERSE_HOLD_SECONDS * 60) + 2, { action1Held: true, brakeReleaseCount: 1 });
+    expect(speed(core)).toBeLessThan(0); // nach der vollen Haltezeit beginnt sie
+  });
+
+  it('ZH-R18: jede weitere Freigabe zwischen zwei Schritten setzt die Haltezeit erneut zurück', () => {
+    const core = drive();
+    for (let n = 1; n <= 5; n++) run(core, 17, { action1Held: true, brakeReleaseCount: n });
+    expect(speed(core)).toBe(0); // 85 Schritte, aber nie 0,3 s am Stück
+  });
+
+  it('ZH-R18: Pause (Eingabesperre), Reset und Neudrücken beginnen die Haltezeit neu (reale Eingabeschicht)', () => {
+    const core = drive();
+    const input = new InputState();
+    input.setAction('kb', 'action1', true);
+    const stepReal = (n: number): void => {
+      for (let i = 0; i < n; i++) core.step(1 / 60, readInputFrame(input, false));
+    };
+    stepReal(17);
+    expect(speed(core)).toBe(0);
+    input.setLocked(true); // Pause: Reset zählt das gehaltene L als Freigabe
+    input.setLocked(false);
+    input.setAction('kb', 'action1', true); // L wird neu gedrückt
+    stepReal(10);
+    expect(speed(core)).toBe(0);
+    stepReal(Math.ceil(REVERSE_HOLD_SECONDS * 60) + 2);
+    expect(speed(core)).toBeLessThan(0);
+  });
+
+  it('ZH-R18: ununterbrochen gehaltenes L fährt weiterhin nach der Haltezeit rückwärts (keine Überkorrektur)', () => {
+    const core = drive();
+    run(core, Math.ceil(REVERSE_HOLD_SECONDS * 60) + 2, { action1Held: true, brakeReleaseCount: 0 });
+    expect(speed(core)).toBeLessThan(0);
   });
 
   it('P beim Rückwärtsrollen bremst und fährt dann vorwärts (vorhandene Physik)', () => {
