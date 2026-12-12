@@ -897,8 +897,8 @@ Prüfung der Lehrkraftfiguren und ihrer Idle-Animation, des Entfernens der gebac
 
 **Ergebnisse:**
 - `tsc --noEmit`: fehlerfrei.
-- Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1196 bestanden, 3 übersprungen** (52 Dateien bestanden, 1 übersprungen); davon 18 neu (15 in `characters-figure.test.ts`, 4 in `zahlenheim-lehrkraefte.test.ts`, abzüglich Anpassung in `zahlenheim-bebauung.test.ts`); übersprungen: zwei bisherige und die optionale Übersichtsausgabe (`GMA_FIGURE_DIR`).
-- Browser: Teilmenge `zahlenheim-lehrkraefte` (Chromium Desktop): 10 von 10 bestanden. Ergebnis der vollständigen Suite (Chromium, drei Projekte) und des Builds: siehe Nachtrag.
+- Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1196 bestanden, 3 übersprungen** (52 Dateien bestanden, 1 übersprungen); davon 18 neu (14 in `characters-figure.test.ts`, 4 in `zahlenheim-lehrkraefte.test.ts`; `zahlenheim-bebauung.test.ts` nur angepasst); übersprungen: zwei bisherige und die optionale Übersichtsausgabe (`GMA_FIGURE_DIR`).
+- Browser: Teilmenge `zahlenheim-lehrkraefte` (Chromium Desktop): 10 von 10 bestanden. vollständige Suite (Chromium Desktop, iPad-Emulation, Canvas-Fallback): **698 bestanden, 0 fehlgeschlagen** (10,6 min; 683 vor ZH-22 plus 15 neue: 5 je Projekt). `npm run build` mit `verify-prod-build`: erfolgreich.
 
 **Visuelle Übersicht:** `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png` und `.svg` (aus denselben Formen wie die Szene erzeugt: `GMA_FIGURE_DIR=… npx vitest run tests/unit/characters-figure.test.ts`), Spielausschnitt `docs/zahlenheim/zh22-ingame-marktplatz.png` (Chromium, 2-fach).
 
