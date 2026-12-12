@@ -1,8 +1,9 @@
 # Changelog
 
-## Unveröffentlicht – EXT-01 Rückwärtsgang (ZH-R15) (12.12.2026, 0.9.0-prototype unverändert)
-Branch `feature/zahlenheim-characters`, Draft-PR #36 (Basis HEAD `9252bb6`). Nicht gemergt, nicht deployed; gezieltes Nachreview (ZH-24.1, Codex) ausstehend. Festlegung: `DECISIONS.md` ZD-30.
+## Unveröffentlicht – EXT-01 Rückwärtsgang (ZH-R15) und Korrektur zu Issue #26 (12.12.2026, 0.9.0-prototype unverändert)
+Branch `feature/zahlenheim-characters`, Draft-PR #36 (Basis HEAD `9252bb6`). Nicht gemergt, nicht deployed; gezieltes Nachreview (ZH-24.1, Codex) ausstehend. Festlegungen: `DECISIONS.md` ZD-30 und ZD-31.
 - **EXT-01 (ZH-R15, Beschluss Game Director):** Fahrzeugsteuerung mit drei Aktionstasten: **P** beschleunigt, **L** bremst und fährt nach dem Stillstand bei weiterem Halten (0,3 s) rückwärts (begrenzt auf `maxReverse` 90 px/s, vorhandene Physik, keine neuen Parameter), **E** steigt aus (nur bei Stillstand und freiem Ausstieg). Joystick lenkt wie bisher; zu Fuß unverändert. Bremse hat Vorrang vor Vorwärtsgas. Schutz vor alten Eingabezuständen: beim Einsteigen gehaltenes L bleibt gesperrt, bis es einmal losgelassen wurde; E nur als Flanke und nie im Einsteigeschritt; Pause und Reset lösen alle Tasten. Touch (dritte Aktionstaste im HUD, Reihenfolge E, P, L; kompaktere Tasten bei geringer Höhe) und Tastatur (`E`). Messreihe mit 223 Anfahrten wiederholt: alle 203 Sperrenkontakte (darunter die 16 bisher blockierten) mit realen Spielinputs lösbar. Ändert die Steuerung des Prototyps im Fahrzeug (L steigt nicht mehr aus).
+- **Issue #26:** Der Abbruchdialog der Mission lag auf dem iPad hinter dem Antwortbereich (haftender Bereich mit `z-index: 1` gegen den Dialog ohne `z-index`). Behoben durch `isolation: isolate` am Panel und `z-index: 2` am Dialog; Regressionstest messen die tatsächliche Stapelreihenfolge (Chromium und WebKit).
 - **Tests und Nachweise:** `TESTING.md`, Abschnitt „EXT-01 und Issues #26/#35“ (wird mit dem letzten Commit nachgetragen).
 
 ## Unveröffentlicht – Lehrkraft-Integration Zahlenheim: Nachbesserung nach ZH-24, ZH-R13 bis ZH-R17 (12.12.2026, 0.9.0-prototype unverändert)

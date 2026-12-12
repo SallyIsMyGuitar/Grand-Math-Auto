@@ -41,6 +41,9 @@
 }
 
 .gma-ov-panel {
+  /* Eigener Stapelkontext (Issue #26): Die z-index-Werte im Panel (z. B. der haftende Antwortbereich) bleiben im Panel und können
+     den Bestätigungsdialog als Geschwister nicht überdecken. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   width: min(1180px, 100%);
@@ -204,10 +207,11 @@
   border-color: #f4f4f1;
 }
 
-/* Sicherheitsabfrage */
+/* Sicherheitsabfrage: liegt über dem gesamten Panel (Issue #26). z-index 2 > höchster Wert im Panel; das Panel ist isoliert. */
 .gma-ov-confirm {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
