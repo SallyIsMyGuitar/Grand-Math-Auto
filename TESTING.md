@@ -864,3 +864,21 @@ Umfang: Charakterkatalog, Provider-Ableitung, Validierung (`INTEGRATION_LEHRKRAE
 **Browser (Chromium; Playwright 1.65.2 mit vorinstalliertem Chromium über `GMA_CHROMIUM_PATH`):** vollständige Suite der Projekte `chromium-desktop`, `chromium-ipad-landscape` (Emulation, kein echtes iPad) und `chromium-canvas-fallback`: **677 bestanden, 0 fehlgeschlagen** (10,7 min), darin die neue Datei `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (3 Tests je Projekt): acht Anbieter mit stabilen IDs und keine Entdeckung beim Start; Gespräch mit jeder Lehrkraft (Aktion „Sprechen“, Dialog mit Name und Begrüßung, „Neu entdeckt!“, **kein Angebotsblock, kein „Annehmen“, kein Wort „Vorschau“, „Auftrag“, „Mission“ oder „Aufgaben“**, keine Konsolenfehler); zweites Gespräch ohne „Neu entdeckt!“. Alle bisherigen E2E-Tests (Diedorf-Anbieter, Missionsabläufe, Welten, Produktions-Build) unverändert grün.
 
 **Grenzen:** Die Begrüßungstexte und Kennzeichen sind nicht freigegebene Entwürfe (G2); die Prüfungen belegen Struktur, Konsistenz und Verhalten, keine fachliche oder inhaltliche Abnahme. Minimap, Sichtbarkeit, Figuren und Fahrzeugverhalten sind nicht Gegenstand von ZH-20 (ZH-21 bis ZH-23). Die Erreichbarkeits- und Fahrzeugmessungen aus dem Konzept (`INTEGRATION_LEHRKRAEFTE.md`, B7) sind diskrete Näherungen aus einer Wegwerf-Analyse und kein dauerhafter Test.
+
+## Lehrkraft-Integration Zahlenheim: ZH-21 (12.12.2026, Branch `feature/zahlenheim-characters`)
+Prüfung der entdeckungsabhängigen Minimap-Sichtbarkeit (`GameCore.isRevealed`, Minimap-Filter, Snapshot-Feld `revealedProviderIds`). Nicht gemergt, nicht deployed, nicht unabhängig geprüft. Ausführung in einer Kopie im Scratchpad (Node 22, ohne WebKit).
+
+**Abnahmekriterien:**
+- AK-21-1 (Interaktion unabhängig von Sichtbarkeit): Unit-Tests `tests/unit/lehrkraft-sichtbarkeit.test.ts`: für alle acht unaufgedeckten Lehrkräfte `canInteractWith`, Interaktionsziel und Aktion „Sprechen“; Ziel vor und nach der Entdeckung identisch; außerhalb der Reichweite kein Ziel und keine Entdeckung. E2E: verborgene Lehrkraft zeigt „Sprechen“, `revealedProviderIds` leer.
+- AK-21-2 (Minimap): E2E-Pixelprüfung am Standort von Herr Winkel: vor dem Gespräch nicht die Rautenfarbe, nach dem Gespräch `0xddbb65`; Negativkontrolle: Standort von Frau Bruchmann bleibt leer. Diedorf: `providers.spec.ts` (Raute und Dreieck von Beginn an) und Unit-Test der Fixture (alle aufgedeckt, ohne Entdeckung) unverändert grün.
+- AK-21-3 (Unit): 11 Tests (`isRevealed` vor, nach erstem und zweitem Gespräch, Nähe ohne Gespräch, neue Sitzung, Fixture, `concealed: false`, Terminal mit `concealed`).
+
+**Negativkontrollen (Mutationen, anschließend zurückgenommen):** `isRevealed` fest auf `true` → 8 von 11 Unit-Tests schlagen fehl; Minimap-Filter entfernt → der E2E-Test der Minimap schlägt an der Pixelprüfung vor dem Gespräch fehl.
+
+**Ergebnisse:**
+- `tsc --noEmit`: fehlerfrei.
+- Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1178 bestanden, 2 übersprungen** (51 Dateien bestanden, 1 übersprungen), davon 11 neu.
+- `npm run build` mit `verify-prod-build`: erfolgreich.
+- Browser, Chromium (`chromium-desktop`, `chromium-ipad-landscape`, `chromium-canvas-fallback`), Teilmenge `zahlenheim-lehrkraefte`, `providers`, `minimap`: **97 bestanden, 0 fehlgeschlagen** (darunter 2 neue Tests je Projekt).
+
+**Grenzen:** Die vollständige Browser-Suite ist für diesen Stand zum Zeitpunkt dieses Eintrags noch nicht abgeschlossen und wird nach Abschluss nachgetragen; WebKit nur in der CI, kein physischer iPad-Test, kein unabhängiges Review. Der Zwischenstand ist weiterhin nicht deploybar (gebackene Marker und Figuren: ZH-22; H-1: ZH-23).

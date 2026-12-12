@@ -266,6 +266,15 @@ export class GameCore {
     return candidates[0]?.target ?? null;
   }
 
+  /**
+   * Ist der Anbieter für Übersichtsflächen (Minimap) aufgedeckt? Reiner Lesezustand: Anbieter ohne `concealed` sind
+   * immer aufgedeckt (Diedorf); verborgene Lehrkräfte erst nach dem ersten Gespräch (`discoveredTeacherIds`).
+   * Beeinflusst weder Ansprechbarkeit noch Interaktionsziel (siehe `getInteractionTarget`).
+   */
+  isRevealed(provider: Provider): boolean {
+    return !provider.concealed || this.discoveredTeacherIds.has(provider.id);
+  }
+
   /** Abstand zur Spielfigur, auf 1/1000 px gerundet (Gleichstand ohne Gleitkomma-Zufall). */
   private distanceKey(x: number, y: number): number {
     return Math.round(Math.hypot(x - this.player.x, y - this.player.y) * 1000);

@@ -2,7 +2,7 @@
 
 Stand: 11.12.2026. Branch `feature/zahlenheim-characters` (entwickelt auf `main` @ `d8f50fe`, Merge von PR #34). Dieses Dokument ist das **vom Game Director freigegebene technische Integrationskonzept** (Entscheidungen G1 bis G11 mit Präzisierungen, siehe Abschnitt 6 und `DECISIONS.md`, Abschnitt „Lehrkraft-Integration Zahlenheim“). Es ist **keine Roadmap** (D25) und ändert kein Spielkonzept; Zielkonzept (`GDD.md`, `WORLD_ZAHLENHEIM.md`) und Ist-Stand sind getrennt zu lesen.
 
-**Umsetzungsstand:** ZH-19 (Konzept) abgeschlossen; **ZH-20 implementiert und getestet** (Abschnitt 9); ZH-21 bis ZH-24 **nicht begonnen**. Kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test; kein Merge, kein Deployment. Die Zwischenstände auf dem Branch sind **nicht deploybar**: Nach ZH-20 sind die Lehrkräfte bereits Anbieter (ansprechbar, in Minimap und Szene als Standardanbieter gezeichnet), die Sichtbarkeitsregeln folgen mit ZH-21 und ZH-22. Merge erst nach ZH-24 und Freigabe des Game Directors.
+**Umsetzungsstand:** ZH-19 (Konzept) abgeschlossen; **ZH-20 und ZH-21 implementiert und getestet** (Abschnitte 9 und 10); ZH-22 bis ZH-24 **nicht begonnen**. Kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test; kein Merge, kein Deployment. Die Zwischenstände auf dem Branch sind **nicht deploybar**: Nach ZH-20 sind die Lehrkräfte bereits Anbieter (ansprechbar, in Minimap und Szene als Standardanbieter gezeichnet), die Minimap-Sichtbarkeit gilt seit ZH-21, die Figuren und das Entfernen der gebackenen Marker folgen mit ZH-22. Merge erst nach ZH-24 und Freigabe des Game Directors.
 
 ## 1. Ziel und Abgrenzung
 Die acht Lehrkräfte von Zahlenheim (Z08, N43, N44, K-R) werden als ansprechbare Charaktere in die vorhandene Architektur eingebunden, unter Wiederverwendung von `WorldSpecV2`, `GameCore`, `GameScene` und HUD.
@@ -121,3 +121,12 @@ Kleine, nachvollziehbare Änderungen im Branch; Tests wahrheitsgemäß berichten
 
 ## 9. Stand ZH-20 (Umsetzung)
 Siehe `TESTING.md`, Abschnitt „Lehrkraft-Integration Zahlenheim: ZH-20“, für die tatsächlich ausgeführten Prüfungen und ihre Grenzen, sowie `CHANGELOG.md`. Platzhaltertexte und Kennzeichen sind Entwürfe (G2); nicht ausgeführt: WebKit lokal, physischer iPad-Test.
+
+## 10. Stand ZH-21 (Umsetzung)
+Umgesetzt wie in Abschnitt 4 geplant, ohne Abweichung:
+- `GameCore.isRevealed(provider)` (`src/game/core.ts`, additiv): `!provider.concealed || discoveredTeacherIds.has(provider.id)`. Reiner Lesezustand; `canInteractWith`, `getInteractionTarget` und `getContextActions` lesen ihn nicht (AK-21-1). Die Entdeckung bleibt wie bisher das erste Gespräch (`beginInteraction`, T39, G5); sie wird nicht gespeichert und beginnt mit jedem neuen Spielkern von vorn.
+- `src/ui/minimap.ts`: Anbieter, die nicht aufgedeckt sind, werden nicht gezeichnet. Die Diedorf-Fixture trägt kein `concealed` und bleibt unverändert von Beginn an sichtbar.
+- `src/testing/e2eApi.ts` (nur E2E-Build): neues Feld `revealedProviderIds` im Snapshot; `providers` listet weiterhin alle Anbieter.
+- HUD, Dialoge (reine Charakterdialoge, G9), Szene, Chunk-Renderer und Kollision sind unverändert. Die Figuren in der Welt bleiben wie nach ZH-20 gezeichnet (G4); ihre Neugestaltung und das Entfernen der gebackenen Marker sind ZH-22.
+- Festlegung: `concealed` wirkt allgemein, aufgedeckt wird aber nur über `discoveredTeacherIds`, also nur für Lehrkräfte. Ein verborgenes Terminal würde nie aufgedeckt; das ist für die aktuellen Karten ohne Bedeutung (keine verborgenen Terminals) und wird im Test festgehalten, nicht als Funktion angeboten.
+- Tests und Grenzen: `TESTING.md`, Abschnitt „Lehrkraft-Integration Zahlenheim: ZH-21“. Nicht ausgeführt: WebKit lokal, physischer iPad-Test, unabhängiges Review.

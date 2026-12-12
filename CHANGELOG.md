@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Lehrkraft-Integration Zahlenheim: ZH-21 Minimap-Sichtbarkeit (12.12.2026, 0.9.0-prototype unverändert)
+Branch `feature/zahlenheim-characters`; nicht gemergt, nicht deployed, nicht unabhängig geprüft. Konzept: `INTEGRATION_LEHRKRAEFTE.md`, Abschnitt 10.
+- **Neu:** `GameCore.isRevealed(provider)` (reiner Lesezustand: `!concealed` oder erstes Gespräch geführt); Minimap zeichnet nur aufgedeckte Anbieter, die acht Lehrkräfte von Zahlenheim erscheinen erst nach dem ersten Gespräch mit der jeweiligen Lehrkraft; E2E-Snapshot-Feld `revealedProviderIds` (nur Testbuild).
+- **Unverändert:** Ansprechbarkeit, Interaktionsziel und Aktionstasten (unabhängig von der Sichtbarkeit), reine Charakterdialoge (G9), Figuren in der Welt, Diedorf (Fixture ohne `concealed` bleibt von Beginn an sichtbar), Kollision und Chunk-Renderer.
+- **Tests:** `tests/unit/lehrkraft-sichtbarkeit.test.ts` (11), E2E-Ergänzung in `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (2 je Projekt); Ergebnisse und Negativkontrollen: `TESTING.md`.
+- **Bekannt, nicht umgesetzt:** gebackene Lehrkraftmarker und Figurdarstellung (ZH-22), H-1 (ZH-23). Zwischenstand weiterhin nicht deploybar.
+
 ## Unveröffentlicht – Lehrkraft-Integration Zahlenheim: ZH-19 Konzept, ZH-20 Charakterkatalog und Provider-Ableitung (11.12.2026, 0.9.0-prototype unverändert)
 Branch `feature/zahlenheim-characters`; nicht gemergt, nicht deployed, nicht unabhängig geprüft. Entscheidungen G1–G11: `DECISIONS.md`; Konzept: `INTEGRATION_LEHRKRAEFTE.md`.
 - **Neu (ZH-20):** weltunabhängiger Charakterkatalog `src/characters/` (acht Lehrkräfte von Zahlenheim: Kennung, Name, Begrüßung, Eigenart, Platzhalter-Aussehen; **keine Koordinaten, keine Spezialgebiete**) mit Strukturprüfung; Ableitung der Anbieter aus den Orten der Art `lehrkraft` im Weltcompiler (`compileWorldSpec`, `analyzeWorldSpec`, `validateWorldSpec`, `loadWorld` mit optionalem Katalog; `src/world/spec/teachers.ts`). Der Standort bleibt allein in `places`; die Spec trägt keine eigenen Anbieter. Zahlenheim lädt mit dem Katalog; die acht Lehrkräfte sind ansprechbar (Dialog mit Name und Begrüßung, „Neu entdeckt!“ bei der ersten Begegnung).

@@ -33,6 +33,7 @@ export interface E2eSnapshot {
   /** Offener Anbieterdialog (ID) oder null; Entdeckungen der laufenden Sitzung. */
   dialogProviderId: string | null;
   discoveredTeacherIds: string[];
+  revealedProviderIds: string[];
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
@@ -132,6 +133,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         providers: core.providers.map((p) => ({ id: p.id, kind: p.kind, x: p.x, y: p.y })),
         dialogProviderId: scene.hudRef?.openDialogProviderId ?? null,
         discoveredTeacherIds: [...core.discoveredTeacherIds],
+        revealedProviderIds: core.providers.filter((p) => core.isRevealed(p)).map((p) => p.id),
         pauseChanges,
         obstacleContacts: stats.contacts,
         extremes: { ...stats.extremes },
