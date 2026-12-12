@@ -66,6 +66,14 @@ body {
 #hud button,
 .joystick-base {
   pointer-events: auto;
+}
+
+/* Zoom-Sperre nur für die Spielsteuerung (ZH-R26): Menüknopf, Fahrzeug-/Aktionstasten und Joystick. Schaltflächen in Menü,
+   Charakterdialog und Aufgabenoverlay liegen ebenfalls in #hud, behalten aber die touch-action ihres Lesekontexts
+   (Pinch und Scrollen ab einer Schaltfläche bleiben möglich). */
+.menu-button,
+.action-button,
+.joystick-base {
   touch-action: none;
 }
 
