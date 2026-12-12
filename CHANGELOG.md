@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-03.1 Freigabe der Asset-Produktionsregeln (12.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Assets, kein Code, kein Merge, kein Deployment.
+- `ASSET_PRODUCTION.md` freigegeben: AP-E01 bis AP-E10 eingearbeitet, Workflow auf Agenten, Skripte und ChatGPT-Bildgenerierung umgestellt (Registerspalten für Nutzungsrechte), Ziegelrampe vorläufig kräftiger, GRAFIK-04 in 04.1/04.2 geteilt, GRAFIK-05 beschrieben.
+- `DECISIONS.md`: AP-E01 bis AP-E10, GR-18 bis GR-21; `TASKS.md`, `AGENTS.md`, `STYLE_GUIDE_ZAHLENHEIM.md` angepasst.
+- **Nicht erledigt:** Styleframe C lag nicht vor; Ablage unter `docs/zahlenheim/grafik-02/` und Bildabgleich der Palette ausstehend.
+
 ## Unveröffentlicht – GRAFIK-03 Asset-Produktionsregeln (12.12.2026, 0.9.0-prototype unverändert)
 Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Assets, kein Code, kein Merge, kein Deployment.
 - **Neu:** `ASSET_PRODUCTION.md` – Palette (44 Farben + 4 Reserve, HEX-Werte, Rollen), Viertelvarianten per Rampentausch, Raster, Kontur/Licht/Schatten, Materialregeln, Asset-Kategorien mit Maßen, Varianten und Ankern, technische Standards (PNG, Atlas, Phaser, pixelgenaue Darstellung, Budgets, Erprobungen), Workflow mit KI-gestützter Erstellung und Pflicht-Nachbearbeitung, Assetregister, Prüfliste, Assetliste GRAFIK-04.

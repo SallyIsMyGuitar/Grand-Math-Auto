@@ -1359,7 +1359,7 @@ Herkunft: Auftrag und Entscheidungen des Game Directors vom 12.12.2026. Dokument
 | GR-16 | **GR-K2 entschieden:** hybride Asset-Erstellung mittels Bildgenerierung sowie manueller und skriptgestützter Nachbearbeitung. | präzisiert GR-06; Werkzeuge: AP-E02 bis AP-E04 |
 | GR-17 | **GRAFIK-02 entschieden:** Variante C (Hybrid) ist das visuelle Zielbild. Ziel bleibt hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2. | Grundlage für Palette (GR-05) und alle Assets; die Styleframe-Dateien liegen nicht im Repository (AP-E01) |
 
-**Vorgelegte Entscheidungen zum Produktionssystem (offen, nicht eigenmächtig entschieden; Wortlaut und Empfehlungen in `ASSET_PRODUCTION.md` Abschnitt 7):**
+**Vorgelegte Entscheidungen zum Produktionssystem (am 12.12.2026 mit GRAFIK-03.1 entschieden, siehe unten; ursprünglicher Wortlaut der Vorlage):**
 - AP-E01 Palette v1 (44 Farben + 4 Reserve) und Bereitstellung der Styleframe-C-Dateien
 - AP-E02 Pixel-Editor
 - AP-E03 Bildgenerierungswerkzeug
@@ -1372,3 +1372,29 @@ Herkunft: Auftrag und Entscheidungen des Game Directors vom 12.12.2026. Dokument
 - AP-E10 Schatten als einzige Halbtransparenz
 
 **Als vorläufig gekennzeichnet (technisch nicht erprobt):** Verzeichnisstruktur, Phaser-Konfiguration (`pixelArt`), Atlasgröße, Speicher- und Downloadbudgets, Rahmen und Anker für Fahrzeuge (52 × 52, 32 Richtungen) und Figuren (4/8 Richtungen), Schattenversatz je Geschoss, Skalierungsvarianten.
+
+## Freigabe der Asset-Produktionsregeln (GRAFIK-03.1, 12.12.2026, Game Director)
+Dokument: `ASSET_PRODUCTION.md` (freigegeben; technisch nicht erprobte Werte bleiben vorläufig). Keine Produktionsassets, kein Code, kein Merge, kein Deployment; Roadmap pausiert (D25).
+
+| Nr. | Entscheidung (Game Director) |
+|---|---|
+| AP-E01 | Palette nach Abgleich mit Styleframe C zur endgültigen Freigabe vorlegen. |
+| AP-E02 | Aseprite bevorzugt, aber nicht verpflichtend; Agenten und skriptgestützte Nachbearbeitung bevorzugen. |
+| AP-E03 | ChatGPT-Bildgenerierung; Nutzungsrechte dokumentieren. |
+| AP-E04 | Node.js ohne zusätzliche npm-Abhängigkeiten; vorhandene Grafikwerkzeuge nutzen; keine eigene PNG-Bibliothek. |
+| AP-E05 | Bestehende Chunk-Texturen beibehalten; keine neue Tilemap-Architektur. |
+| AP-E06 | E1 und E2 auf einem physischen Schüler-iPad vergleichen; Entscheidung erst nach Messung. |
+| AP-E07 | Vertikalschnitt nicht öffentlich deployen. |
+| AP-E08 | Lehrkraftporträts im Charakterdialog anzeigen. |
+| AP-E09 | Frei lizenzierte Pixelschrift für Titel und kurze Überschriften. |
+| AP-E10 | Halbtransparente Schatten mit 35 % Deckkraft zulässig. |
+| GR-18 | Styleframe C ist die visuelle Referenz (Ablage `docs/zahlenheim/grafik-02/`), **keine maßstabsgetreue Produktionsvorlage**; Palettenabgleich mit besonderem Augenmerk auf kräftigere Ziegelfarben. |
+| GR-19 | GRAFIK-04 wird geteilt: **GRAFIK-04.1** Referenzassets (Ziegeldach mit First und Schatten; Straßenbelag, Gehweg, Marktplatzpflaster; Kleinwagen in einer Richtung; Spielfigur in einer Richtung; Herr Winkel als Weltfigur; Porträt Herr Winkel). **GRAFIK-04.2** vollständiges Grundpaket erst nach gestalterischer Freigabe von 04.1. |
+| GR-20 | **GRAFIK-05** übernimmt ausschließlich die technische Integration und die vorgesehenen Erprobungen im Spiel. |
+| GR-21 | Der Game Director übernimmt keine manuelle Pixelarbeit; Produktion und Nachbearbeitung leisten Agenten und Skripte. |
+
+**Umsetzungsstand und offene Punkte (nicht eigenmächtig entschieden):**
+- **Styleframe C nicht erhalten:** Die angekündigte Anlage lag in der Arbeitssitzung nicht vor (keine Anlage, kein Upload, nicht im Repository). Ablage unter `docs/zahlenheim/grafik-02/` und Bildabgleich der Palette stehen aus. Vorab ist nur die Ziegelrampe R1–R4 nach der Vorgabe „kräftiger“ angepasst (vorläufig, ohne Bildabgleich).
+- Annahme zu GRAFIK-04.1: „Straßenbelag“ umfasst Altstadt-Fahrbahnpflaster (Westgasse) und Asphalt – Bestätigung durch den Game Director.
+- Für GRAFIK-05: Testzugang auf dem iPad ohne öffentliches Deployment (Empfehlung: lokaler Vite-Server im WLAN), Integrationsweg (Branch oder interne Umschaltung), Test-iPad (TECH-01).
+- ImageMagick in der CI: offen; Asset-Skripte bis dahin nur lokal bzw. im Cloud-Container (vorläufig).
