@@ -879,6 +879,7 @@ Prüfung der entdeckungsabhängigen Minimap-Sichtbarkeit (`GameCore.isRevealed`,
 - `tsc --noEmit`: fehlerfrei.
 - Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1178 bestanden, 2 übersprungen** (51 Dateien bestanden, 1 übersprungen), davon 11 neu.
 - `npm run build` mit `verify-prod-build`: erfolgreich.
-- Browser, Chromium (`chromium-desktop`, `chromium-ipad-landscape`, `chromium-canvas-fallback`), Teilmenge `zahlenheim-lehrkraefte`, `providers`, `minimap`: **97 bestanden, 0 fehlgeschlagen** (darunter 2 neue Tests je Projekt).
+- Browser, Chromium (`chromium-desktop`, `chromium-ipad-landscape`, `chromium-canvas-fallback`), Teilmenge `zahlenheim-lehrkraefte`, `providers`, `minimap`: 97 bestanden, 0 fehlgeschlagen (darunter 2 neue Tests je Projekt).
+- Browser, Chromium, **vollständige Suite** der drei Projekte: **683 bestanden, 0 fehlgeschlagen** (10,2 min; 677 vor ZH-21 plus 6 neue).
 
-**Grenzen:** Die vollständige Browser-Suite ist für diesen Stand zum Zeitpunkt dieses Eintrags noch nicht abgeschlossen und wird nach Abschluss nachgetragen; WebKit nur in der CI, kein physischer iPad-Test, kein unabhängiges Review. Der Zwischenstand ist weiterhin nicht deploybar (gebackene Marker und Figuren: ZH-22; H-1: ZH-23).
+**Grenzen:** WebKit nur in der CI, kein physischer iPad-Test, kein unabhängiges Review. Der Zwischenstand ist weiterhin nicht deploybar (gebackene Marker und Figuren: ZH-22; H-1: ZH-23).
