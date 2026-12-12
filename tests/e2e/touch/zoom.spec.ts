@@ -64,6 +64,7 @@ test.describe('Zoom-Schutz (Issue #35)', () => {
    * echten Touch-Ereignis. Gibt zurück, ob der erste Tipp frei blieb und der zweite abgebrochen wurde.
    */
   const fastPairIsBlocked = async (page: import('@playwright/test').Page, tap: () => Promise<void>): Promise<boolean> => {
+    await page.waitForTimeout(500); // frühere Tipps auf dasselbe Element liegen außerhalb des Zeitfensters (in WebKit sonst < 350 ms)
     await recordTouchEnds(page);
     await withFrozenClock(page, async () => {
       await tap();
