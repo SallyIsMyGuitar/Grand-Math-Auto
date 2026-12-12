@@ -200,8 +200,10 @@ describe('ZH-R14: Abnahmebasis ist die Registerkarte mit acht aktiven Sperren', 
 });
 
 // ── ZH-R15: Freifahren nach Sperrenkontakt mit echten GameCore-Spielinputs ────────────────────────────────────────────────
-// Die Spielinputs kennen nur Gas (P), Bremse (Aktion 1) und Lenken; es gibt keinen Rückwärtsgang. `throttle < 0` ist eine Eigenschaft der
-// Physik-API (`stepVehicle`), die `GameCore` nicht anspricht. Dieser Block ändert nichts an der Fahrzeugmechanik, er dokumentiert das Verhalten.
+// Stand der Spielinputs: Gas (P), Bremse bzw. Rückwärtsgang (L; nach Stillstand und `REVERSE_HOLD_SECONDS` weiter gehalten), Aussteigen (E)
+// und Lenken. Der Rückwärtsgang (EXT-01, ZD-30) nutzt die vorhandene Physik (`stepVehicle`, `throttle < 0`, `maxReverse`); `GameCore.driveInput`
+// setzt ihn aus gehaltenem L. Die Messreihe unten weist nach, dass alle 203 Sperrenkontakte (darunter die 16 ohne Rückwärtsgang
+// unlösbaren) mit realen Spielinputs lösbar sind; der Block ändert nichts an der Fahrzeugmechanik.
 describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrittweise erfasst)', () => {
   interface Frame { touch: boolean; gap: number; speed: number; hardFree: boolean; dist: number; hardOnlyNegative: boolean; hardOnlyPenetrates: boolean }
   const gapTo = (v: VehicleState, r: Rect): number => {

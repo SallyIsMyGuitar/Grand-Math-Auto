@@ -58,6 +58,7 @@ describe('Kollisionskanäle (ZH-03): Aufbau', () => {
     const m = buildWorldMap(diedorf);
     expect(rectsOf(m.playerColliders)).toBe(m.colliders);
     expect(rectsOf(m.vehicleColliders)).toBe(m.colliders);
+    expect(m.colliders).toHaveLength(33); // Diedorf: 33 Collider (die Zahlen 441/460/468 gehören zu Zahlenheim; ZH-R22)
   });
 });
 

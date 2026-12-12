@@ -65,7 +65,7 @@ Abnahmekriterien:
 - AK-20-5 (G9): Anbieter tragen kein Angebot; der Dialog zeigt weder Angebotsblock noch „Annehmen“ noch ein Wort wie „Vorschau“ oder „Auftrag“ (E2E).
 
 ### ZH-21 – Laufzeit: Sichtbarkeit und Interaktion
-Geändert: `src/game/core.ts` (`isRevealed`, additiv), `src/ui/minimap.ts` (Filter), `src/testing/e2eApi.ts` (`revealedTeacherIds`). HUD ohne weitere Änderung.
+Geändert: `src/game/core.ts` (`isRevealed`, additiv), `src/ui/minimap.ts` (Filter), `src/testing/e2eApi.ts` (`revealedProviderIds`). HUD ohne weitere Änderung.
 - AK-21-1: Das Interaktionsziel hängt nicht von der Sichtbarkeit ab (TIE-Regel unverändert).
 - AK-21-2: Minimap-Pixel am Standort leer vor, belegt nach der Entdeckung (Muster `providers.spec.ts`); die Diedorf-Fixture (ohne `concealed`) bleibt unverändert sichtbar.
 - AK-21-3: Unit-Tests für `isRevealed` und die erste Begegnung.
@@ -145,7 +145,7 @@ Umgesetzt wie in Abschnitt 4 geplant; Abweichungen und Festlegungen:
 ## 12. Stand ZH-23 (Umsetzung H-1)
 Umgesetzt wie in Abschnitt 4 geplant; Festlegungen siehe `DECISIONS.md` ZD-22 bis ZD-25:
 - **Mechanismus:** `src/world/softBarrier.ts` (`FigureBarrier` mit Kanalliste, `figureBarrierRects`, `FIGURE_BARRIER_HALF = 8`); Ableitung aus den Anbieterpositionen in `src/world/spec/teachers.ts` (`deriveTeacherBarriers`), Aufbau der Mengen im Compiler. Keine zusätzlichen Koordinaten.
-- **Kollisionsmengen:** `vehicleHard` 460 (unverändert), `vehicleSoft` 8, `vehicleColliders` 468 (Gesamtsatz für Analysen), `playerColliders` 441 (unverändert). Ohne Katalog und für Diedorf: wie zuvor (460, keine Sperren).
+- **Kollisionsmengen:** `vehicleHard` 460 (unverändert), `vehicleSoft` 8, `vehicleColliders` 468 (Gesamtsatz für Analysen), `playerColliders` 441 (unverändert). Ohne Katalog: wie zuvor (460, keine Sperren). Diedorf (v1-Fixture) ist davon nicht berührt und hat **33 Collider** (beide Kanäle verweisen auf dieselbe Liste, keine Sperren; Test `collision-channels.test.ts`); die Zahlen 441/460/468 gehören ausschließlich zur Karte Zahlenheim.
 - **Physik:** `stepVehicle(…, soft?)`: harte Auflösung zuerst und unverändert, danach `resolveSoftBarriers`: Herausschieben ohne Durchdringung, bei Fahrt gegen die Sperre Geschwindigkeit 0, sonst unverändert; kein Rückprall (Grenzwert 0 px/s), keine Drehung. Seit der Nachbesserung ZH-R13 wird die Endpose bei Sperrenberührung gegen harte Collider und Sperren geprüft und notfalls auf eine gültige Pose zurückgeführt (`settleAfterSoft`). `GameCore` und die Replays (`runVehicleReplay`, `followPath`) nutzen dieselbe Aufteilung (`vehicleHardColliders`, `vehicleSoftColliders` in `worldMap.ts`).
 - **Unverändert:** vorläufige Charaktergrafiken, Interaktion (Reichweite, Aktion „Sprechen“), Minimap-Regeln, Kartengeometrie, Rendering.
 - **Nicht umgesetzt:** Verdrahtung des Fußgängerkanals (nur vorbereitet), automatischer Verkehr, sanftes Ausrollen vor der Figur (ZD-25).

@@ -638,3 +638,13 @@ Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Ent
 | ZH-R15 | P2 | Freifahren nach Sperrenkontakt mit realen Spielinputs | Befund am Stand `9252bb6`: 16 von 203 Sperrenkontakten blieben blockiert (13 in Engstellen, 3 bei Eckanfahrt; ZD-28). **Behoben durch den Beschluss des Game Directors (EXT-01, ZD-30):** Rückwärtsgang mit L, Aussteigen mit E; alle 16 und alle 203 Kontakte der unveränderten Messreihe mit 223 Anfahrten sind mit realen Spielinputs lösbar; Nachreview (ZH-24.1) ausstehend |
 | ZH-R16 | P3 | Listenlücken im Charakterkatalog nicht gemeldet | umgesetzt (Indexvalidierung) |
 | ZH-R17 | P3 | Snapshot-Schlüssel, Collider-Zahlen, Implementierungsstatus, Testaussagen | umgesetzt (aus Code und Dokumentation abgeleitet, Annahmen ZD-29) |
+
+### Nachbesserung nach ZH-24.1 (12.12.2026, Review zu HEAD `d09c60f`: CHANGES REQUESTED)
+| ID | Priorität | Befund | Status |
+|---|---|---|---|
+| ZH-R18 | P2 | Rückwärtstimer wurde bei Freigabe zwischen zwei Schritten nicht zurückgesetzt | umgesetzt (ZD-33); Tests scheitern am Stand `d09c60f` |
+| ZH-R19 | P2 | HUD: Tipp auf „Menü“ (568 × 320) löste E (Aussteigen) aus | umgesetzt (ZD-34); E2E über neun Querformatgrößen |
+| ZH-R20 | P3 | Doppeltipperkennung nicht räumlich, nicht fingerbezogen | umgesetzt (ZD-35), zusätzlich HUD-Beschriftung ohne Ersetzen der Teilelemente |
+| ZH-R21 | P3 | Viewport-Rückstellung verlor Direktiven, unbegrenzt, globale Gestenunterdrückung | umgesetzt (ZD-36); Wirkung nur auf dem iPad prüfbar |
+| ZH-R22 | P3 | Dokumentationsbefunde | umgesetzt (ZD-37) |
+Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.2 (gezieltes Nachreview, Codex) und der physische iPad-Test stehen aus.
