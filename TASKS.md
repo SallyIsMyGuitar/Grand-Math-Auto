@@ -627,5 +627,14 @@ Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Ent
 | ZH-20 | Charakterkatalog (acht Lehrkräfte), Provider-Ableitung aus `places`, Validierung; Provider ohne Angebot (G9) | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Entwurfstexte nicht freigegeben |
 | ZH-21 | Sichtbarkeit und Interaktion: `GameCore.isRevealed`, Minimap-Filter, Testschnittstelle | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); nicht unabhängig geprüft |
 | ZH-22 | Darstellung: Lehrkraftfiguren (vorläufige Vektorgrafik, Idle-Animation), Entfernen der gebackenen Lehrkraftmarker | DeepSeek V4.1 Flash (G11); auf Auftrag des Game Directors in dieser Sitzung von Claude Sonnet 5.5 umgesetzt | **implementiert, getestet** (TESTING.md); gestalterische Abnahme der Figuren (Übersicht `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png`) und unabhängiges Review ausstehend |
-| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); unabhängiges Gesamtreview (ZH-24) ausstehend |
-| ZH-24 | Unabhängiges Review (Codex) | GPT-6.2 Sol / Codex | nicht begonnen |
+| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Draft-PR #36; Review ZH-24 CHANGES REQUESTED, Nachbesserung ZH-R13 bis ZH-R17 umgesetzt, gezieltes Nachreview ausstehend |
+| ZH-24 | Unabhängiges Review (Codex) | GPT-6.2 Sol / Codex | Gesamtreview von PR #36 (HEAD `8c902ba`): CHANGES REQUESTED (ZH-R13 bis ZH-R17); gezieltes Nachreview der Nachbesserung ausstehend |
+
+### Nachbesserung nach ZH-24 (12.12.2026)
+| ID | Priorität | Befund | Status |
+|---|---|---|---|
+| ZH-R13 | P1 | Weiche Auflösung konnte das Fahrzeug in einen harten Collider drücken (Engstelle Frau Kubik) | umgesetzt (`settleAfterSoft`, Endposenprüfung, Rückfall auf gültige Pose); Regressionstests, die am HEAD `8c902ba` fehlschlagen |
+| ZH-R14 | P2 | Abnahmetests liefen ohne die acht Sperren; Korridorwände in unwirksamer Menge | umgesetzt (Registerkarte, wirksame Mengen, Wächter, neun Wendeflächen, 14 Ausfahrten, Straßenüberlappung) |
+| ZH-R15 | P2 | Freifahren nach Sperrenkontakt mit realen Spielinputs | **offener Befund:** 16 von 203 Sperrenkontakten bleiben blockiert (13 in Engstellen, 3 bei Eckanfahrt; nur Aussteigen, kein Rückwärtsgang); keine neue Mechanik; Entscheidung beim Game Director (ZD-28) |
+| ZH-R16 | P3 | Listenlücken im Charakterkatalog nicht gemeldet | umgesetzt (Indexvalidierung) |
+| ZH-R17 | P3 | Snapshot-Schlüssel, Collider-Zahlen, Implementierungsstatus, Testaussagen | umgesetzt (aus Code und Dokumentation abgeleitet, Annahmen ZD-29) |

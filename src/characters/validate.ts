@@ -13,11 +13,16 @@ export function validateCharacterCatalog(catalog: readonly TeacherCharacter[]): 
   const errors: string[] = [];
   if (!Array.isArray(catalog)) return ['Charakterkatalog muss eine Liste sein'];
   const seen = new Set<string>();
-  catalog.forEach((raw, i) => {
-    const c = raw as unknown as Record<string, unknown> | null;
+  // Klassische Indexschleife statt `forEach`: `forEach` überspringt Lücken in dünn besetzten Listen (ZH-R16).
+  for (let i = 0; i < catalog.length; i++) {
+    if (!(i in catalog)) {
+      errors.push(`Charakter[${i}]: Lücke in der Liste (fehlender Eintrag)`);
+      continue;
+    }
+    const c = catalog[i] as unknown as Record<string, unknown> | null;
     if (typeof c !== 'object' || c === null) {
       errors.push(`Charakter[${i}]: Objekt erwartet`);
-      return;
+      continue;
     }
     const label = typeof c['id'] === 'string' ? `Charakter ${c['id']}` : `Charakter[${i}]`;
     if (typeof c['id'] !== 'string' || !ID_PATTERN.test(c['id'])) errors.push(`${label}: "id" muss aus Kleinbuchstaben und Bindestrichen bestehen`);
@@ -35,6 +40,6 @@ export function validateCharacterCatalog(catalog: readonly TeacherCharacter[]): 
       if (typeof col !== 'number' || !Number.isInteger(col) || col < 0 || col > 0xffffff) errors.push(`${label}: look.color muss eine Farbe 0x000000 bis 0xffffff sein`);
       if (!TEACHER_ACCESSORIES.includes(look['accessory'] as never)) errors.push(`${label}: look.accessory muss ${TEACHER_ACCESSORIES.join('/')} sein`);
     }
-  });
+  }
   return errors;
 }

@@ -121,7 +121,7 @@ describe('stepVehicle mit weicher Sperre (synthetisch): Stopp ohne Rückprall', 
     expect(run(none)).toEqual(run(undefined));
   });
 
-  it('Rückwärtsfahrt von der Sperre weg bleibt möglich; danach erneuter Anlauf stoppt wieder', () => {
+  it('Rückwärtsfahrt über die Physik-API (`throttle < 0`) führt von der Sperre weg; danach erneuter Anlauf stoppt wieder', () => {
     const v = createVehicle('t', 300, 400, 0);
     for (let i = 0; i < 200; i++) stepVehicle(v, GAS, DT, none, CAR, soft);
     expect(v.speed).toBe(0);

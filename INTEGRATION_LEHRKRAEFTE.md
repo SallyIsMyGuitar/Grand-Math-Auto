@@ -146,7 +146,15 @@ Umgesetzt wie in Abschnitt 4 geplant; Abweichungen und Festlegungen:
 Umgesetzt wie in Abschnitt 4 geplant; Festlegungen siehe `DECISIONS.md` ZD-22 bis ZD-25:
 - **Mechanismus:** `src/world/softBarrier.ts` (`FigureBarrier` mit Kanalliste, `figureBarrierRects`, `FIGURE_BARRIER_HALF = 8`); Ableitung aus den Anbieterpositionen in `src/world/spec/teachers.ts` (`deriveTeacherBarriers`), Aufbau der Mengen im Compiler. Keine zusätzlichen Koordinaten.
 - **Kollisionsmengen:** `vehicleHard` 460 (unverändert), `vehicleSoft` 8, `vehicleColliders` 468 (Gesamtsatz für Analysen), `playerColliders` 441 (unverändert). Ohne Katalog und für Diedorf: wie zuvor (460, keine Sperren).
-- **Physik:** `stepVehicle(…, soft?)`: harte Auflösung zuerst und unverändert, danach `resolveSoftBarriers`: Herausschieben ohne Durchdringung, bei Fahrt gegen die Sperre Geschwindigkeit 0, sonst unverändert; kein Rückprall (Grenzwert 0 px/s), keine Drehung. `GameCore` und die Replays (`runVehicleReplay`, `followPath`) nutzen dieselbe Aufteilung (`vehicleHardColliders`, `vehicleSoftColliders` in `worldMap.ts`).
+- **Physik:** `stepVehicle(…, soft?)`: harte Auflösung zuerst und unverändert, danach `resolveSoftBarriers`: Herausschieben ohne Durchdringung, bei Fahrt gegen die Sperre Geschwindigkeit 0, sonst unverändert; kein Rückprall (Grenzwert 0 px/s), keine Drehung. Seit der Nachbesserung ZH-R13 wird die Endpose bei Sperrenberührung gegen harte Collider und Sperren geprüft und notfalls auf eine gültige Pose zurückgeführt (`settleAfterSoft`). `GameCore` und die Replays (`runVehicleReplay`, `followPath`) nutzen dieselbe Aufteilung (`vehicleHardColliders`, `vehicleSoftColliders` in `worldMap.ts`).
 - **Unverändert:** vorläufige Charaktergrafiken, Interaktion (Reichweite, Aktion „Sprechen“), Minimap-Regeln, Kartengeometrie, Rendering.
 - **Nicht umgesetzt:** Verdrahtung des Fußgängerkanals (nur vorbereitet), automatischer Verkehr, sanftes Ausrollen vor der Figur (ZD-25).
 - Tests und Grenzen: `TESTING.md`, Abschnitt „Lehrkraft-Integration Zahlenheim: ZH-23“. ZH-24 (Codex) prüft die Pakete ZH-20 bis ZH-23 am aktuellen Head des Pull Requests.
+
+### Nachbesserung nach ZH-24 (12.12.2026, Codex: CHANGES REQUESTED zu PR #36, HEAD `8c902ba`)
+Ausschließlich die Befunde ZH-R13 bis ZH-R17; Festlegungen `DECISIONS.md` ZD-26 bis ZD-29, Nachweise `TESTING.md`, Abschnitt „ZH-24-Nachbesserung“.
+- **ZH-R13 (P1):** Endposenprüfung nach der weichen Auflösung (Engstelle Frau Kubik); harte Physik bei reinem Hartkontakt bitgleich.
+- **ZH-R14 (P2):** Abnahmetests (Straßen, 14 Ausfahrten, neun Wendeflächen, Rammtests, Fußgängererreichbarkeit) laufen auf der Registerkarte mit acht aktiven Sperren; zusätzliche Wände und Negativkontrollen in den wirksamen Mengen (`vehicleHard`).
+- **ZH-R15 (P2, offen):** Mit realen Spielinputs bleiben 16 von 203 Sperrenkontakten blockiert (13 in Engstellen, 3 bei Anfahrt auf eine Sperrenecke; kein Rückwärtsgang im Spiel, Aussteigen funktioniert); 187 kommen mit Lenken frei. Charakterisiert und gemeldet, **nicht** durch neue Mechanik behoben. Entscheidung beim Game Director (Optionen: `DECISIONS.md` ZD-28). Der Zwischenstand bleibt nicht deploybar.
+- **ZH-R16 (P3):** Katalogvalidierung meldet Listenlücken mit Index.
+- **ZH-R17 (P3):** Aussagen zu Rückwärtsfahrt, „AK-23-2 unverändert grün“, Implementierungsstatus und Testzahlen berichtigt.
