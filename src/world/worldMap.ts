@@ -3,6 +3,7 @@ import { vehicleOverlapsAny } from '../entities/vehicle';
 import { borderRects, circleOverlapsAny, type Colliders } from './collision';
 import { checkRect, isNum, isRec, isStr, type Rec } from './guards';
 import type { RenderModel } from './renderModel';
+import type { FigureBarrier } from './softBarrier';
 import { createColliderSet } from './spatialIndex';
 import type { WorldSpecV2 } from './spec/types';
 import type { MapData, Rect } from './types';
@@ -13,6 +14,11 @@ import type { MapData, Rect } from './types';
  * jeweils die gemeinsamen Collider plus ihre kanalspezifischen. Bei v1-Karten (Diedorf) sind beide Kanäle
  * identisch und verweisen auf dieselbe Liste `colliders`.
  */
+/** Harte Fahrzeug-Collider für `stepVehicle` (ohne weiche Sperren). */
+export const vehicleHardColliders = (m: Pick<WorldMap, 'vehicleColliders' | 'vehicleHard'>): Colliders => m.vehicleHard ?? m.vehicleColliders;
+/** Weiche Fahrzeugsperren für `stepVehicle` (Parameter `soft`) oder `undefined`. */
+export const vehicleSoftColliders = (m: Pick<WorldMap, 'vehicleSoft'>): Colliders | undefined => m.vehicleSoft;
+
 export interface WorldMap {
   data: MapData;
   /** Gemeinsame Collider (Kanal „beide“): Gebäude, Hindernisse und Kartenbegrenzung. Bei v1-Karten sind das alle. */
@@ -21,6 +27,15 @@ export interface WorldMap {
   playerColliders: Colliders;
   /** Kollisionsquelle der Fahrzeuge (gemeinsame + nur für Fahrzeuge, z. B. unsichtbare Sperrlinien). */
   vehicleColliders: Colliders;
+  /**
+   * Nur Zahlenheim (ZH-23): Aufteilung von `vehicleColliders` in harte Collider (`vehicleHard`, unveränderte Kollisionsantwort)
+   * und weiche Sperren an Figurenpositionen (`vehicleSoft`, ohne Rückprall). `vehicleColliders` enthält beide und dient
+   * Analysen (Erreichbarkeit, Spawns, Wendeflächen). Fehlen die Felder, gilt alles als hart (v1-Karten, Diedorf).
+   */
+  vehicleHard?: Colliders;
+  vehicleSoft?: Colliders;
+  /** Figurensperren (Daten; aus Anbieterpositionen abgeleitet), Quelle auch für spätere Fußgängerkanäle. */
+  figureBarriers?: readonly FigureBarrier[];
   /** Abgeleitetes, rendererunabhängiges Darstellungsmodell (nur v2-Karten; v1 nutzt den Legacy-Renderer). */
   renderModel?: RenderModel;
   /** Semantische Quelle (nur v2-Karten). */
@@ -92,12 +107,16 @@ export function validateMapShape(data: unknown): string[] {
     if (!isStr(p['displayName'])) errors.push(`${label}: "displayName" fehlt`);
     if (!isStr(p['greeting'])) errors.push(`${label}: "greeting" fehlt`);
     if (!isNum(p['x']) || !isNum(p['y'])) errors.push(`${label}: x und y müssen endliche Zahlen sein`);
+    // Das Angebot ist optional (reine Charakter-Anbieter, G9); ist es vorhanden, gelten die bisherigen Regeln unverändert.
     const offer = p['offer'];
-    if (!isRec(offer) || !isStr(offer['id']) || !isStr(offer['title']) || !isStr(offer['description'])) {
-      errors.push(`${label}: "offer" braucht id, title und description`);
-    } else if (offer['preview'] !== true) {
-      errors.push(`${label}: "offer.preview" muss true sein (echte Missionsangebote gehören zu GAME-04)`);
+    if (offer !== undefined) {
+      if (!isRec(offer) || !isStr(offer['id']) || !isStr(offer['title']) || !isStr(offer['description'])) {
+        errors.push(`${label}: "offer" braucht id, title und description`);
+      } else if (offer['preview'] !== true) {
+        errors.push(`${label}: "offer.preview" muss true sein (echte Missionsangebote gehören zu GAME-04)`);
+      }
     }
+    if (p['concealed'] !== undefined && typeof p['concealed'] !== 'boolean') errors.push(`${label}: "concealed" muss true/false sein`);
   });
   return errors;
 }
@@ -127,6 +146,7 @@ export function buildWorldMap(raw: unknown): WorldMap {
   for (const p of data.providers) {
     if (providerIds.has(p.id)) errors.push(`doppelte Anbieter-ID ${p.id}`);
     providerIds.add(p.id);
+    if (!p.offer) continue;
     if (offerIds.has(p.offer.id)) errors.push(`doppelte Angebots-ID ${p.offer.id}`);
     offerIds.add(p.offer.id);
   }

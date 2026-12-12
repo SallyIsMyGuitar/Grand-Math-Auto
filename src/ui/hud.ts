@@ -18,6 +18,8 @@ export class Hud {
   private readonly resumeButton: HTMLButtonElement;
   private readonly menuButton: HTMLButtonElement;
   private lastActionsKey = '';
+  /** Beschriftungselemente der Aktionstasten (einmal angelegt, danach nur umbeschriftet). */
+  private readonly actionParts = new Map<string, { keyEl: HTMLElement; labelEl: HTMLElement }>();
   /** Pause = ein modales Overlay (Menü oder Anbieterdialog) ist offen. Ein gemeinsamer Mechanismus für beide. */
   private paused = false;
   private activeOverlay: HTMLElement | null = null;
@@ -52,6 +54,7 @@ export class Hud {
         </div>
       </div>
       <div class="hud-bottom-right">
+        <button type="button" class="action-button" data-testid="action3" data-slot="action3" tabindex="-1" hidden></button>
         <button type="button" class="action-button" data-testid="action2" data-slot="action2" tabindex="-1" hidden></button>
         <button type="button" class="action-button" data-testid="action1" data-slot="action1" tabindex="-1" hidden></button>
       </div>
@@ -74,7 +77,7 @@ export class Hud {
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
           <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen und Weltwechsel sind noch nicht verfügbar. Mathematikmissionen gibt es bei der Lehrkraft und am Auftragsterminal.</p>
-          <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, Bremsen, Aussteigen · Esc: Menü</p>
+          <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
         </div>
       </div>`;
@@ -97,9 +100,11 @@ export class Hud {
     this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input);
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
     const b2 = q<HTMLButtonElement>('[data-slot="action2"]');
+    const b3 = q<HTMLButtonElement>('[data-slot="action3"]');
     this.buttons = {
       action1: { el: b1, ctl: new ActionButton(b1, 'action1', input) },
       action2: { el: b2, ctl: new ActionButton(b2, 'action2', input) },
+      action3: { el: b3, ctl: new ActionButton(b3, 'action3', input) },
     };
     this.menu = q('[data-testid="menu"]');
     this.menuButton = q<HTMLButtonElement>('.menu-button');
@@ -180,10 +185,13 @@ export class Hud {
     };
     set('dialog-title', provider.displayName);
     set('dialog-greeting', provider.greeting);
-    // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall.
+    // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall. Ohne beides
+    // (reiner Charakter-Anbieter, G9) entfällt der Angebotsblock vollständig: keine provisorische Mission sichtbar.
     const definition = this.missions.getOffer(provider.id);
-    set('dialog-offer-title', definition?.title ?? provider.offer.title);
-    set('dialog-offer-text', definition?.description ?? provider.offer.description);
+    const offerText = definition ?? provider.offer ?? null;
+    this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = offerText === null;
+    set('dialog-offer-title', offerText?.title ?? '');
+    set('dialog-offer-text', offerText?.description ?? '');
     set('dialog-offer-count', definition ? `${definition.taskCount} Aufgaben` : '');
     const busy = definition !== null && this.missions.state.status !== 'idle';
     set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');
@@ -334,7 +342,7 @@ export class Hud {
     const key = actions.map((a) => `${a.slot}:${a.label}:${a.enabled}`).join('|');
     if (key === this.lastActionsKey) return;
     this.lastActionsKey = key;
-    for (const slot of ['action1', 'action2'] as const) {
+    for (const slot of ['action1', 'action2', 'action3'] as const) {
       const { el } = this.buttons[slot];
       const action = actions.find((a) => a.slot === slot);
       if (!action) {
@@ -342,14 +350,20 @@ export class Hud {
         continue;
       }
       el.hidden = false;
-      el.textContent = '';
-      const keyEl = document.createElement('span');
-      keyEl.className = 'action-key';
-      keyEl.textContent = action.key;
-      const labelEl = document.createElement('span');
-      labelEl.className = 'action-label';
-      labelEl.textContent = action.label;
-      el.append(keyEl, labelEl);
+      // Die Teilelemente bleiben bestehen und werden nur umbeschriftet: Wird der Inhalt einer Taste während einer Berührung neu
+      // aufgebaut, geht das touchend an ein abgelöstes Element und erreicht keinen Listener mehr (der Zoom-Schutz sähe den Tipp nicht).
+      let parts = this.actionParts.get(slot);
+      if (!parts) {
+        const keyEl = document.createElement('span');
+        keyEl.className = 'action-key';
+        const labelEl = document.createElement('span');
+        labelEl.className = 'action-label';
+        el.append(keyEl, labelEl);
+        parts = { keyEl, labelEl };
+        this.actionParts.set(slot, parts);
+      }
+      parts.keyEl.textContent = action.key;
+      parts.labelEl.textContent = action.label;
       el.setAttribute('aria-disabled', String(!action.enabled));
       el.classList.toggle('disabled', !action.enabled);
     }

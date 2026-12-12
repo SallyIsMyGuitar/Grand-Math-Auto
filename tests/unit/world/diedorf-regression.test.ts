@@ -53,10 +53,12 @@ describe('Diedorf-Testfixture (Regression Paket 1)', () => {
         axisX: ax,
         axisY: ay,
         steer,
-        action1Pressed: i % 211 === 5 || (core.mode === 'onFoot' && Math.hypot(v.x - core.player.x, v.y - core.player.y) < 44 && i % 7 === 0) || (core.mode === 'driving' && i % 400 === 399),
+        action1Pressed: i % 211 === 5 || (core.mode === 'onFoot' && Math.hypot(v.x - core.player.x, v.y - core.player.y) < 44 && i % 7 === 0),
         action1Held: brake,
         action2Held: gas,
+        action3Pressed: core.mode === 'driving' && i % 400 === 399,
         throttleReleaseCount: Math.floor(i / 100),
+        brakeReleaseCount: Math.floor(i / 100),
       };
       core.step(1 / 60, frame);
       core.takeInteraction();

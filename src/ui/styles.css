@@ -25,7 +25,9 @@ body {
   overflow: hidden;
   background: #2b2f33;
   overscroll-behavior: none;
-  touch-action: none;
+  /* Kein touch-action hier (ZH-R23): Die Zoom-Sperre gilt nur für Spielwelt (#game) und Spielsteuerung (HUD-Tasten, Joystick);
+     Lesekontexte (Menü, Dialog, Aufgabenoverlay) lassen Pinch zu. touch-action wird über alle Vorfahren geschnitten, ein
+     `none` auf html/body würde jeden Pinch in der ganzen Seite sperren. */
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--ui-fg);
 }
@@ -38,6 +40,7 @@ body {
 #game {
   position: absolute;
   inset: 0;
+  touch-action: none; /* Spielwelt: kein Zoom, kein Scrollen */
 }
 
 #game canvas {
@@ -63,6 +66,14 @@ body {
 #hud button,
 .joystick-base {
   pointer-events: auto;
+}
+
+/* Zoom-Sperre nur für die Spielsteuerung (ZH-R26): Menüknopf, Fahrzeug-/Aktionstasten und Joystick. Schaltflächen in Menü,
+   Charakterdialog und Aufgabenoverlay liegen ebenfalls in #hud, behalten aber die touch-action ihres Lesekontexts
+   (Pinch und Scrollen ab einer Schaltfläche bleiben möglich). */
+.menu-button,
+.action-button,
+.joystick-base {
   touch-action: none;
 }
 
@@ -199,7 +210,8 @@ body {
   /* Geringe Bildschirmhöhe: nur der Dialog scrollt, nie die Spielwelt. */
   overflow-y: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  /* Lesekontext (Menü, Charakterdialog): Scrollen, Tippen und Pinch-Zoom; kein Doppeltipp-Zoom (ZH-R23). */
+  touch-action: manipulation;
   padding: calc(var(--safe-top) + var(--gap)) calc(var(--safe-right) + var(--gap)) calc(var(--safe-bottom) + var(--gap)) calc(var(--safe-left) + var(--gap));
 }
 
@@ -294,4 +306,28 @@ body {
 button:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;
+}
+
+/*
+ * Geringe Höhe (Querformat von Handy bis kleinem Tablet): Rechts oben stehen Minimap und Menü nebeneinander (Menü links der
+ * Minimap), rechts unten die drei Aktionstasten E, P, L. So reicht die Spalte der Aktionstasten (3 × 44 px + Lücken + Abstand
+ * unten) nie bis in Minimap oder Menü (ZH-R19: bei 568 × 320 lag „Menü“ unter E und löste beim Tippen das Aussteigen aus).
+ */
+@media (max-height: 520px) {
+  .hud-top-right {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
+  .hud-bottom-right {
+    bottom: calc(var(--safe-bottom) + 12px);
+    gap: 6px;
+  }
+  .action-button {
+    min-height: 44px;
+  }
+  /* Schmaler, damit der Abstand zur Weltbezeichnung links oben auch bei 568 px Breite bleibt. */
+  .menu-button {
+    min-width: 72px;
+    padding: 0 12px;
+  }
 }

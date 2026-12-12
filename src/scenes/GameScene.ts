@@ -6,6 +6,8 @@ import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
+import { getTeacher } from '../characters';
+import { TeacherFigure } from './teacherFigure';
 import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 
 export class GameScene extends Phaser.Scene {
@@ -16,6 +18,8 @@ export class GameScene extends Phaser.Scene {
   /** Chunk-Renderer (nur Karten mit Darstellungsmodell, d. h. WorldSpec v2); sonst Legacy-Darstellung. */
   private chunks: ChunkRenderer | null = null;
   private paused = false;
+  /** Lehrkraftfiguren der Welt (ZH-22); Pose nur aus den Simulationsschritten. */
+  private teacherFigures: TeacherFigure[] = [];
   private loop!: FixedStepLoop;
   private cleanups: (() => void)[] = [];
   private tornDown = true;
@@ -32,6 +36,11 @@ export class GameScene extends Phaser.Scene {
 
   get gameCore(): GameCore {
     return this.core;
+  }
+
+  /** Lehrkraftfiguren (nur lesend; Testschnittstelle): Kennung, Pose, Tiefe und Position. */
+  get figureStates(): { id: string; pose: number; depth: number; x: number; y: number }[] {
+    return this.teacherFigures.map((f) => ({ id: f.id, pose: f.poseIndex, depth: f.gfx.depth, x: f.gfx.x, y: f.gfx.y }));
   }
 
   get hudRef(): Hud {
@@ -63,7 +72,13 @@ export class GameScene extends Phaser.Scene {
       world.setDepth(0);
     }
 
-    for (const p of this.core.providers) createProviderGraphic(this, p);
+    // Lehrkräfte aus dem Charakterkatalog: individuelle Vektorfiguren (ZH-22); alle übrigen Anbieter (Diedorf-Fixture) unverändert.
+    this.teacherFigures = [];
+    for (const p of this.core.providers) {
+      const teacher = p.kind === 'teacher' ? getTeacher(p.id) : undefined;
+      if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
+      else createProviderGraphic(this, p);
+    }
     for (const v of this.core.vehicles) this.vehicleGfx.set(v.id, createVehicleGraphic(this));
     this.playerGfx = createPlayerGraphic(this);
 
@@ -138,6 +153,7 @@ export class GameScene extends Phaser.Scene {
     const interaction = this.core.takeInteraction();
     if (interaction) this.hud.openDialog(interaction);
     this.syncGraphics();
+    for (const f of this.teacherFigures) f.update(this.simSteps);
     this.chunks?.update(this.chunkView());
     this.hud.update();
   }

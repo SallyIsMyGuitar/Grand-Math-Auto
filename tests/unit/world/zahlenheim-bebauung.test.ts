@@ -289,7 +289,9 @@ describe('Zahlenheim: Erreichbarkeit aller Orte, Ausstattung und Darstellung', (
     const model = map.renderModel;
     expect(model).toBeDefined();
     const markers = model?.items.filter((i) => i.layer === 'marker') ?? [];
-    expect(markers.length).toBeGreaterThanOrEqual(places.length * 2);
+    // ZH-22: Lehrkraftorte sind keine gebackenen Markierungen mehr (dynamische Figuren, F3); alle anderen Orte behalten sie (3 Elemente je Ort).
+    const nonTeacher = places.filter((p) => p.kind !== 'lehrkraft');
+    expect(markers.length).toBe(nonTeacher.length * 3);
     const labels = model?.items.filter((i) => i.kind === 'label') ?? [];
     expect(labels.length).toBeGreaterThanOrEqual(15);
     const layers = new Set(model?.items.map((i) => i.layer));

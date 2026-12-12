@@ -269,7 +269,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
 });
 
 test.describe('Fahrzeug und konkurrierende Angebote', () => {
-  test('im Fahrzeug neben der Lehrkraft: keine Anbieteraktion; L steigt nur aus', async ({ page, keys }) => {
+  test('im Fahrzeug neben der Lehrkraft: keine Anbieteraktion; E steigt nur aus', async ({ page, keys }) => {
     await openGame(page);
     const s0 = await snap(page);
     const t = provider(s0, 'teacher');
@@ -280,10 +280,14 @@ test.describe('Fahrzeug und konkurrierende Angebote', () => {
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await teleportVehicle(page, car.id, t.x + 10, t.y + 6, 0, 0);
     await simWait(page, 0.3);
-    await expectAction(page, 'Aussteigen');
+    await expect(page.getByTestId('action3')).toContainText('Aussteigen');
     await expect(page.getByTestId('action1')).not.toContainText('Sprechen');
     expect((await snap(page)).dialogProviderId).toBeNull();
-    await keys.tap('KeyL'); // steigt aus, öffnet keinen Dialog
+    await keys.tap('KeyL'); // L im Fahrzeug: öffnet keinen Dialog und steigt nicht aus
+    await simWait(page, 0.3);
+    expect((await snap(page)).mode).toBe('driving');
+    expect((await snap(page)).dialogProviderId).toBeNull();
+    await keys.tap('KeyE'); // E steigt aus, öffnet keinen Dialog
     await expect.poll(async () => (await snap(page)).mode).toBe('onFoot');
     await simWait(page, 0.3);
     expect((await snap(page)).dialogProviderId).toBeNull();

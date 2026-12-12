@@ -3,7 +3,7 @@ import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { circleOverlapsAny, segmentClear } from '../world/collision';
 import type { Provider, ProviderKind, Vec2 } from '../world/types';
-import type { WorldMap } from '../world/worldMap';
+import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
 
 export type PlayMode = 'onFoot' | 'driving';
 
@@ -13,24 +13,35 @@ export interface InputFrame {
   axisY: number;
   /** Lenkung im Fahrzeug (-1 links … +1 rechts), nur horizontale Anteile. */
   steer: number;
-  /** Untere Aktionstaste (L): wurde seit dem letzten Schritt gedrückt (Flanke): Einsteigen/Aussteigen. */
+  /** Taste L: wurde seit dem letzten Schritt gedrückt (Flanke). Nur zu Fuß wirksam (Einsteigen, Anbieterinteraktion). */
   action1Pressed: boolean;
-  /** Untere Aktionstaste (L) wird gehalten: Bremsen im Fahrzeug. */
+  /** Taste L wird gehalten: im Fahrzeug Bremsen, nach Stillstand bei weiterem Halten Rückwärtsfahren (EXT-01). */
   action1Held: boolean;
-  /** Obere Aktionstaste (P) wird gehalten: Beschleunigen im Fahrzeug. */
+  /** Taste P wird gehalten: Beschleunigen im Fahrzeug. */
   action2Held: boolean;
+  /** Taste E: wurde seit dem letzten Schritt gedrückt (Flanke). Nur im Fahrzeug und nur im Stillstand wirksam: Aussteigen. */
+  action3Pressed: boolean;
   /** Zahl der vollständigen P-Freigaben über alle Eingabequellen. */
   throttleReleaseCount: number;
+  /** Zahl der vollständigen L-Freigaben über alle Eingabequellen. */
+  brakeReleaseCount: number;
 }
 
 export const NO_INPUT: InputFrame = {
-  axisX: 0, axisY: 0, steer: 0, action1Pressed: false, action1Held: false, action2Held: false, throttleReleaseCount: 0,
+  axisX: 0, axisY: 0, steer: 0, action1Pressed: false, action1Held: false, action2Held: false, action3Pressed: false,
+  throttleReleaseCount: 0, brakeReleaseCount: 0,
 };
 
+/**
+ * EXT-01: Dauer (Sekunden), die L nach dem Stillstand weiter gehalten werden muss, bevor das Fahrzeug rückwärts fährt.
+ * Verhindert, dass ein Bremsen bis zum Stillstand ohne Pause in die Rückwärtsfahrt übergeht.
+ */
+export const REVERSE_HOLD_SECONDS = 0.3;
+
 export interface ContextAction {
-  slot: 'action1' | 'action2';
+  slot: 'action1' | 'action2' | 'action3';
   /** Tastaturkürzel, für die Anzeige. */
-  key: 'L' | 'P';
+  key: 'L' | 'P' | 'E';
   label: string;
   enabled: boolean;
 }
@@ -81,6 +92,19 @@ export class GameCore {
    * vollständig losgelassen wurde; Autorepeat erzeugt kein Loslassen und hebt sie daher nicht auf (R04).
    */
   private throttleLockedAt: number | null = null;
+  /**
+   * Bremse/Rückwärts gesperrt: L war beim Einsteigen bereits aktiv (das Einsteigen geschieht mit L). Die Sperre endet erst,
+   * wenn L (alle Quellen) einmal vollständig losgelassen wurde (EXT-01, analog zu P).
+   */
+  private brakeLockedAt: number | null = null;
+  /** Sekunden, die L bei Stillstand oder Rückwärtsrollen ununterbrochen gehalten wird (ohne P); steuert den Rückwärtsgang. */
+  private reverseHold = 0;
+  /**
+   * Freigabezähler von L beim letzten Fahrschritt (ZH-R18). Ändert er sich, wurde L (alle Quellen) seitdem vollständig
+   * losgelassen, auch wenn es vor dem nächsten Schritt schon wieder gedrückt ist (Pause, Reset, schnelles Neudrücken):
+   * Die Haltezeit beginnt dann neu.
+   */
+  private lastBrakeReleaseCount = 0;
   /** Ausgelöste, vom HUD noch nicht übernommene Interaktion. Solange sie ansteht, läuft die Simulation nicht weiter. */
   private pendingInteraction: InteractionRequest | null = null;
 
@@ -98,6 +122,7 @@ export class GameCore {
   step(dt: number, input: InputFrame): void {
     // Eine ausgelöste Interaktion hält die Welt an, bis das HUD sie übernommen hat (auch innerhalb desselben Bildes).
     if (this.pendingInteraction) return;
+    const wasDriving = this.mode === 'driving';
     if (input.action1Pressed) {
       if (this.mode === 'onFoot') {
         const target = this.getInteractionTarget();
@@ -105,28 +130,55 @@ export class GameCore {
           this.beginInteraction(target.provider);
           return;
         }
-        // Ein beim Einsteigen bereits gehaltenes P ist kein bewusstes Gas (R04).
+        // Ein beim Einsteigen bereits gehaltenes P ist kein bewusstes Gas (R04), ein gehaltenes L keine bewusste Bremse/Rückwärts (EXT-01).
         if (target?.kind === 'vehicle' && this.tryEnter()) {
           this.throttleLockedAt = input.action2Held ? input.throttleReleaseCount : null;
+          this.brakeLockedAt = input.action1Held ? input.brakeReleaseCount : null;
+          this.reverseHold = 0;
+          this.lastBrakeReleaseCount = input.brakeReleaseCount;
         }
-      } else this.tryExit();
+      }
+      // Im Fahrzeug hat L keine Flankenwirkung mehr (EXT-01): Aussteigen liegt allein auf E.
     }
+    // E gilt nur, wenn das Fahrzeug schon zu Beginn dieses Schritts gefahren wurde (kein Aussteigen im Einsteigeschritt),
+    // und nur im Stillstand mit freiem Ausstieg (tryExit prüft beides). Die Flanke wird nie vorgehalten.
+    if (wasDriving && input.action3Pressed) this.tryExit();
 
     const vehicle = this.activeVehicle;
     if (this.mode === 'driving' && vehicle) {
       if (!input.action2Held || this.throttleLockedAt !== input.throttleReleaseCount) this.throttleLockedAt = null;
-      const driveInput: VehicleInput = {
-        throttle: input.action2Held && this.throttleLockedAt === null ? 1 : 0,
-        steer: input.steer,
-        handbrake: input.action1Held, // Bremse hat Vorrang vor Gas (stepVehicle)
-      };
-      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, this.map.vehicleColliders, CAR);
+      if (!input.action1Held || this.brakeLockedAt !== input.brakeReleaseCount) this.brakeLockedAt = null;
+      const driveInput = this.driveInput(vehicle, input, dt);
+      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, vehicleHardColliders(this.map), CAR, vehicleSoftColliders(this.map));
       this.player.x = vehicle.x;
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;
     } else {
       this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.map.playerColliders);
     }
+  }
+
+  /**
+   * EXT-01: Fahrzeugeingabe aus den Aktionstasten. Es gibt nur die vorhandene Fahrzeugphysik (`stepVehicle`), keine neue Mechanik:
+   * - L gehalten (nicht gesperrt): Bremse hat Vorrang vor jedem Vorwärtsgas. Fährt das Fahrzeug vorwärts, bremst die Handbremse
+   *   (wie bisher). Bei Stillstand oder Rückwärtsrollen und weiterem Halten von L (ohne P) fährt es nach `REVERSE_HOLD_SECONDS`
+   *   rückwärts (`throttle = -1`; die Geschwindigkeit begrenzt `maxReverse`). Ein gleichzeitig gehaltenes P verhindert die
+   *   Rückwärtsfahrt (widersprüchliche Eingabe: nur bremsen).
+   * - Sonst P gehalten (nicht gesperrt): Vorwärtsgas.
+   */
+  private driveInput(v: VehicleState, input: InputFrame, dt: number): VehicleInput {
+    const brake = input.action1Held && this.brakeLockedAt === null;
+    if (input.brakeReleaseCount !== this.lastBrakeReleaseCount) {
+      // L wurde zwischenzeitlich vollständig losgelassen: die volle Haltezeit beginnt mit diesem Schritt neu (ZH-R18).
+      this.lastBrakeReleaseCount = input.brakeReleaseCount;
+      this.reverseHold = 0;
+    } else if (!brake || v.speed > 0 || input.action2Held) this.reverseHold = 0;
+    else this.reverseHold += dt;
+    if (brake) {
+      const reversing = this.reverseHold >= REVERSE_HOLD_SECONDS;
+      return { throttle: reversing ? -1 : 0, steer: input.steer, handbrake: !reversing };
+    }
+    return { throttle: input.action2Held && this.throttleLockedAt === null ? 1 : 0, steer: input.steer, handbrake: false };
   }
 
   /**
@@ -266,6 +318,15 @@ export class GameCore {
     return candidates[0]?.target ?? null;
   }
 
+  /**
+   * Ist der Anbieter für Übersichtsflächen (Minimap) aufgedeckt? Reiner Lesezustand: Anbieter ohne `concealed` sind
+   * immer aufgedeckt (Diedorf); verborgene Lehrkräfte erst nach dem ersten Gespräch (`discoveredTeacherIds`).
+   * Beeinflusst weder Ansprechbarkeit noch Interaktionsziel (siehe `getInteractionTarget`).
+   */
+  isRevealed(provider: Provider): boolean {
+    return !provider.concealed || this.discoveredTeacherIds.has(provider.id);
+  }
+
   /** Abstand zur Spielfigur, auf 1/1000 px gerundet (Gleichstand ohne Gleitkomma-Zufall). */
   private distanceKey(x: number, y: number): number {
     return Math.round(Math.hypot(x - this.player.x, y - this.player.y) * 1000);
@@ -292,11 +353,11 @@ export class GameCore {
   /** Kontextabhängige Aktionstasten für das HUD (höchstens zwei). */
   getContextActions(): ContextAction[] {
     if (this.mode === 'driving') {
+      const v = this.activeVehicle;
       return [
+        { slot: 'action3', key: 'E', label: 'Aussteigen', enabled: this.canExit() },
         { slot: 'action2', key: 'P', label: 'Beschleunigen', enabled: true },
-        this.isStopped()
-          ? { slot: 'action1', key: 'L', label: 'Aussteigen', enabled: this.canExit() }
-          : { slot: 'action1', key: 'L', label: 'Bremsen', enabled: true },
+        { slot: 'action1', key: 'L', label: v && v.speed > 0 ? 'Bremsen' : 'Rückwärts', enabled: true },
       ];
     }
     const target = this.getInteractionTarget();

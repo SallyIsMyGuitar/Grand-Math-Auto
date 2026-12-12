@@ -22,7 +22,7 @@ Status: **Neuausrichtung 08.12.2026:** Bisherige zukünftige Aufgaben sind pausi
 | WORLD-03 | Gersthofen | WORLD-02 | Geprüfte Abdeckung 8 I/II/III — **pausiert (D25, 08.12.2026)** |
 | WORLD-04 | Augsburg | WORLD-03 | Geprüfte Abdeckung 9 I/II/III und Wahrzeichen — **pausiert (D25, 08.12.2026)** |
 | REL-01 | Gesamtprüfung und Veröffentlichung | WORLD-04, ART-02 | Alle Releasegates erfüllt — **pausiert (D25, 08.12.2026)** |
-| EXT-01 | Rückwärtsfahren | GAME-02 | **Offener technischer Erweiterungspunkt** für eine spätere Entwicklungsaufgabe; kein Abnahmeblocker von Phase 1, **nicht Teil von P2.1**; Fahrzeugsteuerung bleibt unverändert (siehe DECISIONS.md O11) — **pausiert (D25, 08.12.2026)** |
+| EXT-01 | Rückwärtsfahren | GAME-02 | **Vom Game Director am 12.12.2026 beschlossen und auf dem Branch `feature/zahlenheim-characters` (Draft-PR #36) umgesetzt** (DECISIONS.md ZD-30): im Fahrzeug P Beschleunigen, L Bremsen und nach Stillstand weiter gehalten Rückwärtsfahren, E Aussteigen (nur bei Stillstand und freiem Ausstieg). Nicht gemergt, nicht deployed, nicht unabhängig geprüft; physischer iPad-Test ausstehend. *(Bis dahin: offener technischer Erweiterungspunkt, kein Abnahmeblocker von Phase 1, nicht Teil von P2.1, siehe DECISIONS.md O11, D25.)* |
 
 **Neuausrichtung (08.12.2026, D25):** Die mit „pausiert“ gekennzeichneten Aufgaben beruhen auf dem früheren Konzept (reale Städte Diedorf, Friedberg, Gersthofen, Augsburg; Terminals; Profilfilter; automatische Browserspeicherung) und werden erst nach einem gesonderten Auftrag neu bewertet. Abgeschlossene Aufgaben und historische Nachweise unten bleiben unverändert. Neue Implementierungsaufgaben werden erst mit der neuen Roadmap angelegt. Unberührt bleiben SET-01, SET-02, EDU-03, EDU-04 (als historischer Stand), TECH-01 (Geräteprofil, offen) sowie GAME-01 bis GAME-03.
 
@@ -616,3 +616,50 @@ Quelle: Korrekturliste des Game Directors; der Volltext des Reviews lag nicht vo
 **Abnahmekriterien Kartenzugang (angepasst nach F1-neu):** (1) Der öffentliche Build wertet keinen URL-Parameter zur Kartenauswahl aus (Produktions-Build-Tests). (2) Paket 1: Standardwelt bleibt Diedorf; es wird keine unvollständige Zahlenheim-Karte öffentlich ausgeliefert. (3) Paket 2: Der Produktions-Build lädt ohne Parameter Zahlenheim – erst nach Freigabe des Kartenprototyps (`DEFAULT_MAP_KEY` und die Standardwelt-Tests `map-registry.test.ts`, `prod.spec.ts`, `app.spec.ts` werden dann gemeinsam umgestellt). (4) Diedorf bleibt als interne Testfixture (Regressionstests, SHA-256 der Karten-JSON) erhalten, aber nicht öffentlich erreichbar.
 
 Offen für Paket 2 (nicht Teil von Paket 1): **Umstellung der öffentlichen Standardwelt auf Zahlenheim (`DEFAULT_MAP_KEY`) nach Freigabe des Kartenprototyps, Diedorf danach nur noch als Testfixture (F1-neu)**; Übergabe der Runden A bis C; Straßen-, Gelände- und Quartierdaten; Wendeflächen und Poller-Geometrie für Zahlenheim; endgültige Entscheidung zu Poller-Spielraum und Wendeflächengröße; Weltenauswahl (K-A); Rendering-/Pixel-Art-Entscheidung; physischer iPad-Test.
+
+
+## Lehrkraft-Integration Zahlenheim (11.12.2026, ZH-19 bis ZH-24)
+Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Entscheidungen G1–G11: `INTEGRATION_LEHRKRAEFTE.md`, `DECISIONS.md` „Lehrkraft-Integration Zahlenheim“. Die IDs ZH-19 bis ZH-24 vergibt dieses Konzept (vorher nicht definiert). Kein Merge, kein Deployment; Zwischenstände nicht deploybar. **Nicht freigegeben:** kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
+
+| ID | Aufgabe | Modell (G11) | Status |
+|---|---|---|---|
+| ZH-19 | Technisches Integrationskonzept (Befunde, Schnittstellen, Aufgabenplan, Abnahmekriterien, Entscheidungsvorlage) | Sonnet 5.5 | abgeschlossen, vom Game Director mit G1–G11 freigegeben |
+| ZH-20 | Charakterkatalog (acht Lehrkräfte), Provider-Ableitung aus `places`, Validierung; Provider ohne Angebot (G9) | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Entwurfstexte nicht freigegeben |
+| ZH-21 | Sichtbarkeit und Interaktion: `GameCore.isRevealed`, Minimap-Filter, Testschnittstelle | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); nicht unabhängig geprüft |
+| ZH-22 | Darstellung: Lehrkraftfiguren (vorläufige Vektorgrafik, Idle-Animation), Entfernen der gebackenen Lehrkraftmarker | DeepSeek V4.1 Flash (G11); auf Auftrag des Game Directors in dieser Sitzung von Claude Sonnet 5.5 umgesetzt | **implementiert, getestet** (TESTING.md); gestalterische Abnahme der Figuren (Übersicht `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png`) und unabhängiges Review ausstehend |
+| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Draft-PR #36; Review ZH-24 CHANGES REQUESTED, Nachbesserung ZH-R13 bis ZH-R17 umgesetzt, gezieltes Nachreview ausstehend |
+| ZH-24 | Unabhängiges Review (Codex) | GPT-6.2 Sol / Codex | Gesamtreview von PR #36 (HEAD `8c902ba`): CHANGES REQUESTED (ZH-R13 bis ZH-R17); gezieltes Nachreview der Nachbesserung ausstehend |
+
+### Nachbesserung nach ZH-24 (12.12.2026)
+| ID | Priorität | Befund | Status |
+|---|---|---|---|
+| ZH-R13 | P1 | Weiche Auflösung konnte das Fahrzeug in einen harten Collider drücken (Engstelle Frau Kubik) | umgesetzt (`settleAfterSoft`, Endposenprüfung, Rückfall auf gültige Pose); Regressionstests, die am HEAD `8c902ba` fehlschlagen |
+| ZH-R14 | P2 | Abnahmetests liefen ohne die acht Sperren; Korridorwände in unwirksamer Menge | umgesetzt (Registerkarte, wirksame Mengen, Wächter, neun Wendeflächen, 14 Ausfahrten, Straßenüberlappung) |
+| ZH-R15 | P2 | Freifahren nach Sperrenkontakt mit realen Spielinputs | Befund am Stand `9252bb6`: 16 von 203 Sperrenkontakten blieben blockiert (13 in Engstellen, 3 bei Eckanfahrt; ZD-28). **Behoben durch den Beschluss des Game Directors (EXT-01, ZD-30):** Rückwärtsgang mit L, Aussteigen mit E; alle 16 und alle 203 Kontakte der unveränderten Messreihe mit 223 Anfahrten sind mit realen Spielinputs lösbar; Nachreview (ZH-24.1) ausstehend |
+| ZH-R16 | P3 | Listenlücken im Charakterkatalog nicht gemeldet | umgesetzt (Indexvalidierung) |
+| ZH-R17 | P3 | Snapshot-Schlüssel, Collider-Zahlen, Implementierungsstatus, Testaussagen | umgesetzt (aus Code und Dokumentation abgeleitet, Annahmen ZD-29) |
+
+### Nachbesserung nach ZH-24.1 (12.12.2026, Review zu HEAD `d09c60f`: CHANGES REQUESTED)
+| ID | Priorität | Befund | Status |
+|---|---|---|---|
+| ZH-R18 | P2 | Rückwärtstimer wurde bei Freigabe zwischen zwei Schritten nicht zurückgesetzt | umgesetzt (ZD-33); Tests scheitern am Stand `d09c60f` |
+| ZH-R19 | P2 | HUD: Tipp auf „Menü“ (568 × 320) löste E (Aussteigen) aus | umgesetzt (ZD-34); E2E über neun Querformatgrößen |
+| ZH-R20 | P3 | Doppeltipperkennung nicht räumlich, nicht fingerbezogen | umgesetzt (ZD-35), zusätzlich HUD-Beschriftung ohne Ersetzen der Teilelemente |
+| ZH-R21 | P3 | Viewport-Rückstellung verlor Direktiven, unbegrenzt, globale Gestenunterdrückung | umgesetzt (ZD-36); Wirkung nur auf dem iPad prüfbar |
+| ZH-R22 | P3 | Dokumentationsbefunde | umgesetzt (ZD-37) |
+Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.2 (Codex) sprach CHANGES REQUESTED aus (siehe unten) und der physische iPad-Test stehen aus.
+
+### Nachbesserung nach ZH-24.2 (12.12.2026, Review zu HEAD `7e8194f`: CHANGES REQUESTED)
+| ID | Priorität | Befund | Status |
+|---|---|---|---|
+| ZH-R23 | P2 | Pinch in Lesekontexten durch `touch-action: none` auf `html`/`body`, Viewport-Meta und `pan-y` gesperrt | umgesetzt (ZD-38); echte Zweifingergesten mit Positiv- und Negativkontrollen; Wirkung auf iPadOS nur physisch prüfbar |
+| ZH-R24 | P3 | Doppeltipp: Abstand Start→Ende ohne `touchmove` blieb unberücksichtigt; CDP-Test prüfte leere Ereignisliste als bestanden | umgesetzt (ZD-39) |
+| ZH-R25 | P3 | Widerspruch zur lokalen WebKit-Ausführung; CI-Nachweis des Heads | umgesetzt (ZD-40); CI-Nachweis in der PR-Beschreibung |
+Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.3 (Codex) sprach CHANGES REQUESTED aus (siehe unten).
+
+### Nachbesserung nach ZH-24.3 (12.12.2026, Review zu HEAD `8220379`: CHANGES REQUESTED)
+| ID | Priorität | Befund | Status |
+|---|---|---|---|
+| ZH-R26 | P2 | `#hud button { touch-action: none }` sperrte Pinch und Scrollen ab Schaltflächen der Lesekontexte | umgesetzt (ZD-41); echte CDP-Gesten mit Positiv- und Negativkontrollen; Wirkung auf iPadOS nur physisch prüfbar |
+| ZH-R27 | P3 | iPad-Checkliste, historische WebKit-Angaben in der PR-Beschreibung, Overlay-Test nach dem Schließen | umgesetzt (ZD-42) |
+Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.4 (gezieltes Nachreview, Codex) und der physische iPad-Test stehen aus.

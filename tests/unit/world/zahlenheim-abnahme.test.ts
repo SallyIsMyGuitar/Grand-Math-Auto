@@ -11,13 +11,17 @@ import { followPath } from '../../../src/world/analysis/replay';
 import { planEscape } from '../../../src/world/analysis/vehicleGraph';
 import { circleOverlapsAny } from '../../../src/world/collision';
 import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
-import { compileWorldSpec } from '../../../src/world/spec/compile';
 import { deriveBarrier, roadRect } from '../../../src/world/spec/derive';
 import { ROAD_CLASS_DRIVABLE } from '../../../src/world/spec/types';
 import type { Rect } from '../../../src/world/types';
+import { vehicleHardColliders, vehicleSoftColliders } from '../../../src/world/worldMap';
+import { assertRegistryActive, loadRegistryZahlenheim } from './zahlenheimKarten';
 
 const spec = buildZahlenheimSpec();
-const map = compileWorldSpec(spec);
+// ZH-R14: Registerkarte mit acht aktiven Lehrkraftsperren (wie im Spiel), nicht die Karte ohne Charakterkatalog.
+const map = loadRegistryZahlenheim();
+assertRegistryActive(map);
+const vehicleStep = (v: Parameters<typeof stepVehicle>[0]): boolean => stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, vehicleHardColliders(map), CAR, vehicleSoftColliders(map));
 const DT = 1 / 60;
 
 /** Läuft mit voller Geschwindigkeit in Richtung (dx, dy) von (x, y) aus; liefert die zurückgelegte Strecke entlang der Richtung. */
@@ -52,7 +56,7 @@ function driveMinDist(x: number, y: number, heading: number, target: Rect, secon
   let minGap = Infinity;
   let maxSpeed = 0;
   for (let i = 0; i < Math.round(seconds / DT); i++) {
-    stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, map.vehicleColliders, CAR);
+    vehicleStep(v);
     maxSpeed = Math.max(maxSpeed, v.speed);
     for (const o of offsets) minGap = Math.min(minGap, distToRect(v.x + Math.cos(v.heading) * o, v.y + Math.sin(v.heading) * o, target) - radius);
   }
@@ -134,7 +138,7 @@ describe('Freibadbecken (ZH-R03)', () => {
 
   it('Fahrzeug kommt nicht ins Becken (Fahrzeugkanal)', () => {
     const v = createVehicle('b', pool.x - 20, cy, 0);
-    for (let i = 0; i < 180; i++) stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, map.vehicleColliders, CAR);
+    for (let i = 0; i < 180; i++) vehicleStep(v);
     expect(v.x).toBeLessThan(pool.x);
   });
 
@@ -208,7 +212,7 @@ describe('Orte, Fahrzeugspawns, Tore (Abnahmenachweise)', () => {
         const v = createVehicle('t', startX - axis.dx * sign * 60, startY - axis.dy * sign * 60, heading);
         let reached = 0;
         for (let i = 0; i < 240; i++) {
-          stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, map.vehicleColliders, CAR);
+          vehicleStep(v);
           reached = Math.max(reached, (v.x - startX) * axis.dx * sign + (v.y - startY) * axis.dy * sign);
         }
         // Die Linie liegt bei (gapMid − start)·axis = 60; der Mittelpunkt darf sie nicht überschreiten.

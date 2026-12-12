@@ -223,3 +223,26 @@ export const audioContextCount = (page: Page): Promise<number> => page.evaluate(
 
 export const probeRelease = (page: Page, action: 'restart' | 'destroy') =>
   page.evaluate((a) => (window as unknown as GmaWindow).__gma!.probeRelease(a), action);
+
+/**
+ * Hält `performance.now()` der Seite während `fn` an. Der Zoom-Schutz (Doppeltipp, `src/ui/zoomGuard.ts`) misst die Zeit zwischen
+ * zwei Tipps damit; die Latenz echter Touch-Eingaben (CDP bzw. `page.touchscreen`) schwankt je nach Rechner um mehrere hundert
+ * Millisekunden und würde einen Test sonst vom Zufall abhängig machen. Die Spielsimulation nutzt `performance.now()` nicht
+ * (nur Diagnoseausgaben des Chunk-Renderers); der Takt kommt aus `requestAnimationFrame`.
+ */
+export async function withFrozenClock<T>(page: Page, fn: () => Promise<T>): Promise<T> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __realNow?: () => number };
+    w.__realNow ??= performance.now.bind(performance);
+    const t = w.__realNow();
+    performance.now = () => t;
+  });
+  try {
+    return await fn();
+  } finally {
+    await page.evaluate(() => {
+      const w = window as unknown as { __realNow?: () => number };
+      if (w.__realNow) performance.now = w.__realNow;
+    });
+  }
+}

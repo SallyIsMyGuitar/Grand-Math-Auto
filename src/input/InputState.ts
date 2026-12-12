@@ -1,11 +1,13 @@
-export type ActionId = 'action1' | 'action2';
-export const ACTION_IDS: readonly ActionId[] = ['action1', 'action2'];
+export type ActionId = 'action1' | 'action2' | 'action3';
+export const ACTION_IDS: readonly ActionId[] = ['action1', 'action2', 'action3'];
 /**
  * Einmalige Aktionen: nur hier werden Flanken vorgemerkt und per consumePressed() konsumiert.
+ * action1 (L): zu Fuß Einsteigen/Interaktion (Flanke), im Fahrzeug Bremse/Rückwärts (gehalten);
+ * action3 (E): Aussteigen (Flanke, nur im Fahrzeug).
  * Kontinuierliche Aktionen (action2 = Gas) werden über isHeld() gelesen;
  * für sie wird keine Flanke gespeichert (sonst wüchse der Bestand je Berührungssequenz ungenutzt an).
  */
-export const EDGE_ACTIONS: readonly ActionId[] = ['action1'];
+export const EDGE_ACTIONS: readonly ActionId[] = ['action1', 'action3'];
 
 export interface Axis {
   x: number;
@@ -23,7 +25,7 @@ export interface ResettableSource {
  * Quellen schreiben nur hierher; das Spiel liest nur von hier.
  *
  * Achse: x > 0 rechts, y > 0 unten (Bildschirmkoordinaten), Länge ≤ 1.
- * Zu Fuß: Bewegungsrichtung. Im Fahrzeug lenkt der separate Lenkwert (getSteer); Gas und Bremse sind die Aktionen P und L.
+ * Zu Fuß: Bewegungsrichtung. Im Fahrzeug lenkt der separate Lenkwert (getSteer); Gas (P), Bremse/Rückwärts (L) und Aussteigen (E) sind Aktionen.
  */
 export class InputState {
   private readonly axes = new Map<string, Axis>();
@@ -35,6 +37,7 @@ export class InputState {
   private readonly sources = new Set<ResettableSource>();
   private locked = false;
   private throttleReleases = 0;
+  private brakeReleases = 0;
 
   constructor() {
     for (const id of ACTION_IDS) {
@@ -94,12 +97,20 @@ export class InputState {
 
   private releaseAction(source: string, action: ActionId): void {
     const sources = this.held.get(action)!;
-    if (sources.delete(source) && action === 'action2' && sources.size === 0) this.throttleReleases++;
+    if (sources.delete(source) && sources.size === 0) {
+      if (action === 'action2') this.throttleReleases++;
+      else if (action === 'action1') this.brakeReleases++;
+    }
   }
 
   /** Zählt vollständiges Loslassen von P auch zwischen zwei Simulationsschritten. */
   get throttleReleaseCount(): number {
     return this.throttleReleases;
+  }
+
+  /** Zählt vollständiges Loslassen von L (Bremse/Rückwärts) auch zwischen zwei Simulationsschritten. */
+  get brakeReleaseCount(): number {
+    return this.brakeReleases;
   }
 
   /** Summe aller Quellen, auf Länge 1 begrenzt. */
@@ -145,6 +156,7 @@ export class InputState {
   reset(): void {
     for (const source of this.sources) source.reset();
     if (this.isHeld('action2')) this.throttleReleases++;
+    if (this.isHeld('action1')) this.brakeReleases++;
     this.axes.clear();
     this.steers.clear();
     for (const s of this.held.values()) s.clear();

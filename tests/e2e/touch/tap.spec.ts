@@ -29,13 +29,17 @@ test.describe('Touch-Layout und Tippen (iPad-Querformat-Emulation)', () => {
     await teleport(page, car.x, car.y - 30);
     await page.getByTestId('action1').tap();
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
-    await expect(page.getByTestId('action1')).toContainText('Aussteigen');
-    // Feste Positionen: obere Taste „Beschleunigen“ (P) über der unteren Taste „Aussteigen“ (L).
+    await expect(page.getByTestId('action3')).toContainText('Aussteigen');
+    // Feste Positionen: E „Aussteigen“ über P „Beschleunigen“ über L „Rückwärts“.
     await expect(page.getByTestId('action2')).toContainText('Beschleunigen');
+    await expect(page.getByTestId('action1')).toContainText('Rückwärts');
+    const top = (await page.getByTestId('action3').boundingBox())!;
     const upper = (await page.getByTestId('action2').boundingBox())!;
     const lower = (await page.getByTestId('action1').boundingBox())!;
+    expect(top.y + top.height).toBeLessThanOrEqual(upper.y);
     expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y);
-    await page.getByTestId('action1').tap();
+    for (const b of [top, upper, lower]) expect(b.height).toBeGreaterThanOrEqual(44);
+    await page.getByTestId('action3').tap();
     await expect.poll(async () => (await snap(page)).mode).toBe('onFoot');
   });
 

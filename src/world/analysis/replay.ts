@@ -2,7 +2,7 @@ import { FIXED_STEP_SECONDS } from '../../config';
 import { stepPlayer, createPlayer } from '../../entities/player';
 import { CAR, createVehicle, stepVehicle, vehicleOverlapsAny, type VehicleState } from '../../entities/vehicle';
 import type { Rect, Vec2 } from '../types';
-import type { WorldMap } from '../worldMap';
+import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../worldMap';
 
 /**
  * Deterministische physikalische Replays (ZH-06). Sie rufen dieselben Schrittfunktionen auf wie `GameCore.step`
@@ -74,7 +74,7 @@ export function runVehicleReplay(map: WorldMap, start: VehicleState, controller:
   let steps = 0;
   for (; steps < opts.maxSteps; steps++) {
     const c = controller(v, steps);
-    if (stepVehicle(v, { throttle: c.throttle ? 1 : 0, steer: c.steer, handbrake: c.brake }, FIXED_STEP_SECONDS, map.vehicleColliders, CAR)) collisionSteps++;
+    if (stepVehicle(v, { throttle: c.throttle ? 1 : 0, steer: c.steer, handbrake: c.brake }, FIXED_STEP_SECONDS, vehicleHardColliders(map), CAR, vehicleSoftColliders(map))) collisionSteps++;
     bounds.minX = Math.min(bounds.minX, v.x);
     bounds.maxX = Math.max(bounds.maxX, v.x);
     bounds.minY = Math.min(bounds.minY, v.y);
@@ -283,7 +283,7 @@ export function followPath(map: WorldMap, start: VehicleState, path: { x: number
     while (k < path.length - 1 && Math.hypot(v.x - path[k]!.x, v.y - path[k]!.y) <= 9) k++;
     const look = path[Math.min(k, path.length - 1)]!;
     const err = wrap(Math.atan2(look.y - v.y, look.x - v.x) - v.heading);
-    if (stepVehicle(v, { throttle: v.speed < speed ? 1 : 0, steer: Math.max(-1, Math.min(1, err * 3)), handbrake: v.speed > speed + 12 }, FIXED_STEP_SECONDS, map.vehicleColliders, CAR)) collisionSteps++;
+    if (stepVehicle(v, { throttle: v.speed < speed ? 1 : 0, steer: Math.max(-1, Math.min(1, err * 3)), handbrake: v.speed > speed + 12 }, FIXED_STEP_SECONDS, vehicleHardColliders(map), CAR, vehicleSoftColliders(map))) collisionSteps++;
     maxTurn = Math.max(maxTurn, Math.abs(wrap(v.heading - start.heading)));
     trace.push({ x: v.x, y: v.y, heading: v.heading });
     bounds.minX = Math.min(bounds.minX, v.x);

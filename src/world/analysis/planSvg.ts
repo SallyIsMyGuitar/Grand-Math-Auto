@@ -1,5 +1,6 @@
 import type { WorldMap } from '../worldMap';
-import type { RenderItem } from '../renderModel';
+import { sortByLayer, type RenderItem } from '../renderModel';
+import { placeItems } from '../spec/buildingPaint';
 import type { Colliders } from '../collision';
 import type { Rect } from '../types';
 
@@ -14,6 +15,8 @@ export interface PlanOptions {
   labels?: boolean;
   /** Raster- und Collider-Überlagerung. */
   colliders?: boolean;
+  /** Orte der Lehrkräfte einzeichnen (Standard: ja). Im Spiel sind sie keine Chunk-Markierungen mehr (ZH-22), der Plan zeigt sie weiter. */
+  teacherPlaces?: boolean;
 }
 
 function itemSvg(it: RenderItem): string {
@@ -52,7 +55,8 @@ export function planSvg(map: WorldMap, options: PlanOptions = {}): string {
   const parts: string[] = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(v.w * scale)}" height="${Math.round(v.h * scale)}" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" font-family="sans-serif">`);
   parts.push(`<rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="${hex(model.borderColor)}"/>`);
-  for (const it of model.items) {
+  const extra = map.spec && options.teacherPlaces !== false ? (map.spec.places ?? []).filter((p) => p.kind === 'lehrkraft').flatMap(placeItems) : [];
+  for (const it of extra.length ? sortByLayer([...model.items, ...extra]) : model.items) {
     const b = it.bounds;
     if (b.x > v.x + v.w || b.x + b.w < v.x || b.y > v.y + v.h || b.y + b.h < v.y) continue;
     parts.push(itemSvg(it));

@@ -58,7 +58,16 @@ export interface Provider {
   y: number;
   /** Kurzer Begrüßungstext im Dialogfenster. */
   greeting: string;
-  offer: OfferPreview;
+  /**
+   * Platzhalter-Angebotsvorschau (nur Diedorf-Testfixture). Fehlt sie, ist der Anbieter ein reiner Charakter ohne Angebot
+   * (Zahlenheim, G9): das Dialogfenster zeigt dann nur Name und Begrüßung, keinen Angebotsblock und kein „Annehmen“.
+   */
+  offer?: OfferPreview;
+  /**
+   * true: bis zur ersten Begegnung verborgen (N36, N78, N16). Minimap und Darstellung zeigen den Anbieter erst nach der
+   * Entdeckung (`GameCore.isRevealed`, ZH-21). Fehlt das Feld, ist der Anbieter immer sichtbar (Diedorf-Fixture).
+   */
+  concealed?: boolean;
 }
 
 /** Datenformat einer Karte (JSON). Die Testkarte ist nicht die endgültige Spielwelt. */

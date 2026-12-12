@@ -27,6 +27,8 @@
   line-height: 1.4;
   -webkit-user-select: none;
   user-select: none;
+  /* Issue #35: kein Doppeltipp-Zoom im Aufgabenoverlay; Scrollen (pan-y in den Spalten) und Tippen bleiben erhalten. */
+  touch-action: manipulation;
 }
 
 .gma-ov *,
@@ -41,6 +43,9 @@
 }
 
 .gma-ov-panel {
+  /* Eigener Stapelkontext (Issue #26): Die z-index-Werte im Panel (z. B. der haftende Antwortbereich) bleiben im Panel und können
+     den Bestätigungsdialog als Geschwister nicht überdecken. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   width: min(1180px, 100%);
@@ -117,7 +122,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom; /* Spalten scrollen vertikal; Pinch-Zoom bleibt möglich (ZH-R23) */
   -webkit-overflow-scrolling: touch;
   padding: 16px 20px;
 }
@@ -204,10 +209,11 @@
   border-color: #f4f4f1;
 }
 
-/* Sicherheitsabfrage */
+/* Sicherheitsabfrage: liegt über dem gesamten Panel (Issue #26). z-index 2 > höchster Wert im Panel; das Panel ist isoliert. */
 .gma-ov-confirm {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;

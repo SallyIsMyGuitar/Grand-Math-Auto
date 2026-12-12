@@ -532,10 +532,15 @@ describe('GAME-02: Tastenbelegung L/P und Fahrzeuglenkung', () => {
     return { input, kb, target };
   };
 
-  it('L ist untere Aktion (Flanke + gehalten), P ist obere Aktion (nur gehalten); E und F sind nicht mehr belegt', () => {
+  it('L ist untere Aktion (Flanke + gehalten), P ist obere Aktion (nur gehalten), E ist Aussteigen (Flanke); F ist nicht belegt', () => {
     const { input, kb, target } = setup();
-    expect(kb.handleKey('KeyE', true)).toBe(false);
     expect(kb.handleKey('KeyF', true)).toBe(false);
+    press(target, 'KeyE');
+    expect(input.isHeld('action3')).toBe(true);
+    expect(input.consumePressed('action3')).toBe(true);
+    expect(input.consumePressed('action3')).toBe(false);
+    release(target, 'KeyE');
+    expect(input.isHeld('action3')).toBe(false);
     press(target, 'KeyL');
     expect(input.isHeld('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(true);
@@ -802,3 +807,53 @@ describe('R03 (P1.5.1): Fußsteuerung wie im Ausgangscommit d5e89fc', () => {
   });
 });
 
+
+
+describe('EXT-01: Eingabe für E (Aussteigen) und Freigabezähler von L', () => {
+  it('Autorepeat von E erzeugt keine zweite Flanke', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    const target = new EventTarget();
+    kb.attach(target);
+    press(target, 'KeyE');
+    expect(input.consumePressed('action3')).toBe(true);
+    for (let i = 0; i < 20; i++) target.dispatchEvent(Object.assign(keyEvent('keydown', 'KeyE'), { repeat: true }));
+    expect(input.consumePressed('action3')).toBe(false);
+  });
+
+  it('brakeReleaseCount zählt das vollständige Loslassen von L über alle Quellen, auch ein Reset', () => {
+    const input = new InputState();
+    input.setAction('a', 'action1', true);
+    input.setAction('b', 'action1', true);
+    input.setAction('a', 'action1', false);
+    expect(input.brakeReleaseCount).toBe(0); // b hält noch
+    input.setAction('b', 'action1', false);
+    expect(input.brakeReleaseCount).toBe(1);
+    input.setAction('a', 'action1', true);
+    input.reset();
+    expect(input.brakeReleaseCount).toBe(2);
+    expect(input.isHeld('action1')).toBe(false);
+  });
+
+  it('Reset und Sperre (Pause) verwerfen E-Flanke und gehaltenes E', () => {
+    const input = new InputState();
+    input.setAction('x', 'action3', true);
+    input.reset();
+    expect(input.isHeld('action3')).toBe(false);
+    expect(input.consumePressed('action3')).toBe(false);
+    input.setLocked(true);
+    input.setAction('x', 'action3', true);
+    expect(input.isHeld('action3')).toBe(false);
+    expect(input.consumePressed('action3')).toBe(false);
+  });
+
+  it('Tastatur-Reset lässt E und L los', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('KeyE', true);
+    kb.handleKey('KeyL', true);
+    kb.reset();
+    expect(input.isHeld('action3')).toBe(false);
+    expect(input.isHeld('action1')).toBe(false);
+  });
+});

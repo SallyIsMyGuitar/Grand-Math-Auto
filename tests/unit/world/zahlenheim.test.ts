@@ -10,9 +10,13 @@ import { ROAD_CLASS_DRIVABLE, ROAD_CLASS_WIDTH } from '../../../src/world/spec/t
 import { roadRect } from '../../../src/world/spec/derive';
 import { createColliderSet } from '../../../src/world/spatialIndex';
 import type { Rect } from '../../../src/world/types';
+import { vehicleHardColliders, vehicleSoftColliders } from '../../../src/world/worldMap';
+import { assertRegistryActive, loadRegistryZahlenheim, withHardSet, withHardWalls } from './zahlenheimKarten';
 
 const spec = buildZahlenheimSpec();
-const map = compileWorldSpec(spec);
+// ZH-R14: Die Abnahmetests laufen auf der ausgelieferten Registerkarte mit acht aktiven Lehrkraftsperren (nicht auf der Karte ohne Katalog).
+const map = loadRegistryZahlenheim();
+assertRegistryActive(map);
 const MARKT = { x: 2560, y: 1776, w: 320, h: 320 };
 const overlaps = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const inRect = (r: Rect, x: number, y: number): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
@@ -211,7 +215,8 @@ describe('Zahlenheim: Autofreie Bereiche (Fahrzeug-Rammtests aus allen angrenzen
   });
 
   it('Negativkontrolle: ohne die Fahrzeug-Sperrlinien dringen Fahrzeuge in den Marktplatz ein', () => {
-    const open = { ...map, vehicleColliders: map.playerColliders };
+    // Wirksame Menge ersetzen: Die Fahrphysik nutzt `vehicleHard`, nicht `vehicleColliders`.
+    const open = withHardSet(map, map.playerColliders);
     const r = (() => {
       let depth = 0;
       for (const rd of drivable) for (let t = rd.from + 16; t < rd.to; t += 48) {
@@ -390,8 +395,8 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
     const road = (sp.roads ?? []).find((r) => r.id === row.road)!;
     let pieces: Rect[] = [{ x: area.x - 320, y: area.y - 320, w: area.w + 640, h: area.h + 640 }];
     for (const keep of [roadRect(road), area]) pieces = pieces.flatMap((q) => subtract(q, keep));
-    const rects = [...(m.vehicleColliders as unknown as { rects: Rect[] }).rects, ...pieces, ...extra];
-    return { map: { ...m, vehicleColliders: createColliderSet(rects) }, outside: createColliderSet(pieces), area, road };
+    // Wände in die tatsächlich wirksamen Mengen (harte Physikmenge und Gesamtsatz); die acht Lehrkraftsperren bleiben aktiv (ZH-R14).
+    return { map: withHardWalls(m, [...pieces, ...extra]), outside: createColliderSet(pieces), area, road };
   };
   /** Anzahl der Posen, deren drei Fahrzeug-Kollisionskreise die zulässige Fahrfläche (Straße ∪ Wendefläche) verlassen. */
   const leaving = (trace: { x: number; y: number; heading: number }[], outside: ReturnType<typeof createColliderSet>): number =>
@@ -523,7 +528,7 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
         let minX = Infinity;
         let minY = Infinity;
         for (let i = 0; i < steps; i++) {
-          if (stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, 1 / 60, map.vehicleColliders, CAR)) contacts++;
+          if (stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, 1 / 60, vehicleHardColliders(map), CAR, vehicleSoftColliders(map))) contacts++;
           minX = Math.min(minX, v.x);
           minY = Math.min(minY, v.y);
           expect(Math.max(penetration(v, fence.rect), penetration(v, north.rect)), `Eindringtiefe in den Zaun (Kurs ${heading.toFixed(2)}, y ${y})`).toBeLessThan(0.01);
