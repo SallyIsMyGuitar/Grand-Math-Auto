@@ -1,4 +1,5 @@
 import { createApp } from './app';
+import { installZoomGuard } from './ui/zoomGuard';
 import { fixtureMapEntries } from './testing/fixtureMaps';
 import { MAP_REGISTRY, selectMap } from './world/maps';
 
@@ -12,6 +13,7 @@ function start(): void {
   // synthetische Testwelten gibt es ebenfalls nur dort (__GMA_E2E__ ist im regulären Build konstant false).
   const registry = __GMA_E2E__ ? [...MAP_REGISTRY, ...fixtureMapEntries] : MAP_REGISTRY;
   const selection = selectMap(window.location.search, registry, __GMA_E2E__);
+  installZoomGuard(); // Issue #35: kein ungewollter Seitenzoom (Doppeltipp, Pinch) unter Safari/iPadOS
   const app = createApp(gameRoot, hudRoot, selection);
 
   // Testschnittstelle nur im ausdrücklich instrumentierten E2E-Build. Im regulären Build ist

@@ -27,6 +27,8 @@
   line-height: 1.4;
   -webkit-user-select: none;
   user-select: none;
+  /* Issue #35: kein Doppeltipp-Zoom im Aufgabenoverlay; Scrollen (pan-y in den Spalten) und Tippen bleiben erhalten. */
+  touch-action: manipulation;
 }
 
 .gma-ov *,
