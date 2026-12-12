@@ -1244,6 +1244,8 @@ Herkunft: Freigabe Paket 1 durch den Game Director (11.12.2026). Umfang: technis
 ## Lehrkraft-Integration Zahlenheim (ZH-19 bis ZH-24, G1–G11, 11.12.2026)
 Herkunft: Auftrag des Game Directors vom 11.12.2026 (Integration der acht Lehrkräfte; Konzept ZH-19, Umsetzung ZH-20). Vollständiges freigegebenes Konzept: `INTEGRATION_LEHRKRAEFTE.md`. Keine neue Gesamtroadmap (D25); Branch `feature/zahlenheim-characters`; kein Merge, kein Deployment. Die Entscheidungen G1 bis G11 hat der Game Director mit den unten genannten Präzisierungen freigegeben. *Konzeptionell entschieden. **Implementierungsstand (12.12.2026):** ZH-20 bis ZH-23 sind auf dem Branch `feature/zahlenheim-characters` umgesetzt und getestet (Draft-PR #36); **nicht gemergt, nicht deployed, nicht freigegeben.** Das unabhängige Gesamtreview ZH-24 (Codex) sprach für HEAD `8c902ba` CHANGES REQUESTED aus (ZH-R13 bis ZH-R17), die Nachbesserung (ZD-26 bis ZD-29) und die Steuerungsänderung EXT-01 (ZD-30) sind umgesetzt; ZH-24.1 (Codex) sprach für HEAD `d09c60f` CHANGES REQUESTED aus (ZH-R18 bis ZH-R22, ZD-33 bis ZD-37); das gezielte Nachreview steht aus. Physischer iPad-Test, gestalterische Abnahme der Figuren und Freigabe der Entwurfstexte stehen aus.*
 
+> **Aktueller Stand (12.12.2026, auf GitHub geprüft):** Der vorstehende Implementierungsstand ist historisch. ZH-24.4 (Codex) hat HEAD `ee9683e` mit **APPROVED** bewertet; der Game Director hat die sechs Freigaben zu Paket 4 erteilt, PR #36 ist als `c4a714c` in `main` gemergt und veröffentlicht (Abschnitt „Paket 4: Freigaben, Merge und Veröffentlichung“ unten). Die physische iPad-Abnahme bleibt offen.
+
 | Nr. | Entscheidung (Game Director) | Stand |
 |---|---|---|
 | G1 | Positionsquelle ist `places[kind='lehrkraft']`; weltunabhängiger Charakterkatalog `src/characters`; Ableitung der Provider im Compiler (`compileWorldSpec(raw, { characters })`); optionales `Provider.concealed`. Keine redundanten Koordinaten. | ZH-20 umgesetzt |
@@ -1303,3 +1305,48 @@ Der Game Director hat die Fahrzeugsteuerung mit **drei Aktionstasten im Fahrzeug
 | ZD-19 | **Ableitung:** `src/world/spec/teachers.ts` (`deriveTeacherProviders`) erzeugt je Ort `lehrkraft` einen Anbieter an der Ortsposition; Prüfungen: `ref` vorhanden, im Katalog, nicht doppelt; Katalog strukturell gültig; die abgeleiteten Anbieter durchlaufen dieselben Prüfungen wie manuelle (Weltgrenzen, Kollision im Fußgängerkanal, kartenweit eindeutige IDs). Der abgeleitete Zustand wird nicht in die Spec zurückgeschrieben (`map.spec.providers` bleibt leer). Ohne `characters` entstehen keine Anbieter. |
 | ZD-20 | **Platzhalter (G2, G8):** Begrüßungen nach den bestätigten Eigenarten (N44, K-R), je eine Hauptfarbe und ein Kennzeichen (`zaehlstriche`, `pizzastueck`, `preisschild`, `massband`, `geodreieck`, `kiste`, `fragezeichen`, `wuerfel`); Entwürfe des technischen Entwicklers, nicht freigegeben, keine Palettenentscheidung. Das Feld `hint` bleibt leer. Der Katalog enthält kein Spezialgebiet (nur `GDD.md` 14.2 und `CURRICULUM.md` sind Quelle). |
 | ZD-21 | **Tests und Konfiguration:** Neue E2E-Datei `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` in den Projektlisten von `playwright.config.ts` (Desktop, iPad-Emulation, Canvas-Fallback, WebKit/CI). Der Hilfetest in `worlds.spec.ts` und alle Diedorf-Tests bleiben unverändert. |
+
+## Paket 4: Freigaben, Merge und Veröffentlichung (12.12.2026, auf GitHub geprüft)
+Paket 4 bezeichnet die Lehrkraft-Integration Zahlenheim (ZH-19 bis ZH-24, PR #36). Nachweise: Beschreibung von PR #36 (Abschnitt „Freigaben des Game Directors nach ZH-24.4“), GitHub-API (PR, Workflow-Läufe, Deployments).
+
+| Nr. | Gegenstand | Stand |
+|---|---|---|
+| P4-01 | Unabhängiges Nachreview ZH-24.4 (Codex) | **APPROVED** für HEAD `ee9683e7cc18f590ee5ee536bce5c33368380e9a` |
+| P4-02 | Freigabe 1: ZD-30, Haltezeit 0,3 s für den Rückwärtsgang | freigegeben (Game Director); die Annahmen zu ZD-30 sind damit bestätigt |
+| P4-03 | Freigabe 2: P und L gleichzeitig = ausschließlich bremsen (kein Rückwärtsgang) | freigegeben |
+| P4-04 | Freigabe 3: HUD-Reihenfolge der Aktionstasten E, P, L | freigegeben |
+| P4-05 | Freigabe 4: acht Charaktergrafiken als **vorläufige Platzhalter** | akzeptiert; Z50 bleibt Ziel, Vektorgrafik ist nicht der Endstil (GR-14); präzisiert G8 |
+| P4-06 | Freigabe 5: acht Begrüßungstexte | freigegeben; G2 und ZD-20 gelten insoweit nicht mehr als „nicht freigegeben“ (Kennzeichen und rätselhafte Hinweise unverändert) |
+| P4-07 | Freigabe 6: technischer Entwicklungsstand von Paket 4 | freigegeben |
+| P4-08 | Merge | PR #36 am 12.12.2026 (19:27 UTC) als `c4a714c750a234d8c502a3513d69eef9d3ff268d` in `main` gemergt; CI-Push-Lauf [49016250015](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/49016250015) erfolgreich (zehn von zehn Jobs einschließlich `CI-Ergebnis`) |
+| P4-09 | Veröffentlichung | Pages-Workflow (manuell) [Lauf 49023256099](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/49023256099) erfolgreich (Gate, Produktions-Build, Veröffentlichen), Deployment-ID 8501710058, SHA `c4a714c`, 12.12.2026 |
+| P4-10 | Physische iPad-Abnahme | **offen** (zwingend; Checkliste `TESTING.md`, Abschnitt „ZH-24.3 Nachbesserung“). Die Issues #26 und #35 bleiben bis zur Geräteabnahme offen. Fachliche Abnahme: nicht Gegenstand (keine Mathematik in Paket 4) |
+
+**Vorausgehend (Pakete 1–3, PR #34):** am 11.12.2026 als `d8f50fe` gemergt (CI-Push-Lauf [48885518604](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48885518604) erfolgreich) und über den Pages-Workflow [Lauf 48888720931](https://github.com/SallyIsMyGuitar/Grand-Math-Auto/actions/runs/48888720931) veröffentlicht (Deployment-ID 8484783836). Seitdem ist Zahlenheim die öffentliche Standardwelt (F1-neu, ZD-08). Die Angaben „Draft, kein Merge, kein Deployment“ in den Abschnitten zu Paket 1–3 und zur Lehrkraft-Integration sind historisch.
+
+## Grafisches Stilkonzept Zahlenheim (GRAFIK-01, 12.12.2026, Game Director)
+Herkunft: Stilvorgabe und Freigabe des Game Directors (12.12.2026) auf Grundlage des Entwurfs GRAFIK-01. Verbindliches Dokument: `STYLE_GUIDE_ZAHLENHEIM.md`. **Konzeptionell entschieden, nicht implementiert.** Keine Grafikerstellung, keine technische Umsetzung; die Roadmap bleibt pausiert (D25). Präzisiert Z50–Z59, N93–N98 und G8; K-K ist für die Grafik weiter präzisiert (Audio-Teile von K-K unverändert offen).
+
+| Nr. | Entscheidung (Game Director) | Wirkung |
+|---|---|---|
+| GR-01 | Optische Anlehnung an GTA 1 und GTA 2 ist ausdrücklich zulässig; eigenständige visuelle Identität; keine übernommenen GTA-Assets. | präzisiert Z53 und N93 (bisher „nur spielmechanische und atmosphärische Inspiration“) |
+| GR-02 | 1 Grafikpixel = 1 Weltpixel, 16-px-Kacheln, Figuren 16 × 24 px, Porträts 128 × 128 px als **vorläufige Ausgangswerte**. | K-K (Pixelmaße) vorläufig entschieden; ersetzt „Weltsprites 32 × 32“ aus `DESIGN_SYSTEM.md` |
+| GR-03 | Ganzzahlige Skalierung technisch erproben; sichtbare Welthöhe von 360 px vorerst beibehalten. | Erprobung, keine Umsetzung |
+| GR-04 | Fahrzeugdrehung mit 32 vorgerenderten Richtungen erproben. | Erprobung |
+| GR-05 | Grundpalette mit 32–48 Farben; endgültige Freigabe anhand der Styleframes (GRAFIK-02). | K-K (Palette) vorläufig; Palette in `DESIGN_SYSTEM.md` bleibt vorläufig |
+| GR-06 | Hybride Asset-Erstellung (KI-gestützt, manuell, prozedural); einheitlicher Stil und nachvollziehbare Herkunft (Assetregister). | ergänzt N93 |
+| GR-07 | Pixelschrift für Titel und kurze Überschriften zulässig; Fließtext und Mathematik bleiben gut lesbar. | |
+| GR-08 | Reale Gebäude, Orte und Sehenswürdigkeiten dürfen als **gestalterische Vorlage** dienen, insbesondere aus Augsburg. Lehrkräfte bleiben vollständig fiktiv. | präzisiert N05 für Gebäudegrafik; Z01 (Zahlenheim fiktiv, kein maßstabsgetreuer Nachbau) bleibt unverändert; keine realen Marken oder Logos |
+| GR-09 | Besondere Gebäude dürfen detaillierter gestaltet werden. | präzisiert Z32 |
+| GR-10 | Akzentfarben sind auch in der Spielwelt zulässig. | |
+| GR-11 | Vier Laufrichtungen als Ausgangspunkt, acht als Vergleich erproben. | ersetzt „vier Richtungen“ aus `DESIGN_SYSTEM.md` als Festwert |
+| GR-12 | Keine unbeabsichtigten Änderungen an Kollisionsgeometrie oder Spielmechanik. | Abnahmebedingung jeder Grafikumsetzung |
+| GR-13 | Fester Zoom der Spielwelt; die Zoomfunktion in Lesekontexten bleibt erhalten. | bestätigt ZD-38, ZD-41 |
+| GR-14 | Vektorgrafiken sind nicht der angestrebte endgültige Grafikstil. | präzisiert G8 und P4-05 |
+
+**Vorbereitet, nicht begonnen:** GRAFIK-02 – drei Styleframes desselben Kartenausschnitts (A GTA-nah, B Modernes 16-Bit, C Hybrid); Ausschnitt, Lieferumfang und Bewertungskriterien in `STYLE_GUIDE_ZAHLENHEIM.md` Abschnitt 9. Beginn nur nach gesondertem Auftrag.
+
+**Klärungsbedarf (nicht eigenmächtig entschieden):**
+- GR-K1: Gilt GR-08 auch für reale **Schulgebäude** als Vorlage? `AGENTS.md` schloss bisher die Nachbildung realer Schulgebäude aus; bis zur Klärung bleibt dieser Ausschluss bestehen.
+- GR-K2: Modell und Werkzeuge für GRAFIK-02 (Empfehlung im Auftrag, Entscheidung Game Director).
+

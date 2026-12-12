@@ -15,14 +15,14 @@ Status: **Neuausrichtung 08.12.2026:** Bisherige zukünftige Aufgaben sind pausi
 | GAME-03 | NPC und Terminal | GAME-01 | Interaktionen, keine ungewollte Missionsannahme — **P2.1 und Korrekturrunde P2.1.1 abgeschlossen, gemergt (PR #4) und deployed – vom Game Director bestätigt; die Angaben im Abschnitt „Phase 2 – P2.1“ sind historisch** |
 | GAME-04 | Missionen und Aufgabenoverlay | GAME-03, EDU-04 | Zustände, Pause, Hilfe, Skip, Abschluss getestet — **Aktueller Stand 09.12.2026:** P2.3 gemergt, technisch freigegeben (Nachreview 6228945233, D26) und deployed; fachliche Abnahme und physischer iPad-Test ausstehend; weitere Missionsentwicklung pausiert (D25). *Historischer Verlauf:* **in Konzeption (P2.3); Variante B vom Game Director bestätigt: Lehrkraft mit fest zugeordnetem Thema, Terminal mit gemischten Mathematikaufgaben, jeweils fünf Aufgaben (DECISIONS.md D24); vorgesehenes Entwicklermodell: Claude Opus 5.5, Claude Code, Denkaufwand Hoch; unabhängiges Review: GPT-6.2 Sol / Codex** — **Stand 08.12.2026:** P2.3 einschließlich P2.3.3.1/P2.3.3.2 in `main` gemergt (PR #16, #17, `0.9.0-prototype`); fachliche Abnahme und physischer iPad-Test laut Dokumentation ausstehend. Weitere Missionsentwicklung **pausiert (D25)**; Terminal und Variante B entsprechen nicht mehr dem Zielkonzept (N11, N20) |
 | GAME-05 | XP, Buch, Speicherung | GAME-04 | Schwellen freigegeben, Export/Import/Reset getestet — **offen; P2.5 (Spielstandssystem) zurückgestellt, bis das Spiel in Grundzügen funktioniert, neuer Umsetzungszeitpunkt offen (DECISIONS.md D24)** — **pausiert (D25, 08.12.2026)** |
-| ART-01 | Assetstil und Platzhalter | GAME-01 | Einheitlicher Stil, Herkunft dokumentiert — Prototyp nutzt nur programmgesteuerte Platzhalter (keine Fremd-Assets); Stilabnahme offen — **pausiert (D25, 08.12.2026)** |
+| ART-01 | Assetstil und Platzhalter | GAME-01 | Einheitlicher Stil, Herkunft dokumentiert — Prototyp nutzt nur programmgesteuerte Platzhalter (keine Fremd-Assets) — **für Zahlenheim durch GRAFIK-01 präzisiert:** Stilkonzept freigegeben (12.12.2026, `STYLE_GUIDE_ZAHLENHEIM.md`, DECISIONS.md GR-01 bis GR-14), nicht implementiert; Styleframes GRAFIK-02 vorbereitet, nicht begonnen; Roadmap weiter pausiert (D25) |
 | ART-02 | Einwilligungen, Titelbild, Logo, Rechte | Freigabe | Nur freigegebene Assets, Namensprüfung — **pausiert (D25, 08.12.2026)** |
 | WORLD-01 | Diedorf vervollständigen | GAME-05, EDU-02 | Vollständige geprüfte Abdeckung 5/6 — **pausiert (D25, 08.12.2026)** |
 | WORLD-02 | Friedberg | WORLD-01 | Geprüfte Abdeckung 7 I/II/III — **pausiert (D25, 08.12.2026)** |
 | WORLD-03 | Gersthofen | WORLD-02 | Geprüfte Abdeckung 8 I/II/III — **pausiert (D25, 08.12.2026)** |
 | WORLD-04 | Augsburg | WORLD-03 | Geprüfte Abdeckung 9 I/II/III und Wahrzeichen — **pausiert (D25, 08.12.2026)** |
 | REL-01 | Gesamtprüfung und Veröffentlichung | WORLD-04, ART-02 | Alle Releasegates erfüllt — **pausiert (D25, 08.12.2026)** |
-| EXT-01 | Rückwärtsfahren | GAME-02 | **Vom Game Director am 12.12.2026 beschlossen und auf dem Branch `feature/zahlenheim-characters` (Draft-PR #36) umgesetzt** (DECISIONS.md ZD-30): im Fahrzeug P Beschleunigen, L Bremsen und nach Stillstand weiter gehalten Rückwärtsfahren, E Aussteigen (nur bei Stillstand und freiem Ausstieg). Nicht gemergt, nicht deployed, nicht unabhängig geprüft; physischer iPad-Test ausstehend. *(Bis dahin: offener technischer Erweiterungspunkt, kein Abnahmeblocker von Phase 1, nicht Teil von P2.1, siehe DECISIONS.md O11, D25.)* |
+| EXT-01 | Rückwärtsfahren | GAME-02 | **Aktueller Stand 12.12.2026: mit Paket 4 (PR #36) als `c4a714c` gemergt und veröffentlicht; ZH-24.4 (Codex) APPROVED; Haltezeit 0,3 s und „P und L gleichzeitig = nur bremsen“ vom Game Director freigegeben (DECISIONS.md P4-02, P4-03); physischer iPad-Test offen.** *Historisch:* **Vom Game Director am 12.12.2026 beschlossen und auf dem Branch `feature/zahlenheim-characters` (Draft-PR #36) umgesetzt** (DECISIONS.md ZD-30): im Fahrzeug P Beschleunigen, L Bremsen und nach Stillstand weiter gehalten Rückwärtsfahren, E Aussteigen (nur bei Stillstand und freiem Ausstieg). Nicht gemergt, nicht deployed, nicht unabhängig geprüft; physischer iPad-Test ausstehend. *(Bis dahin: offener technischer Erweiterungspunkt, kein Abnahmeblocker von Phase 1, nicht Teil von P2.1, siehe DECISIONS.md O11, D25.)* |
 
 **Neuausrichtung (08.12.2026, D25):** Die mit „pausiert“ gekennzeichneten Aufgaben beruhen auf dem früheren Konzept (reale Städte Diedorf, Friedberg, Gersthofen, Augsburg; Terminals; Profilfilter; automatische Browserspeicherung) und werden erst nach einem gesonderten Auftrag neu bewertet. Abgeschlossene Aufgaben und historische Nachweise unten bleiben unverändert. Neue Implementierungsaufgaben werden erst mit der neuen Roadmap angelegt. Unberührt bleiben SET-01, SET-02, EDU-03, EDU-04 (als historischer Stand), TECH-01 (Geräteprofil, offen) sowie GAME-01 bis GAME-03.
 
@@ -563,7 +563,7 @@ Entscheidungen: DECISIONS.md „CI/CD-Optimierung“ und „Review-Korrekturen B
 
 
 ## Technisches Kartenfundament Zahlenheim (11.12.2026, ZH-01 bis ZH-08, Paket 1)
-Branch `feature/zahlenheim-foundation`, entwickelt auf `main` @ `2c7bfce`, mit `main` @ `660dc1f` (PR #33, CI/CD-Abschlussdokumentation) zusammengeführt; Anwendungscode-Version `0.9.0-prototype` unverändert. Freigabe F1–F6: DECISIONS.md. Paket 2 siehe unten. Nicht freigegeben: kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
+Branch `feature/zahlenheim-foundation`, entwickelt auf `main` @ `2c7bfce`, mit `main` @ `660dc1f` (PR #33, CI/CD-Abschlussdokumentation) zusammengeführt; Anwendungscode-Version `0.9.0-prototype` unverändert. Freigabe F1–F6: DECISIONS.md. Paket 2 siehe unten. *Historischer Stand zum Zeitpunkt der Umsetzung:* nicht freigegeben, kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test. **Aktueller Stand (12.12.2026):** Pakete 1–3 mit PR #34 als `d8f50fe` gemergt und am 11.12.2026 veröffentlicht (DECISIONS.md, „Paket 4: Freigaben, Merge und Veröffentlichung“).
 
 | ID | Aufgabe | Status |
 |---|---|---|
@@ -619,16 +619,16 @@ Offen für Paket 2 (nicht Teil von Paket 1): **Umstellung der öffentlichen Stan
 
 
 ## Lehrkraft-Integration Zahlenheim (11.12.2026, ZH-19 bis ZH-24)
-Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Entscheidungen G1–G11: `INTEGRATION_LEHRKRAEFTE.md`, `DECISIONS.md` „Lehrkraft-Integration Zahlenheim“. Die IDs ZH-19 bis ZH-24 vergibt dieses Konzept (vorher nicht definiert). Kein Merge, kein Deployment; Zwischenstände nicht deploybar. **Nicht freigegeben:** kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test.
+Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Entscheidungen G1–G11: `INTEGRATION_LEHRKRAEFTE.md`, `DECISIONS.md` „Lehrkraft-Integration Zahlenheim“. Die IDs ZH-19 bis ZH-24 vergibt dieses Konzept (vorher nicht definiert). *Historisch:* Kein Merge, kein Deployment; Zwischenstände nicht deploybar. **Aktueller Stand (12.12.2026, Paket 4):** ZH-24.4 (Codex) APPROVED für HEAD `ee9683e`; sechs Freigaben des Game Directors (DECISIONS.md P4-02 bis P4-07); PR #36 als `c4a714c` gemergt, CI-Lauf 49016250015 erfolgreich, veröffentlicht über Pages-Lauf 49023256099 (Deployment 8501710058). **Offen:** physische iPad-Abnahme (Issues #26, #35 bleiben offen).
 
 | ID | Aufgabe | Modell (G11) | Status |
 |---|---|---|---|
 | ZH-19 | Technisches Integrationskonzept (Befunde, Schnittstellen, Aufgabenplan, Abnahmekriterien, Entscheidungsvorlage) | Sonnet 5.5 | abgeschlossen, vom Game Director mit G1–G11 freigegeben |
-| ZH-20 | Charakterkatalog (acht Lehrkräfte), Provider-Ableitung aus `places`, Validierung; Provider ohne Angebot (G9) | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Entwurfstexte nicht freigegeben |
-| ZH-21 | Sichtbarkeit und Interaktion: `GameCore.isRevealed`, Minimap-Filter, Testschnittstelle | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); nicht unabhängig geprüft |
-| ZH-22 | Darstellung: Lehrkraftfiguren (vorläufige Vektorgrafik, Idle-Animation), Entfernen der gebackenen Lehrkraftmarker | DeepSeek V4.1 Flash (G11); auf Auftrag des Game Directors in dieser Sitzung von Claude Sonnet 5.5 umgesetzt | **implementiert, getestet** (TESTING.md); gestalterische Abnahme der Figuren (Übersicht `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png`) und unabhängiges Review ausstehend |
-| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Draft-PR #36; Review ZH-24 CHANGES REQUESTED, Nachbesserung ZH-R13 bis ZH-R17 umgesetzt, gezieltes Nachreview ausstehend |
-| ZH-24 | Unabhängiges Review (Codex) | GPT-6.2 Sol / Codex | Gesamtreview von PR #36 (HEAD `8c902ba`): CHANGES REQUESTED (ZH-R13 bis ZH-R17); gezieltes Nachreview der Nachbesserung ausstehend |
+| ZH-20 | Charakterkatalog (acht Lehrkräfte), Provider-Ableitung aus `places`, Validierung; Provider ohne Angebot (G9) | Sonnet 5.5 | **gemergt und veröffentlicht** (`c4a714c`); Begrüßungstexte freigegeben (P4-06) |
+| ZH-21 | Sichtbarkeit und Interaktion: `GameCore.isRevealed`, Minimap-Filter, Testschnittstelle | Sonnet 5.5 | **gemergt und veröffentlicht** (`c4a714c`); unabhängig geprüft (ZH-24.4 APPROVED) |
+| ZH-22 | Darstellung: Lehrkraftfiguren (vorläufige Vektorgrafik, Idle-Animation), Entfernen der gebackenen Lehrkraftmarker | DeepSeek V4.1 Flash (G11); auf Auftrag des Game Directors in dieser Sitzung von Claude Sonnet 5.5 umgesetzt | **gemergt und veröffentlicht** (`c4a714c`); Figuren als vorläufige Platzhalter akzeptiert (P4-05), Vektorgrafik nicht Endstil (GR-14) |
+| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | **gemergt und veröffentlicht** (`c4a714c`) einschließlich der Nachbesserungen ZH-R13 bis ZH-R27; physischer iPad-Test offen |
+| ZH-24 | Unabhängiges Review (Codex) | GPT-6.2 Sol / Codex | **abgeschlossen:** ZH-24 bis ZH-24.3 CHANGES REQUESTED (ZH-R13 bis ZH-R27, nachgebessert); ZH-24.4 **APPROVED** für HEAD `ee9683e` |
 
 ### Nachbesserung nach ZH-24 (12.12.2026)
 | ID | Priorität | Befund | Status |
@@ -663,3 +663,16 @@ Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nic
 | ZH-R26 | P2 | `#hud button { touch-action: none }` sperrte Pinch und Scrollen ab Schaltflächen der Lesekontexte | umgesetzt (ZD-41); echte CDP-Gesten mit Positiv- und Negativkontrollen; Wirkung auf iPadOS nur physisch prüfbar |
 | ZH-R27 | P3 | iPad-Checkliste, historische WebKit-Angaben in der PR-Beschreibung, Overlay-Test nach dem Schließen | umgesetzt (ZD-42) |
 Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.4 (gezieltes Nachreview, Codex) und der physische iPad-Test stehen aus.
+
+### Hinweis zu den Nachbesserungstabellen
+Die Statusangaben „nicht unabhängig geprüft“ und „Nachreview ausstehend“ in den Tabellen ZH-R13 bis ZH-R27 oben sind historisch; ZH-24.4 hat den Gesamtstand mit APPROVED bewertet, Paket 4 ist gemergt und veröffentlicht. Physischer iPad-Test offen.
+
+## Grafik Zahlenheim (12.12.2026, GRAFIK-01 ff.)
+Keine Roadmap (D25 bleibt pausiert); Aufgaben nur nach gesondertem Auftrag des Game Directors. Entscheidungen: DECISIONS.md GR-01 bis GR-14; Stilkonzept: `STYLE_GUIDE_ZAHLENHEIM.md`.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| GRAFIK-01 | Verbindliches Stilkonzept Zahlenheim | **abgeschlossen, vom Game Director freigegeben (12.12.2026)**; nur Dokumentation, keine Grafik, keine Implementierung; Branch `claude/friendly-davinci-neimal`, nicht gemergt |
+| GRAFIK-02 | Drei Styleframes desselben Kartenausschnitts (A GTA-nah, B Modernes 16-Bit, C Hybrid) mit Beistellblatt, Porträt, UI-Ausschnitt, Palette und Assetregister | **vorbereitet, nicht begonnen** (Ausschnitt x 2280–2800, y 1720–2080; Lieferumfang und Kriterien: `STYLE_GUIDE_ZAHLENHEIM.md` Abschnitt 9); Akzeptanz: Auswahl durch den Game Director, endgültige Palette (GR-05), Bestätigung der Ausgangswerte (GR-02); Modell offen (GR-K2) |
+| (später) | Technische Erprobung: ganzzahlige Skalierung (GR-03), 32 Fahrzeugrichtungen (GR-04), 4/8 Laufrichtungen (GR-11), Kollisionsneutralität (GR-12) | nicht beauftragt |
+

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-01 Stilkonzept Zahlenheim und Dokumentation Paket 4 (12.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Grafik, kein Code, kein Merge, kein Deployment.
+- **Neu:** `STYLE_GUIDE_ZAHLENHEIM.md` – vom Game Director freigegebenes Stilkonzept (GR-01 bis GR-14 in `DECISIONS.md`) und Vorbereitung von GRAFIK-02 (drei Styleframes desselben Kartenausschnitts).
+- **Paket 4 dokumentiert:** ZH-24.4 APPROVED, sechs Freigaben des Game Directors, Merge `c4a714c`, Veröffentlichung (Pages-Lauf 49023256099); physische iPad-Abnahme offen (`DECISIONS.md` P4-01 bis P4-10). Merge und Veröffentlichung der Pakete 1–3 (PR #34, `d8f50fe`) nachgetragen.
+- **Aktualisiert:** `AGENTS.md`, `DECISIONS.md`, `TASKS.md`, `DESIGN_SYSTEM.md`, `WORLD_ZAHLENHEIM.md`.
+
 ## Unveröffentlicht – Nachbesserung nach ZH-24.3, ZH-R26 und ZH-R27 (12.12.2026, 0.9.0-prototype unverändert)
 Branch `feature/zahlenheim-characters`, Draft-PR #36; Review ZH-24.3 (Codex): CHANGES REQUESTED zu HEAD `8220379`. Nicht gemergt, nicht deployed; gezieltes Nachreview (ZH-24.4) ausstehend. Festlegungen: `DECISIONS.md` ZD-41, ZD-42. Keine Änderung an Fahrzeugphysik, Steuerung, Kartengeometrie, Charaktergrafiken, CI oder Konzepten.
 - **ZH-R26 (P2):** Die Regel `#hud button { touch-action: none }` sperrte Pinch und Scrollen auch ab Schaltflächen in Menü, Charakterdialog und Aufgabenoverlay. Die Sperre gilt jetzt nur für Menüknopf, Fahrzeug-/Aktionstasten und Joystick. Nachweis mit echten CDP-Gesten (Pinch ab „Weiterspielen“, „Schließen“ und Tastaturtaste, Scrollen ab Aufgabentaste bei 850 × 375 px) und Negativkontrollen mit dem alten CSS.
