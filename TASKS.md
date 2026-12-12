@@ -627,5 +627,5 @@ Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Ent
 | ZH-20 | Charakterkatalog (acht Lehrkräfte), Provider-Ableitung aus `places`, Validierung; Provider ohne Angebot (G9) | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); Entwurfstexte nicht freigegeben |
 | ZH-21 | Sichtbarkeit und Interaktion: `GameCore.isRevealed`, Minimap-Filter, Testschnittstelle | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); nicht unabhängig geprüft |
 | ZH-22 | Darstellung: Lehrkraftfiguren (vorläufige Vektorgrafik, Idle-Animation), Entfernen der gebackenen Lehrkraftmarker | DeepSeek V4.1 Flash (G11); auf Auftrag des Game Directors in dieser Sitzung von Claude Sonnet 5.5 umgesetzt | **implementiert, getestet** (TESTING.md); gestalterische Abnahme der Figuren (Übersicht `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png`) und unabhängiges Review ausstehend |
-| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | nicht begonnen |
+| ZH-23 | H-1 (Fahrzeuge stoppen vor Lehrkräften), E2E, Dokumentation | Sonnet 5.5 | **implementiert, getestet** (TESTING.md); unabhängiges Gesamtreview (ZH-24) ausstehend |
 | ZH-24 | Unabhängiges Review (Codex) | GPT-6.2 Sol / Codex | nicht begonnen |

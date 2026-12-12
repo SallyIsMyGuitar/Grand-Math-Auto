@@ -9,7 +9,8 @@ import { validateMapShape, type WorldMap } from '../worldMap';
 import { validateDerivationBudget } from './budget';
 import { MIN_POST_GAP, deriveGeometry, deriveV1View, effectiveRoadWidth, type DerivedGeometry } from './derive';
 import { deriveRenderModel } from './render';
-import { deriveTeacherProviders } from './teachers';
+import { figureBarrierRects } from '../softBarrier';
+import { deriveTeacherBarriers, deriveTeacherProviders } from './teachers';
 import type { TeacherCharacter } from '../../characters/types';
 import type { Provider } from '../types';
 import {
@@ -500,10 +501,16 @@ function analyzeValidShape(spec: WorldSpecV2, options: CompileOptions): SpecAnal
 
   const playerRects: Rect[] = [...g.shared, ...g.pedestrianOnly];
   const vehicleRects: Rect[] = [...g.shared, ...g.vehicleOnly];
+  // Weiche Sperren an Figurenpositionen (ZH-23, H-1): aus den Anbieterpositionen abgeleitet, nur im Fahrzeugkanal. Der
+  // Fußgängerkanal bleibt unverändert. `vehicleColliders` enthält harte Collider und Sperren (Analysen); die Physik nutzt die Teilmengen.
+  const figureBarriers = deriveTeacherBarriers(teachers.providers);
+  const softVehicleRects = figureBarrierRects(figureBarriers, 'fahrzeug');
   const playerColliders = createColliderSet(playerRects);
-  const vehicleColliders = createColliderSet(vehicleRects);
+  const vehicleHard = createColliderSet(vehicleRects);
+  const vehicleSoft = createColliderSet(softVehicleRects);
+  const vehicleColliders = softVehicleRects.length > 0 ? createColliderSet([...vehicleRects, ...softVehicleRects]) : vehicleHard;
 
-  semanticChecks(spec, providers, g, playerColliders, vehicleColliders, vehicleRects, errors, notes);
+  semanticChecks(spec, providers, g, playerColliders, vehicleColliders, [...vehicleRects, ...softVehicleRects], errors, notes);
   if (errors.length > 0) return { errors, notes };
 
   // Eindeutige Anbieter-/Angebots-IDs wie in v1
@@ -520,6 +527,7 @@ function analyzeValidShape(spec: WorldSpecV2, options: CompileOptions): SpecAnal
     colliders: g.shared,
     playerColliders,
     vehicleColliders,
+    ...(softVehicleRects.length > 0 ? { vehicleHard, vehicleSoft, figureBarriers } : {}),
     renderModel: deriveRenderModel(spec, g),
     spec,
     notes,

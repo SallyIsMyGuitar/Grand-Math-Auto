@@ -1,5 +1,6 @@
 import { validateCharacterCatalog } from '../../characters/validate';
 import type { TeacherCharacter } from '../../characters/types';
+import type { FigureBarrier } from '../softBarrier';
 import type { Provider } from '../types';
 import type { WorldSpecV2 } from './types';
 
@@ -52,4 +53,13 @@ export function deriveTeacherProviders(spec: WorldSpecV2, characters: readonly T
     });
   }
   return { providers, errors };
+}
+
+/**
+ * Weiche Sperren der Lehrkräfte (ZH-23, H-1): je abgeleitetem Anbieter eine Sperre an **derselben** Position, zunächst nur im
+ * Fahrzeugkanal (Fahrzeuge stoppen vor Lehrkräften). Der Fußgängerkanal bleibt unverändert; für spätere Passanten genügt es,
+ * den Kanal `fussgaenger` einzutragen. Keine eigenen Koordinaten.
+ */
+export function deriveTeacherBarriers(providers: readonly Provider[]): FigureBarrier[] {
+  return providers.map((p) => ({ id: p.id, x: p.x, y: p.y, channels: ['fahrzeug'] as const }));
 }

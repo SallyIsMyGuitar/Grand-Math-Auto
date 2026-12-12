@@ -3,6 +3,7 @@ import { vehicleOverlapsAny } from '../entities/vehicle';
 import { borderRects, circleOverlapsAny, type Colliders } from './collision';
 import { checkRect, isNum, isRec, isStr, type Rec } from './guards';
 import type { RenderModel } from './renderModel';
+import type { FigureBarrier } from './softBarrier';
 import { createColliderSet } from './spatialIndex';
 import type { WorldSpecV2 } from './spec/types';
 import type { MapData, Rect } from './types';
@@ -13,6 +14,11 @@ import type { MapData, Rect } from './types';
  * jeweils die gemeinsamen Collider plus ihre kanalspezifischen. Bei v1-Karten (Diedorf) sind beide Kanäle
  * identisch und verweisen auf dieselbe Liste `colliders`.
  */
+/** Harte Fahrzeug-Collider für `stepVehicle` (ohne weiche Sperren). */
+export const vehicleHardColliders = (m: Pick<WorldMap, 'vehicleColliders' | 'vehicleHard'>): Colliders => m.vehicleHard ?? m.vehicleColliders;
+/** Weiche Fahrzeugsperren für `stepVehicle` (Parameter `soft`) oder `undefined`. */
+export const vehicleSoftColliders = (m: Pick<WorldMap, 'vehicleSoft'>): Colliders | undefined => m.vehicleSoft;
+
 export interface WorldMap {
   data: MapData;
   /** Gemeinsame Collider (Kanal „beide“): Gebäude, Hindernisse und Kartenbegrenzung. Bei v1-Karten sind das alle. */
@@ -21,6 +27,15 @@ export interface WorldMap {
   playerColliders: Colliders;
   /** Kollisionsquelle der Fahrzeuge (gemeinsame + nur für Fahrzeuge, z. B. unsichtbare Sperrlinien). */
   vehicleColliders: Colliders;
+  /**
+   * Nur Zahlenheim (ZH-23): Aufteilung von `vehicleColliders` in harte Collider (`vehicleHard`, unveränderte Kollisionsantwort)
+   * und weiche Sperren an Figurenpositionen (`vehicleSoft`, ohne Rückprall). `vehicleColliders` enthält beide und dient
+   * Analysen (Erreichbarkeit, Spawns, Wendeflächen). Fehlen die Felder, gilt alles als hart (v1-Karten, Diedorf).
+   */
+  vehicleHard?: Colliders;
+  vehicleSoft?: Colliders;
+  /** Figurensperren (Daten; aus Anbieterpositionen abgeleitet), Quelle auch für spätere Fußgängerkanäle. */
+  figureBarriers?: readonly FigureBarrier[];
   /** Abgeleitetes, rendererunabhängiges Darstellungsmodell (nur v2-Karten; v1 nutzt den Legacy-Renderer). */
   renderModel?: RenderModel;
   /** Semantische Quelle (nur v2-Karten). */

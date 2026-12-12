@@ -903,3 +903,27 @@ Prüfung der Lehrkraftfiguren und ihrer Idle-Animation, des Entfernens der gebac
 **Visuelle Übersicht:** `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png` und `.svg` (aus denselben Formen wie die Szene erzeugt: `GMA_FIGURE_DIR=… npx vitest run tests/unit/characters-figure.test.ts`), Spielausschnitt `docs/zahlenheim/zh22-ingame-marktplatz.png` (Chromium, 2-fach).
 
 **Grenzen:** Die Figuren sind eine Platzhalterlösung (G8); gestalterische Abnahme durch den Game Director steht aus. Nicht ausgeführt: WebKit lokal, physischer iPad-Test (Figurgröße auf dem Gerät), unabhängiges Review. Der Zwischenstand ist weiterhin nicht deploybar (H-1: ZH-23).
+
+## Lehrkraft-Integration Zahlenheim: ZH-23 (12.12.2026, Branch `feature/zahlenheim-characters`)
+Prüfung von H-1 (G6): gesteuerte Fahrzeuge stoppen vor Lehrkräften. Ausführung in einer Kopie im Scratchpad (Node 22, ohne WebKit); die CI des Pull-Request-Heads ist gesondert zu prüfen.
+
+**Abnahmekriterien:**
+- AK-23-1 (Stopp): `tests/unit/world/zahlenheim-h1.test.ts`: für jede der acht Lehrkräfte (darunter die vier fahrzeugerreichbaren Komma, Maß, Kubik, Zufall) Fahrt mit Volllast über `GameCore` (Einsteigen, Gas halten) aus bis zu 16 Anfahrtsrichtungen mit freiem Korridor (freie Richtungen je Lehrkraft von 16: Ziffer 9, Bruchmann 4, Komma 13, Maß 14, Winkel 6, Kubik 2, Unbekannt 3, Zufall 6): Abstand der Kollisionskreise zur Sperre in jedem Schritt ≥ 0 (keine Durchdringung), Geschwindigkeit nie negativ (**dokumentierter Grenzwert des Rückpralls: 0 px/s**), Endgeschwindigkeit 0, Kurs unverändert. Synthetisch: frontal, in 16 Winkeln und drei Schrittweiten (Tunnelschutz), Rückwärtsfahrt weg von der Sperre, erneuter Anlauf, streifende Vorbeifahrt (kein Stopp, keine Drehung). E2E (Chromium): an den vier fahrzeugerreichbaren Standorten echte Eingabe (Einsteigen, `P` halten): Fahrzeug steht 30 px vor der Lehrkraftmitte, Geschwindigkeit nie negativ, Kurs unverändert, Aussteigen ohne Dialog und ohne Fehler.
+- AK-23-2 (unverändert grün): Fahrzeugkanal 460 harte + 8 weiche Collider (Gesamtsatz 468 für Analysen), Fußgängerkanal 441; harte Collider und Fußgängerkanal sind bitgleich zur Karte ohne Katalog; die bestehenden Prüfungen zu Straßenerreichbarkeit, 14 Fahrzeug-Ausfahrten (Plan und Replay), neun Wendeflächen (Replay mit Kollisionsfreiheit), Rammtests, Fußgängererreichbarkeit der acht Lehrkräfte und die Diedorf-Regressionen (SHA-256, Fixture) laufen unverändert und bestanden; der Compiler weist Sperren in Wendeflächen und auf Spawns als Fehler aus (Gesamtsatz).
+- AK-23-3 (E2E): vollständige Suite in Chromium Desktop, iPad-Emulation und Canvas-Fallback bestanden, darunter alle Lehrkrafttests (Dialoge, Minimap vor und nach der Entdeckung, Figuren, Pause) und `prod.spec.ts`; `npm run build` mit `verify-prod-build` erfolgreich. WebKit nur in der CI.
+- AK-23-4 (Dokumentation): `README.md`, `TASKS.md`, `DECISIONS.md` (ZD-22 bis ZD-25), `ARCHITECTURE.md`, `TESTING.md`, `CHANGELOG.md`, `AGENTS.md`, `INTEGRATION_LEHRKRAEFTE.md` (Abschnitt 12), Ist-Stand und Zielkonzept getrennt.
+
+**Negativkontrollen:**
+- Harter Collider statt weicher Sperre an derselben Stelle: Rückprall deutlich negativ (−25 % ab 20 px/s) – belegt, dass der Test den Unterschied erkennt und die harte Antwort unverändert ist.
+- Leere weiche Menge und fehlender Parameter liefern eine bitgleiche Fahrspur an harten Wänden.
+- `stepVehicle` ohne `soft` (Altverhalten H-0): das Fahrzeug erreicht den Lehrkraftmittelpunkt (< 3 px).
+- Mutation: `GameCore` übergibt die Sperren nicht → alle acht Unit-Tests „Stopp vor jeder Lehrkraft“ und alle vier E2E-Tests schlagen fehl; anschließend zurückgenommen.
+- Ohne Katalog (Karte ohne Lehrkräfte): 460 Fahrzeug-Collider, keine Sperren, 441 Fußgänger-Collider.
+
+**Ergebnisse:**
+- `tsc --noEmit`: fehlerfrei.
+- Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1216 bestanden, 3 übersprungen** (53 Dateien bestanden, 1 übersprungen); 20 neu.
+- `npm run build` mit `verify-prod-build`: erfolgreich.
+- Browser, Chromium (Desktop, iPad-Emulation, Canvas-Fallback), vollständige Suite: **710 bestanden, 0 fehlgeschlagen** (11,0 min; 698 vor ZH-23 plus 12 neue: 4 je Projekt).
+
+**Grenzen:** Nicht ausgeführt: WebKit lokal, physischer iPad-Test, unabhängiges Review (ZH-24). Die Sperre schützt vor dem gesteuerten Fahrzeug; automatischer Verkehr existiert nicht. Der Stopp ist abrupt (Geschwindigkeit 0 bei Kontakt, ohne Ausrollen); eine sanftere Gestaltung ist nicht entschieden (ZD-25). Die Wiederverwendung für Fußgänger ist nur vorbereitet.

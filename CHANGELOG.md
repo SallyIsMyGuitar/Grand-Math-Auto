@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Lehrkraft-Integration Zahlenheim: ZH-23 H-1 Fahrzeuge stoppen vor Lehrkräften (12.12.2026, 0.9.0-prototype unverändert)
+Branch `feature/zahlenheim-characters`; Draft-PR, nicht gemergt, nicht deployed, unabhängiges Gesamtreview (ZH-24) ausstehend. Konzept: `INTEGRATION_LEHRKRAEFTE.md`, Abschnitt 12; Entscheidungen: `DECISIONS.md` ZD-22 bis ZD-25.
+- **Neu:** weiche Sperren (16 × 16 px) an den acht Lehrkraftpositionen, nur im Fahrzeugkanal, abgeleitet aus den Anbieterpositionen (`src/world/softBarrier.ts`, `deriveTeacherBarriers`); `stepVehicle` erhält den optionalen Parameter `soft`: Herausschieben ohne Durchdringung, Stopp bei Fahrt gegen die Sperre, kein Rückprall (Grenzwert 0 px/s), keine Drehung, kein Schaden, keine Bestrafung. `WorldMap.vehicleHard`, `vehicleSoft`, `figureBarriers`; Hilfsfunktionen `vehicleHardColliders`, `vehicleSoftColliders`.
+- **Unverändert:** harte Kollisionsantwort bei statischen Hindernissen (Rückprall, bitgleich getestet), Fußgängerkanal (441 Collider), Interaktion, Minimap, vorläufige Figuren, Kartengeometrie, Diedorf (keine Sperren), CI.
+- **Kollisionsmengen:** Fahrzeugkanal 460 harte + 8 weiche (Gesamtsatz 468 für Analysen), Fußgängerkanal 441.
+- **Tests:** `tests/unit/world/zahlenheim-h1.test.ts` (20), E2E-Ergänzung in `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (4 je Projekt); Ergebnisse und Negativkontrollen: `TESTING.md`.
+- **Nicht umgesetzt:** Wiederverwendung für Fußgänger nur vorbereitet (Kanalliste), nicht verdrahtet; kein automatischer Verkehr.
+
 ## Unveröffentlicht – Lehrkraft-Integration Zahlenheim: ZH-22 Lehrkraftfiguren und Idle-Animation (12.12.2026, 0.9.0-prototype unverändert)
 Branch `feature/zahlenheim-characters`; nicht gemergt, nicht deployed, nicht unabhängig geprüft; gestalterische Abnahme ausstehend. Konzept: `INTEGRATION_LEHRKRAEFTE.md`, Abschnitt 11.
 - **Neu:** acht individuelle Lehrkraftfiguren (vorläufige Vektorgrafik nach G8 aus dem Charakterkatalog: Form des Kennzeichens je Lehrkraft, Farbe zusätzlich; keine Assets, Z50 bleibt Ziel) als Szenenobjekte in Tiefe 4 mit deterministischer Idle-Animation (Atmung, Pendeln, Lidschlag) aus den Simulationsschritten; sie steht bei Pause, Dialog und Overlay still. Neu: `src/characters/figure.ts`, `src/characters/figureSvg.ts`, `src/scenes/teacherFigure.ts`; Abnahme-Übersicht `docs/zahlenheim/zh22-lehrkraefte-uebersicht.{png,svg}`.

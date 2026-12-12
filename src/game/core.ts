@@ -3,7 +3,7 @@ import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { circleOverlapsAny, segmentClear } from '../world/collision';
 import type { Provider, ProviderKind, Vec2 } from '../world/types';
-import type { WorldMap } from '../world/worldMap';
+import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
 
 export type PlayMode = 'onFoot' | 'driving';
 
@@ -120,7 +120,7 @@ export class GameCore {
         steer: input.steer,
         handbrake: input.action1Held, // Bremse hat Vorrang vor Gas (stepVehicle)
       };
-      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, this.map.vehicleColliders, CAR);
+      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, vehicleHardColliders(this.map), CAR, vehicleSoftColliders(this.map));
       this.player.x = vehicle.x;
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;

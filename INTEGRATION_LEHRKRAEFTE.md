@@ -2,7 +2,7 @@
 
 Stand: 11.12.2026. Branch `feature/zahlenheim-characters` (entwickelt auf `main` @ `d8f50fe`, Merge von PR #34). Dieses Dokument ist das **vom Game Director freigegebene technische Integrationskonzept** (Entscheidungen G1 bis G11 mit Präzisierungen, siehe Abschnitt 6 und `DECISIONS.md`, Abschnitt „Lehrkraft-Integration Zahlenheim“). Es ist **keine Roadmap** (D25) und ändert kein Spielkonzept; Zielkonzept (`GDD.md`, `WORLD_ZAHLENHEIM.md`) und Ist-Stand sind getrennt zu lesen.
 
-**Umsetzungsstand:** ZH-19 (Konzept) abgeschlossen; **ZH-20, ZH-21 und ZH-22 implementiert und getestet** (Abschnitte 9 bis 11); ZH-23 und ZH-24 **nicht begonnen**. Kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test; kein Merge, kein Deployment. Die Zwischenstände auf dem Branch sind **nicht deploybar**: Nach ZH-20 sind die Lehrkräfte bereits Anbieter (ansprechbar, in Minimap und Szene als Standardanbieter gezeichnet), die Minimap-Sichtbarkeit gilt seit ZH-21, die Figuren und das Entfernen der gebackenen Marker gelten seit ZH-22. Merge erst nach ZH-24 und Freigabe des Game Directors.
+**Umsetzungsstand:** ZH-19 (Konzept) abgeschlossen; **ZH-20 bis ZH-23 implementiert und getestet** (Abschnitte 9 bis 12); ZH-24 (unabhängiges Gesamtreview) **nicht begonnen**. Kein unabhängiges Review, keine fachliche Abnahme, kein physischer iPad-Test; kein Merge, kein Deployment. Die Zwischenstände auf dem Branch sind **nicht deploybar**: Nach ZH-20 sind die Lehrkräfte bereits Anbieter (ansprechbar, in Minimap und Szene als Standardanbieter gezeichnet), die Minimap-Sichtbarkeit gilt seit ZH-21, die Figuren und das Entfernen der gebackenen Marker gelten seit ZH-22. Merge erst nach ZH-24 und Freigabe des Game Directors.
 
 ## 1. Ziel und Abgrenzung
 Die acht Lehrkräfte von Zahlenheim (Z08, N43, N44, K-R) werden als ansprechbare Charaktere in die vorhandene Architektur eingebunden, unter Wiederverwendung von `WorldSpecV2`, `GameCore`, `GameScene` und HUD.
@@ -141,3 +141,12 @@ Umgesetzt wie in Abschnitt 4 geplant; Abweichungen und Festlegungen:
 - **Modell:** G11 sieht DeepSeek für ZH-22 vor; die Umsetzung erfolgte auf ausdrücklichen Auftrag des Game Directors in dieser Sitzung durch Claude Sonnet 5.5.
 - **Gestaltung:** Die Figuren sind eine Platzhalterlösung (G8). Die gestalterische Abnahme steht aus (Übersicht: `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png`, `.svg`; Ausschnitt im Spiel: `docs/zahlenheim/zh22-ingame-marktplatz.png`). Die Übersicht zeigt auch die nicht freigegebenen Entwurfstexte (G2). Pixelmaße, Palette und Animationsraster bleiben offen (K-K).
 - **Nicht ausgeführt:** WebKit lokal, physischer iPad-Test (Figurgröße auf dem Gerät), unabhängiges Review. Tests: `TESTING.md`, Abschnitt „Lehrkraft-Integration Zahlenheim: ZH-22“.
+
+## 12. Stand ZH-23 (Umsetzung H-1)
+Umgesetzt wie in Abschnitt 4 geplant; Festlegungen siehe `DECISIONS.md` ZD-22 bis ZD-25:
+- **Mechanismus:** `src/world/softBarrier.ts` (`FigureBarrier` mit Kanalliste, `figureBarrierRects`, `FIGURE_BARRIER_HALF = 8`); Ableitung aus den Anbieterpositionen in `src/world/spec/teachers.ts` (`deriveTeacherBarriers`), Aufbau der Mengen im Compiler. Keine zusätzlichen Koordinaten.
+- **Kollisionsmengen:** `vehicleHard` 460 (unverändert), `vehicleSoft` 8, `vehicleColliders` 468 (Gesamtsatz für Analysen), `playerColliders` 441 (unverändert). Ohne Katalog und für Diedorf: wie zuvor (460, keine Sperren).
+- **Physik:** `stepVehicle(…, soft?)`: harte Auflösung zuerst und unverändert, danach `resolveSoftBarriers`: Herausschieben ohne Durchdringung, bei Fahrt gegen die Sperre Geschwindigkeit 0, sonst unverändert; kein Rückprall (Grenzwert 0 px/s), keine Drehung. `GameCore` und die Replays (`runVehicleReplay`, `followPath`) nutzen dieselbe Aufteilung (`vehicleHardColliders`, `vehicleSoftColliders` in `worldMap.ts`).
+- **Unverändert:** vorläufige Charaktergrafiken, Interaktion (Reichweite, Aktion „Sprechen“), Minimap-Regeln, Kartengeometrie, Rendering.
+- **Nicht umgesetzt:** Verdrahtung des Fußgängerkanals (nur vorbereitet), automatischer Verkehr, sanftes Ausrollen vor der Figur (ZD-25).
+- Tests und Grenzen: `TESTING.md`, Abschnitt „Lehrkraft-Integration Zahlenheim: ZH-23“. ZH-24 (Codex) prüft die Pakete ZH-20 bis ZH-23 am aktuellen Head des Pull Requests.

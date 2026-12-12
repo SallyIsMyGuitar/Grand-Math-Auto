@@ -82,7 +82,11 @@ export function vehicleOverlapsAny(
 /**
  * Ein Simulationsschritt der Arcade-Fahrphysik. Kollisionen sind harmlos:
  * Das Fahrzeug wird aus Hindernissen geschoben und verliert Tempo, nimmt aber keinen Schaden.
- * Rückgabe: true, wenn ein Hindernis berührt wurde.
+ *
+ * `soft` (ZH-23, H-1): weiche Sperren an Figurenpositionen. Sie werden **nach** den harten Collidern aufgelöst: Das Fahrzeug
+ * wird ohne Durchdringung herausgeschoben und verliert nur die Geschwindigkeit gegen die Sperre (Stopp); es gibt keinen
+ * Rückprall, keine Drehung und keinen Schaden (`resolveSoftBarriers`). Ohne `soft` ist das Verhalten unverändert.
+ * Rückgabe: true, wenn ein Hindernis oder eine Sperre berührt wurde.
  */
 export function stepVehicle(
   v: VehicleState,
@@ -90,6 +94,7 @@ export function stepVehicle(
   dt: number,
   colliders: Colliders,
   params: VehicleParams = CAR,
+  soft?: Colliders,
 ): boolean {
   const throttle = Math.max(-1, Math.min(1, input.throttle));
   const steer = Math.max(-1, Math.min(1, input.steer));
@@ -117,7 +122,49 @@ export function stepVehicle(
   v.x += Math.cos(v.heading) * v.speed * dt;
   v.y += Math.sin(v.heading) * v.speed * dt;
 
-  return resolveVehicleCollisions(v, colliders, dt, params);
+  const hard = resolveVehicleCollisions(v, colliders, dt, params);
+  return soft === undefined ? hard : resolveSoftBarriers(v, soft, params) || hard;
+}
+
+/** Anteil der Fahrtrichtung entlang der Kontaktnormalen, ab dem die Fahrt als „gegen die Sperre“ gilt (wie bei der harten Antwort 0,7, also innerhalb von etwa 45° zur Kontaktnormalen: Stopp; flacher: Vorbeigleiten). */
+const SOFT_BARRIER_INTO = 0.7;
+
+/**
+ * Weiche Sperren (H-1): schiebt das Fahrzeug aus den Sperren heraus (keine Durchdringung) und setzt die Geschwindigkeit auf 0,
+ * wenn es gegen die Sperre fährt. Die Geschwindigkeit wird **nie umgekehrt** (kein Rückprall); flaches, streifendes Berühren ändert sie nicht (das Fahrzeug gleitet vorbei).
+ * Rückwärts von der Sperre weg bleibt immer möglich.
+ */
+function resolveSoftBarriers(v: VehicleState, soft: Colliders, params: VehicleParams): boolean {
+  const { offsets, radius } = collisionCircleOffsets(params);
+  let collided = false;
+  let nx = 0;
+  let ny = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    let hit = false;
+    for (const off of offsets) {
+      const cx = v.x + Math.cos(v.heading) * off;
+      const cy = v.y + Math.sin(v.heading) * off;
+      const res = resolveCircle(cx, cy, radius, soft);
+      if (res.collided) {
+        v.x += res.x - cx;
+        v.y += res.y - cy;
+        nx += res.nx;
+        ny += res.ny;
+        hit = true;
+        collided = true;
+      }
+    }
+    if (!hit) break;
+  }
+  if (collided && v.speed !== 0) {
+    const nLen = Math.hypot(nx, ny);
+    if (nLen > 0.0001) {
+      const dir = v.speed > 0 ? 1 : -1;
+      const toward = -(dir * (Math.cos(v.heading) * nx + Math.sin(v.heading) * ny)) / nLen;
+      if (toward > SOFT_BARRIER_INTO) v.speed = 0;
+    }
+  }
+  return collided;
 }
 
 function resolveVehicleCollisions(

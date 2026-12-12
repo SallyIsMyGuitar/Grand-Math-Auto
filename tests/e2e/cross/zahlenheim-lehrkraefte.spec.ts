@@ -2,7 +2,9 @@
 // Läuft gegen den instrumentierten E2E-Build mit der Standardwelt Zahlenheim (`openGame(page, '', null)`).
 // Minimap-Sichtbarkeit: ZH-21. Darstellung und Fahrzeugverhalten folgen mit ZH-22 und ZH-23.
 import { idlePose } from '../../../src/characters/figure';
-import { expect, frames, openGame, simWait, snap, teleport, test } from '../helpers';
+import { PLAYER } from '../../../src/config';
+import { CAR } from '../../../src/entities/vehicle';
+import { expect, frames, openGame, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
 
 test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
   test('die Karte meldet acht Lehrkräfte mit stabilen IDs und noch keine Entdeckung', async ({ page }) => {
@@ -167,4 +169,54 @@ test.describe('Zahlenheim: Lehrkraftfiguren und Idle-Animation (ZH-22)', () => {
     const d3 = await snap(page);
     expect(d3.figures.some((f, i) => f.pose !== d1.figures[i]!.pose)).toBe(true);
   });
+});
+
+// ZH-23 (H-1): Fahrzeuge stoppen vor Lehrkräften – Browser, echte Eingabe (Einsteigen, Gas halten), vier fahrzeugerreichbare Standorte.
+// Anfahrtswinkel: Index k der 16 Kompassrichtungen, für die der Anfahrtskorridor frei von harten Hindernissen ist (Unit-Test im Repo).
+const APPROACH: { id: string; k: number }[] = [
+  { id: 'herr-komma', k: 0 }, { id: 'frau-mass', k: 0 }, { id: 'frau-kubik', k: 0 }, { id: 'frau-zufall', k: 4 },
+];
+test.describe('Zahlenheim: Fahrzeug stoppt vor der Lehrkraft (H-1)', () => {
+  for (const { id, k } of APPROACH) {
+    test(`${id}: Stopp ohne Durchdringung, Rückprall und Drehung; Aussteigen ohne Folgen`, async ({ page, keys }) => {
+      const errors = await openGame(page, '', null);
+      const s0 = await snap(page);
+      const t = s0.providers.find((p) => p.id === id)!;
+      const car = s0.vehicles[0]!;
+      const a = (k / 16) * Math.PI * 2;
+      const x = t.x - Math.cos(a) * 90;
+      const y = t.y - Math.sin(a) * 90;
+      await teleportVehicle(page, car.id, x, y, a, 0);
+      const side = CAR.width / 2 + PLAYER.radius + 4;
+      await teleport(page, x - Math.sin(a) * side, y + Math.cos(a) * side); // linker Zugangspunkt
+      await expect(page.getByTestId('action1')).toContainText('Einsteigen', { timeout: 15_000 });
+      await keys.tap('KeyL');
+      await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+      await keys.down('KeyP');
+      let minSpeed = Infinity;
+      await expect
+        .poll(
+          async () => {
+            const v = (await snap(page)).vehicles.find((q) => q.id === car.id)!;
+            minSpeed = Math.min(minSpeed, v.speed);
+            return Math.hypot(t.x - v.x, t.y - v.y) < 33 && v.speed === 0;
+          },
+          { timeout: 20_000, message: 'Fahrzeug erreicht die Lehrkraft und steht' },
+        )
+        .toBe(true);
+      await simWait(page, 1); // weiter Gas: bleibt stehen, dringt nicht ein
+      const v = (await snap(page)).vehicles.find((q) => q.id === car.id)!;
+      expect(v.speed).toBe(0);
+      expect(minSpeed).toBeGreaterThanOrEqual(0); // kein Rückprall
+      expect(v.heading).toBeCloseTo(a, 6); // keine Drehung
+      const dist = Math.hypot(t.x - v.x, t.y - v.y);
+      expect(dist).toBeGreaterThan(29); // Fahrzeugspitze (22 px) + halbe Sperre (8 px) = 30 px: kein Durchdringen
+      expect(dist).toBeLessThan(33);
+      await keys.up('KeyP');
+      await keys.tap('KeyL'); // Aussteigen
+      await expect.poll(async () => (await snap(page)).mode).toBe('onFoot');
+      expect((await snap(page)).dialogProviderId).toBeNull(); // keine Bestrafung, kein Dialog, kein Fehler
+      expect(errors).toEqual([]);
+    });
+  }
 });
