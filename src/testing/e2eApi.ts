@@ -27,12 +27,15 @@ export interface E2eSnapshot {
   /** Tatsächlich verwendeter Renderer (Phaser.AUTO kann auf Canvas zurückfallen). */
   renderer: 'webgl' | 'canvas';
   /** Aktueller Eingabezustand der gemeinsamen Eingabe (Neutralität nach Resets prüfen). */
-  input: { axisX: number; axisY: number; steer: number; action1Held: boolean; action2Held: boolean; locked: boolean };
+  input: { axisX: number; axisY: number; steer: number; action1Held: boolean; action2Held: boolean; action3Held: boolean; locked: boolean };
   /** Anbieter der Karte (Lehrkräfte/Terminals) und Ziel der unteren Aktionstaste. */
   providers: { id: string; kind: string; x: number; y: number }[];
   /** Offener Anbieterdialog (ID) oder null; Entdeckungen der laufenden Sitzung. */
   dialogProviderId: string | null;
   discoveredTeacherIds: string[];
+  revealedProviderIds: string[];
+  /** Lehrkraftfiguren der Szene (ZH-22): Kennung, Idle-Pose, Zeichentiefe und Position. */
+  figures: { id: string; pose: number; depth: number; x: number; y: number }[];
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
@@ -127,11 +130,14 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
           steer: input.getSteer(),
           action1Held: input.isHeld('action1'),
           action2Held: input.isHeld('action2'),
+          action3Held: input.isHeld('action3'),
           locked: input.isLocked,
         },
         providers: core.providers.map((p) => ({ id: p.id, kind: p.kind, x: p.x, y: p.y })),
         dialogProviderId: scene.hudRef?.openDialogProviderId ?? null,
         discoveredTeacherIds: [...core.discoveredTeacherIds],
+        figures: scene.figureStates,
+        revealedProviderIds: core.providers.filter((p) => core.isRevealed(p)).map((p) => p.id),
         pauseChanges,
         obstacleContacts: stats.contacts,
         extremes: { ...stats.extremes },

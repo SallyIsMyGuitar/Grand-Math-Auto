@@ -1,5 +1,5 @@
 import { borderRects } from '../collision';
-import type { Building, MapData, Obstacle, ObstacleKind, Rect, Road, VehicleSpawn } from '../types';
+import type { Building, MapData, Obstacle, ObstacleKind, Provider, Rect, Road, VehicleSpawn } from '../types';
 import {
   ROAD_CLASS_DRIVABLE,
   ROAD_CLASS_WIDTH,
@@ -194,7 +194,7 @@ export function deriveGeometry(spec: WorldSpecV2): DerivedGeometry {
 }
 
 /** v1-kompatible Sicht (`MapData`) für Spielkern, Minimap und HUD. */
-export function deriveV1View(spec: WorldSpecV2, g: DerivedGeometry): MapData {
+export function deriveV1View(spec: WorldSpecV2, g: DerivedGeometry, derivedProviders: readonly Provider[] = []): MapData {
   const buildings: Building[] = (spec.buildings ?? []).map((b) => ({ id: b.id, ...b.rect }));
   const roads: Road[] = g.roads
     .filter((r) => ROAD_CLASS_DRIVABLE[r.spec.roadClass])
@@ -217,6 +217,6 @@ export function deriveV1View(spec: WorldSpecV2, g: DerivedGeometry): MapData {
     buildings,
     obstacles: g.obstacles,
     vehicles: g.vehicles,
-    providers: (spec.providers ?? []).map((p) => ({ ...p })),
+    providers: [...(spec.providers ?? []), ...derivedProviders].map((p) => ({ ...p })),
   };
 }

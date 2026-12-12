@@ -79,10 +79,26 @@ export function vehicleOverlapsAny(
   );
 }
 
+/** Rundungstoleranz (px) für die Gültigkeit einer Pose: Nach dem Herausschieben liegt ein Kreis mathematisch exakt auf der Kante, numerisch bis ~1e-13 darin. */
+export const POSE_EPSILON = 1e-6;
+
+/**
+ * Durchdringt das Fahrzeug an dieser Pose ein Hindernis um mehr als die Rundungstoleranz? (ZH-R13: Gültigkeitsprüfung der Endpose;
+ * `vehicleOverlapsAny` mit um `POSE_EPSILON` verkleinerten Kollisionskreisen.)
+ */
+export function vehiclePenetrates(x: number, y: number, heading: number, colliders: Colliders, params: VehicleParams = CAR): boolean {
+  return vehicleOverlapsAny(x, y, heading, colliders, { ...params, width: params.width - 2 * POSE_EPSILON });
+}
+
 /**
  * Ein Simulationsschritt der Arcade-Fahrphysik. Kollisionen sind harmlos:
  * Das Fahrzeug wird aus Hindernissen geschoben und verliert Tempo, nimmt aber keinen Schaden.
- * Rückgabe: true, wenn ein Hindernis berührt wurde.
+ *
+ * `soft` (ZH-23, H-1): weiche Sperren an Figurenpositionen. Sie werden **nach** den harten Collidern aufgelöst: Das Fahrzeug
+ * wird ohne Durchdringung herausgeschoben und verliert nur die Geschwindigkeit gegen die Sperre (Stopp); es gibt keinen
+ * Rückprall, keine Drehung und keinen Schaden (`resolveSoftBarriers`). Ohne `soft` ist das Verhalten unverändert. Berührt eine Sperre das
+ * Fahrzeug, wird die Endpose gegen die harten Collider **und** die Sperren geprüft und notfalls auf eine gültige Pose zurückgeführt (`settleAfterSoft`, ZH-R13).
+ * Rückgabe: true, wenn ein Hindernis oder eine Sperre berührt wurde.
  */
 export function stepVehicle(
   v: VehicleState,
@@ -90,9 +106,13 @@ export function stepVehicle(
   dt: number,
   colliders: Colliders,
   params: VehicleParams = CAR,
+  soft?: Colliders,
 ): boolean {
   const throttle = Math.max(-1, Math.min(1, input.throttle));
   const steer = Math.max(-1, Math.min(1, input.steer));
+  const x0 = v.x;
+  const y0 = v.y;
+  const heading0 = v.heading;
 
   if (input.handbrake) {
     v.speed = approach(v.speed, 0, params.brakeDecel * 1.5 * dt);
@@ -117,7 +137,103 @@ export function stepVehicle(
   v.x += Math.cos(v.heading) * v.speed * dt;
   v.y += Math.sin(v.heading) * v.speed * dt;
 
-  return resolveVehicleCollisions(v, colliders, dt, params);
+  const hard = resolveVehicleCollisions(v, colliders, dt, params);
+  if (soft === undefined) return hard;
+  const touched = resolveSoftBarriers(v, soft, params);
+  if (touched) settleAfterSoft(v, colliders, soft, params, { x: x0, y: y0, heading: heading0 });
+  return touched || hard;
+}
+
+/**
+ * ZH-R13: Gültigkeit der Endpose nach der weichen Auflösung. Die weiche Auflösung schiebt nur aus den Sperren heraus und kennt die
+ * harten Collider nicht; in Engstellen (Sperre nahe einer Wand) kann sie das Fahrzeug in einen harten Collider drücken.
+ * Ablauf (nur wenn eine Sperre berührt wurde; reiner Hartkontakt bleibt unberührt und damit bitgleich):
+ * 1. Endpose gegen hart **und** weich prüfen; gültig → fertig.
+ * 2. Bis zu 4 Runden abwechselnd hart und weich herausschieben (ohne Geschwindigkeitsänderung durch die harte Antwort); gültig → Stopp (Geschwindigkeit 0, weil das Fahrzeug eingeklemmt war).
+ * 3. Sonst Rückfall auf die gültige Pose vor dem Schritt (Ort und Kurs), Geschwindigkeit 0. Bleibt auch diese ungültig (nur bei ungültigem Ausgangszustand), bleibt das Ergebnis aus 2.
+ */
+function settleAfterSoft(
+  v: VehicleState,
+  colliders: Colliders,
+  soft: Colliders,
+  params: VehicleParams,
+  before: { x: number; y: number; heading: number },
+): void {
+  if (!vehiclePenetrates(v.x, v.y, v.heading, colliders, params) && !vehiclePenetrates(v.x, v.y, v.heading, soft, params)) return;
+  for (let round = 0; round < 4; round++) {
+    pushOut(v, colliders, params);
+    pushOut(v, soft, params);
+    if (!vehiclePenetrates(v.x, v.y, v.heading, colliders, params) && !vehiclePenetrates(v.x, v.y, v.heading, soft, params)) {
+      v.speed = 0;
+      return;
+    }
+  }
+  if (!vehiclePenetrates(before.x, before.y, before.heading, colliders, params) && !vehiclePenetrates(before.x, before.y, before.heading, soft, params)) {
+    v.x = before.x;
+    v.y = before.y;
+    v.heading = before.heading;
+  }
+  v.speed = 0;
+}
+
+/** Schiebt das Fahrzeug (bis zu 3 Durchläufe) aus einer Kollisionsmenge heraus; ändert weder Geschwindigkeit noch Kurs. */
+function pushOut(v: VehicleState, set: Colliders, params: VehicleParams): void {
+  const { offsets, radius } = collisionCircleOffsets(params);
+  for (let pass = 0; pass < 3; pass++) {
+    let hit = false;
+    for (const off of offsets) {
+      const cx = v.x + Math.cos(v.heading) * off;
+      const cy = v.y + Math.sin(v.heading) * off;
+      const res = resolveCircle(cx, cy, radius, set);
+      if (res.collided) {
+        v.x += res.x - cx;
+        v.y += res.y - cy;
+        hit = true;
+      }
+    }
+    if (!hit) break;
+  }
+}
+
+/** Anteil der Fahrtrichtung entlang der Kontaktnormalen, ab dem die Fahrt als „gegen die Sperre“ gilt (wie bei der harten Antwort 0,7, also innerhalb von etwa 45° zur Kontaktnormalen: Stopp; flacher: Vorbeigleiten). */
+const SOFT_BARRIER_INTO = 0.7;
+
+/**
+ * Weiche Sperren (H-1): schiebt das Fahrzeug aus den Sperren heraus (keine Durchdringung) und setzt die Geschwindigkeit auf 0,
+ * wenn es gegen die Sperre fährt. Die Geschwindigkeit wird **nie umgekehrt** (kein Rückprall); flaches, streifendes Berühren ändert sie nicht (das Fahrzeug gleitet vorbei).
+ * Von der Sperre weg führt die Rückwärtsfahrt (`throttle < 0`): `GameCore` übergibt sie, wenn L nach dem Stillstand weiter gehalten wird (EXT-01, ZH-R15).
+ */
+function resolveSoftBarriers(v: VehicleState, soft: Colliders, params: VehicleParams): boolean {
+  const { offsets, radius } = collisionCircleOffsets(params);
+  let collided = false;
+  let nx = 0;
+  let ny = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    let hit = false;
+    for (const off of offsets) {
+      const cx = v.x + Math.cos(v.heading) * off;
+      const cy = v.y + Math.sin(v.heading) * off;
+      const res = resolveCircle(cx, cy, radius, soft);
+      if (res.collided) {
+        v.x += res.x - cx;
+        v.y += res.y - cy;
+        nx += res.nx;
+        ny += res.ny;
+        hit = true;
+        collided = true;
+      }
+    }
+    if (!hit) break;
+  }
+  if (collided && v.speed !== 0) {
+    const nLen = Math.hypot(nx, ny);
+    if (nLen > 0.0001) {
+      const dir = v.speed > 0 ? 1 : -1;
+      const toward = -(dir * (Math.cos(v.heading) * nx + Math.sin(v.heading) * ny)) / nLen;
+      if (toward > SOFT_BARRIER_INTO) v.speed = 0;
+    }
+  }
+  return collided;
 }
 
 function resolveVehicleCollisions(

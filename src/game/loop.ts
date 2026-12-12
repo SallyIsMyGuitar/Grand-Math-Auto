@@ -12,7 +12,9 @@ export function readInputFrame(input: InputState, consumeEdges: boolean): InputF
     action1Held: input.isHeld('action1'),
     action1Pressed: consumeEdges && input.consumePressed('action1'),
     action2Held: input.isHeld('action2'),
+    action3Pressed: consumeEdges && input.consumePressed('action3'),
     throttleReleaseCount: input.throttleReleaseCount,
+    brakeReleaseCount: input.brakeReleaseCount,
   };
 }
 

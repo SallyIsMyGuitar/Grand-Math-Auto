@@ -4,7 +4,7 @@ const UP = ['KeyW', 'ArrowUp'];
 const DOWN = ['KeyS', 'ArrowDown'];
 const LEFT = ['KeyA', 'ArrowLeft'];
 const RIGHT = ['KeyD', 'ArrowRight'];
-const ACTION_KEYS: Record<string, ActionId> = { KeyL: 'action1', KeyP: 'action2' };
+const ACTION_KEYS: Record<string, ActionId> = { KeyL: 'action1', KeyP: 'action2', KeyE: 'action3' };
 
 const GAME_KEYS = new Set([...UP, ...DOWN, ...LEFT, ...RIGHT, ...Object.keys(ACTION_KEYS)]);
 
@@ -44,6 +44,7 @@ export class KeyboardSource implements ResettableSource {
     this.input.setSteer('keyboard', 0);
     this.input.setAction('keyboard', 'action1', false);
     this.input.setAction('keyboard', 'action2', false);
+    this.input.setAction('keyboard', 'action3', false);
   }
 
   /** Registriert die Tastaturlistener; die Rückgabe entfernt sie und meldet die Quelle ab. */

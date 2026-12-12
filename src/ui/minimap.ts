@@ -70,6 +70,7 @@ export class Minimap {
     ctx.lineWidth = Math.max(1, u / 4);
     ctx.strokeStyle = '#23272b';
     for (const pr of this.core.providers) {
+      if (!this.core.isRevealed(pr)) continue; // unentdeckte Lehrkräfte erscheinen erst nach dem ersten Gespräch
       const cx = pr.x * s;
       const cy = pr.y * s;
       const r = u * 1.5;
