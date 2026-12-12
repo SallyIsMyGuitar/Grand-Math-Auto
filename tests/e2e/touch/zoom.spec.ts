@@ -1,7 +1,7 @@
 // Issue #35: ungewollter Zoom auf dem iPad (Safari). Automatisch prüfbar sind nur die Schutzmaßnahmen (Gestenereignisse,
 // Doppeltipp-Abbruch auf der Spielsteuerung, touch-action, keine nativen Eingabefelder); die tatsächliche Wirkung auf einem echten
 // iPad ist damit NICHT nachgewiesen und bleibt ein verpflichtender physischer Test (TESTING.md).
-import { expect, openGame, snap, teleport, test } from '../helpers';
+import { expect, openGame, snap, teleport, teleportVehicle, test, withFrozenClock } from '../helpers';
 import { openTestView, ov, taskQuery } from '../overlay/helpers';
 import { pickAll } from '../overlay/seeds';
 
@@ -40,32 +40,119 @@ test.describe('Zoom-Schutz (Issue #35)', () => {
     expect(result).toEqual({ gesturestart: true, gesturechange: true, gestureend: true, touchstart: false });
   });
 
-  test('Doppeltipp auf die Spielsteuerung wird abgebrochen; Menüschaltflächen (click) bleiben unbeeinflusst; Negativkontrolle langsames Tippen', async ({ page }) => {
+  /** Zeichnet je touchend auf, ob das Ereignis nach dem Zoom-Schutz abgebrochen (defaultPrevented) ist; Zuordnung über data-testid bzw. Tag. */
+  const recordTouchEnds = (page: import('@playwright/test').Page): Promise<void> =>
+    page.evaluate(() => {
+      const w = window as unknown as { __ends: { target: string; prevented: boolean }[]; __endsInstalled?: boolean };
+      w.__ends = [];
+      if (w.__endsInstalled) return;
+      w.__endsInstalled = true;
+      document.addEventListener(
+        'touchend',
+        (e) => {
+          const el = e.target as HTMLElement;
+          w.__ends.push({ target: el.closest('[data-testid]')?.getAttribute('data-testid') ?? el.tagName.toLowerCase(), prevented: e.defaultPrevented });
+        },
+        { passive: true },
+      );
+    });
+  const ends = (page: import('@playwright/test').Page): Promise<{ target: string; prevented: boolean }[]> =>
+    page.evaluate(() => (window as unknown as { __ends: { target: string; prevented: boolean }[] }).__ends);
+  /**
+   * Zwei Tipps „unmittelbar nacheinander“: Die Uhr der Seite steht dabei still (`withFrozenClock`), damit die Latenz der Testwerkzeuge
+   * das Zeitfenster des Doppeltipps nicht verfehlt. Das exakte Zeitfenster prüfen die Unit-Tests; hier geht es um die Wirkung am
+   * echten Touch-Ereignis. Gibt zurück, ob der erste Tipp frei blieb und der zweite abgebrochen wurde.
+   */
+  const fastPairIsBlocked = async (page: import('@playwright/test').Page, tap: () => Promise<void>): Promise<boolean> => {
+    await recordTouchEnds(page);
+    await withFrozenClock(page, async () => {
+      await tap();
+      await tap();
+    });
+    const r = await ends(page);
+    return r.length === 2 && !r[0]!.prevented && r[1]!.prevented;
+  };
+  /** Mittelpunkt eines Bedienelements; vorab lesen, damit zwischen schnellen Tipps keine Messung (Latenz) liegt. */
+  const centreOf = async (page: import('@playwright/test').Page, testId: string): Promise<{ x: number; y: number }> => {
+    const b = (await page.getByTestId(testId).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+
+  test('Doppeltipp auf dasselbe Bedienelement wird abgebrochen (echte Touch-Tipps); langsames Tippen und Menü bleiben unberührt', async ({ page }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
     await expect(page.getByTestId('action1')).toBeVisible({ timeout: 15_000 });
-    const r = await page.evaluate(async () => {
-      const tap = (sel: string): boolean => {
-        const el = document.querySelector(sel)!;
-        const e = new Event('touchend', { bubbles: true, cancelable: true });
-        el.dispatchEvent(e);
-        return e.defaultPrevented;
-      };
-      const wait = (ms: number): Promise<void> => new Promise((res) => setTimeout(res, ms));
-      const fast = [tap('[data-testid="action1"]'), tap('[data-testid="action1"]'), tap('[data-testid="action1"]')];
-      await wait(500);
-      const slow = [tap('[data-testid="action1"]'), (await wait(450), tap('[data-testid="action1"]'))];
-      await wait(500);
-      const menu = [tap('[data-testid="menu-button"]'), tap('[data-testid="menu-button"]')];
-      await wait(500);
-      const canvas = [tap('#game canvas'), tap('#game canvas')];
-      return { fast, slow, menu, canvas };
+    await page.getByTestId('action1').tap(); // Einsteigen; danach ist das HUD ruhig, damit die Tipps unten dicht aufeinander folgen
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    await expect(page.getByTestId('action3')).toBeVisible();
+    const l = await centreOf(page, 'action1');
+    const tapL = (): Promise<void> => page.touchscreen.tap(l.x, l.y);
+    expect(await fastPairIsBlocked(page, tapL), 'schneller zweiter Tipp auf dieselbe Taste abgebrochen').toBe(true);
+    // Langsam (≥ 600 ms Abstand): nie abgebrochen, unabhängig von der Latenz.
+    await page.waitForTimeout(600);
+    await recordTouchEnds(page);
+    await tapL();
+    await page.waitForTimeout(600);
+    await tapL();
+    const slow = await ends(page);
+    expect(slow.map((e) => e.prevented), `Tipps: ${JSON.stringify(slow)}`).toEqual([false, false]);
+  });
+
+  test('ZH-R20: die Berührungsziele der Aktionstasten bleiben beim Wechsel der Beschriftung bestehen (touchend erreicht den Zoom-Schutz)', async ({ page }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    await expect(page.getByTestId('action1')).toBeVisible({ timeout: 15_000 });
+    await page.getByTestId('action1').tap();
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    await expect(page.getByTestId('action3')).toBeVisible();
+    await page.evaluate(() => {
+      const keep: Element[] = [];
+      for (const id of ['action1', 'action2', 'action3']) keep.push(...document.querySelectorAll(`[data-testid="${id}"] > span`));
+      (window as unknown as { __spans: Element[] }).__spans = keep;
     });
-    expect(r.fast, 'erster Tipp frei, Folgetipps abgebrochen').toEqual([false, true, true]);
-    expect(r.slow, 'langsames Tippen bleibt unberührt').toEqual([false, false]);
-    expect(r.menu, 'Menü-Schaltfläche (click) nie abgebrochen').toEqual([false, false]);
-    expect(r.canvas, 'Spielfläche: Doppeltipp abgebrochen').toEqual([false, true]);
+    // Beschriftungswechsel: Fahrt (L „Bremsen“, E gesperrt) und zurück in den Stillstand.
+    await teleportVehicle(page, car.id, 300, 600, 0, 120);
+    await expect(page.getByTestId('action1')).toContainText('Bremsen', { timeout: 10_000 });
+    await expect(page.getByTestId('action3')).toHaveAttribute('aria-disabled', 'true');
+    const r = await page.evaluate(() => {
+      const spans = (window as unknown as { __spans: Element[] }).__spans;
+      return { count: spans.length, connected: spans.filter((s) => s.isConnected).length };
+    });
+    expect(r.count).toBe(6);
+    expect(r.connected, 'Beschriftungselemente wurden nicht ersetzt').toBe(6);
+  });
+
+  test('ZH-R20: unabhängige Berührungen verschiedener Bedienelemente (Joystick, Taste) sind kein Doppeltipp', async ({ page }) => {
+    await openGame(page);
+    const car = (await snap(page)).vehicles[0]!;
+    await teleport(page, car.x, car.y - 30);
+    await expect(page.getByTestId('action1')).toBeVisible({ timeout: 15_000 });
+    const [j, a, m] = [await centreOf(page, 'joystick'), await centreOf(page, 'action1'), await centreOf(page, 'menu-button')];
+    await recordTouchEnds(page);
+    await page.touchscreen.tap(j.x, j.y);
+    await page.touchscreen.tap(a.x, a.y);
+    await page.touchscreen.tap(m.x, m.y); // Menü (click) wird nie abgebrochen
+    const r = await ends(page);
+    expect(r.map((e) => e.target), `Tipps: ${JSON.stringify(r)}`).toEqual(['joystick', 'action1', 'menu-button']);
+    expect(r.map((e) => e.prevented), `Tipps: ${JSON.stringify(r)}`).toEqual([false, false, false]);
+    await expect(page.getByTestId('menu')).toBeVisible();
+  });
+
+  test('ZH-R20: räumlich getrennte Tipps auf der Spielfläche sind kein Doppeltipp, nahe beieinanderliegende schon', async ({ page }) => {
+    await openGame(page);
+    const vp = page.viewportSize()!;
+    const cx = vp.width / 2;
+    const cy = vp.height / 2;
+    await recordTouchEnds(page);
+    await page.touchscreen.tap(cx - 150, cy);
+    await page.touchscreen.tap(cx + 150, cy); // 300 px entfernt: nie ein Doppeltipp, auch bei beliebig kleiner Latenz
+    const far = await ends(page);
+    expect(far.map((e) => e.prevented), `Tipps: ${JSON.stringify(far)}`).toEqual([false, false]);
+    await page.waitForTimeout(600);
+    const near = (): Promise<void> => page.touchscreen.tap(cx, cy);
+    expect(await fastPairIsBlocked(page, near), 'nahe beieinanderliegende schnelle Tipps abgebrochen').toBe(true);
   });
 
   test('schnelles wiederholtes Betätigen der Spielsteuerung: Seite bleibt unvergrößert, Steuerung reagiert weiter', async ({ page }) => {

@@ -18,6 +18,8 @@ export class Hud {
   private readonly resumeButton: HTMLButtonElement;
   private readonly menuButton: HTMLButtonElement;
   private lastActionsKey = '';
+  /** Beschriftungselemente der Aktionstasten (einmal angelegt, danach nur umbeschriftet). */
+  private readonly actionParts = new Map<string, { keyEl: HTMLElement; labelEl: HTMLElement }>();
   /** Pause = ein modales Overlay (Menü oder Anbieterdialog) ist offen. Ein gemeinsamer Mechanismus für beide. */
   private paused = false;
   private activeOverlay: HTMLElement | null = null;
@@ -348,14 +350,20 @@ export class Hud {
         continue;
       }
       el.hidden = false;
-      el.textContent = '';
-      const keyEl = document.createElement('span');
-      keyEl.className = 'action-key';
-      keyEl.textContent = action.key;
-      const labelEl = document.createElement('span');
-      labelEl.className = 'action-label';
-      labelEl.textContent = action.label;
-      el.append(keyEl, labelEl);
+      // Die Teilelemente bleiben bestehen und werden nur umbeschriftet: Wird der Inhalt einer Taste während einer Berührung neu
+      // aufgebaut, geht das touchend an ein abgelöstes Element und erreicht keinen Listener mehr (der Zoom-Schutz sähe den Tipp nicht).
+      let parts = this.actionParts.get(slot);
+      if (!parts) {
+        const keyEl = document.createElement('span');
+        keyEl.className = 'action-key';
+        const labelEl = document.createElement('span');
+        labelEl.className = 'action-label';
+        el.append(keyEl, labelEl);
+        parts = { keyEl, labelEl };
+        this.actionParts.set(slot, parts);
+      }
+      parts.keyEl.textContent = action.key;
+      parts.labelEl.textContent = action.label;
       el.setAttribute('aria-disabled', String(!action.enabled));
       el.classList.toggle('disabled', !action.enabled);
     }
