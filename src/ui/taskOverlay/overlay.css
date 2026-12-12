@@ -122,7 +122,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom; /* Spalten scrollen vertikal; Pinch-Zoom bleibt möglich (ZH-R23) */
   -webkit-overflow-scrolling: touch;
   padding: 16px 20px;
 }

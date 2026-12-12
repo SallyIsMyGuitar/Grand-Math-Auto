@@ -233,7 +233,9 @@ export function installZoomGuard(env?: Partial<ZoomGuardEnv>): ZoomGuard {
         const rec = active.get(touch.identifier);
         active.delete(touch.identifier);
         if (!rec || rec.control === null) continue;
-        const isTap = !rec.multi && !rec.moved && t - rec.t0 <= TAP_MAX_MS;
+        // ZH-R24: Der Abstand Start→Ende zählt auch ohne touchmove (z. B. wenn die Bewegung nicht gemeldet wurde).
+        const travelled = Math.hypot(touch.clientX - rec.x, touch.clientY - rec.y);
+        const isTap = !rec.multi && !rec.moved && travelled <= TAP_SLOP_PX && t - rec.t0 <= TAP_MAX_MS;
         if (!isTap) {
           lastTap.delete(rec.control);
           continue;

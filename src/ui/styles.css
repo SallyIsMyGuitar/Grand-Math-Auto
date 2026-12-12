@@ -25,7 +25,9 @@ body {
   overflow: hidden;
   background: #2b2f33;
   overscroll-behavior: none;
-  touch-action: none;
+  /* Kein touch-action hier (ZH-R23): Die Zoom-Sperre gilt nur für Spielwelt (#game) und Spielsteuerung (HUD-Tasten, Joystick);
+     Lesekontexte (Menü, Dialog, Aufgabenoverlay) lassen Pinch zu. touch-action wird über alle Vorfahren geschnitten, ein
+     `none` auf html/body würde jeden Pinch in der ganzen Seite sperren. */
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--ui-fg);
 }
@@ -38,6 +40,7 @@ body {
 #game {
   position: absolute;
   inset: 0;
+  touch-action: none; /* Spielwelt: kein Zoom, kein Scrollen */
 }
 
 #game canvas {
@@ -199,7 +202,8 @@ body {
   /* Geringe Bildschirmhöhe: nur der Dialog scrollt, nie die Spielwelt. */
   overflow-y: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  /* Lesekontext (Menü, Charakterdialog): Scrollen, Tippen und Pinch-Zoom; kein Doppeltipp-Zoom (ZH-R23). */
+  touch-action: manipulation;
   padding: calc(var(--safe-top) + var(--gap)) calc(var(--safe-right) + var(--gap)) calc(var(--safe-bottom) + var(--gap)) calc(var(--safe-left) + var(--gap));
 }
 

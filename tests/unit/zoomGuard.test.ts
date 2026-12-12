@@ -33,7 +33,7 @@ function ev(type: string, target: unknown, cancelable = true, changedTouches: Fa
   };
 }
 
-const VIEWPORT = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+const VIEWPORT = 'width=device-width, initial-scale=1.0, viewport-fit=cover'; // wie index.html (ZH-R23: ohne Zoom-Sperre in der Meta)
 
 class FakeDoc {
   readonly listeners = new Map<string, { fn: Listener; opts: unknown }[]>();
@@ -89,14 +89,14 @@ function setup(vv: FakeViewport | null = new FakeViewport()): Setup {
 const touch = (id: number, target: unknown, x = 100, y = 100): FakeTouch => ({ identifier: id, target, clientX: x, clientY: y });
 
 /** Ein Einfingertipp (touchstart, optional touchmove, touchend nach `dur` ms); gibt das touchend-Ereignis zurück. */
-function tap(s: Setup, target: unknown, o: { id?: number; x?: number; y?: number; dur?: number; moveTo?: [number, number] } = {}): FakeEvent {
+function tap(s: Setup, target: unknown, o: { id?: number; x?: number; y?: number; dur?: number; moveTo?: [number, number]; endAt?: [number, number] } = {}): FakeEvent {
   const id = o.id ?? 1;
   const x = o.x ?? 100;
   const y = o.y ?? 100;
   s.doc.fire(ev('touchstart', target, true, [touch(id, target, x, y)]));
   if (o.moveTo) s.doc.fire(ev('touchmove', target, true, [touch(id, target, o.moveTo[0], o.moveTo[1])]));
   s.clock.t += o.dur ?? 40;
-  return s.doc.fire(ev('touchend', target, true, [touch(id, target, o.moveTo?.[0] ?? x, o.moveTo?.[1] ?? y)]));
+  return s.doc.fire(ev('touchend', target, true, [touch(id, target, o.endAt?.[0] ?? o.moveTo?.[0] ?? x, o.endAt?.[1] ?? o.moveTo?.[1] ?? y)]));
 }
 
 describe('Issue #35 / ZH-R21: Pinch (Gestenereignisse)', () => {
@@ -184,6 +184,30 @@ describe('ZH-R20: Doppeltipp nur bei räumlich und zeitlich zusammengehörigen E
     s.clock.t += 50;
     expect(tap(s, joystick).defaultPrevented).toBe(false); // der erste war ein Zug, kein Tipp
     expect(s.guard.blockedDoubleTaps).toBe(0);
+  });
+
+  it('ZH-R24: Endposition weit vom Start entfernt, aber ohne touchmove (Reviewfall 150 px), ist kein Tipp und löst keinen Doppeltipp aus', () => {
+    const s = setup();
+    const joystick = control();
+    expect(tap(s, joystick, { x: 100, y: 100, endAt: [250, 100] }).defaultPrevented).toBe(false); // 150 px Abstand, keine Bewegungsmeldung
+    s.clock.t += 50;
+    expect(tap(s, joystick, { x: 100, y: 100 }).defaultPrevented).toBe(false); // an der Startposition des ersten: der erste war kein Tipp
+    expect(s.guard.blockedDoubleTaps).toBe(0);
+    s.clock.t += 50;
+    expect(tap(s, joystick, { x: 100, y: 100 }).defaultPrevented).toBe(true); // zwei echte Tipps bleiben ein Doppeltipp
+  });
+
+  it('ZH-R24: Abstand Start→Ende genau an der Toleranz zählt noch als Tipp, knapp darüber nicht', () => {
+    const s = setup();
+    const p = control();
+    tap(s, p, { endAt: [100 + TAP_SLOP_PX, 100] });
+    s.clock.t += 50;
+    expect(tap(s, p).defaultPrevented).toBe(true);
+    const s2 = setup();
+    const q = control();
+    tap(s2, q, { endAt: [100 + TAP_SLOP_PX + 1, 100] });
+    s2.clock.t += 50;
+    expect(tap(s2, q).defaultPrevented).toBe(false);
   });
 
   it('kleine Bewegung innerhalb von TAP_SLOP_PX zählt weiterhin als Tipp', () => {

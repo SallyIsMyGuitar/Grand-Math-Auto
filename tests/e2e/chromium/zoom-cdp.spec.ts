@@ -114,16 +114,19 @@ test.describe('Zoom-Schutz mit echtem Seitenzoom und Mehrfingerberührungen (Chr
     const cx = vp.width / 2;
     const cy = vp.height / 2;
     await page.evaluate(() => {
-      const w = window as unknown as { __ends: boolean[] };
+      const w = window as unknown as { __ends: { n: number; prevented: boolean }[] };
       w.__ends = [];
-      document.addEventListener('touchend', (e) => w.__ends.push(e.defaultPrevented), { passive: true });
+      document.addEventListener('touchend', (e) => w.__ends.push({ n: e.changedTouches.length, prevented: e.defaultPrevented }), { passive: true });
     });
     await touch.start([{ x: cx - 20, y: cy, id: 1 }]);
     await touch.start([{ x: cx + 20, y: cy, id: 2 }]);
     await touch.end();
     await touch.start([{ x: cx, y: cy, id: 3 }]);
     await touch.end();
-    const r = await page.evaluate(() => (window as unknown as { __ends: boolean[] }).__ends);
-    expect(r.every((p) => p === false), `touchend: ${JSON.stringify(r)}`).toBe(true);
+    const r = await page.evaluate(() => (window as unknown as { __ends: { n: number; prevented: boolean }[] }).__ends);
+    // ZH-R24: Die erwartete Zahl beendeter Berührungen (2 Finger + 1 Einzeltipp) wird erst bestätigt, damit eine leere Liste nicht besteht.
+    expect(r.reduce((sum, e) => sum + e.n, 0), `beendete Berührungen: ${JSON.stringify(r)}`).toBe(3);
+    expect(r.length, `touchend-Ereignisse: ${JSON.stringify(r)}`).toBeGreaterThanOrEqual(2);
+    expect(r.every((e) => !e.prevented), `touchend: ${JSON.stringify(r)}`).toBe(true);
   });
 });

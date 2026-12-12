@@ -15,11 +15,17 @@ test.describe('Zoom-Schutz (Issue #35)', () => {
     await teleport(page, car.x, car.y - 30);
     await expect(page.getByTestId('action1')).toBeVisible({ timeout: 15_000 });
     const meta = await page.locator('meta[name="viewport"]').getAttribute('content');
-    expect(meta).toContain('user-scalable=no'); // Safari ignoriert das; Schutz leisten touch-action und die Gestenbehandlung
-    expect(meta).toContain('maximum-scale=1');
-    // Spielfläche und Steuerung: kein Zoom, kein Scrollen (none); Seite insgesamt ebenfalls
-    for (const sel of ['#game canvas', '[data-testid="joystick"]', '[data-testid="action1"]', '[data-testid="menu-button"]', 'body']) {
+    // ZH-R23: Die Meta sperrt den Zoom nicht (sonst wäre auch Lesen vergrößert unmöglich); viewport-fit=cover bleibt erhalten.
+    expect(meta).toContain('viewport-fit=cover');
+    expect(meta).not.toContain('user-scalable=no');
+    expect(meta).not.toContain('maximum-scale');
+    // Spielfläche und Steuerung: kein Zoom, kein Scrollen (none)
+    for (const sel of ['#game', '#game canvas', '[data-testid="joystick"]', '[data-testid="action1"]', '[data-testid="menu-button"]']) {
       expect(await touchAction(page, sel), sel).toBe('none');
+    }
+    // Die Seite selbst (html, body) und die Lesekontexte sperren Pinch nicht: touch-action wird über alle Vorfahren geschnitten.
+    for (const sel of ['html', 'body', '.menu-overlay']) {
+      expect(await touchAction(page, sel), sel).not.toBe('none');
     }
   });
 
