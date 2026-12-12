@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Nachbesserung nach ZH-24.2, ZH-R23 bis ZH-R25 (12.12.2026, 0.9.0-prototype unverändert)
+Branch `feature/zahlenheim-characters`, Draft-PR #36; Review ZH-24.2 (Codex): CHANGES REQUESTED zu HEAD `7e8194f`. Nicht gemergt, nicht deployed; gezieltes Nachreview (ZH-24.3) ausstehend. Festlegungen: `DECISIONS.md` ZD-38 bis ZD-40. Keine Änderung an Fahrzeugphysik, Steuerung, Kartengeometrie, Charaktergrafiken oder CI.
+- **ZH-R23 (P2):** Pinch ist in Menü, Charakterdialogen und Aufgabenoverlay möglich; die Zoom-Sperre gilt nur noch für Spielwelt und Spielsteuerung. Ursache: `touch-action: none` auf `html`/`body`, `maximum-scale`/`user-scalable=no` im Viewport-Meta und `pan-y` an den Lesekontexten. Das Viewport-Meta lautet jetzt `width=device-width, initial-scale=1.0, viewport-fit=cover`. Nachweis mit echten Zweifingergesten im Chromium-Mobilkontext (`pinch-cdp.spec.ts`), mit Positivkontrollen und Negativkontrollen; Wirkung auf iPadOS nur physisch prüfbar.
+- **ZH-R24 (P3):** Der Doppeltipp-Schutz prüft den Abstand Start→Ende auch ohne `touchmove` (Reviewfall 150 px); der CDP-Zweifingertest bestätigt die erwartete Zahl beendeter Berührungen.
+- **ZH-R25 (P3):** Widerspruch zur lokalen WebKit-Ausführung in `TESTING.md` berichtigt; CI-Nachweis des aktuellen Heads steht in der PR-Beschreibung, nicht in einem zusätzlichen Dokumentationscommit.
+- **Tests und Nachweise:** `TESTING.md`, Abschnitt „ZH-24.2 Nachbesserung“.
+
 ## Unveröffentlicht – Nachbesserung nach ZH-24.1, ZH-R18 bis ZH-R22 (12.12.2026, 0.9.0-prototype unverändert)
 Branch `feature/zahlenheim-characters`, Draft-PR #36; Review ZH-24.1 (Codex): CHANGES REQUESTED zu HEAD `d09c60f`. Nicht gemergt, nicht deployed; gezieltes Nachreview ausstehend. Festlegungen: `DECISIONS.md` ZD-33 bis ZD-37. Tastenbelegung, Haltezeit (0,3 s), Rückwärtsgeschwindigkeit, Fahrzeugphysik, Kartengeometrie und Charaktergrafiken unverändert.
 - **ZH-R18 (P2):** Die Rückwärts-Haltezeit beginnt nach jeder vollständigen Freigabe von L neu, auch bei Loslassen und Neudrücken zwischen zwei Schritten, Pause und Reset (`GameCore.lastBrakeReleaseCount`).

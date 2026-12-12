@@ -647,4 +647,12 @@ Branch `feature/zahlenheim-characters` (aus `main` @ `d8f50fe`). Konzept und Ent
 | ZH-R20 | P3 | Doppeltipperkennung nicht räumlich, nicht fingerbezogen | umgesetzt (ZD-35), zusätzlich HUD-Beschriftung ohne Ersetzen der Teilelemente |
 | ZH-R21 | P3 | Viewport-Rückstellung verlor Direktiven, unbegrenzt, globale Gestenunterdrückung | umgesetzt (ZD-36); Wirkung nur auf dem iPad prüfbar |
 | ZH-R22 | P3 | Dokumentationsbefunde | umgesetzt (ZD-37) |
-Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.2 (gezieltes Nachreview, Codex) und der physische iPad-Test stehen aus.
+Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.2 (Codex) sprach CHANGES REQUESTED aus (siehe unten) und der physische iPad-Test stehen aus.
+
+### Nachbesserung nach ZH-24.2 (12.12.2026, Review zu HEAD `7e8194f`: CHANGES REQUESTED)
+| ID | Priorität | Befund | Status |
+|---|---|---|---|
+| ZH-R23 | P2 | Pinch in Lesekontexten durch `touch-action: none` auf `html`/`body`, Viewport-Meta und `pan-y` gesperrt | umgesetzt (ZD-38); echte Zweifingergesten mit Positiv- und Negativkontrollen; Wirkung auf iPadOS nur physisch prüfbar |
+| ZH-R24 | P3 | Doppeltipp: Abstand Start→Ende ohne `touchmove` blieb unberücksichtigt; CDP-Test prüfte leere Ereignisliste als bestanden | umgesetzt (ZD-39) |
+| ZH-R25 | P3 | Widerspruch zur lokalen WebKit-Ausführung; CI-Nachweis des Heads | umgesetzt (ZD-40); CI-Nachweis in der PR-Beschreibung |
+Der Status „umgesetzt“ bedeutet: im Branch implementiert und getestet, **nicht unabhängig geprüft**; ZH-24.3 (gezieltes Nachreview, Codex) und der physische iPad-Test stehen aus.
