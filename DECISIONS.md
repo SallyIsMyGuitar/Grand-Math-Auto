@@ -1346,7 +1346,29 @@ Herkunft: Stilvorgabe und Freigabe des Game Directors (12.12.2026) auf Grundlage
 
 **Vorbereitet, nicht begonnen:** GRAFIK-02 – drei Styleframes desselben Kartenausschnitts (A GTA-nah, B Modernes 16-Bit, C Hybrid); Ausschnitt, Lieferumfang und Bewertungskriterien in `STYLE_GUIDE_ZAHLENHEIM.md` Abschnitt 9. Beginn nur nach gesondertem Auftrag.
 
-**Klärungsbedarf (nicht eigenmächtig entschieden):**
+**Klärungsbedarf (nicht eigenmächtig entschieden; am 12.12.2026 durch GR-15 und GR-16 entschieden):**
 - GR-K1: Gilt GR-08 auch für reale **Schulgebäude** als Vorlage? `AGENTS.md` schloss bisher die Nachbildung realer Schulgebäude aus; bis zur Klärung bleibt dieser Ausschluss bestehen.
 - GR-K2: Modell und Werkzeuge für GRAFIK-02 (Empfehlung im Auftrag, Entscheidung Game Director).
 
+## Asset-Produktion Zahlenheim (GRAFIK-03, 12.12.2026)
+Herkunft: Auftrag und Entscheidungen des Game Directors vom 12.12.2026. Dokument: `ASSET_PRODUCTION.md`. **Konzeptionell, nicht implementiert:** keine Produktionsassets, kein Code. Die Roadmap bleibt pausiert (D25).
+
+| Nr. | Entscheidung (Game Director) | Wirkung |
+|---|---|---|
+| GR-15 | **GR-K1 entschieden:** Reale Schulgebäude dürfen als stilisierte architektonische Vorlage dienen; keine internen Raumpläne, keine sicherheitsrelevanten Details. | erweitert GR-08; ersetzt den Ausschluss realer Schulgebäude in `AGENTS.md` |
+| GR-16 | **GR-K2 entschieden:** hybride Asset-Erstellung mittels Bildgenerierung sowie manueller und skriptgestützter Nachbearbeitung. | präzisiert GR-06; Werkzeuge: AP-E02 bis AP-E04 |
+| GR-17 | **GRAFIK-02 entschieden:** Variante C (Hybrid) ist das visuelle Zielbild. Ziel bleibt hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2. | Grundlage für Palette (GR-05) und alle Assets; die Styleframe-Dateien liegen nicht im Repository (AP-E01) |
+
+**Vorgelegte Entscheidungen zum Produktionssystem (offen, nicht eigenmächtig entschieden; Wortlaut und Empfehlungen in `ASSET_PRODUCTION.md` Abschnitt 7):**
+- AP-E01 Palette v1 (44 Farben + 4 Reserve) und Bereitstellung der Styleframe-C-Dateien
+- AP-E02 Pixel-Editor
+- AP-E03 Bildgenerierungswerkzeug
+- AP-E04 Asset-Skripte (Node.js ohne neue Abhängigkeiten)
+- AP-E05 Kacheln in die Chunk-Texturen einbacken
+- AP-E06 Skalierungsvariante E1/E2 nach Messung, Benennung des Schul-iPads (TECH-01)
+- AP-E07 Veröffentlichung des Vertikalschnitts
+- AP-E08 Porträts im Charakterdialog
+- AP-E09 Pixelschrift unter freier Lizenz
+- AP-E10 Schatten als einzige Halbtransparenz
+
+**Als vorläufig gekennzeichnet (technisch nicht erprobt):** Verzeichnisstruktur, Phaser-Konfiguration (`pixelArt`), Atlasgröße, Speicher- und Downloadbudgets, Rahmen und Anker für Fahrzeuge (52 × 52, 32 Richtungen) und Figuren (4/8 Richtungen), Schattenversatz je Geschoss, Skalierungsvarianten.

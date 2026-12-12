@@ -1,6 +1,6 @@
 # Stilkonzept Zahlenheim (GRAFIK-01)
 
-**Stand:** 12.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-01, Entscheidungen GR-01 bis GR-14 in `DECISIONS.md`) · **Zielkonzept, nicht implementiert** · **Game Director:** Stefan Späth
+**Stand:** 12.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-01, Entscheidungen GR-01 bis GR-14 in `DECISIONS.md`; ergänzt am 12.12.2026 durch GR-15 bis GR-17: reale Schulgebäude als stilisierte Vorlage, hybride Asset-Erstellung, **Variante C (Hybrid) als visuelles Zielbild**). Produktionsregeln: `ASSET_PRODUCTION.md` (GRAFIK-03) · **Zielkonzept, nicht implementiert** · **Game Director:** Stefan Späth
 
 Dieses Dokument ist die verbindliche gestalterische Leitlinie für die Spielwelt Zahlenheim. Es präzisiert Z50–Z59 (`DECISIONS.md` D28, `WORLD_ZAHLENHEIM.md` Abschnitt 14), N93–N98 und G8. Es beschreibt das **Ziel**, nicht den Ist-Stand: Der Prototyp zeichnet Zahlenheim weiterhin mit programmgesteuerten Mustern (ZD-09) und vorläufigen Vektorfiguren (G8, ZH-22); es gibt noch **keine** Pixel-Art-Assets, keine Palette als Datei und keine Umstellung des Renderings.
 
@@ -41,7 +41,7 @@ Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von
 - Dachaufsicht ohne perspektivische Fassaden und ohne Parallaxe (Z51, Z57); Tiefe über Schlagschatten (2–4 px) und helle Firstkante.
 - Dachformen Sattel, Walm, Pult, Flach, Zelt (vorhandene Module, ZD-10); gewöhnliche Gebäude mit höchstens drei Dachdetails (Schornstein, Dachfenster, Solarfläche, Lüfter).
 - **Besondere Gebäude** (Rathaus, Kirche, Schule, Bibliothek, Bäckerei, Eisdiele, Supermarkt, Baumarkt, Autowerkstatt, Vereinsheim, Freibad, Sporthalle, Bauernhof u. a.) dürfen deutlich detaillierter gestaltet werden (GR-09), solange Silhouette und Lesbarkeit beim festen Zoom erhalten bleiben.
-- **Reale Vorlagen (GR-08):** Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen. Zahlenheim bleibt als Stadt fiktiv (Z01 unverändert); Vorlagen werden in den Zahlenheim-Stil übertragen und vereinfacht. Keine Marken, Logos, Werbeschriften oder Firmennamen realer Betriebe.
+- **Reale Vorlagen (GR-08, GR-15):** Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen; reale Schulgebäude als stilisierte architektonische Vorlage, ohne interne Raumpläne und ohne sicherheitsrelevante Details. Zahlenheim bleibt als Stadt fiktiv (Z01 unverändert); Vorlagen werden in den Zahlenheim-Stil übertragen und vereinfacht. Keine Marken, Logos, Werbeschriften oder Firmennamen realer Betriebe.
 - Visuelle Identität der Viertel (Z30, Z55):
 
 | Stadtviertel | Leitfarbfamilie | Typische Merkmale |
@@ -136,7 +136,8 @@ Keine Umsetzung in GRAFIK-01; Grundlage für einen späteren Auftrag.
 - Keine Mechanik durch die Hintertür und keine unbeabsichtigte Änderung an Kollision oder Spielmechanik (GR-12).
 - Vektorgrafik nicht als Endstil (GR-14).
 
-## 9. GRAFIK-02 – Styleframes (vorbereitet, nicht begonnen)
+## 9. GRAFIK-02 – Styleframes
+> **Stand 12.12.2026 (GR-17):** Der Game Director hat **Variante C (Hybrid)** als visuelles Zielbild freigegeben. Die Styleframe-Dateien liegen nicht im Repository; ihre Bereitstellung für Palettenabgleich und Assetregister ist Teil von AP-E01 (`ASSET_PRODUCTION.md`). Der folgende Text beschreibt die Vorbereitung (historisch).
 **Ziel:** Drei Styleframes **desselben** Kartenausschnitts als Entscheidungsgrundlage für den endgültigen Stil und die Palette (GR-05). Keine Implementierung, keine Änderung am Code. Beginn nur nach gesondertem Auftrag des Game Directors.
 
 ### 9.1 Gemeinsamer Kartenausschnitt
@@ -175,6 +176,6 @@ Ausgabe in nativer Auflösung (1 Grafikpixel = 1 Weltpixel) und ganzzahlig vergr
 - Sichtprüfung auf einem physischen iPad (Bilddateien in Originalgröße)
 
 ### 9.5 Offene Punkte für GRAFIK-02
-- Modell- und Werkzeugwahl für die Erstellung (Empfehlung im Auftrag, Entscheidung Game Director).
+- *Entschieden (GR-16):* hybride Erstellung mit Bildgenerierung und manueller sowie skriptgestützter Nachbearbeitung; konkrete Werkzeuge: AP-E02, AP-E03.
 - Ob reale Augsburger Vorlagen bereits in den Styleframes verwendet werden sollen (GR-08 erlaubt es; Ausschnitt ist die fiktive Altstadt).
 - Ergebnis: Auswahl einer Variante oder Mischung, endgültige Palette, Bestätigung oder Anpassung der Ausgangswerte (GR-02).

@@ -14,7 +14,8 @@ Verweise in eckigen Klammern führen zu den Einzelentscheidungen in `DECISIONS.m
 | `GDD.md` | Weltübergreifende Regeln des Zielkonzepts (Spielidentität, Missionen, Didaktik, Fortschritt, Abenteuerbuch, Menüs, Spielstand) sowie Lehrkräfte, Spezialgebiete, Spezialmissionen und besondere Orte von Zahlenheim |
 | `CURRICULUM.md`, `MATH_STYLE_GUIDE.md`, `REQUIREMENTS.md` (sofern vorhanden) | Fachliche Inhalte; nicht Gegenstand dieses Dokuments |
 | `DESIGN_SYSTEM.md` | Gestalterische Detailvorgaben, soweit sie nach K-K gelten |
-| `STYLE_GUIDE_ZAHLENHEIM.md` | Verbindliches grafisches Stilkonzept für Zahlenheim (GRAFIK-01, `DECISIONS.md` GR-01 bis GR-14); Vorbereitung der Styleframes GRAFIK-02 |
+| `STYLE_GUIDE_ZAHLENHEIM.md` | Verbindliches grafisches Stilkonzept für Zahlenheim (GRAFIK-01, `DECISIONS.md` GR-01 bis GR-17; Zielbild Variante C) |
+| `ASSET_PRODUCTION.md` | Asset-Produktionssystem (GRAFIK-03) und Assetliste des Vertikalschnitts (GRAFIK-04) |
 
 **Lesart der Kennzeichen in diesem Dokument:**
 - Ohne Kennzeichen: **verbindliche Festlegung** des Zielkonzepts.

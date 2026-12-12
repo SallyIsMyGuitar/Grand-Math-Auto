@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-03 Asset-Produktionsregeln (12.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Assets, kein Code, kein Merge, kein Deployment.
+- **Neu:** `ASSET_PRODUCTION.md` – Palette (44 Farben + 4 Reserve, HEX-Werte, Rollen), Viertelvarianten per Rampentausch, Raster, Kontur/Licht/Schatten, Materialregeln, Asset-Kategorien mit Maßen, Varianten und Ankern, technische Standards (PNG, Atlas, Phaser, pixelgenaue Darstellung, Budgets, Erprobungen), Workflow mit KI-gestützter Erstellung und Pflicht-Nachbearbeitung, Assetregister, Prüfliste, Assetliste GRAFIK-04.
+- **Entscheidungen:** GR-15 (reale Schulgebäude als stilisierte Vorlage), GR-16 (hybride Erstellung), GR-17 (Variante C Zielbild); Vorlage AP-E01 bis AP-E10.
+- **Aktualisiert:** `STYLE_GUIDE_ZAHLENHEIM.md`, `DECISIONS.md`, `TASKS.md`, `AGENTS.md`, `DESIGN_SYSTEM.md`, `WORLD_ZAHLENHEIM.md`.
+
 ## Unveröffentlicht – GRAFIK-01 Stilkonzept Zahlenheim und Dokumentation Paket 4 (12.12.2026, 0.9.0-prototype unverändert)
 Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Grafik, kein Code, kein Merge, kein Deployment.
 - **Neu:** `STYLE_GUIDE_ZAHLENHEIM.md` – vom Game Director freigegebenes Stilkonzept (GR-01 bis GR-14 in `DECISIONS.md`) und Vorbereitung von GRAFIK-02 (drei Styleframes desselben Kartenausschnitts).

@@ -673,6 +673,8 @@ Keine Roadmap (D25 bleibt pausiert); Aufgaben nur nach gesondertem Auftrag des G
 | ID | Aufgabe | Status |
 |---|---|---|
 | GRAFIK-01 | Verbindliches Stilkonzept Zahlenheim | **abgeschlossen, vom Game Director freigegeben (12.12.2026)**; nur Dokumentation, keine Grafik, keine Implementierung; Branch `claude/friendly-davinci-neimal`, nicht gemergt |
-| GRAFIK-02 | Drei Styleframes desselben Kartenausschnitts (A GTA-nah, B Modernes 16-Bit, C Hybrid) mit Beistellblatt, Porträt, UI-Ausschnitt, Palette und Assetregister | **vorbereitet, nicht begonnen** (Ausschnitt x 2280–2800, y 1720–2080; Lieferumfang und Kriterien: `STYLE_GUIDE_ZAHLENHEIM.md` Abschnitt 9); Akzeptanz: Auswahl durch den Game Director, endgültige Palette (GR-05), Bestätigung der Ausgangswerte (GR-02); Modell offen (GR-K2) |
+| GRAFIK-02 | Drei Styleframes desselben Kartenausschnitts (A GTA-nah, B Modernes 16-Bit, C Hybrid) | **entschieden (12.12.2026, GR-17): Variante C (Hybrid) ist visuelles Zielbild.** Styleframe-Dateien nicht im Repository (Bereitstellung: AP-E01); endgültige Palette offen (AP-E01) |
+| GRAFIK-03 | Asset-Produktionssystem (grafische Standards, Asset-Kategorien, technische Standards, Workflow, Vorbereitung GRAFIK-04) | **erarbeitet** (`ASSET_PRODUCTION.md`, nur Dokumentation); Entscheidungsvorlage AP-E01 bis AP-E10 beim Game Director; vorläufige Werte gekennzeichnet |
+| GRAFIK-04 | Asset-Grundpaket westlicher Marktplatz (Vertikalschnitt) | **vorbereitet, nicht begonnen**; Assetliste, Reihenfolge und Abnahmekriterien: `ASSET_PRODUCTION.md` Abschnitt 5; setzt AP-E01 bis AP-E10 und einen gesonderten Auftrag voraus |
 | (später) | Technische Erprobung: ganzzahlige Skalierung (GR-03), 32 Fahrzeugrichtungen (GR-04), 4/8 Laufrichtungen (GR-11), Kollisionsneutralität (GR-12) | nicht beauftragt |
 
