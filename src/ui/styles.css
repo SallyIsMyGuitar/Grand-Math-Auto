@@ -296,12 +296,26 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Drei Aktionstasten im Fahrzeug (E, P, L): bei geringer Höhe kompakter, damit sie nicht in die Minimap ragen. */
+/*
+ * Geringe Höhe (Querformat von Handy bis kleinem Tablet): Rechts oben stehen Minimap und Menü nebeneinander (Menü links der
+ * Minimap), rechts unten die drei Aktionstasten E, P, L. So reicht die Spalte der Aktionstasten (3 × 44 px + Lücken + Abstand
+ * unten) nie bis in Minimap oder Menü (ZH-R19: bei 568 × 320 lag „Menü“ unter E und löste beim Tippen das Aussteigen aus).
+ */
 @media (max-height: 520px) {
+  .hud-top-right {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
   .hud-bottom-right {
-    gap: 8px;
+    bottom: calc(var(--safe-bottom) + 12px);
+    gap: 6px;
   }
   .action-button {
-    min-height: 48px;
+    min-height: 44px;
+  }
+  /* Schmaler, damit der Abstand zur Weltbezeichnung links oben auch bei 568 px Breite bleibt. */
+  .menu-button {
+    min-width: 72px;
+    padding: 0 12px;
   }
 }
