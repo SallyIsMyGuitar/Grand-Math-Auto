@@ -1,7 +1,8 @@
 // ZH-20: die acht Lehrkräfte von Zahlenheim im Browser (Anbieter aus Orten und Katalog, Dialog ohne Missionsangebot, G9).
 // Läuft gegen den instrumentierten E2E-Build mit der Standardwelt Zahlenheim (`openGame(page, '', null)`).
 // Minimap-Sichtbarkeit: ZH-21. Darstellung und Fahrzeugverhalten folgen mit ZH-22 und ZH-23.
-import { expect, openGame, simWait, snap, teleport, test } from '../helpers';
+import { idlePose } from '../../../src/characters/figure';
+import { expect, frames, openGame, simWait, snap, teleport, test } from '../helpers';
 
 test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
   test('die Karte meldet acht Lehrkräfte mit stabilen IDs und noch keine Entdeckung', async ({ page }) => {
@@ -96,5 +97,74 @@ test.describe('Zahlenheim: Minimap zeigt Lehrkräfte erst nach der Entdeckung (Z
     await teleport(page, p.x, p.y + 20);
     await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
     expect((await snap(page)).revealedProviderIds).toEqual([]);
+  });
+});
+
+// ZH-22: Figuren in der Welt (Tiefe, Position, deterministische Idle-Animation, Stillstand bei Pause und Dialog).
+test.describe('Zahlenheim: Lehrkraftfiguren und Idle-Animation (ZH-22)', () => {
+  test('acht Figuren an den Anbieterpositionen, Tiefe 4 (über der Karte, unter Fahrzeug und Spielfigur)', async ({ page }) => {
+    const errors = await openGame(page, '', null);
+    const s = await snap(page);
+    expect(s.figures.map((f) => f.id).sort()).toEqual(s.providers.map((p) => p.id).sort());
+    for (const f of s.figures) {
+      const p = s.providers.find((q) => q.id === f.id)!;
+      expect({ x: f.x, y: f.y }, f.id).toEqual({ x: p.x, y: p.y });
+      expect(f.depth, f.id).toBe(4);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('Diedorf: keine Lehrkraftfiguren aus dem Katalog (Darstellung unverändert)', async ({ page }) => {
+    await openGame(page);
+    expect((await snap(page)).figures).toEqual([]);
+  });
+
+  test('die Posen laufen mit den Simulationsschritten und folgen exakt der Funktion idlePose', async ({ page }) => {
+    await openGame(page, '', null);
+    const a = await snap(page);
+    await simWait(page, 1);
+    const b = await snap(page);
+    expect(b.figures.some((f, i) => f.pose !== a.figures[i]!.pose)).toBe(true);
+    await page.keyboard.press('Escape'); // Pause: Zustand einfrieren, dann gegen die reine Funktion prüfen
+    await frames(page, 4);
+    const c = await snap(page);
+    for (const f of c.figures) expect(f.pose, f.id).toBe(idlePose(f.id, c.simSteps).index);
+  });
+
+  test('Pause: Schritte und Posen stehen still; nach der Fortsetzung läuft die Animation weiter', async ({ page }) => {
+    await openGame(page, '', null);
+    await simWait(page, 0.5);
+    await page.keyboard.press('Escape');
+    await frames(page, 4);
+    const p1 = await snap(page);
+    await page.waitForTimeout(700);
+    await frames(page, 4);
+    const p2 = await snap(page);
+    expect(p2.simSteps).toBe(p1.simSteps);
+    expect(p2.figures).toEqual(p1.figures);
+    await page.keyboard.press('Escape');
+    await simWait(page, 1);
+    const p3 = await snap(page);
+    expect(p3.figures.some((f, i) => f.pose !== p1.figures[i]!.pose)).toBe(true);
+  });
+
+  test('offener Dialog hält die Animation an (Welt steht), nach dem Schließen läuft sie weiter', async ({ page, keys }) => {
+    await openGame(page, '', null);
+    const p = (await snap(page)).providers.find((q) => q.id === 'herr-ziffer')!;
+    await teleport(page, p.x, p.y + 20);
+    await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+    await keys.tap('KeyL');
+    await expect(page.getByTestId('dialog')).toBeVisible();
+    await frames(page, 4);
+    const d1 = await snap(page);
+    await page.waitForTimeout(700);
+    await frames(page, 4);
+    const d2 = await snap(page);
+    expect(d2.simSteps).toBe(d1.simSteps);
+    expect(d2.figures).toEqual(d1.figures);
+    await page.getByTestId('dialog-close').click();
+    await simWait(page, 1);
+    const d3 = await snap(page);
+    expect(d3.figures.some((f, i) => f.pose !== d1.figures[i]!.pose)).toBe(true);
   });
 });

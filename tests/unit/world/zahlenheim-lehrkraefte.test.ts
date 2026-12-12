@@ -4,6 +4,7 @@ import { TEACHERS, type TeacherCharacter } from '../../../src/characters';
 import { PROVIDER_REACH } from '../../../src/config';
 import { GameCore, NO_INPUT } from '../../../src/game/core';
 import { analyzePedestrianReach } from '../../../src/world/analysis/pedestrian';
+import { planSvg } from '../../../src/world/analysis/planSvg';
 import { loadWorld } from '../../../src/world/loadWorld';
 import { MAP_REGISTRY } from '../../../src/world/maps';
 import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
@@ -151,5 +152,41 @@ describe('Anbieterformat (v1-Sicht): optionales Angebot und Verbergen', () => {
   it('concealed muss, falls vorhanden, ein Wahrheitswert sein', () => {
     expect(validateMapShape(diedorfLike([{ ...person, concealed: true }]))).toEqual([]);
     expect(validateMapShape(diedorfLike([{ ...person, concealed: 'ja' }])).join()).toMatch(/concealed/);
+  });
+});
+
+// ZH-22: Entkopplung vom Chunk-Modell (F3) – Lehrkräfte sind Szenenobjekte, keine gebackenen Markierungen.
+describe('Darstellungsmodell und Planexport ohne gebackene Lehrkraftmarker (AK-22-2)', () => {
+  const near = (i: { bounds: { x: number; y: number; w: number; h: number } }, p: { x: number; y: number }): boolean =>
+    Math.abs(i.bounds.x + i.bounds.w / 2 - p.x) < 1 && Math.abs(i.bounds.y + i.bounds.h / 2 - p.y) < 1;
+
+  it('kein Darstellungselement der Schicht Markierung an einem Lehrkraftstandort', () => {
+    const items = registryMap.renderModel!.items;
+    for (const p of teacherPlaces(spec)) expect(items.filter((i) => i.layer === 'marker' && near(i, p)), p.ref).toEqual([]);
+  });
+
+  it('die übrigen Orte behalten ihre gebackenen Markierungen (3 Elemente je Ort)', () => {
+    const others = (spec.places ?? []).filter((p) => p.kind !== 'lehrkraft');
+    const markers = registryMap.renderModel!.items.filter((i) => i.layer === 'marker');
+    expect(markers).toHaveLength(others.length * 3);
+    for (const p of others) expect(markers.filter((i) => near(i, p)).length, p.ref).toBe(3);
+  });
+
+  it('die Orte der Lehrkräfte bleiben in der Spec (einzige Positionsquelle) und im Planexport sichtbar', () => {
+    expect(teacherPlaces(spec)).toHaveLength(8);
+    const withTeachers = planSvg(registryMap);
+    const without = planSvg(registryMap, { teacherPlaces: false });
+    // je Lehrkraftort drei Kreise (Schatten, Marke, Punkt)
+    const circles = (svg: string): number => (svg.match(/<circle /g) ?? []).length;
+    expect(circles(withTeachers) - circles(without)).toBe(8 * 3);
+    for (const p of teacherPlaces(spec)) expect(withTeachers).toContain(`cx="${p.x}" cy="${p.y}"`);
+    for (const p of teacherPlaces(spec)) expect(without).not.toContain(`cx="${p.x}" cy="${p.y}"`);
+  });
+
+  it('die Koordinaten der Figuren sind genau die der Anbieter (keine zweite Positionsquelle)', () => {
+    for (const p of teacherPlaces(spec)) {
+      const provider = registryMap.data.providers.find((q) => q.id === p.ref)!;
+      expect({ x: provider.x, y: provider.y }).toEqual({ x: p.x, y: p.y });
+    }
   });
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Lehrkraft-Integration Zahlenheim: ZH-22 Lehrkraftfiguren und Idle-Animation (12.12.2026, 0.9.0-prototype unverändert)
+Branch `feature/zahlenheim-characters`; nicht gemergt, nicht deployed, nicht unabhängig geprüft; gestalterische Abnahme ausstehend. Konzept: `INTEGRATION_LEHRKRAEFTE.md`, Abschnitt 11.
+- **Neu:** acht individuelle Lehrkraftfiguren (vorläufige Vektorgrafik nach G8 aus dem Charakterkatalog: Form des Kennzeichens je Lehrkraft, Farbe zusätzlich; keine Assets, Z50 bleibt Ziel) als Szenenobjekte in Tiefe 4 mit deterministischer Idle-Animation (Atmung, Pendeln, Lidschlag) aus den Simulationsschritten; sie steht bei Pause, Dialog und Overlay still. Neu: `src/characters/figure.ts`, `src/characters/figureSvg.ts`, `src/scenes/teacherFigure.ts`; Abnahme-Übersicht `docs/zahlenheim/zh22-lehrkraefte-uebersicht.{png,svg}`.
+- **Geändert:** Die gebackenen Lehrkraftmarker sind aus dem Darstellungsmodell entfernt (Markerelemente 63 → 39); der Entwickler-Planexport (`planSvg`) zeigt die Lehrkraftorte weiter (Option `teacherPlaces`). Snapshot-Feld `figures` im Testbuild.
+- **Unverändert:** Kartengeometrie, Kollision, Rendering-Architektur (Chunk-Renderer, Cache-Budgets), Diedorf, Minimap-Regeln (ZH-21), Dialoge, keine neuen Abhängigkeiten.
+- **Tests:** `tests/unit/characters-figure.test.ts` (15), Ergänzungen in `tests/unit/world/zahlenheim-lehrkraefte.test.ts` und `zahlenheim-bebauung.test.ts`, E2E-Ergänzung in `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts`; Ergebnisse und Negativkontrollen: `TESTING.md`.
+- **Bekannt, nicht umgesetzt:** H-1 und E2E-Gesamtprüfung (ZH-23). Zwischenstand weiterhin nicht deploybar.
+
 ## Unveröffentlicht – Lehrkraft-Integration Zahlenheim: ZH-21 Minimap-Sichtbarkeit (12.12.2026, 0.9.0-prototype unverändert)
 Branch `feature/zahlenheim-characters`; nicht gemergt, nicht deployed, nicht unabhängig geprüft. Konzept: `INTEGRATION_LEHRKRAEFTE.md`, Abschnitt 10.
 - **Neu:** `GameCore.isRevealed(provider)` (reiner Lesezustand: `!concealed` oder erstes Gespräch geführt); Minimap zeichnet nur aufgedeckte Anbieter, die acht Lehrkräfte von Zahlenheim erscheinen erst nach dem ersten Gespräch mit der jeweiligen Lehrkraft; E2E-Snapshot-Feld `revealedProviderIds` (nur Testbuild).

@@ -34,6 +34,8 @@ export interface E2eSnapshot {
   dialogProviderId: string | null;
   discoveredTeacherIds: string[];
   revealedProviderIds: string[];
+  /** Lehrkraftfiguren der Szene (ZH-22): Kennung, Idle-Pose, Zeichentiefe und Position. */
+  figures: { id: string; pose: number; depth: number; x: number; y: number }[];
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
@@ -133,6 +135,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
         providers: core.providers.map((p) => ({ id: p.id, kind: p.kind, x: p.x, y: p.y })),
         dialogProviderId: scene.hudRef?.openDialogProviderId ?? null,
         discoveredTeacherIds: [...core.discoveredTeacherIds],
+        figures: scene.figureStates,
         revealedProviderIds: core.providers.filter((p) => core.isRevealed(p)).map((p) => p.id),
         pauseChanges,
         obstacleContacts: stats.contacts,

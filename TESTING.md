@@ -883,3 +883,23 @@ Prüfung der entdeckungsabhängigen Minimap-Sichtbarkeit (`GameCore.isRevealed`,
 - Browser, Chromium, **vollständige Suite** der drei Projekte: **683 bestanden, 0 fehlgeschlagen** (10,2 min; 677 vor ZH-21 plus 6 neue).
 
 **Grenzen:** WebKit nur in der CI, kein physischer iPad-Test, kein unabhängiges Review. Der Zwischenstand ist weiterhin nicht deploybar (gebackene Marker und Figuren: ZH-22; H-1: ZH-23).
+
+## Lehrkraft-Integration Zahlenheim: ZH-22 (12.12.2026, Branch `feature/zahlenheim-characters`)
+Prüfung der Lehrkraftfiguren und ihrer Idle-Animation, des Entfernens der gebackenen Lehrkraftmarker und des Entwickler-Planexports. Nicht gemergt, nicht deployed, nicht unabhängig geprüft. Ausführung in einer Kopie im Scratchpad (Node 22, ohne WebKit).
+
+**Abnahmekriterien:**
+- AK-22-1 (Figuren): `tests/unit/characters-figure.test.ts`: acht Figuren aus dem Katalog, nur Formen (keine Assets); acht verschiedene Kennzeichen; bei gleicher Farbe sind alle Figurenpaare formverschieden (Farbe nie das einzige Merkmal); alle Formen liegen in jeder Pose in den Figurgrenzen; keine nicht endlichen Werte.
+- AK-22-2 (Marker): `zahlenheim-lehrkraefte.test.ts`: kein Markerelement an einem Lehrkraftstandort; übrige Orte behalten drei Elemente je Ort; `zahlenheim-bebauung.test.ts`: Markerelemente 63 → 39; `planSvg` zeigt die acht Lehrkraftorte weiter (Differenz 24 Kreise mit und ohne `teacherPlaces`). Cache- und Chunk-Tests unverändert.
+- AK-22-3 (Idle): reine Funktion von Kennung und Schrittzahl, Wechsel alle 4 Schritte, periodisch, jede Pose genau einmal je Zyklus, Bewegung ≤ 1,2 px bzw. 1,6 px, Lidschlag; Quelltextprüfung ohne Wanduhr, Zufall und Tweens. E2E: Posen laufen mit den Schritten und stimmen im Stillstand exakt mit `idlePose(id, simSteps)` überein; bei Pause und offenem Dialog bleiben Schritte und Posen gleich, danach läuft die Animation weiter.
+- AK-22-4 (Tiefe): E2E: acht Figuren an den Anbieterpositionen, Tiefe 4 (unter Fahrzeug 5 und Spielfigur 10, über der Chunk-Ebene 0); Diedorf: keine Katalogfiguren.
+
+**Negativkontrollen (Mutationen, anschließend zurückgenommen):** Posen aus der Wanduhr statt aus den Simulationsschritten → die drei E2E-Tests zu Pose, Pause und Dialog schlagen fehl; Lehrkraftmarker wieder gebacken → vier Unit-Tests schlagen fehl.
+
+**Ergebnisse:**
+- `tsc --noEmit`: fehlerfrei.
+- Unit-Tests gesamt (`VITEST_MAX_WORKERS=1`): **1196 bestanden, 3 übersprungen** (52 Dateien bestanden, 1 übersprungen); davon 18 neu (15 in `characters-figure.test.ts`, 4 in `zahlenheim-lehrkraefte.test.ts`, abzüglich Anpassung in `zahlenheim-bebauung.test.ts`); übersprungen: zwei bisherige und die optionale Übersichtsausgabe (`GMA_FIGURE_DIR`).
+- Browser: Teilmenge `zahlenheim-lehrkraefte` (Chromium Desktop): 10 von 10 bestanden. Ergebnis der vollständigen Suite (Chromium, drei Projekte) und des Builds: siehe Nachtrag.
+
+**Visuelle Übersicht:** `docs/zahlenheim/zh22-lehrkraefte-uebersicht.png` und `.svg` (aus denselben Formen wie die Szene erzeugt: `GMA_FIGURE_DIR=… npx vitest run tests/unit/characters-figure.test.ts`), Spielausschnitt `docs/zahlenheim/zh22-ingame-marktplatz.png` (Chromium, 2-fach).
+
+**Grenzen:** Die Figuren sind eine Platzhalterlösung (G8); gestalterische Abnahme durch den Game Director steht aus. Nicht ausgeführt: WebKit lokal, physischer iPad-Test (Figurgröße auf dem Gerät), unabhängiges Review. Der Zwischenstand ist weiterhin nicht deploybar (H-1: ZH-23).
