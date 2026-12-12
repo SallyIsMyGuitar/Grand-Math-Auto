@@ -213,7 +213,7 @@ test.describe('Zahlenheim: Fahrzeug stoppt vor der Lehrkraft (H-1)', () => {
       expect(dist).toBeGreaterThan(29); // Fahrzeugspitze (22 px) + halbe Sperre (8 px) = 30 px: kein Durchdringen
       expect(dist).toBeLessThan(33);
       await keys.up('KeyP');
-      await keys.tap('KeyL'); // Aussteigen
+      await keys.tap('KeyE'); // Aussteigen
       await expect.poll(async () => (await snap(page)).mode).toBe('onFoot');
       expect((await snap(page)).dialogProviderId).toBeNull(); // keine Bestrafung, kein Dialog, kein Fehler
       expect(errors).toEqual([]);

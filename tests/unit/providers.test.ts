@@ -358,16 +358,19 @@ describe('Fahrzeug: keine Anbieterinteraktion', () => {
     c.step(1 / 60, PRESS);
     expect(c.mode).toBe('driving');
     expect(c.takeInteraction()).toBeNull();
-    // Auto steht neben dem Anbieter: nur „Aussteigen“/„Bremsen“, nie Sprechen.
-    expect(labels(c)).toEqual(['Beschleunigen', 'Aussteigen']);
+    // Auto steht neben dem Anbieter: nur „Aussteigen“/„Beschleunigen“/„Rückwärts“, nie Sprechen.
+    expect(labels(c)).toEqual(['Aussteigen', 'Beschleunigen', 'Rückwärts']);
     expect(c.getInteractionTarget()).toBeNull();
     expect(c.canInteractWith(c.providers[0]!)).toBe(false);
-    c.step(1 / 60, PRESS); // Aussteigen, kein Dialog
+    c.step(1 / 60, PRESS); // L im Fahrzeug: kein Dialog, kein Ausstieg
+    expect(c.mode).toBe('driving');
+    expect(c.takeInteraction()).toBeNull();
+    c.step(1 / 60, frame({ action3Pressed: true })); // E: Aussteigen, kein Dialog
     expect(c.mode).toBe('onFoot');
     expect(c.takeInteraction()).toBeNull();
   });
 
-  it('fahrend in Reichweite eines Terminals: L bremst bzw. steigt aus, öffnet nichts', () => {
+  it('fahrend in Reichweite eines Terminals: L bremst, E steigt aus, öffnet nichts', () => {
     const c = custom([provider('t', 'terminal', 400, 400)], { vehicle: { x: 400, y: 440, heading: 0 } });
     c.player.x = 400;
     c.player.y = 440;

@@ -80,10 +80,11 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 
 ## Steuerung des vorhandenen Prototyps
 - Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)
-- Untere Aktionstaste `L`: Einsteigen · in Reichweite der Lehrkraft „Sprechen“, am Terminal „Öffnen“ (nur zu Fuß, nie automatisch) · im Fahrzeug Bremsen (halten) · im Stillstand Aussteigen (neu drücken) · `Esc`: Menü bzw. Dialog schließen
-- Obere Aktionstaste `P` (nur im Fahrzeug): Beschleunigen (halten)
-- Im Fahrzeug: A/D bzw. Pfeil links/rechts (Touch: Joystick horizontal) lenken; W/S, Pfeil hoch/runter und vertikaler Joystick wirken nicht; Bremse hat Vorrang vor Gas; kein Rückwärtsgang
-- Aussteigen erst durch erneutes, bewusstes Drücken im Stillstand – gehaltene Bremse oder Tastatur-Wiederholung steigt nie aus
+- Untere Aktionstaste `L`: zu Fuß Einsteigen · in Reichweite der Lehrkraft „Sprechen“, am Terminal „Öffnen“ (nur zu Fuß, nie automatisch) · im Fahrzeug Bremsen (halten) und, **nach dem Stillstand weiter gehalten (0,3 s), Rückwärtsfahren** (begrenzt auf 90 px/s) · `Esc`: Menü bzw. Dialog schließen
+- Obere Aktionstaste `P` (nur im Fahrzeug): Beschleunigen (halten); Bremse (`L`) hat Vorrang
+- Aktionstaste `E` (nur im Fahrzeug): Aussteigen, nur bei Stillstand und freiem Ausstieg (neu drücken); zu Fuß ohne Wirkung. Im HUD von oben nach unten `E`, `P`, `L`
+- Im Fahrzeug: A/D bzw. Pfeil links/rechts (Touch: Joystick horizontal) lenken; W/S, Pfeil hoch/runter und vertikaler Joystick wirken nicht
+- Ein beim Einsteigen gehaltenes `L` fährt nicht rückwärts, bis es einmal losgelassen wurde; gehaltene Tasten, Tastatur-Wiederholung und eine `E`-Betätigung in Fahrt steigen nie aus (Entscheidung ZD-30; Stand: Branch `feature/zahlenheim-characters`, nicht in `main`)
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
 - Lehrkraft und Terminal: Der Dialog zeigt das Missionsangebot mit „Annehmen“ und „Schließen“; die Welt pausiert. Nach der Annahme öffnet sich das Aufgabenoverlay mit fünf Aufgaben; Abbruch ist jederzeit möglich.
 - Menü: Fokus liegt auf „Weiterspielen“; Tab bleibt im Dialog; `Esc` oder „Weiterspielen“ schließt und gibt den Fokus zurück.

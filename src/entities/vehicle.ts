@@ -201,7 +201,7 @@ const SOFT_BARRIER_INTO = 0.7;
 /**
  * Weiche Sperren (H-1): schiebt das Fahrzeug aus den Sperren heraus (keine Durchdringung) und setzt die Geschwindigkeit auf 0,
  * wenn es gegen die Sperre fährt. Die Geschwindigkeit wird **nie umgekehrt** (kein Rückprall); flaches, streifendes Berühren ändert sie nicht (das Fahrzeug gleitet vorbei).
- * Rückwärtsfahrt von der Sperre weg ist nur über die Physik-API möglich (`throttle < 0`); `GameCore` bietet sie bei den Spielinputs nicht an (ZH-R15).
+ * Von der Sperre weg führt die Rückwärtsfahrt (`throttle < 0`): `GameCore` übergibt sie, wenn L nach dem Stillstand weiter gehalten wird (EXT-01, ZH-R15).
  */
 function resolveSoftBarriers(v: VehicleState, soft: Colliders, params: VehicleParams): boolean {
   const { offsets, radius } = collisionCircleOffsets(params);

@@ -2,10 +2,8 @@
 // und Freifahren nach Sperrenkontakt mit echten GameCore-Spielinputs.
 import { describe, expect, it } from 'vitest';
 import { TEACHERS } from '../../../src/characters';
-import { PLAYER } from '../../../src/config';
 import { CAR, collisionCircleOffsets, createVehicle, stepVehicle, vehicleOverlapsAny, vehiclePenetrates, type VehicleState } from '../../../src/entities/vehicle';
 import { GameCore, NO_INPUT } from '../../../src/game/core';
-import { circleOverlapsAny } from '../../../src/world/collision';
 import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
 import { roadRect } from '../../../src/world/spec/derive';
 import { ROAD_CLASS_DRIVABLE } from '../../../src/world/spec/types';
@@ -215,8 +213,14 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
     }));
   };
 
+  /** Zwilling ohne weiche Sperren (nur harte Wände): derselbe Input, Zustand je Schritt vom Original übernommen (Zuordnung der Ursache). */
+  const twins = new WeakMap<GameCore, GameCore>();
   function setup(index: number, angle: number, dist: number, offset: number): { core: GameCore; v: VehicleState; p: { x: number; y: number }; barrier: Rect } | null {
     const core = new GameCore(loadRegistryZahlenheim());
+    const twin = new GameCore({ ...loadRegistryZahlenheim(), vehicleSoft: undefined });
+    twin.mode = 'driving';
+    twin.activeVehicleId = twin.vehicles[0]!.id;
+    twins.set(core, twin);
     const p = core.providers[index]!;
     const barrier = figureBarrierRects(core.map.figureBarriers!, 'fahrzeug')[index]!;
     const v = core.vehicles[0]!;
@@ -232,13 +236,19 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
     return { core, v, p, barrier };
   }
 
+  /** Phasenzähler: jede neue Phase beginnt mit vollständig losgelassenen Tasten (neue bewusste Betätigung, EXT-01). */
+  const phaseKey = { n: 0 };
   function run(core: GameCore, v: VehicleState, p: { x: number; y: number }, barrier: Rect, frames: number, input: Partial<typeof NO_INPUT>): Frame[] {
+    phaseKey.n++;
     const out: Frame[] = [];
     for (let i = 0; i < frames; i++) {
       // Zuordnung: Ein negatives Tempo ist nur dann zulässig, wenn derselbe Schritt ohne Sperren (nur harte Wand) es ebenfalls erzeugt.
-      const alone = { ...v };
-      stepVehicle(alone, { throttle: input.action2Held ? 1 : 0, steer: input.steer ?? 0, handbrake: input.action1Held === true }, DT, vehicleHardColliders(core.map), CAR);
-      core.step(DT, { ...NO_INPUT, ...input });
+      const twin = twins.get(core)!;
+      const frame = { ...NO_INPUT, ...input, throttleReleaseCount: phaseKey.n, brakeReleaseCount: phaseKey.n };
+      Object.assign(twin.vehicles[0]!, v);
+      twin.step(DT, frame);
+      const alone = { ...twin.vehicles[0]! };
+      core.step(DT, frame);
       out.push({
         touch: core.touchingObstacle,
         gap: gapTo(v, barrier),
@@ -252,22 +262,44 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
     return out;
   }
 
-  const STRATEGIES: [string, Partial<typeof NO_INPUT>][] = [
-    ['Gas geradeaus', { action2Held: true }],
-    ['Gas, links', { action2Held: true, steer: -1 }],
-    ['Gas, rechts', { action2Held: true, steer: 1 }],
-    ['Gas los, Bremse', { action1Held: true }],
-  ];
+  /**
+   * Freifahr-Strategien mit realen Spielinputs (EXT-01): L gehalten (nach Stillstand Rückwärtsgang), dann P mit Lenkung.
+   * Ein Eintrag ist eine Folge von Phasen [Schritte, Input]; jede Phase beginnt mit neu gedrückten Tasten.
+   */
+  type Phase = [number, Partial<typeof NO_INPUT>];
+  const STRATEGIES: [string, Phase[]][] = [];
+  for (const back of [60, 120]) {
+    for (const steerBack of [0, -1, 1]) {
+      for (const steerFwd of [-1, 1, 0]) {
+        STRATEGIES.push([`rückwärts ${back} (${steerBack}), Gas (${steerFwd})`, [[back, { action1Held: true, steer: steerBack }], [300, { action2Held: true, steer: steerFwd }]]]);
+      }
+    }
+  }
   /** Abstand zur Sperre (px), bis zu dem Kontakt-, Tempo- und Gültigkeitsprüfungen der Sperre zugerechnet werden. */
   const NEAR = 30;
   const isFree = (f: Frame): boolean => !f.touch && f.dist > 60;
 
-  it('schrittweise: Kontakt, Abstand und Geschwindigkeit über Anfahrt und Freifahrversuche aller acht Lehrkräfte bleiben physikalisch gültig', () => {
+  /** Prüft Durchdringung (Sperre und harter Collider) und Rückprall; L-Phasen dürfen bewusst rückwärts fahren (EXT-01). */
+  function checkFrames(frames: Frame[], lPhase: boolean, prevSpeed: number, label: string): void {
+    let prev = prevSpeed;
+    for (const f of frames) {
+      expect(f.gap, `${label}: Durchdringung der Sperre`).toBeGreaterThanOrEqual(-1e-6);
+      if (f.gap <= NEAR) {
+        // Kein Rückprall durch die Sperre: ohne L darf die Geschwindigkeit nicht unter den Wert von vor dem Schritt sinken, soweit negativ
+        if (!lPhase && !f.hardOnlyNegative) expect(f.speed, `${label}: Rückprall`).toBeGreaterThanOrEqual(Math.min(prev, 0) - 1e-9);
+        if (!f.hardOnlyPenetrates) expect(f.hardFree, `${label}: harter Collider`).toBe(true);
+      }
+      prev = f.speed;
+    }
+  }
+
+  it('schrittweise: Anfahrt (223) und Freifahren mit L/P und Lenkung aller acht Lehrkräfte – alle Kontakte lösbar, keine Durchdringung, kein Rückprall', () => {
     let scenarios = 0;
     let stuck = 0;
     let freed = 0;
     const blocked: string[] = [];
     let squeezed = 0;
+    let usedReverse = 0;
     for (const [ti, t] of TEACHERS.entries()) {
       for (let a = 0; a < 16; a++) {
         for (const offset of [-0.15, 0, 0.15]) {
@@ -276,54 +308,70 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
           scenarios++;
           const { core, v, p, barrier } = s0;
           const approach = run(core, v, p, barrier, 180, { action2Held: true });
-          for (const f of approach) {
-            expect(f.gap, `${t.id} a${a}: Durchdringung`).toBeGreaterThanOrEqual(-1e-6);
-            if (f.gap > NEAR) continue; // fern der Sperre gilt die unveränderte harte Wandphysik (Rückprall an Wänden ist dort zulässig)
-            if (!f.hardOnlyNegative) expect(f.speed).toBeGreaterThanOrEqual(0); // kein Rückprall an der Sperre
-            if (!f.hardOnlyPenetrates) expect(f.hardFree, `${t.id} a${a}: harter Collider`).toBe(true); // Restüberlappung der unveränderten harten Antwort ist vorbestehend
-          }
+          checkFrames(approach, false, 0, `${t.id} a${a} Anfahrt`);
           if (!(approach[approach.length - 1]!.touch && v.speed === 0)) continue; // Streifen: bereits vorbeigefahren
           stuck++;
           const snap = { x: v.x, y: v.y, heading: v.heading };
+          if (vehicleOverlapsAny(snap.x, snap.y, snap.heading, vehicleHardColliders(core.map), { ...CAR, width: CAR.width + 16 })) squeezed++;
           let ok = false;
-          for (const [, input] of STRATEGIES) {
+          for (const [name, phases] of STRATEGIES) {
             v.x = snap.x; v.y = snap.y; v.heading = snap.heading; v.speed = 0;
-            const frames = run(core, v, p, barrier, 600, input);
-            for (const f of frames) {
-              expect(f.gap).toBeGreaterThanOrEqual(-1e-6);
-              if (f.gap > NEAR) continue;
-              if (!f.hardOnlyNegative) expect(f.speed).toBeGreaterThanOrEqual(0);
-              if (!f.hardOnlyPenetrates) expect(f.hardFree).toBe(true);
+            let prev = 0;
+            let free = false;
+            let minSpeed = 0;
+            for (const [n, input] of phases) {
+              const frames = run(core, v, p, barrier, n, input);
+              checkFrames(frames, input.action1Held === true, prev, `${t.id} a${a} o${offset} ${name}`);
+              prev = frames[frames.length - 1]!.speed;
+              minSpeed = Math.min(minSpeed, ...frames.map((f) => f.speed));
+              if (frames.some(isFree)) free = true;
             }
-            if (frames.some(isFree)) { ok = true; break; }
+            if (minSpeed < 0) usedReverse++;
+            if (free) { ok = true; break; }
           }
           if (ok) freed++;
-          else {
-            blocked.push(`${t.id} a${a} o${offset}`);
-            // Engstelle: das festsitzende Fahrzeug liegt zugleich dicht an einem harten Collider (≤ 8 px Abstand der Kollisionskreise)
-            squeezed += vehicleOverlapsAny(snap.x, snap.y, snap.heading, vehicleHardColliders(core.map), { ...CAR, width: CAR.width + 16 }) ? 1 : 0;
-            // Rückfall im Spiel: Aussteigen mit der echten Eingabe (Aktion 1), danach zu Fuß
-            v.x = snap.x; v.y = snap.y; v.heading = snap.heading; v.speed = 0;
-            core.step(DT, { ...NO_INPUT, action1Pressed: true });
-            expect(core.mode, `${t.id} a${a}: Aussteigen aus der Blockade`).toBe('onFoot');
-            expect(circleOverlapsAny(core.player.x, core.player.y, PLAYER.radius, core.map.playerColliders), `${t.id} a${a}: Spielfigur frei`).toBe(false);
-          }
+          else blocked.push(`${t.id} a${a} o${offset}`);
         }
       }
     }
-    expect(scenarios, 'Szenarien über alle Lehrkräfte').toBeGreaterThan(150);
-    expect(stuck, 'tatsächliche Sperrenkontakte').toBeGreaterThan(100);
-    // Dokumentierter Befund (ZH-R15, offen, Entscheidung beim Game Director): Ohne Rückwärtsgang bleibt ein Teil der Kontakte ein
-    // dauerhafter Festsitz; das Fahrzeug lässt sich nur durch Aussteigen verlassen. Gemessen: überwiegend in Engstellen (Sperre dicht an
-    // einer Wand), vereinzelt im freien Gelände bei Anfahrt genau auf eine Sperrenecke; sonst kommen die Kontakte durch Lenken wieder frei.
-    expect(blocked.length, `Blockaden (nur Aussteigen): ${blocked.length} von ${stuck}`).toBeGreaterThan(0);
-    expect(blocked.length, 'Obergrenze der dokumentierten Blockaden (Regressionsschutz)').toBeLessThanOrEqual(Math.ceil(stuck * 0.15));
-    expect(squeezed, 'die meisten Blockaden liegen in Engstellen (dicht an einem harten Collider)').toBeGreaterThanOrEqual(Math.floor(blocked.length / 2));
-    expect(freed, 'die Mehrzahl der Kontakte kommt mit Lenken wieder frei').toBeGreaterThan(stuck * 0.8);
-    expect(freed + blocked.length).toBe(stuck);
-  }, 120000);
+    expect(scenarios, 'Messreihe: 223 Anfahrten').toBe(223);
+    expect(stuck, 'tatsächliche Sperrenkontakte (unverändert zur Messung vor EXT-01)').toBe(203);
+    expect(blocked, 'ZH-R15: alle Kontakte (auch die 16 bisher blockierten) sind mit realen Spielinputs lösbar').toEqual([]);
+    expect(freed).toBe(stuck);
+    expect(squeezed, 'die Messreihe enthält die Engstellen (dicht an einem harten Collider)').toBeGreaterThanOrEqual(10);
+    expect(usedReverse, 'der Rückwärtsgang wird tatsächlich gebraucht und genutzt').toBeGreaterThan(0);
+  }, 300000);
 
-  it('Vergleich (offener Befund ZH-R15): dasselbe Hindernis als harter Collider lässt das Fahrzeug frei – die Blockade ist eine Eigenschaft des weichen Stopps', () => {
+  it('die 16 bisher blockierten Szenarien (ZH-R15 vor EXT-01) sind mit dem Rückwärtsgang lösbar; ohne Rückwärtsgang (nur P und Lenken) bleiben sie blockiert', () => {
+    const forwardOnly: Phase[][] = [-1, 0, 1].map((st) => [[600, { action2Held: true, steer: st }] as Phase]);
+    let blockedBefore = 0;
+    let solvedNow = 0;
+    for (const [ti] of TEACHERS.entries()) {
+      for (let a = 0; a < 16; a++) {
+        for (const offset of [-0.15, 0, 0.15]) {
+          const s0 = setup(ti, (a / 16) * Math.PI * 2, 60, offset);
+          if (!s0) continue;
+          const { core, v, p, barrier } = s0;
+          const approach = run(core, v, p, barrier, 180, { action2Held: true });
+          if (!(approach[approach.length - 1]!.touch && v.speed === 0)) continue;
+          const snap = { x: v.x, y: v.y, heading: v.heading };
+          const tryPhases = (phases: Phase[]): boolean => {
+            v.x = snap.x; v.y = snap.y; v.heading = snap.heading; v.speed = 0;
+            let free = false;
+            for (const [n, input] of phases) if (run(core, v, p, barrier, n, input).some(isFree)) free = true;
+            return free;
+          };
+          if (forwardOnly.some(tryPhases)) continue; // damals (ohne Rückwärtsgang) bereits lösbar
+          blockedBefore++;
+          if (STRATEGIES.some(([, ph]) => tryPhases(ph))) solvedNow++;
+        }
+      }
+    }
+    expect(blockedBefore, 'die 16 blockierten Szenarien der Messung vor EXT-01').toBe(16);
+    expect(solvedNow, 'alle 16 sind mit dem Rückwärtsgang lösbar').toBe(16);
+  }, 300000);
+
+  it('Vergleich: dasselbe Hindernis als harter Collider lässt das Fahrzeug frei (Rückprall); der weiche Stopp braucht dafür den Rückwärtsgang (EXT-01)', () => {
     const hardRects = rectsOf(hard);
     let contacts = 0;
     let freedHard = 0;
@@ -365,46 +413,53 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
     const head = run(s1.core, s1.v, s1.p, s1.barrier, 240, { action2Held: true });
     expect(head[head.length - 1]).toMatchObject({ touch: true, speed: 0 });
     expect(head.slice(-60).some(isFree), 'nach dem Kontakt nie frei').toBe(false);
+    // Negativkontrolle zur Messung: ohne L (nur P und Lenken) bleibt dieser Kontakt festgefahren; erst L (Rückwärts) löst ihn
+    const tail = run(s1.core, s1.v, s1.p, s1.barrier, 600, { action2Held: true });
+    expect(tail.some(isFree), 'nur P (geradeaus): kein Freifahren aus dem Frontalkontakt').toBe(false);
+    const back = run(s1.core, s1.v, s1.p, s1.barrier, 150, { action1Held: true });
+    expect(back.some(isFree), 'L gehalten: Rückwärtsgang führt frei').toBe(true);
     expect(early.slice(-60).every((f) => f.gap > 0), 'Kontrolle: kein Kontakt bei frühem Ausweichen').toBe(true);
   });
 
   it('Engstelle Frau Kubik (Sperre nahe Wand): Kubik-Fall mit realen Inputs, schrittweise gültig; kein Durchrutschen in die Wand', () => {
     const idx = TEACHERS.findIndex((t) => t.id === 'frau-kubik');
     const core = new GameCore(loadRegistryZahlenheim());
+    const twin = new GameCore({ ...loadRegistryZahlenheim(), vehicleSoft: undefined });
+    twin.mode = 'driving';
+    twin.activeVehicleId = twin.vehicles[0]!.id;
+    twins.set(core, twin);
     const p = core.providers[idx]!;
     const barrier = figureBarrierRects(core.map.figureBarriers!, 'fahrzeug')[idx]!;
     const v = core.vehicles[0]!;
     v.x = 3822.5; v.y = 1483.5; v.heading = (55 * Math.PI) / 180; v.speed = 260;
     core.mode = 'driving';
     core.activeVehicleId = v.id;
-    for (const input of [{ action2Held: true, steer: -1 }, { action2Held: true, steer: 1 }, { action2Held: true }, { action1Held: true }] as Partial<typeof NO_INPUT>[]) {
+    for (const input of [{ action2Held: true, steer: -1 }, { action2Held: true, steer: 1 }, { action2Held: true }, { action1Held: true }, { action1Held: true, steer: -1 }] as Partial<typeof NO_INPUT>[]) {
       v.x = 3822.5; v.y = 1483.5; v.heading = (55 * Math.PI) / 180; v.speed = 260;
       const frames = run(core, v, p, barrier, 600, input);
       for (const [i, f] of frames.entries()) {
         expect(f.hardFree, `Schritt ${i}: harter Collider`).toBe(true);
         expect(f.gap, `Schritt ${i}: Sperre`).toBeGreaterThanOrEqual(-1e-6);
-        expect(f.speed, `Schritt ${i}: höchstens der unveränderte harte Rückprall (−25 % von 260 px/s)`).toBeGreaterThanOrEqual(-0.25 * 260 - 1e-6);
+        const lim = input.action1Held ? Math.max(0.25 * 260, CAR.maxReverse) : 0.25 * 260;
+        expect(f.speed, `Schritt ${i}: höchstens der unveränderte harte Rückprall (−25 % von 260 px/s) bzw. maxReverse`).toBeGreaterThanOrEqual(-lim - 1e-6);
       }
     }
   });
 
-  it('Rückwärtsfahrt ist nur eine Eigenschaft der Physik-API: GameCore übergibt nie negatives Gas (kein Rückwärtsgang im Spiel)', () => {
-    const s0 = setup(TEACHERS.findIndex((t) => t.id === 'herr-komma'), 0, 90, 0)!;
-    let minSpeed = Infinity;
-    for (const input of [{ action2Held: true }, { action1Held: true }, { action2Held: true, action1Held: true }, { axisY: 1, steer: 1 }] as Partial<typeof NO_INPUT>[]) {
-      s0.v.speed = 0;
-      for (let i = 0; i < 300; i++) {
-        s0.core.step(DT, { ...NO_INPUT, ...input });
-        minSpeed = Math.min(minSpeed, s0.v.speed);
-      }
+  it('EXT-01: Rückwärtsfahrt aus dem Sperrenkontakt über GameCore-Input: begrenzt auf maxReverse, ohne Durchdringung; P allein erzeugt nie negatives Tempo', () => {
+    const idx = TEACHERS.findIndex((t) => t.id === 'herr-komma');
+    const s0 = setup(idx, 0, 90, 0)!;
+    run(s0.core, s0.v, s0.p, s0.barrier, 240, { action2Held: true });
+    expect(s0.v.speed).toBe(0);
+    let minP = Infinity;
+    for (const input of [{ action2Held: true }, { action2Held: true, action1Held: true }, { axisY: 1, steer: 1 }] as Partial<typeof NO_INPUT>[]) {
+      for (const f of run(s0.core, s0.v, s0.p, s0.barrier, 200, input)) minP = Math.min(minP, f.speed);
     }
-    expect(minSpeed).toBeGreaterThanOrEqual(0);
-    // Physik-API: mit negativem Gas fährt das Fahrzeug von der Sperre weg (Dokumentation der Eigenschaft, keine Spielmechanik)
-    const { v } = setup(TEACHERS.findIndex((t) => t.id === 'herr-komma'), 0, 90, 0)!;
-    const set = vehicleSoftColliders(map)!;
-    for (let i = 0; i < 180; i++) stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, hard, CAR, set);
-    const x0 = v.x;
-    for (let i = 0; i < 60; i++) stepVehicle(v, { throttle: -1, steer: 0, handbrake: false }, DT, hard, CAR, set);
-    expect(v.x).toBeLessThan(x0);
+    expect(minP, 'P (auch mit L zusammen) und Joystick-Lenken erzeugen kein negatives Tempo').toBeGreaterThanOrEqual(0);
+    const x0 = s0.v.x;
+    const frames = run(s0.core, s0.v, s0.p, s0.barrier, 120, { action1Held: true });
+    expect(s0.v.x).toBeLessThan(x0);
+    expect(Math.min(...frames.map((f) => f.speed))).toBeGreaterThanOrEqual(-CAR.maxReverse - 1e-9);
+    for (const f of frames) expect(f.gap).toBeGreaterThanOrEqual(-1e-6);
   });
 });

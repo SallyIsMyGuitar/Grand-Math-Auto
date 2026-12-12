@@ -295,3 +295,13 @@ button:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;
 }
+
+/* Drei Aktionstasten im Fahrzeug (E, P, L): bei geringer Höhe kompakter, damit sie nicht in die Minimap ragen. */
+@media (max-height: 520px) {
+  .hud-bottom-right {
+    gap: 8px;
+  }
+  .action-button {
+    min-height: 48px;
+  }
+}
