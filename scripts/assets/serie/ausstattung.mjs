@@ -149,15 +149,12 @@ export function zaun(teil = 'h') {
     '................',
   ], { a: 'E4', b: 'E3', c: 'E2' });
   if (teil === 'h') return h;
-  if (teil === 'v') return transponieren(h);
-  return rollen([
-    '........',
-    '.KKK....',
-    '.KaKKKKK',
-    '.KabbbbK',
-    '.KbccccK',
-    '.KKKKKKK',
-    '........',
-    '........',
-  ], { a: 'E4', b: 'E3', c: 'E2' });
+  const v = transponieren(h);
+  if (teil === 'v') return v;
+  // Ecke (GRAFIK-04.2.1): Anschluss des waagrechten Zauns von Westen und des senkrechten nach Süden; zusammengesetzt aus
+  // dem h-Teil (Spalten 0–5) und dem v-Teil (darüber), damit beide Zäune ohne Lücke und ohne Überstand nach Osten anschließen.
+  const e = new Img(8, 8);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) if (h.alpha(x, y)) e.d.set(h.d.subarray((y * h.w + x) * 4, (y * h.w + x) * 4 + 4), (y * 8 + x) * 4);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (v.alpha(x, y)) e.d.set(v.d.subarray((y * v.w + x) * 4, (y * v.w + x) * 4 + 4), (y * 8 + x) * 4);
+  return e;
 }

@@ -471,7 +471,7 @@ Erst nach gestalterischer Freigabe von GRAFIK-04.1. Umfasst alle übrigen Assets
 | K-03 | Marktplatzpflaster | 16 × 16 | 4 | P-00 |
 | K-04 | Kleinpflaster (Bäckergasse, Kirchplatz) | 16 × 16 | 4 | P-00 |
 | K-05 | Bordsteinkanten | 16 × 16 | 12 (4 Kanten, 4 Außen-, 4 Innenecken) | K-01, K-02 |
-| K-06 | Parkbucht-Markierung | 16 × 16 | 3 (Anfang, Mitte, Ende) | K-01 |
+| K-06 | Parkbucht-Markierung (Stellplatz) | 32 × 16 (seit GRAFIK-04.2.1; Außenbreite des Umrisses laut `RenderModel`) | 3 (Anfang, Mitte, Ende) | K-01 |
 | K-07 | Poller | 8 × 8 | 1 | P-00 |
 | K-08 | Weitere Bodenmaterialien, die im Ausschnitt laut `RenderModel` sichtbar sind (zu Beginn von GRAFIK-04.2 per Abgleich festzustellen) | 16 × 16 | je 4 | P-00 |
 | D-01 | Satteldach-Satz Ziegel, First h und v | 16 × 16 | ≈ 28 Kacheln; 3 Farbvarianten per Rampentausch (Bürgerhäuser, Bäckerei, Eisdiele/Pfarrhaus) | P-00 |
@@ -819,3 +819,11 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 - Gestalterische Freigabe des Pakets durch den Game Director; unabhängiges technisches Review.
 - Bekannte Einschränkungen (diagonale Laufrichtungen gröber, Fahrzeuglicht dreht mit, Rathausdach in Standardfarbe): README.
 - Tests: `tests/unit/assets-serie.test.ts` (Regression, Prüfung, Gegenproben Bestand und Fahrzeugverschiebung, Repository unverändert).
+
+### 13.4 GRAFIK-04.2.1 – Befunde des Reviews GRAFIK-04.1.10 zu PR #38 (GR-45)
+**Status:** umgesetzt auf `claude/grafik-04-2-serienproduktion` (PR #38); Freigabestatus unverändert (**nicht freigegeben**), unabhängige Nachprüfung ausstehend.
+- **Verbindliche Geometrie:** `scripts/assets/serie/kartenmodell.json` ist ein Auszug des kompilierten `RenderModel` der Karte Zahlenheim (Zäune, Stellplatzmarkierungen, Poller) für die Region x 2176–2896, y 1520–2256. `tests/unit/assets-kartenmodell.test.ts` hält ihn deckungsgleich mit der Karte (bei gewollter Kartenänderung `GMA_KARTENMODELL_SCHREIBEN=1`). Die Komposition definiert diese Geometrie nicht mehr selbst.
+- **Zaun am Kirchplatztor:** Zaungrafik exakt auf die Zaunflächen beschnitten (bisher ragte der östliche Abschnitt 8 px in die Toröffnung y 1920–1968). Ecke neu aus h- und v-Teil zusammengesetzt: Anschluss nach Westen und Süden ohne Lücke, kein Überstand nach Osten.
+- **Stellplatzmarkierungen:** Umriss 30 × 52 mit Strich 2 px wie im `RenderModel` (Außenmaß 32 × 54, x 2324–2355); Teile jetzt 32 × 16, lückenlos zusammengesetzt (bisher 16 px breite Teile mit 4 px Unterbrechung).
+- **Fahrzeug-Gegentest:** prüft die konkrete Rahmenabweichung (1 px: `[16,4,37,47] statt [15,4,36,47]`; 3 px: zusätzlich Ankerabweichung) und dass genau dieses Asset als einziges scheitert; eine unveränderte Kopie besteht (Kontrolle gegen unabhängige Fehler).
+- **Regressionstests:** `tests/unit/assets-serie-geometrie.test.ts` (Zaunpixel nur in Zaunflächen, Toröffnung frei, lückenlose Belegung, Eckanschluss; Stellplatzpixel exakt gleich dem Modellumriss; Bildbeitrag in der Referenzkomposition exakt), `tests/unit/assets-kartenmodell.test.ts`. Alle 182 Serienassets erneut geprüft (182/182), Regression bytegleich.

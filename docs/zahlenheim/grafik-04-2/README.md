@@ -35,7 +35,7 @@ Die Serie nutzt dieselbe Prüfung wie GRAFIK-04.1 (Palette, Maße, Alpha, Nähte
 - Kontaktbögen (1× und 4×): [Boden](kontaktbogen_boden_4x.png), [Dach](kontaktbogen_dach_4x.png), [Gebäude](kontaktbogen_gebaeude_4x.png), [Ausstattung](kontaktbogen_ausstattung_4x.png), [Figuren 4 Richtungen](kontaktbogen_figuren_4richtungen_4x.png), [UI](kontaktbogen_ui_4x.png)
 - Erprobungsbögen: [T-V32 Kleinwagen 32 Richtungen](richtungen_t-v32_kleinwagen_4x.png), [T-L4/8 acht Laufrichtungen](vergleich_t-l48_8richtungen_4x.png)
 - Animationen: `animation/` (Laufzyklen n/o/s/w, Idle, Lehrkräfte, Brunnen, Fahrzeugdrehung)
-- Referenzkomposition des Ausschnitts x 2280–2800, y 1720–2080: [1×](referenzkomposition_ausschnitt_1x.png), [2×](referenzkomposition_ausschnitt_2x.png), [4×](referenzkomposition_ausschnitt_4x.png). Inventar aus dem Abgleich mit dem `RenderModel` (`scripts/assets/serie/komposition.mjs`); reines Bild, nicht im Spiel.
+- Referenzkomposition des Ausschnitts x 2280–2800, y 1720–2080: [1×](referenzkomposition_ausschnitt_1x.png), [2×](referenzkomposition_ausschnitt_2x.png), [4×](referenzkomposition_ausschnitt_4x.png). Inventar aus dem Abgleich mit dem `RenderModel` (`scripts/assets/serie/komposition.mjs`); Zäune, Stellplatzmarkierungen und Poller seit GRAFIK-04.2.1 direkt aus dem Auszug des kompilierten Modells (`scripts/assets/serie/kartenmodell.json`, deckungsgleich geprüft); reines Bild, nicht im Spiel.
 
 ## Bekannte Einschränkungen
 - Diagonale Laufrichtungen (T-L4/8) sind durch 45°-Drehung mit Mehrheitsabtastung entstanden und wirken gröber als die vier Hauptrichtungen; sie dienen nur dem Vergleich.
