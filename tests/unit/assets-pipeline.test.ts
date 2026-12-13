@@ -529,7 +529,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
   function uebernahme(quelle: string, ziel: string, stoerung: string) {
     const code = `
       import { uebernehmen } from ${JSON.stringify(join(SKRIPTE, 'lib', 'uebernahme.mjs'))};
-      import { readdirSync, statSync } from 'node:fs';
+      import { readdirSync, statSync, writeFileSync } from 'node:fs';
       import { join, relative } from 'node:path';
       const [q, z] = [process.argv[1], process.argv[2]];
       const lauf = (d) => readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? lauf(join(d, n)) : [relative(q, join(d, n))]);
@@ -610,6 +610,66 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     const nachher = bestand(z);
     for (const [k, v] of vorher) if (k !== ART.palette) expect(nachher.get(k)).toBe(v);
     expect(nachher.get(ART.palette)).not.toBe(vorher.get(ART.palette));
+    rmSync(pfad, { recursive: true, force: true });
+  }, ZEIT);
+
+  it('N02 (04.1.11): Review-Gegenprobe 1 – konkurrierender Schreiber legt eine neue Zieldatei an: Rollback löscht sie nicht, Verzeichnisfehler wird gemeldet', () => {
+    const z = altesZiel('n02-konkurrenz-neu');
+    const vorher = bestand(z);
+    const fremd = ART.auto;
+    const r = uebernahme(basis, z, `{ nachKopie: (tmp, f) => { if (f === ${JSON.stringify(fremd)}) writeFileSync(join(z, f), 'fremder Schreiber'); } }`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Übernahme fehlgeschlagen (konkurrierender Schreiber: ${join(z, fremd)} wurde während der Übernahme angelegt)`);
+    expect(r.out).toContain('Rücksicherung UNVOLLSTÄNDIG');
+    expect(r.out).toContain(`Verzeichnis ${join(z, 'art/src/shared/fahrzeug')}: enthält fremden Inhalt, nicht entfernt`);
+    expect(r.out).not.toContain('wiederhergestellt (');
+    expect(readFileSync(join(z, fremd), 'utf8')).toBe('fremder Schreiber');
+    const pfad = (r.out.match(/Sicherung erhalten: (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(existsSync(pfad)).toBe(true);
+    const nachher = bestand(z);
+    for (const [k, v] of vorher) expect(nachher.get(k)).toBe(v);
+    const zusatz = [...nachher.keys()].filter((k) => !vorher.has(k));
+    expect(zusatz.sort()).toEqual(['art/src/shared/', 'art/src/shared/fahrzeug/', fremd].sort());
+    rmSync(pfad, { recursive: true, force: true });
+  }, ZEIT);
+
+  it('N02 (04.1.11): Review-Gegenprobe 2 – bereits übernommene Datei wird fremd überschrieben: Rollback überschreibt sie nicht, Sicherung bleibt', () => {
+    const z = altesZiel('n02-konkurrenz-alt');
+    const vorher = bestand(z);
+    const dateien = [...bestand(basis).keys()].filter((k) => !k.endsWith('/')).sort();
+    const erste = dateien.find((k) => vorher.has(k)) as string;
+    const r = uebernahme(basis, z, `{ nachDateien: 5, nachKopie: (() => { let n = 0; return () => { if (++n === 5) writeFileSync(join(z, ${JSON.stringify(erste)}), 'fremder Schreiber'); }; })() }`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Rücksicherung UNVOLLSTÄNDIG (1 Fehler: ${erste}: zwischenzeitlich fremd verändert, nicht angetastet)`);
+    expect(readFileSync(join(z, erste), 'utf8')).toBe('fremder Schreiber');
+    const pfad = (r.out.match(/Sicherung erhalten: (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(readFileSync(join(pfad, erste), 'utf8')).toBe(`alt:${erste}`);
+    const nachher = bestand(z);
+    for (const [k, v] of vorher) if (k !== erste) expect(nachher.get(k)).toBe(v);
+    expect([...nachher.keys()].sort()).toEqual([...vorher.keys()].sort());
+    rmSync(pfad, { recursive: true, force: true });
+  }, ZEIT);
+
+  it('N02 (04.1.11): vorhandene Zieldatei wird vor dem Ersetzen fremd verändert – keine Übernahme dieser Datei, Fremdes bleibt', () => {
+    const z = altesZiel('n02-konkurrenz-ersetzen');
+    const vorher = bestand(z);
+    const r = uebernahme(basis, z, `{ nachKopie: (tmp, f) => { if (f === ${JSON.stringify(ART.palette)}) writeFileSync(join(z, f), 'fremder Schreiber'); } }`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`konkurrierender Schreiber: ${join(z, ART.palette)} wurde seit der Sicherung verändert`);
+    expect(r.out).toContain('wiederhergestellt (');
+    expect(readFileSync(join(z, ART.palette), 'utf8')).toBe('fremder Schreiber');
+    const nachher = bestand(z);
+    for (const [k, v] of vorher) if (k !== ART.palette) expect(nachher.get(k)).toBe(v);
+  }, ZEIT);
+
+  it('N02 (04.1.11): Fehler beim Entfernen eines angelegten Verzeichnisses wird nicht verschluckt', () => {
+    const z = altesZiel('n02-verzeichnis');
+    const r = uebernahme(basis, z, `{ nachDateien: 5, nachKopie: (() => { let n = 0; return (tmp, f) => { if (++n === 5) writeFileSync(join(z, 'art/src/shared/fremd.txt'), 'fremd'); }; })() }`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Rücksicherung UNVOLLSTÄNDIG (1 Fehler: Verzeichnis ${join(z, 'art/src/shared')}: enthält fremden Inhalt, nicht entfernt)`);
+    expect(readFileSync(join(z, 'art/src/shared/fremd.txt'), 'utf8')).toBe('fremd');
+    const pfad = (r.out.match(/Sicherung erhalten: (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(existsSync(pfad)).toBe(true);
     rmSync(pfad, { recursive: true, force: true });
   }, ZEIT);
 

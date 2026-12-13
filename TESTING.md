@@ -1069,3 +1069,6 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 
 ## GRAFIK-04.1.9 – Restbefunde Asset-Pipeline (13.12.2026)
 - `tests/unit/assets-pipeline.test.ts`: 56 Asset-Tests (in der CI zusätzlich der Pflichttest). Neu: Kompositionsbindung der Dachausnahmen (Bäckerei besteht, 80 × 64 ohne Freigabe abgelehnt, keine Vererbung, Freigabe außerhalb des Katalogs abgelehnt) und Zielübernahme (fremde `.gma-neu`-Datei und -Verzeichnis, Abbruch nach 5 Dateien, Bereinigungsfehler, Rücksicherungsfehler mit erhaltener Sicherung, alte Umgebungsvariable wirkungslos). Störungen nur über `uebernehmen()` in `scripts/assets/lib/uebernahme.mjs`.
+
+## GRAFIK-04.1.11 – Rücksicherung mit Eigentümerschaft (13.12.2026)
+- `tests/unit/assets-pipeline.test.ts`: 60 Asset-Tests (in der CI zusätzlich der Pflichttest). Neu: Review-Gegenprobe 1 (konkurrierender Schreiber legt Zieldatei an), Review-Gegenprobe 2 (übernommene Datei fremd überschrieben), fremde Änderung vor dem Ersetzen, Verzeichnisfehler nicht verschluckt. Mutationsnachweis: alle vier scheitern gegen `uebernahme.mjs` aus GRAFIK-04.1.9.

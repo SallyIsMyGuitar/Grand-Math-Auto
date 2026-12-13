@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.11 Rücksicherung mit Eigentümerschaft (13.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs`: Rollback fasst nur nachweislich eigene Dateien an; neue Zieldateien exklusiv per `link()`, vorhandene nur bei unverändertem Zustand ersetzt; konkurrierende Schreiber erkannt.
+- Fehler beim Entfernen angelegter Verzeichnisse werden gemeldet (unvollständige Wiederherstellung, Sicherung erhalten, Pfad ausgegeben).
+- 60 Asset-Tests (vier neue Gegenproben). Ist-Stand im Styleguide korrigiert. Keine Pixeländerung.
+
 ## Unveröffentlicht – GRAFIK-04.1.9 Restbefunde Asset-Pipeline (13.12.2026, 0.9.0-prototype unverändert)
 - Dachkantenausnahmen nur für ausdrücklich freigegebene Kompositionen (`freigabe` je Komposition), keine Vererbung; alle zwölf Katalogeinträge weiter exakt nachgemessen.
 - Zielübernahme in `scripts/assets/lib/uebernahme.mjs`: exklusive eindeutige temporäre Dateien, nur eigene bereinigt, Rücksicherung unabhängig von Bereinigungsfehlern, Sicherung bei unvollständiger Rücksicherung erhalten und gemeldet; CLI-Testhaken `GMA_ASSET_TEST_UEBERNAHME_FEHLER` entfernt.
