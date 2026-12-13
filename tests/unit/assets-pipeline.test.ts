@@ -279,7 +279,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(r.out).toContain('Maß 15 × 16 statt 16 × 16');
     expect(r.out).toContain('1 halbtransparente Pixel');
     expect(r.out).toContain('Palettendatei 44 × 1 statt 45 × 1');
-    expect(r.out).toMatch(/Nachbarkanten: .*2,1>2,1:y/);
+    expect(r.out).toMatch(/Nachbarkanten zh_dach_baeckerei_v1: .*2,1>2,1:y/);
   }, ZEIT);
 
   // ---- R06: Werkzeuge, Eingaben, keine Teilaktualisierung ----
@@ -357,15 +357,16 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(r.gleich + r.abweichend.length).toBe(99);
     for (const [i, j] of r.abweichend) { expect([7, 8]).toContain(i); expect([1, 2]).toContain(j); }
     const p = lauf('pruefen.mjs', ['--ziel', basis]);
-    expect(p.out).toContain('99 Dachzellen, 178 gemeinsame Kanten, 53 gerichtete Nachbarschaftstypen aus den Kompositionen abgeleitet und geprüft');
+    expect(p.out).toContain('zh_dach_baeckerei_v1: 99 Dachzellen, 178 gemeinsame Kanten, 53 gerichtete Nachbarschaftstypen, 2 Kantenausnahmen (alle für diese Komposition freigegeben: ja)');
   }, ZEIT);
 
   it('N01: alle 53 Nachbarschaftstypen werden tatsächlich geprüft (Fremdübergang je Typ wird erkannt)', () => {
     const r = modul(`
       const satz = Img.read(process.argv[1]);
       const katalog = JSON.parse(process.argv[2]);
-      const b = [dachBelegung(176, 144)];
-      const typen = [...R.dachNachbarschaften(b[0]).typen.keys()];
+      const frei = katalog.filter((e) => e.a.join() === '4,1' && e.b.join() === '4,1');
+      const b = [{ id: 'zh_dach_baeckerei_v1', belegung: dachBelegung(176, 144), freigabe: frei }];
+      const typen = [...R.dachNachbarschaften(b[0].belegung).typen.keys()];
       const erkannt = [];
       for (const k of typen) {
         const [ab, achse] = k.split(':');
@@ -387,7 +388,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(farbe(join(basis, ART.dachsatz), 15, 49)).toBe('R2');
     const r = gegenprobe('n01-1', (z) => pixel(join(z, ART.dachsatz), [[15, 49, 'R1']]));
     expect(r.code).toBe(1);
-    expect(r.out).toMatch(/nicht freigegebene Kantenübergänge: [^|]*0,3>1,1:x@1 R1>/);
+    expect(r.out).toMatch(/Nachbarkanten zh_dach_baeckerei_v1: \d+ nicht freigegebene Kantenübergänge: [^|]*0,3>1,1:x@1 R1>/);
   }, ZEIT);
 
   it('N01: Gegenprobe 2 – Pixel (14, 63) R3 → N0 verändert eine eingefrorene Ausnahme bei gleicher Anzahl', () => {
@@ -397,6 +398,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(r.out).toContain('Freigegebene Kantenausnahmen verändert: 0,3>1,1:y@14 R3>R4 → N0>R4');
     expect(r.out).toContain('0,3>0,3:y@14 R3>R4 → N0>R4');
     expect(r.out).toContain('nicht freigegebene Kantenübergänge: 0,3>2,3:y@14 N0>R3');
+    expect(r.out).toContain('Nachbarkanten zh_dach_baeckerei_v1:');
   }, ZEIT);
 
   it('N01: Gegenprobe 3 – die zwölf freigegebenen Ausnahmen werden exakt akzeptiert', () => {
@@ -404,12 +406,60 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(k).toHaveLength(12);
     const r = lauf('pruefen.mjs', ['--ziel', basis]);
     expect(r.code).toBe(0);
-    expect(r.out).toContain('12 Kantenausnahmen exakt eingefroren (2 davon an genutzten Nachbarschaften)');
+    expect(r.out).toContain('12 Kantenausnahmen exakt eingefroren und nachgemessen (2 davon an genutzten Nachbarschaften freigegeben)');
     const m = modul(`
       const satz = Img.read(process.argv[1]);
       out(JSON.parse(process.argv[2]).map((e) => (R.kantenAusnahmen(R.zelle(satz, e.a[0], e.a[1], 16), R.zelle(satz, e.b[0], e.b[1], 16), e.achse).find((x) => x.t === e.t) || {}).paar === e.paar));
     `, join(basis, ART.dachsatz), JSON.stringify(k));
     expect(m).toEqual(Array(12).fill(true));
+  }, ZEIT);
+
+  // ---- N01 (04.1.9): Ausnahmen nur für ausdrücklich freigegebene Kompositionen ----
+  /** Prüft Kompositionen [{ id, w, h, freigabe }] gegen den Kachelsatz der Basis mit dem eingefrorenen Katalog. */
+  function kompositionen(liste: Array<{ id: string; w: number; h: number; freigabe: unknown[] }>) {
+    return modul(`
+      const satz = Img.read(process.argv[1]);
+      const k = JSON.parse(process.argv[2]).map((x) => ({ ...x, belegung: dachBelegung(x.w, x.h) }));
+      out(R.pruefeDachNachbarn(satz, 16, k, JSON.parse(process.argv[3])));
+    `, join(basis, ART.dachsatz), JSON.stringify(liste), JSON.stringify(dachKatalog()));
+  }
+  const BAECKEREI_FREI = () => dachKatalog().filter((e) => e.a.join() === '4,1' && e.b.join() === '4,1');
+
+  it('N01 (04.1.9): Bäckereidach mit seinen zwei freigegebenen Ausnahmen besteht; alle zwölf Katalogeinträge exakt', () => {
+    expect(BAECKEREI_FREI()).toHaveLength(2);
+    const r = kompositionen([{ id: 'baeckerei', w: 176, h: 144, freigabe: BAECKEREI_FREI() }]);
+    expect(r.fehler).toEqual([]);
+    expect(r.hinweis).toContain('baeckerei: 99 Dachzellen, 178 gemeinsame Kanten, 53 gerichtete Nachbarschaftstypen, 2 Kantenausnahmen');
+    expect(r.hinweis).toContain('12 Kantenausnahmen exakt eingefroren und nachgemessen');
+  }, ZEIT);
+
+  it('N01 (04.1.9): neue Komposition 80 × 64 mit bisher ungenutzten und genutzten Referenzausnahmen ohne eigene Freigabe wird abgelehnt', () => {
+    const r = kompositionen([
+      { id: 'baeckerei', w: 176, h: 144, freigabe: BAECKEREI_FREI() },
+      { id: 'neu-80x64', w: 80, h: 64, freigabe: [] },
+    ]);
+    const f = r.fehler.join(' ');
+    expect(f).toContain('Nachbarkanten neu-80x64:');
+    expect(f).toContain('0,3>1,2:y@14 R3>R4'); // bisher ungenutzte Referenzausnahme
+    expect(f).toContain('0,4>3,2:y@14 R2>R3'); // bisher ungenutzte Referenzausnahme
+    expect(f).toContain('4,1>4,1:y@3 R1>R2'); // in der Bäckerei genutzte Ausnahme wird nicht vererbt
+    expect(f).toContain('4,1>4,1:y@11 R1>R2');
+    expect(f).not.toContain('Nachbarkanten baeckerei:');
+  }, ZEIT);
+
+  it('N01 (04.1.9): auch die Bäckereiausnahmen allein werden nicht auf eine neue Komposition übertragen', () => {
+    const r = kompositionen([{ id: 'neu-80x64', w: 80, h: 64, freigabe: BAECKEREI_FREI() }]);
+    const f = r.fehler.join(' ');
+    expect(f).toContain('Nachbarkanten neu-80x64:');
+    expect(f).not.toContain('4,1>4,1:y@3'); // ausdrücklich freigegeben → zulässig
+    expect(f).toContain('0,3>1,2:y@14 R3>R4');
+    const ohne = kompositionen([{ id: 'baeckerei-ohne-freigabe', w: 176, h: 144, freigabe: [] }]);
+    expect(ohne.fehler.join(' ')).toContain('Nachbarkanten baeckerei-ohne-freigabe: 2 nicht freigegebene Kantenübergänge: 4,1>4,1:y@3 R1>R2, 4,1>4,1:y@11 R1>R2');
+  }, ZEIT);
+
+  it('N01 (04.1.9): Freigabe außerhalb des eingefrorenen Katalogs wird abgelehnt', () => {
+    const r = kompositionen([{ id: 'neu', w: 80, h: 64, freigabe: [{ a: [0, 3], b: [2, 3], achse: 'y', t: 2, paar: 'R1>R5' }] }]);
+    expect(r.fehler.join(' ')).toContain('Komposition neu: Freigabe 0,3>2,3:y@2 R1>R5 nicht im eingefrorenen Ausnahmekatalog');
   }, ZEIT);
 
   // ---- N02: sichere Zielübernahme ----
@@ -475,24 +525,101 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(bestand(z)).toEqual(vorher);
   }, ZEIT);
 
-  it('N02: Gegenprobe 5 – Abbruch während der Übernahme nach 5 Dateien, Rücksicherung per Bestands- und Hashvergleich', () => {
-    const z = zielMitBestand('n02-5');
-    // Ziel weicht vom neuen Bestand ab: alle Dateien mit altem Inhalt, ein Teilbaum fehlt ganz (wird neu angelegt)
+  /** Ruft uebernehmen() aus lib/uebernahme.mjs isoliert auf (Störungen nur hier, nicht über den CLI-Einstieg). */
+  function uebernahme(quelle: string, ziel: string, stoerung: string) {
+    const code = `
+      import { uebernehmen } from ${JSON.stringify(join(SKRIPTE, 'lib', 'uebernahme.mjs'))};
+      import { readdirSync, statSync } from 'node:fs';
+      import { join, relative } from 'node:path';
+      const [q, z] = [process.argv[1], process.argv[2]];
+      const lauf = (d) => readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? lauf(join(d, n)) : [relative(q, join(d, n))]);
+      const stoerung = ${stoerung};
+      try { uebernehmen(q, z, lauf(q).sort(), stoerung); console.log('OK'); } catch (e) { console.log(e.message); process.exit(1); }`;
+    const r = spawnSync(NODE, ['--input-type=module', '-e', code, quelle, ziel], { encoding: 'utf8' });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  }
+  /** Ziel mit altem Inhalt aller Produktionsdateien und fehlendem Teilbaum (art/src/shared wird neu angelegt). */
+  function altesZiel(name: string) {
+    const z = zielMitBestand(name);
     for (const f of [...bestand(z).keys()].filter((k) => !k.endsWith('/') && k !== 'fremd.txt')) writeFileSync(join(z, f), `alt:${f}`);
     rmSync(join(z, 'art/src/shared'), { recursive: true });
+    return z;
+  }
+
+  it('N02: Gegenprobe 5 – Abbruch nach 5 übernommenen Dateien, Rücksicherung per Bestands- und Hashvergleich', () => {
+    const z = altesZiel('n02-5');
     const vorher = bestand(z);
-    const r = lauf('erzeugen.mjs', ['--ziel', z], { GMA_ASSET_TEST_UEBERNAHME_FEHLER: '5' });
+    const r = uebernahme(basis, z, '{ nachDateien: 5 }');
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/Übernahme fehlgeschlagen \(kontrollierter Testabbruch nach 5 übernommenen Dateien\); Zielbestand .* wiederhergestellt \((\d+) Dateien zurückgeschrieben, (\d+) neue entfernt\)/);
     const [, zur, neu] = r.out.match(/\((\d+) Dateien zurückgeschrieben, (\d+) neue entfernt\)/) as RegExpMatchArray;
     expect(Number(zur) + Number(neu)).toBe(5);
-    expect(Number(neu)).toBeGreaterThan(0);
     expect(Number(zur)).toBeGreaterThan(0);
+    expect(Number(neu)).toBeGreaterThan(0);
     expect(bestand(z)).toEqual(vorher);
-    // ohne Testhaken läuft dieselbe Übernahme vollständig durch
-    const ok = lauf('erzeugen.mjs', ['--ziel', z]);
-    expect(ok.code).toBe(0);
-    expect(dateiHashes(z, ['art'])).toEqual(dateiHashes(basis, ['art']));
+  }, ZEIT);
+
+  it('N02 (04.1.9): vorbestehendes .gma-neu-Verzeichnis und .gma-neu-Datei bleiben unberührt, Übernahme gelingt', () => {
+    const z = zielMitBestand('n02-fremd');
+    mkdirSync(join(z, `${ART.palette}.gma-neu`));
+    writeFileSync(join(z, `${ART.palette}.gma-neu`, 'inhalt.txt'), 'fremdes Verzeichnis');
+    writeFileSync(join(z, `${ART.paletteGpl}.gma-neu`), 'fremde Datei');
+    const r = lauf('erzeugen.mjs', ['--ziel', z]);
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(z, `${ART.palette}.gma-neu`, 'inhalt.txt'), 'utf8')).toBe('fremdes Verzeichnis');
+    expect(readFileSync(join(z, `${ART.paletteGpl}.gma-neu`), 'utf8')).toBe('fremde Datei');
+    expect(dateiHashes(z, ['art/src'])).toEqual(dateiHashes(basis, ['art/src']));
+    expect(readFileSync(join(z, ART.palette))).toEqual(readFileSync(join(basis, ART.palette)));
+    expect([...bestand(z).keys()].filter((k) => /\.gma-neu-/.test(k))).toEqual([]);
+  }, ZEIT);
+
+  it('N02 (04.1.9): Abbruch mit fremden .gma-neu-Einträgen – Fremdes bleibt, Ziel wiederhergestellt', () => {
+    const z = altesZiel('n02-fremd-abbruch');
+    mkdirSync(join(z, `${ART.palette}.gma-neu`));
+    writeFileSync(join(z, `${ART.palette}.gma-neu`, 'inhalt.txt'), 'fremdes Verzeichnis');
+    writeFileSync(join(z, `${ART.paletteGpl}.gma-neu`), 'fremde Datei');
+    const vorher = bestand(z);
+    const r = uebernahme(basis, z, '{ nachDateien: 6 }');
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('wiederhergestellt');
+    expect(bestand(z)).toEqual(vorher);
+  }, ZEIT);
+
+  it('N02 (04.1.9): Fehler während der Bereinigung verhindert die Rücksicherung nicht', () => {
+    const z = altesZiel('n02-bereinigung');
+    const vorher = bestand(z);
+    const r = uebernahme(basis, z, `{ nachKopie: (() => { let n = 0; return () => { if (++n === 6) throw new Error('Umbenennen gestört'); }; })(), bereinigung: () => { throw new Error('Bereinigung gestört'); } }`);
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/Übernahme fehlgeschlagen \(Umbenennen gestört\); Zielbestand .* wiederhergestellt .*Bereinigungsfehler: Bereinigung .*\.gma-neu-\d+-[0-9a-f]+: Bereinigung gestört/);
+    const nachher = bestand(z);
+    const rest = [...nachher.keys()].filter((k) => /\.gma-neu-\d+-[0-9a-f]+$/.test(k));
+    expect(rest).toHaveLength(1); // nur die eigene, nicht entfernbare temporäre Datei bleibt
+    nachher.delete(rest[0] as string);
+    expect(nachher).toEqual(vorher);
+  }, ZEIT);
+
+  it('N02 (04.1.9): Fehler während der Rücksicherung – übrige Dateien wiederhergestellt, Sicherung erhalten und gemeldet', () => {
+    const z = altesZiel('n02-ruecksicherung');
+    const vorher = bestand(z);
+    const r = uebernahme(basis, z, `{ nachDateien: 5, ruecksicherung: (f) => { if (f === ${JSON.stringify(ART.palette)}) throw new Error('Rücksicherung gestört'); } }`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Rücksicherung UNVOLLSTÄNDIG (1 Fehler: Rücksicherung art/palette/zahlenheim.png: Rücksicherung gestört)');
+    expect(r.out).not.toContain('wiederhergestellt (');
+    const pfad = (r.out.match(/Sicherung erhalten: (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(readFileSync(join(pfad, ART.palette), 'utf8')).toBe(`alt:${ART.palette}`);
+    const nachher = bestand(z);
+    for (const [k, v] of vorher) if (k !== ART.palette) expect(nachher.get(k)).toBe(v);
+    expect(nachher.get(ART.palette)).not.toBe(vorher.get(ART.palette));
+    rmSync(pfad, { recursive: true, force: true });
+  }, ZEIT);
+
+  it('N02 (04.1.9): alte Test-Umgebungsvariable ist im CLI wirkungslos und löscht keine fremden .gma-neu-Dateien', () => {
+    const z = zielMitBestand('n02-env');
+    writeFileSync(join(z, `${ART.palette}.gma-neu`), 'fremd');
+    const r = lauf('erzeugen.mjs', ['--ziel', z], { GMA_ASSET_TEST_UEBERNAHME_FEHLER: '0' });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('Erzeugung abgeschlossen');
+    expect(readFileSync(join(z, `${ART.palette}.gma-neu`), 'utf8')).toBe('fremd');
   }, ZEIT);
 
   // ---- N03: Schattenbeschnitt ----

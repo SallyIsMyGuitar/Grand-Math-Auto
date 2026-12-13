@@ -31,8 +31,13 @@ const gruppe = (name, ref) => [1, 2, 3, 4].map((v) => ({
  * DACH_AUSNAHMEN: eingefrorener Katalog der zwölf Kantenübergänge des freigegebenen Kachelsatzes, die in keiner
  * der beiden Zellen innen vorkommen – exakt nach Zellpaar (Lage im Kachelsatz), Achse, Pixelposition t entlang
  * der Kante und gerichtetem Farbpaar. Nur für die freigegebene Referenz gültig; nie automatisch erweitern.
+ * Zulässig ist eine Ausnahme nur in Kompositionen, die sie in ihrer freigabe-Liste ausdrücklich nennen (keine Vererbung).
  */
-const DACH_KOMPOSITIONEN = [{ id: 'zh_dach_baeckerei_v1', w: 176, h: 144 }];
+// freigabe: ausdrücklich für diese Komposition freigegebene Kantenausnahmen (Teilmenge von DACH_AUSNAHMEN, GRAFIK-04.1.9)
+const DACH_KOMPOSITIONEN = [{
+  id: 'zh_dach_baeckerei_v1', w: 176, h: 144,
+  freigabe: [{ a: [4, 1], b: [4, 1], achse: 'y', t: 3, paar: 'R1>R2' }, { a: [4, 1], b: [4, 1], achse: 'y', t: 11, paar: 'R1>R2' }],
+}];
 const DACH_AUSNAHMEN = [
   { a: [4, 1], b: [4, 1], achse: 'y', t: 3, paar: 'R1>R2' },
   { a: [4, 1], b: [4, 1], achse: 'y', t: 11, paar: 'R1>R2' },

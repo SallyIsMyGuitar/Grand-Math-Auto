@@ -1,6 +1,6 @@
-# Prüfbericht GRAFIK-04.1 bis 04.1.6 (automatisch erzeugt)
+# Prüfbericht GRAFIK-04.1 bis 04.1.9 (automatisch erzeugt)
 
-Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2, Randlinien-Heuristik ab 8 px) sowie aus den Kompositionen abgeleitete Dachnachbarschaften mit exakt eingefrorenen Ausnahmen, Schattenmasken (vollständig, sichtbar, abgeschnitten; Beschnitt nur bei Figuren zulässig), Konturrand, Ankerpunkt mit Begrenzungsrahmen, Bestandsabgleich und – bei Porträts – Farbgrenzen 16–24 und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.
+Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2, Randlinien-Heuristik ab 8 px) sowie aus den Kompositionen abgeleitete Dachnachbarschaften mit exakt eingefrorenen, je Komposition freigegebenen Ausnahmen, Schattenmasken (vollständig, sichtbar, abgeschnitten; Beschnitt nur bei Figuren zulässig), Konturrand, Ankerpunkt mit Begrenzungsrahmen, Bestandsabgleich und – bei Porträts – Farbgrenzen 16–24 und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.
 
 **Ergebnis:** bestanden · 22 Assets · Palettendatei in Ordnung (45 Farben, Reserve unbelegt) · Bestand art/src/ deckungsgleich mit dem Manifest
 
@@ -20,7 +20,7 @@ Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1
 | zh_tile_marktpflaster_v2 | R-04 | `art/src/zahlenheim/boden/zh_tile_marktpflaster_v2.png` | 16 × 16 | 3 | 0 | bestanden | – |
 | zh_tile_marktpflaster_v3 | R-04 | `art/src/zahlenheim/boden/zh_tile_marktpflaster_v3.png` | 16 × 16 | 3 | 0 | bestanden | – |
 | zh_tile_marktpflaster_v4 | R-04 | `art/src/zahlenheim/boden/zh_tile_marktpflaster_v4.png` | 16 × 16 | 3 | 0 | bestanden | – |
-| zh_tileset_dach-ziegel-first-v_v1 | R-01 | `art/src/zahlenheim/dach/zh_tileset_dach-ziegel-first-v_v1.png` | 80 × 80 | 7 | 0 | bestanden | 99 Dachzellen, 178 gemeinsame Kanten, 53 gerichtete Nachbarschaftstypen aus den Kompositionen abgeleitet und geprüft; 12 Kantenausnahmen exakt eingefroren (2 davon an genutzten Nachbarschaften) |
+| zh_tileset_dach-ziegel-first-v_v1 | R-01 | `art/src/zahlenheim/dach/zh_tileset_dach-ziegel-first-v_v1.png` | 80 × 80 | 7 | 0 | bestanden | zh_dach_baeckerei_v1: 99 Dachzellen, 178 gemeinsame Kanten, 53 gerichtete Nachbarschaftstypen, 2 Kantenausnahmen (alle für diese Komposition freigegeben: ja); 12 Kantenausnahmen exakt eingefroren und nachgemessen (2 davon an genutzten Nachbarschaften freigegeben) |
 | zh_deko_schornstein_v1 | R-01 | `art/src/zahlenheim/dach/zh_deko_schornstein_v1.png` | 8 × 8 | 4 | 0 | bestanden | – |
 | zh_dach_baeckerei_v1 | R-01 | `art/src/zahlenheim/dach/zh_dach_baeckerei_v1.png` | 176 × 144 | 9 | 0 | bestanden | – |
 | zh_schatten_baeckerei_v1 | R-01 | `art/src/zahlenheim/dach/zh_schatten_baeckerei_v1.png` | 180 × 148 | 0 | 1264 | bestanden | Schattengeometrie exakt: Maske 1264, sichtbar 1264, abgeschnitten 0 |

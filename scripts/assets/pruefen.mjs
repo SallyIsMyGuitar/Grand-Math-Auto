@@ -60,8 +60,8 @@ for (const m of MANIFEST) {
     }
     if (img.w % t || img.h % t) fehler.push('Kachelsatz nicht auf dem 16-px-Raster');
     if (m.kachelsatz.kompositionen) {
-      const belegungen = m.kachelsatz.kompositionen.map((k) => dachBelegung(k.w, k.h));
-      const r = pruefeDachNachbarn(img, t, belegungen, m.kachelsatz.ausnahmen || []);
+      const kompositionen = m.kachelsatz.kompositionen.map((k) => ({ id: k.id, belegung: dachBelegung(k.w, k.h), freigabe: k.freigabe || [] }));
+      const r = pruefeDachNachbarn(img, t, kompositionen, m.kachelsatz.ausnahmen || []);
       fehler.push(...r.fehler);
       hinweise.push(r.hinweis);
     }
@@ -183,9 +183,9 @@ else {
 
 const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length + bestandFehler.length;
 const zeilen = [
-  '# Prüfbericht GRAFIK-04.1 bis 04.1.6 (automatisch erzeugt)',
+  '# Prüfbericht GRAFIK-04.1 bis 04.1.9 (automatisch erzeugt)',
   '',
-  'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2, Randlinien-Heuristik ab 8 px) sowie aus den Kompositionen abgeleitete Dachnachbarschaften mit exakt eingefrorenen Ausnahmen, Schattenmasken (vollständig, sichtbar, abgeschnitten; Beschnitt nur bei Figuren zulässig), Konturrand, Ankerpunkt mit Begrenzungsrahmen, Bestandsabgleich und – bei Porträts – Farbgrenzen 16–24 und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
+  'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2, Randlinien-Heuristik ab 8 px) sowie aus den Kompositionen abgeleitete Dachnachbarschaften mit exakt eingefrorenen, je Komposition freigegebenen Ausnahmen, Schattenmasken (vollständig, sichtbar, abgeschnitten; Beschnitt nur bei Figuren zulässig), Konturrand, Ankerpunkt mit Begrenzungsrahmen, Bestandsabgleich und – bei Porträts – Farbgrenzen 16–24 und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
   '',
   `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? palFehler.join('; ') : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand art/src/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
   '',

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.9 Restbefunde Asset-Pipeline (13.12.2026, 0.9.0-prototype unverändert)
+- Dachkantenausnahmen nur für ausdrücklich freigegebene Kompositionen (`freigabe` je Komposition), keine Vererbung; alle zwölf Katalogeinträge weiter exakt nachgemessen.
+- Zielübernahme in `scripts/assets/lib/uebernahme.mjs`: exklusive eindeutige temporäre Dateien, nur eigene bereinigt, Rücksicherung unabhängig von Bereinigungsfehlern, Sicherung bei unvollständiger Rücksicherung erhalten und gemeldet; CLI-Testhaken `GMA_ASSET_TEST_UEBERNAHME_FEHLER` entfernt.
+- 56 Asset-Tests (neue Gegenproben zu Kompositionen und Übernahme). Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.7 Asset-Pipeline-Tests verbindlich in der CI (13.12.2026, 0.9.0-prototype unverändert)
+- Job `checks` auf `ubuntu-24.04`; Schritt „ImageMagick 6 bereitstellen und prüfen“ (Hauptversion 6, Versionsprotokoll).
+- `npm test` mit `GMA_ASSET_TESTS_PFLICHT: '1'`: Asset-Tests werden in der CI nie übersprungen, Pflichttest scheitert ohne ImageMagick 6; lokal ausgewiesener Skip.
+- Gate, Ergebnislogik, Schnellpfad, Pages, Browser-Matrix, Zeitlimits und Retries unverändert.
+
 ## Unveröffentlicht – GRAFIK-04.1.6 Abschließende technische Nachbesserung Asset-Pipeline (13.12.2026, 0.9.0-prototype unverändert)
 - Dachnachbarschaften aus den freigegebenen Kompositionen abgeleitet (`dachBelegung()`, 53 gerichtete Typen des Bäckereidachs); Ausnahmekatalog exakt nach Zellpaar, Achse, Position und Farbpaar, jeder Eintrag pixelgenau nachgemessen, keine automatische Erweiterung.
 - `erzeugen.mjs`: Asset-Prüfung im Arbeitsordner vor der Übernahme, Konfliktprüfung der Zielpfade, Übernahme mit Rücksicherung, zuverlässiges Aufräumen; Testhaken für den Übernahmefehler.

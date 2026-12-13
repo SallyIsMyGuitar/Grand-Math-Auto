@@ -1066,3 +1066,6 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 - Lokal: mit ImageMagick 6 laufen 47 Asset-Tests; ohne ImageMagick erscheint ein übersprungener Test mit dem Namen „… Asset-Pipeline-Tests werden ÜBERSPRUNGEN (kein Abnahmenachweis)“. Lokal geprüft: ohne ImageMagick und mit `GMA_ASSET_TESTS_PFLICHT=1` schlägt der Lauf fehl.
 - Die Produktionsregression ist Teil der Asset-Tests (keine zweite Ausführung). Bytegleichheit bleibt Kriterium; `--nur-pixel` wird in der CI nicht verwendet.
 - Unverändert: Jobnamen, `needs`, Deployment-Gate, `CI-Ergebnis`, Dokumentations-Schnellpfad, Pages-Workflow, Browser-Matrix, Zeitlimits, Retries.
+
+## GRAFIK-04.1.9 – Restbefunde Asset-Pipeline (13.12.2026)
+- `tests/unit/assets-pipeline.test.ts`: 56 Asset-Tests (in der CI zusätzlich der Pflichttest). Neu: Kompositionsbindung der Dachausnahmen (Bäckerei besteht, 80 × 64 ohne Freigabe abgelehnt, keine Vererbung, Freigabe außerhalb des Katalogs abgelehnt) und Zielübernahme (fremde `.gma-neu`-Datei und -Verzeichnis, Abbruch nach 5 Dateien, Bereinigungsfehler, Rücksicherungsfehler mit erhaltener Sicherung, alte Umgebungsvariable wirkungslos). Störungen nur über `uebernehmen()` in `scripts/assets/lib/uebernahme.mjs`.

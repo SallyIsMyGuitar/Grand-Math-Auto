@@ -63,44 +63,45 @@ export function kantenAusnahmen(A, B, achse) {
 export const ausnahmeKey = (e) => `${e.a.join(',')}>${e.b.join(',')}:${e.achse}@${e.t} ${e.paar}`;
 
 /**
- * Prüfung der Dachnachbarschaften (GRAFIK-N01). Zulässige Nachbarschaften = alle gerichteten Typen, die in den
- * freigegebenen Kompositionen tatsächlich vorkommen (abgeleitet, nicht von Hand gelistet). Jede gemessene
- * Kantenausnahme muss exakt (Zellpaar, Achse, Position, Farbpaar) im eingefrorenen Katalog stehen; jeder
- * Katalogeintrag muss im Kachelsatz unverändert an genau dieser Stelle als Ausnahme vorliegen.
- * Der Katalog wird nie automatisch erweitert.
+ * Prüfung der Dachnachbarschaften (GRAFIK-N01, Bindung an Kompositionen GRAFIK-04.1.9).
+ * kompositionen: [{ id, belegung, freigabe }] – zulässige Nachbarschaften = gerichtete Typen, die in der jeweiligen
+ * Komposition tatsächlich vorkommen (abgeleitet, nicht von Hand gelistet). Eine gemessene Kantenausnahme ist nur
+ * zulässig, wenn sie exakt (Zellpaar, Achse, Position, Farbpaar) in der freigabe-Liste DIESER Komposition steht und
+ * diese im eingefrorenen Katalog enthalten ist. Keine Vererbung zwischen Kompositionen; neue Ausnahmen brauchen eine
+ * eigene ausdrückliche Freigabe. Jeder Katalogeintrag wird unabhängig davon pixelgenau nachgemessen.
  */
-export function pruefeDachNachbarn(img, t, belegungen, katalog) {
+export function pruefeDachNachbarn(img, t, kompositionen, katalog) {
   const fehler = [];
-  const typen = new Map();
-  let zellen = 0, kanten = 0;
-  for (const b of belegungen) {
-    const n = dachNachbarschaften(b);
-    zellen += n.zellen; kanten += n.kanten;
-    for (const [k, v] of n.typen) typen.set(k, (typen.get(k) || 0) + v);
-  }
   const kat = new Set(katalog.map(ausnahmeKey));
-  const gemessen = [];
-  for (const k of [...typen.keys()].sort()) {
-    const [ab, achse] = k.split(':');
-    const [a, b] = ab.split('>').map((s) => s.split(',').map(Number));
-    for (const e of kantenAusnahmen(zelle(img, a[0], a[1], t), zelle(img, b[0], b[1], t), achse)) {
-      gemessen.push({ a, b, achse, ...e, kanten: typen.get(k) });
+  const typenGesamt = new Set();
+  const genutzt = new Set();
+  const teile = [];
+  for (const k of kompositionen) {
+    const n = dachNachbarschaften(k.belegung);
+    const frei = new Set((k.freigabe || []).map(ausnahmeKey));
+    for (const f of frei) if (!kat.has(f)) fehler.push(`Komposition ${k.id}: Freigabe ${f} nicht im eingefrorenen Ausnahmekatalog`);
+    const gemessen = [];
+    for (const typ of [...n.typen.keys()].sort()) {
+      typenGesamt.add(typ);
+      const [ab, achse] = typ.split(':');
+      const [a, b] = ab.split('>').map((s) => s.split(',').map(Number));
+      for (const e of kantenAusnahmen(zelle(img, a[0], a[1], t), zelle(img, b[0], b[1], t), achse)) gemessen.push(ausnahmeKey({ a, b, achse, ...e }));
     }
+    const ohne = gemessen.filter((g) => !frei.has(g) || !kat.has(g));
+    if (ohne.length) fehler.push(`Nachbarkanten ${k.id}: ${ohne.length} nicht freigegebene Kantenübergänge: ${ohne.join(', ')}`);
+    gemessen.filter((g) => frei.has(g)).forEach((g) => genutzt.add(g));
+    teile.push(`${k.id}: ${n.zellen} Dachzellen, ${n.kanten} gemeinsame Kanten, ${n.typen.size} gerichtete Nachbarschaftstypen, ${gemessen.length} Kantenausnahmen (alle für diese Komposition freigegeben: ${ohne.length ? 'nein' : 'ja'})`);
   }
-  const neu = gemessen.filter((e) => !kat.has(ausnahmeKey(e)));
-  if (neu.length) fehler.push(`Nachbarkanten: ${neu.length} nicht freigegebene Kantenübergänge: ${neu.map(ausnahmeKey).join(', ')}`);
-  // Katalogeinträge pixelgenau verifizieren (auch für Zellpaare, die in keiner Komposition vorkommen)
   const veraendert = [];
   for (const e of katalog) {
     const ist = kantenAusnahmen(zelle(img, e.a[0], e.a[1], t), zelle(img, e.b[0], e.b[1], t), e.achse).find((x) => x.t === e.t);
     if (!ist || ist.paar !== e.paar) veraendert.push(`${ausnahmeKey(e)} → ${ist ? ist.paar : 'keine Ausnahme mehr'}`);
   }
   if (veraendert.length) fehler.push(`Freigegebene Kantenausnahmen verändert: ${veraendert.join(', ')}`);
-  const genutzt = new Set(gemessen.map(ausnahmeKey));
   return {
     fehler,
-    typen,
-    hinweis: `${zellen} Dachzellen, ${kanten} gemeinsame Kanten, ${typen.size} gerichtete Nachbarschaftstypen aus den Kompositionen abgeleitet und geprüft; ${katalog.length} Kantenausnahmen exakt eingefroren (${katalog.filter((e) => genutzt.has(ausnahmeKey(e))).length} davon an genutzten Nachbarschaften)`,
+    typen: typenGesamt,
+    hinweis: `${teile.join('; ')}; ${katalog.length} Kantenausnahmen exakt eingefroren und nachgemessen (${genutzt.size} davon an genutzten Nachbarschaften freigegeben)`,
   };
 }
 
