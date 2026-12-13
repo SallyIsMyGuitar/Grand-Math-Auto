@@ -38,7 +38,7 @@ const DACH_KOMPOSITIONEN = [{
   id: 'zh_dach_baeckerei_v1', w: 176, h: 144,
   freigabe: [{ a: [4, 1], b: [4, 1], achse: 'y', t: 3, paar: 'R1>R2' }, { a: [4, 1], b: [4, 1], achse: 'y', t: 11, paar: 'R1>R2' }],
 }];
-const DACH_AUSNAHMEN = [
+export const DACH_AUSNAHMEN = [
   { a: [4, 1], b: [4, 1], achse: 'y', t: 3, paar: 'R1>R2' },
   { a: [4, 1], b: [4, 1], achse: 'y', t: 11, paar: 'R1>R2' },
   { a: [0, 3], b: [1, 1], achse: 'y', t: 14, paar: 'R3>R4' },

@@ -786,3 +786,28 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 - **N02 Übernahme:** neu in `scripts/assets/lib/uebernahme.mjs`. Temporäre Dateien heißen `<datei>.gma-neu-<pid>-<zufall>` und werden exklusiv angelegt (`COPYFILE_EXCL`); bereinigt werden nur eigene. Fremde Dateien und Verzeichnisse (auch `*.gma-neu`) bleiben unberührt. Bereinigung und Rücksicherung laufen unabhängig; jeder Wiederherstellungsschritt wird einzeln versucht. „wiederhergestellt“ wird nur gemeldet, wenn alles gelang; sonst lautet die Meldung „Rücksicherung UNVOLLSTÄNDIG … Sicherung erhalten: <pfad>“, und die Sicherung bleibt. Der CLI-Testhaken ist entfernt; Störungen sind nur über die Funktion `uebernehmen(…, stoerung)` in Tests erreichbar.
 - **Tests:** 56 Asset-Tests (plus CI-Pflichttest). Neu: Bäckerei besteht, neue Komposition 80 × 64 ohne Freigabe abgelehnt (ungenutzte und genutzte Referenzausnahmen), keine Übertragung der Bäckereiausnahmen, Freigabe außerhalb des Katalogs abgelehnt; vorbestehendes `.gma-neu`-Verzeichnis und `.gma-neu`-Datei (bei Erfolg und Abbruch), Abbruch nach 5 Dateien, Bereinigungsfehler, Rücksicherungsfehler mit erhaltener Sicherung, alte Umgebungsvariable wirkungslos.
 
+
+## 13. GRAFIK-04.2 – Serienproduktion Grundpaket westlicher Marktplatz (13.12.2026)
+**Status:** implementiert und automatisch geprüft auf dem separaten Branch `claude/grafik-04-2-serienproduktion` (abgeleitet vom Korrekturstand `c044ba2`, GR-41). **Nicht gestalterisch freigegeben, nicht unabhängig technisch geprüft, nicht im Spiel integriert, nicht veröffentlicht.** Die 22 Referenzassets unter `art/src/` und die Palette bleiben bytegleich zu `14b0661`; die Serie liegt getrennt unter `art/serie/`.
+
+### 13.1 Befehle
+```bash
+node scripts/assets/serie/erzeugen.mjs     # temporär erzeugen → Asset-Prüfung → sichere Übernahme (lib/uebernahme.mjs)
+node scripts/assets/serie/regression.mjs   # zwei Läufe aus leeren Zielordnern, bytegleich mit art/serie und docs/zahlenheim/grafik-04-2
+node scripts/assets/pruefen.mjs --manifest serie [--ziel <wurzel>] [--bericht <datei>]
+```
+Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
+
+### 13.2 Umfang und Ablage
+- 182 neue Einzelbilder (mit den Referenzassets 204), Übersicht und Liste in `docs/zahlenheim/grafik-04-2/README.md`; Prüfbericht `docs/zahlenheim/grafik-04-2/pruefbericht.md` (182 von 182 bestanden).
+- Ablage `art/serie/{zahlenheim|shared}/<kategorie>/`, neue Kategorie `geb` (individuelle Gebäude, L-01/L-02). Schrift U-05: Press Start 2P (SIL Open Font License 1.1, Reserved Font Name, unverändert) unter `art/schrift/press-start-2p/` mit Lizenztext.
+- Grundlage: Rampentausch und Ableitung aus den freigegebenen Referenzassets (Dach D-01 hell/dunkel, Bordsteine, Fahrzeugrichtungen aus R-05, Figuren aus R-06/R-07); Rathaus, Ausstattung und UI skriptgestützt neu. r00 des blauen Kleinwagens ist bytegleich mit R-05.
+- Dachausnahmen: Freigabe je Komposition (`scripts/assets/serie/manifest.mjs`, `FREIGABE`), abgeleitet aus dem eingefrorenen Katalog (Transposition, Rampentausch). Die Eisdiele nutzt zwei zusätzliche Übergänge, die ausdrücklich eingetragen sind und mit der gestalterischen Freigabe bestätigt werden müssen.
+- Anker der Sprites mit eingefrorenen Begrenzungsrahmen (`scripts/assets/serie/rahmen.json`, erzeugt mit `rahmen-einfrieren.mjs`); jede Verschiebung schlägt fehl.
+- Referenzkomposition des Ausschnitts x 2280–2800, y 1720–2080 nach Abgleich mit dem `RenderModel` (Inventar in `scripts/assets/serie/komposition.mjs`); Kontaktbögen, Erprobungsbögen T-V32 und T-L4/8, Animationsvorschauen (GIF).
+
+### 13.3 Offen
+- **B-02 Porträt Frau Bruchmann:** KI-Quelle fehlt; Prompt in `docs/zahlenheim/grafik-04-2/prompt-b02-portraet-frau-bruchmann.md`. Nachbearbeitung danach wie R-08.
+- Gestalterische Freigabe des Pakets durch den Game Director; unabhängiges technisches Review.
+- Bekannte Einschränkungen (diagonale Laufrichtungen gröber, Fahrzeuglicht dreht mit, Rathausdach in Standardfarbe): README.
+- Tests: `tests/unit/assets-serie.test.ts` (Regression, Prüfung, Gegenproben Bestand und Fahrzeugverschiebung, Repository unverändert).

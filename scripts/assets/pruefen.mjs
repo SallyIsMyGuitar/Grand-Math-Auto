@@ -13,7 +13,7 @@ import { existsSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { Img } from './lib/image.mjs';
 import { PALETTE, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
-import { MANIFEST } from './manifest.mjs';
+import * as STANDARD from './manifest.mjs';
 import { dachBelegung } from './grafik-04-1/dach.mjs';
 import { gruppenNaht, naht, pruefeDachNachbarn, randLinien, schattenAnalyse } from './lib/regeln.mjs';
 import { ROOT, fehlerAbfangen } from './lib/pfade.mjs';
@@ -22,6 +22,13 @@ fehlerAbfangen();
 // Prüfwurzel: Repository oder ein Zielordner der Erzeugung (--ziel, z. B. aus regression.mjs)
 const zi = process.argv.indexOf('--ziel');
 const BASIS = zi > 0 ? resolve(process.cwd(), process.argv[zi + 1]) : ROOT;
+// Manifest: Standard GRAFIK-04.1 (freigegebene Referenzassets); --manifest serie prüft die Serienproduktion
+// GRAFIK-04.2 (eigenes Verzeichnis art/serie/, nicht freigegeben). Ohne Angabe ist das Verhalten unverändert.
+const mi = process.argv.indexOf('--manifest');
+const MOD = mi > 0 && process.argv[mi + 1] === 'serie' ? await import('./serie/manifest.mjs') : STANDARD;
+const MANIFEST = MOD.MANIFEST;
+const BESTAND = MOD.BESTAND || 'art/src';
+const PALETTE_PRUEFEN = MOD.PALETTE_PRUEFEN !== false;
 
 const NAME = /^(zh|shared)_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*$/;
 const ergebnisse = [];
@@ -60,7 +67,7 @@ for (const m of MANIFEST) {
     }
     if (img.w % t || img.h % t) fehler.push('Kachelsatz nicht auf dem 16-px-Raster');
     if (m.kachelsatz.kompositionen) {
-      const kompositionen = m.kachelsatz.kompositionen.map((k) => ({ id: k.id, belegung: dachBelegung(k.w, k.h), freigabe: k.freigabe || [] }));
+      const kompositionen = m.kachelsatz.kompositionen.map((k) => ({ id: k.id, belegung: k.belegung || dachBelegung(k.w, k.h), freigabe: k.freigabe || [] }));
       const r = pruefeDachNachbarn(img, t, kompositionen, m.kachelsatz.ausnahmen || []);
       fehler.push(...r.fehler);
       hinweise.push(r.hinweis);
@@ -161,18 +168,19 @@ for (const name of [...new Set(MANIFEST.filter((m) => m.gruppe).map((m) => m.gru
   for (const r of randLinien(g, 16, 'xy')) e1.fehler.push(r);
 }
 
-// Bestandsabgleich (GRAFIK-R05): jede Datei unter art/src/ muss im Manifest stehen und umgekehrt
+// Bestandsabgleich (GRAFIK-R05): jede Datei unter art/src/ (Serie: art/serie/) muss im Manifest stehen und umgekehrt
 const bestandFehler = [];
 {
   const soll = new Set(MANIFEST.map((m) => m.pfad));
   const lauf = (d) => existsSync(d) ? readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? lauf(join(d, n)) : [relative(BASIS, join(d, n))]) : [];
-  for (const f of lauf(join(BASIS, 'art/src'))) if (!soll.has(f)) bestandFehler.push(`nicht im Manifest: ${f}`);
+  for (const f of lauf(join(BASIS, BESTAND))) if (!soll.has(f)) bestandFehler.push(`nicht im Manifest: ${f}`);
 }
 
 // Palettendatei
 const palFehler = [];
 const palPfad = join(BASIS, 'art/palette/zahlenheim.png');
-if (!existsSync(palPfad)) palFehler.push('Palettendatei fehlt');
+if (!PALETTE_PRUEFEN) { /* Serie: Palettendatei gehört zum freigegebenen Bestand (art/palette) und wird dort geprüft */ }
+else if (!existsSync(palPfad)) palFehler.push('Palettendatei fehlt');
 else {
   const p = Img.read(palPfad);
   if (p.w !== 45 || p.h !== 1) palFehler.push(`Palettendatei ${p.w} × ${p.h} statt 45 × 1`);
@@ -183,11 +191,11 @@ else {
 
 const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length + bestandFehler.length;
 const zeilen = [
-  '# Prüfbericht GRAFIK-04.1 bis 04.1.9 (automatisch erzeugt)',
+  MOD.TITEL || '# Prüfbericht GRAFIK-04.1 bis 04.1.9 (automatisch erzeugt)',
   '',
   'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2, Randlinien-Heuristik ab 8 px) sowie aus den Kompositionen abgeleitete Dachnachbarschaften mit exakt eingefrorenen, je Komposition freigegebenen Ausnahmen, Schattenmasken (vollständig, sichtbar, abgeschnitten; Beschnitt nur bei Figuren zulässig), Konturrand, Ankerpunkt mit Begrenzungsrahmen, Bestandsabgleich und – bei Porträts – Farbgrenzen 16–24 und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
   '',
-  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? palFehler.join('; ') : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand art/src/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
+  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${!PALETTE_PRUEFEN ? 'nicht Teil dieses Bestands (art/palette, Standardprüfung)' : palFehler.length ? palFehler.join('; ') : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand ${BESTAND}/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
   '',
   '| ID | Bezug | Datei | Maß | Farben | Schattenpixel | Ergebnis | Hinweise |',
   '|---|---|---|---|---|---|---|---|',
