@@ -653,8 +653,36 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 - **GR-37 (R-08):** fertiggestellt, nachdem der Game Director die Porträtdatei erneut übermittelt hatte. Gestalterische Freigabe ausstehend.
   - KI-Ausgangsbild: `docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png` (ChatGPT, 13.12.2026, 1254 × 1254, aus WebP konvertiert, sonst unbearbeitet). Effektives Raster der Quelle etwa 64 Zellen; Zielraster 128.
   - Verarbeitung: `node scripts/assets/grafik-04-1-r08.mjs` (deterministisch, Node.js, ImageMagick). Jedes Quellpixel geht auf die nächste Farbe einer Porträt-Teilpalette aus Palette v2 (CIELAB). Haut wird nur nach Helligkeit auf H4–H1 abgebildet (die Quelle ist gesättigter als Palette v2), das Sakko auf A7/A5/B1 wie bei R-07. Danach Mehrheitsentscheid je Zielzelle (ohne Mischfarben, Zellrand ausgespart) und Bereinigung isolierter Einzelpixel (Kontur N0 bleibt). Keine Kantenglättung.
-  - Ergebnis: `art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png`, 128 × 128, deckend, 18 Farben. Vorschauen in `docs/zahlenheim/grafik-04/referenz/vorschau/` (`_1x`, `_4x`), Abgleich mit der Weltfigur in `r08_abgleich-weltfigur_4x.png`.
+  - Ergebnis: `art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png`, 128 × 128, deckend, 18 Farben. Vorschauen in `docs/zahlenheim/grafik-04/referenz/vorschau/` (`_1x`, `_4x`), Abgleich mit der Weltfigur in `r08_abgleich-weltfigur.png`.
   - Abstimmung mit R-07: gleiche Farbträger (Sakko A7/A5/B1, graues Haar N6/N5/N4, Brille N0, Krawatte N1, Hemd N8/N7, Geodreieck W4/W3, Haut H4/H3).
   - Restbeobachtungen: Die Kontur folgt dem etwa 64er-Raster der Quelle und ist dadurch an Kanten 2 px stark. Einzelne N4-Töne im Haar wirken leicht kühl. Unter dem Geodreieck setzt sich die Krawatte nach unten fort, wie in der Quelle.
   - Prüfskript: Für Porträts kommen die Regeln „höchstens 24 Farben“ und „keine isolierten Einzelpixel“ hinzu; Ergebnis bestanden.
 - Keine Serienproduktion, keine Spielintegration. GRAFIK-04.2 bleibt bis zum gesonderten Auftrag nicht begonnen.
+
+## 11. GRAFIK-04.1.4 – Technische Korrekturen nach dem Selbstreview (13.12.2026)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal`; unabhängiges Review (Codex) ausstehend. **GR-37 (R-08) ist freigegeben** (GR-38). Alle 22 Produktionsassets sind bytegleich geblieben; geändert wurden nur Skripte, CI, Abnahmebilder-Dateiname und Dokumentation.
+
+**Befehle (aus jedem Verzeichnis aufrufbar):**
+| Befehl | Zweck |
+|---|---|
+| `node scripts/assets/erzeugen.mjs` | erzeugt alles: `grafik-04-1.mjs` (R-01 bis R-07, R-09, R-10), danach `grafik-04-1-r08.mjs` (R-08 aus der KI-Quelle) |
+| `node scripts/assets/pruefen.mjs [--bericht <pfad>]` | Asset-Prüfung; Berichtspfad relativ zum Aufrufverzeichnis oder absolut |
+| `node scripts/assets/regression.mjs [--nur-pixel]` | Produktionsregression: erzeugt neu, vergleicht 52 Dateien byte- und pixelgleich (CI: nur pixelgleich gefordert), danach Asset-Prüfung |
+| `node scripts/assets/vorher-nachher.mjs` | erzeugt die Vorher-nachher-Bilder `r091_*` aus Commit `202ef5d` und dem aktuellen R-09 (braucht die Git-Historie, daher nicht Teil der Regression) |
+
+**Korrekturen:**
+| Befund (Selbstreview GRAFIK-04.1.3) | Korrektur |
+|---|---|
+| P1-01 Hauptskript bricht ab (Porträt im Manifest) | Manifestfeld `erzeuger`; jedes Erzeugungsskript schreibt nur seine Einträge; Einstieg `erzeugen.mjs` |
+| P2-01 Ankerprüfung zu schwach | exakter Soll-Begrenzungsrahmen `rahmen` je Sprite und Regel „Anker in der Rahmenmitte ±1 px“ (`ankerMitte`: Fahrzeug `xy`, Figuren `x`); 1 px Versatz wird erkannt. Für GRAFIK-04.2 je Richtung bzw. Frame einen Rahmen eintragen |
+| P2-02 Asset-Skripte nicht in der CI | Job „Typprüfung, Unit-Tests, Build“: Schritte „ImageMagick bereitstellen“ und „Asset-Regression“ (`--nur-pixel`); Jobnamen und Pflichtjobs unverändert |
+| P3-1 Pfade vom Arbeitsverzeichnis abhängig | gemeinsamer `ROOT` aus `scripts/assets/lib/pfade.mjs`; `--bericht` relativ zum Aufrufverzeichnis |
+| P3-2 Stacktrace ohne ImageMagick | Wrapper `im()` in `lib/image.mjs`: verständliche Meldung, Exit-Code 2 |
+| P3-3 Vorher-nachher-Bilder nicht reproduzierbar | `vorher-nachher.mjs`; erzeugt beide Bilder bytegleich zum eingecheckten Stand |
+| P3-4 irreführender Name des Abgleichbilds | `r08_abgleich-weltfigur.png` (Porträt 4-fach, Weltfigur 16-fach), Kommentar korrigiert |
+| P3-5 Prüfberichtskopf veraltet | Kopf nennt alle Prüfregeln. Der zweite Teil des Befunds (Zeile zu den Palettendateien) war unbegründet: Dort steht bereits `palette.mjs` als einzige Quelle |
+| P3-6 keine Nachbarkantenprüfung im Dach-Kachelsatz | `kachelsatz.nachbarn` (69 Zellpaare nach dem Aufbau in `dach.mjs`); Übergänge über die Kante müssen innen vorkommen |
+
+**Bekannte Abweichung R-01 (eingefroren):** Die neue Nachbarkantenprüfung misst am freigegebenen Kachelsatz 12 Übergänge, die nur an Kanten vorkommen (Traufe Ost übereinander 2, Varianten der Dachflächen zu Mitte bzw. Ortgang je 1). Da R-01 freigegeben und unveränderlich ist (GR-35), sind die Werte als `kachelsatz.bekannt` im Manifest festgeschrieben; jede Änderung ist ein Fehler. Für neue Dach-Kachelsätze in GRAFIK-04.2 gilt die Regel ohne Ausnahme.
+
+**Nachweise:** Regression lokal byte- und pixelgleich (52 Dateien), Asset-Prüfung 22 von 22 bestanden. Negativtests: 1 px Fahrzeugversatz, geänderte Dachkante, geänderte Skriptausgabe, veränderte Assetdatei und fehlendes ImageMagick werden erkannt; absolute `--bericht`-Pfade funktionieren.

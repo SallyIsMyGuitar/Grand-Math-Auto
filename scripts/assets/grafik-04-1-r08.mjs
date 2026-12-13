@@ -6,14 +6,11 @@
  * Zielzelle (Rand der Zelle ausgespart, keine Mischfarben) → Einzelpixel bereinigen → gezielte
  * Korrekturen zur Abstimmung mit der Weltfigur R-07 → PNG nativ und 4× Vorschau.
  */
-import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';
-import { Img } from './lib/image.mjs';
+import { Img, im } from './lib/image.mjs';
 import { C } from './lib/palette.mjs';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+import { ROOT } from './lib/pfade.mjs';
 const QUELLE = join(ROOT, 'docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png');
 const ZIEL = join(ROOT, 'art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png');
 const VORSCHAU = join(ROOT, 'docs/zahlenheim/grafik-04/referenz/vorschau/zh_por_herr-winkel_v1_4x.png');
@@ -53,9 +50,9 @@ const naechste = (r, g, b) => {
   return cache.get(k);
 };
 
-const groesse = execFileSync('identify', ['-format', '%w %h', QUELLE]).toString().trim().split(' ').map(Number);
+const groesse = im('identify', ['-format', '%w %h', QUELLE]).toString().trim().split(' ').map(Number);
 const [SW, SH] = groesse;
-const raw = execFileSync('convert', [QUELLE, '-depth', '8', 'rgb:-'], { maxBuffer: 64 << 20 });
+const raw = im('convert', [QUELLE, '-depth', '8', 'rgb:-'], { maxBuffer: 64 << 20 });
 
 // 1. Mehrheitsentscheid je Zielzelle
 let feld = [];
@@ -97,12 +94,11 @@ img.scale(4).write(VORSCHAU);
 const farben = new Set(feld);
 console.log(`R-08: ${N} × ${N}, ${farben.size} Farben (${[...farben].join(' ')})`);
 
-// Abgleichbild: Porträt 4× neben Weltfigur R-07 (16-fach, entspricht der Porträthöhe von 512 px nicht exakt,
-// sondern 24 × 16 = 384 px) auf Hintergrund N6
+// Abgleichbild (kein Asset): Porträt 4-fach (512 × 512) neben Weltfigur R-07 16-fach (256 × 384), Grund N6
 const welt = Img.read(join(ROOT, 'art/src/zahlenheim/lehrkraft/zh_lk_herr-winkel_idle-s-0.png'));
 const abgleich = new Img(512 + 32 + 256 + 32, 512 + 32);
 abgleich.rect(0, 0, abgleich.w, abgleich.h, 'N6');
 abgleich.blit(img.scale(4), 16, 16);
 abgleich.blit(welt.scale(16), 512 + 32 + 0, 16 + 64);
-abgleich.write(join(ROOT, 'docs/zahlenheim/grafik-04/referenz/r08_abgleich-weltfigur_4x.png'));
+abgleich.write(join(ROOT, 'docs/zahlenheim/grafik-04/referenz/r08_abgleich-weltfigur.png'));
 img.write(join(ROOT, 'docs/zahlenheim/grafik-04/referenz/vorschau/zh_por_herr-winkel_v1_1x.png'));

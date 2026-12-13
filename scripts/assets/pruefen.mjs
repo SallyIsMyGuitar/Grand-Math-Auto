@@ -2,18 +2,20 @@
 /**
  * Automatisierte Asset-Prüfung (Prüfliste Punkte 1–5 aus ASSET_PRODUCTION.md 4.5, Grundfassung GRAFIK-04.1).
  *
- * Aufruf: node scripts/assets/pruefen.mjs [--bericht <pfad.md>]
+ * Aufruf (aus jedem Verzeichnis): node scripts/assets/pruefen.mjs [--bericht <pfad.md>]
  * Prüft je Asset aus manifest.mjs: Maße, nur Palettenfarben, Alpha nur 0/255 (Schattenpixel: N0 mit 35 %),
- * Dateiname nach Namensregel, nahtlose Kacheln (Randvergleich), Außenrand in Konturfarbe, Ankerpunkt im Bild.
- * Zusätzlich: Palettendatei vollständig (45 Farben, keine Reserve belegt). Exit-Code 1 bei einem Fehler.
+ * Dateiname nach Namensregel, nahtlose Kacheln und Kachelgruppen 2 × 2, Nachbarkanten im Dach-Kachelsatz,
+ * Außenrand in Konturfarbe, Ankerpunkt mit exaktem Begrenzungsrahmen, bei Porträts Farbobergrenze und
+ * isolierte Einzelpixel. Zusätzlich: Palettendatei vollständig (45 Farben, keine Reserve belegt).
+ * Exit-Code 1 bei einem Fehler, 2 bei fehlendem ImageMagick.
  */
 import { existsSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { Img } from './lib/image.mjs';
 import { PALETTE, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
 import { MANIFEST } from './manifest.mjs';
+import { ROOT } from './lib/pfade.mjs';
 
-const ROOT = process.cwd();
 const NAME = /^(zh|shared)_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*$/;
 const ergebnisse = [];
 
@@ -22,6 +24,31 @@ const ergebnisse = [];
  * Kachel in derselben Achse vorkommen. So entstehen beim Kacheln keine neuen Kanten; planmäßige Fugen am Rand
  * (Platten, Pflaster) sind zulässig, weil dieselben Übergänge auch innen auftreten. Gleiche Farben gelten nie als Kante.
  */
+/** Übergänge über die gemeinsame Kante zweier Zellen A (links bzw. oben) und B, die in keiner der beiden innen vorkommen. */
+function nachbarNaht(A, B, achse) {
+  const key = (a, b) => {
+    const ka = a.slice(0, 3).join(','), kb = b.slice(0, 3).join(',');
+    return ka === kb ? 'gleich' : `${ka}>${kb}`;
+  };
+  const innen = new Set(['gleich']);
+  for (const I of [A, B]) for (let y = 0; y < I.h; y++) for (let x = 0; x < I.w; x++) {
+    if (achse === 'x' && x < I.w - 1) innen.add(key(I.rgba(x, y), I.rgba(x + 1, y)));
+    if (achse === 'y' && y < I.h - 1) innen.add(key(I.rgba(x, y), I.rgba(x, y + 1)));
+  }
+  let neu = 0;
+  for (let t = 0; t < (achse === 'x' ? A.h : A.w); t++) {
+    const k = achse === 'x' ? key(A.rgba(A.w - 1, t), B.rgba(0, t)) : key(A.rgba(t, A.h - 1), B.rgba(t, 0));
+    if (!innen.has(k)) neu++;
+  }
+  return neu;
+}
+
+function zelle(img, i, j, t) {
+  const z = new Img(t, t);
+  for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) z.d.set(img.rgba(i * t + x, j * t + y), (y * t + x) * 4);
+  return z;
+}
+
 function naht(img, achse) {
   const key = (a, b) => {
     const ka = a.slice(0, 3).join(','), kb = b.slice(0, 3).join(',');
@@ -65,6 +92,19 @@ for (const m of MANIFEST) {
       if (opak !== soll) fehler.push(`Zelle (${i}, ${j}): ${opak} deckende Pixel statt ${soll}`);
     }
     if (img.w % t || img.h % t) fehler.push('Kachelsatz nicht auf dem 16-px-Raster');
+    if (m.kachelsatz.nachbarn) {
+      const bekannt = m.kachelsatz.bekannt || {};
+      const gemessen = {};
+      for (const [[ai, aj], [bi, bj], achse] of m.kachelsatz.nachbarn) {
+        const neu = nachbarNaht(zelle(img, ai, aj, t), zelle(img, bi, bj, t), achse);
+        if (neu) gemessen[`${ai},${aj}>${bi},${bj}:${achse}`] = neu;
+      }
+      const schluessel = new Set([...Object.keys(gemessen), ...Object.keys(bekannt)]);
+      const abw = [...schluessel].filter((k) => (gemessen[k] || 0) !== (bekannt[k] || 0));
+      if (abw.length) fehler.push(`Nachbarkanten: ${abw.map((k) => `${k} ${gemessen[k] || 0} statt ${bekannt[k] || 0}`).join(', ')}`);
+      const summe = Object.values(gemessen).reduce((a, b) => a + b, 0);
+      hinweise.push(`${m.kachelsatz.nachbarn.length} Nachbarkanten geprüft; ${summe} Übergänge nur an Kanten${summe ? ' (bekannte, eingefrorene Abweichung des freigegebenen Assets)' : ''}`);
+    }
   }
   if (m.art === 'kachel' || m.art === 'deckend') {
     if (transparent || schatten) fehler.push(`${transparent + schatten} nicht deckende Pixel in deckendem Asset`);
@@ -108,6 +148,18 @@ for (const m of MANIFEST) {
   if (m.anker) {
     const [ax, ay] = m.anker;
     if (img.alpha(ax, ay) !== 255) fehler.push(`Ankerpunkt (${ax}, ${ay}) liegt nicht auf der Figur`);
+    let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (img.alpha(x, y) === 255) {
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    const ist = [x0, y0, x1, y1];
+    if (m.rahmen && ist.join() !== m.rahmen.join()) fehler.push(`Begrenzungsrahmen [${ist}] statt [${m.rahmen}] (Lage gegenüber dem Anker verändert)`);
+    const mitte = [(x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2];
+    for (const [k, a, mm] of [['x', ax, mitte[0]], ['y', ay, mitte[1]]]) {
+      if ((m.ankerMitte || '').includes(k) && Math.abs(a - mm) > 1) fehler.push(`Anker ${k} = ${a}, Rahmenmitte ${mm} (Abweichung > 1 px)`);
+    }
+    if (!m.rahmen) fehler.push('Kein Soll-Begrenzungsrahmen im Manifest');
+    else hinweise.push(`Anker (${ax}, ${ay}), Rahmen [${ist}]`);
   }
   ergebnisse.push({ m, fehler, hinweise, farben: farben.size, schatten });
 }
@@ -139,9 +191,9 @@ else {
 
 const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length;
 const zeilen = [
-  '# Prüfbericht GRAFIK-04.1 (automatisch erzeugt)',
+  '# Prüfbericht GRAFIK-04.1 bis 04.1.4 (automatisch erzeugt)',
   '',
-  'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln) sowie Konturrand und Ankerpunkt. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
+  'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2) sowie Nachbarkanten des Dach-Kachelsatzes, Konturrand, Ankerpunkt mit Begrenzungsrahmen und – bei Porträts – Farbobergrenze und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
   '',
   `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? palFehler.join('; ') : 'in Ordnung (45 Farben, Reserve unbelegt)'}`,
   '',
@@ -152,6 +204,6 @@ const zeilen = [
   '',
 ];
 const i = process.argv.indexOf('--bericht');
-if (i > 0) writeFileSync(join(ROOT, process.argv[i + 1]), zeilen.join('\n'));
+if (i > 0) writeFileSync(resolve(process.cwd(), process.argv[i + 1]), zeilen.join('\n'));
 console.log(zeilen.join('\n'));
 process.exit(alle === 0 ? 0 : 1);

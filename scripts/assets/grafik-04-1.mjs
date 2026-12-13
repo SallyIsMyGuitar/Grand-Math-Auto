@@ -2,7 +2,7 @@
 /**
  * GRAFIK-04.1 / 04.1.1 – Referenzassets Zahlenheim erzeugen (R-01 bis R-07, R-09, R-10).
  *
- * Aufruf (im Repository-Wurzelverzeichnis): node scripts/assets/grafik-04-1.mjs
+ * Aufruf (aus jedem Verzeichnis): node scripts/assets/grafik-04-1.mjs – oder alles zusammen: node scripts/assets/erzeugen.mjs
  * Voraussetzung: ImageMagick (convert, identify). Keine npm-Abhängigkeiten. Läuft deterministisch: Jeder Lauf
  * erzeugt bytegleiche Dateien. Schreibt
  *   art/palette/                 Palettendateien (GPL, PNG 1 px je Farbe)
@@ -12,6 +12,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ROOT, REF } from './lib/pfade.mjs';
 import { Img } from './lib/image.mjs';
 import { PALETTE } from './lib/palette.mjs';
 import { MANIFEST } from './manifest.mjs';
@@ -20,8 +21,6 @@ import * as dach from './grafik-04-1/dach.mjs';
 import { kleinwagenR00 } from './grafik-04-1/fahrzeug.mjs';
 import { spielerIdleSued, winkelIdleSued } from './grafik-04-1/figur.mjs';
 
-const ROOT = process.cwd();
-const REF = join(ROOT, 'docs/zahlenheim/grafik-04/referenz');
 const VORSCHAU = 4;
 
 // Palettendateien (R-10)
@@ -55,7 +54,9 @@ const bilder = {
   'shared_fig_spieler_idle-s-0': spielerIdleSued(),
   'zh_lk_herr-winkel_idle-s-0': winkelIdleSued(),
 };
-for (const m of MANIFEST) {
+// Nur die eigenen Einträge schreiben; R-08 (erzeuger 'grafik-04-1-r08') entsteht in grafik-04-1-r08.mjs.
+const EIGENE = MANIFEST.filter((m) => (m.erzeuger || 'grafik-04-1') === 'grafik-04-1');
+for (const m of EIGENE) {
   const img = bilder[m.id];
   if (!img) throw new Error(`Kein Bild für ${m.id}`);
   img.write(join(ROOT, m.pfad));
@@ -107,4 +108,4 @@ for (const [id, x, y] of lagen) bogen.blit(bilder[id], x, y);
 bogen.write(join(REF, 'r09_assetbogen_1x.png'));
 bogen.scale(VORSCHAU).write(join(REF, 'r09_assetbogen_4x.png'));
 
-console.log(`GRAFIK-04.1: ${MANIFEST.length} Assets, Palette (${PALETTE.length} Farben), R-09 geschrieben.`);
+console.log(`GRAFIK-04.1: ${EIGENE.length} Assets, Palette (${PALETTE.length} Farben), R-09 geschrieben.`);

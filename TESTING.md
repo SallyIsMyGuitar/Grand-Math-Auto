@@ -1049,3 +1049,8 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 5. Normale Bedienung der Schaltflächen, Aufgabenbearbeitung und Mehrfingersteuerung (Joystick + P + L) unverändert.
 
 **Nicht ausgeführt / offen:** physischer iPad-Test (zwingend, siehe Checkliste); gezieltes Nachreview ZH-24.4 (Codex); Bestätigung der Annahmen zu ZD-30.
+
+## GRAFIK-04.1.4 – Produktionsregression der Grafikassets (13.12.2026)
+- `node scripts/assets/regression.mjs`: erzeugt alle Grafikassets neu und vergleicht 52 Dateien mit dem eingecheckten Stand (lokal byte- und pixelgleich), danach `node scripts/assets/pruefen.mjs`. Voraussetzung: ImageMagick 6.
+- CI: Schritt „Asset-Regression“ im Job „Typprüfung, Unit-Tests, Build“ mit `--nur-pixel` (Byteabweichungen anderer zlib-/ImageMagick-Builds werden nur gemeldet); vorher wird ImageMagick bei Bedarf installiert. Jobnamen und Pflichtjobs unverändert.
+- Einzelheiten und Negativtests: `ASSET_PRODUCTION.md` Abschnitt 11.

@@ -7,6 +7,22 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { C, SHADOW_ALPHA } from './palette.mjs';
 
+/**
+ * Aufruf eines ImageMagick-Werkzeugs (convert, identify). Fehlt ImageMagick, endet das Skript mit einer
+ * verständlichen Meldung statt eines Stacktraces (GRAFIK-04.1.4).
+ */
+export function im(werkzeug, args, opts = {}) {
+  try {
+    return execFileSync(werkzeug, args, opts);
+  } catch (e) {
+    if (e.code === 'ENOENT') {
+      console.error(`Fehler: ImageMagick-Werkzeug „${werkzeug}“ nicht gefunden. Die Asset-Skripte benötigen ImageMagick 6 (convert, identify) im PATH, z. B. „sudo apt-get install imagemagick“ bzw. „brew install imagemagick“.`);
+      process.exit(2);
+    }
+    throw e;
+  }
+}
+
 export class Img {
   constructor(w, h) {
     this.w = w;
@@ -58,13 +74,13 @@ export class Img {
   /** Schreibt PNG (RGBA 8 Bit, ohne Zeitstempel und Metadaten) über ImageMagick. */
   write(path) {
     mkdirSync(dirname(path), { recursive: true });
-    execFileSync('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
+    im('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
       '-define', 'png:exclude-chunks=date,time', '-define', 'png:compression-level=9', `PNG32:${path}`], { input: Buffer.from(this.d) });
   }
   /** Liest PNG über ImageMagick als RGBA. */
   static read(path) {
-    const [w, h] = execFileSync('identify', ['-format', '%w %h', `${path}[0]`]).toString().trim().split(' ').map(Number);
-    const raw = execFileSync('convert', [path, '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 28 });
+    const [w, h] = im('identify', ['-format', '%w %h', `${path}[0]`]).toString().trim().split(' ').map(Number);
+    const raw = im('convert', [path, '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 28 });
     const img = new Img(w, h);
     img.d.set(raw.subarray(0, w * h * 4));
     return img;

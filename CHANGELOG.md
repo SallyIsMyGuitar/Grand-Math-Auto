@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.4 Technische Korrekturen Asset-Skripte (13.12.2026, 0.9.0-prototype unverändert)
+- R-08 freigegeben (GR-38).
+- `scripts/assets/erzeugen.mjs` (Einstieg), `regression.mjs` (Produktionsregression), `vorher-nachher.mjs`, `lib/pfade.mjs`; Hauptskript schreibt nur eigene Manifesteinträge; verständliche Meldung ohne ImageMagick.
+- Asset-Prüfung: Anker mit exaktem Begrenzungsrahmen, Nachbarkanten im Dach-Kachelsatz, Berichtspfad relativ zum Aufrufverzeichnis.
+- CI: Schritte „ImageMagick bereitstellen“ und „Asset-Regression“ im Job „Typprüfung, Unit-Tests, Build“.
+- Abgleichbild umbenannt in `r08_abgleich-weltfigur.png`. Alle 22 Produktionsassets bytegleich.
+
 ## Unveröffentlicht – GRAFIK-04.1.2 Freigabe Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
 - R-01 bis R-07 gestalterisch freigegeben (GR-35); überarbeiteter Stil als Produktionsstandard (GR-36); Assetregister `freigabe` gesetzt.
 - R-08 Porträt Herr Winkel fertiggestellt (GR-37): KI-Ausgangsbild abgelegt, skriptgestützt auf 128 × 128 und Palette v2 (18 Farben) gebracht, Vorschauen 1× und 4×, Abgleich mit der Weltfigur; Prüfskript um Farbobergrenze und Einzelpixelprüfung für Porträts erweitert (22 von 22 bestanden).
