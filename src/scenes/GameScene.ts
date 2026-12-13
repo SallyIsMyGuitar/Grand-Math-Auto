@@ -40,6 +40,8 @@ export class GameScene extends Phaser.Scene {
   private loop!: FixedStepLoop;
   private cleanups: (() => void)[] = [];
   private tornDown = true;
+  /** Von der Anwendung endgültig beendet (kein späteres create). */
+  private beendet = false;
 
   constructor(
     private readonly core: GameCore,
@@ -94,7 +96,17 @@ export class GameScene extends Phaser.Scene {
     return { ...this.erprobung, zoomWert, puffer: { w: c.width, h: c.height }, css, dpr, geraetepixelJeWeltpixel: geraetepixelJeWeltpixel(zoomWert, dpr, c.width, css.w) };
   }
 
+  /**
+   * Endgültiges Beenden durch die Anwendung (AppInstance.destroy). Phaser startet die Szene erst nach dem asynchronen Boot:
+   * Wird eine Instanz vorher beendet, darf ein nachgeholtes create() weder HUD noch globale Listener anlegen.
+   */
+  beenden(): void {
+    this.beendet = true;
+    this.teardown();
+  }
+
   create(): void {
+    if (this.beendet) return;
     // Zustand für (Neu-)Start zurücksetzen; Aufräumen übernimmt teardown() bei SHUTDOWN/DESTROY.
     this.paused = false;
     this.tornDown = false;
