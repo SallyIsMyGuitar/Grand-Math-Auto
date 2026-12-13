@@ -70,6 +70,24 @@ for (const m of MANIFEST) {
     if (transparent || schatten) fehler.push(`${transparent + schatten} nicht deckende Pixel in deckendem Asset`);
   }
   if (m.art === 'schatten' && farben.size) fehler.push('Schattenasset enthält deckende Pixel');
+  if (m.maxFarben && farben.size > m.maxFarben) fehler.push(`${farben.size} Farben, höchstens ${m.maxFarben} zulässig`);
+  if (m.maxFarben) {
+    // Pixelraster: keine isolierten Einzelpixel außer Kontur N0 (Rauschen/Kantenglättung)
+    let einzel = 0;
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+      const c = img.rgba(x, y).slice(0, 3).join(',');
+      if (RGB_TO_ID.get(c) === 'N0') continue;
+      let gleich = false;
+      for (let dy = -1; dy <= 1 && !gleich; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!(dx || dy)) continue;
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= img.w || ny >= img.h) continue;
+        if (img.rgba(nx, ny).slice(0, 3).join(',') === c) { gleich = true; break; }
+      }
+      if (!gleich) einzel++;
+    }
+    (einzel ? fehler : hinweise).push(`${einzel} isolierte Einzelpixel${einzel ? '' : ' – sauberes Pixelraster'}; ${farben.size} Farben`);
+  }
   if (m.art === 'sprite' && !schatten) hinweise.push('kein Schlagschatten');
   if (m.art === 'kachel' && m.naht) for (const achse of m.naht) {
     const { neu, n } = naht(img, achse);

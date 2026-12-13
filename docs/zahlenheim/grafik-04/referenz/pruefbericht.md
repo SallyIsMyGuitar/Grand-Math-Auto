@@ -2,7 +2,7 @@
 
 Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln) sowie Konturrand und Ankerpunkt. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.
 
-**Ergebnis:** bestanden · 21 Assets · Palettendatei in Ordnung (45 Farben, Reserve unbelegt)
+**Ergebnis:** bestanden · 22 Assets · Palettendatei in Ordnung (45 Farben, Reserve unbelegt)
 
 | ID | Bezug | Datei | Maß | Farben | Schattenpixel | Ergebnis | Hinweise |
 |---|---|---|---|---|---|---|---|
@@ -26,4 +26,5 @@ Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1
 | zh_schatten_baeckerei_v1 | R-01 | `art/src/zahlenheim/dach/zh_schatten_baeckerei_v1.png` | 180 × 148 | 0 | 1264 | bestanden | – |
 | shared_veh_kleinwagen-blau_r00 | R-05 | `art/src/shared/fahrzeug/shared_veh_kleinwagen-blau_r00.png` | 52 × 52 | 12 | 118 | bestanden | – |
 | shared_fig_spieler_idle-s-0 | R-06 | `art/src/shared/figur/shared_fig_spieler_idle-s-0.png` | 16 × 24 | 11 | 28 | bestanden | – |
+| zh_por_herr-winkel_v1 | R-08 | `art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png` | 128 × 128 | 18 | 0 | bestanden | 0 isolierte Einzelpixel – sauberes Pixelraster; 18 Farben |
 | zh_lk_herr-winkel_idle-s-0 | R-07 | `art/src/zahlenheim/lehrkraft/zh_lk_herr-winkel_idle-s-0.png` | 16 × 24 | 13 | 24 | bestanden | – |
