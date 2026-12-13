@@ -7,12 +7,12 @@
  * 1. Vorprüfung: ImageMagick (convert, identify) vorhanden, Eingaben lesbar (KI-Quelle von R-08).
  * 2. Alle Erzeugungsskripte schreiben den vollständigen Bestand in einen leeren, isolierten Arbeitsordner.
  * 3. Vollständige Asset-Prüfung (pruefen.mjs) im Arbeitsordner; bei Fehlern keine Übernahme.
- * 4. Zielpfade vor der Übernahme auf Konflikte prüfen (Verzeichnis an einem Dateipfad, Datei an einem Ordnerpfad).
- * 5. Übernahme mit Rücksicherung: vorhandene Zieldateien werden zuvor gesichert, jede Datei wird über eine
- *    exklusiv angelegte, eindeutige temporäre Datei und rename geschrieben.
- * 6. Bei einem Fehler werden gesicherte Dateien zurückgeschrieben, neu angelegte Dateien und Ordner entfernt:
- *    Der ursprüngliche Zielbestand bleibt vollständig erhalten.
- * 7. Arbeitsordner und Sicherung werden in jedem Fall entfernt.
+ * 4. Vorprüfung des Ziels ohne Änderung (Konflikte, Symlinks im Zielpfad werden abgelehnt).
+ * 5. Transaktionale Übernahme (lib/uebernahme.mjs, ASSET_PRODUCTION.md 12.9): Sperre, Staging im Ziel, vorhandene
+ *    Dateien per rename in die Sicherung, Installation nur exklusiv per link, jeder Schritt sofort protokolliert.
+ * 6. Bei einem Fehler Rücksicherung ohne Überschreiben oder Löschen fremder Daten; vollständig → „wiederhergestellt“,
+ *    sonst bleiben Sicherung und Protokoll erhalten und der Pfad wird gemeldet (Exit-Code 1).
+ * 7. Der Arbeitsordner wird in jedem Fall entfernt.
  * Die Übernahme (Schritte 4–6) liegt in lib/uebernahme.mjs und ist dort isoliert testbar; dieser Einstieg kennt
  * keine Testhaken (GRAFIK-04.1.9).
  * Reproduktionsnachweis: node scripts/assets/regression.mjs.
