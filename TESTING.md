@@ -1073,6 +1073,10 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 ## GRAFIK-04.2 – Serienproduktion (13.12.2026, Branch claude/grafik-04-2-serienproduktion)
 - `tests/unit/assets-serie.test.ts` (6 Tests, gleiche ImageMagick- und Pflichtregel wie die Asset-Pipeline): Serienregression (zwei Läufe bytegleich), `pruefen.mjs --manifest serie` 182/182, Gegenproben zusätzliche Datei im Bestand und um 1 px verschobenes Fahrzeug, Repository unverändert.
 
+## GRAFIK-04.2.2 – Kartenmodell-Aktualität und GIF-Regression (13.12.2026)
+- `tests/unit/assets-serie.test.ts` (13 Tests): neu drei GIF-Klassifikationen (reine Byteabweichung als solche erkannt und im Determinismusvergleich ein Fehler; abweichende Frame-Verzögerung auch mit `--nur-pixel` ein Fehler; Pixelabweichung) sowie Kartenmodell-Kontrolle und Gegenprobe (Zaun um 8 px verschoben → `serie/erzeugen.mjs` bricht vor jeder Ausgabe ab, Ziel nicht angelegt).
+- Wirksamkeit gegen `c42786d`: Dort meldete die Regression jede GIF-Byteabweichung als „Pixel ≠“ (Pixelmerkmal = Bytehash für Nicht-PNG), und die Serienerzeugung las `kartenmodell.json` ohne Prüfung (die Gegenprobe liefe dort ohne Abbruch durch).
+
 ## GRAFIK-05 – Spielintegration Vertikalschnitt (13.12.2026, Branch claude/grafik-05-integration)
 - Unit: `tests/unit/pixel-art.test.ts` (12 Tests: Richtungswahl 4/8/32, Atlasvollständigkeit aller auswählbaren Bilder, schrittbasierte Animation, Zoom E1 unverändert und E2 ganzzahlig, Weltschicht im Chunk mit Ortsmarkierungen darüber, Regionabdeckung). Serienregression schließt `art/atlas` ein.
 - E2E: `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` um „Pixel-Art-Vertikalschnitt (GRAFIK-05)“ ergänzt (Atlas und Weltschicht geladen, E1/4 Richtungen; Porträt Herr Winkel 128 × 128, Frau Bruchmann ohne Porträt). Das Porträtbild entsteht erst beim Öffnen des Dialogs, damit der Schutztest „kein `img` im HUD“ (`worlds.spec.ts`) unverändert gilt.
@@ -1091,3 +1095,9 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 
 ## GRAFIK-04.1.11 – Rücksicherung mit Eigentümerschaft (13.12.2026)
 - `tests/unit/assets-pipeline.test.ts`: 60 Asset-Tests (in der CI zusätzlich der Pflichttest). Neu: Review-Gegenprobe 1 (konkurrierender Schreiber legt Zieldatei an), Review-Gegenprobe 2 (übernommene Datei fremd überschrieben), fremde Änderung vor dem Ersetzen, Verzeichnisfehler nicht verschluckt. Mutationsnachweis: alle vier scheitern gegen `uebernahme.mjs` aus GRAFIK-04.1.9.
+
+## GRAFIK-04.1.12 – Transaktionale Zielübernahme (13.12.2026)
+- `tests/unit/assets-uebernahme.test.ts` (19 Tests, synthetische Daten, läuft auch ohne ImageMagick): Grundablauf (Erfolg ohne Rückstände, Abbruch nach 5 Dateien, fremde Einträge, Sperre, Transaktionsprotokoll), Review-Gegenproben des zweiten Reviews (fremde Datei unmittelbar nach der Installation – ersetzt und in-place; fremde Fassung zwischen Prüfung und Rückschreiben; Folgefehler nach `link` für neue und vorhandene Dateien; ausgetauschter leerer Ordner; Symlink an Zieldatei, als Pfadbestandteil, als Ziel selbst; während der Übernahme eingesetzter Symlink), die übertragenen Gegenproben aus 04.1.9/04.1.11 sowie eine systematische Simulation an zwölf benannten Punkten (je 1. und 2. Auftreten) mit Fehlerwurf und mit konkurrierendem Schreiber.
+- Invarianten der Simulation: fremde Markierungen bleiben an ihrem Pfad; jede abweichende Datei hat ihr Original in der gemeldeten Sicherung; „wiederhergestellt“ bedeutet exakt den Ausgangsbestand ohne Rückstände.
+- `tests/unit/assets-pipeline.test.ts`: weiterhin 60 Asset-Tests; die Übernahmetests mit echten Assets nutzen die neuen Testhaken (`punkt`).
+- Wirksamkeit gegen `028dd6d`: Mit den Testhaken des alten Stands nachgebildet scheitern die Proben „vorhandener Symlink“ (als reguläre Datei wiederhergestellt) und „ausgetauschter leerer Ordner“ (entfernt). Die übrigen Zeitfenster sind mit den alten Haken nicht erreichbar; sie sind durch die Architektur geschlossen (siehe `ASSET_PRODUCTION.md` 12.9).

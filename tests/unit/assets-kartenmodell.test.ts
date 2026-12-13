@@ -3,8 +3,9 @@
  *
  * `scripts/assets/serie/kartenmodell.json` ist ein Auszug des RenderModels von Zahlenheim (Zäune, Stellplatzmarkierungen,
  * Poller) für die Region der Weltschicht. Die Asset-Skripte (Node.js ohne TypeScript) lesen ausschließlich diesen Auszug;
- * dieser Test hält ihn mit der Karte deckungsgleich. Bei einer gewollten Kartenänderung: `GMA_KARTENMODELL_SCHREIBEN=1`
- * setzen, Test ausführen, Assets neu erzeugen.
+ * serie/erzeugen.mjs prüft ihn vor jeder Erzeugung verbindlich (kartenmodell.mjs, GRAFIK-04.2.2), dieser Test zusätzlich
+ * mit einer unabhängigen TypeScript-Ableitung. Bei einer gewollten Kartenänderung:
+ * `node scripts/assets/serie/kartenmodell.mjs --schreiben` (oder `GMA_KARTENMODELL_SCHREIBEN=1`), Assets neu erzeugen.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -24,7 +25,7 @@ function auszug() {
   const rect = (b: RenderItem['bounds']) => ({ x: b.x, y: b.y, w: b.w, h: b.h });
   const items = rm.items.filter((i) => trifft(i.bounds));
   return {
-    quelle: 'RenderModel der Karte zahlenheim (src/world/spec/render.ts), automatisch geprüft durch tests/unit/assets-kartenmodell.test.ts',
+    quelle: 'RenderModel der Karte zahlenheim (src/world/spec/render.ts), vor jeder Serienerzeugung geprüft (scripts/assets/serie/kartenmodell.mjs)',
     region: REGION,
     zaeune: items.filter((i) => i.layer === 'prop' && i.kind === 'rect' && i.fill === ZAUNFARBE && !i.stroke).map((i) => rect(i.bounds)),
     stellplaetze: items

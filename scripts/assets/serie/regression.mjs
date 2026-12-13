@@ -6,18 +6,19 @@
  * 1. Zwei vollständige Erzeugungen aus leeren, isolierten Zielordnern (serie/erzeugen.mjs --ziel A bzw. B).
  * 2. A und B müssen bytegleich sein (Determinismus).
  * 3. A muss mit dem eingecheckten Bestand übereinstimmen: gleiche Dateimenge in art/serie und
- *    docs/zahlenheim/grafik-04-2 (ohne README, Prompt, Prüfbericht), byte- und pixelgleich
+ *    docs/zahlenheim/grafik-04-2 (ohne README, Prompt, Prüfbericht), byte- und pixelgleich; GIF-Abweichungen werden
+ *    nach Pixeln, Frame-Verzögerungen und reinen Bytes unterschieden (vergleich.mjs)
  *    (--nur-pixel: Byteabweichungen nur gemeldet, z. B. bei anderen zlib-/ImageMagick-Builds).
  * 4. Asset-Prüfung auf A.
  * 5. Eingecheckter Bestand vor und nach dem Lauf unverändert.
  * Exit-Code 0 bestanden, 1 Abweichung, 2 ohne ImageMagick.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { im } from '../lib/image.mjs';
+import { merkmale, vergleiche } from './vergleich.mjs';
 import { ROOT, fehlerAbfangen } from '../lib/pfade.mjs';
 
 const BEREICHE = ['art/serie', 'art/atlas', 'docs/zahlenheim/grafik-04-2'];
@@ -39,42 +40,25 @@ function dateien(basis) {
   BEREICHE.forEach((b) => lauf(join(basis, b)));
   return out.sort();
 }
-const sha = (buf) => createHash('sha256').update(buf).digest('hex');
-function stand(basis, mitPixel) {
+function stand(basis) {
   const m = new Map();
-  for (const f of dateien(basis)) {
-    const p = join(basis, f);
-    const bytes = sha(readFileSync(p));
-    const pixel = mitPixel && f.endsWith('.png') ? sha(im('convert', [p, '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 28 })) : bytes;
-    m.set(f, { bytes, pixel });
-  }
+  for (const f of dateien(basis)) m.set(f, merkmale(join(basis, f)));
   return m;
-}
-function vergleiche(a, b, nameA, nameB, pixelReicht) {
-  const fehler = [], hinweise = [];
-  for (const f of new Set([...a.keys(), ...b.keys()])) {
-    const x = a.get(f), y = b.get(f);
-    if (!x) fehler.push(`${f}: nur in ${nameB}`);
-    else if (!y) fehler.push(`${f}: nur in ${nameA}`);
-    else if (x.pixel !== y.pixel) fehler.push(`${f}: Pixel ${nameA} ≠ ${nameB}`);
-    else if (x.bytes !== y.bytes) (pixelReicht ? hinweise : fehler).push(`${f}: Bytes ${nameA} ≠ ${nameB} (Pixel gleich)`);
-  }
-  return { fehler, hinweise };
 }
 
 const tmp = mkdtempSync(join(tmpdir(), 'gma-regression-'));
 const A = join(tmp, 'A'), B = join(tmp, 'B');
 const fehler = [], hinweise = [];
 try {
-  const repoVorher = stand(ROOT, true);
+  const repoVorher = stand(ROOT);
   for (const z of [A, B]) execFileSync(process.execPath, [join(ROOT, 'scripts/assets/serie/erzeugen.mjs'), '--ziel', z], { stdio: ['ignore', 'ignore', 'inherit'] });
-  const a = stand(A, true), b = stand(B, true);
+  const a = stand(A), b = stand(B);
   const ab = vergleiche(a, b, 'Lauf A', 'Lauf B', false);
   const ar = vergleiche(a, repoVorher, 'Lauf A', 'Repository', nurPixel);
   fehler.push(...ab.fehler, ...ar.fehler); hinweise.push(...ab.hinweise, ...ar.hinweise);
   try { execFileSync(process.execPath, [join(ROOT, 'scripts/assets/pruefen.mjs'), '--manifest', 'serie', '--ziel', A], { stdio: ['ignore', 'ignore', 'inherit'] }); }
   catch { fehler.push('Asset-Prüfung auf Lauf A nicht bestanden'); }
-  const repoNachher = stand(ROOT, true);
+  const repoNachher = stand(ROOT);
   fehler.push(...vergleiche(repoVorher, repoNachher, 'Repository vorher', 'Repository nachher', false).fehler.map((f) => `Repository verändert: ${f}`));
   console.log(`Regression: ${a.size} erzeugte Dateien je Lauf, ${repoVorher.size} eingecheckte Dateien verglichen (${nurPixel ? 'Repository pixelgleich' : 'byte- und pixelgleich'}; Lauf A/B bytegleich).`);
 } finally {

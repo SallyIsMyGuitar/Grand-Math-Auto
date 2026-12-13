@@ -795,12 +795,30 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 - **Regressionstests (60 Asset-Tests plus CI-Pflichttest):** Review-Gegenprobe 1 (konkurrierender Schreiber legt eine noch nicht übernommene Zieldatei an: nicht gelöscht, angelegtes Verzeichnis mit Fremdinhalt gemeldet, Sicherung erhalten), Review-Gegenprobe 2 (bereits übernommene Datei wird fremd überschrieben: nicht zurückgesetzt, Sicherung mit Altinhalt erhalten), fremde Änderung vor dem Ersetzen, Verzeichnisfehler nicht verschluckt. Alle vier scheitern gegen den Stand von GRAFIK-04.1.9 (Mutationsnachweis).
 - **Styleguide:** veralteter Ist-Stand in `STYLE_GUIDE_ZAHLENHEIM.md` (keine Pixel-Art-Assets, keine Palettendatei) korrigiert.
 
+### 12.9 GRAFIK-04.1.12 – Transaktionale Zielübernahme (GR-48)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. Ersetzt die Übernahmebeschreibung aus 12.7 und 12.8.
+
+**Fehlerursachen (zweites Review):** Die Fassung aus 12.8 stellte Eigentümerschaft nachträglich per `lstat` fest. Was unmittelbar nach `rename` an den Pfad gesetzt wurde, galt als eigene Fassung; zwischen letzter Prüfung und Rückschreiben per `rename` konnte eine fremde Fassung überschrieben werden. Die Installation war erst nach dem Entfernen der temporären Datei erfasst, ein Fehler dazwischen ließ eine installierte Datei ohne Protokolleintrag zurück. Verzeichnisse wurden ohne Identitätsprüfung entfernt, und `stat`/`copyFile` folgten Symlinks.
+
+**Architektur:**
+1. **Vorprüfung ohne Änderung:** relative Pfade ohne `..`, Quellen reguläre Dateien; Symlinks als Ziel, Pfadbestandteil oder Zieldatei werden abgelehnt; Identität und SHA-256 jeder vorhandenen Zieldatei werden festgehalten.
+2. **Exklusive Übernahme:** Sperrdatei `ziel/.gma-uebernahme.lock` (`O_EXCL`); eine vorhandene Sperre bricht ohne Änderung ab.
+3. **Staging und Protokoll:** Transaktionsordner `ziel/.gma-uebernahme-XXXXXX` (gleiches Dateisystem) mit `neu/`, `alt/`, `quarantaene/` und `protokoll.jsonl` (`fsync` je Eintrag). Die Staging-Datei bleibt bis zum Ende verlinkt; ihr Inode kann von keiner anderen Datei belegt werden. Eigentumsnachweis ist (Gerät, Inode) dieser Datei **und** der SHA-256 der Quelle (erkennt auch das Überschreiben im selben Inode).
+4. **Je Datei:** fehlende Ordner mit `mkdir` (sofort erfasst, dann über einen offenen Deskriptor identifiziert); vorhandene Zieldatei per `rename` nach `alt/` verschoben und dort gegen die Vorprüfung verglichen (sonst Abbruch „konkurrierender Schreiber“); Installation per `link` (exklusiv, überschreibt nie). Jeder gelungene Schritt wird sofort erfasst, bevor ein weiterer fehleranfälliger Schritt folgt.
+5. **Rücksicherung:** installierte Datei per `rename` in die Quarantäne, dort Identität und Inhalt prüfen; nur die eigene Fassung bleibt dort, eine fremde wird exklusiv zurückgelegt. Originale werden exklusiv zurückverlinkt (`link`, Symlinks per `symlink`); ist der Pfad fremd belegt, bleibt die fremde Datei und das Original in der Sicherung. Eigene Ordner werden nur entfernt, wenn sie nach Identität noch die eigenen und leer sind.
+6. **Ergebnis:** vollständig → Transaktionsordner und Sperre entfernt, „wiederhergestellt (n Dateien zurückgeschrieben, m neue entfernt)“. Unvollständig → „Rücksicherung UNVOLLSTÄNDIG (…). Sicherung erhalten: <Transaktionsordner>“, Fehlerstatus, Originale unter `alt/`, Protokoll erhalten.
+
+**Grenzen (keine weitergehende Garantie):** Node.js bietet weder Dateisperren noch `renameat2`/`openat`; zwischen Prüfung und Systemaufruf bleibt ein Zeitfenster im Mikrosekundenbereich. Die Architektur legt es so, dass kein Dateiinhalt verloren geht (Dateien werden nur exklusiv angelegt oder in private Ordner verschoben, nie überschrieben oder ungeprüft gelöscht). Im Restfenster vor `rmdir` könnte allenfalls ein in genau diesem Augenblick eingesetzter, ebenfalls leerer fremder Ordner entfernt werden. Nicht erkennbar sind Schreiber mit offen gehaltenem Deskriptor und ein während der Übernahme durch einen Symlink ersetzter Pfadbestandteil. Die Sperre koordiniert nur dieses Skript; nach einem Absturz bleiben Sperre und Transaktionsordner zur Sichtung liegen. Die Zieldatei-Semantik bleibt: Eine zum Zeitpunkt der Vorprüfung vorhandene Datei wird bei Erfolg ersetzt.
+
+**Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (19, siehe `TESTING.md`) und die Übernahmetests mit echten Assets in `assets-pipeline.test.ts` (60).
+
 ## 13. GRAFIK-04.2 – Serienproduktion Grundpaket westlicher Marktplatz (13.12.2026)
 **Status:** implementiert und automatisch geprüft auf dem separaten Branch `claude/grafik-04-2-serienproduktion` (abgeleitet vom Korrekturstand `c044ba2`, GR-41). **Nicht gestalterisch freigegeben, nicht unabhängig technisch geprüft, nicht im Spiel integriert, nicht veröffentlicht.** Die 22 Referenzassets unter `art/src/` und die Palette bleiben bytegleich zu `14b0661`; die Serie liegt getrennt unter `art/serie/`.
 
 ### 13.1 Befehle
 ```bash
-node scripts/assets/serie/erzeugen.mjs     # temporär erzeugen → Asset-Prüfung → sichere Übernahme (lib/uebernahme.mjs)
+node scripts/assets/serie/erzeugen.mjs     # Kartenmodell prüfen → temporär erzeugen → Asset-Prüfung → transaktionale Übernahme
+node scripts/assets/serie/kartenmodell.mjs [--schreiben]   # Auszug des RenderModels prüfen bzw. nach Kartenänderung schreiben
 node scripts/assets/serie/regression.mjs   # zwei Läufe aus leeren Zielordnern, bytegleich mit art/serie und docs/zahlenheim/grafik-04-2
 node scripts/assets/pruefen.mjs --manifest serie [--ziel <wurzel>] [--bericht <datei>]
 ```
@@ -827,6 +845,12 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 - **Stellplatzmarkierungen:** Umriss 30 × 52 mit Strich 2 px wie im `RenderModel` (Außenmaß 32 × 54, x 2324–2355); Teile jetzt 32 × 16, lückenlos zusammengesetzt (bisher 16 px breite Teile mit 4 px Unterbrechung).
 - **Fahrzeug-Gegentest:** prüft die konkrete Rahmenabweichung (1 px: `[16,4,37,47] statt [15,4,36,47]`; 3 px: zusätzlich Ankerabweichung) und dass genau dieses Asset als einziges scheitert; eine unveränderte Kopie besteht (Kontrolle gegen unabhängige Fehler).
 - **Regressionstests:** `tests/unit/assets-serie-geometrie.test.ts` (Zaunpixel nur in Zaunflächen, Toröffnung frei, lückenlose Belegung, Eckanschluss; Stellplatzpixel exakt gleich dem Modellumriss; Bildbeitrag in der Referenzkomposition exakt), `tests/unit/assets-kartenmodell.test.ts`. Alle 182 Serienassets erneut geprüft (182/182), Regression bytegleich.
+
+### 13.5 GRAFIK-04.2.2 – Hinweise des zweiten Reviews zu PR #38 (GR-49)
+**Status:** umgesetzt auf `claude/grafik-04-2-serienproduktion` (PR #38); `art/serie`, Geometrie und Freigabestatus (**nicht freigegeben**) unverändert; unabhängige Nachprüfung ausstehend.
+- **Kartenmodell verbindlich aktuell:** `scripts/assets/serie/kartenmodell.mjs` leitet den Auszug aus dem kompilierten `RenderModel` ab (Vites `runnerImport`, keine neue Abhängigkeit). `serie/erzeugen.mjs` prüft ihn in der Vorprüfung; bei Abweichung Abbruch „Kartenmodell veraltet: … Keine Erzeugung, Ziel … unverändert.“ vor jeder Ausgabe. `komposition.mjs` liest den Auszug unter der Eingabewurzel (`GMA_ASSET_QUELLEN`), sodass Prüfung und Erzeugung dieselbe Datei verwenden. Nach einer gewollten Kartenänderung: `node scripts/assets/serie/kartenmodell.mjs --schreiben`, dann neu erzeugen.
+- **GIF-Regression:** `scripts/assets/serie/vergleich.mjs` unterscheidet „Pixel ≠“ (alle Frames nach `-coalesce`, Frame-Maße), „Frame-Verzögerung (…) ≠“ und „Bytes ≠ (Pixel und Verzögerungen gleich)“. Der Determinismusvergleich Lauf A/B verlangt weiterhin Bytegleichheit; nur der Repository-Vergleich mit `--nur-pixel` stuft reine Byteabweichungen als Hinweis ein (Verzögerungsabweichungen bleiben dort Fehler).
+- **Tests:** `assets-serie.test.ts` +5 (drei GIF-Klassifikationen, Kartenmodell-Kontrolle, veralteter Auszug bricht die Erzeugung ab).
 
 ## 14. GRAFIK-05 – Technische Integration des Vertikalschnitts (13.12.2026)
 **Status:** implementiert auf dem separaten Feature-Branch `claude/grafik-05-integration` (abgeleitet von `claude/grafik-04-2-serienproduktion`, GR-25, keine interne Umschaltung). **Nicht unabhängig geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht** (AP-E07). Einzelheiten, Messwerte und Screenshots: `docs/zahlenheim/grafik-05/README.md`.

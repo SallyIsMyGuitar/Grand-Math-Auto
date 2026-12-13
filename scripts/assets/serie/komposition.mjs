@@ -6,12 +6,14 @@
  */
 import { readFileSync } from 'node:fs';
 import { Img } from '../lib/image.mjs';
+import { kartenmodellDatei } from './kartenmodell.mjs';
 
 /**
  * Verbindliche Kartengeometrie (GRAFIK-04.2.1): Auszug des kompilierten RenderModels (Zäune, Stellplatzmarkierungen,
- * Poller), deckungsgleich gehalten durch tests/unit/assets-kartenmodell.test.ts. Keine doppelte Definition hier.
+ * Poller). serie/erzeugen.mjs prüft vor jeder Erzeugung, dass er dem aktuellen RenderModel entspricht
+ * (kartenmodell.mjs, GRAFIK-04.2.2); tests/unit/assets-kartenmodell.test.ts prüft zusätzlich. Keine doppelte Definition.
  */
-export const KARTENMODELL = JSON.parse(readFileSync(new URL('./kartenmodell.json', import.meta.url), 'utf8'));
+export const KARTENMODELL = JSON.parse(readFileSync(kartenmodellDatei(), 'utf8'));
 
 export const AUSSCHNITT = { x: 2280, y: 1720, w: 520, h: 360 };
 const R = (x, y, w, h) => ({ x, y, w, h });
