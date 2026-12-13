@@ -52,15 +52,18 @@ export function bordstein(typ) {
 }
 
 /**
- * K-06 Parkbucht-Markierung (Auflage über Asphalt, transparent, N7), Bucht in Nord-Süd-Richtung: Anfang (Querstrich
- * oben und Begrenzung zur Fahrbahn), Mitte (Begrenzung), Ende (Querstrich unten und Begrenzung). Strichbreite 2 px,
- * Begrenzung an der Ostkante der Kachel (Fahrbahnseite).
+ * K-06 Stellplatzmarkierung (Auflage über Asphalt, transparent, N7) in Nord-Süd-Richtung, 32 × 16 je Teil (GRAFIK-04.2.1).
+ * Maße aus dem RenderModel: Umriss 30 × 52 mit Strichbreite 2 (mittig auf der Kante) = 32 px Außenbreite. Anfang
+ * (Querstrich oben und beide Seiten), Mitte (beide Seiten, in Längsrichtung kachelbar), Ende (Querstrich unten und beide
+ * Seiten). Die Komposition setzt die Teile lückenlos auf die Außenhöhe 54 (Mitte bei Bedarf beschnitten).
  */
+export const PARKBUCHT_BREITE = 32;
 export function parkbucht(teil) {
-  const img = new Img(T, T);
-  for (let y = 0; y < T; y++) for (let x = 14; x < T; x++) img.set(x, y, 'N7');
-  if (teil === 'anfang') img.rect(0, 0, T, 2, 'N7');
-  if (teil === 'ende') img.rect(0, 14, T, 2, 'N7');
+  const img = new Img(PARKBUCHT_BREITE, T);
+  img.rect(0, 0, 2, T, 'N7');
+  img.rect(PARKBUCHT_BREITE - 2, 0, 2, T, 'N7');
+  if (teil === 'anfang') img.rect(0, 0, PARKBUCHT_BREITE, 2, 'N7');
+  if (teil === 'ende') img.rect(0, T - 2, PARKBUCHT_BREITE, 2, 'N7');
   return img;
 }
 

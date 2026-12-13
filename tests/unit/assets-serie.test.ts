@@ -80,16 +80,39 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     expect(r.out).toContain('FEHLER.png');
   });
 
-  it('Gegenprobe: um 1 px verschobenes Fahrzeug wird am eingefrorenen Rahmen erkannt', { timeout: ZEIT }, () => {
+  /** Verschiebt das Fahrzeug r08 um dx px nach rechts (transparent aufgefüllt, Maß 52 × 52 bleibt). */
+  function verschoben(dx: number) {
     const z = kopie();
     temp.push(z);
     const f = join(z, 'art', 'serie', 'shared', 'fahrzeug', 'shared_veh_kleinwagen-blau_r08.png');
-    const r0 = spawnSync('convert', [f, '-background', 'none', '-gravity', 'NorthWest', '-splice', '1x0', '-crop', '52x52+0+0', '+repage', f]);
+    const r0 = spawnSync('convert', [f, '-background', 'none', '-gravity', 'NorthWest', '-splice', `${dx}x0`, '-crop', '52x52+0+0', '+repage', f]);
     expect(r0.status).toBe(0);
+    return lauf('pruefen.mjs', ['--manifest', 'serie', '--ziel', z]);
+  }
+  /** Fehlerzeilen der Prüftabelle (ID → Ergebnisspalte). */
+  const fehlerZeilen = (out: string) =>
+    out.split('\n').filter((z) => z.startsWith('| ') && z.includes('**Fehler:**')).map((z) => [z.split(' | ')[0]!.slice(2), z.split(' | ')[6]!]);
+
+  it('Kontrolle: unveränderte Kopie besteht (Gegenproben scheitern nicht an einem unabhängigen Fehler)', { timeout: ZEIT }, () => {
+    const z = kopie();
+    temp.push(z);
     const r = lauf('pruefen.mjs', ['--manifest', 'serie', '--ziel', z]);
-    expect(r.code).not.toBe(0);
-    expect(r.out).toContain('shared_veh_kleinwagen-blau_r08');
+    expect(r.code).toBe(0);
+    expect(fehlerZeilen(r.out)).toEqual([]);
   });
+
+  const FAELLE = [
+    { dx: 1, fehler: 1, text: 'Begrenzungsrahmen [16,4,37,47] statt [15,4,36,47] (Lage gegenüber dem Anker verändert)' },
+    { dx: 3, fehler: 2, text: 'Begrenzungsrahmen [18,4,39,47] statt [15,4,36,47] (Lage gegenüber dem Anker verändert); Anker x = 26, Rahmenmitte 29 (Abweichung > 1 px)' },
+  ];
+  for (const f of FAELLE) {
+    it(`Gegenprobe: um ${f.dx} px verschobenes Fahrzeug – genau diese Rahmenabweichung, kein anderer Fehler`, { timeout: ZEIT }, () => {
+      const r = verschoben(f.dx);
+      expect(r.code).toBe(1);
+      expect(r.out).toContain(`**Ergebnis:** ${f.fehler} Fehler · 182 Assets`);
+      expect(fehlerZeilen(r.out)).toEqual([['shared_veh_kleinwagen-blau_r08', `**Fehler:** ${f.text}`]]);
+    });
+  }
 
   it('eingecheckte Dateien sind nach allen Läufen unverändert', () => {
     expect(hashes(ROOT, BEREICHE)).toEqual(vorher);

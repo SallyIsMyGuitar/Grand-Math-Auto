@@ -1078,3 +1078,11 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 - E2E: `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` um „Pixel-Art-Vertikalschnitt (GRAFIK-05)“ ergänzt (Atlas und Weltschicht geladen, E1/4 Richtungen; Porträt Herr Winkel 128 × 128, Frau Bruchmann ohne Porträt). Das Porträtbild entsteht erst beim Öffnen des Dialogs, damit der Schutztest „kein `img` im HUD“ (`worlds.spec.ts`) unverändert gilt.
 - Lokal (Container) am Stand `97307ba`: chromium-desktop, chromium-ipad-landscape und chromium-canvas-fallback vollständig **793 von 793** bestanden (`GMA_CHROMIUM_PATH` auf das vorinstallierte Chromium); webkit-ipad-landscape (`GMA_WEBKIT=1`, WebKit 27.2 lokal nachinstalliert) vollständig **314 von 314** bestanden. Ein erster Lauf hatte 16 Fehlschläge (Porträtelement dauerhaft im HUD, Weltname in Pixelschrift bei 568 × 320); beide Ursachen sind behoben, die Tests unverändert.
 - Containermessungen und Screenshots: `node scripts/grafik-05/messen.mjs` (`docs/zahlenheim/grafik-05/`); keine Gerätemessung.
+
+## GRAFIK-04.2.1 – Geometrie Zaun und Stellplätze (13.12.2026)
+- `tests/unit/assets-kartenmodell.test.ts` (2 Tests, ohne ImageMagick): Auszug `kartenmodell.json` deckungsgleich mit dem kompilierten RenderModel; Zäune am Kirchplatztor und beide Stellplätze enthalten.
+- `tests/unit/assets-serie-geometrie.test.ts` (5 Tests, ImageMagick-Regel wie die Asset-Pipeline): Zaunpixel ausschließlich in Zaunflächen, Toröffnung frei, lückenlose Belegung und Eckanschluss; Stellplatzpixel exakt gleich dem Modellumriss; Bildbeitrag in der Referenzkomposition exakt.
+- `tests/unit/assets-serie.test.ts` (8 Tests): Fahrzeug-Gegentest um 1 und 3 px mit exakter Fehlerliste, Kontrolllauf der unveränderten Kopie.
+
+## GRAFIK-04.1.11 – Rücksicherung mit Eigentümerschaft (13.12.2026)
+- `tests/unit/assets-pipeline.test.ts`: 60 Asset-Tests (in der CI zusätzlich der Pflichttest). Neu: Review-Gegenprobe 1 (konkurrierender Schreiber legt Zieldatei an), Review-Gegenprobe 2 (übernommene Datei fremd überschrieben), fremde Änderung vor dem Ersetzen, Verzeichnisfehler nicht verschluckt. Mutationsnachweis: alle vier scheitern gegen `uebernahme.mjs` aus GRAFIK-04.1.9.

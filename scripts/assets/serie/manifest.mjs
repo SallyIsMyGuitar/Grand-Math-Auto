@@ -61,7 +61,7 @@ export const MANIFEST = [
   // K-05 Bordsteinkanten (s = R-03)
   ...BORDSTEIN_TYPEN.filter((t) => t !== 's').map((t) => e(`zh_tile_bordstein-${t}_v1`, 'boden', 16, 16, 'kachel', { ref: 'K-05', ...(t === 'n' ? { naht: 'x' } : t === 'o' || t === 'w' ? { naht: 'y' } : {}) })),
   // K-06 Parkbucht, K-07 Poller, K-08 Rasen
-  ...['anfang', 'mitte', 'ende'].map((t) => e(`zh_tile_parkbucht-${t}_v1`, 'boden', 16, 16, 'sprite', { ref: 'K-06' })),
+  ...['anfang', 'mitte', 'ende'].map((t) => e(`zh_tile_parkbucht-${t}_v1`, 'boden', 32, 16, 'sprite', { ref: 'K-06' })),
   sprite('zh_deko_poller_v1', 'boden', 8, 8, 'K-07', [3, 3], { rand: ['N0'], ankerMitte: 'xy', schattenVersatz: [1, 1] }),
   ...kacheln('rasen', 4, 'K-08'),
   // D-01 Kachelsätze, D-01/D-03/D-04/D-07 zusammengesetzte Dächer und Schatten

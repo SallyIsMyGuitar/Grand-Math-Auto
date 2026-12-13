@@ -20,9 +20,9 @@ Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1
 | zh_tile_bordstein-so-i_v1 | K-05 | `art/serie/zahlenheim/boden/zh_tile_bordstein-so-i_v1.png` | 16 × 16 | 5 | 0 | bestanden | – |
 | zh_tile_bordstein-sw-i_v1 | K-05 | `art/serie/zahlenheim/boden/zh_tile_bordstein-sw-i_v1.png` | 16 × 16 | 5 | 0 | bestanden | – |
 | zh_tile_bordstein-nw-i_v1 | K-05 | `art/serie/zahlenheim/boden/zh_tile_bordstein-nw-i_v1.png` | 16 × 16 | 5 | 0 | bestanden | – |
-| zh_tile_parkbucht-anfang_v1 | K-06 | `art/serie/zahlenheim/boden/zh_tile_parkbucht-anfang_v1.png` | 16 × 16 | 1 | 0 | bestanden | kein Schlagschatten |
-| zh_tile_parkbucht-mitte_v1 | K-06 | `art/serie/zahlenheim/boden/zh_tile_parkbucht-mitte_v1.png` | 16 × 16 | 1 | 0 | bestanden | kein Schlagschatten |
-| zh_tile_parkbucht-ende_v1 | K-06 | `art/serie/zahlenheim/boden/zh_tile_parkbucht-ende_v1.png` | 16 × 16 | 1 | 0 | bestanden | kein Schlagschatten |
+| zh_tile_parkbucht-anfang_v1 | K-06 | `art/serie/zahlenheim/boden/zh_tile_parkbucht-anfang_v1.png` | 32 × 16 | 1 | 0 | bestanden | kein Schlagschatten |
+| zh_tile_parkbucht-mitte_v1 | K-06 | `art/serie/zahlenheim/boden/zh_tile_parkbucht-mitte_v1.png` | 32 × 16 | 1 | 0 | bestanden | kein Schlagschatten |
+| zh_tile_parkbucht-ende_v1 | K-06 | `art/serie/zahlenheim/boden/zh_tile_parkbucht-ende_v1.png` | 32 × 16 | 1 | 0 | bestanden | kein Schlagschatten |
 | zh_deko_poller_v1 | K-07 | `art/serie/zahlenheim/boden/zh_deko_poller_v1.png` | 8 × 8 | 5 | 9 | bestanden | Schattengeometrie exakt: Maske 9, sichtbar 9, abgeschnitten 0; Anker (3, 3), Rahmen [0,0,5,5] |
 | zh_tile_rasen_v1 | K-08 | `art/serie/zahlenheim/boden/zh_tile_rasen_v1.png` | 16 × 16 | 4 | 0 | bestanden | Gruppe innen Grenze x: 0 von 32 Übergängen nicht im Kachelinneren – nahtlos; Gruppe außen Grenze x: 0 von 32 Übergängen nicht im Kachelinneren – nahtlos; Gruppe innen Grenze y: 0 von 32 Übergängen nicht im Kachelinneren – nahtlos; Gruppe außen Grenze y: 0 von 32 Übergängen nicht im Kachelinneren – nahtlos |
 | zh_tile_rasen_v2 | K-08 | `art/serie/zahlenheim/boden/zh_tile_rasen_v2.png` | 16 × 16 | 4 | 0 | bestanden | – |

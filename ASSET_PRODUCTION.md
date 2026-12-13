@@ -471,7 +471,7 @@ Erst nach gestalterischer Freigabe von GRAFIK-04.1. Umfasst alle übrigen Assets
 | K-03 | Marktplatzpflaster | 16 × 16 | 4 | P-00 |
 | K-04 | Kleinpflaster (Bäckergasse, Kirchplatz) | 16 × 16 | 4 | P-00 |
 | K-05 | Bordsteinkanten | 16 × 16 | 12 (4 Kanten, 4 Außen-, 4 Innenecken) | K-01, K-02 |
-| K-06 | Parkbucht-Markierung | 16 × 16 | 3 (Anfang, Mitte, Ende) | K-01 |
+| K-06 | Parkbucht-Markierung (Stellplatz) | 32 × 16 (seit GRAFIK-04.2.1; Außenbreite des Umrisses laut `RenderModel`) | 3 (Anfang, Mitte, Ende) | K-01 |
 | K-07 | Poller | 8 × 8 | 1 | P-00 |
 | K-08 | Weitere Bodenmaterialien, die im Ausschnitt laut `RenderModel` sichtbar sind (zu Beginn von GRAFIK-04.2 per Abgleich festzustellen) | 16 × 16 | je 4 | P-00 |
 | D-01 | Satteldach-Satz Ziegel, First h und v | 16 × 16 | ≈ 28 Kacheln; 3 Farbvarianten per Rampentausch (Bürgerhäuser, Bäckerei, Eisdiele/Pfarrhaus) | P-00 |
@@ -787,6 +787,14 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 - **Tests:** 56 Asset-Tests (plus CI-Pflichttest). Neu: Bäckerei besteht, neue Komposition 80 × 64 ohne Freigabe abgelehnt (ungenutzte und genutzte Referenzausnahmen), keine Übertragung der Bäckereiausnahmen, Freigabe außerhalb des Katalogs abgelehnt; vorbestehendes `.gma-neu`-Verzeichnis und `.gma-neu`-Datei (bei Erfolg und Abbruch), Abbruch nach 5 Dateien, Bereinigungsfehler, Rücksicherungsfehler mit erhaltener Sicherung, alte Umgebungsvariable wirkungslos.
 
 
+### 12.8 GRAFIK-04.1.11 – Befunde des Reviews GRAFIK-04.1.10 (GR-44)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` unverändert (bytegleich zu `14b0661`).
+- **N02 Eigentümerschaft bei der Rücksicherung:** `uebernehmen()` hält vor dem Ersetzen den Dateizustand jeder Zieldatei fest (Gerät, Inode, ctime, Größe) und nach der Installation den Zustand der eigenen Fassung. Neue Zieldateien werden mit `link()` exklusiv angelegt (scheitert, wenn ein konkurrierender Schreiber die Datei inzwischen angelegt hat); vorhandene werden nur ersetzt, wenn sie seit der Sicherung unverändert sind. Die Rücksicherung fasst nur Dateien an, die nachweislich noch die eigene Fassung sind; Rückschreiben erfolgt über eine exklusive temporäre Datei und `rename`. Fremde oder zwischenzeitlich veränderte Dateien werden weder gelöscht noch überschrieben, sondern als unvollständige Wiederherstellung gemeldet.
+- **Verzeichnisrücksicherung:** Fehler beim Entfernen selbst angelegter Verzeichnisse werden nicht mehr verschluckt („Verzeichnis …: enthält fremden Inhalt, nicht entfernt“); die Meldung lautet dann „Rücksicherung UNVOLLSTÄNDIG … Sicherung erhalten: <pfad>“, der Prozess endet mit Fehlerstatus, die Sicherung bleibt erhalten.
+- **Grenze:** Zwischen Zustandsprüfung und `rename`/`unlink` bleibt ein kurzes Zeitfenster (Node.js bietet keine portablen Dateisperren). Konkurrierende Schreiber sind im Projekt nicht vorgesehen; alle prüfbaren Fälle werden erkannt.
+- **Regressionstests (60 Asset-Tests plus CI-Pflichttest):** Review-Gegenprobe 1 (konkurrierender Schreiber legt eine noch nicht übernommene Zieldatei an: nicht gelöscht, angelegtes Verzeichnis mit Fremdinhalt gemeldet, Sicherung erhalten), Review-Gegenprobe 2 (bereits übernommene Datei wird fremd überschrieben: nicht zurückgesetzt, Sicherung mit Altinhalt erhalten), fremde Änderung vor dem Ersetzen, Verzeichnisfehler nicht verschluckt. Alle vier scheitern gegen den Stand von GRAFIK-04.1.9 (Mutationsnachweis).
+- **Styleguide:** veralteter Ist-Stand in `STYLE_GUIDE_ZAHLENHEIM.md` (keine Pixel-Art-Assets, keine Palettendatei) korrigiert.
+
 ## 13. GRAFIK-04.2 – Serienproduktion Grundpaket westlicher Marktplatz (13.12.2026)
 **Status:** implementiert und automatisch geprüft auf dem separaten Branch `claude/grafik-04-2-serienproduktion` (abgeleitet vom Korrekturstand `c044ba2`, GR-41). **Nicht gestalterisch freigegeben, nicht unabhängig technisch geprüft, nicht im Spiel integriert, nicht veröffentlicht.** Die 22 Referenzassets unter `art/src/` und die Palette bleiben bytegleich zu `14b0661`; die Serie liegt getrennt unter `art/serie/`.
 
@@ -811,6 +819,14 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 - Gestalterische Freigabe des Pakets durch den Game Director; unabhängiges technisches Review.
 - Bekannte Einschränkungen (diagonale Laufrichtungen gröber, Fahrzeuglicht dreht mit, Rathausdach in Standardfarbe): README.
 - Tests: `tests/unit/assets-serie.test.ts` (Regression, Prüfung, Gegenproben Bestand und Fahrzeugverschiebung, Repository unverändert).
+
+### 13.4 GRAFIK-04.2.1 – Befunde des Reviews GRAFIK-04.1.10 zu PR #38 (GR-45)
+**Status:** umgesetzt auf `claude/grafik-04-2-serienproduktion` (PR #38); Freigabestatus unverändert (**nicht freigegeben**), unabhängige Nachprüfung ausstehend.
+- **Verbindliche Geometrie:** `scripts/assets/serie/kartenmodell.json` ist ein Auszug des kompilierten `RenderModel` der Karte Zahlenheim (Zäune, Stellplatzmarkierungen, Poller) für die Region x 2176–2896, y 1520–2256. `tests/unit/assets-kartenmodell.test.ts` hält ihn deckungsgleich mit der Karte (bei gewollter Kartenänderung `GMA_KARTENMODELL_SCHREIBEN=1`). Die Komposition definiert diese Geometrie nicht mehr selbst.
+- **Zaun am Kirchplatztor:** Zaungrafik exakt auf die Zaunflächen beschnitten (bisher ragte der östliche Abschnitt 8 px in die Toröffnung y 1920–1968). Ecke neu aus h- und v-Teil zusammengesetzt: Anschluss nach Westen und Süden ohne Lücke, kein Überstand nach Osten.
+- **Stellplatzmarkierungen:** Umriss 30 × 52 mit Strich 2 px wie im `RenderModel` (Außenmaß 32 × 54, x 2324–2355); Teile jetzt 32 × 16, lückenlos zusammengesetzt (bisher 16 px breite Teile mit 4 px Unterbrechung).
+- **Fahrzeug-Gegentest:** prüft die konkrete Rahmenabweichung (1 px: `[16,4,37,47] statt [15,4,36,47]`; 3 px: zusätzlich Ankerabweichung) und dass genau dieses Asset als einziges scheitert; eine unveränderte Kopie besteht (Kontrolle gegen unabhängige Fehler).
+- **Regressionstests:** `tests/unit/assets-serie-geometrie.test.ts` (Zaunpixel nur in Zaunflächen, Toröffnung frei, lückenlose Belegung, Eckanschluss; Stellplatzpixel exakt gleich dem Modellumriss; Bildbeitrag in der Referenzkomposition exakt), `tests/unit/assets-kartenmodell.test.ts`. Alle 182 Serienassets erneut geprüft (182/182), Regression bytegleich.
 
 ## 14. GRAFIK-05 – Technische Integration des Vertikalschnitts (13.12.2026)
 **Status:** implementiert auf dem separaten Feature-Branch `claude/grafik-05-integration` (abgeleitet von `claude/grafik-04-2-serienproduktion`, GR-25, keine interne Umschaltung). **Nicht unabhängig geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht** (AP-E07). Einzelheiten, Messwerte und Screenshots: `docs/zahlenheim/grafik-05/README.md`.

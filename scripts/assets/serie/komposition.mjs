@@ -4,7 +4,14 @@
  * c4a714c, Inventar in docs/zahlenheim/grafik-04-2/README.md); die Karte selbst bleibt unverändert. Kacheln liegen
  * weltbündig: Variante = 1 + (kx mod 2) + 2 · (ky mod 2) mit kx = floor(x / 16), ky = floor(y / 16).
  */
+import { readFileSync } from 'node:fs';
 import { Img } from '../lib/image.mjs';
+
+/**
+ * Verbindliche Kartengeometrie (GRAFIK-04.2.1): Auszug des kompilierten RenderModels (Zäune, Stellplatzmarkierungen,
+ * Poller), deckungsgleich gehalten durch tests/unit/assets-kartenmodell.test.ts. Keine doppelte Definition hier.
+ */
+export const KARTENMODELL = JSON.parse(readFileSync(new URL('./kartenmodell.json', import.meta.url), 'utf8'));
 
 export const AUSSCHNITT = { x: 2280, y: 1720, w: 520, h: 360 };
 const R = (x, y, w, h) => ({ x, y, w, h });
@@ -14,7 +21,6 @@ export const INVENTAR = {
   asphalt: [R(2256, 1408, 64, 384), R(2288, 1760, 64, 64), R(2320, 1792, 64, 640)], // Westgasse, befahrbar (GR-29)
   kleinpflaster: [R(2704, 1536, 48, 240), R(2384, 1904, 176, 48), R(1904, 1824, 416, 240)], // Fußgängergassen, Kirchplatz
   marktpflaster: [R(2560, 1776, 320, 320)],
-  parkbuchten: [[2338, 1834], [2338, 1904]],
   gebaeude: [
     ['zh_dach_buergerhaeuser_v1', 2320, 1536], ['zh_dach_baeckerei_v1', 2384, 1760], ['zh_dach_eisdiele_v1', 2384, 1952],
     ['zh_dach_pfarrhaus_v1', 2192, 2064], ['zh_geb_rathaus-west_v1', 2560, 1536], ['zh_geb_rathaus-ost_v1', 2752, 1536],
@@ -25,12 +31,63 @@ export const INVENTAR = {
   brunnen: [2694, 1910],
   laternen: [[2576, 1792], [2576, 2068]],
   baenke: [[2262, 1850]],
-  zaun: { v: [[2312, 1832, 88], [2312, 1968, 96]], h: [[1904, 1824, 408]], ecke: [[2312, 1824]] },
-  poller: [[2380, 1904], [2380, 1944], [2316, 1920], [2316, 1960]],
   lehrkraefte: [['zh_lk_frau-bruchmann_idle-s-0', 2590, 1832], ['zh_lk_herr-winkel_idle-s-0', 2720, 1872]],
   spieler: [2720, 2040],
   fahrzeuge: [['shared_veh_kleinwagen-blau_r08', 2340, 1860], ['shared_veh_kleinwagen-creme_r08', 2340, 1930]],
 };
+
+const schnitt = (a, c) => a.x < c.x + c.w && a.x + a.w > c.x && a.y < c.y + c.h && a.y + a.h > c.y;
+const innen = (x, y, r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+
+/**
+ * Pixel der Zaungrafik in Weltkoordinaten, exakt auf die Zaunflächen des RenderModels beschnitten: Ecken dort, wo sich
+ * waagrechte und senkrechte Zäune überlappen, dazwischen h- bzw. v-Teile (Pfostenraster weltbündig ab Zaunbeginn).
+ * Liefert [[wx, wy, Bild, bx, by], …]; kein Pixel liegt außerhalb einer Zaunfläche.
+ */
+export function zaunPixel(b, zaeune = KARTENMODELL.zaeune) {
+  const h = zaeune.filter((r) => r.w > r.h), v = zaeune.filter((r) => r.w <= r.h);
+  const ecken = [];
+  for (const a of h) for (const c of v) if (schnitt(a, c)) {
+    const x = Math.max(a.x, c.x), y = Math.max(a.y, c.y);
+    ecken.push({ x, y, w: Math.min(a.x + a.w, c.x + c.w) - x, h: Math.min(a.y + a.h, c.y + c.h) - y });
+  }
+  const px = [];
+  const lege = (img, r, ox, oy, sx, sy) => {
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+      if (ecken.some((e) => innen(x, y, e))) continue;
+      const bx = ((x - ox) % sx + sx) % sx, by = ((y - oy) % sy + sy) % sy;
+      if (img.alpha(bx, by)) px.push([x, y, img, bx, by]);
+    }
+  };
+  for (const r of h) lege(b['zh_deko_zaun-h_v1'], r, r.x, r.y, 16, 8);
+  for (const r of v) lege(b['zh_deko_zaun-v_v1'], r, r.x, r.y, 8, 16);
+  const e = b['zh_deko_zaun-ecke_v1'];
+  for (const r of ecken) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+    if (e.alpha(x - r.x, y - r.y)) px.push([x, y, e, x - r.x, y - r.y]);
+  }
+  return px;
+}
+
+/** Außenumriss einer Stellplatzmarkierung (Strich mittig auf der Kante des RenderModel-Rechtecks). */
+export const stellplatzUmriss = (m) => ({ x: m.x - m.strich / 2, y: m.y - m.strich / 2, w: m.w + m.strich, h: m.h + m.strich });
+
+/**
+ * Pixel der Stellplatzmarkierungen in Weltkoordinaten: Anfang, Mitte (wiederholt, zuletzt beschnitten) und Ende lückenlos
+ * über die Außenhöhe des Umrisses. Liefert [[wx, wy, Bild, bx, by], …].
+ */
+export function stellplatzPixel(b, stellplaetze = KARTENMODELL.stellplaetze) {
+  const a = b['zh_tile_parkbucht-anfang_v1'], m = b['zh_tile_parkbucht-mitte_v1'], e = b['zh_tile_parkbucht-ende_v1'];
+  const px = [];
+  for (const s of stellplaetze) {
+    const u = stellplatzUmriss(s);
+    if (u.w !== a.w) throw new Error(`Stellplatz ${u.x},${u.y}: Außenbreite ${u.w} passt nicht zur Markierung (${a.w} px)`);
+    for (let y = 0; y < u.h; y++) {
+      const [img, by] = y < a.h ? [a, y] : y >= u.h - e.h ? [e, y - (u.h - e.h)] : [m, (y - a.h) % m.h];
+      for (let x = 0; x < u.w; x++) if (img.alpha(x, by)) px.push([u.x + x, u.y + y, img, x, by]);
+    }
+  }
+  return px;
+}
 
 export function referenzkomposition(b) {
   const A = AUSSCHNITT, K = new Img(A.w, A.h);
@@ -49,21 +106,23 @@ export function referenzkomposition(b) {
   INVENTAR.asphalt.forEach((r) => fuellen('asphalt', r));
   INVENTAR.kleinpflaster.forEach((r) => fuellen('kleinpflaster', r));
   INVENTAR.marktpflaster.forEach((r) => fuellen('marktpflaster', r));
-  for (const [x, y] of INVENTAR.parkbuchten) {
-    setze(b['zh_tile_parkbucht-anfang_v1'], x, y); setze(b['zh_tile_parkbucht-mitte_v1'], x, y + 16); setze(b['zh_tile_parkbucht-ende_v1'], x, y + 36);
-  }
+  const pixel = (liste) => {
+    for (const [wx, wy, img, bx, by] of liste) {
+      if (!innen(wx, wy, A)) continue;
+      K.d.set(img.d.subarray((by * img.w + bx) * 4, (by * img.w + bx) * 4 + 4), ((wy - A.y) * A.w + (wx - A.x)) * 4);
+    }
+  };
+  pixel(stellplatzPixel(b));
   for (const [id, x, y] of INVENTAR.gebaeude) setze(b[id.replace(/zh_(dach|geb)_/, 'zh_schatten_')], x, y);
   for (const [id, x, y] of INVENTAR.gebaeude) setze(b[id], x, y);
   for (let i = 0; i < INVENTAR.markise.n; i++) setze(b[INVENTAR.markise.id], INVENTAR.markise.x + i * 16, INVENTAR.markise.y);
   for (const [id, cx, cy] of INVENTAR.schilder) setze(b[id], cx - Math.floor(b[id].w / 2), cy - 6);
-  for (const [x, y, len] of INVENTAR.zaun.h) for (let i = 0; i < len; i += 16) setze(b['zh_deko_zaun-h_v1'], x + i, y);
-  for (const [x, y, len] of INVENTAR.zaun.v) for (let i = 0; i < len; i += 16) setze(b['zh_deko_zaun-v_v1'], x, y + i);
-  for (const [x, y] of INVENTAR.zaun.ecke) setze(b['zh_deko_zaun-ecke_v1'], x, y);
+  pixel(zaunPixel(b));
   for (const [x, y] of INVENTAR.baenke) setze(b['zh_deko_bank-h_v1'], x, y);
   for (const [x, y, v] of INVENTAR.marktstaende) setze(b[v === 0 ? 'zh_deko_marktstand-rot_v1' : 'zh_deko_marktstand-gruen_v1'], x, y);
   setze(b.zh_deko_brunnen_b0, ...INVENTAR.brunnen);
   for (const [x, y] of INVENTAR.laternen) setze(b.zh_deko_laterne_v1, x, y);
-  for (const [x, y] of INVENTAR.poller) setze(b.zh_deko_poller_v1, x, y);
+  for (const { x, y } of KARTENMODELL.poller) setze(b.zh_deko_poller_v1, x, y);
   for (const [id, x, y] of INVENTAR.fahrzeuge) setze(b[id], x - 26, y - 26);
   for (const [id, x, y] of INVENTAR.lehrkraefte) setze(b[id], x - 8, y - 12);
   setze(b['shared_fig_spieler_idle-s-0'], INVENTAR.spieler[0] - 8, INVENTAR.spieler[1] - 12);
