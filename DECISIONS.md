@@ -1398,3 +1398,14 @@ Dokument: `ASSET_PRODUCTION.md` (freigegeben; technisch nicht erprobte Werte ble
 - Annahme zu GRAFIK-04.1: „Straßenbelag“ umfasst Altstadt-Fahrbahnpflaster (Westgasse) und Asphalt – Bestätigung durch den Game Director.
 - Für GRAFIK-05: Testzugang auf dem iPad ohne öffentliches Deployment (Empfehlung: lokaler Vite-Server im WLAN), Integrationsweg (Branch oder interne Umschaltung), Test-iPad (TECH-01).
 - ImageMagick in der CI: offen; Asset-Skripte bis dahin nur lokal bzw. im Cloud-Container (vorläufig).
+
+## Bildabgleich und Festlegungen zu GRAFIK-04.1 und GRAFIK-05 (GRAFIK-03.2, 13.12.2026, Game Director)
+| Nr. | Entscheidung (Game Director) | Stand |
+|---|---|---|
+| GR-22 | Der übergebene Styleframe ist die freigegebene Variante C (Hybrid); Ablage im Repository, Abgleich der Palette, Vorlage der endgültigen Palette. | Abgelegt als `docs/zahlenheim/grafik-02/styleframe-c.png` (aus der in der Sitzung eingegangenen WebP-Fassung verlustfrei nach PNG überführt, nicht bytegleich mit dem Original). Palette v2 (45 Farben, 3 Reserve) in `ASSET_PRODUCTION.md` 1.1 mit Messbefunden; **endgültige Freigabe offen** (AP-E01) |
+| GR-23 | GRAFIK-04.1 umfasst Pflaster und Asphalt. | `ASSET_PRODUCTION.md` 5.1 (R-02) |
+| GR-24 | GRAFIK-05 bleibt bis zur Abnahme auf einem separaten Feature-Branch; keine interne Umschaltung. | `ASSET_PRODUCTION.md` 5.3 |
+| GR-25 | Geräteabnahme über einen lokalen Vite-Server auf dem MacBook im selben WLAN. | `ASSET_PRODUCTION.md` 5.3 (Weg über `npm run build` und `npm run preview`, vorläufig) |
+| GR-26 | Das genaue iPad-Modell wird vom Game Director nachgetragen. | TECH-01 offen |
+
+**Offen (nicht eigenmächtig entschieden):** endgültige Palettenfreigabe; Belag der befahrbaren Altstadtgassen (Style Guide 3.2: Pflaster; Styleframe: Asphalt mit Mittellinie); Herkunftsangaben zum Styleframe für das Assetregister; iPad-Modell.

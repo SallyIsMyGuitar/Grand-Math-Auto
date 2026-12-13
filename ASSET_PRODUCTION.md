@@ -1,6 +1,6 @@
 # Asset-Produktion Zahlenheim (GRAFIK-03, GRAFIK-03.1)
 
-**Stand:** 12.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7); **offen:** endgültige Palettenfreigabe nach Abgleich mit Styleframe C (AP-E01), Ablage des Styleframes (Abschnitt 1.0); technisch nicht erprobte Werte bleiben vorläufig · **Nicht implementiert:** keine Produktionsassets, kein Code, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
+**Stand:** 12.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 vom 13.12.2026); Styleframe C abgelegt und abgeglichen, **Palette v2 zur endgültigen Freigabe vorgelegt** (AP-E01); technisch nicht erprobte Werte bleiben vorläufig · **Nicht implementiert:** keine Produktionsassets, kein Code, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
 
 **Ziel:** hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2, visuelles Zielbild ist Styleframe-Variante C (Hybrid, GR-17). Das System soll so einfach wie möglich sein: eine Palette, ein Raster, wenige Dateiformate, ein Werkzeugweg, eine Prüfliste.
 
@@ -20,61 +20,79 @@
 ### 1.0 Visuelle Referenz: Styleframe C
 - Styleframe C (Variante Hybrid, GR-17) ist die **visuelle Referenz** für Stimmung, Farbcharakter, Kontrast und Detailgrad. Er ist **keine maßstabsgetreue Produktionsvorlage**: Maße, Raster, Geometrie und Positionen kommen ausschließlich aus der Karte und aus diesem Dokument.
 - Ablage: `docs/zahlenheim/grafik-02/styleframe-c.png` mit Registereintrag (Herkunft, Werkzeug, Nutzungsrechte nach 4.4).
-- **Stand 12.12.2026:** Die angekündigte Datei lag in der Arbeitssitzung von GRAFIK-03.1 nicht vor (keine Anlage, kein Upload, nicht im Repository). Ablage und Bildabgleich der Palette stehen deshalb **aus** und werden nachgeholt, sobald die Datei bereitgestellt ist.
+- *Historisch (12.12.2026):* Die Datei lag in der Arbeitssitzung von GRAFIK-03.1 nicht vor.
+- **Stand 13.12.2026 (GRAFIK-03.2):** abgelegt als `docs/zahlenheim/grafik-02/styleframe-c.png` (1507 × 1044 px, SHA-256 `efb53797…7476`). Die Datei ging in der Arbeitssitzung als **WebP** ein (342 642 Byte, SHA-256 `c5a51278…3d04`), vermutlich durch die Übertragung umgewandelt, und wurde verlustfrei nach PNG überführt; sie ist daher nicht bytegleich mit dem Original-PNG des Game Directors. Für die Referenz genügt das; das Original kann bei Bedarf ersetzt werden.
+- **Bildbeobachtungen** (für Abschnitt 1 und GRAFIK-04.1):
+  - Licht von oben links, Schlagschatten nach rechts unten; dunkle, fast schwarze Konturen; Dachziegel als Kachelreihen mit hellen Grat- und Firstlinien – bestätigt 1.4 und 1.6.
+  - Walmdächer mit Gauben und Schornsteinen; die Karte gibt für Bäckerei und Eisdiele jedoch **Satteldächer** vor – maßgeblich bleibt die Karte (GR-12), der Styleframe ist keine Produktionsvorlage.
+  - Die Westgasse erscheint im Styleframe als **Asphaltstraße mit Mittellinie**, `STYLE_GUIDE_ZAHLENHEIM.md` 3.2 sieht für Altstadtgassen Pflaster vor (offener Punkt, Abschnitt 7).
+  - Bäume in Pflanzkübeln und Blumenbeete am Straßenrand sind im Ausschnitt laut Karte nicht vorhanden; sie werden nicht ergänzt (keine Kartenänderung).
+  - Der Styleframe ist weich skaliert (kein ganzzahliges Pixelraster) – Bestätigung, dass er nur als Stilreferenz dient.
 
 
-### 1.1 Grundpalette [AP-E01, vorläufig bis zur endgültigen Freigabe]
-44 Farben in neun Rampen, vier Plätze Reserve (Obergrenze 48, GR-05). Rampen laufen von dunkel nach hell.
+### 1.1 Grundpalette v2 [AP-E01: zur endgültigen Freigabe vorgelegt]
+**45 Farben** in neun Rampen (Ziegel jetzt fünfstufig), **drei Plätze Reserve** (X2–X4; Obergrenze 48, GR-05). Rampen laufen von dunkel nach hell. Jede Grafik verwendet **ausschließlich** diese Farben; einzige Ausnahme ist die Schattenebene (1.4).
 
-**Abgleich mit Styleframe C:** Vorgabe des Game Directors sind **kräftigere Ziegelfarben**. Die Ziegelrampe R1–R4 ist deshalb vorab gesättigter und wärmer gesetzt (frühere Werte: `#5E2A22`, `#8A3E2E`, `#B4573C`, `#D4785A`). Der Bildabgleich aller Rampen mit Styleframe C steht aus (1.0). Danach wird die Palette dem Game Director zur endgültigen Freigabe vorgelegt; die Reserve X1–X4 nimmt Farben auf, die der Styleframe zusätzlich verlangt (z. B. eine fünfte Ziegelstufe). Jede Grafik verwendet **ausschließlich** diese Farben; einzige Ausnahme ist die Schattenebene (1.4).
+**Bildabgleich mit Styleframe C (13.12.2026):** Je Bildbereich (Dächer, Asphalt, Markierung, Gehweg, Gassen, Platz, Rasen, Bäume, Wasser, Brunnenrand, Markisen, Fahrzeuge, Blumen, Poller, Fenster) wurden die fünf häufigsten Farben per Median-Cut-Quantisierung (Pillow) ermittelt und mit der Palette v1 verglichen. Wesentliche Befunde:
+- **Ziegel** (Vorgabe „kräftiger“): Der Styleframe zeigt ein kräftiges Rot-Orange mit heller Grat- und Firstlinie; die Rampe ist fünfstufig, R5 ist neu (bisher Reserve X1).
+- **Asphalt** ist deutlich dunkler und leicht bläulich; N3/N4 sind abgesenkt.
+- **Pflaster und Gehweg** sind rosa-graubraun statt gelblich-sandfarben; die Rampe S1–S4 ist neu gesetzt.
+- **Grün** ist kräftiger und gelbgrüner; **Wasser** türkisblauer.
+- **Cremeweiß** statt neutralem Weiß für Markierungen und Markisenstreifen (N7, N8).
+- **Akzentblau** (Markise, Auto) ersetzt Türkis (A4); Gelb (A1) und Rot (A2) an die Markisen angepasst.
+- Konturen im Styleframe nahezu schwarz → N0 dunkler.
+- Nicht messbar bzw. im Styleframe nicht vorhanden: Hauttöne, Schiefer/Blech, Signalgrün, Rosa – unverändert übernommen.
 
-| ID | HEX | Rolle |
-|---|---|---|
-| N0 | `#1C1A22` | Kontur Figuren und Fahrzeuge, tiefster Schatten, Schattenfarbe (1.4) |
-| N1 | `#2E2C36` | Schattenkern, dunkle Fenster, Reifen |
-| N2 | `#4A4852` | dunkle Flächen, Fugen dunkel |
-| N3 | `#6B6A70` | Asphalt dunkel, Pflasterfugen |
-| N4 | `#85848A` | Asphalt |
-| N5 | `#A3A2A3` | Bordstein, Beton dunkel |
-| N6 | `#C4C1BA` | Gehwegplatten, Blechdach hell |
-| N7 | `#E4E0D6` | Fahrbahnmarkierung, helle Kanten |
-| N8 | `#FBF8F0` | Glanzlicht, Spitzlicht |
-| S1 | `#8C7A62` | Sandstein dunkel, Pflasterfuge Altstadt |
-| S2 | `#B09C7E` | Sandstein, Pflaster Schatten |
-| S3 | `#CDBB98` | Pflaster Altstadt |
-| S4 | `#E6D7B4` | Pflaster hell, Plätze |
-| R1 | `#6A2418` | Ziegel Kontur, Firstschatten (kräftiger, vorläufig) |
-| R2 | `#9C3A22` | Ziegel Schattenseite (kräftiger, vorläufig) |
-| R3 | `#C4522E` | Ziegel (kräftiger, vorläufig) |
-| R4 | `#E27A4E` | Ziegel Lichtseite, Firstkante (kräftiger, vorläufig) |
-| B1 | `#3A4250` | Schiefer dunkel, Blech Kontur |
-| B2 | `#556070` | Schiefer, Blech |
-| B3 | `#75828F` | Schiefer hell, Blech Licht |
-| G1 | `#24402E` | Laub Schatten, Wald |
-| G2 | `#3B6A3C` | Laub, Hecke |
-| G3 | `#5E9148` | Rasen, Laub Licht |
-| G4 | `#8DBA5E` | Rasen hell |
-| G5 | `#C2DC8A` | Laub Spitzlicht, Wiese hell |
-| W1 | `#1F4E79` | Wasser tief |
-| W2 | `#3A7FB8` | Wasser |
-| W3 | `#6FB3E0` | Wasser hell, Becken |
-| W4 | `#BFE6F7` | Glitzern, Glas |
-| E1 | `#4E3524` | Holz dunkel, Erde dunkel |
-| E2 | `#7A5434` | Holz, Erde |
-| E3 | `#A87C4E` | Holz hell, Kies |
-| E4 | `#D4AE6E` | Ocker, Feld, Stroh |
-| H1 | `#5C3A26` | Hautton 1 |
-| H2 | `#8D5A3B` | Hautton 2 |
-| H3 | `#C68B62` | Hautton 3 |
-| H4 | `#EBC09B` | Hautton 4 |
-| A1 | `#F2C14E` | Akzent Gold: „Interaktion möglich“, Ampel gelb |
-| A2 | `#D9433B` | Akzent Signalrot: Ampel rot, Markisen, Rückleuchten |
-| A3 | `#3FBF6F` | Akzent Signalgrün: Ampel grün, Sportlinien |
-| A4 | `#2EC4C4` | Akzent Türkis: UI-Fokus, Hinweis |
-| A5 | `#8E5CC4` | Akzent Violett: Kleidung, Entdeckungen |
-| A6 | `#F08A3C` | Akzent Orange: Gewerbe, Warnmarkierung |
-| A7 | `#E77FA6` | Akzent Rosa: Eisdiele, Blumen |
-| X1–X4 | – | Reserve für den Abgleich mit Styleframe C (AP-E01) |
+Die Messwerte stammen aus einer verlustbehaftet übertragenen Fassung (siehe 1.0); die Palette ist eine **stilisierte Reduktion**, keine Farbkopie. Vorschau aller Farben: `docs/zahlenheim/grafik-02/palette-v2-vorschau.png`. Gegenprobe: `docs/zahlenheim/grafik-02/palette-v2-abgleich.png` zeigt links den Styleframe, rechts denselben Styleframe ohne Dithering auf die Palette v2 reduziert; Farbcharakter, Ziegel, Asphalt, Pflaster, Grün, Wasser und Markisen bleiben erhalten.
+
+| ID | HEX v2 | v1 | Befund im Styleframe C | Rolle |
+|---|---|---|---|---|
+| N0 | `#16141B` | `#1C1A22` | Konturen im Styleframe nahezu schwarz (#100908, #070609) | Kontur Figuren, Fahrzeuge, Dächer; tiefster Schatten; Schattenfarbe (1.4) |
+| N1 | `#2E2C36` | `#2E2C36` | bestätigt (Fenster, Wasserschatten #2D3F4E) | Schattenkern, dunkle Fenster, Reifen |
+| N2 | `#46454C` | `#4A4852` | leicht angepasst (#454348) | dunkle Flächen, Fugen dunkel, Asphaltschatten |
+| N3 | `#4E4E58` | `#6B6A70` | Asphalt im Styleframe deutlich dunkler und kühler (#494953–#575761) | Asphalt dunkel, Asphaltfugen |
+| N4 | `#5E5E68` | `#85848A` | Asphalt #5E5E68–#64646E | Asphalt |
+| N5 | `#A69E99` | `#A3A2A3` | Poller und Beton warmgrau (#A79E99) | Bordstein, Poller, Beton |
+| N6 | `#C9C1BA` | `#C4C1BA` | Pollerlicht #C5BEB8 | Beton hell, Blechdach hell |
+| N7 | `#F0E1C7` | `#E4E0D6` | Markierung und Markisenstreifen cremeweiß (#EFE0C6, #F9EBC8) | Fahrbahnmarkierung, Markisenweiß, helle Kanten |
+| N8 | `#FBF3DE` | `#FBF8F0` | wärmer (#F7EAD3, #F5E3C4) | Glanzlicht, Spitzlicht |
+| S1 | `#6E6461` | `#8C7A62` | Pflaster im Styleframe rosa-graubraun statt gelblich (Fugen #6D6360, #87756D) | Pflasterfuge, Stein dunkel |
+| S2 | `#8F7D75` | `#B09C7E` | #8E8077, #937E73 | Pflaster Schatten, Brunnenrand dunkel |
+| S3 | `#AE9888` | `#CDBB98` | #A59183, #AC998C, #A69187 | Pflaster (Gassen, Kleinpflaster) |
+| S4 | `#C8AF9C` | `#E6D7B4` | #C0A796, #CAB19D, #BBA394 | Pflaster hell (Marktplatz, Gehweg), Brunnenrand |
+| R1 | `#5A221B` | `#6A2418` (vorl.) | #5F231B, #51211C | Ziegel Kontur, Fugen, Firstschatten |
+| R2 | `#9A3324` | `#9C3A22` (vorl.) | #A53623, #872D1F | Ziegel Schattenseite |
+| R3 | `#BE4329` | `#C4522E` (vorl.) | #B7452C, #BC3F27, #C74A2E | Ziegel |
+| R4 | `#EA6634` | `#E27A4E` (vorl.) | kräftiges Orange #EC6634 | Ziegel Lichtseite |
+| R5 | `#EE8A55` | neu (Reserve X1) | Grat- und Firstlichter #E48354, #E77948 | Ziegel First- und Gratkante, Spitzlicht |
+| B1 | `#3A4250` | `#3A4250` | im Styleframe nicht vorhanden, unverändert | Schiefer dunkel, Blech Kontur |
+| B2 | `#556070` | `#556070` | unverändert | Schiefer, Blech |
+| B3 | `#75828F` | `#75828F` | unverändert | Schiefer hell, Blech Licht |
+| G1 | `#16301F` | `#24402E` | Laub dunkler und kräftiger (#14291D) | Laub Schatten, Wald |
+| G2 | `#2A5A28` | `#3B6A3C` | #245225 | Laub, Hecke |
+| G3 | `#4F8A2A` | `#5E9148` | #52852A, Markise grün #519D32 | Laub Licht, Rasen, grüne Markise |
+| G4 | `#78A030` | `#8DBA5E` | Rasen gelbgrün (#65901F, #739C20, #87A53F) | Rasen hell |
+| G5 | `#BCCB3A` | `#C2DC8A` | Spitzlicht #BECC1D | Laub Spitzlicht |
+| W1 | `#1D4F78` | `#1F4E79` | bestätigt | Wasser tief |
+| W2 | `#1F7AA8` | `#3A7FB8` | #1E76A4, #207FAA | Wasser |
+| W3 | `#3BBFD6` | `#6FB3E0` | türkisblau #3AC0D6, Autoglas #78C6D3 | Wasser hell, Glas |
+| W4 | `#C9EDF0` | `#BFE6F7` | Glitzern, Fensterlicht #D5E6DD | Glitzern, Glanz auf Glas |
+| E1 | `#4E3524` | `#4E3524` | Holz dunkel #5A231C/#100908 (Konturen über N0) | Holz dunkel, Erde dunkel |
+| E2 | `#7A5434` | `#7A5434` | bestätigt (Blumenbeet #73502A) | Holz, Erde |
+| E3 | `#A87C4E` | `#A87C4E` | unverändert | Holz hell, Kies |
+| E4 | `#D4AE6E` | `#D4AE6E` | unverändert | Ocker, Feld, Stroh |
+| H1 | `#5C3A26` | `#5C3A26` | im Styleframe nicht eindeutig messbar (Figuren zu klein); unverändert | Hautton 1 |
+| H2 | `#8D5A3B` | `#8D5A3B` | unverändert | Hautton 2 |
+| H3 | `#C68B62` | `#C68B62` | unverändert | Hautton 3 |
+| H4 | `#EBC09B` | `#EBC09B` | unverändert | Hautton 4 |
+| A1 | `#F8B425` | `#F2C14E` | gelbe Markise kräftiger (#FAAE19) | Akzent Gold: „Interaktion möglich“, Ampel gelb, gelbe Markise |
+| A2 | `#DC3132` | `#D9433B` | rote Markise #DC3132, Blumen #B1332A | Akzent Signalrot: Ampel rot, Markisen, Rückleuchten, Blumen |
+| A3 | `#3FBF6F` | `#3FBF6F` | im Styleframe nicht vorhanden (grüne Markise über G3); unverändert | Akzent Signalgrün: Ampel grün, Sportlinien |
+| A4 | `#3A70C2` | `#2EC4C4` | Akzentblau statt Türkis: Markise und Auto #3875C5, #3A67B1; Türkis entfällt (W3 ähnlich) | Akzent Blau: Fahrzeuge, Markisen, UI-Fokus |
+| A5 | `#8E5CC4` | `#8E5CC4` | Kleidung violett im Styleframe vorhanden; bestätigt | Akzent Violett: Kleidung, Entdeckungen |
+| A6 | `#F2902A` | `#F08A3C` | vom Ziegel R4 abgesetzt | Akzent Orange: Gewerbe, Warnmarkierung |
+| A7 | `#E77FA6` | `#E77FA6` | im Styleframe nicht vorhanden; unverändert | Akzent Rosa: Eisdiele, Blumen |
+| X2–X4 | – | – | – | Reserve |
 
 - Die Palette liegt bei Freigabe als Datei vor: `art/palette/zahlenheim.gpl` (GIMP-/Aseprite-Format) und `art/palette/zahlenheim.png` (1 Pixel je Farbe).
 - **Kontrast:** UI-Text auf Flächen nach WCAG AA; Akzente A1–A7 sind gegen N1 und S3 deutlich unterscheidbar; Farbe nie einziges Signal.
@@ -85,7 +103,7 @@ Viertel unterscheiden sich durch die **Zuordnung der Rampen**, nicht durch zusä
 
 | Viertel | Boden | Dächer | Grün | Akzent (sparsam) |
 |---|---|---|---|---|
-| Altstadt und Marktplatz | S1–S4 | R1–R4 (Hauptmenge), B1–B3 (einzelne Häuser) | G2–G4 | A2, A7 (Markisen) |
+| Altstadt und Marktplatz | S1–S4 | R1–R5 (Hauptmenge), B1–B3 (einzelne Häuser) | G2–G4 | A2, A7 (Markisen) |
 | Schul- und Wohnviertel | N5–N7, Gärten G3–G5 | B1–B3 und R2–R4 gemischt | G2–G5 | A4 |
 | Gewerbegebiet | N2–N6 | B1–B3, N5–N6 (Blech) | G2–G3 | A6 |
 | Freizeit- und Sportbereich | G2–G5, W2–W4 | R2–R4, B2–B3 | G2–G5 | A3 |
@@ -419,7 +437,7 @@ Zweck: Stil, Palette und Werkzeugweg an wenigen, repräsentativen Assets nachwei
 | ID | Referenzasset | Maß / Rahmen | Umfang | Bezug zur Assetliste |
 |---|---|---|---|---|
 | R-01 | Ziegeldach mit First und Schatten: Satteldach-Kachelsatz (First v) und daraus zusammengesetztes Dach der Bäckerei mit Schornstein und Gebäudeschatten | Kacheln 16 × 16; Dach 176 × 144 + Schatten 4 px | 1 Farbvariante | D-01, D-03, D-07 |
-| R-02 | Straßenbelag: Altstadt-Fahrbahnpflaster (Westgasse) **und** Asphalt (Annahme: „Straßenbelag“ umfasst beide; bitte bestätigen) | 16 × 16 | je 1 Kachel | K-01, Asphalt für 04.2 |
+| R-02 | Straßenbelag: Pflaster **und** Asphalt (vom Game Director bestätigt, 13.12.2026) | 16 × 16 | je 1 Kachel | K-01, Asphalt für 04.2 |
 | R-03 | Gehweg mit Bordsteinkante | 16 × 16 | 1 Fläche + 1 Kante | K-02, K-05 |
 | R-04 | Marktplatzpflaster | 16 × 16 | 1 Kachel | K-03 |
 | R-05 | Kleinwagen | 52 × 52 | 1 Richtung (`r00`, Osten), 1 Farbe | V-01 |
@@ -492,10 +510,11 @@ Erst nach gestalterischer Freigabe von GRAFIK-04.1. Umfasst alle übrigen Assets
 ### 5.3 GRAFIK-05 – Technische Integration und Erprobungen im Spiel
 Ausschließlich Technik, keine Gestaltung: `pixelArt`-Darstellung, Einbacken der Kacheln in die bestehenden Chunk-Texturen (AP-E05), Sprites und Animationen für Figuren, Lehrkräfte, Fahrzeuge und Brunnen, Porträt im Charakterdialog (AP-E08), Pixelschrift und UI-Rahmen, Messungen. Erprobungen: T-1 (E1/E2 auf einem **physischen Schüler-iPad**, Entscheidung erst nach Messung, AP-E06), T-V32, T-L4/8, Speicher und Ladezeit (3.6). **Kein öffentliches Deployment** (AP-E07).
 
-Offene Punkte für den Auftrag GRAFIK-05 (nicht entschieden):
-- **Testzugang ohne öffentliches Deployment:** Der iPad-Test braucht eine erreichbare Testfassung. Empfehlung: lokaler Vite-Server auf dem MacBook im selben WLAN; Alternative: ausschließlich im E2E-Build wählbare Darstellung.
-- **Integrationsweg:** Branch ohne Merge bis zur Gesamtfreigabe oder Merge mit interner Umschaltung; da der Pages-Workflow manuell ausgelöst wird, würde ein Merge nicht sofort veröffentlichen, aber jede spätere Veröffentlichung einschließen.
-- Bezeichnung des Test-iPads (TECH-01).
+Festlegungen für GRAFIK-05 (Game Director, 13.12.2026):
+- **Integrationsweg:** GRAFIK-05 bleibt bis zur Abnahme auf einem **separaten Feature-Branch**; kein Merge in `main` vor der Abnahme.
+- **Keine interne Umschaltung** (kein Schalter zwischen alter und neuer Darstellung im Code).
+- **Geräteabnahme** über einen **lokalen Vite-Server auf dem MacBook** im selben WLAN wie das iPad; kein öffentliches Deployment. Vorgesehener Weg (vorläufig, im Auftrag GRAFIK-05 zu bestätigen): Produktions-Build und Vorschau mit den vorhandenen Skripten (`npm run build`, dann `npm run preview`, das bereits mit `--host` startet); das iPad öffnet die im Terminal angezeigte Netzwerkadresse. Für Entwicklungsstände ist auch `npm run dev -- --host` möglich, misst aber nicht den Produktions-Build.
+- **iPad-Modell:** wird vom Game Director nachgetragen (TECH-01); bis dahin ist die Messung T-1 nicht abschließbar.
 
 **Abnahmekriterien GRAFIK-05:**
 1. Der Ausschnitt wirkt im Spiel stimmig mit Styleframe C (GR-17); Abnahme durch den Game Director anhand von Bildschirmfotos und auf dem physischen iPad.
@@ -534,8 +553,10 @@ Offene Punkte für den Auftrag GRAFIK-05 (nicht entschieden):
 
 **Weitere Festlegungen (12.12.2026):** Styleframe C ist visuelle Referenz, keine maßstabsgetreue Produktionsvorlage; GRAFIK-04 ist in 04.1 (Referenzassets) und 04.2 (vollständiges Grundpaket, erst nach Freigabe von 04.1) geteilt; GRAFIK-05 übernimmt ausschließlich technische Integration und Erprobungen; der Game Director übernimmt keine manuelle Pixelarbeit.
 
+**Ergänzende Entscheidungen (GRAFIK-03.2, 13.12.2026):** Styleframe C abgelegt und Palette abgeglichen (1.0, 1.1); GRAFIK-04.1 umfasst Pflaster und Asphalt; GRAFIK-05 auf separatem Feature-Branch bis zur Abnahme, keine interne Umschaltung; Geräteabnahme über lokalen Vite-Server auf dem MacBook im selben WLAN; iPad-Modell wird nachgetragen.
+
 **Noch offen:**
-- Bereitstellung von Styleframe C (Datei lag nicht vor) und darauf folgende endgültige Palettenfreigabe
-- Bestätigung der Annahme zu R-02 (Straßenbelag = Altstadtpflaster und Asphalt)
-- Testzugang und Integrationsweg für GRAFIK-05
-- Test-iPad (TECH-01)
+- **Endgültige Freigabe der Palette v2** (1.1) durch den Game Director (AP-E01).
+- **Belag der Westgasse bzw. der befahrbaren Altstadtgassen:** `STYLE_GUIDE_ZAHLENHEIM.md` 3.2 sieht Pflaster vor, der Styleframe zeigt Asphalt mit Mittellinie. Beide Beläge entstehen in GRAFIK-04.1; welcher in der Altstadt gilt, entscheidet der Game Director (spätestens vor GRAFIK-04.2).
+- Herkunftsangaben zum Styleframe für das Assetregister (Werkzeug, Datum, Prompt, Nutzungsrechte nach AP-E03); das Register selbst entsteht mit GRAFIK-04.1.
+- iPad-Modell (TECH-01).

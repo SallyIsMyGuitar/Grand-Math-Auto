@@ -137,7 +137,7 @@ Keine Umsetzung in GRAFIK-01; Grundlage für einen späteren Auftrag.
 - Vektorgrafik nicht als Endstil (GR-14).
 
 ## 9. GRAFIK-02 – Styleframes
-> **Stand 12.12.2026 (GR-17):** Der Game Director hat **Variante C (Hybrid)** als visuelles Zielbild freigegeben. Styleframe C ist die visuelle Referenz, keine maßstabsgetreue Produktionsvorlage (GR-18); Ablage unter `docs/zahlenheim/grafik-02/` – die Datei lag bei GRAFIK-03.1 nicht vor, Ablage und Palettenabgleich stehen aus (`ASSET_PRODUCTION.md` 1.0). Der folgende Text beschreibt die Vorbereitung (historisch).
+> **Stand 12.12.2026 (GR-17):** Der Game Director hat **Variante C (Hybrid)** als visuelles Zielbild freigegeben. Styleframe C ist die visuelle Referenz, keine maßstabsgetreue Produktionsvorlage (GR-18); Ablage unter `docs/zahlenheim/grafik-02/` – seit 13.12.2026 abgelegt (`styleframe-c.png`), Palette abgeglichen (`ASSET_PRODUCTION.md` 1.0, 1.1). Offener Punkt: Der Styleframe zeigt die befahrbare Altstadtgasse in Asphalt, Abschnitt 3.2 sieht Pflaster vor (Entscheidung Game Director). Der folgende Text beschreibt die Vorbereitung (historisch).
 **Ziel:** Drei Styleframes **desselben** Kartenausschnitts als Entscheidungsgrundlage für den endgültigen Stil und die Palette (GR-05). Keine Implementierung, keine Änderung am Code. Beginn nur nach gesondertem Auftrag des Game Directors.
 
 ### 9.1 Gemeinsamer Kartenausschnitt

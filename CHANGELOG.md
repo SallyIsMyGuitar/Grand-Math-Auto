@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-03.2 Bildabgleich Styleframe C (13.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation und Referenzbilder, keine Produktionsassets, kein Code, kein Merge, kein Deployment.
+- **Neu:** `docs/zahlenheim/grafik-02/styleframe-c.png` (Referenz Variante C), `palette-v2-vorschau.png`, `palette-v2-abgleich.png`.
+- `ASSET_PRODUCTION.md`: Palette v2 (45 Farben, Ziegel fünfstufig, dunklerer Asphalt, rosa-graubraunes Pflaster, kräftigeres Grün, Akzentblau) mit Messbefunden, Bildbeobachtungen, Festlegungen zu GRAFIK-04.1 und GRAFIK-05.
+- `DECISIONS.md` GR-22 bis GR-26; `TASKS.md`, `AGENTS.md`, `STYLE_GUIDE_ZAHLENHEIM.md` angepasst.
+
 ## Unveröffentlicht – GRAFIK-03.1 Freigabe der Asset-Produktionsregeln (12.12.2026, 0.9.0-prototype unverändert)
 Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Assets, kein Code, kein Merge, kein Deployment.
 - `ASSET_PRODUCTION.md` freigegeben: AP-E01 bis AP-E10 eingearbeitet, Workflow auf Agenten, Skripte und ChatGPT-Bildgenerierung umgestellt (Registerspalten für Nutzungsrechte), Ziegelrampe vorläufig kräftiger, GRAFIK-04 in 04.1/04.2 geteilt, GRAFIK-05 beschrieben.
