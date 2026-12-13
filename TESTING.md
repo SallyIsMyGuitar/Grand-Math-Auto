@@ -1072,3 +1072,6 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 
 ## GRAFIK-04.2 – Serienproduktion (13.12.2026, Branch claude/grafik-04-2-serienproduktion)
 - `tests/unit/assets-serie.test.ts` (6 Tests, gleiche ImageMagick- und Pflichtregel wie die Asset-Pipeline): Serienregression (zwei Läufe bytegleich), `pruefen.mjs --manifest serie` 182/182, Gegenproben zusätzliche Datei im Bestand und um 1 px verschobenes Fahrzeug, Repository unverändert.
+
+## GRAFIK-04.1.11 – Rücksicherung mit Eigentümerschaft (13.12.2026)
+- `tests/unit/assets-pipeline.test.ts`: 60 Asset-Tests (in der CI zusätzlich der Pflichttest). Neu: Review-Gegenprobe 1 (konkurrierender Schreiber legt Zieldatei an), Review-Gegenprobe 2 (übernommene Datei fremd überschrieben), fremde Änderung vor dem Ersetzen, Verzeichnisfehler nicht verschluckt. Mutationsnachweis: alle vier scheitern gegen `uebernahme.mjs` aus GRAFIK-04.1.9.

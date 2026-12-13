@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.11 Rücksicherung mit Eigentümerschaft (13.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs`: Rollback fasst nur nachweislich eigene Dateien an; neue Zieldateien exklusiv per `link()`, vorhandene nur bei unverändertem Zustand ersetzt; konkurrierende Schreiber erkannt.
+- Fehler beim Entfernen angelegter Verzeichnisse werden gemeldet (unvollständige Wiederherstellung, Sicherung erhalten, Pfad ausgegeben).
+- 60 Asset-Tests (vier neue Gegenproben). Ist-Stand im Styleguide korrigiert. Keine Pixeländerung.
+
 ## Unveröffentlicht – GRAFIK-04.2 Serienproduktion Grundpaket (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - 182 neue Einzelbilder unter `art/serie/` (Boden, Dächer, Rathaus, Ausstattung, Figuren mit Animationen, 32 Fahrzeugrichtungen in zwei Farben, Frau Bruchmann, UI), Pixelschrift Press Start 2P (OFL) unter `art/schrift/`.
 - Serienpipeline `scripts/assets/serie/` (Erzeugung, Regression), `pruefen.mjs --manifest serie`; Kontaktbögen, Animationsvorschauen und Referenzkomposition unter `docs/zahlenheim/grafik-04-2/`.
