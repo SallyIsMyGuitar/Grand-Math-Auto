@@ -68,6 +68,11 @@ export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement, selection
       detachKeyboard();
       scene.beenden(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame); kein nachgeholtes create
       game.destroy(true);
+      // GRAFIK-06.1: Phaser führt die angeforderte Zerstörung erst im nächsten Bild aus (Game.step → runDestroy). Schläft die
+      // Bildschleife (Weltenauswahl), kommt dieses Bild nie: der Canvas bliebe stehen. wake() führt sofort genau ein Bild aus,
+      // und Game.step beginnt mit der ausstehenden Zerstörung (keine Szenenaktualisierung, kein Rendern) – Canvas, Renderer und
+      // Bildschleife sind danach synchron entfernt.
+      if (game.isRunning && !game.loop.running) game.loop.wake();
     },
   };
 }

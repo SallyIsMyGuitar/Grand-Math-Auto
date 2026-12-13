@@ -8,6 +8,54 @@ const zustand = (page: Page): Promise<Zustand> => page.evaluate(() => (window as
 /** Wartet echte Zeit (keine Spielzeit): während der Weltenauswahl darf die Simulation nicht laufen. */
 const echtzeit = (page: Page, ms: number): Promise<void> => page.waitForTimeout(ms);
 
+/** Fokus liegt in der Weltenauswahl (nicht auf BODY, nicht in Spiel oder HUD). */
+const fokusInAuswahl = (page: Page): Promise<string | null> =>
+  page.evaluate(() => {
+    const a = document.activeElement;
+    return a && a !== document.body && a.closest('[data-testid="weltenauswahl"]') ? (a.getAttribute('data-testid') ?? a.tagName) : null;
+  });
+
+/** Protokolliert jeden Fokuswechsel außerhalb der Auswahl, solange sie sichtbar ist (auch kurzzeitige Austritte). */
+const fokusProtokoll = async (page: Page): Promise<void> => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __fokusAussen: string[] };
+    w.__fokusAussen = [];
+    const sichtbar = () => !(document.getElementById('start')?.hidden ?? true);
+    document.addEventListener('focusin', (e) => {
+      const t = e.target as Element;
+      if (sichtbar() && !t.closest?.('[data-testid="weltenauswahl"]')) w.__fokusAussen.push(t.getAttribute?.('data-testid') ?? t.tagName);
+    }, true);
+    document.addEventListener('focusout', (e) => {
+      if (sichtbar() && (e as FocusEvent).relatedTarget === null) {
+        // Fokusverlust auf das Dokument: erst nach der Ereignisrunde prüfen (Wiederherstellung durch die Fokusfalle)
+        setTimeout(() => {
+          if (sichtbar() && document.activeElement === document.body) w.__fokusAussen.push('BODY');
+        }, 0);
+      }
+    }, true);
+  });
+};
+const fokusAussen = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as { __fokusAussen: string[] }).__fokusAussen);
+
+/** Prüft jedes einzelne Tab und Shift+Tab: der Fokus bleibt nach jedem Tastendruck in der Auswahl. */
+async function pruefeFokusfalle(page: Page): Promise<void> {
+  await expect(page.getByTestId('welt-1')).toBeFocused();
+  for (const taste of ['Tab', 'Shift+Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(taste);
+    // Nur Welt 1 ist bedienbar (Platzhalter deaktiviert): der Fokus bleibt dort.
+    expect(await fokusInAuswahl(page), taste).toBe('welt-1');
+  }
+  // Spielwelt und HUD sind gesperrt: auch ein gezielter Fokusversuch landet nicht außerhalb.
+  const gesperrt = await page.evaluate(() => {
+    const ziel = document.querySelector<HTMLElement>('#hud button, #game canvas');
+    ziel?.focus();
+    return { game: (document.getElementById('game') as HTMLElement).inert, hud: (document.getElementById('hud') as HTMLElement).inert };
+  });
+  expect(gesperrt).toEqual({ game: true, hud: true });
+  expect(await fokusInAuswahl(page)).toBe('welt-1');
+  expect(await fokusAussen(page)).toEqual([]);
+}
+
 async function zurWeltenauswahl(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('menu')).toBeVisible();
@@ -73,9 +121,6 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
   test('Tastatur: Fokus auf Welt 1, Enter startet; sichtbarer Fokusrahmen', async ({ page }) => {
     await page.goto('/');
     const k = page.getByTestId('welt-1');
-    await expect(k).toBeFocused();
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Shift+Tab');
     await expect(k).toBeFocused();
     const rahmen = await k.evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(rahmen).not.toBe('none');
@@ -145,6 +190,117 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     await keys.up('KeyD');
     const b = await snap(page);
     expect(b.player.x).toBeGreaterThan(a.player.x);
+    expect(errors).toEqual([]);
+  });
+  test('Fokusfalle beim Spielstart: einzelnes Tab und einzelnes Shift+Tab verlassen die Auswahl nie (GRAFIK-06.1)', async ({ page }) => {
+    await fokusProtokoll(page);
+    await page.goto('/');
+    await expect(page.getByTestId('weltenauswahl')).toBeVisible();
+    await pruefeFokusfalle(page);
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('weltenauswahl')).toBeHidden();
+    await page.waitForFunction(() => (window as any).__gma?.isRunning() && (window as any).__gma.snapshot().simSteps > 0);
+    expect(await page.evaluate(() => [document.getElementById('game')!.inert, document.getElementById('hud')!.inert])).toEqual([false, false]);
+  });
+
+  test('Fokusfalle bei der Rückkehr; tastaturgesteuertes Fortsetzen stellt den Fokus wie „Weiterspielen“ her (GRAFIK-06.1)', async ({ page, keys }) => {
+    await fokusProtokoll(page);
+    const errors = await openGame(page, '', null);
+    // Menü per Tastatur über „Menü“ öffnen: der Fokus vor der Pause liegt auf „Menü“
+    await page.getByTestId('menu-button').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('menu')).toBeVisible();
+    await expect(page.getByTestId('menu-resume')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('menu-worlds')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('weltenauswahl')).toBeVisible();
+    await pruefeFokusfalle(page);
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('weltenauswahl')).toBeHidden();
+    await expect(page.getByTestId('menu-button')).toBeFocused();
+    expect((await snap(page)).paused).toBe(false);
+
+    // Menü per Escape (kein Fokus vor der Pause): nach dem Fortsetzen liegt der Fokus definiert auf dem Dokument,
+    // die Tastatur steuert das Spiel.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('menu-resume')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('weltenauswahl')).toBeVisible();
+    await expect(page.getByTestId('welt-1')).toBeFocused();
+    await page.keyboard.press(' ');
+    await expect(page.getByTestId('weltenauswahl')).toBeHidden();
+    await page.waitForFunction(() => (window as any).__gma.snapshot().paused === false);
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    const a = await snap(page);
+    await keys.down('KeyD');
+    await page.waitForFunction((s0) => (window as any).__gma.snapshot().simSteps > s0 + 20, a.simSteps);
+    await keys.up('KeyD');
+    expect((await snap(page)).player.x).toBeGreaterThan(a.player.x);
+    expect(await fokusAussen(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('Beenden in der Weltenauswahl: Canvas sofort entfernt, Neustart mit genau einem Canvas, auch schnell wiederholt (GRAFIK-06.1)', async ({ page }) => {
+    // Listener auf window zählen (vor dem Seitenstart installiert).
+    await page.addInitScript(() => {
+      const TYPES = ['keydown', 'keyup', 'blur', 'resize'];
+      const reg = new Map<string, Set<unknown>>();
+      const add = EventTarget.prototype.addEventListener;
+      const rem = EventTarget.prototype.removeEventListener;
+      EventTarget.prototype.addEventListener = function (this: EventTarget, type: string, fn: never, o?: never) {
+        if (this === window && TYPES.includes(type) && fn) reg.set(type, (reg.get(type) ?? new Set()).add(fn));
+        return add.call(this, type, fn, o);
+      };
+      EventTarget.prototype.removeEventListener = function (this: EventTarget, type: string, fn: never, o?: never) {
+        if (this === window && fn) reg.get(type)?.delete(fn);
+        return rem.call(this, type, fn, o);
+      };
+      (window as any).__fensterListener = () => Object.fromEntries([...reg].map(([k, v]) => [k, v.size]).filter(([, n]) => n !== 0));
+    });
+    const fenster = (): Promise<Record<string, number>> => page.evaluate(() => (window as any).__fensterListener());
+    const laeuft = () => page.waitForFunction(() => (window as any).__gma?.isRunning() && (window as any).__gma.snapshot().simSteps > 0);
+    const errors = await openGame(page, '', null);
+    const erste = await fenster();
+    expect(Object.keys(erste).length).toBeGreaterThan(0);
+
+    await zurWeltenauswahl(page);
+    expect((await zustand(page)).schlaeft).toBe(true);
+    // Beenden der schlafenden Instanz: im selben Aufruf (ohne weiteres Bild) sind Canvas und Phaser-Listener entfernt.
+    const sofort = await page.evaluate(() => {
+      (window as any).__gma.destroy();
+      return { canvas: document.querySelectorAll('#game canvas').length, hud: document.querySelectorAll('#hud > *').length, fenster: (window as any).__fensterListener() };
+    });
+    expect(sofort).toEqual({ canvas: 0, hud: 0, fenster: {} });
+    await echtzeit(page, 500);
+    await expect(page.locator('#game canvas')).toHaveCount(0);
+    expect(await fenster()).toEqual({});
+    await expect(page.getByTestId('weltenauswahl')).toBeVisible();
+
+    // Neustart über Welt 1: genau ein Canvas, eine Szene, Listener wie beim ersten Start
+    await waehleWelt1(page);
+    await laeuft();
+    await expect(page.locator('#game canvas')).toHaveCount(1);
+    expect(await zustand(page)).toMatchObject({ canvasAnzahl: 1, szenen: 1, laeuft: true });
+    expect(await fenster()).toEqual(erste);
+
+    // Schnelle Wiederholung: Auswahl, Beenden und sofortiger Neustart ohne Wartezeit dazwischen
+    for (let i = 0; i < 3; i++) {
+      await zurWeltenauswahl(page);
+      await page.evaluate(() => (window as any).__gma.destroy());
+      await page.getByTestId('welt-1').click();
+      await laeuft();
+      expect(await zustand(page)).toMatchObject({ canvasAnzahl: 1, szenen: 1, laeuft: true, sichtbar: false });
+      expect(await fenster()).toEqual(erste);
+    }
+    // Eingaben wirken genau einmal (keine verwaisten Instanzen)
+    const vor = (await snap(page)).pauseChanges;
+    await page.keyboard.press('Escape');
+    expect((await snap(page)).pauseChanges - vor).toBe(1);
+    await page.keyboard.press('Escape');
+    expect((await snap(page)).pauseChanges - vor).toBe(2);
     expect(errors).toEqual([]);
   });
 });

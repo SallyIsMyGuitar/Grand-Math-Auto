@@ -30,15 +30,17 @@ Nur im instrumentierten Testbuild über `window.__gma.setErprobung(…)`, kein U
 ## Containermessungen (`messwerte-container.json`)
 **Keine Gerätemessung.** Headless-Browser mit Software-Rendering im Container, 4 Kerne. Die Ziele 60 FPS und Ladezeit unter 5 s sind damit **nicht** für das Gerät nachgewiesen; WebGL wird im Container ohne GPU emuliert.
 
-Neumessung GRAFIK-05.2 (13.12.2026, `node scripts/grafik-05/messen.mjs`, E2E-Build mit `highp`-Pipeline):
+Neumessung GRAFIK-06.1 (13.12.2026, Messbefehl über den Startbildschirm: `npm run build:e2e`, `npx vite preview --outDir dist-e2e --port 4175 --strictPort --bypass-lock &`, `node scripts/grafik-05/messen.mjs http://localhost:4175/ docs/zahlenheim/grafik-05`). Das Skript wartet auf den Startbildschirm, wählt Welt 1 (Tippen bzw. Klicken) und misst bis zur vollständigen Spielbereitschaft (Simulation läuft, nicht pausiert, Atlas und Weltschicht geladen, Weltname im HUD). Die Werte von GRAFIK-05.2 (Start ohne Startbildschirm) stehen im Bericht auf `claude/grafik-05-integration`.
 
-| Profil | Renderer | Laden bis spielbar | FPS Ruhe / Laufen | p95 Bildzeit Ruhe / Laufen | berechneter Chunk-Texturspeicher | JS-Heap |
-|---|---|---:|---:|---:|---:|---:|
-| Chromium, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,59 s | 41,4 / 42,3 | 33,4 / 33,4 ms | 16,1 MiB (4 Chunks) | 52 MiB |
-| Chromium, iPad-Emulation 1180 × 820, DPR 2 | Canvas | 0,24 s | 60,2 / 60,1 | 16,7 / 16,7 ms | 16,1 MiB (4 Chunks) | 69 MiB |
-| Chromium, Desktop 1280 × 720 | WebGL (Software) | 0,58 s | 43,6 / 41,9 | 33,4 / 33,4 ms | 24,1 MiB (6 Chunks) | 110 MiB |
-| WebKit 27.2, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,96 s | 28,7 / 27,8 | 39,0 / 43,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
-| WebKit 27.2, 1080 × 810, DPR 1 | WebGL (Software) | 0,60 s | 61,2 / 61,9 | 19,0 / 18,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
+| Profil | Renderer | Startbildschirm sichtbar | Wahl bis spielbereit | FPS Ruhe / Laufen | p95 Bildzeit Ruhe / Laufen | berechneter Chunk-Texturspeicher | JS-Heap |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Chromium, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,20 s | 0,56 s | 36,4 / 37,8 | 33,4 / 33,4 ms | 16,1 MiB (4 Chunks) | 87 MiB |
+| Chromium, iPad-Emulation 1180 × 820, DPR 2 | Canvas | 0,17 s | 0,18 s | 60,1 / 60,1 | 16,7 / 16,8 ms | 16,1 MiB (4 Chunks) | 70 MiB |
+| Chromium, Desktop 1280 × 720 | WebGL (Software) | 0,18 s | 0,51 s | 40,7 / 39,0 | 33,4 / 33,4 ms | 24,1 MiB (6 Chunks) | 110 MiB |
+| WebKit 27.2, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,23 s | 0,62 s | 24,1 / 24,9 | 48,0 / 46,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
+| WebKit 27.2, 1080 × 810, DPR 1 | WebGL (Software) | 0,22 s | 0,54 s | 54,8 / 54,9 | 22,0 / 22,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
+
+In allen Profilen keine Seiten- oder Konsolenfehler, Dialog mit Porträt geprüft.
 
 Der JS-Heap schwankt zwischen Läufen stark (Speicherbereinigung im Headless-Browser) und ist kein belastbarer Vergleichswert.
 
@@ -46,11 +48,11 @@ Der JS-Heap schwankt zwischen Läufen stark (Speicherbereinigung im Headless-Bro
 
 | Profil | Puffer / DPR | E1 | E2: Zoom, Phase (x, y), Farbgrenzen, Abweichungen | Gerätepixel je Weltpixel (E2) |
 |---|---|---|---|---:|
-| Chromium WebGL, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 240, **0** | 4 |
+| Chromium WebGL, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 320, **0** | 4 |
 | Chromium Canvas, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 236, **0** | 4 |
-| Chromium WebGL, Desktop | 1280 × 720 / 1 | 2, (0, 0), 0 Abweichungen | 2, (0, 0), 330 276, **0** | 2 |
-| WebKit WebGL, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 176, **0** | 4 |
-| WebKit WebGL, 1080 × 810 | 1080 × 810 / 1 | 2,25 (keine Phase) | 2, (0, 1), 305 459, **0** | 2 |
+| Chromium WebGL, Desktop | 1280 × 720 / 1 | 2, (0, 0), 0 Abweichungen | 2, (0, 0), 330 182, **0** | 2 |
+| WebKit WebGL, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 222, **0** | 4 |
+| WebKit WebGL, 1080 × 810 | 1080 × 810 / 1 | 2,25 (keine Phase) | 2, (0, 1), 305 557, **0** | 2 |
 
 E2E-Matrix (`tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts`, „E2-Rasterphase“): DPR 1 und DPR 2 × Viewports 1180 × 820, 1181 × 821, 1080 × 810, 1023 × 767 × drei Kartenpositionen (Marktplatz, Westgasse, nördliche Poller), in Chromium WebGL, Chromium Canvas, Chromium iPad-Emulation und WebKit: 32 von 32 bestanden.
 

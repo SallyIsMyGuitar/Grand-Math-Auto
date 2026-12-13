@@ -58,6 +58,7 @@ export interface E2eSnapshot {
 }
 
 let pauseChanges = 0;
+let setPausedGezaehlt = false;
 let lastSeed: string | null = null;
 
 export type StepSnapshot = Pick<E2eSnapshot, 'mode' | 'activeVehicleId' | 'vehicles'>;
@@ -97,11 +98,16 @@ class StepStats {
 export function installE2eApi(initial: AppInstance, create: () => AppInstance, weltenauswahlSichtbar: () => boolean = () => false): void {
   let app: AppInstance | null = initial;
   // Zählt Pausenwechsel über alle HUD-Instanzen (auch zerstörte): ein verbliebener Listener würde doppelt zählen.
-  const original = Hud.prototype.setPaused;
-  Hud.prototype.setPaused = function (this: Hud, paused: boolean): void {
-    if (this.isPaused !== paused) pauseChanges++;
-    original.call(this, paused);
-  };
+  // Nur einmal je Seite umhüllen: Die Schnittstelle wird bei jedem Start über die Weltenauswahl neu installiert
+  // (GRAFIK-06.1); eine erneute Umhüllung würde jeden Wechsel mehrfach zählen.
+  if (!setPausedGezaehlt) {
+    setPausedGezaehlt = true;
+    const original = Hud.prototype.setPaused;
+    Hud.prototype.setPaused = function (this: Hud, paused: boolean): void {
+      if (this.isPaused !== paused) pauseChanges++;
+      original.call(this, paused);
+    };
+  }
 
   const stats = new StepStats();
   stats.attach(initial);

@@ -904,3 +904,17 @@ Status: umgesetzt auf `claude/grafik-05-integration`; nicht unabhängig nachgepr
 | Unverändert | Kollision, Simulation, Eingabe, Mathematik, Lesekontexte (`src/game/core.ts`, `src/game/loop.ts`, `src/entities`, `src/input`, `src/math`, `src/missions`, `src/world`) |
 
 Tests: `tests/e2e/cross/weltenauswahl.spec.ts` (Startbildschirm, Weltwahl, Platzhalter, Tastatur, Rückkehr mit ruhender Simulation und erhaltenem Spielstand, mehrfacher Wechsel ohne doppelte Szenen, Canvas oder Listener); jeder übrige E2E-Test startet über den Startbildschirm (`waehleWelt1` in `tests/e2e/helpers.ts`); `tests/unit/weltenauswahl.test.ts`.
+
+### 15.1 GRAFIK-06.1 – Befunde des zweiten unabhängigen Reviews (13.12.2026, GR-51)
+Status: umgesetzt auf `claude/grafik-06-startbildschirm`; nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht. Gestaltung, vier Weltkarten, Platzhalter „In Arbeit“ und Spielstanderhalt unverändert.
+
+| Befund | Ursache | Umsetzung | Nachweis |
+|---|---|---|---|
+| Alter Canvas nach dem Beenden in der Weltenauswahl, zwei Canvas nach dem Neustart | `Game.destroy` setzt nur eine Anforderung; Phaser führt sie im nächsten `Game.step` aus. Die schlafende Bildschleife liefert kein Bild | `AppInstance.destroy` weckt eine schlafende Bildschleife: `wake()` führt sofort genau ein Bild aus, `Game.step` beginnt mit der ausstehenden Zerstörung (keine Szenenaktualisierung, kein Rendern) | E2E „Beenden in der Weltenauswahl …“: im selben Aufruf 0 Canvas, 0 HUD-Elemente, keine `window`-Listener; Neustart genau 1 Canvas und 1 Szene; dreimal Beenden mit sofortigem Neustart; Escape wirkt genau einmal |
+| Fokus verlässt die modale Auswahl | Nur Welt 1 ist bedienbar (Platzhalter deaktiviert); ohne Fokusfalle führt Tab aus dem Dokument | Fokusfalle in `Weltenauswahl` (Tab und Shift+Tab zyklisch über bedienbare Elemente, `focusin`-Rückführung), Spielwelt und HUD während der Auswahl `inert` | E2E „Fokusfalle beim Spielstart“ und „… bei der Rückkehr“: jedes einzelne Tab und Shift+Tab geprüft, Protokoll aller Fokuswechsel außerhalb leer, gezielter Fokusversuch auf HUD und Canvas bleibt wirkungslos |
+| Fokus nach tastaturgesteuertem Fortsetzen verloren | `zurWeltenauswahl` verwarf den vor dem Pausemenü gemerkten Fokus | Gemerkter Fokus bleibt; Rückkehr stellt ihn wie „Weiterspielen“ her (z. B. „Menü“), ohne gemerkten Fokus liegt er auf dem Dokument (Tastatur steuert das Spiel) | E2E: nach Enter auf Welt 1 ist „Menü“ fokussiert; nach Escape-Pfad `document.body`, Laufen per Tastatur wirkt |
+| Messbefehl endet im Timeout | Skript wartete auf `__gma`, das erst nach der Wahl von Welt 1 entsteht | `scripts/grafik-05/messen.mjs` wählt Welt 1 (Tippen bzw. Klicken) und wartet auf Spielbereitschaft (Simulation läuft, nicht pausiert, Atlas und Weltschicht geladen, Weltname im HUD); misst `startbildschirmMs` und `ladezeitMs` ab der Wahl | Vollständiger Lauf aller Profile, `docs/zahlenheim/grafik-05/README.md` |
+
+- **Testschnittstelle:** Die Zählung der Pausenwechsel umhüllt `Hud.setPaused` nur noch einmal je Seite; zuvor zählte jede erneute Installation über die Weltenauswahl jeden Wechsel mehrfach (nur E2E-Build).
+- **Grenze:** Phaser 3.90 entfernt seinen `visibilitychange`-Handler (`VisibilityHandler`) nie. Er hält nur den beim Beenden geleerten Ereignisemitter und bleibt wirkungslos; die eigenen Handler sind abgebaut (bestehender Test „Beenden entfernt alle eigenen globalen Listener …“).
+

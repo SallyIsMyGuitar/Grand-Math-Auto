@@ -32,6 +32,15 @@ export class Weltenauswahl {
   private readonly start: HTMLButtonElement;
   private readonly onClick: () => void;
   private zerstoert = false;
+  /** Vorheriger `inert`-Zustand der gesperrten Geschwister (Spiel, HUD) während der modalen Auswahl. */
+  private gesperrt: { el: HTMLElement; inert: boolean }[] = [];
+  private readonly onKeydown = (e: KeyboardEvent): void => {
+    if (e.key === 'Tab' && this.sichtbar) this.fokusfalle(e);
+  };
+  private readonly onFocusin = (e: FocusEvent): void => {
+    // Fokus, der auf anderem Weg (Zeiger, Skript, Browser) außerhalb landet, geht an die Auswahl zurück.
+    if (this.sichtbar && e.target instanceof Node && !this.bereich.contains(e.target)) this.start.focus({ preventScroll: true });
+  };
 
   /** `onWelt1`: Welt 1 wurde gewählt (Maus, Touch, Enter oder Leertaste). */
   constructor(
@@ -57,6 +66,8 @@ export class Weltenauswahl {
       onWelt1();
     };
     this.start.addEventListener('click', this.onClick);
+    document.addEventListener('keydown', this.onKeydown, true);
+    document.addEventListener('focusin', this.onFocusin, true);
     root.hidden = true;
   }
 
@@ -64,9 +75,13 @@ export class Weltenauswahl {
     return !this.zerstoert && !this.root.hidden;
   }
 
-  /** Zeigt die Auswahl und setzt den Fokus auf Welt 1 (Tastaturbedienung). */
+  /**
+   * Zeigt die Auswahl modal und setzt den Fokus auf Welt 1 (Tastaturbedienung). Spielwelt und HUD sind währenddessen
+   * `inert` (weder fokussierbar noch bedienbar); Tab und Shift+Tab bleiben in der Auswahl (GRAFIK-06.1).
+   */
   zeigen(): void {
     if (this.zerstoert) return;
+    if (this.root.hidden) this.hintergrundSperren(true);
     this.root.hidden = false;
     this.start.focus({ preventScroll: true });
   }
@@ -75,12 +90,46 @@ export class Weltenauswahl {
     if (this.zerstoert) return;
     if (this.bereich.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     this.root.hidden = true;
+    this.hintergrundSperren(false);
+  }
+
+  /** Fokussierbare Elemente der Auswahl (deaktivierte Platzhalter zählen nicht). */
+  private fokussierbar(): HTMLElement[] {
+    return [...this.bereich.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+  }
+
+  /** Tab/Shift+Tab zyklisch innerhalb der Auswahl; mit nur einem Element bleibt der Fokus dort. */
+  private fokusfalle(e: KeyboardEvent): void {
+    e.preventDefault();
+    const liste = this.fokussierbar();
+    if (liste.length === 0) return;
+    const i = liste.indexOf(document.activeElement as HTMLElement);
+    const n = liste.length;
+    const ziel = i < 0 ? (e.shiftKey ? liste[n - 1]! : liste[0]!) : liste[(i + (e.shiftKey ? n - 1 : 1)) % n]!;
+    ziel.focus({ preventScroll: true });
+  }
+
+  private hintergrundSperren(an: boolean): void {
+    if (an) {
+      const eltern = this.root.parentElement;
+      if (!eltern || this.gesperrt.length > 0) return;
+      for (const el of Array.from(eltern.children) as HTMLElement[]) {
+        if (el === this.root) continue;
+        this.gesperrt.push({ el, inert: el.inert });
+        el.inert = true;
+      }
+    } else {
+      for (const { el, inert } of this.gesperrt.splice(0)) el.inert = inert;
+    }
   }
 
   destroy(): void {
     if (this.zerstoert) return;
     this.zerstoert = true;
     this.start.removeEventListener('click', this.onClick);
+    document.removeEventListener('keydown', this.onKeydown, true);
+    document.removeEventListener('focusin', this.onFocusin, true);
+    this.hintergrundSperren(false);
     this.root.replaceChildren();
     this.root.hidden = true;
   }

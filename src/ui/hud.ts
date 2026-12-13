@@ -201,13 +201,17 @@ export class Hud {
     if (this.weltenauswahl || !this.paused || this.activeOverlay !== this.menu) return;
     this.weltenauswahl = true;
     this.menu.hidden = true;
-    this.previousFocus = null;
+    // Der vor dem Pausemenü gemerkte Fokus bleibt erhalten: die Rückkehr stellt ihn wie „Weiterspielen“ wieder her (GRAFIK-06.1).
     if (document.activeElement instanceof HTMLElement && this.root.contains(document.activeElement)) document.activeElement.blur();
     this.root.hidden = true;
     this.root.dispatchEvent(new CustomEvent(WELTENAUSWAHL_EREIGNIS, { bubbles: true }));
   }
 
-  /** GRAFIK-06: Rückkehr aus der Weltenauswahl in dieselbe Welt; hebt die Pause auf (Spielstand unverändert). */
+  /**
+   * GRAFIK-06: Rückkehr aus der Weltenauswahl in dieselbe Welt; hebt die Pause auf (Spielstand unverändert). Der Fokus geht
+   * wie bei „Weiterspielen“ an das Element zurück, das ihn vor dem Öffnen des Pausemenüs hatte (z. B. „Menü“); hatte ihn
+   * keines, liegt er definiert auf dem Dokument (Tastatur steuert das Spiel).
+   */
   weltenauswahlBeenden(): void {
     if (!this.weltenauswahl) return;
     this.weltenauswahl = false;
