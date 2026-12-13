@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.2 Freigabe Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
+- R-01 bis R-07 gestalterisch freigegeben (GR-35); überarbeiteter Stil als Produktionsstandard (GR-36); Assetregister `freigabe` gesetzt.
+- R-08 weiterhin blockiert: Porträtdatei nicht übermittelt (GR-37).
+
 ## Unveröffentlicht – GRAFIK-04.1.1 Nachbesserung Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
 - Referenzassets überarbeitet: Ziegeldach (natürliche Ziegelreihen, Verwitterung, Rinne, First; Kachelsatz 80 × 80 mit Flächenvarianten), Asphalt ruhiger, Kleinpflaster unregelmäßig, Marktplatzpflaster kontrastarm, Kleinwagen runder mit glaubwürdigen Radpartien, Spielfigur mit natürlicherer Silhouette, Herr Winkel mit deutlichem Geodreieck.
 - Bodenmaterialien je vier Varianten als Kachelgruppe 2 × 2 (vorläufig); Prüfskript um Gruppennaht und Zellregel für Kachelsätze erweitert (21 von 21 bestanden).

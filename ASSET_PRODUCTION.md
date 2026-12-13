@@ -610,7 +610,7 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 - Nutzungsrechte: Die OpenAI-Nutzungsbedingungen ließen sich aus der Arbeitsumgebung nicht abrufen (Host nicht freigegeben); das Register nennt die Fundstelle, der Wortlaut ist vom Game Director zu bestätigen. Die skriptgestützten Assets enthalten keine Fremdrechte.
 
 ## 9. GRAFIK-04.1.1 – Gestalterische Nachbesserung (13.12.2026)
-**Status:** umgesetzt auf `claude/friendly-davinci-neimal`; gestalterische Freigabe durch den Game Director **ausstehend**. R-08 (Porträt) **blockiert**: Die angekündigte, am 13.12.2026 mit ChatGPT erzeugte PNG-Datei ist nicht übermittelt worden. Keine Spielintegration, keine Serienproduktion für GRAFIK-04.2, keine Änderung an Karte, Kollision, Physik, Steuerung oder Spielsystemen.
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal`; R-01 bis R-07 am 13.12.2026 gestalterisch freigegeben (Abschnitt 10). R-08 (Porträt) **blockiert**: Die angekündigte, am 13.12.2026 mit ChatGPT erzeugte PNG-Datei ist nicht übermittelt worden. Keine Spielintegration, keine Serienproduktion für GRAFIK-04.2, keine Änderung an Karte, Kollision, Physik, Steuerung oder Spielsystemen.
 
 **Bestätigungen des Game Directors (GR-32):** rote Jacke der Spielfigur; Schatten als versetzte Silhouette; Kleinpflaster für Fußgängergassen; Ablage unter `art/`; bestehender Schutztest für `public/` bleibt unverändert; Palette v2 bleibt unverändert.
 
@@ -646,3 +646,9 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 2. Bestätigung der Kachelgruppe 2 × 2 als Variantenform (statt vier einzeln nahtloser Kacheln, 1.5);
 3. Kachelsatz Dach 80 × 80 mit Verwitterungsvarianten;
 4. erneute Übermittlung der Porträtdatei R-08.
+
+## 10. GRAFIK-04.1.2 – Freigabe und Produktionsstandard (13.12.2026)
+- **GR-35:** R-01 bis R-07 in der Fassung GRAFIK-04.1.1 sind gestalterisch freigegeben und werden nicht weiter verändert. Die Freigabe umfasst die Kacheldateien, den Dach-Kachelsatz, das Bäckereidach mit Schornstein und Schatten, den Kleinwagen r00, die Spielfigur und Herrn Winkel als Weltfigur.
+- **GR-36:** Der überarbeitete Grafikstil ist **Produktionsstandard** für GRAFIK-04.2 und alle folgenden Assets: Ziegelbild mit versetzten Reihen und Verwitterungsvarianten, ruhiger Asphalt, unregelmäßiges Kleinpflaster, kontrastarmes Marktplatzpflaster, Fahrzeugaufbau mit Radlaufverbreiterungen, Scheiben mit Spiegelung und Leuchten, Figurenaufbau mit gerundeten Schultern und abgesetzten Armen, Silhouettenschatten N0 35 %, ausschließlich Palette v2. Die R-Assets dienen als Maßstab für die Prüfliste 4.5. Kachelgruppe 2 × 2 und Dach-Kachelsatz 80 × 80 sind die Ausführungsform der Referenz; ihre technische Eignung im Spiel prüft GRAFIK-05.
+- **GR-37 (R-08):** Fertigstellung beauftragt, aber **blockiert**: Die Porträtdatei war auch dieser Nachricht nicht beigefügt. Ablauf nach Eingang wie in Abschnitt 9.
+- Keine Serienproduktion, keine Spielintegration. GRAFIK-04.2 bleibt bis zum gesonderten Auftrag nicht begonnen.
