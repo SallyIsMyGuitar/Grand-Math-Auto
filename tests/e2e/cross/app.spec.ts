@@ -201,9 +201,17 @@ test.describe('Menü und Tastaturfokus (GMA-P1-08)', () => {
     await page.getByTestId('menu-button').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('menu-resume')).toBeFocused();
-    for (const combo of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Tab']) {
+    // Fokussierbare Elemente des Menüs in DOM-Reihenfolge (u. a. Lizenzlink und „Weiterspielen“); Tab läuft zyklisch darin
+    const reihenfolge = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-testid="menu"] button:not([disabled]), [data-testid="menu"] [href]')].map((e) => e.dataset['testid'] ?? ''),
+    );
+    expect(reihenfolge).toContain('menu-resume');
+    expect(reihenfolge.length).toBeGreaterThan(1);
+    let i = reihenfolge.indexOf('menu-resume');
+    for (const combo of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Tab', ...reihenfolge.map(() => 'Tab'), ...reihenfolge.map(() => 'Shift+Tab')]) {
       await page.keyboard.press(combo);
-      expect(await activeTestId(page), combo).toBe('menu-resume');
+      i = (i + (combo === 'Tab' ? 1 : -1) + reihenfolge.length) % reihenfolge.length;
+      expect(await activeTestId(page), combo).toBe(reihenfolge[i]);
     }
     const inertCount = await page.evaluate(
       () => [...document.querySelectorAll('#hud > *')].filter((e) => (e as HTMLElement).inert).length,
@@ -245,7 +253,8 @@ test.describe('Menü und Tastaturfokus (GMA-P1-08)', () => {
     const b = await snap(page);
     expect(b.player).toEqual(a.player);
     expect(b.paused).toBe(true);
-    await expect(page.getByTestId('menu-resume')).toBeFocused();
+    // Tab hat den Fokus innerhalb des Menüs weitergereicht (Fokusfalle), nie in den Hintergrund
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="menu"]'))).toBe(true);
   });
 
   test('Menü ist als modaler Dialog ausgezeichnet', async ({ page }) => {
