@@ -134,7 +134,7 @@ Viertel unterscheiden sich durch die **Zuordnung der Rampen**, nicht durch zusä
 - Je Material **höchstens drei Tonwerte** in der Fläche plus eine Fugen- oder Kantenfarbe.
 - Strukturen ergeben sich aus dem Material (Pflasterfugen, Plattenfugen, Ziegelreihen), nicht aus Zufallsrauschen; Einzelpixel-Rauschen höchstens auf 10 % der Fläche.
 - Dithering nur geordnet (Schachbrett 2 × 2) und nur für Übergänge (z. B. Rasenrand), nie flächig.
-- Je Bodenmaterial **vier** nahtlos kachelbare Varianten gegen sichtbare Wiederholung.
+- Je Bodenmaterial **vier** nahtlos kachelbare Varianten gegen sichtbare Wiederholung. *[vorläufig, GRAFIK-04.1.1]* Für Asphalt, Kleinpflaster und Marktplatzpflaster sind die vier Varianten als **Kachelgruppe** 2 × 2 (32 × 32) ausgeführt: v1 oben links, v2 oben rechts, v3 unten links, v4 unten rechts; Platzierung nach Kachelindex `v = 1 + (kx mod 2) + 2 · (ky mod 2)`. Nahtlos ist nur der Verbund, nicht jede Einzelkachel; das Prüfskript prüft deshalb die zusammengesetzte Gruppe. Bestätigung durch den Game Director ausstehend (Abschnitt 9).
 - **Detailgrad:**
   - Böden ruhig
   - gewöhnliche Dächer höchstens drei Details (Schornstein, Gaube, Lüfter, Solarfläche)
@@ -571,13 +571,15 @@ Festlegungen für GRAFIK-05 (Game Director, 13.12.2026):
 ---
 
 ## 8. GRAFIK-04.1 – Ergebnis der Referenzproduktion (13.12.2026)
+*Historischer Stand von `202ef5d`; Nachbesserung und aktueller Stand in Abschnitt 9.*
+
 **Status:** umgesetzt; gestalterische Freigabe durch den Game Director **ausstehend**. R-08 (Porträt) ist als Prompt vorbereitet, das Bild entsteht nach Ausführung in ChatGPT. Keine Spielintegration, keine Änderung an Karte, Physik, Steuerung oder Spielsystemen.
 
 **Herstellung:** vollständig skriptgestützt ohne KI-Bildgenerierung (`node scripts/assets/grafik-04-1.mjs`; Node.js ohne npm-Abhängigkeiten, PNG über ImageMagick). Bodenmuster entstehen regelbasiert auf dem Torus (nahtlos), Dach aus dem Kachelsatz, Figuren und Fahrzeug aus Pixelrastern bzw. Zeichenregeln im Skript. Jeder Lauf erzeugt bytegleiche Dateien. Der Game Director hat keine Pixelarbeit geleistet.
 
 | ID | Datei (nativ) | Maß | Inhalt |
 |---|---|---|---|
-| R-01 | `art/src/zahlenheim/dach/zh_tileset_dach-ziegel-first-v_v1.png` | 80 × 48 | Satteldach-Kachelsatz Ziegel, First Nord–Süd: Traufe W, Fläche W, First, Fläche O, Traufe O × Ortgang N, Mitte, Ortgang S (15 Kacheln) |
+| R-01 | `art/src/zahlenheim/dach/zh_tileset_dach-ziegel-first-v_v1.png` | 80 × 48 *(seit 04.1.1: 80 × 80, Abschnitt 9)* | Satteldach-Kachelsatz Ziegel, First Nord–Süd: Traufe W, Fläche W, First, Fläche O, Traufe O × Ortgang N, Mitte, Ortgang S (15 Kacheln) |
 | R-01 | `art/src/zahlenheim/dach/zh_dach_baeckerei_v1.png` | 176 × 144 | Dach der Bäckerei aus dem Kachelsatz mit Schornstein; Westseite im Licht (R5/R4/R3, Fuge R2), Ostseite im Schatten (R4/R3/R2, Fuge R1), First R5, Kontur R1 |
 | R-01 | `art/src/zahlenheim/dach/zh_deko_schornstein_v1.png` | 8 × 8 | Schornstein, Anker Mitte; Schatten auf dem Dach in Rampenstufen |
 | R-01 | `art/src/zahlenheim/dach/zh_schatten_baeckerei_v1.png` | 180 × 148 | Gebäudeschatten, 2 Geschosse = 4 px nach Südosten, N0 mit 35 % |
@@ -606,3 +608,41 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 - Fahrbahnmarkierungen (Mittellinie) sind nicht Teil von GRAFIK-04.1 (K-06 bzw. Markierungen in 04.2).
 - Die Referenzkomposition enthält Mischfarben der Schattenebene; sie ist Abnahmebild, kein Asset.
 - Nutzungsrechte: Die OpenAI-Nutzungsbedingungen ließen sich aus der Arbeitsumgebung nicht abrufen (Host nicht freigegeben); das Register nennt die Fundstelle, der Wortlaut ist vom Game Director zu bestätigen. Die skriptgestützten Assets enthalten keine Fremdrechte.
+
+## 9. GRAFIK-04.1.1 – Gestalterische Nachbesserung (13.12.2026)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal`; gestalterische Freigabe durch den Game Director **ausstehend**. R-08 (Porträt) **blockiert**: Die angekündigte, am 13.12.2026 mit ChatGPT erzeugte PNG-Datei ist nicht übermittelt worden. Keine Spielintegration, keine Serienproduktion für GRAFIK-04.2, keine Änderung an Karte, Kollision, Physik, Steuerung oder Spielsystemen.
+
+**Bestätigungen des Game Directors (GR-32):** rote Jacke der Spielfigur; Schatten als versetzte Silhouette; Kleinpflaster für Fußgängergassen; Ablage unter `art/`; bestehender Schutztest für `public/` bleibt unverändert; Palette v2 bleibt unverändert.
+
+**Nachbesserungen:**
+| Asset | Änderung |
+|---|---|
+| R-01 Ziegeldach | Ziegel versetzt in Reihen (4 px breit, 3 × 3 Ziegelkörper mit Licht oben links und Schatten unten rechts), Verwitterung über einen Hash statt sichtbarer Wiederholung; First aus Firstziegeln mit Segmentfugen; Traufe mit Regenrinne, Ortgang segmentiert; vier Verwitterungsvarianten der Dachflächen (Geometrie identisch, austauschbar). Kachelsatz dadurch **80 × 80**: Zeilen 1–3 Grundkacheln, Zeilen 4–5 Varianten v2–v4 der Flächen W und O, vier Zellen bewusst leer *[vorläufig]* |
+| R-02 Asphalt | ruhig: geglättetes Rauschen, nur N4 mit sparsamen N3-Flecken; kein Splitt N2 mehr |
+| R-02 Kleinpflaster | unregelmäßige Steine (Voronoi auf dem Torus, leicht gestreckt), 18 % dunklere Steine, Fuge S1 |
+| R-03 Gehweg | unverändert (Vorgabe) |
+| R-04 Marktplatzpflaster | kontrastarm: große Natursteine, Fuge S3, Unterkante S3, Licht N6 nur an der Nordwestecke, rauere Steine ohne Licht |
+| Bodenmaterialien | je vier Varianten als Kachelgruppe 2 × 2 (1.5, *vorläufig*) |
+| R-05 Kleinwagen | rundere Karosserie mit Radlaufverbreiterungen und Taille, Reifenflanken mit Radhausschatten, Front- und Heckscheibe mit Spiegelungen, Dach mit Säulen und gerundeten Ecken, Motorhauben- und Kofferraumfugen, Scheinwerfer, Rückleuchten, Kühlergrill, Spiegel |
+| R-06 Spielfigur | natürlichere Silhouette: gerundete Schultern, abgesetzte Arme mit Händen, Kopf mit Haarschatten, Beine angedeutet |
+| R-07 Herr Winkel | gleiche Körperform; Geodreieck deutlich: hellblaues Dreieck (W4) mit Skalenlinie (W3) und Kontur unter der rechten Hand |
+
+**Abnahmebilder** (`docs/zahlenheim/grafik-04/referenz/`):
+- `r09_assetbogen_1x.png` (248 × 180) und `_4x.png`: alle Assets einschließlich der Bodenvarianten.
+- `r09_referenzkomposition_1x.png` (384 × 256, bisheriger Maßstab und Aufbau) und `_4x.png`; Bodenflächen mit Variantenwahl nach Kachelindex.
+- `r091_vorher-nachher_komposition_3x.png` (links `202ef5d`, rechts 04.1.1) und `r091_vorher-nachher_assetbogen_3x.png` (oben vorher, unten nachher).
+- Einzelvorschauen 4×: `vorschau/`.
+
+**Automatische Prüfung** (`node scripts/assets/pruefen.mjs`, Bericht `pruefbericht.md`): 21 von 21 Assets bestanden; drei Kachelgruppen als Verbund nahtlos; Kachelsatz mit genau den vier vorgesehenen leeren Zellen; Palettendatei vollständig, Reserve unbelegt. Zwei Läufe des Erzeugungsskripts liefern bytegleiche Dateien. Erweiterungen des Prüfskripts: Gruppennaht und Zellregel für Kachelsätze.
+
+**Sichtprüfung durch den Agenten** (1×, 3×, 4×, 12×): Licht von Nordwesten, Schatten nach Südosten; keine Fassaden; Figuren als Kopf und Schultern von oben; Fahrzeug glaubwürdiger als in `202ef5d`; Bodenwiederholung auf der Probefläche nicht mehr auffällig. Restbeobachtungen: Im Kleinpflaster ist bei 1× eine leichte waagrechte Streifung erkennbar; das Geodreieck ist bei 1× ein kleines Merkmal (3–4 Pixel breit), deutlich erst ab der Spielvergrößerung.
+
+**Nutzungsrechte (GR-33):** Externe Prüfung durch ChatGPT am 13.12.2026, vom Game Director übermittelt: OpenAI-Nutzungsbedingungen für Europa, Fassung 16.01.2026 (https://openai.com/policies/eu-terms-of-use/), Abschnitt „Ownership of content“: Rechte am generierten Ergebnis stehen gegenüber OpenAI dem Nutzer zu, soweit gesetzlich zulässig; Rechte Dritter bleiben unberührt. Der Agent hat die Seite nicht selbst abgerufen (Host nicht freigegeben). Im Assetregister für Styleframe C und Porträt eingetragen.
+
+**R-08 Porträt – vorgesehener Ablauf nach Übermittlung der Datei:** auf 128 × 128 übertragen (nächster Nachbar bzw. Rasterrückführung), auf Palette v2 reduzieren (Ziel 16–24 Farben), Pixelraster und Kontur skriptgestützt bereinigen, Farben von Haar, Sakko, Brille und Geodreieck mit R-07 abgleichen; Native und 4×-Vorschau, Manifest- und Registereintrag.
+
+**Offen für den Game Director:**
+1. gestalterische Freigabe der nachgebesserten Referenzassets;
+2. Bestätigung der Kachelgruppe 2 × 2 als Variantenform (statt vier einzeln nahtloser Kacheln, 1.5);
+3. Kachelsatz Dach 80 × 80 mit Verwitterungsvarianten;
+4. erneute Übermittlung der Porträtdatei R-08.

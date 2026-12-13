@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * GRAFIK-04.1 – Referenzassets Zahlenheim erzeugen (R-01 bis R-07, R-09, R-10).
+ * GRAFIK-04.1 / 04.1.1 – Referenzassets Zahlenheim erzeugen (R-01 bis R-07, R-09, R-10).
  *
  * Aufruf (im Repository-Wurzelverzeichnis): node scripts/assets/grafik-04-1.mjs
  * Voraussetzung: ImageMagick (convert, identify). Keine npm-Abhängigkeiten. Läuft deterministisch: Jeder Lauf
@@ -40,10 +40,11 @@ pal.write(join(ROOT, 'art/palette/zahlenheim.png'));
 
 // Assets erzeugen
 const { roof, shadow } = dach.baeckerei();
+const gruppe = (name, img) => Object.fromEntries(boden.teilen(img).map((t, i) => [`zh_tile_${name}_v${i + 1}`, t]));
 const bilder = {
-  'zh_tile_asphalt_v1': boden.asphalt(),
-  'zh_tile_kleinpflaster_v1': boden.kleinpflaster(),
-  'zh_tile_marktpflaster_v1': boden.marktpflaster(),
+  ...gruppe('asphalt', boden.asphalt()),
+  ...gruppe('kleinpflaster', boden.kleinpflaster()),
+  ...gruppe('marktpflaster', boden.marktpflaster()),
   'zh_tile_gehweg_v1': boden.gehweg(),
   'zh_tile_bordstein-s_v1': boden.bordsteinSued(),
   'zh_tileset_dach-ziegel-first-v_v1': dach.kachelsatz(),
@@ -67,11 +68,17 @@ for (const m of MANIFEST) {
  * (Asphalt, wie die befahrbaren Altstadtgassen), Kleinwagen in Fahrtrichtung Osten, Spielfigur und Herr Winkel.
  */
 const K = new Img(384, 256);
-const fill = (tile, x0, y0, w, h) => { for (let y = y0; y < y0 + h; y += 16) for (let x = x0; x < x0 + w; x += 16) K.blit(tile, x, y); };
-fill(bilder['zh_tile_marktpflaster_v1'], 192, 0, 192, 176);
-fill(bilder['zh_tile_kleinpflaster_v1'], 0, 0, 192, 176);
-fill(bilder['zh_tile_bordstein-s_v1'], 0, 176, 384, 16);
-fill(bilder['zh_tile_asphalt_v1'], 0, 192, 384, 64);
+// Kachelwahl wie im Spiel vorgesehen: Variante = 1 + (kx mod 2) + 2 · (ky mod 2), Kachelindex aus der Position.
+const fill = (name, x0, y0, w, h) => {
+  for (let y = y0; y < y0 + h; y += 16) for (let x = x0; x < x0 + w; x += 16) {
+    const id = bilder[`zh_tile_${name}_v1`] && bilder[`zh_tile_${name}_v2`] ? `zh_tile_${name}_v${1 + ((x / 16) % 2) + 2 * ((y / 16) % 2)}` : `zh_tile_${name}_v1`;
+    K.blit(bilder[id], x, y);
+  }
+};
+fill('marktpflaster', 192, 0, 192, 176);
+fill('kleinpflaster', 0, 0, 192, 176);
+fill('bordstein-s', 0, 176, 384, 16);
+fill('asphalt', 0, 192, 384, 64);
 K.blit(shadow, 16, 16);
 K.blit(roof, 16, 16);
 const anker = (img, ax, ay, wx, wy) => K.blit(img, wx - ax, wy - ay);
@@ -83,7 +90,8 @@ K.scale(VORSCHAU).write(join(REF, 'r09_referenzkomposition_4x.png'));
 
 /** R-09 (zweites Bild): Assetbogen – alle Referenzassets einzeln auf neutralem Grund (N6), nativ nebeneinander. */
 const reihen = [
-  ['zh_tile_asphalt_v1', 'zh_tile_kleinpflaster_v1', 'zh_tile_marktpflaster_v1', 'zh_tile_gehweg_v1', 'zh_tile_bordstein-s_v1', 'zh_deko_schornstein_v1', 'shared_fig_spieler_idle-s-0', 'zh_lk_herr-winkel_idle-s-0', 'shared_veh_kleinwagen-blau_r00'],
+  ['zh_tile_asphalt_v1', 'zh_tile_asphalt_v2', 'zh_tile_asphalt_v3', 'zh_tile_asphalt_v4', 'zh_tile_kleinpflaster_v1', 'zh_tile_kleinpflaster_v2', 'zh_tile_kleinpflaster_v3', 'zh_tile_kleinpflaster_v4', 'zh_tile_gehweg_v1', 'zh_tile_bordstein-s_v1'],
+  ['zh_tile_marktpflaster_v1', 'zh_tile_marktpflaster_v2', 'zh_tile_marktpflaster_v3', 'zh_tile_marktpflaster_v4', 'zh_deko_schornstein_v1', 'shared_fig_spieler_idle-s-0', 'zh_lk_herr-winkel_idle-s-0', 'shared_veh_kleinwagen-blau_r00'],
   ['zh_tileset_dach-ziegel-first-v_v1'],
 ];
 const lagen = [];

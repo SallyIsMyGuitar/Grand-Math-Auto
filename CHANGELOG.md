@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.1 Nachbesserung Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
+- Referenzassets überarbeitet: Ziegeldach (natürliche Ziegelreihen, Verwitterung, Rinne, First; Kachelsatz 80 × 80 mit Flächenvarianten), Asphalt ruhiger, Kleinpflaster unregelmäßig, Marktplatzpflaster kontrastarm, Kleinwagen runder mit glaubwürdigen Radpartien, Spielfigur mit natürlicherer Silhouette, Herr Winkel mit deutlichem Geodreieck.
+- Bodenmaterialien je vier Varianten als Kachelgruppe 2 × 2 (vorläufig); Prüfskript um Gruppennaht und Zellregel für Kachelsätze erweitert (21 von 21 bestanden).
+- Vorher-nachher-Vergleich, aktualisierter Assetbogen und Referenzkomposition; Nutzungsrechte nach externer Prüfung (OpenAI EU Terms of Use, Fassung 16.01.2026) im Assetregister.
+- R-08 Porträt blockiert: Ausgangsdatei nicht übermittelt.
+- Keine Spielintegration, kein Anwendungscode geändert.
+
 ## Unveröffentlicht – GRAFIK-04.1 Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
 Branch `claude/friendly-davinci-neimal`; keine Spielintegration, keine Änderung an Spielcode, Karte, Physik oder Steuerung, keine npm-Abhängigkeit, kein Merge, kein Deployment.
 - **Neu:** Asset-Skripte `scripts/assets/` (Erzeugung `grafik-04-1.mjs`, Prüfung `pruefen.mjs`, Palette und Rasterbild in `lib/`; Node.js mit ImageMagick).

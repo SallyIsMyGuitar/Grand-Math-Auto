@@ -14,65 +14,95 @@ const T = 16;
 export const COLS = ['traufe-w', 'flaeche-w', 'first', 'flaeche-o', 'traufe-o'];
 export const ROWS = ['ortgang-n', 'mitte', 'ortgang-s'];
 
-/** Ziegelmuster einer Dachseite an globaler Position (x, y); Reihen (4 px) laufen parallel zur Traufe. */
-function ziegel(x, y, side) {
-  const cx = x % 4, course = Math.floor(x / 4), ry = (y + 2 * (course % 2)) % 4;
-  // einzelne verwitterte Ziegel (fest, aus Position abgeleitet; Periode 16 wie die Kachel)
-  const tileId = (Math.floor((y + 2 * (course % 2)) / 4) * 7 + course * 3) % 16;
-  const alt = tileId === 5 || tileId === 12;
-  if (side === 'w') {
-    if (cx === 0 || ry === 3) return 'R2';
-    if (cx === 1 && ry === 0) return alt ? 'R4' : 'R5';
-    if (cx === 3 || ry === 2) return 'R3';
-    return alt ? 'R3' : 'R4';
-  }
-  if (cx === 0 || ry === 3) return 'R1';
-  if (cx === 1 && ry === 0) return alt ? 'R3' : 'R4';
-  if (cx === 3) return 'R2';
-  return alt ? 'R2' : 'R3';
+/** Feste Pseudozufallszahl 0…1 je ganzzahliger Position (für verwitterte Einzelziegel). */
+function hash(a, b) {
+  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Firstabdeckung (4 px breit) an lokaler Spalte 6–9 der Firstkachel. */
+/**
+ * Ziegelmuster einer Dachseite an globaler Position (x, y). Reihen (4 px) laufen parallel zur Traufe, Ziegel sind
+ * 4 px lang und je Reihe um 2 px versetzt; das untere (traufseitige) Ziegelende ist gerundet. Einzelne Ziegel sind
+ * etwas dunkler oder heller (Verwitterung, Periode 32 px, damit sich die Flächenkacheln nicht sichtbar wiederholen).
+ */
+function ziegel(x, y, side) {
+  const course = Math.floor(x / 4), cx = x % 4, yy = y + 2 * (course % 2), ry = yy % 4;
+  const tile = hash(mod32(course, 8), mod32(Math.floor(yy / 4), 8));
+  const tone = tile < 0.1 ? -1 : 0;
+  // Stufen je Seite: [Fuge, Schatten, Fläche, Licht]
+  const st = side === 'w' ? ['R2', 'R3', 'R4', 'R5'] : ['R1', 'R2', 'R3', 'R4'];
+  const at = (i) => st[Math.max(1, Math.min(3, i + tone))];
+  if (ry === 3 || cx === 0) return st[0];
+  // Ziegel 3 × 3: Lichtkante oben/links, Fläche, gerundete Schattenecke unten rechts
+  const lx = cx - 1;
+  if (ry === 0 && lx < 2) return at(3);
+  if (ry === 1 && lx === 0) return at(3);
+  if (ry === 2 && lx === 2) return at(1);
+  return at(2);
+}
+function mod32(v, n) { return ((v % n) + n) % n; }
+
+/** Firstabdeckung (4 px breit) an lokaler Spalte 6–9 der Firstkachel; Firstziegel je 4 px, überlappend. */
 function firstPixel(lx, y) {
-  const seg = y % 4 === 3;
-  if (lx === 6) return seg ? 'R4' : 'R5';
-  if (lx === 7) return seg ? 'R3' : 'R5';
-  if (lx === 8) return seg ? 'R2' : 'R4';
+  const seg = y % 4 === 0;
+  if (lx === 6) return seg ? 'R3' : 'R5';
+  if (lx === 7) return seg ? 'R2' : 'R4';
+  if (lx === 8) return seg ? 'R2' : 'R3';
   return 'R1';
 }
 
-/** Eine Kachel des Satzes. */
-export function kachel(col, row) {
+/**
+ * Eine Kachel des Satzes; variante (0–3) verschiebt nur das Verwitterungsmuster (Periode 32), nicht die Geometrie,
+ * damit jede Variante an jede Nachbarkachel passt.
+ */
+export function kachel(col, row, variante = 0) {
   const img = new Img(T, T);
+  const ox = (variante % 2) * T, oy = Math.floor(variante / 2) * T;
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     let id;
+    const side = col.endsWith('-w') || (col === 'first' && x < 6) ? 'w' : 'o';
     if (col === 'first' && x >= 6 && x <= 9) id = firstPixel(x, y);
     else {
-      const side = col.endsWith('-w') || (col === 'first' && x < 6) ? 'w' : 'o';
-      id = ziegel(x, y, side);
-      if (col === 'traufe-w' && x === 0) id = 'R1';
-      if (col === 'traufe-o' && x === 15) id = 'R1';
-      if (col === 'traufe-o' && x === 14) id = 'R2';
-      if (row === 'ortgang-n' && y === 1) id = side === 'w' ? 'R5' : 'R4';
-      if (row === 'ortgang-s' && y === 14) id = side === 'w' ? 'R3' : 'R2';
-      if ((col === 'traufe-w' && x === 0) || (col === 'traufe-o' && x === 15)) id = 'R1';
+      id = ziegel(x + ox, y + oy, side);
+      if (side === 'o' && col === 'first' && x === 10) id = darkerRoof(id);
+      // Dachrinne an den Traufen (Metall), Kontur außen
+      if (col === 'traufe-w' && x === 1) id = 'N6';
+      if (col === 'traufe-o' && x === 14) id = 'N5';
+      // Ortgangziegel: Nordrand im Licht, Südrand im Schatten, segmentiert
+      if (row === 'ortgang-n' && y === 1) id = (x % 4 === 0) ? (side === 'w' ? 'R3' : 'R2') : (side === 'w' ? 'R5' : 'R4');
+      if (row === 'ortgang-s' && y === 14) id = (x % 4 === 0) ? 'R1' : (side === 'w' ? 'R3' : 'R2');
     }
+    if ((col === 'traufe-w' && x === 0) || (col === 'traufe-o' && x === 15)) id = 'R1';
     if (row === 'ortgang-n' && y === 0) id = 'R1';
     if (row === 'ortgang-s' && y === 15) id = 'R1';
     if (col === 'first' && row === 'ortgang-n' && y === 1 && x >= 6 && x <= 8) id = 'R5';
+    if (col === 'first' && row === 'ortgang-s' && y === 14 && x >= 6 && x <= 8) id = 'R2';
     img.set(x, y, id);
   }
   return img;
 }
+const RAMP = ['R1', 'R2', 'R3', 'R4', 'R5'];
+function darkerRoof(id) { const i = RAMP.indexOf(id); return i > 0 ? RAMP[i - 1] : id; }
 
-/** Kachelbogen 80 × 48 (5 Spalten × 3 Zeilen in der Reihenfolge COLS × ROWS). */
+/** Varianten der Flächenkacheln (Zeile „mitte“): v1–v4; Kanten- und Firstkacheln haben eine Variante. */
+export const VARIANTEN = 4;
+
+/**
+ * Kachelbogen 80 × 80: Zeilen 0–2 = COLS × ROWS (Variante 1); Zeile 3 = Fläche West v2–v4, Zeile 4 = Fläche Ost
+ * v2–v4 (jeweils Spalten 0–2; Spalten 3–4 dieser Zeilen bleiben leer/transparent).
+ */
 export function kachelsatz() {
-  const sheet = new Img(T * COLS.length, T * ROWS.length);
+  const sheet = new Img(T * COLS.length, T * 5);
   ROWS.forEach((r, j) => COLS.forEach((c, i) => sheet.blit(kachel(c, r), i * T, j * T)));
+  [1, 2, 3].forEach((v, i) => {
+    sheet.blit(kachel('flaeche-w', 'mitte', v), i * T, 3 * T);
+    sheet.blit(kachel('flaeche-o', 'mitte', v), i * T, 4 * T);
+  });
   return sheet;
 }
 
-/** Setzt ein Dach (w, h Vielfache von 16, w/16 ungerade) aus dem Kachelsatz zusammen. */
+/** Setzt ein Dach (w, h Vielfache von 16, w/16 ungerade) aus dem Kachelsatz zusammen; Flächenvariante nach Lage. */
 export function dach(w, h) {
   const nx = w / T, ny = h / T, mid = (nx - 1) / 2;
   if (!Number.isInteger(nx) || !Number.isInteger(ny) || nx % 2 !== 1) throw new Error('Dachmaß nicht auf dem Kachelraster');
@@ -80,7 +110,8 @@ export function dach(w, h) {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const col = i === 0 ? 'traufe-w' : i === nx - 1 ? 'traufe-o' : i === mid ? 'first' : i < mid ? 'flaeche-w' : 'flaeche-o';
     const row = j === 0 ? 'ortgang-n' : j === ny - 1 ? 'ortgang-s' : 'mitte';
-    img.blit(kachel(col, row), i * T, j * T);
+    const v = row === 'mitte' && col.startsWith('flaeche') ? (i % 2) + 2 * (j % 2) : 0;
+    img.blit(kachel(col, row, v), i * T, j * T);
   }
   return img;
 }

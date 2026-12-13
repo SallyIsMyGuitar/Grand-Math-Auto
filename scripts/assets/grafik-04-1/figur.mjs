@@ -23,15 +23,15 @@ const KOERPER_SUED = [
   '.....KeeehK.....',
   '....KeeehhdK....',
   '..KKKehhhhdKKK..',
-  '.KoRKhhhhhdKRrK.',
-  '.KoRKhssssdKRrK.',
-  '.KoRRKssSSKRRrK.',
-  '.KoRRRKKKKRRRrK.',
+  '.KooKhhhhhdKRrK.',
+  'KooRKhssssdKRRrK',
+  'KoRRRKssSSKRRRrK',
+  'KoRRRRKKKKRRRRrK',
   '.KoKRRRwwRRRKrK.',
-  '.KsKRRRRRRrrKsK.',
-  '.KsKKKKKKKKKKsK.',
-  '..KKKnnKKnnKKK..',
-  '.....KK..KK.....',
+  '.KsKRRRRRRRrKsK.',
+  '..KKKKRRRRrKKKK.',
+  '.....KnnKnnK....',
+  '......KK.KK.....',
   '................',
   '................',
   '................',
@@ -65,14 +65,16 @@ export function winkelIdleSued() {
     [6, 12, 'K'], [7, 12, 'x'], [8, 12, 'x'], [9, 12, 'K'],
     // Krawatte
     [7, 16, 'n'], [8, 16, 'n'],
-    // Geodreieck (rechter Winkel oben links) in der rechten Hand, ragt nach Südosten
-    [14, 17, 'K'], [15, 17, 'K'],
-    [13, 18, 'x'], [14, 18, 'x'], [15, 18, 'K'],
-    [12, 19, 'K'], [13, 19, 'x'], [14, 19, 'K'],
-    [13, 20, 'K'],
+    // Geodreieck (gleichschenklig-rechtwinklig, Schenkel 4 px, rechter Winkel oben links) in der rechten Hand,
+    // ragt nach Süden über die Figur hinaus; Fläche hell (W4), Skalenstrich und Hypotenusenkante W3
+    [11, 17, 'K'], [12, 17, 'K'], [14, 17, 'K'], [15, 17, 'K'],
+    [11, 18, 'K'], [12, 18, 'x'], [13, 18, 'x'], [14, 18, 'x'], [15, 18, 'K'],
+    [11, 19, 'K'], [12, 19, 'x'], [13, 19, 'y'], [14, 19, 'K'],
+    [11, 20, 'K'], [12, 20, 'y'], [13, 20, 'K'],
+    [11, 21, 'K'], [12, 21, 'K'],
   ]);
   const img = fromRows(rows, {
-    K: 'N0', o: 'A7', R: 'A5', r: 'B1', e: 'N6', h: 'N5', d: 'N4', s: 'H4', S: 'H3', w: 'N8', n: 'N1', x: 'W4',
+    K: 'N0', o: 'A7', R: 'A5', r: 'B1', e: 'N6', h: 'N5', d: 'N4', s: 'H4', S: 'H3', w: 'N8', n: 'N1', x: 'W4', y: 'W3',
   });
   return dropShadow(img, 2, 2);
 }

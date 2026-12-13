@@ -56,12 +56,22 @@ for (const m of MANIFEST) {
   }
   if (fremd) fehler.push(`${fremd} Pixel außerhalb der Palette`);
   if (halb) fehler.push(`${halb} halbtransparente Pixel (nicht Schatten)`);
+  if (m.art === 'kachelsatz') {
+    const t = m.kachelsatz.t, leer = new Set(m.kachelsatz.leer.map(([i, j]) => `${i},${j}`));
+    for (let j = 0; j < img.h / t; j++) for (let i = 0; i < img.w / t; i++) {
+      let opak = 0;
+      for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) if (img.alpha(i * t + x, j * t + y) === 255) opak++;
+      const soll = leer.has(`${i},${j}`) ? 0 : t * t;
+      if (opak !== soll) fehler.push(`Zelle (${i}, ${j}): ${opak} deckende Pixel statt ${soll}`);
+    }
+    if (img.w % t || img.h % t) fehler.push('Kachelsatz nicht auf dem 16-px-Raster');
+  }
   if (m.art === 'kachel' || m.art === 'deckend') {
     if (transparent || schatten) fehler.push(`${transparent + schatten} nicht deckende Pixel in deckendem Asset`);
   }
   if (m.art === 'schatten' && farben.size) fehler.push('Schattenasset enthält deckende Pixel');
   if (m.art === 'sprite' && !schatten) hinweise.push('kein Schlagschatten');
-  if (m.art === 'kachel') for (const achse of m.naht) {
+  if (m.art === 'kachel' && m.naht) for (const achse of m.naht) {
     const { neu, n } = naht(img, achse);
     (neu === 0 ? hinweise : fehler).push(`Naht ${achse}: ${neu} von ${n} Übergängen nur an der Naht${neu === 0 ? ' – nahtlos' : ' – sichtbare Naht'}`);
   }
@@ -81,8 +91,20 @@ for (const m of MANIFEST) {
     const [ax, ay] = m.anker;
     if (img.alpha(ax, ay) !== 255) fehler.push(`Ankerpunkt (${ax}, ${ay}) liegt nicht auf der Figur`);
   }
-  if (m.kachelsatz && (m.w % m.kachelsatz.t || m.h % m.kachelsatz.t)) fehler.push('Kachelsatz nicht auf dem 16-px-Raster');
   ergebnisse.push({ m, fehler, hinweise, farben: farben.size, schatten });
+}
+
+// Kachelgruppen: v1–v4 im Verbund 2 × 2 (32 × 32) nahtlos auf dem Torus; Gruppenergebnis an v1 vermerken
+for (const name of [...new Set(MANIFEST.filter((m) => m.gruppe).map((m) => m.gruppe))]) {
+  const teile = MANIFEST.filter((m) => m.gruppe === name);
+  const e1 = ergebnisse.find((e) => e.m === teile[0]);
+  if (teile.length !== 4 || teile.some((m) => !existsSync(join(ROOT, m.pfad)))) { e1.fehler.push(`Kachelgruppe ${name} unvollständig`); continue; }
+  const g = new Img(32, 32);
+  teile.forEach((m, i) => g.blit(Img.read(join(ROOT, m.pfad)), (i % 2) * 16, Math.floor(i / 2) * 16));
+  for (const achse of ['x', 'y']) {
+    const { neu, n } = naht(g, achse);
+    (neu === 0 ? e1.hinweise : e1.fehler).push(`Gruppe 2 × 2, Naht ${achse}: ${neu} von ${n} Übergängen nur an der Naht${neu === 0 ? ' – nahtlos' : ' – sichtbare Naht'}`);
+  }
 }
 
 // Palettendatei

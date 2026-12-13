@@ -1,15 +1,20 @@
 /**
  * Verzeichnis der GRAFIK-04.1-Referenzassets: Soll-Maße und Prüfregeln für scripts/assets/pruefen.mjs.
- * art: 'kachel' (deckend, nahtlos je Achse), 'deckend' (nur Alpha 255), 'sprite' (Alpha 0/255, Schatten N0 35 %
+ * art: 'kachel' (deckend; nahtlos je Achse oder als Kachelgruppe 2 × 2 = v1–v4 im Verbund), 'kachelsatz' (Zellen
+ * 16 × 16 ganz deckend oder – nur die als leer gelisteten – ganz transparent), 'deckend' (nur Alpha 255), 'sprite' (Alpha 0/255, Schatten N0 35 %
  * erlaubt, Außenrand der Figur nur Konturfarben), 'schatten' (nur Schattenpixel).
  */
+const gruppe = (name, ref) => [1, 2, 3, 4].map((v) => ({
+  id: `zh_tile_${name}_v${v}`, ref, pfad: `art/src/zahlenheim/boden/zh_tile_${name}_v${v}.png`, w: 16, h: 16, art: 'kachel', gruppe: name,
+}));
+
 export const MANIFEST = [
-  { id: 'zh_tile_asphalt_v1', ref: 'R-02', pfad: 'art/src/zahlenheim/boden/zh_tile_asphalt_v1.png', w: 16, h: 16, art: 'kachel', naht: 'xy' },
-  { id: 'zh_tile_kleinpflaster_v1', ref: 'R-02', pfad: 'art/src/zahlenheim/boden/zh_tile_kleinpflaster_v1.png', w: 16, h: 16, art: 'kachel', naht: 'xy' },
+  ...gruppe('asphalt', 'R-02'),
+  ...gruppe('kleinpflaster', 'R-02'),
   { id: 'zh_tile_gehweg_v1', ref: 'R-03', pfad: 'art/src/zahlenheim/boden/zh_tile_gehweg_v1.png', w: 16, h: 16, art: 'kachel', naht: 'xy' },
   { id: 'zh_tile_bordstein-s_v1', ref: 'R-03', pfad: 'art/src/zahlenheim/boden/zh_tile_bordstein-s_v1.png', w: 16, h: 16, art: 'kachel', naht: 'x' },
-  { id: 'zh_tile_marktpflaster_v1', ref: 'R-04', pfad: 'art/src/zahlenheim/boden/zh_tile_marktpflaster_v1.png', w: 16, h: 16, art: 'kachel', naht: 'xy' },
-  { id: 'zh_tileset_dach-ziegel-first-v_v1', ref: 'R-01', pfad: 'art/src/zahlenheim/dach/zh_tileset_dach-ziegel-first-v_v1.png', w: 80, h: 48, art: 'deckend', kachelsatz: { t: 16, cols: 5, rows: 3 } },
+  ...gruppe('marktpflaster', 'R-04'),
+  { id: 'zh_tileset_dach-ziegel-first-v_v1', ref: 'R-01', pfad: 'art/src/zahlenheim/dach/zh_tileset_dach-ziegel-first-v_v1.png', w: 80, h: 80, art: 'kachelsatz', kachelsatz: { t: 16, leer: [[3, 3], [4, 3], [3, 4], [4, 4]] } },
   { id: 'zh_deko_schornstein_v1', ref: 'R-01', pfad: 'art/src/zahlenheim/dach/zh_deko_schornstein_v1.png', w: 8, h: 8, art: 'deckend', rand: ['N0'] },
   { id: 'zh_dach_baeckerei_v1', ref: 'R-01', pfad: 'art/src/zahlenheim/dach/zh_dach_baeckerei_v1.png', w: 176, h: 144, art: 'deckend', rand: ['R1'] },
   { id: 'zh_schatten_baeckerei_v1', ref: 'R-01', pfad: 'art/src/zahlenheim/dach/zh_schatten_baeckerei_v1.png', w: 180, h: 148, art: 'schatten' },
