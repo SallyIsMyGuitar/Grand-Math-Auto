@@ -1,0 +1,112 @@
+{
+  "hinweis": "Container-Messwerte (headless, Software-Rendering), keine Gerätemessung",
+  "url": "http://localhost:4175/",
+  "ergebnisse": [
+    {
+      "profil": "chromium-webgl-ipad-quer",
+      "renderer": "webgl",
+      "zoomE1": 2.25,
+      "zoomE2": 2.5,
+      "pixelArt": true,
+      "ladezeitMs": 592,
+      "navigation": {
+        "domContentLoaded": 195,
+        "load": 335
+      },
+      "ruhe": {
+        "bilder": 147,
+        "fps": 36.7,
+        "p95ms": 33.4,
+        "maxms": 50
+      },
+      "lauf": {
+        "bilder": 146,
+        "fps": 36.5,
+        "p95ms": 33.4,
+        "maxms": 49.9
+      },
+      "spielerBewegtPx": 40,
+      "chunks": {
+        "resident": 4,
+        "berechneterTexturspeicherMiB": 16.1,
+        "maxBakeMs": 15.4
+      },
+      "texturen": 6,
+      "jsHeapMiB": 38,
+      "dialogMitPortraet": true,
+      "fehler": []
+    },
+    {
+      "profil": "chromium-canvas-ipad-quer",
+      "renderer": "canvas",
+      "zoomE1": 2.25,
+      "zoomE2": 2.5,
+      "pixelArt": true,
+      "ladezeitMs": 279,
+      "navigation": {
+        "domContentLoaded": 193,
+        "load": 205
+      },
+      "ruhe": {
+        "bilder": 241,
+        "fps": 60.1,
+        "p95ms": 16.7,
+        "maxms": 16.8
+      },
+      "lauf": {
+        "bilder": 241,
+        "fps": 60.1,
+        "p95ms": 16.8,
+        "maxms": 16.8
+      },
+      "spielerBewegtPx": 40,
+      "chunks": {
+        "resident": 4,
+        "berechneterTexturspeicherMiB": 16.1,
+        "maxBakeMs": 13.5
+      },
+      "texturen": 6,
+      "jsHeapMiB": 29,
+      "dialogMitPortraet": true,
+      "fehler": []
+    },
+    {
+      "profil": "chromium-webgl-desktop",
+      "renderer": "webgl",
+      "zoomE1": 2,
+      "zoomE2": 2,
+      "pixelArt": true,
+      "ladezeitMs": 617,
+      "navigation": {
+        "domContentLoaded": 181,
+        "load": 309
+      },
+      "ruhe": {
+        "bilder": 157,
+        "fps": 39.1,
+        "p95ms": 33.4,
+        "maxms": 50
+      },
+      "lauf": {
+        "bilder": 152,
+        "fps": 37.9,
+        "p95ms": 33.4,
+        "maxms": 50.1
+      },
+      "spielerBewegtPx": 40,
+      "chunks": {
+        "resident": 6,
+        "berechneterTexturspeicherMiB": 24.1,
+        "maxBakeMs": 17.2
+      },
+      "texturen": 8,
+      "jsHeapMiB": 44,
+      "dialogMitPortraet": true,
+      "fehler": []
+    },
+    {
+      "profil": "webkit-ipad-quer",
+      "fehler": "Browser nicht verfügbar: browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2388/pw_run.sh"
+    }
+  ]
+}

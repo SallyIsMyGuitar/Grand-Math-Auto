@@ -811,3 +811,17 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 - Gestalterische Freigabe des Pakets durch den Game Director; unabhängiges technisches Review.
 - Bekannte Einschränkungen (diagonale Laufrichtungen gröber, Fahrzeuglicht dreht mit, Rathausdach in Standardfarbe): README.
 - Tests: `tests/unit/assets-serie.test.ts` (Regression, Prüfung, Gegenproben Bestand und Fahrzeugverschiebung, Repository unverändert).
+
+## 14. GRAFIK-05 – Technische Integration des Vertikalschnitts (13.12.2026)
+**Status:** implementiert auf dem separaten Feature-Branch `claude/grafik-05-integration` (abgeleitet von `claude/grafik-04-2-serienproduktion`, GR-25, keine interne Umschaltung). **Nicht unabhängig geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht** (AP-E07). Einzelheiten, Messwerte und Screenshots: `docs/zahlenheim/grafik-05/README.md`.
+
+### 14.1 Auslieferung
+- Vite-Asset-Importe direkt aus `art/` (gehashte Dateien in `dist/assets`); kein öffentliches Verzeichnis, keine Vite-Konfigurationsänderung.
+- `art/atlas/zh_vertikalschnitt_sprites.png` (512 × 512) mit Phaser-JSON-Hash und `art/atlas/zh_vertikalschnitt_welt.png` (720 × 736, Region x 2176–2896, y 1520–2256) entstehen mit `node scripts/assets/serie/erzeugen.mjs` und sind Teil der Serienregression.
+- Weltschicht wird in die **bestehenden Chunk-Texturen** eingebacken (AP-E05, `ChunkOverlay` in `src/scenes/chunks/chunkPainter.ts`); Ortsmarkierungen bleiben darüber. Außerhalb der Region bleibt die bisherige Darstellung (bekannter Stilbruch, kein flächiger Rollout).
+- Sprites (Atlas, `NEAREST`): Spielfigur mit 4 Laufrichtungen und Ruhebildern, Herr Winkel und Frau Bruchmann, Kleinwagen mit 32 vorgerenderten Richtungen in zwei Lackfarben, animierter Brunnen. Bildwahl rein aus Simulationszustand und -schritten (`src/scenes/pixelArt/frames.ts`); Position, Kollision, Physik und Steuerung unverändert.
+- Porträt Herr Winkel (R-08) im Charakterdialog (AP-E08); Pixel-UI (U-01 bis U-04) per `border-image` ohne Maß- oder Trefferflächenänderung; Pixelschrift für Titel (AP-E09) mit OFL-Hinweis im Menü.
+
+### 14.2 Erprobungen
+- T-V32, T-L4/8 und E1/E2 sind nur über die Testschnittstelle des E2E-Builds einstellbar (`setErprobung`), nicht im Spiel. Standard bleibt E1 mit 4 Laufrichtungen.
+- Containermessungen: `node scripts/grafik-05/messen.mjs <url> docs/zahlenheim/grafik-05`. Containerwerte sind keine Gerätemessungen; E1/E2 wird erst nach Messung auf dem Schüler-iPad entschieden (AP-E06, `docs/zahlenheim/grafik-05/pruefliste-ipad.md`).

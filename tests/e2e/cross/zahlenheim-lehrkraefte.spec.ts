@@ -220,3 +220,34 @@ test.describe('Zahlenheim: Fahrzeug stoppt vor der Lehrkraft (H-1)', () => {
     });
   }
 });
+
+// GRAFIK-05: Pixel-Art des Vertikalschnitts (Weltschicht, Sprites) und Porträt im Charakterdialog.
+test.describe('Zahlenheim: Pixel-Art-Vertikalschnitt (GRAFIK-05)', () => {
+  test('Atlas und Weltschicht geladen, Standard E1 mit vier Laufrichtungen, keine Fehler', async ({ page }) => {
+    const errors = await openGame(page, '', null);
+    const px = await page.evaluate(() => (window as unknown as { __gma: { pixelArt: () => { active: boolean; atlas: boolean; welt: boolean; richtungen: number; zoom: string } } }).__gma.pixelArt());
+    expect(px).toMatchObject({ active: true, atlas: true, welt: true, richtungen: 4, zoom: 'E1' });
+    expect(errors).toEqual([]);
+  });
+
+  test('Herr Winkel zeigt sein Porträt (128 × 128), Frau Bruchmann ohne Porträt (B-02 fehlt)', async ({ page, keys }) => {
+    await openGame(page, '', null);
+    const s = await snap(page);
+    const w = s.providers.find((q) => q.id === 'herr-winkel')!;
+    await teleport(page, w.x, w.y + 20);
+    await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+    await keys.tap('KeyL');
+    const portrait = page.getByTestId('dialog-portrait');
+    await expect(portrait).toBeVisible();
+    await expect.poll(() => portrait.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth === 128 && i.naturalHeight === 128)).toBe(true);
+    await expect(portrait).toHaveAttribute('alt', 'Porträt: Herr Winkel');
+    await page.getByTestId('dialog-close').click();
+    await simWait(page, 0.2);
+    const b = s.providers.find((q) => q.id === 'frau-bruchmann')!;
+    await teleport(page, b.x, b.y + 20);
+    await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+    await keys.tap('KeyL');
+    await expect(page.getByTestId('dialog')).toBeVisible();
+    await expect(page.getByTestId('dialog-portrait')).toHaveCount(0);
+  });
+});

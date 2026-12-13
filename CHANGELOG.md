@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-05 Spielintegration Vertikalschnitt (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- Pixel-Art des westlichen Marktplatzes im Spiel: Weltschicht in den Chunk-Texturen, Sprites für Spielfigur, Herrn Winkel, Frau Bruchmann, Kleinwagen (32 Richtungen) und Brunnen, Porträt von Herrn Winkel im Dialog, Pixel-UI und Titelschrift.
+- Auslieferung über Vite-Asset-Importe aus `art/`; Erprobungen T-V32, T-L4/8, E1/E2 nur im Testbuild; Mess- und Screenshotskript `scripts/grafik-05/messen.mjs`; Anleitung MacBook-Vorschau, iPad-Prüfliste, Vorbereitung GRAFIK-06/07.
+- Karte, Kollision, Physik, Steuerung, Mathematik und Lesekontexte unverändert. Nicht veröffentlicht.
+
 ## Unveröffentlicht – GRAFIK-04.2 Serienproduktion Grundpaket (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - 182 neue Einzelbilder unter `art/serie/` (Boden, Dächer, Rathaus, Ausstattung, Figuren mit Animationen, 32 Fahrzeugrichtungen in zwei Farben, Frau Bruchmann, UI), Pixelschrift Press Start 2P (OFL) unter `art/schrift/`.
 - Serienpipeline `scripts/assets/serie/` (Erzeugung, Regression), `pruefen.mjs --manifest serie`; Kontaktbögen, Animationsvorschauen und Referenzkomposition unter `docs/zahlenheim/grafik-04-2/`.

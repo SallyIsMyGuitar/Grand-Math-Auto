@@ -20,7 +20,7 @@ import { join, relative } from 'node:path';
 import { im } from '../lib/image.mjs';
 import { ROOT, fehlerAbfangen } from '../lib/pfade.mjs';
 
-const BEREICHE = ['art/serie', 'docs/zahlenheim/grafik-04-2'];
+const BEREICHE = ['art/serie', 'art/atlas', 'docs/zahlenheim/grafik-04-2'];
 const NICHT_ERZEUGT = /(^|\/)[^/]*\.md$/;
 
 fehlerAbfangen();

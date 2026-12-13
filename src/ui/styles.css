@@ -331,3 +331,104 @@ button:focus-visible {
     padding: 0 12px;
   }
 }
+
+/*! Pixelschrift „Press Start 2P“ – Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved
+    Font Name "Press Start 2P". Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org);
+    Lizenztext im Repository: art/schrift/press-start-2p/OFL.txt. Unverändert verwendet (GRAFIK-04.2, U-05, AP-E09). */
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('../../art/schrift/press-start-2p/PressStart2P-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* GRAFIK-05 – Pixel-Art-UI des Vertikalschnitts (U-01 bis U-04, nicht freigegeben). Nur Darstellung: Maße, Trefferflächen
+   und Layout bleiben unverändert (border-image zeichnet innerhalb der bisherigen Rahmen; Ausdehnung über die Randbreite
+   hinaus verändert das Layout nicht). Pixelschrift nur für Titel und kurze Überschriften (AP-E09). */
+.menu-panel,
+.menu-button,
+.hud-top-left {
+  border-color: transparent;
+  border-style: solid;
+  border-radius: 0;
+  background: transparent;
+  border-image: url('../../art/serie/shared/ui/shared_ui_panel_v1.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.hud-top-left {
+  border-width: 2px;
+}
+
+.action-button,
+.menu-resume {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  border-image: url('../../art/serie/shared/ui/shared_ui_taste_normal.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.action-button.pressed {
+  border-image-source: url('../../art/serie/shared/ui/shared_ui_taste_gedrueckt.png');
+  transform: none;
+  filter: none;
+}
+
+.action-button.disabled {
+  border-image-source: url('../../art/serie/shared/ui/shared_ui_taste_gesperrt.png');
+}
+
+.joystick-base {
+  border-color: transparent;
+  background: url('../../art/serie/shared/ui/shared_ui_joystick-basis_v1.png') center / 140px 140px no-repeat;
+  image-rendering: pixelated;
+}
+
+.joystick-knob {
+  border-color: transparent;
+  background: url('../../art/serie/shared/ui/shared_ui_joystick-knopf_v1.png') center / 60px 60px no-repeat;
+  image-rendering: pixelated;
+}
+
+.menu-panel h2 {
+  font-family: 'Press Start 2P', system-ui, monospace;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 12px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+}
+
+.dialog-portrait {
+  flex: none;
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+  border: 2px solid #16141b;
+}
+
+.dialog-portrait[hidden] {
+  display: none;
+}
+
+@media (max-height: 420px) {
+  .dialog-portrait {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.menu-licence {
+  margin: 8px 0 12px;
+  font-size: 11px;
+  opacity: 0.7;
+}

@@ -5,6 +5,7 @@ import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type Missio
 import { abandonMission } from '../missions/state';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
+import { portraitFor } from './portraits';
 
 /** DOM-Overlay: Weltanzeige, Minimap, Menü, Joystick und kontextabhängige Aktionstasten. */
 export class Hud {
@@ -60,7 +61,9 @@ export class Hud {
       </div>
       <div class="menu-overlay dialog-overlay" data-testid="dialog" hidden>
         <div class="menu-panel dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-greeting">
-          <h2 id="dialog-title" data-testid="dialog-title"></h2>
+          <div class="dialog-head">
+            <h2 id="dialog-title" data-testid="dialog-title"></h2>
+          </div>
           <p class="dialog-new" data-testid="dialog-discovery" hidden>Neu entdeckt!</p>
           <p id="dialog-greeting" data-testid="dialog-greeting"></p>
           <div class="dialog-offer">
@@ -78,6 +81,7 @@ export class Hud {
           <h2 id="menu-title">Menü</h2>
           <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen und Weltwechsel sind noch nicht verfügbar. Mathematikmissionen gibt es bei der Lehrkraft und am Auftragsterminal.</p>
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
+          <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1.</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
         </div>
       </div>`;
@@ -184,6 +188,21 @@ export class Hud {
       this.dialog.querySelector(`[data-testid="${id}"]`)!.textContent = text;
     };
     set('dialog-title', provider.displayName);
+    // Porträt im Charakterdialog (AP-E08), nur wenn für die Lehrkraft ein freigegebenes Porträt vorliegt. Das Bildelement
+    // entsteht erst hier (aus einer festen Asset-URL, nie aus Eingaben) und wird sonst entfernt.
+    const head = this.dialog.querySelector<HTMLElement>('.dialog-head')!;
+    head.querySelector('[data-testid="dialog-portrait"]')?.remove();
+    const src = portraitFor(provider.id);
+    if (src) {
+      const portrait = document.createElement('img');
+      portrait.className = 'dialog-portrait';
+      portrait.dataset['testid'] = 'dialog-portrait';
+      portrait.width = 128;
+      portrait.height = 128;
+      portrait.src = src;
+      portrait.alt = `Porträt: ${provider.displayName}`;
+      head.prepend(portrait);
+    }
     set('dialog-greeting', provider.greeting);
     // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall. Ohne beides
     // (reiner Charakter-Anbieter, G9) entfällt der Angebotsblock vollständig: keine provisorische Mission sichtbar.

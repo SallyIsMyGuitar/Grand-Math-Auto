@@ -210,6 +210,13 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       app.missions.onAccepted((e) => (lastSeed = e.seed));
     },
     isRunning: (): boolean => app !== null,
+    /** GRAFIK-05: Pixel-Art-Stand (nur lesend). */
+    pixelArt: () => {
+      const { scene, game } = cur();
+      return { active: scene.pixelArt, ...scene.erprobungsStand, atlas: game.textures.exists('gma-px-sprites'), welt: game.textures.exists('gma-px-welt') };
+    },
+    /** GRAFIK-05: Erprobungen T-L4/8 und E1/E2 – nur Testbuild, kein Umschalter im Spiel. */
+    setErprobung: (e: { richtungen?: 4 | 8; zoom?: 'E1' | 'E2' }): void => cur().scene.setErprobung(e),
   };
   (window as unknown as { __gma: typeof api }).__gma = api;
   document.documentElement.dataset['gmaBuild'] = 'e2e';

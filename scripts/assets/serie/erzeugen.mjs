@@ -2,7 +2,7 @@
 /**
  * Einstieg der Serienproduktion GRAFIK-04.2 (gleicher Ablauf wie scripts/assets/erzeugen.mjs für GRAFIK-04.1).
  * Aufruf (aus jedem Verzeichnis): node scripts/assets/serie/erzeugen.mjs [--ziel <ordner>]   (Standard: Repository)
- * Schreibt art/serie/ und docs/zahlenheim/grafik-04-2/ (ohne README, Prompt und Prüfbericht); art/src/ bleibt unberührt.
+ * Schreibt art/serie/, art/atlas/ (GRAFIK-05) und docs/zahlenheim/grafik-04-2/ (ohne README, Prompt und Prüfbericht); art/src/ bleibt unberührt.
  *
  * Ablauf:
  * 1. Vorprüfung: ImageMagick (convert, identify) vorhanden, Eingaben lesbar (freigegebene Referenzassets, Schrift).

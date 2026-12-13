@@ -1072,3 +1072,9 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 
 ## GRAFIK-04.2 – Serienproduktion (13.12.2026, Branch claude/grafik-04-2-serienproduktion)
 - `tests/unit/assets-serie.test.ts` (6 Tests, gleiche ImageMagick- und Pflichtregel wie die Asset-Pipeline): Serienregression (zwei Läufe bytegleich), `pruefen.mjs --manifest serie` 182/182, Gegenproben zusätzliche Datei im Bestand und um 1 px verschobenes Fahrzeug, Repository unverändert.
+
+## GRAFIK-05 – Spielintegration Vertikalschnitt (13.12.2026, Branch claude/grafik-05-integration)
+- Unit: `tests/unit/pixel-art.test.ts` (12 Tests: Richtungswahl 4/8/32, Atlasvollständigkeit aller auswählbaren Bilder, schrittbasierte Animation, Zoom E1 unverändert und E2 ganzzahlig, Weltschicht im Chunk mit Ortsmarkierungen darüber, Regionabdeckung). Serienregression schließt `art/atlas` ein.
+- E2E: `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` um „Pixel-Art-Vertikalschnitt (GRAFIK-05)“ ergänzt (Atlas und Weltschicht geladen, E1/4 Richtungen; Porträt Herr Winkel 128 × 128, Frau Bruchmann ohne Porträt). Das Porträtbild entsteht erst beim Öffnen des Dialogs, damit der Schutztest „kein `img` im HUD“ (`worlds.spec.ts`) unverändert gilt.
+- Lokal (Container, `GMA_CHROMIUM_PATH` auf das vorinstallierte Chromium): Projekte chromium-desktop, chromium-ipad-landscape, chromium-canvas-fallback vollständig (787 Tests; nach Korrektur von Porträtelement und Weltnamenschrift 16 zuvor fehlgeschlagene Tests und die neuen Tests in 186 von 186 bestanden). WebKit lokal nicht installiert, nicht ausgeführt.
+- Containermessungen und Screenshots: `node scripts/grafik-05/messen.mjs` (`docs/zahlenheim/grafik-05/`); keine Gerätemessung.

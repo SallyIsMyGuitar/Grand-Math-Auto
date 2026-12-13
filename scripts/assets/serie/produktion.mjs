@@ -5,6 +5,7 @@
  *   art/serie/<welt>/<kategorie>/        native Assets laut serie/manifest.mjs (nicht freigegeben)
  *   docs/zahlenheim/grafik-04-2/         Kontaktbögen 1× und 4×, Animationsvorschauen (GIF), Richtungsbögen,
  *                                        Referenzkomposition des gesamten Ausschnitts x 2280–2800, y 1720–2080
+ *   art/atlas/                           GRAFIK-05: Sprite-Atlas (PNG + Phaser-JSON) und Weltschicht des Vertikalschnitts
  * Die freigegebenen Referenzassets (art/src/, R-01 bis R-08) werden gelesen, nicht verändert.
  */
 import { join } from 'node:path';
@@ -14,7 +15,9 @@ import { Img, im } from '../lib/image.mjs';
 import { MANIFEST } from './manifest.mjs';
 import { MANIFEST as REFERENZ } from '../manifest.mjs';
 import { bilder } from './bilder.mjs';
-import { referenzkomposition } from './komposition.mjs';
+import { referenzkomposition, weltschicht, WELTREGION } from './komposition.mjs';
+import { atlas } from './atlas.mjs';
+import { writeFileSync } from 'node:fs';
 
 fehlerAbfangen();
 const ZIEL = erzeugungsZiel();
@@ -110,4 +113,14 @@ const k = referenzkomposition(alle);
 k.write(join(DOK, 'referenzkomposition_ausschnitt_1x.png'));
 k.scale(2).write(join(DOK, 'referenzkomposition_ausschnitt_2x.png'));
 k.scale(4).write(join(DOK, 'referenzkomposition_ausschnitt_4x.png'));
+// GRAFIK-05: Spielauslieferung (Vite-Import aus art/atlas/, kein public/)
+const ATL = join(ZIEL, 'art/atlas');
+mkdirSync(ATL, { recursive: true });
+const sprites = atlas(alle, 'zh_vertikalschnitt_sprites.png');
+sprites.img.write(join(ATL, 'zh_vertikalschnitt_sprites.png'));
+writeFileSync(join(ATL, 'zh_vertikalschnitt_sprites.json'), `${JSON.stringify(sprites.json, null, 1)}\n`);
+const welt = weltschicht(alle);
+welt.write(join(ATL, 'zh_vertikalschnitt_welt.png'));
+writeFileSync(join(ATL, 'zh_vertikalschnitt_welt.json'), `${JSON.stringify({ bild: 'zh_vertikalschnitt_welt.png', region: WELTREGION })}\n`);
+welt.scale(2).write(join(DOK, 'weltschicht_vertikalschnitt_2x.png'));
 console.log(`GRAFIK-04.2: ${MANIFEST.length} Assets, Kontaktbögen, Animationen und Referenzkomposition geschrieben.`);
