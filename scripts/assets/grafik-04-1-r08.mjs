@@ -7,13 +7,16 @@
  * Korrekturen zur Abstimmung mit der Weltfigur R-07 → PNG nativ und 4× Vorschau.
  */
 import { join, dirname } from 'node:path';
-import { mkdirSync } from 'node:fs';
-import { Img, im } from './lib/image.mjs';
+import { mkdirSync, existsSync } from 'node:fs';
+import { Img } from './lib/image.mjs';
 import { C } from './lib/palette.mjs';
-import { ROOT } from './lib/pfade.mjs';
-const QUELLE = join(ROOT, 'docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png');
-const ZIEL = join(ROOT, 'art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png');
-const VORSCHAU = join(ROOT, 'docs/zahlenheim/grafik-04/referenz/vorschau/zh_por_herr-winkel_v1_4x.png');
+import { quellWurzel, erzeugungsZiel, fehlerAbfangen, REF_REL } from './lib/pfade.mjs';
+
+fehlerAbfangen();
+const Z = erzeugungsZiel(); // Ausgabewurzel; Eingaben (KI-Quelle) unter ROOT
+const QUELLE = join(quellWurzel(), 'docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png');
+const ZIEL = join(Z, 'art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png');
+const VORSCHAU = join(Z, REF_REL, 'vorschau/zh_por_herr-winkel_v1_4x.png');
 const N = 128;
 
 // Teilpalette des Porträts, abgestimmt auf R-07 (Sakko A7/A5/B1, Haar N6/N5/N4, Haut H4/H3/H2,
@@ -50,9 +53,10 @@ const naechste = (r, g, b) => {
   return cache.get(k);
 };
 
-const groesse = im('identify', ['-format', '%w %h', QUELLE]).toString().trim().split(' ').map(Number);
-const [SW, SH] = groesse;
-const raw = im('convert', [QUELLE, '-depth', '8', 'rgb:-'], { maxBuffer: 64 << 20 });
+if (!existsSync(QUELLE)) throw new Error(`KI-Quelle fehlt: ${QUELLE}`);
+const quelle = Img.read(QUELLE); // verständlicher Fehler mit Pfad, falls beschädigt
+const SW = quelle.w, SH = quelle.h, raw = quelle.d;
+if (SW < 512 || SH < 512 || SW !== SH) throw new Error(`KI-Quelle ungeeignet (${SW} × ${SH}, verlangt quadratisch ab 512 px): ${QUELLE}`);
 
 // 1. Mehrheitsentscheid je Zielzelle
 let feld = [];
@@ -61,7 +65,7 @@ for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
   const rx = (x1 - x0) * 0.2, ry = (y1 - y0) * 0.2;
   const zaehler = new Map();
   for (let sy = Math.ceil(y0 + ry); sy < y1 - ry; sy++) for (let sx = Math.ceil(x0 + rx); sx < x1 - rx; sx++) {
-    const i = (sy * SW + sx) * 3;
+    const i = (sy * SW + sx) * 4;
     const id = naechste(raw[i], raw[i + 1], raw[i + 2]);
     zaehler.set(id, (zaehler.get(id) || 0) + 1);
   }
@@ -95,10 +99,10 @@ const farben = new Set(feld);
 console.log(`R-08: ${N} × ${N}, ${farben.size} Farben (${[...farben].join(' ')})`);
 
 // Abgleichbild (kein Asset): Porträt 4-fach (512 × 512) neben Weltfigur R-07 16-fach (256 × 384), Grund N6
-const welt = Img.read(join(ROOT, 'art/src/zahlenheim/lehrkraft/zh_lk_herr-winkel_idle-s-0.png'));
+const welt = Img.read(join(Z, 'art/src/zahlenheim/lehrkraft/zh_lk_herr-winkel_idle-s-0.png'));
 const abgleich = new Img(512 + 32 + 256 + 32, 512 + 32);
 abgleich.rect(0, 0, abgleich.w, abgleich.h, 'N6');
 abgleich.blit(img.scale(4), 16, 16);
 abgleich.blit(welt.scale(16), 512 + 32 + 0, 16 + 64);
-abgleich.write(join(ROOT, 'docs/zahlenheim/grafik-04/referenz/r08_abgleich-weltfigur.png'));
-img.write(join(ROOT, 'docs/zahlenheim/grafik-04/referenz/vorschau/zh_por_herr-winkel_v1_1x.png'));
+abgleich.write(join(Z, REF_REL, 'r08_abgleich-weltfigur.png'));
+img.write(join(Z, REF_REL, 'vorschau/zh_por_herr-winkel_v1_1x.png'));

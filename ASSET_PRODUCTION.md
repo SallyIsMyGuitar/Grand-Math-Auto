@@ -659,30 +659,46 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
   - Prüfskript: Für Porträts kommen die Regeln „höchstens 24 Farben“ und „keine isolierten Einzelpixel“ hinzu; Ergebnis bestanden.
 - Keine Serienproduktion, keine Spielintegration. GRAFIK-04.2 bleibt bis zum gesonderten Auftrag nicht begonnen.
 
-## 11. GRAFIK-04.1.4 – Technische Korrekturen nach dem Selbstreview (13.12.2026)
-**Status:** umgesetzt auf `claude/friendly-davinci-neimal`; unabhängiges Review (Codex) ausstehend. **GR-37 (R-08) ist freigegeben** (GR-38). Alle 22 Produktionsassets sind bytegleich geblieben; geändert wurden nur Skripte, CI, Abnahmebilder-Dateiname und Dokumentation.
+## 11. GRAFIK-04.1.4 – Technische Korrekturen nach Codex-Review GRAFIK-R01 bis R08 (13.12.2026)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal`; Nachprüfung durch Codex ausstehend. **GR-37 (R-08) ist endgültig freigegeben** (GR-38). Alle 22 Produktionsassets und die Palettendateien sind bytegleich zum freigegebenen Stand (`14b0661`). Die zwischenzeitlich ergänzte CI-Änderung (Commit `64bbbdb`) ist auf Anweisung des Game Directors zurückgenommen; `.github/workflows/ci.yml` entspricht wieder `main`. Die CI-Integration der Asset-Prüfung wird gesondert entschieden.
 
-**Befehle (aus jedem Verzeichnis aufrufbar):**
+### 11.1 Befehle (aus jedem Verzeichnis aufrufbar, Voraussetzung ImageMagick 6)
 | Befehl | Zweck |
 |---|---|
-| `node scripts/assets/erzeugen.mjs` | erzeugt alles: `grafik-04-1.mjs` (R-01 bis R-07, R-09, R-10), danach `grafik-04-1-r08.mjs` (R-08 aus der KI-Quelle) |
-| `node scripts/assets/pruefen.mjs [--bericht <pfad>]` | Asset-Prüfung; Berichtspfad relativ zum Aufrufverzeichnis oder absolut |
-| `node scripts/assets/regression.mjs [--nur-pixel]` | Produktionsregression: erzeugt neu, vergleicht 52 Dateien byte- und pixelgleich (CI: nur pixelgleich gefordert), danach Asset-Prüfung |
-| `node scripts/assets/vorher-nachher.mjs` | erzeugt die Vorher-nachher-Bilder `r091_*` aus Commit `202ef5d` und dem aktuellen R-09 (braucht die Git-Historie, daher nicht Teil der Regression) |
+| `node scripts/assets/erzeugen.mjs [--ziel <ordner>]` | einziger Einstieg der Erzeugung: Vorprüfung (ImageMagick, Eingaben), Erzeugung in einem leeren temporären Arbeitsordner (`grafik-04-1.mjs`, danach `grafik-04-1-r08.mjs`), Übernahme ins Ziel nur nach vollständigem Erfolg; Standardziel ist das Repository |
+| `node scripts/assets/pruefen.mjs [--ziel <ordner>] [--bericht <pfad>]` | Asset-Prüfung des Repositorys oder eines Zielordners |
+| `node scripts/assets/regression.mjs [--nur-pixel]` | Produktionsregression in temporären Ordnern, ohne Veränderung eingecheckter Dateien |
+| `node scripts/assets/vorher-nachher.mjs` | Abnahmebilder `r091_*` aus Commit `202ef5d` und aktuellem R-09 (braucht die Git-Historie; nicht Teil der Regression) |
+| `npx vitest run tests/unit/assets-pipeline.test.ts` | Regression und alle Gegenproben als dauerhafte Tests (22 Tests); ohne ImageMagick übersprungen |
 
-**Korrekturen:**
-| Befund (Selbstreview GRAFIK-04.1.3) | Korrektur |
-|---|---|
-| P1-01 Hauptskript bricht ab (Porträt im Manifest) | Manifestfeld `erzeuger`; jedes Erzeugungsskript schreibt nur seine Einträge; Einstieg `erzeugen.mjs` |
-| P2-01 Ankerprüfung zu schwach | exakter Soll-Begrenzungsrahmen `rahmen` je Sprite und Regel „Anker in der Rahmenmitte ±1 px“ (`ankerMitte`: Fahrzeug `xy`, Figuren `x`); 1 px Versatz wird erkannt. Für GRAFIK-04.2 je Richtung bzw. Frame einen Rahmen eintragen |
-| P2-02 Asset-Skripte nicht in der CI | Job „Typprüfung, Unit-Tests, Build“: Schritte „ImageMagick bereitstellen“ und „Asset-Regression“ (`--nur-pixel`); Jobnamen und Pflichtjobs unverändert |
-| P3-1 Pfade vom Arbeitsverzeichnis abhängig | gemeinsamer `ROOT` aus `scripts/assets/lib/pfade.mjs`; `--bericht` relativ zum Aufrufverzeichnis |
-| P3-2 Stacktrace ohne ImageMagick | Wrapper `im()` in `lib/image.mjs`: verständliche Meldung, Exit-Code 2 |
-| P3-3 Vorher-nachher-Bilder nicht reproduzierbar | `vorher-nachher.mjs`; erzeugt beide Bilder bytegleich zum eingecheckten Stand |
-| P3-4 irreführender Name des Abgleichbilds | `r08_abgleich-weltfigur.png` (Porträt 4-fach, Weltfigur 16-fach), Kommentar korrigiert |
-| P3-5 Prüfberichtskopf veraltet | Kopf nennt alle Prüfregeln. Der zweite Teil des Befunds (Zeile zu den Palettendateien) war unbegründet: Dort steht bereits `palette.mjs` als einzige Quelle |
-| P3-6 keine Nachbarkantenprüfung im Dach-Kachelsatz | `kachelsatz.nachbarn` (69 Zellpaare nach dem Aufbau in `dach.mjs`); Übergänge über die Kante müssen innen vorkommen |
+Die Erzeugungsskripte `grafik-04-1.mjs` und `grafik-04-1-r08.mjs` verweigern den direkten Aufruf (Ausgabe nur über den isolierten Arbeitsordner von `erzeugen.mjs`).
 
-**Bekannte Abweichung R-01 (eingefroren):** Die neue Nachbarkantenprüfung misst am freigegebenen Kachelsatz 12 Übergänge, die nur an Kanten vorkommen (Traufe Ost übereinander 2, Varianten der Dachflächen zu Mitte bzw. Ortgang je 1). Da R-01 freigegeben und unveränderlich ist (GR-35), sind die Werte als `kachelsatz.bekannt` im Manifest festgeschrieben; jede Änderung ist ein Fehler. Für neue Dach-Kachelsätze in GRAFIK-04.2 gilt die Regel ohne Ausnahme.
+### 11.2 Prüfregeln (Stand 04.1.4)
+- **Maße, Palette, Alpha, Dateiname** wie bisher.
+- **Kachelgruppen 2 × 2:** Zulässig sind nur Übergänge im Inneren der Einzelkacheln. Die inneren Grenzen (v1|v2, v3|v4, v1/v3, v2/v4) und die äußeren Grenzen (Umbruch des Verbunds) werden getrennt dagegen geprüft; innere Grenzen fließen nicht mehr in die zulässigen Werte ein.
+- **Randlinien:** Eine einfarbige Strecke entlang einer Randspalte oder -zeile darf nicht länger sein als die längste Strecke derselben Farbe im Kachelinneren (höchstens 8 px, wenn die Farbe innen fehlt). Gilt für Gruppen und Einzelkacheln.
+- **Grenzen der automatischen Nahtprüfung:** Die Übergangsprüfung erkennt nur neue Farbpaare an einer Grenze. Eine Randlinie aus einer Farbe, die im Inneren ohnehin an dieselben Nachbarfarben grenzt (Gegenprobe N3 im Asphalt), fällt ihr nicht auf. Das fängt erst die Randlinienprüfung ab: Ohne sie schlägt die Gegenprobe nicht an (Mutationstest). Nicht erkannt werden weiterhin Muster, die gleich lang wie innere Strecken sind, flächige Helligkeitssprünge zwischen Kacheln ohne neue Farbpaare und die optische Wiederholung über größere Flächen. Diese bleiben Gegenstand der Sichtprüfung (Prüfliste 6–11).
+- **Dach-Kachelsatz:** Leere Zellen müssen vollständig Alpha 0 haben (auch keine Schattenpixel). 69 Nachbarkanten werden geprüft; die 12 gemessenen Kantenübergänge des freigegebenen R-01 sind als `kachelsatz.bekannt` eingefroren, jede Änderung ist ein Fehler.
+- **Schattengeometrie je Assettyp:** Sprites mit `schattenVersatz` (2, 2): Die Schattenpixel müssen exakt der versetzten Silhouette entsprechen. Gebäudeschatten mit `schattenGebaeude` (176, 144, 4): exakt der Grundriss, um 4 px nach Südosten versetzt, ohne den Grundriss selbst. In Kacheln und deckenden Assets sind keine Schattenpixel zulässig; Schattenpixel ohne Regel sind ein Fehler.
+- **Anker:** Ankerpixel deckend, exakter Soll-Begrenzungsrahmen (`rahmen`), Anker in der Rahmenmitte ±1 px (`ankerMitte`).
+- **Porträts:** 16–24 Farben (`minFarben`, `maxFarben`), keine isolierten Einzelpixel außer N0.
+- **Bestandsabgleich:** Jede Datei unter `art/src/` muss im Manifest stehen, jeder Manifesteintrag muss existieren.
+- **Beschädigte Dateien:** werden als Fehler mit Dateipfad gemeldet („PNG nicht lesbar …“), kein Stacktrace.
 
-**Nachweise:** Regression lokal byte- und pixelgleich (52 Dateien), Asset-Prüfung 22 von 22 bestanden. Negativtests: 1 px Fahrzeugversatz, geänderte Dachkante, geänderte Skriptausgabe, veränderte Assetdatei und fehlendes ImageMagick werden erkannt; absolute `--bericht`-Pfade funktionieren.
+### 11.3 Korrekturmatrix GRAFIK-R01 bis R08
+Testnachweise in `tests/unit/assets-pipeline.test.ts` (alle bestanden, lokal am 13.12.2026).
+
+| Befund | Korrektur | Testnachweis |
+|---|---|---|
+| R01 (P1) Erzeugung aus leeren Ordnern, zwei Läufe bytegleich | `erzeugen.mjs` erzeugt alles (einschließlich R-08) in einen leeren Arbeitsordner; Manifestfeld `erzeuger`; `regression.mjs` führt zwei vollständige Läufe aus leeren Zielordnern aus und vergleicht sie untereinander (bytegleich) und mit dem Bestand (byte- und pixelgleich, 52 Dateien) | „R01/R08: Produktionsregression …“, „R01: Basiserzeugung besteht die Asset-Prüfung“ |
+| R02 (P2) innere und äußere Gruppengrenzen getrennt | `gruppenNaht()`: zulässige Übergänge nur aus dem Kachelinneren, Grenzen innen und außen je Achse gezählt; zusätzlich `randLinien()` | „R02: N0-Linie … x = 15, y = 1…14“ (innen x), „R02: harte Naht an der äußeren Gruppengrenze“, „R02: N3-Randlinie …“, „R02: fehlendes Gruppenteil“; Grenzen dokumentiert in 11.2 |
+| R03 (P2) leere Dachzellen Alpha 0, Schattengeometrie | Leerzellenregel auf Alpha > 0; exakte Soll-Masken `schattenVersatz` und `schattenGebaeude` | „R03: Schattenpixel bei (55, 55) in leerer Dachzelle“, „R03: vollständig transparenter Gebäudeschatten“, „R03: isolierter Schattenpixel bei (0, 0)“, „R03: Schattenpixel in deckender Kachel“ |
+| R04 (P2) Porträt 16–24 Farben | `minFarben: 16`, `maxFarben: 24` | „R04: vollständig mit N0 gefülltes Porträt“, „R04: isolierter Einzelpixel im Porträt“ |
+| R05 (P2) Manifest und Dateibestand, Fahrzeuglage | Bestandsabgleich `art/src/` ↔ Manifest; exakter Rahmen | „R05: zusätzliche Datei art/src/FEHLER.png“, „R05: Fahrzeug um 1 px verschoben“, „… um 3 px verschoben“ |
+| R06 (P3) Werkzeuge, Eingaben, beschädigte PNG, keine Teilausgaben | Vorprüfung in `erzeugen.mjs`; `Img.read` meldet beschädigte Dateien mit Pfad; Prüfung der KI-Quelle (quadratisch, ab 512 px); Übernahme erst nach vollständigem Erfolg; Direktaufruf der Erzeuger verweigert | „R06: beschädigte PNG-Datei wird mit Dateipfad gemeldet“, „R06: ohne ImageMagick … Exit-Code 2, Ziel bleibt leer“, „R06: beschädigte KI-Quelle – Abbruch vor dem Schreiben“, „R06: Fehler im zweiten Erzeugungsschritt … keine Teilausgabe“, „R06: Erzeugungsskripte schreiben nicht direkt ins Repository“ |
+| R07 (P3) Dokumentation konsolidieren, GR-37 endgültig | dieser Abschnitt, `DECISIONS.md` GR-38, `TASKS.md`, `AGENTS.md`, `CHANGELOG.md`, `TESTING.md`, Prüfbericht, Assetregister (R-08 freigegeben), PR-Beschreibung #37 | Sichtprüfung der Dokumente; Prüfbericht neu erzeugt |
+| R08 (P3) Regression und Gegenproben isoliert und dauerhaft | alle Läufe in temporären Verzeichnissen; Hash-Vergleich des Repositorys vor und nach dem Lauf; Gegenproben als Vitest-Tests | „R08: eingecheckte Dateien sind nach allen Läufen unverändert“ sowie alle oben genannten Tests |
+
+Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichnis), `--bericht` relativ zum Aufrufverzeichnis, Meldung bei fehlendem ImageMagick, `vorher-nachher.mjs`, Abgleichbild `r08_abgleich-weltfigur.png`, Nachbarkantenprüfung im Dach-Kachelsatz.
+
+**Einschränkung:** Die Asset-Tests laufen nur, wenn ImageMagick vorhanden ist. Ob der GitHub-Runner es enthält, zeigt der CI-Lauf (Test ausgeführt oder übersprungen); die CI-Integration bleibt eine gesonderte Entscheidung.

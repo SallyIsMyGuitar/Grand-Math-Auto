@@ -9,12 +9,17 @@
  * isolierte Einzelpixel. Zusätzlich: Palettendatei vollständig (45 Farben, keine Reserve belegt).
  * Exit-Code 1 bei einem Fehler, 2 bei fehlendem ImageMagick.
  */
-import { existsSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { join, resolve, relative } from 'node:path';
 import { Img } from './lib/image.mjs';
 import { PALETTE, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
 import { MANIFEST } from './manifest.mjs';
-import { ROOT } from './lib/pfade.mjs';
+import { ROOT, fehlerAbfangen } from './lib/pfade.mjs';
+
+fehlerAbfangen();
+// Prüfwurzel: Repository oder ein Zielordner der Erzeugung (--ziel, z. B. aus regression.mjs)
+const zi = process.argv.indexOf('--ziel');
+const BASIS = zi > 0 ? resolve(process.cwd(), process.argv[zi + 1]) : ROOT;
 
 const NAME = /^(zh|shared)_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*$/;
 const ergebnisse = [];
@@ -49,6 +54,67 @@ function zelle(img, i, j, t) {
   return z;
 }
 
+const farbKey = (a, b) => {
+  const ka = a.slice(0, 3).join(','), kb = b.slice(0, 3).join(',');
+  return ka === kb ? 'gleich' : `${ka}>${kb}`;
+};
+
+/** Gruppennaht: Übergänge nur aus dem Inneren der t × t-Einzelkacheln; Grenzen innen/außen getrennt gezählt. */
+function gruppenNaht(g, t) {
+  const innen = { x: new Set(['gleich']), y: new Set(['gleich']) };
+  const grenzen = [];
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+    if ((x + 1) % t) innen.x.add(farbKey(g.rgba(x, y), g.rgba(x + 1, y)));
+    if ((y + 1) % t) innen.y.add(farbKey(g.rgba(x, y), g.rgba(x, y + 1)));
+  }
+  const zaehl = { 'innen-x': [0, 0], 'außen-x': [0, 0], 'innen-y': [0, 0], 'außen-y': [0, 0] };
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+    if ((x + 1) % t === 0) {
+      const z = zaehl[x === g.w - 1 ? 'außen-x' : 'innen-x'];
+      z[1]++; if (!innen.x.has(farbKey(g.rgba(x, y), g.rgba((x + 1) % g.w, y)))) z[0]++;
+    }
+    if ((y + 1) % t === 0) {
+      const z = zaehl[y === g.h - 1 ? 'außen-y' : 'innen-y'];
+      z[1]++; if (!innen.y.has(farbKey(g.rgba(x, y), g.rgba(x, (y + 1) % g.h)))) z[0]++;
+    }
+  }
+  for (const [k, [neu, n]] of Object.entries(zaehl)) { const [art, achse] = k.split('-'); grenzen.push([art, achse, neu, n]); }
+  return grenzen;
+}
+
+/**
+ * Randlinien-Prüfung (Ergänzung zur Übergangsprüfung, GRAFIK-R02): Eine Linie aus einer Farbe, die im Kachelinneren
+ * vorkommt (z. B. N3 im Asphalt), erzeugt keine neuen Übergänge und fällt der Mengenprüfung nicht auf. Daher:
+ * Die längste einfarbige Strecke entlang jeder Rand-Spalte bzw. -Zeile einer Kachel darf nicht länger sein als die
+ * längste Strecke derselben Farbe in einer inneren Spalte bzw. Zeile (und höchstens 8 px, falls innen nicht vorhanden).
+ */
+function randLinien(g, t, achsen) {
+  const befunde = [];
+  const lauf = (pix) => { // längste Strecke je Farbe
+    const m = new Map(); let c = null, n = 0;
+    for (const p of pix) { if (p === c) n++; else { c = p; n = 1; } m.set(c, Math.max(m.get(c) || 0, n)); }
+    return m;
+  };
+  for (const achse of achsen) {
+    const innen = new Map(), rand = [];
+    for (let ky = 0; ky < g.h / t; ky++) for (let kx = 0; kx < g.w / t; kx++) for (let k = 0; k < t; k++) {
+      const pix = [];
+      for (let s = 0; s < t; s++) {
+        const [x, y] = achse === 'x' ? [kx * t + k, ky * t + s] : [kx * t + s, ky * t + k];
+        pix.push(g.rgba(x, y).slice(0, 3).join(','));
+      }
+      const m = lauf(pix);
+      if (k === 0 || k === t - 1) rand.push([kx, ky, k, m]);
+      else for (const [c, n] of m) innen.set(c, Math.max(innen.get(c) || 0, n));
+    }
+    for (const [kx, ky, k, m] of rand) for (const [c, n] of m) {
+      const grenze = innen.has(c) ? innen.get(c) : 8;
+      if (n > grenze && n >= 8) befunde.push(`Randlinie ${achse === 'x' ? 'Spalte' : 'Zeile'} ${k} in Kachel (${kx}, ${ky}): ${n} px Farbe ${RGB_TO_ID.get(c) || c} (innen höchstens ${grenze})`);
+    }
+  }
+  return [...new Set(befunde)];
+}
+
 function naht(img, achse) {
   const key = (a, b) => {
     const ka = a.slice(0, 3).join(','), kb = b.slice(0, 3).join(',');
@@ -66,9 +132,10 @@ function naht(img, achse) {
 
 for (const m of MANIFEST) {
   const fehler = [], hinweise = [];
-  const pfad = join(ROOT, m.pfad);
+  const pfad = join(BASIS, m.pfad);
   if (!existsSync(pfad)) { ergebnisse.push({ m, fehler: ['Datei fehlt'], hinweise, farben: 0 }); continue; }
-  const img = Img.read(pfad);
+  let img;
+  try { img = Img.read(pfad); } catch (e) { ergebnisse.push({ m, fehler: [e.message.replace(BASIS + '/', '')], hinweise, farben: 0 }); continue; }
   if (img.w !== m.w || img.h !== m.h) fehler.push(`Maß ${img.w} × ${img.h} statt ${m.w} × ${m.h}`);
   if (!NAME.test(m.id) || !m.pfad.endsWith(`/${m.id}.png`)) fehler.push('Dateiname verletzt die Namensregel');
   const farben = new Set();
@@ -86,10 +153,14 @@ for (const m of MANIFEST) {
   if (m.art === 'kachelsatz') {
     const t = m.kachelsatz.t, leer = new Set(m.kachelsatz.leer.map(([i, j]) => `${i},${j}`));
     for (let j = 0; j < img.h / t; j++) for (let i = 0; i < img.w / t; i++) {
-      let opak = 0;
-      for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) if (img.alpha(i * t + x, j * t + y) === 255) opak++;
-      const soll = leer.has(`${i},${j}`) ? 0 : t * t;
-      if (opak !== soll) fehler.push(`Zelle (${i}, ${j}): ${opak} deckende Pixel statt ${soll}`);
+      let opak = 0, sichtbar = 0;
+      for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) {
+        const a = img.alpha(i * t + x, j * t + y);
+        if (a === 255) opak++;
+        if (a !== 0) sichtbar++;
+      }
+      if (leer.has(`${i},${j}`)) { if (sichtbar) fehler.push(`Leere Zelle (${i}, ${j}): ${sichtbar} Pixel mit Alpha > 0 (verlangt: vollständig Alpha 0)`); }
+      else if (opak !== t * t) fehler.push(`Zelle (${i}, ${j}): ${opak} deckende Pixel statt ${t * t}`);
     }
     if (img.w % t || img.h % t) fehler.push('Kachelsatz nicht auf dem 16-px-Raster');
     if (m.kachelsatz.nachbarn) {
@@ -111,6 +182,7 @@ for (const m of MANIFEST) {
   }
   if (m.art === 'schatten' && farben.size) fehler.push('Schattenasset enthält deckende Pixel');
   if (m.maxFarben && farben.size > m.maxFarben) fehler.push(`${farben.size} Farben, höchstens ${m.maxFarben} zulässig`);
+  if (m.minFarben && farben.size < m.minFarben) fehler.push(`${farben.size} Farben, mindestens ${m.minFarben} verlangt`);
   if (m.maxFarben) {
     // Pixelraster: keine isolierten Einzelpixel außer Kontur N0 (Rauschen/Kantenglättung)
     let einzel = 0;
@@ -129,9 +201,38 @@ for (const m of MANIFEST) {
     (einzel ? fehler : hinweise).push(`${einzel} isolierte Einzelpixel${einzel ? '' : ' – sauberes Pixelraster'}; ${farben.size} Farben`);
   }
   if (m.art === 'sprite' && !schatten) hinweise.push('kein Schlagschatten');
-  if (m.art === 'kachel' && m.naht) for (const achse of m.naht) {
-    const { neu, n } = naht(img, achse);
-    (neu === 0 ? hinweise : fehler).push(`Naht ${achse}: ${neu} von ${n} Übergängen nur an der Naht${neu === 0 ? ' – nahtlos' : ' – sichtbare Naht'}`);
+  // Schattengeometrie je Assettyp (GRAFIK-R03): Soll-Maske berechnen und exakt vergleichen
+  const istSchatten = (x, y) => img.alpha(x, y) === SHADOW_ALPHA;
+  const deckendXY = (x, y) => x >= 0 && y >= 0 && x < img.w && y < img.h && img.alpha(x, y) === 255;
+  let sollMaske = null;
+  if (m.schattenVersatz) {
+    // Schlagschatten als versetzte Silhouette (GR-32): Schatten genau dort, wo die um (dx, dy) verschobene Figur liegt, die Figur selbst aber nicht
+    const [dx, dy] = m.schattenVersatz;
+    sollMaske = (x, y) => !deckendXY(x, y) && deckendXY(x - dx, y - dy);
+  } else if (m.schattenGebaeude) {
+    // Gebäudeschatten: Grundriss w × h um v nach Südosten versetzt, ohne den Grundriss selbst
+    const [w, h, v] = m.schattenGebaeude;
+    sollMaske = (x, y) => x >= v && y >= v && x < w + v && y < h + v && (x >= w || y >= h);
+  } else if (schatten && m.art !== 'kachel' && m.art !== 'deckend') {
+    fehler.push(`${schatten} Schattenpixel ohne Schattenregel im Manifest`);
+  }
+  if (sollMaske) {
+    let zuviel = 0, fehlt = 0, soll = 0;
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+      const s = sollMaske(x, y), i = istSchatten(x, y);
+      if (s) soll++;
+      if (i && !s) zuviel++;
+      if (s && !i) fehlt++;
+    }
+    if (zuviel || fehlt) fehler.push(`Schattengeometrie: ${zuviel} Schattenpixel außerhalb, ${fehlt} fehlende Schattenpixel (Soll ${soll})`);
+    else hinweise.push(`Schattengeometrie exakt (${soll} Pixel)`);
+  }
+  if (m.art === 'kachel' && m.naht) {
+    for (const achse of m.naht) {
+      const { neu, n } = naht(img, achse);
+      (neu === 0 ? hinweise : fehler).push(`Naht ${achse}: ${neu} von ${n} Übergängen nur an der Naht${neu === 0 ? ' – nahtlos' : ' – sichtbare Naht'}`);
+    }
+    fehler.push(...randLinien(img, img.w, m.naht));
   }
   if (m.rand) {
     // Außenrand: deckende Pixel, die an Transparenz, Schatten oder Bildrand grenzen, müssen Konturfarbe haben
@@ -164,22 +265,35 @@ for (const m of MANIFEST) {
   ergebnisse.push({ m, fehler, hinweise, farben: farben.size, schatten });
 }
 
-// Kachelgruppen: v1–v4 im Verbund 2 × 2 (32 × 32) nahtlos auf dem Torus; Gruppenergebnis an v1 vermerken
+// Kachelgruppen 2 × 2 (GRAFIK-R02): zulässig sind nur Übergänge im Inneren der Einzelkacheln. Innere Grenzen
+// (v1|v2, v3|v4, v1/v3, v2/v4) und äußere Grenzen (Umbruch des Verbunds) werden getrennt dagegen geprüft.
 for (const name of [...new Set(MANIFEST.filter((m) => m.gruppe).map((m) => m.gruppe))]) {
   const teile = MANIFEST.filter((m) => m.gruppe === name);
   const e1 = ergebnisse.find((e) => e.m === teile[0]);
-  if (teile.length !== 4 || teile.some((m) => !existsSync(join(ROOT, m.pfad)))) { e1.fehler.push(`Kachelgruppe ${name} unvollständig`); continue; }
+  if (teile.length !== 4 || teile.some((m) => !existsSync(join(BASIS, m.pfad)))) { e1.fehler.push(`Kachelgruppe ${name} unvollständig`); continue; }
+  let kacheln;
+  try { kacheln = teile.map((m) => Img.read(join(BASIS, m.pfad))); } catch { continue; }
+  if (kacheln.some((k) => k.w !== 16 || k.h !== 16)) continue;
   const g = new Img(32, 32);
-  teile.forEach((m, i) => g.blit(Img.read(join(ROOT, m.pfad)), (i % 2) * 16, Math.floor(i / 2) * 16));
-  for (const achse of ['x', 'y']) {
-    const { neu, n } = naht(g, achse);
-    (neu === 0 ? e1.hinweise : e1.fehler).push(`Gruppe 2 × 2, Naht ${achse}: ${neu} von ${n} Übergängen nur an der Naht${neu === 0 ? ' – nahtlos' : ' – sichtbare Naht'}`);
+  kacheln.forEach((k, i) => g.blit(k, (i % 2) * 16, Math.floor(i / 2) * 16));
+  const erg = gruppenNaht(g, 16);
+  for (const [art, achse, neu, n] of erg) {
+    (neu === 0 ? e1.hinweise : e1.fehler).push(`Gruppe ${art} Grenze ${achse}: ${neu} von ${n} Übergängen nicht im Kachelinneren${neu === 0 ? ' – nahtlos' : ' – sichtbare Naht'}`);
   }
+  for (const r of randLinien(g, 16, 'xy')) e1.fehler.push(r);
+}
+
+// Bestandsabgleich (GRAFIK-R05): jede Datei unter art/src/ muss im Manifest stehen und umgekehrt
+const bestandFehler = [];
+{
+  const soll = new Set(MANIFEST.map((m) => m.pfad));
+  const lauf = (d) => existsSync(d) ? readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? lauf(join(d, n)) : [relative(BASIS, join(d, n))]) : [];
+  for (const f of lauf(join(BASIS, 'art/src'))) if (!soll.has(f)) bestandFehler.push(`nicht im Manifest: ${f}`);
 }
 
 // Palettendatei
 const palFehler = [];
-const palPfad = join(ROOT, 'art/palette/zahlenheim.png');
+const palPfad = join(BASIS, 'art/palette/zahlenheim.png');
 if (!existsSync(palPfad)) palFehler.push('Palettendatei fehlt');
 else {
   const p = Img.read(palPfad);
@@ -189,13 +303,13 @@ else {
   if (ids.size !== PALETTE.length || ids.has(undefined)) palFehler.push('Palettendatei weicht von Palette v2 ab');
 }
 
-const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length;
+const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length + bestandFehler.length;
 const zeilen = [
   '# Prüfbericht GRAFIK-04.1 bis 04.1.4 (automatisch erzeugt)',
   '',
   'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2) sowie Nachbarkanten des Dach-Kachelsatzes, Konturrand, Ankerpunkt mit Begrenzungsrahmen und – bei Porträts – Farbobergrenze und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
   '',
-  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? palFehler.join('; ') : 'in Ordnung (45 Farben, Reserve unbelegt)'}`,
+  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? palFehler.join('; ') : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand art/src/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
   '',
   '| ID | Bezug | Datei | Maß | Farben | Schattenpixel | Ergebnis | Hinweise |',
   '|---|---|---|---|---|---|---|---|',

@@ -2,7 +2,7 @@
 /**
  * GRAFIK-04.1 / 04.1.1 – Referenzassets Zahlenheim erzeugen (R-01 bis R-07, R-09, R-10).
  *
- * Aufruf (aus jedem Verzeichnis): node scripts/assets/grafik-04-1.mjs – oder alles zusammen: node scripts/assets/erzeugen.mjs
+ * Aufruf nur über: node scripts/assets/erzeugen.mjs (setzt GMA_ASSET_ZIEL auf einen isolierten Arbeitsordner)
  * Voraussetzung: ImageMagick (convert, identify). Keine npm-Abhängigkeiten. Läuft deterministisch: Jeder Lauf
  * erzeugt bytegleiche Dateien. Schreibt
  *   art/palette/                 Palettendateien (GPL, PNG 1 px je Farbe)
@@ -12,7 +12,11 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, REF } from './lib/pfade.mjs';
+import { erzeugungsZiel, fehlerAbfangen, REF_REL } from './lib/pfade.mjs';
+
+fehlerAbfangen();
+const ROOT = erzeugungsZiel(); // Ausgabewurzel (isolierter Arbeitsordner von erzeugen.mjs)
+const REF = join(ROOT, REF_REL);
 import { Img } from './lib/image.mjs';
 import { PALETTE } from './lib/palette.mjs';
 import { MANIFEST } from './manifest.mjs';
@@ -56,6 +60,7 @@ const bilder = {
 };
 // Nur die eigenen Einträge schreiben; R-08 (erzeuger 'grafik-04-1-r08') entsteht in grafik-04-1-r08.mjs.
 const EIGENE = MANIFEST.filter((m) => (m.erzeuger || 'grafik-04-1') === 'grafik-04-1');
+mkdirSync(join(REF, 'vorschau'), { recursive: true });
 for (const m of EIGENE) {
   const img = bilder[m.id];
   if (!img) throw new Error(`Kein Bild für ${m.id}`);

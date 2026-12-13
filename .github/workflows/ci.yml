@@ -98,14 +98,6 @@ jobs:
           VITEST_MAX_WORKERS: '1'
       # Regulärer Produktions-Build; das Skript prüft zusätzlich, dass keine Testschnittstelle enthalten ist.
       - run: npm run build
-      # Produktionsregression der Grafikassets (GRAFIK-04.1.4): alle Assets neu erzeugen, pixelgleich mit dem
-      # eingecheckten Stand vergleichen und die Asset-Prüfung ausführen. Benötigt ImageMagick, keine npm-Abhängigkeit.
-      # Pixelgleich statt bytegleich, weil andere zlib-/ImageMagick-Builds dieselben Pixel anders komprimieren können;
-      # Byteabweichungen werden gemeldet. Die bytegleiche Reproduktion wird lokal nachgewiesen.
-      - name: ImageMagick bereitstellen
-        run: command -v convert >/dev/null && command -v identify >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick)
-      - name: Asset-Regression
-        run: node scripts/assets/regression.mjs --nur-pixel
 
   # Sicherheitsprüfung der Abhängigkeiten. Eigener Job und Pflicht-Job des Deployment-Gates (D-P1-R02).
   # Hinweis: Das Gate prüft das Ergebnis des jüngsten Laufs; ein später neu veröffentlichtes Advisory

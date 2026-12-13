@@ -1,11 +1,12 @@
 # Changelog
 
-## Unveröffentlicht – GRAFIK-04.1.4 Technische Korrekturen Asset-Skripte (13.12.2026, 0.9.0-prototype unverändert)
-- R-08 freigegeben (GR-38).
-- `scripts/assets/erzeugen.mjs` (Einstieg), `regression.mjs` (Produktionsregression), `vorher-nachher.mjs`, `lib/pfade.mjs`; Hauptskript schreibt nur eigene Manifesteinträge; verständliche Meldung ohne ImageMagick.
-- Asset-Prüfung: Anker mit exaktem Begrenzungsrahmen, Nachbarkanten im Dach-Kachelsatz, Berichtspfad relativ zum Aufrufverzeichnis.
-- CI: Schritte „ImageMagick bereitstellen“ und „Asset-Regression“ im Job „Typprüfung, Unit-Tests, Build“.
-- Abgleichbild umbenannt in `r08_abgleich-weltfigur.png`. Alle 22 Produktionsassets bytegleich.
+## Unveröffentlicht – GRAFIK-04.1.4 Korrekturen Asset-Pipeline nach Codex-Review (13.12.2026, 0.9.0-prototype unverändert)
+- R-08 endgültig freigegeben (GR-38).
+- Erzeugung nur über `scripts/assets/erzeugen.mjs`: Vorprüfung, isolierter Arbeitsordner, Übernahme erst nach vollständigem Erfolg; `regression.mjs` mit zwei Läufen aus leeren Zielordnern, Vergleich mit dem freigegebenen Bestand, ohne Veränderung eingecheckter Dateien.
+- Asset-Prüfung: innere und äußere Grenzen der Kachelgruppen getrennt, Randlinien, Leerzellen Alpha 0, exakte Schattengeometrie, Porträt 16–24 Farben, Bestandsabgleich `art/src/`, Anker mit Begrenzungsrahmen, Nachbarkanten im Dach-Kachelsatz, beschädigte Dateien mit Pfad.
+- `tests/unit/assets-pipeline.test.ts`: Regression und 20 Gegenproben als dauerhafte Tests (ohne ImageMagick übersprungen).
+- `vorher-nachher.mjs`, `lib/pfade.mjs`; Abgleichbild umbenannt in `r08_abgleich-weltfigur.png`.
+- Nicht beauftragte CI-Änderung aus `64bbbdb` zurückgenommen. Alle 22 Produktionsassets bytegleich.
 
 ## Unveröffentlicht – GRAFIK-04.1.2 Freigabe Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
 - R-01 bis R-07 gestalterisch freigegeben (GR-35); überarbeiteter Stil als Produktionsstandard (GR-36); Assetregister `freigabe` gesetzt.
