@@ -8,28 +8,28 @@
       "zoomE1": 2.25,
       "zoomE2": 2.5,
       "pixelArt": true,
-      "ladezeitMs": 592,
+      "ladezeitMs": 641,
       "navigation": {
-        "domContentLoaded": 195,
-        "load": 335
+        "domContentLoaded": 230,
+        "load": 387
       },
       "ruhe": {
+        "bilder": 148,
+        "fps": 36.9,
+        "p95ms": 33.4,
+        "maxms": 33.4
+      },
+      "lauf": {
         "bilder": 147,
         "fps": 36.7,
         "p95ms": 33.4,
         "maxms": 50
       },
-      "lauf": {
-        "bilder": 146,
-        "fps": 36.5,
-        "p95ms": 33.4,
-        "maxms": 49.9
-      },
       "spielerBewegtPx": 40,
       "chunks": {
         "resident": 4,
         "berechneterTexturspeicherMiB": 16.1,
-        "maxBakeMs": 15.4
+        "maxBakeMs": 16.1
       },
       "texturen": 6,
       "jsHeapMiB": 38,
@@ -42,28 +42,28 @@
       "zoomE1": 2.25,
       "zoomE2": 2.5,
       "pixelArt": true,
-      "ladezeitMs": 279,
+      "ladezeitMs": 277,
       "navigation": {
-        "domContentLoaded": 193,
-        "load": 205
+        "domContentLoaded": 179,
+        "load": 189
       },
       "ruhe": {
         "bilder": 241,
-        "fps": 60.1,
+        "fps": 60.2,
         "p95ms": 16.7,
         "maxms": 16.8
       },
       "lauf": {
         "bilder": 241,
         "fps": 60.1,
-        "p95ms": 16.8,
+        "p95ms": 16.7,
         "maxms": 16.8
       },
       "spielerBewegtPx": 40,
       "chunks": {
         "resident": 4,
         "berechneterTexturspeicherMiB": 16.1,
-        "maxBakeMs": 13.5
+        "maxBakeMs": 17.5
       },
       "texturen": 6,
       "jsHeapMiB": 29,
@@ -76,20 +76,20 @@
       "zoomE1": 2,
       "zoomE2": 2,
       "pixelArt": true,
-      "ladezeitMs": 617,
+      "ladezeitMs": 664,
       "navigation": {
-        "domContentLoaded": 181,
-        "load": 309
+        "domContentLoaded": 232,
+        "load": 377
       },
       "ruhe": {
-        "bilder": 157,
-        "fps": 39.1,
+        "bilder": 151,
+        "fps": 37.7,
         "p95ms": 33.4,
         "maxms": 50
       },
       "lauf": {
-        "bilder": 152,
-        "fps": 37.9,
+        "bilder": 145,
+        "fps": 36.2,
         "p95ms": 33.4,
         "maxms": 50.1
       },
@@ -97,16 +97,46 @@
       "chunks": {
         "resident": 6,
         "berechneterTexturspeicherMiB": 24.1,
-        "maxBakeMs": 17.2
+        "maxBakeMs": 19.4
       },
       "texturen": 8,
-      "jsHeapMiB": 44,
+      "jsHeapMiB": 45,
       "dialogMitPortraet": true,
       "fehler": []
     },
     {
       "profil": "webkit-ipad-quer",
-      "fehler": "Browser nicht verfügbar: browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2388/pw_run.sh"
+      "renderer": "webgl",
+      "zoomE1": 2.25,
+      "zoomE2": 2.5,
+      "pixelArt": true,
+      "ladezeitMs": 889,
+      "navigation": {
+        "domContentLoaded": 196,
+        "load": 396
+      },
+      "ruhe": {
+        "bilder": 98,
+        "fps": 24.3,
+        "p95ms": 48,
+        "maxms": 56
+      },
+      "lauf": {
+        "bilder": 97,
+        "fps": 24.2,
+        "p95ms": 48,
+        "maxms": 65
+      },
+      "spielerBewegtPx": 40,
+      "chunks": {
+        "resident": 4,
+        "berechneterTexturspeicherMiB": 16.1,
+        "maxBakeMs": 61
+      },
+      "texturen": 6,
+      "jsHeapMiB": null,
+      "dialogMitPortraet": true,
+      "fehler": []
     }
   ]
 }

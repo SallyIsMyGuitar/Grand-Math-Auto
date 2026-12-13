@@ -22,25 +22,26 @@ Nur im instrumentierten Testbuild über `window.__gma.setErprobung(…)`, kein U
 | T-L4/8 | 4 Richtungen Standard; 8 Richtungen schaltbar, Diagonalen gröber (`*_t-l4_diagonal.png`, `*_t-l8_diagonal.png`) | Entscheidung nach Gerätetest |
 | E1/E2 | iPad-Emulation 1180 × 820, DPR 2: E1 Zoom 2,25 (360 Weltpixel sichtbar), E2 Zoom 2,5 (5 Gerätepixel je Weltpixel, 328 Weltpixel sichtbar) (`*_start_e1.png`, `*_start_e2.png`) | **Entscheidung erst nach Messung auf dem Schüler-iPad** (AP-E06) |
 | Canvas/WebGL | beide Renderer zeigen die Pixel-Art, keine Fehler | – |
-| Chromium/WebKit | Chromium lokal geprüft; WebKit lokal nicht installiert (siehe Tests) | WebKit-Lauf in der CI bzw. auf dem iPad |
+| Chromium/WebKit | beide lokal geprüft: vollständige E2E-Suiten grün, Pixel-Art und Porträt in WebKit 27.2 (Screenshots `webkit-ipad-quer_*`) | Safari auf dem iPad |
 | Touch | E2E-Touch-Suiten (iPad-Emulation) bestanden | physisch |
 | Kollisionsneutralität | Kollisions- und Fahrtests der E2E-Suite unverändert bestanden; keine Änderung an Kollisionsquellen (s. o.) | physisch B5 |
 
 ## Containermessungen (`messwerte-container.json`)
-**Keine Gerätemessung.** Headless-Chromium mit Software-Rendering im Container, 4 Kerne.
+**Keine Gerätemessung.** Headless-Browser mit Software-Rendering im Container, 4 Kerne. Die Ziele 60 FPS und Ladezeit unter 5 s sind damit **nicht** für das Gerät nachgewiesen; WebGL wird im Container ohne GPU emuliert.
 
 | Profil | Renderer | Laden bis spielbar | FPS Ruhe / Laufen | p95 Bildzeit | berechneter Chunk-Texturspeicher | JS-Heap |
 |---|---|---:|---:|---:|---:|---:|
-| iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,59 s | 36,7 / 36,5 | 33,4 ms | 16,1 MiB (4 Chunks) | 38 MiB |
-| iPad-Emulation 1180 × 820, DPR 2 | Canvas | 0,28 s | 60,1 / 60,1 | 16,8 ms | 16,1 MiB (4 Chunks) | 29 MiB |
-| Desktop 1280 × 720 | WebGL (Software) | 0,62 s | 39,1 / 37,9 | 33,4 ms | 24,1 MiB (6 Chunks) | 44 MiB |
+| Chromium, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,64 s | 36,9 / 36,7 | 33,4 ms | 16,1 MiB (4 Chunks) | 38 MiB |
+| Chromium, iPad-Emulation 1180 × 820, DPR 2 | Canvas | 0,28 s | 60,2 / 60,1 | 16,7 ms | 16,1 MiB (4 Chunks) | 29 MiB |
+| Chromium, Desktop 1280 × 720 | WebGL (Software) | 0,66 s | 37,7 / 36,2 | 33,4 ms | 24,1 MiB (6 Chunks) | 45 MiB |
+| WebKit 27.2, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,89 s | 24,3 / 24,2 | 48,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
 
 - Ladezeit lokal über `localhost`, ohne WLAN; das Ziel unter 5 s auf dem iPad ist damit **nicht** nachgewiesen.
 - Die WebGL-Bildrate im Container ist durch Software-Rendering begrenzt; ein Vergleichswert ohne Pixel-Art wurde nicht gemessen. Aussagekräftig ist nur die Messung auf dem Gerät (Prüfliste F1–F4).
 - Zusätzlicher Download: Atlas 47 KB, Weltschicht 71 KB, Schrift 118 KB, UI-Grafiken in der CSS eingebettet, Atlas-JSON im Skript (ca. 31 KB).
 
 ## Screenshots
-Je Profil (`chromium-webgl-ipad-quer`, `chromium-canvas-ipad-quer`, `chromium-webgl-desktop`): `*_start_e1.png`, `*_start_e2.png`, `*_herr-winkel_welt.png`, `*_dialog_portraet.png`, `*_t-v32_r*.png`, `*_t-l4_diagonal.png`, `*_t-l8_diagonal.png`.
+Je Profil (`chromium-webgl-ipad-quer`, `chromium-canvas-ipad-quer`, `chromium-webgl-desktop`, `webkit-ipad-quer`): `*_start_e1.png`, `*_start_e2.png`, `*_herr-winkel_welt.png`, `*_dialog_portraet.png`, `*_t-v32_r*.png`, `*_t-l4_diagonal.png`, `*_t-l8_diagonal.png`.
 
 ## Bekannte Einschränkungen
 - Stilbruch am Rand der Region (z. B. Gebäude südlich des Marktplatzes in der bisherigen Darstellung); flächiger Rollout erst mit GRAFIK-06/07.
