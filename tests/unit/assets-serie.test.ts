@@ -8,9 +8,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 const ROOT = join(__dirname, '..', '..');
 const SKRIPTE = join(ROOT, 'scripts', 'assets');
@@ -113,6 +113,83 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
       expect(fehlerZeilen(r.out)).toEqual([['shared_veh_kleinwagen-blau_r08', `**Fehler:** ${f.text}`]]);
     });
   }
+
+  // ---- GRAFIK-04.2.2: GIF-Unterscheidung in der Regression ----
+  /** Klassifiziert zwei Dateien mit vergleich.mjs (pixelReicht wie im Repository-Vergleich bzw. Determinismus). */
+  function klassifiziere(a: string, b: string, pixelReicht: boolean) {
+    const code = `
+      import { merkmale, vergleiche } from ${JSON.stringify(join(SKRIPTE, 'serie', 'vergleich.mjs'))};
+      const [a, b, pr] = process.argv.slice(1);
+      console.log(JSON.stringify(vergleiche(new Map([['x.gif', merkmale(a)]]), new Map([['x.gif', merkmale(b)]]), 'A', 'B', pr === '1')));`;
+    const r = spawnSync(NODE, ['--input-type=module', '-e', code, a, b, pixelReicht ? '1' : '0'], { encoding: 'utf8' });
+    expect(r.status, r.stderr).toBe(0);
+    return JSON.parse(r.stdout.trim()) as { fehler: string[]; hinweise: string[] };
+  }
+  function gif(name: string, args: string[]) {
+    const d = mkdtempSync(join(tmpdir(), 'gma-gif-'));
+    temp.push(d);
+    const p = join(d, `${name}.gif`);
+    const r = spawnSync('convert', [...args, p]);
+    expect(r.status).toBe(0);
+    return p;
+  }
+  const FRAMES = ['-size', '8x8', 'xc:#C8AF9C', '-size', '8x8', 'xc:#DC3132'];
+
+  it('GIF: reine Byteabweichung (gleiche Frames und Verzögerungen) wird als solche erkannt; im Determinismusvergleich ein Fehler', () => {
+    const a = gif('a', ['-delay', '25', ...FRAMES, '-loop', '0']);
+    const b = gif('b', ['-delay', '25', ...FRAMES, '-loop', '0', '-set', 'comment', 'andere Bytes']);
+    expect(readFileSync(a).equals(readFileSync(b))).toBe(false);
+    expect(klassifiziere(a, b, true)).toEqual({ fehler: [], hinweise: ['x.gif: Bytes A ≠ B (Pixel und Verzögerungen gleich)'] });
+    expect(klassifiziere(a, b, false)).toEqual({ fehler: ['x.gif: Bytes A ≠ B (Pixel und Verzögerungen gleich)'], hinweise: [] });
+  });
+
+  it('GIF: abweichende Frame-Verzögerung bei gleichen Pixeln wird als Verzögerung gemeldet, auch mit --nur-pixel ein Fehler', () => {
+    const a = gif('a', ['-delay', '25', ...FRAMES, '-loop', '0']);
+    const b = gif('b', ['-delay', '12', ...FRAMES, '-loop', '0']);
+    expect(klassifiziere(a, b, true)).toEqual({ fehler: ['x.gif: Frame-Verzögerung (25,25 ≠ 12,12) A ≠ B'], hinweise: [] });
+  });
+
+  it('GIF: abweichende Pixel werden als Pixelabweichung gemeldet', () => {
+    const a = gif('a', ['-delay', '25', ...FRAMES, '-loop', '0']);
+    const b = gif('b', ['-delay', '25', '-size', '8x8', 'xc:#C8AF9C', '-size', '8x8', 'xc:#3BBFD6', '-loop', '0']);
+    expect(klassifiziere(a, b, true)).toEqual({ fehler: ['x.gif: Pixel A ≠ B'], hinweise: [] });
+  });
+
+  // ---- GRAFIK-04.2.2: Aktualitätsprüfung des Kartenmodells in der Serienerzeugung ----
+  /** Eingabewurzel mit den Referenzassets und einer (ggf. veränderten) Kopie des Kartenmodells. */
+  function quellen(veraendern?: (m: { zaeune: Array<{ x: number }> }) => void) {
+    const q = mkdtempSync(join(tmpdir(), 'gma-serie-quellen-'));
+    temp.push(q);
+    for (const b of ['art/src', 'art/palette']) cpSync(join(ROOT, b), join(q, b), { recursive: true });
+    const rel = 'scripts/assets/serie/kartenmodell.json';
+    const m = JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
+    veraendern?.(m);
+    mkdirSync(dirname(join(q, rel)), { recursive: true });
+    writeFileSync(join(q, rel), `${JSON.stringify(m, null, 2)}\n`);
+    return q;
+  }
+  const mitQuellen = (q: string, skript: string, args: string[] = []) => {
+    const r = spawnSync(NODE, [join(SKRIPTE, skript), ...args], { encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, GMA_ASSET_QUELLEN: q } });
+    return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
+  };
+
+  it('Kartenmodell: unveränderte Kopie ist aktuell (Kontrolle)', { timeout: ZEIT }, () => {
+    const r = mitQuellen(quellen(), join('serie', 'kartenmodell.mjs'));
+    expect(r.out).toContain('Kartenmodell aktuell');
+    expect(r.code).toBe(0);
+  });
+
+  it('Kartenmodell: veralteter Auszug (Zaun um 8 px verschoben) bricht die Serienerzeugung vor jeder Ausgabe ab', { timeout: ZEIT }, () => {
+    const q = quellen((m) => { m.zaeune[0]!.x += 8; });
+    const z = join(mkdtempSync(join(tmpdir(), 'gma-serie-ziel-')), 'ziel');
+    temp.push(dirname(z));
+    const r = mitQuellen(q, join('serie', 'erzeugen.mjs'), ['--ziel', z]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Kartenmodell veraltet:');
+    expect(r.out).toContain('zaeune: Datei');
+    expect(r.out).toContain(`Keine Erzeugung, Ziel ${z} unverändert.`);
+    expect(existsSync(z)).toBe(false);
+  });
 
   it('eingecheckte Dateien sind nach allen Läufen unverändert', () => {
     expect(hashes(ROOT, BEREICHE)).toEqual(vorher);

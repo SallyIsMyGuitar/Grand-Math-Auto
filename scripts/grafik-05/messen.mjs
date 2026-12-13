@@ -21,6 +21,8 @@ const PROFILE = [
   { name: 'chromium-canvas-ipad-quer', browser: chromium, args: ['--disable-webgl', '--disable-3d-apis'], viewport: { width: 1180, height: 820 }, dpr: 2, touch: true },
   { name: 'chromium-webgl-desktop', browser: chromium, args: [], viewport: { width: 1280, height: 720 }, dpr: 1, touch: false },
   { name: 'webkit-ipad-quer', browser: webkit, args: [], viewport: { width: 1180, height: 820 }, dpr: 2, touch: true },
+  // GRAFIK-05.2: WebKit mit DPR 1 und dem Viewport, in dem GRAFIK-05.1 die Verschiebung zeigte
+  { name: 'webkit-1080x810-dpr1', browser: webkit, args: [], viewport: { width: 1080, height: 810 }, dpr: 1, touch: true },
 ];
 
 const gma = (page, code, arg) => page.evaluate(code, arg);
@@ -87,13 +89,16 @@ for (const p of PROFILE) {
   await gma(page, () => window.__gma.setErprobung({ zoom: 'E2' }));
   await warteBild(page, 30);
   const e2 = await gma(page, () => window.__gma.pixelArt());
-  const rasterE2 = await gma(page, () => window.__gma.pufferRaster());
+  const rasterE2 = await gma(page, () => window.__gma.pufferRaster({ x: 0, y: 0, w: 1e5, h: 1e5 }));
   await page.screenshot({ path: join(AUS, `${p.name}_start_e2.png`) });
   await gma(page, () => window.__gma.setErprobung({ zoom: 'E1' }));
   await warteBild(page, 30);
-  const rasterE1 = await gma(page, () => window.__gma.pufferRaster());
-  /** Tatsächliche Rasterung im Zeichenpuffer (ggT aller inneren Farbläufe, Anteil der Zoom-Vielfachen). */
-  const raster = (r) => ({ zoom: r.zoomWert, ggtLaeufe: r.ggt, anteilVielfache: Math.round(r.anteilVielfache * 1000) / 1000, laeufe: r.laeufe });
+  const rasterE1 = await gma(page, () => window.__gma.pufferRaster({ x: 0, y: 0, w: 1e5, h: 1e5 }));
+  /**
+   * Tatsächliche Rasterung im gesamten Zeichenpuffer (GRAFIK-05.2): gemeinsame Rasterphase beider Achsen aus der
+   * Kameramatrix, Zahl der Farbgrenzen und der Grenzen außerhalb dieser Phase (nur bei ganzzahligem Zoom definiert).
+   */
+  const raster = (r) => ({ zoom: r.zoomWert, phase: r.phasen?.phase ?? null, grenzen: r.phasen?.grenzen ?? null, abweichungen: r.phasen?.abweichungen ?? null, kleinsteLaeufe: r.laengen.slice(0, 6) });
 
   // T-V32: Fahrzeug in mehreren Richtungen neben die Spielfigur stellen
   const fz = s0.vehicles[0];

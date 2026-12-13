@@ -21,33 +21,52 @@
       },
       "rasterE1": {
         "zoom": 2.25,
-        "ggtLaeufe": 1,
-        "anteilVielfache": 0,
-        "laeufe": 17448
+        "phase": null,
+        "grenzen": null,
+        "abweichungen": null,
+        "kleinsteLaeufe": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "rasterE2": {
         "zoom": 2,
-        "ggtLaeufe": 2,
-        "anteilVielfache": 1,
-        "laeufe": 19668
+        "phase": {
+          "x": 0,
+          "y": 0
+        },
+        "grenzen": 341240,
+        "abweichungen": 0,
+        "kleinsteLaeufe": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
       },
       "pixelArt": true,
-      "ladezeitMs": 573,
+      "ladezeitMs": 591,
       "navigation": {
-        "domContentLoaded": 187,
-        "load": 328
+        "domContentLoaded": 186,
+        "load": 315
       },
       "ruhe": {
-        "bilder": 157,
-        "fps": 39.2,
-        "p95ms": 33.4,
-        "maxms": 33.4
-      },
-      "lauf": {
-        "bilder": 160,
-        "fps": 39.9,
+        "bilder": 167,
+        "fps": 41.4,
         "p95ms": 33.4,
         "maxms": 33.5
+      },
+      "lauf": {
+        "bilder": 170,
+        "fps": 42.3,
+        "p95ms": 33.4,
+        "maxms": 33.4
       },
       "spielerBewegtPx": 40,
       "chunks": {
@@ -56,7 +75,7 @@
         "maxBakeMs": 14.3
       },
       "texturen": 6,
-      "jsHeapMiB": 37,
+      "jsHeapMiB": 52,
       "dialogMitPortraet": true,
       "fehler": []
     },
@@ -79,42 +98,61 @@
       },
       "rasterE1": {
         "zoom": 2.25,
-        "ggtLaeufe": 1,
-        "anteilVielfache": 0,
-        "laeufe": 17521
+        "phase": null,
+        "grenzen": null,
+        "abweichungen": null,
+        "kleinsteLaeufe": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "rasterE2": {
         "zoom": 2,
-        "ggtLaeufe": 2,
-        "anteilVielfache": 1,
-        "laeufe": 19676
+        "phase": {
+          "x": 0,
+          "y": 0
+        },
+        "grenzen": 341236,
+        "abweichungen": 0,
+        "kleinsteLaeufe": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
       },
       "pixelArt": true,
-      "ladezeitMs": 257,
+      "ladezeitMs": 243,
       "navigation": {
-        "domContentLoaded": 174,
-        "load": 185
+        "domContentLoaded": 159,
+        "load": 172
       },
       "ruhe": {
         "bilder": 241,
-        "fps": 60.1,
+        "fps": 60.2,
         "p95ms": 16.7,
         "maxms": 16.8
       },
       "lauf": {
         "bilder": 241,
         "fps": 60.1,
-        "p95ms": 16.8,
+        "p95ms": 16.7,
         "maxms": 16.8
       },
       "spielerBewegtPx": 40,
       "chunks": {
         "resident": 4,
         "berechneterTexturspeicherMiB": 16.1,
-        "maxBakeMs": 14.8
+        "maxBakeMs": 13.5
       },
       "texturen": 6,
-      "jsHeapMiB": 31,
+      "jsHeapMiB": 69,
       "dialogMitPortraet": true,
       "fehler": []
     },
@@ -137,42 +175,64 @@
       },
       "rasterE1": {
         "zoom": 2,
-        "ggtLaeufe": 2,
-        "anteilVielfache": 1,
-        "laeufe": 19676
+        "phase": {
+          "x": 0,
+          "y": 0
+        },
+        "grenzen": 330276,
+        "abweichungen": 0,
+        "kleinsteLaeufe": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
       },
       "rasterE2": {
         "zoom": 2,
-        "ggtLaeufe": 2,
-        "anteilVielfache": 1,
-        "laeufe": 19668
+        "phase": {
+          "x": 0,
+          "y": 0
+        },
+        "grenzen": 330276,
+        "abweichungen": 0,
+        "kleinsteLaeufe": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
       },
       "pixelArt": true,
-      "ladezeitMs": 568,
+      "ladezeitMs": 576,
       "navigation": {
-        "domContentLoaded": 174,
-        "load": 299
+        "domContentLoaded": 177,
+        "load": 314
       },
       "ruhe": {
-        "bilder": 163,
-        "fps": 40.6,
+        "bilder": 175,
+        "fps": 43.6,
         "p95ms": 33.4,
         "maxms": 33.4
       },
       "lauf": {
-        "bilder": 158,
-        "fps": 39.3,
+        "bilder": 168,
+        "fps": 41.9,
         "p95ms": 33.4,
-        "maxms": 33.4
+        "maxms": 50
       },
       "spielerBewegtPx": 40,
       "chunks": {
         "resident": 6,
         "berechneterTexturspeicherMiB": 24.1,
-        "maxBakeMs": 15.2
+        "maxBakeMs": 13.6
       },
       "texturen": 8,
-      "jsHeapMiB": 45,
+      "jsHeapMiB": 110,
       "dialogMitPortraet": true,
       "fehler": []
     },
@@ -195,39 +255,135 @@
       },
       "rasterE1": {
         "zoom": 2.25,
-        "ggtLaeufe": 1,
-        "anteilVielfache": 0,
-        "laeufe": 17524
+        "phase": null,
+        "grenzen": null,
+        "abweichungen": null,
+        "kleinsteLaeufe": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "rasterE2": {
         "zoom": 2,
-        "ggtLaeufe": 2,
-        "anteilVielfache": 1,
-        "laeufe": 19616
+        "phase": {
+          "x": 0,
+          "y": 0
+        },
+        "grenzen": 341176,
+        "abweichungen": 0,
+        "kleinsteLaeufe": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
       },
       "pixelArt": true,
-      "ladezeitMs": 689,
+      "ladezeitMs": 959,
       "navigation": {
-        "domContentLoaded": 194,
-        "load": 386
+        "domContentLoaded": 204,
+        "load": 403
       },
       "ruhe": {
-        "bilder": 106,
-        "fps": 26.4,
-        "p95ms": 43,
-        "maxms": 44
+        "bilder": 115,
+        "fps": 28.7,
+        "p95ms": 39,
+        "maxms": 42
       },
       "lauf": {
-        "bilder": 109,
-        "fps": 27.1,
-        "p95ms": 40,
-        "maxms": 43
+        "bilder": 112,
+        "fps": 27.8,
+        "p95ms": 43,
+        "maxms": 74
       },
       "spielerBewegtPx": 40,
       "chunks": {
         "resident": 4,
         "berechneterTexturspeicherMiB": 16.1,
-        "maxBakeMs": 60
+        "maxBakeMs": 73
+      },
+      "texturen": 6,
+      "jsHeapMiB": null,
+      "dialogMitPortraet": true,
+      "fehler": []
+    },
+    {
+      "profil": "webkit-1080x810-dpr1",
+      "renderer": "webgl",
+      "zoomE1": 2.25,
+      "zoomE2": 2,
+      "zeichenpuffer": {
+        "puffer": {
+          "w": 1080,
+          "h": 810
+        },
+        "css": {
+          "w": 1080,
+          "h": 810
+        },
+        "dpr": 1,
+        "geraetepixelJeWeltpixelE2": 2
+      },
+      "rasterE1": {
+        "zoom": 2.25,
+        "phase": null,
+        "grenzen": null,
+        "abweichungen": null,
+        "kleinsteLaeufe": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "rasterE2": {
+        "zoom": 2,
+        "phase": {
+          "x": 0,
+          "y": 1
+        },
+        "grenzen": 305459,
+        "abweichungen": 0,
+        "kleinsteLaeufe": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "pixelArt": true,
+      "ladezeitMs": 599,
+      "navigation": {
+        "domContentLoaded": 195,
+        "load": 367
+      },
+      "ruhe": {
+        "bilder": 245,
+        "fps": 61.2,
+        "p95ms": 19,
+        "maxms": 31
+      },
+      "lauf": {
+        "bilder": 248,
+        "fps": 61.9,
+        "p95ms": 18,
+        "maxms": 23
+      },
+      "spielerBewegtPx": 40,
+      "chunks": {
+        "resident": 4,
+        "berechneterTexturspeicherMiB": 16.1,
+        "maxBakeMs": 55
       },
       "texturen": 6,
       "jsHeapMiB": null,

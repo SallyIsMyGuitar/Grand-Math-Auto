@@ -22,7 +22,9 @@ export function pixelArtReady(scene: Phaser.Scene): boolean {
 
 export function weltOverlay(scene: Phaser.Scene): ChunkOverlay {
   const image = scene.textures.get(WELT_KEY).getSourceImage() as CanvasImageSource;
-  return { image, ...WELT.region };
+  // Die Weltschicht enthält alle Poller des Bereichs als Pixel-Art (Kartenmodell der Serienerzeugung); ihre
+  // Vektorfassung (Ebene `post`) wird dort nicht mehr gezeichnet (GRAFIK-05.2).
+  return { image, ...WELT.region, ersetzt: ['post'] };
 }
 
 export const hasPixelTeacher = (id: string): boolean => id in PIXEL_LEHRKRAEFTE;

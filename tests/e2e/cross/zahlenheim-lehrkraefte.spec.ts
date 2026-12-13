@@ -230,61 +230,102 @@ test.describe('Zahlenheim: Pixel-Art-Vertikalschnitt (GRAFIK-05)', () => {
     expect(errors).toEqual([]);
   });
 
-  type Raster = { zoomWert: number; puffer: { w: number; h: number }; laeufe: number; ggt: number; laengen: number[]; anteilVielfache: number };
-  type Stand = { zoom: string; zoomWert: number; puffer: { w: number; h: number }; css: { w: number; h: number }; dpr: number; geraetepixelJeWeltpixel: number };
+  type Phasen = { zoom: number; phase: { x: number; y: number }; verteilung: { x: number[]; y: number[] }; grenzen: number; abweichungen: number; beispiele: unknown[] };
+  type Raster = { zoomWert: number; puffer: { w: number; h: number }; kamera: { e: number; f: number; scrollX: number; scrollY: number }; laengen: number[]; phasen: Phasen | null };
+  type Stand = { zoom: string; zoomWert: number; puffer: { w: number; h: number }; css: { w: number; h: number }; dpr: number; geraetepixelJeWeltpixel: number; pipeline: { name: string; vertexHighp: boolean } | null; renderer: 'webgl' | 'canvas' };
 
-  /** E2-Rasterprüfung im tatsächlichen Zeichenpuffer (gemeinsam für DPR 1 und DPR 2). */
-  async function pruefeE2Raster(page: import('@playwright/test').Page, erwarteteDpr?: number): Promise<void> {
+  /**
+   * GRAFIK-05.2: E2-Rasterprüfung im tatsächlichen Zeichenpuffer. Geprüft wird die gemeinsame Rasterphase beider Achsen:
+   * Jede Farbgrenze im Ausschnitt liegt auf der aus der Kameramatrix erwarteten Weltpixelgrenze. Keine Toleranz.
+   * Kartenpositionen: Marktplatz vor Herrn Winkel (Pflaster, Lehrkraft), Westgasse (Asphalt, Fahrzeuge), nördliche Poller.
+   */
+  const POSITIONEN = [
+    { name: 'Marktplatz', ziel: (s: Awaited<ReturnType<typeof snap>>) => { const w = s.providers.find((q) => q.id === 'herr-winkel')!; return { x: w.x, y: w.y + 60 }; } },
+    { name: 'Westgasse', ziel: () => ({ x: 2330, y: 1900 }) },
+    { name: 'Poller Nord', ziel: () => ({ x: 2707, y: 1560 }) },
+  ];
+
+  async function pruefeE2Raster(page: import('@playwright/test').Page, erwartet: { dpr: number; css: { w: number; h: number } }): Promise<void> {
     const errors = await openGame(page, '', null);
-    // Statische Ansicht am Marktplatz (Weltschicht mit Pflastertextur), Kamera ohne Restbewegung
     const s = await snap(page);
-    const w = s.providers.find((q) => q.id === 'herr-winkel')!;
-    await teleport(page, w.x, w.y + 60);
-    await simWait(page, 1.5);
     const e1 = await page.evaluate(() => (window as any).__gma.pixelArt() as Stand);
     expect(e1.zoom).toBe('E1');
+    expect(e1.dpr).toBe(erwartet.dpr);
+    // WebGL und Canvas werden beide geprüft (Canvas-Projekt); unter WebGL laufen die Vertex-Shader mit highp (GRAFIK-05.2)
+    expect(e1.renderer).toBe(test.info().project.name === 'chromium-canvas-fallback' ? 'canvas' : 'webgl');
+    if (e1.renderer === 'webgl') {
+      // Desktop: Multi-Pipeline; iPad-Profil (WebKit, mobiler User-Agent): Phasers Mobile-Pipeline, jeweils als highp-Variante
+      expect(e1.pipeline).toEqual({ name: test.info().project.name.startsWith('webkit') ? 'MobilePipeline-highp' : 'MultiPipeline-highp', vertexHighp: true });
+    } else expect(e1.pipeline).toBeNull();
+    // Scale.RESIZE: Canvas füllt das Fenster, Zeichenpuffer = CSS-Größe des Canvas
+    expect(e1.css).toEqual(erwartet.css);
     await page.evaluate(() => (window as any).__gma.setErprobung({ zoom: 'E2' }));
-    await simWait(page, 1.5);
-    const stand = await page.evaluate(() => (window as any).__gma.pixelArt() as Stand);
-    const raster = await page.evaluate(() => (window as any).__gma.pufferRaster() as Promise<Raster>);
-    if (erwarteteDpr !== undefined) expect(stand.dpr).toBe(erwarteteDpr);
-    // Zeichenpuffer, CSS-Größe, DPR und Zoom konsistent
-    expect(stand.zoom).toBe('E2');
-    expect(Number.isInteger(stand.zoomWert)).toBe(true);
-    expect(stand.zoomWert).toBe(Math.max(1, Math.round(stand.puffer.h / 360)));
-    expect(stand.geraetepixelJeWeltpixel).toBeCloseTo((stand.zoomWert * stand.dpr) / (stand.puffer.w / stand.css.w), 9);
-    if (stand.puffer.w === stand.css.w && Number.isInteger(stand.dpr)) expect(Number.isInteger(stand.geraetepixelJeWeltpixel)).toBe(true);
-    // Tatsächliche Rasterung: jeder innere Farblauf ist ein Vielfaches des Zooms
-    expect(raster.zoomWert).toBe(stand.zoomWert);
-    expect(raster.laeufe).toBeGreaterThan(200);
-    if (test.info().project.name.startsWith('webkit')) {
-      // Bekannte Abweichung (GRAFIK-05.1): Im Container-WebKit (Software-WebGL) ist ein Bildbereich innerhalb derselben
-      // Chunk-Textur um einen Pufferpixel versetzt – unabhängig von E2 und roundPixels; Chromium (WebGL und Canvas) ist
-      // exakt. Geprüft wird deshalb, dass fast alle Läufe Vielfache des Zooms sind; Klärung auf dem physischen iPad.
-      expect(raster.anteilVielfache, `Lauflängen ${raster.laengen.join(',')}`).toBeGreaterThanOrEqual(0.95);
-      test.info().annotations.push({ type: 'bekannte Abweichung', description: `WebKit: ${(raster.anteilVielfache * 100).toFixed(1)} % der Läufe Vielfache des Zooms, Gesamt-ggT ${raster.ggt}` });
-    } else {
-      expect(raster.anteilVielfache).toBe(1);
-      expect(raster.ggt, `Lauflängen ${raster.laengen.join(',')}`).toBe(stand.zoomWert);
+    const befunde: string[] = [];
+    for (const pos of POSITIONEN) {
+      const z = pos.ziel(s);
+      await teleport(page, z.x, z.y);
+      await simWait(page, 1.5);
+      const stand = await page.evaluate(() => (window as any).__gma.pixelArt() as Stand);
+      expect(stand.zoom).toBe('E2');
+      expect(Number.isInteger(stand.zoomWert)).toBe(true);
+      expect(stand.zoomWert).toBe(Math.max(1, Math.round(stand.puffer.h / 360)));
+      expect(stand.puffer).toEqual(erwartet.css);
+      expect(stand.geraetepixelJeWeltpixel).toBeCloseTo((stand.zoomWert * stand.dpr) / (stand.puffer.w / stand.css.w), 9);
+      const r = await page.evaluate(() => (window as any).__gma.pufferRaster() as Promise<Raster>);
+      expect(r.zoomWert).toBe(stand.zoomWert);
+      // Kamera ganzzahlig eingerastet (sonst gibt es keine definierte Phase) und Ausschnitt mit genügend Farbgrenzen
+      expect(r.phasen, `Kamera ${JSON.stringify(r.kamera)}`).not.toBeNull();
+      const ph = r.phasen!;
+      expect(ph.grenzen).toBeGreaterThan(200);
+      if (ph.abweichungen > 0) befunde.push(`${pos.name}: ${ph.abweichungen} von ${ph.grenzen} Grenzen außerhalb der Phase (${ph.phase.x},${ph.phase.y}), Verteilung x ${ph.verteilung.x} y ${ph.verteilung.y}, z. B. ${JSON.stringify(ph.beispiele.slice(0, 4))}`);
     }
-    // Gegenprobe: Wo E1 nicht ganzzahlig ist (z. B. 2,25 im iPad-Querformat), sind die Läufe uneinheitlich
+    expect(befunde, befunde.join('\n')).toEqual([]);
+    // Gegenprobe: Wo E1 nicht ganzzahlig ist, gibt es keine gemeinsame Phase; die Läufe sind uneinheitlich
     await page.evaluate(() => (window as any).__gma.setErprobung({ zoom: 'E1' }));
     await simWait(page, 1.5);
     const r1 = await page.evaluate(() => (window as any).__gma.pufferRaster() as Promise<Raster>);
     expect(r1.zoomWert).toBe(e1.zoomWert);
-    if (!Number.isInteger(e1.zoomWert)) expect(r1.ggt).toBe(1);
+    if (!Number.isInteger(e1.zoomWert)) {
+      expect(r1.phasen).toBeNull();
+      expect(r1.laengen.some((l) => l % Math.ceil(e1.zoomWert) !== 0)).toBe(true);
+    }
     expect(errors).toEqual([]);
   }
 
-  test('E2: ganzzahlige Rasterung im tatsächlichen Zeichenpuffer; E1 bleibt Standard', async ({ page }) => {
-    await pruefeE2Raster(page);
-  });
+  // Tatsächlich unterschiedliche DPR-Profile (1 und 2) in jedem Projekt (Chromium WebGL, Chromium Canvas, WebKit) und
+  // gerade wie ungerade Viewportgrößen. Das iPad-Profil von WebKit setzt DPR 2; DPR 1 wird hier ausdrücklich überschrieben.
+  for (const dpr of [1, 2]) {
+    for (const vp of [{ width: 1180, height: 820 }, { width: 1181, height: 821 }, { width: 1080, height: 810 }, { width: 1023, height: 767 }]) {
+      test.describe(`E2-Rasterphase DPR ${dpr}, ${vp.width} × ${vp.height}`, () => {
+        test.use({ deviceScaleFactor: dpr, viewport: vp });
+        test('gemeinsame Rasterphase beider Achsen an drei Kartenpositionen; E1 bleibt Standard', async ({ page }) => {
+          await pruefeE2Raster(page, { dpr, css: { w: vp.width, h: vp.height } });
+        });
+      });
+    }
+  }
 
-  test.describe('DPR 2', () => {
-    test.use({ deviceScaleFactor: 2 });
-    test('E2: ganzzahlige Rasterung im Zeichenpuffer auch bei Gerätepixelverhältnis 2', async ({ page }) => {
-      await pruefeE2Raster(page, 2);
-    });
+  test('Poller: zusammengesetzte Chunk-Texturen pixelgenau ohne durchscheinende Vektorkontur (GRAFIK-05.2)', async ({ page }) => {
+    const errors = await openGame(page, '', null);
+    type Pruefung = { poller: number; geprueft: string[]; pixel: number; abweichungen: string[]; weiss: number; altAbweichungen: number; altWeiss: number };
+    const geprueft = new Set<string>();
+    // Nördliche Poller (Rathausplatz) und Poller der Westgasse; Chunks werden um die Spielfigur geladen
+    for (const [x, y] of [[2728, 1560], [2350, 1930]] as const) {
+      await teleport(page, x, y);
+      await simWait(page, 0.5);
+      const r = await page.evaluate(() => (window as any).__gma.pollerPruefung() as Pruefung);
+      expect(r.poller).toBe(6);
+      expect(r.abweichungen, r.abweichungen.join('\n')).toEqual([]);
+      expect(r.weiss).toBe(0);
+      // Gegenprobe: die bisherige Zeichnung (Vektorpoller unter der Bildschicht) weicht ab und zeigt weiße Konturpixel
+      if (r.geprueft.includes('2704,1532')) {
+        expect(r.altAbweichungen).toBeGreaterThan(0);
+        expect(r.altWeiss).toBeGreaterThan(0);
+      }
+      r.geprueft.forEach((g) => geprueft.add(g));
+    }
+    expect([...geprueft].sort()).toEqual(['2316,1920', '2316,1960', '2380,1904', '2380,1944', '2704,1532', '2744,1532']);
+    expect(errors).toEqual([]);
   });
 
   test('Herr Winkel zeigt sein Porträt (128 × 128), Frau Bruchmann ohne Porträt (B-02 fehlt)', async ({ page, keys }) => {
