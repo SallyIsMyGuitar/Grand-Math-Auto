@@ -1,10 +1,17 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-06 Startbildschirm mit Weltenauswahl (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-06-startbildschirm)
+- Startbildschirm „Grand Math Auto“ mit vier Weltkarten; Welt 1 (Grundwissen 5/6) startet Zahlenheim, Welten 2–4 als deaktivierte Platzhalter „In Arbeit“.
+- Pausemenü „Zur Weltenauswahl“: Welt pausiert, Bildschleife schläft, Spielstand bleibt; erneute Wahl setzt dieselbe Instanz fort.
+- `#start` steht im DOM vor Spiel und HUD (Tab-Reihenfolge unverändert für das Spiel).
+- E2E-Tests für Startbildschirm, Weltwahl, Platzhalter, Rückkehr und erneuten Start; alle E2E-Tests starten über den Startbildschirm. Nicht veröffentlicht.
+
 ## Unveröffentlicht – GRAFIK-05.1 Korrekturen Spielintegration (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
 - Weltschicht übernimmt Zaun, Stellplätze und Poller aus dem Kartenmodell (GR-45).
 - E2: Zoom aus der Höhe des Zeichenpuffers; im Canvas-Renderer Einrasten auf ganze Weltpixel statt Phasers `roundPixels`; Rasternachweis im Zeichenpuffer per E2E (DPR 1/2, WebGL, Canvas). E1 unverändert Standard.
 - Auslieferung nur aus `art/atlas/` (C1); vollständiger OFL-Lizenztext im Build, im Menü verlinkt, Buildprüfung.
-- Laufanimation nur bei neuem Simulationsschritt (60 Hz Simulation bei 120 Hz Rendering geprüft); Messbericht neu gemessen, frühere E2-Angabe als Messfehler gekennzeichnet. Nicht veröffentlicht.
+- Laufanimation nur bei neuem Simulationsschritt (60 Hz Simulation bei 120 Hz Rendering geprüft); Messbericht neu gemessen, frühere E2-Angabe als Messfehler gekennzeichnet.
+- Lebenszyklus: Eine vor dem Phaser-Boot beendete Instanz führt kein spätes `create()` mehr aus (doppelte Escape-Registrierung, Commit `5990a8a`). Nicht veröffentlicht.
 
 ## Unveröffentlicht – GRAFIK-04.2.1 Geometrie aus dem RenderModel (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - `scripts/assets/serie/kartenmodell.json`: Auszug des kompilierten RenderModels, deckungsgleich geprüft; Komposition leitet Zäune, Stellplätze und Poller daraus ab.

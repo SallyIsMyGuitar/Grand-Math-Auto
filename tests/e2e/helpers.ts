@@ -26,11 +26,21 @@ export async function openGame(page: Page, query = '', defaultWorld: string | nu
     if (m.type() === 'error') errors.push(`console: ${m.text()}`);
   });
   await page.goto(`/${query}`);
+  // GRAFIK-06: Jeder Spielstart führt über den Startbildschirm (Welt 1).
+  await waehleWelt1(page);
   await page.waitForFunction(() => {
     const g = (window as unknown as GmaWindow).__gma;
     return !!g && g.isRunning() && g.snapshot().zoom > 0 && g.snapshot().simSteps > 0;
   });
   return errors;
+}
+
+/** GRAFIK-06: Welt 1 auf dem Startbildschirm wählen (wie ein Klick bzw. Tipp der Spielerin oder des Spielers). */
+export async function waehleWelt1(page: Page): Promise<void> {
+  const karte = page.getByTestId('welt-1');
+  await karte.waitFor({ state: 'visible' });
+  await karte.click();
+  await page.getByTestId('weltenauswahl').waitFor({ state: 'hidden' });
 }
 
 export const snap = (page: Page): Promise<Snapshot> =>

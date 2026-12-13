@@ -2,6 +2,13 @@
 import { expect, test } from '@playwright/test';
 import { PROD_PORT } from './ports';
 
+/** GRAFIK-06: Spielstart über den Startbildschirm (Welt 1). */
+async function welt1(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.getByTestId('weltenauswahl')).toBeVisible();
+  await page.getByTestId('welt-1').click();
+  await expect(page.getByTestId('weltenauswahl')).toBeHidden();
+}
+
 const PROD = `http://localhost:${PROD_PORT}`;
 
 test.describe('Regulärer Produktions-Build', () => {
@@ -11,6 +18,7 @@ test.describe('Regulärer Produktions-Build', () => {
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
       page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
       await page.goto(`${PROD}/${query}`);
+      await welt1(page);
       await expect(page.locator('#game canvas')).toBeVisible();
       await expect(page.getByTestId('menu-button')).toBeVisible();
       await expect(page.getByTestId('world-label')).toContainText('Zahlenheim');
@@ -28,6 +36,7 @@ test.describe('Regulärer Produktions-Build', () => {
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
       page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
       await page.goto(`${PROD}/${query}`);
+      await welt1(page);
       await expect(page.locator('#game canvas')).toBeVisible();
       await expect(page.getByTestId('world-label')).toContainText('Zahlenheim'); // Standardwelt (F1)
       await expect(page.getByTestId('world-notice')).toHaveCount(0);
@@ -37,6 +46,7 @@ test.describe('Regulärer Produktions-Build', () => {
 
   test('Menü und Tastatur funktionieren ohne Testschnittstelle (Escape pausiert genau einmal)', async ({ page }) => {
     await page.goto(`${PROD}/`);
+    await welt1(page);
     await expect(page.getByTestId('menu-button')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('menu')).toBeVisible();
@@ -47,6 +57,7 @@ test.describe('Regulärer Produktions-Build', () => {
 
   test('ausgelieferte Dateien enthalten keine Testschnittstelle', async ({ page, request }) => {
     await page.goto(`${PROD}/`);
+    await welt1(page);
     const scripts = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src));
     expect(scripts.length).toBeGreaterThan(0);
     for (const src of scripts) {

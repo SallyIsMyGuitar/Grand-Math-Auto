@@ -91,7 +91,7 @@ class StepStats {
   }
 }
 
-export function installE2eApi(initial: AppInstance, create: () => AppInstance): void {
+export function installE2eApi(initial: AppInstance, create: () => AppInstance, weltenauswahlSichtbar: () => boolean = () => false): void {
   let app: AppInstance | null = initial;
   // Zählt Pausenwechsel über alle HUD-Instanzen (auch zerstörte): ein verbliebener Listener würde doppelt zählen.
   const original = Hud.prototype.setPaused;
@@ -210,6 +210,18 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       app.missions.onAccepted((e) => (lastSeed = e.seed));
     },
     isRunning: (): boolean => app !== null,
+    /** GRAFIK-06: Zustand der Weltenauswahl (nur lesend): sichtbar, Bildschleife schläft, Spielinstanzen und Wurzeln. */
+    weltenauswahl: () => {
+      const { scene, game } = cur();
+      return {
+        sichtbar: weltenauswahlSichtbar(),
+        schlaeft: scene.schlaeft,
+        laeuft: game.loop.running,
+        canvasAnzahl: document.querySelectorAll('#game canvas').length,
+        hudVerborgen: (document.getElementById('hud') as HTMLElement).hidden,
+        szenen: game.scene.getScenes(false).length,
+      };
+    },
     /** GRAFIK-05: Pixel-Art-Stand (nur lesend). */
     pixelArt: () => {
       const { scene, game } = cur();

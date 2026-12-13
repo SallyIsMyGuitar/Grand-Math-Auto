@@ -14,6 +14,12 @@ export interface AppInstance {
   readonly missions: MissionController;
   readonly game: Phaser.Game;
   readonly scene: GameScene;
+  /** GRAFIK-06: Welt pausiert hinter der Weltenauswahl (keine Simulation, Bildschleife schläft). */
+  zurWeltenauswahl(): void;
+  /** GRAFIK-06: Rückkehr in dieselbe Welt mit unverändertem Spielstand. */
+  weltFortsetzen(): void;
+  /** true nach destroy(). */
+  readonly zerstoert: boolean;
   /** Beendet Spiel, HUD und alle globalen Listener. Danach kann eine neue Instanz gestartet werden. */
   destroy(): void;
 }
@@ -47,6 +53,15 @@ export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement, selection
     missions,
     game,
     scene,
+    zurWeltenauswahl: () => {
+      if (!destroyed) scene.weltenauswahlBeginnen();
+    },
+    weltFortsetzen: () => {
+      if (!destroyed) scene.weltenauswahlBeenden();
+    },
+    get zerstoert() {
+      return destroyed;
+    },
     destroy: () => {
       if (destroyed) return;
       destroyed = true;

@@ -853,3 +853,17 @@ Status: umgesetzt auf `claude/grafik-05-integration`; nicht unabhängig nachgepr
 | C1 Auslieferung | Laufzeitimporte nur aus `art/atlas/`; Porträt, UI-Grafiken, Schrift und Lizenz werden bytegleich nach `art/atlas/` übernommen (`AUSLIEFERUNG_UI`, `AUSLIEFERUNG_KOPIEN` in `scripts/assets/serie/produktion.mjs`) | `tests/unit/auslieferung.test.ts` |
 | Laufanimation | `Laufzustand` aktualisiert nur bei neuem Simulationsschritt, nicht je Renderbild | Regressionstest 60-Hz-Simulation bei 120-Hz-Rendering (`tests/unit/pixel-art.test.ts`) |
 | Messbericht | Neumessung mit `pufferRaster`; frühere E2-Angabe (Zoom 2,5, „5 Gerätepixel je Weltpixel“) als Messfehler gekennzeichnet | `docs/zahlenheim/grafik-05/README.md`, `messwerte-container.json` |
+
+## 15. GRAFIK-06 – Startbildschirm mit Weltenauswahl (13.12.2026, GR-47)
+**Status:** implementiert auf dem Folgebranch `claude/grafik-06-startbildschirm` (Basis: korrigierter Stand von `claude/grafik-05-integration`). **Nicht unabhängig geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht.**
+
+| Bereich | Umsetzung |
+|---|---|
+| Ablauf | Beim Spielstart erscheint der Startbildschirm (`src/ui/weltenauswahl.ts`, Wurzel `#start`); die Spielinstanz entsteht erst mit der Wahl von Welt 1 und startet Karte 1 (Zahlenheim) |
+| Welten | Welt 1 – Grundwissen 5/6: „Spielen“; Welten 2 bis 4 – Grundwissen 7, 8, 9: deaktivierte Platzhalter mit sichtbarem Hinweis „In Arbeit“; keine Fortschritts- oder XP-Sperre |
+| Rückkehr | Pausemenü „Zur Weltenauswahl“: Pause bleibt bestehen, Eingaben gesperrt, HUD verborgen, Phaser-Bildschleife schläft (keine Simulation, kein Zeichnen); erneute Wahl von Welt 1 setzt dieselbe Instanz mit unverändertem Spielstand fort, die Schlafdauer wird nicht nachgeholt |
+| Gestaltung | Titel in Press Start 2P (AP-E09) mit Stufenschatten, Hintergrund und Vorschaubilder aus der eigenen Weltschicht (`art/atlas`, C1), Rahmen U-01, ausschließlich Farben der Palette v2; Platzhalter entsättigt mit Baustellenband; keine Fremdassets |
+| Bedienung | iPad-Querformat und Desktop (vier Karten nebeneinander, unter 860 px Breite 2 × 2, scrollbar), Karten mindestens 44 × 44 px, Fokus auf Welt 1, Enter/Leertaste, sichtbarer Fokusrahmen (A1) |
+| Unverändert | Kollision, Simulation, Eingabe, Mathematik, Lesekontexte (`src/game/core.ts`, `src/game/loop.ts`, `src/entities`, `src/input`, `src/math`, `src/missions`, `src/world`) |
+
+Tests: `tests/e2e/cross/weltenauswahl.spec.ts` (Startbildschirm, Weltwahl, Platzhalter, Tastatur, Rückkehr mit ruhender Simulation und erhaltenem Spielstand, mehrfacher Wechsel ohne doppelte Szenen, Canvas oder Listener); jeder übrige E2E-Test startet über den Startbildschirm (`waehleWelt1` in `tests/e2e/helpers.ts`); `tests/unit/weltenauswahl.test.ts`.
