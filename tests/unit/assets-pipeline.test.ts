@@ -585,31 +585,31 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(bestand(z)).toEqual(vorher);
   }, ZEIT);
 
-  it('N02 (04.1.9): Fehler während der Bereinigung verhindert die Rücksicherung nicht', () => {
+  it('N02 (04.1.9/04.1.12): Fehler beim Entfernen des Transaktionsordners verhindert die Rücksicherung nicht', () => {
     const z = altesZiel('n02-bereinigung');
     const vorher = bestand(z);
-    const r = uebernahme(basis, z, `{ nachKopie: (() => { let n = 0; return () => { if (++n === 6) throw new Error('Umbenennen gestört'); }; })(), bereinigung: () => { throw new Error('Bereinigung gestört'); } }`);
+    const r = uebernahme(basis, z, `{ nachDateien: 6, punkt: (n) => { if (n === 'aufraeumen') throw new Error('Bereinigung gestört'); } }`);
     expect(r.code).toBe(1);
-    expect(r.out).toMatch(/Übernahme fehlgeschlagen \(Umbenennen gestört\); Zielbestand .* wiederhergestellt .*Bereinigungsfehler: Bereinigung .*\.gma-neu-\d+-[0-9a-f]+: Bereinigung gestört/);
+    expect(r.out).toMatch(/Übernahme fehlgeschlagen \(kontrollierter Testabbruch nach 6 übernommenen Dateien\); Zielbestand .* wiederhergestellt .*Bereinigungsfehler: Transaktionsordner \S+\.gma-uebernahme-\w+ nicht entfernt: Bereinigung gestört/);
     const nachher = bestand(z);
-    const rest = [...nachher.keys()].filter((k) => /\.gma-neu-\d+-[0-9a-f]+$/.test(k));
-    expect(rest).toHaveLength(1); // nur die eigene, nicht entfernbare temporäre Datei bleibt
-    nachher.delete(rest[0] as string);
+    const rest = [...nachher.keys()].filter((k) => k.startsWith('.gma-uebernahme-'));
+    expect(rest.length).toBeGreaterThan(0); // nur der eigene, nicht entfernte Transaktionsordner bleibt
+    for (const k of rest) nachher.delete(k);
     expect(nachher).toEqual(vorher);
   }, ZEIT);
 
   it('N02 (04.1.9): Fehler während der Rücksicherung – übrige Dateien wiederhergestellt, Sicherung erhalten und gemeldet', () => {
     const z = altesZiel('n02-ruecksicherung');
     const vorher = bestand(z);
-    const r = uebernahme(basis, z, `{ nachDateien: 5, ruecksicherung: (f) => { if (f === ${JSON.stringify(ART.palette)}) throw new Error('Rücksicherung gestört'); } }`);
+    const r = uebernahme(basis, z, `{ nachDateien: 5, punkt: (n, i) => { if (n === 'rueck-vor-wiederherstellen' && i.f === ${JSON.stringify(ART.palette)}) throw new Error('Rücksicherung gestört'); } }`);
     expect(r.code).toBe(1);
     expect(r.out).toContain('Rücksicherung UNVOLLSTÄNDIG (1 Fehler: Rücksicherung art/palette/zahlenheim.png: Rücksicherung gestört)');
     expect(r.out).not.toContain('wiederhergestellt (');
     const pfad = (r.out.match(/Sicherung erhalten: (\S+)/) as RegExpMatchArray)[1] as string;
-    expect(readFileSync(join(pfad, ART.palette), 'utf8')).toBe(`alt:${ART.palette}`);
+    expect(readFileSync(join(pfad, 'alt', ART.palette), 'utf8')).toBe(`alt:${ART.palette}`);
     const nachher = bestand(z);
     for (const [k, v] of vorher) if (k !== ART.palette) expect(nachher.get(k)).toBe(v);
-    expect(nachher.get(ART.palette)).not.toBe(vorher.get(ART.palette));
+    expect(nachher.has(ART.palette)).toBe(false); // nicht wiederherstellbar: Original liegt in der Sicherung
     rmSync(pfad, { recursive: true, force: true });
   }, ZEIT);
 
@@ -617,7 +617,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     const z = altesZiel('n02-konkurrenz-neu');
     const vorher = bestand(z);
     const fremd = ART.auto;
-    const r = uebernahme(basis, z, `{ nachKopie: (tmp, f) => { if (f === ${JSON.stringify(fremd)}) writeFileSync(join(z, f), 'fremder Schreiber'); } }`);
+    const r = uebernahme(basis, z, `{ punkt: (n, i) => { if (n === 'vor-installieren' && i.f === ${JSON.stringify(fremd)}) writeFileSync(i.p, 'fremder Schreiber'); } }`);
     expect(r.code).toBe(1);
     expect(r.out).toContain(`Übernahme fehlgeschlagen (konkurrierender Schreiber: ${join(z, fremd)} wurde während der Übernahme angelegt)`);
     expect(r.out).toContain('Rücksicherung UNVOLLSTÄNDIG');
@@ -628,7 +628,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(existsSync(pfad)).toBe(true);
     const nachher = bestand(z);
     for (const [k, v] of vorher) expect(nachher.get(k)).toBe(v);
-    const zusatz = [...nachher.keys()].filter((k) => !vorher.has(k));
+    const zusatz = [...nachher.keys()].filter((k) => !vorher.has(k) && !k.startsWith('.gma-uebernahme-'));
     expect(zusatz.sort()).toEqual(['art/src/shared/', 'art/src/shared/fahrzeug/', fremd].sort());
     rmSync(pfad, { recursive: true, force: true });
   }, ZEIT);
@@ -638,24 +638,24 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     const vorher = bestand(z);
     const dateien = [...bestand(basis).keys()].filter((k) => !k.endsWith('/')).sort();
     const erste = dateien.find((k) => vorher.has(k)) as string;
-    const r = uebernahme(basis, z, `{ nachDateien: 5, nachKopie: (() => { let n = 0; return () => { if (++n === 5) writeFileSync(join(z, ${JSON.stringify(erste)}), 'fremder Schreiber'); }; })() }`);
+    const r = uebernahme(basis, z, `{ nachDateien: 5, punkt: (() => { let k = 0; return (n) => { if (n === 'nach-installieren' && ++k === 5) writeFileSync(join(z, ${JSON.stringify(erste)}), 'fremder Schreiber'); }; })() }`);
     expect(r.code).toBe(1);
-    expect(r.out).toContain(`Rücksicherung UNVOLLSTÄNDIG (1 Fehler: ${erste}: zwischenzeitlich fremd verändert, nicht angetastet)`);
+    expect(r.out).toContain(`Rücksicherung UNVOLLSTÄNDIG (2 Fehler: ${erste}: zwischenzeitlich fremd verändert, nicht angetastet; Rücksicherung ${erste}: Pfad fremd belegt, Original in der Sicherung)`);
     expect(readFileSync(join(z, erste), 'utf8')).toBe('fremder Schreiber');
     const pfad = (r.out.match(/Sicherung erhalten: (\S+)/) as RegExpMatchArray)[1] as string;
-    expect(readFileSync(join(pfad, erste), 'utf8')).toBe(`alt:${erste}`);
+    expect(readFileSync(join(pfad, 'alt', erste), 'utf8')).toBe(`alt:${erste}`);
     const nachher = bestand(z);
     for (const [k, v] of vorher) if (k !== erste) expect(nachher.get(k)).toBe(v);
-    expect([...nachher.keys()].sort()).toEqual([...vorher.keys()].sort());
+    expect([...nachher.keys()].filter((k) => !k.startsWith('.gma-uebernahme-')).sort()).toEqual([...vorher.keys()].sort());
     rmSync(pfad, { recursive: true, force: true });
   }, ZEIT);
 
   it('N02 (04.1.11): vorhandene Zieldatei wird vor dem Ersetzen fremd verändert – keine Übernahme dieser Datei, Fremdes bleibt', () => {
     const z = altesZiel('n02-konkurrenz-ersetzen');
     const vorher = bestand(z);
-    const r = uebernahme(basis, z, `{ nachKopie: (tmp, f) => { if (f === ${JSON.stringify(ART.palette)}) writeFileSync(join(z, f), 'fremder Schreiber'); } }`);
+    const r = uebernahme(basis, z, `{ punkt: (n, i) => { if (n === 'vor-sichern' && i.f === ${JSON.stringify(ART.palette)}) writeFileSync(i.p, 'fremder Schreiber'); } }`);
     expect(r.code).toBe(1);
-    expect(r.out).toContain(`konkurrierender Schreiber: ${join(z, ART.palette)} wurde seit der Sicherung verändert`);
+    expect(r.out).toContain(`konkurrierender Schreiber: ${join(z, ART.palette)} wurde seit der Prüfung verändert`);
     expect(r.out).toContain('wiederhergestellt (');
     expect(readFileSync(join(z, ART.palette), 'utf8')).toBe('fremder Schreiber');
     const nachher = bestand(z);
@@ -664,7 +664,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
 
   it('N02 (04.1.11): Fehler beim Entfernen eines angelegten Verzeichnisses wird nicht verschluckt', () => {
     const z = altesZiel('n02-verzeichnis');
-    const r = uebernahme(basis, z, `{ nachDateien: 5, nachKopie: (() => { let n = 0; return (tmp, f) => { if (++n === 5) writeFileSync(join(z, 'art/src/shared/fremd.txt'), 'fremd'); }; })() }`);
+    const r = uebernahme(basis, z, `{ nachDateien: 5, punkt: (() => { let k = 0; return (n) => { if (n === 'nach-installieren' && ++k === 5) writeFileSync(join(z, 'art/src/shared/fremd.txt'), 'fremd'); }; })() }`);
     expect(r.code).toBe(1);
     expect(r.out).toContain(`Rücksicherung UNVOLLSTÄNDIG (1 Fehler: Verzeichnis ${join(z, 'art/src/shared')}: enthält fremden Inhalt, nicht entfernt)`);
     expect(readFileSync(join(z, 'art/src/shared/fremd.txt'), 'utf8')).toBe('fremd');

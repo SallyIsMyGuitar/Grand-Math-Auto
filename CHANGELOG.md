@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.12 Transaktionale Zielübernahme (13.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs` neu als Transaktion: Vorprüfung mit Symlink-Ablehnung, Sperrdatei, Staging im Ziel, Sicherung per `rename`, Installation und Wiederherstellung nur exklusiv, Quarantäne mit Eigentumsnachweis (Inode der verlinkten Staging-Datei plus SHA-256), Transaktionsprotokoll.
+- Rücksicherung überschreibt und löscht keine fremden Dateien oder Verzeichnisse; unvollständige Rücksicherung erhält Transaktionsordner mit Sicherung und Protokoll.
+- Neue Testdatei `tests/unit/assets-uebernahme.test.ts` (19 Tests, systematische Fehler- und Konkurrenzsimulation). Keine Pixeländerung.
+
 ## Unveröffentlicht – GRAFIK-04.1.11 Rücksicherung mit Eigentümerschaft (13.12.2026, 0.9.0-prototype unverändert)
 - `scripts/assets/lib/uebernahme.mjs`: Rollback fasst nur nachweislich eigene Dateien an; neue Zieldateien exklusiv per `link()`, vorhandene nur bei unverändertem Zustand ersetzt; konkurrierende Schreiber erkannt.
 - Fehler beim Entfernen angelegter Verzeichnisse werden gemeldet (unvollständige Wiederherstellung, Sicherung erhalten, Pfad ausgegeben).
