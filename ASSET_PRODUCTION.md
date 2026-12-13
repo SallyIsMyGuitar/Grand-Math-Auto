@@ -711,7 +711,7 @@ Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichn
 **Einschränkung:** Die Asset-Tests laufen nur, wenn ImageMagick vorhanden ist. Ob der GitHub-Runner es enthält, zeigt der CI-Lauf (Test ausgeführt oder übersprungen); die CI-Integration bleibt eine gesonderte Entscheidung.
 
 ## 12. GRAFIK-04.1.6 – Abschließende technische Nachbesserung (13.12.2026)
-**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37, Entwurf); Nachprüfung durch Codex ausstehend. Grundlage: Codex-Nachreview GRAFIK-04.1.5 (CHANGES REQUESTED, 3 × P2, 3 × P3) und Entscheidungen des Game Directors (GR-39). Alle 22 Produktionsassets, beide Palettendateien und das gesamte Verzeichnis `art/` sind bytegleich zum freigegebenen Stand `14b0661`; es wurde kein Pixel verändert. Keine Änderung unter `.github/`, am Deployment-Gate oder an Branch-Schutzregeln; die CI-Integration folgt mit GRAFIK-04.1.7. Alle Referenzassets R-01 bis R-08 sind gestalterisch endgültig freigegeben (GR-35, GR-38).
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37, Entwurf); Nachprüfung durch Codex ausstehend. Grundlage: Codex-Nachreview GRAFIK-04.1.5 (CHANGES REQUESTED, 3 × P2, 3 × P3) und Entscheidungen des Game Directors (GR-39). Alle 22 Produktionsassets, beide Palettendateien und das gesamte Verzeichnis `art/` sind bytegleich zum freigegebenen Stand `14b0661`; es wurde kein Pixel verändert. Keine Änderung unter `.github/`, am Deployment-Gate oder an Branch-Schutzregeln in diesem Schritt; die CI-Integration ist mit GRAFIK-04.1.7 umgesetzt (12.6). Alle Referenzassets R-01 bis R-08 sind gestalterisch endgültig freigegeben (GR-35, GR-38).
 
 ### 12.1 Befehle (verbindlich; aus jedem Verzeichnis, Voraussetzung ImageMagick 6)
 | Befehl | Zweck |
@@ -720,7 +720,7 @@ Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichn
 | `node scripts/assets/pruefen.mjs [--ziel <ordner>] [--bericht <pfad>]` | Asset-Prüfung des Repositorys oder eines Zielordners |
 | `node scripts/assets/regression.mjs [--nur-pixel]` | Produktionsregression: zwei vollständige Läufe aus leeren Zielordnern, Vergleich untereinander (bytegleich) und mit dem eingecheckten Bestand, Asset-Prüfung, Repository vor/nach per Hash unverändert |
 | `node scripts/assets/vorher-nachher.mjs` | Abnahmebilder `r091_*` (braucht die Git-Historie; nicht Teil der Regression) |
-| `VITEST_MAX_WORKERS=1 npx vitest run tests/unit/assets-pipeline.test.ts` | Regression und alle Gegenproben (47 Tests); ohne ImageMagick übersprungen – ein übersprungener Lauf ist kein Abnahmenachweis |
+| `VITEST_MAX_WORKERS=1 npx vitest run tests/unit/assets-pipeline.test.ts` | Regression und alle Gegenproben (47 Tests); lokal ohne ImageMagick übersprungen und ausgewiesen – ein übersprungener Lauf ist kein Abnahmenachweis; in der CI Pflicht (12.6) |
 
 `scripts/assets/grafik-04-1.mjs` und `scripts/assets/grafik-04-1-r08.mjs` sind interne Erzeugungsschritte und verweigern den Direktaufruf. Die Prüfregeln liegen als reine Funktionen in `scripts/assets/lib/regeln.mjs` (gemeinsam für `pruefen.mjs` und die Tests).
 
@@ -772,4 +772,11 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 | N04 (P3) Randlinienregel | Grenze = innere Maximallänge (0 ohne inneres Vorkommen) und Mindestlänge 8 px, in Code und Dokumentation vereinheitlicht | „N04: …“ (7, 8, 14 px N3; 14 px N0; 7 px N0 durch Nahtprüfung erkannt; bestehende Gruppen bestehen) |
 | N05 (P3) Dokumentation | Status, Nachtrag GR-38, Einstieg `erzeugen.mjs`, historische Kennzeichnung der Abschnitte 8–11, dieser Abschnitt; `DECISIONS.md` GR-39, `TASKS.md`, `AGENTS.md`, `TESTING.md`, `CHANGELOG.md`, Prüfbericht, PR-Beschreibung | Sichtprüfung; Prüfbericht neu erzeugt |
 | Ergänzung | Porträtgrenzwerte | „Porträt mit 15/16/24/25 Farben …“ |
+| N06 (CI-Integration) | in GRAFIK-04.1.6 ausgeklammert, mit GRAFIK-04.1.7 umgesetzt (12.6, GR-40) | CI-Lauf des finalen HEAD: Protokollzeile `[asset-pipeline] 47 Asset-Pipeline-Tests ausgeführt`, Pflichttest bestanden |
+
+### 12.6 GRAFIK-04.1.7 – Verbindliche CI-Integration (GRAFIK-N06, GR-40)
+- Job `checks` auf festem Runner `ubuntu-24.04`; Schritt „ImageMagick 6 bereitstellen und prüfen“ (apt-Paket `imagemagick`, Prüfung von `convert` und `identify` auf Hauptversion 6, Protokoll der Werkzeugversionen). Lokale Referenz und Runner nutzen dieselbe Paketquelle (Ubuntu 24.04, ImageMagick 6.9.12-98); Bytegleichheit bleibt Kriterium.
+- `GMA_ASSET_TESTS_PFLICHT: '1'` im Schritt `npm test`: Asset-Tests werden nicht übersprungen; fehlendes oder inkompatibles ImageMagick lässt die Vorbereitung bzw. den Pflichttest scheitern.
+- Lokal ohne ImageMagick: ausgewiesener Skip (eigener übersprungener Test mit Hinweis), kein Abnahmenachweis.
+- Keine zusätzliche Regression, kein neuer Job; Gate, Ergebnislogik, Schnellpfad, Pages und Browser-Matrix unverändert.
 

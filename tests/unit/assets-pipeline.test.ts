@@ -4,20 +4,29 @@
  *
  * Alle Läufe arbeiten in isolierten temporären Verzeichnissen; eingecheckte Dateien werden nicht verändert
  * (am Ende per Hash nachgewiesen). Voraussetzung: ImageMagick 6 (convert, identify). Fehlt es, werden die
- * Tests übersprungen (Skip wird im Testlauf ausgewiesen); die CI-Integration ist gesondert zu entscheiden.
+ * Tests lokal übersprungen und ausdrücklich ausgewiesen. In der CI (GMA_ASSET_TESTS_PFLICHT=1, GRAFIK-04.1.7) werden
+ * sie nie übersprungen: Fehlt ImageMagick 6, schlägt die Pflichtprüfung fehl.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 const ROOT = join(__dirname, '..', '..');
 const SKRIPTE = join(ROOT, 'scripts', 'assets');
 const NODE = process.execPath;
-const hatImageMagick =
-  spawnSync('convert', ['-version']).status === 0 && spawnSync('identify', ['-version']).status === 0;
+/** Erste Zeile von „<werkzeug> -version“, leer wenn das Werkzeug fehlt. */
+function version(werkzeug: string) {
+  const r = spawnSync(werkzeug, ['-version'], { encoding: 'utf8' });
+  return r.status === 0 ? (String(r.stdout).split('\n')[0] ?? '') : '';
+}
+const VERSIONEN = { convert: version('convert'), identify: version('identify') };
+const hatImageMagick = Object.values(VERSIONEN).every((v) => v.startsWith('Version: ImageMagick 6.'));
+/** In der CI gesetzt (GRAFIK-04.1.7): Asset-Tests werden nie übersprungen; fehlendes ImageMagick 6 ist ein Fehler. */
+const PFLICHT = process.env.GMA_ASSET_TESTS_PFLICHT === '1';
+const SKIP_HINWEIS = '[asset-pipeline] ImageMagick 6 nicht verfügbar – Asset-Pipeline-Tests werden ÜBERSPRUNGEN (kein Abnahmenachweis).';
 const ZEIT = 120_000;
 
 function lauf(skript: string, args: string[] = [], env: Record<string, string> = {}) {
@@ -116,7 +125,29 @@ function dachKatalog(): Array<{ a: number[]; b: number[]; achse: string; t: numb
 }
 const KI_QUELLE = 'docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png';
 
-describe.skipIf(!hatImageMagick)('Asset-Pipeline GRAFIK-04.1.4 und 04.1.6', () => {
+if (PFLICHT) {
+  describe('Asset-Pipeline: Pflichtausführung in der CI (GRAFIK-04.1.7)', () => {
+    it('ImageMagick 6 (convert und identify) ist vorhanden', () => {
+      expect(VERSIONEN.convert).toMatch(/^Version: ImageMagick 6\./);
+      expect(VERSIONEN.identify).toMatch(/^Version: ImageMagick 6\./);
+    });
+  });
+}
+
+// Lokal ohne ImageMagick 6: ausdrücklich ausgewiesener Skip (Testname und Hinweis im Testlauf)
+if (!hatImageMagick && !PFLICHT) {
+  describe('Asset-Pipeline', () => {
+    it.skip(SKIP_HINWEIS, () => {});
+  });
+}
+
+describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 04.1.6', () => {
+  let ausgefuehrt = 0;
+  beforeEach(() => { ausgefuehrt++; });
+  afterAll(() => {
+    // direkt auf den Dateideskriptor: im CI-Protokoll sichtbar, auch wenn Vitest Konsolenausgaben bestandener Tests unterdrückt
+    writeSync(2, `[asset-pipeline] ${ausgefuehrt} Asset-Pipeline-Tests ausgeführt; convert: ${VERSIONEN.convert}; identify: ${VERSIONEN.identify}\n`);
+  });
   let tmp: string;
   let basis: string; // vollständige Erzeugung aus leerem Zielordner, Ausgangspunkt der Gegenproben
   let repoVorher: Map<string, string>;
