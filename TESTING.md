@@ -1054,3 +1054,8 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 - `node scripts/assets/regression.mjs`: zwei vollständige Erzeugungen aus leeren temporären Zielordnern, untereinander bytegleich, mit dem eingecheckten Bestand byte- und pixelgleich verglichen (52 Dateien), Asset-Prüfung auf dem Ergebnis, eingecheckte Dateien unverändert. Voraussetzung: ImageMagick 6.
 - `tests/unit/assets-pipeline.test.ts` (Teil von `npm test`): Regression und alle Gegenproben GRAFIK-R01 bis R08 als 22 Tests in temporären Verzeichnissen; ohne ImageMagick übersprungen.
 - Keine CI-Änderung (CI-Integration gesondert zu entscheiden). Einzelheiten: `ASSET_PRODUCTION.md` Abschnitt 11.
+
+## GRAFIK-04.1.6 – Erweiterte Asset-Gegenproben (13.12.2026)
+- `tests/unit/assets-pipeline.test.ts` umfasst 47 Tests: zusätzlich Dachnachbarschaften (Abdeckung 53 Typen, Fremdübergang je Typ erkannt, Gegenproben (15, 49) und (14, 63), zwölf Ausnahmen exakt), sichere Zielübernahme (Verzeichniskonflikt, einfarbige KI-Quelle 512 × 512, beschädigte Quelle, Fehler im zweiten Schritt, Abbruch während der Übernahme mit Bestands- und Hashvergleich), Schattenmasken (Referenzwerte, fehlender und überzähliger Pixel, abgeschnittener Fahrzeugschatten, verschobener Gebäudeschatten), Randlinienregel (7/8/14 px) und Porträtgrenzen 15/16/24/25.
+- Lokale Abnahme nur mit ImageMagick gültig: übersprungene Asset-Tests sind kein Abnahmenachweis. Volle Suite weiterhin mit `VITEST_MAX_WORKERS=1`.
+- Keine Änderung unter `.github/`; im GitHub-Runner ohne ImageMagick bleiben die Asset-Tests übersprungen, bis GRAFIK-04.1.7 die CI-Integration umsetzt. Einzelheiten: `ASSET_PRODUCTION.md` Abschnitt 12.

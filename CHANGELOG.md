@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.6 Abschließende technische Nachbesserung Asset-Pipeline (13.12.2026, 0.9.0-prototype unverändert)
+- Dachnachbarschaften aus den freigegebenen Kompositionen abgeleitet (`dachBelegung()`, 53 gerichtete Typen des Bäckereidachs); Ausnahmekatalog exakt nach Zellpaar, Achse, Position und Farbpaar, jeder Eintrag pixelgenau nachgemessen, keine automatische Erweiterung.
+- `erzeugen.mjs`: Asset-Prüfung im Arbeitsordner vor der Übernahme, Konfliktprüfung der Zielpfade, Übernahme mit Rücksicherung, zuverlässiges Aufräumen; Testhaken für den Übernahmefehler.
+- Schattenprüfung mit vollständiger Maske außerhalb des Rahmens; Beschnitt bei Figuren zulässig und ausgewiesen, bei Fahrzeugen und Gebäuden ein Fehler (GR-39).
+- Randlinienregel vereinheitlicht: unzulässig ab 8 px und länger als die innere Maximallänge derselben Farbe (0 ohne inneres Vorkommen).
+- Prüfregeln in `scripts/assets/lib/regeln.mjs`; `tests/unit/assets-pipeline.test.ts` mit 47 Tests (Gegenproben N01–N04, Porträtgrenzen 15/16/24/25).
+- Keine Pixeländerung, keine Änderung unter `.github/`; CI-Integration folgt mit GRAFIK-04.1.7.
+
 ## Unveröffentlicht – GRAFIK-04.1.4 Korrekturen Asset-Pipeline nach Codex-Review (13.12.2026, 0.9.0-prototype unverändert)
 - R-08 endgültig freigegeben (GR-38).
 - Erzeugung nur über `scripts/assets/erzeugen.mjs`: Vorprüfung, isolierter Arbeitsordner, Übernahme erst nach vollständigem Erfolg; `regression.mjs` mit zwei Läufen aus leeren Zielordnern, Vergleich mit dem freigegebenen Bestand, ohne Veränderung eingecheckter Dateien.

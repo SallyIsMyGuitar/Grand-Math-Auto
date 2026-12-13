@@ -104,16 +104,29 @@ export function kachelsatz() {
 
 /** Setzt ein Dach (w, h Vielfache von 16, w/16 ungerade) aus dem Kachelsatz zusammen; Flächenvariante nach Lage. */
 export function dach(w, h) {
+  const belegung = dachBelegung(w, h);
+  const img = new Img(w, h);
+  for (const { i, j, col, row, v } of belegung) img.blit(kachel(col, row, v), i * T, j * T);
+  return img;
+}
+
+/**
+ * Belegung eines Dachs w × h mit Kacheln (GRAFIK-04.1.6): je Dachzelle (i, j) Kacheltyp (col, row), Variante v und
+ * Lage (sx, sy) im Kachelsatz zh_tileset_dach-ziegel-first-v_v1. Einzige Quelle für dach() und für die Ableitung
+ * der zulässigen Dachnachbarschaften in pruefen.mjs.
+ */
+export function dachBelegung(w, h) {
   const nx = w / T, ny = h / T, mid = (nx - 1) / 2;
   if (!Number.isInteger(nx) || !Number.isInteger(ny) || nx % 2 !== 1) throw new Error('Dachmaß nicht auf dem Kachelraster');
-  const img = new Img(w, h);
+  const out = [];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const col = i === 0 ? 'traufe-w' : i === nx - 1 ? 'traufe-o' : i === mid ? 'first' : i < mid ? 'flaeche-w' : 'flaeche-o';
     const row = j === 0 ? 'ortgang-n' : j === ny - 1 ? 'ortgang-s' : 'mitte';
     const v = row === 'mitte' && col.startsWith('flaeche') ? (i % 2) + 2 * (j % 2) : 0;
-    img.blit(kachel(col, row, v), i * T, j * T);
+    const [sx, sy] = v === 0 ? [COLS.indexOf(col), ROWS.indexOf(row)] : [v - 1, col === 'flaeche-w' ? 3 : 4];
+    out.push({ i, j, col, row, v, sx, sy });
   }
-  return img;
+  return out;
 }
 
 /** Schornstein 8 × 8 (Anker Mitte (4, 4)): Kopf hell oben/links, dunkle Öffnung. */

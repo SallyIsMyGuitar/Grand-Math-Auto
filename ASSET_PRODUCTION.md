@@ -1,6 +1,6 @@
 # Asset-Produktion Zahlenheim (GRAFIK-03, GRAFIK-03.1)
 
-**Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1 (Abschnitt 8), gestalterische Freigabe ausstehend · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
+**Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1; **alle Referenzassets R-01 bis R-08 gestalterisch endgültig freigegeben** (GR-35, GR-38); technischer Stand der Produktionskette GRAFIK-04.1.6 (Abschnitt 12, maßgeblich für Befehle und Prüfregeln); Abschnitte 8 bis 11 sind historische Stände · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
 
 **Ziel:** hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2, visuelles Zielbild ist Styleframe-Variante C (Hybrid, GR-17). Das System soll so einfach wie möglich sein: eine Palette, ein Raster, wenige Dateiformate, ein Werkzeugweg, eine Prüfliste.
 
@@ -575,7 +575,7 @@ Festlegungen für GRAFIK-05 (Game Director, 13.12.2026):
 
 **Status:** umgesetzt; gestalterische Freigabe durch den Game Director **ausstehend**. R-08 (Porträt) ist als Prompt vorbereitet, das Bild entsteht nach Ausführung in ChatGPT. Keine Spielintegration, keine Änderung an Karte, Physik, Steuerung oder Spielsystemen.
 
-**Herstellung:** vollständig skriptgestützt ohne KI-Bildgenerierung (`node scripts/assets/grafik-04-1.mjs`; Node.js ohne npm-Abhängigkeiten, PNG über ImageMagick). Bodenmuster entstehen regelbasiert auf dem Torus (nahtlos), Dach aus dem Kachelsatz, Figuren und Fahrzeug aus Pixelrastern bzw. Zeichenregeln im Skript. Jeder Lauf erzeugt bytegleiche Dateien. Der Game Director hat keine Pixelarbeit geleistet.
+**Herstellung:** vollständig skriptgestützt ohne KI-Bildgenerierung (damals Direktaufruf `node scripts/assets/grafik-04-1.mjs`; seit GRAFIK-04.1.4 nur noch über `node scripts/assets/erzeugen.mjs`, Abschnitt 12.1; Node.js ohne npm-Abhängigkeiten, PNG über ImageMagick). Bodenmuster entstehen regelbasiert auf dem Torus (nahtlos), Dach aus dem Kachelsatz, Figuren und Fahrzeug aus Pixelrastern bzw. Zeichenregeln im Skript. Jeder Lauf erzeugt bytegleiche Dateien. Der Game Director hat keine Pixelarbeit geleistet.
 
 | ID | Datei (nativ) | Maß | Inhalt |
 |---|---|---|---|
@@ -610,6 +610,8 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 - Nutzungsrechte: Die OpenAI-Nutzungsbedingungen ließen sich aus der Arbeitsumgebung nicht abrufen (Host nicht freigegeben); das Register nennt die Fundstelle, der Wortlaut ist vom Game Director zu bestätigen. Die skriptgestützten Assets enthalten keine Fremdrechte.
 
 ## 9. GRAFIK-04.1.1 – Gestalterische Nachbesserung (13.12.2026)
+*Historischer Stand von `3d56385`; R-08 inzwischen fertiggestellt und endgültig freigegeben (Abschnitt 10, GR-38), aktueller technischer Stand in Abschnitt 12.*
+
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal`; R-01 bis R-07 am 13.12.2026 gestalterisch freigegeben (Abschnitt 10). R-08 (Porträt) **blockiert**: Die angekündigte, am 13.12.2026 mit ChatGPT erzeugte PNG-Datei ist nicht übermittelt worden. Keine Spielintegration, keine Serienproduktion für GRAFIK-04.2, keine Änderung an Karte, Kollision, Physik, Steuerung oder Spielsystemen.
 
 **Bestätigungen des Game Directors (GR-32):** rote Jacke der Spielfigur; Schatten als versetzte Silhouette; Kleinpflaster für Fußgängergassen; Ablage unter `art/`; bestehender Schutztest für `public/` bleibt unverändert; Palette v2 bleibt unverändert.
@@ -648,18 +650,23 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 4. erneute Übermittlung der Porträtdatei R-08.
 
 ## 10. GRAFIK-04.1.2 – Freigabe und Produktionsstandard (13.12.2026)
+*Stand von `14b0661` (freigegebener Bildbestand). Nachtrag: R-08 ist mit **GR-38** (GRAFIK-04.1.4) endgültig gestalterisch freigegeben; Aufrufe und Prüfregeln aktuell in Abschnitt 12.*
+
 - **GR-35:** R-01 bis R-07 in der Fassung GRAFIK-04.1.1 sind gestalterisch freigegeben und werden nicht weiter verändert. Die Freigabe umfasst die Kacheldateien, den Dach-Kachelsatz, das Bäckereidach mit Schornstein und Schatten, den Kleinwagen r00, die Spielfigur und Herrn Winkel als Weltfigur.
 - **GR-36:** Der überarbeitete Grafikstil ist **Produktionsstandard** für GRAFIK-04.2 und alle folgenden Assets: Ziegelbild mit versetzten Reihen und Verwitterungsvarianten, ruhiger Asphalt, unregelmäßiges Kleinpflaster, kontrastarmes Marktplatzpflaster, Fahrzeugaufbau mit Radlaufverbreiterungen, Scheiben mit Spiegelung und Leuchten, Figurenaufbau mit gerundeten Schultern und abgesetzten Armen, Silhouettenschatten N0 35 %, ausschließlich Palette v2. Die R-Assets dienen als Maßstab für die Prüfliste 4.5. Kachelgruppe 2 × 2 und Dach-Kachelsatz 80 × 80 sind die Ausführungsform der Referenz; ihre technische Eignung im Spiel prüft GRAFIK-05.
 - **GR-37 (R-08):** fertiggestellt, nachdem der Game Director die Porträtdatei erneut übermittelt hatte. Gestalterische Freigabe ausstehend.
+  - **Nachtrag GR-38 (GRAFIK-04.1.4):** R-08 endgültig gestalterisch freigegeben.
   - KI-Ausgangsbild: `docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png` (ChatGPT, 13.12.2026, 1254 × 1254, aus WebP konvertiert, sonst unbearbeitet). Effektives Raster der Quelle etwa 64 Zellen; Zielraster 128.
-  - Verarbeitung: `node scripts/assets/grafik-04-1-r08.mjs` (deterministisch, Node.js, ImageMagick). Jedes Quellpixel geht auf die nächste Farbe einer Porträt-Teilpalette aus Palette v2 (CIELAB). Haut wird nur nach Helligkeit auf H4–H1 abgebildet (die Quelle ist gesättigter als Palette v2), das Sakko auf A7/A5/B1 wie bei R-07. Danach Mehrheitsentscheid je Zielzelle (ohne Mischfarben, Zellrand ausgespart) und Bereinigung isolierter Einzelpixel (Kontur N0 bleibt). Keine Kantenglättung.
+  - Verarbeitung: `scripts/assets/grafik-04-1-r08.mjs`, aufgerufen ausschließlich über `node scripts/assets/erzeugen.mjs` (Abschnitt 12.1; ein Direktaufruf wird seit GRAFIK-04.1.4 verweigert) (deterministisch, Node.js, ImageMagick). Jedes Quellpixel geht auf die nächste Farbe einer Porträt-Teilpalette aus Palette v2 (CIELAB). Haut wird nur nach Helligkeit auf H4–H1 abgebildet (die Quelle ist gesättigter als Palette v2), das Sakko auf A7/A5/B1 wie bei R-07. Danach Mehrheitsentscheid je Zielzelle (ohne Mischfarben, Zellrand ausgespart) und Bereinigung isolierter Einzelpixel (Kontur N0 bleibt). Keine Kantenglättung.
   - Ergebnis: `art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png`, 128 × 128, deckend, 18 Farben. Vorschauen in `docs/zahlenheim/grafik-04/referenz/vorschau/` (`_1x`, `_4x`), Abgleich mit der Weltfigur in `r08_abgleich-weltfigur.png`.
   - Abstimmung mit R-07: gleiche Farbträger (Sakko A7/A5/B1, graues Haar N6/N5/N4, Brille N0, Krawatte N1, Hemd N8/N7, Geodreieck W4/W3, Haut H4/H3).
   - Restbeobachtungen: Die Kontur folgt dem etwa 64er-Raster der Quelle und ist dadurch an Kanten 2 px stark. Einzelne N4-Töne im Haar wirken leicht kühl. Unter dem Geodreieck setzt sich die Krawatte nach unten fort, wie in der Quelle.
-  - Prüfskript: Für Porträts kommen die Regeln „höchstens 24 Farben“ und „keine isolierten Einzelpixel“ hinzu; Ergebnis bestanden.
+  - Prüfskript: Für Porträts kommen die Regeln „höchstens 24 Farben“ und „keine isolierten Einzelpixel“ hinzu; Ergebnis bestanden. (Seit GRAFIK-04.1.4: 16–24 Farben.)
 - Keine Serienproduktion, keine Spielintegration. GRAFIK-04.2 bleibt bis zum gesonderten Auftrag nicht begonnen.
 
 ## 11. GRAFIK-04.1.4 – Technische Korrekturen nach Codex-Review GRAFIK-R01 bis R08 (13.12.2026)
+*Historischer Stand von `7a735e5`. Dachnachbarschaften, Randlinienregel, Schattenprüfung und Zielübernahme wurden in GRAFIK-04.1.6 geändert; maßgeblich ist Abschnitt 12.*
+
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal`; Nachprüfung durch Codex ausstehend. **GR-37 (R-08) ist endgültig freigegeben** (GR-38). Alle 22 Produktionsassets und die Palettendateien sind bytegleich zum freigegebenen Stand (`14b0661`). Die zwischenzeitlich ergänzte CI-Änderung (Commit `64bbbdb`) ist auf Anweisung des Game Directors zurückgenommen; `.github/workflows/ci.yml` entspricht wieder `main`. Die CI-Integration der Asset-Prüfung wird gesondert entschieden.
 
 ### 11.1 Befehle (aus jedem Verzeichnis aufrufbar, Voraussetzung ImageMagick 6)
@@ -673,7 +680,7 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 
 Die Erzeugungsskripte `grafik-04-1.mjs` und `grafik-04-1-r08.mjs` verweigern den direkten Aufruf (Ausgabe nur über den isolierten Arbeitsordner von `erzeugen.mjs`).
 
-### 11.2 Prüfregeln (Stand 04.1.4)
+### 11.2 Prüfregeln (Stand 04.1.4, historisch – aktuell 12.2)
 - **Maße, Palette, Alpha, Dateiname** wie bisher.
 - **Kachelgruppen 2 × 2:** Zulässig sind nur Übergänge im Inneren der Einzelkacheln. Die inneren Grenzen (v1|v2, v3|v4, v1/v3, v2/v4) und die äußeren Grenzen (Umbruch des Verbunds) werden getrennt dagegen geprüft; innere Grenzen fließen nicht mehr in die zulässigen Werte ein.
 - **Randlinien:** Eine einfarbige Strecke entlang einer Randspalte oder -zeile darf nicht länger sein als die längste Strecke derselben Farbe im Kachelinneren (höchstens 8 px, wenn die Farbe innen fehlt). Gilt für Gruppen und Einzelkacheln.
@@ -702,3 +709,67 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (alle bestanden, lokal am 
 Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichnis), `--bericht` relativ zum Aufrufverzeichnis, Meldung bei fehlendem ImageMagick, `vorher-nachher.mjs`, Abgleichbild `r08_abgleich-weltfigur.png`, Nachbarkantenprüfung im Dach-Kachelsatz.
 
 **Einschränkung:** Die Asset-Tests laufen nur, wenn ImageMagick vorhanden ist. Ob der GitHub-Runner es enthält, zeigt der CI-Lauf (Test ausgeführt oder übersprungen); die CI-Integration bleibt eine gesonderte Entscheidung.
+
+## 12. GRAFIK-04.1.6 – Abschließende technische Nachbesserung (13.12.2026)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37, Entwurf); Nachprüfung durch Codex ausstehend. Grundlage: Codex-Nachreview GRAFIK-04.1.5 (CHANGES REQUESTED, 3 × P2, 3 × P3) und Entscheidungen des Game Directors (GR-39). Alle 22 Produktionsassets, beide Palettendateien und das gesamte Verzeichnis `art/` sind bytegleich zum freigegebenen Stand `14b0661`; es wurde kein Pixel verändert. Keine Änderung unter `.github/`, am Deployment-Gate oder an Branch-Schutzregeln; die CI-Integration folgt mit GRAFIK-04.1.7. Alle Referenzassets R-01 bis R-08 sind gestalterisch endgültig freigegeben (GR-35, GR-38).
+
+### 12.1 Befehle (verbindlich; aus jedem Verzeichnis, Voraussetzung ImageMagick 6)
+| Befehl | Zweck |
+|---|---|
+| `node scripts/assets/erzeugen.mjs [--ziel <ordner>]` | **einziger Einstieg der Erzeugung** (Standardziel: Repository). Ablauf in 12.4 |
+| `node scripts/assets/pruefen.mjs [--ziel <ordner>] [--bericht <pfad>]` | Asset-Prüfung des Repositorys oder eines Zielordners |
+| `node scripts/assets/regression.mjs [--nur-pixel]` | Produktionsregression: zwei vollständige Läufe aus leeren Zielordnern, Vergleich untereinander (bytegleich) und mit dem eingecheckten Bestand, Asset-Prüfung, Repository vor/nach per Hash unverändert |
+| `node scripts/assets/vorher-nachher.mjs` | Abnahmebilder `r091_*` (braucht die Git-Historie; nicht Teil der Regression) |
+| `VITEST_MAX_WORKERS=1 npx vitest run tests/unit/assets-pipeline.test.ts` | Regression und alle Gegenproben (47 Tests); ohne ImageMagick übersprungen – ein übersprungener Lauf ist kein Abnahmenachweis |
+
+`scripts/assets/grafik-04-1.mjs` und `scripts/assets/grafik-04-1-r08.mjs` sind interne Erzeugungsschritte und verweigern den Direktaufruf. Die Prüfregeln liegen als reine Funktionen in `scripts/assets/lib/regeln.mjs` (gemeinsam für `pruefen.mjs` und die Tests).
+
+### 12.2 Prüfregeln (aktueller Stand)
+- **Maße, Palette, Alpha, Dateiname, Kachelgruppen 2 × 2, Leerzellen, Anker, Bestandsabgleich, beschädigte Dateien:** wie 11.2.
+- **Dachnachbarschaften (GRAFIK-N01):** Die zulässigen Nachbarschaften werden aus den freigegebenen Dachkompositionen abgeleitet (`kachelsatz.kompositionen` im Manifest; Belegung aus `dachBelegung()` in `scripts/assets/grafik-04-1/dach.mjs`, dieselbe Funktion, die das Dach erzeugt). Für das Bäckereidach 176 × 144: 99 Dachzellen, 178 gemeinsame Kanten, **53 gerichtete Nachbarschaftstypen**, alle geprüft. Eine neue Dachvariante wird als Komposition eingetragen; ihre Nachbarschaften folgen daraus. Ein Kantenübergang, dessen Farbpaar in keiner der beiden Zellen innen in derselben Achse vorkommt, ist nur zulässig, wenn er **exakt** im eingefrorenen Katalog `kachelsatz.ausnahmen` steht (Zellpaar als Lage im Kachelsatz, Achse, Pixelposition t entlang der Kante, gerichtetes Farbpaar). Zusätzlich wird jeder Katalogeintrag pixelgenau im Kachelsatz nachgemessen: Ändert sich Farbe oder Lage einer Ausnahme, ist das ein Fehler, auch bei gleichbleibender Anzahl. Der Katalog wird nie automatisch erweitert und gilt nur für die freigegebene Referenz R-01.
+- **Randlinien-Heuristik (GRAFIK-N04):** Eine einfarbige Strecke entlang einer Randspalte oder -zeile einer Kachel ist unzulässig, wenn (1) sie länger ist als die längste innere Strecke derselben Farbe in derselben Achse (0, wenn die Farbe innen fehlt) **und** (2) mindestens **8 px** lang ist. Kürzere Strecken lässt nur diese Heuristik zu; Nahtprüfung, Gruppengrenzen und alle anderen Regeln bleiben wirksam (Gegenprobe: N0-Linie mit 7 px wird von der Nahtprüfung erkannt). Die Heuristik ist keine vollständige optische Qualitätsprüfung.
+- **Grenzen der automatischen Nahtprüfung:** Nicht erkannt werden Randmuster unter 8 px bzw. nicht länger als innere Strecken, flächige Helligkeitssprünge zwischen Kacheln ohne neue Farbpaare und auffällige Wiederholungsmuster über größere Flächen. Sie bleiben Gegenstand der Sichtprüfung (Prüfliste 6–11).
+- **Schattenprüfung (GRAFIK-N03):** Berechnet wird die vollständige mathematische Schattenmaske einschließlich der Pixel außerhalb des Bildrahmens; getrennt ausgewiesen werden vollständige Maske, sichtbare Pixel, abgeschnittene Pixel sowie fehlende und überzählige Schattenpixel im Rahmen. Bei **Figuren** (`schattenBeschnitt: true`) ist der Beschnitt des Schlagschattens am festen Rahmen 16 × 24 zulässig und wird im Prüfbericht als „regelkonformer Beschnitt am Figurenrahmen“ ausgewiesen; Rahmen, Versatz (2, 2) und Schattenfarbe N0 mit Alpha 89 bleiben unverändert. Bei **Fahrzeugen und Gebäuden** ist Beschnitt ein Fehler („Schattenbeschnitt unzulässig“).
+
+| Asset | Vollständige Maske | Sichtbar | Abgeschnitten |
+|---|---:|---:|---:|
+| Kleinwagen r00 | 118 | 118 | 0 |
+| Spielfigur | 38 | 28 | 10 (zulässig) |
+| Herr Winkel (Weltfigur) | 38 | 24 | 14 (zulässig) |
+| Gebäudeschatten Bäckerei | 1264 | 1264 | 0 |
+
+- **Porträts:** 16–24 Farben; Grenzwerte 15/16/24/25 als Tests abgesichert.
+
+### 12.3 Dachausnahmen (eingefroren, R-01)
+| Zellpaar (Kachelsatz) | Achse | t | Farbpaar | an genutzter Nachbarschaft |
+|---|---|---:|---|---|
+| (4,1) → (4,1) | y | 3 | R1 > R2 | ja |
+| (4,1) → (4,1) | y | 11 | R1 > R2 | ja |
+| (0,3) → (1,1) | y | 14 | R3 > R4 | nein |
+| (0,3) → (1,2) | y | 14 | R3 > R4 | nein |
+| (0,3) → (0,3) | y | 14 | R3 > R4 | nein |
+| (0,4) → (3,1) | y | 14 | R2 > R3 | nein |
+| (0,4) → (3,2) | y | 14 | R2 > R3 | nein |
+| (0,4) → (0,4) | y | 14 | R2 > R3 | nein |
+| (1,1) → (2,3) | y | 13 | R5 > R3 | nein |
+| (2,3) → (2,3) | y | 13 | R5 > R3 | nein |
+| (3,1) → (2,4) | y | 13 | R4 > R2 | nein |
+| (2,4) → (2,4) | y | 13 | R4 > R2 | nein |
+
+**Befund bei der Umstellung (dokumentiert, nicht eigenmächtig aufgelöst):** Die zwölf Ausnahmen stammen aus der früheren, von Hand gelisteten Paarliste (69 Paare). Von ihnen liegen nur die beiden Übergänge (4,1) → (4,1) an Nachbarschaften, die im Bäckereidach tatsächlich vorkommen; die übrigen zehn betreffen Zellpaare, die in keiner freigegebenen Komposition aneinanderstoßen. An den 16 bisher ungeprüften, tatsächlich verwendeten Nachbarschaftstypen trat keine weitere Ausnahme auf. Alle zwölf Einträge bleiben im Katalog, werden akzeptiert und pixelgenau nachgemessen; der Katalog wurde weder erweitert noch gekürzt. Ob die zehn ungenutzten Einträge entfallen sollen, entscheidet der Game Director.
+
+### 12.4 Sichere Zielübernahme (GRAFIK-N02)
+`erzeugen.mjs` arbeitet in dieser Reihenfolge: (1) Werkzeuge und Eingaben prüfen, (2) vollständigen Bestand im temporären Arbeitsordner erzeugen, (3) vollständige Asset-Prüfung im Arbeitsordner (bei Fehlern keine Übernahme, Befunde in der Meldung), (4) Zielkonflikte vor jeder Änderung prüfen (Verzeichnis an einem Dateipfad, Datei an einem Ordnerpfad), (5) Übernahme mit Rücksicherung: vorhandene Zieldateien werden gesichert, jede Datei über eine temporäre Datei und `rename` geschrieben, (6) bei einem Fehler gesicherte Dateien zurückschreiben, neu angelegte Dateien und Ordner entfernen, (7) Arbeitsordner und Sicherung in jedem Fall entfernen. Keine zusätzliche Bibliothek. Für die Gegenprobe des Übernahmefehlers bricht `GMA_ASSET_TEST_UEBERNAHME_FEHLER=<n>` die Übernahme nach n Dateien kontrolliert ab (nur Testzweck).
+
+### 12.5 Korrekturmatrix GRAFIK-N01 bis N05
+Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick ausgeführt: 47 von 47 bestanden, 0 übersprungen).
+
+| Befund | Korrektur | Testnachweis |
+|---|---|---|
+| N01 (P2) Dachnachbarschaften | Ableitung aus `dachBelegung()` (53 Typen statt 37 handgelisteter), exakter Ausnahmekatalog (12 Einträge, Position und Farbpaar), Nachmessung jedes Katalogeintrags | „N01: Abdeckung – 99 Dachzellen, 178 Kanten, 53 … Belegung entspricht dem Asset“, „N01: alle 53 Nachbarschaftstypen werden tatsächlich geprüft“, „N01: Gegenprobe 1 – Pixel (15, 49) …“, „N01: Gegenprobe 2 – Pixel (14, 63) …“, „N01: Gegenprobe 3 – die zwölf freigegebenen Ausnahmen …“ |
+| N02 (P2) sichere Zielübernahme | Asset-Prüfung im Arbeitsordner vor der Übernahme, Konfliktprüfung, Übernahme mit Rücksicherung, Aufräumen | „N02: Gegenprobe 1“ bis „Gegenprobe 5“ (Bestands- und Hashvergleich einschließlich Verzeichnissen und beider Palettendateien) |
+| N03 (P2) Schattenbeschnitt | vollständige Maske außerhalb des Rahmens, getrennte Werte, Beschnitt nur bei Figuren zulässig | „N03: Gegenprobe 1“ bis „Gegenprobe 5“ |
+| N04 (P3) Randlinienregel | Grenze = innere Maximallänge (0 ohne inneres Vorkommen) und Mindestlänge 8 px, in Code und Dokumentation vereinheitlicht | „N04: …“ (7, 8, 14 px N3; 14 px N0; 7 px N0 durch Nahtprüfung erkannt; bestehende Gruppen bestehen) |
+| N05 (P3) Dokumentation | Status, Nachtrag GR-38, Einstieg `erzeugen.mjs`, historische Kennzeichnung der Abschnitte 8–11, dieser Abschnitt; `DECISIONS.md` GR-39, `TASKS.md`, `AGENTS.md`, `TESTING.md`, `CHANGELOG.md`, Prüfbericht, PR-Beschreibung | Sichtprüfung; Prüfbericht neu erzeugt |
+| Ergänzung | Porträtgrenzwerte | „Porträt mit 15/16/24/25 Farben …“ |
+

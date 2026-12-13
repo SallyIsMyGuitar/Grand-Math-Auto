@@ -1,5 +1,6 @@
 /**
- * GRAFIK-04.1.4 (GRAFIK-R01 bis R08): Produktionsregression und Gegenproben der Asset-Pipeline.
+ * GRAFIK-04.1.4 (GRAFIK-R01 bis R08) und GRAFIK-04.1.6 (GRAFIK-N01 bis N04): Produktionsregression und
+ * Gegenproben der Asset-Pipeline.
  *
  * Alle Läufe arbeiten in isolierten temporären Verzeichnissen; eingecheckte Dateien werden nicht verändert
  * (am Ende per Hash nachgewiesen). Voraussetzung: ImageMagick 6 (convert, identify). Fehlt es, werden die
@@ -60,6 +61,38 @@ function dateiHashes(basis: string, bereiche: string[]) {
   return m;
 }
 
+/** Führt ein kurzes ES-Modul mit den Asset-Bibliotheken aus und liefert dessen JSON-Ausgabe. */
+function modul(code: string, ...args: string[]) {
+  const kopf = `
+    import { Img } from ${JSON.stringify(join(SKRIPTE, 'lib', 'image.mjs'))};
+    import * as R from ${JSON.stringify(join(SKRIPTE, 'lib', 'regeln.mjs'))};
+    import { dachBelegung } from ${JSON.stringify(join(SKRIPTE, 'grafik-04-1', 'dach.mjs'))};
+    import { C } from ${JSON.stringify(join(SKRIPTE, 'lib', 'palette.mjs'))};
+    const out = (v) => console.log(JSON.stringify(v));`;
+  const r = spawnSync(NODE, ['--input-type=module', '-e', kopf + code, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status !== 0) throw new Error(r.stderr);
+  return JSON.parse(r.stdout.trim().split('\n').pop() as string);
+}
+
+/** Farb-ID eines Pixels (Vorbedingungen der Gegenproben). */
+function farbe(datei: string, x: number, y: number): string {
+  return modul('const i = Img.read(process.argv[1]); out(R.fid(i, +process.argv[2], +process.argv[3]));', datei, String(x), String(y));
+}
+
+/** Vollständiger Bestand eines Ordners: Dateien mit SHA-256 und Verzeichnisse. */
+function bestand(basis: string) {
+  const m = new Map<string, string>();
+  const walk = (d: string): void => {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) { m.set(`${relative(basis, p)}/`, 'dir'); walk(p); }
+      else m.set(relative(basis, p), createHash('sha256').update(readFileSync(p)).digest('hex'));
+    }
+  };
+  walk(basis);
+  return m;
+}
+
 const BEREICHE = ['art', 'docs/zahlenheim/grafik-04', 'docs/assets'];
 const ART = {
   asphalt1: 'art/src/zahlenheim/boden/zh_tile_asphalt_v1.png',
@@ -71,9 +104,19 @@ const ART = {
   spieler: 'art/src/shared/figur/shared_fig_spieler_idle-s-0.png',
   portraet: 'art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png',
   palette: 'art/palette/zahlenheim.png',
+  paletteGpl: 'art/palette/zahlenheim.gpl',
+  winkel: 'art/src/zahlenheim/lehrkraft/zh_lk_herr-winkel_idle-s-0.png',
+  dach: 'art/src/zahlenheim/dach/zh_dach_baeckerei_v1.png',
 };
+/** Eingefrorener Ausnahmekatalog des Dach-Kachelsatzes aus manifest.mjs. */
+function dachKatalog(): Array<{ a: number[]; b: number[]; achse: string; t: number; paar: string }> {
+  const r = spawnSync(NODE, ['--input-type=module', '-e', `import { MANIFEST } from ${JSON.stringify(join(SKRIPTE, 'manifest.mjs'))}; console.log(JSON.stringify(MANIFEST.find((m) => m.art === 'kachelsatz').kachelsatz.ausnahmen));`], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(r.stderr);
+  return JSON.parse(r.stdout);
+}
+const KI_QUELLE = 'docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png';
 
-describe.skipIf(!hatImageMagick)('Asset-Pipeline GRAFIK-04.1.4', () => {
+describe.skipIf(!hatImageMagick)('Asset-Pipeline GRAFIK-04.1.4 und 04.1.6', () => {
   let tmp: string;
   let basis: string; // vollständige Erzeugung aus leerem Zielordner, Ausgangspunkt der Gegenproben
   let repoVorher: Map<string, string>;
@@ -257,6 +300,272 @@ describe.skipIf(!hatImageMagick)('Asset-Pipeline GRAFIK-04.1.4', () => {
     expect(r.code).toBe(1);
     expect(r.out).toContain('nur über „node scripts/assets/erzeugen.mjs“');
   }, ZEIT);
+
+  // =====================================================================================================
+  // GRAFIK-04.1.6
+  // =====================================================================================================
+
+  // ---- N01: Dachnachbarschaften ----
+  it('N01: Abdeckung – 99 Dachzellen, 178 Kanten, 53 gerichtete Nachbarschaftstypen aus der Belegung des Bäckereidachs, Belegung entspricht dem Asset', () => {
+    const r = modul(`
+      const satz = Img.read(process.argv[1]), dach = Img.read(process.argv[2]);
+      const b = dachBelegung(176, 144);
+      let gleich = 0; const abweichend = [];
+      for (const c of b) {
+        let ok = true;
+        for (let y = 0; y < 16 && ok; y++) for (let x = 0; x < 16; x++) {
+          if (dach.rgba(c.i * 16 + x, c.j * 16 + y).join() !== satz.rgba(c.sx * 16 + x, c.sy * 16 + y).join()) { ok = false; break; }
+        }
+        if (ok) gleich++; else abweichend.push([c.i, c.j]);
+      }
+      const n = R.dachNachbarschaften(b);
+      out({ zellen: n.zellen, kanten: n.kanten, typen: n.typen.size, summe: [...n.typen.values()].reduce((a, v) => a + v, 0), gleich, abweichend });
+    `, join(basis, ART.dachsatz), join(basis, ART.dach));
+    expect(r).toMatchObject({ zellen: 99, kanten: 178, typen: 53, summe: 178 });
+    // Abweichungen nur in den Zellen unter dem Schornstein (8 × 8 bei 124, 26 → Zellen 7–8 / 1–2)
+    expect(r.gleich + r.abweichend.length).toBe(99);
+    for (const [i, j] of r.abweichend) { expect([7, 8]).toContain(i); expect([1, 2]).toContain(j); }
+    const p = lauf('pruefen.mjs', ['--ziel', basis]);
+    expect(p.out).toContain('99 Dachzellen, 178 gemeinsame Kanten, 53 gerichtete Nachbarschaftstypen aus den Kompositionen abgeleitet und geprüft');
+  }, ZEIT);
+
+  it('N01: alle 53 Nachbarschaftstypen werden tatsächlich geprüft (Fremdübergang je Typ wird erkannt)', () => {
+    const r = modul(`
+      const satz = Img.read(process.argv[1]);
+      const katalog = JSON.parse(process.argv[2]);
+      const b = [dachBelegung(176, 144)];
+      const typen = [...R.dachNachbarschaften(b[0]).typen.keys()];
+      const erkannt = [];
+      for (const k of typen) {
+        const [ab, achse] = k.split(':');
+        const [a] = ab.split('>').map((s) => s.split(',').map(Number));
+        const m = Img.read(process.argv[1]);
+        // Randpixel von A an der gemeinsamen Kante (Position 7) auf Magenta-fremde Palettenfarbe E1 setzen
+        const [x, y] = achse === 'x' ? [a[0] * 16 + 15, a[1] * 16 + 7] : [a[0] * 16 + 7, a[1] * 16 + 15];
+        m.set(x, y, 'E1');
+        const f = R.pruefeDachNachbarn(m, 16, b, katalog).fehler.join(' ');
+        if (f.includes(k + '@7 ')) erkannt.push(k);
+      }
+      out({ typen: typen.length, erkannt: erkannt.length, basis: R.pruefeDachNachbarn(satz, 16, b, katalog).fehler });
+    `, join(basis, ART.dachsatz), JSON.stringify(dachKatalog()));
+    expect(r.basis).toEqual([]);
+    expect(r).toMatchObject({ typen: 53, erkannt: 53 });
+  }, ZEIT);
+
+  it('N01: Gegenprobe 1 – Pixel (15, 49) R2 → R1 erzeugt neuen Übergang an (0,3) → (1,1), x-Achse', () => {
+    expect(farbe(join(basis, ART.dachsatz), 15, 49)).toBe('R2');
+    const r = gegenprobe('n01-1', (z) => pixel(join(z, ART.dachsatz), [[15, 49, 'R1']]));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/nicht freigegebene Kantenübergänge: [^|]*0,3>1,1:x@1 R1>/);
+  }, ZEIT);
+
+  it('N01: Gegenprobe 2 – Pixel (14, 63) R3 → N0 verändert eine eingefrorene Ausnahme bei gleicher Anzahl', () => {
+    expect(farbe(join(basis, ART.dachsatz), 14, 63)).toBe('R3');
+    const r = gegenprobe('n01-2', (z) => pixel(join(z, ART.dachsatz), [[14, 63, 'N0']]));
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Freigegebene Kantenausnahmen verändert: 0,3>1,1:y@14 R3>R4 → N0>R4');
+    expect(r.out).toContain('0,3>0,3:y@14 R3>R4 → N0>R4');
+    expect(r.out).toContain('nicht freigegebene Kantenübergänge: 0,3>2,3:y@14 N0>R3');
+  }, ZEIT);
+
+  it('N01: Gegenprobe 3 – die zwölf freigegebenen Ausnahmen werden exakt akzeptiert', () => {
+    const k = dachKatalog();
+    expect(k).toHaveLength(12);
+    const r = lauf('pruefen.mjs', ['--ziel', basis]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('12 Kantenausnahmen exakt eingefroren (2 davon an genutzten Nachbarschaften)');
+    const m = modul(`
+      const satz = Img.read(process.argv[1]);
+      out(JSON.parse(process.argv[2]).map((e) => (R.kantenAusnahmen(R.zelle(satz, e.a[0], e.a[1], 16), R.zelle(satz, e.b[0], e.b[1], 16), e.achse).find((x) => x.t === e.t) || {}).paar === e.paar));
+    `, join(basis, ART.dachsatz), JSON.stringify(k));
+    expect(m).toEqual(Array(12).fill(true));
+  }, ZEIT);
+
+  // ---- N02: sichere Zielübernahme ----
+  /** Ziel mit vollständigem Produktionsbestand (Kopie der Basis) plus Fremddatei. */
+  function zielMitBestand(name: string) {
+    const z = join(tmp, name);
+    cpSync(basis, z, { recursive: true });
+    writeFileSync(join(z, 'fremd.txt'), 'bleibt');
+    return z;
+  }
+  function quelle(name: string, erzeuge: (p: string) => void) {
+    const q = join(tmp, name);
+    mkdirSync(dirname(join(q, KI_QUELLE)), { recursive: true });
+    erzeuge(join(q, KI_QUELLE));
+    return q;
+  }
+
+  it('N02: Gegenprobe 1 – Verzeichniskonflikt am Fahrzeugpfad, Zielbestand unverändert (auch beide Palettendateien)', () => {
+    const z = zielMitBestand('n02-1');
+    rmSync(join(z, ART.auto));
+    mkdirSync(join(z, ART.auto));
+    writeFileSync(join(z, ART.auto, 'inhalt.txt'), 'x');
+    writeFileSync(join(z, ART.palette), 'alte Palette png');
+    writeFileSync(join(z, ART.paletteGpl), 'alte Palette gpl');
+    const vorher = bestand(z);
+    const r = lauf('erzeugen.mjs', ['--ziel', z]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Zielkonflikt, keine Übernahme, Ziel ${z} unverändert: ${join(z, ART.auto)} ist ein Verzeichnis`);
+    expect(bestand(z)).toEqual(vorher);
+    expect(readFileSync(join(z, ART.palette), 'utf8')).toBe('alte Palette png');
+    expect(readFileSync(join(z, ART.paletteGpl), 'utf8')).toBe('alte Palette gpl');
+  }, ZEIT);
+
+  it('N02: Gegenprobe 2 – einfarbige KI-Quelle 512 × 512: Asset-Prüfung schlägt vor der Übernahme fehl, Ziel unverändert', () => {
+    const q = quelle('n02-2-q', (p) => convert(['-size', '512x512', 'xc:#C8AF9C', `PNG24:${p}`]));
+    const z = zielMitBestand('n02-2');
+    const vorher = bestand(z);
+    const r = lauf('erzeugen.mjs', ['--ziel', z], { GMA_ASSET_QUELLEN: q });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Asset-Prüfung im Arbeitsordner fehlgeschlagen; keine Übernahme, Ziel ${z} unverändert.`);
+    expect(r.out).toMatch(/zh_por_herr-winkel_v1[^\n]*1 Farben, mindestens 16 verlangt/);
+    expect(r.out).not.toContain('Erzeugung abgeschlossen');
+    expect(bestand(z)).toEqual(vorher);
+  }, ZEIT);
+
+  it('N02: Gegenprobe 3 – beschädigte KI-Quelle, Zielbestand unverändert', () => {
+    const q = quelle('n02-3-q', (p) => writeFileSync(p, 'beschädigt'));
+    const z = zielMitBestand('n02-3');
+    const vorher = bestand(z);
+    const r = lauf('erzeugen.mjs', ['--ziel', z], { GMA_ASSET_QUELLEN: q });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`PNG nicht lesbar (beschädigt oder kein Bild): ${join(q, KI_QUELLE)}`);
+    expect(bestand(z)).toEqual(vorher);
+  }, ZEIT);
+
+  it('N02: Gegenprobe 4 – Fehler im zweiten Erzeugungsschritt, Zielbestand unverändert', () => {
+    const q = quelle('n02-4-q', (p) => convert(['-size', '64x64', 'xc:#C8AF9C', `PNG24:${p}`]));
+    const z = zielMitBestand('n02-4');
+    const vorher = bestand(z);
+    const r = lauf('erzeugen.mjs', ['--ziel', z], { GMA_ASSET_QUELLEN: q });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Erzeugung abgebrochen in grafik-04-1-r08.mjs');
+    expect(bestand(z)).toEqual(vorher);
+  }, ZEIT);
+
+  it('N02: Gegenprobe 5 – Abbruch während der Übernahme nach 5 Dateien, Rücksicherung per Bestands- und Hashvergleich', () => {
+    const z = zielMitBestand('n02-5');
+    // Ziel weicht vom neuen Bestand ab: alle Dateien mit altem Inhalt, ein Teilbaum fehlt ganz (wird neu angelegt)
+    for (const f of [...bestand(z).keys()].filter((k) => !k.endsWith('/') && k !== 'fremd.txt')) writeFileSync(join(z, f), `alt:${f}`);
+    rmSync(join(z, 'art/src/shared'), { recursive: true });
+    const vorher = bestand(z);
+    const r = lauf('erzeugen.mjs', ['--ziel', z], { GMA_ASSET_TEST_UEBERNAHME_FEHLER: '5' });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/Übernahme fehlgeschlagen \(kontrollierter Testabbruch nach 5 übernommenen Dateien\); Zielbestand .* wiederhergestellt \((\d+) Dateien zurückgeschrieben, (\d+) neue entfernt\)/);
+    const [, zur, neu] = r.out.match(/\((\d+) Dateien zurückgeschrieben, (\d+) neue entfernt\)/) as RegExpMatchArray;
+    expect(Number(zur) + Number(neu)).toBe(5);
+    expect(Number(neu)).toBeGreaterThan(0);
+    expect(Number(zur)).toBeGreaterThan(0);
+    expect(bestand(z)).toEqual(vorher);
+    // ohne Testhaken läuft dieselbe Übernahme vollständig durch
+    const ok = lauf('erzeugen.mjs', ['--ziel', z]);
+    expect(ok.code).toBe(0);
+    expect(dateiHashes(z, ['art'])).toEqual(dateiHashes(basis, ['art']));
+  }, ZEIT);
+
+  // ---- N03: Schattenbeschnitt ----
+  it('N03: Gegenprobe 1 – Referenzwerte der Schattenmasken (vollständig / sichtbar / abgeschnitten)', () => {
+    const r = lauf('pruefen.mjs', ['--ziel', basis]);
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/shared_veh_kleinwagen-blau_r00 [^\n]*Schattengeometrie exakt: Maske 118, sichtbar 118, abgeschnitten 0;/);
+    expect(r.out).toMatch(/shared_fig_spieler_idle-s-0 [^\n]*Schattengeometrie exakt: Maske 38, sichtbar 28, abgeschnitten 10 \(regelkonformer Beschnitt am Figurenrahmen\)/);
+    expect(r.out).toMatch(/zh_lk_herr-winkel_idle-s-0 [^\n]*Schattengeometrie exakt: Maske 38, sichtbar 24, abgeschnitten 14 \(regelkonformer Beschnitt am Figurenrahmen\)/);
+    expect(r.out).toMatch(/zh_schatten_baeckerei_v1 [^\n]*Schattengeometrie exakt: Maske 1264, sichtbar 1264, abgeschnitten 0/);
+  }, ZEIT);
+
+  it('N03: Gegenprobe 2 – fehlender sichtbarer Schattenpixel der Spielfigur schlägt fehl', () => {
+    const r = gegenprobe('n03-2', (z) => pixel(join(z, ART.spieler), [[12, 20, null]]));
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Schattengeometrie: 0 Schattenpixel außerhalb, 1 fehlende Schattenpixel (Soll sichtbar 28)');
+  }, ZEIT);
+
+  it('N03: Gegenprobe 3 – überzähliger Schattenpixel neben der Silhouette schlägt fehl', () => {
+    const r = gegenprobe('n03-3', (z) => pixel(join(z, ART.spieler), [[6, 21, 'schatten']]));
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Schattengeometrie: 1 Schattenpixel außerhalb, 0 fehlende Schattenpixel (Soll sichtbar 28)');
+  }, ZEIT);
+
+  it('N03: Gegenprobe 4 – Fahrzeug mit geometrisch korrektem, aber abgeschnittenem Schatten wird abgelehnt', () => {
+    const r = gegenprobe('n03-4', (z) =>
+      convert([join(z, ART.auto), '-background', 'none', '-gravity', 'northwest', '-splice', '4x0', '-crop', '52x52+0+0', '+repage', `PNG32:${join(z, ART.auto)}`]));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/shared_veh_kleinwagen-blau_r00 [^\n]*Schattenbeschnitt unzulässig: [1-9]\d* von 118 Schattenpixeln liegen außerhalb des Bildrahmens/);
+    expect(r.out).not.toMatch(/shared_veh_kleinwagen-blau_r00 [^\n]*Schattengeometrie: /);
+  }, ZEIT);
+
+  it('N03: Gegenprobe 5 – Gebäudeschatten um 1 px verschoben schlägt fehl', () => {
+    const r = gegenprobe('n03-5', (z) =>
+      convert([join(z, ART.schatten), '-background', 'none', '-gravity', 'northwest', '-splice', '1x0', '-crop', '180x148+0+0', '+repage', `PNG32:${join(z, ART.schatten)}`]));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/zh_schatten_baeckerei_v1 [^\n]*Schattengeometrie: 0 Schattenpixel außerhalb, 144 fehlende Schattenpixel \(Soll sichtbar 1264\)/);
+  }, ZEIT);
+
+  // ---- N04: Randlinienregel ----
+  /** Synthetische Kachel 16 × 16 (N4), innen eine N3-Strecke von 3 px, am rechten Rand eine Linie der Länge n. */
+  function randTest(farbeLinie: string, n: number) {
+    return modul(`
+      const k = new Img(16, 16);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) k.set(x, y, 'N4');
+      for (let y = 2; y < 5; y++) k.set(5, y, 'N3');
+      for (let y = 0; y < +process.argv[2]; y++) k.set(15, y, process.argv[1]);
+      out({ rand: R.randLinien(k, 16, 'x'), naht: R.naht(k, 'x').neu, innen: 3 });
+    `, farbeLinie, String(n));
+  }
+
+  it('N04: N3-Randlinie mit 7 px wird von der Randlinienheuristik akzeptiert', () => {
+    expect(randTest('N3', 7).rand).toEqual([]);
+  });
+  it('N04: N3-Randlinie mit 8 px wird abgelehnt', () => {
+    expect(randTest('N3', 8).rand).toEqual(['Randlinie Spalte 15 in Kachel (0, 0): 8 px Farbe N3 (innen höchstens 3, Mindestlänge 8)']);
+  });
+  it('N04: N3-Randlinie mit 14 px schlägt fehl', () => {
+    expect(randTest('N3', 14).rand).toEqual(['Randlinie Spalte 15 in Kachel (0, 0): 14 px Farbe N3 (innen höchstens 3, Mindestlänge 8)']);
+  });
+  it('N04: N0-Randlinie mit 14 px schlägt fehl (Farbe innen nicht vorhanden → Grenze 0)', () => {
+    expect(randTest('N0', 14).rand).toEqual(['Randlinie Spalte 15 in Kachel (0, 0): 14 px Farbe N0 (innen höchstens 0, Mindestlänge 8)']);
+  });
+  it('N04: kurze Linie unter 8 px bleibt anderen Regeln unterworfen (N0, 7 px: Nahtprüfung schlägt an)', () => {
+    const r = randTest('N0', 7);
+    expect(r.rand).toEqual([]);
+    expect(r.naht).toBeGreaterThan(0);
+  });
+  it('N04: bestehende Kachelgruppen und Einzelkacheln bestehen weiterhin', () => {
+    const r = lauf('pruefen.mjs', ['--ziel', basis]);
+    expect(r.code).toBe(0);
+    expect(r.out).not.toMatch(/Randlinie (Spalte|Zeile)/);
+    for (const g of ['asphalt', 'kleinpflaster', 'marktpflaster']) expect(r.out).toMatch(new RegExp(`zh_tile_${g}_v1 [^\\n]*Gruppe außen Grenze y: 0 von`));
+  }, ZEIT);
+
+  // ---- Porträt: Farbgrenzen 16–24 ----
+  /** Porträt mit genau n Farben: Zusammenlegen vorhandener Farben (keine Einzelpixel) bzw. 2 × 2-Blöcke neuer Farben im Hintergrund. */
+  function portraetFarben(name: string, n: number) {
+    return gegenprobe(name, (z) => modul(`
+      const p = Img.read(process.argv[1]), n = +process.argv[2];
+      const merge = [['W3', 'W4'], ['H1', 'H2'], ['N4', 'N7']];
+      const neu = ['R2', 'R3', 'R4', 'G2', 'G3', 'B3', 'E2'];
+      const ist = () => { const s = new Set(); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) s.add(R.fid(p, x, y)); return s.size; };
+      let k = 0;
+      while (ist() > n) { const [a, b] = merge[k++]; for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) if (R.fid(p, x, y) === a) p.set(x, y, b); }
+      k = 0;
+      while (ist() < n) { const c = neu[k]; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) p.set(2 + 3 * k + dx, 2 + dy, c); k++; }
+      p.write(process.argv[1]);
+      out(ist());
+    `, join(z, ART.portraet), String(n)));
+  }
+  for (const [n, ok] of [[15, false], [16, true], [24, true], [25, false]] as Array<[number, boolean]>) {
+    it(`Porträt mit ${n} Farben wird ${ok ? 'akzeptiert' : 'abgelehnt'}`, () => {
+      const r = portraetFarben(`por-${n}`, n);
+      expect(r.out).toMatch(new RegExp(`zh_por_herr-winkel_v1 [^\\n]*0 isolierte Einzelpixel`));
+      if (ok) {
+        expect(r.code).toBe(0);
+        expect(r.out).toMatch(new RegExp(`zh_por_herr-winkel_v1 [^\\n]*\\| bestanden \\|[^\\n]*${n} Farben`));
+      } else {
+        expect(r.code).toBe(1);
+        expect(r.out).toContain(n < 16 ? `${n} Farben, mindestens 16 verlangt` : `${n} Farben, höchstens 24 zulässig`);
+      }
+    }, ZEIT);
+  }
 
   // ---- R08: keine Veränderung eingecheckter Dateien ----
   it('R08: eingecheckte Dateien sind nach allen Läufen unverändert', () => {
