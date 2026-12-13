@@ -5,7 +5,8 @@
  *   art/serie/<welt>/<kategorie>/        native Assets laut serie/manifest.mjs (nicht freigegeben)
  *   docs/zahlenheim/grafik-04-2/         Kontaktbögen 1× und 4×, Animationsvorschauen (GIF), Richtungsbögen,
  *                                        Referenzkomposition des gesamten Ausschnitts x 2280–2800, y 1720–2080
- *   art/atlas/                           GRAFIK-05: Sprite-Atlas (PNG + Phaser-JSON) und Weltschicht des Vertikalschnitts
+ *   art/atlas/                           GRAFIK-05: Sprite-Atlas (PNG + Phaser-JSON), Weltschicht des Vertikalschnitts sowie
+ *                                        alle übrigen Auslieferungsdateien (UI, Porträt, Schrift mit OFL-Text; C1)
  * Die freigegebenen Referenzassets (art/src/, R-01 bis R-08) werden gelesen, nicht verändert.
  */
 import { join } from 'node:path';
@@ -17,7 +18,16 @@ import { MANIFEST as REFERENZ } from '../manifest.mjs';
 import { bilder } from './bilder.mjs';
 import { referenzkomposition, weltschicht, WELTREGION } from './komposition.mjs';
 import { atlas } from './atlas.mjs';
-import { writeFileSync } from 'node:fs';
+import { copyFileSync, writeFileSync } from 'node:fs';
+
+/** UI-Grafiken der Spielauslieferung (C1). */
+export const AUSLIEFERUNG_UI = ['shared_ui_panel_v1', 'shared_ui_taste_normal', 'shared_ui_taste_gedrueckt', 'shared_ui_taste_gesperrt', 'shared_ui_joystick-basis_v1', 'shared_ui_joystick-knopf_v1'];
+/** Unverändert kopierte Auslieferungsdateien (Quelle → Name in art/atlas). */
+export const AUSLIEFERUNG_KOPIEN = [
+  ['art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png', 'zh_por_herr-winkel_v1.png'],
+  ['art/schrift/press-start-2p/PressStart2P-Regular.ttf', 'PressStart2P-Regular.ttf'],
+  ['art/schrift/press-start-2p/OFL.txt', 'OFL-PressStart2P.txt'],
+];
 
 fehlerAbfangen();
 const ZIEL = erzeugungsZiel();
@@ -123,4 +133,8 @@ const welt = weltschicht(alle);
 welt.write(join(ATL, 'zh_vertikalschnitt_welt.png'));
 writeFileSync(join(ATL, 'zh_vertikalschnitt_welt.json'), `${JSON.stringify({ bild: 'zh_vertikalschnitt_welt.png', region: WELTREGION })}\n`);
 welt.scale(2).write(join(DOK, 'weltschicht_vertikalschnitt_2x.png'));
+// C1 (GRAFIK-05.1): Alle Dateien, die das Spiel ausliefert, liegen in art/atlas/ – auch UI-Grafiken, das freigegebene Porträt
+// (R-08, unverändert kopiert), die Pixelschrift und ihr vollständiger OFL-Lizenztext. Der Anwendungscode importiert nur hier.
+for (const id of AUSLIEFERUNG_UI) alle[id].write(join(ATL, `${id}.png`));
+for (const [quelle, ziel] of AUSLIEFERUNG_KOPIEN) copyFileSync(join(ROOT, quelle), join(ATL, ziel));
 console.log(`GRAFIK-04.2: ${MANIFEST.length} Assets, Kontaktbögen, Animationen und Referenzkomposition geschrieben.`);

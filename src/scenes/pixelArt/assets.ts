@@ -1,6 +1,7 @@
 /**
  * GRAFIK-05 – Pixel-Art-Assets des Vertikalschnitts westlicher Marktplatz (nicht freigegeben, nicht veröffentlicht).
- * Auslieferung über Vite-Asset-Importe aus art/ (gehashte Dateien in dist/assets, kein öffentliches Verzeichnis).
+ * Auslieferung über Vite-Asset-Importe ausschließlich aus art/atlas/ (C1; gehashte Dateien in dist/assets, kein
+ * öffentliches Verzeichnis).
  * Erzeugt mit `node scripts/assets/serie/erzeugen.mjs` (art/atlas/).
  */
 import spritesPng from '../../../art/atlas/zh_vertikalschnitt_sprites.png';

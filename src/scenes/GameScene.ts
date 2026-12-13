@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { computeIntegerZoom, computeZoom } from '../game/camera';
+import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
@@ -10,7 +10,7 @@ import { getTeacher } from '../characters';
 import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
-import { brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
+import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
 import { createBrunnen, createPixelPlayer, createPixelVehicle, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
 
 /** Gemeinsame Sicht auf Lehrkraftfiguren (Vektor ZH-22 oder Pixel-Art GRAFIK-05). */
@@ -28,7 +28,7 @@ export class GameScene extends Phaser.Scene {
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
-  private lastPlayer = { x: 0, y: 0 };
+  private laufzustand = new Laufzustand();
   /** Erprobungen (nur über die Testschnittstelle des E2E-Builds, kein Umschalter im Spiel): T-L4/8 und E1/E2. */
   private erprobung: { richtungen: 4 | 8; zoom: 'E1' | 'E2' } = { richtungen: 4, zoom: 'E1' };
   private cameraTarget!: Phaser.GameObjects.Zone;
@@ -85,8 +85,13 @@ export class GameScene extends Phaser.Scene {
     this.applyZoom();
   }
 
-  get erprobungsStand(): { richtungen: 4 | 8; zoom: 'E1' | 'E2'; zoomWert: number } {
-    return { ...this.erprobung, zoomWert: this.cameras.main.zoom };
+  get erprobungsStand(): {
+    richtungen: 4 | 8; zoom: 'E1' | 'E2'; zoomWert: number;
+    puffer: { w: number; h: number }; css: { w: number; h: number }; dpr: number; geraetepixelJeWeltpixel: number;
+  } {
+    const c = this.game.canvas, dpr = window.devicePixelRatio || 1, zoomWert = this.cameras.main.zoom;
+    const css = { w: c.clientWidth, h: c.clientHeight };
+    return { ...this.erprobung, zoomWert, puffer: { w: c.width, h: c.height }, css, dpr, geraetepixelJeWeltpixel: geraetepixelJeWeltpixel(zoomWert, dpr, c.width, css.w) };
   }
 
   create(): void {
@@ -121,17 +126,17 @@ export class GameScene extends Phaser.Scene {
     this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.pixel ? createPixelVehicle(this, i, v.heading) : createVehicleGraphic(this)));
     this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     this.brunnen = this.pixel ? createBrunnen(this) : null;
-    this.lastPlayer = { x: this.core.player.x, y: this.core.player.y };
+    this.laufzustand = new Laufzustand();
 
     const cam = this.cameras.main;
     const t = map.borderThickness;
     cam.setBounds(-t, -t, map.width + 2 * t, map.height + 2 * t);
     cam.setBackgroundColor(0x2b2f33);
-    cam.roundPixels = true;
     this.applyZoom();
     const onResize = (): void => this.applyZoom();
     this.scale.on('resize', onResize);
     this.cleanups.push(() => this.scale.off('resize', onResize));
+    this.cleanups.push(() => this.cameras.main.off(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.rasteE2, this));
 
     const target = this.core.getCameraTarget();
     this.cameraTarget = this.add.zone(target.x, target.y, 1, 1);
@@ -183,9 +188,26 @@ export class GameScene extends Phaser.Scene {
 
   /** Fester Zoom je Bildschirmhöhe; vom Spieler nicht veränderbar. */
   private applyZoom(): void {
-    // E1 (Standard): Viertelstufen wie bisher. E2 nur in der Erprobung: ganzzahlige Gerätepixel je Weltpixel.
-    const z = this.erprobung.zoom === 'E2' ? computeIntegerZoom(this.scale.height, window.devicePixelRatio || 1) : computeZoom(this.scale.height);
-    this.cameras.main.setZoom(z);
+    // E1 (Standard): Viertelstufen wie bisher (aus der Spielhöhe in CSS-Pixeln). E2 nur in der Erprobung: ganze Zahl
+    // Pufferpixel je Weltpixel, gemessen an der Höhe des tatsächlichen Canvas-Zeichenpuffers.
+    const e2 = this.erprobung.zoom === 'E2';
+    const cam = this.cameras.main;
+    cam.setZoom(e2 ? computeIntegerZoom(this.game.canvas.height) : computeZoom(this.scale.height));
+    // E2 im Canvas-Renderer: Phasers roundPixels vergrößert dort jedes Bild um 0,5 Einheiten (Nahtschutz) und verzerrt so
+    // einzelne Weltpixel. Dann übernimmt rasteE2 das Einrasten auf ganze Weltpixel. WebGL und E1 bleiben unverändert.
+    cam.roundPixels = !e2 || this.game.renderer.type === Phaser.WEBGL;
+    cam.off(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.rasteE2, this);
+    if (e2) cam.on(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.rasteE2, this);
+  }
+
+  /** E2: Kameraverschiebung und Kameramatrix auf ganze Weltpixel bzw. ganze Pufferpixel einrasten (nach der Nachführung, vor dem Zeichnen). */
+  private rasteE2(cam: Phaser.Cameras.Scene2D.Camera): void {
+    cam.scrollX = Math.floor(cam.scrollX);
+    cam.scrollY = Math.floor(cam.scrollY);
+    // Die Kameramatrix ist in den Phaser-Typen geschützt; bei ungerader Pufferbreite enthält sie halbe Pufferpixel.
+    const m = (cam as unknown as { matrix: Phaser.GameObjects.Components.TransformMatrix }).matrix;
+    m.e = Math.round(m.e);
+    m.f = Math.round(m.f);
   }
 
   override update(time: number): void {
@@ -231,8 +253,7 @@ export class GameScene extends Phaser.Scene {
     });
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
-      const bewegt = Math.abs(p.x - this.lastPlayer.x) + Math.abs(p.y - this.lastPlayer.y) > 0.01;
-      this.lastPlayer = { x: p.x, y: p.y };
+      const bewegt = this.laufzustand.aktualisieren(steps, p.x, p.y);
       this.playerGfx.setPosition(Math.round(p.x), Math.round(p.y)).setFrame(spielerBild(p.facing, bewegt, steps, this.erprobung.richtungen));
     } else this.playerGfx.setPosition(p.x, p.y).setRotation(p.facing);
     this.playerGfx.setVisible(this.core.mode === 'onFoot');

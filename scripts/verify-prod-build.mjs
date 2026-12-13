@@ -1,7 +1,8 @@
 // Prüft, dass ein Build-Ordner KEINE Testschnittstelle enthält (Schutz vor versehentlicher Veröffentlichung
 // des instrumentierten E2E-Builds). Aufruf: node scripts/verify-prod-build.mjs <ordner>
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Zeichenketten, die nur im E2E-Build vorkommen dürfen. Dazu gehört die Testfixture Diedorf (ZH-R07): Sie darf weder als
@@ -29,6 +30,28 @@ export function findForbidden(dir) {
   return hits;
 }
 
+/**
+ * GRAFIK-05.1: Ausgelieferte Fremdinhalte müssen ihre Lizenz mitbringen. Liefert der Build die Pixelschrift „Press Start 2P“
+ * aus, muss auch der vollständige OFL-Lizenztext samt Copyright byte-gleich enthalten sein (Quelle: OFL_QUELLE).
+ * Gibt die Befunde zurück; leer = in Ordnung.
+ */
+export const OFL_QUELLE = fileURLToPath(new URL('../art/schrift/press-start-2p/OFL.txt', import.meta.url));
+export function findLicenceProblems(dir, oflQuelle = OFL_QUELLE) {
+  const dateien = [...walk(dir)];
+  const schrift = dateien.filter((f) => /PressStart2P-Regular[^/]*\.ttf$/.test(f));
+  if (schrift.length === 0) return [];
+  const soll = readFileSync(oflQuelle);
+  const probleme = [];
+  if (!soll.includes('Copyright 2012 The Press Start 2P Project Authors') || !soll.includes('SIL OPEN FONT LICENSE Version 1.1')) {
+    probleme.push(`${oflQuelle}: Lizenzquelle unvollständig (Copyright oder Lizenztitel fehlt)`);
+  }
+  const ofl = dateien.filter((f) => /\.txt$/.test(f) && readFileSync(f).equals(soll));
+  if (ofl.length === 0) probleme.push(`${dir}: Schrift „Press Start 2P“ ausgeliefert, aber kein vollständiger OFL-Lizenztext (byte-gleich mit ${oflQuelle})`);
+  const verweis = dateien.filter((f) => /\.js$/.test(f)).some((f) => ofl.some((o) => readFileSync(f, 'utf8').includes(basename(o))));
+  if (ofl.length > 0 && !verweis) probleme.push(`${dir}: OFL-Lizenztext ist im Anwendungscode nicht verlinkt`);
+  return probleme;
+}
+
 if (import.meta.url === `file://${resolve(process.argv[1] ?? '')}`) {
   const dir = process.argv[2] ?? 'dist';
   const hits = findForbidden(dir);
@@ -36,5 +59,10 @@ if (import.meta.url === `file://${resolve(process.argv[1] ?? '')}`) {
     console.error(`FEHLER: "${dir}" enthält Testschnittstelle (kein regulärer Produktions-Build):\n- ${hits.join('\n- ')}`);
     process.exit(1);
   }
-  console.log(`OK: "${dir}" enthält keine Testschnittstelle.`);
+  const lizenz = findLicenceProblems(dir);
+  if (lizenz.length > 0) {
+    console.error(`FEHLER: "${dir}" verletzt Lizenzpflichten:\n- ${lizenz.join('\n- ')}`);
+    process.exit(1);
+  }
+  console.log(`OK: "${dir}" enthält keine Testschnittstelle; Lizenztexte ausgeliefert.`);
 }

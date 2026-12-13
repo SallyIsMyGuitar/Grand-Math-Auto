@@ -1079,6 +1079,11 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 - Lokal (Container) am Stand `97307ba`: chromium-desktop, chromium-ipad-landscape und chromium-canvas-fallback vollständig **793 von 793** bestanden (`GMA_CHROMIUM_PATH` auf das vorinstallierte Chromium); webkit-ipad-landscape (`GMA_WEBKIT=1`, WebKit 27.2 lokal nachinstalliert) vollständig **314 von 314** bestanden. Ein erster Lauf hatte 16 Fehlschläge (Porträtelement dauerhaft im HUD, Weltname in Pixelschrift bei 568 × 320); beide Ursachen sind behoben, die Tests unverändert.
 - Containermessungen und Screenshots: `node scripts/grafik-05/messen.mjs` (`docs/zahlenheim/grafik-05/`); keine Gerätemessung.
 
+## GRAFIK-05.1 – Korrekturen Spielintegration (13.12.2026, Branch claude/grafik-05-integration)
+- Unit: `tests/unit/auslieferung.test.ts` (C1: keine Laufzeitimporte aus `art/src`, `art/serie`, `art/schrift`; bytegleiche Kopien in `art/atlas`; Lizenzprüfung positiv und negativ), `tests/unit/pixel-art.test.ts` (Laufzustand mit echter `FixedStepLoop` bei 60 und 120 Hz; Gegenprobe, dass der frühere Ansatz flackert; ganzzahliger E2-Zoom aus der Pufferhöhe).
+- E2E: „E2: ganzzahlige Rasterung im tatsächlichen Zeichenpuffer; E1 bleibt Standard“ und „… auch bei Gerätepixelverhältnis 2“ (`tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts`) in `chromium-desktop`, `chromium-ipad-landscape`, `chromium-canvas-fallback` (ggT der Läufe = Zoom, 100 % Vielfache) und `webkit-ipad-landscape` (mindestens 95 % Vielfache, Abweichung als Annotation ausgewiesen; Ursache ungeklärt, Prüfung auf dem Gerät).
+- Build: `scripts/verify-prod-build.mjs` verlangt den vollständigen OFL-Text mit Copyright und einen Verweis im Skript, sobald Press Start 2P ausgeliefert wird.
+
 ## GRAFIK-04.2.1 – Geometrie Zaun und Stellplätze (13.12.2026)
 - `tests/unit/assets-kartenmodell.test.ts` (2 Tests, ohne ImageMagick): Auszug `kartenmodell.json` deckungsgleich mit dem kompilierten RenderModel; Zäune am Kirchplatztor und beide Stellplätze enthalten.
 - `tests/unit/assets-serie-geometrie.test.ts` (5 Tests, ImageMagick-Regel wie die Asset-Pipeline): Zaunpixel ausschließlich in Zaunflächen, Toröffnung frei, lückenlose Belegung und Eckanschluss; Stellplatzpixel exakt gleich dem Modellumriss; Bildbeitrag in der Referenzkomposition exakt.

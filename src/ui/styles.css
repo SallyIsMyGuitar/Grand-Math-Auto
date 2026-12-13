@@ -334,10 +334,10 @@ button:focus-visible {
 
 /*! Pixelschrift „Press Start 2P“ – Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved
     Font Name "Press Start 2P". Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org);
-    Lizenztext im Repository: art/schrift/press-start-2p/OFL.txt. Unverändert verwendet (GRAFIK-04.2, U-05, AP-E09). */
+    Vollständiger Lizenztext wird mit ausgeliefert (art/atlas/OFL-PressStart2P.txt, Link im Menü). Unverändert verwendet (GRAFIK-04.2, U-05, AP-E09). */
 @font-face {
   font-family: 'Press Start 2P';
-  src: url('../../art/schrift/press-start-2p/PressStart2P-Regular.ttf') format('truetype');
+  src: url('../../art/atlas/PressStart2P-Regular.ttf') format('truetype');
   font-display: swap;
 }
 
@@ -351,7 +351,7 @@ button:focus-visible {
   border-style: solid;
   border-radius: 0;
   background: transparent;
-  border-image: url('../../art/serie/shared/ui/shared_ui_panel_v1.png') 6 fill / 12px / 0 stretch;
+  border-image: url('../../art/atlas/shared_ui_panel_v1.png') 6 fill / 12px / 0 stretch;
   image-rendering: pixelated;
 }
 
@@ -364,29 +364,29 @@ button:focus-visible {
   border-color: transparent;
   border-radius: 0;
   background: transparent;
-  border-image: url('../../art/serie/shared/ui/shared_ui_taste_normal.png') 6 fill / 12px / 0 stretch;
+  border-image: url('../../art/atlas/shared_ui_taste_normal.png') 6 fill / 12px / 0 stretch;
   image-rendering: pixelated;
 }
 
 .action-button.pressed {
-  border-image-source: url('../../art/serie/shared/ui/shared_ui_taste_gedrueckt.png');
+  border-image-source: url('../../art/atlas/shared_ui_taste_gedrueckt.png');
   transform: none;
   filter: none;
 }
 
 .action-button.disabled {
-  border-image-source: url('../../art/serie/shared/ui/shared_ui_taste_gesperrt.png');
+  border-image-source: url('../../art/atlas/shared_ui_taste_gesperrt.png');
 }
 
 .joystick-base {
   border-color: transparent;
-  background: url('../../art/serie/shared/ui/shared_ui_joystick-basis_v1.png') center / 140px 140px no-repeat;
+  background: url('../../art/atlas/shared_ui_joystick-basis_v1.png') center / 140px 140px no-repeat;
   image-rendering: pixelated;
 }
 
 .joystick-knob {
   border-color: transparent;
-  background: url('../../art/serie/shared/ui/shared_ui_joystick-knopf_v1.png') center / 60px 60px no-repeat;
+  background: url('../../art/atlas/shared_ui_joystick-knopf_v1.png') center / 60px 60px no-repeat;
   image-rendering: pixelated;
 }
 
@@ -425,6 +425,10 @@ button:focus-visible {
     width: 64px;
     height: 64px;
   }
+}
+
+.menu-licence a {
+  color: inherit;
 }
 
 .menu-licence {

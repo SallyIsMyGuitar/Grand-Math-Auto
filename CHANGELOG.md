@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-05.1 Korrekturen Spielintegration (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- Weltschicht übernimmt Zaun, Stellplätze und Poller aus dem Kartenmodell (GR-45).
+- E2: Zoom aus der Höhe des Zeichenpuffers; im Canvas-Renderer Einrasten auf ganze Weltpixel statt Phasers `roundPixels`; Rasternachweis im Zeichenpuffer per E2E (DPR 1/2, WebGL, Canvas). E1 unverändert Standard.
+- Auslieferung nur aus `art/atlas/` (C1); vollständiger OFL-Lizenztext im Build, im Menü verlinkt, Buildprüfung.
+- Laufanimation nur bei neuem Simulationsschritt (60 Hz Simulation bei 120 Hz Rendering geprüft); Messbericht neu gemessen, frühere E2-Angabe als Messfehler gekennzeichnet. Nicht veröffentlicht.
+
 ## Unveröffentlicht – GRAFIK-04.2.1 Geometrie aus dem RenderModel (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - `scripts/assets/serie/kartenmodell.json`: Auszug des kompilierten RenderModels, deckungsgleich geprüft; Komposition leitet Zäune, Stellplätze und Poller daraus ab.
 - Zaun am Kirchplatztor exakt beschnitten, Eckteil neu; Stellplatzmarkierung 32 × 16 je Teil, lückenloser Umriss wie im Modell.

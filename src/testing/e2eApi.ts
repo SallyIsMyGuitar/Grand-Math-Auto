@@ -215,6 +215,45 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       const { scene, game } = cur();
       return { active: scene.pixelArt, ...scene.erprobungsStand, atlas: game.textures.exists('gma-px-sprites'), welt: game.textures.exists('gma-px-welt') };
     },
+    /**
+     * GRAFIK-05.1: Rasteranalyse des tatsächlichen Canvas-Zeichenpuffers (WebGL und Canvas über Phasers Snapshot).
+     * Liefert für einen mittigen Ausschnitt die Längen aller inneren Farbläufe (waagrecht und senkrecht) und ihren größten
+     * gemeinsamen Teiler: Bei ganzzahliger Rasterung mit Zoom N ist jeder Lauf ein Vielfaches von N.
+     */
+    pufferRaster: (): Promise<{ zoomWert: number; puffer: { w: number; h: number }; laeufe: number; ggt: number; laengen: number[]; anteilVielfache: number }> =>
+      new Promise((resolve) => {
+        const { scene, game } = cur();
+        const c = game.canvas;
+        const bw = Math.min(320, c.width), bh = Math.min(200, c.height);
+        const x0 = Math.floor((c.width - bw) / 2), y0 = Math.floor((c.height - bh) / 2);
+        game.renderer.snapshotArea(x0, y0, bw, bh, (bild) => {
+          const h = document.createElement('canvas');
+          h.width = bw;
+          h.height = bh;
+          const g = h.getContext('2d')!;
+          g.drawImage(bild as HTMLImageElement, 0, 0);
+          const d = g.getImageData(0, 0, bw, bh).data;
+          const gleich = (i: number, j: number) => d[i] === d[j] && d[i + 1] === d[j + 1] && d[i + 2] === d[j + 2];
+          const laengen = new Map<number, number>();
+          const lauf = (n: number, idx: (k: number) => number) => {
+            let start = -1;
+            for (let k = 1; k < n; k++) {
+              if (gleich(idx(k) * 4, idx(k - 1) * 4)) continue;
+              if (start >= 0) laengen.set(k - start, (laengen.get(k - start) ?? 0) + 1);
+              start = k;
+            }
+          };
+          for (let y = 0; y < bh; y++) lauf(bw, (k) => y * bw + k);
+          for (let x = 0; x < bw; x++) lauf(bh, (k) => k * bw + x);
+          const ggT = (a: number, b: number): number => (b === 0 ? a : ggT(b, a % b));
+          const alle = [...laengen.keys()].sort((a, b) => a - b);
+          const z = scene.cameras.main.zoom;
+          const gesamt = [...laengen.values()].reduce((a, b) => a + b, 0);
+          // Anteil der inneren Läufe, deren Länge ein Vielfaches des (ganzzahligen) Zooms ist
+          const vielfache = Number.isInteger(z) ? [...laengen].filter(([l]) => l % z === 0).reduce((a, [, n]) => a + n, 0) : 0;
+          resolve({ zoomWert: z, puffer: { w: c.width, h: c.height }, laeufe: gesamt, ggt: alle.reduce(ggT, 0), laengen: alle, anteilVielfache: gesamt > 0 ? vielfache / gesamt : 0 });
+        });
+      }),
     /** GRAFIK-05: Erprobungen T-L4/8 und E1/E2 – nur Testbuild, kein Umschalter im Spiel. */
     setErprobung: (e: { richtungen?: 4 | 8; zoom?: 'E1' | 'E2' }): void => cur().scene.setErprobung(e),
   };

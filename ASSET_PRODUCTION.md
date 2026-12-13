@@ -832,7 +832,7 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 **Status:** implementiert auf dem separaten Feature-Branch `claude/grafik-05-integration` (abgeleitet von `claude/grafik-04-2-serienproduktion`, GR-25, keine interne Umschaltung). **Nicht unabhängig geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht** (AP-E07). Einzelheiten, Messwerte und Screenshots: `docs/zahlenheim/grafik-05/README.md`.
 
 ### 14.1 Auslieferung
-- Vite-Asset-Importe direkt aus `art/` (gehashte Dateien in `dist/assets`); kein öffentliches Verzeichnis, keine Vite-Konfigurationsänderung.
+- Vite-Asset-Importe ausschließlich aus `art/atlas/` (C1, seit GRAFIK-05.1; gehashte Dateien in `dist/assets`); kein öffentliches Verzeichnis, keine Vite-Konfigurationsänderung. *Historisch (GRAFIK-05): Importe direkt aus `art/src`, `art/serie` und `art/schrift`.*
 - `art/atlas/zh_vertikalschnitt_sprites.png` (512 × 512) mit Phaser-JSON-Hash und `art/atlas/zh_vertikalschnitt_welt.png` (720 × 736, Region x 2176–2896, y 1520–2256) entstehen mit `node scripts/assets/serie/erzeugen.mjs` und sind Teil der Serienregression.
 - Weltschicht wird in die **bestehenden Chunk-Texturen** eingebacken (AP-E05, `ChunkOverlay` in `src/scenes/chunks/chunkPainter.ts`); Ortsmarkierungen bleiben darüber. Außerhalb der Region bleibt die bisherige Darstellung (bekannter Stilbruch, kein flächiger Rollout).
 - Sprites (Atlas, `NEAREST`): Spielfigur mit 4 Laufrichtungen und Ruhebildern, Herr Winkel und Frau Bruchmann, Kleinwagen mit 32 vorgerenderten Richtungen in zwei Lackfarben, animierter Brunnen. Bildwahl rein aus Simulationszustand und -schritten (`src/scenes/pixelArt/frames.ts`); Position, Kollision, Physik und Steuerung unverändert.
@@ -841,3 +841,15 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 ### 14.2 Erprobungen
 - T-V32, T-L4/8 und E1/E2 sind nur über die Testschnittstelle des E2E-Builds einstellbar (`setErprobung`), nicht im Spiel. Standard bleibt E1 mit 4 Laufrichtungen.
 - Containermessungen: `node scripts/grafik-05/messen.mjs <url> docs/zahlenheim/grafik-05`. Containerwerte sind keine Gerätemessungen; E1/E2 wird erst nach Messung auf dem Schüler-iPad entschieden (AP-E06, `docs/zahlenheim/grafik-05/pruefliste-ipad.md`).
+
+### 14.3 GRAFIK-05.1 – Korrekturen nach dem Review der gestapelten PRs (13.12.2026, GR-46)
+Status: umgesetzt auf `claude/grafik-05-integration`; nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht.
+
+| Befund | Umsetzung | Nachweis |
+|---|---|---|
+| Geometrie in der Weltschicht | Zaun am Kirchplatztor, Stellplätze und Poller der Weltschicht aus `scripts/assets/serie/kartenmodell.json` (GR-45) | Serienregression bytegleich; `tests/unit/assets-serie-geometrie.test.ts` |
+| E2 Zeichenpuffer, CSS, DPR, Zoom | E2-Zoom aus der Höhe des tatsächlichen Canvas-Zeichenpuffers (`computeIntegerZoom`); `erprobungsStand` meldet Puffer, CSS-Größe, DPR und Gerätepixel je Weltpixel; im Canvas-Renderer rastet die Szene bei E2 Kamera und Matrix auf ganze Weltpixel ein, weil Phasers `roundPixels` dort jedes Bild um eine halbe Einheit vergrößert. E1 bleibt Standard und unverändert | E2E „E2: ganzzahlige Rasterung …“ (DPR 1 und DPR 2; WebGL, Canvas; WebKit mit ausgewiesener Abweichung, siehe `docs/zahlenheim/grafik-05/README.md`); Unit-Tests `tests/unit/pixel-art.test.ts` |
+| OFL-Lizenztext | `art/atlas/OFL-PressStart2P.txt` (bytegleich zur Quelle) wird ausgeliefert und im Menü verlinkt; `scripts/verify-prod-build.mjs` verlangt Text, Copyright und Verweis, sobald die Schrift ausgeliefert wird | `tests/unit/auslieferung.test.ts`, `npm run build` |
+| C1 Auslieferung | Laufzeitimporte nur aus `art/atlas/`; Porträt, UI-Grafiken, Schrift und Lizenz werden bytegleich nach `art/atlas/` übernommen (`AUSLIEFERUNG_UI`, `AUSLIEFERUNG_KOPIEN` in `scripts/assets/serie/produktion.mjs`) | `tests/unit/auslieferung.test.ts` |
+| Laufanimation | `Laufzustand` aktualisiert nur bei neuem Simulationsschritt, nicht je Renderbild | Regressionstest 60-Hz-Simulation bei 120-Hz-Rendering (`tests/unit/pixel-art.test.ts`) |
+| Messbericht | Neumessung mit `pufferRaster`; frühere E2-Angabe (Zoom 2,5, „5 Gerätepixel je Weltpixel“) als Messfehler gekennzeichnet | `docs/zahlenheim/grafik-05/README.md`, `messwerte-container.json` |

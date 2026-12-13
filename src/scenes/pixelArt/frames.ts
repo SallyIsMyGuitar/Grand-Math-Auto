@@ -40,6 +40,29 @@ export function fahrzeugBild(heading: number, lack: 'blau' | 'creme'): string {
 /** Lackvariante je Fahrzeug (deterministisch aus der Reihenfolge). */
 export const fahrzeugLack = (index: number): 'blau' | 'creme' => (index % 2 === 0 ? 'blau' : 'creme');
 
+/**
+ * Bewegungszustand der Spielfigur, ausschließlich aus Simulationsschritten abgeleitet (GRAFIK-05.1): Er wird nur
+ * neu bestimmt, wenn seit dem letzten Aufruf mindestens ein Simulationsschritt lief. Renderbilder ohne neuen Schritt
+ * (z. B. 120-Hz-Darstellung bei 60-Hz-Simulation) übernehmen den letzten Zustand; die Laufanimation flackert dadurch
+ * nicht zwischen Lauf- und Ruhebild und ist von der Bildwiederholrate unabhängig.
+ */
+export class Laufzustand {
+  private schritt = -1;
+  private x = 0;
+  private y = 0;
+  private bewegtWert = false;
+
+  aktualisieren(steps: number, x: number, y: number): boolean {
+    if (steps !== this.schritt) {
+      this.bewegtWert = this.schritt >= 0 && Math.abs(x - this.x) + Math.abs(y - this.y) > 0.01;
+      this.schritt = steps;
+      this.x = x;
+      this.y = y;
+    }
+    return this.bewegtWert;
+  }
+}
+
 export function brunnenBild(steps: number): string {
   return `zh_deko_brunnen_b${Math.floor(Math.max(0, steps) / BRUNNEN_SCHRITTE) % 3}`;
 }

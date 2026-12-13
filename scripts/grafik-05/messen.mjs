@@ -87,9 +87,13 @@ for (const p of PROFILE) {
   await gma(page, () => window.__gma.setErprobung({ zoom: 'E2' }));
   await warteBild(page, 30);
   const e2 = await gma(page, () => window.__gma.pixelArt());
+  const rasterE2 = await gma(page, () => window.__gma.pufferRaster());
   await page.screenshot({ path: join(AUS, `${p.name}_start_e2.png`) });
   await gma(page, () => window.__gma.setErprobung({ zoom: 'E1' }));
-  await warteBild(page, 10);
+  await warteBild(page, 30);
+  const rasterE1 = await gma(page, () => window.__gma.pufferRaster());
+  /** Tatsächliche Rasterung im Zeichenpuffer (ggT aller inneren Farbläufe, Anteil der Zoom-Vielfachen). */
+  const raster = (r) => ({ zoom: r.zoomWert, ggtLaeufe: r.ggt, anteilVielfache: Math.round(r.anteilVielfache * 1000) / 1000, laeufe: r.laeufe });
 
   // T-V32: Fahrzeug in mehreren Richtungen neben die Spielfigur stellen
   const fz = s0.vehicles[0];
@@ -117,7 +121,9 @@ for (const p of PROFILE) {
   const s2 = await gma(page, () => window.__gma.snapshot());
   const heap = await page.evaluate(() => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null));
   ergebnisse.push({
-    profil: p.name, renderer: s0.renderer, zoomE1: s0.zoom, zoomE2: e2.zoomWert, pixelArt: px.active, ladezeitMs, navigation: nav,
+    profil: p.name, renderer: s0.renderer, zoomE1: s0.zoom, zoomE2: e2.zoomWert,
+    zeichenpuffer: { puffer: e2.puffer, css: e2.css, dpr: e2.dpr, geraetepixelJeWeltpixelE2: e2.geraetepixelJeWeltpixel },
+    rasterE1: raster(rasterE1), rasterE2: raster(rasterE2), pixelArt: px.active, ladezeitMs, navigation: nav,
     ruhe, lauf, spielerBewegtPx: Math.round(Math.hypot(s1.player.x - s0.player.x, s1.player.y - s0.player.y)),
     chunks: s2.chunks ? { resident: s2.chunks.resident, berechneterTexturspeicherMiB: Math.round((s2.chunks.computedBytes / 1048576) * 10) / 10, maxBakeMs: Math.round(s2.chunks.maxBakeMs * 10) / 10 } : null,
     texturen: s2.textureKeys, jsHeapMiB: heap, dialogMitPortraet, fehler,

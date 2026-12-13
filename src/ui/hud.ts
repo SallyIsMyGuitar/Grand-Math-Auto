@@ -6,6 +6,7 @@ import { abandonMission } from '../missions/state';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
+import { OFL_PRESS_START_2P_URL } from './lizenzen';
 
 /** DOM-Overlay: Weltanzeige, Minimap, Menü, Joystick und kontextabhängige Aktionstasten. */
 export class Hud {
@@ -81,7 +82,7 @@ export class Hud {
           <h2 id="menu-title">Menü</h2>
           <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen und Weltwechsel sind noch nicht verfügbar. Mathematikmissionen gibt es bei der Lehrkraft und am Auftragsterminal.</p>
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
-          <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1.</p>
+          <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
         </div>
       </div>`;
