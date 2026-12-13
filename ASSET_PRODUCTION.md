@@ -877,3 +877,16 @@ Status: umgesetzt auf `claude/grafik-05-integration`; nicht unabhängig nachgepr
 | C1 Auslieferung | Laufzeitimporte nur aus `art/atlas/`; Porträt, UI-Grafiken, Schrift und Lizenz werden bytegleich nach `art/atlas/` übernommen (`AUSLIEFERUNG_UI`, `AUSLIEFERUNG_KOPIEN` in `scripts/assets/serie/produktion.mjs`) | `tests/unit/auslieferung.test.ts` |
 | Laufanimation | `Laufzustand` aktualisiert nur bei neuem Simulationsschritt, nicht je Renderbild | Regressionstest 60-Hz-Simulation bei 120-Hz-Rendering (`tests/unit/pixel-art.test.ts`) |
 | Messbericht | Neumessung mit `pufferRaster`; frühere E2-Angabe (Zoom 2,5, „5 Gerätepixel je Weltpixel“) als Messfehler gekennzeichnet | `docs/zahlenheim/grafik-05/README.md`, `messwerte-container.json` |
+
+### 14.4 GRAFIK-05.2 – Befunde des zweiten unabhängigen Reviews (13.12.2026, GR-50)
+Status: umgesetzt auf `claude/grafik-05-integration`; nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht. E1 bleibt Standard; die E1/E2-Entscheidung bleibt bis zur Gerätemessung offen (AP-E06).
+
+| Befund | Ursache | Umsetzung | Nachweis |
+|---|---|---|---|
+| E2: 95-%-Toleranz, nur Lauflängen | Lauflängen erkennen keine gegeneinander verschobenen Bereiche | Gemeinsame Rasterphase beider Achsen im gesamten Zeichenpuffer, erwartet aus der Kameramatrix, keine Toleranz (`src/testing/raster.ts`, `pufferRaster`) | Unit-Gegenprobe (zwei um 1 px verschobene Bereiche scheitern); E2E 32/32 |
+| WebKit-Verschiebung | `precision mediump float` in Phasers Vertex-Shadern; WebKit im Container rechnet `mediump` mit reduzierter Genauigkeit, Texturkoordinaten der 1024-px-Chunks und Sprite-Kanten springen über Texelgrenzen | Auf der Pixel-Art-Karte Standard-Pipeline (Multi bzw. Mobile) mit `highp`-Vertex-Shader aus Phasers eigenem Quelltext (`src/scenes/pixelArt/shaderPraezision.ts`); kein Patch, keine Abhängigkeit, übrige Karten unverändert | Gegenversuch: gleicher Build mit `highp` 0 Abweichungen, ohne bis zu 67 859; WebKit DPR 1 und 2, vier Viewports |
+| Laufanimation | Positionsvergleich zwischen Renderbildern; bei mehreren Schritten je Bild vom Renderintervall abhängig | Zustand aus der Bewegungsachse der Simulationsschritte (vor der Simulation gelesen; alle Schritte eines Bilds lesen dieselbe Eingabe), Interaktionsschritt ohne Lauf, Modus nach dem Bild | Unit-Tests mit Plänen 1/2/4 Schritte je Bild, Zwischenbildern, Beginn, Stillstand, Richtungswechsel |
+| Poller-Kontur | Vektorpoller (Ebene `post`, weiße Kontur) wurden unter der Weltschicht gezeichnet und schienen durch transparente Pixel | `ChunkOverlay.ersetzt`: Vektorelemente der Ebene `post` ganz im Bereich der Weltschicht werden nicht gezeichnet; die Weltschicht enthält alle sechs Poller (Abgleich mit `kartenmodell.json`) | E2E pixelgenau in allen Projekten, Gegenprobe mit der bisherigen Zeichnung |
+
+- **Darstellungsfolge der neuen Laufregel:** Läuft die Figur gegen ein Hindernis, zeigt sie die Laufanimation auf der Stelle. Eine schrittgenaue Ableitung aus Positionen wäre nur mit einem Eingriff in Simulation oder Schleife möglich (geschützte Pfade).
+- **Grenze:** Container-Nachweis (Software-WebGL). Die Wirkung von `highp` auf dem physischen iPad (Apple-GPU) ist Teil der Geräteabnahme.

@@ -11,6 +11,7 @@ import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
+import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
 import { createBrunnen, createPixelPlayer, createPixelVehicle, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
 
 /** Gemeinsame Sicht auf Lehrkraftfiguren (Vektor ZH-22 oder Pixel-Art GRAFIK-05). */
@@ -29,6 +30,7 @@ export class GameScene extends Phaser.Scene {
   private pixel = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
   private laufzustand = new Laufzustand();
+  private schrittAchse = { x: 0, y: 0 };
   /** Erprobungen (nur über die Testschnittstelle des E2E-Builds, kein Umschalter im Spiel): T-L4/8 und E1/E2. */
   private erprobung: { richtungen: 4 | 8; zoom: 'E1' | 'E2' } = { richtungen: 4, zoom: 'E1' };
   private cameraTarget!: Phaser.GameObjects.Zone;
@@ -90,10 +92,13 @@ export class GameScene extends Phaser.Scene {
   get erprobungsStand(): {
     richtungen: 4 | 8; zoom: 'E1' | 'E2'; zoomWert: number;
     puffer: { w: number; h: number }; css: { w: number; h: number }; dpr: number; geraetepixelJeWeltpixel: number;
+    /** Vertex-Shader mit highp (null im Canvas-Renderer). */
+    pipeline: { name: string; vertexHighp: boolean } | null; renderer: 'webgl' | 'canvas';
   } {
     const c = this.game.canvas, dpr = window.devicePixelRatio || 1, zoomWert = this.cameras.main.zoom;
     const css = { w: c.clientWidth, h: c.clientHeight };
-    return { ...this.erprobung, zoomWert, puffer: { w: c.width, h: c.height }, css, dpr, geraetepixelJeWeltpixel: geraetepixelJeWeltpixel(zoomWert, dpr, c.width, css.w) };
+    return { ...this.erprobung, zoomWert, puffer: { w: c.width, h: c.height }, css, dpr, geraetepixelJeWeltpixel: geraetepixelJeWeltpixel(zoomWert, dpr, c.width, css.w),
+      pipeline: standardPipelineStand(this.game), renderer: this.game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas' };
   }
 
   /**
@@ -118,6 +123,9 @@ export class GameScene extends Phaser.Scene {
     const map = this.core.map.data;
     const model = this.core.map.renderModel;
     this.pixel = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE && pixelArtReady(this);
+    // GRAFIK-05.2: Vertex-Shader mit highp, sonst versetzen Geräte mit echtem mediump (WebKit, Apple-GPUs) Texel um einen
+    // Pufferpixel. Nur auf der Pixel-Art-Karte; übrige Karten unverändert.
+    if (this.pixel) highpStandardPipeline(this.game);
     if (model) {
       this.chunks = new ChunkRenderer(this, model, {}, this.pixel ? [weltOverlay(this)] : []);
     } else {
@@ -225,9 +233,14 @@ export class GameScene extends Phaser.Scene {
   override update(time: number): void {
     // Echte Frame-Zeit statt Phaser-Glättung; feste Simulationsschritte für Bildraten-Unabhängigkeit.
     if (this.tornDown) return;
+    // Bewegungsachse der Simulationsschritte dieses Bilds (Laufanimation, GRAFIK-05.2): vor der Simulation lesen, weil
+    // eine dabei ausgelöste Interaktion die Eingaben zurücksetzen kann. Alle Schritte eines Bilds lesen dieselbe Achse.
+    const achse = this.input_.getAxis();
     this.loop.update(time, this.paused);
     // Bewusste Interaktion (untere Aktionstaste) öffnet den Dialog; die Welt steht ab sofort (zentrale Pause).
     const interaction = this.core.takeInteraction();
+    // Der Interaktionsschritt endet vor der Bewegung (letzter Schritt des Bilds): kein Laufen.
+    this.schrittAchse = interaction ? { x: 0, y: 0 } : achse;
     if (interaction) this.hud.openDialog(interaction);
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
@@ -254,6 +267,11 @@ export class GameScene extends Phaser.Scene {
     return this.chunks?.canvases ?? [];
   }
 
+  /** Chunk-Rückseiten mit Weltausschnitt (nur lesend; pixelgenaue Prüfung der Poller im E2E-Build). */
+  get chunkEintraege(): readonly { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } }[] {
+    return this.chunks?.eintraege ?? [];
+  }
+
   private syncGraphics(): void {
     const steps = this.simSteps;
     this.core.vehicles.forEach((v, i) => {
@@ -265,7 +283,7 @@ export class GameScene extends Phaser.Scene {
     });
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
-      const bewegt = this.laufzustand.aktualisieren(steps, p.x, p.y);
+      const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');
       this.playerGfx.setPosition(Math.round(p.x), Math.round(p.y)).setFrame(spielerBild(p.facing, bewegt, steps, this.erprobung.richtungen));
     } else this.playerGfx.setPosition(p.x, p.y).setRotation(p.facing);
     this.playerGfx.setVisible(this.core.mode === 'onFoot');

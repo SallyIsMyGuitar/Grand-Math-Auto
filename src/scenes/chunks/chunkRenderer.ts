@@ -25,6 +25,7 @@ interface ChunkEntry {
   textureKey: string;
   image: Phaser.GameObjects.Image;
   canvas: HTMLCanvasElement;
+  box: Rect;
 }
 
 let instanceCounter = 0;
@@ -88,7 +89,7 @@ export class ChunkRenderer {
     const texture = this.scene.textures.addCanvas(textureKey, canvas);
     texture?.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const image = this.scene.add.image(box.x, box.y, textureKey).setOrigin(0, 0).setDepth(0);
-    this.entries.set(key, { key, textureKey, image, canvas });
+    this.entries.set(key, { key, textureKey, image, canvas, box });
     this.peakLive = Math.max(this.peakLive, this.entries.size);
     const ms = performance.now() - t0;
     this.lastBakeMs = ms;
@@ -130,6 +131,11 @@ export class ChunkRenderer {
    */
   get canvases(): readonly HTMLCanvasElement[] {
     return [...this.entries.values()].map((e) => e.canvas);
+  }
+
+  /** Canvas-Rückseiten mit ihrem Weltausschnitt (nur lesend, pixelgenaue Prüfungen im E2E-Build). */
+  get eintraege(): readonly { canvas: HTMLCanvasElement; box: Rect }[] {
+    return [...this.entries.values()].map((e) => ({ canvas: e.canvas, box: e.box }));
   }
 
   /** Gibt alle Chunk-Texturen, Bilder und Canvas-Rückseiten frei. Idempotent. */

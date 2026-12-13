@@ -1,16 +1,17 @@
 # GRAFIK-05 – Spielintegration des Vertikalschnitts westlicher Marktplatz
 
-**Status (13.12.2026, ergänzt um GRAFIK-05.1):** implementiert und automatisch getestet auf `claude/grafik-05-integration`. **Nicht unabhängig technisch geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht** (AP-E07). Kein Merge.
+**Status (13.12.2026, ergänzt um GRAFIK-05.1 und GRAFIK-05.2):** implementiert und automatisch getestet auf `claude/grafik-05-integration`. **Nicht unabhängig technisch geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht** (AP-E07). Kein Merge.
 
 ## Was umgesetzt ist
 | Bereich | Umsetzung |
 |---|---|
 | Auslieferung | Vite-Asset-Importe ausschließlich aus `art/atlas/` (C1; gehashte Dateien in `dist/assets`), keine Laufzeitimporte aus `art/src`, `art/serie` oder `art/schrift` (Test `tests/unit/auslieferung.test.ts`); Porträt, UI-Grafiken, Schrift und OFL-Lizenztext werden von der Serienproduktion bytegleich nach `art/atlas/` übernommen; vollständiger OFL-Text mit Copyright im Produktionsbuild, im Menü verlinkt und durch `scripts/verify-prod-build.mjs` geprüft; kein öffentliches Verzeichnis, `vite.config.ts` unverändert |
-| Welt | Zaun am Kirchplatztor, Stellplätze und Poller aus dem kompilierten Kartenmodell (GR-45, GRAFIK-05.1); Weltschicht 720 × 736 (Region x 2176–2896, y 1520–2256) in die **bestehenden Chunk-Texturen** eingebacken; Ortsmarkierungen darüber; außerhalb bleibt die bisherige Darstellung |
+| Welt | Zaun am Kirchplatztor, Stellplätze und Poller aus dem kompilierten Kartenmodell (GR-45, GRAFIK-05.1); Weltschicht 720 × 736 (Region x 2176–2896, y 1520–2256) in die **bestehenden Chunk-Texturen** eingebacken; Ortsmarkierungen darüber; außerhalb bleibt die bisherige Darstellung. Die sechs Vektorpoller der Region (Ebene `post`) werden unter der Weltschicht nicht mehr gezeichnet (GRAFIK-05.2), ihre weiße Kontur schien zuvor durch transparente Pixel; pixelgenaue E2E-Prüfung der zusammengesetzten Chunk-Texturen. Kollision unverändert |
 | Sprites | Atlas 512 × 512 (`NEAREST`): Spielfigur 4 Richtungen (Lauf 4, Ruhe 2), Herr Winkel und Frau Bruchmann (Ruhe 4), Kleinwagen 32 Richtungen blau/creme, Brunnen 3 Bilder |
-| Animation | nur aus Simulationsschritten (`src/scenes/pixelArt/frames.ts`); Laufzustand (`Laufzustand`) wird nur bei neuem Simulationsschritt aktualisiert und ist damit vom Renderintervall entkoppelt (Regressionstest: 60-Hz-Simulation bei 120-Hz-Rendering); in Pause und Dialog steht alles still |
+| Animation | nur aus Simulationsschritten (`src/scenes/pixelArt/frames.ts`). Laufzustand (`Laufzustand`, GRAFIK-05.2) als reine Funktion der Schrittfolge: maßgeblich ist die Bewegungsachse, mit der die Schritte liefen (in einem Renderbild für alle Schritte gleich); Bilder ohne Schritt behalten den Zustand. Identische Schrittfolgen ergeben identische Zustände bei 1, 2 oder 4 Schritten je Bild und mit Zwischenbildern (Regressionstests). Läuft die Figur gegen ein Hindernis, zeigt sie die Laufanimation auf der Stelle. In Pause und Dialog steht alles still |
 | Dialog | Porträt Herr Winkel (R-08, 128 × 128, `image-rendering: pixelated`); Frau Bruchmann ohne Porträt bis B-02 |
 | UI | Pixel-Rahmen für Panels, Tasten (normal/gedrückt/gesperrt) und Joystick per `border-image`/Hintergrund; Maße und Trefferflächen unverändert; Titelschrift Press Start 2P nur für Dialog- und Menütitel, OFL-Hinweis im Menü |
+| Shader | GRAFIK-05.2: Auf der Pixel-Art-Karte nutzt die Standard-Pipeline (Multi bzw. auf iOS/Android Mobile) einen aus Phasers eigenem Quelltext mit `highp` übersetzten Vertex-Shader (`src/scenes/pixelArt/shaderPraezision.ts`); kein Patch an Phaser, keine neue Abhängigkeit; übrige Karten unverändert |
 | Unverändert | Karte, Kollision, Physik, Steuerung, Mathematik, Lesekontexte (Pinch), Missionen: `git diff` gegenüber dem Serienstand in `src/world`, `src/entities`, `src/input`, `src/missions`, `src/math`, `src/characters`, `src/game/core.ts`, `src/game/loop.ts`, `src/config.ts` ist leer |
 
 ## Erprobungen (ASSET_PRODUCTION.md 5.3)
@@ -29,31 +30,41 @@ Nur im instrumentierten Testbuild über `window.__gma.setErprobung(…)`, kein U
 ## Containermessungen (`messwerte-container.json`)
 **Keine Gerätemessung.** Headless-Browser mit Software-Rendering im Container, 4 Kerne. Die Ziele 60 FPS und Ladezeit unter 5 s sind damit **nicht** für das Gerät nachgewiesen; WebGL wird im Container ohne GPU emuliert.
 
-| Profil | Renderer | Laden bis spielbar | FPS Ruhe / Laufen | p95 Bildzeit | berechneter Chunk-Texturspeicher | JS-Heap |
+Neumessung GRAFIK-05.2 (13.12.2026, `node scripts/grafik-05/messen.mjs`, E2E-Build mit `highp`-Pipeline):
+
+| Profil | Renderer | Laden bis spielbar | FPS Ruhe / Laufen | p95 Bildzeit Ruhe / Laufen | berechneter Chunk-Texturspeicher | JS-Heap |
 |---|---|---:|---:|---:|---:|---:|
-| Chromium, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,57 s | 39,2 / 39,9 | 33,4 ms | 16,1 MiB (4 Chunks) | 37 MiB |
-| Chromium, iPad-Emulation 1180 × 820, DPR 2 | Canvas | 0,26 s | 60,1 / 60,1 | 16,7 ms | 16,1 MiB (4 Chunks) | 31 MiB |
-| Chromium, Desktop 1280 × 720 | WebGL (Software) | 0,57 s | 40,6 / 39,3 | 33,4 ms | 24,1 MiB (6 Chunks) | 45 MiB |
-| WebKit 27.2, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,69 s | 26,4 / 27,1 | 43,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
+| Chromium, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,59 s | 41,4 / 42,3 | 33,4 / 33,4 ms | 16,1 MiB (4 Chunks) | 52 MiB |
+| Chromium, iPad-Emulation 1180 × 820, DPR 2 | Canvas | 0,24 s | 60,2 / 60,1 | 16,7 / 16,7 ms | 16,1 MiB (4 Chunks) | 69 MiB |
+| Chromium, Desktop 1280 × 720 | WebGL (Software) | 0,58 s | 43,6 / 41,9 | 33,4 / 33,4 ms | 24,1 MiB (6 Chunks) | 110 MiB |
+| WebKit 27.2, iPad-Emulation 1180 × 820, DPR 2 | WebGL (Software) | 0,96 s | 28,7 / 27,8 | 39,0 / 43,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
+| WebKit 27.2, 1080 × 810, DPR 1 | WebGL (Software) | 0,60 s | 61,2 / 61,9 | 19,0 / 18,0 ms | 16,1 MiB (4 Chunks) | nicht messbar |
 
-**Rasterung im tatsächlichen Zeichenpuffer** (Ausschnitt 320 × 200 Pufferpixel um die Puffermitte; ggT aller inneren Farbläufe, Anteil der Läufe mit einer Länge als Vielfaches des Zooms):
+Der JS-Heap schwankt zwischen Läufen stark (Speicherbereinigung im Headless-Browser) und ist kein belastbarer Vergleichswert.
 
-| Profil | Puffer / CSS / DPR | E1: Zoom, ggT | E2: Zoom, ggT, Anteil Vielfache | Gerätepixel je Weltpixel (E2) |
+**Rasterung im tatsächlichen Zeichenpuffer (GRAFIK-05.2, gemeinsame Rasterphase):** Geprüft wird im **gesamten** Zeichenpuffer jede Farbgrenze beider Achsen. Bei ganzzahligem Zoom z muss jede waagrechte Grenze bei x ≡ e und jede senkrechte bei y ≡ f (mod z) liegen; e, f ist die Verschiebung der Kameramatrix bei ganzzahligem Scroll (`src/testing/raster.ts`, `pufferRaster`). **Keine Toleranz**; die frühere Lauflängenmetrik (ggT, Anteil Vielfache, WebKit ≥ 95 %) ist ersetzt, weil zwei gegeneinander verschobene, je für sich korrekt gerasterte Bereiche sie bestehen (Unit-Gegenprobe).
+
+| Profil | Puffer / DPR | E1 | E2: Zoom, Phase (x, y), Farbgrenzen, Abweichungen | Gerätepixel je Weltpixel (E2) |
 |---|---|---|---|---:|
-| Chromium WebGL, iPad-Emulation | 1180 × 820 / 1180 × 820 / 2 | 2,25, ggT 1 | 2, ggT 2, 100 % | 4 |
-| Chromium Canvas, iPad-Emulation | 1180 × 820 / 1180 × 820 / 2 | 2,25, ggT 1 | 2, ggT 2, 100 % | 4 |
-| Chromium WebGL, Desktop | 1280 × 720 / 1280 × 720 / 1 | 2, ggT 2 | 2, ggT 2, 100 % | 2 |
-| WebKit WebGL, iPad-Emulation | 1180 × 820 / 1180 × 820 / 2 | 2,25, ggT 1 | 2, ggT 2, 100 % | 4 |
+| Chromium WebGL, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 240, **0** | 4 |
+| Chromium Canvas, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 236, **0** | 4 |
+| Chromium WebGL, Desktop | 1280 × 720 / 1 | 2, (0, 0), 0 Abweichungen | 2, (0, 0), 330 276, **0** | 2 |
+| WebKit WebGL, iPad-Emulation | 1180 × 820 / 2 | 2,25 (keine Phase) | 2, (0, 0), 341 176, **0** | 4 |
+| WebKit WebGL, 1080 × 810 | 1080 × 810 / 1 | 2,25 (keine Phase) | 2, (0, 1), 305 459, **0** | 2 |
 
+E2E-Matrix (`tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts`, „E2-Rasterphase“): DPR 1 und DPR 2 × Viewports 1180 × 820, 1181 × 821, 1080 × 810, 1023 × 767 × drei Kartenpositionen (Marktplatz, Westgasse, nördliche Poller), in Chromium WebGL, Chromium Canvas, Chromium iPad-Emulation und WebKit: 32 von 32 bestanden.
+
+- **Ursache der WebKit-Verschiebung (GRAFIK-05.1 offen, GRAFIK-05.2 behoben):** Phasers Vertex-Shader (Multi- und Mobile-Pipeline) deklarieren `precision mediump float`. Das Container-WebKit rechnet `mediump` mit reduzierter Genauigkeit; Positionen und Texturkoordinaten großer Texturen (Chunks 1024 px) verlieren dadurch so viel, dass Abtastpunkte über Texelgrenzen springen. Folgen: ganze Bereiche einer Chunk-Textur um einen Pufferpixel versetzt (bis zu 67 859 von 341 284 Grenzen) und verschmälerte Außenspalten der Sprites. Nachweis: Gleicher Build mit `highp` → 0 Abweichungen; mit `highp` bleibt auch das Multisample-Antialiasing unschädlich (zunächst als Ursache vermutet, Gegenversuch widerlegt das). Chromium rechnet `mediump` mit voller Genauigkeit und war deshalb nie betroffen. **Bedeutung für das iPad:** Apple-GPUs führen `mediump` tatsächlich mit halber Genauigkeit aus; dieselbe Verschiebung ist dort auch bei E1 zu erwarten gewesen. Die Abnahme auf dem physischen iPad bleibt erforderlich (Prüfliste).
+- **Grenze:** Geprüft ist das Zusammenspiel im Container (Software-WebGL, Chromium 1243 und WebKit 27.2). Ob ein reales iPad `highp` im Vertex-Shader exakt so ausführt, lässt sich hier nicht nachweisen; WebGL 1 schreibt `highp` für Vertex-Shader verbindlich vor.
 - **Messfehler im früheren Bericht korrigiert (GRAFIK-05.1):** Die frühere Angabe „E2 Zoom 2,5 (5 Gerätepixel je Weltpixel, 328 Weltpixel sichtbar)“ war falsch. Sie rechnete den DPR in den Kamerazoom ein, obwohl der Zeichenpuffer nur CSS-Auflösung hat; tatsächlich entstanden 2,5 Pufferpixel je Weltpixel, also keine ganzzahlige Rasterung. Die früheren FPS-, Lade- und Speicherwerte sind durch die obige Neumessung ersetzt.
 - **Canvas-Renderer:** Phasers `roundPixels` vergrößert dort jedes Bild um eine halbe Einheit; bei E2 rastet stattdessen die Szene Kamera und Matrix auf ganze Weltpixel ein (E1 und WebGL unverändert). Ohne diese Korrektur hatten Figuren im Canvas-Modus Läufe der Länge 1 und 3.
-- **Bekannte Abweichung WebKit (Container):** Im E2E-Projekt `webkit-ipad-landscape` (Viewport 1080 × 810) ist ein Bildbereich innerhalb derselben Chunk-Textur um einen Pufferpixel versetzt (rund 98 % der Läufe Vielfache des Zooms), unabhängig von E2 und `roundPixels`; bei 1180 × 820 tritt das nicht auf. Ursache nicht geklärt (vermutlich Software-WebGL im Container); der E2E-Test weist die Abweichung als Annotation aus und verlangt mindestens 95 %. Prüfung auf dem physischen iPad (Prüfliste).
+- **Historisch (GRAFIK-05.1):** Die damalige Annahme „Software-WebGL im Container, Klärung auf dem iPad“ mit 95-%-Schwelle ist durch die Ursachenanalyse oben ersetzt.
 - Ladezeit lokal über `localhost`, ohne WLAN; das Ziel unter 5 s auf dem iPad ist damit **nicht** nachgewiesen.
 - Die WebGL-Bildrate im Container ist durch Software-Rendering begrenzt; ein Vergleichswert ohne Pixel-Art wurde nicht gemessen. Aussagekräftig ist nur die Messung auf dem Gerät (Prüfliste F1–F4).
 - Zusätzlicher Download: Atlas 47 KB, Weltschicht 71 KB, Schrift 118 KB, UI-Grafiken in der CSS eingebettet, Atlas-JSON im Skript (ca. 31 KB).
 
 ## Screenshots
-Je Profil (`chromium-webgl-ipad-quer`, `chromium-canvas-ipad-quer`, `chromium-webgl-desktop`, `webkit-ipad-quer`): `*_start_e1.png`, `*_start_e2.png`, `*_herr-winkel_welt.png`, `*_dialog_portraet.png`, `*_t-v32_r*.png`, `*_t-l4_diagonal.png`, `*_t-l8_diagonal.png`.
+Je Profil (`chromium-webgl-ipad-quer`, `chromium-canvas-ipad-quer`, `chromium-webgl-desktop`, `webkit-ipad-quer`, `webkit-1080x810-dpr1`; Stand GRAFIK-05.2): `*_start_e1.png`, `*_start_e2.png`, `*_herr-winkel_welt.png`, `*_dialog_portraet.png`, `*_t-v32_r*.png`, `*_t-l4_diagonal.png`, `*_t-l8_diagonal.png`.
 
 ## Bekannte Einschränkungen
 - Stilbruch am Rand der Region (z. B. Gebäude südlich des Marktplatzes in der bisherigen Darstellung); flächiger Rollout erst mit GRAFIK-06/07.

@@ -40,25 +40,33 @@ export function fahrzeugBild(heading: number, lack: 'blau' | 'creme'): string {
 /** Lackvariante je Fahrzeug (deterministisch aus der Reihenfolge). */
 export const fahrzeugLack = (index: number): 'blau' | 'creme' => (index % 2 === 0 ? 'blau' : 'creme');
 
+/** Schwelle der Bewegungsachse wie in der Simulation (`stepPlayer`: Länge > 0,0001 bewegt die Figur). */
+export const ACHSE_SCHWELLE = 0.0001;
+
 /**
- * Bewegungszustand der Spielfigur, ausschließlich aus Simulationsschritten abgeleitet (GRAFIK-05.1): Er wird nur
- * neu bestimmt, wenn seit dem letzten Aufruf mindestens ein Simulationsschritt lief. Renderbilder ohne neuen Schritt
- * (z. B. 120-Hz-Darstellung bei 60-Hz-Simulation) übernehmen den letzten Zustand; die Laufanimation flackert dadurch
- * nicht zwischen Lauf- und Ruhebild und ist von der Bildwiederholrate unabhängig.
+ * Bewegungszustand der Spielfigur als reine Funktion der Simulationsschrittfolge (GRAFIK-05.2).
+ *
+ * Maßgeblich ist die Bewegungsachse, mit der die Simulationsschritte liefen: Alle Schritte eines Renderbilds lesen
+ * dieselbe Eingabe (sie ändert sich nur zwischen zwei Bildern), der Zustand jedes Schritts ist also bekannt, auch wenn
+ * mehrere Schritte vor demselben Renderbild liegen. Renderbilder ohne neuen Schritt übernehmen den letzten Zustand.
+ * Damit ergeben identische Schrittfolgen identische Animationszustände, unabhängig von Zahl und Takt der Renderbilder.
+ * Bisher (GRAFIK-05.1) wurde die Position zwischen zwei Renderbildern verglichen; bei mehreren Schritten je Bild hing
+ * das Ergebnis vom Renderintervall ab (zweiter Review-Befund). Folge der neuen Regel: Läuft die Figur gegen ein
+ * Hindernis, zeigt sie die Laufanimation auf der Stelle (Eingabe aktiv), wie in Spielen dieses Genres üblich.
  */
 export class Laufzustand {
-  private schritt = -1;
-  private x = 0;
-  private y = 0;
+  private schritt: number | null = null;
   private bewegtWert = false;
 
-  aktualisieren(steps: number, x: number, y: number): boolean {
-    if (steps !== this.schritt) {
-      this.bewegtWert = this.schritt >= 0 && Math.abs(x - this.x) + Math.abs(y - this.y) > 0.01;
-      this.schritt = steps;
-      this.x = x;
-      this.y = y;
-    }
+  /**
+   * @param steps Simulationsschrittzähler nach dem Bild.
+   * @param achse Bewegungsachse, mit der die Schritte dieses Bilds liefen (vor der Simulation gelesen).
+   * @param zuFuss Spielfigur nach dem Bild zu Fuß (Ein- und Ausstieg wirken nur im ersten Schritt eines Bilds und vor
+   *   dessen Bewegung; der Modus nach dem Bild gilt damit für den letzten Schritt).
+   */
+  aktualisieren(steps: number, achse: { x: number; y: number }, zuFuss = true): boolean {
+    if (this.schritt !== null && steps !== this.schritt) this.bewegtWert = zuFuss && Math.hypot(achse.x, achse.y) > ACHSE_SCHWELLE;
+    this.schritt = steps;
     return this.bewegtWert;
   }
 }

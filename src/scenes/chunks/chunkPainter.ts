@@ -1,4 +1,4 @@
-import type { RenderItem, RenderModel } from '../../world/renderModel';
+import type { RenderItem, RenderLayer, RenderModel } from '../../world/renderModel';
 import { patternTile } from './patterns';
 import type { Rect } from '../../world/types';
 
@@ -123,7 +123,15 @@ export interface ChunkOverlay {
   y: number;
   w: number;
   h: number;
+  /**
+   * GRAFIK-05.2: Ebenen, deren Vektorelemente die Bildschicht vollständig ersetzt. Liegt ein solches Element ganz im
+   * Bereich der Bildschicht, wird es nicht gezeichnet (sonst scheint z. B. die weiße Vektorkontur der Poller durch
+   * transparente Pixel der Pixel-Art). Nur Darstellung; Kollision und Kartendaten sind davon unberührt.
+   */
+  ersetzt?: readonly RenderLayer[];
 }
+
+const enthaelt = (a: Rect, b: Rect): boolean => b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
 
 /**
  * Zeichnet den Weltausschnitt `box` (Chunk samt Überlappung) aus dem Darstellungsmodell. Das Koordinatensystem des
@@ -142,6 +150,7 @@ export function paintChunk(ctx: PaintContext, model: RenderModel, box: Rect, ove
   const spaet: RenderItem[] = [];
   for (const item of model.items) {
     if (!intersects(item.bounds, box)) continue;
+    if (overlays.some((o) => o.ersetzt?.includes(item.layer) && enthaelt(o, item.bounds))) continue;
     if (sichtbar.length > 0 && item.layer === 'marker') {
       spaet.push(item);
       continue;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-05.2 Rasterphase, Laufanimation, Poller (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- E2-Nachweis über die gemeinsame Rasterphase beider Achsen im gesamten Zeichenpuffer, ohne Toleranz (`src/testing/raster.ts`); E2E-Matrix DPR 1/2 × vier Viewports × drei Kartenpositionen in Chromium WebGL, Canvas und WebKit.
+- Ursache der WebKit-Verschiebung behoben: Auf der Pixel-Art-Karte übersetzt die Standard-Pipeline ihren Vertex-Shader mit `highp` statt `mediump` (`src/scenes/pixelArt/shaderPraezision.ts`).
+- Laufanimation als reine Funktion der Simulationsschrittfolge (Bewegungsachse der Schritte statt Positionsvergleich zwischen Renderbildern).
+- Vektorpoller unter der eingebackenen Weltschicht nicht mehr gezeichnet; pixelgenaue Prüfung der Chunk-Texturen. Kollision unverändert.
+- Messbericht neu gemessen (fünf Profile, darunter WebKit mit DPR 1).
+
 ## Unveröffentlicht – GRAFIK-04.2.2 Kartenmodell-Prüfung und GIF-Regression (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - Serienerzeugung prüft vor jeder Ausgabe, dass `kartenmodell.json` dem kompilierten RenderModel entspricht (`serie/kartenmodell.mjs`).
 - Serienregression unterscheidet bei GIFs Pixel-, Verzögerungs- und reine Byteabweichungen (`serie/vergleich.mjs`); Determinismus weiter bytegenau.
