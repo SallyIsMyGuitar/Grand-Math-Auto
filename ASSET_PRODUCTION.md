@@ -817,7 +817,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 
 ### 13.1 Befehle
 ```bash
-node scripts/assets/serie/erzeugen.mjs     # temporär erzeugen → Asset-Prüfung → sichere Übernahme (lib/uebernahme.mjs)
+node scripts/assets/serie/erzeugen.mjs     # Kartenmodell prüfen → temporär erzeugen → Asset-Prüfung → transaktionale Übernahme
+node scripts/assets/serie/kartenmodell.mjs [--schreiben]   # Auszug des RenderModels prüfen bzw. nach Kartenänderung schreiben
 node scripts/assets/serie/regression.mjs   # zwei Läufe aus leeren Zielordnern, bytegleich mit art/serie und docs/zahlenheim/grafik-04-2
 node scripts/assets/pruefen.mjs --manifest serie [--ziel <wurzel>] [--bericht <datei>]
 ```
@@ -844,3 +845,9 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 - **Stellplatzmarkierungen:** Umriss 30 × 52 mit Strich 2 px wie im `RenderModel` (Außenmaß 32 × 54, x 2324–2355); Teile jetzt 32 × 16, lückenlos zusammengesetzt (bisher 16 px breite Teile mit 4 px Unterbrechung).
 - **Fahrzeug-Gegentest:** prüft die konkrete Rahmenabweichung (1 px: `[16,4,37,47] statt [15,4,36,47]`; 3 px: zusätzlich Ankerabweichung) und dass genau dieses Asset als einziges scheitert; eine unveränderte Kopie besteht (Kontrolle gegen unabhängige Fehler).
 - **Regressionstests:** `tests/unit/assets-serie-geometrie.test.ts` (Zaunpixel nur in Zaunflächen, Toröffnung frei, lückenlose Belegung, Eckanschluss; Stellplatzpixel exakt gleich dem Modellumriss; Bildbeitrag in der Referenzkomposition exakt), `tests/unit/assets-kartenmodell.test.ts`. Alle 182 Serienassets erneut geprüft (182/182), Regression bytegleich.
+
+### 13.5 GRAFIK-04.2.2 – Hinweise des zweiten Reviews zu PR #38 (GR-49)
+**Status:** umgesetzt auf `claude/grafik-04-2-serienproduktion` (PR #38); `art/serie`, Geometrie und Freigabestatus (**nicht freigegeben**) unverändert; unabhängige Nachprüfung ausstehend.
+- **Kartenmodell verbindlich aktuell:** `scripts/assets/serie/kartenmodell.mjs` leitet den Auszug aus dem kompilierten `RenderModel` ab (Vites `runnerImport`, keine neue Abhängigkeit). `serie/erzeugen.mjs` prüft ihn in der Vorprüfung; bei Abweichung Abbruch „Kartenmodell veraltet: … Keine Erzeugung, Ziel … unverändert.“ vor jeder Ausgabe. `komposition.mjs` liest den Auszug unter der Eingabewurzel (`GMA_ASSET_QUELLEN`), sodass Prüfung und Erzeugung dieselbe Datei verwenden. Nach einer gewollten Kartenänderung: `node scripts/assets/serie/kartenmodell.mjs --schreiben`, dann neu erzeugen.
+- **GIF-Regression:** `scripts/assets/serie/vergleich.mjs` unterscheidet „Pixel ≠“ (alle Frames nach `-coalesce`, Frame-Maße), „Frame-Verzögerung (…) ≠“ und „Bytes ≠ (Pixel und Verzögerungen gleich)“. Der Determinismusvergleich Lauf A/B verlangt weiterhin Bytegleichheit; nur der Repository-Vergleich mit `--nur-pixel` stuft reine Byteabweichungen als Hinweis ein (Verzögerungsabweichungen bleiben dort Fehler).
+- **Tests:** `assets-serie.test.ts` +5 (drei GIF-Klassifikationen, Kartenmodell-Kontrolle, veralteter Auszug bricht die Erzeugung ab).

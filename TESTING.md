@@ -1073,6 +1073,10 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 ## GRAFIK-04.2 – Serienproduktion (13.12.2026, Branch claude/grafik-04-2-serienproduktion)
 - `tests/unit/assets-serie.test.ts` (6 Tests, gleiche ImageMagick- und Pflichtregel wie die Asset-Pipeline): Serienregression (zwei Läufe bytegleich), `pruefen.mjs --manifest serie` 182/182, Gegenproben zusätzliche Datei im Bestand und um 1 px verschobenes Fahrzeug, Repository unverändert.
 
+## GRAFIK-04.2.2 – Kartenmodell-Aktualität und GIF-Regression (13.12.2026)
+- `tests/unit/assets-serie.test.ts` (13 Tests): neu drei GIF-Klassifikationen (reine Byteabweichung als solche erkannt und im Determinismusvergleich ein Fehler; abweichende Frame-Verzögerung auch mit `--nur-pixel` ein Fehler; Pixelabweichung) sowie Kartenmodell-Kontrolle und Gegenprobe (Zaun um 8 px verschoben → `serie/erzeugen.mjs` bricht vor jeder Ausgabe ab, Ziel nicht angelegt).
+- Wirksamkeit gegen `c42786d`: Dort meldete die Regression jede GIF-Byteabweichung als „Pixel ≠“ (Pixelmerkmal = Bytehash für Nicht-PNG), und die Serienerzeugung las `kartenmodell.json` ohne Prüfung (die Gegenprobe liefe dort ohne Abbruch durch).
+
 ## GRAFIK-04.2.1 – Geometrie Zaun und Stellplätze (13.12.2026)
 - `tests/unit/assets-kartenmodell.test.ts` (2 Tests, ohne ImageMagick): Auszug `kartenmodell.json` deckungsgleich mit dem kompilierten RenderModel; Zäune am Kirchplatztor und beide Stellplätze enthalten.
 - `tests/unit/assets-serie-geometrie.test.ts` (5 Tests, ImageMagick-Regel wie die Asset-Pipeline): Zaunpixel ausschließlich in Zaunflächen, Toröffnung frei, lückenlose Belegung und Eckanschluss; Stellplatzpixel exakt gleich dem Modellumriss; Bildbeitrag in der Referenzkomposition exakt.

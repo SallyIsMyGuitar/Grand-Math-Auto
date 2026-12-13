@@ -5,7 +5,8 @@
  * Schreibt art/serie/ und docs/zahlenheim/grafik-04-2/ (ohne README, Prompt und Prüfbericht); art/src/ bleibt unberührt.
  *
  * Ablauf:
- * 1. Vorprüfung: ImageMagick (convert, identify) vorhanden, Eingaben lesbar (freigegebene Referenzassets, Schrift).
+ * 1. Vorprüfung: ImageMagick (convert, identify) vorhanden, Eingaben lesbar (freigegebene Referenzassets, Schrift),
+ *    Kartenmodell aktuell (kartenmodell.mjs: Auszug = kompiliertes RenderModel, sonst Abbruch ohne Änderung).
  * 2. Alle Erzeugungsskripte schreiben den vollständigen Bestand in einen leeren, isolierten Arbeitsordner.
  * 3. Vollständige Asset-Prüfung (pruefen.mjs) im Arbeitsordner; bei Fehlern keine Übernahme.
  * 4. Zielpfade vor der Übernahme auf Konflikte prüfen (Verzeichnis an einem Dateipfad, Datei an einem Ordnerpfad).
@@ -28,6 +29,7 @@ import { ROOT, quellWurzel, fehlerAbfangen } from '../lib/pfade.mjs';
 import { uebernehmen } from '../lib/uebernahme.mjs';
 import { MANIFEST as REFERENZ } from '../manifest.mjs';
 import { SCHRIFT } from './ui.mjs';
+import { pruefeKartenmodell } from './kartenmodell.mjs';
 
 fehlerAbfangen();
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -46,6 +48,7 @@ for (const e of EINGABEN) {
   Img.read(p);
 }
 if (!existsSync(join(ROOT, SCHRIFT))) throw new Error(`Schrift fehlt: ${SCHRIFT}`);
+try { await pruefeKartenmodell(); } catch (e) { throw new Error(`${e.message} Keine Erzeugung, Ziel ${ZIEL} unverändert.`); }
 
 const dateien = (basis) => {
   const lauf = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? lauf(join(d, n)) : [relative(basis, join(d, n))]));

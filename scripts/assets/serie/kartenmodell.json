@@ -1,5 +1,5 @@
 {
-  "quelle": "RenderModel der Karte zahlenheim (src/world/spec/render.ts), automatisch geprüft durch tests/unit/assets-kartenmodell.test.ts",
+  "quelle": "RenderModel der Karte zahlenheim (src/world/spec/render.ts), vor jeder Serienerzeugung geprüft (scripts/assets/serie/kartenmodell.mjs)",
   "region": {
     "x": 2176,
     "y": 1520,

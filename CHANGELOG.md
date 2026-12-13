@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.2.2 Kartenmodell-Prüfung und GIF-Regression (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
+- Serienerzeugung prüft vor jeder Ausgabe, dass `kartenmodell.json` dem kompilierten RenderModel entspricht (`serie/kartenmodell.mjs`).
+- Serienregression unterscheidet bei GIFs Pixel-, Verzögerungs- und reine Byteabweichungen (`serie/vergleich.mjs`); Determinismus weiter bytegenau.
+- Fünf neue Tests. Seriengrafiken und Geometrie unverändert.
+
 ## Unveröffentlicht – GRAFIK-04.1.12 Transaktionale Zielübernahme (13.12.2026, 0.9.0-prototype unverändert)
 - `scripts/assets/lib/uebernahme.mjs` neu als Transaktion: Vorprüfung mit Symlink-Ablehnung, Sperrdatei, Staging im Ziel, Sicherung per `rename`, Installation und Wiederherstellung nur exklusiv, Quarantäne mit Eigentumsnachweis (Inode der verlinkten Staging-Datei plus SHA-256), Transaktionsprotokoll.
 - Rücksicherung überschreibt und löscht keine fremden Dateien oder Verzeichnisse; unvollständige Rücksicherung erhält Transaktionsordner mit Sicherung und Protokoll.
