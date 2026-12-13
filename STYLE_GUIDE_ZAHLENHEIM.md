@@ -1,6 +1,6 @@
 # Stilkonzept Zahlenheim (GRAFIK-01)
 
-**Stand:** 12.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-01, Entscheidungen GR-01 bis GR-14 in `DECISIONS.md`; ergänzt am 12.12.2026 durch GR-15 bis GR-17: reale Schulgebäude als stilisierte Vorlage, hybride Asset-Erstellung, **Variante C (Hybrid) als visuelles Zielbild**). Produktionsregeln: `ASSET_PRODUCTION.md` (GRAFIK-03) · **Zielkonzept, nicht implementiert** · **Game Director:** Stefan Späth
+**Stand:** 12.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-01, Entscheidungen GR-01 bis GR-14 in `DECISIONS.md`; ergänzt am 12.12.2026 durch GR-15 bis GR-17: reale Schulgebäude als stilisierte Vorlage, hybride Asset-Erstellung, **Variante C (Hybrid) als visuelles Zielbild**). Produktionsregeln: `ASSET_PRODUCTION.md` (GRAFIK-03); ergänzt am 13.12.2026 durch GR-27 bis GR-31: Palette v2 mit 45 Farben freigegeben, befahrbare Altstadtgassen in Asphalt, GRAFIK-04.1 umgesetzt (Referenzassets, Freigabe ausstehend) · **Zielkonzept, nicht implementiert** · **Game Director:** Stefan Späth
 
 Dieses Dokument ist die verbindliche gestalterische Leitlinie für die Spielwelt Zahlenheim. Es präzisiert Z50–Z59 (`DECISIONS.md` D28, `WORLD_ZAHLENHEIM.md` Abschnitt 14), N93–N98 und G8. Es beschreibt das **Ziel**, nicht den Ist-Stand: Der Prototyp zeichnet Zahlenheim weiterhin mit programmgesteuerten Mustern (ZD-09) und vorläufigen Vektorfiguren (G8, ZH-22); es gibt noch **keine** Pixel-Art-Assets, keine Palette als Datei und keine Umstellung des Renderings.
 
@@ -33,7 +33,7 @@ Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von
 
 ### 3.2 Straßen
 - Asphalt mittleres, leicht warmes Grau; Markierungen gebrochen weiß, Mittellinien gestrichelt; Zebrastreifen und Haltelinien auf dem 16-px-Raster.
-- Straßenklassen unterscheiden sich durch Breite **und** Belag: Hauptring 96 px Asphalt, Gewerbe 80 px, Quartier und Altstadtgassen 64 px (Altstadt: Pflaster), Fußgängergassen und Feldwege 48 px (Kleinpflaster bzw. Kies) – Breiten wie im Kartenvalidator, unverändert.
+- Straßenklassen unterscheiden sich durch Breite **und** Belag: Hauptring 96 px Asphalt, Gewerbe 80 px, Quartier und Altstadtgassen 64 px (auch befahrbare Altstadtgassen einschließlich Westgasse: Asphalt, GR-29 vom 13.12.2026; *historisch: Pflaster*), Fußgängergassen und Feldwege 48 px (Kleinpflaster bzw. Kies) – Breiten wie im Kartenvalidator, unverändert.
 - Gehwege heller als die Fahrbahn, Bordstein als 1-px-Kante.
 - Ampeln in Draufsicht: Mast mit drei Lichtpunkten, Richtung ablesbar. Poller 8 × 8 px, kontrastreich (F2).
 
@@ -46,7 +46,7 @@ Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von
 
 | Stadtviertel | Leitfarbfamilie | Typische Merkmale |
 |---|---|---|
-| Altstadt und Marktplatz | Ziegelrot, Sandstein | kleinteilige Dächer, Kopfsteinpflaster, Markisen |
+| Altstadt und Marktplatz | Ziegelrot, Sandstein | kleinteilige Dächer, Kopfsteinpflaster auf Plätzen und Fußgängergassen, Asphalt in befahrbaren Gassen, Markisen |
 | Schul- und Wohnviertel | helle Putztöne, Schiefergrau | Gärten, Hecken, Einfahrten |
 | Gewerbegebiet | kühles Blechgrau, Graublau | große Flachdächer, Parkplätze, Container |
 | Freizeit- und Sportbereich | sattes Rasengrün, Beckenblau | Spielfeldlinien, Tribünenkanten |
@@ -137,7 +137,7 @@ Keine Umsetzung in GRAFIK-01; Grundlage für einen späteren Auftrag.
 - Vektorgrafik nicht als Endstil (GR-14).
 
 ## 9. GRAFIK-02 – Styleframes
-> **Stand 12.12.2026 (GR-17):** Der Game Director hat **Variante C (Hybrid)** als visuelles Zielbild freigegeben. Styleframe C ist die visuelle Referenz, keine maßstabsgetreue Produktionsvorlage (GR-18); Ablage unter `docs/zahlenheim/grafik-02/` – seit 13.12.2026 abgelegt (`styleframe-c.png`), Palette abgeglichen (`ASSET_PRODUCTION.md` 1.0, 1.1). Offener Punkt: Der Styleframe zeigt die befahrbare Altstadtgasse in Asphalt, Abschnitt 3.2 sieht Pflaster vor (Entscheidung Game Director). Der folgende Text beschreibt die Vorbereitung (historisch).
+> **Stand 12.12.2026 (GR-17):** Der Game Director hat **Variante C (Hybrid)** als visuelles Zielbild freigegeben. Styleframe C ist die visuelle Referenz, keine maßstabsgetreue Produktionsvorlage (GR-18); Ablage unter `docs/zahlenheim/grafik-02/` – seit 13.12.2026 abgelegt (`styleframe-c.png`), Palette abgeglichen (`ASSET_PRODUCTION.md` 1.0, 1.1). Der zunächst offene Punkt zum Belag ist entschieden: Befahrbare Altstadtgassen erhalten Asphalt wie im Styleframe (GR-29, 13.12.2026). Der folgende Text beschreibt die Vorbereitung (historisch).
 **Ziel:** Drei Styleframes **desselben** Kartenausschnitts als Entscheidungsgrundlage für den endgültigen Stil und die Palette (GR-05). Keine Implementierung, keine Änderung am Code. Beginn nur nach gesondertem Auftrag des Game Directors.
 
 ### 9.1 Gemeinsamer Kartenausschnitt

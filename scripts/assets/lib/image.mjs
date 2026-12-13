@@ -1,0 +1,111 @@
+/**
+ * Minimales RGBA-Rasterbild für die Asset-Skripte. Lesen und Schreiben von PNG über das vorhandene ImageMagick
+ * (convert/identify); keine eigene PNG-Bibliothek, keine npm-Abhängigkeit (AP-E04).
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { C, SHADOW_ALPHA } from './palette.mjs';
+
+export class Img {
+  constructor(w, h) {
+    this.w = w;
+    this.h = h;
+    this.d = new Uint8Array(w * h * 4);
+  }
+  inside(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
+  /** Setzt einen Pixel in Palettenfarbe (id) oder transparent (null). */
+  set(x, y, id) {
+    if (!this.inside(x, y)) return;
+    const i = (y * this.w + x) * 4;
+    if (id === null) { this.d[i + 3] = 0; return; }
+    const c = C[id];
+    if (!c) throw new Error(`Keine Palettenfarbe: ${id}`);
+    this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = 255;
+  }
+  /** Schattenpixel (N0, 35 %), nur auf transparentem Grund. */
+  shadow(x, y) {
+    if (!this.inside(x, y)) return;
+    const i = (y * this.w + x) * 4;
+    if (this.d[i + 3] !== 0) return;
+    const c = C.N0;
+    this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = SHADOW_ALPHA;
+  }
+  rgba(x, y) { const i = (y * this.w + x) * 4; return [this.d[i], this.d[i + 1], this.d[i + 2], this.d[i + 3]]; }
+  alpha(x, y) { return this.inside(x, y) ? this.d[(y * this.w + x) * 4 + 3] : 0; }
+  rect(x, y, w, h, id) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, id); }
+  /** Kopiert ein Bild (deckende und Schattenpixel) mit Alpha-Mischung an (dx, dy). */
+  blit(src, dx, dy) {
+    for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+      const [r, g, b, a] = src.rgba(x, y);
+      if (a === 0 || !this.inside(dx + x, dy + y)) continue;
+      const i = ((dy + y) * this.w + dx + x) * 4;
+      if (a === 255) { this.d[i] = r; this.d[i + 1] = g; this.d[i + 2] = b; this.d[i + 3] = 255; continue; }
+      const t = a / 255, ia = this.d[i + 3] / 255, oa = t + ia * (1 - t);
+      for (const [k, v] of [[0, r], [1, g], [2, b]]) this.d[i + k] = Math.round((v * t + this.d[i + k] * ia * (1 - t)) / oa);
+      this.d[i + 3] = Math.round(oa * 255);
+    }
+  }
+  /** Ganzzahlige Vergrößerung (Nearest-Neighbor). */
+  scale(f) {
+    const o = new Img(this.w * f, this.h * f);
+    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) {
+      const s = ((Math.floor(y / f) * this.w) + Math.floor(x / f)) * 4, t = (y * o.w + x) * 4;
+      o.d[t] = this.d[s]; o.d[t + 1] = this.d[s + 1]; o.d[t + 2] = this.d[s + 2]; o.d[t + 3] = this.d[s + 3];
+    }
+    return o;
+  }
+  /** Schreibt PNG (RGBA 8 Bit, ohne Zeitstempel und Metadaten) über ImageMagick. */
+  write(path) {
+    mkdirSync(dirname(path), { recursive: true });
+    execFileSync('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
+      '-define', 'png:exclude-chunks=date,time', '-define', 'png:compression-level=9', `PNG32:${path}`], { input: Buffer.from(this.d) });
+  }
+  /** Liest PNG über ImageMagick als RGBA. */
+  static read(path) {
+    const [w, h] = execFileSync('identify', ['-format', '%w %h', `${path}[0]`]).toString().trim().split(' ').map(Number);
+    const raw = execFileSync('convert', [path, '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 28 });
+    const img = new Img(w, h);
+    img.d.set(raw.subarray(0, w * h * 4));
+    return img;
+  }
+}
+
+/** Deterministischer Zufallsgenerator (mulberry32), damit jeder Lauf dieselben Pixel liefert. */
+export function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Zeichnet ein Pixelraster aus Zeichenketten; legend: Zeichen → Paletten-ID, '.' bleibt transparent. */
+export function fromRows(rows, legend) {
+  const h = rows.length, w = Math.max(...rows.map((r) => r.length));
+  const img = new Img(w, h);
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.' || ch === ' ') return;
+    const id = legend[ch];
+    if (!id) throw new Error(`Zeichen ohne Farbe: '${ch}' in Zeile ${y}`);
+    img.set(x, y, id);
+  }));
+  return img;
+}
+
+/** Schlagschatten nach Südosten: Silhouette um (dx, dy) versetzt, als N0 mit 35 % unter dem Objekt. */
+export function dropShadow(img, dx, dy) {
+  const out = new Img(img.w, img.h);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (img.alpha(x, y) === 255) out.shadow(x + dx, y + dy);
+  // Objekt über den Schatten legen
+  const res = new Img(img.w, img.h);
+  res.blit(out, 0, 0);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (img.alpha(x, y) === 255) {
+    const i = (y * img.w + x) * 4;
+    res.d.set(img.d.subarray(i, i + 4), i);
+  }
+  return res;
+}

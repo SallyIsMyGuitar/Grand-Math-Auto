@@ -1,6 +1,6 @@
 # Asset-Produktion Zahlenheim (GRAFIK-03, GRAFIK-03.1)
 
-**Stand:** 12.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 vom 13.12.2026); Styleframe C abgelegt und abgeglichen, **Palette v2 zur endgültigen Freigabe vorgelegt** (AP-E01); technisch nicht erprobte Werte bleiben vorläufig · **Nicht implementiert:** keine Produktionsassets, kein Code, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
+**Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1 (Abschnitt 8), gestalterische Freigabe ausstehend · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
 
 **Ziel:** hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2, visuelles Zielbild ist Styleframe-Variante C (Hybrid, GR-17). Das System soll so einfach wie möglich sein: eine Palette, ein Raster, wenige Dateiformate, ein Werkzeugweg, eine Prüfliste.
 
@@ -20,18 +20,19 @@
 ### 1.0 Visuelle Referenz: Styleframe C
 - Styleframe C (Variante Hybrid, GR-17) ist die **visuelle Referenz** für Stimmung, Farbcharakter, Kontrast und Detailgrad. Er ist **keine maßstabsgetreue Produktionsvorlage**: Maße, Raster, Geometrie und Positionen kommen ausschließlich aus der Karte und aus diesem Dokument.
 - Ablage: `docs/zahlenheim/grafik-02/styleframe-c.png` mit Registereintrag (Herkunft, Werkzeug, Nutzungsrechte nach 4.4).
+- **Herkunft (GR-30, 13.12.2026):** ChatGPT-Bildgenerierung (OpenAI), 12.12.2026, bestehende Zahlenheim-Kartenansichten als Referenz, anschließend WebP-zu-PNG-Konvertierung. Gestalterischer Auftrag: Styleframe Variante C (Hybrid) des westlichen Marktplatzes in senkrechter Draufsicht, moderne 16-Bit-Pixel-Art mit optischer Anlehnung an GTA 1/2. Der Originalprompt ist nicht überliefert und wird nicht rekonstruiert. Nutzungsbedingungen: Assetregister (`docs/assets/asset-register.csv`, Zeile `styleframe-c`).
 - *Historisch (12.12.2026):* Die Datei lag in der Arbeitssitzung von GRAFIK-03.1 nicht vor.
 - **Stand 13.12.2026 (GRAFIK-03.2):** abgelegt als `docs/zahlenheim/grafik-02/styleframe-c.png` (1507 × 1044 px, SHA-256 `efb53797…7476`). Die Datei ging in der Arbeitssitzung als **WebP** ein (342 642 Byte, SHA-256 `c5a51278…3d04`), vermutlich durch die Übertragung umgewandelt, und wurde verlustfrei nach PNG überführt; sie ist daher nicht bytegleich mit dem Original-PNG des Game Directors. Für die Referenz genügt das; das Original kann bei Bedarf ersetzt werden.
 - **Bildbeobachtungen** (für Abschnitt 1 und GRAFIK-04.1):
   - Licht von oben links, Schlagschatten nach rechts unten; dunkle, fast schwarze Konturen; Dachziegel als Kachelreihen mit hellen Grat- und Firstlinien – bestätigt 1.4 und 1.6.
   - Walmdächer mit Gauben und Schornsteinen; die Karte gibt für Bäckerei und Eisdiele jedoch **Satteldächer** vor – maßgeblich bleibt die Karte (GR-12), der Styleframe ist keine Produktionsvorlage.
-  - Die Westgasse erscheint im Styleframe als **Asphaltstraße mit Mittellinie**, `STYLE_GUIDE_ZAHLENHEIM.md` 3.2 sieht für Altstadtgassen Pflaster vor (offener Punkt, Abschnitt 7).
+  - Die Westgasse erscheint im Styleframe als **Asphaltstraße mit Mittellinie**. **Entschieden (13.12.2026, GR-29):** Befahrbare Altstadtgassen einschließlich der Westgasse erhalten Asphalt; Pflaster bleibt Marktplatz, Fußgängergassen und Kirchplatz vorbehalten.
   - Bäume in Pflanzkübeln und Blumenbeete am Straßenrand sind im Ausschnitt laut Karte nicht vorhanden; sie werden nicht ergänzt (keine Kartenänderung).
   - Der Styleframe ist weich skaliert (kein ganzzahliges Pixelraster) – Bestätigung, dass er nur als Stilreferenz dient.
 
 
-### 1.1 Grundpalette v2 [AP-E01: zur endgültigen Freigabe vorgelegt]
-**45 Farben** in neun Rampen (Ziegel jetzt fünfstufig), **drei Plätze Reserve** (X2–X4; Obergrenze 48, GR-05). Rampen laufen von dunkel nach hell. Jede Grafik verwendet **ausschließlich** diese Farben; einzige Ausnahme ist die Schattenebene (1.4).
+### 1.1 Grundpalette v2 [AP-E01: endgültig freigegeben am 13.12.2026, GR-27]
+**45 Farben** in neun Rampen (Ziegel jetzt fünfstufig), **drei Plätze Reserve** (X2–X4; Obergrenze 48, GR-05). Die Reserve bleibt **ungenutzt** (GR-28); eine Belegung braucht eine neue Entscheidung des Game Directors. Die Spalte „v1“ ist historisch. Rampen laufen von dunkel nach hell. Jede Grafik verwendet **ausschließlich** diese Farben; einzige Ausnahme ist die Schattenebene (1.4).
 
 **Bildabgleich mit Styleframe C (13.12.2026):** Je Bildbereich (Dächer, Asphalt, Markierung, Gehweg, Gassen, Platz, Rasen, Bäume, Wasser, Brunnenrand, Markisen, Fahrzeuge, Blumen, Poller, Fenster) wurden die fünf häufigsten Farben per Median-Cut-Quantisierung (Pillow) ermittelt und mit der Palette v1 verglichen. Wesentliche Befunde:
 - **Ziegel** (Vorgabe „kräftiger“): Der Styleframe zeigt ein kräftiges Rot-Orange mit heller Grat- und Firstlinie; die Rampe ist fünfstufig, R5 ist neu (bisher Reserve X1).
@@ -94,7 +95,7 @@ Die Messwerte stammen aus einer verlustbehaftet übertragenen Fassung (siehe 1.0
 | A7 | `#E77FA6` | `#E77FA6` | im Styleframe nicht vorhanden; unverändert | Akzent Rosa: Eisdiele, Blumen |
 | X2–X4 | – | – | – | Reserve |
 
-- Die Palette liegt bei Freigabe als Datei vor: `art/palette/zahlenheim.gpl` (GIMP-/Aseprite-Format) und `art/palette/zahlenheim.png` (1 Pixel je Farbe).
+- Palettendateien (seit GRAFIK-04.1): `art/palette/zahlenheim.gpl` (GIMP-/Aseprite-Format) und `art/palette/zahlenheim.png` (45 × 1, 1 Pixel je Farbe); einzige Quelle der Werte für Skripte ist `scripts/assets/lib/palette.mjs`.
 - **Kontrast:** UI-Text auf Flächen nach WCAG AA; Akzente A1–A7 sind gegen N1 und S3 deutlich unterscheidbar; Farbe nie einziges Signal.
 - **Hauttöne:** H1–H4 gleichrangig für Figuren und Porträts; Verteilung divers, ohne Stereotype.
 
@@ -103,7 +104,7 @@ Viertel unterscheiden sich durch die **Zuordnung der Rampen**, nicht durch zusä
 
 | Viertel | Boden | Dächer | Grün | Akzent (sparsam) |
 |---|---|---|---|---|
-| Altstadt und Marktplatz | S1–S4 | R1–R5 (Hauptmenge), B1–B3 (einzelne Häuser) | G2–G4 | A2, A7 (Markisen) |
+| Altstadt und Marktplatz | S1–S4 (Plätze, Fußgängergassen), N2–N4 (befahrbare Gassen, Asphalt) | R1–R5 (Hauptmenge), B1–B3 (einzelne Häuser) | G2–G4 | A2, A7 (Markisen) |
 | Schul- und Wohnviertel | N5–N7, Gärten G3–G5 | B1–B3 und R2–R4 gemischt | G2–G5 | A4 |
 | Gewerbegebiet | N2–N6 | B1–B3, N5–N6 (Blech) | G2–G3 | A6 |
 | Freizeit- und Sportbereich | G2–G5, W2–W4 | R2–R4, B2–B3 | G2–G5 | A3 |
@@ -119,11 +120,12 @@ Viertel unterscheiden sich durch die **Zuordnung der Rampen**, nicht durch zusä
 - **Licht** fällt fest von **Nordwesten** (oben links). Lichtkanten oben und links, Schattenkanten unten und rechts.
 - **Kontur:**
   - Figuren, Fahrzeuge, Lehrkräfte, Interaktionsobjekte: geschlossene 1-px-Außenkontur, außen N0 oder die dunkelste Stufe der eigenen Rampe (selektive Kontur); keine Innenkonturen außer zur Formtrennung.
-  - Dächer und Gebäude: 1-px-Kante in der dunkelsten Stufe der Dachrampe (z. B. R1); First als 1-px-Lichtkante (R4).
+  - Dächer und Gebäude: 1-px-Kante in der dunkelsten Stufe der Dachrampe (z. B. R1); First als helle Kante (R5, seit Palette v2).
   - Böden: keine Konturen.
 - **Schlagschatten** nach **Südosten**, hart, ohne Verlauf:
   - Gebäude: Versatz 2 px je Geschoss (1 Geschoss 2 px, 2 Geschosse 4 px, 3 Geschosse 6 px) **[vorläufig]**.
-  - Figuren und Fahrzeuge: kleiner Bodenschatten (Figur 10 × 4 px Ellipse, Fahrzeug Umriss 2 px versetzt).
+  - Figuren und Fahrzeuge: Silhouette 2 px nach Südosten versetzt (seit GRAFIK-04.1 auch für Figuren statt einer Ellipse 10 × 4 px, damit alle Objekte dieselbe Lichtrichtung zeigen) **[vorläufig]**.
+  - Schatten auf Dächern (z. B. Schornstein): innerhalb der Palette durch Abdunkeln der Dachpixel um zwei Rampenstufen, ohne Halbtransparenz.
   - Bäume, Ausstattung: 2–4 px Versatz.
   - **Schattenfarbe:** N0 mit 35 % Deckkraft als eigene Ebene bzw. eigenes Sprite **[AP-E10, zulässig]**; das ist die einzige Halbtransparenz. Mischfarben aus der Schattenebene gelten nicht als Palettenverstoß.
 - Keine dynamischen Schatten, kein Licht-Wechsel, keine Glanz- oder Glüheffekte (Z57, Z58).
@@ -281,9 +283,7 @@ art/                      Quelldateien (nicht ausgeliefert)
   palette/                zahlenheim.gpl, zahlenheim.png
   src/zahlenheim/<kategorie>/   .aseprite-Quelldateien
   src/shared/<kategorie>/
-public/assets/            ausgelieferte Dateien (Vite kopiert unverändert, base './')
-  zahlenheim/             zh_world.png/.json, Porträts
-  shared/                 UI, Schrift, weltübergreifende Figuren
+public/assets/            [nicht möglich, siehe Befund unten] ausgelieferte Dateien
 docs/assets/
   asset-register.csv      Assetregister (4.4)
 docs/zahlenheim/grafik-02/
@@ -292,6 +292,11 @@ docs/zahlenheim/grafik-04/
   referenz/               Referenzkompositionen GRAFIK-04.1 (Abnahmebilder)
 ```
 KI-Rohentwürfe werden **nicht** ins Repository übernommen; das Register nennt Werkzeug, Datum und Prompt.
+
+**Stand GRAFIK-04.1 (13.12.2026):**
+- Native Referenzassets liegen unter `art/src/<welt>/<kategorie>/` als PNG; ihre Quelle sind die Skripte unter `scripts/assets/` (keine `.aseprite`-Dateien). 4×-Vorschauen, Referenzkomposition und Prüfbericht liegen unter `docs/zahlenheim/grafik-04/referenz/`.
+- **Befund:** Der bestehende Schutztest in `tests/unit/ci-classify.test.ts` verlangt, dass das Wurzelverzeichnis **kein Verzeichnis `public/`** enthält und kein `publicDir` verwendet wird (Schutz vor ausgelieferten Root-Markdown-Dateien). Die geplante Ablage `public/assets/` ist damit nicht ohne Änderung des Schutzkonzepts möglich. Der Auslieferungsweg (z. B. Import aus einem Verzeichnis unter `src/`, das Vite als Asset bündelt) wird in GRAFIK-05 festgelegt und dem Game Director vorgelegt; bis dahin wird nichts ausgeliefert.
+- Kategoriekürzel in Dateinamen: `tile` (Bodenkachel), `tileset` (Kachelbogen), `dach` (zusammengesetztes Dach), `deko` (Dachdetail, Ausstattung), `schatten`, `veh` (Fahrzeug), `fig` (Spielfigur, Fußgänger), `lk` (Lehrkraft-Weltfigur), `por` (Porträt), `ui`.
 
 **CI:** Dateien unter `art/`, `public/` und `docs/` lösen die vollständige CI aus (Schnellpfad nur für Root-Markdown). Keine Root-Markdown-Datei wird von Build oder Skripten gelesen.
 
@@ -351,7 +356,7 @@ Ergebnis an den Game Director; erst danach endgültige Festlegung.
 | Prüfung (4.5) | Prüfskript + Sichtprüfung der Agenten an vergrößerten Bildern | Agent |
 | Gestalterische Freigabe | Referenzkomposition, Styleframe C | Game Director |
 
-- **Keine eigene PNG-Bibliothek** und keine zusätzlichen npm-Pakete (AP-E04). Die Skripte liegen unter `scripts/assets/`, gehören nicht zum Spielbundle und werden erst mit GRAFIK-04.1 geschrieben. Ob die CI ImageMagick bereitstellt, ist offen; bis dahin laufen die Skripte nur lokal bzw. im Cloud-Container **[vorläufig]**.
+- **Keine eigene PNG-Bibliothek** und keine zusätzlichen npm-Pakete (AP-E04). Die Skripte liegen unter `scripts/assets/` (seit GRAFIK-04.1: `grafik-04-1.mjs` erzeugt, `pruefen.mjs` prüft, `lib/` enthält Palette und Rasterbild mit Lesen/Schreiben über ImageMagick) und gehören nicht zum Spielbundle. Ob die CI ImageMagick bereitstellt, ist offen; bis dahin laufen die Skripte nur lokal bzw. im Cloud-Container **[vorläufig]**.
 - Ob die skriptgestützte Nachbearbeitung durch Agenten die geforderte Qualität erreicht, ist **unerprobt**; GRAFIK-04.1 dient genau diesem Nachweis.
 
 | Kategorie | KI-Entwurf | Nachbearbeitung | Skript |
@@ -402,12 +407,12 @@ Ergebnis an den Game Director; erst danach endgültige Festlegung.
 Ohne vollständigen Registereintrag wird kein Asset ausgeliefert (Grenzen in `AGENTS.md`).
 
 ### 4.5 Einheitliche Qualitätskontrolle (Prüfliste je Asset)
-**Automatisch (Skript, vorgesehen für GRAFIK-04):**
+**Automatisch (Skript `scripts/assets/pruefen.mjs`, Grundfassung seit GRAFIK-04.1; zusätzlich Konturrand und Ankerpunkt):**
 1. Nur Palettenfarben (außer Schattenebene).
 2. Maße und Rahmengröße laut Abschnitt 2; Kacheln exakt 16 × 16.
 3. Alpha nur 0 oder 255 (außer Schattenebene).
 4. Dateiname und Atlasbildname nach 3.3.
-5. Kacheln nahtlos (Randvergleich).
+5. Kacheln nahtlos (Randvergleich: Jeder Farbübergang über die Naht muss auch im Inneren der Kachel vorkommen).
 
 **Sichtprüfung:**
 6. Konturen, Licht von Nordwesten, Schatten nach Südosten.
@@ -427,7 +432,7 @@ Ohne vollständigen Registereintrag wird kein Asset ausgeliefert (Grenzen in `AG
 ## 5. GRAFIK-04 und GRAFIK-05 – Vertikalschnitt westlicher Marktplatz
 GRAFIK-04 ist zweigeteilt (Entscheidung des Game Directors, 12.12.2026): **GRAFIK-04.1** Referenzassets → gestalterische Freigabe → **GRAFIK-04.2** vollständiges Asset-Grundpaket. **GRAFIK-05** übernimmt ausschließlich die technische Integration und die Erprobungen im Spiel. Alle Teile nur nach gesondertem Auftrag; kein öffentliches Deployment (AP-E07).
 
-**Ziel:** kleinstes vollständiges Asset-Paket, mit dem der Ausschnitt x 2280–2800, y 1720–2080 (`STYLE_GUIDE_ZAHLENHEIM.md` 9.1) im Stil von Variante C spielbar dargestellt wird. Grundlage ist der Bestand der Kartendaten (`main` @ `c4a714c`): sechs Gebäude (Bäckerei, Eisdiele, Rathaus West- und Ostflügel, Bürgerhäuser Nordwest, Pfarrhaus am Rand), Westgasse (64 px, befahrbar) mit zwei Parkplätzen und zwei Kleinwagen, Bäckergasse (Fußgängergasse), Marktplatz (Pflaster) mit sechs Marktständen, Brunnen, zwei Laternen und Pollertor West, Kirchplatz-Rand mit Zaun und Bank, Frau Bruchmann, Herr Winkel, Spielerstart.
+**Ziel:** kleinstes vollständiges Asset-Paket, mit dem der Ausschnitt x 2280–2800, y 1720–2080 (`STYLE_GUIDE_ZAHLENHEIM.md` 9.1) im Stil von Variante C spielbar dargestellt wird. Grundlage ist der Bestand der Kartendaten (`main` @ `c4a714c`): sechs Gebäude (Bäckerei, Eisdiele, Rathaus West- und Ostflügel, Bürgerhäuser Nordwest, Pfarrhaus am Rand), Westgasse (64 px, befahrbar, Asphalt nach GR-29) mit zwei Parkplätzen und zwei Kleinwagen, Bäckergasse (Fußgängergasse), Marktplatz (Pflaster) mit sechs Marktständen, Brunnen, zwei Laternen und Pollertor West, Kirchplatz-Rand mit Zaun und Bank, Frau Bruchmann, Herr Winkel, Spielerstart.
 
 **Nicht enthalten:** Fußgänger, Ampeln, Verkehr, Entdeckungsmarker (G7), weitere Lehrkräfte, weitere Fahrzeugtypen, Bremslicht, Bäume (im Ausschnitt nicht vorhanden).
 
@@ -437,7 +442,7 @@ Zweck: Stil, Palette und Werkzeugweg an wenigen, repräsentativen Assets nachwei
 | ID | Referenzasset | Maß / Rahmen | Umfang | Bezug zur Assetliste |
 |---|---|---|---|---|
 | R-01 | Ziegeldach mit First und Schatten: Satteldach-Kachelsatz (First v) und daraus zusammengesetztes Dach der Bäckerei mit Schornstein und Gebäudeschatten | Kacheln 16 × 16; Dach 176 × 144 + Schatten 4 px | 1 Farbvariante | D-01, D-03, D-07 |
-| R-02 | Straßenbelag: Pflaster **und** Asphalt (vom Game Director bestätigt, 13.12.2026) | 16 × 16 | je 1 Kachel | K-01, Asphalt für 04.2 |
+| R-02 | Straßenbelag: Pflaster **und** Asphalt (vom Game Director bestätigt, 13.12.2026); Asphalt für die befahrbaren Gassen (GR-29), Kleinpflaster für Fußgängergassen | 16 × 16 | je 1 Kachel | K-01, K-04 |
 | R-03 | Gehweg mit Bordsteinkante | 16 × 16 | 1 Fläche + 1 Kante | K-02, K-05 |
 | R-04 | Marktplatzpflaster | 16 × 16 | 1 Kachel | K-03 |
 | R-05 | Kleinwagen | 52 × 52 | 1 Richtung (`r00`, Osten), 1 Farbe | V-01 |
@@ -451,7 +456,7 @@ Zweck: Stil, Palette und Werkzeugweg an wenigen, repräsentativen Assets nachwei
 1. Stimmigkeit mit Styleframe C (Farbcharakter, kräftige Ziegel, Kontrast, Detailgrad) bei eigenständiger Identität.
 2. Grafische Standards eingehalten (Prüfliste 4.5 Punkte 1–11).
 3. Erkennbarkeit von Figur, Lehrkraft und Fahrzeug in der Referenzkomposition bei 1× und 4×.
-4. Palette dem Game Director zur endgültigen Freigabe vorgelegt (AP-E01).
+4. Palette dem Game Director zur endgültigen Freigabe vorgelegt (AP-E01) – erledigt, freigegeben am 13.12.2026 (GR-27).
 5. Nutzungsrechte und Herkunft im Register dokumentiert.
 6. Nachweis, dass der Workflow ohne manuelle Pixelarbeit des Game Directors funktioniert.
 
@@ -460,8 +465,8 @@ Erst nach gestalterischer Freigabe von GRAFIK-04.1. Umfasst alle übrigen Assets
 
 | ID | Asset | Maß / Rahmen | Varianten bzw. Bilder | Abhängigkeit |
 |---|---|---|---|---|
-| P-00 | Grundpalette als Datei | 44 (+4) Farben | 1 | AP-E01 |
-| K-01 | Altstadt-Fahrbahnpflaster (Westgasse) | 16 × 16 | 4 | P-00 |
+| P-00 | Grundpalette als Datei | 45 Farben (Reserve X2–X4 ungenutzt) | 1 – liegt seit GRAFIK-04.1 vor | AP-E01, GR-27 |
+| K-01 | Asphalt der befahrbaren Altstadtgassen (Westgasse, GR-29) | 16 × 16 | 4 | P-00 |
 | K-02 | Gehwegplatten | 16 × 16 | 4 | P-00 |
 | K-03 | Marktplatzpflaster | 16 × 16 | 4 | P-00 |
 | K-04 | Kleinpflaster (Bäckergasse, Kirchplatz) | 16 × 16 | 4 | P-00 |
@@ -555,8 +560,49 @@ Festlegungen für GRAFIK-05 (Game Director, 13.12.2026):
 
 **Ergänzende Entscheidungen (GRAFIK-03.2, 13.12.2026):** Styleframe C abgelegt und Palette abgeglichen (1.0, 1.1); GRAFIK-04.1 umfasst Pflaster und Asphalt; GRAFIK-05 auf separatem Feature-Branch bis zur Abnahme, keine interne Umschaltung; Geräteabnahme über lokalen Vite-Server auf dem MacBook im selben WLAN; iPad-Modell wird nachgetragen.
 
+**Ergänzende Entscheidungen (GRAFIK-04.1, 13.12.2026):** Palette v2 mit 45 Farben endgültig freigegeben (GR-27); Reserve X2–X4 bleibt ungenutzt (GR-28); befahrbare Altstadtgassen einschließlich Westgasse erhalten Asphalt (GR-29); Herkunft des Styleframes festgelegt (GR-30); GRAFIK-04.1 freigegeben (GR-31).
+
 **Noch offen:**
-- **Endgültige Freigabe der Palette v2** (1.1) durch den Game Director (AP-E01).
-- **Belag der Westgasse bzw. der befahrbaren Altstadtgassen:** `STYLE_GUIDE_ZAHLENHEIM.md` 3.2 sieht Pflaster vor, der Styleframe zeigt Asphalt mit Mittellinie. Beide Beläge entstehen in GRAFIK-04.1; welcher in der Altstadt gilt, entscheidet der Game Director (spätestens vor GRAFIK-04.2).
-- Herkunftsangaben zum Styleframe für das Assetregister (Werkzeug, Datum, Prompt, Nutzungsrechte nach AP-E03); das Register selbst entsteht mit GRAFIK-04.1.
 - iPad-Modell (TECH-01).
+- Bestätigung der Nutzungsrechte an KI-Bildern nach den OpenAI-Nutzungsbedingungen (Wortlaut aus der Arbeitsumgebung nicht abrufbar, Abschnitt 8).
+- Auslieferungsweg der Assets (Befund zu `public/`, Abschnitt 3.3), in GRAFIK-05.
+- *Erledigt am 13.12.2026:* Palettenfreigabe, Belag der Altstadtgassen, Herkunftsangaben zum Styleframe (Assetregister angelegt).
+
+---
+
+## 8. GRAFIK-04.1 – Ergebnis der Referenzproduktion (13.12.2026)
+**Status:** umgesetzt; gestalterische Freigabe durch den Game Director **ausstehend**. R-08 (Porträt) ist als Prompt vorbereitet, das Bild entsteht nach Ausführung in ChatGPT. Keine Spielintegration, keine Änderung an Karte, Physik, Steuerung oder Spielsystemen.
+
+**Herstellung:** vollständig skriptgestützt ohne KI-Bildgenerierung (`node scripts/assets/grafik-04-1.mjs`; Node.js ohne npm-Abhängigkeiten, PNG über ImageMagick). Bodenmuster entstehen regelbasiert auf dem Torus (nahtlos), Dach aus dem Kachelsatz, Figuren und Fahrzeug aus Pixelrastern bzw. Zeichenregeln im Skript. Jeder Lauf erzeugt bytegleiche Dateien. Der Game Director hat keine Pixelarbeit geleistet.
+
+| ID | Datei (nativ) | Maß | Inhalt |
+|---|---|---|---|
+| R-01 | `art/src/zahlenheim/dach/zh_tileset_dach-ziegel-first-v_v1.png` | 80 × 48 | Satteldach-Kachelsatz Ziegel, First Nord–Süd: Traufe W, Fläche W, First, Fläche O, Traufe O × Ortgang N, Mitte, Ortgang S (15 Kacheln) |
+| R-01 | `art/src/zahlenheim/dach/zh_dach_baeckerei_v1.png` | 176 × 144 | Dach der Bäckerei aus dem Kachelsatz mit Schornstein; Westseite im Licht (R5/R4/R3, Fuge R2), Ostseite im Schatten (R4/R3/R2, Fuge R1), First R5, Kontur R1 |
+| R-01 | `art/src/zahlenheim/dach/zh_deko_schornstein_v1.png` | 8 × 8 | Schornstein, Anker Mitte; Schatten auf dem Dach in Rampenstufen |
+| R-01 | `art/src/zahlenheim/dach/zh_schatten_baeckerei_v1.png` | 180 × 148 | Gebäudeschatten, 2 Geschosse = 4 px nach Südosten, N0 mit 35 % |
+| R-02 | `art/src/zahlenheim/boden/zh_tile_asphalt_v1.png` | 16 × 16 | Asphalt (N4, Körnung N3, Splitt N2) |
+| R-02 | `art/src/zahlenheim/boden/zh_tile_kleinpflaster_v1.png` | 16 × 16 | Kleinpflaster für Fußgängergassen und Kirchplatz |
+| R-03 | `art/src/zahlenheim/boden/zh_tile_gehweg_v1.png` | 16 × 16 | Gehwegplatten 8 × 8 |
+| R-03 | `art/src/zahlenheim/boden/zh_tile_bordstein-s_v1.png` | 16 × 16 | Bordsteinkante Süd (Gehweg oben, Fahrbahn unten) |
+| R-04 | `art/src/zahlenheim/boden/zh_tile_marktpflaster_v1.png` | 16 × 16 | Marktplatzpflaster: unregelmäßige Natursteine |
+| R-05 | `art/src/shared/fahrzeug/shared_veh_kleinwagen-blau_r00.png` | 52 × 52 | Kleinwagen blau, Front nach Osten (r00), Anker (26, 26) |
+| R-06 | `art/src/shared/figur/shared_fig_spieler_idle-s-0.png` | 16 × 24 | Spielfigur, rote Jacke, Blick Süden, Anker (8, 12) |
+| R-07 | `art/src/zahlenheim/lehrkraft/zh_lk_herr-winkel_idle-s-0.png` | 16 × 24 | Herr Winkel: violettes Sakko, graues Haar mit geradem Scheitel, Brille, Geodreieck rechts |
+| R-08 | `docs/zahlenheim/grafik-04/prompt-r08-portraet-herr-winkel.md` | – | Prompt für ChatGPT, abgestimmt auf R-07 |
+| R-09 | `docs/zahlenheim/grafik-04/referenz/r09_referenzkomposition_1x.png` und `_4x.png` | 384 × 256 | Probefläche nach Kartenlogik: Bäckereidach mit Schatten, Kleinpflastergasse, Marktplatz, Gehweg mit Bordstein, Asphalt-Fahrbahn, Kleinwagen, Spielfigur, Herr Winkel |
+| R-09 | `docs/zahlenheim/grafik-04/referenz/r09_assetbogen_1x.png` und `_4x.png` | 252 × 124 | alle Referenzassets einzeln |
+| R-10 | `art/palette/`, `docs/assets/asset-register.csv`, `scripts/assets/`, `docs/zahlenheim/grafik-04/referenz/pruefbericht.md` | – | Palettendateien, Assetregister, Prüfskript und Prüfbericht |
+
+Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorschau/`.
+
+**Automatische Prüfung** (`node scripts/assets/pruefen.mjs`): 12 von 12 Assets bestanden (nur Palettenfarben, exakte Maße, Alpha nur 0/255 bzw. Schatten N0 35 %, Dateinamen, nahtlose Kacheln, Konturrand, Ankerpunkt); Palettendatei vollständig, Reserve unbelegt. Gegenprobe: absichtlich beschädigte Dateien (Fremdfarbe, Halbtransparenz, harte Naht) werden als Fehler erkannt.
+
+**Sichtprüfung durch den Agenten** (Prüfliste 6–11, an 4×- bis 12×-Vergrößerungen und 1×): Licht von Nordwesten und Schatten nach Südosten einheitlich; keine Fassaden; Figuren als Kopf und Schultern von oben mit Gesichtsstreifen nach Süden; Fahrzeug mit Kabine, Scheiben, Leuchten, Spiegeln und Reifenflanken; keine GTA-Assets, keine realen Personen oder Marken. Drei Überarbeitungsrunden: Asphalt ohne Wiederholungsraster, Marktpflaster als Rundsteine statt Mauerwerk, Dachziegel mit deutlicheren Fugen, Fahrzeug mit abgesetzter Kabine, Figuren als Pixelraster statt Ellipsenformen.
+
+**Bekannte Grenzen (für die Freigabe):**
+- Je Bodenmaterial liegt nur eine Kachel vor; auf großen Flächen ist besonders beim Marktpflaster die Wiederholung sichtbar. Vier Varianten folgen in GRAFIK-04.2 (1.5).
+- Der Styleframe zeigt Walmdächer, die Karte gibt für die Bäckerei ein Satteldach vor; R-01 folgt der Karte.
+- Fahrbahnmarkierungen (Mittellinie) sind nicht Teil von GRAFIK-04.1 (K-06 bzw. Markierungen in 04.2).
+- Die Referenzkomposition enthält Mischfarben der Schattenebene; sie ist Abnahmebild, kein Asset.
+- Nutzungsrechte: Die OpenAI-Nutzungsbedingungen ließen sich aus der Arbeitsumgebung nicht abrufen (Host nicht freigegeben); das Register nennt die Fundstelle, der Wortlaut ist vom Game Director zu bestätigen. Die skriptgestützten Assets enthalten keine Fremdrechte.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1 Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; keine Spielintegration, keine Änderung an Spielcode, Karte, Physik oder Steuerung, keine npm-Abhängigkeit, kein Merge, kein Deployment.
+- **Neu:** Asset-Skripte `scripts/assets/` (Erzeugung `grafik-04-1.mjs`, Prüfung `pruefen.mjs`, Palette und Rasterbild in `lib/`; Node.js mit ImageMagick).
+- **Neu:** Referenzassets R-01 bis R-07 unter `art/src/` (Satteldach-Kachelsatz, Bäckereidach mit Schornstein und Schatten, Asphalt, Kleinpflaster, Gehweg, Bordstein, Marktpflaster, Kleinwagen r00, Spielfigur, Herr Winkel), Palettendateien `art/palette/`.
+- **Neu:** `docs/zahlenheim/grafik-04/` mit 4×-Vorschauen, Referenzkomposition und Assetbogen (R-09), Prüfbericht, Prompt für das Porträt R-08; Assetregister `docs/assets/asset-register.csv`.
+- **Dokumentation:** GR-27 bis GR-31 (`DECISIONS.md`); Palette v2 freigegeben, Altstadtgassen in Asphalt, Herkunft des Styleframes; ältere Paletten- und Belagsangaben als historisch gekennzeichnet (`ASSET_PRODUCTION.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `TASKS.md`, `AGENTS.md`).
+
 ## Unveröffentlicht – GRAFIK-03.2 Bildabgleich Styleframe C (13.12.2026, 0.9.0-prototype unverändert)
 Branch `claude/friendly-davinci-neimal`; nur Dokumentation und Referenzbilder, keine Produktionsassets, kein Code, kein Merge, kein Deployment.
 - **Neu:** `docs/zahlenheim/grafik-02/styleframe-c.png` (Referenz Variante C), `palette-v2-vorschau.png`, `palette-v2-abgleich.png`.

@@ -1360,7 +1360,7 @@ Herkunft: Auftrag und Entscheidungen des Game Directors vom 12.12.2026. Dokument
 | GR-17 | **GRAFIK-02 entschieden:** Variante C (Hybrid) ist das visuelle Zielbild. Ziel bleibt hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2. | Grundlage für Palette (GR-05) und alle Assets; die Styleframe-Dateien liegen nicht im Repository (AP-E01) |
 
 **Vorgelegte Entscheidungen zum Produktionssystem (am 12.12.2026 mit GRAFIK-03.1 entschieden, siehe unten; ursprünglicher Wortlaut der Vorlage):**
-- AP-E01 Palette v1 (44 Farben + 4 Reserve) und Bereitstellung der Styleframe-C-Dateien
+- AP-E01 Palette v1 (44 Farben + 4 Reserve) und Bereitstellung der Styleframe-C-Dateien *(historisch; ersetzt durch Palette v2 mit 45 Farben, freigegeben am 13.12.2026, GR-27)*
 - AP-E02 Pixel-Editor
 - AP-E03 Bildgenerierungswerkzeug
 - AP-E04 Asset-Skripte (Node.js ohne neue Abhängigkeiten)
@@ -1395,7 +1395,7 @@ Dokument: `ASSET_PRODUCTION.md` (freigegeben; technisch nicht erprobte Werte ble
 
 **Umsetzungsstand und offene Punkte (nicht eigenmächtig entschieden):**
 - **Styleframe C nicht erhalten:** Die angekündigte Anlage lag in der Arbeitssitzung nicht vor (keine Anlage, kein Upload, nicht im Repository). Ablage unter `docs/zahlenheim/grafik-02/` und Bildabgleich der Palette stehen aus. Vorab ist nur die Ziegelrampe R1–R4 nach der Vorgabe „kräftiger“ angepasst (vorläufig, ohne Bildabgleich).
-- Annahme zu GRAFIK-04.1: „Straßenbelag“ umfasst Altstadt-Fahrbahnpflaster (Westgasse) und Asphalt – Bestätigung durch den Game Director.
+- Annahme zu GRAFIK-04.1: „Straßenbelag“ umfasst Altstadt-Fahrbahnpflaster (Westgasse) und Asphalt – Bestätigung durch den Game Director. *(Erledigt: GR-23; Westgasse seit GR-29 Asphalt.)*
 - Für GRAFIK-05: Testzugang auf dem iPad ohne öffentliches Deployment (Empfehlung: lokaler Vite-Server im WLAN), Integrationsweg (Branch oder interne Umschaltung), Test-iPad (TECH-01).
 - ImageMagick in der CI: offen; Asset-Skripte bis dahin nur lokal bzw. im Cloud-Container (vorläufig).
 
@@ -1408,4 +1408,23 @@ Dokument: `ASSET_PRODUCTION.md` (freigegeben; technisch nicht erprobte Werte ble
 | GR-25 | Geräteabnahme über einen lokalen Vite-Server auf dem MacBook im selben WLAN. | `ASSET_PRODUCTION.md` 5.3 (Weg über `npm run build` und `npm run preview`, vorläufig) |
 | GR-26 | Das genaue iPad-Modell wird vom Game Director nachgetragen. | TECH-01 offen |
 
-**Offen (nicht eigenmächtig entschieden):** endgültige Palettenfreigabe; Belag der befahrbaren Altstadtgassen (Style Guide 3.2: Pflaster; Styleframe: Asphalt mit Mittellinie); Herkunftsangaben zum Styleframe für das Assetregister; iPad-Modell.
+**Offen (nicht eigenmächtig entschieden):** endgültige Palettenfreigabe; Belag der befahrbaren Altstadtgassen (Style Guide 3.2: Pflaster; Styleframe: Asphalt mit Mittellinie); Herkunftsangaben zum Styleframe für das Assetregister; iPad-Modell. *(Stand 13.12.2026: bis auf das iPad-Modell durch GR-27 bis GR-30 entschieden.)*
+
+## Referenzassets GRAFIK-04.1 (13.12.2026, Game Director)
+| Nr. | Entscheidung (Game Director) | Umsetzung |
+|---|---|---|
+| GR-27 | Palette v2 mit 45 Farben ist endgültig freigegeben (AP-E01 erledigt). | `ASSET_PRODUCTION.md` 1.1; Palettendateien `art/palette/zahlenheim.gpl` und `.png`; Skriptquelle `scripts/assets/lib/palette.mjs` |
+| GR-28 | Die drei Reservefarben (X2–X4) bleiben ungenutzt. | Prüfskript stellt sicher, dass die Palettendatei genau 45 Farben enthält |
+| GR-29 | Befahrbare Altstadtgassen einschließlich der Westgasse erhalten Asphalt. | `STYLE_GUIDE_ZAHLENHEIM.md` 3.2, `ASSET_PRODUCTION.md` 1.2, 5.1, 5.2 (K-01); Pflaster bleibt Plätzen und Fußgängergassen |
+| GR-30 | Herkunft des Styleframes C: ChatGPT-Bildgenerierung (OpenAI), 12.12.2026, bestehende Zahlenheim-Kartenansichten als Referenz, WebP-zu-PNG-Konvertierung; gestalterischen Auftrag dokumentieren, keinen Originalprompt erfinden; Nutzungsbedingungen dokumentieren. | Assetregister `docs/assets/asset-register.csv` (Zeile `styleframe-c`), `ASSET_PRODUCTION.md` 1.0. Die OpenAI-Nutzungsbedingungen waren aus der Arbeitsumgebung nicht abrufbar (Host nicht freigegeben); Fundstelle vermerkt, Wortlaut nicht geprüft |
+| GR-31 | GRAFIK-04.1 ist freigegeben (Auftrag zur Produktion R-01 bis R-07, R-09, R-10; R-08 als Prompt). | Umgesetzt, `ASSET_PRODUCTION.md` Abschnitt 8; gestalterische Freigabe der Ergebnisse ausstehend |
+
+**Technische Festlegungen des Entwicklers (vorläufig, zur Kenntnis bzw. Bestätigung):**
+- Figurenschatten als Silhouette 2 px nach Südosten statt Ellipse 10 × 4 px (einheitliche Lichtrichtung mit Fahrzeugen und Gebäuden); Schatten auf Dächern innerhalb der Palette durch Abdunkeln um zwei Rampenstufen.
+- R-02 „Pflaster“ ist nach GR-29 als Kleinpflaster für Fußgängergassen umgesetzt (Asphalt für die befahrbaren Gassen).
+- Spielfigur mit roter Jacke (A2) als eigener Figurfarbe.
+- Native Referenzassets unter `art/src/<welt>/<kategorie>/`, Vorschauen unter `docs/zahlenheim/grafik-04/referenz/`; Kategoriekürzel in Dateinamen nach `ASSET_PRODUCTION.md` 3.3.
+
+**Befund (Klärung in GRAFIK-05):** Der bestehende Schutztest in `tests/unit/ci-classify.test.ts` verbietet ein Verzeichnis `public/` im Wurzelverzeichnis; die in `ASSET_PRODUCTION.md` 3.3 geplante Ablage `public/assets/` ist so nicht umsetzbar. Der Auslieferungsweg wird in GRAFIK-05 vorgeschlagen und vom Game Director entschieden.
+
+**Offen:** gestalterische Freigabe der Referenzassets; Porträt R-08 (nach Ausführung des Prompts); Bestätigung der Nutzungsrechte nach den OpenAI-Nutzungsbedingungen; iPad-Modell (TECH-01).
