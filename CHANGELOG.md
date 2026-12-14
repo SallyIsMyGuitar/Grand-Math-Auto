@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.15 Ausgabeordnerverfahren (GR-54, 14.12.2026, 0.9.0-prototype unverändert)
+- Asset-Erzeugung nur noch in einen neu angelegten Ausgabeordner (`--ziel` oder neuer Ordner im temporären Verzeichnis); vorhandene Pfade und Pfade im Repository werden abgelehnt, Dateien nur neu angelegt, nie überschrieben.
+- Keine automatische Übernahme ins Repository, keine Sicherung, Rücksicherung, Sperre oder Bereinigung; Ausgaben bleiben erhalten und werden gemeldet. Übernahme freigegebener Dateien manuell (`ASSET_PRODUCTION.md` 12.12).
+- Entfernt: `scripts/assets/lib/uebernahme.mjs`, `scripts/assets/lib/arbeitsordner.mjs`, `tests/unit/assets-uebernahme.test.ts`; neu: `scripts/assets/lib/ausgabe.mjs`. 17 neue Gegenproben. Keine Pixeländerung.
+
 ## Unveröffentlicht – GRAFIK-04.1.14 Fehler- und Bereinigungsstrategie (14.12.2026, 0.9.0-prototype unverändert)
 - Datenerhalt vor automatischer Bereinigung: keine rekursive Löschung mehr im Produktionspfad; entfernt wird nur Selbstangelegtes, das über einen offenen Deskriptor nachgewiesen ist, Ordner einzeln per `rmdir`.
 - `scripts/assets/lib/uebernahme.mjs`: zentrale Erfassung aller Ressourcen, ein Fehlerblock und eine Abschlussstelle, getrennte Datei-, Verzeichnis- und Bereinigungsprobleme, Status erst nach allen Schritten; `vollSchreiben()` für vollständige Schreibvorgänge.

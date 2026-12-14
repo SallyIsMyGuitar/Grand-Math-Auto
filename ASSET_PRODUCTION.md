@@ -1,6 +1,6 @@
 # Asset-Produktion Zahlenheim (GRAFIK-03, GRAFIK-03.1)
 
-**Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1; **alle Referenzassets R-01 bis R-08 gestalterisch endgültig freigegeben** (GR-35, GR-38); technischer Stand der Produktionskette GRAFIK-04.1.6 (Abschnitt 12, maßgeblich für Befehle und Prüfregeln); Abschnitte 8 bis 11 sind historische Stände · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
+**Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1; **alle Referenzassets R-01 bis R-08 gestalterisch endgültig freigegeben** (GR-35, GR-38); technischer Stand der Produktionskette: Prüfregeln Abschnitt 12.2/12.3, **Befehle und Produktionsverfahren 12.12 (GR-54: Erzeugung nur in neue Ausgabeordner, manuelle Übernahme)**; Abschnitte 8 bis 11 sowie 12.1, 12.4 und 12.7 bis 12.11 sind historische Stände · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
 
 **Ziel:** hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2, visuelles Zielbild ist Styleframe-Variante C (Hybrid, GR-17). Das System soll so einfach wie möglich sein: eine Palette, ein Raster, wenige Dateiformate, ein Werkzeugweg, eine Prüfliste.
 
@@ -713,7 +713,7 @@ Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichn
 ## 12. GRAFIK-04.1.6 – Abschließende technische Nachbesserung (13.12.2026)
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37, Entwurf); Nachprüfung durch Codex ausstehend. Grundlage: Codex-Nachreview GRAFIK-04.1.5 (CHANGES REQUESTED, 3 × P2, 3 × P3) und Entscheidungen des Game Directors (GR-39). Alle 22 Produktionsassets, beide Palettendateien und das gesamte Verzeichnis `art/` sind bytegleich zum freigegebenen Stand `14b0661`; es wurde kein Pixel verändert. Keine Änderung unter `.github/`, am Deployment-Gate oder an Branch-Schutzregeln in diesem Schritt; die CI-Integration ist mit GRAFIK-04.1.7 umgesetzt (12.6). Alle Referenzassets R-01 bis R-08 sind gestalterisch endgültig freigegeben (GR-35, GR-38).
 
-### 12.1 Befehle (verbindlich; aus jedem Verzeichnis, Voraussetzung ImageMagick 6)
+### 12.1 Befehle (Stand 04.1.6, historisch – aktuell 12.12)
 | Befehl | Zweck |
 |---|---|
 | `node scripts/assets/erzeugen.mjs [--ziel <ordner>]` | **einziger Einstieg der Erzeugung** (Standardziel: Repository). Ablauf in 12.4 |
@@ -759,6 +759,8 @@ Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichn
 **Befund bei der Umstellung (dokumentiert, nicht eigenmächtig aufgelöst):** Die zwölf Ausnahmen stammen aus der früheren, von Hand gelisteten Paarliste (69 Paare). Von ihnen liegen nur die beiden Übergänge (4,1) → (4,1) an Nachbarschaften, die im Bäckereidach tatsächlich vorkommen; die übrigen zehn betreffen Zellpaare, die in keiner freigegebenen Komposition aneinanderstoßen. An den 16 bisher ungeprüften, tatsächlich verwendeten Nachbarschaftstypen trat keine weitere Ausnahme auf. Alle zwölf Einträge bleiben im Katalog, werden akzeptiert und pixelgenau nachgemessen; der Katalog wurde weder erweitert noch gekürzt. Ob die zehn ungenutzten Einträge entfallen sollen, entscheidet der Game Director.
 
 ### 12.4 Sichere Zielübernahme (GRAFIK-N02)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
 `erzeugen.mjs` arbeitet in dieser Reihenfolge: (1) Werkzeuge und Eingaben prüfen, (2) vollständigen Bestand im temporären Arbeitsordner erzeugen, (3) vollständige Asset-Prüfung im Arbeitsordner (bei Fehlern keine Übernahme, Befunde in der Meldung), (4) Zielkonflikte vor jeder Änderung prüfen (Verzeichnis an einem Dateipfad, Datei an einem Ordnerpfad), (5) Übernahme mit Rücksicherung: vorhandene Zieldateien werden gesichert, jede Datei über eine temporäre Datei und `rename` geschrieben, (6) bei einem Fehler gesicherte Dateien zurückschreiben, neu angelegte Dateien und Ordner entfernen, (7) Arbeitsordner und Sicherung in jedem Fall entfernen. Keine zusätzliche Bibliothek. *(Stand 04.1.6, historisch: Testhaken `GMA_ASSET_TEST_UEBERNAHME_FEHLER`; seit 04.1.9 entfernt, siehe 12.7.)*
 
 ### 12.5 Korrekturmatrix GRAFIK-N01 bis N05
@@ -787,6 +789,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 - **Tests:** 56 Asset-Tests (plus CI-Pflichttest). Neu: Bäckerei besteht, neue Komposition 80 × 64 ohne Freigabe abgelehnt (ungenutzte und genutzte Referenzausnahmen), keine Übertragung der Bäckereiausnahmen, Freigabe außerhalb des Katalogs abgelehnt; vorbestehendes `.gma-neu`-Verzeichnis und `.gma-neu`-Datei (bei Erfolg und Abbruch), Abbruch nach 5 Dateien, Bereinigungsfehler, Rücksicherungsfehler mit erhaltener Sicherung, alte Umgebungsvariable wirkungslos.
 
 ### 12.8 GRAFIK-04.1.11 – Befunde des Reviews GRAFIK-04.1.10 (GR-44)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` unverändert (bytegleich zu `14b0661`).
 - **N02 Eigentümerschaft bei der Rücksicherung:** `uebernehmen()` hält vor dem Ersetzen den Dateizustand jeder Zieldatei fest (Gerät, Inode, ctime, Größe) und nach der Installation den Zustand der eigenen Fassung. Neue Zieldateien werden mit `link()` exklusiv angelegt (scheitert, wenn ein konkurrierender Schreiber die Datei inzwischen angelegt hat); vorhandene werden nur ersetzt, wenn sie seit der Sicherung unverändert sind. Die Rücksicherung fasst nur Dateien an, die nachweislich noch die eigene Fassung sind; Rückschreiben erfolgt über eine exklusive temporäre Datei und `rename`. Fremde oder zwischenzeitlich veränderte Dateien werden weder gelöscht noch überschrieben, sondern als unvollständige Wiederherstellung gemeldet.
 - **Verzeichnisrücksicherung:** Fehler beim Entfernen selbst angelegter Verzeichnisse werden nicht mehr verschluckt („Verzeichnis …: enthält fremden Inhalt, nicht entfernt“); die Meldung lautet dann „Rücksicherung UNVOLLSTÄNDIG … Sicherung erhalten: <pfad>“, der Prozess endet mit Fehlerstatus, die Sicherung bleibt erhalten.
@@ -796,6 +800,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 
 
 ### 12.9 GRAFIK-04.1.12 – Transaktionale Zielübernahme (GR-48)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
 > Architektur weiterhin gültig; Bereinigung und Status (Punkt 6) sind durch 12.11 (GR-53) ersetzt.
 
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. Ersetzt die Übernahmebeschreibung aus 12.7 und 12.8.
@@ -815,6 +821,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (19, siehe `TESTING.md`) und die Übernahmetests mit echten Assets in `assets-pipeline.test.ts` (60).
 
 ### 12.10 GRAFIK-04.1.13 – Fehlerbehandlung der Zielübernahme (GR-52)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
 > Historischer Stand; die Bereinigungsstrategie ist durch 12.11 (GR-53) ersetzt.
 
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); gezielte unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. Kein Umbau der Architektur aus 12.9; N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`.
@@ -835,6 +843,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (27, davon 8 neue E/A-Fehlerproben; siehe `TESTING.md`).
 
 ### 12.11 GRAFIK-04.1.14 – Fehler- und Bereinigungsstrategie (GR-53)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. Ersetzt die Bereinigungsbeschreibung aus 12.9 (Punkt 6) und 12.10. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`.
 
 **Leitsatz des Game Directors:** Datenerhalt vor automatischer Bereinigung, Einfachheit vor Vollautomatisierung. Ein zurückgelassener temporärer Ordner ist akzeptabel, eine gelöschte fremde Datei nicht.
@@ -877,3 +887,48 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 **Bewusst manuelle Bereinigung:** erhaltener Transaktionsordner nach unvollständiger Rücksicherung (Originale unter `alt/`, Protokoll); Sperre ohne nachweisbare Identität; ausgetauschte oder fremd befüllte Transaktions-, Ziel- und Arbeitsordner; fremde Fassungen in der Quarantäne; nach einem Prozessabbruch (Absturz) liegengebliebene Sperre und Ordner. Die Meldung nennt jeweils den Pfad.
 
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (38, davon 11 neu) und 5 neue CLI-Gegenproben in `tests/unit/assets-pipeline.test.ts` (65 Asset-Tests); siehe `TESTING.md`.
+
+### 12.12 GRAFIK-04.1.15 – Ausgabeordnerverfahren (GR-54, Variante B) – **aktuell verbindlich**
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); sechstes unabhängiges Review ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. **Ersetzt** die automatische Übernahme in vorhandene Zielverzeichnisse samt Sicherung, Rücksicherung, Sperre, Quarantäne, Transaktionsprotokoll und automatischer Bereinigung (12.4, 12.7 N02, 12.8, 12.9, 12.10, 12.11; GRAFIK-N02, GR-48, GR-52, GR-53). Alle übrigen Qualitätsanforderungen gelten unverändert (12.2, 12.3, 12.5 ohne N02, 12.6).
+
+**Entscheidung des Game Directors (GR-54):** Einfachheit vor Vollautomatisierung, Datenerhalt vor automatischer Bereinigung. Grand Math Auto braucht reproduzierbare, geprüfte und versionierte Assets, keine eigene Dateisystem-Transaktionsverwaltung. Erzeugung, Validierung, Reproduzierbarkeitsprüfung, gestalterische Freigabe und Übernahme sind getrennt; die Übernahme ins Repository geschieht bewusst von Hand, die Änderungsverfolgung übernimmt Git.
+
+**Befehle (aus jedem Verzeichnis; Voraussetzung ImageMagick 6):**
+| Befehl | Wirkung |
+|---|---|
+| `node scripts/assets/erzeugen.mjs` | erzeugt alle Assets in einen **neuen** Ordner `<tmp>/gma-assets-XXXXXX` (Rechte 0700), prüft ihn vollständig und gibt den Pfad aus |
+| `node scripts/assets/erzeugen.mjs --ziel ~/gma-ausgabe-2026-12-14` | wie oben, der angegebene Ordner wird neu angelegt; abgelehnt werden vorhandene Pfade (auch leere Ordner, Dateien, Symlinks), fehlende Elternordner und Pfade im Repository |
+| `node scripts/assets/pruefen.mjs [--ziel <ordner>] [--bericht <neue datei.md>]` | Asset-Prüfung; liest nur. `--bericht` legt den Bericht nur als neue Datei an |
+| `node scripts/assets/regression.mjs [--nur-pixel]` | zwei unabhängige Erzeugungen in neue Ordner A und B unter `<tmp>/gma-regression-XXXXXX`, A = B bytegleich, A = eingecheckter Bestand, Asset-Prüfung, Repository vor/nach unverändert; Ordner bleibt erhalten |
+| `node scripts/assets/vorher-nachher.mjs [--ziel <neuer ordner>]` | Abnahmebilder `r091_*` in einen neuen Ordner (nicht ins Repository) |
+
+**Verhalten:**
+- Vorprüfung (ImageMagick, KI-Quelle) vor dem Anlegen des Ausgabeordners; ein Fehler hier legt nichts an.
+- Der Ausgabeordner wird atomar per `mkdir` (ohne `recursive`) bzw. `mkdtemp` angelegt. Zwei Läufe mit derselben `--ziel`-Angabe: genau einer legt den Ordner an, der andere bricht ab. Läufe ohne `--ziel` erhalten immer getrennte Ordner, auch parallel.
+- Geschrieben wird ausschließlich über `neueDatei()` (Flag `wx`): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad.
+- Exit 0 erst nach bestandener vollständiger Asset-Prüfung („technisch geprüft, nicht gestalterisch freigegeben, nicht ins Repository übernommen“). Bei Fehlern Exit 1 mit Ursache und „Ausgabe NICHT freigegeben, zur Diagnose erhalten: <pfad>“; ohne ImageMagick Exit 2.
+- Die Erzeugungsmodule `grafik-04-1.mjs` und `grafik-04-1-r08.mjs` exportieren `erzeugen(ausgabe)` und sind keine eigenständigen Skripte mehr; ein Direktaufruf endet ohne zu schreiben. Die frühere Umgebungsvariable `GMA_ASSET_ZIEL` gibt es nicht mehr. `GMA_ASSET_QUELLEN` lenkt weiterhin nur die (gelesenen) Eingaben um.
+- Keine Lösch-, Umbenennungs-, Link- oder Kopieroperation im Produktionspfad (als Test abgesichert).
+
+**Manuelle Übernahme freigegebener Assets:**
+1. Erzeugen: `node scripts/assets/erzeugen.mjs` (Pfad aus der Ausgabe notieren).
+2. Technisch validieren: Exit 0 und „Asset-Prüfung bestanden“; bei Bedarf `node scripts/assets/regression.mjs`.
+3. Gestalterisch prüfen und vom Game Director freigeben lassen (die technische Prüfung ist keine Freigabe).
+4. Vergleichen: `git status` muss sauber sein oder eigene, nicht eingecheckte Änderungen bewusst berücksichtigen; dann z. B. `diff -rq <ausgabe>/art art` und `diff -rq <ausgabe>/docs/zahlenheim/grafik-04/referenz docs/zahlenheim/grafik-04/referenz`.
+5. Nur die gewünschten, freigegebenen Dateien einzeln kopieren (`cp <ausgabe>/<pfad> <pfad>`), keine Ordner pauschal.
+6. `git diff --stat` und `git status` kontrollieren; `node scripts/assets/pruefen.mjs` auf dem Repository ausführen.
+7. Gezielt committen (`git add <pfade>`), Assetregister und Prüfbericht nachziehen.
+
+Git schützt nur versionierte Inhalte. Nicht eingecheckte lokale Dateien (z. B. Arbeitsstände unter `art/`) sind durch Git nicht gesichert; vor dem Kopieren prüfen.
+
+**Bereinigung und Speicher:** Ausgaben werden nie automatisch gelöscht, auch nicht nach Fehlern. Eine Erzeugung belegt rund 0,4 MB, eine Regression rund 0,8 MB. Regelmäßig von Hand entfernbar, sobald nicht mehr benötigt: Ordner `gma-assets-*`, `gma-regression-*` und `gma-vn-*` im temporären Verzeichnis (`node -e "console.log(require('os').tmpdir())"`; unter macOS meist `/var/folders/…/T/`) sowie selbst gewählte `--ziel`-Ordner, z. B. `rm -r <pfad>` nach Sichtung. Kein automatischer Löschdienst. Die Testsuite räumt nur ihre eigenen isolierten Testordner (`gma-assettest-*`) auf; Produktions- oder Nutzerordner berührt sie nicht.
+
+**Ersetzte Anforderungen (GR-54):** GRAFIK-N02 (sichere Zielübernahme mit Rücksicherung) entfällt; GRAFIK-R06 „keine teilweise aktualisierten Ausgaben“ wird ersetzt durch „unvollständige Ausgaben bleiben erhalten und sind ausdrücklich nicht freigegeben; das Repository wird nie geschrieben“; GR-48 (Transaktion), GR-52 (Sperr- und Journalfehler) und GR-53 (Bereinigungsstrategie) entfallen mit der Übernahmelogik; das Standardziel „Repository“ von `erzeugen.mjs` (GRAFIK-04.1.4) entfällt. Weiter gültig: R01–R05, R07, R08, N01, N03, N04, N05, N06 (CI-Pflicht mit ImageMagick 6), Bytegleichheit als Reproduktionskriterium.
+
+**Entfernt:** `scripts/assets/lib/uebernahme.mjs` (454 Zeilen: Sperre, Staging, Sicherung, Rücksicherung, Quarantäne, Journal, `vollSchreiben`, `zielKonflikte`), `scripts/assets/lib/arbeitsordner.mjs` (89 Zeilen: Bestandsaufnahme und Löschung des CLI-Arbeitsordners), `erzeugungsZiel()`/`ziel()` und `GMA_ASSET_ZIEL` in `lib/pfade.mjs`. Neu: `scripts/assets/lib/ausgabe.mjs` (`neuerAusgabeordner`, 40 Zeilen) und `neueDatei()` in `lib/image.mjs`.
+
+**Befunde des fünften Reviews:** Alle vier Schadensmechanismen setzen eine automatische Löschung oder Rücksicherung voraus. Beides gibt es nicht mehr: (P1) Bestandsaufnahme als Eigentumsnachweis – Modul entfernt, keine Löschung; fremde Notizen und nachträglich veränderte Dateien bleiben (Tests). (P1) veränderte Sicherungsdateien gelöscht – keine Sicherung, keine Löschung. (P2) falsche Rücksicherung und falscher Sicherungspfad – keine Rücksicherung; der einzige gemeldete Pfad ist der tatsächliche Ausgabeordner. (P2) unvollständige E/A-Diagnosen bei `fstat` – keine Deskriptor- oder Inode-Verwaltung mehr; Fehler beim Anlegen nennen Pfad und Ursache, ein angelegter Ordner ist immer gemeldet.
+
+**Spätere Anpassung PR #38 (offene Aufgabe, erst nach dem Merge von #37 und auf ausdrückliche Anweisung des Game Directors):** `scripts/assets/serie/erzeugen.mjs` nutzt `uebernehmen()` aus `lib/uebernahme.mjs`, `rmSync(arbeit, { recursive: true })` und das Standardziel Repository; `serie/produktion.mjs` nutzt `erzeugungsZiel()`/`GMA_ASSET_ZIEL` und löscht temporäre GIF-Einzelbilder per `rmSync`; `serie/regression.mjs` löscht seinen Ordner per `rmSync`. Umstellung: `produktion.mjs` als Modul `erzeugen(ausgabe)`, Aufruf aus `serie/erzeugen.mjs` mit `neuerAusgabeordner()`, Validierung per `pruefen.mjs --manifest serie --ziel <ausgabe>`, keine Übernahme; GIF-Einzelbilder in einen Unterordner der Ausgabe (bleiben erhalten) oder per Pipe an `convert`; `serie/regression.mjs` wie `regression.mjs`. Betroffene Tests: `tests/unit/assets-serie.test.ts` (Kartenmodell-Probe „Ziel unverändert“ → „nichts angelegt“, Erzeugungsläufe mit `--ziel`), `tests/unit/assets-uebernahme.test.ts` (auf #38 noch vorhanden, entfällt), Übernahmeproben in `assets-pipeline.test.ts` (Merge mit diesem Stand). Die Wartungsbefehle `serie/kartenmodell.mjs --schreiben` und `serie/rahmen-einfrieren.mjs` schreiben bewusst eingecheckte Quelldaten; ob sie ebenfalls nur neue Dateien schreiben sollen, entscheidet der Game Director.
+
+**Grenzen:** Ein fremder Prozess, der während eines Laufs in den neu angelegten Ordner schreibt, kann die Ausgabe verfälschen; das erkennt die anschließende Asset-Prüfung oder spätestens der Vergleich vor der manuellen Übernahme, gelöscht oder überschrieben wird dabei nichts. Elternpfade dürfen Symlinks enthalten (z. B. `/var` unter macOS); geprüft wird der aufgelöste Pfad. Kein Schutz gegen ein Überschreiben durch manuelle Kopierbefehle.

@@ -2,16 +2,17 @@
 /**
  * Automatisierte Asset-Prüfung (Prüfliste Punkte 1–5 aus ASSET_PRODUCTION.md 4.5, Grundfassung GRAFIK-04.1).
  *
- * Aufruf (aus jedem Verzeichnis): node scripts/assets/pruefen.mjs [--bericht <pfad.md>]
+ * Aufruf (aus jedem Verzeichnis): node scripts/assets/pruefen.mjs [--ziel <ausgabeordner>] [--bericht <neue datei.md>]
+ * Liest nur; --bericht legt den Bericht als neue Datei an (vorhandene Dateien werden nicht überschrieben, GR-54).
  * Prüft je Asset aus manifest.mjs: Maße, nur Palettenfarben, Alpha nur 0/255 (Schattenpixel: N0 mit 35 %),
  * Dateiname nach Namensregel, nahtlose Kacheln und Kachelgruppen 2 × 2, Nachbarkanten im Dach-Kachelsatz,
  * Außenrand in Konturfarbe, Ankerpunkt mit exaktem Begrenzungsrahmen, bei Porträts Farbobergrenze und
  * isolierte Einzelpixel. Zusätzlich: Palettendatei vollständig (45 Farben, keine Reserve belegt).
  * Exit-Code 1 bei einem Fehler, 2 bei fehlendem ImageMagick.
  */
-import { existsSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
-import { Img } from './lib/image.mjs';
+import { Img, neueDatei } from './lib/image.mjs';
 import { PALETTE, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
 import { MANIFEST } from './manifest.mjs';
 import { dachBelegung } from './grafik-04-1/dach.mjs';
@@ -196,6 +197,6 @@ const zeilen = [
   '',
 ];
 const i = process.argv.indexOf('--bericht');
-if (i > 0) writeFileSync(resolve(process.cwd(), process.argv[i + 1]), zeilen.join('\n'));
+if (i > 0) neueDatei(resolve(process.cwd(), process.argv[i + 1]), zeilen.join('\n')); // nur neu anlegen (GR-54)
 console.log(zeilen.join('\n'));
 process.exit(alle === 0 ? 0 : 1);

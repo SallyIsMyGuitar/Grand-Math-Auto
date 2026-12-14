@@ -3,7 +3,7 @@
  * (convert/identify); keine eigene PNG-Bibliothek, keine npm-Abhängigkeit (AP-E04).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { C, SHADOW_ALPHA } from './palette.mjs';
 
@@ -71,11 +71,15 @@ export class Img {
     }
     return o;
   }
-  /** Schreibt PNG (RGBA 8 Bit, ohne Zeitstempel und Metadaten) über ImageMagick. */
+  /**
+   * Schreibt PNG (RGBA 8 Bit, ohne Zeitstempel und Metadaten) über ImageMagick. Nur als neue Datei (Flag „wx“,
+   * GR-54): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad.
+   */
   write(path) {
     mkdirSync(dirname(path), { recursive: true });
-    im('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
-      '-define', 'png:exclude-chunks=date,time', '-define', 'png:compression-level=9', `PNG32:${path}`], { input: Buffer.from(this.d) });
+    const png = im('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
+      '-define', 'png:exclude-chunks=date,time', '-define', 'png:compression-level=9', 'PNG32:-'], { input: Buffer.from(this.d), maxBuffer: 1 << 28 });
+    neueDatei(path, png);
   }
   /** Liest PNG über ImageMagick als RGBA. */
   static read(path) {
@@ -90,6 +94,15 @@ export class Img {
     const img = new Img(w, h);
     img.d.set(raw.subarray(0, w * h * 4));
     return img;
+  }
+}
+
+/** Legt eine Datei nur neu an (GR-54); vorhandene Dateien bleiben unangetastet, der Fehler nennt den Pfad. */
+export function neueDatei(path, inhalt) {
+  try {
+    writeFileSync(path, inhalt, { flag: 'wx' });
+  } catch (e) {
+    throw new Error(e.code === 'EEXIST' ? `Datei existiert bereits, nicht überschrieben: ${path}` : `Datei nicht geschrieben (${e.code || e.message}): ${path}`);
   }
 }
 
