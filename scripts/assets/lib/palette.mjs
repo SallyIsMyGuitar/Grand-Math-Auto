@@ -15,6 +15,16 @@ export const PALETTE = [
   ['A1', 'F8B425'], ['A2', 'DC3132'], ['A3', '3FBF6F'], ['A4', '3A70C2'], ['A5', '8E5CC4'], ['A6', 'F2902A'], ['A7', 'E77FA6'],
 ];
 
+/** Inhalt der GPL-Palettendatei (einzige Definition; Erzeugung und Ausgabevalidierung, GR-55). */
+export const PALETTE_GPL = [
+  'GIMP Palette',
+  'Name: Zahlenheim v2',
+  'Columns: 9',
+  '# Grundpalette v2, 45 Farben, freigegeben 13.12.2026; Reserve X2-X4 ungenutzt',
+  ...PALETTE.map(([id, hex]) => `${parseInt(hex.slice(0, 2), 16).toString().padStart(3)} ${parseInt(hex.slice(2, 4), 16).toString().padStart(3)} ${parseInt(hex.slice(4, 6), 16).toString().padStart(3)}\t${id} #${hex}`),
+  '',
+].join('\n');
+
 /** Deckkraft der Schattenebene (AP-E10): 35 % von 255, gerundet. Schattenpixel haben immer die Farbe N0. */
 export const SHADOW_ALPHA = 89;
 

@@ -16,7 +16,7 @@ export function textMaske(text) {
   const raw = im('convert', ['-background', 'black', '-fill', 'white', '-font', join(ROOT, SCHRIFT), '-pointsize', '8', '-density', '72',
     '+antialias', `label:${text}`, '-depth', '8', 'gray:-'], { maxBuffer: 1 << 24 });
   const geo = im('convert', ['-background', 'black', '-fill', 'white', '-font', join(ROOT, SCHRIFT), '-pointsize', '8', '-density', '72',
-    '+antialias', `label:${text}`, '-format', '%w %h', 'info:']).toString().trim().split(' ').map(Number);
+    '+antialias', `label:${text}`, '-format', '%w %h', 'info:-']).toString().trim().split(' ').map(Number);
   const [w, h] = geo;
   if (raw.length !== w * h) throw new Error(`Schriftbild unerwartet: ${text}`);
   return { w, h, an: (x, y) => x >= 0 && y >= 0 && x < w && y < h && raw[y * w + x] > 127 };
