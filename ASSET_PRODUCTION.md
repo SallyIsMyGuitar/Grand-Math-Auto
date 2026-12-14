@@ -796,6 +796,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 
 
 ### 12.9 GRAFIK-04.1.12 – Transaktionale Zielübernahme (GR-48)
+> Architektur weiterhin gültig; Bereinigung und Status (Punkt 6) sind durch 12.11 (GR-53) ersetzt.
+
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. Ersetzt die Übernahmebeschreibung aus 12.7 und 12.8.
 
 **Fehlerursachen (zweites Review):** Die Fassung aus 12.8 stellte Eigentümerschaft nachträglich per `lstat` fest. Was unmittelbar nach `rename` an den Pfad gesetzt wurde, galt als eigene Fassung; zwischen letzter Prüfung und Rückschreiben per `rename` konnte eine fremde Fassung überschrieben werden. Die Installation war erst nach dem Entfernen der temporären Datei erfasst, ein Fehler dazwischen ließ eine installierte Datei ohne Protokolleintrag zurück. Verzeichnisse wurden ohne Identitätsprüfung entfernt, und `stat`/`copyFile` folgten Symlinks.
@@ -813,6 +815,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (19, siehe `TESTING.md`) und die Übernahmetests mit echten Assets in `assets-pipeline.test.ts` (60).
 
 ### 12.10 GRAFIK-04.1.13 – Fehlerbehandlung der Zielübernahme (GR-52)
+> Historischer Stand; die Bereinigungsstrategie ist durch 12.11 (GR-53) ersetzt.
+
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); gezielte unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. Kein Umbau der Architektur aus 12.9; N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`.
 
 **Fehlerursachen (drittes Review, P2):**
@@ -829,3 +833,47 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 **Grenzen:** Wie 12.9. Eine Sperre, deren Identität nicht festgestellt werden konnte (Fehler bei `fstat`), bleibt liegen und muss nach Sichtung von Hand entfernt werden; das ist beabsichtigt, weil eine nicht nachweisbar eigene Datei nicht gelöscht wird. Ist das Journal defekt, endet es am letzten erfolgreich geschriebenen Eintrag; maßgeblich ist dann die ausgegebene Meldung.
 
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (27, davon 8 neue E/A-Fehlerproben; siehe `TESTING.md`).
+
+### 12.11 GRAFIK-04.1.14 – Fehler- und Bereinigungsstrategie (GR-53)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. Ersetzt die Bereinigungsbeschreibung aus 12.9 (Punkt 6) und 12.10. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`.
+
+**Leitsatz des Game Directors:** Datenerhalt vor automatischer Bereinigung, Einfachheit vor Vollautomatisierung. Ein zurückgelassener temporärer Ordner ist akzeptabel, eine gelöschte fremde Datei nicht.
+
+**Fehlerursachen (viertes Review):** Die Bereinigung entschied nach Pfaden statt nach nachgewiesener Eigentümerschaft. `rmSync(tx, { recursive: true })` löschte einen bereits vorher ausgetauschten Transaktionsordner samt fremdem Inhalt (P1); die CLI löschte ihren Arbeitsordner ebenfalls rekursiv, und ein Fehler im `finally` verdrängte Primärfehler, Rücksicherungsstatus und Sicherungspfad (P2). Zielordner und Sperre wurden außerhalb des gemeinsamen Fehlerblocks angelegt, Deskriptorfehler beim Schließen wurden verschluckt, und der Wiederherstellungsstatus stand fest, bevor die verzögerte Ordnerbereinigung lief (P2). Rückgabewerte von `writeSync` blieben ungeprüft (P3).
+
+**Strategie (eine Regel, eine Abschlussstelle):**
+1. **Eine Löschregel:** Entfernt wird nur, was die Übernahme selbst angelegt hat und was beim Entfernen über einen noch offenen Deskriptor als dieselbe Datei bzw. derselbe Ordner nachgewiesen ist (Gerät, Inode; solange der Deskriptor offen ist, kann der Inode nicht neu vergeben werden). Keine rekursive Löschung im gesamten Produktionspfad; Ordner einzeln per `rmdir` (scheitert bei fremdem Inhalt). Der Nachweis gilt für jeden Eintrag einzeln, nicht nur für den Wurzelordner.
+2. **Sofortige Erfassung:** Jede angelegte Ressource (Zielordner, Sperre, Transaktionsordner, Unterordner, Protokoll, Staging-Dateien, Sicherungen, Quarantäne) steht unmittelbar nach dem Anlegen in einer zentralen Liste. Staging-Dateien werden exklusiv angelegt und selbst geschrieben (statt `copyFile`), ihr Deskriptor ist der Eigentumsnachweis. Quarantänenamen liegen in je einem neu angelegten eigenen Ordner, `rename` überschreibt dort nichts Fremdes.
+3. **Ein Fehlerblock, ein Abschluss:** Zielordner, Sperre, Staging und Übernahme liegen in einem `try`; `abschliessen()` ist für Erfolg und Fehler dieselbe Stelle. Datei-, Verzeichnis- und Bereinigungsprobleme werden getrennt gesammelt, jeder Schritt einzeln abgesichert; der Status steht erst nach allen Schritten fest.
+4. **Datenerhalt:** Bei unvollständiger Rücksicherung wird der Transaktionsordner gar nicht angefasst. Fremde Fassungen bleiben zusätzlich in der Quarantäne. Nicht nachweisbare, ausgetauschte oder fremd befüllte Einträge bleiben und werden mit Pfad gemeldet.
+5. **Ehrlicher Status:** „wiederhergestellt“ nur, wenn Datei- und Verzeichnisbestand dem Ausgangszustand entsprechen. Erfolg (Rückgabe, Exit 0) nur bei vollständiger Bereinigung; sonst „abgeschlossen, Bereinigung unvollständig“ mit Pfad. Ausnahmen tragen `status` (`unveraendert`, `wiederhergestellt`, `unvollstaendig`, `bereinigung-unvollstaendig`) und `sicherung`.
+6. **Vollständiges Schreiben:** `vollSchreiben()` wertet den Rückgabewert aus, setzt Teilwrites fort, bricht bei Nullfortschritt ab (keine Endlosschleife) und nennt nach einem Teilwrite die geschriebenen Bytes. Ein defektes Protokoll wird nie weiter beschrieben.
+7. **CLI und Hilfsskripte:** `erzeugen.mjs`, `regression.mjs` und `vorher-nachher.mjs` nutzen `lib/arbeitsordner.mjs`: Deskriptor auf den Wurzelordner, Bestandsaufnahme unmittelbar nach dem erzeugenden Schritt, Entfernen nur erfasster, unveränderter Einträge (Identität, Typ, Größe). Primärfehler und Bereinigungsfehler werden getrennt ausgegeben; Exit 0 nur bei Erfolg mit vollständiger Bereinigung.
+
+**Vereinfachungen gegenüber 12.9/12.10:** kein `rmSync`, kein `copyFile`, keine nachträgliche Inhaltsprüfung per `readdir`, keine Sonderfälle für verwaiste Sperren und den Fehler vor dem Staging; eine Löschfunktion (`entfernen`), eine Schließfunktion (`schliessen`), eine Statusbestimmung (`abschliessen`) statt verteilter Teilbereinigungen (`aufgebenOrdner`, `sperreFreigeben`, `schliessen(vollstaendig)`).
+
+**Fehlerfallmatrix (Produktionspfad `erzeugen.mjs` → `uebernehmen`):**
+
+| Operation (Ressource) | Fehler vor der Ausführung | Fehler eines Folgeschritts danach | Zustand, Sicherung, Eigentum | Weitere sichere Schritte | Endstatus |
+|---|---|---|---|---|---|
+| `lstat`, `read` (Vorprüfung) | Abbruch ohne Änderung | – | nichts angelegt | keine | `unveraendert` |
+| `mkdir` (Zielordner) | `EEXIST`: fremd, nicht erfasst; sonst Abbruch | `open`/`fstat` scheitert | Ordner erfasst, ohne Deskriptor nicht nachweisbar | übrige eigene Ordner per `rmdir` | `unveraendert` bzw. `unvollstaendig` (Ordner bleibt, gemeldet) |
+| `open` `wx` (Sperre) | `EEXIST`: gesperrt; sonst Abbruch | `fstat`/Schreiben scheitert | Sperre erfasst; ohne Identität bleibt sie (Handentfernung) | Zielordner entfernen | `unveraendert` (+ Hinweis) |
+| `mkdtemp` (Transaktionsordner) | Abbruch vor dem Staging | `open` scheitert | Ordner ohne Nachweis | Sperre, Zielordner | `unveraendert` bzw. `wiederhergestellt` + Bereinigungsfehler, Ordner zur Sichtung |
+| `open` `wx`, `write`, `fsync` (Protokoll, Staging) | Abbruch | Teilwrite, Nullfortschritt, E/A-Fehler | Datei erfasst mit Deskriptor | Rücksicherung, eintragsweise Bereinigung | `wiederhergestellt` |
+| `rename` (Ziel → Sicherung) | `ENOENT`: konkurrierender Schreiber | Vergleich mit Vorprüfung scheitert | Original in `alt/`, sofort erfasst | Rücksicherung per `link`/`symlink` | `wiederhergestellt` oder `unvollstaendig` (Sicherung erhalten) |
+| `link` (Installation) | `EEXIST`: fremd, nie überschrieben | Protokoll/Folgeschritt scheitert | Installation sofort erfasst | Rücknahme per `rename` in eigene Quarantäne | `wiederhergestellt` |
+| `rename` (Ziel → Quarantäne) | `ENOENT`: nichts zu entfernen | Identität/Inhalt fremd | fremde Fassung exklusiv zurück, Kopie bleibt | Sicherung bleibt | `unvollstaendig` |
+| `link`/`symlink` (Rücksicherung) | `EEXIST`: fremd belegt, nicht überschrieben | – | Original bleibt in `alt/` | Transaktionsordner unangetastet | `unvollstaendig` (Sicherungspfad) |
+| `rmdir` (eigener Zielordner) | `ENOTEMPTY`/ausgetauscht: bleibt | – | fremder Inhalt erhalten | übergeordnete Ordner bleiben (still) | `unvollstaendig` |
+| `rmdir` (verzögert: Ziel selbst) | scheitert nach entferntem Transaktionsordner | – | Dateibestand zurück, Ordner bleibt | keine | `unvollstaendig` (nicht „wiederhergestellt“) |
+| `unlink`/`rmdir` (Transaktionsordner, eintragsweise) | Eintrag ausgetauscht/fremd: bleibt | – | fremde Einträge und Ordner erhalten | übrige eigene Einträge | Erfolg → `bereinigung-unvollstaendig`, Rücksicherung → `wiederhergestellt` + Bereinigungsfehler; Pfad zur Sichtung |
+| `unlink` (Sperre) | ausgetauscht/Fehler: bleibt | – | fremde Sperre unangetastet | Zielordner, die sie enthalten, bleiben | wie oben, mit Hinweis |
+| `close` (jeder Deskriptor) | – | Schließfehler | Entfernen ist vorher erfolgt | alle Folgeschritte laufen | nie Erfolg ohne Meldung |
+| `readdir`, `lstat`, `unlink`, `rmdir` (CLI-Arbeitsordner) | Wurzel ausgetauscht: nichts angetastet | Eintrag verändert, nicht erfasst | Bestandsaufnahme nach dem erzeugenden Schritt | Primärfehler bleibt vollständig | Exit 1, Primär- und Bereinigungsmeldung getrennt |
+
+**Grenzen:** Node.js bietet keine Deskriptor-Systemaufrufe (`unlinkat`, `renameat2`) und keine Dateisperren; zwischen Identitätsvergleich und `unlink`/`rmdir` bleibt ein Zeitfenster im Mikrosekundenbereich. Eine davor abgeschlossene Ersetzung wird immer erkannt. Symlinks in der Sicherung werden über `lstat` unmittelbar nach dem eigenen `rename` identifiziert. Die Inhalte des CLI-Arbeitsordners legen Kindprozesse an; ihr Eigentumsnachweis ist die Bestandsaufnahme unmittelbar danach (Identität, Typ, Größe). Ein Schreiber mit offenem Deskriptor bleibt unerkennbar. Die Sperre koordiniert nur dieses Skript.
+
+**Bewusst manuelle Bereinigung:** erhaltener Transaktionsordner nach unvollständiger Rücksicherung (Originale unter `alt/`, Protokoll); Sperre ohne nachweisbare Identität; ausgetauschte oder fremd befüllte Transaktions-, Ziel- und Arbeitsordner; fremde Fassungen in der Quarantäne; nach einem Prozessabbruch (Absturz) liegengebliebene Sperre und Ordner. Die Meldung nennt jeweils den Pfad.
+
+**Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (38, davon 11 neu) und 5 neue CLI-Gegenproben in `tests/unit/assets-pipeline.test.ts` (65 Asset-Tests); siehe `TESTING.md`.

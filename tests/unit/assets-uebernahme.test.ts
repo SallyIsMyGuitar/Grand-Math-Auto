@@ -75,14 +75,14 @@ function uebernahme(z: string, stoerung = '{}', dateien = DATEIEN, q = quelle, i
       syncBuiltinESMExports();
     };
     ${io}
-    const { writeFileSync, renameSync, mkdirSync, rmdirSync, rmSync, symlinkSync, unlinkSync } = fs;
+    const { writeFileSync, renameSync, mkdirSync, rmdirSync, rmSync, symlinkSync, unlinkSync, readFileSync } = fs;
     const [q, z] = [process.argv[1], process.argv[2]];
     const dateien = JSON.parse(process.argv[3]);
     const zaehler = {};
     const nth = (name, k) => (zaehler[name] = (zaehler[name] ?? 0) + 1) === k;
     const fremdErsetzen = (p, inhalt) => { const t = p + '.fremd-tmp'; writeFileSync(t, inhalt); renameSync(t, p); };
     const stoerung = ${stoerung};
-    try { uebernehmen(q, z, dateien, stoerung); console.log('OK'); } catch (e) { console.log(e.message); process.exit(1); }`;
+    try { uebernehmen(q, z, dateien, stoerung); console.log('OK'); } catch (e) { console.log(e.message); console.log('STATUS ' + e.status + ' ' + (e.sicherung ?? '-')); process.exit(1); }`;
   const r = spawnSync(NODE, ['--input-type=module', '-e', code, q, z, JSON.stringify(dateien)], { encoding: 'utf8' });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 }
@@ -501,5 +501,215 @@ describe('E/A-Fehler bei Sperre, Journal und Bereinigung (drittes Review)', () =
     expect(r2.code).toBe(1);
     expect(r2.out).toContain('wiederhergestellt (3 Dateien zurückgeschrieben, 1 neue entfernt); Bereinigungsfehler: Sperrdeskriptor nicht geschlossen: EIO: simulierter E/A-Fehler (closeSync)');
     expect(bestand(z2)).toEqual(vorher); // Sperre trotzdem entfernt, eigene Ordner entfernt
+  });
+});
+
+/**
+ * Viertes unabhängiges Review (GRAFIK-04.1.14, GR-53): Datenerhalt vor automatischer Bereinigung. Geprüft werden
+ * jeweils Datei- und Verzeichnisbestand, Inhalte, Sicherungserhalt, Sperre, Fehlerstatus und Diagnose.
+ */
+describe('Fehler- und Bereinigungsstrategie GR-53 (viertes Review)', () => {
+  const SP = '.gma-uebernahme.lock';
+  const rest = (z: string) => ohneTransaktion(bestand(z));
+  const status = (out: string) => (out.match(/STATUS (\S+) (\S+)/) as RegExpMatchArray).slice(1, 3);
+  const neueDateien = (z: string) => { for (const f of DATEIEN) expect(leser(join(z, f)), f).toBe(`neu:${f}`); };
+  /** Ersetzt den Transaktionsordner durch einen fremden Ordner mit fremd.txt (Austausch vor der Bereinigung). */
+  const TAUSCH = `const tauschen = (tx) => { renameSync(tx, tx + '-weg'); mkdirSync(tx); writeFileSync(join(tx, 'fremd.txt'), 'fremd'); console.log('GETAUSCHT ' + tx); };`;
+  const getauscht = (out: string) => (out.match(/GETAUSCHT (\S+)/) as RegExpMatchArray)[1] as string;
+
+  it('P1: vor der Bereinigung ausgetauschter Transaktionsordner mit fremdem Inhalt bleibt erhalten (Erfolg und Rücksicherung)', () => {
+    for (const st of ['', 'nachDateien: 4,']) {
+      const z = ziel();
+      const vorher = bestand(z);
+      const r = uebernahme(z, `(() => { ${TAUSCH} return { ${st} punkt: (n, i) => { if (n === 'aufraeumen') tauschen(i.tx); } }; })()`);
+      expect(r.code).toBe(1);
+      const tx = getauscht(r.out);
+      expect(leser(join(tx, 'fremd.txt'))).toBe('fremd');
+      expect(r.out).toContain(`Transaktionsordner ${tx} ausgetauscht oder nicht als eigener nachweisbar, nicht entfernt`);
+      expect(r.out).not.toContain('\nOK');
+      if (st) {
+        expect(r.out).toContain('wiederhergestellt (3 Dateien zurückgeschrieben, 1 neue entfernt); Bereinigungsfehler:');
+        expect(status(r.out)).toEqual(['wiederhergestellt', tx]);
+        const nachher = bestand(z);
+        for (const k of ohneTransaktion(nachher)) nachher.delete(k);
+        expect(nachher).toEqual(vorher);
+      } else {
+        expect(r.out).toContain(`Übernahme ins Ziel ${z} abgeschlossen, Bereinigung unvollständig:`);
+        expect(status(r.out)).toEqual(['bereinigung-unvollstaendig', tx]);
+        neueDateien(z);
+      }
+      expect(existsSync(join(z, SP))).toBe(false);
+    }
+  });
+
+  it('P1: Austausch des Transaktionsordners beim Schließen des Journals (Reviewfall) löscht den Ersatz nicht', () => {
+    const z = ziel();
+    const io = `${TAUSCH.replace('const tauschen', 'globalThis.tauschen')}
+      const oClose = cfs.closeSync; let getan = false;
+      cfs.closeSync = function (fd) { const p = pfadVon.get(fd) ?? ''; const r = oClose.call(this, fd); if (!getan && p.endsWith('protokoll.jsonl')) { getan = true; tauschen(p.slice(0, -'/protokoll.jsonl'.length)); } return r; };
+      syncBuiltinESMExports();`;
+    const r = uebernahme(z, '{}', DATEIEN, quelle, io);
+    expect(r.code).toBe(1);
+    const tx = getauscht(r.out);
+    expect(leser(join(tx, 'fremd.txt'))).toBe('fremd');
+    expect(r.out).toContain(`Bereinigung unvollständig: Transaktionsordner ${tx} ausgetauscht oder nicht als eigener nachweisbar, nicht entfernt`);
+    neueDateien(z);
+  });
+
+  it('P1: fremde Dateien im Transaktionsordner (neue Datei, ersetzte Staging-Datei) werden nicht entfernt, Pfad gemeldet', () => {
+    const z = ziel();
+    const r = uebernahme(z, `{ punkt: (n, i) => { if (n === 'aufraeumen') { writeFileSync(join(i.tx, 'neu', 'fremd.txt'), 'fremd'); fremdErsetzen(join(i.tx, 'neu', 'a', 'eins.txt'), 'FREMD'); } } }`);
+    expect(r.code).toBe(1);
+    const [st, tx] = status(r.out);
+    expect(st).toBe('bereinigung-unvollstaendig');
+    expect(r.out).toContain(`Datei ${join(tx as string, 'neu', 'a', 'eins.txt')}: ausgetauscht oder nicht als eigene nachweisbar, nicht entfernt`);
+    expect(r.out).toContain(`Zur Sichtung erhalten: ${tx}`);
+    expect(leser(join(tx as string, 'neu', 'fremd.txt'))).toBe('fremd');
+    expect(leser(join(tx as string, 'neu', 'a', 'eins.txt'))).toBe('FREMD');
+    expect(existsSync(join(tx as string, 'neu', 'b', 'drei.txt'))).toBe(false); // eigene Staging-Datei entfernt
+    neueDateien(z);
+  });
+
+  it('Anlegen von Zielordner und Sperre: Fehler bei mkdir und open der Sperre hinterlassen keine eigenen Ordner', () => {
+    for (const [io, erwartet] of [
+      ["stoere('mkdirSync', (p) => String(p) === Z);", 'EIO: simulierter E/A-Fehler (mkdirSync)'],
+      [`stoere('openSync', (p) => String(p).endsWith('${SP}'));`, 'EIO: simulierter E/A-Fehler (openSync)'],
+    ] as const) {
+      const basisOrdner = join(tmp, `nz${++nr}`);
+      const z = join(basisOrdner, 'a', 'b');
+      const r = uebernahme(z, '{}', DATEIEN, quelle, `const Z = process.argv[2]; ${io}`);
+      expect(r.code).toBe(1);
+      expect(r.out).toContain(`Übernahme fehlgeschlagen vor dem Staging (${erwartet}); Ziel ${z} unverändert.`);
+      expect(status(r.out)).toEqual(['unveraendert', '-']);
+      expect(existsSync(basisOrdner)).toBe(false); // alle selbst angelegten Ordner einzeln entfernt
+    }
+  });
+
+  it('Öffnen eines angelegten Zielordners scheitert: Ordner nicht nachweisbar, bleibt, Verzeichnisbestand gemeldet', () => {
+    const z = join(tmp, `nz${++nr}`);
+    const r = uebernahme(z, '{}', DATEIEN, quelle, `const Z = process.argv[2]; let k = 0; stoere('openSync', (p) => String(p) === Z && ++k === 1);`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Übernahme fehlgeschlagen vor dem Staging (EIO: simulierter E/A-Fehler (openSync)); Ziel ${z}: Dateibestand unverändert, Verzeichnisbestand NICHT wiederhergestellt (Verzeichnis ${z}: ausgetauscht oder nicht als eigenes nachweisbar, nicht entfernt).`);
+    expect(status(r.out)).toEqual(['unvollstaendig', '-']);
+    expect(readdirSync(z)).toEqual([]);
+  });
+
+  it('Schließen sämtlicher Deskriptortypen scheitert: gemeldet, nie Status 0, Bereinigung trotzdem vollständig', () => {
+    const faelle: Array<[string, string, string]> = [
+      ['Zielordner', "(p) => p === join(Z, 'neu', 'x')", 'Verzeichnisdeskriptor ZIEL/neu/x nicht geschlossen'],
+      ['Transaktionsordner', '(p) => /\\.gma-uebernahme-\\w+$/.test(p)', 'Verzeichnisdeskriptor ZIEL/.gma-uebernahme-'],
+      ['Ordner im Transaktionsordner', "(p) => p.includes('.gma-uebernahme-') && p.endsWith('/neu')", '/neu nicht geschlossen'],
+      ['Staging-Datei', "(p) => p.includes('.gma-uebernahme-') && p.includes('/neu/') && p.endsWith('vier.txt')", '/neu/neu/x/vier.txt nicht geschlossen'],
+      ['Sicherung', "(p) => p.includes('.gma-uebernahme-') && p.includes('/alt/') && p.endsWith('eins.txt')", '/alt/a/eins.txt nicht geschlossen'],
+      ['Protokoll', "(p) => p.endsWith('protokoll.jsonl')", 'Protokoll nicht geschlossen'],
+      ['Sperre', `(p) => p.endsWith('${SP}')`, 'Sperrdeskriptor nicht geschlossen'],
+    ];
+    for (const [name, wenn, erwartet] of faelle) {
+      const z = ziel();
+      const r = uebernahme(z, '{}', DATEIEN, quelle, `const Z = process.argv[2]; stoere('closeSync', (fd) => (${wenn})(pfadVon.get(fd) ?? ''));`);
+      expect(r.code, name).toBe(1);
+      expect(r.out, name).toContain(`Übernahme ins Ziel ${z} abgeschlossen, Bereinigung unvollständig:`);
+      expect(r.out, name).toContain(erwartet.replace('ZIEL', z));
+      expect(status(r.out)[0], name).toBe('bereinigung-unvollstaendig');
+      neueDateien(z);
+      expect(rest(z), name).toEqual([]); // entfernt wird vor dem Schließen: kein Rückstand
+    }
+    // Quarantäne in der Rücksicherung
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, '{ nachDateien: 4 }', DATEIEN, quelle, `stoere('closeSync', (fd) => (pfadVon.get(fd) ?? '').includes('/quarantaene/'));`);
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/wiederhergestellt \(3 Dateien zurückgeschrieben, 1 neue entfernt\); Bereinigungsfehler: Dateideskriptor \S+\/quarantaene\/\d+\/inhalt nicht geschlossen/);
+    expect(bestand(z)).toEqual(vorher);
+  });
+
+  it('fehlgeschlagene verzögerte Verzeichnisbereinigung: kein „wiederhergestellt“, wenn ein zuvor fehlender Ordner bleibt', () => {
+    const z = join(tmp, `nz${++nr}`, 'ziel');
+    const r = uebernahme(z, '{ nachDateien: 2 }', DATEIEN, quelle, `const Z = process.argv[2]; stoere('rmdirSync', (p) => String(p) === Z);`);
+    expect(r.code).toBe(1);
+    expect(r.out).not.toContain('wiederhergestellt (');
+    expect(r.out).toContain(`Rücksicherung UNVOLLSTÄNDIG (1 Fehler: Verzeichnis ${z}: EIO: simulierter E/A-Fehler (rmdirSync))`);
+    expect(r.out).toContain('Dateibestand zurückgeschrieben (0 Dateien zurückgeschrieben, 2 neue entfernt), Transaktionsordner entfernt');
+    expect(status(r.out)).toEqual(['unvollstaendig', '-']);
+    expect(readdirSync(z)).toEqual([]); // Datei-, Transaktions- und Sperrbestand vollständig entfernt, nur der Ordner bleibt
+    // nicht verzögerter Ordner: Sicherung bleibt
+    const z2 = ziel();
+    const r2 = uebernahme(z2, '{ nachDateien: 6, punkt: (n) => { if (n === "vor-abschluss") throw new Error("Abbruch"); } }', DATEIEN, quelle, `stoere('rmdirSync', (p) => String(p).endsWith('/neu/y'));`);
+    expect(r2.code).toBe(1);
+    expect(r2.out).toContain(`Rücksicherung UNVOLLSTÄNDIG (1 Fehler: Verzeichnis ${join(z2, 'neu/y')}: EIO: simulierter E/A-Fehler (rmdirSync))`);
+    expect(existsSync(sicherung(r2.out))).toBe(true);
+  });
+
+  /** Teilwrites: höchstens ein Byte je Aufruf (auch für die frühere Zeichenketten-Signatur). */
+  const TEILWRITE = (endung: string, modus: 'eins' | 'null' | 'dann-fehler') => `
+    const oW = cfs.writeSync; let k = 0;
+    cfs.writeSync = function (fd, b, ...r) {
+      if (!ist(fd, ${JSON.stringify(endung)})) return oW.call(this, fd, b, ...r);
+      k++;
+      if (${JSON.stringify(modus)} === 'null') return 0;
+      if (${JSON.stringify(modus)} === 'dann-fehler' && k > 1) throw Object.assign(new Error('EIO: simulierter E/A-Fehler (writeSync)'), { code: 'EIO' });
+      const n = ${JSON.stringify(modus)} === 'dann-fehler' ? 2 : 1;
+      if (typeof b === 'string') return oW.call(this, fd, b.slice(0, n));
+      const [off = 0, len = b.length - off] = r;
+      return oW.call(this, fd, b, off, Math.min(len, n));
+    };
+    syncBuiltinESMExports();`;
+
+  it('Teilwrites werden fortgesetzt: vollständige Sperrkennung und gültiges JSONL', () => {
+    const z = ziel();
+    const r = uebernahme(z, `{ punkt: (n) => { if (n === 'vor-abschluss') console.log('SPERRE ' + JSON.stringify(fs.readFileSync(join(z, '${SP}'), 'utf8'))); } }`, DATEIEN, quelle, TEILWRITE(SP, 'eins'));
+    expect(r.out).toMatch(/SPERRE "\d+-[0-9a-f]{12}\\n"/);
+    expect(r.out.trim().split('\n').at(-1)).toBe('OK');
+    const z2 = ziel();
+    const r2 = uebernahme(z2, `{ punkt: (n, i) => { if (n === 'rueck-vor-wiederherstellen' && i.f === 'a/eins.txt') throw new Error('Rücksicherung gestört'); if (n === 'vor-abschluss') throw new Error('Abbruch'); } }`, DATEIEN, quelle, TEILWRITE('protokoll.jsonl', 'eins'));
+    expect(r2.code).toBe(1);
+    const zeilen = leser(join(sicherung(r2.out), 'protokoll.jsonl')).trim().split('\n').map((l) => JSON.parse(l));
+    expect(zeilen.map((e) => e.schritt).at(-1)).toBe('rueck-unvollstaendig');
+    expect(zeilen.filter((e) => e.schritt === 'installiert')).toHaveLength(6);
+  });
+
+  it('Nullfortschritt und Fehler nach Teilwrite: kontrollierter Abbruch ohne Endlosschleife, Status korrekt', () => {
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, '{}', DATEIEN, quelle, TEILWRITE(SP, 'null'));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/konnte nicht initialisiert werden \(kein Schreibfortschritt nach 0 von \d+ Bytes\); keine Übernahme, Ziel \S+ unverändert; Sperre entfernt\./);
+    expect(bestand(z)).toEqual(vorher);
+    const z2 = ziel();
+    const r2 = uebernahme(z2, '{}', DATEIEN, quelle, TEILWRITE('protokoll.jsonl', 'null'));
+    expect(r2.code).toBe(1);
+    expect(r2.out).toMatch(/Übernahme fehlgeschlagen \(kein Schreibfortschritt nach 0 von \d+ Bytes\); Zielbestand \S+ wiederhergestellt \(0 Dateien zurückgeschrieben, 0 neue entfernt\)\./);
+    expect(bestand(z2)).toEqual(vorher);
+    const z3 = ziel();
+    const r3 = uebernahme(z3, '{}', DATEIEN, quelle, TEILWRITE('protokoll.jsonl', 'dann-fehler'));
+    expect(r3.code).toBe(1);
+    expect(r3.out).toMatch(/Übernahme fehlgeschlagen \(EIO: simulierter E\/A-Fehler \(writeSync\) \(nach 2 von \d+ Bytes\)\); Zielbestand \S+ wiederhergestellt/);
+    expect(bestand(z3)).toEqual(vorher);
+    expect(status(r3.out)[0]).toBe('wiederhergestellt');
+  });
+
+  it('unvollständige Rücksicherung mit zusätzlichen Bereinigungsfehlern: alles gemeldet, Sicherung erhalten, kein Fehler verdrängt', () => {
+    const z = ziel();
+    const io = `stoere('unlinkSync', (p) => String(p).endsWith('${SP}')); stoere('closeSync', (fd) => ist(fd, 'protokoll.jsonl'));`;
+    const r = uebernahme(z, `{ punkt: (n, i) => { if (n === 'rueck-vor-wiederherstellen' && i.f === 'a/zwei.txt') throw new Error('Rücksicherung gestört'); if (n === 'vor-abschluss') throw new Error('Abbruch'); } }`, DATEIEN, quelle, io);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Übernahme fehlgeschlagen (Abbruch); Rücksicherung UNVOLLSTÄNDIG (1 Fehler: Rücksicherung a/zwei.txt: Rücksicherung gestört)');
+    expect(r.out).toContain('Protokoll nicht geschlossen: EIO: simulierter E/A-Fehler (closeSync)');
+    expect(r.out).toContain(`Sperre ${join(z, SP)} nicht entfernt: EIO: simulierter E/A-Fehler (unlinkSync)`);
+    const tx = sicherung(r.out);
+    expect(status(r.out)).toEqual(['unvollstaendig', tx]);
+    expect(leser(join(tx, 'alt', 'a/zwei.txt'))).toBe('alt:a/zwei.txt');
+    expect(existsSync(join(z, SP))).toBe(true);
+  });
+
+  it('regulärer Ablauf: Erfolg ohne Meldung und ohne Rückstände, Wiederholung ebenso', () => {
+    const z = join(tmp, `nz${++nr}`, 'neu-angelegt');
+    for (let k = 0; k < 2; k++) {
+      const r = uebernahme(z);
+      expect(r.out.trim()).toBe('OK');
+      expect(r.code).toBe(0);
+      neueDateien(z);
+      expect(rest(z)).toEqual([]);
+    }
   });
 });

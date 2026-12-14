@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.14 Fehler- und Bereinigungsstrategie (14.12.2026, 0.9.0-prototype unverändert)
+- Datenerhalt vor automatischer Bereinigung: keine rekursive Löschung mehr im Produktionspfad; entfernt wird nur Selbstangelegtes, das über einen offenen Deskriptor nachgewiesen ist, Ordner einzeln per `rmdir`.
+- `scripts/assets/lib/uebernahme.mjs`: zentrale Erfassung aller Ressourcen, ein Fehlerblock und eine Abschlussstelle, getrennte Datei-, Verzeichnis- und Bereinigungsprobleme, Status erst nach allen Schritten; `vollSchreiben()` für vollständige Schreibvorgänge.
+- Neu `scripts/assets/lib/arbeitsordner.mjs` für `erzeugen.mjs`, `regression.mjs` und `vorher-nachher.mjs`; Primär- und Bereinigungsfehler werden getrennt ausgegeben.
+- 16 neue Gegenproben (11 Übernahme, 5 CLI). Keine Pixeländerung.
+
 ## Unveröffentlicht – GRAFIK-04.1.13 Fehlerbehandlung der Zielübernahme (14.12.2026, 0.9.0-prototype unverändert)
 - `scripts/assets/lib/uebernahme.mjs`: jede angelegte Sperre wird kontrolliert abgeschlossen und nur als nachgewiesen eigene entfernt; Rücksicherung, Journaleintrag und Bereinigungsschritte einzeln abgesichert.
 - Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.

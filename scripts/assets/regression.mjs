@@ -14,11 +14,11 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { im } from './lib/image.mjs';
 import { ROOT, BEREICHE, NICHT_ERZEUGT, fehlerAbfangen } from './lib/pfade.mjs';
+import * as arbeitsordner from './lib/arbeitsordner.mjs';
 
 fehlerAbfangen();
 const nurPixel = process.argv.includes('--nur-pixel');
@@ -59,12 +59,14 @@ function vergleiche(a, b, nameA, nameB, pixelReicht) {
   return { fehler, hinweise };
 }
 
-const tmp = mkdtempSync(join(tmpdir(), 'gma-regression-'));
-const A = join(tmp, 'A'), B = join(tmp, 'B');
+const tmp = arbeitsordner.anlegen('gma-regression-');
+const A = join(tmp.p, 'A'), B = join(tmp.p, 'B');
 const fehler = [], hinweise = [];
+let primaer = null;
 try {
   const repoVorher = stand(ROOT, true);
   for (const z of [A, B]) execFileSync(process.execPath, [join(ROOT, 'scripts/assets/erzeugen.mjs'), '--ziel', z], { stdio: ['ignore', 'ignore', 'inherit'] });
+  arbeitsordner.erfassen(tmp); // Bestand unmittelbar nach den erzeugenden Läufen
   const a = stand(A, true), b = stand(B, true);
   const ab = vergleiche(a, b, 'Lauf A', 'Lauf B', false);
   const ar = vergleiche(a, repoVorher, 'Lauf A', 'Repository', nurPixel);
@@ -74,9 +76,14 @@ try {
   const repoNachher = stand(ROOT, true);
   fehler.push(...vergleiche(repoVorher, repoNachher, 'Repository vorher', 'Repository nachher', false).fehler.map((f) => `Repository verändert: ${f}`));
   console.log(`Regression: ${a.size} erzeugte Dateien je Lauf, ${repoVorher.size} eingecheckte Dateien verglichen (${nurPixel ? 'Repository pixelgleich' : 'byte- und pixelgleich'}; Lauf A/B bytegleich).`);
-} finally {
-  rmSync(tmp, { recursive: true, force: true });
+} catch (e) {
+  primaer = e;
+  arbeitsordner.erfassen(tmp);
 }
+// Kein rekursives Löschen (GRAFIK-04.1.14); ein nicht entfernbarer Arbeitsordner ist ein Fehler, kein Erfolg
+const rest = arbeitsordner.entfernen(tmp);
+if (primaer) fehler.unshift(`Regression abgebrochen: ${primaer.message}`);
+if (rest.length) fehler.push(arbeitsordner.meldung(tmp, rest));
 hinweise.forEach((h) => console.log(`Hinweis: ${h}`));
 fehler.forEach((f) => console.log(`FEHLER: ${f}`));
 console.log(fehler.length ? 'Regression NICHT bestanden.' : 'Regression bestanden: zwei Läufe aus leeren Zielordnern bytegleich, identisch mit dem freigegebenen Bestand, Asset-Prüfung bestanden, Repository unverändert.');

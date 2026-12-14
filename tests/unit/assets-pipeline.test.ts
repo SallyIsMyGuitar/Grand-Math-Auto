@@ -682,6 +682,108 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(readFileSync(join(z, `${ART.palette}.gma-neu`), 'utf8')).toBe('fremd');
   }, ZEIT);
 
+  // ---- GR-53 (GRAFIK-04.1.14): Fehlerstatus und Bereinigung über den tatsächlichen CLI-Einstieg ----
+  /**
+   * Startet erzeugen.mjs mit einer vorgeladenen Fehlerinjektion (node --import): Sie ersetzt einzelne fs-Funktionen
+   * nur im CLI-Prozess (Kindprozesse erben --import nicht). TMPDIR ist ein eigener leerer Ordner, damit der
+   * Arbeitsordner nach dem Lauf geprüft werden kann. Kein Testhaken im Produktionscode.
+   */
+  let cliNr = 0;
+  function cli(z: string, injektion: string) {
+    const td = join(tmp, `cli-tmp-${++cliNr}`);
+    mkdirSync(td);
+    const vorlade = join(tmp, `cli-stoerung-${cliNr}.mjs`);
+    writeFileSync(vorlade, `
+      import { createRequire, syncBuiltinESMExports } from 'node:module';
+      import { basename, dirname, join } from 'node:path';
+      const cfs = createRequire(import.meta.url)('node:fs');
+      const TD = ${JSON.stringify(td)};
+      const pfadVon = new Map();
+      const oOpen = cfs.openSync;
+      cfs.openSync = function (p, ...r) { const fd = oOpen.call(this, p, ...r); pfadVon.set(fd, String(p)); return fd; };
+      const ist = (fd, endung) => (pfadVon.get(fd) ?? '').endsWith(endung);
+      const istArbeit = (p) => dirname(String(p)) === TD && basename(String(p)).startsWith('gma-assets-');
+      const eio = (name) => Object.assign(new Error('EIO: simulierter E/A-Fehler (' + name + ')'), { code: 'EIO' });
+      const stoere = (name, wenn) => { const o = cfs[name]; cfs[name] = function (...a) { if (wenn(...a)) throw eio(name); return o.apply(this, a); }; };
+      ${injektion}
+      syncBuiltinESMExports();`);
+    const r = spawnSync(NODE, ['--import', vorlade, join(SKRIPTE, 'erzeugen.mjs'), '--ziel', z], {
+      encoding: 'utf8', env: { ...process.env, TMPDIR: td }, maxBuffer: 1 << 26,
+    });
+    return { code: r.status, out: `${r.stdout}\n${r.stderr}`, td };
+  }
+  /** Nach dem Lock-Entfernen am Ende der Übernahme (Arbeitsordner ist erfasst, Bereinigung noch nicht begonnen). */
+  const NACH_UEBERNAHME = (aktion: string) => `
+    const oUnlink = cfs.unlinkSync; let getan = false;
+    cfs.unlinkSync = function (p) { const r = oUnlink.call(this, p); if (!getan && String(p).endsWith('.gma-uebernahme.lock')) { getan = true; const A = cfs.readdirSync(TD).map((n) => join(TD, n)).find(istArbeit); ${aktion} } return r; };`;
+
+  it('GR-53 CLI: regulärer Lauf meldet Erfolg erst nach vollständiger Bereinigung und hinterlässt keinen Arbeitsordner', () => {
+    const z = join(tmp, 'gr53-erfolg');
+    const r = cli(z, '');
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/Erzeugung abgeschlossen: \S+ \(\d+ Dateien, Asset-Prüfung vor der Übernahme bestanden\)/);
+    expect(readdirSync(r.td)).toEqual([]);
+    expect(dateiHashes(z, BEREICHE)).toEqual(dateiHashes(basis, BEREICHE));
+    expect([...bestand(z).keys()].filter((k) => k.includes('.gma-uebernahme'))).toEqual([]);
+  }, ZEIT);
+
+  it('GR-53 CLI (P1, Reviewfall): Austausch des Transaktionsordners beim Schließen des Journals – Ersatz samt fremd.txt bleibt, Exit 1', () => {
+    const z = join(tmp, 'gr53-tausch-tx');
+    const r = cli(z, `
+      const oClose = cfs.closeSync; let getan = false;
+      cfs.closeSync = function (fd) { const p = pfadVon.get(fd) ?? ''; const r = oClose.call(this, fd);
+        if (!getan && p.endsWith('protokoll.jsonl')) { getan = true; const tx = dirname(p); cfs.renameSync(tx, tx + '-weg'); cfs.mkdirSync(tx); cfs.writeFileSync(join(tx, 'fremd.txt'), 'fremd'); console.log('GETAUSCHT ' + tx); }
+        return r; };`);
+    expect(r.code).toBe(1);
+    const tx = (r.out.match(/GETAUSCHT (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(readFileSync(join(tx, 'fremd.txt'), 'utf8')).toBe('fremd');
+    expect(r.out).toContain(`Fehler: Übernahme ins Ziel ${z} abgeschlossen, Bereinigung unvollständig: Transaktionsordner ${tx} ausgetauscht oder nicht als eigener nachweisbar, nicht entfernt`);
+    expect(r.out).not.toContain('Erzeugung abgeschlossen:');
+    expect(dateiHashes(z, BEREICHE)).toEqual(dateiHashes(basis, BEREICHE));
+  }, ZEIT);
+
+  it('GR-53 CLI (P2, Reviewfall): Journalfehler, gescheiterte Rücksicherung und Bereinigungsfehler des Arbeitsordners – nichts wird verdrängt', () => {
+    const z = altesZiel('gr53-verdraengt');
+    const erste = [...bestand(basis).keys()].filter((k) => !k.endsWith('/')).sort()[0] as string;
+    const r = cli(z, `
+      let defekt = false;
+      stoere('writeSync', (fd, d) => { if (ist(fd, 'protokoll.jsonl') && String(d).includes('"schritt":"installiert"')) defekt = true; return defekt && ist(fd, 'protokoll.jsonl'); });
+      stoere('linkSync', (q) => String(q).includes('/alt/'));
+      stoere('rmdirSync', (p) => istArbeit(p));
+      stoere('rmSync', (p) => istArbeit(p));`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Fehler: Übernahme fehlgeschlagen (EIO: simulierter E/A-Fehler (writeSync)); Rücksicherung UNVOLLSTÄNDIG');
+    expect(r.out).toContain(`Rücksicherung ${erste}: EIO: simulierter E/A-Fehler (linkSync)`);
+    expect(r.out).toContain('Journalfehler: Protokoll nicht fortgeschrieben: EIO: simulierter E/A-Fehler (writeSync)');
+    const tx = (r.out.match(/Sicherung erhalten: (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(readFileSync(join(tx, 'alt', erste), 'utf8')).toBe(`alt:${erste}`);
+    expect(r.out).toMatch(/Zusätzlich: Arbeitsordner \S+gma-assets-\w+ nicht vollständig entfernt \(zur Sichtung erhalten\): \S+: EIO: simulierter E\/A-Fehler \(rmdirSync\)/);
+    expect(readdirSync(r.td)).toHaveLength(1); // leerer Arbeitsordner bleibt, gemeldet
+  }, ZEIT);
+
+  it('GR-53 CLI: ausgetauschter Arbeitsordner wird nicht angetastet, Erfolg der Übernahme getrennt gemeldet', () => {
+    const z = join(tmp, 'gr53-tausch-arbeit');
+    const r = cli(z, NACH_UEBERNAHME(`cfs.renameSync(A, A + '-weg'); cfs.mkdirSync(A); cfs.writeFileSync(join(A, 'fremd.txt'), 'fremd'); console.log('ARBEIT ' + A);`));
+    expect(r.code).toBe(1);
+    const a = (r.out.match(/ARBEIT (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(readFileSync(join(a, 'fremd.txt'), 'utf8')).toBe('fremd');
+    expect(r.out).toContain(`Fehler: Arbeitsordner ${a} nicht vollständig entfernt (zur Sichtung erhalten): ${a} ausgetauscht oder nicht als eigener nachweisbar, nicht angetastet`);
+    expect(r.out).toContain(`Erzeugung und Übernahme selbst sind abgeschlossen: ${z}`);
+    expect(dateiHashes(z, BEREICHE)).toEqual(dateiHashes(basis, BEREICHE));
+  }, ZEIT);
+
+  it('GR-53 CLI: fremde Dateien im Arbeitsordner bleiben samt Ordnern erhalten, Eigenes wird entfernt', () => {
+    const z = join(tmp, 'gr53-fremd-arbeit');
+    const r = cli(z, NACH_UEBERNAHME(`cfs.writeFileSync(join(A, 'fremd.txt'), 'fremd'); cfs.writeFileSync(join(A, 'art', 'src', 'fremd2.txt'), 'fremd2'); console.log('ARBEIT ' + A);`));
+    expect(r.code).toBe(1);
+    const a = (r.out.match(/ARBEIT (\S+)/) as RegExpMatchArray)[1] as string;
+    expect(readFileSync(join(a, 'fremd.txt'), 'utf8')).toBe('fremd');
+    expect(readFileSync(join(a, 'art', 'src', 'fremd2.txt'), 'utf8')).toBe('fremd2');
+    expect(r.out).toContain(`${join(a, 'art', 'src')}: enthält nicht erfasste Einträge, nicht entfernt`);
+    expect(existsSync(join(a, 'art', 'palette'))).toBe(false); // erfasster eigener Bestand entfernt
+    expect(readdirSync(join(a, 'art', 'src'))).toEqual(['fremd2.txt']);
+  }, ZEIT);
+
   // ---- N03: Schattenbeschnitt ----
   it('N03: Gegenprobe 1 – Referenzwerte der Schattenmasken (vollständig / sichtbar / abgeschnitten)', () => {
     const r = lauf('pruefen.mjs', ['--ziel', basis]);
