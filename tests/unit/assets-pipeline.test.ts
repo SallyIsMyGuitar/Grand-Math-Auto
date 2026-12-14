@@ -181,6 +181,9 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(readdirSync(d)).toHaveLength(1); // Regressionsordner bleibt erhalten und wird gemeldet
     expect(r.out).toContain(`Ausgaben erhalten (manuell entfernen, wenn nicht mehr benötigt): ${join(d, readdirSync(d)[0] as string)}`);
     expect(r.out).toContain('Regression bestanden');
+    expect(r.out).toContain('Lauf A gegenüber Lauf B: bytegleich (damit pixelgleich).');
+    expect(r.out).toContain('Lauf A gegenüber dem eingecheckten Bestand: bytegleich (damit pixelgleich).');
+    expect(r.out).not.toContain('Hinweis:');
     expect(r.code).toBe(0);
   }, ZEIT);
 
@@ -962,7 +965,9 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
 
   const BESTAND_FAELLE: Array<[string, (z: string) => void, string[], boolean]> = [
     ['fehlendes Quellasset', (z) => unlinkSync(join(z, ART.gehweg)), [`fehlt: ${ART.gehweg}`], false],
-    ['fehlende Palettendatei', (z) => unlinkSync(join(z, ART.paletteGpl)), [`fehlt: ${ART.paletteGpl}`, 'GPL-Palettendatei fehlt'], false],
+    // GR-56: Strukturfehler beenden die Ausgabevalidierung vor jeder Inhaltsprüfung; „GPL-Palettendatei fehlt“
+    // (Inhaltsprüfung) meldet weiterhin die Manifestprüfung
+    ['fehlende Palettendatei', (z) => unlinkSync(join(z, ART.paletteGpl)), [`fehlt: ${ART.paletteGpl}`, 'keine Inhaltsprüfung durchgeführt'], false],
     ['fehlende erwartete Datei mit Ersatzdatei (weiterhin 52 Dateien)', (z) => { unlinkSync(join(z, `${REF}/r09_assetbogen_4x.png`)); writeFileSync(join(z, `${REF}/r09_assetbogen_4x_kopie.png`), readFileSync(join(z, `${REF}/r09_assetbogen_1x.png`))); },
       [`fehlt: ${REF}/r09_assetbogen_4x.png`, `unerwartete Datei: ${REF}/r09_assetbogen_4x_kopie.png`], true],
     ['unerwartete Datei im Wurzelverzeichnis', (z) => writeFileSync(join(z, 'notiz.txt'), 'Notiz'), ['unerwartete Datei: notiz.txt'], true],
@@ -989,6 +994,249 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
       expect(lauf('pruefen.mjs', ['--ziel', z]).code).toBe(manifestBesteht ? 0 : 1);
     }, ZEIT);
   }
+
+  // =====================================================================================================
+  // GRAFIK-04.1.17 (GR-56): Struktur vor Inhalt, Berichtspfad, widerspruchsfreie Regressionsmeldungen
+  // =====================================================================================================
+  /**
+   * Startet node mit externem Zeitwächter in eigener Prozessgruppe. Nach Ablauf wird die ganze Gruppe (auch
+   * Enkelprozesse wie ein blockierter Validator) mit SIGKILL beendet; rest nennt danach noch lebende Prozesse.
+   */
+  function mitWaechter(args: string[], opt: { env?: Record<string, string>; cwd?: string; ms?: number } = {}) {
+    return new Promise<{ code: number | null; out: string; zeit: boolean; rest: string[] }>((ok) => {
+      const k = spawn(NODE, args, { env: { ...process.env, ...opt.env }, cwd: opt.cwd, detached: true });
+      const pg = k.pid as number;
+      let out = '', zeit = false;
+      k.stdout.on('data', (x) => { out += x; });
+      k.stderr.on('data', (x) => { out += x; });
+      const t = setTimeout(() => { zeit = true; try { process.kill(-pg, 'SIGKILL'); } catch { /* bereits beendet */ } }, opt.ms ?? 30_000);
+      k.on('close', (code) => {
+        clearTimeout(t);
+        setTimeout(() => {
+          const ps = spawnSync('ps', ['-A', '-o', 'pid=,pgid=,stat='], { encoding: 'utf8' }).stdout;
+          const rest = ps.split('\n').map((z) => z.trim().split(/\s+/)).filter(([, g, s]) => Number(g) === pg && !String(s).startsWith('Z')).map(([p]) => String(p));
+          if (rest.length) try { process.kill(-pg, 'SIGKILL'); } catch { /* bereits beendet */ }
+          ok({ code, out, zeit, rest });
+        }, 150);
+      });
+    });
+  }
+  /** Protokollierende Fixture: Datei- und ImageMagick-Zugriffe des Validatorprozesses (pruefen.mjs) als JSON-Zeilen. */
+  function protokoll(log: string) {
+    return vorlade(`
+      if (String(process.argv[1]).endsWith('pruefen.mjs')) {
+        const cp = createRequire(import.meta.url)('node:child_process');
+        const fd = cfs.openSync(${JSON.stringify(log)}, 'a'), ap = (o) => cfs.writeSync(fd, JSON.stringify(o) + '\\n');
+        for (const op of ['readFileSync', 'openSync', 'statSync', 'existsSync', 'readdirSync']) {
+          const o = cfs[op];
+          cfs[op] = function (p, ...r) { ap({ op, p: String(p) }); return o.call(this, p, ...r); };
+        }
+        const oe = cp.execFileSync;
+        cp.execFileSync = function (w, args, ...r) { ap({ op: 'exec', w: String(w), args: (args || []).map(String) }); return oe.call(this, w, args, ...r); };
+      }`);
+  }
+  type Zugriff = { op: string; p?: string; w?: string; args?: string[] };
+  const zugriffe = (log: string): Zugriff[] => existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+  const IM = (e: Zugriff) => e.op === 'exec' && (e.w === 'convert' || e.w === 'identify');
+  /** Inhalts- oder symlinkfolgende Zugriffe auf Pfade, die mit präfix beginnen (Ausgabe und ihre Nachbarn z-…). */
+  const inhaltsZugriffe = (ev: Zugriff[], praefix: string) => ev.filter((e) => ['readFileSync', 'openSync', 'statSync', 'existsSync'].includes(e.op) ? String(e.p).startsWith(praefix) : IM(e) && (e.args ?? []).some((a) => a.startsWith(praefix)));
+  /** Lesbarer, symlinkfreier Bestand eines Ordners (Typ je Eintrag, SHA-256 nur regulärer Dateien, Linkziele). */
+  function schnappschuss(d: string): Array<[string, string]> {
+    return eintraege(d).map((e) => {
+      const p = join(d, e), s = lstatSync(p);
+      return [e, s.isFile() ? createHash('sha256').update(readFileSync(p)).digest('hex') : s.isSymbolicLink() ? `-> ${readlinkSync(p)}` : s.isFIFO() ? 'fifo' : s.isDirectory() ? 'dir' : 'anderes'] as [string, string];
+    });
+  }
+  /** Eingriff wie in der Fehlerinjektion vor der Validierung (Variablen cfs, cp, z), hier als eigener Prozess. */
+  function eingriff(code: string, z: string) {
+    const r = spawnSync(NODE, ['--input-type=module', '-e', `import cfs from 'node:fs'; import cp from 'node:child_process'; const z = process.argv[1]; ${code}`, z], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(r.stderr);
+  }
+  const GPL = ART.paletteGpl;
+  /** [Name, Eingriff (cfs, cp, z), erwartete Diagnose, ungültiger Eintrag (relativ), Fremddaten außerhalb z (Präfix)] */
+  const STRUKTUR_FAELLE: Array<[string, string, string, string]> = [
+    ['FIFO statt GPL-Palette', `const p = z + '/${GPL}'; cfs.unlinkSync(p); cp.execFileSync('mkfifo', [p]);`, `keine reguläre Datei (FIFO): ${GPL}`, GPL],
+    ['Verzeichnis statt GPL-Palette', `const p = z + '/${GPL}'; cfs.unlinkSync(p); cfs.mkdirSync(p);`, `keine reguläre Datei (Ordner): ${GPL}`, GPL],
+    ['stabiler Symlink anstelle des Asset-Unterverzeichnisses boden', `cfs.renameSync(z + '/art/src/zahlenheim/boden', z + '-boden'); cfs.symlinkSync(z + '-boden', z + '/art/src/zahlenheim/boden');`,
+      'Symlink (nicht verfolgt): art/src/zahlenheim/boden', 'art/src/zahlenheim/boden'],
+    ['verwaister Symlink anstelle des Gehweg-PNGs', `cfs.unlinkSync(z + '/${ART.gehweg}'); cfs.symlinkSync(z + '-fehlt.png', z + '/${ART.gehweg}');`, `Symlink (nicht verfolgt): ${ART.gehweg}`, ART.gehweg],
+    ['Symlink anstelle der PNG-Palettendatei', `const p = z + '/${ART.palette}'; cfs.copyFileSync(p, z + '-palette.png'); cfs.unlinkSync(p); cfs.symlinkSync(z + '-palette.png', p);`, `Symlink (nicht verfolgt): ${ART.palette}`, ART.palette],
+    ['fehlender erwarteter Eintrag', `cfs.unlinkSync(z + '/${REF}/r09_assetbogen_4x.png');`, `fehlt: ${REF}/r09_assetbogen_4x.png`, `${REF}/r09_assetbogen_4x.png`],
+    ['unerwarteter Eintrag', `cfs.writeFileSync(z + '/notiz.txt', 'Notiz');`, 'unerwartete Datei: notiz.txt', 'notiz.txt'],
+  ];
+  function strukturBefund(r: { code: number | null; out: string; zeit: boolean; rest: string[] }, diagnose: string, ev: Zugriff[], z: string, falsch: string) {
+    expect(r.zeit, 'Zeitwächter ausgelöst: Validator blockiert').toBe(false);
+    expect(r.rest, 'Kindprozesse laufen weiter').toEqual([]);
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain(diagnose);
+    expect(r.out).toContain('Strukturprüfung nicht bestanden');
+    expect(r.out).toContain('keine Inhaltsprüfung durchgeführt (GR-56)');
+    expect(r.out).not.toContain('**Ergebnis:** bestanden');
+    expect(r.out).not.toContain('Erzeugung abgeschlossen');
+    expect(r.out).not.toContain('Technisch geprüft');
+    expect(r.out).not.toMatch(/EISDIR|ENOENT|ENOTDIR/);
+    // Nachweis: kein Inhaltszugriff unter der Ausgabe (einschließlich Symlinkziele z-…), kein ImageMagick-Aufruf
+    expect(ev.some((e) => e.op === 'readdirSync'), 'Fixture hat den Validator nicht erfasst').toBe(true);
+    expect(inhaltsZugriffe(ev, z)).toEqual([]);
+    expect(ev.filter(IM)).toEqual([]);
+    expect(ev.filter((e) => e.op === 'readdirSync' && (e.p === join(z, falsch) || String(e.p).startsWith(`${join(z, falsch)}/`)))).toEqual([]);
+  }
+
+  // ---- P2: Struktur vor Inhalt – direkter Validatoraufruf ----
+  for (const [name, code, diagnose, falsch] of STRUKTUR_FAELLE) {
+    it(`GR-56 P2: direkte Ausgabevalidierung – ${name}: Exit 1, Diagnose, kein Inhaltszugriff, Ausgabe und Fremddaten unverändert`, async () => {
+      const d = td(), z = join(d, 'aus'), log = join(tmp, `gr56-log-${++tdNr}.jsonl`);
+      cpSync(basis, z, { recursive: true });
+      eingriff(code, z);
+      const vorher = schnappschuss(d);
+      const r = await mitWaechter(['--import', protokoll(log), join(SKRIPTE, 'pruefen.mjs'), '--ziel', z, '--ausgabe'], { ms: 30_000 });
+      strukturBefund(r, diagnose, zugriffe(log), z, falsch);
+      if (falsch === 'art/src/zahlenheim/boden') expect(r.out).not.toContain('fehlt: art/src/zahlenheim/boden/');
+      expect(schnappschuss(d)).toEqual(vorher);
+    }, ZEIT);
+  }
+
+  // ---- P2: Struktur vor Inhalt – regulärer Produktionseinstieg (Eingriff unmittelbar vor der Validierung) ----
+  for (const [name, code, diagnose, falsch] of STRUKTUR_FAELLE) {
+    it(`GR-56 P2: Produktionseinstieg erzeugen.mjs – ${name}: Exit 1, Diagnose, kein Inhaltszugriff, NICHT freigegeben, Ausgabe erhalten`, async () => {
+      const d = td(), z = join(d, 'aus'), log = join(tmp, `gr56-log-${++tdNr}.jsonl`);
+      const r = await mitWaechter(['--import', vorValidierung(code), join(SKRIPTE, 'erzeugen.mjs'), '--ziel', z],
+        { env: { NODE_OPTIONS: `--import ${protokoll(log)}` }, ms: 60_000 });
+      strukturBefund(r, diagnose, zugriffe(log), z, falsch);
+      expect(r.out).toContain(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${z}`);
+      // Ausgabe erhalten: alle vorhandenen regulären Dateien bytegleich zum freigegebenen Bestand, ungültiger Eintrag bleibt
+      // (nur reguläre Dateien lesen, lstat: die FIFO darf auch der Test nicht öffnen)
+      for (const [f, h] of schnappschuss(z)) if (f !== falsch && repoVorher.has(f)) expect(h, f).toBe(repoVorher.get(f));
+      expect(dateienIn(z).filter((f) => f !== 'notiz.txt').every((f) => repoVorher.has(f))).toBe(true);
+      if (!diagnose.startsWith('fehlt')) expect(lstatSync(join(z, falsch))).toBeTruthy();
+    }, ZEIT);
+  }
+
+  it('GR-56 P2: regulärer vollständiger Bestand – Struktur bestanden, danach Inhaltsprüfung mit ImageMagick und Palettenlesung, Exit 0', async () => {
+    const log = join(tmp, `gr56-log-${++tdNr}.jsonl`);
+    const r = await mitWaechter(['--import', protokoll(log), join(SKRIPTE, 'pruefen.mjs'), '--ziel', basis, '--ausgabe']);
+    expect(r.zeit).toBe(false);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain('**Ausgabebestand (52 erwartete Dateien):** vollständig, keine unerwarteten Einträge, keine Symlinks');
+    const ev = zugriffe(log);
+    // Gegenkontrolle der Fixture: im Erfolgsfall werden Inhalte tatsächlich gelesen
+    expect(ev.filter(IM).length).toBeGreaterThan(22);
+    expect(ev.some((e) => e.op === 'readFileSync' && e.p === join(basis, GPL))).toBe(true);
+    expect(ev.filter((e) => e.op === 'openSync' && String(e.p).endsWith('.png') && String(e.p).startsWith(basis))).toHaveLength(51);
+    expect(ev.filter((e) => e.op === 'statSync')).toEqual([]); // nur lstat, kein Symlinks folgendes stat
+  }, ZEIT);
+
+  it('GR-56 P2: Manifestprüfung (ohne --ausgabe) – FIFO, Ordner und Symlinks werden ohne blockierenden Inhaltszugriff gemeldet', async () => {
+    for (const [name, code, diagnose, falsch] of STRUKTUR_FAELLE.slice(0, 5)) {
+      const d = td(), z = join(d, 'aus'), log = join(tmp, `gr56-log-${++tdNr}.jsonl`);
+      cpSync(basis, z, { recursive: true });
+      eingriff(code, z);
+      const vorher = schnappschuss(d);
+      const r = await mitWaechter(['--import', protokoll(log), join(SKRIPTE, 'pruefen.mjs'), '--ziel', z], { ms: 30_000 });
+      expect(r.zeit, name).toBe(false);
+      expect(r.rest, name).toEqual([]);
+      expect(r.code, name).toBe(1);
+      expect(r.out, name).toContain(diagnose);
+      expect(r.out, name).toContain('Geprüfter Ordner');
+      const ev = zugriffe(log), ungueltig = join(z, falsch);
+      // kein Inhalts- oder Folgezugriff auf den ungültigen Eintrag, darunter oder auf Symlinkziele außerhalb (z-…)
+      expect(inhaltsZugriffe(ev, ungueltig), name).toEqual([]);
+      expect(inhaltsZugriffe(ev, `${z}-`), name).toEqual([]);
+      expect(ev.filter((e) => e.op === 'readdirSync' && String(e.p).startsWith(ungueltig)), name).toEqual([]);
+      expect(schnappschuss(d), name).toEqual(vorher);
+    }
+  }, ZEIT);
+
+  // ---- P3: Berichtspfad ----
+  it('GR-56 P3: Bericht innerhalb der geprüften Ausgabe (direkt, Unterordner, relativ, über Symlink-Elternpfad) vorab abgelehnt; Bestand bleibt 52', () => {
+    const d = td(), z = join(d, 'aus');
+    cpSync(basis, z, { recursive: true });
+    symlinkSync(join(z, 'art'), join(d, 'link'));
+    const vorher = schnappschuss(d);
+    const faelle: Array<[string, string]> = [[join(z, 'bericht.txt'), d], [join(z, 'art', 'bericht.txt'), d], [join('docs', 'bericht.txt'), z], [join('aus', 'bericht.txt'), d],
+      [join(d, 'link', 'bericht.txt'), d], [z, d]];
+    for (const [ziel, cwd] of faelle) {
+      const r = spawnSync(NODE, [join(SKRIPTE, 'pruefen.mjs'), '--ziel', z, '--ausgabe', '--bericht', ziel], { encoding: 'utf8', cwd });
+      expect(r.status, ziel).toBe(1);
+      expect(r.stderr, ziel).toContain('Bericht abgelehnt:');
+      expect(r.stderr, ziel).toContain(`liegt im geprüften Ausgabeordner ${z}`);
+      expect(r.stdout, ziel).not.toContain('**Ergebnis:**');
+    }
+    expect(schnappschuss(d)).toEqual(vorher);
+    const v = lauf('pruefen.mjs', ['--ziel', z, '--ausgabe']);
+    expect(v.code, v.out).toBe(0);
+    expect(dateienIn(z)).toHaveLength(52);
+  }, ZEIT);
+
+  it('GR-56 P3: Bericht außerhalb der Ausgabe wird neu angelegt; vorhandener Bericht außerhalb bleibt unverändert', () => {
+    const d = td(), z = join(d, 'aus'), neu = join(d, 'bericht.txt'), alt = join(d, 'alt.txt');
+    cpSync(basis, z, { recursive: true });
+    writeFileSync(alt, 'alter Bericht');
+    const r = lauf('pruefen.mjs', ['--ziel', z, '--ausgabe', '--bericht', neu]);
+    expect(r.code, r.out).toBe(0);
+    expect(readFileSync(neu, 'utf8')).toContain('**Ausgabebestand (52 erwartete Dateien):** vollständig');
+    const r2 = lauf('pruefen.mjs', ['--ziel', z, '--ausgabe', '--bericht', alt]);
+    expect(r2.code).toBe(1);
+    expect(r2.out).toContain(`Datei existiert bereits, nicht überschrieben: ${alt}`);
+    expect(readFileSync(alt, 'utf8')).toBe('alter Bericht');
+    expect(dateienIn(z)).toHaveLength(52);
+    expect(lauf('pruefen.mjs', ['--ziel', z, '--ausgabe']).code).toBe(0);
+  }, ZEIT);
+
+  // ---- P3: Regressionsmeldungen (Repositorykopie mit eingechecktem Bestand) ----
+  /** Repositorykopie mit art/ und Referenzordner, damit regression.mjs gegen einen veränderbaren Bestand vergleicht. */
+  function regKopie(eingriffe: (k: string) => void) {
+    const k = repoKopie();
+    for (const b of ['art', REF]) cpSync(join(ROOT, b), join(k, b), { recursive: true });
+    eingriffe(k);
+    return k;
+  }
+  /** Gleiche Pixel, andere Bytes: Neukodierung mit anderer Kompressionsstufe. */
+  function neuKodieren(p: string) {
+    const t = `${p}.neu.png`;
+    convert([p, '-define', 'png:compression-level=1', `PNG32:${t}`]);
+    expect(readFileSync(t).equals(readFileSync(p))).toBe(false);
+    unlinkSync(p);
+    cpSync(t, p);
+    unlinkSync(t);
+  }
+  const regression = (k: string, args: string[] = []) => erzeugeIn(k, args, { skript: 'regression.mjs', env: { TMPDIR: td() } });
+
+  it('GR-56 P3: Regression – Byteabweichung bei gleichen Pixeln: strikt Exit 1 ohne Erfolgsmeldung, --nur-pixel Exit 0 mit ausdrücklichem Hinweis', () => {
+    const k = regKopie((x) => neuKodieren(join(x, ART.gehweg)));
+    const s = regression(k);
+    expect(s.code, s.out).toBe(1);
+    expect(s.out).toContain('Lauf A gegenüber Lauf B: bytegleich (damit pixelgleich).');
+    expect(s.out).toContain('Lauf A gegenüber dem eingecheckten Bestand: 1 Datei mit Byteabweichung bei gleichen Pixeln.');
+    expect(s.out).toContain(`FEHLER: ${ART.gehweg}: Bytes Lauf A ≠ Repository (Pixel gleich)`);
+    expect(s.out).toContain('Regression NICHT bestanden.');
+    expect(s.out).not.toMatch(/Regression bestanden|identisch mit dem freigegebenen Bestand|byte- und pixelgleich/);
+    const p = regression(k, ['--nur-pixel']);
+    expect(p.code, p.out).toBe(0);
+    expect(p.out).toContain(`Hinweis: ${ART.gehweg}: Bytes Lauf A ≠ Repository (Pixel gleich)`);
+    expect(p.out).toContain('Regression im Modus --nur-pixel bestanden, NICHT bytegleich');
+    expect(p.out).toContain('aber 1 Datei mit Byteabweichung');
+    expect(p.out).not.toMatch(/Regression bestanden:|identisch mit dem freigegebenen Bestand|Bestand: bytegleich/);
+  }, ZEIT);
+
+  it('GR-56 P3: Regression – Pixelabweichung, fehlende und zusätzliche Datei: Exit 1 (auch --nur-pixel), Meldungen nach Art getrennt', () => {
+    const k = regKopie((x) => {
+      pixel(join(x, ART.gehweg), [[0, 0, farbe(join(x, ART.gehweg), 0, 0) === 'N0' ? 'N8' : 'N0']]);
+      unlinkSync(join(x, ART.asphalt3));
+      writeFileSync(join(x, 'art/src/zusatz.png'), readFileSync(join(x, ART.asphalt1)));
+    });
+    for (const args of [[], ['--nur-pixel']]) {
+      const r = regression(k, args);
+      expect(r.code, r.out).toBe(1);
+      expect(r.out).toContain('Lauf A gegenüber Lauf B: bytegleich (damit pixelgleich).');
+      expect(r.out).toContain('Lauf A gegenüber dem eingecheckten Bestand: 2 Dateien nur auf einer Seite (fehlend bzw. zusätzlich), 1 Datei mit Pixelabweichung.');
+      expect(r.out).toContain(`FEHLER: ${ART.gehweg}: Pixel Lauf A ≠ Repository`);
+      expect(r.out).toContain(`FEHLER: ${ART.asphalt3}: nur in Lauf A`);
+      expect(r.out).toContain('FEHLER: art/src/zusatz.png: nur in Repository');
+      expect(r.out).toContain('Regression NICHT bestanden.');
+      expect(r.out).not.toMatch(/Regression bestanden|Regression im Modus --nur-pixel bestanden/);
+    }
+  }, ZEIT);
 
   // ---- P3: Werkzeugdiagnosen ----
   it('GR-55 P3: regression.mjs und vorher-nachher.mjs ohne ImageMagick – Exit 2 vor dem Anlegen eines Ordners', () => {

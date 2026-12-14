@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.17 Struktur vor Inhalt in der Ausgabevalidierung (GR-56, 14.12.2026, 0.9.0-prototype unverändert)
+- `pruefen.mjs --ausgabe`: zwei Phasen. Zuerst vollständige Strukturprüfung nur mit `lstat` und Begehung echter Ordner (fehlende, unerwartete Einträge, Symlinks, FIFOs, Sockets, Gerätedateien, Ordner statt Datei mit Pfad und Typ); bei einem Strukturfehler Exit 1 ohne Inhaltsprüfung. Inhaltsprüfung (PNG-Signaturen, Assets, Paletten) erst danach. Eine FIFO blockiert die Validierung nicht mehr.
+- Manifestprüfung: liest Dateien nur, wenn kein Symlink im Pfad liegt und die Datei regulär ist; Bestandsabgleich `art/src/` folgt keinen Symlinks.
+- `--bericht` innerhalb des geprüften Ausgabeordners wird mit `--ausgabe` vorab abgelehnt.
+- `regression.mjs`: getrennte Statuszeilen für Lauf A/B und Lauf A/Bestand; der Abschlusssatz behauptet keine Bytegleichheit mehr, wo Bytes abweichen (`--nur-pixel`).
+- 20 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+
 ## Unveröffentlicht – GRAFIK-04.1.16 Präzisierung des Ausgabeordnerverfahrens (GR-55, 14.12.2026, 0.9.0-prototype unverändert)
 - `vorher-nachher.mjs`: keine leere Reservierung mehr; ImageMagick liest von stdin und gibt über stdout aus, Dateien nur über `neueDatei()`. `im()` lehnt ImageMagick-Dateiziele und `-write` ab.
 - Ausgabegrenzen: Repositoryprüfung nach Pfadbestandteilen, auch für das Standardziel (`TMPDIR`) und Symlinks; `neueDatei()` legt Unterordner einzeln an und lehnt Symlinks und Nicht-Ordner im Ausgabepfad ab.
