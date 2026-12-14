@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.13 Fehlerbehandlung der Zielübernahme (14.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs`: jede angelegte Sperre wird kontrolliert abgeschlossen und nur als nachgewiesen eigene entfernt; Rücksicherung, Journaleintrag und Bereinigungsschritte einzeln abgesichert.
+- Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.
+- 8 neue E/A-Fehlerproben (27 Übernahmetests). Keine Pixeländerung.
+
 ## Unveröffentlicht – GRAFIK-04.1.12 Transaktionale Zielübernahme (13.12.2026, 0.9.0-prototype unverändert)
 - `scripts/assets/lib/uebernahme.mjs` neu als Transaktion: Vorprüfung mit Symlink-Ablehnung, Sperrdatei, Staging im Ziel, Sicherung per `rename`, Installation und Wiederherstellung nur exklusiv, Quarantäne mit Eigentumsnachweis (Inode der verlinkten Staging-Datei plus SHA-256), Transaktionsprotokoll.
 - Rücksicherung überschreibt und löscht keine fremden Dateien oder Verzeichnisse; unvollständige Rücksicherung erhält Transaktionsordner mit Sicherung und Protokoll.

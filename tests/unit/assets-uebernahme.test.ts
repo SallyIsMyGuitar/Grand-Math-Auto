@@ -55,11 +55,26 @@ function ziel() {
 }
 
 /** Ruft uebernehmen() in einem eigenen Prozess auf; stoerung ist JS-Quelltext mit Zugriff auf z und fs. */
-function uebernahme(z: string, stoerung = '{}', dateien = DATEIEN, q = quelle) {
+function uebernahme(z: string, stoerung = '{}', dateien = DATEIEN, q = quelle, io = '') {
   const code = `
     import { uebernehmen } from ${JSON.stringify(LIB)};
     import * as fs from 'node:fs';
     import { join } from 'node:path';
+    import { createRequire, syncBuiltinESMExports } from 'node:module';
+    // E/A-Fehlersimulation (GRAFIK-04.1.13): ersetzt Funktionen des fs-Moduls; die benannten ESM-Importe der
+    // Bibliothek folgen über syncBuiltinESMExports. Kein Eingriff in den Produktionscode nötig.
+    const cfs = createRequire(process.cwd() + '/')('node:fs');
+    const pfadVon = new Map();
+    const oOpen = cfs.openSync;
+    cfs.openSync = function (p, ...r) { const fd = oOpen.call(this, p, ...r); pfadVon.set(fd, String(p)); return fd; };
+    syncBuiltinESMExports();
+    const ist = (fd, endung) => (pfadVon.get(fd) ?? '').endsWith(endung);
+    const stoere = (name, wenn) => {
+      const o = cfs[name];
+      cfs[name] = function (...a) { if (wenn(...a)) throw Object.assign(new Error('EIO: simulierter E/A-Fehler (' + name + ')'), { code: 'EIO' }); return o.apply(this, a); };
+      syncBuiltinESMExports();
+    };
+    ${io}
     const { writeFileSync, renameSync, mkdirSync, rmdirSync, rmSync, symlinkSync, unlinkSync } = fs;
     const [q, z] = [process.argv[1], process.argv[2]];
     const dateien = JSON.parse(process.argv[3]);
@@ -372,4 +387,119 @@ describe('Systematische Fehler- und Konkurrenzsimulation', () => {
     }
     expect(erreicht).toBeGreaterThanOrEqual(12);
   }, ZEIT);
+});
+
+/**
+ * Drittes unabhängiges Review (GRAFIK-04.1.13): E/A-Fehler bei Sperre, Journal und Bereinigung. Geprüft werden
+ * jeweils Zielbestand, Sicherungserhalt, Sperrzustand, Fehlerstatus und Diagnose.
+ */
+describe('E/A-Fehler bei Sperre, Journal und Bereinigung (drittes Review)', () => {
+  const SP = '.gma-uebernahme.lock';
+  const rest = (z: string) => ohneTransaktion(bestand(z));
+  const ohneSperre = (m: Map<string, string>) => { m.delete(SP); return m; };
+
+  it('E/A-Fehler beim Schreiben der bereits angelegten Sperrdatei: Sperre entfernt, Ziel unverändert, Diagnose', () => {
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, '{}', DATEIEN, quelle, `stoere('writeSync', (fd) => ist(fd, '${SP}'));`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Sperre ${join(z, SP)} konnte nicht initialisiert werden (EIO: simulierter E/A-Fehler (writeSync))`);
+    expect(r.out).toContain('Ziel ' + z + ' unverändert; Sperre entfernt');
+    expect(bestand(z)).toEqual(vorher);
+    expect(rest(z)).toEqual([]);
+  });
+
+  it('Fehler bei der Sperrinitialisierung (fstat): nicht als eigene nachweisbare Sperre bleibt und wird gemeldet', () => {
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, '{}', DATEIEN, quelle, `stoere('fstatSync', (fd) => ist(fd, '${SP}'));`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('konnte nicht initialisiert werden (EIO: simulierter E/A-Fehler (fstatSync))');
+    expect(r.out).toContain(`Sperre ${join(z, SP)} nicht als eigene nachweisbar, nicht entfernt`);
+    expect(existsSync(join(z, SP))).toBe(true);
+    expect(ohneSperre(bestand(z))).toEqual(vorher);
+    expect(rest(z)).toEqual([SP]); // kein Transaktionsordner
+  });
+
+  it('Fehler vor dem Staging (Transaktionsordner): Ziel unverändert gemeldet, keine Sperre, keine unvollständige Meldung', () => {
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, '{}', DATEIEN, quelle, `stoere('mkdtempSync', () => true);`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Übernahme fehlgeschlagen vor dem Staging (EIO: simulierter E/A-Fehler (mkdtempSync)); Ziel ' + z + ' unverändert.');
+    expect(r.out).not.toContain('UNVOLLSTÄNDIG');
+    expect(bestand(z)).toEqual(vorher);
+  });
+
+  // Journal defekt ab dem Eintrag „installiert“ der ersten Datei: alle weiteren Journalschreibvorgänge scheitern
+  const JOURNAL_DEFEKT = `let defekt = false; stoere('writeSync', (fd, d) => { if (ist(fd, 'protokoll.jsonl') && String(d).includes('"schritt":"installiert"')) defekt = true; return defekt && ist(fd, 'protokoll.jsonl'); });`;
+
+  it('Journalfehler nach erfolgreicher Installation und Rücksicherungsfehler: Diagnose vollständig, Sicherung erhalten, Sperre frei', () => {
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, `{ punkt: (n, i) => { if (n === 'rueck-vor-entfernen' && i.f === 'a/eins.txt') throw new Error('Rücksicherung gestört'); } }`, DATEIEN, quelle, JOURNAL_DEFEKT);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Übernahme fehlgeschlagen (EIO: simulierter E/A-Fehler (writeSync)); Rücksicherung UNVOLLSTÄNDIG');
+    expect(r.out).toContain('Rücksicherung a/eins.txt: Rücksicherung gestört');
+    expect(r.out).toContain('Journalfehler: Protokoll nicht fortgeschrieben: EIO: simulierter E/A-Fehler (writeSync)');
+    const tx = sicherung(r.out);
+    expect(tx.startsWith(join(z, '.gma-uebernahme-'))).toBe(true);
+    expect(leser(join(tx, 'alt', 'a/eins.txt'))).toBe('alt:a/eins.txt'); // Original gesichert
+    expect(leser(join(z, 'a/eins.txt'))).toBe('neu:a/eins.txt'); // nicht zurückgenommen, gemeldet
+    expect(existsSync(join(z, SP))).toBe(false);
+    const nachher = bestand(z);
+    for (const k of ohneTransaktion(nachher)) nachher.delete(k);
+    nachher.delete('a/eins.txt');
+    const soll = new Map(vorher); soll.delete('a/eins.txt');
+    expect(nachher).toEqual(soll);
+  });
+
+  it('derselbe Journalfehler bei erfolgreicher Rücksicherung: exakter Ausgangsbestand, keine Rückstände', () => {
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, '{}', DATEIEN, quelle, JOURNAL_DEFEKT);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Übernahme fehlgeschlagen (EIO: simulierter E/A-Fehler (writeSync)); Zielbestand ' + z + ' wiederhergestellt (1 Dateien zurückgeschrieben, 0 neue entfernt).');
+    expect(bestand(z)).toEqual(vorher);
+  });
+
+  it('Fehler beim Synchronisieren des Journals: Rücksicherung, exakter Ausgangsbestand', () => {
+    const z = ziel();
+    const vorher = bestand(z);
+    const r = uebernahme(z, '{}', DATEIEN, quelle, `let n = 0; stoere('fsyncSync', (fd) => ist(fd, 'protokoll.jsonl') && ++n >= 4);`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('(EIO: simulierter E/A-Fehler (fsyncSync)); Zielbestand ' + z + ' wiederhergestellt');
+    expect(bestand(z)).toEqual(vorher);
+  });
+
+  it('Fehler beim Schließen des Journals überspringt keine Bereinigung (Erfolg und Rücksicherung)', () => {
+    const io = `stoere('closeSync', (fd) => ist(fd, 'protokoll.jsonl'));`;
+    const z = ziel();
+    const r = uebernahme(z, '{}', DATEIEN, quelle, io);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Übernahme ins Ziel ${z} abgeschlossen, Bereinigung unvollständig: Protokoll nicht geschlossen: EIO: simulierter E/A-Fehler (closeSync)`);
+    for (const f of DATEIEN) expect(leser(join(z, f))).toBe(`neu:${f}`);
+    expect(rest(z)).toEqual([]); // Transaktionsordner und Sperre entfernt
+    const z2 = ziel();
+    const vorher = bestand(z2);
+    const r2 = uebernahme(z2, '{ nachDateien: 4 }', DATEIEN, quelle, io);
+    expect(r2.code).toBe(1);
+    expect(r2.out).toContain('wiederhergestellt (3 Dateien zurückgeschrieben, 1 neue entfernt); Bereinigungsfehler: Protokoll nicht geschlossen: EIO');
+    expect(bestand(z2)).toEqual(vorher);
+  });
+
+  it('Fehler bei der Sperrbereinigung: gemeldet, Sperre bleibt nur bei gescheitertem Entfernen; übrige Bereinigung erfolgt', () => {
+    const z = ziel();
+    const r = uebernahme(z, '{}', DATEIEN, quelle, `stoere('unlinkSync', (p) => String(p).endsWith('${SP}'));`);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Bereinigung unvollständig: Sperre ${join(z, SP)} nicht entfernt: EIO: simulierter E/A-Fehler (unlinkSync)`);
+    expect(rest(z)).toEqual([SP]); // Transaktionsordner entfernt, Sperre gemeldet erhalten
+    for (const f of DATEIEN) expect(leser(join(z, f))).toBe(`neu:${f}`);
+    const z2 = ziel();
+    const vorher = bestand(z2);
+    const r2 = uebernahme(z2, '{ nachDateien: 4 }', DATEIEN, quelle, `stoere('closeSync', (fd) => ist(fd, '${SP}'));`);
+    expect(r2.code).toBe(1);
+    expect(r2.out).toContain('wiederhergestellt (3 Dateien zurückgeschrieben, 1 neue entfernt); Bereinigungsfehler: Sperrdeskriptor nicht geschlossen: EIO: simulierter E/A-Fehler (closeSync)');
+    expect(bestand(z2)).toEqual(vorher); // Sperre trotzdem entfernt, eigene Ordner entfernt
+  });
 });

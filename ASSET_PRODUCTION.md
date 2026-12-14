@@ -811,3 +811,21 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 **Grenzen (keine weitergehende Garantie):** Node.js bietet weder Dateisperren noch `renameat2`/`openat`; zwischen Prüfung und Systemaufruf bleibt ein Zeitfenster im Mikrosekundenbereich. Die Architektur legt es so, dass kein Dateiinhalt verloren geht (Dateien werden nur exklusiv angelegt oder in private Ordner verschoben, nie überschrieben oder ungeprüft gelöscht). Im Restfenster vor `rmdir` könnte allenfalls ein in genau diesem Augenblick eingesetzter, ebenfalls leerer fremder Ordner entfernt werden. Nicht erkennbar sind Schreiber mit offen gehaltenem Deskriptor und ein während der Übernahme durch einen Symlink ersetzter Pfadbestandteil. Die Sperre koordiniert nur dieses Skript; nach einem Absturz bleiben Sperre und Transaktionsordner zur Sichtung liegen. Die Zieldatei-Semantik bleibt: Eine zum Zeitpunkt der Vorprüfung vorhandene Datei wird bei Erfolg ersetzt.
 
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (19, siehe `TESTING.md`) und die Übernahmetests mit echten Assets in `assets-pipeline.test.ts` (60).
+
+### 12.10 GRAFIK-04.1.13 – Fehlerbehandlung der Zielübernahme (GR-52)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); gezielte unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. Kein Umbau der Architektur aus 12.9; N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`.
+
+**Fehlerursachen (drittes Review, P2):**
+- **Sperrinitialisierung:** Die Sperrdatei wurde per `openSync('wx')` vor dem geschützten Hauptblock angelegt; ein Fehler bei `fstatSync` oder beim Schreiben der Kennung ließ eine verwaiste Sperre zurück.
+- **Fehlerpfad:** Der Protokolleintrag `rueck-unvollstaendig` lag ungeschützt vor der Bereinigung und der Diagnose. Bei defektem Journal brach der Fehlerpfad mit dem rohen E/A-Fehler ab: Sperre und Transaktionsordner blieben liegen, Rücksicherungsfehler und Sicherungspfad wurden nicht gemeldet. Ein Fehler vor dem Staging (z. B. bei `mkdtemp`) wurde fälschlich als „Rücksicherung UNVOLLSTÄNDIG (0 Fehler)“ gemeldet.
+- **Bereinigung:** Ein Fehler beim Schließen des Journaldeskriptors übersprang alle folgenden Schritte (Transaktionsordner, Sperre); ein Fehler beim Schließen des Sperrdeskriptors verdeckte den eigentlichen Rücksicherungsstatus.
+
+**Lösung:**
+1. Jede erfolgreich angelegte Sperre wird kontrolliert abgeschlossen (`sperreFreigeben()`), auch wenn ihre Initialisierung scheitert. Entfernt wird sie nur, wenn ihre Identität (Gerät, Inode über den offenen Deskriptor) als eigene nachgewiesen ist; eine nicht nachweisbare oder ausgetauschte Sperre bleibt liegen und wird mit Pfad gemeldet.
+2. Die Rücksicherung, der Protokolleintrag `rueck-unvollstaendig` und jeder Bereinigungsschritt (Journal schließen, Transaktionsordner, Sperre entfernen, Sperrdeskriptor schließen, eigene Arbeitsordner) sind einzeln abgesichert; Fehler werden gesammelt, nachfolgende sichere Schritte laufen weiter.
+3. Die Meldung nennt immer den ursprünglichen Fehler, die Rücksicherungsfehler, zusätzliche Journalfehler und Bereinigungsfehler. Bei unvollständiger Rücksicherung bleiben Sicherung und Transaktionsordner erhalten, und der tatsächliche Pfad wird ausgegeben – auch bei defektem Journal. „wiederhergestellt“ wird nur gemeldet, wenn die Rücksicherung ohne Problem abgeschlossen ist; ein Journal- oder Bereinigungsfehler erscheint dann zusätzlich als Hinweis.
+4. Fehler vor dem Staging werden als „Übernahme fehlgeschlagen vor dem Staging … Ziel unverändert“ gemeldet.
+
+**Grenzen:** Wie 12.9. Eine Sperre, deren Identität nicht festgestellt werden konnte (Fehler bei `fstat`), bleibt liegen und muss nach Sichtung von Hand entfernt werden; das ist beabsichtigt, weil eine nicht nachweisbar eigene Datei nicht gelöscht wird. Ist das Journal defekt, endet es am letzten erfolgreich geschriebenen Eintrag; maßgeblich ist dann die ausgegebene Meldung.
+
+**Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (27, davon 8 neue E/A-Fehlerproben; siehe `TESTING.md`).

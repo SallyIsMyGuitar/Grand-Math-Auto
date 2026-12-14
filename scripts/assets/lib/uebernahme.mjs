@@ -34,6 +34,12 @@
  *      entfernt ausschließlich leere Ordner. Ausgetauschte oder nicht leere Ordner bleiben und werden gemeldet.
  *    Vollständig → Transaktionsordner entfernt, Meldung „wiederhergestellt“. Unvollständig → Transaktionsordner
  *    mit Sicherung und Protokoll bleibt erhalten; Fehlerstatus (Ausnahme, im CLI Exit-Code 1) nennt seinen Pfad.
+ * 5. Fehlerbehandlung (GRAFIK-04.1.13): Scheitert die Initialisierung einer bereits angelegten Sperre (fstat,
+ *    Schreiben der Kennung), wird sie kontrolliert abgeschlossen: entfernt, wenn sie über den offenen Deskriptor
+ *    als eigene nachgewiesen ist, sonst belassen und gemeldet. Journalfehler im Fehlerpfad verhindern weder die
+ *    Bereinigung noch die Diagnose; die Meldung nennt ursprünglichen Fehler, Rücksicherungsfehler, Journalfehler
+ *    und den tatsächlichen Sicherungspfad. Die Bereinigung sichert jeden Schritt einzeln ab (Protokoll schließen,
+ *    Transaktionsordner, Sperre, Sperrdeskriptor, eigene Ordner), ein Fehler überspringt keinen Folgeschritt.
  *
  * Grenzen (das Dateisystem gewährleistet nicht mehr; ausdrücklich keine weitergehende Garantie):
  * - Node.js bietet weder Dateisperren noch renameat2/openat. Zwischen einer Prüfung und dem folgenden
@@ -147,8 +153,17 @@ export function uebernehmen(quelle, ziel, dateien, stoerung = {}) {
     }
     throw e;
   }
-  const sperrId = ident(fstatSync(sperrFd, { bigint: true }));
-  writeSync(sperrFd, `${process.pid}-${randomBytes(6).toString('hex')}\n`);
+  // Die Sperre existiert ab hier: Jeder Fehler der Initialisierung führt zu einem kontrollierten Abschluss
+  // (GRAFIK-04.1.13). Entfernt wird sie nur, wenn sie über den offenen Deskriptor als eigene nachgewiesen ist.
+  let sperrId = null;
+  try {
+    sperrId = ident(fstatSync(sperrFd, { bigint: true }));
+    writeSync(sperrFd, `${process.pid}-${randomBytes(6).toString('hex')}\n`);
+  } catch (e) {
+    const h = sperreFreigeben();
+    aufgebenOrdner();
+    throw new Error(`Sperre ${sperre} konnte nicht initialisiert werden (${e.message}); keine Übernahme, Ziel ${ziel} unverändert${h.length ? `; ${h.join('; ')}` : `; Sperre entfernt`}.`);
+  }
 
   const neu = new Map(); // f -> { id, hash } der Staging-Datei
   try {
@@ -202,11 +217,23 @@ export function uebernehmen(quelle, ziel, dateien, stoerung = {}) {
     punkt('vor-abschluss', { tx });
     protokoll({ schritt: 'abgeschlossen' });
   } catch (e) {
-    const { probleme, zurueck, entfernt } = ruecksichern();
-    if (probleme.length || !tx) {
-      protokoll({ schritt: 'rueck-unvollstaendig', probleme });
+    let ergebnis;
+    try { ergebnis = ruecksichern(); } catch (r) {
+      // Unerwarteter Fehler der Rücksicherung selbst: nichts ist nachgewiesen, Sicherung bleibt
+      ergebnis = { probleme: [`Rücksicherung abgebrochen: ${r.message}`], zurueck: 0, entfernt: 0 };
+    }
+    const { probleme, zurueck, entfernt } = ergebnis;
+    if (!tx && !probleme.length) {
+      // Abbruch vor dem Staging: keine Zieldatei wurde angefasst
+      const h = schliessen(true);
+      throw new Error(`Übernahme fehlgeschlagen vor dem Staging (${e.message}); Ziel ${ziel} unverändert${h.length ? `; Bereinigungsfehler: ${h.join('; ')}` : ''}.`);
+    }
+    if (probleme.length) {
+      // Journalfehler dürfen weder Bereinigung noch Diagnose verhindern (GRAFIK-04.1.13)
+      const journal = [];
+      try { protokoll({ schritt: 'rueck-unvollstaendig', probleme }); } catch (j) { journal.push(`Protokoll nicht fortgeschrieben: ${j.message}`); }
       const h = schliessen(false);
-      throw new Error(`Übernahme fehlgeschlagen (${e.message}); Rücksicherung UNVOLLSTÄNDIG (${probleme.length} Fehler: ${probleme.join('; ')})${h.length ? `; Bereinigungsfehler: ${h.join('; ')}` : ''}. Sicherung erhalten: ${tx ?? '(kein Transaktionsordner)'}`);
+      throw new Error(`Übernahme fehlgeschlagen (${e.message}); Rücksicherung UNVOLLSTÄNDIG (${probleme.length} Fehler: ${probleme.join('; ')})${journal.length ? `; Journalfehler: ${journal.join('; ')}` : ''}${h.length ? `; Bereinigungsfehler: ${h.join('; ')}` : ''}. Sicherung erhalten: ${tx ?? '(kein Transaktionsordner)'}`);
     }
     const h = schliessen(true);
     throw new Error(`Übernahme fehlgeschlagen (${e.message}); Zielbestand ${ziel} wiederhergestellt (${zurueck} Dateien zurückgeschrieben, ${entfernt} neue entfernt)${h.length ? `; Bereinigungsfehler: ${h.join('; ')}` : ''}.`);
@@ -282,6 +309,25 @@ export function uebernehmen(quelle, ziel, dateien, stoerung = {}) {
     return { probleme, zurueck, entfernt };
   }
 
+  /**
+   * Sperre nur entfernen, wenn sie über den noch offenen Deskriptor als eigene nachgewiesen ist (der Inode kann
+   * nicht neu vergeben werden, solange er offen ist), danach den Deskriptor schließen. Liefert Hinweise.
+   */
+  function sperreFreigeben() {
+    const hinweise = [];
+    if (sperrFd === null) return hinweise;
+    try {
+      const s = lst(sperre);
+      if (s && sperrId !== null && ident(s) === sperrId) unlinkSync(sperre);
+      else if (s && sperrId === null) hinweise.push(`Sperre ${sperre} nicht als eigene nachweisbar, nicht entfernt (nach Sichtung von Hand entfernen)`);
+      else if (s) hinweise.push(`Sperre ${sperre} ist nicht mehr die eigene, nicht entfernt`);
+    } catch (r) { hinweise.push(`Sperre ${sperre} nicht entfernt: ${r.message}`); }
+    const fd = sperrFd;
+    sperrFd = null;
+    try { closeSync(fd); } catch (r) { hinweise.push(`Sperrdeskriptor nicht geschlossen: ${r.message}`); }
+    return hinweise;
+  }
+
   function aufgebenOrdner() {
     // Abbruch vor der Sperre: nur selbst angelegte, leere, unveränderte Ordner entfernen
     for (const o of [...ordner].reverse()) {
@@ -292,20 +338,20 @@ export function uebernehmen(quelle, ziel, dateien, stoerung = {}) {
 
   /** Schließt die Transaktion. vollstaendig: Transaktionsordner, Sperre und leere eigene Ordner entfernen. */
   function schliessen(vollstaendig) {
+    // Jeder Schritt ist für sich abgesichert: ein Fehler überspringt keinen nachfolgenden sicheren Schritt
+    // (GRAFIK-04.1.13). Entfernt wird nur, was nachweislich eigen ist.
     const hinweise = [];
-    if (protoFd !== null) { closeSync(protoFd); protoFd = null; }
+    if (protoFd !== null) {
+      const fd = protoFd;
+      protoFd = null; // auch bei Fehlern nie erneut beschreiben
+      try { closeSync(fd); } catch (r) { hinweise.push(`Protokoll nicht geschlossen: ${r.message}`); }
+    }
     if (vollstaendig && tx) {
       try { punkt('aufraeumen', { tx }); rmSync(tx, { recursive: true, force: false }); } catch (r) {
         hinweise.push(`Transaktionsordner ${tx} nicht entfernt: ${r.message}`);
       }
     }
-    // Sperre nur entfernen, wenn sie noch die eigene ist
-    try {
-      const s = lst(sperre);
-      if (s && ident(s) === sperrId) unlinkSync(sperre);
-      else if (s) hinweise.push(`Sperre ${sperre} ist nicht mehr die eigene, nicht entfernt`);
-    } catch (r) { hinweise.push(`Sperre ${sperre}: ${r.message}`); }
-    closeSync(sperrFd);
+    hinweise.push(...sperreFreigeben());
     if (vollstaendig || !tx) {
       for (const o of [...ordner].reverse()) {
         if (!o.entfernen) continue;
