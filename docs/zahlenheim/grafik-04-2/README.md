@@ -4,9 +4,9 @@
 
 ## Erzeugung und Prüfung
 ```bash
-node scripts/assets/serie/erzeugen.mjs     # temporär erzeugen → prüfen → sicher übernehmen
-node scripts/assets/serie/regression.mjs   # zwei Läufe aus leeren Zielordnern, bytegleich mit dem Bestand
-node scripts/assets/pruefen.mjs --manifest serie --bericht docs/zahlenheim/grafik-04-2/pruefbericht.md
+node scripts/assets/serie/erzeugen.mjs [--ziel <neuer ordner>]   # neuer Ausgabeordner → Ausgabevalidierung; keine Übernahme
+node scripts/assets/serie/regression.mjs   # zwei Läufe in neuen Ausgabeordnern, bytegleich mit dem Bestand
+node scripts/assets/pruefen.mjs --manifest serie --bericht <neue datei>   # Bericht nur als neue Datei, Übernahme von Hand
 ```
 Die Serie nutzt dieselbe Prüfung wie GRAFIK-04.1 (Palette, Maße, Alpha, Nähte, Kachelgruppen, Randlinien, Dachnachbarschaften mit je Komposition freigegebenen Ausnahmen, Schattengeometrie, Kontur, Anker mit eingefrorenem Begrenzungsrahmen, Bestandsabgleich). Ergebnis: [pruefbericht.md](pruefbericht.md) – 182 von 182 bestanden.
 

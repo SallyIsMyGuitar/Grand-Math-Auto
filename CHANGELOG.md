@@ -1,5 +1,44 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-05.3 Auslieferungsdateien nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- #38 (GRAFIK-04.2.3) per Merge nachgezogen. `art/atlas/` wird nur noch über `neueDatei()` im neuen Ausgabeordner erzeugt (keine `writeFileSync`/`copyFileSync` mehr); Sollbestand der Serie 224 Dateien einschließlich `art/atlas/`. Auslieferungsdateien bytegleich, kein Anwendungscode geändert.
+
+## Unveröffentlicht – GRAFIK-04.2.3 Serienproduktion nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert)
+- PR #38 auf den Stand GR-56 von #37 nachgezogen (Merge, keine History-Rewrites).
+- `serie/erzeugen.mjs`: Erzeugung nur in einen neuen Ausgabeordner, vollständige Ausgabevalidierung, keine Übernahme ins Repository, keine Löschung; `serie/produktion.mjs` als Modul ohne Direktaufruf, GIFs ohne temporäre Dateien.
+- Neu `scripts/assets/serie/sollbestand.mjs` (210 Dateien); `pruefen.mjs --manifest serie --ausgabe` mit Struktur- vor Inhaltsprüfung und GIF-Signaturen.
+- `serie/regression.mjs`: keine Löschung, getrennte Statuszeilen, ehrlicher Abschlusssatz bei `--nur-pixel`.
+- Wartungsbefehle `serie/kartenmodell.mjs --schreiben <neue datei>` und `serie/rahmen-einfrieren.mjs --ausgabe <neue datei>` schreiben nur neue Dateien außerhalb des Repositorys; Testhaken `GMA_KARTENMODELL_SCHREIBEN` entfernt. Übernahme von Hand.
+- Neue Gegenproben in `tests/unit/assets-serie.test.ts`. Seriengrafiken bytegleich, kein Spielcode.
+
+## Unveröffentlicht – GRAFIK-04.1.17 Struktur vor Inhalt in der Ausgabevalidierung (GR-56, 14.12.2026, 0.9.0-prototype unverändert)
+- `pruefen.mjs --ausgabe`: zwei Phasen. Zuerst vollständige Strukturprüfung nur mit `lstat` und Begehung echter Ordner (fehlende, unerwartete Einträge, Symlinks, FIFOs, Sockets, Gerätedateien, Ordner statt Datei mit Pfad und Typ); bei einem Strukturfehler Exit 1 ohne Inhaltsprüfung. Inhaltsprüfung (PNG-Signaturen, Assets, Paletten) erst danach. Eine FIFO blockiert die Validierung nicht mehr.
+- Manifestprüfung: liest Dateien nur, wenn kein Symlink im Pfad liegt und die Datei regulär ist; Bestandsabgleich `art/src/` folgt keinen Symlinks.
+- `--bericht` innerhalb des geprüften Ausgabeordners wird mit `--ausgabe` vorab abgelehnt.
+- `regression.mjs`: getrennte Statuszeilen für Lauf A/B und Lauf A/Bestand; der Abschlusssatz behauptet keine Bytegleichheit mehr, wo Bytes abweichen (`--nur-pixel`).
+- 20 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+
+## Unveröffentlicht – GRAFIK-04.1.16 Präzisierung des Ausgabeordnerverfahrens (GR-55, 14.12.2026, 0.9.0-prototype unverändert)
+- `vorher-nachher.mjs`: keine leere Reservierung mehr; ImageMagick liest von stdin und gibt über stdout aus, Dateien nur über `neueDatei()`. `im()` lehnt ImageMagick-Dateiziele und `-write` ab.
+- Ausgabegrenzen: Repositoryprüfung nach Pfadbestandteilen, auch für das Standardziel (`TMPDIR`) und Symlinks; `neueDatei()` legt Unterordner einzeln an und lehnt Symlinks und Nicht-Ordner im Ausgabepfad ab.
+- Vollständiger Sollbestand (52 Dateien, `scripts/assets/sollbestand.mjs`) und vollständige Ausgabevalidierung `pruefen.mjs --ausgabe` (verbindlich in `erzeugen.mjs` und `regression.mjs`); GPL-Palette exakt geprüft.
+- Werkzeugprüfung vor dem Anlegen von Ordnern; Reproduzierbarkeitsprüfung als verbindlicher Schritt dokumentiert. 20 neue Gegenproben. Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.15 Ausgabeordnerverfahren (GR-54, 14.12.2026, 0.9.0-prototype unverändert)
+- Asset-Erzeugung nur noch in einen neu angelegten Ausgabeordner (`--ziel` oder neuer Ordner im temporären Verzeichnis); vorhandene Pfade und Pfade im Repository werden abgelehnt, Dateien nur neu angelegt, nie überschrieben.
+- Keine automatische Übernahme ins Repository, keine Sicherung, Rücksicherung, Sperre oder Bereinigung; Ausgaben bleiben erhalten und werden gemeldet. Übernahme freigegebener Dateien manuell (`ASSET_PRODUCTION.md` 12.12).
+- Entfernt: `scripts/assets/lib/uebernahme.mjs`, `scripts/assets/lib/arbeitsordner.mjs`, `tests/unit/assets-uebernahme.test.ts`; neu: `scripts/assets/lib/ausgabe.mjs`. 17 neue Gegenproben. Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.14 Fehler- und Bereinigungsstrategie (14.12.2026, 0.9.0-prototype unverändert)
+- Datenerhalt vor automatischer Bereinigung: keine rekursive Löschung mehr im Produktionspfad; entfernt wird nur Selbstangelegtes, das über einen offenen Deskriptor nachgewiesen ist, Ordner einzeln per `rmdir`.
+- `scripts/assets/lib/uebernahme.mjs`: zentrale Erfassung aller Ressourcen, ein Fehlerblock und eine Abschlussstelle, getrennte Datei-, Verzeichnis- und Bereinigungsprobleme, Status erst nach allen Schritten; `vollSchreiben()` für vollständige Schreibvorgänge.
+- Neu `scripts/assets/lib/arbeitsordner.mjs` für `erzeugen.mjs`, `regression.mjs` und `vorher-nachher.mjs`; Primär- und Bereinigungsfehler werden getrennt ausgegeben.
+- 16 neue Gegenproben (11 Übernahme, 5 CLI). Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.13 Fehlerbehandlung der Zielübernahme (14.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs`: jede angelegte Sperre wird kontrolliert abgeschlossen und nur als nachgewiesen eigene entfernt; Rücksicherung, Journaleintrag und Bereinigungsschritte einzeln abgesichert.
+- Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.
+- 8 neue E/A-Fehlerproben (27 Übernahmetests). Keine Pixeländerung.
 ## Unveröffentlicht – GRAFIK-05.2 Rasterphase, Laufanimation, Poller (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
 - E2-Nachweis über die gemeinsame Rasterphase beider Achsen im gesamten Zeichenpuffer, ohne Toleranz (`src/testing/raster.ts`); E2E-Matrix DPR 1/2 × vier Viewports × drei Kartenpositionen in Chromium WebGL, Canvas und WebKit.
 - Ursache der WebKit-Verschiebung behoben: Auf der Pixel-Art-Karte übersetzt die Standard-Pipeline ihren Vertex-Shader mit `highp` statt `mediump` (`src/scenes/pixelArt/shaderPraezision.ts`).

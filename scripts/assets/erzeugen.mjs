@@ -1,40 +1,40 @@
 #!/usr/bin/env node
 /**
- * Verbindlicher Einstieg für die Asset-Erzeugung (GRAFIK-04.1.4, sichere Übernahme GRAFIK-04.1.6 / GRAFIK-N02).
- * Aufruf (aus jedem Verzeichnis): node scripts/assets/erzeugen.mjs [--ziel <ordner>]   (Standard: Repository)
+ * Verbindlicher Einstieg der Asset-Erzeugung (GR-54, Variante B: Erzeugung, Validierung und Übernahme getrennt).
+ * Aufruf (aus jedem Verzeichnis): node scripts/assets/erzeugen.mjs [--ziel <neuer ordner>]
  *
- * Ablauf:
- * 1. Vorprüfung: ImageMagick (convert, identify) vorhanden, Eingaben lesbar (KI-Quelle von R-08).
- * 2. Alle Erzeugungsskripte schreiben den vollständigen Bestand in einen leeren, isolierten Arbeitsordner.
- * 3. Vollständige Asset-Prüfung (pruefen.mjs) im Arbeitsordner; bei Fehlern keine Übernahme.
- * 4. Vorprüfung des Ziels ohne Änderung (Konflikte, Symlinks im Zielpfad werden abgelehnt).
- * 5. Transaktionale Übernahme (lib/uebernahme.mjs, ASSET_PRODUCTION.md 12.9): Sperre, Staging im Ziel, vorhandene
- *    Dateien per rename in die Sicherung, Installation nur exklusiv per link, jeder Schritt sofort protokolliert.
- * 6. Bei einem Fehler Rücksicherung ohne Überschreiben oder Löschen fremder Daten; vollständig → „wiederhergestellt“,
- *    sonst bleiben Sicherung und Protokoll erhalten und der Pfad wird gemeldet (Exit-Code 1).
- * 7. Der Arbeitsordner wird in jedem Fall entfernt.
- * Die Übernahme (Schritte 4–6) liegt in lib/uebernahme.mjs und ist dort isoliert testbar; dieser Einstieg kennt
- * keine Testhaken (GRAFIK-04.1.9).
+ * 1. Vorprüfung: ImageMagick (convert, identify) und Eingaben (KI-Quelle von R-08) lesbar; noch nichts angelegt.
+ * 2. Neuer Ausgabeordner (lib/ausgabe.mjs): ohne --ziel ein neuer eindeutiger Ordner im temporären Verzeichnis,
+ *    mit --ziel ein neu anzulegender Ordner außerhalb des Repositorys; vorhandene Pfade werden abgelehnt.
+ * 3. Erzeugung aller Assets in diesen Ordner, nur als neue Dateien (nie überschreibend).
+ * 4. Vollständige Ausgabevalidierung (pruefen.mjs --ausgabe, GR-55): Asset-Prüfung und gesamter Ordner gegen den
+ *    Sollbestand (52 Dateien; fehlende, unerwartete Einträge und Symlinks werden benannt).
+ * Ergebnis: Exit 0 erst nach bestandener Prüfung („technisch geprüft“, keine gestalterische Freigabe), sonst
+ * Exit 1 mit Ursache und dem Vermerk „NICHT freigegeben“. Der Ausgabeordner bleibt in jedem Fall erhalten
+ * (Sichtung bzw. Diagnose); es gibt keine automatische Übernahme ins Repository und keine automatische Löschung.
+ * Übernahme freigegebener Dateien: manuell nach der Anleitung zur Asset-Produktion (Abschnitt 12.12).
  * Reproduktionsnachweis: node scripts/assets/regression.mjs.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { im, Img } from './lib/image.mjs';
-import { ROOT, quellWurzel, fehlerAbfangen } from './lib/pfade.mjs';
-import { uebernehmen } from './lib/uebernahme.mjs';
+import { quellWurzel, fehlerAbfangen } from './lib/pfade.mjs';
+import { SOLLBESTAND } from './sollbestand.mjs';
+import { neuerAusgabeordner } from './lib/ausgabe.mjs';
+import * as basis from './grafik-04-1.mjs';
+import * as r08 from './grafik-04-1-r08.mjs';
 
 fehlerAbfangen();
 const HIER = dirname(fileURLToPath(import.meta.url));
-export const SKRIPTE = ['grafik-04-1.mjs', 'grafik-04-1-r08.mjs'];
+export const SCHRITTE = [['grafik-04-1.mjs', basis.erzeugen], ['grafik-04-1-r08.mjs', r08.erzeugen]];
 export const EINGABEN = ['docs/zahlenheim/grafik-04/quellen/r08_herr-winkel_chatgpt_2026-12-13.png'];
 
 const i = process.argv.indexOf('--ziel');
-const ZIEL = i > 0 ? resolve(process.cwd(), process.argv[i + 1]) : ROOT;
+const ANGABE = i > 0 ? (process.argv[i + 1] ?? '') : undefined;
 
-// 1. Vorprüfung
+// 1. Vorprüfung (vor dem Anlegen des Ausgabeordners)
 im('convert', ['-version'], { stdio: 'ignore' });
 im('identify', ['-version'], { stdio: 'ignore' });
 for (const e of EINGABEN) {
@@ -43,33 +43,26 @@ for (const e of EINGABEN) {
   Img.read(p);
 }
 
-const dateien = (basis) => {
-  const lauf = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? lauf(join(d, n)) : [relative(basis, join(d, n))]));
-  return lauf(basis).sort();
+// 2. Neuer Ausgabeordner; ein Fehler hier hat nichts angelegt
+const AUS = neuerAusgabeordner(ANGABE);
+console.log(`Ausgabeordner: ${AUS}`);
+const nichtFreigegeben = (grund) => {
+  console.error(`Fehler: ${grund}`);
+  console.error(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${AUS}`);
+  process.exit(1);
 };
 
-const arbeit = mkdtempSync(join(tmpdir(), 'gma-assets-'));
-try {
-  // 2. Erzeugung im isolierten Arbeitsordner
-  for (const s of SKRIPTE) {
-    try {
-      execFileSync(process.execPath, [join(HIER, s)], { stdio: 'inherit', env: { ...process.env, GMA_ASSET_ZIEL: arbeit } });
-    } catch {
-      throw new Error(`Erzeugung abgebrochen in ${s}; Ziel ${ZIEL} unverändert.`);
-    }
-  }
-  // 3. Vollständige Asset-Prüfung vor der Übernahme
-  try {
-    execFileSync(process.execPath, [join(HIER, 'pruefen.mjs'), '--ziel', arbeit], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
-  } catch (e) {
-    const befunde = String(e.stdout || '').split('\n').filter((z) => z.includes('**Fehler:**')).map((z) => z.split('|').filter((x) => x.trim()).filter((x, k) => k === 0 || x.includes('Fehler')).join(':')).join('\n  ');
-    throw new Error(`Asset-Prüfung im Arbeitsordner fehlgeschlagen; keine Übernahme, Ziel ${ZIEL} unverändert.\n  ${befunde || String(e.stderr || e.message).trim()}`);
-  }
-  const neu = dateien(arbeit);
-  // 4.–6. Konfliktprüfung, Übernahme mit Rücksicherung (lib/uebernahme.mjs)
-  uebernehmen(arbeit, ZIEL, neu);
-  console.log(`Erzeugung abgeschlossen: ${ZIEL} (${neu.length} Dateien, Asset-Prüfung vor der Übernahme bestanden)`);
-} finally {
-  // 7. Aufräumen
-  rmSync(arbeit, { recursive: true, force: true });
+// 3. Erzeugung
+for (const [name, schritt] of SCHRITTE) {
+  try { schritt(AUS); } catch (e) { nichtFreigegeben(`Erzeugung abgebrochen in ${name}: ${e.message}`); }
 }
+
+// 4. Vollständige Ausgabevalidierung im Ausgabeordner (verbindlich, GR-55)
+try {
+  execFileSync(process.execPath, [join(HIER, 'pruefen.mjs'), '--ziel', AUS, '--ausgabe'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+} catch (e) {
+  const befunde = String(e.stdout || '').split('\n').filter((z) => z.includes('**Fehler:**')).map((z) => z.split('|').filter((x) => x.trim()).filter((x, k) => k === 0 || x.includes('Fehler')).join(':')).join('\n  ');
+  nichtFreigegeben(`Ausgabevalidierung im Ausgabeordner fehlgeschlagen.\n  ${befunde || String(e.stderr || e.message).trim()}`);
+}
+console.log(`Erzeugung abgeschlossen: ${AUS} (${SOLLBESTAND.length} von ${SOLLBESTAND.length} erwarteten Dateien, vollständige Ausgabevalidierung und Asset-Prüfung bestanden).`);
+console.log('Technisch geprüft, nicht gestalterisch freigegeben und nicht ins Repository übernommen. Ordner bleibt zur Sichtung erhalten.');

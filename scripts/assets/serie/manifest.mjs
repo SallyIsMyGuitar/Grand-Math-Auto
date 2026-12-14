@@ -6,7 +6,7 @@
  *
  * Felder wie im Manifest von GRAFIK-04.1 (scripts/assets/manifest.mjs). Zusätzlich:
  * - rahmen der Sprites mit Anker stammen aus serie/rahmen.json (eingefroren mit
- *   node scripts/assets/serie/rahmen-einfrieren.mjs nach Sichtprüfung; jede spätere Lageänderung fällt auf).
+ *   node scripts/assets/serie/rahmen-einfrieren.mjs --ausgabe <neue datei> nach Sichtprüfung, Übernahme von Hand; jede spätere Lageänderung fällt auf).
  * - Dach-Kachelsätze: Kantenausnahmen werden aus dem eingefrorenen Katalog von R-01 abgeleitet (Transposition bzw.
  *   injektiver Rampentausch); die Freigabe je Komposition ist ausdrücklich gelistet (keine Vererbung, GRAFIK-04.1.9).
  */
