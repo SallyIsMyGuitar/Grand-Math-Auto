@@ -5,10 +5,11 @@
  * Poller) für die Region der Weltschicht. Die Asset-Skripte (Node.js ohne TypeScript) lesen ausschließlich diesen Auszug;
  * serie/erzeugen.mjs prüft ihn vor jeder Erzeugung verbindlich (kartenmodell.mjs, GRAFIK-04.2.2), dieser Test zusätzlich
  * mit einer unabhängigen TypeScript-Ableitung. Bei einer gewollten Kartenänderung:
- * `node scripts/assets/serie/kartenmodell.mjs --schreiben` (oder `GMA_KARTENMODELL_SCHREIBEN=1`), Assets neu erzeugen.
+ * `node scripts/assets/serie/kartenmodell.mjs --schreiben <neue datei>` (nur neue Datei, GR-57), Übernahme von Hand, Assets neu
+ * erzeugen. Dieser Test liest ausschließlich (kein Schreibhaken mehr).
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAP_REGISTRY } from '../../src/world/maps';
 import type { RenderItem } from '../../src/world/renderModel';
@@ -38,7 +39,6 @@ function auszug() {
 describe('GRAFIK-04.2.1 Kartenmodell der Asset-Komposition', () => {
   it('kartenmodell.json ist deckungsgleich mit dem kompilierten RenderModel', () => {
     const soll = auszug();
-    if (process.env.GMA_KARTENMODELL_SCHREIBEN === '1') writeFileSync(DATEI, `${JSON.stringify(soll, null, 2)}\n`);
     expect(JSON.parse(readFileSync(DATEI, 'utf8'))).toEqual(soll);
   });
 

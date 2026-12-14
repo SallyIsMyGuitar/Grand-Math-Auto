@@ -8,7 +8,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
@@ -58,9 +58,12 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     expect(hatImageMagick).toBe(true);
   });
 
-  it('Regression: zwei Läufe aus leeren Zielordnern bytegleich mit dem eingecheckten Bestand', { timeout: ZEIT }, () => {
+  it('Regression: zwei Läufe in neuen Ausgabeordnern bytegleich mit dem eingecheckten Bestand', { timeout: ZEIT }, () => {
     const r = lauf(join('serie', 'regression.mjs'));
-    expect(r.out).toContain('bestanden');
+    expect(r.out).toContain('Regression bestanden: zwei Läufe in neuen Ausgabeordnern bytegleich');
+    expect(r.out).toContain('Lauf A gegenüber Lauf B: bytegleich (damit pixelgleich).');
+    expect(r.out).toContain('Lauf A gegenüber dem eingecheckten Serienbestand: bytegleich (damit pixelgleich).');
+    expect(r.out).toContain('Ausgabevalidierung bestanden');
     expect(r.code).toBe(0);
   });
 
@@ -120,7 +123,8 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     const code = `
       import { merkmale, vergleiche } from ${JSON.stringify(join(SKRIPTE, 'serie', 'vergleich.mjs'))};
       const [a, b, pr] = process.argv.slice(1);
-      console.log(JSON.stringify(vergleiche(new Map([['x.gif', merkmale(a)]]), new Map([['x.gif', merkmale(b)]]), 'A', 'B', pr === '1')));`;
+      const { fehler, hinweise } = vergleiche(new Map([['x.gif', merkmale(a)]]), new Map([['x.gif', merkmale(b)]]), 'A', 'B', pr === '1');
+      console.log(JSON.stringify({ fehler, hinweise }));`;
     const r = spawnSync(NODE, ['--input-type=module', '-e', code, a, b, pixelReicht ? '1' : '0'], { encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
     return JSON.parse(r.stdout.trim()) as { fehler: string[]; hinweise: string[] };
@@ -187,8 +191,140 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     expect(r.code).toBe(1);
     expect(r.out).toContain('Kartenmodell veraltet:');
     expect(r.out).toContain('zaeune: Datei');
-    expect(r.out).toContain(`Keine Erzeugung, Ziel ${z} unverändert.`);
+    expect(r.out).toContain('Keine Erzeugung, nichts angelegt.');
     expect(existsSync(z)).toBe(false);
+  });
+
+  // ---- GR-54: Ausgabeordnerverfahren der Serienproduktion ----
+  it('GR-54: Serienerzeugung lehnt einen vorhandenen Zielordner ab und legt nichts an', { timeout: ZEIT }, () => {
+    const d = mkdtempSync(join(tmpdir(), 'gma-serie-vorhanden-'));
+    temp.push(d);
+    writeFileSync(join(d, 'notiz.txt'), 'Nutzerdaten');
+    const r = lauf(join('serie', 'erzeugen.mjs'), ['--ziel', d]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Pfad existiert bereits');
+    expect(readdirSync(d)).toEqual(['notiz.txt']);
+  });
+
+  it('GR-54: Serienerzeugung lehnt ein Ziel im Repository ab', { timeout: ZEIT }, () => {
+    const z = join(ROOT, 'art', 'gma-serie-gr54-probe');
+    const r = lauf(join('serie', 'erzeugen.mjs'), ['--ziel', z]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('liegt im Repository');
+    expect(existsSync(z)).toBe(false);
+  });
+
+  it('GR-54: direkter Aufruf des Erzeugungsmoduls produktion.mjs schreibt nichts', () => {
+    const d = mkdtempSync(join(tmpdir(), 'gma-serie-direkt-'));
+    temp.push(d);
+    const r = spawnSync(NODE, [join(SKRIPTE, 'serie', 'produktion.mjs')], { encoding: 'utf8', cwd: d, env: { ...process.env, GMA_ASSET_ZIEL: d, TMPDIR: d } });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Erzeugungsmodule nicht direkt aufrufen');
+    expect(readdirSync(d)).toEqual([]);
+  });
+
+  it('GR-57: Wartungsbefehle lehnen Ziele im Repository und fehlende Angaben ab, ohne zu schreiben', { timeout: ZEIT }, () => {
+    for (const [skript, opt] of [['rahmen-einfrieren.mjs', '--ausgabe'], ['kartenmodell.mjs', '--schreiben']] as const) {
+      const z = join(ROOT, 'scripts', 'assets', 'serie', `gr57-probe-${opt.slice(2)}.json`);
+      const r = lauf(join('serie', skript), [opt, z]);
+      expect(r.code, r.out).toBe(1);
+      expect(r.out).toContain('liegt im Repository');
+      expect(existsSync(z)).toBe(false);
+      const leer = lauf(join('serie', skript), [opt]);
+      expect(leer.code).toBe(1);
+      expect(leer.out).toContain(`${opt} <neue datei> erwartet`);
+    }
+    // Die eingecheckten Quelldaten selbst sind als Ziel ausgeschlossen (Repository), nicht nur weil sie existieren
+    const r = lauf(join('serie', 'rahmen-einfrieren.mjs'), ['--ausgabe', join(SKRIPTE, 'serie', 'rahmen.json')]);
+    expect(r.out).toContain('liegt im Repository');
+  });
+
+  it('GR-54: Wartungsbefehle schreiben nur neue Dateien, vorhandene bleiben unverändert', { timeout: ZEIT }, () => {
+    const d = mkdtempSync(join(tmpdir(), 'gma-serie-wartung-'));
+    temp.push(d);
+    const rahmen = join(d, 'rahmen.json'), karte = join(d, 'kartenmodell.json');
+    const r1 = lauf(join('serie', 'rahmen-einfrieren.mjs'), ['--ausgabe', rahmen]);
+    expect(r1.code, r1.out).toBe(0);
+    expect(readFileSync(rahmen, 'utf8')).toBe(readFileSync(join(SKRIPTE, 'serie', 'rahmen.json'), 'utf8'));
+    const r2 = lauf(join('serie', 'kartenmodell.mjs'), ['--schreiben', karte]);
+    expect(r2.code, r2.out).toBe(0);
+    expect(readFileSync(karte, 'utf8')).toBe(readFileSync(join(SKRIPTE, 'serie', 'kartenmodell.json'), 'utf8'));
+    for (const [skript, args, datei] of [['rahmen-einfrieren.mjs', ['--ausgabe', rahmen], rahmen], ['kartenmodell.mjs', ['--schreiben', karte], karte]] as const) {
+      writeFileSync(datei, 'bleibt');
+      const r = lauf(join('serie', skript), [...args]);
+      expect(r.code).toBe(1);
+      expect(r.out).toContain('Datei existiert bereits, nicht überschrieben');
+      expect(readFileSync(datei, 'utf8')).toBe('bleibt');
+    }
+    expect(lauf(join('serie', 'rahmen-einfrieren.mjs')).code).toBe(1);
+  });
+
+  // ---- GR-57: vollständige Ausgabevalidierung der Serie (Sollbestand, Struktur vor Inhalt wie GR-55/GR-56) ----
+  const DOK = 'docs/zahlenheim/grafik-04-2';
+  /** Ausgabe wie aus serie/erzeugen.mjs: Kopie von art/serie und den erzeugten Dokumentationsdateien (ohne .md). */
+  function ausgabe() {
+    const z = mkdtempSync(join(tmpdir(), 'gma-serie-ausgabe-'));
+    temp.push(z);
+    cpSync(join(ROOT, 'art', 'serie'), join(z, 'art', 'serie'), { recursive: true });
+    cpSync(join(ROOT, DOK), join(z, DOK), { recursive: true, filter: (q) => !q.endsWith('.md') });
+    return z;
+  }
+  const validiere = (z: string) => {
+    const r = spawnSync(NODE, [join(SKRIPTE, 'pruefen.mjs'), '--manifest', 'serie', '--ziel', z, '--ausgabe'], { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60_000 });
+    return { code: r.status, out: `${r.stdout}\n${r.stderr}`, signal: r.signal };
+  };
+
+  it('GR-57: Ausgabevalidierung der Serie – vollständige Ausgabe besteht (Kontrolle, 210 Dateien)', { timeout: ZEIT }, () => {
+    const r = validiere(ausgabe());
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain('**Ausgabebestand (210 erwartete Dateien):** vollständig, keine unerwarteten Einträge, keine Symlinks');
+    expect(r.out).toMatch(/bestanden · 182 Assets/);
+  });
+
+  const STRUKTUR = [
+    { name: 'fehlende Animationsvorschau', tun: (z: string) => rmSync(join(z, DOK, 'animation', 'brunnen.gif')), text: `fehlt: ${DOK}/animation/brunnen.gif` },
+    { name: 'unerwartete Datei (Notiz in der Ausgabe)', tun: (z: string) => writeFileSync(join(z, DOK, 'notiz.txt'), 'x'), text: `unerwartete Datei: ${DOK}/notiz.txt` },
+    {
+      name: 'Symlink statt Assetordner', text: 'Symlink (nicht verfolgt): art/serie/shared/ui',
+      tun: (z: string) => { rmSync(join(z, 'art', 'serie', 'shared', 'ui'), { recursive: true }); symlinkSync(join(ROOT, 'art', 'serie', 'shared', 'ui'), join(z, 'art', 'serie', 'shared', 'ui')); },
+    },
+    {
+      name: 'FIFO statt Animationsvorschau', text: `keine reguläre Datei (FIFO): ${DOK}/animation/brunnen.gif`,
+      tun: (z: string) => { const f = join(z, DOK, 'animation', 'brunnen.gif'); rmSync(f); expect(spawnSync('mkfifo', [f]).status).toBe(0); },
+    },
+  ];
+  for (const f of STRUKTUR) {
+    it(`GR-57: Strukturfehler ${f.name} – Exit 1 mit Pfad und Typ, keine Inhaltsprüfung, kein Blockieren`, { timeout: ZEIT }, () => {
+      const z = ausgabe();
+      f.tun(z);
+      const r = validiere(z);
+      expect(r.signal).toBeNull();
+      expect(r.code).toBe(1);
+      expect(r.out).toContain(f.text);
+      expect(r.out).toContain('Strukturprüfung nicht bestanden');
+      expect(r.out).toContain('keine Inhaltsprüfung durchgeführt');
+      expect(r.out).not.toContain('| shared_');
+    });
+  }
+
+  it('GR-57: Ausgabevalidierung erkennt eine GIF-Ausgabe ohne GIF-Signatur', { timeout: ZEIT }, () => {
+    const z = ausgabe();
+    const f = join(z, DOK, 'animation', 'brunnen.gif');
+    rmSync(f);
+    writeFileSync(f, readFileSync(join(z, DOK, 'kontaktbogen_ui_1x.png')));
+    const r = validiere(z);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`keine GIF-Datei: ${DOK}/animation/brunnen.gif`);
+  });
+
+  it('GR-57: Sollbestand der Serie entspricht exakt den eingecheckten erzeugten Dateien', () => {
+    const code = `import { SOLLBESTAND } from ${JSON.stringify(join(SKRIPTE, 'serie', 'sollbestand.mjs'))}; console.log(JSON.stringify(SOLLBESTAND));`;
+    const r = spawnSync(NODE, ['--input-type=module', '-e', code], { encoding: 'utf8' });
+    expect(r.status, r.stderr).toBe(0);
+    const SOLLBESTAND = JSON.parse(r.stdout) as string[];
+    const ist = [...hashes(ROOT, ['art/serie', DOK]).keys()].filter((f) => !f.endsWith('.md')).sort();
+    expect(SOLLBESTAND).toEqual(ist);
+    expect(SOLLBESTAND).toHaveLength(210);
   });
 
   it('eingecheckte Dateien sind nach allen Läufen unverändert', () => {

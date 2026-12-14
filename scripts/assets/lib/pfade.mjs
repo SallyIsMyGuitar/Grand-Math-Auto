@@ -2,9 +2,8 @@
  * Gemeinsame Pfade der Asset-Skripte. ROOT ergibt sich aus dem Speicherort dieser Datei, nicht aus dem
  * Arbeitsverzeichnis: Alle Skripte lassen sich von jedem Verzeichnis aus aufrufen (GRAFIK-04.1.4).
  *
- * ziel(): Ausgabewurzel der Erzeugung bzw. Prüfwurzel. Die Erzeugungsskripte schreiben ausschließlich nach
- * GMA_ASSET_ZIEL (von erzeugen.mjs gesetzt, isolierter Arbeitsordner); pruefen.mjs prüft --ziel bzw. ROOT.
- * Eingaben (KI-Quelle von R-08) liegen immer unter ROOT.
+ * Ausgaben (GR-54): Die Erzeugung schreibt ausschließlich in einen neu angelegten Ausgabeordner (lib/ausgabe.mjs),
+ * nie ins Repository. Eingaben (KI-Quelle von R-08) liegen unter ROOT bzw. GMA_ASSET_QUELLEN (nur gelesen).
  */
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,17 +21,15 @@ export function quellWurzel() {
   return process.env.GMA_ASSET_QUELLEN ? resolve(process.env.GMA_ASSET_QUELLEN) : ROOT;
 }
 
-export function ziel() {
-  return process.env.GMA_ASSET_ZIEL ? resolve(process.env.GMA_ASSET_ZIEL) : ROOT;
-}
-
-/** Erzeugungsskripte laufen nur über erzeugen.mjs (isolierter Arbeitsordner, keine Teilaktualisierung). */
-export function erzeugungsZiel() {
-  if (!process.env.GMA_ASSET_ZIEL) {
-    console.error('Fehler: Erzeugungsskripte nur über „node scripts/assets/erzeugen.mjs“ aufrufen (schreibt erst nach erfolgreichem Gesamtlauf).');
+/**
+ * Erzeugungsmodule (grafik-04-1.mjs, grafik-04-1-r08.mjs) sind keine eigenständigen Skripte (GR-54): Nur
+ * erzeugen.mjs ruft sie mit einem neu angelegten Ausgabeordner auf. Ein Direktaufruf endet ohne zu schreiben.
+ */
+export function nurAlsModul(url) {
+  if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(url)) {
+    console.error('Fehler: Erzeugungsmodule nicht direkt aufrufen. Verbindlicher Einstieg: „node scripts/assets/erzeugen.mjs [--ziel <neuer ordner>]“ (schreibt nur in einen neuen Ausgabeordner).');
     process.exit(1);
   }
-  return ziel();
 }
 
 /** Verständliche Fehlermeldung statt Stacktrace für Erzeugungs- und Prüfskripte. */

@@ -1,6 +1,6 @@
 # Asset-Produktion Zahlenheim (GRAFIK-03, GRAFIK-03.1)
 
-**Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1; **alle Referenzassets R-01 bis R-08 gestalterisch endgültig freigegeben** (GR-35, GR-38); technischer Stand der Produktionskette GRAFIK-04.1.6 (Abschnitt 12, maßgeblich für Befehle und Prüfregeln); Abschnitte 8 bis 11 sind historische Stände · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
+**Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1; **alle Referenzassets R-01 bis R-08 gestalterisch endgültig freigegeben** (GR-35, GR-38); technischer Stand der Produktionskette: Prüfregeln Abschnitt 12.2/12.3, **Befehle und Produktionsverfahren 12.12 (GR-54: Erzeugung nur in neue Ausgabeordner, manuelle Übernahme)**; Abschnitte 8 bis 11 sowie 12.1, 12.4 und 12.7 bis 12.11 sind historische Stände · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
 
 **Ziel:** hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2, visuelles Zielbild ist Styleframe-Variante C (Hybrid, GR-17). Das System soll so einfach wie möglich sein: eine Palette, ein Raster, wenige Dateiformate, ein Werkzeugweg, eine Prüfliste.
 
@@ -713,7 +713,7 @@ Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichn
 ## 12. GRAFIK-04.1.6 – Abschließende technische Nachbesserung (13.12.2026)
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37, Entwurf); Nachprüfung durch Codex ausstehend. Grundlage: Codex-Nachreview GRAFIK-04.1.5 (CHANGES REQUESTED, 3 × P2, 3 × P3) und Entscheidungen des Game Directors (GR-39). Alle 22 Produktionsassets, beide Palettendateien und das gesamte Verzeichnis `art/` sind bytegleich zum freigegebenen Stand `14b0661`; es wurde kein Pixel verändert. Keine Änderung unter `.github/`, am Deployment-Gate oder an Branch-Schutzregeln in diesem Schritt; die CI-Integration ist mit GRAFIK-04.1.7 umgesetzt (12.6). Alle Referenzassets R-01 bis R-08 sind gestalterisch endgültig freigegeben (GR-35, GR-38).
 
-### 12.1 Befehle (verbindlich; aus jedem Verzeichnis, Voraussetzung ImageMagick 6)
+### 12.1 Befehle (Stand 04.1.6, historisch – aktuell 12.12)
 | Befehl | Zweck |
 |---|---|
 | `node scripts/assets/erzeugen.mjs [--ziel <ordner>]` | **einziger Einstieg der Erzeugung** (Standardziel: Repository). Ablauf in 12.4 |
@@ -759,6 +759,8 @@ Beibehalten aus dem Selbstreview: gemeinsamer `ROOT` (Aufruf aus jedem Verzeichn
 **Befund bei der Umstellung (dokumentiert, nicht eigenmächtig aufgelöst):** Die zwölf Ausnahmen stammen aus der früheren, von Hand gelisteten Paarliste (69 Paare). Von ihnen liegen nur die beiden Übergänge (4,1) → (4,1) an Nachbarschaften, die im Bäckereidach tatsächlich vorkommen; die übrigen zehn betreffen Zellpaare, die in keiner freigegebenen Komposition aneinanderstoßen. An den 16 bisher ungeprüften, tatsächlich verwendeten Nachbarschaftstypen trat keine weitere Ausnahme auf. Alle zwölf Einträge bleiben im Katalog, werden akzeptiert und pixelgenau nachgemessen; der Katalog wurde weder erweitert noch gekürzt. Ob die zehn ungenutzten Einträge entfallen sollen, entscheidet der Game Director.
 
 ### 12.4 Sichere Zielübernahme (GRAFIK-N02)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
 `erzeugen.mjs` arbeitet in dieser Reihenfolge: (1) Werkzeuge und Eingaben prüfen, (2) vollständigen Bestand im temporären Arbeitsordner erzeugen, (3) vollständige Asset-Prüfung im Arbeitsordner (bei Fehlern keine Übernahme, Befunde in der Meldung), (4) Zielkonflikte vor jeder Änderung prüfen (Verzeichnis an einem Dateipfad, Datei an einem Ordnerpfad), (5) Übernahme mit Rücksicherung: vorhandene Zieldateien werden gesichert, jede Datei über eine temporäre Datei und `rename` geschrieben, (6) bei einem Fehler gesicherte Dateien zurückschreiben, neu angelegte Dateien und Ordner entfernen, (7) Arbeitsordner und Sicherung in jedem Fall entfernen. Keine zusätzliche Bibliothek. *(Stand 04.1.6, historisch: Testhaken `GMA_ASSET_TEST_UEBERNAHME_FEHLER`; seit 04.1.9 entfernt, siehe 12.7.)*
 
 ### 12.5 Korrekturmatrix GRAFIK-N01 bis N05
@@ -788,6 +790,8 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 
 
 ### 12.8 GRAFIK-04.1.11 – Befunde des Reviews GRAFIK-04.1.10 (GR-44)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` unverändert (bytegleich zu `14b0661`).
 - **N02 Eigentümerschaft bei der Rücksicherung:** `uebernehmen()` hält vor dem Ersetzen den Dateizustand jeder Zieldatei fest (Gerät, Inode, ctime, Größe) und nach der Installation den Zustand der eigenen Fassung. Neue Zieldateien werden mit `link()` exklusiv angelegt (scheitert, wenn ein konkurrierender Schreiber die Datei inzwischen angelegt hat); vorhandene werden nur ersetzt, wenn sie seit der Sicherung unverändert sind. Die Rücksicherung fasst nur Dateien an, die nachweislich noch die eigene Fassung sind; Rückschreiben erfolgt über eine exklusive temporäre Datei und `rename`. Fremde oder zwischenzeitlich veränderte Dateien werden weder gelöscht noch überschrieben, sondern als unvollständige Wiederherstellung gemeldet.
 - **Verzeichnisrücksicherung:** Fehler beim Entfernen selbst angelegter Verzeichnisse werden nicht mehr verschluckt („Verzeichnis …: enthält fremden Inhalt, nicht entfernt“); die Meldung lautet dann „Rücksicherung UNVOLLSTÄNDIG … Sicherung erhalten: <pfad>“, der Prozess endet mit Fehlerstatus, die Sicherung bleibt erhalten.
@@ -796,6 +800,10 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 - **Styleguide:** veralteter Ist-Stand in `STYLE_GUIDE_ZAHLENHEIM.md` (keine Pixel-Art-Assets, keine Palettendatei) korrigiert.
 
 ### 12.9 GRAFIK-04.1.12 – Transaktionale Zielübernahme (GR-48)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
+> Architektur weiterhin gültig; Bereinigung und Status (Punkt 6) sind durch 12.11 (GR-53) ersetzt.
+
 **Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. Ersetzt die Übernahmebeschreibung aus 12.7 und 12.8.
 
 **Fehlerursachen (zweites Review):** Die Fassung aus 12.8 stellte Eigentümerschaft nachträglich per `lstat` fest. Was unmittelbar nach `rename` an den Pfad gesetzt wurde, galt als eigene Fassung; zwischen letzter Prüfung und Rückschreiben per `rename` konnte eine fremde Fassung überschrieben werden. Die Installation war erst nach dem Entfernen der temporären Datei erfasst, ein Fehler dazwischen ließ eine installierte Datei ohne Protokolleintrag zurück. Verzeichnisse wurden ohne Identitätsprüfung entfernt, und `stat`/`copyFile` folgten Symlinks.
@@ -812,15 +820,182 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (19, siehe `TESTING.md`) und die Übernahmetests mit echten Assets in `assets-pipeline.test.ts` (60).
 
+### 12.10 GRAFIK-04.1.13 – Fehlerbehandlung der Zielübernahme (GR-52)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
+> Historischer Stand; die Bereinigungsstrategie ist durch 12.11 (GR-53) ersetzt.
+
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); gezielte unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. Kein Umbau der Architektur aus 12.9; N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`.
+
+**Fehlerursachen (drittes Review, P2):**
+- **Sperrinitialisierung:** Die Sperrdatei wurde per `openSync('wx')` vor dem geschützten Hauptblock angelegt; ein Fehler bei `fstatSync` oder beim Schreiben der Kennung ließ eine verwaiste Sperre zurück.
+- **Fehlerpfad:** Der Protokolleintrag `rueck-unvollstaendig` lag ungeschützt vor der Bereinigung und der Diagnose. Bei defektem Journal brach der Fehlerpfad mit dem rohen E/A-Fehler ab: Sperre und Transaktionsordner blieben liegen, Rücksicherungsfehler und Sicherungspfad wurden nicht gemeldet. Ein Fehler vor dem Staging (z. B. bei `mkdtemp`) wurde fälschlich als „Rücksicherung UNVOLLSTÄNDIG (0 Fehler)“ gemeldet.
+- **Bereinigung:** Ein Fehler beim Schließen des Journaldeskriptors übersprang alle folgenden Schritte (Transaktionsordner, Sperre); ein Fehler beim Schließen des Sperrdeskriptors verdeckte den eigentlichen Rücksicherungsstatus.
+
+**Lösung:**
+1. Jede erfolgreich angelegte Sperre wird kontrolliert abgeschlossen (`sperreFreigeben()`), auch wenn ihre Initialisierung scheitert. Entfernt wird sie nur, wenn ihre Identität (Gerät, Inode über den offenen Deskriptor) als eigene nachgewiesen ist; eine nicht nachweisbare oder ausgetauschte Sperre bleibt liegen und wird mit Pfad gemeldet.
+2. Die Rücksicherung, der Protokolleintrag `rueck-unvollstaendig` und jeder Bereinigungsschritt (Journal schließen, Transaktionsordner, Sperre entfernen, Sperrdeskriptor schließen, eigene Arbeitsordner) sind einzeln abgesichert; Fehler werden gesammelt, nachfolgende sichere Schritte laufen weiter.
+3. Die Meldung nennt immer den ursprünglichen Fehler, die Rücksicherungsfehler, zusätzliche Journalfehler und Bereinigungsfehler. Bei unvollständiger Rücksicherung bleiben Sicherung und Transaktionsordner erhalten, und der tatsächliche Pfad wird ausgegeben – auch bei defektem Journal. „wiederhergestellt“ wird nur gemeldet, wenn die Rücksicherung ohne Problem abgeschlossen ist; ein Journal- oder Bereinigungsfehler erscheint dann zusätzlich als Hinweis.
+4. Fehler vor dem Staging werden als „Übernahme fehlgeschlagen vor dem Staging … Ziel unverändert“ gemeldet.
+
+**Grenzen:** Wie 12.9. Eine Sperre, deren Identität nicht festgestellt werden konnte (Fehler bei `fstat`), bleibt liegen und muss nach Sichtung von Hand entfernt werden; das ist beabsichtigt, weil eine nicht nachweisbar eigene Datei nicht gelöscht wird. Ist das Journal defekt, endet es am letzten erfolgreich geschriebenen Eintrag; maßgeblich ist dann die ausgegebene Meldung.
+
+**Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (27, davon 8 neue E/A-Fehlerproben; siehe `TESTING.md`).
+
+### 12.11 GRAFIK-04.1.14 – Fehler- und Bereinigungsstrategie (GR-53)
+
+> **Ersetzt durch GR-54 (12.12):** historischer Stand der automatischen Übernahme.
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); unabhängige Nachprüfung ausstehend, **nicht** technisch freigegeben. Ersetzt die Bereinigungsbeschreibung aus 12.9 (Punkt 6) und 12.10. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`.
+
+**Leitsatz des Game Directors:** Datenerhalt vor automatischer Bereinigung, Einfachheit vor Vollautomatisierung. Ein zurückgelassener temporärer Ordner ist akzeptabel, eine gelöschte fremde Datei nicht.
+
+**Fehlerursachen (viertes Review):** Die Bereinigung entschied nach Pfaden statt nach nachgewiesener Eigentümerschaft. `rmSync(tx, { recursive: true })` löschte einen bereits vorher ausgetauschten Transaktionsordner samt fremdem Inhalt (P1); die CLI löschte ihren Arbeitsordner ebenfalls rekursiv, und ein Fehler im `finally` verdrängte Primärfehler, Rücksicherungsstatus und Sicherungspfad (P2). Zielordner und Sperre wurden außerhalb des gemeinsamen Fehlerblocks angelegt, Deskriptorfehler beim Schließen wurden verschluckt, und der Wiederherstellungsstatus stand fest, bevor die verzögerte Ordnerbereinigung lief (P2). Rückgabewerte von `writeSync` blieben ungeprüft (P3).
+
+**Strategie (eine Regel, eine Abschlussstelle):**
+1. **Eine Löschregel:** Entfernt wird nur, was die Übernahme selbst angelegt hat und was beim Entfernen über einen noch offenen Deskriptor als dieselbe Datei bzw. derselbe Ordner nachgewiesen ist (Gerät, Inode; solange der Deskriptor offen ist, kann der Inode nicht neu vergeben werden). Keine rekursive Löschung im gesamten Produktionspfad; Ordner einzeln per `rmdir` (scheitert bei fremdem Inhalt). Der Nachweis gilt für jeden Eintrag einzeln, nicht nur für den Wurzelordner.
+2. **Sofortige Erfassung:** Jede angelegte Ressource (Zielordner, Sperre, Transaktionsordner, Unterordner, Protokoll, Staging-Dateien, Sicherungen, Quarantäne) steht unmittelbar nach dem Anlegen in einer zentralen Liste. Staging-Dateien werden exklusiv angelegt und selbst geschrieben (statt `copyFile`), ihr Deskriptor ist der Eigentumsnachweis. Quarantänenamen liegen in je einem neu angelegten eigenen Ordner, `rename` überschreibt dort nichts Fremdes.
+3. **Ein Fehlerblock, ein Abschluss:** Zielordner, Sperre, Staging und Übernahme liegen in einem `try`; `abschliessen()` ist für Erfolg und Fehler dieselbe Stelle. Datei-, Verzeichnis- und Bereinigungsprobleme werden getrennt gesammelt, jeder Schritt einzeln abgesichert; der Status steht erst nach allen Schritten fest.
+4. **Datenerhalt:** Bei unvollständiger Rücksicherung wird der Transaktionsordner gar nicht angefasst. Fremde Fassungen bleiben zusätzlich in der Quarantäne. Nicht nachweisbare, ausgetauschte oder fremd befüllte Einträge bleiben und werden mit Pfad gemeldet.
+5. **Ehrlicher Status:** „wiederhergestellt“ nur, wenn Datei- und Verzeichnisbestand dem Ausgangszustand entsprechen. Erfolg (Rückgabe, Exit 0) nur bei vollständiger Bereinigung; sonst „abgeschlossen, Bereinigung unvollständig“ mit Pfad. Ausnahmen tragen `status` (`unveraendert`, `wiederhergestellt`, `unvollstaendig`, `bereinigung-unvollstaendig`) und `sicherung`.
+6. **Vollständiges Schreiben:** `vollSchreiben()` wertet den Rückgabewert aus, setzt Teilwrites fort, bricht bei Nullfortschritt ab (keine Endlosschleife) und nennt nach einem Teilwrite die geschriebenen Bytes. Ein defektes Protokoll wird nie weiter beschrieben.
+7. **CLI und Hilfsskripte:** `erzeugen.mjs`, `regression.mjs` und `vorher-nachher.mjs` nutzen `lib/arbeitsordner.mjs`: Deskriptor auf den Wurzelordner, Bestandsaufnahme unmittelbar nach dem erzeugenden Schritt, Entfernen nur erfasster, unveränderter Einträge (Identität, Typ, Größe). Primärfehler und Bereinigungsfehler werden getrennt ausgegeben; Exit 0 nur bei Erfolg mit vollständiger Bereinigung.
+
+**Vereinfachungen gegenüber 12.9/12.10:** kein `rmSync`, kein `copyFile`, keine nachträgliche Inhaltsprüfung per `readdir`, keine Sonderfälle für verwaiste Sperren und den Fehler vor dem Staging; eine Löschfunktion (`entfernen`), eine Schließfunktion (`schliessen`), eine Statusbestimmung (`abschliessen`) statt verteilter Teilbereinigungen (`aufgebenOrdner`, `sperreFreigeben`, `schliessen(vollstaendig)`).
+
+**Fehlerfallmatrix (Produktionspfad `erzeugen.mjs` → `uebernehmen`):**
+
+| Operation (Ressource) | Fehler vor der Ausführung | Fehler eines Folgeschritts danach | Zustand, Sicherung, Eigentum | Weitere sichere Schritte | Endstatus |
+|---|---|---|---|---|---|
+| `lstat`, `read` (Vorprüfung) | Abbruch ohne Änderung | – | nichts angelegt | keine | `unveraendert` |
+| `mkdir` (Zielordner) | `EEXIST`: fremd, nicht erfasst; sonst Abbruch | `open`/`fstat` scheitert | Ordner erfasst, ohne Deskriptor nicht nachweisbar | übrige eigene Ordner per `rmdir` | `unveraendert` bzw. `unvollstaendig` (Ordner bleibt, gemeldet) |
+| `open` `wx` (Sperre) | `EEXIST`: gesperrt; sonst Abbruch | `fstat`/Schreiben scheitert | Sperre erfasst; ohne Identität bleibt sie (Handentfernung) | Zielordner entfernen | `unveraendert` (+ Hinweis) |
+| `mkdtemp` (Transaktionsordner) | Abbruch vor dem Staging | `open` scheitert | Ordner ohne Nachweis | Sperre, Zielordner | `unveraendert` bzw. `wiederhergestellt` + Bereinigungsfehler, Ordner zur Sichtung |
+| `open` `wx`, `write`, `fsync` (Protokoll, Staging) | Abbruch | Teilwrite, Nullfortschritt, E/A-Fehler | Datei erfasst mit Deskriptor | Rücksicherung, eintragsweise Bereinigung | `wiederhergestellt` |
+| `rename` (Ziel → Sicherung) | `ENOENT`: konkurrierender Schreiber | Vergleich mit Vorprüfung scheitert | Original in `alt/`, sofort erfasst | Rücksicherung per `link`/`symlink` | `wiederhergestellt` oder `unvollstaendig` (Sicherung erhalten) |
+| `link` (Installation) | `EEXIST`: fremd, nie überschrieben | Protokoll/Folgeschritt scheitert | Installation sofort erfasst | Rücknahme per `rename` in eigene Quarantäne | `wiederhergestellt` |
+| `rename` (Ziel → Quarantäne) | `ENOENT`: nichts zu entfernen | Identität/Inhalt fremd | fremde Fassung exklusiv zurück, Kopie bleibt | Sicherung bleibt | `unvollstaendig` |
+| `link`/`symlink` (Rücksicherung) | `EEXIST`: fremd belegt, nicht überschrieben | – | Original bleibt in `alt/` | Transaktionsordner unangetastet | `unvollstaendig` (Sicherungspfad) |
+| `rmdir` (eigener Zielordner) | `ENOTEMPTY`/ausgetauscht: bleibt | – | fremder Inhalt erhalten | übergeordnete Ordner bleiben (still) | `unvollstaendig` |
+| `rmdir` (verzögert: Ziel selbst) | scheitert nach entferntem Transaktionsordner | – | Dateibestand zurück, Ordner bleibt | keine | `unvollstaendig` (nicht „wiederhergestellt“) |
+| `unlink`/`rmdir` (Transaktionsordner, eintragsweise) | Eintrag ausgetauscht/fremd: bleibt | – | fremde Einträge und Ordner erhalten | übrige eigene Einträge | Erfolg → `bereinigung-unvollstaendig`, Rücksicherung → `wiederhergestellt` + Bereinigungsfehler; Pfad zur Sichtung |
+| `unlink` (Sperre) | ausgetauscht/Fehler: bleibt | – | fremde Sperre unangetastet | Zielordner, die sie enthalten, bleiben | wie oben, mit Hinweis |
+| `close` (jeder Deskriptor) | – | Schließfehler | Entfernen ist vorher erfolgt | alle Folgeschritte laufen | nie Erfolg ohne Meldung |
+| `readdir`, `lstat`, `unlink`, `rmdir` (CLI-Arbeitsordner) | Wurzel ausgetauscht: nichts angetastet | Eintrag verändert, nicht erfasst | Bestandsaufnahme nach dem erzeugenden Schritt | Primärfehler bleibt vollständig | Exit 1, Primär- und Bereinigungsmeldung getrennt |
+
+**Grenzen:** Node.js bietet keine Deskriptor-Systemaufrufe (`unlinkat`, `renameat2`) und keine Dateisperren; zwischen Identitätsvergleich und `unlink`/`rmdir` bleibt ein Zeitfenster im Mikrosekundenbereich. Eine davor abgeschlossene Ersetzung wird immer erkannt. Symlinks in der Sicherung werden über `lstat` unmittelbar nach dem eigenen `rename` identifiziert. Die Inhalte des CLI-Arbeitsordners legen Kindprozesse an; ihr Eigentumsnachweis ist die Bestandsaufnahme unmittelbar danach (Identität, Typ, Größe). Ein Schreiber mit offenem Deskriptor bleibt unerkennbar. Die Sperre koordiniert nur dieses Skript.
+
+**Bewusst manuelle Bereinigung:** erhaltener Transaktionsordner nach unvollständiger Rücksicherung (Originale unter `alt/`, Protokoll); Sperre ohne nachweisbare Identität; ausgetauschte oder fremd befüllte Transaktions-, Ziel- und Arbeitsordner; fremde Fassungen in der Quarantäne; nach einem Prozessabbruch (Absturz) liegengebliebene Sperre und Ordner. Die Meldung nennt jeweils den Pfad.
+
+**Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (38, davon 11 neu) und 5 neue CLI-Gegenproben in `tests/unit/assets-pipeline.test.ts` (65 Asset-Tests); siehe `TESTING.md`.
+
+### 12.12 GRAFIK-04.1.15 – Ausgabeordnerverfahren (GR-54, Variante B) – **aktuell verbindlich**
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); Architektur im sechsten unabhängigen Review grundsätzlich bestätigt, Umsetzung durch GR-55 präzisiert (12.13); erneutes unabhängiges Review ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. **Ersetzt** die automatische Übernahme in vorhandene Zielverzeichnisse samt Sicherung, Rücksicherung, Sperre, Quarantäne, Transaktionsprotokoll und automatischer Bereinigung (12.4, 12.7 N02, 12.8, 12.9, 12.10, 12.11; GRAFIK-N02, GR-48, GR-52, GR-53). Alle übrigen Qualitätsanforderungen gelten unverändert (12.2, 12.3, 12.5 ohne N02, 12.6).
+
+**Entscheidung des Game Directors (GR-54):** Einfachheit vor Vollautomatisierung, Datenerhalt vor automatischer Bereinigung. Grand Math Auto braucht reproduzierbare, geprüfte und versionierte Assets, keine eigene Dateisystem-Transaktionsverwaltung. Erzeugung, Validierung, Reproduzierbarkeitsprüfung, gestalterische Freigabe und Übernahme sind getrennt; die Übernahme ins Repository geschieht bewusst von Hand, die Änderungsverfolgung übernimmt Git.
+
+**Befehle (aus jedem Verzeichnis; Voraussetzung ImageMagick 6):**
+| Befehl | Wirkung |
+|---|---|
+| `node scripts/assets/erzeugen.mjs` | erzeugt alle Assets in einen **neuen** Ordner `<tmp>/gma-assets-XXXXXX` (Rechte 0700), validiert ihn vollständig (`pruefen.mjs --ausgabe`) und gibt den Pfad aus |
+| `node scripts/assets/erzeugen.mjs --ziel ~/gma-ausgabe-2026-12-14` | wie oben, der angegebene Ordner wird neu angelegt; abgelehnt werden vorhandene Pfade (auch leere Ordner, Dateien, Symlinks), fehlende Elternordner und Pfade im Repository (GR-55: auch über `TMPDIR`, Symlinks oder Namen wie `..beweise`) |
+| `node scripts/assets/pruefen.mjs [--ziel <ordner>] [--bericht <neue datei.md>]` | Manifestprüfung (22 Assets, Bestand `art/src/`, beide Palettendateien), z. B. des Repositorys; liest nur, und nur reguläre Dateien ohne Symlink im Pfad (GR-56). `--bericht` legt den Bericht nur als neue Datei an |
+| `node scripts/assets/pruefen.mjs --ziel <ausgabe> --ausgabe` | vollständige Ausgabevalidierung (GR-55, zweiphasig nach GR-56): zuerst Strukturprüfung des gesamten Ordners gegen den Sollbestand von 52 Dateien (fehlend, unerwartet, Symlinks, Dateityp benannt, ohne Inhalte zu lesen), nur danach Inhaltsprüfung; `--bericht` innerhalb der Ausgabe wird abgelehnt |
+| `node scripts/assets/regression.mjs [--nur-pixel]` | zwei unabhängige Erzeugungen in neue Ordner A und B unter `<tmp>/gma-regression-XXXXXX`, A = B bytegleich, A = eingecheckter Bestand, Asset-Prüfung, Repository vor/nach unverändert; Ordner bleibt erhalten. Verbindlich ist der strikte Lauf; `--nur-pixel` ist ein Diagnosemodus und meldet Byteabweichungen ausdrücklich (GR-56) |
+| `node scripts/assets/vorher-nachher.mjs [--ziel <neuer ordner>]` | Abnahmebilder `r091_*` in einen neuen Ordner (nicht ins Repository) |
+
+**Verhalten:**
+- Vorprüfung (ImageMagick, KI-Quelle; bei `vorher-nachher.mjs` auch Git-Historie, bei `regression.mjs` ImageMagick) vor dem Anlegen des Ausgabeordners; ein Fehler hier legt nichts an. Fehlt ImageMagick später, nennt die Meldung einen bereits angelegten Ordner.
+- Der Ausgabeordner wird atomar per `mkdir` (ohne `recursive`) bzw. `mkdtemp` angelegt. Zwei Läufe mit derselben `--ziel`-Angabe: genau einer legt den Ordner an, der andere bricht ab. Läufe ohne `--ziel` erhalten immer getrennte Ordner, auch parallel.
+- Geschrieben wird ausschließlich über `neueDatei()` (Flag `wx`): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad. Fehlende Unterordner legt `neueDatei()` einzeln an und lehnt jeden Symlink und jeden Nicht-Ordner im Pfad ab (GR-55). ImageMagick gibt nur über stdout aus und öffnet nie selbst eine Zieldatei.
+- Exit 0 erst nach bestandener vollständiger Ausgabevalidierung (Sollbestand und Asset-Prüfung) („technisch geprüft, nicht gestalterisch freigegeben, nicht ins Repository übernommen“). Bei Fehlern Exit 1 mit Ursache und „Ausgabe NICHT freigegeben, zur Diagnose erhalten: <pfad>“; ohne ImageMagick Exit 2.
+- Die Erzeugungsmodule `grafik-04-1.mjs` und `grafik-04-1-r08.mjs` exportieren `erzeugen(ausgabe)` und sind keine eigenständigen Skripte mehr; ein Direktaufruf endet ohne zu schreiben. Die frühere Umgebungsvariable `GMA_ASSET_ZIEL` gibt es nicht mehr. `GMA_ASSET_QUELLEN` lenkt weiterhin nur die (gelesenen) Eingaben um.
+- Keine Lösch-, Umbenennungs-, Link- oder Kopieroperation im Produktionspfad (als Test abgesichert).
+
+**Manuelle Übernahme freigegebener Assets:**
+1. Erzeugen: `node scripts/assets/erzeugen.mjs` (Pfad aus der Ausgabe notieren).
+2. Technisch validieren: Exit 0 und „vollständige Ausgabevalidierung und Asset-Prüfung bestanden“.
+3. **Reproduzierbarkeit prüfen (verbindlich, GR-54/GR-55):** `node scripts/assets/regression.mjs` muss bestehen (zwei unabhängige Läufe bytegleich, Lauf A bytegleich zum freigegebenen Bestand). Erst danach folgt die gestalterische Prüfung.
+4. Gestalterisch prüfen und vom Game Director freigeben lassen (die technische Prüfung ist keine Freigabe).
+5. Vergleichen: `git status` muss sauber sein oder eigene, nicht eingecheckte Änderungen bewusst berücksichtigen; dann z. B. `diff -rq <ausgabe>/art art` und `diff -rq <ausgabe>/docs/zahlenheim/grafik-04/referenz docs/zahlenheim/grafik-04/referenz`.
+6. Nur die gewünschten, freigegebenen Dateien einzeln kopieren (`cp <ausgabe>/<pfad> <pfad>`), keine Ordner pauschal.
+7. `git diff --stat` und `git status` kontrollieren; `node scripts/assets/pruefen.mjs` auf dem Repository ausführen.
+8. Gezielt committen (`git add <pfade>`), Assetregister und Prüfbericht nachziehen.
+
+Git schützt nur versionierte Inhalte. Nicht eingecheckte lokale Dateien (z. B. Arbeitsstände unter `art/`) sind durch Git nicht gesichert; vor dem Kopieren prüfen.
+
+**Bereinigung und Speicher:** Ausgaben werden nie automatisch gelöscht, auch nicht nach Fehlern. Eine Erzeugung belegt rund 0,4 MB, eine Regression rund 0,8 MB. Regelmäßig von Hand entfernbar, sobald nicht mehr benötigt: Ordner `gma-assets-*`, `gma-regression-*` und `gma-vn-*` im temporären Verzeichnis (`node -e "console.log(require('os').tmpdir())"`; unter macOS meist `/var/folders/…/T/`) sowie selbst gewählte `--ziel`-Ordner, z. B. `rm -r <pfad>` nach Sichtung. Kein automatischer Löschdienst. Die Testsuite räumt nur ihre eigenen isolierten Testordner (`gma-assettest-*`) auf; Produktions- oder Nutzerordner berührt sie nicht.
+
+**Ersetzte Anforderungen (GR-54):** GRAFIK-N02 (sichere Zielübernahme mit Rücksicherung) entfällt; GRAFIK-R06 „keine teilweise aktualisierten Ausgaben“ wird ersetzt durch „unvollständige Ausgaben bleiben erhalten und sind ausdrücklich nicht freigegeben; das Repository wird nie geschrieben“; GR-48 (Transaktion), GR-52 (Sperr- und Journalfehler) und GR-53 (Bereinigungsstrategie) entfallen mit der Übernahmelogik; das Standardziel „Repository“ von `erzeugen.mjs` (GRAFIK-04.1.4) entfällt. Weiter gültig: R01–R05, R07, R08, N01, N03, N04, N05, N06 (CI-Pflicht mit ImageMagick 6), Bytegleichheit als Reproduktionskriterium.
+
+**Entfernt:** `scripts/assets/lib/uebernahme.mjs` (454 Zeilen: Sperre, Staging, Sicherung, Rücksicherung, Quarantäne, Journal, `vollSchreiben`, `zielKonflikte`), `scripts/assets/lib/arbeitsordner.mjs` (89 Zeilen: Bestandsaufnahme und Löschung des CLI-Arbeitsordners), `erzeugungsZiel()`/`ziel()` und `GMA_ASSET_ZIEL` in `lib/pfade.mjs`. Neu: `scripts/assets/lib/ausgabe.mjs` (`neuerAusgabeordner`, 40 Zeilen) und `neueDatei()` in `lib/image.mjs`.
+
+**Befunde des fünften Reviews:** Alle vier Schadensmechanismen setzen eine automatische Löschung oder Rücksicherung voraus. Beides gibt es nicht mehr: (P1) Bestandsaufnahme als Eigentumsnachweis – Modul entfernt, keine Löschung; fremde Notizen und nachträglich veränderte Dateien bleiben (Tests). (P1) veränderte Sicherungsdateien gelöscht – keine Sicherung, keine Löschung. (P2) falsche Rücksicherung und falscher Sicherungspfad – keine Rücksicherung; der einzige gemeldete Pfad ist der tatsächliche Ausgabeordner. (P2) unvollständige E/A-Diagnosen bei `fstat` – keine Deskriptor- oder Inode-Verwaltung mehr; Fehler beim Anlegen nennen Pfad und Ursache, ein angelegter Ordner ist immer gemeldet.
+
+**Spätere Anpassung PR #38 (historisch; erledigt mit GRAFIK-04.2.3 auf Anweisung des Game Directors, GR-57, Abschnitt 13.6):** `scripts/assets/serie/erzeugen.mjs` nutzt `uebernehmen()` aus `lib/uebernahme.mjs`, `rmSync(arbeit, { recursive: true })` und das Standardziel Repository; `serie/produktion.mjs` nutzt `erzeugungsZiel()`/`GMA_ASSET_ZIEL` und löscht temporäre GIF-Einzelbilder per `rmSync`; `serie/regression.mjs` löscht seinen Ordner per `rmSync`. Umstellung: `produktion.mjs` als Modul `erzeugen(ausgabe)`, Aufruf aus `serie/erzeugen.mjs` mit `neuerAusgabeordner()`, Validierung per `pruefen.mjs --manifest serie --ziel <ausgabe>`, keine Übernahme; GIF-Einzelbilder in einen Unterordner der Ausgabe (bleiben erhalten) oder per Pipe an `convert`; `serie/regression.mjs` wie `regression.mjs`. Betroffene Tests: `tests/unit/assets-serie.test.ts` (Kartenmodell-Probe „Ziel unverändert“ → „nichts angelegt“, Erzeugungsläufe mit `--ziel`), `tests/unit/assets-uebernahme.test.ts` (auf #38 noch vorhanden, entfällt), Übernahmeproben in `assets-pipeline.test.ts` (Merge mit diesem Stand). Die Wartungsbefehle `serie/kartenmodell.mjs --schreiben` und `serie/rahmen-einfrieren.mjs` schreiben bewusst eingecheckte Quelldaten; ob sie ebenfalls nur neue Dateien schreiben sollen, entscheidet der Game Director.
+
+**Grenzen:** Ein fremder Prozess, der während eines Laufs in den neu angelegten Ordner schreibt, kann die Ausgabe verfälschen; gelöscht oder überschrieben wird dabei nichts. Was erkannt wird, ist nach Prüfschritt getrennt (12.13): fehlende, zusätzliche, falsch typisierte Einträge und Symlinks (Bestandsprüfung), inhaltliche Fehler der 22 Manifest-Assets und beider Palettendateien (fachliche Validierung), jede Byteabweichung aller 52 Dateien gegenüber dem freigegebenen Bestand (Bytevergleich der Regression) und gestalterische Mängel (manuelle Sichtung). Eine beliebige inhaltliche Fremdänderung einer Referenzausgabe erkennt die Validierung allein nicht. Elternpfade oberhalb des Ausgabeordners dürfen Symlinks enthalten (z. B. `/var` unter macOS); geprüft wird der aufgelöste Pfad. Kein Schutz gegen ein Überschreiben durch manuelle Kopierbefehle.
+
+### 12.13 GRAFIK-04.1.16 – Präzisierung des Ausgabeordnerverfahrens (GR-55)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37), Ausgangsstand `a657a47`; unabhängiges Review ausstehend, **nicht** technisch freigegeben. GR-55 präzisiert die Umsetzung von GR-54 und ersetzt dessen Architekturentscheidung nicht: keine Übernahme, Rücksicherung, Löschung, Inode-, Deskriptor- oder Transaktionsverwaltung. N01 (`manifest.mjs`, `lib/regeln.mjs`, `grafik-04-1/`) unverändert gegenüber `c044ba2`, `art/` unverändert gegenüber `14b0661`.
+
+**Befunde des sechsten unabhängigen Reviews und Korrektur:**
+| Befund | Ursache | Korrektur |
+|---|---|---|
+| P1 `vorher-nachher.mjs` überschreibt Inhalte am Bildziel | Ziel mit `wx` leer reserviert, danach öffnete ImageMagick denselben Pfad erneut zum Schreiben; der statische Test sah den Kindprozess nicht | Alle Eingaben (ImageMagick, Git-Historie) vor dem Anlegen des Ordners; ImageMagick liest das Vorher-Bild von stdin und gibt das fertige PNG über stdout aus; dann `neueDatei()`. `im()` lehnt jedes ImageMagick-Dateiziel und `-write` zur Laufzeit ab (gilt für alle Produktionspfade) |
+| P2 Repositorygrenze umgehbar | Präfixvergleich `startsWith('..')` behandelte `..beweise` als außerhalb; Standardziel (`TMPDIR`) ohne Prüfung | `neuerAusgabeordner()`: ein Weg für Standard- und explizites Ziel; übergeordneter Ordner per `realpath` aufgelöst, Vergleich nach ganzen Pfadbestandteilen; Ablehnung vor jeder Anlage. Legitime Symlinks oberhalb (macOS `/var`) bleiben zulässig, der Ausgabeordner ist kanonisch |
+| P2 Symlink im Ausgabeordner (`aus/art`) | `mkdirSync(…, { recursive: true })` und `wx` folgen Symlinks in Elternbestandteilen | `neueDatei()` legt fehlende Unterordner über `ordner()` einzeln an und prüft jeden Pfadbestandteil per `lstat`: Symlink, Datei oder anderer Typ → Abbruch mit Pfad, nichts verändert. Kein rekursives `mkdir` mehr in den Erzeugungsmodulen; gilt auch für direkt importierte Funktionen |
+| P2 Erfolg bei unvollständiger Ausgabe | Nur 22 Manifest-Assets und Paletten-PNG geprüft, übriger Bestand nur gezählt; GPL nicht inhaltlich geprüft | Sollbestand `scripts/assets/sollbestand.mjs` (aus dem Manifest abgeleitet, 52 Dateien; die Erzeugungsmodule schreiben genau diese Pfade); `pruefen.mjs --ausgabe` vergleicht den gesamten Ordner damit; GPL exakt gegen `PALETTE_GPL` (`lib/palette.mjs`, auch Quelle der Erzeugung); `erzeugen.mjs` und `regression.mjs` nutzen die vollständige Validierung verbindlich |
+| P3 Werkzeugdiagnosen | `regression.mjs` und `vorher-nachher.mjs` legten den Ordner vor der Werkzeugprüfung an | Vorprüfung vor dem Anlegen; ein später fehlendes Werkzeug nennt bereits angelegte Ordner |
+| P3 Dokumentation | 12.12 nannte die Reproduzierbarkeitsprüfung „bei Bedarf“ | 12.12, Schritt 3: verbindlich; Erkennungsaussagen nach Prüfschritt getrennt (unten) |
+
+**Einheitlicher Schreibweg:** Jede Datei der Asset-Skripte entsteht über `neueDatei()` in `lib/image.mjs` (einziges `writeFileSync`, Flag `wx`), jeder Unterordner über `ordner()` (lstat je Bestandteil, `mkdir` ohne `recursive`), jeder Ausgabeordner über `neuerAusgabeordner()`. ImageMagick schreibt nur nach stdout. Statisch abgesichert: kein `recursive: true`, kein `mkdirSync`/`mkdtempSync` außerhalb von `lib/image.mjs` und `lib/ausgabe.mjs`, kein ImageMagick-Dateiziel; zur Laufzeit lehnt `im()` Dateiziele ab.
+
+**Vollständige Ausgabevalidierung (`pruefen.mjs --ziel <ausgabe> --ausgabe`):** technischer Erfolg nur, wenn alle 52 erwarteten Dateien vorhanden und reguläre Dateien sind (PNG-Signatur bei `.png`), keine unerwarteten Dateien oder Ordner und keine Symlinks im gesamten Ordner liegen, beide Palettendateien inhaltlich stimmen (PNG 45 × 1 mit Palette v2; GPL exakt: Kopf, Farbwerte, Reihenfolge, Zeilenformat) und alle bisherigen fachlichen und grafischen Asset-Prüfungen bestehen. Befunde werden einzeln benannt („fehlt: …“, „unerwartete Datei: …“, „Symlink (nicht verfolgt): …“, „keine reguläre Datei: …“), der geprüfte Ordner wird ausgegeben, Exit 1, nichts wird verändert oder entfernt. Ohne `--ausgabe` bleibt die engere Manifestprüfung (auch für das Repository, das weitere Dateien wie `r091_*` und den Prüfbericht enthält) unverändert erhalten.
+
+**Was welcher Schritt erkennt:**
+| Schritt | erkennt | erkennt nicht |
+|---|---|---|
+| Bestandsprüfung (`--ausgabe`) | fehlende, zusätzliche, falsch typisierte Einträge, Symlinks | inhaltliche Änderung einer vorhandenen Referenzausgabe mit gültiger PNG-Signatur |
+| Fachliche Validierung | Regelverstöße der 22 Manifest-Assets, Abweichungen beider Palettendateien | Änderungen der 28 Referenzausgaben (Vorschauen, R-09, R-08-Abgleich), solange sie Bestand und Signatur erfüllen |
+| Bytevergleich (`regression.mjs`, verbindlich) | jede Byteabweichung aller 52 Dateien gegenüber dem freigegebenen Bestand und zwischen zwei Läufen | gestalterische Mängel eines neuen, noch nicht freigegebenen Stands |
+| Manuelle Sichtung und Freigabe | gestalterische Mängel | – |
+
+**Grenzen:** Keine atomare Absicherung gegen einen gleichzeitigen Austausch von Pfadbestandteilen zwischen Prüfung und Schreibzugriff (unter GR-54 nicht gefordert); ein vor dem Schreibzugriff vorhandener Symlink wird erkannt. Die Repositoryprüfung vergleicht kanonische Pfade (`realpath`); Bind-Mounts oder Hardlinks auf Repository-Ordner erkennt sie nicht. Die Bestandsprüfung erkennt keine beliebige inhaltliche Fremdänderung (siehe Tabelle).
+
+**Regressionstests:** 20 neue Tests „GR-55: …“ in `tests/unit/assets-pipeline.test.ts` (81 Asset-Tests plus CI-Pflichttest; der Bytevergleich der Vorher-nachher-Bilder braucht Commit `202ef5d` und wird im flachen CI-Checkout ausgewiesen übersprungen, die übrigen Vorher-nachher-Tests laufen in einer Repositorykopie mit eigener Git-Historie); Ergebnisse gegen `a657a47` in `TESTING.md`.
+
+### 12.14 GRAFIK-04.1.17 – Struktur vor Inhalt in der Ausgabevalidierung (GR-56)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37), Ausgangsstand `e99402e`; unabhängiges Review ausstehend, **nicht** technisch freigegeben. GR-56 präzisiert GR-54 und GR-55; keine neue Architektur, keine Transaktions-, Inode-, Deskriptor- oder Sperrlogik. Geändert sind ausschließlich `scripts/assets/pruefen.mjs`, `scripts/assets/regression.mjs` und `tests/unit/assets-pipeline.test.ts`; Erzeugung, Schreibweg und Ausgabegrenzen unverändert. N01 unverändert gegenüber `c044ba2`, `art/` unverändert gegenüber `14b0661`.
+
+**Befunde des siebten unabhängigen Reviews und Korrektur:**
+| Befund | Ursache | Korrektur |
+|---|---|---|
+| P2 Inhaltszugriffe trotz fehlgeschlagener Strukturprüfung (FIFO statt GPL blockiert; Ordner statt GPL nur „EISDIR“; Lesen über einen Symlink-Ordner; verwaister Symlink „ENOENT“ aus `stat`) | Manifest- und Inhaltsprüfungen liefen vor bzw. trotz der Bestandsprüfung; `existsSync`/`statSync`/`readFileSync` folgen Symlinks und öffnen FIFOs | Zwei aufeinanderfolgende Phasen (unten); gemeinsame kleine Prüffunktionen `zugang()` und `begehe()` auch für die Manifestprüfung |
+| P3 Prüfbericht verändert den validierten Bestand | `--bericht` durfte im geprüften Ausgabeordner liegen (53. Datei) | Mit `--ausgabe` wird ein Berichtspfad im Ausgabeordner vor jeder Prüfung abgelehnt (absolut, relativ, kanonisch, über Symlink-Eltern); außerhalb weiterhin nur neue Datei (`wx`) |
+| P3 Widersprüchliche Regressionsmeldungen | feste Sammelzeile „byte- und pixelgleich“ bzw. „identisch“ unabhängig vom Ergebnis | Statuszeilen je Vergleich: Lauf A/B und Lauf A/Bestand mit getrennter Zählung fehlender bzw. zusätzlicher Dateien, Pixelabweichungen und Byteabweichungen bei gleichen Pixeln; Abschlusssatz je nach Ergebnis |
+
+**Zweiphasige Ausgabevalidierung (`pruefen.mjs --ziel <ausgabe> --ausgabe`):**
+1. **Strukturprüfung** ausschließlich mit `lstat` und `readdir` echter Ordner: Ausgabeordner selbst (kein Symlink, ein Ordner), vollständige Begehung gegen den Sollbestand (52 Dateien und ihre Ordner). Gemeldet werden mit Pfad und Typ: `fehlt: …`, `unerwartete Datei: …`, `unerwarteter Ordner: …`, `Symlink (nicht verfolgt): …`, `keine reguläre Datei (FIFO|Ordner|Socket|Gerätedatei): …`, `kein Ordner (Datei): …`, `unzulässiger Dateityp (…): …`. In Symlinks und unerwartete Ordner wird nicht hineingegangen; Einträge unterhalb eines bereits gemeldeten Eintrags werden nicht doppelt als fehlend gemeldet. Kein `stat`, kein `readFile`, kein `open`, kein ImageMagick. Bei mindestens einem Strukturfehler: Bericht mit „Strukturprüfung nicht bestanden – keine Inhaltsprüfung durchgeführt (GR-56)“, Exit 1, keine Erfolgsmeldung, nichts verändert.
+2. **Inhaltsprüfung** nur nach bestandener Strukturprüfung: PNG-Signaturen der 51 PNG-Dateien, alle bisherigen fachlichen und grafischen Prüfungen der 22 Manifest-Assets, beide Palettendateien (PNG 45 × 1, GPL exakt). Technischer Erfolg erst danach.
+
+**Manifestprüfung (ohne `--ausgabe`):** Prüfumfang unverändert (22 Assets, Bestand `art/src/`, beide Palettendateien; der 52-Dateien-Bestand wird nicht verlangt). Vor jedem Lesen prüft `zugang()`, dass jeder Pfadbestandteil unterhalb der Prüfwurzel ein echter Ordner und die Datei regulär ist; sonst Befund mit Pfad und Typ statt Inhaltszugriff. Der Bestandsabgleich `art/src/` folgt keinen Symlinks und meldet Symlinks und andere Typen. Folge: Ein Symlink anstelle eines Manifest-Assets, eines Asset-Ordners oder einer Palettendatei ist jetzt auch in der Manifestprüfung ein Fehler (bisher wurde ihm gefolgt). Symlinks oberhalb der Prüfwurzel (z. B. `/var` unter macOS) bleiben zulässig.
+
+**Regressionsmeldungen (`regression.mjs`):** Zeilen „Lauf A gegenüber Lauf B: …“ und „Lauf A gegenüber dem eingecheckten Bestand: …“ mit „bytegleich (damit pixelgleich)“ oder den gezählten Abweichungsarten. Strikter Standardlauf: jede Byteabweichung Exit 1, Abschluss „Regression NICHT bestanden.“. `--nur-pixel`: gleiche Pixel bei abweichenden Bytes Exit 0 mit „Regression im Modus --nur-pixel bestanden, NICHT bytegleich … aber n Dateien mit Byteabweichung“ und dem Hinweis, dass der strikte Lauf der verbindliche Reproduzierbarkeitsnachweis bleibt. Vergleichskriterien unverändert.
+
+**Grenzen:** Gefordert und umgesetzt ist die zuverlässige Behandlung stabiler Einträge, die vor der Validierung vorliegen. Zwischen Strukturprüfung und Inhaltsprüfung (bzw. zwischen `zugang()` und dem Lesen) ist ein gleichzeitiger Austausch eines Pfadbestandteils durch einen fremden Prozess nicht atomar abgesichert (keine Deskriptor-, Inode- oder Sperrverwaltung, GR-56). Die Strukturprüfung erkennt keine inhaltliche Änderung (siehe Tabelle in 12.13). FIFO-Proben benötigen `mkfifo` (Linux und macOS vorhanden). Die Berichtsablehnung vergleicht lexikalische und kanonische Pfade; Bind-Mounts oder Hardlinks erkennt sie nicht.
+
+**Regressionstests:** 20 neue Tests „GR-56: …“ in `tests/unit/assets-pipeline.test.ts` (101 Asset-Tests plus CI-Pflichttest); Ergebnisse und Gegenläufe gegen `e99402e` in `TESTING.md`.
+
 ## 13. GRAFIK-04.2 – Serienproduktion Grundpaket westlicher Marktplatz (13.12.2026)
 **Status:** implementiert und automatisch geprüft auf dem separaten Branch `claude/grafik-04-2-serienproduktion` (abgeleitet vom Korrekturstand `c044ba2`, GR-41). **Nicht gestalterisch freigegeben, nicht unabhängig technisch geprüft, nicht im Spiel integriert, nicht veröffentlicht.** Die 22 Referenzassets unter `art/src/` und die Palette bleiben bytegleich zu `14b0661`; die Serie liegt getrennt unter `art/serie/`.
 
 ### 13.1 Befehle
 ```bash
-node scripts/assets/serie/erzeugen.mjs     # Kartenmodell prüfen → temporär erzeugen → Asset-Prüfung → transaktionale Übernahme
-node scripts/assets/serie/kartenmodell.mjs [--schreiben]   # Auszug des RenderModels prüfen bzw. nach Kartenänderung schreiben
-node scripts/assets/serie/regression.mjs   # zwei Läufe aus leeren Zielordnern, bytegleich mit art/serie und docs/zahlenheim/grafik-04-2
-node scripts/assets/pruefen.mjs --manifest serie [--ziel <wurzel>] [--bericht <datei>]
+node scripts/assets/serie/erzeugen.mjs [--ziel <neuer ordner>]   # Kartenmodell prüfen → neuer Ausgabeordner → Ausgabevalidierung; keine Übernahme (GR-57)
+node scripts/assets/serie/kartenmodell.mjs [--schreiben <neue datei>]   # Auszug prüfen bzw. als neue Datei außerhalb des Repositorys schreiben
+node scripts/assets/serie/rahmen-einfrieren.mjs --ausgabe <neue datei>  # Begrenzungsrahmen als neue Datei außerhalb des Repositorys
+node scripts/assets/serie/regression.mjs [--nur-pixel]   # zwei Läufe in neuen Ausgabeordnern, bytegleich mit art/serie und docs/zahlenheim/grafik-04-2
+node scripts/assets/pruefen.mjs --manifest serie [--ziel <wurzel> [--ausgabe]] [--bericht <neue datei>]
 ```
 Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 
@@ -851,3 +1026,15 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 - **Kartenmodell verbindlich aktuell:** `scripts/assets/serie/kartenmodell.mjs` leitet den Auszug aus dem kompilierten `RenderModel` ab (Vites `runnerImport`, keine neue Abhängigkeit). `serie/erzeugen.mjs` prüft ihn in der Vorprüfung; bei Abweichung Abbruch „Kartenmodell veraltet: … Keine Erzeugung, Ziel … unverändert.“ vor jeder Ausgabe. `komposition.mjs` liest den Auszug unter der Eingabewurzel (`GMA_ASSET_QUELLEN`), sodass Prüfung und Erzeugung dieselbe Datei verwenden. Nach einer gewollten Kartenänderung: `node scripts/assets/serie/kartenmodell.mjs --schreiben`, dann neu erzeugen.
 - **GIF-Regression:** `scripts/assets/serie/vergleich.mjs` unterscheidet „Pixel ≠“ (alle Frames nach `-coalesce`, Frame-Maße), „Frame-Verzögerung (…) ≠“ und „Bytes ≠ (Pixel und Verzögerungen gleich)“. Der Determinismusvergleich Lauf A/B verlangt weiterhin Bytegleichheit; nur der Repository-Vergleich mit `--nur-pixel` stuft reine Byteabweichungen als Hinweis ein (Verzögerungsabweichungen bleiben dort Fehler).
 - **Tests:** `assets-serie.test.ts` +5 (drei GIF-Klassifikationen, Kartenmodell-Kontrolle, veralteter Auszug bricht die Erzeugung ab).
+
+### 13.6 GRAFIK-04.2.3 – Serienproduktion nach dem Ausgabeordnerverfahren (GR-57)
+**Status:** umgesetzt auf `claude/grafik-04-2-serienproduktion` (PR #38) nach dem Merge des Stands GR-56 von #37 (`4e3a8d9`); Seriengrafiken bytegleich, Freigabestatus unverändert (**nicht freigegeben**); unabhängiges Review ausstehend. GR-57 überträgt GR-54 bis GR-56 ohne neue Architektur auf die Serie und entscheidet die Wartungsbefehle.
+- **Erzeugung (GR-54):** `serie/erzeugen.mjs [--ziel <neuer ordner>]` – Vorprüfung (ImageMagick, Eingaben, Schrift, Kartenmodell) vor jedem Anlegen; Ausgabe nur in einen neu angelegten Ordner (`lib/ausgabe.mjs` `neuerAusgabeordner()`: vorhandene Pfade, Repositorypfade und Symlinks abgelehnt); Schreiben nur über `neueDatei()`; Exit 0 erst nach bestandener Ausgabevalidierung („technisch geprüft“, nicht gestalterisch freigegeben), sonst Exit 1 mit „NICHT freigegeben“; Ausgabe bleibt erhalten, keine Übernahme, keine Löschung. `lib/uebernahme.mjs` wird nicht mehr verwendet (mit GR-54 entfernt).
+- **Erzeugungsmodul:** `serie/produktion.mjs` exportiert `erzeugen(ausgabe)`; ein Direktaufruf endet ohne zu schreiben (`nurAlsModul()`, `GMA_ASSET_ZIEL` entfällt). Animationsvorschauen: Einzelbilder als MIFF-Strom über stdin, GIF über stdout, keine temporären Dateien (bytegleich zum bisherigen Bestand).
+- **Sollbestand und Ausgabevalidierung (GR-55, GR-56):** `scripts/assets/serie/sollbestand.mjs` – 182 Serienassets und 28 Dokumentationsausgaben = 210 Dateien; Bögen, Animationen und Kompositionsmaßstäbe sind dort einzig gelistet, `produktion.mjs` bricht bei einem nicht gelisteten Namen ab. `pruefen.mjs --manifest serie --ziel <ausgabe> --ausgabe` (bisher abgelehnt) prüft zuerst die Struktur nur mit `lstat` (fehlend, unerwartet, Symlink, FIFO, Ordner statt Datei; bei Fehler Exit 1 ohne Inhaltsprüfung), danach PNG- und GIF-Signaturen und die Asset-Prüfung. Verbindlich in `serie/erzeugen.mjs` und `serie/regression.mjs`. Die Palettendateien bleiben Teil der Referenzprüfung.
+- **Regression (GR-54, GR-56):** `serie/regression.mjs` löscht nichts (Regressionsordner bleibt erhalten, Pfad wird gemeldet), Vorprüfung vor dem Anlegen, getrennte Statuszeilen „Lauf A gegenüber Lauf B“ und „Lauf A gegenüber dem eingecheckten Serienbestand“; mit `--nur-pixel` nennt der Abschlusssatz Byteabweichungen ausdrücklich („NICHT bytegleich“); der strikte Lauf bleibt verbindlich.
+- **Wartungsbefehle (GR-57):** `serie/kartenmodell.mjs --schreiben <neue datei>` und `serie/rahmen-einfrieren.mjs --ausgabe <neue datei>` schreiben ausschließlich eine neue Datei außerhalb des Repositorys (`neueAusgabedatei()`: Elternordner vorhanden und kanonisch aufgelöst, Repository abgelehnt; `neueDatei()` mit `wx`). Vorhandene Dateien bleiben unverändert. Übernahme von Hand (z. B. `cp <neue datei> scripts/assets/serie/kartenmodell.json` nach Sichtprüfung), danach Neuerzeugung und manuelle Übernahme der Assets. Der Testhaken `GMA_KARTENMODELL_SCHREIBEN` in `tests/unit/assets-kartenmodell.test.ts` ist entfernt; der Test liest nur. Der Prüfbericht entsteht ebenfalls nur als neue Datei (`--bericht <neue datei>`), Übernahme von Hand.
+- **Manuelle Übernahme der Serie:** wie 12.12 – nach bestandener Erzeugung und strikter Regression die Dateien aus `<ausgabe>/art/serie` und `<ausgabe>/docs/zahlenheim/grafik-04-2` sichten und von Hand ins Repository kopieren; die gestalterische Freigabe bleibt beim Game Director.
+- **Tests:** `tests/unit/assets-serie.test.ts` – Regression mit Statuszeilen; GR-54: vorhandener Zielordner, Repositoryziel, Direktaufruf von `produktion.mjs`, Wartungsbefehle nur neu; GR-57: Repositoryziele und fehlende Angaben der Wartungsbefehle, Ausgabevalidierung der Serie (Kontrolle mit 210 Dateien; fehlende GIF, unerwartete Datei, Symlink-Ordner, FIFO – je Exit 1 ohne Inhaltsprüfung und ohne Blockieren; GIF-Signatur), Sollbestand gleich dem eingecheckten erzeugten Bestand.
+- **Historische Angaben in 13.1, 13.4 und 13.5** („transaktionale Übernahme“, „Ziel … unverändert“, `GMA_KARTENMODELL_SCHREIBEN=1`, `--schreiben` ohne Datei) sind durch diesen Abschnitt ersetzt.
+- **Grenzen:** wie 12.12 bis 12.14 (kein atomarer Schutz gegen gleichzeitigen Austausch von Pfadbestandteilen; Repositoryprüfung über kanonische Pfade).

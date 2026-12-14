@@ -8,10 +8,16 @@
  * sonst ohne Änderung ab. Das RenderModel wird aus src/world über Vites runnerImport geladen (keine neue
  * Abhängigkeit, kein Build).
  *
- * Aufruf: node scripts/assets/serie/kartenmodell.mjs [--schreiben]   (ohne Option: nur prüfen, Exit-Code 1 bei Abweichung)
+ * Aufruf: node scripts/assets/serie/kartenmodell.mjs [--schreiben <neue datei>]
+ *   ohne Option: nur prüfen, Exit-Code 1 bei Abweichung.
+ *   --schreiben: schreibt den aktuellen Auszug ausschließlich als NEUE Datei außerhalb des Repositorys
+ *   (lib/ausgabe.mjs neueAusgabedatei(), neueDatei(), nie überschreibend; GR-57). Die eingecheckte kartenmodell.json
+ *   wird danach bewusst von Hand ersetzt (ASSET_PRODUCTION.md 13.6).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { neueDatei } from '../lib/image.mjs';
+import { neueAusgabedatei } from '../lib/ausgabe.mjs';
 import { fileURLToPath } from 'node:url';
 import { ROOT, quellWurzel } from '../lib/pfade.mjs';
 
@@ -56,15 +62,17 @@ export async function pruefeKartenmodell(datei = kartenmodellDatei()) {
     if (JSON.stringify(ist[k]) !== JSON.stringify(soll[k])) abw.push(`${k}: Datei ${JSON.stringify(ist[k])?.slice(0, 160)} ≠ RenderModel ${JSON.stringify(soll[k]).slice(0, 160)}`);
   }
   for (const k of Object.keys(ist)) if (!(k in soll)) abw.push(`${k}: unbekannter Schlüssel`);
-  if (abw.length) throw new Error(`Kartenmodell veraltet: ${datei} weicht vom kompilierten RenderModel ab (${abw.join('; ')}). Nach gewollter Kartenänderung „node scripts/assets/serie/kartenmodell.mjs --schreiben“ ausführen und die Assets neu erzeugen.`);
+  if (abw.length) throw new Error(`Kartenmodell veraltet: ${datei} weicht vom kompilierten RenderModel ab (${abw.join('; ')}). Nach gewollter Kartenänderung „node scripts/assets/serie/kartenmodell.mjs --schreiben <neue datei>“ ausführen, die Datei von Hand übernehmen und die Assets neu erzeugen.`);
   return soll;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
-    if (process.argv.includes('--schreiben')) {
-      writeFileSync(kartenmodellDatei(), `${JSON.stringify(await aktuellerAuszug(), null, 2)}\n`);
-      console.log(`Kartenmodell geschrieben: ${kartenmodellDatei()}`);
+    const si = process.argv.indexOf('--schreiben');
+    if (si > 0) {
+      const ziel = neueAusgabedatei(process.argv[si + 1], '--schreiben');
+      neueDatei(ziel, `${JSON.stringify(await aktuellerAuszug(), null, 2)}\n`);
+      console.log(`Kartenmodell als neue Datei geschrieben: ${ziel}. Übernahme von Hand: cp ${ziel} ${kartenmodellDatei()}`);
     } else {
       await pruefeKartenmodell();
       console.log(`Kartenmodell aktuell: ${kartenmodellDatei()}`);
