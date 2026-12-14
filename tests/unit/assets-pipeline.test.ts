@@ -738,11 +738,28 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     return out.sort();
   }
   const dateienIn = (d: string) => eintraege(d).filter((e) => lstatSync(join(d, e)).isFile());
-  function vorherNachher(args: string[], opt: { env?: Record<string, string>; preload?: string } = {}) {
-    const r = spawnSync(NODE, [...(opt.preload ? ['--import', opt.preload] : []), join(SKRIPTE, 'vorher-nachher.mjs'), ...args], {
+  function vorherNachher(args: string[], opt: { env?: Record<string, string>; preload?: string; wurzel?: string } = {}) {
+    const r = spawnSync(NODE, [...(opt.preload ? ['--import', opt.preload] : []), join(opt.wurzel ?? ROOT, 'scripts', 'assets', 'vorher-nachher.mjs'), ...args], {
       encoding: 'utf8', env: { ...process.env, ...opt.env }, maxBuffer: 1 << 26,
     });
     return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
+  }
+  /** Echte Git-Historie mit Commit 202ef5d vorhanden? (flacher CI-Checkout: nein) */
+  const HISTORIE = spawnSync('git', ['-C', ROOT, 'cat-file', '-e', '202ef5d^{commit}']).status === 0;
+  /**
+   * Temporäre Repositorykopie für vorher-nachher.mjs, unabhängig von der Git-Historie: scripts/assets, die
+   * nachher-Bilder R-09 und ein eigenes Git-Repository, dessen Tag „202ef5d“ die Vorher-Bilder enthält.
+   */
+  function vnKopie() {
+    const k = repoKopie();
+    const git = (...a: string[]) => { const r = spawnSync('git', ['-C', k, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...a], { encoding: 'utf8' }); if (r.status !== 0) throw new Error(r.stderr); };
+    mkdirSync(join(k, REF), { recursive: true });
+    for (const n of ['r09_referenzkomposition_1x.png', 'r09_assetbogen_1x.png']) cpSync(join(ROOT, REF, n), join(k, REF, n));
+    git('init', '-q');
+    git('add', REF);
+    git('commit', '-q', '-m', 'vorher');
+    git('tag', '202ef5d');
+    return k;
   }
   /** Temporäre Repositorykopie (nur scripts/assets; Eingaben gelesen aus dem echten Repository). */
   function repoKopie() {
@@ -769,16 +786,16 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
   }
 
   // ---- P1: Vorher-nachher ----
-  it('GR-55 P1: Vorher-nachher – vier Dateien, Vergleichsbilder bytegleich; ImageMagick nur über stdout, keine leere Reservierung', () => {
-    const z = join(tmp, 'gr55-vn'), log = join(tmp, 'gr55-vn.log');
-    const r = vorherNachher(['--ziel', z], { preload: vorlade(`
+  it('GR-55 P1: Vorher-nachher – vier Dateien; ImageMagick nur über stdout, genau ein nicht leerer Schreibvorgang je Bild (Repositorykopie)', () => {
+    const k = vnKopie(), z = join(tmp, 'gr55-vn'), log = join(tmp, 'gr55-vn.log');
+    const r = vorherNachher(['--ziel', z], { wurzel: k, preload: vorlade(`
       const cp = createRequire(import.meta.url)('node:child_process');
       const oe = cp.execFileSync, ow = cfs.writeFileSync, ap = (l, z) => ow.call(cfs, l, z, { flag: 'a' });
       cp.execFileSync = function (f, args, ...r) { if (f === 'convert') ap(${JSON.stringify(log)}, JSON.stringify({ convert: args.at(-1) }) + '\\n'); return oe.call(this, f, args, ...r); };
       cfs.writeFileSync = function (p, d, ...r) { ap(${JSON.stringify(log)}, JSON.stringify({ datei: String(p), n: d.length }) + '\\n'); return ow.call(this, p, d, ...r); };`) });
     expect(r.code, r.out).toBe(0);
     expect(dateienIn(z)).toEqual([VN.bogen, VN.komposition, 'vorher/r09_assetbogen_1x.png', 'vorher/r09_referenzkomposition_1x.png']);
-    for (const f of Object.values(VN)) expect(readFileSync(join(z, f)).equals(readFileSync(join(ROOT, REF, f))), f).toBe(true);
+    for (const f of Object.values(VN)) expect(readFileSync(join(z, f)).subarray(0, 4).toString('latin1'), f).toBe('\x89PNG');
     const eintr = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     for (const e of eintr.filter((x) => 'convert' in x)) expect(e.convert).toMatch(/^-version$|(^|:)-$/);
     for (const f of Object.values(VN)) {
@@ -789,9 +806,9 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
   }, ZEIT);
 
   it('GR-55 P1: fremde Datei am Bildziel bleibt bytegleich; Konflikt mit Fehlerstatus und Pfad', () => {
-    const z = join(tmp, 'gr55-vn-fremd'), ziel = join(z, VN.komposition);
+    const k = vnKopie(), z = join(tmp, 'gr55-vn-fremd'), ziel = join(z, VN.komposition);
     const fremd = Buffer.from('fremder Inhalt, nicht überschreiben');
-    const r = vorherNachher(['--ziel', z], { preload: vorlade(`
+    const r = vorherNachher(['--ziel', z], { wurzel: k, preload: vorlade(`
       const o = cfs.mkdirSync;
       cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(z)}) cfs.writeFileSync(${JSON.stringify(ziel)}, ${JSON.stringify(fremd.toString())}); return e; };`) });
     expect(r.code).toBe(1);
@@ -801,9 +818,9 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
   }, ZEIT);
 
   it('GR-55 P1: vorhandener Symlink am Bildziel bleibt samt Linkziel unverändert', () => {
-    const d = td(), z = join(d, 'aus'), ziel = join(z, VN.komposition), linkziel = join(d, 'linkziel.txt');
+    const k = vnKopie(), d = td(), z = join(d, 'aus'), ziel = join(z, VN.komposition), linkziel = join(d, 'linkziel.txt');
     writeFileSync(linkziel, 'Linkziel bleibt');
-    const r = vorherNachher(['--ziel', z], { preload: vorlade(`
+    const r = vorherNachher(['--ziel', z], { wurzel: k, preload: vorlade(`
       const o = cfs.mkdirSync;
       cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(z)}) cfs.symlinkSync(${JSON.stringify(linkziel)}, ${JSON.stringify(ziel)}); return e; };`) });
     expect(r.code).toBe(1);
@@ -811,6 +828,14 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(lstatSync(ziel).isSymbolicLink()).toBe(true);
     expect(readlinkSync(ziel)).toBe(linkziel);
     expect(readFileSync(linkziel, 'utf8')).toBe('Linkziel bleibt');
+  }, ZEIT);
+
+  it.skipIf(!HISTORIE)('GR-55 P1: Vorher-nachher mit der echten Historie – beide Vergleichsbilder bytegleich zu den eingecheckten Fassungen (nur mit Commit 202ef5d; im flachen CI-Checkout übersprungen)', () => {
+    const z = join(tmp, 'gr55-vn-echt');
+    const r = vorherNachher(['--ziel', z]);
+    expect(r.code, r.out).toBe(0);
+    expect(dateienIn(z)).toHaveLength(4);
+    for (const f of Object.values(VN)) expect(readFileSync(join(z, f)).equals(readFileSync(join(ROOT, REF, f))), f).toBe(true);
   }, ZEIT);
 
   // ---- P2: Repository- und Ausgabegrenzen ----

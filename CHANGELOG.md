@@ -4,7 +4,7 @@
 - `vorher-nachher.mjs`: keine leere Reservierung mehr; ImageMagick liest von stdin und gibt über stdout aus, Dateien nur über `neueDatei()`. `im()` lehnt ImageMagick-Dateiziele und `-write` ab.
 - Ausgabegrenzen: Repositoryprüfung nach Pfadbestandteilen, auch für das Standardziel (`TMPDIR`) und Symlinks; `neueDatei()` legt Unterordner einzeln an und lehnt Symlinks und Nicht-Ordner im Ausgabepfad ab.
 - Vollständiger Sollbestand (52 Dateien, `scripts/assets/sollbestand.mjs`) und vollständige Ausgabevalidierung `pruefen.mjs --ausgabe` (verbindlich in `erzeugen.mjs` und `regression.mjs`); GPL-Palette exakt geprüft.
-- Werkzeugprüfung vor dem Anlegen von Ordnern; Reproduzierbarkeitsprüfung als verbindlicher Schritt dokumentiert. 19 neue Gegenproben. Keine Pixeländerung.
+- Werkzeugprüfung vor dem Anlegen von Ordnern; Reproduzierbarkeitsprüfung als verbindlicher Schritt dokumentiert. 20 neue Gegenproben. Keine Pixeländerung.
 
 ## Unveröffentlicht – GRAFIK-04.1.15 Ausgabeordnerverfahren (GR-54, 14.12.2026, 0.9.0-prototype unverändert)
 - Asset-Erzeugung nur noch in einen neu angelegten Ausgabeordner (`--ziel` oder neuer Ordner im temporären Verzeichnis); vorhandene Pfade und Pfade im Repository werden abgelehnt, Dateien nur neu angelegt, nie überschrieben.

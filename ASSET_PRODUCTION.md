@@ -962,4 +962,4 @@ Git schützt nur versionierte Inhalte. Nicht eingecheckte lokale Dateien (z. B. 
 
 **Grenzen:** Keine atomare Absicherung gegen einen gleichzeitigen Austausch von Pfadbestandteilen zwischen Prüfung und Schreibzugriff (unter GR-54 nicht gefordert); ein vor dem Schreibzugriff vorhandener Symlink wird erkannt. Die Repositoryprüfung vergleicht kanonische Pfade (`realpath`); Bind-Mounts oder Hardlinks auf Repository-Ordner erkennt sie nicht. Die Bestandsprüfung erkennt keine beliebige inhaltliche Fremdänderung (siehe Tabelle).
 
-**Regressionstests:** 19 neue Tests „GR-55: …“ in `tests/unit/assets-pipeline.test.ts` (80 Asset-Tests plus CI-Pflichttest); Ergebnisse gegen `a657a47` in `TESTING.md`.
+**Regressionstests:** 20 neue Tests „GR-55: …“ in `tests/unit/assets-pipeline.test.ts` (81 Asset-Tests plus CI-Pflichttest; der Bytevergleich der Vorher-nachher-Bilder braucht Commit `202ef5d` und wird im flachen CI-Checkout ausgewiesen übersprungen, die übrigen Vorher-nachher-Tests laufen in einer Repositorykopie mit eigener Git-Historie); Ergebnisse gegen `a657a47` in `TESTING.md`.
