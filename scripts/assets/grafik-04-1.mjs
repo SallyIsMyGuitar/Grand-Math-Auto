@@ -9,12 +9,12 @@
  *   docs/zahlenheim/grafik-04/referenz/  4×-Vorschauen und Referenzkomposition R-09
  * Danach prüft scripts/assets/pruefen.mjs alle Dateien und schreibt den Prüfbericht.
  */
-import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { nurAlsModul, REF_REL } from './lib/pfade.mjs';
+import { nurAlsModul } from './lib/pfade.mjs';
 import { Img, neueDatei } from './lib/image.mjs';
-import { PALETTE } from './lib/palette.mjs';
+import { PALETTE, PALETTE_GPL } from './lib/palette.mjs';
 import { MANIFEST } from './manifest.mjs';
+import { PALETTENDATEIEN, R09, vorschau } from './sollbestand.mjs';
 import * as boden from './grafik-04-1/boden.mjs';
 import * as dach from './grafik-04-1/dach.mjs';
 import { kleinwagenR00 } from './grafik-04-1/fahrzeug.mjs';
@@ -23,22 +23,16 @@ import { spielerIdleSued, winkelIdleSued } from './grafik-04-1/figur.mjs';
 nurAlsModul(import.meta.url);
 const VORSCHAU = 4;
 
-/** Schreibt R-01 bis R-07, R-09 und R-10 unter die Ausgabewurzel ROOT (neu angelegter Ausgabeordner). */
+/**
+ * Schreibt R-01 bis R-07, R-09 und R-10 unter die Ausgabewurzel ROOT (neu angelegter, kanonischer Ausgabeordner aus
+ * lib/ausgabe.mjs). Pfade aus dem Sollbestand (manifest.mjs); geschrieben wird nur über neueDatei() (GR-55).
+ */
 export function erzeugen(ROOT) {
-  const REF = join(ROOT, REF_REL);
   // Palettendateien (R-10)
-  mkdirSync(join(ROOT, 'art/palette'), { recursive: true });
-  neueDatei(join(ROOT, 'art/palette/zahlenheim.gpl'), [
-    'GIMP Palette',
-    'Name: Zahlenheim v2',
-    'Columns: 9',
-    '# Grundpalette v2, 45 Farben, freigegeben 13.12.2026; Reserve X2-X4 ungenutzt',
-    ...PALETTE.map(([id, hex]) => `${parseInt(hex.slice(0, 2), 16).toString().padStart(3)} ${parseInt(hex.slice(2, 4), 16).toString().padStart(3)} ${parseInt(hex.slice(4, 6), 16).toString().padStart(3)}\t${id} #${hex}`),
-    '',
-  ].join('\n'));
+  neueDatei(join(ROOT, PALETTENDATEIEN.gpl), PALETTE_GPL);
   const pal = new Img(PALETTE.length, 1);
   PALETTE.forEach(([id], i) => pal.set(i, 0, id));
-  pal.write(join(ROOT, 'art/palette/zahlenheim.png'));
+  pal.write(join(ROOT, PALETTENDATEIEN.png));
 
   // Assets erzeugen
   const { roof, shadow } = dach.baeckerei();
@@ -59,12 +53,11 @@ export function erzeugen(ROOT) {
   };
   // Nur die eigenen Einträge schreiben; R-08 (erzeuger 'grafik-04-1-r08') entsteht in grafik-04-1-r08.mjs.
   const EIGENE = MANIFEST.filter((m) => (m.erzeuger || 'grafik-04-1') === 'grafik-04-1');
-  mkdirSync(join(REF, 'vorschau'), { recursive: true });
   for (const m of EIGENE) {
     const img = bilder[m.id];
     if (!img) throw new Error(`Kein Bild für ${m.id}`);
     img.write(join(ROOT, m.pfad));
-    img.scale(VORSCHAU).write(join(REF, 'vorschau', `${m.id}_4x.png`));
+    img.scale(VORSCHAU).write(join(ROOT, vorschau(m.id)));
   }
 
   /**
@@ -90,8 +83,8 @@ export function erzeugen(ROOT) {
   anker(bilder['shared_veh_kleinwagen-blau_r00'], 26, 26, 292, 224);
   anker(bilder['shared_fig_spieler_idle-s-0'], 8, 12, 252, 128);
   anker(bilder['zh_lk_herr-winkel_idle-s-0'], 8, 12, 318, 72);
-  K.write(join(REF, 'r09_referenzkomposition_1x.png'));
-  K.scale(VORSCHAU).write(join(REF, 'r09_referenzkomposition_4x.png'));
+  K.write(join(ROOT, R09.komposition(1)));
+  K.scale(VORSCHAU).write(join(ROOT, R09.komposition(4)));
 
   /** R-09 (zweites Bild): Assetbogen – alle Referenzassets einzeln auf neutralem Grund (N6), nativ nebeneinander. */
   const reihen = [
@@ -109,8 +102,8 @@ export function erzeugen(ROOT) {
   const bogen = new Img(bw, by);
   bogen.rect(0, 0, bw, by, 'N6');
   for (const [id, x, y] of lagen) bogen.blit(bilder[id], x, y);
-  bogen.write(join(REF, 'r09_assetbogen_1x.png'));
-  bogen.scale(VORSCHAU).write(join(REF, 'r09_assetbogen_4x.png'));
+  bogen.write(join(ROOT, R09.bogen(1)));
+  bogen.scale(VORSCHAU).write(join(ROOT, R09.bogen(4)));
 
   console.log(`GRAFIK-04.1: ${EIGENE.length} Assets, Palette (${PALETTE.length} Farben), R-09 geschrieben.`);
 }

@@ -2,19 +2,27 @@
 /**
  * Automatisierte Asset-Prüfung (Prüfliste Punkte 1–5 aus ASSET_PRODUCTION.md 4.5, Grundfassung GRAFIK-04.1).
  *
- * Aufruf (aus jedem Verzeichnis): node scripts/assets/pruefen.mjs [--ziel <ausgabeordner>] [--bericht <neue datei.md>]
+ * Aufruf (aus jedem Verzeichnis): node scripts/assets/pruefen.mjs [--ziel <ordner> [--ausgabe]] [--bericht <neue datei.md>]
  * Liest nur; --bericht legt den Bericht als neue Datei an (vorhandene Dateien werden nicht überschrieben, GR-54).
+ * Zwei Prüfumfänge (GR-55):
+ * - Manifestprüfung (Standard, auch für das Repository): 22 Manifest-Assets, Bestand art/src/, beide Palettendateien.
+ * - Vollständige Ausgabevalidierung (--ausgabe, nur mit --ziel; verbindlich in erzeugen.mjs): zusätzlich der gesamte
+ *   Ordner gegen den Sollbestand aus sollbestand.mjs (52 Dateien): fehlende, unerwartete Dateien und Ordner, Symlinks
+ *   und andere Typen werden einzeln benannt; Referenzausgaben müssen reguläre PNG-Dateien sein (Signatur). Eine
+ *   Bestandsprüfung erkennt keine beliebige inhaltliche Änderung der Referenzausgaben; dafür dient der Bytevergleich
+ *   der Produktionsregression (regression.mjs).
  * Prüft je Asset aus manifest.mjs: Maße, nur Palettenfarben, Alpha nur 0/255 (Schattenpixel: N0 mit 35 %),
  * Dateiname nach Namensregel, nahtlose Kacheln und Kachelgruppen 2 × 2, Nachbarkanten im Dach-Kachelsatz,
  * Außenrand in Konturfarbe, Ankerpunkt mit exaktem Begrenzungsrahmen, bei Porträts Farbobergrenze und
  * isolierte Einzelpixel. Zusätzlich: Palettendatei vollständig (45 Farben, keine Reserve belegt).
  * Exit-Code 1 bei einem Fehler, 2 bei fehlendem ImageMagick.
  */
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve, relative } from 'node:path';
+import { closeSync, existsSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, join, resolve, relative } from 'node:path';
 import { Img, neueDatei } from './lib/image.mjs';
-import { PALETTE, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
+import { PALETTE, PALETTE_GPL, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
 import { MANIFEST } from './manifest.mjs';
+import { PALETTENDATEIEN, SOLLBESTAND } from './sollbestand.mjs';
 import { dachBelegung } from './grafik-04-1/dach.mjs';
 import { gruppenNaht, naht, pruefeDachNachbarn, randLinien, schattenAnalyse } from './lib/regeln.mjs';
 import { ROOT, fehlerAbfangen } from './lib/pfade.mjs';
@@ -23,6 +31,8 @@ fehlerAbfangen();
 // Prüfwurzel: Repository oder ein Zielordner der Erzeugung (--ziel, z. B. aus regression.mjs)
 const zi = process.argv.indexOf('--ziel');
 const BASIS = zi > 0 ? resolve(process.cwd(), process.argv[zi + 1]) : ROOT;
+const AUSGABE = process.argv.includes('--ausgabe');
+if (AUSGABE && zi < 0) throw new Error('--ausgabe prüft einen Ausgabeordner und verlangt --ziel <ordner>.');
 
 const NAME = /^(zh|shared)_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*$/;
 const ergebnisse = [];
@@ -170,9 +180,49 @@ const bestandFehler = [];
   for (const f of lauf(join(BASIS, 'art/src'))) if (!soll.has(f)) bestandFehler.push(`nicht im Manifest: ${f}`);
 }
 
-// Palettendatei
+// Vollständige Ausgabevalidierung (GR-55): gesamter Ordner gegen den Sollbestand, ohne Symlinks zu folgen
+const ausgabeFehler = [];
+if (AUSGABE) {
+  const soll = new Set(SOLLBESTAND), ordner = new Set(SOLLBESTAND.flatMap((f) => f.split('/').slice(0, -1).map((_, k, t) => t.slice(0, k + 1).join('/'))));
+  const st = (p) => { try { return lstatSync(p); } catch { return null; } };
+  const wurzel = st(BASIS);
+  if (!wurzel || !wurzel.isDirectory()) ausgabeFehler.push(`Ausgabeordner fehlt oder ist kein Ordner (Symlink?): ${BASIS}`);
+  else {
+    const lauf = (d) => {
+      for (const n of readdirSync(d).sort()) {
+        const p = join(d, n), r = relative(BASIS, p), s = st(p);
+        if (!s) ausgabeFehler.push(`nicht lesbar: ${r}`);
+        else if (s.isSymbolicLink()) ausgabeFehler.push(`Symlink (nicht verfolgt): ${r}`);
+        else if (s.isDirectory()) { if (ordner.has(r)) lauf(p); else ausgabeFehler.push(`unerwarteter Ordner: ${r}`); }
+        else if (!s.isFile()) ausgabeFehler.push(`unzulässiger Dateityp: ${r}`);
+        else if (!soll.has(r)) ausgabeFehler.push(`unerwartete Datei: ${r}`);
+      }
+    };
+    lauf(BASIS);
+    const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    for (const f of SOLLBESTAND) {
+      const s = st(join(BASIS, f));
+      if (!s) { ausgabeFehler.push(`fehlt: ${f}`); continue; }
+      if (!s.isFile()) { if (!s.isSymbolicLink()) ausgabeFehler.push(`keine reguläre Datei: ${f}`); continue; } // Symlink oben gemeldet
+      if (f.endsWith('.png')) {
+        const kopf = Buffer.alloc(8), fd = openSync(join(BASIS, f), 'r');
+        try { readSync(fd, kopf, 0, 8, 0); } finally { closeSync(fd); }
+        if (!kopf.equals(PNG)) ausgabeFehler.push(`keine PNG-Datei: ${f}`);
+      }
+    }
+  }
+}
+
+// Palettendateien: PNG (45 × 1, Palette v2) und GPL (Format, Farbwerte und Reihenfolge exakt, GR-55)
 const palFehler = [];
-const palPfad = join(BASIS, 'art/palette/zahlenheim.png');
+const gplPfad = join(BASIS, PALETTENDATEIEN.gpl);
+if (!existsSync(gplPfad)) palFehler.push('GPL-Palettendatei fehlt');
+else if (readFileSync(gplPfad, 'utf8') !== PALETTE_GPL) {
+  const ist = readFileSync(gplPfad, 'utf8').split('\n'), sollZ = PALETTE_GPL.split('\n');
+  const k = sollZ.findIndex((z, n) => ist[n] !== z);
+  palFehler.push(`GPL-Palettendatei weicht von Palette v2 ab (Zeile ${(k < 0 ? sollZ.length : k) + 1})`);
+}
+const palPfad = join(BASIS, PALETTENDATEIEN.png);
 if (!existsSync(palPfad)) palFehler.push('Palettendatei fehlt');
 else {
   const p = Img.read(palPfad);
@@ -182,14 +232,15 @@ else {
   if (ids.size !== PALETTE.length || ids.has(undefined)) palFehler.push('Palettendatei weicht von Palette v2 ab');
 }
 
-const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length + bestandFehler.length;
+const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length + bestandFehler.length + ausgabeFehler.length;
 const zeilen = [
   '# Prüfbericht GRAFIK-04.1 bis 04.1.9 (automatisch erzeugt)',
   '',
   'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2, Randlinien-Heuristik ab 8 px) sowie aus den Kompositionen abgeleitete Dachnachbarschaften mit exakt eingefrorenen, je Komposition freigegebenen Ausnahmen, Schattenmasken (vollständig, sichtbar, abgeschnitten; Beschnitt nur bei Figuren zulässig), Konturrand, Ankerpunkt mit Begrenzungsrahmen, Bestandsabgleich und – bei Porträts – Farbgrenzen 16–24 und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
   '',
-  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? palFehler.join('; ') : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand art/src/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
+  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? `**Fehler:** ${palFehler.join('; ')}` : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand art/src/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
   '',
+  ...(AUSGABE ? [`**Ausgabebestand (${SOLLBESTAND.length} erwartete Dateien):** ${ausgabeFehler.length ? `**Fehler:** ${ausgabeFehler.join('; ')}` : 'vollständig, keine unerwarteten Einträge, keine Symlinks'}`, ''] : []),
   '| ID | Bezug | Datei | Maß | Farben | Schattenpixel | Ergebnis | Hinweise |',
   '|---|---|---|---|---|---|---|---|',
   ...ergebnisse.map(({ m, fehler, hinweise, farben, schatten }) =>
@@ -197,6 +248,12 @@ const zeilen = [
   '',
 ];
 const i = process.argv.indexOf('--bericht');
-if (i > 0) neueDatei(resolve(process.cwd(), process.argv[i + 1]), zeilen.join('\n')); // nur neu anlegen (GR-54)
+if (i > 0) { // nur neu anlegen (GR-54); Elternordner aufgelöst, damit Symlinks oberhalb (z. B. /var) zulässig bleiben
+  const p = resolve(process.cwd(), process.argv[i + 1] ?? '');
+  let eltern;
+  try { eltern = realpathSync.native(dirname(p)); } catch (e) { throw new Error(`Bericht nicht geschrieben: Ordner ${dirname(p)} nicht vorhanden (${e.code || e.message}).`); }
+  neueDatei(join(eltern, basename(p)), zeilen.join('\n'));
+}
 console.log(zeilen.join('\n'));
+console.log(`Geprüfter Ordner: ${BASIS} (${AUSGABE ? 'vollständige Ausgabevalidierung' : 'Manifestprüfung'})`);
 process.exit(alle === 0 ? 0 : 1);

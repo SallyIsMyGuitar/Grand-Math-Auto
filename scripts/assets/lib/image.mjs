@@ -3,20 +3,27 @@
  * (convert/identify); keine eigene PNG-Bibliothek, keine npm-Abhängigkeit (AP-E04).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { lstatSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, parse, sep } from 'node:path';
 import { C, SHADOW_ALPHA } from './palette.mjs';
+import { ANGELEGT } from './ausgabe.mjs';
 
 /**
  * Aufruf eines ImageMagick-Werkzeugs (convert, identify). Fehlt ImageMagick, endet das Skript mit einer
- * verständlichen Meldung statt eines Stacktraces (GRAFIK-04.1.4).
+ * verständlichen Meldung statt eines Stacktraces (GRAFIK-04.1.4); ein bereits angelegter Ausgabeordner wird genannt.
+ * ImageMagick schreibt nie selbst in Dateien (GR-55): Ausgabe nur über stdout („…:-“), kein „-write“. Dateien
+ * entstehen ausschließlich über neueDatei().
  */
 export function im(werkzeug, args, opts = {}) {
+  if (args.includes('-write') || (werkzeug === 'convert' && args.at(-1) !== '-version' && !/(^|:)-$/.test(args.at(-1)))) {
+    throw new Error(`ImageMagick darf nur über stdout ausgeben (Ausgabe „${args.at(-1)}“); Dateien nur über neueDatei().`);
+  }
   try {
     return execFileSync(werkzeug, args, opts);
   } catch (e) {
     if (e.code === 'ENOENT') {
       console.error(`Fehler: ImageMagick-Werkzeug „${werkzeug}“ nicht gefunden. Die Asset-Skripte benötigen ImageMagick 6 (convert, identify) im PATH, z. B. „sudo apt-get install imagemagick“ bzw. „brew install imagemagick“.`);
+      for (const a of ANGELEGT) console.error(`Bereits angelegter Ausgabeordner bleibt erhalten: ${a}`);
       process.exit(2);
     }
     throw e;
@@ -72,11 +79,10 @@ export class Img {
     return o;
   }
   /**
-   * Schreibt PNG (RGBA 8 Bit, ohne Zeitstempel und Metadaten) über ImageMagick. Nur als neue Datei (Flag „wx“,
-   * GR-54): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad.
+   * Schreibt PNG (RGBA 8 Bit, ohne Zeitstempel und Metadaten) über ImageMagick nach stdout und dann über
+   * neueDatei() (GR-54/GR-55): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad.
    */
   write(path) {
-    mkdirSync(dirname(path), { recursive: true });
     const png = im('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
       '-define', 'png:exclude-chunks=date,time', '-define', 'png:compression-level=9', 'PNG32:-'], { input: Buffer.from(this.d), maxBuffer: 1 << 28 });
     neueDatei(path, png);
@@ -97,12 +103,36 @@ export class Img {
   }
 }
 
-/** Legt eine Datei nur neu an (GR-54); vorhandene Dateien bleiben unangetastet, der Fehler nennt den Pfad. */
+/**
+ * Einziger Schreibweg der Asset-Skripte (GR-54/GR-55): legt die Datei nur neu an (Flag „wx“); vorhandene Dateien
+ * und Symlinks am Ziel bleiben unangetastet, der Fehler nennt den Pfad. Fehlende Elternordner legt ordner() an.
+ */
 export function neueDatei(path, inhalt) {
+  ordner(dirname(path));
   try {
     writeFileSync(path, inhalt, { flag: 'wx' });
   } catch (e) {
     throw new Error(e.code === 'EEXIST' ? `Datei existiert bereits, nicht überschrieben: ${path}` : `Datei nicht geschrieben (${e.code || e.message}): ${path}`);
+  }
+}
+
+/**
+ * Legt den Ordner p samt fehlender Elternordner einzeln an, ohne Symlinks zu folgen (GR-55). Jeder vorhandene
+ * Bestandteil des absoluten Pfads muss ein echter Ordner sein (lstat): Ein Symlink, eine Datei oder ein anderer Typ
+ * bricht mit Pfad ab, nichts wird verändert. Ausgabeordner sind kanonisch angelegt (lib/ausgabe.mjs); legitime
+ * Symlinks oberhalb (z. B. /var unter macOS) sind dort bereits aufgelöst.
+ */
+export function ordner(p) {
+  let d = parse(p).root;
+  for (const teil of p.slice(d.length).split(sep).filter(Boolean)) {
+    d = join(d, teil);
+    let st;
+    try { st = lstatSync(d); } catch (e) {
+      if (e.code !== 'ENOENT') throw new Error(`Ordner nicht prüfbar (${e.code || e.message}): ${d}`);
+      try { mkdirSync(d); } catch (e2) { throw new Error(`Ordner nicht angelegt (${e2.code || e2.message}): ${d}`); }
+      continue;
+    }
+    if (!st.isDirectory()) throw new Error(`${st.isSymbolicLink() ? 'Symlink' : 'Kein Ordner'} im Ausgabepfad, nichts geschrieben: ${d}`);
   }
 }
 

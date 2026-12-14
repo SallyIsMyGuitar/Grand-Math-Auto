@@ -10,7 +10,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
@@ -156,7 +156,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
 
   beforeAll(() => {
     repoVorher = dateiHashes(ROOT, BEREICHE);
-    tmp = mkdtempSync(join(tmpdir(), 'gma-assettest-'));
+    tmp = realpathSync(mkdtempSync(join(tmpdir(), 'gma-assettest-'))); // kanonisch (macOS: /var → /private/var), GR-55
     basis = join(tmp, 'basis');
     const r = lauf('erzeugen.mjs', ['--ziel', basis]);
     if (r.code !== 0) throw new Error(r.out);
@@ -184,11 +184,15 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(r.code).toBe(0);
   }, ZEIT);
 
-  it('R01: Basiserzeugung besteht die Asset-Prüfung (22 Assets, Bestand deckungsgleich)', () => {
+  it('R01: Basiserzeugung besteht die Asset-Prüfung (22 Assets, Bestand deckungsgleich) und die vollständige Ausgabevalidierung (52 Dateien)', () => {
     const r = lauf('pruefen.mjs', ['--ziel', basis]);
     expect(r.out).toContain('**Ergebnis:** bestanden · 22 Assets');
     expect(r.out).toContain('deckungsgleich mit dem Manifest');
     expect(r.code).toBe(0);
+    const v = lauf('pruefen.mjs', ['--ziel', basis, '--ausgabe']);
+    expect(v.out).toContain('**Ausgabebestand (52 erwartete Dateien):** vollständig, keine unerwarteten Einträge, keine Symlinks');
+    expect(v.out).toContain(`Geprüfter Ordner: ${basis} (vollständige Ausgabevalidierung)`);
+    expect(v.code).toBe(0);
   }, ZEIT);
 
   // ---- R02: Kachelgruppen ----
@@ -485,7 +489,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(erzeugt.size).toBe(52);
     for (const [f, h] of erzeugt) expect(h, f).toBe(repoVorher.get(f));
   }
-  const ERFOLG = /Erzeugung abgeschlossen: \S+ \(52 Dateien, Asset-Prüfung bestanden\)\.\nTechnisch geprüft, nicht gestalterisch freigegeben und nicht ins Repository übernommen/;
+  const ERFOLG = /Erzeugung abgeschlossen: \S+ \(52 von 52 erwarteten Dateien, vollständige Ausgabevalidierung und Asset-Prüfung bestanden\)\.\nTechnisch geprüft, nicht gestalterisch freigegeben und nicht ins Repository übernommen/;
 
   it('GR-54: reguläre Erzeugung in einen neuen expliziten Ausgabeordner – geprüft, vollständig, bytegleich, Ordner bleibt', () => {
     const z = join(tmp, 'gr54-neu');
@@ -626,7 +630,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     const z = join(tmp, 'gr54-pruefehler');
     const r = erzeugeCli(['--ziel', z], { env: { GMA_ASSET_QUELLEN: q } });
     expect(r.code).toBe(1);
-    expect(r.out).toContain('Fehler: Asset-Prüfung im Ausgabeordner fehlgeschlagen.');
+    expect(r.out).toContain('Fehler: Ausgabevalidierung im Ausgabeordner fehlgeschlagen.');
     expect(r.out).toMatch(/zh_por_herr-winkel_v1[^\n]*1 Farben, mindestens 16 verlangt/);
     expect(r.out).toContain(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${z}`);
     expect(r.out).not.toContain('Erzeugung abgeschlossen');
@@ -646,11 +650,14 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
   }, ZEIT);
 
   it('GR-54: fremde Notiz im Ausgabeordner während des Laufs bleibt erhalten (Reviewfall P1: keine Bestandsaufnahme, keine Löschung)', () => {
+    // GR-55: Die Notiz ist eine unerwartete Datei im vollständigen Ausgabebestand → NICHT freigegeben, Notiz bleibt.
     const z = join(tmp, 'gr54-notiz');
     const r = erzeugeCli(['--ziel', z], { preload: vorlade(`
       const o = cfs.mkdirSync;
       cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(z)}) cfs.writeFileSync(${JSON.stringify(join(z, 'notiz.txt'))}, 'fremde Notiz'); return e; };`) });
-    expect(r.code).toBe(0);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('unerwartete Datei: notiz.txt');
+    expect(r.out).toContain(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${z}`);
     expect(readFileSync(join(z, 'notiz.txt'), 'utf8')).toBe('fremde Notiz');
     gleichRepo(z);
   }, ZEIT);
@@ -679,7 +686,20 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
       const t = readFileSync(f, 'utf8');
       expect(t, f).not.toMatch(/\b(rmSync|rmdirSync|unlinkSync|renameSync|linkSync|symlinkSync|copyFileSync|cpSync|truncateSync)\b|\brm\(|\bunlink\(/);
       if (!f.endsWith(join('lib', 'image.mjs'))) expect(t, f).not.toMatch(/writeFileSync|appendFileSync|createWriteStream/);
+      // GR-55: Ordner nur über ordner() (lib/image.mjs) bzw. neuerAusgabeordner(); nie rekursiv (folgt Symlinks)
+      expect(t, f).not.toMatch(/recursive:\s*true/);
+      if (!f.endsWith(join('lib', 'image.mjs')) && !f.endsWith(join('lib', 'ausgabe.mjs'))) expect(t, f).not.toMatch(/mkdirSync|mkdtempSync/);
+      // GR-55: ImageMagick nur mit stdout-Ausgabe (kein Dateiziel, kein -write)
+      if (!f.endsWith(join('lib', 'image.mjs'))) expect(t, f).not.toMatch(/'-write'|PNG32:\$\{|png:\$\{/);
     }
+    // GR-55: im() lehnt jedes Dateiziel von ImageMagick ab, bevor convert startet
+    const ziel = join(tmp, 'gr55-im-dateiziel.png');
+    const r = spawnSync(NODE, ['--input-type=module', '-e', `import { im } from ${JSON.stringify(join(SKRIPTE, 'lib', 'image.mjs'))};
+      for (const a of [['xc:red', process.argv[1]], ['xc:red', '-write', process.argv[1], 'PNG:-']]) { try { im('convert', a); console.log('geschrieben'); } catch (e) { console.log(e.message); } }`, ziel], { encoding: 'utf8' });
+    expect(r.stdout).toContain(`ImageMagick darf nur über stdout ausgeben (Ausgabe „${ziel}“)`);
+    expect(r.stdout).toContain('ImageMagick darf nur über stdout ausgeben (Ausgabe „PNG:-“)');
+    expect(r.stdout).not.toContain('geschrieben');
+    expect(existsSync(ziel)).toBe(false);
     expect(readFileSync(join(SKRIPTE, 'lib', 'image.mjs'), 'utf8').match(/writeFileSync\(/g)).toHaveLength(1);
   });
 
@@ -703,6 +723,257 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     const neu = join(tmp, 'gr54-bericht-neu.txt');
     expect(lauf('pruefen.mjs', ['--ziel', basis, '--bericht', neu]).code).toBe(0);
     expect(readFileSync(neu, 'utf8')).toContain('**Ergebnis:** bestanden · 22 Assets');
+  }, ZEIT);
+
+  // =====================================================================================================
+  // GRAFIK-04.1.16 (GR-55): einheitlicher exklusiver Schreibweg, Ausgabegrenzen, vollständiger Sollbestand
+  // =====================================================================================================
+  const REF = 'docs/zahlenheim/grafik-04/referenz';
+  const VN = { komposition: 'r091_vorher-nachher_komposition_3x.png', bogen: 'r091_vorher-nachher_assetbogen_3x.png' };
+  /** Alle Einträge unterhalb von d (lstat, folgt keinem Symlink): Dateien, Ordner, Symlinks. */
+  function eintraege(d: string): string[] {
+    const out: string[] = [];
+    const walk = (x: string): void => { for (const n of readdirSync(x)) { const p = join(x, n); out.push(relative(d, p)); if (lstatSync(p).isDirectory()) walk(p); } };
+    walk(d);
+    return out.sort();
+  }
+  const dateienIn = (d: string) => eintraege(d).filter((e) => lstatSync(join(d, e)).isFile());
+  function vorherNachher(args: string[], opt: { env?: Record<string, string>; preload?: string } = {}) {
+    const r = spawnSync(NODE, [...(opt.preload ? ['--import', opt.preload] : []), join(SKRIPTE, 'vorher-nachher.mjs'), ...args], {
+      encoding: 'utf8', env: { ...process.env, ...opt.env }, maxBuffer: 1 << 26,
+    });
+    return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
+  }
+  /** Temporäre Repositorykopie (nur scripts/assets; Eingaben gelesen aus dem echten Repository). */
+  function repoKopie() {
+    const k = join(tmp, `repo-${++tdNr}`);
+    mkdirSync(join(k, 'scripts'), { recursive: true });
+    cpSync(SKRIPTE, join(k, 'scripts', 'assets'), { recursive: true });
+    return k;
+  }
+  function erzeugeIn(k: string, args: string[], opt: { env?: Record<string, string>; cwd?: string; skript?: string } = {}) {
+    const r = spawnSync(NODE, [join(k, 'scripts', 'assets', opt.skript ?? 'erzeugen.mjs'), ...args], {
+      encoding: 'utf8', env: { ...process.env, GMA_ASSET_QUELLEN: ROOT, ...opt.env }, cwd: opt.cwd, maxBuffer: 1 << 26,
+    });
+    return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
+  }
+  /** Eingriff im CLI-Prozess unmittelbar vor der Ausgabevalidierung (z = Ausgabeordner). */
+  function vorValidierung(code: string) {
+    return vorlade(`
+      const cp = createRequire(import.meta.url)('node:child_process');
+      const o = cp.execFileSync;
+      cp.execFileSync = function (f, args, ...r) {
+        if (Array.isArray(args) && String(args[0]).endsWith('pruefen.mjs')) { const z = args[args.indexOf('--ziel') + 1]; ${code} }
+        return o.call(this, f, args, ...r);
+      };`);
+  }
+
+  // ---- P1: Vorher-nachher ----
+  it('GR-55 P1: Vorher-nachher – vier Dateien, Vergleichsbilder bytegleich; ImageMagick nur über stdout, keine leere Reservierung', () => {
+    const z = join(tmp, 'gr55-vn'), log = join(tmp, 'gr55-vn.log');
+    const r = vorherNachher(['--ziel', z], { preload: vorlade(`
+      const cp = createRequire(import.meta.url)('node:child_process');
+      const oe = cp.execFileSync, ow = cfs.writeFileSync, ap = (l, z) => ow.call(cfs, l, z, { flag: 'a' });
+      cp.execFileSync = function (f, args, ...r) { if (f === 'convert') ap(${JSON.stringify(log)}, JSON.stringify({ convert: args.at(-1) }) + '\\n'); return oe.call(this, f, args, ...r); };
+      cfs.writeFileSync = function (p, d, ...r) { ap(${JSON.stringify(log)}, JSON.stringify({ datei: String(p), n: d.length }) + '\\n'); return ow.call(this, p, d, ...r); };`) });
+    expect(r.code, r.out).toBe(0);
+    expect(dateienIn(z)).toEqual([VN.bogen, VN.komposition, 'vorher/r09_assetbogen_1x.png', 'vorher/r09_referenzkomposition_1x.png']);
+    for (const f of Object.values(VN)) expect(readFileSync(join(z, f)).equals(readFileSync(join(ROOT, REF, f))), f).toBe(true);
+    const eintr = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    for (const e of eintr.filter((x) => 'convert' in x)) expect(e.convert).toMatch(/^-version$|(^|:)-$/);
+    for (const f of Object.values(VN)) {
+      const w = eintr.filter((x) => x.datei === join(z, f));
+      expect(w, f).toHaveLength(1);
+      expect(w[0].n, f).toBeGreaterThan(0);
+    }
+  }, ZEIT);
+
+  it('GR-55 P1: fremde Datei am Bildziel bleibt bytegleich; Konflikt mit Fehlerstatus und Pfad', () => {
+    const z = join(tmp, 'gr55-vn-fremd'), ziel = join(z, VN.komposition);
+    const fremd = Buffer.from('fremder Inhalt, nicht überschreiben');
+    const r = vorherNachher(['--ziel', z], { preload: vorlade(`
+      const o = cfs.mkdirSync;
+      cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(z)}) cfs.writeFileSync(${JSON.stringify(ziel)}, ${JSON.stringify(fremd.toString())}); return e; };`) });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Datei existiert bereits, nicht überschrieben: ${ziel}`);
+    expect(r.out).toContain(`Ausgabe erhalten: ${z}`);
+    expect(readFileSync(ziel).equals(fremd)).toBe(true);
+  }, ZEIT);
+
+  it('GR-55 P1: vorhandener Symlink am Bildziel bleibt samt Linkziel unverändert', () => {
+    const d = td(), z = join(d, 'aus'), ziel = join(z, VN.komposition), linkziel = join(d, 'linkziel.txt');
+    writeFileSync(linkziel, 'Linkziel bleibt');
+    const r = vorherNachher(['--ziel', z], { preload: vorlade(`
+      const o = cfs.mkdirSync;
+      cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(z)}) cfs.symlinkSync(${JSON.stringify(linkziel)}, ${JSON.stringify(ziel)}); return e; };`) });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Datei existiert bereits, nicht überschrieben: ${ziel}`);
+    expect(lstatSync(ziel).isSymbolicLink()).toBe(true);
+    expect(readlinkSync(ziel)).toBe(linkziel);
+    expect(readFileSync(linkziel, 'utf8')).toBe('Linkziel bleibt');
+  }, ZEIT);
+
+  // ---- P2: Repository- und Ausgabegrenzen ----
+  it('GR-55 P2: Repositorygrenze – „..beweise“ und weitere Namen mit zwei führenden Punkten im Repository (absolut und relativ) vor der Anlage abgelehnt', () => {
+    const k = repoKopie(), vorher = bestand(k);
+    for (const [arg, cwd] of [[join(k, '..beweise'), undefined], [join(k, '...'), undefined], [join(k, '..x.y'), undefined], [join(k, 'scripts', '..beweise'), undefined], ['..beweise', k], [join('scripts', '..b'), k]] as const) {
+      const r = erzeugeIn(k, ['--ziel', arg], { cwd });
+      expect(r.code, arg).toBe(1);
+      expect(r.out, arg).toContain('abgelehnt: liegt im Repository');
+      expect(r.out, arg).toContain('Nichts angelegt.');
+    }
+    expect(bestand(k)).toEqual(vorher);
+  }, ZEIT);
+
+  it('GR-55 P2: Standardziel – TMPDIR im Repository und TMPDIR-Symlink ins Repository abgelehnt (erzeugen, regression), nichts angelegt', () => {
+    const k = repoKopie(), d = td();
+    mkdirSync(join(k, 'tmp'));
+    mkdirSync(join(k, 'tmp2'));
+    symlinkSync(join(k, 'tmp2'), join(d, 'tmp-link'));
+    const vorher = bestand(k);
+    for (const t of [join(k, 'tmp'), join(d, 'tmp-link')]) {
+      for (const skript of ['erzeugen.mjs', 'regression.mjs']) {
+        const r = erzeugeIn(k, [], { env: { TMPDIR: t }, skript });
+        expect(r.code, `${skript} ${t}`).toBe(1);
+        expect(r.out, `${skript} ${t}`).toContain('abgelehnt: liegt im Repository');
+      }
+    }
+    expect(bestand(k)).toEqual(vorher);
+    expect(readdirSync(d)).toEqual(['tmp-link']);
+  }, ZEIT);
+
+  it('GR-55 P2: legitimer Symlink-Elternpfad außerhalb des Repositorys (wie /var unter macOS) bleibt zulässig; Ausgabe kanonisch', () => {
+    const d = td();
+    mkdirSync(join(d, 'echt'));
+    symlinkSync(join(d, 'echt'), join(d, 'link'));
+    const a = erzeugeCli(['--ziel', join(d, 'link', '..ausgabe')]);
+    expect(a.code, a.out).toBe(0);
+    expect(a.aus).toBe(join(d, 'echt', '..ausgabe'));
+    expect(a.out).toMatch(ERFOLG);
+    gleichRepo(a.aus as string);
+    const b = erzeugeCli([], { env: { TMPDIR: join(d, 'link') } });
+    expect(b.code, b.out).toBe(0);
+    expect(dirname(b.aus as string)).toBe(join(d, 'echt'));
+    expect(readdirSync(d).sort()).toEqual(['echt', 'link']);
+  }, ZEIT);
+
+  it('GR-55 P2: stabiler Symlink aus/art auf einen Nachbarordner – Abbruch mit Pfad, außerhalb nichts geschrieben, Symlink und Nachbar unverändert', () => {
+    const d = td(), z = join(d, 'aus'), nachbar = join(d, 'nachbar');
+    mkdirSync(nachbar);
+    writeFileSync(join(nachbar, 'bleibt.txt'), 'Nachbardaten');
+    const r = erzeugeCli(['--ziel', z], { preload: vorlade(`
+      const o = cfs.mkdirSync;
+      cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(z)}) cfs.symlinkSync(${JSON.stringify(nachbar)}, ${JSON.stringify(join(z, 'art'))}); return e; };`) });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Symlink im Ausgabepfad, nichts geschrieben: ${join(z, 'art')}`);
+    expect(r.out).toContain(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${z}`);
+    expect(r.out).not.toContain('Erzeugung abgeschlossen');
+    expect(eintraege(nachbar)).toEqual(['bleibt.txt']);
+    expect(readFileSync(join(nachbar, 'bleibt.txt'), 'utf8')).toBe('Nachbardaten');
+    expect(readlinkSync(join(z, 'art'))).toBe(nachbar);
+    expect(readdirSync(d).sort()).toEqual(['aus', 'nachbar']);
+  }, ZEIT);
+
+  it('GR-55 P2: Symlink in einem tiefer verschachtelten Unterordner und Datei als Elternbestandteil – Abbruch, Fremddaten unverändert', () => {
+    const d = td(), z = join(d, 'aus'), nachbar = join(d, 'nachbar'), referenz = join(z, REF);
+    mkdirSync(nachbar);
+    let r = erzeugeCli(['--ziel', z], { preload: vorlade(`
+      const o = cfs.mkdirSync;
+      cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(referenz)}) cfs.symlinkSync(${JSON.stringify(nachbar)}, ${JSON.stringify(join(referenz, 'vorschau'))}); return e; };`) });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Symlink im Ausgabepfad, nichts geschrieben: ${join(referenz, 'vorschau')}`);
+    expect(readdirSync(nachbar)).toEqual([]);
+    const z2 = join(d, 'aus2');
+    r = erzeugeCli(['--ziel', z2], { preload: vorlade(`
+      const o = cfs.mkdirSync;
+      cfs.mkdirSync = function (p, ...a) { const e = o.call(this, p, ...a); if (String(p) === ${JSON.stringify(z2)}) cfs.writeFileSync(${JSON.stringify(join(z2, 'docs'))}, 'Datei statt Ordner'); return e; };`) });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`Kein Ordner im Ausgabepfad, nichts geschrieben: ${join(z2, 'docs')}`);
+    expect(readFileSync(join(z2, 'docs'), 'utf8')).toBe('Datei statt Ordner');
+    expect(readdirSync(d).sort()).toEqual(['aus', 'aus2', 'nachbar']);
+  }, ZEIT);
+
+  it('GR-55 P2: direkt importierte Erzeugungsfunktion und neueDatei() folgen keinem Symlink im Ausgabepfad', () => {
+    const d = td(), z = join(d, 'aus'), nachbar = join(d, 'nachbar');
+    mkdirSync(z);
+    mkdirSync(nachbar);
+    symlinkSync(nachbar, join(z, 'art'));
+    const code = `
+      import { erzeugen } from ${JSON.stringify(join(SKRIPTE, 'grafik-04-1.mjs'))};
+      import { neueDatei } from ${JSON.stringify(join(SKRIPTE, 'lib', 'image.mjs'))};
+      const f = [];
+      try { erzeugen(process.argv[1]); } catch (e) { f.push(e.message); }
+      try { neueDatei(process.argv[1] + '/art/x.txt', 'x'); } catch (e) { f.push(e.message); }
+      console.log(JSON.stringify(f));`;
+    const r = spawnSync(NODE, ['--input-type=module', '-e', code, z], { encoding: 'utf8' });
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout.trim())).toEqual([0, 1].map(() => `Symlink im Ausgabepfad, nichts geschrieben: ${join(z, 'art')}`));
+    expect(readdirSync(nachbar)).toEqual([]);
+  }, ZEIT);
+
+  // ---- P2: vollständiger Sollbestand ----
+  it('GR-55 P2: fehlende Referenzausgabe r08_abgleich-weltfigur.png unmittelbar vor der Validierung – Fehlerstatus, Diagnose, Ausgabe erhalten', () => {
+    const z = join(tmp, 'gr55-r08-fehlt'), f = `${REF}/r08_abgleich-weltfigur.png`;
+    const r = erzeugeCli(['--ziel', z], { preload: vorValidierung(`cfs.unlinkSync(z + '/' + ${JSON.stringify(f)});`) });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`fehlt: ${f}`);
+    expect(r.out).toContain(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${z}`);
+    expect(r.out).not.toContain('Erzeugung abgeschlossen');
+    expect(dateienIn(z)).toHaveLength(51);
+  }, ZEIT);
+
+  it('GR-55 P2: GPL-Palette bei gleicher Größe im selben Inode verändert – erkannt (Erzeugung, Ausgabevalidierung, Manifestprüfung)', () => {
+    const z = join(tmp, 'gr55-gpl'), p = join(z, ART.paletteGpl);
+    const r = erzeugeCli(['--ziel', z], { preload: vorValidierung(`
+      const p = z + '/art/palette/zahlenheim.gpl', t = cfs.readFileSync(p, 'utf8');
+      cfs.writeFileSync(p, t.replace(' 22  20  27\\tN0', ' 22  20  28\\tN0'));`) });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('GPL-Palettendatei weicht von Palette v2 ab (Zeile 5)');
+    expect(r.out).toContain(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${z}`);
+    expect(statSync(p).size).toBe(statSync(join(ROOT, ART.paletteGpl)).size);
+    expect(lauf('pruefen.mjs', ['--ziel', z]).code).toBe(1);
+    expect(lauf('pruefen.mjs', ['--ziel', z, '--ausgabe']).code).toBe(1);
+  }, ZEIT);
+
+  const BESTAND_FAELLE: Array<[string, (z: string) => void, string[], boolean]> = [
+    ['fehlendes Quellasset', (z) => unlinkSync(join(z, ART.gehweg)), [`fehlt: ${ART.gehweg}`], false],
+    ['fehlende Palettendatei', (z) => unlinkSync(join(z, ART.paletteGpl)), [`fehlt: ${ART.paletteGpl}`, 'GPL-Palettendatei fehlt'], false],
+    ['fehlende erwartete Datei mit Ersatzdatei (weiterhin 52 Dateien)', (z) => { unlinkSync(join(z, `${REF}/r09_assetbogen_4x.png`)); writeFileSync(join(z, `${REF}/r09_assetbogen_4x_kopie.png`), readFileSync(join(z, `${REF}/r09_assetbogen_1x.png`))); },
+      [`fehlt: ${REF}/r09_assetbogen_4x.png`, `unerwartete Datei: ${REF}/r09_assetbogen_4x_kopie.png`], true],
+    ['unerwartete Datei im Wurzelverzeichnis', (z) => writeFileSync(join(z, 'notiz.txt'), 'Notiz'), ['unerwartete Datei: notiz.txt'], true],
+    ['unerwartete Datei und unerwarteter Ordner in Unterverzeichnissen', (z) => { writeFileSync(join(z, `${REF}/vorschau/extra.png`), 'x'); mkdirSync(join(z, 'art', 'extra')); },
+      [`unerwartete Datei: ${REF}/vorschau/extra.png`, 'unerwarteter Ordner: art/extra'], true],
+    ['Symlink anstelle einer erwarteten regulären Datei', (z) => { const f = join(z, `${REF}/r09_assetbogen_4x.png`), k = `${z}-linkziel.png`; cpSync(f, k); unlinkSync(f); symlinkSync(k, f); },
+      [`Symlink (nicht verfolgt): ${REF}/r09_assetbogen_4x.png`], true],
+    ['beschädigtes Manifest-PNG', (z) => writeFileSync(join(z, ART.gehweg), 'kein PNG'), [`PNG nicht lesbar (beschädigt oder kein Bild): ${ART.gehweg}`, `keine PNG-Datei: ${ART.gehweg}`], false],
+  ];
+  for (const [name, manipuliere, befunde, manifestBesteht] of BESTAND_FAELLE) {
+    it(`GR-55 P2: Ausgabevalidierung – ${name}: Fehlerstatus, konkrete Diagnose, Ordner genannt, Daten erhalten`, () => {
+      const z = join(tmp, `gr55-bestand-${++tdNr}`);
+      cpSync(basis, z, { recursive: true });
+      manipuliere(z);
+      const vorher = eintraege(z).map((e) => [e, lstatSync(join(z, e)).isFile() ? readFileSync(join(z, e)).toString('hex') : lstatSync(join(z, e)).isSymbolicLink() ? readlinkSync(join(z, e)) : 'dir']);
+      if (name.includes('52')) expect(dateienIn(z)).toHaveLength(52);
+      const r = lauf('pruefen.mjs', ['--ziel', z, '--ausgabe']);
+      expect(r.code, r.out).toBe(1);
+      expect(r.out).not.toContain('**Ergebnis:** bestanden');
+      for (const b of befunde) expect(r.out).toContain(b);
+      expect(r.out).toContain(`Geprüfter Ordner: ${z} (vollständige Ausgabevalidierung)`);
+      expect(eintraege(z).map((e) => [e, lstatSync(join(z, e)).isFile() ? readFileSync(join(z, e)).toString('hex') : lstatSync(join(z, e)).isSymbolicLink() ? readlinkSync(join(z, e)) : 'dir'])).toEqual(vorher);
+      // engere Manifestprüfung (ohne --ausgabe) behält ihre bisherige Funktion
+      expect(lauf('pruefen.mjs', ['--ziel', z]).code).toBe(manifestBesteht ? 0 : 1);
+    }, ZEIT);
+  }
+
+  // ---- P3: Werkzeugdiagnosen ----
+  it('GR-55 P3: regression.mjs und vorher-nachher.mjs ohne ImageMagick – Exit 2 vor dem Anlegen eines Ordners', () => {
+    const d = td();
+    for (const skript of ['regression.mjs', 'vorher-nachher.mjs']) {
+      const r = lauf(skript, [], { PATH: dirname(NODE), TMPDIR: d });
+      expect(r.code, skript).toBe(2);
+      expect(r.out, skript).toContain('ImageMagick-Werkzeug „convert“ nicht gefunden');
+    }
+    expect(readdirSync(d)).toEqual([]);
   }, ZEIT);
 
   // ---- N03: Schattenbeschnitt ----

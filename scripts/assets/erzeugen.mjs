@@ -7,7 +7,8 @@
  * 2. Neuer Ausgabeordner (lib/ausgabe.mjs): ohne --ziel ein neuer eindeutiger Ordner im temporären Verzeichnis,
  *    mit --ziel ein neu anzulegender Ordner außerhalb des Repositorys; vorhandene Pfade werden abgelehnt.
  * 3. Erzeugung aller Assets in diesen Ordner, nur als neue Dateien (nie überschreibend).
- * 4. Vollständige Asset-Prüfung (pruefen.mjs) im Ausgabeordner.
+ * 4. Vollständige Ausgabevalidierung (pruefen.mjs --ausgabe, GR-55): Asset-Prüfung und gesamter Ordner gegen den
+ *    Sollbestand (52 Dateien; fehlende, unerwartete Einträge und Symlinks werden benannt).
  * Ergebnis: Exit 0 erst nach bestandener Prüfung („technisch geprüft“, keine gestalterische Freigabe), sonst
  * Exit 1 mit Ursache und dem Vermerk „NICHT freigegeben“. Der Ausgabeordner bleibt in jedem Fall erhalten
  * (Sichtung bzw. Diagnose); es gibt keine automatische Übernahme ins Repository und keine automatische Löschung.
@@ -15,11 +16,12 @@
  * Reproduktionsnachweis: node scripts/assets/regression.mjs.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { im, Img } from './lib/image.mjs';
 import { quellWurzel, fehlerAbfangen } from './lib/pfade.mjs';
+import { SOLLBESTAND } from './sollbestand.mjs';
 import { neuerAusgabeordner } from './lib/ausgabe.mjs';
 import * as basis from './grafik-04-1.mjs';
 import * as r08 from './grafik-04-1-r08.mjs';
@@ -44,7 +46,6 @@ for (const e of EINGABEN) {
 // 2. Neuer Ausgabeordner; ein Fehler hier hat nichts angelegt
 const AUS = neuerAusgabeordner(ANGABE);
 console.log(`Ausgabeordner: ${AUS}`);
-const anzahl = (d) => readdirSync(d).reduce((n, x) => n + (statSync(join(d, x)).isDirectory() ? anzahl(join(d, x)) : 1), 0);
 const nichtFreigegeben = (grund) => {
   console.error(`Fehler: ${grund}`);
   console.error(`Ausgabe NICHT freigegeben, zur Diagnose erhalten: ${AUS}`);
@@ -56,12 +57,12 @@ for (const [name, schritt] of SCHRITTE) {
   try { schritt(AUS); } catch (e) { nichtFreigegeben(`Erzeugung abgebrochen in ${name}: ${e.message}`); }
 }
 
-// 4. Vollständige Asset-Prüfung im Ausgabeordner
+// 4. Vollständige Ausgabevalidierung im Ausgabeordner (verbindlich, GR-55)
 try {
-  execFileSync(process.execPath, [join(HIER, 'pruefen.mjs'), '--ziel', AUS], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+  execFileSync(process.execPath, [join(HIER, 'pruefen.mjs'), '--ziel', AUS, '--ausgabe'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
 } catch (e) {
   const befunde = String(e.stdout || '').split('\n').filter((z) => z.includes('**Fehler:**')).map((z) => z.split('|').filter((x) => x.trim()).filter((x, k) => k === 0 || x.includes('Fehler')).join(':')).join('\n  ');
-  nichtFreigegeben(`Asset-Prüfung im Ausgabeordner fehlgeschlagen.\n  ${befunde || String(e.stderr || e.message).trim()}`);
+  nichtFreigegeben(`Ausgabevalidierung im Ausgabeordner fehlgeschlagen.\n  ${befunde || String(e.stderr || e.message).trim()}`);
 }
-console.log(`Erzeugung abgeschlossen: ${AUS} (${anzahl(AUS)} Dateien, Asset-Prüfung bestanden).`);
+console.log(`Erzeugung abgeschlossen: ${AUS} (${SOLLBESTAND.length} von ${SOLLBESTAND.length} erwarteten Dateien, vollständige Ausgabevalidierung und Asset-Prüfung bestanden).`);
 console.log('Technisch geprüft, nicht gestalterisch freigegeben und nicht ins Repository übernommen. Ordner bleibt zur Sichtung erhalten.');

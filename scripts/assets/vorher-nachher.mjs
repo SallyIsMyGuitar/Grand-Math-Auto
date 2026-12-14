@@ -7,7 +7,6 @@
  * bleibt erhalten. Übernahme der Bilder manuell. Abnahmebilder, keine Assets; nicht Teil der Produktionsregression.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { im, neueDatei } from './lib/image.mjs';
 import { ROOT, REF, fehlerAbfangen } from './lib/pfade.mjs';
@@ -16,20 +15,26 @@ import { neuerAusgabeordner } from './lib/ausgabe.mjs';
 fehlerAbfangen();
 const VORHER = '202ef5d';
 const i = process.argv.indexOf('--ziel');
-const AUS = neuerAusgabeordner(i > 0 ? (process.argv[i + 1] ?? '') : undefined, 'gma-vn-');
-mkdirSync(join(AUS, 'vorher'));
+// 1. Vorprüfung und alle Bilder im Speicher (GR-55): ImageMagick und Git-Historie vor dem Anlegen des Ordners
+im('convert', ['-version'], { stdio: 'ignore' });
 const alt = (name) => {
-  const ziel = join(AUS, 'vorher', name);
-  let inhalt;
-  try { inhalt = execFileSync('git', ['-C', ROOT, 'show', `${VORHER}:docs/zahlenheim/grafik-04/referenz/${name}`], { stdio: ['ignore', 'pipe', 'pipe'] }); }
-  catch { throw new Error(`${name} aus Commit ${VORHER} nicht lesbar (Git-Historie vollständig vorhanden?). Ausgabe erhalten: ${AUS}`); }
-  neueDatei(ziel, inhalt);
-  return ziel;
+  try { return execFileSync('git', ['-C', ROOT, 'show', `${VORHER}:docs/zahlenheim/grafik-04/referenz/${name}`], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }); }
+  catch { throw new Error(`${name} aus Commit ${VORHER} nicht lesbar (Git-Historie vollständig vorhanden?); nichts angelegt.`); }
 };
 const kv = alt('r09_referenzkomposition_1x.png'), bv = alt('r09_assetbogen_1x.png');
-const neu = (name) => { const p = join(AUS, name); neueDatei(p, ''); return p; }; // Platz exklusiv belegen, dann füllen
-im('convert', ['(', kv, '-scale', '300%', ')', '(', '-size', '24x768', 'xc:#2E2C36', ')', '(', join(REF, 'r09_referenzkomposition_1x.png'), '-scale', '300%', ')',
-  '+append', '-strip', neu('r091_vorher-nachher_komposition_3x.png')]);
-im('convert', ['(', bv, '-scale', '300%', ')', '(', join(REF, 'r09_assetbogen_1x.png'), '-scale', '300%', ')',
-  '-background', '#2E2C36', '-gravity', 'northwest', '-append', '-strip', neu('r091_vorher-nachher_assetbogen_3x.png')]);
+// ImageMagick liest das Vorher-Bild von stdin und gibt das fertige PNG über stdout aus; es öffnet keine Zieldatei.
+const bild = (vorher, args) => im('convert', args, { input: vorher, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'pipe'] });
+const komposition = bild(kv, ['(', 'png:-', '-scale', '300%', ')', '(', '-size', '24x768', 'xc:#2E2C36', ')', '(', join(REF, 'r09_referenzkomposition_1x.png'), '-scale', '300%', ')',
+  '+append', '-strip', 'PNG:-']);
+const bogen = bild(bv, ['(', 'png:-', '-scale', '300%', ')', '(', join(REF, 'r09_assetbogen_1x.png'), '-scale', '300%', ')',
+  '-background', '#2E2C36', '-gravity', 'northwest', '-append', '-strip', 'PNG:-']);
+
+// 2. Neuer Ausgabeordner, dann ausschließlich neue Dateien über neueDatei()
+const AUS = neuerAusgabeordner(i > 0 ? (process.argv[i + 1] ?? '') : undefined, 'gma-vn-');
+try {
+  neueDatei(join(AUS, 'vorher', 'r09_referenzkomposition_1x.png'), kv);
+  neueDatei(join(AUS, 'vorher', 'r09_assetbogen_1x.png'), bv);
+  neueDatei(join(AUS, 'r091_vorher-nachher_komposition_3x.png'), komposition);
+  neueDatei(join(AUS, 'r091_vorher-nachher_assetbogen_3x.png'), bogen);
+} catch (e) { throw new Error(`${e.message}. Ausgabe erhalten: ${AUS}`); }
 console.log(`Vorher-nachher-Bilder (r091_*) geschrieben nach ${AUS}; nicht ins Repository übernommen, Ordner bleibt erhalten.`);

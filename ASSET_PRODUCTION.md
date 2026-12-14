@@ -889,35 +889,37 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 **Regressionstests:** `tests/unit/assets-uebernahme.test.ts` (38, davon 11 neu) und 5 neue CLI-Gegenproben in `tests/unit/assets-pipeline.test.ts` (65 Asset-Tests); siehe `TESTING.md`.
 
 ### 12.12 GRAFIK-04.1.15 – Ausgabeordnerverfahren (GR-54, Variante B) – **aktuell verbindlich**
-**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); sechstes unabhängiges Review ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. **Ersetzt** die automatische Übernahme in vorhandene Zielverzeichnisse samt Sicherung, Rücksicherung, Sperre, Quarantäne, Transaktionsprotokoll und automatischer Bereinigung (12.4, 12.7 N02, 12.8, 12.9, 12.10, 12.11; GRAFIK-N02, GR-48, GR-52, GR-53). Alle übrigen Qualitätsanforderungen gelten unverändert (12.2, 12.3, 12.5 ohne N02, 12.6).
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37); Architektur im sechsten unabhängigen Review grundsätzlich bestätigt, Umsetzung durch GR-55 präzisiert (12.13); erneutes unabhängiges Review ausstehend, **nicht** technisch freigegeben. N01, alle 22 Referenzassets, beide Palettendateien und `art/` bytegleich zu `14b0661`. **Ersetzt** die automatische Übernahme in vorhandene Zielverzeichnisse samt Sicherung, Rücksicherung, Sperre, Quarantäne, Transaktionsprotokoll und automatischer Bereinigung (12.4, 12.7 N02, 12.8, 12.9, 12.10, 12.11; GRAFIK-N02, GR-48, GR-52, GR-53). Alle übrigen Qualitätsanforderungen gelten unverändert (12.2, 12.3, 12.5 ohne N02, 12.6).
 
 **Entscheidung des Game Directors (GR-54):** Einfachheit vor Vollautomatisierung, Datenerhalt vor automatischer Bereinigung. Grand Math Auto braucht reproduzierbare, geprüfte und versionierte Assets, keine eigene Dateisystem-Transaktionsverwaltung. Erzeugung, Validierung, Reproduzierbarkeitsprüfung, gestalterische Freigabe und Übernahme sind getrennt; die Übernahme ins Repository geschieht bewusst von Hand, die Änderungsverfolgung übernimmt Git.
 
 **Befehle (aus jedem Verzeichnis; Voraussetzung ImageMagick 6):**
 | Befehl | Wirkung |
 |---|---|
-| `node scripts/assets/erzeugen.mjs` | erzeugt alle Assets in einen **neuen** Ordner `<tmp>/gma-assets-XXXXXX` (Rechte 0700), prüft ihn vollständig und gibt den Pfad aus |
-| `node scripts/assets/erzeugen.mjs --ziel ~/gma-ausgabe-2026-12-14` | wie oben, der angegebene Ordner wird neu angelegt; abgelehnt werden vorhandene Pfade (auch leere Ordner, Dateien, Symlinks), fehlende Elternordner und Pfade im Repository |
-| `node scripts/assets/pruefen.mjs [--ziel <ordner>] [--bericht <neue datei.md>]` | Asset-Prüfung; liest nur. `--bericht` legt den Bericht nur als neue Datei an |
+| `node scripts/assets/erzeugen.mjs` | erzeugt alle Assets in einen **neuen** Ordner `<tmp>/gma-assets-XXXXXX` (Rechte 0700), validiert ihn vollständig (`pruefen.mjs --ausgabe`) und gibt den Pfad aus |
+| `node scripts/assets/erzeugen.mjs --ziel ~/gma-ausgabe-2026-12-14` | wie oben, der angegebene Ordner wird neu angelegt; abgelehnt werden vorhandene Pfade (auch leere Ordner, Dateien, Symlinks), fehlende Elternordner und Pfade im Repository (GR-55: auch über `TMPDIR`, Symlinks oder Namen wie `..beweise`) |
+| `node scripts/assets/pruefen.mjs [--ziel <ordner>] [--bericht <neue datei.md>]` | Manifestprüfung (22 Assets, Bestand `art/src/`, beide Palettendateien), z. B. des Repositorys; liest nur. `--bericht` legt den Bericht nur als neue Datei an |
+| `node scripts/assets/pruefen.mjs --ziel <ausgabe> --ausgabe` | vollständige Ausgabevalidierung (GR-55): zusätzlich gesamter Ordner gegen den Sollbestand von 52 Dateien (fehlend, unerwartet, Symlinks, Dateityp benannt) |
 | `node scripts/assets/regression.mjs [--nur-pixel]` | zwei unabhängige Erzeugungen in neue Ordner A und B unter `<tmp>/gma-regression-XXXXXX`, A = B bytegleich, A = eingecheckter Bestand, Asset-Prüfung, Repository vor/nach unverändert; Ordner bleibt erhalten |
 | `node scripts/assets/vorher-nachher.mjs [--ziel <neuer ordner>]` | Abnahmebilder `r091_*` in einen neuen Ordner (nicht ins Repository) |
 
 **Verhalten:**
-- Vorprüfung (ImageMagick, KI-Quelle) vor dem Anlegen des Ausgabeordners; ein Fehler hier legt nichts an.
+- Vorprüfung (ImageMagick, KI-Quelle; bei `vorher-nachher.mjs` auch Git-Historie, bei `regression.mjs` ImageMagick) vor dem Anlegen des Ausgabeordners; ein Fehler hier legt nichts an. Fehlt ImageMagick später, nennt die Meldung einen bereits angelegten Ordner.
 - Der Ausgabeordner wird atomar per `mkdir` (ohne `recursive`) bzw. `mkdtemp` angelegt. Zwei Läufe mit derselben `--ziel`-Angabe: genau einer legt den Ordner an, der andere bricht ab. Läufe ohne `--ziel` erhalten immer getrennte Ordner, auch parallel.
-- Geschrieben wird ausschließlich über `neueDatei()` (Flag `wx`): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad.
-- Exit 0 erst nach bestandener vollständiger Asset-Prüfung („technisch geprüft, nicht gestalterisch freigegeben, nicht ins Repository übernommen“). Bei Fehlern Exit 1 mit Ursache und „Ausgabe NICHT freigegeben, zur Diagnose erhalten: <pfad>“; ohne ImageMagick Exit 2.
+- Geschrieben wird ausschließlich über `neueDatei()` (Flag `wx`): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad. Fehlende Unterordner legt `neueDatei()` einzeln an und lehnt jeden Symlink und jeden Nicht-Ordner im Pfad ab (GR-55). ImageMagick gibt nur über stdout aus und öffnet nie selbst eine Zieldatei.
+- Exit 0 erst nach bestandener vollständiger Ausgabevalidierung (Sollbestand und Asset-Prüfung) („technisch geprüft, nicht gestalterisch freigegeben, nicht ins Repository übernommen“). Bei Fehlern Exit 1 mit Ursache und „Ausgabe NICHT freigegeben, zur Diagnose erhalten: <pfad>“; ohne ImageMagick Exit 2.
 - Die Erzeugungsmodule `grafik-04-1.mjs` und `grafik-04-1-r08.mjs` exportieren `erzeugen(ausgabe)` und sind keine eigenständigen Skripte mehr; ein Direktaufruf endet ohne zu schreiben. Die frühere Umgebungsvariable `GMA_ASSET_ZIEL` gibt es nicht mehr. `GMA_ASSET_QUELLEN` lenkt weiterhin nur die (gelesenen) Eingaben um.
 - Keine Lösch-, Umbenennungs-, Link- oder Kopieroperation im Produktionspfad (als Test abgesichert).
 
 **Manuelle Übernahme freigegebener Assets:**
 1. Erzeugen: `node scripts/assets/erzeugen.mjs` (Pfad aus der Ausgabe notieren).
-2. Technisch validieren: Exit 0 und „Asset-Prüfung bestanden“; bei Bedarf `node scripts/assets/regression.mjs`.
-3. Gestalterisch prüfen und vom Game Director freigeben lassen (die technische Prüfung ist keine Freigabe).
-4. Vergleichen: `git status` muss sauber sein oder eigene, nicht eingecheckte Änderungen bewusst berücksichtigen; dann z. B. `diff -rq <ausgabe>/art art` und `diff -rq <ausgabe>/docs/zahlenheim/grafik-04/referenz docs/zahlenheim/grafik-04/referenz`.
-5. Nur die gewünschten, freigegebenen Dateien einzeln kopieren (`cp <ausgabe>/<pfad> <pfad>`), keine Ordner pauschal.
-6. `git diff --stat` und `git status` kontrollieren; `node scripts/assets/pruefen.mjs` auf dem Repository ausführen.
-7. Gezielt committen (`git add <pfade>`), Assetregister und Prüfbericht nachziehen.
+2. Technisch validieren: Exit 0 und „vollständige Ausgabevalidierung und Asset-Prüfung bestanden“.
+3. **Reproduzierbarkeit prüfen (verbindlich, GR-54/GR-55):** `node scripts/assets/regression.mjs` muss bestehen (zwei unabhängige Läufe bytegleich, Lauf A bytegleich zum freigegebenen Bestand). Erst danach folgt die gestalterische Prüfung.
+4. Gestalterisch prüfen und vom Game Director freigeben lassen (die technische Prüfung ist keine Freigabe).
+5. Vergleichen: `git status` muss sauber sein oder eigene, nicht eingecheckte Änderungen bewusst berücksichtigen; dann z. B. `diff -rq <ausgabe>/art art` und `diff -rq <ausgabe>/docs/zahlenheim/grafik-04/referenz docs/zahlenheim/grafik-04/referenz`.
+6. Nur die gewünschten, freigegebenen Dateien einzeln kopieren (`cp <ausgabe>/<pfad> <pfad>`), keine Ordner pauschal.
+7. `git diff --stat` und `git status` kontrollieren; `node scripts/assets/pruefen.mjs` auf dem Repository ausführen.
+8. Gezielt committen (`git add <pfade>`), Assetregister und Prüfbericht nachziehen.
 
 Git schützt nur versionierte Inhalte. Nicht eingecheckte lokale Dateien (z. B. Arbeitsstände unter `art/`) sind durch Git nicht gesichert; vor dem Kopieren prüfen.
 
@@ -931,4 +933,33 @@ Git schützt nur versionierte Inhalte. Nicht eingecheckte lokale Dateien (z. B. 
 
 **Spätere Anpassung PR #38 (offene Aufgabe, erst nach dem Merge von #37 und auf ausdrückliche Anweisung des Game Directors):** `scripts/assets/serie/erzeugen.mjs` nutzt `uebernehmen()` aus `lib/uebernahme.mjs`, `rmSync(arbeit, { recursive: true })` und das Standardziel Repository; `serie/produktion.mjs` nutzt `erzeugungsZiel()`/`GMA_ASSET_ZIEL` und löscht temporäre GIF-Einzelbilder per `rmSync`; `serie/regression.mjs` löscht seinen Ordner per `rmSync`. Umstellung: `produktion.mjs` als Modul `erzeugen(ausgabe)`, Aufruf aus `serie/erzeugen.mjs` mit `neuerAusgabeordner()`, Validierung per `pruefen.mjs --manifest serie --ziel <ausgabe>`, keine Übernahme; GIF-Einzelbilder in einen Unterordner der Ausgabe (bleiben erhalten) oder per Pipe an `convert`; `serie/regression.mjs` wie `regression.mjs`. Betroffene Tests: `tests/unit/assets-serie.test.ts` (Kartenmodell-Probe „Ziel unverändert“ → „nichts angelegt“, Erzeugungsläufe mit `--ziel`), `tests/unit/assets-uebernahme.test.ts` (auf #38 noch vorhanden, entfällt), Übernahmeproben in `assets-pipeline.test.ts` (Merge mit diesem Stand). Die Wartungsbefehle `serie/kartenmodell.mjs --schreiben` und `serie/rahmen-einfrieren.mjs` schreiben bewusst eingecheckte Quelldaten; ob sie ebenfalls nur neue Dateien schreiben sollen, entscheidet der Game Director.
 
-**Grenzen:** Ein fremder Prozess, der während eines Laufs in den neu angelegten Ordner schreibt, kann die Ausgabe verfälschen; das erkennt die anschließende Asset-Prüfung oder spätestens der Vergleich vor der manuellen Übernahme, gelöscht oder überschrieben wird dabei nichts. Elternpfade dürfen Symlinks enthalten (z. B. `/var` unter macOS); geprüft wird der aufgelöste Pfad. Kein Schutz gegen ein Überschreiben durch manuelle Kopierbefehle.
+**Grenzen:** Ein fremder Prozess, der während eines Laufs in den neu angelegten Ordner schreibt, kann die Ausgabe verfälschen; gelöscht oder überschrieben wird dabei nichts. Was erkannt wird, ist nach Prüfschritt getrennt (12.13): fehlende, zusätzliche, falsch typisierte Einträge und Symlinks (Bestandsprüfung), inhaltliche Fehler der 22 Manifest-Assets und beider Palettendateien (fachliche Validierung), jede Byteabweichung aller 52 Dateien gegenüber dem freigegebenen Bestand (Bytevergleich der Regression) und gestalterische Mängel (manuelle Sichtung). Eine beliebige inhaltliche Fremdänderung einer Referenzausgabe erkennt die Validierung allein nicht. Elternpfade oberhalb des Ausgabeordners dürfen Symlinks enthalten (z. B. `/var` unter macOS); geprüft wird der aufgelöste Pfad. Kein Schutz gegen ein Überschreiben durch manuelle Kopierbefehle.
+
+### 12.13 GRAFIK-04.1.16 – Präzisierung des Ausgabeordnerverfahrens (GR-55)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37), Ausgangsstand `a657a47`; unabhängiges Review ausstehend, **nicht** technisch freigegeben. GR-55 präzisiert die Umsetzung von GR-54 und ersetzt dessen Architekturentscheidung nicht: keine Übernahme, Rücksicherung, Löschung, Inode-, Deskriptor- oder Transaktionsverwaltung. N01 (`manifest.mjs`, `lib/regeln.mjs`, `grafik-04-1/`) unverändert gegenüber `c044ba2`, `art/` unverändert gegenüber `14b0661`.
+
+**Befunde des sechsten unabhängigen Reviews und Korrektur:**
+| Befund | Ursache | Korrektur |
+|---|---|---|
+| P1 `vorher-nachher.mjs` überschreibt Inhalte am Bildziel | Ziel mit `wx` leer reserviert, danach öffnete ImageMagick denselben Pfad erneut zum Schreiben; der statische Test sah den Kindprozess nicht | Alle Eingaben (ImageMagick, Git-Historie) vor dem Anlegen des Ordners; ImageMagick liest das Vorher-Bild von stdin und gibt das fertige PNG über stdout aus; dann `neueDatei()`. `im()` lehnt jedes ImageMagick-Dateiziel und `-write` zur Laufzeit ab (gilt für alle Produktionspfade) |
+| P2 Repositorygrenze umgehbar | Präfixvergleich `startsWith('..')` behandelte `..beweise` als außerhalb; Standardziel (`TMPDIR`) ohne Prüfung | `neuerAusgabeordner()`: ein Weg für Standard- und explizites Ziel; übergeordneter Ordner per `realpath` aufgelöst, Vergleich nach ganzen Pfadbestandteilen; Ablehnung vor jeder Anlage. Legitime Symlinks oberhalb (macOS `/var`) bleiben zulässig, der Ausgabeordner ist kanonisch |
+| P2 Symlink im Ausgabeordner (`aus/art`) | `mkdirSync(…, { recursive: true })` und `wx` folgen Symlinks in Elternbestandteilen | `neueDatei()` legt fehlende Unterordner über `ordner()` einzeln an und prüft jeden Pfadbestandteil per `lstat`: Symlink, Datei oder anderer Typ → Abbruch mit Pfad, nichts verändert. Kein rekursives `mkdir` mehr in den Erzeugungsmodulen; gilt auch für direkt importierte Funktionen |
+| P2 Erfolg bei unvollständiger Ausgabe | Nur 22 Manifest-Assets und Paletten-PNG geprüft, übriger Bestand nur gezählt; GPL nicht inhaltlich geprüft | Sollbestand `scripts/assets/sollbestand.mjs` (aus dem Manifest abgeleitet, 52 Dateien; die Erzeugungsmodule schreiben genau diese Pfade); `pruefen.mjs --ausgabe` vergleicht den gesamten Ordner damit; GPL exakt gegen `PALETTE_GPL` (`lib/palette.mjs`, auch Quelle der Erzeugung); `erzeugen.mjs` und `regression.mjs` nutzen die vollständige Validierung verbindlich |
+| P3 Werkzeugdiagnosen | `regression.mjs` und `vorher-nachher.mjs` legten den Ordner vor der Werkzeugprüfung an | Vorprüfung vor dem Anlegen; ein später fehlendes Werkzeug nennt bereits angelegte Ordner |
+| P3 Dokumentation | 12.12 nannte die Reproduzierbarkeitsprüfung „bei Bedarf“ | 12.12, Schritt 3: verbindlich; Erkennungsaussagen nach Prüfschritt getrennt (unten) |
+
+**Einheitlicher Schreibweg:** Jede Datei der Asset-Skripte entsteht über `neueDatei()` in `lib/image.mjs` (einziges `writeFileSync`, Flag `wx`), jeder Unterordner über `ordner()` (lstat je Bestandteil, `mkdir` ohne `recursive`), jeder Ausgabeordner über `neuerAusgabeordner()`. ImageMagick schreibt nur nach stdout. Statisch abgesichert: kein `recursive: true`, kein `mkdirSync`/`mkdtempSync` außerhalb von `lib/image.mjs` und `lib/ausgabe.mjs`, kein ImageMagick-Dateiziel; zur Laufzeit lehnt `im()` Dateiziele ab.
+
+**Vollständige Ausgabevalidierung (`pruefen.mjs --ziel <ausgabe> --ausgabe`):** technischer Erfolg nur, wenn alle 52 erwarteten Dateien vorhanden und reguläre Dateien sind (PNG-Signatur bei `.png`), keine unerwarteten Dateien oder Ordner und keine Symlinks im gesamten Ordner liegen, beide Palettendateien inhaltlich stimmen (PNG 45 × 1 mit Palette v2; GPL exakt: Kopf, Farbwerte, Reihenfolge, Zeilenformat) und alle bisherigen fachlichen und grafischen Asset-Prüfungen bestehen. Befunde werden einzeln benannt („fehlt: …“, „unerwartete Datei: …“, „Symlink (nicht verfolgt): …“, „keine reguläre Datei: …“), der geprüfte Ordner wird ausgegeben, Exit 1, nichts wird verändert oder entfernt. Ohne `--ausgabe` bleibt die engere Manifestprüfung (auch für das Repository, das weitere Dateien wie `r091_*` und den Prüfbericht enthält) unverändert erhalten.
+
+**Was welcher Schritt erkennt:**
+| Schritt | erkennt | erkennt nicht |
+|---|---|---|
+| Bestandsprüfung (`--ausgabe`) | fehlende, zusätzliche, falsch typisierte Einträge, Symlinks | inhaltliche Änderung einer vorhandenen Referenzausgabe mit gültiger PNG-Signatur |
+| Fachliche Validierung | Regelverstöße der 22 Manifest-Assets, Abweichungen beider Palettendateien | Änderungen der 28 Referenzausgaben (Vorschauen, R-09, R-08-Abgleich), solange sie Bestand und Signatur erfüllen |
+| Bytevergleich (`regression.mjs`, verbindlich) | jede Byteabweichung aller 52 Dateien gegenüber dem freigegebenen Bestand und zwischen zwei Läufen | gestalterische Mängel eines neuen, noch nicht freigegebenen Stands |
+| Manuelle Sichtung und Freigabe | gestalterische Mängel | – |
+
+**Grenzen:** Keine atomare Absicherung gegen einen gleichzeitigen Austausch von Pfadbestandteilen zwischen Prüfung und Schreibzugriff (unter GR-54 nicht gefordert); ein vor dem Schreibzugriff vorhandener Symlink wird erkannt. Die Repositoryprüfung vergleicht kanonische Pfade (`realpath`); Bind-Mounts oder Hardlinks auf Repository-Ordner erkennt sie nicht. Die Bestandsprüfung erkennt keine beliebige inhaltliche Fremdänderung (siehe Tabelle).
+
+**Regressionstests:** 19 neue Tests „GR-55: …“ in `tests/unit/assets-pipeline.test.ts` (80 Asset-Tests plus CI-Pflichttest); Ergebnisse gegen `a657a47` in `TESTING.md`.

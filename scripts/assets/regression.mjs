@@ -10,10 +10,10 @@
  * 3. A muss mit dem eingecheckten, freigegebenen Bestand übereinstimmen: gleiche Dateimenge in art/palette,
  *    art/src und der Referenz (ohne nicht erzeugte Dateien r091_*, Prüfbericht), byte- und pixelgleich
  *    (--nur-pixel: Byteabweichungen nur gemeldet, z. B. bei anderen zlib-/ImageMagick-Builds).
- * 4. Asset-Prüfung auf A.
+ * 4. Vollständige Ausgabevalidierung auf A (pruefen.mjs --ausgabe: Asset-Prüfung und Sollbestand, GR-55).
  * 5. Eingecheckter Bestand vor und nach dem Lauf unverändert.
  * Der Regressionsordner bleibt zur Sichtung erhalten; sein Pfad wird ausgegeben (manuelle Bereinigung).
- * Exit-Code 0 bestanden, 1 Abweichung, 2 ohne ImageMagick.
+ * Exit-Code 0 bestanden, 1 Abweichung, 2 ohne ImageMagick (Vorprüfung vor dem Anlegen des Regressionsordners).
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -62,6 +62,8 @@ function vergleiche(a, b, nameA, nameB, pixelReicht) {
   return { fehler, hinweise };
 }
 
+im('convert', ['-version'], { stdio: 'ignore' }); // Vorprüfung vor dem Anlegen (GR-55)
+im('identify', ['-version'], { stdio: 'ignore' });
 const ordner = neuerAusgabeordner(undefined, 'gma-regression-');
 const A = join(ordner, 'A'), B = join(ordner, 'B');
 const fehler = [], hinweise = [];
@@ -75,8 +77,8 @@ try {
   const ab = vergleiche(a, b, 'Lauf A', 'Lauf B', false);
   const ar = vergleiche(a, repoVorher, 'Lauf A', 'Repository', nurPixel);
   fehler.push(...ab.fehler, ...ar.fehler); hinweise.push(...ab.hinweise, ...ar.hinweise);
-  try { execFileSync(process.execPath, [join(ROOT, 'scripts/assets/pruefen.mjs'), '--ziel', A], { stdio: ['ignore', 'ignore', 'inherit'] }); }
-  catch { fehler.push('Asset-Prüfung auf Lauf A nicht bestanden'); }
+  try { execFileSync(process.execPath, [join(ROOT, 'scripts/assets/pruefen.mjs'), '--ziel', A, '--ausgabe'], { stdio: ['ignore', 'ignore', 'inherit'] }); }
+  catch { fehler.push('Ausgabevalidierung auf Lauf A nicht bestanden'); }
   const repoNachher = stand(ROOT, true);
   fehler.push(...vergleiche(repoVorher, repoNachher, 'Repository vorher', 'Repository nachher', false).fehler.map((f) => `Repository verändert: ${f}`));
   console.log(`Regression: ${a.size} erzeugte Dateien je Lauf, ${repoVorher.size} eingecheckte Dateien verglichen (${nurPixel ? 'Repository pixelgleich' : 'byte- und pixelgleich'}; Lauf A/B bytegleich).`);
@@ -85,6 +87,6 @@ try {
 }
 hinweise.forEach((h) => console.log(`Hinweis: ${h}`));
 fehler.forEach((f) => console.log(`FEHLER: ${f}`));
-console.log(fehler.length ? 'Regression NICHT bestanden.' : 'Regression bestanden: zwei Läufe in neuen Ausgabeordnern bytegleich, identisch mit dem freigegebenen Bestand, Asset-Prüfung bestanden, Repository unverändert.');
+console.log(fehler.length ? 'Regression NICHT bestanden.' : 'Regression bestanden: zwei Läufe in neuen Ausgabeordnern bytegleich, identisch mit dem freigegebenen Bestand, Ausgabevalidierung bestanden, Repository unverändert.');
 console.log(`Ausgaben erhalten (manuell entfernen, wenn nicht mehr benötigt): ${ordner}`);
 process.exit(fehler.length ? 1 : 0);
