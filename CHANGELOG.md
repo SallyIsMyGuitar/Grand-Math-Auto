@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.18 Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58, 15.12.2026, 0.9.0-prototype unverändert)
+- `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
+- Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
+- 4 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
 ## Unveröffentlicht – GRAFIK-04.2.3 Serienproduktion nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert)
 - PR #38 auf den Stand GR-56 von #37 nachgezogen (Merge, keine History-Rewrites).
 - `serie/erzeugen.mjs`: Erzeugung nur in einen neuen Ausgabeordner, vollständige Ausgabevalidierung, keine Übernahme ins Repository, keine Löschung; `serie/produktion.mjs` als Modul ohne Direktaufruf, GIFs ohne temporäre Dateien.

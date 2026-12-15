@@ -5,7 +5,7 @@
  * Ausgaben (GR-54): Die Erzeugung schreibt ausschließlich in einen neu angelegten Ausgabeordner (lib/ausgabe.mjs),
  * nie ins Repository. Eingaben (KI-Quelle von R-08) liegen unter ROOT bzw. GMA_ASSET_QUELLEN (nur gelesen).
  */
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -15,6 +15,16 @@ export const REF_REL = 'docs/zahlenheim/grafik-04/referenz';
 export const BEREICHE = ['art/palette', 'art/src', REF_REL];
 /** Nicht erzeugte Dateien in diesen Bereichen: Vorher-nachher-Bilder (vorher-nachher.mjs) und Prüfbericht. */
 export const NICHT_ERZEUGT = /(^|\/)(r091_[^/]*\.png|pruefbericht\.md)$/;
+
+/**
+ * true, wenn p die wurzel selbst ist oder darin liegt (GR-55, gemeinsam seit GR-58). Verglichen werden ganze
+ * Pfadbestandteile, nie Zeichenkettenpräfixe: „..bericht.md“ oder „..beweise“ sind Einträge innerhalb der wurzel,
+ * nur „..“ selbst und „../…“ liegen außerhalb. Beide Pfade absolut; die Auflösung von Symlinks ist Sache des Aufrufers.
+ */
+export function liegtIn(wurzel, p) {
+  const r = relative(wurzel, p);
+  return r === '' || !(isAbsolute(r) || r === '..' || r.startsWith(`..${sep}`));
+}
 
 /** Wurzel der Eingaben (KI-Quellen); Standard ROOT, für Tests über GMA_ASSET_QUELLEN umlenkbar. */
 export function quellWurzel() {

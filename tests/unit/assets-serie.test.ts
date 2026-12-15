@@ -8,7 +8,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
@@ -315,6 +315,57 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     const r = validiere(z);
     expect(r.code).toBe(1);
     expect(r.out).toContain(`keine GIF-Datei: ${DOK}/animation/brunnen.gif`);
+  });
+
+  // ---- GR-58: Pfadbestandteile vor der Bestandsbegehung, Berichtsgrenze nach ganzen Pfadbestandteilen (Serienmanifest) ----
+  /** [Name, Eingriff in die Kopie z (Linkziel außerhalb mit Fremddatei), erwartete Diagnose] */
+  const PFADTEIL: Array<[string, (z: string) => void, string]> = [
+    ['Symlink anstelle des Elternordners art', (z) => { renameSync(join(z, 'art'), `${z}-art`); temp.push(`${z}-art`); writeFileSync(join(`${z}-art`, 'serie', 'fremd.png'), 'x'); symlinkSync(`${z}-art`, join(z, 'art')); },
+      'Symlink (nicht verfolgt): art'],
+    ['Symlink anstelle von art/serie', (z) => { renameSync(join(z, 'art', 'serie'), `${z}-serie`); temp.push(`${z}-serie`); writeFileSync(join(`${z}-serie`, 'fremd.png'), 'x'); symlinkSync(`${z}-serie`, join(z, 'art', 'serie')); },
+      'Symlink (nicht verfolgt): art/serie'],
+    ['reguläre Datei anstelle des Elternordners art', (z) => { rmSync(join(z, 'art'), { recursive: true }); writeFileSync(join(z, 'art'), 'kein Ordner'); }, 'kein Ordner (Datei): art'],
+  ];
+  it('GR-58: Manifest-Bestandsabgleich der Serie prüft jeden Pfadbestandteil vor der Begehung – Symlink oder Datei an art bzw. art/serie wird gemeldet, nie verfolgt', { timeout: ZEIT }, () => {
+    for (const [name, tun, diagnose] of PFADTEIL) {
+      const z = kopie();
+      temp.push(z);
+      tun(z);
+      const r = spawnSync(NODE, [join(SKRIPTE, 'pruefen.mjs'), '--manifest', 'serie', '--ziel', z], { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60_000 });
+      const out = `${r.stdout}\n${r.stderr}`;
+      expect(r.signal, name).toBeNull();
+      expect(r.status, name).toBe(1);
+      expect(out, name).toContain(`Bestand art/serie/ **Fehler:** ${diagnose}`);
+      expect(out, name).not.toContain('nicht im Manifest'); // die Fremddatei im Linkziel wurde nie gesehen
+      expect(out, name).not.toMatch(/EISDIR|ENOENT|ENOTDIR/);
+    }
+  });
+
+  it('GR-58: Gegenkontrolle Serie – Fremddatei in echtem art/serie wird weiter gemeldet', { timeout: ZEIT }, () => {
+    const z = kopie();
+    temp.push(z);
+    writeFileSync(join(z, 'art', 'serie', 'fremd.png'), 'x');
+    const r = lauf('pruefen.mjs', ['--manifest', 'serie', '--ziel', z]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Bestand art/serie/ **Fehler:** nicht im Manifest: art/serie/fremd.png');
+  });
+
+  it('GR-58: Bericht der Serienvalidierung mit Namen, die mit „..“ beginnen, wird in der Ausgabe abgelehnt; außerhalb neu angelegt', { timeout: ZEIT }, () => {
+    const z = ausgabe(), d = dirname(z);
+    const faelle: Array<[string, string]> = [[join(z, '..bericht.txt'), d], [join(z, 'art', '..x', 'b.txt'), d], ['..bericht.txt', z], [join(z, DOK, '...txt'), d]];
+    for (const [ziel, cwd] of faelle) {
+      const r = spawnSync(NODE, [join(SKRIPTE, 'pruefen.mjs'), '--manifest', 'serie', '--ziel', z, '--ausgabe', '--bericht', ziel], { encoding: 'utf8', cwd, maxBuffer: 1 << 26, timeout: 60_000 });
+      expect(r.status, ziel).toBe(1);
+      expect(r.stderr, ziel).toContain('Bericht abgelehnt:');
+      expect(r.stdout, ziel).not.toContain('**Ergebnis:**');
+    }
+    expect(existsSync(join(z, '..bericht.txt'))).toBe(false);
+    expect(validiere(z).code).toBe(0); // Bestand unverändert (210 Dateien, keine unerwartete Datei)
+    const aussen = mkdtempSync(join(tmpdir(), 'gma-serie-bericht-'));
+    temp.push(aussen);
+    const r = lauf('pruefen.mjs', ['--manifest', 'serie', '--ziel', z, '--ausgabe', '--bericht', join(aussen, '..bericht.txt')]);
+    expect(r.code, r.out).toBe(0);
+    expect(readFileSync(join(aussen, '..bericht.txt'), 'utf8')).toContain('**Ausgabebestand (210 erwartete Dateien):** vollständig');
   });
 
   it('GR-57: Sollbestand der Serie entspricht exakt den eingecheckten erzeugten Dateien', () => {
