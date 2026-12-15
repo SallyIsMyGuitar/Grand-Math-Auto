@@ -1459,3 +1459,4 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | M-E6 | Die Diedorf-Missionen bleiben als Testfixture, bis das Rezeptmodell sie ersetzt; danach entfällt die Terminal-Mission (N20). | MA-2, MA-4 |
 | M-E7 | Die fachliche Prüfung erfolgt über eine **generierte Prüfvorlage** (z. B. 30 Beispielaufgaben je Rezept mit Hinweisen und Musterlösungen) zur Freigabe durch den Game Director. | MA-5 |
 | M-E8 | Freigabe für **MA-0** (diese Spezifikation) und **MA-1** (Q16) im Repository, je eigener Branch und Draft-PR. | PR MA-1 #41 |
+| M-E9 | Das technische Review von **MA-0** (#42) und **MA-1** (#41) übernimmt auf Anweisung des Game Directors Claude selbst statt Codex. Hinweis: Das ist kein unabhängiges Review im Sinne von AGENTS.md, weil Umsetzung und Prüfung vom selben Modell stammen. | Review-Ergebnis in den PRs |

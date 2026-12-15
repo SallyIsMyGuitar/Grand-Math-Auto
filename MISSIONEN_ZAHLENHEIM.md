@@ -78,7 +78,7 @@ Ein Skript erzeugt aus festen Seeds eine druckbare HTML-Seite mit 30 Aufgaben je
 | MA-4 | Angebot mit Größenwahl im Dialog, Rezept Frau Bruchmann, G9 je Lehrkraft, Menütext, Entfall der Terminal-Mission | E2E Chromium und WebKit im iPad-Querformat: Annahme je Größe, Abschluss, Abbruch, Rückkehr, Fokus, Pause; übrige Lehrkräfte ohne Angebot | MA-1 bis MA-3 | Claude Sonnet 5.5, Hoch |
 | MA-5 | Prüfvorlage und iPad-Prüfliste | reproduzierbar per Seed; je Aufgabe Freigabe oder Befund möglich | MA-1, MA-2 | Claude Sonnet 5.5, Mittel |
 
-Jedes Paket: eigener Branch, Draft-PR, unabhängiges Review durch Codex (GPT-6.2 Sol, Mittel bis Hoch), Merge nur durch den Game Director. Der physische iPad-Test erfolgt nach MA-4 gemeinsam mit der offenen Grafik-Abnahme.
+Jedes Paket: eigener Branch, Draft-PR, Review (Regel: unabhängig durch Codex, GPT-6.2 Sol, Mittel bis Hoch; für MA-0 und MA-1 auf Anweisung des Game Directors durch Claude, M-E9), Merge nur durch den Game Director. Der physische iPad-Test erfolgt nach MA-4 gemeinsam mit der offenen Grafik-Abnahme.
 
 ## 4. Offen (nicht Teil des Vertikalschnitts)
 - Stufen 2 und 3 für Frau Bruchmann: Variantenfilter (E-01a), Vernetzung (E-01b), neue Familien für Multiplikation, Division und gemischte Zahlen (AF18).
