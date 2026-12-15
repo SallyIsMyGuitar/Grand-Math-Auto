@@ -1,4 +1,5 @@
 // Integrationstest des Missionskerns P2.3.1-A bis E: echte Definitionen, Generatoren, Validierung und Übergänge.
+import { testMissionDefinition } from '../../src/testing/fixtureMissions';
 import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/math/registry';
 import type { MathTask } from '../../src/math/types';
@@ -8,7 +9,6 @@ import {
   abandonMission,
   acceptMission,
   generateMissionTasks,
-  getMissionDefinition,
   missionStatistics,
   nextTask,
   requestHelp,
@@ -19,8 +19,8 @@ import {
   type MissionState,
 } from '../../src/missions';
 
-const TEACHER = getMissionDefinition('mission-lehrkraft-01-brueche');
-const TERMINAL = getMissionDefinition('mission-terminal-01-gemischt');
+const TEACHER = testMissionDefinition('mission-lehrkraft-01-brueche');
+const TERMINAL = testMissionDefinition('mission-terminal-01-gemischt');
 
 function correctInput(t: MathTask): string {
   if (t.answerType === 'single_choice') return t.expectedChoiceId!;

@@ -1,4 +1,5 @@
 // MA-2: Rezeptmodell, Missionsgröße 3/5/10 bei Annahme, Stufe unabhängig vom Generatorniveau (E-01, M-E2, M-E3).
+import { testMissionCatalog, testMissionDefinition } from '../../src/testing/fixtureMissions';
 import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/math/registry';
 import {
@@ -59,8 +60,8 @@ describe('Missionsgrößen', () => {
   });
 
   it('Seedlimit hängt von ID und Größe ab und wird eingehalten', () => {
-    expect(maxMissionSeedLength(getMissionDefinition('mission-lehrkraft-01-brueche', 5))).toBe(197);
-    expect(maxMissionSeedLength(getMissionDefinition('mission-lehrkraft-01-brueche', 10))).toBe(196);
+    expect(maxMissionSeedLength(testMissionDefinition('mission-lehrkraft-01-brueche', 5))).toBe(197);
+    expect(maxMissionSeedLength(testMissionDefinition('mission-lehrkraft-01-brueche', 10))).toBe(196);
     for (const size of MISSION_SIZES) {
       const def = getMissionDefinition(BRUCHMANN.id, size);
       const max = maxMissionSeedLength(def);
@@ -74,7 +75,7 @@ describe('Missionsgrößen', () => {
       expect(() => generateMissionTasks(missionDefinition(BRUCHMANN, n), 's')).toThrow(MissionGenerationError);
     }
     for (const size of [1, 4, 6, 11]) {
-      expect(new MissionController().accept('lehrkraft-01', { size: size as never })).toMatchObject({ ok: false, reason: 'invalid_choice' });
+      expect(new MissionController({ recipes: testMissionCatalog }).accept('lehrkraft-01', { size: size as never })).toMatchObject({ ok: false, reason: 'invalid_choice' });
     }
   });
 });
@@ -114,14 +115,23 @@ describe('Stufe und Generatorniveau sind entkoppelt (E-01)', () => {
 });
 
 describe('Angebot und Annahme mit Größe', () => {
-  it('nicht angebotene Rezepte (Frau Bruchmann bis MA-4) erscheinen bei keinem Anbieter', () => {
-    expect(BRUCHMANN.offered).toBe(false);
-    expect(findOffersForProvider('frau-bruchmann')).toEqual([]);
-    expect(new MissionController().getOffer('frau-bruchmann')).toBeNull();
+  it('nicht angebotene Rezepte erscheinen bei keinem Anbieter', () => {
+    const hidden = [{ ...BRUCHMANN, offered: false }];
+    expect(findOffersForProvider('frau-bruchmann', hidden)).toEqual([]);
+    expect(new MissionController({ recipes: hidden }).getOffer('frau-bruchmann')).toBeNull();
+    expect(new MissionController({ recipes: hidden }).accept('frau-bruchmann')).toMatchObject({ ok: false, reason: 'no_offer' });
+  });
+
+  it('MA-4: Frau Bruchmann bietet im produktiven Katalog genau ihr Rezept an; übrige Lehrkräfte nichts (G9 je Lehrkraft)', () => {
+    const c = new MissionController();
+    expect(c.getOffers('frau-bruchmann').map((r) => r.id)).toEqual(['frau-bruchmann-s1']);
+    for (const id of ['herr-ziffer', 'herr-komma', 'frau-mass', 'herr-winkel', 'frau-kubik', 'herr-unbekannt', 'frau-zufall', 'lehrkraft-01', 'terminal-01']) {
+      expect(c.getOffers(id), id).toEqual([]);
+    }
   });
 
   it.each([3, 5, 10] as const)('accept mit Größe %i erzeugt genau so viele Aufgaben', (size) => {
-    const c = new MissionController();
+    const c = new MissionController({ recipes: testMissionCatalog });
     const r = c.accept('lehrkraft-01', { size });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -131,20 +141,20 @@ describe('Angebot und Annahme mit Größe', () => {
   });
 
   it('ohne Größe gilt die Vorauswahl 5', () => {
-    const r = new MissionController().accept('lehrkraft-01');
+    const r = new MissionController({ recipes: testMissionCatalog }).accept('lehrkraft-01');
     expect(r.ok && r.event.mission.tasks.length).toBe(5);
   });
 
   it('ungültige Größe oder fremdes Rezept: invalid_choice, Zustand bleibt idle', () => {
     for (const choice of [{ size: 4 as never }, { recipeId: 'frau-bruchmann-s1' }, { recipeId: 'gibt-es-nicht' }]) {
-      const c = new MissionController();
+      const c = new MissionController({ recipes: testMissionCatalog });
       expect(c.accept('lehrkraft-01', choice)).toMatchObject({ ok: false, reason: 'invalid_choice' });
       expect(c.state).toBe(IDLE);
     }
   });
 
   it('explizites Rezept des Anbieters wird angenommen', () => {
-    const r = new MissionController().accept('terminal-01', { recipeId: 'mission-terminal-01-gemischt', size: 3 });
+    const r = new MissionController({ recipes: testMissionCatalog }).accept('terminal-01', { recipeId: 'mission-terminal-01-gemischt', size: 3 });
     expect(r.ok && r.event.mission.missionId).toBe('mission-terminal-01-gemischt');
   });
 });

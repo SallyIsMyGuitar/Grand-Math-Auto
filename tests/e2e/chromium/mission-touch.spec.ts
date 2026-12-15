@@ -1,5 +1,6 @@
 // P2.3.3-B: Touch- und Joystick-Reset beim Missionsbeginn (Chromium, echte Touch-Ereignisse über CDP).
-import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
+import { testMissionDefinition } from '../../../src/testing/fixtureMissions';
+import { generateMissionTasks } from '../../../src/missions';
 import { typedCorrect } from '../../unit/overlayTyping';
 import { expect, frames, openGame, snap, teleport, test } from '../helpers';
 
@@ -57,7 +58,7 @@ test('Aufgabe mit der Touch-Tastatur im Spiel lösen (reale Aufgabe, reale Valid
   await page.getByTestId('action1').tap();
   await page.getByTestId('dialog-accept').tap();
   const seed = (await snap(page)).mission.seed!;
-  const task = generateMissionTasks(getMissionDefinition('mission-lehrkraft-01-brueche')!, seed)[0]!;
+  const task = generateMissionTasks(testMissionDefinition('mission-lehrkraft-01-brueche')!, seed)[0]!;
   const t = typedCorrect(task);
   const key = async (text: string) => { for (const ch of text) await page.locator(`[data-ov="keypad"] [data-key="${ch}"]`).tap(); };
   if (t.kind === 'number') await key(t.text);

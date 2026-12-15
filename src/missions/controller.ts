@@ -24,8 +24,8 @@ export function createMissionSeed(): string {
 }
 
 /** Angebotene Rezepte eines Anbieters in Katalogreihenfolge (nur `offered`, M-E5). */
-export function findOffersForProvider(providerId: string): MissionRecipe[] {
-  return missionRecipes.filter((m) => m.providerId === providerId && m.offered);
+export function findOffersForProvider(providerId: string, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe[] {
+  return catalog.filter((m) => m.providerId === providerId && m.offered);
 }
 
 /** Auswahl bei der Annahme (M-E2). Ohne Angabe: erstes Angebot des Anbieters, Standardauftrag. */
@@ -57,6 +57,8 @@ export interface MissionControllerDeps {
   readonly createSeed?: () => string;
   /** Nur für Tests austauschbar (Fehlerfälle). */
   readonly generate?: (definition: MissionDefinition, seed: string) => MathTask[];
+  /** Rezeptkatalog; Vorgabe ist der produktive Katalog. Der E2E-Build ergänzt die Diedorf-Testmissionen. */
+  readonly recipes?: readonly MissionRecipe[];
 }
 
 export class MissionController {
@@ -64,8 +66,10 @@ export class MissionController {
   private readonly listeners = new Set<(event: MissionAcceptedEvent) => void>();
   private readonly createSeed: () => string;
   private readonly generate: (definition: MissionDefinition, seed: string) => MathTask[];
+  private readonly recipes: readonly MissionRecipe[];
 
   constructor(deps: MissionControllerDeps = {}) {
+    this.recipes = deps.recipes ?? missionRecipes;
     this.createSeed = deps.createSeed ?? createMissionSeed;
     this.generate = deps.generate ?? ((d, s) => generateMissionTasks(d, s));
   }
@@ -77,12 +81,12 @@ export class MissionController {
 
   /** Angebotene Rezepte des Anbieters (leer: reiner Charakterdialog, G9). */
   getOffers(providerId: string): MissionRecipe[] {
-    return findOffersForProvider(providerId);
+    return findOffersForProvider(providerId, this.recipes);
   }
 
   /** Erstes Angebot in der Standardgröße (Anzeige im Dialog bis zur Größenwahl in MA-4) oder null. */
   getOffer(providerId: string): MissionDefinition | null {
-    const recipe = findOffersForProvider(providerId)[0];
+    const recipe = findOffersForProvider(providerId, this.recipes)[0];
     return recipe ? missionDefinition(recipe, DEFAULT_MISSION_SIZE) : null;
   }
 
@@ -98,7 +102,7 @@ export class MissionController {
    * sofort `active` ist, bewirkt eine Mehrfachbetätigung nichts (`not_idle`, kein Ereignis).
    */
   accept(providerId: string, choice: MissionChoice = {}): AcceptResult {
-    const offers = findOffersForProvider(providerId);
+    const offers = findOffersForProvider(providerId, this.recipes);
     if (offers.length === 0) {
       return { ok: false, reason: 'no_offer', message: 'Hier gibt es gerade keine Mission.', detail: `Kein Angebot für Anbieter ${providerId}` };
     }

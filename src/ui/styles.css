@@ -292,6 +292,51 @@ body {
   font-size: 14px;
 }
 
+.dialog-offer p:empty {
+  display: none;
+}
+
+/* MA-4: Größenwahl. Auswahl über Markierung (● / ○), Rahmenstärke und Farbe, nicht nur über Farbe. */
+.dialog-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dialog-sizes[hidden] {
+  display: none;
+}
+
+.dialog-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 2px solid rgba(244, 244, 241, 0.6);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dialog-size[aria-checked='true'] {
+  border-width: 3px;
+  border-color: var(--ui-accent);
+  background: rgba(221, 187, 101, 0.18);
+  font-weight: 700;
+}
+
+.dialog-size-mark {
+  font-size: 14px;
+  line-height: 1;
+}
+
 .dialog-close,
 .dialog-accept {
   min-height: 48px;

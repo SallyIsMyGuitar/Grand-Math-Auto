@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – MA-4 Auftrag bei Frau Bruchmann mit Größenwahl (M-E2, M-E5, M-E6, 15.12.2026, 0.9.0-prototype unverändert)
+- Frau Bruchmann bietet in Zahlenheim „Bruchrechnung – Stufe 1“ an (`frau-bruchmann-s1`, `offered: true`); alle übrigen Lehrkräfte bleiben reine Charakterdialoge (G9 je Lehrkraft).
+- Anbieterdialog: Größenwahl als Radiogruppe „Kurzauftrag · 3 Aufgaben“, „Standardauftrag · 5 Aufgaben“, „Großauftrag · 10 Aufgaben“; Vorauswahl Standard bei jedem Öffnen; Pfeiltasten wechseln, Tab erreicht nur die gewählte Größe; Auswahl über ●/○ und Rahmen, nicht nur Farbe; Touchziele mindestens 48 px hoch.
+- Produktiver Rezeptkatalog enthält nur noch Frau Bruchmann. Die Diedorf-Missionen (Lehrkraft, Terminal) liegen in `src/testing/fixtureMissions.ts` und werden nur im E2E-Build übergeben (`createApp(…, recipes)`); `verify-prod-build.mjs` prüft, dass sie nicht im Produktionsbundle landen. Die Terminal-Mission gehört damit nicht mehr zum Spiel (N20).
+- Menütext: „Mathematikaufträge gibt es bei den Lehrkräften.“
+- Fokusfalle im Dialog berücksichtigt nur Tab-Ziele (`tabIndex ≥ 0`).
+- Tests: neue `tests/e2e/cross/zahlenheim-mission.spec.ts` (Dialog, Tastatur, Touchziel, Annahme je Größe, Abbruch, vollständiger Kurzauftrag mit Ergebnis, Wiederholung); bestehende Anbieter-, Lehrkraft- und Missionstests angepasst.
+
 ## Unveröffentlicht – MA-3 Auswertung nach XP und Stern (M-E3, 15.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/missions/balancing.ts` (vorläufige Werte: XP-Faktoren 10/5/2 je Stufe, Sternschwelle 80 % aufgerundet → 3/3, 4/5, 8/10) und `src/missions/evaluation.ts` (`rateTask`, `evaluateMission`), reine Funktionen ohne Speicherung.
 - Ergebnisübersicht des Aufgabenoverlays: oberhalb der Statistik „Richtig im ersten Versuch: x von n“, „Erhaltene XP: …“ und „★ Stern erreicht!“ bzw. „Für einen Stern brauchst du k von n richtige Erstversuche ohne Hilfe.“ (`data-ov="result"`).

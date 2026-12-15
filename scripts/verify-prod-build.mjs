@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
  * Karte noch als Name oder Meldung im Produktionsbundle stehen (Schreibweisen „Diedorf“ und „diedorf“, auch in Kartenkennungen
  * wie „diedorf-testkarte“).
  */
-export const FORBIDDEN_MARKERS = ['__gma', 'teleportPlayer', 'teleportVehicle', 'gmaBuild', 'installE2eApi', '__gmaOverlay', 'overlay-test', 'overlayTest', 'fixtureMapEntries', 'fixture-kanaele', 'Diedorf', 'diedorf'];
+export const FORBIDDEN_MARKERS = ['__gma', 'teleportPlayer', 'teleportVehicle', 'gmaBuild', 'installE2eApi', '__gmaOverlay', 'overlay-test', 'overlayTest', 'fixtureMapEntries', 'fixture-kanaele', 'Diedorf', 'diedorf', 'mission-terminal-01', 'mission-lehrkraft-01', 'testMissionCatalog'];
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {

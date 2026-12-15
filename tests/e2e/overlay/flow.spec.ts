@@ -1,6 +1,7 @@
 // Aufgabenoverlay P2.3.2-D: Rückmeldungen, Hilfen, Musterlösung, Aufgabenwechsel, Abschluss, Abbruch und Gesamtabläufe.
+import { testMissionDefinition } from '../../../src/testing/fixtureMissions';
 import { expect, test, type Page } from '@playwright/test';
-import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
+import { generateMissionTasks } from '../../../src/missions';
 import { generateTask } from '../../../src/math/registry';
 import { typedCorrect, type Typed } from '../../unit/overlayTyping';
 import { FAMILIES, LEVELS, api, expectOverlayOpen, fieldText, openTask, openTestView, ov, progress, taskQuery, typeKeypad } from './helpers';
@@ -140,7 +141,7 @@ test.describe('Aufgabenoverlay: Hilfekette und Musterlösung', () => {
 
   test('„Weiter“ nach Musterlösung führt skipTask und nextTask aus (zulässiger Skip, keine Ersatzaufgabe)', async ({ page }) => {
     await openTestView(page, `?mode=mission-lehrkraft-01-brueche&seed=skip`);
-    const expectedTasks = generateMissionTasks(getMissionDefinition('mission-lehrkraft-01-brueche'), 'skip');
+    const expectedTasks = generateMissionTasks(testMissionDefinition('mission-lehrkraft-01-brueche'), 'skip');
     await expectOverlayOpen(page);
     await expect(ov(page, 'prompt')).toHaveText(expectedTasks[0]!.prompt);
     for (let i = 0; i < 3; i++) await ov(page, 'help-button').click();
@@ -158,7 +159,7 @@ test.describe('Aufgabenoverlay: Hilfekette und Musterlösung', () => {
 
   test('Wechsel setzt Eingabe, Rückmeldung und Hilfen zurück; „Weiter“ erst nach Abschluss der Aufgabe', async ({ page }) => {
     await openTestView(page, `?mode=mission-terminal-01-gemischt&seed=reset`);
-    const tasks = generateMissionTasks(getMissionDefinition('mission-terminal-01-gemischt'), 'reset');
+    const tasks = generateMissionTasks(testMissionDefinition('mission-terminal-01-gemischt'), 'reset');
     await expect(ov(page, 'next')).toBeHidden();
     await ov(page, 'help-button').click();
     await enterWrong(page, tasks[0]!);
@@ -195,7 +196,7 @@ test.describe('Aufgabenoverlay: Hilfekette und Musterlösung', () => {
 test.describe('Aufgabenoverlay: vollständige Missionen mit dem Missionskern', () => {
   test('Mission Lehrkraft (Bruchrechnung): gemischter Verlauf, feste Reihenfolge, Abschlussübersicht, Weiterspielen', async ({ page }) => {
     const view = await openTestView(page, `?mode=mission-lehrkraft-01-brueche&seed=lauf-1`);
-    const tasks = generateMissionTasks(getMissionDefinition('mission-lehrkraft-01-brueche'), 'lauf-1');
+    const tasks = generateMissionTasks(testMissionDefinition('mission-lehrkraft-01-brueche'), 'lauf-1');
     for (let i = 0; i < tasks.length; i++) {
       await expect(ov(page, 'count')).toHaveText(`Aufgabe ${i + 1} von 5`);
       await expect(ov(page, 'prompt')).toHaveText(tasks[i]!.prompt);
@@ -249,7 +250,7 @@ test.describe('Aufgabenoverlay: vollständige Missionen mit dem Missionskern', (
 
   test('Mission Terminal (gemischt): fünf verschiedene Familien, alle richtig, Tastatur durchgängig', async ({ page }) => {
     const view = await openTestView(page, `?mode=mission-terminal-01-gemischt&seed=lauf-2`);
-    const tasks = generateMissionTasks(getMissionDefinition('mission-terminal-01-gemischt'), 'lauf-2');
+    const tasks = generateMissionTasks(testMissionDefinition('mission-terminal-01-gemischt'), 'lauf-2');
     expect(new Set(tasks.map((t) => t.generatorId)).size).toBe(5);
     for (let i = 0; i < tasks.length; i++) {
       await expect(ov(page, 'prompt')).toHaveText(tasks[i]!.prompt);
@@ -272,7 +273,7 @@ test.describe('Aufgabenoverlay: vollständige Missionen mit dem Missionskern', (
 
   test('Missionsabbruch mitten in der Mission: Ablehnen ändert nichts, Bestätigen verwendet abandonMission', async ({ page }) => {
     await openTestView(page, `?mode=mission-lehrkraft-01-brueche&seed=abbruch`);
-    const tasks = generateMissionTasks(getMissionDefinition('mission-lehrkraft-01-brueche'), 'abbruch');
+    const tasks = generateMissionTasks(testMissionDefinition('mission-lehrkraft-01-brueche'), 'abbruch');
     await enter(page, typedCorrect(tasks[0]!));
     await ov(page, 'check').click();
     await ov(page, 'next').click();
@@ -302,13 +303,13 @@ test.describe('Aufgabenoverlay: vollständige Missionen mit dem Missionskern', (
 
   test('wiederholte Initialisierung: neue Mission beginnt vollständig neu; kein doppelter Listener', async ({ page }) => {
     await openTestView(page, `?mode=mission-terminal-01-gemischt&seed=re-1`);
-    await enter(page, typedCorrect(generateMissionTasks(getMissionDefinition('mission-terminal-01-gemischt'), 're-1')[0]!));
+    await enter(page, typedCorrect(generateMissionTasks(testMissionDefinition('mission-terminal-01-gemischt'), 're-1')[0]!));
     await ov(page, 'check').click();
     await api(page, (a) => a.reopen(8));
     await expect(ov(page, 'root')).toHaveCount(1);
     expect(await progress(page)).toMatchObject({ index: 0, result: 'open', help: 0, incorrectAttempts: 0 });
     await page.keyboard.type('4');
-    const first = generateMissionTasks(getMissionDefinition('mission-terminal-01-gemischt'), 're-1')[0]!;
+    const first = generateMissionTasks(testMissionDefinition('mission-terminal-01-gemischt'), 're-1')[0]!;
     if (first.answerType !== 'single_choice') expect(await fieldText(page, first.answerType === 'number' ? 'text' : 'num')).toBe('4');
     await api(page, (a) => a.close());
     await expect(ov(page, 'root')).toHaveCount(0);

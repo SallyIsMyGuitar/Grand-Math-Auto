@@ -1,4 +1,5 @@
-// ZH-20: die acht Lehrkräfte von Zahlenheim im Browser (Anbieter aus Orten und Katalog, Dialog ohne Missionsangebot, G9).
+// ZH-20: die acht Lehrkräfte von Zahlenheim im Browser (Anbieter aus Orten und Katalog). Seit MA-4 gilt G9 je Lehrkraft:
+// Frau Bruchmann bietet ihren Auftrag an (Ablauf: zahlenheim-mission.spec.ts), alle übrigen bleiben ohne Angebot.
 // Läuft gegen den instrumentierten E2E-Build mit der Standardwelt Zahlenheim (`openGame(page, '', null)`).
 // Minimap-Sichtbarkeit: ZH-21. Darstellung und Fahrzeugverhalten folgen mit ZH-22 und ZH-23.
 import { idlePose } from '../../../src/characters/figure';
@@ -19,7 +20,7 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Gespräch mit jeder Lehrkraft: Name und Begrüßung, „Neu entdeckt!“, kein Angebot und kein „Annehmen“', async ({ page, keys }) => {
+  test('Gespräch mit jeder Lehrkraft: Name und Begrüßung, „Neu entdeckt!“; Angebot nur bei Frau Bruchmann (G9 je Lehrkraft)', async ({ page, keys }) => {
     const errors = await openGame(page, '', null);
     const providers = (await snap(page)).providers;
     for (const p of providers) {
@@ -31,9 +32,14 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
       await expect(page.getByTestId('dialog-title')).not.toBeEmpty();
       await expect(page.getByTestId('dialog-greeting')).not.toBeEmpty();
       await expect(page.getByTestId('dialog-discovery')).toBeVisible();
-      await expect(page.getByTestId('dialog-accept')).toBeHidden();
-      await expect(page.locator('.dialog-offer')).toBeHidden();
-      expect(await page.getByTestId('dialog').innerText()).not.toMatch(/Vorschau|Auftrag|Mission|Aufgaben/);
+      if (p.id === 'frau-bruchmann') {
+        await expect(page.getByTestId('dialog-accept')).toBeVisible();
+        await expect(page.getByTestId('dialog-offer-title')).toHaveText('Bruchrechnung – Stufe 1');
+      } else {
+        await expect(page.getByTestId('dialog-accept')).toBeHidden();
+        await expect(page.locator('.dialog-offer')).toBeHidden();
+        expect(await page.getByTestId('dialog').innerText()).not.toMatch(/Vorschau|Auftrag|Mission|Aufgaben/);
+      }
       await page.getByTestId('dialog-close').click();
       await expect(page.getByTestId('dialog')).toBeHidden();
       await simWait(page, 0.2);

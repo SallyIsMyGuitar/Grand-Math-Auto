@@ -1,6 +1,7 @@
 import { createApp, type AppInstance } from './app';
 import { installZoomGuard } from './ui/zoomGuard';
 import { fixtureMapEntries } from './testing/fixtureMaps';
+import { testMissionCatalog } from './testing/fixtureMissions';
 import { MAP_REGISTRY, selectMap } from './world/maps';
 import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
 
@@ -20,7 +21,7 @@ function start(): void {
   // GRAFIK-06: Startbildschirm. Die Spielinstanz entsteht erst mit der Wahl von Welt 1 (Karte 1, Zahlenheim); bei der
   // Rückkehr über das Pausemenü bleibt sie pausiert erhalten und wird bei erneuter Wahl fortgesetzt (eine Instanz).
   let app: AppInstance | null = null;
-  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection));
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined));
   const auswahl = new Weltenauswahl(startRoot, () => {
     auswahl.verbergen();
     if (app && !app.zerstoert) {

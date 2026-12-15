@@ -2,12 +2,17 @@ import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
 import type { ActionId, InputState } from '../input/InputState';
 import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type MissionController } from '../missions/controller';
+import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
 import { abandonMission } from '../missions/state';
+import type { MissionSize } from '../missions/types';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
+
+/** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; Texte zur Freigabe durch den Game Director). */
+const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
 
 /** DOM-Overlay: Weltanzeige, Minimap, Menü, Joystick und kontextabhängige Aktionstasten. */
 export class Hud {
@@ -29,6 +34,8 @@ export class Hud {
   private weltenauswahl = false;
   private activeOverlay: HTMLElement | null = null;
   private dialogProviderId: string | null = null;
+  /** Im Dialog gewählte Auftragsgröße (MA-4). */
+  private selectedSize: MissionSize = DEFAULT_MISSION_SIZE;
   private previousFocus: HTMLElement | null = null;
   private destroyed = false;
   private readonly cleanups: (() => void)[] = [];
@@ -74,6 +81,7 @@ export class Hud {
             <h3 data-testid="dialog-offer-title"></h3>
             <p data-testid="dialog-offer-text"></p>
             <p data-testid="dialog-offer-count"></p>
+            <div class="dialog-sizes" role="radiogroup" aria-label="Größe des Auftrags" data-testid="dialog-sizes"></div>
           </div>
           <p class="dialog-status" data-testid="dialog-status" role="status"></p>
           <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
@@ -83,7 +91,7 @@ export class Hud {
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p id="menu-desc">Technischer Prototyp. Spielstand und Einstellungen sind noch nicht verfügbar; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikmissionen gibt es bei der Lehrkraft und am Auftragsterminal.</p>
+          <p id="menu-desc">Technischer Prototyp. Spielstand und Einstellungen sind noch nicht verfügbar; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
@@ -159,7 +167,7 @@ export class Hud {
     const panel = this.activeOverlay;
     if (!panel) return;
     // Nur sichtbare Elemente (ausgeblendete Schaltflächen wie „Annehmen“ im Vorschau-Rückfall zählen nicht).
-    const focusables = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[hidden]'));
+    const focusables = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[hidden]') && el.tabIndex >= 0); // Radiogruppe: nur die gewählte Größe ist Tab-Ziel
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
     if (!first || !last) return void e.preventDefault();
@@ -248,9 +256,11 @@ export class Hud {
     const definition = this.missions.getOffer(provider.id);
     const offerText = definition ?? provider.offer ?? null;
     this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = offerText === null;
-    set('dialog-offer-title', offerText?.title ?? '');
+    set('dialog-offer-title', definition ? `${definition.title} – Stufe ${definition.stage}` : (offerText?.title ?? ''));
     set('dialog-offer-text', offerText?.description ?? '');
-    set('dialog-offer-count', definition ? `${definition.taskCount} Aufgaben` : '');
+    // MA-4: Größenwahl statt fester Anzahl (M-E2); Vorauswahl Standardauftrag.
+    set('dialog-offer-count', '');
+    this.renderSizeChoice(definition !== null);
     const busy = definition !== null && this.missions.state.status !== 'idle';
     set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');
     this.dialogAccept.hidden = definition === null || busy;
@@ -264,7 +274,7 @@ export class Hud {
     const id = this.dialogProviderId;
     // Nach der ersten Betätigung ist die Schaltfläche ausgeblendet: weitere Klicks desselben Moments sind wirkungslos.
     if (id === null || this.dialogAccept.hidden) return;
-    const result = this.missions.accept(id);
+    const result = this.missions.accept(id, { size: this.selectedSize });
     if (result.ok) {
       this.openMissionOverlay(id, result.event);
       return;
@@ -276,6 +286,53 @@ export class Hud {
       this.dialogAccept.hidden = true;
       this.dialogClose.focus({ preventScroll: true });
     }
+  }
+
+  /** Größenwahl als Radiogruppe (Tab erreicht die gewählte Größe, Pfeiltasten wechseln; Auswahl auch ohne Farbe erkennbar). */
+  private renderSizeChoice(visible: boolean): void {
+    const group = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-sizes"]')!;
+    this.selectedSize = DEFAULT_MISSION_SIZE;
+    group.hidden = !visible;
+    if (!visible) {
+      group.replaceChildren();
+      return;
+    }
+    const buttons = MISSION_SIZES.map((size) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dialog-size';
+      b.setAttribute('role', 'radio');
+      b.dataset['size'] = String(size);
+      b.dataset['testid'] = `dialog-size-${size}`;
+      const mark = document.createElement('span');
+      mark.className = 'dialog-size-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.textContent = `${SIZE_LABELS[size]} · ${size} Aufgaben`;
+      b.append(mark, label);
+      b.addEventListener('click', () => select(size, false));
+      return b;
+    });
+    const select = (size: MissionSize, focus: boolean): void => {
+      this.selectedSize = size;
+      for (const b of buttons) {
+        const on = b.dataset['size'] === String(size);
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        b.querySelector('.dialog-size-mark')!.textContent = on ? '●' : '○';
+        if (on && focus) b.focus({ preventScroll: true });
+      }
+    };
+    group.replaceChildren(...buttons);
+    group.onkeydown = (e: KeyboardEvent) => {
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (step === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const i = MISSION_SIZES.indexOf(this.selectedSize);
+      select(MISSION_SIZES[(i + step + MISSION_SIZES.length) % MISSION_SIZES.length]!, true);
+    };
+    select(DEFAULT_MISSION_SIZE, false);
   }
 
   /**

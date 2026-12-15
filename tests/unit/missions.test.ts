@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { fixtureMissionRecipes, testMissionCatalog, testMissionDefinition } from '../../src/testing/fixtureMissions';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators, getGenerator } from '../../src/math/registry';
@@ -27,8 +28,8 @@ import {
 import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import type { MapData } from '../../src/world/types';
 
-const TEACHER = getMissionDefinition('mission-lehrkraft-01-brueche');
-const TERMINAL = getMissionDefinition('mission-terminal-01-gemischt');
+const TEACHER = testMissionDefinition('mission-lehrkraft-01-brueche');
+const TERMINAL = testMissionDefinition('mission-terminal-01-gemischt');
 const map = diedorfTest as MapData;
 const TEACHER_IDS = poolGeneratorIds(TEACHER);
 const TERMINAL_IDS = poolGeneratorIds(TERMINAL);
@@ -61,12 +62,11 @@ function withResults(state: MissionState, results: readonly TaskResult[]): Missi
 
 describe('Missionsdefinitionen', () => {
   it('haben eindeutige, stabile IDs und sind abrufbar', () => {
-    expect(missionRecipes.map((m) => m.id)).toEqual([
-      'mission-lehrkraft-01-brueche',
-      'mission-terminal-01-gemischt',
-      'frau-bruchmann-s1',
-    ]);
+    expect(missionRecipes.map((m) => m.id)).toEqual(['frau-bruchmann-s1']);
+    expect(fixtureMissionRecipes.map((m) => m.id)).toEqual(['mission-lehrkraft-01-brueche', 'mission-terminal-01-gemischt']);
     expect(() => getMissionDefinition('gibt-es-nicht')).toThrow(/Unbekannte Mission/);
+    // MA-4: Die Diedorf-Missionen sind nicht Teil des produktiven Katalogs (Terminal-Mission entfällt, M-E6).
+    expect(() => getMissionDefinition('mission-terminal-01-gemischt')).toThrow(/Unbekannte Mission/);
   });
 
   it('verweisen auf vorhandene Anbieter der passenden Art', () => {
@@ -84,8 +84,8 @@ describe('Missionsdefinitionen', () => {
   });
 
   it('sind Mathematik-Challenges der Stufe 1 mit Generatorniveau 1 (Standardgröße fünf)', () => {
-    for (const r of missionRecipes) {
-      const m = getMissionDefinition(r.id);
+    for (const r of testMissionCatalog) {
+      const m = testMissionDefinition(r.id);
       expect(m.type).toBe('math_challenge');
       expect(m.taskCount).toBe(5);
       expect(m.stage).toBe(1);
@@ -107,7 +107,7 @@ describe('Missionsdefinitionen', () => {
   });
 
   it('sind JSON-kompatibel', () => {
-    expect(JSON.parse(JSON.stringify(missionRecipes))).toEqual(missionRecipes);
+    expect(JSON.parse(JSON.stringify(testMissionCatalog))).toEqual(testMissionCatalog);
   });
 });
 
