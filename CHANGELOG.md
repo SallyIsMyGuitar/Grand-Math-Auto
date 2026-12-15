@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.18 Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58, 15.12.2026, 0.9.0-prototype unverändert)
+- `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
+- Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
+- 4 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
 ## Unveröffentlicht – GRAFIK-05.3 Auslieferungsdateien nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
 - #38 (GRAFIK-04.2.3) per Merge nachgezogen. `art/atlas/` wird nur noch über `neueDatei()` im neuen Ausgabeordner erzeugt (keine `writeFileSync`/`copyFileSync` mehr); Sollbestand der Serie 224 Dateien einschließlich `art/atlas/`. Auslieferungsdateien bytegleich, kein Anwendungscode geändert.
 

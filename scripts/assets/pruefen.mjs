@@ -26,14 +26,14 @@
  * Exit-Code 1 bei einem Fehler, 2 bei fehlendem ImageMagick.
  */
 import { closeSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, resolve, relative } from 'node:path';
+import { basename, dirname, join, resolve, relative } from 'node:path';
 import { Img, neueDatei } from './lib/image.mjs';
 import { PALETTE, PALETTE_GPL, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
 import * as STANDARD from './manifest.mjs';
 import { PALETTENDATEIEN, SOLLBESTAND as SOLL_STANDARD } from './sollbestand.mjs';
 import { dachBelegung } from './grafik-04-1/dach.mjs';
 import { gruppenNaht, naht, pruefeDachNachbarn, randLinien, schattenAnalyse } from './lib/regeln.mjs';
-import { ROOT, fehlerAbfangen } from './lib/pfade.mjs';
+import { ROOT, fehlerAbfangen, liegtIn } from './lib/pfade.mjs';
 
 fehlerAbfangen();
 // Prüfwurzel: Repository oder ein Zielordner der Erzeugung (--ziel, z. B. aus regression.mjs)
@@ -59,16 +59,17 @@ const st = (p) => { try { return lstatSync(p); } catch { return null; } };
 const typ = (s) => s.isFile() ? 'Datei' : s.isDirectory() ? 'Ordner' : s.isSymbolicLink() ? 'Symlink' : s.isFIFO() ? 'FIFO'
   : s.isSocket() ? 'Socket' : s.isBlockDevice() || s.isCharacterDevice() ? 'Gerätedatei' : 'unbekannter Typ';
 /**
- * Prüft, ob rel (relativ zu BASIS) gefahrlos gelesen werden kann: jeder Pfadbestandteil unterhalb von BASIS ein
- * echter Ordner, das Ziel eine reguläre Datei. Liefert null oder die Diagnose mit Pfad und Typ.
+ * Prüft, ob rel (relativ zu BASIS) gefahrlos gelesen bzw. begangen werden kann: jeder Pfadbestandteil unterhalb von
+ * BASIS ein echter Ordner, das Ziel eine reguläre Datei (ordner: ein echter Ordner, GR-58). Liefert null oder die
+ * Diagnose mit Pfad und Typ.
  */
-function zugang(rel) {
+function zugang(rel, ordner = false) {
   const teile = rel.split('/');
   for (let k = 1; k <= teile.length; k++) {
     const r = teile.slice(0, k).join('/'), s = st(join(BASIS, r)), letzter = k === teile.length;
     if (!s) return `fehlt: ${r}`;
     if (s.isSymbolicLink()) return `Symlink (nicht verfolgt): ${r}`;
-    if (letzter ? !s.isFile() : !s.isDirectory()) return `${letzter ? 'keine reguläre Datei' : 'kein Ordner'} (${typ(s)}): ${r}`;
+    if (letzter && !ordner ? !s.isFile() : !s.isDirectory()) return `${letzter && !ordner ? 'keine reguläre Datei' : 'kein Ordner'} (${typ(s)}): ${r}`;
   }
   return null;
 }
@@ -87,11 +88,10 @@ function begehe(d, besuch, fehler) {
 const bi = process.argv.indexOf('--bericht');
 const BERICHT = bi > 0 ? resolve(process.cwd(), process.argv[bi + 1] ?? '') : null;
 if (BERICHT && AUSGABE) {
-  const innen = (wurzel, p) => { const r = relative(wurzel, p); return r === '' || (!r.startsWith('..') && !isAbsolute(r)); };
   const kanon = (p) => { try { return realpathSync.native(p); } catch { return null; } };
   const kBasis = kanon(BASIS), kEltern = kanon(dirname(BERICHT));
   const kandidaten = [BERICHT, ...(kEltern ? [join(kEltern, basename(BERICHT))] : [])];
-  if (kandidaten.some((p) => innen(BASIS, p) || (kBasis && innen(kBasis, p)))) {
+  if (kandidaten.some((p) => liegtIn(BASIS, p) || (kBasis && liegtIn(kBasis, p)))) { // ganze Pfadbestandteile (GR-58)
     throw new Error(`Bericht abgelehnt: ${BERICHT} liegt im geprüften Ausgabeordner ${BASIS} (wäre ein zusätzlicher Eintrag im validierten Bestand). Bericht außerhalb der Ausgabe ablegen; nichts geprüft, nichts geschrieben.`);
   }
 }
@@ -290,12 +290,13 @@ for (const name of [...new Set(MANIFEST.filter((m) => m.gruppe).map((m) => m.gru
 }
 
 // Bestandsabgleich (GRAFIK-R05): jede Datei unter art/src/ (Serie: art/serie/) muss im Manifest stehen und umgekehrt; Begehung ohne
-// Symlinks zu folgen (GR-56)
+// Symlinks zu folgen (GR-56). Vor der Begehung wird jeder Pfadbestandteil des Bestands (z. B. art, art/serie) über
+// zugang() geprüft (GR-58): ein Symlink an einem Elternordner wird nie verfolgt. Ein fehlender Bestand meldet die Manifestprüfung.
 const bestandFehler = [];
 {
-  const soll = new Set(MANIFEST.map((m) => m.pfad)), src = join(BASIS, BESTAND), s = st(src);
-  if (s && !s.isDirectory()) bestandFehler.push(s.isSymbolicLink() ? `Symlink (nicht verfolgt): ${BESTAND}` : `kein Ordner (${typ(s)}): ${BESTAND}`);
-  else if (s) begehe(src, (r, x) => {
+  const soll = new Set(MANIFEST.map((m) => m.pfad)), src = join(BASIS, BESTAND), z = zugang(BESTAND, true);
+  if (z && !z.startsWith('fehlt: ')) bestandFehler.push(z);
+  else if (!z) begehe(src, (r, x) => {
     if (x.isDirectory()) return true;
     if (x.isSymbolicLink()) bestandFehler.push(`Symlink (nicht verfolgt): ${r}`);
     else if (!x.isFile()) bestandFehler.push(`unzulässiger Dateityp (${typ(x)}): ${r}`);
