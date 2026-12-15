@@ -348,42 +348,52 @@ export interface StepLike {
 
 /**
  * Strukturprüfung der Textbehauptungen einer Musterlösung (keine Prüfung natürlicher Sprache):
- * - „bereits vollständig gekürzt“ nur bei ggT = 1 des unmittelbar zuvor erreichten Bruchs;
- * - „Kürzungsfaktor g“: Faktor = ggT des Ausgangsbruchs, beide Komponenten durch g geteilt;
+ * - „Zähler A und Nenner B haben keinen gemeinsamen Teiler außer 1; … bereits vollständig gekürzt“: A/B ist der
+ *   unmittelbar zuvor erreichte Bruch und tatsächlich teilerfremd (unabhängig per BigInt geprüft);
+ * - „Zähler A und Nenner B sind beide durch G teilbar“: beide Teilbarkeiten stimmen;
+ * - „Kürzungsfaktor g“: Faktor = größter gemeinsamer Teiler des Ausgangsbruchs (unabhängig berechnet),
+ *   beide Komponenten durch g geteilt; damit ist die Kürzung vollständig;
  * - „Der Nenner D teilt den Zähler N“: wahr und Umformung vollständig zur ganzen Zahl;
  * - „Der Zähler ist 0“: Zähler des Bruchs tatsächlich 0;
  * - „Erweiterungsfaktor/mit F“: Zähler und Nenner mit F multipliziert; „denn K : D = F“ stimmt.
+ * Sichtbare Musterlösungen enthalten seit Q16 (K-O) keinen ggT-Beleg mehr; die Prüfung rechnet selbst.
  */
 export function checkSolutionClaims(steps: readonly StepLike[]): void {
   let previous: Fr | null = null;
-  let lastGgt: { a: bigint; b: bigint; g: bigint } | null = null;
   for (const step of steps) {
     const { text, formula } = step;
-    if (formula !== null) {
-      const ggt = GGT.exec(formula.trim());
-      if (ggt) {
-        lastGgt = { a: BigInt(ggt[1] as string), b: BigInt(ggt[2] as string), g: BigInt(ggt[3] as string) };
+    if (text.includes('bereits vollständig gekürzt')) {
+      const claim = /Zähler (\d+) und Nenner (\d+) haben keinen gemeinsamen Teiler außer 1/.exec(text);
+      if (!claim || previous === null) {
+        throw new Error(`Kürzungsbehauptung ohne Beleg: ${text}`);
+      }
+      const a = BigInt(claim[1] as string);
+      const b = BigInt(claim[2] as string);
+      const abs = previous.n < 0n ? -previous.n : previous.n;
+      if (abs !== a || previous.d !== b) {
+        throw new Error(`Kürzungsbehauptung gehört nicht zum vorherigen Bruch: ${text}`);
+      }
+      if (bgcd(a, b) !== 1n) {
+        throw new Error(`Bruch ist nicht vollständig gekürzt: ${text}`);
       }
     }
-    if (text.includes('bereits vollständig gekürzt')) {
-      if (!formula || !lastGgt || lastGgt.g !== 1n || previous === null) {
-        throw new Error(`Kürzungsbehauptung ohne ggT-Beleg: ${text}`);
-      }
-      const abs = previous.n < 0n ? -previous.n : previous.n;
-      if (abs !== lastGgt.a || previous.d !== lastGgt.b) {
-        throw new Error(`ggT-Beleg gehört nicht zum vorherigen Bruch: ${text}`);
+    const teilbar = /Zähler (\d+) und Nenner (\d+) sind beide durch (\d+) teilbar/.exec(text);
+    if (teilbar) {
+      const g = BigInt(teilbar[3] as string);
+      if (g < 2n || BigInt(teilbar[1] as string) % g !== 0n || BigInt(teilbar[2] as string) % g !== 0n) {
+        throw new Error(`Teilbarkeitsbehauptung falsch: ${text}`);
       }
     }
     const factor = /Kürzungsfaktor (\d+) dividieren/.exec(text);
     if (factor) {
       const g = BigInt(factor[1] as string);
       const frs = formula ? fractionsIn(formula) : [];
-      if (frs.length !== 2 || lastGgt === null || lastGgt.g !== g) {
-        throw new Error(`Kürzungsfaktor ohne passenden ggT: ${text}`);
+      if (frs.length !== 2) {
+        throw new Error(`Kürzung ohne zwei Brüche: ${text}`);
       }
       const [from, to] = frs as [Fr, Fr];
       const absFrom = from.n < 0n ? -from.n : from.n;
-      if (absFrom !== lastGgt.a || from.d !== lastGgt.b || from.n !== to.n * g || from.d !== to.d * g) {
+      if (bgcd(absFrom, from.d) !== g || from.n !== to.n * g || from.d !== to.d * g) {
         throw new Error(`Kürzung stimmt nicht mit dem Kürzungsfaktor überein: ${text} / ${formula}`);
       }
     }
@@ -420,7 +430,7 @@ export function checkSolutionClaims(steps: readonly StepLike[]): void {
     }
     if (formula !== null) {
       const frs = fractionsIn(formula);
-      if (frs.length > 0 && !GGT.test(formula.trim())) {
+      if (frs.length > 0) {
         const rhs = formula.split('=').pop() ?? '';
         const rf = fractionsIn(rhs);
         if (rf.length === 1) {

@@ -119,8 +119,8 @@ function generate(request: GeneratorRequest): MathTask {
         formula: `\\frac{a}{b} = \\frac{a : c}{b : c}`,
       },
       hint2: {
-        text: `Bestimme einen gemeinsamen Teiler von ${n} und ${d}, am besten den größten gemeinsamen Teiler.`,
-        formula: `\\operatorname{ggT}(${n}; ${d}) = \\;?`,
+        text: `Suche eine Zahl, durch die ${n} und ${d} beide teilbar sind. Je größer diese Zahl ist, desto weniger Kürzungsschritte brauchst du.`,
+        formula: null,
       },
       solution: simplifySteps(n, d),
     });
@@ -239,11 +239,11 @@ function generate(request: GeneratorRequest): MathTask {
     requiredForm: 'fraction_denominator',
     targetDenominator: target,
     hint1: {
-      text: `Kürze zuerst vollständig mit dem größten gemeinsamen Teiler und erweitere den gekürzten Bruch danach auf den Zielnenner.`,
+      text: `Kürze zuerst vollständig und erweitere den gekürzten Bruch danach auf den Zielnenner.`,
       formula: null,
     },
     hint2: {
-      text: `Erst mit ggT(${n}; ${d}) = ${g} kürzen, dann mit dem Faktor ${f} auf den Nenner ${target} erweitern.`,
+      text: `${n} und ${d} sind beide durch ${g} teilbar: Erst mit ${g} kürzen, dann mit dem Faktor ${f} auf den Nenner ${target} erweitern.`,
       formula: null,
     },
     solution: [
