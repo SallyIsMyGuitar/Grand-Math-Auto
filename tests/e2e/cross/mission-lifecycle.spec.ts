@@ -75,7 +75,7 @@ async function expectBackInWorld(page: Page, player: Snapshot['player']): Promis
 
 /** Zeitlimit der Tests mit vielen echten Zeigeraktionen (CI-Software-Renderer: rund eine Sekunde je Aktionsprüfung). */
 const POINTER_TIMEOUT = 150_000;
-const TERMINAL_POINTER_SEED = '00000000000000000000000000000003';
+const TERMINAL_POINTER_SEED = '00000000000000000000000000000005';
 
 const stat = async (page: Page, name: string) => Number(await ov(page, name).textContent());
 
@@ -248,13 +248,13 @@ async function enterByPointer(page: Page, task: MathTask): Promise<void> {
 for (const kind of ['teacher', 'terminal'] as const) {
   test(`${kind}: echte Zeigerklicks – Eingabe, Feldwechsel, Hinweis, Prüfen, Weiter, Weiterspielen über fünf Aufgaben`, async ({ page }) => {
     test.setTimeout(POINTER_TIMEOUT);
-    // Terminal: fester Seed (15 Nullbytes, letztes Byte 3), der Zahlen-, Bruch- und Auswahlaufgaben garantiert; nur im Test
+    // Terminal: fester Seed (15 Nullbytes, letztes Byte 5; MA-2: neues Seedformat), der Zahlen-, Bruch- und Auswahlaufgaben garantiert; nur im Test
     // überschrieben, die produktive Seed-Erzeugung bleibt unverändert. Die Lehrkraft nutzt weiterhin echte Zufallsseeds.
     if (kind === 'terminal') {
       await page.addInitScript(() => {
         const original = crypto.getRandomValues.bind(crypto);
         crypto.getRandomValues = ((a: ArrayBufferView) => {
-          if (a instanceof Uint8Array && a.length === 16) { a.fill(0); a[15] = 3; return a; }
+          if (a instanceof Uint8Array && a.length === 16) { a.fill(0); a[15] = 5; return a; }
           return original(a as never);
         }) as typeof crypto.getRandomValues;
       });

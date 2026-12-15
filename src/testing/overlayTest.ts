@@ -50,9 +50,10 @@ function startState(): { state: MissionState; title: string } {
       title: 'Testaufgabe',
       description: 'Einzelaufgabe der Testansicht',
       taskCount: 1,
-      level,
-      generatorIds: [generatorId],
+      stage: 1,
+      pool: [{ generatorId, generatorLevel: level }],
       distinctGenerators: false,
+      offered: false,
     };
     return { state: acceptMission({ status: 'idle' }, definition, [generateTask(generatorId, level, seed)]), title: definition.title };
   }

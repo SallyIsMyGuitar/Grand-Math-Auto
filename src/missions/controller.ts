@@ -1,12 +1,12 @@
 // Missionsangebot und Annahme (P2.3.3-A, GAME-04): einziger Besitzer des maßgeblichen MissionState.
-// Unabhängig von Phaser und DOM. Der Missionskern (state.ts, generation.ts, definitions.ts) bleibt unverändert;
-// dieses Modul verbindet nur Anbieter-ID → Definition, Seed-Vergabe und atomare Annahme.
+// Unabhängig von Phaser und DOM. Dieses Modul verbindet Anbieter-ID → angebotene Rezepte, Größenwahl (MA-2),
+// Seed-Vergabe und atomare Annahme.
 
 import type { MathTask } from '../math/types';
-import { missionDefinitions } from './definitions';
+import { DEFAULT_MISSION_SIZE, isMissionSize, missionDefinition, missionRecipes } from './definitions';
 import { generateMissionTasks, MissionGenerationError } from './generation';
 import { acceptMission, IDLE } from './state';
-import type { ActiveMission, MissionDefinition, MissionState } from './types';
+import type { ActiveMission, MissionDefinition, MissionId, MissionRecipe, MissionSize, MissionState } from './types';
 
 /** Fehlermeldung für die Benutzeroberfläche (kein Stacktrace, keine interne Ursache). */
 export const MISSION_START_FAILED_MESSAGE = 'Die Aufgaben konnten gerade nicht erstellt werden. Bitte versuche es noch einmal.';
@@ -23,9 +23,15 @@ export function createMissionSeed(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Definition des Anbieters (Zuordnung ausschließlich über `MissionDefinition.providerId`). */
-export function findMissionForProvider(providerId: string): MissionDefinition | null {
-  return missionDefinitions.find((m) => m.providerId === providerId) ?? null;
+/** Angebotene Rezepte eines Anbieters in Katalogreihenfolge (nur `offered`, M-E5). */
+export function findOffersForProvider(providerId: string): MissionRecipe[] {
+  return missionRecipes.filter((m) => m.providerId === providerId && m.offered);
+}
+
+/** Auswahl bei der Annahme (M-E2). Ohne Angabe: erstes Angebot des Anbieters, Standardauftrag. */
+export interface MissionChoice {
+  readonly recipeId?: MissionId;
+  readonly size?: MissionSize;
 }
 
 /** Ereignis einer erfolgreichen Annahme (genau einmal je Annahme). `seed` dient der Nachvollziehbarkeit. */
@@ -40,7 +46,7 @@ export type AcceptResult =
   | { readonly ok: true; readonly event: MissionAcceptedEvent }
   | {
       readonly ok: false;
-      readonly reason: 'no_offer' | 'not_idle' | 'generation_failed';
+      readonly reason: 'no_offer' | 'invalid_choice' | 'not_idle' | 'generation_failed';
       /** Deutschsprachiger Text für die Benutzeroberfläche. */
       readonly message: string;
       /** Technische Ursache für die Entwicklung (nicht anzeigen). */
@@ -69,8 +75,15 @@ export class MissionController {
     return this.current;
   }
 
+  /** Angebotene Rezepte des Anbieters (leer: reiner Charakterdialog, G9). */
+  getOffers(providerId: string): MissionRecipe[] {
+    return findOffersForProvider(providerId);
+  }
+
+  /** Erstes Angebot in der Standardgröße (Anzeige im Dialog bis zur Größenwahl in MA-4) oder null. */
   getOffer(providerId: string): MissionDefinition | null {
-    return findMissionForProvider(providerId);
+    const recipe = findOffersForProvider(providerId)[0];
+    return recipe ? missionDefinition(recipe, DEFAULT_MISSION_SIZE) : null;
   }
 
   /** Paket B: wird nach jeder erfolgreichen Annahme genau einmal aufgerufen. Liefert die Abmeldefunktion. */
@@ -84,11 +97,22 @@ export class MissionController {
    * `acceptMission` akzeptiert sind; bei jedem Fehler bleibt der bisherige Zustand unverändert. Weil der Zustand
    * sofort `active` ist, bewirkt eine Mehrfachbetätigung nichts (`not_idle`, kein Ereignis).
    */
-  accept(providerId: string): AcceptResult {
-    const definition = findMissionForProvider(providerId);
-    if (definition === null) {
+  accept(providerId: string, choice: MissionChoice = {}): AcceptResult {
+    const offers = findOffersForProvider(providerId);
+    if (offers.length === 0) {
       return { ok: false, reason: 'no_offer', message: 'Hier gibt es gerade keine Mission.', detail: `Kein Angebot für Anbieter ${providerId}` };
     }
+    const recipe = choice.recipeId === undefined ? offers[0] : offers.find((r) => r.id === choice.recipeId);
+    const size = choice.size ?? DEFAULT_MISSION_SIZE;
+    if (recipe === undefined || !isMissionSize(size)) {
+      return {
+        ok: false,
+        reason: 'invalid_choice',
+        message: MISSION_START_FAILED_MESSAGE,
+        detail: `Unzulässige Auswahl für ${providerId}: Rezept ${String(choice.recipeId)}, Größe ${String(choice.size)}`,
+      };
+    }
+    const definition = missionDefinition(recipe, size);
     if (this.current.status !== 'idle') {
       return {
         ok: false,

@@ -19,8 +19,8 @@ describe('Zuordnung der Auftraggeber', () => {
   const c = new MissionController();
   it('beide Anbieter der Karte haben genau ihr Angebot, sonst nichts', () => {
     expect(diedorfTest.providers.map((p) => p.id).sort()).toEqual([LEHRKRAFT, TERMINAL]);
-    expect(c.getOffer(LEHRKRAFT)).toBe(getMissionDefinition('mission-lehrkraft-01-brueche'));
-    expect(c.getOffer(TERMINAL)).toBe(getMissionDefinition('mission-terminal-01-gemischt'));
+    expect(c.getOffer(LEHRKRAFT)).toEqual(getMissionDefinition('mission-lehrkraft-01-brueche'));
+    expect(c.getOffer(TERMINAL)).toEqual(getMissionDefinition('mission-terminal-01-gemischt'));
     expect(c.getOffer('unbekannt')).toBeNull();
   });
   it('Angebot zeigt die tatsächlichen Definitionsdaten (fünf Aufgaben, Stufe 1)', () => {
@@ -28,7 +28,7 @@ describe('Zuordnung der Auftraggeber', () => {
       const d = c.getOffer(id)!;
       expect(d.title.length).toBeGreaterThan(0);
       expect(d.taskCount).toBe(5);
-      expect(d.level).toBe(1);
+      expect(d.stage).toBe(1);
     }
   });
 });

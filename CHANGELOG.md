@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – MA-2 Missionskern: Rezepte, Größe bei Annahme, Stufe entkoppelt (M-E2, M-E3, E-01, 15.12.2026, 0.9.0-prototype unverändert)
+- `src/missions`: `MissionDefinition` (feste Anzahl, `level`, `generatorIds`) ersetzt durch `MissionRecipe` (Stufe 1–3, Aufgabenpool aus `{ generatorId, generatorLevel }`, `offered`) plus Größe bei der Annahme (`missionDefinition(recipe, taskCount)`). Größen 3/5/10, Vorauswahl 5 (`MISSION_SIZES`, `DEFAULT_MISSION_SIZE`).
+- Generierung erzeugt jede Aufgabe auf dem Generatorniveau ihres Pooleintrags; die Missionsstufe ist davon unabhängig. `checkTaskSequence` prüft Familie und Niveau gegen den Pool statt Niveau = Stufe. Ausgewogene Verteilung bei zwei Einträgen: 2:1, 3:2, 5:5.
+- Aufgabenseed jetzt `<Missionsseed>#<Rezept-ID>#<Größe>#<Position>#<Versuch>`; `maxMissionSeedLength` hängt von ID und Größe ab (Diedorf-Missionen: 197 bei 5, 196 bei 10 Aufgaben). Aufgabenfolgen bei gleichem Seed unterscheiden sich deshalb vom bisherigen Stand.
+- `MissionController`: `getOffers(providerId)`, `accept(providerId, { recipeId?, size? })` mit neuem Grund `invalid_choice`; nur Rezepte mit `offered: true` werden angeboten. `ActiveMission` trägt `stage`.
+- Rezept `frau-bruchmann-s1` (FRAC-01/02, Niveau 1) angelegt, aber nicht angeboten (bis MA-4 und fachliche Freigabe). Diedorf-Fixture unverändert lauffähig; Angebotstext ohne Zahlwort („Aufgaben zu Brüchen.“), die Anzahl zeigt der Dialog separat.
+- Tests: neue `tests/unit/missions-ma2.test.ts`; P2.3-Tests an das Rezeptmodell angepasst; E2E-Testseed der Terminal-Zeigerprüfung an das neue Seedformat angepasst. Kein UI-, Speicher- oder Weltcode geändert.
 ## Unveröffentlicht – MA-1 Q16: kein sichtbares „ggT“ in der Bruchrechnung (15.12.2026, 0.9.0-prototype unverändert)
 - M06-FRAC-01: Hinweise zum Kürzen und zu „Kürzen und Erweitern“ erklären das Kürzen über die gemeinsame Teilbarkeit; kein „ggT“ und kein „größter gemeinsamer Teiler“ mehr (K-O).
 - `simplifySteps` (M06-FRAC-01, M06-FRAC-02): Kürzungsfaktor mit „Zähler n und Nenner d sind beide durch g teilbar“ und den Divisionen begründet; teilerfremde Brüche ohne ggT-Formel.
