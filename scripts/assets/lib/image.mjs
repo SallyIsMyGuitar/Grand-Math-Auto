@@ -83,9 +83,12 @@ export class Img {
    * neueDatei() (GR-54/GR-55): Eine vorhandene Datei wird nie überschrieben, sondern führt zum Abbruch mit Pfad.
    */
   write(path) {
-    const png = im('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
+    neueDatei(path, this.png());
+  }
+  /** PNG-Bytes (RGBA 8 Bit, ohne Zeitstempel und Metadaten) über ImageMagick-stdout, ohne Datei. */
+  png() {
+    return im('convert', ['-size', `${this.w}x${this.h}`, '-depth', '8', 'rgba:-', '-strip',
       '-define', 'png:exclude-chunks=date,time', '-define', 'png:compression-level=9', 'PNG32:-'], { input: Buffer.from(this.d), maxBuffer: 1 << 28 });
-    neueDatei(path, png);
   }
   /** Liest PNG über ImageMagick als RGBA. */
   static read(path) {

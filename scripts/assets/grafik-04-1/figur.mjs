@@ -11,7 +11,7 @@ import { Img, fromRows, dropShadow } from '../lib/image.mjs';
 
 /** Körperraster Blick Süden (Zeilen 7–20 des Rahmens). Rollen: o/R/r Jacke hell/Grund/dunkel, e/h/d Haar,
  * s/S Haut hell/dunkel, w Kragen, n Schuhe bzw. Krawatte, K Kontur, x Kennzeichen hell, y Kennzeichen dunkel. */
-const KOERPER_SUED = [
+export const KOERPER_SUED = [
   '................',
   '................',
   '................',
@@ -39,7 +39,7 @@ const KOERPER_SUED = [
 ];
 
 /** Ersetzt einzelne Pixel im Raster (für Kennzeichen und Details), patches: [x, y, zeichen]. */
-function patch(rows, patches) {
+export function patch(rows, patches) {
   const r = rows.map((s) => [...s]);
   for (const [x, y, ch] of patches) r[y][x] = ch;
   return r.map((a) => a.join(''));

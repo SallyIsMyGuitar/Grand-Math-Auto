@@ -4,6 +4,13 @@
 - `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
 - Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
 - 4 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+## Unveröffentlicht – GRAFIK-04.2.3 Serienproduktion nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert)
+- PR #38 auf den Stand GR-56 von #37 nachgezogen (Merge, keine History-Rewrites).
+- `serie/erzeugen.mjs`: Erzeugung nur in einen neuen Ausgabeordner, vollständige Ausgabevalidierung, keine Übernahme ins Repository, keine Löschung; `serie/produktion.mjs` als Modul ohne Direktaufruf, GIFs ohne temporäre Dateien.
+- Neu `scripts/assets/serie/sollbestand.mjs` (210 Dateien); `pruefen.mjs --manifest serie --ausgabe` mit Struktur- vor Inhaltsprüfung und GIF-Signaturen.
+- `serie/regression.mjs`: keine Löschung, getrennte Statuszeilen, ehrlicher Abschlusssatz bei `--nur-pixel`.
+- Wartungsbefehle `serie/kartenmodell.mjs --schreiben <neue datei>` und `serie/rahmen-einfrieren.mjs --ausgabe <neue datei>` schreiben nur neue Dateien außerhalb des Repositorys; Testhaken `GMA_KARTENMODELL_SCHREIBEN` entfernt. Übernahme von Hand.
+- Neue Gegenproben in `tests/unit/assets-serie.test.ts`. Seriengrafiken bytegleich, kein Spielcode.
 
 ## Unveröffentlicht – GRAFIK-04.1.17 Struktur vor Inhalt in der Ausgabevalidierung (GR-56, 14.12.2026, 0.9.0-prototype unverändert)
 - `pruefen.mjs --ausgabe`: zwei Phasen. Zuerst vollständige Strukturprüfung nur mit `lstat` und Begehung echter Ordner (fehlende, unerwartete Einträge, Symlinks, FIFOs, Sockets, Gerätedateien, Ordner statt Datei mit Pfad und Typ); bei einem Strukturfehler Exit 1 ohne Inhaltsprüfung. Inhaltsprüfung (PNG-Signaturen, Assets, Paletten) erst danach. Eine FIFO blockiert die Validierung nicht mehr.
@@ -34,15 +41,30 @@
 - Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.
 - 8 neue E/A-Fehlerproben (27 Übernahmetests). Keine Pixeländerung.
 
+## Unveröffentlicht – GRAFIK-04.2.2 Kartenmodell-Prüfung und GIF-Regression (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
+- Serienerzeugung prüft vor jeder Ausgabe, dass `kartenmodell.json` dem kompilierten RenderModel entspricht (`serie/kartenmodell.mjs`).
+- Serienregression unterscheidet bei GIFs Pixel-, Verzögerungs- und reine Byteabweichungen (`serie/vergleich.mjs`); Determinismus weiter bytegenau.
+- Fünf neue Tests. Seriengrafiken und Geometrie unverändert.
+
 ## Unveröffentlicht – GRAFIK-04.1.12 Transaktionale Zielübernahme (13.12.2026, 0.9.0-prototype unverändert)
 - `scripts/assets/lib/uebernahme.mjs` neu als Transaktion: Vorprüfung mit Symlink-Ablehnung, Sperrdatei, Staging im Ziel, Sicherung per `rename`, Installation und Wiederherstellung nur exklusiv, Quarantäne mit Eigentumsnachweis (Inode der verlinkten Staging-Datei plus SHA-256), Transaktionsprotokoll.
 - Rücksicherung überschreibt und löscht keine fremden Dateien oder Verzeichnisse; unvollständige Rücksicherung erhält Transaktionsordner mit Sicherung und Protokoll.
 - Neue Testdatei `tests/unit/assets-uebernahme.test.ts` (19 Tests, systematische Fehler- und Konkurrenzsimulation). Keine Pixeländerung.
 
+## Unveröffentlicht – GRAFIK-04.2.1 Geometrie aus dem RenderModel (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
+- `scripts/assets/serie/kartenmodell.json`: Auszug des kompilierten RenderModels, deckungsgleich geprüft; Komposition leitet Zäune, Stellplätze und Poller daraus ab.
+- Zaun am Kirchplatztor exakt beschnitten, Eckteil neu; Stellplatzmarkierung 32 × 16 je Teil, lückenloser Umriss wie im Modell.
+- Neue Tests `assets-serie-geometrie.test.ts`, `assets-kartenmodell.test.ts`; Fahrzeug-Gegentest prüft die konkrete Rahmenabweichung. Nicht freigegeben.
+
 ## Unveröffentlicht – GRAFIK-04.1.11 Rücksicherung mit Eigentümerschaft (13.12.2026, 0.9.0-prototype unverändert)
 - `scripts/assets/lib/uebernahme.mjs`: Rollback fasst nur nachweislich eigene Dateien an; neue Zieldateien exklusiv per `link()`, vorhandene nur bei unverändertem Zustand ersetzt; konkurrierende Schreiber erkannt.
 - Fehler beim Entfernen angelegter Verzeichnisse werden gemeldet (unvollständige Wiederherstellung, Sicherung erhalten, Pfad ausgegeben).
 - 60 Asset-Tests (vier neue Gegenproben). Ist-Stand im Styleguide korrigiert. Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.2 Serienproduktion Grundpaket (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
+- 182 neue Einzelbilder unter `art/serie/` (Boden, Dächer, Rathaus, Ausstattung, Figuren mit Animationen, 32 Fahrzeugrichtungen in zwei Farben, Frau Bruchmann, UI), Pixelschrift Press Start 2P (OFL) unter `art/schrift/`.
+- Serienpipeline `scripts/assets/serie/` (Erzeugung, Regression), `pruefen.mjs --manifest serie`; Kontaktbögen, Animationsvorschauen und Referenzkomposition unter `docs/zahlenheim/grafik-04-2/`.
+- Tests `tests/unit/assets-serie.test.ts`. Referenzassets und Palette unverändert. Nicht freigegeben; B-02 offen (Prompt bereitgestellt).
 
 ## Unveröffentlicht – GRAFIK-04.1.9 Restbefunde Asset-Pipeline (13.12.2026, 0.9.0-prototype unverändert)
 - Dachkantenausnahmen nur für ausdrücklich freigegebene Kompositionen (`freigabe` je Komposition), keine Vererbung; alle zwölf Katalogeinträge weiter exakt nachgemessen.

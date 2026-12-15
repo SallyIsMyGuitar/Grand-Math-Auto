@@ -50,3 +50,24 @@ export function neuerAusgabeordner(angabe, praefix = 'gma-assets-') {
   ANGELEGT.push(ziel);
   return ziel;
 }
+
+/**
+ * Zielpfad einer neuen Ausgabedatei der Wartungsbefehle (GR-57: serie/kartenmodell.mjs --schreiben,
+ * serie/rahmen-einfrieren.mjs --ausgabe). Gleiche Grenzen wie neuerAusgabeordner(): Der übergeordnete Ordner muss
+ * vorhanden sein (kein rekursives Anlegen) und wird kanonisch aufgelöst; liegt er im Repository, wird abgelehnt.
+ * Geschrieben wird danach ausschließlich mit neueDatei() (nie überschreibend); die Übernahme ins Repository erfolgt
+ * von Hand. Liefert den kanonischen Pfad.
+ */
+export function neueAusgabedatei(angabe, option) {
+  if (!angabe) throw new Error(`${option} <neue datei> erwartet (außerhalb des Repositorys, z. B. im temporären Verzeichnis); vorhandene Dateien werden nie überschrieben. Nichts geschrieben.`);
+  const p = resolve(process.cwd(), angabe);
+  let eltern;
+  try { eltern = realpathSync.native(dirname(p)); } catch (e) {
+    throw new Error(`Ausgabedatei ${p} nicht angelegt: übergeordneter Ordner nicht vorhanden oder nicht lesbar (${e.code || e.message}); nichts geschrieben.`);
+  }
+  const ziel = join(eltern, basename(p));
+  if (imRepo(eltern) || imRepo(ziel)) {
+    throw new Error(`Ausgabedatei ${p} abgelehnt: liegt im Repository (aufgelöst ${eltern}). Wartungsbefehle schreiben nur neue Dateien außerhalb des Repositorys; die Übernahme erfolgt von Hand. Nichts geschrieben.`);
+  }
+  return ziel;
+}

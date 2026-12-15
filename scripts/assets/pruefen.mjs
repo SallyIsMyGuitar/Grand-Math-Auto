@@ -6,12 +6,13 @@
  * Liest nur; --bericht legt den Bericht als neue Datei an (vorhandene Dateien werden nicht überschrieben, GR-54).
  * Zwei Prüfumfänge (GR-55):
  * - Manifestprüfung (Standard, auch für das Repository): 22 Manifest-Assets, Bestand art/src/, beide Palettendateien.
- * - Vollständige Ausgabevalidierung (--ausgabe, nur mit --ziel; verbindlich in erzeugen.mjs): zusätzlich der gesamte
- *   Ordner gegen den Sollbestand aus sollbestand.mjs (52 Dateien). Zwei Phasen (GR-56):
+ * - Vollständige Ausgabevalidierung (--ausgabe, nur mit --ziel; verbindlich in erzeugen.mjs und serie/erzeugen.mjs):
+ *   zusätzlich der gesamte Ordner gegen den Sollbestand aus sollbestand.mjs (52 Dateien) bzw. mit --manifest serie
+ *   aus serie/sollbestand.mjs (210 Dateien, GR-57). Zwei Phasen (GR-56):
  *   Phase 1 Strukturprüfung nur mit lstat und Begehung echter Ordner, ohne Inhalte zu lesen: fehlende und
  *   unerwartete Einträge, Symlinks (nicht verfolgt), FIFOs, Sockets, Gerätedateien und Ordner statt Datei werden mit
  *   Pfad und Typ benannt. Bei einem Strukturfehler Exit 1 ohne jede Inhaltsprüfung.
- *   Phase 2 Inhaltsprüfung (PNG-Signaturen, Manifest-Assets, Palettendateien) nur nach bestandener Phase 1.
+ *   Phase 2 Inhaltsprüfung (PNG- und GIF-Signaturen, Manifest-Assets, Palettendateien) nur nach bestandener Phase 1.
  *   Ein Bericht (--bericht) innerhalb des geprüften Ausgabeordners wird vorab abgelehnt (GR-56).
  *   Eine Bestandsprüfung erkennt keine beliebige inhaltliche Änderung der Referenzausgaben; dafür dient der
  *   Bytevergleich der Produktionsregression (regression.mjs). Grenze: Gleichzeitiger Austausch von Pfadbestandteilen
@@ -28,8 +29,8 @@ import { closeSync, lstatSync, openSync, readFileSync, readSync, readdirSync, re
 import { basename, dirname, join, resolve, relative } from 'node:path';
 import { Img, neueDatei } from './lib/image.mjs';
 import { PALETTE, PALETTE_GPL, RGB_TO_ID, SHADOW_ALPHA } from './lib/palette.mjs';
-import { MANIFEST } from './manifest.mjs';
-import { PALETTENDATEIEN, SOLLBESTAND } from './sollbestand.mjs';
+import * as STANDARD from './manifest.mjs';
+import { PALETTENDATEIEN, SOLLBESTAND as SOLL_STANDARD } from './sollbestand.mjs';
 import { dachBelegung } from './grafik-04-1/dach.mjs';
 import { gruppenNaht, naht, pruefeDachNachbarn, randLinien, schattenAnalyse } from './lib/regeln.mjs';
 import { ROOT, fehlerAbfangen, liegtIn } from './lib/pfade.mjs';
@@ -38,6 +39,17 @@ fehlerAbfangen();
 // Prüfwurzel: Repository oder ein Zielordner der Erzeugung (--ziel, z. B. aus regression.mjs)
 const zi = process.argv.indexOf('--ziel');
 const BASIS = zi > 0 ? resolve(process.cwd(), process.argv[zi + 1]) : ROOT;
+// Manifest: Standard GRAFIK-04.1 (freigegebene Referenzassets); --manifest serie prüft die Serienproduktion
+// GRAFIK-04.2 (eigenes Verzeichnis art/serie/, nicht freigegeben). Ohne Angabe ist das Verhalten unverändert.
+const mi = process.argv.indexOf('--manifest');
+const SERIE = mi > 0 && process.argv[mi + 1] === 'serie';
+const MOD = SERIE ? await import('./serie/manifest.mjs') : STANDARD;
+// Sollbestand der vollständigen Ausgabevalidierung: Referenzproduktion bzw. Serie (GR-55, GR-57)
+const SOLLBESTAND = SERIE ? (await import('./serie/sollbestand.mjs')).SOLLBESTAND : SOLL_STANDARD;
+const TITEL = MOD.TITEL || '# Prüfbericht GRAFIK-04.1 bis 04.1.9 (automatisch erzeugt)';
+const MANIFEST = MOD.MANIFEST;
+const BESTAND = MOD.BESTAND || 'art/src';
+const PALETTE_PRUEFEN = MOD.PALETTE_PRUEFEN !== false;
 const AUSGABE = process.argv.includes('--ausgabe');
 if (AUSGABE && zi < 0) throw new Error('--ausgabe prüft einen Ausgabeordner und verlangt --ziel <ordner>.');
 
@@ -117,7 +129,7 @@ if (AUSGABE) {
   }
   if (ausgabeFehler.length) {
     abschluss([
-      '# Prüfbericht GRAFIK-04.1 (automatisch erzeugt)',
+      MOD.TITEL || '# Prüfbericht GRAFIK-04.1 (automatisch erzeugt)',
       '',
       `**Ergebnis:** **Fehler:** Strukturprüfung nicht bestanden (${ausgabeFehler.length} Fehler) – keine Inhaltsprüfung durchgeführt (GR-56)`,
       '',
@@ -131,10 +143,11 @@ if (AUSGABE) {
 // Manifestprüfung wird jede Datei vor dem Lesen über zugang() geprüft ----
 if (AUSGABE) {
   const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  for (const f of SOLLBESTAND.filter((x) => x.endsWith('.png'))) {
+  const GIF = [Buffer.from('GIF87a'), Buffer.from('GIF89a')];
+  for (const f of SOLLBESTAND.filter((x) => x.endsWith('.png') || x.endsWith('.gif'))) {
     const kopf = Buffer.alloc(8), fd = openSync(join(BASIS, f), 'r');
     try { readSync(fd, kopf, 0, 8, 0); } finally { closeSync(fd); }
-    if (!kopf.equals(PNG)) ausgabeFehler.push(`keine PNG-Datei: ${f}`);
+    if (f.endsWith('.png') ? !kopf.equals(PNG) : !GIF.some((g) => kopf.subarray(0, 6).equals(g))) ausgabeFehler.push(`keine ${f.endsWith('.png') ? 'PNG' : 'GIF'}-Datei: ${f}`);
   }
 }
 
@@ -175,7 +188,7 @@ for (const m of MANIFEST) {
     }
     if (img.w % t || img.h % t) fehler.push('Kachelsatz nicht auf dem 16-px-Raster');
     if (m.kachelsatz.kompositionen) {
-      const kompositionen = m.kachelsatz.kompositionen.map((k) => ({ id: k.id, belegung: dachBelegung(k.w, k.h), freigabe: k.freigabe || [] }));
+      const kompositionen = m.kachelsatz.kompositionen.map((k) => ({ id: k.id, belegung: k.belegung || dachBelegung(k.w, k.h), freigabe: k.freigabe || [] }));
       const r = pruefeDachNachbarn(img, t, kompositionen, m.kachelsatz.ausnahmen || []);
       fehler.push(...r.fehler);
       hinweise.push(r.hinweis);
@@ -276,12 +289,12 @@ for (const name of [...new Set(MANIFEST.filter((m) => m.gruppe).map((m) => m.gru
   for (const r of randLinien(g, 16, 'xy')) e1.fehler.push(r);
 }
 
-// Bestandsabgleich (GRAFIK-R05): jede Datei unter art/src/ muss im Manifest stehen und umgekehrt; Begehung ohne
-// Symlinks zu folgen (GR-56). Vor der Begehung wird jeder Pfadbestandteil (art, art/src) über zugang() geprüft
-// (GR-58): ein Symlink an einem Elternordner wird nie verfolgt. Ein fehlender Bestand meldet die Manifestprüfung.
+// Bestandsabgleich (GRAFIK-R05): jede Datei unter art/src/ (Serie: art/serie/) muss im Manifest stehen und umgekehrt; Begehung ohne
+// Symlinks zu folgen (GR-56). Vor der Begehung wird jeder Pfadbestandteil des Bestands (z. B. art, art/serie) über
+// zugang() geprüft (GR-58): ein Symlink an einem Elternordner wird nie verfolgt. Ein fehlender Bestand meldet die Manifestprüfung.
 const bestandFehler = [];
 {
-  const soll = new Set(MANIFEST.map((m) => m.pfad)), src = join(BASIS, 'art/src'), z = zugang('art/src', true);
+  const soll = new Set(MANIFEST.map((m) => m.pfad)), src = join(BASIS, BESTAND), z = zugang(BESTAND, true);
   if (z && !z.startsWith('fehlt: ')) bestandFehler.push(z);
   else if (!z) begehe(src, (r, x) => {
     if (x.isDirectory()) return true;
@@ -294,30 +307,33 @@ const bestandFehler = [];
 
 // Palettendateien: PNG (45 × 1, Palette v2) und GPL (Format, Farbwerte und Reihenfolge exakt, GR-55)
 const palFehler = [];
-const gplPfad = join(BASIS, PALETTENDATEIEN.gpl), gplZugang = zugang(PALETTENDATEIEN.gpl);
-if (gplZugang) palFehler.push(gplZugang.startsWith('fehlt: ') ? 'GPL-Palettendatei fehlt' : `GPL-Palettendatei: ${gplZugang}`);
-else if (readFileSync(gplPfad, 'utf8') !== PALETTE_GPL) {
-  const ist = readFileSync(gplPfad, 'utf8').split('\n'), sollZ = PALETTE_GPL.split('\n');
-  const k = sollZ.findIndex((z, n) => ist[n] !== z);
-  palFehler.push(`GPL-Palettendatei weicht von Palette v2 ab (Zeile ${(k < 0 ? sollZ.length : k) + 1})`);
-}
-const palPfad = join(BASIS, PALETTENDATEIEN.png), palZugang = zugang(PALETTENDATEIEN.png);
-if (palZugang) palFehler.push(palZugang.startsWith('fehlt: ') ? 'Palettendatei fehlt' : `Palettendatei: ${palZugang}`);
-else {
-  const p = Img.read(palPfad);
-  if (p.w !== 45 || p.h !== 1) palFehler.push(`Palettendatei ${p.w} × ${p.h} statt 45 × 1`);
-  const ids = new Set();
-  for (let x = 0; x < p.w; x++) { const [r, g, b] = p.rgba(x, 0); ids.add(RGB_TO_ID.get([r, g, b].join(','))); }
-  if (ids.size !== PALETTE.length || ids.has(undefined)) palFehler.push('Palettendatei weicht von Palette v2 ab');
+// Serie (--manifest serie): Palettendateien gehören zum freigegebenen Bestand (art/palette) und werden dort geprüft
+if (PALETTE_PRUEFEN) {
+  const gplPfad = join(BASIS, PALETTENDATEIEN.gpl), gplZugang = zugang(PALETTENDATEIEN.gpl);
+  if (gplZugang) palFehler.push(gplZugang.startsWith('fehlt: ') ? 'GPL-Palettendatei fehlt' : `GPL-Palettendatei: ${gplZugang}`);
+  else if (readFileSync(gplPfad, 'utf8') !== PALETTE_GPL) {
+    const ist = readFileSync(gplPfad, 'utf8').split('\n'), sollZ = PALETTE_GPL.split('\n');
+    const k = sollZ.findIndex((z, n) => ist[n] !== z);
+    palFehler.push(`GPL-Palettendatei weicht von Palette v2 ab (Zeile ${(k < 0 ? sollZ.length : k) + 1})`);
+  }
+  const palPfad = join(BASIS, PALETTENDATEIEN.png), palZugang = zugang(PALETTENDATEIEN.png);
+  if (palZugang) palFehler.push(palZugang.startsWith('fehlt: ') ? 'Palettendatei fehlt' : `Palettendatei: ${palZugang}`);
+  else {
+    const p = Img.read(palPfad);
+    if (p.w !== 45 || p.h !== 1) palFehler.push(`Palettendatei ${p.w} × ${p.h} statt 45 × 1`);
+    const ids = new Set();
+    for (let x = 0; x < p.w; x++) { const [r, g, b] = p.rgba(x, 0); ids.add(RGB_TO_ID.get([r, g, b].join(','))); }
+    if (ids.size !== PALETTE.length || ids.has(undefined)) palFehler.push('Palettendatei weicht von Palette v2 ab');
+  }
 }
 
 const alle = ergebnisse.flatMap((e) => e.fehler).length + palFehler.length + bestandFehler.length + ausgabeFehler.length;
 const zeilen = [
-  '# Prüfbericht GRAFIK-04.1 bis 04.1.9 (automatisch erzeugt)',
+  TITEL,
   '',
   'Erzeugt mit `node scripts/assets/pruefen.mjs --bericht …`. Prüfliste Punkte 1–5 (Palette, Maße, Alpha, Dateiname, nahtlose Kacheln und Kachelgruppen 2 × 2, Randlinien-Heuristik ab 8 px) sowie aus den Kompositionen abgeleitete Dachnachbarschaften mit exakt eingefrorenen, je Komposition freigegebenen Ausnahmen, Schattenmasken (vollständig, sichtbar, abgeschnitten; Beschnitt nur bei Figuren zulässig), Konturrand, Ankerpunkt mit Begrenzungsrahmen, Bestandsabgleich und – bei Porträts – Farbgrenzen 16–24 und isolierte Einzelpixel. Die Sichtprüfung (Punkte 6–11) ist nicht Teil dieses Berichts.',
   '',
-  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${palFehler.length ? `**Fehler:** ${palFehler.join('; ')}` : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand art/src/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
+  `**Ergebnis:** ${alle === 0 ? 'bestanden' : `${alle} Fehler`} · ${ergebnisse.length} Assets · Palettendatei ${!PALETTE_PRUEFEN ? 'nicht Teil dieses Bestands (art/palette, Standardprüfung)' : palFehler.length ? `**Fehler:** ${palFehler.join('; ')}` : 'in Ordnung (45 Farben, Reserve unbelegt)'} · Bestand ${BESTAND}/ ${bestandFehler.length ? `**Fehler:** ${bestandFehler.join('; ')}` : 'deckungsgleich mit dem Manifest'}`,
   '',
   ...(AUSGABE ? [`**Ausgabebestand (${SOLLBESTAND.length} erwartete Dateien):** ${ausgabeFehler.length ? `**Fehler:** ${ausgabeFehler.join('; ')}` : 'vollständig, keine unerwarteten Einträge, keine Symlinks'}`, ''] : []),
   '| ID | Bezug | Datei | Maß | Farben | Schattenpixel | Ergebnis | Hinweise |',
