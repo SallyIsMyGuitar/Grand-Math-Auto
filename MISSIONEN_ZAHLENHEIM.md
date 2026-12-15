@@ -41,7 +41,7 @@ interface MissionRecipe {
 - Aufgabenauswahl wie bisher ausgeglichen über die Pooleinträge (3 → 2:1, 5 → 3:2, 10 → 5:5, Reihenfolge zufällig), keine Dubletten über den Fingerprint, höchstens 20 Versuche je Aufgabe, deterministisch je Missionsseed.
 - Aufgabenseed `<Missionsseed>#<Rezept-ID>#<Größe>#<Position>#<Versuch>`; Seedlimit aus dem kürzesten Generatorlimit neu berechnet.
 - Die Folgeprüfung vergleicht mit dem Rezept (Familie und Generatorniveau), nicht mit der Missionsstufe.
-- `ActiveMission` erhält `recipeId`, `stage`, `size`. MissionController: `getOffers(teacherId)`, `accept({ teacherId, recipeId, size })`.
+- `ActiveMission` erhält `stage`; Rezept-ID steckt in `missionId`, Größe in `tasks.length`. MissionController: `getOffers(providerId)`, `accept(providerId, { recipeId?, size? })` (umgesetzt in MA-2, #43; Signatur gegenüber dem ersten Entwurf vereinfacht, damit HUD und P2.3-Tests unverändert bleiben).
 - Diedorf-Missionen bleiben bis MA-4 als Testfixture lauffähig (M-E6); danach entfallen die Terminal-Mission und `distinctGenerators`.
 
 ### 2.2 Angebot im Dialog (M-E2, M-E4, M-E5)
