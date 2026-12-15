@@ -1,10 +1,10 @@
 // P2.3.3-A: Missionsangebot, Annahme und Seed-Vergabe (MissionController) mit realen Definitionen und Generatoren.
+import { testMissionCatalog, testMissionDefinition } from '../../src/testing/fixtureMissions';
 import { describe, expect, it, vi } from 'vitest';
 import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import {
   createMissionSeed,
   generateMissionTasks,
-  getMissionDefinition,
   IDLE,
   maxMissionSeedLength,
   MISSION_START_FAILED_MESSAGE,
@@ -16,11 +16,11 @@ const LEHRKRAFT = 'lehrkraft-01';
 const TERMINAL = 'terminal-01';
 
 describe('Zuordnung der Auftraggeber', () => {
-  const c = new MissionController();
+  const c = new MissionController({ recipes: testMissionCatalog });
   it('beide Anbieter der Karte haben genau ihr Angebot, sonst nichts', () => {
     expect(diedorfTest.providers.map((p) => p.id).sort()).toEqual([LEHRKRAFT, TERMINAL]);
-    expect(c.getOffer(LEHRKRAFT)).toEqual(getMissionDefinition('mission-lehrkraft-01-brueche'));
-    expect(c.getOffer(TERMINAL)).toEqual(getMissionDefinition('mission-terminal-01-gemischt'));
+    expect(c.getOffer(LEHRKRAFT)).toEqual(testMissionDefinition('mission-lehrkraft-01-brueche'));
+    expect(c.getOffer(TERMINAL)).toEqual(testMissionDefinition('mission-terminal-01-gemischt'));
     expect(c.getOffer('unbekannt')).toBeNull();
   });
   it('Angebot zeigt die tatsächlichen Definitionsdaten (fünf Aufgaben, Stufe 1)', () => {
@@ -36,7 +36,7 @@ describe('Zuordnung der Auftraggeber', () => {
 describe('Öffnen/Ablehnen ohne Annahme', () => {
   it('Abfragen des Angebots ändern den Zustand nicht', () => {
     const generate = vi.fn();
-    const c = new MissionController({ generate });
+    const c = new MissionController({ recipes: testMissionCatalog, generate });
     c.getOffer(LEHRKRAFT);
     expect(c.state).toBe(IDLE);
     expect(generate).not.toHaveBeenCalled();
@@ -45,7 +45,7 @@ describe('Öffnen/Ablehnen ohne Annahme', () => {
 
 describe('Ausdrückliche Annahme', () => {
   it.each([LEHRKRAFT, TERMINAL])('%s: fünf Aufgaben der Stufe 1, Mission aktiv, genau ein Ereignis', (id) => {
-    const c = new MissionController();
+    const c = new MissionController({ recipes: testMissionCatalog });
     const listener = vi.fn();
     c.onAccepted(listener);
     const r = c.accept(id);
@@ -60,7 +60,7 @@ describe('Ausdrückliche Annahme', () => {
   });
 
   it('Aufgaben entstehen vor der Aktivierung und sind mit dem gemeldeten Seed reproduzierbar', () => {
-    const c = new MissionController();
+    const c = new MissionController({ recipes: testMissionCatalog });
     const r = c.accept(TERMINAL);
     if (!r.ok) throw new Error('Annahme erwartet');
     const again = generateMissionTasks(r.event.definition, r.event.seed);
@@ -68,7 +68,7 @@ describe('Ausdrückliche Annahme', () => {
   });
 
   it('Annahme bei ungültigem Anbieter ändert nichts', () => {
-    const c = new MissionController();
+    const c = new MissionController({ recipes: testMissionCatalog });
     const r = c.accept('unbekannt');
     expect(r).toMatchObject({ ok: false, reason: 'no_offer' });
     expect(c.state).toBe(IDLE);
@@ -80,11 +80,11 @@ describe('Seed-Vergabe', () => {
     const seed = createMissionSeed();
     expect(seed).toMatch(/^[0-9a-f]{32}$/);
     for (const id of [LEHRKRAFT, TERMINAL]) {
-      expect(seed.length).toBeLessThanOrEqual(maxMissionSeedLength(new MissionController().getOffer(id)!));
+      expect(seed.length).toBeLessThanOrEqual(maxMissionSeedLength(new MissionController({ recipes: testMissionCatalog }).getOffer(id)!));
     }
   });
   it('jede neue Annahme erhält einen neuen Seed', () => {
-    const c = new MissionController();
+    const c = new MissionController({ recipes: testMissionCatalog });
     const seeds = new Set<string>();
     for (let i = 0; i < 20; i++) {
       const r = c.accept(LEHRKRAFT);
@@ -96,7 +96,7 @@ describe('Seed-Vergabe', () => {
   });
   it('bei bekanntem (injiziertem) Seed reproduzierbar', () => {
     const run = (): string[] => {
-      const c = new MissionController({ createSeed: () => 'fester-testseed' });
+      const c = new MissionController({ recipes: testMissionCatalog, createSeed: () => 'fester-testseed' });
       const r = c.accept(TERMINAL);
       if (!r.ok) throw new Error('Annahme erwartet');
       return r.event.mission.tasks.map((t) => t.task.fingerprint);
@@ -108,7 +108,7 @@ describe('Seed-Vergabe', () => {
 describe('Höchstens eine aktive Mission / Mehrfachbetätigung', () => {
   it('wiederholte und andere Annahme: kein Überschreiben, keine weitere Generierung, kein weiteres Ereignis', () => {
     const generate = vi.fn((d, s) => generateMissionTasks(d, s));
-    const c = new MissionController({ generate });
+    const c = new MissionController({ recipes: testMissionCatalog, generate });
     const listener = vi.fn();
     c.onAccepted(listener);
     expect(c.accept(LEHRKRAFT).ok).toBe(true);
@@ -121,7 +121,7 @@ describe('Höchstens eine aktive Mission / Mehrfachbetätigung', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
   it('abgeschlossene, nicht zurückgesetzte Mission wird nicht überschrieben', () => {
-    const c = new MissionController();
+    const c = new MissionController({ recipes: testMissionCatalog });
     c.accept(LEHRKRAFT);
     if (c.state.status !== 'active') throw new Error('aktiv erwartet');
     const done = { status: 'completed' as const, mission: c.state.mission };
@@ -130,7 +130,7 @@ describe('Höchstens eine aktive Mission / Mehrfachbetätigung', () => {
     expect(c.state).toBe(done);
   });
   it('update() ist im Zustand idle nicht zulässig (Annahme nur über accept)', () => {
-    expect(() => new MissionController().update(IDLE)).toThrow();
+    expect(() => new MissionController({ recipes: testMissionCatalog }).update(IDLE)).toThrow();
   });
 });
 
@@ -141,7 +141,7 @@ describe('Generierungsfehler', () => {
       if (fail) throw new MissionGenerationError('space_exhausted', 'Testfehler');
       return generateMissionTasks(d, s);
     });
-    const c = new MissionController({ generate });
+    const c = new MissionController({ recipes: testMissionCatalog, generate });
     const listener = vi.fn();
     c.onAccepted(listener);
     const r = c.accept(LEHRKRAFT);
@@ -157,7 +157,7 @@ describe('Generierungsfehler', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
   it('ungültige Aufgabenfolge (zu wenige Aufgaben) wird nicht aktiv', () => {
-    const c = new MissionController({ generate: (d, s) => generateMissionTasks(d, s).slice(0, 4) });
+    const c = new MissionController({ recipes: testMissionCatalog, generate: (d, s) => generateMissionTasks(d, s).slice(0, 4) });
     expect(c.accept(TERMINAL)).toMatchObject({ ok: false, reason: 'generation_failed' });
     expect(c.state).toBe(IDLE);
   });
@@ -167,6 +167,7 @@ describe('Seed-Quelle fällt aus (K01)', () => {
   it('Fehler der Seedquelle: Fehlerzustand, kein aktiver Zustand, kein Ereignis; erneute Annahme gelingt', () => {
     let calls = 0;
     const c = new MissionController({
+      recipes: testMissionCatalog,
       createSeed: () => {
         if (++calls === 1) throw new Error('Zufallsquelle nicht verfügbar');
         return 'ersatzseed';

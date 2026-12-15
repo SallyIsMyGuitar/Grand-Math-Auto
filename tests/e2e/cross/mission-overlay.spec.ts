@@ -187,6 +187,7 @@ test('K04: Dialog mit ausschließlich „Schließen“ (Annehmen ausgeblendet): 
   await expect.poll(async () => (await snap(page)).dialogProviderId).not.toBeNull();
   // Zustand wie im Vorschau-Rückfall (kein Angebot): „Annehmen“ ist ausgeblendet.
   await page.getByTestId('dialog-accept').evaluate((el) => { (el as HTMLButtonElement).hidden = true; });
+  await page.getByTestId('dialog-sizes').evaluate((el) => { (el as HTMLElement).hidden = true; }); // ohne Angebot keine Größenwahl (MA-4)
   await page.getByTestId('dialog-close').focus();
   for (const combo of ['Shift+Tab', 'Tab', 'Shift+Tab', 'Tab']) {
     await page.keyboard.press(combo);

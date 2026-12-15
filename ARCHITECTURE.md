@@ -233,3 +233,8 @@ Ersetzt in `src/missions` die feste `MissionDefinition` aus P2.3.1-A; die übrig
 - `src/missions/balancing.ts`: vorläufige Werte (`XP_FACTOR`, `starThreshold(n) = ⌈0,8 · n⌉`). `src/missions/evaluation.ts`: `rateTask(progress)` (`first_attempt` | `after_correction` | `with_solution` | `none`), `evaluateMission(mission)` → `{ taskCount, firstAttemptCorrect, xp, starThreshold, star }`; XP = Faktor · Missionsstufe.
 - Das Overlay ruft `evaluateMission` nur im Zustand `completed` auf; ein Abbruch führt nach `idle` und erzeugt keine Auswertung. Keine Speicherung (XP-Konto, Sitzungsfortschritt und Spielstandscode folgen später).
 
+## Stand MA-4 – Angebot im Dialog, Rezeptkataloge (15.12.2026)
+- Produktiver Katalog `missionRecipes` (nur `frau-bruchmann-s1`). Testkatalog `testMissionCatalog` = produktiv + Diedorf (`src/testing/fixtureMissions.ts`); `main.ts` übergibt ihn nur bei `__GMA_E2E__` an `createApp`, `MissionController({ recipes })`. `getMissionRecipe`, `getMissionDefinition`, `findOffersForProvider` nehmen optional einen Katalog.
+- `Hud.openDialog`: Titel `<Rezepttitel> – Stufe <s>`, Größenwahl `renderSizeChoice` (Radiogruppe, roving tabindex), `acceptOffer` → `accept(providerId, { size })`. Ohne Angebot bleiben Angebotsblock, Größenwahl und „Annehmen“ verborgen (G9).
+- `distinctGenerators` bleibt für die Terminal-Testfixture erhalten (Abdeckung aller Antworttypen im vollständigen Spielablauf).
+

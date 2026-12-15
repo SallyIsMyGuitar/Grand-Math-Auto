@@ -3,6 +3,7 @@ import { GameCore } from './game/core';
 import { InputState } from './input/InputState';
 import { KeyboardSource } from './input/keyboard';
 import { MissionController } from './missions/controller';
+import type { MissionRecipe } from './missions/types';
 import { GameScene } from './scenes/GameScene';
 import { resolveMapSelection, type MapSelection } from './world/maps';
 
@@ -24,12 +25,18 @@ export interface AppInstance {
   destroy(): void;
 }
 
-export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement, selection: MapSelection = resolveMapSelection('')): AppInstance {
+/** `recipes`: nur der E2E-Build übergibt einen erweiterten Katalog (Diedorf-Testmissionen); sonst der produktive. */
+export function createApp(
+  gameRoot: HTMLElement,
+  hudRoot: HTMLElement,
+  selection: MapSelection = resolveMapSelection(''),
+  recipes?: readonly MissionRecipe[],
+): AppInstance {
   const core = new GameCore(selection.load());
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
-  const missions = new MissionController();
+  const missions = new MissionController(recipes ? { recipes } : {});
   const scene = new GameScene(core, input, hudRoot, missions, selection.notice);
   const game = new Phaser.Game({
     type: Phaser.AUTO,

@@ -1,7 +1,8 @@
 // P2.3.3-C: vollständiger Missionslebenszyklus im Spiel (reale Generatoren, realer Missionskern): Abschluss, Abbruch,
 // Rückkehr, Wiederholung, Eingabezustand. Die Aufgaben werden über den Missionsseed reproduziert und tatsächlich gelöst.
+import { testMissionDefinition } from '../../../src/testing/fixtureMissions';
 import type { Page } from '@playwright/test';
-import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
+import { generateMissionTasks } from '../../../src/missions';
 import type { MathTask } from '../../../src/math/types';
 import { typedCorrect } from '../../unit/overlayTyping';
 import { typeKeypad } from '../overlay/helpers';
@@ -25,7 +26,7 @@ async function start(page: Page, kind: 'teacher' | 'terminal'): Promise<{ tasks:
   await page.getByTestId('dialog-accept').click();
   await expect(ov(page, 'root')).toHaveCount(1);
   const s = (await snap(page)).mission;
-  const tasks = generateMissionTasks(getMissionDefinition(MISSION[kind])!, s.seed!);
+  const tasks = generateMissionTasks(testMissionDefinition(MISSION[kind])!, s.seed!);
   expect(tasks).toHaveLength(5);
   return { tasks, seed: s.seed!, player };
 }
