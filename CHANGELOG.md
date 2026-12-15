@@ -1,5 +1,117 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.18 Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58, 15.12.2026, 0.9.0-prototype unverändert)
+- `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
+- Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
+- 4 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+
+## Unveröffentlicht – GRAFIK-04.1.17 Struktur vor Inhalt in der Ausgabevalidierung (GR-56, 14.12.2026, 0.9.0-prototype unverändert)
+- `pruefen.mjs --ausgabe`: zwei Phasen. Zuerst vollständige Strukturprüfung nur mit `lstat` und Begehung echter Ordner (fehlende, unerwartete Einträge, Symlinks, FIFOs, Sockets, Gerätedateien, Ordner statt Datei mit Pfad und Typ); bei einem Strukturfehler Exit 1 ohne Inhaltsprüfung. Inhaltsprüfung (PNG-Signaturen, Assets, Paletten) erst danach. Eine FIFO blockiert die Validierung nicht mehr.
+- Manifestprüfung: liest Dateien nur, wenn kein Symlink im Pfad liegt und die Datei regulär ist; Bestandsabgleich `art/src/` folgt keinen Symlinks.
+- `--bericht` innerhalb des geprüften Ausgabeordners wird mit `--ausgabe` vorab abgelehnt.
+- `regression.mjs`: getrennte Statuszeilen für Lauf A/B und Lauf A/Bestand; der Abschlusssatz behauptet keine Bytegleichheit mehr, wo Bytes abweichen (`--nur-pixel`).
+- 20 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+
+## Unveröffentlicht – GRAFIK-04.1.16 Präzisierung des Ausgabeordnerverfahrens (GR-55, 14.12.2026, 0.9.0-prototype unverändert)
+- `vorher-nachher.mjs`: keine leere Reservierung mehr; ImageMagick liest von stdin und gibt über stdout aus, Dateien nur über `neueDatei()`. `im()` lehnt ImageMagick-Dateiziele und `-write` ab.
+- Ausgabegrenzen: Repositoryprüfung nach Pfadbestandteilen, auch für das Standardziel (`TMPDIR`) und Symlinks; `neueDatei()` legt Unterordner einzeln an und lehnt Symlinks und Nicht-Ordner im Ausgabepfad ab.
+- Vollständiger Sollbestand (52 Dateien, `scripts/assets/sollbestand.mjs`) und vollständige Ausgabevalidierung `pruefen.mjs --ausgabe` (verbindlich in `erzeugen.mjs` und `regression.mjs`); GPL-Palette exakt geprüft.
+- Werkzeugprüfung vor dem Anlegen von Ordnern; Reproduzierbarkeitsprüfung als verbindlicher Schritt dokumentiert. 20 neue Gegenproben. Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.15 Ausgabeordnerverfahren (GR-54, 14.12.2026, 0.9.0-prototype unverändert)
+- Asset-Erzeugung nur noch in einen neu angelegten Ausgabeordner (`--ziel` oder neuer Ordner im temporären Verzeichnis); vorhandene Pfade und Pfade im Repository werden abgelehnt, Dateien nur neu angelegt, nie überschrieben.
+- Keine automatische Übernahme ins Repository, keine Sicherung, Rücksicherung, Sperre oder Bereinigung; Ausgaben bleiben erhalten und werden gemeldet. Übernahme freigegebener Dateien manuell (`ASSET_PRODUCTION.md` 12.12).
+- Entfernt: `scripts/assets/lib/uebernahme.mjs`, `scripts/assets/lib/arbeitsordner.mjs`, `tests/unit/assets-uebernahme.test.ts`; neu: `scripts/assets/lib/ausgabe.mjs`. 17 neue Gegenproben. Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.14 Fehler- und Bereinigungsstrategie (14.12.2026, 0.9.0-prototype unverändert)
+- Datenerhalt vor automatischer Bereinigung: keine rekursive Löschung mehr im Produktionspfad; entfernt wird nur Selbstangelegtes, das über einen offenen Deskriptor nachgewiesen ist, Ordner einzeln per `rmdir`.
+- `scripts/assets/lib/uebernahme.mjs`: zentrale Erfassung aller Ressourcen, ein Fehlerblock und eine Abschlussstelle, getrennte Datei-, Verzeichnis- und Bereinigungsprobleme, Status erst nach allen Schritten; `vollSchreiben()` für vollständige Schreibvorgänge.
+- Neu `scripts/assets/lib/arbeitsordner.mjs` für `erzeugen.mjs`, `regression.mjs` und `vorher-nachher.mjs`; Primär- und Bereinigungsfehler werden getrennt ausgegeben.
+- 16 neue Gegenproben (11 Übernahme, 5 CLI). Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.13 Fehlerbehandlung der Zielübernahme (14.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs`: jede angelegte Sperre wird kontrolliert abgeschlossen und nur als nachgewiesen eigene entfernt; Rücksicherung, Journaleintrag und Bereinigungsschritte einzeln abgesichert.
+- Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.
+- 8 neue E/A-Fehlerproben (27 Übernahmetests). Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.12 Transaktionale Zielübernahme (13.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs` neu als Transaktion: Vorprüfung mit Symlink-Ablehnung, Sperrdatei, Staging im Ziel, Sicherung per `rename`, Installation und Wiederherstellung nur exklusiv, Quarantäne mit Eigentumsnachweis (Inode der verlinkten Staging-Datei plus SHA-256), Transaktionsprotokoll.
+- Rücksicherung überschreibt und löscht keine fremden Dateien oder Verzeichnisse; unvollständige Rücksicherung erhält Transaktionsordner mit Sicherung und Protokoll.
+- Neue Testdatei `tests/unit/assets-uebernahme.test.ts` (19 Tests, systematische Fehler- und Konkurrenzsimulation). Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.11 Rücksicherung mit Eigentümerschaft (13.12.2026, 0.9.0-prototype unverändert)
+- `scripts/assets/lib/uebernahme.mjs`: Rollback fasst nur nachweislich eigene Dateien an; neue Zieldateien exklusiv per `link()`, vorhandene nur bei unverändertem Zustand ersetzt; konkurrierende Schreiber erkannt.
+- Fehler beim Entfernen angelegter Verzeichnisse werden gemeldet (unvollständige Wiederherstellung, Sicherung erhalten, Pfad ausgegeben).
+- 60 Asset-Tests (vier neue Gegenproben). Ist-Stand im Styleguide korrigiert. Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.9 Restbefunde Asset-Pipeline (13.12.2026, 0.9.0-prototype unverändert)
+- Dachkantenausnahmen nur für ausdrücklich freigegebene Kompositionen (`freigabe` je Komposition), keine Vererbung; alle zwölf Katalogeinträge weiter exakt nachgemessen.
+- Zielübernahme in `scripts/assets/lib/uebernahme.mjs`: exklusive eindeutige temporäre Dateien, nur eigene bereinigt, Rücksicherung unabhängig von Bereinigungsfehlern, Sicherung bei unvollständiger Rücksicherung erhalten und gemeldet; CLI-Testhaken `GMA_ASSET_TEST_UEBERNAHME_FEHLER` entfernt.
+- 56 Asset-Tests (neue Gegenproben zu Kompositionen und Übernahme). Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-04.1.7 Asset-Pipeline-Tests verbindlich in der CI (13.12.2026, 0.9.0-prototype unverändert)
+- Job `checks` auf `ubuntu-24.04`; Schritt „ImageMagick 6 bereitstellen und prüfen“ (Hauptversion 6, Versionsprotokoll).
+- `npm test` mit `GMA_ASSET_TESTS_PFLICHT: '1'`: Asset-Tests werden in der CI nie übersprungen, Pflichttest scheitert ohne ImageMagick 6; lokal ausgewiesener Skip.
+- Gate, Ergebnislogik, Schnellpfad, Pages, Browser-Matrix, Zeitlimits und Retries unverändert.
+
+## Unveröffentlicht – GRAFIK-04.1.6 Abschließende technische Nachbesserung Asset-Pipeline (13.12.2026, 0.9.0-prototype unverändert)
+- Dachnachbarschaften aus den freigegebenen Kompositionen abgeleitet (`dachBelegung()`, 53 gerichtete Typen des Bäckereidachs); Ausnahmekatalog exakt nach Zellpaar, Achse, Position und Farbpaar, jeder Eintrag pixelgenau nachgemessen, keine automatische Erweiterung.
+- `erzeugen.mjs`: Asset-Prüfung im Arbeitsordner vor der Übernahme, Konfliktprüfung der Zielpfade, Übernahme mit Rücksicherung, zuverlässiges Aufräumen; Testhaken für den Übernahmefehler.
+- Schattenprüfung mit vollständiger Maske außerhalb des Rahmens; Beschnitt bei Figuren zulässig und ausgewiesen, bei Fahrzeugen und Gebäuden ein Fehler (GR-39).
+- Randlinienregel vereinheitlicht: unzulässig ab 8 px und länger als die innere Maximallänge derselben Farbe (0 ohne inneres Vorkommen).
+- Prüfregeln in `scripts/assets/lib/regeln.mjs`; `tests/unit/assets-pipeline.test.ts` mit 47 Tests (Gegenproben N01–N04, Porträtgrenzen 15/16/24/25).
+- Keine Pixeländerung, keine Änderung unter `.github/`; CI-Integration folgt mit GRAFIK-04.1.7.
+
+## Unveröffentlicht – GRAFIK-04.1.4 Korrekturen Asset-Pipeline nach Codex-Review (13.12.2026, 0.9.0-prototype unverändert)
+- R-08 endgültig freigegeben (GR-38).
+- Erzeugung nur über `scripts/assets/erzeugen.mjs`: Vorprüfung, isolierter Arbeitsordner, Übernahme erst nach vollständigem Erfolg; `regression.mjs` mit zwei Läufen aus leeren Zielordnern, Vergleich mit dem freigegebenen Bestand, ohne Veränderung eingecheckter Dateien.
+- Asset-Prüfung: innere und äußere Grenzen der Kachelgruppen getrennt, Randlinien, Leerzellen Alpha 0, exakte Schattengeometrie, Porträt 16–24 Farben, Bestandsabgleich `art/src/`, Anker mit Begrenzungsrahmen, Nachbarkanten im Dach-Kachelsatz, beschädigte Dateien mit Pfad.
+- `tests/unit/assets-pipeline.test.ts`: Regression und 20 Gegenproben als dauerhafte Tests (ohne ImageMagick übersprungen).
+- `vorher-nachher.mjs`, `lib/pfade.mjs`; Abgleichbild umbenannt in `r08_abgleich-weltfigur.png`.
+- Nicht beauftragte CI-Änderung aus `64bbbdb` zurückgenommen. Alle 22 Produktionsassets bytegleich.
+
+## Unveröffentlicht – GRAFIK-04.1.2 Freigabe Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
+- R-01 bis R-07 gestalterisch freigegeben (GR-35); überarbeiteter Stil als Produktionsstandard (GR-36); Assetregister `freigabe` gesetzt.
+- R-08 Porträt Herr Winkel fertiggestellt (GR-37): KI-Ausgangsbild abgelegt, skriptgestützt auf 128 × 128 und Palette v2 (18 Farben) gebracht, Vorschauen 1× und 4×, Abgleich mit der Weltfigur; Prüfskript um Farbobergrenze und Einzelpixelprüfung für Porträts erweitert (22 von 22 bestanden).
+
+## Unveröffentlicht – GRAFIK-04.1.1 Nachbesserung Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
+- Referenzassets überarbeitet: Ziegeldach (natürliche Ziegelreihen, Verwitterung, Rinne, First; Kachelsatz 80 × 80 mit Flächenvarianten), Asphalt ruhiger, Kleinpflaster unregelmäßig, Marktplatzpflaster kontrastarm, Kleinwagen runder mit glaubwürdigen Radpartien, Spielfigur mit natürlicherer Silhouette, Herr Winkel mit deutlichem Geodreieck.
+- Bodenmaterialien je vier Varianten als Kachelgruppe 2 × 2 (vorläufig); Prüfskript um Gruppennaht und Zellregel für Kachelsätze erweitert (21 von 21 bestanden).
+- Vorher-nachher-Vergleich, aktualisierter Assetbogen und Referenzkomposition; Nutzungsrechte nach externer Prüfung (OpenAI EU Terms of Use, Fassung 16.01.2026) im Assetregister.
+- R-08 Porträt blockiert: Ausgangsdatei nicht übermittelt.
+- Keine Spielintegration, kein Anwendungscode geändert.
+
+## Unveröffentlicht – GRAFIK-04.1 Referenzassets (13.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; keine Spielintegration, keine Änderung an Spielcode, Karte, Physik oder Steuerung, keine npm-Abhängigkeit, kein Merge, kein Deployment.
+- **Neu:** Asset-Skripte `scripts/assets/` (Erzeugung `grafik-04-1.mjs`, Prüfung `pruefen.mjs`, Palette und Rasterbild in `lib/`; Node.js mit ImageMagick).
+- **Neu:** Referenzassets R-01 bis R-07 unter `art/src/` (Satteldach-Kachelsatz, Bäckereidach mit Schornstein und Schatten, Asphalt, Kleinpflaster, Gehweg, Bordstein, Marktpflaster, Kleinwagen r00, Spielfigur, Herr Winkel), Palettendateien `art/palette/`.
+- **Neu:** `docs/zahlenheim/grafik-04/` mit 4×-Vorschauen, Referenzkomposition und Assetbogen (R-09), Prüfbericht, Prompt für das Porträt R-08; Assetregister `docs/assets/asset-register.csv`.
+- **Dokumentation:** GR-27 bis GR-31 (`DECISIONS.md`); Palette v2 freigegeben, Altstadtgassen in Asphalt, Herkunft des Styleframes; ältere Paletten- und Belagsangaben als historisch gekennzeichnet (`ASSET_PRODUCTION.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `TASKS.md`, `AGENTS.md`).
+
+## Unveröffentlicht – GRAFIK-03.2 Bildabgleich Styleframe C (13.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation und Referenzbilder, keine Produktionsassets, kein Code, kein Merge, kein Deployment.
+- **Neu:** `docs/zahlenheim/grafik-02/styleframe-c.png` (Referenz Variante C), `palette-v2-vorschau.png`, `palette-v2-abgleich.png`.
+- `ASSET_PRODUCTION.md`: Palette v2 (45 Farben, Ziegel fünfstufig, dunklerer Asphalt, rosa-graubraunes Pflaster, kräftigeres Grün, Akzentblau) mit Messbefunden, Bildbeobachtungen, Festlegungen zu GRAFIK-04.1 und GRAFIK-05.
+- `DECISIONS.md` GR-22 bis GR-26; `TASKS.md`, `AGENTS.md`, `STYLE_GUIDE_ZAHLENHEIM.md` angepasst.
+
+## Unveröffentlicht – GRAFIK-03.1 Freigabe der Asset-Produktionsregeln (12.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Assets, kein Code, kein Merge, kein Deployment.
+- `ASSET_PRODUCTION.md` freigegeben: AP-E01 bis AP-E10 eingearbeitet, Workflow auf Agenten, Skripte und ChatGPT-Bildgenerierung umgestellt (Registerspalten für Nutzungsrechte), Ziegelrampe vorläufig kräftiger, GRAFIK-04 in 04.1/04.2 geteilt, GRAFIK-05 beschrieben.
+- `DECISIONS.md`: AP-E01 bis AP-E10, GR-18 bis GR-21; `TASKS.md`, `AGENTS.md`, `STYLE_GUIDE_ZAHLENHEIM.md` angepasst.
+- **Nicht erledigt:** Styleframe C lag nicht vor; Ablage unter `docs/zahlenheim/grafik-02/` und Bildabgleich der Palette ausstehend.
+
+## Unveröffentlicht – GRAFIK-03 Asset-Produktionsregeln (12.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Assets, kein Code, kein Merge, kein Deployment.
+- **Neu:** `ASSET_PRODUCTION.md` – Palette (44 Farben + 4 Reserve, HEX-Werte, Rollen), Viertelvarianten per Rampentausch, Raster, Kontur/Licht/Schatten, Materialregeln, Asset-Kategorien mit Maßen, Varianten und Ankern, technische Standards (PNG, Atlas, Phaser, pixelgenaue Darstellung, Budgets, Erprobungen), Workflow mit KI-gestützter Erstellung und Pflicht-Nachbearbeitung, Assetregister, Prüfliste, Assetliste GRAFIK-04.
+- **Entscheidungen:** GR-15 (reale Schulgebäude als stilisierte Vorlage), GR-16 (hybride Erstellung), GR-17 (Variante C Zielbild); Vorlage AP-E01 bis AP-E10.
+- **Aktualisiert:** `STYLE_GUIDE_ZAHLENHEIM.md`, `DECISIONS.md`, `TASKS.md`, `AGENTS.md`, `DESIGN_SYSTEM.md`, `WORLD_ZAHLENHEIM.md`.
+
+## Unveröffentlicht – GRAFIK-01 Stilkonzept Zahlenheim und Dokumentation Paket 4 (12.12.2026, 0.9.0-prototype unverändert)
+Branch `claude/friendly-davinci-neimal`; nur Dokumentation, keine Grafik, kein Code, kein Merge, kein Deployment.
+- **Neu:** `STYLE_GUIDE_ZAHLENHEIM.md` – vom Game Director freigegebenes Stilkonzept (GR-01 bis GR-14 in `DECISIONS.md`) und Vorbereitung von GRAFIK-02 (drei Styleframes desselben Kartenausschnitts).
+- **Paket 4 dokumentiert:** ZH-24.4 APPROVED, sechs Freigaben des Game Directors, Merge `c4a714c`, Veröffentlichung (Pages-Lauf 49023256099); physische iPad-Abnahme offen (`DECISIONS.md` P4-01 bis P4-10). Merge und Veröffentlichung der Pakete 1–3 (PR #34, `d8f50fe`) nachgetragen.
+- **Aktualisiert:** `AGENTS.md`, `DECISIONS.md`, `TASKS.md`, `DESIGN_SYSTEM.md`, `WORLD_ZAHLENHEIM.md`.
+
 ## Unveröffentlicht – Nachbesserung nach ZH-24.3, ZH-R26 und ZH-R27 (12.12.2026, 0.9.0-prototype unverändert)
 Branch `feature/zahlenheim-characters`, Draft-PR #36; Review ZH-24.3 (Codex): CHANGES REQUESTED zu HEAD `8220379`. Nicht gemergt, nicht deployed; gezieltes Nachreview (ZH-24.4) ausstehend. Festlegungen: `DECISIONS.md` ZD-41, ZD-42. Keine Änderung an Fahrzeugphysik, Steuerung, Kartengeometrie, Charaktergrafiken, CI oder Konzepten.
 - **ZH-R26 (P2):** Die Regel `#hud button { touch-action: none }` sperrte Pinch und Scrollen auch ab Schaltflächen in Menü, Charakterdialog und Aufgabenoverlay. Die Sperre gilt jetzt nur für Menüknopf, Fahrzeug-/Aktionstasten und Joystick. Nachweis mit echten CDP-Gesten (Pinch ab „Weiterspielen“, „Schließen“ und Tastaturtaste, Scrollen ab Aufgabentaste bei 850 × 375 px) und Negativkontrollen mit dem alten CSS.
