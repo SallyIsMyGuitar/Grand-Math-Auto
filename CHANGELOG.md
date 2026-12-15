@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – MA-5 Prüfvorlage und iPad-Prüfliste (M-E7, 15.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/testing/reviewSheet.ts` (`selectReviewTasks`: je Pooleintrag 15 verschiedene Aufgaben, reihum über alle Varianten, feste Seeds `pruefvorlage#<Rezept>#<Eintrag>#<i>`; `renderReviewSheet`: druckbares HTML mit KaTeX, Spalten Aufgabe, erwartete Antwort mit Formforderung, Hinweis 1, Hinweis 2, Musterlösung, Befund).
+- Neu `scripts/pruefvorlage.mjs <neuer-ordner> [rezept-id …] [--pdf]`: schreibt nur in einen neu angelegten Ordner außerhalb von `src/`, kopiert KaTeX-CSS und Schriften, optional PDF über Playwright.
+- Neu `PRUEFLISTE_MISSIONEN_IPAD.md`: manuelle Prüfung auf dem iPad (fachliche Abnahme, Dialog, Ablauf je Größe, Ergebnis, Abbruch, System).
+- Tests: `tests/unit/review-sheet.test.ts`. Kein Spielcode geändert.
+
 ## Unveröffentlicht – MA-4 Auftrag bei Frau Bruchmann mit Größenwahl (M-E2, M-E5, M-E6, 15.12.2026, 0.9.0-prototype unverändert)
 - Frau Bruchmann bietet in Zahlenheim „Bruchrechnung – Stufe 1“ an (`frau-bruchmann-s1`, `offered: true`); alle übrigen Lehrkräfte bleiben reine Charakterdialoge (G9 je Lehrkraft).
 - Anbieterdialog: Größenwahl als Radiogruppe „Kurzauftrag · 3 Aufgaben“, „Standardauftrag · 5 Aufgaben“, „Großauftrag · 10 Aufgaben“; Vorauswahl Standard bei jedem Öffnen; Pfeiltasten wechseln, Tab erreicht nur die gewählte Größe; Auswahl über ●/○ und Rahmen, nicht nur Farbe; Touchziele mindestens 48 px hoch.
