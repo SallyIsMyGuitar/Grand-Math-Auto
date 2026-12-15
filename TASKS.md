@@ -704,3 +704,15 @@ Keine Roadmap (D25 bleibt pausiert); Aufgaben nur nach gesondertem Auftrag des G
 | GRAFIK-06.1 | Befunde des zweiten unabhängigen Reviews zu PR #40 beheben (Abbau schlafender Instanzen, Fokusfalle und Fokus nach dem Fortsetzen, Messbefehl über den Startbildschirm) | **umgesetzt (13.12.2026)** (GR-51; `ASSET_PRODUCTION.md` 15.1); neue E2E-Tests scheitern am Ausgangsstand und bestehen nach der Korrektur; nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht |
 | (später) | Technische Erprobung: ganzzahlige Skalierung (GR-03), 32 Fahrzeugrichtungen (GR-04), 4/8 Laufrichtungen (GR-11), Kollisionsneutralität (GR-12) | *in GRAFIK-05 aufgegangen* |
 
+## Wiederholbare Mathematikmissionen Zahlenheim (15.12.2026, MA-0 bis MA-5)
+Auftrag und Entscheidungen: `DECISIONS.md` (M-E1 bis M-E8); Spezifikation: `MISSIONEN_ZAHLENHEIM.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| MA-0 | Spezifikation Vertikalschnitt Frau Bruchmann, Stufe 1; Entscheidungen dokumentieren | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm`; Review und Freigabe ausstehend |
+| MA-1 | Q16: kein sichtbares „ggT“ in M06-FRAC-01/02 | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm-ma1`, Draft-PR #41; Review und fachliche Abnahme ausstehend |
+| MA-2 | Missionskern: Rezepte, Größe 3/5/10, Stufe vom Generatorniveau entkoppelt | offen, Go ausstehend |
+| MA-3 | Auswertung XP und Stern in der Ergebnisübersicht (ohne Speicherung) | offen |
+| MA-4 | Angebot mit Größenwahl im Dialog, Rezept Frau Bruchmann, E2E | offen |
+| MA-5 | Fachliche Prüfvorlage und iPad-Prüfliste | offen |
+
