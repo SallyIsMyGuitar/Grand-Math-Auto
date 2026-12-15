@@ -8,29 +8,54 @@ export type MissionId = string;
 
 /**
  * Missionstyp. Zunächst ausschließlich Mathematik-Challenges; Lieferung und
- * Code knacken (GDD Abschnitt 8) werden erst bei ihrer Spezifikation ergänzt.
+ * Code knacken werden erst bei ihrer Spezifikation ergänzt.
  */
 export type MissionType = 'math_challenge';
 
-/** Statische, datengetriebene Missionsdefinition. */
-export interface MissionDefinition {
-  /** Stabile, eindeutige Missions-ID. */
+/** Didaktische Schwierigkeitsstufe einer Mission (GDD 7.2); unabhängig vom technischen Generatorniveau (E-01). */
+export type MissionStage = 1 | 2 | 3;
+
+/** Wählbare Missionsgrößen (GDD 6.2): Kurzauftrag 3, Standardauftrag 5, Großauftrag 10 Aufgaben. */
+export type MissionSize = 3 | 5 | 10;
+
+/** Eintrag im Aufgabenpool eines Rezepts: Generatorfamilie mit festem Generatorniveau (Hybridmodell E-01). */
+export interface RecipeEntry {
+  /** Stabile Generator-ID aus `src/math/registry.ts`. */
+  readonly generatorId: GeneratorId;
+  /** Technisches Generatorniveau; darf von der Missionsstufe abweichen. */
+  readonly generatorLevel: DifficultyLevel;
+}
+
+/**
+ * Rezept einer wiederholbaren Mathematikmission (MISSIONEN_ZAHLENHEIM.md 2.1): Lehrkraft bzw. Anbieter, Stufe und
+ * Aufgabenpool. Die Größe ist nicht Teil des Rezepts; sie wird bei der Annahme gewählt (`MissionDefinition`).
+ * Der Variantenfilter (E-01a) folgt erst mit einem späteren Paket.
+ */
+export interface MissionRecipe {
+  /** Stabile, eindeutige Rezept-ID; zugleich `ActiveMission.missionId`. */
   readonly id: MissionId;
   readonly type: MissionType;
-  /** ID des Anbieters aus der Kartendatei (`MapData.providers[].id`). */
+  /** Anbieter: Lehrkraft-ID (`CharacterId`, z. B. `frau-bruchmann`) oder Anbieter der Diedorf-Testfixture. */
   readonly providerId: string;
-  /** Fest zugeordnetes Thema (Lehrkraft) oder null bei gemischten Aufgaben (Terminal). */
+  /** Fest zugeordnetes Thema oder null bei gemischten Aufgaben (Diedorf-Terminal). */
   readonly topicId: TopicId | null;
   readonly title: string;
   readonly description: string;
+  readonly stage: MissionStage;
+  readonly pool: readonly RecipeEntry[];
+  /** true: jede Aufgabe stammt aus einem anderen Pooleintrag (nur Diedorf-Terminal; entfällt mit MA-4). */
+  readonly distinctGenerators: boolean;
+  /**
+   * Angebot im Dialog sichtbar (M-E5): nur für fachlich geprüfte Rezepte. Nicht angebotene Rezepte sind vollständig
+   * spezifiziert und testbar, erscheinen aber bei keiner Lehrkraft.
+   */
+  readonly offered: boolean;
+}
+
+/** Rezept mit gewählter Aufgabenzahl: Grundlage der Aufgabenerzeugung und der Folgeprüfung. */
+export interface MissionDefinition extends MissionRecipe {
   /** Anzahl der Aufgaben; alle werden bei Missionsannahme erzeugt. */
   readonly taskCount: number;
-  /** Schwierigkeitsstufe aller Aufgaben (zunächst ausschließlich 1). */
-  readonly level: DifficultyLevel;
-  /** Zulässige Generatorfamilien (stabile IDs aus `src/math/registry.ts`). */
-  readonly generatorIds: readonly GeneratorId[];
-  /** true: jede Aufgabe stammt aus einer anderen Generatorfamilie. */
-  readonly distinctGenerators: boolean;
 }
 
 /**
@@ -67,7 +92,10 @@ export interface MissionTask {
 
 /** Laufende Mission. Die Aufgabenfolge ist ab der Annahme unveränderlich. */
 export interface ActiveMission {
+  /** Rezept-ID der Mission. Die Größe ergibt sich aus `tasks.length`. */
   readonly missionId: MissionId;
+  /** Didaktische Stufe der Mission (Grundlage für Auswertung und Darstellung, MA-3). */
+  readonly stage: MissionStage;
   readonly tasks: readonly MissionTask[];
   /** Index der aktuell bearbeiteten Aufgabe (0-basiert). */
   readonly currentIndex: number;
