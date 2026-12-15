@@ -673,6 +673,31 @@
   font-size: 26px;
 }
 
+.gma-ov-result {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 2px solid var(--ov-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.gma-ov-result p {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.gma-ov-result .gma-ov-result-star {
+  margin: 0;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.gma-ov-result .gma-ov-result-star-on {
+  color: var(--ov-ok);
+  font-weight: 800;
+}
+
 .gma-ov-summary dl {
   display: grid;
   grid-template-columns: 1fr auto;

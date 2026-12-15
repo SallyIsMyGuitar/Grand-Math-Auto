@@ -9,6 +9,7 @@ import 'katex/dist/katex.min.css';
 import './overlay.css';
 import type { AnswerChoice, Hint, MathTask, SolutionStep } from '../../math/types';
 import type { ValidationResult } from '../../math/validation';
+import { evaluateMission } from '../../missions/evaluation';
 import { abandonMission, missionStatistics, nextTask, requestHelp, returnToWorld, skipTask, submitAnswer } from '../../missions/state';
 import type { ActiveMission, MissionState, MissionTask } from '../../missions/types';
 import {
@@ -627,6 +628,7 @@ export class TaskOverlay {
         'section',
         { class: 'gma-ov-summary', attrs: { 'data-ov': 'summary', 'aria-label': 'Abschlussübersicht' } },
         el('h3', { text: this.titleEl.textContent ?? '' }),
+        this.renderEvaluation(mission),
         el(
           'dl',
           {},
@@ -641,6 +643,25 @@ export class TaskOverlay {
     );
     this.continueButton = done;
     done.focus({ preventScroll: true });
+  }
+
+  /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern. Werte vorläufig, nichts wird gespeichert. */
+  private renderEvaluation(mission: ActiveMission): HTMLElement {
+    const ev = evaluateMission(mission);
+    const starText = ev.star
+      ? 'Stern erreicht!'
+      : `Für einen Stern brauchst du ${ev.starThreshold} von ${ev.taskCount} richtige Erstversuche ohne Hilfe.`;
+    return el(
+      'div',
+      { class: 'gma-ov-result', attrs: { 'data-ov': 'result' } },
+      el('p', { class: 'gma-ov-result-line', attrs: { 'data-ov': 'result-first' }, text: `Richtig im ersten Versuch: ${ev.firstAttemptCorrect} von ${ev.taskCount}` }),
+      el('p', { class: 'gma-ov-result-line', attrs: { 'data-ov': 'result-xp' }, text: `Erhaltene XP: ${ev.xp}` }),
+      el('p', {
+        class: ev.star ? 'gma-ov-result-star gma-ov-result-star-on' : 'gma-ov-result-star',
+        attrs: { 'data-ov': 'result-star', 'data-star': ev.star ? 'yes' : 'no' },
+        text: ev.star ? `★ ${starText}` : starText,
+      }),
+    );
   }
 
   private continuePlaying(): void {

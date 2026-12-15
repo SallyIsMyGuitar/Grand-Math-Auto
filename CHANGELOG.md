@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – MA-3 Auswertung nach XP und Stern (M-E3, 15.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/missions/balancing.ts` (vorläufige Werte: XP-Faktoren 10/5/2 je Stufe, Sternschwelle 80 % aufgerundet → 3/3, 4/5, 8/10) und `src/missions/evaluation.ts` (`rateTask`, `evaluateMission`), reine Funktionen ohne Speicherung.
+- Ergebnisübersicht des Aufgabenoverlays: oberhalb der Statistik „Richtig im ersten Versuch: x von n“, „Erhaltene XP: …“ und „★ Stern erreicht!“ bzw. „Für einen Stern brauchst du k von n richtige Erstversuche ohne Hilfe.“ (`data-ov="result"`).
+- Tests: `tests/unit/missions-evaluation.test.ts` (Schwellen, XP je Kategorie und Stufe, `needs_form`, Hinweis 1, Musterlösung, ungültige Eingaben, Abbruch); E2E-Lebenszyklus prüft die Ergebniszeilen.
+
 ## Unveröffentlicht – MA-2 Missionskern: Rezepte, Größe bei Annahme, Stufe entkoppelt (M-E2, M-E3, E-01, 15.12.2026, 0.9.0-prototype unverändert)
 - `src/missions`: `MissionDefinition` (feste Anzahl, `level`, `generatorIds`) ersetzt durch `MissionRecipe` (Stufe 1–3, Aufgabenpool aus `{ generatorId, generatorLevel }`, `offered`) plus Größe bei der Annahme (`missionDefinition(recipe, taskCount)`). Größen 3/5/10, Vorauswahl 5 (`MISSION_SIZES`, `DEFAULT_MISSION_SIZE`).
 - Generierung erzeugt jede Aufgabe auf dem Generatorniveau ihres Pooleintrags; die Missionsstufe ist davon unabhängig. `checkTaskSequence` prüft Familie und Niveau gegen den Pool statt Niveau = Stufe. Ausgewogene Verteilung bei zwei Einträgen: 2:1, 3:2, 5:5.

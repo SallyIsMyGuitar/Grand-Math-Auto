@@ -89,6 +89,10 @@ for (const kind of ['teacher', 'terminal'] as const) {
     }
     await expect(ov(page, 'summary')).toBeVisible();
     expect([await stat(page, 'stat-independent'), await stat(page, 'stat-first'), await stat(page, 'stat-hints'), await stat(page, 'stat-solution'), await stat(page, 'stat-total')]).toEqual([5, 5, 0, 0, 5]);
+    // MA-3: Ergebnis vor der Statistik.
+    await expect(ov(page, 'result-first')).toHaveText('Richtig im ersten Versuch: 5 von 5');
+    await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 50');
+    await expect(ov(page, 'result-star')).toHaveAttribute('data-star', 'yes');
     // Keine automatische Rückkehr: Welt bleibt pausiert, Mission completed.
     const a = await snap(page);
     await frames(page, 20);
@@ -111,6 +115,9 @@ test('gemischter Ablauf: selbstständig, mit Hinweis, Musterlösung; Statistik s
   await solve(page, tasks[3]!); await next(page);
   await solve(page, tasks[4]!); await next(page);
   expect([await stat(page, 'stat-independent'), await stat(page, 'stat-first'), await stat(page, 'stat-hints'), await stat(page, 'stat-solution'), await stat(page, 'stat-total')]).toEqual([3, 3, 1, 1, 5]);
+  await expect(ov(page, 'result-first')).toHaveText('Richtig im ersten Versuch: 3 von 5');
+  await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 37'); // 3 · 10 + 5 + 2
+  await expect(ov(page, 'result-star')).toHaveText('Für einen Stern brauchst du 4 von 5 richtige Erstversuche ohne Hilfe.');
   await activate(page, 'continue');
   await expectBackInWorld(page, player);
 });
@@ -120,6 +127,7 @@ test('fünfmal Musterlösung: Mission gilt als abgeschlossen', async ({ page }) 
   const { player } = await start(page, 'teacher');
   for (let i = 0; i < 5; i++) { await helps(page, 3); await next(page); }
   expect([await stat(page, 'stat-independent'), await stat(page, 'stat-hints'), await stat(page, 'stat-solution'), await stat(page, 'stat-total')]).toEqual([0, 0, 5, 5]);
+  await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 10');
   // Doppelte Betätigung im selben Moment: Rückkehr genau einmal.
   await ov(page, 'continue').evaluate((el) => { (el as HTMLButtonElement).click(); (el as HTMLButtonElement).click(); });
   await expectBackInWorld(page, player);
