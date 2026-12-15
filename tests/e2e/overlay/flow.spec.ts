@@ -231,8 +231,10 @@ test.describe('Aufgabenoverlay: vollständige Missionen mit dem Missionskern', (
     await expect(ov(page, 'stat-hints')).toHaveText('1');
     await expect(ov(page, 'stat-solution')).toHaveText('2');
     await expect(ov(page, 'stat-total')).toHaveText('5');
-    // keine Schulnoten, Prozentwerte, XP oder Ränge
-    await expect(ov(page, 'summary')).not.toContainText(/Note|%|XP|Rang|Punkte/);
+    // keine Schulnoten, Prozentwerte, Ränge oder Punkte; XP und Stern seit MA-3 (M-E3) im Ergebnisblock
+    await expect(ov(page, 'summary')).not.toContainText(/Note|%|Rang|Punkte/);
+    await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 24'); // 10 + 5 + 5 + 2 + 2
+    await expect(ov(page, 'result-first')).toHaveText('Richtig im ersten Versuch: 1 von 5');
     await expect(ov(page, 'summary')).toContainText('Bruchrechnung');
     await expect(page.locator('[data-ov="abort"]')).toBeHidden();
     // Ergebnis stimmt mit dem Missionskern überein
