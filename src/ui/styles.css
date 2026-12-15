@@ -436,3 +436,214 @@ button:focus-visible {
   font-size: 11px;
   opacity: 0.7;
 }
+
+/* GRAFIK-06 – Startbildschirm mit Weltenauswahl. Nur freigegebene Palette v2 (Zahlenheim), Bildausschnitte aus der eigenen
+   Weltschicht (art/atlas), keine Fremdassets. Pixelschrift nur für Titel und kurze Bezeichnungen (AP-E09). */
+#start {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+#start[hidden] {
+  display: none;
+}
+
+.weltenauswahl {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-y: auto;
+  padding: calc(var(--safe-top) + 24px) calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 24px);
+  box-sizing: border-box;
+  /* Hintergrund: Ausschnitt der Weltschicht, abgedunkelt mit N0 (#16141B) */
+  background:
+    linear-gradient(rgba(22, 20, 27, 0.86), rgba(22, 20, 27, 0.94)),
+    url('../../art/atlas/zh_vertikalschnitt_welt.png') center / 1440px 1472px no-repeat,
+    #2b2f33;
+  image-rendering: pixelated;
+  touch-action: manipulation;
+}
+
+.wa-inhalt {
+  width: min(1080px, 100%);
+  /* zentriert, ohne bei Überlänge oben abzuschneiden (scrollbar) */
+  margin: auto;
+}
+
+.wa-kopf {
+  text-align: center;
+  margin-bottom: clamp(20px, 4vh, 40px);
+}
+
+.wa-titel {
+  margin: 0;
+  font-family: 'Press Start 2P', system-ui, monospace;
+  font-weight: 400;
+  font-size: clamp(24px, 4.6vw, 52px);
+  line-height: 1.25;
+  color: #f8b425; /* A1 */
+  text-shadow: 4px 4px 0 #9a3324, 8px 8px 0 #16141b; /* R2, N0 */
+  letter-spacing: 0.02em;
+}
+
+.wa-untertitel {
+  margin: 18px 0 0;
+  font-family: 'Press Start 2P', system-ui, monospace;
+  font-size: clamp(11px, 1.3vw, 15px);
+  color: #fbf3de; /* N8 */
+  text-shadow: 2px 2px 0 #16141b;
+}
+
+.wa-karten {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 860px) {
+  .wa-karten {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wa-eintrag {
+  display: flex;
+}
+
+.wa-karte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 220px;
+  padding: 10px 10px 14px;
+  border: 12px solid transparent;
+  border-image: url('../../art/atlas/shared_ui_panel_v1.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+  background: transparent;
+  color: #fbf3de;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wa-karte:not(:disabled):hover .wa-bild,
+.wa-karte:not(:disabled):focus-visible .wa-bild {
+  filter: brightness(1.08);
+}
+
+.wa-karte:not(:disabled):active {
+  transform: translate(2px, 2px);
+}
+
+.wa-karte:focus-visible {
+  outline: 4px solid #f8b425; /* A1 */
+  outline-offset: 4px;
+}
+
+.wa-bild {
+  display: block;
+  height: clamp(96px, 16vh, 150px);
+  border: 2px solid #16141b;
+  background: url('../../art/atlas/zh_vertikalschnitt_welt.png') 0 0 / 1440px 1472px no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Ausschnitte der Weltschicht (2-fach): Welt 1 Marktstände am Rathaus; Platzhalter mit anderen Ausschnitten, entsättigt */
+.wa-bild-1 { background-position: -840px -500px; }
+.wa-bild-2 { background-position: -190px -590px; }
+.wa-bild-3 { background-position: -940px -24px; }
+.wa-bild-4 { background-position: -790px -1000px; }
+
+.wa-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wa-nummer {
+  font-family: 'Press Start 2P', system-ui, monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #f8b425;
+}
+
+.wa-umfang {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.wa-karte-ort {
+  font-size: 14px;
+  color: #c9c1ba; /* N6 */
+}
+
+.wa-status {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 8px 12px;
+  font-family: 'Press Start 2P', system-ui, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  border: 2px solid #16141b;
+}
+
+.wa-status-spielen {
+  margin-top: 14px;
+  background: #3fbf6f; /* A3 */
+  color: #16141b;
+  box-shadow: 3px 3px 0 #16141b;
+}
+
+/* Platzhalter: deaktiviert, entsättigt, mit Baustellenband „In Arbeit“; keine Sperr- oder Fortschrittslogik */
+.wa-karte-platzhalter {
+  cursor: not-allowed;
+  color: #a69e99; /* N5 */
+}
+
+.wa-karte-platzhalter .wa-bild {
+  position: relative;
+  filter: grayscale(1) brightness(0.55);
+}
+
+.wa-karte-platzhalter .wa-nummer {
+  color: #a69e99;
+}
+
+.wa-status-arbeit {
+  margin-top: 14px;
+  color: #16141b;
+  background: repeating-linear-gradient(135deg, #f8b425 0 10px, #16141b 10px 20px);
+  position: relative;
+}
+
+.wa-status-arbeit::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: #f8b425;
+  z-index: 0;
+}
+
+.wa-status-arbeit {
+  isolation: isolate;
+}
+
+.wa-status-arbeit::before {
+  z-index: -1;
+}
+
+@media (max-height: 560px) {
+  .wa-karte {
+    min-height: 0;
+  }
+  .wa-kopf {
+    margin-bottom: 14px;
+  }
+}

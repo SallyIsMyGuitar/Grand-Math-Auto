@@ -7,6 +7,7 @@ import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
+import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
 
 /** DOM-Overlay: Weltanzeige, Minimap, Menü, Joystick und kontextabhängige Aktionstasten. */
 export class Hud {
@@ -24,6 +25,8 @@ export class Hud {
   private readonly actionParts = new Map<string, { keyEl: HTMLElement; labelEl: HTMLElement }>();
   /** Pause = ein modales Overlay (Menü oder Anbieterdialog) ist offen. Ein gemeinsamer Mechanismus für beide. */
   private paused = false;
+  /** GRAFIK-06: Weltenauswahl über der pausierten Welt aktiv. */
+  private weltenauswahl = false;
   private activeOverlay: HTMLElement | null = null;
   private dialogProviderId: string | null = null;
   private previousFocus: HTMLElement | null = null;
@@ -80,10 +83,11 @@ export class Hud {
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p id="menu-desc">Technischer Prototyp. Spielstand, Einstellungen und Weltwechsel sind noch nicht verfügbar. Mathematikmissionen gibt es bei der Lehrkraft und am Auftragsterminal.</p>
+          <p id="menu-desc">Technischer Prototyp. Spielstand und Einstellungen sind noch nicht verfügbar; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikmissionen gibt es bei der Lehrkraft und am Auftragsterminal.</p>
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
+          <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
         </div>
       </div>`;
 
@@ -120,6 +124,7 @@ export class Hud {
 
     this.listen(this.menuButton, 'click', () => this.setPaused(true));
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
+    this.listen(q<HTMLButtonElement>('[data-testid="menu-worlds"]'), 'click', () => this.zurWeltenauswahl());
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
     // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
@@ -133,6 +138,8 @@ export class Hud {
     }, true);
     this.listen(window, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
+      // Während der Weltenauswahl gehört die Tastatur dem Startbildschirm (kein Esc, keine Fokusfalle des HUD).
+      if (this.weltenauswahl) return;
       if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
         if (this.dialogProviderId !== null) this.closeDialog();
         else this.setPaused(!this.paused);
@@ -179,6 +186,37 @@ export class Hud {
     if (this.paused === paused || this.missionOverlay.isOpen) return;
     if (paused) this.openOverlay(this.menu, this.resumeButton);
     else this.closeOverlay();
+  }
+
+  /** GRAFIK-06: Die Weltenauswahl liegt über der pausierten Welt (Menü ausgeblendet, HUD verborgen, Eingaben gesperrt). */
+  get inWeltenauswahl(): boolean {
+    return this.weltenauswahl;
+  }
+
+  /**
+   * GRAFIK-06: Aus dem geöffneten Pausemenü zur Weltenauswahl. Die Pause bleibt bestehen (keine Simulation, Eingaben gesperrt);
+   * das Menü und das HUD werden ausgeblendet und die Anforderung als Ereignis an die Anwendung gemeldet.
+   */
+  private zurWeltenauswahl(): void {
+    if (this.weltenauswahl || !this.paused || this.activeOverlay !== this.menu) return;
+    this.weltenauswahl = true;
+    this.menu.hidden = true;
+    // Der vor dem Pausemenü gemerkte Fokus bleibt erhalten: die Rückkehr stellt ihn wie „Weiterspielen“ wieder her (GRAFIK-06.1).
+    if (document.activeElement instanceof HTMLElement && this.root.contains(document.activeElement)) document.activeElement.blur();
+    this.root.hidden = true;
+    this.root.dispatchEvent(new CustomEvent(WELTENAUSWAHL_EREIGNIS, { bubbles: true }));
+  }
+
+  /**
+   * GRAFIK-06: Rückkehr aus der Weltenauswahl in dieselbe Welt; hebt die Pause auf (Spielstand unverändert). Der Fokus geht
+   * wie bei „Weiterspielen“ an das Element zurück, das ihn vor dem Öffnen des Pausemenüs hatte (z. B. „Menü“); hatte ihn
+   * keines, liegt er definiert auf dem Dokument (Tastatur steuert das Spiel).
+   */
+  weltenauswahlBeenden(): void {
+    if (!this.weltenauswahl) return;
+    this.weltenauswahl = false;
+    this.root.hidden = false;
+    this.closeOverlay();
   }
 
   /** Anbieterdialog (Lehrkraft/Terminal) öffnen; pausiert wie das Menü. Nur aus dem laufenden Spiel. */
@@ -338,6 +376,8 @@ export class Hud {
     this.buttons.action2.ctl.destroy();
     this.input.setLocked(false);
     this.root.classList.remove('touch-mode');
+    this.root.hidden = false;
+    this.weltenauswahl = false;
     this.root.replaceChildren();
   }
 

@@ -1094,4 +1094,30 @@ Status: umgesetzt beim Nachziehen von #38 (GRAFIK-04.2.3) in `claude/grafik-05-i
 - Die Erzeugung von `art/atlas/` in `serie/produktion.mjs` schreibt nur noch über `neueDatei()` in den neuen Ausgabeordner (bisher `mkdirSync`, `writeFileSync`, `copyFileSync` ins Ziel); die unverändert übernommenen Dateien (Porträt, Schrift, OFL-Text) werden gelesen und als neue Dateien angelegt (bytegleich).
 - Die Listen `AUSLIEFERUNG_UI` und `AUSLIEFERUNG_KOPIEN` liegen jetzt im Sollbestand `scripts/assets/serie/sollbestand.mjs` (von `produktion.mjs` weiter exportiert); der Sollbestand der Serie umfasst mit `art/atlas/` (13 Dateien) und `docs/zahlenheim/grafik-04-2/weltschicht_vertikalschnitt_2x.png` **224 Dateien** (13.6 nennt den Stand von #38 mit 210). Die Ausgabevalidierung prüft damit auch `art/atlas/` auf Vollständigkeit, unerwartete Einträge und Typ.
 - Übernahme ins Repository wie 13.6 von Hand; die Serienregression vergleicht `art/serie`, `art/atlas` und `docs/zahlenheim/grafik-04-2` strikt.
+## 15. GRAFIK-06 – Startbildschirm mit Weltenauswahl (13.12.2026, GR-47)
+**Status:** implementiert auf dem Folgebranch `claude/grafik-06-startbildschirm` (Basis: korrigierter Stand von `claude/grafik-05-integration`). **Nicht unabhängig geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht.**
+
+| Bereich | Umsetzung |
+|---|---|
+| Ablauf | Beim Spielstart erscheint der Startbildschirm (`src/ui/weltenauswahl.ts`, Wurzel `#start`); die Spielinstanz entsteht erst mit der Wahl von Welt 1 und startet Karte 1 (Zahlenheim) |
+| Welten | Welt 1 – Grundwissen 5/6: „Spielen“; Welten 2 bis 4 – Grundwissen 7, 8, 9: deaktivierte Platzhalter mit sichtbarem Hinweis „In Arbeit“; keine Fortschritts- oder XP-Sperre |
+| Rückkehr | Pausemenü „Zur Weltenauswahl“: Pause bleibt bestehen, Eingaben gesperrt, HUD verborgen, Phaser-Bildschleife schläft (keine Simulation, kein Zeichnen); erneute Wahl von Welt 1 setzt dieselbe Instanz mit unverändertem Spielstand fort, die Schlafdauer wird nicht nachgeholt |
+| Gestaltung | Titel in Press Start 2P (AP-E09) mit Stufenschatten, Hintergrund und Vorschaubilder aus der eigenen Weltschicht (`art/atlas`, C1), Rahmen U-01, ausschließlich Farben der Palette v2; Platzhalter entsättigt mit Baustellenband; keine Fremdassets |
+| Bedienung | iPad-Querformat und Desktop (vier Karten nebeneinander, unter 860 px Breite 2 × 2, scrollbar), Karten mindestens 44 × 44 px, Fokus auf Welt 1, Enter/Leertaste, sichtbarer Fokusrahmen (A1) |
+| Unverändert | Kollision, Simulation, Eingabe, Mathematik, Lesekontexte (`src/game/core.ts`, `src/game/loop.ts`, `src/entities`, `src/input`, `src/math`, `src/missions`, `src/world`) |
+
+Tests: `tests/e2e/cross/weltenauswahl.spec.ts` (Startbildschirm, Weltwahl, Platzhalter, Tastatur, Rückkehr mit ruhender Simulation und erhaltenem Spielstand, mehrfacher Wechsel ohne doppelte Szenen, Canvas oder Listener); jeder übrige E2E-Test startet über den Startbildschirm (`waehleWelt1` in `tests/e2e/helpers.ts`); `tests/unit/weltenauswahl.test.ts`.
+
+### 15.1 GRAFIK-06.1 – Befunde des zweiten unabhängigen Reviews (13.12.2026, GR-51)
+Status: umgesetzt auf `claude/grafik-06-startbildschirm`; nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht. Gestaltung, vier Weltkarten, Platzhalter „In Arbeit“ und Spielstanderhalt unverändert.
+
+| Befund | Ursache | Umsetzung | Nachweis |
+|---|---|---|---|
+| Alter Canvas nach dem Beenden in der Weltenauswahl, zwei Canvas nach dem Neustart | `Game.destroy` setzt nur eine Anforderung; Phaser führt sie im nächsten `Game.step` aus. Die schlafende Bildschleife liefert kein Bild | `AppInstance.destroy` weckt eine schlafende Bildschleife: `wake()` führt sofort genau ein Bild aus, `Game.step` beginnt mit der ausstehenden Zerstörung (keine Szenenaktualisierung, kein Rendern) | E2E „Beenden in der Weltenauswahl …“: im selben Aufruf 0 Canvas, 0 HUD-Elemente, keine `window`-Listener; Neustart genau 1 Canvas und 1 Szene; dreimal Beenden mit sofortigem Neustart; Escape wirkt genau einmal |
+| Fokus verlässt die modale Auswahl | Nur Welt 1 ist bedienbar (Platzhalter deaktiviert); ohne Fokusfalle führt Tab aus dem Dokument | Fokusfalle in `Weltenauswahl` (Tab und Shift+Tab zyklisch über bedienbare Elemente, `focusin`-Rückführung), Spielwelt und HUD während der Auswahl `inert` | E2E „Fokusfalle beim Spielstart“ und „… bei der Rückkehr“: jedes einzelne Tab und Shift+Tab geprüft, Protokoll aller Fokuswechsel außerhalb leer, gezielter Fokusversuch auf HUD und Canvas bleibt wirkungslos |
+| Fokus nach tastaturgesteuertem Fortsetzen verloren | `zurWeltenauswahl` verwarf den vor dem Pausemenü gemerkten Fokus | Gemerkter Fokus bleibt; Rückkehr stellt ihn wie „Weiterspielen“ her (z. B. „Menü“), ohne gemerkten Fokus liegt er auf dem Dokument (Tastatur steuert das Spiel) | E2E: nach Enter auf Welt 1 ist „Menü“ fokussiert; nach Escape-Pfad `document.body`, Laufen per Tastatur wirkt |
+| Messbefehl endet im Timeout | Skript wartete auf `__gma`, das erst nach der Wahl von Welt 1 entsteht | `scripts/grafik-05/messen.mjs` wählt Welt 1 (Tippen bzw. Klicken) und wartet auf Spielbereitschaft (Simulation läuft, nicht pausiert, Atlas und Weltschicht geladen, Weltname im HUD); misst `startbildschirmMs` und `ladezeitMs` ab der Wahl | Vollständiger Lauf aller Profile, `docs/zahlenheim/grafik-05/README.md` |
+
+- **Testschnittstelle:** Die Zählung der Pausenwechsel umhüllt `Hud.setPaused` nur noch einmal je Seite; zuvor zählte jede erneute Installation über die Weltenauswahl jeden Wechsel mehrfach (nur E2E-Build).
+- **Grenze:** Phaser 3.90 entfernt seinen `visibilitychange`-Handler (`VisibilityHandler`) nie. Er hält nur den beim Beenden geleerten Ereignisemitter und bleibt wirkungslos; die eigenen Handler sind abgebaut (bestehender Test „Beenden entfernt alle eigenen globalen Listener …“).
 

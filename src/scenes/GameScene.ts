@@ -30,6 +30,8 @@ export class GameScene extends Phaser.Scene {
   private pixel = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
   private laufzustand = new Laufzustand();
+  /** GRAFIK-06: Rückkehr aus der Weltenauswahl im nächsten Bild. */
+  private fortsetzenAusstehend = false;
   private schrittAchse = { x: 0, y: 0 };
   /** Erprobungen (nur über die Testschnittstelle des E2E-Builds, kein Umschalter im Spiel): T-L4/8 und E1/E2. */
   private erprobung: { richtungen: 4 | 8; zoom: 'E1' | 'E2' } = { richtungen: 4, zoom: 'E1' };
@@ -230,9 +232,36 @@ export class GameScene extends Phaser.Scene {
     m.f = Math.round(m.f);
   }
 
+  /**
+   * GRAFIK-06: Zur Weltenauswahl. Das HUD hat die Pause bereits beibehalten; zusätzlich schläft die Bildschleife, damit
+   * während der Auswahl weder simuliert noch gezeichnet wird.
+   */
+  weltenauswahlBeginnen(): void {
+    if (this.tornDown) return;
+    this.game.loop.sleep();
+  }
+
+  /** GRAFIK-06: Rückkehr in dieselbe Welt. Die Pause endet erst im ersten Bild nach dem Aufwachen (keine nachgeholte Zeit). */
+  weltenauswahlBeenden(): void {
+    if (this.tornDown) return;
+    this.fortsetzenAusstehend = true;
+    this.game.loop.wake();
+  }
+
+  /** GRAFIK-06: Bildschleife schläft (Weltenauswahl). */
+  get schlaeft(): boolean {
+    return !this.game.loop.running;
+  }
+
   override update(time: number): void {
     // Echte Frame-Zeit statt Phaser-Glättung; feste Simulationsschritte für Bildraten-Unabhängigkeit.
     if (this.tornDown) return;
+    if (this.fortsetzenAusstehend) {
+      // Erst die Zeitbasis im Pausenzustand übernehmen, dann die Pause aufheben: die Schlafdauer wird nicht nachgeholt.
+      this.fortsetzenAusstehend = false;
+      this.loop.update(time, true);
+      this.hud.weltenauswahlBeenden();
+    }
     // Bewegungsachse der Simulationsschritte dieses Bilds (Laufanimation, GRAFIK-05.2): vor der Simulation lesen, weil
     // eine dabei ausgelöste Interaktion die Eingaben zurücksetzen kann. Alle Schritte eines Bilds lesen dieselbe Achse.
     const achse = this.input_.getAxis();

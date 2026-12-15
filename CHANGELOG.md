@@ -43,6 +43,12 @@
 - `scripts/assets/lib/uebernahme.mjs`: jede angelegte Sperre wird kontrolliert abgeschlossen und nur als nachgewiesen eigene entfernt; Rücksicherung, Journaleintrag und Bereinigungsschritte einzeln abgesichert.
 - Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.
 - 8 neue E/A-Fehlerproben (27 Übernahmetests). Keine Pixeländerung.
+## Unveröffentlicht – GRAFIK-06.1 Lebenszyklus, Fokusfalle, Messbefehl (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-06-startbildschirm)
+- Beenden einer schlafenden Spielinstanz (Weltenauswahl) entfernt Canvas, Renderer und Phaser-Listener sofort; Neustart mit genau einem Canvas.
+- Modale Weltenauswahl mit Fokusfalle (Tab, Shift+Tab), Spielwelt und HUD währenddessen gesperrt; nach dem Fortsetzen Fokus wie bei „Weiterspielen“.
+- Messskript wählt Welt 1 über den Startbildschirm und wartet auf Spielbereitschaft.
+- Drei neue E2E-Tests; Zählung der Pausenwechsel in der Testschnittstelle nur einfach umhüllt.
+
 ## Unveröffentlicht – GRAFIK-05.2 Rasterphase, Laufanimation, Poller (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
 - E2-Nachweis über die gemeinsame Rasterphase beider Achsen im gesamten Zeichenpuffer, ohne Toleranz (`src/testing/raster.ts`); E2E-Matrix DPR 1/2 × vier Viewports × drei Kartenpositionen in Chromium WebGL, Canvas und WebKit.
 - Ursache der WebKit-Verschiebung behoben: Auf der Pixel-Art-Karte übersetzt die Standard-Pipeline ihren Vertex-Shader mit `highp` statt `mediump` (`src/scenes/pixelArt/shaderPraezision.ts`).
@@ -60,11 +66,18 @@
 - Rücksicherung überschreibt und löscht keine fremden Dateien oder Verzeichnisse; unvollständige Rücksicherung erhält Transaktionsordner mit Sicherung und Protokoll.
 - Neue Testdatei `tests/unit/assets-uebernahme.test.ts` (19 Tests, systematische Fehler- und Konkurrenzsimulation). Keine Pixeländerung.
 
+## Unveröffentlicht – GRAFIK-06 Startbildschirm mit Weltenauswahl (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-06-startbildschirm)
+- Startbildschirm „Grand Math Auto“ mit vier Weltkarten; Welt 1 (Grundwissen 5/6) startet Zahlenheim, Welten 2–4 als deaktivierte Platzhalter „In Arbeit“.
+- Pausemenü „Zur Weltenauswahl“: Welt pausiert, Bildschleife schläft, Spielstand bleibt; erneute Wahl setzt dieselbe Instanz fort.
+- `#start` steht im DOM vor Spiel und HUD (Tab-Reihenfolge unverändert für das Spiel).
+- E2E-Tests für Startbildschirm, Weltwahl, Platzhalter, Rückkehr und erneuten Start; alle E2E-Tests starten über den Startbildschirm. Nicht veröffentlicht.
+
 ## Unveröffentlicht – GRAFIK-05.1 Korrekturen Spielintegration (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
 - Weltschicht übernimmt Zaun, Stellplätze und Poller aus dem Kartenmodell (GR-45).
 - E2: Zoom aus der Höhe des Zeichenpuffers; im Canvas-Renderer Einrasten auf ganze Weltpixel statt Phasers `roundPixels`; Rasternachweis im Zeichenpuffer per E2E (DPR 1/2, WebGL, Canvas). E1 unverändert Standard.
 - Auslieferung nur aus `art/atlas/` (C1); vollständiger OFL-Lizenztext im Build, im Menü verlinkt, Buildprüfung.
-- Laufanimation nur bei neuem Simulationsschritt (60 Hz Simulation bei 120 Hz Rendering geprüft); Messbericht neu gemessen, frühere E2-Angabe als Messfehler gekennzeichnet. Nicht veröffentlicht.
+- Laufanimation nur bei neuem Simulationsschritt (60 Hz Simulation bei 120 Hz Rendering geprüft); Messbericht neu gemessen, frühere E2-Angabe als Messfehler gekennzeichnet.
+- Lebenszyklus: Eine vor dem Phaser-Boot beendete Instanz führt kein spätes `create()` mehr aus (doppelte Escape-Registrierung, Commit `5990a8a`). Nicht veröffentlicht.
 
 ## Unveröffentlicht – GRAFIK-04.2.1 Geometrie aus dem RenderModel (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - `scripts/assets/serie/kartenmodell.json`: Auszug des kompilierten RenderModels, deckungsgleich geprüft; Komposition leitet Zäune, Stellplätze und Poller daraus ab.

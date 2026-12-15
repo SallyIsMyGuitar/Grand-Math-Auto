@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
  * GRAFIK-05 – Erprobungen und Screenshots des Vertikalschnitts im Container (Playwright, vorinstalliertes Chromium).
+ * Ablauf je Profil (seit GRAFIK-06.1): Seite laden, Startbildschirm abwarten (`startbildschirmMs`), Welt 1 wählen (Tippen bzw.
+ * Klicken) und bis zur vollständigen Spielbereitschaft warten (`ladezeitMs` ab der Wahl).
  * Voraussetzung: E2E-Build (`npm run build:e2e`) läuft unter der übergebenen URL, z. B.
  *   npx vite preview --outDir dist-e2e --port 4175 --strictPort &
  *   node scripts/grafik-05/messen.mjs http://localhost:4175/ docs/zahlenheim/grafik-05
@@ -58,8 +60,22 @@ for (const p of PROFILE) {
   page.on('console', (m) => m.type() === 'error' && fehler.push(m.text()));
   const t0 = Date.now();
   await page.goto(URL);
-  await page.waitForFunction(() => window.__gma?.isRunning() && window.__gma.snapshot().simSteps > 0, null, { timeout: 30_000 });
-  const ladezeitMs = Date.now() - t0;
+  // GRAFIK-06.1: Seit GRAFIK-06 beginnt jeder Start mit der Weltenauswahl; die Spielinstanz (und `__gma`) entsteht erst mit
+  // der Wahl von Welt 1. Das Skript wählt Welt 1 und wartet auf die vollständige Spielbereitschaft: Simulation läuft,
+  // Auswahl verborgen, Pixel-Art-Atlas und Weltschicht geladen, Weltname im HUD.
+  const karte = page.getByTestId('welt-1');
+  await karte.waitFor({ state: 'visible', timeout: 30_000 });
+  const startbildschirmMs = Date.now() - t0;
+  const t1 = Date.now();
+  if (p.touch) await karte.tap(); else await karte.click();
+  await page.getByTestId('weltenauswahl').waitFor({ state: 'hidden', timeout: 30_000 });
+  await page.waitForFunction(() => {
+    const g = window.__gma;
+    if (!g?.isRunning() || g.snapshot().simSteps <= 0 || g.snapshot().paused) return false;
+    const px = g.pixelArt();
+    return px.active && px.atlas && px.welt && /Zahlenheim/.test(document.querySelector('[data-testid="world-label"]')?.textContent ?? '');
+  }, null, { timeout: 30_000 });
+  const ladezeitMs = Date.now() - t1;
   const nav = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; return n ? { domContentLoaded: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd) } : null; });
   const px = await gma(page, () => window.__gma.pixelArt());
   const s0 = await gma(page, () => window.__gma.snapshot());
@@ -128,7 +144,7 @@ for (const p of PROFILE) {
   ergebnisse.push({
     profil: p.name, renderer: s0.renderer, zoomE1: s0.zoom, zoomE2: e2.zoomWert,
     zeichenpuffer: { puffer: e2.puffer, css: e2.css, dpr: e2.dpr, geraetepixelJeWeltpixelE2: e2.geraetepixelJeWeltpixel },
-    rasterE1: raster(rasterE1), rasterE2: raster(rasterE2), pixelArt: px.active, ladezeitMs, navigation: nav,
+    rasterE1: raster(rasterE1), rasterE2: raster(rasterE2), pixelArt: px.active, startbildschirmMs, ladezeitMs, navigation: nav,
     ruhe, lauf, spielerBewegtPx: Math.round(Math.hypot(s1.player.x - s0.player.x, s1.player.y - s0.player.y)),
     chunks: s2.chunks ? { resident: s2.chunks.resident, berechneterTexturspeicherMiB: Math.round((s2.chunks.computedBytes / 1048576) * 10) / 10, maxBakeMs: Math.round(s2.chunks.maxBakeMs * 10) / 10 } : null,
     texturen: s2.textureKeys, jsHeapMiB: heap, dialogMitPortraet, fehler,

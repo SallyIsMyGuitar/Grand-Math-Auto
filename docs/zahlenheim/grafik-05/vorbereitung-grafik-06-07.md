@@ -1,5 +1,7 @@
 # Vorbereitung GRAFIK-06 und GRAFIK-07 (Entwurf, nicht beauftragt)
 
+> **Hinweis zur Nummerierung (13.12.2026):** Der Game Director hat die Nummer **GRAFIK-06 für den Startbildschirm mit Weltenauswahl** vergeben (`ASSET_PRODUCTION.md` Abschnitt 15, GR-47). Die beiden folgenden Vorschläge („Erweiterung über den Vertikalschnitt hinaus“ und „Rollout und Bereinigung“) behalten bis zu einer Festlegung durch den Game Director ihre bisherigen Überschriften; ihre endgültige Nummer ist offen.
+
 Beide Pakete sind **nicht begonnen** und brauchen einen gesonderten Auftrag des Game Directors. Die Roadmap bleibt pausiert (D25). Voraussetzung ist jeweils die physische iPad-Abnahme von GRAFIK-05 (`pruefliste-ipad.md`) mit den Entscheidungen E1/E2, T-V32 und T-L4/8.
 
 ## GRAFIK-06 – Erweiterung über den Vertikalschnitt hinaus (Vorschlag)

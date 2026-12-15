@@ -1,12 +1,14 @@
-import { createApp } from './app';
+import { createApp, type AppInstance } from './app';
 import { installZoomGuard } from './ui/zoomGuard';
 import { fixtureMapEntries } from './testing/fixtureMaps';
 import { MAP_REGISTRY, selectMap } from './world/maps';
+import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
 
 function start(): void {
   const gameRoot = document.getElementById('game');
   const hudRoot = document.getElementById('hud');
-  if (!gameRoot || !hudRoot) throw new Error('Wurzelelemente #game/#hud fehlen');
+  const startRoot = document.getElementById('start');
+  if (!gameRoot || !hudRoot || !startRoot) throw new Error('Wurzelelemente #game/#hud/#start fehlen');
 
   // Kartenwahl (F1, geändert 11.12.2026): Der öffentliche Build kennt keinen URL-Parameter und lädt stets die Standardwelt.
   // Nur im instrumentierten E2E-Build wählt `?welt=…` eine Welt (interne Tests; unbekannte Werte → Standardwelt mit Hinweis);
@@ -14,13 +16,31 @@ function start(): void {
   const registry = __GMA_E2E__ ? [...MAP_REGISTRY, ...fixtureMapEntries] : MAP_REGISTRY;
   const selection = selectMap(window.location.search, registry, __GMA_E2E__);
   installZoomGuard(); // Issue #35: kein ungewollter Seitenzoom (Doppeltipp, Pinch) unter Safari/iPadOS
-  const app = createApp(gameRoot, hudRoot, selection);
 
-  // Testschnittstelle nur im ausdrücklich instrumentierten E2E-Build. Im regulären Build ist
-  // __GMA_E2E__ konstant false: der Zweig und das Modul werden vollständig entfernt (kein ?e2e-Schalter).
-  if (__GMA_E2E__) {
-    void import('./testing/e2eApi').then((m) => m.installE2eApi(app, () => createApp(gameRoot, hudRoot, selection)));
-  }
+  // GRAFIK-06: Startbildschirm. Die Spielinstanz entsteht erst mit der Wahl von Welt 1 (Karte 1, Zahlenheim); bei der
+  // Rückkehr über das Pausemenü bleibt sie pausiert erhalten und wird bei erneuter Wahl fortgesetzt (eine Instanz).
+  let app: AppInstance | null = null;
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection));
+  const auswahl = new Weltenauswahl(startRoot, () => {
+    auswahl.verbergen();
+    if (app && !app.zerstoert) {
+      app.weltFortsetzen();
+      return;
+    }
+    const erste = neueInstanz();
+    // Testschnittstelle nur im ausdrücklich instrumentierten E2E-Build. Im regulären Build ist
+    // __GMA_E2E__ konstant false: der Zweig und das Modul werden vollständig entfernt (kein ?e2e-Schalter).
+    if (__GMA_E2E__) {
+      void import('./testing/e2eApi').then((m) => m.installE2eApi(erste, neueInstanz, () => auswahl.sichtbar));
+    }
+  });
+  // Ein einziger Listener für alle Spielinstanzen (das HUD meldet die Rückkehr auf seiner Wurzel).
+  hudRoot.addEventListener(WELTENAUSWAHL_EREIGNIS, () => {
+    if (!app || app.zerstoert) return;
+    app.zurWeltenauswahl();
+    auswahl.zeigen();
+  });
+  auswahl.zeigen();
 }
 
 start();
