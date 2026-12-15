@@ -6,3 +6,5 @@ export * from './definitions';
 export * from './state';
 export * from './generation';
 export * from './controller';
+export * from './balancing';
+export * from './evaluation';

@@ -229,3 +229,7 @@ Ersetzt in `src/missions` die feste `MissionDefinition` aus P2.3.1-A; die übrig
 - `controller.ts`: `getOffers(providerId)` liefert nur `offered`-Rezepte; `getOffer(providerId)` das erste in Standardgröße (Dialog bis MA-4); `accept(providerId, { recipeId?, size? })`, Fehlergrund `invalid_choice`.
 - Variantenfilter (E-01a) und Darstellungsstufe (E-03d) sind noch nicht umgesetzt.
 
+## Stand MA-3 – Auswertung nach XP und Stern (15.12.2026)
+- `src/missions/balancing.ts`: vorläufige Werte (`XP_FACTOR`, `starThreshold(n) = ⌈0,8 · n⌉`). `src/missions/evaluation.ts`: `rateTask(progress)` (`first_attempt` | `after_correction` | `with_solution` | `none`), `evaluateMission(mission)` → `{ taskCount, firstAttemptCorrect, xp, starThreshold, star }`; XP = Faktor · Missionsstufe.
+- Das Overlay ruft `evaluateMission` nur im Zustand `completed` auf; ein Abbruch führt nach `idle` und erzeugt keine Auswertung. Keine Speicherung (XP-Konto, Sitzungsfortschritt und Spielstandscode folgen später).
+
