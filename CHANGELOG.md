@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – MA-1 Q16: kein sichtbares „ggT“ in der Bruchrechnung (15.12.2026, 0.9.0-prototype unverändert)
+- M06-FRAC-01: Hinweise zum Kürzen und zu „Kürzen und Erweitern“ erklären das Kürzen über die gemeinsame Teilbarkeit; kein „ggT“ und kein „größter gemeinsamer Teiler“ mehr (K-O).
+- `simplifySteps` (M06-FRAC-01, M06-FRAC-02): Kürzungsfaktor mit „Zähler n und Nenner d sind beide durch g teilbar“ und den Divisionen begründet; teilerfremde Brüche ohne ggT-Formel.
+- Tests: neue Volltextprüfung `tests/unit/q16-ggt.test.ts`; unabhängige Prüfung der Musterlösungsbehauptungen rechnet den Kürzungsfaktor selbst nach. Aufgaben, Antworten und Fingerprints aller Familien unverändert.
+
 ## Unveröffentlicht – GRAFIK-04.1.18 Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58, 15.12.2026, 0.9.0-prototype unverändert)
 - `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
 - Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
