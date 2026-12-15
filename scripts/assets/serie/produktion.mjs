@@ -6,6 +6,8 @@
  *   art/serie/<welt>/<kategorie>/        native Assets laut serie/manifest.mjs (nicht freigegeben)
  *   docs/zahlenheim/grafik-04-2/         Kontaktbögen 1× und 4×, Animationsvorschauen (GIF), Richtungsbögen,
  *                                        Referenzkomposition des gesamten Ausschnitts x 2280–2800, y 1720–2080
+ *   art/atlas/                           GRAFIK-05: Sprite-Atlas (PNG + Phaser-JSON), Weltschicht des Vertikalschnitts sowie
+ *                                        alle übrigen Auslieferungsdateien (UI, Porträt, Schrift mit OFL-Text; C1)
  * Die freigegebenen Referenzassets (art/src/, R-01 bis R-08) werden gelesen, nicht verändert.
  */
 import { join } from 'node:path';
@@ -14,8 +16,12 @@ import { Img, im, neueDatei } from '../lib/image.mjs';
 import { MANIFEST } from './manifest.mjs';
 import { MANIFEST as REFERENZ } from '../manifest.mjs';
 import { bilder } from './bilder.mjs';
-import { referenzkomposition } from './komposition.mjs';
-import { ANIMATIONEN, BOEGEN, KOMPOSITION } from './sollbestand.mjs';
+import { referenzkomposition, weltschicht, WELTREGION } from './komposition.mjs';
+import { atlas } from './atlas.mjs';
+import { readFileSync } from 'node:fs';
+import { ANIMATIONEN, AUSLIEFERUNG_KOPIEN, AUSLIEFERUNG_UI, BOEGEN, KOMPOSITION } from './sollbestand.mjs';
+
+export { AUSLIEFERUNG_KOPIEN, AUSLIEFERUNG_UI };
 
 nurAlsModul(import.meta.url);
 
@@ -112,5 +118,18 @@ export function erzeugen(ZIEL) {
 
   const k = referenzkomposition(alle);
   for (const f of KOMPOSITION) (f === 1 ? k : k.scale(f)).write(join(DOK, `referenzkomposition_ausschnitt_${f}x.png`));
+  // GRAFIK-05: Spielauslieferung (Vite-Import aus art/atlas/, kein public/); alle Dateien nur über neueDatei() (GR-57)
+  const ATL = join(ZIEL, 'art/atlas');
+  const sprites = atlas(alle, 'zh_vertikalschnitt_sprites.png');
+  sprites.img.write(join(ATL, 'zh_vertikalschnitt_sprites.png'));
+  neueDatei(join(ATL, 'zh_vertikalschnitt_sprites.json'), `${JSON.stringify(sprites.json, null, 1)}\n`);
+  const welt = weltschicht(alle);
+  welt.write(join(ATL, 'zh_vertikalschnitt_welt.png'));
+  neueDatei(join(ATL, 'zh_vertikalschnitt_welt.json'), `${JSON.stringify({ bild: 'zh_vertikalschnitt_welt.png', region: WELTREGION })}\n`);
+  welt.scale(2).write(join(DOK, 'weltschicht_vertikalschnitt_2x.png'));
+  // C1 (GRAFIK-05.1): Alle Dateien, die das Spiel ausliefert, liegen in art/atlas/ – auch UI-Grafiken, das freigegebene Porträt
+  // (R-08, unverändert übernommen), die Pixelschrift und ihr vollständiger OFL-Lizenztext. Der Anwendungscode importiert nur hier.
+  for (const id of AUSLIEFERUNG_UI) alle[id].write(join(ATL, `${id}.png`));
+  for (const [quelle, ziel] of AUSLIEFERUNG_KOPIEN) neueDatei(join(ATL, ziel), readFileSync(join(ROOT, quelle)));
   console.log(`GRAFIK-04.2: ${MANIFEST.length} Assets, Kontaktbögen, Animationen und Referenzkomposition geschrieben.`);
 }

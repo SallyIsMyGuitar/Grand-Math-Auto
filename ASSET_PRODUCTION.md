@@ -1050,3 +1050,48 @@ Ohne `--manifest` prüft `pruefen.mjs` unverändert die 22 Referenzassets.
 - **Tests:** `tests/unit/assets-serie.test.ts` – Regression mit Statuszeilen; GR-54: vorhandener Zielordner, Repositoryziel, Direktaufruf von `produktion.mjs`, Wartungsbefehle nur neu; GR-57: Repositoryziele und fehlende Angaben der Wartungsbefehle, Ausgabevalidierung der Serie (Kontrolle mit 210 Dateien; fehlende GIF, unerwartete Datei, Symlink-Ordner, FIFO – je Exit 1 ohne Inhaltsprüfung und ohne Blockieren; GIF-Signatur), Sollbestand gleich dem eingecheckten erzeugten Bestand.
 - **Historische Angaben in 13.1, 13.4 und 13.5** („transaktionale Übernahme“, „Ziel … unverändert“, `GMA_KARTENMODELL_SCHREIBEN=1`, `--schreiben` ohne Datei) sind durch diesen Abschnitt ersetzt.
 - **Grenzen:** wie 12.12 bis 12.14 (kein atomarer Schutz gegen gleichzeitigen Austausch von Pfadbestandteilen; Repositoryprüfung über kanonische Pfade).
+## 14. GRAFIK-05 – Technische Integration des Vertikalschnitts (13.12.2026)
+**Status:** implementiert auf dem separaten Feature-Branch `claude/grafik-05-integration` (abgeleitet von `claude/grafik-04-2-serienproduktion`, GR-25, keine interne Umschaltung). **Nicht unabhängig geprüft, nicht gestalterisch freigegeben, nicht auf einem physischen Gerät abgenommen, nicht veröffentlicht** (AP-E07). Einzelheiten, Messwerte und Screenshots: `docs/zahlenheim/grafik-05/README.md`.
+
+### 14.1 Auslieferung
+- Vite-Asset-Importe ausschließlich aus `art/atlas/` (C1, seit GRAFIK-05.1; gehashte Dateien in `dist/assets`); kein öffentliches Verzeichnis, keine Vite-Konfigurationsänderung. *Historisch (GRAFIK-05): Importe direkt aus `art/src`, `art/serie` und `art/schrift`.*
+- `art/atlas/zh_vertikalschnitt_sprites.png` (512 × 512) mit Phaser-JSON-Hash und `art/atlas/zh_vertikalschnitt_welt.png` (720 × 736, Region x 2176–2896, y 1520–2256) entstehen mit `node scripts/assets/serie/erzeugen.mjs` und sind Teil der Serienregression.
+- Weltschicht wird in die **bestehenden Chunk-Texturen** eingebacken (AP-E05, `ChunkOverlay` in `src/scenes/chunks/chunkPainter.ts`); Ortsmarkierungen bleiben darüber. Außerhalb der Region bleibt die bisherige Darstellung (bekannter Stilbruch, kein flächiger Rollout).
+- Sprites (Atlas, `NEAREST`): Spielfigur mit 4 Laufrichtungen und Ruhebildern, Herr Winkel und Frau Bruchmann, Kleinwagen mit 32 vorgerenderten Richtungen in zwei Lackfarben, animierter Brunnen. Bildwahl rein aus Simulationszustand und -schritten (`src/scenes/pixelArt/frames.ts`); Position, Kollision, Physik und Steuerung unverändert.
+- Porträt Herr Winkel (R-08) im Charakterdialog (AP-E08); Pixel-UI (U-01 bis U-04) per `border-image` ohne Maß- oder Trefferflächenänderung; Pixelschrift für Titel (AP-E09) mit OFL-Hinweis im Menü.
+
+### 14.2 Erprobungen
+- T-V32, T-L4/8 und E1/E2 sind nur über die Testschnittstelle des E2E-Builds einstellbar (`setErprobung`), nicht im Spiel. Standard bleibt E1 mit 4 Laufrichtungen.
+- Containermessungen: `node scripts/grafik-05/messen.mjs <url> docs/zahlenheim/grafik-05`. Containerwerte sind keine Gerätemessungen; E1/E2 wird erst nach Messung auf dem Schüler-iPad entschieden (AP-E06, `docs/zahlenheim/grafik-05/pruefliste-ipad.md`).
+
+### 14.3 GRAFIK-05.1 – Korrekturen nach dem Review der gestapelten PRs (13.12.2026, GR-46)
+Status: umgesetzt auf `claude/grafik-05-integration`; nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht.
+
+| Befund | Umsetzung | Nachweis |
+|---|---|---|
+| Geometrie in der Weltschicht | Zaun am Kirchplatztor, Stellplätze und Poller der Weltschicht aus `scripts/assets/serie/kartenmodell.json` (GR-45) | Serienregression bytegleich; `tests/unit/assets-serie-geometrie.test.ts` |
+| E2 Zeichenpuffer, CSS, DPR, Zoom | E2-Zoom aus der Höhe des tatsächlichen Canvas-Zeichenpuffers (`computeIntegerZoom`); `erprobungsStand` meldet Puffer, CSS-Größe, DPR und Gerätepixel je Weltpixel; im Canvas-Renderer rastet die Szene bei E2 Kamera und Matrix auf ganze Weltpixel ein, weil Phasers `roundPixels` dort jedes Bild um eine halbe Einheit vergrößert. E1 bleibt Standard und unverändert | E2E „E2: ganzzahlige Rasterung …“ (DPR 1 und DPR 2; WebGL, Canvas; WebKit mit ausgewiesener Abweichung, siehe `docs/zahlenheim/grafik-05/README.md`); Unit-Tests `tests/unit/pixel-art.test.ts` |
+| OFL-Lizenztext | `art/atlas/OFL-PressStart2P.txt` (bytegleich zur Quelle) wird ausgeliefert und im Menü verlinkt; `scripts/verify-prod-build.mjs` verlangt Text, Copyright und Verweis, sobald die Schrift ausgeliefert wird | `tests/unit/auslieferung.test.ts`, `npm run build` |
+| C1 Auslieferung | Laufzeitimporte nur aus `art/atlas/`; Porträt, UI-Grafiken, Schrift und Lizenz werden bytegleich nach `art/atlas/` übernommen (`AUSLIEFERUNG_UI`, `AUSLIEFERUNG_KOPIEN` in `scripts/assets/serie/produktion.mjs`) | `tests/unit/auslieferung.test.ts` |
+| Laufanimation | `Laufzustand` aktualisiert nur bei neuem Simulationsschritt, nicht je Renderbild | Regressionstest 60-Hz-Simulation bei 120-Hz-Rendering (`tests/unit/pixel-art.test.ts`) |
+| Messbericht | Neumessung mit `pufferRaster`; frühere E2-Angabe (Zoom 2,5, „5 Gerätepixel je Weltpixel“) als Messfehler gekennzeichnet | `docs/zahlenheim/grafik-05/README.md`, `messwerte-container.json` |
+
+### 14.4 GRAFIK-05.2 – Befunde des zweiten unabhängigen Reviews (13.12.2026, GR-50)
+Status: umgesetzt auf `claude/grafik-05-integration`; nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht. E1 bleibt Standard; die E1/E2-Entscheidung bleibt bis zur Gerätemessung offen (AP-E06).
+
+| Befund | Ursache | Umsetzung | Nachweis |
+|---|---|---|---|
+| E2: 95-%-Toleranz, nur Lauflängen | Lauflängen erkennen keine gegeneinander verschobenen Bereiche | Gemeinsame Rasterphase beider Achsen im gesamten Zeichenpuffer, erwartet aus der Kameramatrix, keine Toleranz (`src/testing/raster.ts`, `pufferRaster`) | Unit-Gegenprobe (zwei um 1 px verschobene Bereiche scheitern); E2E 32/32 |
+| WebKit-Verschiebung | `precision mediump float` in Phasers Vertex-Shadern; WebKit im Container rechnet `mediump` mit reduzierter Genauigkeit, Texturkoordinaten der 1024-px-Chunks und Sprite-Kanten springen über Texelgrenzen | Auf der Pixel-Art-Karte Standard-Pipeline (Multi bzw. Mobile) mit `highp`-Vertex-Shader aus Phasers eigenem Quelltext (`src/scenes/pixelArt/shaderPraezision.ts`); kein Patch, keine Abhängigkeit, übrige Karten unverändert | Gegenversuch: gleicher Build mit `highp` 0 Abweichungen, ohne bis zu 67 859; WebKit DPR 1 und 2, vier Viewports |
+| Laufanimation | Positionsvergleich zwischen Renderbildern; bei mehreren Schritten je Bild vom Renderintervall abhängig | Zustand aus der Bewegungsachse der Simulationsschritte (vor der Simulation gelesen; alle Schritte eines Bilds lesen dieselbe Eingabe), Interaktionsschritt ohne Lauf, Modus nach dem Bild | Unit-Tests mit Plänen 1/2/4 Schritte je Bild, Zwischenbildern, Beginn, Stillstand, Richtungswechsel |
+| Poller-Kontur | Vektorpoller (Ebene `post`, weiße Kontur) wurden unter der Weltschicht gezeichnet und schienen durch transparente Pixel | `ChunkOverlay.ersetzt`: Vektorelemente der Ebene `post` ganz im Bereich der Weltschicht werden nicht gezeichnet; die Weltschicht enthält alle sechs Poller (Abgleich mit `kartenmodell.json`) | E2E pixelgenau in allen Projekten, Gegenprobe mit der bisherigen Zeichnung |
+
+- **Darstellungsfolge der neuen Laufregel:** Läuft die Figur gegen ein Hindernis, zeigt sie die Laufanimation auf der Stelle. Eine schrittgenaue Ableitung aus Positionen wäre nur mit einem Eingriff in Simulation oder Schleife möglich (geschützte Pfade).
+- **Grenze:** Container-Nachweis (Software-WebGL). Die Wirkung von `highp` auf dem physischen iPad (Apple-GPU) ist Teil der Geräteabnahme.
+
+### 14.5 GRAFIK-05.3 – Auslieferungsdateien nach dem Ausgabeordnerverfahren (GR-57)
+Status: umgesetzt beim Nachziehen von #38 (GRAFIK-04.2.3) in `claude/grafik-05-integration`; Auslieferungsdateien bytegleich, nicht unabhängig nachgeprüft, nicht abgenommen, nicht veröffentlicht.
+- Die Erzeugung von `art/atlas/` in `serie/produktion.mjs` schreibt nur noch über `neueDatei()` in den neuen Ausgabeordner (bisher `mkdirSync`, `writeFileSync`, `copyFileSync` ins Ziel); die unverändert übernommenen Dateien (Porträt, Schrift, OFL-Text) werden gelesen und als neue Dateien angelegt (bytegleich).
+- Die Listen `AUSLIEFERUNG_UI` und `AUSLIEFERUNG_KOPIEN` liegen jetzt im Sollbestand `scripts/assets/serie/sollbestand.mjs` (von `produktion.mjs` weiter exportiert); der Sollbestand der Serie umfasst mit `art/atlas/` (13 Dateien) und `docs/zahlenheim/grafik-04-2/weltschicht_vertikalschnitt_2x.png` **224 Dateien** (13.6 nennt den Stand von #38 mit 210). Die Ausgabevalidierung prüft damit auch `art/atlas/` auf Vollständigkeit, unerwartete Einträge und Typ.
+- Übernahme ins Repository wie 13.6 von Hand; die Serienregression vergleicht `art/serie`, `art/atlas` und `docs/zahlenheim/grafik-04-2` strikt.
+

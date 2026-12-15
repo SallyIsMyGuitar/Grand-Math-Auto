@@ -8,7 +8,7 @@
  * - Manifestprüfung (Standard, auch für das Repository): 22 Manifest-Assets, Bestand art/src/, beide Palettendateien.
  * - Vollständige Ausgabevalidierung (--ausgabe, nur mit --ziel; verbindlich in erzeugen.mjs und serie/erzeugen.mjs):
  *   zusätzlich der gesamte Ordner gegen den Sollbestand aus sollbestand.mjs (52 Dateien) bzw. mit --manifest serie
- *   aus serie/sollbestand.mjs (210 Dateien, GR-57). Zwei Phasen (GR-56):
+ *   aus serie/sollbestand.mjs (224 Dateien einschließlich art/atlas, GR-57). Zwei Phasen (GR-56):
  *   Phase 1 Strukturprüfung nur mit lstat und Begehung echter Ordner, ohne Inhalte zu lesen: fehlende und
  *   unerwartete Einträge, Symlinks (nicht verfolgt), FIFOs, Sockets, Gerätedateien und Ordner statt Datei werden mit
  *   Pfad und Typ benannt. Bei einem Strukturfehler Exit 1 ohne jede Inhaltsprüfung.

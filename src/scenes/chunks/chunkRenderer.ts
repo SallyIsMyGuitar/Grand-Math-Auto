@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { RenderModel } from '../../world/renderModel';
 import type { Rect } from '../../world/types';
 import { chunkBox, chunkKey, resolveChunkConfig, ChunkResidency, type ChunkConfig, type ChunkCoord, type ResidencyStats } from './chunkMath';
-import { paintChunk } from './chunkPainter';
+import { paintChunk, type ChunkOverlay } from './chunkPainter';
 import { clearPatternCache } from './patterns';
 
 /** Messwerte des Chunk-Renderers. `computedBytes` ist **berechnet**, kein beobachteter Speicherbedarf. */
@@ -25,6 +25,7 @@ interface ChunkEntry {
   textureKey: string;
   image: Phaser.GameObjects.Image;
   canvas: HTMLCanvasElement;
+  box: Rect;
 }
 
 let instanceCounter = 0;
@@ -51,6 +52,8 @@ export class ChunkRenderer {
     private readonly scene: Phaser.Scene,
     private readonly model: RenderModel,
     options: Partial<ChunkConfig> = {},
+    /** Eingebackene statische Bildschichten (GRAFIK-05, Vertikalschnitt); Standard: keine. */
+    private readonly overlays: readonly ChunkOverlay[] = [],
   ) {
     this.config = resolveChunkConfig(options);
     this.residency = new ChunkResidency(this.config, model.width, model.height);
@@ -80,13 +83,13 @@ export class ChunkRenderer {
     canvas.height = box.h;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D nicht verfügbar (Chunk-Renderer)');
-    paintChunk(ctx, this.model, box);
+    paintChunk(ctx, this.model, box, this.overlays);
     const key = chunkKey(c.cx, c.cy);
     const textureKey = `chunk:${this.id}:${key}`;
     const texture = this.scene.textures.addCanvas(textureKey, canvas);
     texture?.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const image = this.scene.add.image(box.x, box.y, textureKey).setOrigin(0, 0).setDepth(0);
-    this.entries.set(key, { key, textureKey, image, canvas });
+    this.entries.set(key, { key, textureKey, image, canvas, box });
     this.peakLive = Math.max(this.peakLive, this.entries.size);
     const ms = performance.now() - t0;
     this.lastBakeMs = ms;
@@ -128,6 +131,11 @@ export class ChunkRenderer {
    */
   get canvases(): readonly HTMLCanvasElement[] {
     return [...this.entries.values()].map((e) => e.canvas);
+  }
+
+  /** Canvas-Rückseiten mit ihrem Weltausschnitt (nur lesend, pixelgenaue Prüfungen im E2E-Build). */
+  get eintraege(): readonly { canvas: HTMLCanvasElement; box: Rect }[] {
+    return [...this.entries.values()].map((e) => ({ canvas: e.canvas, box: e.box }));
   }
 
   /** Gibt alle Chunk-Texturen, Bilder und Canvas-Rückseiten frei. Idempotent. */

@@ -11,7 +11,7 @@
  *    nach Pixeln, Frame-Verzögerungen und reinen Bytes unterschieden (vergleich.mjs)
  *    (--nur-pixel: Byteabweichungen nur gemeldet, z. B. bei anderen zlib-/ImageMagick-Builds; Exit 0 möglich, der
  *    Abschlusssatz nennt die Byteabweichungen ausdrücklich). Getrennte Statuszeilen für Lauf A/B und Lauf A/Bestand (GR-56).
- * 4. Vollständige Ausgabevalidierung auf A (pruefen.mjs --manifest serie --ausgabe: Sollbestand 210 Dateien, GR-57).
+ * 4. Vollständige Ausgabevalidierung auf A (pruefen.mjs --manifest serie --ausgabe: Sollbestand 224 Dateien, GR-57).
  * 5. Eingecheckter Bestand vor und nach dem Lauf unverändert.
  * Der Regressionsordner bleibt zur Sichtung erhalten; sein Pfad wird ausgegeben (manuelle Bereinigung).
  * Exit-Code 0 bestanden, 1 Abweichung, 2 ohne ImageMagick.
@@ -24,7 +24,7 @@ import { anzahl, merkmale, status, vergleiche } from './vergleich.mjs';
 import { ROOT, fehlerAbfangen } from '../lib/pfade.mjs';
 import { neuerAusgabeordner } from '../lib/ausgabe.mjs';
 
-const BEREICHE = ['art/serie', 'docs/zahlenheim/grafik-04-2'];
+const BEREICHE = ['art/serie', 'art/atlas', 'docs/zahlenheim/grafik-04-2'];
 const NICHT_ERZEUGT = /(^|\/)[^/]*\.md$/;
 
 fehlerAbfangen();

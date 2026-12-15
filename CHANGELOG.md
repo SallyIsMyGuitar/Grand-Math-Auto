@@ -4,6 +4,9 @@
 - `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
 - Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
 - 4 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+## Unveröffentlicht – GRAFIK-05.3 Auslieferungsdateien nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- #38 (GRAFIK-04.2.3) per Merge nachgezogen. `art/atlas/` wird nur noch über `neueDatei()` im neuen Ausgabeordner erzeugt (keine `writeFileSync`/`copyFileSync` mehr); Sollbestand der Serie 224 Dateien einschließlich `art/atlas/`. Auslieferungsdateien bytegleich, kein Anwendungscode geändert.
+
 ## Unveröffentlicht – GRAFIK-04.2.3 Serienproduktion nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert)
 - PR #38 auf den Stand GR-56 von #37 nachgezogen (Merge, keine History-Rewrites).
 - `serie/erzeugen.mjs`: Erzeugung nur in einen neuen Ausgabeordner, vollständige Ausgabevalidierung, keine Übernahme ins Repository, keine Löschung; `serie/produktion.mjs` als Modul ohne Direktaufruf, GIFs ohne temporäre Dateien.
@@ -40,6 +43,12 @@
 - `scripts/assets/lib/uebernahme.mjs`: jede angelegte Sperre wird kontrolliert abgeschlossen und nur als nachgewiesen eigene entfernt; Rücksicherung, Journaleintrag und Bereinigungsschritte einzeln abgesichert.
 - Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.
 - 8 neue E/A-Fehlerproben (27 Übernahmetests). Keine Pixeländerung.
+## Unveröffentlicht – GRAFIK-05.2 Rasterphase, Laufanimation, Poller (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- E2-Nachweis über die gemeinsame Rasterphase beider Achsen im gesamten Zeichenpuffer, ohne Toleranz (`src/testing/raster.ts`); E2E-Matrix DPR 1/2 × vier Viewports × drei Kartenpositionen in Chromium WebGL, Canvas und WebKit.
+- Ursache der WebKit-Verschiebung behoben: Auf der Pixel-Art-Karte übersetzt die Standard-Pipeline ihren Vertex-Shader mit `highp` statt `mediump` (`src/scenes/pixelArt/shaderPraezision.ts`).
+- Laufanimation als reine Funktion der Simulationsschrittfolge (Bewegungsachse der Schritte statt Positionsvergleich zwischen Renderbildern).
+- Vektorpoller unter der eingebackenen Weltschicht nicht mehr gezeichnet; pixelgenaue Prüfung der Chunk-Texturen. Kollision unverändert.
+- Messbericht neu gemessen (fünf Profile, darunter WebKit mit DPR 1).
 
 ## Unveröffentlicht – GRAFIK-04.2.2 Kartenmodell-Prüfung und GIF-Regression (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - Serienerzeugung prüft vor jeder Ausgabe, dass `kartenmodell.json` dem kompilierten RenderModel entspricht (`serie/kartenmodell.mjs`).
@@ -51,6 +60,12 @@
 - Rücksicherung überschreibt und löscht keine fremden Dateien oder Verzeichnisse; unvollständige Rücksicherung erhält Transaktionsordner mit Sicherung und Protokoll.
 - Neue Testdatei `tests/unit/assets-uebernahme.test.ts` (19 Tests, systematische Fehler- und Konkurrenzsimulation). Keine Pixeländerung.
 
+## Unveröffentlicht – GRAFIK-05.1 Korrekturen Spielintegration (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- Weltschicht übernimmt Zaun, Stellplätze und Poller aus dem Kartenmodell (GR-45).
+- E2: Zoom aus der Höhe des Zeichenpuffers; im Canvas-Renderer Einrasten auf ganze Weltpixel statt Phasers `roundPixels`; Rasternachweis im Zeichenpuffer per E2E (DPR 1/2, WebGL, Canvas). E1 unverändert Standard.
+- Auslieferung nur aus `art/atlas/` (C1); vollständiger OFL-Lizenztext im Build, im Menü verlinkt, Buildprüfung.
+- Laufanimation nur bei neuem Simulationsschritt (60 Hz Simulation bei 120 Hz Rendering geprüft); Messbericht neu gemessen, frühere E2-Angabe als Messfehler gekennzeichnet. Nicht veröffentlicht.
+
 ## Unveröffentlicht – GRAFIK-04.2.1 Geometrie aus dem RenderModel (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - `scripts/assets/serie/kartenmodell.json`: Auszug des kompilierten RenderModels, deckungsgleich geprüft; Komposition leitet Zäune, Stellplätze und Poller daraus ab.
 - Zaun am Kirchplatztor exakt beschnitten, Eckteil neu; Stellplatzmarkierung 32 × 16 je Teil, lückenloser Umriss wie im Modell.
@@ -60,6 +75,11 @@
 - `scripts/assets/lib/uebernahme.mjs`: Rollback fasst nur nachweislich eigene Dateien an; neue Zieldateien exklusiv per `link()`, vorhandene nur bei unverändertem Zustand ersetzt; konkurrierende Schreiber erkannt.
 - Fehler beim Entfernen angelegter Verzeichnisse werden gemeldet (unvollständige Wiederherstellung, Sicherung erhalten, Pfad ausgegeben).
 - 60 Asset-Tests (vier neue Gegenproben). Ist-Stand im Styleguide korrigiert. Keine Pixeländerung.
+
+## Unveröffentlicht – GRAFIK-05 Spielintegration Vertikalschnitt (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
+- Pixel-Art des westlichen Marktplatzes im Spiel: Weltschicht in den Chunk-Texturen, Sprites für Spielfigur, Herrn Winkel, Frau Bruchmann, Kleinwagen (32 Richtungen) und Brunnen, Porträt von Herrn Winkel im Dialog, Pixel-UI und Titelschrift.
+- Auslieferung über Vite-Asset-Importe aus `art/`; Erprobungen T-V32, T-L4/8, E1/E2 nur im Testbuild; Mess- und Screenshotskript `scripts/grafik-05/messen.mjs`; Anleitung MacBook-Vorschau, iPad-Prüfliste, Vorbereitung GRAFIK-06/07.
+- Karte, Kollision, Physik, Steuerung, Mathematik und Lesekontexte unverändert. Nicht veröffentlicht.
 
 ## Unveröffentlicht – GRAFIK-04.2 Serienproduktion Grundpaket (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-04-2-serienproduktion)
 - 182 neue Einzelbilder unter `art/serie/` (Boden, Dächer, Rathaus, Ausstattung, Figuren mit Animationen, 32 Fahrzeugrichtungen in zwei Farben, Frau Bruchmann, UI), Pixelschrift Press Start 2P (OFL) unter `art/schrift/`.

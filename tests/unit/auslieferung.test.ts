@@ -1,0 +1,76 @@
+/**
+ * GRAFIK-05.1: Auslieferungsregeln des Vertikalschnitts.
+ * - C1: Der Anwendungscode bindet Assets ausschließlich aus art/atlas/ ein (keine Laufzeitimporte aus art/src, art/serie,
+ *   art/schrift oder anderen Quellordnern).
+ * - Lizenz: Liefert der Build die Pixelschrift aus, muss der vollständige OFL-Text samt Copyright mitkommen und verlinkt sein
+ *   (scripts/verify-prod-build.mjs, Teil von `npm run build`).
+ */
+import { describe, expect, it } from 'vitest';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+// @ts-expect-error – reines JS-Modul ohne Typdeklarationen
+import { OFL_QUELLE, findLicenceProblems } from '../../scripts/verify-prod-build.mjs';
+
+const ROOT = join(__dirname, '..', '..');
+const dateien = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? dateien(join(d, n)) : [join(d, n)]));
+
+describe('C1: Asset-Auslieferung ausschließlich aus art/atlas', () => {
+  it('kein Verweis aus src/ auf art/ außerhalb von art/atlas/', () => {
+    const treffer: string[] = [];
+    for (const f of dateien(join(ROOT, 'src')).filter((p) => /\.(ts|css|html)$/.test(p))) {
+      const text = readFileSync(f, 'utf8');
+      for (const m of text.matchAll(/(?:\.\.\/)+art\/([^'")\s]+)/g)) if (!m[1]!.startsWith('atlas/')) treffer.push(`${relative(ROOT, f)}: ${m[0]}`);
+    }
+    expect(treffer).toEqual([]);
+  });
+
+  it('art/atlas enthält die Schrift, den vollständigen OFL-Text und das Porträt als Byte-Kopien der Quellen', () => {
+    const paare = [
+      ['art/schrift/press-start-2p/OFL.txt', 'art/atlas/OFL-PressStart2P.txt'],
+      ['art/schrift/press-start-2p/PressStart2P-Regular.ttf', 'art/atlas/PressStart2P-Regular.ttf'],
+      ['art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png', 'art/atlas/zh_por_herr-winkel_v1.png'],
+    ];
+    for (const [q, z] of paare) expect(readFileSync(join(ROOT, z!)).equals(readFileSync(join(ROOT, q!))), z).toBe(true);
+    const ofl = readFileSync(join(ROOT, 'art/atlas/OFL-PressStart2P.txt'), 'utf8');
+    expect(ofl).toContain('Copyright 2012 The Press Start 2P Project Authors');
+    expect(ofl).toContain('SIL OPEN FONT LICENSE Version 1.1');
+  });
+});
+
+describe('Lizenzprüfung des Produktions-Builds (findLicenceProblems)', () => {
+  const build = (mitOfl: boolean, verlinkt = true) => {
+    const d = mkdtempSync(join(tmpdir(), 'gma-lizenz-'));
+    mkdirSync(join(d, 'assets'));
+    writeFileSync(join(d, 'assets', 'PressStart2P-Regular-abc123.ttf'), 'x');
+    if (mitOfl) copyFileSync(OFL_QUELLE, join(d, 'assets', 'OFL-PressStart2P-def456.txt'));
+    writeFileSync(join(d, 'assets', 'index-1.js'), verlinkt ? 'const u="/assets/OFL-PressStart2P-def456.txt";' : 'const u=1;');
+    return d;
+  };
+  it('vollständiger, verlinkter OFL-Text: keine Befunde', () => {
+    const d = build(true);
+    expect(findLicenceProblems(d)).toEqual([]);
+    rmSync(d, { recursive: true });
+  });
+  it('Schrift ohne OFL-Text: Befund', () => {
+    const d = build(false);
+    expect(findLicenceProblems(d).join(' ')).toContain('kein vollständiger OFL-Lizenztext');
+    rmSync(d, { recursive: true });
+  });
+  it('gekürzter OFL-Text gilt nicht als vollständig', () => {
+    const d = build(false);
+    writeFileSync(join(d, 'assets', 'OFL-PressStart2P-def456.txt'), readFileSync(OFL_QUELLE, 'utf8').split('\n').slice(0, 10).join('\n'));
+    expect(findLicenceProblems(d).join(' ')).toContain('kein vollständiger OFL-Lizenztext');
+    rmSync(d, { recursive: true });
+  });
+  it('OFL-Text ohne Verweis im Code: Befund', () => {
+    const d = build(true, false);
+    expect(findLicenceProblems(d).join(' ')).toContain('nicht verlinkt');
+    rmSync(d, { recursive: true });
+  });
+  it('Build ohne Schrift: keine Lizenzpflicht', () => {
+    const d = mkdtempSync(join(tmpdir(), 'gma-lizenz-'));
+    expect(findLicenceProblems(d)).toEqual([]);
+    rmSync(d, { recursive: true });
+  });
+});

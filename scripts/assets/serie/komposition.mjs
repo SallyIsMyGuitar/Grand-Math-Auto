@@ -130,3 +130,56 @@ export function referenzkomposition(b) {
   setze(b['shared_fig_spieler_idle-s-0'], INVENTAR.spieler[0] - 8, INVENTAR.spieler[1] - 12);
   return K;
 }
+
+/**
+ * GRAFIK-05 – Weltschicht des Vertikalschnitts (statisch, in die Chunk-Texturen eingebacken). Umfasst die Region aller
+ * Gebäude des Ausschnitts vollständig. Transparent, wo das Inventar nichts vorgibt (dort bleibt die bisherige Darstellung
+ * sichtbar); Rasen nur innerhalb des Ausschnitts. Ohne bewegte oder animierte Objekte (Brunnen, Fahrzeuge, Figuren:
+ * Sprites im Spiel). Ergänzungen außerhalb des Ausschnitts aus dem RenderModel-Abgleich: Eisdielen-Markise (y 2112),
+ * Laternen x 2842, Rathausschilder an den Positionen der Gebäudebeschriftungen. Zäune, Stellplatzmarkierungen und Poller
+ * stammen wie in der Referenzkomposition aus dem RenderModel-Auszug (GRAFIK-04.2.1, kartenmodell.json).
+ */
+export const WELTREGION = { x: 2176, y: 1520, w: 720, h: 736 };
+const ERGAENZUNG = {
+  markise: { id: 'zh_deko_markise-rosa_v1', x: 2424, y: 2112, n: 6 },
+  laternen: [[2852, 1792], [2852, 2068]],
+  schilder: [['zh_deko_schild-rathaus_v1', 2632, 1656], ['zh_deko_schild-rathaus_v1', 2816, 1656]],
+};
+
+export function weltschicht(b) {
+  const G = WELTREGION, A = AUSSCHNITT, K = new Img(G.w, G.h);
+  const fuellen = (name, r, grenze = G) => {
+    const x0 = Math.max(r.x, grenze.x, G.x), x1 = Math.min(r.x + r.w, grenze.x + grenze.w, G.x + G.w);
+    const y0 = Math.max(r.y, grenze.y, G.y), y1 = Math.min(r.y + r.h, grenze.y + grenze.h, G.y + G.h);
+    for (let wy = y0; wy < y1; wy++) {
+      for (let wx = x0; wx < x1; wx++) {
+        const kx = Math.floor(wx / 16), ky = Math.floor(wy / 16);
+        const t = b[`zh_tile_${name}_v${1 + (kx % 2) + 2 * (ky % 2)}`];
+        const i = ((wy % 16) * 16 + (wx % 16)) * 4;
+        K.d.set(t.d.subarray(i, i + 4), ((wy - G.y) * G.w + (wx - G.x)) * 4);
+      }
+    }
+  };
+  const setze = (img, wx, wy) => K.blit(img, wx - G.x, wy - G.y);
+  fuellen('rasen', A, A);
+  INVENTAR.asphalt.forEach((r) => fuellen('asphalt', r));
+  INVENTAR.kleinpflaster.forEach((r) => fuellen('kleinpflaster', r));
+  INVENTAR.marktpflaster.forEach((r) => fuellen('marktpflaster', r));
+  const pixel = (liste) => {
+    for (const [wx, wy, img, bx, by] of liste) {
+      if (!innen(wx, wy, G)) continue;
+      K.d.set(img.d.subarray((by * img.w + bx) * 4, (by * img.w + bx) * 4 + 4), ((wy - G.y) * G.w + (wx - G.x)) * 4);
+    }
+  };
+  pixel(stellplatzPixel(b));
+  for (const [id, x, y] of INVENTAR.gebaeude) setze(b[id.replace(/zh_(dach|geb)_/, 'zh_schatten_')], x, y);
+  for (const [id, x, y] of INVENTAR.gebaeude) setze(b[id], x, y);
+  for (const m of [INVENTAR.markise, ERGAENZUNG.markise]) for (let i = 0; i < m.n; i++) setze(b[m.id], m.x + i * 16, m.y);
+  for (const [id, cx, cy] of [...INVENTAR.schilder, ...ERGAENZUNG.schilder]) setze(b[id], cx - Math.floor(b[id].w / 2), cy - 6);
+  pixel(zaunPixel(b));
+  for (const [x, y] of INVENTAR.baenke) setze(b['zh_deko_bank-h_v1'], x, y);
+  for (const [x, y, v] of INVENTAR.marktstaende) setze(b[v === 0 ? 'zh_deko_marktstand-rot_v1' : 'zh_deko_marktstand-gruen_v1'], x, y);
+  for (const [x, y] of [...INVENTAR.laternen, ...ERGAENZUNG.laternen]) setze(b.zh_deko_laterne_v1, x, y);
+  for (const { x, y } of KARTENMODELL.poller) setze(b.zh_deko_poller_v1, x, y);
+  return K;
+}

@@ -8,10 +8,10 @@
  *    Kartenmodell aktuell (kartenmodell.mjs: Auszug = kompiliertes RenderModel). Ein Fehler hier legt nichts an.
  * 2. Neuer Ausgabeordner (lib/ausgabe.mjs): ohne --ziel ein neuer eindeutiger Ordner im temporären Verzeichnis,
  *    mit --ziel ein neu anzulegender Ordner außerhalb des Repositorys; vorhandene Pfade werden abgelehnt.
- * 3. Erzeugung von art/serie/ und docs/zahlenheim/grafik-04-2/ (ohne README, Prompt und Prüfbericht) in diesen
+ * 3. Erzeugung von art/serie/, art/atlas/ (GRAFIK-05) und docs/zahlenheim/grafik-04-2/ (ohne README, Prompt und Prüfbericht) in diesen
  *    Ordner, nur als neue Dateien (produktion.mjs).
  * 4. Vollständige Ausgabevalidierung der Serie im Ausgabeordner (pruefen.mjs --manifest serie --ziel <ausgabe>
- *    --ausgabe): Strukturprüfung gegen den Sollbestand serie/sollbestand.mjs (210 Dateien) vor jeder Inhaltsprüfung,
+ *    --ausgabe): Strukturprüfung gegen den Sollbestand serie/sollbestand.mjs (224 Dateien mit art/atlas, GRAFIK-05) vor jeder Inhaltsprüfung,
  *    danach Asset-Prüfung (GR-55, GR-56, GR-57).
  * Ergebnis: Exit 0 erst nach bestandener Prüfung („technisch geprüft“, keine gestalterische Freigabe), sonst Exit 1
  * mit Ursache und dem Vermerk „NICHT freigegeben“. Der Ausgabeordner bleibt in jedem Fall erhalten; keine

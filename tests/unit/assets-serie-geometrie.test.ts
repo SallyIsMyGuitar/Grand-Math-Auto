@@ -19,7 +19,7 @@ const innen = (x: number, y: number, r: R) => x >= r.x && x < r.x + r.w && y >= 
 const schluessel = (x: number, y: number) => `${x},${y}`;
 
 describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2.1 Geometrie Zaun und Stellplätze', () => {
-  let K: { KARTENMODELL: { zaeune: R[]; stellplaetze: (R & { strich: number })[] }; AUSSCHNITT: R; zaunPixel: Function; stellplatzPixel: Function; stellplatzUmriss: (m: R & { strich: number }) => R; referenzkomposition: (b: Record<string, Bild>) => Bild };
+  let K: { KARTENMODELL: { zaeune: R[]; stellplaetze: (R & { strich: number })[] }; AUSSCHNITT: R; zaunPixel: Function; stellplatzPixel: Function; stellplatzUmriss: (m: R & { strich: number }) => R; referenzkomposition: (b: Record<string, Bild>) => Bild; weltschicht: (b: Record<string, Bild>) => Bild; WELTREGION: R };
   let alle: Record<string, Bild>;
   let leer: (w: number, h: number) => Bild;
 
@@ -34,10 +34,11 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2.1 Geometrie Zaun und S
   }, 120_000);
 
   /** Pixel, in denen sich die Komposition mit und ohne die genannten Sprites unterscheidet (Weltkoordinaten). */
-  function beitrag(ids: string[]) {
-    const mit = K.referenzkomposition(alle);
-    const ohne = K.referenzkomposition({ ...alle, ...Object.fromEntries(ids.map((id) => [id, leer(alle[id]!.w, alle[id]!.h)])) });
-    const A = K.AUSSCHNITT, diff = new Set<string>();
+  function beitrag(ids: string[], art: 'referenz' | 'welt' = 'referenz') {
+    const f = art === 'welt' ? K.weltschicht : K.referenzkomposition;
+    const mit = f(alle);
+    const ohne = f({ ...alle, ...Object.fromEntries(ids.map((id) => [id, leer(alle[id]!.w, alle[id]!.h)])) });
+    const A = art === 'welt' ? K.WELTREGION : K.AUSSCHNITT, diff = new Set<string>();
     for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) {
       const i = (y * A.w + x) * 4;
       if ([0, 1, 2, 3].some((k) => mit.d[i + k] !== ohne.d[i + k])) diff.add(schluessel(A.x + x, A.y + y));
@@ -98,6 +99,20 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2.1 Geometrie Zaun und S
 
   it('Stellplätze in der Referenzkomposition: Bildbeitrag ist genau der Umriss, ohne Unterbrechung', () => {
     const diff = beitrag(['zh_tile_parkbucht-anfang_v1', 'zh_tile_parkbucht-mitte_v1', 'zh_tile_parkbucht-ende_v1']);
+    const soll = new Set((K.stellplatzPixel(alle) as [number, number][]).map(([x, y]) => schluessel(x, y)));
+    expect([...diff].filter((k) => !soll.has(k))).toEqual([]);
+    expect([...soll].filter((k) => !diff.has(k))).toEqual([]);
+  });
+
+  it('GRAFIK-05.1: Weltschicht – Zaunbeitrag nur in Zaunflächen, Toröffnung frei', () => {
+    const diff = [...beitrag(['zh_deko_zaun-h_v1', 'zh_deko_zaun-v_v1', 'zh_deko_zaun-ecke_v1'], 'welt')].map((k) => k.split(',').map(Number) as [number, number]);
+    expect(diff.length).toBeGreaterThan(0);
+    expect(diff.filter(([x, y]) => !K.KARTENMODELL.zaeune.some((r) => innen(x, y, r)))).toEqual([]);
+    expect(diff.filter(([x, y]) => innen(x, y, { x: 2312, y: 1920, w: 8, h: 48 }))).toEqual([]);
+  });
+
+  it('GRAFIK-05.1: Weltschicht – Stellplatzbeitrag exakt gleich dem Modellumriss', () => {
+    const diff = beitrag(['zh_tile_parkbucht-anfang_v1', 'zh_tile_parkbucht-mitte_v1', 'zh_tile_parkbucht-ende_v1'], 'welt');
     const soll = new Set((K.stellplatzPixel(alle) as [number, number][]).map(([x, y]) => schluessel(x, y)));
     expect([...diff].filter((k) => !soll.has(k))).toEqual([]);
     expect([...soll].filter((k) => !diff.has(k))).toEqual([]);

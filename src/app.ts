@@ -51,7 +51,7 @@ export function createApp(gameRoot: HTMLElement, hudRoot: HTMLElement, selection
       if (destroyed) return;
       destroyed = true;
       detachKeyboard();
-      scene.teardown(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame)
+      scene.beenden(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame); kein nachgeholtes create
       game.destroy(true);
     },
   };

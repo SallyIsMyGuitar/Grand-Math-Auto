@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { computeZoom } from '../game/camera';
+import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
@@ -7,22 +7,43 @@ import type { MissionController } from '../missions/controller';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
-import { TeacherFigure } from './teacherFigure';
+import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
+import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
+import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
+import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
+import { createBrunnen, createPixelPlayer, createPixelVehicle, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
+
+/** Gemeinsame Sicht auf Lehrkraftfiguren (Vektor ZH-22 oder Pixel-Art GRAFIK-05). */
+interface WorldFigure {
+  readonly id: string;
+  readonly poseIndex: number;
+  readonly gfx: { depth: number; x: number; y: number };
+  update(steps: number): void;
+}
 
 export class GameScene extends Phaser.Scene {
   private hud!: Hud;
-  private playerGfx!: Phaser.GameObjects.Graphics;
-  private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics>();
+  private playerGfx!: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
+  private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics | Phaser.GameObjects.Image>();
+  /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
+  private pixel = false;
+  private brunnen: Phaser.GameObjects.Image | null = null;
+  private laufzustand = new Laufzustand();
+  private schrittAchse = { x: 0, y: 0 };
+  /** Erprobungen (nur über die Testschnittstelle des E2E-Builds, kein Umschalter im Spiel): T-L4/8 und E1/E2. */
+  private erprobung: { richtungen: 4 | 8; zoom: 'E1' | 'E2' } = { richtungen: 4, zoom: 'E1' };
   private cameraTarget!: Phaser.GameObjects.Zone;
   /** Chunk-Renderer (nur Karten mit Darstellungsmodell, d. h. WorldSpec v2); sonst Legacy-Darstellung. */
   private chunks: ChunkRenderer | null = null;
   private paused = false;
   /** Lehrkraftfiguren der Welt (ZH-22); Pose nur aus den Simulationsschritten. */
-  private teacherFigures: TeacherFigure[] = [];
+  private teacherFigures: WorldFigure[] = [];
   private loop!: FixedStepLoop;
   private cleanups: (() => void)[] = [];
   private tornDown = true;
+  /** Von der Anwendung endgültig beendet (kein späteres create). */
+  private beendet = false;
 
   constructor(
     private readonly core: GameCore,
@@ -52,7 +73,45 @@ export class GameScene extends Phaser.Scene {
     return this.loop?.stepCount ?? 0;
   }
 
+  /** Lädt die Pixel-Art des Vertikalschnitts (nur Zahlenheim; andere Karten unverändert ohne Ladevorgang). */
+  preload(): void {
+    if (this.core.map.spec?.id === VERTIKALSCHNITT_KARTE) preloadPixelArt(this);
+  }
+
+  /** Pixel-Art aktiv (Testschnittstelle, nur lesend). */
+  get pixelArt(): boolean {
+    return this.pixel;
+  }
+
+  /** Erprobungen T-L4/8 und E1/E2 einstellen – ausschließlich für Messungen im E2E-Build. */
+  setErprobung(e: Partial<{ richtungen: 4 | 8; zoom: 'E1' | 'E2' }>): void {
+    this.erprobung = { ...this.erprobung, ...e };
+    this.applyZoom();
+  }
+
+  get erprobungsStand(): {
+    richtungen: 4 | 8; zoom: 'E1' | 'E2'; zoomWert: number;
+    puffer: { w: number; h: number }; css: { w: number; h: number }; dpr: number; geraetepixelJeWeltpixel: number;
+    /** Vertex-Shader mit highp (null im Canvas-Renderer). */
+    pipeline: { name: string; vertexHighp: boolean } | null; renderer: 'webgl' | 'canvas';
+  } {
+    const c = this.game.canvas, dpr = window.devicePixelRatio || 1, zoomWert = this.cameras.main.zoom;
+    const css = { w: c.clientWidth, h: c.clientHeight };
+    return { ...this.erprobung, zoomWert, puffer: { w: c.width, h: c.height }, css, dpr, geraetepixelJeWeltpixel: geraetepixelJeWeltpixel(zoomWert, dpr, c.width, css.w),
+      pipeline: standardPipelineStand(this.game), renderer: this.game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas' };
+  }
+
+  /**
+   * Endgültiges Beenden durch die Anwendung (AppInstance.destroy). Phaser startet die Szene erst nach dem asynchronen Boot:
+   * Wird eine Instanz vorher beendet, darf ein nachgeholtes create() weder HUD noch globale Listener anlegen.
+   */
+  beenden(): void {
+    this.beendet = true;
+    this.teardown();
+  }
+
   create(): void {
+    if (this.beendet) return;
     // Zustand für (Neu-)Start zurücksetzen; Aufräumen übernimmt teardown() bei SHUTDOWN/DESTROY.
     this.paused = false;
     this.tornDown = false;
@@ -63,8 +122,12 @@ export class GameScene extends Phaser.Scene {
 
     const map = this.core.map.data;
     const model = this.core.map.renderModel;
+    this.pixel = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE && pixelArtReady(this);
+    // GRAFIK-05.2: Vertex-Shader mit highp, sonst versetzen Geräte mit echtem mediump (WebKit, Apple-GPUs) Texel um einen
+    // Pufferpixel. Nur auf der Pixel-Art-Karte; übrige Karten unverändert.
+    if (this.pixel) highpStandardPipeline(this.game);
     if (model) {
-      this.chunks = new ChunkRenderer(this, model);
+      this.chunks = new ChunkRenderer(this, model, {}, this.pixel ? [weltOverlay(this)] : []);
     } else {
       // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
       const world = this.add.graphics();
@@ -76,21 +139,24 @@ export class GameScene extends Phaser.Scene {
     this.teacherFigures = [];
     for (const p of this.core.providers) {
       const teacher = p.kind === 'teacher' ? getTeacher(p.id) : undefined;
-      if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
+      if (teacher && this.pixel && hasPixelTeacher(p.id)) this.teacherFigures.push(new PixelTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
+      else if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
       else createProviderGraphic(this, p);
     }
-    for (const v of this.core.vehicles) this.vehicleGfx.set(v.id, createVehicleGraphic(this));
-    this.playerGfx = createPlayerGraphic(this);
+    this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.pixel ? createPixelVehicle(this, i, v.heading) : createVehicleGraphic(this)));
+    this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
+    this.brunnen = this.pixel ? createBrunnen(this) : null;
+    this.laufzustand = new Laufzustand();
 
     const cam = this.cameras.main;
     const t = map.borderThickness;
     cam.setBounds(-t, -t, map.width + 2 * t, map.height + 2 * t);
     cam.setBackgroundColor(0x2b2f33);
-    cam.roundPixels = true;
     this.applyZoom();
     const onResize = (): void => this.applyZoom();
     this.scale.on('resize', onResize);
     this.cleanups.push(() => this.scale.off('resize', onResize));
+    this.cleanups.push(() => this.cameras.main.off(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.rasteE2, this));
 
     const target = this.core.getCameraTarget();
     this.cameraTarget = this.add.zone(target.x, target.y, 1, 1);
@@ -142,15 +208,39 @@ export class GameScene extends Phaser.Scene {
 
   /** Fester Zoom je Bildschirmhöhe; vom Spieler nicht veränderbar. */
   private applyZoom(): void {
-    this.cameras.main.setZoom(computeZoom(this.scale.height));
+    // E1 (Standard): Viertelstufen wie bisher (aus der Spielhöhe in CSS-Pixeln). E2 nur in der Erprobung: ganze Zahl
+    // Pufferpixel je Weltpixel, gemessen an der Höhe des tatsächlichen Canvas-Zeichenpuffers.
+    const e2 = this.erprobung.zoom === 'E2';
+    const cam = this.cameras.main;
+    cam.setZoom(e2 ? computeIntegerZoom(this.game.canvas.height) : computeZoom(this.scale.height));
+    // E2 im Canvas-Renderer: Phasers roundPixels vergrößert dort jedes Bild um 0,5 Einheiten (Nahtschutz) und verzerrt so
+    // einzelne Weltpixel. Dann übernimmt rasteE2 das Einrasten auf ganze Weltpixel. WebGL und E1 bleiben unverändert.
+    cam.roundPixels = !e2 || this.game.renderer.type === Phaser.WEBGL;
+    cam.off(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.rasteE2, this);
+    if (e2) cam.on(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.rasteE2, this);
+  }
+
+  /** E2: Kameraverschiebung und Kameramatrix auf ganze Weltpixel bzw. ganze Pufferpixel einrasten (nach der Nachführung, vor dem Zeichnen). */
+  private rasteE2(cam: Phaser.Cameras.Scene2D.Camera): void {
+    cam.scrollX = Math.floor(cam.scrollX);
+    cam.scrollY = Math.floor(cam.scrollY);
+    // Die Kameramatrix ist in den Phaser-Typen geschützt; bei ungerader Pufferbreite enthält sie halbe Pufferpixel.
+    const m = (cam as unknown as { matrix: Phaser.GameObjects.Components.TransformMatrix }).matrix;
+    m.e = Math.round(m.e);
+    m.f = Math.round(m.f);
   }
 
   override update(time: number): void {
     // Echte Frame-Zeit statt Phaser-Glättung; feste Simulationsschritte für Bildraten-Unabhängigkeit.
     if (this.tornDown) return;
+    // Bewegungsachse der Simulationsschritte dieses Bilds (Laufanimation, GRAFIK-05.2): vor der Simulation lesen, weil
+    // eine dabei ausgelöste Interaktion die Eingaben zurücksetzen kann. Alle Schritte eines Bilds lesen dieselbe Achse.
+    const achse = this.input_.getAxis();
     this.loop.update(time, this.paused);
     // Bewusste Interaktion (untere Aktionstaste) öffnet den Dialog; die Welt steht ab sofort (zentrale Pause).
     const interaction = this.core.takeInteraction();
+    // Der Interaktionsschritt endet vor der Bewegung (letzter Schritt des Bilds): kein Laufen.
+    this.schrittAchse = interaction ? { x: 0, y: 0 } : achse;
     if (interaction) this.hud.openDialog(interaction);
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
@@ -177,14 +267,27 @@ export class GameScene extends Phaser.Scene {
     return this.chunks?.canvases ?? [];
   }
 
+  /** Chunk-Rückseiten mit Weltausschnitt (nur lesend; pixelgenaue Prüfung der Poller im E2E-Build). */
+  get chunkEintraege(): readonly { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } }[] {
+    return this.chunks?.eintraege ?? [];
+  }
+
   private syncGraphics(): void {
-    for (const v of this.core.vehicles) {
+    const steps = this.simSteps;
+    this.core.vehicles.forEach((v, i) => {
       const g = this.vehicleGfx.get(v.id);
-      if (g) g.setPosition(v.x, v.y).setRotation(v.heading);
-    }
+      if (!g) return;
+      // Pixel-Art: vorgerenderte Richtung (T-V32) statt Drehung; Position und Kollision unverändert aus der Simulation.
+      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugBild(v.heading, fahrzeugLack(i)));
+      else g.setPosition(v.x, v.y).setRotation(v.heading);
+    });
     const p = this.core.player;
-    this.playerGfx.setPosition(p.x, p.y).setRotation(p.facing);
+    if (this.playerGfx instanceof Phaser.GameObjects.Image) {
+      const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');
+      this.playerGfx.setPosition(Math.round(p.x), Math.round(p.y)).setFrame(spielerBild(p.facing, bewegt, steps, this.erprobung.richtungen));
+    } else this.playerGfx.setPosition(p.x, p.y).setRotation(p.facing);
     this.playerGfx.setVisible(this.core.mode === 'onFoot');
+    this.brunnen?.setFrame(brunnenBild(steps));
     const target = this.core.getCameraTarget();
     this.cameraTarget.setPosition(target.x, target.y);
   }

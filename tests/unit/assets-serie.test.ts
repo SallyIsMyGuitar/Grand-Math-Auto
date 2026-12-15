@@ -261,11 +261,12 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
 
   // ---- GR-57: vollständige Ausgabevalidierung der Serie (Sollbestand, Struktur vor Inhalt wie GR-55/GR-56) ----
   const DOK = 'docs/zahlenheim/grafik-04-2';
-  /** Ausgabe wie aus serie/erzeugen.mjs: Kopie von art/serie und den erzeugten Dokumentationsdateien (ohne .md). */
+  /** Ausgabe wie aus serie/erzeugen.mjs: Kopie von art/serie, art/atlas und den erzeugten Dokumentationsdateien (ohne .md). */
   function ausgabe() {
     const z = mkdtempSync(join(tmpdir(), 'gma-serie-ausgabe-'));
     temp.push(z);
     cpSync(join(ROOT, 'art', 'serie'), join(z, 'art', 'serie'), { recursive: true });
+    cpSync(join(ROOT, 'art', 'atlas'), join(z, 'art', 'atlas'), { recursive: true });
     cpSync(join(ROOT, DOK), join(z, DOK), { recursive: true, filter: (q) => !q.endsWith('.md') });
     return z;
   }
@@ -274,10 +275,10 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     return { code: r.status, out: `${r.stdout}\n${r.stderr}`, signal: r.signal };
   };
 
-  it('GR-57: Ausgabevalidierung der Serie – vollständige Ausgabe besteht (Kontrolle, 210 Dateien)', { timeout: ZEIT }, () => {
+  it('GR-57: Ausgabevalidierung der Serie – vollständige Ausgabe besteht (Kontrolle, 224 Dateien)', { timeout: ZEIT }, () => {
     const r = validiere(ausgabe());
     expect(r.code, r.out).toBe(0);
-    expect(r.out).toContain('**Ausgabebestand (210 erwartete Dateien):** vollständig, keine unerwarteten Einträge, keine Symlinks');
+    expect(r.out).toContain('**Ausgabebestand (224 erwartete Dateien):** vollständig, keine unerwarteten Einträge, keine Symlinks');
     expect(r.out).toMatch(/bestanden · 182 Assets/);
   });
 
@@ -360,12 +361,12 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
       expect(r.stdout, ziel).not.toContain('**Ergebnis:**');
     }
     expect(existsSync(join(z, '..bericht.txt'))).toBe(false);
-    expect(validiere(z).code).toBe(0); // Bestand unverändert (210 Dateien, keine unerwartete Datei)
+    expect(validiere(z).code).toBe(0); // Bestand unverändert (224 Dateien, keine unerwartete Datei)
     const aussen = mkdtempSync(join(tmpdir(), 'gma-serie-bericht-'));
     temp.push(aussen);
     const r = lauf('pruefen.mjs', ['--manifest', 'serie', '--ziel', z, '--ausgabe', '--bericht', join(aussen, '..bericht.txt')]);
     expect(r.code, r.out).toBe(0);
-    expect(readFileSync(join(aussen, '..bericht.txt'), 'utf8')).toContain('**Ausgabebestand (210 erwartete Dateien):** vollständig');
+    expect(readFileSync(join(aussen, '..bericht.txt'), 'utf8')).toContain('**Ausgabebestand (224 erwartete Dateien):** vollständig');
   });
 
   it('GR-57: Sollbestand der Serie entspricht exakt den eingecheckten erzeugten Dateien', () => {
@@ -373,9 +374,9 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     const r = spawnSync(NODE, ['--input-type=module', '-e', code], { encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
     const SOLLBESTAND = JSON.parse(r.stdout) as string[];
-    const ist = [...hashes(ROOT, ['art/serie', DOK]).keys()].filter((f) => !f.endsWith('.md')).sort();
+    const ist = [...hashes(ROOT, ['art/serie', 'art/atlas', DOK]).keys()].filter((f) => !f.endsWith('.md')).sort();
     expect(SOLLBESTAND).toEqual(ist);
-    expect(SOLLBESTAND).toHaveLength(210);
+    expect(SOLLBESTAND).toHaveLength(224);
   });
 
   it('eingecheckte Dateien sind nach allen Läufen unverändert', () => {

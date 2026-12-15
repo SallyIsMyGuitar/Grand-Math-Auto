@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import type { AppInstance } from '../app';
 import { Hud } from '../ui/hud';
+import { rasterPhasen, type RasterPhasen } from './raster';
+import { paintChunk, type PaintContext } from '../scenes/chunks/chunkPainter';
+import { weltOverlay } from '../scenes/pixelArt/pixelLayer';
 
 /**
  * Testschnittstelle (window.__gma) – ausschließlich im instrumentierten E2E-Build (`vite build --mode e2e`).
@@ -210,6 +213,105 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance): 
       app.missions.onAccepted((e) => (lastSeed = e.seed));
     },
     isRunning: (): boolean => app !== null,
+    /** GRAFIK-05: Pixel-Art-Stand (nur lesend). */
+    pixelArt: () => {
+      const { scene, game } = cur();
+      return { active: scene.pixelArt, ...scene.erprobungsStand, atlas: game.textures.exists('gma-px-sprites'), welt: game.textures.exists('gma-px-welt') };
+    },
+    /**
+     * GRAFIK-05.2: Rasteranalyse des tatsächlichen Canvas-Zeichenpuffers (WebGL und Canvas über Phasers Snapshot).
+     * Prüft im Ausschnitt (Standard: mittig 320 × 200 Pufferpixel) die gemeinsame Rasterphase beider Achsen: Jede Farbgrenze
+     * muss bei x ≡ e bzw. y ≡ f (mod Zoom) liegen, wobei e, f die Verschiebung der Kameramatrix bei ganzzahligem Scroll
+     * sind. Zusätzlich die Lauflängen (nur Fehlersuche). Keine Toleranz.
+     */
+    pufferRaster: (bereich?: { x: number; y: number; w: number; h: number }, maxBeispiele = 20): Promise<{
+      zoomWert: number;
+      puffer: { w: number; h: number };
+      kamera: { e: number; f: number; scrollX: number; scrollY: number };
+      laengen: number[];
+      phasen: RasterPhasen | null;
+    }> =>
+      new Promise((resolve) => {
+        const { scene, game } = cur();
+        const c = game.canvas;
+        const bw = Math.min(bereich?.w ?? 320, c.width), bh = Math.min(bereich?.h ?? 200, c.height);
+        const x0 = bereich?.x ?? Math.floor((c.width - bw) / 2), y0 = bereich?.y ?? Math.floor((c.height - bh) / 2);
+        const cam = scene.cameras.main;
+        const m = (cam as unknown as { matrix: Phaser.GameObjects.Components.TransformMatrix }).matrix;
+        const kamera = { e: m.e, f: m.f, scrollX: cam.scrollX, scrollY: cam.scrollY };
+        game.renderer.snapshotArea(x0, y0, bw, bh, (bild) => {
+          const h = document.createElement('canvas');
+          h.width = bw;
+          h.height = bh;
+          const g = h.getContext('2d')!;
+          g.drawImage(bild as HTMLImageElement, 0, 0);
+          const d = g.getImageData(0, 0, bw, bh).data;
+          const gleich = (i: number, j: number) => d[i] === d[j] && d[i + 1] === d[j + 1] && d[i + 2] === d[j + 2];
+          const laengen = new Set<number>();
+          const lauf = (n: number, idx: (k: number) => number) => {
+            let start = -1;
+            for (let k = 1; k < n; k++) {
+              if (gleich(idx(k) * 4, idx(k - 1) * 4)) continue;
+              if (start >= 0) laengen.add(k - start);
+              start = k;
+            }
+          };
+          for (let y = 0; y < bh; y++) lauf(bw, (k) => y * bw + k);
+          for (let x = 0; x < bw; x++) lauf(bh, (k) => k * bw + x);
+          const z = cam.zoom;
+          // Erwartete Phase: Weltpixelgrenzen liegen bei e + (wx − scrollX)·z, bei ganzzahligem Scroll also bei e mod z.
+          const ganz = Number.isInteger(z) && Number.isInteger(kamera.scrollX) && Number.isInteger(kamera.scrollY) && Number.isInteger(m.e) && Number.isInteger(m.f);
+          const phasen = ganz ? rasterPhasen(d, bw, bh, z, x0, y0, { x: m.e, y: m.f }, maxBeispiele) : null;
+          resolve({ zoomWert: z, puffer: { w: c.width, h: c.height }, kamera, laengen: [...laengen].sort((a, b) => a - b), phasen });
+        });
+      }),
+    /**
+     * GRAFIK-05.2: Poller in den tatsächlich zusammengesetzten Chunk-Texturen pixelgenau prüfen (Kasten samt 1 px Rand).
+     * Erwartung: dieselbe Zeichnung des Chunk-Ausschnitts aus dem Kartenmodell OHNE Vektorpoller (Ebene `post`), darüber
+     * die Weltschicht (Zusammensetzung durch den Browser, also auch halbtransparente Schatten exakt). Gegenprobe: die
+     * bisherige Zeichnung mit Vektorpollern unter der Bildschicht muss davon abweichen.
+     */
+    pollerPruefung: (): { poller: number; geprueft: string[]; pixel: number; abweichungen: string[]; weiss: number; altAbweichungen: number; altWeiss: number } => {
+      const { scene } = cur();
+      const model = app!.core.map.renderModel!;
+      const o = weltOverlay(scene);
+      const poller = model.items.filter((i) => i.layer === 'post' && i.bounds.x >= o.x && i.bounds.y >= o.y && i.bounds.x + i.bounds.w <= o.x + o.w && i.bounds.y + i.bounds.h <= o.y + o.h);
+      const zeichne = (box: { x: number; y: number; w: number; h: number }, items: typeof model.items): Uint8ClampedArray => {
+        const c = document.createElement('canvas');
+        c.width = box.w;
+        c.height = box.h;
+        const g = c.getContext('2d', { alpha: false })!;
+        paintChunk(g as unknown as PaintContext, { ...model, items }, box, [{ ...o, ersetzt: [] }]);
+        return g.getImageData(0, 0, box.w, box.h).data;
+      };
+      const abweichungen: string[] = [];
+      const geprueft: string[] = [];
+      let pixel = 0, weiss = 0, altAbweichungen = 0, altWeiss = 0;
+      for (const p of poller) {
+        const b = { x: p.bounds.x - 1, y: p.bounds.y - 1, w: p.bounds.w + 2, h: p.bounds.h + 2 };
+        const e = scene.chunkEintraege.find((c) => b.x >= c.box.x && b.y >= c.box.y && b.x + b.w <= c.box.x + c.box.w && b.y + b.h <= c.box.y + c.box.h);
+        if (!e) continue; // Chunk derzeit nicht geladen
+        geprueft.push(`${p.bounds.x},${p.bounds.y}`);
+        const ist = e.canvas.getContext('2d')!.getImageData(0, 0, e.box.w, e.box.h).data;
+        // Referenzen mit demselben Chunk-Ausschnitt (gleiche Musterphase wie die echte Textur)
+        const soll = zeichne(e.box, model.items.filter((i) => i.layer !== 'post'));
+        const alt = zeichne(e.box, model.items);
+        const istWeiss = (d: Uint8ClampedArray, i: number) => d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255;
+        for (let wy = b.y; wy < b.y + b.h; wy++) {
+          for (let wx = b.x; wx < b.x + b.w; wx++) {
+            const i = ((wy - e.box.y) * e.box.w + (wx - e.box.x)) * 4;
+            pixel++;
+            if (istWeiss(ist, i)) weiss++;
+            if (istWeiss(alt, i)) altWeiss++;
+            if (ist[i] !== soll[i] || ist[i + 1] !== soll[i + 1] || ist[i + 2] !== soll[i + 2]) abweichungen.push(`(${wx},${wy}) ist ${ist[i]},${ist[i + 1]},${ist[i + 2]} soll ${soll[i]},${soll[i + 1]},${soll[i + 2]}`);
+            if (alt[i] !== soll[i] || alt[i + 1] !== soll[i + 1] || alt[i + 2] !== soll[i + 2]) altAbweichungen++;
+          }
+        }
+      }
+      return { poller: poller.length, geprueft, pixel, abweichungen: abweichungen.slice(0, 20), weiss, altAbweichungen, altWeiss };
+    },
+    /** GRAFIK-05: Erprobungen T-L4/8 und E1/E2 – nur Testbuild, kein Umschalter im Spiel. */
+    setErprobung: (e: { richtungen?: 4 | 8; zoom?: 'E1' | 'E2' }): void => cur().scene.setErprobung(e),
   };
   (window as unknown as { __gma: typeof api }).__gma = api;
   document.documentElement.dataset['gmaBuild'] = 'e2e';
