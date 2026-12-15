@@ -350,7 +350,8 @@ export interface StepLike {
  * Strukturprüfung der Textbehauptungen einer Musterlösung (keine Prüfung natürlicher Sprache):
  * - „Zähler A und Nenner B haben keinen gemeinsamen Teiler außer 1; … bereits vollständig gekürzt“: A/B ist der
  *   unmittelbar zuvor erreichte Bruch und tatsächlich teilerfremd (unabhängig per BigInt geprüft);
- * - „Zähler A und Nenner B sind beide durch G teilbar“: beide Teilbarkeiten stimmen;
+ * - „Zähler A und Nenner B sind beide durch G teilbar“: beide Teilbarkeiten stimmen, und die folgende Kürzung
+ *   betrifft genau A/B mit dem Faktor G;
  * - „Kürzungsfaktor g“: Faktor = größter gemeinsamer Teiler des Ausgangsbruchs (unabhängig berechnet),
  *   beide Komponenten durch g geteilt; damit ist die Kürzung vollständig;
  * - „Der Nenner D teilt den Zähler N“: wahr und Umformung vollständig zur ganzen Zahl;
@@ -360,6 +361,7 @@ export interface StepLike {
  */
 export function checkSolutionClaims(steps: readonly StepLike[]): void {
   let previous: Fr | null = null;
+  let teilbarkeit: { a: bigint; b: bigint; g: bigint } | null = null;
   for (const step of steps) {
     const { text, formula } = step;
     if (text.includes('bereits vollständig gekürzt')) {
@@ -383,6 +385,7 @@ export function checkSolutionClaims(steps: readonly StepLike[]): void {
       if (g < 2n || BigInt(teilbar[1] as string) % g !== 0n || BigInt(teilbar[2] as string) % g !== 0n) {
         throw new Error(`Teilbarkeitsbehauptung falsch: ${text}`);
       }
+      teilbarkeit = { a: BigInt(teilbar[1] as string), b: BigInt(teilbar[2] as string), g };
     }
     const factor = /Kürzungsfaktor (\d+) dividieren/.exec(text);
     if (factor) {
@@ -396,6 +399,11 @@ export function checkSolutionClaims(steps: readonly StepLike[]): void {
       if (bgcd(absFrom, from.d) !== g || from.n !== to.n * g || from.d !== to.d * g) {
         throw new Error(`Kürzung stimmt nicht mit dem Kürzungsfaktor überein: ${text} / ${formula}`);
       }
+      // Eine vorausgehende Teilbarkeitsbegründung muss genau diesen Bruch und diesen Faktor betreffen.
+      if (teilbarkeit !== null && (teilbarkeit.a !== absFrom || teilbarkeit.b !== from.d || teilbarkeit.g !== g)) {
+        throw new Error(`Teilbarkeitsbegründung passt nicht zur Kürzung: ${text} / ${formula}`);
+      }
+      teilbarkeit = null;
     }
     const divides = /Der Nenner (\d+) teilt den Zähler (\d+)/.exec(text);
     if (divides) {

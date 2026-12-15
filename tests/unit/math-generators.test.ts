@@ -719,6 +719,13 @@ describe('Referenzprüfer erkennt Fehler (Prüfer-Sensitivität)', () => {
         { text: 'Zähler und Nenner durch den Kürzungsfaktor 2 dividieren:', formula: '\\tfrac{4}{6} = \\tfrac{2}{3}' },
       ]),
     ).not.toThrow();
+    // Teilbarkeitsbegründung mit anderem Faktor als die Kürzung wird erkannt.
+    expect(() =>
+      checkBoth([
+        { text: 'Zähler 12 und Nenner 18 sind beide durch 3 teilbar; mit 3 kürzt du in einem Schritt vollständig:', formula: '12 : 3 = 4, \\quad 18 : 3 = 6' },
+        { text: 'Zähler und Nenner durch den Kürzungsfaktor 6 dividieren:', formula: '\\tfrac{12}{18} = \\tfrac{2}{3}' },
+      ]),
+    ).toThrow();
     // Unvollständige Kürzung (Faktor 2 statt 6) und falsche Teilbarkeit werden erkannt.
     expect(() =>
       checkBoth([
