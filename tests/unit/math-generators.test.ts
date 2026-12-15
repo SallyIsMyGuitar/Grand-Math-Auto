@@ -703,22 +703,40 @@ describe('Referenzprüfer erkennt Fehler (Prüfer-Sensitivität)', () => {
     expect(() =>
       checkBoth([
         { text: 'Zusammenfassen:', formula: '\\tfrac{21}{11} - \\tfrac{10}{11} = \\tfrac{11}{11}' },
-        { text: 'Zähler und Nenner haben keinen gemeinsamen Teiler außer 1; der Bruch ist bereits vollständig gekürzt:', formula: '\\operatorname{ggT}(11; 11) = 11' },
+        { text: 'Zähler 11 und Nenner 11 haben keinen gemeinsamen Teiler außer 1; der Bruch ist bereits vollständig gekürzt:', formula: '\\tfrac{11}{11}' },
       ]),
     ).toThrow();
     expect(() =>
       checkBoth([
         { text: 'Zusammenfassen:', formula: '\\tfrac{5}{6} - \\tfrac{1}{6} = \\tfrac{4}{6}' },
-        { text: 'Zähler und Nenner haben keinen gemeinsamen Teiler außer 1; der Bruch ist bereits vollständig gekürzt:', formula: '\\operatorname{ggT}(4; 6) = 1' },
+        { text: 'Zähler 4 und Nenner 6 haben keinen gemeinsamen Teiler außer 1; der Bruch ist bereits vollständig gekürzt:', formula: '\\tfrac{4}{6}' },
       ]),
     ).toThrow();
     expect(() =>
       checkBoth([
         { text: 'Zusammenfassen:', formula: '\\tfrac{5}{6} - \\tfrac{1}{6} = \\tfrac{4}{6}' },
-        { text: 'Größten gemeinsamen Teiler bestimmen; er ist der Kürzungsfaktor:', formula: '\\operatorname{ggT}(4; 6) = 2' },
+        { text: 'Zähler 4 und Nenner 6 sind beide durch 2 teilbar; mit 2 kürzt du in einem Schritt vollständig:', formula: '4 : 2 = 2, \\quad 6 : 2 = 3' },
         { text: 'Zähler und Nenner durch den Kürzungsfaktor 2 dividieren:', formula: '\\tfrac{4}{6} = \\tfrac{2}{3}' },
       ]),
     ).not.toThrow();
+    // Teilbarkeitsbegründung mit anderem Faktor als die Kürzung wird erkannt.
+    expect(() =>
+      checkBoth([
+        { text: 'Zähler 12 und Nenner 18 sind beide durch 3 teilbar; mit 3 kürzt du in einem Schritt vollständig:', formula: '12 : 3 = 4, \\quad 18 : 3 = 6' },
+        { text: 'Zähler und Nenner durch den Kürzungsfaktor 6 dividieren:', formula: '\\tfrac{12}{18} = \\tfrac{2}{3}' },
+      ]),
+    ).toThrow();
+    // Unvollständige Kürzung (Faktor 2 statt 6) und falsche Teilbarkeit werden erkannt.
+    expect(() =>
+      checkBoth([
+        { text: 'Zähler und Nenner durch den Kürzungsfaktor 2 dividieren:', formula: '\\tfrac{12}{18} = \\tfrac{6}{9}' },
+      ]),
+    ).toThrow();
+    expect(() =>
+      checkBoth([
+        { text: 'Zähler 4 und Nenner 9 sind beide durch 2 teilbar; mit 2 kürzt du in einem Schritt vollständig:', formula: '4 : 2 = 2, \\quad 9 : 2 = 4,5' },
+      ]),
+    ).toThrow();
     expect(() =>
       checkBoth([
         { text: 'Der Nenner 11 teilt den Zähler 11; der Bruch lässt sich zu einer ganzen Zahl vereinfachen:', formula: '\\tfrac{11}{11} = 11 : 11 = 1' },
@@ -754,8 +772,9 @@ describe('Regressionen aus dem Review (R03, Kürzungserklärung)', () => {
         const t = generateTask('M06-FRAC-02', level, `review/${i}`);
         const claims = t.solution.filter((s) => s.text.includes(claimText));
         for (const claim of claims) {
-          const ggt = /ggT\}\((\d+); (\d+)\) = (\d+)/.exec(claim.formula ?? '');
-          expect(ggt?.[3]).toBe('1');
+          const zn = /Zähler (\d+) und Nenner (\d+)/.exec(claim.text);
+          expect(zn).not.toBeNull();
+          expect(bgcd(BigInt(zn?.[1] ?? '0'), BigInt(zn?.[2] ?? '0'))).toBe(1n);
         }
       }
     }
@@ -766,12 +785,12 @@ describe('Regressionen aus dem Review (R03, Kürzungserklärung)', () => {
       simplifySteps(n, d).map((step) => step.formula as string);
     expect(render(11, 11)).toEqual(['\\tfrac{11}{11} = 11 : 11 = 1']);
     expect(render(4, 4)).toEqual(['\\tfrac{4}{4} = 4 : 4 = 1']);
-    expect(render(4, 6)).toEqual(['\\operatorname{ggT}(4; 6) = 2', '\\tfrac{4}{6} = \\tfrac{2}{3}']);
+    expect(render(4, 6)).toEqual(['4 : 2 = 2, \\quad 6 : 2 = 3', '\\tfrac{4}{6} = \\tfrac{2}{3}']);
     expect(render(0, 7)).toEqual(['\\tfrac{0}{7} = 0']);
     expect(render(18, 18)).toEqual(['\\tfrac{18}{18} = 18 : 18 = 1']);
     expect(render(120, 60)).toEqual(['\\tfrac{120}{60} = 120 : 60 = 2']);
-    expect(render(-18, 12)).toEqual(['\\operatorname{ggT}(18; 12) = 6', '-\\tfrac{18}{12} = -\\tfrac{3}{2}']);
-    expect(render(5, 6)).toEqual(['\\operatorname{ggT}(5; 6) = 1']);
+    expect(render(-18, 12)).toEqual(['18 : 6 = 3, \\quad 12 : 6 = 2', '-\\tfrac{18}{12} = -\\tfrac{3}{2}']);
+    expect(render(5, 6)).toEqual(['\\tfrac{5}{6}']);
     for (const [n, d] of [[11, 11], [4, 4], [4, 6], [0, 7], [18, 18], [120, 60], [-18, 12], [5, 6], [-12, 12]] as const) {
       const steps = simplifySteps(n, d);
       for (const step of steps) checkSolutionFormula(step.formula as string);
