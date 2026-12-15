@@ -985,3 +985,15 @@ Git schützt nur versionierte Inhalte. Nicht eingecheckte lokale Dateien (z. B. 
 **Grenzen:** Gefordert und umgesetzt ist die zuverlässige Behandlung stabiler Einträge, die vor der Validierung vorliegen. Zwischen Strukturprüfung und Inhaltsprüfung (bzw. zwischen `zugang()` und dem Lesen) ist ein gleichzeitiger Austausch eines Pfadbestandteils durch einen fremden Prozess nicht atomar abgesichert (keine Deskriptor-, Inode- oder Sperrverwaltung, GR-56). Die Strukturprüfung erkennt keine inhaltliche Änderung (siehe Tabelle in 12.13). FIFO-Proben benötigen `mkfifo` (Linux und macOS vorhanden). Die Berichtsablehnung vergleicht lexikalische und kanonische Pfade; Bind-Mounts oder Hardlinks erkennt sie nicht.
 
 **Regressionstests:** 20 neue Tests „GR-56: …“ in `tests/unit/assets-pipeline.test.ts` (101 Asset-Tests plus CI-Pflichttest); Ergebnisse und Gegenläufe gegen `e99402e` in `TESTING.md`.
+
+### 12.15 GRAFIK-04.1.18 – Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37), Ausgangsstand `4e3a8d9`; in #38 bis #40 nachgezogen (Referenz- und Serienmanifest); unabhängiges Review ausstehend, **nicht** technisch freigegeben. GR-58 ergänzt GR-56; keine neue Architektur. Geändert sind nur `scripts/assets/pruefen.mjs`, `scripts/assets/lib/pfade.mjs`, `scripts/assets/lib/ausgabe.mjs`, Tests und Dokumentation.
+
+| Befund (achtes unabhängiges Review) | Ursache | Korrektur |
+|---|---|---|
+| P2 Manifest-Bestandsabgleich folgt einem stabilen Symlink an `art` | nur der Bestandsordner selbst (`art/src`, in #38 der konfigurierte `BESTAND`) wurde mit `lstat` geprüft; `readdir` auf `art/src` folgte dem Symlink am Elternordner | vor der Begehung prüft `zugang(BESTAND, true)` jeden Pfadbestandteil (echte Ordner bis einschließlich des Bestandsordners); Symlink oder Nicht-Ordner an irgendeinem Bestandteil → Befund „Symlink (nicht verfolgt): art“ bzw. „kein Ordner (Typ): …“, keine Begehung; ein fehlender Bestand bleibt Sache der Manifestprüfung (unverändert) |
+| P3 Berichtspfad `<ausgabe>/..bericht.md` umgeht die Ausgabegrenze | Berichtsprüfung mit `startsWith('..')`: ein Name, der mit „..“ beginnt, galt als außerhalb | gemeinsame Hilfsfunktion `liegtIn(wurzel, pfad)` in `lib/pfade.mjs` (ganze Pfadbestandteile: nur „..“ und „../…“ liegen außerhalb); verwendet von der Berichtsprüfung in `pruefen.mjs` und der Repositoryprüfung in `lib/ausgabe.mjs` |
+
+**Regressionstests:** 4 neue Tests „GR-58: …“ in `tests/unit/assets-pipeline.test.ts` (Symlink an `art`, Symlink an `art/src`, Datei an `art` mit protokollierender Fixture und Fremddatei im Linkziel; Gegenkontrolle mit regulärem Bestand; Berichtspfade `..bericht.txt`, `...txt`, `art/..x/b.txt`, relativ und über Symlink-Elternpfad; Grenzfälle von `liegtIn()`). Gegenlauf gegen `4e3a8d9`: 3 der 4 Tests scheitern (bestanden nur die Gegenkontrolle). Ergebnisse in `TESTING.md`.
+
+**Grenzen:** unverändert wie 12.14 (kein atomarer Schutz gegen gleichzeitigen Austausch eines Pfadbestandteils).

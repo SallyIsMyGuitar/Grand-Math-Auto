@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – GRAFIK-04.1.18 Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58, 15.12.2026, 0.9.0-prototype unverändert)
+- `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
+- Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
+- 4 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+
 ## Unveröffentlicht – GRAFIK-04.1.17 Struktur vor Inhalt in der Ausgabevalidierung (GR-56, 14.12.2026, 0.9.0-prototype unverändert)
 - `pruefen.mjs --ausgabe`: zwei Phasen. Zuerst vollständige Strukturprüfung nur mit `lstat` und Begehung echter Ordner (fehlende, unerwartete Einträge, Symlinks, FIFOs, Sockets, Gerätedateien, Ordner statt Datei mit Pfad und Typ); bei einem Strukturfehler Exit 1 ohne Inhaltsprüfung. Inhaltsprüfung (PNG-Signaturen, Assets, Paletten) erst danach. Eine FIFO blockiert die Validierung nicht mehr.
 - Manifestprüfung: liest Dateien nur, wenn kein Symlink im Pfad liegt und die Datei regulär ist; Bestandsabgleich `art/src/` folgt keinen Symlinks.

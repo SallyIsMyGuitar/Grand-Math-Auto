@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = join(__dirname, '..', '..');
 const SKRIPTE = join(ROOT, 'scripts', 'assets');
@@ -1181,6 +1182,91 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('Asset-Pipeline GRAFIK-04.1.4 und 0
     expect(readFileSync(alt, 'utf8')).toBe('alter Bericht');
     expect(dateienIn(z)).toHaveLength(52);
     expect(lauf('pruefen.mjs', ['--ziel', z, '--ausgabe']).code).toBe(0);
+  }, ZEIT);
+
+  // ---- GR-58: Pfadbestandteile vor der Bestandsbegehung, Berichtsgrenze über ganze Pfadbestandteile ----
+  /** [Name, Eingriff (cfs, cp, z), erwartete Diagnose, ungültiger Eintrag (relativ)]; das Linkziel z-… enthält eine Fremddatei. */
+  const PFADTEIL_FAELLE: Array<[string, string, string, string]> = [
+    ['stabiler Symlink anstelle des Elternordners art', `cfs.renameSync(z + '/art', z + '-art'); cfs.writeFileSync(z + '-art/src/fremd.png', 'x'); cfs.symlinkSync(z + '-art', z + '/art');`,
+      'Symlink (nicht verfolgt): art', 'art'],
+    ['stabiler Symlink anstelle von art/src', `cfs.renameSync(z + '/art/src', z + '-src'); cfs.writeFileSync(z + '-src/fremd.png', 'x'); cfs.symlinkSync(z + '-src', z + '/art/src');`,
+      'Symlink (nicht verfolgt): art/src', 'art/src'],
+    ['reguläre Datei anstelle des Elternordners art', `cfs.renameSync(z + '/art', z + '-art'); cfs.writeFileSync(z + '/art', 'kein Ordner');`, 'kein Ordner (Datei): art', 'art'],
+  ];
+  it('GR-58 P2: Manifest-Bestandsabgleich prüft jeden Pfadbestandteil vor der Begehung – Symlink oder Datei an art bzw. art/src wird gemeldet, nie verfolgt', async () => {
+    { // Gegenkontrolle der Fixture: ein regulärer Bestand wird mit readdirSync unter art/src begangen
+      const d = td(), z = join(d, 'aus'), log = join(tmp, `gr58-log-${++tdNr}.jsonl`);
+      cpSync(basis, z, { recursive: true });
+      const r = await mitWaechter(['--import', protokoll(log), join(SKRIPTE, 'pruefen.mjs'), '--ziel', z], { ms: 30_000 });
+      expect(r.code, r.out).toBe(0);
+      expect(zugriffe(log).some((e) => e.op === 'readdirSync' && e.p === join(z, 'art/src')), 'Fixture hat die Begehung nicht erfasst').toBe(true);
+    }
+    for (const [name, code, diagnose, falsch] of PFADTEIL_FAELLE) {
+      const d = td(), z = join(d, 'aus'), log = join(tmp, `gr58-log-${++tdNr}.jsonl`);
+      cpSync(basis, z, { recursive: true });
+      eingriff(code, z);
+      const vorher = schnappschuss(d);
+      const r = await mitWaechter(['--import', protokoll(log), join(SKRIPTE, 'pruefen.mjs'), '--ziel', z], { ms: 30_000 });
+      expect(r.zeit, name).toBe(false);
+      expect(r.rest, name).toEqual([]);
+      expect(r.code, name).toBe(1);
+      expect(r.out, name).toContain(`Bestand art/src/ **Fehler:** ${diagnose}`);
+      expect(r.out, name).not.toContain('nicht im Manifest'); // die Fremddatei im Linkziel wurde nie gesehen
+      expect(r.out, name).not.toMatch(/EISDIR|ENOENT|ENOTDIR/);
+      const ev = zugriffe(log);
+      // keine Begehung über den ungültigen Eintrag, kein Inhaltszugriff darauf oder auf das Linkziel z-…
+      expect(ev.filter((e) => e.op === 'readdirSync' && (e.p === join(z, falsch) || String(e.p).startsWith(`${join(z, falsch)}/`) || String(e.p).startsWith(`${z}-`))), name).toEqual([]);
+      expect(inhaltsZugriffe(ev, join(z, falsch)), name).toEqual([]);
+      expect(inhaltsZugriffe(ev, `${z}-`), name).toEqual([]);
+      expect(schnappschuss(d), name).toEqual(vorher);
+    }
+  }, ZEIT);
+
+  it('GR-58 P2: Gegenkontrolle – regulärer Bestand wird weiter vollständig begangen; Fremddatei in echtem art/src gemeldet', () => {
+    const d = td(), z = join(d, 'aus');
+    cpSync(basis, z, { recursive: true });
+    expect(lauf('pruefen.mjs', ['--ziel', z]).out).toContain('Bestand art/src/ deckungsgleich mit dem Manifest');
+    writeFileSync(join(z, 'art/src/fremd.png'), 'x');
+    const r = lauf('pruefen.mjs', ['--ziel', z]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Bestand art/src/ **Fehler:** nicht im Manifest: art/src/fremd.png');
+  }, ZEIT);
+
+  it('GR-58 P3: Berichtspfade mit Namen, die mit „..“ beginnen, liegen in der Ausgabe – vorab abgelehnt; „../…“ außerhalb wird angelegt', () => {
+    const d = td(), z = join(d, 'aus');
+    cpSync(basis, z, { recursive: true });
+    symlinkSync(join(z, 'art'), join(d, 'link'));
+    const vorher = schnappschuss(d);
+    const faelle: Array<[string, string]> = [[join(z, '..bericht.txt'), d], [join(z, '...txt'), d], [join(z, 'art', '..x', 'b.txt'), d], ['..bericht.txt', z],
+      [join('aus', '..bericht.txt'), d], [join(d, 'link', '..bericht.txt'), d]];
+    for (const [ziel, cwd] of faelle) {
+      const r = spawnSync(NODE, [join(SKRIPTE, 'pruefen.mjs'), '--ziel', z, '--ausgabe', '--bericht', ziel], { encoding: 'utf8', cwd });
+      expect(r.status, ziel).toBe(1);
+      expect(r.stderr, ziel).toContain('Bericht abgelehnt:');
+      expect(r.stderr, ziel).toContain(`liegt im geprüften Ausgabeordner ${z}`);
+      expect(r.stdout, ziel).not.toContain('**Ergebnis:**');
+    }
+    expect(schnappschuss(d)).toEqual(vorher);
+    expect(dateienIn(z)).toHaveLength(52);
+    // Gegenkontrolle: gleichnamiger Bericht eine Ebene höher (relativ „../..bericht.txt“) liegt außerhalb und wird neu angelegt
+    const aussen = join(d, '..bericht.txt');
+    const r = spawnSync(NODE, [join(SKRIPTE, 'pruefen.mjs'), '--ziel', z, '--ausgabe', '--bericht', join('..', '..bericht.txt')], { encoding: 'utf8', cwd: z });
+    expect(r.status, r.stderr).toBe(0);
+    expect(readFileSync(aussen, 'utf8')).toContain('**Ausgabebestand (52 erwartete Dateien):** vollständig');
+    expect(dateienIn(z)).toHaveLength(52);
+  }, ZEIT);
+
+  it('GR-58 P3: gemeinsame Grenzprüfung liegtIn() – ganze Pfadbestandteile statt Zeichenkettenpräfix', () => {
+    const r = spawnSync(NODE, ['--input-type=module', '-e', `import { liegtIn } from ${JSON.stringify(pathToFileURL(join(SKRIPTE, 'lib/pfade.mjs')).href)};
+      console.log(JSON.stringify([['/a/b', '/a/b'], ['/a/b', '/a/b/..x'], ['/a/b', '/a/b/...'], ['/a/b', '/a/b/c/..d'], ['/a/b', '/a'], ['/a/b', '/a/..b'], ['/a/b', '/a/b2'], ['/a/b', '/x']].map(([w, p]) => liegtIn(w, p))));`], { encoding: 'utf8' });
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual([true, true, true, true, false, false, false, false]);
+    // pruefen.mjs und lib/ausgabe.mjs verwenden dieselbe Funktion; kein Präfixvergleich mit „..“ mehr
+    for (const f of ['pruefen.mjs', 'lib/ausgabe.mjs']) {
+      const q = readFileSync(join(SKRIPTE, f), 'utf8');
+      expect(q, f).toContain('liegtIn(');
+      expect(q, f).not.toMatch(/startsWith\((['"`])\.\.\1\)/);
+    }
   }, ZEIT);
 
   // ---- P3: Regressionsmeldungen (Repositorykopie mit eingechecktem Bestand) ----
