@@ -17,17 +17,14 @@
  */
 import { mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, relative, resolve, isAbsolute, sep } from 'node:path';
-import { ROOT } from './pfade.mjs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { ROOT, liegtIn } from './pfade.mjs';
 
 /** In diesem Prozess angelegte Ausgabeordner (für Werkzeugdiagnosen, lib/image.mjs). */
 export const ANGELEGT = [];
 
 /** true, wenn der kanonische Pfad p das Repository selbst ist oder darin liegt (ganze Pfadbestandteile). */
-const imRepo = (p) => {
-  const r = relative(realpathSync.native(ROOT), p);
-  return r === '' || !(isAbsolute(r) || r === '..' || r.startsWith(`..${sep}`));
-};
+const imRepo = (p) => liegtIn(realpathSync.native(ROOT), p);
 
 export function neuerAusgabeordner(angabe, praefix = 'gma-assets-') {
   if (angabe === '') throw new Error('Ausgabeordner fehlt: --ziel <neuer ordner> erwartet.');

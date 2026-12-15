@@ -986,6 +986,18 @@ Git schützt nur versionierte Inhalte. Nicht eingecheckte lokale Dateien (z. B. 
 
 **Regressionstests:** 20 neue Tests „GR-56: …“ in `tests/unit/assets-pipeline.test.ts` (101 Asset-Tests plus CI-Pflichttest); Ergebnisse und Gegenläufe gegen `e99402e` in `TESTING.md`.
 
+### 12.15 GRAFIK-04.1.18 – Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58)
+**Status:** umgesetzt auf `claude/friendly-davinci-neimal` (PR #37), Ausgangsstand `4e3a8d9`; in #38 bis #40 nachgezogen (Referenz- und Serienmanifest); unabhängiges Review ausstehend, **nicht** technisch freigegeben. GR-58 ergänzt GR-56; keine neue Architektur. Geändert sind nur `scripts/assets/pruefen.mjs`, `scripts/assets/lib/pfade.mjs`, `scripts/assets/lib/ausgabe.mjs`, Tests und Dokumentation.
+
+| Befund (achtes unabhängiges Review) | Ursache | Korrektur |
+|---|---|---|
+| P2 Manifest-Bestandsabgleich folgt einem stabilen Symlink an `art` | nur der Bestandsordner selbst (`art/src`, in #38 der konfigurierte `BESTAND`) wurde mit `lstat` geprüft; `readdir` auf `art/src` folgte dem Symlink am Elternordner | vor der Begehung prüft `zugang(BESTAND, true)` jeden Pfadbestandteil (echte Ordner bis einschließlich des Bestandsordners); Symlink oder Nicht-Ordner an irgendeinem Bestandteil → Befund „Symlink (nicht verfolgt): art“ bzw. „kein Ordner (Typ): …“, keine Begehung; ein fehlender Bestand bleibt Sache der Manifestprüfung (unverändert) |
+| P3 Berichtspfad `<ausgabe>/..bericht.md` umgeht die Ausgabegrenze | Berichtsprüfung mit `startsWith('..')`: ein Name, der mit „..“ beginnt, galt als außerhalb | gemeinsame Hilfsfunktion `liegtIn(wurzel, pfad)` in `lib/pfade.mjs` (ganze Pfadbestandteile: nur „..“ und „../…“ liegen außerhalb); verwendet von der Berichtsprüfung in `pruefen.mjs` und der Repositoryprüfung in `lib/ausgabe.mjs` |
+
+**Regressionstests:** 4 neue Tests „GR-58: …“ in `tests/unit/assets-pipeline.test.ts` (Symlink an `art`, Symlink an `art/src`, Datei an `art` mit protokollierender Fixture und Fremddatei im Linkziel; Gegenkontrolle mit regulärem Bestand; Berichtspfade `..bericht.txt`, `...txt`, `art/..x/b.txt`, relativ und über Symlink-Elternpfad; Grenzfälle von `liegtIn()`). Gegenlauf gegen `4e3a8d9`: 3 der 4 Tests scheitern (bestanden nur die Gegenkontrolle). Serienmanifest (#38): 3 Tests „GR-58: …“ in `tests/unit/assets-serie.test.ts` (Symlink an `art` bzw. `art/serie`, Datei an `art`; Gegenkontrolle; Berichtspfade bei `--manifest serie --ausgabe`), Gegenlauf gegen `d53c9de`: 2 von 3 scheitern. Ergebnisse in `TESTING.md`.
+
+**Grenzen:** unverändert wie 12.14 (kein atomarer Schutz gegen gleichzeitigen Austausch eines Pfadbestandteils).
+
 ## 13. GRAFIK-04.2 – Serienproduktion Grundpaket westlicher Marktplatz (13.12.2026)
 **Status:** implementiert und automatisch geprüft auf dem separaten Branch `claude/grafik-04-2-serienproduktion` (abgeleitet vom Korrekturstand `c044ba2`, GR-41). **Nicht gestalterisch freigegeben, nicht unabhängig technisch geprüft, nicht im Spiel integriert, nicht veröffentlicht.** Die 22 Referenzassets unter `art/src/` und die Palette bleiben bytegleich zu `14b0661`; die Serie liegt getrennt unter `art/serie/`.
 
