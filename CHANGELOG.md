@@ -3,6 +3,12 @@
 ## Unveröffentlicht – SP-0 Spezifikation Spielsystem (S-E0 bis S-E7, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: neues Teildokument `SPIELSYSTEM.md` (XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Entdeckerkarte, Spezialmissionen, besondere Orte, Meisterabzeichen; Pakete SP-1 bis SP-8), Datenschutzbewertung `DATENSCHUTZ.md` (K-G), Entscheidungen S-E0 bis S-E7 in `DECISIONS.md`, Verweise im GDD. Kein Code geändert.
 
+## Unveröffentlicht – iPad-Test bestanden, Review-Verzicht für LW, O und GB (QS-F1, QS-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- Nur Dokumentation, kein Code geändert.
+- `DECISIONS.md`: neuer Abschnitt „iPad-Test und Review-Verzicht“ mit QS-F1 (physischer iPad-Test durch den Game Director bestanden, Geräteprofil nicht erfasst) und QS-E1 (kein nachträgliches Codex-Review für die gemergten Pakete LW, O und GB; erweitert L-E10, O-F2, G-F2). Veralteter Offen-Hinweis zu O-5 korrigiert.
+- `TASKS.md`: LW-0 bis LW-3, LW-5 bis LW-7, O-1 bis O-5 und GB-0 bis GB-4 von „Draft-PR“/„in Arbeit“ auf „erledigt, gemergt“ mit PR-Nummern; iPad-Test bei MA-4, MA-5 und den genannten Paketen als bestanden vermerkt; doppelte O-5-Zeile im GB-Abschnitt entfernt.
+- `CURRICULUM.md`: Bearbeitungsstand von Q11 (MB-4) und Q15 (Literzeichen, MB-2; dℓ, cℓ, Jahr offen) in der Spalte „Q-Befunde“ vermerkt, Nachtrag zu Q11, Q15 und Q16. Katalogstatus und Zählung unverändert (keine neue fachliche Freigabe).
+
 ## Unveröffentlicht – Entscheidungen L-E3 bis L-E9 (L-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: Entscheidungen des Game Directors zu Verkehr, Fußgängern, Ampeln und Geräuschen in `DECISIONS.md` und `LEBENDIGE_WELT.md` festgehalten. Kein Code geändert.
 
