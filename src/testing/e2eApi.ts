@@ -180,6 +180,9 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     /** LW-2: Signalgeber der Ampeln mit aktueller Farbe (null ohne Verkehr). */
     ampeln: (): { lane: number; x: number; y: number; color: string }[] | null =>
       cur().core.traffic?.signalHeads().map((h) => ({ lane: h.lane, x: h.x, y: h.y, color: h.color })) ?? null,
+    /** LW-3: Fußgänger (null ohne Verkehr). */
+    fussgaenger: (): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null =>
+      cur().core.pedestrians?.people.map((p) => ({ id: p.id, x: p.x, y: p.y, mode: p.mode, moving: p.moving })) ?? null,
     teleportVehicle: (id: string, x: number, y: number, heading: number, speed = 0): void => {
       const v = cur().core.vehicles.find((c) => c.id === id);
       if (!v) throw new Error(`Fahrzeug ${id} unbekannt`);

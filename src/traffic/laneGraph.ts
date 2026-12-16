@@ -37,6 +37,13 @@ export interface Lane extends PathGeom {
   reverse: number;
   /** Halbe Straßenbreite (Abstand Mittellinie–Fahrbahnrand). */
   halfWidth: number;
+  /** Die Straße hat beidseitig Gehwege. */
+  sidewalk: boolean;
+  /**
+   * Nicht vom Verkehr befahren: Die Spur führt über einen Parkplatz (Parken am Fahrbahnrand, z. B. Westgasse) oder liegt
+   * dadurch außerhalb des größten zusammenhängenden Netzes. Der Gehweg der Spur bleibt erhalten.
+   */
+  disabled: boolean;
 }
 
 export interface Connector extends PathGeom {
@@ -47,6 +54,8 @@ export interface Connector extends PathGeom {
   turn: TurnKind;
   /** Knoten, durch den der Verbinder führt. */
   node: number;
+  /** Führt über einen Parkplatz und wird nicht befahren. */
+  blocked?: boolean;
 }
 
 export interface LaneNode {
@@ -148,7 +157,7 @@ interface RoadNodeRef {
 /**
  * Baut den Fahrspurgraphen. `classes`: am Verkehr beteiligte Straßenklassen (Standard ohne Fußgängergassen und Feldwege).
  */
-export function buildLaneGraph(spec: Pick<WorldSpecV2, 'roads' | 'turnAreas'>, classes: readonly RoadClass[] = TRAFFIC_ROAD_CLASSES): LaneGraph {
+export function buildLaneGraph(spec: Pick<WorldSpecV2, 'roads' | 'turnAreas' | 'parking'>, classes: readonly RoadClass[] = TRAFFIC_ROAD_CLASSES): LaneGraph {
   const roads = (spec.roads ?? []).filter((r) => classes.includes(r.roadClass));
   const turnAreas: readonly TurnAreaSpec[] = spec.turnAreas ?? [];
   const nodes: LaneNode[] = [];
@@ -224,7 +233,7 @@ export function buildLaneGraph(spec: Pick<WorldSpecV2, 'roads' | 'turnAreas'>, c
         const lat = r.axis === 'h' ? { x: 0, y: sign * offset } : { x: -sign * offset, y: 0 };
         const p = (s: number): Vec2 => (r.axis === 'h' ? { x: s + lat.x, y: r.at + lat.y } : { x: r.at + lat.x, y: s + lat.y });
         const geom = makePath([p(from), p(to)]);
-        return { kind: 'lane', index: lanes.length, roadId: r.id, roadClass: r.roadClass, dir, fromNode, toNode, reverse, halfWidth: roadWidth(r) / 2, ...geom };
+        return { kind: 'lane', index: lanes.length, roadId: r.id, roadClass: r.roadClass, dir, fromNode, toNode, reverse, halfWidth: roadWidth(r) / 2, sidewalk: r.sidewalks !== 'none', disabled: false, ...geom };
       };
       lanes.push(mk(s0, Math.max(s0, s1), 1, a.node, b.node, fwdIndex + 1));
       lanes.push(mk(Math.max(s0, s1), s0, -1, b.node, a.node, fwdIndex));
@@ -245,10 +254,85 @@ export function buildLaneGraph(spec: Pick<WorldSpecV2, 'roads' | 'turnAreas'>, c
       const geom = makePath(pts);
       const c: Connector = { kind: 'connector', index: connectors.length, fromLane: inLane.index, toLane: outLane.index, turn: classifyTurn(inLane.dir, outLane.dir), node: node.index, ...geom };
       connectors.push(c);
-      outgoing[inLane.index]!.push(c.index);
     }
   }
+  disableBlocked(lanes, connectors, parkingRects(spec.parking ?? []));
+  for (const c of connectors) if (!c.blocked && !lanes[c.fromLane]!.disabled && !lanes[c.toLane]!.disabled) outgoing[c.fromLane]!.push(c.index);
   return { lanes, connectors, nodes, outgoing };
+}
+
+/** Parkplatzumrisse wie in der Ausstattung (52 × 30 px quer bzw. 30 × 52 px längs). */
+function parkingRects(parking: readonly { x: number; y: number; heading: number }[]): { x: number; y: number; w: number; h: number }[] {
+  return parking.map((p) => {
+    const horizontal = Math.abs(Math.cos(p.heading)) >= Math.abs(Math.sin(p.heading));
+    const w = horizontal ? 52 : 30;
+    const h = horizontal ? 30 : 52;
+    return { x: p.x - w / 2, y: p.y - h / 2, w, h };
+  });
+}
+
+/** Halbe Fahrzeugbreite für die Parkplatzprüfung (Kleinwagen 22 px). */
+const HALF_CAR_W = 11;
+
+/**
+ * Sperrt Spuren, deren Fahrzeugkörper einen Parkplatz schneiden würde, und danach alle Spuren außerhalb der größten
+ * stark zusammenhängenden Komponente (sonst gäbe es Spuren ohne Fortsetzung).
+ */
+function disableBlocked(lanes: Lane[], connectors: Connector[], parking: readonly { x: number; y: number; w: number; h: number }[]): void {
+  const hits = (p: PathGeom): boolean => {
+    for (let s = 0; s <= p.length; s += 4) {
+      const q = pointAt(p, s);
+      if (parking.some((r) => q.x + HALF_CAR_W > r.x && q.x - HALF_CAR_W < r.x + r.w && q.y + HALF_CAR_W > r.y && q.y - HALF_CAR_W < r.y + r.h)) return true;
+    }
+    return false;
+  };
+  for (const l of lanes) if (hits(l)) l.disabled = true;
+  const blockedConn = new Set(connectors.filter((c) => hits(c)).map((c) => c.index));
+  // Größte stark zusammenhängende Komponente der übrigen Spuren (Tarjan, iterativ genug für ~200 Spuren).
+  const succ = lanes.map(() => [] as number[]);
+  for (const c of connectors) {
+    if (blockedConn.has(c.index) || lanes[c.fromLane]!.disabled || lanes[c.toLane]!.disabled) continue;
+    succ[c.fromLane]!.push(c.toLane);
+  }
+  const index = lanes.map(() => -1);
+  const low = lanes.map(() => 0);
+  const onStack = lanes.map(() => false);
+  const stack: number[] = [];
+  const comp = lanes.map(() => -1);
+  let counter = 0;
+  let comps = 0;
+  const strong = (v: number): void => {
+    index[v] = low[v] = counter++;
+    stack.push(v);
+    onStack[v] = true;
+    for (const w of succ[v]!) {
+      if (index[w] === -1) {
+        strong(w);
+        low[v] = Math.min(low[v]!, low[w]!);
+      } else if (onStack[w]) low[v] = Math.min(low[v]!, index[w]!);
+    }
+    if (low[v] === index[v]) {
+      let w: number;
+      do {
+        w = stack.pop()!;
+        onStack[w] = false;
+        comp[w] = comps;
+      } while (w !== v);
+      comps++;
+    }
+  };
+  for (const l of lanes) if (!l.disabled && index[l.index] === -1) strong(l.index);
+  const size = new Map<number, number>();
+  for (const l of lanes) if (!l.disabled) size.set(comp[l.index]!, (size.get(comp[l.index]!) ?? 0) + 1);
+  let best = -1;
+  for (const [c, n] of size) if (best < 0 || n > size.get(best)!) best = c;
+  for (const l of lanes) if (!l.disabled && comp[l.index] !== best) l.disabled = true;
+  // Gesperrte Verbinder: Ziel- oder Startspur gesperrt wird beim Aufbau von `outgoing` gefiltert; Verbinder über Parkplätze hier.
+  for (const k of blockedConn) {
+    const c = connectors[k]!;
+    // Verbinder ohne Fahrbahn: Zielspur bleibt befahrbar, aber dieser Weg dorthin nicht.
+    c.blocked = true;
+  }
 }
 
 /** Abstand vom Sackgassenende bis zum Beginn des Wendebogens (Wendefläche, sonst Standard). */

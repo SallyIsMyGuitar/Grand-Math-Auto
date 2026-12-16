@@ -46,6 +46,11 @@ export const TRAFFIC_BRAKE = 260;
 export const TRAFFIC_HARD_BRAKE = 600;
 /** Mindestabstand (Lücke) zum Hindernis vor dem Fahrzeug in px. */
 export const TRAFFIC_GAP = 10;
+/**
+ * Haltelinie: so weit vor dem Kreuzungsrand halten Verkehrsfahrzeuge (px), damit der Fußgängerüberweg (LW-3, 13 px vor dem
+ * Kreuzungsrand, Fußgängerradius 6) frei bleibt.
+ */
+export const TRAFFIC_STOP_LINE_BACK = 24;
 /** Abstand der Fahrzeugmittelpunkte beim Start. */
 export const TRAFFIC_SPAWN_SPACING = 120;
 /** Nach so langer Blockade durch die Spielfigur oder ein abgestelltes Fahrzeug wendet ein Verkehrsfahrzeug (s). */

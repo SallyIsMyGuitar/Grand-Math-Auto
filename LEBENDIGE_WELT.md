@@ -15,7 +15,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | LW-0 | Dieses Dokument, Entscheidungen L-E… | in Arbeit |
 | LW-1 | Automatischer Verkehr: Fahrspurgraph, Simulation, Darstellung, Kollision mit Spielfigur und gesteuertem Fahrzeug | **umgesetzt**, Draft-PR, nicht abgenommen |
 | LW-2 | Ampeln an wichtigen Kreuzungen (Z16) | **umgesetzt**, Draft-PR, nicht abgenommen |
-| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29), Fahrzeuge halten vor ihnen (Z18) | geplant, Entscheidungen offen |
+| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29), Fahrzeuge halten vor ihnen (Z18) | **umgesetzt**, Draft-PR, nicht abgenommen; L-E4/L-E5 nach Empfehlung vorläufig |
 | LW-4 | Kleinanimationen (Z56) | geplant, Abstimmung mit der statischen Weltdarstellung |
 | später | Fußgängerdialoge (Z26, Z27), Umgebungsgeräusche (Z60 ff.) | gesonderte Entscheidung |
 
@@ -68,14 +68,41 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - **Nicht umgesetzt:** Fußgängerampeln, Haltelinien auf der Fahrbahn, Bedarfsampeln. Die Ampeln gelten nur für den automatischen Verkehr; die Spielfigur und ihr Fahrzeug sind nicht gebunden (keine Strafen, Z21).
 - **Akzeptanzkriterien:** AK-LW2-1 vier Ampelkreuzungen mit zwölf Signalgebern am rechten Rand; AK-LW2-2 nie beide Richtungen frei, Gelb und Alles-Rot im Umlauf; AK-LW2-3 in zehn Minuten mit 20 Fahrzeugen keine Einfahrt bei Rot; AK-LW2-4 LW-1-Kriterien weiter erfüllt; AK-LW2-5 (manuell, offen) Erkennbarkeit auf dem iPad.
 
-## 5. Offene Entscheidungen (einzeln beim Game Director)
+## 5. LW-3 Fußgänger (umgesetzt)
+### 5.1 Modell
+- **Gehwegnetz** (`src/traffic/walkGraph.ts`): aus dem Fahrspurgraphen abgeleitet. Rechts jeder Spur einer Straße mit Gehweg verläuft ein Laufweg 5 px außerhalb der Gehwegmitte (Laternen bleiben frei), verbunden über Ecken, Einmündungen und **Überwege** quer über die Fahrbahn, jeweils 13 px vor dem Kreuzungsrand. Gehwegenden, die in eine Fahrbahn ragen (Gassen ohne Gehweg), werden zurückgenommen. Keine neuen Kartenkoordinaten.
+- **Zwei Verhaltensweisen** (`src/traffic/pedestrians.ts`): 24 Fußgänger gehen zufällige Wege über das Gehwegnetz (Überwege seltener als Gehwege), 10 bummeln auf autofreien Plätzen (Ziel wählen, hingehen, 1–4 s stehen). Gehtempo 32–48 px/s (Spielfigur 120). Dichte je Viertel (Z29) über Gewichte: Altstadt 4, Schul- und Wohnviertel 2, Freizeit 2, Gewerbe 1, grüner Ortsrand 0,5.
+- **Überwege (Z18):** Ein Fußgänger betritt den Überweg nur, wenn im Umkreis von 110 px kein Fahrzeug ist; sonst wartet er an der Bordsteinkante oder geht gelegentlich anders weiter. Verkehrsfahrzeuge halten für Fußgänger, die auf dem Überweg gehen. Wartende an der Bordsteinkante halten keinen Verkehr auf (sonst gegenseitiges Warten). Steht doch ein Fahrzeug im Weg, bleibt der Fußgänger stehen und kehrt nach 2 s um; er geht nie durch ein Fahrzeug.
+- **Haltelinie:** Verkehrsfahrzeuge halten an Kreuzungen 24 px vor dem Kreuzungsrand, damit der Überweg frei bleibt (gilt auch für die Ampeln aus LW-2).
+- **Spielfigur:** Fußgänger bleiben vor der Spielfigur zu Fuß stehen und kehren nach 2 s um; die Spielfigur wird aus Fußgängern herausgeschoben wie aus Verkehrsfahrzeugen. Das gesteuerte Fahrzeug hält vor Fußgängern wie vor Lehrkräften (weiche Sperre H-1, Vorschlag L-E4); keine Verletzungen, keine Strafen.
+- **Darstellung (Vorschlag L-E5, vorläufig):** die Spielfigur in anderen Farben. Aus den vorhandenen Spielerbildern entstehen beim Start 16 Varianten durch Tausch der Farbrampen für Jacke, Haare, Haut und Hose gegen andere Rampen der Palette v2 (`src/scenes/pixelArt/passanten.ts`). Nie die rote Jacke, keine Akzentfarben; keine neuen Grafikdateien. Tiefe wie Lehrkräfte (unter Fahrzeugen und Spielfigur). Ohne Pixel-Art ein schlichter Kreis.
+- **Nicht umgesetzt:** Dialoge (Z26, Z27, L-E6), Tagesabläufe, Fußgängerampeln, eigene Fußgängergrafiken, Geräusche.
+
+### 5.2 Nebenbefund, mit LW-3 behoben (betrifft LW-1)
+- **Parkplätze am Fahrbahnrand in der Altstadt:** In fünf Altstadtgassen (Nordgasse, Südgasse, Westgasse 1, Westgassen-Versatz, Westgasse 2) überdeckten Parkplätze am Fahrbahnrand je eine Fahrtrichtung; Verkehrsfahrzeuge blieben dort dauerhaft stehen. Spuren und Bögen, deren Fahrzeugform einen Parkplatz schneidet, sind jetzt gesperrt; das übrige Netz bleibt stark zusammenhängend (größte Zusammenhangskomponente).
+- **Rückstau in Kreuzungen:** Die Freigabe einer Kreuzung endet, sobald das Heck den Kreuzungsbereich verlassen hat; eingefahren wird nur, wenn hinter der Kreuzung Platz bis zur nächsten Haltelinie ist (Platzbilanz einschließlich Fahrzeugen mit Freigabe im selben Schritt) und ein Sackgassenstich nicht schon voll ist. Gegenseitige Blockaden über Kreuzungsfreigaben werden erkannt und zuerst durch Wenden eines wartenden Fahrzeugs aufgelöst; nur wenn keines wenden kann, greift das Sicherheitsventil (kurzes Durchfahren).
+
+### 5.3 Messwerte (Container, vorläufig)
+- Mit 20 Autos und 34 Fußgängern: Durchschnittstempo der Autos rund 85 px/s (wie ohne Fußgänger), Fußgänger rund 33 px/s, in 9 Läufen zu je 15 min kein Fußgänger in einem Auto und mit 20 Autos kein Sicherheitsventil (40 Autos: wenige Einsätze je 5 min).
+- Rechenzeit des Spielkerns mit Verkehr und Fußgängern rund 180 µs je Simulationsschritt (ohne rund 3 µs); auf dem iPad zu prüfen.
+
+### 5.4 Akzeptanzkriterien
+- AK-LW3-1: Gehwegnetz zusammenhängend, frei von festen Hindernissen, Knoten nicht auf der Fahrbahn.
+- AK-LW3-2: 24 Gehweg- und 10 Platzfußgänger, deterministisch; Altstadt je Weglänge belebter als das Gewerbegebiet.
+- AK-LW3-3: Zehn Minuten mit 20 Autos: kein Fußgänger in einem Auto oder Hindernis, kein Sicherheitsventil, Verkehr im Mittel über 70 px/s.
+- AK-LW3-4: Fußgänger berühren die Spielfigur nicht und kehren um; das gesteuerte Fahrzeug fährt nicht in Fußgänger.
+- AK-LW3-5: Erscheinungsbilder nur aus Palette v2, nie rote Jacke, keine Akzente.
+- AK-LW3-6 (manuell, offen): Eindruck, Erkennbarkeit der Spielfigur in der Menge und Leistung auf dem Schüler-iPad.
+
+## 6. Offene Entscheidungen (einzeln beim Game Director)
 | ID | Frage | Empfehlung |
 |---|---|---|
 | L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |
 | L-E2 | Zahl der Verkehrsfahrzeuge und Geschwindigkeiten | **entschieden:** 20 Fahrzeuge (16.12.2026); Geschwindigkeiten weiter vorläufig |
 | L-E3 | Dürfen Verkehrsfahrzeuge bestiegen werden? | Nein (gewaltfrei, kein Fahrzeugdiebstahl) |
-| L-E4 | Gesteuertes Fahrzeug gegenüber Fußgängern (K-H) | wie H-1: anhalten vor dem Fußgänger, Fußgänger weicht nicht aus |
-| L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | Verkehr: gedämpfte Farbvarianten der Kleinwagen; Fußgänger: Baukasten aus der Spielfigur mit Rampentausch, skriptgestützt |
+| L-E4 | Gesteuertes Fahrzeug gegenüber Fußgängern (K-H) | wie H-1: anhalten vor dem Fußgänger, Fußgänger weicht nicht aus (so vorläufig umgesetzt) |
+| L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | Verkehr: gedämpfte Farbvarianten der Kleinwagen; Fußgänger: Spielfigur mit Rampentausch zur Laufzeit (so vorläufig umgesetzt) |
 | L-E6 | Fußgängerdialoge | später, Textentwürfe zur Freigabe |
 | L-E7 | Umgebungsgeräusche | später, eigene Entscheidung zu Quellen und Lizenz |
 | L-E8 | Ampelstandorte und Phasen | vier Einmündungen der Ausfallstraßen, Phasen wie Abschnitt 4 |
+| L-E9 | Zahl der Fußgänger | 24 auf Gehwegen, 10 auf Plätzen (vorläufig, Abschnitt 5) |
