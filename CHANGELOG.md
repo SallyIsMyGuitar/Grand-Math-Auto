@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – MB-5 Q07, Q08 und Auftrag Herr Unbekannt, Stufe 1 (M-E10, E-03d, 16.12.2026, 0.9.0-prototype unverändert)
+- Q08: Darstellung nach Missionsstufe. `GeneratorRequest.stage` (optional), `generateTask(…, stage?)`, Missionsgenerierung und Prüfvorlage übergeben die Rezeptstufe; `buildTask` setzt bei Stufe 1 den Malpunkt zwischen Koeffizient und Variable sowie vor Klammern (`src/math/generators/malpunkt.ts`). Ohne Stufe unverändert; betroffen sind nur M06-ALG-01/02/03.
+- Q07 (Niveau 1): Termwertaufgaben von M06-ALG-01 nennen die Grundmenge (ℕ bzw. ℤ); die Musterlösung zeigt die Zugehörigkeit des Einsetzwerts. Beim Erzeugen der Prüfvorlage gefunden und auf Niveau 1 korrigiert: Doppelklammer „T((−9))“ → „T(−9)“ (Q01-Regel).
+- Prüfvorlage: Abbildungen auf 190 px Höhe begrenzt.
+- Neues Rezept `herr-unbekannt-s1` „Terme und Gleichungen“ (M06-ALG-01/02/03 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe.
+- Tests: neue `tests/unit/q07-q08-unbekannt.test.ts`; Kettenprüfung der Termfamilien prüft den Grundmengenschritt; eingefrorene Fingerprints (Basis-Seed M06-ALG-01, K07-Prüfsumme) mit Begründung neu gesetzt.
+
 ## Unveröffentlicht – MB-4 Q11, Q12, Q13 und Auftrag Herr Komma, Stufe 1 (M-E10, E-10, 16.12.2026, 0.9.0-prototype unverändert)
 - Q11: „umgekehrt proportional“ entfernt, in der Begründung zu „30 : x“ und als Distraktor „Umgekehrt proportional.“ in `tabelle-pruefen` (bisher übersehen); Ersatz-Distraktor „Direkt proportional mit k = …“ mit halbem Faktor. Nebenbei „mit dem konstanten Quotienten“.
 - Q12 (Niveau 1): `dreisatz-einheit` fragt konkret nach einem Stück („Wie viel kostet ein Heft?“); neues Feld `artikel` je Ware.

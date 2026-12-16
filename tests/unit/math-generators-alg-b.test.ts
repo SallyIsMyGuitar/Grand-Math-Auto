@@ -33,7 +33,7 @@ const ERWARTETE_VARIANTEN: Record<number, string[]> = {
 
 /** Basis-Fingerprints von Teil A (gegenüber Teil A unverändert lassen) und Teil B selbst. */
 const FINGERPRINT_BASIS_B: readonly (readonly [string, 1 | 2 | 3, string, string])[] = [
-  ['M06-ALG-01', 1, 'a', '18638A4138E1BD84'],
+  ['M06-ALG-01', 1, 'a', 'AE6A33C9F97753E5'], // MB-5 (Q07): Grundmenge im Aufgabentext; vorher 18638A4138E1BD84
   ['M06-ALG-01', 2, 'b', '811D9D42F0A75192'],
   ['M06-ALG-01', 3, 'c', 'EF6EE862F580AD3F'],
   ['M06-ALG-02', 1, 'd', 'C5BAA606A554011E'],

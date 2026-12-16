@@ -41,7 +41,7 @@ export function selectReviewTasks(recipe: MissionRecipe, total = REVIEW_TASK_TOT
   for (const [e, entry] of recipe.pool.entries()) {
     const byVariant = new Map<string, MathTask[]>();
     for (let i = 0; i < MAX_SEEDS_PER_ENTRY; i++) {
-      const t = generateTask(entry.generatorId, entry.generatorLevel, `pruefvorlage#${recipe.id}#${e}#${i}`);
+      const t = generateTask(entry.generatorId, entry.generatorLevel, `pruefvorlage#${recipe.id}#${e}#${i}`, recipe.stage);
       if (seen.has(t.fingerprint)) continue;
       seen.add(t.fingerprint);
       const list = byVariant.get(t.variant) ?? [];
@@ -164,7 +164,7 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
   .befund div { margin-bottom: 18px; }
   code { font-size: 8px; }
   .abb { margin: 4px 0; }
-  .abb svg { max-width: 100%; height: auto; }
+  .abb svg { max-width: 100%; max-height: 190px; width: auto; height: auto; }
   .abb-tabelle { width: auto; margin: 4px 0; }
   .abb-tabelle th, .abb-tabelle td { padding: 2px 4px; }
   .abb-fehler { color: #b00020; font-weight: bold; }

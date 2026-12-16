@@ -73,7 +73,10 @@ export function hasGenerator(generatorId: GeneratorId): boolean {
   return byId.has(generatorId);
 }
 
-/** Erzeugt eine Aufgabe deterministisch aus Generator-ID, Stufe und Seed. */
-export function generateTask(generatorId: GeneratorId, level: 1 | 2 | 3, seed: string): MathTask {
-  return getGenerator(generatorId).generate({ level, seed });
+/**
+ * Erzeugt eine Aufgabe deterministisch aus Generator-ID, Generatorniveau und Seed. `stage` ist die didaktische
+ * Missionsstufe (nur Darstellung, E-03d); ohne Angabe bleibt die Aufgabe wie bisher.
+ */
+export function generateTask(generatorId: GeneratorId, level: 1 | 2 | 3, seed: string, stage?: 1 | 2 | 3): MathTask {
+  return getGenerator(generatorId).generate(stage === undefined ? { level, seed } : { level, seed, stage });
 }

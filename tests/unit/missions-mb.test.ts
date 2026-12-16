@@ -46,6 +46,20 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M05-GRO-05': ['teilen', 'vervielfachen'],
     },
   },
+  'herr-unbekannt-s1': {
+    provider: 'herr-unbekannt',
+    variants: {
+      'M06-ALG-01': ['term-zuordnung', 'termwert-ganzzahl', 'termwert-natuerlich'],
+      'M06-ALG-02': [
+        'aequivalenz-einfach',
+        'rechengesetze-assoziativ-addition',
+        'rechengesetze-kommutativ-addition',
+        'rechengesetze-kommutativ-multiplikation',
+        'zusammenfassen',
+      ],
+      'M06-ALG-03': ['loesen-addition', 'loesen-multiplikation'],
+    },
+  },
 };
 
 describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
