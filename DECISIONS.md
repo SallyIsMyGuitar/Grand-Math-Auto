@@ -1479,6 +1479,15 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 
 **Vorschläge zur Freigabe durch den Game Director (mit M-F5 angenommen):** Zusammensetzung der fünf Rezepte (alle Familien mit Hauptbezug auf Generatorniveau 1), Titel und Beschreibungen der Aufträge, die Befundkorrekturen Q07, Q08 (Stufe 1), Q11, Q12 (dreisatz-einheit), Q13 (Wertebereiche auf Niveau 1) und Q15 (nur Literzeichen) sowie die jeweiligen Prüfvorlagen. Bis zur Freigabe blieben alle fünf Rezepte `offered: false`; seit M-F5 werden sie angeboten.
 
+## Stufen 2 und 3 der Lehrkraft-Aufträge (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| M-E11 | Auftrag des Game Directors vom 16.12.2026: Stufen 2 und 3 der Lehrkraft-Aufträge nach dem Hybridmodell E-01 umsetzen; Go auf die Skizze MS-0 bis MS-6 („Go“). | `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 |
+| M-E12 | Freischaltung, solange es keinen Spielstand gibt: Ein Stern auf Stufe n schaltet Stufe n + 1 frei, nur für die laufende Sitzung (Empfehlung angenommen). | Stufenwahl und Freischaltung im Thread „Spielsystem“ (`src/progress/`); hier nur Rezepte |
+| M-E13 | Offene Qualitätsbefunde der Niveaus 2 und 3 werden in den Stufe-2/3-Pools mit behoben (Empfehlung angenommen). | Paket MS-3 |
+| M-E14 | Neue Generatorfamilie M06-FRAC-03 (Multiplikation und Division von Brüchen) für Frau Bruchmann (Empfehlung angenommen); gemischte Zahlen (AF18) bleiben offen. | Paket MS-5 |
+| M-E15 | Vernetzende Aufgaben der Stufe 3 durch Einstufung vorhandener Varianten; neue nur, wo eine Lehrkraft weniger als zwei hat. Die Einstufungsliste bestätigt der Game Director (Empfehlung angenommen). | Tabelle 6.3, `src/missions/vernetzung.ts` |
+
 ## Lebendige Spielwelt Zahlenheim (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

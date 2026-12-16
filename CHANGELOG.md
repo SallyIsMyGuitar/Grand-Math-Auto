@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – MS-0 Spezifikation Stufen 2 und 3 (M-E11 bis M-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- Nur Dokumentation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 (Pools je Lehrkraft und Stufe, vernetzende Varianten, Variantenfilter, Pakete MS-1 bis MS-6), Entscheidungen M-E11 bis M-E15 in `DECISIONS.md`.
+
 ## Unveröffentlicht – Entscheidungen L-E3 bis L-E9 (L-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: Entscheidungen des Game Directors zu Verkehr, Fußgängern, Ampeln und Geräuschen in `DECISIONS.md` und `LEBENDIGE_WELT.md` festgehalten. Kein Code geändert.
 
