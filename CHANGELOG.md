@@ -20,6 +20,10 @@
 - Neu `LEBENDIGE_WELT.md` (Teildokument), `DECISIONS.md` L-E0 mit offenen Vorschlägen L-E1 bis L-E7.
 - Tests: neue `tests/unit/traffic.test.ts` (13 Tests), neue `tests/e2e/cross/zahlenheim-verkehr.spec.ts`. Karte, Kollisionsgeometrie und bestehende Tests unverändert.
 
+## Unveröffentlicht – Freischaltung der Aufträge der weiteren Lehrkräfte (M-F5, 16.12.2026, 0.9.0-prototype unverändert)
+- Herr Ziffer („Ganze Zahlen“), Frau Maß („Größen und Maßstab“), Frau Kubik („Flächen und Körper“), Herr Komma („Zuordnungen, Dreisatz und Prozent“) und Herr Unbekannt („Terme und Gleichungen“) bieten ihren Auftrag der Stufe 1 an (`offered: true`). Herr Winkel und Frau Zufall bleiben ohne Angebot.
+- Tests: Katalog-, Rezept- und Dialogtests (`missions.test.ts`, `missions-mb.test.ts`, `zahlenheim-lehrkraefte.spec.ts`) auf die angebotenen Rezepte umgestellt.
+
 ## Unveröffentlicht – MB-5 Q07, Q08 und Auftrag Herr Unbekannt, Stufe 1 (M-E10, E-03d, 16.12.2026, 0.9.0-prototype unverändert)
 - Q08: Darstellung nach Missionsstufe. `GeneratorRequest.stage` (optional), `generateTask(…, stage?)`, Missionsgenerierung und Prüfvorlage übergeben die Rezeptstufe; `buildTask` setzt bei Stufe 1 den Malpunkt zwischen Koeffizient und Variable sowie vor Klammern (`src/math/generators/malpunkt.ts`). Ohne Stufe unverändert; betroffen sind nur M06-ALG-01/02/03.
 - Q07 (Niveau 1): Termwertaufgaben von M06-ALG-01 nennen die Grundmenge (ℕ bzw. ℤ); die Musterlösung zeigt die Zugehörigkeit des Einsetzwerts. Beim Erzeugen der Prüfvorlage gefunden und auf Niveau 1 korrigiert: Doppelklammer „T((−9))“ → „T(−9)“ (Q01-Regel).

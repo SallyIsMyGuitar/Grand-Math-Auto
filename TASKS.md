@@ -717,16 +717,16 @@ Auftrag und Entscheidungen: `DECISIONS.md` (M-E1 bis M-E8); Spezifikation: `MISS
 | MA-5 | Fachliche Prüfvorlage und iPad-Prüfliste | **erledigt**, gemergt (#46, 15.12.2026); Prüfvorlage abgenommen (M-F1); iPad-Test nach `PRUEFLISTE_MISSIONEN_IPAD.md` offen |
 
 ### Aufträge der weiteren Lehrkräfte (16.12.2026, MB-0 bis MB-5)
-Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 5. Alle Rezepte `offered: false` bis zur Freigabe.
+Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 5. Alle Rezepte waren `offered: false` bis zur Freigabe; seit M-F5 (16.12.2026) sind alle fünf freigeschaltet.
 
 | ID | Aufgabe | Status |
 |---|---|---|
-| MB-0 | Spezifikation; Prüfvorlage für beliebige Pools mit Abbildungen | **umgesetzt**, Draft-PR; Review offen |
-| MB-1 | Herr Ziffer, `herr-ziffer-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage und Dialogtext zur Freigabe; Review offen |
-| MB-2 | Frau Maß, Q15 (Literzeichen), `frau-mass-s1` | **umgesetzt**, Draft-PR, `offered: false`; Q15 nur Literzeichen; Prüfvorlage und Dialogtext zur Freigabe; Review offen |
-| MB-3 | Frau Kubik, `frau-kubik-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage (mit Abbildungen, O14) und Dialogtext zur Freigabe; Review offen |
-| MB-4 | Herr Komma, Q11, Q12, Q13 (Niveau 1), `herr-komma-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage, Dialogtext, Ersatz-Distraktor und Wertebereiche zur Freigabe; Review offen |
-| MB-5 | Herr Unbekannt, Q07 (Niveau 1), Q08 (Stufe 1), `herr-unbekannt-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage und Dialogtext zur Freigabe; Review offen |
+| MB-0 | Spezifikation; Prüfvorlage für beliebige Pools mit Abbildungen | **erledigt**, gemergt (#48) |
+| MB-1 | Herr Ziffer, `herr-ziffer-s1` | **erledigt**, gemergt (#49); freigeschaltet (M-F5) |
+| MB-2 | Frau Maß, Q15 (Literzeichen), `frau-mass-s1` | **erledigt**, gemergt (#50); freigeschaltet (M-F5) |
+| MB-3 | Frau Kubik, `frau-kubik-s1` | **erledigt**, gemergt (#51); freigeschaltet (M-F5) |
+| MB-4 | Herr Komma, Q11, Q12, Q13 (Niveau 1), `herr-komma-s1` | **erledigt**, gemergt (#52); freigeschaltet (M-F5) |
+| MB-5 | Herr Unbekannt, Q07 (Niveau 1), Q08 (Stufe 1), `herr-unbekannt-s1` | **erledigt**, gemergt (#53); freigeschaltet (M-F5) |
 
 ## Lebendige Spielwelt Zahlenheim (16.12.2026, LW-0 bis LW-4)
 Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.

@@ -93,7 +93,7 @@ Jedes Paket: eigener Branch, Draft-PR, Review (Regel: unabhängig durch Codex, G
 ### 5.1 Muster (übernommen aus MA-1 bis MA-5)
 - Je Lehrkraft genau ein Rezept `<lehrkraft>-s1`, Stufe 1, alle Familien mit Hauptbezug (`CURRICULUM.md` Abschnitt 3) auf **Generatorniveau 1**, alle Varianten (kein Variantenfilter, E-01a). Größen 3/5/10 wie bei Frau Bruchmann.
 - Vor dem Rezept werden die Qualitätsbefunde behoben, die im Niveau-1-Pool **tatsächlich auftreten** (gemessen an 300 Seeds je Familie, Volltext aller sichtbaren Bestandteile), so wie Q16 vor `frau-bruchmann-s1`. Befunde, die nur andere Niveaus betreffen, bleiben offen.
-- Rezepte bleiben `offered: false`, bis der Game Director Prüfvorlage und Dialogtext der Lehrkraft freigibt (M-E5, M-E7). Erst danach wird `offered: true` gesetzt; das ist eine eigene, kleine Änderung je Lehrkraft.
+- Rezepte bleiben `offered: false`, bis der Game Director Prüfvorlage und Dialogtext der Lehrkraft freigibt (M-E5, M-E7). Erst danach wird `offered: true` gesetzt; das ist eine eigene, kleine Änderung je Lehrkraft. Stand 16.12.2026: alle fünf Rezepte freigeschaltet (M-F5).
 - Dialogtexte (Titel, Beschreibung) sind **Entwürfe**. Die Größenbezeichnungen sind seit M-F2 freigegeben und werden übernommen.
 - Fachliche Prüfvorlage je Rezept wie in 2.4, jetzt mit 30 Aufgaben je Rezept, gleichmäßig auf die Pooleinträge verteilt (Rest an die ersten Einträge, mindestens eine Aufgabe je Variante), mit Abbildungen wie im Aufgabenoverlay und dem Dialogtext im Kopf.
 - Herr Winkel und Frau Zufall haben keine Generatorfamilie und bleiben ohne Angebot; ein Generatorbau ist nicht Teil dieses Auftrags.
