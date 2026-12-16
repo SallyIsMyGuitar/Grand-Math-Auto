@@ -1499,6 +1499,7 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | O-E0 | Auftrag des Game Directors vom 16.12.2026: „Überarbeite die Optik. Das soll hochwertiger ausschauen.“ Umsetzung im Rahmen von `STYLE_GUIDE_ZAHLENHEIM.md` und Palette v2; kein Mathematikinhalt, keine Änderung an Kollision, Spielmechanik oder Kartendaten. Abgrenzung zu L-E0 (Verkehr, Fußgänger, Animationen). | Pakete O-1 bis O-5 (`OPTIK_ZAHLENHEIM.md`) |
 | O-E1 | Rollout der Pixel-Art auf die ganze Karte gestaffelt: zuerst Laufzeit-Muster in den bestehenden Chunk-Texturen (AP-E05), danach einzelne Wahrzeichen über die Asset-Pipeline. Auf der Entscheidungskarte vorgeschlagen und empfohlen; der Game Director hat die Skizze mit „Go“ freigegeben (16.12.2026), die Karte wurde danach mit der Empfehlung geschlossen. | O-1, O-2; Wahrzeichen später |
 | O-E3 | HUD-Titel nur „Zahlenheim“ ohne Prototyp-Hinweis; der Entwicklungsstand bleibt im Menü (16.12.2026). | O-4 |
+| O-F1 | Gestalterische Abnahme O-1 bis O-4 durch den Game Director („passt alles“, 16.12.2026) nach Vorlage der Bilder (Boden/Dächer, Ausstattung, Lehrkraftfiguren, HUD und Dialog) und der O-5-Prompts. Nicht enthalten: Merge-Freigabe, Codex-Review, Messung auf dem iPad, O-E2 und die noch nicht erzeugten Porträts. | #58–#62 |
 
 **Offen (nicht entschieden):** O-E2 Herkunft der sieben fehlenden Porträts (Empfehlung: Prompts im Stil von R-08, Bilderzeugung durch den Game Director in ChatGPT nach AP-E01, pixelgenaue Nachbearbeitung).
 
