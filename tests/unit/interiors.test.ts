@@ -81,7 +81,13 @@ describe('Betretbare Gebäude (GB-1)', () => {
   it('Eingang, Ausgang und NPC-Standort sind im Raum frei', () => {
     for (const i of interiors) {
       for (const p of [i.entry, i.exit]) expect(circleOverlapsAny(p.x, p.y, PLAYER.radius, i.colliders), i.id).toBe(false);
-      expect(circleOverlapsAny(i.npc.x, i.npc.y, 6, i.colliders), i.id).toBe(false);
+      expect(i.people).toHaveLength(3);
+      for (const p of i.people) {
+        expect(circleOverlapsAny(p.provider.x, p.provider.y, 6, i.colliders), p.provider.id).toBe(false);
+        // Nicht auf dem Weg vom Eingang zum Ausgang und nicht auf anderen Personen
+        expect(Math.hypot(p.provider.x - i.entry.x, p.provider.y - i.entry.y), p.provider.id).toBeGreaterThan(40);
+        for (const q of i.people) if (q !== p) expect(Math.hypot(p.provider.x - q.provider.x, p.provider.y - q.provider.y)).toBeGreaterThan(40);
+      }
     }
   });
 
@@ -165,12 +171,22 @@ describe('Betreten und Verlassen (GB-1)', () => {
 });
 
 describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
-  it('jeder NPC hat genau einen Auftrag, angeboten (G-F1), ohne Stern, Generatorniveau 1', () => {
-    const npcIds = ENTERABLE_BUILDINGS.map((b) => b.npc.id).sort();
-    expect(npcMissionRecipes.map((r) => r.providerId).sort()).toEqual(npcIds);
+  it('Haupt-NPC und Kollegin bzw. Kollege je einen Auftrag, Besuch keinen (G-E5); ohne Stern, Generatorniveau 1', () => {
+    const main = ENTERABLE_BUILDINGS.map((b) => b.npc.id);
+    const colleagues = ENTERABLE_BUILDINGS.map((b) => b.extras![0]!.id);
+    const visitors = ENTERABLE_BUILDINGS.map((b) => b.extras![1]!.id);
+    expect(npcMissionRecipes.map((r) => r.providerId).sort()).toEqual([...main, ...colleagues].sort());
+    for (const v of visitors) expect(npcMissionRecipes.some((r) => r.providerId === v)).toBe(false);
     for (const r of npcMissionRecipes) {
       expect(r.id).toBe(npcRecipeId(r.providerId));
-      expect(r.offered).toBe(true);
+      // G-F1: Haupt-NPCs angeboten; weitere Aufträge bis zur Abnahme nicht.
+      expect(r.offered).toBe(main.includes(r.providerId));
+      // Eigener Pool, nicht identisch mit dem des Haupt-NPCs im selben Raum
+      const b = ENTERABLE_BUILDINGS.find((x) => x.extras?.[0]?.id === r.providerId);
+      if (b) {
+        const mainPool = npcMissionRecipes.find((m) => m.providerId === b.npc.id)!.pool.map((e) => e.generatorId).join();
+        expect(r.pool.map((e) => e.generatorId).join()).not.toBe(mainPool);
+      }
       expect(r.awardsStar).toBe(false);
       expect(r.stage).toBe(1);
       expect(r.pool.every((e) => e.generatorLevel === 1)).toBe(true);
@@ -203,5 +219,30 @@ describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
     const mission = result.event.mission;
     const solved = { ...mission, tasks: mission.tasks.map((t) => ({ ...t, progress: { ...t.progress, result: 'solved' as const } })) };
     expect(evaluateMission(solved)).toMatchObject({ firstAttemptCorrect: 3, xp: 30, star: false, starAvailable: false });
+  });
+});
+
+describe('Weitere Personen im Innenraum (G-E5)', () => {
+  it('alle drei Personen jedes Raums sind ansprechbar; Besuch ohne Angebot', () => {
+    const core = new GameCore(map);
+    const missions = new MissionController();
+    for (const door of core.doors) {
+      if (core.interiorId !== null) core.leaveInterior();
+      core.player.x = door.outside.x;
+      core.player.y = door.outside.y;
+      core.step(1 / 60, press);
+      const room = core.currentInterior!;
+      for (const person of room.people) {
+        // Von einer freien Seite herantreten (unten, oben, links, rechts)
+        const spot = [[0, 20], [0, -20], [-20, 0], [20, 0]]
+          .map(([dx, dy]) => ({ x: person.provider.x + dx!, y: person.provider.y + dy! }))
+          .find((q) => !circleOverlapsAny(q.x, q.y, PLAYER.radius, room.colliders))!;
+        core.player.x = spot.x;
+        core.player.y = spot.y;
+        core.step(1 / 60, press);
+        expect(core.takeInteraction()?.provider.id, person.provider.id).toBe(person.provider.id);
+      }
+      expect(missions.getOffer(room.people[2]!.provider.id)).toBeNull();
+    }
   });
 });

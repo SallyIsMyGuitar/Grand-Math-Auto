@@ -41,6 +41,12 @@ export interface Door {
   readonly mark: Rect;
 }
 
+export interface InteriorPerson {
+  readonly provider: Provider;
+  readonly look: number;
+  readonly facing: number;
+}
+
 export interface Interior {
   readonly id: string;
   readonly label: string;
@@ -58,9 +64,12 @@ export interface Interior {
   readonly exit: Vec2;
   /** Türöffnung der Südwand (Darstellung). */
   readonly exitMark: Rect;
+  /** Haupt-NPC mit Auftrag. */
   readonly npc: Provider;
-  /** Variante der Passantengrafik des NPCs (nur Darstellung). */
+  /** Variante der Passantengrafik des Haupt-NPCs (nur Darstellung). */
   readonly npcLook: number;
+  /** Alle Personen im Raum (Haupt-NPC zuerst, dann die weiteren, G-E5) mit Grafikvariante und Blickrichtung. */
+  readonly people: readonly InteriorPerson[];
   readonly doors: readonly Door[];
 }
 
@@ -98,7 +107,7 @@ export function doorFor(b: BuildingSpec, side: DoorSide, interiorId: string, off
 }
 
 /** Einrichtung je Raumvorlage, relativ zur linken oberen Ecke der Innenfläche. NPC-Standort ebenfalls relativ. */
-function templateLayout(t: RoomTemplate): { furniture: Furniture[]; npc: Vec2 } {
+function templateLayout(t: RoomTemplate): { furniture: Furniture[]; npc: Vec2; extras: [Vec2, Vec2] } {
   const { w } = ROOM_INNER;
   const f = (kind: FurnitureKind, x: number, y: number, rw: number, rh: number): Furniture => ({ kind, rect: { x, y, w: rw, h: rh } });
   switch (t) {
@@ -112,6 +121,7 @@ function templateLayout(t: RoomTemplate): { furniture: Furniture[]; npc: Vec2 } 
           f('kiste', 40, 132, 24, 24),
         ],
         npc: { x: w / 2, y: 90 },
+        extras: [{ x: 60, y: 100 }, { x: 252, y: 150 }],
       };
     case 'halle':
       return {
@@ -124,6 +134,7 @@ function templateLayout(t: RoomTemplate): { furniture: Furniture[]; npc: Vec2 } 
           f('kiste', w - 32, 152, 24, 24),
         ],
         npc: { x: w / 2, y: 64 },
+        extras: [{ x: 76, y: 64 }, { x: w - 76, y: 140 }],
       };
     case 'saal':
       return {
@@ -135,6 +146,7 @@ function templateLayout(t: RoomTemplate): { furniture: Furniture[]; npc: Vec2 } 
           f('bank', w - 104, 120, 80, 14),
         ],
         npc: { x: w / 2, y: 52 },
+        extras: [{ x: 64, y: 56 }, { x: 60, y: 168 }],
       };
     case 'werkstatt':
       return {
@@ -146,6 +158,7 @@ function templateLayout(t: RoomTemplate): { furniture: Furniture[]; npc: Vec2 } 
           f('kiste', w - 44, 144, 28, 28),
         ],
         npc: { x: w / 2, y: 60 },
+        extras: [{ x: 90, y: 120 }, { x: 236, y: 150 }],
       };
     case 'stall':
       return {
@@ -157,6 +170,7 @@ function templateLayout(t: RoomTemplate): { furniture: Furniture[]; npc: Vec2 } 
           f('werkbank', w / 2 - 48, 0, 96, 20),
         ],
         npc: { x: w / 2, y: 64 },
+        extras: [{ x: 110, y: 110 }, { x: 232, y: 84 }],
       };
   }
 }
@@ -189,6 +203,16 @@ export function buildRoom(spec: EnterableBuildingSpec, origin: Vec2, doors: Door
     y: floor.y + layout.npc.y,
     interiorId: spec.id,
   };
+  const people: InteriorPerson[] = [{ provider: npc, look: spec.npc.look, facing: Math.PI / 2 }];
+  (spec.extras ?? []).slice(0, layout.extras.length).forEach((e, i) => {
+    const pos = layout.extras[i]!;
+    people.push({
+      provider: { id: e.id, kind: 'npc', displayName: e.displayName, greeting: e.greeting, x: floor.x + pos.x, y: floor.y + pos.y, interiorId: spec.id },
+      look: e.look,
+      // Kollegin bzw. Kollege blickt in den Raum, Besuch zur Theke bzw. nach oben.
+      facing: i === 0 ? Math.PI / 2 : -Math.PI / 2,
+    });
+  });
   return {
     id: spec.id,
     label: spec.label,
@@ -202,6 +226,7 @@ export function buildRoom(spec: EnterableBuildingSpec, origin: Vec2, doors: Door
     exitMark: { x: doorX, y: floor.y + h, w: ROOM_DOOR_W, h: t },
     npc,
     npcLook: spec.npc.look,
+    people,
     doors,
   };
 }

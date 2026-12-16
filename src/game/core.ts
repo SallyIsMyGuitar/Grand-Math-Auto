@@ -180,9 +180,9 @@ export class GameCore {
     return this.currentInterior?.colliders ?? this.map.playerColliders;
   }
 
-  /** Aufgaben-NPCs aller Innenräume (GB-2). */
+  /** Alle NPCs aller Innenräume (GB-2, G-E5). */
   get interiorProviders(): Provider[] {
-    return this.interiors.map((i) => i.npc);
+    return this.interiors.flatMap((i) => i.people.map((p) => p.provider));
   }
 
   /** Alle Außentüren. */
@@ -515,7 +515,7 @@ export class GameCore {
     if (this.mode !== 'onFoot') return null;
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
-    for (const provider of inside ? [inside.npc] : this.providers) {
+    for (const provider of inside ? inside.people.map((p) => p.provider) : this.providers) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
       }

@@ -159,22 +159,24 @@ function drawRoom(scene: Phaser.Scene, room: Interior, seed: number): Phaser.Gam
 /** Alle Innenräume samt Aufgaben-NPCs; einmal angelegt, die Kamera zeigt jeweils nur einen. */
 export class InteriorView {
   private readonly objects: Phaser.GameObjects.GameObject[] = [];
-  private readonly npcs: { gfx: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics }[] = [];
+  private readonly npcs: { gfx: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics; facing: number }[] = [];
 
   constructor(scene: Phaser.Scene, interiors: readonly Interior[], doors: readonly Door[], passanten: boolean) {
     if (interiors.length === 0) return;
     this.objects.push(drawDoors(scene, doors));
     interiors.forEach((room, i) => {
       this.objects.push(...drawRoom(scene, room, i * 3));
-      const gfx = passanten ? createPixelPassant(scene, room.npcLook) : createPedestrianGraphic(scene);
-      gfx.setPosition(Math.round(room.npc.x), Math.round(room.npc.y)).setDepth(NPC_DEPTH);
-      this.npcs.push({ gfx });
+      for (const person of room.people) {
+        const gfx = passanten ? createPixelPassant(scene, person.look) : createPedestrianGraphic(scene);
+        gfx.setPosition(Math.round(person.provider.x), Math.round(person.provider.y)).setDepth(NPC_DEPTH);
+        this.npcs.push({ gfx, facing: person.facing });
+      }
     });
   }
 
-  /** Leerlaufbewegung der NPCs (Blick nach Süden). */
+  /** Leerlaufbewegung der NPCs (feste Blickrichtung je Person). */
   update(steps: number): void {
-    for (const n of this.npcs) if (n.gfx instanceof Phaser.GameObjects.Image) n.gfx.setFrame(passantBild(Math.PI / 2, false, 0, steps));
+    for (const n of this.npcs) if (n.gfx instanceof Phaser.GameObjects.Image) n.gfx.setFrame(passantBild(n.facing, false, 0, steps));
   }
 
   destroy(): void {
