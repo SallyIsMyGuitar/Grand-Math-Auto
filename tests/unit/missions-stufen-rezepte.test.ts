@@ -14,7 +14,7 @@ import {
   VERNETZUNG,
 } from '../../src/missions';
 
-const LEHRKRAEFTE = ['herr-ziffer', 'frau-mass', 'frau-kubik', 'herr-komma', 'herr-unbekannt'] as const;
+const LEHRKRAEFTE = ['frau-bruchmann', 'herr-ziffer', 'frau-mass', 'frau-kubik', 'herr-komma', 'herr-unbekannt'] as const;
 
 describe('Einstufung der Niveau-3-Varianten (M-E15)', () => {
   it('deckt je Familie genau die tatsächlich erzeugten Niveau-3-Varianten ab, ohne Überschneidung', () => {
@@ -27,7 +27,7 @@ describe('Einstufung der Niveau-3-Varianten (M-E15)', () => {
 });
 
 describe('Rezepte s2/s3 (MS-4)', () => {
-  it('zehn Rezepte, im Katalog, nicht angeboten, Stufe und Niveau passend', () => {
+  it('zwölf Rezepte, im Katalog, nicht angeboten, Stufe und Niveau passend', () => {
     expect(stufenMissionRecipes.map((r) => r.id).sort()).toEqual(LEHRKRAEFTE.flatMap((l) => [`${l}-s2`, `${l}-s3`]).sort());
     for (const r of stufenMissionRecipes) {
       expect(missionRecipes).toContain(r);
@@ -36,7 +36,10 @@ describe('Rezepte s2/s3 (MS-4)', () => {
       const s1 = getMissionRecipe(`${r.providerId}-s1`);
       expect(r.title).toBe(s1.title);
       expect(r.topicId).toBe(s1.topicId);
-      expect(new Set(r.pool.map((e) => e.generatorId))).toEqual(new Set(s1.pool.map((e) => e.generatorId)));
+      // Frau Bruchmann ab Stufe 2 zusätzlich mit M06-FRAC-03 (M-E14).
+      const erwartet = new Set(s1.pool.map((e) => e.generatorId));
+      if (r.providerId === 'frau-bruchmann') erwartet.add('M06-FRAC-03');
+      expect(new Set(r.pool.map((e) => e.generatorId))).toEqual(erwartet);
       expect(r.pool.every((e) => e.generatorLevel === r.stage)).toBe(true);
     }
   });

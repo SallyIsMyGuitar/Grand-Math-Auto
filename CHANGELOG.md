@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – MS-5 Frau Bruchmann Stufen 2 und 3 mit neuer Familie M06-FRAC-03 (M-E14, 16.12.2026, 0.9.0-prototype unverändert)
+- Neue Generatorfamilie M06-FRAC-03 Multiplikation und Division von Brüchen (`src/math/generators/frac03.ts`), positive gekürzte Operanden, Ergebnis vollständig gekürzt (≤ 200): Niveau 1 `bruch-mal-zahl`, `bruch-mal-bruch`; Niveau 2 `division-bruch`, `division-zahl`, `vorkuerzen`, `anteil-vom-anteil`; Niveau 3 `punkt-vor-strich`, `klammer-produkt`, `klammer-quotient` (alle vernetzend). Gemischte Zahlen bleiben offen (AF18). Nicht fachlich abgenommen.
+- Registry mit 26 Familien (FRAC-03 am Ende); Diedorf-Terminal-Fixture und Prüfsumme K07 bleiben bei den bisherigen Familien.
+- Rezepte `frau-bruchmann-s2/-s3` mit M06-FRAC-01, -02, -03 (`offered: false`).
+- CURRICULUM: GW6-06/GW6-07 nur Generatorspalte ergänzt, Status unverändert.
+- Tests: `tests/unit/math-generators-frac03.test.ts` (unabhängige BigInt-Referenz, Gleichheitsketten der Musterlösung, Grenzen, Varianten, Determinismus).
+
 ## Unveröffentlicht – MS-4 Rezepte der Stufen 2 und 3 für fünf Lehrkräfte (M-E11, M-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Neue Rezepte `herr-ziffer-s2/-s3`, `frau-mass-s2/-s3`, `frau-kubik-s2/-s3`, `herr-komma-s2/-s3`, `herr-unbekannt-s2/-s3` (`src/missions/stufenRecipes.ts`), alle `offered: false` bis zur Abnahme der Prüfvorlagen durch den Game Director.
 - Stufe 2: Pool der Familien auf Niveau 2. Stufe 3: vernetzende Varianten nach Abschnitt 6.3 als eigene Einträge (`vernetzend: true`), übrige Niveau-3-Varianten als Ergänzung; die Einstufung „vernetzend“ ist ein Vorschlag (M-E15).

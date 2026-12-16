@@ -108,10 +108,10 @@ describe('Missionsdefinitionen', () => {
     for (const id of TEACHER_IDS) expect(getGenerator(id).topicId).toBe(TEACHER.topicId);
   });
 
-  it('Terminal: alle 25 freigegebenen Familien, fünf verschiedene je Mission', () => {
+  it('Terminal: alle 25 Familien vor MS-5 (ohne die nicht abgenommene M06-FRAC-03), fünf verschiedene je Mission', () => {
     expect(TERMINAL.topicId).toBeNull();
     expect(TERMINAL_IDS).toHaveLength(25);
-    expect([...TERMINAL_IDS].sort()).toEqual(generators.map((g) => g.generatorId).sort());
+    expect([...TERMINAL_IDS].sort()).toEqual(generators.map((g) => g.generatorId).filter((id) => id !== 'M06-FRAC-03').sort());
     expect(TERMINAL.distinctGenerators).toBe(true);
   });
 
