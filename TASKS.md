@@ -716,3 +716,15 @@ Auftrag und Entscheidungen: `DECISIONS.md` (M-E1 bis M-E8); Spezifikation: `MISS
 | MA-4 | Angebot mit Größenwahl im Dialog, Rezept Frau Bruchmann, E2E | **erledigt**, gemergt (#45, 15.12.2026); Rezept und Texte fachlich freigegeben (M-F1, M-F2); iPad-Test offen |
 | MA-5 | Fachliche Prüfvorlage und iPad-Prüfliste | **erledigt**, gemergt (#46, 15.12.2026); Prüfvorlage abgenommen (M-F1); iPad-Test nach `PRUEFLISTE_MISSIONEN_IPAD.md` offen |
 
+### Aufträge der weiteren Lehrkräfte (16.12.2026, MB-0 bis MB-5)
+Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 5. Alle Rezepte `offered: false` bis zur Freigabe.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| MB-0 | Spezifikation; Prüfvorlage für beliebige Pools mit Abbildungen | **umgesetzt**, Draft-PR; Review offen |
+| MB-1 | Herr Ziffer, `herr-ziffer-s1` | offen |
+| MB-2 | Frau Maß, Q15 (Literzeichen), `frau-mass-s1` | offen |
+| MB-3 | Frau Kubik, `frau-kubik-s1` | offen |
+| MB-4 | Herr Komma, Q11, Q12, `herr-komma-s1` | offen |
+| MB-5 | Herr Unbekannt, Q07, Q08, `herr-unbekannt-s1` | offen |
+

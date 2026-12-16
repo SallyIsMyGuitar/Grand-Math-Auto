@@ -85,4 +85,37 @@ Jedes Paket: eigener Branch, Draft-PR, Review (Regel: unabhängig durch Codex, G
 - Darstellungsstufe für den Malpunkt (E-03d, Q08) als Generatorparameter, sobald Term-Familien in Rezepte kommen.
 - Sitzungsfortschritt mit Freischaltung per Stern; später Spielstandscode (N21, K-E), Abenteuerbuch, XP-Konto und Ränge.
 - Spezialmissionen (N38, K-C), Größen- und Stufenwahl für Spezialmissionen (zweiter Teil von K-D).
-- Querschnittliche Korrekturen Q15/AF12 und Q03/AF14; weitere Lehrkräfte voraussichtlich in der Reihenfolge Herr Ziffer, Frau Maß, Frau Kubik, Herr Komma, Herr Unbekannt, zuletzt Herr Winkel und Frau Zufall mit neuen Aufgabenformen.
+- Querschnittliche Korrekturen Q15/AF12 (dℓ, cℓ, Jahr) und Q03/AF14; Herr Winkel und Frau Zufall erst mit neuen Aufgabenformen. Die Aufträge der übrigen Lehrkräfte stehen seit 16.12.2026 in Abschnitt 5.
+
+## 5. Aufträge der weiteren Lehrkräfte, Stufe 1 (MB, 16.12.2026)
+**Auftrag:** Der Game Director hat am 16.12.2026 beauftragt, nach dem Muster von Frau Bruchmann die Aufträge für alle weiteren Lehrkräfte zu bauen (M-E10). **Status:** in Umsetzung, gestapelte Draft-PRs; kein Rezept ist angeboten oder fachlich freigegeben.
+
+### 5.1 Muster (übernommen aus MA-1 bis MA-5)
+- Je Lehrkraft genau ein Rezept `<lehrkraft>-s1`, Stufe 1, alle Familien mit Hauptbezug (`CURRICULUM.md` Abschnitt 3) auf **Generatorniveau 1**, alle Varianten (kein Variantenfilter, E-01a). Größen 3/5/10 wie bei Frau Bruchmann.
+- Vor dem Rezept werden die Qualitätsbefunde behoben, die im Niveau-1-Pool **tatsächlich auftreten** (gemessen an 300 Seeds je Familie, Volltext aller sichtbaren Bestandteile), so wie Q16 vor `frau-bruchmann-s1`. Befunde, die nur andere Niveaus betreffen, bleiben offen.
+- Rezepte bleiben `offered: false`, bis der Game Director Prüfvorlage und Dialogtext der Lehrkraft freigibt (M-E5, M-E7). Erst danach wird `offered: true` gesetzt; das ist eine eigene, kleine Änderung je Lehrkraft.
+- Dialogtexte (Titel, Beschreibung) sind **Entwürfe**. Die Größenbezeichnungen sind seit M-F2 freigegeben und werden übernommen.
+- Fachliche Prüfvorlage je Rezept wie in 2.4, jetzt mit 30 Aufgaben je Rezept, gleichmäßig auf die Pooleinträge verteilt (Rest an die ersten Einträge, mindestens eine Aufgabe je Variante), mit Abbildungen wie im Aufgabenoverlay und dem Dialogtext im Kopf.
+- Herr Winkel und Frau Zufall haben keine Generatorfamilie und bleiben ohne Angebot; ein Generatorbau ist nicht Teil dieses Auftrags.
+
+### 5.2 Rezepte und Befunde je Lehrkraft
+| Paket | Rezept | Pool (Generatorniveau 1) | Varianten auf Niveau 1 | Befunde im Pool, vorher zu beheben | Titel und Beschreibung (Entwurf) |
+|---|---|---|---|---|---|
+| MB-1 | `herr-ziffer-s1` | M05-INT-01, M05-INT-02, M05-INT-03 | standard; multiplikation, division; punkt-vor-strich | keine (Q01 betrifft nur Niveau 3) | „Ganze Zahlen“ – „Herr Ziffer hat Rechenaufgaben mit ganzen Zahlen für dich gezählt: addieren, subtrahieren, multiplizieren, dividieren und Punkt vor Strich.“ |
+| MB-2 | `frau-mass-s1` | M05-GRO-01, M05-GRO-02, M05-GRO-03, M05-GRO-04 | einheit-waehlen, masszahl-einheit; umrechnung-groessere/kleinere-einheit; vielfaches, summe, differenz, teilung; wirkliche-laenge, zeichnungslaenge | Q15 (Literzeichen „l“ in GRO-01, -02, -03) | „Größen und Maßstab“ – „Frau Maß hat alles genau vermessen: Wähle passende Einheiten, rechne Größen um, rechne mit ihnen und arbeite mit dem Maßstab.“ |
+| MB-3 | `frau-kubik-s1` | M05-GEO-01, M05-GEO-02, M05-GEO-03, M06-GEO-01 bis M06-GEO-06 | je zwei Grundvarianten (Umfang, Flächeninhalt, Dreieck, Parallelogramm, Trapez, Raute/Drachenviereck, zusammengesetzte Figuren, Oberfläche Würfel/Quader) | keine (Q03 bis Q06 betreffen nur Niveau 2 und 3); O14 (Sichtprüfung der gerenderten Abbildungen) erfolgt über die Prüfvorlage | „Flächen und Körper“ – „Frau Kubik will jeden Platz ausnutzen: Berechne Umfang, Flächeninhalt und Oberflächeninhalt von Figuren und Körpern.“ |
+| MB-4 | `herr-komma-s1` | M06-PROP-01, M06-PROP-02, M06-PROP-03, M05-GRO-05 | tabelle-pruefen, gegenbeispiel, regel-zuordnen; dreisatz-leistung, -hochrechnen, -einheit; prozentzahl-, prozentwert-, grundwert-einfach, groesse-erkennen; teilen, vervielfachen | Q11 (regel-zuordnen), Q12 (dreisatz-einheit: „Wert für eine einzelne Einheit“), Q15 (über MB-2) | „Zuordnungen, Dreisatz und Prozent“ – „Herr Komma vergleicht Preise und Mengen: Erkenne direkte Proportionalität, rechne mit dem Dreisatz und bestimme einfache Prozentangaben.“ |
+| MB-5 | `herr-unbekannt-s1` | M06-ALG-01, M06-ALG-02, M06-ALG-03 | termwert-natuerlich, termwert-ganzzahl, term-zuordnung; zusammenfassen, aequivalenz-einfach, drei Rechengesetz-Varianten; loesen-addition, loesen-multiplikation | Q07 (Grundmenge bei Termwerten), Q08 (Malpunkt auf Stufe 1) | „Terme und Gleichungen“ – „Herr Unbekannt hat Rätsel mit Variablen für dich: Berechne Termwerte, finde gleichwertige Terme und löse einfache Gleichungen.“ |
+
+**Q08 (E-03d):** Der Malpunkt hängt von der Missionsstufe ab, nicht vom Generatorniveau. Umsetzung in MB-5: Der Generatorvertrag erhält einen optionalen Darstellungsparameter, den die Missionsgenerierung aus der Rezeptstufe setzt; ohne ihn bleibt das bisherige Generatorverhalten unverändert.
+
+**Q15 (E-03f):** In MB-2 wird nur das Literzeichen korrigiert (ℓ, mℓ, hℓ in allen Familien). Die Ergänzung um dℓ, cℓ und das Jahr ist neuer Aufgabeninhalt und bleibt offen.
+
+### 5.3 Pakete
+| Paket | Inhalt | Akzeptanzkriterien | Abhängig von |
+|---|---|---|---|
+| MB-0 | diese Spezifikation; Prüfvorlage für beliebige Pools mit Abbildungen | Bruchmann-Prüfvorlage unverändert (15/15, gleiche Seeds); Verteilung 30 je Rezept; Abbildungen aller Figurarten | #47 |
+| MB-1 bis MB-5 | je Lehrkraft: Befundkorrektur im Pool, Rezept `offered: false`, Tests, Prüfvorlage als Datei | Befund-Akzeptanzkriterien aus `REQUIREMENTS.md`, beschränkt auf den Pool; Erzeugung aller Größen über viele Seeds ohne Fehler und ohne Dublette; Rezept nicht angeboten; übrige Tests grün | jeweils das vorige Paket (gestapelt) |
+| MB-F (später) | je Lehrkraft `offered: true` nach Freigabe von Prüfvorlage und Dialogtext | E2E-Annahme im Dialog wie MA-4 | Freigabe des Game Directors |
+
+Review: laut 3. unabhängig durch Codex (GPT-6.2 Sol, Mittel bis Hoch). Die Ausnahme M-E9 gilt nur für MA-0 und MA-1 und wird ohne Anweisung des Game Directors nicht erweitert.

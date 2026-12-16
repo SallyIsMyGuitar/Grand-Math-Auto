@@ -1468,3 +1468,10 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | M-F2 | Freigegeben sind außerdem die Dialogtexte des Auftrags: Beschreibung „Frau Bruchmann hat frisch geschnittene Bruchaufgaben für dich: kürzen, erweitern, addieren und subtrahieren.“ und die Größenbezeichnungen „Kurzauftrag · 3 Aufgaben“, „Standardauftrag · 5 Aufgaben“, „Großauftrag · 10 Aufgaben“. | Dialog Frau Bruchmann |
 | M-F3 | Weiterhin offen: physischer iPad-Test nach `PRUEFLISTE_MISSIONEN_IPAD.md` (gemeinsam mit der Grafik-Abnahme); die XP- und Sternwerte in `src/missions/balancing.ts` bleiben vorläufig. | – |
 
+
+## Aufträge der weiteren Lehrkräfte Zahlenheim (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| M-E10 | Auftrag des Game Directors vom 16.12.2026: „Baue die Aufträge für alle weiteren Lehrer“ nach dem Muster von Frau Bruchmann (Rezept je Lehrkraft, Stufe 1, Größen 3/5/10, XP und Stern vorläufig). Herr Winkel und Frau Zufall bleiben ohne Angebot, weil sie keine Generatorfamilie haben; kein Generatorbau. | MB-0 bis MB-5 (`MISSIONEN_ZAHLENHEIM.md` Abschnitt 5) |
+
+**Vorschläge zur Freigabe durch den Game Director (nicht entschieden):** Zusammensetzung der fünf Rezepte (alle Familien mit Hauptbezug auf Generatorniveau 1), Titel und Beschreibungen der Aufträge, die Befundkorrekturen Q07, Q08 (Stufe 1), Q11, Q12 (dreisatz-einheit) und Q15 (nur Literzeichen) sowie die jeweiligen Prüfvorlagen. Bis zur Freigabe bleiben alle fünf Rezepte `offered: false`; kein Rezept und keine Generatorfamilie ist fachlich freigegeben.
