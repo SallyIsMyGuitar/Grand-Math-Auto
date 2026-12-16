@@ -1527,3 +1527,10 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | G-E4 | Aufträge der NPCs: **vorläufige XP, kein Stern**; Sterne und Meisterabzeichen bleiben an die Lehrkräfte gebunden (Entscheidungskarte, Empfehlung). | `awardsStar: false` |
 
 **Technische Festlegungen in GB-1 bis GB-3 (keine Konzeptänderung, zur Prüfung im Review):** Innenräume außerhalb der Kartenfläche mit eigener Kollision; fünf Raumvorlagen; Türen mittig an der zur Straße bzw. zum Platz gewandten Seite (Schule um 24 px versetzt), Rathaus mit zwei Türen in einen Raum; Reichweite 28 px; Rückkehr vor die benutzte Tür; Verkehr und Fußgänger laufen weiter, die Spielfigur ist im Innenraum für sie nicht vorhanden; NPC-Aufträge bis zur Abnahme `offered: false` (wie M-E5).
+
+## Türen, Weltdichte und Fahrzeuge (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| T-E1 | Auftrag des Game Directors vom 16.12.2026: Türen sollen „beim Draufgehen aufgehen, nicht nochmal extra klicken“, wie in alten Zelda- oder Pokémon-Spielen. Damit ist **N50 für Zahlenheim geändert**: Betreten und Verlassen geschehen durch Hineinlaufen in die Tür (Außentür bzw. Türöffnung des Innenraums), nicht mehr über die Aktionstaste; Innenräume bleiben separate Spielräume. G-E0 gilt sonst weiter. | Paket T-1 (`GEBAEUDE_INNENRAEUME.md`, Abschnitt T-1) |
+
+**Technische Festlegungen in T-1 (keine Konzeptänderung, zur Prüfung im Review):** Auslösung, wenn die Steuerrichtung durch die Tür zeigt (Skalarprodukt ≥ 0,6) und die Spielfigur höchstens 10 px vor dem Berührpunkt der Tür steht bzw. in die Türöffnung des Raums läuft; nach jedem Durchgang ist die Automatik gesperrt, bis die Steuerung losgelassen oder deutlich anders gelenkt wird (kein Hin-und-her bei gehaltener Richtung); Tür und Ausgang sind keine Ziele der Aktionstaste mehr („Betreten“/„Verlassen“ entfallen); seitlich benachbarte Türen (Bäckerei/Eisdiele) können beim Entlanglaufen an der Fassade ausgelöst werden.

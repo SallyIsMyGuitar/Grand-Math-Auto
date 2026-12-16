@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – T-1 Türen öffnen beim Draufgehen (T-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- Gebäude in Zahlenheim werden durch Hineinlaufen in die Außentür betreten und durch Hineinlaufen in die Türöffnung des Raums verlassen, ohne Aktionstaste (`GameCore.autoDoor`). „Betreten“ und „Verlassen“ entfallen als Aktionen.
+- Sperre nach jedem Durchgang, bis die Steuerung losgelassen oder deutlich anders gelenkt wird. Testschnittstelle `__gma.gebaeude()` liefert je Tür die Laufrichtung hinein.
+- Tests: `tests/unit/interiors.test.ts` (17, angepasst und erweitert), `zahlenheim-gebaeude.spec.ts` läuft per Pfeiltaste hinein und hinaus.
+
 ## Unveröffentlicht – Entscheidungen L-E3 bis L-E9 (L-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: Entscheidungen des Game Directors zu Verkehr, Fußgängern, Ampeln und Geräuschen in `DECISIONS.md` und `LEBENDIGE_WELT.md` festgehalten. Kein Code geändert.
 

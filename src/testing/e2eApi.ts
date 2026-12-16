@@ -178,11 +178,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       core.player.x = x;
       core.player.y = y;
     },
-    /** GB-1: Türen der betretbaren Gebäude (Interaktionspunkt vor der Tür) und Innenräume mit NPC und Ausgang. */
-    gebaeude: (): { doors: { id: string; interiorId: string; x: number; y: number }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] } => {
+    /** GB-1: Türen der betretbaren Gebäude (Punkt vor der Tür, Laufrichtung hinein, T-1) und Innenräume mit NPC und Ausgang. */
+    gebaeude: (): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] } => {
       const { core } = cur();
       return {
-        doors: core.doors.map((d) => ({ id: d.id, interiorId: d.interiorId, x: d.outside.x, y: d.outside.y })),
+        doors: core.doors.map((d) => ({ id: d.id, interiorId: d.interiorId, x: d.outside.x, y: d.outside.y, inward: ({ S: 'N', N: 'S', O: 'W', W: 'O' } as const)[d.side] })),
         interiors: core.interiors.map((i) => ({ id: i.id, label: i.label, npc: { id: i.npc.id, x: i.npc.x, y: i.npc.y }, exit: { ...i.exit } })),
       };
     },

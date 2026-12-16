@@ -73,7 +73,7 @@ Für Zahlenheim präzisiert: automatischer Verkehr mit Ampeln, vereinfachter Vor
 
 ### 4.4 Gebäude und Innenräume
 - Nur ausgewählte Gebäude sind betretbar; die übrigen dienen als Kulisse [N17].
-- Betreten bewusst über eine Aktionstaste; Innenräume sind separate Spielräume [N50].
+- Betreten bewusst über eine Aktionstaste; Innenräume sind separate Spielräume [N50]. Zahlenheim: Türen öffnen beim Draufgehen, ohne Aktionstaste [T-E1].
 - Beim Verlassen kehrt die Spielfigur zum ursprünglichen Eingang zurück [N51].
 - Innenräume können Lehrkräfte, Missionen und Geheimnisse beherbergen [N17].
 - **Zahlenheim (G-E0, 16.12.2026):** 17 beschriftete Gebäude sind betretbar, mit je einem Aufgaben-NPC (`GEBAEUDE_INNENRAEUME.md`); Lehrkräfte bleiben im Freien. *Historischer Stand vor G-E0:* In der ersten vollständigen Erprobungsversion gibt es keine betretbaren Innenräume und keine separaten Innenraumkarten [Z34, K-S]; Lehrkräfte stehen im Freien [Z09]. Orte und Missionen, die einen Innenraum nahelegen, werden als Außeninteraktionen umgesetzt (Abschnitt 14.3, 14.4) [K-S]. Die erste vollständige Erprobungsversion enthält alle fünf besonderen Orte und alle acht Spezialmissionen; erforderliche Innenrauminteraktionen werden durch mathematische Zugangsrätsel und Außeninteraktionen ersetzt [K-S, R05; konzeptionell festgelegt, nicht implementiert]. N17, N50 und N51 sind dafür zurückgestellt, nicht aufgehoben; betretbare Innenräume bleiben eine mögliche spätere Erweiterung und sind keine Voraussetzung für das Meisterabzeichen [K-S].

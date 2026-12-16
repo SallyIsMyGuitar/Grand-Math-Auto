@@ -1,11 +1,10 @@
-// GB-1/GB-2: betretbare Gebäude in Zahlenheim (Standardwelt). Betreten an der Außentür, Kamera im Innenraum,
-// Aufgaben-NPC ansprechen (Charakterdialog ohne Angebot, solange die Aufträge nicht freigeschaltet sind), Verlassen an
-// derselben Tür. Chromium und WebKit.
+// GB-1/GB-2, T-1: betretbare Gebäude in Zahlenheim (Standardwelt). Hineinlaufen durch die Außentür (ohne Aktionstaste),
+// Kamera im Innenraum, Aufgaben-NPC ansprechen, Hinauslaufen durch die Innentür zurück vor dieselbe Tür. Chromium und WebKit.
 import { expect, frames, gebaeude, openGame, snap, teleport, test } from '../helpers';
 
 test.describe.configure({ timeout: 120_000 });
 
-test('Bäckerei: betreten, Frau Krume ansprechen, verlassen', async ({ page }) => {
+test('Bäckerei: hineinlaufen, Frau Krume ansprechen, hinauslaufen', async ({ page }) => {
   const errors = await openGame(page, '', null);
   const { doors, interiors } = await gebaeude(page);
   expect(doors).toHaveLength(18);
@@ -13,10 +12,15 @@ test('Bäckerei: betreten, Frau Krume ansprechen, verlassen', async ({ page }) =
   const door = doors.find((d) => d.interiorId === 'innen-baeckerei')!;
   const room = interiors.find((i) => i.id === 'innen-baeckerei')!;
 
+  const key = { N: 'ArrowUp', S: 'ArrowDown', O: 'ArrowRight', W: 'ArrowLeft' }[door.inward];
   await teleport(page, door.x, door.y);
-  await expect(page.getByTestId('action1')).toContainText('Betreten', { timeout: 15_000 });
-  await page.keyboard.press('KeyL');
-  await expect.poll(async () => (await snap(page)).interiorId).toBe('innen-baeckerei');
+  await frames(page, 2);
+  // T-1: keine Aktionstaste an der Tür, Stehen öffnet nichts
+  await expect(page.getByTestId('action1')).not.toContainText('Betreten');
+  expect((await snap(page)).interiorId).toBeNull();
+  await page.keyboard.down(key);
+  await expect.poll(async () => (await snap(page)).interiorId, { timeout: 15_000 }).toBe('innen-baeckerei');
+  await page.keyboard.up(key);
   await frames(page, 3);
   const inside = await snap(page);
   // Kamera folgt in den Raum außerhalb der Kartenfläche
@@ -34,12 +38,13 @@ test('Bäckerei: betreten, Frau Krume ansprechen, verlassen', async ({ page }) =
   await expect(page.getByTestId('dialog')).toBeHidden();
 
   await teleport(page, room.exit.x, room.exit.y - 4);
-  await expect(page.getByTestId('action1')).toContainText('Verlassen', { timeout: 15_000 });
-  await page.keyboard.press('KeyL');
-  await expect.poll(async () => (await snap(page)).interiorId).toBeNull();
+  await frames(page, 2);
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(async () => (await snap(page)).interiorId, { timeout: 15_000 }).toBeNull();
+  await page.keyboard.up('ArrowDown');
   const out = await snap(page);
-  expect(out.player.x).toBeCloseTo(door.x, 5);
-  expect(out.player.y).toBeCloseTo(door.y, 5);
+  // Zurück vor derselben Tür (die gehaltene Pfeiltaste kann die Figur danach noch ein paar Pixel bewegen)
+  expect(Math.hypot(out.player.x - door.x, out.player.y - door.y)).toBeLessThan(32);
   await frames(page, 3);
   expect((await snap(page)).camera.x).toBeLessThan(out.map.width);
   expect(errors).toEqual([]);
