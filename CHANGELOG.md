@@ -15,8 +15,9 @@
 - Prüfvorlage (`src/testing/reviewSheet.ts`): 30 Aufgaben je Rezept gleichmäßig auf beliebig viele Pooleinträge verteilt (`reviewCounts`; Frau Bruchmann unverändert 15/15), Abbildungen wie im Aufgabenoverlay (`figureHtml`: SVG-Renderer, Tabelle, Teilflächen-Raster), Dialogtext im Kopf. `gridSvg` aus `src/ui/taskOverlay/figure.ts` exportiert.
 - Tests: `tests/unit/review-sheet.test.ts` erweitert. Kein Spielverhalten geändert.
 
-## Unveröffentlicht – Fachliche Abnahme Frau Bruchmann Stufe 1 (M-F1 bis M-F3, 16.12.2026, 0.9.0-prototype unverändert)
+## Unveröffentlicht – Fachliche Abnahme Frau Bruchmann Stufe 1 (M-F1 bis M-F4, 16.12.2026, 0.9.0-prototype unverändert)
 - Der Game Director hat die Prüfvorlage des Rezepts `frau-bruchmann-s1` (30 Aufgaben) und die Dialogtexte abgenommen; das Rezept gilt als fachlich freigegeben. Q16 in `REQUIREMENTS.md` als für dieses Rezept fachlich abgenommen vermerkt.
+- `CURRICULUM.md`: GW6-04 und GW6-05 „Fachlich freigegeben“ (M-F4); Zählung angepasst (2 freigegeben).
 - Offen bleiben der physische iPad-Test (`PRUEFLISTE_MISSIONEN_IPAD.md`) und die vorläufigen XP- und Sternwerte. Nur Dokumentation und Code-Kommentare geändert.
 
 ## Unveröffentlicht – MA-5 Prüfvorlage und iPad-Prüfliste (M-E7, 15.12.2026, 0.9.0-prototype unverändert)
