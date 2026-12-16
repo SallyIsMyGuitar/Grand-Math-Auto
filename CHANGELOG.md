@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – MB-2 Q15 Literzeichen und Auftrag Frau Maß, Stufe 1 (M-E10, E-03f, 16.12.2026, 0.9.0-prototype unverändert)
+- Q15, Teil Literzeichen: Einheitentabelle mit mℓ, ℓ, hℓ; neue Hilfsfunktion `unitTex` (KaTeX `\ell`, Vorsätze aufrecht); alle Literangaben der Familien M05-GRO-01/02/03/05, M06-ALG-03, M06-PROP-01/02/03 umgestellt. 1007 von 15 000 Vergleichsaufgaben ändern sich, ausschließlich im Literzeichen; deren Fingerprints ändern sich ebenfalls. dℓ, cℓ und Jahr bleiben offen.
+- Neues Rezept `frau-mass-s1` „Größen und Maßstab“ (M05-GRO-01 bis M05-GRO-04 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe.
+- Prüfvorlage nutzt die KaTeX-Strenge des Aufgabenoverlays (Euro-Zeichen zulässig; `strictMode` exportiert).
+- Tests: neue `tests/unit/q15-literzeichen.test.ts`; unabhängige Referenzen (`mathReference.ts`, `propReference.ts`) und Einheitentests auf ℓ umgestellt; eingefrorene Fingerprints (zwei Basis-Seeds, K07-Prüfsumme) mit Begründung neu gesetzt; Abnahmeberichte `docs/abnahme/P2.2.5-*` neu erzeugt.
+
 ## Unveröffentlicht – MB-1 Auftrag Herr Ziffer, Stufe 1 (M-E10, 16.12.2026, 0.9.0-prototype unverändert)
 - Neues Rezept `herr-ziffer-s1` „Ganze Zahlen“ (M05-INT-01, M05-INT-02, M05-INT-03 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe. Im Pool tritt kein offener Qualitätsbefund auf (Q01 nur Niveau 3).
 - Tests: neue `tests/unit/missions-mb.test.ts` (Pool, nicht angeboten, alle Größen über 200 Missionsseeds ohne Fehler und Dublette, Varianten auf Niveau 1, Prüfvorlage mit 30 Aufgaben).

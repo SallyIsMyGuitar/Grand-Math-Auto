@@ -313,7 +313,7 @@ export function baueAbnahmebeispiele(version: string): string {
     },
     {
       titel: 'Spezial: Füllstand mit Einheitenumrechnung (Hektoliter)',
-      aufgabe: findeAufgabe('M06-PROP-03', 3, 'fuellstand', (task) => task.prompt.includes('hl')),
+      aufgabe: findeAufgabe('M06-PROP-03', 3, 'fuellstand', (task) => task.prompt.includes('hℓ')),
     },
     {
       titel: 'Spezial: Sportstatistik mit gesuchter Anzahl der Würfe',

@@ -125,7 +125,7 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
     ],
   },
   hohlmass: {
-    einheit: 'l',
+    einheit: 'ℓ',
     ding: 'Eimer',
     mehrzahl: 'Eimer',
     gleich: 'Alle Eimer sind gleich groß und gleich voll gefüllt.',

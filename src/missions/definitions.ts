@@ -53,6 +53,19 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: false,
   },
+  {
+    id: 'frau-mass-s1',
+    type: 'math_challenge',
+    providerId: 'frau-mass',
+    topicId: 'RS-M5-LB4',
+    title: 'Größen und Maßstab',
+    description:
+      'Frau Maß hat alles genau vermessen: Wähle passende Einheiten, rechne Größen um, rechne mit ihnen und arbeite mit dem Maßstab.',
+    stage: 1,
+    pool: recipeEntries(['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04'], 1),
+    distinctGenerators: false,
+    offered: false,
+  },
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {

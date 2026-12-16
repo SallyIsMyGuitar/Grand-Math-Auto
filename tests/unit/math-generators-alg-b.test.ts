@@ -41,7 +41,7 @@ const FINGERPRINT_BASIS_B: readonly (readonly [string, 1 | 2 | 3, string, string
   ['M06-ALG-02', 3, 'f', '2997E11A2B65009B'],
   ['M06-ALG-03', 1, 'a', 'C71ACE3FE9D39449'],
   ['M06-ALG-03', 2, 'b', 'F197857EA6A8B627'],
-  ['M06-ALG-03', 3, 'c', '01C7D450FA6267F9'],
+  ['M06-ALG-03', 3, 'c', 'EC127E9D967E292A'], // MB-2 (Q15): Literzeichen ℓ; vorher 01C7D450FA6267F9
 ];
 
 const rat = (v: unknown): { n: number; d: number } => v as { n: number; d: number };
@@ -793,7 +793,7 @@ function pruefeSachtext(
     'sachaufgabe-kiste':
       /^Eine leere Kiste wiegt (\d+) kg\. Gefüllt mit (\d+) gleich schweren Teilen wiegt die Kiste insgesamt (\d+) kg\./,
     'sachaufgabe-fass':
-      /^Ein Fass enthält (\d+) l Wasser\. Daraus werden (\d+) Eimer vollständig gefüllt; alle Eimer sind gleich groß\. Danach bleiben (\d+) l im Fass übrig\./,
+      /^Ein Fass enthält (\d+) ℓ Wasser\. Daraus werden (\d+) Eimer vollständig gefüllt; alle Eimer sind gleich groß\. Danach bleiben (\d+) ℓ im Fass übrig\./,
   };
   const m = muster[variante]?.exec(text);
   if (m === undefined || m === null) {
@@ -876,7 +876,7 @@ describe('K04: Sachtexte (Eintrittskarte, gleich schwere Teile, vollständig gef
     expect(pruefeSachtext(ticket.variant, ticket.prompt, { n: p.b, b: p.n, c: p.c }).length).toBeGreaterThan(0);
     // Alte Formulierungen werden abgelehnt.
     expect(
-      pruefeSachtext('sachaufgabe-fass', 'Ein Fass enthält 40 l Wasser. Beim Abfüllen in 5 gleich große Eimer bleiben am Ende 5 l im Fass übrig.', { n: 5, b: 5, c: 40 }).length,
+      pruefeSachtext('sachaufgabe-fass', 'Ein Fass enthält 40 ℓ Wasser. Beim Abfüllen in 5 gleich große Eimer bleiben am Ende 5 ℓ im Fass übrig.', { n: 5, b: 5, c: 40 }).length,
     ).toBeGreaterThan(0);
   });
 });

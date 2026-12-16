@@ -674,15 +674,15 @@ const SACH_KONTEXTE: readonly SachKontext[] = [
   {
     name: 'fass',
     text: (n, b, c) =>
-      `Ein Fass enthält ${c} l Wasser. Daraus werden ${n} Eimer vollständig gefüllt; alle Eimer sind gleich groß. Danach bleiben ${b} l im Fass übrig.`,
+      `Ein Fass enthält ${c} ℓ Wasser. Daraus werden ${n} Eimer vollständig gefüllt; alle Eimer sind gleich groß. Danach bleiben ${b} ℓ im Fass übrig.`,
     frage: 'Wie viel Liter fasst ein Eimer?',
-    einheit: 'l',
-    gesucht: 'Inhalt eines Eimers in l',
+    einheit: 'ℓ',
+    gesucht: 'Inhalt eines Eimers in ℓ',
     zusatz: 'die im Fass verbleibende Wassermenge',
     gesamt: 'Wassermenge im Fass zu Beginn',
     anzahlWort: 'Eimer',
     abzug: 'die im Fass verbleibende Wassermenge',
-    antwort: (x) => `Antwort: Ein Eimer fasst ${x} l; der Wert ist positiv und passt zum Sachverhalt.`,
+    antwort: (x) => `Antwort: Ein Eimer fasst ${x} ℓ; der Wert ist positiv und passt zum Sachverhalt.`,
   },
 ];
 
@@ -716,7 +716,7 @@ function sachaufgabe(rand: RandomSource): Alg3Draft {
     answerType: 'number',
     requiredForm: 'integer',
     hint1: {
-      text: `Stelle eine Gleichung der Form „Anzahl · ${kontext.gesucht.replace(/ in (Euro|kg|l)$/, '')} + ${kontext.zusatz.replace(/^(die|das) /, '')} = ${kontext.gesamt}“ auf und rechne dann rückwärts (letzte Operation zuerst umkehren).`,
+      text: `Stelle eine Gleichung der Form „Anzahl · ${kontext.gesucht.replace(/ in (Euro|kg|ℓ)$/, '')} + ${kontext.zusatz.replace(/^(die|das) /, '')} = ${kontext.gesamt}“ auf und rechne dann rückwärts (letzte Operation zuerst umkehren).`,
       formula: null,
     },
     hint2: {

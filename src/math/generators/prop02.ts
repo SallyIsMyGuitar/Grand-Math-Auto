@@ -108,8 +108,8 @@ const WAREN: readonly Ware[] = [
   },
   {
     xKopf: 'Anzahl Flaschen',
-    yKopf: 'Inhalt in l',
-    yEinheit: 'l',
+    yKopf: 'Inhalt in ℓ',
+    yEinheit: 'ℓ',
     singular: 'Flasche',
     plural: 'Flaschen',
     verb: 'fassen',

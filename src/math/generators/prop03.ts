@@ -32,7 +32,7 @@ import type {
 } from '../types';
 import { div, fromInteger, isInteger, makeRational, mul, sub } from '../rational';
 import { createRandom, type RandomSource } from '../random';
-import { getUnit, maszzahlKatex, maszzahlText, quantityKatex, quantityText } from '../units';
+import { getUnit, maszzahlKatex, maszzahlText, quantityKatex, quantityText, unitTex } from '../units';
 import { PROZENT_GESAMT, prozentZahlKatex, prozentZahlText } from '../prozent';
 import { ENTSPRICHT, PROP_TOPIC_ID, euroKatex, euroText, zahlKatex } from './propHelpers';
 import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers';
@@ -64,7 +64,7 @@ function anteil(p: number): Rational {
   return makeRational(p, PROZENT_GESAMT);
 }
 
-/** Ist die Einheit in der amtlichen Einheitentabelle enthalten (€, l, hl, kg, min, …)? */
+/** Ist die Einheit in der amtlichen Einheitentabelle enthalten (€, ℓ, hℓ, kg, min, …)? */
 function istTabelleEinheit(einheit: string): boolean {
   try {
     getUnit(einheit);
@@ -84,7 +84,7 @@ function menge(wert: Rational, einheit: string): { readonly text: string; readon
   }
   return {
     text: `${maszzahlText(wert)} ${einheit}`,
-    katex: `${maszzahlKatex(wert)}\\ \\text{${einheit}}`,
+    katex: `${maszzahlKatex(wert)}\\ ${unitTex(einheit)}`,
   };
 }
 
@@ -464,7 +464,7 @@ const PROZENTWERT_KONTEXTE: readonly ProzentwertKontext[] = [
     suffix: '',
     handlung: 'sind eingefüllt',
     frage: 'Wie viel Liter sind eingefüllt?',
-    einheit: 'l',
+    einheit: 'ℓ',
     werte: LITERVERTE,
   },
 ];
@@ -499,7 +499,7 @@ const PROZENTWERT_KONTEXTE_ALLGEMEIN: readonly ProzentwertKontext[] = [
     suffix: '',
     handlung: 'sind verdunstet',
     frage: 'Wie viel Liter sind verdunstet?',
-    einheit: 'l',
+    einheit: 'ℓ',
     werte: [],
   },
 ];
@@ -528,7 +528,7 @@ const GRUNDWERT_KONTEXTE: readonly GrundwertKontext[] = [
     werte: GELDWERTE,
   },
   {
-    einheit: 'l',
+    einheit: 'ℓ',
     bezug: 'eines Tanks sind eingefüllt',
     ganzes: 'des Tanks',
     frage: 'Wie viel Liter fasst der Tank?',
@@ -567,7 +567,7 @@ const PROZENTSATZ_KONTEXTE: readonly ProzentsatzKontext[] = [
     frage: 'Wie viel Prozent des Preises sind das?',
   },
   {
-    einheit: 'l',
+    einheit: 'ℓ',
     kopf: 'Ein Tank fasst',
     satzVor: 'Es sind ',
     satzNach: ' eingefüllt.',
@@ -709,7 +709,7 @@ function prozentzahlEinfach(rand: RandomSource): Prop3Draft {
   const kontext = rand.pick(PROZENTSATZ_KONTEXTE);
   const p = rand.pick([10, 20, 25, 50, 75]);
   const gw = rand.pick(
-    kontext.einheit === '€' ? GELDWERTE : kontext.einheit === 'l' ? LITERVERTE : ZAEHLWERTE,
+    kontext.einheit === '€' ? GELDWERTE : kontext.einheit === 'ℓ' ? LITERVERTE : ZAEHLWERTE,
   );
   const pw = mul(gw, anteil(p));
   const h = hinweiseProzentsatz(gw, pw, kontext.einheit);
@@ -802,7 +802,7 @@ function prozentsatzBerechnen(rand: RandomSource): Prop3Draft {
 }
 
 function prozentstreifenAblesen(rand: RandomSource): Prop3Draft {
-  const einheit = rand.pick(['€', 'Kinder', 'l']);
+  const einheit = rand.pick(['€', 'Kinder', 'ℓ']);
   const p = rand.pick(P_ALLGEMEIN);
   const gw = grundwertFuer(rand, p, einheit);
   const pw = mul(gw, anteil(p));
@@ -1128,19 +1128,19 @@ function fuellstand(rand: RandomSource): Prop3Draft {
   const gross = inHektoliter ? makeRational(liter, 100) : fromInteger(liter);
   const gw = fromInteger(liter);
   const pw = mul(gw, anteil(p));
-  const g = menge(gross, inHektoliter ? 'hl' : 'l');
-  const w = menge(pw, 'l');
+  const g = menge(gross, inHektoliter ? 'hℓ' : 'ℓ');
+  const w = menge(pw, 'ℓ');
   const modus = rand.int(0, 2);
   const umrechnung = inHektoliter
-    ? 'Rechne zuerst die Füllmenge in Liter um (1 hl = 100 l). '
+    ? 'Rechne zuerst die Füllmenge in Liter um (1 hℓ = 100 ℓ). '
     : '';
   if (modus === 0) {
     return {
       variant: 'fuellstand',
-      params: { art: 'fuellstand', modus: 'prozentwert', p, gw, pw, einheit: 'l' },
+      params: { art: 'fuellstand', modus: 'prozentwert', p, gw, pw, einheit: 'ℓ' },
       prompt: `Ein Tank fasst ${g.text}. Er ist zu ${p} % gefüllt. Wie viel Liter sind im Tank?${inHektoliter ? ' Gib das Ergebnis in Litern an.' : ''}`,
       promptFormula: null,
-      figure: streifenProzentwert({ gw, p, einheit: 'l' }),
+      figure: streifenProzentwert({ gw, p, einheit: 'ℓ' }),
       answerType: 'number',
       expected: pw,
       requiredForm: 'integer',
@@ -1155,9 +1155,9 @@ function fuellstand(rand: RandomSource): Prop3Draft {
       },
       solution: [
         ...(inHektoliter
-          ? [{ text: 'In Liter umrechnen:', formula: `${g.katex} = ${maszzahlKatex(gw)}\\ \\text{l}` }]
+          ? [{ text: 'In Liter umrechnen:', formula: `${g.katex} = ${maszzahlKatex(gw)}\\ \\ell` }]
           : []),
-        ...loesungProzentwert({ gw, p, pw, einheit: 'l' }),
+        ...loesungProzentwert({ gw, p, pw, einheit: 'ℓ' }),
       ],
     };
   }
@@ -1182,15 +1182,15 @@ function fuellstand(rand: RandomSource): Prop3Draft {
       },
       solution: [
         ...(inHektoliter
-          ? [{ text: 'In Liter umrechnen:', formula: `${g.katex} = ${maszzahlKatex(gw)}\\ \\text{l}` }]
+          ? [{ text: 'In Liter umrechnen:', formula: `${g.katex} = ${maszzahlKatex(gw)}\\ \\ell` }]
           : []),
-        ...loesungProzentsatz({ gw, p, pw, einheit: 'l' }),
+        ...loesungProzentsatz({ gw, p, pw, einheit: 'ℓ' }),
       ],
     };
   }
   return {
     variant: 'fuellstand',
-    params: { art: 'fuellstand', modus: 'grundwert', p, gw, pw, einheit: 'l' },
+    params: { art: 'fuellstand', modus: 'grundwert', p, gw, pw, einheit: 'ℓ' },
     prompt: `Ein Tank ist zu ${p} % gefüllt. Das sind ${w.text}. Wie viel Liter fasst der Tank?`,
     promptFormula: null,
     figure: null,
@@ -1206,7 +1206,7 @@ function fuellstand(rand: RandomSource): Prop3Draft {
       text: `Teile ${w.text} durch ${p}, um den Wert für 1 % zu erhalten, und vervielfache das Ergebnis mit 100.`,
       formula: null,
     },
-    solution: loesungGrundwert({ gw, p, pw, einheit: 'l' }),
+    solution: loesungGrundwert({ gw, p, pw, einheit: 'ℓ' }),
   };
 }
 

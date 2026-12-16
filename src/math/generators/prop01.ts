@@ -127,8 +127,8 @@ const WAREN: readonly Ware[] = [
   },
   {
     xKopf: 'Anzahl Flaschen',
-    yKopf: 'Inhalt in l',
-    yEinheit: 'l',
+    yKopf: 'Inhalt in ℓ',
+    yEinheit: 'ℓ',
     singular: 'Flasche',
     plural: 'Flaschen',
     faktoren: [makeRational(1, 4), makeRational(1, 2), makeRational(3, 4), fromInteger(1), makeRational(3, 2), fromInteger(2)],
@@ -180,7 +180,7 @@ const REGELN: readonly Regel[] = [
   {
     art: 'nicht-proportional',
     katex: '120 - 4 \\cdot x',
-    kontext: 'Anzahl x entnommener Eimer und Restmenge y in l in einem 120-l-Behälter bei 4 l je Eimer',
+    kontext: 'Anzahl x entnommener Eimer und Restmenge y in ℓ in einem 120-ℓ-Behälter bei 4 ℓ je Eimer',
     begruendung: 'Für x = 0 ergibt sich y = 120, und bei wachsendem x nimmt y ab.',
   },
 ];
@@ -490,7 +490,7 @@ const GRAPH_KONTEXTE: readonly {
   readonly diskret: boolean;
 }[] = [
   { yEinheit: '€', faktoren: [1.5, 2, 2.5, 3, 4], xBezeichnung: 'Menge', xEinheit: 'kg', yBezeichnung: 'Preis', diskret: false },
-  { yEinheit: 'l', faktoren: [0.5, 1, 1.5, 2], xBezeichnung: 'Anzahl Flaschen', xEinheit: null, yBezeichnung: 'Inhalt', diskret: true },
+  { yEinheit: 'ℓ', faktoren: [0.5, 1, 1.5, 2], xBezeichnung: 'Anzahl Flaschen', xEinheit: null, yBezeichnung: 'Inhalt', diskret: true },
 ];
 
 /**

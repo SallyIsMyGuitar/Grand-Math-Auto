@@ -28,7 +28,7 @@ import type {
 } from '../types';
 import { fromInteger, makeRational, mul } from '../rational';
 import { createRandom } from '../random';
-import { maszzahlText, quantityKatex } from '../units';
+import { maszzahlText, quantityKatex, unitTex } from '../units';
 import { buildTask, levelOrThrow } from './helpers';
 
 const GENERATOR_ID = 'M05-GRO-04';
@@ -212,7 +212,7 @@ function level2(request: GeneratorRequest): MassstabDraft {
     ergebnis: fromInteger(massstab),
     hint1: {
       text: `Beide Längen müssen in derselben Einheit stehen, bevor du den Maßstab bestimmst. Bringe zuerst die wirkliche Länge in Zentimeter und teile sie dann durch die Zeichnungslänge.`,
-      formula: `1\\ \\text{${einheitWirklich}} = ${einheitWirklich === 'km' ? '100000' : '100'}\\ \\text{cm}`,
+      formula: `1\\ ${unitTex(einheitWirklich)} = ${einheitWirklich === 'km' ? '100000' : '100'}\\ \\text{cm}`,
     },
     hint2: {
       text: `Die wirkliche Länge beträgt ${wirklichCm} cm. Dividiere diese Länge durch die Zeichnungslänge ${zeichnung} cm.`,
@@ -221,7 +221,7 @@ function level2(request: GeneratorRequest): MassstabDraft {
     solution: [
       {
         text: `Beide Längen in dieselbe Einheit bringen:`,
-        formula: `${wirklich}\\ \\text{${einheitWirklich}} = ${wirklichCm}\\ \\text{cm}`,
+        formula: `${wirklich}\\ ${unitTex(einheitWirklich)} = ${wirklichCm}\\ \\text{cm}`,
       },
       {
         text: `Wirkliche Länge durch die Zeichnungslänge teilen:`,

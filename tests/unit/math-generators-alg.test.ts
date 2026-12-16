@@ -54,7 +54,7 @@ const FINGERPRINT_BASIS: readonly (readonly [string, 1 | 2 | 3, string, string])
   ['M05-INT-02', 3, 'c', 'D9C82FE951C8DEF2'],
   ['M06-FRAC-01', 1, 'd', 'B416619F1A64563E'],
   ['M06-FRAC-02', 3, 'e', 'BFAC26A2C7575875'],
-  ['M05-GRO-01', 1, 'f', '772AC46B176A9161'],
+  ['M05-GRO-01', 1, 'f', '6A3F0EFFE2739E19'], // MB-2 (Q15): Literzeichen ℓ; vorher 772AC46B176A9161
   ['M05-GRO-01', 3, 'g', 'C98C389EFB01320B'],
   ['M05-GRO-05', 2, 'h', 'E2D0FA0E0DD38B9E'],
   ['M05-GEO-01', 1, 'i', 'EFC399FB18ABD171'],

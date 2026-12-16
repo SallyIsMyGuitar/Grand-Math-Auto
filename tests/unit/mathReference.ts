@@ -479,9 +479,10 @@ export const REF_UNITS: Readonly<Record<string, RefUnit>> = {
   min: { kind: 'zeit', factor: 60n },
   h: { kind: 'zeit', factor: 3600n },
   d: { kind: 'zeit', factor: 86_400n },
-  ml: { kind: 'hohlmass', factor: 1n },
-  l: { kind: 'hohlmass', factor: 1000n },
-  hl: { kind: 'hohlmass', factor: 100_000n },
+  // Literzeichen ℓ (Q15, MB-2)
+  mℓ: { kind: 'hohlmass', factor: 1n },
+  ℓ: { kind: 'hohlmass', factor: 1000n },
+  hℓ: { kind: 'hohlmass', factor: 100_000n },
 };
 
 /** Einheit der unabhängigen Tabelle; unbekannte Zeichen gelten als Zählwort. */
@@ -586,6 +587,13 @@ function tokenizeQuantity(formula: string): QuantityToken[] {
     if (frac) {
       tokens.push({ kind: 'num', value: bmake(BigInt(frac[1] as string), BigInt(frac[2] as string)) });
       rest = rest.slice(frac[0].length);
+      continue;
+    }
+    // Literzeichen in KaTeX (Q15): \ell, \text{m}\ell, \text{h}\ell
+    const liter = /^(?:\\text\{([mh])\})?\\ell(?![a-zA-Z])/.exec(rest);
+    if (liter) {
+      tokens.push({ kind: 'unit', symbol: `${liter[1] ?? ''}ℓ` });
+      rest = rest.slice(liter[0].length);
       continue;
     }
     const text = /^\\text\{([^}]*)\}/.exec(rest);

@@ -8,7 +8,11 @@
 //
 // Nicht enthalten: Kalenderjahr und Monat (unterschiedlich lange Zeiträume,
 // laut Entwicklungsauftrag ausgeschlossen), Deziliter und Zentiliter des
-// Hohlmaßes (projektseitig auf hl, l und ml begrenzt, siehe DECISIONS.md).
+// Hohlmaßes (projektseitig auf hℓ, ℓ und mℓ begrenzt, siehe DECISIONS.md;
+// Ergänzung nach E-04/Q15 offen).
+//
+// Literzeichen (Q15, E-03f, MB-2): verbindlich ist das geschwungene ℓ (U+2113) mit mℓ und hℓ, in Klartext
+// unmittelbar, in KaTeX über `\ell` (siehe `unitTex`), weil KaTeX das Zeichen in `\text{}` nicht kennt.
 
 import type { Rational } from './types';
 import { reduceExact } from './rational';
@@ -46,9 +50,9 @@ const UNIT_LIST: readonly UnitDefinition[] = [
   { symbol: 'min', name: 'Minute', dativ: 'Minuten', kind: 'zeit', factor: 60 },
   { symbol: 'h', name: 'Stunde', dativ: 'Stunden', kind: 'zeit', factor: 3600 },
   { symbol: 'd', name: 'Tag', dativ: 'Tagen', kind: 'zeit', factor: 86_400 },
-  { symbol: 'ml', name: 'Milliliter', dativ: 'Millilitern', kind: 'hohlmass', factor: 1 },
-  { symbol: 'l', name: 'Liter', dativ: 'Litern', kind: 'hohlmass', factor: 1000 },
-  { symbol: 'hl', name: 'Hektoliter', dativ: 'Hektolitern', kind: 'hohlmass', factor: 100_000 },
+  { symbol: 'mℓ', name: 'Milliliter', dativ: 'Millilitern', kind: 'hohlmass', factor: 1 },
+  { symbol: 'ℓ', name: 'Liter', dativ: 'Litern', kind: 'hohlmass', factor: 1000 },
+  { symbol: 'hℓ', name: 'Hektoliter', dativ: 'Hektolitern', kind: 'hohlmass', factor: 100_000 },
   // Flächeninhalt (P2.2.3): Bezugseinheit mm²; benachbarte Einheiten unterscheiden sich um den Faktor 100.
   // 1 km² = 10^12 mm² ist größer als die Rational-Grenze 10^9; Umrechnungen laufen deshalb über BigInt
   // (siehe convertQuantity), der Faktor selbst wird nie als Rational gebildet.
@@ -158,11 +162,27 @@ export function quantityKatex(value: Rational, unitSymbol: string): string {
   return `${maszzahlKatex(value)}\\ ${unitKatex(unitSymbol)}`;
 }
 
+/** Literzeichen (Q15). */
+export const LITER = 'ℓ';
+
+/**
+ * KaTeX-Darstellung eines beliebigen Einheiten- oder Zählworts ohne Tabellenprüfung: aufrecht in `\text{}`; das
+ * Literzeichen ℓ als `\ell` (Q15), Vorsätze aufrecht davor (mℓ → `\text{m}\ell`).
+ */
+export function unitTex(word: string): string {
+  if (!word.includes(LITER)) return `\\text{${word}}`;
+  return word
+    .split(LITER)
+    .map((part) => (part === '' ? '' : `\\text{${part}}`))
+    .join('\\ell ')
+    .trim();
+}
+
 /** KaTeX-Darstellung eines Einheitenzeichens, aufrecht; Flächeneinheiten mit Hochstellung (z. B. cm² als text-cm hoch 2). */
 export function unitKatex(unitSymbol: string): string {
   getUnit(unitSymbol);
   const base = unitSymbol.replace('²', '');
-  return base === unitSymbol ? `\\text{${unitSymbol}}` : `\\text{${base}}^{2}`;
+  return base === unitSymbol ? unitTex(unitSymbol) : `\\text{${base}}^{2}`;
 }
 
 /** KaTeX-Darstellung einer Maßzahl (deutsches Dezimalkomma in geschweiften Klammern). */
