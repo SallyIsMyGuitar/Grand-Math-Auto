@@ -238,5 +238,8 @@ Ersetzt in `src/missions` die feste `MissionDefinition` aus P2.3.1-A; die übrig
 - `Hud.openDialog`: Titel `<Rezepttitel> – Stufe <s>`, Größenwahl `renderSizeChoice` (Radiogruppe, roving tabindex), `acceptOffer` → `accept(providerId, { size })`. Ohne Angebot bleiben Angebotsblock, Größenwahl und „Annehmen“ verborgen (G9).
 - `distinctGenerators` bleibt für die Terminal-Testfixture erhalten (Abdeckung aller Antworttypen im vollständigen Spielablauf).
 
+## Stand LW-3 – Fußgänger (16.12.2026, Draft-PR)
+`src/traffic/walkGraph.ts` leitet das Gehwegnetz aus dem Fahrspurgraphen ab, `src/traffic/pedestrians.ts` (`PedestrianSim`) bewegt die Fußgänger (Phaser-unabhängig, deterministisch). `GameCore` besitzt die Simulation (`pedestrians`), ruft sie vor dem Verkehr auf und gibt dem Verkehr nur Fußgänger auf Überwegen als Hindernis. Die Darstellung färbt die Spielerbilder zur Laufzeit in Canvas-Texturen um (`src/scenes/pixelArt/passanten.ts`, `ensurePassantTextures`). Einzelheiten: `LEBENDIGE_WELT.md` Abschnitt 5.
+
 ## Stand LW-1 – Automatischer Verkehr (16.12.2026, Draft-PR)
 Neues Modul `src/traffic/` (Modultabelle: `traffic`, keine Missionslogik, Phaser-unabhängig): `laneGraph.ts` leitet den Fahrspurgraphen aus `WorldSpecV2.roads` und `turnAreas` ab, `simulation.ts` (`TrafficSim`) bewegt die Fahrzeuge kinematisch entlang der Bahnen, `config.ts` hält die vorläufigen Werte. `GameCore` besitzt die Simulation (`traffic`, nur mit Option und nur für Karten mit `spec`), ruft sie am Ende jedes Simulationsschritts mit den Hindernissen (Spielfigur, Fahrzeuge, Lehrkräfte) auf und ergänzt die weichen Sperren des gesteuerten Fahrzeugs um die Hüllrechtecke der Verkehrsfahrzeuge. `GameScene` zeichnet die Verkehrsfahrzeuge. Einzelheiten: `LEBENDIGE_WELT.md`.

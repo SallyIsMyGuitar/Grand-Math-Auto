@@ -1,4 +1,4 @@
-// LW-1: automatischer Verkehr in Zahlenheim im Browser. Im E2E-Build nur mit `?verkehr=an` aktiv (bestehende Tests bleiben
+// LW-1 bis LW-3: automatischer Verkehr, Ampeln und Fußgänger in Zahlenheim im Browser. Im E2E-Build nur mit `?verkehr=an` aktiv (bestehende Tests bleiben
 // ohne bewegte Fahrzeuge); im regulären Spiel immer an. Die Logik prüfen die Unit-Tests (tests/unit/traffic.test.ts).
 import { expect, openGame, simWait, snap, test } from '../helpers';
 
@@ -43,9 +43,24 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('LW-3: 34 Fußgänger auf Gehwegen und Plätzen, die meisten gehen', async ({ page }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    type Ped = { id: string; x: number; y: number; mode: string; moving: boolean };
+    const leute = (): Promise<Ped[] | null> => page.evaluate(() => (window as unknown as { __gma: { fussgaenger(): Ped[] | null } }).__gma.fussgaenger());
+    const a = (await leute())!;
+    expect(a).toHaveLength(34);
+    expect(a.filter((p) => p.mode === 'sidewalk')).toHaveLength(24);
+    await simWait(page, 4);
+    const b = (await leute())!;
+    const moved = b.filter((p, i) => Math.hypot(p.x - a[i]!.x, p.y - a[i]!.y) > 20).length;
+    expect(moved).toBeGreaterThanOrEqual(20);
+    expect(errors).toEqual([]);
+  });
+
   test('Diedorf-Testfixture bleibt ohne Verkehr, auch mit ?verkehr=an', async ({ page }) => {
     const errors = await openGame(page, '?verkehr=an');
     expect(await verkehr(page)).toBeNull();
+    expect(await page.evaluate(() => (window as unknown as { __gma: { fussgaenger(): unknown } }).__gma.fussgaenger())).toBeNull();
     expect(errors).toEqual([]);
   });
 });

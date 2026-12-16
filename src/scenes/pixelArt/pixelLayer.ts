@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { idlePose } from '../../characters/figure';
 import { BRUNNEN, PIXEL_LEHRKRAEFTE, SPRITE_ATLAS, SPRITE_ATLAS_KEY, WELT, WELT_KEY } from './assets';
 import { brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './frames';
+import { farbenTauschen, PASSANT_VARIANTEN, passantFarben, passantTextur, passantVariante } from './passanten';
 import type { ChunkOverlay } from '../chunks/chunkPainter';
 
 /** Tiefen wie die bisherigen Grafiken: Brunnen knapp über den Chunks, Lehrkraft 4, Fahrzeug 5, Spielfigur 10. */
@@ -60,3 +61,43 @@ export const createPixelPlayer = (scene: Phaser.Scene, facing: number): Phaser.G
 
 export const createBrunnen = (scene: Phaser.Scene): Phaser.GameObjects.Image =>
   scene.add.image(BRUNNEN.x, BRUNNEN.y, SPRITE_ATLAS_KEY, brunnenBild(0)).setOrigin(0, 0).setDepth(BRUNNEN_DEPTH);
+
+/**
+ * LW-3: Erzeugt einmal je Variante eine Canvas-Textur mit den umgefärbten Spielerbildern (Vorschlag L-E5). Bildnamen ohne
+ * Satzpräfix (`lauf-s-0`, `idle-o-1`, …). Liefert false, wenn der Atlas fehlt (dann bleibt die Vektordarstellung).
+ */
+export function ensurePassantTextures(scene: Phaser.Scene): boolean {
+  if (!scene.textures.exists(SPRITE_ATLAS_KEY)) return false;
+  const atlas = scene.textures.get(SPRITE_ATLAS_KEY);
+  const names = atlas.getFrameNames().filter((n) => n.startsWith(SPIELER_PRAEFIX));
+  if (names.length === 0) return false;
+  const source = atlas.getSourceImage() as CanvasImageSource;
+  const first = atlas.get(names[0]!);
+  const w = first.cutWidth;
+  const h = first.cutHeight;
+  for (let v = 0; v < PASSANT_VARIANTEN; v++) {
+    const key = passantTextur(v);
+    if (scene.textures.exists(key)) continue;
+    const tex = scene.textures.createCanvas(key, w * names.length, h);
+    if (!tex) return false;
+    const ctx = tex.getContext();
+    ctx.imageSmoothingEnabled = false;
+    names.forEach((n, i) => {
+      const f = atlas.get(n);
+      ctx.drawImage(source, f.cutX, f.cutY, f.cutWidth, f.cutHeight, i * w, 0, f.cutWidth, f.cutHeight);
+    });
+    const img = ctx.getImageData(0, 0, w * names.length, h);
+    farbenTauschen(img.data, passantFarben(v));
+    ctx.putImageData(img, 0, 0);
+    names.forEach((n, i) => tex.add(n.slice(SPIELER_PRAEFIX.length), 0, i * w, 0, w, h));
+    tex.refresh();
+    tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  }
+  return true;
+}
+
+const SPIELER_PRAEFIX = 'shared_fig_spieler_';
+
+/** Fußgänger als umgefärbte Spielfigur; Tiefe 4 wie die Lehrkräfte (unter Fahrzeugen und Spielfigur). */
+export const createPixelPassant = (scene: Phaser.Scene, look: number): Phaser.GameObjects.Image =>
+  scene.add.image(0, 0, passantTextur(passantVariante(look)), 'idle-s-0').setDepth(4);

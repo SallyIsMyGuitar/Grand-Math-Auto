@@ -736,5 +736,5 @@ Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Au
 | LW-0 | Spezifikation, offene Entscheidungen L-E1 bis L-E7 | in Arbeit (mit LW-1 im Draft-PR) |
 | LW-1 | Automatischer Verkehr (Z15, Z17–Z20, Z21) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme und iPad-Test offen |
 | LW-2 | Ampeln (Z16) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme (L-E8) und iPad-Test offen |
-| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | geplant |
+| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme (L-E4, L-E5, L-E9) und iPad-Test offen |
 | LW-4 | Kleinanimationen (Z56) | geplant |

@@ -8,6 +8,7 @@ import {
   TRAFFIC_CAR_COUNT,
   TRAFFIC_CLASS_WEIGHT,
   TRAFFIC_DEADLOCK_AFTER,
+  TRAFFIC_STOP_LINE_BACK,
   TRAFFIC_GAP,
   TRAFFIC_GHOST_FOR,
   TRAFFIC_HARD_BRAKE,
@@ -36,8 +37,11 @@ export interface TrafficObstacle {
   x: number;
   y: number;
   r: number;
-  /** Hindernis der Spielfigur oder ein abgestelltes Fahrzeug: nach längerer Blockade wendet das Verkehrsfahrzeug. */
-  kind: 'player' | 'static';
+  /**
+   * `player`/`static`: Spielfigur bzw. ihr Fahrzeug oder ein abgestelltes Fahrzeug, eine Lehrkraft: nach längerer Blockade wendet
+   * das Verkehrsfahrzeug. `pedestrian`: Fußgänger (LW-3) überqueren nur kurz die Fahrbahn: warten, nicht wenden.
+   */
+  kind: 'player' | 'static' | 'pedestrian';
 }
 
 type PathRef = { kind: 'lane'; index: number } | { kind: 'connector'; index: number } | { kind: 'uturn'; geom: PathGeom; toLane: number; toS: number };
@@ -146,7 +150,7 @@ export class TrafficSim {
   }
 
   private spawn(count: number): void {
-    const lanes = this.graph.lanes.filter((l) => !this.isInternal(l) && l.length >= CAR.length + 8);
+    const lanes = this.graph.lanes.filter((l) => !l.disabled && !this.isInternal(l) && l.length >= CAR.length + 8);
     const weightOf = (l: Lane): number => TRAFFIC_CLASS_WEIGHT[l.roadClass] * l.length;
     const used = new Map<number, number[]>();
     let attempts = 0;
@@ -223,6 +227,8 @@ export class TrafficSim {
       return { scan, stop };
     });
     this.grant(requests);
+    // Wartegraph: auf wen wartet ein stehendes Fahrzeug (Vordermann, Halter der Kreuzungsgruppe, Fahrzeug in der Ausfahrt)?
+    const waitsFor = this.cars.map((car, i) => this.waitsFor(car, plans[i]!.scan));
     // Phase 2: Bewegung.
     this.cars.forEach((car, i) => {
       const { scan } = plans[i]!;
@@ -238,14 +244,20 @@ export class TrafficSim {
       if (free <= TRAFFIC_GAP + 2) car.speed = 0;
       this.advance(car, car.speed * dt);
       car.ghost = Math.max(0, car.ghost - dt);
-      if (car.speed === 0 && scan.cause === 'traffic') car.blockedByTraffic += dt;
+      if (car.speed === 0 && waitsFor[i] !== null) car.blockedByTraffic += dt;
       else car.blockedByTraffic = 0;
       if (car.speed === 0 && scan.cause === 'player') car.blockedByPlayer += dt;
       else car.blockedByPlayer = 0;
-      // Sicherheitsventil nur bei echter gegenseitiger Blockade (Kreis in der Blockadekette), nie bei einer Warteschlange.
-      if (car.blockedByTraffic >= TRAFFIC_DEADLOCK_AFTER && inBlockCycle(car, plans.map((p) => p.scan), this.cars)) {
-        car.ghost = TRAFFIC_GHOST_FOR;
-        car.blockedByTraffic = 0;
+      // Auflösung nur bei echter gegenseitiger Blockade (Kreis im Wartegraphen, auch über Kreuzungsfreigaben), nie bei einer
+      // Warteschlange: Zuerst wendet ein Fahrzeug des Kreises, das an einer Haltelinie wartet (wirkt wie ein Fahrer, der
+      // aufgibt); nur wenn keines wenden kann, fährt dieses Fahrzeug kurz durch die anderen hindurch (Sicherheitsventil).
+      if (car.blockedByTraffic >= TRAFFIC_DEADLOCK_AFTER) {
+        const cycle = blockCycle(car, waitsFor, this.cars);
+        if (cycle) {
+          const turned = cycle.some((m) => plans[this.cars.indexOf(m)]!.scan.cause !== 'traffic' && this.tryUturn(m));
+          if (!turned) car.ghost = TRAFFIC_GHOST_FOR;
+          for (const m of cycle) m.blockedByTraffic = 0;
+        }
       }
       if (car.blockedByPlayer >= TRAFFIC_UTURN_AFTER) this.tryUturn(car);
     });
@@ -297,7 +309,8 @@ export class TrafficSim {
     if (this.isInternal(lane)) return null;
     const group = this.nodeGroup[lane.toNode]!;
     if (!this.groupControlled[group]) return null;
-    const distance = lane.length - car.s - HALF_LEN;
+    // Haltelinie vor dem Überweg (LW-3).
+    const distance = lane.length - car.s - HALF_LEN - TRAFFIC_STOP_LINE_BACK;
     const granted = car.holding === group;
     // Anmeldung erst in Haltelinien-Nähe (Bremsweg plus Reserve).
     const request = !granted && distance <= (car.speed * car.speed) / (2 * TRAFFIC_BRAKE) + 40;
@@ -311,16 +324,43 @@ export class TrafficSim {
     const eff = (r: { car: TrafficCar; rank: number }): number => r.rank + (this.time - r.car.waitingSince! > LONG_WAIT ? 10 : 0);
     requests.sort((a, b) => eff(b) - eff(a) || a.car.waitingSince! - b.car.waitingSince! || (a.car.id < b.car.id ? -1 : 1));
     for (const r of requests) {
-      const holder = this.groupHolder[r.group];
-      if (holder !== null && holder !== r.entry) continue;
-      // Ampel (LW-2): Einfahrt nur bei Grün.
+      // Ampel (LW-2): Einfahrt nur bei Grün – auch im Sicherheitsventil.
       const color = this.gateColor(r.entry);
       if (color !== null && color !== 'green') continue;
-      if (!this.exitClear(r.car)) continue;
+      // Sicherheitsventil: ein Fahrzeug in einer Blockade-Schleife darf die belegte Gruppe kurz „durchfahren“.
+      if (r.car.ghost <= 0) {
+        const holder = this.groupHolder[r.group];
+        if (holder !== null && holder !== r.entry) continue;
+        if (!this.exitClear(r.car)) continue;
+      }
       this.groupHolder[r.group] = r.entry;
       r.car.holding = r.group;
       r.car.waitingSince = null;
     }
+  }
+
+  /** Erste äußere Spur nach der vor dem Fahrzeug liegenden Kreuzungsgruppe (oder null). */
+  private exitLaneOf(car: TrafficCar): number | null {
+    let k = 1;
+    while (k < car.route.length) {
+      const ref = car.route[k]!;
+      if (ref.kind === 'lane' && !this.isInternal(this.graph.lanes[ref.index]!)) break;
+      k++;
+    }
+    const ref = car.route[k];
+    return ref && ref.kind === 'lane' ? ref.index : null;
+  }
+
+  /** Auf welches Fahrzeug wartet `car` (für die Erkennung gegenseitiger Blockaden)? */
+  private waitsFor(car: TrafficCar, scan: ScanResult): TrafficCar | null {
+    if (scan.cause === 'traffic') return scan.by;
+    const stop = this.junctionStop(car);
+    if (!stop || stop.granted || stop.distance > TRAFFIC_GAP + 2 || car.ghost > 0) return null;
+    const color = this.gateColor(stop.entry);
+    if (color !== null && color !== 'green') return null;
+    const holder = this.groupHolder[stop.group];
+    if (holder !== null && holder !== stop.entry) return this.cars.find((o) => o !== car && o.holding === stop.group) ?? null;
+    return this.exitBlocker(car);
   }
 
   /** Gibt Gruppen frei, in denen kein Fahrzeug mehr eine Freigabe hält. */
@@ -328,11 +368,11 @@ export class TrafficSim {
     for (const car of this.cars) {
       if (car.holding === null) continue;
       const cur = car.route[0]!;
-      // Freigabe endet, wenn das Fahrzeug die Gruppe auf einer äußeren Spur vollständig verlassen hat.
+      // Freigabe endet, sobald das Heck die Gruppe auf einer äußeren Spur verlassen hat (sonst Rückstau-Gridlock bei kurzen Spuren).
       if (cur.kind === 'lane') {
         const lane = this.graph.lanes[cur.index]!;
         const inGroupLane = this.isInternal(lane) || this.nodeGroup[lane.toNode] === car.holding;
-        const leftGroup = !this.isInternal(lane) && this.nodeGroup[lane.fromNode] === car.holding && car.s > CAR.length;
+        const leftGroup = !this.isInternal(lane) && this.nodeGroup[lane.fromNode] === car.holding && car.s > HALF_LEN + 2;
         if (leftGroup || (!inGroupLane && this.nodeGroup[lane.fromNode] !== car.holding)) car.holding = null;
       } else if (cur.kind === 'uturn') car.holding = null;
     }
@@ -344,25 +384,59 @@ export class TrafficSim {
 
   /** Ist hinter der Kreuzungsgruppe auf der Route Platz für ein Fahrzeug („Kreuzung nicht blockieren“)? */
   private exitClear(car: TrafficCar): boolean {
-    // Erste äußere Spur nach der Gruppe.
-    let k = 1;
-    while (k < car.route.length) {
-      const ref = car.route[k]!;
-      if (ref.kind === 'lane' && !this.isInternal(this.graph.lanes[ref.index]!)) break;
-      k++;
+    return this.exitBlocker(car) === null;
+  }
+
+  /** Fahrzeug, das die Ausfahrt hinter der Kreuzungsgruppe belegt (oder null). */
+  private exitBlocker(car: TrafficCar): TrafficCar | null {
+    const exit = this.exitLaneOf(car);
+    if (exit === null) return null;
+    const lane = this.graph.lanes[exit]!;
+    // Fahrzeuge, die schon eine Freigabe in dieselbe Ausfahrt haben, aber noch vor der Haltelinie stehen (gleicher Schritt).
+    const pending = (o: TrafficCar): boolean => {
+      if (o === car || o.holding === null) return false;
+      const r0 = o.route[0]!;
+      if (r0.kind !== 'lane') return false;
+      const l0 = this.graph.lanes[r0.index]!;
+      return !this.isInternal(l0) && this.nodeGroup[l0.toNode] === o.holding && this.exitLaneOf(o) === exit;
+    };
+    // Sackgassen-Stich: nur so viele Fahrzeuge hinein, wie darin wenden und zurück vor die Haltelinie passen.
+    if (this.graph.nodes[lane.toNode]!.deadEnd) {
+      const rev = this.graph.lanes[lane.reverse]!;
+      const capacity = Math.max(1, Math.floor((lane.length + rev.length) / (CAR.length + TRAFFIC_GAP)) - 1);
+      const inSpur = this.cars.filter((o) => {
+        if (o === car) return false;
+        const r0 = o.route[0]!;
+        if (r0.kind === 'lane') return r0.index === lane.index || r0.index === rev.index || pending(o);
+        if (r0.kind === 'connector') {
+          const c = this.graph.connectors[r0.index]!;
+          return c.fromLane === lane.index || c.toLane === lane.index;
+        }
+        return r0.toLane === rev.index || r0.toLane === lane.index || pending(o);
+      });
+      if (inSpur.length >= capacity) return inSpur[0]!;
     }
-    const ref = car.route[k];
-    if (!ref || ref.kind !== 'lane') return true;
-    const lane = this.graph.lanes[ref.index]!;
     const need = CAR.length + TRAFFIC_GAP + HALF_LEN;
+    // Platzbilanz: Alle Fahrzeuge auf der Ausfahrt rücken bis zur nächsten Haltelinie auf; passt das einfahrende Fahrzeug
+    // dann nicht mehr vollständig hinter die Gruppe, bleibt es stehen (verhindert Rückstau in die Kreuzung).
+    const nextGroup = this.nodeGroup[lane.toNode]!;
+    if (this.groupControlled[nextGroup] && !this.graph.nodes[lane.toNode]!.deadEnd) {
+      const usable = lane.length - TRAFFIC_STOP_LINE_BACK - TRAFFIC_GAP;
+      const queued = this.cars.filter((o) => {
+        if (o === car) return false;
+        const r0 = o.route[0]!;
+        return (r0.kind === 'lane' && r0.index === lane.index) || (r0.kind === 'connector' && this.graph.connectors[r0.index]!.toLane === lane.index) || pending(o);
+      });
+      if (queued.length * (CAR.length + TRAFFIC_GAP) + CAR.length + 2 > usable) return queued[queued.length - 1] ?? null;
+    }
     for (const other of this.cars) {
       if (other === car) continue;
       const o = other.route[0]!;
-      if (o.kind === 'lane' && o.index === lane.index && other.s - HALF_LEN < need) return false;
+      if (o.kind === 'lane' && o.index === lane.index && other.s - HALF_LEN < need) return other;
       // Fahrzeug, das gerade in dieselbe Ausfahrt abbiegt (Verbinder mit gleichem Ziel).
-      if (o.kind === 'connector' && this.graph.connectors[o.index]!.toLane === lane.index && other !== car) return false;
+      if (o.kind === 'connector' && this.graph.connectors[o.index]!.toLane === lane.index && other !== car) return other;
     }
-    return true;
+    return null;
   }
 
   /**
@@ -374,7 +448,7 @@ export class TrafficSim {
     const reach = look + HALF_LEN + 30;
     const near = this.cars.filter((o) => o !== car && Math.abs(o.x - car.x) < reach + HALF_LEN && Math.abs(o.y - car.y) < reach + HALF_LEN);
     const nearObs = obstacles.filter((o) => Math.abs(o.x - car.x) < reach + o.r && Math.abs(o.y - car.y) < reach + o.r);
-    const circles: { x: number; y: number; r: number; cause: 'traffic' | 'player'; by: TrafficCar | null }[] = [];
+    const circles: { x: number; y: number; r: number; cause: 'traffic' | 'player' | 'pedestrian'; by: TrafficCar | null }[] = [];
     if (car.ghost <= 0) {
       for (const o of near) {
         const cos = Math.cos(o.heading);
@@ -382,7 +456,7 @@ export class TrafficSim {
         for (const off of BODY_OFFSETS) circles.push({ x: o.x + cos * off, y: o.y + sin * off, r: HALF_W, cause: 'traffic', by: o });
       }
     }
-    for (const o of nearObs) circles.push({ x: o.x, y: o.y, r: o.r, cause: 'player', by: null });
+    for (const o of nearObs) circles.push({ x: o.x, y: o.y, r: o.r, cause: o.kind === 'pedestrian' ? 'pedestrian' : 'player', by: null });
     if (circles.length === 0) return { free: Infinity, cause: 'none', by: null };
     // Abtastung entlang der Route ab der Fahrzeugfront.
     let refIdx = 0;
@@ -408,14 +482,15 @@ export class TrafficSim {
   }
 
   /** Wenden auf der Strecke, wenn die Spielfigur oder ein abgestelltes Fahrzeug die Spur dauerhaft blockiert. */
-  private tryUturn(car: TrafficCar): void {
+  private tryUturn(car: TrafficCar): boolean {
     const cur = car.route[0]!;
-    if (cur.kind !== 'lane') return;
+    if (cur.kind !== 'lane') return false;
     const lane = this.graph.lanes[cur.index]!;
     // Nur auf einer Zufahrt vor der Kreuzung bzw. auf freier Strecke wenden, nicht innerhalb eines Kreuzungsbereichs.
-    if (this.isInternal(lane)) return;
-    if (car.holding !== null && this.nodeGroup[lane.toNode] !== car.holding) return;
+    if (this.isInternal(lane)) return false;
+    if (car.holding !== null && this.nodeGroup[lane.toNode] !== car.holding) return false;
     const rev = this.graph.lanes[lane.reverse]!;
+    if (rev.disabled) return false;
     // Position auf der Gegenspur (gleiche Stelle der Straße), etwas weiter zurück für den Wendebogen.
     const toS = Math.max(0, Math.min(rev.length, rev.length - car.s + 24));
     const a = pointAt(lane, car.s);
@@ -437,25 +512,29 @@ export class TrafficSim {
     }
     // Nur wenden, wenn der Wendebogen frei von anderen Verkehrsfahrzeugen ist.
     const blocked = this.cars.some((o) => o !== car && pts.some((p) => Math.hypot(p.x - o.x, p.y - o.y) < CAR.length));
-    if (blocked) return;
+    if (blocked) return false;
     car.holding = null; // eine noch nicht genutzte Kreuzungsfreigabe verfällt
     car.waitingSince = null;
     car.route = [{ kind: 'uturn', geom: makePath(pts), toLane: rev.index, toS }];
     car.s = 0;
     car.blockedByPlayer = 0;
     this.planAhead(car);
+    return true;
   }
 }
 
-/** Liegt das Fahrzeug in einem Kreis gegenseitiger Blockaden (A wartet auf B, …, wartet auf A)? */
-function inBlockCycle(car: TrafficCar, scans: readonly ScanResult[], cars: readonly TrafficCar[]): boolean {
+/** Kreis gegenseitiger Blockaden, in dem das Fahrzeug liegt (A wartet auf B, …, wartet auf A), sonst null. */
+function blockCycle(car: TrafficCar, waitsFor: readonly (TrafficCar | null)[], cars: readonly TrafficCar[]): TrafficCar[] | null {
+  const chain: TrafficCar[] = [car];
   let cur: TrafficCar | null = car;
   for (let i = 0; i <= cars.length && cur; i++) {
-    const next: TrafficCar | null = scans[cars.indexOf(cur)]?.by ?? null;
-    if (next === car) return true;
+    const next: TrafficCar | null = waitsFor[cars.indexOf(cur)] ?? null;
+    if (next === car) return chain;
+    if (!next) return null;
+    chain.push(next);
     cur = next;
   }
-  return false;
+  return null;
 }
 
 function weightedPick<T>(rng: RandomSource, items: readonly T[], weight: (t: T) => number): T | undefined {
@@ -494,7 +573,7 @@ export function groupNodes(graph: LaneGraph): { group: number[]; controlled: boo
 export interface ScanResult {
   /** Freier Weg vor der Fahrzeugfront in px (Infinity = frei im Vorausschaubereich). */
   free: number;
-  cause: 'none' | 'traffic' | 'player';
+  cause: 'none' | 'traffic' | 'player' | 'pedestrian';
   /** Blockierendes Verkehrsfahrzeug (nur bei `traffic`). */
   by: TrafficCar | null;
 }

@@ -2,6 +2,8 @@ import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config'
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { buildLaneGraph } from '../traffic/laneGraph';
+import { PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
+import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
@@ -88,6 +90,10 @@ export interface GameCoreOptions {
   trafficSeed?: string;
   /** Zahl der Verkehrsfahrzeuge (Tests); sonst `TRAFFIC_CAR_COUNT`. */
   trafficCount?: number;
+  /** Fußgänger (LW-3); Standard wie `traffic`. */
+  pedestrians?: boolean;
+  /** Zahl der Fußgänger (Tests); sonst `PEDESTRIAN_COUNT`. */
+  pedestrianCount?: { sidewalk: number; plaza: number };
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -127,12 +133,21 @@ export class GameCore {
 
   /** Automatischer Verkehr (LW-1); null ohne Verkehr. */
   readonly traffic: TrafficSim | null;
+  /** Fußgänger (LW-3); null ohne Fußgänger. */
+  readonly pedestrians: PedestrianSim | null;
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
     this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading));
     this.providers = map.data.providers;
-    this.traffic = options.traffic && map.spec ? new TrafficSim(buildLaneGraph(map.spec), options.trafficSeed, options.trafficCount) : null;
+    const spec = map.spec;
+    const lanes = spec && (options.traffic || options.pedestrians) ? buildLaneGraph(spec) : null;
+    this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount) : null;
+    const withPeople = options.pedestrians ?? options.traffic ?? false;
+    this.pedestrians = withPeople && spec && lanes
+      ? new PedestrianSim(buildWalkGraph(lanes, spec, map.playerColliders), spec.plazas ?? [], spec.areas ?? [], map.playerColliders,
+        options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? PEDESTRIAN_COUNT)
+      : null;
   }
 
   get activeVehicle(): VehicleState | null {
@@ -176,9 +191,26 @@ export class GameCore {
       this.player.facing = vehicle.heading;
     } else {
       this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.map.playerColliders);
-      if (this.traffic && this.pushPlayerFromTraffic()) this.touchingObstacle = true;
+      if (this.pushPlayerOutOf(this.dynamicBodies())) this.touchingObstacle = true;
     }
+    this.pedestrians?.step(dt, this.mode === 'onFoot' ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null, this.vehicleCircles());
     this.traffic?.step(dt, this.trafficObstacles());
+  }
+
+  /** Kreise aller Fahrzeuge (Verkehr, gesteuertes und abgestellte Fahrzeuge) für die Fußgänger. */
+  private vehicleCircles(): { x: number; y: number; r: number }[] {
+    const out = this.traffic ? this.traffic.bodyCircles() : [];
+    const r = CAR.width / 2;
+    const half = CAR.length / 2 - r;
+    for (const v of this.vehicles) {
+      for (const off of [-half, 0, half]) out.push({ x: v.x + Math.cos(v.heading) * off, y: v.y + Math.sin(v.heading) * off, r });
+    }
+    return out;
+  }
+
+  /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge und Fußgänger. */
+  private dynamicBodies(): { x: number; y: number; r: number }[] {
+    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? [])];
   }
 
   /**
@@ -187,19 +219,19 @@ export class GameCore {
    */
   private softColliders(): Colliders | undefined {
     const soft = vehicleSoftColliders(this.map);
-    if (!this.traffic) return soft;
+    if (!this.traffic && !this.pedestrians) return soft;
     const base: readonly Rect[] = soft === undefined ? [] : 'rects' in soft ? soft.rects : soft;
-    return [...base, ...this.traffic.carRects()];
+    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? [])];
   }
 
   /**
    * Spielfigur zu Fuß aus Verkehrsfahrzeugen herausschieben (Fahrzeuge halten zwar vor ihr an, können sie aber z. B. beim
    * Abbiegen seitlich berühren). Nie in ein festes Hindernis: Dann bleibt die Figur stehen. Keine Verletzung, kein Schaden.
    */
-  private pushPlayerFromTraffic(): boolean {
+  private pushPlayerOutOf(bodies: readonly { x: number; y: number; r: number }[]): boolean {
     const p = this.player;
     let touched = false;
-    for (const c of this.traffic!.bodyCircles()) {
+    for (const c of bodies) {
       const dx = p.x - c.x;
       const dy = p.y - c.y;
       const min = c.r + PLAYER.radius;
@@ -232,6 +264,8 @@ export class GameCore {
       for (const off of [-half, 0, half]) out.push({ x: v.x + cos * off, y: v.y + sin * off, r, kind });
     }
     for (const p of this.providers) out.push({ x: p.x, y: p.y, r: TEACHER_OBSTACLE_RADIUS, kind: 'static' });
+    // Fußgänger halten den Verkehr nur auf dem Überweg auf (Z18).
+    for (const c of this.pedestrians?.trafficBlockers() ?? []) out.push({ x: c.x, y: c.y, r: PEDESTRIAN_RADIUS, kind: 'pedestrian' });
     return out;
   }
 
