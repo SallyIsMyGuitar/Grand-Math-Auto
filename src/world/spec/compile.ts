@@ -39,7 +39,7 @@ const GAP_NOTE_RANGE = [28, 36] as const;
 export const MAX_WORLD_SIZE = 20_000;
 /** Erlaubte Felder auf oberster Ebene; unbekannte Felder (meist Tippfehler wie "decoration") sind ein Fehler (ZH-R06). */
 export const SPEC_TOP_LEVEL_KEYS: readonly string[] = [
-  'schemaVersion', 'id', 'displayName', 'placeholder', 'width', 'height', 'grid', 'borderThickness', 'playerStart', 'sidewalkWidth',
+  'schemaVersion', 'id', 'displayName', 'hudTitle', 'placeholder', 'width', 'height', 'grid', 'borderThickness', 'playerStart', 'sidewalkWidth',
   'exceptions', 'areas', 'terrain', 'roads', 'plazas', 'barriers', 'lots', 'buildings', 'decorations', 'places', 'props', 'parking',
   'vehicles', 'turnAreas', 'providers',
 ];
@@ -92,6 +92,7 @@ export function validateSpecShape(raw: unknown): string[] {
   }
   if (!isStr(raw['id'])) errors.push('Pflichtfeld "id" fehlt oder ist leer');
   if (!isStr(raw['displayName'])) errors.push('Pflichtfeld "displayName" fehlt oder ist leer');
+  if (raw['hudTitle'] !== undefined && !isStr(raw['hudTitle'])) errors.push('"hudTitle" muss ein nicht leerer Text sein');
   if (typeof raw['placeholder'] !== 'boolean') errors.push('Pflichtfeld "placeholder" muss true/false sein');
   for (const key of ['width', 'height', 'grid', 'borderThickness']) {
     const v = raw[key];

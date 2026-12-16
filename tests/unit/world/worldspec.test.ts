@@ -113,6 +113,16 @@ describe('Kartenladen und technischer Kartenrahmen', () => {
     expect(z.data.providers).toEqual([]);
     expect(z.data.displayName).toMatch(/Zahlenheim/);
   });
+
+  it('O-4 (O-E3): Zahlenheim trägt den kurzen HUD-Titel „Zahlenheim“; die Diedorf-Testkarte hat keinen', () => {
+    expect(loadWorld(buildZahlenheimSpec()).data.hudTitle).toBe('Zahlenheim');
+    expect('hudTitle' in loadWorld(diedorf).data).toBe(false);
+  });
+
+  it('O-4: hudTitle ist optional, muss aber ein nicht leerer Text sein', () => {
+    expect(errorsOf({ ...base(), hudTitle: '' })).toMatch(/hudTitle/);
+    expect(errorsOf({ ...base(), hudTitle: 'Kurz' })).not.toMatch(/hudTitle/);
+  });
 });
 
 describe('Validierung', () => {

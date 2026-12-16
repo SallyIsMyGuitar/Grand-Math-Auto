@@ -74,6 +74,11 @@ export interface Provider {
 export interface MapData {
   id: string;
   displayName: string;
+  /**
+   * Kurzer Weltname für den HUD-Titel (O-E3, Optik O-4). Ist er gesetzt, zeigt der HUD nur ihn – ohne Prototyp-Hinweis;
+   * der Entwicklungsstand steht dann im Menü. Fehlt er, bleibt es bei `displayName` plus Hinweis (Diedorf-Testkarte).
+   */
+  hudTitle?: string;
   /** Hinweis, dass es sich um eine provisorische Karte handelt. */
   placeholder: boolean;
   width: number;

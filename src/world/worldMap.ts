@@ -67,6 +67,7 @@ export function validateMapShape(data: unknown): string[] {
 
   if (!isStr(data['id'])) errors.push('Pflichtfeld "id" fehlt oder ist leer');
   if (!isStr(data['displayName'])) errors.push('Pflichtfeld "displayName" fehlt oder ist leer');
+  if (data['hudTitle'] !== undefined && !isStr(data['hudTitle'])) errors.push('"hudTitle" muss ein nicht leerer Text sein');
   if (typeof data['placeholder'] !== 'boolean') errors.push('Pflichtfeld "placeholder" muss true/false sein');
   for (const key of ['width', 'height', 'borderThickness']) {
     const v = data[key];

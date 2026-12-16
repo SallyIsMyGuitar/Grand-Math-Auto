@@ -38,6 +38,8 @@ export function buildZahlenheimSpec(): WorldSpecV2 {
   return k.toSpec({
     id: 'zahlenheim',
     displayName: 'Zahlenheim (Kartenprototyp)',
+    // O-E3 (16.12.2026): Im HUD steht nur „Zahlenheim“; der Entwicklungsstand bleibt im Menü.
+    hudTitle: 'Zahlenheim',
     placeholder: true,
     width: ZAHLENHEIM_WIDTH,
     height: ZAHLENHEIM_HEIGHT,
