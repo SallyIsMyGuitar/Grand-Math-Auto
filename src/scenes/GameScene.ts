@@ -8,6 +8,7 @@ import { Hud } from '../ui/hud';
 import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
 import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
+import { SignalHead } from './signalHead';
 import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
@@ -28,6 +29,8 @@ export class GameScene extends Phaser.Scene {
   private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics | Phaser.GameObjects.Image>();
   /** Verkehrsfahrzeuge (LW-1), gleiche Reihenfolge wie `core.traffic.cars`. */
   private trafficGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
+  /** Signalgeber der Ampeln (LW-2), gleiche Reihenfolge wie `core.traffic.signalHeads()`. */
+  private signalGfx: SignalHead[] = [];
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
@@ -150,6 +153,7 @@ export class GameScene extends Phaser.Scene {
     this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.pixel ? createPixelVehicle(this, i, v.heading) : createVehicleGraphic(this)));
     // LW-1: Verkehrsfahrzeuge mit den vorhandenen Fahrzeuggrafiken (keine neuen Assets).
     this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.pixel ? createPixelVehicle(this, c.look, c.heading) : createVehicleGraphic(this)));
+    this.signalGfx = (this.core.traffic?.signalHeads() ?? []).map((h) => new SignalHead(this.add.graphics({ x: Math.round(h.x), y: Math.round(h.y) }), h.dir));
     this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     this.brunnen = this.pixel ? createBrunnen(this) : null;
     this.laufzustand = new Laufzustand();
@@ -320,6 +324,7 @@ export class GameScene extends Phaser.Scene {
       if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(c.x), Math.round(c.y)).setFrame(fahrzeugBild(c.heading, fahrzeugLack(c.look)));
       else g.setPosition(c.x, c.y).setRotation(c.heading);
     });
+    this.core.traffic?.signalHeads().forEach((h, i) => this.signalGfx[i]?.update(h.color));
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
       const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');

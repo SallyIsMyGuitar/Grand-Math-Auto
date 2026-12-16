@@ -35,6 +35,8 @@ export interface Lane extends PathGeom {
   toNode: number;
   /** Gegenspur desselben Straßenabschnitts. */
   reverse: number;
+  /** Halbe Straßenbreite (Abstand Mittellinie–Fahrbahnrand). */
+  halfWidth: number;
 }
 
 export interface Connector extends PathGeom {
@@ -222,7 +224,7 @@ export function buildLaneGraph(spec: Pick<WorldSpecV2, 'roads' | 'turnAreas'>, c
         const lat = r.axis === 'h' ? { x: 0, y: sign * offset } : { x: -sign * offset, y: 0 };
         const p = (s: number): Vec2 => (r.axis === 'h' ? { x: s + lat.x, y: r.at + lat.y } : { x: r.at + lat.x, y: s + lat.y });
         const geom = makePath([p(from), p(to)]);
-        return { kind: 'lane', index: lanes.length, roadId: r.id, roadClass: r.roadClass, dir, fromNode, toNode, reverse, ...geom };
+        return { kind: 'lane', index: lanes.length, roadId: r.id, roadClass: r.roadClass, dir, fromNode, toNode, reverse, halfWidth: roadWidth(r) / 2, ...geom };
       };
       lanes.push(mk(s0, Math.max(s0, s1), 1, a.node, b.node, fwdIndex + 1));
       lanes.push(mk(Math.max(s0, s1), s0, -1, b.node, a.node, fwdIndex));

@@ -1,6 +1,6 @@
 # Lebendige Spielwelt Zahlenheim (LW-0)
 
-**Stand:** 16.12.2026 · **Status:** LW-1 (Verkehr) umgesetzt als Draft-PR, nicht abgenommen; LW-2 bis LW-4 geplant. Teildokument zu `GDD.md` 4.3 und `WORLD_ZAHLENHEIM.md` Abschnitte 10, 11 und 14.
+**Stand:** 16.12.2026 · **Status:** LW-1 (Verkehr) und LW-2 (Ampeln) umgesetzt als Draft-PRs, nicht abgenommen; LW-3 und LW-4 geplant. Teildokument zu `GDD.md` 4.3 und `WORLD_ZAHLENHEIM.md` Abschnitte 10, 11 und 14.
 
 Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. Baue das.“ (DECISIONS.md L-E0). Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert. Kein Mathematikinhalt wird geändert.
 
@@ -14,7 +14,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 |---|---|---|
 | LW-0 | Dieses Dokument, Entscheidungen L-E… | in Arbeit |
 | LW-1 | Automatischer Verkehr: Fahrspurgraph, Simulation, Darstellung, Kollision mit Spielfigur und gesteuertem Fahrzeug | **umgesetzt**, Draft-PR, nicht abgenommen |
-| LW-2 | Ampeln an wichtigen Kreuzungen (Z16) | geplant |
+| LW-2 | Ampeln an wichtigen Kreuzungen (Z16) | **umgesetzt**, Draft-PR, nicht abgenommen |
 | LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29), Fahrzeuge halten vor ihnen (Z18) | geplant, Entscheidungen offen |
 | LW-4 | Kleinanimationen (Z56) | geplant, Abstimmung mit der statischen Weltdarstellung |
 | später | Fußgängerdialoge (Z26, Z27), Umgebungsgeräusche (Z60 ff.) | gesonderte Entscheidung |
@@ -60,7 +60,15 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - AK-LW1-6: Bestehende Unit- und E2E-Tests unverändert grün; Verkehr pausiert mit Menü und Dialogen.
 - AK-LW1-7 (manuell, offen): Eindruck und Leistung auf dem Schüler-iPad.
 
-## 4. Offene Entscheidungen (einzeln beim Game Director)
+## 4. LW-2 Ampeln (umgesetzt)
+- **Wichtige Kreuzungen (Z16):** Knoten, an denen zwei Hauptstraßen zusammentreffen, aus dem Fahrspurgraphen abgeleitet (`src/traffic/signals.ts`). In Zahlenheim die vier Einmündungen der Ausfallstraßen in den Ring: Nordtangente, Südtangente, Brückenstraße, Bahnhofstraße.
+- **Regelung:** Die Ampel regelt die Zufahrten der beiden Hauptstraßen in den Kreuzungsbereich; Einfahrt nur bei Grün. Nebenzufahrten im selben Kreuzungsbereich (Altstadtgassen, Handwerkerweg) bleiben ohne Ampel und fahren nach der Vorfahrtsregel aus LW-1, wenn der Bereich frei ist. Wer länger als 8 s an einer Haltelinie wartet, rückt in der Reihenfolge vor.
+- **Phasen (vorläufig, L-E8):** Hauptrichtung (Ring) 10 s Grün, 2 s Gelb, 1 s alle Rot, Nebenrichtung 6 s Grün, 2 s Gelb, 1 s alle Rot; Umlauf 22 s, je Ampel um 7 s versetzt. Nie beide Richtungen zugleich frei.
+- **Darstellung:** je geregelter Zufahrt ein Signalgeber am rechten Fahrbahnrand kurz vor der Haltelinie, drei Lampen entlang der Fahrtrichtung (Rot vorn), harter Wechsel ohne Überblendung (Stilregel), Farben aus Palette v2 (A1, A2, A3). Programmgesteuert, keine Asset-Datei, keine Kollision (GR-12). Vorläufige Grafik.
+- **Nicht umgesetzt:** Fußgängerampeln, Haltelinien auf der Fahrbahn, Bedarfsampeln. Die Ampeln gelten nur für den automatischen Verkehr; die Spielfigur und ihr Fahrzeug sind nicht gebunden (keine Strafen, Z21).
+- **Akzeptanzkriterien:** AK-LW2-1 vier Ampelkreuzungen mit zwölf Signalgebern am rechten Rand; AK-LW2-2 nie beide Richtungen frei, Gelb und Alles-Rot im Umlauf; AK-LW2-3 in zehn Minuten mit 20 Fahrzeugen keine Einfahrt bei Rot; AK-LW2-4 LW-1-Kriterien weiter erfüllt; AK-LW2-5 (manuell, offen) Erkennbarkeit auf dem iPad.
+
+## 5. Offene Entscheidungen (einzeln beim Game Director)
 | ID | Frage | Empfehlung |
 |---|---|---|
 | L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |
@@ -70,3 +78,4 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | Verkehr: gedämpfte Farbvarianten der Kleinwagen; Fußgänger: Baukasten aus der Spielfigur mit Rampentausch, skriptgestützt |
 | L-E6 | Fußgängerdialoge | später, Textentwürfe zur Freigabe |
 | L-E7 | Umgebungsgeräusche | später, eigene Entscheidung zu Quellen und Lizenz |
+| L-E8 | Ampelstandorte und Phasen | vier Einmündungen der Ausfallstraßen, Phasen wie Abschnitt 4 |

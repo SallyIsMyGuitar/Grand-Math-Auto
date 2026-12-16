@@ -30,6 +30,19 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('LW-2: zwölf Signalgeber an vier Ampelkreuzungen, die Farben wechseln', async ({ page }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    type Head = { lane: number; color: string };
+    const ampeln = (): Promise<Head[]> => page.evaluate(() => (window as unknown as { __gma: { ampeln(): Head[] } }).__gma.ampeln());
+    const a = await ampeln();
+    expect(a).toHaveLength(12);
+    for (const h of a) expect(['green', 'yellow', 'red']).toContain(h.color);
+    await simWait(page, 12);
+    const b = await ampeln();
+    expect(b.some((h, i) => h.color !== a[i]!.color)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('Diedorf-Testfixture bleibt ohne Verkehr, auch mit ?verkehr=an', async ({ page }) => {
     const errors = await openGame(page, '?verkehr=an');
     expect(await verkehr(page)).toBeNull();

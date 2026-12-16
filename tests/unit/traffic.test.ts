@@ -3,6 +3,7 @@ import { CAR, vehicleOverlapsAny } from '../../src/entities/vehicle';
 import { GameCore, NO_INPUT } from '../../src/game/core';
 import { buildLaneGraph, pointAt, type LaneGraph } from '../../src/traffic/laneGraph';
 import { TrafficSim, groupNodes, type TrafficObstacle } from '../../src/traffic/simulation';
+import { SIGNAL_CYCLE, findSignals, signalColors } from '../../src/traffic/signals';
 import { TRAFFIC_CAR_COUNT, TRAFFIC_ROAD_CLASSES, TRAFFIC_UTURN_AFTER } from '../../src/traffic/config';
 import { MAP_REGISTRY } from '../../src/world/maps';
 import { buildZahlenheimSpec } from '../../src/world/maps/zahlenheim';
@@ -206,5 +207,54 @@ describe('LW-1 Anbindung im Spielkern', () => {
     const t0 = performance.now();
     for (let t = 0; t < 60 * 600; t++) sim.step(DT, []);
     expect(performance.now() - t0).toBeLessThan(3000);
+  });
+});
+
+describe('LW-2 Ampeln', () => {
+  it('Ampeln an den vier Einmündungen der Ausfallstraßen in den Ring (zwei Hauptstraßen)', () => {
+    const sigs = findSignals(graph).map((s) => `${graph.nodes[s.node]!.x}/${graph.nodes[s.node]!.y}`).sort();
+    expect(sigs).toEqual(['1840/1808', '2384/1360', '2768/2480', '3280/2064']);
+  });
+
+  it('nie beide Richtungen zugleich frei; Umlauf mit Gelb und Alles-Rot', () => {
+    const sig = findSignals(graph)[0]!;
+    const seen = new Set<string>();
+    for (let t = 0; t < SIGNAL_CYCLE * 3; t += 0.1) {
+      const c = signalColors(sig, t);
+      expect(c.h === 'red' || c.v === 'red').toBe(true);
+      seen.add(`${c.h}-${c.v}`);
+    }
+    expect(seen).toEqual(new Set(['green-red', 'yellow-red', 'red-red', 'red-green', 'red-yellow']));
+  });
+
+  it('kein Fahrzeug fährt bei Rot in eine Ampelkreuzung ein (zehn Minuten, 20 Fahrzeuge)', () => {
+    const sim = new TrafficSim(graph, 'ampel', 20);
+    let entries = 0;
+    let onRed = 0;
+    for (let t = 0; t < 60 * 600; t++) {
+      const before = sim.cars.map((c) => c.route[0]!);
+      const colors = sim.cars.map((c) => (c.route[0]!.kind === 'lane' ? sim.gateColor((c.route[0] as { index: number }).index) : null));
+      sim.step(DT, []);
+      sim.cars.forEach((c, i) => {
+        if (colors[i] === null || c.route[0] === before[i]) return;
+        entries++;
+        if (colors[i] === 'red') onRed++;
+      });
+    }
+    expect(entries).toBeGreaterThan(50);
+    expect(onRed).toBe(0);
+  });
+
+  it('Signalgeber stehen am rechten Fahrbahnrand jeder geregelten Zufahrt', () => {
+    const sim = new TrafficSim(graph, 'geber', 0);
+    const heads = sim.signalHeads();
+    expect(heads.length).toBe(sim.gates.size);
+    for (const h of heads) {
+      const lane = graph.lanes[h.lane]!;
+      const road = spec.roads!.find((r) => r.id === lane.roadId)!;
+      // Abstand zur Mittellinie größer als die halbe Fahrbahn, auf der rechten Seite.
+      const across = road.axis === 'h' ? (h.y - road.at) * lane.dir.x : -(h.x - road.at) * lane.dir.y;
+      expect(across).toBeGreaterThan(lane.halfWidth);
+    }
   });
 });
