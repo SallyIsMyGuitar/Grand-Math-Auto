@@ -19,7 +19,7 @@ Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auft
 | O-2 | Bäume, Sträucher, Hecken, Laternen, Bänke, Blumenkübel und Gebäudeschilder als Pixel-Art | AK-O2-1 nur Palette v2 und Schattenebene; AK-O2-2 Bäume mit Kontur, Lichtkante oben links, Schlagschatten nach Südosten, zwei Arten (Laub, Nadel); AK-O2-3 Laternen ohne Leuchthof (Z58); AK-O2-4 Schilder als Pixelplakette in der Pixelschrift; AK-O2-5 Lage und Größe aus der Objektbox, Kollision und Kartendaten unverändert; AK-O2-6 klassischer Stil unverändert | umgesetzt, Draft-PR |
 | O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte im Maßstab der Spielfigur | AK-O3-1 Körperraster und Idle-Regeln wie F-02/F-03 (16 × 24, Anker (8, 12), 4 Idle-Bilder); AK-O3-2 Jackenfarbe nach Katalogfarbe, nie die rote Jacke der Spielfigur; AK-O3-3 Kennzeichen nach Katalog (`accessory`); AK-O3-4 Erzeugung nach dem Ausgabeordnerverfahren (GR-54/GR-57), bestehende Serienassets bytegleich; AK-O3-5 alle acht Lehrkräfte als Pixel-Sprites im Spiel | umgesetzt, Draft-PR |
 | O-4 | HUD und Dialog-UI einheitlich; Titel nur „Zahlenheim“ (O-E3) | AK-O4-1 HUD-Titel nur „Zahlenheim“ in der Pixelschrift, kein Prototyp-Hinweis im HUD; AK-O4-2 Entwicklungsstand und Kartenname weiter im Menü; AK-O4-3 Diedorf-Testkarte unverändert (Name und Hinweis); AK-O4-4 Dialog: Angebotsblock und Größenwahl mit eckigen Pixelkanten, je Panel nur die Hauptaktion gelb; AK-O4-5 Maße und Trefferflächen unverändert (HUD-Layout- und Touch-Tests grün) | umgesetzt, Draft-PR |
-| O-5 | Porträts der sieben übrigen Lehrkräfte (O-E2) | AK-O5-1 je Lehrkraft ein Prompt nach dem Muster R-08/B-02; AK-O5-2 Teilpalette 16–24 Farben aus Palette v2; AK-O5-3 Kennzeichen und Farben wie die Weltfigur aus O-3; AK-O5-4 nur fiktive Figuren, keine Schrift oder Zahlen | Prompts vorbereitet (`docs/zahlenheim/optik/o5-portraet-prompts.md`), O-E2 entschieden, Bilder warten auf die Erzeugung in ChatGPT |
+| O-5 | Porträts der sieben übrigen Lehrkräfte (O-E2) | AK-O5-1 je Lehrkraft ein Prompt nach dem Muster R-08/B-02; AK-O5-2 Teilpalette 16–24 Farben aus Palette v2; AK-O5-3 Kennzeichen und Farben wie die Weltfigur aus O-3; AK-O5-4 nur fiktive Figuren, keine Schrift oder Zahlen | **umgesetzt**: Prompts (Draft-PR #62) und Einbindung der sieben Porträts im Dialog; gestalterisch abgenommen (O-F3) |
 | später | Wahrzeichen (Kirche, Schule, Rathaus) über die Asset-Pipeline (O-E1, zweite Stufe) | – | nicht begonnen |
 
 ## 3. O-1 – Laufzeit-Pixel-Art der Chunk-Texturen
@@ -53,7 +53,14 @@ Vorher-nachher: `docs/zahlenheim/optik/` (Screenshots iPad-Querformat, Container
 - Dialog und Menü (`src/ui/styles.css`, nur Darstellung): Angebotsblock als eingelassene Fläche mit Pixelrahmen statt gestrichelter Karte, Größenwahl mit eckigen Kanten, „Schließen“ und „Zur Weltenauswahl“ im dunklen Panelrahmen, damit je Panel nur die Hauptaktion gelb ist.
 - Bilder: `docs/zahlenheim/optik/o4-hud.png`, `o4-dialog.png`, `o4-menu.png`.
 
+## 5b. O-5 – Porträts
+- Sieben Porträts (Herr Ziffer, Frau Bruchmann, Herr Komma, Frau Maß, Frau Kubik, Herr Unbekannt, Frau Zufall), vom Game Director nach O-E2 in ChatGPT erzeugt und auf 128 × 128 mit Palette v2 nachbearbeitet (16.12.2026). Agentenprüfung: deckend, 16–19 Farben, keine Farbe außerhalb der Palette v2.
+- Quellen `art/portraet/` (zugeliefert wie `art/schrift/`, nicht von der Pipeline erzeugt; `art/src` bleibt vollständig erzeugt), Auslieferung als Byte-Kopie über die Serienpipeline (`AUSLIEFERUNG_KOPIEN`, Sollbestand 255 Dateien), Assetregister ergänzt. Die KI-Ausgangsbilder liegen beim Game Director und sind nicht im Repository.
+- `src/ui/portraits.ts`: alle acht Lehrkräfte mit Porträt im Dialog.
+- Bilder: `docs/zahlenheim/optik/o5-portraets-uebersicht.png`, `o5-dialog-herr-ziffer.png`, `o5-dialog-frau-zufall.png`.
+
 ## 6. Tests
+- O-5: `tests/unit/auslieferung.test.ts` (Byte-Kopien, jede Lehrkraft mit 128 × 128-Porträt und Eintrag), `assets-serie.test.ts` (255 Dateien), E2E `zahlenheim-lehrkraefte` (Porträt Winkel und Bruchmann).
 - O-4: `tests/unit/world/worldspec.test.ts` (hudTitle bei Zahlenheim, nicht bei Diedorf; Validierung). E2E iPad-Querformat: app, worlds, weltenauswahl, hud-layout, providers(-touch), zahlenheim-lehrkraefte, zahlenheim-mission, prod – 131 bestanden.
 - O-3: `tests/unit/pixel-art.test.ts` (Atlasrahmen aller acht Lehrkräfte), `tests/unit/assets-serie.test.ts` (Sollbestand 248, 206 Assets).
 - `tests/unit/pixel-stil.test.ts`: O-2 Darstellungshinweise je Objekt, Baum einmal und nur in Palettenfarben, klassischer Stil unverändert; O-1 Palette (45 Farben, Zuordnung, Rampen), Materialzuordnung der Kartenmuster, Pixel-Stil nur mit Palettenfarben und ohne `arc`, Uferkante, klassischer Stil unverändert, Schattenparameter.
