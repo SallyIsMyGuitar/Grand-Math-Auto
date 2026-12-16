@@ -7,6 +7,12 @@
 - Darstellung: Fußgänger als umgefärbte Spielfigur (16 Varianten aus Palette v2, nie rote Jacke; `src/scenes/pixelArt/passanten.ts`, Vorschlag L-E5), keine neuen Grafikdateien. Testschnittstelle `__gma.fussgaenger()`.
 - Tests: `tests/unit/pedestrians.test.ts` (11), angepasster Dichtetest in `traffic.test.ts`, ein E2E-Test in `zahlenheim-verkehr.spec.ts`.
 
+## Unveröffentlicht – O-1 Pixel-Art-Darstellung der ganzen Karte Zahlenheim (O-E0, O-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- Chunk-Painter mit Stil `pixel` (nur Karte `zahlenheim`): Bodenmuster als Pixel-Art im Stil der Referenzkacheln R-01 bis R-07 (`src/scenes/chunks/pixelTiles.ts`), alle Farben aus der Palette v2 (`src/scenes/chunks/palette.ts`), Kreise und Vielecke ohne Kantenglättung, Uferkanten an Gewässern, Schlagschatten der Gebäude nach Südosten (4 px, N0, 35 %).
+- Unverändert: Kartendaten, Kollision, Vertikalschnitt am Marktplatz, Testfixtures (Stil `klassisch`).
+- Neu `OPTIK_ZAHLENHEIM.md` (Teildokument), `DECISIONS.md` O-E0, O-E1, O-E3; Vorher-nachher-Bilder unter `docs/zahlenheim/optik/`.
+- Tests: neue `tests/unit/pixel-stil.test.ts`; Poller-Prüfung (GRAFIK-05.2) im Pixel-Stil.
+
 ## Unveröffentlicht – LW-2 Ampeln in Zahlenheim (L-E0, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/traffic/signals.ts`: Ampelkreuzungen aus dem Fahrspurgraphen (zwei Hauptstraßen; in Zahlenheim vier), feste Phasen mit Gelb und Alles-Rot, je Ampel versetzt (vorläufig).
 - `TrafficSim`: Einfahrt geregelter Zufahrten nur bei Grün; lange Wartende rücken vor; `signalHeads()` für die Darstellung.

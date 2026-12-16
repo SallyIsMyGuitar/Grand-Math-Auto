@@ -4,6 +4,8 @@
 
 Dieses Dokument ist die verbindliche gestalterische Leitlinie für die Spielwelt Zahlenheim. Es präzisiert Z50–Z59 (`DECISIONS.md` D28, `WORLD_ZAHLENHEIM.md` Abschnitt 14), N93–N98 und G8. Es beschreibt das **Ziel**. **Ist-Stand (13.12.2026):** Palette v2 liegt als Datei vor (`art/palette/`), die Referenzassets R-01 bis R-08 sind erzeugt und gestalterisch endgültig freigegeben (`art/src/`, GR-35, GR-38; Asset-Pipeline-Tests verbindlich in der CI, GR-40). Das veröffentlichte Spiel (`main`) zeichnet Zahlenheim weiterhin mit programmgesteuerten Mustern (ZD-09) und vorläufigen Vektorfiguren (G8, ZH-22); auf diesem Stand gibt es keine Umstellung des Renderings. Serienproduktion (GRAFIK-04.2) und Spielintegration des Vertikalschnitts (GRAFIK-05) liegen nur auf separaten Branches mit eigenen Draft-PRs vor, sind nicht freigegeben und nicht veröffentlicht.
 
+**Nachtrag 16.12.2026 (O-1, `OPTIK_ZAHLENHEIM.md`):** Die ganze Karte wird zur Laufzeit im Pixel-Art-Stil mit Palette v2 gezeichnet (Bodenmuster, Wasser, Dächer, Schlagschatten); nicht gestalterisch abgenommen. Der Ist-Stand oben ist insoweit überholt.
+
 **Lesart:** Ohne Kennzeichen = verbindlich. **Ausgangswert** = vorläufiger Wert, der in GRAFIK-02 erprobt und danach bestätigt oder angepasst wird. **Erprobung** = technisch zu prüfen, keine Zusage. **Offen** = nicht entschieden.
 
 **Abgrenzung:** Keine Konzeptänderung an Spielmechanik, Missionen oder Mathematik. Grafik führt keine Mechaniken ein (Ampeln, Fußgänger, Verkehr werden gestaltet, nicht nebenbei implementiert). Die Roadmap bleibt pausiert (D25); jede Umsetzung braucht einen gesonderten Auftrag.

@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import type { RenderModel } from '../../world/renderModel';
 import type { Rect } from '../../world/types';
 import { chunkBox, chunkKey, resolveChunkConfig, ChunkResidency, type ChunkConfig, type ChunkCoord, type ResidencyStats } from './chunkMath';
-import { paintChunk, type ChunkOverlay } from './chunkPainter';
+import { clearSchattenFlaeche, paintChunk, type ChunkOverlay, type ChunkStil } from './chunkPainter';
 import { clearPatternCache } from './patterns';
+import { clearPixelTileCache } from './pixelTiles';
 
 /** Messwerte des Chunk-Renderers. `computedBytes` ist **berechnet**, kein beobachteter Speicherbedarf. */
 export interface ChunkStats extends ResidencyStats {
@@ -54,6 +55,8 @@ export class ChunkRenderer {
     options: Partial<ChunkConfig> = {},
     /** Eingebackene statische Bildschichten (GRAFIK-05, Vertikalschnitt); Standard: keine. */
     private readonly overlays: readonly ChunkOverlay[] = [],
+    /** O-1: Darstellungsstil der Chunk-Texturen (Standard: bisherige Darstellung). */
+    private readonly stil: ChunkStil = 'klassisch',
   ) {
     this.config = resolveChunkConfig(options);
     this.residency = new ChunkResidency(this.config, model.width, model.height);
@@ -83,7 +86,7 @@ export class ChunkRenderer {
     canvas.height = box.h;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D nicht verfügbar (Chunk-Renderer)');
-    paintChunk(ctx, this.model, box, this.overlays);
+    paintChunk(ctx, this.model, box, this.overlays, this.stil);
     const key = chunkKey(c.cx, c.cy);
     const textureKey = `chunk:${this.id}:${key}`;
     const texture = this.scene.textures.addCanvas(textureKey, canvas);
@@ -144,5 +147,7 @@ export class ChunkRenderer {
     this.destroyed = true;
     this.residency.clear((key) => this.release(key));
     clearPatternCache();
+    clearPixelTileCache();
+    clearSchattenFlaeche();
   }
 }
