@@ -368,6 +368,8 @@ export interface SkizzenWinkel {
   readonly beschriftung: string | null;
   /** Rechter Winkel: Bogen mit Punkt (MATH_STYLE_GUIDE). */
   readonly recht: boolean;
+  /** false: nur die Beschriftung im Winkelfeld, ohne Bogen (z. B. nicht benötigte Winkel am Geradenkreuz). */
+  readonly bogen?: boolean;
 }
 
 /** Kreis um einen benannten Punkt; `flaeche` füllt die Kreisfläche. */

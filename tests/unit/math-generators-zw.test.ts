@@ -13,6 +13,13 @@ export const ZW_FAMILIEN: Record<string, readonly [string[], string[], string[]]
   'M05-DAT-03': [['ablesen', 'hoechster-wert'], ['groesster-anstieg', 'zunahme'], ['abnahme', 'zwischenwert']],
   'M05-DAT-04': [['ein-feld'], ['zwei-schritte'], ['aus-text']],
   'M05-KOM-01': [['baum-zaehlen', 'zaehlprinzip-zwei'], ['baum-ergaenzen', 'zaehlprinzip-drei'], ['baum-ohne-wiederholung', 'plaetze', 'ziffern-drei', 'ziffern-zwei']],
+  'M05-FIG-01': [['art-erkennen', 'zugehoerigkeit'], ['gerade-und-strecke'], ['anzahl-wahr']],
+  'M05-FIG-02': [['abstand', 'lage-wort'], ['abstand-parallelen', 'schreibweise'], ['punkt-mit-abstand', 'schreibweise-verneinung']],
+  'M05-FIG-03': [['durchmesser', 'radius'], ['begriff', 'sachaufgabe'], ['mittelpunktabstand', 'reihe']],
+  'M05-FIG-04': [['dreieck-winkel', 'viereck-erkennen'], ['dreieck-seiten', 'viereck-eigenschaft'], ['dreieck-seiten-und-winkel']],
+  'M05-WIN-01': [['scheitel', 'winkelart-bild'], ['bezeichnung', 'winkelart-groesse'], ['bezeichnung-ueberstumpf', 'passende-groesse']],
+  'M05-WIN-02': [['nebenwinkel', 'scheitelwinkel'], ['drei-geraden', 'drei-geraden-scheitel'], ['bedingung-summe', 'bedingung-unterschied', 'bedingung-vielfaches']],
+  'M05-KOS-01': [['koordinate-ablesen', 'punkt-waehlen'], ['koordinaten-waehlen', 'quadrant'], ['rechteck-ergaenzen', 'verschieben']],
 };
 
 const N = 400;

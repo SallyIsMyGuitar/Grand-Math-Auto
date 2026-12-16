@@ -14,7 +14,8 @@ export type ZwAntwort =
 
 export interface ZwDraft {
   readonly variant: string;
-  readonly params: Record<string, TaskParamValue | readonly TaskParamValue[]>;
+  /** Parameter; verschachtelte Listen werden als JSON-Text abgelegt (Parametervertrag ist flach). */
+  readonly params: Record<string, unknown>;
   readonly prompt: string;
   readonly promptFormula?: string | null;
   readonly figure?: TaskFigure | null;
@@ -38,7 +39,7 @@ export function zwGenerator(generatorId: string, topicId: string, grade: 5 | 6, 
       grade,
       request,
       variant: d.variant,
-      params: d.params,
+      params: flachParams(d.params),
       prompt: d.prompt,
       promptFormula: d.promptFormula ?? null,
       figure: d.figure ?? null,
@@ -64,6 +65,15 @@ export function zwGenerator(generatorId: string, topicId: string, grade: 5 | 6, 
     return buildTask({ ...basis, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
   };
   return { generatorId, topicId, grade, generate };
+}
+
+function flachParams(p: Record<string, unknown>): Record<string, TaskParamValue | readonly TaskParamValue[]> {
+  const out: Record<string, TaskParamValue | readonly TaskParamValue[]> = {};
+  for (const [k, v] of Object.entries(p)) {
+    if (Array.isArray(v) && v.some((x) => Array.isArray(x) || (x !== null && typeof x === 'object'))) out[k] = JSON.stringify(v);
+    else out[k] = v as TaskParamValue | readonly TaskParamValue[];
+  }
+  return out;
 }
 
 /** Wählt k verschiedene Elemente in zufälliger Reihenfolge. */

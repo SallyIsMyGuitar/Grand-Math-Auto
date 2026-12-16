@@ -32,6 +32,13 @@ import { dat02 } from './generators/dat02';
 import { dat03 } from './generators/dat03';
 import { dat04 } from './generators/dat04';
 import { kom01 } from './generators/kom01';
+import { fig01 } from './generators/fig01';
+import { fig02 } from './generators/fig02';
+import { fig03 } from './generators/fig03';
+import { fig04 } from './generators/fig04';
+import { win01 } from './generators/win01';
+import { win02 } from './generators/win02';
+import { kos01 } from './generators/kos01';
 
 /** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
 export const generators: readonly GeneratorDefinition[] = [
@@ -66,6 +73,14 @@ export const generators: readonly GeneratorDefinition[] = [
   dat03,
   dat04,
   kom01,
+  // ZW-2: Herr Winkel, Jahrgangsstufe 5
+  fig01,
+  fig02,
+  fig03,
+  fig04,
+  win01,
+  win02,
+  kos01,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

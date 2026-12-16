@@ -359,6 +359,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
   const S = (p: P): string => `${f(X(p[0]))},${f(Y(p[1]))}`;
   const inhalt: string[] = [];
   const hinder: P[] = []; // Bildschirmpunkte, die Beschriftungen meiden sollen
+  const boxen: Box[] = []; // Beschriftungen, die im Bild liegen müssen
   const breite = w * u + 2 * PAD;
   const hoehe = h * u + 2 * PAD;
 
@@ -376,8 +377,9 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
       `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${FARBEN.linie}" stroke-width="1.8" marker-end="url(#${id}-pfeil)"/>`;
     inhalt.push(pfeil(X(box.x0), Y(0), X(box.x1), Y(0)));
     inhalt.push(pfeil(X(0), Y(box.y0), X(0), Y(box.y1)));
-    inhalt.push(text('x', X(box.x1) - 6, Y(0) + 14, { groesse: KLEIN }));
-    inhalt.push(text('y', X(0) - 12, Y(box.y1) + 6, { groesse: KLEIN }));
+    inhalt.push(text('x', X(box.x1) + 8, Y(0), { groesse: KLEIN }));
+    inhalt.push(text('y', X(0), Y(box.y1) - 9, { groesse: KLEIN }));
+    boxen.push(textBox('x', X(box.x1) + 8, Y(0), KLEIN, 'middle'), textBox('y', X(0), Y(box.y1) - 9, KLEIN, 'middle'));
     for (let x = k.xMin; x <= k.xMax; x++) {
       if (x === 0) continue;
       inhalt.push(`<line x1="${f(X(x))}" y1="${f(Y(0) - 3)}" x2="${f(X(x))}" y2="${f(Y(0) + 3)}" stroke="${FARBEN.linie}" stroke-width="1.2"/>`);
@@ -445,7 +447,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
         [q[0] + nrm[0] * 14, q[1] + nrm[1] * 14],
         [q[0] - nrm[0] * 14, q[1] - nrm[1] * 14],
       ];
-      namen.push(platziere(l.name, kand, hinder, { breite, hoehe }));
+      namen.push(platziere(l.name, kand, hinder, { breite, hoehe }, SCHRIFT, boxen));
     }
   }
   for (const s of fig.streckenText) {
@@ -456,7 +458,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     const len = Math.hypot(d[0], d[1]) || 1;
     const nrm: P = [-d[1] / len, d[0] / len];
     const abst = 10 + textBreite(s.text, KLEIN) * Math.abs(nrm[0]) * 0.5 + 4;
-    namen.push(platziere(s.text, [[m[0] + nrm[0] * abst, m[1] + nrm[1] * abst], [m[0] - nrm[0] * abst, m[1] - nrm[1] * abst]], hinder, { breite, hoehe }, KLEIN));
+    namen.push(platziere(s.text, [[m[0] + nrm[0] * abst, m[1] + nrm[1] * abst], [m[0] - nrm[0] * abst, m[1] - nrm[1] * abst]], hinder, { breite, hoehe }, KLEIN, boxen));
   }
   for (const wi of fig.winkel) {
     const s = hole(wi.scheitel);
@@ -467,8 +469,10 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     const r = (wi.recht ? 16 : 24) / u;
     const q = bogenPunkte(s, r, w1, w2);
     const fl = [s, ...q];
-    inhalt.push(`<polygon points="${fl.map(S).join(' ')}" fill="#fde68a" fill-opacity="0.55" stroke="none"/>`);
-    inhalt.push(`<polyline points="${q.map(S).join(' ')}" fill="none" stroke="${FARBEN.linie}" stroke-width="1.5" data-art="winkelbogen"/>`);
+    if (wi.bogen !== false) {
+      inhalt.push(`<polygon points="${fl.map(S).join(' ')}" fill="#fde68a" fill-opacity="0.55" stroke="none"/>`);
+      inhalt.push(`<polyline points="${q.map(S).join(' ')}" fill="none" stroke="${FARBEN.linie}" stroke-width="1.5" data-art="winkelbogen"/>`);
+    }
     let ende = w2;
     while (ende <= w1) ende += 360;
     const mitte = (((w1 + ende) / 2) * Math.PI) / 180;
@@ -480,6 +484,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
       const rr = (wi.recht ? 16 : 24) + 8 + tw * 0.45;
       const c: P = [X(s[0]) + rr * Math.cos(mitte), Y(s[1]) - rr * Math.sin(mitte)];
       namen.push(text(wi.beschriftung, c[0], c[1], { groesse: KLEIN, art: 'winkel-text' }));
+      boxen.push(textBox(wi.beschriftung, c[0], c[1], KLEIN, 'middle'));
       hinder.push(c);
     }
   }
@@ -497,19 +502,24 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
       kand.push([q[0] + 14 * Math.cos(wk), q[1] - 14 * Math.sin(wk)]);
     }
     const andere = fig.punkte.filter((o) => o !== p).map((o) => [X(o.x), Y(o.y)] as P);
-    namen.push(platziere(p.name, kand, [...hinder, ...andere], { breite, hoehe }));
+    namen.push(platziere(p.name, kand, [...hinder, ...andere], { breite, hoehe }, SCHRIFT, boxen));
     hinder.push(q);
   }
   inhalt.push(...namen);
   const defs = fig.koordinaten
     ? `<marker id="${id}-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${FARBEN.linie}"/></marker>`
     : '';
-  const vb: [number, number, number, number] = [0, 0, breite, hoehe];
+  // Bild so erweitern, dass alle Beschriftungen vollständig sichtbar sind.
+  const vx0 = Math.min(0, ...boxen.map((b) => b.x0 - 3));
+  const vy0 = Math.min(0, ...boxen.map((b) => b.y0 - 3));
+  const vx1 = Math.max(breite, ...boxen.map((b) => b.x1 + 3));
+  const vy1 = Math.max(hoehe, ...boxen.map((b) => b.y1 + 3));
+  const vb: [number, number, number, number] = [vx0, vy0, vx1 - vx0, vy1 - vy0];
   return huelle(id, fig.koordinaten ? 'Koordinatensystem' : 'Geometrische Skizze', beschreibeSkizze(fig), vb, defs, inhalt);
 }
 
 /** Wählt unter den Kandidaten den Platz mit dem größten Abstand zu den Hindernissen (innerhalb des Bildes). */
-function platziere(t: string, kand: readonly P[], hinder: readonly P[], bild: { breite: number; hoehe: number }, groesse = SCHRIFT): string {
+function platziere(t: string, kand: readonly P[], hinder: readonly P[], bild: { breite: number; hoehe: number }, groesse = SCHRIFT, boxen?: Box[]): string {
   let best = kand[0]!;
   let bestWert = -Infinity;
   for (const c of kand) {
@@ -521,7 +531,21 @@ function platziere(t: string, kand: readonly P[], hinder: readonly P[], bild: { 
       bestWert = wert;
     }
   }
+  boxen?.push(textBox(t, best[0], best[1], groesse, 'middle'));
   return text(t, best[0], best[1], { groesse, art: 'name' });
+}
+
+interface Box {
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+}
+
+function textBox(t: string, x: number, y: number, groesse: number, anker: 'start' | 'middle' | 'end'): Box {
+  const w = textBreite(t, groesse);
+  const x0 = anker === 'start' ? x : anker === 'end' ? x - w : x - w / 2;
+  return { x0, y0: y - groesse * 0.6, x1: x0 + w, y1: y + groesse * 0.6 };
 }
 
 function beschreibeSkizze(fig: GeoSkizzeFigure): string {
