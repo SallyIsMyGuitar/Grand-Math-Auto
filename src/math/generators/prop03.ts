@@ -401,9 +401,22 @@ function hinweiseProzentsatz(gw: Rational, pw: Rational, einheit: string): { h1:
 // Sachkontexte und Wertebereiche
 // ---------------------------------------------------------------------------
 
-const ZAEHLWERTE: readonly Rational[] = [20, 40, 60, 80, 100, 120, 160, 200, 240, 300, 400, 600].map((n) =>
-  fromInteger(n),
-);
+/**
+ * Realistische Personenzahlen je Kontext (Q13, MB-4; Grenzwerte zur fachlichen Prüfung durch den Game Director):
+ * Klasse 20 bis 32 Kinder, Schule 300 bis 800 Kinder, Verein 40 bis 300 Mitglieder. Bei Klassengrößen passt nicht jeder
+ * Prozentsatz zu jeder Zahl; `prozentsatzFuer` wählt dann nur Prozentsätze mit ganzzahligem Prozentwert.
+ */
+const KLASSENGROESSEN: readonly Rational[] = [20, 24, 25, 28, 30, 32].map((n) => fromInteger(n));
+const SCHULGROESSEN: readonly Rational[] = [300, 400, 500, 600, 800].map((n) => fromInteger(n));
+const VEREINSGROESSEN: readonly Rational[] = [40, 60, 80, 100, 120, 160, 200, 240, 300].map((n) => fromInteger(n));
+
+/** Prozentsatz aus `saetze`, dessen Prozentwert bei Zählwörtern ganzzahlig ist (Geld und Liter: jeder Satz). */
+function prozentsatzFuer(rand: RandomSource, gw: Rational, saetze: readonly number[], einheit: string): number {
+  if (einheit === '€' || einheit === 'ℓ') return rand.pick(saetze);
+  const passend = saetze.filter((p) => isInteger(mul(gw, anteil(p))));
+  if (passend.length === 0) throw new Error(`Kein ganzzahliger Prozentwert für ${gw.n}`);
+  return rand.pick(passend);
+}
 const GELDWERTE: readonly Rational[] = [40, 60, 80, 120, 160, 200, 240, 320, 400, 480, 600, 800].map((n) =>
   fromInteger(n),
 );
@@ -449,7 +462,7 @@ const PROZENTWERT_KONTEXTE: readonly ProzentwertKontext[] = [
     handlung: 'sind in der fünften Jahrgangsstufe',
     frage: 'Wie viele Kinder sind das?',
     einheit: 'Kinder',
-    werte: ZAEHLWERTE,
+    werte: SCHULGROESSEN,
   },
   {
     praefix: 'Ein Sportverein hat',
@@ -457,7 +470,7 @@ const PROZENTWERT_KONTEXTE: readonly ProzentwertKontext[] = [
     handlung: 'spielen Fußball',
     frage: 'Wie viele Mitglieder sind das?',
     einheit: 'Mitglieder',
-    werte: ZAEHLWERTE,
+    werte: VEREINSGROESSEN,
   },
   {
     praefix: 'Ein Schwimmbecken fasst',
@@ -518,7 +531,7 @@ const GRUNDWERT_KONTEXTE: readonly GrundwertKontext[] = [
     bezug: 'einer Klasse besuchen die Musik-AG',
     ganzes: 'der Klasse',
     frage: 'Wie viele Kinder sind in der Klasse?',
-    werte: ZAEHLWERTE,
+    werte: KLASSENGROESSEN,
   },
   {
     einheit: '€',
@@ -539,7 +552,7 @@ const GRUNDWERT_KONTEXTE: readonly GrundwertKontext[] = [
     bezug: 'eines Vereins nehmen an einem Ausflug teil',
     ganzes: 'des Vereins',
     frage: 'Wie viele Mitglieder hat der Verein?',
-    werte: ZAEHLWERTE,
+    werte: VEREINSGROESSEN,
   },
 ];
 
@@ -554,7 +567,7 @@ interface ProzentsatzKontext {
 const PROZENTSATZ_KONTEXTE: readonly ProzentsatzKontext[] = [
   {
     einheit: 'Kinder',
-    kopf: 'In einer Klasse sind es',
+    kopf: 'In einer Klasse sind',
     satzVor: '',
     satzNach: ' davon spielen Basketball.',
     frage: 'Wie viel Prozent der Klasse sind das?',
@@ -610,8 +623,8 @@ function grundwertFuer(rand: RandomSource, p: number, einheit: string): Rational
 
 function prozentwertEinfach(rand: RandomSource): Prop3Draft {
   const kontext = rand.pick(PROZENTWERT_KONTEXTE);
-  const p = rand.pick([10, 20, 25, 50, 75]);
   const gw = rand.pick(kontext.werte);
+  const p = prozentsatzFuer(rand, gw, [10, 20, 25, 50, 75], kontext.einheit);
   const pw = mul(gw, anteil(p));
   const h = hinweiseProzentwert(gw, p, kontext.einheit);
   return {
@@ -632,8 +645,8 @@ function prozentwertEinfach(rand: RandomSource): Prop3Draft {
 
 function grundwertEinfach(rand: RandomSource): Prop3Draft {
   const kontext = rand.pick(GRUNDWERT_KONTEXTE);
-  const p = rand.pick([20, 25, 50]);
   const gw = rand.pick(kontext.werte);
+  const p = prozentsatzFuer(rand, gw, [20, 25, 50], kontext.einheit);
   const pw = mul(gw, anteil(p));
   const h = hinweiseGrundwert(pw, p, kontext.einheit);
   return {
@@ -655,8 +668,8 @@ function grundwertEinfach(rand: RandomSource): Prop3Draft {
 function groesseErkennen(rand: RandomSource): Prop3Draft {
   const geld = rand.bool();
   const einheit = geld ? '€' : 'Kinder';
-  const p = rand.pick([10, 20, 25, 50]);
-  const gw = geld ? rand.pick(GELDWERTE) : rand.pick(ZAEHLWERTE);
+  const gw = geld ? rand.pick(GELDWERTE) : rand.pick(KLASSENGROESSEN);
+  const p = prozentsatzFuer(rand, gw, [10, 20, 25, 50], einheit);
   const pw = mul(gw, anteil(p));
   const g = menge(gw, einheit);
   const w = menge(pw, einheit);
@@ -664,7 +677,7 @@ function groesseErkennen(rand: RandomSource): Prop3Draft {
   const ziel = zielArt === 0 ? g.text : zielArt === 1 ? w.text : String(p);
   const aussage = geld
     ? `Für ein Klassenfest wurden ${g.text} gesammelt. ${w.text} davon stammen aus Spenden. Das sind ${p} % der Gesamtsumme.`
-    : `In einer Klasse sind es ${g.text}. ${w.text} davon spielen Basketball. Das sind ${p} % der Klasse.`;
+    : `In einer Klasse sind ${g.text}. ${w.text} davon spielen Basketball. Das sind ${p} % der Klasse.`;
   const bezeichnung = zielArt === 0 ? 'Grundwert GW' : zielArt === 1 ? 'Prozentwert PW' : 'Prozentsatz p';
   const drafts: readonly ChoiceDraft[] = [
     { text: 'Grundwert GW', correct: zielArt === 0 },
@@ -707,10 +720,10 @@ function groesseErkennen(rand: RandomSource): Prop3Draft {
 /** Einfache Prozentsatzaufgabe mit den Grundprozentsätzen der Stufe 1. */
 function prozentzahlEinfach(rand: RandomSource): Prop3Draft {
   const kontext = rand.pick(PROZENTSATZ_KONTEXTE);
-  const p = rand.pick([10, 20, 25, 50, 75]);
   const gw = rand.pick(
-    kontext.einheit === '€' ? GELDWERTE : kontext.einheit === 'ℓ' ? LITERVERTE : ZAEHLWERTE,
+    kontext.einheit === '€' ? GELDWERTE : kontext.einheit === 'ℓ' ? LITERVERTE : KLASSENGROESSEN,
   );
+  const p = prozentsatzFuer(rand, gw, [10, 20, 25, 50, 75], kontext.einheit);
   const pw = mul(gw, anteil(p));
   const h = hinweiseProzentsatz(gw, pw, kontext.einheit);
   return {

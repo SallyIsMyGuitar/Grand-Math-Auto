@@ -725,6 +725,6 @@ Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnit
 | MB-1 | Herr Ziffer, `herr-ziffer-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage und Dialogtext zur Freigabe; Review offen |
 | MB-2 | Frau Maß, Q15 (Literzeichen), `frau-mass-s1` | **umgesetzt**, Draft-PR, `offered: false`; Q15 nur Literzeichen; Prüfvorlage und Dialogtext zur Freigabe; Review offen |
 | MB-3 | Frau Kubik, `frau-kubik-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage (mit Abbildungen, O14) und Dialogtext zur Freigabe; Review offen |
-| MB-4 | Herr Komma, Q11, Q12, `herr-komma-s1` | offen |
+| MB-4 | Herr Komma, Q11, Q12, Q13 (Niveau 1), `herr-komma-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage, Dialogtext, Ersatz-Distraktor und Wertebereiche zur Freigabe; Review offen |
 | MB-5 | Herr Unbekannt, Q07, Q08, `herr-unbekannt-s1` | offen |
 

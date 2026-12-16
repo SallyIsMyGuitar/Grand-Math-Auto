@@ -43,9 +43,9 @@ Q01–Q15 stammen aus dem Analysebericht (E-09); Q16 ist ein neuer Korrekturbeda
 | Q08 | Malpunkt nicht nach Schwierigkeitsstufe | Notation | M06-ALG-01 (nachgewiesen); M06-ALG-02, M06-ALG-03, M06-PROP-01 zu prüfen | GW6-37, GW6-38, GW6-40 | offen; Zielnotation entschieden (E-03d) |
 | Q09 | Zahlvariable mit Einheit verbunden | Fachlich | M06-ALG-01 | GW6-37, GW6-40 | offen |
 | Q10 | Fehlerhafte Aufgabenformulierung | Sprache/Operator | M06-ALG-03 | GW6-44 | offen |
-| Q11 | Jahrgangsfremder Begriff „umgekehrt proportional“ in einer sichtbaren Musterlösungsbegründung | Jahrgangsabgrenzung | M06-PROP-01 | GW6-46 | offen bis zur technischen Korrektur; Ziel entschieden (E-10) |
-| Q12 | Sprachliche Fehler in Sachaufgaben | Sprache | M06-PROP-02, M06-ALG-01 | GW6-37, GW6-49, GW6-50 | offen |
-| Q13 | Unrealistische Klassen- und Personenzahlen | Realitätsbezug | M06-PROP-03 | GW6-53, GW6-54, GW6-55 | offen |
+| Q11 | Jahrgangsfremder Begriff „umgekehrt proportional“ in einer sichtbaren Musterlösungsbegründung | Jahrgangsabgrenzung | M06-PROP-01 | GW6-46 | technisch korrigiert (MB-4, 16.12.2026), auch der bisher übersehene Distraktor „Umgekehrt proportional.“; fachliche Abnahme ausstehend; Ziel entschieden (E-10) |
+| Q12 | Sprachliche Fehler in Sachaufgaben | Sprache | M06-PROP-02, M06-ALG-01 | GW6-37, GW6-49, GW6-50 | für den Niveau-1-Pool technisch korrigiert (MB-4: dreisatz-einheit), übrige Fundstellen (Lose, Kaution) offen |
+| Q13 | Unrealistische Klassen- und Personenzahlen | Realitätsbezug | M06-PROP-03 | GW6-53, GW6-54, GW6-55 | für den Niveau-1-Pool technisch korrigiert (MB-4: Klasse, Schule, Verein), Grenzwerte zur Prüfung; übrige Kontexte (Niveau 2/3) offen |
 | Q14 | Unrealistische Geldbeträge | Realitätsbezug | M06-PROP-03 | GW6-53, GW6-54, GW6-55 | offen |
 | Q15 | Literzeichen und fehlende Einheiten | Notation/Umfang | `src/math/units.ts` (zentral); M05-GRO-01/02/03/05, M06-ALG-03, M06-PROP-01/02/03 | GW5-36, GW5-38, GW5-41, GW6-49, GW6-50, GW6-53, GW6-54, GW6-55, EZ-01, EZ-02, EZ-03 | Literzeichen technisch korrigiert (MB-2, 16.12.2026), fachliche Abnahme ausstehend; dℓ, cℓ und Jahr offen; Zielnotation und Umfang entschieden (E-03f, E-04) |
 | Q16 | Sichtbarer Begriff „ggT“ in Hinweisen und Musterlösungen | Sprache/Jahrgangsabgrenzung | M06-FRAC-01; M06-FRAC-02 (über die gemeinsame Musterlösung `simplifySteps`) | GW6-04, GW6-05 | technisch korrigiert (MA-1, 15.12.2026); fachlich abgenommen für das Rezept `frau-bruchmann-s1` (M-F1, 16.12.2026) |
@@ -122,17 +122,23 @@ Die Spalte „Betroffene Kompetenzen“ stimmt mit der Spalte „Q-Befunde“ in
 - **Akzeptanzkriterien:** Der Begriff kommt in keinem sichtbaren Text von Zahlenheim vor (Aufgabe, Antwortoptionen, Hinweise, Musterlösung, Rückmeldung; Volltextprüfung über alle Varianten und Niveaus); die Begründung für „30 : x“ bleibt mathematisch korrekt und nutzt nur Grundwissen 6 (z. B. nicht konstanter Quotient y : x).
 - **Abhängigkeiten:** AF17. **Bleibt offen bis zur technischen Korrektur.**
 
+- **Technische Korrektur (MB-4, 16.12.2026, Branch `claude/project-thread-etdrjj-komma`):** Die Begründung zu „30 : x“ lautet „Verdoppelt man x, halbiert sich y; der Quotient y : x ist nicht konstant.“. Bei der Volltextprüfung (ohne Beachtung der Groß- und Kleinschreibung) fand sich zusätzlich der Distraktor „Umgekehrt proportional.“ in der Variante `tabelle-pruefen` (Niveau 1); er ist durch einen weiteren falschen Proportionalitätsfaktor („Direkt proportional mit k = …“, halber Faktor) ersetzt. Der frühere Befundtext („keine weitere Fundstelle“) war insoweit unvollständig. Nebenbei korrigiert: „mit dem konstanten Quotienten“. Nachweis: `tests/unit/q11-q13-komma.test.ts` (alle Niveaus, je 1000 Seeds). **Nicht fachlich freigegeben**; der Ersatz-Distraktor ist ein Entwurf.
+
 ### Q12 – Sprachliche Fehler in Sachaufgaben
 - **Beschreibung:** M06-PROP-02 erzeugt „Bei einer Stichprobe von … Losen waren 1 Gewinn“ (`prop02.ts:715`) und verwendet die generische Formulierung „Wert für eine einzelne Einheit“. Im Analysebericht ist bei M06-ALG-01 zusätzlich die Formulierung „… Kaution, die mitgerechnet wird“ (`alg01.ts:296`) vermerkt.
 - **Zielanforderung:** Grammatisch korrekte Sachtexte für alle Parameterwerte; konkrete, kontextbezogene Bezeichnungen statt Platzhalterformulierungen (AK3, AK5).
 - **Akzeptanzkriterien:** Numerus und Kasus stimmen für alle Parameterwerte, insbesondere für 1; jede Sachvorlage ist sprachlich durchgesehen.
 - **Abhängigkeiten:** keine.
 
+- **Technische Korrektur für den Niveau-1-Pool (MB-4, 16.12.2026):** In `dreisatz-einheit` fragt die Aufgabe konkret („Wie viel kostet ein Heft?“, „Wie lange dauert eine Runde?“ usw.); Hinweis 1 und Musterlösung nennen das Stück statt „Einheit“ und „Gesamtwert“. Nachweis: `tests/unit/q11-q13-komma.test.ts`. Offen: „waren 1 Gewinn“ (M06-PROP-02, Niveau 2/3) und M06-ALG-01 (Kaution).
+
 ### Q13 – Unrealistische Klassen- und Personenzahlen
 - **Beschreibung:** M06-PROP-03 erzeugt z. B. „In einer Klasse sind es 600 Kinder“ (`prop03.ts:557/667`); in der Stichprobe hatten 394 von 689 Klassenaufgaben mehr als 35 Kinder, bis zu 3000.
 - **Zielanforderung:** Personenzahlen passen zum Kontext (Klasse, Jahrgangsstufe, Schule, Verein); AK5.
 - **Akzeptanzkriterien:** Für jeden Personenkontext ist ein realistischer Wertebereich festgelegt und dokumentiert; eine Stichprobe über alle Seeds der Prüfmenge enthält keine Werte außerhalb. Die konkreten Grenzwerte werden bei der Korrektur dokumentiert und vom Game Director fachlich geprüft.
 - **Abhängigkeiten:** keine.
+
+- **Technische Korrektur für den Niveau-1-Pool (MB-4, 16.12.2026):** Wertebereiche je Kontext in `prop03.ts` (Vorschlag zur fachlichen Prüfung): Klasse 20 bis 32 Kinder (20, 24, 25, 28, 30, 32), Schule 300 bis 800 Kinder, Verein 40 bis 300 Mitglieder; der Prozentsatz wird so gewählt, dass der Prozentwert ganzzahlig ist. Sprachlich korrigiert: „In einer Klasse sind 28 Kinder.“ statt „sind es“. Nachweis: `tests/unit/q11-q13-komma.test.ts` (2000 Seeds, Niveau 1). Offen: Personenkontexte auf Niveau 2 und 3 (z. B. Betrieb, Personengruppe).
 
 ### Q14 – Unrealistische Geldbeträge
 - **Beschreibung:** M06-PROP-03 erzeugt z. B. Gemeindeausgaben von 30,20 € „für den Sportplatz“ (`prop03.ts:483`).

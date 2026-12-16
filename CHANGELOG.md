@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – MB-4 Q11, Q12, Q13 und Auftrag Herr Komma, Stufe 1 (M-E10, E-10, 16.12.2026, 0.9.0-prototype unverändert)
+- Q11: „umgekehrt proportional“ entfernt, in der Begründung zu „30 : x“ und als Distraktor „Umgekehrt proportional.“ in `tabelle-pruefen` (bisher übersehen); Ersatz-Distraktor „Direkt proportional mit k = …“ mit halbem Faktor. Nebenbei „mit dem konstanten Quotienten“.
+- Q12 (Niveau 1): `dreisatz-einheit` fragt konkret nach einem Stück („Wie viel kostet ein Heft?“); neues Feld `artikel` je Ware.
+- Q13 (Niveau 1): Personenzahlen je Kontext (Klasse 20–32, Schule 300–800, Verein 40–300); Prozentsatz passend zur Klassengröße; „In einer Klasse sind …“ statt „sind es“.
+- Neues Rezept `herr-komma-s1` „Zuordnungen, Dreisatz und Prozent“ (M06-PROP-01/02/03, M05-GRO-05 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe.
+- Tests: neue `tests/unit/q11-q13-komma.test.ts`; Abnahmeberichte `docs/abnahme/P2.2.5-*` neu erzeugt.
+
 ## Unveröffentlicht – MB-3 Auftrag Frau Kubik, Stufe 1 (M-E10, 16.12.2026, 0.9.0-prototype unverändert)
 - Neues Rezept `frau-kubik-s1` „Flächen und Körper“ (M05-GEO-01 bis 03, M06-GEO-01 bis 06 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe. Im Pool tritt kein offener Qualitätsbefund auf (Q03 bis Q06 betreffen Niveau 2 und 3). Die Prüfvorlage zeigt alle Abbildungen und dient zugleich der Sichtprüfung nach O14 für diesen Pool.
 - Tests: `tests/unit/missions-mb.test.ts` um das Rezept und die Abbildungsprüfung erweitert.

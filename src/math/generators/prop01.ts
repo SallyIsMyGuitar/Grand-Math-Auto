@@ -175,7 +175,7 @@ const REGELN: readonly Regel[] = [
     art: 'nicht-proportional',
     katex: '30 : x',
     kontext: 'Anzahl x gleicher Pumpen und benötigte Zeit y in min, wenn eine einzige Pumpe 30 min bräuchte',
-    begruendung: 'Verdoppelt man x, halbiert sich y; der Quotient y : x ist nicht konstant (umgekehrt proportional).',
+    begruendung: 'Verdoppelt man x, halbiert sich y; der Quotient y : x ist nicht konstant.',
   },
   {
     art: 'nicht-proportional',
@@ -230,7 +230,7 @@ function regelZuordnen(rand: RandomSource): Prop1Draft {
         { text: 'Nicht direkt proportional ist die Zuordnung mit der Vorschrift:', formula: `y = ${regel.katex}` },
         { text: regel.begruendung, formula: null },
       ]),
-      { text: 'Die richtige Antwort ist die Zuordnung mit der konstanten Quotienten y : x.', formula: null },
+      { text: 'Die richtige Antwort ist die Zuordnung mit dem konstanten Quotienten y : x.', formula: null },
     ],
   };
 }
@@ -245,6 +245,7 @@ function tabellePruefen(rand: RandomSource): Prop1Draft {
     ys[2] = add(ys[2] as Rational, fromInteger(rand.int(1, 3)));
   }
   const kFalsch = mul(k, fromInteger(2));
+  const kHalb = mul(k, makeRational(1, 2));
   const zeilen = xs.map((x, index) => [String(x), wareText(ware, ys[index] as Rational)]);
   return {
     variant: 'tabelle-pruefen',
@@ -267,7 +268,8 @@ function tabellePruefen(rand: RandomSource): Prop1Draft {
         text: 'Nicht direkt proportional, weil die Quotienten nicht gleich sind.',
         correct: !proportional,
       },
-      { text: 'Umgekehrt proportional.', correct: false },
+      // Q11 (E-10): früher „Umgekehrt proportional.“; ersetzt durch einen weiteren falschen Faktor (Entwurf, MB-4).
+      { text: `Direkt proportional mit k = ${zahlText(kHalb)}.`, correct: false },
     ],
     hint1: {
       text: 'Bilde für jede Tabellenzeile den Quotienten y : x. Eine direkte Proportionalität liegt nur vor, wenn alle Quotienten denselben Wert haben.',
