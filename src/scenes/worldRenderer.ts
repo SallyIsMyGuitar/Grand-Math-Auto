@@ -78,6 +78,17 @@ export function createPlayerGraphic(scene: Phaser.Scene): Phaser.GameObjects.Gra
   return g;
 }
 
+/** LW-3: Fußgänger ohne Pixel-Art (Rückfall): schlichter Kreis in Blaugrau B2 mit Kontur N0, Tiefe 4. */
+export function createPedestrianGraphic(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  g.fillStyle(0x556070, 1);
+  g.fillCircle(0, 0, 6);
+  g.lineStyle(1, 0x16141b, 1);
+  g.strokeCircle(0, 0, 6);
+  g.setDepth(4);
+  return g;
+}
+
 export function createVehicleGraphic(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
   const l = CAR.length;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – LW-3 Fußgänger in Zahlenheim (L-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/traffic/walkGraph.ts` (Gehwegnetz mit Überwegen aus dem Fahrspurgraphen) und `src/traffic/pedestrians.ts` (24 Gehweg- und 10 Platzfußgänger, Dichte je Viertel, Warten vor Überwegen, Halten vor der Spielfigur).
+- `GameCore`: Option `pedestrians` (Standard wie `traffic`); Fußgänger auf Überwegen halten den Verkehr auf, das gesteuerte Fahrzeug hält vor Fußgängern (weiche Sperre, Vorschlag L-E4), die Spielfigur wird herausgeschoben.
+- `TrafficSim`: Haltelinie 24 px vor dem Kreuzungsrand; Freigabe endet, sobald das Heck die Kreuzung verlassen hat; Einfahrt nur mit Platz bis zur nächsten Haltelinie und in nicht volle Sackgassenstiche; gegenseitige Blockaden über Kreuzungsfreigaben werden zuerst durch Wenden gelöst. Spuren über Parkplätzen am Fahrbahnrand (fünf Altstadtgassen) gesperrt.
+- Darstellung: Fußgänger als umgefärbte Spielfigur (16 Varianten aus Palette v2, nie rote Jacke; `src/scenes/pixelArt/passanten.ts`, Vorschlag L-E5), keine neuen Grafikdateien. Testschnittstelle `__gma.fussgaenger()`.
+- Tests: `tests/unit/pedestrians.test.ts` (11), angepasster Dichtetest in `traffic.test.ts`, ein E2E-Test in `zahlenheim-verkehr.spec.ts`.
+
 ## Unveröffentlicht – O-1 Pixel-Art-Darstellung der ganzen Karte Zahlenheim (O-E0, O-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Chunk-Painter mit Stil `pixel` (nur Karte `zahlenheim`): Bodenmuster als Pixel-Art im Stil der Referenzkacheln R-01 bis R-07 (`src/scenes/chunks/pixelTiles.ts`), alle Farben aus der Palette v2 (`src/scenes/chunks/palette.ts`), Kreise und Vielecke ohne Kantenglättung, Uferkanten an Gewässern, Schlagschatten der Gebäude nach Südosten (4 px, N0, 35 %).
 - Unverändert: Kartendaten, Kollision, Vertikalschnitt am Marktplatz, Testfixtures (Stil `klassisch`).

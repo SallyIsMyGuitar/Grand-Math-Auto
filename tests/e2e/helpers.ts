@@ -9,6 +9,7 @@ type Api = {
   teleportVehicle(id: string, x: number, y: number, heading: number, speed?: number): void;
   verkehr(): { id: string; x: number; y: number; heading: number; speed: number }[] | null;
   ampeln(): { lane: number; x: number; y: number; color: string }[] | null;
+  fussgaenger(): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null;
   resetStats(): void;
   failGeneration(fail: boolean): void;
   destroy(): void;

@@ -8,12 +8,13 @@ import { Hud } from '../ui/hud';
 import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
 import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
+import { passantBild } from './pixelArt/passanten';
 import { SignalHead } from './signalHead';
-import { createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
+import { createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
-import { createBrunnen, createPixelPlayer, createPixelVehicle, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
+import { createBrunnen, createPixelPassant, createPixelPlayer, createPixelVehicle, ensurePassantTextures, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
 
 /** Gemeinsame Sicht auf Lehrkraftfiguren (Vektor ZH-22 oder Pixel-Art GRAFIK-05). */
 interface WorldFigure {
@@ -31,6 +32,8 @@ export class GameScene extends Phaser.Scene {
   private trafficGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   /** Signalgeber der Ampeln (LW-2), gleiche Reihenfolge wie `core.traffic.signalHeads()`. */
   private signalGfx: SignalHead[] = [];
+  /** Fußgänger (LW-3), gleiche Reihenfolge wie `core.pedestrians.people`. */
+  private pedestrianGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
@@ -157,6 +160,9 @@ export class GameScene extends Phaser.Scene {
     // LW-1: Verkehrsfahrzeuge mit den vorhandenen Fahrzeuggrafiken (keine neuen Assets).
     this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.pixel ? createPixelVehicle(this, c.look, c.heading) : createVehicleGraphic(this)));
     this.signalGfx = (this.core.traffic?.signalHeads() ?? []).map((h) => new SignalHead(this.add.graphics({ x: Math.round(h.x), y: Math.round(h.y) }), h.dir));
+    // LW-3: Fußgänger als umgefärbte Spielfigur (Vorschlag L-E5); ohne Pixel-Art ein schlichter Kreis.
+    const passanten = this.pixel && ensurePassantTextures(this);
+    this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => (passanten ? createPixelPassant(this, p.look) : createPedestrianGraphic(this)));
     this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     this.brunnen = this.pixel ? createBrunnen(this) : null;
     this.laufzustand = new Laufzustand();
@@ -328,6 +334,12 @@ export class GameScene extends Phaser.Scene {
       else g.setPosition(c.x, c.y).setRotation(c.heading);
     });
     this.core.traffic?.signalHeads().forEach((h, i) => this.signalGfx[i]?.update(h.color));
+    this.core.pedestrians?.people.forEach((q, i) => {
+      const g = this.pedestrianGfx[i];
+      if (!g) return;
+      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));
+      else g.setPosition(q.x, q.y);
+    });
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
       const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');
