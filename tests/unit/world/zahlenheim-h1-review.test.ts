@@ -24,9 +24,9 @@ const bothFree = (v: VehicleState): boolean => !vehiclePenetrates(v.x, v.y, v.he
 describe('ZH-R13: gemischte harte/weiche Auflösung (echte Registerkarte)', () => {
   const kubik = TEACHERS.findIndex((t) => t.id === 'frau-kubik');
 
-  it('Voraussetzung: acht aktive Sperren, 460 harte Collider; die Sperre von Frau Kubik liegt bei (3800 | 1490)', () => {
+  it('Voraussetzung: acht aktive Sperren, 452 harte Collider; die Sperre von Frau Kubik liegt bei (3800 | 1490)', () => {
     expect(rectsOf(soft)).toHaveLength(8);
-    expect(rectsOf(hard)).toHaveLength(460);
+    expect(rectsOf(hard)).toHaveLength(452);
     expect(map.figureBarriers![kubik]).toMatchObject({ id: 'frau-kubik', x: 3800, y: 1490 });
   });
 
@@ -182,9 +182,9 @@ describe('ZH-R14: Abnahmebasis ist die Registerkarte mit acht aktiven Sperren', 
   it('wirksame Mengen: eine zusätzliche Wand muss in `vehicleHard` liegen, sonst ist sie für Physik und Replays wirkungslos', () => {
     const wallRect: Rect = { x: 900, y: 1700, w: 16, h: 216 }; // quer über die Westausfahrt (y = 1808)
     const eff = withHardWalls(map, [wallRect]);
-    expect(rectsOf(vehicleHardColliders(eff))).toHaveLength(461);
+    expect(rectsOf(vehicleHardColliders(eff))).toHaveLength(453); // 452 (seit LW-5) + 1
     expect(rectsOf(vehicleSoftColliders(eff))).toHaveLength(8);
-    expect(rectsOf(eff.vehicleColliders)).toHaveLength(469);
+    expect(rectsOf(eff.vehicleColliders)).toHaveLength(461);
     const run = (m: typeof map): number => {
       const v = createVehicle('w', 520, 1808, 0);
       for (let i = 0; i < 240; i++) stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, vehicleHardColliders(m), CAR, vehicleSoftColliders(m));
@@ -295,7 +295,7 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
     }
   }
 
-  it('schrittweise: Anfahrt (223) und Freifahren mit L/P und Lenkung aller acht Lehrkräfte – alle Kontakte lösbar, keine Durchdringung, kein Rückprall', () => {
+  it('schrittweise: Anfahrt (230, vor LW-5 223) und Freifahren mit L/P und Lenkung aller acht Lehrkräfte – alle Kontakte lösbar, keine Durchdringung, kein Rückprall', () => {
     let scenarios = 0;
     let stuck = 0;
     let freed = 0;
@@ -336,15 +336,16 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
         }
       }
     }
-    expect(scenarios, 'Messreihe: 223 Anfahrten').toBe(223);
-    expect(stuck, 'tatsächliche Sperrenkontakte (unverändert zur Messung vor EXT-01)').toBe(203);
+    // LW-5 (16.12.2026): Trainingsfeld samt Zaun entfernt; um Frau Zufall (Sportbereich) sind dadurch mehr Anfahrten möglich.
+    expect(scenarios, 'Messreihe: 230 Anfahrten (vor LW-5: 223)').toBe(230);
+    expect(stuck, 'tatsächliche Sperrenkontakte (Messung vor EXT-01: 203; seit LW-5: 210)').toBe(210);
     expect(blocked, 'ZH-R15: alle Kontakte (auch die 16 bisher blockierten) sind mit realen Spielinputs lösbar').toEqual([]);
     expect(freed).toBe(stuck);
     expect(squeezed, 'die Messreihe enthält die Engstellen (dicht an einem harten Collider)').toBeGreaterThanOrEqual(10);
     expect(usedReverse, 'der Rückwärtsgang wird tatsächlich gebraucht und genutzt').toBeGreaterThan(0);
   }, 300000);
 
-  it('die 16 bisher blockierten Szenarien (ZH-R15 vor EXT-01) sind mit dem Rückwärtsgang lösbar; ohne Rückwärtsgang (nur P und Lenken) bleiben sie blockiert', () => {
+  it('die bisher blockierten Szenarien (ZH-R15 vor EXT-01; 16, seit LW-5 15) sind mit dem Rückwärtsgang lösbar; ohne Rückwärtsgang (nur P und Lenken) bleiben sie blockiert', () => {
     const forwardOnly: Phase[][] = [-1, 0, 1].map((st) => [[600, { action2Held: true, steer: st }] as Phase]);
     let blockedBefore = 0;
     let solvedNow = 0;
@@ -369,8 +370,9 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
         }
       }
     }
-    expect(blockedBefore, 'die 16 blockierten Szenarien der Messung vor EXT-01').toBe(16);
-    expect(solvedNow, 'alle 16 sind mit dem Rückwärtsgang lösbar').toBe(16);
+    // LW-5: mit dem entfernten Trainingsfeldzaun entfällt eines der damals blockierten Szenarien (16 → 15).
+    expect(blockedBefore, 'die (seit LW-5) 15 blockierten Szenarien der Messung vor EXT-01').toBe(15);
+    expect(solvedNow, 'alle 15 sind mit dem Rückwärtsgang lösbar').toBe(15);
   }, 300000);
 
   it('Vergleich: dasselbe Hindernis als harter Collider lässt das Fahrzeug frei (Rückprall); der weiche Stopp braucht dafür den Rückwärtsgang (EXT-01)', () => {

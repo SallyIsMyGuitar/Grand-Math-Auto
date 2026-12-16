@@ -10,6 +10,7 @@ type Api = {
   verkehr(): { id: string; x: number; y: number; heading: number; speed: number }[] | null;
   ampeln(): { lane: number; x: number; y: number; color: string }[] | null;
   fussgaenger(): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null;
+  fussball(): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null;
   resetStats(): void;
   failGeneration(fail: boolean): void;
   destroy(): void;

@@ -192,9 +192,9 @@ describe('Orte, Fahrzeugspawns, Tore (Abnahmenachweise)', () => {
     expect(failures).toEqual([]);
   });
 
-  it('alle 19 Fußgängertore (Poller-Lücken) sind in beide Richtungen passierbar, Fahrzeuge werden bei Höchsttempo abgehalten', () => {
+  it('alle 18 Fußgängertore (Poller-Lücken, seit LW-5 ohne Trainingsfeld) sind in beide Richtungen passierbar, Fahrzeuge werden bei Höchsttempo abgehalten', () => {
     const barriers = spec.barriers ?? [];
-    expect(barriers).toHaveLength(19);
+    expect(barriers).toHaveLength(18);
     for (const b of barriers) {
       const d = deriveBarrier(b);
       if (typeof d === 'string') throw new Error(d);

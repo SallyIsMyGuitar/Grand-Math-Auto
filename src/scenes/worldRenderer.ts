@@ -89,6 +89,17 @@ export function createPedestrianGraphic(scene: Phaser.Scene): Phaser.GameObjects
   return g;
 }
 
+/** LW-5: Fußball – heller Kreis (N8) mit Kontur N0, Halbmesser 3, Tiefe knapp über den Spielern. */
+export function createBallGraphic(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  g.fillStyle(0xfbf3de, 1);
+  g.fillCircle(0, 0, 3);
+  g.lineStyle(1, 0x16141b, 1);
+  g.strokeCircle(0, 0, 3);
+  g.setDepth(4.5);
+  return g;
+}
+
 export function createVehicleGraphic(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
   const l = CAR.length;

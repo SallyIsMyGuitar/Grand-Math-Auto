@@ -83,6 +83,24 @@ export function farbenTauschen(data: Uint8ClampedArray, map: ReadonlyMap<string,
   }
 }
 
+/** LW-5: Trikots der Fußballmannschaften (West Wasserblau W1–W3, Ost Hell N6–N8) und der Torhüter (Dunkelgrau). */
+export const TRIKOTS: readonly (readonly [string, string, string])[] = [
+  ['#1d4f78', '#1f7aa8', '#3bbfd6'],
+  ['#c9c1ba', '#f0e1c7', '#fbf3de'],
+];
+export const TORWART_TRIKOT: readonly [string, string, string] = ['#46454c', '#5e5e68', '#a69e99'];
+
+/** Farbtausch eines Fußballers: Trikot nach Mannschaft (Torwart dunkel), Haare und Haut wechselnd, Hose N1. */
+export function fussballFarben(team: 0 | 1, slot: number): Map<string, string> {
+  const map = passantFarben(team * 5 + slot);
+  const jacke = slot === 0 ? TORWART_TRIKOT : TRIKOTS[team]!;
+  SPIELER_RAMPEN.jacke.forEach((c, i) => map.set(c, jacke[i]!));
+  map.set(SPIELER_RAMPEN.hose[0], '#2e2c36');
+  return map;
+}
+
+export const fussballTextur = (team: 0 | 1, slot: number): string => `gma-px-fussball-${team}-${slot}`;
+
 /** Texturschlüssel einer Variante. */
 export const passantTextur = (variante: number): string => `gma-px-passant-${passantVariante(variante)}`;
 

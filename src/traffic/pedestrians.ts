@@ -81,7 +81,8 @@ export class PedestrianSim {
     count: { sidewalk: number; plaza: number } = PEDESTRIAN_COUNT,
   ) {
     this.rng = createRandom(seed);
-    this.plazaRects = plazas.filter((p) => p.carFree).map((p) => ({ ...p.rect }));
+    // Sportfelder bleiben frei: dort wird Fußball gespielt (LW-5, Game Director 16.12.2026).
+    this.plazaRects = plazas.filter((p) => p.carFree && p.surface !== 'sport').map((p) => ({ ...p.rect }));
     this.edgeWeight = walk.edges.map((e) => {
       const mid = pointAt(e, e.length / 2);
       return this.areaWeight(mid) * (e.crossing ? CROSSING_WEIGHT : 1);
