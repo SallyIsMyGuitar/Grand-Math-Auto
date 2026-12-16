@@ -7,6 +7,7 @@ type Api = {
   afterNextStep(): Promise<import('../../src/testing/e2eApi').StepSnapshot>;
   teleportPlayer(x: number, y: number): void;
   teleportVehicle(id: string, x: number, y: number, heading: number, speed?: number): void;
+  verkehr(): { id: string; x: number; y: number; heading: number; speed: number }[] | null;
   resetStats(): void;
   failGeneration(fail: boolean): void;
   destroy(): void;

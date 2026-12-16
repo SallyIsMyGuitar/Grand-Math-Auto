@@ -174,6 +174,9 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       core.player.x = x;
       core.player.y = y;
     },
+    /** LW-1: Verkehrsfahrzeuge (null ohne Verkehr, d. h. ohne `?verkehr=an` oder auf der Diedorf-Fixture). */
+    verkehr: (): { id: string; x: number; y: number; heading: number; speed: number }[] | null =>
+      cur().core.traffic?.cars.map((c) => ({ id: c.id, x: c.x, y: c.y, heading: c.heading, speed: c.speed })) ?? null,
     teleportVehicle: (id: string, x: number, y: number, heading: number, speed = 0): void => {
       const v = cur().core.vehicles.find((c) => c.id === id);
       if (!v) throw new Error(`Fahrzeug ${id} unbekannt`);

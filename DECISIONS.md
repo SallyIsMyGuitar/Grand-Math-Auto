@@ -1478,3 +1478,14 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | M-F5 | Der Game Director hat alle fünf Aufträge freigeschaltet („alle freischalten“, 16.12.2026, nach Merge von MB-0 bis MB-5): `herr-ziffer-s1`, `frau-mass-s1`, `frau-kubik-s1`, `herr-komma-s1`, `herr-unbekannt-s1` stehen auf `offered: true`. Damit sind die Vorschläge unten (Rezepte, Titel, Beschreibungen, Befundkorrekturen) angenommen. | Herr Ziffer, Frau Maß, Frau Kubik, Herr Komma und Herr Unbekannt bieten ihren Auftrag an; Herr Winkel und Frau Zufall weiterhin ohne Angebot. Katalogstatus in `CURRICULUM.md` unverändert (keine ausdrückliche fachliche Freigabe einzelner Katalogeinträge wie bei M-F4); physischer iPad-Test und vorläufige XP-/Sternwerte offen wie M-F3 |
 
 **Vorschläge zur Freigabe durch den Game Director (mit M-F5 angenommen):** Zusammensetzung der fünf Rezepte (alle Familien mit Hauptbezug auf Generatorniveau 1), Titel und Beschreibungen der Aufträge, die Befundkorrekturen Q07, Q08 (Stufe 1), Q11, Q12 (dreisatz-einheit), Q13 (Wertebereiche auf Niveau 1) und Q15 (nur Literzeichen) sowie die jeweiligen Prüfvorlagen. Bis zur Freigabe blieben alle fünf Rezepte `offered: false`; seit M-F5 werden sie angeboten.
+
+## Lebendige Spielwelt Zahlenheim (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| L-E1 | „mach 20 Autos und Fußgänger“ (16.12.2026): nach dem Verkehr folgen die Fußgänger. | LW-3 nach LW-1/LW-2 |
+| L-E2 | 20 Verkehrsfahrzeuge statt der vorgeschlagenen 14 (16.12.2026). Geschwindigkeiten bleiben vorläufig. | `TRAFFIC_CAR_COUNT = 20` |
+| L-E0 | Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. Baue das.“ Umsetzung dessen, was GDD 4.3 und Z15–Z29, Z56 bereits festlegen; Konzeptlücken werden einzeln vorgelegt. Kein Mathematikinhalt. | Pakete LW-0 bis LW-4 (`LEBENDIGE_WELT.md`) |
+
+**Vorschläge zur Entscheidung durch den Game Director (nicht entschieden):** L-E2 Geschwindigkeiten, L-E3 Verkehrsfahrzeuge nicht einsteigbar, L-E4 gesteuertes Fahrzeug gegenüber Fußgängern (K-H), L-E5 Optik von Verkehrsfahrzeugen und Fußgängern, L-E6 Fußgängerdialoge, L-E7 Umgebungsgeräusche (`LEBENDIGE_WELT.md` Abschnitt 4).
+
+**Technische Festlegungen in LW-1 (keine Konzeptänderung, zur Prüfung im Review):** Fahrspurgraph aus dem Straßennetz der Kartenquelle (Rechtsverkehr, ein Viertel der Straßenbreite neben der Mittellinie); Fußgängergassen und Feldwege ohne Verkehr; kinematische Bahnfolge statt Fahrphysik; Kreuzungsfreigabe je Zufahrt mit Rang Hauptstraße vor Nebenstraße (Z17); Wenden nur an Sackgassen und nach 5 s Blockade durch Spielfigur oder abgestelltes Fahrzeug; Verkehrsfahrzeuge als weiche Sperren für das gesteuerte Fahrzeug (Z20, wie H-1); Verkehr im E2E-Build nur mit `?verkehr=an`.

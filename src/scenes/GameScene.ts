@@ -26,6 +26,8 @@ export class GameScene extends Phaser.Scene {
   private hud!: Hud;
   private playerGfx!: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
   private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics | Phaser.GameObjects.Image>();
+  /** Verkehrsfahrzeuge (LW-1), gleiche Reihenfolge wie `core.traffic.cars`. */
+  private trafficGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
@@ -146,6 +148,8 @@ export class GameScene extends Phaser.Scene {
       else createProviderGraphic(this, p);
     }
     this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.pixel ? createPixelVehicle(this, i, v.heading) : createVehicleGraphic(this)));
+    // LW-1: Verkehrsfahrzeuge mit den vorhandenen Fahrzeuggrafiken (keine neuen Assets).
+    this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.pixel ? createPixelVehicle(this, c.look, c.heading) : createVehicleGraphic(this)));
     this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     this.brunnen = this.pixel ? createBrunnen(this) : null;
     this.laufzustand = new Laufzustand();
@@ -309,6 +313,12 @@ export class GameScene extends Phaser.Scene {
       // Pixel-Art: vorgerenderte Richtung (T-V32) statt Drehung; Position und Kollision unverändert aus der Simulation.
       if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugBild(v.heading, fahrzeugLack(i)));
       else g.setPosition(v.x, v.y).setRotation(v.heading);
+    });
+    this.core.traffic?.cars.forEach((c, i) => {
+      const g = this.trafficGfx[i];
+      if (!g) return;
+      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(c.x), Math.round(c.y)).setFrame(fahrzeugBild(c.heading, fahrzeugLack(c.look)));
+      else g.setPosition(c.x, c.y).setRotation(c.heading);
     });
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {

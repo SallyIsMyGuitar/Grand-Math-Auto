@@ -25,14 +25,18 @@ export interface AppInstance {
   destroy(): void;
 }
 
-/** `recipes`: nur der E2E-Build übergibt einen erweiterten Katalog (Diedorf-Testmissionen); sonst der produktive. */
+/**
+ * `recipes`: nur der E2E-Build übergibt einen erweiterten Katalog (Diedorf-Testmissionen); sonst der produktive.
+ * `traffic`: automatischer Verkehr (LW-1, nur Karten mit WorldSpec v2); im Spiel an, im E2E-Build nur auf Anforderung.
+ */
 export function createApp(
   gameRoot: HTMLElement,
   hudRoot: HTMLElement,
   selection: MapSelection = resolveMapSelection(''),
   recipes?: readonly MissionRecipe[],
+  traffic = true,
 ): AppInstance {
-  const core = new GameCore(selection.load());
+  const core = new GameCore(selection.load(), { traffic });
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
