@@ -124,6 +124,22 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: false,
   },
+  {
+    id: 'herr-winkel-s1',
+    type: 'math_challenge',
+    providerId: 'herr-winkel',
+    topicId: null, // Jgst. 5 LB 3 und Jgst. 6 LB 2
+    title: 'Figuren, Winkel und Symmetrie',
+    description:
+      'Herr Winkel kann nichts Schiefes ertragen: Erkenne Linien, Lagen, Figuren und Winkel, lies Koordinaten ab, spiegle Punkte und prüfe Konstruktionen.',
+    stage: 1,
+    pool: recipeEntries(
+      ['M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01'],
+      1,
+    ),
+    distinctGenerators: false,
+    offered: false,
+  },
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,

@@ -39,6 +39,9 @@ import { fig04 } from './generators/fig04';
 import { win01 } from './generators/win01';
 import { win02 } from './generators/win02';
 import { kos01 } from './generators/kos01';
+import { sym01 } from './generators/sym01';
+import { sym02 } from './generators/sym02';
+import { kon01 } from './generators/kon01';
 
 /** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
 export const generators: readonly GeneratorDefinition[] = [
@@ -81,6 +84,9 @@ export const generators: readonly GeneratorDefinition[] = [
   win01,
   win02,
   kos01,
+  sym01,
+  sym02,
+  kon01,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

@@ -20,6 +20,9 @@ export const ZW_FAMILIEN: Record<string, readonly [string[], string[], string[]]
   'M05-WIN-01': [['scheitel', 'winkelart-bild'], ['bezeichnung', 'winkelart-groesse'], ['bezeichnung-ueberstumpf', 'passende-groesse']],
   'M05-WIN-02': [['nebenwinkel', 'scheitelwinkel'], ['drei-geraden', 'drei-geraden-scheitel'], ['bedingung-summe', 'bedingung-unterschied', 'bedingung-vielfaches']],
   'M05-KOS-01': [['koordinate-ablesen', 'punkt-waehlen'], ['koordinaten-waehlen', 'quadrant'], ['rechteck-ergaenzen', 'verschieben']],
+  'M06-SYM-01': [['bildpunkt-koordinate', 'eigenschaft'], ['abstand-bildpunkt', 'bildpunkt-waehlen'], ['achse-diagonal', 'laengentreue', 'winkeltreue']],
+  'M06-SYM-02': [['anzahl-dreieck', 'anzahl-viereck'], ['basis-halbiert', 'basiswinkel', 'basiswinkel-45', 'genau-k-achsen', 'spitze-halbiert'], ['achsen-lage', 'keine-achse']],
+  'M06-KON-01': [['eigenschaft', 'erkennen'], ['anwenden-abstand', 'anwenden-lot', 'anwenden-mittelsenkrechte', 'anwenden-winkelhalbierende', 'naechster-schritt'], ['reihenfolge']],
 };
 
 const N = 400;
