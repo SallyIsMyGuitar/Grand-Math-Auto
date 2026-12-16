@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht – MS-0 Spezifikation Stufen 2 und 3 (M-E11 bis M-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 (Pools je Lehrkraft und Stufe, vernetzende Varianten, Variantenfilter, Pakete MS-1 bis MS-6), Entscheidungen M-E11 bis M-E15 in `DECISIONS.md`.
+
 ## Unveröffentlicht – iPad-Test bestanden, Review-Verzicht für LW, O und GB (QS-F1, QS-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation, kein Code geändert.
 - `DECISIONS.md`: neuer Abschnitt „iPad-Test und Review-Verzicht“ mit QS-F1 (physischer iPad-Test durch den Game Director bestanden, Geräteprofil nicht erfasst) und QS-E1 (kein nachträgliches Codex-Review für die gemergten Pakete LW, O und GB; erweitert L-E10, O-F2, G-F2). Veralteter Offen-Hinweis zu O-5 korrigiert.
