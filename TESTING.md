@@ -1205,5 +1205,5 @@ Anlass: unabhängiges Nachreview ZH-24.3 (Codex), CHANGES REQUESTED zu HEAD `822
 
 ## LW-1 Automatischer Verkehr (16.12.2026)
 - Unit: `tests/unit/traffic.test.ts` (Fahrspurgraph frei von festen Hindernissen und stark zusammenhängend, Rechtsverkehr, Kreuzungsgruppen; zehn Minuten Simulation ohne Überlappung und ohne Stillstand, deterministisch; 40 Fahrzeuge; Dichte je Straßenklasse; Halten vor der Spielfigur und Wenden; Lehrkräfte und Spielfigur unberührt; gesteuertes Fahrzeug durchdringt kein Verkehrsfahrzeug; Rechenzeit).
-- E2E: `tests/e2e/cross/zahlenheim-verkehr.spec.ts` (ohne `?verkehr=an` kein Verkehr, mit Parameter 14 fahrende Fahrzeuge, Stillstand im Menü, Diedorf ohne Verkehr).
+- E2E: `tests/e2e/cross/zahlenheim-verkehr.spec.ts` (ohne `?verkehr=an` kein Verkehr, mit Parameter 20 fahrende Fahrzeuge, Stillstand im Menü, Diedorf ohne Verkehr).
 - Ergebnisse 16.12.2026 (Container): Typprüfung grün; Unit 1560 bestanden, 3 übersprungen (ImageMagick-Skip lokal); E2E `zahlenheim-verkehr` 6/6 (Chromium Desktop und iPad-Emulation). Vollständige E2E-Suite läuft in der CI. Nicht geprüft: WebKit, physisches iPad.

@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unveröffentlicht – LW-1 Automatischer Verkehr in Zahlenheim (L-E0, 16.12.2026, 0.9.0-prototype unverändert)
-- Neues Modul `src/traffic/`: Fahrspurgraph aus dem Straßennetz (`laneGraph.ts`, Rechtsverkehr, Kreuzungen, Wendebögen an Sackgassen), Simulation (`simulation.ts`, Abstandsregelung, vereinfachte Vorfahrt über Kreuzungsfreigaben, Halten vor Spielfigur, Fahrzeugen und Lehrkräften, Wenden nach Blockade), vorläufige Parameter (`config.ts`, 14 Fahrzeuge).
+- Neues Modul `src/traffic/`: Fahrspurgraph aus dem Straßennetz (`laneGraph.ts`, Rechtsverkehr, Kreuzungen, Wendebögen an Sackgassen), Simulation (`simulation.ts`, Abstandsregelung, vereinfachte Vorfahrt über Kreuzungsfreigaben, Halten vor Spielfigur, Fahrzeugen und Lehrkräften, Wenden nach Blockade), Parameter (`config.ts`, 20 Fahrzeuge nach L-E2, übrige Werte vorläufig).
 - `GameCore`: Option `traffic` (Standard aus); Verkehrsfahrzeuge sind weiche Sperren für das gesteuerte Fahrzeug, die Spielfigur zu Fuß wird herausgeschoben. `createApp` schaltet den Verkehr ein; im E2E-Build nur mit `?verkehr=an`. Testschnittstelle `__gma.verkehr()`.
 - `GameScene`: Verkehrsfahrzeuge mit den vorhandenen Kleinwagen-Grafiken; keine neuen Assets.
 - Neu `LEBENDIGE_WELT.md` (Teildokument), `DECISIONS.md` L-E0 mit offenen Vorschlägen L-E1 bis L-E7.

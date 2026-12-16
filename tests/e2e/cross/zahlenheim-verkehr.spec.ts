@@ -13,15 +13,15 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('mit ?verkehr=an fahren 14 Verkehrsfahrzeuge, die Welt pausiert im Menü', async ({ page }) => {
+  test('mit ?verkehr=an fahren 20 Verkehrsfahrzeuge, die Welt pausiert im Menü', async ({ page }) => {
     const errors = await openGame(page, '?verkehr=an', null);
     expect((await snap(page)).map.id).toBe('zahlenheim');
     const a = (await verkehr(page))!;
-    expect(a).toHaveLength(14);
+    expect(a).toHaveLength(20);
     await simWait(page, 3);
     const b = (await verkehr(page))!;
     const moved = b.filter((c, i) => Math.hypot(c.x - a[i]!.x, c.y - a[i]!.y) > 30).length;
-    expect(moved).toBeGreaterThanOrEqual(10);
+    expect(moved).toBeGreaterThanOrEqual(14);
     // Menü öffnen: Simulation steht, Verkehr bewegt sich nicht.
     await page.getByTestId('menu-button').click();
     const c = (await verkehr(page))!;

@@ -40,7 +40,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 ### 3.2 Vorläufige Werte (zur Abnahme, `src/traffic/config.ts`)
 | Größe | Wert |
 |---|---|
-| Fahrzeuge in Zahlenheim | 14 |
+| Fahrzeuge in Zahlenheim | 20 (entschieden, L-E2) |
 | Wunschgeschwindigkeit | Hauptring 150, Gewerbe 130, Quartier 110, Altstadt 70 px/s (Spielfigur 120, gesteuertes Auto bis 260) |
 | Abbiegen | rechts 55, links 65, geradeaus durch Kreuzungen 110 px/s |
 | Wenden nach Blockade | 5 s |
@@ -49,7 +49,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - Nur Karten mit semantischer Quelle (WorldSpec v2, d. h. Zahlenheim). Die Diedorf-Testfixture bleibt ohne Verkehr.
 - `GameCore` schaltet den Verkehr nur mit der Option `traffic: true` ein; das Spiel setzt sie in `createApp`. Im E2E-Build ist der Verkehr nur mit `?verkehr=an` aktiv, damit bestehende Fahr-, Kollisions- und Erreichbarkeitstests unverändert deterministisch bleiben.
 - Kartendaten, Kollisionsgeometrie und Colliderzahlen unverändert.
-- Rechenzeit: zehn Minuten Spielzeit mit 14 Fahrzeugen etwa 0,5 s im Container (rund 14 µs je Simulationsschritt).
+- Rechenzeit: zehn Minuten Spielzeit mit 14 Fahrzeugen (Messung vor L-E2) etwa 0,5 s im Container (rund 14 µs je Simulationsschritt).
 
 ### 3.4 Akzeptanzkriterien
 - AK-LW1-1: Alle Spuren, Abbiege- und Wendebögen sind für die Fahrzeugform frei von festen Hindernissen; das Netz ist stark zusammenhängend.
@@ -63,8 +63,8 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 ## 4. Offene Entscheidungen (einzeln beim Game Director)
 | ID | Frage | Empfehlung |
 |---|---|---|
-| L-E1 | Reihenfolge der Pakete | Verkehr, Ampeln, Fußgänger ohne Dialoge, Kleinanimationen; Dialoge und Geräusche später |
-| L-E2 | Zahl der Verkehrsfahrzeuge und Geschwindigkeiten | 14 Fahrzeuge, Werte wie 3.2; nach dem iPad-Eindruck nachjustieren |
+| L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |
+| L-E2 | Zahl der Verkehrsfahrzeuge und Geschwindigkeiten | **entschieden:** 20 Fahrzeuge (16.12.2026); Geschwindigkeiten weiter vorläufig |
 | L-E3 | Dürfen Verkehrsfahrzeuge bestiegen werden? | Nein (gewaltfrei, kein Fahrzeugdiebstahl) |
 | L-E4 | Gesteuertes Fahrzeug gegenüber Fußgängern (K-H) | wie H-1: anhalten vor dem Fußgänger, Fußgänger weicht nicht aus |
 | L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | Verkehr: gedämpfte Farbvarianten der Kleinwagen; Fußgänger: Baukasten aus der Spielfigur mit Rampentausch, skriptgestützt |

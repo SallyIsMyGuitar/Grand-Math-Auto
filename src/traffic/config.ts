@@ -8,8 +8,8 @@ import type { RoadClass } from '../world/spec/types';
 /** Am Verkehr beteiligte Straßenklassen. Fußgängergassen sind nicht befahrbar, Feldwege bleiben ruhig. */
 export const TRAFFIC_ROAD_CLASSES: readonly RoadClass[] = ['haupt', 'gewerbe', 'quartier', 'altstadt'];
 
-/** Zahl der Verkehrsfahrzeuge in Zahlenheim (vorläufig, L-E2). */
-export const TRAFFIC_CAR_COUNT = 14;
+/** Zahl der Verkehrsfahrzeuge in Zahlenheim (Game Director, 16.12.2026, L-E2). */
+export const TRAFFIC_CAR_COUNT = 20;
 
 /** Wunschgeschwindigkeit je Straßenklasse in Weltpixel/s (zum Vergleich: Spielfigur 120, gesteuertes Auto bis 260). */
 export const TRAFFIC_SPEED: Readonly<Record<RoadClass, number>> = {
