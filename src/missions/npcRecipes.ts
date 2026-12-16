@@ -10,7 +10,7 @@ import type { MissionRecipe } from './types';
 
 interface NpcAuftrag {
   readonly npc: string;
-  /** Vom Game Director abgenommen und angeboten (G-F1). Neue Aufträge (G-E5) bis zur Abnahme `false`. */
+  /** Vom Game Director abgenommen und angeboten (G-F1, G-F2). Neue Aufträge bis zur Abnahme ohne das Feld. */
   readonly freigegeben?: true;
   readonly topicId: MissionRecipe['topicId'];
   readonly title: string;
@@ -155,9 +155,10 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     description: 'Frau Groschen rechnet an der Kasse: Rechne mit ganzen Zahlen nach „Punkt vor Strich“ und rechne mit Größen.',
     generators: ['M05-INT-03', 'M05-GRO-03'],
   },
-  // Weitere Personen mit eigenem Auftrag (G-E5), je Raum eine Kollegin oder ein Kollege. Bis zur Abnahme nicht angeboten.
+  // Weitere Personen mit eigenem Auftrag (G-E5), je Raum eine Kollegin oder ein Kollege. Abgenommen und freigeschaltet (G-F2).
   {
     npc: 'npc-baeckerei-geselle',
+    freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Mehl, Zucker und Brezen",
     description: "Herr Teig wiegt Zutaten ab und bäckt in großen Mengen: Rechne mit Größen und mit dem Dreisatz.",
@@ -165,6 +166,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-eisdiele-kollegin',
+    freigegeben: true,
     topicId: null,
     title: "Eistorten in Stücken",
     description: "Frau Sahne schneidet Eistorten: Kürze und erweitere Brüche und rechne mit Größen.",
@@ -172,6 +174,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-rathaus-kaemmerer',
+    freigegeben: true,
     topicId: 'RS-M5-LB2',
     title: "Einnahmen und Ausgaben",
     description: "Herr Akte prüft den Haushalt der Stadt: Addiere, subtrahiere, multipliziere und dividiere ganze Zahlen.",
@@ -179,6 +182,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-kirche-organistin',
+    freigegeben: true,
     topicId: null,
     title: "Modelle und Fenster",
     description: "Frau Taste baut ein Kirchenmodell und plant Fenster: Arbeite mit dem Maßstab und berechne Flächeninhalte von Drachenvierecken und Rauten.",
@@ -186,6 +190,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-schule-sekretaerin',
+    freigegeben: true,
     topicId: null,
     title: "Listen und Stundenpläne",
     description: "Frau Liste ordnet Klassen und Zeiten: Rechne mit ganzen Zahlen nach „Punkt vor Strich“ und rechne Größen um.",
@@ -193,6 +198,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-bibliothek-praktikant',
+    freigegeben: true,
     topicId: 'RS-M6-LB5',
     title: "Die Rätselecke",
     description: "Herr Index hat Rätsel aus der Rätselecke: Berechne Termwerte und löse einfache Gleichungen.",
@@ -200,6 +206,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-supermarkt-leiter',
+    freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Lieferscheine prüfen",
     description: "Herr Regal kontrolliert die Lieferung: Rechne mit Größen und mit dem Dreisatz.",
@@ -207,6 +214,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-baumarkt-zuschnitt',
+    freigegeben: true,
     topicId: 'RS-M6-LB3',
     title: "Platten im Zuschnitt",
     description: "Frau Leiste sägt Platten zu: Berechne Flächeninhalte von Parallelogrammen und zusammengesetzten Flächen.",
@@ -214,6 +222,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-lager-fahrerin',
+    freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Touren und Ladung",
     description: "Frau Stapel plant ihre Tour: Rechne Größen um und rechne mit dem Dreisatz.",
@@ -221,6 +230,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-autowerkstatt-azubi',
+    freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Messwerte ablesen",
     description: "Herr Kolben übt mit Messwerten: Wähle passende Einheiten und rechne Größen um.",
@@ -228,6 +238,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-tankstelle-kassiererin',
+    freigegeben: true,
     topicId: null,
     title: "Rabatt an der Kasse",
     description: "Frau Münz rechnet Angebote aus: Bestimme Prozentangaben und rechne mit Größen.",
@@ -235,6 +246,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-vereinsheim-jugendtrainer',
+    freigegeben: true,
     topicId: null,
     title: "Spielzeiten und Anteile",
     description: "Herr Flanke teilt Spielzeiten auf: Rechne mit ganzen Zahlen nach „Punkt vor Strich“ und addiere und subtrahiere Brüche.",
@@ -242,6 +254,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-sporthalle-hausmeisterin',
+    freigegeben: true,
     topicId: null,
     title: "Matten und Kästen",
     description: "Frau Matte misst Geräte aus: Berechne Flächeninhalte von Rechtecken und Oberflächeninhalte von Würfeln und Quadern.",
@@ -249,6 +262,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-freibad-kiosk',
+    freigegeben: true,
     topicId: null,
     title: "Pommes, Eis und Limo",
     description: "Frau Pommes rechnet am Kiosk: Erkenne direkte Proportionalität und rechne mit dem Dreisatz.",
@@ -256,6 +270,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-scheune-helfer',
+    freigegeben: true,
     topicId: null,
     title: "Heu und Futter",
     description: "Herr Ballen wiegt und teilt: Rechne mit Größen und kürze oder erweitere Brüche.",
@@ -263,6 +278,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-bauernhof-sohn',
+    freigegeben: true,
     topicId: null,
     title: "Zäune und Hofplan",
     description: "Herr Trecker zieht Zäune und zeichnet den Hof: Berechne Umfänge und arbeite mit dem Maßstab.",
@@ -270,6 +286,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-laden-lieferant',
+    freigegeben: true,
     topicId: null,
     title: "Nachschub für den Laden",
     description: "Herr Kiste bringt Ware: Rechne mit direkt proportionalen Zuordnungen und mit dem Dreisatz.",
@@ -280,7 +297,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
 /** Rezept-ID eines NPC-Auftrags: `<npc-id>-s1`. */
 export const npcRecipeId = (npcId: string): string => `${npcId}-s1`;
 
-/** NPC-Aufträge der Stufe 1 (Haupt-NPCs angeboten seit G-F1, weitere nach Abnahme; ohne Stern). */
+/** NPC-Aufträge der Stufe 1 (angeboten nach Abnahme, G-F1/G-F2; ohne Stern). */
 export const npcMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) => ({
   id: npcRecipeId(a.npc),
   type: 'math_challenge',

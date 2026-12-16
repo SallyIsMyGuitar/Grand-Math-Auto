@@ -179,8 +179,8 @@ describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
     for (const v of visitors) expect(npcMissionRecipes.some((r) => r.providerId === v)).toBe(false);
     for (const r of npcMissionRecipes) {
       expect(r.id).toBe(npcRecipeId(r.providerId));
-      // G-F1: Haupt-NPCs angeboten; weitere Aufträge bis zur Abnahme nicht.
-      expect(r.offered).toBe(main.includes(r.providerId));
+      // G-F1/G-F2: alle Aufträge angeboten.
+      expect(r.offered).toBe(true);
       // Eigener Pool, nicht identisch mit dem des Haupt-NPCs im selben Raum
       const b = ENTERABLE_BUILDINGS.find((x) => x.extras?.[0]?.id === r.providerId);
       if (b) {

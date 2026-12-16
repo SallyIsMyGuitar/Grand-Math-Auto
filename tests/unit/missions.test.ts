@@ -25,7 +25,6 @@ import {
   type MissionTask,
   type TaskResult,
 } from '../../src/missions';
-import { ENTERABLE_BUILDINGS } from '../../src/interiors';
 import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import type { MapData } from '../../src/world/types';
 
@@ -66,9 +65,8 @@ describe('Missionsdefinitionen', () => {
     // MB: alle Rezepte der weiteren Lehrkräfte sind freigeschaltet (M-F5).
     expect(missionRecipes[0]?.id).toBe('frau-bruchmann-s1');
     expect(new Set(missionRecipes.map((m) => m.id)).size).toBe(missionRecipes.length);
-    // G-F1: Aufträge der Haupt-NPCs freigeschaltet; die der weiteren Personen (G-E5) erst nach Abnahme. Kein Stern (G-E4).
-    const pending = new Set(ENTERABLE_BUILDINGS.map((b) => b.extras?.[0]?.id).filter((id): id is string => id !== undefined));
-    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.filter((m) => !pending.has(m.providerId)).map((m) => m.id));
+    // G-F1/G-F2: alle Aufträge der Aufgaben-NPCs freigeschaltet. Kein Stern (G-E4).
+    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.map((m) => m.id));
     expect(missionRecipes.filter((m) => m.providerId.startsWith('npc-')).every((m) => m.awardsStar === false)).toBe(true);
     expect(fixtureMissionRecipes.map((m) => m.id)).toEqual(['mission-lehrkraft-01-brueche', 'mission-terminal-01-gemischt']);
     expect(() => getMissionDefinition('gibt-es-nicht')).toThrow(/Unbekannte Mission/);

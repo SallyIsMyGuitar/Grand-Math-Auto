@@ -58,8 +58,8 @@ Alle Aufträge Stufe 1, Generatorniveau 1, aus denselben Familien wie die Lehrkr
 
 Begrüßungen und Beschreibungen: `src/interiors/catalog.ts`, `src/missions/npcRecipes.ts`.
 
-### 4a. Weitere Personen (G-E5, Abnahme offen)
-Je Raum eine Kollegin oder ein Kollege mit eigenem Auftrag (`offered: false` bis zur Abnahme) und ein Besuch nur mit Gespräch.
+### 4a. Weitere Personen (G-E5, freigeschaltet G-F2)
+Je Raum eine Kollegin oder ein Kollege mit eigenem Auftrag und ein Besuch nur mit Gespräch.
 
 | Gebäude | Weitere Person mit Auftrag | Auftrag | Familien | Besuch (nur Gespräch) |
 |---|---|---|---|---|

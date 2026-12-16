@@ -5,7 +5,7 @@
 - Je Innenraum ein Aufgaben-NPC (Anbieterart `npc`, fiktive Personen) mit Charakterdialog; Darstellung als Passantengrafik.
 - Neu `src/missions/npcRecipes.ts`: ein Auftrag je NPC aus vorhandenen Generatorfamilien (G-E1), ohne Stern (G-E4, `awardsStar: false`); nach Abnahme der Texte freigeschaltet (G-F1).
 - `GameCore`: Interaktionsziele Tür und Ausgang, Kollision im Innenraum, Minimap zeigt im Innenraum den Türpunkt. `src/scenes/interiorView.ts`: Türblätter und Räume in Palette v2. Testschnittstelle `__gma.gebaeude()`, `snapshot().interiorId`.
-- G-E5: je Raum zwei weitere Personen (Kollegin oder Kollege mit eigenem Auftrag, bis zur Abnahme nicht angeboten; Besuch nur mit Gespräch).
+- G-E5: je Raum zwei weitere Personen (Kollegin oder Kollege mit eigenem Auftrag, freigeschaltet G-F2; Besuch nur mit Gespräch).
 - Tests: `tests/unit/interiors.test.ts` (15), `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`; angepasster Katalogtest in `missions.test.ts`.
 
 ## Unveröffentlicht – O-5 Porträt-Prompts (16.12.2026, 0.9.0-prototype unverändert)
