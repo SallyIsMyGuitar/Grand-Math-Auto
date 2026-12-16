@@ -38,6 +38,21 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
+  // Aufträge der weiteren Lehrkräfte, Stufe 1 (M-E10, MISSIONEN_ZAHLENHEIM.md Abschnitt 5). Titel und Beschreibung sind
+  // Entwürfe; `offered: false` bis zur Freigabe von Prüfvorlage und Dialogtext durch den Game Director (M-E5, M-E7).
+  {
+    id: 'herr-ziffer-s1',
+    type: 'math_challenge',
+    providerId: 'herr-ziffer',
+    topicId: 'RS-M5-LB2',
+    title: 'Ganze Zahlen',
+    description:
+      'Herr Ziffer hat Rechenaufgaben mit ganzen Zahlen für dich gezählt: addieren, subtrahieren, multiplizieren, dividieren und Punkt vor Strich.',
+    stage: 1,
+    pool: recipeEntries(['M05-INT-01', 'M05-INT-02', 'M05-INT-03'], 1),
+    distinctGenerators: false,
+    offered: false,
+  },
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {

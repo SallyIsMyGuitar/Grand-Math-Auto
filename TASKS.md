@@ -722,7 +722,7 @@ Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnit
 | ID | Aufgabe | Status |
 |---|---|---|
 | MB-0 | Spezifikation; Prüfvorlage für beliebige Pools mit Abbildungen | **umgesetzt**, Draft-PR; Review offen |
-| MB-1 | Herr Ziffer, `herr-ziffer-s1` | offen |
+| MB-1 | Herr Ziffer, `herr-ziffer-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage und Dialogtext zur Freigabe; Review offen |
 | MB-2 | Frau Maß, Q15 (Literzeichen), `frau-mass-s1` | offen |
 | MB-3 | Frau Kubik, `frau-kubik-s1` | offen |
 | MB-4 | Herr Komma, Q11, Q12, `herr-komma-s1` | offen |

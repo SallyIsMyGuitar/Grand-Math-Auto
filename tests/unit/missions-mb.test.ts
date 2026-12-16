@@ -1,0 +1,63 @@
+// MB-1 bis MB-5: Aufträge der weiteren Lehrkräfte, Stufe 1 (M-E10, MISSIONEN_ZAHLENHEIM.md Abschnitt 5).
+import { describe, expect, it } from 'vitest';
+import { generateTask } from '../../src/math/registry';
+import { generateMissionTasks, getMissionRecipe, missionDefinition, MissionController, MISSION_SIZES } from '../../src/missions';
+import { renderReviewSheet, selectReviewTasks } from '../../src/testing/reviewSheet';
+
+/** Rezepte der weiteren Lehrkräfte mit erwarteten Varianten auf Generatorniveau 1. */
+const RECIPES: Record<string, { provider: string; variants: Record<string, string[]> }> = {
+  'herr-ziffer-s1': {
+    provider: 'herr-ziffer',
+    variants: {
+      'M05-INT-01': ['standard'],
+      'M05-INT-02': ['division', 'multiplikation'],
+      'M05-INT-03': ['punkt-vor-strich'],
+    },
+  },
+};
+
+describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
+  const recipe = getMissionRecipe(id);
+
+  it('Stufe 1, Pool = Familien mit Hauptbezug auf Generatorniveau 1, nicht angeboten', () => {
+    expect(recipe.providerId).toBe(spec.provider);
+    expect(recipe.stage).toBe(1);
+    expect(recipe.offered).toBe(false);
+    expect(recipe.pool).toEqual(Object.keys(spec.variants).map((generatorId) => ({ generatorId, generatorLevel: 1 })));
+    expect(new MissionController().getOffers(spec.provider)).toEqual([]);
+    expect(new MissionController().accept(spec.provider)).toMatchObject({ ok: false, reason: 'no_offer' });
+  });
+
+  it.each(MISSION_SIZES)('Größe %i: 200 Missionsseeds ohne Fehler, ohne Dublette, nur Poolfamilien auf Niveau 1', (size) => {
+    const def = missionDefinition(recipe, size);
+    for (let s = 0; s < 200; s++) {
+      const tasks = generateMissionTasks(def, `mb-${s}`);
+      expect(tasks).toHaveLength(size);
+      expect(new Set(tasks.map((t) => t.fingerprint)).size).toBe(size);
+      for (const t of tasks) {
+        expect(Object.keys(spec.variants)).toContain(t.generatorId);
+        expect(t.difficulty).toBe(1);
+      }
+    }
+  });
+
+  it('Niveau 1 erzeugt genau die erwarteten Varianten', () => {
+    for (const [g, variants] of Object.entries(spec.variants)) {
+      const seen = new Set<string>();
+      for (let i = 0; i < 300; i++) seen.add(generateTask(g, 1, `v#${i}`).variant);
+      expect([...seen].sort(), g).toEqual([...variants].sort());
+    }
+  });
+
+  it('Prüfvorlage: 30 verschiedene Aufgaben, alle Varianten, fehlerfrei gerendert', () => {
+    const items = selectReviewTasks(recipe);
+    expect(items).toHaveLength(30);
+    expect(new Set(items.map((i) => i.task.fingerprint)).size).toBe(30);
+    const covered = new Set(items.map((i) => `${i.task.generatorId}:${i.task.variant}`));
+    for (const [g, variants] of Object.entries(spec.variants)) for (const v of variants) expect(covered).toContain(`${g}:${v}`);
+    const html = renderReviewSheet(recipe, items, { katexCss: 'k.css', date: '2026-12-16' });
+    expect(html).not.toContain('katex-error');
+    expect(html).not.toContain('class="abb-fehler"');
+    expect(html).toContain(recipe.description);
+  });
+});
