@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – SP-7 Spezialmissionen Paket A (S-E6, 16.12.2026, 0.9.0-prototype unverändert)
+- `src/missions/spezialKatalog.ts`: Entwürfe „Inventurchaos“ (Herr Ziffer), „Die perfekte Pizza“ (Frau Bruchmann), „Schnäppchenjagd“ (Herr Komma), „Die falsche Lieferung“ (Frau Maß), „Platzprobleme“ (Frau Kubik), „Das Geheimlabor“ (Herr Unbekannt). Nur freigegebene Stufe-1-Familien der jeweiligen Lehrkraft. **Ohne Angebot bis zur Abnahme durch den Game Director.**
+- Neue Prüfvorlage `PRUEFVORLAGE_SPIELSYSTEM.md` (Spezialmissionen, Zugangsrätsel, Texte des Abenteuerbuchs, offene XP-Annahme).
+- Tests: neue `tests/unit/spezialmissionen.test.ts` (Daten, Erreichbarkeit der Ziele, vollständiger Durchlauf je Mission).
+
 ## Unveröffentlicht – SP-6 Schrittmotor und Zugangsrätsel (S-E5, S-E6, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/missions/spezial.ts`: Schrittmotor für Spezialmissionen mit den Schrittarten Liefern, Suchen, Erkunden, Rätsel und Mathematik; Ziele als Marken auf Minimap und Entdeckerkarte, gesuchte Gegenstände sichtbar in der Welt, Aufgabenschritte öffnen sich am Ziel. Abschluss bucht 100 XP und die Spezialmission. Start und Abbruch im Dialog der Lehrkraft, Abbruch auch im Menü.
 - Neu `src/missions/zugang.ts`: Zugangsrätsel an Eiskeller und Labor (drei Aufgaben, keine Größenwahl, kein Stern); gelöst ist der Ort entdeckt (+50 XP) und die Tür nicht mehr ansprechbar. Neue Anbieterart `raetsel` („Untersuchen“).
