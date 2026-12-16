@@ -2,6 +2,7 @@ import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config'
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { DOOR_REACH, deriveInteriors, type Door, type Interior } from '../interiors';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
+import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
 import { PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
@@ -53,13 +54,23 @@ export interface ContextAction {
 }
 
 /** Beschriftung der unteren Aktionstaste je Anbieterart. */
-export const PROVIDER_ACTION_LABEL: Record<ProviderKind, string> = { teacher: 'Sprechen', terminal: 'Öffnen', npc: 'Sprechen' };
+export const PROVIDER_ACTION_LABEL: Record<ProviderKind, string> = { teacher: 'Sprechen', terminal: 'Öffnen', npc: 'Sprechen', passant: 'Sprechen' };
 
 /** Beschriftung der unteren Aktionstaste an Außen- und Innentür (GB-1). */
 export const DOOR_ACTION_LABEL = { enter: 'Betreten', exit: 'Verlassen' } as const;
 
-/** Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor Tür, danach nach ID. */
-const TIE_RANK = { vehicle: 0, teacher: 1, npc: 1, terminal: 2, door: 3, exit: 3 } as const;
+/** LW-6: So lange bleibt eine angesprochene Person nach dem Gespräch noch stehen (Sekunden Spielzeit). */
+export const TALK_HOLD_SECONDS = 2.5;
+
+/** LW-6: ID-Präfixe der bewegten Gesprächspartner (nie in Kartendaten oder Missionsrezepten). */
+const PASSANT_PREFIX = 'passant:';
+const FUSSBALL_PREFIX = 'fussball:';
+
+/**
+ * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor Tür vor bewegter Person, danach
+ * nach ID.
+ */
+const TIE_RANK = { vehicle: 0, teacher: 1, npc: 1, terminal: 2, door: 3, exit: 3, passant: 4 } as const;
 
 /** Ziel der unteren Aktionstaste zu Fuß. */
 export type InteractionTarget =
@@ -523,7 +534,7 @@ export class GameCore {
     if (this.mode !== 'onFoot') return null;
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
-    for (const provider of inside ? inside.people.map((p) => p.provider) : this.providers) {
+    for (const provider of inside ? inside.people.map((p) => p.provider) : [...this.providers, ...this.movingProviders()]) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
       }
@@ -544,6 +555,25 @@ export class GameCore {
   }
 
   /**
+   * LW-6: Fußgänger und Fußballer in Reichweite als Gesprächspartner ohne Auftrag. Die Einträge entstehen bei jeder
+   * Abfrage neu an der aktuellen Position; Satz und Name hängen nur von der Person ab.
+   */
+  private movingProviders(): Provider[] {
+    const out: Provider[] = [];
+    const near = (x: number, y: number): boolean => Math.hypot(x - this.player.x, y - this.player.y) <= PROVIDER_REACH;
+    for (const p of this.pedestrians?.people ?? []) {
+      if (!near(p.x, p.y)) continue;
+      out.push({ id: PASSANT_PREFIX + p.id, kind: 'passant', displayName: 'Jemand aus Zahlenheim', x: p.x, y: p.y, greeting: passantenSatz(p.id) });
+    }
+    for (const p of this.football?.players ?? []) {
+      if (!near(p.x, p.y)) continue;
+      const team = p.team === 0 ? 'Blau' : 'Hell';
+      out.push({ id: FUSSBALL_PREFIX + p.id, kind: 'passant', displayName: p.keeper ? `Torwart, Team ${team}` : `Team ${team}`, x: p.x, y: p.y, greeting: fussballSatz(p.id) });
+    }
+    return out;
+  }
+
+  /**
    * Ist der Anbieter für Übersichtsflächen (Minimap) aufgedeckt? Reiner Lesezustand: Anbieter ohne `concealed` sind
    * immer aufgedeckt (Diedorf); verborgene Lehrkräfte erst nach dem ersten Gespräch (`discoveredTeacherIds`).
    * Beeinflusst weder Ansprechbarkeit noch Interaktionsziel (siehe `getInteractionTarget`).
@@ -560,6 +590,12 @@ export class GameCore {
   private beginInteraction(provider: Provider): void {
     const firstDiscovery = provider.kind === 'teacher' && !this.discoveredTeacherIds.has(provider.id);
     if (firstDiscovery) this.discoveredTeacherIds.add(provider.id);
+    if (provider.kind === 'passant') {
+      // Die angesprochene Person bleibt stehen und schaut zur Spielfigur (während des Dialogs steht die Welt ohnehin).
+      const { x, y } = this.player;
+      if (provider.id.startsWith(PASSANT_PREFIX)) this.pedestrians?.talkTo(provider.id.slice(PASSANT_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+      if (provider.id.startsWith(FUSSBALL_PREFIX)) this.football?.talkTo(provider.id.slice(FUSSBALL_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+    }
     this.pendingInteraction = { provider, firstDiscovery };
   }
 

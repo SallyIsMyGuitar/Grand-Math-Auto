@@ -739,7 +739,7 @@ Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Au
 | LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | **umgesetzt**, gemergt ohne Codex-Review (L-E10); Abnahme (L-E4, L-E5, L-E9) und iPad-Test offen |
 | LW-4 | Kleinanimationen (Z56) | geplant |
 | LW-5 | Fußballspiel, Trainingsfeld entfernt (L-E11) | **umgesetzt**, Draft-PR; Review, Abnahme und iPad-Test offen |
-| LW-6 | Alle NPCs ansprechbar (L-E11) | geplant (nach Interaktionsschnittstelle „Gebäude betretbar“) |
+| LW-6 | Alle NPCs ansprechbar (L-E11, L-E13) | **umgesetzt**, Draft-PR; Fußgänger und Fußballer ansprechbar; Review, iPad-Test offen |
 | LW-7 | Markt mit Verkäufern und Besuchern (L-E11) | geplant (Verkäufer im NPC-Katalog „Gebäude betretbar“) |
 
 ## Optik Zahlenheim (16.12.2026, O-1 bis O-5)

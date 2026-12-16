@@ -8,6 +8,11 @@
 - G-E5: je Raum zwei weitere Personen (Kollegin oder Kollege mit eigenem Auftrag, freigeschaltet G-F2; Besuch nur mit Gespräch).
 - Tests: `tests/unit/interiors.test.ts` (15), `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`; angepasster Katalogtest in `missions.test.ts`.
 
+## Unveröffentlicht – LW-6 Ansprechbare Fußgänger und Fußballer (L-E13, 16.12.2026, 0.9.0-prototype unverändert)
+- Alle Fußgänger und Fußballer sind zu Fuß ansprechbar („Sprechen“): Charakterdialog mit einem festen Satz je Person aus den 40 freigegebenen Sätzen (`src/characters/passantenSaetze.ts`), ohne Porträt und ohne Auftrag.
+- Neue Anbieterart `passant` (nur zur Laufzeit, nie in Kartendaten); angesprochene Personen bleiben 2,5 s stehen und schauen zur Spielfigur (`talkTo` in Fußgänger- und Fußballsimulation).
+- Tests: neue `tests/unit/passanten-ansprechen.test.ts` (5), ein E2E-Test in `zahlenheim-verkehr.spec.ts`.
+
 ## Unveröffentlicht – LW-5 Fußball in Zahlenheim (L-E11, L-E12, 16.12.2026, 0.9.0-prototype unverändert)
 - Karte: Trainingsfeld (`bolzplatz`) mit Zaun, Toren, Bank, Markierung und Poller-Tor entfernt (harte Fahrzeugcollider 452, Fußgängerkanal 434, 18 Fußgängertore). Betroffene Messwerte in `zahlenheim-h1*.test.ts` und `zahlenheim-abnahme.test.ts` angepasst und begründet.
 - Neu `src/traffic/football.ts`: Fußballspiel mit zwei Mannschaften zu je fünf, Ball, Toren und Anstoß; `GameCore`-Option `football` (Standard wie `traffic`), Spielfigur kann den Ball anstoßen.
