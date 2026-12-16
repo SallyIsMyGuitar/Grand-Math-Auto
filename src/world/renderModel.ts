@@ -47,6 +47,12 @@ export interface RenderItem {
   textSize?: number;
   /** Nur `label`: Unterlegplatte hinter dem Text. */
   plate?: { color: number; alpha: number };
+  /**
+   * O-2: Zugehörigkeit zu einem Ausstattungsobjekt (Darstellungshinweis ohne Semantik für Kollision oder Spiel). Alle
+   * Elemente eines Objekts tragen dieselbe Art, Variante und Box; `teil` zählt sie ab 0. Ein Renderer mit eigener
+   * Grafik für die Art zeichnet sie einmal beim Teil 0 und überspringt die übrigen; sonst gelten die Elemente wie bisher.
+   */
+  deko?: { art: string; variante: number; box: { x: number; y: number; w: number; h: number }; teil: number };
 }
 
 export interface RenderModel {

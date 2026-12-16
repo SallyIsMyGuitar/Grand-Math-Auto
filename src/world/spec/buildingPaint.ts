@@ -497,7 +497,9 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
       break;
     }
   }
-  return out;
+  // O-2: Darstellungshinweis für Renderer mit eigener Grafik (Pixel-Art); die Elemente selbst bleiben unverändert.
+  const box = { x: r.x, y: r.y, w: r.w, h: r.h };
+  return out.map((item, teil) => ({ ...item, deko: { art: d.kind, variante: v, box, teil } }));
 }
 
 /** Markierungsfarben der Ortsarten (Farbe ist nie das einzige Merkmal: Form und Größe unterscheiden ebenfalls). */
