@@ -728,6 +728,17 @@ Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnit
 | MB-4 | Herr Komma, Q11, Q12, Q13 (Niveau 1), `herr-komma-s1` | **erledigt**, gemergt (#52); freigeschaltet (M-F5) |
 | MB-5 | Herr Unbekannt, Q07 (Niveau 1), Q08 (Stufe 1), `herr-unbekannt-s1` | **erledigt**, gemergt (#53); freigeschaltet (M-F5) |
 
+### Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, ZW-0 bis ZW-3)
+Auftrag: `DECISIONS.md` ZW-A1, Z-E1; Spezifikation: `GENERATOREN_WINKEL_ZUFALL.md`.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZW-0 | Abbildungsarten Diagramm, Kreisdiagramm, Baumdiagramm, Geometrieskizze | implementiert, Draft-PR |
+| ZW-1 | Frau Zufall: M05-DAT-01 bis 04, M05-KOM-01, `frau-zufall-s1` | implementiert, Draft-PR; Prüfvorlage zur Abnahme |
+| ZW-2 | Herr Winkel Jgst. 5: M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01 | implementiert, Draft-PR |
+| ZW-3 | Herr Winkel Jgst. 6: M06-SYM-01/02, M06-KON-01, `herr-winkel-s1` | implementiert, Draft-PR; Prüfvorlage zur Abnahme |
+| ZW-F | `offered: true` nach Abnahme von Prüfvorlage und Dialogtext | offen (Game Director) |
+
 ## Lebendige Spielwelt Zahlenheim (16.12.2026, LW-0 bis LW-4)
 Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
 
