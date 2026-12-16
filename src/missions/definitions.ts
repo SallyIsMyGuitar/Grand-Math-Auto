@@ -94,6 +94,19 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: false,
   },
+  {
+    id: 'herr-unbekannt-s1',
+    type: 'math_challenge',
+    providerId: 'herr-unbekannt',
+    topicId: 'RS-M6-LB5',
+    title: 'Terme und Gleichungen',
+    description:
+      'Herr Unbekannt hat Rätsel mit Variablen für dich: Berechne Termwerte, finde gleichwertige Terme und löse einfache Gleichungen.',
+    stage: 1,
+    pool: recipeEntries(['M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03'], 1),
+    distinctGenerators: false,
+    offered: false,
+  },
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {

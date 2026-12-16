@@ -78,7 +78,8 @@ function termwertNatuerlich(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-natuerlich',
     params: { art: 'termwert', a, b, x },
-    prompt: `Setze x = ${x} ein und berechne den Termwert.`,
+    // Q07: Grundmenge sichtbar; der Einsetzwert liegt in G (MB-5).
+    prompt: `Die Grundmenge ist G = ℕ (natürliche Zahlen). Setze x = ${x} ein und berechne den Termwert.`,
     promptFormula: `T(x) = ${linKatex(term)}`,
     answerType: 'number',
     expected: wert,
@@ -91,6 +92,7 @@ function termwertNatuerlich(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
+      { text: 'Der Einsetzwert gehört zur Grundmenge (G = ℕ):', formula: `${x} \\in G` },
       { text: 'Für x die gegebene Zahl einsetzen und zuerst multiplizieren:', formula: `T(${x}) = ${a} \\cdot ${x} + ${b}` },
       { text: 'Produkt berechnen:', formula: `${a} \\cdot ${x} = ${a * x}` },
       { text: 'Summe bilden:', formula: `${a * x} + ${b} = ${maszzahlKatex(wert)}` },
@@ -111,7 +113,7 @@ function termwertGanzzahl(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-ganzzahl',
     params: { art: 'termwert', a, b, x },
-    prompt: `Setze x = ${x} ein und berechne den Termwert. Achte auf das Vorzeichen.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert. Achte auf das Vorzeichen.`,
     promptFormula: `T(x) = ${linKatex(term)}`,
     answerType: 'number',
     expected: wert,
@@ -124,6 +126,7 @@ function termwertGanzzahl(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
+      { text: 'Der Einsetzwert gehört zur Grundmenge (G = ℤ):', formula: `(${x}) \\in G` },
       { text: 'Negative Einsetzwerte in Klammern einsetzen:', formula: `T(${x < 0 ? `(${x})` : String(x)}) = ${a} \\cdot (${x}) + ${katexSigned(b)}` },
       { text: 'Produkt mit Vorzeichenregel berechnen:', formula: `${a} \\cdot (${x}) = ${a * x}` },
       { text: 'Summe bilden:', formula: `${a * x} + ${katexSigned(b)} = ${maszzahlKatex(wert)}` },

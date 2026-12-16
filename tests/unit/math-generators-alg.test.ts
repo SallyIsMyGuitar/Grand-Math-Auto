@@ -117,6 +117,16 @@ function pruefeLoesung(
     if (schritt.formula === null) {
       continue;
     }
+    // Q07 (MB-5): Zugehörigkeit des Einsetzwerts zur Grundmenge, unabhängig gegen die Angabe im Aufgabentext geprüft.
+    const element = /^\(?(-?\d+)\)? \\in G$/.exec(schritt.formula);
+    if (element) {
+      const g = /Grundmenge ist G = (ℕ|ℤ)/.exec(task.prompt)?.[1];
+      const wert = Number(element[1]);
+      if (g === undefined) probleme.push('Grundmenge im Lösungsschritt, aber nicht im Aufgabentext.');
+      else if (!schritt.text.includes(`G = ${g}`)) probleme.push('Lösungsschritt nennt eine andere Grundmenge.');
+      else if (g === 'ℕ' && wert < 1) probleme.push(`Einsetzwert ${wert} liegt nicht in ℕ.`);
+      continue;
+    }
     const formel = ersetzt ? ersetzt(schritt.formula) : schritt.formula;
     probleme.push(...pruefeKette(formel, definitionen).map((p) => `Lösungsschritt: ${p}`));
   }

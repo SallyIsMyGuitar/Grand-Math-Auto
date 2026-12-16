@@ -45,7 +45,7 @@ export function maxMissionSeedLength(definition: MissionDefinition): number {
 
 const entryKey = (e: RecipeEntry): string => `${e.generatorId}@${e.generatorLevel}`;
 
-type TaskGenerateFn = (generatorId: GeneratorId, level: DifficultyLevel, seed: string) => MathTask;
+type TaskGenerateFn = (generatorId: GeneratorId, level: DifficultyLevel, seed: string, stage?: 1 | 2 | 3) => MathTask;
 
 /**
  * Erzeugt die vollständige Aufgabenfolge einer Mission. Deterministisch für gleiche Definition und gleichen
@@ -93,7 +93,7 @@ export function generateMissionTasks(
     for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_TASK && task === null; attempt++) {
       let candidate: MathTask;
       try {
-        candidate = generate(generatorId, generatorLevel, `${baseSeed}#${i}#${attempt}`);
+        candidate = generate(generatorId, generatorLevel, `${baseSeed}#${i}#${attempt}`, definition.stage);
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
         throw new MissionGenerationError('generator_failed', `${definition.id}: Generator ${generatorId} fehlgeschlagen (${detail})`);

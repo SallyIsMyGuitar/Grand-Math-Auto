@@ -398,6 +398,12 @@ export interface MathTask {
 export interface GeneratorRequest {
   readonly level: DifficultyLevel;
   readonly seed: string;
+  /**
+   * Didaktische Schwierigkeitsstufe der Mission (GDD 7.2, E-03d), unabhängig vom Generatorniveau. Steuert nur die
+   * Darstellung (Stufe 1: Malpunkt zwischen Koeffizient und Variable sowie vor Klammern, Q08). Ohne Angabe bleibt die
+   * bisherige Darstellung unverändert.
+   */
+  readonly stage?: 1 | 2 | 3;
 }
 
 export interface GeneratorDefinition {

@@ -39,8 +39,8 @@ Q01–Q15 stammen aus dem Analysebericht (E-09); Q16 ist ein neuer Korrekturbeda
 | Q04 | Strecke und Streckenlänge verwechselt | Notation | M05-GEO-01, M05-GEO-03, M06-GEO-04 | GW5-43, GW5-44, GW5-46, GW6-30, EZ-04, EZ-05 | offen; Zielnotation entschieden (E-03b) |
 | Q05 | Rautenseite s statt a | Notation | M06-GEO-04 | GW6-30 | offen; Zielnotation entschieden (E-03c) |
 | Q06 | Uneinheitliche Begriffe innerhalb einer Aufgabe | Sprache | M06-GEO-06 | GW6-31 | offen |
-| Q07 | Fehlende Grundmengen bei Termen | Fachlich | M06-ALG-01 | GW6-36, GW6-37, GW6-38 | offen |
-| Q08 | Malpunkt nicht nach Schwierigkeitsstufe | Notation | M06-ALG-01 (nachgewiesen); M06-ALG-02, M06-ALG-03, M06-PROP-01 zu prüfen | GW6-37, GW6-38, GW6-40 | offen; Zielnotation entschieden (E-03d) |
+| Q07 | Fehlende Grundmengen bei Termen | Fachlich | M06-ALG-01 | GW6-36, GW6-37, GW6-38 | für den Niveau-1-Pool technisch korrigiert (MB-5: termwert-natuerlich G = ℕ, termwert-ganzzahl G = ℤ); Termwertaufgaben auf Niveau 2/3 offen |
+| Q08 | Malpunkt nicht nach Schwierigkeitsstufe | Notation | M06-ALG-01 (nachgewiesen); M06-ALG-02, M06-ALG-03, M06-PROP-01 zu prüfen | GW6-37, GW6-38, GW6-40 | Stufe 1 technisch umgesetzt (MB-5, Darstellung nach Missionsstufe über `GeneratorRequest.stage`); Stufen 2 und 3 offen; Zielnotation entschieden (E-03d) |
 | Q09 | Zahlvariable mit Einheit verbunden | Fachlich | M06-ALG-01 | GW6-37, GW6-40 | offen |
 | Q10 | Fehlerhafte Aufgabenformulierung | Sprache/Operator | M06-ALG-03 | GW6-44 | offen |
 | Q11 | Jahrgangsfremder Begriff „umgekehrt proportional“ in einer sichtbaren Musterlösungsbegründung | Jahrgangsabgrenzung | M06-PROP-01 | GW6-46 | technisch korrigiert (MB-4, 16.12.2026), auch der bisher übersehene Distraktor „Umgekehrt proportional.“; fachliche Abnahme ausstehend; Ziel entschieden (E-10) |
@@ -97,11 +97,15 @@ Die Spalte „Betroffene Kompetenzen“ stimmt mit der Spalte „Q-Befunde“ in
 - **Akzeptanzkriterien:** G ist in jeder Termaufgabe sichtbar angegeben; jeder Einsetzwert liegt in G; Hinweise und Musterlösung verwenden dieselbe Grundmenge.
 - **Abhängigkeiten:** keine.
 
+- **Technische Korrektur für den Niveau-1-Pool (MB-5, 16.12.2026, Branch `claude/project-thread-etdrjj-unbekannt`):** termwert-natuerlich nennt „Die Grundmenge ist G = ℕ (natürliche Zahlen).“, termwert-ganzzahl „G = ℤ (ganze Zahlen)“; die Musterlösung beginnt mit „Der Einsetzwert gehört zur Grundmenge (G = …):“ und `x ∈ G`. Die Hinweise nennen keine abweichende Grundmenge. Nachweis: `tests/unit/q07-q08-unbekannt.test.ts`; die Kettenprüfung in `math-generators-alg.test.ts` prüft den neuen Schritt unabhängig gegen den Aufgabentext. Offen: termwert-dezimal, termwert-klammer, Sachkontexte und Niveau 3; ob term-zuordnung eine Grundmenge braucht, ist fachlich zu klären.
+
 ### Q08 – Malpunkt nicht nach Schwierigkeitsstufe
 - **Beschreibung:** M06-ALG-01 schreibt Produkte aus Koeffizient und Variable ohne Malpunkt („6x“; 443 von 631 Formeln der Stichprobe), andere Formeln derselben Familie mit Malpunkt. Die Generatoren kennen die didaktische Schwierigkeitsstufe nicht.
 - **Zielanforderung (E-03d):** Stufe 1: Malpunkt zwischen Koeffizient und Variable sowie vor Klammern ausdrücklich setzen. Stufen 2 und 3: Malpunkt weglassen, sofern mathematisch eindeutig und zulässig. Zwischen zwei Zahlen steht immer ein Malpunkt. Maßgeblich ist die didaktische Schwierigkeitsstufe der Mission, nicht das Generatorniveau. **Q08 wird nicht durch pauschales Setzen aller Malpunkte erledigt.**
 - **Akzeptanzkriterien:** In Aufgaben der Stufe 1 hat jede Verbindung Koeffizient–Variable und jedes Produkt vor einer Klammer einen Malpunkt; in Stufe 2 und 3 entfällt er dort einheitlich, wo die Schreibweise eindeutig ist; Zahl · Zahl immer mit Malpunkt; Aufgabe, Hinweise und Musterlösung folgen innerhalb einer Aufgabe derselben Regel.
 - **Abhängigkeiten:** AF01, AF04.
+
+- **Technische Umsetzung Stufe 1 (MB-5, 16.12.2026):** `GeneratorRequest` hat ein optionales Feld `stage` (didaktische Missionsstufe). Die Missionsgenerierung und die Prüfvorlage setzen es aus dem Rezept; `buildTask` wendet bei Stufe 1 vor der Fingerprint-Bildung `malpunktStufe1` an (`src/math/generators/malpunkt.ts`): Malpunkt zwischen Zahl, Dezimalzahl, Bruch oder Klammer und der Variablen x sowie zwischen Zahl und öffnender Klammer, in Formeln (`\cdot`) und Klartext („·“); Funktionsschreibweise wie T(4) oder T₁(x) bleibt. Ohne `stage` ist die Darstellung unverändert, daher bleiben Generatortests, Fingerprints und das Aufgabenoverlay außerhalb von Missionen gleich. Nachweis: `tests/unit/q07-q08-unbekannt.test.ts` (25 Familien × 3 Niveaus × 150 Seeds: kein Produkt aus Zahl und x ohne Malpunkt, KaTeX fehlerfrei, alle übrigen Aufgabendaten gleich); betroffen sind nur M06-ALG-01/02/03. **Offen:** Regel der Stufen 2 und 3 (Malpunkt weglassen, wo eindeutig); fachliche Abnahme.
 
 ### Q09 – Zahlvariable mit Einheit verbunden
 - **Beschreibung:** M06-ALG-01 setzt in Sachkontexten Größen in Zahlvariablen ein („x = 9 cm“), obwohl x als Zahl definiert ist.
