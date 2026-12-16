@@ -196,7 +196,8 @@ test.describe('K08: Prozentzeichen im TeX-Datenvertrag', () => {
     const sol = ov(page, 'solution');
     const formulas = await katexVisible(sol);
     // jede Zuordnung „… % ≙ …“ ist vollständig: Zahl, Prozentzeichen und rechte Seite mit Betrag und Einheit
-    expect(formulas).toEqual(['100%=40,00€', '1%=0,40€', '20%=8,00€']);
+    // Seed ov-1 liefert seit Q13 (MB-4: Grundwert zuerst gewählt) andere Zahlen; vorher 40,00 € und 20 %
+    expect(formulas).toEqual(['100%=160,00€', '1%=1,60€', '10%=16,00€']);
     expect(await sol.locator('[data-formula-error]').count()).toBe(0);
   });
 

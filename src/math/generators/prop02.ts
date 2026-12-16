@@ -69,6 +69,8 @@ interface Ware {
   readonly yEinheit: string;
   readonly singular: string;
   readonly plural: string;
+  /** Unbestimmter Artikel im Nominativ Singular („ein Heft“, „eine Dose“; Q12). */
+  readonly artikel: 'ein' | 'eine';
   readonly verb: Verb;
   readonly gleich: string;
   /** Wert je Einheit; stets mit höchstens zwei Nachkommastellen. */
@@ -81,6 +83,7 @@ const WAREN: readonly Ware[] = [
     yKopf: 'Preis in €',
     yEinheit: '€',
     singular: 'Heft',
+    artikel: 'ein',
     plural: 'Hefte',
     verb: 'kosten',
     gleich: 'Alle Hefte kosten gleich viel.',
@@ -91,6 +94,7 @@ const WAREN: readonly Ware[] = [
     yKopf: 'Preis in €',
     yEinheit: '€',
     singular: 'Dose',
+    artikel: 'eine',
     plural: 'Dosen',
     verb: 'kosten',
     gleich: 'Alle Dosen kosten gleich viel.',
@@ -101,6 +105,7 @@ const WAREN: readonly Ware[] = [
     yKopf: 'Zeit in min',
     yEinheit: 'min',
     singular: 'Runde',
+    artikel: 'eine',
     plural: 'Runden',
     verb: 'dauern',
     gleich: 'Eine Läuferin läuft mit gleichbleibendem Tempo; alle Runden sind gleich lang.',
@@ -111,6 +116,7 @@ const WAREN: readonly Ware[] = [
     yKopf: 'Inhalt in ℓ',
     yEinheit: 'ℓ',
     singular: 'Flasche',
+    artikel: 'eine',
     plural: 'Flaschen',
     verb: 'fassen',
     gleich: 'Alle Flaschen sind gleich groß und gleich voll gefüllt.',
@@ -121,12 +127,28 @@ const WAREN: readonly Ware[] = [
     yKopf: 'Masse in kg',
     yEinheit: 'kg',
     singular: 'Paket',
+    artikel: 'ein',
     plural: 'Pakete',
     verb: 'wiegen',
     gleich: 'Alle Pakete sind gleich schwer.',
     werte: [makeRational(1, 4), makeRational(1, 2), makeRational(3, 4), fromInteger(1), makeRational(3, 2), fromInteger(2), makeRational(5, 2)],
   },
 ];
+
+/** Frage nach dem Wert eines einzelnen Stücks im Kontext (Q12 statt „Wert für eine einzelne Einheit“). */
+function frageEinzeln(ware: Ware): string {
+  const eins = `${ware.artikel} ${ware.singular}`;
+  switch (ware.verb) {
+    case 'kosten':
+      return `Wie viel kostet ${eins}?`;
+    case 'wiegen':
+      return `Wie viel wiegt ${eins}?`;
+    case 'dauern':
+      return `Wie lange dauert ${eins}?`;
+    case 'fassen':
+      return `Wie viel fasst ${eins}?`;
+  }
+}
 
 function satz(ware: Ware, anzahl: number, angabe: string): string {
   switch (ware.verb) {
@@ -250,7 +272,7 @@ function dreisatzEinheit(rand: RandomSource): Prop2Draft {
   return {
     variant: 'dreisatz-einheit',
     params: { art: 'dreisatz-einheit', n1, wert, gesamt1, einheit: ware.yEinheit },
-    prompt: `${ware.gleich} ${satz(ware, n1, angabeText(gesamt1, ware.yEinheit))} Wie groß ist der Wert für eine einzelne Einheit? Gib das Ergebnis in ${ware.yEinheit} an.`,
+    prompt: `${ware.gleich} ${satz(ware, n1, angabeText(gesamt1, ware.yEinheit))} ${frageEinzeln(ware)} Gib das Ergebnis in ${ware.yEinheit} an.`,
     promptFormula: null,
     figure: null,
     answerType: 'number',
@@ -258,7 +280,7 @@ function dreisatzEinheit(rand: RandomSource): Prop2Draft {
     requiredForm: formFuer(wert, ware.yEinheit),
     drafts: null,
     hint1: {
-      text: `Beim Herunterrechnen auf eine Einheit verteilst du den Gesamtwert gleichmäßig auf alle ${n1} Einheiten. Weil die Zuordnung direkt proportional ist, ist der gesuchte Wert der Quotient aus Gesamtwert und Anzahl.`,
+      text: `Rechne von ${n1} ${ware.plural} auf ${ware.artikel} ${ware.singular} herunter. Weil die Zuordnung direkt proportional ist, teilst du dazu die Angabe für alle ${n1} ${ware.plural} durch ${n1}.`,
       formula: null,
     },
     hint2: {
@@ -275,7 +297,7 @@ function dreisatzEinheit(rand: RandomSource): Prop2Draft {
         formula: `1\\ \\text{${ware.singular}}\\;\\widehat{=}\\;${angabeKatex(wert, ware.yEinheit)}`,
       },
       {
-        text: `Auf eine einzelne Einheit entfallen ${angabeText(wert, ware.yEinheit)}. Das ist zugleich der Proportionalitätsfaktor der Zuordnung.`,
+        text: `Auf ${ware.artikel} ${ware.singular} entfallen ${angabeText(wert, ware.yEinheit)}. Das ist zugleich der Proportionalitätsfaktor der Zuordnung.`,
         formula: null,
       },
     ],

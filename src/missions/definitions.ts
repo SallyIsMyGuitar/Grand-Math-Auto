@@ -81,6 +81,19 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: false,
   },
+  {
+    id: 'herr-komma-s1',
+    type: 'math_challenge',
+    providerId: 'herr-komma',
+    topicId: 'RS-M6-LB6',
+    title: 'Zuordnungen, Dreisatz und Prozent',
+    description:
+      'Herr Komma vergleicht Preise und Mengen: Erkenne direkte Proportionalität, rechne mit dem Dreisatz und bestimme einfache Prozentangaben.',
+    stage: 1,
+    pool: recipeEntries(['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05'], 1),
+    distinctGenerators: false,
+    offered: false,
+  },
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {

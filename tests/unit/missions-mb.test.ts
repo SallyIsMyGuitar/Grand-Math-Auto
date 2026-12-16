@@ -37,6 +37,15 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GEO-06': ['quader-schraegbild', 'wuerfel-schraegbild'],
     },
   },
+  'herr-komma-s1': {
+    provider: 'herr-komma',
+    variants: {
+      'M06-PROP-01': ['gegenbeispiel', 'regel-zuordnen', 'tabelle-pruefen'],
+      'M06-PROP-02': ['dreisatz-einheit', 'dreisatz-hochrechnen', 'dreisatz-leistung'],
+      'M06-PROP-03': ['groesse-erkennen', 'grundwert-einfach', 'prozentwert-einfach', 'prozentzahl-einfach'],
+      'M05-GRO-05': ['teilen', 'vervielfachen'],
+    },
+  },
 };
 
 describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
