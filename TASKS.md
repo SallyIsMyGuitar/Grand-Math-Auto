@@ -709,10 +709,10 @@ Auftrag und Entscheidungen: `DECISIONS.md` (M-E1 bis M-E8); Spezifikation: `MISS
 
 | ID | Aufgabe | Status |
 |---|---|---|
-| MA-0 | Spezifikation Vertikalschnitt Frau Bruchmann, Stufe 1; Entscheidungen dokumentieren | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm`; Review und Freigabe ausstehend |
-| MA-1 | Q16: kein sichtbares „ggT“ in M06-FRAC-01/02 | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm-ma1`, Draft-PR #41; Review und fachliche Abnahme ausstehend |
-| MA-2 | Missionskern: Rezepte, Größe 3/5/10, Stufe vom Generatorniveau entkoppelt | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm-ma2`, Draft-PR #43; Review ausstehend |
-| MA-3 | Auswertung XP und Stern in der Ergebnisübersicht (ohne Speicherung) | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm-ma3`, Draft-PR #44; Review ausstehend |
-| MA-4 | Angebot mit Größenwahl im Dialog, Rezept Frau Bruchmann, E2E | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm-ma4`, Draft-PR #45; Review ausstehend |
-| MA-5 | Fachliche Prüfvorlage und iPad-Prüfliste | **umgesetzt (15.12.2026)** auf `claude/project-thread-peclsm-ma5`, Draft-PR #46; Review ausstehend |
+| MA-0 | Spezifikation Vertikalschnitt Frau Bruchmann, Stufe 1; Entscheidungen dokumentieren | **erledigt**, gemergt (#42, 16.12.2026) |
+| MA-1 | Q16: kein sichtbares „ggT“ in M06-FRAC-01/02 | **erledigt**, gemergt (#41, 15.12.2026); fachlich abgenommen (M-F1) |
+| MA-2 | Missionskern: Rezepte, Größe 3/5/10, Stufe vom Generatorniveau entkoppelt | **erledigt**, gemergt (#43, 15.12.2026) |
+| MA-3 | Auswertung XP und Stern in der Ergebnisübersicht (ohne Speicherung) | **erledigt**, gemergt (#44, 15.12.2026); XP- und Sternwerte vorläufig |
+| MA-4 | Angebot mit Größenwahl im Dialog, Rezept Frau Bruchmann, E2E | **erledigt**, gemergt (#45, 15.12.2026); Rezept und Texte fachlich freigegeben (M-F1, M-F2); iPad-Test offen |
+| MA-5 | Fachliche Prüfvorlage und iPad-Prüfliste | **erledigt**, gemergt (#46, 15.12.2026); Prüfvorlage abgenommen (M-F1); iPad-Test nach `PRUEFLISTE_MISSIONEN_IPAD.md` offen |
 

@@ -1460,3 +1460,12 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | M-E7 | Die fachliche Prüfung erfolgt über eine **generierte Prüfvorlage** (z. B. 30 Beispielaufgaben je Rezept mit Hinweisen und Musterlösungen) zur Freigabe durch den Game Director. | MA-5 |
 | M-E8 | Freigabe für **MA-0** (diese Spezifikation) und **MA-1** (Q16) im Repository, je eigener Branch und Draft-PR. | PR MA-1 #41 |
 | M-E9 | Das technische Review von **MA-0** (#42) und **MA-1** (#41) übernimmt auf Anweisung des Game Directors Claude selbst statt Codex. Hinweis: Das ist kein unabhängiges Review im Sinne von AGENTS.md, weil Umsetzung und Prüfung vom selben Modell stammen. | Review-Ergebnis in den PRs |
+
+## Fachliche Abnahme Vertikalschnitt Frau Bruchmann (16.12.2026, Game Director)
+| ID | Entscheidung | Umfang |
+|---|---|---|
+| M-F1 | Der Game Director hat die fachliche Prüfvorlage des Rezepts `frau-bruchmann-s1` abgenommen („Passt alles abgenommen“, 16.12.2026): 30 Aufgaben (je 15 aus M06-FRAC-01 und M06-FRAC-02, Generatorniveau 1, alle Varianten; Seeds `pruefvorlage#frau-bruchmann-s1#…`, erzeugt mit `scripts/pruefvorlage.mjs`) mit erwarteter Antwort, Hinweis 1, Hinweis 2 und Musterlösung, ohne Befund. Damit gilt das Rezept `frau-bruchmann-s1` als **fachlich freigegeben** (M-E5, M-E7), einschließlich der Kürzungshinweise ohne „ggT“ (Q16). | nur dieses Rezept; keine Aussage über andere Niveaus oder Varianten der Familien ; Katalogstatus siehe M-F4 |
+| M-F2 | Freigegeben sind außerdem die Dialogtexte des Auftrags: Beschreibung „Frau Bruchmann hat frisch geschnittene Bruchaufgaben für dich: kürzen, erweitern, addieren und subtrahieren.“ und die Größenbezeichnungen „Kurzauftrag · 3 Aufgaben“, „Standardauftrag · 5 Aufgaben“, „Großauftrag · 10 Aufgaben“. | Dialog Frau Bruchmann |
+| M-F4 | Auf Rückfrage zum Katalogstatus hat der Game Director GW6-04 und GW6-05 in `CURRICULUM.md` als **fachlich freigegeben** bestätigt (16.12.2026). | Katalog Dimension 4; Abdeckung (Dimension 3) und AF18 unverändert |
+| M-F3 | Weiterhin offen: physischer iPad-Test nach `PRUEFLISTE_MISSIONEN_IPAD.md` (gemeinsam mit der Grafik-Abnahme); die XP- und Sternwerte in `src/missions/balancing.ts` bleiben vorläufig. | – |
+
