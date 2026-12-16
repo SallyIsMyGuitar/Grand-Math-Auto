@@ -5,6 +5,13 @@ import { chunkBox, chunkKey, resolveChunkConfig, ChunkResidency, type ChunkConfi
 import { clearSchattenFlaeche, paintChunk, type ChunkOverlay, type ChunkStil } from './chunkPainter';
 import { clearPatternCache } from './patterns';
 import { clearPixelTileCache } from './pixelTiles';
+import { clearGlattTileCache } from './glattTiles';
+
+/** OV-3: Auflösung der Chunk-Texturen im glatten Stil (Texturpixel je Weltpixel). */
+export const GLATT_AUFLOESUNG = 2;
+
+/** OV-3: Chunk-Raster im glatten Stil: kleinere Chunks, damit der Texturspeicher trotz doppelter Auflösung begrenzt bleibt. */
+export const GLATT_CHUNKS = { chunkSize: 512, maxChunks: 16 } as const;
 
 /** Messwerte des Chunk-Renderers. `computedBytes` ist **berechnet**, kein beobachteter Speicherbedarf. */
 export interface ChunkStats extends ResidencyStats {
@@ -82,16 +89,19 @@ export class ChunkRenderer {
     const { chunkSize, apron } = this.config;
     const box = chunkBox(c, chunkSize, apron);
     const canvas = document.createElement('canvas');
-    canvas.width = box.w;
-    canvas.height = box.h;
+    // OV-3: Der glatte Stil backt in doppelter Auflösung (Kantenglättung bleibt bei Kamerazoom ≈ 2 scharf).
+    const a = this.stil === 'glatt' ? GLATT_AUFLOESUNG : 1;
+    canvas.width = box.w * a;
+    canvas.height = box.h * a;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D nicht verfügbar (Chunk-Renderer)');
+    if (a !== 1) ctx.scale(a, a);
     paintChunk(ctx, this.model, box, this.overlays, this.stil);
     const key = chunkKey(c.cx, c.cy);
     const textureKey = `chunk:${this.id}:${key}`;
     const texture = this.scene.textures.addCanvas(textureKey, canvas);
-    texture?.setFilter(Phaser.Textures.FilterMode.NEAREST);
-    const image = this.scene.add.image(box.x, box.y, textureKey).setOrigin(0, 0).setDepth(0);
+    texture?.setFilter(a !== 1 ? Phaser.Textures.FilterMode.LINEAR : Phaser.Textures.FilterMode.NEAREST);
+    const image = this.scene.add.image(box.x, box.y, textureKey).setOrigin(0, 0).setDepth(0).setScale(1 / a);
     this.entries.set(key, { key, textureKey, image, canvas, box });
     this.peakLive = Math.max(this.peakLive, this.entries.size);
     const ms = performance.now() - t0;
@@ -119,7 +129,7 @@ export class ChunkRenderer {
       ...r,
       chunkSize,
       maxChunks,
-      computedBytes: r.resident * edge * edge * 4,
+      computedBytes: r.resident * edge * edge * 4 * (this.stil === 'glatt' ? GLATT_AUFLOESUNG ** 2 : 1),
       lastBakeMs: this.lastBakeMs,
       maxBakeMs: this.maxBakeMs,
       totalBakeMs: this.totalBakeMs,
@@ -148,6 +158,7 @@ export class ChunkRenderer {
     this.residency.clear((key) => this.release(key));
     clearPatternCache();
     clearPixelTileCache();
+    clearGlattTileCache();
     clearSchattenFlaeche();
   }
 }
