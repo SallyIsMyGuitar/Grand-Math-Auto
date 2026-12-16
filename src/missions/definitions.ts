@@ -66,6 +66,21 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: false,
   },
+  {
+    id: 'frau-kubik-s1',
+    type: 'math_challenge',
+    providerId: 'frau-kubik',
+    topicId: null, // Jgst. 5 LB 5 und Jgst. 6 LB 3/4
+    title: 'Flächen und Körper',
+    description: 'Frau Kubik will jeden Platz ausnutzen: Berechne Umfang, Flächeninhalt und Oberflächeninhalt von Figuren und Körpern.',
+    stage: 1,
+    pool: recipeEntries(
+      ['M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06'],
+      1,
+    ),
+    distinctGenerators: false,
+    offered: false,
+  },
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {
