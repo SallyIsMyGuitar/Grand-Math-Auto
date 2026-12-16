@@ -39,7 +39,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     offered: true,
   },
   // Aufträge der weiteren Lehrkräfte, Stufe 1 (M-E10, MISSIONEN_ZAHLENHEIM.md Abschnitt 5). Titel und Beschreibung sind
-  // Entwürfe; `offered: false` bis zur Freigabe von Prüfvorlage und Dialogtext durch den Game Director (M-E5, M-E7).
+  // Weitere Lehrkräfte (MB-1 bis MB-5): vom Game Director am 16.12.2026 freigeschaltet (M-F5).
   {
     id: 'herr-ziffer-s1',
     type: 'math_challenge',
@@ -51,7 +51,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     stage: 1,
     pool: recipeEntries(['M05-INT-01', 'M05-INT-02', 'M05-INT-03'], 1),
     distinctGenerators: false,
-    offered: false,
+    offered: true,
   },
   {
     id: 'frau-mass-s1',
@@ -64,7 +64,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     stage: 1,
     pool: recipeEntries(['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04'], 1),
     distinctGenerators: false,
-    offered: false,
+    offered: true,
   },
   {
     id: 'frau-kubik-s1',
@@ -79,7 +79,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
       1,
     ),
     distinctGenerators: false,
-    offered: false,
+    offered: true,
   },
   {
     id: 'herr-komma-s1',
@@ -92,7 +92,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     stage: 1,
     pool: recipeEntries(['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05'], 1),
     distinctGenerators: false,
-    offered: false,
+    offered: true,
   },
   {
     id: 'herr-unbekannt-s1',
@@ -105,7 +105,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     stage: 1,
     pool: recipeEntries(['M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03'], 1),
     distinctGenerators: false,
-    offered: false,
+    offered: true,
   },
 ];
 
