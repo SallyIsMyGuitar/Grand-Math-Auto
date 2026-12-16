@@ -11,3 +11,6 @@ export * from './evaluation';
 export * from './npcRecipes';
 export * from './marktRecipes';
 export * from './ziele';
+export * from './zugang';
+export * from './spezial';
+export * from './spezialKatalog';

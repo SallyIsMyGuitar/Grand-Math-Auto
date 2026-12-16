@@ -124,7 +124,7 @@ export class MissionController {
       return { ok: false, reason: 'no_offer', message: 'Hier gibt es gerade keine Mission.', detail: `Kein Angebot für Anbieter ${providerId}` };
     }
     const recipe = choice.recipeId === undefined ? offers[0] : offers.find((r) => r.id === choice.recipeId);
-    const size = choice.size ?? DEFAULT_MISSION_SIZE;
+    const size = recipe?.fixedSize ?? choice.size ?? DEFAULT_MISSION_SIZE;
     if (recipe === undefined || !isMissionSize(size)) {
       return {
         ok: false,
@@ -133,7 +133,18 @@ export class MissionController {
         detail: `Unzulässige Auswahl für ${providerId}: Rezept ${String(choice.recipeId)}, Größe ${String(choice.size)}`,
       };
     }
-    const definition = missionDefinition(recipe, size);
+    return this.start(providerId, missionDefinition(recipe, size));
+  }
+
+  /**
+   * SP-6: startet eine fertig zusammengestellte Aufgabenfolge ohne Katalog (Aufgabenschritt einer Spezialmission).
+   * Gleiche Regeln wie `accept`: atomar, höchstens eine aktive Mission.
+   */
+  startPrepared(providerId: string, definition: MissionDefinition): AcceptResult {
+    return this.start(providerId, definition);
+  }
+
+  private start(providerId: string, definition: MissionDefinition): AcceptResult {
     if (this.current.status !== 'idle') {
       return {
         ok: false,

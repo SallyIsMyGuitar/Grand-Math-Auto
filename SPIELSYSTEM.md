@@ -125,6 +125,14 @@ Ziele erscheinen als temporäre Marken auf Minimap und Entdeckerkarte. Beim Erre
 
 Zugangsrätsel sind keine Missionen mit Stern; abbrechbar, beliebig oft startbar, bis sie gelöst sind. Die Spielfigur betritt keinen Innenraum; die Gebäude bleiben geschlossen (G-E3).
 
+### 7.6 Umsetzung SP-6 (Ist)
+- Schrittmotor `src/missions/spezial.ts` (`SpezialMotor`): Ziel erreicht im Umkreis von 56 px (zu Fuß oder im Auto); Aufgabenschritte starten beim Hineinkommen ins Ziel, nach einem Abbruch erst beim nächsten Hineinkommen. Suchkreis 200 px, gegenüber dem Fundort fest versetzt; der Gegenstand ist als Kiste sichtbar. Ziele als temporäre Marken (SP-5).
+- Start im Dialog der Lehrkraft (Block „Spezialmission“), Abbruch dort oder im Menü. Nichts wird gespeichert; Neuladen beginnt von vorn.
+- Zugangsrätsel `src/missions/zugang.ts`: Türen „Alte Kellertür“ und „Verschlossener Laboreingang“ (Aktion „Untersuchen“, nicht auf der Minimap). Drei Aufgaben aus drei verschiedenen freigegebenen Familien der Stufe 1: Eiskeller M05-INT-01, M05-GRO-02, M06-FRAC-01; Labor M06-ALG-01, M06-PROP-01, M05-GEO-01.
+- **Annahme zur Bestätigung:** Aufgaben in Zugangsrätseln und Spezialmissionen bringen keine Aufgaben-XP; es gilt nur die feste Belohnung (50 bzw. 100 XP). Die Abschlussübersicht sagt das.
+- Werkstatt: wird wie Hinterhof und Aussichtspunkt durch Auffinden entdeckt (SP-3).
+- Texte der Türen und Rezepte sind Entwürfe zur Abnahme.
+
 ### 7.5 Die acht Spezialmissionen (Entwürfe in SP-7, Abnahme durch den Game Director)
 Titel und Handlung nach GDD 14.3. Jede Mission erhält bis zur Abnahme `offered: false` und eine Prüfvorlage. Herr Winkel und Frau Zufall folgen, sobald ihre Generatoren freigegeben sind.
 
@@ -151,3 +159,4 @@ Review: durch Claude, nicht unabhängig im Sinne von AGENTS.md (wie M-E9, QS-E1)
 - K-A teilweise: Weltenwechsel bricht eine aktive Mission ab (Vorschlag, ohne eigene Karte); Pausenmenü besteht.
 - K-F (Welten 2–4 in der Auswahl), K-H, K-I, K-K bleiben unberührt.
 - Physischer iPad-Test von Tab-Sicherung und Zwischenablage.
+- Aufgaben-XP in Zugangsrätseln und Spezialmissionen (Annahme SP-6: keine, nur feste Belohnung).

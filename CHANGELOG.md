@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – SP-6 Schrittmotor und Zugangsrätsel (S-E5, S-E6, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/missions/spezial.ts`: Schrittmotor für Spezialmissionen mit den Schrittarten Liefern, Suchen, Erkunden, Rätsel und Mathematik; Ziele als Marken auf Minimap und Entdeckerkarte, gesuchte Gegenstände sichtbar in der Welt, Aufgabenschritte öffnen sich am Ziel. Abschluss bucht 100 XP und die Spezialmission. Start und Abbruch im Dialog der Lehrkraft, Abbruch auch im Menü.
+- Neu `src/missions/zugang.ts`: Zugangsrätsel an Eiskeller und Labor (drei Aufgaben, keine Größenwahl, kein Stern); gelöst ist der Ort entdeckt (+50 XP) und die Tür nicht mehr ansprechbar. Neue Anbieterart `raetsel` („Untersuchen“).
+- `MissionController.startPrepared`, Rezeptfelder `zweck` und `fixedSize`; Aufgaben mit Zweck bringen keine Aufgaben-XP (Annahme, SPIELSYSTEM.md 7.6). Abschlussübersicht mit eigenem Text für Rätsel und Schritte.
+- `src/missions/spezialKatalog.ts` (noch leer, SP-7). Testspezialmission nur im E2E-Build; Testschnittstelle `__gma.spezial()`, `__gma.orte()`.
+- Tests: neue `tests/unit/spezial.test.ts`, `tests/e2e/cross/spielsystem-spezial.spec.ts`.
+
 ## Unveröffentlicht – SP-5 Entdeckerkarte und Zielmarken (S-E7, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/ui/entdeckerkarte.ts`: Karte im Reiter „Karte“ des Abenteuerbuchs mit Straßen, Gebäuden, eigener Position, gefundenen Lehrkräften (Raute), entdeckten besonderen Orten (Quadrat) und weiteren Entdeckungen (Punkt); Unentdecktes erscheint nicht. Legende in Worten.
 - Neu `src/missions/ziele.ts` (`Missionsziele`): aktive Zielmarken des laufenden Auftrags, nicht gespeichert. Die Minimap bleibt (S-E7) und zeigt Ziele als orangen Ring mit Kreuz, Suchbereiche als gestrichelten Kreis (`src/ui/zielmarken.ts`); die Entdeckerkarte ebenso. Gesetzt werden die Ziele ab SP-6 von der Missionsmechanik.

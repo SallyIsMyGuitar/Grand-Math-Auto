@@ -1,7 +1,7 @@
 import { createApp, type AppInstance } from './app';
 import { installZoomGuard } from './ui/zoomGuard';
 import { fixtureMapEntries } from './testing/fixtureMaps';
-import { testMissionCatalog } from './testing/fixtureMissions';
+import { testMissionCatalog, testSpezialKatalog } from './testing/fixtureMissions';
 import { MAP_REGISTRY, selectMap } from './world/maps';
 import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
 import { ProgressStore, sitzungVerbinden, sitzungWiederherstellen } from './progress';
@@ -31,7 +31,7 @@ function start(): void {
   // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
-  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress));
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined));
   const auswahl = new Weltenauswahl(startRoot, () => {
     auswahl.verbergen();
     if (app && !app.zerstoert) {

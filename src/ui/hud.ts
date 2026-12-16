@@ -5,7 +5,7 @@ import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type Missio
 import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
 import { abandonMission } from '../missions/state';
 import type { MissionRecipe, MissionSize, MissionStage } from '../missions/types';
-import { encodeProgress, isTeacherId, stageUnlocked, type ProgressStore } from '../progress';
+import { encodeProgress, isTeacherId, specialUnlocked, stageUnlocked, type ProgressStore } from '../progress';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
@@ -14,7 +14,8 @@ import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
 import { Einblendungen, einblendungenFuer } from './einblendungen';
 import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
-import type { Missionsziele } from '../missions/ziele';
+import type { SpezialMeldung, SpezialMotor } from '../missions/spezial';
+import type { MissionDefinition } from '../missions/types';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -62,8 +63,8 @@ export class Hud {
     private readonly onPauseChange: (paused: boolean) => void,
     /** SP-1: Fortschritt (Freischaltung der Stufen, Sterne im Dialog). Ohne Angabe: nur Stufe 1 wählbar. */
     private readonly progress: ProgressStore | null = null,
-    /** SP-5: Zielmarken des laufenden Auftrags (S-E7). */
-    ziele: Missionsziele | null = null,
+    /** SP-5/SP-6: Spezialmissionen und ihre Zielmarken (S-E7). */
+    private readonly spezial: SpezialMotor | null = null,
   ) {
     const touch = detectTouchDevice();
     root.classList.toggle('touch-mode', touch);
@@ -104,6 +105,12 @@ export class Hud {
             <p class="dialog-stage-hint" data-testid="dialog-stage-hint" hidden></p>
             <div class="dialog-sizes" role="radiogroup" aria-label="Größe des Auftrags" data-testid="dialog-sizes"></div>
           </div>
+          <section class="dialog-spezial" data-testid="dialog-spezial" aria-labelledby="dialog-spezial-titel" hidden>
+            <h3 id="dialog-spezial-titel" data-testid="dialog-spezial-titel"></h3>
+            <p data-testid="dialog-spezial-text"></p>
+            <button type="button" class="menu-resume" data-testid="dialog-spezial-start" hidden>Spezialmission starten</button>
+            <button type="button" class="menu-resume" data-testid="dialog-spezial-abbrechen" hidden>Spezialmission abbrechen</button>
+          </section>
           <p class="dialog-status" data-testid="dialog-status" role="status"></p>
           <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
           <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
@@ -127,6 +134,11 @@ export class Hud {
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
           <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
+          <section class="menu-spezial" data-testid="menu-spezial" aria-labelledby="menu-spezial-titel" hidden>
+            <h3 id="menu-spezial-titel" data-testid="menu-spezial-titel"></h3>
+            <p data-testid="menu-spezial-schritt"></p>
+            <button type="button" class="menu-resume" data-testid="menu-spezial-abbrechen">Spezialmission abbrechen</button>
+          </section>
         </div>
       </div>`;
 
@@ -144,7 +156,7 @@ export class Hud {
       return el;
     };
 
-    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, ziele);
+    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, spezial?.ziele ?? null);
     this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input);
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
     const b2 = q<HTMLButtonElement>('[data-slot="action2"]');
@@ -172,7 +184,7 @@ export class Hud {
       const einblendungen = new Einblendungen(root);
       this.einblendungen = einblendungen;
       const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
-      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, ziele));
+      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, spezial?.ziele ?? null));
       const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
       this.listen(buchKnopf, 'click', () => this.openBook());
       this.cleanups.push(() => this.buch?.destroy());
@@ -182,6 +194,26 @@ export class Hud {
       );
     }
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
+    // SP-6: Spezialmissionen – Start und Abbruch im Dialog der Lehrkraft und im Menü, Meldungen als Einblendung.
+    if (this.spezial) {
+      const sp = this.spezial;
+      this.listen(q('[data-testid="dialog-spezial-start"]'), 'click', () => {
+        const id = this.dialogProviderId;
+        const m = id ? sp.angebot(id) : null;
+        if (!m || sp.aktiv || this.missions.state.status !== 'idle') return;
+        this.closeDialog();
+        sp.starten(m);
+      });
+      this.listen(q('[data-testid="dialog-spezial-abbrechen"]'), 'click', () => {
+        sp.abbrechen();
+        this.closeDialog();
+      });
+      this.listen(q('[data-testid="menu-spezial-abbrechen"]'), 'click', () => {
+        sp.abbrechen();
+        this.setPaused(false);
+      });
+      this.cleanups.push(sp.onMeldung((m) => this.spezialMeldung(m)));
+    }
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
     // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
     // Sonst würde nach dem Schließen eines Overlays die Schaltfläche mit zurückgegebenem Fokus ausgelöst (R01).
@@ -241,6 +273,97 @@ export class Hud {
     return this.paused;
   }
 
+  /** SP-6: Meldungen des Schrittmotors – Einblendungen und Start der Aufgabenschritte. */
+  private spezialMeldung(m: SpezialMeldung): void {
+    const n = m.mission.schritte.length;
+    switch (m.art) {
+      case 'start':
+        this.einblendungen?.zeigen([{ text: `Spezialmission: ${m.mission.titel}` }]);
+        break;
+      case 'schritt':
+        this.einblendungen?.zeigen([{ text: m.text, zusatz: `Schritt ${m.index + 1} von ${n}` }]);
+        break;
+      case 'abgeholt':
+      case 'gefunden':
+        this.einblendungen?.zeigen([{ text: m.text }]);
+        break;
+      case 'abgeschlossen':
+        this.einblendungen?.zeigen([{ text: m.mission.abschluss }]);
+        break;
+      case 'abgebrochen':
+        this.einblendungen?.zeigen([{ text: 'Spezialmission abgebrochen', zusatz: 'Du kannst sie bei der Lehrkraft neu starten.' }]);
+        break;
+      case 'aufgaben':
+        this.spezialAufgabenStarten(m.providerId, m.definition);
+        break;
+    }
+  }
+
+  /** SP-6: Aufgabenschritt aus der laufenden Welt (Ziel erreicht) im gewohnten Aufgabenoverlay. */
+  private spezialAufgabenStarten(providerId: string, definition: MissionDefinition): void {
+    const sp = this.spezial;
+    if (!sp) return;
+    if (this.paused || this.weltenauswahl) {
+      sp.aufgabenNichtErledigt();
+      return;
+    }
+    const result = this.missions.startPrepared(providerId, definition);
+    if (!result.ok) {
+      console.warn(`Spezialmission: Aufgaben nicht gestartet (${result.reason}): ${result.detail}`);
+      sp.aufgabenNichtErledigt();
+      this.einblendungen?.zeigen([{ text: result.message }]);
+      return;
+    }
+    // Gleiche Pause wie beim Öffnen eines Overlays; die Rückkehr läuft über returnToWorld → closeOverlay.
+    this.paused = true;
+    this.einblendungen?.setGesperrt(true);
+    this.previousFocus = null;
+    this.onPauseChange(true);
+    this.openMissionOverlay(providerId, result.event);
+  }
+
+  /** SP-6: Block „Spezialmission“ im Dialog einer Lehrkraft. */
+  private renderSpezial(providerId: string): void {
+    const box = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-spezial"]')!;
+    const start = this.dialog.querySelector<HTMLButtonElement>('[data-testid="dialog-spezial-start"]')!;
+    const stop = this.dialog.querySelector<HTMLButtonElement>('[data-testid="dialog-spezial-abbrechen"]')!;
+    const sp = this.spezial;
+    const m = sp && this.progress && isTeacherId(providerId) ? sp.angebot(providerId) : null;
+    box.hidden = !m;
+    start.hidden = true;
+    stop.hidden = true;
+    if (!m || !sp || !this.progress || !isTeacherId(providerId)) return;
+    const set = (id: string, text: string): void => {
+      this.dialog.querySelector(`[data-testid="${id}"]`)!.textContent = text;
+    };
+    set('dialog-spezial-titel', `Spezialmission: ${m.titel}`);
+    const s = this.progress.state;
+    if (sp.aktiv?.id === m.id) {
+      set('dialog-spezial-text', `Läuft, Schritt ${sp.schrittIndex + 1} von ${m.schritte.length}: ${sp.aktuellerAuftrag ?? ''}`);
+      stop.hidden = false;
+    } else if (s.teachers[providerId].special) {
+      set('dialog-spezial-text', 'Erledigt. Danke für deine Hilfe!');
+    } else if (!specialUnlocked(s, providerId)) {
+      set('dialog-spezial-text', 'Hol dir zuerst einen Stern bei mir, dann habe ich einen besonderen Auftrag für dich.');
+    } else if (sp.aktiv || this.missions.state.status !== 'idle') {
+      set('dialog-spezial-text', `${m.einleitung} Erst wenn deine andere Spezialmission erledigt ist.`);
+    } else {
+      set('dialog-spezial-text', m.einleitung);
+      start.hidden = false;
+    }
+  }
+
+  /** SP-6: laufende Spezialmission im Menü. */
+  private renderMenuSpezial(): void {
+    const box = this.menu.querySelector<HTMLElement>('[data-testid="menu-spezial"]');
+    if (!box) return;
+    const m = this.spezial?.aktiv ?? null;
+    box.hidden = !m;
+    if (!m) return;
+    box.querySelector('[data-testid="menu-spezial-titel"]')!.textContent = `Spezialmission: ${m.titel}`;
+    box.querySelector('[data-testid="menu-spezial-schritt"]')!.textContent = `Schritt ${this.spezial!.schrittIndex + 1} von ${m.schritte.length}: ${this.spezial!.aktuellerAuftrag ?? ''}`;
+  }
+
   /** SP-4: Abenteuerbuch öffnen (pausiert die Welt wie das Menü, N83). Nur aus dem laufenden Spiel. */
   openBook(): void {
     if (!this.buch || !this.progress || this.paused || this.missionOverlay.isOpen) return;
@@ -298,6 +421,7 @@ export class Hud {
     if (paused) {
       this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!.hidden = true;
       this.updateUnsavedHint();
+      this.renderMenuSpezial();
     }
     if (paused) this.openOverlay(this.menu, this.resumeButton);
     else this.closeOverlay();
@@ -367,8 +491,13 @@ export class Hud {
     const offerText = hasOffer ? null : (provider.offer ?? null);
     this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = !hasOffer && offerText === null;
     set('dialog-offer-count', this.starLine(provider.id));
-    this.renderSizeChoice(hasOffer);
+    // SP-6: feste Aufgabenzahl (Zugangsrätsel) ohne Größenwahl.
+    const fest = [...this.stageOffers.values()][0]?.fixedSize;
+    this.renderSizeChoice(hasOffer && fest === undefined);
+    if (fest !== undefined) this.selectedSize = fest;
     this.renderStageChoice(provider.id);
+    this.renderSpezial(provider.id);
+    this.dialogAccept.textContent = fest !== undefined && [...this.stageOffers.values()][0]?.zweck === 'zugang' ? 'Rätsel lösen' : 'Annehmen';
     if (!hasOffer) {
       set('dialog-offer-title', offerText?.title ?? '');
       set('dialog-offer-text', offerText?.description ?? '');
@@ -426,7 +555,7 @@ export class Hud {
     const apply = (): void => {
       const recipe = this.stageOffers.get(this.selectedStage);
       if (!recipe) return;
-      this.dialog.querySelector('[data-testid="dialog-offer-title"]')!.textContent = `${recipe.title} – Stufe ${recipe.stage}`;
+      this.dialog.querySelector('[data-testid="dialog-offer-title"]')!.textContent = recipe.zweck ? recipe.title : `${recipe.title} – Stufe ${recipe.stage}`;
       this.dialog.querySelector('[data-testid="dialog-offer-text"]')!.textContent = recipe.description;
     };
     if (stages.length < 2) {
