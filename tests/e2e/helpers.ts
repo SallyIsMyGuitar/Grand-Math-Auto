@@ -11,6 +11,7 @@ type Api = {
   ampeln(): { lane: number; x: number; y: number; color: string }[] | null;
   fussgaenger(): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null;
   fussball(): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null;
+  gebaeude(): { doors: { id: string; interiorId: string; x: number; y: number }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] };
   resetStats(): void;
   failGeneration(fail: boolean): void;
   destroy(): void;
@@ -260,3 +261,6 @@ export async function withFrozenClock<T>(page: Page, fn: () => Promise<T>): Prom
     });
   }
 }
+
+/** GB-1: Türen und Innenräume der betretbaren Gebäude. */
+export const gebaeude = (page: Page) => page.evaluate(() => (window as unknown as GmaWindow).__gma!.gebaeude());

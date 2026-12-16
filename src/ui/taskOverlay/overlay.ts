@@ -648,7 +648,9 @@ export class TaskOverlay {
   /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern. Werte vorläufig, nichts wird gespeichert. */
   private renderEvaluation(mission: ActiveMission): HTMLElement {
     const ev = evaluateMission(mission);
-    const starText = ev.star
+    const starText = !ev.starAvailable
+      ? 'Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.'
+      : ev.star
       ? 'Stern erreicht!'
       : `Für einen Stern brauchst du ${ev.starThreshold} von ${ev.taskCount} richtige Erstversuche ohne Hilfe.`;
     return el(
@@ -658,7 +660,7 @@ export class TaskOverlay {
       el('p', { class: 'gma-ov-result-line', attrs: { 'data-ov': 'result-xp' }, text: `Erhaltene XP: ${ev.xp}` }),
       el('p', {
         class: ev.star ? 'gma-ov-result-star gma-ov-result-star-on' : 'gma-ov-result-star',
-        attrs: { 'data-ov': 'result-star', 'data-star': ev.star ? 'yes' : 'no' },
+        attrs: { 'data-ov': 'result-star', 'data-star': ev.star ? 'yes' : ev.starAvailable ? 'no' : 'none' },
         text: ev.star ? `★ ${starText}` : starText,
       }),
     );

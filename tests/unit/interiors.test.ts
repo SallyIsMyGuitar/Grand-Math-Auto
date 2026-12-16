@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest';
+import { PLAYER } from '../../src/config';
+import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
+import { ENTERABLE_BUILDINGS, deriveInteriors } from '../../src/interiors';
+import { generateMissionTasks, getMissionDefinition, MissionController, missionRecipes, npcMissionRecipes, npcRecipeId } from '../../src/missions';
+import { acceptMission, IDLE } from '../../src/missions/state';
+import { evaluateMission } from '../../src/missions/evaluation';
+import { circleOverlapsAny } from '../../src/world/collision';
+import { loadWorld } from '../../src/world/loadWorld';
+import { buildZahlenheimSpec, PLAYER_START } from '../../src/world/maps/zahlenheim/index';
+import { TEACHERS } from '../../src/characters';
+
+const spec = buildZahlenheimSpec();
+const map = loadWorld(spec, { characters: TEACHERS });
+const press: InputFrame = { ...NO_INPUT, action1Pressed: true };
+
+/** Erreichbarkeit zu Fuß vom Startpunkt (Raster 8 px, Kollision der Spielfigur). */
+function reachableFromStart(): (x: number, y: number) => boolean {
+  const C = 8;
+  const W = Math.ceil(map.data.width / C);
+  const H = Math.ceil(map.data.height / C);
+  const seen = new Uint8Array(W * H);
+  const free = (x: number, y: number): boolean => !circleOverlapsAny(x, y, PLAYER.radius, map.playerColliders);
+  const start = Math.round(PLAYER_START.y / C) * W + Math.round(PLAYER_START.x / C);
+  seen[start] = 1;
+  const queue = [start];
+  while (queue.length > 0) {
+    const i = queue.pop()!;
+    const x = i % W;
+    const y = (i - x) / W;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const j = ny * W + nx;
+      if (seen[j] !== 0) continue;
+      seen[j] = free(nx * C, ny * C) ? 1 : 2;
+      if (seen[j] === 1) queue.push(j);
+    }
+  }
+  return (x, y) => seen[Math.round(y / C) * W + Math.round(x / C)] === 1;
+}
+
+describe('Betretbare Gebäude (GB-1)', () => {
+  const { interiors, errors } = deriveInteriors(spec);
+
+  it('leitet 17 Innenräume mit 18 Türen fehlerfrei ab (G-E3: ohne Alte Werkstatt, Labor, Eiskeller)', () => {
+    expect(errors).toEqual([]);
+    expect(interiors).toHaveLength(17);
+    expect(interiors.flatMap((i) => i.doors)).toHaveLength(18);
+    const labels = interiors.map((i) => i.label);
+    for (const closed of ['Alte Werkstatt', 'Labor', 'Eiskeller']) expect(labels).not.toContain(closed);
+  });
+
+  it('deckt jedes beschriftete Gebäude außer den drei Missionsschauplätzen ab', () => {
+    const doorBuildings = new Set(interiors.flatMap((i) => i.doors.map((d) => d.buildingId)));
+    const labelled = (spec.buildings ?? []).filter((b) => b.style?.label && !['Alte Werkstatt', 'Labor', 'Eiskeller'].includes(b.style.label));
+    expect(labelled.map((b) => b.id).sort()).toEqual([...doorBuildings].sort());
+    for (const i of interiors) for (const d of i.doors) expect((spec.buildings ?? []).find((b) => b.id === d.buildingId)?.style?.label).toBe(i.label);
+  });
+
+  it('jede Außentür ist frei und vom Startpunkt zu Fuß erreichbar', () => {
+    const reach = reachableFromStart();
+    for (const d of interiors.flatMap((i) => i.doors)) {
+      expect(circleOverlapsAny(d.outside.x, d.outside.y, PLAYER.radius, map.playerColliders), d.id).toBe(false);
+      expect(reach(d.outside.x, d.outside.y), d.id).toBe(true);
+    }
+  });
+
+  it('Innenräume liegen außerhalb der Karte und überschneiden sich nicht', () => {
+    for (const i of interiors) expect(i.bounds.x).toBeGreaterThan(spec.width);
+    for (let a = 0; a < interiors.length; a++) {
+      for (let b = a + 1; b < interiors.length; b++) {
+        const r = interiors[a]!.bounds;
+        const s = interiors[b]!.bounds;
+        expect(r.x + r.w <= s.x || s.x + s.w <= r.x || r.y + r.h <= s.y || s.y + s.h <= r.y).toBe(true);
+      }
+    }
+  });
+
+  it('Eingang, Ausgang und NPC-Standort sind im Raum frei', () => {
+    for (const i of interiors) {
+      for (const p of [i.entry, i.exit]) expect(circleOverlapsAny(p.x, p.y, PLAYER.radius, i.colliders), i.id).toBe(false);
+      expect(circleOverlapsAny(i.npc.x, i.npc.y, 6, i.colliders), i.id).toBe(false);
+    }
+  });
+
+  it('Diedorf-Fixture und Karten ohne passende Gebäude erhalten keine Innenräume', () => {
+    expect(deriveInteriors(undefined).interiors).toEqual([]);
+    expect(deriveInteriors({ ...spec, buildings: [] }).interiors).toEqual([]);
+  });
+});
+
+describe('Betreten und Verlassen (GB-1)', () => {
+  it('jede Tür: Betreten, NPC ansprechen, Verlassen an derselben Tür', () => {
+    const core = new GameCore(map);
+    for (const door of core.doors) {
+      core.player.x = door.outside.x;
+      core.player.y = door.outside.y;
+      expect(core.getContextActions()[0]?.label, door.id).toBe('Betreten');
+      core.step(1 / 60, press);
+      expect(core.interiorId).toBe(door.interiorId);
+      const room = core.currentInterior!;
+      expect(core.overworldPosition()).toEqual(door.outside);
+      // Keine Fahrzeuge und keine Lehrkräfte im Innenraum
+      expect(core.nearbyVehicle()).toBeNull();
+      // Zum NPC gehen und ansprechen
+      core.player.x = room.npc.x;
+      core.player.y = room.npc.y + 24;
+      expect(core.getContextActions()[0]?.label).toBe('Sprechen');
+      core.step(1 / 60, press);
+      const request = core.takeInteraction();
+      expect(request?.provider.id).toBe(room.npc.id);
+      expect(request?.firstDiscovery).toBe(false);
+      // Verlassen
+      core.player.x = room.exit.x;
+      core.player.y = room.exit.y - 4;
+      expect(core.getContextActions()[0]?.label).toBe('Verlassen');
+      core.step(1 / 60, press);
+      expect(core.interiorId).toBeNull();
+      expect({ x: core.player.x, y: core.player.y }).toEqual(door.outside);
+    }
+  });
+
+  it('Wände halten die Spielfigur im Raum (auch an der Türöffnung)', () => {
+    const core = new GameCore(map);
+    const door = core.doors[0]!;
+    core.player.x = door.outside.x;
+    core.player.y = door.outside.y;
+    core.step(1 / 60, press);
+    const room = core.currentInterior!;
+    core.player.x = room.exit.x;
+    core.player.y = room.exit.y;
+    for (let i = 0; i < 120; i++) core.step(1 / 60, { ...NO_INPUT, axisY: 1 });
+    expect(core.player.y).toBeLessThan(room.bounds.y + room.bounds.h);
+    expect(core.interiorId).toBe(room.id);
+    for (let i = 0; i < 240; i++) core.step(1 / 60, { ...NO_INPUT, axisX: -1, axisY: -1 });
+    expect(core.player.x).toBeGreaterThanOrEqual(room.floor.x + PLAYER.radius - 0.001);
+    expect(core.player.y).toBeGreaterThanOrEqual(room.floor.y + PLAYER.radius - 0.001);
+  });
+
+  it('im Fahrzeug gibt es kein Betreten; ohne Option `interiors` keine Türen', () => {
+    const off = new GameCore(map, { interiors: false });
+    expect(off.doors).toEqual([]);
+    const core = new GameCore(map);
+    core.mode = 'driving';
+    const door = core.doors[0]!;
+    core.player.x = door.outside.x;
+    core.player.y = door.outside.y;
+    expect(core.getInteractionTarget()).toBeNull();
+  });
+
+  it('Aufgaben-NPCs sind im Freien nicht ansprechbar, Lehrkräfte nicht im Innenraum', () => {
+    const core = new GameCore(map);
+    const npc = core.interiorProviders[0]!;
+    core.player.x = npc.x;
+    core.player.y = npc.y + 20;
+    expect(core.canInteractWith(npc)).toBe(false);
+    const teacher = core.providers[0]!;
+    core.interiorId = core.interiors[0]!.id;
+    core.player.x = teacher.x;
+    core.player.y = teacher.y;
+    expect(core.canInteractWith(teacher)).toBe(false);
+  });
+});
+
+describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
+  it('jeder NPC hat genau einen Auftrag, angeboten (G-F1), ohne Stern, Generatorniveau 1', () => {
+    const npcIds = ENTERABLE_BUILDINGS.map((b) => b.npc.id).sort();
+    expect(npcMissionRecipes.map((r) => r.providerId).sort()).toEqual(npcIds);
+    for (const r of npcMissionRecipes) {
+      expect(r.id).toBe(npcRecipeId(r.providerId));
+      expect(r.offered).toBe(true);
+      expect(r.awardsStar).toBe(false);
+      expect(r.stage).toBe(1);
+      expect(r.pool.every((e) => e.generatorLevel === 1)).toBe(true);
+    }
+  });
+
+  it('nutzt nur Generatorfamilien, die auch ein Lehrkraft-Auftrag der Stufe 1 nutzt', () => {
+    const teacherPool = new Set(missionRecipes.filter((r) => r.offered).flatMap((r) => r.pool.map((e) => `${e.generatorId}@${e.generatorLevel}`)));
+    for (const r of npcMissionRecipes) for (const e of r.pool) expect(teacherPool.has(`${e.generatorId}@${e.generatorLevel}`), `${r.id}: ${e.generatorId}`).toBe(true);
+  });
+
+  it('alle NPC-Aufträge erzeugen gültige Aufgabenfolgen in allen Größen', () => {
+    for (const r of npcMissionRecipes) {
+      for (const size of [3, 5, 10] as const) {
+        const def = getMissionDefinition(r.id, size);
+        const tasks = generateMissionTasks(def, `gb3-${r.id}-${size}`);
+        expect(tasks).toHaveLength(size);
+        const state = acceptMission(IDLE, def, tasks);
+        expect(state.status === 'active' && state.mission.awardsStar).toBe(false);
+      }
+    }
+  });
+
+  it('der Dialog bietet den Auftrag an; Auswertung ohne Stern', () => {
+    expect(new MissionController().getOffer('npc-baeckerei')?.title).toBe('Blechkuchen und Brüche');
+    const enabled = new MissionController();
+    const result = enabled.accept('npc-baeckerei', { size: 3 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const mission = result.event.mission;
+    const solved = { ...mission, tasks: mission.tasks.map((t) => ({ ...t, progress: { ...t.progress, result: 'solved' as const } })) };
+    expect(evaluateMission(solved)).toMatchObject({ firstAttemptCorrect: 3, xp: 30, star: false, starAvailable: false });
+  });
+});

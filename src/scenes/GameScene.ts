@@ -10,6 +10,7 @@ import { getTeacher } from '../characters';
 import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { passantBild } from './pixelArt/passanten';
 import { SignalHead } from './signalHead';
+import { InteriorView } from './interiorView';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
@@ -50,6 +51,10 @@ export class GameScene extends Phaser.Scene {
   /** Chunk-Renderer (nur Karten mit Darstellungsmodell, d. h. WorldSpec v2); sonst Legacy-Darstellung. */
   private chunks: ChunkRenderer | null = null;
   private paused = false;
+  /** Betretbare Gebäude (GB-1): Türen und Innenräume. */
+  private interiorView: InteriorView | null = null;
+  /** Innenraum, auf den die Kamera zuletzt begrenzt wurde (undefined: noch nie gesetzt). */
+  private cameraInterior: string | null | undefined = undefined;
   /** Lehrkraftfiguren der Welt (ZH-22); Pose nur aus den Simulationsschritten. */
   private teacherFigures: WorldFigure[] = [];
   private loop!: FixedStepLoop;
@@ -170,13 +175,14 @@ export class GameScene extends Phaser.Scene {
     const fussball = this.pixel && ensureFussballTextures(this);
     this.footballGfx = (this.core.football?.players ?? []).map((q) => (fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
+    this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten);
     this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     this.brunnen = this.pixel ? createBrunnen(this) : null;
     this.laufzustand = new Laufzustand();
 
     const cam = this.cameras.main;
-    const t = map.borderThickness;
-    cam.setBounds(-t, -t, map.width + 2 * t, map.height + 2 * t);
+    this.cameraInterior = undefined;
+    this.applyCameraBounds();
     cam.setBackgroundColor(0x2b2f33);
     this.applyZoom();
     const onResize = (): void => this.applyZoom();
@@ -228,8 +234,42 @@ export class GameScene extends Phaser.Scene {
     this.hud?.destroy();
     this.chunks?.destroy();
     this.chunks = null;
+    this.interiorView?.destroy();
+    this.interiorView = null;
     this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
     this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
+  }
+
+  /**
+   * Kamerabegrenzung: im Freien die Karte, im Innenraum (GB-1) der Raum mit Rand. Beim Wechsel springt die Kamera ohne
+   * Nachlauf auf die Spielfigur. Ist der Raum kleiner als der Ausschnitt, zentriert Phaser ihn.
+   */
+  private applyCameraBounds(): void {
+    const interior = this.core.currentInterior;
+    const id = interior?.id ?? null;
+    if (id === this.cameraInterior) return;
+    const first = this.cameraInterior === undefined;
+    this.cameraInterior = id;
+    const cam = this.cameras.main;
+    if (interior) {
+      const b = interior.bounds;
+      const m = 48;
+      cam.setBounds(b.x - m, b.y - m, b.w + 2 * m, b.h + 2 * m);
+    } else {
+      const map = this.core.map.data;
+      const t = map.borderThickness;
+      cam.setBounds(-t, -t, map.width + 2 * t, map.height + 2 * t);
+    }
+    if (!first) {
+      const target = this.core.getCameraTarget();
+      this.cameraTarget.setPosition(target.x, target.y);
+      cam.centerOn(target.x, target.y);
+    }
+  }
+
+  /** Aktueller Innenraum für die Testschnittstelle (null im Freien). */
+  get innenraum(): string | null {
+    return this.core.interiorId;
   }
 
   /** Fester Zoom je Bildschirmhöhe; vom Spieler nicht veränderbar. */
@@ -297,6 +337,8 @@ export class GameScene extends Phaser.Scene {
     if (interaction) this.hud.openDialog(interaction);
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
+    this.interiorView?.update(this.simSteps);
+    this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
     this.hud.update();
   }
