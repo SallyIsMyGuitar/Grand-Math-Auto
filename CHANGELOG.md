@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – O-5 Porträt-Prompts (16.12.2026, 0.9.0-prototype unverändert)
+- `docs/zahlenheim/optik/o5-portraet-prompts.md`: Bildgenerierungsprompts für Herr Ziffer, Herr Komma, Frau Maß, Frau Kubik, Herr Unbekannt und Frau Zufall nach dem Muster R-08/B-02, abgestimmt auf die Weltfiguren aus O-3. Keine Bilder erzeugt; Ausführung nach Entscheidung O-E2.
+
 ## Unveröffentlicht – O-4 HUD-Titel und Dialog-UI (O-E3, 16.12.2026, 0.9.0-prototype unverändert)
 - HUD zeigt in Zahlenheim nur „Zahlenheim“ in der Pixelschrift, ohne Prototyp-Hinweis; Kartenname und Entwicklungsstand stehen im Menü. Neues optionales Kartenfeld `hudTitle`; Diedorf unverändert.
 - Anbieterdialog und Menü an die Pixel-UI angeglichen: eingelassener Angebotsblock, eckige Größenwahl, Nebenaktionen („Schließen“, „Zur Weltenauswahl“) im Panelrahmen. Maße und Trefferflächen unverändert.

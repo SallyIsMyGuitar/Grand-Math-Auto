@@ -748,4 +748,4 @@ Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter 
 | O-2 | Bäume, Sträucher, Hecken, Laternen, Bänke, Blumenkübel, Schilder | **umgesetzt**, Draft-PR (auf O-1); Codex-Review und gestalterische Abnahme offen |
 | O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte | **umgesetzt**, Draft-PR (auf O-2); Codex-Review und gestalterische Abnahme offen |
 | O-4 | HUD und Dialog-UI, Titel „Zahlenheim“ (O-E3) | **umgesetzt**, Draft-PR (auf O-3); Codex-Review und gestalterische Abnahme offen |
-| O-5 | Porträts der sieben übrigen Lehrkräfte | wartet auf O-E2 |
+| O-5 | Porträts der sieben übrigen Lehrkräfte | Prompts für sechs Lehrkräfte vorbereitet (Bruchmann: B-02), Draft-PR; Bilderzeugung wartet auf O-E2 |
