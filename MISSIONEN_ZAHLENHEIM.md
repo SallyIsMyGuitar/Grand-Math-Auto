@@ -1,6 +1,6 @@
 # Wiederholbare Mathematikmissionen in Zahlenheim (MA-0)
 
-**Stand:** 15.12.2026 · **Status:** Spezifikation, vom Game Director beauftragt (Entscheidungen M-E1 bis M-E7, `DECISIONS.md` Abschnitt „Wiederholbare Mathematikmissionen Zahlenheim“). **Nicht implementiert.** Gesonderter Auftrag im Sinne von D25; die ursprüngliche Roadmap bleibt pausiert.
+**Stand:** 16.12.2026 · **Status:** umgesetzt (MA-1 bis MA-5, PRs #41 und #43 bis #46); Rezept `frau-bruchmann-s1` und Dialogtexte vom Game Director fachlich freigegeben (M-F1, M-F2). Offen: physischer iPad-Test (M-F3). Abschnitt 1 beschreibt den Ausgangsstand vor der Umsetzung.
 
 Dieses Teildokument beschreibt den ersten Vertikalschnitt der wiederholbaren Mathematikmissionen (GDD Abschnitt 6.4, 7.2–7.4) und die Pakete MA-1 bis MA-5. Ist-Stand, Zielkonzept und offene Punkte sind getrennt.
 

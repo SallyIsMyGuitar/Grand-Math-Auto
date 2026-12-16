@@ -24,8 +24,8 @@ export const recipeEntries = (ids: readonly GeneratorId[], generatorLevel: Diffi
  * (`src/testing/fixtureMissions.ts`, nur im E2E-Build); die Terminal-Mission gehört nicht mehr zum Spiel (M-E6, N20).
  */
 export const missionRecipes: readonly MissionRecipe[] = [
-  // Zahlenheim, Vertikalschnitt Frau Bruchmann (M-E1). Fachliche Freigabe über die Prüfvorlage (MA-5, M-E7) vor dem Merge;
-  // Beschreibung: Entwurf, Freigabe durch den Game Director ausstehend.
+  // Zahlenheim, Vertikalschnitt Frau Bruchmann (M-E1). Fachlich freigegeben über die Prüfvorlage (MA-5) durch den
+  // Game Director am 16.12.2026 (M-F1); Beschreibung freigegeben (M-F2).
   {
     id: 'frau-bruchmann-s1',
     type: 'math_challenge',
