@@ -552,8 +552,8 @@ describe('Amtliche Umrechnungszahlen (Grundlegende Inhalte 5, S. 6–7)', () => 
     ['m', 'mm', 1000],
     ['dm', 'cm', 10],
     ['cm', 'mm', 10],
-    ['hl', 'l', 100],
-    ['l', 'ml', 1000],
+    ['hℓ', 'ℓ', 100],
+    ['ℓ', 'mℓ', 1000],
   ];
 
   it('Produkttabelle und unabhängige Referenz stimmen mit den amtlichen Zahlen überein', () => {
@@ -576,9 +576,9 @@ describe('Amtliche Umrechnungszahlen (Grundlegende Inhalte 5, S. 6–7)', () => 
       ['km', 'cm', { n: 3, d: 1 }, { n: 300000, d: 1 }],
       ['m', 'cm', { n: 135, d: 100 }, { n: 135, d: 1 }],
       ['cm', 'm', { n: 50, d: 1 }, { n: 1, d: 2 }],
-      ['l', 'ml', { n: 1, d: 2 }, { n: 500, d: 1 }],
-      ['hl', 'l', { n: 25, d: 1 }, { n: 2500, d: 1 }],
-      ['l', 'ml', { n: 3, d: 4 }, { n: 750, d: 1 }],
+      ['ℓ', 'mℓ', { n: 1, d: 2 }, { n: 500, d: 1 }],
+      ['hℓ', 'ℓ', { n: 25, d: 1 }, { n: 2500, d: 1 }],
+      ['ℓ', 'mℓ', { n: 3, d: 4 }, { n: 750, d: 1 }],
     ];
     for (const [von, nach, wert, erwartet] of beispiele) {
       expect(convertQuantity(makeRational(wert.n, wert.d), von, nach)).toEqual(erwartet);
@@ -604,10 +604,10 @@ describe('Single-Choice-Vertrag (M05-GRO-01)', () => {
       requiredForm: 'any',
       targetDenominator: null,
     };
-    const a = taskFingerprint({ ...basis, choices: ['kg', 'km', 'min', 'l'] });
-    const b = taskFingerprint({ ...basis, choices: ['kg', 'km', 'min', 'l'] });
-    const reihenfolge = taskFingerprint({ ...basis, choices: ['km', 'kg', 'min', 'l'] });
-    const inhalt = taskFingerprint({ ...basis, choices: ['kg', 'km', 'min', 'hl'] });
+    const a = taskFingerprint({ ...basis, choices: ['kg', 'km', 'min', 'ℓ'] });
+    const b = taskFingerprint({ ...basis, choices: ['kg', 'km', 'min', 'ℓ'] });
+    const reihenfolge = taskFingerprint({ ...basis, choices: ['km', 'kg', 'min', 'ℓ'] });
+    const inhalt = taskFingerprint({ ...basis, choices: ['kg', 'km', 'min', 'hℓ'] });
     expect(a).toBe(b);
     expect(a).not.toBe(reihenfolge);
     expect(a).not.toBe(inhalt);
@@ -827,8 +827,8 @@ describe('Referenzprüfer erkennt Fehler (Sensitivität)', () => {
     expect(() => checkQuantityChain('2\\ \\text{kg} + 300\\ \\text{g} = 2{,}03\\ \\text{kg}')).toThrow();
     expect(() => checkQuantityChain('100000\\ \\text{cm} : 4\\ \\text{cm} = 25000')).not.toThrow();
     expect(() => checkQuantityChain('100000\\ \\text{cm} : 4\\ \\text{cm} = 24000')).toThrow();
-    expect(() => checkQuantityChain('\\tfrac{3}{4}\\ \\text{l} = 750\\ \\text{ml}')).not.toThrow();
-    expect(() => checkQuantityChain('\\tfrac{3}{4}\\ \\text{l} = 700\\ \\text{ml}')).toThrow();
+    expect(() => checkQuantityChain('\\tfrac{3}{4}\\ \\ell = 750\\ \\text{m}\\ell')).not.toThrow();
+    expect(() => checkQuantityChain('\\tfrac{3}{4}\\ \\ell = 700\\ \\text{m}\\ell')).toThrow();
   });
 
   it('erkennt eine falsche Dreisatzzeile und ein falsches Verhältnis', () => {

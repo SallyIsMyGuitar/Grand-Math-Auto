@@ -8,7 +8,7 @@ import katex from 'katex';
  * Streng: jede KaTeX-Warnung ist ein Fehler. Einzige Ausnahme: das Euro-Zeichen im \text{…}-Teil
  * (Einheitenzeichen aus dem Zeichenkatalog) hat in den KaTeX-Schriften keine Metrik und wird mit der Systemschrift gesetzt.
  */
-function strictMode(code: string, message: string): 'error' | 'ignore' {
+export function strictMode(code: string, message: string): 'error' | 'ignore' {
   const euro = message.includes("'€'") || message.includes('"€"');
   return euro && (code === 'symbolNotInFont' || code === 'unknownSymbol') ? 'ignore' : 'error';
 }

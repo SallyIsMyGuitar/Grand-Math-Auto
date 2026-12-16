@@ -82,7 +82,7 @@ describe('R06: exakte Einheitenumrechnung ohne vermeidbare Zwischenwerte', () =>
   it('gleiche Einheit bleibt unverändert, größenartfremde Umrechnung wird abgelehnt', () => {
     expect(convertQuantity(q(7, 3), 'kg', 'kg')).toEqual({ n: 7, d: 3 });
     expect(() => convertQuantity(q(1), 'kg', 'm')).toThrow();
-    expect(() => convertQuantity(q(1), 'min', 'l')).toThrow();
+    expect(() => convertQuantity(q(1), 'min', 'ℓ')).toThrow();
   });
 
   it('nicht darstellbare Endergebnisse werden kontrolliert abgelehnt, darstellbare nicht', () => {
@@ -108,8 +108,8 @@ describe('R01: GRO-01 Größenvorstellungen sind fachlich eindeutig', () => {
     'Wie lange dauert eine Schulstunde ungefähr?': '45 min',
     'Wie lange dauert die reguläre Spielzeit eines Fußballspiels der Erwachsenen (ohne Halbzeitpause und Nachspielzeit) ungefähr?':
       '90 min',
-    'Wie viel fasst eine Badewanne ungefähr?': '150 l',
-    'Wie viel fasst ein gewöhnliches Trinkglas ungefähr?': '250 ml',
+    'Wie viel fasst eine Badewanne ungefähr?': '150 ℓ',
+    'Wie viel fasst ein gewöhnliches Trinkglas ungefähr?': '250 mℓ',
   };
   const zahl = (text: string): number => Number(text.split(' ')[0]?.replace(',', '.'));
 
@@ -494,9 +494,9 @@ describe('R01 (Review 6197936882): GRO-01-Hinweise ohne verräterische Optionsli
   it('Gegenprobe: die Optionsliste des Vorgängers (M05-GRO-01#2#0) wird erkannt', () => {
     const task = fromSeed('M05-GRO-01#2#0');
     const richtig = (task.choices ?? []).find((choice) => choice.id === task.expectedChoiceId)?.text as string;
-    expect(richtig).toBe('250 ml');
+    expect(richtig).toBe('250 mℓ');
     const alterHinweis =
-      'Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l). Zur Auswahl stehen: 250 ml, 2,5 ml, 25 ml, 2500 ml.';
+      'Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 mℓ), aber deutlich weniger als eine Milchpackung (1 ℓ). Zur Auswahl stehen: 250 mℓ, 2,5 mℓ, 25 mℓ, 2500 mℓ.';
     expect(optionslisteMitRichtigerAntwortErst(alterHinweis, richtig)).toBe(true);
     expect(optionslisteMitRichtigerAntwortErst(task.hint2.text, richtig)).toBe(false);
   });

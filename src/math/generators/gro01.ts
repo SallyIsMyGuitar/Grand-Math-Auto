@@ -86,8 +86,8 @@ const SITUATIONEN: Readonly<Record<QuantityKind, readonly Situation[]>> = {
     { text: 'Ein Tag hat 24', einheit: 'h' },
   ],
   hohlmass: [
-    { text: 'Eine Badewanne fasst etwa 150', einheit: 'l' },
-    { text: 'Ein Trinkglas fasst etwa 250', einheit: 'ml' },
+    { text: 'Eine Badewanne fasst etwa 150', einheit: 'ℓ' },
+    { text: 'Ein Trinkglas fasst etwa 250', einheit: 'mℓ' },
   ],
 };
 
@@ -109,7 +109,7 @@ function einheitWaehlen(rand: ReturnType<typeof createRandom>): Gro1Draft {
     params: { art: 'einheit-waehlen', groesse: kind, einheit: situation.einheit, optionen },
     prompt: `${situation.text} … Welche Maßeinheit passt?`,
     hint1: {
-      text: `Die Maßeinheit muss zur Größenart der beschriebenen Sache passen: Geld wird in € oder ct angegeben, Massen in t, kg, g oder mg, Längen in km, m, dm, cm oder mm, Zeiten in d, h, min oder s und Hohlmaße in hl, l oder ml.`,
+      text: `Die Maßeinheit muss zur Größenart der beschriebenen Sache passen: Geld wird in € oder ct angegeben, Massen in t, kg, g oder mg, Längen in km, m, dm, cm oder mm, Zeiten in d, h, min oder s und Hohlmaße in hℓ, ℓ oder mℓ.`,
       formula: null,
     },
     hint2: {
@@ -144,7 +144,7 @@ interface Angabe {
 const ANGABEN: readonly Angabe[] = [
   { angabe: '3,50 €', masszahl: '3,50', einheit: '€' },
   { angabe: '250 g', masszahl: '250', einheit: 'g' },
-  { angabe: '47,5 l', masszahl: '47,5', einheit: 'l' },
+  { angabe: '47,5 ℓ', masszahl: '47,5', einheit: 'ℓ' },
   { angabe: '12 km', masszahl: '12', einheit: 'km' },
   { angabe: '0,75 kg', masszahl: '0,75', einheit: 'kg' },
 ];
@@ -209,7 +209,7 @@ const ANKER: Readonly<Record<QuantityKind, string>> = {
   masse: 'Vergleiche mit Massen, die du kennst: Eine Tafel Schokolade wiegt etwa 100 g, eine Packung Zucker 1 kg, ein Erwachsener etwa 70 kg.',
   laenge: 'Vergleiche mit Längen, die du kennst: Ein Schritt ist etwa 60 cm lang, ein Fünftklässler etwa 1,50 m groß, ein Fußballfeld etwa 100 m lang.',
   zeit: 'Vergleiche mit Zeiten, die du kennst: Ein Lied dauert etwa 3 min, ein Kinofilm etwa 2 h, ein Tag hat 24 h.',
-  hohlmass: 'Vergleiche mit Hohlmaßen, die du kennst: Ein Teelöffel fasst etwa 5 ml, eine Milchpackung enthält 1 l, ein Putzeimer fasst etwa 10 l.',
+  hohlmass: 'Vergleiche mit Hohlmaßen, die du kennst: Ein Teelöffel fasst etwa 5 mℓ, eine Milchpackung enthält 1 ℓ, ein Putzeimer fasst etwa 10 ℓ.',
 };
 
 const PLAUSIBEL: Readonly<Record<QuantityKind, readonly PlausibelSzenario[]>> = {
@@ -288,19 +288,19 @@ const PLAUSIBEL: Readonly<Record<QuantityKind, readonly PlausibelSzenario[]>> = 
   hohlmass: [
     {
       frage: 'Wie viel fasst eine Badewanne ungefähr?',
-      einheit: 'l',
+      einheit: 'ℓ',
       richtig: fromInteger(150),
       ablenker: [makeRational(15, 10), fromInteger(15), fromInteger(1500)],
-      erklaerung: 'Eine Badewanne fasst etwa 150 l. 1,5 l ist eine große Flasche, 15 l ein Putzeimer und 1500 l ein größeres Planschbecken im Garten.',
-      hinweis: 'In eine Badewanne passen viele Eimer Wasser (ein Putzeimer fasst etwa 10 l), aber nicht ein ganzes Planschbecken.',
+      erklaerung: 'Eine Badewanne fasst etwa 150 ℓ. 1,5 ℓ ist eine große Flasche, 15 ℓ ein Putzeimer und 1500 ℓ ein größeres Planschbecken im Garten.',
+      hinweis: 'In eine Badewanne passen viele Eimer Wasser (ein Putzeimer fasst etwa 10 ℓ), aber nicht ein ganzes Planschbecken.',
     },
     {
       frage: 'Wie viel fasst ein gewöhnliches Trinkglas ungefähr?',
-      einheit: 'ml',
+      einheit: 'mℓ',
       richtig: fromInteger(250),
       ablenker: [makeRational(25, 10), fromInteger(25), fromInteger(2500)],
-      erklaerung: 'Ein gewöhnliches Trinkglas fasst etwa 250 ml (ein Viertel einer Milchpackung mit 1 l). Ein Teelöffel fasst nur etwa 5 ml, 25 ml passen in ein Schnapsglas und 2500 ml (= 2,5 l) wären zweieinhalb Milchpackungen.',
-      hinweis: 'Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 ml), aber deutlich weniger als eine Milchpackung (1 l).',
+      erklaerung: 'Ein gewöhnliches Trinkglas fasst etwa 250 mℓ (ein Viertel einer Milchpackung mit 1 ℓ). Ein Teelöffel fasst nur etwa 5 mℓ, 25 mℓ passen in ein Schnapsglas und 2500 mℓ (= 2,5 ℓ) wären zweieinhalb Milchpackungen.',
+      hinweis: 'Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 mℓ), aber deutlich weniger als eine Milchpackung (1 ℓ).',
     },
   ],
 };
@@ -368,8 +368,8 @@ const VERGLEICH: Readonly<Record<QuantityKind, VergleichKonfig>> = {
     basiswerte: [30, 45, 60, 90, 120, 150, 180, 240, 300, 600, 900, 1800, 3600],
   },
   hohlmass: {
-    ref: 'ml',
-    einheiten: ['ml', 'l', 'hl'],
+    ref: 'mℓ',
+    einheiten: ['mℓ', 'ℓ', 'hℓ'],
     basiswerte: [200, 250, 300, 400, 500, 600, 750, 800, 1000, 1250, 1500, 2000, 2500],
   },
 };

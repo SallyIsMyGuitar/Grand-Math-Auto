@@ -456,8 +456,10 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
       }
     }
     expect(familien).toBe(22);
-    // Berechnet am Ausgangscommit a050ce0 (0.8.0-prototype) und nach den Korrekturen (0.8.1-prototype).
-    expect(hash.digest('hex')).toBe('75f1c56953e32e38b48945908ac69324cc2efbb1d008f934f1173eee832b44bf');
+    // Berechnet am Ausgangscommit a050ce0 (0.8.0-prototype) und nach den Korrekturen (0.8.1-prototype):
+    // 75f1c56953e32e38b48945908ac69324cc2efbb1d008f934f1173eee832b44bf. Seit MB-2 (Q15, Literzeichen ℓ) neu berechnet;
+    // nachgewiesen ist, dass sich die Aufgaben nur im Literzeichen unterscheiden (CHANGELOG MB-2).
+    expect(hash.digest('hex')).toBe('2292e00f07490d5baadbf64a1a3aa28ed7fb27ff6e62056c79e90d5c5df48c84');
   });
 });
 

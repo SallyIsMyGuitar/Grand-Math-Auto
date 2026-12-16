@@ -8,6 +8,7 @@ import { generateTask } from '../math/registry';
 import type { MathTask, TaskFigure } from '../math/types';
 import type { MissionRecipe } from '../missions/types';
 import { gridSvg } from '../ui/taskOverlay/figure';
+import { strictMode } from '../ui/taskOverlay/math';
 
 /** Aufgaben je Prüfvorlage (M-E7); bei zwei Pooleinträgen je 15. */
 export const REVIEW_TASK_TOTAL = 30;
@@ -67,7 +68,7 @@ export function selectReviewTasks(recipe: MissionRecipe, total = REVIEW_TASK_TOT
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const tex = (f: string): string => katex.renderToString(f, { throwOnError: true, displayMode: false, output: 'html', strict: 'error' });
+const tex = (f: string): string => katex.renderToString(f, { throwOnError: true, displayMode: false, output: 'html', strict: strictMode });
 const textAndFormula = (text: string, formula: string | null): string =>
   `${esc(text)}${formula ? `<div class="f">${tex(formula)}</div>` : ''}`;
 

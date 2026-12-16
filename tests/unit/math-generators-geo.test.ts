@@ -339,13 +339,13 @@ describe('Flächeneinheiten', () => {
 
   it('verschiedene Größenarten werden abgelehnt; Längen, Massen, Geld, Zeit und Hohlmaße bleiben unverändert', () => {
     expect(() => convertQuantity(makeRational(1, 1), 'cm²', 'cm')).toThrow(/Größenarten/);
-    expect(() => convertQuantity(makeRational(1, 1), 'm²', 'l')).toThrow(/Größenarten/);
+    expect(() => convertQuantity(makeRational(1, 1), 'm²', 'ℓ')).toThrow(/Größenarten/);
     expect(() => getUnit('cm³')).toThrow();
     expect(convertQuantity(makeRational(1, 1), 'm', 'cm')).toEqual({ n: 100, d: 1 });
     expect(convertQuantity(makeRational(3, 2), 'kg', 'g')).toEqual({ n: 1500, d: 1 });
     expect(convertQuantity(makeRational(1, 1), '€', 'ct')).toEqual({ n: 100, d: 1 });
     expect(convertQuantity(makeRational(1, 1), 'h', 'min')).toEqual({ n: 60, d: 1 });
-    expect(convertQuantity(makeRational(1, 1), 'hl', 'l')).toEqual({ n: 100, d: 1 });
+    expect(convertQuantity(makeRational(1, 1), 'hℓ', 'ℓ')).toEqual({ n: 100, d: 1 });
   });
 
   it('Zieleinheit steht strukturiert in params (Einheitenzeichen) bzw. null bei Zählergebnissen', () => {

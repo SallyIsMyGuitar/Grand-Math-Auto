@@ -26,7 +26,7 @@ import type {
 import type { QuantityKind } from '../units';
 import { fromInteger, makeRational, add, sub, mul } from '../rational';
 import { createRandom } from '../random';
-import { QUANTITY_KINDS, getUnit, maszzahlText, quantityKatex, unitInText, unitsOf } from '../units';
+import { QUANTITY_KINDS, getUnit, maszzahlText, quantityKatex, unitInText, unitsOf, unitTex } from '../units';
 import { buildTask, levelOrThrow } from './helpers';
 import { conversionPairs } from './groHelpers';
 
@@ -85,7 +85,7 @@ function level1(request: GeneratorRequest): Gro3Draft {
       variant: art,
       params: { art, operanden: [a, b], einheit },
       prompt: `${art === 'summe' ? 'Addiere' : 'Subtrahiere'} die beiden Größen. Gib das Ergebnis in ${unitInText(einheit)} an.`,
-      promptFormula: `${quantityKatex(fromInteger(a), einheit)} ${art === 'summe' ? '+' : '-'} ${quantityKatex(fromInteger(b), einheit)} = \\;?\\ \\text{${einheit}}`,
+      promptFormula: `${quantityKatex(fromInteger(a), einheit)} ${art === 'summe' ? '+' : '-'} ${quantityKatex(fromInteger(b), einheit)} = \\;?\\ ${unitTex(einheit)}`,
       figure: null,
       ergebnis,
       hint1: {
@@ -118,7 +118,7 @@ function level1(request: GeneratorRequest): Gro3Draft {
       variant: art,
       params: { art, operanden: [wert], faktor, einheit },
       prompt: `Vervielfache die Größe mit der natürlichen Zahl ${faktor}. Gib das Ergebnis in ${unitInText(einheit)} an.`,
-      promptFormula: `${faktor} \\cdot ${quantityKatex(fromInteger(wert), einheit)} = \\;?\\ \\text{${einheit}}`,
+      promptFormula: `${faktor} \\cdot ${quantityKatex(fromInteger(wert), einheit)} = \\;?\\ ${unitTex(einheit)}`,
       figure: null,
       ergebnis,
       hint1: {
@@ -151,7 +151,7 @@ function level1(request: GeneratorRequest): Gro3Draft {
     variant: art,
     params: { art, operanden: [dividend], divisor, einheit },
     prompt: `Teile die Größe durch die natürliche Zahl ${divisor}. Gib das Ergebnis in ${unitInText(einheit)} an.`,
-    promptFormula: `${quantityKatex(fromInteger(dividend), einheit)} : ${divisor} = \\;?\\ \\text{${einheit}}`,
+    promptFormula: `${quantityKatex(fromInteger(dividend), einheit)} : ${divisor} = \\;?\\ ${unitTex(einheit)}`,
     figure: null,
     ergebnis,
     hint1: {
@@ -179,7 +179,7 @@ const ALLTAGS_PAARE: Readonly<Record<QuantityKind, readonly string[]>> = {
   masse: ['kg/g'],
   laenge: ['m/cm'],
   zeit: ['h/min'],
-  hohlmass: ['l/ml'],
+  hohlmass: ['ℓ/mℓ'],
 };
 
 /** Summe oder Differenz mit zwei verschiedenen Einheiten derselben Größenart. */
@@ -212,12 +212,12 @@ function mixedDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>, s
     prompt,
     promptFormula: sachkontext
       ? null
-      : `${quantityKatex(fromInteger(a), pair.gross)} ${art === 'summe' ? '+' : '-'} ${quantityKatex(fromInteger(b), pair.klein)} = \\;?\\ \\text{${ziel}}`,
+      : `${quantityKatex(fromInteger(a), pair.gross)} ${art === 'summe' ? '+' : '-'} ${quantityKatex(fromInteger(b), pair.klein)} = \\;?\\ ${unitTex(ziel)}`,
     figure: null,
     ergebnis,
     hint1: {
       text: `Die beiden Angaben stehen in verschiedenen Einheiten derselben Größenart. Rechne zuerst beide Angaben in die verlangte Einheit um und verrechne dann die Maßzahlen.`,
-      formula: `1\\ \\text{${pair.gross}} = ${pair.faktor}\\ \\text{${pair.klein}}`,
+      formula: `1\\ ${unitTex(pair.gross)} = ${pair.faktor}\\ ${unitTex(pair.klein)}`,
     },
     hint2: {
       text: `Die Umrechnungszahl beträgt ${pair.faktor}: ${a} ${pair.gross} sind ${a * pair.faktor} ${pair.klein}. Schreibe beide Angaben in ${ziel} und verrechne dann die Maßzahlen.`,
@@ -226,7 +226,7 @@ function mixedDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>, s
     solution: [
       {
         text: `Umrechnungszahl der beiden Einheiten:`,
-        formula: `1\\ \\text{${pair.gross}} = ${pair.faktor}\\ \\text{${pair.klein}}`,
+        formula: `1\\ ${unitTex(pair.gross)} = ${pair.faktor}\\ ${unitTex(pair.klein)}`,
       },
       ...(pair.gross === ziel
         ? []
@@ -319,8 +319,8 @@ const L3_KINDS: readonly L3Config[] = [
   },
   {
     kind: 'hohlmass',
-    gross: 'l',
-    klein: 'ml',
+    gross: 'ℓ',
+    klein: 'mℓ',
     waren: ['Saft', 'Wasser', 'Sirup'],
     spalte: 'Inhalt je Flasche',
     tabellenFrage: 'Wie viel Flüssigkeit ist es insgesamt?',
@@ -332,7 +332,7 @@ const L3_KINDS: readonly L3Config[] = [
     ],
     gesamtWort: 'Flüssigkeitsmenge',
     mehrschrittig: (anzahl, jeStueck, zusatz) =>
-      `Für ein Schulfest werden ${anzahl} Flaschen Apfelsaft mit je ${jeStueck} l bereitgestellt. Außerdem steht ein Krug mit ${zusatz} ml Wasser da. Wie viel Liter Flüssigkeit sind es insgesamt?`,
+      `Für ein Schulfest werden ${anzahl} Flaschen Apfelsaft mit je ${jeStueck} ℓ bereitgestellt. Außerdem steht ein Krug mit ${zusatz} mℓ Wasser da. Wie viel Liter Flüssigkeit sind es insgesamt?`,
   },
   {
     kind: 'laenge',

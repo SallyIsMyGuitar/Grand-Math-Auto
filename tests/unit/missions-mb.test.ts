@@ -14,6 +14,15 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M05-INT-03': ['punkt-vor-strich'],
     },
   },
+  'frau-mass-s1': {
+    provider: 'frau-mass',
+    variants: {
+      'M05-GRO-01': ['einheit-waehlen', 'masszahl-einheit'],
+      'M05-GRO-02': ['umrechnung-groessere-einheit', 'umrechnung-kleinere-einheit'],
+      'M05-GRO-03': ['differenz', 'summe', 'teilung', 'vielfaches'],
+      'M05-GRO-04': ['wirkliche-laenge', 'zeichnungslaenge'],
+    },
+  },
 };
 
 describe.each(Object.entries(RECIPES))('%s', (id, spec) => {

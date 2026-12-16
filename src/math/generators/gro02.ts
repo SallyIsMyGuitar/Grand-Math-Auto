@@ -25,7 +25,7 @@ import type {
 import type { QuantityKind } from '../units';
 import { fromInteger, makeRational } from '../rational';
 import { createRandom } from '../random';
-import { QUANTITY_KINDS, getUnit, maszzahlKatex, maszzahlText, quantityKatex, quantityText, unitInText } from '../units';
+import { QUANTITY_KINDS, getUnit, maszzahlKatex, maszzahlText, quantityKatex, quantityText, unitInText, unitTex } from '../units';
 import { buildTask, levelOrThrow } from './helpers';
 import { conversionPairs, decimalDivisors, terminatingDivisor, type ConversionPair } from './groHelpers';
 
@@ -60,18 +60,18 @@ function conversionSteps(wert: Rational, von: string, nach: string, ergebnis: Ra
   const steps: SolutionStep[] = [
     {
       text: `Umrechnungszahl dieser beiden Einheiten:`,
-      formula: `1\\ \\text{${gross.symbol}} = ${faktor}\\ \\text{${klein.symbol}}`,
+      formula: `1\\ ${unitTex(gross.symbol)} = ${faktor}\\ ${unitTex(klein.symbol)}`,
     },
   ];
   if (von === gross.symbol) {
     steps.push({
       text: `In die kleinere Einheit umrechnen heißt mit der Umrechnungszahl multiplizieren:`,
-      formula: `${quantityKatex(wert, von)} = ${maszzahlKatex(wert)} \\cdot ${faktor}\\ \\text{${nach}} = ${quantityKatex(ergebnis, nach)}`,
+      formula: `${quantityKatex(wert, von)} = ${maszzahlKatex(wert)} \\cdot ${faktor}\\ ${unitTex(nach)} = ${quantityKatex(ergebnis, nach)}`,
     });
   } else {
     steps.push({
       text: `In die größere Einheit umrechnen heißt durch die Umrechnungszahl dividieren:`,
-      formula: `${quantityKatex(wert, von)} = \\tfrac{${maszzahlKatex(wert)}}{${faktor}}\\ \\text{${nach}} = ${quantityKatex(ergebnis, nach)}`,
+      formula: `${quantityKatex(wert, von)} = \\tfrac{${maszzahlKatex(wert)}}{${faktor}}\\ ${unitTex(nach)} = ${quantityKatex(ergebnis, nach)}`,
     });
   }
   steps.push({
@@ -92,7 +92,7 @@ function conversionHints(wert: Rational, von: string, nach: string): { hint1: Hi
   return {
     hint1: {
       text: `Die Umrechnungszahl sagt, wie viele kleinere Einheiten eine größere Einheit enthält. In die kleinere Einheit rechnest du um, indem du mit der Umrechnungszahl multiplizierst; in die größere Einheit, indem du durch die Umrechnungszahl dividierst.`,
-      formula: `1\\ \\text{${gross.symbol}} = ${faktor}\\ \\text{${klein.symbol}}`,
+      formula: `1\\ ${unitTex(gross.symbol)} = ${faktor}\\ ${unitTex(klein.symbol)}`,
     },
     hint2: {
       text: `Die Maßzahl ${maszzahlText(wert)} steht in ${vonUnit.dativ} und soll in ${nachUnit.dativ} angegeben werden. ${inKleinereEinheit ? `Multipliziere ${maszzahlText(wert)} mit ${faktor}.` : `Dividiere ${maszzahlText(wert)} durch ${faktor}.`}`,
@@ -130,7 +130,7 @@ function level1(request: GeneratorRequest): ConversionDraft {
       variant: 'umrechnung-kleinere-einheit',
       params: { groesse: kind, von: pair.gross, nach: pair.klein, wert: menge },
       prompt: `Rechne in die kleinere Einheit um. ${targetPrompt(pair.klein)}`,
-      promptFormula: `${quantityKatex(fromInteger(menge), pair.gross)} = \\;?\\ \\text{${pair.klein}}`,
+      promptFormula: `${quantityKatex(fromInteger(menge), pair.gross)} = \\;?\\ ${unitTex(pair.klein)}`,
       wert: fromInteger(menge),
       von: pair.gross,
       nach: pair.klein,
@@ -144,7 +144,7 @@ function level1(request: GeneratorRequest): ConversionDraft {
     variant: 'umrechnung-groessere-einheit',
     params: { groesse: kind, von: pair.klein, nach: pair.gross, wert: menge * pair.faktor },
     prompt: `Rechne in die größere Einheit um. ${targetPrompt(pair.gross)}`,
-    promptFormula: `${quantityKatex(wert, pair.klein)} = \\;?\\ \\text{${pair.gross}}`,
+    promptFormula: `${quantityKatex(wert, pair.klein)} = \\;?\\ ${unitTex(pair.gross)}`,
     wert,
     von: pair.klein,
     nach: pair.gross,
@@ -175,7 +175,7 @@ function kommaDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>): 
       variant: 'kommaschreibweise',
       params: { groesse: kind, von: pair.gross, nach: pair.klein, wert: { n, d: nenner } },
       prompt: `Die Angabe steht in Kommaschreibweise. Rechne in die kleinere Einheit um. ${targetPrompt(pair.klein)}`,
-      promptFormula: `${quantityKatex(wert, pair.gross)} = \\;?\\ \\text{${pair.klein}}`,
+      promptFormula: `${quantityKatex(wert, pair.gross)} = \\;?\\ ${unitTex(pair.klein)}`,
       wert,
       von: pair.gross,
       nach: pair.klein,
@@ -192,7 +192,7 @@ function kommaDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>): 
     variant: 'kommaschreibweise',
     params: { groesse: kind, von: pair.klein, nach: pair.gross, wert: m * schritt },
     prompt: `Rechne in die größere Einheit um; das Ergebnis hat Nachkommastellen. ${targetPrompt(pair.gross)}`,
-    promptFormula: `${quantityKatex(wert, pair.klein)} = \\;?\\ \\text{${pair.gross}}`,
+    promptFormula: `${quantityKatex(wert, pair.klein)} = \\;?\\ ${unitTex(pair.gross)}`,
     wert,
     von: pair.klein,
     nach: pair.gross,
@@ -216,7 +216,7 @@ function alltagsbruchDraft(kind: QuantityKind, rand: ReturnType<typeof createRan
     variant: 'alltagsbruch',
     params: { groesse: kind, von: pair.gross, nach: pair.klein, zaehler, nenner },
     prompt: `Die Angabe ist als Alltagsbruch gegeben. ${targetPrompt(pair.klein)}`,
-    promptFormula: `\\tfrac{${zaehler}}{${nenner}}\\ \\text{${pair.gross}} = \\;?\\ \\text{${pair.klein}}`,
+    promptFormula: `\\tfrac{${zaehler}}{${nenner}}\\ ${unitTex(pair.gross)} = \\;?\\ ${unitTex(pair.klein)}`,
     wert,
     von: pair.gross,
     nach: pair.klein,
@@ -224,11 +224,11 @@ function alltagsbruchDraft(kind: QuantityKind, rand: ReturnType<typeof createRan
     solution: [
       {
         text: `Umrechnungszahl dieser beiden Einheiten:`,
-        formula: `1\\ \\text{${pair.gross}} = ${pair.faktor}\\ \\text{${pair.klein}}`,
+        formula: `1\\ ${unitTex(pair.gross)} = ${pair.faktor}\\ ${unitTex(pair.klein)}`,
       },
       {
         text: `Den Bruchteil der größeren Einheit in die kleinere Einheit umrechnen:`,
-        formula: `\\tfrac{${zaehler}}{${nenner}}\\ \\text{${pair.gross}} = \\tfrac{${zaehler}}{${nenner}} \\cdot ${pair.faktor}\\ \\text{${pair.klein}} = ${quantityKatex(ergebnis, pair.klein)}`,
+        formula: `\\tfrac{${zaehler}}{${nenner}}\\ ${unitTex(pair.gross)} = \\tfrac{${zaehler}}{${nenner}} \\cdot ${pair.faktor}\\ ${unitTex(pair.klein)} = ${quantityKatex(ergebnis, pair.klein)}`,
       },
       {
         text: `Die gesuchte Maßzahl ist ${maszzahlText(ergebnis)}; die vollständige Angabe lautet ${quantityText(ergebnis, pair.klein)}.`,
@@ -293,11 +293,11 @@ const SCENARIOS: Readonly<Record<QuantityKind, Scenario>> = {
     frage: 'Wie viele Stunden sind das?',
   },
   hohlmass: {
-    gross: 'l',
-    klein: 'ml',
+    gross: 'ℓ',
+    klein: 'mℓ',
     ganz: [1, 5],
     rest: [100, 125, 200, 250, 350, 400, 500, 750],
-    text: (g, r) => `In einem Krug sind ${g} l und ${r} ml Wasser.`,
+    text: (g, r) => `In einem Krug sind ${g} ℓ und ${r} mℓ Wasser.`,
     frage: 'Wie viel Liter sind das?',
   },
 };
@@ -312,14 +312,14 @@ function gemischtDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>
     variant: 'gemischte-einheiten',
     params: { groesse: kind, gross: pair.gross, klein: pair.klein, ganz, rest, nach: pair.klein },
     prompt: `Die Angabe enthält zwei Einheiten derselben Größenart. ${targetPrompt(pair.klein)}`,
-    promptFormula: `${ganz}\\ \\text{${pair.gross}}\\ ${rest}\\ \\text{${pair.klein}} = \\;?\\ \\text{${pair.klein}}`,
+    promptFormula: `${ganz}\\ ${unitTex(pair.gross)}\\ ${rest}\\ ${unitTex(pair.klein)} = \\;?\\ ${unitTex(pair.klein)}`,
     wert: fromInteger(gesamt),
     von: pair.klein,
     nach: pair.klein,
     ergebnis,
     hint1Override: {
       text: `Die Angabe besteht aus zwei Teilen. Rechne den Teil in der größeren Einheit in die kleinere Einheit um (mit der Umrechnungszahl multiplizieren) und addiere dann den Rest.`,
-      formula: `1\\ \\text{${pair.gross}} = ${pair.faktor}\\ \\text{${pair.klein}}`,
+      formula: `1\\ ${unitTex(pair.gross)} = ${pair.faktor}\\ ${unitTex(pair.klein)}`,
     },
     hint2Override: {
       text: `${ganz} ${pair.gross} sind ${ganz * pair.faktor} ${pair.klein}. Addiere dazu die restlichen ${rest} ${pair.klein}.`,
@@ -328,15 +328,15 @@ function gemischtDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom>
     solution: [
       {
         text: `Umrechnungszahl dieser beiden Einheiten:`,
-        formula: `1\\ \\text{${pair.gross}} = ${pair.faktor}\\ \\text{${pair.klein}}`,
+        formula: `1\\ ${unitTex(pair.gross)} = ${pair.faktor}\\ ${unitTex(pair.klein)}`,
       },
       {
         text: `Zuerst die ganze Anzahl der größeren Einheit umrechnen:`,
-        formula: `${ganz}\\ \\text{${pair.gross}} = ${ganz} \\cdot ${pair.faktor}\\ \\text{${pair.klein}} = ${ganz * pair.faktor}\\ \\text{${pair.klein}}`,
+        formula: `${ganz}\\ ${unitTex(pair.gross)} = ${ganz} \\cdot ${pair.faktor}\\ ${unitTex(pair.klein)} = ${ganz * pair.faktor}\\ ${unitTex(pair.klein)}`,
       },
       {
         text: `Dann den Rest in der kleineren Einheit addieren:`,
-        formula: `${ganz * pair.faktor}\\ \\text{${pair.klein}} + ${rest}\\ \\text{${pair.klein}} = ${quantityKatex(ergebnis, pair.klein)}`,
+        formula: `${ganz * pair.faktor}\\ ${unitTex(pair.klein)} + ${rest}\\ ${unitTex(pair.klein)} = ${quantityKatex(ergebnis, pair.klein)}`,
       },
       {
         text: `Die gesuchte Maßzahl ist ${maszzahlText(ergebnis)}; die vollständige Angabe lautet ${quantityText(ergebnis, pair.klein)}.`,
@@ -366,7 +366,7 @@ function sachkontextDraft(kind: QuantityKind, rand: ReturnType<typeof createRand
     ergebnis,
     hint1Override: {
       text: `Die Angabe besteht aus zwei Teilen. Gesucht ist alles in ${getUnit(gross).dativ}: Rechne nur den kleineren Teil mit der Umrechnungszahl in die größere Einheit um (dividieren) und addiere ihn zum ganzen Teil.`,
-      formula: `1\\ \\text{${gross}} = ${faktor}\\ \\text{${klein}}`,
+      formula: `1\\ ${unitTex(gross)} = ${faktor}\\ ${unitTex(klein)}`,
     },
     hint2Override: {
       text: `${rest} ${klein} = (${rest} : ${faktor}) ${gross} = ${maszzahlText(restGross)} ${gross}. Addiere dazu ${ganz} ${gross}.`,
@@ -375,7 +375,7 @@ function sachkontextDraft(kind: QuantityKind, rand: ReturnType<typeof createRand
     solution: [
       {
         text: `Umrechnungszahl dieser beiden Einheiten:`,
-        formula: `1\\ \\text{${gross}} = ${faktor}\\ \\text{${klein}}`,
+        formula: `1\\ ${unitTex(gross)} = ${faktor}\\ ${unitTex(klein)}`,
       },
       {
         text: `Den kleineren Teil in die größere Einheit umrechnen (dividieren):`,

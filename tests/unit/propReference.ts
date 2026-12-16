@@ -52,7 +52,7 @@ export function refNumber(text: string): BigRat {
     .replaceAll('\\', '')
     .replaceAll('\u2212', '-')
     .replaceAll(/[€%]/g, '')
-    .replaceAll(/[A-Za-zÄÖÜäöüß²³]/g, '')
+    .replaceAll(/[A-Za-zÄÖÜäöüß²³ℓ]/g, '')
     .replaceAll(/\s/g, '');
   const match = /^(-?\d+)(?:[,.](\d+))?$/.exec(cleaned);
   if (!match) {
@@ -299,7 +299,7 @@ export function refGleich(a: BigRat, b: BigRat): boolean {
 // ---------------------------------------------------------------------------
 
 /** Einheiten, die in den Sachtexten der Prozentaufgaben vorkommen (längere zuerst). */
-const EINHEIT_MUSTER = '€|hl|ml|l|kg|g|Kinder|Personen|Mitglieder|Jugendliche|Treffer|Würfe';
+const EINHEIT_MUSTER = '€|hℓ|mℓ|ℓ|kg|g|Kinder|Personen|Mitglieder|Jugendliche|Treffer|Würfe';
 
 /** Alle Prozentzahlen eines Textes in der Reihenfolge ihres Auftretens. */
 export function refProzentZahlen(text: string): BigRat[] {
@@ -313,7 +313,7 @@ export interface RefGroesse {
 
 /** Alle Größenangaben „Zahl Einheit“ eines Textes in der Reihenfolge ihres Auftretens. */
 export function refGroessen(text: string): RefGroesse[] {
-  const muster = new RegExp(`(\\d+(?:,\\d+)?)\\s*(${EINHEIT_MUSTER})(?![A-Za-zÄÖÜäöüß²³])`, 'g');
+  const muster = new RegExp(`(\\d+(?:,\\d+)?)\\s*(${EINHEIT_MUSTER})(?![A-Za-zÄÖÜäöüß²³ℓ])`, 'g');
   return [...text.matchAll(muster)].map((treffer) => ({
     wert: refNumber(treffer[1] as string),
     einheit: treffer[2] as string,
@@ -343,12 +343,12 @@ export function refFrage(text: string): string {
   return text.split('. ').slice(-2).join('. ');
 }
 
-/** Volumenangabe in Liter (hl = 100 l, ml = 0,001 l). */
+/** Volumenangabe in Liter (hℓ = 100 ℓ, mℓ = 0,001 ℓ). */
 export function refInLiter(groesse: RefGroesse): BigRat {
-  if (groesse.einheit === 'hl') {
+  if (groesse.einheit === 'hℓ') {
     return bmul(groesse.wert, { n: 100n, d: 1n });
   }
-  if (groesse.einheit === 'ml') {
+  if (groesse.einheit === 'mℓ') {
     return bdiv(groesse.wert, { n: 1000n, d: 1n });
   }
   return groesse.wert;
@@ -380,7 +380,7 @@ export interface RefDreisatzText {
  * ausschließlich aus dem sichtbaren Text.
  */
 export function refDreisatzText(prompt: string): RefDreisatzText {
-  const satz = /(\d+) [A-Za-zÄÖÜäöüß]+ (?:kosten|wiegen|dauern|fassen) (\d+(?:,\d+)?) (€|kg|min|l)\./.exec(prompt);
+  const satz = /(\d+) [A-Za-zÄÖÜäöüß]+ (?:kosten|wiegen|dauern|fassen) (\d+(?:,\d+)?) (€|kg|min|ℓ)\./.exec(prompt);
   if (!satz) {
     throw new Error('Gegebene Angabe des Sachtextes nicht lesbar');
   }
