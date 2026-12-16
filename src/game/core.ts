@@ -1,7 +1,7 @@
 import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config';
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { DOOR_OUTSIDE_GAP, ROOM_DOOR_W, deriveInteriors, type Door, type Interior } from '../interiors';
-import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
+import { createVehicle, stepVehicle, VEHICLE_PARAMS, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
@@ -182,7 +182,7 @@ export class GameCore {
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
-    this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading));
+    this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading, v.kind ?? 'kleinwagen'));
     this.providers = map.data.providers;
     const spec = map.spec;
     this.marketVendors = marktVerkaeufer(spec, map.data.providers, map.playerColliders);
@@ -330,7 +330,7 @@ export class GameCore {
       if (!input.action2Held || this.throttleLockedAt !== input.throttleReleaseCount) this.throttleLockedAt = null;
       if (!input.action1Held || this.brakeLockedAt !== input.brakeReleaseCount) this.brakeLockedAt = null;
       const driveInput = this.driveInput(vehicle, input, dt);
-      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, vehicleHardColliders(this.map), CAR, this.softColliders());
+      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, vehicleHardColliders(this.map), VEHICLE_PARAMS[vehicle.kind], this.softColliders());
       this.player.x = vehicle.x;
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;
@@ -349,9 +349,9 @@ export class GameCore {
   /** Kreise aller Fahrzeuge (Verkehr, gesteuertes und abgestellte Fahrzeuge) für die Fußgänger. */
   private vehicleCircles(): { x: number; y: number; r: number }[] {
     const out = this.traffic ? this.traffic.bodyCircles() : [];
-    const r = CAR.width / 2;
-    const half = CAR.length / 2 - r;
     for (const v of this.vehicles) {
+      const r = VEHICLE_PARAMS[v.kind].width / 2;
+      const half = VEHICLE_PARAMS[v.kind].length / 2 - r;
       for (const off of [-half, 0, half]) out.push({ x: v.x + Math.cos(v.heading) * off, y: v.y + Math.sin(v.heading) * off, r });
     }
     return out;
@@ -405,9 +405,9 @@ export class GameCore {
   private trafficObstacles(): TrafficObstacle[] {
     const out: TrafficObstacle[] = [];
     if (this.mode === 'onFoot' && this.interiorId === null) out.push({ x: this.player.x, y: this.player.y, r: PLAYER.radius, kind: 'player' });
-    const r = CAR.width / 2;
-    const half = CAR.length / 2 - r;
     for (const v of this.vehicles) {
+      const r = VEHICLE_PARAMS[v.kind].width / 2;
+      const half = VEHICLE_PARAMS[v.kind].length / 2 - r;
       const kind = v.id === this.activeVehicleId ? 'player' : 'static';
       const cos = Math.cos(v.heading);
       const sin = Math.sin(v.heading);
@@ -447,8 +447,8 @@ export class GameCore {
    * Dieselben Punkte dienen als Einstiegsziel und als Ausstiegsposition.
    */
   accessPoints(v: VehicleState): Vec2[] {
-    const side = CAR.width / 2 + PLAYER.radius + 4;
-    const end = CAR.length / 2 + PLAYER.radius + 4;
+    const side = VEHICLE_PARAMS[v.kind].width / 2 + PLAYER.radius + 4;
+    const end = VEHICLE_PARAMS[v.kind].length / 2 + PLAYER.radius + 4;
     const cos = Math.cos(v.heading);
     const sin = Math.sin(v.heading);
     return [

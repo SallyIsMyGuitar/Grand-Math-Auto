@@ -186,9 +186,9 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         interiors: core.interiors.map((i) => ({ id: i.id, label: i.label, npc: { id: i.npc.id, x: i.npc.x, y: i.npc.y }, exit: { ...i.exit } })),
       };
     },
-    /** LW-1: Verkehrsfahrzeuge (null ohne Verkehr, d. h. ohne `?verkehr=an` oder auf der Diedorf-Fixture). */
-    verkehr: (): { id: string; x: number; y: number; heading: number; speed: number }[] | null =>
-      cur().core.traffic?.cars.map((c) => ({ id: c.id, x: c.x, y: c.y, heading: c.heading, speed: c.speed })) ?? null,
+    /** LW-1: Verkehrsfahrzeuge mit Fahrzeugart (F-1); null ohne Verkehr, d. h. ohne `?verkehr=an` oder auf der Diedorf-Fixture. */
+    verkehr: (): { id: string; kind: string; x: number; y: number; heading: number; speed: number }[] | null =>
+      cur().core.traffic?.cars.map((c) => ({ id: c.id, kind: c.kind, x: c.x, y: c.y, heading: c.heading, speed: c.speed })) ?? null,
     /** LW-2: Signalgeber der Ampeln mit aktueller Farbe (null ohne Verkehr). */
     ampeln: (): { lane: number; x: number; y: number; color: string }[] | null =>
       cur().core.traffic?.signalHeads().map((h) => ({ lane: h.lane, x: h.x, y: h.y, color: h.color })) ?? null,

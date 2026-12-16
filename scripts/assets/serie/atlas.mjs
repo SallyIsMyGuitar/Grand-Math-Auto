@@ -3,6 +3,7 @@
  * Einfaches, deterministisches Regalverfahren in fester Eintragsreihenfolge; 1 px Abstand gegen Nachbarbluten.
  */
 import { Img } from '../lib/image.mjs';
+import { FAHRZEUG2_IDS } from './fahrzeuge2.mjs';
 
 export const ATLAS_BREITE = 512;
 
@@ -22,6 +23,8 @@ export function atlasIds() {
   for (let i = 0; i < 3; i++) ids.push(`zh_deko_brunnen_b${i}`);
   // O-3: weitere Lehrkräfte am Ende (bestehende Lagen bleiben unverändert)
   for (const lk of ['herr-ziffer', 'herr-komma', 'frau-mass', 'frau-kubik', 'herr-unbekannt', 'frau-zufall']) for (let i = 0; i < 4; i++) ids.push(`zh_lk_${lk}_idle-s-${i}`);
+  // F-1: weitere Fahrzeuge am Ende (bestehende Lagen bleiben unverändert)
+  ids.push(...FAHRZEUG2_IDS);
   return ids;
 }
 

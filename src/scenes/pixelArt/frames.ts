@@ -37,6 +37,12 @@ export function fahrzeugBild(heading: number, lack: 'blau' | 'creme'): string {
   return `shared_veh_kleinwagen-${lack}_r${String(fahrzeugRichtung(heading)).padStart(2, '0')}`;
 }
 
+/** F-1: Bild einer Fahrzeugart; Kleinwagen in der Lackvariante `lack`. `fahrrad-leer` = abgestelltes Fahrrad ohne Fahrerin bzw. Fahrer. */
+export function fahrzeugArtBild(kind: 'kleinwagen' | 'lieferwagen' | 'bus' | 'traktor' | 'fahrrad' | 'fahrrad-leer', heading: number, lack: 'blau' | 'creme'): string {
+  if (kind === 'kleinwagen') return fahrzeugBild(heading, lack);
+  return `shared_veh_${kind}_r${String(fahrzeugRichtung(heading)).padStart(2, '0')}`;
+}
+
 /** Lackvariante je Fahrzeug (deterministisch aus der Reihenfolge). */
 export const fahrzeugLack = (index: number): 'blau' | 'creme' => (index % 2 === 0 ? 'blau' : 'creme');
 

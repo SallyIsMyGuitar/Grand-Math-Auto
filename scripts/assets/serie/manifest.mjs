@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { DACH_AUSNAHMEN } from '../manifest.mjs';
 import { belegung, DACH_FARBEN, DAECHER } from './dach.mjs';
 import { BORDSTEIN_TYPEN } from './boden.mjs';
+import { FAHRZEUGARTEN } from './fahrzeuge2.mjs';
 
 export const BESTAND = 'art/serie';
 export const PALETTE_PRUEFEN = false;
@@ -114,6 +115,10 @@ export const MANIFEST = [
   // V-01 Kleinwagen 32 Richtungen × 2 Farben (blau r00 = R-05)
   ...['blau', 'creme'].flatMap((l) => Array.from({ length: 32 }, (_, k) => k).filter((k) => !(l === 'blau' && k === 0))
     .map((k) => sprite(`shared_veh_kleinwagen-${l}_r${String(k).padStart(2, '0')}`, 'fahrzeug', 52, 52, 'V-01', [26, 26], { rand: ['N0', 'N1'], ankerMitte: 'xy', schattenVersatz: [2, 2] }))),
+  // F-1 weitere Fahrzeuge, 32 Richtungen je Art (nicht freigegeben). Anker = Fahrzeugmitte der Physik; der Traktor ist
+  // vorn schmaler als hinten, daher ohne Mittenregel.
+  ...Object.entries(FAHRZEUGARTEN).flatMap(([art, { rahmen: r }]) => Array.from({ length: 32 }, (_, k) =>
+    sprite(`shared_veh_${art}_r${String(k).padStart(2, '0')}`, 'fahrzeug', r, r, 'F-1', [r / 2, r / 2], { rand: ['N0', 'N1'], ankerMitte: art === 'traktor' || art.startsWith('fahrrad') ? '' : 'xy', schattenVersatz: [2, 2] }))),
   // U-01 bis U-04
   e('shared_ui_panel_v1', 'ui', 24, 24, 'sprite', { ref: 'U-01', rand: ['N0'] }),
   ...['normal', 'gedrueckt', 'gesperrt'].map((z) => e(`shared_ui_taste_${z}`, 'ui', 24, 24, 'sprite', { ref: 'U-02', rand: ['N0'] })),

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { idlePose } from '../../characters/figure';
 import { BRUNNEN, PIXEL_LEHRKRAEFTE, SPRITE_ATLAS, SPRITE_ATLAS_KEY, WELT, WELT_KEY } from './assets';
-import { brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './frames';
+import { brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './frames';
+import type { VehicleKind } from '../../entities/vehicle';
 import { farbenTauschen, fussballFarben, fussballTextur, PASSANT_VARIANTEN, passantFarben, passantTextur, passantVariante } from './passanten';
 import type { ChunkOverlay } from '../chunks/chunkPainter';
 
@@ -53,8 +54,8 @@ export class PixelTeacherFigure {
   }
 }
 
-export const createPixelVehicle = (scene: Phaser.Scene, index: number, heading: number): Phaser.GameObjects.Image =>
-  scene.add.image(0, 0, SPRITE_ATLAS_KEY, fahrzeugBild(heading, fahrzeugLack(index))).setDepth(5);
+export const createPixelVehicle = (scene: Phaser.Scene, index: number, heading: number, kind: VehicleKind | 'fahrrad-leer' = 'kleinwagen'): Phaser.GameObjects.Image =>
+  scene.add.image(0, 0, SPRITE_ATLAS_KEY, fahrzeugArtBild(kind, heading, fahrzeugLack(index))).setDepth(5);
 
 export const createPixelPlayer = (scene: Phaser.Scene, facing: number): Phaser.GameObjects.Image =>
   scene.add.image(0, 0, SPRITE_ATLAS_KEY, spielerBild(facing, false, 0)).setDepth(10);

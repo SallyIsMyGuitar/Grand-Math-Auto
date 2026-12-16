@@ -1,4 +1,4 @@
-import { CAR } from '../entities/vehicle';
+import { CAR, VEHICLE_PARAMS, type VehicleKind } from '../entities/vehicle';
 import { createRandom, type RandomSource } from '../math/random';
 import type { Rect } from '../world/types';
 import {
@@ -50,6 +50,11 @@ export interface TrafficCar {
   readonly id: string;
   /** Lackvariante (Index für die Darstellung). */
   readonly look: number;
+  /** F-1: Fahrzeugart im Verkehr (Kleinwagen, Lieferwagen, Bus, Traktor). */
+  readonly kind: TrafficKind;
+  /** Halbe Länge und halbe Breite der Fahrzeugform (aus der Fahrzeugart). */
+  readonly half: number;
+  readonly halfW: number;
   x: number;
   y: number;
   heading: number;
@@ -69,10 +74,15 @@ export interface TrafficCar {
   waitingSince: number | null;
 }
 
-const HALF_LEN = CAR.length / 2;
-const HALF_W = CAR.width / 2;
-/** Kreise der Fahrzeugform (wie `collisionCircleOffsets`). */
-const BODY_OFFSETS = [-(HALF_LEN - HALF_W), 0, HALF_LEN - HALF_W];
+/** F-1: Fahrzeugarten im Verkehr. */
+export type TrafficKind = Exclude<VehicleKind, 'fahrrad'>;
+const TRAFFIC_KINDS: readonly TrafficKind[] = ['kleinwagen', 'lieferwagen', 'bus', 'traktor'];
+/** Längstes Verkehrsfahrzeug (Bus): Suchradius für Nachbarn. */
+const MAX_HALF = Math.max(...TRAFFIC_KINDS.map((k) => VEHICLE_PARAMS[k].length / 2));
+/** Kreise der Fahrzeugform (wie `collisionCircleOffsets`): Mitte und beide Enden. */
+function bodyOffsets(c: { half: number; halfW: number }): number[] {
+  return [-(c.half - c.halfW), 0, c.half - c.halfW];
+}
 const SCAN_STEP = 6;
 /** Knoten, deren Kreuzungsbereiche über eine Spur kürzer als dieser Wert verbunden sind, bilden eine Gruppe. */
 const GROUP_LINK = 2 * CAR.length;
@@ -150,7 +160,7 @@ export class TrafficSim {
   }
 
   private spawn(count: number): void {
-    const lanes = this.graph.lanes.filter((l) => !l.disabled && !this.isInternal(l) && l.length >= CAR.length + 8);
+    const lanes = this.graph.lanes.filter((l) => !l.disabled && !this.isInternal(l) && l.length >= 2 * MAX_HALF + 8);
     const weightOf = (l: Lane): number => TRAFFIC_CLASS_WEIGHT[l.roadClass] * l.length;
     const used = new Map<number, number[]>();
     let attempts = 0;
@@ -158,7 +168,9 @@ export class TrafficSim {
       attempts++;
       const lane = weightedPick(this.rng, lanes, weightOf);
       if (!lane) break;
-      const s = HALF_LEN + this.rng.int(0, Math.max(0, Math.floor(lane.length - CAR.length)));
+      const kind = trafficKind(this.cars.length);
+      const half = VEHICLE_PARAMS[kind].length / 2;
+      const s = half + this.rng.int(0, Math.max(0, Math.floor(lane.length - 2 * half)));
       const taken = used.get(lane.index) ?? [];
       if (taken.some((t) => Math.abs(t - s) < TRAFFIC_SPAWN_SPACING)) continue;
       taken.push(s);
@@ -166,7 +178,7 @@ export class TrafficSim {
       const p = pointAt(lane, s);
       const i = this.cars.length;
       const car: TrafficCar = {
-        id: `verkehr-${String(i + 1).padStart(2, '0')}`, look: i, x: p.x, y: p.y, heading: p.heading, speed: 0,
+        id: `verkehr-${String(i + 1).padStart(2, '0')}`, look: i, kind, half, halfW: VEHICLE_PARAMS[kind].width / 2, x: p.x, y: p.y, heading: p.heading, speed: 0,
         route: [{ kind: 'lane', index: lane.index }], s, blockedByPlayer: 0, blockedByTraffic: 0, ghost: 0, holding: null, waitingSince: null,
       };
       this.planAhead(car);
@@ -198,8 +210,8 @@ export class TrafficSim {
     return this.cars.map((c) => {
       const cos = Math.abs(Math.cos(c.heading));
       const sin = Math.abs(Math.sin(c.heading));
-      const hw = HALF_LEN * cos + HALF_W * sin;
-      const hh = HALF_LEN * sin + HALF_W * cos;
+      const hw = c.half * cos + c.halfW * sin;
+      const hh = c.half * sin + c.halfW * cos;
       return { x: c.x - hw, y: c.y - hh, w: 2 * hw, h: 2 * hh };
     });
   }
@@ -210,7 +222,7 @@ export class TrafficSim {
     for (const c of this.cars) {
       const cos = Math.cos(c.heading);
       const sin = Math.sin(c.heading);
-      for (const o of BODY_OFFSETS) out.push({ x: c.x + cos * o, y: c.y + sin * o, r: HALF_W });
+      for (const o of bodyOffsets(c)) out.push({ x: c.x + cos * o, y: c.y + sin * o, r: c.halfW });
     }
     return out;
   }
@@ -265,6 +277,10 @@ export class TrafficSim {
 
   /** Wunschgeschwindigkeit der aktuellen und der nächsten Bahn (rechtzeitig vor Kurven bremsen). */
   private speedLimit(car: TrafficCar): number {
+    return Math.min(TRAFFIC_KIND_MAX_SPEED[car.kind], this.speedLimitRoute(car));
+  }
+
+  private speedLimitRoute(car: TrafficCar): number {
     const here = this.refLimit(car.route[0]!);
     const next = car.route[1];
     if (!next) return here;
@@ -310,7 +326,7 @@ export class TrafficSim {
     const group = this.nodeGroup[lane.toNode]!;
     if (!this.groupControlled[group]) return null;
     // Haltelinie vor dem Überweg (LW-3).
-    const distance = lane.length - car.s - HALF_LEN - TRAFFIC_STOP_LINE_BACK;
+    const distance = lane.length - car.s - car.half - TRAFFIC_STOP_LINE_BACK;
     const granted = car.holding === group;
     // Anmeldung erst in Haltelinien-Nähe (Bremsweg plus Reserve).
     const request = !granted && distance <= (car.speed * car.speed) / (2 * TRAFFIC_BRAKE) + 40;
@@ -372,7 +388,7 @@ export class TrafficSim {
       if (cur.kind === 'lane') {
         const lane = this.graph.lanes[cur.index]!;
         const inGroupLane = this.isInternal(lane) || this.nodeGroup[lane.toNode] === car.holding;
-        const leftGroup = !this.isInternal(lane) && this.nodeGroup[lane.fromNode] === car.holding && car.s > HALF_LEN + 2;
+        const leftGroup = !this.isInternal(lane) && this.nodeGroup[lane.fromNode] === car.holding && car.s > car.half + 2;
         if (leftGroup || (!inGroupLane && this.nodeGroup[lane.fromNode] !== car.holding)) car.holding = null;
       } else if (cur.kind === 'uturn') car.holding = null;
     }
@@ -403,7 +419,10 @@ export class TrafficSim {
     // Sackgassen-Stich: nur so viele Fahrzeuge hinein, wie darin wenden und zurück vor die Haltelinie passen.
     if (this.graph.nodes[lane.toNode]!.deadEnd) {
       const rev = this.graph.lanes[lane.reverse]!;
-      const capacity = Math.max(1, Math.floor((lane.length + rev.length) / (CAR.length + TRAFFIC_GAP)) - 1);
+      // Platz in Kleinwagenlängen; längere Fahrzeuge belegen entsprechend mehr (F-1).
+      const unit = CAR.length + TRAFFIC_GAP;
+      const capacity = Math.max(1, Math.floor((lane.length + rev.length) / unit) - 1);
+      const slots = (o: TrafficCar): number => Math.max(1, Math.round((2 * o.half + TRAFFIC_GAP) / unit));
       const inSpur = this.cars.filter((o) => {
         if (o === car) return false;
         const r0 = o.route[0]!;
@@ -414,9 +433,9 @@ export class TrafficSim {
         }
         return r0.toLane === rev.index || r0.toLane === lane.index || pending(o);
       });
-      if (inSpur.length >= capacity) return inSpur[0]!;
+      if (inSpur.reduce((a, o) => a + slots(o), 0) + slots(car) - 1 >= capacity) return inSpur[0] ?? car;
     }
-    const need = CAR.length + TRAFFIC_GAP + HALF_LEN;
+    const need = 2 * car.half + TRAFFIC_GAP + car.half;
     // Platzbilanz: Alle Fahrzeuge auf der Ausfahrt rücken bis zur nächsten Haltelinie auf; passt das einfahrende Fahrzeug
     // dann nicht mehr vollständig hinter die Gruppe, bleibt es stehen (verhindert Rückstau in die Kreuzung).
     const nextGroup = this.nodeGroup[lane.toNode]!;
@@ -427,12 +446,12 @@ export class TrafficSim {
         const r0 = o.route[0]!;
         return (r0.kind === 'lane' && r0.index === lane.index) || (r0.kind === 'connector' && this.graph.connectors[r0.index]!.toLane === lane.index) || pending(o);
       });
-      if (queued.length * (CAR.length + TRAFFIC_GAP) + CAR.length + 2 > usable) return queued[queued.length - 1] ?? null;
+      if (queued.reduce((a, o) => a + 2 * o.half + TRAFFIC_GAP, 0) + 2 * car.half + 2 > usable) return queued[queued.length - 1] ?? null;
     }
     for (const other of this.cars) {
       if (other === car) continue;
       const o = other.route[0]!;
-      if (o.kind === 'lane' && o.index === lane.index && other.s - HALF_LEN < need) return other;
+      if (o.kind === 'lane' && o.index === lane.index && other.s - other.half < need) return other;
       // Fahrzeug, das gerade in dieselbe Ausfahrt abbiegt (Verbinder mit gleichem Ziel).
       if (o.kind === 'connector' && this.graph.connectors[o.index]!.toLane === lane.index && other !== car) return other;
     }
@@ -445,22 +464,22 @@ export class TrafficSim {
    */
   scanAhead(car: TrafficCar, obstacles: readonly TrafficObstacle[]): ScanResult {
     const look = 24 + (car.speed * car.speed) / (2 * TRAFFIC_BRAKE) + TRAFFIC_GAP + 40;
-    const reach = look + HALF_LEN + 30;
-    const near = this.cars.filter((o) => o !== car && Math.abs(o.x - car.x) < reach + HALF_LEN && Math.abs(o.y - car.y) < reach + HALF_LEN);
+    const reach = look + car.half + 30;
+    const near = this.cars.filter((o) => o !== car && Math.abs(o.x - car.x) < reach + MAX_HALF && Math.abs(o.y - car.y) < reach + MAX_HALF);
     const nearObs = obstacles.filter((o) => Math.abs(o.x - car.x) < reach + o.r && Math.abs(o.y - car.y) < reach + o.r);
     const circles: { x: number; y: number; r: number; cause: 'traffic' | 'player' | 'pedestrian'; by: TrafficCar | null }[] = [];
     if (car.ghost <= 0) {
       for (const o of near) {
         const cos = Math.cos(o.heading);
         const sin = Math.sin(o.heading);
-        for (const off of BODY_OFFSETS) circles.push({ x: o.x + cos * off, y: o.y + sin * off, r: HALF_W, cause: 'traffic', by: o });
+        for (const off of bodyOffsets(o)) circles.push({ x: o.x + cos * off, y: o.y + sin * off, r: o.halfW, cause: 'traffic', by: o });
       }
     }
     for (const o of nearObs) circles.push({ x: o.x, y: o.y, r: o.r, cause: o.kind === 'pedestrian' ? 'pedestrian' : 'player', by: null });
     if (circles.length === 0) return { free: Infinity, cause: 'none', by: null };
     // Abtastung entlang der Route ab der Fahrzeugfront.
     let refIdx = 0;
-    let s = car.s + HALF_LEN;
+    let s = car.s + car.half;
     let travelled = 0;
     while (travelled <= look) {
       let g = this.geom(car.route[refIdx]!);
@@ -472,7 +491,7 @@ export class TrafficSim {
       if (s > g.length) break;
       const p = pointAt(g, s);
       for (const c of circles) {
-        const lim = c.r + HALF_W - 2;
+        const lim = c.r + car.halfW - 2;
         if ((p.x - c.x) ** 2 + (p.y - c.y) ** 2 < lim * lim) return { free: travelled, cause: c.cause, by: c.by };
       }
       s += SCAN_STEP;
@@ -511,7 +530,7 @@ export class TrafficSim {
       });
     }
     // Nur wenden, wenn der Wendebogen frei von anderen Verkehrsfahrzeugen ist.
-    const blocked = this.cars.some((o) => o !== car && pts.some((p) => Math.hypot(p.x - o.x, p.y - o.y) < CAR.length));
+    const blocked = this.cars.some((o) => o !== car && pts.some((p) => Math.hypot(p.x - o.x, p.y - o.y) < car.half + o.half));
     if (blocked) return false;
     car.holding = null; // eine noch nicht genutzte Kreuzungsfreigabe verfällt
     car.waitingSince = null;
@@ -579,3 +598,18 @@ export interface ScanResult {
 }
 
 export type { Connector, Lane };
+
+/**
+ * F-1 (vorläufig): Fahrzeugart je Verkehrsfahrzeug, deterministisch aus der Reihenfolge. Von 20 Fahrzeugen sind 2 Busse,
+ * 3 Lieferwagen und 1 Traktor, die übrigen Kleinwagen.
+ */
+export function trafficKind(index: number): TrafficKind {
+  const m = index % 20;
+  if (m === 4 || m === 14) return 'bus';
+  if (m === 2 || m === 9 || m === 17) return 'lieferwagen';
+  if (m === 11) return 'traktor';
+  return 'kleinwagen';
+}
+
+/** Höchstgeschwindigkeit je Art im Verkehr (px/s; vorläufig). Kleinwagen nur durch die Straßenklasse begrenzt. */
+export const TRAFFIC_KIND_MAX_SPEED: Readonly<Record<TrafficKind, number>> = { kleinwagen: Infinity, lieferwagen: 130, bus: 110, traktor: 70 };

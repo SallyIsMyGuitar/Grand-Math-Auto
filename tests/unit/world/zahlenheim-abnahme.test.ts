@@ -163,9 +163,9 @@ describe('Orte, Fahrzeugspawns, Tore (Abnahmenachweise)', () => {
     }
   });
 
-  it('alle 14 Fahrzeugspawns haben eine kontaktfreie Ausfahrt auf eine befahrbare Straße (Plan + Replay in der Fahrphysik)', () => {
+  it('alle 16 Fahrzeugspawns (seit F-1 mit Fahrrad und Traktor) haben eine kontaktfreie Ausfahrt auf eine befahrbare Straße (Plan + Replay in der Fahrphysik)', () => {
     const drivable = (spec.roads ?? []).filter((r) => ROAD_CLASS_DRIVABLE[r.roadClass]);
-    expect(map.data.vehicles).toHaveLength(14);
+    expect(map.data.vehicles).toHaveLength(16);
     const failures: string[] = [];
     for (const v of map.data.vehicles) {
       // Ziel: der nächste Punkt auf einer Straßenmittellinie, mindestens 60 px vom Spawn entfernt (Fahrbahn erreicht)
@@ -184,7 +184,7 @@ describe('Orte, Fahrzeugspawns, Tore (Abnahmenachweise)', () => {
       for (const R of [28, 36, 48]) {
         const plan = planEscape(map, { x: v.x, y: v.y, heading: v.heading }, goal, 24, { turnRadius: R });
         if (!plan) continue;
-        const res = followPath(map, createVehicle(v.id, v.x, v.y, v.heading), plan.poses, 40, 4000);
+        const res = followPath(map, createVehicle(v.id, v.x, v.y, v.heading, v.kind), plan.poses, 40, 4000);
         if (res.reachedEnd && res.collisionSteps === 0) { ok = true; break; }
       }
       if (!ok) failures.push(`${v.id} (${v.x},${v.y})`);

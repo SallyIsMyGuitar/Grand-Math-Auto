@@ -5,7 +5,7 @@ const S = Math.PI / 2;
 const W = Math.PI;
 
 /**
- * Parkplätze, Fahrzeuge und Wendeflächen. Es gibt nur den vorhandenen Fahrzeugtyp (kein neues Fahrverhalten); die Wende-
+ * Parkplätze, Fahrzeuge und Wendeflächen. Fahrbar sind Kleinwagen sowie seit F-1 ein Fahrrad und ein Traktor; die Wende-
  * flächen (regulär 128 × 128 px) liegen an allen Sackgassen der befahrbaren Straßen (kein Rückwärtsgang, EXT-01 offen).
  */
 export function addTraffic(k: MapKit): void {
@@ -16,7 +16,10 @@ export function addTraffic(k: MapKit): void {
   k.park('p-baeckerei-1', 2340, 1860, S, 'auto-baeckerei');
   k.park('p-baeckerei-2', 2340, 1930, S, 'auto-eisdiele');
   // Nordwesten: Schule und Bibliothek
-  for (const [i, x] of [1240, 1300, 1360, 1420].entries()) k.park(`p-schule-${i + 1}`, x, 1176, E, i === 0 ? 'auto-schule' : undefined);
+  // F-1: Fahrrad auf dem zweiten Schulparkplatz
+  for (const [i, x] of [1240, 1300, 1360, 1420].entries()) {
+    k.park(`p-schule-${i + 1}`, x, 1176, E, i === 0 ? 'auto-schule' : i === 1 ? 'fahrrad-schule' : undefined, i === 1 ? 'fahrrad' : undefined);
+  }
   for (const [i, x] of [1240, 1300, 1360, 1420].entries()) k.park(`p-schule-${i + 5}`, x, 1272, E, i === 3 ? 'auto-schule-2' : undefined);
   k.park('p-bibliothek-1', 2200, 1180, E, 'auto-bibliothek');
   k.park('p-bibliothek-2', 2200, 1240, E);
@@ -29,6 +32,9 @@ export function addTraffic(k: MapKit): void {
   for (const [i, x] of [770, 830, 890, 950].entries()) k.park(`p-vereinsheim-${i + 1}`, x, 2420, E, i === 2 ? 'auto-vereinsheim' : undefined);
   for (const [i, x] of [1290, 1350, 1410, 1470].entries()) k.park(`p-sporthalle-${i + 1}`, x, 2150, E, i === 0 ? 'auto-sporthalle' : undefined);
   k.park('p-sporthalle-5', 1530, 2150, W, 'auto-sporthalle-2');
+
+  // F-1: Traktor auf dem Hofweg vor dem Bauernhof (Feldweg)
+  k.vehicles.push({ id: 'traktor-bauernhof', type: 'car', kind: 'traktor', x: 3104, y: 2648, heading: W });
 
   // Wendeflächen an allen Sackgassen (regulär 128 × 128 px)
   k.turn('wende-nordtangente', 2320, 432);

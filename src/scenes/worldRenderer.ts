@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, PLAYER } from '../config';
-import { CAR } from '../entities/vehicle';
+import { CAR, type VehicleParams } from '../entities/vehicle';
 import type { MapData, Provider } from '../world/types';
 
 /** Zeichnet die statische Testkarte programmgesteuert (Platzhaltergrafik, einfache Flächen). */
@@ -100,10 +100,10 @@ export function createBallGraphic(scene: Phaser.Scene): Phaser.GameObjects.Graph
   return g;
 }
 
-export function createVehicleGraphic(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
+export function createVehicleGraphic(scene: Phaser.Scene, params: VehicleParams = CAR): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
-  const l = CAR.length;
-  const w = CAR.width;
+  const l = params.length;
+  const w = params.width;
   g.fillStyle(COLORS.vehicle, 1);
   g.fillRoundedRect(-l / 2, -w / 2, l, w, 5);
   g.lineStyle(2, COLORS.vehicleDark, 1);

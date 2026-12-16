@@ -1,5 +1,5 @@
 import { PLAYER } from '../../config';
-import { vehicleOverlapsAny } from '../../entities/vehicle';
+import { VEHICLE_PARAMS, vehicleOverlapsAny } from '../../entities/vehicle';
 import { circleOverlapsAny, type Colliders } from '../collision';
 import { checkRect, isNum, isRec, isStr, type Rec } from '../guards';
 import { PATTERN_KINDS } from '../renderModel';
@@ -223,6 +223,7 @@ export function validateSpecShape(raw: unknown): string[] {
   list(raw, 'vehicles', errors, (v, label) => {
     needId(v, label, errors);
     if (v['type'] !== 'car') errors.push(`${label}: "type" muss "car" sein`);
+    if (v['kind'] !== undefined && !['kleinwagen', 'traktor', 'fahrrad'].includes(v['kind'] as string)) errors.push(`${label}: "kind" muss kleinwagen/traktor/fahrrad sein`);
     if (v['parkingId'] !== undefined) {
       if (!isStr(v['parkingId'])) errors.push(`${label}: "parkingId" muss Text sein`);
     } else for (const k of ['x', 'y', 'heading']) if (!isNum(v[k])) errors.push(`${label}: "${k}" muss eine endliche Zahl sein (oder "parkingId" angeben)`);
@@ -374,7 +375,7 @@ function semanticChecks(spec: WorldSpecV2, providers: readonly Provider[], g: De
     errors.push('Spielerstart liegt außerhalb der Karte oder in einem Kollisionsobjekt (Fußgängerkanal)');
   }
   for (const v of g.vehicles) {
-    if (!insidePoint(v.x, v.y) || vehicleOverlapsAny(v.x, v.y, v.heading, vehicle)) {
+    if (!insidePoint(v.x, v.y) || vehicleOverlapsAny(v.x, v.y, v.heading, vehicle, VEHICLE_PARAMS[v.kind ?? 'kleinwagen'])) {
       errors.push(`Fahrzeug ${v.id} startet außerhalb der Karte oder in einem Kollisionsobjekt (Fahrzeugkanal)`);
     }
   }

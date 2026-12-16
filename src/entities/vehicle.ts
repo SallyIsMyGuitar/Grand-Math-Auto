@@ -27,8 +27,32 @@ export const CAR: VehicleParams = {
   steerFullSpeed: 70,
 };
 
+/**
+ * F-1 (F-E1): Fahrzeugarten. `kleinwagen` ist das bisherige Auto (`CAR`). Grundmaße = Grafik (`scripts/assets/serie/fahrzeuge2.mjs`).
+ * Fahrbar sind Kleinwagen, Traktor und Fahrrad; Lieferwagen und Bus fahren nur im Verkehr.
+ */
+export type VehicleKind = 'kleinwagen' | 'lieferwagen' | 'bus' | 'traktor' | 'fahrrad';
+
+/** Traktor: langsam, träge, wendig bei niedriger Geschwindigkeit (vorläufig). */
+export const TRAKTOR: VehicleParams = { length: 34, width: 20, maxSpeed: 110, maxReverse: 60, accel: 90, brakeDecel: 380, drag: 120, steerRate: 2.4, steerFullSpeed: 40 };
+/** Fahrrad: schneller als zu Fuß (120), langsamer als das Auto, sehr wendig (vorläufig). */
+export const FAHRRAD: VehicleParams = { length: 22, width: 12, maxSpeed: 190, maxReverse: 50, accel: 220, brakeDecel: 480, drag: 140, steerRate: 4.2, steerFullSpeed: 40 };
+/** Nur Verkehr: Maße für Kollision und Abstände; Fahrwerte kommen aus der Verkehrssimulation. */
+export const LIEFERWAGEN: VehicleParams = { ...CAR, length: 48, width: 22 };
+export const BUS: VehicleParams = { ...CAR, length: 72, width: 24 };
+
+export const VEHICLE_PARAMS: Readonly<Record<VehicleKind, VehicleParams>> = {
+  kleinwagen: CAR,
+  lieferwagen: LIEFERWAGEN,
+  bus: BUS,
+  traktor: TRAKTOR,
+  fahrrad: FAHRRAD,
+};
+
 export interface VehicleState {
   id: string;
+  /** Fahrzeugart (F-1); bestimmt Fahrwerte, Kollision und Grafik. */
+  kind: VehicleKind;
   x: number;
   y: number;
   heading: number;
@@ -46,8 +70,8 @@ export interface VehicleInput {
 
 export const IDLE_VEHICLE_INPUT: VehicleInput = { throttle: 0, steer: 0, handbrake: false };
 
-export function createVehicle(id: string, x: number, y: number, heading: number): VehicleState {
-  return { id, x, y, heading, speed: 0 };
+export function createVehicle(id: string, x: number, y: number, heading: number, kind: VehicleKind = 'kleinwagen'): VehicleState {
+  return { id, kind, x, y, heading, speed: 0 };
 }
 
 function approach(value: number, target: number, maxDelta: number): number {
