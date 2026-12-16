@@ -43,12 +43,12 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('LW-3: 34 Fußgänger auf Gehwegen und Plätzen, die meisten gehen', async ({ page }) => {
+  test('LW-3/LW-7: 54 Fußgänger auf Gehwegen und Plätzen (davon 20 Marktbesucher), die meisten gehen', async ({ page }) => {
     const errors = await openGame(page, '?verkehr=an', null);
     type Ped = { id: string; x: number; y: number; mode: string; moving: boolean };
     const leute = (): Promise<Ped[] | null> => page.evaluate(() => (window as unknown as { __gma: { fussgaenger(): Ped[] | null } }).__gma.fussgaenger());
     const a = (await leute())!;
-    expect(a).toHaveLength(34);
+    expect(a).toHaveLength(54);
     expect(a.filter((p) => p.mode === 'sidewalk')).toHaveLength(24);
     await simWait(page, 4);
     const b = (await leute())!;
@@ -86,6 +86,23 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     await expect(page.getByTestId('dialog-greeting')).not.toBeEmpty();
     await expect(page.getByTestId('dialog-accept')).toBeHidden();
     await expect(page.locator('.dialog-offer')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('LW-7: sechs Marktverkäufer, ansprechbar, mit Auftrag (L-F1)', async ({ page, keys }) => {
+    const errors = await openGame(page, '', null);
+    type Markt = { verkaeufer: { id: string; x: number; y: number }[] };
+    const markt = (await page.evaluate(() => (window as unknown as { __gma: { markt(): Markt } }).__gma.markt())).verkaeufer;
+    expect(markt.map((v) => v.id)).toEqual(['markt-obst', 'markt-kaese', 'markt-blumen', 'markt-honig', 'markt-gewuerze', 'markt-stoffe']);
+    const honig = markt.find((v) => v.id === 'markt-honig')!;
+    await teleport(page, honig.x, honig.y - 20);
+    await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+    await keys.tap('KeyL');
+    await expect(page.getByTestId('dialog')).toBeVisible();
+    expect((await snap(page)).dialogProviderId).toBe('markt-honig');
+    await expect(page.getByTestId('dialog-title')).toHaveText('Imker Herr Wabe');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Gläser, Gramm und Liter – Stufe 1');
+    await expect(page.getByTestId('dialog-accept')).toBeVisible();
     expect(errors).toEqual([]);
   });
 

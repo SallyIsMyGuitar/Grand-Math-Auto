@@ -176,6 +176,13 @@ export class GameScene extends Phaser.Scene {
     const fussball = this.pixel && ensureFussballTextures(this);
     this.footballGfx = (this.core.football?.players ?? []).map((q) => (fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
+    // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
+    const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
+    for (const { provider: v, look } of this.core.marketVendors) {
+      const blick = marktMitte && v.y < marktMitte.y + marktMitte.h / 2 ? Math.PI / 2 : -Math.PI / 2;
+      const g = passanten ? createPixelPassant(this, look).setFrame(passantBild(blick, false, 0, 0)) : createPedestrianGraphic(this);
+      g.setPosition(Math.round(v.x), Math.round(v.y));
+    }
     this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     this.brunnen = this.pixel ? createBrunnen(this) : null;
     this.laufzustand = new Laufzustand();

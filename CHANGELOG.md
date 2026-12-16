@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – LW-7 Wochenmarkt (L-E11, L-E12, L-E14, 16.12.2026, 0.9.0-prototype unverändert)
+- Sechs fiktive Marktverkäuferinnen und -verkäufer an den Marktständen (`src/markt/verkaeufer.ts`), ansprechbar (Anbieterart `npc`), feste Hindernisse, nicht auf der Minimap.
+- Sechs Marktaufträge der Stufe 1 aus vorhandenen Generatoren (`src/missions/marktRecipes.ts`), ohne Stern; nach Abnahme der Prüfvorlage freigeschaltet (L-F1).
+- 20 zusätzliche Marktbesucher auf dem Marktplatz (`MARKET_VISITORS`), die die Verkäufer meiden. Testschnittstelle `__gma.markt()`.
+- Tests: neue `tests/unit/markt.test.ts` (5), `missions.test.ts` angepasst, ein E2E-Test; Fußgängerzahl im E2E-Test 34 → 54.
+
 ## Unveröffentlicht – GB-1 bis GB-3 Betretbare Gebäude mit Aufgaben-NPCs (G-E0 bis G-E4, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/interiors/`: 17 beschriftete Gebäude Zahlenheims sind über eine Tür betretbar (Aktionstaste „Betreten“), Innenräume als begehbare Raumkarten außerhalb der Kartenfläche (fünf Vorlagen), „Verlassen“ an der Innentür. Alte Werkstatt, Labor und Eiskeller bleiben geschlossen (G-E3).
 - Je Innenraum ein Aufgaben-NPC (Anbieterart `npc`, fiktive Personen) mit Charakterdialog; Darstellung als Passantengrafik.
@@ -18,6 +24,13 @@
 - Neu `src/traffic/football.ts`: Fußballspiel mit zwei Mannschaften zu je fünf, Ball, Toren und Anstoß; `GameCore`-Option `football` (Standard wie `traffic`), Spielfigur kann den Ball anstoßen.
 - Fußgänger meiden Sportfelder. Darstellung der Fußballer in Mannschaftsfarben (Palette v2) und des Balls (programmgesteuert). Testschnittstelle `__gma.fussball()`.
 - Tests: neue `tests/unit/football.test.ts` (7), ein E2E-Test in `zahlenheim-verkehr.spec.ts`.
+
+## Unveröffentlicht – GB-1 bis GB-3 Betretbare Gebäude mit Aufgaben-NPCs (G-E0 bis G-E4, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/interiors/`: 17 beschriftete Gebäude Zahlenheims sind über eine Tür betretbar (Aktionstaste „Betreten“), Innenräume als begehbare Raumkarten außerhalb der Kartenfläche (fünf Vorlagen), „Verlassen“ an der Innentür. Alte Werkstatt, Labor und Eiskeller bleiben geschlossen (G-E3).
+- Je Innenraum ein Aufgaben-NPC (Anbieterart `npc`, fiktive Personen) mit Charakterdialog; Darstellung als Passantengrafik.
+- Neu `src/missions/npcRecipes.ts`: ein Auftrag je NPC aus vorhandenen Generatorfamilien (G-E1), ohne Stern (G-E4, `awardsStar: false`); nach Abnahme der Texte freigeschaltet (G-F1).
+- `GameCore`: Interaktionsziele Tür und Ausgang, Kollision im Innenraum, Minimap zeigt im Innenraum den Türpunkt. `src/scenes/interiorView.ts`: Türblätter und Räume in Palette v2. Testschnittstelle `__gma.gebaeude()`, `snapshot().interiorId`.
+- Tests: `tests/unit/interiors.test.ts` (14), `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`; angepasster Katalogtest in `missions.test.ts`.
 
 ## Unveröffentlicht – O-5 Porträts aller Lehrkräfte (O-E2, 16.12.2026, 0.9.0-prototype unverändert)
 - Sieben neue Porträts (128 × 128, Palette v2) vom Game Director; im Dialog haben jetzt alle acht Lehrkräfte ein Porträt.

@@ -17,6 +17,16 @@ import type { WalkEdge, WalkGraph } from './walkGraph';
 /** Vorläufige Werte (L-E9, Spezifikation LEBENDIGE_WELT, Abschnitt 5). */
 export const PEDESTRIAN_COUNT = { sidewalk: 24, plaza: 10 } as const;
 export const PEDESTRIAN_RADIUS = 6;
+
+/** LW-7: zusätzliche Marktbesucher auf dem Marktplatz (vorläufig, zur Abnahme). */
+export const MARKET_VISITORS = 20;
+
+/** LW-7: Markt auf einem Platz: zusätzliche Besucher und feste Hindernisse (Verkäuferinnen und Verkäufer). */
+export interface MarketSetup {
+  readonly plazaId: string;
+  readonly visitors: number;
+  readonly blockers: readonly Rect[];
+}
 /** Gehgeschwindigkeit in px/s (Spielfigur 120). */
 const SPEED_MIN = 32;
 const SPEED_MAX = 48;
@@ -73,6 +83,8 @@ export class PedestrianSim {
   private readonly rng: RandomSource;
   private readonly plazaRects: Rect[];
   private readonly edgeWeight: number[];
+  /** Feste Hindernisse nur für Platzfußgänger (LW-7: Verkäuferinnen und Verkäufer). */
+  private readonly blockers: readonly Rect[];
 
   constructor(
     readonly walk: WalkGraph,
@@ -81,16 +93,22 @@ export class PedestrianSim {
     private readonly colliders: Colliders,
     seed = 'zahlenheim-fussgaenger',
     count: { sidewalk: number; plaza: number } = PEDESTRIAN_COUNT,
+    market: MarketSetup | null = null,
   ) {
     this.rng = createRandom(seed);
     // Sportfelder bleiben frei: dort wird Fußball gespielt (LW-5, Game Director 16.12.2026).
-    this.plazaRects = plazas.filter((p) => p.carFree && p.surface !== 'sport').map((p) => ({ ...p.rect }));
+    const open = plazas.filter((p) => p.carFree && p.surface !== 'sport');
+    this.plazaRects = open.map((p) => ({ ...p.rect }));
+    this.blockers = market?.blockers ?? [];
     this.edgeWeight = walk.edges.map((e) => {
       const mid = pointAt(e, e.length / 2);
       return this.areaWeight(mid) * (e.crossing ? CROSSING_WEIGHT : 1);
     });
     this.spawnSidewalk(count.sidewalk);
     this.spawnPlaza(count.plaza);
+    // Marktbesucher zuletzt: die übrigen Fußgänger entstehen unverändert.
+    const marketIdx = market ? open.findIndex((p) => p.id === market.plazaId) : -1;
+    if (market && marketIdx >= 0) this.spawnPlaza(market.visitors, marketIdx);
   }
 
   private areaWeight(p: Vec2): number {
@@ -125,10 +143,11 @@ export class PedestrianSim {
     }
   }
 
-  private spawnPlaza(n: number): void {
+  /** Platzfußgänger; mit `only` alle auf diesem Platz (Marktbesucher), sonst nach Fläche und Gebietsgewicht verteilt. */
+  private spawnPlaza(n: number, only?: number): void {
     if (this.plazaRects.length === 0) return;
     for (let k = 0; k < n; k++) {
-      const idx = this.plazaRects.indexOf(pick(this.rng, this.plazaRects, (r) => r.w * r.h * this.areaWeight({ x: r.x + r.w / 2, y: r.y + r.h / 2 }))!);
+      const idx = only ?? this.plazaRects.indexOf(pick(this.rng, this.plazaRects, (r) => r.w * r.h * this.areaWeight({ x: r.x + r.w / 2, y: r.y + r.h / 2 }))!);
       const spot = this.freeSpot(idx, null);
       if (!spot) continue;
       const p = this.make('plaza', spot.x, spot.y);
@@ -146,6 +165,10 @@ export class PedestrianSim {
       const q = { x: r.x + inset + this.rand() * (r.w - 2 * inset), y: r.y + inset + this.rand() * (r.h - 2 * inset) };
       if (circleOverlapsAny(q.x, q.y, PEDESTRIAN_RADIUS, this.colliders)) continue;
       if (from && !segmentClear(from, q, PEDESTRIAN_RADIUS, this.colliders)) continue;
+      if (this.blockers.length > 0) {
+        if (circleOverlapsAny(q.x, q.y, PEDESTRIAN_RADIUS, this.blockers)) continue;
+        if (from && !segmentClear(from, q, PEDESTRIAN_RADIUS, this.blockers)) continue;
+      }
       return q;
     }
     return null;

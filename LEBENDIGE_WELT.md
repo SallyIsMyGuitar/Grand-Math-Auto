@@ -114,7 +114,14 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - **Technik:** neue Anbieterart `passant`; die Einträge entstehen bei jeder Abfrage aus den Simulationen und stehen nie in den Kartendaten, in der Minimap oder in Missionsrezepten.
 - **Akzeptanzkriterien:** AK-LW6-1 jede Person ansprechbar, Dialog mit ihrem festen Satz, kein Angebot; AK-LW6-2 Person bleibt stehen und schaut zur Spielfigur, geht danach weiter; AK-LW6-3 im Fahrzeug niemand ansprechbar; AK-LW6-4 genau die 40 freigegebenen Sätze; AK-LW6-5 (manuell, offen) Eindruck auf dem iPad.
 
-## 8. Offene Entscheidungen (einzeln beim Game Director)
+## 8. LW-7 Wochenmarkt (umgesetzt, freigeschaltet)
+- **Auftrag (L-E11):** „Am Marktplatz/Stadtplatz soll ein kleiner Markt sein, d.h. dort sind viel mehr NPCs. Die Verkäufer des Markts haben auch aufgaben!“ Verkäufer als Auftraggeber sind eine bewusste Abweichung von N20 (L-E11).
+- **Verkäuferinnen und Verkäufer** (`src/markt/verkaeufer.ts`): sechs fiktive Personen an den sechs vorhandenen Marktständen: Obsthändlerin Frau Birne, Käsehändler Herr Laib, Blumenhändlerin Frau Tulpe, Imker Herr Wabe, Gewürzhändlerin Frau Prise, Stoffhändler Herr Elle. Platz bevorzugt mittig vor dem Stand zur Platzmitte, sonst seitlich; mindestens 48 px Abstand zu Lehrkräften und untereinander (Käsestand: seitlich, wegen Herrn Winkel). Anbieterart `npc` (Schnittstelle aus „Gebäude betretbar“), Darstellung als stehende Passantenfigur mit Blick zur Platzmitte; feste Hindernisse für Spielfigur und Besucher. Nicht auf der Minimap.
+- **Aufträge** (`src/missions/marktRecipes.ts`): je Verkäufer ein Rezept der Stufe 1 aus vorhandenen Generatorfamilien auf Niveau 1, Größen 3/5/10, ohne Stern. Obst: Rechnen mit Größen, Dreisatz (M05-GRO-03, M06-PROP-02); Käse: Kürzen/Erweitern, Addieren/Subtrahieren von Brüchen (M06-FRAC-01/02); Blumen: Multiplizieren/Dividieren, Punkt vor Strich (M05-INT-02/03); Honig: Einheiten umrechnen, Dreisatz (M05-GRO-02/05); Gewürze: direkte Proportionalität, Prozent (M06-PROP-01/03); Stoffe: Umfang und Flächeninhalt (M05-GEO-01/02). **Freigeschaltet (L-F1, 16.12.2026):** Der Dialog zeigt Begrüßung und Auftrag mit Größenwahl. Prüfvorlage: `pruefvorlage-markt-alle.pdf` im Projektordner `lw/pruefvorlage-markt/`.
+- **Marktbesucher:** 20 zusätzliche Platzfußgänger nur auf dem Marktplatz (vorläufig, `MARKET_VISITORS`), zusammen 54 Fußgänger. Sie meiden die Verkäufer.
+- **Akzeptanzkriterien:** AK-LW7-1 sechs Verkäufer, frei, mit Abstand zu Lehrkräften und Spielerstart; AK-LW7-2 ansprechbar mit Begrüßung und Auftrag; AK-LW7-3 Spielfigur und Besucher laufen nicht durch Verkäufer; AK-LW7-4 20 Besucher bleiben auf dem Markt; AK-LW7-5 fachliche Freigabe der sechs Aufträge, Texte und Namen (erfüllt, L-F1); AK-LW7-6 (manuell, offen) Eindruck auf dem iPad.
+
+## 9. Offene Entscheidungen (einzeln beim Game Director)
 | ID | Frage | Empfehlung |
 |---|---|---|
 | L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |

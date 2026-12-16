@@ -5,7 +5,8 @@ import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState }
 import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
-import { PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
+import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
+import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
@@ -114,6 +115,8 @@ export interface GameCoreOptions {
   pedestrians?: boolean;
   /** Zahl der Fußgänger (Tests); sonst `PEDESTRIAN_COUNT`. */
   pedestrianCount?: { sidewalk: number; plaza: number };
+  /** Zahl der zusätzlichen Marktbesucher (LW-7, Tests); sonst `MARKET_VISITORS`. */
+  marketVisitors?: number;
   /**
    * Betretbare Gebäude (GB-1, G-E0): Innenräume aus dem Gebäudekatalog, sofern die Karte die Gebäude enthält. Standard an;
    * Karten ohne passende Gebäude (Diedorf-Fixture) erhalten ohnehin keine.
@@ -162,6 +165,8 @@ export class GameCore {
   readonly traffic: TrafficSim | null;
   /** Fußgänger (LW-3); null ohne Fußgänger. */
   readonly pedestrians: PedestrianSim | null;
+  /** Marktverkäuferinnen und -verkäufer (LW-7), Anbieterart `npc`; leer ohne Marktplatz. Nicht in `providers` (Minimap). */
+  readonly marketVendors: readonly MarktVerkaeufer[];
   /** Betretbare Innenräume (GB-1), leer ohne passende Gebäude. */
   readonly interiors: readonly Interior[];
   /** Aktueller Innenraum oder null im Freien. */
@@ -176,12 +181,16 @@ export class GameCore {
     this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading));
     this.providers = map.data.providers;
     const spec = map.spec;
+    this.marketVendors = marktVerkaeufer(spec, map.data.providers, map.playerColliders);
+    const r = VERKAEUFER_RADIUS;
+    const vendorRects = this.marketVendors.map(({ provider: p }) => ({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }));
     const lanes = spec && (options.traffic || options.pedestrians) ? buildLaneGraph(spec) : null;
     this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount) : null;
     const withPeople = options.pedestrians ?? options.traffic ?? false;
     this.pedestrians = withPeople && spec && lanes
       ? new PedestrianSim(buildWalkGraph(lanes, spec, map.playerColliders), spec.plazas ?? [], spec.areas ?? [], map.playerColliders,
-        options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? PEDESTRIAN_COUNT)
+        options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? PEDESTRIAN_COUNT,
+        { plazaId: 'markt', visitors: options.marketVisitors ?? MARKET_VISITORS, blockers: vendorRects })
       : null;
     const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
@@ -314,7 +323,8 @@ export class GameCore {
 
   /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge, Fußgänger und Fußballer. */
   private dynamicBodies(): { x: number; y: number; r: number }[] {
-    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? [])];
+    const vendors = this.marketVendors.map(({ provider: p }) => ({ x: p.x, y: p.y, r: VERKAEUFER_RADIUS }));
+    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...vendors];
   }
 
   /**
@@ -534,7 +544,8 @@ export class GameCore {
     if (this.mode !== 'onFoot') return null;
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
-    for (const provider of inside ? inside.people.map((p) => p.provider) : [...this.providers, ...this.movingProviders()]) {
+    const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...this.movingProviders()];
+    for (const provider of inside ? inside.people.map((p) => p.provider) : outside) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
       }

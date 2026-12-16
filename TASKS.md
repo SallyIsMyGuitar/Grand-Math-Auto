@@ -740,7 +740,7 @@ Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Au
 | LW-4 | Kleinanimationen (Z56) | geplant |
 | LW-5 | Fußballspiel, Trainingsfeld entfernt (L-E11) | **umgesetzt**, Draft-PR; Review, Abnahme und iPad-Test offen |
 | LW-6 | Alle NPCs ansprechbar (L-E11, L-E13) | **umgesetzt**, Draft-PR; Fußgänger und Fußballer ansprechbar; Review, iPad-Test offen |
-| LW-7 | Markt mit Verkäufern und Besuchern (L-E11) | geplant (Verkäufer im NPC-Katalog „Gebäude betretbar“) |
+| LW-7 | Wochenmarkt: Verkäufer mit Aufträgen, Marktbesucher (L-E11, L-E12, L-E14) | **umgesetzt**, Aufträge freigeschaltet (L-F1); Review, iPad-Test offen |
 
 ## Optik Zahlenheim (16.12.2026, O-1 bis O-5)
 Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
