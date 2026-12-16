@@ -1,6 +1,6 @@
 # Generatorfamilien Herr Winkel und Frau Zufall (ZW-0 bis ZW-3)
 
-Teildokument zu `MISSIONEN_ZAHLENHEIM.md`. Stand 16.12.2026. **Status:** implementiert auf dem Branch `claude/project-thread-w76yw8` (Draft-PR), nicht gemergt, **nicht fachlich freigegeben**; beide Rezepte `offered: false`.
+Teildokument zu `MISSIONEN_ZAHLENHEIM.md`. Stand 16.12.2026. **Status:** implementiert (PR #79). Prüfvorlagen und Dialogtexte vom Game Director abgenommen, beide Rezepte angeboten (ZW-F1, 16.12.2026). Katalogstatus in `CURRICULUM.md` unverändert (keine ausdrückliche Freigabe einzelner Katalogeinträge, wie bei M-F5).
 
 ## 1. Auftrag und Entscheidungen
 - Auftrag des Game Directors vom 16.12.2026: die Generatorfamilien für Herrn Winkel und Frau Zufall umsetzen, nach dem Muster der übrigen Lehrkräfte (Generatoren, Rezept Stufe 1, Prüfvorlage, Dialogtext). `DECISIONS.md` ZW-A1.
@@ -46,7 +46,7 @@ Fachliche Leitlinien: Koordinaten −5 … 5 bzw. −6 … 6, Schreibweise P(x |
 | `frau-zufall-s1` | M05-DAT-01 bis M05-DAT-04, M05-KOM-01 | „Daten und Möglichkeiten“ – „Frau Zufall hat gewürfelt, gezählt und notiert: Lies Diagramme ab, vervollständige Vierfeldertafeln und bestimme die Anzahl von Möglichkeiten.“ |
 | `herr-winkel-s1` | M05-FIG-01 bis M05-FIG-04, M05-WIN-01, M05-WIN-02, M05-KOS-01, M06-SYM-01, M06-SYM-02, M06-KON-01 | „Figuren, Winkel und Symmetrie“ – „Herr Winkel kann nichts Schiefes ertragen: Erkenne Linien, Lagen, Figuren und Winkel, lies Koordinaten ab, spiegle Punkte und prüfe Konstruktionen.“ |
 
-Beide `offered: false`, bis der Game Director Prüfvorlage und Dialogtext freigibt (M-E5, M-E7). Prüfvorlagen mit je 30 Aufgaben: `node scripts/pruefvorlage.mjs <neuer-ordner> <rezept-id> --pdf`.
+Beide waren `offered: false` bis zur Abnahme; seit ZW-F1 `offered: true`. Prüfvorlagen mit je 30 Aufgaben: `node scripts/pruefvorlage.mjs <neuer-ordner> <rezept-id> --pdf`.
 
 ## 5. Pakete
 | Paket | Inhalt | Akzeptanzkriterien |
@@ -56,9 +56,8 @@ Beide `offered: false`, bis der Game Director Prüfvorlage und Dialogtext freigi
 | ZW-2 | Herr Winkel Jgst. 5: 7 Familien | wie ZW-1 |
 | ZW-3 | Herr Winkel Jgst. 6: 3 Familien, Rezept | wie ZW-1; Rezepttests (Größen 3/5/10, 200 Seeds ohne Dublette, Prüfvorlage 30 Aufgaben aus allen Familien) |
 
-Review: laut Prozess unabhängig durch Codex; ohne Anweisung des Game Directors nicht durch Claude ersetzt.
+Review: laut Prozess unabhängig durch Codex; mit ZW-F1 hat der Game Director den Merge ohne dieses Review freigegeben (wie L-E10, O-F2, G-F2).
 
 ## 6. Offen
-- Fachliche Abnahme beider Prüfvorlagen und Dialogtexte durch den Game Director, danach `offered: true` (eigene kleine Änderung).
 - Stufen 2 und 3 (MS-6 im Thread „Stufen 2 und 3“), Spezialmissionen (Spielsystem-Thread, SP-7 B).
 - Physischer iPad-Test der neuen Abbildungen.

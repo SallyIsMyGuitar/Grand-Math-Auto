@@ -109,8 +109,8 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
-  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, MISSIONEN_ZAHLENHEIM.md Abschnitt 6): neue Generatorfamilien, Titel und
-  // Beschreibung sind Entwürfe. Nicht angeboten, bis der Game Director Prüfvorlage und Dialogtext freigibt (M-E5, M-E7).
+  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, GENERATOREN_WINKEL_ZUFALL.md): Prüfvorlage und Dialogtext vom Game Director
+  // abgenommen, freigeschaltet (ZW-F1).
   {
     id: 'frau-zufall-s1',
     type: 'math_challenge',
@@ -122,7 +122,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     stage: 1,
     pool: recipeEntries(['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01'], 1),
     distinctGenerators: false,
-    offered: false,
+    offered: true,
   },
   {
     id: 'herr-winkel-s1',
@@ -138,7 +138,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
       1,
     ),
     distinctGenerators: false,
-    offered: false,
+    offered: true,
   },
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).

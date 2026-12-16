@@ -67,9 +67,8 @@ describe('Missionsdefinitionen', () => {
     expect(new Set(missionRecipes.map((m) => m.id)).size).toBe(missionRecipes.length);
     // G-F1/G-F2: alle Aufträge der Aufgaben-NPCs freigeschaltet. Kein Stern (G-E4).
     // LW-7: auch die Marktaufträge sind freigeschaltet (L-F1).
-    // ZW-1 bis ZW-3: Frau Zufall und Herr Winkel bleiben bis zur Abnahme ohne Angebot (M-E5, M-E7).
-    const zw = ['frau-zufall-s1', 'herr-winkel-s1'];
-    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.map((m) => m.id).filter((id) => !zw.includes(id)));
+    // ZW-F1: auch Frau Zufall und Herr Winkel sind freigeschaltet.
+    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.map((m) => m.id));
     expect(missionRecipes.filter((m) => m.providerId.startsWith('markt-'))).toHaveLength(6);
     expect(missionRecipes.filter((m) => m.providerId.startsWith('npc-')).every((m) => m.awardsStar === false)).toBe(true);
     expect(fixtureMissionRecipes.map((m) => m.id)).toEqual(['mission-lehrkraft-01-brueche', 'mission-terminal-01-gemischt']);

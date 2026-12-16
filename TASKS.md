@@ -733,11 +733,11 @@ Auftrag: `DECISIONS.md` ZW-A1, Z-E1; Spezifikation: `GENERATOREN_WINKEL_ZUFALL.m
 
 | ID | Aufgabe | Status |
 |---|---|---|
-| ZW-0 | Abbildungsarten Diagramm, Kreisdiagramm, Baumdiagramm, Geometrieskizze | implementiert, Draft-PR |
-| ZW-1 | Frau Zufall: M05-DAT-01 bis 04, M05-KOM-01, `frau-zufall-s1` | implementiert, Draft-PR; Prüfvorlage zur Abnahme |
-| ZW-2 | Herr Winkel Jgst. 5: M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01 | implementiert, Draft-PR |
-| ZW-3 | Herr Winkel Jgst. 6: M06-SYM-01/02, M06-KON-01, `herr-winkel-s1` | implementiert, Draft-PR; Prüfvorlage zur Abnahme |
-| ZW-F | `offered: true` nach Abnahme von Prüfvorlage und Dialogtext | offen (Game Director) |
+| ZW-0 | Abbildungsarten Diagramm, Kreisdiagramm, Baumdiagramm, Geometrieskizze | **erledigt** (#79) |
+| ZW-1 | Frau Zufall: M05-DAT-01 bis 04, M05-KOM-01, `frau-zufall-s1` | **erledigt** (#79) |
+| ZW-2 | Herr Winkel Jgst. 5: M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01 | **erledigt** (#79) |
+| ZW-3 | Herr Winkel Jgst. 6: M06-SYM-01/02, M06-KON-01, `herr-winkel-s1` | **erledigt** (#79) |
+| ZW-F | `offered: true` nach Abnahme von Prüfvorlage und Dialogtext | **erledigt** (ZW-F1, #79) |
 
 ## Lebendige Spielwelt Zahlenheim (16.12.2026, LW-0 bis LW-4)
 Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.

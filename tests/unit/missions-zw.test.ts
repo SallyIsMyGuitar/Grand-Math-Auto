@@ -1,5 +1,5 @@
 // ZW-1 bis ZW-3: Aufträge von Frau Zufall und Herrn Winkel, Stufe 1 (MISSIONEN_ZAHLENHEIM.md Abschnitt 6).
-// Nicht angeboten, bis der Game Director Prüfvorlage und Dialogtext abnimmt (M-E5, M-E7).
+// Nach Abnahme von Prüfvorlage und Dialogtext durch den Game Director angeboten (ZW-F1).
 import { describe, expect, it } from 'vitest';
 import { generateMissionTasks, getMissionRecipe, missionDefinition, MissionController, MISSION_SIZES } from '../../src/missions';
 import { renderReviewSheet, selectReviewTasks } from '../../src/testing/reviewSheet';
@@ -15,12 +15,13 @@ const RECIPES: Record<string, { provider: string; familien: string[] }> = {
 describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
   const recipe = getMissionRecipe(id);
 
-  it('Stufe 1, Pool auf Generatorniveau 1, nicht angeboten', () => {
+  it('Stufe 1, Pool auf Generatorniveau 1, angeboten (ZW-F1)', () => {
     expect(recipe.providerId).toBe(spec.provider);
     expect(recipe.stage).toBe(1);
-    expect(recipe.offered).toBe(false);
+    expect(recipe.offered).toBe(true);
     expect(recipe.pool).toEqual(spec.familien.map((generatorId) => ({ generatorId, generatorLevel: 1 })));
-    expect(new MissionController().getOffers(spec.provider)).toEqual([]);
+    expect(new MissionController().getOffers(spec.provider).map((r) => r.id)).toEqual([id]);
+    expect(new MissionController().accept(spec.provider)).toMatchObject({ ok: true });
   });
 
   it.each(MISSION_SIZES)('Größe %i: 200 Missionsseeds ohne Fehler und ohne Dublette', (size) => {
