@@ -24,6 +24,10 @@
 - `GameCore`: Interaktionsziele Tür und Ausgang, Kollision im Innenraum, Minimap zeigt im Innenraum den Türpunkt. `src/scenes/interiorView.ts`: Türblätter und Räume in Palette v2. Testschnittstelle `__gma.gebaeude()`, `snapshot().interiorId`.
 - Tests: `tests/unit/interiors.test.ts` (14), `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`; angepasster Katalogtest in `missions.test.ts`.
 
+## Unveröffentlicht – O-5 Porträts aller Lehrkräfte (O-E2, 16.12.2026, 0.9.0-prototype unverändert)
+- Sieben neue Porträts (128 × 128, Palette v2) vom Game Director; im Dialog haben jetzt alle acht Lehrkräfte ein Porträt.
+- Auslieferung über `AUSLIEFERUNG_KOPIEN` (Sollbestand 255 Dateien), Assetregister ergänzt, Tests angepasst.
+
 ## Unveröffentlicht – O-5 Porträt-Prompts (16.12.2026, 0.9.0-prototype unverändert)
 - `docs/zahlenheim/optik/o5-portraet-prompts.md`: Bildgenerierungsprompts für Herr Ziffer, Herr Komma, Frau Maß, Frau Kubik, Herr Unbekannt und Frau Zufall nach dem Muster R-08/B-02, abgestimmt auf die Weltfiguren aus O-3. Keine Bilder erzeugt; Ausführung nach Entscheidung O-E2.
 
