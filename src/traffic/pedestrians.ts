@@ -57,6 +57,8 @@ export interface Pedestrian {
   target: Vec2 | null;
   pause: number;
   blocked: number;
+  /** LW-6: Restzeit, die die Person nach dem Ansprechen stehen bleibt und zur Spielfigur schaut. */
+  talk: number;
 }
 
 /** Bewegtes Hindernis für Fußgänger (Fahrzeugkreise). */
@@ -106,7 +108,7 @@ export class PedestrianSim {
     const i = this.people.length;
     return {
       id: `fussgaenger-${String(i + 1).padStart(2, '0')}`, look: this.rng.int(0, 1023), speed: SPEED_MIN + this.rand() * (SPEED_MAX - SPEED_MIN),
-      x, y, facing: 0, moving: false, walked: 0, mode, edge: -1, from: -1, s: 0, plaza: -1, target: null, pause: 0, blocked: 0,
+      x, y, facing: 0, moving: false, walked: 0, mode, edge: -1, from: -1, s: 0, plaza: -1, target: null, pause: 0, blocked: 0, talk: 0,
     };
   }
 
@@ -187,6 +189,11 @@ export class PedestrianSim {
 
   step(dt: number, player: MovingCircle | null, vehicles: readonly MovingCircle[]): void {
     for (const p of this.people) {
+      if (p.talk > 0) {
+        p.talk = Math.max(0, p.talk - dt);
+        p.moving = false;
+        continue;
+      }
       const x0 = p.x;
       const y0 = p.y;
       if (p.mode === 'sidewalk') this.stepSidewalk(p, dt, player, vehicles);
@@ -195,6 +202,15 @@ export class PedestrianSim {
       p.moving = d > 1e-6;
       p.walked += d;
     }
+  }
+
+  /** LW-6: Die Person bleibt stehen und wendet sich dem Punkt zu (Ansprechen durch die Spielfigur). */
+  talkTo(id: string, x: number, y: number, seconds: number): void {
+    const p = this.people.find((q) => q.id === id);
+    if (!p) return;
+    p.talk = seconds;
+    p.moving = false;
+    p.facing = Math.atan2(y - p.y, x - p.x);
   }
 
   private blockedBy(ahead: Vec2, player: MovingCircle | null): boolean {

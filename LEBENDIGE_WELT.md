@@ -106,7 +106,15 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - **Messwerte:** in 10 min je Seed 2–15 Tore, Ball nie länger als die Torpause still, keine Überlappung.
 - **Akzeptanzkriterien:** AK-LW5-1 Trainingsfeld entfernt, Karte und Kollision sonst unverändert; AK-LW5-2 keine Fußgänger auf dem Fußballplatz; AK-LW5-3 zehn Minuten Spiel ohne Stillstand, ohne Überlappung, im Feld, mit Toren, deterministisch; AK-LW5-4 Tore nur zwischen den Pfosten; AK-LW5-5 Spielfigur stößt den Ball an, wird nicht überlaufen; AK-LW5-6 (manuell, offen) Eindruck auf dem iPad.
 
-## 7. Offene Entscheidungen (einzeln beim Game Director)
+## 7. LW-6 Ansprechbare Fußgänger und Fußballer (umgesetzt)
+- **Auftrag (L-E11):** „Außerdem will ich, dass alle NPC ansprechbar sind.“ Lehrkräfte waren es schon; neu sind alle 34 Fußgänger und die zehn Fußballer. Aufgaben-NPCs in Gebäuden und Marktverkäufer folgen in eigenen Paketen.
+- **Texte (L-E13):** 40 von Stefan freigegebene Sätze in `src/characters/passantenSaetze.ts`: A Alltag (12), B Mathe mit Augenzwinkern (6), C Ortshinweise (14), D Lehrkräfte (3), E Fußballer (5). Jede Person sagt immer denselben Satz; die Wahl hängt nur von ihrer ID ab. Von zwölf Personen geben vier einen Ortshinweis, eine einen Lehrkrafthinweis, sieben einen Satz aus A oder B. Fußballer sagen nur Sätze aus E.
+- **Bedienung:** wie bei den Lehrkräften: zu Fuß in Reichweite (48 px, freier Blick) zeigt die untere Aktionstaste „Sprechen“; L oder Tippen öffnet den Charakterdialog ohne Porträt und ohne Auftrag. Titel „Jemand aus Zahlenheim“ bzw. „Team Blau“, „Team Hell“, „Torwart, Team …“ (neutral, keine Namen). Bei gleichem Abstand gehen Fahrzeug, Lehrkraft und Terminal vor.
+- **Verhalten:** Die angesprochene Person bleibt nach dem Gespräch 2,5 s stehen und schaut zur Spielfigur, dann geht sie weiter. Ein angesprochener Fußballer jagt in dieser Zeit nicht den Ball; das Spiel läuft weiter.
+- **Technik:** neue Anbieterart `passant`; die Einträge entstehen bei jeder Abfrage aus den Simulationen und stehen nie in den Kartendaten, in der Minimap oder in Missionsrezepten.
+- **Akzeptanzkriterien:** AK-LW6-1 jede Person ansprechbar, Dialog mit ihrem festen Satz, kein Angebot; AK-LW6-2 Person bleibt stehen und schaut zur Spielfigur, geht danach weiter; AK-LW6-3 im Fahrzeug niemand ansprechbar; AK-LW6-4 genau die 40 freigegebenen Sätze; AK-LW6-5 (manuell, offen) Eindruck auf dem iPad.
+
+## 8. Offene Entscheidungen (einzeln beim Game Director)
 | ID | Frage | Empfehlung |
 |---|---|---|
 | L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |
@@ -114,7 +122,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | L-E3 | Dürfen Verkehrsfahrzeuge bestiegen werden? | Nein (gewaltfrei, kein Fahrzeugdiebstahl) |
 | L-E4 | Gesteuertes Fahrzeug gegenüber Fußgängern (K-H) | wie H-1: anhalten vor dem Fußgänger, Fußgänger weicht nicht aus (so vorläufig umgesetzt) |
 | L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | Verkehr: gedämpfte Farbvarianten der Kleinwagen; Fußgänger: Spielfigur mit Rampentausch zur Laufzeit (so vorläufig umgesetzt) |
-| L-E6 | Fußgängerdialoge | später, Textentwürfe zur Freigabe |
+| L-E6 | Fußgängerdialoge | **entschieden:** 40 Sätze freigegeben (L-E13, 16.12.2026), umgesetzt in LW-6 |
 | L-E7 | Umgebungsgeräusche | später, eigene Entscheidung zu Quellen und Lizenz |
 | L-E8 | Ampelstandorte und Phasen | vier Einmündungen der Ausfallstraßen, Phasen wie Abschnitt 4 |
 | L-E9 | Zahl der Fußgänger | 24 auf Gehwegen, 10 auf Plätzen (vorläufig, Abschnitt 5) |

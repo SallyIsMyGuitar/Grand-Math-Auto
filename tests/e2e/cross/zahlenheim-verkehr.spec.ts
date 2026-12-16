@@ -1,6 +1,6 @@
 // LW-1 bis LW-3: automatischer Verkehr, Ampeln und Fußgänger in Zahlenheim im Browser. Im E2E-Build nur mit `?verkehr=an` aktiv (bestehende Tests bleiben
 // ohne bewegte Fahrzeuge); im regulären Spiel immer an. Die Logik prüfen die Unit-Tests (tests/unit/traffic.test.ts).
-import { expect, openGame, simWait, snap, test } from '../helpers';
+import { expect, openGame, simWait, snap, teleport, test } from '../helpers';
 
 type Car = { id: string; x: number; y: number; heading: number; speed: number };
 const verkehr = (page: import('@playwright/test').Page): Promise<Car[] | null> =>
@@ -66,6 +66,26 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     await simWait(page, 4);
     const b = (await spiel())!;
     expect(Math.hypot(b.ball.x - a.ball.x, b.ball.y - a.ball.y)).toBeGreaterThan(20);
+    expect(errors).toEqual([]);
+  });
+
+  test('LW-6: ein Fußballer ist ansprechbar; Dialog mit Mannschaft und Satz, ohne Auftrag', async ({ page, keys }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    type Spiel = { spieler: { id: string; x: number; y: number }[] };
+    const spiel = (): Promise<Spiel | null> => page.evaluate(() => (window as unknown as { __gma: { fussball(): Spiel | null } }).__gma.fussball());
+    // Bewegtes Ziel: neben die Person stellen und sofort ansprechen; bei Pech (Person schon weiter) erneut versuchen.
+    await expect(async () => {
+      const torwart = (await spiel())!.spieler[0]!;
+      await teleport(page, torwart.x, torwart.y + 16);
+      await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 1_000 });
+      await keys.tap('KeyL');
+      await expect(page.getByTestId('dialog')).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
+    expect((await snap(page)).dialogProviderId).toMatch(/^fussball:/);
+    await expect(page.getByTestId('dialog-title')).toHaveText(/Team (Blau|Hell)/);
+    await expect(page.getByTestId('dialog-greeting')).not.toBeEmpty();
+    await expect(page.getByTestId('dialog-accept')).toBeHidden();
+    await expect(page.locator('.dialog-offer')).toBeHidden();
     expect(errors).toEqual([]);
   });
 
