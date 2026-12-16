@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – LW-2 Ampeln in Zahlenheim (L-E0, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/traffic/signals.ts`: Ampelkreuzungen aus dem Fahrspurgraphen (zwei Hauptstraßen; in Zahlenheim vier), feste Phasen mit Gelb und Alles-Rot, je Ampel versetzt (vorläufig).
+- `TrafficSim`: Einfahrt geregelter Zufahrten nur bei Grün; lange Wartende rücken vor; `signalHeads()` für die Darstellung.
+- Neu `src/scenes/signalHead.ts`: programmgesteuerte Signalgeber (drei Lampen, Palette v2), keine Kollision, keine Asset-Datei.
+- Testschnittstelle `__gma.ampeln()`. Tests: vier neue Unit-Tests in `tests/unit/traffic.test.ts`, ein E2E-Test in `zahlenheim-verkehr.spec.ts`.
+
 ## Unveröffentlicht – LW-1 Automatischer Verkehr in Zahlenheim (L-E0, 16.12.2026, 0.9.0-prototype unverändert)
 - Neues Modul `src/traffic/`: Fahrspurgraph aus dem Straßennetz (`laneGraph.ts`, Rechtsverkehr, Kreuzungen, Wendebögen an Sackgassen), Simulation (`simulation.ts`, Abstandsregelung, vereinfachte Vorfahrt über Kreuzungsfreigaben, Halten vor Spielfigur, Fahrzeugen und Lehrkräften, Wenden nach Blockade), vorläufige Parameter (`config.ts`, 14 Fahrzeuge).
 - `GameCore`: Option `traffic` (Standard aus); Verkehrsfahrzeuge sind weiche Sperren für das gesteuerte Fahrzeug, die Spielfigur zu Fuß wird herausgeschoben. `createApp` schaltet den Verkehr ein; im E2E-Build nur mit `?verkehr=an`. Testschnittstelle `__gma.verkehr()`.

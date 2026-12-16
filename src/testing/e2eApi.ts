@@ -177,6 +177,9 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     /** LW-1: Verkehrsfahrzeuge (null ohne Verkehr, d. h. ohne `?verkehr=an` oder auf der Diedorf-Fixture). */
     verkehr: (): { id: string; x: number; y: number; heading: number; speed: number }[] | null =>
       cur().core.traffic?.cars.map((c) => ({ id: c.id, x: c.x, y: c.y, heading: c.heading, speed: c.speed })) ?? null,
+    /** LW-2: Signalgeber der Ampeln mit aktueller Farbe (null ohne Verkehr). */
+    ampeln: (): { lane: number; x: number; y: number; color: string }[] | null =>
+      cur().core.traffic?.signalHeads().map((h) => ({ lane: h.lane, x: h.x, y: h.y, color: h.color })) ?? null,
     teleportVehicle: (id: string, x: number, y: number, heading: number, speed = 0): void => {
       const v = cur().core.vehicles.find((c) => c.id === id);
       if (!v) throw new Error(`Fahrzeug ${id} unbekannt`);

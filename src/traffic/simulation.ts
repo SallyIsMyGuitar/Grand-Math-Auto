@@ -16,6 +16,7 @@ import {
   TRAFFIC_TURN_SPEED,
   TRAFFIC_UTURN_AFTER,
 } from './config';
+import { findSignals, signalColors, type Axis, type Signal, type SignalColor } from './signals';
 import { ROAD_RANK, makePath, pointAt, type Connector, type Lane, type LaneGraph, type PathGeom } from './laneGraph';
 
 /**
@@ -71,6 +72,8 @@ const BODY_OFFSETS = [-(HALF_LEN - HALF_W), 0, HALF_LEN - HALF_W];
 const SCAN_STEP = 6;
 /** Knoten, deren Kreuzungsbereiche über eine Spur kürzer als dieser Wert verbunden sind, bilden eine Gruppe. */
 const GROUP_LINK = 2 * CAR.length;
+/** Ab dieser Wartezeit (s) an einer Haltelinie hat eine Zufahrt Vorrang vor dem Straßenrang. */
+const LONG_WAIT = 8;
 
 export class TrafficSim {
   readonly cars: TrafficCar[] = [];
@@ -80,6 +83,10 @@ export class TrafficSim {
   readonly groupControlled: boolean[];
   /** Freigabe je Gruppe: Zufahrtsspur, die einfahren darf (null = frei). */
   readonly groupHolder: (number | null)[];
+  /** Ampeln (LW-2). */
+  readonly signals: Signal[];
+  /** Ampelgeregelte Zufahrten: Spur → Ampel und Achse der Zufahrt. */
+  readonly gates = new Map<number, { signal: Signal; axis: Axis }>();
   private readonly rng: RandomSource;
   private time = 0;
 
@@ -87,7 +94,44 @@ export class TrafficSim {
     this.rng = createRandom(seed);
     ({ group: this.nodeGroup, controlled: this.groupControlled } = groupNodes(graph));
     this.groupHolder = this.groupControlled.map(() => null);
+    this.signals = findSignals(graph);
+    for (const sig of this.signals) {
+      const group = this.nodeGroup[sig.node]!;
+      for (const l of graph.lanes) {
+        if (this.isInternal(l) || this.nodeGroup[l.toNode] !== group || !sig.roads.includes(l.roadId)) continue;
+        this.gates.set(l.index, { signal: sig, axis: l.dir.x !== 0 ? 'h' : 'v' });
+      }
+    }
     this.spawn(count);
+  }
+
+  /** Spielzeit der Simulation in Sekunden. */
+  get clock(): number {
+    return this.time;
+  }
+
+  /** Farbe der Ampel für eine geregelte Zufahrt (null = keine Ampel). */
+  gateColor(lane: number): SignalColor | null {
+    const g = this.gates.get(lane);
+    return g ? signalColors(g.signal, this.time)[g.axis] : null;
+  }
+
+  /**
+   * Signalgeber für die Darstellung: je geregelter Zufahrt einer am rechten Fahrbahnrand vor der Haltelinie, mit Fahrtrichtung
+   * der Zufahrt und aktueller Farbe.
+   */
+  signalHeads(): { lane: number; x: number; y: number; dir: { x: number; y: number }; color: SignalColor }[] {
+    const out: { lane: number; x: number; y: number; dir: { x: number; y: number }; color: SignalColor }[] = [];
+    for (const [index] of this.gates) {
+      const lane = this.graph.lanes[index]!;
+      const end = lane.pts[lane.pts.length - 1]!;
+      // Rechte Seite in Bildschirmkoordinaten: (−dy, dx). Von der Spur (¼ Breite) bis knapp hinter den Fahrbahnrand.
+      // 14 px vor der Haltelinie, damit der Geber nicht auf der Eckausstattung (Laternen) liegt.
+      const side = lane.halfWidth / 2 + 6;
+      const back = 14;
+      out.push({ lane: index, x: end.x - lane.dir.y * side - lane.dir.x * back, y: end.y + lane.dir.x * side - lane.dir.y * back, dir: lane.dir, color: this.gateColor(index)! });
+    }
+    return out;
   }
 
   /** Spuren, deren beide Enden in derselben Kreuzungsgruppe liegen (Verbindungsstücke innerhalb einer Kreuzung). */
@@ -263,10 +307,15 @@ export class TrafficSim {
   /** Vergibt freie Kreuzungsgruppen (Rang, Wartezeit, Kennung) und gibt Nachfolgern derselben Zufahrt frei. */
   private grant(requests: { car: TrafficCar; group: number; entry: number; rank: number }[]): void {
     for (const r of requests) if (r.car.waitingSince === null) r.car.waitingSince = this.time;
-    requests.sort((a, b) => b.rank - a.rank || a.car.waitingSince! - b.car.waitingSince! || (a.car.id < b.car.id ? -1 : 1));
+    // Lange Wartende rücken vor (keine dauerhafte Benachteiligung der Nebenstraßen).
+    const eff = (r: { car: TrafficCar; rank: number }): number => r.rank + (this.time - r.car.waitingSince! > LONG_WAIT ? 10 : 0);
+    requests.sort((a, b) => eff(b) - eff(a) || a.car.waitingSince! - b.car.waitingSince! || (a.car.id < b.car.id ? -1 : 1));
     for (const r of requests) {
       const holder = this.groupHolder[r.group];
       if (holder !== null && holder !== r.entry) continue;
+      // Ampel (LW-2): Einfahrt nur bei Grün.
+      const color = this.gateColor(r.entry);
+      if (color !== null && color !== 'green') continue;
       if (!this.exitClear(r.car)) continue;
       this.groupHolder[r.group] = r.entry;
       r.car.holding = r.group;
