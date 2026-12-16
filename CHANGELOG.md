@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Entscheidungen L-E3 bis L-E9 (L-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- Nur Dokumentation: Entscheidungen des Game Directors zu Verkehr, Fußgängern, Ampeln und Geräuschen in `DECISIONS.md` und `LEBENDIGE_WELT.md` festgehalten. Kein Code geändert.
+
 ## Unveröffentlicht – LW-7 Wochenmarkt (L-E11, L-E12, L-E14, 16.12.2026, 0.9.0-prototype unverändert)
 - Sechs fiktive Marktverkäuferinnen und -verkäufer an den Marktständen (`src/markt/verkaeufer.ts`), ansprechbar (Anbieterart `npc`), feste Hindernisse, nicht auf der Minimap.
 - Sechs Marktaufträge der Stufe 1 aus vorhandenen Generatoren (`src/missions/marktRecipes.ts`), ohne Stern; nach Abnahme der Prüfvorlage freigeschaltet (L-F1).

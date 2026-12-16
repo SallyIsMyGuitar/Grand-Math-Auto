@@ -126,10 +126,10 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 |---|---|---|
 | L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |
 | L-E2 | Zahl der Verkehrsfahrzeuge und Geschwindigkeiten | **entschieden:** 20 Fahrzeuge (16.12.2026); Geschwindigkeiten weiter vorläufig |
-| L-E3 | Dürfen Verkehrsfahrzeuge bestiegen werden? | Nein (gewaltfrei, kein Fahrzeugdiebstahl) |
-| L-E4 | Gesteuertes Fahrzeug gegenüber Fußgängern (K-H) | wie H-1: anhalten vor dem Fußgänger, Fußgänger weicht nicht aus (so vorläufig umgesetzt) |
-| L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | Verkehr: gedämpfte Farbvarianten der Kleinwagen; Fußgänger: Spielfigur mit Rampentausch zur Laufzeit (so vorläufig umgesetzt) |
+| L-E3 | Dürfen Verkehrsfahrzeuge bestiegen werden? | **entschieden (16.12.2026):** Nein, nur die eigenen Spielfahrzeuge (gewaltfrei, kein Fahrzeugdiebstahl) |
+| L-E4 | Gesteuertes Fahrzeug gegenüber Fußgängern (K-H) | **entschieden (16.12.2026):** Das Auto hält vor Fußgängern weich an; Fußgänger weichen nicht aus |
+| L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | **entschieden (16.12.2026):** bleibt wie umgesetzt (Farbvarianten der Kleinwagen, umgefärbte Spielfigur) |
 | L-E6 | Fußgängerdialoge | **entschieden:** 40 Sätze freigegeben (L-E13, 16.12.2026), umgesetzt in LW-6 |
-| L-E7 | Umgebungsgeräusche | später, eigene Entscheidung zu Quellen und Lizenz |
-| L-E8 | Ampelstandorte und Phasen | vier Einmündungen der Ausfallstraßen, Phasen wie Abschnitt 4 |
-| L-E9 | Zahl der Fußgänger | 24 auf Gehwegen, 10 auf Plätzen (vorläufig, Abschnitt 5) |
+| L-E7 | Umgebungsgeräusche | **entschieden (16.12.2026):** zurückgestellt; später eigene Entscheidung zu Quellen und Lizenz |
+| L-E8 | Ampelstandorte und Phasen | **entschieden (16.12.2026):** bleibt wie umgesetzt (vier Einmündungen der Ausfallstraßen, Phasen wie Abschnitt 4) |
+| L-E9 | Zahl der Fußgänger | **entschieden (16.12.2026):** 54 (24 Gehwege, 10 Plätze, 20 Markt); nach iPad-Test ggf. nachjustieren |
