@@ -165,12 +165,12 @@ describe('Betreten und Verlassen (GB-1)', () => {
 });
 
 describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
-  it('jeder NPC hat genau einen Auftrag, nicht angeboten, ohne Stern, Generatorniveau 1', () => {
+  it('jeder NPC hat genau einen Auftrag, angeboten (G-F1), ohne Stern, Generatorniveau 1', () => {
     const npcIds = ENTERABLE_BUILDINGS.map((b) => b.npc.id).sort();
     expect(npcMissionRecipes.map((r) => r.providerId).sort()).toEqual(npcIds);
     for (const r of npcMissionRecipes) {
       expect(r.id).toBe(npcRecipeId(r.providerId));
-      expect(r.offered).toBe(false);
+      expect(r.offered).toBe(true);
       expect(r.awardsStar).toBe(false);
       expect(r.stage).toBe(1);
       expect(r.pool.every((e) => e.generatorLevel === 1)).toBe(true);
@@ -194,9 +194,9 @@ describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
     }
   });
 
-  it('ohne Freischaltung zeigt der Dialog kein Angebot; freigeschaltet: Auswertung ohne Stern', () => {
-    expect(new MissionController().getOffer('npc-baeckerei')).toBeNull();
-    const enabled = new MissionController({ recipes: npcMissionRecipes.map((r) => ({ ...r, offered: true })) });
+  it('der Dialog bietet den Auftrag an; Auswertung ohne Stern', () => {
+    expect(new MissionController().getOffer('npc-baeckerei')?.title).toBe('Blechkuchen und Brüche');
+    const enabled = new MissionController();
     const result = enabled.accept('npc-baeckerei', { size: 3 });
     expect(result.ok).toBe(true);
     if (!result.ok) return;

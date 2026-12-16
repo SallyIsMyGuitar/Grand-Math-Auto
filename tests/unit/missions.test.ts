@@ -65,10 +65,9 @@ describe('Missionsdefinitionen', () => {
     // MB: alle Rezepte der weiteren Lehrkräfte sind freigeschaltet (M-F5).
     expect(missionRecipes[0]?.id).toBe('frau-bruchmann-s1');
     expect(new Set(missionRecipes.map((m) => m.id)).size).toBe(missionRecipes.length);
-    const teacherRecipes = missionRecipes.filter((m) => !m.providerId.startsWith('npc-'));
-    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(teacherRecipes.map((m) => m.id));
-    // GB-3: Aufträge der Aufgaben-NPCs bleiben bis zur Abnahme durch den Game Director ausgeblendet.
-    expect(missionRecipes.filter((m) => m.providerId.startsWith('npc-')).every((m) => !m.offered && m.awardsStar === false)).toBe(true);
+    // G-F1: auch die Aufträge der Aufgaben-NPCs sind freigeschaltet; sie vergeben keinen Stern (G-E4).
+    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.map((m) => m.id));
+    expect(missionRecipes.filter((m) => m.providerId.startsWith('npc-')).every((m) => m.awardsStar === false)).toBe(true);
     expect(fixtureMissionRecipes.map((m) => m.id)).toEqual(['mission-lehrkraft-01-brueche', 'mission-terminal-01-gemischt']);
     expect(() => getMissionDefinition('gibt-es-nicht')).toThrow(/Unbekannte Mission/);
     // MA-4: Die Diedorf-Missionen sind nicht Teil des produktiven Katalogs (Terminal-Mission entfällt, M-E6).

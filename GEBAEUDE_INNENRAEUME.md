@@ -2,7 +2,7 @@
 
 Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors vom 16.12.2026 (DECISIONS.md G-E0): „In alle beschrifteten Gebäude soll man hineingehen können. Dort sollen NPC sein, die Aufgaben passend zum Gebäude/der Umgebung stellen.“ Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
 
-**Stand:** GB-1 bis GB-3 umgesetzt (Draft-PR), nicht unabhängig geprüft. Die Aufträge der NPCs sind **nicht angeboten**, bis der Game Director Namen, Begrüßungen und Auftragstexte abgenommen hat (GB-4).
+**Stand:** GB-1 bis GB-4 umgesetzt (Draft-PR), nicht unabhängig geprüft. Texte vom Game Director abgenommen und Aufträge freigeschaltet (G-F1, 16.12.2026).
 
 ## 1. Entscheidungen
 | ID | Inhalt |
@@ -20,7 +20,7 @@ Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors v
 | GB-1 | Türen, Betreten und Verlassen, Innenräume | Alle 17 Gebäude zu Fuß betretbar und verlassbar (Tastatur und Touch über dieselbe Aktionstaste); jede Außentür frei und vom Startpunkt erreichbar; Wände halten die Spielfigur im Raum; Rückkehr vor die benutzte Tür; im Fahrzeug kein Betreten | umgesetzt |
 | GB-2 | Aufgaben-NPCs | Ein NPC je Innenraum, nur dort ansprechbar („Sprechen“), Charakterdialog mit Name und Begrüßung; Lehrkraft-Aufträge unverändert | umgesetzt |
 | GB-3 | Aufträge je NPC | Ein Rezept je NPC aus vorhandenen Familien auf Generatorniveau 1, Größen 3/5/10, kein Stern, `offered: false` | umgesetzt |
-| GB-4 | Freischaltung | Erst nach Abnahme der Texte durch den Game Director: `offered: true`, iPad-Prüfung | offen |
+| GB-4 | Freischaltung | Erst nach Abnahme der Texte durch den Game Director: `offered: true`, iPad-Prüfung | freigeschaltet (G-F1); iPad offen |
 
 Modellempfehlung: GB-1 und GB-3 Claude Opus 5.5 (Claude Code, Denkaufwand hoch), GB-0, GB-2, GB-4 Claude Sonnet 5.5 (mittel). Unabhängiges Review: Codex.
 
@@ -64,7 +64,6 @@ Begrüßungen und Beschreibungen: `src/interiors/catalog.ts`, `src/missions/npcR
 Passanten ansprechbar, Markt mit Verkäufern und Fußballfeld gehören zum Thread „Zahlenheim lebendiger machen“ (`LEBENDIGE_WELT.md`). Die Marktverkäufer sollen denselben Mechanismus nutzen (Anbieterart `npc`, Rezept im Katalog `npcRecipes.ts`); Verkäufer stehen im Freien und haben daher kein `interiorId`.
 
 ## 6. Offene Punkte
-- GB-4: Abnahme der 17 Namen, Begrüßungen und Auftragstexte, dann Freischaltung.
 - Gestalterische Abnahme der Innenräume (Bilder im Draft-PR); Porträts der NPCs sind nicht vorgesehen.
 - iPad-Prüfung; Codex-Review.
 - Kein Spielstand: Der Aufenthaltsort im Innenraum wird nicht gespeichert (P2.5 zurückgestellt).

@@ -2,8 +2,8 @@
 // GEBAEUDE_INNENRAEUME.md Abschnitt 4). Vorhandene Generatorfamilien auf Generatorniveau 1, passend zum Gebäude
 // ausgewählt (G-E1); nur Titel und Beschreibung beziehen sich auf das Gebäude. Kein Stern (G-E4).
 //
-// Nicht angeboten (`offered: false`), bis der Game Director Namen, Begrüßungen und Auftragstexte abgenommen hat. Die
-// Aufgaben selbst stammen aus denselben Familien und demselben Niveau wie die Lehrkraft-Aufträge der Stufe 1.
+// Namen, Begrüßungen und Auftragstexte vom Game Director abgenommen und freigeschaltet („freischalten“, 16.12.2026,
+// DECISIONS.md G-F1). Die Aufgaben stammen aus denselben Familien und demselben Niveau wie die Lehrkraft-Aufträge der Stufe 1.
 
 import type { GeneratorId } from '../math/types';
 import type { MissionRecipe } from './types';
@@ -141,7 +141,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
 /** Rezept-ID eines NPC-Auftrags: `<npc-id>-s1`. */
 export const npcRecipeId = (npcId: string): string => `${npcId}-s1`;
 
-/** NPC-Aufträge der Stufe 1 (nicht angeboten bis zur Abnahme, ohne Stern). */
+/** NPC-Aufträge der Stufe 1 (angeboten seit G-F1, ohne Stern). */
 export const npcMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) => ({
   id: npcRecipeId(a.npc),
   type: 'math_challenge',
@@ -152,6 +152,6 @@ export const npcMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) => 
   stage: 1,
   pool: a.generators.map((generatorId) => ({ generatorId, generatorLevel: 1 })),
   distinctGenerators: false,
-  offered: false,
+  offered: true,
   awardsStar: false,
 }));

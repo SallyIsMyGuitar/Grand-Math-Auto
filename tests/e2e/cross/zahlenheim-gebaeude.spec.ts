@@ -27,8 +27,9 @@ test('Bäckerei: betreten, Frau Krume ansprechen, verlassen', async ({ page }) =
   await page.keyboard.press('KeyL');
   await expect(page.getByTestId('dialog')).toBeVisible();
   await expect(page.getByTestId('dialog-title')).toHaveText('Bäckerin Frau Krume');
-  // Aufträge sind bis zur Abnahme nicht angeboten (GB-3): kein Angebotsblock, keine Annahme
-  await expect(page.getByTestId('dialog-accept')).toBeHidden();
+  // G-F1: Auftrag angeboten (Titel mit Stufe, Annahme sichtbar)
+  await expect(page.getByTestId('dialog-offer-title')).toHaveText('Blechkuchen und Brüche – Stufe 1');
+  await expect(page.getByTestId('dialog-accept')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('dialog')).toBeHidden();
 

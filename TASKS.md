@@ -758,5 +758,5 @@ Auftrag: `DECISIONS.md` G-E0; Spezifikation: `GEBAEUDE_INNENRAEUME.md`. Gesonder
 | GB-0 | Spezifikation, Entscheidungen G-E0 bis G-E4 | **umgesetzt**, Draft-PR |
 | GB-1 | Türen, Betreten/Verlassen, begehbare Innenräume (17 Gebäude) | **umgesetzt**, Draft-PR; Codex-Review, gestalterische Abnahme und iPad-Test offen |
 | GB-2 | Aufgaben-NPCs (Anbieterart `npc`) | **umgesetzt**, Draft-PR; Abnahme der Namen und Begrüßungen offen |
-| GB-3 | Aufträge je NPC aus vorhandenen Familien, ohne Stern | **umgesetzt**, `offered: false`; Abnahme der Auftragstexte offen |
-| GB-4 | Freischaltung nach Abnahme | offen |
+| GB-3 | Aufträge je NPC aus vorhandenen Familien, ohne Stern | **umgesetzt**, Texte abgenommen (G-F1) |
+| GB-4 | Freischaltung nach Abnahme | **umgesetzt** (G-F1); iPad-Test offen |

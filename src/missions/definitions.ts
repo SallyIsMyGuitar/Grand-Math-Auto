@@ -108,8 +108,8 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
-  // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern, bis zur Abnahme
-  // durch den Game Director nicht angeboten.
+  // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
+  // durch den Game Director (G-F1).
   ...npcMissionRecipes,
 ];
 
