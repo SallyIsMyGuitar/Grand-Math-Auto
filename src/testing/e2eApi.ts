@@ -192,6 +192,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     /** LW-2: Signalgeber der Ampeln mit aktueller Farbe (null ohne Verkehr). */
     ampeln: (): { lane: number; x: number; y: number; color: string }[] | null =>
       cur().core.traffic?.signalHeads().map((h) => ({ lane: h.lane, x: h.x, y: h.y, color: h.color })) ?? null,
+    /** LW-5: Fußballspiel (null ohne Verkehr). */
+    fussball: (): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null => {
+      const f = cur().core.football;
+      return f ? { spieler: f.players.map((p) => ({ id: p.id, x: p.x, y: p.y })), ball: { x: f.ball.x, y: f.ball.y }, stand: [f.score[0], f.score[1]] } : null;
+    },
     /** LW-3: Fußgänger (null ohne Verkehr). */
     fussgaenger: (): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null =>
       cur().core.pedestrians?.people.map((p) => ({ id: p.id, x: p.x, y: p.y, mode: p.mode, moving: p.moving })) ?? null,

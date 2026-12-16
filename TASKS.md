@@ -738,6 +738,9 @@ Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Au
 | LW-2 | Ampeln (Z16) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme (L-E8) und iPad-Test offen |
 | LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | **umgesetzt**, gemergt ohne Codex-Review (L-E10); Abnahme (L-E4, L-E5, L-E9) und iPad-Test offen |
 | LW-4 | Kleinanimationen (Z56) | geplant |
+| LW-5 | Fußballspiel, Trainingsfeld entfernt (L-E11) | **umgesetzt**, Draft-PR; Review, Abnahme und iPad-Test offen |
+| LW-6 | Alle NPCs ansprechbar (L-E11) | geplant (nach Interaktionsschnittstelle „Gebäude betretbar“) |
+| LW-7 | Markt mit Verkäufern und Besuchern (L-E11) | geplant (Verkäufer im NPC-Katalog „Gebäude betretbar“) |
 
 ## Optik Zahlenheim (16.12.2026, O-1 bis O-5)
 Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
@@ -760,3 +763,4 @@ Auftrag: `DECISIONS.md` G-E0; Spezifikation: `GEBAEUDE_INNENRAEUME.md`. Gesonder
 | GB-2 | Aufgaben-NPCs (Anbieterart `npc`) | **umgesetzt**, Draft-PR; Abnahme der Namen und Begrüßungen offen |
 | GB-3 | Aufträge je NPC aus vorhandenen Familien, ohne Stern | **umgesetzt**, Texte abgenommen (G-F1) |
 | GB-4 | Freischaltung nach Abnahme | **umgesetzt** (G-F1); iPad-Test offen |
+| O-5 | Porträts der sieben übrigen Lehrkräfte | Prompts gemergt (#62); Porträts vom Game Director geliefert und eingebunden (Draft-PR); abgenommen (O-F3) |

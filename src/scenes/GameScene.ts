@@ -11,11 +11,11 @@ import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { passantBild } from './pixelArt/passanten';
 import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
-import { createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
+import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
-import { createBrunnen, createPixelPassant, createPixelPlayer, createPixelVehicle, ensurePassantTextures, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
+import { createBrunnen, createPixelFussballer, createPixelPassant, ensureFussballTextures, createPixelPlayer, createPixelVehicle, ensurePassantTextures, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
 
 /** Gemeinsame Sicht auf Lehrkraftfiguren (Vektor ZH-22 oder Pixel-Art GRAFIK-05). */
 interface WorldFigure {
@@ -35,6 +35,9 @@ export class GameScene extends Phaser.Scene {
   private signalGfx: SignalHead[] = [];
   /** Fußgänger (LW-3), gleiche Reihenfolge wie `core.pedestrians.people`. */
   private pedestrianGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
+  /** Fußballer und Ball (LW-5), gleiche Reihenfolge wie `core.football.players`. */
+  private footballGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
+  private ballGfx: Phaser.GameObjects.Graphics | null = null;
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
@@ -169,6 +172,10 @@ export class GameScene extends Phaser.Scene {
     const passanten = this.pixel && ensurePassantTextures(this);
     this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => (passanten ? createPixelPassant(this, p.look) : createPedestrianGraphic(this)));
     this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten);
+    // LW-5: Fußballspiel; Fußballer in Mannschaftsfarben, Ball als kleiner heller Kreis (programmgesteuert, keine Asset-Datei).
+    const fussball = this.pixel && ensureFussballTextures(this);
+    this.footballGfx = (this.core.football?.players ?? []).map((q) => (fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
+    this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     this.brunnen = this.pixel ? createBrunnen(this) : null;
     this.laufzustand = new Laufzustand();
@@ -382,6 +389,14 @@ export class GameScene extends Phaser.Scene {
       if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));
       else g.setPosition(q.x, q.y);
     });
+    const fb = this.core.football;
+    fb?.players.forEach((q, i) => {
+      const g = this.footballGfx[i];
+      if (!g) return;
+      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));
+      else g.setPosition(q.x, q.y);
+    });
+    if (fb && this.ballGfx) this.ballGfx.setPosition(Math.round(fb.ball.x), Math.round(fb.ball.y));
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
       const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');

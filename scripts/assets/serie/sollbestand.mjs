@@ -4,8 +4,8 @@ import { MANIFEST } from './manifest.mjs';
  * Vollständiger Sollbestand der Serienproduktion GRAFIK-04.2 (GR-55, auf die Serie übertragen mit GR-57):
  * 206 Serienassets unter art/serie/ (182 aus GRAFIK-04.2, 24 Lehrkraftbilder aus O-3), 29 Dokumentationsausgaben unter docs/zahlenheim/grafik-04-2/
  * (Kontaktbögen und Erprobungsbögen je 1×/4×, Animationsvorschauen als GIF, Referenzkomposition 1×/2×/4×, Weltschicht 2×)
- * und 13 Auslieferungsdateien unter art/atlas/ (GRAFIK-05: Sprite-Atlas und Weltschicht je PNG + JSON, 6 UI-Grafiken,
- * Porträt, Schrift, OFL-Text) = 248 Dateien.
+ * und 20 Auslieferungsdateien unter art/atlas/ (GRAFIK-05: Sprite-Atlas und Weltschicht je PNG + JSON, 6 UI-Grafiken,
+ * acht Porträts (R-08, O-5), Schrift, OFL-Text) = 255 Dateien.
  * Einzige Liste: produktion.mjs schreibt genau diese Pfade, pruefen.mjs --manifest serie --ausgabe vergleicht damit.
  * README, Prompt und Prüfbericht werden nicht erzeugt und gehören nicht zum Sollbestand.
  */
@@ -21,6 +21,14 @@ export const AUSLIEFERUNG_UI = ['shared_ui_panel_v1', 'shared_ui_taste_normal', 
 /** Unverändert übernommene Auslieferungsdateien (Quelle → Name in art/atlas). */
 export const AUSLIEFERUNG_KOPIEN = [
   ['art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png', 'zh_por_herr-winkel_v1.png'],
+  // O-5 (O-E2): sieben Porträts, vom Game Director erzeugt und nachbearbeitet, unverändert ausgeliefert.
+  ['art/portraet/zh_por_frau-bruchmann_v1.png', 'zh_por_frau-bruchmann_v1.png'],
+  ['art/portraet/zh_por_frau-kubik_v1.png', 'zh_por_frau-kubik_v1.png'],
+  ['art/portraet/zh_por_frau-mass_v1.png', 'zh_por_frau-mass_v1.png'],
+  ['art/portraet/zh_por_frau-zufall_v1.png', 'zh_por_frau-zufall_v1.png'],
+  ['art/portraet/zh_por_herr-komma_v1.png', 'zh_por_herr-komma_v1.png'],
+  ['art/portraet/zh_por_herr-unbekannt_v1.png', 'zh_por_herr-unbekannt_v1.png'],
+  ['art/portraet/zh_por_herr-ziffer_v1.png', 'zh_por_herr-ziffer_v1.png'],
   ['art/schrift/press-start-2p/PressStart2P-Regular.ttf', 'PressStart2P-Regular.ttf'],
   ['art/schrift/press-start-2p/OFL.txt', 'OFL-PressStart2P.txt'],
 ];

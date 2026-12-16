@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { idlePose } from '../../characters/figure';
 import { BRUNNEN, PIXEL_LEHRKRAEFTE, SPRITE_ATLAS, SPRITE_ATLAS_KEY, WELT, WELT_KEY } from './assets';
 import { brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './frames';
-import { farbenTauschen, PASSANT_VARIANTEN, passantFarben, passantTextur, passantVariante } from './passanten';
+import { farbenTauschen, fussballFarben, fussballTextur, PASSANT_VARIANTEN, passantFarben, passantTextur, passantVariante } from './passanten';
 import type { ChunkOverlay } from '../chunks/chunkPainter';
 
 /** Tiefen wie die bisherigen Grafiken: Brunnen knapp über den Chunks, Lehrkraft 4, Fahrzeug 5, Spielfigur 10. */
@@ -67,6 +67,18 @@ export const createBrunnen = (scene: Phaser.Scene): Phaser.GameObjects.Image =>
  * Satzpräfix (`lauf-s-0`, `idle-o-1`, …). Liefert false, wenn der Atlas fehlt (dann bleibt die Vektordarstellung).
  */
 export function ensurePassantTextures(scene: Phaser.Scene): boolean {
+  const list = Array.from({ length: PASSANT_VARIANTEN }, (_, v) => ({ key: passantTextur(v), map: passantFarben(v) }));
+  return umgefaerbteSpielerTexturen(scene, list);
+}
+
+/** LW-5: Texturen der Fußballer (zwei Mannschaften zu je fünf, Torhüter dunkel). */
+export function ensureFussballTextures(scene: Phaser.Scene): boolean {
+  const list: { key: string; map: Map<string, string> }[] = [];
+  for (const team of [0, 1] as const) for (let slot = 0; slot < 5; slot++) list.push({ key: fussballTextur(team, slot), map: fussballFarben(team, slot) });
+  return umgefaerbteSpielerTexturen(scene, list);
+}
+
+function umgefaerbteSpielerTexturen(scene: Phaser.Scene, list: readonly { key: string; map: ReadonlyMap<string, string> }[]): boolean {
   if (!scene.textures.exists(SPRITE_ATLAS_KEY)) return false;
   const atlas = scene.textures.get(SPRITE_ATLAS_KEY);
   const names = atlas.getFrameNames().filter((n) => n.startsWith(SPIELER_PRAEFIX));
@@ -75,8 +87,7 @@ export function ensurePassantTextures(scene: Phaser.Scene): boolean {
   const first = atlas.get(names[0]!);
   const w = first.cutWidth;
   const h = first.cutHeight;
-  for (let v = 0; v < PASSANT_VARIANTEN; v++) {
-    const key = passantTextur(v);
+  for (const { key, map } of list) {
     if (scene.textures.exists(key)) continue;
     const tex = scene.textures.createCanvas(key, w * names.length, h);
     if (!tex) return false;
@@ -87,7 +98,7 @@ export function ensurePassantTextures(scene: Phaser.Scene): boolean {
       ctx.drawImage(source, f.cutX, f.cutY, f.cutWidth, f.cutHeight, i * w, 0, f.cutWidth, f.cutHeight);
     });
     const img = ctx.getImageData(0, 0, w * names.length, h);
-    farbenTauschen(img.data, passantFarben(v));
+    farbenTauschen(img.data, map);
     ctx.putImageData(img, 0, 0);
     names.forEach((n, i) => tex.add(n.slice(SPIELER_PRAEFIX.length), 0, i * w, 0, w, h));
     tex.refresh();
@@ -101,3 +112,7 @@ const SPIELER_PRAEFIX = 'shared_fig_spieler_';
 /** Fußgänger als umgefärbte Spielfigur; Tiefe 4 wie die Lehrkräfte (unter Fahrzeugen und Spielfigur). */
 export const createPixelPassant = (scene: Phaser.Scene, look: number): Phaser.GameObjects.Image =>
   scene.add.image(0, 0, passantTextur(passantVariante(look)), 'idle-s-0').setDepth(4);
+
+/** LW-5: Fußballer als Sprite in Mannschaftsfarben; Tiefe wie Fußgänger. */
+export const createPixelFussballer = (scene: Phaser.Scene, team: 0 | 1, slot: number): Phaser.GameObjects.Image =>
+  scene.add.image(0, 0, fussballTextur(team, slot), 'idle-s-0').setDepth(4);

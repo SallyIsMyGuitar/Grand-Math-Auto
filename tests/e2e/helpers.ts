@@ -11,6 +11,7 @@ type Api = {
   ampeln(): { lane: number; x: number; y: number; color: string }[] | null;
   fussgaenger(): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null;
   gebaeude(): { doors: { id: string; interiorId: string; x: number; y: number }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] };
+  fussball(): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null;
   resetStats(): void;
   failGeneration(fail: boolean): void;
   destroy(): void;

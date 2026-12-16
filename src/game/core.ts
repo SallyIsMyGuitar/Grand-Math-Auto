@@ -3,6 +3,7 @@ import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { DOOR_REACH, deriveInteriors, type Door, type Interior } from '../interiors';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { buildLaneGraph } from '../traffic/laneGraph';
+import { FootballSim } from '../traffic/football';
 import { PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
@@ -107,6 +108,8 @@ export interface GameCoreOptions {
    * Karten ohne passende Gebäude (Diedorf-Fixture) erhalten ohnehin keine.
    */
   interiors?: boolean;
+  /** Fußballspiel auf dem Fußballplatz (LW-5); Standard wie `traffic`. */
+  football?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -154,6 +157,8 @@ export class GameCore {
   interiorId: string | null = null;
   /** Tür, durch die der aktuelle Innenraum betreten wurde (Rückkehrposition). */
   private enteredDoor: Door | null = null;
+  /** Fußballspiel (LW-5); null ohne Fußballplatz oder ohne Option. */
+  readonly football: FootballSim | null;
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -167,6 +172,8 @@ export class GameCore {
       ? new PedestrianSim(buildWalkGraph(lanes, spec, map.playerColliders), spec.plazas ?? [], spec.areas ?? [], map.playerColliders,
         options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? PEDESTRIAN_COUNT)
       : null;
+    const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
+    this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
   }
 
@@ -276,9 +283,10 @@ export class GameCore {
       this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.footColliders());
       if (this.interiorId === null && this.pushPlayerOutOf(this.dynamicBodies())) this.touchingObstacle = true;
     }
-    // Im Innenraum ist die Spielfigur für Fußgänger und Verkehr nicht vorhanden (die Welt läuft weiter).
-    const outsideOnFoot = this.mode === 'onFoot' && this.interiorId === null;
-    this.pedestrians?.step(dt, outsideOnFoot ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null, this.vehicleCircles());
+    // Im Innenraum ist die Spielfigur für Fußgänger, Fußballer und Verkehr nicht vorhanden (die Welt läuft weiter).
+    const onFoot = this.mode === 'onFoot' && this.interiorId === null ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
+    this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
+    this.football?.step(dt, onFoot);
     this.traffic?.step(dt, this.trafficObstacles());
   }
 
@@ -293,9 +301,9 @@ export class GameCore {
     return out;
   }
 
-  /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge und Fußgänger. */
+  /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge, Fußgänger und Fußballer. */
   private dynamicBodies(): { x: number; y: number; r: number }[] {
-    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? [])];
+    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? [])];
   }
 
   /**

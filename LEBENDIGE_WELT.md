@@ -17,6 +17,9 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | LW-2 | Ampeln an wichtigen Kreuzungen (Z16) | **umgesetzt**, Draft-PR, nicht abgenommen |
 | LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29), Fahrzeuge halten vor ihnen (Z18) | **umgesetzt**, Draft-PR, nicht abgenommen; L-E4/L-E5 nach Empfehlung vorläufig |
 | LW-4 | Kleinanimationen (Z56) | geplant, Abstimmung mit der statischen Weltdarstellung |
+| LW-5 | Fußballspiel auf dem Fußballplatz, Trainingsfeld entfernt, keine Fußgänger auf Sportfeldern (L-E11) | **umgesetzt**, Draft-PR, nicht abgenommen |
+| LW-6 | Alle NPCs ansprechbar (Fußgänger, Fußballer), Textpool zur Freigabe (L-E11) | geplant, nach der Interaktionsschnittstelle des Threads „Gebäude betretbar“ |
+| LW-7 | Markt am Marktplatz: Verkäufer an den sechs Ständen mit Aufträgen, zusätzliche Besucher (L-E11) | geplant, Verkäufer im NPC-Katalog des Threads „Gebäude betretbar“ |
 | später | Fußgängerdialoge (Z26, Z27), Umgebungsgeräusche (Z60 ff.) | gesonderte Entscheidung |
 
 **Modellempfehlung:** LW-1 und LW-3 Claude Opus 5.5 (Claude Code, Denkaufwand Hoch: Simulation, Verklemmungsfreiheit); LW-2 und LW-4 Claude Sonnet 5.5 (Denkaufwand Mittel). Unabhängiges Review je Paket: GPT-6.2 Sol / Codex, Denkaufwand Mittel.
@@ -94,7 +97,16 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - AK-LW3-5: Erscheinungsbilder nur aus Palette v2, nie rote Jacke, keine Akzente.
 - AK-LW3-6 (manuell, offen): Eindruck, Erkennbarkeit der Spielfigur in der Menge und Leistung auf dem Schüler-iPad.
 
-## 6. Offene Entscheidungen (einzeln beim Game Director)
+## 6. LW-5 Fußball (umgesetzt)
+- **Auftrag (L-E11):** „Am Fußballfeld keine Fußgänger. Dort wird Fußball gespielt. Und das zweite lange sehr schmale Fußballfeld muß aus der Karte entfernt werden.“
+- **Karte:** Das Trainingsfeld (`bolzplatz`, 800 × 128 px) ist samt Zaun, Toren, Bank, Markierung und Poller-Tor entfernt; an seiner Stelle liegt Wiese. Harte Fahrzeugcollider 460 → 452, Fußgängerkanal 441 → 434, Fußgängertore 19 → 18. Die Messreihe der Lehrkraft-Sperren (ZH-R15) ändert sich dadurch bei Frau Zufall: 230 statt 223 Anfahrten, 210 statt 203 Kontakte, 15 statt 16 früher blockierte Szenarien; alle Kontakte bleiben lösbar.
+- **Keine Fußgänger auf Sportfeldern:** Platzfußgänger bummeln nur auf autofreien Plätzen ohne Sportbelag.
+- **Spiel** (`src/traffic/football.ts`): zwei Mannschaften zu je fünf (Torwart und vier Feldspieler), Mannschaft West in Wasserblau (W1–W3), Mannschaft Ost in Hell (N6–N8), Torhüter Dunkelgrau; Figuren wie die Fußgänger aus der umgefärbten Spielfigur. Der ballnächste Feldspieler läuft zum Ball, die übrigen halten ihre Position und rücken mit; am Ball Pass nach vorn oder Torschuss; Torwart auf der Torlinie; Tor nur zwischen den Pfosten, danach 2,5 s Pause und Anstoß. Der Ball prallt an der Bande ab. Spieler weichen einander aus.
+- **Spielfigur:** kann den Ball anstoßen (ohne Folgen, Empfehlung angenommen), wird aus den Spielern herausgeschoben; die Spieler laufen nicht in sie hinein. Kein Spielstand im HUD.
+- **Messwerte:** in 10 min je Seed 2–15 Tore, Ball nie länger als die Torpause still, keine Überlappung.
+- **Akzeptanzkriterien:** AK-LW5-1 Trainingsfeld entfernt, Karte und Kollision sonst unverändert; AK-LW5-2 keine Fußgänger auf dem Fußballplatz; AK-LW5-3 zehn Minuten Spiel ohne Stillstand, ohne Überlappung, im Feld, mit Toren, deterministisch; AK-LW5-4 Tore nur zwischen den Pfosten; AK-LW5-5 Spielfigur stößt den Ball an, wird nicht überlaufen; AK-LW5-6 (manuell, offen) Eindruck auf dem iPad.
+
+## 7. Offene Entscheidungen (einzeln beim Game Director)
 | ID | Frage | Empfehlung |
 |---|---|---|
 | L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |
