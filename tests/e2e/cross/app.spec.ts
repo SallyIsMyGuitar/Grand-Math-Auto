@@ -355,8 +355,8 @@ test.describe('Lebenszyklus und Listener (GMA-P1-09)', () => {
       await expect.poll(async () => (await snap(page)).simSteps).toBeGreaterThan(0);
       expect(windowOnly(await listeners(page))).toEqual(first);
     }
-    // Menü und Anbieterdialog (GAME-03): je ein Overlay, nach Neustarts nie mehr.
-    await expect(page.locator('.menu-overlay')).toHaveCount(2);
+    // Menü, Anbieterdialog (GAME-03) und Abenteuerbuch (SP-4): je ein Overlay, nach Neustarts nie mehr.
+    await expect(page.locator('.menu-overlay')).toHaveCount(3);
     await expect(page.locator('#game canvas')).toHaveCount(1);
 
     // document:visibilitychange: Phaser 3.90 (VisibilityHandler) entfernt seinen eigenen Handler nie

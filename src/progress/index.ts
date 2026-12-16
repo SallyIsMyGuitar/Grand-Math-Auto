@@ -6,3 +6,4 @@ export * from './store';
 export * from './code';
 export * from './sitzung';
 export * from './entdeckung';
+export * from './texte';

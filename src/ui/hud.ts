@@ -12,6 +12,7 @@ import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
 import { Einblendungen, einblendungenFuer } from './einblendungen';
+import { Abenteuerbuch } from './abenteuerbuch';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -46,6 +47,8 @@ export class Hud {
   private readonly cleanups: (() => void)[] = [];
   /** SP-3: kurze Einblendungen zu Fortschrittsereignissen. */
   private einblendungen: Einblendungen | null = null;
+  /** SP-4: Abenteuerbuch (nur mit Fortschritt). */
+  private buch: Abenteuerbuch | null = null;
   /** Das eine Aufgabenoverlay (P2.3.3-B). Der Missionszustand gehört dem MissionController; das Overlay meldet nur Änderungen. */
   private missionOverlay!: TaskOverlay;
 
@@ -67,7 +70,10 @@ export class Hud {
       </div>
       <div class="hud-top-right">
         <canvas class="minimap" data-testid="minimap" aria-label="Minimap"></canvas>
-        <button type="button" class="menu-button" data-testid="menu-button">Menü</button>
+        <div class="hud-knoepfe">
+          <button type="button" class="menu-button" data-testid="menu-button">Menü</button>
+          ${progress ? '<button type="button" class="menu-button buch-button" data-testid="buch-button" aria-label="Abenteuerbuch öffnen (Taste B)">Buch</button>' : ''}
+        </div>
       </div>
       <div class="hud-bottom-left">
         <div class="joystick-base" data-testid="joystick" aria-label="Joystick">
@@ -145,7 +151,7 @@ export class Hud {
       action3: { el: b3, ctl: new ActionButton(b3, 'action3', input) },
     };
     this.menu = q('[data-testid="menu"]');
-    this.menuButton = q<HTMLButtonElement>('.menu-button');
+    this.menuButton = q<HTMLButtonElement>('[data-testid="menu-button"]');
     this.dialog = q('[data-testid="dialog"]');
     this.dialogClose = q<HTMLButtonElement>('[data-testid="dialog-close"]');
     this.dialogAccept = q<HTMLButtonElement>('[data-testid="dialog-accept"]');
@@ -162,6 +168,10 @@ export class Hud {
       const einblendungen = new Einblendungen(root);
       this.einblendungen = einblendungen;
       const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
+      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook());
+      const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
+      this.listen(buchKnopf, 'click', () => this.openBook());
+      this.cleanups.push(() => this.buch?.destroy());
       this.cleanups.push(
         this.progress.onChange((_s, events) => einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id))),
         () => einblendungen.destroy(),
@@ -182,7 +192,11 @@ export class Hud {
       const ke = e as KeyboardEvent;
       // Während der Weltenauswahl gehört die Tastatur dem Startbildschirm (kein Esc, keine Fokusfalle des HUD).
       if (this.weltenauswahl) return;
-      if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
+      if (ke.code === 'KeyB' && !ke.repeat && !this.missionOverlay.isOpen && !(ke.target instanceof HTMLInputElement)) {
+        if (this.buch && this.activeOverlay === this.buch.root) this.closeBook();
+        else if (!this.paused) this.openBook();
+      }
+      else if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
         if (this.dialogProviderId !== null) this.closeDialog();
         else this.setPaused(!this.paused);
       }
@@ -221,6 +235,22 @@ export class Hud {
 
   get isPaused(): boolean {
     return this.paused;
+  }
+
+  /** SP-4: Abenteuerbuch öffnen (pausiert die Welt wie das Menü, N83). Nur aus dem laufenden Spiel. */
+  openBook(): void {
+    if (!this.buch || !this.progress || this.paused || this.missionOverlay.isOpen) return;
+    this.buch.aktualisieren(this.progress.state);
+    this.openOverlay(this.buch.root, this.buch.fokusZiel);
+  }
+
+  closeBook(): void {
+    if (this.buch && this.activeOverlay === this.buch.root) this.closeOverlay();
+  }
+
+  /** Abenteuerbuch offen? */
+  get isBookOpen(): boolean {
+    return !!this.buch && this.activeOverlay === this.buch.root;
   }
 
   /** SP-2: Hinweis auf ungesicherten Fortschritt im Menü. */

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – SP-4 Abenteuerbuch (16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/ui/abenteuerbuch.ts`: Abenteuerbuch mit den Reitern Übersicht (Rang, XP bis zum nächsten Rang, Zahlen zu Zahlenheim), Lehrkräfte (gefundene mit Porträt, Spezialgebiet, Sternen, Spezialmission; ungefundene als Silhouette mit Rätselhinweis), Orte (Unentdecktes als „???“), Karte (Platzhalter bis SP-5) und Auszeichnungen (Ränge, Meisterabzeichen).
+- Öffnen über den neuen Knopf „Buch“ unter „Menü“ oder Taste B; pausiert die Welt wie das Menü (gleiche Fokusfalle und Eingabesperre), Esc oder B schließt. Menü und Buch stehen untereinander, damit die obere Leiste im Querformat nicht breiter wird.
+- Neu `src/progress/texte.ts`: Rätselhinweise, Spezialgebiete, Titel der Spezialmissionen und Ortsbeschreibungen. **Entwurf, Abnahme durch den Game Director offen.**
+- HUD: Der Menüknopf wird über `data-testid` statt über die Klasse gefunden.
+- Tests: neue `tests/e2e/cross/spielsystem-buch.spec.ts`; `app.spec.ts` erwartet drei Overlays (Menü, Anbieterdialog, Buch).
+
 ## Unveröffentlicht – SP-3 Entdeckungen und Einblendungen (S-E1, S-E5, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/progress/entdeckung.ts`: Orte gelten als entdeckt, sobald die Figur (zu Fuß oder im Auto) auf 72 px herankommt; besondere Orte +50 XP, Entdeckungsorte +20 XP, jeweils einmal. Eiskeller und Labor sind Rätselorte und öffnen sich erst über das Zugangsrätsel (SP-6). Der Marktbrunnen liegt am Startpunkt und gilt sofort als entdeckt.
 - Neu `src/ui/einblendungen.ts`: kurze Einblendungen oben mittig (Ort entdeckt, Stern, Rang, Spezialmission, Meisterabzeichen) mit Warteschlange, ohne Bedienung, ruhen während Menü und Dialogen; nach Stern und Rang der Zusatz „Spielstand im Menü sichern“.
