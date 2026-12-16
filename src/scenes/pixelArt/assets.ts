@@ -21,6 +21,13 @@ export const VERTIKALSCHNITT_KARTE = 'zahlenheim';
 export const PIXEL_LEHRKRAEFTE: Readonly<Record<string, string>> = {
   'herr-winkel': 'zh_lk_herr-winkel_idle-s-',
   'frau-bruchmann': 'zh_lk_frau-bruchmann_idle-s-',
+  // O-3 (Optik Zahlenheim): übrige Lehrkräfte; nicht gestalterisch freigegeben
+  'herr-ziffer': 'zh_lk_herr-ziffer_idle-s-',
+  'herr-komma': 'zh_lk_herr-komma_idle-s-',
+  'frau-mass': 'zh_lk_frau-mass_idle-s-',
+  'frau-kubik': 'zh_lk_frau-kubik_idle-s-',
+  'herr-unbekannt': 'zh_lk_herr-unbekannt_idle-s-',
+  'frau-zufall': 'zh_lk_frau-zufall_idle-s-',
 };
 
 /** Brunnen (A-02) als animiertes Sprite: linke obere Ecke in Weltpixeln, Bildgröße 56 × 56. */

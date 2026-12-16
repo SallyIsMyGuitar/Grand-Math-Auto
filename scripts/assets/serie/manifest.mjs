@@ -108,6 +108,9 @@ export const MANIFEST = [
   // F-02, F-03 Lehrkräfte (Herr Winkel idle-s-0 = R-07)
   ...[1, 2, 3].map((b) => figur(`zh_lk_herr-winkel_idle-s-${b}`, 'F-02', 's', 'lehrkraft')),
   ...[0, 1, 2, 3].map((b) => figur(`zh_lk_frau-bruchmann_idle-s-${b}`, 'F-03', 's', 'lehrkraft')),
+  // O-3 weitere Lehrkräfte (Optik Zahlenheim)
+  ...['herr-ziffer', 'herr-komma', 'frau-mass', 'frau-kubik', 'herr-unbekannt', 'frau-zufall'].flatMap((id) =>
+    [0, 1, 2, 3].map((b) => figur(`zh_lk_${id}_idle-s-${b}`, 'O-3', 's', 'lehrkraft'))),
   // V-01 Kleinwagen 32 Richtungen × 2 Farben (blau r00 = R-05)
   ...['blau', 'creme'].flatMap((l) => Array.from({ length: 32 }, (_, k) => k).filter((k) => !(l === 'blau' && k === 0))
     .map((k) => sprite(`shared_veh_kleinwagen-${l}_r${String(k).padStart(2, '0')}`, 'fahrzeug', 52, 52, 'V-01', [26, 26], { rand: ['N0', 'N1'], ankerMitte: 'xy', schattenVersatz: [2, 2] }))),

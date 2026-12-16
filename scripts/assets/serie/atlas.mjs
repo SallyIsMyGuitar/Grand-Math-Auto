@@ -20,6 +20,8 @@ export function atlasIds() {
   for (const lk of ['herr-winkel', 'frau-bruchmann']) for (let i = 0; i < 4; i++) ids.push(`zh_lk_${lk}_idle-s-${i}`);
   for (const lack of ['blau', 'creme']) for (let k = 0; k < 32; k++) ids.push(`shared_veh_kleinwagen-${lack}_r${String(k).padStart(2, '0')}`);
   for (let i = 0; i < 3; i++) ids.push(`zh_deko_brunnen_b${i}`);
+  // O-3: weitere Lehrkräfte am Ende (bestehende Lagen bleiben unverändert)
+  for (const lk of ['herr-ziffer', 'herr-komma', 'frau-mass', 'frau-kubik', 'herr-unbekannt', 'frau-zufall']) for (let i = 0; i < 4; i++) ids.push(`zh_lk_${lk}_idle-s-${i}`);
   return ids;
 }
 

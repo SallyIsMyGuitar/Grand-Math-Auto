@@ -85,6 +85,7 @@ export function erzeugen(ZIEL) {
   bogen('kontaktbogen_figuren_4richtungen', ['n', 'o', 's', 'w'].map((r) => fig('shared_fig_spieler', r)).concat([
     ['zh_lk_herr-winkel_idle-s-0', 'zh_lk_herr-winkel_idle-s-1', 'zh_lk_herr-winkel_idle-s-2', 'zh_lk_herr-winkel_idle-s-3'],
     ['zh_lk_frau-bruchmann_idle-s-0', 'zh_lk_frau-bruchmann_idle-s-1', 'zh_lk_frau-bruchmann_idle-s-2', 'zh_lk_frau-bruchmann_idle-s-3'],
+    ...['herr-ziffer', 'herr-komma', 'frau-mass', 'frau-kubik', 'herr-unbekannt', 'frau-zufall'].map((lk) => [0, 1, 2, 3].map((n) => `zh_lk_${lk}_idle-s-${n}`)),
   ]));
   bogen('vergleich_t-l48_8richtungen', ['n', 'no', 'o', 'so', 's', 'sw', 'w', 'nw'].map((r) => fig(r.length === 2 ? 'shared_fig_spieler-v8' : 'shared_fig_spieler', r)));
   bogen('richtungen_t-v32_kleinwagen', ['blau', 'creme'].flatMap((l) => [0, 1, 2, 3].map((z) => Array.from({ length: 8 }, (_, k) => `shared_veh_kleinwagen-${l}_r${r2(z * 8 + k)}`))), 'N4');

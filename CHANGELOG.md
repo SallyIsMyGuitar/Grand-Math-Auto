@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – O-3 Pixel-Sprites der übrigen sechs Lehrkräfte (O-E0, 16.12.2026, 0.9.0-prototype unverändert)
+- Herr Ziffer, Herr Komma, Frau Maß, Frau Kubik, Herr Unbekannt und Frau Zufall als 16 × 24-Pixel-Figuren mit vier Idle-Bildern und Kennzeichen (`scripts/assets/serie/figuren.mjs`); 24 neue Serienassets, Atlas, Kontaktbogen, Rahmen und Assetregister ergänzt; übrige Serienassets bytegleich (strikte Regression bestanden).
+- Im Spiel erscheinen alle acht Lehrkräfte als Pixel-Sprites (`PIXEL_LEHRKRAEFTE`).
+- Tests: Sollbestand 248 Dateien und 206 Serienassets in `assets-serie.test.ts`; Atlasrahmen aller Lehrkräfte in `pixel-art.test.ts`.
+
 ## Unveröffentlicht – O-2 Ausstattung und Schilder als Pixel-Art (O-E0, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/scenes/chunks/pixelDeko.ts`: Bäume (Laub, Nadel), Sträucher, Laternen ohne Leuchthof, Bänke, Blumenkübel und Hecken als Pixel-Art; Gebäudeschilder als Pixelplakette in „Press Start 2P“.
 - Darstellungshinweis `RenderItem.deko` für Ausstattungsobjekte und Kartenbäume (additiv, keine Wirkung auf Kollision oder Spiel).
