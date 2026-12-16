@@ -56,6 +56,7 @@ export function bilder() {
   }
   for (const n of [1, 2, 3]) b[`zh_lk_herr-winkel_idle-s-${n}`] = F.winkel(n);
   for (const n of [0, 1, 2, 3]) b[`zh_lk_frau-bruchmann_idle-s-${n}`] = F.bruchmann(n);
+  for (const id of F.WEITERE_IDS) for (const n of [0, 1, 2, 3]) b[`zh_lk_${id}_idle-s-${n}`] = F.weitereLehrkraft(id, n);
 
   for (const lack of ['blau', 'creme']) for (let k = 0; k < 32; k++) {
     if (lack === 'blau' && k === 0) continue;

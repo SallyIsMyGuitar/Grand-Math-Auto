@@ -17,7 +17,7 @@ Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auft
 |---|---|---|---|
 | O-1 | Boden, Dächer, Wasser, Gebäudeschatten der ganzen Karte als Laufzeit-Pixel-Art (O-E1) | AK-O1-1 nur Farben der Palette v2 (Ausnahmen: Schattenebene 35 %, vorhandene Viertel-Tönung 10 %); AK-O1-2 keine Kantenglättung bei Kreisen und Vielecken; AK-O1-3 Schlagschatten nach Südosten (4 px, N0, 35 %); AK-O1-4 Uferkante W4 mit Uferschatten W1; AK-O1-5 Kartendaten, Kollision und Vertikalschnitt unverändert, Testfixtures weiter im klassischen Stil; AK-O1-6 gesamte Bake-Zeit höchstens etwa 15 % über dem bisherigen Stand (Containermessung) | umgesetzt, Draft-PR |
 | O-2 | Bäume, Sträucher, Hecken, Laternen, Bänke, Blumenkübel und Gebäudeschilder als Pixel-Art | AK-O2-1 nur Palette v2 und Schattenebene; AK-O2-2 Bäume mit Kontur, Lichtkante oben links, Schlagschatten nach Südosten, zwei Arten (Laub, Nadel); AK-O2-3 Laternen ohne Leuchthof (Z58); AK-O2-4 Schilder als Pixelplakette in der Pixelschrift; AK-O2-5 Lage und Größe aus der Objektbox, Kollision und Kartendaten unverändert; AK-O2-6 klassischer Stil unverändert | umgesetzt, Draft-PR |
-| O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte im Maßstab der Spielfigur | folgt | geplant |
+| O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte im Maßstab der Spielfigur | AK-O3-1 Körperraster und Idle-Regeln wie F-02/F-03 (16 × 24, Anker (8, 12), 4 Idle-Bilder); AK-O3-2 Jackenfarbe nach Katalogfarbe, nie die rote Jacke der Spielfigur; AK-O3-3 Kennzeichen nach Katalog (`accessory`); AK-O3-4 Erzeugung nach dem Ausgabeordnerverfahren (GR-54/GR-57), bestehende Serienassets bytegleich; AK-O3-5 alle acht Lehrkräfte als Pixel-Sprites im Spiel | umgesetzt, Draft-PR |
 | O-4 | HUD und Dialog-UI einheitlich; Titel nur „Zahlenheim“ (O-E3) | folgt | geplant |
 | O-5 | Porträts der sieben übrigen Lehrkräfte (O-E2 offen) | folgt | offen |
 | später | Wahrzeichen (Kirche, Schule, Rathaus) über die Asset-Pipeline (O-E1, zweite Stufe) | – | nicht begonnen |
@@ -40,6 +40,13 @@ Vorher-nachher: `docs/zahlenheim/optik/` (Screenshots iPad-Querformat, Container
 - **Schilder:** Pixelplakette (N7, Rahmen N1, Schatten) mit Text in „Press Start 2P“ (8 px, ganzzahlige Oberkante); ist die Schrift beim Backen noch nicht geladen, bleibt die bisherige Schrift auf derselben Plakette.
 - **Grenze:** Schatten benachbarter Bäume können sich überlagern (doppelte Abdunklung); Chunk-Grenzen schneiden einen Baum nur, wenn sein erster Teil den Chunk nicht berührt (Kronenschatten bis 4 px).
 
-## 5. Tests
+## 5. O-3 – Lehrkraftfiguren
+- `scripts/assets/serie/figuren.mjs` `WEITERE_LEHRKRAEFTE`: Herr Ziffer (blaue Jacke, Tafel mit Zählstrichen), Herr Komma (grün, graues Haar, Preisschild), Frau Maß (ocker, Zopf, Maßband), Frau Kubik (blaugrau, Dutt, Kiste), Herr Unbekannt (dunkelblau, Karte mit Fragezeichen), Frau Zufall (rosa, Locken, Würfel); Farben aus Palette v2.
+- 24 neue Serienassets (`art/serie/zahlenheim/lehrkraft/`), Atlas am Ende ergänzt (bestehende Lagen unverändert), Kontaktbogen Figuren erweitert, Begrenzungsrahmen eingefroren (`rahmen.json`), Assetregister ergänzt; Sollbestand 248 Dateien.
+- Ablauf: `serie/erzeugen.mjs --ziel <neu>` (Ausgabevalidierung bestanden), manuelle Übernahme, `serie/regression.mjs` strikt bestanden (bytegleich); alle übrigen Serienassets bytegleich.
+- Spiel: `PIXEL_LEHRKRAEFTE` (`src/scenes/pixelArt/assets.ts`) mit allen acht Lehrkräften; die Vektorfiguren (G8) bleiben nur noch für Karten ohne Pixel-Art.
+
+## 6. Tests
+- O-3: `tests/unit/pixel-art.test.ts` (Atlasrahmen aller acht Lehrkräfte), `tests/unit/assets-serie.test.ts` (Sollbestand 248, 206 Assets).
 - `tests/unit/pixel-stil.test.ts`: O-2 Darstellungshinweise je Objekt, Baum einmal und nur in Palettenfarben, klassischer Stil unverändert; O-1 Palette (45 Farben, Zuordnung, Rampen), Materialzuordnung der Kartenmuster, Pixel-Stil nur mit Palettenfarben und ohne `arc`, Uferkante, klassischer Stil unverändert, Schattenparameter.
 - `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (Poller-Prüfung GRAFIK-05.2): Referenzzeichnung im Pixel-Stil; die Gegenprobe zählt die Vektorkontur auch in ihrer Palettenfarbe N8.

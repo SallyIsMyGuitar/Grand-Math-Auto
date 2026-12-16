@@ -202,5 +202,58 @@ export function bruchmann(bild) {
   return dropShadow(fromRows(zuZeilen(lehrkraftIdle(rows, bild, new Set(['x', 'z', 'c']))), BRUCHMANN), 2, 2);
 }
 
+/**
+ * O-3 (Optik Zahlenheim): Weltfiguren der übrigen sechs Lehrkräfte nach demselben Körperraster und denselben
+ * Idle-Regeln wie F-02/F-03. Jackenfarbe nach der Katalogfarbe (src/characters/teachers.ts), auf Palette v2 abgebildet;
+ * Kennzeichen (ZD-20, Katalog `accessory`) in der rechten Hand (Spalten 11–15, Zeilen 16–21). Nicht freigegeben.
+ */
+const RAHMEN_K = (zeilen) => zeilen.flatMap((z, i) => [...z].map((c, j) => [11 + j, 16 + i, c]).filter(([, , c]) => c !== '.'));
+export const WEITERE_LEHRKRAEFTE = {
+  // Herr Ziffer: blaue Jacke (Katalog 0x4f7fb8), kurzes schwarzes Haar, Kennzeichen Tafel mit Zählstrichen
+  'herr-ziffer': {
+    farben: { K: 'N0', o: 'B3', R: 'A4', r: 'W1', e: 'N2', h: 'N1', d: 'N0', s: 'H4', S: 'H3', w: 'N8', n: 'N1', x: 'G2', y: 'N8' },
+    patch: RAHMEN_K(['KKKKK', 'KyxyK', 'KyyyK', 'KyxyK', 'KKKKK']),
+    kennzeichen: ['x', 'y'],
+  },
+  // Herr Komma: grüne Jacke (0x5e9e6e), graues Haar, Kennzeichen Preisschild
+  'herr-komma': {
+    farben: { K: 'N0', o: 'G4', R: 'G3', r: 'G2', e: 'N6', h: 'N5', d: 'N4', s: 'H4', S: 'H3', w: 'N8', n: 'B1', x: 'N8', z: 'A2' },
+    patch: RAHMEN_K(['.KKKK', 'KxxzK', 'KxxxK', '.KxxK', '..KK.']),
+    kennzeichen: ['x', 'z'],
+  },
+  // Frau Maß: ockerfarbene Jacke (0xd49a3a), rotbraunes Haar mit Zopf, Kennzeichen Maßband
+  'frau-mass': {
+    farben: { K: 'N0', o: 'E4', R: 'E3', r: 'E2', e: 'H2', h: 'H1', d: 'R1', s: 'H4', S: 'H3', w: 'N8', n: 'N1', x: 'A1', z: 'N1' },
+    patch: [[7, 6, 'K'], [8, 6, 'K'], [7, 7, 'h'], [8, 7, 'd'], [7, 5, 'K'], [8, 5, 'K'], ...RAHMEN_K(['.KKK.', 'KxxxK', 'KxzxK', 'KxxxK', '.KKK.'])],
+    kennzeichen: ['x', 'z'],
+  },
+  // Frau Kubik: blaugraue Jacke (0x6c7a89), blondes Haar mit Dutt, Kennzeichen Kiste
+  'frau-kubik': {
+    farben: { K: 'N0', o: 'B3', R: 'B2', r: 'B1', e: 'E4', h: 'E3', d: 'E2', s: 'H4', S: 'H3', w: 'N8', n: 'N1', x: 'E4', y: 'E3', z: 'E2' },
+    patch: [[7, 6, 'K'], [8, 6, 'K'], [7, 7, 'e'], [8, 7, 'h'], ...RAHMEN_K(['KKKKK', 'KxxxK', 'KyyyK', 'KyyzK', 'KKKKK'])],
+    kennzeichen: ['x', 'y', 'z'],
+  },
+  // Herr Unbekannt: dunkelblaue Jacke (0x3f4a73), dunkles Haar, Kennzeichen Karte mit Fragezeichen
+  'herr-unbekannt': {
+    farben: { K: 'N0', o: 'B2', R: 'B1', r: 'N1', e: 'N3', h: 'N2', d: 'N1', s: 'H3', S: 'H2', w: 'N8', n: 'N1', x: 'N8', y: 'A4' },
+    patch: RAHMEN_K(['KKKKK', 'KyyxK', 'KxxyK', 'KxyxK', 'KxxxK', 'KKKKK']),
+    kennzeichen: ['x', 'y'],
+  },
+  // Frau Zufall: rosa Jacke (0xb8567c), lockiges blondes Haar, Kennzeichen Würfel
+  'frau-zufall': {
+    farben: { K: 'N0', o: 'H4', R: 'A7', r: 'R2', e: 'E4', h: 'E3', d: 'E2', s: 'H3', S: 'H2', w: 'N8', n: 'N1', x: 'N8', y: 'N0' },
+    patch: [[4, 9, 'K'], [11, 9, 'K'], [5, 9, 'h'], [10, 9, 'd'], ...RAHMEN_K(['KKKKK', 'KyxxK', 'KxyxK', 'KxxyK', 'KKKKK'])],
+    kennzeichen: ['x', 'y'],
+  },
+};
+export const WEITERE_IDS = Object.keys(WEITERE_LEHRKRAEFTE);
+/** Idle-Bild 0–3 einer der weiteren Lehrkräfte (Blick Süden). */
+export function weitereLehrkraft(id, bild) {
+  const lk = WEITERE_LEHRKRAEFTE[id];
+  if (!lk) throw new Error(`Unbekannte Lehrkraft ${id}`);
+  const rows = patch(KOERPER_SUED, lk.patch);
+  return dropShadow(fromRows(zuZeilen(lehrkraftIdle(rows, bild, new Set(lk.kennzeichen))), lk.farben), 2, 2);
+}
+
 export const RICHTUNGEN_4 = ['n', 'o', 's', 'w'];
 export const RICHTUNGEN_8 = ['n', 'no', 'o', 'so', 's', 'sw', 'w', 'nw'];

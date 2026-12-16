@@ -47,7 +47,7 @@ describe('Atlasbilder', () => {
     expect(namen.size).toBe(24 + 24 + 64 + 3);
   });
   it('Lehrkraft-Ruhebilder vorhanden (4 je Lehrkraft), Figurenrahmen 16 × 24, Fahrzeuge 52 × 52', () => {
-    for (const lk of ['herr-winkel', 'frau-bruchmann']) for (let i = 0; i < 4; i++) expect(atlas.frames[`zh_lk_${lk}_idle-s-${i}`]!.frame).toMatchObject({ w: 16, h: 24 });
+    for (const lk of ['herr-winkel', 'frau-bruchmann', 'herr-ziffer', 'herr-komma', 'frau-mass', 'frau-kubik', 'herr-unbekannt', 'frau-zufall']) for (let i = 0; i < 4; i++) expect(atlas.frames[`zh_lk_${lk}_idle-s-${i}`]!.frame).toMatchObject({ w: 16, h: 24 });
     expect(atlas.frames['shared_veh_kleinwagen-creme_r17']!.frame).toMatchObject({ w: 52, h: 52 });
   });
   it('Animation nur aus Simulationsschritten (deterministisch, negative Schritte wie 0)', () => {

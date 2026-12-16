@@ -2,10 +2,10 @@ import { MANIFEST } from './manifest.mjs';
 
 /**
  * Vollständiger Sollbestand der Serienproduktion GRAFIK-04.2 (GR-55, auf die Serie übertragen mit GR-57):
- * 182 Serienassets unter art/serie/, 29 Dokumentationsausgaben unter docs/zahlenheim/grafik-04-2/
+ * 206 Serienassets unter art/serie/ (182 aus GRAFIK-04.2, 24 Lehrkraftbilder aus O-3), 29 Dokumentationsausgaben unter docs/zahlenheim/grafik-04-2/
  * (Kontaktbögen und Erprobungsbögen je 1×/4×, Animationsvorschauen als GIF, Referenzkomposition 1×/2×/4×, Weltschicht 2×)
  * und 13 Auslieferungsdateien unter art/atlas/ (GRAFIK-05: Sprite-Atlas und Weltschicht je PNG + JSON, 6 UI-Grafiken,
- * Porträt, Schrift, OFL-Text) = 224 Dateien.
+ * Porträt, Schrift, OFL-Text) = 248 Dateien.
  * Einzige Liste: produktion.mjs schreibt genau diese Pfade, pruefen.mjs --manifest serie --ausgabe vergleicht damit.
  * README, Prompt und Prüfbericht werden nicht erzeugt und gehören nicht zum Sollbestand.
  */

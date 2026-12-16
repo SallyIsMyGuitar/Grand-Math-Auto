@@ -1125,3 +1125,6 @@ Status: umgesetzt auf `claude/grafik-06-startbildschirm`; nicht unabhängig nach
 
 ## 16. O-1 – Laufzeit-Pixel-Art der ganzen Karte (16.12.2026, O-E1)
 Keine neuen Assetdateien: Bodenmuster, Uferkanten und Schatten entstehen zur Laufzeit in den Chunk-Texturen (AP-E05) im Stil der Referenzkacheln R-01 bis R-07 und ausschließlich mit Farben der Palette v2. Einzelheiten, Akzeptanzkriterien und Messwerte: `OPTIK_ZAHLENHEIM.md` Abschnitt 3. Kein Eintrag im Assetregister nötig (keine Datei). Nicht gestalterisch abgenommen.
+
+## 17. O-3 – Weltfiguren der übrigen sechs Lehrkräfte (16.12.2026)
+Serienproduktion nach GR-54/GR-57 erweitert: 24 Lehrkraftbilder (`zh_lk_<id>_idle-s-0…3`), Sollbestand 248 Dateien (206 Serienassets), Atlas `zh_vertikalschnitt_sprites` am Ende ergänzt, Rahmen über `serie/rahmen-einfrieren.mjs --ausgabe` neu eingefroren und von Hand übernommen. Strikte Regression bestanden. Einzelheiten: `OPTIK_ZAHLENHEIM.md` Abschnitt 5. Nicht gestalterisch freigegeben.
