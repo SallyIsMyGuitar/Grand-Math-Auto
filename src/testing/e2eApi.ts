@@ -196,6 +196,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     /** SP-1: Fortschritt der Sitzung (nur lesend) bzw. Ersetzen für Testvorbedingungen (z. B. Stern auf Stufe 1). */
     fortschritt: (): import('../progress').ProgressState => cur().progress.state,
     setzeFortschritt: (state: import('../progress').ProgressState): void => cur().progress.replace(state),
+    entdeckeOrt: (id: string): void => void cur().progress.discoverPlace(id),
     markt: (): { verkaeufer: { id: string; x: number; y: number }[] } => ({
       verkaeufer: cur().core.marketVendors.map(({ provider: p }) => ({ id: p.id, x: p.x, y: p.y })),
     }),

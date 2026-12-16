@@ -203,7 +203,10 @@ test.describe('Menü und Tastaturfokus (GMA-P1-08)', () => {
     await expect(page.getByTestId('menu-resume')).toBeFocused();
     // Fokussierbare Elemente des Menüs in DOM-Reihenfolge (u. a. Lizenzlink und „Weiterspielen“); Tab läuft zyklisch darin
     const reihenfolge = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('[data-testid="menu"] button:not([disabled]), [data-testid="menu"] [href]')].map((e) => e.dataset['testid'] ?? ''),
+      // Ausgeblendete Bereiche (z. B. der Spielstandscode vor „Spielstand sichern“, SP-2) zählen nicht.
+      [...document.querySelectorAll<HTMLElement>('[data-testid="menu"] button:not([disabled]), [data-testid="menu"] [href]')]
+        .filter((e) => !e.closest('[hidden]'))
+        .map((e) => e.dataset['testid'] ?? ''),
     );
     expect(reihenfolge).toContain('menu-resume');
     expect(reihenfolge.length).toBeGreaterThan(1);

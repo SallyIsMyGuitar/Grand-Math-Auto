@@ -22,6 +22,7 @@ export class ProgressStore {
   /** Zuletzt gesicherter Stand (Code angezeigt bzw. geladen); Vergleichsbasis für „ungesichert“. */
   private saved: ProgressState;
   private readonly listeners = new Set<ProgressListener>();
+  private readonly savedListeners = new Set<() => void>();
 
   constructor(initial: ProgressState = emptyProgress()) {
     this.current = initial;
@@ -37,9 +38,21 @@ export class ProgressStore {
     return !sameProgress(this.current, this.saved);
   }
 
+  /** Zuletzt gesicherter Stand. */
+  get gesicherterStand(): ProgressState {
+    return this.saved;
+  }
+
   /** Markiert den aktuellen Stand als gesichert (Code angezeigt oder geladen). */
   markSaved(): void {
     this.saved = this.current;
+    for (const l of [...this.savedListeners]) l();
+  }
+
+  /** SP-2: Meldung nach `markSaved` (Tab-Sicherung, Menüanzeige). */
+  onSaved(listener: () => void): () => void {
+    this.savedListeners.add(listener);
+    return () => this.savedListeners.delete(listener);
   }
 
   onChange(listener: ProgressListener): () => void {
@@ -51,6 +64,13 @@ export class ProgressStore {
   replace(state: ProgressState): void {
     this.current = state;
     this.saved = state;
+    this.emit([]);
+  }
+
+  /** Wiederherstellung aus der Tab-Sicherung (SP-2): Stand und zuletzt gesicherter Stand getrennt. */
+  restore(state: ProgressState, saved: ProgressState): void {
+    this.current = state;
+    this.saved = saved;
     this.emit([]);
   }
 

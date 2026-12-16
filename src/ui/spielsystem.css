@@ -1,0 +1,105 @@
+/* Spielsystem (SP-1 ff., SPIELSYSTEM.md): Stufenwahl, Spielstandscode, Einblendungen, Abenteuerbuch.
+   Eigene Datei, damit die Optik-Überarbeitung in styles.css unabhängig bleibt. Farben aus den UI-Variablen. */
+
+.dialog-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.dialog-stage[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.dialog-stage-hint {
+  margin: 4px 0 8px;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+/* SP-2: Spielstand im Menü */
+.menu-unsaved {
+  margin: 0 0 12px;
+  font-weight: 700;
+  color: var(--ui-accent);
+}
+.save-panel {
+  margin: 12px 0;
+  padding: 12px;
+  border: 2px dashed var(--ui-accent);
+  border-radius: 8px;
+}
+.save-panel h3 {
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+.save-code {
+  margin: 0 0 8px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 1.25em;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.save-status {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+}
+.save-hint {
+  margin: 8px 0 0;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+/* SP-2: Spielstand laden auf dem Startbildschirm */
+.wa-laden {
+  margin: 16px auto 0;
+  max-width: 520px;
+  text-align: center;
+}
+.wa-laden-knopf,
+.wa-laden-ok {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  color: var(--ui-fg);
+  background: transparent;
+  border: 2px solid var(--ui-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.wa-laden-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.wa-laden-form[hidden] {
+  display: none;
+}
+.wa-laden-eingabe {
+  flex: 1 1 260px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 16px; /* verhindert das automatische Hineinzoomen in Safari */
+  text-transform: uppercase;
+  border-radius: 8px;
+  border: 2px solid var(--ui-border);
+}
+.wa-laden-status {
+  flex-basis: 100%;
+  min-height: 1.2em;
+  margin: 4px 0 0;
+}
+.wa-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

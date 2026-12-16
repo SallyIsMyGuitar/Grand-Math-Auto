@@ -5,7 +5,7 @@ import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type Missio
 import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
 import { abandonMission } from '../missions/state';
 import type { MissionRecipe, MissionSize, MissionStage } from '../missions/types';
-import { isTeacherId, stageUnlocked, type ProgressStore } from '../progress';
+import { encodeProgress, isTeacherId, stageUnlocked, type ProgressStore } from '../progress';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
@@ -99,12 +99,21 @@ export class Hud {
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p id="menu-desc">Technischer Prototyp. Spielstand und Einstellungen sind noch nicht verfügbar; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
+          <p id="menu-desc">Technischer Prototyp. Dein Fortschritt bleibt dauerhaft nur über den Spielstandscode erhalten; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
+          <p class="menu-unsaved" data-testid="menu-unsaved" hidden>Du hast neuen Fortschritt, der noch nicht gesichert ist.</p>
+          <section class="save-panel" data-testid="save-panel" aria-labelledby="save-title" hidden>
+            <h3 id="save-title">Dein Spielstandscode</h3>
+            <p class="save-code" data-testid="save-code"></p>
+            <button type="button" class="menu-resume save-copy" data-testid="save-copy">Code kopieren</button>
+            <p class="save-status" data-testid="save-status" role="status"></p>
+            <p class="save-hint">Schreib dir den Code auf oder mach ein Foto davon, aber ohne deinen Namen. Auf dem Startbildschirm lädst du ihn mit „Spielstand laden“.</p>
+          </section>
           ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
+          <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
         </div>
       </div>`;
 
@@ -142,6 +151,12 @@ export class Hud {
     this.listen(this.menuButton, 'click', () => this.setPaused(true));
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
     this.listen(q<HTMLButtonElement>('[data-testid="menu-worlds"]'), 'click', () => this.zurWeltenauswahl());
+    this.listen(q<HTMLButtonElement>('[data-testid="menu-save"]'), 'click', () => this.showSaveCode());
+    this.listen(q<HTMLButtonElement>('[data-testid="save-copy"]'), 'click', () => void this.copySaveCode());
+    if (this.progress) {
+      const update = (): void => this.updateUnsavedHint();
+      this.cleanups.push(this.progress.onChange(update), this.progress.onSaved(update));
+    }
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
     // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
@@ -198,9 +213,48 @@ export class Hud {
     return this.paused;
   }
 
+  /** SP-2: Hinweis auf ungesicherten Fortschritt im Menü. */
+  private updateUnsavedHint(): void {
+    const el = this.menu.querySelector<HTMLElement>('[data-testid="menu-unsaved"]');
+    if (el) el.hidden = !this.progress?.unsaved;
+  }
+
+  /** SP-2: Spielstandscode anzeigen (gegliedert, markierbar) und den Stand als gesichert vermerken. */
+  private showSaveCode(): void {
+    if (!this.progress || this.activeOverlay !== this.menu) return;
+    const panel = this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!;
+    panel.querySelector('[data-testid="save-code"]')!.textContent = encodeProgress(this.progress.state);
+    panel.querySelector('[data-testid="save-status"]')!.textContent = '';
+    panel.hidden = false;
+    this.progress.markSaved();
+    panel.querySelector<HTMLButtonElement>('[data-testid="save-copy"]')!.focus({ preventScroll: true });
+  }
+
+  /** Kopiert den Code in die Zwischenablage; ohne Berechtigung wird der Code zum Abschreiben markiert. */
+  private async copySaveCode(): Promise<void> {
+    const panel = this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!;
+    const codeEl = panel.querySelector<HTMLElement>('[data-testid="save-code"]')!;
+    const status = panel.querySelector<HTMLElement>('[data-testid="save-status"]')!;
+    try {
+      await navigator.clipboard.writeText(codeEl.textContent ?? '');
+      status.textContent = 'Kopiert. Füge den Code zum Beispiel in deine Notizen ein.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(codeEl);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      status.textContent = 'Kopieren ist hier nicht möglich. Der Code ist markiert: Schreib ihn ab oder mach ein Foto.';
+    }
+  }
+
   /** Menü öffnen/schließen. Schließt auch einen offenen Anbieterdialog. */
   setPaused(paused: boolean): void {
     if (this.paused === paused || this.missionOverlay.isOpen) return;
+    if (paused) {
+      this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!.hidden = true;
+      this.updateUnsavedHint();
+    }
     if (paused) this.openOverlay(this.menu, this.resumeButton);
     else this.closeOverlay();
   }

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – SP-2 Spielstandscode und Tab-Sicherung (S-E2, S-E3, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/progress/code.ts`: Spielstandscode Version 1 (100 Bit, `GMA-XXXX-XXXX-XXXX-XXXX-XXXX`, Crockford-Base32, CRC-16 erkennt jeden Einzelzeichenfehler und jede Vertauschung benachbarter Zeichen), tolerante Eingabe, verständliche Fehlermeldungen.
+- Spielmenü: „Spielstand sichern“ zeigt den Code mit „Code kopieren“ (Rückfall: Markieren) und Ablagehinweis ohne Namen (S-E4); Hinweis auf ungesicherten Fortschritt.
+- Startbildschirm: „Spielstand laden“ mit Eingabefeld; ungesicherter Fortschritt wird erst nach Bestätigung ersetzt.
+- Neu `src/progress/sitzung.ts`: Tab-Sicherung im `sessionStorage` (nur der Code), Wiederherstellung beim Neuladen, Rückfrage beim Verlassen mit ungesichertem Fortschritt (nicht im E2E-Build).
+- Neue Stildatei `src/ui/spielsystem.css`.
+- Tests: neue `tests/unit/progress-code.test.ts`, `tests/e2e/cross/spielsystem-spielstand.spec.ts`; `weltenauswahl.spec.ts` (Fokusfalle mit „Spielstand laden“) und `app.spec.ts` (ausgeblendete Menüelemente) angepasst.
+
 ## Unveröffentlicht – SP-1 Fortschrittskern (S-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/progress/`: Fortschrittsmodell (globales XP-Konto, je Lehrkraft entdeckt, drei Sterne, Spezialmission; entdeckte Orte), zehn Ränge mit den Grenzen aus S-E1, Freischaltung Stufe n + 1 durch Stern auf Stufe n, Spezialmission nach dem ersten Stern, Meisterabzeichen abgeleitet; `ProgressStore` für die Sitzung (in `main.ts`, übersteht Neustarts der Instanz).
 - `balancing.ts`: XP endgültig (S-E1), neue Belohnungen `XP_REWARD` (Spezialmission 100, besonderer Ort 50, Entdeckungsort 20).
