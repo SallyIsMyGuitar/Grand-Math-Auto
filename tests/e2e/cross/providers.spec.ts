@@ -103,8 +103,10 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     await expect(dialog(page)).toBeVisible();
     await expect(visibleDialogs(page)).toHaveCount(1);
     await expect(page.getByTestId('dialog-title')).toHaveText('Lehrkraft (Platzhalter)');
-    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Bruchrechnung');
-    await expect(page.getByTestId('dialog-offer-count')).toHaveText('5 Aufgaben');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Bruchrechnung – Stufe 1');
+    // MA-4: Größenwahl mit Vorauswahl Standardauftrag statt fester Anzahl.
+    await expect(page.getByTestId('dialog-size-5')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('dialog-sizes').getByRole('radio')).toHaveCount(3);
     await expect(page.getByTestId('dialog-discovery')).toBeVisible();
     // „Annehmen“ und „Schließen“; Öffnen und Schließen startet keine Mission.
     await expect(dialog(page).getByRole('button')).toHaveCount(2);
@@ -126,7 +128,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     await keys.tap('KeyL');
     await expect(visibleDialogs(page)).toHaveCount(1);
     await expect(page.getByTestId('dialog-title')).toHaveText('Auftragsterminal');
-    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Gemischte Aufgaben');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Gemischte Aufgaben – Stufe 1');
     await expect(page.getByTestId('dialog-discovery')).toBeHidden();
     const s = await snap(page);
     expect(s.dialogProviderId).toBe('terminal-01');
@@ -170,8 +172,8 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     await standNear(page, 'terminal', 'Öffnen');
     await page.keyboard.press('KeyL');
     await expect(page.getByTestId('dialog-close')).toBeFocused();
-    // Zwei Schaltflächen („Annehmen“, „Schließen“): Tab wechselt nur zwischen beiden, der Fokus verlässt den Dialog nie.
-    for (const [combo, focused] of [['Tab', 'dialog-accept'], ['Tab', 'dialog-close'], ['Shift+Tab', 'dialog-accept'], ['Shift+Tab', 'dialog-close']] as const) {
+    // Tab-Ziele: gewählte Größe (Radiogruppe, MA-4), „Annehmen“, „Schließen“; der Fokus verlässt den Dialog nie.
+    for (const [combo, focused] of [['Tab', 'dialog-size-5'], ['Tab', 'dialog-accept'], ['Tab', 'dialog-close'], ['Shift+Tab', 'dialog-accept'], ['Shift+Tab', 'dialog-size-5'], ['Shift+Tab', 'dialog-close']] as const) {
       await page.keyboard.press(combo);
       await expect(page.getByTestId(focused)).toBeFocused();
     }

@@ -7,7 +7,8 @@
 //   ?mode=mission-lehrkraft-01-brueche&seed=abc         Mission mit dem Missionskern
 
 import { generators, generateTask } from '../math/registry';
-import { acceptMission, generateMissionTasks, getMissionDefinition } from '../missions';
+import { acceptMission, generateMissionTasks } from '../missions';
+import { testMissionDefinition } from './fixtureMissions';
 import type { MissionDefinition, MissionState } from '../missions';
 import { TaskOverlay } from '../ui/taskOverlay/overlay';
 import type { DifficultyLevel } from '../math/types';
@@ -50,13 +51,14 @@ function startState(): { state: MissionState; title: string } {
       title: 'Testaufgabe',
       description: 'Einzelaufgabe der Testansicht',
       taskCount: 1,
-      level,
-      generatorIds: [generatorId],
+      stage: 1,
+      pool: [{ generatorId, generatorLevel: level }],
       distinctGenerators: false,
+      offered: false,
     };
     return { state: acceptMission({ status: 'idle' }, definition, [generateTask(generatorId, level, seed)]), title: definition.title };
   }
-  const definition = getMissionDefinition(mode);
+  const definition = testMissionDefinition(mode);
   return { state: acceptMission({ status: 'idle' }, definition, generateMissionTasks(definition, seed)), title: definition.title };
 }
 

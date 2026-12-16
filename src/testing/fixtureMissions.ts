@@ -1,0 +1,70 @@
+// Diedorf-Testmissionen (D24, seit MA-4 reine Testfixture): nur im instrumentierten E2E-Build und in Tests.
+// Die Terminal-Mission gehört nicht mehr zum Spiel (M-E6, N20); sie bleibt hier, weil sie als einzige Mission alle
+// Antworttypen (Zahl, Bruch, Auswahl) im vollständigen Spielablauf abdeckt.
+
+import { getMissionDefinition, missionRecipes, recipeEntries } from '../missions/definitions';
+import type { MissionDefinition, MissionId, MissionRecipe, MissionSize } from '../missions/types';
+
+/** Die 25 technisch freigegebenen Generatorfamilien (P2.2.1 bis P2.2.5); keine davon ist fachlich freigegeben. */
+export const TECHNICALLY_RELEASED_GENERATOR_IDS = [
+  'M05-INT-01',
+  'M05-INT-02',
+  'M05-INT-03',
+  'M06-FRAC-01',
+  'M06-FRAC-02',
+  'M05-GRO-01',
+  'M05-GRO-02',
+  'M05-GRO-03',
+  'M05-GRO-04',
+  'M05-GRO-05',
+  'M05-GEO-01',
+  'M05-GEO-02',
+  'M05-GEO-03',
+  'M06-GEO-01',
+  'M06-GEO-02',
+  'M06-GEO-03',
+  'M06-GEO-04',
+  'M06-GEO-05',
+  'M06-GEO-06',
+  'M06-ALG-01',
+  'M06-ALG-02',
+  'M06-ALG-03',
+  'M06-PROP-01',
+  'M06-PROP-02',
+  'M06-PROP-03',
+] as const;
+
+export const fixtureMissionRecipes: readonly MissionRecipe[] = [
+  {
+    id: 'mission-lehrkraft-01-brueche',
+    type: 'math_challenge',
+    providerId: 'lehrkraft-01',
+    topicId: 'RS-M6-LB1',
+    title: 'Bruchrechnung',
+    description: 'Aufgaben zu Brüchen.',
+    stage: 1,
+    pool: /* @__PURE__ */ recipeEntries(['M06-FRAC-01', 'M06-FRAC-02'], 1),
+    distinctGenerators: false,
+    offered: true,
+  },
+  {
+    id: 'mission-terminal-01-gemischt',
+    type: 'math_challenge',
+    providerId: 'terminal-01',
+    topicId: null,
+    title: 'Gemischte Aufgaben',
+    description: 'Aufgaben aus verschiedenen Themen.',
+    stage: 1,
+    pool: /* @__PURE__ */ recipeEntries(TECHNICALLY_RELEASED_GENERATOR_IDS, 1),
+    distinctGenerators: true,
+    offered: true,
+  },
+];
+
+/** Katalog des E2E-Builds: produktive Rezepte plus Diedorf-Testmissionen. */
+export const testMissionCatalog: readonly MissionRecipe[] = /* @__PURE__ */ missionRecipes.concat(fixtureMissionRecipes);
+
+/** Definition aus dem Testkatalog (Vorgabe: Standardauftrag). */
+export function testMissionDefinition(id: MissionId, size: MissionSize = 5): MissionDefinition {
+  return getMissionDefinition(id, size, testMissionCatalog);
+}

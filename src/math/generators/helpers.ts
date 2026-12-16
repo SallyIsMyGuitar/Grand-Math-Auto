@@ -172,8 +172,10 @@ export function normalizeNegativeZero(value: unknown): unknown {
 
 /**
  * Musterlösung zum Vereinfachen eines tatsächlich vorliegenden Bruchs n/d (d > 0):
- * Zähler 0, Nenner teilt Zähler, ggT > 1 (mit Kürzungsfaktor) oder bereits gekürzt.
+ * Zähler 0, Nenner teilt Zähler, gemeinsamer Kürzungsfaktor > 1 oder bereits gekürzt.
  * Die Aussage „bereits vollständig gekürzt“ erscheint nur, wenn ggT(|n|; d) = 1 gilt.
+ * Sichtbare Texte und Formeln verwenden weder „ggT“ noch „größter gemeinsamer Teiler“ (K-O, Q16);
+ * der Kürzungsfaktor wird über die gemeinsame Teilbarkeit von Zähler und Nenner begründet.
  */
 export function simplifySteps(n: number, d: number): SolutionStep[] {
   if (d <= 1) {
@@ -196,15 +198,15 @@ export function simplifySteps(n: number, d: number): SolutionStep[] {
   if (g === 1) {
     return [
       {
-        text: `Zähler und Nenner haben keinen gemeinsamen Teiler außer 1; der Bruch ist bereits vollständig gekürzt:`,
-        formula: `\\operatorname{ggT}(${absN}; ${d}) = 1`,
+        text: `Zähler ${absN} und Nenner ${d} haben keinen gemeinsamen Teiler außer 1; der Bruch ist bereits vollständig gekürzt:`,
+        formula: raw,
       },
     ];
   }
   return [
     {
-      text: `Größten gemeinsamen Teiler von Zähler und Nenner bestimmen; er ist der Kürzungsfaktor:`,
-      formula: `\\operatorname{ggT}(${absN}; ${d}) = ${g}`,
+      text: `Zähler ${absN} und Nenner ${d} sind beide durch ${g} teilbar; mit ${g} kürzt du in einem Schritt vollständig:`,
+      formula: `${absN} : ${g} = ${absN / g}, \\quad ${d} : ${g} = ${d / g}`,
     },
     {
       text: `Zähler und Nenner durch den Kürzungsfaktor ${g} dividieren:`,

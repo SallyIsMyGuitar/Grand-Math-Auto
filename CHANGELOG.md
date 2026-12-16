@@ -1,5 +1,36 @@
 # Changelog
 
+## Unveröffentlicht – MA-5 Prüfvorlage und iPad-Prüfliste (M-E7, 15.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/testing/reviewSheet.ts` (`selectReviewTasks`: je Pooleintrag 15 verschiedene Aufgaben, reihum über alle Varianten, feste Seeds `pruefvorlage#<Rezept>#<Eintrag>#<i>`; `renderReviewSheet`: druckbares HTML mit KaTeX, Spalten Aufgabe, erwartete Antwort mit Formforderung, Hinweis 1, Hinweis 2, Musterlösung, Befund).
+- Neu `scripts/pruefvorlage.mjs <neuer-ordner> [rezept-id …] [--pdf]`: schreibt nur in einen neu angelegten Ordner außerhalb von `src/`, kopiert KaTeX-CSS und Schriften, optional PDF über Playwright.
+- Neu `PRUEFLISTE_MISSIONEN_IPAD.md`: manuelle Prüfung auf dem iPad (fachliche Abnahme, Dialog, Ablauf je Größe, Ergebnis, Abbruch, System).
+- Tests: `tests/unit/review-sheet.test.ts`. Kein Spielcode geändert.
+
+## Unveröffentlicht – MA-4 Auftrag bei Frau Bruchmann mit Größenwahl (M-E2, M-E5, M-E6, 15.12.2026, 0.9.0-prototype unverändert)
+- Frau Bruchmann bietet in Zahlenheim „Bruchrechnung – Stufe 1“ an (`frau-bruchmann-s1`, `offered: true`); alle übrigen Lehrkräfte bleiben reine Charakterdialoge (G9 je Lehrkraft).
+- Anbieterdialog: Größenwahl als Radiogruppe „Kurzauftrag · 3 Aufgaben“, „Standardauftrag · 5 Aufgaben“, „Großauftrag · 10 Aufgaben“; Vorauswahl Standard bei jedem Öffnen; Pfeiltasten wechseln, Tab erreicht nur die gewählte Größe; Auswahl über ●/○ und Rahmen, nicht nur Farbe; Touchziele mindestens 48 px hoch.
+- Produktiver Rezeptkatalog enthält nur noch Frau Bruchmann. Die Diedorf-Missionen (Lehrkraft, Terminal) liegen in `src/testing/fixtureMissions.ts` und werden nur im E2E-Build übergeben (`createApp(…, recipes)`); `verify-prod-build.mjs` prüft, dass sie nicht im Produktionsbundle landen. Die Terminal-Mission gehört damit nicht mehr zum Spiel (N20).
+- Menütext: „Mathematikaufträge gibt es bei den Lehrkräften.“
+- Fokusfalle im Dialog berücksichtigt nur Tab-Ziele (`tabIndex ≥ 0`).
+- Tests: neue `tests/e2e/cross/zahlenheim-mission.spec.ts` (Dialog, Tastatur, Touchziel, Annahme je Größe, Abbruch, vollständiger Kurzauftrag mit Ergebnis, Wiederholung); bestehende Anbieter-, Lehrkraft- und Missionstests angepasst.
+
+## Unveröffentlicht – MA-3 Auswertung nach XP und Stern (M-E3, 15.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/missions/balancing.ts` (vorläufige Werte: XP-Faktoren 10/5/2 je Stufe, Sternschwelle 80 % aufgerundet → 3/3, 4/5, 8/10) und `src/missions/evaluation.ts` (`rateTask`, `evaluateMission`), reine Funktionen ohne Speicherung.
+- Ergebnisübersicht des Aufgabenoverlays: oberhalb der Statistik „Richtig im ersten Versuch: x von n“, „Erhaltene XP: …“ und „★ Stern erreicht!“ bzw. „Für einen Stern brauchst du k von n richtige Erstversuche ohne Hilfe.“ (`data-ov="result"`).
+- Tests: `tests/unit/missions-evaluation.test.ts` (Schwellen, XP je Kategorie und Stufe, `needs_form`, Hinweis 1, Musterlösung, ungültige Eingaben, Abbruch); E2E-Lebenszyklus prüft die Ergebniszeilen.
+
+## Unveröffentlicht – MA-2 Missionskern: Rezepte, Größe bei Annahme, Stufe entkoppelt (M-E2, M-E3, E-01, 15.12.2026, 0.9.0-prototype unverändert)
+- `src/missions`: `MissionDefinition` (feste Anzahl, `level`, `generatorIds`) ersetzt durch `MissionRecipe` (Stufe 1–3, Aufgabenpool aus `{ generatorId, generatorLevel }`, `offered`) plus Größe bei der Annahme (`missionDefinition(recipe, taskCount)`). Größen 3/5/10, Vorauswahl 5 (`MISSION_SIZES`, `DEFAULT_MISSION_SIZE`).
+- Generierung erzeugt jede Aufgabe auf dem Generatorniveau ihres Pooleintrags; die Missionsstufe ist davon unabhängig. `checkTaskSequence` prüft Familie und Niveau gegen den Pool statt Niveau = Stufe. Ausgewogene Verteilung bei zwei Einträgen: 2:1, 3:2, 5:5.
+- Aufgabenseed jetzt `<Missionsseed>#<Rezept-ID>#<Größe>#<Position>#<Versuch>`; `maxMissionSeedLength` hängt von ID und Größe ab (Diedorf-Missionen: 197 bei 5, 196 bei 10 Aufgaben). Aufgabenfolgen bei gleichem Seed unterscheiden sich deshalb vom bisherigen Stand.
+- `MissionController`: `getOffers(providerId)`, `accept(providerId, { recipeId?, size? })` mit neuem Grund `invalid_choice`; nur Rezepte mit `offered: true` werden angeboten. `ActiveMission` trägt `stage`.
+- Rezept `frau-bruchmann-s1` (FRAC-01/02, Niveau 1) angelegt, aber nicht angeboten (bis MA-4 und fachliche Freigabe). Diedorf-Fixture unverändert lauffähig; Angebotstext ohne Zahlwort („Aufgaben zu Brüchen.“), die Anzahl zeigt der Dialog separat.
+- Tests: neue `tests/unit/missions-ma2.test.ts`; P2.3-Tests an das Rezeptmodell angepasst; E2E-Testseed der Terminal-Zeigerprüfung an das neue Seedformat angepasst. Kein UI-, Speicher- oder Weltcode geändert.
+## Unveröffentlicht – MA-1 Q16: kein sichtbares „ggT“ in der Bruchrechnung (15.12.2026, 0.9.0-prototype unverändert)
+- M06-FRAC-01: Hinweise zum Kürzen und zu „Kürzen und Erweitern“ erklären das Kürzen über die gemeinsame Teilbarkeit; kein „ggT“ und kein „größter gemeinsamer Teiler“ mehr (K-O).
+- `simplifySteps` (M06-FRAC-01, M06-FRAC-02): Kürzungsfaktor mit „Zähler n und Nenner d sind beide durch g teilbar“ und den Divisionen begründet; teilerfremde Brüche ohne ggT-Formel.
+- Tests: neue Volltextprüfung `tests/unit/q16-ggt.test.ts`; unabhängige Prüfung der Musterlösungsbehauptungen rechnet den Kürzungsfaktor selbst nach. Aufgaben, Antworten und Fingerprints aller Familien unverändert.
+
 ## Unveröffentlicht – GRAFIK-04.1.18 Pfadbestandteile im Bestandsabgleich und gemeinsame Pfadgrenze (GR-58, 15.12.2026, 0.9.0-prototype unverändert)
 - `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
 - Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.

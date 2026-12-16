@@ -22,9 +22,9 @@ function transitionError(action: string, state: MissionState): Error {
 }
 
 /**
- * Prüft, ob die übergebene Aufgabenfolge zur Definition passt (Anzahl, Familien, Stufe,
- * verschiedene Fingerprints, ggf. verschiedene Familien). Liefert die Befunde, leer = gültig.
- * Die Aufgabenerzeugung selbst ist nicht Teil dieses Moduls.
+ * Prüft, ob die übergebene Aufgabenfolge zur Definition passt: Anzahl, jede Aufgabe aus einem Pooleintrag des Rezepts
+ * (Familie und Generatorniveau, unabhängig von der Missionsstufe, E-01), verschiedene Fingerprints, ggf. verschiedene
+ * Pooleinträge. Liefert die Befunde, leer = gültig. Die Aufgabenerzeugung selbst ist nicht Teil dieses Moduls.
  */
 export function checkTaskSequence(definition: MissionDefinition, tasks: readonly MathTask[]): string[] {
   const issues: string[] = [];
@@ -32,17 +32,16 @@ export function checkTaskSequence(definition: MissionDefinition, tasks: readonly
     issues.push(`erwartet ${definition.taskCount} Aufgaben, erhalten ${tasks.length}`);
   }
   for (const t of tasks) {
-    if (!definition.generatorIds.includes(t.generatorId)) {
+    if (!definition.pool.some((e) => e.generatorId === t.generatorId)) {
       issues.push(`Generator ${t.generatorId} gehört nicht zur Mission`);
-    }
-    if (t.difficulty !== definition.level) {
-      issues.push(`Aufgabe ${t.generatorId} hat Stufe ${t.difficulty} statt ${definition.level}`);
+    } else if (!definition.pool.some((e) => e.generatorId === t.generatorId && e.generatorLevel === t.difficulty)) {
+      issues.push(`Aufgabe ${t.generatorId} hat Generatorniveau ${t.difficulty}, das im Rezept nicht vorgesehen ist`);
     }
   }
   if (new Set(tasks.map((t) => t.fingerprint)).size !== tasks.length) {
     issues.push('identische Aufgaben (gleicher Fingerprint)');
   }
-  if (definition.distinctGenerators && new Set(tasks.map((t) => t.generatorId)).size !== tasks.length) {
+  if (definition.distinctGenerators && new Set(tasks.map((t) => `${t.generatorId}@${t.difficulty}`)).size !== tasks.length) {
     issues.push('Generatorfamilie mehrfach verwendet');
   }
   return issues;
@@ -63,6 +62,7 @@ export function acceptMission(
   }
   const mission: ActiveMission = {
     missionId: definition.id,
+    stage: definition.stage,
     tasks: tasks.map((task) => ({ task, progress: INITIAL_PROGRESS })),
     currentIndex: 0,
   };

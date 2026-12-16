@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { fixtureMissionRecipes, testMissionCatalog, testMissionDefinition } from '../../src/testing/fixtureMissions';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators, getGenerator } from '../../src/math/registry';
@@ -12,7 +13,8 @@ import {
   checkTaskSequence,
   generateMissionTasks,
   getMissionDefinition,
-  missionDefinitions,
+  missionRecipes,
+  poolGeneratorIds,
   missionStatistics,
   nextTask,
   requestHelp,
@@ -26,9 +28,11 @@ import {
 import diedorfTest from '../../src/testing/fixtures/diedorf-test.json';
 import type { MapData } from '../../src/world/types';
 
-const TEACHER = getMissionDefinition('mission-lehrkraft-01-brueche');
-const TERMINAL = getMissionDefinition('mission-terminal-01-gemischt');
+const TEACHER = testMissionDefinition('mission-lehrkraft-01-brueche');
+const TERMINAL = testMissionDefinition('mission-terminal-01-gemischt');
 const map = diedorfTest as MapData;
+const TEACHER_IDS = poolGeneratorIds(TEACHER);
+const TERMINAL_IDS = poolGeneratorIds(TERMINAL);
 
 /** Testfolge: Generator-IDs zyklisch, Seeds fortlaufend. */
 function tasksFor(generatorIds: readonly string[], count: number, prefix = 'm'): MathTask[] {
@@ -37,8 +41,8 @@ function tasksFor(generatorIds: readonly string[], count: number, prefix = 'm'):
   );
 }
 
-const teacherTasks = (): MathTask[] => tasksFor(TEACHER.generatorIds, 5);
-const terminalTasks = (): MathTask[] => tasksFor(TERMINAL.generatorIds.slice(0, 5), 5);
+const teacherTasks = (): MathTask[] => tasksFor(TEACHER_IDS, 5);
+const terminalTasks = (): MathTask[] => tasksFor(TERMINAL_IDS.slice(0, 5), 5);
 
 /** Öffentlicher Ablauf: jede Aufgabe über Musterlösung und Skip bearbeiten, jeweils „Weiter“ → completed. */
 function finishBySkipping(state: MissionState): MissionState {
@@ -58,11 +62,11 @@ function withResults(state: MissionState, results: readonly TaskResult[]): Missi
 
 describe('Missionsdefinitionen', () => {
   it('haben eindeutige, stabile IDs und sind abrufbar', () => {
-    expect(missionDefinitions.map((m) => m.id)).toEqual([
-      'mission-lehrkraft-01-brueche',
-      'mission-terminal-01-gemischt',
-    ]);
+    expect(missionRecipes.map((m) => m.id)).toEqual(['frau-bruchmann-s1']);
+    expect(fixtureMissionRecipes.map((m) => m.id)).toEqual(['mission-lehrkraft-01-brueche', 'mission-terminal-01-gemischt']);
     expect(() => getMissionDefinition('gibt-es-nicht')).toThrow(/Unbekannte Mission/);
+    // MA-4: Die Diedorf-Missionen sind nicht Teil des produktiven Katalogs (Terminal-Mission entfällt, M-E6).
+    expect(() => getMissionDefinition('mission-terminal-01-gemischt')).toThrow(/Unbekannte Mission/);
   });
 
   it('verweisen auf vorhandene Anbieter der passenden Art', () => {
@@ -72,35 +76,38 @@ describe('Missionsdefinitionen', () => {
   });
 
   it('nutzen nur registrierte Generatorfamilien ohne Doppelungen', () => {
-    for (const m of missionDefinitions) {
-      expect(new Set(m.generatorIds).size).toBe(m.generatorIds.length);
-      for (const id of m.generatorIds) expect(() => getGenerator(id)).not.toThrow();
+    for (const m of missionRecipes) {
+      const keys = m.pool.map((e) => `${e.generatorId}@${e.generatorLevel}`);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const id of poolGeneratorIds(m)) expect(() => getGenerator(id)).not.toThrow();
     }
   });
 
-  it('sind Mathematik-Challenges mit fünf Aufgaben auf Stufe 1', () => {
-    for (const m of missionDefinitions) {
+  it('sind Mathematik-Challenges der Stufe 1 mit Generatorniveau 1 (Standardgröße fünf)', () => {
+    for (const r of testMissionCatalog) {
+      const m = testMissionDefinition(r.id);
       expect(m.type).toBe('math_challenge');
       expect(m.taskCount).toBe(5);
-      expect(m.level).toBe(1);
+      expect(m.stage).toBe(1);
+      expect(m.pool.every((e) => e.generatorLevel === 1)).toBe(true);
     }
   });
 
   it('Lehrkraft: Bruchrechnung M06-FRAC-01/02 mit fest zugeordnetem Thema', () => {
-    expect(TEACHER.generatorIds).toEqual(['M06-FRAC-01', 'M06-FRAC-02']);
+    expect(TEACHER_IDS).toEqual(['M06-FRAC-01', 'M06-FRAC-02']);
     expect(TEACHER.distinctGenerators).toBe(false);
-    for (const id of TEACHER.generatorIds) expect(getGenerator(id).topicId).toBe(TEACHER.topicId);
+    for (const id of TEACHER_IDS) expect(getGenerator(id).topicId).toBe(TEACHER.topicId);
   });
 
   it('Terminal: alle 25 freigegebenen Familien, fünf verschiedene je Mission', () => {
     expect(TERMINAL.topicId).toBeNull();
-    expect(TERMINAL.generatorIds).toHaveLength(25);
-    expect([...TERMINAL.generatorIds].sort()).toEqual(generators.map((g) => g.generatorId).sort());
+    expect(TERMINAL_IDS).toHaveLength(25);
+    expect([...TERMINAL_IDS].sort()).toEqual(generators.map((g) => g.generatorId).sort());
     expect(TERMINAL.distinctGenerators).toBe(true);
   });
 
   it('sind JSON-kompatibel', () => {
-    expect(JSON.parse(JSON.stringify(missionDefinitions))).toEqual(missionDefinitions);
+    expect(JSON.parse(JSON.stringify(testMissionCatalog))).toEqual(testMissionCatalog);
   });
 });
 
@@ -115,7 +122,7 @@ describe('Aufgabenfolge prüfen', () => {
     const fremd = [...teacherTasks().slice(0, 4), generateTask('M05-INT-01', 1, 'x')];
     expect(checkTaskSequence(TEACHER, fremd).join()).toMatch(/gehört nicht zur Mission/);
     const stufe2 = [...teacherTasks().slice(0, 4), generateTask('M06-FRAC-01', 2, 'x')];
-    expect(checkTaskSequence(TEACHER, stufe2).join()).toMatch(/Stufe 2 statt 1/);
+    expect(checkTaskSequence(TEACHER, stufe2).join()).toMatch(/Generatorniveau 2, das im Rezept nicht vorgesehen ist/);
   });
 
   it('erkennt identische Aufgaben über den Fingerprint', () => {
@@ -125,7 +132,7 @@ describe('Aufgabenfolge prüfen', () => {
   });
 
   it('verlangt beim Terminal verschiedene Familien, bei der Lehrkraft nicht', () => {
-    const doppelt = [...terminalTasks().slice(0, 4), generateTask(TERMINAL.generatorIds[0]!, 1, 'anders')];
+    const doppelt = [...terminalTasks().slice(0, 4), generateTask(TERMINAL_IDS[0]!, 1, 'anders')];
     expect(checkTaskSequence(TERMINAL, doppelt).join()).toMatch(/mehrfach/);
     expect(checkTaskSequence(TEACHER, teacherTasks())).toEqual([]);
   });
@@ -175,7 +182,7 @@ describe('Missionszustand', () => {
   it('Rückkehr in die Spielwelt nur aus completed; unbegrenzt wiederholbar', () => {
     let state: MissionState = IDLE;
     for (let i = 0; i < 3; i++) {
-      state = acceptMission(state, TEACHER, tasksFor(TEACHER.generatorIds, 5, `runde${i}`));
+      state = acceptMission(state, TEACHER, tasksFor(TEACHER_IDS, 5, `runde${i}`));
       expect(() => returnToWorld(state)).toThrow(/zurückkehren/);
       state = returnToWorld(finishBySkipping(state));
       expect(state.status).toBe('idle');
@@ -226,7 +233,7 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
   it.each([TEACHER, TERMINAL])('liefert je Mission fünf gültige Aufgaben der Stufe 1 ($id)', (def) => {
     const tasks = generateMissionTasks(def, 'a');
     expect(tasks).toHaveLength(5);
-    expect(tasks.every((t) => t.difficulty === 1 && def.generatorIds.includes(t.generatorId))).toBe(true);
+    expect(tasks.every((t) => t.difficulty === 1 && poolGeneratorIds(def).includes(t.generatorId))).toBe(true);
     expect(new Set(fps(tasks)).size).toBe(5);
     expect(checkTaskSequence(def, tasks)).toEqual([]);
   });
@@ -320,10 +327,10 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
   });
 
   it('prüft die Seedlänge vor der Generierung einheitlich als MissionGenerationError (K02)', () => {
-    // Obergrenze: 233 (kürzester Generatorlimit, M06-PROP-01) − Missions-ID − 6 Zeichen für `#`, Position, Versuch.
+    // Obergrenze: 233 (kürzester Generatorlimit, M06-PROP-01) − Missions-ID − Trenner `#`, Größe, Position, Versuch.
     for (const def of [TEACHER, TERMINAL]) {
       const max = maxMissionSeedLength(def);
-      expect(max).toBe(199);
+      expect(max).toBe(197);
       expect(generateMissionTasks(def, 'x'.repeat(max))).toHaveLength(5);
       for (const len of [max + 1, 218, 220, 300]) {
         let error: unknown;
@@ -345,8 +352,8 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
   });
 
   it('lehnt ungeeignete Definitionen ab', () => {
-    expect(() => generateMissionTasks({ ...TEACHER, level: 2 }, 's')).toThrow(MissionGenerationError);
-    expect(() => generateMissionTasks({ ...TERMINAL, generatorIds: ['M05-INT-01', 'M05-INT-02'] }, 's')).toThrow(MissionGenerationError);
+    expect(() => generateMissionTasks({ ...TEACHER, stage: 4 as never }, 's')).toThrow(MissionGenerationError);
+    expect(() => generateMissionTasks({ ...TERMINAL, pool: [{ generatorId: 'M05-INT-01', generatorLevel: 1 }, { generatorId: 'M05-INT-02', generatorLevel: 1 }] }, 's')).toThrow(MissionGenerationError);
   });
 });
 

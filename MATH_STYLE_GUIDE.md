@@ -69,7 +69,7 @@ Geprüft an den Originalquellen: Zeichenkatalog (LehrplanPLUS, Stand 12.07.2022,
 - Anweisung bzw. Sachkontext im Text (`prompt`), der Rechenausdruck separat als Formel (`promptFormula`, waagrechter Bruchstrich); kein doppelter Ausdruck im Text.
 - Typografisches Minus (−), Multiplikationspunkt (·), Divisionsdoppelpunkt (:); negative Zahlen in Rechnungen und Hinweisen geklammert; keine Schrägstrich-Brüche in sichtbaren Texten (Schrägstrich nur in Eingaben der Schülerinnen und Schüler).
 - Fachsprache: „Zielnenner“, „Nenner“, „Zähler“, „kleinster gemeinsamer Nenner“ (ausgeschrieben, keine Abkürzung „kgN“ im sichtbaren Text), Arbeitsauftrag „Rechne schrittweise.“; Erweitern/Kürzen mit „von null verschieden“ und „die beide teilt“.
-- „bereits vollständig gekürzt“ nur mit belegtem ggT = 1. *(Seit K-O, D27: Der Beleg erfolgt intern; sichtbar wird er ohne den Begriff „ggT“ formuliert, z. B. „Zähler und Nenner haben keinen gemeinsamen Teiler außer 1“; Korrektur ausstehend, Q16.)*
+- „bereits vollständig gekürzt“ nur mit belegtem ggT = 1. *(Seit K-O, D27: Der Beleg erfolgt intern; sichtbar wird er ohne den Begriff „ggT“ formuliert, z. B. „Zähler und Nenner haben keinen gemeinsamen Teiler außer 1“. Technisch umgesetzt mit MA-1 (15.12.2026, Q16): „Zähler 5 und Nenner 6 haben keinen gemeinsamen Teiler außer 1“; der Kürzungsfaktor wird als „Zähler 12 und Nenner 18 sind beide durch 6 teilbar“ begründet. Fachliche Abnahme ausstehend.)*
 - Eine KaTeX-Oberfläche ist in diesem Paket nicht enthalten; die Strings sind für die spätere Anzeige (P2.3) vorgesehen.
 
 ## Größen und Maßstab (P2.2.2, 04.12.2026)
