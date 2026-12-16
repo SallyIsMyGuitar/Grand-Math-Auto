@@ -24,7 +24,8 @@ function tableElement(figure: TabelleFigure): HTMLTableElement {
   );
 }
 
-function gridSvg(figure: TeilflaechenFigure, id: string): string {
+/** Teilflächen-Raster als SVG-Zeichenkette (auch für die Prüfvorlage, ohne DOM). */
+export function gridSvg(figure: TeilflaechenFigure, id: string): string {
   const cell = Math.max(24, Math.min(56, Math.floor(420 / Math.max(figure.zeilen, figure.spalten))));
   const w = figure.spalten * cell;
   const h = figure.zeilen * cell;

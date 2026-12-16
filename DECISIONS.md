@@ -1469,3 +1469,10 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | M-F4 | Auf Rückfrage zum Katalogstatus hat der Game Director GW6-04 und GW6-05 in `CURRICULUM.md` als **fachlich freigegeben** bestätigt (16.12.2026). | Katalog Dimension 4; Abdeckung (Dimension 3) und AF18 unverändert |
 | M-F3 | Weiterhin offen: physischer iPad-Test nach `PRUEFLISTE_MISSIONEN_IPAD.md` (gemeinsam mit der Grafik-Abnahme); die XP- und Sternwerte in `src/missions/balancing.ts` bleiben vorläufig. | – |
 
+
+## Aufträge der weiteren Lehrkräfte Zahlenheim (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| M-E10 | Auftrag des Game Directors vom 16.12.2026: „Baue die Aufträge für alle weiteren Lehrer“ nach dem Muster von Frau Bruchmann (Rezept je Lehrkraft, Stufe 1, Größen 3/5/10, XP und Stern vorläufig). Herr Winkel und Frau Zufall bleiben ohne Angebot, weil sie keine Generatorfamilie haben; kein Generatorbau. | MB-0 bis MB-5 (`MISSIONEN_ZAHLENHEIM.md` Abschnitt 5) |
+
+**Vorschläge zur Freigabe durch den Game Director (nicht entschieden):** Zusammensetzung der fünf Rezepte (alle Familien mit Hauptbezug auf Generatorniveau 1), Titel und Beschreibungen der Aufträge, die Befundkorrekturen Q07, Q08 (Stufe 1), Q11, Q12 (dreisatz-einheit) und Q15 (nur Literzeichen) sowie die jeweiligen Prüfvorlagen. Bis zur Freigabe bleiben alle fünf Rezepte `offered: false`; kein Rezept und keine Generatorfamilie ist fachlich freigegeben.

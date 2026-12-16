@@ -3,13 +3,25 @@
 // Nur Werkzeug für die Abnahme durch den Game Director; nicht Teil des Spiels (src/testing, nicht im Produktionsbundle).
 
 import katex from 'katex';
+import { renderFigure } from '../geometry/svgRenderer';
 import { generateTask } from '../math/registry';
-import type { MathTask } from '../math/types';
+import type { MathTask, TaskFigure } from '../math/types';
 import type { MissionRecipe } from '../missions/types';
+import { gridSvg } from '../ui/taskOverlay/figure';
 
-/** Aufgaben je Pooleintrag (bei zwei Einträgen 2 · 15 = 30). */
-export const TASKS_PER_ENTRY = 15;
+/** Aufgaben je Prüfvorlage (M-E7); bei zwei Pooleinträgen je 15. */
+export const REVIEW_TASK_TOTAL = 30;
 const MAX_SEEDS_PER_ENTRY = 2000;
+
+/**
+ * Aufgaben je Pooleintrag (MB-0): `total` gleichmäßig verteilt, der Rest an die ersten Einträge in Rezeptreihenfolge
+ * (zwei Einträge → 15/15, drei → 10/10/10, vier → 8/8/7/7, neun → 4/4/4/3/3/3/3/3/3).
+ */
+export function reviewCounts(entries: number, total = REVIEW_TASK_TOTAL): number[] {
+  if (entries < 1) return [];
+  const base = Math.floor(total / entries);
+  return Array.from({ length: entries }, (_, i) => base + (i < total % entries ? 1 : 0));
+}
 
 export interface ReviewItem {
   readonly nr: number;
@@ -17,12 +29,14 @@ export interface ReviewItem {
 }
 
 /**
- * Deterministische Auswahl: je Pooleintrag `TASKS_PER_ENTRY` verschiedene Aufgaben (Fingerprint), reihum über die
- * Varianten verteilt, damit jede Variante vorkommt. Seeds `pruefvorlage#<Rezept-ID>#<Eintrag>#<i>`.
+ * Deterministische Auswahl: insgesamt `total` verschiedene Aufgaben (Fingerprint), nach `reviewCounts` auf die
+ * Pooleinträge verteilt und je Eintrag reihum über die Varianten, damit jede Variante vorkommt (bei weniger Plätzen als
+ * Varianten erhält der Eintrag so viele Aufgaben, wie er Varianten hat). Seeds `pruefvorlage#<Rezept-ID>#<Eintrag>#<i>`.
  */
-export function selectReviewTasks(recipe: MissionRecipe, perEntry = TASKS_PER_ENTRY): ReviewItem[] {
+export function selectReviewTasks(recipe: MissionRecipe, total = REVIEW_TASK_TOTAL): ReviewItem[] {
   const items: MathTask[] = [];
   const seen = new Set<string>();
+  const counts = reviewCounts(recipe.pool.length, total);
   for (const [e, entry] of recipe.pool.entries()) {
     const byVariant = new Map<string, MathTask[]>();
     for (let i = 0; i < MAX_SEEDS_PER_ENTRY; i++) {
@@ -34,6 +48,7 @@ export function selectReviewTasks(recipe: MissionRecipe, perEntry = TASKS_PER_EN
       byVariant.set(t.variant, list);
     }
     const variants = [...byVariant.keys()].sort();
+    const perEntry = Math.max(counts[e] ?? 0, variants.length);
     const picked: MathTask[] = [];
     for (let round = 0; picked.length < perEntry; round++) {
       let added = false;
@@ -55,6 +70,20 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const tex = (f: string): string => katex.renderToString(f, { throwOnError: true, displayMode: false, output: 'html', strict: 'error' });
 const textAndFormula = (text: string, formula: string | null): string =>
   `${esc(text)}${formula ? `<div class="f">${tex(formula)}</div>` : ''}`;
+
+/**
+ * Abbildung wie im Aufgabenoverlay (MB-0): Tabellen als HTML-Tabelle, Teilflächen-Raster und alle übrigen Figurarten
+ * über dieselben SVG-Renderer. Nicht darstellbare Abbildungen werden sichtbar gekennzeichnet (Befund für die Prüfung).
+ */
+export function figureHtml(figure: TaskFigure, id: string): string {
+  if (figure.kind === 'tabelle') {
+    const head = figure.spalten.map((s) => `<th>${esc(s)}</th>`).join('');
+    const body = figure.zeilen.map((row) => `<tr>${row.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+    return `<table class="abb-tabelle"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+  const svg = figure.kind === 'teilflaechen-raster' ? gridSvg(figure, id) : renderFigure(figure, { id })?.svg;
+  return svg ? `<div class="abb">${svg}</div>` : '<p class="abb-fehler">⚠ Abbildung kann nicht dargestellt werden.</p>';
+}
 
 const FORM_TEXT: Record<MathTask['requiredForm'], string> = {
   integer: 'als ganze Zahl',
@@ -99,7 +128,7 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
       const solution = t.solution.map((s) => `<li>${textAndFormula(s.text, s.formula)}</li>`).join('');
       return `<tr>
   <td class="nr">${nr}<div class="klein">${esc(t.generatorId)}<br>${esc(t.variant)}<br>Niveau ${t.difficulty}<br><code>${esc(t.seed)}</code></div></td>
-  <td>${textAndFormula(t.prompt, t.promptFormula)}${choices}</td>
+  <td>${textAndFormula(t.prompt, t.promptFormula)}${t.figure ? figureHtml(t.figure, `abb-${nr}`) : ''}${choices}</td>
   <td>${expectedAnswerHtml(t)}</td>
   <td>${textAndFormula(t.hint1.text, t.hint1.formula)}</td>
   <td>${textAndFormula(t.hint2.text, t.hint2.formula)}</td>
@@ -126,19 +155,25 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
   th { background: #ddbb65; text-align: left; }
   tr { break-inside: avoid; }
   thead { display: table-header-group; }
-  col.nr { width: 9%; } col.a { width: 16%; } col.e { width: 9%; } col.h { width: 14%; } col.l { width: 24%; } col.b { width: 14%; }
+  col.nr { width: 8%; } col.a { width: 20%; } col.e { width: 9%; } col.h { width: 13%; } col.l { width: 23%; } col.b { width: 14%; }
   .f { margin: 3px 0; }
   .klein { font-size: 9px; color: #444; }
   ol, ul { margin: 0; padding-left: 16px; }
   li { margin-bottom: 3px; }
   .befund div { margin-bottom: 18px; }
   code { font-size: 8px; }
+  .abb { margin: 4px 0; }
+  .abb svg { max-width: 100%; height: auto; }
+  .abb-tabelle { width: auto; margin: 4px 0; }
+  .abb-tabelle th, .abb-tabelle td { padding: 2px 4px; }
+  .abb-fehler { color: #b00020; font-weight: bold; }
 </style>
 </head>
 <body>
 <div class="kopf">
   <h1>Fachliche Prüfvorlage: ${esc(recipe.title)} – Stufe ${recipe.stage} (<code>${esc(recipe.id)}</code>)</h1>
   <p>Lehrkraft: ${esc(recipe.providerId)} · Aufgabenpool: ${esc(pool)} · ${items.length} Aufgaben · erzeugt ${esc(opt.date)} (reproduzierbar über die angegebenen Seeds)</p>
+  <p>Dialogtext (Beschreibung des Auftrags): „${esc(recipe.description)}“</p>
   <p>Je Aufgabe „freigegeben“ ankreuzen oder einen Befund notieren. Das Rezept gilt erst nach Freigabe durch den Game Director als fachlich freigegeben (M-E7).</p>
 </div>
 <table>

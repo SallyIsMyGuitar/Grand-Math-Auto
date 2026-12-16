@@ -1,7 +1,8 @@
 // MA-5: fachliche Prüfvorlage je Rezept (M-E7).
 import { describe, expect, it } from 'vitest';
 import { getMissionRecipe } from '../../src/missions';
-import { renderReviewSheet, selectReviewTasks, TASKS_PER_ENTRY } from '../../src/testing/reviewSheet';
+import { figureHtml, renderReviewSheet, reviewCounts, selectReviewTasks } from '../../src/testing/reviewSheet';
+import { generateTask } from '../../src/math/registry';
 
 const recipe = getMissionRecipe('frau-bruchmann-s1');
 
@@ -9,7 +10,7 @@ describe('Prüfvorlage Frau Bruchmann Stufe 1', () => {
   const items = selectReviewTasks(recipe);
 
   it('30 verschiedene Aufgaben, je 15 aus FRAC-01 und FRAC-02, alle auf dem Rezeptniveau', () => {
-    expect(items).toHaveLength(2 * TASKS_PER_ENTRY);
+    expect(items).toHaveLength(30);
     expect(new Set(items.map((i) => i.task.fingerprint)).size).toBe(items.length);
     for (const id of ['M06-FRAC-01', 'M06-FRAC-02']) expect(items.filter((i) => i.task.generatorId === id)).toHaveLength(15);
     expect(items.every((i) => i.task.difficulty === 1)).toBe(true);
@@ -42,5 +43,30 @@ describe('Prüfvorlage Frau Bruchmann Stufe 1', () => {
     }
     expect(html).not.toMatch(/ggT|größte[nrs]?\s+gemeinsame[nr]?\s+Teiler/i);
     expect(html).not.toContain('katex-error');
+  });
+});
+
+describe('Prüfvorlage verallgemeinert (MB-0)', () => {
+  it('verteilt 30 Aufgaben gleichmäßig auf die Pooleinträge', () => {
+    expect(reviewCounts(2)).toEqual([15, 15]);
+    expect(reviewCounts(3)).toEqual([10, 10, 10]);
+    expect(reviewCounts(4)).toEqual([8, 8, 7, 7]);
+    expect(reviewCounts(9)).toEqual([4, 4, 4, 3, 3, 3, 3, 3, 3]);
+    for (const n of [1, 2, 3, 4, 5, 9]) expect(reviewCounts(n).reduce((a, b) => a + b, 0)).toBe(30);
+  });
+
+  it('stellt Abbildungen wie im Aufgabenoverlay dar (SVG, Tabelle, Raster)', () => {
+    const geo = generateTask('M05-GEO-01', 1, 'abb');
+    expect(figureHtml(geo.figure!, 'a1')).toMatch(/^<div class="abb"><svg/);
+    const tab = generateTask('M05-GRO-03', 3, 'abb-5');
+    const tabFig = tab.figure ?? generateTask('M05-GRO-03', 3, 'abb-6').figure!;
+    expect(figureHtml(tabFig, 'a2')).toMatch(/<table class="abb-tabelle">|<svg/);
+    const raster = generateTask('M06-FRAC-01', 2, 'r').figure ?? generateTask('M06-FRAC-01', 2, 'r2').figure!;
+    expect(figureHtml(raster, 'a3')).toContain('<svg');
+  });
+
+  it('nennt den Dialogtext des Auftrags im Kopf', () => {
+    const html = renderReviewSheet(recipe, selectReviewTasks(recipe), { katexCss: 'k.css', date: '2026-12-16' });
+    expect(html).toContain(`Dialogtext (Beschreibung des Auftrags): „${recipe.description}“`);
   });
 });
