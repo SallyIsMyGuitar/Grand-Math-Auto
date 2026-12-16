@@ -65,13 +65,13 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
 describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
   const recipe = getMissionRecipe(id);
 
-  it('Stufe 1, Pool = Familien mit Hauptbezug auf Generatorniveau 1, nicht angeboten', () => {
+  it('Stufe 1, Pool = Familien mit Hauptbezug auf Generatorniveau 1, angeboten (M-F5)', () => {
     expect(recipe.providerId).toBe(spec.provider);
     expect(recipe.stage).toBe(1);
-    expect(recipe.offered).toBe(false);
+    expect(recipe.offered).toBe(true);
     expect(recipe.pool).toEqual(Object.keys(spec.variants).map((generatorId) => ({ generatorId, generatorLevel: 1 })));
-    expect(new MissionController().getOffers(spec.provider)).toEqual([]);
-    expect(new MissionController().accept(spec.provider)).toMatchObject({ ok: false, reason: 'no_offer' });
+    expect(new MissionController().getOffers(spec.provider).map((r) => r.id)).toEqual([id]);
+    expect(new MissionController().accept(spec.provider)).toMatchObject({ ok: true });
   });
 
   it.each(MISSION_SIZES)('Größe %i: 200 Missionsseeds ohne Fehler, ohne Dublette, nur Poolfamilien auf Niveau 1', (size) => {

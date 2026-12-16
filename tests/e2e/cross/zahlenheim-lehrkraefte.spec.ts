@@ -1,11 +1,20 @@
 // ZH-20: die acht Lehrkräfte von Zahlenheim im Browser (Anbieter aus Orten und Katalog). Seit MA-4 gilt G9 je Lehrkraft:
-// Frau Bruchmann bietet ihren Auftrag an (Ablauf: zahlenheim-mission.spec.ts), alle übrigen bleiben ohne Angebot.
+// Sechs Lehrkräfte bieten einen Auftrag an (Ablauf: zahlenheim-mission.spec.ts; M-F5), Herr Winkel und Frau Zufall bleiben ohne Angebot.
 // Läuft gegen den instrumentierten E2E-Build mit der Standardwelt Zahlenheim (`openGame(page, '', null)`).
 // Minimap-Sichtbarkeit: ZH-21. Darstellung und Fahrzeugverhalten folgen mit ZH-22 und ZH-23.
 import { idlePose } from '../../../src/characters/figure';
 import { PLAYER } from '../../../src/config';
 import { CAR } from '../../../src/entities/vehicle';
 import { expect, frames, openGame, simWait, snap, teleport, teleportVehicle, test } from '../helpers';
+
+const ANGEBOTE: Record<string, string> = {
+  'frau-bruchmann': 'Bruchrechnung – Stufe 1',
+  'herr-ziffer': 'Ganze Zahlen – Stufe 1',
+  'frau-mass': 'Größen und Maßstab – Stufe 1',
+  'frau-kubik': 'Flächen und Körper – Stufe 1',
+  'herr-komma': 'Zuordnungen, Dreisatz und Prozent – Stufe 1',
+  'herr-unbekannt': 'Terme und Gleichungen – Stufe 1',
+};
 
 test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
   test('die Karte meldet acht Lehrkräfte mit stabilen IDs und noch keine Entdeckung', async ({ page }) => {
@@ -20,7 +29,7 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Gespräch mit jeder Lehrkraft: Name und Begrüßung, „Neu entdeckt!“; Angebot nur bei Frau Bruchmann (G9 je Lehrkraft)', async ({ page, keys }) => {
+  test('Gespräch mit jeder Lehrkraft: Name und Begrüßung, „Neu entdeckt!“; Angebot bei sechs Lehrkräften, nicht bei Herrn Winkel und Frau Zufall (G9 je Lehrkraft)', async ({ page, keys }) => {
     const errors = await openGame(page, '', null);
     const providers = (await snap(page)).providers;
     for (const p of providers) {
@@ -32,9 +41,10 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
       await expect(page.getByTestId('dialog-title')).not.toBeEmpty();
       await expect(page.getByTestId('dialog-greeting')).not.toBeEmpty();
       await expect(page.getByTestId('dialog-discovery')).toBeVisible();
-      if (p.id === 'frau-bruchmann') {
+      const angebot = ANGEBOTE[p.id];
+      if (angebot) {
         await expect(page.getByTestId('dialog-accept')).toBeVisible();
-        await expect(page.getByTestId('dialog-offer-title')).toHaveText('Bruchrechnung – Stufe 1');
+        await expect(page.getByTestId('dialog-offer-title')).toHaveText(angebot);
       } else {
         await expect(page.getByTestId('dialog-accept')).toBeHidden();
         await expect(page.locator('.dialog-offer')).toBeHidden();
