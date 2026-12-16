@@ -1484,6 +1484,7 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | L-E1 | „mach 20 Autos und Fußgänger“ (16.12.2026): nach dem Verkehr folgen die Fußgänger. | LW-3 nach LW-1/LW-2 |
 | L-E2 | 20 Verkehrsfahrzeuge statt der vorgeschlagenen 14 (16.12.2026). Geschwindigkeiten bleiben vorläufig. | `TRAFFIC_CAR_COUNT = 20` |
+| L-E10 | „Alles mergen was geht“ (16.12.2026, 14:18): LW-1 (#55), LW-2 (#56) und LW-3 (#57) werden ohne das laut AGENTS.md vorgesehene unabhängige Codex-Review gemergt; Entscheidung des Game Directors. Die PRs waren nur durch Claude selbst geprüft (nicht unabhängig). Vorläufige Werte und die Vorschläge L-E3 bis L-E9 bleiben offen; iPad-Test offen. | Merge #55 → #56 → #57; Codex-Review kann nachgeholt werden |
 | L-E0 | Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. Baue das.“ Umsetzung dessen, was GDD 4.3 und Z15–Z29, Z56 bereits festlegen; Konzeptlücken werden einzeln vorgelegt. Kein Mathematikinhalt. | Pakete LW-0 bis LW-4 (`LEBENDIGE_WELT.md`) |
 
 **Vorschläge zur Entscheidung durch den Game Director (nicht entschieden):** L-E2 Geschwindigkeiten, L-E3 Verkehrsfahrzeuge nicht einsteigbar, L-E4 gesteuertes Fahrzeug gegenüber Fußgängern (K-H), L-E5 Optik von Verkehrsfahrzeugen und Fußgängern, L-E6 Fußgängerdialoge, L-E7 Umgebungsgeräusche, L-E8 Ampelstandorte und Phasen, L-E9 Zahl der Fußgänger (`LEBENDIGE_WELT.md` Abschnitt 6). L-E4 und L-E5 sind in LW-3 nach Empfehlung vorläufig umgesetzt.
