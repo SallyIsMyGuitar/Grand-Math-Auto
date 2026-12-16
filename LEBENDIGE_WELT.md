@@ -132,4 +132,13 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | L-E6 | Fußgängerdialoge | **entschieden:** 40 Sätze freigegeben (L-E13, 16.12.2026), umgesetzt in LW-6 |
 | L-E7 | Umgebungsgeräusche | **entschieden (16.12.2026):** zurückgestellt; später eigene Entscheidung zu Quellen und Lizenz |
 | L-E8 | Ampelstandorte und Phasen | **entschieden (16.12.2026):** bleibt wie umgesetzt (vier Einmündungen der Ausfallstraßen, Phasen wie Abschnitt 4) |
-| L-E9 | Zahl der Fußgänger | **entschieden (16.12.2026):** 54 (24 Gehwege, 10 Plätze, 20 Markt); nach iPad-Test ggf. nachjustieren |
+| L-E9 | Zahl der Fußgänger | **entschieden (16.12.2026):** 54 (24 Gehwege, 10 Plätze, 20 Markt); **abgelöst durch W-E1:** 35 (23/6/6), siehe Abschnitt 10 |
+
+## 10. W-1 Weltdichte „deutlich ruhiger“ (W-E1, 16.12.2026)
+- **Anlass:** Messung an `main`: Auf einem Bildschirm (480 × 360 Weltpixel) am Markt standen 23 bewegte Personen und 6 Verkäufer, gut 60 % aller Bildschirme waren leer. Vorbild des Game Directors: Dichte klassischer Pokémon-Städte.
+- **Zahl:** 35 Personen statt 54: 23 Gehwegfußgänger, 6 Platzfußgänger, 6 Marktbesucher (`PEDESTRIAN_COUNT`, `MARKET_VISITORS`). Verkehr (20 Autos) und Fußball unverändert.
+- **Verteilung Gehweg:** feste Anteile je Viertel (`PEDESTRIAN_AREA_SHARE`: Altstadt 7, Schule/Wohnen 6, Freizeit 4, Gewerbe 3, Ortsrand 3); innerhalb des Viertels nach Weglänge.
+- **Ortsbindung:** Jeder Gehwegfußgänger bummelt um seinen Startpunkt. Ist er an einer Ecke weiter als 560 px (`HOME_RADIUS`) entfernt, nimmt er den Weg Richtung Startpunkt, bis er wieder näher als 280 px ist. So bleibt die Verteilung auch nach langer Spielzeit stabil.
+- **Plätze:** je ein Platzfußgänger reihum auf den übrigen autofreien Plätzen (größte zuerst), der Markt erhält nur seine 6 Marktbesucher.
+- **Messwerte (Container):** nach 0, 1, 5 und 15 min höchstens 6 Fußgänger auf einem Bildschirm (Markt), alle fünf Viertel belebt; Altstadt rund 12–18, Schule/Wohnen 8–10, Freizeit 6, Gewerbe 1–5, Ortsrand 0–4 Personen.
+- **Akzeptanzkriterien:** AK-W1-1 35 Personen nach Anteilen (Unit-Test); AK-W1-2 nach 5 min höchstens 8 Personen je Bildschirm, alle Viertel belebt, mindestens 60 % der Gehwegfußgänger innerhalb 560 px ihres Startpunkts (Unit-Test); AK-W1-3 (manuell, offen) Eindruck auf dem iPad.

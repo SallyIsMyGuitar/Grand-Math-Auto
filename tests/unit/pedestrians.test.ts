@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAR } from '../../src/entities/vehicle';
 import { GameCore, NO_INPUT } from '../../src/game/core';
 import { buildLaneGraph } from '../../src/traffic/laneGraph';
-import { PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../../src/traffic/pedestrians';
+import { HOME_RADIUS, MARKET_VISITORS, PEDESTRIAN_AREA_SHARE, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../../src/traffic/pedestrians';
 import { buildWalkGraph } from '../../src/traffic/walkGraph';
 import { circleOverlapsAny, segmentClear } from '../../src/world/collision';
 import { MAP_REGISTRY } from '../../src/world/maps';
@@ -167,6 +167,46 @@ describe('LW-3 Fußgänger', () => {
     }
     expect(hit).toBe(0);
   });
+});
+
+describe('W-1 Weltdichte (W-E1, „deutlich ruhiger“)', () => {
+  const areaOf = (x: number, y: number) => spec.areas!.find((a) => a.rects.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h))?.kind ?? null;
+
+  it('35 Personen: 23 Gehweg, 6 Platz, 6 Markt; Gehweg nach festen Anteilen je Viertel', () => {
+    expect(PEDESTRIAN_COUNT.sidewalk + PEDESTRIAN_COUNT.plaza + MARKET_VISITORS).toBe(35);
+    expect(Object.values(PEDESTRIAN_AREA_SHARE).reduce((a, b) => a + b, 0)).toBe(PEDESTRIAN_COUNT.sidewalk);
+    const core = new GameCore(zahlenheim(), { traffic: true });
+    const side = core.pedestrians!.people.filter((p) => p.mode === 'sidewalk');
+    for (const [kind, n] of Object.entries(PEDESTRIAN_AREA_SHARE)) expect(side.filter((p) => p.home === kind), kind).toHaveLength(n);
+    // Platzfußgänger verteilt: höchstens einer je Platz außerhalb des Markts
+    const plaza = core.pedestrians!.people.filter((p) => p.mode === 'plaza');
+    const byPlaza = new Map<number, number>();
+    for (const p of plaza) byPlaza.set(p.plaza, (byPlaza.get(p.plaza) ?? 0) + 1);
+    const markt = Math.max(...byPlaza.values());
+    expect(markt).toBe(MARKET_VISITORS);
+    expect([...byPlaza.values()].filter((v) => v !== markt).every((v) => v === 1)).toBe(true);
+  });
+
+  it('nach fünf Minuten: Fußgänger bleiben in der Nähe ihres Startpunkts, kein Bildschirm überfüllt, jedes Viertel belebt', () => {
+    const core = new GameCore(zahlenheim(), { traffic: true });
+    for (let i = 0; i < 300 * 60; i++) core.step(DT, NO_INPUT);
+    const people = core.pedestrians!.people;
+    // Umkehr erst an der nächsten Ecke: Spielraum eine Kantenlänge (lange Gehwege) über den Radius hinaus
+    const longest = Math.max(...core.pedestrians!.walk.edges.map((e) => e.length));
+    const side = people.filter((q) => q.mode === 'sidewalk');
+    for (const p of side) expect(Math.hypot(p.x - p.homePt!.x, p.y - p.homePt!.y), p.id).toBeLessThan(HOME_RADIUS + longest);
+    const near = side.filter((p) => Math.hypot(p.x - p.homePt!.x, p.y - p.homePt!.y) <= HOME_RADIUS).length;
+    expect(near).toBeGreaterThanOrEqual(side.length * 0.6);
+    // Bildschirm 480 × 360 Weltpixel: höchstens 8 Personen (Markt: 6 Besucher plus Vorbeigehende)
+    const cells = new Map<string, number>();
+    for (const p of people) {
+      const k = `${Math.floor(p.x / 480)},${Math.floor(p.y / 360)}`;
+      cells.set(k, (cells.get(k) ?? 0) + 1);
+    }
+    expect(Math.max(...cells.values())).toBeLessThanOrEqual(8);
+    const kinds = new Set(people.map((p) => areaOf(p.x, p.y)));
+    for (const k of ['altstadt', 'schul_wohnviertel', 'freizeit_sport', 'gewerbegebiet', 'gruener_ortsrand']) expect(kinds.has(k as never), k).toBe(true);
+  }, 60_000);
 });
 
 describe('LW-3 Erscheinungsbild (Spielfigur umgefärbt, Vorschlag L-E5)', () => {

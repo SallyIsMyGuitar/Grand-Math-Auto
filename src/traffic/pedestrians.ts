@@ -14,12 +14,33 @@ import type { WalkEdge, WalkGraph } from './walkGraph';
  * Reine Logik ohne Phaser, deterministisch bei gleichem Seed.
  */
 
-/** Vorläufige Werte (L-E9, Spezifikation LEBENDIGE_WELT, Abschnitt 5). */
-export const PEDESTRIAN_COUNT = { sidewalk: 24, plaza: 10 } as const;
+/**
+ * W-E1 (Game Director 16.12.2026, „deutlich ruhiger“, löst L-E9 ab): etwa 35 Personen, gleichmäßiger verteilt nach dem
+ * Vorbild klassischer Pokémon-Städte. 23 auf Gehwegen, 6 auf Plätzen, 6 Marktbesucher.
+ */
+export const PEDESTRIAN_COUNT = { sidewalk: 23, plaza: 6 } as const;
 export const PEDESTRIAN_RADIUS = 6;
 
-/** LW-7: zusätzliche Marktbesucher auf dem Marktplatz (vorläufig, zur Abnahme). */
-export const MARKET_VISITORS = 20;
+/** LW-7: zusätzliche Marktbesucher auf dem Marktplatz (W-E1: 6 statt 20). */
+export const MARKET_VISITORS = 6;
+
+/**
+ * W-E1: Anteil der Gehwegfußgänger je Stadtbereich (feste Verteilung statt Zufallsgewicht, damit kein Viertel leer bleibt
+ * und keines überfüllt ist). Bei 23 Fußgängern: Altstadt 7, Schule/Wohnen 6, Freizeit 4, Gewerbe 3, Ortsrand 3.
+ */
+export const PEDESTRIAN_AREA_SHARE: Readonly<Record<AreaKind, number>> = {
+  altstadt: 7,
+  schul_wohnviertel: 6,
+  freizeit_sport: 4,
+  gewerbegebiet: 3,
+  gruener_ortsrand: 3,
+};
+/**
+ * W-E1: Gehwegfußgänger bummeln um ihren Startpunkt wie Stadtbewohner in klassischen Pokémon-Städten. Weiter als
+ * `HOME_RADIUS` px entfernt wählen sie an jeder Ecke den Weg, der sie dem Startpunkt am nächsten bringt, bis sie wieder
+ * näher als die Hälfte davon sind.
+ */
+export const HOME_RADIUS = 560;
 
 /** LW-7: Markt auf einem Platz: zusätzliche Besucher und feste Hindernisse (Verkäuferinnen und Verkäufer). */
 export interface MarketSetup {
@@ -69,6 +90,12 @@ export interface Pedestrian {
   blocked: number;
   /** LW-6: Restzeit, die die Person nach dem Ansprechen stehen bleibt und zur Spielfigur schaut. */
   talk: number;
+  /** W-E1: Heimatviertel eines Gehwegfußgängers (null: keines). */
+  home: AreaKind | null;
+  /** W-E1: Startpunkt, um den ein Gehwegfußgänger bummelt (null: frei). */
+  homePt: Vec2 | null;
+  /** W-E1: auf dem Rückweg zum Startpunkt. */
+  returning: boolean;
 }
 
 /** Bewegtes Hindernis für Fußgänger (Fahrzeugkreise). */
@@ -83,6 +110,8 @@ export class PedestrianSim {
   private readonly rng: RandomSource;
   private readonly plazaRects: Rect[];
   private readonly edgeWeight: number[];
+  /** W-E1: Stadtbereich je Gehwegkante (Kantenmitte), null außerhalb aller Bereiche. */
+  private readonly edgeArea: (AreaKind | null)[];
   /** Feste Hindernisse nur für Platzfußgänger (LW-7: Verkäuferinnen und Verkäufer). */
   private readonly blockers: readonly Rect[];
 
@@ -100,22 +129,28 @@ export class PedestrianSim {
     const open = plazas.filter((p) => p.carFree && p.surface !== 'sport');
     this.plazaRects = open.map((p) => ({ ...p.rect }));
     this.blockers = market?.blockers ?? [];
-    this.edgeWeight = walk.edges.map((e) => {
-      const mid = pointAt(e, e.length / 2);
-      return this.areaWeight(mid) * (e.crossing ? CROSSING_WEIGHT : 1);
+    this.edgeArea = walk.edges.map((e) => this.areaOf(pointAt(e, e.length / 2)));
+    this.edgeWeight = walk.edges.map((e, i) => {
+      const a = this.edgeArea[i];
+      return (a ? PEDESTRIAN_AREA_WEIGHT[a] : 1) * (e.crossing ? CROSSING_WEIGHT : 1);
     });
-    this.spawnSidewalk(count.sidewalk);
-    this.spawnPlaza(count.plaza);
-    // Marktbesucher zuletzt: die übrigen Fußgänger entstehen unverändert.
     const marketIdx = market ? open.findIndex((p) => p.id === market.plazaId) : -1;
+    this.spawnSidewalk(count.sidewalk);
+    this.spawnPlaza(count.plaza, undefined, marketIdx);
+    // Marktbesucher zuletzt: die übrigen Fußgänger entstehen unverändert.
     if (market && marketIdx >= 0) this.spawnPlaza(market.visitors, marketIdx);
   }
 
-  private areaWeight(p: Vec2): number {
+  private areaOf(p: Vec2): AreaKind | null {
     for (const a of this.areas) {
-      if (a.rects.some((r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h)) return PEDESTRIAN_AREA_WEIGHT[a.kind];
+      if (a.rects.some((r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h)) return a.kind;
     }
-    return 1;
+    return null;
+  }
+
+  private areaWeight(p: Vec2): number {
+    const a = this.areaOf(p);
+    return a ? PEDESTRIAN_AREA_WEIGHT[a] : 1;
   }
 
   private rand(): number {
@@ -126,28 +161,58 @@ export class PedestrianSim {
     const i = this.people.length;
     return {
       id: `fussgaenger-${String(i + 1).padStart(2, '0')}`, look: this.rng.int(0, 1023), speed: SPEED_MIN + this.rand() * (SPEED_MAX - SPEED_MIN),
-      x, y, facing: 0, moving: false, walked: 0, mode, edge: -1, from: -1, s: 0, plaza: -1, target: null, pause: 0, blocked: 0, talk: 0,
+      x, y, facing: 0, moving: false, walked: 0, mode, edge: -1, from: -1, s: 0, plaza: -1, target: null, pause: 0, blocked: 0, talk: 0, home: null, homePt: null, returning: false,
     };
   }
 
+  /**
+   * W-E1: Gehwegfußgänger nach festen Anteilen je Stadtbereich (`PEDESTRIAN_AREA_SHARE`, auf `n` skaliert); innerhalb
+   * eines Bereichs nach Kantenlänge verteilt. Bereiche ohne Gehweg geben ihren Anteil an die übrigen ab.
+   */
   private spawnSidewalk(n: number): void {
     const candidates = this.walk.edges.filter((e) => !e.crossing && e.length > 24);
-    for (let k = 0; k < n && candidates.length; k++) {
-      const e = pick(this.rng, candidates, (c) => this.edgeWeight[c.index]! * c.length)!;
+    if (candidates.length === 0 || n <= 0) return;
+    const kinds = (Object.keys(PEDESTRIAN_AREA_SHARE) as AreaKind[]).filter((k) => candidates.some((e) => this.edgeArea[e.index] === k));
+    const homes: (AreaKind | null)[] = [];
+    if (kinds.length > 0) {
+      const total = kinds.reduce((a, k) => a + PEDESTRIAN_AREA_SHARE[k], 0);
+      // Größte-Reste-Verfahren: Summe genau n, deterministisch.
+      const raw = kinds.map((k) => (PEDESTRIAN_AREA_SHARE[k] / total) * n);
+      const base = raw.map(Math.floor);
+      const order = raw.map((r, i) => ({ i, rest: r - base[i]! })).sort((a, b) => b.rest - a.rest || a.i - b.i);
+      for (let r = n - base.reduce((a, b) => a + b, 0), j = 0; r > 0; r--, j++) base[order[j % order.length]!.i]!++;
+      kinds.forEach((k, i) => { for (let c = 0; c < base[i]!; c++) homes.push(k); });
+    } else {
+      for (let c = 0; c < n; c++) homes.push(null);
+    }
+    for (const home of homes) {
+      const pool = home ? candidates.filter((e) => this.edgeArea[e.index] === home) : candidates;
+      const e = pick(this.rng, pool, (c) => c.length)!;
       const p = this.make('sidewalk', 0, 0);
+      p.home = home;
       p.edge = e.index;
       p.from = this.rng.bool() ? e.a : e.b;
       p.s = this.rand() * e.length;
       this.place(p);
+      p.homePt = { x: p.x, y: p.y };
       this.people.push(p);
     }
   }
 
-  /** Platzfußgänger; mit `only` alle auf diesem Platz (Marktbesucher), sonst nach Fläche und Gebietsgewicht verteilt. */
-  private spawnPlaza(n: number, only?: number): void {
+  /**
+   * Platzfußgänger; mit `only` alle auf diesem Platz (Marktbesucher). Sonst W-E1: reihum je ein Platz, beginnend mit dem
+   * größten gewichteten Platz, damit sich niemand auf einem Platz ballt; der Markt erhält nur seine Marktbesucher.
+   */
+  private spawnPlaza(n: number, only?: number, skip = -1): void {
     if (this.plazaRects.length === 0) return;
+    const order = this.plazaRects
+      .map((r, i) => ({ i, w: r.w * r.h * this.areaWeight({ x: r.x + r.w / 2, y: r.y + r.h / 2 }) }))
+      .filter((o) => o.i !== skip)
+      .sort((a, b) => b.w - a.w || a.i - b.i)
+      .map((o) => o.i);
+    if (only === undefined && order.length === 0) return;
     for (let k = 0; k < n; k++) {
-      const idx = only ?? this.plazaRects.indexOf(pick(this.rng, this.plazaRects, (r) => r.w * r.h * this.areaWeight({ x: r.x + r.w / 2, y: r.y + r.h / 2 }))!);
+      const idx = only ?? order[k % order.length]!;
       const spot = this.freeSpot(idx, null);
       if (!spot) continue;
       const p = this.make('plaza', spot.x, spot.y);
@@ -264,7 +329,7 @@ export class PedestrianSim {
     p.s += p.speed * dt;
     while (p.s >= e.length) {
       const node = forward ? e.b : e.a;
-      const next = this.chooseNext(node, e.index, vehicles);
+      const next = this.chooseNext(node, e.index, vehicles, p);
       if (next === null) {
         // Warten vor einem Überweg: am Kantenende stehen bleiben.
         p.s = e.length;
@@ -279,14 +344,32 @@ export class PedestrianSim {
   }
 
   /** Nächste Kante am Knoten; null = am Überweg warten (Fahrzeug in der Nähe). */
-  private chooseNext(node: number, came: number, vehicles: readonly MovingCircle[]): number | null {
+  private chooseNext(node: number, came: number, vehicles: readonly MovingCircle[], p: Pedestrian): number | null {
+    const home = p.homePt;
     const options = this.walk.adj[node]!.filter((k) => k !== came);
     const list = options.length > 0 ? options : [came];
-    const chosen = pick(this.rng, list.map((k) => this.walk.edges[k]!), (c) => this.edgeWeight[c.index]!)!;
+    const weight = (c: WalkEdge): number => this.edgeWeight[c.index]!;
+    const here = this.walk.nodes[node]!;
+    let chosen: WalkEdge;
+    if (home) {
+      const d = Math.hypot(here.x - home.x, here.y - home.y);
+      if (d > HOME_RADIUS) p.returning = true;
+      else if (d < HOME_RADIUS / 2) p.returning = false;
+    }
+    if (home && p.returning) {
+      // Zu weit weg: der Weg, dessen anderes Ende dem Startpunkt am nächsten liegt.
+      const far = (c: WalkEdge): number => {
+        const o = this.walk.nodes[c.a === node ? c.b : c.a]!;
+        return Math.hypot(o.x - home.x, o.y - home.y);
+      };
+      chosen = list.map((k) => this.walk.edges[k]!).reduce((best, c) => (far(c) < far(best) ? c : best));
+    } else {
+      chosen = pick(this.rng, list.map((k) => this.walk.edges[k]!), weight)!;
+    }
     if (chosen.crossing && !this.crossingClear(chosen, vehicles)) {
       // Statt zu warten gelegentlich einen anderen Weg nehmen; sonst warten.
       const alt = list.map((k) => this.walk.edges[k]!).filter((c) => !c.crossing);
-      if (alt.length > 0 && this.rng.int(0, 2) === 0) return pick(this.rng, alt, (c) => this.edgeWeight[c.index]!)!.index;
+      if (alt.length > 0 && this.rng.int(0, 2) === 0) return pick(this.rng, alt, weight)!.index;
       return null;
     }
     return chosen.index;

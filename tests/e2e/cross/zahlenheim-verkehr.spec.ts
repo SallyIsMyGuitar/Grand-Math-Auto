@@ -43,17 +43,17 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('LW-3/LW-7: 54 Fußgänger auf Gehwegen und Plätzen (davon 20 Marktbesucher), die meisten gehen', async ({ page }) => {
+  test('LW-3/LW-7/W-1: 35 Fußgänger auf Gehwegen und Plätzen (davon 6 Marktbesucher), die meisten gehen', async ({ page }) => {
     const errors = await openGame(page, '?verkehr=an', null);
     type Ped = { id: string; x: number; y: number; mode: string; moving: boolean };
     const leute = (): Promise<Ped[] | null> => page.evaluate(() => (window as unknown as { __gma: { fussgaenger(): Ped[] | null } }).__gma.fussgaenger());
     const a = (await leute())!;
-    expect(a).toHaveLength(54);
-    expect(a.filter((p) => p.mode === 'sidewalk')).toHaveLength(24);
+    expect(a).toHaveLength(35);
+    expect(a.filter((p) => p.mode === 'sidewalk')).toHaveLength(23);
     await simWait(page, 4);
     const b = (await leute())!;
     const moved = b.filter((p, i) => Math.hypot(p.x - a[i]!.x, p.y - a[i]!.y) > 20).length;
-    expect(moved).toBeGreaterThanOrEqual(20);
+    expect(moved).toBeGreaterThanOrEqual(14);
     expect(errors).toEqual([]);
   });
 
