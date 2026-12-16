@@ -13,7 +13,8 @@ const STAND: ProgressState = (() => {
   return {
     xp: 1234,
     teachers: { ...s.teachers, 'frau-bruchmann': { found: true, stars: [true, true, false] as const, special: true }, 'herr-winkel': { found: true, stars: [false, false, false] as const, special: false } },
-    places: ['ort-besonderer-hinterhof', 'ort-entdeckung-linde'],
+    // Der Marktbrunnen liegt am Startpunkt und ist nach dem Start immer entdeckt (SP-3).
+    places: ['ort-besonderer-hinterhof', 'ort-entdeckung-marktbrunnen', 'ort-entdeckung-linde'],
   };
 })();
 
@@ -23,15 +24,11 @@ async function bereit(page: Page): Promise<void> {
 
 test('Menü zeigt den Code, ungesicherter Fortschritt wird markiert, Neuladen stellt den Stand wieder her', async ({ page }) => {
   const errors = await openGame(page, '', null);
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('menu')).toBeVisible();
-  await expect(page.getByTestId('menu-unsaved')).toBeHidden();
-  await page.getByTestId('menu-resume').click();
 
   // Geladener Stand gilt als gesichert; eine neue Entdeckung macht ihn ungesichert.
   await setze(page, STAND);
   await page.evaluate(() => (window as unknown as { __gma: { entdeckeOrt(id: string): void } }).__gma.entdeckeOrt('ort-entdeckung-weiher'));
-  const erwartet: ProgressState = { ...STAND, xp: STAND.xp + 20, places: ['ort-besonderer-hinterhof', 'ort-entdeckung-weiher', 'ort-entdeckung-linde'] };
+  const erwartet: ProgressState = { ...STAND, xp: STAND.xp + 20, places: ['ort-besonderer-hinterhof', 'ort-entdeckung-marktbrunnen', 'ort-entdeckung-weiher', 'ort-entdeckung-linde'] };
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('menu-unsaved')).toBeVisible();
   await expect(page.getByTestId('save-panel')).toBeHidden();

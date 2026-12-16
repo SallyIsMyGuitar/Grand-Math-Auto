@@ -103,3 +103,32 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* SP-3: Einblendungen oben mittig, ohne Bedienung (pointer-events: none), nicht über Overlays */
+.einblendung {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100% - 32px));
+  padding: 10px 18px;
+  text-align: center;
+  color: var(--ui-fg);
+  background: var(--ui-bg);
+  border: 2px solid var(--ui-accent);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 5;
+}
+.einblendung[hidden] {
+  display: none;
+}
+.einblendung-text {
+  margin: 0;
+  font-weight: 700;
+}
+.einblendung-zusatz {
+  margin: 4px 0 0;
+  font-size: 0.9em;
+  opacity: 0.85;
+}

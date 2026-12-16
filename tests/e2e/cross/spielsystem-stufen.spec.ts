@@ -64,6 +64,7 @@ test('Stufe 2 gesperrt bis zum Stern auf Stufe 1, danach vorgewählt und annehmb
 test('Abschluss bucht XP und Stern; Abbruch bucht nichts', async ({ page }) => {
   const errors = await openGame(page, '', null);
   await openTeacher(page, 'frau-bruchmann');
+  const xp0 = (await fortschritt(page)).xp; // ggf. schon XP für den Marktbrunnen am Startpunkt (SP-3)
   await page.getByTestId('dialog-size-3').click();
   await page.getByTestId('dialog-accept').click();
   await expect(ov(page, 'root')).toHaveCount(1);
@@ -80,7 +81,7 @@ test('Abschluss bucht XP und Stern; Abbruch bucht nichts', async ({ page }) => {
   }
   await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 30');
   const p = await fortschritt(page);
-  expect(p.xp).toBe(30);
+  expect(p.xp).toBe(xp0 + 30);
   expect(p.teachers['frau-bruchmann'].stars).toEqual([true, false, false]);
   await activate(page, 'continue');
   await expect(ov(page, 'root')).toHaveCount(0);
@@ -92,6 +93,6 @@ test('Abschluss bucht XP und Stern; Abbruch bucht nichts', async ({ page }) => {
   await activate(page, 'abort');
   await activate(page, 'confirm-abort');
   await expect(ov(page, 'root')).toHaveCount(0);
-  expect((await fortschritt(page)).xp).toBe(30);
+  expect((await fortschritt(page)).xp).toBe(xp0 + 30);
   expect(errors).toEqual([]);
 });

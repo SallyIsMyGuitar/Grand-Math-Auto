@@ -5,3 +5,4 @@ export * from './model';
 export * from './store';
 export * from './code';
 export * from './sitzung';
+export * from './entdeckung';

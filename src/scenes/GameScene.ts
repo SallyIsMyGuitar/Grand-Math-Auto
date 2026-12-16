@@ -4,7 +4,7 @@ import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
-import type { ProgressStore } from '../progress';
+import { entdeckbareOrte, orteInReichweite, type OrtPosition, type ProgressStore } from '../progress';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
@@ -59,6 +59,8 @@ export class GameScene extends Phaser.Scene {
   /** Lehrkraftfiguren der Welt (ZH-22); Pose nur aus den Simulationsschritten. */
   private teacherFigures: WorldFigure[] = [];
   private loop!: FixedStepLoop;
+  /** SP-3: durch Annäherung entdeckbare Orte der Karte. */
+  private entdeckbar: OrtPosition[] | null = null;
   private cleanups: (() => void)[] = [];
   private tornDown = true;
   /** Von der Anwendung endgültig beendet (kein späteres create). */
@@ -349,12 +351,22 @@ export class GameScene extends Phaser.Scene {
       if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
       this.hud.openDialog(interaction);
     }
+    if (!this.paused) this.orteEntdecken();
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     this.interiorView?.update(this.simSteps);
     this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
     this.hud.update();
+  }
+
+  /** SP-3: Orte im Umkreis der Spielfigur (zu Fuß oder im Fahrzeug) als entdeckt buchen. */
+  private orteEntdecken(): void {
+    if (!this.progress) return;
+    this.entdeckbar ??= entdeckbareOrte(this.core.map.spec?.places ?? []);
+    if (this.entdeckbar.length === 0 || this.core.interiorId !== null) return;
+    const t = this.core.getCameraTarget();
+    for (const o of orteInReichweite(this.entdeckbar, this.progress.state.places, t.x, t.y)) this.progress.discoverPlace(o.id);
   }
 
   /** Aktuell sichtbarer Weltausschnitt (Kamera) samt kleinem Sicherheitsrand gegen Nachlauf der Glättung. */

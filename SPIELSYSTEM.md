@@ -83,7 +83,7 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 
 ## 5. Entdeckungen und Einblendungen (SP-3)
 - Lehrkraft: entdeckt beim ersten Gespräch (wie bisher `firstDiscovery`), jetzt im Fortschritt gespeichert.
-- Orte: entdeckt, wenn die Spielfigur (zu Fuß oder im Fahrzeug) in den Umkreis von 72 px kommt. Unterirdischer Raum und Geheimes Forschungslabor erst nach gelöstem Zugangsrätsel (Abschnitt 7.4).
+- Orte: entdeckt, wenn die Spielfigur (zu Fuß oder im Fahrzeug) in den Umkreis von 72 px kommt. Der Marktbrunnen liegt am Startpunkt und wird deshalb gleich zu Beginn entdeckt (erste Einblendung). Unterirdischer Raum und Geheimes Forschungslabor erst nach gelöstem Zugangsrätsel (Abschnitt 7.4).
 - Unentdeckte besondere Orte und Entdeckungsorte haben keine sichtbare Markierung in der Welt.
 - Einblendung oben mittig, etwa 3 s, nicht während eines Overlays (wird danach gezeigt): „Neuer Ort entdeckt: …“, „Stern erhalten: …“, „Neuer Rang: …“, „Spezialmission freigeschaltet: …“, „Meisterabzeichen Zahlenheim!“ (N82). `role="status"`, keine Pause.
 

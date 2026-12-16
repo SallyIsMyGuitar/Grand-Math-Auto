@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – SP-3 Entdeckungen und Einblendungen (S-E1, S-E5, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/progress/entdeckung.ts`: Orte gelten als entdeckt, sobald die Figur (zu Fuß oder im Auto) auf 72 px herankommt; besondere Orte +50 XP, Entdeckungsorte +20 XP, jeweils einmal. Eiskeller und Labor sind Rätselorte und öffnen sich erst über das Zugangsrätsel (SP-6). Der Marktbrunnen liegt am Startpunkt und gilt sofort als entdeckt.
+- Neu `src/ui/einblendungen.ts`: kurze Einblendungen oben mittig (Ort entdeckt, Stern, Rang, Spezialmission, Meisterabzeichen) mit Warteschlange, ohne Bedienung, ruhen während Menü und Dialogen; nach Stern und Rang der Zusatz „Spielstand im Menü sichern“.
+- Weltdarstellung: besondere Orte und Entdeckungsorte tragen keine eingebackene Markierung mehr (sie sollen gefunden werden); Missionsorte unverändert.
+- Tests: neue `tests/unit/progress-entdeckung.test.ts`, `tests/e2e/cross/spielsystem-entdeckung.spec.ts`; Erwartungen in `spielsystem-stufen` und `spielsystem-spielstand` um den Marktbrunnen ergänzt.
+
 ## Unveröffentlicht – SP-2 Spielstandscode und Tab-Sicherung (S-E2, S-E3, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/progress/code.ts`: Spielstandscode Version 1 (100 Bit, `GMA-XXXX-XXXX-XXXX-XXXX-XXXX`, Crockford-Base32, CRC-16 erkennt jeden Einzelzeichenfehler und jede Vertauschung benachbarter Zeichen), tolerante Eingabe, verständliche Fehlermeldungen.
 - Spielmenü: „Spielstand sichern“ zeigt den Code mit „Code kopieren“ (Rückfall: Markieren) und Ablagehinweis ohne Namen (S-E4); Hinweis auf ungesicherten Fortschritt.

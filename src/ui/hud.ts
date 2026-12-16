@@ -11,6 +11,7 @@ import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
+import { Einblendungen, einblendungenFuer } from './einblendungen';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -43,6 +44,8 @@ export class Hud {
   private previousFocus: HTMLElement | null = null;
   private destroyed = false;
   private readonly cleanups: (() => void)[] = [];
+  /** SP-3: kurze Einblendungen zu Fortschrittsereignissen. */
+  private einblendungen: Einblendungen | null = null;
   /** Das eine Aufgabenoverlay (P2.3.3-B). Der Missionszustand gehört dem MissionController; das Overlay meldet nur Änderungen. */
   private missionOverlay!: TaskOverlay;
 
@@ -156,6 +159,13 @@ export class Hud {
     if (this.progress) {
       const update = (): void => this.updateUnsavedHint();
       this.cleanups.push(this.progress.onChange(update), this.progress.onSaved(update));
+      const einblendungen = new Einblendungen(root);
+      this.einblendungen = einblendungen;
+      const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
+      this.cleanups.push(
+        this.progress.onChange((_s, events) => einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id))),
+        () => einblendungen.destroy(),
+      );
     }
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
@@ -542,6 +552,7 @@ export class Hud {
 
   private openOverlay(overlay: HTMLElement, focusTarget: HTMLElement): void {
     this.paused = true;
+    this.einblendungen?.setGesperrt(true);
     // Gesperrt + zurückgesetzt: Pause nimmt Tastatur, Touch und vorgemerkte Aktionen weg (in beide Richtungen).
     this.input.setLocked(true);
     // Fokus merken, bevor der Hintergrund gesperrt wird (inert entzieht dem Element den Fokus).
@@ -557,6 +568,7 @@ export class Hud {
   private closeOverlay(): void {
     const overlay = this.activeOverlay;
     this.paused = false;
+    this.einblendungen?.setGesperrt(false);
     // Entsperren setzt erneut zurück: nichts, was während des Overlays gehalten wurde, wirkt danach weiter.
     this.input.setLocked(false);
     if (overlay) overlay.hidden = true;
