@@ -4,6 +4,7 @@
 import type { DifficultyLevel, GeneratorId } from '../math/types';
 import { marktMissionRecipes } from './marktRecipes';
 import { npcMissionRecipes } from './npcRecipes';
+import { stufenMissionRecipes } from './stufenRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
 
 /** Wählbare Missionsgrößen (GDD 6.2) in Anzeigereihenfolge. */
@@ -109,6 +110,8 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
+  // Stufen 2 und 3 der Lehrkraft-Aufträge (MS-4, M-E11): nicht angeboten bis zur Abnahme (M-E5, M-E7).
+  ...stufenMissionRecipes,
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
