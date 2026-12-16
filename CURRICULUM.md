@@ -111,6 +111,8 @@ Fachliche Freigabe (Stand 16.12.2026: GW6-04 und GW6-05 freigegeben, M-F4):
 
 *Änderung nach der fachlichen Abnahme (M-F4, 16.12.2026):* GW6-04 und GW6-05 wechseln von „Korrekturbedarf“ zu „Fachlich freigegeben“. Q16 ist behoben (MA-1), der Game Director hat die Prüfvorlage des Rezepts `frau-bruchmann-s1` abgenommen (M-F1) und die beiden Kompetenzen ausdrücklich fachlich freigegeben. Technische Abdeckung (Dimension 3) und offene Anforderungen bleiben unverändert, insbesondere die Eingabe gemischter Zahlen für GW6-05 (AF18).
 
+*Nachtrag Q-Befunde (16.12.2026, ohne Statusänderung):* In der Spalte „Q-Befunde“ ist der Bearbeitungsstand von Q11, Q15 und Q16 vermerkt. Q11 ist mit MB-4 korrigiert (kein sichtbares „umgekehrt proportional“, auch nicht als Distraktor), Q15 mit MB-2 für das Literzeichen (ℓ, mℓ, hℓ); dℓ, cℓ und das Jahr bleiben offen (AF12). Beide Korrekturen sind mit der Freischaltung der Aufträge angenommen (M-F5). Q16 ist behoben und abgenommen (MA-1, M-F1, M-F4). Eine fachliche Freigabe der betroffenen Katalogeinträge hat der Game Director nicht erteilt; ihr Status bleibt „Korrekturbedarf“, weil Q12, Q13, Q14, Q18, Q02 sowie die offenen Teile von Q15 weiter gelten oder die Freigabe aussteht. Die Zählung oben ist unverändert.
+
 *Änderung gegenüber dem ersten Stand von D27 (22 Korrekturbedarf):* GW6-04 und GW6-05 wechseln von „Offen“ zu „Korrekturbedarf“, weil der neue Qualitätsbefund Q16 (sichtbarer Begriff „ggT“, Entscheidung K-O) ihre abdeckenden Familien M06-FRAC-01 und M06-FRAC-02 betrifft (Regel in Dimension 4). Alle übrigen Freigabestatus sind unverändert.
 
 *Änderung nach dem unabhängigen Review (Befund A02):* EZ-01 und EZ-03 wechseln von „Offen“ zu „Korrekturbedarf“. Q15 betrifft ihre abdeckenden Familien M05-GRO-01 und M05-GRO-05 nachweislich (Literzeichen „l“ statt „ℓ“, siehe Abschnitt 3a); die Regel aus Dimension 4 gilt auch für die Ergänzungen. Die amtlichen Freigabestatus sind unverändert (GW6-04 und GW6-05 bleiben nach R01 „Korrekturbedarf“).
@@ -220,12 +222,12 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW5-36 | 5 | LB 4 | Größe als Maßzahl und Maßeinheit verstehen | GI 5 S. 6 | verpflichtend | Frau Maß | A | M05-GRO-01 | VOLL | – | – | Q15 | Korrekturbedarf |
+| GW5-36 | 5 | LB 4 | Größe als Maßzahl und Maßeinheit verstehen | GI 5 S. 6 | verpflichtend | Frau Maß | A | M05-GRO-01 | VOLL | – | – | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW5-37 | 5 | LB 4 | Geldbeträge in € und ct umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02 | VOLL | – | – | – | Offen |
-| GW5-38 | 5 | LB 4 | Zeiteinheiten a, d, h, min, s umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02 | TEILWEISE | Jahr (1 a = 365 d) | Schaltjahre unberücksichtigt (E-04); Monat weiterhin ausgeschlossen (T62) | Q15 | Korrekturbedarf |
+| GW5-38 | 5 | LB 4 | Zeiteinheiten a, d, h, min, s umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02 | TEILWEISE | Jahr (1 a = 365 d) | Schaltjahre unberücksichtigt (E-04); Monat weiterhin ausgeschlossen (T62) | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW5-39 | 5 | LB 4 | Masseneinheiten t, kg, g, mg umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02 | VOLL | – | – | – | Offen |
 | GW5-40 | 5 | LB 4 | Längeneinheiten km, m, dm, cm, mm umrechnen | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-02 | VOLL | – | – | – | Offen |
-| GW5-41 | 5 | LB 4 | Hohlmaße hℓ, ℓ, dℓ, cℓ, mℓ umrechnen | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-02 | TEILWEISE | dℓ, cℓ; Zeichen ℓ | dℓ und cℓ gehören zum Zielumfang (E-04) | Q15 | Korrekturbedarf |
+| GW5-41 | 5 | LB 4 | Hohlmaße hℓ, ℓ, dℓ, cℓ, mℓ umrechnen | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-02 | TEILWEISE | dℓ, cℓ; Zeichen ℓ | dℓ und cℓ gehören zum Zielumfang (E-04) | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW5-42 | 5 | LB 4 | Maßstab als Verkleinerung (1 : 25 000) und Vergrößerung (4 : 1) anwenden | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-04 | VOLL | – | maßstabsgetreues Zeichnen nur Fachlehrplan (T65) | Q03 | Korrekturbedarf |
 
 #### LB 5 – Umfang und Flächeninhalt
@@ -322,16 +324,16 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GW6-45 | 6 | LB 6 | Zuordnungen in Text, Tabelle und Graph beschreiben und deuten (projektseitige Aufgabenhandlungen: Füllgraph, Preisstaffel, diskrete Zuordnung) | GI 6 S. 20 (Graphbeispiele); Tabellenbezüge GI 6 S. 21 bzw. FLP M6 LB 6 | verpflichtend | Herr Komma | A, Z | M06-PROP-01 | TEILWEISE | Füllgraphen, Preisstaffel | – | – | Offen |
-| GW6-46 | 6 | LB 6 | Direkte Proportionalität erkennen; Quotientengleichheit | GI 6 S. 21 | verpflichtend | Herr Komma | A, Z | M06-PROP-01 | VOLL | – | „VOLL“ bezieht sich nur auf Erkennen und Quotientengleichheit; Begründungen nach E-05g/AF19: vorhanden nur Auswahl (auch eines vorgegebenen Gegenbeispiels), eigenständiges Gegenbeispiel und strukturierte Vervollständigung nicht implementiert; Schreibweise ~ (Tilde); kein sichtbares „umgekehrt proportional“ (E-10; bisher in einer Musterlösungsbegründung, Q11) | Q11 | Korrekturbedarf |
+| GW6-46 | 6 | LB 6 | Direkte Proportionalität erkennen; Quotientengleichheit | GI 6 S. 21 | verpflichtend | Herr Komma | A, Z | M06-PROP-01 | VOLL | – | „VOLL“ bezieht sich nur auf Erkennen und Quotientengleichheit; Begründungen nach E-05g/AF19: vorhanden nur Auswahl (auch eines vorgegebenen Gegenbeispiels), eigenständiges Gegenbeispiel und strukturierte Vervollständigung nicht implementiert; Schreibweise ~ (Tilde); kein sichtbares „umgekehrt proportional“ (E-10; bisher in einer Musterlösungsbegründung, Q11) | Q11 (korrigiert MB-4, M-F5) | Korrekturbedarf |
 | GW6-47 | 6 | LB 6 | Proportionalitätsfaktor k = P : W mit Einheit bestimmen | GI 6 S. 21 | verpflichtend | Herr Komma | Z | M06-PROP-01 (Niveau 2) | VOLL | – | – | – | Offen |
 | GW6-48 | 6 | LB 6 | Graph der direkten Proportionalität ist (Teil einer) Ursprungshalbgerade | GI 6 S. 21 | verpflichtend | Herr Komma | A | M06-PROP-01 (Niveau 2/3) | VOLL | – | – | – | Offen |
-| GW6-49 | 6 | LB 6 | Verhältnisgleichung aufstellen und lösen | GI 6 S. 22 | verpflichtend | Herr Komma | Z, A | M06-PROP-02 | TEILWEISE | selbstständiges Aufstellen der Verhältnisgleichung (vorhanden: Auswahl einer vorgegebenen und Lösen einer vorgegebenen Gleichung) | – | Q12, Q15 | Korrekturbedarf |
-| GW6-50 | 6 | LB 6 | Dreisatz anwenden | GI 6 S. 22 (auch S. 6) | verpflichtend | Herr Komma | Z | M06-PROP-02, M05-GRO-05 | VOLL | – | – | Q12, Q15 | Korrekturbedarf |
+| GW6-49 | 6 | LB 6 | Verhältnisgleichung aufstellen und lösen | GI 6 S. 22 | verpflichtend | Herr Komma | Z, A | M06-PROP-02 | TEILWEISE | selbstständiges Aufstellen der Verhältnisgleichung (vorhanden: Auswahl einer vorgegebenen und Lösen einer vorgegebenen Gleichung) | – | Q12, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW6-50 | 6 | LB 6 | Dreisatz anwenden | GI 6 S. 22 (auch S. 6) | verpflichtend | Herr Komma | Z | M06-PROP-02, M05-GRO-05 | VOLL | – | – | Q12, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW6-51 | 6 | LB 6 | p % = p/100; Prozentangaben als Bruch und Dezimalzahl, auch Dezimalprozent | GI 6 S. 22 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 | TEILWEISE | Dezimalprozent (3,6 %) | Überschneidung mit GW6-12 | – | Offen |
 | GW6-52 | 6 | LB 6 | Grundwert, Prozentwert, Prozentsatz unterscheiden | GI 6 S. 22 | verpflichtend | Herr Komma | A | M06-PROP-03 (Niveau 1) | VOLL | – | – | – | Offen |
-| GW6-53 | 6 | LB 6 | Prozentwert berechnen | GI 6 S. 23 | verpflichtend | Herr Komma | Z | M06-PROP-03 | VOLL | – | amtlicher Druckfehler GI 6 S. 23 nicht übernehmen | Q13, Q14, Q15 | Korrekturbedarf |
-| GW6-54 | 6 | LB 6 | Prozentsatz berechnen | GI 6 S. 23 | verpflichtend | Herr Komma | Z | M06-PROP-03 | TEILWEISE | nicht ganzzahlige Prozentsätze | bisher nur ganzzahliges p | Q13, Q14, Q15 | Korrekturbedarf |
-| GW6-55 | 6 | LB 6 | Grundwert berechnen, auch mit Dezimalprozentsatz | GI 6 S. 24 | verpflichtend | Herr Komma | Z | M06-PROP-03 | TEILWEISE | Dezimalprozentsatz | – | Q13, Q14, Q15 | Korrekturbedarf |
+| GW6-53 | 6 | LB 6 | Prozentwert berechnen | GI 6 S. 23 | verpflichtend | Herr Komma | Z | M06-PROP-03 | VOLL | – | amtlicher Druckfehler GI 6 S. 23 nicht übernehmen | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW6-54 | 6 | LB 6 | Prozentsatz berechnen | GI 6 S. 23 | verpflichtend | Herr Komma | Z | M06-PROP-03 | TEILWEISE | nicht ganzzahlige Prozentsätze | bisher nur ganzzahliges p | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW6-55 | 6 | LB 6 | Grundwert berechnen, auch mit Dezimalprozentsatz | GI 6 S. 24 | verpflichtend | Herr Komma | Z | M06-PROP-03 | TEILWEISE | Dezimalprozentsatz | – | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 
 ## 5. Bewusst ausgeschlossene Kompetenzen (E-05h)
 | Referenz-ID | Kompetenz | Quelle | Hinweis |
@@ -395,9 +397,9 @@ Vorhandene Generatorfamilien decken Inhalte ab, die nur im Fachlehrplan stehen (
 
 | Kennung | Amtliche Grundlage | Inhalt | Quelle | GMA-Zielumfang | Hauptlehrkraft | Generatorfamilien | Abdeckung | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|
-| EZ-01 | Ergänzender Fachlehrplaninhalt | Größenvorstellungen, Schätzen und Plausibilität | FLP M5 LB 4 | zugelassene Ergänzung | Frau Maß | M05-GRO-01 | TEILWEISE | Q15, Q18 | Korrekturbedarf |
-| EZ-02 | Ergänzender Fachlehrplaninhalt | Rechnen mit Größen | FLP M5 LB 4, FLP M6 LB 1 | zugelassene Ergänzung | Frau Maß | M05-GRO-03 | VOLL | Q02, Q15 | Korrekturbedarf |
-| EZ-03 | Ergänzender Fachlehrplaninhalt | Dreisatz mit Größen bereits in Jgst. 5 | FLP M5 LB 4 (GI erst in Jgst. 6: GW6-50) | zugelassene Ergänzung | Herr Komma | M05-GRO-05 | VOLL | Q15 | Korrekturbedarf |
+| EZ-01 | Ergänzender Fachlehrplaninhalt | Größenvorstellungen, Schätzen und Plausibilität | FLP M5 LB 4 | zugelassene Ergänzung | Frau Maß | M05-GRO-01 | TEILWEISE | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen), Q18 | Korrekturbedarf |
+| EZ-02 | Ergänzender Fachlehrplaninhalt | Rechnen mit Größen | FLP M5 LB 4, FLP M6 LB 1 | zugelassene Ergänzung | Frau Maß | M05-GRO-03 | VOLL | Q02, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| EZ-03 | Ergänzender Fachlehrplaninhalt | Dreisatz mit Größen bereits in Jgst. 5 | FLP M5 LB 4 (GI erst in Jgst. 6: GW6-50) | zugelassene Ergänzung | Herr Komma | M05-GRO-05 | VOLL | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | EZ-04 | Ergänzender Fachlehrplaninhalt | Umfang von Vielecken | FLP M5 LB 5 | zugelassene Ergänzung | Frau Kubik | M05-GEO-01 (Niveau 2) | VOLL | Q04 | Korrekturbedarf |
 | EZ-05 | Ergänzender Fachlehrplaninhalt | Umkehraufgaben zu Umfang und Flächeninhalt (Seite gesucht) | FLP M5 LB 5 | zugelassene Ergänzung | Frau Kubik | M05-GEO-01, M05-GEO-02 | VOLL | Q04 | Korrekturbedarf |
 | EZ-06 | Ergänzender Fachlehrplaninhalt | Flächeninhalt zerlegbarer Vielecke aus Dreiecken, Parallelogrammen und Trapezen | FLP M6 LB 3 (Methode in GI 5 S. 16) | zugelassene Ergänzung | Frau Kubik | M06-GEO-05 | TEILWEISE | – | Offen |
