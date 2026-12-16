@@ -8,3 +8,4 @@ export * from './generation';
 export * from './controller';
 export * from './balancing';
 export * from './evaluation';
+export * from './npcRecipes';

@@ -50,6 +50,11 @@ export interface MissionRecipe {
    * spezifiziert und testbar, erscheinen aber bei keiner Lehrkraft.
    */
   readonly offered: boolean;
+  /**
+   * `false`: Auftrag ohne Stern (G-E4, Aufgaben-NPCs in Gebäuden). Sterne bleiben den Lehrkräften vorbehalten (24 Sterne,
+   * Meisterabzeichen). Fehlt das Feld, gilt die Sternregel (MA-3).
+   */
+  readonly awardsStar?: false;
 }
 
 /** Rezept mit gewählter Aufgabenzahl: Grundlage der Aufgabenerzeugung und der Folgeprüfung. */
@@ -99,6 +104,8 @@ export interface ActiveMission {
   readonly tasks: readonly MissionTask[];
   /** Index der aktuell bearbeiteten Aufgabe (0-basiert). */
   readonly currentIndex: number;
+  /** `false`: Mission ohne Stern (aus dem Rezept übernommen, G-E4). Fehlt es, kann ein Stern erreicht werden. */
+  readonly awardsStar?: false;
 }
 
 /**
