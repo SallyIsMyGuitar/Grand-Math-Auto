@@ -30,6 +30,13 @@ describe('C1: Asset-Auslieferung ausschließlich aus art/atlas', () => {
       ['art/schrift/press-start-2p/OFL.txt', 'art/atlas/OFL-PressStart2P.txt'],
       ['art/schrift/press-start-2p/PressStart2P-Regular.ttf', 'art/atlas/PressStart2P-Regular.ttf'],
       ['art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png', 'art/atlas/zh_por_herr-winkel_v1.png'],
+      ['art/src/zahlenheim/portraet/zh_por_frau-bruchmann_v1.png', 'art/atlas/zh_por_frau-bruchmann_v1.png'],
+      ['art/src/zahlenheim/portraet/zh_por_frau-kubik_v1.png', 'art/atlas/zh_por_frau-kubik_v1.png'],
+      ['art/src/zahlenheim/portraet/zh_por_frau-mass_v1.png', 'art/atlas/zh_por_frau-mass_v1.png'],
+      ['art/src/zahlenheim/portraet/zh_por_frau-zufall_v1.png', 'art/atlas/zh_por_frau-zufall_v1.png'],
+      ['art/src/zahlenheim/portraet/zh_por_herr-komma_v1.png', 'art/atlas/zh_por_herr-komma_v1.png'],
+      ['art/src/zahlenheim/portraet/zh_por_herr-unbekannt_v1.png', 'art/atlas/zh_por_herr-unbekannt_v1.png'],
+      ['art/src/zahlenheim/portraet/zh_por_herr-ziffer_v1.png', 'art/atlas/zh_por_herr-ziffer_v1.png'],
     ];
     for (const [q, z] of paare) expect(readFileSync(join(ROOT, z!)).equals(readFileSync(join(ROOT, q!))), z).toBe(true);
     const ofl = readFileSync(join(ROOT, 'art/atlas/OFL-PressStart2P.txt'), 'utf8');
@@ -72,5 +79,20 @@ describe('Lizenzprüfung des Produktions-Builds (findLicenceProblems)', () => {
     const d = mkdtempSync(join(tmpdir(), 'gma-lizenz-'));
     expect(findLicenceProblems(d)).toEqual([]);
     rmSync(d, { recursive: true });
+  });
+});
+
+describe('O-5: Porträts aller Lehrkräfte', () => {
+  it('jede Lehrkraft des Katalogs hat ein deckendes 128 × 128-Porträt in art/atlas und einen Eintrag in portraits.ts', async () => {
+    const { TEACHERS } = await import('../../src/characters/teachers');
+    const portraits = readFileSync(join(ROOT, 'src/ui/portraits.ts'), 'utf8');
+    expect(TEACHERS).toHaveLength(8);
+    for (const t of TEACHERS) {
+      const png = readFileSync(join(ROOT, `art/atlas/zh_por_${t.id}_v1.png`));
+      expect(png.readUInt32BE(16), t.id).toBe(128); // IHDR Breite
+      expect(png.readUInt32BE(20), t.id).toBe(128); // IHDR Höhe
+      expect(portraits, t.id).toContain(`'${t.id}':`);
+      expect(portraits, t.id).toContain(`art/atlas/zh_por_${t.id}_v1.png`);
+    }
   });
 });
