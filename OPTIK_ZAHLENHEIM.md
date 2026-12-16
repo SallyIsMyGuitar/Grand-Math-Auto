@@ -65,3 +65,40 @@ Vorher-nachher: `docs/zahlenheim/optik/` (Screenshots iPad-Querformat, Container
 - O-3: `tests/unit/pixel-art.test.ts` (Atlasrahmen aller acht Lehrkräfte), `tests/unit/assets-serie.test.ts` (Sollbestand 248, 206 Assets).
 - `tests/unit/pixel-stil.test.ts`: O-2 Darstellungshinweise je Objekt, Baum einmal und nur in Palettenfarben, klassischer Stil unverändert; O-1 Palette (45 Farben, Zuordnung, Rampen), Materialzuordnung der Kartenmuster, Pixel-Stil nur mit Palettenfarben und ohne `arc`, Uferkante, klassischer Stil unverändert, Schattenparameter.
 - `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (Poller-Prüfung GRAFIK-05.2): Referenzzeichnung im Pixel-Stil; die Gegenprobe zählt die Vektorkontur auch in ihrer Palettenfarbe N8.
+
+## 7. Optik glatter und moderner (OV-1 bis OV-3, Auftrag OV-E0)
+Auftrag des Game Directors vom 16.12.2026: Die Optik ist „ein bisschen zu pixelig“; sie soll glatter und moderner werden, vor allem die Spielfiguren (wirkten „wild“) und die Straßen (Löcher und Fehler). Stilrichtung OV-E1: Vorschlag A „glatt/modern“ mit Empfehlung vorgelegt, **Entscheidung ausstehend**. Umgesetzt ist Vorschlag A; der bisherige Pixel-Stil bleibt über `?stil=pixel` erreichbar und ist im E2E-Build Standard (`src/scenes/glatt/stil.ts`).
+
+### 7.1 OV-1 – Straßen (alle Stile)
+Befund: Mittellinien liefen durch Kreuzungen und Einmündungen; an Knicken endeten beide Fahrbahnen in der Straßenmitte, die Außenecke blieb als Rasenloch stehen; Gehwege endeten an Knicken und Einmündungen vor der Ecke; Sackgassen ohne Abschluss.
+- `mittellinienAbschnitte()` (`src/world/spec/render.ts`): Mittellinie je Straße in Abschnitte ohne Kreuzungsflächen, beidseitig Gehwegbreite Abstand.
+- Kreuzungsflächen jeder waagrechten mit jeder senkrechten befahrbaren Straße werden vollständig asphaltiert.
+- `gehwegErgaenzungen()`: Gehwege laufen an Knicken und Einmündungen bis zur Gegenkante der Querstraße; freie Enden bekommen einen Gehwegabschluss.
+- Reine Darstellung: Kollision, Fahrzeug- und Fußgängerflächen sowie Kartendaten unverändert. Bekannte Grenze: An einem Knick ist die neu asphaltierte Außenecke für Fahrzeuge weiterhin nicht befahrbar (wie bisher).
+
+### 7.2 OV-2 – Figuren im glatten Stil
+- `src/scenes/glatt/figurGlatt.ts`: Figur 20 × 30 Weltpixel in Schrägansicht (großer Kopf mit Gesicht, Körper, Arme, Beine, Bodenschatten), vier Richtungen, vier Lauf- und zwei Ruhebilder; Lehrkräfte mit vier Ruhebildern (Kennzeichen angehoben, Blinzeln) und Kennzeichen nach Katalog. Zur Laufzeit in vierfacher Auflösung gezeichnet und mit linearer Filterung verkleinert, keine Grafikdateien.
+- `figurAussehen.ts`: Spielfigur (rote Jacke bleibt ihr vorbehalten), 16 Fußgängervarianten aus denselben Farbrampen wie LW-3 mit sieben Frisuren, Fußballer in Mannschaftsfarben, acht Lehrkräfte (Jacke nach Katalogfarbe). Grundfarben aus Palette v2, Licht- und Schattenstufen als Verlauf.
+- Bildnamen wie bei den Pixel-Sprites (`lauf-s-0`, `idle-o-1`), Bildauswahl und Simulation unverändert.
+
+### 7.3 OV-3 – Chunks im Stil `glatt`
+- `glattTiles.ts`: ruhige Bodenmaterialien in doppelter Auflösung (Asphalt neutral N3, Gehwegplatten, versetztes Pflaster, Rasen mit weichen Flecken, Sportrasen, Wald, Wasser mit Wellen, Acker, Kies, Gleise, Dachziegel, Blech).
+- `glattPainter.ts`: Gebäude und Plätze mit abgerundeten Ecken, Dächer mit Lichtverlauf, Bäume mit radialem Verlauf und Schlagschatten, Sträucher, Hecken, Laternen, Bänke, Blumenkübel, Marktstände mit Streifenmarkise und Volant, runde Poller, Schilder als abgerundete Plakette, Mittellinien mit runden Enden.
+- Weicher Gebäudeschatten: Maske in Viertelauflösung, weich hochskaliert (5/6 px nach Südosten, 38 %).
+- Die Pixel-Weltschicht des Vertikalschnitts und das Brunnen-Sprite entfallen im glatten Stil; Fahrzeugsprites werden weich gefiltert (Fahrzeuge: anderer Auftrag).
+- Chunks: 512 px, doppelte Auflösung, höchstens 16 vorgehalten (`GLATT_CHUNKS`, `GLATT_AUFLOESUNG`).
+
+### 7.4 Messung (Container, Software-WebGL, keine Gerätemessung)
+Sechs Teleports über die Karte, Werte des Chunk-Renderers:
+
+| Stil | längster Chunk | Summe | gebackene Chunks | berechneter Texturspeicher |
+|---|---|---|---|---|
+| pixel | 41 ms | 336 ms | 21 | 48 MB |
+| glatt | 33 ms | 1212 ms | 78 | 65 MB |
+
+Der einzelne Chunk ist schneller, wegen der kleineren Chunks werden mehr gebacken (je Bild höchstens einer vorab). Der Texturspeicher steigt um etwa ein Drittel. Messung auf dem Schüler-iPad steht aus.
+
+### 7.5 Tests
+`tests/unit/world/strassen-darstellung.test.ts` (Mittellinien, Knick Sportallee/Parkstraße), `tests/unit/glatt-stil.test.ts` (Stilwahl, Bildnamen, Aussehen aller Lehrkräfte, Zeichnen ohne Fehler, Chunk ohne DOM), `tests/e2e/cross/zahlenheim-stil.spec.ts` (glatter Stil ohne Fehler, 512-px-Chunks, acht Lehrkräfte; Pixel-Stil im E2E-Build). E2E-Profil `chromium-ipad-landscape` vollständig: 395 bestanden.
+
+Bilder: `docs/zahlenheim/optik/ov-*.png`.
