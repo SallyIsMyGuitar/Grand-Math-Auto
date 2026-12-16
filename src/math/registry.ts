@@ -27,8 +27,13 @@ import { alg03 } from './generators/alg03';
 import { prop01 } from './generators/prop01';
 import { prop02 } from './generators/prop02';
 import { prop03 } from './generators/prop03';
+import { dat01 } from './generators/dat01';
+import { dat02 } from './generators/dat02';
+import { dat03 } from './generators/dat03';
+import { dat04 } from './generators/dat04';
+import { kom01 } from './generators/kom01';
 
-/** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5). */
+/** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
 export const generators: readonly GeneratorDefinition[] = [
   int01,
   int02,
@@ -55,6 +60,12 @@ export const generators: readonly GeneratorDefinition[] = [
   prop01,
   prop02,
   prop03,
+  // ZW-1: Frau Zufall (Daten, Vierfeldertafel, Zählprinzip)
+  dat01,
+  dat02,
+  dat03,
+  dat04,
+  kom01,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

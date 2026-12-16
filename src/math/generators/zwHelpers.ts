@@ -1,0 +1,124 @@
+// Gemeinsame Helfer der Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3).
+// Antwortformen nach Entscheidung Z-E1: nur Zahl, Bruch und Auswahl (keine Koordinatenpaar-, Sortier- oder Gittereingabe).
+
+import type { GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
+import type { RandomSource } from '../random';
+import { createRandom } from '../random';
+import { fromInteger, makeRational } from '../rational';
+import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers';
+
+export type ZwAntwort =
+  | { readonly art: 'zahl'; readonly wert: number }
+  | { readonly art: 'bruch'; readonly wert: Rational }
+  | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] };
+
+export interface ZwDraft {
+  readonly variant: string;
+  readonly params: Record<string, TaskParamValue | readonly TaskParamValue[]>;
+  readonly prompt: string;
+  readonly promptFormula?: string | null;
+  readonly figure?: TaskFigure | null;
+  readonly antwort: ZwAntwort;
+  readonly hint1: Hint;
+  readonly hint2: Hint;
+  readonly solution: readonly SolutionStep[];
+}
+
+export type ZwStufe = (rand: RandomSource, request: GeneratorRequest) => ZwDraft;
+
+/** Generatorfamilie aus drei Niveau-Funktionen; Zufallsquellen getrennt für Inhalt und Auswahlreihenfolge. */
+export function zwGenerator(generatorId: string, topicId: string, grade: 5 | 6, stufen: readonly [ZwStufe, ZwStufe, ZwStufe]): GeneratorDefinition {
+  const generate = (request: GeneratorRequest): MathTask => {
+    const level = levelOrThrow(request.level);
+    const rand = createRandom(`${generatorId}|L${level}|${request.seed}`);
+    const d = stufen[level - 1]!(rand, request);
+    const basis = {
+      generatorId,
+      topicId,
+      grade,
+      request,
+      variant: d.variant,
+      params: d.params,
+      prompt: d.prompt,
+      promptFormula: d.promptFormula ?? null,
+      figure: d.figure ?? null,
+      targetDenominator: null,
+      hint1: d.hint1,
+      hint2: d.hint2,
+      solution: d.solution,
+    };
+    if (d.antwort.art === 'auswahl') {
+      const gewaehlt = choiceSet(d.antwort.optionen, createRandom(`${generatorId}|Auswahl|L${level}|${request.seed}`));
+      return buildTask({
+        ...basis,
+        answerType: 'single_choice',
+        expected: fromInteger(gewaehlt.expectedIndex),
+        requiredForm: 'any',
+        choices: gewaehlt.choices,
+        expectedChoiceId: gewaehlt.expectedChoiceId,
+      });
+    }
+    if (d.antwort.art === 'bruch') {
+      return buildTask({ ...basis, answerType: 'fraction', expected: d.antwort.wert, requiredForm: 'any' });
+    }
+    return buildTask({ ...basis, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
+  };
+  return { generatorId, topicId, grade, generate };
+}
+
+/** Wählt k verschiedene Elemente in zufälliger Reihenfolge. */
+export function waehle<T>(rand: RandomSource, items: readonly T[], k: number): T[] {
+  const rest = [...items];
+  const out: T[] = [];
+  while (out.length < k && rest.length > 0) {
+    const i = rand.int(0, rest.length - 1);
+    out.push(rest.splice(i, 1)[0] as T);
+  }
+  return out;
+}
+
+/** Eine richtige Option und bis zu drei falsche (verschiedene Texte), als Auswahlentwurf. */
+export function optionen(richtig: string, falsch: readonly string[], formeln?: { richtig?: string; falsch?: readonly string[] }): ChoiceDraft[] {
+  return [
+    { text: richtig, correct: true, ...(formeln?.richtig ? { formula: formeln.richtig } : {}) },
+    ...falsch.map((t, i) => ({ text: t, correct: false, ...(formeln?.falsch?.[i] ? { formula: formeln.falsch[i] } : {}) })),
+  ];
+}
+
+export function bruch(n: number, d: number): Rational {
+  return makeRational(n, d);
+}
+
+/** Leere Geometrieskizze zum Ergänzen. */
+export function skizze(teil: Partial<Omit<GeoSkizzeFigure, 'kind'>>): GeoSkizzeFigure {
+  return {
+    kind: 'geo-skizze',
+    punkte: teil.punkte ?? [],
+    linien: teil.linien ?? [],
+    polygone: teil.polygone ?? [],
+    kreise: teil.kreise ?? [],
+    boegen: teil.boegen ?? [],
+    winkel: teil.winkel ?? [],
+    streckenText: teil.streckenText ?? [],
+    koordinaten: teil.koordinaten ?? null,
+    raster: teil.raster ?? false,
+  };
+}
+
+export function punkt(name: string, x: number, y: number, beschriftet = true): GeoPunkt {
+  return { name, x: Math.round(x * 1e6) / 1e6, y: Math.round(y * 1e6) / 1e6, beschriftet };
+}
+
+/** Ganze Zahl mit typografischem Minus. */
+export function z(n: number): string {
+  return n < 0 ? `\u2212${-n}` : String(n);
+}
+
+/** KaTeX einer ganzen Zahl. */
+export function zk(n: number): string {
+  return n < 0 ? `-${-n}` : String(n);
+}
+
+export function satz(text: string): SolutionStep {
+  return { text, formula: null };
+}

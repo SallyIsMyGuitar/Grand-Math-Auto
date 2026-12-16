@@ -109,6 +109,21 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
+  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, MISSIONEN_ZAHLENHEIM.md Abschnitt 6): neue Generatorfamilien, Titel und
+  // Beschreibung sind Entwürfe. Nicht angeboten, bis der Game Director Prüfvorlage und Dialogtext freigibt (M-E5, M-E7).
+  {
+    id: 'frau-zufall-s1',
+    type: 'math_challenge',
+    providerId: 'frau-zufall',
+    topicId: null, // Jgst. 5 LB 6 und LB 1
+    title: 'Daten und Möglichkeiten',
+    description:
+      'Frau Zufall hat gewürfelt, gezählt und notiert: Lies Diagramme ab, vervollständige Vierfeldertafeln und bestimme die Anzahl von Möglichkeiten.',
+    stage: 1,
+    pool: recipeEntries(['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01'], 1),
+    distinctGenerators: false,
+    offered: false,
+  },
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
