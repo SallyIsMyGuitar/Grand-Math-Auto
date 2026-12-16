@@ -1,6 +1,6 @@
 # O-5 – Bildgenerierungsprompts Porträts der übrigen Lehrkräfte
 
-**Stand:** 16.12.2026 · **Werkzeug:** ChatGPT-Bildgenerierung (AP-E03), Ablauf wie R-08 und B-02 · **Zielassets:** `zh_por_<id>_v1.png`, 128 × 128 px, Palette v2 · **Status:** Prompts vorbereitet; Ausführung erst nach Entscheidung **O-E2** (Porträt-Weg) durch den Game Director. Kein Porträt erzeugt, nichts freigegeben.
+**Stand:** 16.12.2026 · **Werkzeug:** ChatGPT-Bildgenerierung (AP-E03), Ablauf wie R-08 und B-02 · **Zielassets:** `zh_por_<id>_v1.png`, 128 × 128 px, Palette v2 · **Status:** Prompts vorbereitet; Weg entschieden (**O-E2**, 16.12.2026); Ausführung in ChatGPT durch den Game Director. Kein Porträt erzeugt, nichts freigegeben.
 
 Frau Bruchmann hat bereits einen Prompt: `docs/zahlenheim/grafik-04-2/prompt-b02-portraet-frau-bruchmann.md`. Herr Winkel hat das freigegebene Porträt R-08. Hier folgen die sechs übrigen Lehrkräfte; zusammen sind es sieben ausstehende Porträts.
 
