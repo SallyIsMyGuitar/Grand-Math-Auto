@@ -6,6 +6,14 @@
 - 20 zusätzliche Marktbesucher auf dem Marktplatz (`MARKET_VISITORS`), die die Verkäufer meiden. Testschnittstelle `__gma.markt()`.
 - Tests: neue `tests/unit/markt.test.ts` (5), `missions.test.ts` angepasst, ein E2E-Test; Fußgängerzahl im E2E-Test 34 → 54.
 
+## Unveröffentlicht – GB-1 bis GB-3 Betretbare Gebäude mit Aufgaben-NPCs (G-E0 bis G-E4, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/interiors/`: 17 beschriftete Gebäude Zahlenheims sind über eine Tür betretbar (Aktionstaste „Betreten“), Innenräume als begehbare Raumkarten außerhalb der Kartenfläche (fünf Vorlagen), „Verlassen“ an der Innentür. Alte Werkstatt, Labor und Eiskeller bleiben geschlossen (G-E3).
+- Je Innenraum ein Aufgaben-NPC (Anbieterart `npc`, fiktive Personen) mit Charakterdialog; Darstellung als Passantengrafik.
+- Neu `src/missions/npcRecipes.ts`: ein Auftrag je NPC aus vorhandenen Generatorfamilien (G-E1), ohne Stern (G-E4, `awardsStar: false`); nach Abnahme der Texte freigeschaltet (G-F1).
+- `GameCore`: Interaktionsziele Tür und Ausgang, Kollision im Innenraum, Minimap zeigt im Innenraum den Türpunkt. `src/scenes/interiorView.ts`: Türblätter und Räume in Palette v2. Testschnittstelle `__gma.gebaeude()`, `snapshot().interiorId`.
+- G-E5: je Raum zwei weitere Personen (Kollegin oder Kollege mit eigenem Auftrag, freigeschaltet G-F2; Besuch nur mit Gespräch).
+- Tests: `tests/unit/interiors.test.ts` (15), `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`; angepasster Katalogtest in `missions.test.ts`.
+
 ## Unveröffentlicht – LW-6 Ansprechbare Fußgänger und Fußballer (L-E13, 16.12.2026, 0.9.0-prototype unverändert)
 - Alle Fußgänger und Fußballer sind zu Fuß ansprechbar („Sprechen“): Charakterdialog mit einem festen Satz je Person aus den 40 freigegebenen Sätzen (`src/characters/passantenSaetze.ts`), ohne Porträt und ohne Auftrag.
 - Neue Anbieterart `passant` (nur zur Laufzeit, nie in Kartendaten); angesprochene Personen bleiben 2,5 s stehen und schauen zur Spielfigur (`talkTo` in Fußgänger- und Fußballsimulation).

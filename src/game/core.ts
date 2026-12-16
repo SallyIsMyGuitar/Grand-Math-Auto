@@ -68,8 +68,8 @@ const PASSANT_PREFIX = 'passant:';
 const FUSSBALL_PREFIX = 'fussball:';
 
 /**
- * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor Tür vor bewegter Person
- * (LW-6), danach nach ID.
+ * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor Tür vor bewegter Person, danach
+ * nach ID.
  */
 const TIE_RANK = { vehicle: 0, teacher: 1, npc: 1, terminal: 2, door: 3, exit: 3, passant: 4 } as const;
 
@@ -117,13 +117,13 @@ export interface GameCoreOptions {
   pedestrianCount?: { sidewalk: number; plaza: number };
   /** Zahl der zusätzlichen Marktbesucher (LW-7, Tests); sonst `MARKET_VISITORS`. */
   marketVisitors?: number;
-  /** Fußballspiel auf dem Fußballplatz (LW-5); Standard wie `traffic`. */
-  football?: boolean;
   /**
    * Betretbare Gebäude (GB-1, G-E0): Innenräume aus dem Gebäudekatalog, sofern die Karte die Gebäude enthält. Standard an;
    * Karten ohne passende Gebäude (Diedorf-Fixture) erhalten ohnehin keine.
    */
   interiors?: boolean;
+  /** Fußballspiel auf dem Fußballplatz (LW-5); Standard wie `traffic`. */
+  football?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -167,14 +167,14 @@ export class GameCore {
   readonly pedestrians: PedestrianSim | null;
   /** Marktverkäuferinnen und -verkäufer (LW-7), Anbieterart `npc`; leer ohne Marktplatz. Nicht in `providers` (Minimap). */
   readonly marketVendors: readonly MarktVerkaeufer[];
-  /** Fußballspiel (LW-5); null ohne Fußballplatz oder ohne Option. */
-  readonly football: FootballSim | null;
   /** Betretbare Innenräume (GB-1), leer ohne passende Gebäude. */
   readonly interiors: readonly Interior[];
   /** Aktueller Innenraum oder null im Freien. */
   interiorId: string | null = null;
   /** Tür, durch die der aktuelle Innenraum betreten wurde (Rückkehrposition). */
   private enteredDoor: Door | null = null;
+  /** Fußballspiel (LW-5); null ohne Fußballplatz oder ohne Option. */
+  readonly football: FootballSim | null;
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -207,9 +207,9 @@ export class GameCore {
     return this.currentInterior?.colliders ?? this.map.playerColliders;
   }
 
-  /** Aufgaben-NPCs aller Innenräume (GB-2). */
+  /** Alle NPCs aller Innenräume (GB-2, G-E5). */
   get interiorProviders(): Provider[] {
-    return this.interiors.map((i) => i.npc);
+    return this.interiors.flatMap((i) => i.people.map((p) => p.provider));
   }
 
   /** Alle Außentüren. */
@@ -545,7 +545,7 @@ export class GameCore {
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
     const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...this.movingProviders()];
-    for (const provider of inside ? [inside.npc] : outside) {
+    for (const provider of inside ? inside.people.map((p) => p.provider) : outside) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
       }

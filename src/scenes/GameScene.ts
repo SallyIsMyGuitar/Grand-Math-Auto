@@ -171,11 +171,11 @@ export class GameScene extends Phaser.Scene {
     // LW-3: Fußgänger als umgefärbte Spielfigur (Vorschlag L-E5); ohne Pixel-Art ein schlichter Kreis.
     const passanten = this.pixel && ensurePassantTextures(this);
     this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => (passanten ? createPixelPassant(this, p.look) : createPedestrianGraphic(this)));
+    this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten);
     // LW-5: Fußballspiel; Fußballer in Mannschaftsfarben, Ball als kleiner heller Kreis (programmgesteuert, keine Asset-Datei).
     const fussball = this.pixel && ensureFussballTextures(this);
     this.footballGfx = (this.core.football?.players ?? []).map((q) => (fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
-    this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten);
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
     for (const { provider: v, look } of this.core.marketVendors) {

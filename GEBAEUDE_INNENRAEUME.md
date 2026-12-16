@@ -58,6 +58,29 @@ Alle Aufträge Stufe 1, Generatorniveau 1, aus denselben Familien wie die Lehrkr
 
 Begrüßungen und Beschreibungen: `src/interiors/catalog.ts`, `src/missions/npcRecipes.ts`.
 
+### 4a. Weitere Personen (G-E5, freigeschaltet G-F2)
+Je Raum eine Kollegin oder ein Kollege mit eigenem Auftrag und ein Besuch nur mit Gespräch.
+
+| Gebäude | Weitere Person mit Auftrag | Auftrag | Familien | Besuch (nur Gespräch) |
+|---|---|---|---|---|
+| Bäckerei | Geselle Herr Teig | Mehl, Zucker und Brezen | M05-GRO-03, M05-GRO-05 | Kundin |
+| Eisdiele | Kollegin Frau Sahne | Eistorten in Stücken | M06-FRAC-01, M05-GRO-03 | Gast |
+| Rathaus | Kämmerer Herr Akte | Einnahmen und Ausgaben | M05-INT-01, M05-INT-02 | Bürger |
+| Kirche | Organistin Frau Taste | Modelle und Fenster | M05-GRO-04, M06-GEO-04 | Besucherin |
+| Schule | Sekretärin Frau Liste | Listen und Stundenpläne | M05-INT-03, M05-GRO-02 | Schüler |
+| Stadtbibliothek | Praktikant Herr Index | Die Rätselecke | M06-ALG-01, M06-ALG-03 | Leserin |
+| Supermarkt | Filialleiter Herr Regal | Lieferscheine prüfen | M05-GRO-03, M05-GRO-05 | Kunde |
+| Baumarkt | Frau Leiste vom Zuschnitt | Platten im Zuschnitt | M06-GEO-02, M06-GEO-05 | Heimwerker |
+| Lager | Fahrerin Frau Stapel | Touren und Ladung | M05-GRO-02, M05-GRO-05 | Auszubildender |
+| Autowerkstatt | Azubi Herr Kolben | Messwerte ablesen | M05-GRO-01, M05-GRO-02 | Kundin |
+| Tankstelle | Kassiererin Frau Münz | Rabatt an der Kasse | M06-PROP-03, M05-GRO-03 | Autofahrer |
+| Vereinsheim | Jugendtrainer Herr Flanke | Spielzeiten und Anteile | M05-INT-03, M06-FRAC-02 | Vereinsfan |
+| Sporthalle | Hausmeisterin Frau Matte | Matten und Kästen | M05-GEO-02, M06-GEO-06 | Turnerin |
+| Freibad | Kioskwirtin Frau Pommes | Pommes, Eis und Limo | M06-PROP-01, M05-GRO-05 | Schwimmer |
+| Scheune | Helfer Herr Ballen | Heu und Futter | M05-GRO-03, M06-FRAC-01 | Nachbarin |
+| Bauernhof | Hofsohn Herr Trecker | Zäune und Hofplan | M05-GEO-01, M05-GRO-04 | Hofladen-Kundin |
+| Laden | Lieferant Herr Kiste | Nachschub für den Laden | M06-PROP-02, M05-GRO-05 | Stammkunde |
+
 **Hinweis zur Fachlichkeit:** Die Aufgaben auf Generatorniveau 1 sind überwiegend kontextfrei (G-E1). Titel und Beschreibung stellen den Bezug zum Gebäude her; die Aufgabentexte selbst nennen das Gebäude nicht. Die Familien sind dieselben wie in den vom Game Director freigeschalteten Lehrkraft-Aufträgen (M-F1, M-F5); eine neue fachliche Freigabe einzelner Familien ist damit nicht verbunden.
 
 ## 5. Abgrenzung
