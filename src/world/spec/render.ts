@@ -1,7 +1,7 @@
 import { COLORS } from '../../config';
 import { sortByLayer, type RenderItem, type RenderModel, type RenderPattern } from '../renderModel';
 import { buildingDetailItems, buildingItems, decorationItems, placeItems, poolLaneItems, poolRimItems, sportMarkings } from './buildingPaint';
-import type { DerivedGeometry } from './derive';
+import { DEFAULT_SIDEWALK_WIDTH, type DerivedGeometry } from './derive';
 import { ROAD_CLASS_DRIVABLE, type AreaKind, type PlazaSurface, type RoadClass, type TerrainKind, type WorldSpecV2 } from './types';
 
 /** Flächenfüllung mit optionalem Muster. */
@@ -63,6 +63,60 @@ const inside = (r: { x: number; y: number; w: number; h: number }, o: { x: numbe
 const poolsOf = (spec: WorldSpecV2, plaza: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number }[] =>
   (spec.props ?? []).filter((p) => p.kind === 'water' && inside(p.rect, plaza)).map((p) => p.rect);
 
+type R = { x: number; y: number; w: number; h: number };
+const ueberlappt = (a: R, b: R): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+/**
+ * OV-1: Abschnitte der Mittellinie einer Straße ohne die Kreuzungsflächen mit anderen befahrbaren Straßen. Je Kreuzung
+ * bleibt beidseitig der Abstand `frei` markierungsfrei; Reststücke unter einer Strichlänge entfallen.
+ */
+export function mittellinienAbschnitte(rect: R, horizontal: boolean, andere: readonly R[], frei: number): R[] {
+  const a0 = horizontal ? rect.x : rect.y;
+  const a1 = horizontal ? rect.x + rect.w : rect.y + rect.h;
+  const sperren = andere
+    .filter((o) => ueberlappt(rect, o))
+    .map((o) => (horizontal ? [o.x - frei, o.x + o.w + frei] : [o.y - frei, o.y + o.h + frei]) as [number, number])
+    .sort((p, q) => p[0] - q[0]);
+  const out: R[] = [];
+  let start = a0;
+  const push = (s: number, e: number): void => {
+    if (e - s < 24) return;
+    out.push(horizontal ? { x: s, y: rect.y, w: e - s, h: rect.h } : { x: rect.x, y: s, w: rect.w, h: e - s });
+  };
+  for (const [s, e] of sperren) {
+    if (s > start) push(start, Math.min(s, a1));
+    start = Math.max(start, e);
+  }
+  if (start < a1) push(start, a1);
+  return out;
+}
+
+/**
+ * OV-1: Gehweg-Eckquadrate an jeder Kreuzung einer waagrechten mit einer senkrechten Straße, die beide Gehwege haben:
+ * die vier Ecken der Kreuzungsfläche (Kantenlänge Gehwegbreite), sofern sie nicht auf einer Fahrbahn liegen. Schließt
+ * die Lücken an Außenecken von Knicken und Einmündungen.
+ */
+export function gehwegEcken(roads: DerivedGeometry['roads'], sw: number): R[] {
+  const mitGehweg = roads.filter((r) => r.spec.sidewalks !== 'none' && ROAD_CLASS_DRIVABLE[r.spec.roadClass] !== false);
+  const out: R[] = [];
+  const schluessel = new Set<string>();
+  for (const h of mitGehweg) {
+    if (h.spec.axis !== 'h') continue;
+    for (const v of mitGehweg) {
+      if (v.spec.axis !== 'v' || !ueberlappt(h.rect, v.rect)) continue;
+      for (const x of [v.rect.x - sw, v.rect.x + v.rect.w])
+        for (const y of [h.rect.y - sw, h.rect.y + h.rect.h]) {
+          const q = { x, y, w: sw, h: sw };
+          const k = `${x},${y}`;
+          if (schluessel.has(k) || roads.some((r) => ueberlappt(q, r.rect))) continue;
+          schluessel.add(k);
+          out.push(q);
+        }
+    }
+  }
+  return out;
+}
+
 /** Leitet das Darstellungsmodell deterministisch aus Spec und abgeleiteter Geometrie ab. */
 export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): RenderModel {
   const items: RenderItem[] = [];
@@ -95,15 +149,21 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
     rectItem('road', r.rect, ROAD_FILL[r.spec.roadClass]);
     const cls = r.spec.roadClass;
     if (ROAD_CLASS_DRIVABLE[cls] && (cls === 'haupt' || cls === 'quartier' || cls === 'gewerbe')) {
-      items.push({
-        layer: 'marking',
-        bounds: { ...r.rect },
-        kind: 'dashes',
-        fill: COLORS.roadMarking,
-        dashes: { horizontal: r.spec.axis === 'h', dash: 24, gap: 24, thickness: cls === 'haupt' ? 4 : 3 },
-      });
+      const horizontal = r.spec.axis === 'h';
+      // OV-1: Mittellinie endet vor Einmündungen und Kreuzungen (Abstand = Gehwegbreite), statt durch sie hindurchzulaufen.
+      for (const seg of mittellinienAbschnitte(r.rect, horizontal, g.roads.filter((o) => o !== r && ROAD_CLASS_DRIVABLE[o.spec.roadClass]).map((o) => o.rect), spec.sidewalkWidth ?? DEFAULT_SIDEWALK_WIDTH)) {
+        items.push({
+          layer: 'marking',
+          bounds: seg,
+          kind: 'dashes',
+          fill: COLORS.roadMarking,
+          dashes: { horizontal, dash: 24, gap: 24, thickness: cls === 'haupt' ? 4 : 3 },
+        });
+      }
     }
   }
+  // OV-1: Außenecken der Gehwege an Kreuzungen, Einmündungen und Knicken schließen (reine Darstellung, Kollision unverändert).
+  for (const ecke of gehwegEcken(g.roads, spec.sidewalkWidth ?? DEFAULT_SIDEWALK_WIDTH)) rectItem('sidewalk', ecke, SIDEWALK);
   for (const p of spec.plazas ?? []) rectItem('plaza', p.rect, PLAZA[p.surface ?? 'pflaster']);
   for (const p of spec.parking ?? []) {
     const horizontal = Math.abs(Math.cos(p.heading)) >= Math.abs(Math.sin(p.heading));
