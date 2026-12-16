@@ -92,7 +92,8 @@ export class Minimap {
       ctx.stroke();
     }
 
-    const p = this.core.player;
+    // Im Innenraum (GB-1) zeigt die Minimap den Türpunkt des Gebäudes.
+    const p = { ...this.core.overworldPosition(), facing: this.core.player.facing };
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#23272b';
     ctx.lineWidth = Math.max(1, u / 3);

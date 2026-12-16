@@ -1,0 +1,70 @@
+# Betretbare Gebäude mit Aufgaben-NPCs – Zahlenheim (GB-0 bis GB-4)
+
+Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors vom 16.12.2026 (DECISIONS.md G-E0): „In alle beschrifteten Gebäude soll man hineingehen können. Dort sollen NPC sein, die Aufgaben passend zum Gebäude/der Umgebung stellen.“ Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
+
+**Stand:** GB-1 bis GB-3 umgesetzt (Draft-PR), nicht unabhängig geprüft. Die Aufträge der NPCs sind **nicht angeboten**, bis der Game Director Namen, Begrüßungen und Auftragstexte abgenommen hat (GB-4).
+
+## 1. Entscheidungen
+| ID | Inhalt |
+|---|---|
+| G-E0 | Z34 und K-S (keine betretbaren Innenräume) sind für Zahlenheim aufgehoben; N17 und N50 gelten wieder (Betreten bewusst über die Aktionstaste, separate Innenräume). Lehrkräfte bleiben im Freien (Z09). |
+| G-E1 | Die NPCs nutzen **vorhandene Generatorfamilien**, passend zum Gebäude ausgewählt; nur Titel, Beschreibung und Begrüßung beziehen sich auf das Gebäude. Keine neuen Generatoren. |
+| G-E2 | Innenräume sind **begehbare Raumkarten** (nicht nur ein Dialog). |
+| G-E3 | Alte Werkstatt, Labor und Eiskeller bleiben **geschlossen** (Schauplätze späterer Spezialmissionen bzw. besonderer Orte, K-S). Es sind damit 17 Gebäude. |
+| G-E4 | Aufträge der NPCs geben **vorläufige XP, aber keinen Stern**; die 24 Sterne und das Meisterabzeichen bleiben an die Lehrkräfte gebunden. |
+
+## 2. Pakete und Akzeptanzkriterien
+| Paket | Inhalt | Akzeptanzkriterien | Stand |
+|---|---|---|---|
+| GB-0 | Spezifikation, DECISIONS G-E0 bis G-E4, Katalog | Widerspruch zu Z34/K-S aufgelöst; Katalog vollständig | dieses Dokument |
+| GB-1 | Türen, Betreten und Verlassen, Innenräume | Alle 17 Gebäude zu Fuß betretbar und verlassbar (Tastatur und Touch über dieselbe Aktionstaste); jede Außentür frei und vom Startpunkt erreichbar; Wände halten die Spielfigur im Raum; Rückkehr vor die benutzte Tür; im Fahrzeug kein Betreten | umgesetzt |
+| GB-2 | Aufgaben-NPCs | Ein NPC je Innenraum, nur dort ansprechbar („Sprechen“), Charakterdialog mit Name und Begrüßung; Lehrkraft-Aufträge unverändert | umgesetzt |
+| GB-3 | Aufträge je NPC | Ein Rezept je NPC aus vorhandenen Familien auf Generatorniveau 1, Größen 3/5/10, kein Stern, `offered: false` | umgesetzt |
+| GB-4 | Freischaltung | Erst nach Abnahme der Texte durch den Game Director: `offered: true`, iPad-Prüfung | offen |
+
+Modellempfehlung: GB-1 und GB-3 Claude Opus 5.5 (Claude Code, Denkaufwand hoch), GB-0, GB-2, GB-4 Claude Sonnet 5.5 (mittel). Unabhängiges Review: Codex.
+
+## 3. Technik (Ist-Stand)
+- `src/interiors/catalog.ts`: Gebäude, Türseite, Raumvorlage und NPC (fiktive Namen, N05). Rathaus: zwei Türen (West- und Ostbau) in denselben Innenraum.
+- `src/interiors/layout.ts`: Innenräume liegen **außerhalb der Kartenfläche** rechts neben der Karte (je 352 × 224 px einschließlich Wänden). Fünf Vorlagen: Laden, Halle, Saal, Werkstatt, Stall. Kollision nur Wände und Einrichtung des Raums.
+- `GameCore`: Interaktionsziele `door` („Betreten“) und `exit` („Verlassen“) auf der unteren Aktionstaste (L bzw. Touch), Reichweite 28 px mit freier Strecke. Gleichstand: Fahrzeug vor Lehrkraft/NPC vor Terminal vor Tür. Im Innenraum keine Fahrzeuge, keine Lehrkräfte; Verkehr und Fußgänger laufen draußen weiter, die Spielfigur ist für sie nicht vorhanden. Die Minimap zeigt im Innenraum den Türpunkt.
+- Anbieterart `npc` mit `interiorId`; Missionsangebot über `providerId` wie bei den Lehrkräften.
+- `MissionRecipe.awardsStar: false` → `ActiveMission.awardsStar`, `evaluateMission().starAvailable`; die Ergebnisübersicht nennt statt der Sternbedingung „Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.“
+- Darstellung: `src/scenes/interiorView.ts` (Türblätter über den Chunks, Räume in Palette v2, NPC als Passantengrafik aus LW-3). Kamera im Innenraum auf den Raum begrenzt. Chunk-Painter und Lehrkraftfiguren unverändert.
+- Testschnittstelle: `__gma.gebaeude()`, `snapshot().interiorId`.
+
+## 4. Katalog (Vorlage zur Abnahme)
+Alle Aufträge Stufe 1, Generatorniveau 1, aus denselben Familien wie die Lehrkraft-Aufträge.
+
+| Gebäude | NPC | Auftrag | Familien |
+|---|---|---|---|
+| Bäckerei | Bäckerin Frau Krume | Blechkuchen und Brüche | M06-FRAC-01, M06-FRAC-02 |
+| Eisdiele | Eisverkäufer Herr Waffel | Kugeln, Becher und Anteile | M06-FRAC-02, M05-GRO-05 |
+| Rathaus | Frau Stempel | Listen und Stadtpläne | M05-INT-03, M05-GRO-04 |
+| Kirche | Mesner Herr Glock | Glocken, Kerzen und Zeiten | M05-GRO-02, M05-GRO-03 |
+| Schule | Hausmeister Herr Besen | Böden und Fußleisten | M05-GEO-01, M05-GEO-02 |
+| Stadtbibliothek | Bibliothekarin Frau Seite | Bücher und Regalmeter | M05-GRO-01, M05-GRO-02 |
+| Supermarkt | Kassiererin Frau Bon | Preise, Mengen und Rabatte | M06-PROP-01 bis -03 |
+| Baumarkt | Verkäufer Herr Dübel | Zäune, Fliesen und Bretter | M05-GEO-01 bis -03 |
+| Lager | Lagerist Herr Palette | Kartons und Lieferungen | M06-GEO-06, M05-GRO-03 |
+| Autowerkstatt | Mechanikerin Frau Schraube | Arbeitszeit und Ersatzteile | M05-GRO-05, M06-PROP-02 |
+| Tankstelle | Tankwart Herr Zapf | Liter und Preise | M05-GRO-05, M06-PROP-01 |
+| Vereinsheim | Kassier Herr Tor | Tore, Punkte und Tabellen | M05-INT-01, M05-INT-02 |
+| Sporthalle | Trainerin Frau Pfiff | Spielfelder und Linien | M05-GEO-01, M06-GEO-05 |
+| Freibad | Bademeister Herr Welle | Temperaturen und Becken | M05-INT-01, M05-GRO-02, M06-GEO-06 |
+| Scheune | Landwirt Herr Halm | Schiefe und krumme Felder | M06-GEO-01 bis -04 |
+| Bauernhof | Bäuerin Frau Acker | Beete, Weiden und Ernteanteile | M05-GEO-03, M06-FRAC-01 |
+| Laden | Ladenbesitzerin Frau Groschen | Kasse und Wechselgeld | M05-INT-03, M05-GRO-03 |
+
+Begrüßungen und Beschreibungen: `src/interiors/catalog.ts`, `src/missions/npcRecipes.ts`.
+
+**Hinweis zur Fachlichkeit:** Die Aufgaben auf Generatorniveau 1 sind überwiegend kontextfrei (G-E1). Titel und Beschreibung stellen den Bezug zum Gebäude her; die Aufgabentexte selbst nennen das Gebäude nicht. Die Familien sind dieselben wie in den vom Game Director freigeschalteten Lehrkraft-Aufträgen (M-F1, M-F5); eine neue fachliche Freigabe einzelner Familien ist damit nicht verbunden.
+
+## 5. Abgrenzung
+Passanten ansprechbar, Markt mit Verkäufern und Fußballfeld gehören zum Thread „Zahlenheim lebendiger machen“ (`LEBENDIGE_WELT.md`). Die Marktverkäufer sollen denselben Mechanismus nutzen (Anbieterart `npc`, Rezept im Katalog `npcRecipes.ts`); Verkäufer stehen im Freien und haben daher kein `interiorId`.
+
+## 6. Offene Punkte
+- GB-4: Abnahme der 17 Namen, Begrüßungen und Auftragstexte, dann Freischaltung.
+- Gestalterische Abnahme der Innenräume (Bilder im Draft-PR); Porträts der NPCs sind nicht vorgesehen.
+- iPad-Prüfung; Codex-Review.
+- Kein Spielstand: Der Aufenthaltsort im Innenraum wird nicht gespeichert (P2.5 zurückgestellt).

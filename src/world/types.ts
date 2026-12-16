@@ -34,7 +34,8 @@ export interface VehicleSpawn {
   heading: number;
 }
 
-export type ProviderKind = 'teacher' | 'terminal';
+/** `npc`: Aufgaben-NPC in einem Innenraum (GB-2), fiktive Person, keine Lehrkraft. */
+export type ProviderKind = 'teacher' | 'terminal' | 'npc';
 
 /**
  * Angebotsvorschau eines Missionsanbieters (GAME-03). Reine Platzhalterdaten: `preview` ist immer `true`, es gibt
@@ -68,6 +69,8 @@ export interface Provider {
    * Entdeckung (`GameCore.isRevealed`, ZH-21). Fehlt das Feld, ist der Anbieter immer sichtbar (Diedorf-Fixture).
    */
   concealed?: boolean;
+  /** Nur Aufgaben-NPCs (GB-2): Innenraum, in dem der Anbieter steht. Fehlt es, steht der Anbieter im Freien. */
+  interiorId?: string;
 }
 
 /** Datenformat einer Karte (JSON). Die Testkarte ist nicht die endgültige Spielwelt. */

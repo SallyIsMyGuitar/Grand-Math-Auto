@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – GB-1 bis GB-3 Betretbare Gebäude mit Aufgaben-NPCs (G-E0 bis G-E4, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/interiors/`: 17 beschriftete Gebäude Zahlenheims sind über eine Tür betretbar (Aktionstaste „Betreten“), Innenräume als begehbare Raumkarten außerhalb der Kartenfläche (fünf Vorlagen), „Verlassen“ an der Innentür. Alte Werkstatt, Labor und Eiskeller bleiben geschlossen (G-E3).
+- Je Innenraum ein Aufgaben-NPC (Anbieterart `npc`, fiktive Personen) mit Charakterdialog; Darstellung als Passantengrafik.
+- Neu `src/missions/npcRecipes.ts`: ein Auftrag je NPC aus vorhandenen Generatorfamilien (G-E1), ohne Stern (G-E4, `awardsStar: false`), **nicht angeboten** bis zur Abnahme.
+- `GameCore`: Interaktionsziele Tür und Ausgang, Kollision im Innenraum, Minimap zeigt im Innenraum den Türpunkt. `src/scenes/interiorView.ts`: Türblätter und Räume in Palette v2. Testschnittstelle `__gma.gebaeude()`, `snapshot().interiorId`.
+- Tests: `tests/unit/interiors.test.ts` (14), `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`; angepasster Katalogtest in `missions.test.ts`.
+
 ## Unveröffentlicht – O-5 Porträt-Prompts (16.12.2026, 0.9.0-prototype unverändert)
 - `docs/zahlenheim/optik/o5-portraet-prompts.md`: Bildgenerierungsprompts für Herr Ziffer, Herr Komma, Frau Maß, Frau Kubik, Herr Unbekannt und Frau Zufall nach dem Muster R-08/B-02, abgestimmt auf die Weltfiguren aus O-3. Keine Bilder erzeugt; Ausführung nach Entscheidung O-E2.
 

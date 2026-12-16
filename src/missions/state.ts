@@ -65,6 +65,7 @@ export function acceptMission(
     stage: definition.stage,
     tasks: tasks.map((task) => ({ task, progress: INITIAL_PROGRESS })),
     currentIndex: 0,
+    ...(definition.awardsStar === false ? { awardsStar: false as const } : {}),
   };
   return { status: 'active', mission };
 }

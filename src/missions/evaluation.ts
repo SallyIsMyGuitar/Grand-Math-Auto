@@ -15,6 +15,8 @@ export interface MissionEvaluation {
   readonly xp: number;
   readonly starThreshold: number;
   readonly star: boolean;
+  /** false: Mission ohne Stern (G-E4); `star` ist dann immer false. */
+  readonly starAvailable: boolean;
 }
 
 /** Kategorie einer Aufgabe. Offene Aufgaben (nur bei unvollständigen Missionen) erhalten `none`. */
@@ -38,5 +40,6 @@ export function evaluateMission(mission: ActiveMission): MissionEvaluation {
   const firstAttemptCorrect = ratings.filter((r) => r === 'first_attempt').length;
   const xp = ratings.reduce((sum, r) => sum + XP_BY_RATING[r] * mission.stage, 0);
   const threshold = starThreshold(mission.tasks.length);
-  return { taskCount: mission.tasks.length, firstAttemptCorrect, xp, starThreshold: threshold, star: firstAttemptCorrect >= threshold };
+  const starAvailable = mission.awardsStar !== false;
+  return { taskCount: mission.tasks.length, firstAttemptCorrect, xp, starThreshold: threshold, star: starAvailable && firstAttemptCorrect >= threshold, starAvailable };
 }

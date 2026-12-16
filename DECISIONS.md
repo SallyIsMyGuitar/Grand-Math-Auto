@@ -1506,3 +1506,14 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 **Offen:** Bilderzeugung der sieben Porträts nach O-E2 (wartet auf die Bilder des Game Directors).
 
 **Technische Festlegungen in O-1 (keine Konzeptänderung, zur Prüfung im Review):** Stil `pixel` nur für die Karte `zahlenheim`; freie Farben der Kartendaten werden der nächsten Farbe der Palette v2 zugeordnet; Schlagschatten 4 px nach Südosten in N0 mit 35 % (Stilleitfaden 2–4 px, ASSET_PRODUCTION 1.4); Viertel-Tönungen (Z55) bleiben als 10-%-Schicht erhalten.
+
+## Betretbare Gebäude Zahlenheim (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| G-E0 | Auftrag des Game Directors vom 16.12.2026: „In alle beschrifteten Gebäude soll man hineingehen können. Dort sollen NPC sein, die Aufgaben passend zum Gebäude/der Umgebung stellen.“ Damit sind **Z34 und K-S für Zahlenheim aufgehoben**; N17 und N50 gelten wieder (bewusstes Betreten über die Aktionstaste, separate Innenräume). Z09 bleibt: Lehrkräfte stehen im Freien. Die Aufgaben-NPCs sind fiktive Stadtbewohner, keine Lehrkräfte (N05). | Pakete GB-0 bis GB-4 (`GEBAEUDE_INNENRAEUME.md`) |
+| G-E1 | Aufgaben der NPCs aus **vorhandenen Generatorfamilien**, passend zum Gebäude ausgewählt; nur Dialog und Auftragstext beziehen sich auf das Gebäude (Entscheidungskarte, abweichend von der Empfehlung „neue Sachaufgaben“). Zuordnung wie vorgeschlagen bestätigt („go“, 16.12.2026). | `src/missions/npcRecipes.ts` |
+| G-E2 | Betreten führt in einen **begehbaren Innenraum** (Raumkarte), nicht nur in einen Dialog (Entscheidungskarte, Empfehlung). | `src/interiors` |
+| G-E3 | Alte Werkstatt, Labor und Eiskeller **vorerst nicht betretbar** (Schauplätze späterer Spezialmissionen und besonderer Orte; Entscheidungskarte, Empfehlung). 17 Gebäude. | Katalog |
+| G-E4 | Aufträge der NPCs: **vorläufige XP, kein Stern**; Sterne und Meisterabzeichen bleiben an die Lehrkräfte gebunden (Entscheidungskarte, Empfehlung). | `awardsStar: false` |
+
+**Technische Festlegungen in GB-1 bis GB-3 (keine Konzeptänderung, zur Prüfung im Review):** Innenräume außerhalb der Kartenfläche mit eigener Kollision; fünf Raumvorlagen; Türen mittig an der zur Straße bzw. zum Platz gewandten Seite (Schule um 24 px versetzt), Rathaus mit zwei Türen in einen Raum; Reichweite 28 px; Rückkehr vor die benutzte Tür; Verkehr und Fußgänger laufen weiter, die Spielfigur ist im Innenraum für sie nicht vorhanden; NPC-Aufträge bis zur Abnahme `offered: false` (wie M-E5).

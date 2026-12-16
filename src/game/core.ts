@@ -1,5 +1,6 @@
 import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config';
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
+import { DOOR_REACH, deriveInteriors, type Door, type Interior } from '../interiors';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
@@ -51,15 +52,22 @@ export interface ContextAction {
 }
 
 /** Beschriftung der unteren Aktionstaste je Anbieterart. */
-export const PROVIDER_ACTION_LABEL: Record<ProviderKind, string> = { teacher: 'Sprechen', terminal: 'Öffnen' };
+export const PROVIDER_ACTION_LABEL: Record<ProviderKind, string> = { teacher: 'Sprechen', terminal: 'Öffnen', npc: 'Sprechen' };
 
-/** Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft vor Terminal, danach nach ID. */
-const TIE_RANK = { vehicle: 0, teacher: 1, terminal: 2 } as const;
+/** Beschriftung der unteren Aktionstaste an Außen- und Innentür (GB-1). */
+export const DOOR_ACTION_LABEL = { enter: 'Betreten', exit: 'Verlassen' } as const;
+
+/** Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor Tür, danach nach ID. */
+const TIE_RANK = { vehicle: 0, teacher: 1, npc: 1, terminal: 2, door: 3, exit: 3 } as const;
 
 /** Ziel der unteren Aktionstaste zu Fuß. */
 export type InteractionTarget =
   | { kind: 'vehicle'; vehicle: VehicleState }
-  | { kind: 'provider'; provider: Provider };
+  | { kind: 'provider'; provider: Provider }
+  /** Außentür eines betretbaren Gebäudes (GB-1). */
+  | { kind: 'door'; door: Door }
+  /** Innentür des aktuellen Innenraums. */
+  | { kind: 'exit'; interior: Interior };
 
 interface Candidate {
   target: InteractionTarget;
@@ -94,6 +102,11 @@ export interface GameCoreOptions {
   pedestrians?: boolean;
   /** Zahl der Fußgänger (Tests); sonst `PEDESTRIAN_COUNT`. */
   pedestrianCount?: { sidewalk: number; plaza: number };
+  /**
+   * Betretbare Gebäude (GB-1, G-E0): Innenräume aus dem Gebäudekatalog, sofern die Karte die Gebäude enthält. Standard an;
+   * Karten ohne passende Gebäude (Diedorf-Fixture) erhalten ohnehin keine.
+   */
+  interiors?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -135,6 +148,12 @@ export class GameCore {
   readonly traffic: TrafficSim | null;
   /** Fußgänger (LW-3); null ohne Fußgänger. */
   readonly pedestrians: PedestrianSim | null;
+  /** Betretbare Innenräume (GB-1), leer ohne passende Gebäude. */
+  readonly interiors: readonly Interior[];
+  /** Aktueller Innenraum oder null im Freien. */
+  interiorId: string | null = null;
+  /** Tür, durch die der aktuelle Innenraum betreten wurde (Rückkehrposition). */
+  private enteredDoor: Door | null = null;
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -148,6 +167,62 @@ export class GameCore {
       ? new PedestrianSim(buildWalkGraph(lanes, spec, map.playerColliders), spec.plazas ?? [], spec.areas ?? [], map.playerColliders,
         options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? PEDESTRIAN_COUNT)
       : null;
+    this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
+  }
+
+  /** Aktueller Innenraum (null im Freien). */
+  get currentInterior(): Interior | null {
+    return this.interiorId === null ? null : (this.interiors.find((i) => i.id === this.interiorId) ?? null);
+  }
+
+  /** Kollision der Spielfigur zu Fuß: im Innenraum dessen Wände und Einrichtung, sonst die Karte. */
+  private footColliders(): Colliders {
+    return this.currentInterior?.colliders ?? this.map.playerColliders;
+  }
+
+  /** Aufgaben-NPCs aller Innenräume (GB-2). */
+  get interiorProviders(): Provider[] {
+    return this.interiors.map((i) => i.npc);
+  }
+
+  /** Alle Außentüren. */
+  get doors(): Door[] {
+    return this.interiors.flatMap((i) => i.doors);
+  }
+
+  /** Position auf der Karte: im Innenraum der Türpunkt, durch den er betreten wurde (Minimap). */
+  overworldPosition(): Vec2 {
+    if (this.interiorId !== null && this.enteredDoor) return { ...this.enteredDoor.outside };
+    return { x: this.player.x, y: this.player.y };
+  }
+
+  /** Betreten durch eine Außentür (nur zu Fuß, im Freien). */
+  enterInterior(door: Door): boolean {
+    const interior = this.interiors.find((i) => i.id === door.interiorId);
+    if (!interior || this.mode !== 'onFoot' || this.interiorId !== null) return false;
+    this.interiorId = interior.id;
+    this.enteredDoor = door;
+    this.player.x = interior.entry.x;
+    this.player.y = interior.entry.y;
+    this.player.facing = -Math.PI / 2;
+    this.touchingObstacle = false;
+    return true;
+  }
+
+  /** Verlassen durch die Innentür: zurück vor die Tür, durch die der Raum betreten wurde. */
+  leaveInterior(): boolean {
+    const interior = this.currentInterior;
+    if (!interior) return false;
+    const door = this.enteredDoor ?? interior.doors[0];
+    this.interiorId = null;
+    this.enteredDoor = null;
+    if (door) {
+      this.player.x = door.outside.x;
+      this.player.y = door.outside.y;
+      this.player.facing = door.outsideFacing;
+    }
+    this.touchingObstacle = false;
+    return true;
   }
 
   get activeVehicle(): VehicleState | null {
@@ -164,6 +239,14 @@ export class GameCore {
         const target = this.getInteractionTarget();
         if (target?.kind === 'provider') {
           this.beginInteraction(target.provider);
+          return;
+        }
+        if (target?.kind === 'door') {
+          this.enterInterior(target.door);
+          return;
+        }
+        if (target?.kind === 'exit') {
+          this.leaveInterior();
           return;
         }
         // Ein beim Einsteigen bereits gehaltenes P ist kein bewusstes Gas (R04), ein gehaltenes L keine bewusste Bremse/Rückwärts (EXT-01).
@@ -190,10 +273,12 @@ export class GameCore {
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;
     } else {
-      this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.map.playerColliders);
-      if (this.pushPlayerOutOf(this.dynamicBodies())) this.touchingObstacle = true;
+      this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.footColliders());
+      if (this.interiorId === null && this.pushPlayerOutOf(this.dynamicBodies())) this.touchingObstacle = true;
     }
-    this.pedestrians?.step(dt, this.mode === 'onFoot' ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null, this.vehicleCircles());
+    // Im Innenraum ist die Spielfigur für Fußgänger und Verkehr nicht vorhanden (die Welt läuft weiter).
+    const outsideOnFoot = this.mode === 'onFoot' && this.interiorId === null;
+    this.pedestrians?.step(dt, outsideOnFoot ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null, this.vehicleCircles());
     this.traffic?.step(dt, this.trafficObstacles());
   }
 
@@ -254,7 +339,7 @@ export class GameCore {
   /** Hindernisse für den Verkehr: Spielfigur bzw. ihr Fahrzeug, abgestellte Fahrzeuge, Lehrkräfte (Z18). */
   private trafficObstacles(): TrafficObstacle[] {
     const out: TrafficObstacle[] = [];
-    if (this.mode === 'onFoot') out.push({ x: this.player.x, y: this.player.y, r: PLAYER.radius, kind: 'player' });
+    if (this.mode === 'onFoot' && this.interiorId === null) out.push({ x: this.player.x, y: this.player.y, r: PLAYER.radius, kind: 'player' });
     const r = CAR.width / 2;
     const half = CAR.length / 2 - r;
     for (const v of this.vehicles) {
@@ -339,7 +424,7 @@ export class GameCore {
 
   /** Erreichbare Fahrzeuge in Auswahlreihenfolge: nächstes zuerst, bei Gleichstand kleinere ID (unabhängig von der Kartenreihenfolge). */
   private reachableVehicles(): Candidate[] {
-    if (this.mode !== 'onFoot') return [];
+    if (this.mode !== 'onFoot' || this.interiorId !== null) return [];
     return this.vehicles
       .filter((v) => this.canEnterVehicle(v))
       .map((vehicle): Candidate => ({
@@ -408,8 +493,17 @@ export class GameCore {
   /** Anbieter in Reichweite und ohne Hindernis auf der Strecke (nur zu Fuß, nie im Fahrzeug). */
   canInteractWith(p: Provider): boolean {
     if (this.mode !== 'onFoot') return false;
+    // Anbieter im Freien nur im Freien, Aufgaben-NPCs nur in ihrem Innenraum.
+    if ((p.interiorId ?? null) !== this.interiorId) return false;
     if (Math.hypot(p.x - this.player.x, p.y - this.player.y) > PROVIDER_REACH) return false;
-    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, PLAYER.radius, this.map.playerColliders);
+    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, PLAYER.radius, this.footColliders());
+  }
+
+  /** Tür in Reichweite (Abstand und freie Strecke, nur zu Fuß). */
+  private canUsePoint(pt: Vec2): boolean {
+    if (this.mode !== 'onFoot') return false;
+    if (Math.hypot(pt.x - this.player.x, pt.y - this.player.y) > DOOR_REACH) return false;
+    return segmentClear({ x: this.player.x, y: this.player.y }, pt, PLAYER.radius, this.footColliders());
   }
 
   /**
@@ -420,9 +514,21 @@ export class GameCore {
   getInteractionTarget(): InteractionTarget | null {
     if (this.mode !== 'onFoot') return null;
     const candidates: Candidate[] = this.reachableVehicles();
-    for (const provider of this.providers) {
+    const inside = this.currentInterior;
+    for (const provider of inside ? [inside.npc] : this.providers) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
+      }
+    }
+    if (inside) {
+      if (this.canUsePoint(inside.exit)) {
+        candidates.push({ target: { kind: 'exit', interior: inside }, dist: this.distanceKey(inside.exit.x, inside.exit.y), rank: TIE_RANK.exit, id: inside.id });
+      }
+    } else {
+      for (const door of this.doors) {
+        if (this.canUsePoint(door.outside)) {
+          candidates.push({ target: { kind: 'door', door }, dist: this.distanceKey(door.outside.x, door.outside.y), rank: TIE_RANK.door, id: door.id });
+        }
       }
     }
     candidates.sort(compareCandidates);
@@ -476,6 +582,8 @@ export class GameCore {
     if (target?.kind === 'provider') {
       return [{ slot: 'action1', key: 'L', label: PROVIDER_ACTION_LABEL[target.provider.kind], enabled: true }];
     }
+    if (target?.kind === 'door') return [{ slot: 'action1', key: 'L', label: DOOR_ACTION_LABEL.enter, enabled: true }];
+    if (target?.kind === 'exit') return [{ slot: 'action1', key: 'L', label: DOOR_ACTION_LABEL.exit, enabled: true }];
     return [];
   }
 

@@ -56,6 +56,8 @@ export interface E2eSnapshot {
   chunks: import('../scenes/chunks/chunkRenderer').ChunkStats | null;
   /** Zahl der im Phaser-Texture-Manager registrierten Texturen (Leckprüfung nach Neustart/Kartenwechsel). */
   textureKeys: number;
+  /** GB-1: aktueller Innenraum (null im Freien). */
+  interiorId: string | null;
 }
 
 let pauseChanges = 0;
@@ -168,12 +170,21 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         },
         chunks: scene.chunkStats,
         textureKeys: game.textures.getTextureKeys().length,
+        interiorId: core.interiorId,
       };
     },
     teleportPlayer: (x: number, y: number): void => {
       const { core } = cur();
       core.player.x = x;
       core.player.y = y;
+    },
+    /** GB-1: Türen der betretbaren Gebäude (Interaktionspunkt vor der Tür) und Innenräume mit NPC und Ausgang. */
+    gebaeude: (): { doors: { id: string; interiorId: string; x: number; y: number }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] } => {
+      const { core } = cur();
+      return {
+        doors: core.doors.map((d) => ({ id: d.id, interiorId: d.interiorId, x: d.outside.x, y: d.outside.y })),
+        interiors: core.interiors.map((i) => ({ id: i.id, label: i.label, npc: { id: i.npc.id, x: i.npc.x, y: i.npc.y }, exit: { ...i.exit } })),
+      };
     },
     /** LW-1: Verkehrsfahrzeuge (null ohne Verkehr, d. h. ohne `?verkehr=an` oder auf der Diedorf-Fixture). */
     verkehr: (): { id: string; x: number; y: number; heading: number; speed: number }[] | null =>

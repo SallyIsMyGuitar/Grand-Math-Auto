@@ -2,6 +2,7 @@
 // Die Größe (3, 5 oder 10 Aufgaben) wird erst bei der Annahme gewählt (`missionDefinition`).
 
 import type { DifficultyLevel, GeneratorId } from '../math/types';
+import { npcMissionRecipes } from './npcRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
 
 /** Wählbare Missionsgrößen (GDD 6.2) in Anzeigereihenfolge. */
@@ -107,6 +108,9 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
+  // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern, bis zur Abnahme
+  // durch den Game Director nicht angeboten.
+  ...npcMissionRecipes,
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {
