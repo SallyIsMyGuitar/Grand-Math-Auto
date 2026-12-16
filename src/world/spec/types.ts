@@ -328,6 +328,8 @@ export interface WorldSpecV2 {
   schemaVersion: 2;
   id: string;
   displayName: string;
+  /** Kurzer Weltname für den HUD-Titel (O-E3). Fehlt er, zeigt der HUD `displayName` und bei `placeholder` den Prototyp-Hinweis. */
+  hudTitle?: string;
   placeholder: boolean;
   width: number;
   height: number;

@@ -207,6 +207,7 @@ export function deriveV1View(spec: WorldSpecV2, g: DerivedGeometry, derivedProvi
   return {
     id: spec.id,
     displayName: spec.displayName,
+    ...(spec.hudTitle !== undefined ? { hudTitle: spec.hudTitle } : {}),
     placeholder: spec.placeholder,
     width: spec.width,
     height: spec.height,

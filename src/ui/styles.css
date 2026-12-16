@@ -435,6 +435,41 @@ button:focus-visible {
   image-rendering: pixelated;
 }
 
+/* O-4 (O-E3): Kurzer Welttitel im HUD in der Pixelschrift, ohne Prototyp-Hinweis. Gleiche Schrift und Stufe wie die
+   Panel-Überschriften, damit HUD, Menü und Dialog eine Linie bilden. */
+.world-name--titel {
+  font-family: 'Press Start 2P', system-ui, monospace;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+}
+
+.menu-world {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+/* O-4: Anbieterdialog an die Pixel-UI angleichen. Nur Darstellung – Maße, Trefferflächen (min. 48 px) und Reihenfolge
+   bleiben unverändert. Angebotsblock als eingelassene Fläche statt gestrichelter Webkarte, Größenwahl mit eckigen
+   Pixelkanten, „Schließen“ und „Zur Weltenauswahl“ als Nebenaktion im Panelrahmen, damit je Panel nur die Hauptaktion gelb ist. */
+.dialog-offer {
+  border: 2px solid #3f444a;
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.dialog-size {
+  border-radius: 0;
+}
+
+.dialog-close,
+.menu-worlds {
+  color: var(--ui-fg);
+  border-image-source: url('../../art/atlas/shared_ui_panel_v1.png');
+}
+
 .menu-panel h2 {
   font-family: 'Press Start 2P', system-ui, monospace;
   font-weight: 400;

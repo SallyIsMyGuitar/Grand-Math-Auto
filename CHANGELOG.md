@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – O-4 HUD-Titel und Dialog-UI (O-E3, 16.12.2026, 0.9.0-prototype unverändert)
+- HUD zeigt in Zahlenheim nur „Zahlenheim“ in der Pixelschrift, ohne Prototyp-Hinweis; Kartenname und Entwicklungsstand stehen im Menü. Neues optionales Kartenfeld `hudTitle`; Diedorf unverändert.
+- Anbieterdialog und Menü an die Pixel-UI angeglichen: eingelassener Angebotsblock, eckige Größenwahl, Nebenaktionen („Schließen“, „Zur Weltenauswahl“) im Panelrahmen. Maße und Trefferflächen unverändert.
+- Tests: zwei neue Fälle in `tests/unit/world/worldspec.test.ts`.
+
 ## Unveröffentlicht – O-3 Pixel-Sprites der übrigen sechs Lehrkräfte (O-E0, 16.12.2026, 0.9.0-prototype unverändert)
 - Herr Ziffer, Herr Komma, Frau Maß, Frau Kubik, Herr Unbekannt und Frau Zufall als 16 × 24-Pixel-Figuren mit vier Idle-Bildern und Kennzeichen (`scripts/assets/serie/figuren.mjs`); 24 neue Serienassets, Atlas, Kontaktbogen, Rahmen und Assetregister ergänzt; übrige Serienassets bytegleich (strikte Regression bestanden).
 - Im Spiel erscheinen alle acht Lehrkräfte als Pixel-Sprites (`PIXEL_LEHRKRAEFTE`).

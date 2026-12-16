@@ -53,8 +53,8 @@ export class Hud {
     root.classList.toggle('touch-mode', touch);
     root.innerHTML = `
       <div class="hud-top-left" data-testid="world-label">
-        <div class="world-name">${core.map.data.displayName}</div>
-        ${core.map.data.placeholder ? '<div class="world-hint">Technischer Prototyp – provisorische Karte</div>' : ''}
+        <div class="world-name${core.map.data.hudTitle ? ' world-name--titel' : ''}">${core.map.data.hudTitle ?? core.map.data.displayName}</div>
+        ${core.map.data.placeholder && !core.map.data.hudTitle ? '<div class="world-hint">Technischer Prototyp – provisorische Karte</div>' : ''}
       </div>
       <div class="hud-top-right">
         <canvas class="minimap" data-testid="minimap" aria-label="Minimap"></canvas>
@@ -92,6 +92,7 @@ export class Hud {
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
           <p id="menu-desc">Technischer Prototyp. Spielstand und Einstellungen sind noch nicht verfügbar; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
+          ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
