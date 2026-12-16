@@ -92,26 +92,39 @@ export function mittellinienAbschnitte(rect: R, horizontal: boolean, andere: rea
 }
 
 /**
- * OV-1: Gehweg-Eckquadrate an jeder Kreuzung einer waagrechten mit einer senkrechten Straße, die beide Gehwege haben:
- * die vier Ecken der Kreuzungsfläche (Kantenlänge Gehwegbreite), sofern sie nicht auf einer Fahrbahn liegen. Schließt
- * die Lücken an Außenecken von Knicken und Einmündungen.
+ * OV-1: Ergänzende Gehwegflächen (reine Darstellung). Endet eine Straße mit Gehwegen in einer quer verlaufenden
+ * befahrbaren Straße, laufen ihre Gehwege bis zur gegenüberliegenden Gehwegkante weiter; das schließt die Lücken an
+ * Außenecken von Knicken und Einmündungen (die Fahrbahnen liegen darüber). Endet sie frei (Sackgasse), umschließt ein
+ * Gehwegstreifen das Ende.
  */
-export function gehwegEcken(roads: DerivedGeometry['roads'], sw: number): R[] {
-  const mitGehweg = roads.filter((r) => r.spec.sidewalks !== 'none' && ROAD_CLASS_DRIVABLE[r.spec.roadClass] !== false);
+export function gehwegErgaenzungen(roads: DerivedGeometry['roads'], sw: number): R[] {
   const out: R[] = [];
-  const schluessel = new Set<string>();
-  for (const h of mitGehweg) {
-    if (h.spec.axis !== 'h') continue;
-    for (const v of mitGehweg) {
-      if (v.spec.axis !== 'v' || !ueberlappt(h.rect, v.rect)) continue;
-      for (const x of [v.rect.x - sw, v.rect.x + v.rect.w])
-        for (const y of [h.rect.y - sw, h.rect.y + h.rect.h]) {
-          const q = { x, y, w: sw, h: sw };
-          const k = `${x},${y}`;
-          if (schluessel.has(k) || roads.some((r) => ueberlappt(q, r.rect))) continue;
-          schluessel.add(k);
-          out.push(q);
-        }
+  for (const r of roads) {
+    if (r.spec.sidewalks === 'none' || ROAD_CLASS_DRIVABLE[r.spec.roadClass] === false) continue;
+    const h = r.spec.axis === 'h';
+    const q = r.rect;
+    for (const ende of [0, 1] as const) {
+      const pos = h ? (ende ? q.x + q.w : q.x) : ende ? q.y + q.h : q.y;
+      const mitte = h ? q.y + q.h / 2 : q.x + q.w / 2;
+      const quer = roads.find(
+        (o) =>
+          o !== r &&
+          o.spec.axis !== r.spec.axis &&
+          ROAD_CLASS_DRIVABLE[o.spec.roadClass] &&
+          (h ? o.rect.x <= pos && pos <= o.rect.x + o.rect.w && o.rect.y <= mitte && mitte <= o.rect.y + o.rect.h
+             : o.rect.y <= pos && pos <= o.rect.y + o.rect.h && o.rect.x <= mitte && mitte <= o.rect.x + o.rect.w),
+      );
+      if (quer) {
+        const qs = quer.spec.sidewalks === 'none' ? 0 : sw;
+        const a0 = h ? (ende ? pos : quer.rect.x - qs) : ende ? pos : quer.rect.y - qs;
+        const a1 = h ? (ende ? quer.rect.x + quer.rect.w + qs : pos) : ende ? quer.rect.y + quer.rect.h + qs : pos;
+        if (a1 <= a0) continue;
+        if (h) out.push({ x: a0, y: q.y - sw, w: a1 - a0, h: sw }, { x: a0, y: q.y + q.h, w: a1 - a0, h: sw });
+        else out.push({ x: q.x - sw, y: a0, w: sw, h: a1 - a0 }, { x: q.x + q.w, y: a0, w: sw, h: a1 - a0 });
+      } else if (!roads.some((o) => o !== r && ueberlappt(h ? { x: pos - 1, y: q.y, w: 2, h: q.h } : { x: q.x, y: pos - 1, w: q.w, h: 2 }, o.rect))) {
+        if (h) out.push({ x: ende ? pos : pos - sw, y: q.y - sw, w: sw, h: q.h + 2 * sw });
+        else out.push({ x: q.x - sw, y: ende ? pos : pos - sw, w: q.w + 2 * sw, h: sw });
+      }
     }
   }
   return out;
@@ -145,6 +158,15 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
     }
   }
   for (const s of g.sidewalks) rectItem('sidewalk', s, SIDEWALK);
+  // OV-1: Kreuzungsflächen vollständig asphaltieren (an Knicken endeten beide Fahrbahnen in der Straßenmitte; die
+  // Außenecke blieb als Loch stehen).
+  for (const r of g.roads) {
+    if (r.spec.axis !== 'h' || !ROAD_CLASS_DRIVABLE[r.spec.roadClass]) continue;
+    for (const v of g.roads) {
+      if (v.spec.axis !== 'v' || !ROAD_CLASS_DRIVABLE[v.spec.roadClass] || !ueberlappt(r.rect, v.rect)) continue;
+      rectItem('road', { x: v.rect.x, y: r.rect.y, w: v.rect.w, h: r.rect.h }, ROAD_FILL[r.spec.roadClass]);
+    }
+  }
   for (const r of g.roads) {
     rectItem('road', r.rect, ROAD_FILL[r.spec.roadClass]);
     const cls = r.spec.roadClass;
@@ -162,8 +184,8 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
       }
     }
   }
-  // OV-1: Außenecken der Gehwege an Kreuzungen, Einmündungen und Knicken schließen (reine Darstellung, Kollision unverändert).
-  for (const ecke of gehwegEcken(g.roads, spec.sidewalkWidth ?? DEFAULT_SIDEWALK_WIDTH)) rectItem('sidewalk', ecke, SIDEWALK);
+  // OV-1: Gehweglücken an Knicken, Einmündungen und Sackgassen schließen (reine Darstellung, Kollision unverändert).
+  for (const f of gehwegErgaenzungen(g.roads, spec.sidewalkWidth ?? DEFAULT_SIDEWALK_WIDTH)) rectItem('sidewalk', f, SIDEWALK);
   for (const p of spec.plazas ?? []) rectItem('plaza', p.rect, PLAZA[p.surface ?? 'pflaster']);
   for (const p of spec.parking ?? []) {
     const horizontal = Math.abs(Math.cos(p.heading)) >= Math.abs(Math.sin(p.heading));
