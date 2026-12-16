@@ -2,6 +2,7 @@
 // Die Größe (3, 5 oder 10 Aufgaben) wird erst bei der Annahme gewählt (`missionDefinition`).
 
 import type { DifficultyLevel, GeneratorId } from '../math/types';
+import { marktMissionRecipes } from './marktRecipes';
 import { npcMissionRecipes } from './npcRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
 
@@ -111,6 +112,8 @@ export const missionRecipes: readonly MissionRecipe[] = [
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
+  // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): abgeschaltet bis zur fachlichen Freigabe.
+  ...marktMissionRecipes,
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {

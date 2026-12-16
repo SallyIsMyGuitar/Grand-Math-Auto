@@ -193,6 +193,9 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     ampeln: (): { lane: number; x: number; y: number; color: string }[] | null =>
       cur().core.traffic?.signalHeads().map((h) => ({ lane: h.lane, x: h.x, y: h.y, color: h.color })) ?? null,
     /** LW-5: Fußballspiel (null ohne Verkehr). */
+    markt: (): { verkaeufer: { id: string; x: number; y: number }[] } => ({
+      verkaeufer: cur().core.marketVendors.map(({ provider: p }) => ({ id: p.id, x: p.x, y: p.y })),
+    }),
     fussball: (): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null => {
       const f = cur().core.football;
       return f ? { spieler: f.players.map((p) => ({ id: p.id, x: p.x, y: p.y })), ball: { x: f.ball.x, y: f.ball.y }, stand: [f.score[0], f.score[1]] } : null;

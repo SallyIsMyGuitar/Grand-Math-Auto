@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – LW-7 Wochenmarkt (L-E11, L-E12, L-E14, 16.12.2026, 0.9.0-prototype unverändert)
+- Sechs fiktive Marktverkäuferinnen und -verkäufer an den Marktständen (`src/markt/verkaeufer.ts`), ansprechbar (Anbieterart `npc`), feste Hindernisse, nicht auf der Minimap.
+- Sechs Marktaufträge der Stufe 1 aus vorhandenen Generatoren (`src/missions/marktRecipes.ts`), ohne Stern, **abgeschaltet** bis zur fachlichen Freigabe; Prüfvorlage erzeugt.
+- 20 zusätzliche Marktbesucher auf dem Marktplatz (`MARKET_VISITORS`), die die Verkäufer meiden. Testschnittstelle `__gma.markt()`.
+- Tests: neue `tests/unit/markt.test.ts` (5), `missions.test.ts` angepasst, ein E2E-Test; Fußgängerzahl im E2E-Test 34 → 54.
+
 ## Unveröffentlicht – LW-6 Ansprechbare Fußgänger und Fußballer (L-E13, 16.12.2026, 0.9.0-prototype unverändert)
 - Alle Fußgänger und Fußballer sind zu Fuß ansprechbar („Sprechen“): Charakterdialog mit einem festen Satz je Person aus den 40 freigegebenen Sätzen (`src/characters/passantenSaetze.ts`), ohne Porträt und ohne Auftrag.
 - Neue Anbieterart `passant` (nur zur Laufzeit, nie in Kartendaten); angesprochene Personen bleiben 2,5 s stehen und schauen zur Spielfigur (`talkTo` in Fußgänger- und Fußballsimulation).
