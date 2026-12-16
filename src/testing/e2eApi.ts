@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { AppInstance } from '../app';
 import { Hud } from '../ui/hud';
 import { rasterPhasen, type RasterPhasen } from './raster';
+import { naechste } from '../scenes/chunks/palette';
 import { paintChunk, type PaintContext } from '../scenes/chunks/chunkPainter';
 import { weltOverlay } from '../scenes/pixelArt/pixelLayer';
 
@@ -305,7 +306,8 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         c.width = box.w;
         c.height = box.h;
         const g = c.getContext('2d', { alpha: false })!;
-        paintChunk(g as unknown as PaintContext, { ...model, items }, box, [{ ...o, ersetzt: [] }]);
+        // O-1: Referenz im selben Darstellungsstil wie die Chunks der Pixel-Art-Karte.
+        paintChunk(g as unknown as PaintContext, { ...model, items }, box, [{ ...o, ersetzt: [] }], 'pixel');
         return g.getImageData(0, 0, box.w, box.h).data;
       };
       const abweichungen: string[] = [];
@@ -320,7 +322,10 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         // Referenzen mit demselben Chunk-Ausschnitt (gleiche Musterphase wie die echte Textur)
         const soll = zeichne(e.box, model.items.filter((i) => i.layer !== 'post'));
         const alt = zeichne(e.box, model.items);
-        const istWeiss = (d: Uint8ClampedArray, i: number) => d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255;
+        // O-1: Im Pixel-Art-Stil erscheint die weiße Vektorkontur als nächste Palettenfarbe (N8); beide zählen als Kontur.
+        const kontur = naechste(0xffffff);
+        const istWeiss = (d: Uint8ClampedArray, i: number) =>
+          (d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255) || ((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!) === kontur;
         for (let wy = b.y; wy < b.y + b.h; wy++) {
           for (let wx = b.x; wx < b.x + b.w; wx++) {
             const i = ((wy - e.box.y) * e.box.w + (wx - e.box.x)) * 4;

@@ -1121,3 +1121,7 @@ Status: umgesetzt auf `claude/grafik-06-startbildschirm`; nicht unabhängig nach
 - **Testschnittstelle:** Die Zählung der Pausenwechsel umhüllt `Hud.setPaused` nur noch einmal je Seite; zuvor zählte jede erneute Installation über die Weltenauswahl jeden Wechsel mehrfach (nur E2E-Build).
 - **Grenze:** Phaser 3.90 entfernt seinen `visibilitychange`-Handler (`VisibilityHandler`) nie. Er hält nur den beim Beenden geleerten Ereignisemitter und bleibt wirkungslos; die eigenen Handler sind abgebaut (bestehender Test „Beenden entfernt alle eigenen globalen Listener …“).
 
+
+
+## 16. O-1 – Laufzeit-Pixel-Art der ganzen Karte (16.12.2026, O-E1)
+Keine neuen Assetdateien: Bodenmuster, Uferkanten und Schatten entstehen zur Laufzeit in den Chunk-Texturen (AP-E05) im Stil der Referenzkacheln R-01 bis R-07 und ausschließlich mit Farben der Palette v2. Einzelheiten, Akzeptanzkriterien und Messwerte: `OPTIK_ZAHLENHEIM.md` Abschnitt 3. Kein Eintrag im Assetregister nötig (keine Datei). Nicht gestalterisch abgenommen.

@@ -134,7 +134,10 @@ export class GameScene extends Phaser.Scene {
     // Pufferpixel. Nur auf der Pixel-Art-Karte; übrige Karten unverändert.
     if (this.pixel) highpStandardPipeline(this.game);
     if (model) {
-      this.chunks = new ChunkRenderer(this, model, {}, this.pixel ? [weltOverlay(this)] : []);
+      // O-1 (O-E1): Auf der Pixel-Art-Karte zeichnen die Chunks die ganze Fläche im Pixel-Art-Stil (Laufzeit-Muster,
+      // Palette v2), unabhängig davon, ob die Weltschicht des Vertikalschnitts geladen ist.
+      const stil = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE ? 'pixel' : 'klassisch';
+      this.chunks = new ChunkRenderer(this, model, {}, this.pixel ? [weltOverlay(this)] : [], stil);
     } else {
       // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
       const world = this.add.graphics();

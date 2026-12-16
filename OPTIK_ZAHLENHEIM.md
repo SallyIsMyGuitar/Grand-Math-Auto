@@ -1,0 +1,39 @@
+# Optik Zahlenheim – Aufwertung der Darstellung (O-0 bis O-5)
+
+Teildokument zu `STYLE_GUIDE_ZAHLENHEIM.md` und `ASSET_PRODUCTION.md`. Auftrag des Game Directors vom 16.12.2026: „Überarbeite die Optik. Das soll hochwertiger ausschauen.“ (`DECISIONS.md` O-E0). Das ist ein gesonderter Auftrag nach D25; die Roadmap bleibt pausiert. Mathematikinhalte, Kollision, Spielmechanik und Kartendaten werden nicht geändert. **Gestalterische Abnahme durch den Game Director steht aus; nichts hier gilt als abgenommen.**
+
+## 1. Befund (Ist-Stand `main` @ `08be8fe`, iPad-Querformat 1180 × 820)
+- **Stilbruch der Welt:** Pixel-Art (GRAFIK-05) nur in der Region des Vertikalschnitts am Marktplatz (x 2176–2896, y 1520–2256). Außerhalb: programmgesteuerte Muster (ZD-09) mit freien Farben, Wasser als Streifen, Bäume als Vektorkreise, Laternen mit Leuchthof.
+- **Lehrkräfte:** sechs von acht als vorläufige Vektorfiguren (G8), deutlich größer als die Spielfigur; nur Herr Winkel und Frau Bruchmann als Pixel-Sprites.
+- **Dialoge:** nur Herr Winkel mit Porträt (R-08).
+- **Schilder:** am Markt Pixelplaketten, sonst Systemschrift auf weißer Platte.
+- **HUD:** Titelplakette „Technischer Prototyp – provisorische Karte“; uneinheitliche Bedienelemente.
+- **Tiefe:** außerhalb des Markts kaum Schatten.
+
+Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auftrag „Lebendige Spielwelt“ (`LEBENDIGE_WELT.md`).
+
+## 2. Pakete
+| ID | Inhalt | Akzeptanzkriterien | Status |
+|---|---|---|---|
+| O-1 | Boden, Dächer, Wasser, Gebäudeschatten der ganzen Karte als Laufzeit-Pixel-Art (O-E1) | AK-O1-1 nur Farben der Palette v2 (Ausnahmen: Schattenebene 35 %, vorhandene Viertel-Tönung 10 %); AK-O1-2 keine Kantenglättung bei Kreisen und Vielecken; AK-O1-3 Schlagschatten nach Südosten (4 px, N0, 35 %); AK-O1-4 Uferkante W4 mit Uferschatten W1; AK-O1-5 Kartendaten, Kollision und Vertikalschnitt unverändert, Testfixtures weiter im klassischen Stil; AK-O1-6 gesamte Bake-Zeit höchstens etwa 15 % über dem bisherigen Stand (Containermessung) | umgesetzt, Draft-PR |
+| O-2 | Bäume, Hecken, Laternen, Bänke, Zäune, Schilder als Pixel-Art | folgt | geplant |
+| O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte im Maßstab der Spielfigur | folgt | geplant |
+| O-4 | HUD und Dialog-UI einheitlich; Titel nur „Zahlenheim“ (O-E3) | folgt | geplant |
+| O-5 | Porträts der sieben übrigen Lehrkräfte (O-E2 offen) | folgt | offen |
+| später | Wahrzeichen (Kirche, Schule, Rathaus) über die Asset-Pipeline (O-E1, zweite Stufe) | – | nicht begonnen |
+
+## 3. O-1 – Laufzeit-Pixel-Art der Chunk-Texturen
+- **Stil `pixel`** in `paintChunk` (`src/scenes/chunks/chunkPainter.ts`, Typ `ChunkStil`); `GameScene` setzt ihn für die Karte `zahlenheim`. Alle anderen Karten und die Testfixtures bleiben im Stil `klassisch` (unverändert).
+- **Palette** `src/scenes/chunks/palette.ts`: Palette v2 (45 Farben, GR-27) mit Rampen; `naechste()` ordnet freie Farben der Kartendaten der nächstgelegenen Palettenfarbe zu, `stufe()` liefert Licht- und Schattenstufen innerhalb der Rampe.
+- **Bodenmuster** `src/scenes/chunks/pixelTiles.ts`: Materialien aus Musterart und Grundfarbe (Asphalt, Gehweg, Kleinpflaster, Marktpflaster, Fliesen, Rasen, Wiese, Sportrasen, Wald, Wasser, Acker, Kies, Schotter, Gleisschwellen, Ziegel, Blech) im Stil der freigegebenen Referenzkacheln R-01 bis R-07; deterministisch, nahtlos, 32–128 px, gecacht.
+- **Formen:** Kreise und Vielecke zeilenweise mit ganzzahligen Spannen (keine Kantenglättung); Rechteckkonturen als Pixelrahmen. Beschriftungen bleiben bis O-2 unverändert.
+- **Schatten:** je Gebäude der äußere Grundriss, deckend in eine Maske in der Größe der Schatten, einmal mit 35 % unter die Gebäudeschicht gelegt (keine doppelte Abdunklung). Gebäude knapp außerhalb eines Chunks werfen ihren Schatten hinein.
+- **Speicher:** keine neuen Texturen außer gecachten Musterkacheln (wenige KB) und einer wiederverwendeten Schattenmaske; Chunkanzahl und -größe unverändert.
+- **Messung (Container, Software-WebGL, keine Gerätemessung):** sechs Teleports über die Karte, `maxBakeMs`/`totalBakeMs` des Chunk-Renderers: bisher 30 ms / 300 ms, O-1 33–41 ms / 318–332 ms (gesamt +6 bis +11 %, einzelner Chunk bis +37 %). Die Messung auf dem Schüler-iPad steht aus.
+- **Bekannte Grenzen:** Viertel-Tönungen (Z55, 10 % Deckkraft) und der Schatten erzeugen Mischfarben außerhalb der Palette; Beschriftungen, Bäume und Laternen folgen in O-2.
+
+Vorher-nachher: `docs/zahlenheim/optik/` (Screenshots iPad-Querformat, Container).
+
+## 4. Tests
+- `tests/unit/pixel-stil.test.ts`: Palette (45 Farben, Zuordnung, Rampen), Materialzuordnung der Kartenmuster, Pixel-Stil nur mit Palettenfarben und ohne `arc`, Uferkante, klassischer Stil unverändert, Schattenparameter.
+- `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (Poller-Prüfung GRAFIK-05.2): Referenzzeichnung im Pixel-Stil; die Gegenprobe zählt die Vektorkontur auch in ihrer Palettenfarbe N8.

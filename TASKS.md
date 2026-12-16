@@ -738,3 +738,14 @@ Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Au
 | LW-2 | Ampeln (Z16) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme (L-E8) und iPad-Test offen |
 | LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | geplant |
 | LW-4 | Kleinanimationen (Z56) | geplant |
+
+## Optik Zahlenheim (16.12.2026, O-1 bis O-5)
+Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| O-1 | Laufzeit-Pixel-Art: Boden, Dächer, Wasser, Gebäudeschatten (O-E1) | **umgesetzt**, Draft-PR; Codex-Review, gestalterische Abnahme und iPad-Messung offen |
+| O-2 | Bäume, Hecken, Laternen, Bänke, Zäune, Schilder | geplant |
+| O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte | geplant |
+| O-4 | HUD und Dialog-UI, Titel „Zahlenheim“ (O-E3) | geplant |
+| O-5 | Porträts der sieben übrigen Lehrkräfte | wartet auf O-E2 |

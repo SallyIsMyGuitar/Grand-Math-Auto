@@ -1489,3 +1489,14 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 **Vorschläge zur Entscheidung durch den Game Director (nicht entschieden):** L-E2 Geschwindigkeiten, L-E3 Verkehrsfahrzeuge nicht einsteigbar, L-E4 gesteuertes Fahrzeug gegenüber Fußgängern (K-H), L-E5 Optik von Verkehrsfahrzeugen und Fußgängern, L-E6 Fußgängerdialoge, L-E7 Umgebungsgeräusche, L-E8 Ampelstandorte und Phasen (`LEBENDIGE_WELT.md` Abschnitt 5).
 
 **Technische Festlegungen in LW-1 (keine Konzeptänderung, zur Prüfung im Review):** Fahrspurgraph aus dem Straßennetz der Kartenquelle (Rechtsverkehr, ein Viertel der Straßenbreite neben der Mittellinie); Fußgängergassen und Feldwege ohne Verkehr; kinematische Bahnfolge statt Fahrphysik; Kreuzungsfreigabe je Zufahrt mit Rang Hauptstraße vor Nebenstraße (Z17); Wenden nur an Sackgassen und nach 5 s Blockade durch Spielfigur oder abgestelltes Fahrzeug; Verkehrsfahrzeuge als weiche Sperren für das gesteuerte Fahrzeug (Z20, wie H-1); Verkehr im E2E-Build nur mit `?verkehr=an`.
+
+## Optik Zahlenheim (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| O-E0 | Auftrag des Game Directors vom 16.12.2026: „Überarbeite die Optik. Das soll hochwertiger ausschauen.“ Umsetzung im Rahmen von `STYLE_GUIDE_ZAHLENHEIM.md` und Palette v2; kein Mathematikinhalt, keine Änderung an Kollision, Spielmechanik oder Kartendaten. Abgrenzung zu L-E0 (Verkehr, Fußgänger, Animationen). | Pakete O-1 bis O-5 (`OPTIK_ZAHLENHEIM.md`) |
+| O-E1 | Rollout der Pixel-Art auf die ganze Karte gestaffelt: zuerst Laufzeit-Muster in den bestehenden Chunk-Texturen (AP-E05), danach einzelne Wahrzeichen über die Asset-Pipeline. Auf der Entscheidungskarte vorgeschlagen und empfohlen; der Game Director hat die Skizze mit „Go“ freigegeben (16.12.2026), die Karte wurde danach mit der Empfehlung geschlossen. | O-1, O-2; Wahrzeichen später |
+| O-E3 | HUD-Titel nur „Zahlenheim“ ohne Prototyp-Hinweis; der Entwicklungsstand bleibt im Menü (16.12.2026). | O-4 |
+
+**Offen (nicht entschieden):** O-E2 Herkunft der sieben fehlenden Porträts (Empfehlung: Prompts im Stil von R-08, Bilderzeugung durch den Game Director in ChatGPT nach AP-E01, pixelgenaue Nachbearbeitung).
+
+**Technische Festlegungen in O-1 (keine Konzeptänderung, zur Prüfung im Review):** Stil `pixel` nur für die Karte `zahlenheim`; freie Farben der Kartendaten werden der nächsten Farbe der Palette v2 zugeordnet; Schlagschatten 4 px nach Südosten in N0 mit 35 % (Stilleitfaden 2–4 px, ASSET_PRODUCTION 1.4); Viertel-Tönungen (Z55) bleiben als 10-%-Schicht erhalten.

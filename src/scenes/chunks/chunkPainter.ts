@@ -1,5 +1,7 @@
-import type { RenderItem, RenderLayer, RenderModel } from '../../world/renderModel';
+import { RENDER_LAYERS, type RenderItem, type RenderLayer, type RenderModel } from '../../world/renderModel';
 import { patternTile } from './patterns';
+import { pixelTile } from './pixelTiles';
+import { PALETTE_V2, naechste } from './palette';
 import type { Rect } from '../../world/types';
 
 /** Der vom Painter benötigte Ausschnitt der Canvas-2D-API (für Tests ersetzbar). */
@@ -33,11 +35,81 @@ export interface PaintContext {
   textBaseline?: CanvasTextBaseline;
 }
 
+const RENDER_RANK = Object.fromEntries(RENDER_LAYERS.map((l, i) => [l, i])) as Record<RenderLayer, number>;
+
 export const cssColor = (n: number): string => `#${(n & 0xffffff).toString(16).padStart(6, '0')}`;
 
 const intersects = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-function paintItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
+/**
+ * Darstellungsstil der Chunk-Texturen. `klassisch`: bisherige Muster und Vektorformen (v2-Karten ohne Pixel-Art,
+ * Testfixtures). `pixel` (O-1): Farben der Palette v2, Pixel-Art-Bodenmuster, Kreise und Vielecke ohne Kantenglättung,
+ * Uferkanten und Schlagschatten der Gebäude nach Südosten. Kollision und Kartendaten bleiben unberührt.
+ */
+export type ChunkStil = 'klassisch' | 'pixel';
+
+/** Schlagschatten (Stilleitfaden: fest nach Südosten, 2–4 px; ASSET_PRODUCTION 1.4: N0 mit 35 % Deckkraft). */
+export const SCHATTEN = { dx: 4, dy: 4, alpha: 0.35, farbe: PALETTE_V2.N0 } as const;
+
+/** Kreisscheibe bzw. Ring zeilenweise mit ganzzahligen Spannen (keine Kantenglättung). */
+function pixelKreis(ctx: PaintContext, cx: number, cy: number, r: number, innen = 0): void {
+  for (let y = Math.floor(cy - r); y < Math.ceil(cy + r); y++) {
+    const dy = y + 0.5 - cy;
+    const h = r * r - dy * dy;
+    if (h <= 0) continue;
+    const half = Math.sqrt(h);
+    const x0 = Math.round(cx - half);
+    const x1 = Math.round(cx + half);
+    const hi = innen * innen - dy * dy;
+    if (innen > 0 && hi > 0) {
+      const ih = Math.sqrt(hi);
+      const i0 = Math.round(cx - ih);
+      const i1 = Math.round(cx + ih);
+      if (i0 > x0) ctx.fillRect(x0, y, i0 - x0, 1);
+      if (x1 > i1) ctx.fillRect(i1, y, x1 - i1, 1);
+    } else if (x1 > x0) ctx.fillRect(x0, y, x1 - x0, 1);
+  }
+}
+
+/** Vieleck zeilenweise (gerade-ungerade-Regel, Abtastung in Pixelmitte), keine Kantenglättung. */
+function pixelVieleck(ctx: PaintContext, pts: readonly { x: number; y: number }[]): void {
+  const ys = pts.map((p) => p.y);
+  for (let y = Math.floor(Math.min(...ys)); y < Math.ceil(Math.max(...ys)); y++) {
+    const yc = y + 0.5;
+    const xs: number[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i]!;
+      const b = pts[(i + 1) % pts.length]!;
+      if ((a.y <= yc && b.y > yc) || (b.y <= yc && a.y > yc)) xs.push(a.x + ((yc - a.y) / (b.y - a.y)) * (b.x - a.x));
+    }
+    xs.sort((p, q) => p - q);
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const x0 = Math.round(xs[i]!);
+      const x1 = Math.round(xs[i + 1]!);
+      if (x1 > x0) ctx.fillRect(x0, y, x1 - x0, 1);
+    }
+  }
+}
+
+/** Uferkante einer Wasserfläche: heller Rand (W4) außen, Schatten des Ufers (W1) innen oben und links (Licht von oben links). */
+function pixelUfer(ctx: PaintContext, b: Rect, breite: number): void {
+  const x = Math.round(b.x), y = Math.round(b.y), w = Math.round(b.w), h = Math.round(b.h);
+  const r = Math.max(1, Math.min(2, Math.round(breite)));
+  ctx.fillStyle = cssColor(PALETTE_V2.W4);
+  ctx.fillRect(x, y, w, r);
+  ctx.fillRect(x, y + h - r, w, r);
+  ctx.fillRect(x, y, r, h);
+  ctx.fillRect(x + w - r, y, r, h);
+  ctx.fillStyle = cssColor(PALETTE_V2.W1);
+  ctx.fillRect(x + r, y + r, w - 2 * r, 2);
+  ctx.fillRect(x + r, y + r, 2, h - 2 * r);
+}
+
+function paintItem(ctx: PaintContext, item: RenderItem, box: Rect, stil: ChunkStil = 'klassisch'): void {
+  if (stil === 'pixel') {
+    paintPixelItem(ctx, item, box);
+    return;
+  }
   const b = item.bounds;
   ctx.globalAlpha = item.alpha ?? 1;
   ctx.fillStyle = cssColor(item.fill);
@@ -116,6 +188,114 @@ function paintItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
   }
 }
 
+/** O-1: Pixel-Art-Variante von `paintItem` (Farben der Palette v2, keine Kantenglättung). Beschriftungen bleiben unverändert (O-2). */
+function paintPixelItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
+  const b = item.bounds;
+  const farbe = (c: number): string => cssColor(naechste(c));
+  ctx.globalAlpha = item.alpha ?? 1;
+  ctx.fillStyle = farbe(item.fill);
+  if (item.kind === 'rect') {
+    const wasser = item.pattern?.kind === 'wasser';
+    if (!item.noFill) {
+      if (item.pattern && ctx.createPattern) {
+        const tile = pixelTile(item.fill, item.pattern);
+        const pat = tile ? ctx.createPattern(tile, 'repeat') : null;
+        if (pat) ctx.fillStyle = pat;
+      }
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+    }
+    if (item.stroke) {
+      if (wasser) pixelUfer(ctx, b, item.stroke.width);
+      else {
+        const w = Math.max(1, Math.round(item.stroke.width));
+        ctx.fillStyle = farbe(item.stroke.color);
+        const x = Math.round(b.x), y = Math.round(b.y), bw = Math.round(b.w), bh = Math.round(b.h);
+        ctx.fillRect(x, y, bw, w);
+        ctx.fillRect(x, y + bh - w, bw, w);
+        ctx.fillRect(x, y, w, bh);
+        ctx.fillRect(x + bw - w, y, w, bh);
+      }
+    }
+  } else if (item.kind === 'circle') {
+    const cx = b.x + b.w / 2;
+    const cy = b.y + b.h / 2;
+    const r = b.w / 2;
+    if (item.stroke) {
+      ctx.fillStyle = farbe(item.stroke.color);
+      pixelKreis(ctx, cx, cy, r + item.stroke.width / 2, item.noFill ? Math.max(0, r - item.stroke.width / 2) : 0);
+    }
+    if (!item.noFill) {
+      ctx.fillStyle = farbe(item.fill);
+      pixelKreis(ctx, cx, cy, item.stroke ? r - item.stroke.width / 2 : r);
+    }
+  } else if (item.kind === 'poly' && item.points && item.points.length >= 3) {
+    if (!item.noFill) pixelVieleck(ctx, item.points);
+    if (item.stroke && ctx.moveTo && ctx.lineTo && ctx.closePath) {
+      paintItem(ctx, { ...item, noFill: true, fill: naechste(item.fill), stroke: { ...item.stroke, color: naechste(item.stroke.color) } }, box);
+    }
+  } else if (item.kind === 'label') {
+    paintItem(ctx, item, box);
+  } else if (item.dashes) {
+    paintItem(ctx, { ...item, fill: naechste(item.fill) }, box);
+  }
+}
+
+/** Ein Rechteck der Gebäudeschicht, das in keinem anderen liegt (Grundriss samt Wand), wirft einen Schatten. */
+function schattenwerfer(items: readonly RenderItem[]): Rect[] {
+  const kandidaten = items
+    .filter((i) => i.layer === 'building' && i.kind === 'rect' && !i.noFill && i.alpha === undefined)
+    .map((i) => i.bounds)
+    .sort((a, b) => b.w * b.h - a.w * a.h);
+  const out: Rect[] = [];
+  for (const r of kandidaten) if (!out.some((o) => enthaelt(o, r))) out.push(r);
+  return out;
+}
+
+let schattenFlaeche: HTMLCanvasElement | null = null;
+
+/**
+ * Schlagschatten aller Gebäude, die den Ausschnitt `box` berühren: deckend in eine Maske, dann einmal mit 35 % über
+ * den Boden (überlappende Schatten werden nicht doppelt dunkel). Ohne DOM oder `drawImage` (Test-Attrappen) entfällt er.
+ */
+function zeichneSchatten(ctx: PaintContext, items: readonly RenderItem[], box: Rect): void {
+  if (!ctx.drawImage || typeof document === 'undefined') return;
+  const werfer = schattenwerfer(items);
+  if (werfer.length === 0) return;
+  // Maske nur so groß wie die Schatten im Ausschnitt (spart Füll- und Zeichenaufwand auf dem iPad).
+  const x0 = Math.max(box.x, Math.min(...werfer.map((r) => Math.round(r.x + SCHATTEN.dx))));
+  const y0 = Math.max(box.y, Math.min(...werfer.map((r) => Math.round(r.y + SCHATTEN.dy))));
+  const x1 = Math.min(box.x + box.w, Math.max(...werfer.map((r) => Math.round(r.x + r.w + SCHATTEN.dx))));
+  const y1 = Math.min(box.y + box.h, Math.max(...werfer.map((r) => Math.round(r.y + r.h + SCHATTEN.dy))));
+  if (x1 <= x0 || y1 <= y0) return;
+  schattenFlaeche ??= document.createElement('canvas');
+  const c = schattenFlaeche;
+  if (c.width < x1 - x0 || c.height < y1 - y0) {
+    c.width = Math.max(c.width, x1 - x0);
+    c.height = Math.max(c.height, y1 - y0);
+  }
+  const g = c.getContext('2d');
+  if (!g) return;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = cssColor(SCHATTEN.farbe);
+  for (const r of werfer) g.fillRect(Math.round(r.x + SCHATTEN.dx) - x0, Math.round(r.y + SCHATTEN.dy) - y0, Math.round(r.w), Math.round(r.h));
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.globalAlpha = SCHATTEN.alpha;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(c, 0, 0);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+/** Gibt die Schattenmaske frei (beim Zerstören des Chunk-Renderers). */
+export function clearSchattenFlaeche(): void {
+  if (schattenFlaeche) {
+    schattenFlaeche.width = 0;
+    schattenFlaeche.height = 0;
+  }
+  schattenFlaeche = null;
+}
+
 /** Statische Bildschicht in Weltpixeln (GRAFIK-05: Pixel-Art des Vertikalschnitts), unskaliert und ganzzahlig platziert. */
 export interface ChunkOverlay {
   image: CanvasImageSource;
@@ -137,7 +317,7 @@ const enthaelt = (a: Rect, b: Rect): boolean => b.x >= a.x && b.y >= a.y && b.x 
  * Zeichnet den Weltausschnitt `box` (Chunk samt Überlappung) aus dem Darstellungsmodell. Das Koordinatensystem des
  * Zielcanvas beginnt in der linken oberen Ecke von `box`. Gibt die Zahl der gezeichneten Elemente zurück.
  */
-export function paintChunk(ctx: PaintContext, model: RenderModel, box: Rect, overlays: readonly ChunkOverlay[] = []): number {
+export function paintChunk(ctx: PaintContext, model: RenderModel, box: Rect, overlays: readonly ChunkOverlay[] = [], stil: ChunkStil = 'klassisch'): number {
   ctx.save();
   ctx.translate(-box.x, -box.y);
   ctx.globalAlpha = 1;
@@ -148,22 +328,32 @@ export function paintChunk(ctx: PaintContext, model: RenderModel, box: Rect, ove
   // Ortsmarkierungen (letzte Schicht) bleiben über einer eingebackenen Bildschicht sichtbar; ohne Bildschicht ist die
   // Reihenfolge unverändert, weil `marker` ohnehin die letzte Schicht des Modells ist.
   const spaet: RenderItem[] = [];
+  // O-1: Schatten liegen über Boden, Straßen und Plätzen, aber unter den Gebäuden. Auch Gebäude knapp außerhalb des
+  // Ausschnitts werfen ihren Schatten hinein (Erweiterung um den Versatz).
+  let schattenOffen = stil === 'pixel';
+  const schattenBox: Rect = { x: box.x - SCHATTEN.dx, y: box.y - SCHATTEN.dy, w: box.w + SCHATTEN.dx, h: box.h + SCHATTEN.dy };
+  const zeichneSchattenJetzt = (): void => {
+    schattenOffen = false;
+    zeichneSchatten(ctx, model.items.filter((i) => i.layer === 'building' && intersects(i.bounds, schattenBox)), box);
+  };
   for (const item of model.items) {
+    if (schattenOffen && RENDER_RANK[item.layer] >= RENDER_RANK.building) zeichneSchattenJetzt();
     if (!intersects(item.bounds, box)) continue;
     if (overlays.some((o) => o.ersetzt?.includes(item.layer) && enthaelt(o, item.bounds))) continue;
     if (sichtbar.length > 0 && item.layer === 'marker') {
       spaet.push(item);
       continue;
     }
-    paintItem(ctx, item, box);
+    paintItem(ctx, item, box, stil);
     drawn++;
   }
+  if (schattenOffen) zeichneSchattenJetzt();
   if (sichtbar.length > 0) {
     ctx.globalAlpha = 1;
     ctx.imageSmoothingEnabled = false;
     for (const o of sichtbar) ctx.drawImage!(o.image, o.x, o.y);
     for (const item of spaet) {
-      paintItem(ctx, item, box);
+      paintItem(ctx, item, box, stil);
       drawn++;
     }
   }
