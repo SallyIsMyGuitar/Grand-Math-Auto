@@ -190,6 +190,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - **Nicht vorgesehen:** vollständige Straßenverkehrssimulation, komplexe Überholmanöver, vollständige Umsetzung realer Verkehrsregeln, Fahrzeugschäden oder Verletzungen.
 - **Offen** (technische Konzeption): Anzahl gleichzeitig aktiver Fahrzeuge, Fahrspuren, Routenmodelle, Kollisionsregeln und Ampelphasen.
 - K-H (Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften) ist durch Z18 und Z20 für automatische Fahrzeuge und für Fahrzeugkollisionen präzisiert, bleibt aber für das von der Spielfigur gesteuerte Fahrzeug gegenüber Fußgängern und Lehrkräften offen.
+- **Umsetzungsstand (16.12.2026, LW-1, Draft-PR, nicht abgenommen):** automatischer Verkehr mit Fahrspurgraph, Routenwahl, Dichte je Straßenklasse, vereinfachter Vorfahrt, Halten und weichen Kollisionen umgesetzt; Ampeln (Z16) noch nicht. Vorläufige Werte und offene Entscheidungen: `LEBENDIGE_WELT.md`.
 
 ## 11. Fußgänger
 | ID | Festlegung |

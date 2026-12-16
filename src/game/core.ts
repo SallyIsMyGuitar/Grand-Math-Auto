@@ -1,8 +1,10 @@
 import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config';
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
-import { circleOverlapsAny, segmentClear } from '../world/collision';
-import type { Provider, ProviderKind, Vec2 } from '../world/types';
+import { buildLaneGraph } from '../traffic/laneGraph';
+import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
+import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
+import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
 import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
 
 export type PlayMode = 'onFoot' | 'driving';
@@ -76,6 +78,21 @@ export interface InteractionRequest {
   firstDiscovery: boolean;
 }
 
+export interface GameCoreOptions {
+  /**
+   * Automatischer Verkehr (LW-1). Nur für Karten mit semantischer Quelle (WorldSpec v2, d. h. Zahlenheim); Standard aus,
+   * damit bestehende Tests und die Diedorf-Fixture unverändert bleiben. Das Spiel schaltet ihn in `createApp` ein.
+   */
+  traffic?: boolean;
+  /** Seed des Verkehrs (Tests). */
+  trafficSeed?: string;
+  /** Zahl der Verkehrsfahrzeuge (Tests); sonst `TRAFFIC_CAR_COUNT`. */
+  trafficCount?: number;
+}
+
+/** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
+const TEACHER_OBSTACLE_RADIUS = 8;
+
 /** Spiellogik ohne Phaser-Abhängigkeit (testbar). */
 export class GameCore {
   readonly player: PlayerState;
@@ -108,10 +125,14 @@ export class GameCore {
   /** Ausgelöste, vom HUD noch nicht übernommene Interaktion. Solange sie ansteht, läuft die Simulation nicht weiter. */
   private pendingInteraction: InteractionRequest | null = null;
 
-  constructor(readonly map: WorldMap) {
+  /** Automatischer Verkehr (LW-1); null ohne Verkehr. */
+  readonly traffic: TrafficSim | null;
+
+  constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
     this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading));
     this.providers = map.data.providers;
+    this.traffic = options.traffic && map.spec ? new TrafficSim(buildLaneGraph(map.spec), options.trafficSeed, options.trafficCount) : null;
   }
 
   get activeVehicle(): VehicleState | null {
@@ -149,13 +170,69 @@ export class GameCore {
       if (!input.action2Held || this.throttleLockedAt !== input.throttleReleaseCount) this.throttleLockedAt = null;
       if (!input.action1Held || this.brakeLockedAt !== input.brakeReleaseCount) this.brakeLockedAt = null;
       const driveInput = this.driveInput(vehicle, input, dt);
-      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, vehicleHardColliders(this.map), CAR, vehicleSoftColliders(this.map));
+      this.touchingObstacle = stepVehicle(vehicle, driveInput, dt, vehicleHardColliders(this.map), CAR, this.softColliders());
       this.player.x = vehicle.x;
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;
     } else {
       this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.map.playerColliders);
+      if (this.traffic && this.pushPlayerFromTraffic()) this.touchingObstacle = true;
     }
+    this.traffic?.step(dt, this.trafficObstacles());
+  }
+
+  /**
+   * Weiche Sperren des gesteuerten Fahrzeugs: Lehrkräfte (H-1) und Verkehrsfahrzeuge (Z20: Abbremsen bzw. Anhalten ohne Schaden,
+   * ohne Rückprall). Ohne Verkehr unverändert die Sperren der Karte.
+   */
+  private softColliders(): Colliders | undefined {
+    const soft = vehicleSoftColliders(this.map);
+    if (!this.traffic) return soft;
+    const base: readonly Rect[] = soft === undefined ? [] : 'rects' in soft ? soft.rects : soft;
+    return [...base, ...this.traffic.carRects()];
+  }
+
+  /**
+   * Spielfigur zu Fuß aus Verkehrsfahrzeugen herausschieben (Fahrzeuge halten zwar vor ihr an, können sie aber z. B. beim
+   * Abbiegen seitlich berühren). Nie in ein festes Hindernis: Dann bleibt die Figur stehen. Keine Verletzung, kein Schaden.
+   */
+  private pushPlayerFromTraffic(): boolean {
+    const p = this.player;
+    let touched = false;
+    for (const c of this.traffic!.bodyCircles()) {
+      const dx = p.x - c.x;
+      const dy = p.y - c.y;
+      const min = c.r + PLAYER.radius;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= min * min) continue;
+      touched = true;
+      const d = Math.sqrt(d2) || 1;
+      const nx = d2 > 0 ? dx / d : 1;
+      const ny = d2 > 0 ? dy / d : 0;
+      const x = c.x + nx * min;
+      const y = c.y + ny * min;
+      if (!circleOverlapsAny(x, y, PLAYER.radius, this.map.playerColliders)) {
+        p.x = x;
+        p.y = y;
+      }
+    }
+    return touched;
+  }
+
+  /** Hindernisse für den Verkehr: Spielfigur bzw. ihr Fahrzeug, abgestellte Fahrzeuge, Lehrkräfte (Z18). */
+  private trafficObstacles(): TrafficObstacle[] {
+    const out: TrafficObstacle[] = [];
+    if (this.mode === 'onFoot') out.push({ x: this.player.x, y: this.player.y, r: PLAYER.radius, kind: 'player' });
+    const r = CAR.width / 2;
+    const half = CAR.length / 2 - r;
+    for (const v of this.vehicles) {
+      const kind = v.id === this.activeVehicleId ? 'player' : 'static';
+      const cos = Math.cos(v.heading);
+      const sin = Math.sin(v.heading);
+      for (const off of [-half, 0, half]) out.push({ x: v.x + cos * off, y: v.y + sin * off, r, kind });
+    }
+    for (const p of this.providers) out.push({ x: p.x, y: p.y, r: TEACHER_OBSTACLE_RADIUS, kind: 'static' });
+    return out;
   }
 
   /**

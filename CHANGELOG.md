@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – LW-1 Automatischer Verkehr in Zahlenheim (L-E0, 16.12.2026, 0.9.0-prototype unverändert)
+- Neues Modul `src/traffic/`: Fahrspurgraph aus dem Straßennetz (`laneGraph.ts`, Rechtsverkehr, Kreuzungen, Wendebögen an Sackgassen), Simulation (`simulation.ts`, Abstandsregelung, vereinfachte Vorfahrt über Kreuzungsfreigaben, Halten vor Spielfigur, Fahrzeugen und Lehrkräften, Wenden nach Blockade), vorläufige Parameter (`config.ts`, 14 Fahrzeuge).
+- `GameCore`: Option `traffic` (Standard aus); Verkehrsfahrzeuge sind weiche Sperren für das gesteuerte Fahrzeug, die Spielfigur zu Fuß wird herausgeschoben. `createApp` schaltet den Verkehr ein; im E2E-Build nur mit `?verkehr=an`. Testschnittstelle `__gma.verkehr()`.
+- `GameScene`: Verkehrsfahrzeuge mit den vorhandenen Kleinwagen-Grafiken; keine neuen Assets.
+- Neu `LEBENDIGE_WELT.md` (Teildokument), `DECISIONS.md` L-E0 mit offenen Vorschlägen L-E1 bis L-E7.
+- Tests: neue `tests/unit/traffic.test.ts` (13 Tests), neue `tests/e2e/cross/zahlenheim-verkehr.spec.ts`. Karte, Kollisionsgeometrie und bestehende Tests unverändert.
+
 ## Unveröffentlicht – MB-5 Q07, Q08 und Auftrag Herr Unbekannt, Stufe 1 (M-E10, E-03d, 16.12.2026, 0.9.0-prototype unverändert)
 - Q08: Darstellung nach Missionsstufe. `GeneratorRequest.stage` (optional), `generateTask(…, stage?)`, Missionsgenerierung und Prüfvorlage übergeben die Rezeptstufe; `buildTask` setzt bei Stufe 1 den Malpunkt zwischen Koeffizient und Variable sowie vor Klammern (`src/math/generators/malpunkt.ts`). Ohne Stufe unverändert; betroffen sind nur M06-ALG-01/02/03.
 - Q07 (Niveau 1): Termwertaufgaben von M06-ALG-01 nennen die Grundmenge (ℕ bzw. ℤ); die Musterlösung zeigt die Zugehörigkeit des Einsetzwerts. Beim Erzeugen der Prüfvorlage gefunden und auf Niveau 1 korrigiert: Doppelklammer „T((−9))“ → „T(−9)“ (Q01-Regel).

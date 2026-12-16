@@ -728,3 +728,13 @@ Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnit
 | MB-4 | Herr Komma, Q11, Q12, Q13 (Niveau 1), `herr-komma-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage, Dialogtext, Ersatz-Distraktor und Wertebereiche zur Freigabe; Review offen |
 | MB-5 | Herr Unbekannt, Q07 (Niveau 1), Q08 (Stufe 1), `herr-unbekannt-s1` | **umgesetzt**, Draft-PR, `offered: false`; Prüfvorlage und Dialogtext zur Freigabe; Review offen |
 
+## Lebendige Spielwelt Zahlenheim (16.12.2026, LW-0 bis LW-4)
+Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| LW-0 | Spezifikation, offene Entscheidungen L-E1 bis L-E7 | in Arbeit (mit LW-1 im Draft-PR) |
+| LW-1 | Automatischer Verkehr (Z15, Z17–Z20, Z21) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme und iPad-Test offen |
+| LW-2 | Ampeln (Z16) | geplant |
+| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | geplant |
+| LW-4 | Kleinanimationen (Z56) | geplant |

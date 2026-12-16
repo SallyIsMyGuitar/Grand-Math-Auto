@@ -21,7 +21,10 @@ function start(): void {
   // GRAFIK-06: Startbildschirm. Die Spielinstanz entsteht erst mit der Wahl von Welt 1 (Karte 1, Zahlenheim); bei der
   // Rückkehr über das Pausemenü bleibt sie pausiert erhalten und wird bei erneuter Wahl fortgesetzt (eine Instanz).
   let app: AppInstance | null = null;
-  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined));
+  // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
+  // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
+  const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined, verkehr));
   const auswahl = new Weltenauswahl(startRoot, () => {
     auswahl.verbergen();
     if (app && !app.zerstoert) {
