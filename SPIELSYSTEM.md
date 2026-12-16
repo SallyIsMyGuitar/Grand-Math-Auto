@@ -141,6 +141,8 @@ Ist (SP-7, Paket A): sechs Entwürfe in `src/missions/spezialKatalog.ts` (Ziffer
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.
 
+Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Erreichbar ist das Abzeichen erst, wenn alle acht Spezialmissionen angeboten werden (Abnahme Paket A, Paket B nach den Generatoren von Herrn Winkel und Frau Zufall) und die Stufen 2 und 3 aller Lehrkräfte angeboten werden.
+
 ## 9. Pakete
 | Paket | Inhalt | Akzeptanzkriterien | Modell |
 |---|---|---|---|

@@ -118,6 +118,25 @@ export function specialUnlocked(state: ProgressState, teacherId: string): boolea
  * Meisterabzeichen Zahlenheim (GDD 8.4): alle Lehrkräfte entdeckt, alle 24 Sterne, alle acht Spezialmissionen, alle fünf
  * besonderen Orte. Freiwillige Entdeckungsorte zählen nicht.
  */
+/** SP-8: Stand der vier Bedingungen des Meisterabzeichens (Anzeige im Abenteuerbuch). */
+export interface MeisterFortschritt {
+  readonly lehrkraefte: number;
+  readonly sterne: number;
+  readonly spezialmissionen: number;
+  readonly besondereOrte: number;
+}
+
+export const MEISTER_ZIEL: MeisterFortschritt = { lehrkraefte: 8, sterne: 24, spezialmissionen: 8, besondereOrte: 5 };
+
+export function meisterFortschritt(state: ProgressState): MeisterFortschritt {
+  return {
+    lehrkraefte: ZAHLENHEIM_TEACHERS.filter((id) => state.teachers[id].found).length,
+    sterne: starCount(state),
+    spezialmissionen: ZAHLENHEIM_TEACHERS.filter((id) => state.teachers[id].special).length,
+    besondereOrte: ZAHLENHEIM_SPECIAL_PLACES.filter((p) => state.places.includes(p)).length,
+  };
+}
+
 export function hasMasterBadge(state: ProgressState): boolean {
   return (
     ZAHLENHEIM_TEACHERS.every((id) => {

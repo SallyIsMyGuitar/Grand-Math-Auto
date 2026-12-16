@@ -7,6 +7,8 @@
 import { getTeacher } from '../characters';
 import {
   hasMasterBadge,
+  MEISTER_ZIEL,
+  meisterFortschritt,
   nextRank,
   RANKS,
   rankFor,
@@ -238,11 +240,23 @@ export class Abenteuerbuch {
       raenge.append(el('li', { class: erreicht ? 'buch-erreicht' : 'buch-offen', 'data-erreicht': erreicht ? 'ja' : 'nein', text: `${erreicht ? '✓' : '○'} ${r.titel} · ab ${r.abXp} XP` }));
     }
     const meister = hasMasterBadge(s);
+    // SP-8: die vier Bedingungen einzeln mit Stand (N26, N41, K-Q).
+    const f = meisterFortschritt(s);
+    const bedingung = (titel: string, ist: number, soll: number): HTMLElement =>
+      el('li', { 'data-erfuellt': ist >= soll ? 'ja' : 'nein', text: `${ist >= soll ? '✓' : '○'} ${titel}: ${ist} von ${soll}` });
     return [
       el('h3', { text: 'Ränge' }),
       raenge,
       el('h3', { text: 'Abzeichen' }),
-      el('p', { 'data-testid': 'buch-meister', 'data-erreicht': meister ? 'ja' : 'nein', text: meister ? '★ Meisterabzeichen Zahlenheim: erreicht!' : '○ Meisterabzeichen Zahlenheim: alle Lehrkräfte, 24 Sterne, 8 Spezialmissionen, 5 besondere Orte' }),
+      el('p', { 'data-testid': 'buch-meister', 'data-erreicht': meister ? 'ja' : 'nein', text: meister ? '★ Meisterabzeichen Zahlenheim: erreicht!' : '○ Meisterabzeichen Zahlenheim: noch nicht erreicht' }),
+      el(
+        'ul',
+        { class: 'buch-zahlen', 'data-testid': 'buch-meister-bedingungen' },
+        bedingung('Lehrkräfte gefunden', f.lehrkraefte, MEISTER_ZIEL.lehrkraefte),
+        bedingung('Sterne', f.sterne, MEISTER_ZIEL.sterne),
+        bedingung('Spezialmissionen', f.spezialmissionen, MEISTER_ZIEL.spezialmissionen),
+        bedingung('Besondere Orte', f.besondereOrte, MEISTER_ZIEL.besondereOrte),
+      ),
       el('p', { 'data-testid': 'buch-gesamt', text: '○ Gesamtauszeichnung: alle vier Meisterabzeichen (weitere Welten folgen)' }),
     ];
   }

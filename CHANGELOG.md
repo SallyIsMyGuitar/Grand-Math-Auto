@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – SP-8 Meisterabzeichen (16.12.2026, 0.9.0-prototype unverändert)
+- Abenteuerbuch, Reiter „Auszeichnungen“: die vier Bedingungen des Meisterabzeichens einzeln mit Stand; neue Funktion `meisterFortschritt`.
+- Hinweis in `SPIELSYSTEM.md` 8: erreichbar erst mit allen acht Spezialmissionen und den Stufen 2 und 3 im Angebot.
+- Tests: `progress.test.ts` (Stand der Bedingungen), E2E „Meisterabzeichen“ in `spielsystem-buch.spec.ts`.
+
 ## Unveröffentlicht – SP-7 Spezialmissionen Paket A (S-E6, 16.12.2026, 0.9.0-prototype unverändert)
 - `src/missions/spezialKatalog.ts`: Entwürfe „Inventurchaos“ (Herr Ziffer), „Die perfekte Pizza“ (Frau Bruchmann), „Schnäppchenjagd“ (Herr Komma), „Die falsche Lieferung“ (Frau Maß), „Platzprobleme“ (Frau Kubik), „Das Geheimlabor“ (Herr Unbekannt). Nur freigegebene Stufe-1-Familien der jeweiligen Lehrkraft. **Ohne Angebot bis zur Abnahme durch den Game Director.**
 - Neue Prüfvorlage `PRUEFVORLAGE_SPIELSYSTEM.md` (Spezialmissionen, Zugangsrätsel, Texte des Abenteuerbuchs, offene XP-Annahme).

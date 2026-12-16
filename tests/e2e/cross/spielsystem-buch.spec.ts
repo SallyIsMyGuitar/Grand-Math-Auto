@@ -69,3 +69,27 @@ test('Taste B öffnet und schließt das Buch; im Menü wirkt B nicht', async ({ 
   await page.getByTestId('menu-resume').click();
   expect(errors).toEqual([]);
 });
+
+test('Meisterabzeichen (SP-8): Bedingungen im Buch, Einblendung beim Erreichen', async ({ page }) => {
+  const errors = await openGame(page, '', null);
+  const s = emptyProgress();
+  const alle = Object.fromEntries(Object.keys(s.teachers).map((id) => [id, { found: true, stars: [true, true, true] as const, special: true }]));
+  await setze(page, {
+    xp: 20000,
+    teachers: alle as unknown as ProgressState['teachers'],
+    places: ['ort-besonderer-hinterhof', 'ort-besonderer-aussichtspunkt', 'ort-besonderer-werkstatt', 'ort-besonderer-unterirdisch', 'ort-entdeckung-marktbrunnen'],
+  });
+  await page.keyboard.press('KeyB');
+  await page.getByTestId('buch-tab-auszeichnungen').click();
+  await expect(page.getByTestId('buch-meister')).toHaveAttribute('data-erreicht', 'nein');
+  await expect(page.getByTestId('buch-meister-bedingungen').locator('[data-erfuellt="nein"]')).toHaveText(['○ Besondere Orte: 4 von 5']);
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => (window as unknown as { __gma: { entdeckeOrt(id: string): void } }).__gma.entdeckeOrt('ort-besonderer-labor'));
+  await expect(page.getByTestId('einblendung-text')).toHaveText('Meisterabzeichen Zahlenheim!', { timeout: 15_000 });
+  await page.keyboard.press('KeyB');
+  await page.getByTestId('buch-tab-auszeichnungen').click();
+  await expect(page.getByTestId('buch-meister')).toHaveAttribute('data-erreicht', 'ja');
+  await expect(page.getByTestId('buch-meister-bedingungen').locator('[data-erfuellt="nein"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

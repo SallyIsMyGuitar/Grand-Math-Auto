@@ -7,6 +7,8 @@ import {
   discoverTeacher,
   emptyProgress,
   hasMasterBadge,
+  MEISTER_ZIEL,
+  meisterFortschritt,
   MAX_XP,
   nextRank,
   ProgressStore,
@@ -205,5 +207,15 @@ describe('MissionController meldet den Abschluss (SP-1)', () => {
     mc.accept('frau-bruchmann', { size: 3 });
     mc.update(abandonMission(mc.state));
     expect(done).toEqual(['frau-bruchmann:3']);
+  });
+});
+
+describe('Meisterabzeichen: Stand der Bedingungen (SP-8)', () => {
+  it('zählt Lehrkräfte, Sterne, Spezialmissionen und besondere Orte', () => {
+    const s = emptyProgress();
+    expect(meisterFortschritt(s)).toEqual({ lehrkraefte: 0, sterne: 0, spezialmissionen: 0, besondereOrte: 0 });
+    const t = { ...s, teachers: { ...s.teachers, 'frau-bruchmann': { found: true, stars: [true, true, false] as const, special: true } }, places: ['ort-besonderer-labor', 'ort-entdeckung-weiher'] };
+    expect(meisterFortschritt(t as unknown as ProgressState)).toEqual({ lehrkraefte: 1, sterne: 2, spezialmissionen: 1, besondereOrte: 1 });
+    expect(MEISTER_ZIEL).toEqual({ lehrkraefte: 8, sterne: 24, spezialmissionen: 8, besondereOrte: 5 });
   });
 });
