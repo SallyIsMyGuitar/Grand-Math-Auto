@@ -713,8 +713,8 @@ Auftrag und Entscheidungen: `DECISIONS.md` (M-E1 bis M-E8); Spezifikation: `MISS
 | MA-1 | Q16: kein sichtbares „ggT“ in M06-FRAC-01/02 | **erledigt**, gemergt (#41, 15.12.2026); fachlich abgenommen (M-F1) |
 | MA-2 | Missionskern: Rezepte, Größe 3/5/10, Stufe vom Generatorniveau entkoppelt | **erledigt**, gemergt (#43, 15.12.2026) |
 | MA-3 | Auswertung XP und Stern in der Ergebnisübersicht (ohne Speicherung) | **erledigt**, gemergt (#44, 15.12.2026); XP- und Sternwerte vorläufig |
-| MA-4 | Angebot mit Größenwahl im Dialog, Rezept Frau Bruchmann, E2E | **erledigt**, gemergt (#45, 15.12.2026); Rezept und Texte fachlich freigegeben (M-F1, M-F2); iPad-Test offen |
-| MA-5 | Fachliche Prüfvorlage und iPad-Prüfliste | **erledigt**, gemergt (#46, 15.12.2026); Prüfvorlage abgenommen (M-F1); iPad-Test nach `PRUEFLISTE_MISSIONEN_IPAD.md` offen |
+| MA-4 | Angebot mit Größenwahl im Dialog, Rezept Frau Bruchmann, E2E | **erledigt**, gemergt (#45, 15.12.2026); Rezept und Texte fachlich freigegeben (M-F1, M-F2); iPad-Test bestanden (QS-F1) |
+| MA-5 | Fachliche Prüfvorlage und iPad-Prüfliste | **erledigt**, gemergt (#46, 15.12.2026); Prüfvorlage abgenommen (M-F1); iPad-Test bestanden (QS-F1) |
 
 ### Aufträge der weiteren Lehrkräfte (16.12.2026, MB-0 bis MB-5)
 Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 5. Alle Rezepte waren `offered: false` bis zur Freigabe; seit M-F5 (16.12.2026) sind alle fünf freigeschaltet.
@@ -733,25 +733,25 @@ Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Au
 
 | ID | Aufgabe | Status |
 |---|---|---|
-| LW-0 | Spezifikation, offene Entscheidungen L-E1 bis L-E7 | in Arbeit (mit LW-1 im Draft-PR) |
-| LW-1 | Automatischer Verkehr (Z15, Z17–Z20, Z21) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme und iPad-Test offen |
-| LW-2 | Ampeln (Z16) | **umgesetzt**, Draft-PR; Codex-Review, Abnahme (L-E8) und iPad-Test offen |
-| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | **umgesetzt**, gemergt ohne Codex-Review (L-E10); Abnahme (L-E4, L-E5, L-E9) und iPad-Test offen |
+| LW-0 | Spezifikation, offene Entscheidungen L-E1 bis L-E9 | **erledigt**, gemergt (#55); L-E1 bis L-E9 entschieden (L-E15, #68) |
+| LW-1 | Automatischer Verkehr (Z15, Z17–Z20, Z21) | **erledigt**, gemergt (#55, L-E10); iPad-Test bestanden (QS-F1); kein Codex-Review (QS-E1); Geschwindigkeiten vorläufig (L-E2) |
+| LW-2 | Ampeln (Z16) | **erledigt**, gemergt (#56, L-E10); Ampeln bestätigt (L-E15); iPad-Test bestanden (QS-F1); kein Codex-Review (QS-E1) |
+| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29) | **erledigt**, gemergt (#57) ohne Codex-Review (L-E10, QS-E1); L-E4, L-E5, L-E9 entschieden (L-E15); iPad-Test bestanden (QS-F1) |
 | LW-4 | Kleinanimationen (Z56) | geplant |
-| LW-5 | Fußballspiel, Trainingsfeld entfernt (L-E11) | **umgesetzt**, Draft-PR; Review, Abnahme und iPad-Test offen |
-| LW-6 | Alle NPCs ansprechbar (L-E11, L-E13) | **umgesetzt**, Draft-PR; Fußgänger und Fußballer ansprechbar; Review, iPad-Test offen |
-| LW-7 | Wochenmarkt: Verkäufer mit Aufträgen, Marktbesucher (L-E11, L-E12, L-E14) | **umgesetzt**, Aufträge freigeschaltet (L-F1); Review, iPad-Test offen |
+| LW-5 | Fußballspiel, Trainingsfeld entfernt (L-E11) | **erledigt**, gemergt (#64); abgenommen (L-E13); iPad-Test bestanden (QS-F1); kein Codex-Review (QS-E1) |
+| LW-6 | Alle NPCs ansprechbar (L-E11, L-E13) | **erledigt**, gemergt (#66); Fußgänger und Fußballer ansprechbar; iPad-Test bestanden (QS-F1); kein Codex-Review (QS-E1) |
+| LW-7 | Wochenmarkt: Verkäufer mit Aufträgen, Marktbesucher (L-E11, L-E12, L-E14) | **erledigt**, gemergt (#67); Aufträge freigeschaltet (L-F1); iPad-Test bestanden (QS-F1); kein Codex-Review (QS-E1) |
 
 ## Optik Zahlenheim (16.12.2026, O-1 bis O-5)
 Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
 
 | ID | Aufgabe | Status |
 |---|---|---|
-| O-1 | Laufzeit-Pixel-Art: Boden, Dächer, Wasser, Gebäudeschatten (O-E1) | **umgesetzt**, Draft-PR; Codex-Review, gestalterische Abnahme und iPad-Messung offen |
-| O-2 | Bäume, Sträucher, Hecken, Laternen, Bänke, Blumenkübel, Schilder | **umgesetzt**, Draft-PR (auf O-1); gestalterisch abgenommen (O-F1); Codex-Review offen |
-| O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte | **umgesetzt**, Draft-PR (auf O-2); gestalterisch abgenommen (O-F1); Codex-Review offen |
-| O-4 | HUD und Dialog-UI, Titel „Zahlenheim“ (O-E3) | **umgesetzt**, Draft-PR (auf O-3); gestalterisch abgenommen (O-F1); Codex-Review offen |
-| O-5 | Porträts der sieben übrigen Lehrkräfte | Prompts für sechs Lehrkräfte vorbereitet (Bruchmann: B-02), Draft-PR; O-E2 entschieden; Bilderzeugung durch Stefan offen |
+| O-1 | Laufzeit-Pixel-Art: Boden, Dächer, Wasser, Gebäudeschatten (O-E1) | **erledigt**, gemergt (#58, O-F2); gestalterisch abgenommen (O-F1); iPad-Test bestanden (QS-F1); kein Codex-Review (QS-E1) |
+| O-2 | Bäume, Sträucher, Hecken, Laternen, Bänke, Blumenkübel, Schilder | **erledigt**, gemergt (#59, O-F2); gestalterisch abgenommen (O-F1); kein Codex-Review (QS-E1) |
+| O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte | **erledigt**, gemergt (#60, O-F2); gestalterisch abgenommen (O-F1); kein Codex-Review (QS-E1) |
+| O-4 | HUD und Dialog-UI, Titel „Zahlenheim“ (O-E3) | **erledigt**, gemergt (#61, O-F2); gestalterisch abgenommen (O-F1); kein Codex-Review (QS-E1) |
+| O-5 | Porträts der sieben übrigen Lehrkräfte | **erledigt**: Prompts gemergt (#62), Porträts vom Game Director geliefert, eingebunden und abgenommen (O-F3), gemergt (#63); kein Codex-Review (QS-E1) |
 
 ## Optik glatter und moderner (16.12.2026, OV-1 bis OV-3)
 Auftrag: `DECISIONS.md` OV-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md` Abschnitt 7. Stilrichtung OV-E1 offen (Empfehlung A umgesetzt).
@@ -767,9 +767,8 @@ Auftrag: `DECISIONS.md` G-E0; Spezifikation: `GEBAEUDE_INNENRAEUME.md`. Gesonder
 
 | ID | Aufgabe | Status |
 |---|---|---|
-| GB-0 | Spezifikation, Entscheidungen G-E0 bis G-E4 | **umgesetzt**, Draft-PR |
-| GB-1 | Türen, Betreten/Verlassen, begehbare Innenräume (17 Gebäude) | **umgesetzt**, Draft-PR; Codex-Review, gestalterische Abnahme und iPad-Test offen |
-| GB-2 | Aufgaben-NPCs (Anbieterart `npc`) | **umgesetzt**, Draft-PR; Abnahme der Namen und Begrüßungen offen |
-| GB-3 | Aufträge je NPC aus vorhandenen Familien, ohne Stern | **umgesetzt**, Texte abgenommen (G-F1) |
-| GB-4 | Freischaltung nach Abnahme | **umgesetzt** (G-F1); iPad-Test offen |
-| O-5 | Porträts der sieben übrigen Lehrkräfte | Prompts gemergt (#62); Porträts vom Game Director geliefert und eingebunden (Draft-PR); abgenommen (O-F3) |
+| GB-0 | Spezifikation, Entscheidungen G-E0 bis G-E5 | **erledigt**, gemergt (#65, G-F2) |
+| GB-1 | Türen, Betreten/Verlassen, begehbare Innenräume (17 Gebäude) | **erledigt**, gemergt (#65, G-F2); iPad-Test bestanden (QS-F1); kein Codex-Review (QS-E1) |
+| GB-2 | Aufgaben-NPCs (Anbieterart `npc`) | **erledigt**, gemergt (#65); Namen und Begrüßungen abgenommen (G-F1) |
+| GB-3 | Aufträge je NPC aus vorhandenen Familien, ohne Stern | **erledigt**, gemergt (#65); Texte abgenommen (G-F1, G-F2) |
+| GB-4 | Freischaltung nach Abnahme | **erledigt** (G-F1, G-F2); iPad-Test bestanden (QS-F1) |
