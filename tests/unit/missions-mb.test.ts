@@ -23,6 +23,20 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M05-GRO-04': ['wirkliche-laenge', 'zeichnungslaenge'],
     },
   },
+  'frau-kubik-s1': {
+    provider: 'frau-kubik',
+    variants: {
+      'M05-GEO-01': ['quadrat-umfang', 'rechteck-umfang'],
+      'M05-GEO-02': ['quadrat-flaeche', 'rechteck-flaeche'],
+      'M05-GEO-03': ['einheiten-einfach', 'quadrate-zaehlen'],
+      'M06-GEO-01': ['flaeche-rechtwinklig', 'flaeche-spitzwinklig'],
+      'M06-GEO-02': ['flaeche-a', 'flaeche-b'],
+      'M06-GEO-03': ['flaeche-rechtwinklig', 'flaeche-trapez'],
+      'M06-GEO-04': ['flaeche-drachenviereck', 'flaeche-raute'],
+      'M06-GEO-05': ['rechteck-dreieck', 'rechteck-parallelogramm'],
+      'M06-GEO-06': ['quader-schraegbild', 'wuerfel-schraegbild'],
+    },
+  },
 };
 
 describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
@@ -68,5 +82,8 @@ describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
     expect(html).not.toContain('katex-error');
     expect(html).not.toContain('class="abb-fehler"');
     expect(html).toContain(recipe.description);
+    // Jede Abbildung erscheint in der Prüfvorlage (O14: Sichtprüfung der gerenderten Abbildungen).
+    const mitAbbildung = items.filter((i) => i.task.figure).length;
+    expect((html.match(/<div class="abb">|<table class="abb-tabelle">/g) ?? []).length).toBe(mitAbbildung);
   });
 });

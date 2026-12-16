@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – MB-3 Auftrag Frau Kubik, Stufe 1 (M-E10, 16.12.2026, 0.9.0-prototype unverändert)
+- Neues Rezept `frau-kubik-s1` „Flächen und Körper“ (M05-GEO-01 bis 03, M06-GEO-01 bis 06 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe. Im Pool tritt kein offener Qualitätsbefund auf (Q03 bis Q06 betreffen Niveau 2 und 3). Die Prüfvorlage zeigt alle Abbildungen und dient zugleich der Sichtprüfung nach O14 für diesen Pool.
+- Tests: `tests/unit/missions-mb.test.ts` um das Rezept und die Abbildungsprüfung erweitert.
+
 ## Unveröffentlicht – MB-2 Q15 Literzeichen und Auftrag Frau Maß, Stufe 1 (M-E10, E-03f, 16.12.2026, 0.9.0-prototype unverändert)
 - Q15, Teil Literzeichen: Einheitentabelle mit mℓ, ℓ, hℓ; neue Hilfsfunktion `unitTex` (KaTeX `\ell`, Vorsätze aufrecht); alle Literangaben der Familien M05-GRO-01/02/03/05, M06-ALG-03, M06-PROP-01/02/03 umgestellt. 1007 von 15 000 Vergleichsaufgaben ändern sich, ausschließlich im Literzeichen; deren Fingerprints ändern sich ebenfalls. dℓ, cℓ und Jahr bleiben offen.
 - Neues Rezept `frau-mass-s1` „Größen und Maßstab“ (M05-GRO-01 bis M05-GRO-04 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe.
