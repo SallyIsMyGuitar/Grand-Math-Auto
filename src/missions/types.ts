@@ -24,12 +24,19 @@ export interface RecipeEntry {
   readonly generatorId: GeneratorId;
   /** Technisches Generatorniveau; darf von der Missionsstufe abweichen. */
   readonly generatorLevel: DifficultyLevel;
+  /**
+   * Variantenfilter (E-01a, MS-1): nur Aufgaben dieser Varianten. Parameter bleiben zufällig und seedbasiert; ohne Angabe
+   * bleibt das bisherige Generatorverhalten (alle Varianten).
+   */
+  readonly variants?: readonly string[];
+  /** Alle (gefilterten) Varianten des Eintrags verbinden mehrere Verfahren (E-01b, Stufe 3; Einstufung M-E15). */
+  readonly vernetzend?: true;
 }
 
 /**
  * Rezept einer wiederholbaren Mathematikmission (MISSIONEN_ZAHLENHEIM.md 2.1): Lehrkraft bzw. Anbieter, Stufe und
  * Aufgabenpool. Die Größe ist nicht Teil des Rezepts; sie wird bei der Annahme gewählt (`MissionDefinition`).
- * Der Variantenfilter (E-01a) folgt erst mit einem späteren Paket.
+ * Variantenfilter und Vernetzungskennzeichnung je Pooleintrag (E-01a, E-01b, MS-1).
  */
 export interface MissionRecipe {
   /** Stabile, eindeutige Rezept-ID; zugleich `ActiveMission.missionId`. */

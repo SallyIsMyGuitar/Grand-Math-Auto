@@ -133,7 +133,7 @@ Review: laut 3. unabhängig durch Codex (GPT-6.2 Sol, Mittel bis Hoch). Die Ausn
 - **Freischaltung (M-E12):** Ein Stern auf Stufe n schaltet Stufe n + 1 frei, zunächst nur für die laufende Sitzung. Stufenwahl im Annahmedialog und Freischaltung baut der Thread „Spielsystem“ (Fortschrittsmodell `src/progress/`); dieser Auftrag liefert nur die Rezepte.
 - **Angebot:** Alle neuen Rezepte bleiben `offered: false`, bis der Game Director Prüfvorlage und Dialogtext abgenommen hat (M-E5, M-E7).
 
-### 6.2 Technik (MS-1)
+### 6.2 Technik (MS-1, umgesetzt)
 ```ts
 interface RecipeEntry {
   generatorId: GeneratorId;
