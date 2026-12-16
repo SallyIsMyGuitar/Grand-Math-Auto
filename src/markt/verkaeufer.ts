@@ -1,6 +1,6 @@
 // LW-7: Wochenmarkt auf dem Marktplatz (Auftrag des Game Directors vom 16.12.2026, L-E11/L-E12). Sechs fiktive
 // Verkäuferinnen und Verkäufer stehen vor den vorhandenen Marktständen und sind Auftraggeber (bewusste Abweichung von
-// N20). Ihre Aufträge (`src/missions/marktRecipes.ts`) sind bis zur fachlichen Freigabe abgeschaltet.
+// N20). Ihre Aufträge (`src/missions/marktRecipes.ts`) sind seit L-F1 freigeschaltet.
 
 import type { WorldSpecV2 } from '../world/spec/types';
 import { circleOverlapsAny, type Colliders } from '../world/collision';

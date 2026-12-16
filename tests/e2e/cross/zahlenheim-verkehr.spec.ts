@@ -89,7 +89,7 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('LW-7: sechs Marktverkäufer, ansprechbar, Auftrag bis zur Freigabe abgeschaltet', async ({ page, keys }) => {
+  test('LW-7: sechs Marktverkäufer, ansprechbar, mit Auftrag (L-F1)', async ({ page, keys }) => {
     const errors = await openGame(page, '', null);
     type Markt = { verkaeufer: { id: string; x: number; y: number }[] };
     const markt = (await page.evaluate(() => (window as unknown as { __gma: { markt(): Markt } }).__gma.markt())).verkaeufer;
@@ -101,7 +101,8 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     await expect(page.getByTestId('dialog')).toBeVisible();
     expect((await snap(page)).dialogProviderId).toBe('markt-honig');
     await expect(page.getByTestId('dialog-title')).toHaveText('Imker Herr Wabe');
-    await expect(page.getByTestId('dialog-accept')).toBeHidden();
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Gläser, Gramm und Liter – Stufe 1');
+    await expect(page.getByTestId('dialog-accept')).toBeVisible();
     expect(errors).toEqual([]);
   });
 

@@ -37,7 +37,7 @@ describe('LW-7 Marktverkäufer', () => {
     for (const { provider: p } of vendors) expect(Math.hypot(p.x - map.data.spawn.x, p.y - map.data.spawn.y)).toBeGreaterThan(VERKAEUFER_RADIUS + PLAYER.radius + 20);
   });
 
-  it('nicht in den Kartenanbietern (Minimap), aber ansprechbar: Dialog mit Begrüßung, Auftrag bis zur Freigabe abgeschaltet', () => {
+  it('nicht in den Kartenanbietern (Minimap), aber ansprechbar: Dialog mit Begrüßung und Auftrag (L-F1)', () => {
     const core = new GameCore(zahlenheim());
     expect(core.providers.some((p) => p.id.startsWith('markt-'))).toBe(false);
     const missions = new MissionController();
@@ -56,7 +56,8 @@ describe('LW-7 Marktverkäufer', () => {
       core.step(DT, frame({ action1Pressed: true }));
       const req = core.takeInteraction()!;
       expect(req.provider.greeting).toBe(MARKT_VERKAEUFER.find((m) => m.id === v.id)!.greeting);
-      expect(missions.getOffer(v.id)).toBeNull();
+      const rezept = marktMissionRecipes.find((r) => r.providerId === v.id)!;
+      expect(missions.getOffer(v.id)?.title).toBe(rezept.title);
     }
   });
 
@@ -69,10 +70,10 @@ describe('LW-7 Marktverkäufer', () => {
     expect(Math.hypot(core.player.x - v.x, core.player.y - v.y)).toBeGreaterThanOrEqual(VERKAEUFER_RADIUS + PLAYER.radius - 0.5);
   });
 
-  it('Rezepte: je Verkäufer eines, Stufe 1, Generatorniveau 1, vorhandene Generatoren, ohne Stern, abgeschaltet', () => {
+  it('Rezepte: je Verkäufer eines, Stufe 1, Generatorniveau 1, vorhandene Generatoren, ohne Stern, angeboten', () => {
     expect(marktMissionRecipes.map((r) => r.providerId)).toEqual(MARKT_VERKAEUFER.map((v) => v.id));
     for (const r of marktMissionRecipes) {
-      expect(r.offered).toBe(false);
+      expect(r.offered).toBe(true);
       expect(r.awardsStar).toBe(false);
       expect(r.stage).toBe(1);
       for (const e of r.pool) {

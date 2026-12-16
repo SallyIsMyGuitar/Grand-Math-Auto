@@ -66,9 +66,9 @@ describe('Missionsdefinitionen', () => {
     expect(missionRecipes[0]?.id).toBe('frau-bruchmann-s1');
     expect(new Set(missionRecipes.map((m) => m.id)).size).toBe(missionRecipes.length);
     // G-F1: auch die Aufträge der Aufgaben-NPCs sind freigeschaltet; sie vergeben keinen Stern (G-E4).
-    // LW-7: die Marktaufträge sind bis zur fachlichen Freigabe abgeschaltet (L-E12), alle übrigen angeboten.
-    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.filter((m) => !m.providerId.startsWith('markt-')).map((m) => m.id));
-    expect(missionRecipes.filter((m) => m.providerId.startsWith('markt-')).map((m) => m.offered)).toEqual([false, false, false, false, false, false]);
+    // LW-7: auch die Marktaufträge sind freigeschaltet (L-F1).
+    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.map((m) => m.id));
+    expect(missionRecipes.filter((m) => m.providerId.startsWith('markt-'))).toHaveLength(6);
     expect(missionRecipes.filter((m) => m.providerId.startsWith('npc-')).every((m) => m.awardsStar === false)).toBe(true);
     expect(fixtureMissionRecipes.map((m) => m.id)).toEqual(['mission-lehrkraft-01-brueche', 'mission-terminal-01-gemischt']);
     expect(() => getMissionDefinition('gibt-es-nicht')).toThrow(/Unbekannte Mission/);

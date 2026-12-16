@@ -112,7 +112,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
-  // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): abgeschaltet bis zur fachlichen Freigabe.
+  // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): freigeschaltet durch den Game Director (L-F1).
   ...marktMissionRecipes,
 ];
 

@@ -1,6 +1,7 @@
 // LW-7: Aufträge der Marktverkäuferinnen und -verkäufer (L-E11, L-E12). Vorhandene Generatorfamilien auf
 // Generatorniveau 1, passend zum Stand ausgewählt; nur Titel und Beschreibung beziehen sich auf den Markt. Kein Stern.
-// Bis zur fachlichen Freigabe durch den Game Director (Prüfvorlage) abgeschaltet: `offered: false`.
+// Namen, Begrüßungen, Auftragstexte und Prüfvorlage vom Game Director abgenommen und freigeschaltet
+// („Markt freischalten“, 16.12.2026, DECISIONS L-F1).
 
 import type { GeneratorId } from '../math/types';
 import type { MissionRecipe } from './types';
@@ -61,7 +62,7 @@ const AUFTRAEGE: readonly MarktAuftrag[] = [
 /** Rezept-ID eines Marktauftrags: `<npc-id>-s1`. */
 export const marktRecipeId = (npcId: string): string => `${npcId}-s1`;
 
-/** Marktaufträge der Stufe 1 (abgeschaltet bis zur Freigabe, ohne Stern). */
+/** Marktaufträge der Stufe 1 (angeboten seit L-F1, ohne Stern). */
 export const marktMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) => ({
   id: marktRecipeId(a.npc),
   type: 'math_challenge',
@@ -72,6 +73,6 @@ export const marktMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) =
   stage: 1,
   pool: a.generators.map((generatorId) => ({ generatorId, generatorLevel: 1 })),
   distinctGenerators: false,
-  offered: false,
+  offered: true,
   awardsStar: false,
 }));
