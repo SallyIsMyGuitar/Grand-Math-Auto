@@ -30,7 +30,7 @@ Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Di
 
 **Dimension 3 – Tatsächliche technische Abdeckung** durch die vorhandenen 25 Generatorfamilien, gemessen an der amtlichen Kompetenz: *VOLL* · *TEILWEISE* · *FEHLT* · *PRÜFUNG OFFEN*. Die Werte stammen aus dem Analysebericht; nach dem unabhängigen Review (Befund A01) und dem unabhängigen Nachreview (N01, N04–N06, N10) wurden einzelne Einstufungen am Code und an den amtlichen Quellen nachgeprüft und korrigiert (Abschnitte 3a und 3b). Für eine Kompetenz mit eingeschränktem Prüfumfang darf künftig höchstens „VOLL (eingeschränkter Zielumfang)“ angegeben werden; eine vollständige Abdeckung der ursprünglichen amtlichen Kompetenz wird dadurch nicht behauptet.
 
-**Dimension 4 – Fachliche Freigabe:** *Offen* · *Korrekturbedarf* (mindestens ein Qualitätsbefund aus `REQUIREMENTS.md` betrifft die abdeckende Familie; die Regel gilt gleichermaßen für die Ergänzungen in Abschnitt 8) · *Fachlich freigegeben* (nur bei ausdrücklicher Freigabe des Game Directors; derzeit **kein** Eintrag).
+**Dimension 4 – Fachliche Freigabe:** *Offen* · *Korrekturbedarf* (mindestens ein Qualitätsbefund aus `REQUIREMENTS.md` betrifft die abdeckende Familie; die Regel gilt gleichermaßen für die Ergänzungen in Abschnitt 8) · *Fachlich freigegeben* (nur bei ausdrücklicher Freigabe des Game Directors; derzeit GW6-04 und GW6-05, M-F4).
 
 **Dimension 5 – Fachliche Zuständigkeit:** genau eine Hauptlehrkraft je aufgenommener Kompetenz nach den Spezialgebieten aus E-08; ausgeschlossene Kompetenzen haben keine Hauptlehrkraft. Vernetzungen stehen in Abschnitt 7.
 
@@ -100,14 +100,16 @@ Ohne Ergänzungen (nur amtlicher Zielumfang) gelten die Abdeckungswerte VOLL 23,
 | 6 | LB 5 – Terme und Gleichungen | 9 | 0 | 0 | 8 | 1 | 0 |
 | 6 | LB 6 – Direkte Proportionalität | 11 | 0 | 6 | 5 | 0 | 0 |
 
-Fachliche Freigabe (kein Eintrag freigegeben):
+Fachliche Freigabe (Stand 16.12.2026: GW6-04 und GW6-05 freigegeben, M-F4):
 
 | Umfang | Einträge | fachlich freigegeben | Korrekturbedarf | Offen |
 |---|---:|---:|---:|---:|
-| Amtlicher Quellenkatalog | 105 | 0 | 25 | 80 (davon die drei ausgeschlossenen Kompetenzen) |
-| Amtlicher GMA-Zielumfang | 102 | 0 | 25 | 77 |
+| Amtlicher Quellenkatalog | 105 | 2 | 23 | 80 (davon die drei ausgeschlossenen Kompetenzen) |
+| Amtlicher GMA-Zielumfang | 102 | 2 | 23 | 77 |
 | Zugelassene Ergänzungen | 6 | 0 | 5 | 1 |
-| Gesamter GMA-Zielumfang | 108 | 0 | 30 | 78 |
+| Gesamter GMA-Zielumfang | 108 | 2 | 28 | 78 |
+
+*Änderung nach der fachlichen Abnahme (M-F4, 16.12.2026):* GW6-04 und GW6-05 wechseln von „Korrekturbedarf“ zu „Fachlich freigegeben“. Q16 ist behoben (MA-1), der Game Director hat die Prüfvorlage des Rezepts `frau-bruchmann-s1` abgenommen (M-F1) und die beiden Kompetenzen ausdrücklich fachlich freigegeben. Technische Abdeckung (Dimension 3) und offene Anforderungen bleiben unverändert, insbesondere die Eingabe gemischter Zahlen für GW6-05 (AF18).
 
 *Änderung gegenüber dem ersten Stand von D27 (22 Korrekturbedarf):* GW6-04 und GW6-05 wechseln von „Offen“ zu „Korrekturbedarf“, weil der neue Qualitätsbefund Q16 (sichtbarer Begriff „ggT“, Entscheidung K-O) ihre abdeckenden Familien M06-FRAC-01 und M06-FRAC-02 betrifft (Regel in Dimension 4). Alle übrigen Freigabestatus sind unverändert.
 
@@ -253,8 +255,8 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 | GW6-01 | 6 | LB 1 | Zähler, Nenner; echte und unechte Brüche, gemischte Zahlen umwandeln | GI 6 S. 2 (Anwendung S. 3–4) | verpflichtend | Frau Bruchmann | B, M, A | – | FEHLT | echt/unecht, Umwandeln in gemischte Zahl | Eingabe gemischter Zahlen in drei Feldern entschieden (K-N), nicht implementiert (AF18) | – | Offen |
 | GW6-02 | 6 | LB 1 | Bruch als Teil eines Ganzen, Anteil mehrerer Ganzer, Quotient, relative Häufigkeit und Operator | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | M06-FRAC-01 (Niveau 2, Raster), M05-GRO-02 (Alltagsbruch) | TEILWEISE | Quotient, relativer Anteil, Operator | – | – | Offen |
 | GW6-03 | 6 | LB 1 | Bruchzahlen (auch negative) an der Zahlengeraden darstellen und vergleichen | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | – | FEHLT | Ablesen, Vergleichen | – | – | Offen |
-| GW6-04 | 6 | LB 1 | Brüche erweitern und kürzen | GI 6 S. 3 | verpflichtend | Frau Bruchmann | B | M06-FRAC-01 | VOLL | – | sichtbarer Begriff „ggT“ in Hinweisen und Musterlösungen zu ersetzen (K-O) | Q16 | Korrekturbedarf |
-| GW6-05 | 6 | LB 1 | Gleich- und ungleichnamige Brüche sowie gemischte Zahlen addieren und subtrahieren | GI 6 S. 3 (gemischte Zahl als Ergebnis) | verpflichtend | Frau Bruchmann | B, M | M06-FRAC-02 | TEILWEISE | gemischte Zahlen | Gemischte Zahlen als Operanden sind eine projektinterne Erweiterung der Zielhandlung (amtlich nur als Ergebnis belegt); Eingabe gemischter Zahlen entschieden (K-N), nicht implementiert (AF18); sichtbarer Begriff „ggT“ in Musterlösungen zu ersetzen (K-O) | Q16 | Korrekturbedarf |
+| GW6-04 | 6 | LB 1 | Brüche erweitern und kürzen | GI 6 S. 3 | verpflichtend | Frau Bruchmann | B | M06-FRAC-01 | VOLL | – | sichtbarer Begriff „ggT“ in Hinweisen und Musterlösungen zu ersetzen (K-O) | Q16 (behoben, abgenommen M-F1) | Fachlich freigegeben |
+| GW6-05 | 6 | LB 1 | Gleich- und ungleichnamige Brüche sowie gemischte Zahlen addieren und subtrahieren | GI 6 S. 3 (gemischte Zahl als Ergebnis) | verpflichtend | Frau Bruchmann | B, M | M06-FRAC-02 | TEILWEISE | gemischte Zahlen | Gemischte Zahlen als Operanden sind eine projektinterne Erweiterung der Zielhandlung (amtlich nur als Ergebnis belegt); Eingabe gemischter Zahlen entschieden (K-N), nicht implementiert (AF18); sichtbarer Begriff „ggT“ in Musterlösungen zu ersetzen (K-O) | Q16 (behoben, abgenommen M-F1) | Fachlich freigegeben |
 | GW6-06 | 6 | LB 1 | Brüche multiplizieren (auch mit ganzen Zahlen, gemischten Zahlen, negativen Brüchen) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | – | FEHLT | vollständig | – | – | Offen |
 | GW6-07 | 6 | LB 1 | Brüche dividieren mit dem Kehrwert (auch gemischte Zahlen, negative Brüche) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | – | FEHLT | vollständig | – | – | Offen |
 | GW6-08 | 6 | LB 1 | Stellenwerte z, h, t, zt von Dezimalzahlen | GI 6 S. 5 | verpflichtend | Herr Komma | Z, A | – | FEHLT | Ziffer an einer Stelle | – | – | Offen |
