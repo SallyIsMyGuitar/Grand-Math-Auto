@@ -1500,6 +1500,7 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | O-E1 | Rollout der Pixel-Art auf die ganze Karte gestaffelt: zuerst Laufzeit-Muster in den bestehenden Chunk-Texturen (AP-E05), danach einzelne Wahrzeichen über die Asset-Pipeline. Auf der Entscheidungskarte vorgeschlagen und empfohlen; der Game Director hat die Skizze mit „Go“ freigegeben (16.12.2026), die Karte wurde danach mit der Empfehlung geschlossen. | O-1, O-2; Wahrzeichen später |
 | O-E3 | HUD-Titel nur „Zahlenheim“ ohne Prototyp-Hinweis; der Entwicklungsstand bleibt im Menü (16.12.2026). | O-4 |
 | O-F1 | Gestalterische Abnahme O-1 bis O-4 durch den Game Director („passt alles“, 16.12.2026) nach Vorlage der Bilder (Boden/Dächer, Ausstattung, Lehrkraftfiguren, HUD und Dialog) und der O-5-Prompts. Nicht enthalten: Merge-Freigabe, Codex-Review, Messung auf dem iPad, O-E2 und die noch nicht erzeugten Porträts. | #58–#62 |
+| O-F2 | Merge-Freigabe des Game Directors für #58 bis #62 in Reihenfolge (16.12.2026, Entscheidungskarte „Jetzt mergen“); der Codex-Review entfällt für diese Pakete wie bei L-E10. | Merge #58–#62 |
 
 **Offen (nicht entschieden):** O-E2 Herkunft der sieben fehlenden Porträts (Empfehlung: Prompts im Stil von R-08, Bilderzeugung durch den Game Director in ChatGPT nach AP-E01, pixelgenaue Nachbearbeitung).
 
