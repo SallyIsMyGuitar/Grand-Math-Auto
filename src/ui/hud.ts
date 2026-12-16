@@ -4,7 +4,8 @@ import type { ActionId, InputState } from '../input/InputState';
 import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type MissionController } from '../missions/controller';
 import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
 import { abandonMission } from '../missions/state';
-import type { MissionSize } from '../missions/types';
+import type { MissionRecipe, MissionSize, MissionStage } from '../missions/types';
+import { isTeacherId, stageUnlocked, type ProgressStore } from '../progress';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
@@ -36,6 +37,9 @@ export class Hud {
   private dialogProviderId: string | null = null;
   /** Im Dialog gewählte Auftragsgröße (MA-4). */
   private selectedSize: MissionSize = DEFAULT_MISSION_SIZE;
+  /** SP-1: angebotene Rezepte je Stufe des offenen Dialogs und gewählte Stufe. */
+  private stageOffers = new Map<MissionStage, MissionRecipe>();
+  private selectedStage: MissionStage = 1;
   private previousFocus: HTMLElement | null = null;
   private destroyed = false;
   private readonly cleanups: (() => void)[] = [];
@@ -48,6 +52,8 @@ export class Hud {
     private readonly input: InputState,
     private readonly missions: MissionController,
     private readonly onPauseChange: (paused: boolean) => void,
+    /** SP-1: Fortschritt (Freischaltung der Stufen, Sterne im Dialog). Ohne Angabe: nur Stufe 1 wählbar. */
+    private readonly progress: ProgressStore | null = null,
   ) {
     const touch = detectTouchDevice();
     root.classList.toggle('touch-mode', touch);
@@ -81,6 +87,8 @@ export class Hud {
             <h3 data-testid="dialog-offer-title"></h3>
             <p data-testid="dialog-offer-text"></p>
             <p data-testid="dialog-offer-count"></p>
+            <div class="dialog-stages" role="radiogroup" aria-label="Stufe des Auftrags" data-testid="dialog-stages" hidden></div>
+            <p class="dialog-stage-hint" data-testid="dialog-stage-hint" hidden></p>
             <div class="dialog-sizes" role="radiogroup" aria-label="Größe des Auftrags" data-testid="dialog-sizes"></div>
           </div>
           <p class="dialog-status" data-testid="dialog-status" role="status"></p>
@@ -254,17 +262,22 @@ export class Hud {
     set('dialog-greeting', provider.greeting);
     // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall. Ohne beides
     // (reiner Charakter-Anbieter, G9) entfällt der Angebotsblock vollständig: keine provisorische Mission sichtbar.
-    const definition = this.missions.getOffer(provider.id);
-    const offerText = definition ?? provider.offer ?? null;
-    this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = offerText === null;
-    set('dialog-offer-title', definition ? `${definition.title} – Stufe ${definition.stage}` : (offerText?.title ?? ''));
-    set('dialog-offer-text', offerText?.description ?? '');
-    // MA-4: Größenwahl statt fester Anzahl (M-E2); Vorauswahl Standardauftrag.
-    set('dialog-offer-count', '');
-    this.renderSizeChoice(definition !== null);
-    const busy = definition !== null && this.missions.state.status !== 'idle';
+    // SP-1: je Stufe das erste angebotene Rezept; Stufenwahl nur, wenn es mehr als eine Stufe gibt.
+    this.stageOffers = new Map();
+    for (const r of this.missions.getOffers(provider.id)) if (!this.stageOffers.has(r.stage)) this.stageOffers.set(r.stage, r);
+    const hasOffer = this.stageOffers.size > 0;
+    const offerText = hasOffer ? null : (provider.offer ?? null);
+    this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = !hasOffer && offerText === null;
+    set('dialog-offer-count', this.starLine(provider.id));
+    this.renderSizeChoice(hasOffer);
+    this.renderStageChoice(provider.id);
+    if (!hasOffer) {
+      set('dialog-offer-title', offerText?.title ?? '');
+      set('dialog-offer-text', offerText?.description ?? '');
+    }
+    const busy = hasOffer && this.missions.state.status !== 'idle';
     set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');
-    this.dialogAccept.hidden = definition === null || busy;
+    this.dialogAccept.hidden = !hasOffer || busy;
     this.dialog.querySelector<HTMLElement>('[data-testid="dialog-discovery"]')!.hidden = !firstDiscovery;
     this.dialogProviderId = provider.id;
     this.openOverlay(this.dialog, this.dialogClose);
@@ -275,7 +288,8 @@ export class Hud {
     const id = this.dialogProviderId;
     // Nach der ersten Betätigung ist die Schaltfläche ausgeblendet: weitere Klicks desselben Moments sind wirkungslos.
     if (id === null || this.dialogAccept.hidden) return;
-    const result = this.missions.accept(id, { size: this.selectedSize });
+    const recipe = this.stageOffers.get(this.selectedStage);
+    const result = this.missions.accept(id, recipe ? { recipeId: recipe.id, size: this.selectedSize } : { size: this.selectedSize });
     if (result.ok) {
       this.openMissionOverlay(id, result.event);
       return;
@@ -287,6 +301,90 @@ export class Hud {
       this.dialogAccept.hidden = true;
       this.dialogClose.focus({ preventScroll: true });
     }
+  }
+
+  /** Sterne der Lehrkraft (SP-1) als Zeile im Dialog; leer bei anderen Anbietern oder ohne Fortschritt. */
+  private starLine(providerId: string): string {
+    if (!this.progress || !isTeacherId(providerId) || this.stageOffers.size === 0) return '';
+    const stars = this.progress.state.teachers[providerId].stars;
+    const n = stars.filter(Boolean).length;
+    return `Deine Sterne: ${stars.map((s) => (s ? '★' : '☆')).join(' ')} (${n} von 3)`;
+  }
+
+  private stageIsUnlocked(providerId: string, stage: MissionStage): boolean {
+    return this.progress ? stageUnlocked(this.progress.state, providerId, stage) : stage === 1;
+  }
+
+  /**
+   * Stufenwahl (SP-1, SPIELSYSTEM.md 3.3) als Radiogruppe über der Größenwahl, nur bei mehr als einer angebotenen Stufe.
+   * Gesperrte Stufen bleiben sichtbar, sind aber nicht wählbar; Vorauswahl ist die höchste freigeschaltete Stufe.
+   */
+  private renderStageChoice(providerId: string): void {
+    const group = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-stages"]')!;
+    const hint = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-stage-hint"]')!;
+    const stages = [...this.stageOffers.keys()].sort();
+    const unlocked = stages.filter((st) => this.stageIsUnlocked(providerId, st));
+    this.selectedStage = unlocked[unlocked.length - 1] ?? stages[0] ?? 1;
+    const apply = (): void => {
+      const recipe = this.stageOffers.get(this.selectedStage);
+      if (!recipe) return;
+      this.dialog.querySelector('[data-testid="dialog-offer-title"]')!.textContent = `${recipe.title} – Stufe ${recipe.stage}`;
+      this.dialog.querySelector('[data-testid="dialog-offer-text"]')!.textContent = recipe.description;
+    };
+    if (stages.length < 2) {
+      group.hidden = true;
+      hint.hidden = true;
+      group.replaceChildren();
+      apply();
+      return;
+    }
+    group.hidden = false;
+    const locked = stages.filter((st) => !unlocked.includes(st));
+    hint.hidden = locked.length === 0;
+    hint.textContent = locked.length ? `Stufe ${locked[0]} schaltest du mit einem Stern auf Stufe ${locked[0]! - 1} frei.` : '';
+    const buttons = stages.map((stage) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dialog-size dialog-stage';
+      b.setAttribute('role', 'radio');
+      b.dataset['stage'] = String(stage);
+      b.dataset['testid'] = `dialog-stage-${stage}`;
+      const open = unlocked.includes(stage);
+      if (!open) {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+      }
+      const mark = document.createElement('span');
+      mark.className = 'dialog-size-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.textContent = open ? `Stufe ${stage}` : `Stufe ${stage} · gesperrt`;
+      b.append(mark, label);
+      b.addEventListener('click', () => select(stage, false));
+      return b;
+    });
+    const select = (stage: MissionStage, focus: boolean): void => {
+      if (!unlocked.includes(stage)) return;
+      this.selectedStage = stage;
+      for (const b of buttons) {
+        const on = b.dataset['stage'] === String(stage);
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        b.querySelector('.dialog-size-mark')!.textContent = on ? '●' : b.disabled ? '–' : '○';
+        if (on && focus) b.focus({ preventScroll: true });
+      }
+      apply();
+    };
+    group.replaceChildren(...buttons);
+    group.onkeydown = (e: KeyboardEvent) => {
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (step === 0 || unlocked.length === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const i = unlocked.indexOf(this.selectedStage);
+      select(unlocked[(i + step + unlocked.length) % unlocked.length]!, true);
+    };
+    select(this.selectedStage, false);
   }
 
   /** Größenwahl als Radiogruppe (Tab erreicht die gewählte Größe, Pfeiltasten wechseln; Auswahl auch ohne Farbe erkennbar). */

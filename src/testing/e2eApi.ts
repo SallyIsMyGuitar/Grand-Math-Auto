@@ -193,6 +193,9 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     ampeln: (): { lane: number; x: number; y: number; color: string }[] | null =>
       cur().core.traffic?.signalHeads().map((h) => ({ lane: h.lane, x: h.x, y: h.y, color: h.color })) ?? null,
     /** LW-5: Fußballspiel (null ohne Verkehr). */
+    /** SP-1: Fortschritt der Sitzung (nur lesend) bzw. Ersetzen für Testvorbedingungen (z. B. Stern auf Stufe 1). */
+    fortschritt: (): import('../progress').ProgressState => cur().progress.state,
+    setzeFortschritt: (state: import('../progress').ProgressState): void => cur().progress.replace(state),
     markt: (): { verkaeufer: { id: string; x: number; y: number }[] } => ({
       verkaeufer: cur().core.marketVendors.map(({ provider: p }) => ({ id: p.id, x: p.x, y: p.y })),
     }),

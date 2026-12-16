@@ -34,7 +34,7 @@ const XP_BY_RATING: Record<TaskRating, number> = {
   none: 0,
 };
 
-/** XP und Stern einer Mission. Grundlage für die Ergebnisübersicht; die Werte sind vorläufig (balancing.ts). */
+/** XP und Stern einer Mission. Grundlage für die Ergebnisübersicht; Werte nach S-E1 (balancing.ts). */
 export function evaluateMission(mission: ActiveMission): MissionEvaluation {
   const ratings = mission.tasks.map((t) => rateTask(t.progress));
   const firstAttemptCorrect = ratings.filter((r) => r === 'first_attempt').length;

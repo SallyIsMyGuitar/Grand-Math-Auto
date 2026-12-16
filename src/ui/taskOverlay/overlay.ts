@@ -645,7 +645,7 @@ export class TaskOverlay {
     done.focus({ preventScroll: true });
   }
 
-  /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern. Werte vorläufig, nichts wird gespeichert. */
+  /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern (Werte S-E1). Gebucht wird über den MissionController (SP-1). */
   private renderEvaluation(mission: ActiveMission): HTMLElement {
     const ev = evaluateMission(mission);
     const starText = !ev.starAvailable

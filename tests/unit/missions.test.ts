@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { fixtureMissionRecipes, testMissionCatalog, testMissionDefinition } from '../../src/testing/fixtureMissions';
+import { fixtureMissionRecipes, STAGE_FIXTURE_RECIPE, testMissionCatalog, testMissionDefinition } from '../../src/testing/fixtureMissions';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators, getGenerator } from '../../src/math/registry';
@@ -91,7 +91,8 @@ describe('Missionsdefinitionen', () => {
   });
 
   it('sind Mathematik-Challenges der Stufe 1 mit Generatorniveau 1 (Standardgröße fünf)', () => {
-    for (const r of testMissionCatalog) {
+    // SP-1: das Stufe-2-Testrezept (nur E2E-Build) ist ausdrücklich ausgenommen.
+    for (const r of testMissionCatalog.filter((x) => x.id !== STAGE_FIXTURE_RECIPE.id)) {
       const m = testMissionDefinition(r.id);
       expect(m.type).toBe('math_challenge');
       expect(m.taskCount).toBe(5);

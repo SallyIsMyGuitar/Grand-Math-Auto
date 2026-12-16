@@ -4,6 +4,7 @@ import { InputState } from './input/InputState';
 import { KeyboardSource } from './input/keyboard';
 import { MissionController } from './missions/controller';
 import type { MissionRecipe } from './missions/types';
+import { ProgressStore, ZAHLENHEIM_TEACHERS } from './progress';
 import { GameScene } from './scenes/GameScene';
 import { resolveMapSelection, type MapSelection } from './world/maps';
 
@@ -13,6 +14,8 @@ export interface AppInstance {
   readonly input: InputState;
   /** Maßgeblicher Missionszustand (Besitzer: MissionController). */
   readonly missions: MissionController;
+  /** SP-1: Fortschritt der Sitzung (überlebt einen Neustart der Instanz, wenn er von außen übergeben wird). */
+  readonly progress: ProgressStore;
   readonly game: Phaser.Game;
   readonly scene: GameScene;
   /** GRAFIK-06: Welt pausiert hinter der Weltenauswahl (keine Simulation, Bildschleife schläft). */
@@ -35,13 +38,23 @@ export function createApp(
   selection: MapSelection = resolveMapSelection(''),
   recipes?: readonly MissionRecipe[],
   traffic = true,
+  progress: ProgressStore = new ProgressStore(),
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic });
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
   const missions = new MissionController(recipes ? { recipes } : {});
-  const scene = new GameScene(core, input, hudRoot, missions, selection.notice);
+  // SP-1: Abschluss bucht XP und Stern; entdeckte Lehrkräfte aus dem Fortschritt gelten in der Welt als aufgedeckt.
+  const offCompleted = missions.onCompleted((e) => {
+    progress.recordMission({ providerId: e.providerId, stage: e.mission.stage, xp: e.evaluation.xp, star: e.evaluation.star });
+  });
+  const syncTeachers = (): void => {
+    for (const id of ZAHLENHEIM_TEACHERS) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
+  };
+  syncTeachers();
+  const offProgress = progress.onChange(syncTeachers);
+  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,
@@ -62,6 +75,7 @@ export function createApp(
     core,
     input,
     missions,
+    progress,
     game,
     scene,
     zurWeltenauswahl: () => {
@@ -77,6 +91,8 @@ export function createApp(
       if (destroyed) return;
       destroyed = true;
       detachKeyboard();
+      offCompleted();
+      offProgress();
       scene.beenden(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame); kein nachgeholtes create
       game.destroy(true);
       // GRAFIK-06.1: Phaser führt die angeforderte Zerstörung erst im nächsten Bild aus (Game.step → runDestroy). Schläft die

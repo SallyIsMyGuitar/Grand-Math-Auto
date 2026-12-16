@@ -4,6 +4,7 @@ import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
+import type { ProgressStore } from '../progress';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
@@ -69,6 +70,8 @@ export class GameScene extends Phaser.Scene {
     private readonly hudRoot: HTMLElement,
     private readonly missions: MissionController,
     private readonly mapNotice: string | null = null,
+    /** SP-1: Fortschritt der Sitzung (Stufenfreischaltung, Entdeckungen). */
+    private readonly progress: ProgressStore | null = null,
   ) {
     super('GameScene');
   }
@@ -211,7 +214,7 @@ export class GameScene extends Phaser.Scene {
         this.cameraTarget.setPosition(t.x, t.y);
         cam.centerOn(t.x, t.y);
       }
-    });
+    }, this.progress);
     this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
 
@@ -341,7 +344,11 @@ export class GameScene extends Phaser.Scene {
     const interaction = this.core.takeInteraction();
     // Der Interaktionsschritt endet vor der Bewegung (letzter Schritt des Bilds): kein Laufen.
     this.schrittAchse = interaction ? { x: 0, y: 0 } : achse;
-    if (interaction) this.hud.openDialog(interaction);
+    if (interaction) {
+      // SP-1: Lehrkraft beim ersten Gespräch dauerhaft (im Fortschritt) entdeckt.
+      if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
+      this.hud.openDialog(interaction);
+    }
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     this.interiorView?.update(this.simSteps);

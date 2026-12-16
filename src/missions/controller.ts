@@ -5,6 +5,7 @@
 import type { MathTask } from '../math/types';
 import { DEFAULT_MISSION_SIZE, isMissionSize, missionDefinition, missionRecipes } from './definitions';
 import { generateMissionTasks, MissionGenerationError } from './generation';
+import { evaluateMission, type MissionEvaluation } from './evaluation';
 import { acceptMission, IDLE } from './state';
 import type { ActiveMission, MissionDefinition, MissionId, MissionRecipe, MissionSize, MissionState } from './types';
 
@@ -42,6 +43,13 @@ export interface MissionAcceptedEvent {
   readonly mission: ActiveMission;
 }
 
+/** Ereignis eines vollständigen Abschlusses (Zustand `completed`), genau einmal je Mission (SP-1). Abbrüche melden nichts. */
+export interface MissionCompletedEvent {
+  readonly providerId: string;
+  readonly mission: ActiveMission;
+  readonly evaluation: MissionEvaluation;
+}
+
 export type AcceptResult =
   | { readonly ok: true; readonly event: MissionAcceptedEvent }
   | {
@@ -64,6 +72,9 @@ export interface MissionControllerDeps {
 export class MissionController {
   private current: MissionState = IDLE;
   private readonly listeners = new Set<(event: MissionAcceptedEvent) => void>();
+  private readonly completedListeners = new Set<(event: MissionCompletedEvent) => void>();
+  /** Anbieter der laufenden Mission (für das Abschlussereignis). */
+  private activeProviderId: string | null = null;
   private readonly createSeed: () => string;
   private readonly generate: (definition: MissionDefinition, seed: string) => MathTask[];
   private readonly recipes: readonly MissionRecipe[];
@@ -94,6 +105,12 @@ export class MissionController {
   onAccepted(listener: (event: MissionAcceptedEvent) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** SP-1: wird beim Übergang `active` → `completed` genau einmal aufgerufen. Liefert die Abmeldefunktion. */
+  onCompleted(listener: (event: MissionCompletedEvent) => void): () => void {
+    this.completedListeners.add(listener);
+    return () => this.completedListeners.delete(listener);
   }
 
   /**
@@ -139,6 +156,7 @@ export class MissionController {
       return { ok: false, reason: 'generation_failed', message: MISSION_START_FAILED_MESSAGE, detail: 'acceptMission lieferte keinen aktiven Zustand' };
     }
     this.current = next;
+    this.activeProviderId = providerId;
     const event: MissionAcceptedEvent = { providerId, definition, seed, mission: next.mission };
     for (const listener of [...this.listeners]) listener(event);
     return { ok: true, event };
@@ -152,6 +170,12 @@ export class MissionController {
     if (this.current.status === 'idle') {
       throw new Error('Missionszustand kann im Zustand „idle“ nur über accept() geändert werden');
     }
+    const completedNow = this.current.status === 'active' && next.status === 'completed';
     this.current = next;
+    if (completedNow && next.status === 'completed') {
+      const event: MissionCompletedEvent = { providerId: this.activeProviderId ?? '', mission: next.mission, evaluation: evaluateMission(next.mission) };
+      for (const listener of [...this.completedListeners]) listener(event);
+    }
+    if (next.status === 'idle') this.activeProviderId = null;
   }
 }
