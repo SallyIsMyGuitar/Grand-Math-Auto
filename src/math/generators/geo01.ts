@@ -270,8 +270,8 @@ function lForm(rand: RandomSource, mitHilfslinie: boolean): GeoDraft {
       formula: null,
     },
     solution: [
-      { text: 'Fehlende Randstrecke BC: Sie ist so lang wie die Seite AF ohne die Strecke DE.', formula: `\\overline{BC} = ${kurz(H)} - ${kurz(h)} = ${kurz(bc)}` },
-      { text: 'Fehlende Randstrecke EF: Sie ist so lang wie die Seite AB ohne die Strecke CD.', formula: `\\overline{EF} = ${kurz(W)} - ${kurz(w)} = ${kurz(ef)}` },
+      { text: 'Fehlende Randstrecke BC: Sie ist so lang wie die Seite AF ohne die Strecke DE.', formula: `|\\overline{BC}| = ${kurz(H)} - ${kurz(h)} = ${kurz(bc)}` },
+      { text: 'Fehlende Randstrecke EF: Sie ist so lang wie die Seite AB ohne die Strecke CD.', formula: `|\\overline{EF}| = ${kurz(W)} - ${kurz(w)} = ${kurz(ef)}` },
       {
         text: 'Alle sechs Randstrecken der Reihe nach addieren:',
         formula: `u = ${kurz(W)} + ${kurz(bc)} + ${kurz(w)} + ${kurz(h)} + ${kurz(ef)} + ${kurz(H)} = ${kurz(summe)}`,

@@ -35,7 +35,7 @@ const ERWARTETE_VARIANTEN: Record<number, string[]> = {
 const FINGERPRINT_BASIS_B: readonly (readonly [string, 1 | 2 | 3, string, string])[] = [
   ['M06-ALG-01', 1, 'a', 'AE6A33C9F97753E5'], // MB-5 (Q07): Grundmenge im Aufgabentext; vorher 18638A4138E1BD84
   ['M06-ALG-01', 2, 'b', '811D9D42F0A75192'],
-  ['M06-ALG-01', 3, 'c', 'EF6EE862F580AD3F'],
+  ['M06-ALG-01', 3, 'c', 'C1B8299AC056D277'],
   ['M06-ALG-02', 1, 'd', 'C5BAA606A554011E'],
   ['M06-ALG-02', 2, 'e', '82E0E23D6046AB91'],
   ['M06-ALG-02', 3, 'f', '2997E11A2B65009B'],
@@ -83,6 +83,12 @@ function refWert(r: { n: bigint; d: bigint }): string {
   return `${sign}\\tfrac{${r.n < 0n ? -r.n : r.n}}{${r.d}}`;
 }
 
+/** Wie refWert, negative Werte stets geklammert (Divisor, MS-3). */
+function refGeklammert(r: { n: bigint; d: bigint }): string {
+  const w = refWert(r);
+  return r.n < 0n && !w.startsWith('(') ? `(${w})` : w;
+}
+
 /** Endliche Dezimaldarstellung mit KaTeX-Komma oder null. */
 function refDezimalText(r: { n: bigint; d: bigint }): string | null {
   for (let k = 0n; k <= 6n; k++) {
@@ -118,7 +124,7 @@ function refAngabe(a: { n: number; d: number }, b: { n: number; d: number }, c: 
 function refUmformung(a: { n: number; d: number }, b: { n: number; d: number }, c: { n: number; d: number }): string {
   const angabe = refAngabe(a, b, c);
   if (b.n === 0) {
-    return `${angabe} \\;|\\; : ${refWert(zahl(a))}`;
+    return `${angabe} \\;|\\; : ${refGeklammert(zahl(a))}`;
   }
   const op = b.n < 0 ? '+' : '-';
   return `${angabe} \\;|\\; ${op} ${Math.abs(b.n)}`;
@@ -264,6 +270,13 @@ function pruefeInstanz(task: MathTask): string[] {
     erwarteteFormeln.add(`x = ${refWert(loesung)}`);
     erwarteteFormeln.add(refProbe(a, b, c, loesung));
     erwarteteFormeln.add(loesungsmenge === 'wert' ? refLoesungsmenge(loesung) : 'L = \\emptyset');
+    // Q17 (MS-3): Division durch einen Dezimaldivisor mit Kommaverschiebung um eine Stelle (a hat eine Nachkommastelle).
+    const aB = zahl(a);
+    if (task.variant === 'loesen-dezimal' && b.n === 0 && aB.d !== 1n) {
+      const cB = zahl(c);
+      const zehn = (r: { n: bigint; d: bigint }) => bnorm(r.n * 10n, r.d);
+      erwarteteFormeln.add(`${refWert(cB)} : ${refGeklammert(aB)} = ${refWert(zehn(cB))} : ${refGeklammert(zehn(aB))} = ${refWert(loesung)}`);
+    }
   } else if (art === 'zahlraetsel') {
     const op = b.n < 0 ? '-' : '+';
     const rueckOp = b.n > 0 ? '-' : '+';

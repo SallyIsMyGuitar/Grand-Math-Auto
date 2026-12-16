@@ -1,5 +1,18 @@
 # Changelog
 
+## Unveröffentlicht – MS-3 Qualitätsbefunde der Generatorniveaus 2 und 3 (M-E13, 16.12.2026, 0.9.0-prototype unverändert)
+- Q01: keine Doppelklammern mehr (M05-INT-03 `klammern-produkt`, M06-ALG-01 `T((−4))`).
+- Q02: Spaltenbezeichnung in M05-GRO-03 `tabelle` großgeschrieben.
+- Q03: Tausendergliederung ab fünf Stellen in der Anzeige (`src/math/generators/tausender.ts`; Aufgabenoverlay, Prüfvorlage, Abbildungsmaße); Aufgabendaten, Fingerprints und Eingabe unverändert.
+- Q04: Streckenlängen in Betragsstrichen (M05-GEO-01, M05-GEO-03, M06-GEO-04; Abbildungsmaße mit zwei Großbuchstaben).
+- Q05: Rautenseite a statt s (M06-GEO-04, auch Abbildung). Q06: eine Bezeichnung je Gegenstand (M06-GEO-06).
+- Q07: Grundmenge bei allen Termwertaufgaben der Niveaus 2/3 von M06-ALG-01; Q09: Zahlvariable ohne Einheit; Tippfehler „Ufangsterm“.
+- Q10: „Rechne rückwärts …“; Q12: „war 1 Gewinn“, Frage unabhängig von der Lösung, Leihhelm statt Kaution.
+- Q13/Q14: M06-PROP-03 Niveau 2 mit Wertebereichen je Kontext (Klasse, Verein/Betrieb, Geld 200–1200 €); Trikots statt Gemeinde-Sportplatz, Anzahlung statt Lieferanteil, Ferienlager statt Vereinsbeitrag.
+- Q17: Hinweise und Musterlösung zu `loesen-dezimal` nach Aufgabenzweig, Kommaverschiebung beim Dezimaldivisor (1,2 : 1,5 = 12 : 15 = 0,8), Vorzeichenregel; negative Divisoren in der Umformungszeile geklammert.
+- Q18: fünf Teelöffel statt Schnapsglas.
+- Tests: neue `tests/unit/q-befunde-stufen23.test.ts` (16); Referenzen und Fingerprint-Stichproben nachgezogen; Abnahmeberichte `docs/abnahme/` neu erzeugt.
+
 ## Unveröffentlicht – MS-1 Variantenfilter, Vernetzungsquote, Malpunkt Stufen 2/3 (M-E11, M-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - `RecipeEntry` um `variants?` (Variantenfilter E-01a, AF02) und `vernetzend?` (E-01b, AF03) erweitert; neue Hilfsfunktionen `entryMatches`, `minVernetzend` (`src/missions/pool.ts`).
 - `generateMissionTasks`: Neuerzeugung bis zur gefilterten Variante (bis 200 Versuche je Aufgabe, nur bei Filter); auf Rezepten mit vernetzenden Einträgen genau ⌈n/2⌉ vernetzende Aufgaben, übrige ausgeglichen, Reihenfolge seedbasiert gemischt. Rezepte ohne Vernetzung bleiben seedgleich (alle Rezepte, 3/5/10, je 200 Seeds verglichen mit `main`).

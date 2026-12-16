@@ -58,7 +58,7 @@ const FINGERPRINT_BASIS: readonly (readonly [string, 1 | 2 | 3, string, string])
   ['M05-GRO-01', 3, 'g', 'C98C389EFB01320B'],
   ['M05-GRO-05', 2, 'h', 'E2D0FA0E0DD38B9E'],
   ['M05-GEO-01', 1, 'i', 'EFC399FB18ABD171'],
-  ['M06-GEO-06', 3, 'j', '4CB2E7CB032BD666'],
+  ['M06-GEO-06', 3, 'j', 'E9ACDD017CDFE4CC'],
   ['M06-FRAC-02', 2, 'k', '770F61B0A50865BD'],
   ['M05-GRO-03', 2, 'l', '69BF1F952C1A0609'],
 ];

@@ -470,7 +470,7 @@ function level3(request: GeneratorRequest): Gro3Draft {
       werte: posten.map((p) => ({ n: p.wert.n, d: p.wert.d })),
       einheiten: posten.map((p) => p.einheit),
     },
-    prompt: `Die Tabelle zeigt mehrere Posten mit Anzahl und ${konfig.spalte.toLowerCase()}. ${konfig.tabellenFrage} Gib das Ergebnis in ${unitInText(gross)} an.`,
+    prompt: `Die Tabelle zeigt mehrere Posten mit Anzahl und ${konfig.spalte}. ${konfig.tabellenFrage} Gib das Ergebnis in ${unitInText(gross)} an.`,
     promptFormula: null,
     figure,
     ergebnis,

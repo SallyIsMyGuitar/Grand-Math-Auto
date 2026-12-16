@@ -137,7 +137,7 @@ export function drachenFigur(spec: DrachenSpec): EbeneFigur {
     }
   }
   if (spec.seite !== null) {
-    kante(b, 'A', 'B', 's', spec.seite);
+    kante(b, 'A', 'B', 'a', spec.seite);
   }
   b.rechterWinkel('M', 'C', 'D');
   return b.build();

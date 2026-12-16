@@ -111,9 +111,15 @@ function angabeKatex(f: GleichungForm): string {
 }
 
 /** Umformungsstrich: schulübliche Notation „Gleichung | Operation“. */
+/** KaTeX-Zahl, negative Werte geklammert (z. B. als Divisor: „: (-1{,}5)“). */
+function geklammert(r: Rational): string {
+  const k = wertKatex(r);
+  return r.n < 0 && !k.startsWith('(') ? `(${k})` : k;
+}
+
 function umformungKatex(f: GleichungForm): string {
   if (f.b.n === 0) {
-    return `${angabeKatex(f)} \\;|\\; : ${wertKatex(f.a)}`;
+    return `${angabeKatex(f)} \\;|\\; : ${geklammert(f.a)}`;
   }
   const op = f.b.n < 0 ? '+' : '-';
   return `${angabeKatex(f)} \\;|\\; ${op} ${Math.abs(f.b.n)}`;
@@ -280,6 +286,41 @@ function loesenMultiplikation(rand: RandomSource): Alg3Draft {
 // Stufe 2: Dezimalzahlen, Brüche, Grundmengenprüfung
 // ---------------------------------------------------------------------------
 
+const VORZEICHENREGEL = ' Beachte die Vorzeichenregel: Haben Dividend und Divisor verschiedene Vorzeichen, ist der Quotient negativ, sonst positiv.';
+
+/** Q17 (N02): Hinweis 1 nach Aufgabenzweig – Addition, ganzzahliger oder Dezimaldivisor. */
+function dezimalHinweis1(f: GleichungForm): string {
+  if (f.b.n !== 0) {
+    return 'Bringe die Zahl ohne x auf die andere Seite: Wende auf beiden Seiten die Umkehroperation an. Dezimalzahlen addierst und subtrahierst du stellengerecht (Komma unter Komma).';
+  }
+  const vz = f.a.n < 0 || f.c.n < 0 ? VORZEICHENREGEL : '';
+  if (isInteger(f.a)) {
+    return `Dividiere beide Seiten durch die Zahl vor x. Teilst du eine Dezimalzahl durch eine ganze Zahl, setzt du im Ergebnis das Komma, sobald du beim Dividieren das Komma überschreitest.${vz}`;
+  }
+  return `Dividiere beide Seiten durch die Zahl vor x. Bei einem Dezimaldivisor verschiebst du das Komma bei Dividend und Divisor um gleich viele Stellen nach rechts, bis der Divisor keine Nachkommastelle mehr hat; der Quotient bleibt dabei gleich.${vz}`;
+}
+
+/** Divisionskette mit Kommaverschiebung, z. B. 1{,}2 : 1{,}5 = 12 : 15 = 0{,}8 (GI 6 S. 9). */
+function dezimalDivisionKatex(f: GleichungForm, x: Rational): string {
+  const zehn = fromInteger(10);
+  return `${wertKatex(f.c)} : ${geklammert(f.a)} = ${wertKatex(mul(f.c, zehn))} : ${geklammert(mul(f.a, zehn))} = ${wertKatex(x)}`;
+}
+
+function dezimalHinweis2(f: GleichungForm): Hint {
+  if (f.b.n !== 0) {
+    return { text: `${f.b.n < 0 ? `Addiere ${Math.abs(f.b.n)}` : `Subtrahiere ${f.b.n}`} auf beiden Seiten.`, formula: null };
+  }
+  if (isInteger(f.a)) {
+    return { text: `Dividiere beide Seiten durch ${wertText(f.a)}.`, formula: null };
+  }
+  const klammer = (r: Rational): string => (r.n < 0 ? `(${wertText(r)})` : wertText(r));
+  const zehn = fromInteger(10);
+  return {
+    text: `Verschiebe bei Dividend und Divisor das Komma um eine Stelle nach rechts: ${wertText(f.c)} : ${klammer(f.a)} = ${wertText(mul(f.c, zehn))} : ${klammer(mul(f.a, zehn))}.`,
+    formula: null,
+  };
+}
+
 function loesenDezimal(rand: RandomSource): Alg3Draft {
   const g: Grundmenge = 'Q';
   const mitAddition = rand.bool();
@@ -322,16 +363,8 @@ function loesenDezimal(rand: RandomSource): Alg3Draft {
     loesungsmenge: 'wert',
     answerType: 'number',
     requiredForm: 'any',
-    hint1: {
-      text: 'Wende die Umkehroperation auf beiden Seiten an; Dezimalzahlen dividierst du wie ganze Zahlen und setzt das Komma anschließend richtig.',
-      formula: null,
-    },
-    hint2: {
-      text: form.b.n === 0
-        ? `Dividiere beide Seiten durch ${wertText(form.a)}.`
-        : `${form.b.n < 0 ? `Addiere ${Math.abs(form.b.n)}` : `Subtrahiere ${form.b.n}`} auf beiden Seiten.`,
-      formula: null,
-    },
+    hint1: { text: dezimalHinweis1(form), formula: null },
+    hint2: dezimalHinweis2(form),
     solution: [],
     drafts: null,
   };
@@ -600,7 +633,7 @@ function zahlraetsel(rand: RandomSource): Alg3Draft {
       loesung: { n: x, d: 1 },
       loesungsmenge: 'wert',
     },
-    prompt: `Das ${a}-fache einer Zahl, ${vermehrt ? 'vermehrt' : 'vermindert'} um ${b}, ergibt ${c}. Wie heißt die Zahl? Rechnerisch rückwärts und gib die Zahl an.`,
+    prompt: `Das ${a}-fache einer natürlichen Zahl, ${vermehrt ? 'vermehrt' : 'vermindert'} um ${b}, ergibt ${c}. Wie heißt die Zahl? Rechne rückwärts und gib die Zahl an.`,
     promptFormula: `${a} \\cdot x ${op} ${b} = ${c}`,
     grundmenge: 'N',
     form,
@@ -762,7 +795,15 @@ function mitLoesungsweg(draft: Alg3Draft): Alg3Draft {
   if (draft.solution.length > 0) {
     return draft;
   }
-  return { ...draft, solution: umformungsLoesung(draft) };
+  const schritte = [...umformungsLoesung(draft)];
+  // Q17 (N02): Division durch einen Dezimaldivisor mit quotientengleicher Kommaverschiebung (GI 6 S. 9).
+  if (draft.variant === 'loesen-dezimal' && draft.form.b.n === 0 && !isInteger(draft.form.a)) {
+    schritte.splice(1, 0, {
+      text: 'Durch die Dezimalzahl dividieren: Komma bei Dividend und Divisor um eine Stelle nach rechts verschieben, bis der Divisor kommafrei ist:',
+      formula: dezimalDivisionKatex(draft.form, draft.loesung),
+    });
+  }
+  return { ...draft, solution: schritte };
 }
 
 function generate(request: GeneratorRequest): MathTask {

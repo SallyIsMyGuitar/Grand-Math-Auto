@@ -33,24 +33,24 @@ Q01–Q15 stammen aus dem Analysebericht (E-09); Q16 ist ein neuer Korrekturbeda
 ### Übersicht
 | ID | Befund | Art | Betroffene Generatorfamilien | Betroffene Kompetenzen | Status |
 |---|---|---|---|---|---|
-| Q01 | Unnötige Doppelklammern | Notation | M05-INT-03 | GW5-06, GW5-23 | offen |
-| Q02 | Rechtschreibfehler und Kleinschreibung | Sprache | M05-GRO-03 | EZ-02 | offen |
-| Q03 | Fehlende Tausendergliederung | Notation | M05-GRO-04, Flächenumrechnungen in M05-GEO-02/03; querschnittlich zu prüfen | GW5-42, GW5-43 | offen; Zielnotation entschieden (E-03e) |
-| Q04 | Strecke und Streckenlänge verwechselt | Notation | M05-GEO-01, M05-GEO-03, M06-GEO-04 | GW5-43, GW5-44, GW5-46, GW6-30, EZ-04, EZ-05 | offen; Zielnotation entschieden (E-03b) |
-| Q05 | Rautenseite s statt a | Notation | M06-GEO-04 | GW6-30 | offen; Zielnotation entschieden (E-03c) |
-| Q06 | Uneinheitliche Begriffe innerhalb einer Aufgabe | Sprache | M06-GEO-06 | GW6-31 | offen |
-| Q07 | Fehlende Grundmengen bei Termen | Fachlich | M06-ALG-01 | GW6-36, GW6-37, GW6-38 | für den Niveau-1-Pool technisch korrigiert (MB-5: termwert-natuerlich G = ℕ, termwert-ganzzahl G = ℤ); Termwertaufgaben auf Niveau 2/3 offen |
+| Q01 | Unnötige Doppelklammern | Notation | M05-INT-03 | GW5-06, GW5-23 | technisch korrigiert (MS-3, 16.12.2026: M05-INT-03 Niveau 3, M06-ALG-01 Niveau 2/3); fachliche Abnahme ausstehend |
+| Q02 | Rechtschreibfehler und Kleinschreibung | Sprache | M05-GRO-03 | EZ-02 | technisch korrigiert (MS-3, 16.12.2026); fachliche Abnahme ausstehend |
+| Q03 | Fehlende Tausendergliederung | Notation | M05-GRO-04, Flächenumrechnungen in M05-GEO-02/03; querschnittlich zu prüfen | GW5-42, GW5-43 | technisch korrigiert in der Anzeige (MS-3, 16.12.2026: Aufgabenoverlay, Prüfvorlage und Abbildungsmaße gliedern ab fünf Stellen, U+202F bzw. `\,`; Aufgabendaten und Eingabe unverändert); fachliche Abnahme ausstehend; Zielnotation entschieden (E-03e) |
+| Q04 | Strecke und Streckenlänge verwechselt | Notation | M05-GEO-01, M05-GEO-03, M06-GEO-04 | GW5-43, GW5-44, GW5-46, GW6-30, EZ-04, EZ-05 | technisch korrigiert (MS-3, 16.12.2026: Betragsstriche in Formeln und Abbildungsmaßen); visuelle Abnahme ausstehend; Zielnotation entschieden (E-03b) |
+| Q05 | Rautenseite s statt a | Notation | M06-GEO-04 | GW6-30 | technisch korrigiert (MS-3, 16.12.2026, auch in der Abbildung); visuelle Abnahme ausstehend; Zielnotation entschieden (E-03c) |
+| Q06 | Uneinheitliche Begriffe innerhalb einer Aufgabe | Sprache | M06-GEO-06 | GW6-31 | technisch korrigiert (MS-3, 16.12.2026); fachliche Abnahme ausstehend |
+| Q07 | Fehlende Grundmengen bei Termen | Fachlich | M06-ALG-01 | GW6-36, GW6-37, GW6-38 | für den Niveau-1-Pool technisch korrigiert (MB-5: termwert-natuerlich G = ℕ, termwert-ganzzahl G = ℤ); Termwertaufgaben auf Niveau 2/3 offen; Niveau 2/3 technisch korrigiert (MS-3, 16.12.2026) |
 | Q08 | Malpunkt nicht nach Schwierigkeitsstufe | Notation | M06-ALG-01 (nachgewiesen); M06-ALG-02, M06-ALG-03, M06-PROP-01 zu prüfen | GW6-37, GW6-38, GW6-40 | Stufe 1 technisch umgesetzt (MB-5, Darstellung nach Missionsstufe über `GeneratorRequest.stage`); Stufen 2 und 3 technisch umgesetzt (MS-1, 16.12.2026); fachliche Abnahme ausstehend; Zielnotation entschieden (E-03d) |
-| Q09 | Zahlvariable mit Einheit verbunden | Fachlich | M06-ALG-01 | GW6-37, GW6-40 | offen |
-| Q10 | Fehlerhafte Aufgabenformulierung | Sprache/Operator | M06-ALG-03 | GW6-44 | offen |
+| Q09 | Zahlvariable mit Einheit verbunden | Fachlich | M06-ALG-01 | GW6-37, GW6-40 | technisch korrigiert (MS-3, 16.12.2026); fachliche Abnahme ausstehend |
+| Q10 | Fehlerhafte Aufgabenformulierung | Sprache/Operator | M06-ALG-03 | GW6-44 | technisch korrigiert (MS-3, 16.12.2026); fachliche Abnahme ausstehend |
 | Q11 | Jahrgangsfremder Begriff „umgekehrt proportional“ in einer sichtbaren Musterlösungsbegründung | Jahrgangsabgrenzung | M06-PROP-01 | GW6-46 | technisch korrigiert (MB-4, 16.12.2026), auch der bisher übersehene Distraktor „Umgekehrt proportional.“; fachliche Abnahme ausstehend; Ziel entschieden (E-10) |
-| Q12 | Sprachliche Fehler in Sachaufgaben | Sprache | M06-PROP-02, M06-ALG-01 | GW6-37, GW6-49, GW6-50 | für den Niveau-1-Pool technisch korrigiert (MB-4: dreisatz-einheit), übrige Fundstellen (Lose, Kaution) offen |
-| Q13 | Unrealistische Klassen- und Personenzahlen | Realitätsbezug | M06-PROP-03 | GW6-53, GW6-54, GW6-55 | für den Niveau-1-Pool technisch korrigiert (MB-4: Klasse, Schule, Verein), Grenzwerte zur Prüfung; übrige Kontexte (Niveau 2/3) offen |
-| Q14 | Unrealistische Geldbeträge | Realitätsbezug | M06-PROP-03 | GW6-53, GW6-54, GW6-55 | offen |
+| Q12 | Sprachliche Fehler in Sachaufgaben | Sprache | M06-PROP-02, M06-ALG-01 | GW6-37, GW6-49, GW6-50 | für den Niveau-1-Pool technisch korrigiert (MB-4: dreisatz-einheit), übrige Fundstellen (Lose, Kaution) offen; Niveau 2/3 technisch korrigiert (MS-3, 16.12.2026) |
+| Q13 | Unrealistische Klassen- und Personenzahlen | Realitätsbezug | M06-PROP-03 | GW6-53, GW6-54, GW6-55 | für den Niveau-1-Pool technisch korrigiert (MB-4: Klasse, Schule, Verein), Grenzwerte zur Prüfung; übrige Kontexte (Niveau 2/3) offen; Niveau 2/3 technisch korrigiert (MS-3, 16.12.2026) |
+| Q14 | Unrealistische Geldbeträge | Realitätsbezug | M06-PROP-03 | GW6-53, GW6-54, GW6-55 | technisch korrigiert (MS-3, 16.12.2026: Geld auf Niveau 2 200 € bis 1200 €, Kontexte angepasst); Grenzwerte zur fachlichen Prüfung |
 | Q15 | Literzeichen und fehlende Einheiten | Notation/Umfang | `src/math/units.ts` (zentral); M05-GRO-01/02/03/05, M06-ALG-03, M06-PROP-01/02/03 | GW5-36, GW5-38, GW5-41, GW6-49, GW6-50, GW6-53, GW6-54, GW6-55, EZ-01, EZ-02, EZ-03 | Literzeichen technisch korrigiert (MB-2, 16.12.2026), fachliche Abnahme ausstehend; dℓ, cℓ und Jahr offen; Zielnotation und Umfang entschieden (E-03f, E-04) |
 | Q16 | Sichtbarer Begriff „ggT“ in Hinweisen und Musterlösungen | Sprache/Jahrgangsabgrenzung | M06-FRAC-01; M06-FRAC-02 (über die gemeinsame Musterlösung `simplifySteps`) | GW6-04, GW6-05 | technisch korrigiert (MA-1, 15.12.2026); fachlich abgenommen für das Rezept `frau-bruchmann-s1` (M-F1, 16.12.2026) |
-| Q17 | Ungeeigneter Hinweis zur Division durch Dezimalzahlen | Fachlich/Didaktik | M06-ALG-03 (Niveau 2, Variante „loesen-dezimal“) | GW6-19, GW6-44 | offen; Ziel entschieden (N02) |
-| Q18 | Nicht altersgerechte Vergleichsgröße („Schnapsglas“) | Realitätsbezug/Altersangemessenheit | M05-GRO-01 | EZ-01 | offen; Ziel entschieden (N03) |
+| Q17 | Ungeeigneter Hinweis zur Division durch Dezimalzahlen | Fachlich/Didaktik | M06-ALG-03 (Niveau 2, Variante „loesen-dezimal“) | GW6-19, GW6-44 | technisch korrigiert (MS-3, 16.12.2026); fachliche Abnahme ausstehend; Ziel entschieden (N02) |
+| Q18 | Nicht altersgerechte Vergleichsgröße („Schnapsglas“) | Realitätsbezug/Altersangemessenheit | M05-GRO-01 | EZ-01 | technisch korrigiert (MS-3, 16.12.2026: fünf Teelöffel statt Schnapsglas); fachliche Abnahme ausstehend; Ziel entschieden (N03) |
 
 Die Spalte „Betroffene Kompetenzen“ stimmt mit der Spalte „Q-Befunde“ in `CURRICULUM.md` überein. Bei Q03, Q08 und Q15 können weitere Familien betroffen sein; das ist bei der Korrektur zu prüfen.
 
