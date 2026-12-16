@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – SP-0 Spezifikation Spielsystem (S-E0 bis S-E7, 16.12.2026, 0.9.0-prototype unverändert)
+- Nur Dokumentation: neues Teildokument `SPIELSYSTEM.md` (XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Entdeckerkarte, Spezialmissionen, besondere Orte, Meisterabzeichen; Pakete SP-1 bis SP-8), Datenschutzbewertung `DATENSCHUTZ.md` (K-G), Entscheidungen S-E0 bis S-E7 in `DECISIONS.md`, Verweise im GDD. Kein Code geändert.
+
 ## Unveröffentlicht – Entscheidungen L-E3 bis L-E9 (L-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: Entscheidungen des Game Directors zu Verkehr, Fußgängern, Ampeln und Geräuschen in `DECISIONS.md` und `LEBENDIGE_WELT.md` festgehalten. Kein Code geändert.
 
