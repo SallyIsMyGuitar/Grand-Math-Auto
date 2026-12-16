@@ -52,6 +52,8 @@ export interface Footballer {
   moving: boolean;
   walked: number;
   cooldown: number;
+  /** LW-6: Restzeit, die der Fußballer nach dem Ansprechen stehen bleibt und zur Spielfigur schaut. */
+  talk: number;
 }
 
 export interface Ball {
@@ -89,7 +91,7 @@ export class FootballSim {
         const speed = SPEED_MIN + (this.rng.int(0, 1000) / 1000) * (SPEED_MAX - SPEED_MIN);
         const p: Footballer = {
           id: `fussballer-${team === 0 ? 'west' : 'ost'}-${slot}`,
-          team, keeper: slot === 0, slot, speed, x: 0, y: 0, facing: team === 0 ? 0 : Math.PI, moving: false, walked: 0, cooldown: 0,
+          team, keeper: slot === 0, slot, speed, x: 0, y: 0, facing: team === 0 ? 0 : Math.PI, moving: false, walked: 0, cooldown: 0, talk: 0,
         };
         const home = this.home(p);
         p.x = home.x;
@@ -156,7 +158,10 @@ export class FootballSim {
     if (this.pause > 0) {
       this.pause -= dt;
       if (this.pause <= 0) this.kickoff(this.kickoffTeam);
-      for (const p of this.players) p.moving = false;
+      for (const p of this.players) {
+        p.moving = false;
+        p.talk = Math.max(0, p.talk - dt);
+      }
       return;
     }
     this.stepBall(dt, player);
@@ -164,10 +169,24 @@ export class FootballSim {
     const chasers = ([0, 1] as const).map((team) => this.chaser(team));
     for (const p of this.players) {
       p.cooldown = Math.max(0, p.cooldown - dt);
+      if (p.talk > 0) {
+        p.talk = Math.max(0, p.talk - dt);
+        p.moving = false;
+        continue;
+      }
       const target = chasers[p.team] === p ? { x: this.ball.x - (p.team === 0 ? 1 : -1) * (TOUCH - 2), y: this.ball.y } : this.home(p);
       this.moveTo(p, target, dt, player);
       if (Math.hypot(this.ball.x - p.x, this.ball.y - p.y) <= TOUCH && p.cooldown <= 0) this.kick(p);
     }
+  }
+
+  /** LW-6: Der Fußballer bleibt stehen und wendet sich dem Punkt zu (Ansprechen durch die Spielfigur). */
+  talkTo(id: string, x: number, y: number, seconds: number): void {
+    const p = this.players.find((q) => q.id === id);
+    if (!p) return;
+    p.talk = seconds;
+    p.moving = false;
+    p.facing = Math.atan2(y - p.y, x - p.x);
   }
 
   /** Ballnächster Feldspieler; der Torwart nur, wenn der Ball nah am eigenen Tor ist. */
@@ -176,7 +195,7 @@ export class FootballSim {
     let best: Footballer | null = null;
     let bestD = Infinity;
     for (const p of this.players) {
-      if (p.team !== team) continue;
+      if (p.team !== team || p.talk > 0) continue;
       if (p.keeper && Math.hypot(this.ball.x - own.x, this.ball.y - own.y) > 70) continue;
       const d = Math.hypot(this.ball.x - p.x, this.ball.y - p.y);
       if (d < bestD) {

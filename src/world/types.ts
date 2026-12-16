@@ -34,7 +34,8 @@ export interface VehicleSpawn {
   heading: number;
 }
 
-export type ProviderKind = 'teacher' | 'terminal';
+/** `passant`: bewegte Person (Fußgänger oder Fußballer, LW-6), nur Gespräch ohne Auftrag; nie in den Kartendaten. */
+export type ProviderKind = 'teacher' | 'terminal' | 'passant';
 
 /**
  * Angebotsvorschau eines Missionsanbieters (GAME-03). Reine Platzhalterdaten: `preview` ist immer `true`, es gibt
