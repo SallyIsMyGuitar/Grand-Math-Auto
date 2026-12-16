@@ -126,8 +126,10 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
     if (p.kind === 'tree') {
       const cx = p.rect.x + p.rect.w / 2;
       const cy = p.rect.y + p.rect.h / 2;
-      items.push({ layer: 'prop', bounds: { ...p.rect }, kind: 'circle', fill: COLORS.tree, stroke: { color: COLORS.hedge, width: 2 } });
-      rectItem('prop', { x: cx - 3, y: cy - 3, w: 6, h: 6 }, COLORS.trunk);
+      // O-2: Darstellungshinweis wie bei Ausstattungsbäumen (Pixel-Art-Renderer), Elemente unverändert.
+      const deko = (teil: number) => ({ deko: { art: 'baum', variante: Math.round(p.rect.x + p.rect.y) % 6, box: { ...p.rect }, teil } });
+      items.push({ layer: 'prop', bounds: { ...p.rect }, kind: 'circle', fill: COLORS.tree, stroke: { color: COLORS.hedge, width: 2 }, ...deko(0) });
+      rectItem('prop', { x: cx - 3, y: cy - 3, w: 6, h: 6 }, COLORS.trunk, deko(1));
     } else if (p.kind === 'water') {
       rectItem('prop', p.rect, TERRAIN.wasser, { stroke: { color: 0xcfe6f2, width: 2 } });
       // Schwimmbahnen nur in Becken eines Bads (nach dem Wasser eingefügt, damit sie darüber liegen).

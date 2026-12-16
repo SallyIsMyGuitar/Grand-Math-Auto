@@ -121,3 +121,37 @@ describe('Chunk-Painter im Pixel-Art-Stil', () => {
     expect(SCHATTEN).toEqual({ dx: 4, dy: 4, alpha: 0.35, farbe: PALETTE_V2.N0 });
   });
 });
+
+describe('O-2: Ausstattung und Schilder als Pixel-Art', () => {
+  const model = compileWorldSpec(buildZahlenheimSpec()).renderModel!;
+
+  it('jedes Element eines Ausstattungsobjekts trägt denselben Darstellungshinweis, Teile ab 0 gezählt', () => {
+    const deko = model.items.filter((i) => i.deko);
+    expect(deko.length).toBeGreaterThan(100);
+    const gruppen = new Map<string, number[]>();
+    for (const i of deko) {
+      const k = `${i.deko!.art}:${i.deko!.box.x},${i.deko!.box.y},${i.deko!.box.w},${i.deko!.box.h}`;
+      gruppen.set(k, [...(gruppen.get(k) ?? []), i.deko!.teil]);
+    }
+    for (const [k, teile] of gruppen) expect(teile.includes(0), k).toBe(true);
+    for (const art of ['baum', 'laterne', 'bank']) expect(deko.some((i) => i.deko!.art === art), art).toBe(true);
+  });
+
+  it('ein Baum wird einmal als Pixel-Art gezeichnet (nur Palette v2 und Schatten), ohne arc', () => {
+    const baum = model.items.filter((i) => i.deko?.art === 'baum').slice(0, 4);
+    const box = baum[0]!.deko!.box;
+    const r = recorder();
+    paintChunk(r.ctx, { ...model, items: baum }, { x: box.x - 20, y: box.y - 20, w: 200, h: 200 }, [], 'pixel');
+    expect(r.arcs).toBe(0);
+    for (const f of r.fills.slice(1)) expect(inPalette(parseInt(f.slice(1), 16)), f).toBe(true);
+    expect(r.fills).toContain(`#${PALETTE_V2.G1.toString(16).padStart(6, '0')}`);
+  });
+
+  it('klassischer Stil zeichnet Ausstattung unverändert über ihre Elemente', () => {
+    const baum = model.items.filter((i) => i.deko?.art === 'baum').slice(0, 4);
+    const box = baum[0]!.deko!.box;
+    const r = recorder();
+    paintChunk(r.ctx, { ...model, items: baum }, { x: box.x - 20, y: box.y - 20, w: 200, h: 200 });
+    expect(r.arcs).toBeGreaterThan(0);
+  });
+});

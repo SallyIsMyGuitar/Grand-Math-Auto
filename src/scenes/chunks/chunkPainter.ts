@@ -1,6 +1,7 @@
 import { RENDER_LAYERS, type RenderItem, type RenderLayer, type RenderModel } from '../../world/renderModel';
 import { patternTile } from './patterns';
 import { pixelTile } from './pixelTiles';
+import { PIXEL_DEKO, zeichneDeko, zeichneSchild } from './pixelDeko';
 import { PALETTE_V2, naechste } from './palette';
 import type { Rect } from '../../world/types';
 
@@ -190,6 +191,11 @@ function paintItem(ctx: PaintContext, item: RenderItem, box: Rect, stil: ChunkSt
 
 /** O-1: Pixel-Art-Variante von `paintItem` (Farben der Palette v2, keine Kantenglättung). Beschriftungen bleiben unverändert (O-2). */
 function paintPixelItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
+  // O-2: Ausstattung mit eigener Pixel-Art einmal beim ersten Teil zeichnen, übrige Teile überspringen.
+  if (item.deko && PIXEL_DEKO.has(item.deko.art)) {
+    if (item.deko.teil === 0) zeichneDeko(ctx, item.deko.art, item.deko.variante, item.deko.box);
+    return;
+  }
   const b = item.bounds;
   const farbe = (c: number): string => cssColor(naechste(c));
   ctx.globalAlpha = item.alpha ?? 1;
@@ -233,8 +239,8 @@ function paintPixelItem(ctx: PaintContext, item: RenderItem, box: Rect): void {
     if (item.stroke && ctx.moveTo && ctx.lineTo && ctx.closePath) {
       paintItem(ctx, { ...item, noFill: true, fill: naechste(item.fill), stroke: { ...item.stroke, color: naechste(item.stroke.color) } }, box);
     }
-  } else if (item.kind === 'label') {
-    paintItem(ctx, item, box);
+  } else if (item.kind === 'label' && item.text) {
+    zeichneSchild(ctx, item.text, { x: b.x + b.w / 2, y: b.y + b.h / 2 });
   } else if (item.dashes) {
     paintItem(ctx, { ...item, fill: naechste(item.fill) }, box);
   }

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – O-2 Ausstattung und Schilder als Pixel-Art (O-E0, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/scenes/chunks/pixelDeko.ts`: Bäume (Laub, Nadel), Sträucher, Laternen ohne Leuchthof, Bänke, Blumenkübel und Hecken als Pixel-Art; Gebäudeschilder als Pixelplakette in „Press Start 2P“.
+- Darstellungshinweis `RenderItem.deko` für Ausstattungsobjekte und Kartenbäume (additiv, keine Wirkung auf Kollision oder Spiel).
+- Tests: drei neue Fälle in `tests/unit/pixel-stil.test.ts`.
+
 ## Unveröffentlicht – LW-3 Fußgänger in Zahlenheim (L-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/traffic/walkGraph.ts` (Gehwegnetz mit Überwegen aus dem Fahrspurgraphen) und `src/traffic/pedestrians.ts` (24 Gehweg- und 10 Platzfußgänger, Dichte je Viertel, Warten vor Überwegen, Halten vor der Spielfigur).
 - `GameCore`: Option `pedestrians` (Standard wie `traffic`); Fußgänger auf Überwegen halten den Verkehr auf, das gesteuerte Fahrzeug hält vor Fußgängern (weiche Sperre, Vorschlag L-E4), die Spielfigur wird herausgeschoben.

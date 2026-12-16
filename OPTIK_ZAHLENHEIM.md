@@ -16,7 +16,7 @@ Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auft
 | ID | Inhalt | Akzeptanzkriterien | Status |
 |---|---|---|---|
 | O-1 | Boden, Dächer, Wasser, Gebäudeschatten der ganzen Karte als Laufzeit-Pixel-Art (O-E1) | AK-O1-1 nur Farben der Palette v2 (Ausnahmen: Schattenebene 35 %, vorhandene Viertel-Tönung 10 %); AK-O1-2 keine Kantenglättung bei Kreisen und Vielecken; AK-O1-3 Schlagschatten nach Südosten (4 px, N0, 35 %); AK-O1-4 Uferkante W4 mit Uferschatten W1; AK-O1-5 Kartendaten, Kollision und Vertikalschnitt unverändert, Testfixtures weiter im klassischen Stil; AK-O1-6 gesamte Bake-Zeit höchstens etwa 15 % über dem bisherigen Stand (Containermessung) | umgesetzt, Draft-PR |
-| O-2 | Bäume, Hecken, Laternen, Bänke, Zäune, Schilder als Pixel-Art | folgt | geplant |
+| O-2 | Bäume, Sträucher, Hecken, Laternen, Bänke, Blumenkübel und Gebäudeschilder als Pixel-Art | AK-O2-1 nur Palette v2 und Schattenebene; AK-O2-2 Bäume mit Kontur, Lichtkante oben links, Schlagschatten nach Südosten, zwei Arten (Laub, Nadel); AK-O2-3 Laternen ohne Leuchthof (Z58); AK-O2-4 Schilder als Pixelplakette in der Pixelschrift; AK-O2-5 Lage und Größe aus der Objektbox, Kollision und Kartendaten unverändert; AK-O2-6 klassischer Stil unverändert | umgesetzt, Draft-PR |
 | O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte im Maßstab der Spielfigur | folgt | geplant |
 | O-4 | HUD und Dialog-UI einheitlich; Titel nur „Zahlenheim“ (O-E3) | folgt | geplant |
 | O-5 | Porträts der sieben übrigen Lehrkräfte (O-E2 offen) | folgt | offen |
@@ -34,6 +34,12 @@ Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auft
 
 Vorher-nachher: `docs/zahlenheim/optik/` (Screenshots iPad-Querformat, Container).
 
-## 4. Tests
-- `tests/unit/pixel-stil.test.ts`: Palette (45 Farben, Zuordnung, Rampen), Materialzuordnung der Kartenmuster, Pixel-Stil nur mit Palettenfarben und ohne `arc`, Uferkante, klassischer Stil unverändert, Schattenparameter.
+## 4. O-2 – Ausstattung und Schilder
+- **Darstellungshinweis** `RenderItem.deko` (`src/world/renderModel.ts`): Alle Elemente eines Ausstattungsobjekts (`decorationItems`) und der Kartenbäume (`render.ts`) tragen Art, Variante, Objektbox und Teilnummer. Additiv, ohne Wirkung auf Kollision, Spiel oder den Kartenmodell-Auszug der Asset-Pipeline.
+- **Pixel-Art** `src/scenes/chunks/pixelDeko.ts`: Bäume (Laub in zwei Tönungen, Nadelbaum bei jeder sechsten Variante), Sträucher, Laternen (Leuchtenkopf ohne Leuchthof), Bänke (Latten, Gestell), Blumenkübel, Hecken. Der Painter zeichnet sie beim Teil 0 und überspringt die übrigen Teile; Arten ohne eigene Grafik (z. B. Marktstand, Spielgeräte, Container) bleiben die bisherigen Formen in Palettenfarben.
+- **Schilder:** Pixelplakette (N7, Rahmen N1, Schatten) mit Text in „Press Start 2P“ (8 px, ganzzahlige Oberkante); ist die Schrift beim Backen noch nicht geladen, bleibt die bisherige Schrift auf derselben Plakette.
+- **Grenze:** Schatten benachbarter Bäume können sich überlagern (doppelte Abdunklung); Chunk-Grenzen schneiden einen Baum nur, wenn sein erster Teil den Chunk nicht berührt (Kronenschatten bis 4 px).
+
+## 5. Tests
+- `tests/unit/pixel-stil.test.ts`: O-2 Darstellungshinweise je Objekt, Baum einmal und nur in Palettenfarben, klassischer Stil unverändert; O-1 Palette (45 Farben, Zuordnung, Rampen), Materialzuordnung der Kartenmuster, Pixel-Stil nur mit Palettenfarben und ohne `arc`, Uferkante, klassischer Stil unverändert, Schattenparameter.
 - `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (Poller-Prüfung GRAFIK-05.2): Referenzzeichnung im Pixel-Stil; die Gegenprobe zählt die Vektorkontur auch in ihrer Palettenfarbe N8.

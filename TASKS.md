@@ -745,7 +745,7 @@ Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter 
 | ID | Aufgabe | Status |
 |---|---|---|
 | O-1 | Laufzeit-Pixel-Art: Boden, Dächer, Wasser, Gebäudeschatten (O-E1) | **umgesetzt**, Draft-PR; Codex-Review, gestalterische Abnahme und iPad-Messung offen |
-| O-2 | Bäume, Hecken, Laternen, Bänke, Zäune, Schilder | geplant |
+| O-2 | Bäume, Sträucher, Hecken, Laternen, Bänke, Blumenkübel, Schilder | **umgesetzt**, Draft-PR (auf O-1); Codex-Review und gestalterische Abnahme offen |
 | O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte | geplant |
 | O-4 | HUD und Dialog-UI, Titel „Zahlenheim“ (O-E3) | geplant |
 | O-5 | Porträts der sieben übrigen Lehrkräfte | wartet auf O-E2 |
