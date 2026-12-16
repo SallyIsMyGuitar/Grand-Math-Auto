@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – MB-1 Auftrag Herr Ziffer, Stufe 1 (M-E10, 16.12.2026, 0.9.0-prototype unverändert)
+- Neues Rezept `herr-ziffer-s1` „Ganze Zahlen“ (M05-INT-01, M05-INT-02, M05-INT-03 auf Generatorniveau 1), `offered: false`; Titel und Beschreibung sind Entwürfe. Im Pool tritt kein offener Qualitätsbefund auf (Q01 nur Niveau 3).
+- Tests: neue `tests/unit/missions-mb.test.ts` (Pool, nicht angeboten, alle Größen über 200 Missionsseeds ohne Fehler und Dublette, Varianten auf Niveau 1, Prüfvorlage mit 30 Aufgaben).
+
 ## Unveröffentlicht – MB-0 Aufträge der weiteren Lehrkräfte: Spezifikation und Prüfvorlage (M-E10, 16.12.2026, 0.9.0-prototype unverändert)
 - `MISSIONEN_ZAHLENHEIM.md` Abschnitt 5: Muster, Rezepte und Befunde je Lehrkraft (Herr Ziffer, Frau Maß, Frau Kubik, Herr Komma, Herr Unbekannt), Pakete MB-0 bis MB-5; `DECISIONS.md` M-E10 und offene Vorschläge.
 - Prüfvorlage (`src/testing/reviewSheet.ts`): 30 Aufgaben je Rezept gleichmäßig auf beliebig viele Pooleinträge verteilt (`reviewCounts`; Frau Bruchmann unverändert 15/15), Abbildungen wie im Aufgabenoverlay (`figureHtml`: SVG-Renderer, Tabelle, Teilflächen-Raster), Dialogtext im Kopf. `gridSvg` aus `src/ui/taskOverlay/figure.ts` exportiert.
