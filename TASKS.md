@@ -754,7 +754,7 @@ Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter 
 | O-5 | Porträts der sieben übrigen Lehrkräfte | **erledigt**: Prompts gemergt (#62), Porträts vom Game Director geliefert, eingebunden und abgenommen (O-F3), gemergt (#63); kein Codex-Review (QS-E1) |
 
 ## Optik glatter und moderner (16.12.2026, OV-1 bis OV-3)
-Auftrag: `DECISIONS.md` OV-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md` Abschnitt 7. Stilrichtung OV-E1 offen (Empfehlung A umgesetzt).
+Auftrag: `DECISIONS.md` OV-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md` Abschnitt 7. Stilrichtung OV-E1: Vorschlag A (delegiert, 16.12.2026).
 
 | ID | Aufgabe | Status |
 |---|---|---|

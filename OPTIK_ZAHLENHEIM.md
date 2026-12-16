@@ -67,7 +67,7 @@ Vorher-nachher: `docs/zahlenheim/optik/` (Screenshots iPad-Querformat, Container
 - `tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts` (Poller-Prüfung GRAFIK-05.2): Referenzzeichnung im Pixel-Stil; die Gegenprobe zählt die Vektorkontur auch in ihrer Palettenfarbe N8.
 
 ## 7. Optik glatter und moderner (OV-1 bis OV-3, Auftrag OV-E0)
-Auftrag des Game Directors vom 16.12.2026: Die Optik ist „ein bisschen zu pixelig“; sie soll glatter und moderner werden, vor allem die Spielfiguren (wirkten „wild“) und die Straßen (Löcher und Fehler). Stilrichtung OV-E1: Vorschlag A „glatt/modern“ mit Empfehlung vorgelegt, **Entscheidung ausstehend**. Umgesetzt ist Vorschlag A; der bisherige Pixel-Stil bleibt über `?stil=pixel` erreichbar und ist im E2E-Build Standard (`src/scenes/glatt/stil.ts`).
+Auftrag des Game Directors vom 16.12.2026: Die Optik ist „ein bisschen zu pixelig“; sie soll glatter und moderner werden, vor allem die Spielfiguren (wirkten „wild“) und die Straßen (Löcher und Fehler). Stilrichtung OV-E1: Vorschlag A „glatt/modern“ (Entscheidung an Claude delegiert, 16.12.2026: A nach Empfehlung). Umgesetzt ist Vorschlag A; der bisherige Pixel-Stil bleibt über `?stil=pixel` erreichbar und ist im E2E-Build Standard (`src/scenes/glatt/stil.ts`).
 
 ### 7.1 OV-1 – Straßen (alle Stile)
 Befund: Mittellinien liefen durch Kreuzungen und Einmündungen; an Knicken endeten beide Fahrbahnen in der Straßenmitte, die Außenecke blieb als Rasenloch stehen; Gehwege endeten an Knicken und Einmündungen vor der Ecke; Sackgassen ohne Abschluss.

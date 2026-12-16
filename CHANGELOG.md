@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht – Optik glatter und moderner (OV-E0, OV-E1 offen, 16.12.2026, 0.9.0-prototype unverändert)
+## Unveröffentlicht – Optik glatter und moderner (OV-E0, OV-E1 = Vorschlag A, 16.12.2026, 0.9.0-prototype unverändert)
 - OV-1 Straßen (alle Stile, nur Darstellungsmodell): Mittellinien enden mit Abstand vor Einmündungen und Kreuzungen, Kreuzungsflächen sind vollständig asphaltiert (an Knicken blieb die Außenecke als Rasenloch), Gehwege laufen an Knicken und Einmündungen bis zur Gegenkante durch, Sackgassen bekommen einen Gehwegabschluss. Kollision und Kartendaten unverändert.
 - OV-2 Figuren (`src/scenes/glatt/`): Spielfigur, 16 Fußgängervarianten, Fußballer und acht Lehrkräfte in Schrägansicht mit Gesicht, vier Richtungen, vier Lauf- und zwei Ruhebilder, Lehrkräfte mit Kennzeichen; zur Laufzeit in vierfacher Auflösung gezeichnet.
 - OV-3 Chunks im Stil `glatt` (`glattPainter.ts`, `glattTiles.ts`): ruhige Bodenmaterialien, Dächer mit Lichtverlauf, weiche Gebäudeschatten, Bäume mit Verlauf, Marktstände mit Streifenmarkise, runde Poller, abgerundete Schilder; Chunks 512 px in doppelter Auflösung (höchstens 16).
