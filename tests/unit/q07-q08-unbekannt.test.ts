@@ -75,6 +75,8 @@ describe('Q07: Grundmenge bei Termwertaufgaben (M06-ALG-01, Niveau 1)', () => {
       expect(Number.isInteger(x)).toBe(true);
       expect(t.solution[0]?.text).toBe(`Der Einsetzwert gehört zur Grundmenge (G = ${g}):`);
       expect(t.solution[0]?.formula).toBe(x < 0 ? `(${x}) \\in G` : `${x} \\in G`);
+      // Keine Doppelklammer beim Einsetzen negativer Zahlen (Q01-Regel, MB-5): T(-9), nicht T((-9)).
+      for (const s of t.solution) expect(s.formula ?? '').not.toContain('((');
     }
     expect(n).toBeGreaterThan(500);
   });

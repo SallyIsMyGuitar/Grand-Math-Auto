@@ -60,6 +60,8 @@ Die Spalte „Betroffene Kompetenzen“ stimmt mit der Spalte „Q-Befunde“ in
 - **Akzeptanzkriterien:** In Aufgabentext, Formel, Hinweisen und Musterlösung aller Varianten und Niveaus kommt kein redundantes Klammerpaar vor (Stichprobe über alle Seeds der Prüfmenge); Werte und erwartete Antworten bleiben unverändert.
 - **Abhängigkeiten:** keine.
 
+- **Weitere Fundstelle (MB-5, 16.12.2026):** In M06-ALG-01 stand beim Einsetzen negativer Zahlen „T((−9))“. Auf Niveau 1 (termwert-ganzzahl, Teil des Rezepts `herr-unbekannt-s1`) korrigiert zu „T(−9)“; auf Niveau 2 (termwert-klammer) und 3 (termwert-mehrfach) offen.
+
 ### Q02 – Rechtschreibfehler und Kleinschreibung
 - **Beschreibung:** M05-GRO-03 erzeugt „länge je stück“ bzw. „preis je stück“, weil der Spaltentitel kleingeschrieben eingefügt wird (`gro03.ts:473`, `toLowerCase`).
 - **Zielanforderung:** Korrekte Rechtschreibung einschließlich Groß- und Kleinschreibung in allen sichtbaren Texten.

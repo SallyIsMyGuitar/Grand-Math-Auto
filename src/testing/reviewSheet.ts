@@ -164,7 +164,7 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
   .befund div { margin-bottom: 18px; }
   code { font-size: 8px; }
   .abb { margin: 4px 0; }
-  .abb svg { max-width: 100%; height: auto; }
+  .abb svg { max-width: 100%; max-height: 190px; width: auto; height: auto; }
   .abb-tabelle { width: auto; margin: 4px 0; }
   .abb-tabelle th, .abb-tabelle td { padding: 2px 4px; }
   .abb-fehler { color: #b00020; font-weight: bold; }

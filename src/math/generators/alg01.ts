@@ -127,7 +127,7 @@ function termwertGanzzahl(rand: RandomSource): Alg1Draft {
     },
     solution: [
       { text: 'Der Einsetzwert gehört zur Grundmenge (G = ℤ):', formula: `(${x}) \\in G` },
-      { text: 'Negative Einsetzwerte in Klammern einsetzen:', formula: `T(${x < 0 ? `(${x})` : String(x)}) = ${a} \\cdot (${x}) + ${katexSigned(b)}` },
+      { text: 'Negative Einsetzwerte in Klammern einsetzen:', formula: `T(${x}) = ${a} \\cdot (${x}) + ${katexSigned(b)}` },
       { text: 'Produkt mit Vorzeichenregel berechnen:', formula: `${a} \\cdot (${x}) = ${a * x}` },
       { text: 'Summe bilden:', formula: `${a * x} + ${katexSigned(b)} = ${maszzahlKatex(wert)}` },
     ],
