@@ -4,6 +4,7 @@ import { InputState } from './input/InputState';
 import { KeyboardSource } from './input/keyboard';
 import { MissionController } from './missions/controller';
 import type { MissionRecipe } from './missions/types';
+import { Missionsziele } from './missions/ziele';
 import { ProgressStore, ZAHLENHEIM_TEACHERS } from './progress';
 import { GameScene } from './scenes/GameScene';
 import { resolveMapSelection, type MapSelection } from './world/maps';
@@ -16,6 +17,8 @@ export interface AppInstance {
   readonly missions: MissionController;
   /** SP-1: Fortschritt der Sitzung (überlebt einen Neustart der Instanz, wenn er von außen übergeben wird). */
   readonly progress: ProgressStore;
+  /** SP-5/SP-6: aktive Zielmarken des laufenden Auftrags (S-E7). */
+  readonly ziele: Missionsziele;
   readonly game: Phaser.Game;
   readonly scene: GameScene;
   /** GRAFIK-06: Welt pausiert hinter der Weltenauswahl (keine Simulation, Bildschleife schläft). */
@@ -54,7 +57,8 @@ export function createApp(
   };
   syncTeachers();
   const offProgress = progress.onChange(syncTeachers);
-  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress);
+  const ziele = new Missionsziele();
+  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, ziele);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,
@@ -76,6 +80,7 @@ export function createApp(
     input,
     missions,
     progress,
+    ziele,
     game,
     scene,
     zurWeltenauswahl: () => {

@@ -197,6 +197,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     fortschritt: (): import('../progress').ProgressState => cur().progress.state,
     setzeFortschritt: (state: import('../progress').ProgressState): void => cur().progress.replace(state),
     entdeckeOrt: (id: string): void => void cur().progress.discoverPlace(id),
+    setzeZiele: (ziele: readonly import('../missions/ziele').MissionsZiel[]): void => cur().ziele.setzen(ziele),
     markt: (): { verkaeufer: { id: string; x: number; y: number }[] } => ({
       verkaeufer: cur().core.marketVendors.map(({ provider: p }) => ({ id: p.id, x: p.x, y: p.y })),
     }),

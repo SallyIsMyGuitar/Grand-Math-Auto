@@ -4,6 +4,7 @@ import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
+import type { Missionsziele } from '../missions/ziele';
 import { entdeckbareOrte, orteInReichweite, type OrtPosition, type ProgressStore } from '../progress';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
@@ -74,6 +75,8 @@ export class GameScene extends Phaser.Scene {
     private readonly mapNotice: string | null = null,
     /** SP-1: Fortschritt der Sitzung (Stufenfreischaltung, Entdeckungen). */
     private readonly progress: ProgressStore | null = null,
+    /** SP-5: Zielmarken des laufenden Auftrags (Minimap, Entdeckerkarte). */
+    private readonly ziele: Missionsziele | null = null,
   ) {
     super('GameScene');
   }
@@ -216,7 +219,7 @@ export class GameScene extends Phaser.Scene {
         this.cameraTarget.setPosition(t.x, t.y);
         cam.centerOn(t.x, t.y);
       }
-    }, this.progress);
+    }, this.progress, this.ziele);
     this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
 

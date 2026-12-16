@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – SP-5 Entdeckerkarte und Zielmarken (S-E7, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/ui/entdeckerkarte.ts`: Karte im Reiter „Karte“ des Abenteuerbuchs mit Straßen, Gebäuden, eigener Position, gefundenen Lehrkräften (Raute), entdeckten besonderen Orten (Quadrat) und weiteren Entdeckungen (Punkt); Unentdecktes erscheint nicht. Legende in Worten.
+- Neu `src/missions/ziele.ts` (`Missionsziele`): aktive Zielmarken des laufenden Auftrags, nicht gespeichert. Die Minimap bleibt (S-E7) und zeigt Ziele als orangen Ring mit Kreuz, Suchbereiche als gestrichelten Kreis (`src/ui/zielmarken.ts`); die Entdeckerkarte ebenso. Gesetzt werden die Ziele ab SP-6 von der Missionsmechanik.
+- Testschnittstelle `__gma.setzeZiele()`. Tests: neue `tests/unit/progress-karte.test.ts`, `tests/e2e/cross/spielsystem-karte.spec.ts`.
+
 ## Unveröffentlicht – SP-4 Abenteuerbuch (16.12.2026, 0.9.0-prototype unverändert)
 - Neu `src/ui/abenteuerbuch.ts`: Abenteuerbuch mit den Reitern Übersicht (Rang, XP bis zum nächsten Rang, Zahlen zu Zahlenheim), Lehrkräfte (gefundene mit Porträt, Spezialgebiet, Sternen, Spezialmission; ungefundene als Silhouette mit Rätselhinweis), Orte (Unentdecktes als „???“), Karte (Platzhalter bis SP-5) und Auszeichnungen (Ränge, Meisterabzeichen).
 - Öffnen über den neuen Knopf „Buch“ unter „Menü“ oder Taste B; pausiert die Welt wie das Menü (gleiche Fokusfalle und Eingabesperre), Esc oder B schließt. Menü und Buch stehen untereinander, damit die obere Leiste im Querformat nicht breiter wird.

@@ -13,6 +13,8 @@ import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
 import { Einblendungen, einblendungenFuer } from './einblendungen';
 import { Abenteuerbuch } from './abenteuerbuch';
+import { Entdeckerkarte } from './entdeckerkarte';
+import type { Missionsziele } from '../missions/ziele';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -60,6 +62,8 @@ export class Hud {
     private readonly onPauseChange: (paused: boolean) => void,
     /** SP-1: Fortschritt (Freischaltung der Stufen, Sterne im Dialog). Ohne Angabe: nur Stufe 1 wählbar. */
     private readonly progress: ProgressStore | null = null,
+    /** SP-5: Zielmarken des laufenden Auftrags (S-E7). */
+    ziele: Missionsziele | null = null,
   ) {
     const touch = detectTouchDevice();
     root.classList.toggle('touch-mode', touch);
@@ -140,7 +144,7 @@ export class Hud {
       return el;
     };
 
-    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core);
+    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, ziele);
     this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input);
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
     const b2 = q<HTMLButtonElement>('[data-slot="action2"]');
@@ -168,7 +172,7 @@ export class Hud {
       const einblendungen = new Einblendungen(root);
       this.einblendungen = einblendungen;
       const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
-      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook());
+      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, ziele));
       const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
       this.listen(buchKnopf, 'click', () => this.openBook());
       this.cleanups.push(() => this.buch?.destroy());
