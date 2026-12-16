@@ -30,13 +30,13 @@ describe('C1: Asset-Auslieferung ausschließlich aus art/atlas', () => {
       ['art/schrift/press-start-2p/OFL.txt', 'art/atlas/OFL-PressStart2P.txt'],
       ['art/schrift/press-start-2p/PressStart2P-Regular.ttf', 'art/atlas/PressStart2P-Regular.ttf'],
       ['art/src/zahlenheim/portraet/zh_por_herr-winkel_v1.png', 'art/atlas/zh_por_herr-winkel_v1.png'],
-      ['art/src/zahlenheim/portraet/zh_por_frau-bruchmann_v1.png', 'art/atlas/zh_por_frau-bruchmann_v1.png'],
-      ['art/src/zahlenheim/portraet/zh_por_frau-kubik_v1.png', 'art/atlas/zh_por_frau-kubik_v1.png'],
-      ['art/src/zahlenheim/portraet/zh_por_frau-mass_v1.png', 'art/atlas/zh_por_frau-mass_v1.png'],
-      ['art/src/zahlenheim/portraet/zh_por_frau-zufall_v1.png', 'art/atlas/zh_por_frau-zufall_v1.png'],
-      ['art/src/zahlenheim/portraet/zh_por_herr-komma_v1.png', 'art/atlas/zh_por_herr-komma_v1.png'],
-      ['art/src/zahlenheim/portraet/zh_por_herr-unbekannt_v1.png', 'art/atlas/zh_por_herr-unbekannt_v1.png'],
-      ['art/src/zahlenheim/portraet/zh_por_herr-ziffer_v1.png', 'art/atlas/zh_por_herr-ziffer_v1.png'],
+      ['art/portraet/zh_por_frau-bruchmann_v1.png', 'art/atlas/zh_por_frau-bruchmann_v1.png'],
+      ['art/portraet/zh_por_frau-kubik_v1.png', 'art/atlas/zh_por_frau-kubik_v1.png'],
+      ['art/portraet/zh_por_frau-mass_v1.png', 'art/atlas/zh_por_frau-mass_v1.png'],
+      ['art/portraet/zh_por_frau-zufall_v1.png', 'art/atlas/zh_por_frau-zufall_v1.png'],
+      ['art/portraet/zh_por_herr-komma_v1.png', 'art/atlas/zh_por_herr-komma_v1.png'],
+      ['art/portraet/zh_por_herr-unbekannt_v1.png', 'art/atlas/zh_por_herr-unbekannt_v1.png'],
+      ['art/portraet/zh_por_herr-ziffer_v1.png', 'art/atlas/zh_por_herr-ziffer_v1.png'],
     ];
     for (const [q, z] of paare) expect(readFileSync(join(ROOT, z!)).equals(readFileSync(join(ROOT, q!))), z).toBe(true);
     const ofl = readFileSync(join(ROOT, 'art/atlas/OFL-PressStart2P.txt'), 'utf8');
