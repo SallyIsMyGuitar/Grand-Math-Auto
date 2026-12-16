@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – LW-5 Fußball in Zahlenheim (L-E11, L-E12, 16.12.2026, 0.9.0-prototype unverändert)
+- Karte: Trainingsfeld (`bolzplatz`) mit Zaun, Toren, Bank, Markierung und Poller-Tor entfernt (harte Fahrzeugcollider 452, Fußgängerkanal 434, 18 Fußgängertore). Betroffene Messwerte in `zahlenheim-h1*.test.ts` und `zahlenheim-abnahme.test.ts` angepasst und begründet.
+- Neu `src/traffic/football.ts`: Fußballspiel mit zwei Mannschaften zu je fünf, Ball, Toren und Anstoß; `GameCore`-Option `football` (Standard wie `traffic`), Spielfigur kann den Ball anstoßen.
+- Fußgänger meiden Sportfelder. Darstellung der Fußballer in Mannschaftsfarben (Palette v2) und des Balls (programmgesteuert). Testschnittstelle `__gma.fussball()`.
+- Tests: neue `tests/unit/football.test.ts` (7), ein E2E-Test in `zahlenheim-verkehr.spec.ts`.
+
 ## Unveröffentlicht – O-5 Porträts aller Lehrkräfte (O-E2, 16.12.2026, 0.9.0-prototype unverändert)
 - Sieben neue Porträts (128 × 128, Palette v2) vom Game Director; im Dialog haben jetzt alle acht Lehrkräfte ein Porträt.
 - Auslieferung über `AUSLIEFERUNG_KOPIEN` (Sollbestand 255 Dateien), Assetregister ergänzt, Tests angepasst.

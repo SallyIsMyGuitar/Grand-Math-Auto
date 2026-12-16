@@ -305,10 +305,10 @@ describe('Zahlenheim: Erreichbarkeit aller Orte, Ausstattung und Darstellung', (
     }
   });
 
-  it('Spielfeldmarkierungen liegen NACH der Rasenfläche und sind sichtbar; auch das Trainingsfeld ist markiert (ZH-R04)', () => {
+  it('Spielfeldmarkierungen liegen NACH der Rasenfläche und sind sichtbar (ZH-R04); das Trainingsfeld ist entfernt (LW-5)', () => {
     const items = map.renderModel?.items ?? [];
     expect(items.length).toBeGreaterThan(0);
-    for (const id of ['fussballplatz', 'bolzplatz']) {
+    for (const id of ['fussballplatz']) {
       const plaza = (spec.plazas ?? []).find((p) => p.id.includes(id));
       expect(plaza, id).toBeDefined();
       if (!plaza) continue;
@@ -318,11 +318,9 @@ describe('Zahlenheim: Erreichbarkeit aller Orte, Ausstattung und Darstellung', (
       expect(lines.length, `${id}: Markierungselemente`).toBeGreaterThanOrEqual(3);
       for (const { idx } of lines) expect(idx, `${id}: Markierung vor dem Rasen`).toBeGreaterThan(fillIdx);
     }
-    // Strafräume nur auf dem großen Spielfeld.
-    const big = (spec.plazas ?? []).find((p) => p.id.includes('fussballplatz'));
-    const small = (spec.plazas ?? []).find((p) => p.id.includes('bolzplatz'));
-    const count = (r: Rect): number => items.filter((i) => i.layer === 'plaza' && i.fill === 0xeef3ee && i.bounds.x >= r.x && i.bounds.x + i.bounds.w <= r.x + r.w && i.bounds.y >= r.y && i.bounds.y + i.bounds.h <= r.y + r.h).length;
-    expect(count(big!.rect)).toBeGreaterThan(count(small!.rect));
+    // LW-5 (Game Director 16.12.2026): das lange, schmale Trainingsfeld ist aus der Karte entfernt; einziges Sportfeld ist der Fußballplatz.
+    expect((spec.plazas ?? []).find((p) => p.id.includes('bolzplatz'))).toBeUndefined();
+    expect((spec.plazas ?? []).filter((p) => p.surface === 'sport').map((p) => p.id)).toEqual(['fussballplatz']);
   });
 
   it('Freibadbecken ist ein physisches Wasserobjekt: blockiert Fußgänger und Fahrzeug, Rand bleibt begehbar (ZH-R03)', () => {

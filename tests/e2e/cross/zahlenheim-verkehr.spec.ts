@@ -57,6 +57,18 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('LW-5: auf dem Fußballplatz spielen zehn Fußballer, der Ball rollt', async ({ page }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    type Spiel = { spieler: { x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] };
+    const spiel = (): Promise<Spiel | null> => page.evaluate(() => (window as unknown as { __gma: { fussball(): Spiel | null } }).__gma.fussball());
+    const a = (await spiel())!;
+    expect(a.spieler).toHaveLength(10);
+    await simWait(page, 4);
+    const b = (await spiel())!;
+    expect(Math.hypot(b.ball.x - a.ball.x, b.ball.y - a.ball.y)).toBeGreaterThan(20);
+    expect(errors).toEqual([]);
+  });
+
   test('Diedorf-Testfixture bleibt ohne Verkehr, auch mit ?verkehr=an', async ({ page }) => {
     const errors = await openGame(page, '?verkehr=an');
     expect(await verkehr(page)).toBeNull();

@@ -2,6 +2,7 @@ import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config'
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { CAR, createVehicle, stepVehicle, type VehicleInput, type VehicleState } from '../entities/vehicle';
 import { buildLaneGraph } from '../traffic/laneGraph';
+import { FootballSim } from '../traffic/football';
 import { PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
@@ -94,6 +95,8 @@ export interface GameCoreOptions {
   pedestrians?: boolean;
   /** Zahl der Fußgänger (Tests); sonst `PEDESTRIAN_COUNT`. */
   pedestrianCount?: { sidewalk: number; plaza: number };
+  /** Fußballspiel auf dem Fußballplatz (LW-5); Standard wie `traffic`. */
+  football?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -135,6 +138,8 @@ export class GameCore {
   readonly traffic: TrafficSim | null;
   /** Fußgänger (LW-3); null ohne Fußgänger. */
   readonly pedestrians: PedestrianSim | null;
+  /** Fußballspiel (LW-5); null ohne Fußballplatz oder ohne Option. */
+  readonly football: FootballSim | null;
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -148,6 +153,8 @@ export class GameCore {
       ? new PedestrianSim(buildWalkGraph(lanes, spec, map.playerColliders), spec.plazas ?? [], spec.areas ?? [], map.playerColliders,
         options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? PEDESTRIAN_COUNT)
       : null;
+    const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
+    this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
   }
 
   get activeVehicle(): VehicleState | null {
@@ -193,7 +200,9 @@ export class GameCore {
       this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.map.playerColliders);
       if (this.pushPlayerOutOf(this.dynamicBodies())) this.touchingObstacle = true;
     }
-    this.pedestrians?.step(dt, this.mode === 'onFoot' ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null, this.vehicleCircles());
+    const onFoot = this.mode === 'onFoot' ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
+    this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
+    this.football?.step(dt, onFoot);
     this.traffic?.step(dt, this.trafficObstacles());
   }
 
@@ -208,9 +217,9 @@ export class GameCore {
     return out;
   }
 
-  /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge und Fußgänger. */
+  /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge, Fußgänger und Fußballer. */
   private dynamicBodies(): { x: number; y: number; r: number }[] {
-    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? [])];
+    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? [])];
   }
 
   /**
