@@ -6,8 +6,9 @@ import type { Rect } from '../world/types';
  * gespielt.“). Szene ohne Spielmechanik: zwei Mannschaften zu je fünf Figuren (Torwart und vier Feldspieler) spielen mit einem
  * Ball auf die beiden Tore. Einfaches Verhalten: Der ballnächste Feldspieler jeder Mannschaft läuft zum Ball, die übrigen halten
  * ihre Position und rücken mit dem Ball mit; am Ball wird nach vorn gepasst oder aufs Tor geschossen; der Torwart folgt dem
- * Ball auf der Torlinie. Nach einem Tor gibt es Anstoß. Die Spielfigur kann den Ball anstoßen (ohne Folgen); die Spieler halten
- * vor ihr an. Reine Logik ohne Phaser, deterministisch bei gleichem Seed.
+ * Ball auf der Torlinie. Nach einem Tor gibt es Anstoß. Die Spielfigur kann den Ball anstoßen; die Spieler halten vor ihr an.
+ * FB-E1: Geht der Ball ins Tor und hat ihn zuletzt die Spielfigur berührt, zählt `spielfigurTore` hoch (beide Tore; ein Abpraller
+ * an der Bande ändert daran nichts, ein Schuss eines Fußballers danach schon). Reine Logik ohne Phaser, deterministisch bei gleichem Seed.
  */
 
 export const FOOTBALL_PLAYER_RADIUS = 6;
@@ -76,6 +77,10 @@ export class FootballSim {
   private readonly rng: RandomSource;
   private pause = 0;
   private kickoffTeam: 0 | 1 = 0;
+  /** FB-E1: Wer den Ball zuletzt berührt hat. */
+  private lastTouch: 'spielfigur' | 'fussballer' | null = null;
+  /** FB-E1: Tore, bei denen die Spielfigur den Ball zuletzt berührt hat (seit Spielbeginn). */
+  spielfigurTore = 0;
   /** Spielfläche innerhalb des Zauns. */
   private readonly inner: Rect;
 
@@ -144,6 +149,7 @@ export class FootballSim {
     this.ball.vx = 0;
     this.ball.vy = 0;
     this.kickoffTeam = team;
+    this.lastTouch = null;
     for (const p of this.players) {
       const h = this.home(p);
       // Beim Anstoß stehen alle in der eigenen Hälfte.
@@ -269,11 +275,12 @@ export class FootballSim {
     this.ball.vx = Math.cos(a) * speed;
     this.ball.vy = Math.sin(a) * speed;
     p.cooldown = KICK_COOLDOWN;
+    this.lastTouch = 'fussballer';
   }
 
   private stepBall(dt: number, player: Circle | null): void {
     const b = this.ball;
-    // Spielfigur stößt den Ball an (ohne Folgen).
+    // Spielfigur stößt den Ball an.
     if (player) {
       const dx = b.x - player.x;
       const dy = b.y - player.y;
@@ -281,6 +288,7 @@ export class FootballSim {
       if (d < player.r + BALL_RADIUS + 1 && d > 0) {
         b.vx = (dx / d) * 200;
         b.vy = (dy / d) * 200;
+        this.lastTouch = 'spielfigur';
       }
     }
     const v = Math.hypot(b.vx, b.vy);
@@ -299,6 +307,8 @@ export class FootballSim {
     if (inMouth && (b.x <= left || b.x >= right)) {
       const scorer: 0 | 1 = b.x >= right ? 0 : 1;
       this.score[scorer]++;
+      if (this.lastTouch === 'spielfigur') this.spielfigurTore++;
+      this.lastTouch = null;
       b.vx = 0;
       b.vy = 0;
       b.x = b.x >= right ? right + 4 : left - 4;

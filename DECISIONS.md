@@ -1,5 +1,5 @@
 # Entscheidungsregister
-Vollständige Historie aller Entscheidungen seit der Konzeptphase (02.12.2026). Frühere Einträge verweisen auf Phasen, Roadmap und Pakete, die nicht mehr gelten; maßgeblich ist der jeweils spätere Eintrag, insbesondere DOK-E1 am Ende.
+Vollständige Historie aller Entscheidungen seit der Konzeptphase (02.12.2026). Frühere Einträge verweisen auf Phasen, Roadmap und Pakete, die nicht mehr gelten; maßgeblich ist der jeweils spätere Eintrag, insbesondere DOK-E1.
 
 **Hinweis (08.12.2026):** Die konzeptionelle Neuausrichtung (D25, N01–N100, Abschnitt „Konzeptionelle Neuausrichtung“ am Ende) löst mehrere der folgenden Konzeptentscheidungen ganz oder teilweise ab. Sie bleiben als historischer Stand erhalten und sind im Statusfeld gekennzeichnet.
 
@@ -1590,3 +1590,9 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | DOK-E0 | Auftrag des Game Directors vom 17.12.2026: Alle Hinweise auf frühere Bauvorhaben (Meilensteine, Roadmaps, Phasenpläne) entfernen; „wir bauen gerade komplett anders, als wir ursprünglich geplant hatten“, und es wird so weitergebaut. | Die Roadmap-Pause (D25) und der Phasenplan (Phase 0–7, P2.4/P2.5, WORLD-01 bis REL-01) sind aufgehoben. Gebaut wird nach einzelnen Aufträgen des Game Directors. |
 | DOK-E1 | Alte Doku-Historie wird gelöscht, nicht archiviert; die Git-Historie reicht (Entscheidungskarte, Empfehlung). | `ROADMAP.md` und `DESIGN_SYSTEM.md` entfernt; `TASKS.md` ist die Liste offener Punkte; Prüfprotokolle je Phase aus `TESTING.md`, Modellzuordnungen aus `AGENTS.md` und der historische Teil von `CURRICULUM.md` entfernt; `README.md`, `ARCHITECTURE.md`, `GDD.md` und `WORLD_ZAHLENHEIM.md` beschreiben den Ist-Stand. `DECISIONS.md` und `CHANGELOG.md` bleiben als Historie. Im Spiel entfallen „Technischer Prototyp“ und „Kartenprototyp – provisorische Karte“. |
+
+## Tor beim Fußballspiel (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FB-A1 | Auftrag des Game Directors vom 17.12.2026: Wer beim Fußballspiel auf dem Fußballplatz mit der Spielfigur ein Tor schießt, bekommt Sonder-XP bzw. einen Sonderpunkt. Löst „Ball anstoßen ohne Folgen“ aus LW-5 ab. | `SPIELSYSTEM.md` 3.1, 4, 6; `LEBENDIGE_WELT.md` LW-5 |
+| FB-E1 | Belohnung (Entscheidungskarte, abweichend von der Empfehlung „10 XP je Tor für die ersten 10 Tore“): **das erste Tor einmalig 30 XP und die Auszeichnung „Volltreffer“**, jedes weitere Tor nur die Einblendung „Tor!“. Ein Tor zählt, wenn die Spielfigur den Ball zuletzt berührt hat (beide Tore). Volltreffer wird im Spielstandscode gesichert (Version 2, Version 1 bleibt lesbar) und zählt nicht zum Meisterabzeichen. | `src/traffic/football.ts`, `src/progress/model.ts`, `src/progress/code.ts` |

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Tor beim Fußballspiel (FB-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Schießt die Spielfigur beim Fußballspiel ein Tor (sie hat den Ball zuletzt berührt), gibt es beim ersten Mal einmalig 30 XP und die Auszeichnung „Volltreffer“, danach bei jedem Tor die Einblendung „Tor!“ ohne XP.
+- `FootballSim.spielfigurTore`, `scoreGoal` im Fortschrittsmodell, Ereignis `tor`; Abenteuerbuch zeigt „Volltreffer“ unter den Auszeichnungen.
+- Spielstandscode Version 2 (weiterhin 20 Zeichen) mit Auszeichnungsbit; Codes der Version 1 bleiben gültig.
+- Tests: Unit-Tests für Tor-Zuordnung, Belohnung und Code (auch Version 1); E2E `spielsystem-tor.spec.ts`; Testschnittstelle `__gma.setzeBall()`.
+
 ## Unveröffentlicht – Dokumentation auf Ist-Stand (DOK-E0, DOK-E1, 17.12.2026, 0.9.0-prototype unverändert)
 - Entfernt: `ROADMAP.md`, `DESIGN_SYSTEM.md`, Phasen- und Pakethistorie aus `TASKS.md`, `TESTING.md`, `AGENTS.md`, `CURRICULUM.md`, Bestandsaufnahme des alten Prototyps aus `WORLD_ZAHLENHEIM.md`.
 - Neu gefasst: `README.md` (was im Spiel steckt), `TASKS.md` (offene Punkte), `AGENTS.md` (Arbeitsweise), `ARCHITECTURE.md` (Module), `TESTING.md` (Strategie, CI, iPad-Prüfliste), `GDD.md` (Kopf, Auftraggeber, Abschnitt 16).

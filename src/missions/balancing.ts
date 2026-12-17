@@ -17,6 +17,8 @@ export const XP_REWARD = {
   specialMission: 100,
   specialPlace: 50,
   discoveryPlace: 20,
+  /** Erstes Tor der Spielfigur beim Fußballspiel (FB-E1, einmalig). */
+  firstGoal: 30,
 } as const;
 
 /** Mindestzahl richtiger Erstversuche für einen Stern: 80 %, aufgerundet (3 von 3, 4 von 5, 8 von 10). */
