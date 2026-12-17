@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – T-1 Türen öffnen beim Draufgehen (T-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- Gebäude in Zahlenheim werden durch Hineinlaufen in die Außentür betreten und durch Hineinlaufen in die Türöffnung des Raums verlassen, ohne Aktionstaste (`GameCore.autoDoor`). „Betreten“ und „Verlassen“ entfallen als Aktionen.
+- Sperre nach jedem Durchgang, bis die Steuerung losgelassen oder deutlich anders gelenkt wird. Testschnittstelle `__gma.gebaeude()` liefert je Tür die Laufrichtung hinein.
+- Tests: `tests/unit/interiors.test.ts` (17, angepasst und erweitert), `zahlenheim-gebaeude.spec.ts` läuft per Pfeiltaste hinein und hinaus.
+
 ## Unveröffentlicht – Abnahme und Freischaltung der Stufen 2 und 3 (M-F6, 17.12.2026, 0.9.0-prototype unverändert)
 - Game Director: Prüfvorlagen der Stufen 2 und 3 (alle acht Lehrkräfte, M06-FRAC-03) und Einstufung der vernetzenden Aufgaben abgenommen („alles abgenommen“).
 - Alle 16 Rezepte `<lehrkraft>-s2/-s3` auf `offered: true`. Der bisherige Annahmedialog zeigt weiterhin das erste Angebot (Stufe 1); Stufe 2 und 3 werden erreichbar, sobald die Stufenwahl des Spielsystems gemergt ist.

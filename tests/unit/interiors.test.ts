@@ -14,6 +14,29 @@ const spec = buildZahlenheimSpec();
 const map = loadWorld(spec, { characters: TEACHERS });
 const press: InputFrame = { ...NO_INPUT, action1Pressed: true };
 
+/** Steuerrichtung in das Gebäude hinein (entgegen der Blickrichtung beim Verlassen). */
+function inward(door: { outsideFacing: number }): InputFrame {
+  return { ...NO_INPUT, axisX: Math.round(-Math.cos(door.outsideFacing)), axisY: Math.round(-Math.sin(door.outsideFacing)) };
+}
+
+/** T-1: vom Türpunkt aus gegen die Tür laufen (höchstens 1 s), bis der Innenraum wechselt. */
+function walkIn(core: GameCore, door: { outside: { x: number; y: number }; outsideFacing: number }): void {
+  core.player.x = door.outside.x;
+  core.player.y = door.outside.y;
+  for (let i = 0; i < 60 && core.interiorId === null; i++) core.step(1 / 60, inward(door));
+  // Steuerung loslassen (hebt die Türsperre auf).
+  core.step(1 / 60, NO_INPUT);
+}
+
+/** T-1: im Raum in die Türöffnung nach unten laufen (höchstens 1 s). */
+function walkOut(core: GameCore): void {
+  const room = core.currentInterior!;
+  core.player.x = room.exit.x;
+  core.player.y = room.exit.y - 4;
+  core.step(1 / 60, NO_INPUT);
+  for (let i = 0; i < 60 && core.interiorId !== null; i++) core.step(1 / 60, { ...NO_INPUT, axisY: 1 });
+}
+
 /** Erreichbarkeit zu Fuß vom Startpunkt (Raster 8 px, Kollision der Spielfigur). */
 function reachableFromStart(): (x: number, y: number) => boolean {
   const C = 8;
@@ -97,15 +120,18 @@ describe('Betretbare Gebäude (GB-1)', () => {
   });
 });
 
-describe('Betreten und Verlassen (GB-1)', () => {
-  it('jede Tür: Betreten, NPC ansprechen, Verlassen an derselben Tür', () => {
+describe('Betreten und Verlassen (GB-1, T-1 Tür beim Draufgehen)', () => {
+  it('jede Tür: Hineinlaufen, NPC ansprechen, Hinauslaufen an derselben Tür; keine Aktionstaste an Türen', () => {
     const core = new GameCore(map);
     for (const door of core.doors) {
       core.player.x = door.outside.x;
       core.player.y = door.outside.y;
-      expect(core.getContextActions()[0]?.label, door.id).toBe('Betreten');
-      core.step(1 / 60, press);
-      expect(core.interiorId).toBe(door.interiorId);
+      expect(core.getContextActions().map((a) => a.label), door.id).not.toContain('Betreten');
+      // Stehen vor der Tür oder Aktionstaste öffnet nichts
+      core.step(1 / 60, NO_INPUT);
+      expect(core.interiorId).toBeNull();
+      walkIn(core, door);
+      expect(core.interiorId, door.id).toBe(door.interiorId);
       const room = core.currentInterior!;
       expect(core.overworldPosition()).toEqual(door.outside);
       // Keine Fahrzeuge und keine Lehrkräfte im Innenraum
@@ -121,21 +147,19 @@ describe('Betreten und Verlassen (GB-1)', () => {
       // Verlassen
       core.player.x = room.exit.x;
       core.player.y = room.exit.y - 4;
-      expect(core.getContextActions()[0]?.label).toBe('Verlassen');
-      core.step(1 / 60, press);
+      expect(core.getContextActions().map((a) => a.label)).not.toContain('Verlassen');
+      walkOut(core);
       expect(core.interiorId).toBeNull();
       expect({ x: core.player.x, y: core.player.y }).toEqual(door.outside);
     }
   });
 
-  it('Wände halten die Spielfigur im Raum (auch an der Türöffnung)', () => {
+  it('Wände halten die Spielfigur im Raum; neben der Türöffnung führt nach unten laufen nicht hinaus', () => {
     const core = new GameCore(map);
     const door = core.doors[0]!;
-    core.player.x = door.outside.x;
-    core.player.y = door.outside.y;
-    core.step(1 / 60, press);
+    walkIn(core, door);
     const room = core.currentInterior!;
-    core.player.x = room.exit.x;
+    core.player.x = room.floor.x + 40;
     core.player.y = room.exit.y;
     for (let i = 0; i < 120; i++) core.step(1 / 60, { ...NO_INPUT, axisY: 1 });
     expect(core.player.y).toBeLessThan(room.bounds.y + room.bounds.h);
@@ -143,6 +167,46 @@ describe('Betreten und Verlassen (GB-1)', () => {
     for (let i = 0; i < 240; i++) core.step(1 / 60, { ...NO_INPUT, axisX: -1, axisY: -1 });
     expect(core.player.x).toBeGreaterThanOrEqual(room.floor.x + PLAYER.radius - 0.001);
     expect(core.player.y).toBeGreaterThanOrEqual(room.floor.y + PLAYER.radius - 0.001);
+  });
+
+  it('seitlich an der Tür vorbeilaufen oder von ihr weg öffnet nichts', () => {
+    const core = new GameCore(map);
+    for (const door of core.doors) {
+      const inn = inward(door);
+      for (const input of [{ ...NO_INPUT, axisX: inn.axisY, axisY: inn.axisX }, { ...NO_INPUT, axisX: -inn.axisX, axisY: -inn.axisY }]) {
+        core.player.x = door.outside.x;
+        core.player.y = door.outside.y;
+        for (let i = 0; i < 20 && core.interiorId === null; i++) core.step(1 / 60, input);
+        // Seitlich kann man in eine Nachbartür laufen (z. B. Bäckerei → Eisdiele), nie durch diese Tür.
+        expect(core.interiorId, door.id).not.toBe(door.interiorId);
+        if (core.interiorId !== null) core.leaveInterior();
+        core.step(1 / 60, NO_INPUT);
+      }
+    }
+  });
+
+  it('weiter gehaltene Richtung nach dem Durchgang führt nicht sofort zurück', () => {
+    const core = new GameCore(map);
+    for (const door of core.doors) {
+      if (core.interiorId !== null) core.leaveInterior();
+      core.step(1 / 60, NO_INPUT);
+      core.player.x = door.outside.x;
+      core.player.y = door.outside.y;
+      for (let i = 0; i < 60 && core.interiorId === null; i++) core.step(1 / 60, inward(door));
+      expect(core.interiorId).toBe(door.interiorId);
+      // Richtung festhalten: auch bei einer Tür auf der Nordseite (hinein = nach unten) nicht gleich wieder hinaus
+      for (let i = 0; i < 90; i++) core.step(1 / 60, inward(door));
+      expect(core.interiorId, door.id).toBe(door.interiorId);
+    }
+    // Nach dem Loslassen wirkt die Innentür wieder
+    walkOut(core);
+    expect(core.interiorId).toBeNull();
+    // Hinaus mit gehaltener Richtung nach unten: bei einer Südtür steht man vor der Tür und geht weiter weg
+    const south = core.doors.find((d) => Math.abs(d.outsideFacing - Math.PI / 2) < 1e-9)!;
+    walkIn(core, south);
+    walkOut(core);
+    for (let i = 0; i < 30; i++) core.step(1 / 60, { ...NO_INPUT, axisY: 1 });
+    expect(core.interiorId).toBeNull();
   });
 
   it('im Fahrzeug gibt es kein Betreten; ohne Option `interiors` keine Türen', () => {
@@ -228,9 +292,7 @@ describe('Weitere Personen im Innenraum (G-E5)', () => {
     const missions = new MissionController();
     for (const door of core.doors) {
       if (core.interiorId !== null) core.leaveInterior();
-      core.player.x = door.outside.x;
-      core.player.y = door.outside.y;
-      core.step(1 / 60, press);
+      walkIn(core, door);
       const room = core.currentInterior!;
       for (const person of room.people) {
         // Von einer freien Seite herantreten (unten, oben, links, rechts)

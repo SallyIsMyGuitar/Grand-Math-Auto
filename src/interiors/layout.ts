@@ -14,10 +14,10 @@ export const ROOM_WALL = 16;
 export const ROOM_DOOR_W = 32;
 /** Abstand der Innenraumfelder außerhalb der Karte. */
 const FIELD = { w: 640, h: 480, gap: 512, cols: 6 } as const;
-/** Reichweite (Spielfigur – Türpunkt) für „Betreten“ und „Verlassen“. */
-export const DOOR_REACH = 28;
+/** Abstand des Außentürpunkts vom Berührpunkt der Tür (Spielfigur mit ihrem Radius an der Gebäudekante). */
+export const DOOR_OUTSIDE_GAP = 4;
 /** Abstand des Außentürpunkts von der Gebäudekante (Spielfigur steht frei vor der Wand). */
-const DOOR_OUTSIDE = PLAYER.radius + 4;
+const DOOR_OUTSIDE = PLAYER.radius + DOOR_OUTSIDE_GAP;
 
 /** Einrichtungsgegenstand (kollidierend, Darstellung je Art). */
 export type FurnitureKind = 'theke' | 'regal' | 'tisch' | 'werkbank' | 'heu' | 'kiste' | 'bank' | 'pult';
@@ -33,7 +33,7 @@ export interface Door {
   readonly interiorId: string;
   readonly buildingId: string;
   readonly side: DoorSide;
-  /** Interaktionspunkt vor der Tür und Rückkehrposition beim Verlassen. */
+  /** Punkt vor der Tür und Rückkehrposition beim Verlassen. */
   readonly outside: Vec2;
   /** Blickrichtung beim Verlassen (vom Gebäude weg). */
   readonly outsideFacing: number;
@@ -60,7 +60,7 @@ export interface Interior {
   readonly furniture: readonly Furniture[];
   /** Startposition nach dem Betreten (vor der Innentür). */
   readonly entry: Vec2;
-  /** Interaktionspunkt „Verlassen“ (Innentür, Südwand). */
+  /** Punkt vor der Innentür (Südwand); wer von hier nach unten läuft, verlässt den Raum (T-1). */
   readonly exit: Vec2;
   /** Türöffnung der Südwand (Darstellung). */
   readonly exitMark: Rect;
@@ -186,7 +186,7 @@ export function buildRoom(spec: EnterableBuildingSpec, origin: Vec2, doors: Door
     { x: bounds.x, y: bounds.y, w: bounds.w, h: t },
     { x: bounds.x, y: bounds.y, w: t, h: bounds.h },
     { x: bounds.x + bounds.w - t, y: bounds.y, w: t, h: bounds.h },
-    // Südwand mit Türöffnung, dahinter ein Türblatt-Riegel: der Raum ist geschlossen, verlassen wird nur per Aktion.
+    // Südwand mit Türöffnung, dahinter ein Türblatt-Riegel: der Raum ist geschlossen, verlassen wird durch Hineinlaufen in die Öffnung (T-1).
     { x: bounds.x, y: floor.y + h, w: doorX - bounds.x, h: t },
     { x: doorX + ROOM_DOOR_W, y: floor.y + h, w: bounds.x + bounds.w - doorX - ROOM_DOOR_W, h: t },
     { x: doorX, y: floor.y + h + 6, w: ROOM_DOOR_W, h: t - 6 },

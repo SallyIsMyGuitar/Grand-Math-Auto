@@ -90,3 +90,10 @@ Passanten ansprechbar, Markt mit Verkäufern und Fußballfeld gehören zum Threa
 - Gestalterische Abnahme der Innenräume (Bilder im Draft-PR); Porträts der NPCs sind nicht vorgesehen.
 - iPad-Prüfung; Codex-Review.
 - Kein Spielstand: Der Aufenthaltsort im Innenraum wird nicht gespeichert (P2.5 zurückgestellt).
+
+## T-1 Tür beim Draufgehen (T-E1, 16.12.2026)
+- Außentür: Wer zu Fuß gegen die Tür läuft (Steuerrichtung ins Gebäude, Abstand zum Berührpunkt höchstens 10 px), betritt den Innenraum sofort. Innentür: Wer im Raum nach unten in die Türöffnung läuft, steht wieder vor der benutzten Außentür.
+- Keine Aktionstaste mehr an Türen; die Beschriftungen „Betreten“ und „Verlassen“ entfallen. Tastatur und Touch-Stick wirken gleich.
+- Sperre nach dem Durchgang, bis die Steuerung losgelassen oder deutlich anders gelenkt wird; so führt eine gehaltene Richtung (z. B. bei Türen auf der Nordseite) nicht sofort wieder hinaus.
+- Code: `GameCore.autoDoor` (`src/game/core.ts`), Konstanten `DOOR_PUSH_DOT`, `DOOR_TRIGGER`, `DOOR_OUTSIDE_GAP`. Tests: `tests/unit/interiors.test.ts`, `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`.
+- Die Zeile GB-1 oben und G-E0 (Betreten über die Aktionstaste) sind insoweit durch T-E1 überholt.
