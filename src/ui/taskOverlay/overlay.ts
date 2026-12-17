@@ -28,6 +28,10 @@ import {
 import { el, focusableIn } from './dom';
 import { renderFigureInto } from './figure';
 import { setMath } from './math';
+import { tausenderGliederung } from '../../math/generators/tausender';
+
+/** Anzeigeform je Aufgabe (Q03), einmal berechnet. */
+const ANZEIGE = new WeakMap<MathTask, MathTask>();
 
 export interface TaskOverlayOptions {
   /** Elternelement des Overlays (Standard: document.body). */
@@ -212,10 +216,16 @@ export class TaskOverlay {
     return this.state.mission;
   }
 
+  /** Aktuelle Aufgabe in Anzeigeform: Tausendergliederung (Q03) aller sichtbaren Bestandteile; Werte unverändert. */
   private get current(): MissionTask {
     const t = this.mission.tasks[this.mission.currentIndex];
     if (t === undefined) throw new Error('Keine aktuelle Aufgabe');
-    return t;
+    let anzeige = ANZEIGE.get(t.task);
+    if (anzeige === undefined) {
+      anzeige = tausenderGliederung(t.task);
+      ANZEIGE.set(t.task, anzeige);
+    }
+    return { ...t, task: anzeige };
   }
 
   /** Eingaben sind nur für eine offene Aufgabe ohne Musterlösung zulässig (nach `correct` und nach der Musterlösung gesperrt). */
@@ -645,8 +655,21 @@ export class TaskOverlay {
     done.focus({ preventScroll: true });
   }
 
-  /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern. Werte vorläufig, nichts wird gespeichert. */
+  /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern (Werte S-E1). Gebucht wird über den MissionController (SP-1). */
   private renderEvaluation(mission: ActiveMission): HTMLElement {
+    if (mission.zweck) {
+      // SP-6: Zugangsrätsel und Schritte einer Spezialmission haben eine feste Belohnung statt XP und Stern.
+      const [kopf, zeile] =
+        mission.zweck === 'zugang'
+          ? ['Rätsel gelöst! Der Weg ist frei.', 'Belohnung: ein neuer besonderer Ort (+50 XP).']
+          : ['Schritt geschafft!', 'Die Belohnung gibt es, wenn die ganze Spezialmission erledigt ist.'];
+      return el(
+        'div',
+        { class: 'gma-ov-result', attrs: { 'data-ov': 'result', 'data-zweck': mission.zweck } },
+        el('p', { class: 'gma-ov-result-line', attrs: { 'data-ov': 'result-zweck' }, text: kopf }),
+        el('p', { class: 'gma-ov-result-line', attrs: { 'data-ov': 'result-xp' }, text: zeile }),
+      );
+    }
     const ev = evaluateMission(mission);
     const starText = !ev.starAvailable
       ? 'Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.'

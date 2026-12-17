@@ -3,6 +3,7 @@ import { testMissionDefinition } from '../../../src/testing/fixtureMissions';
 import { expect, test, type Page } from '@playwright/test';
 import { generateMissionTasks } from '../../../src/missions';
 import { generateTask } from '../../../src/math/registry';
+import { gliedereText } from '../../../src/math/generators/tausender';
 import { typedCorrect, type Typed } from '../../unit/overlayTyping';
 import { FAMILIES, LEVELS, api, expectOverlayOpen, fieldText, openTask, openTestView, ov, progress, taskQuery, typeKeypad } from './helpers';
 import { pickAll } from './seeds';
@@ -102,7 +103,7 @@ test.describe('Aufgabenoverlay: Hilfekette und Musterlösung', () => {
     await expect(ov(page, 'help-button')).toHaveText('Hilfe: Hinweis 1');
     await expect(ov(page, 'help')).toBeHidden();
     await ov(page, 'help-button').click();
-    await expect(ov(page, 'hint1')).toContainText(task.hint1.text);
+    await expect(ov(page, 'hint1')).toContainText(gliedereText(task.hint1.text));
     await expect(ov(page, 'hint2')).toHaveCount(0);
     await expect(ov(page, 'help-button')).toHaveText('Hilfe: Hinweis 2');
     // Nach Hinweis 1 sind Antwortversuche möglich
@@ -111,7 +112,7 @@ test.describe('Aufgabenoverlay: Hilfekette und Musterlösung', () => {
     expect((await progress(page)).incorrectAttempts).toBe(1);
     await ov(page, 'help-button').click();
     await expect(ov(page, 'hint1')).toBeVisible();
-    await expect(ov(page, 'hint2')).toContainText(task.hint2.text);
+    await expect(ov(page, 'hint2')).toContainText(gliedereText(task.hint2.text));
     await expect(ov(page, 'solution')).toHaveCount(0);
     await expect(ov(page, 'help-button')).toHaveText('Hilfe: Musterlösung');
     await expect(ov(page, 'check')).toBeVisible();
@@ -143,12 +144,12 @@ test.describe('Aufgabenoverlay: Hilfekette und Musterlösung', () => {
     await openTestView(page, `?mode=mission-lehrkraft-01-brueche&seed=skip`);
     const expectedTasks = generateMissionTasks(testMissionDefinition('mission-lehrkraft-01-brueche'), 'skip');
     await expectOverlayOpen(page);
-    await expect(ov(page, 'prompt')).toHaveText(expectedTasks[0]!.prompt);
+    await expect(ov(page, 'prompt')).toHaveText(gliedereText(expectedTasks[0]!.prompt));
     for (let i = 0; i < 3; i++) await ov(page, 'help-button').click();
     const before = (await api(page, (a) => a.events())).length;
     await ov(page, 'next').click();
     await expect(ov(page, 'count')).toHaveText('Aufgabe 2 von 5');
-    await expect(ov(page, 'prompt')).toHaveText(expectedTasks[1]!.prompt);
+    await expect(ov(page, 'prompt')).toHaveText(gliedereText(expectedTasks[1]!.prompt));
     const state = await api(page, (a) => a.state() as unknown as { mission: { tasks: { progress: { result: string; help: number } }[]; currentIndex: number } });
     expect(state.mission.tasks[0]!.progress).toMatchObject({ result: 'skipped', help: 3 });
     expect(state.mission.currentIndex).toBe(1);
@@ -199,7 +200,7 @@ test.describe('Aufgabenoverlay: vollständige Missionen mit dem Missionskern', (
     const tasks = generateMissionTasks(testMissionDefinition('mission-lehrkraft-01-brueche'), 'lauf-1');
     for (let i = 0; i < tasks.length; i++) {
       await expect(ov(page, 'count')).toHaveText(`Aufgabe ${i + 1} von 5`);
-      await expect(ov(page, 'prompt')).toHaveText(tasks[i]!.prompt);
+      await expect(ov(page, 'prompt')).toHaveText(gliedereText(tasks[i]!.prompt));
       await expect(page.locator('[data-ov="abort"]')).toBeVisible();
       if (i === 0) {
         // selbstständig im ersten Versuch
@@ -253,7 +254,7 @@ test.describe('Aufgabenoverlay: vollständige Missionen mit dem Missionskern', (
     const tasks = generateMissionTasks(testMissionDefinition('mission-terminal-01-gemischt'), 'lauf-2');
     expect(new Set(tasks.map((t) => t.generatorId)).size).toBe(5);
     for (let i = 0; i < tasks.length; i++) {
-      await expect(ov(page, 'prompt')).toHaveText(tasks[i]!.prompt);
+      await expect(ov(page, 'prompt')).toHaveText(gliedereText(tasks[i]!.prompt));
       const typed = typedCorrect(tasks[i]!);
       if (typed.kind === 'number') await page.keyboard.type(typed.text);
       else if (typed.kind === 'fraction') await page.keyboard.type(`${typed.num}/${typed.den}`);
@@ -327,9 +328,9 @@ test.describe('Aufgabenoverlay: Gesamtprüfung (alle Familien, alle Stufen, voll
         await expectOverlayOpen(page);
         // Hilfe jederzeit für eine offene Aufgabe: sofort, ohne Antwortversuch
         await ov(page, 'help-button').click();
-        await expect(ov(page, 'hint1')).toContainText(task.hint1.text);
+        await expect(ov(page, 'hint1')).toContainText(gliedereText(task.hint1.text));
         await ov(page, 'help-button').click();
-        await expect(ov(page, 'hint2')).toContainText(task.hint2.text);
+        await expect(ov(page, 'hint2')).toContainText(gliedereText(task.hint2.text));
         await ov(page, 'help-button').click();
         await expect(ov(page, 'solution').locator('li')).toHaveCount(task.solution.length);
         // Darstellung der Hilfen: keine Formelfehler, nichts überläuft

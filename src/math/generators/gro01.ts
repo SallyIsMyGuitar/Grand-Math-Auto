@@ -299,7 +299,7 @@ const PLAUSIBEL: Readonly<Record<QuantityKind, readonly PlausibelSzenario[]>> = 
       einheit: 'mℓ',
       richtig: fromInteger(250),
       ablenker: [makeRational(25, 10), fromInteger(25), fromInteger(2500)],
-      erklaerung: 'Ein gewöhnliches Trinkglas fasst etwa 250 mℓ (ein Viertel einer Milchpackung mit 1 ℓ). Ein Teelöffel fasst nur etwa 5 mℓ, 25 mℓ passen in ein Schnapsglas und 2500 mℓ (= 2,5 ℓ) wären zweieinhalb Milchpackungen.',
+      erklaerung: 'Ein gewöhnliches Trinkglas fasst etwa 250 mℓ (ein Viertel einer Milchpackung mit 1 ℓ). Ein Teelöffel fasst nur etwa 5 mℓ, 25 mℓ sind gerade einmal fünf Teelöffel voll und 2500 mℓ (= 2,5 ℓ) wären zweieinhalb Milchpackungen.',
       hinweis: 'Ein Glas fasst viel mehr als ein Teelöffel (etwa 5 mℓ), aber deutlich weniger als eine Milchpackung (1 ℓ).',
     },
   ],

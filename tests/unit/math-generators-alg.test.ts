@@ -58,7 +58,7 @@ const FINGERPRINT_BASIS: readonly (readonly [string, 1 | 2 | 3, string, string])
   ['M05-GRO-01', 3, 'g', 'C98C389EFB01320B'],
   ['M05-GRO-05', 2, 'h', 'E2D0FA0E0DD38B9E'],
   ['M05-GEO-01', 1, 'i', 'EFC399FB18ABD171'],
-  ['M06-GEO-06', 3, 'j', '4CB2E7CB032BD666'],
+  ['M06-GEO-06', 3, 'j', 'E9ACDD017CDFE4CC'],
   ['M06-FRAC-02', 2, 'k', '770F61B0A50865BD'],
   ['M05-GRO-03', 2, 'l', '69BF1F952C1A0609'],
 ];
@@ -547,8 +547,8 @@ function pruefeTermZuordnung(task: MathTask): string[] {
 }
 
 describe('Registry der Terme-Familien', () => {
-  it('enthält 25 Familien; ALG-01 und ALG-02 sind registriert (RS-M6-LB5, Jg. 6)', () => {
-    expect(generators).toHaveLength(40); // 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3
+  it('enthält 41 Familien; ALG-01 und ALG-02 sind registriert (RS-M6-LB5, Jg. 6)', () => {
+    expect(generators).toHaveLength(41); // 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3, M06-FRAC-03 aus MS-5
     const ids = generators.map((g) => g.generatorId);
     expect(ids.slice(19, 21)).toEqual([...ALG_IDS]);
     for (const id of ALG_IDS) {

@@ -22,7 +22,7 @@ import {
   katexBinary,
   katexInteger,
 } from '../formatting';
-import { malpunktStufe1 } from './malpunkt';
+import { malpunktStufe1, malpunktStufe23 } from './malpunkt';
 
 export const CALCULATOR_LABEL = 'Ohne Taschenrechner';
 
@@ -63,6 +63,7 @@ export function buildTask(input: {
 }): MathTask {
   // E-03d/Q08: Darstellung nach Missionsstufe, vor der Fingerprint-Bildung.
   if (input.request.stage === 1) input = malpunktStufe1(input);
+  else if (input.request.stage === 2 || input.request.stage === 3) input = malpunktStufe23(input);
   const figure = input.figure ?? null;
   const choices = input.choices ?? null;
   const expectedChoiceId = input.expectedChoiceId ?? null;

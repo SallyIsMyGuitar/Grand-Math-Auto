@@ -182,13 +182,17 @@ test.describe('Zoom-Schutz (Issue #35)', () => {
   test('keine nativen Eingabefelder (kein Fokus-Zoom): Spiel und Aufgabenoverlay; vorhandene Felder müssten ≥ 16 px haben', async ({ page }) => {
     await openGame(page);
     // Prüfbereich: das Spiel bzw. das Aufgabenoverlay (die Testansicht selbst enthält Auswahlfelder der Entwicklungswerkzeuge).
+    // Einzige gewollte Ausnahme: das Codefeld „Spielstand laden“ auf dem Startbildschirm (SP-2), mit 16 px Schrift.
+    const CODEFELD = '[data-testid="wa-laden-eingabe"]';
     const check = (): Promise<{ count: number; small: number }> =>
-      page.evaluate(() => {
+      page.evaluate((codefeld) => {
         const scope = document.querySelector('[data-ov="root"]') ?? document;
-        const els = [...scope.querySelectorAll('input, textarea, select, [contenteditable]:not([contenteditable="false"])')];
+        const els = [...scope.querySelectorAll('input, textarea, select, [contenteditable]:not([contenteditable="false"])')].filter((e) => !e.matches(codefeld));
         return { count: els.length, small: els.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length };
-      });
+      }, CODEFELD);
     expect(await check()).toEqual({ count: 0, small: 0 });
+    const codefeld = page.locator(CODEFELD);
+    if ((await codefeld.count()) > 0) expect(await codefeld.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16);
     const fraction = pickAll((t) => t.answerType === 'fraction', 20)[0]!;
     await openTestView(page, taskQuery(fraction.generator, fraction.level, fraction.seed));
     await expect(ov(page, 'field-num')).toBeVisible();

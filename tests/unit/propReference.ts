@@ -414,7 +414,7 @@ export function refMehlText(prompt: string): RefMehlText {
 
 /** Liest „Stichprobe von q Losen waren p Gewinne … alle g Lose“ (Verhältnisgleichung im Sachkontext). */
 export function refLosText(prompt: string): { p: BigRat; q: BigRat; gesamt: BigRat } {
-  const treffer = /Stichprobe von (\d+) Losen waren (\d+) .*?alle (\d+) Lose/.exec(prompt);
+  const treffer = /Stichprobe von (\d+) Losen (?:war|waren) (\d+) .*?alle (\d+) Lose/.exec(prompt);
   if (!treffer) {
     throw new Error('Los-Sachtext nicht lesbar');
   }

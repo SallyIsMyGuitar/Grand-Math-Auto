@@ -24,6 +24,7 @@ import type {
 import type { Vec } from '../math/geometry';
 import { flaechenPunkte, schraegbildGeometrie } from '../math/geometry';
 import { maszzahlText } from '../math/units';
+import { gliedereText } from '../math/generators/tausender';
 import {
   ZUORDNUNG_PLOT_BREITE,
   ZUORDNUNG_PLOT_HOEHE,
@@ -111,12 +112,14 @@ function bezeichnerTeile(b: string): Teil[] {
 }
 
 function massTeile(m: GeoMass): Teil[] {
-  const bez = bezeichnerTeile(m.bezeichner);
+  // Q04 (E-03b): Die Länge einer Strecke steht in Betragsstrichen (|AM| = 3 cm); der Überstrich allein bezeichnet die Strecke.
+  const strecke = /^[A-Z]{2}$/.test(m.bezeichner) && (m.gesucht || m.wert !== null);
+  const bez = strecke ? [{ t: '|' }, ...bezeichnerTeile(m.bezeichner), { t: '|' }] : bezeichnerTeile(m.bezeichner);
   if (m.gesucht) {
     return bez.length > 0 ? [...bez, { t: ' = ?' }] : [{ t: '?' }];
   }
   if (m.wert !== null) {
-    const wert: Teil = { t: `${maszzahlText(m.wert)} ${m.einheit}` };
+    const wert: Teil = { t: `${gliedereText(maszzahlText(m.wert))} ${m.einheit}` };
     return bez.length > 0 ? [...bez, { t: ' = ' }, wert] : [wert];
   }
   return bez;

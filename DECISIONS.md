@@ -1479,6 +1479,16 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 
 **Vorschläge zur Freigabe durch den Game Director (mit M-F5 angenommen):** Zusammensetzung der fünf Rezepte (alle Familien mit Hauptbezug auf Generatorniveau 1), Titel und Beschreibungen der Aufträge, die Befundkorrekturen Q07, Q08 (Stufe 1), Q11, Q12 (dreisatz-einheit), Q13 (Wertebereiche auf Niveau 1) und Q15 (nur Literzeichen) sowie die jeweiligen Prüfvorlagen. Bis zur Freigabe blieben alle fünf Rezepte `offered: false`; seit M-F5 werden sie angeboten.
 
+## Stufen 2 und 3 der Lehrkraft-Aufträge (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| M-E11 | Auftrag des Game Directors vom 16.12.2026: Stufen 2 und 3 der Lehrkraft-Aufträge nach dem Hybridmodell E-01 umsetzen; Go auf die Skizze MS-0 bis MS-6 („Go“). | `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 |
+| M-E12 | Freischaltung, solange es keinen Spielstand gibt: Ein Stern auf Stufe n schaltet Stufe n + 1 frei, nur für die laufende Sitzung (Empfehlung angenommen). | Stufenwahl und Freischaltung im Thread „Spielsystem“ (`src/progress/`); hier nur Rezepte |
+| M-E13 | Offene Qualitätsbefunde der Niveaus 2 und 3 werden in den Stufe-2/3-Pools mit behoben (Empfehlung angenommen). | Paket MS-3 |
+| M-E14 | Neue Generatorfamilie M06-FRAC-03 (Multiplikation und Division von Brüchen) für Frau Bruchmann (Empfehlung angenommen); gemischte Zahlen (AF18) bleiben offen. | Paket MS-5 |
+| M-E15 | Vernetzende Aufgaben der Stufe 3 durch Einstufung vorhandener Varianten; neue nur, wo eine Lehrkraft weniger als zwei hat. Die Einstufungsliste bestätigt der Game Director (Empfehlung angenommen). | Tabelle 6.3, `VERNETZUNG` in `src/missions/stufenRecipes.ts` |
+| M-F6 | Der Game Director hat die Prüfvorlagen der Stufen 2 und 3 fachlich abgenommen und die Einstufung der vernetzenden Aufgaben (Tabelle 6.3) bestätigt („alles abgenommen“, 17.12.2026). Umfasst die Rezepte `<lehrkraft>-s2/-s3` aller acht Lehrkräfte, die neue Familie M06-FRAC-03 (Prüfvorlage alle Niveaus) und die Befundkorrekturen aus MS-3. | alle 16 Rezepte `offered: true` (sichtbar, sobald die Stufenwahl des Spielsystems Stufe 2/3 anbietet); Katalogstatus in `CURRICULUM.md` unverändert wie M-F5; Merge erst auf ausdrückliches Go |
+
 ## Lebendige Spielwelt Zahlenheim (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
@@ -1545,6 +1555,25 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 **Technische Festlegungen in T-1 (keine Konzeptänderung, zur Prüfung im Review):** Auslösung, wenn die Steuerrichtung durch die Tür zeigt (Skalarprodukt ≥ 0,6) und die Spielfigur höchstens 10 px vor dem Berührpunkt der Tür steht bzw. in die Türöffnung des Raums läuft; nach jedem Durchgang ist die Automatik gesperrt, bis die Steuerung losgelassen oder deutlich anders gelenkt wird (kein Hin-und-her bei gehaltener Richtung); Tür und Ausgang sind keine Ziele der Aktionstaste mehr („Betreten“/„Verlassen“ entfallen); seitlich benachbarte Türen (Bäckerei/Eisdiele) können beim Entlanglaufen an der Fassade ausgelöst werden.
 
 **Technische Festlegungen in W-1 (keine Konzeptänderung, zur Prüfung im Review):** Gehwegfußgänger nach festen Anteilen je Viertel (Altstadt 7, Schule/Wohnen 6, Freizeit 4, Gewerbe 3, Ortsrand 3); jeder bummelt um seinen Startpunkt und kehrt ab 560 px Entfernung um, bis er wieder näher als 280 px ist; Platzfußgänger reihum je einer auf den übrigen Plätzen (größte zuerst), der Markt erhält nur seine Marktbesucher.
+
+## Spielsystem Zahlenheim (16.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| S-E0 | Auftrag des Game Directors vom 16.12.2026: „Kompletter Abschnitt Spielsystem bitte umsetzen“ (XP, Sterne, Ränge, Spielstandscode, K-E, K-G, Abenteuerbuch, Entdeckerkarte, Meisterabzeichen, Spezialmissionen, besondere Orte, K-C). **Die Roadmap-Pause nach D25 ist für die Pakete SP-0 bis SP-8 aufgehoben**; für alles andere gilt sie weiter. | Pakete SP-0 bis SP-8 (`SPIELSYSTEM.md`) |
+| S-E1 | XP und Ränge endgültig (Entscheidungskarte, Empfehlung): je Aufgabe 10/5/2 · Stufe; Spezialmission 100 XP, besonderer Ort 50 XP, freiwilliger Entdeckungsort 20 XP (jeweils einmalig); Ränge 2–10 ab 100, 400, 1 000, 2 200, 4 000, 7 000, 12 000, 20 000, 32 000 XP. Ersetzt die Kennzeichnung „vorläufig“ in `balancing.ts`; die Sternschwelle 80 % bleibt nach GDD 7.4 in Spieltests zu prüfen. | SP-1; GDD 8.1, 8.2, 16 Nr. 6 |
+| S-E2 | Spielstandscode kurz mit Prüfsumme (Entscheidungskarte, Empfehlung): Bitfolge mit Version, Crockford-Base32 in Vierergruppen, Prüfsumme gegen Tippfehler, kein Manipulationsschutz. | SP-2; GDD 16 Nr. 10 |
+| S-E3 | K-E (Entscheidungskarte, Empfehlung): Fortschritt zusätzlich im `sessionStorage` des Tabs (übersteht Neuladen, verfällt beim Schließen); dauerhaft nur der Code; Erinnerung laufend statt nur am „Spielende“. Kein `localStorage`, keine Cookies. | SP-2; K-E entschieden |
+| S-E4 | K-G (Entscheidungskarte, Empfehlung): Schülerinnen und Schüler legen den Code selbst ohne Namen ab (Notizen-App, Foto, Heft); die Schule sammelt keine Codes. Bewertung des Hostings in `DATENSCHUTZ.md`; Abstimmung mit dem Datenschutzbeauftragten vor der Erprobung empfohlen. | `DATENSCHUTZ.md`; K-G entschieden (Hosting-Abstimmung offen) |
+| S-E5 | K-C (Entscheidungskarte, Empfehlung): Liefer-, Such-, Erkundungs- und Rätselauftrag als Wege in der Welt; Abholen/Abgeben/Erreichen automatisch beim Hinkommen, Suchkreis statt Punkt, Rätsel als Aufgaben vor Ort im Aufgabenoverlay. Zugangsrätsel der besonderen Orte nach demselben Muster. | SP-6; K-C entschieden |
+| S-E6 | Spezialmissionen (Entscheidungskarte, Empfehlung): feste Abfolge ohne Größen- und Stufenwahl, Aufgaben der Stufe 1 der Lehrkraft, Hilfen wie gewohnt; abgeschlossen mit dem letzten Schritt ohne Mindestleistung; 100 XP. Rest von K-D entschieden. | SP-7 |
+| S-E7 | K-B (Entscheidungskarte, Empfehlung): Minimap bleibt im HUD und zeigt aktive Missionsziele nur während der Mission; keine Pfeile, keine Route (N28). | SP-5; K-B entschieden |
+
+**Vorschläge ohne eigene Karte (zur Prüfung durch den Game Director):** Weltenwechsel bricht eine aktive Mission ab (K-A, Teil); Lehrkraft gilt beim ersten Gespräch als entdeckt; Orte beim Betreten eines Umkreises von 72 px; Stufe n + 1 nach dem Stern auf Stufe n (GDD 7.4), Stufenwahl im Annahmedialog. Zusammenhang mit dem Thread „Stufen 2 und 3“: Freischaltung durch Stern, bis zum Spielstand nur in der Sitzung (dort per Karte entschieden) – mit SP-2 dauerhaft über den Code.
+
+## Abnahme Spielsystem (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| S-F1 | Der Game Director hat am 17.12.2026 auf die Zusammenfassung des Koordinators („Gib das Go zum Mergen. Nimm die Prüfvorlage ab … Bestätige, dass Rätsel und Spezialmissionen nur ihre feste Belohnung geben“) mit „Go“ geantwortet: Merge der Pakete SP-0 bis SP-8, Abnahme von `PRUEFVORLAGE_SPIELSYSTEM.md` (acht Spezialmissionen A1–A8, Zugangsrätsel Eiskeller und Labor, Texte des Abenteuerbuchs) ohne Änderungen, Bestätigung der Annahme aus SP-6. | Alle acht Spezialmissionen `offered: true`; Aufgaben in Zugangsrätseln und Spezialmissionen ohne Aufgaben-XP, nur feste Belohnung 50 bzw. 100 XP (endgültig). Ohne Review nach AGENTS.md (wie QS-E1); CURRICULUM-Status unverändert. |
 
 ## Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |

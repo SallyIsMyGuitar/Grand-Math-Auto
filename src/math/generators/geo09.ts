@@ -152,9 +152,9 @@ function level2(request: GeneratorRequest): GeoDraft {
 }
 
 const KARTON = [
-  { was: 'Ein Geschenkkarton hat die Form eines Quaders', u: 'cm', k: [10, 40] },
-  { was: 'Eine Schachtel hat die Form eines Quaders', u: 'cm', k: [8, 30] },
-  { was: 'Eine Kiste hat die Form eines Quaders', u: 'dm', k: [3, 12] },
+  { was: 'Ein Geschenkkarton hat die Form eines Quaders', name: 'Der Geschenkkarton', u: 'cm', k: [10, 40] },
+  { was: 'Eine Schachtel hat die Form eines Quaders', name: 'Die Schachtel', u: 'cm', k: [8, 30] },
+  { was: 'Eine Kiste hat die Form eines Quaders', name: 'Die Kiste', u: 'dm', k: [3, 12] },
 ] as const;
 
 function karton(rand: RandomSource): GeoDraft {
@@ -165,7 +165,7 @@ function karton(rand: RandomSource): GeoDraft {
   return {
     variant: 'karton-sachaufgabe',
     params: { aufgabe: 'karton-sachaufgabe', a: a0, b: b0, c: c0, einheit: k.u, ziel: flaecheVon(k.u) },
-    prompt: `${k.was} mit den Kantenlängen ${qt(a)}, ${qt(b)} und ${qt(c)}. Der Karton wird ohne Überlappung vollständig mit Papier beklebt. Wie groß ist der Flächeninhalt des benötigten Papiers? Gib das Ergebnis in ${einheitText(flaecheVon(k.u))} an.`,
+    prompt: `${k.was} mit den Kantenlängen ${qt(a)}, ${qt(b)} und ${qt(c)}. ${k.name} wird ohne Überlappung vollständig mit Papier beklebt. Wie groß ist der Flächeninhalt des benötigten Papiers? Gib das Ergebnis in ${einheitText(flaecheVon(k.u))} an.`,
     promptFormula: null,
     figure: schraegbildFigur(a, b, c),
     ergebnis: v.O.v,

@@ -100,12 +100,12 @@ function relevant(rand: RandomSource): GeoDraft {
   return {
     variant: 'relevante-groessen',
     params: { aufgabe: 'relevante-groessen', art: 'raute', e: e0, f: f0, seite: s, einheit: 'cm', ziel: 'cm²' },
-    prompt: 'Von einer Raute sind die beiden Diagonalen und die Seitenlänge s angegeben. Berechne den Flächeninhalt der Raute. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
-    promptFormula: `e = ${qk(e)}, \\quad f = ${qk(f)}, \\quad s = ${qk(seite)}`,
+    prompt: 'Von einer Raute sind die beiden Diagonalen und die Seitenlänge a angegeben. Berechne den Flächeninhalt der Raute. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
+    promptFormula: `e = ${qk(e)}, \\quad f = ${qk(f)}, \\quad a = ${qk(seite)}`,
     figure: figur('raute', rand, e0, f0, { einheit: 'cm', eMass: e, fMass: f, seite }),
     ergebnis: v.A.v,
     hint1: { text: 'Für die Flächenformel brauchst du nur die beiden Diagonalen. Nicht jede angegebene Länge wird benötigt.', formula: FORMEL },
-    hint2: { text: `Rechne mit den Diagonalen ${qt(e)} und ${qt(f)}. Die Seitenlänge s wird nicht gebraucht.`, formula: null },
+    hint2: { text: `Rechne mit den Diagonalen ${qt(e)} und ${qt(f)}. Die Seitenlänge a wird nicht gebraucht.`, formula: null },
     solution: [v.step, gesamtSatz(`Der Flächeninhalt der Raute beträgt ${zt(v.A.v)} cm².`)],
   };
 }
@@ -171,11 +171,11 @@ function teilstreckenDrachen(rand: RandomSource): GeoDraft {
     variant: 'teilstrecken-drachenviereck',
     params: { aufgabe: 'teilstrecken-drachenviereck', art: 'drachen', am: m, mc: e0 - m, bm, md: bm, einheit: 'cm', ziel: 'cm²' },
     prompt: 'Bei einem Drachenviereck schneiden sich die Diagonalen im Punkt M. Die Teilstrecken der Diagonalen sind angegeben. Berechne den Flächeninhalt des Drachenvierecks. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
-    promptFormula: `\\overline{AM} = ${qk(am)}, \\quad \\overline{MC} = ${qk(mc)}, \\quad \\overline{BM} = ${qk(bmA)}, \\quad \\overline{MD} = ${qk(mdA)}`,
+    promptFormula: `|\\overline{AM}| = ${qk(am)}, \\quad |\\overline{MC}| = ${qk(mc)}, \\quad |\\overline{BM}| = ${qk(bmA)}, \\quad |\\overline{MD}| = ${qk(mdA)}`,
     figure: drachenFigur({ art: 'drachen', e: e0, f: 2 * bm, m, einheit: 'cm', eMass: null, fMass: null, teile: { am, mc, bm: bmA, md: mdA }, seite: null, dreh: 0 }),
     ergebnis: v.A.v,
     hint1: { text: 'Die Diagonalen e und f bestehen jeweils aus zwei Teilstrecken. Setze die Teilstrecken zu den ganzen Diagonalen zusammen, bevor du die Flächenformel anwendest.', formula: FORMEL },
-    hint2: { text: 'Die Diagonale e ist die Summe von AM und MC, die Diagonale f die Summe von BM und MD.', formula: null },
+    hint2: { text: 'Die Länge der Diagonale e ist die Summe der Längen von AM und MC, die Länge der Diagonale f die Summe der Längen von BM und MD.', formula: null },
     solution: [
       { text: 'Die Diagonale e besteht aus den Teilstrecken AM und MC:', formula: `e = ${qk(am)} + ${qk(mc)} = ${qk(e)}` },
       { text: 'Die Diagonale f besteht aus den Teilstrecken BM und MD:', formula: `f = ${qk(bmA)} + ${qk(mdA)} = ${qk(f)}` },
@@ -196,7 +196,7 @@ function teilstreckenRaute(rand: RandomSource): GeoDraft {
     variant: 'teilstrecken-raute',
     params: { aufgabe: 'teilstrecken-raute', art: 'raute', am: x, bm: y, einheit: 'cm', ziel: 'cm²' },
     prompt: 'Bei einer Raute schneiden sich die Diagonalen im Punkt M. Von zwei Teilstrecken sind die Längen angegeben. Berechne den Flächeninhalt der Raute. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
-    promptFormula: `\\overline{AM} = ${qk(am)}, \\quad \\overline{BM} = ${qk(bm)}`,
+    promptFormula: `|\\overline{AM}| = ${qk(am)}, \\quad |\\overline{BM}| = ${qk(bm)}`,
     figure: drachenFigur({ art: 'raute', e: e0, f: f0, m: x, einheit: 'cm', eMass: null, fMass: null, teile: { am, mc: null, bm, md: null }, seite: null, dreh: 0 }),
     ergebnis: v.A.v,
     hint1: { text: 'In einer Raute halbieren sich die Diagonalen gegenseitig: Der Punkt M liegt jeweils in der Mitte von AC und von BD.', formula: FORMEL },
