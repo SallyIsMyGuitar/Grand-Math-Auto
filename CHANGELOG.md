@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – ZW-0 bis ZW-3 Generatorfamilien Herr Winkel und Frau Zufall (ZW-A1, Z-E1, ZW-F1, 16.12.2026, 0.9.0-prototype unverändert)
+- Neue Abbildungsarten `diagramm` (Säulen, Balken, Linie), `kreisdiagramm`, `baumdiagramm` und `geo-skizze` (`src/geometry/svgZusatz.ts`).
+- 15 neue Generatorfamilien mit Niveau 1 bis 3, nur Zahl, Bruch und Auswahl: Frau Zufall M05-DAT-01 bis 04, M05-KOM-01; Herr Winkel M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01, M06-SYM-01/02, M06-KON-01 (insgesamt 40 Familien).
+- Rezepte `frau-zufall-s1` und `herr-winkel-s1` (Stufe 1, Niveau 1); nach Abnahme durch den Game Director angeboten (ZW-F1). Damit bieten alle acht Lehrkräfte einen Auftrag an.
+- Tests: neue `tests/unit/math-generators-zw.test.ts` (45, je 400 Seeds), `tests/unit/missions-zw.test.ts` (8); Zählungen in drei bestehenden Tests angepasst, Fingerprint-Prüfsumme K07 auf die bisherigen 22 Familien beschränkt (Prüfsumme unverändert).
+
 ## Unveröffentlicht – Optik glatter und moderner (OV-E0, OV-E1 = Vorschlag A, 16.12.2026, 0.9.0-prototype unverändert)
 - OV-1 Straßen (alle Stile, nur Darstellungsmodell): Mittellinien enden mit Abstand vor Einmündungen und Kreuzungen, Kreuzungsflächen sind vollständig asphaltiert (an Knicken blieb die Außenecke als Rasenloch), Gehwege laufen an Knicken und Einmündungen bis zur Gegenkante durch, Sackgassen bekommen einen Gehwegabschluss. Kollision und Kartendaten unverändert.
 - OV-2 Figuren (`src/scenes/glatt/`): Spielfigur, 16 Fußgängervarianten, Fußballer und acht Lehrkräfte in Schrägansicht mit Gesicht, vier Richtungen, vier Lauf- und zwei Ruhebilder, Lehrkräfte mit Kennzeichen; zur Laufzeit in vierfacher Auflösung gezeichnet.
