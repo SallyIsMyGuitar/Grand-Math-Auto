@@ -1,6 +1,6 @@
 # Prüfvorlage Spielsystem: Spezialmissionen, Zugangsrätsel, Texte des Abenteuerbuchs
 
-Stand: 16.12.2026, Pakete SP-4, SP-6 und SP-7. Alle Inhalte sind **Entwürfe zur Abnahme durch den Game Director**. Bis zur Abnahme werden die Spezialmissionen nicht angeboten (`offered: false`). Aufgaben stammen ausschließlich aus bereits fachlich freigegebenen Generatorfamilien der Stufe 1 (M-F1, M-F5); neue Aufgabentypen gibt es nicht.
+Stand: 16.12.2026, Pakete SP-4, SP-6 und SP-7. **Am 17.12.2026 vom Game Director ohne Änderungen abgenommen (S-F1)**; alle Spezialmissionen werden angeboten. Aufgaben stammen ausschließlich aus bereits fachlich freigegebenen Generatorfamilien der Stufe 1 (M-F1, M-F5); neue Aufgabentypen gibt es nicht.
 
 Je Punkt bitte: **passt** / **ändern: …**
 
@@ -189,7 +189,7 @@ Drei Aufgaben der Stufe 1 aus drei verschiedenen Familien, keine Größenwahl, k
 
 - [ ] alle Texte in C passen  - [ ] ändern: ______
 
-## D. Offene Annahme
+## D. Annahme (bestätigt, S-F1)
 
 Aufgaben in Zugangsrätseln und Spezialmissionen bringen keine Aufgaben-XP, nur die feste Belohnung (50 bzw. 100 XP).
 

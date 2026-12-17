@@ -1559,6 +1559,11 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 
 **Vorschläge ohne eigene Karte (zur Prüfung durch den Game Director):** Weltenwechsel bricht eine aktive Mission ab (K-A, Teil); Lehrkraft gilt beim ersten Gespräch als entdeckt; Orte beim Betreten eines Umkreises von 72 px; Stufe n + 1 nach dem Stern auf Stufe n (GDD 7.4), Stufenwahl im Annahmedialog. Zusammenhang mit dem Thread „Stufen 2 und 3“: Freischaltung durch Stern, bis zum Spielstand nur in der Sitzung (dort per Karte entschieden) – mit SP-2 dauerhaft über den Code.
 
+## Abnahme Spielsystem (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| S-F1 | Der Game Director hat am 17.12.2026 auf die Zusammenfassung des Koordinators („Gib das Go zum Mergen. Nimm die Prüfvorlage ab … Bestätige, dass Rätsel und Spezialmissionen nur ihre feste Belohnung geben“) mit „Go“ geantwortet: Merge der Pakete SP-0 bis SP-8, Abnahme von `PRUEFVORLAGE_SPIELSYSTEM.md` (acht Spezialmissionen A1–A8, Zugangsrätsel Eiskeller und Labor, Texte des Abenteuerbuchs) ohne Änderungen, Bestätigung der Annahme aus SP-6. | Alle acht Spezialmissionen `offered: true`; Aufgaben in Zugangsrätseln und Spezialmissionen ohne Aufgaben-XP, nur feste Belohnung 50 bzw. 100 XP (endgültig). Ohne Review nach AGENTS.md (wie QS-E1); CURRICULUM-Status unverändert. |
+
 ## Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
