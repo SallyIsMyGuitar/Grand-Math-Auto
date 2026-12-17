@@ -28,6 +28,10 @@ import {
 import { el, focusableIn } from './dom';
 import { renderFigureInto } from './figure';
 import { setMath } from './math';
+import { tausenderGliederung } from '../../math/generators/tausender';
+
+/** Anzeigeform je Aufgabe (Q03), einmal berechnet. */
+const ANZEIGE = new WeakMap<MathTask, MathTask>();
 
 export interface TaskOverlayOptions {
   /** Elternelement des Overlays (Standard: document.body). */
@@ -212,10 +216,16 @@ export class TaskOverlay {
     return this.state.mission;
   }
 
+  /** Aktuelle Aufgabe in Anzeigeform: Tausendergliederung (Q03) aller sichtbaren Bestandteile; Werte unverändert. */
   private get current(): MissionTask {
     const t = this.mission.tasks[this.mission.currentIndex];
     if (t === undefined) throw new Error('Keine aktuelle Aufgabe');
-    return t;
+    let anzeige = ANZEIGE.get(t.task);
+    if (anzeige === undefined) {
+      anzeige = tausenderGliederung(t.task);
+      ANZEIGE.set(t.task, anzeige);
+    }
+    return { ...t, task: anzeige };
   }
 
   /** Eingaben sind nur für eine offene Aufgabe ohne Musterlösung zulässig (nach `correct` und nach der Musterlösung gesperrt). */

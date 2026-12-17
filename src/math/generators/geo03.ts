@@ -239,11 +239,11 @@ function lForm(rand: RandomSource): GeoDraft {
     solution: [
       {
         text: senkrecht ? 'Fehlende Seitenlänge EF des ersten Teilrechtecks:' : 'Fehlende Seitenlänge BC des ersten Teilrechtecks:',
-        formula: senkrecht ? `\\overline{EF} = ${e(m.W)} - ${e(m.w)} = ${e(fehlt1)}` : `\\overline{BC} = ${e(m.H)} - ${e(m.h)} = ${e(fehlt1)}`,
+        formula: senkrecht ? `|\\overline{EF}| = ${e(m.W)} - ${e(m.w)} = ${e(fehlt1)}` : `|\\overline{BC}| = ${e(m.H)} - ${e(m.h)} = ${e(fehlt1)}`,
       },
       {
         text: senkrecht ? 'Fehlende Seitenlänge BC des zweiten Teilrechtecks:' : 'Fehlende Seitenlänge EF des zweiten Teilrechtecks:',
-        formula: senkrecht ? `\\overline{BC} = ${e(m.H)} - ${e(m.h)} = ${e(fehlt2)}` : `\\overline{EF} = ${e(m.W)} - ${e(m.w)} = ${e(fehlt2)}`,
+        formula: senkrecht ? `|\\overline{BC}| = ${e(m.H)} - ${e(m.h)} = ${e(fehlt2)}` : `|\\overline{EF}| = ${e(m.W)} - ${e(m.w)} = ${e(fehlt2)}`,
       },
       { text: 'Flächeninhalt des ersten Teilrechtecks:', formula: `A_{1} = ${e(l1)} \\cdot ${e(b1)} = ${c(a1)}` },
       { text: 'Flächeninhalt des zweiten Teilrechtecks:', formula: `A_{2} = ${e(l2)} \\cdot ${e(b2)} = ${c(a2)}` },

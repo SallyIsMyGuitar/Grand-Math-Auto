@@ -6,6 +6,7 @@ import katex from 'katex';
 import { renderFigure } from '../geometry/svgRenderer';
 import { generateTask } from '../math/registry';
 import type { MathTask, TaskFigure } from '../math/types';
+import { gliedereKatex, tausenderGliederung } from '../math/generators/tausender';
 import { entryMatches } from '../missions/pool';
 import type { MissionRecipe } from '../missions/types';
 import { gridSvg } from '../ui/taskOverlay/figure';
@@ -112,7 +113,7 @@ export function expectedAnswerHtml(t: MathTask): string {
   } else {
     f = `${n < 0 ? '-' : ''}\\frac{${Math.abs(n)}}{${d}}`;
   }
-  return `${tex(f)}<div class="klein">${esc(FORM_TEXT[t.requiredForm])}</div>`;
+  return `${tex(gliedereKatex(f))}<div class="klein">${esc(FORM_TEXT[t.requiredForm])}</div>`;
 }
 
 export interface ReviewSheetOptions {
@@ -125,7 +126,8 @@ export interface ReviewSheetOptions {
 /** Vollständige, druckbare HTML-Seite. */
 export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewItem[], opt: ReviewSheetOptions): string {
   const rows = items
-    .map(({ nr, task: t, vernetzend }) => {
+    .map(({ nr, task: roh, vernetzend }) => {
+      const t = tausenderGliederung(roh);
       const choices = t.choices?.length
         ? `<ul class="klein">${t.choices.map((c) => `<li>${c.formula ? tex(c.formula) : esc(c.text)}</li>`).join('')}</ul>`
         : '';

@@ -486,14 +486,14 @@ const PROZENTWERT_KONTEXTE_ALLGEMEIN: readonly ProzentwertKontext[] = [
   {
     praefix: 'Ein Kühlschrank kostet',
     suffix: '',
-    handlung: 'entfallen auf die Lieferung',
-    frage: 'Wie viel Euro sind das?',
+    handlung: 'werden beim Kauf angezahlt',
+    frage: 'Wie viel Euro werden angezahlt?',
     einheit: '€',
     werte: [],
   },
   {
-    praefix: 'Eine Gemeinde hat',
-    suffix: 'für den Sportplatz eingeplant',
+    praefix: 'Ein Sportverein hat',
+    suffix: 'für neue Trikots eingeplant',
     handlung: 'sind schon verbraucht',
     frage: 'Wie viel Euro sind schon verbraucht?',
     einheit: '€',
@@ -606,15 +606,25 @@ function prozentsatzPrompt(kontext: ProzentsatzKontext, gw: Rational, pw: Ration
   return `${kontext.kopf} ${g.text}. ${kontext.satzVor}${w.text}${kontext.satzNach} ${kontext.frage}`;
 }
 
-/** Grundwert, dessen Prozentwert bei p exakt darstellbar ist (Geld centgenau, Zählwörter ganzzahlig). */
-function grundwertFuer(rand: RandomSource, p: number, einheit: string): Rational {
+/**
+ * Grundwert und Prozentsatz der Stufen 2 (allgemeine Prozentsätze), Prozentwert exakt darstellbar (Geld centgenau,
+ * Zählwörter ganzzahlig). Wertebereiche je Kontext (Q13, Q14, MS-3; zur fachlichen Prüfung): Geld 200 € bis 1200 €
+ * (Fahrrad, Kühlschrank, Bücheretat, Trikots), Kinder einer Klasse wie `KLASSENGROESSEN`, Personen (Betrieb, Verein) wie
+ * `VEREINSGROESSEN`, Liter 40 ℓ bis 3000 ℓ.
+ */
+function paarFuer(rand: RandomSource, einheit: string): { p: number; gw: Rational } {
+  if (einheit === 'Kinder' || einheit === 'Personen' || einheit === 'Mitglieder') {
+    const groessen = einheit === 'Kinder' ? KLASSENGROESSEN : VEREINSGROESSEN;
+    const paare = groessen.flatMap((gw) => P_ALLGEMEIN.filter((p) => isInteger(mul(gw, anteil(p)))).map((p) => ({ p, gw })));
+    return rand.pick(paare);
+  }
+  const p = rand.pick(P_ALLGEMEIN);
   const durchFuenf = p % 5 === 0;
   if (einheit === '€') {
-    const cent = durchFuenf ? 20 * rand.int(10, 200) : 100 * rand.int(10, 80);
-    return makeRational(cent, 100);
+    return { p, gw: fromInteger(durchFuenf ? 20 * rand.int(10, 60) : 100 * rand.int(2, 12)) };
   }
   const schritt = durchFuenf ? 20 : 100;
-  return fromInteger(schritt * rand.int(2, 30));
+  return { p, gw: fromInteger(schritt * rand.int(2, 30)) };
 }
 
 // ---------------------------------------------------------------------------
@@ -750,8 +760,7 @@ const P_ALLGEMEIN: readonly number[] = [5, 12, 15, 18, 22, 24, 35, 40, 45, 55, 6
 
 function prozentwertAllgemein(rand: RandomSource): Prop3Draft {
   const kontext = rand.pick(PROZENTWERT_KONTEXTE_ALLGEMEIN);
-  const p = rand.pick(P_ALLGEMEIN);
-  const gw = grundwertFuer(rand, p, kontext.einheit);
+  const { p, gw } = paarFuer(rand, kontext.einheit);
   const pw = mul(gw, anteil(p));
   const h = hinweiseProzentwert(gw, p, kontext.einheit);
   return {
@@ -772,8 +781,7 @@ function prozentwertAllgemein(rand: RandomSource): Prop3Draft {
 
 function grundwertBerechnen(rand: RandomSource): Prop3Draft {
   const kontext = rand.pick(GRUNDWERT_KONTEXTE);
-  const p = rand.pick(P_ALLGEMEIN);
-  const gw = grundwertFuer(rand, p, kontext.einheit);
+  const { p, gw } = paarFuer(rand, kontext.einheit);
   const pw = mul(gw, anteil(p));
   const h = hinweiseGrundwert(pw, p, kontext.einheit);
   return {
@@ -794,8 +802,7 @@ function grundwertBerechnen(rand: RandomSource): Prop3Draft {
 
 function prozentsatzBerechnen(rand: RandomSource): Prop3Draft {
   const kontext = rand.pick(PROZENTSATZ_KONTEXTE);
-  const p = rand.pick(P_ALLGEMEIN);
-  const gw = grundwertFuer(rand, p, kontext.einheit);
+  const { p, gw } = paarFuer(rand, kontext.einheit);
   const pw = mul(gw, anteil(p));
   const h = hinweiseProzentsatz(gw, pw, kontext.einheit);
   return {
@@ -816,8 +823,7 @@ function prozentsatzBerechnen(rand: RandomSource): Prop3Draft {
 
 function prozentstreifenAblesen(rand: RandomSource): Prop3Draft {
   const einheit = rand.pick(['€', 'Kinder', 'ℓ']);
-  const p = rand.pick(P_ALLGEMEIN);
-  const gw = grundwertFuer(rand, p, einheit);
+  const { p, gw } = paarFuer(rand, einheit);
   const pw = mul(gw, anteil(p));
   const gegenstand =
     einheit === '€'
@@ -904,7 +910,7 @@ function rabatt(rand: RandomSource): Prop3Draft {
 }
 
 function preissteigerung(rand: RandomSource): Prop3Draft {
-  const gegenstand = rand.pick(['Zimmer', 'Abonnement', 'Stellplatz', 'Vereinsbeitrag']);
+  const gegenstand = rand.pick(['Zimmer', 'Abonnement', 'Stellplatz', 'Ferienlager']);
   const p = rand.pick([5, 8, 10, 12, 15, 20, 25]);
   const gw = fromInteger(10 * rand.int(15, 60));
   const pw = mul(gw, anteil(p));

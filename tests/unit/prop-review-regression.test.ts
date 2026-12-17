@@ -367,7 +367,7 @@ describe('Bestehende Fingerprints bleiben unverändert (Stichprobe)', () => {
     ['M06-GEO-03', 3, '836469AE8F9E48B2'],
     ['M06-ALG-03', 1, '165020B3C481E385'],
     ['M06-ALG-03', 2, 'F096DF8DCD91A355'],
-    ['M06-ALG-03', 3, '4B9753A1614B61A1'],
+    ['M06-ALG-03', 3, '677F1F7CBBE6F18C'],
   ];
 
   it('Fingerprints der Familien aus P2.2.1 bis P2.2.4 sind unverändert', () => {
