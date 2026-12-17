@@ -122,12 +122,12 @@ describe('Angebot und Annahme mit Größe', () => {
     expect(new MissionController({ recipes: hidden }).accept('frau-bruchmann')).toMatchObject({ ok: false, reason: 'no_offer' });
   });
 
-  it('MA-4/M-F5: jede Lehrkraft mit Rezept bietet genau ihr Rezept an; Herr Winkel, Frau Zufall und Diedorf nichts (G9 je Lehrkraft)', () => {
+  it('MA-4/M-F5: jede Lehrkraft mit Rezept bietet genau ihr Rezept an; Diedorf nichts; seit ZW-F1 auch Herr Winkel und Frau Zufall', () => {
     const c = new MissionController();
-    for (const id of ['frau-bruchmann', 'herr-ziffer', 'frau-mass', 'frau-kubik', 'herr-komma', 'herr-unbekannt']) {
+    for (const id of ['frau-bruchmann', 'herr-ziffer', 'frau-mass', 'frau-kubik', 'herr-komma', 'herr-unbekannt', 'herr-winkel', 'frau-zufall']) {
       expect(c.getOffers(id).map((r) => r.id), id).toEqual([`${id}-s1`]);
     }
-    for (const id of ['herr-winkel', 'frau-zufall', 'lehrkraft-01', 'terminal-01']) {
+    for (const id of ['lehrkraft-01', 'terminal-01']) {
       expect(c.getOffers(id), id).toEqual([]);
     }
   });

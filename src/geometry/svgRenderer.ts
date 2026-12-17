@@ -42,6 +42,7 @@ import {
   prozentstreifenBreiten,
   prozentstreifenTextBreite,
 } from '../math/prozent';
+import { renderBaumdiagramm, renderDiagramm, renderGeoSkizze, renderKreisdiagramm } from './svgZusatz';
 
 export const SCHRIFTGROESSE = 16;
 const TIEF = 11.5;
@@ -1042,5 +1043,16 @@ export function renderFigure(figur: TaskFigure, optionen: RenderOptionen = {}): 
   if (figur.kind === 'prozentstreifen') {
     return renderProzentstreifen(figur, id);
   }
-  return null;
+  // ZW-0: Abbildungen für Herrn Winkel und Frau Zufall (eigener Renderer, gleiches Ergebnisformat ohne Beschriftungsliste).
+  const zusatz =
+    figur.kind === 'diagramm'
+      ? renderDiagramm(figur, id)
+      : figur.kind === 'kreisdiagramm'
+        ? renderKreisdiagramm(figur, id)
+        : figur.kind === 'baumdiagramm'
+          ? renderBaumdiagramm(figur, id)
+          : figur.kind === 'geo-skizze'
+            ? renderGeoSkizze(figur, id)
+            : null;
+  return zusatz === null ? null : { ...zusatz, beschriftungen: [] };
 }
