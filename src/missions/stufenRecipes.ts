@@ -1,0 +1,143 @@
+// Lehrkraft-Aufträge der Stufen 2 und 3 (MS-4, M-E11 bis M-E15, MISSIONEN_ZAHLENHEIM.md Abschnitt 6).
+// Stufe 2: alle Familien mit Hauptbezug auf Generatorniveau 2, alle Varianten. Stufe 3: dieselben Familien auf
+// Generatorniveau 3, aufgeteilt in vernetzende und übrige Varianten (Variantenfilter E-01a); mindestens die Hälfte der
+// Aufgaben ist vernetzend (E-01b). Die Einstufung `VERNETZUNG` ist ein Vorschlag zur Bestätigung durch den Game Director
+// (M-E15). Alle Rezepte bleiben `offered: false` bis zur Abnahme von Prüfvorlage und Dialogtext (M-E5, M-E7); Titel wie
+// Stufe 1, Beschreibungen sind Entwürfe.
+
+import type { GeneratorId } from '../math/types';
+import type { MissionRecipe, MissionStage, RecipeEntry } from './types';
+
+/** Varianten des Generatorniveaus 3 je Familie: vernetzend (mehrere Verfahren in einer Aufgabe) und übrige. */
+export interface Vernetzung {
+  readonly vernetzend: readonly string[];
+  readonly uebrige: readonly string[];
+}
+
+/** Einstufung der Niveau-3-Varianten (Vorschlag, M-E15; Begründungen in MISSIONEN_ZAHLENHEIM.md 6.3). */
+export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
+  'M05-INT-01': { vernetzend: [], uebrige: ['kette'] },
+  'M05-INT-02': { vernetzend: [], uebrige: ['kette'] },
+  'M05-INT-03': { vernetzend: ['klammern-produkt', 'klammer-division', 'klammer-produkt-minus'], uebrige: [] },
+  'M06-FRAC-01': { vernetzend: ['kuerzen-und-erweitern'], uebrige: [] },
+  'M06-FRAC-02': { vernetzend: [], uebrige: ['drei-brueche-standard', 'drei-brueche-integer', 'drei-brueche-zero'] },
+  'M05-GRO-01': { vernetzend: ['groesste', 'kleinste'], uebrige: [] },
+  'M05-GRO-02': { vernetzend: ['sachkontext', 'gemischte-einheiten'], uebrige: [] },
+  'M05-GRO-03': { vernetzend: ['tabelle', 'mehrschrittig'], uebrige: [] },
+  'M05-GRO-04': { vernetzend: ['karte-mehrschrittig', 'vergroesserung'], uebrige: ['massstab-vergroesserung'] },
+  'M05-GRO-05': { vernetzend: ['dreisatz-einheiten'], uebrige: ['dreisatz-tabelle'] },
+  'M05-GEO-01': { vernetzend: ['zaun-einheiten', 'l-form-umfang'], uebrige: ['l-form-zerlegt'] },
+  'M05-GEO-02': { vernetzend: ['umrechnung-flaeche', 'einheiten-gemischt', 'sachaufgabe-fliesen'], uebrige: [] },
+  'M05-GEO-03': { vernetzend: ['ergaenzung', 'aussparung', 'sachaufgabe-grundstueck'], uebrige: [] },
+  'M06-GEO-01': { vernetzend: ['einheiten-umrechnung'], uebrige: ['angaben-auswaehlen', 'hoehe-ausserhalb'] },
+  'M06-GEO-02': { vernetzend: ['einheiten-umrechnung'], uebrige: ['seiten-hoehen-auswahl', 'zweites-paar'] },
+  'M06-GEO-03': { vernetzend: ['umkehr-mit-einheiten', 'einheiten-umrechnung'], uebrige: ['seite-aus-beziehung'] },
+  'M06-GEO-04': { vernetzend: ['sachaufgabe-einheiten'], uebrige: ['teilstrecken-drachenviereck', 'teilstrecken-raute'] },
+  'M06-GEO-05': { vernetzend: ['aussparung-dreieck', 'giebelwand-einheiten', 'drei-teilfiguren'], uebrige: [] },
+  'M06-GEO-06': { vernetzend: ['wuerfel-umrechnung', 'quader-netz-einheiten'], uebrige: ['karton-sachaufgabe'] },
+  'M06-ALG-01': { vernetzend: ['geometrie-zusammenhang', 'darstellungswechsel'], uebrige: ['termwert-mehrfach', 'wertetabelle'] },
+  'M06-ALG-02': { vernetzend: [], uebrige: ['gegenbeispiel', 'rechengesetze-kombinieren', 'fehler-erkennen'] },
+  'M06-ALG-03': { vernetzend: ['zahlraetsel', 'sachaufgabe-ticket', 'sachaufgabe-fass', 'sachaufgabe-kiste'], uebrige: [] },
+  'M06-PROP-01': { vernetzend: [], uebrige: ['aussage-beurteilen', 'graph-auswahl', 'fehlerhafte-tabelle'] },
+  'M06-PROP-02': { vernetzend: ['dreisatz-einheiten', 'verhaeltnisgleichung-sachkontext'], uebrige: ['dreisatz-tabelle'] },
+  'M06-PROP-03': { vernetzend: [], uebrige: ['rabatt', 'fuellstand', 'preissteigerung', 'personengruppe', 'sportstatistik'] },
+};
+
+/** Stufe-2-Pool: alle Familien auf Generatorniveau 2, alle Varianten. */
+export const stufe2Pool = (ids: readonly GeneratorId[]): RecipeEntry[] => ids.map((generatorId) => ({ generatorId, generatorLevel: 2 }));
+
+/**
+ * Stufe-3-Pool: je Familie ein Eintrag für die vernetzenden Varianten (`vernetzend: true`) und einer für die übrigen.
+ * Ein Filter entfällt, wenn ein Eintrag alle Niveau-3-Varianten der Familie umfasst (bisheriges Generatorverhalten).
+ */
+export function stufe3Pool(ids: readonly GeneratorId[]): RecipeEntry[] {
+  return ids.flatMap((generatorId): RecipeEntry[] => {
+    const v = VERNETZUNG[generatorId];
+    if (v === undefined) throw new Error(`Keine Vernetzungseinstufung für ${generatorId}`);
+    const entries: RecipeEntry[] = [];
+    if (v.vernetzend.length > 0) {
+      entries.push({ generatorId, generatorLevel: 3, ...(v.uebrige.length > 0 ? { variants: v.vernetzend } : {}), vernetzend: true });
+    }
+    if (v.uebrige.length > 0) {
+      entries.push({ generatorId, generatorLevel: 3, ...(v.vernetzend.length > 0 ? { variants: v.uebrige } : {}) });
+    }
+    return entries;
+  });
+}
+
+interface Auftrag {
+  readonly lehrkraft: string;
+  readonly topicId: MissionRecipe['topicId'];
+  readonly title: string;
+  readonly familien: readonly GeneratorId[];
+  readonly beschreibung: Readonly<Record<2 | 3, string>>;
+}
+
+const AUFTRAEGE: readonly Auftrag[] = [
+  {
+    lehrkraft: 'herr-ziffer',
+    topicId: 'RS-M5-LB2',
+    title: 'Ganze Zahlen',
+    familien: ['M05-INT-01', 'M05-INT-02', 'M05-INT-03'],
+    beschreibung: {
+      2: 'Herr Ziffer rechnet mit dir im Alltag: Kontostände, Temperaturen, Höhen und Spielfelder – ganze Zahlen in Sachaufgaben.',
+      3: 'Herr Ziffer hat knifflige Rechenketten für dich: lange Ketten, Klammern und Punkt vor Strich mit ganzen Zahlen.',
+    },
+  },
+  {
+    lehrkraft: 'frau-mass',
+    topicId: 'RS-M5-LB4',
+    title: 'Größen und Maßstab',
+    familien: ['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04'],
+    beschreibung: {
+      2: 'Frau Maß will es genauer wissen: Schätze Größen, rechne in Kommaschreibweise um, rechne mit verschiedenen Einheiten und arbeite mit Karten und Modellen.',
+      3: 'Frau Maß verbindet alles: Vergleiche Größen in verschiedenen Einheiten, löse mehrschrittige Sachaufgaben und rechne mit Vergrößerungen und Karten.',
+    },
+  },
+  {
+    lehrkraft: 'frau-kubik',
+    topicId: null,
+    title: 'Flächen und Körper',
+    familien: ['M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06'],
+    beschreibung: {
+      2: 'Frau Kubik dreht den Spieß um: Bestimme fehlende Seiten und Höhen, löse Sachaufgaben und berechne Oberflächen am Netz.',
+      3: 'Frau Kubik plant große Projekte: Zerlege Figuren, rechne zwischen Flächeneinheiten um und berechne Flächen und Oberflächen in Sachaufgaben.',
+    },
+  },
+  {
+    lehrkraft: 'herr-komma',
+    topicId: 'RS-M6-LB6',
+    title: 'Zuordnungen, Dreisatz und Prozent',
+    familien: ['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05'],
+    beschreibung: {
+      2: 'Herr Komma rechnet weiter: Ergänze Tabellen, lies Graphen ab, löse Verhältnisgleichungen und berechne Prozentsätze, Prozentwerte und Grundwerte.',
+      3: 'Herr Komma prüft ganz genau: Beurteile Zuordnungen, finde Fehler in Tabellen und löse Dreisatz- und Prozentaufgaben mit Einheiten im Alltag.',
+    },
+  },
+  {
+    lehrkraft: 'herr-unbekannt',
+    topicId: 'RS-M6-LB5',
+    title: 'Terme und Gleichungen',
+    familien: ['M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03'],
+    beschreibung: {
+      2: 'Herr Unbekannt legt nach: Termwerte mit Klammern und Dezimalzahlen, Terme umformen und Gleichungen mit Brüchen und Dezimalzahlen lösen.',
+      3: 'Herr Unbekannt hat echte Rätsel: Stelle Terme zu Sachsituationen auf, arbeite mit Wertetabellen und löse Gleichungen in Sachaufgaben.',
+    },
+  },
+];
+
+const rezept = (a: Auftrag, stage: 2 | 3): MissionRecipe => ({
+  id: `${a.lehrkraft}-s${stage}`,
+  type: 'math_challenge',
+  providerId: a.lehrkraft,
+  topicId: a.topicId,
+  title: a.title,
+  description: a.beschreibung[stage],
+  stage: stage as MissionStage,
+  pool: stage === 2 ? stufe2Pool(a.familien) : stufe3Pool(a.familien),
+  distinctGenerators: false,
+  offered: false,
+});
+
+/** Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3` (MS-4), alle nicht angeboten bis zur Abnahme. */
+export const stufenMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.flatMap((a) => [rezept(a, 2), rezept(a, 3)]);

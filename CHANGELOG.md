@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – MS-4 Rezepte der Stufen 2 und 3 für fünf Lehrkräfte (M-E11, M-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- Neue Rezepte `herr-ziffer-s2/-s3`, `frau-mass-s2/-s3`, `frau-kubik-s2/-s3`, `herr-komma-s2/-s3`, `herr-unbekannt-s2/-s3` (`src/missions/stufenRecipes.ts`), alle `offered: false` bis zur Abnahme der Prüfvorlagen durch den Game Director.
+- Stufe 2: Pool der Familien auf Niveau 2. Stufe 3: vernetzende Varianten nach Abschnitt 6.3 als eigene Einträge (`vernetzend: true`), übrige Niveau-3-Varianten als Ergänzung; die Einstufung „vernetzend“ ist ein Vorschlag (M-E15).
+- Stufenwahl und Freischaltung im Annahmedialog liefert der Spielsystem-Thread; dieses Paket ändert den Dialog nicht.
+- Tests: `tests/unit/missions-stufen-rezepte.test.ts`; `tests/unit/missions.test.ts` auf angebotene Stufe-1-Rezepte eingegrenzt.
+
 ## Unveröffentlicht – MS-3 Qualitätsbefunde der Generatorniveaus 2 und 3 (M-E13, 16.12.2026, 0.9.0-prototype unverändert)
 - Q01: keine Doppelklammern mehr (M05-INT-03 `klammern-produkt`, M06-ALG-01 `T((−4))`).
 - Q02: Spaltenbezeichnung in M05-GRO-03 `tabelle` großgeschrieben.
