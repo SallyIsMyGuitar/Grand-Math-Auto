@@ -2,7 +2,7 @@
 
 **Stand:** 16.12.2026 · **Status:** LW-1 (Verkehr) und LW-2 (Ampeln) umgesetzt als Draft-PRs, nicht abgenommen; LW-3 und LW-4 geplant. Teildokument zu `GDD.md` 4.3 und `WORLD_ZAHLENHEIM.md` Abschnitte 10, 11 und 14.
 
-Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. Baue das.“ (DECISIONS.md L-E0). Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert. Kein Mathematikinhalt wird geändert.
+Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. Baue das.“ (DECISIONS.md L-E0). Kein Mathematikinhalt wird geändert.
 
 ## 1. Ausgangslage (geprüft an `main` @ `f2b74d7`)
 - **Zielkonzept, bereits entschieden:** automatischer Verkehr mit unterschiedlichen Routen, Ampeln an wichtigen Kreuzungen, vereinfachter Vorfahrt, Halten vor Hindernissen und Fußgängern, Dichte je Viertel, Kollisionen nur Abbremsen oder Anhalten (Z15–Z22); selbstständig umherlaufende Fußgänger mit Erscheinungsbildern, Laufwegen, kurzen Dialogen und Dichte je Viertel (Z23–Z29); kleine Animationen für Wasser, Vegetation, Figuren und Fahrzeuge (Z56); Umgebungsgeräusche (N19, Z60 ff.); keine Tagesabläufe, kein Wetter, kein Tag-Nacht-Wechsel (N19, Z58, Z59).

@@ -1,5 +1,5 @@
 # Entscheidungsregister
-Stand 02.12.2026. Konsolidierte Entscheidungen aus der Konzeptphase, keine wörtliche Rekonstruktion sämtlicher Kreativimpulse.
+Vollständige Historie aller Entscheidungen seit der Konzeptphase (02.12.2026). Frühere Einträge verweisen auf Phasen, Roadmap und Pakete, die nicht mehr gelten; maßgeblich ist der jeweils spätere Eintrag, insbesondere DOK-E1.
 
 **Hinweis (08.12.2026):** Die konzeptionelle Neuausrichtung (D25, N01–N100, Abschnitt „Konzeptionelle Neuausrichtung“ am Ende) löst mehrere der folgenden Konzeptentscheidungen ganz oder teilweise ab. Sie bleiben als historischer Stand erhalten und sind im Statusfeld gekennzeichnet.
 
@@ -1592,6 +1592,12 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | ZW-A1 | Auftrag des Game Directors vom 16.12.2026: „Setze bitte, Herr Winkel und Frau Zufall, die Generatorfamilien um“, nach dem Muster der übrigen Lehrkräfte; Go zur vorgelegten Skizze (ZW-0 bis ZW-3, alle Familien mit Niveau 1 bis 3, Rezepte Stufe 1 `offered: false`). Hebt für diese Familien den Satz „kein Generatorbau“ aus M-E10 auf. | `GENERATOREN_WINKEL_ZUFALL.md` |
 | Z-E1 | Eingabeformen der neuen Familien: **nur Zahl und Auswahl** (Entscheidungskarte, Empfehlung). Keine Koordinatenpaar-Eingabe, kein Ziehen zum Ordnen, kein Antippen im Gitter; Reihenfolgen und Bildpunkte werden als Auswahl gestellt. | ZW-1 bis ZW-3 |
 | ZW-F1 | Der Game Director hat Prüfvorlagen und Dialogtexte von `frau-zufall-s1` und `herr-winkel-s1` abgenommen, die Freischaltung und den Merge freigegeben (Entscheidungskarte „Abnehmen, freischalten, mergen“, 16.12.2026). Damit sind Familienzuschnitt, Varianten, Rezepte, Titel und Beschreibungen angenommen. Merge ohne Codex-Review (wie L-E10, O-F2, G-F2). | beide Rezepte `offered: true`; alle acht Lehrkräfte bieten einen Auftrag an. Katalogstatus in `CURRICULUM.md` unverändert (keine ausdrückliche Freigabe einzelner Katalogeinträge, wie M-F5) |
+
+## Dokumentation auf Ist-Stand (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| DOK-E0 | Auftrag des Game Directors vom 17.12.2026: Alle Hinweise auf frühere Bauvorhaben (Meilensteine, Roadmaps, Phasenpläne) entfernen; „wir bauen gerade komplett anders, als wir ursprünglich geplant hatten“, und es wird so weitergebaut. | Die Roadmap-Pause (D25) und der Phasenplan (Phase 0–7, P2.4/P2.5, WORLD-01 bis REL-01) sind aufgehoben. Gebaut wird nach einzelnen Aufträgen des Game Directors. |
+| DOK-E1 | Alte Doku-Historie wird gelöscht, nicht archiviert; die Git-Historie reicht (Entscheidungskarte, Empfehlung). | `ROADMAP.md` und `DESIGN_SYSTEM.md` entfernt; `TASKS.md` ist die Liste offener Punkte; Prüfprotokolle je Phase aus `TESTING.md`, Modellzuordnungen aus `AGENTS.md` und der historische Teil von `CURRICULUM.md` entfernt; `README.md`, `ARCHITECTURE.md`, `GDD.md` und `WORLD_ZAHLENHEIM.md` beschreiben den Ist-Stand. `DECISIONS.md` und `CHANGELOG.md` bleiben als Historie. Im Spiel entfallen „Technischer Prototyp“ und „Kartenprototyp – provisorische Karte“. |
 
 ## Innenräume, Türrichtung und Markierung der Lehrkräfte (17.12.2026, Game Director)
 | ID | Entscheidung | Folge |

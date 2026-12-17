@@ -1,18 +1,12 @@
 # Grand Math Auto (GMA) – Game Design Document
 
-**Stand:** 09.12.2026 · **Status:** Verbindliches Zielkonzept nach der konzeptionellen Neuausrichtung (DECISIONS.md D25, N01–N100), präzisiert durch D26 und D27 (fachliche Konsolidierung Zahlenheim, E-01 bis E-10) · **Game Director:** Stefan Späth
+**Stand:** 17.12.2026 · **Game Director:** Stefan Späth
 
-Dieses Dokument ist die zentrale, verbindliche Quelle für das **Zielkonzept** von Grand Math Auto. Es beschreibt, was das Spiel werden soll, nicht, was bereits implementiert ist. Der tatsächliche Implementierungsstand steht in `README.md`, `ARCHITECTURE.md`, `TASKS.md` und `CHANGELOG.md`.
+Dieses Dokument beschreibt, was Grand Math Auto ist und werden soll. Für Zahlenheim (Welt 1) ist der größte Teil gebaut; was tatsächlich im Spiel steckt, steht in `README.md`, die Details in den Teildokumenten (`WORLD_ZAHLENHEIM.md`, `MISSIONEN_ZAHLENHEIM.md`, `SPIELSYSTEM.md`, `LEBENDIGE_WELT.md`, `GEBAEUDE_INNENRAEUME.md`, `OPTIK_ZAHLENHEIM.md`), offene Punkte in `TASKS.md`.
 
-Die Verweise in eckigen Klammern (z. B. [N08]) führen zu den Einzelentscheidungen in `DECISIONS.md`, Abschnitt „Konzeptionelle Neuausrichtung“. N01–N49 wurden gemeinsam mit dem Game Director beschlossen, N50–N100 im Auftrag des Game Directors durch den konzeptionellen Berater ergänzt. Bei Widersprüchen entscheidet der Game Director; offene Punkte (Abschnitt 16) sind durch dieses Dokument nicht stillschweigend entschieden.
+Die Verweise in eckigen Klammern (z. B. [N08], [E-01], [Z08], [G-E0]) führen zu den Einzelentscheidungen in `DECISIONS.md`. Bei Widersprüchen entscheidet der Game Director. Als **vorläufig** gekennzeichnete Werte bleiben vorläufig, als **fachlich zu prüfen** gekennzeichnete Inhalte brauchen die fachliche Freigabe durch den Game Director. Spätere Entscheidungen haben Vorrang vor dem ursprünglichen Wortlaut früherer Entscheidungen.
 
-**Verbindlichkeit (D26, 09.12.2026):** Festlegungen ohne Kennzeichen sind verbindlich; der Game Director hat N50–N100 einschließlich N-XP und N-RANG gesammelt bestätigt. Als **vorläufig** gekennzeichnete Werte bleiben vorläufig, als **fachlich zu prüfen** gekennzeichnete Inhalte brauchen die fachliche Freigabe durch den Game Director, **offene** Punkte bleiben offen. Die Präzisierungen aus D26 (Verweise [D26]) haben Vorrang vor dem ursprünglichen Wortlaut der N-Entscheidungen.
-
-**Fachliche Konsolidierung (D27, 09.12.2026):** Die Entscheidungen E-01 bis E-10 (Verweise [E-xx]) präzisieren Umfang, Schwierigkeitsstufen, Notation, Taschenrechnernutzung und Lehrkräftezuordnung; sie haben Vorrang vor abweichenden früheren Angaben. Sie sind **Zielkonzept**: Keine dieser Entscheidungen ist bisher technisch umgesetzt. Der Grundwissenskatalog steht in `CURRICULUM.md`, das Qualitäts- und Anforderungsregister in `REQUIREMENTS.md`.
-
-Die frühere Fassung dieses Dokuments (Konzeptbaseline 0.1.0 vom 02.12.2026 mit realen Städten, Auftragsterminals, Profilfilter und automatischer Browserspeicherung) ist durch die Neuausrichtung ersetzt. Sie bleibt über die Git-Historie und die Entscheidungen D01–D24 nachvollziehbar.
-
-**Spielwelt Zahlenheim (D28, 09.12.2026):** Die Entscheidungen Z01–Z67 (Verweise [Z..]) legen Stadtcharakter, Stadtbereiche, Straßennetz, Lehrkraftstandorte, Fahrzeuge, Verkehr, Fußgänger, Entdeckungen, Spezialmissionsgrundsätze, Grafikstil und Audio von Zahlenheim fest. Die zusammenhängende Beschreibung steht im Teildokument `WORLD_ZAHLENHEIM.md`; dieses Dokument enthält dazu nur Zusammenfassungen und Verweise. Die Entscheidungen sind **Zielkonzept, nicht implementiert**.
+Der Grundwissenskatalog steht in `CURRICULUM.md`, das Qualitäts- und Anforderungsregister in `REQUIREMENTS.md`, die Spielwelt Zahlenheim im Teildokument `WORLD_ZAHLENHEIM.md`.
 
 ## 1. Spielidentität und Zielgruppe
 - **Spielidentität:** Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2. Grand Math Auto ist primär ein Spiel mit integrierter Mathematik, kein klassisches Lernprogramm mit spielerischer Oberfläche [N01].
@@ -54,7 +48,7 @@ Vier eigenständige, vollständig fiktive Städte mit kumulativem Grundwissen [N
 | Welt 3 | Achsenburg | 5 + 6 + 7 + 8 | Jahrgangsstufe 9 |
 | Welt 4 | Wurzelburg | 5 + 6 + 7 + 8 + 9 | Jahrgangsstufe 10 |
 
-Diese Struktur ersetzt die frühere Aufteilung nach realen Städten und die zwischenzeitlich diskutierte zusammenhängende Einzelstadt [N08].
+
 
 ### 4.2 Gestaltung
 - Keine Nachbildung realer Städte, Schulgebäude oder Lehrkräfte [N05].
@@ -76,7 +70,7 @@ Für Zahlenheim präzisiert: automatischer Verkehr mit Ampeln, vereinfachter Vor
 - Betreten bewusst über eine Aktionstaste; Innenräume sind separate Spielräume [N50]. Zahlenheim: Türen öffnen beim Draufgehen, ohne Aktionstaste [T-E1].
 - Beim Verlassen kehrt die Spielfigur zum ursprünglichen Eingang zurück [N51].
 - Innenräume können Lehrkräfte, Missionen und Geheimnisse beherbergen [N17].
-- **Zahlenheim (G-E0, 16.12.2026):** 17 beschriftete Gebäude sind betretbar, mit je einem Aufgaben-NPC (`GEBAEUDE_INNENRAEUME.md`); Lehrkräfte bleiben im Freien. *Historischer Stand vor G-E0:* In der ersten vollständigen Erprobungsversion gibt es keine betretbaren Innenräume und keine separaten Innenraumkarten [Z34, K-S]; Lehrkräfte stehen im Freien [Z09]. Orte und Missionen, die einen Innenraum nahelegen, werden als Außeninteraktionen umgesetzt (Abschnitt 14.3, 14.4) [K-S]. Die erste vollständige Erprobungsversion enthält alle fünf besonderen Orte und alle acht Spezialmissionen; erforderliche Innenrauminteraktionen werden durch mathematische Zugangsrätsel und Außeninteraktionen ersetzt [K-S, R05; konzeptionell festgelegt, nicht implementiert]. N17, N50 und N51 sind dafür zurückgestellt, nicht aufgehoben; betretbare Innenräume bleiben eine mögliche spätere Erweiterung und sind keine Voraussetzung für das Meisterabzeichen [K-S].
+- **Zahlenheim (G-E0, 16.12.2026):** 17 beschriftete Gebäude sind betretbar, jedes mit eigener Einrichtung und einem Aufgaben-NPC (`GEBAEUDE_INNENRAEUME.md`) [IR-E1]; man betritt den Raum in Gehrichtung [IR-E2]. Alte Werkstatt, Eiskeller und Labor sind nach ihrer Entdeckung betretbar, die Spezialmissionen führen in Gebäude [SM-E1]. Lehrkräfte bleiben im Freien.
 
 ### 4.5 Besondere Orte
 Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathematische Herausforderung zugänglich [N15]. Nach der Entdeckung erscheinen sie mit Bild, Name und kurzer Beschreibung im Abenteuerbuch [N79].
@@ -87,7 +81,7 @@ Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathemati
 Über das Hauptmenü. Alle vier Welten sind grundsätzlich frei zugänglich. Der Fortschritt bleibt beim Wechsel erhalten; ein gemeinsames Abenteuerbuch umfasst alle Welten [N22]. Ränge sperren keine Spielbereiche [N04, N25].
 
 ## 5. Lehrkräfte und Charaktere
-- **Einzige Auftraggeber** sind Lehrkräfte. Auftragsterminals entfallen aus dem Zielkonzept [N20].
+- **Auftraggeber** sind die Lehrkräfte (mit Sternen und Stufen). In Zahlenheim kommen Aufgaben-NPCs in den Gebäuden und die Verkäuferinnen und Verkäufer auf dem Wochenmarkt hinzu, deren Aufträge XP, aber keine Sterne bringen [G-E4, L-E11]. Auftragsterminals gibt es nicht [N20].
 - Feste Standorte, fiktive Namen, individuelles Aussehen, mathematische Spezialgebiete, kurze humorvolle Dialoge und wiederholbare Missionen [N10].
 - Jede Lehrkraft hat eine charakteristische Eigenart, einen passenden Aufenthaltsort und individuellen Humor; keine komplexen Hintergrundgeschichten oder Beziehungen zwischen Charakteren [N34].
 - Kurze Textdialoge ohne Sprachausgabe [N65].
@@ -145,11 +139,11 @@ Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechan
 - **Notation und Aufgabenqualität [E-03, E-09]:** verbindlich nach `MATH_STYLE_GUIDE.md` (Abschnitt D27) und den Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 - Kumulatives Grundwissen je Welt (Abschnitt 4.1) [N08].
 - Dynamisch generierte Aufgaben mit fachlich geprüften Parametern, bei jeder Wiederholung neu erzeugt [N37, N72].
-- Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` (dort als historisch gekennzeichnete Abschnitte ausgenommen). Quellen: `CURRICULUM_SOURCES.md`.
+- Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md`. Quellen: `CURRICULUM_SOURCES.md`.
 - **Begriff Grundwissen [D26]:** bezeichnet im Projekt die gemeinsamen Inhalte der amtlichen Dokumente „Grundlegende Inhalte“ des LehrplanPLUS. Die genaue fachliche Abgrenzung ist Teil der offenen Grundwissenszuordnung (Abschnitt 16, Punkt 1); für Zahlenheim ist sie durch E-02 und E-05h präzisiert.
 
 ### 7.2 Schwierigkeitsstufen
-Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]. **Begriff [D26]:** „Schwierigkeitsstufe“ (kurz „Stufe“) meint in diesem Dokument immer diese Missionsstufe. Die Stufen 1–3 der Generatorfamilien in `TASK_GENERATORS.md` heißen „Generatorniveau“. Ihre Zuordnung zu den Schwierigkeitsstufen ist durch E-01 konzeptionell entschieden (K-J), aber nicht implementiert.
+Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]. **Begriff [D26]:** „Schwierigkeitsstufe“ (kurz „Stufe“) meint in diesem Dokument immer diese Missionsstufe. Die Stufen 1–3 der Generatorfamilien in `TASK_GENERATORS.md` heißen „Generatorniveau“. Ihre Zuordnung zu den Schwierigkeitsstufen folgt E-01 (K-J) und ist über die Auftragsrezepte der Stufen 1–3 umgesetzt (`MISSIONEN_ZAHLENHEIM.md`).
 
 | Stufe | Aufgabenstruktur |
 |---|---|
@@ -336,7 +330,6 @@ Die Spielweltgestaltung von Zahlenheim ist in `WORLD_ZAHLENHEIM.md` beschrieben 
 - Hybrides Straßennetz mit umlaufender Hauptverbindung, verwinkelten Altstadtgassen, regelmäßigeren Straßen im Wohn- und Gewerbegebiet sowie Fußwegen und versteckten Abkürzungen [Z04, Z35].
 - Startpunkt auf dem Marktplatz [Z10]; natürliche Kartengrenzen und Straßensperren [Z11].
 
-*Historischer Stand (N48, N49; abgelöst durch D28):* Stadtzentrum mit Pizzeria und Supermarkt, Gewerbegebiet mit Lagerhalle, Autowerkstatt und Baustelle, Freizeitbereich mit Stadtpark und Spielhalle, Stadtrand mit Geheimlabor; überwiegend rechtwinkliges Straßennetz mit regelmäßigen Häuserblöcken, Sackgassen, Hinterhöfen, schmalen Fußwegen und versteckten Abkürzungen.
 
 ### 14.2 Lehrkräfte
 Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverändert [N43, N44, E-08]. Die Spezialgebiete sind durch E-08 verbindlich festgelegt. Jede Kompetenz des Zielumfangs hat genau eine hauptverantwortliche Lehrkraft (Zuordnung in `CURRICULUM.md`); Überschneidungen sind zulässig, besonders bei vernetzenden Aufgaben [E-01c]. Unterschiedliche fachliche Umfänge sind ausdrücklich zulässig. Die Spezialgebiete sind **keine bestätigte vollständige Abdeckung** des Grundwissens 5 + 6: Die fachliche Einzelprüfung des Katalogs steht aus. Die Zuordnung mehrdeutiger Kompetenzen am zentralen mathematischen Lernziel ist vom Game Director bestätigt [K-L]. Im gesamten Zielumfang (108) verteilen sich die Hauptzuständigkeiten auf Herrn Komma 23, Herrn Ziffer 19, Frau Kubik 18, Herrn Winkel 17, Herrn Unbekannt 9, Frau Maß 9, Frau Bruchmann 8 und Frau Zufall 5.
@@ -355,10 +348,9 @@ Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverände
 
 **Geltung:** Diese Tabelle ist die einzige aktuelle Lehrkräftetabelle. Spezialgebiete und Kompetenzzahlen folgen D27/E-08 und K-L; die vollständige Zuordnung aller 108 Kompetenzen steht ausschließlich in `CURRICULUM.md`, die Spalte „Spezialgebiet“ ist eine Zusammenfassung. Die Standorte folgen Z08 (D28); Lehrkräfte stehen im Freien [Z09], Stadtbereiche in `WORLD_ZAHLENHEIM.md`, Abschnitt 6. Die Eigenarten nach N44 sind durch K-R vollständig bestätigt; die Schauplätze der Spezialmissionen sind an die Standorte angepasst (Abschnitt 14.3).
 
-*Historisch (N43, durch Z08 ersetzt, nicht mehr verbindlich):* Aufenthaltsorte Herr Ziffer – Lagerhalle, Frau Bruchmann – Pizzeria, Herr Komma – Supermarkt, Frau Maß – Autowerkstatt, Herr Winkel – Stadtpark, Frau Kubik – Baustelle, Herr Unbekannt – Geheimlabor, Frau Zufall – Spielhalle.
 
 ### 14.3 Spezialmissionen
-Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45]. Grundsätze nach D28: konkrete Orte der Spielwelt, Mathematik erforderlich, überschaubare Wege, keine Zeitlimits, keine Strafen, kombinierbare Missionstypen, individuelle humorvolle Geschichten [Z43–Z49]. Titel und Persönlichkeiten bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst [K-R]. Der feste Standort der Lehrkraft ist Ausgangspunkt der Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen [K-R]. Konkrete Abläufe, Aufgabenfolgen, Dialoge und Belohnungen sind offen (K-C).
+Umgesetzt als Wege in der Welt mit Schritten und Zugangsrätseln (`SPIELSYSTEM.md`, Abschnitt 7) [S-E5, S-E6]. Grundsätze nach D28: konkrete Orte der Spielwelt, Mathematik erforderlich, überschaubare Wege, keine Zeitlimits, keine Strafen, kombinierbare Missionstypen, individuelle humorvolle Geschichten [Z43–Z49]. Titel und Persönlichkeiten bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst [K-R]. Der feste Standort der Lehrkraft ist Ausgangspunkt der Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen [K-R]. Konkrete Abläufe, Aufgabenfolgen, Dialoge und Belohnungen sind offen (K-C).
 
 | Lehrkraft | Mission | Handlung | Schauplatz (Ausgangspunkt) [K-R] |
 |---|---|---|---|
@@ -368,10 +360,9 @@ Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45]. Gr
 | Frau Maß | Die falsche Lieferung | Passende Ersatzteile anhand ihrer Maße finden und transportieren | Bauernhof (Ausgangspunkt, VL-E1) |
 | Herr Winkel | Alles krumm! | Orte in der Stadt aufsuchen und geometrische Rätsel lösen | Marktplatz |
 | Frau Kubik | Platzprobleme | Berechnen, welche Kisten auf eine Lagerfläche passen [K-S] | Lagerfläche im Außenbereich der Autowerkstatt |
-| Herr Unbekannt | Das Geheimlabor | Durch mathematische Rätsel den Laboreingang öffnen; Interaktion am Laboreingang im Freien mit Missionsdialog [K-S] | Ausgangspunkt Stadtbibliothek |
+| Herr Unbekannt | Das Geheimlabor | Durch mathematische Rätsel den Laboreingang öffnen; endet im Labor [SM-E1] | Ausgangspunkt Stadtbibliothek |
 | Frau Zufall | Der verschwundene Würfel | Einen versteckten Würfel finden und kombinatorische Aufgaben lösen | Vereinsheim |
 
-*Historischer Wortlaut der angepassten Handlungen (N45, vor K-R/K-S):* Inventurchaos – „Verstreute Waren finden und Bestände berechnen“; Alles krumm! – „Orte im Stadtpark aufsuchen und geometrische Rätsel lösen“; Platzprobleme – „Berechnen, welche Kisten in einen Lagerraum passen“; Das Geheimlabor – „Durch mathematische Rätsel einen geheimen Raum öffnen“.
 
 ### 14.4 Besondere Orte
 
@@ -383,14 +374,14 @@ Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45]. Gr
 | Unterirdischer Raum | durch mathematisches Rätsel; versteckter Zugang im Freien mit Zugangsrätsel [K-S] |
 | Geheimes Forschungslabor | durch mathematisches Rätsel; abgelegenes Laborgebäude mit Zugangsrätsel im Außenbereich [K-S] |
 
-Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung ist Voraussetzung für das Meisterabzeichen [N41, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; die Spielfigur betritt keinen Innenraum [K-S]. Der Geheime Aussichtspunkt darf am selben Schauplatz wie der Aussichtshügel (Z07) liegen; die Ausgestaltung erfolgt beim Levelentwurf [K-Q]. Dazu kommen etwa sieben **zusätzliche freiwillige Entdeckungsorte** (Richtwert), die beim Levelentwurf festgelegt werden und keine Voraussetzung für das Meisterabzeichen sind; mögliche Kategorien (Beispiele, keine Festlegung): Sehenswürdigkeiten, ungewöhnliche Orte, versteckte Besonderheiten, interessante Aussichtspunkte, mathematische Besonderheiten [K-Q]. Die Mechanik der mathematischen Zugänge ist offen (K-C). Die Orte sind unabhängig von den Spezialmissionen entdeckbar. Gleichartige Schauplätze und Missionsorte (z. B. Geheimlabor von Herrn Unbekannt und Geheimes Forschungslabor, Autowerkstatt von Frau Maß und Verlassene Werkstatt) sind bei der späteren Ausarbeitung eindeutig voneinander abzugrenzen [N46]. *Hinweis D28: Die Beispiele beziehen sich auf die früheren Aufenthaltsorte nach N43. Seit Z08 und K-R beginnt „Das Geheimlabor“ an der Stadtbibliothek und führt zu einem Laboreingang, „Platzprobleme“ spielt an der Autowerkstatt; die Abgrenzung zum Geheimen Forschungslabor und zur Verlassenen Werkstatt erfolgt beim Levelentwurf.*
+Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung ist Voraussetzung für das Meisterabzeichen [N41, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; Alte Werkstatt, Eiskeller und Labor sind danach als Räume betretbar [SM-E1]. Der Geheime Aussichtspunkt darf am selben Schauplatz wie der Aussichtshügel (Z07) liegen; die Ausgestaltung erfolgt beim Levelentwurf [K-Q]. Dazu kommen etwa sieben **zusätzliche freiwillige Entdeckungsorte** (Richtwert), die beim Levelentwurf festgelegt werden und keine Voraussetzung für das Meisterabzeichen sind; mögliche Kategorien (Beispiele, keine Festlegung): Sehenswürdigkeiten, ungewöhnliche Orte, versteckte Besonderheiten, interessante Aussichtspunkte, mathematische Besonderheiten [K-Q]. Die Mechanik der mathematischen Zugänge ist offen (K-C). Die Orte sind unabhängig von den Spezialmissionen entdeckbar. Gleichartige Schauplätze und Missionsorte (z. B. Geheimlabor von Herrn Unbekannt und Geheimes Forschungslabor, Autowerkstatt von Frau Maß und Verlassene Werkstatt) sind bei der späteren Ausarbeitung eindeutig voneinander abzugrenzen [N46]. *Hinweis D28: Die Beispiele beziehen sich auf die früheren Aufenthaltsorte nach N43. Seit Z08 und K-R beginnt „Das Geheimlabor“ an der Stadtbibliothek und führt zu einem Laboreingang, „Platzprobleme“ spielt an der Autowerkstatt; die Abgrenzung zum Geheimen Forschungslabor und zur Verlassenen Werkstatt erfolgt beim Levelentwurf.*
 
 ## 15. Abgrenzung des Funktionsumfangs
 **Nicht Bestandteil des Zielkonzepts:**
 - Gewalt, Fahrzeugentwendung, Fahrzeugschäden, Treibstoff, Reparaturen, Strafen [N54–N56]; Polizei, Verfolgungsjagden, Tankmechanik [Z21]; Übernahme fahrender Fahrzeuge [Z13].
 - Wirtschaftssystem, Shops, Währungen außer XP, Ansehenssystem [N03, N66].
 - Fahrzeughandel, Garage, Fahrzeugsammlung, separates Inventar [N18, N64].
-- Auftragsterminals und andere Auftraggeber als Lehrkräfte [N20].
+- Auftragsterminals [N20].
 - Charakterauswahl, Charaktereditor, unterschiedliche Fähigkeiten [N24].
 - Tutorial, Einführungsmission, verpflichtende Erklärungen [N29].
 - Übergeordnete Handlung, lineare Story, komplexe Hintergrundgeschichten oder Charakterbeziehungen [N07, N34].
@@ -406,46 +397,14 @@ Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung is
 Weiterhin gültige Projektgrenzen (`AGENTS.md`): keine Laufzeit-KI, kein Tracking, keine Werbung, kein Backend, keine neuen Abhängigkeiten ohne begründete Freigabe.
 
 ## 16. Offene konzeptionelle und fachliche Punkte
-**Stand 16.12.2026 (S-E0 bis S-E7):** Nr. 6 (XP-Balancing und Ranggrenzen), Nr. 8 (Belohnungen), Nr. 9 (Abenteuerbuch), Nr. 10 (Spielstandscode) sowie K-B, K-C, K-E und K-G sind für Zahlenheim entschieden; Umsetzung in den Paketen SP-1 bis SP-8 (`SPIELSYSTEM.md`, `DATENSCHUTZ.md`). Bis zum Merge der Pakete gilt der Ist-Stand der jeweiligen Abschnitte.
+Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Sterne, Abenteuerbuch, Spielstandscode, Entdeckerkarte, Spezialmissionen, Minimap mit Zielmarken und betretbare Gebäude (`SPIELSYSTEM.md`, `GEBAEUDE_INNENRAEUME.md`). Offen sind:
+1. Fachliche Einzelprüfung und Freigabe des Grundwissenskatalogs (`CURRICULUM.md`); bisher sind nur GW6-04 und GW6-05 freigegeben.
+2. Inhalte, Lehrkräfte und Gestaltung der Welten 2–4 (Termstadt, Achsenburg, Wurzelburg).
+3. Praktische Validierung der Sternschwelle (80 %) und des XP-Balancings mit Schülerinnen und Schülern.
+4. Aufgabenformen für schwer automatisierbare Kompetenzen (AF05–AF20, `REQUIREMENTS.md`) und die Bedienlösung für gemischte Zahlen (AF18).
+5. Fachliche Abnahme der technisch korrigierten Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`).
+6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).
+7. Verhalten bei Kollisionen des gesteuerten Fahrzeugs mit Fußgängern und Lehrkräften (K-H).
+8. Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I); erst ab Welt 2 relevant.
+9. Geräusche und Audio (L-E7 zurückgestellt).
 
-Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument entschieden:
-1. Vollständige fachliche Grundwissenszuordnung anhand des LehrplanPLUS (gemeinsame Inhalte I und II/III). *Für Zahlenheim liegt seit D27 ein Katalog mit 105 Referenzkompetenzen und Zuständigkeiten vor (`CURRICULUM.md`); die fachliche Einzelprüfung und Freigabe stehen aus. Für die Welten 2–4 ist nichts zugeordnet.*
-2. Endgültige Anzahl und Themenverteilung der Lehrkräfte. *Für Zahlenheim durch E-08 präzisiert (acht Lehrkräfte mit verbindlichen Spezialgebieten); für die Welten 2–4 offen.*
-3. Konkrete Inhalte und Gestaltung der Welten 2–4.
-4. Konkrete Kartengrößen und Kartenlayouts. *Für Zahlenheim liegen Richtwerte (u. a. mittlere Kartengröße) und die verbindliche grobe Anordnung der fünf Stadtbereiche vor (Z03, Z06); konkrete Kartenabmessungen, Kartenentwurf und Kartendaten fehlen.*
-5. Mathematische Ausarbeitung der Spezialmissionen.
-6. XP-Balancing und Ranggrenzen.
-7. Praktische Validierung der Sternschwelle (80 %).
-8. Belohnungsdetails für besondere Orte und Spezialmissionen.
-9. Konkrete technische Umsetzung des Abenteuerbuchs.
-10. Technisches Format des Spielstandscodes.
-11. Detaillierte Zielarchitektur.
-12. Wiederverwendbarkeit einzelner vorhandener Implementierungsmodule.
-13. Neue Roadmap und Entwicklungsreihenfolge.
-
-**Klärungsbedarf aus den Konsistenzprüfungen** (nicht entschieden; Details, Abhängigkeiten und späteste Entscheidungszeitpunkte in `DECISIONS.md`, Abschnitte „Konzeptionelle Neuausrichtung“ und „Bereinigung nach der Konsistenzprüfung“). K-E, K-F und K-G sind spätestens vor der ersten praktischen Erprobung mit Schülerinnen und Schülern zu klären:
-- K-A: Rückkehr ins Hauptmenü für den Weltenwechsel während einer laufenden Sitzung (N22, N84), ob es zusätzlich ein Pausenmenü im Spiel gibt, Weltenwechsel bei aktiver Mission und Erhalt des Fortschritts beim Wechsel innerhalb der Sitzung.
-- K-B: Minimap im HUD: Das vorhandene HUD enthält eine Minimap; N27 nennt sie nicht, N28/N80 verorten die Karte im Abenteuerbuch. Ohne Minimap müsste bei Spezialmissionen mit Liefer-, Such- oder Erkundungsanteil das Abenteuerbuch geöffnet werden, was die Welt pausiert (N83).
-- K-C: Konkrete Spielmechanik der Missionstypen Liefer-, Such-, Erkundungs- und Rätselauftrag sowie der mathematischen Zugänge zu besonderen Orten. Ihre Rolle (nur in Spezialmissionen) ist durch D26 geklärt.
-- K-D: Auswahl von Missionsgröße und Schwierigkeitsstufe im Annahmedialog (Bedienablauf); zusätzlich, ob Spezialmissionen eine eigene Größen- oder Stufenwahl haben. *Für die wiederholbaren Missionen am 15.12.2026 entschieden (M-E2, `MISSIONEN_ZAHLENHEIM.md`): Wahl im Annahmedialog; die Frage zu Spezialmissionen bleibt offen.*
-- K-E: Umgang mit nicht gesichertem Fortschritt, da der Spielstand ausschließlich über den Code erhalten bleibt: Bedeutung von „Spielende“, Neuladen der Seite, Verwerfen eines Hintergrund-Tabs durch iPadOS, Erhalt der Einstellungen (N21, N86, N88, N91).
-- K-F: Darstellung der noch nicht entwickelten Welten 2–4 in der Weltenauswahl während der Entwicklung und Erprobung von Zahlenheim (N22, N33, N85).
-- K-G: Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG, einschließlich Ablage des Spielstandscodes (N21, N89).
-- K-H: Verhalten bei Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften (N19, N56). *Für automatische Fahrzeuge durch Z18 und Z20 präzisiert; für das von der Spielfigur gesteuerte Fahrzeug offen.*
-- K-I: Abenteuerbucheinträge wiederkehrender Lehrkräfte (N36, N39, N77); erst für Welt 2 relevant.
-- K-K: Geltung der gestalterischen Detailvorgaben aus `DESIGN_SYSTEM.md`, u. a. zu Fehlersounds und Umgebungsgeräuschen (N93–N98).
-
-**Klärungsbedarf aus der fachlichen Konsolidierung (D27) – seit 09.12.2026 entschieden:**
-- K-J: Zuordnung von Schwierigkeitsstufen zu Generatorfamilien und Generatorniveaus (N37) durch E-01 konzeptionell entschieden (Hybridmodell, Abschnitt 7.2); nur die technische Umsetzung steht aus.
-- K-L: Zuordnung mehrdeutiger Kompetenzen am zentralen Lernziel bestätigt (GW5-01 Herr Ziffer; GW6-09, GW6-10, GW6-12, GW6-13, GW6-16, EZ-03 Herr Komma).
-- K-M: EZ-01 bis EZ-06 in den Zielumfang aufgenommen (gesamt 108).
-- K-N: Eingabe gemischter Zahlen über drei Felder (Abschnitt 7.5).
-- K-O: Kein sichtbarer Begriff „ggT“ in Zahlenheim; vorhandene Vorkommen sind Korrekturbedarf Q16.
-- K-P: Tausendergliederung ab fünf Stellen.
-
-**Entschiedener Klärungsbedarf aus der Spielweltkonzeption** (D28, K-Q bis K-S; am 09.12.2026 vom Game Director entschieden, Details in `DECISIONS.md`, Abschnitt „Entscheidungen zu K-Q bis K-S“):
-- K-Q *(entschieden)*: fünf besondere Orte als Voraussetzung für das Meisterabzeichen, etwa sieben zusätzliche freiwillige Entdeckungsorte (Abschnitte 4.5, 8.4, 14.4).
-- K-R *(entschieden)*: Persönlichkeiten und Spezialmissionstitel unverändert, Schauplätze an Z08 angepasst (Abschnitte 14.2, 14.3).
-- K-S *(entschieden)*: keine betretbaren Innenräume in der ersten vollständigen Erprobungsversion, Außeninteraktionen (Abschnitte 4.4, 14.3, 14.4).
-
-**Weiterhin offen** sind außerdem die fachliche Abnahme der vorhandenen Generatorfamilien, die technische Umsetzung von E-01 bis E-10, die Korrektur der Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`), die Bedienlösung der Eingabe gemischter Zahlen (AF18; die fachlichen Detailfragen sind durch R02–R04 entschieden), die verbleibenden Teile von O14 (die unabhängige amtliche Quellenprüfung durch Codex ist abgeschlossen, D27) sowie die fachliche und praktische Abnahme von P2.3.

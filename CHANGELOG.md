@@ -24,6 +24,12 @@
 - Spielstandscode Version 2 (weiterhin 20 Zeichen) mit Auszeichnungsbit; Codes der Version 1 bleiben gültig.
 - Tests: Unit-Tests für Tor-Zuordnung, Belohnung und Code (auch Version 1); E2E `spielsystem-tor.spec.ts`; Testschnittstelle `__gma.setzeBall()`.
 
+## Unveröffentlicht – Dokumentation auf Ist-Stand (DOK-E0, DOK-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Entfernt: `ROADMAP.md`, `DESIGN_SYSTEM.md`, Phasen- und Pakethistorie aus `TASKS.md`, `TESTING.md`, `AGENTS.md`, `CURRICULUM.md`, Bestandsaufnahme des alten Prototyps aus `WORLD_ZAHLENHEIM.md`.
+- Neu gefasst: `README.md` (was im Spiel steckt), `TASKS.md` (offene Punkte), `AGENTS.md` (Arbeitsweise), `ARCHITECTURE.md` (Module), `TESTING.md` (Strategie, CI, iPad-Prüfliste), `GDD.md` (Kopf, Auftraggeber, Abschnitt 16).
+- Teildokumente: Hinweise „Roadmap pausiert (D25)“ entfernt.
+- Spiel: Menü ohne „Technischer Prototyp“; Zahlenheim heißt im Kartenregister „Zahlenheim“ und ist nicht mehr als provisorische Karte markiert (`placeholder: false`).
+
 ## Unveröffentlicht – F-1 Neue Fahrzeuge (F-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Verkehr: 2 Busse, 3 Lieferwagen und 1 Traktor unter den 20 Verkehrsfahrzeugen; Simulation mit Länge und Breite je Fahrzeug, Höchstgeschwindigkeit je Art.
 - Fahrbar: Fahrrad an der Schule, Traktor am Bauernhof, je mit eigenen Fahrwerten (`VEHICLE_PARAMS`). Kartendaten: `VehicleSpec.kind`, 16 statt 14 Fahrzeugspawns.

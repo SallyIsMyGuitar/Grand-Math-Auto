@@ -1,8 +1,8 @@
 # Spielwelt Zahlenheim (Welt 1) – Spielweltbeschreibung
 
-**Stand:** 09.12.2026 · **Status:** Zielkonzept, **nicht implementiert** · **Grundlage:** DECISIONS.md D28 (Z01–Z67; Entscheidungen K-Q bis K-S) · **Game Director:** Stefan Späth
+**Stand:** 17.12.2026 · **Status:** gebaut; Abweichungen durch spätere Entscheidungen sind vermerkt · **Grundlage:** DECISIONS.md D28 (Z01–Z67) und spätere Entscheidungen · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die Spielwelt Zahlenheim als **Zielkonzept**. Es beschreibt, wie Zahlenheim werden soll, nicht, was bereits implementiert ist. Der tatsächliche Stand des Prototyps steht in Abschnitt 17 und in `ARCHITECTURE.md`. Es gibt noch **keinen Kartenentwurf und keine Kartendaten** für Zahlenheim.
+Dieses Dokument beschreibt die Spielwelt Zahlenheim. Sie ist als Karte gebaut (`src/world/maps/zahlenheim/`); Verkehr, Fußgänger und Markt stehen in `LEBENDIGE_WELT.md`, betretbare Gebäude in `GEBAEUDE_INNENRAEUME.md`, Grafik in `STYLE_GUIDE_ZAHLENHEIM.md` und `OPTIK_ZAHLENHEIM.md`, der Code in `ARCHITECTURE.md`.
 
 Verweise in eckigen Klammern führen zu den Einzelentscheidungen in `DECISIONS.md`: [Z..] Abschnitt „Spielwelt Zahlenheim (D28)“, [N..] Abschnitt „Konzeptionelle Neuausrichtung“, [D26] Abschnitt „Bereinigung nach der Konsistenzprüfung“.
 
@@ -10,19 +10,17 @@ Verweise in eckigen Klammern führen zu den Einzelentscheidungen in `DECISIONS.m
 | Dokument | Zuständigkeit |
 |---|---|
 | `DECISIONS.md`, D28 | Normativer Wortlaut der Entscheidungen Z01–Z67, Herkunft, Kennzeichen, Vorrang gegenüber früheren Entscheidungen, Entscheidungen K-Q bis K-S |
-| `WORLD_ZAHLENHEIM.md` (dieses Dokument) | Zusammenhängende Beschreibung der Spielwelt Zahlenheim; Teildokument des `GDD.md` für Abschnitt 14 (Welt 1), soweit es die Spielweltgestaltung betrifft; Abgleich mit dem vorhandenen Prototyp |
+| `WORLD_ZAHLENHEIM.md` (dieses Dokument) | Zusammenhängende Beschreibung der Spielwelt Zahlenheim; Teildokument des `GDD.md` für Abschnitt 14 (Welt 1), soweit es die Spielweltgestaltung betrifft |
 | `GDD.md` | Weltübergreifende Regeln des Zielkonzepts (Spielidentität, Missionen, Didaktik, Fortschritt, Abenteuerbuch, Menüs, Spielstand) sowie Lehrkräfte, Spezialgebiete, Spezialmissionen und besondere Orte von Zahlenheim |
 | `CURRICULUM.md`, `MATH_STYLE_GUIDE.md`, `REQUIREMENTS.md` (sofern vorhanden) | Fachliche Inhalte; nicht Gegenstand dieses Dokuments |
-| `DESIGN_SYSTEM.md` | Gestalterische Detailvorgaben, soweit sie nach K-K gelten |
 | `STYLE_GUIDE_ZAHLENHEIM.md` | Verbindliches grafisches Stilkonzept für Zahlenheim (GRAFIK-01, `DECISIONS.md` GR-01 bis GR-17; Zielbild Variante C) |
 | `ASSET_PRODUCTION.md` | Asset-Produktionssystem (GRAFIK-03) und Assetliste des Vertikalschnitts (GRAFIK-04) |
 
 **Lesart der Kennzeichen in diesem Dokument:**
-- Ohne Kennzeichen: **verbindliche Festlegung** des Zielkonzepts.
+- Ohne Kennzeichen: **verbindliche Festlegung**.
 - **Richtwert:** vorläufiger Gestaltungsrichtwert, keine technische Grenze und keine Abnahmebedingung.
 - **Beispiel (illustrativ):** veranschaulicht eine Entscheidung, legt aber keinen Inhalt fest.
 - **Offen:** technische oder gestalterische Frage, die später entschieden wird; nicht durch dieses Dokument entschieden.
-- **Bestand:** tatsächlich im Prototyp vorhanden (nur in Abschnitt 17).
 
 Bei Widersprüchen zwischen diesem Dokument und `DECISIONS.md` gilt der Wortlaut in `DECISIONS.md`; bei Widersprüchen zwischen Entscheidungen entscheidet der Game Director.
 
@@ -107,7 +105,7 @@ Besondere Gebäude und Sehenswürdigkeiten je Stadtbereich [Z07] mit visuellen L
 Grundsätze:
 - Weitere gewöhnliche Gebäude dienen der Atmosphäre und räumlichen Gestaltung [Z07].
 - Nicht jedes Gebäude benötigt eine Spielfunktion; die Existenz eines Gebäudes begründet keinen Anspruch auf einen betretbaren Innenraum [Z07].
-- *Aufgehoben durch G-E0 (16.12.2026): 17 beschriftete Gebäude sind betretbar, siehe `GEBAEUDE_INNENRAEUME.md`. Historischer Wortlaut:* **Keine betretbaren Innenräume in der ersten vollständigen Erprobungsversion** von Zahlenheim, keine separaten Innenraumkarten [Z34, K-S]. Orte und Missionen, die einen Innenraum nahelegen, werden als **Außeninteraktionen** umgesetzt (Abschnitte 12 und 13). Die erste vollständige Erprobungsversion enthält alle fünf besonderen Orte und alle acht Spezialmissionen; erforderliche Innenrauminteraktionen werden durch mathematische Zugangsrätsel und Außeninteraktionen ersetzt [K-S, R05; konzeptionell festgelegt, nicht implementiert]. N17, N50 und N51 (ausgewählte betretbare Gebäude, Innenräume als separate Spielräume) sind für diese Ausbaustufe zurückgestellt, nicht aufgehoben; betretbare Innenräume bleiben eine mögliche spätere Erweiterung und sind weder für die Erprobungsversion noch für das Meisterabzeichen erforderlich [K-S].
+- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; siehe `GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
 - Jedes Stadtviertel hat eine erkennbare visuelle Identität [Z30]; Farben unterscheiden Stadtviertel und wichtige Objekte [Z55].
 - Besondere Gebäude erhalten individuelle Grafiken, gewöhnliche Gebäude verwenden wiederverwendbare grafische Bausteine [Z32, Z33, N94].
 - Ausgewählte Gebäude tragen Beschriftungen [Z31]; welche, ist **offen**.
@@ -134,7 +132,7 @@ Aufenthaltsverhalten [Z09]:
 - Kleine Idle-Animationen sind vorgesehen.
 - Keine wechselnden Aufenthaltsorte, keine komplexen Tagesabläufe; Lehrkräfte sind zuverlässig auffindbar.
 
-Lehrkräfte bleiben die einzigen regulären Auftraggeber [N20, D26]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind die fachliche Konsolidierung `DECISIONS.md` D27/E-08 mit der Kompetenzzuordnung in `CURRICULUM.md` und die gemeinsame Lehrkräftetabelle in `GDD.md` Abschnitt 14.2. Für die Standorte bleibt Z08 maßgeblich; die Aufenthaltsorte nach N43 sind historisch und durch Z08 ersetzt, die Eigenarten nach N44 gelten unverändert (bestätigt durch K-R). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
+Lehrkräfte sind die Auftraggeber mit Sternen und Stufen; hinzu kommen Aufgaben-NPCs in Gebäuden und der Wochenmarkt (ohne Stern) [N20, G-E4, L-E11]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind die fachliche Konsolidierung `DECISIONS.md` D27/E-08 mit der Kompetenzzuordnung in `CURRICULUM.md` und die gemeinsame Lehrkräftetabelle in `GDD.md` Abschnitt 14.2. Für die Standorte bleibt Z08 maßgeblich; die Aufenthaltsorte nach N43 sind durch Z08 ersetzt, die Eigenarten nach N44 gelten unverändert (bestätigt durch K-R). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
 
 ## 7. Startpunkt
 - Beim **erstmaligen Betreten** von Zahlenheim startet die Spielfigur auf dem **Marktplatz**; von dort ist die Stadt frei erkundbar [Z10, N52].
@@ -231,7 +229,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 
 - **Mögliche Kategorien der zusätzlichen Orte (Beispiele, keine Festlegung):** Sehenswürdigkeiten, ungewöhnliche Orte, versteckte Besonderheiten, interessante Aussichtspunkte, mathematische Besonderheiten. Die ursprünglichen Beispiele zu Z36 (Aussichtspunkte, versteckte Gärten, historische Bauwerke, mathematische Besonderheiten, ungewöhnliche Orte) sind ebenfalls nur illustrativ.
 - **Gemeinsame Eigenschaften:** Alle Entdeckungsorte werden im Abenteuerbuch dokumentiert (Bild, Name, kurze Beschreibung [N79]; Entdeckerkarte [N16, N80]); keine verpflichtende Reihenfolge, kein Zeitdruck, keine zufällig wechselnden Standorte; Verteilung über die gesamte Stadt [Z37–Z42, K-Q].
-- Die fünf besonderen Orte bleiben unabhängig von Spezialmissionen entdeckbar; bestehende mathematische Zugangsbedingungen bleiben grundsätzlich erhalten [N46, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; die Spielfigur betritt keinen Innenraum [K-S].
+- Die fünf besonderen Orte bleiben unabhängig von Spezialmissionen entdeckbar; bestehende mathematische Zugangsbedingungen bleiben grundsätzlich erhalten [N46, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; Alte Werkstatt, Eiskeller und Labor sind danach als Räume betretbar [SM-E1].
 - Der Geheime Aussichtspunkt [N46] darf am selben Schauplatz wie der Aussichtshügel [Z07] liegen; die Ausgestaltung erfolgt beim Levelentwurf [K-Q].
 - Die weltübergreifende Richtwerttabelle (N33, GDD 8.5) bleibt bestehen; ihre Spalte „Besondere Orte“ zählt die zusätzlichen freiwilligen Entdeckungsorte nicht mit [K-Q].
 - **Offen:** konkrete zusätzliche Orte und Positionen aller Entdeckungsorte (Levelentwurf), räumliche Abgrenzung gleichartiger Schauplätze, die nach N46 konzeptionell eindeutig zu unterscheiden sind (Spezialmission „Das Geheimlabor“ und besonderer Ort Geheimes Forschungslabor; Lehrkraftstandort Autowerkstatt und besonderer Ort Verlassene Werkstatt), technische Umsetzung und Mechanik der mathematischen Zugänge (K-C).
@@ -249,7 +247,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 | Z48 | Verschiedene Missionstypen dürfen kombiniert werden |
 | Z49 | Spezialmissionen besitzen individuelle, humorvolle Geschichten |
 
-**Abgrenzung reguläre Mathematikmissionen und Spezialmissionen** (unverändert nach D25/D26):
+**Abgrenzung reguläre Mathematikmissionen und Spezialmissionen** (D26):
 
 | | Reguläre Mathematikmission | Spezialmission |
 |---|---|---|
@@ -277,7 +275,7 @@ Die Freischaltvoraussetzung (erster Stern der Lehrkraft) ist durch N38 entschied
 | Herr Unbekannt | spricht in Rätseln, besitzt ein geheimnisvolles Labor | Das Geheimlabor | Ausgangspunkt Stadtbibliothek; Interaktion am Laboreingang mit Missionsdialog [K-S] |
 | Frau Zufall | entscheidet mit einem Würfel | Der verschwundene Würfel | Vereinsheim |
 
-Die erste vollständige Erprobungsversion enthält alle acht Spezialmissionen [K-S, R05]; Innenrauminteraktionen werden durch mathematische Zugangsrätsel und Außeninteraktionen ersetzt (konzeptionell festgelegt, nicht implementiert). Die Kurzhandlungen stehen in `GDD.md` 14.3; sie sind nur hinsichtlich der räumlichen Zuordnung und der Außeninteraktionen angepasst. Neue Missionsabläufe, Aufgabenfolgen, Dialoge oder Belohnungen sind nicht festgelegt (K-C).
+Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsrätseln im Freien (`SPIELSYSTEM.md`, Abschnitt 7) [K-S, R05, S-E5]. Die Kurzhandlungen stehen in `GDD.md` 14.3; sie sind nur hinsichtlich der räumlichen Zuordnung und der Außeninteraktionen angepasst. Neue Missionsabläufe, Aufgabenfolgen, Dialoge oder Belohnungen sind nicht festgelegt (K-C).
 
 ## 14. Grafischer Stil
 | ID | Festlegung |
@@ -295,8 +293,7 @@ Die erste vollständige Erprobungsversion enthält alle acht Spezialmissionen [K
 
 - GTA 1 und GTA 2 dienen ausschließlich als spielmechanische und atmosphärische Inspiration. **Keine Übernahme** geschützter Grafiken, Karten, Fahrzeugdesigns, Logos oder Audioinhalte [Z53, N93].
 - Z50–Z59 präzisieren N57, N93, N94 und N98. Z59 widerspricht N19 nicht: Wetter und Tag-Nacht-Wechsel bleiben auch für die übrigen Welten ausgeschlossen, solange keine andere Entscheidung vorliegt.
-- Farbe ist nie das einzige Unterscheidungsmerkmal (vorläufige Arbeitsgrundlage nach `DESIGN_SYSTEM.md`).
-- *Historisch (bis 12.12.2026):* **Offen:** Sprite-Größen, Tile-Größen, Farbpaletten, Renderingverfahren, Asset-Pipeline; Geltung der Pixelmaße und Palette aus `DESIGN_SYSTEM.md` (K-K). Zu berücksichtigen sind die Darstellung auf Schüler-iPads (Retina-Auflösung, Leistung) und die vorhandene Engine (Abschnitt 17).
+- Farbe ist nie das einzige Unterscheidungsmerkmal.
 - **Präzisierung GRAFIK-01 (12.12.2026, `DECISIONS.md` GR-01 bis GR-14):** Das verbindliche Stilkonzept steht in `STYLE_GUIDE_ZAHLENHEIM.md`. Optische Anlehnung an GTA 1 und GTA 2 ist ausdrücklich zulässig, bei eigenständiger Identität und ohne übernommene GTA-Assets (GR-01, präzisiert Z53). Vorläufige Ausgangswerte: 1 Grafikpixel = 1 Weltpixel, 16-px-Kacheln, Figuren 16 × 24 px, Porträts 128 × 128 px (GR-02); Grundpalette 32–48 Farben, endgültig nach den Styleframes (GR-05). Zu erproben: ganzzahlige Skalierung bei weiterhin 360 Weltpixeln sichtbarer Höhe (GR-03), 32 vorgerenderte Fahrzeugrichtungen (GR-04), vier gegen acht Laufrichtungen (GR-11). Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen; Zahlenheim bleibt fiktiv (Z01), Lehrkräfte bleiben vollständig fiktiv (GR-08). Besondere Gebäude dürfen detaillierter sein (GR-09), Akzentfarben sind auch in der Welt zulässig (GR-10). Grafik ändert weder Kollisionsgeometrie noch Spielmechanik (GR-12); fester Zoom der Spielwelt, Zoom in Lesekontexten bleibt (GR-13); Vektorgrafik ist nicht der Endstil (GR-14). Weiter offen: Renderingverfahren und Asset-Pipeline (Erprobung), endgültige Palette. **Nicht implementiert.** **Ergänzung 13.12.2026 (GR-27 bis GR-31):** Palette v2 mit 45 Farben freigegeben; befahrbare Altstadtgassen erhalten Asphalt, „gepflasterte Gassen“ (Abschnitt 4) gilt für Plätze und Fußgängergassen; Referenzassets GRAFIK-04.1 erzeugt (`ASSET_PRODUCTION.md` Abschnitt 8), nicht im Spiel integriert.
 
 ## 15. Audio
@@ -319,62 +316,21 @@ Die erste vollständige Erprobungsversion enthält alle acht Spezialmissionen [K
 
 | Thema | Geklärt durch Z60–Z67 | Weiterhin offen |
 |---|---|---|
-| Umgebung während Aufgaben | wird akustisch zurückgenommen [Z66] | ob „zurückgenommen“ leiser oder stumm bedeutet; damit Geltung von „Umgebung während Aufgaben still“ aus `DESIGN_SYSTEM.md` (K-K) |
+| Umgebung während Aufgaben | wird akustisch zurückgenommen [Z66] | ob „zurückgenommen“ leiser oder stumm bedeutet; Audio zurückgestellt (L-E7) |
 | Einstellungen | Musik und Geräusche getrennt einstellbar [Z65, N91] | Bedienform (Schalter oder Lautstärke); dauerhafte Speicherung der Einstellungen im Browser (K-E) |
-| Fehlersounds | – | „keine negativen Fehlersounds“ aus `DESIGN_SYSTEM.md` (K-K) |
+| Fehlersounds | – | keine negativen Fehlersounds (N96) |
 | Erfolgssignale | – (kurze Erfolgssignale nach N96) | Gestaltung |
 | Technik | – | Audioarchitektur, Musikstücke, Geräuschdateien, Verhalten auf iPads (z. B. Audiofreigabe erst nach Nutzerinteraktion) |
 
-## 16. Offene Gestaltungs- und Architekturfragen
-**Aus D28 entschieden (09.12.2026, Game Director; Details in `DECISIONS.md`, „Entscheidungen zu K-Q bis K-S“):**
-- **K-Q** *(entschieden)*: fünf besondere Orte als Voraussetzung für das Meisterabzeichen, etwa sieben zusätzliche freiwillige Entdeckungsorte (Abschnitt 12).
-- **K-R** *(entschieden)*: Persönlichkeiten und Titel unverändert, Schauplätze an Z08 angepasst (Abschnitt 13).
-- **K-S** *(entschieden)*: Außeninteraktionen statt betretbarer Innenräume in der ersten vollständigen Erprobungsversion (Abschnitte 5, 12, 13). Für Z34 bezeichnet „erste Ausbaustufe“ diese Erprobungsversion; Z67 ist von K-S nicht berührt.
+## 16. Offene Punkte
+- Audio und Geräusche (Z60–Z67) sind zurückgestellt (L-E7).
+- Verhalten bei Kollisionen des gesteuerten Fahrzeugs mit Fußgängern und Lehrkräften (K-H).
+- Kleinanimationen für Wasser, Vegetation und Figuren (Z56, LW-4).
+- Weltübergänge zu den Welten 2–4 (Z11), sobald diese gebaut werden.
 
-**Offene Gestaltungsfragen aus K-Q bis K-S:** konkrete zusätzliche Entdeckungsorte und Positionen aller Orte; räumliche Abgrenzung gleichartiger Schauplätze beim Levelentwurf (Laboreingang der Spezialmission „Das Geheimlabor“ und besonderer Ort Geheimes Forschungslabor sowie aktive Autowerkstatt als Lehrkraftstandort und besonderer Ort Verlassene Werkstatt sind konzeptionell eindeutig zu unterscheiden [N46]); Mechanik von Zugangsrätseln und Missionsdialogen (K-C).
+Weitere offene Punkte des Projekts: `TASKS.md`.
 
-**Bestehende projektweite offene Punkte mit Bezug zu Zahlenheim (unverändert offen):** K-A (Haupt- und Pausenmenü, Weltwechsel, auch Weltübergänge nach Z11), K-B (Minimap), K-C (Spezialmissionsmechaniken), K-D (Missionsgröße und Schwierigkeit), K-E (Spielstand, Erhalt von Einstellungen), K-F (noch nicht fertiggestellte Welten), K-G (Hosting und Datenschutz), K-H (Fahrzeugkollisionen mit Fußgängern und Lehrkräften; teilweise präzisiert), K-K (gestalterische Detailvorgaben; teilweise präzisiert), XP- und Sternbalancing. K-J wird ausschließlich in der fachlichen Konsolidierung (D27) behandelt.
-
-**Offene technische Fragen (spätere technische Konzeption):**
-- Konkrete Kartenabmessungen (Größenkategorie „mittel“ als Richtwert festgelegt), Maßstab, Weltkoordinaten, Geh- und Fahrgeschwindigkeiten [Z03, Z12].
-- Kartenformat für Stadtbereiche, Straßennamen, Beschriftungen, Parkplätze, Fahrspuren, Ampeln, Laufwege und Entdeckungsorte.
-- Rendering großer Karten und Pixel-Art-Darstellung auf Schüler-iPads.
-- Rücksetzlogik abgestellter Fahrzeuge [Z14].
-- Verkehrs- und Fußgängermodell, Kollisionsregeln, Ampelphasen [Z15–Z29].
-- Audioarchitektur [Z60–Z67].
-
-## 17. Abgleich mit dem vorhandenen Prototyp
-> **Hinweis 12.12.2026:** Die Bestandsaufnahme unten ist historisch (Stand vor Zahlenheim Paket 1–4). Seitdem sind Kartenfundament, Straßennetz und Bebauung (PR #34, `d8f50fe`) sowie die Lehrkraft-Integration (Paket 4, PR #36, `c4a714c`) gemergt und veröffentlicht; Zahlenheim ist die öffentliche Standardwelt. Die Darstellung verwendet programmgesteuerte Muster (ZD-09) und vorläufige Vektorfiguren (G8, P4-05); Pixel-Art nach `STYLE_GUIDE_ZAHLENHEIM.md` ist nicht implementiert. Physische iPad-Abnahme von Paket 4 offen. Verkehr, Fußgänger, Ampeln, Audio und Entdeckungssystem bleiben nicht vorhanden. Einzelheiten: `DECISIONS.md` (ZD-01 ff., P4-01 bis P4-10).
-
-Ausschließlich lesende Bestandsaufnahme am Code von `main` @ `751052c` (Anwendungscode unverändert bis `main` @ `8e80c92`; Anwendungscode-Stand `f8782e8`, `0.9.0-prototype`). Sie dient der Transparenz über die Differenz zwischen Zielkonzept und Prototyp und ist **keine** Implementierungsarchitektur, keine Aufwandsschätzung und keine Roadmap.
-
-### 17.1 Befund am Code
-| Bereich | Tatsächlicher Bestand | Fundstelle |
-|---|---|---|
-| Kartenformat | JSON-Karte (`MapData`): rechteckige Welt (`width`, `height`), achsenparallele Rechtecke für Straßen (nur Lage und Ausrichtung), Gehwege, Gebäude (nur `id`), Hindernisse (`tree`, `water`, `fence`), Fahrzeugspawns (`type: 'car'`), Anbieter (`teacher`, `terminal`), ein Spawnpunkt. Validierung beim Laden (`buildWorldMap`) und in Unit-Tests. Einzige Karte: Testkarte 1600 × 1200 Weltpixel mit 3 Straßen, 20 Gebäuden, 2 Fahrzeugen, 1 Lehrkraft, 1 Terminal; Name aus dem früheren Konzept („Diedorf (Testkarte)“). Keine Stadtbereiche, Straßennamen, Gebäudetypen, Beschriftungen, Parkplätze, Fahrspuren oder Ampeln. | `src/world/types.ts`, `src/world/worldMap.ts`, `src/world/maps/diedorf-test.json` |
-| Kartenbegrenzung | Umlaufender, kollidierender Rand (`borderThickness`, 16 px), als Heckenstreifen gezeichnet; Kamera auf die Karte begrenzt. | `src/world/collision.ts` (`borderRects`), `src/scenes/worldRenderer.ts`, `src/scenes/GameScene.ts` |
-| Rendering | Phaser 3.90; Welt programmgesteuert als **eine** statische `Graphics`-Ebene aus Flächen; Spielfigur, Fahrzeuge und Lehrkraft als einfache Formen; keine Sprites, Tilesets, Texturen oder Animationen; `antialias: true`, `roundPixels: true`. ARCHITECTURE.md vermerkt, dass größere Karten eine Umstellung auf Texturen oder Tilemap brauchen. | `src/scenes/worldRenderer.ts`, `src/app.ts` |
-| Kamera | Feste Draufsicht ohne Rotation, Verfolgung der Spielfigur bzw. des Fahrzeugs mit Glättung; fester Zoom aus der Bildschirmhöhe (sichtbare Welthöhe 360 Weltpixel, Viertelstufen). | `src/game/camera.ts`, `src/scenes/GameScene.ts`, `src/config.ts` |
-| Spielfigur | Kreis (Radius 8), freie analoge Bewegung, 120 Weltpixel/s, Kollisionsauflösung gegen Rechtecke. | `src/entities/player.ts`, `src/config.ts` |
-| Kollision | Kreis gegen achsenparallele Rechtecke; Hindernisse sind Gebäude, Hindernisobjekte und Kartenrand. Fahrzeuge sind für die Spielfigur und untereinander **keine** Hindernisse; Anbieter sind nicht körperlich. Kollisionsreaktion des gesteuerten Fahrzeugs nur gegen statische Hindernisse (`resolveVehicleCollisions`): bei starkem frontalem Aufprall (Ausrichtung > 0,7, Tempo > 20) Umkehr mit einem Viertel der Geschwindigkeit, sonst Dämpfung; keine Schäden. Keine Kollisionsregeln für automatischen Verkehr. | `src/world/collision.ts`, `src/world/worldMap.ts`, `src/entities/vehicle.ts` (`resolveVehicleCollisions` Z. 124, Reaktion Z. 158–160) |
-| Fahrzeuge | Eine generische Fahrzeugphysik (`stepVehicle`) mit Parametersatz (`VehicleParams`); nur ein Parametersatz `CAR`; Spawntyp nur `car`. **Einstieg:** Abstand und Erreichbarkeit über vier Zugangspunkte mit freiem Weg (`canEnterVehicle`, `usableAccessPoints`); `tryEnter` prüft **keinen** Stillstand des Zielfahrzeugs. **Ausstieg:** nur bei Geschwindigkeit exakt 0 (`isStopped`, `canExit`) und freier Ausstiegsposition; `tryExit` setzt die Geschwindigkeit auf 0. Simuliert wird nur das aktive Fahrzeug (`stepVehicle` im Fahrmodus); alle übrigen Fahrzeuge stehen, weil es keinen automatischen Verkehr gibt – dass nur stehende Fahrzeuge betreten werden, ergibt sich daraus, ist aber nicht ausdrücklich abgesichert. Keine Unterscheidung abgestellter und fahrender Fahrzeuge, keine Missionsbindung, keine Rückkehrlogik; keine Schäden, kein Treibstoff; kein Rückwärtsgang über die Steuerung in `main` (EXT-01; auf dem Branch `feature/zahlenheim-characters` am 12.12.2026 umgesetzt, nicht gemergt, DECISIONS.md ZD-30). | `src/game/core.ts` (`update` Z. 109–123, `canEnterVehicle` Z. 168, `tryEnter` Z. 197, `isStopped` Z. 221, `canExit` Z. 226, `tryExit` Z. 232), `src/entities/vehicle.ts` |
-| Steuerung | Tastatur (WASD/Pfeile, L, P, Esc), virtueller Joystick, zwei kontextabhängige Aktionstasten; zentrale `InputState`, Sperre und Reset bei Pause. Phase 1 nach physischem iPad-Test abgenommen (D19). | `src/input/*`, `src/ui/hud.ts` |
-| NPC und Interaktion | Stationäre Anbieter (Lehrkraft, Terminal) mit Reichweite 48 px und freier Sichtlinie, bewusste Auslösung über L, Dialog mit Begrüßung und Missionsangebot, Welt pausiert. Entdeckte Lehrkräfte nur für die Sitzung. Keine Fußgänger, keine Bewegung von Figuren, keine Idle-Animationen. | `src/game/core.ts`, `src/ui/hud.ts` |
-| Lehrkraft- und Missionslogik | `MissionController` mit Zustandsmodell, zwei Missionsdefinitionen (Lehrkraft: Bruchrechnung, Terminal: gemischt; je fünf Aufgaben, Generatorniveau 1, Typ nur `math_challenge`), Aufgabenoverlay mit Bildschirmtastatur, zwei Hinweisen, Musterlösung, Abschluss, Abbruch, Wiederholung. P2.3 technisch freigegeben (D26). | `src/missions/*`, `src/ui/taskOverlay/*` |
-| Minimap | Canvas-Minimap im HUD mit Straßen, Gebäuden, Hindernissen, Fahrzeugen, Anbietermarkern und Spielfigur. | `src/ui/minimap.ts` |
-| Audio | Nicht vorhanden (kein Audiomodul, keine Audiodateien). | – |
-| Verkehr, Fußgänger, Ampeln | Nicht vorhanden (kein Modul `traffic`). | – |
-| Tests und Freigaben | Unit-Tests u. a. zu Kollision, Spielkern, Karte, Spielfigur, Fahrzeug, Eingabe, Anbietern und Missionen; Browser-Tests zu Spiel, Touch, Anbietern und Missionsabläufen. Phase 1 fachlich und praktisch abgenommen (D19, D21); P2.3 technisch freigegeben, fachliche Abnahme und physischer iPad-Test offen. | `tests/unit`, `tests/e2e`, `TESTING.md`, `TASKS.md` |
-
-### 17.2 Zuordnung der Anforderungen
-| Kategorie | Anforderungen (Z-IDs) |
-|---|---|
-| **Bereits vorhanden und grundsätzlich wiederverwendbar** | Feste senkrechte Draufsicht ohne Rotation mit automatischer Verfolgung (Z51, Z52; N57); Tastatur- und Touchsteuerung mit Joystick und Kontexttasten; Fahrzeuginteraktion mit Erreichbarkeitsprüfung beim Einstieg und Stillstandsprüfung beim Ausstieg, bestehende Fahrzeugphysik und Kollisionsreaktion auf statische Hindernisse ohne Schäden (Grundlage für Z12, Z13, Z20; keine gewaltsame Übernahme, keine Polizei oder Tankmechanik Z21); bewusste Ansprache stationärer Lehrkräfte im Freien mit Spielpause (Z09 ohne Idle-Animation); Missionskern und Aufgabenoverlay für reguläre Mathematikmissionen (Abgrenzung zu Z43–Z49 nach D26); zentraler Pausezustand als Anknüpfungspunkt für Z66; keine Innenräume (Z34), konstante Beleuchtung ohne Tag-Nacht-Wechsel, Wetter oder orientierungserschwerende Effekte (Z57–Z59) |
-| **Vorhanden, aber anzupassen oder zu erweitern** | Kartenformat und Kartenvalidierung (Stadtbereiche Z02/Z06, hybrides Straßennetz Z04, Gebäudetypen und besondere Gebäude Z07, Straßennamen und Beschriftungen Z31, Parkplätze Z22, Fußwege Z35, Entdeckungsorte Z36–Z42, Start auf dem Marktplatz Z10); Kartengrenzen (künstlicher Heckenrand → natürliche Grenzen und Straßensperren Z11); Fahrzeugphysik (vier Parametersätze und Fahrzeugtypen Z12); Fahrzeugzugang (ausdrückliche Beschränkung des Einstiegs auf abgestellte Fahrzeuge und Unterscheidung abgestellter und automatisch fahrender Fahrzeuge Z13; Schutz missionsgebundener Fahrzeuge und Fahrzeugrückkehr Z14); Kollision (zielkonforme Reaktionen nach Z20, Fahrzeuge als Hindernisse für Verkehr Z18); Anbieterdaten (acht Lehrkräfte an festen Standorten Z08, Idle-Animation Z09); Dialogfenster (Fußgängerdialoge Z26, Z27); bewusste Interaktion mit stationären Anbietern als möglicher Anknüpfungspunkt für Außeninteraktionen an Orten (K-S; Mechanik offen, K-C); Rendering (Pixel-Art, Sprites, Animationen Z50, Z54–Z56); Minimap (Zielkonzept offen, K-B) |
-| **Noch nicht vorhanden** | Automatischer Straßenverkehr, Routen, Ampeln, Vorfahrt, Verkehrsdichte (Z15–Z19, Z22); vollständige Zielmechanik für Fahrzeugrückkehr (Z14) und dynamische Verkehrskollisionen (Z18, Z20); Fußgänger mit Laufwegen, Erscheinungsbildern und Dichte (Z23–Z29); Entdeckungssystem mit fünf besonderen Orten und etwa sieben zusätzlichen Entdeckungsorten und Abenteuerbuch (Z36–Z42, K-Q; N76–N83); mathematische Zugangsrätsel und Missionsdialoge im Freien (K-S); Spezialmissionen und Missionstypen außer Mathematikauftrag (Z43–Z49); eigene Grafiken und Assets (Z30, Z32, Z33, Z50, Z53); Audio (Z60–Z67); Karte von Zahlenheim (Z01–Z07, Z11) |
-| **Technische Prüfung erforderlich** | Konkrete Kartenabmessungen und Maßstab im Verhältnis zu Geh- und Fahrgeschwindigkeit (Z03; rechnerischer Hinweis: drei bis vier Minuten bei derzeit 120 Weltpixel/s entsprächen 21 600–28 800 Weltpixeln Weglänge, die Testkarte ist 1600 Weltpixel breit; keine Festlegung); Rendering großer Karten auf Schüler-iPads (statische `Graphics`-Ebene, Tilemap, Texturen) und Pixel-Art-Darstellung (`antialias`); Anzahl gleichzeitig simulierter Fahrzeuge und Fußgänger auf iPads; Erkennung des sichtbaren Kartenausschnitts für Z14; Audiowiedergabe auf iPads (Z60–Z66); Weiterverwendung der Minimap (K-B) |
-
-## 18. Referenzen auf Z01–Z67
+## 17. Referenzen auf Z01–Z67
 | Abschnitt | Entscheidungen |
 |---|---|
 | 1 Stadtcharakter | Z01, Z03, Z53, Z57 |

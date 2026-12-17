@@ -77,4 +77,3 @@ Je Profil (`chromium-webgl-ipad-quer`, `chromium-canvas-ipad-quer`, `chromium-we
 ## Weiter
 - MacBook-Vorschau und iPad-Zugriff: `vorschau-macbook.md`
 - Physische Abnahme: `pruefliste-ipad.md`
-- GRAFIK-06/07: `vorbereitung-grafik-06-07.md`

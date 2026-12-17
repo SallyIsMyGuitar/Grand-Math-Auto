@@ -3,7 +3,7 @@
 **Stand 09.12.2026 (DECISIONS.md D27, E-09; ergänzt um die Entscheidungen K-L bis K-P und die bestätigten Review-Korrekturen A01–A08, R01–R04 sowie N01–N17 aus dem unabhängigen Nachreview).** Dieses Register enthält die verbindlichen Akzeptanzkriterien für mathematische Aufgaben, die Qualitätsbefunde Q01–Q18 zu den vorhandenen Generatorfamilien, die dokumentarisch korrigierten Befunde zum mathematischen Styleguide und die fachlichen Anforderungen AF01–AF20, die aus den Entscheidungen E-01 bis E-10, K-N und den Präzisierungen nach dem Review entstehen.
 
 **Abgrenzung:**
-- Das Register ist **keine Implementierungsplanung, keine Roadmap und keine Architekturfestlegung.** Es beschreibt, *was* fachlich gelten muss, nicht *wie* und *wann* es umgesetzt wird. Umsetzungsaufträge erteilt der Game Director gesondert; die Roadmap bleibt pausiert (D25).
+- Das Register ist **keine Implementierungsplanung und keine Architekturfestlegung.** Es beschreibt, *was* fachlich gelten muss, nicht *wie* und *wann* es umgesetzt wird. Umsetzungsaufträge erteilt der Game Director gesondert; die Roadmap bleibt pausiert (D25).
 - Kein Befund und keine Anforderung ist im Anwendungscode umgesetzt. „Konzeptionell entschieden“ heißt: Die Zielanforderung steht fest, die technische Umsetzung fehlt.
 - Herkunft der Befunde: fachlicher Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (geprüfter Stand `751052c`, Stichprobe 25 Familien × 3 Niveaus × 400 Seeds); Datei- und Zeilenangaben beziehen sich auf diesen Stand.
 
