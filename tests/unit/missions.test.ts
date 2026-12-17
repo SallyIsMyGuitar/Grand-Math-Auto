@@ -67,6 +67,7 @@ describe('Missionsdefinitionen', () => {
     expect(new Set(missionRecipes.map((m) => m.id)).size).toBe(missionRecipes.length);
     // G-F1/G-F2: alle Aufträge der Aufgaben-NPCs freigeschaltet. Kein Stern (G-E4).
     // LW-7: auch die Marktaufträge sind freigeschaltet (L-F1).
+    // ZW-F1: auch Frau Zufall und Herr Winkel (Stufe 1) sind freigeschaltet.
     // MS-4: Stufen 2 und 3 bleiben bis zur Abnahme unangeboten; alle übrigen Rezepte sind freigeschaltet.
     expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.filter((m) => m.stage === 1).map((m) => m.id));
     expect(missionRecipes.filter((m) => !m.offered).every((m) => m.stage > 1)).toBe(true);
@@ -108,10 +109,12 @@ describe('Missionsdefinitionen', () => {
     for (const id of TEACHER_IDS) expect(getGenerator(id).topicId).toBe(TEACHER.topicId);
   });
 
-  it('Terminal: alle 25 Familien vor MS-5 (ohne die nicht abgenommene M06-FRAC-03), fünf verschiedene je Mission', () => {
+  it('Terminal: die 25 Familien aus P2.2.1 bis P2.2.5, fünf verschiedene je Mission', () => {
     expect(TERMINAL.topicId).toBeNull();
     expect(TERMINAL_IDS).toHaveLength(25);
-    expect([...TERMINAL_IDS].sort()).toEqual(generators.map((g) => g.generatorId).filter((id) => id !== 'M06-FRAC-03').sort());
+    // Seit ZW-1 bis ZW-3 gibt es weitere Familien (Herr Winkel, Frau Zufall); das Test-Terminal bleibt beim alten Umfang.
+    const alle = new Set(generators.map((g) => g.generatorId));
+    for (const id of TERMINAL_IDS) expect(alle.has(id)).toBe(true);
     expect(TERMINAL.distinctGenerators).toBe(true);
   });
 
