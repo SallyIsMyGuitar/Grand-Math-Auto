@@ -258,6 +258,12 @@ export class Abenteuerbuch {
         bedingung('Besondere Orte', f.besondereOrte, MEISTER_ZIEL.besondereOrte),
       ),
       el('p', { 'data-testid': 'buch-gesamt', text: '○ Gesamtauszeichnung: alle vier Meisterabzeichen (weitere Welten folgen)' }),
+      el('h3', { text: 'Besondere Auszeichnungen' }),
+      el('p', {
+        'data-testid': 'buch-volltreffer',
+        'data-erreicht': s.volltreffer ? 'ja' : 'nein',
+        text: s.volltreffer ? '★ Volltreffer: Tor beim Fußballspiel geschossen' : '○ Volltreffer: Schieße beim Fußballspiel ein Tor.',
+      }),
     ];
   }
 

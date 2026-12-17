@@ -101,6 +101,36 @@ describe('LW-5 Spielkern und Karte', () => {
     expect(d).toBeGreaterThanOrEqual(FOOTBALL_PLAYER_RADIUS + 8);
   });
 
+  it('FB-E1: Tor zählt für die Spielfigur nur, wenn sie den Ball zuletzt berührt hat (beide Tore)', () => {
+    const shoot = (dir: 1 | -1, fussballerDanach: boolean): number => {
+      const f = new FootballSim(FIELD, 'tor');
+      // Spieler weit weg, damit niemand eingreift.
+      for (const p of f.players) Object.assign(p, { x: FIELD.x + FIELD.w / 2 + (p.slot - 2) * 20, y: FIELD.y + 30 + p.team * 16, cooldown: 99 });
+      const goalX = dir === 1 ? FIELD.x + FIELD.w - 22 : FIELD.x + 22;
+      const cy = FIELD.y + FIELD.h / 2;
+      Object.assign(f.ball, { x: goalX - dir * 60, y: cy, vx: 0, vy: 0 });
+      const player = { x: f.ball.x - dir * 14, y: f.ball.y, r: 12 };
+      f.step(DT, player);
+      expect(f.ball.vx * dir).toBeGreaterThan(0);
+      for (let t = 0; t < 240 && f.spielfigurTore === 0 && f.score[0] + f.score[1] === 0; t++) {
+        if (fussballerDanach && t === 2) (f as unknown as { lastTouch: string }).lastTouch = 'fussballer';
+        f.step(DT, null);
+      }
+      expect(f.score[0] + f.score[1]).toBe(1);
+      return f.spielfigurTore;
+    };
+    expect(shoot(1, false)).toBe(1);
+    expect(shoot(-1, false)).toBe(1);
+    expect(shoot(1, true)).toBe(0);
+  });
+
+  it('FB-E1: Tore der Fußballer allein zählen nie für die Spielfigur', () => {
+    const f = new FootballSim(FIELD, 'ohne');
+    for (let t = 0; t < 60 * 300; t++) f.step(DT, null);
+    expect(f.score[0] + f.score[1]).toBeGreaterThan(0);
+    expect(f.spielfigurTore).toBe(0);
+  });
+
   it('Trikots aus Palette v2, nie die rote Jacke der Spielfigur', () => {
     const palette = new Set(
       readFileSync('art/palette/zahlenheim.gpl', 'utf8')

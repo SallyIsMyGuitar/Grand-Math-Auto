@@ -1,5 +1,6 @@
 /**
- * Kurze Einblendungen (SP-3, N82, SPIELSYSTEM.md 5): neue Orte, Sterne, Rangaufstiege, Freischaltungen, Abzeichen.
+ * Kurze Einblendungen (SP-3, N82, SPIELSYSTEM.md 5): neue Orte, Sterne, Rangaufstiege, Freischaltungen, Abzeichen,
+ * Tore der Spielfigur beim Fußballspiel.
  * Oben mittig, etwa 3 s, `role="status"`, ohne Pause und ohne Fokus. Während ein Overlay offen ist (Pause), wird nichts
  * gezeigt; die Meldungen warten und erscheinen danach nacheinander.
  */
@@ -37,6 +38,9 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         break;
       case 'rank':
         out.push({ text: `Neuer Rang: ${e.rank.titel}`, zusatz: SICHERN_HINWEIS });
+        break;
+      case 'tor':
+        out.push(e.erstes ? { text: 'Tor! Auszeichnung „Volltreffer“', zusatz: '+30 XP' } : { text: 'Tor!' });
         break;
       case 'master_badge':
         out.push({ text: 'Meisterabzeichen Zahlenheim!', zusatz: SICHERN_HINWEIS });

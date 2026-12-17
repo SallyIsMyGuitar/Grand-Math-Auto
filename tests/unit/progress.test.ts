@@ -15,6 +15,7 @@ import {
   RANKS,
   rankFor,
   recordMission,
+  scoreGoal,
   specialUnlocked,
   stageUnlocked,
   starCount,
@@ -217,5 +218,30 @@ describe('Meisterabzeichen: Stand der Bedingungen (SP-8)', () => {
     const t = { ...s, teachers: { ...s.teachers, 'frau-bruchmann': { found: true, stars: [true, true, false] as const, special: true } }, places: ['ort-besonderer-labor', 'ort-entdeckung-weiher'] };
     expect(meisterFortschritt(t as unknown as ProgressState)).toEqual({ lehrkraefte: 1, sterne: 2, spezialmissionen: 1, besondereOrte: 1 });
     expect(MEISTER_ZIEL).toEqual({ lehrkraefte: 8, sterne: 24, spezialmissionen: 8, besondereOrte: 5 });
+  });
+});
+
+describe('Tor beim Fußballspiel (FB-E1)', () => {
+  it('erstes Tor: einmalig 30 XP und Volltreffer, weitere Tore nur Ereignis', () => {
+    const a = scoreGoal(emptyProgress());
+    expect(a.state.xp).toBe(30);
+    expect(a.state.volltreffer).toBe(true);
+    expect(a.events).toContainEqual({ kind: 'tor', erstes: true });
+    expect(kinds(a.events)).toContain('xp');
+    const b = scoreGoal(a.state);
+    expect(b.state).toBe(a.state);
+    expect(b.events).toEqual([{ kind: 'tor', erstes: false }]);
+  });
+  it('Store meldet auch weitere Tore (Einblendung), Volltreffer zählt als ungesichert', () => {
+    const store = new ProgressStore();
+    const seen: string[][] = [];
+    store.onChange((_s, e) => seen.push(kinds(e)));
+    store.scoreGoal();
+    expect(store.unsaved).toBe(true);
+    store.markSaved();
+    store.scoreGoal();
+    expect(store.unsaved).toBe(false);
+    expect(store.state.xp).toBe(30);
+    expect(seen).toEqual([['xp', 'tor'], ['tor']]);
   });
 });
