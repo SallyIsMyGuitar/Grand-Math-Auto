@@ -4,12 +4,18 @@ import type { ActionId, InputState } from '../input/InputState';
 import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type MissionController } from '../missions/controller';
 import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
 import { abandonMission } from '../missions/state';
-import type { MissionSize } from '../missions/types';
+import type { MissionRecipe, MissionSize, MissionStage } from '../missions/types';
+import { encodeProgress, isTeacherId, specialUnlocked, stageUnlocked, type ProgressStore } from '../progress';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
+import { Einblendungen, einblendungenFuer } from './einblendungen';
+import { Abenteuerbuch } from './abenteuerbuch';
+import { Entdeckerkarte } from './entdeckerkarte';
+import type { SpezialMeldung, SpezialMotor } from '../missions/spezial';
+import type { MissionDefinition } from '../missions/types';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -36,9 +42,16 @@ export class Hud {
   private dialogProviderId: string | null = null;
   /** Im Dialog gewählte Auftragsgröße (MA-4). */
   private selectedSize: MissionSize = DEFAULT_MISSION_SIZE;
+  /** SP-1: angebotene Rezepte je Stufe des offenen Dialogs und gewählte Stufe. */
+  private stageOffers = new Map<MissionStage, MissionRecipe>();
+  private selectedStage: MissionStage = 1;
   private previousFocus: HTMLElement | null = null;
   private destroyed = false;
   private readonly cleanups: (() => void)[] = [];
+  /** SP-3: kurze Einblendungen zu Fortschrittsereignissen. */
+  private einblendungen: Einblendungen | null = null;
+  /** SP-4: Abenteuerbuch (nur mit Fortschritt). */
+  private buch: Abenteuerbuch | null = null;
   /** Das eine Aufgabenoverlay (P2.3.3-B). Der Missionszustand gehört dem MissionController; das Overlay meldet nur Änderungen. */
   private missionOverlay!: TaskOverlay;
 
@@ -48,6 +61,10 @@ export class Hud {
     private readonly input: InputState,
     private readonly missions: MissionController,
     private readonly onPauseChange: (paused: boolean) => void,
+    /** SP-1: Fortschritt (Freischaltung der Stufen, Sterne im Dialog). Ohne Angabe: nur Stufe 1 wählbar. */
+    private readonly progress: ProgressStore | null = null,
+    /** SP-5/SP-6: Spezialmissionen und ihre Zielmarken (S-E7). */
+    private readonly spezial: SpezialMotor | null = null,
   ) {
     const touch = detectTouchDevice();
     root.classList.toggle('touch-mode', touch);
@@ -58,7 +75,10 @@ export class Hud {
       </div>
       <div class="hud-top-right">
         <canvas class="minimap" data-testid="minimap" aria-label="Minimap"></canvas>
-        <button type="button" class="menu-button" data-testid="menu-button">Menü</button>
+        <div class="hud-knoepfe">
+          <button type="button" class="menu-button" data-testid="menu-button">Menü</button>
+          ${progress ? '<button type="button" class="menu-button buch-button" data-testid="buch-button" aria-label="Abenteuerbuch öffnen (Taste B)">Buch</button>' : ''}
+        </div>
       </div>
       <div class="hud-bottom-left">
         <div class="joystick-base" data-testid="joystick" aria-label="Joystick">
@@ -81,8 +101,16 @@ export class Hud {
             <h3 data-testid="dialog-offer-title"></h3>
             <p data-testid="dialog-offer-text"></p>
             <p data-testid="dialog-offer-count"></p>
+            <div class="dialog-stages" role="radiogroup" aria-label="Stufe des Auftrags" data-testid="dialog-stages" hidden></div>
+            <p class="dialog-stage-hint" data-testid="dialog-stage-hint" hidden></p>
             <div class="dialog-sizes" role="radiogroup" aria-label="Größe des Auftrags" data-testid="dialog-sizes"></div>
           </div>
+          <section class="dialog-spezial" data-testid="dialog-spezial" aria-labelledby="dialog-spezial-titel" hidden>
+            <h3 id="dialog-spezial-titel" data-testid="dialog-spezial-titel"></h3>
+            <p data-testid="dialog-spezial-text"></p>
+            <button type="button" class="menu-resume" data-testid="dialog-spezial-start" hidden>Spezialmission starten</button>
+            <button type="button" class="menu-resume" data-testid="dialog-spezial-abbrechen" hidden>Spezialmission abbrechen</button>
+          </section>
           <p class="dialog-status" data-testid="dialog-status" role="status"></p>
           <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
           <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
@@ -91,12 +119,26 @@ export class Hud {
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p id="menu-desc">Technischer Prototyp. Spielstand und Einstellungen sind noch nicht verfügbar; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
+          <p id="menu-desc">Technischer Prototyp. Dein Fortschritt bleibt dauerhaft nur über den Spielstandscode erhalten; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
+          <p class="menu-unsaved" data-testid="menu-unsaved" hidden>Du hast neuen Fortschritt, der noch nicht gesichert ist.</p>
+          <section class="save-panel" data-testid="save-panel" aria-labelledby="save-title" hidden>
+            <h3 id="save-title">Dein Spielstandscode</h3>
+            <p class="save-code" data-testid="save-code"></p>
+            <button type="button" class="menu-resume save-copy" data-testid="save-copy">Code kopieren</button>
+            <p class="save-status" data-testid="save-status" role="status"></p>
+            <p class="save-hint">Schreib dir den Code auf oder mach ein Foto davon, aber ohne deinen Namen. Auf dem Startbildschirm lädst du ihn mit „Spielstand laden“.</p>
+          </section>
           ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
           <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
+          <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
+          <section class="menu-spezial" data-testid="menu-spezial" aria-labelledby="menu-spezial-titel" hidden>
+            <h3 id="menu-spezial-titel" data-testid="menu-spezial-titel"></h3>
+            <p data-testid="menu-spezial-schritt"></p>
+            <button type="button" class="menu-resume" data-testid="menu-spezial-abbrechen">Spezialmission abbrechen</button>
+          </section>
         </div>
       </div>`;
 
@@ -114,7 +156,7 @@ export class Hud {
       return el;
     };
 
-    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core);
+    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, spezial?.ziele ?? null);
     this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input);
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
     const b2 = q<HTMLButtonElement>('[data-slot="action2"]');
@@ -125,7 +167,7 @@ export class Hud {
       action3: { el: b3, ctl: new ActionButton(b3, 'action3', input) },
     };
     this.menu = q('[data-testid="menu"]');
-    this.menuButton = q<HTMLButtonElement>('.menu-button');
+    this.menuButton = q<HTMLButtonElement>('[data-testid="menu-button"]');
     this.dialog = q('[data-testid="dialog"]');
     this.dialogClose = q<HTMLButtonElement>('[data-testid="dialog-close"]');
     this.dialogAccept = q<HTMLButtonElement>('[data-testid="dialog-accept"]');
@@ -134,7 +176,44 @@ export class Hud {
     this.listen(this.menuButton, 'click', () => this.setPaused(true));
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
     this.listen(q<HTMLButtonElement>('[data-testid="menu-worlds"]'), 'click', () => this.zurWeltenauswahl());
+    this.listen(q<HTMLButtonElement>('[data-testid="menu-save"]'), 'click', () => this.showSaveCode());
+    this.listen(q<HTMLButtonElement>('[data-testid="save-copy"]'), 'click', () => void this.copySaveCode());
+    if (this.progress) {
+      const update = (): void => this.updateUnsavedHint();
+      this.cleanups.push(this.progress.onChange(update), this.progress.onSaved(update));
+      const einblendungen = new Einblendungen(root);
+      this.einblendungen = einblendungen;
+      const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
+      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, spezial?.ziele ?? null));
+      const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
+      this.listen(buchKnopf, 'click', () => this.openBook());
+      this.cleanups.push(() => this.buch?.destroy());
+      this.cleanups.push(
+        this.progress.onChange((_s, events) => einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id))),
+        () => einblendungen.destroy(),
+      );
+    }
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
+    // SP-6: Spezialmissionen – Start und Abbruch im Dialog der Lehrkraft und im Menü, Meldungen als Einblendung.
+    if (this.spezial) {
+      const sp = this.spezial;
+      this.listen(q('[data-testid="dialog-spezial-start"]'), 'click', () => {
+        const id = this.dialogProviderId;
+        const m = id ? sp.angebot(id) : null;
+        if (!m || sp.aktiv || this.missions.state.status !== 'idle') return;
+        this.closeDialog();
+        sp.starten(m);
+      });
+      this.listen(q('[data-testid="dialog-spezial-abbrechen"]'), 'click', () => {
+        sp.abbrechen();
+        this.closeDialog();
+      });
+      this.listen(q('[data-testid="menu-spezial-abbrechen"]'), 'click', () => {
+        sp.abbrechen();
+        this.setPaused(false);
+      });
+      this.cleanups.push(sp.onMeldung((m) => this.spezialMeldung(m)));
+    }
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
     // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
     // Sonst würde nach dem Schließen eines Overlays die Schaltfläche mit zurückgegebenem Fokus ausgelöst (R01).
@@ -149,7 +228,11 @@ export class Hud {
       const ke = e as KeyboardEvent;
       // Während der Weltenauswahl gehört die Tastatur dem Startbildschirm (kein Esc, keine Fokusfalle des HUD).
       if (this.weltenauswahl) return;
-      if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
+      if (ke.code === 'KeyB' && !ke.repeat && !this.missionOverlay.isOpen && !(ke.target instanceof HTMLInputElement)) {
+        if (this.buch && this.activeOverlay === this.buch.root) this.closeBook();
+        else if (!this.paused) this.openBook();
+      }
+      else if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
         if (this.dialogProviderId !== null) this.closeDialog();
         else this.setPaused(!this.paused);
       }
@@ -190,9 +273,156 @@ export class Hud {
     return this.paused;
   }
 
+  /** SP-6: Meldungen des Schrittmotors – Einblendungen und Start der Aufgabenschritte. */
+  private spezialMeldung(m: SpezialMeldung): void {
+    const n = m.mission.schritte.length;
+    switch (m.art) {
+      case 'start':
+        this.einblendungen?.zeigen([{ text: `Spezialmission: ${m.mission.titel}` }]);
+        break;
+      case 'schritt':
+        this.einblendungen?.zeigen([{ text: m.text, zusatz: `Schritt ${m.index + 1} von ${n}` }]);
+        break;
+      case 'abgeholt':
+      case 'gefunden':
+        this.einblendungen?.zeigen([{ text: m.text }]);
+        break;
+      case 'abgeschlossen':
+        this.einblendungen?.zeigen([{ text: m.mission.abschluss }]);
+        break;
+      case 'abgebrochen':
+        this.einblendungen?.zeigen([{ text: 'Spezialmission abgebrochen', zusatz: 'Du kannst sie bei der Lehrkraft neu starten.' }]);
+        break;
+      case 'aufgaben':
+        this.spezialAufgabenStarten(m.providerId, m.definition);
+        break;
+    }
+  }
+
+  /** SP-6: Aufgabenschritt aus der laufenden Welt (Ziel erreicht) im gewohnten Aufgabenoverlay. */
+  private spezialAufgabenStarten(providerId: string, definition: MissionDefinition): void {
+    const sp = this.spezial;
+    if (!sp) return;
+    if (this.paused || this.weltenauswahl) {
+      sp.aufgabenNichtErledigt();
+      return;
+    }
+    const result = this.missions.startPrepared(providerId, definition);
+    if (!result.ok) {
+      console.warn(`Spezialmission: Aufgaben nicht gestartet (${result.reason}): ${result.detail}`);
+      sp.aufgabenNichtErledigt();
+      this.einblendungen?.zeigen([{ text: result.message }]);
+      return;
+    }
+    // Gleiche Pause wie beim Öffnen eines Overlays; die Rückkehr läuft über returnToWorld → closeOverlay.
+    this.paused = true;
+    this.einblendungen?.setGesperrt(true);
+    this.previousFocus = null;
+    this.onPauseChange(true);
+    this.openMissionOverlay(providerId, result.event);
+  }
+
+  /** SP-6: Block „Spezialmission“ im Dialog einer Lehrkraft. */
+  private renderSpezial(providerId: string): void {
+    const box = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-spezial"]')!;
+    const start = this.dialog.querySelector<HTMLButtonElement>('[data-testid="dialog-spezial-start"]')!;
+    const stop = this.dialog.querySelector<HTMLButtonElement>('[data-testid="dialog-spezial-abbrechen"]')!;
+    const sp = this.spezial;
+    const m = sp && this.progress && isTeacherId(providerId) ? sp.angebot(providerId) : null;
+    box.hidden = !m;
+    start.hidden = true;
+    stop.hidden = true;
+    if (!m || !sp || !this.progress || !isTeacherId(providerId)) return;
+    const set = (id: string, text: string): void => {
+      this.dialog.querySelector(`[data-testid="${id}"]`)!.textContent = text;
+    };
+    set('dialog-spezial-titel', `Spezialmission: ${m.titel}`);
+    const s = this.progress.state;
+    if (sp.aktiv?.id === m.id) {
+      set('dialog-spezial-text', `Läuft, Schritt ${sp.schrittIndex + 1} von ${m.schritte.length}: ${sp.aktuellerAuftrag ?? ''}`);
+      stop.hidden = false;
+    } else if (s.teachers[providerId].special) {
+      set('dialog-spezial-text', 'Erledigt. Danke für deine Hilfe!');
+    } else if (!specialUnlocked(s, providerId)) {
+      set('dialog-spezial-text', 'Hol dir zuerst einen Stern bei mir, dann habe ich einen besonderen Auftrag für dich.');
+    } else if (sp.aktiv || this.missions.state.status !== 'idle') {
+      set('dialog-spezial-text', `${m.einleitung} Erst wenn deine andere Spezialmission erledigt ist.`);
+    } else {
+      set('dialog-spezial-text', m.einleitung);
+      start.hidden = false;
+    }
+  }
+
+  /** SP-6: laufende Spezialmission im Menü. */
+  private renderMenuSpezial(): void {
+    const box = this.menu.querySelector<HTMLElement>('[data-testid="menu-spezial"]');
+    if (!box) return;
+    const m = this.spezial?.aktiv ?? null;
+    box.hidden = !m;
+    if (!m) return;
+    box.querySelector('[data-testid="menu-spezial-titel"]')!.textContent = `Spezialmission: ${m.titel}`;
+    box.querySelector('[data-testid="menu-spezial-schritt"]')!.textContent = `Schritt ${this.spezial!.schrittIndex + 1} von ${m.schritte.length}: ${this.spezial!.aktuellerAuftrag ?? ''}`;
+  }
+
+  /** SP-4: Abenteuerbuch öffnen (pausiert die Welt wie das Menü, N83). Nur aus dem laufenden Spiel. */
+  openBook(): void {
+    if (!this.buch || !this.progress || this.paused || this.missionOverlay.isOpen) return;
+    this.buch.aktualisieren(this.progress.state);
+    this.openOverlay(this.buch.root, this.buch.fokusZiel);
+  }
+
+  closeBook(): void {
+    if (this.buch && this.activeOverlay === this.buch.root) this.closeOverlay();
+  }
+
+  /** Abenteuerbuch offen? */
+  get isBookOpen(): boolean {
+    return !!this.buch && this.activeOverlay === this.buch.root;
+  }
+
+  /** SP-2: Hinweis auf ungesicherten Fortschritt im Menü. */
+  private updateUnsavedHint(): void {
+    const el = this.menu.querySelector<HTMLElement>('[data-testid="menu-unsaved"]');
+    if (el) el.hidden = !this.progress?.unsaved;
+  }
+
+  /** SP-2: Spielstandscode anzeigen (gegliedert, markierbar) und den Stand als gesichert vermerken. */
+  private showSaveCode(): void {
+    if (!this.progress || this.activeOverlay !== this.menu) return;
+    const panel = this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!;
+    panel.querySelector('[data-testid="save-code"]')!.textContent = encodeProgress(this.progress.state);
+    panel.querySelector('[data-testid="save-status"]')!.textContent = '';
+    panel.hidden = false;
+    this.progress.markSaved();
+    panel.querySelector<HTMLButtonElement>('[data-testid="save-copy"]')!.focus({ preventScroll: true });
+  }
+
+  /** Kopiert den Code in die Zwischenablage; ohne Berechtigung wird der Code zum Abschreiben markiert. */
+  private async copySaveCode(): Promise<void> {
+    const panel = this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!;
+    const codeEl = panel.querySelector<HTMLElement>('[data-testid="save-code"]')!;
+    const status = panel.querySelector<HTMLElement>('[data-testid="save-status"]')!;
+    try {
+      await navigator.clipboard.writeText(codeEl.textContent ?? '');
+      status.textContent = 'Kopiert. Füge den Code zum Beispiel in deine Notizen ein.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(codeEl);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      status.textContent = 'Kopieren ist hier nicht möglich. Der Code ist markiert: Schreib ihn ab oder mach ein Foto.';
+    }
+  }
+
   /** Menü öffnen/schließen. Schließt auch einen offenen Anbieterdialog. */
   setPaused(paused: boolean): void {
     if (this.paused === paused || this.missionOverlay.isOpen) return;
+    if (paused) {
+      this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!.hidden = true;
+      this.updateUnsavedHint();
+      this.renderMenuSpezial();
+    }
     if (paused) this.openOverlay(this.menu, this.resumeButton);
     else this.closeOverlay();
   }
@@ -254,17 +484,27 @@ export class Hud {
     set('dialog-greeting', provider.greeting);
     // Angebot = tatsächliche Missionsdefinition; die Platzhalter-Vorschau der Karte dient nur als Rückfall. Ohne beides
     // (reiner Charakter-Anbieter, G9) entfällt der Angebotsblock vollständig: keine provisorische Mission sichtbar.
-    const definition = this.missions.getOffer(provider.id);
-    const offerText = definition ?? provider.offer ?? null;
-    this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = offerText === null;
-    set('dialog-offer-title', definition ? `${definition.title} – Stufe ${definition.stage}` : (offerText?.title ?? ''));
-    set('dialog-offer-text', offerText?.description ?? '');
-    // MA-4: Größenwahl statt fester Anzahl (M-E2); Vorauswahl Standardauftrag.
-    set('dialog-offer-count', '');
-    this.renderSizeChoice(definition !== null);
-    const busy = definition !== null && this.missions.state.status !== 'idle';
+    // SP-1: je Stufe das erste angebotene Rezept; Stufenwahl nur, wenn es mehr als eine Stufe gibt.
+    this.stageOffers = new Map();
+    for (const r of this.missions.getOffers(provider.id)) if (!this.stageOffers.has(r.stage)) this.stageOffers.set(r.stage, r);
+    const hasOffer = this.stageOffers.size > 0;
+    const offerText = hasOffer ? null : (provider.offer ?? null);
+    this.dialog.querySelector<HTMLElement>('.dialog-offer')!.hidden = !hasOffer && offerText === null;
+    set('dialog-offer-count', this.starLine(provider.id));
+    // SP-6: feste Aufgabenzahl (Zugangsrätsel) ohne Größenwahl.
+    const fest = [...this.stageOffers.values()][0]?.fixedSize;
+    this.renderSizeChoice(hasOffer && fest === undefined);
+    if (fest !== undefined) this.selectedSize = fest;
+    this.renderStageChoice(provider.id);
+    this.renderSpezial(provider.id);
+    this.dialogAccept.textContent = fest !== undefined && [...this.stageOffers.values()][0]?.zweck === 'zugang' ? 'Rätsel lösen' : 'Annehmen';
+    if (!hasOffer) {
+      set('dialog-offer-title', offerText?.title ?? '');
+      set('dialog-offer-text', offerText?.description ?? '');
+    }
+    const busy = hasOffer && this.missions.state.status !== 'idle';
     set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');
-    this.dialogAccept.hidden = definition === null || busy;
+    this.dialogAccept.hidden = !hasOffer || busy;
     this.dialog.querySelector<HTMLElement>('[data-testid="dialog-discovery"]')!.hidden = !firstDiscovery;
     this.dialogProviderId = provider.id;
     this.openOverlay(this.dialog, this.dialogClose);
@@ -275,7 +515,8 @@ export class Hud {
     const id = this.dialogProviderId;
     // Nach der ersten Betätigung ist die Schaltfläche ausgeblendet: weitere Klicks desselben Moments sind wirkungslos.
     if (id === null || this.dialogAccept.hidden) return;
-    const result = this.missions.accept(id, { size: this.selectedSize });
+    const recipe = this.stageOffers.get(this.selectedStage);
+    const result = this.missions.accept(id, recipe ? { recipeId: recipe.id, size: this.selectedSize } : { size: this.selectedSize });
     if (result.ok) {
       this.openMissionOverlay(id, result.event);
       return;
@@ -287,6 +528,90 @@ export class Hud {
       this.dialogAccept.hidden = true;
       this.dialogClose.focus({ preventScroll: true });
     }
+  }
+
+  /** Sterne der Lehrkraft (SP-1) als Zeile im Dialog; leer bei anderen Anbietern oder ohne Fortschritt. */
+  private starLine(providerId: string): string {
+    if (!this.progress || !isTeacherId(providerId) || this.stageOffers.size === 0) return '';
+    const stars = this.progress.state.teachers[providerId].stars;
+    const n = stars.filter(Boolean).length;
+    return `Deine Sterne: ${stars.map((s) => (s ? '★' : '☆')).join(' ')} (${n} von 3)`;
+  }
+
+  private stageIsUnlocked(providerId: string, stage: MissionStage): boolean {
+    return this.progress ? stageUnlocked(this.progress.state, providerId, stage) : stage === 1;
+  }
+
+  /**
+   * Stufenwahl (SP-1, SPIELSYSTEM.md 3.3) als Radiogruppe über der Größenwahl, nur bei mehr als einer angebotenen Stufe.
+   * Gesperrte Stufen bleiben sichtbar, sind aber nicht wählbar; Vorauswahl ist die höchste freigeschaltete Stufe.
+   */
+  private renderStageChoice(providerId: string): void {
+    const group = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-stages"]')!;
+    const hint = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-stage-hint"]')!;
+    const stages = [...this.stageOffers.keys()].sort();
+    const unlocked = stages.filter((st) => this.stageIsUnlocked(providerId, st));
+    this.selectedStage = unlocked[unlocked.length - 1] ?? stages[0] ?? 1;
+    const apply = (): void => {
+      const recipe = this.stageOffers.get(this.selectedStage);
+      if (!recipe) return;
+      this.dialog.querySelector('[data-testid="dialog-offer-title"]')!.textContent = recipe.zweck ? recipe.title : `${recipe.title} – Stufe ${recipe.stage}`;
+      this.dialog.querySelector('[data-testid="dialog-offer-text"]')!.textContent = recipe.description;
+    };
+    if (stages.length < 2) {
+      group.hidden = true;
+      hint.hidden = true;
+      group.replaceChildren();
+      apply();
+      return;
+    }
+    group.hidden = false;
+    const locked = stages.filter((st) => !unlocked.includes(st));
+    hint.hidden = locked.length === 0;
+    hint.textContent = locked.length ? `Stufe ${locked[0]} schaltest du mit einem Stern auf Stufe ${locked[0]! - 1} frei.` : '';
+    const buttons = stages.map((stage) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dialog-size dialog-stage';
+      b.setAttribute('role', 'radio');
+      b.dataset['stage'] = String(stage);
+      b.dataset['testid'] = `dialog-stage-${stage}`;
+      const open = unlocked.includes(stage);
+      if (!open) {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+      }
+      const mark = document.createElement('span');
+      mark.className = 'dialog-size-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.textContent = open ? `Stufe ${stage}` : `Stufe ${stage} · gesperrt`;
+      b.append(mark, label);
+      b.addEventListener('click', () => select(stage, false));
+      return b;
+    });
+    const select = (stage: MissionStage, focus: boolean): void => {
+      if (!unlocked.includes(stage)) return;
+      this.selectedStage = stage;
+      for (const b of buttons) {
+        const on = b.dataset['stage'] === String(stage);
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        b.querySelector('.dialog-size-mark')!.textContent = on ? '●' : b.disabled ? '–' : '○';
+        if (on && focus) b.focus({ preventScroll: true });
+      }
+      apply();
+    };
+    group.replaceChildren(...buttons);
+    group.onkeydown = (e: KeyboardEvent) => {
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (step === 0 || unlocked.length === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const i = unlocked.indexOf(this.selectedStage);
+      select(unlocked[(i + step + unlocked.length) % unlocked.length]!, true);
+    };
+    select(this.selectedStage, false);
   }
 
   /** Größenwahl als Radiogruppe (Tab erreicht die gewählte Größe, Pfeiltasten wechseln; Auswahl auch ohne Farbe erkennbar). */
@@ -390,6 +715,7 @@ export class Hud {
 
   private openOverlay(overlay: HTMLElement, focusTarget: HTMLElement): void {
     this.paused = true;
+    this.einblendungen?.setGesperrt(true);
     // Gesperrt + zurückgesetzt: Pause nimmt Tastatur, Touch und vorgemerkte Aktionen weg (in beide Richtungen).
     this.input.setLocked(true);
     // Fokus merken, bevor der Hintergrund gesperrt wird (inert entzieht dem Element den Fokus).
@@ -405,6 +731,7 @@ export class Hud {
   private closeOverlay(): void {
     const overlay = this.activeOverlay;
     this.paused = false;
+    this.einblendungen?.setGesperrt(false);
     // Entsperren setzt erneut zurück: nichts, was während des Overlays gehalten wurde, wirkt danach weiter.
     this.input.setLocked(false);
     if (overlay) overlay.hidden = true;

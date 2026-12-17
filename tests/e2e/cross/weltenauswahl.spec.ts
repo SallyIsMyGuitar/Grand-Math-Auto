@@ -40,10 +40,20 @@ const fokusAussen = (page: Page): Promise<string[]> => page.evaluate(() => (wind
 /** Prüft jedes einzelne Tab und Shift+Tab: der Fokus bleibt nach jedem Tastendruck in der Auswahl. */
 async function pruefeFokusfalle(page: Page): Promise<void> {
   await expect(page.getByTestId('welt-1')).toBeFocused();
-  for (const taste of ['Tab', 'Shift+Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+  // Bedienbar sind Welt 1 und „Spielstand laden“ (SP-2); Platzhalter sind deaktiviert. Der Fokus wechselt zyklisch zwischen beiden.
+  const folge: [string, string][] = [
+    ['Tab', 'wa-laden-knopf'],
+    ['Shift+Tab', 'welt-1'],
+    ['Tab', 'wa-laden-knopf'],
+    ['Tab', 'welt-1'],
+    ['Tab', 'wa-laden-knopf'],
+    ['Shift+Tab', 'welt-1'],
+    ['Shift+Tab', 'wa-laden-knopf'],
+    ['Shift+Tab', 'welt-1'],
+  ];
+  for (const [taste, ziel] of folge) {
     await page.keyboard.press(taste);
-    // Nur Welt 1 ist bedienbar (Platzhalter deaktiviert): der Fokus bleibt dort.
-    expect(await fokusInAuswahl(page), taste).toBe('welt-1');
+    expect(await fokusInAuswahl(page), taste).toBe(ziel);
   }
   // Spielwelt und HUD sind gesperrt: auch ein gezielter Fokusversuch landet nicht außerhalb.
   const gesperrt = await page.evaluate(() => {
