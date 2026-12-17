@@ -1,5 +1,5 @@
 // SP-1: Stufenwahl im Annahmedialog, Freischaltung durch Stern, Buchung von XP und Stern beim Abschluss.
-// Stufe 2 von Herrn Ziffer ist im E2E-Build ein Testrezept (STAGE_FIXTURE_RECIPE). Chromium und WebKit.
+// Seit M-F6 echte Rezepte der Stufen 2 und 3 (das frühere Testrezept entfällt). Chromium und WebKit.
 import type { Page } from '@playwright/test';
 import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
 import { emptyProgress, type ProgressState } from '../../../src/progress';
@@ -41,8 +41,9 @@ test('Stufe 2 gesperrt bis zum Stern auf Stufe 1, danach vorgewählt und annehmb
   await openTeacher(page, 'herr-ziffer');
   await expect(page.getByTestId('dialog-offer-count')).toHaveText('Deine Sterne: ★ ☆ ☆ (1 von 3)');
   await expect(page.getByTestId('dialog-stage-2')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('dialog-stage-hint')).toBeHidden();
-  await expect(page.getByTestId('dialog-offer-title')).toHaveText('Testauftrag Stufe 2 – Stufe 2');
+  await expect(page.getByTestId('dialog-stage-3')).toBeDisabled();
+  await expect(page.getByTestId('dialog-stage-hint')).toHaveText('Stufe 3 schaltest du mit einem Stern auf Stufe 2 frei.');
+  await expect(page.getByTestId('dialog-offer-title')).toHaveText('Ganze Zahlen – Stufe 2');
   // Tastatur: Pfeil wechselt zwischen den freigeschalteten Stufen.
   await page.getByTestId('dialog-stage-2').focus();
   await page.keyboard.press('ArrowRight');
@@ -57,7 +58,7 @@ test('Stufe 2 gesperrt bis zum Stern auf Stufe 1, danach vorgewählt und annehmb
   await page.getByTestId('dialog-size-3').click();
   await page.getByTestId('dialog-accept').click();
   await expect(ov(page, 'root')).toHaveCount(1);
-  expect((await snap(page)).mission).toMatchObject({ status: 'active', missionId: 'herr-ziffer-s2-testfixture', taskCount: 3 });
+  expect((await snap(page)).mission).toMatchObject({ status: 'active', missionId: 'herr-ziffer-s2', taskCount: 3 });
   expect(errors).toEqual([]);
 });
 
