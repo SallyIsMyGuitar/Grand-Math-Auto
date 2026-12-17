@@ -19,11 +19,11 @@ const punkt = (a: Ortsangabe, lehrkraft: string): { x: number; y: number } => {
 };
 
 describe('Spezialmissionen Paket A und B (SP-7)', () => {
-  it('acht Missionen, je Lehrkraft genau eine, ohne Angebot bis zur Abnahme (Paket A und B)', () => {
+  it('acht Missionen, je Lehrkraft genau eine, seit der Abnahme alle angeboten (S-F1)', () => {
     expect(spezialmissionen.map((m) => m.lehrkraft).sort()).toEqual([...ZAHLENHEIM_TEACHERS].sort());
     for (const m of spezialmissionen) {
       expect(isTeacherId(m.lehrkraft)).toBe(true);
-      expect(m.offered, m.id).toBe(false);
+      expect(m.offered, m.id).toBe(true);
     }
     expect(ZAHLENHEIM_TEACHERS.length).toBe(8);
   });
