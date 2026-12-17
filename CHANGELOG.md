@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – MS-6 Stufen 2 und 3 für Frau Zufall und Herrn Winkel (M-E11, M-E15, 17.12.2026, 0.9.0-prototype unverändert)
+- Rezepte `frau-zufall-s2/-s3` und `herr-winkel-s2/-s3` (`src/missions/stufenRecipes.ts`) mit den Familien aus ZW-1 bis ZW-3, `offered: false` bis zur Abnahme.
+- Einstufung der Niveau-3-Varianten als vernetzend (Vorschlag, M-E15) in `VERNETZUNG` und `MISSIONEN_ZAHLENHEIM.md` 6.3.
+
 ## Unveröffentlicht – MS-5 Frau Bruchmann Stufen 2 und 3 mit neuer Familie M06-FRAC-03 (M-E14, 16.12.2026, 0.9.0-prototype unverändert)
 - Neue Generatorfamilie M06-FRAC-03 Multiplikation und Division von Brüchen (`src/math/generators/frac03.ts`), positive gekürzte Operanden, Ergebnis vollständig gekürzt (≤ 200): Niveau 1 `bruch-mal-zahl`, `bruch-mal-bruch`; Niveau 2 `division-bruch`, `division-zahl`, `vorkuerzen`, `anteil-vom-anteil`; Niveau 3 `punkt-vor-strich`, `klammer-produkt`, `klammer-quotient` (alle vernetzend). Gemischte Zahlen bleiben offen (AF18). Nicht fachlich abgenommen.
 - Registry mit 26 Familien (FRAC-03 am Ende); Diedorf-Terminal-Fixture und Prüfsumme K07 bleiben bei den bisherigen Familien.
