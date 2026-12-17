@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – W-1 Weltdichte „deutlich ruhiger“ (W-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- 35 statt 54 Fußgänger (23 Gehweg, 6 Platz, 6 Markt statt 20); löst L-E9 ab.
+- Gehwegfußgänger nach festen Anteilen je Viertel und mit Ortsbindung um ihren Startpunkt (`HOME_RADIUS` 560 px); Platzfußgänger reihum je Platz, Markt nur mit Marktbesuchern.
+- Tests: zwei neue Unit-Tests in `pedestrians.test.ts`; E2E-Fußgängerzahl 54 → 35.
+
 ## Unveröffentlicht – T-1 Türen öffnen beim Draufgehen (T-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Gebäude in Zahlenheim werden durch Hineinlaufen in die Außentür betreten und durch Hineinlaufen in die Türöffnung des Raums verlassen, ohne Aktionstaste (`GameCore.autoDoor`). „Betreten“ und „Verlassen“ entfallen als Aktionen.
 - Sperre nach jedem Durchgang, bis die Steuerung losgelassen oder deutlich anders gelenkt wird. Testschnittstelle `__gma.gebaeude()` liefert je Tür die Laufrichtung hinein.
