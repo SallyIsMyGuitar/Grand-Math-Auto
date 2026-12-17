@@ -424,7 +424,7 @@ function pruefeInstanz(task: MathTask): string[] {
 
 describe('Registry', () => {
   it('enthält 25 Familien; M06-ALG-03 ist registriert (RS-M6-LB5, Jg. 6)', () => {
-    expect(generators).toHaveLength(25);
+    expect(generators).toHaveLength(40); // 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3
     const ids = generators.map((g) => g.generatorId);
     expect(ids.slice(21, 22)).toEqual([ALG3_ID]);
     const g = getGenerator(ALG3_ID);
