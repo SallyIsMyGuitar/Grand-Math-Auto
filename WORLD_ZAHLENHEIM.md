@@ -105,7 +105,7 @@ Besondere Gebäude und Sehenswürdigkeiten je Stadtbereich [Z07] mit visuellen L
 Grundsätze:
 - Weitere gewöhnliche Gebäude dienen der Atmosphäre und räumlichen Gestaltung [Z07].
 - Nicht jedes Gebäude benötigt eine Spielfunktion; die Existenz eines Gebäudes begründet keinen Anspruch auf einen betretbaren Innenraum [Z07].
-- 17 beschriftete Gebäude sind betretbar, jeweils mit einem Aufgaben-NPC [G-E0]; siehe `GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
+- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; siehe `GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
 - Jedes Stadtviertel hat eine erkennbare visuelle Identität [Z30]; Farben unterscheiden Stadtviertel und wichtige Objekte [Z55].
 - Besondere Gebäude erhalten individuelle Grafiken, gewöhnliche Gebäude verwenden wiederverwendbare grafische Bausteine [Z32, Z33, N94].
 - Ausgewählte Gebäude tragen Beschriftungen [Z31]; welche, ist **offen**.
@@ -229,7 +229,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 
 - **Mögliche Kategorien der zusätzlichen Orte (Beispiele, keine Festlegung):** Sehenswürdigkeiten, ungewöhnliche Orte, versteckte Besonderheiten, interessante Aussichtspunkte, mathematische Besonderheiten. Die ursprünglichen Beispiele zu Z36 (Aussichtspunkte, versteckte Gärten, historische Bauwerke, mathematische Besonderheiten, ungewöhnliche Orte) sind ebenfalls nur illustrativ.
 - **Gemeinsame Eigenschaften:** Alle Entdeckungsorte werden im Abenteuerbuch dokumentiert (Bild, Name, kurze Beschreibung [N79]; Entdeckerkarte [N16, N80]); keine verpflichtende Reihenfolge, kein Zeitdruck, keine zufällig wechselnden Standorte; Verteilung über die gesamte Stadt [Z37–Z42, K-Q].
-- Die fünf besonderen Orte bleiben unabhängig von Spezialmissionen entdeckbar; bestehende mathematische Zugangsbedingungen bleiben grundsätzlich erhalten [N46, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; die Spielfigur betritt keinen Innenraum [K-S].
+- Die fünf besonderen Orte bleiben unabhängig von Spezialmissionen entdeckbar; bestehende mathematische Zugangsbedingungen bleiben grundsätzlich erhalten [N46, K-Q]. Nach erfolgreicher Lösung eines Zugangsrätsels gilt der Ort als entdeckt; Alte Werkstatt, Eiskeller und Labor sind danach als Räume betretbar [SM-E1].
 - Der Geheime Aussichtspunkt [N46] darf am selben Schauplatz wie der Aussichtshügel [Z07] liegen; die Ausgestaltung erfolgt beim Levelentwurf [K-Q].
 - Die weltübergreifende Richtwerttabelle (N33, GDD 8.5) bleibt bestehen; ihre Spalte „Besondere Orte“ zählt die zusätzlichen freiwilligen Entdeckungsorte nicht mit [K-Q].
 - **Offen:** konkrete zusätzliche Orte und Positionen aller Entdeckungsorte (Levelentwurf), räumliche Abgrenzung gleichartiger Schauplätze, die nach N46 konzeptionell eindeutig zu unterscheiden sind (Spezialmission „Das Geheimlabor“ und besonderer Ort Geheimes Forschungslabor; Lehrkraftstandort Autowerkstatt und besonderer Ort Verlassene Werkstatt), technische Umsetzung und Mechanik der mathematischen Zugänge (K-C).

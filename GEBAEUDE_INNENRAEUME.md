@@ -1,6 +1,6 @@
 # Betretbare Gebäude mit Aufgaben-NPCs – Zahlenheim (GB-0 bis GB-4)
 
-Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors vom 16.12.2026 (DECISIONS.md G-E0): „In alle beschrifteten Gebäude soll man hineingehen können. Dort sollen NPC sein, die Aufgaben passend zum Gebäude/der Umgebung stellen.“ Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
+Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors vom 16.12.2026 (DECISIONS.md G-E0): „In alle beschrifteten Gebäude soll man hineingehen können. Dort sollen NPC sein, die Aufgaben passend zum Gebäude/der Umgebung stellen.“
 
 **Stand:** GB-1 bis GB-4 umgesetzt (Draft-PR), nicht unabhängig geprüft. Texte vom Game Director abgenommen und Aufträge freigeschaltet (G-F1, 16.12.2026).
 

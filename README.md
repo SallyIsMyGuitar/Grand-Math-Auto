@@ -13,12 +13,12 @@ Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei ve
 ## Was im Spiel steckt
 **Zahlenheim** ist eine fiktive bayerische Kleinstadt mit fünf Vierteln (Altstadt und Marktplatz, Schul- und Wohnviertel, Gewerbegebiet, Freizeit- und Sportbereich, grüner Ortsrand), gezeichnet im glatten, modernen 2D-Stil (der Pixel-Stil ist über `?stil=pixel` erreichbar).
 
-- **Lehrkräfte:** acht Lehrkräfte an festen Orten im Freien, jede mit eigenem Spezialgebiet, Porträt und Aufträgen in drei Stufen (Kurz-, Standard- und Großauftrag mit 3, 5 oder 10 Aufgaben). Stufe 2 und 3 werden mit Sternen freigeschaltet.
+- **Lehrkräfte:** acht Lehrkräfte an festen Orten im Freien, mindestens eine je Viertel, jede mit eigenem Spezialgebiet, Porträt und Aufträgen in drei Stufen (Kurz-, Standard- und Großauftrag mit 3, 5 oder 10 Aufgaben). Stufe 2 und 3 werden mit Sternen freigeschaltet. Ein Pfeil über jeder Lehrkraft blinkt, bis sie gefunden ist; gefundene Lehrkräfte erscheinen auf Minimap und Entdeckerkarte.
 - **Mathematik:** 41 Generatorfamilien zu den gemeinsamen Grundwissensinhalten der Jahrgangsstufen 5 und 6 (WPFG I und II/III), regelbasierte Validierung, zwei gestufte Hinweise und Musterlösung, mathematische Bildschirmtastatur, KaTeX- und SVG-Darstellung. Kein Zeitlimit, keine Minuspunkte.
-- **Gebäude:** 17 beschriftete Gebäude sind betretbar, jeweils mit einem Aufgaben-NPC. Türen öffnen sich beim Draufgehen.
-- **Lebendige Welt:** automatischer Verkehr mit Ampeln (Autos, Busse, Lieferwagen, Traktor), Fußgänger, Fußballspiel auf dem Sportplatz, Wochenmarkt mit sechs Verkäuferinnen und Verkäufern, die Aufträge vergeben. Alle Personen sind ansprechbar.
+- **Gebäude:** 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC; dazu Alte Werkstatt, Eiskeller und Labor, sobald ihr Ort entdeckt ist. Türen öffnen sich beim Draufgehen, man läuft in Gehrichtung in den Raum hinein.
+- **Lebendige Welt:** automatischer Verkehr mit Ampeln (Autos, Busse, Lieferwagen, Traktor), Fußgänger, Fußballspiel auf dem Sportplatz (das erste eigene Tor bringt 30 XP und die Auszeichnung „Volltreffer“), Wochenmarkt mit sechs Verkäuferinnen und Verkäufern, die Aufträge vergeben. Alle Personen sind ansprechbar.
 - **Fahrzeuge:** frei verfügbare Autos, ein Fahrrad und ein Traktor; harmlose Kollisionen, Rückwärtsfahren.
-- **Fortschritt:** XP und zehn Ränge, drei Sterne je Lehrkraft, Entdeckerkarte mit fünf besonderen und sieben freiwilligen Orten, acht Spezialmissionen als Wege durch die Stadt mit Zugangsrätseln, Meisterabzeichen, Abenteuerbuch.
+- **Fortschritt:** XP und zehn Ränge, drei Sterne je Lehrkraft, Entdeckerkarte mit fünf besonderen und sieben freiwilligen Orten, acht Spezialmissionen als Wege durch Stadt und Gebäude mit Zwischendialogen und Zugangsrätseln, Meisterabzeichen, Abenteuerbuch.
 - **Spielstand:** kopierbarer Spielstandscode ohne Konto und ohne personenbezogene Daten; innerhalb eines Tabs zusätzlich automatisch gesichert.
 - **Bedienung:** iPad im Querformat (Joystick und Aktionstasten) sowie Tastatur am Desktop; Minimap mit Zielmarken.
 
@@ -91,7 +91,7 @@ Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nu
 | `GDD.md` | Spielkonzept (Game Design Document) |
 | `WORLD_ZAHLENHEIM.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `OPTIK_ZAHLENHEIM.md` | Spielwelt und Gestaltung Zahlenheim |
 | `MISSIONEN_ZAHLENHEIM.md`, `GENERATOREN_WINKEL_ZUFALL.md`, `INTEGRATION_LEHRKRAEFTE.md` | Lehrkräfte und ihre Aufträge |
-| `SPIELSYSTEM.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` | XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Spezialmissionen |
+| `SPIELSYSTEM.md`, `PRUEFVORLAGE_SPIELSYSTEM.md`, `PRUEFVORLAGE_SPEZIALMISSIONEN.md` | XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Spezialmissionen |
 | `LEBENDIGE_WELT.md`, `GEBAEUDE_INNENRAEUME.md` | Verkehr, Fußgänger, Markt, betretbare Gebäude |
 | `DECISIONS.md` | Entscheidungsregister (vollständige Historie) |
 | `TASKS.md` | Offene Punkte |

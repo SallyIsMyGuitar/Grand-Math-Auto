@@ -13,6 +13,7 @@ Stand: 17.12.2026
 | Fachliche Abnahme Q01–Q18 | Technisch korrigierte Qualitätsbefunde fachlich bestätigen | `REQUIREMENTS.md` |
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher nur GW6-04 und GW6-05 freigegeben | `CURRICULUM.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
+| Spezialmissionen | Texte und Abläufe abnehmen | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
 
 ## Technik

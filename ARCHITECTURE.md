@@ -12,7 +12,7 @@ Phaser, TypeScript (strict), Vite, HTML/CSS, KaTeX, SVG, Vitest, Playwright, Git
 | `src/game` | `GameCore` (Simulation, Interaktion, Türen, Entdeckung), Kamera, feste Zeitschritte | Phaser-unabhängig |
 | `src/input` | Tastatur, Joystick, Touch auf gemeinsame Aktionen (`InputState`) | Reset bei Fokusverlust |
 | `src/traffic` | Verkehr, Ampeln, Fußgänger, Fußball | keine Missionslogik, deterministisch |
-| `src/interiors` | Katalog der 17 betretbaren Gebäude, Raumvorlagen, Türen, Aufgaben-NPCs | – |
+| `src/interiors` | Katalog der betretbaren Gebäude (17 plus drei besondere Räume), Raumgestaltung je Gebäude, Türseite, Aufgaben-NPCs | – |
 | `src/characters` | Lehrkräfte-Katalog, Figuren, Passantensätze | keine Koordinaten |
 | `src/markt` | Verkäuferinnen und Verkäufer des Wochenmarkts | – |
 | `src/missions` | Rezepte (Lehrkräfte Stufe 1–3, NPCs, Markt), Generierung, Zustandsmodell, `MissionController`, Auswertung, Spezialmissionen und Zugangsrätsel | Generatoren nur über `src/math` |
