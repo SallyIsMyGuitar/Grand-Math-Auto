@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Abnahme und Freischaltung der Stufen 2 und 3 (M-F6, 17.12.2026, 0.9.0-prototype unverändert)
+- Game Director: Prüfvorlagen der Stufen 2 und 3 (alle acht Lehrkräfte, M06-FRAC-03) und Einstufung der vernetzenden Aufgaben abgenommen („alles abgenommen“).
+- Alle 16 Rezepte `<lehrkraft>-s2/-s3` auf `offered: true`. Der bisherige Annahmedialog zeigt weiterhin das erste Angebot (Stufe 1); Stufe 2 und 3 werden erreichbar, sobald die Stufenwahl des Spielsystems gemergt ist.
+- Tests: Angebotslisten je Lehrkraft `[s1, s2, s3]`; Zeitlimit des Q15-Tests wegen 41 Familien auf 30 s.
+
 ## Unveröffentlicht – MS-6 Stufen 2 und 3 für Frau Zufall und Herrn Winkel (M-E11, M-E15, 17.12.2026, 0.9.0-prototype unverändert)
 - Rezepte `frau-zufall-s2/-s3` und `herr-winkel-s2/-s3` (`src/missions/stufenRecipes.ts`) mit den Familien aus ZW-1 bis ZW-3, `offered: false` bis zur Abnahme.
 - Einstufung der Niveau-3-Varianten als vernetzend (Vorschlag, M-E15) in `VERNETZUNG` und `MISSIONEN_ZAHLENHEIM.md` 6.3.

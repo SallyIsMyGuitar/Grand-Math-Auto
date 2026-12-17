@@ -27,11 +27,11 @@ describe('Einstufung der Niveau-3-Varianten (M-E15)', () => {
 });
 
 describe('Rezepte s2/s3 (MS-4)', () => {
-  it('sechzehn Rezepte, im Katalog, nicht angeboten, Stufe und Niveau passend', () => {
+  it('sechzehn Rezepte, im Katalog, angeboten (M-F6), Stufe und Niveau passend', () => {
     expect(stufenMissionRecipes.map((r) => r.id).sort()).toEqual(LEHRKRAEFTE.flatMap((l) => [`${l}-s2`, `${l}-s3`]).sort());
     for (const r of stufenMissionRecipes) {
       expect(missionRecipes).toContain(r);
-      expect(r.offered).toBe(false);
+      expect(r.offered).toBe(true); // M-F6
       expect(r.awardsStar).toBeUndefined();
       const s1 = getMissionRecipe(`${r.providerId}-s1`);
       expect(r.title).toBe(s1.title);
@@ -68,8 +68,11 @@ describe('Rezepte s2/s3 (MS-4)', () => {
     }
   });
 
-  it('Angebote der Lehrkräfte unverändert (nur Stufe 1)', () => {
+  it('Angebote: Stufe 1 bleibt erstes Angebot, Stufen 2 und 3 folgen (M-F6)', () => {
     const c = new MissionController();
-    for (const l of LEHRKRAEFTE) expect(c.getOffers(l).map((o) => o.id)).toEqual([`${l}-s1`]);
+    for (const l of LEHRKRAEFTE) {
+      expect(c.getOffers(l).map((o) => o.id)).toEqual([`${l}-s1`, `${l}-s2`, `${l}-s3`]);
+      expect(c.getOffer(l)?.id).toBe(`${l}-s1`); // Dialog ohne Stufenwahl bleibt bei Stufe 1
+    }
   });
 });

@@ -63,24 +63,7 @@ export const fixtureMissionRecipes: readonly MissionRecipe[] = [
 ];
 
 /** Katalog des E2E-Builds: produktive Rezepte plus Diedorf-Testmissionen. */
-/**
- * SP-1: Stufe-2-Rezept nur für den E2E-Build, damit Stufenwahl und Freischaltung prüfbar sind, bevor die echten Rezepte
- * der Stufen 2 und 3 angeboten werden. Ein angebotenes echtes Rezept gleicher Stufe hat Vorrang (es steht im Katalog vorn).
- */
-export const STAGE_FIXTURE_RECIPE: MissionRecipe = {
-  id: 'herr-ziffer-s2-testfixture',
-  type: 'math_challenge',
-  providerId: 'herr-ziffer',
-  topicId: 'RS-M5-LB2',
-  title: 'Testauftrag Stufe 2',
-  description: 'Nur im Testbuild: Aufgaben auf Generatorniveau 2.',
-  stage: 2,
-  pool: /* @__PURE__ */ recipeEntries(['M05-INT-01', 'M05-INT-02'], 2),
-  distinctGenerators: false,
-  offered: true,
-};
-
-export const testMissionCatalog: readonly MissionRecipe[] = /* @__PURE__ */ missionRecipes.concat(fixtureMissionRecipes, [STAGE_FIXTURE_RECIPE]);
+export const testMissionCatalog: readonly MissionRecipe[] = /* @__PURE__ */ missionRecipes.concat(fixtureMissionRecipes);
 
 /** Definition aus dem Testkatalog (Vorgabe: Standardauftrag). */
 export function testMissionDefinition(id: MissionId, size: MissionSize = 5): MissionDefinition {
