@@ -13,6 +13,9 @@ import { TEACHERS } from '../../src/characters';
 const spec = buildZahlenheimSpec();
 const map = loadWorld(spec, { characters: TEACHERS });
 const press: InputFrame = { ...NO_INPUT, action1Pressed: true };
+/** SM-E1: besondere Räume (Alte Werkstatt, Eiskeller, Labor) ohne Aufträge, verschlossen bis zur Entdeckung. */
+const BESONDERE = ENTERABLE_BUILDINGS.filter((b) => b.sperrOrt).map((b) => b.id);
+const AUFTRAGS_GEBAEUDE = ENTERABLE_BUILDINGS.filter((b) => !b.sperrOrt);
 
 /** Steuerrichtung in das Gebäude hinein (entgegen der Blickrichtung beim Verlassen). */
 function inward(door: { outsideFacing: number }): InputFrame {
@@ -65,21 +68,36 @@ function reachableFromStart(): (x: number, y: number) => boolean {
 }
 
 describe('Betretbare Gebäude (GB-1)', () => {
-  const { interiors, errors } = deriveInteriors(spec);
+  const { interiors: alle, errors } = deriveInteriors(spec);
+  const interiors = alle.filter((i) => !BESONDERE.includes(i.id));
 
-  it('leitet 17 Innenräume mit 18 Türen fehlerfrei ab (G-E3: ohne Alte Werkstatt, Labor, Eiskeller)', () => {
+  it('leitet 20 Innenräume mit 21 Türen fehlerfrei ab: 17 mit Aufträgen, dazu Alte Werkstatt, Labor, Eiskeller (SM-E1)', () => {
     expect(errors).toEqual([]);
+    expect(alle).toHaveLength(20);
+    expect(alle.flatMap((i) => i.doors)).toHaveLength(21);
     expect(interiors).toHaveLength(17);
-    expect(interiors.flatMap((i) => i.doors)).toHaveLength(18);
-    const labels = interiors.map((i) => i.label);
-    for (const closed of ['Alte Werkstatt', 'Labor', 'Eiskeller']) expect(labels).not.toContain(closed);
+    expect(alle.filter((i) => BESONDERE.includes(i.id)).map((i) => i.label).sort()).toEqual(['Alte Werkstatt', 'Eiskeller', 'Labor']);
   });
 
-  it('deckt jedes beschriftete Gebäude außer den drei Missionsschauplätzen ab', () => {
-    const doorBuildings = new Set(interiors.flatMap((i) => i.doors.map((d) => d.buildingId)));
-    const labelled = (spec.buildings ?? []).filter((b) => b.style?.label && !['Alte Werkstatt', 'Labor', 'Eiskeller'].includes(b.style.label));
+  it('besondere Räume: Tür frei und erreichbar, eine Gesprächsperson ohne Auftrag, Standort frei', () => {
+    const reach = reachableFromStart();
+    const missions = new MissionController();
+    for (const i of alle.filter((r) => BESONDERE.includes(r.id))) {
+      for (const d of i.doors) {
+        expect(circleOverlapsAny(d.outside.x, d.outside.y, PLAYER.radius, map.playerColliders), d.id).toBe(false);
+        expect(reach(d.outside.x, d.outside.y), d.id).toBe(true);
+      }
+      expect(i.people).toHaveLength(1);
+      expect(circleOverlapsAny(i.npc.x, i.npc.y, 6, i.colliders), i.id).toBe(false);
+      expect(missions.getOffer(i.npc.id)).toBeNull();
+    }
+  });
+
+  it('deckt jedes beschriftete Gebäude ab', () => {
+    const doorBuildings = new Set(alle.flatMap((i) => i.doors.map((d) => d.buildingId)));
+    const labelled = (spec.buildings ?? []).filter((b) => b.style?.label);
     expect(labelled.map((b) => b.id).sort()).toEqual([...doorBuildings].sort());
-    for (const i of interiors) for (const d of i.doors) expect((spec.buildings ?? []).find((b) => b.id === d.buildingId)?.style?.label).toBe(i.label);
+    for (const i of alle) for (const d of i.doors) expect((spec.buildings ?? []).find((b) => b.id === d.buildingId)?.style?.label).toBe(i.label);
   });
 
   it('jede Außentür ist frei und vom Startpunkt zu Fuß erreichbar', () => {
@@ -236,9 +254,9 @@ describe('Betreten und Verlassen (GB-1, T-1 Tür beim Draufgehen)', () => {
 
 describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
   it('Haupt-NPC und Kollegin bzw. Kollege je einen Auftrag, Besuch keinen (G-E5); ohne Stern, Generatorniveau 1', () => {
-    const main = ENTERABLE_BUILDINGS.map((b) => b.npc.id);
-    const colleagues = ENTERABLE_BUILDINGS.map((b) => b.extras![0]!.id);
-    const visitors = ENTERABLE_BUILDINGS.map((b) => b.extras![1]!.id);
+    const main = AUFTRAGS_GEBAEUDE.map((b) => b.npc.id);
+    const colleagues = AUFTRAGS_GEBAEUDE.map((b) => b.extras![0]!.id);
+    const visitors = AUFTRAGS_GEBAEUDE.map((b) => b.extras![1]!.id);
     expect(npcMissionRecipes.map((r) => r.providerId).sort()).toEqual([...main, ...colleagues].sort());
     for (const v of visitors) expect(npcMissionRecipes.some((r) => r.providerId === v)).toBe(false);
     for (const r of npcMissionRecipes) {
@@ -290,7 +308,7 @@ describe('Weitere Personen im Innenraum (G-E5)', () => {
   it('alle drei Personen jedes Raums sind ansprechbar; Besuch ohne Angebot', () => {
     const core = new GameCore(map);
     const missions = new MissionController();
-    for (const door of core.doors) {
+    for (const door of core.doors.filter((d) => !BESONDERE.includes(d.interiorId))) {
       if (core.interiorId !== null) core.leaveInterior();
       walkIn(core, door);
       const room = core.currentInterior!;
@@ -305,6 +323,22 @@ describe('Weitere Personen im Innenraum (G-E5)', () => {
         expect(core.takeInteraction()?.provider.id, person.provider.id).toBe(person.provider.id);
       }
       expect(missions.getOffer(room.people[2]!.provider.id)).toBeNull();
+    }
+  });
+});
+
+describe('Besondere Räume (SM-E1)', () => {
+  it('verschlossen, solange gesperrt; danach betretbar wie jede andere Tür', () => {
+    const core = new GameCore(map);
+    for (const id of BESONDERE) core.gesperrteRaeume.add(id);
+    for (const door of core.doors.filter((d) => BESONDERE.includes(d.interiorId))) {
+      walkIn(core, door);
+      expect(core.interiorId, door.id).toBeNull();
+      core.gesperrteRaeume.delete(door.interiorId);
+      walkIn(core, door);
+      expect(core.interiorId, door.id).toBe(door.interiorId);
+      walkOut(core);
+      expect(core.interiorId).toBeNull();
     }
   });
 });

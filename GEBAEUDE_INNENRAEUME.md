@@ -10,7 +10,7 @@ Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors v
 | G-E0 | Z34 und K-S (keine betretbaren Innenräume) sind für Zahlenheim aufgehoben; N17 und N50 gelten wieder (Betreten bewusst über die Aktionstaste, separate Innenräume). Lehrkräfte bleiben im Freien (Z09). |
 | G-E1 | Die NPCs nutzen **vorhandene Generatorfamilien**, passend zum Gebäude ausgewählt; nur Titel, Beschreibung und Begrüßung beziehen sich auf das Gebäude. Keine neuen Generatoren. |
 | G-E2 | Innenräume sind **begehbare Raumkarten** (nicht nur ein Dialog). |
-| G-E3 | Alte Werkstatt, Labor und Eiskeller bleiben **geschlossen** (Schauplätze späterer Spezialmissionen bzw. besonderer Orte, K-S). Es sind damit 17 Gebäude. |
+| G-E3 | Abgelöst durch SM-E1 (17.12.2026): Alte Werkstatt, Labor und Eiskeller sind betretbare Räume ohne Aufträge, offen ab der Entdeckung ihres Orts (`SPIELSYSTEM.md` 7.7). Damit 20 Innenräume. |
 | G-E4 | Aufträge der NPCs geben **vorläufige XP, aber keinen Stern**; die 24 Sterne und das Meisterabzeichen bleiben an die Lehrkräfte gebunden. |
 
 ## 2. Pakete und Akzeptanzkriterien

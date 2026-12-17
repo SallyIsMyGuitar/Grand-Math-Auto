@@ -1578,6 +1578,14 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | S-F1 | Der Game Director hat am 17.12.2026 auf die Zusammenfassung des Koordinators („Gib das Go zum Mergen. Nimm die Prüfvorlage ab … Bestätige, dass Rätsel und Spezialmissionen nur ihre feste Belohnung geben“) mit „Go“ geantwortet: Merge der Pakete SP-0 bis SP-8, Abnahme von `PRUEFVORLAGE_SPIELSYSTEM.md` (acht Spezialmissionen A1–A8, Zugangsrätsel Eiskeller und Labor, Texte des Abenteuerbuchs) ohne Änderungen, Bestätigung der Annahme aus SP-6. | Alle acht Spezialmissionen `offered: true`; Aufgaben in Zugangsrätseln und Spezialmissionen ohne Aufgaben-XP, nur feste Belohnung 50 bzw. 100 XP (endgültig). Ohne Review nach AGENTS.md (wie QS-E1); CURRICULUM-Status unverändert. |
 
+## Ausbau der Spezialmissionen (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| SM-E1 | Der Game Director hat am 17.12.2026 „Bestehende acht ausbauen“ gewählt (Auftrag „baue die Spezialmissionen“): Schritte in Innenräumen, Eiskeller, Labor und Alte Werkstatt als betretbare Räume nach ihrer Entdeckung, Zwischendialoge, Mathematik unverändert. | Ziele bei Personen in Gebäuden; drei besondere Räume (löst G-E3 ab); neue Abläufe und Texte als Entwurf in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`, Abnahme ausstehend |
+| SM-E2 | Lehrkräfte mit startbarer Spezialmission tragen ein Abzeichen (goldener Stern mit Ausrufezeichen). | Teil von SM-E1 |
+| SM-E3 | Der genaue Zielpunkt des laufenden Schritts ist in der Welt markiert (Pfeil mit Ring), weil Minimap und Karte bei Zielen in Gebäuden nur die Tür zeigen. Kein Richtungspfeil (N28 bleibt). | Teil von SM-E1 |
+| SM-E4 | Zwischendialoge pausieren die Welt und gehen mit „Weiter“ weiter. | Teil von SM-E1 |
+
 ## Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

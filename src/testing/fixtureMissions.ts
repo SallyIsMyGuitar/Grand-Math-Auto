@@ -90,4 +90,21 @@ export const TEST_SPEZIALMISSION: Spezialmission = {
   ],
 };
 
-export const testSpezialKatalog: readonly Spezialmission[] = [TEST_SPEZIALMISSION];
+/**
+ * SM-E1/SM-E4: Testspezialmission (nur E2E-Build) für Herrn Ziffer mit Zielen bei Personen in Innenräumen, Zwischendialog und
+ * dem sonst verschlossenen Labor. Kein Spielinhalt.
+ */
+export const TEST_SPEZIAL_RAEUME: Spezialmission = {
+  id: 'test-spezial-ziffer',
+  lehrkraft: 'herr-ziffer',
+  titel: 'Testraummission',
+  einleitung: 'Nur im Testbuild: Ziele in Innenräumen.',
+  abschluss: 'Testraummission geschafft.',
+  offered: true,
+  schritte: [
+    { id: 'schule', art: 'erkunden', auftrag: 'Sprich mit dem Hausmeister in der Schule.', ziel: { npc: 'npc-schule' }, zielName: 'Schule', gespraech: { sprecher: 'Hausmeister Herr Besen', text: 'Testgespräch in der Schule.' } },
+    { id: 'labor', art: 'raetsel', auftrag: 'Löse das Testrätsel im Labor.', ziel: { npc: 'npc-labor' }, zielName: 'Labor', aufgaben: { pool: /* @__PURE__ */ recipeEntries(['M05-INT-01'], 1), anzahl: 1 } },
+  ],
+};
+
+export const testSpezialKatalog: readonly Spezialmission[] = [TEST_SPEZIALMISSION, TEST_SPEZIAL_RAEUME];
