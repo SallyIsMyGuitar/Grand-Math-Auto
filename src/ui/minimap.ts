@@ -1,5 +1,7 @@
 import { COLORS } from '../config';
 import type { GameCore } from '../game/core';
+import type { Missionsziele } from '../missions/ziele';
+import { zeichneZiele } from './zielmarken';
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -12,6 +14,8 @@ export class Minimap {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly core: GameCore,
+    /** S-E7: temporäre Zielmarken des laufenden Auftrags. */
+    private readonly ziele: Missionsziele | null = null,
   ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D nicht verfügbar');
@@ -91,6 +95,8 @@ export class Minimap {
       ctx.fill();
       ctx.stroke();
     }
+
+    if (this.ziele) zeichneZiele(ctx, this.ziele.aktuell, s, u);
 
     // Im Innenraum (GB-1) zeigt die Minimap den Türpunkt des Gebäudes.
     const p = { ...this.core.overworldPosition(), facing: this.core.player.facing };

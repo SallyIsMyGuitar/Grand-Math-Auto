@@ -202,8 +202,9 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
   }
   for (const d of spec.decorations ?? []) items.push(...decorationItems(d));
   // Lehrkräfte sind dynamische Szenenobjekte (ZH-22, F3) und kein Teil des Chunk-Modells; ihre Orte bleiben in `spec.places`
-  // und erscheinen im Entwickler-Planexport (`planSvg`). Alle übrigen Orte bleiben gebackene Markierungen.
-  for (const p of spec.places ?? []) if (p.kind !== 'lehrkraft') items.push(...placeItems(p));
+  // und erscheinen im Entwickler-Planexport (`planSvg`). SP-3: Besondere Orte und Entdeckungsorte haben keine sichtbare
+  // Markierung in der Welt (sie werden durch Erkunden gefunden und erscheinen dann im Abenteuerbuch); Missionsorte bleiben markiert.
+  for (const p of spec.places ?? []) if (p.kind === 'missionsort') items.push(...placeItems(p));
   for (const p of spec.props ?? []) {
     if (p.kind === 'tree') {
       const cx = p.rect.x + p.rect.w / 2;

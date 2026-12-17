@@ -165,11 +165,14 @@ describe('Darstellungsmodell und Planexport ohne gebackene Lehrkraftmarker (AK-2
     for (const p of teacherPlaces(spec)) expect(items.filter((i) => i.layer === 'marker' && near(i, p)), p.ref).toEqual([]);
   });
 
-  it('die übrigen Orte behalten ihre gebackenen Markierungen (3 Elemente je Ort)', () => {
-    const others = (spec.places ?? []).filter((p) => p.kind !== 'lehrkraft');
+  it('Missionsorte behalten ihre gebackenen Markierungen (3 Elemente je Ort); besondere und Entdeckungsorte haben keine (SP-3)', () => {
+    const missionsorte = (spec.places ?? []).filter((p) => p.kind === 'missionsort');
+    const versteckt = (spec.places ?? []).filter((p) => p.kind !== 'missionsort' && p.kind !== 'lehrkraft');
+    expect(versteckt.length).toBeGreaterThan(0);
     const markers = registryMap.renderModel!.items.filter((i) => i.layer === 'marker');
-    expect(markers).toHaveLength(others.length * 3);
-    for (const p of others) expect(markers.filter((i) => near(i, p)).length, p.ref).toBe(3);
+    expect(markers).toHaveLength(missionsorte.length * 3);
+    for (const p of missionsorte) expect(markers.filter((i) => near(i, p)).length, p.id).toBe(3);
+    for (const p of versteckt) expect(markers.filter((i) => near(i, p)), p.id).toEqual([]);
   });
 
   it('die Orte der Lehrkräfte bleiben in der Spec (einzige Positionsquelle) und im Planexport sichtbar', () => {
