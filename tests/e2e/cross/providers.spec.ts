@@ -31,16 +31,24 @@ test.describe('Lehrkraft und Terminal sind vorhanden und erreichbar', () => {
   test('beide sind auf der Minimap gekennzeichnet (Rautenform gold / Dreieck blau)', async ({ page }) => {
     await openGame(page);
     const s = await snap(page);
-    const read = (p: { x: number; y: number }) =>
-      page.getByTestId('minimap').evaluate((c: HTMLCanvasElement, pos) => {
+    const read = (p: { x: number; y: number }, raute: boolean) =>
+      page.getByTestId('minimap').evaluate((c: HTMLCanvasElement, a) => {
         const scale = c.width / 1600;
         const u = Math.max(2, c.width / 60);
-        // Innenpunkt der Form: Raute = Mittelpunkt, Dreieck = etwas unterhalb des Mittelpunkts.
-        const d = c.getContext('2d')!.getImageData(Math.round(pos.x * scale), Math.round(pos.y * scale + u * 0.5), 1, 1).data;
-        return (d[0]! << 16) | (d[1]! << 8) | d[2]!;
-      }, p);
-    await expect.poll(() => read(provider(s, 'terminal'))).toBe(0x5999c5);
-    expect(await read(provider(s, 'teacher'))).toBe(0xddbb65);
+        // Innenpunkt der Form: Raute = links neben dem Anfangsbuchstaben (LK-2), Dreieck = etwas unterhalb des Mittelpunkts.
+        const ctx = c.getContext('2d')!;
+        const farbe = (x: number, y: number): number => {
+          const d = ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+          return (d[0]! << 16) | (d[1]! << 8) | d[2]!;
+        };
+        if (!a.raute) return farbe(a.pos.x * scale, a.pos.y * scale + u * 0.5);
+        // Raute: Füllfarbe zwischen Kontur und Buchstabe (erste Fundstelle auf der Mittelzeile, sonst die Mitte der Strecke)
+        const xs = [2.1, 2.0, 1.9, 1.8, 1.7, 1.6].map((k) => a.pos.x * scale - k * u);
+        const werte = xs.map((x) => farbe(x, a.pos.y * scale));
+        return werte.find((w) => w === 0xddbb65) ?? werte[2]!;
+      }, { pos: p, raute });
+    await expect.poll(() => read(provider(s, 'terminal'), false)).toBe(0x5999c5);
+    expect(await read(provider(s, 'teacher'), true)).toBe(0xddbb65);
   });
 
   test('Lehrkraft ist zu Fuß vom Start aus erreichbar („Sprechen“)', async ({ page, keys }) => {
