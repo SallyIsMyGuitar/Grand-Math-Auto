@@ -379,7 +379,10 @@ export class GameScene extends Phaser.Scene {
       if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
       this.hud.openDialog(interaction);
     }
-    if (!this.paused) this.orteEntdecken();
+    if (!this.paused) {
+      this.orteEntdecken();
+      this.toreBuchen();
+    }
     // SP-6: Schrittmotor der Spezialmission (nur bei laufender Welt und ohne offene Aufgabenfolge; Position wie SP-3).
     // SM-E1: auch im Innenraum (Ziele bei Personen oder Fundstellen in Gebäuden).
     if (!this.paused && this.spezial && this.missions.state.status === 'idle') {
@@ -431,12 +434,24 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** SP-3: Orte im Umkreis der Spielfigur (zu Fuß oder im Fahrzeug) als entdeckt buchen. */
+  private gebuchteTore = 0;
+
   private orteEntdecken(): void {
     if (!this.progress) return;
     this.entdeckbar ??= entdeckbareOrte(this.core.map.spec?.places ?? []);
     if (this.entdeckbar.length === 0 || this.core.interiorId !== null) return;
     const t = this.core.getCameraTarget();
     for (const o of orteInReichweite(this.entdeckbar, this.progress.state.places, t.x, t.y)) this.progress.discoverPlace(o.id);
+  }
+
+  /** FB-E1: neue Tore der Spielfigur beim Fußballspiel an den Fortschritt melden (Einblendung, einmalig XP). */
+  private toreBuchen(): void {
+    const f = this.core.football;
+    if (!f || !this.progress) return;
+    while (this.gebuchteTore < f.spielfigurTore) {
+      this.gebuchteTore++;
+      this.progress.scoreGoal();
+    }
   }
 
   /** Aktuell sichtbarer Weltausschnitt (Kamera) samt kleinem Sicherheitsrand gegen Nachlauf der Glättung. */
