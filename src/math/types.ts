@@ -288,14 +288,145 @@ export interface ProzentstreifenFigure {
   readonly darstellung: 'massstaeblich' | 'schematisch';
 }
 
-/** Optionale Abbildung einer Aufgabe: Teilflächen-Raster, Tabelle, ebene Figur, Schrägbild, Zuordnungsgraph oder Prozentstreifen. */
+// ---------------------------------------------------------------------------
+// Abbildungen für Herrn Winkel und Frau Zufall (ZW-0): deklarativ, JSON-kompatibel, ohne Renderer-Logik.
+// ---------------------------------------------------------------------------
+
+/**
+ * Werteachse eines Diagramms: Teilstriche und Gitterlinien bei k · max / teilung (k = 0 … teilung).
+ * `beschriftungAlle` gibt an, jede wievielte Gitterlinie beschriftet ist (1 = alle; 2 = jede zweite).
+ */
+export interface DiagrammAchse {
+  readonly bezeichnung: string;
+  readonly max: number;
+  readonly teilung: number;
+  readonly beschriftungAlle: 1 | 2;
+}
+
+/**
+ * Säulen-, Balken- oder Liniendiagramm mit einer Datenreihe. Alle Werte liegen exakt auf einer Gitterlinie
+ * (AF10: „abgelesene Werte liegen exakt auf ablesbaren Skalenwerten“). Beim Liniendiagramm sind die Kategorien
+ * Zeitpunkte in gleichen Abständen; die Punkte werden mit Strecken verbunden.
+ */
+export interface DiagrammFigure {
+  readonly kind: 'diagramm';
+  readonly art: 'saeulen' | 'balken' | 'linie';
+  readonly titel: string;
+  readonly kategorienBezeichnung: string;
+  readonly kategorien: readonly string[];
+  readonly werte: readonly number[];
+  readonly achse: DiagrammAchse;
+}
+
+/** Sektor eines Kreisdiagramms; Anteil als exakter Bruch, Summe aller Anteile = 1. */
+export interface KreisSektor {
+  readonly beschriftung: string;
+  readonly anteil: Rational;
+}
+
+/**
+ * Kreisdiagramm. Die Sektoren beginnen oben und folgen im Uhrzeigersinn. `teilung` zeichnet gestrichelte Hilfsradien
+ * in gleich großen Abständen (z. B. 8 → Achtel), damit Anteile exakt ablesbar sind; 0 = keine Hilfsradien.
+ * Sektoren unterscheiden sich durch Muster und Beschriftung, nicht nur durch Farbe.
+ */
+export interface KreisdiagrammFigure {
+  readonly kind: 'kreisdiagramm';
+  readonly titel: string;
+  readonly sektoren: readonly KreisSektor[];
+  readonly teilung: number;
+}
+
+/** Knoten eines Baumdiagramms; `text` „?“ markiert einen fehlenden Eintrag. */
+export interface BaumKnoten {
+  readonly text: string;
+  readonly kinder: readonly BaumKnoten[];
+}
+
+/** Baumdiagramm von links nach rechts; `stufen` sind die Spaltenüberschriften (eine je Ebene). */
+export interface BaumdiagrammFigure {
+  readonly kind: 'baumdiagramm';
+  readonly stufen: readonly string[];
+  readonly aeste: readonly BaumKnoten[];
+}
+
+/** Linie einer Geometrieskizze zwischen zwei benannten Punkten. Halbgeraden beginnen in `von` und laufen über `bis` hinaus. */
+export interface SkizzenLinie {
+  readonly von: string;
+  readonly bis: string;
+  readonly art: 'strecke' | 'halbgerade' | 'gerade';
+  /** Name an der Linie (z. B. „g“), sonst null. */
+  readonly name: string | null;
+  /** 'normal' durchgezogen, 'achse' Strich-Punkt (Spiegel- bzw. Symmetrieachse), 'hilfslinie' gestrichelt, 'markiert' dick. */
+  readonly stil: 'normal' | 'achse' | 'hilfslinie' | 'markiert';
+}
+
+/** Winkel am Scheitel, gemessen gegen den Uhrzeigersinn vom Schenkel zu `schenkel1` zum Schenkel zu `schenkel2`. */
+export interface SkizzenWinkel {
+  readonly scheitel: string;
+  readonly schenkel1: string;
+  readonly schenkel2: string;
+  readonly beschriftung: string | null;
+  /** Rechter Winkel: Bogen mit Punkt (MATH_STYLE_GUIDE). */
+  readonly recht: boolean;
+  /** false: nur die Beschriftung im Winkelfeld, ohne Bogen (z. B. nicht benötigte Winkel am Geradenkreuz). */
+  readonly bogen?: boolean;
+}
+
+/** Kreis um einen benannten Punkt; `flaeche` füllt die Kreisfläche. */
+export interface SkizzenKreis {
+  readonly mittelpunkt: string;
+  readonly radius: number;
+  readonly flaeche: boolean;
+}
+
+/** Kreisbogen (z. B. Konstruktionsbogen oder Kreissektor) von `vonGrad` gegen den Uhrzeigersinn bis `bisGrad`. */
+export interface SkizzenBogen {
+  readonly mittelpunkt: string;
+  readonly radius: number;
+  readonly vonGrad: number;
+  readonly bisGrad: number;
+  /** 'konstruktion' dünn, 'sektor' gefüllter Kreissektor. */
+  readonly art: 'konstruktion' | 'sektor';
+}
+
+/** Polygon aus Punktnamen (gegen den Uhrzeigersinn); `flaeche` füllt es hell. */
+export interface SkizzenPolygon {
+  readonly punkte: readonly string[];
+  readonly flaeche: boolean;
+}
+
+/**
+ * Geometrieskizze in mathematischen Koordinaten (y nach oben): Punkte, Linien, Polygone, Kreise, Bögen und Winkel,
+ * optional auf Karogitter oder in einem Koordinatensystem mit vier Quadranten (Einheit 1, Achsen x und y,
+ * Ursprung O). Die Skizze ist maßstäblich; Winkel werden in ihrer tatsächlichen Größe gezeichnet.
+ */
+export interface GeoSkizzeFigure {
+  readonly kind: 'geo-skizze';
+  readonly punkte: readonly GeoPunkt[];
+  readonly linien: readonly SkizzenLinie[];
+  readonly polygone: readonly SkizzenPolygon[];
+  readonly kreise: readonly SkizzenKreis[];
+  readonly boegen: readonly SkizzenBogen[];
+  readonly winkel: readonly SkizzenWinkel[];
+  /** Beschriftungen an Strecken (z. B. Seitenlängen), mittig neben der Strecke. */
+  readonly streckenText: readonly { readonly von: string; readonly bis: string; readonly text: string }[];
+  readonly koordinaten: { readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number } | null;
+  /** Karogitter ohne Achsen (Kästchenlänge 1), nur wenn `koordinaten` null ist. */
+  readonly raster: boolean;
+}
+
+/** Optionale Abbildung einer Aufgabe. */
 export type TaskFigure =
   | TeilflaechenFigure
   | TabelleFigure
   | EbeneFigur
   | SchraegbildFigur
   | ZuordnungsgraphFigure
-  | ProzentstreifenFigure;
+  | ProzentstreifenFigure
+  | DiagrammFigure
+  | KreisdiagrammFigure
+  | BaumdiagrammFigure
+  | GeoSkizzeFigure;
 
 /**
  * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,
