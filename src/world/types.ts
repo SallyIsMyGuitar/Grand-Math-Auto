@@ -38,7 +38,8 @@ export interface VehicleSpawn {
  * `npc`: Aufgaben-NPC in einem Innenraum oder Marktverkäufer (GB-2, LW-7), fiktive Person, keine Lehrkraft.
  * `passant`: bewegte Person (Fußgänger oder Fußballer, LW-6), nur Gespräch ohne Auftrag; nie in den Kartendaten.
  */
-export type ProviderKind = 'teacher' | 'terminal' | 'npc' | 'passant';
+/** `raetsel`: Tür eines Rätselorts (SP-6), nur zu Fuß, nie auf der Minimap. */
+export type ProviderKind = 'teacher' | 'terminal' | 'npc' | 'passant' | 'raetsel';
 
 /**
  * Angebotsvorschau eines Missionsanbieters (GAME-03). Reine Platzhalterdaten: `preview` ist immer `true`, es gibt

@@ -1,9 +1,10 @@
 import { createApp, type AppInstance } from './app';
 import { installZoomGuard } from './ui/zoomGuard';
 import { fixtureMapEntries } from './testing/fixtureMaps';
-import { testMissionCatalog } from './testing/fixtureMissions';
+import { testMissionCatalog, testSpezialKatalog } from './testing/fixtureMissions';
 import { MAP_REGISTRY, selectMap } from './world/maps';
 import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
+import { ProgressStore, sitzungVerbinden, sitzungWiederherstellen } from './progress';
 
 function start(): void {
   const gameRoot = document.getElementById('game');
@@ -21,10 +22,16 @@ function start(): void {
   // GRAFIK-06: Startbildschirm. Die Spielinstanz entsteht erst mit der Wahl von Welt 1 (Karte 1, Zahlenheim); bei der
   // Rückkehr über das Pausemenü bleibt sie pausiert erhalten und wird bei erneuter Wahl fortgesetzt (eine Instanz).
   let app: AppInstance | null = null;
+  // SP-1: ein Fortschritt für die ganze Sitzung, unabhängig von der Spielinstanz (Neustart im Test, Weltenauswahl).
+  const progress = new ProgressStore();
+  // SP-2 (S-E3): Tab-Sicherung – übersteht Neuladen, verfällt mit dem Tab; dauerhaft nur über den Spielstandscode.
+  sitzungWiederherstellen(progress);
+  // Die Rückfrage beim Verlassen entfällt im E2E-Build (Neuladen in Tests darf nicht blockieren); geprüft per Unit-Test.
+  sitzungVerbinden(progress, __GMA_E2E__ ? null : window);
   // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
-  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined, verkehr));
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined));
   const auswahl = new Weltenauswahl(startRoot, () => {
     auswahl.verbergen();
     if (app && !app.zerstoert) {
@@ -37,7 +44,7 @@ function start(): void {
     if (__GMA_E2E__) {
       void import('./testing/e2eApi').then((m) => m.installE2eApi(erste, neueInstanz, () => auswahl.sichtbar));
     }
-  });
+  }, progress);
   // Ein einziger Listener für alle Spielinstanzen (das HUD meldet die Rückkehr auf seiner Wurzel).
   hudRoot.addEventListener(WELTENAUSWAHL_EREIGNIS, () => {
     if (!app || app.zerstoert) return;

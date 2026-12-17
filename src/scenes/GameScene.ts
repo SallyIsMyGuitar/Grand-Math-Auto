@@ -4,6 +4,8 @@ import type { GameCore } from '../game/core';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
+import type { SpezialMotor } from '../missions/spezial';
+import { entdeckbareOrte, orteInReichweite, type OrtPosition, type ProgressStore } from '../progress';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, GLATT_CHUNKS, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
@@ -62,6 +64,11 @@ export class GameScene extends Phaser.Scene {
   /** Lehrkraftfiguren der Welt (ZH-22); Pose nur aus den Simulationsschritten. */
   private teacherFigures: WorldFigure[] = [];
   private loop!: FixedStepLoop;
+  /** SP-6: Zeichnung gesuchter Gegenstände und ihr letzter Stand. */
+  private gegenstandGfx: Phaser.GameObjects.Graphics | null = null;
+  private gegenstandSchluessel = '';
+  /** SP-3: durch Annäherung entdeckbare Orte der Karte. */
+  private entdeckbar: OrtPosition[] | null = null;
   private cleanups: (() => void)[] = [];
   private tornDown = true;
   /** Von der Anwendung endgültig beendet (kein späteres create). */
@@ -73,6 +80,10 @@ export class GameScene extends Phaser.Scene {
     private readonly hudRoot: HTMLElement,
     private readonly missions: MissionController,
     private readonly mapNotice: string | null = null,
+    /** SP-1: Fortschritt der Sitzung (Stufenfreischaltung, Entdeckungen). */
+    private readonly progress: ProgressStore | null = null,
+    /** SP-5/SP-6: Spezialmissionen mit ihren Zielmarken (Minimap, Entdeckerkarte). */
+    private readonly spezial: SpezialMotor | null = null,
   ) {
     super('GameScene');
   }
@@ -223,7 +234,9 @@ export class GameScene extends Phaser.Scene {
         this.cameraTarget.setPosition(t.x, t.y);
         cam.centerOn(t.x, t.y);
       }
-    });
+    }, this.progress, this.spezial);
+    this.gegenstandGfx = this.add.graphics().setDepth(TEACHER_FIGURE_DEPTH);
+    this.gegenstandSchluessel = '';
     this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
 
@@ -353,13 +366,52 @@ export class GameScene extends Phaser.Scene {
     const interaction = this.core.takeInteraction();
     // Der Interaktionsschritt endet vor der Bewegung (letzter Schritt des Bilds): kein Laufen.
     this.schrittAchse = interaction ? { x: 0, y: 0 } : achse;
-    if (interaction) this.hud.openDialog(interaction);
+    if (interaction) {
+      // SP-1: Lehrkraft beim ersten Gespräch dauerhaft (im Fortschritt) entdeckt.
+      if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
+      this.hud.openDialog(interaction);
+    }
+    if (!this.paused) this.orteEntdecken();
+    // SP-6: Schrittmotor der Spezialmission (nur bei laufender Welt und ohne offene Aufgabenfolge; Position wie SP-3).
+    if (!this.paused && this.spezial && this.missions.state.status === 'idle' && this.core.interiorId === null) {
+      const t = this.core.getCameraTarget();
+      this.spezial.update(t.x, t.y);
+    }
+    this.gegenstaendeZeichnen();
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     this.interiorView?.update(this.simSteps);
     this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
     this.hud.update();
+  }
+
+  /** SP-6: gesuchte Gegenstände sichtbar in der Welt (funkelnde Kiste); neu gezeichnet nur bei Änderung. */
+  private gegenstaendeZeichnen(): void {
+    const g = this.gegenstandGfx;
+    if (!g) return;
+    const liste = this.spezial?.gegenstaende ?? [];
+    const schluessel = liste.map((p) => `${p.x},${p.y}`).join(';');
+    if (schluessel === this.gegenstandSchluessel) return;
+    this.gegenstandSchluessel = schluessel;
+    g.clear();
+    for (const p of liste) {
+      g.fillStyle(0x23272b, 0.35).fillEllipse(p.x, p.y + 9, 22, 8);
+      g.fillStyle(0xc98a3c, 1).fillRect(p.x - 9, p.y - 8, 18, 15);
+      g.lineStyle(2, 0x5a3a1c, 1).strokeRect(p.x - 9, p.y - 8, 18, 15);
+      g.lineBetween(p.x - 9, p.y - 2, p.x + 9, p.y - 2);
+      g.fillStyle(0xfff3a0, 1).fillTriangle(p.x + 10, p.y - 18, p.x + 13, p.y - 12, p.x + 7, p.y - 12);
+      g.fillTriangle(p.x + 10, p.y - 6, p.x + 13, p.y - 12, p.x + 7, p.y - 12);
+    }
+  }
+
+  /** SP-3: Orte im Umkreis der Spielfigur (zu Fuß oder im Fahrzeug) als entdeckt buchen. */
+  private orteEntdecken(): void {
+    if (!this.progress) return;
+    this.entdeckbar ??= entdeckbareOrte(this.core.map.spec?.places ?? []);
+    if (this.entdeckbar.length === 0 || this.core.interiorId !== null) return;
+    const t = this.core.getCameraTarget();
+    for (const o of orteInReichweite(this.entdeckbar, this.progress.state.places, t.x, t.y)) this.progress.discoverPlace(o.id);
   }
 
   /** Aktuell sichtbarer Weltausschnitt (Kamera) samt kleinem Sicherheitsrand gegen Nachlauf der Glättung. */
