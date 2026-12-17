@@ -138,6 +138,8 @@ Titel und Handlung nach GDD 14.3. Jede Mission erhält bis zur Abnahme `offered:
 
 Ist (SP-7, Paket A): sechs Entwürfe in `src/missions/spezialKatalog.ts` (Ziffer, Bruchmann, Komma, Maß, Kubik, Unbekannt), je drei bis vier Schritte und drei bis vier Aufgaben aus den freigegebenen Stufe-1-Familien der Lehrkraft. Alle Ziele im Freien, zu Fuß erreichbar, abseits der Türen. Prüfvorlage: `PRUEFVORLAGE_SPIELSYSTEM.md` (auch Zugangsrätsel und Texte des Abenteuerbuchs).
 
+Ist (SP-7, Paket B): „Alles krumm!“ (Herr Winkel: Rathaus, alte Linde) und „Der verschwundene Würfel“ (Frau Zufall: Sportgelände, Vereinsheim) mit den seit ZW-F1 freigegebenen Stufe-1-Familien, ebenfalls `offered: false` bis zur Abnahme. Damit sind alle acht Spezialmissionen angelegt.
+
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.
 

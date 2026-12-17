@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – SP-7 Paket B: Spezialmissionen Winkel und Zufall (S-E6, 17.12.2026, 0.9.0-prototype unverändert)
+- `src/missions/spezialKatalog.ts`: Entwürfe „Alles krumm!“ (Herr Winkel) und „Der verschwundene Würfel“ (Frau Zufall) mit den freigegebenen Stufe-1-Familien (ZW-F1). **Ohne Angebot bis zur Abnahme.** Damit sind alle acht Spezialmissionen angelegt.
+- Prüfvorlage um A7 und A8 ergänzt; `spezialmissionen.test.ts` prüft jetzt alle acht Lehrkräfte.
+- `playwright.config.ts`: Muster `spielsystem-*` mit dem neuen `zahlenheim-stil` aus main zusammengeführt.
+
 ## Unveröffentlicht – SP-8 Meisterabzeichen (16.12.2026, 0.9.0-prototype unverändert)
 - Abenteuerbuch, Reiter „Auszeichnungen“: die vier Bedingungen des Meisterabzeichens einzeln mit Stand; neue Funktion `meisterFortschritt`.
 - Hinweis in `SPIELSYSTEM.md` 8: erreichbar erst mit allen acht Spezialmissionen und den Stufen 2 und 3 im Angebot.

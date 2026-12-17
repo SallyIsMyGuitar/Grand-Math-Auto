@@ -1,6 +1,6 @@
 // Spezialmissionen Zahlenheim, Paket A (SP-7, GDD 14.3, SPIELSYSTEM.md 7.5): sechs Lehrkräfte mit freigegebenen
 // Stufe-1-Generatoren. ENTWURF: Handlung, Texte, Schauplätze und Aufgabenfolgen sind zur Abnahme durch den Game Director;
-// bis dahin `offered: false` (wie M-E5). Herr Winkel und Frau Zufall folgen nach Freigabe ihrer Generatoren (Paket B).
+// bis dahin `offered: false` (wie M-E5). Paket B (Herr Winkel, Frau Zufall) seit Freigabe ihrer Generatoren (ZW-F1).
 // Schauplätze: Ausgangspunkt ist der Standort der Lehrkraft (K-R); alle Zielpunkte liegen im Freien, zu Fuß erreichbar
 // und abseits der Gebäudetüren (Test `spezialmissionen.test.ts`). Aufgaben ausschließlich Stufe 1 (S-E6).
 import { recipeEntries } from './definitions';
@@ -87,6 +87,33 @@ export const spezialmissionen: readonly Spezialmission[] = [
       { id: 'zettel', art: 'suchen', auftrag: 'Such den Zettel im Bibliotheksgarten.', gegenstand: 'Zettel mit Rätseln', ziel: { x: 1760, y: 760 }, zielName: 'Bibliotheksgarten' },
       { id: 'eingang', art: 'erkunden', auftrag: 'Geh zum Laboreingang hinter der Bibliothek.', ziel: { ort: 'ort-mission-laboreingang' }, zielName: 'Laboreingang' },
       { id: 'code', art: 'raetsel', auftrag: 'Knack den Code am Laboreingang.', ziel: { ort: 'ort-mission-laboreingang' }, zielName: 'Laboreingang', aufgaben: { pool: recipeEntries(['M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03'], 1), anzahl: 3 } },
+    ],
+  },
+  {
+    id: 'spezial-herr-winkel',
+    lehrkraft: 'herr-winkel',
+    titel: 'Alles krumm!',
+    einleitung: 'In Zahlenheim ist über Nacht alles schief geworden! Schau dir das Rathaus und die alte Linde an und rück mit Mathematik alles wieder gerade.',
+    abschluss: 'Alles wieder gerade! Herr Winkel misst nach und nickt zufrieden.',
+    offered: false,
+    schritte: [
+      { id: 'rathaus', art: 'erkunden', auftrag: 'Geh zum Rathaus. Da hängt etwas schief.', ziel: { x: 2724, y: 1860 }, zielName: 'Rathaus' },
+      { id: 'rathaus-raetsel', art: 'raetsel', auftrag: 'Bestimme Figuren und Winkel am Rathaus.', ziel: { x: 2724, y: 1860 }, zielName: 'Rathaus', aufgaben: { pool: recipeEntries(['M05-FIG-01', 'M05-FIG-02', 'M05-WIN-01', 'M05-WIN-02'], 1), anzahl: 2 } },
+      { id: 'linde', art: 'erkunden', auftrag: 'Geh zur alten Linde am Spielplatz.', ziel: { ort: 'ort-entdeckung-linde' }, zielName: 'Alte Linde' },
+      { id: 'linde-raetsel', art: 'raetsel', auftrag: 'Rück den Spielplatz mit Koordinaten und Spiegelungen wieder gerade.', ziel: { ort: 'ort-entdeckung-linde' }, zielName: 'Alte Linde', aufgaben: { pool: recipeEntries(['M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02'], 1), anzahl: 2 } },
+    ],
+  },
+  {
+    id: 'spezial-frau-zufall',
+    lehrkraft: 'frau-zufall',
+    titel: 'Der verschwundene Würfel',
+    einleitung: 'Mein Glückswürfel ist weg! Zuletzt habe ich ihn irgendwo beim Sportgelände gesehen. Findest du ihn und bringst ihn mir zurück?',
+    abschluss: 'Der Würfel ist wieder da! Frau Zufall würfelt gleich eine Sechs, das ist bestimmt kein Zufall.',
+    offered: false,
+    schritte: [
+      { id: 'wuerfel', art: 'suchen', auftrag: 'Such den Glückswürfel beim Sportgelände.', gegenstand: 'Glückswürfel', ziel: { x: 760, y: 2700 }, zielName: 'Sportgelände' },
+      { id: 'zurueck', art: 'liefern', auftrag: 'Bring den Würfel zu Frau Zufall.', abholen: { x: 760, y: 2700 }, abholName: 'Sportgelände', ziel: { lehrkraft: true }, zielName: 'Frau Zufall' },
+      { id: 'pruefen', art: 'mathematik', auftrag: 'Prüfe mit Frau Zufall, ob der Würfel noch richtig fällt.', ziel: { lehrkraft: true }, zielName: 'Frau Zufall', aufgaben: { pool: recipeEntries(['M05-DAT-01', 'M05-DAT-02', 'M05-KOM-01'], 1), anzahl: 3 } },
     ],
   },
 ];

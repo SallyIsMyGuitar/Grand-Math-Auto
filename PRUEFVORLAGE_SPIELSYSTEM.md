@@ -4,9 +4,9 @@ Stand: 16.12.2026, Pakete SP-4, SP-6 und SP-7. Alle Inhalte sind **Entwürfe zur
 
 Je Punkt bitte: **passt** / **ändern: …**
 
-## A. Spezialmissionen (Paket A, sechs Lehrkräfte)
+## A. Spezialmissionen (Paket A: sechs Lehrkräfte, Paket B: Herr Winkel und Frau Zufall)
 
-Wertung nach S-E6: feste Folge, Abschluss zählt ohne Mindestleistung, 100 XP einmalig. Herr Winkel und Frau Zufall folgen nach Freigabe ihrer Generatoren.
+Wertung nach S-E6: feste Folge, Abschluss zählt ohne Mindestleistung, 100 XP einmalig. Paket B nutzt die seit ZW-F1 freigegebenen Stufe-1-Familien von Herrn Winkel und Frau Zufall.
 
 ### A1. Herr Ziffer: „Inventurchaos“
 
@@ -87,6 +87,33 @@ Wertung nach S-E6: feste Folge, Abschluss zählt ohne Mindestleistung, 100 XP ei
 | 1 | Suchen (Zettel mit Rätseln) | Such den Zettel im Bibliotheksgarten. | Bibliotheksgarten | – |
 | 2 | Erkunden | Geh zum Laboreingang hinter der Bibliothek. | Laboreingang | – |
 | 3 | Rätsel vor Ort | Knack den Code am Laboreingang. | Laboreingang | 3 × aus M06-ALG-01, M06-ALG-02, M06-ALG-03 |
+
+- [ ] passt  - [ ] ändern: ______
+
+### A7. Herr Winkel: „Alles krumm!“ (Paket B)
+
+- **Einleitung (Lehrkraft):** In Zahlenheim ist über Nacht alles schief geworden! Schau dir das Rathaus und die alte Linde an und rück mit Mathematik alles wieder gerade.
+- **Abschluss (Einblendung):** Alles wieder gerade! Herr Winkel misst nach und nickt zufrieden.
+
+| Nr. | Art | Auftrag | Ziel | Aufgaben |
+|---|---|---|---|---|
+| 1 | Erkunden | Geh zum Rathaus. Da hängt etwas schief. | Rathaus | – |
+| 2 | Rätsel vor Ort | Bestimme Figuren und Winkel am Rathaus. | Rathaus | 2 × aus M05-FIG-01, M05-FIG-02, M05-WIN-01, M05-WIN-02 |
+| 3 | Erkunden | Geh zur alten Linde am Spielplatz. | Alte Linde | – |
+| 4 | Rätsel vor Ort | Rück den Spielplatz mit Koordinaten und Spiegelungen wieder gerade. | Alte Linde | 2 × aus M05-KOS-01, M06-SYM-01, M06-SYM-02 |
+
+- [ ] passt  - [ ] ändern: ______
+
+### A8. Frau Zufall: „Der verschwundene Würfel“ (Paket B)
+
+- **Einleitung (Lehrkraft):** Mein Glückswürfel ist weg! Zuletzt habe ich ihn irgendwo beim Sportgelände gesehen. Findest du ihn und bringst ihn mir zurück?
+- **Abschluss (Einblendung):** Der Würfel ist wieder da! Frau Zufall würfelt gleich eine Sechs, das ist bestimmt kein Zufall.
+
+| Nr. | Art | Auftrag | Ziel | Aufgaben |
+|---|---|---|---|---|
+| 1 | Suchen (Glückswürfel) | Such den Glückswürfel beim Sportgelände. | Sportgelände | – |
+| 2 | Liefern | Bring den Würfel zu Frau Zufall. | Sportgelände → Frau Zufall | – |
+| 3 | Mathematik bei der Lehrkraft | Prüfe mit Frau Zufall, ob der Würfel noch richtig fällt. | Frau Zufall | 3 × aus M05-DAT-01, M05-DAT-02, M05-KOM-01 |
 
 - [ ] passt  - [ ] ändern: ______
 
