@@ -210,6 +210,12 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       const f = cur().core.football;
       return f ? { spieler: f.players.map((p) => ({ id: p.id, x: p.x, y: p.y })), ball: { x: f.ball.x, y: f.ball.y }, stand: [f.score[0], f.score[1]] } : null;
     },
+    /** FB-E1: Ball ruhend an eine Stelle legen (Testvorbedingung für ein Tor der Spielfigur). */
+    setzeBall: (x: number, y: number): void => {
+      const f = cur().core.football;
+      if (!f) throw new Error('Kein Fußballspiel (nur mit ?verkehr=an)');
+      Object.assign(f.ball, { x, y, vx: 0, vy: 0 });
+    },
     /** LW-3: Fußgänger (null ohne Verkehr). */
     fussgaenger: (): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null =>
       cur().core.pedestrians?.people.map((p) => ({ id: p.id, x: p.x, y: p.y, mode: p.mode, moving: p.moving })) ?? null,
