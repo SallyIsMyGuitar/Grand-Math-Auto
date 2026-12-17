@@ -11,6 +11,11 @@
 ## Unveröffentlicht – MS-0 Spezifikation Stufen 2 und 3 (M-E11 bis M-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 (Pools je Lehrkraft und Stufe, vernetzende Varianten, Variantenfilter, Pakete MS-1 bis MS-6), Entscheidungen M-E11 bis M-E15 in `DECISIONS.md`.
 
+## Unveröffentlicht – S-F1 Abnahme Spielsystem (17.12.2026, 0.9.0-prototype unverändert)
+- Prüfvorlage `PRUEFVORLAGE_SPIELSYSTEM.md` vom Game Director abgenommen: alle acht Spezialmissionen werden angeboten (`offered: true`), Zugangsrätsel und Buchtexte unverändert.
+- Bestätigt: Zugangsrätsel und Spezialmissionen geben nur ihre feste Belohnung (50 bzw. 100 XP), keine Aufgaben-XP.
+- Doku: DECISIONS S-F1, `SPIELSYSTEM.md` 7.5, 7.6, 8, 10.
+
 ## Unveröffentlicht – SP-7 Paket B: Spezialmissionen Winkel und Zufall (S-E6, 17.12.2026, 0.9.0-prototype unverändert)
 - `src/missions/spezialKatalog.ts`: Entwürfe „Alles krumm!“ (Herr Winkel) und „Der verschwundene Würfel“ (Frau Zufall) mit den freigegebenen Stufe-1-Familien (ZW-F1). **Ohne Angebot bis zur Abnahme.** Damit sind alle acht Spezialmissionen angelegt.
 - Prüfvorlage um A7 und A8 ergänzt; `spezialmissionen.test.ts` prüft jetzt alle acht Lehrkräfte.
