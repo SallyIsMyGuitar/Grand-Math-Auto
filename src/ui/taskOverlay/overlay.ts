@@ -645,8 +645,21 @@ export class TaskOverlay {
     done.focus({ preventScroll: true });
   }
 
-  /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern. Werte vorläufig, nichts wird gespeichert. */
+  /** Ergebnis vor der Statistik (MA-3): richtige Erstversuche, XP, Stern (Werte S-E1). Gebucht wird über den MissionController (SP-1). */
   private renderEvaluation(mission: ActiveMission): HTMLElement {
+    if (mission.zweck) {
+      // SP-6: Zugangsrätsel und Schritte einer Spezialmission haben eine feste Belohnung statt XP und Stern.
+      const [kopf, zeile] =
+        mission.zweck === 'zugang'
+          ? ['Rätsel gelöst! Der Weg ist frei.', 'Belohnung: ein neuer besonderer Ort (+50 XP).']
+          : ['Schritt geschafft!', 'Die Belohnung gibt es, wenn die ganze Spezialmission erledigt ist.'];
+      return el(
+        'div',
+        { class: 'gma-ov-result', attrs: { 'data-ov': 'result', 'data-zweck': mission.zweck } },
+        el('p', { class: 'gma-ov-result-line', attrs: { 'data-ov': 'result-zweck' }, text: kopf }),
+        el('p', { class: 'gma-ov-result-line', attrs: { 'data-ov': 'result-xp' }, text: zeile }),
+      );
+    }
     const ev = evaluateMission(mission);
     const starText = !ev.starAvailable
       ? 'Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.'

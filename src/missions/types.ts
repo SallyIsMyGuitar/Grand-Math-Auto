@@ -62,7 +62,18 @@ export interface MissionRecipe {
    * Meisterabzeichen). Fehlt das Feld, gilt die Sternregel (MA-3).
    */
   readonly awardsStar?: false;
+  /**
+   * SP-6: Zweck außerhalb der wiederholbaren Lehrkraftaufträge. `zugang`: Zugangsrätsel eines besonderen Orts (schaltet den
+   * Ort frei, +50 XP); `spezial`: Aufgabenschritt einer Spezialmission (XP erst beim Abschluss der ganzen Mission).
+   * Solche Aufgaben bringen keine Aufgaben-XP und keinen Stern. Fehlt das Feld: gewöhnlicher Auftrag.
+   */
+  readonly zweck?: MissionZweck;
+  /** SP-6: feste Aufgabenzahl (keine Größenwahl im Dialog), z. B. 3 beim Zugangsrätsel. */
+  readonly fixedSize?: MissionSize;
 }
+
+/** SP-6: Zweck einer Aufgabenfolge außerhalb der Lehrkraftaufträge. */
+export type MissionZweck = 'zugang' | 'spezial';
 
 /** Rezept mit gewählter Aufgabenzahl: Grundlage der Aufgabenerzeugung und der Folgeprüfung. */
 export interface MissionDefinition extends MissionRecipe {
@@ -113,6 +124,8 @@ export interface ActiveMission {
   readonly currentIndex: number;
   /** `false`: Mission ohne Stern (aus dem Rezept übernommen, G-E4). Fehlt es, kann ein Stern erreicht werden. */
   readonly awardsStar?: false;
+  /** SP-6: aus dem Rezept übernommen. */
+  readonly zweck?: MissionZweck;
 }
 
 /**
