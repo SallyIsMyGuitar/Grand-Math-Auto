@@ -728,6 +728,17 @@ Auftrag: `DECISIONS.md` M-E10; Spezifikation: `MISSIONEN_ZAHLENHEIM.md` Abschnit
 | MB-4 | Herr Komma, Q11, Q12, Q13 (Niveau 1), `herr-komma-s1` | **erledigt**, gemergt (#52); freigeschaltet (M-F5) |
 | MB-5 | Herr Unbekannt, Q07 (Niveau 1), Q08 (Stufe 1), `herr-unbekannt-s1` | **erledigt**, gemergt (#53); freigeschaltet (M-F5) |
 
+### Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, ZW-0 bis ZW-3)
+Auftrag: `DECISIONS.md` ZW-A1, Z-E1; Spezifikation: `GENERATOREN_WINKEL_ZUFALL.md`.
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| ZW-0 | Abbildungsarten Diagramm, Kreisdiagramm, Baumdiagramm, Geometrieskizze | **erledigt** (#79) |
+| ZW-1 | Frau Zufall: M05-DAT-01 bis 04, M05-KOM-01, `frau-zufall-s1` | **erledigt** (#79) |
+| ZW-2 | Herr Winkel Jgst. 5: M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01 | **erledigt** (#79) |
+| ZW-3 | Herr Winkel Jgst. 6: M06-SYM-01/02, M06-KON-01, `herr-winkel-s1` | **erledigt** (#79) |
+| ZW-F | `offered: true` nach Abnahme von Prüfvorlage und Dialogtext | **erledigt** (ZW-F1, #79) |
+
 ## Lebendige Spielwelt Zahlenheim (16.12.2026, LW-0 bis LW-4)
 Auftrag: `DECISIONS.md` L-E0; Spezifikation: `LEBENDIGE_WELT.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.
 
@@ -752,6 +763,15 @@ Auftrag: `DECISIONS.md` O-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md`. Gesonderter 
 | O-3 | Pixel-Sprites der sechs übrigen Lehrkräfte | **erledigt**, gemergt (#60, O-F2); gestalterisch abgenommen (O-F1); kein Codex-Review (QS-E1) |
 | O-4 | HUD und Dialog-UI, Titel „Zahlenheim“ (O-E3) | **erledigt**, gemergt (#61, O-F2); gestalterisch abgenommen (O-F1); kein Codex-Review (QS-E1) |
 | O-5 | Porträts der sieben übrigen Lehrkräfte | **erledigt**: Prompts gemergt (#62), Porträts vom Game Director geliefert, eingebunden und abgenommen (O-F3), gemergt (#63); kein Codex-Review (QS-E1) |
+
+## Optik glatter und moderner (16.12.2026, OV-1 bis OV-3)
+Auftrag: `DECISIONS.md` OV-E0; Spezifikation: `OPTIK_ZAHLENHEIM.md` Abschnitt 7. Stilrichtung OV-E1: Vorschlag A (delegiert, 16.12.2026).
+
+| ID | Aufgabe | Status |
+|---|---|---|
+| OV-1 | Straßen sauber: Mittellinien enden vor Kreuzungen, Kreuzungsflächen vollständig asphaltiert, Gehweglücken an Knicken, Einmündungen und Sackgassen geschlossen (alle Stile) | **umgesetzt**, Draft-PR |
+| OV-2 | Figuren im glatten Stil: Spielfigur, Fußgänger, Fußballer, acht Lehrkräfte; Schrägansicht, vier Richtungen | **umgesetzt**, Draft-PR; gestalterische Abnahme offen |
+| OV-3 | Chunk-Darstellung im glatten Stil (Böden, Dächer, weiche Schatten, Bäume, Marktstände, Poller, Schilder), doppelte Auflösung | **umgesetzt**, Draft-PR; gestalterische Abnahme und iPad-Messung offen |
 
 ## Betretbare Gebäude Zahlenheim (16.12.2026, GB-0 bis GB-4)
 Auftrag: `DECISIONS.md` G-E0; Spezifikation: `GEBAEUDE_INNENRAEUME.md`. Gesonderter Auftrag nach D25; die Roadmap bleibt pausiert.

@@ -14,6 +14,8 @@ const ANGEBOTE: Record<string, string> = {
   'frau-kubik': 'Flächen und Körper – Stufe 1',
   'herr-komma': 'Zuordnungen, Dreisatz und Prozent – Stufe 1',
   'herr-unbekannt': 'Terme und Gleichungen – Stufe 1',
+  'herr-winkel': 'Figuren, Winkel und Symmetrie – Stufe 1',
+  'frau-zufall': 'Daten und Möglichkeiten – Stufe 1',
 };
 
 test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
@@ -29,7 +31,7 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Gespräch mit jeder Lehrkraft: Name und Begrüßung, „Neu entdeckt!“; Angebot bei sechs Lehrkräften, nicht bei Herrn Winkel und Frau Zufall (G9 je Lehrkraft)', async ({ page, keys }) => {
+  test('Gespräch mit jeder Lehrkraft: Name und Begrüßung, „Neu entdeckt!“; Angebot bei allen acht Lehrkräften (seit ZW-F1)', async ({ page, keys }) => {
     const errors = await openGame(page, '', null);
     const providers = (await snap(page)).providers;
     for (const p of providers) {
