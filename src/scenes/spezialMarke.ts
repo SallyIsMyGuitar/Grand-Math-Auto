@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Punkt } from '../missions/spezial';
+import { PFEIL_OBERKANTE } from './lehrkraftPfeilZustand';
 
 // Spezialmissionen in der Welt (SM-E2, SM-E3): Abzeichen über Lehrkräften, deren Spezialmission bereit ist, und eine Zielmarke
 // am genauen Zielpunkt des laufenden Schritts (auch im Innenraum, wo Minimap und Karte nur die Tür zeigen). Reine
@@ -7,8 +8,8 @@ import type { Punkt } from '../missions/spezial';
 
 /** Über Figuren, Fahrzeugen (5) und Spielfigur (10): die Marke soll immer sichtbar sein. */
 const MARKE_DEPTH = 11;
-/** Abstand der Abzeichenmitte über dem Standpunkt der Lehrkraft (über dem Kopf; mit dem Lehrkraftpfeil darüber gestapelt). */
-export const ABZEICHEN_HOEHE = 24;
+/** Abstand der Abzeichenmitte über dem Mittelpunkt der Lehrkraft: über dem Lehrkraftpfeil (Sternradius 11, Wippen ±3). */
+export const ABZEICHEN_HOEHE = PFEIL_OBERKANTE + 13;
 const GOLD = 0xffc93c;
 const GOLD_DUNKEL = 0x8a5a00;
 const ZIEL = 0xff8a1f;
