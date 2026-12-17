@@ -116,6 +116,16 @@ export class Hud {
           <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
         </div>
       </div>
+      ${spezial ? `<div class="menu-overlay dialog-overlay" data-testid="spezial-gespraech" hidden>
+        <div class="menu-panel dialog-panel" role="dialog" aria-modal="true" aria-labelledby="spezial-gespraech-sprecher" aria-describedby="spezial-gespraech-text">
+          <div class="dialog-head">
+            <h2 id="spezial-gespraech-sprecher" data-testid="spezial-gespraech-sprecher"></h2>
+          </div>
+          <p class="spezial-gespraech-mission" data-testid="spezial-gespraech-mission"></p>
+          <p id="spezial-gespraech-text" data-testid="spezial-gespraech-text"></p>
+          <button type="button" class="menu-resume" data-testid="spezial-gespraech-weiter">Weiter</button>
+        </div>
+      </div>` : ''}
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
@@ -212,6 +222,7 @@ export class Hud {
         sp.abbrechen();
         this.setPaused(false);
       });
+      this.listen(q('[data-testid="spezial-gespraech-weiter"]'), 'click', () => this.gespraechWeiter());
       this.cleanups.push(sp.onMeldung((m) => this.spezialMeldung(m)));
     }
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
@@ -233,7 +244,8 @@ export class Hud {
         else if (!this.paused) this.openBook();
       }
       else if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
-        if (this.dialogProviderId !== null) this.closeDialog();
+        if (this.isGespraechOpen) this.gespraechWeiter();
+        else if (this.dialogProviderId !== null) this.closeDialog();
         else this.setPaused(!this.paused);
       }
       else if (ke.code === 'Tab' && this.paused) this.trapTab(ke);
@@ -296,7 +308,59 @@ export class Hud {
       case 'aufgaben':
         this.spezialAufgabenStarten(m.providerId, m.definition);
         break;
+      case 'gespraech':
+        this.gespraechZeigen(m.mission.titel, m.gespraech.sprecher, m.gespraech.text);
+        break;
     }
+  }
+
+  private get gespraechOverlay(): HTMLElement | null {
+    return this.root.querySelector<HTMLElement>('[data-testid="spezial-gespraech"]');
+  }
+
+  /** SM-E4: Zwischendialog einer Spezialmission offen? */
+  get isGespraechOpen(): boolean {
+    const g = this.gespraechOverlay;
+    return !!g && this.activeOverlay === g;
+  }
+
+  /**
+   * SM-E4: Zwischendialog beim Erreichen eines Ziels. Pausiert wie der Dialog einer Lehrkraft; „Weiter“ (oder Esc) schließt ihn,
+   * danach geht der Schritt weiter (Abholen, Aufgaben oder nächster Schritt). Porträt, wenn eine Lehrkraft spricht.
+   */
+  private gespraechZeigen(titel: string, sprecher: string, text: string): void {
+    const g = this.gespraechOverlay;
+    if (!g || this.paused || this.weltenauswahl) {
+      this.spezial?.gespraechGelesen();
+      return;
+    }
+    const set = (id: string, t: string): void => {
+      g.querySelector(`[data-testid="${id}"]`)!.textContent = t;
+    };
+    set('spezial-gespraech-sprecher', sprecher);
+    set('spezial-gespraech-mission', `Spezialmission: ${titel}`);
+    set('spezial-gespraech-text', text);
+    const head = g.querySelector<HTMLElement>('.dialog-head')!;
+    head.querySelector('[data-testid="spezial-gespraech-portrait"]')?.remove();
+    const lehrkraft = this.core.providers.find((p) => p.kind === 'teacher' && p.displayName === sprecher);
+    const src = lehrkraft ? portraitFor(lehrkraft.id) : null;
+    if (src) {
+      const img = document.createElement('img');
+      img.className = 'dialog-portrait';
+      img.dataset['testid'] = 'spezial-gespraech-portrait';
+      img.width = 128;
+      img.height = 128;
+      img.src = src;
+      img.alt = `Porträt: ${sprecher}`;
+      head.prepend(img);
+    }
+    this.openOverlay(g, g.querySelector<HTMLElement>('[data-testid="spezial-gespraech-weiter"]')!);
+  }
+
+  private gespraechWeiter(): void {
+    if (!this.isGespraechOpen) return;
+    this.closeOverlay();
+    this.spezial?.gespraechGelesen();
   }
 
   /** SP-6: Aufgabenschritt aus der laufenden Welt (Ziel erreicht) im gewohnten Aufgabenoverlay. */

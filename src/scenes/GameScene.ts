@@ -6,7 +6,7 @@ import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
 import type { SpezialMotor } from '../missions/spezial';
-import { entdeckbareOrte, orteInReichweite, type OrtPosition, type ProgressStore } from '../progress';
+import { entdeckbareOrte, isTeacherId, orteInReichweite, specialUnlocked, type OrtPosition, type ProgressStore } from '../progress';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, GLATT_CHUNKS, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
@@ -14,6 +14,7 @@ import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { passantBild } from './pixelArt/passanten';
 import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
+import { SpezialMarken } from './spezialMarke';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
@@ -67,6 +68,8 @@ export class GameScene extends Phaser.Scene {
   private loop!: FixedStepLoop;
   /** SP-6: Zeichnung gesuchter Gegenstände und ihr letzter Stand. */
   private gegenstandGfx: Phaser.GameObjects.Graphics | null = null;
+  /** SM-E2/SM-E3: Abzeichen „Spezialmission bereit“ und Zielmarke in der Welt. */
+  private spezialMarken: SpezialMarken | null = null;
   private gegenstandSchluessel = '';
   /** SP-3: durch Annäherung entdeckbare Orte der Karte. */
   private entdeckbar: OrtPosition[] | null = null;
@@ -237,6 +240,8 @@ export class GameScene extends Phaser.Scene {
       }
     }, this.progress, this.spezial);
     this.gegenstandGfx = this.add.graphics().setDepth(TEACHER_FIGURE_DEPTH);
+    this.spezialMarken?.destroy();
+    this.spezialMarken = this.spezial ? new SpezialMarken(this, this.core.providers.filter((p) => p.kind === 'teacher')) : null;
     this.gegenstandSchluessel = '';
     this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
@@ -269,6 +274,8 @@ export class GameScene extends Phaser.Scene {
     this.chunks = null;
     this.interiorView?.destroy();
     this.interiorView = null;
+    this.spezialMarken?.destroy();
+    this.spezialMarken = null;
     this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
     this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
   }
@@ -377,17 +384,34 @@ export class GameScene extends Phaser.Scene {
       this.toreBuchen();
     }
     // SP-6: Schrittmotor der Spezialmission (nur bei laufender Welt und ohne offene Aufgabenfolge; Position wie SP-3).
-    if (!this.paused && this.spezial && this.missions.state.status === 'idle' && this.core.interiorId === null) {
+    // SM-E1: auch im Innenraum (Ziele bei Personen oder Fundstellen in Gebäuden).
+    if (!this.paused && this.spezial && this.missions.state.status === 'idle') {
       const t = this.core.getCameraTarget();
       this.spezial.update(t.x, t.y);
     }
     this.gegenstaendeZeichnen();
+    this.spezialMarkenZeichnen();
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     this.interiorView?.update(this.simSteps);
     this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
     this.hud.update();
+  }
+
+  /** SM-E2/SM-E3: Lehrkräfte mit startbarer Spezialmission und genauer Zielpunkt des laufenden Schritts. */
+  private spezialMarkenZeichnen(): void {
+    const sp = this.spezial;
+    if (!this.spezialMarken || !sp) return;
+    const bereit = new Set<string>();
+    const st = this.progress?.state;
+    if (st && !sp.aktiv) {
+      for (const p of this.core.providers) {
+        if (p.kind !== 'teacher' || !isTeacherId(p.id)) continue;
+        if (sp.angebot(p.id) && specialUnlocked(st, p.id) && !st.teachers[p.id].special) bereit.add(p.id);
+      }
+    }
+    this.spezialMarken.update(this.simSteps, bereit, sp.zielpunkt);
   }
 
   /** SP-6: gesuchte Gegenstände sichtbar in der Welt (funkelnde Kiste); neu gezeichnet nur bei Änderung. */

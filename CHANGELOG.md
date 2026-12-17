@@ -1,5 +1,17 @@
 # Changelog
 
+## Unveröffentlicht – Ausbau der Spezialmissionen (SM-E1 bis SM-E4, 17.12.2026, 0.9.0-prototype unverändert)
+- Alle acht Spezialmissionen führen in Gebäude: Ziele bei Personen im Raum (`{ npc }`), Marke vor der Tür, Zielpfeil im Raum; Schrittmotor läuft auch im Innenraum.
+- Alte Werkstatt, Eiskeller und Labor sind betretbar, sobald ihr Ort entdeckt ist (20 Innenräume, 21 Türen); „Das Geheimlabor“ endet im Labor.
+- Zwischendialoge (`gespraech`, `abholGespraech`) als eigenes Fenster mit „Weiter“; Abzeichen über Lehrkräften mit startbarer Spezialmission.
+- Texte und Abläufe als Entwurf: `PRUEFVORLAGE_SPEZIALMISSIONEN.md`. Mathematik unverändert.
+- Tests: `spezial.test.ts` (+2), `spezialmissionen.test.ts` (+2, angepasst), `interiors.test.ts` (+2, angepasst), E2E `spielsystem-spezial.spec.ts` (+1), `zahlenheim-gebaeude.spec.ts` (Türzahl).
+
+## Unveröffentlicht – Lehrkräfte verteilt und Freiflächen gefüllt (VL-E1, VL-E2, 17.12.2026, 0.9.0-prototype unverändert)
+- Frau Maß steht auf dem Bauernhof statt am Baumarkt neben Herrn Komma; jedes Viertel hat jetzt mindestens eine Lehrkraft. Ihre Spezialmission beginnt am Hof.
+- Neue Ausstattung auf bisher leeren Flächen: Streuobstwiese, Spielplatz am Vereinsheim, Baumreihe im Gewerbegebiet, Wertstoffhof am Bahndamm, Pfarrgarten, Feldrandhecken (46 Objekte mehr, 479 Collider im Kanal „beide“).
+- Tests: Collider-Zahlen 452 → 497, Container 4 → 9, Z08-Verteilung, H-1-Messreihe 230 → 215 Anfahrten (Hof enger).
+
 ## Unveröffentlicht – Tor beim Fußballspiel (FB-E1, 17.12.2026, 0.9.0-prototype unverändert)
 - Schießt die Spielfigur beim Fußballspiel ein Tor (sie hat den Ball zuletzt berührt), gibt es beim ersten Mal einmalig 30 XP und die Auszeichnung „Volltreffer“, danach bei jedem Tor die Einblendung „Tor!“ ohne XP.
 - `FootballSim.spielfigurTore`, `scoreGoal` im Fortschrittsmodell, Ereignis `tor`; Abenteuerbuch zeigt „Volltreffer“ unter den Auszeichnungen.

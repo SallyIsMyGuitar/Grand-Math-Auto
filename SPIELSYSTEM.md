@@ -125,7 +125,7 @@ Ziele erscheinen als temporäre Marken auf Minimap und Entdeckerkarte. Beim Erre
 | Unterirdischer Raum (Eiskeller) | Zugangsrätsel an der Tür: drei Aufgaben (Stufe 1, gemischte Familien mit freigegebenen Rezepten), danach entdeckt |
 | Geheimes Forschungslabor | Zugangsrätsel am Laboreingang in der Waldlichtung, drei Aufgaben, danach entdeckt |
 
-Zugangsrätsel sind keine Missionen mit Stern; abbrechbar, beliebig oft startbar, bis sie gelöst sind. Die Spielfigur betritt keinen Innenraum; die Gebäude bleiben geschlossen (G-E3).
+Zugangsrätsel sind keine Missionen mit Stern; abbrechbar, beliebig oft startbar, bis sie gelöst sind. Seit SM-E1 sind Eiskeller, Labor und Alte Werkstatt betretbare Räume, sobald ihr Ort entdeckt ist (Abschnitt 7.7).
 
 ### 7.6 Umsetzung SP-6 (Ist)
 - Schrittmotor `src/missions/spezial.ts` (`SpezialMotor`): Ziel erreicht im Umkreis von 56 px (zu Fuß oder im Auto); Aufgabenschritte starten beim Hineinkommen ins Ziel, nach einem Abbruch erst beim nächsten Hineinkommen. Suchkreis 200 px, gegenüber dem Fundort fest versetzt; der Gegenstand ist als Kiste sichtbar. Ziele als temporäre Marken (SP-5).
@@ -143,6 +143,13 @@ Ist (SP-7, Paket A): sechs Entwürfe in `src/missions/spezialKatalog.ts` (Ziffer
 Ist (SP-7, Paket B): „Alles krumm!“ (Herr Winkel: Rathaus, alte Linde) und „Der verschwundene Würfel“ (Frau Zufall: Sportgelände, Vereinsheim) mit den seit ZW-F1 freigegebenen Stufe-1-Familien, Damit sind alle acht Spezialmissionen angelegt.
 
 Ist (S-F1, 17.12.2026): Prüfvorlage abgenommen, alle acht Spezialmissionen werden angeboten (`offered: true`).
+
+### 7.7 Ausbau mit Innenräumen (SM-E1 bis SM-E4, Ist)
+- **Ziele in Gebäuden (SM-E1):** Ortsangabe `{ npc }` = Person aus dem Gebäudekatalog. Der Motor löst sie auf den Standort der Person im Raum auf (`raumZielpunkt`); die Marke auf Minimap und Entdeckerkarte steht vor der ersten Außentür, ohne Suchkreis. Gesuchte Gegenstände liegen neben der Person. Der Schrittmotor läuft auch im Innenraum. Jede der acht Missionen führt in mindestens ein Gebäude; Ablauf und Texte in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`.
+- **Besondere Räume (SM-E1):** `innen-alte-werkstatt`, `innen-eiskeller`, `innen-labor` im Gebäudekatalog mit `sperrOrt`; je eine Gesprächsperson ohne Auftrag. `GameCore.gesperrteRaeume` hält die Tür verschlossen, bis der Ort im Fortschritt entdeckt ist; die Anwendung öffnet einen Raum zusätzlich, solange ein Schritt der laufenden Spezialmission hineinführt (`SpezialMotor.zielRaeume`). „Das Geheimlabor“ endet im Labor.
+- **Markierung (SM-E2, SM-E3):** goldener Stern mit Ausrufezeichen über Lehrkräften mit startbarer Spezialmission; orangefarbener Pfeil mit Ring am genauen Zielpunkt des laufenden Schritts (nicht bei Suchzielen). `src/scenes/spezialMarke.ts`.
+- **Zwischendialoge (SM-E4):** `gespraech` (am Ziel, bei Liefern beim Abgeben) und `abholGespraech` je Schritt. Das HUD zeigt sie als eigenes Fenster mit „Weiter“ (auch Esc), die Welt pausiert; danach Abholen, Aufgaben oder nächster Schritt. Nach abgebrochenen Aufgaben erscheint das Gespräch nicht noch einmal.
+- Mathematik unverändert: dieselben Familien und Aufgabenzahlen wie in der abgenommenen Fassung (S-F1).
 
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.

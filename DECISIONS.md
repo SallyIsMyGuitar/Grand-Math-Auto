@@ -1578,6 +1578,14 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | S-F1 | Der Game Director hat am 17.12.2026 auf die Zusammenfassung des Koordinators („Gib das Go zum Mergen. Nimm die Prüfvorlage ab … Bestätige, dass Rätsel und Spezialmissionen nur ihre feste Belohnung geben“) mit „Go“ geantwortet: Merge der Pakete SP-0 bis SP-8, Abnahme von `PRUEFVORLAGE_SPIELSYSTEM.md` (acht Spezialmissionen A1–A8, Zugangsrätsel Eiskeller und Labor, Texte des Abenteuerbuchs) ohne Änderungen, Bestätigung der Annahme aus SP-6. | Alle acht Spezialmissionen `offered: true`; Aufgaben in Zugangsrätseln und Spezialmissionen ohne Aufgaben-XP, nur feste Belohnung 50 bzw. 100 XP (endgültig). Ohne Review nach AGENTS.md (wie QS-E1); CURRICULUM-Status unverändert. |
 
+## Ausbau der Spezialmissionen (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| SM-E1 | Der Game Director hat am 17.12.2026 „Bestehende acht ausbauen“ gewählt (Auftrag „baue die Spezialmissionen“): Schritte in Innenräumen, Eiskeller, Labor und Alte Werkstatt als betretbare Räume nach ihrer Entdeckung, Zwischendialoge, Mathematik unverändert. | Ziele bei Personen in Gebäuden; drei besondere Räume (löst G-E3 ab); neue Abläufe und Texte als Entwurf in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`, Abnahme ausstehend |
+| SM-E2 | Lehrkräfte mit startbarer Spezialmission tragen ein Abzeichen (goldener Stern mit Ausrufezeichen). | Teil von SM-E1 |
+| SM-E3 | Der genaue Zielpunkt des laufenden Schritts ist in der Welt markiert (Pfeil mit Ring), weil Minimap und Karte bei Zielen in Gebäuden nur die Tür zeigen. Kein Richtungspfeil (N28 bleibt). | Teil von SM-E1 |
+| SM-E4 | Zwischendialoge pausieren die Welt und gehen mit „Weiter“ weiter. | Teil von SM-E1 |
+
 ## Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
@@ -1590,6 +1598,13 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | DOK-E0 | Auftrag des Game Directors vom 17.12.2026: Alle Hinweise auf frühere Bauvorhaben (Meilensteine, Roadmaps, Phasenpläne) entfernen; „wir bauen gerade komplett anders, als wir ursprünglich geplant hatten“, und es wird so weitergebaut. | Die Roadmap-Pause (D25) und der Phasenplan (Phase 0–7, P2.4/P2.5, WORLD-01 bis REL-01) sind aufgehoben. Gebaut wird nach einzelnen Aufträgen des Game Directors. |
 | DOK-E1 | Alte Doku-Historie wird gelöscht, nicht archiviert; die Git-Historie reicht (Entscheidungskarte, Empfehlung). | `ROADMAP.md` und `DESIGN_SYSTEM.md` entfernt; `TASKS.md` ist die Liste offener Punkte; Prüfprotokolle je Phase aus `TESTING.md`, Modellzuordnungen aus `AGENTS.md` und der historische Teil von `CURRICULUM.md` entfernt; `README.md`, `ARCHITECTURE.md`, `GDD.md` und `WORLD_ZAHLENHEIM.md` beschreiben den Ist-Stand. `DECISIONS.md` und `CHANGELOG.md` bleiben als Historie. Im Spiel entfallen „Technischer Prototyp“ und „Kartenprototyp – provisorische Karte“. |
+
+## Verteilung der Lehrkräfte und Freiflächen (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| VL-A1 | Auftrag des Game Directors vom 17.12.2026: Lehrkräfte gleichmäßig an sinnvolle Plätze verteilen; die zwei am Marktplatz (Rathaus) bleiben, die zwei am Supermarkt und Baumarkt stehen zu nah beieinander; freie Flächen der Karte mit sinnvollen Dingen füllen. Go zur vorgelegten Skizze („go“). | VL-E1, VL-E2 |
+| VL-E1 | Frau Maß steht auf dem **Bauernhof** (Hofplatz vor der Scheune, 3200 \| 2930) statt am Baumarkt (Entscheidungskarte, Empfehlung). Verteilung: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 2, Freizeit 1, grüner Ortsrand 1. Herr Komma bleibt am Supermarkt (die geplante Verschiebung zur Mitte entfällt, dort liegen die Parkplätze). Die Spezialmission „Die falsche Lieferung“ beginnt am Hof; Texte und weitere Schritte (Lager, Hof der Autowerkstatt) bleiben unverändert (K-R: Standort = Ausgangspunkt). | ändert Z08 für Frau Maß; `orte.ts`, WORLD_ZAHLENHEIM.md 6, GDD 14.2/14.3 |
+| VL-E2 | Freiflächen mit vorhandener Ausstattung gefüllt, bewusst locker und ohne zusätzliche Personen (W-E1): F1 Streuobstwiese südlich von Freibad und Stadtpark, F2 Spielplatz am Vereinsheim, F3 Baumreihe auf dem Grünstreifen im Gewerbegebiet, F4 Wertstoffhof am Bahndamm, F5 Pfarrgarten südlich der Kirche, F6 Heckenstücke am Feldrand. Die Collider-Obergrenze 480 (Kanal „beide“) bleibt eingehalten (479); der Gehweggraph der Fußgänger bleibt unverändert. | `ausstattung.ts`; Collider-Zahlen in den Tests |
 
 ## Tor beim Fußballspiel (17.12.2026, Game Director)
 | ID | Entscheidung | Folge |
