@@ -21,6 +21,7 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M05-INT-03': { vernetzend: ['klammern-produkt', 'klammer-division', 'klammer-produkt-minus'], uebrige: [] },
   'M06-FRAC-01': { vernetzend: ['kuerzen-und-erweitern'], uebrige: [] },
   'M06-FRAC-02': { vernetzend: [], uebrige: ['drei-brueche-standard', 'drei-brueche-integer', 'drei-brueche-zero'] },
+  'M06-FRAC-03': { vernetzend: ['punkt-vor-strich', 'klammer-produkt', 'klammer-quotient'], uebrige: [] },
   'M05-GRO-01': { vernetzend: ['groesste', 'kleinste'], uebrige: [] },
   'M05-GRO-02': { vernetzend: ['sachkontext', 'gemischte-einheiten'], uebrige: [] },
   'M05-GRO-03': { vernetzend: ['tabelle', 'mehrschrittig'], uebrige: [] },
@@ -74,6 +75,17 @@ interface Auftrag {
 }
 
 const AUFTRAEGE: readonly Auftrag[] = [
+  {
+    // MS-5: zusätzlich die neue Familie M06-FRAC-03 (M-E14), nicht abgenommen.
+    lehrkraft: 'frau-bruchmann',
+    topicId: 'RS-M6-LB1',
+    title: 'Bruchrechnung',
+    familien: ['M06-FRAC-01', 'M06-FRAC-02', 'M06-FRAC-03'],
+    beschreibung: {
+      2: 'Frau Bruchmann legt nach: ungleichnamige Brüche addieren und subtrahieren, Brüche multiplizieren und dividieren und Anteile von Anteilen berechnen.',
+      3: 'Frau Bruchmann hat Rechenketten für Profis: drei Brüche auf einmal, Klammern und Punkt vor Strich mit Brüchen.',
+    },
+  },
   {
     lehrkraft: 'herr-ziffer',
     topicId: 'RS-M5-LB2',
@@ -139,5 +151,5 @@ const rezept = (a: Auftrag, stage: 2 | 3): MissionRecipe => ({
   offered: false,
 });
 
-/** Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3` (MS-4), alle nicht angeboten bis zur Abnahme. */
+/** Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3` (MS-4, Frau Bruchmann MS-5), alle nicht angeboten bis zur Abnahme. */
 export const stufenMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.flatMap((a) => [rezept(a, 2), rezept(a, 3)]);

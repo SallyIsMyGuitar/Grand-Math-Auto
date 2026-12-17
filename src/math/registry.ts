@@ -7,6 +7,7 @@ import { int02 } from './generators/int02';
 import { int03 } from './generators/int03';
 import { frac01 } from './generators/frac01';
 import { frac02 } from './generators/frac02';
+import { frac03 } from './generators/frac03';
 import { gro01 } from './generators/gro01';
 import { gro02 } from './generators/gro02';
 import { gro03 } from './generators/gro03';
@@ -87,6 +88,8 @@ export const generators: readonly GeneratorDefinition[] = [
   sym01,
   sym02,
   kon01,
+  // MS-5: Frau Bruchmann, Multiplikation und Division von Brüchen
+  frac03,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

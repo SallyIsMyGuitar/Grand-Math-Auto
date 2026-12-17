@@ -444,7 +444,8 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     const hash = createHash('sha256');
     let familien = 0;
     for (const generator of generators) {
-      if (generator.generatorId.startsWith('M06-PROP')) {
+      // M06-FRAC-03 (MS-5) ist neu und gehört nicht zum Stand 0.8.0-prototype.
+      if (generator.generatorId.startsWith('M06-PROP') || generator.generatorId === 'M06-FRAC-03') {
         continue;
       }
       // Neue Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3) gehören nicht zum Vergleichsstand.
