@@ -1,0 +1,168 @@
+# Spielsystem Zahlenheim (SP-0)
+
+**Stand:** 16.12.2026 · **Status:** Spezifikation; Entscheidungen S-E0 bis S-E7 vom Game Director getroffen (`DECISIONS.md`, Abschnitt „Spielsystem“). Umsetzung in den Paketen SP-1 bis SP-8 (Draft-PRs, Merge nur auf ausdrückliches Go). Teildokument des GDD (Abschnitte 6.4, 8, 9, 12, 14.3, 14.4).
+
+Ist-Stand, Zielkonzept und offene Punkte sind getrennt. Geplante Funktionen gelten erst nach dem Merge des jeweiligen Pakets als implementiert.
+
+## 1. Ist-Stand vor SP-1 (`main` @ `b87b658`)
+- Wiederholbare Mathematikaufträge bei allen acht Lehrkräften auf Stufe 1, außer Herrn Winkel und Frau Zufall (keine Generatoren). Aufträge der Aufgaben-NPCs und Marktverkäufer ohne Stern (G-E4).
+- `evaluateMission` berechnet XP und Stern für die Ergebnisübersicht; **nichts wird gespeichert**. Werte in `src/missions/balancing.ts` als vorläufig gekennzeichnet.
+- `GameCore.discoveredTeacherIds` merkt sich angesprochene Lehrkräfte nur für die laufende Sitzung („Neu entdeckt!“ im Dialog).
+- Orte in `src/world/maps/zahlenheim/orte.ts`: acht Lehrkraftstandorte, fünf besondere Orte, ein Missionsort (Laboreingang), sieben freiwillige Entdeckungsorte, jeweils mit Koordinaten; keine Entdeckungslogik.
+- Alte Werkstatt, Labor und Eiskeller sind geschlossene Gebäude (G-E3).
+- Kein Fortschrittsmodell, kein Spielstandscode, kein Abenteuerbuch, keine Entdeckerkarte, keine Spezialmissionen, kein Meisterabzeichen. Das HUD hat eine Minimap.
+
+## 2. Entscheidungen (Kurzfassung)
+| ID | Inhalt |
+|---|---|
+| S-E0 | Auftrag „Kompletter Abschnitt Spielsystem bitte umsetzen“ (16.12.2026). Hebt die Roadmap-Pause (D25) für SP-0 bis SP-8 auf. |
+| S-E1 | XP und Ranggrenzen endgültig (Abschnitt 3). |
+| S-E2 | Spielstandscode kurz mit Prüfsumme (Abschnitt 4). |
+| S-E3 | K-E: Tab-Sicherung im `sessionStorage` plus Code (Abschnitt 4.4). |
+| S-E4 | K-G: Code wird von den Schülerinnen und Schülern selbst ohne Namen abgelegt (`DATENSCHUTZ.md`). |
+| S-E5 | K-C: Spezialmissionen als Wege in der Welt (Abschnitt 7). |
+| S-E6 | Spezialmissionen: Abschluss zählt, 100 XP, Aufgaben der Stufe 1 (Abschnitt 7.3). |
+| S-E7 | K-B: Minimap bleibt und zeigt aktive Missionsziele (Abschnitt 6). |
+
+## 3. XP, Ränge, Sterne (SP-1)
+### 3.1 XP (S-E1)
+| Quelle | XP |
+|---|---:|
+| Aufgabe richtig im ersten Versuch ohne Hilfe | 10 · Stufe |
+| Aufgabe nach Korrektur oder Hinweis richtig | 5 · Stufe |
+| Aufgabe mit Musterlösung | 2 · Stufe |
+| Spezialmission abgeschlossen (einmalig) | 100 |
+| Besonderer Ort entdeckt (einmalig) | 50 |
+| Freiwilliger Entdeckungsort entdeckt (einmalig) | 20 |
+| Lehrkraft entdeckt | 0 |
+
+XP werden nur bei vollständig abgeschlossener Mission gutgeschrieben; ein Abbruch bringt nichts (N61). Missionen bleiben wiederholbar und bringen jedes Mal XP. Aufträge ohne Stern (Aufgaben-NPCs, Markt) bringen XP. Ein globales XP-Konto über alle Welten (N40).
+
+### 3.2 Ränge (S-E1)
+| Rang | Titel | ab XP |
+|---:|---|---:|
+| 1 | Neuling | 0 |
+| 2 | Spurensucher | 100 |
+| 3 | Entdecker | 400 |
+| 4 | Abenteurer | 1 000 |
+| 5 | Tüftler | 2 200 |
+| 6 | Knobler | 4 000 |
+| 7 | Könner | 7 000 |
+| 8 | Experte | 12 000 |
+| 9 | Meister | 20 000 |
+| 10 | Legende | 32 000 |
+
+Abschätzung: Zahlenheim vollständig ≈ 5 000–8 000 XP (Rang 6–7). Ränge sperren nichts (N25).
+
+### 3.3 Sterne und Freischaltung
+- Drei Sterne je Lehrkraft und Welt, je Stufe einer (N14). Stern bei 80 % richtigen Erstversuchen ohne Hilfe (3/3, 4/5, 8/10; GDD 7.4), nur bei Aufträgen von Lehrkräften.
+- Stufe 1 ist immer wählbar; Stufe n + 1 nach dem Stern auf Stufe n (GDD 7.4 „Schwierigkeitsaufstiege“). Stufenwahl im Annahmedialog als Zeile über der Größenwahl; gesperrte Stufen sichtbar mit Hinweis.
+- Die Spezialmission einer Lehrkraft wird mit ihrem ersten Stern freigeschaltet (N38).
+- Rezepte der Stufen 2 und 3 entstehen im Thread „Stufen 2 und 3“; das Fortschrittsmodell nimmt jede Stufe, für die ein angebotenes Rezept existiert.
+
+## 4. Spielstandscode (SP-2)
+### 4.1 Inhalt (N86, N87)
+Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgeschlossen; je Entdeckungsort (5 besondere, 7 freiwillige): entdeckt. Nicht enthalten: Position, Fahrzeuge, laufende Mission, Einstellungen, Namen oder sonstige personenbezogene Daten (N89). Meisterabzeichen und Rang werden abgeleitet, nicht gespeichert.
+
+### 4.2 Format (S-E2)
+- Bitfolge: Version (8 Bit), XP (20 Bit, Obergrenze 1 048 575), Zahlenheim: 8 × (1 + 3 + 1) Bit Lehrkräfte, 12 Bit Orte; Prüfsumme 10 Bit (CRC über die Nutzdaten). Erweiterung für weitere Welten über eine neue Version.
+- Darstellung in Crockford-Base32 (ohne I, L, O, U), Vierergruppen mit Bindestrich, Präfix `GMA`: z. B. `GMA-1A2B-…`. Eingabe toleriert Klein- und Großschreibung, Leerzeichen, fehlende Bindestriche sowie O→0 und I/L→1.
+- Prüfsumme erkennt Tippfehler; kein Manipulationsschutz (ohne Server ohnehin nicht möglich).
+- Unbekannte Version oder falsche Prüfsumme: verständliche Meldung, nichts wird übernommen.
+
+### 4.3 Bedienung
+- Spielmenü: „Spielstand sichern“ zeigt den Code groß und gegliedert, Knopf „Kopieren“ (Zwischenablage, Rückfall: Text markieren) und den Hinweis, den Code ohne Namen in der Notizen-App, als Foto oder im Heft aufzubewahren (S-E4).
+- Startbildschirm: „Spielstand laden“ mit Eingabefeld; ein gültiger Code ersetzt den Fortschritt dieser Sitzung nach Bestätigung, wenn bereits Fortschritt vorhanden ist.
+- Erinnerung (N88): Nach jedem neuen Stern, jeder Spezialmission und jedem Rangaufstieg erscheint in der Einblendung der Zusatz „Spielstand im Menü sichern“. Im Menü ist ungesicherter Fortschritt markiert.
+
+### 4.4 Ungesicherter Fortschritt (S-E3, K-E)
+- Der Fortschritt wird bei jeder Änderung zusätzlich im `sessionStorage` des Tabs abgelegt (Schlüssel `gma.sitzung`, Inhalt = Spielstandscode). Er übersteht Neuladen und in der Regel das Verwerfen eines Hintergrund-Tabs durch iPadOS, verfällt beim Schließen des Tabs. Auf dem iPad zu prüfen.
+- Kein `localStorage`, keine Cookies, keine dauerhafte Speicherung (N21).
+- Beim Verlassen der Seite mit ungesichertem Fortschritt fragt der Browser nach (`beforeunload`), soweit er das zulässt.
+- „Spielende“ (N88) ist in der Web-App jeder Weg aus dem Spiel; die Erinnerung erfolgt deshalb laufend (4.3), nicht erst am Ende.
+
+## 5. Entdeckungen und Einblendungen (SP-3)
+- Lehrkraft: entdeckt beim ersten Gespräch (wie bisher `firstDiscovery`), jetzt im Fortschritt gespeichert.
+- Orte: entdeckt, wenn die Spielfigur (zu Fuß oder im Fahrzeug) in den Umkreis von 72 px kommt. Der Marktbrunnen liegt am Startpunkt und wird deshalb gleich zu Beginn entdeckt (erste Einblendung). Unterirdischer Raum und Geheimes Forschungslabor erst nach gelöstem Zugangsrätsel (Abschnitt 7.4).
+- Unentdeckte besondere Orte und Entdeckungsorte haben keine sichtbare Markierung in der Welt.
+- Einblendung oben mittig, etwa 3 s, nicht während eines Overlays (wird danach gezeigt): „Neuer Ort entdeckt: …“, „Stern erhalten: …“, „Neuer Rang: …“, „Spezialmission freigeschaltet: …“, „Meisterabzeichen Zahlenheim!“ (N82). `role="status"`, keine Pause.
+
+## 6. Abenteuerbuch und Entdeckerkarte (SP-4, SP-5)
+- HUD-Knopf „Buch“ neben „Menü“, Taste B. Öffnen pausiert die Welt (N83) über den gemeinsamen Pausenmechanismus des HUD; Fokusfalle, Esc schließt.
+- Reiter: **Übersicht** (Rang mit Titel, XP, Fortschritt bis zum nächsten Rang, Sterne x/24, Orte x/5 und x/7, Spezialmissionen x/8), **Lehrkräfte** (entdeckt: Porträt, Name, Spezialgebiet, Sterne je Stufe, Spezialmission gesperrt/frei/abgeschlossen; unentdeckt: Silhouette, „?“ und Rätselhinweis, N78), **Orte** (entdeckt: Name, kurze Beschreibung; unentdeckt: „???“), **Karte** (Entdeckerkarte), **Auszeichnungen** (zehn Ränge, Meisterabzeichen Zahlenheim, Gesamtauszeichnung gesperrt).
+- XP und Rang erscheinen nur im Abenteuerbuch und in Einblendungen (N27).
+- Entdeckerkarte: Straßen und Gebäude von Anfang an; eigene Position, entdeckte Lehrkräfte, entdeckte Orte, aktive Missionsziele (N80). Unentdeckte Standorte nie sichtbar.
+- Minimap (S-E7): bleibt; zeigt zusätzlich aktive Missionsziele als Marken, nur solange die Mission läuft. Keine Pfeile, keine Route (N28).
+- Texte zur Abnahme durch den Game Director: acht Rätselhinweise für unentdeckte Lehrkräfte, zwölf Ortsbeschreibungen.
+
+## 7. Spezialmissionen und Mechanik (SP-6, SP-7)
+### 7.1 Ablauf
+- Freigeschaltet nach dem ersten Stern der Lehrkraft; Angebot im Dialog der Lehrkraft als eigener Block unter dem Mathematikauftrag. Höchstens eine aktive Mission insgesamt (N59).
+- Eine Spezialmission ist eine feste Folge von Schritten. Ein Schritt hat ein Ziel in der Welt und optional Aufgaben (Aufgabenoverlay wie gewohnt, Hilfen, Musterlösung).
+- Abbruch jederzeit über das Spielmenü („Spezialmission abbrechen“) oder bei der Lehrkraft; danach erneut startbar (N63). Fortschritt innerhalb einer Spezialmission wird nicht gespeichert (N87).
+
+### 7.2 Schrittarten (S-E5, K-C)
+| Typ | Mechanik |
+|---|---|
+| Liefern | Abholen am Ort A und Abgeben am Ort B geschehen automatisch beim Hinkommen (kein Inventar, N64). |
+| Suchen | Suchkreis (Radius etwa 200 px) auf Minimap und Entdeckerkarte; der Gegenstand ist in der Welt sichtbar und wird beim Hinkommen gefunden. |
+| Erkunden | Markierter Ort; erreicht beim Hinkommen. |
+| Rätsel | Aufgabenfolge vor Ort; „öffnet“ etwas bei vollständiger Bearbeitung. |
+| Mathematik | Aufgabenfolge bei der Lehrkraft. |
+
+Ziele erscheinen als temporäre Marken auf Minimap und Entdeckerkarte. Beim Erreichen eines Ziels mit Aufgaben öffnet sich das Aufgabenoverlay automatisch.
+
+### 7.3 Wertung (S-E6)
+- Keine Größen- und Stufenwahl; Aufgaben aus den Generatoren der Stufe 1 der Lehrkraft; jede Aufgabe muss bearbeitet werden (auch mit Musterlösung).
+- Abgeschlossen ist die Mission mit dem letzten Schritt, ohne Mindestleistung. Belohnung: 100 XP einmalig, Eintrag im Abenteuerbuch. Bei Wiederholung nach Abschluss nicht erneut angeboten.
+
+### 7.4 Besondere Orte
+| Ort | Zugang |
+|---|---|
+| Versteckter Hinterhof, Geheimer Aussichtspunkt, Verlassene Werkstatt | Auffinden (Umkreis) |
+| Unterirdischer Raum (Eiskeller) | Zugangsrätsel an der Tür: drei Aufgaben (Stufe 1, gemischte Familien mit freigegebenen Rezepten), danach entdeckt |
+| Geheimes Forschungslabor | Zugangsrätsel am Laboreingang in der Waldlichtung, drei Aufgaben, danach entdeckt |
+
+Zugangsrätsel sind keine Missionen mit Stern; abbrechbar, beliebig oft startbar, bis sie gelöst sind. Die Spielfigur betritt keinen Innenraum; die Gebäude bleiben geschlossen (G-E3).
+
+### 7.6 Umsetzung SP-6 (Ist)
+- Schrittmotor `src/missions/spezial.ts` (`SpezialMotor`): Ziel erreicht im Umkreis von 56 px (zu Fuß oder im Auto); Aufgabenschritte starten beim Hineinkommen ins Ziel, nach einem Abbruch erst beim nächsten Hineinkommen. Suchkreis 200 px, gegenüber dem Fundort fest versetzt; der Gegenstand ist als Kiste sichtbar. Ziele als temporäre Marken (SP-5).
+- Start im Dialog der Lehrkraft (Block „Spezialmission“), Abbruch dort oder im Menü. Nichts wird gespeichert; Neuladen beginnt von vorn.
+- Zugangsrätsel `src/missions/zugang.ts`: Türen „Alte Kellertür“ und „Verschlossener Laboreingang“ (Aktion „Untersuchen“, nicht auf der Minimap). Drei Aufgaben aus drei verschiedenen freigegebenen Familien der Stufe 1: Eiskeller M05-INT-01, M05-GRO-02, M06-FRAC-01; Labor M06-ALG-01, M06-PROP-01, M05-GEO-01.
+- **Bestätigt (S-F1):** Aufgaben in Zugangsrätseln und Spezialmissionen bringen keine Aufgaben-XP; es gilt nur die feste Belohnung (50 bzw. 100 XP). Die Abschlussübersicht sagt das.
+- Werkstatt: wird wie Hinterhof und Aussichtspunkt durch Auffinden entdeckt (SP-3).
+- Texte der Türen und Rezepte abgenommen (S-F1).
+
+### 7.5 Die acht Spezialmissionen (SP-7, abgenommen S-F1)
+Titel und Handlung nach GDD 14.3. Jede Mission erhält bis zur Abnahme `offered: false` und eine Prüfvorlage. Herr Winkel und Frau Zufall folgen, sobald ihre Generatoren freigegeben sind.
+
+Ist (SP-7, Paket A): sechs Entwürfe in `src/missions/spezialKatalog.ts` (Ziffer, Bruchmann, Komma, Maß, Kubik, Unbekannt), je drei bis vier Schritte und drei bis vier Aufgaben aus den freigegebenen Stufe-1-Familien der Lehrkraft. Alle Ziele im Freien, zu Fuß erreichbar, abseits der Türen. Prüfvorlage: `PRUEFVORLAGE_SPIELSYSTEM.md` (auch Zugangsrätsel und Texte des Abenteuerbuchs).
+
+Ist (SP-7, Paket B): „Alles krumm!“ (Herr Winkel: Rathaus, alte Linde) und „Der verschwundene Würfel“ (Frau Zufall: Sportgelände, Vereinsheim) mit den seit ZW-F1 freigegebenen Stufe-1-Familien, Damit sind alle acht Spezialmissionen angelegt.
+
+Ist (S-F1, 17.12.2026): Prüfvorlage abgenommen, alle acht Spezialmissionen werden angeboten (`offered: true`).
+
+## 8. Meisterabzeichen (SP-8)
+Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.
+
+Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Alle acht Spezialmissionen werden seit S-F1 angeboten; erreichbar ist das Abzeichen, sobald auch die Stufen 2 und 3 aller Lehrkräfte angeboten werden.
+
+## 9. Pakete
+| Paket | Inhalt | Akzeptanzkriterien | Modell |
+|---|---|---|---|
+| SP-0 | diese Spezifikation, `DATENSCHUTZ.md`, DECISIONS S-E0–S-E7 | Ist/Ziel getrennt, Entscheidungen eingetragen | Opus 5.5, hoch |
+| SP-1 | `src/progress/`: Fortschrittsmodell, XP-Buchung, Ränge, Sterne je Stufe, Freischaltung, Stufenwahl im Dialog | Unit-Tests für XP-Quellen, alle Ranggrenzen, Stern je Stufe, Freischaltung, Abbruch ohne XP | Opus 5.5, hoch |
+| SP-2 | Spielstandscode, Menü „Spielstand sichern“, Start „Spielstand laden“, Tab-Sicherung | Rundweg für beliebige Zustände, Prüfsumme erkennt Einzel- und Vertauschungsfehler, E2E Chromium/WebKit | Opus 5.5, hoch |
+| SP-3 | Entdeckungen, Einblendungen, Markierungen unentdeckter Orte entfernt | E2E je Ortsart, keine Einblendung während eines Overlays | Sonnet 5.5, mittel |
+| SP-4 | Abenteuerbuch | Pause, Fokusfalle, Touchziele ≥ 44 pt, nichts Unentdecktes sichtbar | Sonnet 5.5, mittel |
+| SP-5 | Entdeckerkarte, Zielmarken auf der Minimap | nur Entdecktes und aktive Ziele sichtbar | Sonnet 5.5, mittel |
+| SP-6 | Schrittmotor, Zugangsrätsel Eiskeller und Labor, Werkstatt | Unit-Tests je Schrittart, E2E Zugangsrätsel | Opus 5.5, hoch |
+| SP-7 | Spezialmissionen (A: sechs Lehrkräfte; B: Winkel, Zufall) | je Mission vollständig spielbar im Test, Prüfvorlage | Sonnet 5.5, mittel |
+| SP-8 | Meisterabzeichen, Abschlussdoku | Test „alles erfüllt“ und jede fehlende Bedingung | Sonnet 5.5, mittel |
+
+Review: durch Claude, nicht unabhängig im Sinne von AGENTS.md (wie M-E9, QS-E1), sofern der Game Director nichts anderes bestimmt.
+
+## 10. Offen
+- K-A teilweise: Weltenwechsel bricht eine aktive Mission ab (Vorschlag, ohne eigene Karte); Pausenmenü besteht.
+- K-F (Welten 2–4 in der Auswahl), K-H, K-I, K-K bleiben unberührt.
+- Physischer iPad-Test von Tab-Sicherung und Zwischenablage.

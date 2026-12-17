@@ -70,7 +70,7 @@ describe.each(Object.entries(RECIPES))('%s', (id, spec) => {
     expect(recipe.stage).toBe(1);
     expect(recipe.offered).toBe(true);
     expect(recipe.pool).toEqual(Object.keys(spec.variants).map((generatorId) => ({ generatorId, generatorLevel: 1 })));
-    expect(new MissionController().getOffers(spec.provider).map((r) => r.id)).toEqual([id]);
+    expect(new MissionController().getOffers(spec.provider).map((r) => r.id)).toEqual([id, id.replace('-s1', '-s2'), id.replace('-s1', '-s3')]); // M-F6
     expect(new MissionController().accept(spec.provider)).toMatchObject({ ok: true });
   });
 

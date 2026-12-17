@@ -6,6 +6,7 @@
 
 import type { MathTask } from '../math/types';
 import { validateAnswer, validateChoiceAnswer, type ValidationResult } from '../math/validation';
+import { entryMatches, minVernetzend } from './pool';
 import type { ActiveMission, HelpLevel, MissionDefinition, MissionState, MissionStatistics, TaskProgress } from './types';
 
 export const IDLE: MissionState = { status: 'idle' };
@@ -36,6 +37,15 @@ export function checkTaskSequence(definition: MissionDefinition, tasks: readonly
       issues.push(`Generator ${t.generatorId} gehört nicht zur Mission`);
     } else if (!definition.pool.some((e) => e.generatorId === t.generatorId && e.generatorLevel === t.difficulty)) {
       issues.push(`Aufgabe ${t.generatorId} hat Generatorniveau ${t.difficulty}, das im Rezept nicht vorgesehen ist`);
+    } else if (!definition.pool.some((e) => entryMatches(e, t))) {
+      issues.push(`Aufgabe ${t.generatorId} hat Variante ${t.variant}, die der Variantenfilter nicht zulässt`);
+    }
+  }
+  // Vernetzungsquote (E-01b): nur bei Rezepten mit vernetzenden Einträgen.
+  if (definition.pool.some((e) => e.vernetzend === true)) {
+    const n = tasks.filter((t) => definition.pool.some((e) => e.vernetzend === true && entryMatches(e, t))).length;
+    if (n < minVernetzend(definition.taskCount)) {
+      issues.push(`nur ${n} vernetzende Aufgaben, mindestens ${minVernetzend(definition.taskCount)} gefordert`);
     }
   }
   if (new Set(tasks.map((t) => t.fingerprint)).size !== tasks.length) {
@@ -66,6 +76,7 @@ export function acceptMission(
     tasks: tasks.map((task) => ({ task, progress: INITIAL_PROGRESS })),
     currentIndex: 0,
     ...(definition.awardsStar === false ? { awardsStar: false as const } : {}),
+    ...(definition.zweck ? { zweck: definition.zweck } : {}),
   };
   return { status: 'active', mission };
 }

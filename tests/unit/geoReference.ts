@@ -44,6 +44,9 @@ function tokenize(formula: string): Tok[] {
       out.push({ t: 'num', v: bmake(BigInt(m[1] as string), BigInt(m[2] as string)) });
     } else if ((m = /^\\text\{([^}]*)\}(\^\{2\})?/.exec(rest))) {
       out.push({ t: 'unit', symbol: m[1] as string, exp: m[2] ? 2 : 1 });
+    } else if ((m = /^\|\\overline\{([A-Z]+)\}\|/.exec(rest))) {
+      // Q04 (E-03b): Streckenlänge in Betragsstrichen.
+      out.push({ t: 'id', name: m[0] });
     } else if ((m = /^\\overline\{([A-Z]+)\}/.exec(rest))) {
       out.push({ t: 'id', name: m[0] });
     } else if ((m = /^\\cdot/.exec(rest))) {

@@ -4,6 +4,12 @@ import { InputState } from './input/InputState';
 import { KeyboardSource } from './input/keyboard';
 import { MissionController } from './missions/controller';
 import type { MissionRecipe } from './missions/types';
+import type { Missionsziele } from './missions/ziele';
+import { SpezialMotor, type Ortsangabe, type Spezialmission } from './missions/spezial';
+import { spezialmissionen } from './missions/spezialKatalog';
+import { ortVonZugang, zugangsRezepte } from './missions/zugang';
+import { missionRecipes } from './missions/definitions';
+import { ProgressStore, RAETSEL_ORTE, ZAHLENHEIM_TEACHERS, type TeacherId } from './progress';
 import { GameScene } from './scenes/GameScene';
 import { resolveMapSelection, type MapSelection } from './world/maps';
 
@@ -13,6 +19,12 @@ export interface AppInstance {
   readonly input: InputState;
   /** Maßgeblicher Missionszustand (Besitzer: MissionController). */
   readonly missions: MissionController;
+  /** SP-1: Fortschritt der Sitzung (überlebt einen Neustart der Instanz, wenn er von außen übergeben wird). */
+  readonly progress: ProgressStore;
+  /** SP-5/SP-6: aktive Zielmarken des laufenden Auftrags (S-E7). */
+  readonly ziele: Missionsziele;
+  /** SP-6: Spezialmissionen (Schrittmotor). */
+  readonly spezial: SpezialMotor;
   readonly game: Phaser.Game;
   readonly scene: GameScene;
   /** GRAFIK-06: Welt pausiert hinter der Weltenauswahl (keine Simulation, Bildschleife schläft). */
@@ -35,13 +47,46 @@ export function createApp(
   selection: MapSelection = resolveMapSelection(''),
   recipes?: readonly MissionRecipe[],
   traffic = true,
+  progress: ProgressStore = new ProgressStore(),
+  spezialKatalog: readonly Spezialmission[] = spezialmissionen,
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic });
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
-  const missions = new MissionController(recipes ? { recipes } : {});
-  const scene = new GameScene(core, input, hudRoot, missions, selection.notice);
+  // SP-6: Zugangsrätsel der Rätselorte ergänzen den Katalog (eigene Anbieter, keine Lehrkraft).
+  const missions = new MissionController({ recipes: [...(recipes ?? missionRecipes), ...zugangsRezepte] });
+  const ortPunkt = (a: Ortsangabe, lehrkraft: TeacherId): { x: number; y: number } | null => {
+    if ('ort' in a) return core.map.spec?.places?.find((p) => p.id === a.ort) ?? null;
+    if ('lehrkraft' in a) return core.providers.find((p) => p.id === lehrkraft) ?? null;
+    return a;
+  };
+  const spezial = new SpezialMotor(spezialKatalog, ortPunkt);
+  // SP-1: Abschluss bucht XP und Stern; entdeckte Lehrkräfte aus dem Fortschritt gelten in der Welt als aufgedeckt.
+  // SP-6: Zugangsrätsel entdecken ihren Ort; Aufgabenschritte einer Spezialmission führen den Motor weiter.
+  const offCompleted = missions.onCompleted((e) => {
+    if (e.mission.zweck === 'zugang') {
+      const ort = ortVonZugang(e.providerId);
+      if (ort) progress.discoverPlace(ort);
+      return;
+    }
+    if (e.mission.zweck === 'spezial') {
+      spezial.aufgabenErledigt();
+      return;
+    }
+    progress.recordMission({ providerId: e.providerId, stage: e.mission.stage, xp: e.evaluation.xp, star: e.evaluation.star });
+  });
+  const offSpezial = spezial.onMeldung((m) => {
+    if (m.art === 'abgeschlossen') progress.completeSpecialMission(m.mission.lehrkraft);
+  });
+  const syncTeachers = (): void => {
+    for (const id of ZAHLENHEIM_TEACHERS) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
+    core.geloesteRaetsel.clear();
+    for (const ort of RAETSEL_ORTE) if (progress.state.places.includes(ort)) core.geloesteRaetsel.add(ort);
+  };
+  syncTeachers();
+  const offProgress = progress.onChange(syncTeachers);
+  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, spezial);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,
@@ -62,6 +107,9 @@ export function createApp(
     core,
     input,
     missions,
+    progress,
+    ziele: spezial.ziele,
+    spezial,
     game,
     scene,
     zurWeltenauswahl: () => {
@@ -77,6 +125,10 @@ export function createApp(
       if (destroyed) return;
       destroyed = true;
       detachKeyboard();
+      offCompleted();
+      offSpezial();
+      spezial.abbrechen();
+      offProgress();
       scene.beenden(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame); kein nachgeholtes create
       game.destroy(true);
       // GRAFIK-06.1: Phaser führt die angeforderte Zerstörung erst im nächsten Bild aus (Game.step → runDestroy). Schläft die

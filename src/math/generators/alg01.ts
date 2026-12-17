@@ -212,7 +212,7 @@ function termwertKlammer(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-klammer',
     params: { art: 'termwert-klammer', f, c, b, x },
-    prompt: `Setze x = ${x} ein und berechne den Termwert. Beachte die Rechenreihenfolge.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert. Beachte die Rechenreihenfolge.`,
     promptFormula: `T(x) = ${f} \\cdot (x ${op} ${Math.abs(c)}) + ${katexSigned(b)}`,
     answerType: 'number',
     expected: wert,
@@ -225,7 +225,8 @@ function termwertKlammer(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: 'Einsetzen (negative Zahl in Klammern):', formula: `T((${x})) = ${f} \\cdot ((${x}) ${op} ${Math.abs(c)}) + ${katexSigned(b)}` },
+      { text: 'Der Einsetzwert gehört zur Grundmenge (G = ℤ):', formula: `(${x}) \\in G` },
+      { text: 'Einsetzen (negative Zahl in Klammern):', formula: `T(${x}) = ${f} \\cdot ((${x}) ${op} ${Math.abs(c)}) + ${katexSigned(b)}` },
       { text: 'Klammer zuerst berechnen:', formula: `(${x}) ${op} ${Math.abs(c)} = ${klammerWert}` },
       { text: 'Multiplizieren:', formula: `${f} \\cdot ${katexSigned(klammerWert)} = ${produkt}` },
       { text: 'Addieren bzw. subtrahieren:', formula: `${produkt} + ${katexSigned(b)} = ${maszzahlKatex(wert)}` },
@@ -249,7 +250,7 @@ function termwertDezimal(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-dezimal',
     params: { art: 'termwert-dezimal', a: { n: a.n, d: a.d }, b, x },
-    prompt: `Setze x = ${x} ein und berechne den Termwert.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert.`,
     promptFormula: `T(x) = ${linKatex({ a, b: fromInteger(b) })}`,
     answerType: 'number',
     expected: wert,
@@ -262,7 +263,8 @@ function termwertDezimal(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: 'Einsetzen:', formula: `T(${einsetzung(x)}) = ${maszzahlKatex(a)} \\cdot ${einsetzung(x)} ${b < 0 ? '-' : '+'} ${Math.abs(b)}` },
+      { text: 'Der Einsetzwert gehört zur Grundmenge (G = ℤ):', formula: `${einsetzung(x)} \\in G` },
+      { text: 'Einsetzen:', formula: `T(${x}) = ${maszzahlKatex(a)} \\cdot ${einsetzung(x)} ${b < 0 ? '-' : '+'} ${Math.abs(b)}` },
       { text: 'Produkt berechnen:', formula: `${maszzahlKatex(a)} \\cdot ${einsetzung(x)} = ${maszzahlKatex(mul(a, fromInteger(x)))}` },
       { text: 'Addieren bzw. subtrahieren:', formula: `${maszzahlKatex(mul(a, fromInteger(x)))} ${b < 0 ? '-' : '+'} ${Math.abs(b)} = ${maszzahlKatex(wert)}` },
     ],
@@ -296,10 +298,10 @@ const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: number,
   },
   {
     name: 'fahrrad',
-    text: (a, b, n) => `Im Fahrradverleih kostet jede Stunde ${a} €. Lena leiht ein Fahrrad für ${n} Stunden und zahlt zusätzlich einmalig ${b} € Kaution, die mitgerechnet wird.`,
-    frage: 'Wie viel Euro gibt sie insgesamt an?',
+    text: (a, b, n) => `Im Fahrradverleih kostet jede Stunde ${a} €. Lena leiht ein Fahrrad für ${n} Stunden und zahlt zusätzlich einmalig ${b} € für einen Leihhelm.`,
+    frage: 'Wie viel Euro zahlt sie insgesamt?',
     einheit: 'Euro',
-    antwort: 'Sie gibt insgesamt',
+    antwort: 'Sie zahlt insgesamt',
   },
 ];
 
@@ -325,7 +327,7 @@ function sachkontext(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: `Term aufstellen (n = ${n} Stück, ${b} € Festbetrag, ${a} € je Stück):`, formula: `K(n) = ${b} + ${a} \\cdot n` },
+      { text: `Term aufstellen (n: Anzahl, G = ℕ; hier n = ${n}, ${b} € Festbetrag, ${a} € je Stück):`, formula: `K(n) = ${b} + ${a} \\cdot n` },
       { text: 'Produkt berechnen (Punkt vor Strich):', formula: `${a} \\cdot ${n} = ${a * n}` },
       { text: 'Festbetrag addieren:', formula: `${b} + ${a * n} = ${maszzahlKatex(wert)}` },
       { text: `Antwort: ${szenario.antwort} ${maszzahlText(wert)} ${szenario.einheit}.`, formula: null },
@@ -353,7 +355,7 @@ function wertetabelle(rand: RandomSource): Alg1Draft {
   return {
     variant: 'wertetabelle',
     params: { art: 'wertetabelle', a, b, xWerte, gesuchtX },
-    prompt: 'Die Wertetabelle gehört zu dem gegebenen Term. Berechne den fehlenden Termwert.',
+    prompt: 'Die Grundmenge ist G = ℕ₀ (natürliche Zahlen mit null). Die Wertetabelle gehört zu dem gegebenen Term. Berechne den fehlenden Termwert.',
     promptFormula: `T(x) = ${linKatex(term)}`,
     figure,
     answerType: 'number',
@@ -367,7 +369,7 @@ function wertetabelle(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: 'Allgemeiner Term (gilt f\u00fcr jede Belegung von x):', formula: `T(x) = ${linKatex(term)}` },
+      { text: 'Allgemeiner Term (gilt f\u00fcr jede Belegung von x aus G = ℕ₀):', formula: `T(x) = ${linKatex(term)}` },
       { text: `Gesucht ist der konkrete Termwert an der Stelle x = ${gesuchtX}; einsetzen und multiplizieren:`, formula: `T(${gesuchtX}) = ${a} \\cdot ${gesuchtX} + ${b}` },
       { text: 'Produkt und Summe berechnen:', formula: `${a * gesuchtX} + ${b} = ${maszzahlKatex(wert)}` },
     ],
@@ -403,7 +405,7 @@ function darstellungswechsel(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: `Term aus dem Sachtext aufstellen:`, formula: `K(n) = ${grund} + ${pro} \\cdot n` },
+      { text: `Term aus dem Sachtext aufstellen (n: Anzahl der Artikel, G = ℕ):`, formula: `K(n) = ${grund} + ${pro} \\cdot n` },
       { text: 'Einsetzen:', formula: `K(${gesuchtX}) = ${grund} + ${pro} \\cdot ${gesuchtX}` },
       { text: 'Produkt berechnen und addieren:', formula: `${grund} + ${pro * gesuchtX} = ${maszzahlKatex(wert)}` },
       { text: `Antwort: Die Kosten betragen ${maszzahlText(wert)} €.`, formula: null },
@@ -427,7 +429,7 @@ function termwertMehrfach(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-mehrfach',
     params: { art: 'termwert-mehrfach', f, c, g, b, x },
-    prompt: `Setze x = ${x} ein und berechne den Termwert. Beachte Klammer zuerst, dann Punkt vor Strich.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert. Beachte Klammer zuerst, dann Punkt vor Strich.`,
     promptFormula: `T(x) = ${f} \\cdot (x + ${c}) + ${g}x ${op} ${Math.abs(b)}`,
     answerType: 'number',
     expected: wert,
@@ -440,7 +442,8 @@ function termwertMehrfach(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: 'Einsetzen (negative Zahl in Klammern):', formula: `T((${x})) = ${f} \\cdot ((${x}) + ${c}) + ${g} \\cdot (${x}) ${op} ${Math.abs(b)}` },
+      { text: 'Der Einsetzwert gehört zur Grundmenge (G = ℤ):', formula: `(${x}) \\in G` },
+      { text: 'Einsetzen (negative Zahl in Klammern):', formula: `T(${x}) = ${f} \\cdot ((${x}) + ${c}) + ${g} \\cdot (${x}) ${op} ${Math.abs(b)}` },
       { text: 'Klammer berechnen:', formula: `(${x}) + ${c} = ${klammerWert}` },
       { text: 'Beide Produkte berechnen:', formula: `${f} \\cdot ${katexSigned(klammerWert)} = ${f * klammerWert},\\; ${g} \\cdot (${x}) = ${g * x}` },
       { text: 'Zusammenfassen:', formula: `${f * klammerWert} + ${katexSigned(g * x)} ${op} ${Math.abs(b)} = ${maszzahlKatex(wert)}` },
@@ -457,7 +460,7 @@ function geometrieZusammenhang(rand: RandomSource): Alg1Draft {
   return {
     variant: 'geometrie-zusammenhang',
     params: { art: 'geometrie-zusammenhang', c, f, x, ziel: 'cm' },
-    prompt: `Ein Rechteck ist (x + ${c}) cm lang und ${f} cm breit. Berechne den Umfang für x = ${x} cm in Zentimetern.`,
+    prompt: `Ein Rechteck ist (x + ${c}) cm lang und ${f} cm breit; x steht für eine Maßzahl in Zentimetern (G = ℕ). Berechne den Umfang für x = ${x}. Gib das Ergebnis in Zentimetern (cm) an.`,
     promptFormula: `u(x) = 2 \\cdot (x + ${c}) + 2 \\cdot ${f}`,
     answerType: 'number',
     expected: wert,
@@ -471,7 +474,7 @@ function geometrieZusammenhang(rand: RandomSource): Alg1Draft {
     },
     solution: [
       { text: `Länge für x = ${x} berechnen:`, formula: `${x} + ${c} = ${x + c}` },
-      { text: 'Ufangsterm einsetzen:', formula: `u(${x}) = 2 \\cdot (${x} + ${c}) + 2 \\cdot ${f}` },
+      { text: 'Umfangsterm einsetzen:', formula: `u(${x}) = 2 \\cdot (${x} + ${c}) + 2 \\cdot ${f}` },
       { text: 'Beide Produkte berechnen:', formula: `2 \\cdot ${x + c} = ${2 * (x + c)},\\; 2 \\cdot ${f} = ${2 * f}` },
       { text: 'Summe bilden:', formula: `${2 * (x + c)} + ${2 * f} = ${maszzahlKatex(wert)}` },
       { text: `Antwort: Der Umfang beträgt ${maszzahlText(wert)} cm.`, formula: null },

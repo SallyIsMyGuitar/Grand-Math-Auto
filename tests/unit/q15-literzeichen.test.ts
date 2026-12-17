@@ -36,7 +36,7 @@ describe('Q15: Literzeichen ℓ', () => {
     }
   });
 
-  it('kein l, ml oder hl in sichtbaren Inhalten aller Familien und Niveaus (je 300 Seeds)', () => {
+  it('kein l, ml oder hl in sichtbaren Inhalten aller Familien und Niveaus (je 300 Seeds)', { timeout: 30_000 }, () => { // seit ZW und MS-5: 41 Familien
     let mitLiter = 0;
     for (const g of generators) {
       for (const level of [1, 2, 3] as const) {

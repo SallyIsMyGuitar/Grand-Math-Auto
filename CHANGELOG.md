@@ -5,6 +5,115 @@
 - Sperre nach jedem Durchgang, bis die Steuerung losgelassen oder deutlich anders gelenkt wird. Testschnittstelle `__gma.gebaeude()` liefert je Tür die Laufrichtung hinein.
 - Tests: `tests/unit/interiors.test.ts` (17, angepasst und erweitert), `zahlenheim-gebaeude.spec.ts` läuft per Pfeiltaste hinein und hinaus.
 
+## Unveröffentlicht – Abnahme und Freischaltung der Stufen 2 und 3 (M-F6, 17.12.2026, 0.9.0-prototype unverändert)
+- Game Director: Prüfvorlagen der Stufen 2 und 3 (alle acht Lehrkräfte, M06-FRAC-03) und Einstufung der vernetzenden Aufgaben abgenommen („alles abgenommen“).
+- Alle 16 Rezepte `<lehrkraft>-s2/-s3` auf `offered: true`. Der bisherige Annahmedialog zeigt weiterhin das erste Angebot (Stufe 1); Stufe 2 und 3 werden erreichbar, sobald die Stufenwahl des Spielsystems gemergt ist.
+- Tests: Angebotslisten je Lehrkraft `[s1, s2, s3]`; Zeitlimit des Q15-Tests wegen 41 Familien auf 30 s.
+
+## Unveröffentlicht – MS-6 Stufen 2 und 3 für Frau Zufall und Herrn Winkel (M-E11, M-E15, 17.12.2026, 0.9.0-prototype unverändert)
+- Rezepte `frau-zufall-s2/-s3` und `herr-winkel-s2/-s3` (`src/missions/stufenRecipes.ts`) mit den Familien aus ZW-1 bis ZW-3, `offered: false` bis zur Abnahme.
+- Einstufung der Niveau-3-Varianten als vernetzend (Vorschlag, M-E15) in `VERNETZUNG` und `MISSIONEN_ZAHLENHEIM.md` 6.3.
+
+## Unveröffentlicht – MS-5 Frau Bruchmann Stufen 2 und 3 mit neuer Familie M06-FRAC-03 (M-E14, 16.12.2026, 0.9.0-prototype unverändert)
+- Neue Generatorfamilie M06-FRAC-03 Multiplikation und Division von Brüchen (`src/math/generators/frac03.ts`), positive gekürzte Operanden, Ergebnis vollständig gekürzt (≤ 200): Niveau 1 `bruch-mal-zahl`, `bruch-mal-bruch`; Niveau 2 `division-bruch`, `division-zahl`, `vorkuerzen`, `anteil-vom-anteil`; Niveau 3 `punkt-vor-strich`, `klammer-produkt`, `klammer-quotient` (alle vernetzend). Gemischte Zahlen bleiben offen (AF18). Nicht fachlich abgenommen.
+- Registry mit 26 Familien (FRAC-03 am Ende); Diedorf-Terminal-Fixture und Prüfsumme K07 bleiben bei den bisherigen Familien.
+- Rezepte `frau-bruchmann-s2/-s3` mit M06-FRAC-01, -02, -03 (`offered: false`).
+- CURRICULUM: GW6-06/GW6-07 nur Generatorspalte ergänzt, Status unverändert.
+- Tests: `tests/unit/math-generators-frac03.test.ts` (unabhängige BigInt-Referenz, Gleichheitsketten der Musterlösung, Grenzen, Varianten, Determinismus).
+
+## Unveröffentlicht – MS-4 Rezepte der Stufen 2 und 3 für fünf Lehrkräfte (M-E11, M-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- Neue Rezepte `herr-ziffer-s2/-s3`, `frau-mass-s2/-s3`, `frau-kubik-s2/-s3`, `herr-komma-s2/-s3`, `herr-unbekannt-s2/-s3` (`src/missions/stufenRecipes.ts`), alle `offered: false` bis zur Abnahme der Prüfvorlagen durch den Game Director.
+- Stufe 2: Pool der Familien auf Niveau 2. Stufe 3: vernetzende Varianten nach Abschnitt 6.3 als eigene Einträge (`vernetzend: true`), übrige Niveau-3-Varianten als Ergänzung; die Einstufung „vernetzend“ ist ein Vorschlag (M-E15).
+- Stufenwahl und Freischaltung im Annahmedialog liefert der Spielsystem-Thread; dieses Paket ändert den Dialog nicht.
+- Tests: `tests/unit/missions-stufen-rezepte.test.ts`; `tests/unit/missions.test.ts` auf angebotene Stufe-1-Rezepte eingegrenzt.
+
+## Unveröffentlicht – MS-3 Qualitätsbefunde der Generatorniveaus 2 und 3 (M-E13, 16.12.2026, 0.9.0-prototype unverändert)
+- Q01: keine Doppelklammern mehr (M05-INT-03 `klammern-produkt`, M06-ALG-01 `T((−4))`).
+- Q02: Spaltenbezeichnung in M05-GRO-03 `tabelle` großgeschrieben.
+- Q03: Tausendergliederung ab fünf Stellen in der Anzeige (`src/math/generators/tausender.ts`; Aufgabenoverlay, Prüfvorlage, Abbildungsmaße); Aufgabendaten, Fingerprints und Eingabe unverändert.
+- Q04: Streckenlängen in Betragsstrichen (M05-GEO-01, M05-GEO-03, M06-GEO-04; Abbildungsmaße mit zwei Großbuchstaben).
+- Q05: Rautenseite a statt s (M06-GEO-04, auch Abbildung). Q06: eine Bezeichnung je Gegenstand (M06-GEO-06).
+- Q07: Grundmenge bei allen Termwertaufgaben der Niveaus 2/3 von M06-ALG-01; Q09: Zahlvariable ohne Einheit; Tippfehler „Ufangsterm“.
+- Q10: „Rechne rückwärts …“; Q12: „war 1 Gewinn“, Frage unabhängig von der Lösung, Leihhelm statt Kaution.
+- Q13/Q14: M06-PROP-03 Niveau 2 mit Wertebereichen je Kontext (Klasse, Verein/Betrieb, Geld 200–1200 €); Trikots statt Gemeinde-Sportplatz, Anzahlung statt Lieferanteil, Ferienlager statt Vereinsbeitrag.
+- Q17: Hinweise und Musterlösung zu `loesen-dezimal` nach Aufgabenzweig, Kommaverschiebung beim Dezimaldivisor (1,2 : 1,5 = 12 : 15 = 0,8), Vorzeichenregel; negative Divisoren in der Umformungszeile geklammert.
+- Q18: fünf Teelöffel statt Schnapsglas.
+- Tests: neue `tests/unit/q-befunde-stufen23.test.ts` (16); Referenzen und Fingerprint-Stichproben nachgezogen; Abnahmeberichte `docs/abnahme/` neu erzeugt.
+
+## Unveröffentlicht – MS-1 Variantenfilter, Vernetzungsquote, Malpunkt Stufen 2/3 (M-E11, M-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- `RecipeEntry` um `variants?` (Variantenfilter E-01a, AF02) und `vernetzend?` (E-01b, AF03) erweitert; neue Hilfsfunktionen `entryMatches`, `minVernetzend` (`src/missions/pool.ts`).
+- `generateMissionTasks`: Neuerzeugung bis zur gefilterten Variante (bis 200 Versuche je Aufgabe, nur bei Filter); auf Rezepten mit vernetzenden Einträgen genau ⌈n/2⌉ vernetzende Aufgaben, übrige ausgeglichen, Reihenfolge seedbasiert gemischt. Rezepte ohne Vernetzung bleiben seedgleich (alle Rezepte, 3/5/10, je 200 Seeds verglichen mit `main`).
+- `checkTaskSequence` prüft Variantenfilter und Quote.
+- Q08 Stufen 2/3 (E-03d, AF04): `malpunktStufe23` lässt den Malpunkt zwischen Koeffizient und Variable sowie vor Klammern mit Variable weg; Zahl · Zahl bleibt; dadurch leer gewordene Teilgleichungen („3x = 3x“) entfallen.
+- Prüfvorlage: Variantenfilter, Kennzeichnung „vernetzend“, Hinweis auf die Quote im Kopf.
+- Tests: neue `tests/unit/missions-stufen.test.ts` (9), `review-sheet.test.ts` (+1).
+
+## Unveröffentlicht – MS-0 Spezifikation Stufen 2 und 3 (M-E11 bis M-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- Nur Dokumentation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 (Pools je Lehrkraft und Stufe, vernetzende Varianten, Variantenfilter, Pakete MS-1 bis MS-6), Entscheidungen M-E11 bis M-E15 in `DECISIONS.md`.
+
+## Unveröffentlicht – S-F1 Abnahme Spielsystem (17.12.2026, 0.9.0-prototype unverändert)
+- Prüfvorlage `PRUEFVORLAGE_SPIELSYSTEM.md` vom Game Director abgenommen: alle acht Spezialmissionen werden angeboten (`offered: true`), Zugangsrätsel und Buchtexte unverändert.
+- Bestätigt: Zugangsrätsel und Spezialmissionen geben nur ihre feste Belohnung (50 bzw. 100 XP), keine Aufgaben-XP.
+- Doku: DECISIONS S-F1, `SPIELSYSTEM.md` 7.5, 7.6, 8, 10.
+
+## Unveröffentlicht – SP-7 Paket B: Spezialmissionen Winkel und Zufall (S-E6, 17.12.2026, 0.9.0-prototype unverändert)
+- `src/missions/spezialKatalog.ts`: Entwürfe „Alles krumm!“ (Herr Winkel) und „Der verschwundene Würfel“ (Frau Zufall) mit den freigegebenen Stufe-1-Familien (ZW-F1). **Ohne Angebot bis zur Abnahme.** Damit sind alle acht Spezialmissionen angelegt.
+- Prüfvorlage um A7 und A8 ergänzt; `spezialmissionen.test.ts` prüft jetzt alle acht Lehrkräfte.
+- `playwright.config.ts`: Muster `spielsystem-*` mit dem neuen `zahlenheim-stil` aus main zusammengeführt.
+
+## Unveröffentlicht – SP-8 Meisterabzeichen (16.12.2026, 0.9.0-prototype unverändert)
+- Abenteuerbuch, Reiter „Auszeichnungen“: die vier Bedingungen des Meisterabzeichens einzeln mit Stand; neue Funktion `meisterFortschritt`.
+- Hinweis in `SPIELSYSTEM.md` 8: erreichbar erst mit allen acht Spezialmissionen und den Stufen 2 und 3 im Angebot.
+- Tests: `progress.test.ts` (Stand der Bedingungen), E2E „Meisterabzeichen“ in `spielsystem-buch.spec.ts`.
+
+## Unveröffentlicht – SP-7 Spezialmissionen Paket A (S-E6, 16.12.2026, 0.9.0-prototype unverändert)
+- `src/missions/spezialKatalog.ts`: Entwürfe „Inventurchaos“ (Herr Ziffer), „Die perfekte Pizza“ (Frau Bruchmann), „Schnäppchenjagd“ (Herr Komma), „Die falsche Lieferung“ (Frau Maß), „Platzprobleme“ (Frau Kubik), „Das Geheimlabor“ (Herr Unbekannt). Nur freigegebene Stufe-1-Familien der jeweiligen Lehrkraft. **Ohne Angebot bis zur Abnahme durch den Game Director.**
+- Neue Prüfvorlage `PRUEFVORLAGE_SPIELSYSTEM.md` (Spezialmissionen, Zugangsrätsel, Texte des Abenteuerbuchs, offene XP-Annahme).
+- Tests: neue `tests/unit/spezialmissionen.test.ts` (Daten, Erreichbarkeit der Ziele, vollständiger Durchlauf je Mission).
+
+## Unveröffentlicht – SP-6 Schrittmotor und Zugangsrätsel (S-E5, S-E6, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/missions/spezial.ts`: Schrittmotor für Spezialmissionen mit den Schrittarten Liefern, Suchen, Erkunden, Rätsel und Mathematik; Ziele als Marken auf Minimap und Entdeckerkarte, gesuchte Gegenstände sichtbar in der Welt, Aufgabenschritte öffnen sich am Ziel. Abschluss bucht 100 XP und die Spezialmission. Start und Abbruch im Dialog der Lehrkraft, Abbruch auch im Menü.
+- Neu `src/missions/zugang.ts`: Zugangsrätsel an Eiskeller und Labor (drei Aufgaben, keine Größenwahl, kein Stern); gelöst ist der Ort entdeckt (+50 XP) und die Tür nicht mehr ansprechbar. Neue Anbieterart `raetsel` („Untersuchen“).
+- `MissionController.startPrepared`, Rezeptfelder `zweck` und `fixedSize`; Aufgaben mit Zweck bringen keine Aufgaben-XP (Annahme, SPIELSYSTEM.md 7.6). Abschlussübersicht mit eigenem Text für Rätsel und Schritte.
+- `src/missions/spezialKatalog.ts` (noch leer, SP-7). Testspezialmission nur im E2E-Build; Testschnittstelle `__gma.spezial()`, `__gma.orte()`.
+- Tests: neue `tests/unit/spezial.test.ts`, `tests/e2e/cross/spielsystem-spezial.spec.ts`.
+
+## Unveröffentlicht – SP-5 Entdeckerkarte und Zielmarken (S-E7, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/ui/entdeckerkarte.ts`: Karte im Reiter „Karte“ des Abenteuerbuchs mit Straßen, Gebäuden, eigener Position, gefundenen Lehrkräften (Raute), entdeckten besonderen Orten (Quadrat) und weiteren Entdeckungen (Punkt); Unentdecktes erscheint nicht. Legende in Worten.
+- Neu `src/missions/ziele.ts` (`Missionsziele`): aktive Zielmarken des laufenden Auftrags, nicht gespeichert. Die Minimap bleibt (S-E7) und zeigt Ziele als orangen Ring mit Kreuz, Suchbereiche als gestrichelten Kreis (`src/ui/zielmarken.ts`); die Entdeckerkarte ebenso. Gesetzt werden die Ziele ab SP-6 von der Missionsmechanik.
+- Testschnittstelle `__gma.setzeZiele()`. Tests: neue `tests/unit/progress-karte.test.ts`, `tests/e2e/cross/spielsystem-karte.spec.ts`.
+
+## Unveröffentlicht – SP-4 Abenteuerbuch (16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/ui/abenteuerbuch.ts`: Abenteuerbuch mit den Reitern Übersicht (Rang, XP bis zum nächsten Rang, Zahlen zu Zahlenheim), Lehrkräfte (gefundene mit Porträt, Spezialgebiet, Sternen, Spezialmission; ungefundene als Silhouette mit Rätselhinweis), Orte (Unentdecktes als „???“), Karte (Platzhalter bis SP-5) und Auszeichnungen (Ränge, Meisterabzeichen).
+- Öffnen über den neuen Knopf „Buch“ unter „Menü“ oder Taste B; pausiert die Welt wie das Menü (gleiche Fokusfalle und Eingabesperre), Esc oder B schließt. Menü und Buch stehen untereinander, damit die obere Leiste im Querformat nicht breiter wird.
+- Neu `src/progress/texte.ts`: Rätselhinweise, Spezialgebiete, Titel der Spezialmissionen und Ortsbeschreibungen. **Entwurf, Abnahme durch den Game Director offen.**
+- HUD: Der Menüknopf wird über `data-testid` statt über die Klasse gefunden.
+- Tests: neue `tests/e2e/cross/spielsystem-buch.spec.ts`; `app.spec.ts` erwartet drei Overlays (Menü, Anbieterdialog, Buch).
+
+## Unveröffentlicht – SP-3 Entdeckungen und Einblendungen (S-E1, S-E5, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/progress/entdeckung.ts`: Orte gelten als entdeckt, sobald die Figur (zu Fuß oder im Auto) auf 72 px herankommt; besondere Orte +50 XP, Entdeckungsorte +20 XP, jeweils einmal. Eiskeller und Labor sind Rätselorte und öffnen sich erst über das Zugangsrätsel (SP-6). Der Marktbrunnen liegt am Startpunkt und gilt sofort als entdeckt.
+- Neu `src/ui/einblendungen.ts`: kurze Einblendungen oben mittig (Ort entdeckt, Stern, Rang, Spezialmission, Meisterabzeichen) mit Warteschlange, ohne Bedienung, ruhen während Menü und Dialogen; nach Stern und Rang der Zusatz „Spielstand im Menü sichern“.
+- Weltdarstellung: besondere Orte und Entdeckungsorte tragen keine eingebackene Markierung mehr (sie sollen gefunden werden); Missionsorte unverändert.
+- Tests: neue `tests/unit/progress-entdeckung.test.ts`, `tests/e2e/cross/spielsystem-entdeckung.spec.ts`; Erwartungen in `spielsystem-stufen` und `spielsystem-spielstand` um den Marktbrunnen ergänzt.
+
+## Unveröffentlicht – SP-2 Spielstandscode und Tab-Sicherung (S-E2, S-E3, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/progress/code.ts`: Spielstandscode Version 1 (100 Bit, `GMA-XXXX-XXXX-XXXX-XXXX-XXXX`, Crockford-Base32, CRC-16 erkennt jeden Einzelzeichenfehler und jede Vertauschung benachbarter Zeichen), tolerante Eingabe, verständliche Fehlermeldungen.
+- Spielmenü: „Spielstand sichern“ zeigt den Code mit „Code kopieren“ (Rückfall: Markieren) und Ablagehinweis ohne Namen (S-E4); Hinweis auf ungesicherten Fortschritt.
+- Startbildschirm: „Spielstand laden“ mit Eingabefeld; ungesicherter Fortschritt wird erst nach Bestätigung ersetzt.
+- Neu `src/progress/sitzung.ts`: Tab-Sicherung im `sessionStorage` (nur der Code), Wiederherstellung beim Neuladen, Rückfrage beim Verlassen mit ungesichertem Fortschritt (nicht im E2E-Build).
+- Neue Stildatei `src/ui/spielsystem.css`.
+- Tests: neue `tests/unit/progress-code.test.ts`, `tests/e2e/cross/spielsystem-spielstand.spec.ts`; `weltenauswahl.spec.ts` (Fokusfalle mit „Spielstand laden“) und `app.spec.ts` (ausgeblendete Menüelemente) angepasst.
+
+## Unveröffentlicht – SP-1 Fortschrittskern (S-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- Neu `src/progress/`: Fortschrittsmodell (globales XP-Konto, je Lehrkraft entdeckt, drei Sterne, Spezialmission; entdeckte Orte), zehn Ränge mit den Grenzen aus S-E1, Freischaltung Stufe n + 1 durch Stern auf Stufe n, Spezialmission nach dem ersten Stern, Meisterabzeichen abgeleitet; `ProgressStore` für die Sitzung (in `main.ts`, übersteht Neustarts der Instanz).
+- `balancing.ts`: XP endgültig (S-E1), neue Belohnungen `XP_REWARD` (Spezialmission 100, besonderer Ort 50, Entdeckungsort 20).
+- `MissionController.onCompleted`: genau ein Ereignis beim Übergang zu `completed`; `createApp` bucht XP und Stern. Lehrkräfte gelten beim ersten Gespräch dauerhaft als entdeckt.
+- Annahmedialog: Stufenwahl (Zeile über der Größenwahl, nur bei mehr als einer angebotenen Stufe, gesperrte Stufen sichtbar mit Hinweis) und Sternzeile „Deine Sterne“ bei Lehrkräften.
+- Tests: neue `tests/unit/progress.test.ts`, `tests/e2e/cross/spielsystem-stufen.spec.ts` (mit Stufe-2-Testrezept nur im E2E-Build); Testschnittstelle `__gma.fortschritt()`, `__gma.setzeFortschritt()`.
+
+## Unveröffentlicht – SP-0 Spezifikation Spielsystem (S-E0 bis S-E7, 16.12.2026, 0.9.0-prototype unverändert)
+- Nur Dokumentation: neues Teildokument `SPIELSYSTEM.md` (XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Entdeckerkarte, Spezialmissionen, besondere Orte, Meisterabzeichen; Pakete SP-1 bis SP-8), Datenschutzbewertung `DATENSCHUTZ.md` (K-G), Entscheidungen S-E0 bis S-E7 in `DECISIONS.md`, Verweise im GDD. Kein Code geändert.
+
 ## Unveröffentlicht – ZW-0 bis ZW-3 Generatorfamilien Herr Winkel und Frau Zufall (ZW-A1, Z-E1, ZW-F1, 16.12.2026, 0.9.0-prototype unverändert)
 - Neue Abbildungsarten `diagramm` (Säulen, Balken, Linie), `kreisdiagramm`, `baumdiagramm` und `geo-skizze` (`src/geometry/svgZusatz.ts`).
 - 15 neue Generatorfamilien mit Niveau 1 bis 3, nur Zahl, Bruch und Auswahl: Frau Zufall M05-DAT-01 bis 04, M05-KOM-01; Herr Winkel M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01, M06-SYM-01/02, M06-KON-01 (insgesamt 40 Familien).

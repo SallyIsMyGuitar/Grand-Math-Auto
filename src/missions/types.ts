@@ -24,12 +24,19 @@ export interface RecipeEntry {
   readonly generatorId: GeneratorId;
   /** Technisches Generatorniveau; darf von der Missionsstufe abweichen. */
   readonly generatorLevel: DifficultyLevel;
+  /**
+   * Variantenfilter (E-01a, MS-1): nur Aufgaben dieser Varianten. Parameter bleiben zufällig und seedbasiert; ohne Angabe
+   * bleibt das bisherige Generatorverhalten (alle Varianten).
+   */
+  readonly variants?: readonly string[];
+  /** Alle (gefilterten) Varianten des Eintrags verbinden mehrere Verfahren (E-01b, Stufe 3; Einstufung M-E15). */
+  readonly vernetzend?: true;
 }
 
 /**
  * Rezept einer wiederholbaren Mathematikmission (MISSIONEN_ZAHLENHEIM.md 2.1): Lehrkraft bzw. Anbieter, Stufe und
  * Aufgabenpool. Die Größe ist nicht Teil des Rezepts; sie wird bei der Annahme gewählt (`MissionDefinition`).
- * Der Variantenfilter (E-01a) folgt erst mit einem späteren Paket.
+ * Variantenfilter und Vernetzungskennzeichnung je Pooleintrag (E-01a, E-01b, MS-1).
  */
 export interface MissionRecipe {
   /** Stabile, eindeutige Rezept-ID; zugleich `ActiveMission.missionId`. */
@@ -55,7 +62,18 @@ export interface MissionRecipe {
    * Meisterabzeichen). Fehlt das Feld, gilt die Sternregel (MA-3).
    */
   readonly awardsStar?: false;
+  /**
+   * SP-6: Zweck außerhalb der wiederholbaren Lehrkraftaufträge. `zugang`: Zugangsrätsel eines besonderen Orts (schaltet den
+   * Ort frei, +50 XP); `spezial`: Aufgabenschritt einer Spezialmission (XP erst beim Abschluss der ganzen Mission).
+   * Solche Aufgaben bringen keine Aufgaben-XP und keinen Stern. Fehlt das Feld: gewöhnlicher Auftrag.
+   */
+  readonly zweck?: MissionZweck;
+  /** SP-6: feste Aufgabenzahl (keine Größenwahl im Dialog), z. B. 3 beim Zugangsrätsel. */
+  readonly fixedSize?: MissionSize;
 }
+
+/** SP-6: Zweck einer Aufgabenfolge außerhalb der Lehrkraftaufträge. */
+export type MissionZweck = 'zugang' | 'spezial';
 
 /** Rezept mit gewählter Aufgabenzahl: Grundlage der Aufgabenerzeugung und der Folgeprüfung. */
 export interface MissionDefinition extends MissionRecipe {
@@ -106,6 +124,8 @@ export interface ActiveMission {
   readonly currentIndex: number;
   /** `false`: Mission ohne Stern (aus dem Rezept übernommen, G-E4). Fehlt es, kann ein Stern erreicht werden. */
   readonly awardsStar?: false;
+  /** SP-6: aus dem Rezept übernommen. */
+  readonly zweck?: MissionZweck;
 }
 
 /**
