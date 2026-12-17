@@ -10,6 +10,7 @@ import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../mar
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
+import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
 import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
 
@@ -55,7 +56,7 @@ export interface ContextAction {
 }
 
 /** Beschriftung der unteren Aktionstaste je Anbieterart. */
-export const PROVIDER_ACTION_LABEL: Record<ProviderKind, string> = { teacher: 'Sprechen', terminal: 'Öffnen', npc: 'Sprechen', passant: 'Sprechen' };
+export const PROVIDER_ACTION_LABEL: Record<ProviderKind, string> = { teacher: 'Sprechen', terminal: 'Öffnen', npc: 'Sprechen', passant: 'Sprechen', raetsel: 'Untersuchen' };
 
 /** Beschriftung der unteren Aktionstaste an Außen- und Innentür (GB-1). */
 export const DOOR_ACTION_LABEL = { enter: 'Betreten', exit: 'Verlassen' } as const;
@@ -71,7 +72,7 @@ const FUSSBALL_PREFIX = 'fussball:';
  * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor Tür vor bewegter Person, danach
  * nach ID.
  */
-const TIE_RANK = { vehicle: 0, teacher: 1, npc: 1, terminal: 2, door: 3, exit: 3, passant: 4 } as const;
+const TIE_RANK = { vehicle: 0, teacher: 1, npc: 1, terminal: 2, raetsel: 2, door: 3, exit: 3, passant: 4 } as const;
 
 /** Ziel der unteren Aktionstaste zu Fuß. */
 export type InteractionTarget =
@@ -136,6 +137,10 @@ export class GameCore {
   readonly providers: readonly Provider[];
   /** Entdeckte Lehrkräfte der laufenden Sitzung. Bewusst weder gespeichert noch mit XP verknüpft (GAME-05). */
   readonly discoveredTeacherIds = new Set<string>();
+  /** SP-6: Türen der Rätselorte (Eiskeller, Labor), nicht in `providers` (Minimap). */
+  readonly raetselTueren: readonly Provider[];
+  /** SP-6: Orte, deren Zugangsrätsel gelöst ist; ihre Tür ist danach nicht mehr ansprechbar. Vom Fortschritt gesetzt. */
+  readonly geloesteRaetsel = new Set<string>();
   mode: PlayMode = 'onFoot';
   activeVehicleId: string | null = null;
   /** Wird true, solange die Spielfigur oder das Fahrzeug ein Hindernis berührt. */
@@ -182,6 +187,10 @@ export class GameCore {
     this.providers = map.data.providers;
     const spec = map.spec;
     this.marketVendors = marktVerkaeufer(spec, map.data.providers, map.playerColliders);
+    this.raetselTueren = ZUGANGS_TUEREN.flatMap((t) => {
+      const ort = spec?.places?.find((p) => p.id === t.ortId);
+      return ort ? [{ id: zugangsAnbieter(t.ortId), kind: 'raetsel' as const, displayName: t.name, x: ort.x, y: ort.y, greeting: t.text, concealed: true }] : [];
+    });
     const r = VERKAEUFER_RADIUS;
     const vendorRects = this.marketVendors.map(({ provider: p }) => ({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }));
     const lanes = spec && (options.traffic || options.pedestrians) ? buildLaneGraph(spec) : null;
@@ -544,7 +553,8 @@ export class GameCore {
     if (this.mode !== 'onFoot') return null;
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
-    const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...this.movingProviders()];
+    const tueren = this.raetselTueren.filter((t) => !this.geloesteRaetsel.has(ortVonZugang(t.id) ?? ''));
+    const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...tueren, ...this.movingProviders()];
     for (const provider of inside ? inside.people.map((p) => p.provider) : outside) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });

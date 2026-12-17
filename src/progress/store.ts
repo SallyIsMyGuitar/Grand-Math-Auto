@@ -1,0 +1,103 @@
+// Fortschrittsspeicher der laufenden Sitzung (SP-1): hält den maßgeblichen ProgressState und meldet Änderungen.
+// Lebt außerhalb einer Spielinstanz (main.ts), damit der Fortschritt einen Neustart der Instanz übersteht.
+// Dauerhaft gesichert wird ausschließlich über den Spielstandscode (SP-2, N21).
+
+import {
+  completeSpecialMission,
+  discoverPlace,
+  discoverTeacher,
+  emptyProgress,
+  recordMission,
+  sameProgress,
+  type MissionResult,
+  type ProgressChange,
+  type ProgressEvent,
+  type ProgressState,
+} from './model';
+
+export type ProgressListener = (state: ProgressState, events: readonly ProgressEvent[]) => void;
+
+export class ProgressStore {
+  private current: ProgressState;
+  /** Zuletzt gesicherter Stand (Code angezeigt bzw. geladen); Vergleichsbasis für „ungesichert“. */
+  private saved: ProgressState;
+  private readonly listeners = new Set<ProgressListener>();
+  private readonly savedListeners = new Set<() => void>();
+
+  constructor(initial: ProgressState = emptyProgress()) {
+    this.current = initial;
+    this.saved = initial;
+  }
+
+  get state(): ProgressState {
+    return this.current;
+  }
+
+  /** Fortschritt seit der letzten Sicherung verändert. */
+  get unsaved(): boolean {
+    return !sameProgress(this.current, this.saved);
+  }
+
+  /** Zuletzt gesicherter Stand. */
+  get gesicherterStand(): ProgressState {
+    return this.saved;
+  }
+
+  /** Markiert den aktuellen Stand als gesichert (Code angezeigt oder geladen). */
+  markSaved(): void {
+    this.saved = this.current;
+    for (const l of [...this.savedListeners]) l();
+  }
+
+  /** SP-2: Meldung nach `markSaved` (Tab-Sicherung, Menüanzeige). */
+  onSaved(listener: () => void): () => void {
+    this.savedListeners.add(listener);
+    return () => this.savedListeners.delete(listener);
+  }
+
+  onChange(listener: ProgressListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Ersetzt den gesamten Fortschritt (Laden eines Codes). Der neue Stand gilt als gesichert. */
+  replace(state: ProgressState): void {
+    this.current = state;
+    this.saved = state;
+    this.emit([]);
+  }
+
+  /** Wiederherstellung aus der Tab-Sicherung (SP-2): Stand und zuletzt gesicherter Stand getrennt. */
+  restore(state: ProgressState, saved: ProgressState): void {
+    this.current = state;
+    this.saved = saved;
+    this.emit([]);
+  }
+
+  recordMission(result: MissionResult): readonly ProgressEvent[] {
+    return this.apply(recordMission(this.current, result));
+  }
+
+  discoverTeacher(teacherId: string): readonly ProgressEvent[] {
+    return this.apply(discoverTeacher(this.current, teacherId));
+  }
+
+  discoverPlace(placeId: string): readonly ProgressEvent[] {
+    return this.apply(discoverPlace(this.current, placeId));
+  }
+
+  completeSpecialMission(teacherId: string): readonly ProgressEvent[] {
+    return this.apply(completeSpecialMission(this.current, teacherId));
+  }
+
+  private apply(change: ProgressChange): readonly ProgressEvent[] {
+    if (change.state === this.current) return [];
+    this.current = change.state;
+    this.emit(change.events);
+    return change.events;
+  }
+
+  private emit(events: readonly ProgressEvent[]): void {
+    for (const l of [...this.listeners]) l(this.current, events);
+  }
+}

@@ -6,6 +6,8 @@
  * Auswahl sichtbar ist, läuft keine Spielsimulation (die Spielinstanz ist pausiert und ihre Bildschleife schläft).
  */
 
+import { decodeProgress, rankFor, starCount, type ProgressStore } from '../progress';
+
 /** Ereignis, mit dem das Pausemenü die Rückkehr zur Weltenauswahl anfordert (auf der HUD-Wurzel, sprudelnd). */
 export const WELTENAUSWAHL_EREIGNIS = 'gma:weltenauswahl';
 
@@ -32,6 +34,9 @@ export class Weltenauswahl {
   private readonly start: HTMLButtonElement;
   private readonly onClick: () => void;
   private zerstoert = false;
+  /** SP-2: Bestätigung zum Ersetzen ungesicherten Fortschritts angefordert. */
+  private ersetzenBestaetigen = false;
+  private readonly ladenAufraeumen: (() => void)[] = [];
   /** Vorheriger `inert`-Zustand der gesperrten Geschwister (Spiel, HUD) während der modalen Auswahl. */
   private gesperrt: { el: HTMLElement; inert: boolean }[] = [];
   private readonly onKeydown = (e: KeyboardEvent): void => {
@@ -46,6 +51,8 @@ export class Weltenauswahl {
   constructor(
     private readonly root: HTMLElement,
     onWelt1: () => void,
+    /** SP-2: Fortschritt der Sitzung für „Spielstand laden“; ohne Angabe entfällt der Bereich. */
+    private readonly fortschritt: ProgressStore | null = null,
   ) {
     root.innerHTML = `
       <section class="weltenauswahl" data-testid="weltenauswahl" role="dialog" aria-modal="true" aria-labelledby="wa-titel" aria-describedby="wa-hinweis">
@@ -57,6 +64,16 @@ export class Weltenauswahl {
           <ul class="wa-karten">
             ${WELTEN.map((w) => karte(w)).join('')}
           </ul>
+          ${fortschritt ? `
+          <div class="wa-laden" data-testid="wa-laden">
+            <button type="button" class="wa-laden-knopf" data-testid="wa-laden-knopf" aria-expanded="false" aria-controls="wa-laden-form">Spielstand laden</button>
+            <form class="wa-laden-form" id="wa-laden-form" data-testid="wa-laden-form" hidden>
+              <label class="wa-sr" for="wa-laden-eingabe">Spielstandscode</label>
+              <input id="wa-laden-eingabe" class="wa-laden-eingabe" data-testid="wa-laden-eingabe" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GMA-XXXX-XXXX-XXXX-XXXX-XXXX" />
+              <button type="submit" class="wa-laden-ok" data-testid="wa-laden-ok">Laden</button>
+              <p class="wa-laden-status" data-testid="wa-laden-status" role="status"></p>
+            </form>
+          </div>` : ''}
         </div>
       </section>`;
     this.bereich = root.querySelector<HTMLElement>('.weltenauswahl')!;
@@ -66,9 +83,54 @@ export class Weltenauswahl {
       onWelt1();
     };
     this.start.addEventListener('click', this.onClick);
+    this.ladenEinrichten();
     document.addEventListener('keydown', this.onKeydown, true);
     document.addEventListener('focusin', this.onFocusin, true);
     root.hidden = true;
+  }
+
+  /** SP-2: „Spielstand laden“ mit Eingabefeld; ein gültiger Code ersetzt den Fortschritt (bei ungesichertem nach Bestätigung). */
+  private ladenEinrichten(): void {
+    const knopf = this.root.querySelector<HTMLButtonElement>('[data-testid="wa-laden-knopf"]');
+    const form = this.root.querySelector<HTMLFormElement>('[data-testid="wa-laden-form"]');
+    const eingabe = this.root.querySelector<HTMLInputElement>('[data-testid="wa-laden-eingabe"]');
+    const status = this.root.querySelector<HTMLElement>('[data-testid="wa-laden-status"]');
+    if (!knopf || !form || !eingabe || !status || !this.fortschritt) return;
+    const store = this.fortschritt;
+    const umschalten = (): void => {
+      form.hidden = !form.hidden;
+      knopf.setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) eingabe.focus({ preventScroll: true });
+    };
+    const absenden = (e: Event): void => {
+      e.preventDefault();
+      const r = decodeProgress(eingabe.value);
+      if (!r.ok) {
+        status.textContent = r.message;
+        this.ersetzenBestaetigen = false;
+        return;
+      }
+      if (store.unsaved && !this.ersetzenBestaetigen) {
+        this.ersetzenBestaetigen = true;
+        status.textContent = 'Dein aktueller Fortschritt ist noch nicht gesichert und wird ersetzt. Tippe zum Bestätigen noch einmal auf „Laden“.';
+        return;
+      }
+      this.ersetzenBestaetigen = false;
+      store.replace(r.state);
+      const rang = rankFor(r.state.xp);
+      status.textContent = `Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${starCount(r.state)} von 24 Sternen. Wähle jetzt Welt 1.`;
+    };
+    const eingabeGeaendert = (): void => {
+      this.ersetzenBestaetigen = false;
+    };
+    knopf.addEventListener('click', umschalten);
+    form.addEventListener('submit', absenden);
+    eingabe.addEventListener('input', eingabeGeaendert);
+    this.ladenAufraeumen.push(
+      () => knopf.removeEventListener('click', umschalten),
+      () => form.removeEventListener('submit', absenden),
+      () => eingabe.removeEventListener('input', eingabeGeaendert),
+    );
   }
 
   get sichtbar(): boolean {
@@ -95,7 +157,7 @@ export class Weltenauswahl {
 
   /** Fokussierbare Elemente der Auswahl (deaktivierte Platzhalter zählen nicht). */
   private fokussierbar(): HTMLElement[] {
-    return [...this.bereich.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+    return [...this.bereich.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[hidden]'));
   }
 
   /** Tab/Shift+Tab zyklisch innerhalb der Auswahl; mit nur einem Element bleibt der Fokus dort. */
@@ -127,6 +189,7 @@ export class Weltenauswahl {
     if (this.zerstoert) return;
     this.zerstoert = true;
     this.start.removeEventListener('click', this.onClick);
+    for (const f of this.ladenAufraeumen.splice(0)) f();
     document.removeEventListener('keydown', this.onKeydown, true);
     document.removeEventListener('focusin', this.onFocusin, true);
     this.hintergrundSperren(false);
