@@ -13,7 +13,7 @@ type Api = {
   markt(): { verkaeufer: { id: string; x: number; y: number }[] };
   setzeBall(x: number, y: number): void;
   fussball(): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null;
-  gebaeude(): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] };
+  gebaeude(): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number }; exitSide: 'N' | 'S' | 'O' | 'W' }[] };
   resetStats(): void;
   failGeneration(fail: boolean): void;
   destroy(): void;

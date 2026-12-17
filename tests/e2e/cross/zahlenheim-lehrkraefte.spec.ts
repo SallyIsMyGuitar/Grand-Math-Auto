@@ -75,12 +75,14 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
   });
 });
 
-// ZH-21: Minimap-Sichtbarkeit nach Entdeckung (Muster aus `providers.spec.ts`: Pixel im Inneren der Raute).
+// ZH-21: Minimap-Sichtbarkeit nach Entdeckung (Muster aus `providers.spec.ts`: Pixel im Inneren der Raute). LK-2: Die Raute
+// trägt in der Mitte den Anfangsbuchstaben; gemessen wird deshalb links neben dem Buchstaben, noch innerhalb der Raute.
 const minimapPixel = (page: import('@playwright/test').Page, p: { x: number; y: number }, mapWidth: number) =>
   page.getByTestId('minimap').evaluate(
     (c: HTMLCanvasElement, a) => {
       const scale = c.width / a.mapWidth;
-      const d = c.getContext('2d')!.getImageData(Math.round(a.p.x * scale), Math.round(a.p.y * scale), 1, 1).data;
+      const u = Math.max(2, c.width / 60);
+      const d = c.getContext('2d')!.getImageData(Math.round(a.p.x * scale - 1.85 * u), Math.round(a.p.y * scale), 1, 1).data;
       return (d[0]! << 16) | (d[1]! << 8) | d[2]!;
     },
     { p, mapWidth },

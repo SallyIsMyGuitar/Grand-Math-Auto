@@ -1,26 +1,28 @@
 import Phaser from 'phaser';
-import type { Door, Furniture, Interior, RoomTemplate } from '../interiors';
-import { PALETTE_V2 as P } from './chunks/palette';
+import type { Decor, Door, Furniture, Interior } from '../interiors';
+import type { Rect } from '../world/types';
+import { PALETTE_V2 as P, stufe } from './chunks/palette';
 import { passantBild } from './pixelArt/passanten';
 import { createPixelPassant } from './pixelArt/pixelLayer';
 import { createPedestrianGraphic } from './worldRenderer';
 
-// Darstellung der betretbaren Gebäude (GB-1/GB-2): Türblätter an den Außenwänden und die Innenräume außerhalb der
-// Kartenfläche. Reine Darstellung in Palette v2; Kollision und Türen kommen aus `src/interiors`. Die Chunk-Darstellung
-// der Karte bleibt unberührt (eigene Grafikobjekte über den Chunks).
+// Darstellung der betretbaren Gebäude: Türblätter an den Außenwänden und die Innenräume außerhalb der Kartenfläche.
+// IR-1: Jeder Raum zeigt Boden, Wandfarbe, Einrichtung und Wandschmuck seines Gebäudes (Daten in `src/interiors/rooms.ts`),
+// dazu ein Namensschild an der Rückwand. Reine Darstellung in Palette v2; Kollision und Türen kommen aus `src/interiors`.
 
 /** Türen liegen über den Chunks (Tiefe 0) und unter Figuren und Fahrzeugen. */
 export const DOOR_DEPTH = 1;
 const ROOM_DEPTH = 1;
 const NPC_DEPTH = 4;
 
+type G = Phaser.GameObjects.Graphics;
+
 /** Türblatt mit Rahmen, Klinke und Stufe auf der Gebäudekante. */
-export function drawDoors(scene: Phaser.Scene, doors: readonly Door[]): Phaser.GameObjects.Graphics {
+export function drawDoors(scene: Phaser.Scene, doors: readonly Door[]): G {
   const g = scene.add.graphics().setDepth(DOOR_DEPTH);
   for (const d of doors) {
     const m = d.mark;
     const vertical = d.side === 'O' || d.side === 'W';
-    // Stufe vor der Tür
     g.fillStyle(P.N5, 1);
     if (vertical) g.fillRect(d.side === 'O' ? m.x + m.w : m.x - 4, m.y - 2, 4, m.h + 4);
     else g.fillRect(m.x - 2, d.side === 'S' ? m.y + m.h : m.y - 4, m.w + 4, 4);
@@ -38,122 +40,902 @@ export function drawDoors(scene: Phaser.Scene, doors: readonly Door[]): Phaser.G
   return g;
 }
 
-const FLOOR: Record<RoomTemplate, { base: number; line: number; alt: number }> = {
-  laden: { base: P.E3, line: P.E2, alt: P.E4 },
-  saal: { base: P.H3, line: P.H2, alt: P.H4 },
-  halle: { base: P.N6, line: P.N5, alt: P.N7 },
-  werkstatt: { base: P.N5, line: P.N4, alt: P.S2 },
-  stall: { base: P.E4, line: P.E3, alt: P.N7 },
-};
+const col = (name: string): number => (P as Record<string, number>)[name] ?? P.N5;
 
-/** Boden mit Dielen (Holz), Fliesen (Halle) oder Estrich (Werkstatt, Stall). */
-function drawFloor(g: Phaser.GameObjects.Graphics, room: Interior): void {
+// ---------------------------------------------------------------- Boden
+
+function drawFloor(g: G, room: Interior): void {
   const f = room.floor;
-  const c = FLOOR[room.template];
-  g.fillStyle(c.base, 1);
+  const base = col(room.design.floor.base);
+  const mu = col(room.design.floor.muster);
+  g.fillStyle(base, 1);
   g.fillRect(f.x, f.y, f.w, f.h);
-  if (room.template === 'halle') {
-    g.fillStyle(c.alt, 1);
-    for (let y = 0; y < f.h; y += 16) for (let x = (y / 16) % 2 === 0 ? 0 : 16; x < f.w; x += 32) g.fillRect(f.x + x, f.y + y, 16, 16);
-    return;
-  }
-  if (room.template === 'laden' || room.template === 'saal') {
-    g.fillStyle(c.line, 1);
-    for (let y = 8; y < f.h; y += 8) g.fillRect(f.x, f.y + y, f.w, 1);
-    for (let y = 0, row = 0; y < f.h; y += 8, row++) for (let x = (row * 37) % 64; x < f.w; x += 64) g.fillRect(f.x + x, f.y + y, 1, 8);
-    return;
-  }
-  // Estrich bzw. Stroh: fest verteilte Flecken (deterministisch).
-  g.fillStyle(c.line, 1);
-  for (let i = 0; i < 90; i++) {
-    const x = (i * 73) % f.w;
-    const y = (i * 41 + (i % 7) * 13) % f.h;
-    g.fillRect(f.x + x, f.y + y, room.template === 'stall' ? 6 : 3, room.template === 'stall' ? 1 : 3);
+  g.fillStyle(mu, 1);
+  switch (room.design.floor.art) {
+    case 'dielen': {
+      // Dielen quer zur längeren Raumseite, versetzte Stöße
+      const horiz = f.w >= f.h;
+      const len = horiz ? f.w : f.h;
+      const across = horiz ? f.h : f.w;
+      for (let a = 8, row = 0; a <= across; a += 8, row++) {
+        if (horiz) g.fillRect(f.x, f.y + a - 1, len, 1);
+        else g.fillRect(f.x + a - 1, f.y, 1, len);
+        for (let b = (row * 37) % 64; b < len; b += 64) {
+          if (horiz) g.fillRect(f.x + b, f.y + a - 8, 1, 7);
+          else g.fillRect(f.x + a - 8, f.y + b, 7, 1);
+        }
+      }
+      break;
+    }
+    case 'fliesen':
+      for (let y = 0; y < f.h; y += 16) for (let x = (y / 16) % 2 === 0 ? 0 : 16; x < f.w; x += 32) g.fillRect(f.x + x, f.y + y, 16, 16);
+      break;
+    case 'kacheln':
+      for (let y = 0; y < f.h; y += 8) g.fillRect(f.x, f.y + y, f.w, 1);
+      for (let x = 0; x < f.w; x += 8) g.fillRect(f.x + x, f.y, 1, f.h);
+      break;
+    case 'stein':
+      // Große Steinplatten im Verband
+      for (let y = 0, row = 0; y < f.h; y += 24, row++) {
+        g.fillRect(f.x, f.y + y, f.w, 1);
+        for (let x = row % 2 === 0 ? 0 : 20; x < f.w; x += 40) g.fillRect(f.x + x, f.y + y, 1, 24);
+      }
+      break;
+    case 'hallenboden':
+      for (let y = 0; y < f.h; y += 6) g.fillRect(f.x, f.y + y, f.w, 1);
+      break;
+    case 'teppichboden':
+      for (let y = 2; y < f.h; y += 4) for (let x = (y % 8) === 2 ? 0 : 2; x < f.w; x += 4) g.fillRect(f.x + x, f.y + y, 1, 1);
+      break;
+    case 'estrich':
+      for (let i = 0; i < Math.floor((f.w * f.h) / 600); i++) {
+        const x = (i * 73) % f.w;
+        const y = (i * 41 + (i % 7) * 13) % f.h;
+        g.fillRect(f.x + x, f.y + y, 3, 2);
+      }
+      break;
+    case 'stroh':
+      for (let i = 0; i < Math.floor((f.w * f.h) / 180); i++) {
+        const x = (i * 73) % (f.w - 6);
+        const y = (i * 41 + (i % 7) * 13) % f.h;
+        if (i % 2 === 0) g.fillRect(f.x + x, f.y + y, 6, 1);
+        else g.fillRect(f.x + x + 2, f.y + y, 1, 4);
+      }
+      break;
   }
 }
 
-const FURNITURE: Record<Furniture['kind'], { top: number; side: number; light: number }> = {
-  theke: { top: P.H2, side: P.H1, light: P.H3 },
-  regal: { top: P.E2, side: P.E1, light: P.E3 },
-  tisch: { top: P.H3, side: P.H2, light: P.H4 },
-  bank: { top: P.H2, side: P.H1, light: P.H3 },
-  pult: { top: P.E2, side: P.E1, light: P.E4 },
-  werkbank: { top: P.N4, side: P.N2, light: P.N5 },
-  heu: { top: P.E4, side: P.E3, light: P.N7 },
-  kiste: { top: P.E3, side: P.E2, light: P.E4 },
-};
+// ---------------------------------------------------------------- Bausteine
 
-const WAREN = [P.A2, P.A3, P.A4, P.A1, P.A5, P.A6, P.A7, P.W3];
-
-function drawFurniture(g: Phaser.GameObjects.Graphics, fu: Furniture, seed: number): void {
-  const r = fu.rect;
-  const c = FURNITURE[fu.kind];
+/** Möbelkörper mit Schlagschatten, Seitenfläche, Deckfläche und Lichtkante. */
+function box(g: G, r: Rect, side: number, top: number, light?: number): void {
   g.fillStyle(P.N0, 0.35);
   g.fillRect(r.x + 2, r.y + 3, r.w, r.h);
-  g.fillStyle(c.side, 1);
+  g.fillStyle(side, 1);
   g.fillRect(r.x, r.y, r.w, r.h);
-  g.fillStyle(c.top, 1);
-  g.fillRect(r.x + 1, r.y + 1, r.w - 2, r.h - 4);
-  g.fillStyle(c.light, 1);
-  g.fillRect(r.x + 1, r.y + 1, r.w - 2, 1);
-  if (fu.kind === 'regal') {
-    // Waren in den Fächern
-    const vertical = r.h > r.w;
-    const n = Math.floor((vertical ? r.h : r.w) / 8);
-    for (let i = 0; i < n; i++) {
-      g.fillStyle(WAREN[(i + seed) % WAREN.length]!, 1);
-      if (vertical) g.fillRect(r.x + 4, r.y + 4 + i * 8, r.w - 8, 4);
-      else g.fillRect(r.x + 3 + i * 8, r.y + 4, 4, r.h - 9);
-    }
-  } else if (fu.kind === 'kiste') {
-    g.fillStyle(c.side, 1);
-    g.fillRect(r.x + 2, r.y + Math.floor(r.h / 2) - 2, r.w - 4, 2);
-    g.fillRect(r.x + Math.floor(r.w / 2) - 1, r.y + 2, 2, r.h - 6);
-  } else if (fu.kind === 'heu') {
-    g.fillStyle(c.side, 1);
-    for (let y = 5; y < r.h - 4; y += 5) g.fillRect(r.x + 2 + ((y * 3) % 7), r.y + y, r.w - 8, 1);
-  } else if (fu.kind === 'werkbank') {
-    g.fillStyle(P.A2, 1);
-    g.fillRect(r.x + 6, r.y + 5, 8, 3);
-    g.fillStyle(P.N7, 1);
-    g.fillRect(r.x + 18, r.y + 6, 10, 2);
-  } else if (fu.kind === 'theke') {
-    g.fillStyle(P.N8, 1);
-    g.fillRect(r.x + 10, r.y + 4, 10, 6);
-    g.fillStyle(P.A1, 1);
-    g.fillRect(r.x + r.w - 26, r.y + 4, 14, 8);
+  g.fillStyle(top, 1);
+  g.fillRect(r.x + 1, r.y + 1, r.w - 2, Math.max(1, r.h - 4));
+  if (light !== undefined) {
+    g.fillStyle(light, 1);
+    g.fillRect(r.x + 1, r.y + 1, r.w - 2, 1);
   }
 }
 
-/** Ein Innenraum: Wände, Boden, Einrichtung, Ausgang und Raumname. */
-function drawRoom(scene: Phaser.Scene, room: Interior, seed: number): Phaser.GameObjects.GameObject[] {
-  const g = scene.add.graphics().setDepth(ROOM_DEPTH);
-  const b = room.bounds;
-  g.fillStyle(P.N2, 1);
-  g.fillRect(b.x, b.y, b.w, b.h);
-  g.fillStyle(P.N3, 1);
-  g.fillRect(b.x + 2, b.y + 2, b.w - 4, 2);
-  drawFloor(g, room);
-  // Schatten der Nordwand auf dem Boden
-  g.fillStyle(P.N0, 0.25);
-  g.fillRect(room.floor.x, room.floor.y, room.floor.w, 4);
-  room.furniture.forEach((fu, i) => drawFurniture(g, fu, seed + i));
-  // Ausgang: Öffnung, Fußmatte, Pfeil nach unten
+/** Reihe kleiner Rechtecke entlang der längeren Seite (Waren, Bücher, Brote …). */
+function reihe(g: G, r: Rect, farben: readonly number[], step: number, dicke: number, rand = 3, seed = 0): void {
+  const horiz = r.w >= r.h;
+  const len = horiz ? r.w : r.h;
+  const tiefe = horiz ? r.h : r.w;
+  const n = Math.floor((len - 2 * rand) / step);
+  for (let i = 0; i < n; i++) {
+    g.fillStyle(farben[(i + seed) % farben.length]!, 1);
+    const a = rand + i * step;
+    const t = Math.min(dicke, tiefe - 2 * rand);
+    if (horiz) g.fillRect(r.x + a, r.y + rand, step - 2, t);
+    else g.fillRect(r.x + rand, r.y + a, t, step - 2);
+  }
+}
+
+const WAREN = [P.A2, P.A3, P.A4, P.A1, P.A5, P.A6, P.A7, P.W3];
+const BUECHER = [P.R2, P.A4, P.G3, P.A1, P.R3, P.B2, P.A5, P.E2, P.W2];
+
+function streifen(g: G, r: Rect, farbe: number, abstand: number): void {
+  g.fillStyle(farbe, 1);
+  if (r.w >= r.h) for (let x = r.x + abstand; x < r.x + r.w - 1; x += abstand) g.fillRect(x, r.y + 1, 1, r.h - 2);
+  else for (let y = r.y + abstand; y < r.y + r.h - 1; y += abstand) g.fillRect(r.x + 1, y, r.w - 2, 1);
+}
+
+function kreis(g: G, cx: number, cy: number, rad: number, farbe: number, alpha = 1): void {
+  g.fillStyle(farbe, alpha);
+  g.fillCircle(cx, cy, rad);
+}
+
+// ---------------------------------------------------------------- Einrichtung
+
+function drawFurniture(g: G, fu: Furniture, seed: number): void {
+  const r = fu.rect;
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  const horiz = r.w >= r.h;
+  switch (fu.kind) {
+    case 'theke':
+      box(g, r, P.H1, P.H2, P.H3);
+      g.fillStyle(P.N8, 1);
+      g.fillRect(r.x + 6, r.y + 4, 8, 5);
+      g.fillStyle(P.A1, 1);
+      g.fillRect(r.x + r.w - 16, r.y + 4, 10, 6);
+      break;
+    case 'regal':
+      box(g, r, P.E1, P.E2, P.E3);
+      reihe(g, r, WAREN, 8, 6, 3, seed);
+      break;
+    case 'tisch':
+    case 'lesetisch':
+    case 'esstisch':
+      box(g, r, P.H2, fu.kind === 'lesetisch' ? P.E2 : P.H3, P.H4);
+      // Stühle an den Längsseiten
+      g.fillStyle(P.E2, 1);
+      for (let i = 0; i < 2; i++) {
+        if (horiz) {
+          g.fillRect(r.x + r.w / 4 + i * (r.w / 2) - 4, r.y - 6, 8, 5);
+          g.fillRect(r.x + r.w / 4 + i * (r.w / 2) - 4, r.y + r.h + 1, 8, 5);
+        } else {
+          g.fillRect(r.x - 6, r.y + r.h / 4 + i * (r.h / 2) - 4, 5, 8);
+          g.fillRect(r.x + r.w + 1, r.y + r.h / 4 + i * (r.h / 2) - 4, 5, 8);
+        }
+      }
+      if (fu.kind === 'lesetisch') {
+        // Leselampe und aufgeschlagenes Buch
+        kreis(g, r.x + 6, r.y + 6, 3, P.A1);
+        g.fillStyle(P.N8, 1);
+        g.fillRect(cx - 6, cy - 3, 12, 7);
+        g.fillStyle(P.N5, 1);
+        g.fillRect(cx, cy - 3, 1, 7);
+      } else if (fu.kind === 'esstisch') {
+        kreis(g, cx, cy, 4, P.N8);
+        kreis(g, cx, cy, 2, P.A2);
+        g.fillStyle(P.N8, 1);
+        g.fillRect(r.x + 6, r.y + 5, 6, 6);
+        g.fillRect(r.x + r.w - 12, r.y + r.h - 12, 6, 6);
+      } else {
+        kreis(g, cx, cy, 3, P.A6);
+      }
+      break;
+    case 'tischrund':
+      g.fillStyle(P.N0, 0.35);
+      g.fillCircle(cx + 2, cy + 3, r.w / 2);
+      g.fillStyle(P.E2, 1);
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) g.fillCircle(cx + dx * (r.w / 2 + 2), cy + dy * (r.h / 2 + 2), 4);
+      kreis(g, cx, cy, r.w / 2, P.N8);
+      kreis(g, cx, cy, r.w / 2 - 2, P.N7);
+      kreis(g, cx - 3, cy - 2, 2, P.A7);
+      break;
+    case 'bank':
+    case 'kirchenbank':
+      box(g, r, P.H1, P.H2, P.H3);
+      streifen(g, r, P.H1, 12);
+      break;
+    case 'pult':
+    case 'lehrerpult':
+      box(g, r, P.E1, P.E2, P.E4);
+      g.fillStyle(P.N8, 1);
+      g.fillRect(r.x + 6, r.y + 3, 10, 7);
+      g.fillStyle(P.A4, 1);
+      g.fillRect(r.x + r.w - 14, r.y + 4, 8, 3);
+      kreis(g, cx, cy - 1, 3, P.A2);
+      break;
+    case 'werkbank':
+      box(g, r, P.N2, P.N4, P.N5);
+      g.fillStyle(P.A2, 1);
+      g.fillRect(r.x + 6, r.y + 5, 8, 3);
+      g.fillStyle(P.N7, 1);
+      g.fillRect(r.x + 18, r.y + 6, 10, 2);
+      g.fillStyle(P.A1, 1);
+      g.fillRect(r.x + r.w - 14, r.y + 4, 4, 8);
+      break;
+    case 'heu':
+      box(g, r, P.E3, P.E4, P.N7);
+      g.fillStyle(P.E3, 1);
+      for (let y = 5; y < r.h - 4; y += 5) g.fillRect(r.x + 2 + ((y * 3) % 7), r.y + y, r.w - 8, 1);
+      g.fillStyle(P.E2, 1);
+      if (horiz) for (let x = r.x + 12; x < r.x + r.w; x += 20) g.fillRect(x, r.y, 2, r.h);
+      else for (let y = r.y + 12; y < r.y + r.h; y += 20) g.fillRect(r.x, y, r.w, 2);
+      break;
+    case 'kiste':
+    case 'kartoffelkiste':
+      box(g, r, P.E2, P.E3, P.E4);
+      g.fillStyle(P.E2, 1);
+      g.fillRect(r.x + 2, r.y + Math.floor(r.h / 2) - 1, r.w - 4, 2);
+      g.fillRect(r.x + Math.floor(r.w / 2) - 1, r.y + 2, 2, r.h - 6);
+      if (fu.kind === 'kartoffelkiste') {
+        for (let i = 0; i < 8; i++) kreis(g, r.x + 5 + ((i * 7) % (r.w - 8)), r.y + 5 + ((i * 5) % (r.h - 9)), 2.5, i % 2 ? P.E4 : P.S3);
+      }
+      break;
+    case 'ofen':
+      // Gemauerter Backofen mit Glut
+      box(g, r, P.R1, P.R2, P.R3);
+      g.fillStyle(P.R1, 1);
+      for (let y = r.y + 6; y < r.y + r.h - 4; y += 6) g.fillRect(r.x + 1, y, r.w - 2, 1);
+      g.fillStyle(P.N1, 1);
+      g.fillRect(cx - 14, r.y + r.h - 16, 28, 12);
+      g.fillStyle(P.R4, 1);
+      g.fillRect(cx - 12, r.y + r.h - 10, 24, 5);
+      g.fillStyle(P.A1, 1);
+      g.fillRect(cx - 8, r.y + r.h - 8, 16, 2);
+      break;
+    case 'brotregal':
+      box(g, r, P.E1, P.E2, P.E3);
+      for (let x = r.x + 4, i = 0; x < r.x + r.w - 10; x += 12, i++) {
+        g.fillStyle(i % 3 === 0 ? P.H2 : i % 3 === 1 ? P.E4 : P.H3, 1);
+        g.fillEllipse(x + 5, cy - 1, 10, 7);
+        g.fillStyle(P.H4, 1);
+        g.fillRect(x + 3, cy - 3, 4, 1);
+      }
+      break;
+    case 'vitrine':
+    case 'eistheke':
+    case 'kiosk':
+      // Theke mit Glasaufsatz und Auslage
+      box(g, r, P.H1, P.H2, P.H3);
+      g.fillStyle(P.W4, 1);
+      g.fillRect(r.x + 3, r.y + 3, r.w - 6, r.h - 9);
+      if (fu.kind === 'eistheke') {
+        const eis = [P.A7, P.N8, P.H2, P.A3, P.A1, P.R4, P.A5, P.E4];
+        for (let i = 0, x = r.x + 5; x < r.x + r.w - 14; x += 14, i++) {
+          g.fillStyle(P.B3, 1);
+          g.fillRect(x, r.y + 5, 12, r.h - 13);
+          g.fillStyle(eis[i % eis.length]!, 1);
+          g.fillRect(x + 1, r.y + 6, 10, r.h - 15);
+        }
+      } else if (fu.kind === 'kiosk') {
+        reihe(g, { x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 9 }, [P.A1, P.A2, P.A6, P.A3], 10, 6, 2, seed);
+      } else {
+        for (let i = 0, x = r.x + 6; x < r.x + r.w - 12; x += 14, i++) {
+          g.fillStyle(i % 2 === 0 ? P.A7 : P.H2, 1);
+          g.fillCircle(x + 5, cy - 2, 5);
+          g.fillStyle(P.N8, 1);
+          g.fillRect(x + 3, cy - 5, 4, 2);
+        }
+      }
+      g.fillStyle(P.N8, 0.5);
+      g.fillRect(r.x + 4, r.y + 4, r.w - 8, 1);
+      break;
+    case 'eistruhe':
+    case 'kuehlregal':
+      box(g, r, P.B2, P.W4, P.N8);
+      g.fillStyle(P.W3, 1);
+      g.fillRect(r.x + 3, r.y + 3, r.w - 6, r.h - 8);
+      reihe(g, { x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 8 }, fu.kind === 'eistruhe' ? [P.A7, P.N8, P.A1, P.A3] : [P.N8, P.A1, P.A2, P.A3, P.W2], 8, 4, 2, seed);
+      break;
+    case 'saecke':
+      for (let i = 0; i < 3; i++) {
+        const y = r.y + i * (r.h / 3);
+        g.fillStyle(P.N0, 0.3);
+        g.fillEllipse(cx + 2, y + r.h / 6 + 3, r.w, r.h / 3);
+        g.fillStyle(P.N7, 1);
+        g.fillEllipse(cx, y + r.h / 6, r.w, r.h / 3);
+        g.fillStyle(P.N5, 1);
+        g.fillRect(cx - 4, y + r.h / 6 - 1, 8, 2);
+      }
+      break;
+    case 'altar':
+      box(g, r, P.N5, P.N8, P.N8);
+      g.fillStyle(P.A1, 1);
+      g.fillRect(r.x + 2, r.y + r.h - 6, r.w - 4, 2);
+      g.fillRect(cx - 1, r.y + 3, 2, 9);
+      g.fillRect(cx - 4, r.y + 5, 8, 2);
+      break;
+    case 'kerze':
+      g.fillStyle(P.A1, 1);
+      g.fillRect(cx - 3, cy + 1, 6, 4);
+      g.fillStyle(P.N8, 1);
+      g.fillRect(cx - 1, cy - 3, 3, 6);
+      kreis(g, cx, cy - 5, 2, P.A6);
+      kreis(g, cx, cy - 5, 4, P.A1, 0.3);
+      break;
+    case 'orgel':
+      box(g, r, P.H1, P.H2, P.H3);
+      for (let i = 0, x = r.x + 3; x < r.x + r.w - 3; x += 5, i++) {
+        const h = 8 + ((i * 5) % 12);
+        g.fillStyle(P.N6, 1);
+        g.fillRect(x, r.y + 2, 3, h);
+        g.fillStyle(P.N8, 1);
+        g.fillRect(x, r.y + 2, 1, h);
+      }
+      g.fillStyle(P.N8, 1);
+      g.fillRect(r.x + 4, r.y + r.h - 8, r.w - 8, 3);
+      break;
+    case 'taufstein':
+      kreis(g, cx + 2, cy + 3, r.w / 2, P.N0, 0.35);
+      kreis(g, cx, cy, r.w / 2, P.N5);
+      kreis(g, cx, cy, r.w / 2 - 3, P.W3);
+      kreis(g, cx - 2, cy - 2, 2, P.W4);
+      break;
+    case 'schulbank':
+      box(g, r, P.E2, P.E4, P.N7);
+      // zwei Plätze mit Heften, Stühle davor
+      g.fillStyle(P.B2, 1);
+      if (horiz) for (const x of [r.x + r.w / 4, r.x + (3 * r.w) / 4]) g.fillRect(x - 5, r.y + r.h + 2, 10, 5);
+      else for (const y of [r.y + r.h / 4, r.y + (3 * r.h) / 4]) g.fillRect(r.x + r.w + 2, y - 5, 5, 10);
+      g.fillStyle(P.N8, 1);
+      if (horiz) for (const x of [r.x + r.w / 4, r.x + (3 * r.w) / 4]) g.fillRect(x - 4, r.y + 4, 8, 6);
+      else for (const y of [r.y + r.h / 4, r.y + (3 * r.h) / 4]) g.fillRect(r.x + 4, y - 4, 6, 8);
+      break;
+    case 'buecherregal':
+      box(g, r, P.E1, P.E2, P.E3);
+      reihe(g, r, BUECHER, 4, r.w >= r.h ? r.h - 7 : r.w - 7, 2, seed);
+      break;
+    case 'globus':
+      kreis(g, cx + 2, cy + 3, r.w / 2, P.N0, 0.35);
+      kreis(g, cx, cy, r.w / 2, P.W2);
+      g.fillStyle(P.G3, 1);
+      g.fillRect(cx - 4, cy - 3, 5, 4);
+      g.fillRect(cx + 1, cy + 1, 4, 3);
+      g.lineStyle(1, P.A1, 1);
+      g.strokeCircle(cx, cy, r.w / 2);
+      break;
+    case 'schalter':
+      // Amtsschalter: Tresen mit Glasscheibe und Nummernanzeige
+      box(g, r, P.B1, P.B2, P.B3);
+      g.fillStyle(P.W4, 0.8);
+      if (horiz) g.fillRect(r.x + 4, r.y + 2, r.w - 8, 4);
+      else g.fillRect(r.x + 2, r.y + 4, 4, r.h - 8);
+      g.fillStyle(P.N0, 1);
+      g.fillRect(cx - 7, cy, 14, 6);
+      g.fillStyle(P.R4, 1);
+      g.fillRect(cx - 5, cy + 2, 3, 2);
+      g.fillRect(cx - 1, cy + 2, 3, 2);
+      g.fillRect(cx + 3, cy + 2, 3, 2);
+      break;
+    case 'aktenschrank':
+      box(g, r, P.S1, P.S2, P.S3);
+      streifen(g, r, P.S1, 10);
+      reihe(g, r, [P.A1, P.A4, P.A3], 10, 3, 4, seed);
+      break;
+    case 'pflanze':
+      g.fillStyle(P.H2, 1);
+      g.fillRect(cx - 4, cy, 8, 7);
+      kreis(g, cx, cy - 1, r.w / 2 - 1, P.G2);
+      kreis(g, cx - 2, cy - 3, 3, P.G3);
+      kreis(g, cx + 3, cy, 3, P.G4);
+      break;
+    case 'gondel':
+    case 'snackregal':
+    case 'hofregal':
+      box(g, r, P.N4, P.N6, P.N8);
+      if (fu.kind === 'hofregal') {
+        reihe(g, r, [P.N8, P.E4, P.S3, P.A2, P.G3], 8, 6, 3, seed);
+      } else {
+        reihe(g, r, fu.kind === 'snackregal' ? [P.A2, P.A1, P.A6, P.A4] : WAREN, 6, 4, 2, seed);
+        g.fillStyle(P.N4, 1);
+        if (horiz) g.fillRect(r.x + 1, cy, r.w - 2, 1);
+        else g.fillRect(cx, r.y + 1, 1, r.h - 2);
+        reihe(g, horiz ? { x: r.x, y: cy, w: r.w, h: r.h / 2 } : { x: cx, y: r.y, w: r.w / 2, h: r.h }, WAREN, 6, 4, 2, seed + 3);
+      }
+      break;
+    case 'kasse':
+      // Kassentisch mit Band und Kasse
+      box(g, r, P.N2, P.N4, P.N5);
+      g.fillStyle(P.N1, 1);
+      if (horiz) g.fillRect(r.x + 3, r.y + 4, r.w * 0.6, r.h - 10);
+      else g.fillRect(r.x + 4, r.y + 3, r.w - 10, r.h * 0.6);
+      g.fillStyle(P.N6, 1);
+      g.fillRect(r.x + r.w - 12, r.y + r.h - 12, 9, 8);
+      g.fillStyle(P.A3, 1);
+      g.fillRect(r.x + r.w - 10, r.y + r.h - 11, 5, 2);
+      break;
+    case 'obststand':
+      box(g, r, P.E2, P.E3, P.E4);
+      for (let i = 0; i < 18; i++) {
+        const fx = r.x + 5 + ((i * 11) % (r.w - 10));
+        const fy = r.y + 5 + Math.floor(i / 6) * ((r.h - 10) / 3);
+        kreis(g, fx, fy + 2, 3, [P.A2, P.A3, P.A1, P.A6][i % 4]!);
+      }
+      break;
+    case 'einkaufswagen':
+      g.lineStyle(1, P.N5, 1);
+      g.strokeRect(r.x + 1, r.y + 1, r.w - 6, r.h - 4);
+      g.fillStyle(P.N6, 0.6);
+      g.fillRect(r.x + 2, r.y + 2, r.w - 8, r.h - 6);
+      g.fillStyle(P.A2, 1);
+      g.fillRect(r.x + r.w - 5, r.y + 2, 4, r.h - 6);
+      break;
+    case 'hochregal':
+      // Schwerlastregal mit orangen Stützen und Paletten
+      box(g, r, P.B1, P.B2, P.B3);
+      reihe(g, r, [P.E3, P.E4, P.H3, P.A4], 14, horiz ? r.h - 8 : r.w - 8, 3, seed);
+      g.fillStyle(P.A6, 1);
+      if (horiz) for (let x = r.x; x < r.x + r.w; x += 28) g.fillRect(x, r.y, 2, r.h);
+      else for (let y = r.y; y < r.y + r.h; y += 28) g.fillRect(r.x, y, r.w, 2);
+      break;
+    case 'bretter':
+      box(g, r, P.H1, P.H3, P.H4);
+      g.fillStyle(P.H2, 1);
+      if (horiz) for (let y = r.y + 4; y < r.y + r.h - 3; y += 4) g.fillRect(r.x + 1, y, r.w - 2, 1);
+      else for (let x = r.x + 4; x < r.x + r.w - 3; x += 4) g.fillRect(x, r.y + 1, 1, r.h - 2);
+      break;
+    case 'farben':
+      box(g, r, P.N2, P.N4, P.N5);
+      for (let i = 0, x = r.x + 4; x < r.x + r.w - 8; x += 10, i++) {
+        kreis(g, x + 4, cy, 4, P.N6);
+        kreis(g, x + 4, cy, 3, [P.A2, P.A4, P.A3, P.A1, P.A5, P.N8][i % 6]!);
+      }
+      break;
+    case 'palette':
+      box(g, r, P.E2, P.E3, P.E4);
+      g.fillStyle(P.H4, 1);
+      g.fillRect(r.x + 3, r.y + 3, r.w - 6, r.h - 8);
+      g.fillStyle(P.H3, 1);
+      g.fillRect(r.x + 3, cy - 1, r.w - 6, 1);
+      g.fillRect(cx - 1, r.y + 3, 1, r.h - 8);
+      g.fillStyle(P.N1, 1);
+      g.fillRect(r.x + 3, r.y + 8, r.w - 6, 1);
+      break;
+    case 'stapler':
+      box(g, r, P.N1, P.A1, P.A1);
+      g.fillStyle(P.N1, 1);
+      g.fillRect(r.x + 4, r.y + 6, r.w - 8, r.h * 0.4);
+      g.fillStyle(P.N5, 1);
+      g.fillRect(r.x + 6, r.y + r.h - 4, 3, 6);
+      g.fillRect(r.x + r.w - 9, r.y + r.h - 4, 3, 6);
+      break;
+    case 'hebebuehne': {
+      // Hebebühne mit Auto darauf
+      g.fillStyle(P.A1, 1);
+      g.fillRect(r.x, r.y + 4, 6, r.h - 8);
+      g.fillRect(r.x + r.w - 6, r.y + 4, 6, r.h - 8);
+      g.fillStyle(P.N1, 1);
+      g.fillRect(r.x + 1, r.y + 6, 4, 4);
+      g.fillRect(r.x + r.w - 5, r.y + 6, 4, 4);
+      const car: Rect = horiz ? { x: r.x + 10, y: r.y + 8, w: r.w - 20, h: r.h - 16 } : { x: r.x + 8, y: r.y + 10, w: r.w - 16, h: r.h - 20 };
+      box(g, car, P.R1, P.R3, P.R4);
+      g.fillStyle(P.W4, 1);
+      if (horiz) {
+        g.fillRect(car.x + car.w * 0.3, car.y + 4, car.w * 0.12, car.h - 10);
+        g.fillRect(car.x + car.w * 0.62, car.y + 4, car.w * 0.1, car.h - 10);
+      } else {
+        g.fillRect(car.x + 4, car.y + car.h * 0.3, car.w - 8, car.h * 0.12);
+        g.fillRect(car.x + 4, car.y + car.h * 0.62, car.w - 8, car.h * 0.1);
+      }
+      g.fillStyle(P.N1, 1);
+      for (const [fx, fy] of [[0.15, 0], [0.85, 0], [0.15, 1], [0.85, 1]] as const) {
+        if (horiz) g.fillRect(car.x + car.w * fx - 5, car.y + fy * car.h - 2, 10, 4);
+        else g.fillRect(car.x + fy * car.w - 2, car.y + car.h * fx - 5, 4, 10);
+      }
+      break;
+    }
+    case 'reifen':
+      for (let i = 0; i < 3; i++) {
+        const y = r.y + 4 + i * ((r.h - 8) / 2);
+        kreis(g, cx + 2, y + 3, r.w / 2 - 2, P.N0, 0.35);
+        kreis(g, cx, y, r.w / 2 - 2, P.N1);
+        kreis(g, cx, y, r.w / 4, P.N4);
+      }
+      break;
+    case 'oelfass':
+    case 'fass':
+      kreis(g, cx + 2, cy + 3, r.w / 2, P.N0, 0.35);
+      kreis(g, cx, cy, r.w / 2, fu.kind === 'fass' ? P.H2 : P.A4);
+      kreis(g, cx, cy, r.w / 2 - 3, fu.kind === 'fass' ? P.H3 : P.W2);
+      g.lineStyle(1, fu.kind === 'fass' ? P.N2 : P.N8, 1);
+      g.strokeCircle(cx, cy, r.w / 2 - 1);
+      break;
+    case 'werkzeugwagen':
+      box(g, r, P.R1, P.R2, P.R3);
+      g.fillStyle(P.N5, 1);
+      g.fillRect(r.x + 3, r.y + 4, r.w - 6, 2);
+      g.fillRect(r.x + 3, r.y + 9, r.w - 6, 2);
+      break;
+    case 'kaffeeautomat':
+    case 'automat':
+      box(g, r, P.N1, fu.kind === 'automat' ? P.A2 : P.N2, P.N4);
+      g.fillStyle(P.W4, 1);
+      g.fillRect(r.x + 3, r.y + 3, r.w - 10, r.h - 10);
+      reihe(g, { x: r.x + 3, y: r.y + 3, w: r.w - 10, h: r.h - 10 }, [P.A1, P.A2, P.A3, P.H1], 4, 3, 1, seed);
+      g.fillStyle(P.A1, 1);
+      g.fillRect(r.x + r.w - 6, r.y + 4, 3, 3);
+      break;
+    case 'zeitungsstand':
+      box(g, r, P.N2, P.N4, P.N5);
+      reihe(g, r, [P.N8, P.N7, P.A2, P.N8], 6, 4, 2, seed);
+      break;
+    case 'bar':
+      // Tresen mit Zapfhahn und Gläsern
+      box(g, r, P.H1, P.H2, P.H3);
+      g.fillStyle(P.N6, 1);
+      g.fillRect(cx - 2, r.y + 3, 4, 8);
+      g.fillStyle(P.A1, 1);
+      for (let x = r.x + 8; x < r.x + r.w - 8; x += 18) g.fillRect(x, r.y + r.h - 9, 4, 5);
+      // Barhocker davor
+      g.fillStyle(P.R2, 1);
+      if (horiz) for (let x = r.x + 10; x < r.x + r.w - 6; x += 24) g.fillCircle(x, r.y + r.h + 6, 4);
+      else for (let y = r.y + 10; y < r.y + r.h - 6; y += 24) g.fillCircle(r.x + r.w + 6, y, 4);
+      break;
+    case 'pokalvitrine':
+      box(g, r, P.H1, P.W4, P.N8);
+      for (let i = 0, x = r.x + 6; x < r.x + r.w - 6; x += 12, i++) {
+        g.fillStyle(i % 2 === 0 ? P.A1 : P.N6, 1);
+        g.fillRect(x, r.y + 4, 6, 4);
+        g.fillRect(x + 2, r.y + 8, 2, 4);
+        g.fillRect(x + 1, r.y + 12, 4, 2);
+      }
+      break;
+    case 'turnkasten':
+      box(g, r, P.H2, P.N8, P.N8);
+      g.fillStyle(P.H3, 1);
+      g.fillRect(r.x + 1, r.y + 6, r.w - 2, r.h - 10);
+      streifen(g, { x: r.x, y: r.y + 6, w: r.w, h: r.h - 10 }, P.H1, 6);
+      break;
+    case 'ballwagen':
+      box(g, r, P.N2, P.N4, P.N5);
+      kreis(g, r.x + 7, r.y + 7, 5, P.A6);
+      kreis(g, r.x + r.w - 7, r.y + 8, 5, P.N8);
+      kreis(g, cx, r.y + r.h - 7, 5, P.A6);
+      break;
+    case 'spinde':
+      box(g, r, P.B1, P.A4, P.W3);
+      streifen(g, r, P.B1, 10);
+      g.fillStyle(P.N8, 1);
+      if (horiz) for (let x = r.x + 7; x < r.x + r.w; x += 10) g.fillRect(x, cy - 1, 1, 3);
+      break;
+    case 'drehkreuz':
+      kreis(g, cx, cy, 3, P.N5);
+      g.lineStyle(2, P.N6, 1);
+      g.lineBetween(cx - 7, cy, cx + 7, cy);
+      g.lineBetween(cx, cy - 7, cx, cy + 7);
+      break;
+    case 'traktor': {
+      // Traktor von oben: grüne Haube, Kabine, große Hinterräder
+      const front = horiz;
+      g.fillStyle(P.N1, 1);
+      if (front) {
+        g.fillRect(r.x + 6, r.y, 22, 10);
+        g.fillRect(r.x + 6, r.y + r.h - 10, 22, 10);
+        g.fillRect(r.x + r.w - 20, r.y + 4, 14, 8);
+        g.fillRect(r.x + r.w - 20, r.y + r.h - 12, 14, 8);
+      } else {
+        g.fillRect(r.x, r.y + 6, 10, 22);
+        g.fillRect(r.x + r.w - 10, r.y + 6, 10, 22);
+        g.fillRect(r.x + 4, r.y + r.h - 20, 8, 14);
+        g.fillRect(r.x + r.w - 12, r.y + r.h - 20, 8, 14);
+      }
+      const body: Rect = front ? { x: r.x + 4, y: r.y + 10, w: r.w - 8, h: r.h - 20 } : { x: r.x + 10, y: r.y + 4, w: r.w - 20, h: r.h - 8 };
+      box(g, body, P.G2, P.G3, P.G4);
+      g.fillStyle(P.N1, 1);
+      if (front) g.fillRect(body.x + 4, body.y + 3, 26, body.h - 8);
+      else g.fillRect(body.x + 3, body.y + 4, body.w - 8, 26);
+      g.fillStyle(P.W4, 0.8);
+      if (front) g.fillRect(body.x + 6, body.y + 5, 22, body.h - 12);
+      else g.fillRect(body.x + 5, body.y + 6, body.w - 12, 22);
+      break;
+    }
+    case 'kuh': {
+      g.fillStyle(P.N0, 0.3);
+      g.fillEllipse(cx + 2, cy + 3, r.w, r.h);
+      g.fillStyle(P.N8, 1);
+      g.fillEllipse(cx, cy, r.w - 6, r.h);
+      g.fillStyle(P.N1, 1);
+      g.fillEllipse(cx - 4, cy - 3, 9, 6);
+      g.fillEllipse(cx + 6, cy + 3, 7, 5);
+      const kopf = horiz ? { x: r.x + r.w - 6, y: cy } : { x: cx, y: r.y + r.h - 6 };
+      kreis(g, kopf.x, kopf.y, 5, P.N8);
+      kreis(g, kopf.x + (horiz ? 3 : 0), kopf.y + (horiz ? 0 : 3), 2.5, P.A7);
+      break;
+    }
+    case 'trog':
+      box(g, r, P.E1, P.E2, P.E3);
+      g.fillStyle(P.G4, 1);
+      g.fillRect(r.x + 3, r.y + 3, r.w - 6, r.h - 8);
+      break;
+    case 'herd':
+      box(g, r, P.N2, P.N5, P.N6);
+      for (const [dx, dy] of [[0.3, 0.35], [0.7, 0.35], [0.3, 0.7], [0.7, 0.7]] as const) kreis(g, r.x + r.w * dx, r.y + r.h * dy, 4, P.N1);
+      kreis(g, r.x + r.w * 0.3, r.y + r.h * 0.35, 2, P.R4);
+      break;
+    case 'kuechenzeile':
+      box(g, r, P.N5, P.N7, P.N8);
+      g.fillStyle(P.W3, 1);
+      g.fillRect(cx - 8, r.y + 3, 16, r.h - 8);
+      reihe(g, { x: r.x, y: r.y, w: r.w / 3, h: r.h }, [P.A2, P.A3, P.A1], 7, 5, 3, seed);
+      break;
+    default:
+      box(g, r, P.E1, P.E2, P.E3);
+  }
+}
+
+// ---------------------------------------------------------------- Deko
+
+function drawDecor(g: G, d: Decor): void {
+  const r = d.rect;
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  const horiz = r.w >= r.h;
+  switch (d.kind) {
+    case 'laeufer':
+      g.fillStyle(P.R2, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.A1, 1);
+      if (horiz) {
+        g.fillRect(r.x, r.y + 2, r.w, 1);
+        g.fillRect(r.x, r.y + r.h - 3, r.w, 1);
+      } else {
+        g.fillRect(r.x + 2, r.y, 1, r.h);
+        g.fillRect(r.x + r.w - 3, r.y, 1, r.h);
+      }
+      break;
+    case 'teppich':
+      g.fillStyle(P.A5, 0.85);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.lineStyle(2, P.A1, 0.9);
+      g.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
+      break;
+    case 'matte':
+      g.fillStyle(P.N2, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      streifen(g, r, P.N4, 3);
+      break;
+    case 'turnmatte':
+      g.fillStyle(P.A4, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.lineStyle(1, P.W1, 1);
+      g.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+      break;
+    case 'spielfeld':
+      g.lineStyle(2, P.A2, 0.9);
+      g.strokeRect(r.x, r.y, r.w, r.h);
+      if (horiz) g.lineBetween(cx, r.y, cx, r.y + r.h);
+      else g.lineBetween(r.x, cy, r.x + r.w, cy);
+      g.strokeCircle(cx, cy, Math.min(r.w, r.h) / 6);
+      g.lineStyle(2, P.A4, 0.9);
+      g.strokeRect(r.x + 10, r.y + 10, r.w - 20, r.h - 20);
+      break;
+    case 'warnlinie':
+      for (let i = 0; i < (horiz ? r.w : r.h); i += 8) {
+        g.fillStyle(i % 16 === 0 ? P.A1 : P.N1, 1);
+        if (horiz) g.fillRect(r.x + i, r.y, Math.min(8, r.w - i), r.h);
+        else g.fillRect(r.x, r.y + i, r.w, Math.min(8, r.h - i));
+      }
+      break;
+    case 'fahrspur':
+      g.fillStyle(P.A1, 0.9);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      break;
+    case 'oelfleck':
+      g.fillStyle(P.N1, 0.5);
+      g.fillEllipse(cx, cy, r.w, r.h);
+      break;
+    case 'strohhaufen':
+      g.fillStyle(P.E4, 1);
+      g.fillEllipse(cx, cy, r.w, r.h);
+      g.fillStyle(P.N7, 1);
+      for (let i = 0; i < 6; i++) g.fillRect(r.x + 4 + ((i * 7) % (r.w - 8)), r.y + 3 + ((i * 5) % (r.h - 6)), 5, 1);
+      break;
+    case 'huhn':
+      kreis(g, cx, cy, 3.5, P.N8);
+      g.fillStyle(P.A2, 1);
+      g.fillRect(cx - 1, cy - 5, 2, 2);
+      g.fillStyle(P.A6, 1);
+      g.fillRect(cx + 3, cy - 1, 2, 1);
+      break;
+    // Wandschmuck (liegt im Wandstreifen der Rückwand)
+    case 'fenster':
+      g.fillStyle(P.N8, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.W3, 1);
+      g.fillRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+      g.fillStyle(P.W4, 1);
+      g.fillRect(r.x + 2, r.y + 2, 3, r.h - 4);
+      g.fillStyle(P.N8, 1);
+      g.fillRect(cx, r.y, 1, r.h);
+      break;
+    case 'buntglas': {
+      const farben = [P.A2, P.A4, P.A1, P.A3, P.A5];
+      g.fillStyle(P.N1, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle(farben[i % farben.length]!, 1);
+        const px = r.x + 1 + (i % 3) * ((r.w - 2) / 3);
+        const py = r.y + 1 + Math.floor(i / 3) * ((r.h - 2) / 2);
+        g.fillRect(px, py, (r.w - 2) / 3 - 1, (r.h - 2) / 2 - 1);
+      }
+      break;
+    }
+    case 'bild':
+      g.fillStyle(P.H2, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.G4, 1);
+      g.fillRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+      g.fillStyle(P.W3, 1);
+      g.fillRect(r.x + 2, r.y + 2, r.w - 4, (r.h - 4) / 2);
+      break;
+    case 'uhr':
+      kreis(g, cx, cy, r.w / 2, P.N8);
+      g.lineStyle(1, P.N1, 1);
+      g.strokeCircle(cx, cy, r.w / 2);
+      g.lineBetween(cx, cy, cx, cy - r.h / 2 + 2);
+      g.lineBetween(cx, cy, cx + r.w / 2 - 3, cy);
+      break;
+    case 'tafel':
+      g.fillStyle(P.H2, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.G1, 1);
+      g.fillRect(r.x + 2, r.y + 1, r.w - 4, r.h - 3);
+      // Kreideschrift: kleine Rechnung
+      g.fillStyle(P.N8, 1);
+      for (let i = 0, x = r.x + 8; x < r.x + r.w - 16; x += 10, i++) g.fillRect(x, r.y + 4 + (i % 2) * 3, i % 3 === 1 ? 3 : 6, 1);
+      break;
+    case 'stadtplan':
+      g.fillStyle(P.N8, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.G4, 1);
+      g.fillRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+      g.fillStyle(P.N5, 1);
+      g.fillRect(r.x + 2, cy, r.w - 4, 1);
+      g.fillRect(cx, r.y + 2, 1, r.h - 4);
+      g.fillStyle(P.W3, 1);
+      g.fillRect(r.x + 4, r.y + 3, 6, 3);
+      g.fillStyle(P.R3, 1);
+      g.fillRect(cx + 3, cy + 2, 3, 2);
+      break;
+    case 'wimpel':
+      g.fillStyle(P.N5, 1);
+      g.fillRect(r.x, r.y + 1, r.w, 1);
+      for (let i = 0; i < 3; i++) {
+        g.fillStyle([P.A2, P.N8, P.G3][i]!, 1);
+        const x = r.x + 1 + i * (r.w / 3);
+        g.fillTriangle(x, r.y + 2, x + r.w / 3 - 1, r.y + 2, x + r.w / 6, r.y + r.h - 1);
+      }
+      break;
+    case 'dartscheibe':
+      kreis(g, cx, cy, r.w / 2, P.N1);
+      kreis(g, cx, cy, r.w / 2 - 2, P.A2);
+      kreis(g, cx, cy, r.w / 4, P.A3);
+      kreis(g, cx, cy, 1, P.A1);
+      break;
+    case 'werkzeugwand':
+      g.fillStyle(P.E3, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.N2, 1);
+      for (let x = r.x + 4, i = 0; x < r.x + r.w - 4; x += 8, i++) g.fillRect(x, r.y + 2 + (i % 2), 2, r.h - 5);
+      g.fillStyle(P.A2, 1);
+      g.fillRect(r.x + 3, r.y + 2, 3, 3);
+      break;
+    case 'basketballkorb':
+      g.fillStyle(P.N8, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.lineStyle(1, P.A2, 1);
+      g.strokeRect(cx - 4, r.y + 3, 8, 5);
+      g.lineStyle(2, P.A6, 1);
+      g.strokeCircle(cx, r.y + r.h + 4, 5);
+      break;
+    case 'sprossenwand':
+      g.fillStyle(P.H2, 1);
+      for (let x = r.x; x < r.x + r.w; x += 14) g.fillRect(x, r.y, 2, r.h);
+      g.fillStyle(P.H3, 1);
+      for (let y = r.y + 2; y < r.y + r.h; y += 3) g.fillRect(r.x, y, r.w, 1);
+      break;
+    case 'rettungsring':
+      kreis(g, cx, cy, r.w / 2, P.R3);
+      kreis(g, cx, cy, r.w / 2 - 3, col('W3'));
+      g.fillStyle(P.N8, 1);
+      g.fillRect(cx - 1, r.y, 2, 3);
+      g.fillRect(cx - 1, r.y + r.h - 3, 2, 3);
+      break;
+    case 'preistafel':
+      g.fillStyle(P.N1, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.N8, 1);
+      for (let y = r.y + 3; y < r.y + r.h - 2; y += 4) {
+        g.fillRect(r.x + 3, y, r.w * 0.5, 1);
+        g.fillStyle(P.A1, 1);
+        g.fillRect(r.x + r.w - 10, y, 6, 1);
+        g.fillStyle(P.N8, 1);
+      }
+      break;
+    case 'kreuz':
+      g.fillStyle(P.A1, 1);
+      g.fillRect(cx - 1, r.y, 3, r.h);
+      g.fillRect(r.x + 2, r.y + 3, r.w - 4, 2);
+      break;
+    case 'regalbrett':
+      g.fillStyle(P.E2, 1);
+      g.fillRect(r.x, r.y + r.h - 3, r.w, 3);
+      reihe(g, r, WAREN, 6, r.h - 5, 1);
+      break;
+  }
+}
+
+const WAND_DEKO = new Set<Decor['kind']>(['fenster', 'buntglas', 'bild', 'uhr', 'tafel', 'stadtplan', 'wimpel', 'dartscheibe', 'werkzeugwand', 'basketballkorb', 'sprossenwand', 'rettungsring', 'preistafel', 'kreuz', 'regalbrett']);
+
+/** Ausgang: Öffnung, Fußmatte und Pfeil durch die Tür hinaus. */
+function drawExit(g: G, room: Interior): void {
   const m = room.exitMark;
+  const e = room.exitDir;
   g.fillStyle(P.N0, 1);
   g.fillRect(m.x, m.y, m.w, m.h);
+  // Fußmatte innen vor der Öffnung
+  const vertical = e.x !== 0;
+  const mat: Rect = vertical
+    ? { x: e.x > 0 ? m.x - 10 : m.x + m.w + 2, y: m.y + 2, w: 8, h: m.h - 4 }
+    : { x: m.x + 2, y: e.y > 0 ? m.y - 10 : m.y + m.h + 2, w: m.w - 4, h: 8 };
   g.fillStyle(P.R2, 1);
-  g.fillRect(m.x + 2, m.y - 10, m.w - 4, 8);
+  g.fillRect(mat.x, mat.y, mat.w, mat.h);
   g.fillStyle(P.R3, 1);
-  g.fillRect(m.x + 4, m.y - 8, m.w - 8, 1);
+  if (vertical) g.fillRect(mat.x + 2, mat.y + 2, 1, mat.h - 4);
+  else g.fillRect(mat.x + 2, mat.y + 2, mat.w - 4, 1);
+  // Pfeil zeigt aus dem Raum
+  const cx = m.x + m.w / 2;
+  const cy = m.y + m.h / 2;
+  const s = 5;
   g.fillStyle(P.N8, 1);
-  g.fillTriangle(m.x + m.w / 2 - 5, m.y + 4, m.x + m.w / 2 + 5, m.y + 4, m.x + m.w / 2, m.y + 10);
-  const label = scene.add
-    .text(b.x + b.w / 2, b.y + 4, room.label.toUpperCase(), { fontFamily: "'Press Start 2P', monospace", fontSize: '8px', color: '#fbf3de' })
+  const nx = -e.y;
+  const ny = e.x;
+  g.fillTriangle(cx - e.x * 2 + nx * s, cy - e.y * 2 + ny * s, cx - e.x * 2 - nx * s, cy - e.y * 2 - ny * s, cx + e.x * 4, cy + e.y * 4);
+}
+
+/** Wandfarbe mit Sockel, Lichtkante und Schatten auf dem Boden. */
+function drawWalls(g: G, room: Interior): void {
+  const b = room.bounds;
+  const f = room.floor;
+  const wand = col(room.design.wall);
+  g.fillStyle(P.N1, 1);
+  g.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4);
+  g.fillStyle(wand, 1);
+  g.fillRect(b.x, b.y, b.w, b.h);
+  // Lichtkante oben, dunkle Sockelleiste zur Innenfläche
+  g.fillStyle(stufe(wand, 1), 1);
+  g.fillRect(b.x + 1, b.y + 1, b.w - 2, 2);
+  g.fillStyle(stufe(wand, -2), 1);
+  g.fillRect(f.x - 2, f.y - 2, f.w + 4, 2);
+  g.fillRect(f.x - 2, f.y + f.h, f.w + 4, 2);
+  g.fillRect(f.x - 2, f.y - 2, 2, f.h + 4);
+  g.fillRect(f.x + f.w, f.y - 2, 2, f.h + 4);
+}
+
+/** Namensschild: hängt mittig über dem Raum, außerhalb der Wand, damit es keinen Wandschmuck verdeckt. */
+function drawSign(scene: Phaser.Scene, g: G, room: Interior): Phaser.GameObjects.Text {
+  const b = room.bounds;
+  const y = b.y - 20;
+  const text = scene.add
+    .text(b.x + b.w / 2, y + 3, room.label.toUpperCase(), { fontFamily: "'Press Start 2P', monospace", fontSize: '8px', color: '#fbf3de' })
     .setOrigin(0.5, 0)
-    .setDepth(ROOM_DEPTH + 0.1)
+    .setDepth(ROOM_DEPTH + 0.2)
     .setResolution(2);
-  return [g, label];
+  const w = text.width + 12;
+  const x = b.x + b.w / 2 - w / 2;
+  // Aufhängung
+  g.fillStyle(P.N5, 1);
+  g.fillRect(x + 8, y + 14, 1, 6);
+  g.fillRect(x + w - 9, y + 14, 1, 6);
+  g.fillStyle(P.N1, 1);
+  g.fillRect(x - 1, y - 1, w + 2, 16);
+  g.fillStyle(P.E2, 1);
+  g.fillRect(x, y, w, 14);
+  g.fillStyle(P.E3, 1);
+  g.fillRect(x + 1, y + 1, w - 2, 1);
+  g.fillStyle(P.A1, 1);
+  g.fillRect(x + 2, y + 2, 1, 1);
+  g.fillRect(x + w - 3, y + 2, 1, 1);
+  return text;
+}
+
+/** Ein Innenraum: Wände, Boden, Deko, Einrichtung, Ausgang und Namensschild. */
+function drawRoom(scene: Phaser.Scene, room: Interior, seed: number): Phaser.GameObjects.GameObject[] {
+  const g = scene.add.graphics().setDepth(ROOM_DEPTH);
+  drawWalls(g, room);
+  drawFloor(g, room);
+  for (const d of room.decor) if (!WAND_DEKO.has(d.kind)) drawDecor(g, d);
+  // Schatten der Wände auf dem Boden
+  g.fillStyle(P.N0, 0.22);
+  g.fillRect(room.floor.x, room.floor.y, room.floor.w, 4);
+  g.fillRect(room.floor.x, room.floor.y, 3, room.floor.h);
+  room.furniture.forEach((fu, i) => drawFurniture(g, fu, seed + i));
+  drawExit(g, room);
+  const sign = drawSign(scene, g, room);
+  // Wandschmuck über der Wand, aber nicht unter dem Schild
+  const w = scene.add.graphics().setDepth(ROOM_DEPTH + 0.1);
+  for (const d of room.decor) if (WAND_DEKO.has(d.kind)) drawDecor(w, d);
+  return [g, w, sign];
 }
 
 /** Alle Innenräume samt Aufgaben-NPCs; einmal angelegt, die Kamera zeigt jeweils nur einen. */

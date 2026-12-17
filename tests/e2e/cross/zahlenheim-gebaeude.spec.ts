@@ -38,6 +38,8 @@ test('Bäckerei: hineinlaufen, Frau Krume ansprechen, hinauslaufen', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('dialog')).toBeHidden();
 
+  // IR-2: Innentür auf derselben Seite wie die Außentür (Bäckerei: Süden)
+  expect(room.exitSide).toBe('S');
   await teleport(page, room.exit.x, room.exit.y - 4);
   await frames(page, 2);
   await page.keyboard.down('ArrowDown');
@@ -48,5 +50,33 @@ test('Bäckerei: hineinlaufen, Frau Krume ansprechen, hinauslaufen', async ({ pa
   expect(Math.hypot(out.player.x - door.x, out.player.y - door.y)).toBeLessThan(32);
   await frames(page, 3);
   expect((await snap(page)).camera.x).toBeLessThan(out.map.width);
+  expect(errors).toEqual([]);
+});
+
+test('IR-2: Eisdiele (Tür im Norden): nach unten hinein, weiter nach unten in den Raum, nach oben hinaus', async ({ page }) => {
+  const errors = await openGame(page, '', null);
+  const { doors, interiors } = await gebaeude(page);
+  const door = doors.find((d) => d.interiorId === 'innen-eisdiele')!;
+  const room = interiors.find((i) => i.id === 'innen-eisdiele')!;
+  expect(door.inward).toBe('S');
+  expect(room.exitSide).toBe('N');
+  await teleport(page, door.x, door.y);
+  await frames(page, 2);
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(async () => (await snap(page)).interiorId, { timeout: 15_000 }).toBe('innen-eisdiele');
+  const start = (await snap(page)).player;
+  // Gehaltene Taste führt in den Raum hinein (nach unten), nicht wieder hinaus
+  await frames(page, 20);
+  const later = await snap(page);
+  expect(later.interiorId).toBe('innen-eisdiele');
+  expect(later.player.y).toBeGreaterThan(start.y);
+  await page.keyboard.up('ArrowDown');
+  await teleport(page, room.exit.x, room.exit.y + 4);
+  await frames(page, 2);
+  await page.keyboard.down('ArrowUp');
+  await expect.poll(async () => (await snap(page)).interiorId, { timeout: 15_000 }).toBeNull();
+  await page.keyboard.up('ArrowUp');
+  const out = await snap(page);
+  expect(Math.hypot(out.player.x - door.x, out.player.y - door.y)).toBeLessThan(32);
   expect(errors).toEqual([]);
 });

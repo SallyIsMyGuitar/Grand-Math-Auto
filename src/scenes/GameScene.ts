@@ -14,6 +14,7 @@ import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { passantBild } from './pixelArt/passanten';
 import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
+import { LehrkraftPfeil } from './lehrkraftPfeil';
 import { SpezialMarken } from './spezialMarke';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
@@ -65,6 +66,8 @@ export class GameScene extends Phaser.Scene {
   private cameraInterior: string | null | undefined = undefined;
   /** Lehrkraftfiguren der Welt (ZH-22); Pose nur aus den Simulationsschritten. */
   private teacherFigures: WorldFigure[] = [];
+  /** LK-1: Pfeile über den Lehrkräften (unentdeckt blinkend, gefunden ruhig). */
+  private teacherArrows: LehrkraftPfeil[] = [];
   private loop!: FixedStepLoop;
   /** SP-6: Zeichnung gesuchter Gegenstände und ihr letzter Stand. */
   private gegenstandGfx: Phaser.GameObjects.Graphics | null = null;
@@ -94,6 +97,11 @@ export class GameScene extends Phaser.Scene {
 
   get gameCore(): GameCore {
     return this.core;
+  }
+
+  /** LK-1: Pfeile über den Lehrkräften (nur lesend; Testschnittstelle). */
+  get arrowStates(): { id: string; x: number; y: number; alpha: number; visible: boolean }[] {
+    return this.teacherArrows.map((a) => ({ id: a.id, x: a.gfx.x, y: a.gfx.y, alpha: a.gfx.alpha, visible: a.gfx.visible }));
   }
 
   /** Lehrkraftfiguren (nur lesend; Testschnittstelle): Kennung, Pose, Tiefe und Position. */
@@ -179,8 +187,10 @@ export class GameScene extends Phaser.Scene {
 
     // Lehrkräfte aus dem Charakterkatalog: individuelle Vektorfiguren (ZH-22); alle übrigen Anbieter (Diedorf-Fixture) unverändert.
     this.teacherFigures = [];
+    this.teacherArrows = [];
     for (const p of this.core.providers) {
       const teacher = p.kind === 'teacher' ? getTeacher(p.id) : undefined;
+      if (teacher) this.teacherArrows.push(new LehrkraftPfeil(this, p.id, p.x, p.y));
       if (teacher && this.glatt && hasGlattTeacher(p.id)) this.teacherFigures.push(new GlattTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
       else if (teacher && this.pixel && hasPixelTeacher(p.id)) this.teacherFigures.push(new PixelTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
       else if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
@@ -393,6 +403,7 @@ export class GameScene extends Phaser.Scene {
     this.spezialMarkenZeichnen();
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
+    for (const a of this.teacherArrows) a.update(this.simSteps, this.core.discoveredTeacherIds.has(a.id));
     this.interiorView?.update(this.simSteps);
     this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
