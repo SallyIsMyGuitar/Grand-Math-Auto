@@ -4,6 +4,7 @@
 
 import { getMissionDefinition, missionRecipes, recipeEntries } from '../missions/definitions';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize } from '../missions/types';
+import type { Spezialmission } from '../missions/spezial';
 
 /** Die 25 technisch freigegebenen Generatorfamilien (P2.2.1 bis P2.2.5); keine davon ist fachlich freigegeben. */
 export const TECHNICALLY_RELEASED_GENERATOR_IDS = [
@@ -62,9 +63,48 @@ export const fixtureMissionRecipes: readonly MissionRecipe[] = [
 ];
 
 /** Katalog des E2E-Builds: produktive Rezepte plus Diedorf-Testmissionen. */
-export const testMissionCatalog: readonly MissionRecipe[] = /* @__PURE__ */ missionRecipes.concat(fixtureMissionRecipes);
+/**
+ * SP-1: Stufe-2-Rezept nur für den E2E-Build, damit Stufenwahl und Freischaltung prüfbar sind, bevor die echten Rezepte
+ * der Stufen 2 und 3 angeboten werden. Ein angebotenes echtes Rezept gleicher Stufe hat Vorrang (es steht im Katalog vorn).
+ */
+export const STAGE_FIXTURE_RECIPE: MissionRecipe = {
+  id: 'herr-ziffer-s2-testfixture',
+  type: 'math_challenge',
+  providerId: 'herr-ziffer',
+  topicId: 'RS-M5-LB2',
+  title: 'Testauftrag Stufe 2',
+  description: 'Nur im Testbuild: Aufgaben auf Generatorniveau 2.',
+  stage: 2,
+  pool: /* @__PURE__ */ recipeEntries(['M05-INT-01', 'M05-INT-02'], 2),
+  distinctGenerators: false,
+  offered: true,
+};
+
+export const testMissionCatalog: readonly MissionRecipe[] = /* @__PURE__ */ missionRecipes.concat(fixtureMissionRecipes, [STAGE_FIXTURE_RECIPE]);
 
 /** Definition aus dem Testkatalog (Vorgabe: Standardauftrag). */
 export function testMissionDefinition(id: MissionId, size: MissionSize = 5): MissionDefinition {
   return getMissionDefinition(id, size, testMissionCatalog);
 }
+
+/**
+ * SP-6: Testspezialmission (nur E2E-Build) für Frau Bruchmann mit allen fünf Schrittarten und je einer Aufgabe in den
+ * Aufgabenschritten. Kein Spielinhalt.
+ */
+export const TEST_SPEZIALMISSION: Spezialmission = {
+  id: 'test-spezial-bruchmann',
+  lehrkraft: 'frau-bruchmann',
+  titel: 'Testspezialmission',
+  einleitung: 'Nur im Testbuild: alle Schrittarten nacheinander.',
+  abschluss: 'Testspezialmission geschafft.',
+  offered: true,
+  schritte: [
+    { id: 'liefern', art: 'liefern', auftrag: 'Hol das Testpaket am Marktbrunnen ab.', abholen: { ort: 'ort-entdeckung-marktbrunnen' }, abholName: 'Marktbrunnen', ziel: { ort: 'ort-entdeckung-kirchturmuhr' }, zielName: 'Kirchturmuhr' },
+    { id: 'suchen', art: 'suchen', auftrag: 'Such den Testschlüssel bei der alten Linde.', gegenstand: 'Testschlüssel', ziel: { x: 1790, y: 1240 }, zielName: 'Alte Linde' },
+    { id: 'erkunden', art: 'erkunden', auftrag: 'Schau dir den Laboreingang an.', ziel: { ort: 'ort-mission-laboreingang' }, zielName: 'Laboreingang' },
+    { id: 'raetsel', art: 'raetsel', auftrag: 'Löse das Testrätsel am Laboreingang.', ziel: { ort: 'ort-mission-laboreingang' }, zielName: 'Laboreingang', aufgaben: { pool: /* @__PURE__ */ recipeEntries(['M06-FRAC-01'], 1), anzahl: 1 } },
+    { id: 'mathe', art: 'mathematik', auftrag: 'Geh zurück zu Frau Bruchmann.', ziel: { lehrkraft: true }, zielName: 'Frau Bruchmann', aufgaben: { pool: /* @__PURE__ */ recipeEntries(['M06-FRAC-02'], 1), anzahl: 1 } },
+  ],
+};
+
+export const testSpezialKatalog: readonly Spezialmission[] = [TEST_SPEZIALMISSION];

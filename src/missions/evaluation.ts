@@ -34,12 +34,13 @@ const XP_BY_RATING: Record<TaskRating, number> = {
   none: 0,
 };
 
-/** XP und Stern einer Mission. Grundlage für die Ergebnisübersicht; die Werte sind vorläufig (balancing.ts). */
+/** XP und Stern einer Mission. Grundlage für die Ergebnisübersicht; Werte nach S-E1 (balancing.ts). */
 export function evaluateMission(mission: ActiveMission): MissionEvaluation {
   const ratings = mission.tasks.map((t) => rateTask(t.progress));
   const firstAttemptCorrect = ratings.filter((r) => r === 'first_attempt').length;
-  const xp = ratings.reduce((sum, r) => sum + XP_BY_RATING[r] * mission.stage, 0);
+  // SP-6: Zugangsrätsel und Schritte einer Spezialmission bringen keine Aufgaben-XP (feste Belohnung, SPIELSYSTEM.md 7.3).
+  const xp = mission.zweck ? 0 : ratings.reduce((sum, r) => sum + XP_BY_RATING[r] * mission.stage, 0);
   const threshold = starThreshold(mission.tasks.length);
-  const starAvailable = mission.awardsStar !== false;
+  const starAvailable = mission.awardsStar !== false && !mission.zweck;
   return { taskCount: mission.tasks.length, firstAttemptCorrect, xp, starThreshold: threshold, star: starAvailable && firstAttemptCorrect >= threshold, starAvailable };
 }
