@@ -1585,6 +1585,13 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | Z-E1 | Eingabeformen der neuen Familien: **nur Zahl und Auswahl** (Entscheidungskarte, Empfehlung). Keine Koordinatenpaar-Eingabe, kein Ziehen zum Ordnen, kein Antippen im Gitter; Reihenfolgen und Bildpunkte werden als Auswahl gestellt. | ZW-1 bis ZW-3 |
 | ZW-F1 | Der Game Director hat Prüfvorlagen und Dialogtexte von `frau-zufall-s1` und `herr-winkel-s1` abgenommen, die Freischaltung und den Merge freigegeben (Entscheidungskarte „Abnehmen, freischalten, mergen“, 16.12.2026). Damit sind Familienzuschnitt, Varianten, Rezepte, Titel und Beschreibungen angenommen. Merge ohne Codex-Review (wie L-E10, O-F2, G-F2). | beide Rezepte `offered: true`; alle acht Lehrkräfte bieten einen Auftrag an. Katalogstatus in `CURRICULUM.md` unverändert (keine ausdrückliche Freigabe einzelner Katalogeinträge, wie M-F5) |
 
+## Verteilung der Lehrkräfte und Freiflächen (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| VL-A1 | Auftrag des Game Directors vom 17.12.2026: Lehrkräfte gleichmäßig an sinnvolle Plätze verteilen; die zwei am Marktplatz (Rathaus) bleiben, die zwei am Supermarkt und Baumarkt stehen zu nah beieinander; freie Flächen der Karte mit sinnvollen Dingen füllen. Go zur vorgelegten Skizze („go“). | VL-E1, VL-E2 |
+| VL-E1 | Frau Maß steht auf dem **Bauernhof** (Hofplatz vor der Scheune, 3200 \| 2930) statt am Baumarkt (Entscheidungskarte, Empfehlung). Verteilung: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 2, Freizeit 1, grüner Ortsrand 1. Herr Komma bleibt am Supermarkt (die geplante Verschiebung zur Mitte entfällt, dort liegen die Parkplätze). Die Spezialmission „Die falsche Lieferung“ beginnt am Hof; Texte und weitere Schritte (Lager, Hof der Autowerkstatt) bleiben unverändert (K-R: Standort = Ausgangspunkt). | ändert Z08 für Frau Maß; `orte.ts`, WORLD_ZAHLENHEIM.md 6, GDD 14.2/14.3 |
+| VL-E2 | Freiflächen mit vorhandener Ausstattung gefüllt, bewusst locker und ohne zusätzliche Personen (W-E1): F1 Streuobstwiese südlich von Freibad und Stadtpark, F2 Spielplatz am Vereinsheim, F3 Baumreihe auf dem Grünstreifen im Gewerbegebiet, F4 Wertstoffhof am Bahndamm, F5 Pfarrgarten südlich der Kirche, F6 Heckenstücke am Feldrand. Die Collider-Obergrenze 480 (Kanal „beide“) bleibt eingehalten (479); der Gehweggraph der Fußgänger bleibt unverändert. | `ausstattung.ts`; Collider-Zahlen in den Tests |
+
 ## Tor beim Fußballspiel (17.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
