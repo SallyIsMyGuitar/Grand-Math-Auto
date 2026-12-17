@@ -421,6 +421,67 @@ export const ROOM_DESIGNS: Readonly<Record<string, RoomDesign>> = {
     npc: [242, 62],
     extras: [[44, 92], [124, 100]],
   },
+  // Schauplätze der Spezialmissionen (Räume aus dem Thread „Spezialmissionen ausbauen“; nur ein NPC, Platz für zwei weitere).
+  'innen-labor': {
+    floor: { art: 'fliesen', base: 'N8', muster: 'W4' },
+    wall: 'W4',
+    furniture: [
+      ['werkbank', 0, 0, 120, 22],
+      ['kuehlregal', 200, 0, 120, 16],
+      ['lesetisch', 40, 64, 64, 28],
+      ['lesetisch', 216, 64, 64, 28],
+      ['aktenschrank', 0, 130, 30, 40],
+      ['globus', 290, 150, 18, 18],
+    ],
+    decor: [
+      ['tafel', 120, -15, 80, 13],
+      ['warnlinie', 0, 26, 120, 4],
+      ['laeufer', 136, 164, 48, 28],
+    ],
+    npc: [160, 50],
+    extras: [[70, 110], [250, 110]],
+  },
+  'innen-eiskeller': {
+    floor: { art: 'stein', base: 'N5', muster: 'N4' },
+    wall: 'N4',
+    furniture: [
+      ['eistruhe', 0, 0, 60, 30],
+      ['eistruhe', 260, 0, 60, 30],
+      ['fass', 20, 60, 22, 22],
+      ['fass', 46, 60, 22, 22],
+      ['fass', 252, 60, 22, 22],
+      ['fass', 278, 60, 22, 22],
+      ['kiste', 6, 140, 30, 30],
+      ['kiste', 284, 140, 30, 30],
+    ],
+    decor: [
+      ['strohhaufen', 120, 20, 80, 24],
+      ['laeufer', 136, 164, 48, 28],
+    ],
+    npc: [160, 70],
+    extras: [[90, 110], [230, 110]],
+  },
+  'innen-alte-werkstatt': {
+    floor: { art: 'estrich', base: 'S3', muster: 'S2' },
+    wall: 'S2',
+    furniture: [
+      ['werkbank', 0, 0, 100, 22],
+      ['werkzeugwagen', 110, 2, 26, 20],
+      ['regal', 220, 0, 100, 18],
+      ['oelfass', 8, 150, 20, 20],
+      ['reifen', 288, 120, 30, 40],
+      ['kiste', 250, 60, 28, 28],
+      ['kiste', 40, 70, 28, 28],
+    ],
+    decor: [
+      ['werkzeugwand', 140, -14, 60, 12],
+      ['oelfleck', 100, 100, 24, 14],
+      ['oelfleck', 200, 140, 18, 10],
+      ['laeufer', 136, 164, 48, 28],
+    ],
+    npc: [160, 56],
+    extras: [[90, 120], [230, 120]],
+  },
 };
 
 /** Rückfall für Räume ohne eigenes Design: leerer Raum mit Holzboden. */
