@@ -1128,3 +1128,8 @@ Keine neuen Assetdateien: Bodenmuster, Uferkanten und Schatten entstehen zur Lau
 
 ## 17. O-3 – Weltfiguren der übrigen sechs Lehrkräfte (16.12.2026)
 Serienproduktion nach GR-54/GR-57 erweitert: 24 Lehrkraftbilder (`zh_lk_<id>_idle-s-0…3`), Sollbestand 248 Dateien (206 Serienassets), Atlas `zh_vertikalschnitt_sprites` am Ende ergänzt, Rahmen über `serie/rahmen-einfrieren.mjs --ausgabe` neu eingefroren und von Hand übernommen. Strikte Regression bestanden. Einzelheiten: `OPTIK_ZAHLENHEIM.md` Abschnitt 5. Nicht gestalterisch freigegeben.
+
+## 18. F-1 – Weitere Fahrzeuge (16.12.2026, F-E1, nicht freigegeben)
+- Neu `scripts/assets/serie/fahrzeuge2.mjs`: Lieferwagen (48 × 22, Rahmen 56), Bus (72 × 24, Rahmen 80), Traktor (34 × 20, Rahmen 44), Fahrrad mit Figur und abgestelltes Fahrrad (22 × 12, Rahmen 28). Je 32 Richtungen nach dem Verfahren von V-01 (4 × 4 Abtastung, Mehrheitswert, Kontur neu, Schatten 2 px nach Südosten), Anker = Rahmenmitte = Fahrzeugmitte. Traktor und Fahrrad ohne Mittenregel (asymmetrische Form).
+- Bestand: 160 Bilder unter `art/serie/shared/fahrzeug/`, Rahmen in `serie/rahmen.json` eingefroren, Atlas-Einträge am Ende (bestehende Lagen unverändert), Atlas 512 × 2048. Sollbestand 415 Dateien, Serienassets 366.
+- Übernahme von Hand aus einem neuen Ausgabeordner (`node scripts/assets/serie/erzeugen.mjs --ziel …`, Ausgabevalidierung bestanden).

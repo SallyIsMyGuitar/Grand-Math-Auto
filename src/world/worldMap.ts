@@ -1,5 +1,5 @@
 import { PLAYER } from '../config';
-import { vehicleOverlapsAny } from '../entities/vehicle';
+import { VEHICLE_PARAMS, vehicleOverlapsAny } from '../entities/vehicle';
 import { borderRects, circleOverlapsAny, type Colliders } from './collision';
 import { checkRect, isNum, isRec, isStr, type Rec } from './guards';
 import type { RenderModel } from './renderModel';
@@ -164,7 +164,7 @@ export function buildWorldMap(raw: unknown): WorldMap {
   }
   for (const v of data.vehicles) {
     // Dieselbe Fahrzeuggeometrie (Kollisionskreise) wie in der Laufzeitphysik.
-    if (!inside(v.x, v.y) || vehicleOverlapsAny(v.x, v.y, v.heading, colliders)) {
+    if (!inside(v.x, v.y) || vehicleOverlapsAny(v.x, v.y, v.heading, colliders, VEHICLE_PARAMS[v.kind ?? 'kleinwagen'])) {
       errors.push(`Fahrzeug ${v.id} startet außerhalb der Karte oder in einem Kollisionsobjekt`);
     }
   }

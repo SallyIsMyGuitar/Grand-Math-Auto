@@ -303,9 +303,12 @@ export interface ParkingSpec {
 }
 
 /** Fahrzeugspawn: entweder an einem Parkplatz (Pose wird abgeleitet) oder mit eigener Pose. */
+/** F-1: fahrbare Fahrzeugarten in Kartendaten (ohne Angabe Kleinwagen). */
+export type DrivableKind = 'kleinwagen' | 'traktor' | 'fahrrad';
+
 export type VehicleSpec =
-  | { id: string; type: 'car'; parkingId: string }
-  | { id: string; type: 'car'; x: number; y: number; heading: number };
+  | { id: string; type: 'car'; kind?: DrivableKind; parkingId: string }
+  | { id: string; type: 'car'; kind?: DrivableKind; x: number; y: number; heading: number };
 
 /** Wendefläche (Runde B): mindestens 96 × 96 px (`minimal`), regulär 128 × 128 px. */
 export interface TurnAreaSpec {

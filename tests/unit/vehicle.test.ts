@@ -79,7 +79,7 @@ describe('Fahrzeugphysik (Arcade)', () => {
     // Fahrzeugrumpf (Länge 44) überlappt die Wand nicht
     const front = v.x + Math.cos(v.heading) * (CAR.length / 2);
     expect(front).toBeLessThanOrEqual(300 + 1e-6);
-    expect(Object.keys(v).sort()).toEqual(['heading', 'id', 'speed', 'x', 'y']); // kein Schadenszustand
+    expect(Object.keys(v).sort()).toEqual(['heading', 'id', 'kind', 'speed', 'x', 'y']); // kein Schadenszustand (kind: Fahrzeugart, F-1)
   });
 
   it('bleibt bei Volllast in der Kartenbegrenzung (kein Tunneling)', () => {

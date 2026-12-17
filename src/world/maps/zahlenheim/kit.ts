@@ -1,4 +1,5 @@
 import type {
+  DrivableKind,
   AreaKind,
   DecorationSpec,
   PlaceSpec,
@@ -140,9 +141,9 @@ export class MapKit {
   }
 
   /** Parkplatz (Mitte, Fahrtrichtung in Radiant: 0 Osten, π/2 Süden) mit optionalem Fahrzeug. */
-  park(id: string, x: number, y: number, heading: number, vehicleId?: string): void {
+  park(id: string, x: number, y: number, heading: number, vehicleId?: string, kind?: DrivableKind): void {
     this.parking.push({ id, x, y, heading });
-    if (vehicleId) this.vehicles.push({ id: vehicleId, type: 'car', parkingId: id });
+    if (vehicleId) this.vehicles.push({ id: vehicleId, type: 'car', ...(kind ? { kind } : {}), parkingId: id });
   }
 
   /** Wendefläche; `h` verlängert sie bei Bedarf in Fahrtrichtung quer zur Straße (Standard quadratisch). */

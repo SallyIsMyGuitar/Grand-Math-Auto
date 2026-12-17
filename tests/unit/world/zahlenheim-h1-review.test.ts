@@ -2,7 +2,7 @@
 // und Freifahren nach Sperrenkontakt mit echten GameCore-Spielinputs.
 import { describe, expect, it } from 'vitest';
 import { TEACHERS } from '../../../src/characters';
-import { CAR, collisionCircleOffsets, createVehicle, stepVehicle, vehicleOverlapsAny, vehiclePenetrates, type VehicleState } from '../../../src/entities/vehicle';
+import { CAR, collisionCircleOffsets, createVehicle, stepVehicle, vehicleOverlapsAny, vehiclePenetrates, VEHICLE_PARAMS, type VehicleState } from '../../../src/entities/vehicle';
 import { GameCore, NO_INPUT } from '../../../src/game/core';
 import { buildZahlenheimSpec } from '../../../src/world/maps/zahlenheim';
 import { roadRect } from '../../../src/world/spec/derive';
@@ -171,12 +171,12 @@ describe('ZH-R14: Abnahmebasis ist die Registerkarte mit acht aktiven Sperren', 
     expect(v.x).toBeLessThan(onRoad.x);
   });
 
-  it('exakt neun Wendeflächen und genau 14 Fahrzeugspawns in der Quelle und in der Registerkarte', () => {
+  it('exakt neun Wendeflächen und genau 16 Fahrzeugspawns (F-1: plus Fahrrad und Traktor) in der Quelle und in der Registerkarte', () => {
     expect(spec.turnAreas ?? []).toHaveLength(9);
     expect(new Set((spec.turnAreas ?? []).map((t) => t.id)).size).toBe(9);
-    expect(spec.vehicles ?? []).toHaveLength(14);
-    expect(map.data.vehicles).toHaveLength(14);
-    expect(map.data.vehicles.every((v) => !vehicleOverlapsAny(v.x, v.y, v.heading, map.vehicleColliders))).toBe(true);
+    expect(spec.vehicles ?? []).toHaveLength(16);
+    expect(map.data.vehicles).toHaveLength(16);
+    expect(map.data.vehicles.every((v) => !vehicleOverlapsAny(v.x, v.y, v.heading, map.vehicleColliders, VEHICLE_PARAMS[v.kind ?? 'kleinwagen']))).toBe(true);
   });
 
   it('wirksame Mengen: eine zusätzliche Wand muss in `vehicleHard` liegen, sonst ist sie für Physik und Replays wirkungslos', () => {

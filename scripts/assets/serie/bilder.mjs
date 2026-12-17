@@ -8,6 +8,7 @@ import { rathausFluegel } from './rathaus.mjs';
 import * as A from './ausstattung.mjs';
 import * as F from './figuren.mjs';
 import { kleinwagen } from './fahrzeug.mjs';
+import { fahrzeug, FAHRZEUGARTEN } from './fahrzeuge2.mjs';
 import * as U from './ui.mjs';
 
 export function bilder() {
@@ -62,6 +63,8 @@ export function bilder() {
     if (lack === 'blau' && k === 0) continue;
     b[`shared_veh_kleinwagen-${lack}_r${String(k).padStart(2, '0')}`] = kleinwagen(k, lack);
   }
+  // F-1: weitere Fahrzeuge, je 32 Richtungen
+  for (const art of Object.keys(FAHRZEUGARTEN)) for (let k = 0; k < 32; k++) b[`shared_veh_${art}_r${String(k).padStart(2, '0')}`] = fahrzeug(art, k);
 
   b.shared_ui_panel_v1 = U.panel();
   for (const z of ['normal', 'gedrueckt', 'gesperrt']) b[`shared_ui_taste_${z}`] = U.taste(z);

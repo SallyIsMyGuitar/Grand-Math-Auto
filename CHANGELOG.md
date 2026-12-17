@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – F-1 Neue Fahrzeuge (F-E1, 16.12.2026, 0.9.0-prototype unverändert)
+- Verkehr: 2 Busse, 3 Lieferwagen und 1 Traktor unter den 20 Verkehrsfahrzeugen; Simulation mit Länge und Breite je Fahrzeug, Höchstgeschwindigkeit je Art.
+- Fahrbar: Fahrrad an der Schule, Traktor am Bauernhof, je mit eigenen Fahrwerten (`VEHICLE_PARAMS`). Kartendaten: `VehicleSpec.kind`, 16 statt 14 Fahrzeugspawns.
+- Grafik: 160 neue Fahrzeugbilder (5 Sätze × 32 Richtungen) über die Serienpipeline, Sprite-Atlas 512 × 2048; Sollbestand 415 Dateien. Testschnittstelle `__gma.verkehr()` liefert die Fahrzeugart.
+- Tests: neue `tests/unit/fahrzeuge.test.ts` (5); Fahrzeugzahl in den Abnahmetests 14 → 16; Asset-Zahlen angepasst.
+
 ## Unveröffentlicht – W-1 Weltdichte „deutlich ruhiger“ (W-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - 35 statt 54 Fußgänger (23 Gehweg, 6 Platz, 6 Markt statt 20); löst L-E9 ab.
 - Gehwegfußgänger nach festen Anteilen je Viertel und mit Ortsbindung um ihren Startpunkt (`HOME_RADIUS` 560 px); Platzfußgänger reihum je Platz, Markt nur mit Marktbesuchern.

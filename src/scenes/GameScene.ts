@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
+import { VEHICLE_PARAMS } from '../entities/vehicle';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
@@ -15,7 +16,7 @@ import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
-import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
+import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
 import { createGlattFussballer, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher } from './glatt/glattFiguren';
 import { stilWahl } from './glatt/stil';
@@ -182,9 +183,9 @@ export class GameScene extends Phaser.Scene {
       else if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
       else createProviderGraphic(this, p);
     }
-    this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.pixel ? createPixelVehicle(this, i, v.heading) : createVehicleGraphic(this)));
-    // LW-1: Verkehrsfahrzeuge mit den vorhandenen Fahrzeuggrafiken (keine neuen Assets).
-    this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.pixel ? createPixelVehicle(this, c.look, c.heading) : createVehicleGraphic(this)));
+    this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.pixel ? createPixelVehicle(this, i, v.heading, v.kind === 'fahrrad' ? 'fahrrad-leer' : v.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[v.kind])));
+    // LW-1, F-1: Verkehrsfahrzeuge je Fahrzeugart.
+    this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.pixel ? createPixelVehicle(this, c.look, c.heading, c.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[c.kind])));
     this.signalGfx = (this.core.traffic?.signalHeads() ?? []).map((h) => new SignalHead(this.add.graphics({ x: Math.round(h.x), y: Math.round(h.y) }), h.dir));
     // LW-3: Fußgänger als umgefärbte Spielfigur (Vorschlag L-E5); ohne Pixel-Art ein schlichter Kreis.
     const passanten = this.pixel && ensurePassantTextures(this);
@@ -444,13 +445,13 @@ export class GameScene extends Phaser.Scene {
       const g = this.vehicleGfx.get(v.id);
       if (!g) return;
       // Pixel-Art: vorgerenderte Richtung (T-V32) statt Drehung; Position und Kollision unverändert aus der Simulation.
-      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugBild(v.heading, fahrzeugLack(i)));
+      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugArtBild(v.kind === 'fahrrad' && v.id !== this.core.activeVehicleId ? 'fahrrad-leer' : v.kind, v.heading, fahrzeugLack(i)));
       else g.setPosition(v.x, v.y).setRotation(v.heading);
     });
     this.core.traffic?.cars.forEach((c, i) => {
       const g = this.trafficGfx[i];
       if (!g) return;
-      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(c.x), Math.round(c.y)).setFrame(fahrzeugBild(c.heading, fahrzeugLack(c.look)));
+      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(c.x), Math.round(c.y)).setFrame(fahrzeugArtBild(c.kind, c.heading, fahrzeugLack(c.look)));
       else g.setPosition(c.x, c.y).setRotation(c.heading);
     });
     this.core.traffic?.signalHeads().forEach((h, i) => this.signalGfx[i]?.update(h.color));

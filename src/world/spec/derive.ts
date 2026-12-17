@@ -156,8 +156,8 @@ export function deriveGeometry(spec: WorldSpecV2): DerivedGeometry {
   for (const v of spec.vehicles ?? []) {
     if ('parkingId' in v) {
       const p = parking.get(v.parkingId);
-      if (p) vehicles.push({ id: v.id, type: 'car', x: p.x, y: p.y, heading: p.heading });
-    } else vehicles.push({ id: v.id, type: 'car', x: v.x, y: v.y, heading: v.heading });
+      if (p) vehicles.push({ id: v.id, type: 'car', ...(v.kind ? { kind: v.kind } : {}), x: p.x, y: p.y, heading: p.heading });
+    } else vehicles.push({ id: v.id, type: 'car', ...(v.kind ? { kind: v.kind } : {}), x: v.x, y: v.y, heading: v.heading });
   }
 
   const shared: Rect[] = [];
