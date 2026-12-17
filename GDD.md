@@ -406,6 +406,8 @@ Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung is
 Weiterhin gültige Projektgrenzen (`AGENTS.md`): keine Laufzeit-KI, kein Tracking, keine Werbung, kein Backend, keine neuen Abhängigkeiten ohne begründete Freigabe.
 
 ## 16. Offene konzeptionelle und fachliche Punkte
+**Stand 16.12.2026 (S-E0 bis S-E7):** Nr. 6 (XP-Balancing und Ranggrenzen), Nr. 8 (Belohnungen), Nr. 9 (Abenteuerbuch), Nr. 10 (Spielstandscode) sowie K-B, K-C, K-E und K-G sind für Zahlenheim entschieden; Umsetzung in den Paketen SP-1 bis SP-8 (`SPIELSYSTEM.md`, `DATENSCHUTZ.md`). Bis zum Merge der Pakete gilt der Ist-Stand der jeweiligen Abschnitte.
+
 Die folgenden Punkte sind ausdrücklich offen und nicht durch dieses Dokument entschieden:
 1. Vollständige fachliche Grundwissenszuordnung anhand des LehrplanPLUS (gemeinsame Inhalte I und II/III). *Für Zahlenheim liegt seit D27 ein Katalog mit 105 Referenzkompetenzen und Zuständigkeiten vor (`CURRICULUM.md`); die fachliche Einzelprüfung und Freigabe stehen aus. Für die Welten 2–4 ist nichts zugeordnet.*
 2. Endgültige Anzahl und Themenverteilung der Lehrkräfte. *Für Zahlenheim durch E-08 präzisiert (acht Lehrkräfte mit verbindlichen Spezialgebieten); für die Welten 2–4 offen.*

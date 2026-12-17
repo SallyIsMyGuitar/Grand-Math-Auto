@@ -136,7 +136,7 @@ function generate(request: GeneratorRequest): MathTask {
     const d = rand.pick(candidates);
     const inner = product + d;
     const result = a - inner;
-    const formula = `${a} - \\left[ ${katexInteger(b)} \\cdot (${katexInteger(-c)}) + ${katexInteger(d)} \\right]`;
+    const formula = `${a} - \\left[ ${katexInteger(b)} \\cdot ${katexInteger(-c)} + ${katexInteger(d)} \\right]`;
     return buildTask({
       generatorId: GENERATOR_ID,
       topicId: TOPIC_ID,
@@ -156,12 +156,12 @@ function generate(request: GeneratorRequest): MathTask {
       },
       hint2: {
         text: `Berechne zuerst das Produkt ${plainSigned(b)} · ${plainSigned(-c)}.`,
-        formula: `${katexInteger(b)} \\cdot (${katexInteger(-c)}) = ${katexInteger(product)}`,
+        formula: `${katexInteger(b)} \\cdot ${katexInteger(-c)} = ${katexInteger(product)}`,
       },
       solution: [
-        { text: `Produkt in der Klammer:`, formula: `${katexInteger(b)} \\cdot (${katexInteger(-c)}) = ${katexInteger(product)}` },
+        { text: `Produkt in der Klammer:`, formula: `${katexInteger(b)} \\cdot ${katexInteger(-c)} = ${katexInteger(product)}` },
         { text: `Klammer auswerten:`, formula: `${katexInteger(product)} + ${katexInteger(d)} = ${katexInteger(inner)}` },
-        { text: `Klammer subtrahieren:`, formula: `${a} - (${katexInteger(inner)}) = ${katexInteger(result)}` },
+        { text: `Klammer subtrahieren:`, formula: `${a} - ${katexInteger(inner)} = ${katexInteger(result)}` },
         { text: `Ergebnis:`, formula: `${formula} = ${katexInteger(result)}` },
       ],
     });

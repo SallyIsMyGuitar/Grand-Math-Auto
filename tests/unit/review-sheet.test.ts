@@ -70,3 +70,26 @@ describe('Prüfvorlage verallgemeinert (MB-0)', () => {
     expect(html).toContain(`Dialogtext (Beschreibung des Auftrags): „${recipe.description}“`);
   });
 });
+
+describe('Prüfvorlage mit Variantenfilter und Vernetzung (MS-1)', () => {
+  const r = {
+    ...recipe,
+    id: 'test-s3',
+    stage: 3 as const,
+    pool: [
+      { generatorId: 'M05-GRO-04' as const, generatorLevel: 3 as const, variants: ['karte-mehrschrittig', 'vergroesserung'], vernetzend: true as const },
+      { generatorId: 'M05-GRO-04' as const, generatorLevel: 3 as const, variants: ['massstab-vergroesserung'] },
+    ],
+  };
+  const items = selectReviewTasks(r);
+
+  it('nur gefilterte Varianten, vernetzende Aufgaben gekennzeichnet', () => {
+    expect(items).toHaveLength(30);
+    expect(items.slice(0, 15).every((i) => i.vernetzend === true && ['karte-mehrschrittig', 'vergroesserung'].includes(i.task.variant))).toBe(true);
+    expect(items.slice(15).every((i) => i.vernetzend === undefined && i.task.variant === 'massstab-vergroesserung')).toBe(true);
+    const html = renderReviewSheet(r, items, { katexCss: 'k.css', date: '2026-12-16' });
+    expect(html).toContain('nur karte-mehrschrittig, vergroesserung; vernetzend');
+    expect(html).toContain('mindestens die Hälfte der Aufgaben');
+    expect(html.match(/<b>vernetzend<\/b>/g)).toHaveLength(15);
+  });
+});

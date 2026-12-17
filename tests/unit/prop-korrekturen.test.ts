@@ -444,7 +444,8 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     const hash = createHash('sha256');
     let familien = 0;
     for (const generator of generators) {
-      if (generator.generatorId.startsWith('M06-PROP')) {
+      // M06-FRAC-03 (MS-5) ist neu und gehört nicht zum Stand 0.8.0-prototype.
+      if (generator.generatorId.startsWith('M06-PROP') || generator.generatorId === 'M06-FRAC-03') {
         continue;
       }
       // Neue Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3) gehören nicht zum Vergleichsstand.
@@ -464,7 +465,7 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     // 75f1c56953e32e38b48945908ac69324cc2efbb1d008f934f1173eee832b44bf. Seit MB-2 (Q15, Literzeichen ℓ) neu berechnet;
     // nachgewiesen ist, dass sich die Aufgaben nur im Literzeichen unterscheiden (CHANGELOG MB-2): 2292e00f…48c84.
     // Seit MB-5 (Q07, Grundmenge in den Termwertaufgaben von M06-ALG-01 auf Niveau 1) erneut neu berechnet.
-    expect(hash.digest('hex')).toBe('14a5c5f39b56c998d6d1b99fea6d8a5d33feeb1960cd294da9d00c42d7e3cbdb');
+    expect(hash.digest('hex')).toBe('716bbac8dfdb622f3c6ec06dab038d8eb0e518de5ceb68dda2d7a2047a800327'); // MS-3 (Q01, Q04, Q05, Q06, Q12–Q14 u. a.)
   });
 });
 

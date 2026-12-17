@@ -734,7 +734,7 @@ function verhaeltnisgleichungSachkontext(rand: RandomSource): Prop2Draft {
   return {
     variant: 'verhaeltnisgleichung-sachkontext',
     params: { art: 'verhaeltnisgleichung-sachkontext', p, q, gesamt, x },
-    prompt: `Bei einer Stichprobe von ${q} Losen waren ${p} ${p === 1 ? 'Gewinn' : 'Gewinne'}. Man nimmt an, dass dieses Verhältnis für alle ${gesamt} Lose gilt. Wie viele ${x === 1 ? 'Gewinn' : 'Gewinne'} sind unter allen ${gesamt} Losen zu erwarten? Gib das Ergebnis als Zahl an.`,
+    prompt: `Bei einer Stichprobe von ${q} Losen ${p === 1 ? 'war 1 Gewinn' : `waren ${p} Gewinne`}. Man nimmt an, dass dieses Verhältnis für alle ${gesamt} Lose gilt. Wie viele Gewinne sind unter allen ${gesamt} Losen zu erwarten? Gib das Ergebnis als Zahl an.`,
     promptFormula: `\\tfrac{${p}}{${q}} = \\tfrac{x}{${gesamt}}`,
     figure: null,
     answerType: 'number',
