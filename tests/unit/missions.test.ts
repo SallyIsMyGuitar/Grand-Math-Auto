@@ -69,8 +69,8 @@ describe('Missionsdefinitionen', () => {
     // LW-7: auch die Marktaufträge sind freigeschaltet (L-F1).
     // ZW-F1: auch Frau Zufall und Herr Winkel (Stufe 1) sind freigeschaltet.
     // MS-4: Stufen 2 und 3 bleiben bis zur Abnahme unangeboten; alle übrigen Rezepte sind freigeschaltet.
-    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.filter((m) => m.stage === 1).map((m) => m.id));
-    expect(missionRecipes.filter((m) => !m.offered).every((m) => m.stage > 1)).toBe(true);
+    // M-F6: auch die Stufen 2 und 3 sind abgenommen und angeboten.
+    expect(missionRecipes.filter((m) => m.offered).map((m) => m.id)).toEqual(missionRecipes.map((m) => m.id));
     expect(missionRecipes.filter((m) => m.providerId.startsWith('markt-'))).toHaveLength(6);
     expect(missionRecipes.filter((m) => m.providerId.startsWith('npc-')).every((m) => m.awardsStar === false)).toBe(true);
     expect(fixtureMissionRecipes.map((m) => m.id)).toEqual(['mission-lehrkraft-01-brueche', 'mission-terminal-01-gemischt']);

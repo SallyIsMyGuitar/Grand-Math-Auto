@@ -125,7 +125,7 @@ describe('Angebot und Annahme mit Größe', () => {
   it('MA-4/M-F5: jede Lehrkraft mit Rezept bietet genau ihr Rezept an; Diedorf nichts; seit ZW-F1 auch Herr Winkel und Frau Zufall', () => {
     const c = new MissionController();
     for (const id of ['frau-bruchmann', 'herr-ziffer', 'frau-mass', 'frau-kubik', 'herr-komma', 'herr-unbekannt', 'herr-winkel', 'frau-zufall']) {
-      expect(c.getOffers(id).map((r) => r.id), id).toEqual([`${id}-s1`]);
+      expect(c.getOffers(id).map((r) => r.id), id).toEqual([`${id}-s1`, `${id}-s2`, `${id}-s3`]); // M-F6: Stufe 1 zuerst
     }
     for (const id of ['lehrkraft-01', 'terminal-01']) {
       expect(c.getOffers(id), id).toEqual([]);

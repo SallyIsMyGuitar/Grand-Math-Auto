@@ -2,7 +2,7 @@
 // Stufe 2: alle Familien mit Hauptbezug auf Generatorniveau 2, alle Varianten. Stufe 3: dieselben Familien auf
 // Generatorniveau 3, aufgeteilt in vernetzende und übrige Varianten (Variantenfilter E-01a); mindestens die Hälfte der
 // Aufgaben ist vernetzend (E-01b). Die Einstufung `VERNETZUNG` ist ein Vorschlag zur Bestätigung durch den Game Director
-// (M-E15). Alle Rezepte bleiben `offered: false` bis zur Abnahme von Prüfvorlage und Dialogtext (M-E5, M-E7); Titel wie
+// (M-E15), vom Game Director bestätigt. Seit M-F6 (17.12.2026) sind alle Rezepte abgenommen und angeboten; Titel wie
 // Stufe 1, Beschreibungen sind Entwürfe.
 
 import type { GeneratorId } from '../math/types';
@@ -186,8 +186,8 @@ const rezept = (a: Auftrag, stage: 2 | 3): MissionRecipe => ({
   stage: stage as MissionStage,
   pool: stage === 2 ? stufe2Pool(a.familien) : stufe3Pool(a.familien),
   distinctGenerators: false,
-  offered: false,
+  offered: true, // M-F6: vom Game Director abgenommen (17.12.2026)
 });
 
-/** Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3` (MS-4, Frau Bruchmann MS-5, Frau Zufall und Herr Winkel MS-6), alle nicht angeboten bis zur Abnahme. */
+/** Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3` (MS-4, Frau Bruchmann MS-5, Frau Zufall und Herr Winkel MS-6), seit M-F6 angeboten. */
 export const stufenMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.flatMap((a) => [rezept(a, 2), rezept(a, 3)]);

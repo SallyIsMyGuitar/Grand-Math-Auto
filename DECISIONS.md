@@ -1486,7 +1486,8 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | M-E12 | Freischaltung, solange es keinen Spielstand gibt: Ein Stern auf Stufe n schaltet Stufe n + 1 frei, nur für die laufende Sitzung (Empfehlung angenommen). | Stufenwahl und Freischaltung im Thread „Spielsystem“ (`src/progress/`); hier nur Rezepte |
 | M-E13 | Offene Qualitätsbefunde der Niveaus 2 und 3 werden in den Stufe-2/3-Pools mit behoben (Empfehlung angenommen). | Paket MS-3 |
 | M-E14 | Neue Generatorfamilie M06-FRAC-03 (Multiplikation und Division von Brüchen) für Frau Bruchmann (Empfehlung angenommen); gemischte Zahlen (AF18) bleiben offen. | Paket MS-5 |
-| M-E15 | Vernetzende Aufgaben der Stufe 3 durch Einstufung vorhandener Varianten; neue nur, wo eine Lehrkraft weniger als zwei hat. Die Einstufungsliste bestätigt der Game Director (Empfehlung angenommen). | Tabelle 6.3, `src/missions/vernetzung.ts` |
+| M-E15 | Vernetzende Aufgaben der Stufe 3 durch Einstufung vorhandener Varianten; neue nur, wo eine Lehrkraft weniger als zwei hat. Die Einstufungsliste bestätigt der Game Director (Empfehlung angenommen). | Tabelle 6.3, `VERNETZUNG` in `src/missions/stufenRecipes.ts` |
+| M-F6 | Der Game Director hat die Prüfvorlagen der Stufen 2 und 3 fachlich abgenommen und die Einstufung der vernetzenden Aufgaben (Tabelle 6.3) bestätigt („alles abgenommen“, 17.12.2026). Umfasst die Rezepte `<lehrkraft>-s2/-s3` aller acht Lehrkräfte, die neue Familie M06-FRAC-03 (Prüfvorlage alle Niveaus) und die Befundkorrekturen aus MS-3. | alle 16 Rezepte `offered: true` (sichtbar, sobald die Stufenwahl des Spielsystems Stufe 2/3 anbietet); Katalogstatus in `CURRICULUM.md` unverändert wie M-F5; Merge erst auf ausdrückliches Go |
 
 ## Lebendige Spielwelt Zahlenheim (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |

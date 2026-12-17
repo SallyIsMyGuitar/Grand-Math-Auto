@@ -147,7 +147,7 @@ interface RecipeEntry {
 - **Folgeprüfung:** `checkTaskSequence` prüft zusätzlich Variante gegen Filter und die Quote auf Stufe 3.
 - **Prüfvorlage:** `scripts/pruefvorlage.mjs` erzeugt Vorlagen für Rezepte jeder Stufe; Spalte „vernetzend“ je Aufgabe.
 
-### 6.3 Pools und vernetzende Varianten (Vorschlag)
+### 6.3 Pools und vernetzende Varianten (bestätigt, M-F6)
 | Lehrkraft | Stufe 2 (Niveau 2) | Stufe 3 (Niveau 3) | davon vernetzend (Begründung) |
 |---|---|---|---|
 | Herr Ziffer | M05-INT-01, -02, -03 | M05-INT-01, -02, -03 | INT-03: `klammern-produkt`, `klammer-division`, `klammer-produkt-minus` (Klammer, Punkt vor Strich und Vorzeichenregeln für Multiplikation und Addition in einer Aufgabe). Nicht: Rechenketten INT-01/INT-02 (gleichartige Schritte). |
