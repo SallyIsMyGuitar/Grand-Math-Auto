@@ -201,9 +201,26 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     setzeFortschritt: (state: import('../progress').ProgressState): void => cur().progress.replace(state),
     entdeckeOrt: (id: string): void => void cur().progress.discoverPlace(id),
     setzeZiele: (ziele: readonly import('../missions/ziele').MissionsZiel[]): void => cur().ziele.setzen(ziele),
-    spezial: (): { aktiv: string | null; schritt: number; ziele: readonly import('../missions/ziele').MissionsZiel[]; gegenstaende: readonly { x: number; y: number }[] } => {
-      const m = cur().spezial;
-      return { aktiv: m.aktiv?.id ?? null, schritt: m.schrittIndex, ziele: m.ziele.aktuell, gegenstaende: m.gegenstaende };
+    spezial: (): {
+      aktiv: string | null;
+      schritt: number;
+      ziele: readonly import('../missions/ziele').MissionsZiel[];
+      gegenstaende: readonly { x: number; y: number }[];
+      zielpunkt: { x: number; y: number; raum?: string } | null;
+      gesperrteRaeume: string[];
+      gespraech: { sprecher: string; text: string } | null;
+    } => {
+      const { spezial: m, core } = cur();
+      const z = m.zielpunkt;
+      return {
+        aktiv: m.aktiv?.id ?? null,
+        schritt: m.schrittIndex,
+        ziele: m.ziele.aktuell,
+        gegenstaende: m.gegenstaende,
+        zielpunkt: z ? { x: z.x, y: z.y, ...(z.raum ? { raum: z.raum } : {}) } : null,
+        gesperrteRaeume: [...core.gesperrteRaeume].sort(),
+        gespraech: m.offenesGespraech ? { ...m.offenesGespraech } : null,
+      };
     },
     orte: (): { id: string; x: number; y: number }[] => (cur().core.map.spec?.places ?? []).map(({ id, x, y }) => ({ id, x, y })),
     markt: (): { verkaeufer: { id: string; x: number; y: number }[] } => ({

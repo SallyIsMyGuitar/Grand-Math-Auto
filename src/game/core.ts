@@ -143,6 +143,8 @@ export class GameCore {
   readonly raetselTueren: readonly Provider[];
   /** SP-6: Orte, deren Zugangsrätsel gelöst ist; ihre Tür ist danach nicht mehr ansprechbar. Vom Fortschritt gesetzt. */
   readonly geloesteRaetsel = new Set<string>();
+  /** SM-E1: Innenräume, deren Tür verschlossen bleibt (besondere Räume vor ihrer Entdeckung). Von der Anwendung gesetzt. */
+  readonly gesperrteRaeume = new Set<string>();
   mode: PlayMode = 'onFoot';
   activeVehicleId: string | null = null;
   /** Wird true, solange die Spielfigur oder das Fahrzeug ein Hindernis berührt. */
@@ -282,7 +284,7 @@ export class GameCore {
   /** Betreten durch eine Außentür (nur zu Fuß, im Freien). */
   enterInterior(door: Door): boolean {
     const interior = this.interiors.find((i) => i.id === door.interiorId);
-    if (!interior || this.mode !== 'onFoot' || this.interiorId !== null) return false;
+    if (!interior || this.mode !== 'onFoot' || this.interiorId !== null || this.gesperrteRaeume.has(interior.id)) return false;
     this.interiorId = interior.id;
     this.enteredDoor = door;
     this.player.x = interior.entry.x;

@@ -6,6 +6,13 @@
 - Pfeil über jeder Lehrkraft: unentdeckt blinkend und wippend, gefunden ruhig (`src/scenes/lehrkraftPfeil.ts`). Gefundene Lehrkräfte auf Minimap und Entdeckerkarte als größere Raute mit Anfangsbuchstaben, auf der Entdeckerkarte mit Namen.
 - Tests: `interiors.test.ts` erweitert (Designs, Türseite, Erreichbarkeit aller Personen, gehaltene Richtung), neu `lehrkraft-markierung.test.ts`; E2E Eisdiele (Tür im Norden). Testschnittstelle: `gebaeude().interiors[].exitSide`, `snapshot().arrows`.
 
+## Unveröffentlicht – Ausbau der Spezialmissionen (SM-E1 bis SM-E4, 17.12.2026, 0.9.0-prototype unverändert)
+- Alle acht Spezialmissionen führen in Gebäude: Ziele bei Personen im Raum (`{ npc }`), Marke vor der Tür, Zielpfeil im Raum; Schrittmotor läuft auch im Innenraum.
+- Alte Werkstatt, Eiskeller und Labor sind betretbar, sobald ihr Ort entdeckt ist (20 Innenräume, 21 Türen); „Das Geheimlabor“ endet im Labor.
+- Zwischendialoge (`gespraech`, `abholGespraech`) als eigenes Fenster mit „Weiter“; Abzeichen über Lehrkräften mit startbarer Spezialmission.
+- Texte und Abläufe als Entwurf: `PRUEFVORLAGE_SPEZIALMISSIONEN.md`. Mathematik unverändert.
+- Tests: `spezial.test.ts` (+2), `spezialmissionen.test.ts` (+2, angepasst), `interiors.test.ts` (+2, angepasst), E2E `spielsystem-spezial.spec.ts` (+1), `zahlenheim-gebaeude.spec.ts` (Türzahl).
+
 ## Unveröffentlicht – Lehrkräfte verteilt und Freiflächen gefüllt (VL-E1, VL-E2, 17.12.2026, 0.9.0-prototype unverändert)
 - Frau Maß steht auf dem Bauernhof statt am Baumarkt neben Herrn Komma; jedes Viertel hat jetzt mindestens eine Lehrkraft. Ihre Spezialmission beginnt am Hof.
 - Neue Ausstattung auf bisher leeren Flächen: Streuobstwiese, Spielplatz am Vereinsheim, Baumreihe im Gewerbegebiet, Wertstoffhof am Bahndamm, Pfarrgarten, Feldrandhecken (46 Objekte mehr, 479 Collider im Kanal „beide“).

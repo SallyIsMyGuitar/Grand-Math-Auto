@@ -5,10 +5,11 @@ import { KeyboardSource } from './input/keyboard';
 import { MissionController } from './missions/controller';
 import type { MissionRecipe } from './missions/types';
 import type { Missionsziele } from './missions/ziele';
-import { SpezialMotor, type Ortsangabe, type Spezialmission } from './missions/spezial';
+import { SpezialMotor, raumZielpunkt, type Ortsangabe, type Spezialmission, type Zielpunkt } from './missions/spezial';
 import { spezialmissionen } from './missions/spezialKatalog';
 import { ortVonZugang, zugangsRezepte } from './missions/zugang';
 import { missionRecipes } from './missions/definitions';
+import { ENTERABLE_BUILDINGS } from './interiors/catalog';
 import { ProgressStore, RAETSEL_ORTE, ZAHLENHEIM_TEACHERS, type TeacherId } from './progress';
 import { GameScene } from './scenes/GameScene';
 import { resolveMapSelection, type MapSelection } from './world/maps';
@@ -56,9 +57,10 @@ export function createApp(
 
   // SP-6: Zugangsrätsel der Rätselorte ergänzen den Katalog (eigene Anbieter, keine Lehrkraft).
   const missions = new MissionController({ recipes: [...(recipes ?? missionRecipes), ...zugangsRezepte] });
-  const ortPunkt = (a: Ortsangabe, lehrkraft: TeacherId): { x: number; y: number } | null => {
+  const ortPunkt = (a: Ortsangabe, lehrkraft: TeacherId): Zielpunkt | null => {
     if ('ort' in a) return core.map.spec?.places?.find((p) => p.id === a.ort) ?? null;
     if ('lehrkraft' in a) return core.providers.find((p) => p.id === lehrkraft) ?? null;
+    if ('npc' in a) return raumZielpunkt(core.interiors, a.npc);
     return a;
   };
   const spezial = new SpezialMotor(spezialKatalog, ortPunkt);
@@ -78,11 +80,20 @@ export function createApp(
   });
   const offSpezial = spezial.onMeldung((m) => {
     if (m.art === 'abgeschlossen') progress.completeSpecialMission(m.mission.lehrkraft);
+    syncRaeume();
   });
+  // SM-E1: Besondere Räume sind verschlossen, bis ihr Ort entdeckt ist; eine Spezialmission, deren Schritt hineinführt,
+  // öffnet den Raum für die Dauer des Schritts.
+  const syncRaeume = (): void => {
+    const offen = new Set(spezial.zielRaeume);
+    core.gesperrteRaeume.clear();
+    for (const b of ENTERABLE_BUILDINGS) if (b.sperrOrt && !progress.state.places.includes(b.sperrOrt) && !offen.has(b.id)) core.gesperrteRaeume.add(b.id);
+  };
   const syncTeachers = (): void => {
     for (const id of ZAHLENHEIM_TEACHERS) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
     core.geloesteRaetsel.clear();
     for (const ort of RAETSEL_ORTE) if (progress.state.places.includes(ort)) core.geloesteRaetsel.add(ort);
+    syncRaeume();
   };
   syncTeachers();
   const offProgress = progress.onChange(syncTeachers);

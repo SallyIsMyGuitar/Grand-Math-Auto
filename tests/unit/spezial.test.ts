@@ -10,12 +10,16 @@ import {
   type Ortsangabe,
   type SpezialMeldung,
   type Spezialmission,
+  type Zielpunkt,
 } from '../../src/missions';
+import { raumZielpunkt } from '../../src/missions/spezial';
 import { getGenerator } from '../../src/math/registry';
 
 const ORTE: Record<string, { x: number; y: number }> = { kiosk: { x: 100, y: 100 }, baeckerei: { x: 600, y: 100 }, park: { x: 600, y: 600 } };
 const LEHRKRAFT = { x: 0, y: 0 };
-const aufloesen = (a: Ortsangabe): { x: number; y: number } | null => ('ort' in a ? (ORTE[a.ort] ?? null) : 'lehrkraft' in a ? LEHRKRAFT : a);
+const RAEUME = [{ id: 'innen-test', people: [{ provider: { id: 'npc-test', x: 5000, y: 300 } }], doors: [{ outside: { x: 400, y: 380 } }] }];
+const aufloesen = (a: Ortsangabe): Zielpunkt | null =>
+  'ort' in a ? (ORTE[a.ort] ?? null) : 'lehrkraft' in a ? LEHRKRAFT : 'npc' in a ? raumZielpunkt(RAEUME, a.npc) : a;
 
 const MISSION: Spezialmission = {
   id: 'test',
@@ -110,6 +114,66 @@ describe('SpezialMotor (SP-6)', () => {
     expect(m.aktiv).toBeNull();
     expect(m.ziele.aktuell).toEqual([]);
     expect(log.at(-1)).toMatchObject({ art: 'abgebrochen' });
+  });
+});
+
+describe('Innenräume und Zwischendialoge (SM-E1, SM-E4)', () => {
+  const RAUM: Spezialmission = {
+    ...MISSION,
+    id: 'raum',
+    schritte: [
+      {
+        id: 'abholen', art: 'liefern', auftrag: 'Hol das Paket bei der Person ab.', abholen: { npc: 'npc-test' }, abholName: 'Raum', ziel: { ort: 'kiosk' }, zielName: 'Kiosk',
+        abholGespraech: { sprecher: 'Person', text: 'Hier, bitte.' }, gespraech: { sprecher: 'Kiosk', text: 'Danke!' },
+      },
+      { id: 'r', art: 'raetsel', auftrag: 'Rätsel im Raum.', ziel: { npc: 'npc-test' }, zielName: 'Raum', aufgaben: { pool: [{ generatorId: 'M06-FRAC-01', generatorLevel: 1 }], anzahl: 2 }, gespraech: { sprecher: 'Person', text: 'Los geht es.' } },
+      { id: 's', art: 'suchen', auftrag: 'Such im Raum.', gegenstand: 'Brief', ziel: { npc: 'npc-test' }, zielName: 'Raum' },
+    ],
+  };
+
+  it('Ziel bei einer Person im Raum: Marke vor der Außentür, erreicht erst im Raum, Raum als offen gemeldet', () => {
+    const m = new SpezialMotor([RAUM], aufloesen);
+    m.starten(RAUM);
+    expect(m.ziele.aktuell).toEqual([expect.objectContaining({ art: 'abholen', x: 400, y: 380 })]);
+    expect(m.zielRaeume).toEqual(['innen-test']);
+    expect(m.zielpunkt).toMatchObject({ x: 5000, y: 300, raum: 'innen-test' });
+    m.update(400, 380); // vor der Tür: noch nicht abgeholt
+    expect(m.offenesGespraech).toBeNull();
+    m.update(5000, 300 + ZIEL_RADIUS - 1);
+    expect(m.offenesGespraech).toMatchObject({ sprecher: 'Person' });
+  });
+
+  it('Zwischendialog hält den Schritt an; erst „Weiter“ holt ab, gibt ab, startet Aufgaben; nach Abbruch kein zweites Gespräch', () => {
+    const m = new SpezialMotor([RAUM], aufloesen);
+    const log: SpezialMeldung[] = [];
+    m.onMeldung((e) => log.push(e));
+    m.starten(RAUM);
+    m.update(5000, 300);
+    expect(log.at(-1)).toMatchObject({ art: 'gespraech', gespraech: { text: 'Hier, bitte.' } });
+    m.update(0, 0);
+    m.update(5000, 300);
+    expect(log.filter((e) => e.art === 'abgeholt')).toHaveLength(0);
+    m.gespraechGelesen();
+    expect(log.at(-1)).toMatchObject({ art: 'abgeholt' });
+    m.update(100, 100);
+    expect(log.at(-1)).toMatchObject({ art: 'gespraech', gespraech: { text: 'Danke!' } });
+    m.gespraechGelesen();
+    expect(m.schrittIndex).toBe(1);
+    m.update(5000, 300);
+    expect(log.at(-1)).toMatchObject({ art: 'gespraech', gespraech: { text: 'Los geht es.' } });
+    m.gespraechGelesen();
+    expect(log.at(-1)).toMatchObject({ art: 'aufgaben' });
+    // Aufgaben abgebrochen, erneut hineinkommen: kein zweites Gespräch, direkt die Aufgaben.
+    m.update(5000, 300);
+    m.update(0, 0);
+    m.update(5000, 300);
+    expect(log.filter((e) => e.art === 'gespraech')).toHaveLength(3);
+    expect(log.at(-1)).toMatchObject({ art: 'aufgaben' });
+    m.aufgabenErledigt();
+    expect(m.gegenstaende).toEqual([{ x: 5020, y: 306, name: 'Brief' }]);
+    expect(m.ziele.aktuell).toEqual([expect.objectContaining({ art: 'suchen', x: 400, y: 380, titel: 'Suchen: Brief' })]);
+    expect(m.ziele.aktuell[0]!.radius).toBeUndefined();
+    expect(m.zielpunkt).toBeNull();
   });
 });
 
