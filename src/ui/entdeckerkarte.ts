@@ -1,5 +1,6 @@
 // Entdeckerkarte (SP-5, GDD 9, SPIELSYSTEM.md 6): große Karte im Abenteuerbuch mit eigener Position, gefundenen
 // Lehrkräften, entdeckten Orten und den aktuellen Missionszielen (S-E7). Unentdecktes erscheint nicht (N36, N78).
+import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import { COLORS } from '../config';
 import type { GameCore } from '../game/core';
 import type { Missionsziele } from '../missions/ziele';
@@ -85,12 +86,9 @@ export class Entdeckerkarte implements KartenZeichner {
       const y = m.y * s;
       ctx.beginPath();
       if (m.art === 'lehrkraft') {
-        ctx.fillStyle = hex(COLORS.teacher);
-        ctx.moveTo(x, y - u * 1.6);
-        ctx.lineTo(x + u * 1.6, y);
-        ctx.lineTo(x, y + u * 1.6);
-        ctx.lineTo(x - u * 1.6, y);
-        ctx.closePath();
+        // LK-2: Raute mit Anfangsbuchstaben und Name
+        zeichneLehrkraftMarke(ctx, m.id, x, y, u * 2.6, true);
+        continue;
       } else if (m.art === 'besonderer-ort') {
         ctx.fillStyle = '#9b6bd6';
         ctx.rect(x - u * 1.2, y - u * 1.2, u * 2.4, u * 2.4);

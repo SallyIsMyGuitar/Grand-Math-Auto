@@ -26,7 +26,7 @@ Modellempfehlung: GB-1 und GB-3 Claude Opus 5.5 (Claude Code, Denkaufwand hoch),
 
 ## 3. Technik (Ist-Stand)
 - `src/interiors/catalog.ts`: Gebäude, Türseite, Raumvorlage und NPC (fiktive Namen, N05). Rathaus: zwei Türen (West- und Ostbau) in denselben Innenraum.
-- `src/interiors/layout.ts`: Innenräume liegen **außerhalb der Kartenfläche** rechts neben der Karte (je 352 × 224 px einschließlich Wänden). Fünf Vorlagen: Laden, Halle, Saal, Werkstatt, Stall. Kollision nur Wände und Einrichtung des Raums.
+- `src/interiors/layout.ts`: Innenräume liegen **außerhalb der Kartenfläche** rechts neben der Karte (352 × 224 px einschließlich Wänden, bei Türen im Osten oder Westen hochkant 224 × 352 px). Einrichtung je Raum aus `src/interiors/rooms.ts` (IR-1), Innentür auf der Seite der Außentür (IR-2). Kollision nur Wände und Einrichtung des Raums.
 - `GameCore`: Interaktionsziele `door` („Betreten“) und `exit` („Verlassen“) auf der unteren Aktionstaste (L bzw. Touch), Reichweite 28 px mit freier Strecke. Gleichstand: Fahrzeug vor Lehrkraft/NPC vor Terminal vor Tür. Im Innenraum keine Fahrzeuge, keine Lehrkräfte; Verkehr und Fußgänger laufen draußen weiter, die Spielfigur ist für sie nicht vorhanden. Die Minimap zeigt im Innenraum den Türpunkt.
 - Anbieterart `npc` mit `interiorId`; Missionsangebot über `providerId` wie bei den Lehrkräften.
 - `MissionRecipe.awardsStar: false` → `ActiveMission.awardsStar`, `evaluateMission().starAvailable`; die Ergebnisübersicht nennt statt der Sternbedingung „Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.“
@@ -97,3 +97,34 @@ Passanten ansprechbar, Markt mit Verkäufern und Fußballfeld gehören zum Threa
 - Sperre nach dem Durchgang, bis die Steuerung losgelassen oder deutlich anders gelenkt wird; so führt eine gehaltene Richtung (z. B. bei Türen auf der Nordseite) nicht sofort wieder hinaus.
 - Code: `GameCore.autoDoor` (`src/game/core.ts`), Konstanten `DOOR_PUSH_DOT`, `DOOR_TRIGGER`, `DOOR_OUTSIDE_GAP`. Tests: `tests/unit/interiors.test.ts`, `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`.
 - Die Zeile GB-1 oben und G-E0 (Betreten über die Aktionstaste) sind insoweit durch T-E1 überholt.
+
+## IR-1 und IR-2: erkennbare Innenräume, Türrichtung (IR-E1, IR-E2, 17.12.2026)
+Auftrag des Game Directors vom 17.12.2026: Man soll am Raum erkennen, wo man ist; wer in eine Tür hineingeht, soll in dieselbe Richtung den Raum betreten.
+
+**IR-1 Eigene Einrichtung je Raum.** Statt der fünf Sammelvorlagen hat jeder der 17 Räume ein eigenes Design in `src/interiors/rooms.ts`: Bodenbelag (Dielen, Fliesen, Steinplatten, Hallenboden, Estrich, Stroh, Teppichboden, Kacheln) mit eigenen Farben, Wandfarbe, kollidierende Einrichtung und nicht kollidierende Deko (Teppiche, Spielfeldlinien, Warnlinien, Wandschmuck wie Tafel, Fenster, Buntglas, Stadtplan, Preistafeln). Über jedem Raum hängt ein Namensschild.
+
+| Raum | Kennzeichen |
+|---|---|
+| Bäckerei | Backofen mit Glut, Brotregal, Kuchenvitrine, Mehlsäcke, Cafétische |
+| Eisdiele | rosa Karofliesen, Eistheke mit Sorten, Eistruhe, Cafétische |
+| Rathaus | Steinboden, zwei Schalter mit Nummernanzeige, Aktenschränke, Wartebänke, roter Läufer, Stadtplan |
+| Kirche | Altar mit Kerzen, acht Bankreihen, Mittelgang mit Läufer, Orgel, Taufstein, Buntglasfenster |
+| Schule | Tafel, Lehrerpult, acht Schulbänke, Globus, Uhr |
+| Stadtbibliothek | Teppichboden, Bücherregale, Lesetische mit Lampen, Ausleihtheke |
+| Supermarkt | Kühlregal, Regalgänge, Obststand, zwei Kassen, Einkaufswagen |
+| Baumarkt | Schwerlastregale, Bretter, Farbeimer, Zuschnitt-Werkbank, Kasse |
+| Lager | Hochregal, Paletten, Gabelstapler, Fahrspuren |
+| Autowerkstatt | Hebebühne mit Auto, Werkzeugwand, Reifenstapel, Ölfässer, Ölflecken |
+| Tankstelle | Kühlregal, Snackregale, Zeitungsständer, Kassentheke, Kaffeeautomat |
+| Vereinsheim | dunkle Dielen, Theke mit Hockern, Pokalvitrine, Tische, Wimpel, Dartscheibe |
+| Sporthalle | Hallenboden mit Spielfeldlinien, Basketballkorb, Sprossenwände, Turnkasten, Matte, Ballwagen |
+| Freibad | Kacheln, Spinde, Kiosk, Drehkreuz, Getränkeautomat, Rettungsring |
+| Scheune | Stroh, Heuballen, Traktor, Kuh, Futtertrog, Hühner |
+| Bauernhof | Küche mit Herd, Esstisch, Hofladenregal, Kartoffelkisten |
+| Laden | Regale mit Waren, Ladentheke, Fässer, Kisten |
+
+**IR-2 Türrichtung.** Die Innentür liegt in der Wand auf derselben Seite wie die Außentür. Wer z. B. nach unten in eine Tür auf der Nordseite eines Gebäudes geht, steht im Raum an der Nordwand, blickt nach unten und läuft weiter nach unten in den Raum; hinaus geht es nach oben. Die Einrichtung wird dazu aus einem Normrahmen (320 × 192 px, Tür unten) gespiegelt (Tür im Norden) bzw. gedreht (Tür im Osten oder Westen, Raum hochkant). Die Sperre aus T-1 bleibt: Nach jedem Durchgang wirkt keine Tür, bis die Steuerung losgelassen oder deutlich anders gelenkt wird.
+
+**Akzeptanzkriterien:** jeder Raum mit eigenem Design und unterschiedlicher Einrichtung; Gang vor der Tür frei; jede Person vom Eingang aus zu Fuß erreichbar und ansprechbar; Innentür auf der Seite jeder Außentür; gehaltene Richtung nach dem Betreten führt weiter in den Raum, nie hinaus (Tests `tests/unit/interiors.test.ts`, `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`).
+
+**Technik:** `Interior.exitSide`, `exitDir`, `decor`, `design`; `normToWorld()` bildet den Normrahmen ab; `GameCore.autoDoor` prüft die Innentür in Richtung `exitDir`. Räume ohne Design erhalten einen leeren Raum (`LEERER_RAUM`). Darstellung `src/scenes/interiorView.ts`.

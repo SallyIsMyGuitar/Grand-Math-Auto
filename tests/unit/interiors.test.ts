@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER } from '../../src/config';
 import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
-import { ENTERABLE_BUILDINGS, deriveInteriors } from '../../src/interiors';
+import { ENTERABLE_BUILDINGS, NORM, ROOM_DESIGNS, TUERGANG, deriveInteriors } from '../../src/interiors';
+import { PROVIDER_REACH } from '../../src/config';
+import { segmentClear } from '../../src/world/collision';
 import { generateMissionTasks, getMissionDefinition, MissionController, missionRecipes, npcMissionRecipes, npcRecipeId } from '../../src/missions';
 import { acceptMission, IDLE } from '../../src/missions/state';
 import { evaluateMission } from '../../src/missions/evaluation';
@@ -31,13 +33,41 @@ function walkIn(core: GameCore, door: { outside: { x: number; y: number }; outsi
   core.step(1 / 60, NO_INPUT);
 }
 
-/** T-1: im Raum in die Türöffnung nach unten laufen (höchstens 1 s). */
+/** T-1/IR-2: im Raum in die Türöffnung hinauslaufen (Richtung `exitDir`, höchstens 1 s). */
 function walkOut(core: GameCore): void {
   const room = core.currentInterior!;
-  core.player.x = room.exit.x;
-  core.player.y = room.exit.y - 4;
+  core.player.x = room.exit.x - room.exitDir.x * 4;
+  core.player.y = room.exit.y - room.exitDir.y * 4;
   core.step(1 / 60, NO_INPUT);
-  for (let i = 0; i < 60 && core.interiorId !== null; i++) core.step(1 / 60, { ...NO_INPUT, axisY: 1 });
+  for (let i = 0; i < 60 && core.interiorId !== null; i++) core.step(1 / 60, { ...NO_INPUT, axisX: room.exitDir.x, axisY: room.exitDir.y });
+}
+
+/** Rasterpunkte (4 px), die die Spielfigur im Raum vom Eingang aus erreicht. */
+function reachableInRoom(room: { entry: { x: number; y: number }; bounds: { x: number; y: number; w: number; h: number }; colliders: readonly { x: number; y: number; w: number; h: number }[] }): { x: number; y: number }[] {
+  const C = 4;
+  const ox = room.bounds.x;
+  const oy = room.bounds.y;
+  const W = Math.ceil(room.bounds.w / C);
+  const H = Math.ceil(room.bounds.h / C);
+  const seen = new Uint8Array(W * H);
+  const free = (i: number, j: number): boolean => !circleOverlapsAny(ox + i * C, oy + j * C, PLAYER.radius, room.colliders);
+  const si = Math.round((room.entry.x - ox) / C);
+  const sj = Math.round((room.entry.y - oy) / C);
+  const out: { x: number; y: number }[] = [];
+  const queue = [[si, sj] as const];
+  seen[sj * W + si] = 1;
+  while (queue.length > 0) {
+    const [i, j] = queue.pop()!;
+    out.push({ x: ox + i * C, y: oy + j * C });
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const ni = i + di;
+      const nj = j + dj;
+      if (ni < 0 || nj < 0 || ni >= W || nj >= H || seen[nj * W + ni]) continue;
+      seen[nj * W + ni] = 1;
+      if (free(ni, nj)) queue.push([ni, nj]);
+    }
+  }
+  return out;
 }
 
 /** Erreichbarkeit zu Fuß vom Startpunkt (Raster 8 px, Kollision der Spielfigur). */
@@ -132,6 +162,53 @@ describe('Betretbare Gebäude (GB-1)', () => {
     }
   });
 
+  it('IR-1: jeder Raum hat ein eigenes Design; der Gang vor der Tür bleibt frei, alles liegt im Normrahmen', () => {
+    for (const i of interiors) {
+      const d = ROOM_DESIGNS[i.id];
+      expect(d, i.id).toBeDefined();
+      for (const [kind, u, v, w, h] of d!.furniture) {
+        expect(u >= 0 && v >= 0 && u + w <= NORM.w && v + h <= NORM.d, `${i.id} ${kind}`).toBe(true);
+        const inGang = u < TUERGANG.u1 && u + w > TUERGANG.u0 && v + h > TUERGANG.v0;
+        expect(inGang, `${i.id} ${kind} im Türgang`).toBe(false);
+      }
+      for (const [kind, u, , w] of d!.decor) expect(u >= 0 && u + w <= NORM.w, `${i.id} ${kind}`).toBe(true);
+    }
+    // Räume unterscheiden sich in der Einrichtung
+    const sig = new Set(interiors.map((i) => ROOM_DESIGNS[i.id]!.furniture.map((f) => f[0]).sort().join()));
+    expect(sig.size).toBe(interiors.length);
+  });
+
+  it('IR-2: Innentür auf derselben Seite wie die Außentür; Raum hochkant bei Türen im Osten oder Westen', () => {
+    for (const i of interiors) {
+      for (const d of i.doors) expect(d.side, d.id).toBe(i.exitSide);
+      const upright = i.exitSide === 'O' || i.exitSide === 'W';
+      expect(i.floor.w).toBe(upright ? NORM.d : NORM.w);
+      expect(i.floor.h).toBe(upright ? NORM.w : NORM.d);
+      // Die Türöffnung liegt in der Wand auf der Türseite
+      const m = i.exitMark;
+      const f = i.floor;
+      if (i.exitSide === 'S') expect(m.y).toBe(f.y + f.h);
+      if (i.exitSide === 'N') expect(m.y + m.h).toBe(f.y);
+      if (i.exitSide === 'O') expect(m.x).toBe(f.x + f.w);
+      if (i.exitSide === 'W') expect(m.x + m.w).toBe(f.x);
+      // Der Eingang liegt vom Ausgang aus im Raum (entgegen `exitDir`)
+      expect((i.entry.x - i.exit.x) * i.exitDir.x + (i.entry.y - i.exit.y) * i.exitDir.y).toBeLessThan(0);
+      for (const fu of i.furniture) expect(fu.rect.x >= f.x && fu.rect.y >= f.y && fu.rect.x + fu.rect.w <= f.x + f.w && fu.rect.y + fu.rect.h <= f.y + f.h, `${i.id} ${fu.kind}`).toBe(true);
+    }
+  });
+
+  it('jede Person ist vom Eingang aus zu Fuß erreichbar und ansprechbar', () => {
+    for (const i of interiors) {
+      const reach = reachableInRoom(i);
+      for (const p of i.people) {
+        const ok = reach.some((q) => Math.hypot(q.x - p.provider.x, q.y - p.provider.y) <= PROVIDER_REACH - 4 && segmentClear(q, { x: p.provider.x, y: p.provider.y }, PLAYER.radius, i.colliders));
+        expect(ok, p.provider.id).toBe(true);
+      }
+      // Auch der Ausgang ist erreichbar
+      expect(reach.some((q) => Math.hypot(q.x - i.exit.x, q.y - i.exit.y) <= 4), i.id).toBe(true);
+    }
+  });
+
   it('Diedorf-Fixture und Karten ohne passende Gebäude erhalten keine Innenräume', () => {
     expect(deriveInteriors(undefined).interiors).toEqual([]);
     expect(deriveInteriors({ ...spec, buildings: [] }).interiors).toEqual([]);
@@ -155,9 +232,12 @@ describe('Betreten und Verlassen (GB-1, T-1 Tür beim Draufgehen)', () => {
       // Keine Fahrzeuge und keine Lehrkräfte im Innenraum
       expect(core.nearbyVehicle()).toBeNull();
       // Zum NPC gehen und ansprechen
-      core.player.x = room.npc.x;
-      core.player.y = room.npc.y + 24;
-      expect(core.getContextActions()[0]?.label).toBe('Sprechen');
+      const spot = [[0, 24], [0, -24], [-24, 0], [24, 0]]
+        .map(([dx, dy]) => ({ x: room.npc.x + dx!, y: room.npc.y + dy! }))
+        .find((q) => !circleOverlapsAny(q.x, q.y, PLAYER.radius, room.colliders) && segmentClear(q, room.npc, PLAYER.radius, room.colliders))!;
+      core.player.x = spot.x;
+      core.player.y = spot.y;
+      expect(core.getContextActions()[0]?.label, room.id).toBe('Sprechen');
       core.step(1 / 60, press);
       const request = core.takeInteraction();
       expect(request?.provider.id).toBe(room.npc.id);
@@ -177,7 +257,8 @@ describe('Betreten und Verlassen (GB-1, T-1 Tür beim Draufgehen)', () => {
     const door = core.doors[0]!;
     walkIn(core, door);
     const room = core.currentInterior!;
-    core.player.x = room.floor.x + 40;
+    expect(room.exitSide).toBe('S');
+    core.player.x = room.floor.x + 100;
     core.player.y = room.exit.y;
     for (let i = 0; i < 120; i++) core.step(1 / 60, { ...NO_INPUT, axisY: 1 });
     expect(core.player.y).toBeLessThan(room.bounds.y + room.bounds.h);
@@ -212,8 +293,19 @@ describe('Betreten und Verlassen (GB-1, T-1 Tür beim Draufgehen)', () => {
       core.player.y = door.outside.y;
       for (let i = 0; i < 60 && core.interiorId === null; i++) core.step(1 / 60, inward(door));
       expect(core.interiorId).toBe(door.interiorId);
-      // Richtung festhalten: auch bei einer Tür auf der Nordseite (hinein = nach unten) nicht gleich wieder hinaus
-      for (let i = 0; i < 90; i++) core.step(1 / 60, inward(door));
+      // IR-2: Richtung festhalten führt weiter in den Raum hinein, nie zurück hinaus
+      const room = core.currentInterior!;
+      const start = { x: core.player.x, y: core.player.y };
+      const inn = inward(door);
+      expect(inn.axisX).toBeCloseTo(-room.exitDir.x);
+      expect(inn.axisY).toBeCloseTo(-room.exitDir.y);
+      for (let i = 0; i < 90; i++) core.step(1 / 60, inn);
+      expect(core.interiorId, door.id).toBe(door.interiorId);
+      const moved = (core.player.x - start.x) * -room.exitDir.x + (core.player.y - start.y) * -room.exitDir.y;
+      expect(moved, door.id).toBeGreaterThan(8);
+      // Loslassen und erneut in dieselbe Richtung: weiter in den Raum, ebenfalls nicht hinaus
+      core.step(1 / 60, NO_INPUT);
+      for (let i = 0; i < 30; i++) core.step(1 / 60, inn);
       expect(core.interiorId, door.id).toBe(door.interiorId);
     }
     // Nach dem Loslassen wirkt die Innentür wieder

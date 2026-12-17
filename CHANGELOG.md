@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – IR-1/IR-2 erkennbare Innenräume und Türrichtung, LK-1/LK-2 Markierung der Lehrkräfte (IR-E1, IR-E2, LK-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Jeder der 17 Innenräume mit eigener Einrichtung, eigenem Boden, eigener Wandfarbe, Wandschmuck und Namensschild (`src/interiors/rooms.ts`, neue Zeichnung in `src/scenes/interiorView.ts`).
+- Innentür auf derselben Seite wie die Außentür; Raumaufteilung gespiegelt bzw. gedreht (Räume mit Tür im Osten oder Westen hochkant). Wer nach unten durch eine Tür geht, läuft im Raum weiter nach unten.
+- Pfeil über jeder Lehrkraft: unentdeckt blinkend und wippend, gefunden ruhig (`src/scenes/lehrkraftPfeil.ts`). Gefundene Lehrkräfte auf Minimap und Entdeckerkarte als größere Raute mit Anfangsbuchstaben, auf der Entdeckerkarte mit Namen.
+- Tests: `interiors.test.ts` erweitert (Designs, Türseite, Erreichbarkeit aller Personen, gehaltene Richtung), neu `lehrkraft-markierung.test.ts`; E2E Eisdiele (Tür im Norden). Testschnittstelle: `gebaeude().interiors[].exitSide`, `snapshot().arrows`.
+
 ## Unveröffentlicht – Ausbau der Spezialmissionen (SM-E1 bis SM-E4, 17.12.2026, 0.9.0-prototype unverändert)
 - Alle acht Spezialmissionen führen in Gebäude: Ziele bei Personen im Raum (`{ npc }`), Marke vor der Tür, Zielpfeil im Raum; Schrittmotor läuft auch im Innenraum.
 - Alte Werkstatt, Eiskeller und Labor sind betretbar, sobald ihr Ort entdeckt ist (20 Innenräume, 21 Türen); „Das Geheimlabor“ endet im Labor.
