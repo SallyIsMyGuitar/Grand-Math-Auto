@@ -15,7 +15,7 @@ Ist-Stand, Zielkonzept und offene Punkte sind getrennt. Geplante Funktionen gelt
 ## 2. Entscheidungen (Kurzfassung)
 | ID | Inhalt |
 |---|---|
-| S-E0 | Auftrag „Kompletter Abschnitt Spielsystem bitte umsetzen“ (16.12.2026). Hebt die Roadmap-Pause (D25) für SP-0 bis SP-8 auf. |
+| S-E0 | Auftrag „Kompletter Abschnitt Spielsystem bitte umsetzen“ (16.12.2026), umgesetzt in SP-0 bis SP-8. |
 | S-E1 | XP und Ranggrenzen endgültig (Abschnitt 3). |
 | S-E2 | Spielstandscode kurz mit Prüfsumme (Abschnitt 4). |
 | S-E3 | K-E: Tab-Sicherung im `sessionStorage` plus Code (Abschnitt 4.4). |

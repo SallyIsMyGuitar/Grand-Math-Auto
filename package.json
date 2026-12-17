@@ -2,7 +2,7 @@
   "name": "grand-math-auto",
   "version": "0.9.0-prototype",
   "private": true,
-  "description": "Grand Math Auto – gewaltfreies Open-World-Mathematikspiel (Phase 2: spielbarer Prototyp mit mathematischer Basisengine)",
+  "description": "Grand Math Auto – gewaltfreies Open-World-Mathematikspiel für die bayerische Realschule",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

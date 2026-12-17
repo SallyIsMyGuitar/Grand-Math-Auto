@@ -31,7 +31,7 @@ describe('Zahlenheim: Kartenquelle und verbindliche Eckdaten', () => {
   it('Weltgröße, Raster, Spielerstart, Platzhalterstatus (verbindlich aus Runde A/B)', () => {
     expect([spec.width, spec.height, spec.grid]).toEqual([5120, 3840, 16]);
     expect(spec.playerStart).toEqual({ x: 2720, y: 2040 });
-    expect(spec.placeholder).toBe(true);
+    expect(spec.placeholder).toBe(false);
   });
 
   it('Ring: Mittellinien x = 1840 / 3280, y = 1360 / 2480; Mittellinienlänge 5120 px; Breite 96', () => {

@@ -119,7 +119,7 @@ export class Hud {
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p id="menu-desc">Technischer Prototyp. Dein Fortschritt bleibt dauerhaft nur über den Spielstandscode erhalten; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
+          <p id="menu-desc">Dein Fortschritt bleibt dauerhaft nur über den Spielstandscode erhalten; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
           <p class="menu-unsaved" data-testid="menu-unsaved" hidden>Du hast neuen Fortschritt, der noch nicht gesichert ist.</p>
           <section class="save-panel" data-testid="save-panel" aria-labelledby="save-title" hidden>
             <h3 id="save-title">Dein Spielstandscode</h3>
