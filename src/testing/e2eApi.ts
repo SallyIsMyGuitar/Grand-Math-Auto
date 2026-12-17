@@ -40,6 +40,8 @@ export interface E2eSnapshot {
   revealedProviderIds: string[];
   /** Lehrkraftfiguren der Szene (ZH-22): Kennung, Idle-Pose, Zeichentiefe und Position. */
   figures: { id: string; pose: number; depth: number; x: number; y: number }[];
+  /** LK-1: Pfeile über den Lehrkräften. */
+  arrows: { id: string; x: number; y: number; alpha: number; visible: boolean }[];
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
@@ -149,6 +151,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         dialogProviderId: scene.hudRef?.openDialogProviderId ?? null,
         discoveredTeacherIds: [...core.discoveredTeacherIds],
         figures: scene.figureStates,
+        arrows: scene.arrowStates,
         revealedProviderIds: core.providers.filter((p) => core.isRevealed(p)).map((p) => p.id),
         pauseChanges,
         obstacleContacts: stats.contacts,
@@ -179,11 +182,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       core.player.y = y;
     },
     /** GB-1: Türen der betretbaren Gebäude (Punkt vor der Tür, Laufrichtung hinein, T-1) und Innenräume mit NPC und Ausgang. */
-    gebaeude: (): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] } => {
+    gebaeude: (): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number }; exitSide: 'N' | 'S' | 'O' | 'W' }[] } => {
       const { core } = cur();
       return {
         doors: core.doors.map((d) => ({ id: d.id, interiorId: d.interiorId, x: d.outside.x, y: d.outside.y, inward: ({ S: 'N', N: 'S', O: 'W', W: 'O' } as const)[d.side] })),
-        interiors: core.interiors.map((i) => ({ id: i.id, label: i.label, npc: { id: i.npc.id, x: i.npc.x, y: i.npc.y }, exit: { ...i.exit } })),
+        interiors: core.interiors.map((i) => ({ id: i.id, label: i.label, npc: { id: i.npc.id, x: i.npc.x, y: i.npc.y }, exit: { ...i.exit }, exitSide: i.exitSide })),
       };
     },
     /** LW-1: Verkehrsfahrzeuge mit Fahrzeugart (F-1); null ohne Verkehr, d. h. ohne `?verkehr=an` oder auf der Diedorf-Fixture. */

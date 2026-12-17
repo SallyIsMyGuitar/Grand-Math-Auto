@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – IR-1/IR-2 erkennbare Innenräume und Türrichtung, LK-1/LK-2 Markierung der Lehrkräfte (IR-E1, IR-E2, LK-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Jeder der 17 Innenräume mit eigener Einrichtung, eigenem Boden, eigener Wandfarbe, Wandschmuck und Namensschild (`src/interiors/rooms.ts`, neue Zeichnung in `src/scenes/interiorView.ts`).
+- Innentür auf derselben Seite wie die Außentür; Raumaufteilung gespiegelt bzw. gedreht (Räume mit Tür im Osten oder Westen hochkant). Wer nach unten durch eine Tür geht, läuft im Raum weiter nach unten.
+- Pfeil über jeder Lehrkraft: unentdeckt blinkend und wippend, gefunden ruhig (`src/scenes/lehrkraftPfeil.ts`). Gefundene Lehrkräfte auf Minimap und Entdeckerkarte als größere Raute mit Anfangsbuchstaben, auf der Entdeckerkarte mit Namen.
+- Tests: `interiors.test.ts` erweitert (Designs, Türseite, Erreichbarkeit aller Personen, gehaltene Richtung), neu `lehrkraft-markierung.test.ts`; E2E Eisdiele (Tür im Norden). Testschnittstelle: `gebaeude().interiors[].exitSide`, `snapshot().arrows`.
+
 ## Unveröffentlicht – F-1 Neue Fahrzeuge (F-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Verkehr: 2 Busse, 3 Lieferwagen und 1 Traktor unter den 20 Verkehrsfahrzeugen; Simulation mit Länge und Breite je Fahrzeug, Höchstgeschwindigkeit je Art.
 - Fahrbar: Fahrrad an der Schule, Traktor am Bauernhof, je mit eigenen Fahrwerten (`VEHICLE_PARAMS`). Kartendaten: `VehicleSpec.kind`, 16 statt 14 Fahrzeugspawns.
