@@ -3,6 +3,7 @@ import { patternTile } from './patterns';
 import { pixelTile } from './pixelTiles';
 import { PIXEL_DEKO, zeichneDeko, zeichneSchild } from './pixelDeko';
 import { PALETTE_V2, naechste } from './palette';
+import { GLATT_SCHATTEN, paintGlattItem } from './glattPainter';
 import type { Rect } from '../../world/types';
 
 /** Der vom Painter benötigte Ausschnitt der Canvas-2D-API (für Tests ersetzbar). */
@@ -47,7 +48,7 @@ const intersects = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w >
  * Testfixtures). `pixel` (O-1): Farben der Palette v2, Pixel-Art-Bodenmuster, Kreise und Vielecke ohne Kantenglättung,
  * Uferkanten und Schlagschatten der Gebäude nach Südosten. Kollision und Kartendaten bleiben unberührt.
  */
-export type ChunkStil = 'klassisch' | 'pixel';
+export type ChunkStil = 'klassisch' | 'pixel' | 'glatt';
 
 /** Schlagschatten (Stilleitfaden: fest nach Südosten, 2–4 px; ASSET_PRODUCTION 1.4: N0 mit 35 % Deckkraft). */
 export const SCHATTEN = { dx: 4, dy: 4, alpha: 0.35, farbe: PALETTE_V2.N0 } as const;
@@ -109,6 +110,10 @@ function pixelUfer(ctx: PaintContext, b: Rect, breite: number): void {
 function paintItem(ctx: PaintContext, item: RenderItem, box: Rect, stil: ChunkStil = 'klassisch'): void {
   if (stil === 'pixel') {
     paintPixelItem(ctx, item, box);
+    return;
+  }
+  if (stil === 'glatt') {
+    paintGlattItem(ctx, item, box);
     return;
   }
   const b = item.bounds;
@@ -263,32 +268,41 @@ let schattenFlaeche: HTMLCanvasElement | null = null;
  * Schlagschatten aller Gebäude, die den Ausschnitt `box` berühren: deckend in eine Maske, dann einmal mit 35 % über
  * den Boden (überlappende Schatten werden nicht doppelt dunkel). Ohne DOM oder `drawImage` (Test-Attrappen) entfällt er.
  */
-function zeichneSchatten(ctx: PaintContext, items: readonly RenderItem[], box: Rect): void {
+function zeichneSchatten(ctx: PaintContext, items: readonly RenderItem[], box: Rect, glatt = false): void {
   if (!ctx.drawImage || typeof document === 'undefined') return;
   const werfer = schattenwerfer(items);
   if (werfer.length === 0) return;
   // Maske nur so groß wie die Schatten im Ausschnitt (spart Füll- und Zeichenaufwand auf dem iPad).
-  const x0 = Math.max(box.x, Math.min(...werfer.map((r) => Math.round(r.x + SCHATTEN.dx))));
-  const y0 = Math.max(box.y, Math.min(...werfer.map((r) => Math.round(r.y + SCHATTEN.dy))));
-  const x1 = Math.min(box.x + box.w, Math.max(...werfer.map((r) => Math.round(r.x + r.w + SCHATTEN.dx))));
-  const y1 = Math.min(box.y + box.h, Math.max(...werfer.map((r) => Math.round(r.y + r.h + SCHATTEN.dy))));
+  const dx = glatt ? GLATT_SCHATTEN.dx : SCHATTEN.dx;
+  const dy = glatt ? GLATT_SCHATTEN.dy : SCHATTEN.dy;
+  const rand = glatt ? GLATT_SCHATTEN.blur : 0;
+  const x0 = Math.max(box.x, Math.min(...werfer.map((r) => Math.round(r.x + dx - rand))));
+  const y0 = Math.max(box.y, Math.min(...werfer.map((r) => Math.round(r.y + dy - rand))));
+  const x1 = Math.min(box.x + box.w, Math.max(...werfer.map((r) => Math.round(r.x + r.w + dx + rand))));
+  const y1 = Math.min(box.y + box.h, Math.max(...werfer.map((r) => Math.round(r.y + r.h + dy + rand))));
   if (x1 <= x0 || y1 <= y0) return;
   schattenFlaeche ??= document.createElement('canvas');
   const c = schattenFlaeche;
-  if (c.width < x1 - x0 || c.height < y1 - y0) {
-    c.width = Math.max(c.width, x1 - x0);
-    c.height = Math.max(c.height, y1 - y0);
+  // OV-3: Im glatten Stil entsteht die Maske in Viertelauflösung; das weiche Hochskalieren ergibt den weichen Rand.
+  const q = glatt ? 4 : 1;
+  const mw = Math.ceil((x1 - x0) / q) + 2;
+  const mh = Math.ceil((y1 - y0) / q) + 2;
+  if (c.width < mw || c.height < mh) {
+    c.width = Math.max(c.width, mw);
+    c.height = Math.max(c.height, mh);
   }
   const g = c.getContext('2d');
   if (!g) return;
   g.clearRect(0, 0, c.width, c.height);
   g.fillStyle = cssColor(SCHATTEN.farbe);
-  for (const r of werfer) g.fillRect(Math.round(r.x + SCHATTEN.dx) - x0, Math.round(r.y + SCHATTEN.dy) - y0, Math.round(r.w), Math.round(r.h));
+  if (glatt) for (const r of werfer) g.fillRect((r.x + dx - x0) / q, (r.y + dy - y0) / q, r.w / q, r.h / q);
+  else for (const r of werfer) g.fillRect(Math.round(r.x + SCHATTEN.dx) - x0, Math.round(r.y + SCHATTEN.dy) - y0, Math.round(r.w), Math.round(r.h));
   ctx.save();
   ctx.translate(x0, y0);
-  ctx.globalAlpha = SCHATTEN.alpha;
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(c, 0, 0);
+  ctx.globalAlpha = glatt ? GLATT_SCHATTEN.alpha : SCHATTEN.alpha;
+  ctx.imageSmoothingEnabled = glatt;
+  if (glatt) (ctx as unknown as CanvasRenderingContext2D).drawImage(c, 0, 0, mw, mh, 0, 0, mw * q, mh * q);
+  else ctx.drawImage(c, 0, 0);
   ctx.restore();
   ctx.globalAlpha = 1;
 }
@@ -336,11 +350,12 @@ export function paintChunk(ctx: PaintContext, model: RenderModel, box: Rect, ove
   const spaet: RenderItem[] = [];
   // O-1: Schatten liegen über Boden, Straßen und Plätzen, aber unter den Gebäuden. Auch Gebäude knapp außerhalb des
   // Ausschnitts werfen ihren Schatten hinein (Erweiterung um den Versatz).
-  let schattenOffen = stil === 'pixel';
-  const schattenBox: Rect = { x: box.x - SCHATTEN.dx, y: box.y - SCHATTEN.dy, w: box.w + SCHATTEN.dx, h: box.h + SCHATTEN.dy };
+  let schattenOffen = stil === 'pixel' || stil === 'glatt';
+  const sr = stil === 'glatt' ? GLATT_SCHATTEN.dx + 2 * GLATT_SCHATTEN.blur : SCHATTEN.dx;
+  const schattenBox: Rect = { x: box.x - sr, y: box.y - sr, w: box.w + 2 * sr, h: box.h + 2 * sr };
   const zeichneSchattenJetzt = (): void => {
     schattenOffen = false;
-    zeichneSchatten(ctx, model.items.filter((i) => i.layer === 'building' && intersects(i.bounds, schattenBox)), box);
+    zeichneSchatten(ctx, model.items.filter((i) => i.layer === 'building' && intersects(i.bounds, schattenBox)), box, stil === 'glatt');
   };
   for (const item of model.items) {
     if (schattenOffen && RENDER_RANK[item.layer] >= RENDER_RANK.building) zeichneSchattenJetzt();

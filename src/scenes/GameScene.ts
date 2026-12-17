@@ -5,16 +5,18 @@ import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
 import { Hud } from '../ui/hud';
-import { ChunkRenderer, type ChunkStats } from './chunks/chunkRenderer';
+import { ChunkRenderer, GLATT_CHUNKS, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
 import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { passantBild } from './pixelArt/passanten';
 import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
-import { VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
+import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
+import { createGlattFussballer, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher } from './glatt/glattFiguren';
+import { stilWahl } from './glatt/stil';
 import { createBrunnen, createPixelFussballer, createPixelPassant, ensureFussballTextures, createPixelPlayer, createPixelVehicle, ensurePassantTextures, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
 
 /** Gemeinsame Sicht auf Lehrkraftfiguren (Vektor ZH-22 oder Pixel-Art GRAFIK-05). */
@@ -40,6 +42,8 @@ export class GameScene extends Phaser.Scene {
   private ballGfx: Phaser.GameObjects.Graphics | null = null;
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
+  /** OV-E1: glatter Stil (Vorschlag A) auf der Pixel-Art-Karte; `?stil=pixel` zeigt den bisherigen Pixel-Stil. */
+  private glatt = false;
   private brunnen: Phaser.GameObjects.Image | null = null;
   private laufzustand = new Laufzustand();
   /** GRAFIK-06: Rückkehr aus der Weltenauswahl im nächsten Bild. */
@@ -143,12 +147,14 @@ export class GameScene extends Phaser.Scene {
     this.pixel = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE && pixelArtReady(this);
     // GRAFIK-05.2: Vertex-Shader mit highp, sonst versetzen Geräte mit echtem mediump (WebKit, Apple-GPUs) Texel um einen
     // Pufferpixel. Nur auf der Pixel-Art-Karte; übrige Karten unverändert.
+    this.glatt = this.pixel && stilWahl() === 'glatt';
     if (this.pixel) highpStandardPipeline(this.game);
+    if (this.glatt) ensureGlattFiguren(this);
     if (model) {
       // O-1 (O-E1): Auf der Pixel-Art-Karte zeichnen die Chunks die ganze Fläche im Pixel-Art-Stil (Laufzeit-Muster,
       // Palette v2), unabhängig davon, ob die Weltschicht des Vertikalschnitts geladen ist.
-      const stil = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE ? 'pixel' : 'klassisch';
-      this.chunks = new ChunkRenderer(this, model, {}, this.pixel ? [weltOverlay(this)] : [], stil);
+      const stil = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE ? (this.glatt ? 'glatt' : 'pixel') : 'klassisch';
+      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt ? [weltOverlay(this)] : [], stil);
     } else {
       // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
       const world = this.add.graphics();
@@ -160,7 +166,8 @@ export class GameScene extends Phaser.Scene {
     this.teacherFigures = [];
     for (const p of this.core.providers) {
       const teacher = p.kind === 'teacher' ? getTeacher(p.id) : undefined;
-      if (teacher && this.pixel && hasPixelTeacher(p.id)) this.teacherFigures.push(new PixelTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
+      if (teacher && this.glatt && hasGlattTeacher(p.id)) this.teacherFigures.push(new GlattTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
+      else if (teacher && this.pixel && hasPixelTeacher(p.id)) this.teacherFigures.push(new PixelTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
       else if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
       else createProviderGraphic(this, p);
     }
@@ -170,21 +177,26 @@ export class GameScene extends Phaser.Scene {
     this.signalGfx = (this.core.traffic?.signalHeads() ?? []).map((h) => new SignalHead(this.add.graphics({ x: Math.round(h.x), y: Math.round(h.y) }), h.dir));
     // LW-3: Fußgänger als umgefärbte Spielfigur (Vorschlag L-E5); ohne Pixel-Art ein schlichter Kreis.
     const passanten = this.pixel && ensurePassantTextures(this);
-    this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => (passanten ? createPixelPassant(this, p.look) : createPedestrianGraphic(this)));
-    this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten);
+    const passant = (look: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics =>
+      this.glatt ? createGlattPassant(this, look) : passanten ? createPixelPassant(this, look) : createPedestrianGraphic(this);
+    this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => passant(p.look));
+    this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten, this.glatt ? (look) => createGlattPassant(this, look) : undefined);
     // LW-5: Fußballspiel; Fußballer in Mannschaftsfarben, Ball als kleiner heller Kreis (programmgesteuert, keine Asset-Datei).
     const fussball = this.pixel && ensureFussballTextures(this);
-    this.footballGfx = (this.core.football?.players ?? []).map((q) => (fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
+    this.footballGfx = (this.core.football?.players ?? []).map((q) => (this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
     for (const { provider: v, look } of this.core.marketVendors) {
       const blick = marktMitte && v.y < marktMitte.y + marktMitte.h / 2 ? Math.PI / 2 : -Math.PI / 2;
-      const g = passanten ? createPixelPassant(this, look).setFrame(passantBild(blick, false, 0, 0)) : createPedestrianGraphic(this);
+      const g = passant(look);
+      if (g instanceof Phaser.GameObjects.Image) g.setFrame(passantBild(blick, false, 0, 0));
       g.setPosition(Math.round(v.x), Math.round(v.y));
     }
-    this.playerGfx = this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
-    this.brunnen = this.pixel ? createBrunnen(this) : null;
+    this.playerGfx = this.glatt ? createGlattPlayer(this) : this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
+    // OV-3: Im glatten Stil zeichnet der Chunk den Brunnen; die Fahrzeugsprites werden weich gefiltert.
+    this.brunnen = this.pixel && !this.glatt ? createBrunnen(this) : null;
+    if (this.glatt) this.textures.get(SPRITE_ATLAS_KEY).setFilter(Phaser.Textures.FilterMode.LINEAR);
     this.laufzustand = new Laufzustand();
 
     const cam = this.cameras.main;
@@ -407,7 +419,8 @@ export class GameScene extends Phaser.Scene {
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
       const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');
-      this.playerGfx.setPosition(Math.round(p.x), Math.round(p.y)).setFrame(spielerBild(p.facing, bewegt, steps, this.erprobung.richtungen));
+      const bild = spielerBild(p.facing, bewegt, steps, this.erprobung.richtungen);
+      this.playerGfx.setPosition(Math.round(p.x), Math.round(p.y)).setFrame(this.glatt ? glattSpielerBild(bild) : bild);
     } else this.playerGfx.setPosition(p.x, p.y).setRotation(p.facing);
     this.playerGfx.setVisible(this.core.mode === 'onFoot');
     this.brunnen?.setFrame(brunnenBild(steps));

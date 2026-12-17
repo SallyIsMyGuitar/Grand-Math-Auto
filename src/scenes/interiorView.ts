@@ -161,13 +161,20 @@ export class InteriorView {
   private readonly objects: Phaser.GameObjects.GameObject[] = [];
   private readonly npcs: { gfx: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics; facing: number }[] = [];
 
-  constructor(scene: Phaser.Scene, interiors: readonly Interior[], doors: readonly Door[], passanten: boolean) {
+  constructor(
+    scene: Phaser.Scene,
+    interiors: readonly Interior[],
+    doors: readonly Door[],
+    passanten: boolean,
+    /** OV-2: Figuren im glatten Stil (statt der umgefärbten Pixel-Spielfigur). */
+    figur?: (look: number) => Phaser.GameObjects.Image,
+  ) {
     if (interiors.length === 0) return;
     this.objects.push(drawDoors(scene, doors));
     interiors.forEach((room, i) => {
       this.objects.push(...drawRoom(scene, room, i * 3));
       for (const person of room.people) {
-        const gfx = passanten ? createPixelPassant(scene, person.look) : createPedestrianGraphic(scene);
+        const gfx = figur ? figur(person.look) : passanten ? createPixelPassant(scene, person.look) : createPedestrianGraphic(scene);
         gfx.setPosition(Math.round(person.provider.x), Math.round(person.provider.y)).setDepth(NPC_DEPTH);
         this.npcs.push({ gfx, facing: person.facing });
       }
