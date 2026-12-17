@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Ausbau der Spezialmissionen (SM-E1 bis SM-E4, 17.12.2026, 0.9.0-prototype unverändert)
+- Alle acht Spezialmissionen führen in Gebäude: Ziele bei Personen im Raum (`{ npc }`), Marke vor der Tür, Zielpfeil im Raum; Schrittmotor läuft auch im Innenraum.
+- Alte Werkstatt, Eiskeller und Labor sind betretbar, sobald ihr Ort entdeckt ist (20 Innenräume, 21 Türen); „Das Geheimlabor“ endet im Labor.
+- Zwischendialoge (`gespraech`, `abholGespraech`) als eigenes Fenster mit „Weiter“; Abzeichen über Lehrkräften mit startbarer Spezialmission.
+- Texte und Abläufe als Entwurf: `PRUEFVORLAGE_SPEZIALMISSIONEN.md`. Mathematik unverändert.
+- Tests: `spezial.test.ts` (+2), `spezialmissionen.test.ts` (+2, angepasst), `interiors.test.ts` (+2, angepasst), E2E `spielsystem-spezial.spec.ts` (+1), `zahlenheim-gebaeude.spec.ts` (Türzahl).
+
 ## Unveröffentlicht – F-1 Neue Fahrzeuge (F-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Verkehr: 2 Busse, 3 Lieferwagen und 1 Traktor unter den 20 Verkehrsfahrzeugen; Simulation mit Länge und Breite je Fahrzeug, Höchstgeschwindigkeit je Art.
 - Fahrbar: Fahrrad an der Schule, Traktor am Bauernhof, je mit eigenen Fahrwerten (`VEHICLE_PARAMS`). Kartendaten: `VehicleSpec.kind`, 16 statt 14 Fahrzeugspawns.

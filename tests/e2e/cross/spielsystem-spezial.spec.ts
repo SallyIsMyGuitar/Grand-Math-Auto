@@ -3,9 +3,17 @@
 import type { Page } from '@playwright/test';
 import { emptyProgress, type ProgressState } from '../../../src/progress';
 import type { MissionsZiel } from '../../../src/missions/ziele';
-import { expect, frames, openGame, snap, teleport, test } from '../helpers';
+import { expect, frames, gebaeude, openGame, snap, teleport, test } from '../helpers';
 
-type Spezial = { aktiv: string | null; schritt: number; ziele: readonly MissionsZiel[]; gegenstaende: readonly { x: number; y: number }[] };
+type Spezial = {
+  aktiv: string | null;
+  schritt: number;
+  ziele: readonly MissionsZiel[];
+  gegenstaende: readonly { x: number; y: number }[];
+  zielpunkt: { x: number; y: number; raum?: string } | null;
+  gesperrteRaeume: string[];
+  gespraech: { sprecher: string; text: string } | null;
+};
 type GmaWindow = { __gma: { fortschritt(): ProgressState; setzeFortschritt(s: ProgressState): void; spezial(): Spezial; orte(): { id: string; x: number; y: number }[] } };
 const fortschritt = (page: Page): Promise<ProgressState> => page.evaluate(() => (window as unknown as GmaWindow).__gma.fortschritt());
 const spezial = (page: Page): Promise<Spezial> => page.evaluate(() => (window as unknown as GmaWindow).__gma.spezial());
@@ -165,5 +173,69 @@ test('Spezialmission abbrechen im Menü: Ziele verschwinden, Neustart bei der Le
   await page.keyboard.press('KeyL');
   await expect(page.getByTestId('dialog')).toBeVisible();
   await expect(page.getByTestId('dialog-spezial-start')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der Person, Labor nur während des Schritts offen', async ({ page }) => {
+  const errors = await openGame(page, '', null);
+  const s = emptyProgress();
+  await page.evaluate((st) => (window as unknown as GmaWindow).__gma.setzeFortschritt(st), { ...s, teachers: { ...s.teachers, 'herr-ziffer': { found: true, stars: [true, false, false] as const, special: false } } });
+  expect((await spezial(page)).gesperrteRaeume).toEqual(['innen-alte-werkstatt', 'innen-eiskeller', 'innen-labor']);
+  const ziffer = (await snap(page)).providers.find((p) => p.id === 'herr-ziffer')!;
+  await teleport(page, ziffer.x, ziffer.y + 20);
+  await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+  await frames(page, 3);
+  await page.keyboard.press('KeyL');
+  await expect(page.getByTestId('dialog-spezial-titel')).toHaveText('Spezialmission: Testraummission');
+  await page.getByTestId('dialog-spezial-start').click();
+  await expect(page.getByTestId('dialog')).toBeHidden();
+
+  const { doors, interiors } = await gebaeude(page);
+  const schule = doors.find((d) => d.interiorId === 'innen-schule')!;
+  const sp = await spezial(page);
+  // Marke auf Minimap und Karte vor der Außentür, Ziel selbst im Raum.
+  expect(sp.ziele[0]).toMatchObject({ art: 'erkunden', x: schule.x, y: schule.y });
+  expect(sp.zielpunkt?.raum).toBe('innen-schule');
+
+  // Hineinlaufen, zur Person: Zwischendialog pausiert, „Weiter“ führt zum nächsten Schritt.
+  const key = { N: 'ArrowUp', S: 'ArrowDown', O: 'ArrowRight', W: 'ArrowLeft' }[schule.inward];
+  await teleport(page, schule.x, schule.y);
+  await frames(page, 2);
+  await page.keyboard.down(key);
+  await expect.poll(async () => (await snap(page)).interiorId, { timeout: 15_000 }).toBe('innen-schule');
+  await page.keyboard.up(key);
+  await teleport(page, sp.zielpunkt!.x, sp.zielpunkt!.y + 24);
+  await expect(page.getByTestId('spezial-gespraech')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('spezial-gespraech-sprecher')).toHaveText('Hausmeister Herr Besen');
+  await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Testgespräch in der Schule.');
+  expect((await snap(page)).paused).toBe(true);
+  await page.getByTestId('spezial-gespraech-weiter').click();
+  await expect(page.getByTestId('spezial-gespraech')).toBeHidden();
+  await expect.poll(async () => (await spezial(page)).schritt).toBe(1);
+
+  // Schule verlassen (Innentür).
+  const ausgang = interiors.find((i) => i.id === 'innen-schule')!.exit;
+  await teleport(page, ausgang.x, ausgang.y - 4);
+  await frames(page, 2);
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(async () => (await snap(page)).interiorId, { timeout: 15_000 }).toBeNull();
+  await page.keyboard.up('ArrowDown');
+  // Das Labor ist für diesen Schritt offen: hineinlaufen, Aufgaben starten bei der Person.
+  expect((await spezial(page)).gesperrteRaeume).toEqual(['innen-alte-werkstatt', 'innen-eiskeller']);
+  const labor = doors.find((d) => d.interiorId === 'innen-labor')!;
+  const lkey = { N: 'ArrowUp', S: 'ArrowDown', O: 'ArrowRight', W: 'ArrowLeft' }[labor.inward];
+  await teleport(page, labor.x, labor.y);
+  await frames(page, 2);
+  await page.keyboard.down(lkey);
+  await expect.poll(async () => (await snap(page)).interiorId, { timeout: 15_000 }).toBe('innen-labor');
+  await page.keyboard.up(lkey);
+  const ziel = (await spezial(page)).zielpunkt!;
+  await teleport(page, ziel.x, ziel.y + 24);
+  await expect(ov(page, 'root')).toHaveCount(1, { timeout: 15_000 });
+  await aufgabenBearbeiten(page, 1);
+  await weiter(page);
+  expect((await fortschritt(page)).teachers['herr-ziffer'].special).toBe(true);
+  // Nach dem Abschluss ist das Labor wieder verschlossen (die Spielfigur kann den Raum verlassen).
+  expect((await spezial(page)).gesperrteRaeume).toEqual(['innen-alte-werkstatt', 'innen-eiskeller', 'innen-labor']);
   expect(errors).toEqual([]);
 });
