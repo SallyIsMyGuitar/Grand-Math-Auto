@@ -40,7 +40,7 @@ Q01–Q15 stammen aus dem Analysebericht (E-09); Q16 ist ein neuer Korrekturbeda
 | Q05 | Rautenseite s statt a | Notation | M06-GEO-04 | GW6-30 | offen; Zielnotation entschieden (E-03c) |
 | Q06 | Uneinheitliche Begriffe innerhalb einer Aufgabe | Sprache | M06-GEO-06 | GW6-31 | offen |
 | Q07 | Fehlende Grundmengen bei Termen | Fachlich | M06-ALG-01 | GW6-36, GW6-37, GW6-38 | für den Niveau-1-Pool technisch korrigiert (MB-5: termwert-natuerlich G = ℕ, termwert-ganzzahl G = ℤ); Termwertaufgaben auf Niveau 2/3 offen |
-| Q08 | Malpunkt nicht nach Schwierigkeitsstufe | Notation | M06-ALG-01 (nachgewiesen); M06-ALG-02, M06-ALG-03, M06-PROP-01 zu prüfen | GW6-37, GW6-38, GW6-40 | Stufe 1 technisch umgesetzt (MB-5, Darstellung nach Missionsstufe über `GeneratorRequest.stage`); Stufen 2 und 3 offen; Zielnotation entschieden (E-03d) |
+| Q08 | Malpunkt nicht nach Schwierigkeitsstufe | Notation | M06-ALG-01 (nachgewiesen); M06-ALG-02, M06-ALG-03, M06-PROP-01 zu prüfen | GW6-37, GW6-38, GW6-40 | Stufe 1 technisch umgesetzt (MB-5, Darstellung nach Missionsstufe über `GeneratorRequest.stage`); Stufen 2 und 3 technisch umgesetzt (MS-1, 16.12.2026); fachliche Abnahme ausstehend; Zielnotation entschieden (E-03d) |
 | Q09 | Zahlvariable mit Einheit verbunden | Fachlich | M06-ALG-01 | GW6-37, GW6-40 | offen |
 | Q10 | Fehlerhafte Aufgabenformulierung | Sprache/Operator | M06-ALG-03 | GW6-44 | offen |
 | Q11 | Jahrgangsfremder Begriff „umgekehrt proportional“ in einer sichtbaren Musterlösungsbegründung | Jahrgangsabgrenzung | M06-PROP-01 | GW6-46 | technisch korrigiert (MB-4, 16.12.2026), auch der bisher übersehene Distraktor „Umgekehrt proportional.“; fachliche Abnahme ausstehend; Ziel entschieden (E-10) |

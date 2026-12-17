@@ -6,6 +6,7 @@ import katex from 'katex';
 import { renderFigure } from '../geometry/svgRenderer';
 import { generateTask } from '../math/registry';
 import type { MathTask, TaskFigure } from '../math/types';
+import { entryMatches } from '../missions/pool';
 import type { MissionRecipe } from '../missions/types';
 import { gridSvg } from '../ui/taskOverlay/figure';
 import { strictMode } from '../ui/taskOverlay/math';
@@ -27,6 +28,8 @@ export function reviewCounts(entries: number, total = REVIEW_TASK_TOTAL): number
 export interface ReviewItem {
   readonly nr: number;
   readonly task: MathTask;
+  /** Aufgabe aus einem vernetzenden Pooleintrag (E-01b, MS-1). */
+  readonly vernetzend?: true;
 }
 
 /**
@@ -35,14 +38,14 @@ export interface ReviewItem {
  * Varianten erhält der Eintrag so viele Aufgaben, wie er Varianten hat). Seeds `pruefvorlage#<Rezept-ID>#<Eintrag>#<i>`.
  */
 export function selectReviewTasks(recipe: MissionRecipe, total = REVIEW_TASK_TOTAL): ReviewItem[] {
-  const items: MathTask[] = [];
+  const items: { task: MathTask; vernetzend: boolean }[] = [];
   const seen = new Set<string>();
   const counts = reviewCounts(recipe.pool.length, total);
   for (const [e, entry] of recipe.pool.entries()) {
     const byVariant = new Map<string, MathTask[]>();
     for (let i = 0; i < MAX_SEEDS_PER_ENTRY; i++) {
       const t = generateTask(entry.generatorId, entry.generatorLevel, `pruefvorlage#${recipe.id}#${e}#${i}`, recipe.stage);
-      if (seen.has(t.fingerprint)) continue;
+      if (seen.has(t.fingerprint) || !entryMatches(entry, t)) continue;
       seen.add(t.fingerprint);
       const list = byVariant.get(t.variant) ?? [];
       list.push(t);
@@ -62,9 +65,9 @@ export function selectReviewTasks(recipe: MissionRecipe, total = REVIEW_TASK_TOT
       }
       if (!added) throw new Error(`${recipe.id}: zu wenige verschiedene Aufgaben für ${entry.generatorId}`);
     }
-    items.push(...picked);
+    items.push(...picked.map((task) => ({ task, vernetzend: entry.vernetzend === true })));
   }
-  return items.map((task, i) => ({ nr: i + 1, task }));
+  return items.map(({ task, vernetzend }, i) => ({ nr: i + 1, task, ...(vernetzend ? { vernetzend: true as const } : {}) }));
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -122,13 +125,13 @@ export interface ReviewSheetOptions {
 /** Vollständige, druckbare HTML-Seite. */
 export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewItem[], opt: ReviewSheetOptions): string {
   const rows = items
-    .map(({ nr, task: t }) => {
+    .map(({ nr, task: t, vernetzend }) => {
       const choices = t.choices?.length
         ? `<ul class="klein">${t.choices.map((c) => `<li>${c.formula ? tex(c.formula) : esc(c.text)}</li>`).join('')}</ul>`
         : '';
       const solution = t.solution.map((s) => `<li>${textAndFormula(s.text, s.formula)}</li>`).join('');
       return `<tr>
-  <td class="nr">${nr}<div class="klein">${esc(t.generatorId)}<br>${esc(t.variant)}<br>Niveau ${t.difficulty}<br><code>${esc(t.seed)}</code></div></td>
+  <td class="nr">${nr}<div class="klein">${esc(t.generatorId)}<br>${esc(t.variant)}<br>Niveau ${t.difficulty}${vernetzend ? '<br><b>vernetzend</b>' : ''}<br><code>${esc(t.seed)}</code></div></td>
   <td>${textAndFormula(t.prompt, t.promptFormula)}${t.figure ? figureHtml(t.figure, `abb-${nr}`) : ''}${choices}</td>
   <td>${expectedAnswerHtml(t)}</td>
   <td>${textAndFormula(t.hint1.text, t.hint1.formula)}</td>
@@ -138,7 +141,15 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
 </tr>`;
     })
     .join('\n');
-  const pool = recipe.pool.map((e) => `${e.generatorId} (Niveau ${e.generatorLevel})`).join(', ');
+  const pool = recipe.pool
+    .map(
+      (e) =>
+        `${e.generatorId} (Niveau ${e.generatorLevel}${e.variants ? `; nur ${e.variants.join(', ')}` : ''}${e.vernetzend ? '; vernetzend' : ''})`,
+    )
+    .join(', ');
+  const quote = recipe.pool.some((e) => e.vernetzend)
+    ? '<p>Stufe 3: Im Spiel stammt mindestens die Hälfte der Aufgaben aus vernetzenden Einträgen (2 von 3, 3 von 5, 5 von 10; E-01b). Bitte auch die Einstufung „vernetzend“ prüfen (M-E15).</p>'
+    : '';
   return `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -175,6 +186,7 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
   <h1>Fachliche Prüfvorlage: ${esc(recipe.title)} – Stufe ${recipe.stage} (<code>${esc(recipe.id)}</code>)</h1>
   <p>Lehrkraft: ${esc(recipe.providerId)} · Aufgabenpool: ${esc(pool)} · ${items.length} Aufgaben · erzeugt ${esc(opt.date)} (reproduzierbar über die angegebenen Seeds)</p>
   <p>Dialogtext (Beschreibung des Auftrags): „${esc(recipe.description)}“</p>
+  ${quote}
   <p>Je Aufgabe „freigegeben“ ankreuzen oder einen Befund notieren. Das Rezept gilt erst nach Freigabe durch den Game Director als fachlich freigegeben (M-E7).</p>
 </div>
 <table>

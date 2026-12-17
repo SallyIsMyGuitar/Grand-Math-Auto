@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – MS-1 Variantenfilter, Vernetzungsquote, Malpunkt Stufen 2/3 (M-E11, M-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- `RecipeEntry` um `variants?` (Variantenfilter E-01a, AF02) und `vernetzend?` (E-01b, AF03) erweitert; neue Hilfsfunktionen `entryMatches`, `minVernetzend` (`src/missions/pool.ts`).
+- `generateMissionTasks`: Neuerzeugung bis zur gefilterten Variante (bis 200 Versuche je Aufgabe, nur bei Filter); auf Rezepten mit vernetzenden Einträgen genau ⌈n/2⌉ vernetzende Aufgaben, übrige ausgeglichen, Reihenfolge seedbasiert gemischt. Rezepte ohne Vernetzung bleiben seedgleich (alle Rezepte, 3/5/10, je 200 Seeds verglichen mit `main`).
+- `checkTaskSequence` prüft Variantenfilter und Quote.
+- Q08 Stufen 2/3 (E-03d, AF04): `malpunktStufe23` lässt den Malpunkt zwischen Koeffizient und Variable sowie vor Klammern mit Variable weg; Zahl · Zahl bleibt; dadurch leer gewordene Teilgleichungen („3x = 3x“) entfallen.
+- Prüfvorlage: Variantenfilter, Kennzeichnung „vernetzend“, Hinweis auf die Quote im Kopf.
+- Tests: neue `tests/unit/missions-stufen.test.ts` (9), `review-sheet.test.ts` (+1).
+
 ## Unveröffentlicht – MS-0 Spezifikation Stufen 2 und 3 (M-E11 bis M-E15, 16.12.2026, 0.9.0-prototype unverändert)
 - Nur Dokumentation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 (Pools je Lehrkraft und Stufe, vernetzende Varianten, Variantenfilter, Pakete MS-1 bis MS-6), Entscheidungen M-E11 bis M-E15 in `DECISIONS.md`.
 
