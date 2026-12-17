@@ -6,6 +6,11 @@
 - Pfeil über jeder Lehrkraft: unentdeckt blinkend und wippend, gefunden ruhig (`src/scenes/lehrkraftPfeil.ts`). Gefundene Lehrkräfte auf Minimap und Entdeckerkarte als größere Raute mit Anfangsbuchstaben, auf der Entdeckerkarte mit Namen.
 - Tests: `interiors.test.ts` erweitert (Designs, Türseite, Erreichbarkeit aller Personen, gehaltene Richtung), neu `lehrkraft-markierung.test.ts`; E2E Eisdiele (Tür im Norden). Testschnittstelle: `gebaeude().interiors[].exitSide`, `snapshot().arrows`.
 
+## Unveröffentlicht – Lehrkräfte verteilt und Freiflächen gefüllt (VL-E1, VL-E2, 17.12.2026, 0.9.0-prototype unverändert)
+- Frau Maß steht auf dem Bauernhof statt am Baumarkt neben Herrn Komma; jedes Viertel hat jetzt mindestens eine Lehrkraft. Ihre Spezialmission beginnt am Hof.
+- Neue Ausstattung auf bisher leeren Flächen: Streuobstwiese, Spielplatz am Vereinsheim, Baumreihe im Gewerbegebiet, Wertstoffhof am Bahndamm, Pfarrgarten, Feldrandhecken (46 Objekte mehr, 479 Collider im Kanal „beide“).
+- Tests: Collider-Zahlen 452 → 497, Container 4 → 9, Z08-Verteilung, H-1-Messreihe 230 → 215 Anfahrten (Hof enger).
+
 ## Unveröffentlicht – Tor beim Fußballspiel (FB-E1, 17.12.2026, 0.9.0-prototype unverändert)
 - Schießt die Spielfigur beim Fußballspiel ein Tor (sie hat den Ball zuletzt berührt), gibt es beim ersten Mal einmalig 30 XP und die Auszeichnung „Volltreffer“, danach bei jedem Tor die Einblendung „Tor!“ ohne XP.
 - `FootballSim.spielfigurTore`, `scoreGoal` im Fortschrittsmodell, Ereignis `tor`; Abenteuerbuch zeigt „Volltreffer“ unter den Auszeichnungen.

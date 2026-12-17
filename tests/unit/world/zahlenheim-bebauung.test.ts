@@ -110,14 +110,14 @@ describe('Zahlenheim: acht Lehrkraftstandorte (Z08)', () => {
     ]));
   });
 
-  it('Verteilung nach Z08: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 3, Freizeit 1, Ortsrand 0', () => {
+  it('Verteilung nach Z08/VL-E1: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 2, Freizeit 1, Ortsrand 1', () => {
     const counts = new Map<AreaKind | null, number>();
     for (const t of teachers) counts.set(districtOf(t.x, t.y), (counts.get(districtOf(t.x, t.y)) ?? 0) + 1);
     expect(counts.get('altstadt')).toBe(2);
     expect(counts.get('schul_wohnviertel')).toBe(2);
-    expect(counts.get('gewerbegebiet')).toBe(3);
+    expect(counts.get('gewerbegebiet')).toBe(2);
     expect(counts.get('freizeit_sport')).toBe(1);
-    expect(counts.get('gruener_ortsrand') ?? 0).toBe(0);
+    expect(counts.get('gruener_ortsrand')).toBe(1);
   });
 
   it('Herr Winkel steht auf dem Marktplatz, die übrigen an ihrem Gebäude', () => {
@@ -127,7 +127,7 @@ describe('Zahlenheim: acht Lehrkraftstandorte (Z08)', () => {
     const lotOfPurpose = new Map<string, Rect[]>();
     for (const l of lots) lotOfPurpose.set(l.purpose, [...(lotOfPurpose.get(l.purpose) ?? []), l.rect]);
     const expected: Record<string, string> = {
-      'herr-ziffer': 'schule', 'frau-bruchmann': 'baeckerei', 'herr-komma': 'supermarkt', 'frau-mass': 'baumarkt',
+      'herr-ziffer': 'schule', 'frau-bruchmann': 'baeckerei', 'herr-komma': 'supermarkt', 'frau-mass': 'bauernhof',
       'frau-kubik': 'autowerkstatt', 'herr-unbekannt': 'bibliothek', 'frau-zufall': 'vereinsheim',
     };
     for (const [ref, purpose] of Object.entries(expected)) {

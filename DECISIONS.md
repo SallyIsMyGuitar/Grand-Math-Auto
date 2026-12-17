@@ -1594,6 +1594,13 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 
 **Technische Festlegungen in IR-1/IR-2/LK-1/LK-2 (keine Konzeptänderung, zur Prüfung im Review):** Normrahmen 320 × 192 px mit freiem Türgang (u 124–196, v ab 112); Räume mit Tür im Osten oder Westen stehen hochkant (224 × 352 px einschließlich Wänden); Startpunkt im Raum 24 px vor dem Ausgang, Blick in Laufrichtung; Namensschild über dem Raum außerhalb der Wand; Pfeilspitze 12 px über dem Figurmittelpunkt, Wippen und Blinken allein aus den Simulationsschritten (Blinken im 30-Schritte-Takt), Tiefe 9 (über Figuren und Fahrzeugen, unter der Spielfigur); Kartenmarke Raute mit Anfangsbuchstaben des Nachnamens, Größe 2,6 Einheiten.
 
+## Verteilung der Lehrkräfte und Freiflächen (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| VL-A1 | Auftrag des Game Directors vom 17.12.2026: Lehrkräfte gleichmäßig an sinnvolle Plätze verteilen; die zwei am Marktplatz (Rathaus) bleiben, die zwei am Supermarkt und Baumarkt stehen zu nah beieinander; freie Flächen der Karte mit sinnvollen Dingen füllen. Go zur vorgelegten Skizze („go“). | VL-E1, VL-E2 |
+| VL-E1 | Frau Maß steht auf dem **Bauernhof** (Hofplatz vor der Scheune, 3200 \| 2930) statt am Baumarkt (Entscheidungskarte, Empfehlung). Verteilung: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 2, Freizeit 1, grüner Ortsrand 1. Herr Komma bleibt am Supermarkt (die geplante Verschiebung zur Mitte entfällt, dort liegen die Parkplätze). Die Spezialmission „Die falsche Lieferung“ beginnt am Hof; Texte und weitere Schritte (Lager, Hof der Autowerkstatt) bleiben unverändert (K-R: Standort = Ausgangspunkt). | ändert Z08 für Frau Maß; `orte.ts`, WORLD_ZAHLENHEIM.md 6, GDD 14.2/14.3 |
+| VL-E2 | Freiflächen mit vorhandener Ausstattung gefüllt, bewusst locker und ohne zusätzliche Personen (W-E1): F1 Streuobstwiese südlich von Freibad und Stadtpark, F2 Spielplatz am Vereinsheim, F3 Baumreihe auf dem Grünstreifen im Gewerbegebiet, F4 Wertstoffhof am Bahndamm, F5 Pfarrgarten südlich der Kirche, F6 Heckenstücke am Feldrand. Die Collider-Obergrenze 480 (Kanal „beide“) bleibt eingehalten (479); der Gehweggraph der Fußgänger bleibt unverändert. | `ausstattung.ts`; Collider-Zahlen in den Tests |
+
 ## Tor beim Fußballspiel (17.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
