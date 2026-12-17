@@ -119,3 +119,60 @@ Jedes Paket: eigener Branch, Draft-PR, Review (Regel: unabhängig durch Codex, G
 | MB-F (später) | je Lehrkraft `offered: true` nach Freigabe von Prüfvorlage und Dialogtext | E2E-Annahme im Dialog wie MA-4 | Freigabe des Game Directors |
 
 Review: laut 3. unabhängig durch Codex (GPT-6.2 Sol, Mittel bis Hoch). Die Ausnahme M-E9 gilt nur für MA-0 und MA-1 und wird ohne Anweisung des Game Directors nicht erweitert.
+
+## 6. Stufen 2 und 3 der Lehrkraft-Aufträge (MS, 16.12.2026)
+**Auftrag:** Der Game Director hat am 16.12.2026 beauftragt, die Stufen 2 und 3 der Lehrkraft-Aufträge umzusetzen (M-E11). Die Entscheidungen M-E12 bis M-E15 hat er nach den Empfehlungen getroffen. **Status:** in Umsetzung, gestapelte Draft-PRs. Kein neues Rezept ist angeboten oder fachlich freigegeben.
+
+### 6.1 Grundsätze
+- **Hybridmodell (E-01):** Je Lehrkraft gibt es die Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3`. Der Titel bleibt wie auf Stufe 1, die Beschreibung erhält einen Zusatz je Stufe (Entwurf). Größen 3/5/10 und Auswertung wie auf Stufe 1; der XP-Faktor wächst schon heute mit der Stufe (`10 · s` usw., vorläufig).
+- **Stufe 2 – gemischte Aufgabentypen im Spezialgebiet:** alle Familien mit Hauptbezug der Lehrkraft auf **Generatorniveau 2**, alle Varianten, ausgeglichen gemischt wie auf Stufe 1.
+- **Stufe 3 – gezielte Vernetzung:** alle Familien mit Hauptbezug auf **Generatorniveau 3**. Mindestens die Hälfte der Aufgaben stammt aus vernetzenden Varianten (E-01b: 2 von 3, 3 von 5, 5 von 10). Die übrigen Aufgaben sind anspruchsvolle Einzelaufgaben der übrigen Niveau-3-Varianten.
+- **Vernetzende Varianten (M-E15):** Vorhandene Varianten werden eingestuft (Tabelle 6.3). Eine Variante gilt als vernetzend, wenn sie innerhalb einer Aufgabe mindestens zwei verschiedene mathematische Verfahren sinnvoll verbindet. Mehr gleichartige Rechenschritte zählen nicht (z. B. Rechenketten nur mit Addition und Subtraktion). Neue vernetzende Varianten nur, wo eine Lehrkraft weniger als zwei hat. **Die Einstufung ist ein Vorschlag zur Bestätigung durch den Game Director.**
+- **Über Lehrkraftgrenzen (E-01c):** In diesem Schritt nicht genutzt; jede Lehrkraft hat genug eigene vernetzende Varianten. Möglich bleibt es für spätere Rezepte.
+- **Malpunkt (E-03d, Q08):** Auf den Stufen 2 und 3 entfällt der Malpunkt zwischen Koeffizient und Variable sowie vor Klammern, sofern eindeutig. Zwischen zwei Zahlen bleibt er. Gesteuert über `GeneratorRequest.stage` wie Stufe 1.
+- **Freischaltung (M-E12):** Ein Stern auf Stufe n schaltet Stufe n + 1 frei, zunächst nur für die laufende Sitzung. Stufenwahl im Annahmedialog und Freischaltung baut der Thread „Spielsystem“ (Fortschrittsmodell `src/progress/`); dieser Auftrag liefert nur die Rezepte.
+- **Angebot:** Alle neuen Rezepte bleiben `offered: false`, bis der Game Director Prüfvorlage und Dialogtext abgenommen hat (M-E5, M-E7).
+
+### 6.2 Technik (MS-1)
+```ts
+interface RecipeEntry {
+  generatorId: GeneratorId;
+  generatorLevel: 1 | 2 | 3;
+  variants?: readonly string[];   // Variantenfilter (E-01a): nur diese Varianten; ohne Angabe alle
+  vernetzend?: true;              // alle (gefilterten) Varianten des Eintrags zählen als vernetzend (E-01b)
+}
+```
+- **Variantenfilter:** Die Aufgabe wird mit dem regulären Generator erzeugt. Liegt ihre Variante nicht im Filter, wird mit dem nächsten Versuchsseed neu erzeugt (bis zu 200 Versuche je Aufgabe). Parameter bleiben zufällig und seedbasiert; ohne Filter bleibt das bisherige Verhalten (E-01a).
+- **Vernetzungsquote:** Hat ein Rezept vernetzende Einträge, bestimmt die Generierung zuerst `⌈n/2⌉` Positionen für vernetzende Aufgaben (ausgeglichen über die vernetzenden Einträge), die übrigen aus den nicht vernetzenden Einträgen (ausgeglichen; fehlen sie, aus den vernetzenden). Die Reihenfolge wird seedbasiert gemischt. Rezepte ohne vernetzende Einträge (alle Stufe-1-Rezepte) werden **seedgleich** zum bisherigen Stand erzeugt.
+- **Folgeprüfung:** `checkTaskSequence` prüft zusätzlich Variante gegen Filter und die Quote auf Stufe 3.
+- **Prüfvorlage:** `scripts/pruefvorlage.mjs` erzeugt Vorlagen für Rezepte jeder Stufe; Spalte „vernetzend“ je Aufgabe.
+
+### 6.3 Pools und vernetzende Varianten (Vorschlag)
+| Lehrkraft | Stufe 2 (Niveau 2) | Stufe 3 (Niveau 3) | davon vernetzend (Begründung) |
+|---|---|---|---|
+| Herr Ziffer | M05-INT-01, -02, -03 | M05-INT-01, -02, -03 | INT-03: `klammern-produkt`, `klammer-division`, `klammer-produkt-minus` (Klammer, Punkt vor Strich und Vorzeichenregeln für Multiplikation und Addition in einer Aufgabe). Nicht: Rechenketten INT-01/INT-02 (gleichartige Schritte). |
+| Frau Bruchmann | M06-FRAC-01, -02, **-03 (neu)** | M06-FRAC-01, -02, -03 | FRAC-01: `kuerzen-und-erweitern` (Kürzen und Erweitern); FRAC-03: Verbindung von Punkt- und Strichrechnung mit Brüchen (Varianten in MS-5). Nicht: FRAC-02 drei Brüche (gleichartige Schritte). |
+| Frau Maß | M05-GRO-01 bis -04 | M05-GRO-01 bis -04 | GRO-01: `groesste`, `kleinste` (Umrechnen und Ordnen); GRO-02: `sachkontext`, `gemischte-einheiten` (Umrechnen und Addieren, T70); GRO-03: `tabelle`, `mehrschrittig` (Vervielfachen, Addieren, Umrechnen); GRO-04: `karte-mehrschrittig`, `vergroesserung` (Maßstab und Umrechnen). Nicht: `massstab-vergroesserung`. |
+| Frau Kubik | M05-GEO-01 bis -03, M06-GEO-01 bis -06 | wie Stufe 2 | M05-GEO-01: `zaun-einheiten`, `l-form-umfang`; M05-GEO-02: alle drei (Fläche und Flächeneinheiten bzw. Division); M05-GEO-03: alle drei (Zerlegen bzw. Ergänzen und Differenz); M06-GEO-01, -02: `einheiten-umrechnung`; M06-GEO-03: `umkehr-mit-einheiten`, `einheiten-umrechnung`; M06-GEO-04: `sachaufgabe-einheiten`; M06-GEO-05: alle drei; M06-GEO-06: `wuerfel-umrechnung`, `quader-netz-einheiten`. |
+| Herr Komma | M06-PROP-01, -02, -03, M05-GRO-05 | wie Stufe 2 | PROP-02: `dreisatz-einheiten`, `verhaeltnisgleichung-sachkontext` (Dreisatz bzw. Verhältnisgleichung und Umrechnen bzw. Aufstellen); GRO-05: `dreisatz-einheiten`. Nicht: PROP-01, PROP-03 auf Niveau 3 (einschrittig). |
+| Herr Unbekannt | M06-ALG-01, -02, -03 | M06-ALG-01, -02, -03 | ALG-01: `geometrie-zusammenhang` (Term und Umfang), `darstellungswechsel` (Sachsituation, Term, Tabelle); ALG-03: `zahlraetsel`, `sachaufgabe-ticket`, `-fass`, `-kiste` (Gleichung aufstellen und lösen). Nicht: ALG-02 Niveau 3. |
+| Herr Winkel, Frau Zufall | nach den Generatoren des Threads „Generatoren für Winkel und Zufall“ (MS-6) | | |
+
+### 6.4 Qualitätsbefunde in den Stufe-2/3-Pools (M-E13)
+Vor den Rezepten werden die Befunde behoben, die auf Niveau 2 oder 3 in den Pools auftreten, nach den Akzeptanzkriterien in `REQUIREMENTS.md` (gemessen an 300 Seeds je Familie und Niveau): Q01, Q02, Q03, Q04, Q05, Q06, Q07 (Niveau 2/3), Q08 (Stufen 2/3), Q09, Q10, Q12 (übrige Fundstellen), Q13 (Niveau 2/3), Q14, Q17 und Q18, soweit im Pool. Q15 (dℓ, cℓ, Jahr) bleibt offen, weil es neuer Aufgabeninhalt ist. Werte und erwartete Antworten bleiben unverändert, wo der Befund nur die Darstellung betrifft.
+
+### 6.5 Neue Familie M06-FRAC-03 (M-E14)
+Multiplikation und Division von Brüchen (GW6, Frau Bruchmann, E-08), drei Niveaus, positive Brüche, ohne Taschenrechner lösbar (E-07), Ergebnis vollständig gekürzt. Niveau 1: Bruch mal natürliche Zahl, Bruch mal Bruch. Niveau 2: Division durch einen Bruch bzw. eine natürliche Zahl, Multiplikation mit Vorkürzen, Anteil vom Anteil im Sachkontext. Niveau 3 (vernetzend): Punkt vor Strich und Klammern mit Brüchen. Gemischte Zahlen (AF18) bleiben offen. Eigene Prüfvorlage; Abnahme wie jede neue Familie.
+
+### 6.6 Pakete
+| Paket | Inhalt | Akzeptanzkriterien | Abhängig von |
+|---|---|---|---|
+| MS-0 | diese Spezifikation, DECISIONS M-E11 bis M-E15 | – | main |
+| MS-1 | Variantenfilter, Vernetzungsquote, Malpunkt Stufen 2/3, Prüfvorlage für alle Stufen | Stufe-1-Rezepte seedgleich (alle Rezepte, Größen 3/5/10, 200 Seeds); Quote und Filter über 1000 Seeds je Größe ohne Fehler und Dublette; Malpunkt-Kriterien Q08 | MS-0 |
+| MS-3 | Befundkorrekturen 6.4 | Akzeptanzkriterien je Befund, beschränkt auf Niveau 2/3 der Pools; Niveau-1-Aufgaben unverändert | MS-1 |
+| MS-4 | Rezepte s2/s3 für Ziffer, Maß, Kubik, Komma, Unbekannt (`offered: false`), Prüfvorlagen (30 Aufgaben je Rezept) | Erzeugung aller Größen über viele Seeds ohne Fehler und Dublette; Quote auf Stufe 3; Rezepte nicht angeboten | MS-3 |
+| MS-5 | M06-FRAC-03, Rezepte `frau-bruchmann-s2/-s3`, Prüfvorlagen | Generatorprüfungen wie bei den übrigen Familien (Determinismus, unabhängige Referenz, Grenzen, Formregeln); wie MS-4 | MS-4 |
+| MS-6 | Rezepte s2/s3 für Herrn Winkel und Frau Zufall | wie MS-4 | Generatoren auf main |
+| MS-F | `offered: true` je Rezept nach Abnahme | E2E-Annahme mit Stufenwahl (Thread Spielsystem) | Abnahme des Game Directors |
+
+Review: Codex nach Abschnitt 3, sofern der Game Director nichts anderes bestimmt (QS-E1 gilt nur für LW/O/GB).

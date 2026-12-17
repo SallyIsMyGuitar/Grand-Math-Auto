@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – MS-0 Spezifikation Stufen 2 und 3 (M-E11 bis M-E15, 16.12.2026, 0.9.0-prototype unverändert)
+- Nur Dokumentation: `MISSIONEN_ZAHLENHEIM.md` Abschnitt 6 (Pools je Lehrkraft und Stufe, vernetzende Varianten, Variantenfilter, Pakete MS-1 bis MS-6), Entscheidungen M-E11 bis M-E15 in `DECISIONS.md`.
+
 ## Unveröffentlicht – S-F1 Abnahme Spielsystem (17.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPIELSYSTEM.md` vom Game Director abgenommen: alle acht Spezialmissionen werden angeboten (`offered: true`), Zugangsrätsel und Buchtexte unverändert.
 - Bestätigt: Zugangsrätsel und Spezialmissionen geben nur ihre feste Belohnung (50 bzw. 100 XP), keine Aufgaben-XP.
