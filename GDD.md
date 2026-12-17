@@ -346,7 +346,7 @@ Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverände
 | Herr Ziffer | Natürliche und ganze Zahlen; Grundrechenarten und Rechengesetze; Potenzen und Quadratzahlen; Primzahlen und Teilbarkeitsregeln; Runden natürlicher Zahlen (ohne die nach E-05h ausgeschlossenen Inhalte) | Schule (Schul- und Wohnviertel) | 19 | zählt alles, was ihm begegnet |
 | Frau Bruchmann | Bruchbegriffe und Bruchvorstellungen; Bruchrechnung; Kürzen und Erweitern; alle vier Grundrechenarten mit Brüchen; gemischte Zahlen; Bruchteile und Bestimmung des Ganzen | Bäckerei (Altstadt) | 8 | akzeptiert ausschließlich exakt geschnittene Pizzastücke |
 | Herr Komma | Dezimalzahlen; periodische Dezimalzahlen; Runden von Dezimalzahlen; direkte Proportionalität und Zuordnungen; Dreisatz; Prozentrechnung | Supermarkt (Gewerbegebiet) | 23 | vergleicht ständig Preise und Sonderangebote |
-| Frau Maß | Maßzahl und Maßeinheit; Längen-, Massen-, Zeit- und Geldeinheiten; Hohlmaße; Maßstab | Baumarkt (Gewerbegebiet) | 9 | vermisst jeden Gegenstand, bevor sie ihn benutzt |
+| Frau Maß | Maßzahl und Maßeinheit; Längen-, Massen-, Zeit- und Geldeinheiten; Hohlmaße; Maßstab | Bauernhof (grüner Ortsrand, VL-E1) | 9 | vermisst jeden Gegenstand, bevor sie ihn benutzt |
 | Herr Winkel | Geometrische Grundbegriffe; ebene Figuren und ihre Eigenschaften; Winkel und Lagebeziehungen; Koordinatensystem; Achsenspiegelung und Symmetrie; Verständnis geometrischer Konstruktionen | Marktplatz (Altstadt) | 17 | kann schief stehende Gegenstände nicht ertragen |
 | Frau Kubik | Umfang und Flächeninhalt; Oberfläche und Volumen; geometrische Körper; Schrägbilder; Flächen- und Raumeinheiten; Umrechnung zwischen Raummaß und Hohlmaß | Autowerkstatt (Gewerbegebiet) | 18 | möchte jeden verfügbaren Raum optimal ausnutzen |
 | Herr Unbekannt | Terme und Termwerte; numerische und grafische Wertetabellen; Termumformungen und Äquivalenz; Gleichungen; Grundmengen und Lösungsmengen im algebraischen Kontext | Stadtbibliothek (Schul- und Wohnviertel) | 9 | spricht gerne in Rätseln, besitzt ein geheimnisvolles Labor |
@@ -365,7 +365,7 @@ Die konkrete mathematische und technische Ausarbeitung erfolgt später [N45]. Gr
 | Herr Ziffer | Inventurchaos | Verstreutes Schulmaterial finden und Bestände berechnen | Schule und Schulmaterial |
 | Frau Bruchmann | Die perfekte Pizza | Pizzabestellungen berechnen und ausliefern | Bäckerei |
 | Herr Komma | Schnäppchenjagd | Geschäfte anfahren und Angebote vergleichen | Supermarkt |
-| Frau Maß | Die falsche Lieferung | Passende Ersatzteile anhand ihrer Maße finden und transportieren | Baumarkt |
+| Frau Maß | Die falsche Lieferung | Passende Ersatzteile anhand ihrer Maße finden und transportieren | Bauernhof (Ausgangspunkt, VL-E1) |
 | Herr Winkel | Alles krumm! | Orte in der Stadt aufsuchen und geometrische Rätsel lösen | Marktplatz |
 | Frau Kubik | Platzprobleme | Berechnen, welche Kisten auf eine Lagerfläche passen [K-S] | Lagerfläche im Außenbereich der Autowerkstatt |
 | Herr Unbekannt | Das Geheimlabor | Durch mathematische Rätsel den Laboreingang öffnen; Interaktion am Laboreingang im Freien mit Missionsdialog [K-S] | Ausgangspunkt Stadtbibliothek |

@@ -244,6 +244,35 @@ export function addAusstattung(k: MapKit, width: number, height: number): void {
       }
     }
   }
+
+  // ── Freiflächen (VL-E2, 17.12.2026): bisher leere Wiesen mit viertelpassender Ausstattung, bewusst locker ─────────
+  // Nach den Laternen gesetzt, damit die Kennungen der bisherigen Ausstattung unverändert bleiben. Nur vorhandene
+  // Ausstattungsarten; keine zusätzlichen Personen (W-E1). Sparsam, damit die Collider-Obergrenze (480 im Kanal „beide“,
+  // Messtest) eingehalten bleibt.
+  // F1 Streuobstwiese südlich von Freibad und Stadtpark (Freizeit): zwei versetzte Baumreihen, Bänke am Rand.
+  for (let x = 400, i = 0; x < 2700; x += 160, i++) put('baum', { x: i % 2 === 0 ? x : x + 40, y: i % 2 === 0 ? 3322 : 3376, w: 26, h: 26 }, i % 6, 'streuobst');
+  put('bank', { x: 1440, y: 3324, w: 34, h: 16 }, 0, 'streuobst');
+  // F2 Spielplatz am Vereinsheim (Freizeit): Geräte und Bänke.
+  put('schaukel', { x: 420, y: 2620, w: 72, h: 32 }, 0, 'spielplatz-verein');
+  put('rutsche', { x: 560, y: 2612, w: 28, h: 64 }, 0, 'spielplatz-verein');
+  put('sandkasten', { x: 640, y: 2660, w: 72, h: 48 }, 0, 'spielplatz-verein');
+  put('klettergeruest', { x: 780, y: 2630, w: 48, h: 48 }, 0, 'spielplatz-verein');
+  put('wippe', { x: 900, y: 2680, w: 64, h: 16 }, 0, 'spielplatz-verein');
+  put('bank', { x: 480, y: 2710, w: 34, h: 16 }, 0, 'spielplatz-verein');
+  put('bank', { x: 1000, y: 2620, w: 34, h: 16 }, 0, 'spielplatz-verein');
+  // F3 Baumreihe auf dem Grünstreifen zwischen Gewerbestraße Süd und Nordring (Gewerbe).
+  for (let x = 2480, i = 0; x < 3360; x += 180, i++) put('baum', { x, y: 1244, w: 26, h: 26 }, i % 6, 'gruenstreifen');
+  // F4 Wertstoffhof am Bahndamm (Gewerbe): Container in zwei Reihen, Paletten, Hecke zur Halle.
+  for (let i = 0; i < 3; i++) put('container', { x: 4620, y: 1580 + i * 90, w: 42, h: 16 }, i % 4, 'wertstoffhof');
+  for (let i = 0; i < 2; i++) put('container', { x: 4700, y: 1620 + i * 110, w: 42, h: 16 }, (i + 2) % 4, 'wertstoffhof');
+  put('palette', { x: 4710, y: 1900, w: 26, h: 16 }, 0, 'wertstoffhof');
+  put('hecke', { x: 4566, y: 1540, w: 12, h: 160 }, 0, 'wertstoffhof');
+  // F5 Pfarrgarten südlich von Kirche und Südgasse (Altstadt): Obstbäume, Bank, Hecke.
+  for (const [x, y, v] of [[1930, 2330, 0], [2030, 2390, 2], [2130, 2330, 4], [2230, 2390, 1], [2320, 2330, 3]] as const) put('baum', { x, y, w: 26, h: 26 }, v, 'pfarrgarten');
+  put('bank', { x: 2070, y: 2326, w: 34, h: 16 }, 0, 'pfarrgarten');
+  put('hecke', { x: 1920, y: 2428, w: 180, h: 12 }, 0, 'pfarrgarten');
+  // F6 Feldrand zwischen Äckern und Hofweg/Wald (grüner Ortsrand): Heckenstücke mit Lücken.
+  for (let x = 3420; x < 4760; x += 240) put('hecke', { x, y: 2604, w: 140, h: 12 }, 0, 'feldrand');
 }
 
 /** Anzahl der Ausstattungsobjekte je Art (Dokumentation und Tests). */
