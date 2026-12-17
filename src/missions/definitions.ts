@@ -109,6 +109,37 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
+  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, GENERATOREN_WINKEL_ZUFALL.md): Prüfvorlage und Dialogtext vom Game Director
+  // abgenommen, freigeschaltet (ZW-F1).
+  {
+    id: 'frau-zufall-s1',
+    type: 'math_challenge',
+    providerId: 'frau-zufall',
+    topicId: null, // Jgst. 5 LB 6 und LB 1
+    title: 'Daten und Möglichkeiten',
+    description:
+      'Frau Zufall hat gewürfelt, gezählt und notiert: Lies Diagramme ab, vervollständige Vierfeldertafeln und bestimme die Anzahl von Möglichkeiten.',
+    stage: 1,
+    pool: recipeEntries(['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01'], 1),
+    distinctGenerators: false,
+    offered: true,
+  },
+  {
+    id: 'herr-winkel-s1',
+    type: 'math_challenge',
+    providerId: 'herr-winkel',
+    topicId: null, // Jgst. 5 LB 3 und Jgst. 6 LB 2
+    title: 'Figuren, Winkel und Symmetrie',
+    description:
+      'Herr Winkel kann nichts Schiefes ertragen: Erkenne Linien, Lagen, Figuren und Winkel, lies Koordinaten ab, spiegle Punkte und prüfe Konstruktionen.',
+    stage: 1,
+    pool: recipeEntries(
+      ['M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01'],
+      1,
+    ),
+    distinctGenerators: false,
+    offered: true,
+  },
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,

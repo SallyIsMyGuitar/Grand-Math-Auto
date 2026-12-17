@@ -447,6 +447,10 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
       if (generator.generatorId.startsWith('M06-PROP')) {
         continue;
       }
+      // Neue Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3) gehören nicht zum Vergleichsstand.
+      if (/^M0[56]-(DAT|KOM|FIG|WIN|KOS|SYM|KON)-/.test(generator.generatorId)) {
+        continue;
+      }
       familien += 1;
       for (const level of [1, 2, 3] as const) {
         for (let i = 0; i < 200; i++) {
