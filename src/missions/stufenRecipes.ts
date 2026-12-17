@@ -41,6 +41,22 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M06-ALG-03': { vernetzend: ['zahlraetsel', 'sachaufgabe-ticket', 'sachaufgabe-fass', 'sachaufgabe-kiste'], uebrige: [] },
   'M06-PROP-01': { vernetzend: [], uebrige: ['aussage-beurteilen', 'graph-auswahl', 'fehlerhafte-tabelle'] },
   'M06-PROP-02': { vernetzend: ['dreisatz-einheiten', 'verhaeltnisgleichung-sachkontext'], uebrige: ['dreisatz-tabelle'] },
+  // MS-6: Frau Zufall und Herr Winkel (Familien aus ZW-1 bis ZW-3, GENERATOREN_WINKEL_ZUFALL.md).
+  'M05-DAT-01': { vernetzend: ['spannweite'], uebrige: ['zwischenwert'] },
+  'M05-DAT-02': { vernetzend: ['gesamt-aus-teil', 'unterschied-anzahl'], uebrige: [] },
+  'M05-DAT-03': { vernetzend: ['abnahme'], uebrige: ['zwischenwert'] },
+  'M05-DAT-04': { vernetzend: ['aus-text'], uebrige: [] },
+  'M05-KOM-01': { vernetzend: [], uebrige: ['baum-ohne-wiederholung', 'plaetze', 'ziffern-drei', 'ziffern-zwei'] },
+  'M05-FIG-01': { vernetzend: [], uebrige: ['anzahl-wahr'] },
+  'M05-FIG-02': { vernetzend: [], uebrige: ['punkt-mit-abstand', 'schreibweise-verneinung'] },
+  'M05-FIG-03': { vernetzend: ['mittelpunktabstand'], uebrige: ['reihe'] },
+  'M05-FIG-04': { vernetzend: ['dreieck-seiten-und-winkel'], uebrige: [] },
+  'M05-WIN-01': { vernetzend: [], uebrige: ['bezeichnung-ueberstumpf', 'passende-groesse'] },
+  'M05-WIN-02': { vernetzend: ['bedingung-summe', 'bedingung-unterschied', 'bedingung-vielfaches'], uebrige: [] },
+  'M05-KOS-01': { vernetzend: ['rechteck-ergaenzen'], uebrige: ['verschieben'] },
+  'M06-SYM-01': { vernetzend: ['achse-diagonal'], uebrige: ['laengentreue', 'winkeltreue'] },
+  'M06-SYM-02': { vernetzend: ['achsen-lage'], uebrige: ['keine-achse'] },
+  'M06-KON-01': { vernetzend: [], uebrige: ['reihenfolge'] },
   'M06-PROP-03': { vernetzend: [], uebrige: ['rabatt', 'fuellstand', 'preissteigerung', 'personengruppe', 'sportstatistik'] },
 };
 
@@ -136,6 +152,28 @@ const AUFTRAEGE: readonly Auftrag[] = [
       3: 'Herr Unbekannt hat echte Rätsel: Stelle Terme zu Sachsituationen auf, arbeite mit Wertetabellen und löse Gleichungen in Sachaufgaben.',
     },
   },
+  {
+    // MS-6: Frau Zufall (ZW-1), Stufe 1 seit ZW-F1 angeboten.
+    lehrkraft: 'frau-zufall',
+    topicId: null,
+    title: 'Daten und Möglichkeiten',
+    familien: ['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01'],
+    beschreibung: {
+      2: 'Frau Zufall will es genauer wissen: Vergleiche Werte in Diagrammen, rechne mit Anteilen im Kreisdiagramm, fülle Vierfeldertafeln in zwei Schritten und zähle Möglichkeiten mit dem Zählprinzip.',
+      3: 'Frau Zufall hat knifflige Daten für dich: Bestimme Spannweiten und Veränderungen, schließe vom Teil auf das Ganze, erstelle Vierfeldertafeln aus Texten und zähle Möglichkeiten ohne Wiederholung.',
+    },
+  },
+  {
+    // MS-6: Herr Winkel (ZW-2, ZW-3), Stufe 1 seit ZW-F1 angeboten.
+    lehrkraft: 'herr-winkel',
+    topicId: null,
+    title: 'Figuren, Winkel und Symmetrie',
+    familien: ['M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01'],
+    beschreibung: {
+      2: 'Herr Winkel wird genauer: Abstände, Kreise im Alltag, Eigenschaften von Dreiecken und Vierecken, Winkel an Geradenkreuzungen, Quadranten, Spiegelbilder und Konstruktionen anwenden.',
+      3: 'Herr Winkel prüft alles: Berechne Winkel aus Bedingungen, Mittelpunktabstände von Kreisen und fehlende Eckpunkte, spiegle an schrägen Achsen und bringe Konstruktionsschritte in die richtige Reihenfolge.',
+    },
+  },
 ];
 
 const rezept = (a: Auftrag, stage: 2 | 3): MissionRecipe => ({
@@ -151,5 +189,5 @@ const rezept = (a: Auftrag, stage: 2 | 3): MissionRecipe => ({
   offered: false,
 });
 
-/** Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3` (MS-4, Frau Bruchmann MS-5), alle nicht angeboten bis zur Abnahme. */
+/** Rezepte `<lehrkraft>-s2` und `<lehrkraft>-s3` (MS-4, Frau Bruchmann MS-5, Frau Zufall und Herr Winkel MS-6), alle nicht angeboten bis zur Abnahme. */
 export const stufenMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.flatMap((a) => [rezept(a, 2), rezept(a, 3)]);

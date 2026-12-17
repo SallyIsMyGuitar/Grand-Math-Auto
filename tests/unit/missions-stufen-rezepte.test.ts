@@ -14,7 +14,7 @@ import {
   VERNETZUNG,
 } from '../../src/missions';
 
-const LEHRKRAEFTE = ['frau-bruchmann', 'herr-ziffer', 'frau-mass', 'frau-kubik', 'herr-komma', 'herr-unbekannt'] as const;
+const LEHRKRAEFTE = ['frau-bruchmann', 'herr-ziffer', 'frau-mass', 'frau-kubik', 'herr-komma', 'herr-unbekannt', 'frau-zufall', 'herr-winkel'] as const;
 
 describe('Einstufung der Niveau-3-Varianten (M-E15)', () => {
   it('deckt je Familie genau die tatsächlich erzeugten Niveau-3-Varianten ab, ohne Überschneidung', () => {
@@ -27,7 +27,7 @@ describe('Einstufung der Niveau-3-Varianten (M-E15)', () => {
 });
 
 describe('Rezepte s2/s3 (MS-4)', () => {
-  it('zwölf Rezepte, im Katalog, nicht angeboten, Stufe und Niveau passend', () => {
+  it('sechzehn Rezepte, im Katalog, nicht angeboten, Stufe und Niveau passend', () => {
     expect(stufenMissionRecipes.map((r) => r.id).sort()).toEqual(LEHRKRAEFTE.flatMap((l) => [`${l}-s2`, `${l}-s3`]).sort());
     for (const r of stufenMissionRecipes) {
       expect(missionRecipes).toContain(r);
