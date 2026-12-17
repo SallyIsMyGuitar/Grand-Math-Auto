@@ -10,11 +10,12 @@ import type { MapKit } from './kit';
 
 export function addPlaces(k: MapKit): void {
   const places: PlaceSpec[] = [
-    // ── Acht Lehrkraftstandorte (Z08): Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 3, Freizeit 1 ──────
+    // ── Acht Lehrkraftstandorte (Z08, VL-E1): Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 2, Freizeit 1, grüner Ortsrand 1 ──
     { id: 'ort-lehrkraft-ziffer', kind: 'lehrkraft', name: 'Herr Ziffer', ref: 'herr-ziffer', x: 1000, y: 872, note: 'Schule, Schulhof' },
     { id: 'ort-lehrkraft-bruchmann', kind: 'lehrkraft', name: 'Frau Bruchmann', ref: 'frau-bruchmann', x: 2590, y: 1832, note: 'Bäckerei, Marktseite' },
     { id: 'ort-lehrkraft-komma', kind: 'lehrkraft', name: 'Herr Komma', ref: 'herr-komma', x: 2880, y: 1080, note: 'Supermarkt, Vorplatz' },
-    { id: 'ort-lehrkraft-mass', kind: 'lehrkraft', name: 'Frau Maß', ref: 'frau-mass', x: 3340, y: 1080, note: 'Baumarkt, Vorplatz' },
+    // VL-E1 (17.12.2026): Frau Maß steht auf dem Bauernhof statt am Baumarkt neben Herrn Komma (gleichmäßigere Verteilung).
+    { id: 'ort-lehrkraft-mass', kind: 'lehrkraft', name: 'Frau Maß', ref: 'frau-mass', x: 3200, y: 2930, note: 'Bauernhof, Hofplatz vor der Scheune' },
     { id: 'ort-lehrkraft-winkel', kind: 'lehrkraft', name: 'Herr Winkel', ref: 'herr-winkel', x: 2720, y: 1872, note: 'Marktplatz' },
     { id: 'ort-lehrkraft-kubik', kind: 'lehrkraft', name: 'Frau Kubik', ref: 'frau-kubik', x: 3800, y: 1490, note: 'Autowerkstatt, Hof' },
     { id: 'ort-lehrkraft-unbekannt', kind: 'lehrkraft', name: 'Herr Unbekannt', ref: 'herr-unbekannt', x: 1848, y: 848, note: 'Stadtbibliothek, Bibliotheksgarten' },

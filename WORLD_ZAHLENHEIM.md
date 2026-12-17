@@ -121,13 +121,13 @@ Die Leitbilder sind gestalterische Vorgaben; Grafikdateien und Assets werden sp�
 | Herr Ziffer | Schule | Schul- und Wohnviertel |
 | Frau Bruchmann | Bäckerei | Altstadt |
 | Herr Komma | Supermarkt | Gewerbegebiet |
-| Frau Maß | Baumarkt | Gewerbegebiet |
+| Frau Maß | Bauernhof (Hofplatz vor der Scheune) [VL-E1] | Grüner Ortsrand |
 | Herr Winkel | Marktplatz | Altstadt |
 | Frau Kubik | Autowerkstatt | Gewerbegebiet |
 | Herr Unbekannt | Stadtbibliothek | Schul- und Wohnviertel |
 | Frau Zufall | Vereinsheim | Freizeit- und Sportbereich |
 
-Quelle: [Z08]. Verteilung: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 3, Freizeit- und Sportbereich 1, grüner Ortsrand 0. Der grüne Ortsrand erhält zunächst keinen regulären Lehrkraftstandort und eignet sich besonders für versteckte Entdeckungen [Z08].
+Quelle: [Z08], für Frau Maß geändert durch [VL-E1]. Verteilung: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 2, Freizeit- und Sportbereich 1, grüner Ortsrand 1. Der grüne Ortsrand bleibt daneben der Bereich für versteckte Entdeckungen.
 
 Aufenthaltsverhalten [Z09]:
 - Lehrkräfte stehen an festen Standorten **im Freien** und werden direkt angesprochen, ohne ein Gebäude zu betreten.
@@ -271,7 +271,7 @@ Die Freischaltvoraussetzung (erster Stern der Lehrkraft) ist durch N38 entschied
 | Herr Ziffer | zählt alles | Inventurchaos | Schule und Schulmaterial |
 | Frau Bruchmann | besteht auf exakt geschnittenen Pizzastücken | Die perfekte Pizza | Bäckerei |
 | Herr Komma | vergleicht Preise und Angebote | Schnäppchenjagd | Supermarkt |
-| Frau Maß | vermisst alles vor der Benutzung | Die falsche Lieferung | Baumarkt |
+| Frau Maß | vermisst alles vor der Benutzung | Die falsche Lieferung | Bauernhof (Ausgangspunkt, VL-E1); Lager und Hof der Autowerkstatt als weitere Schauplätze |
 | Herr Winkel | erträgt nichts Schiefes | Alles krumm! | Marktplatz |
 | Frau Kubik | nutzt jeden Raum optimal | Platzprobleme | Lagerfläche im Außenbereich der Autowerkstatt [K-S] |
 | Herr Unbekannt | spricht in Rätseln, besitzt ein geheimnisvolles Labor | Das Geheimlabor | Ausgangspunkt Stadtbibliothek; Interaktion am Laboreingang mit Missionsdialog [K-S] |

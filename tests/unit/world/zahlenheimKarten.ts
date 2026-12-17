@@ -16,8 +16,8 @@ export function loadRegistryZahlenheim(): WorldMap {
 
 /** Wächter: die Abnahmetests dürfen nie still auf einer Karte ohne Sperren laufen. */
 export function assertRegistryActive(map: WorldMap): void {
-  if (map.figureBarriers?.length !== 8 || rectsOf(vehicleSoftColliders(map)).length !== 8 || rectsOf(vehicleHardColliders(map)).length !== 452) {
-    throw new Error('Registerkarte Zahlenheim ohne acht aktive Lehrkraftsperren (452 harte + 8 weiche Collider erwartet)');
+  if (map.figureBarriers?.length !== 8 || rectsOf(vehicleSoftColliders(map)).length !== 8 || rectsOf(vehicleHardColliders(map)).length !== 497) {
+    throw new Error('Registerkarte Zahlenheim ohne acht aktive Lehrkraftsperren (497 harte + 8 weiche Collider erwartet)');
   }
 }
 
