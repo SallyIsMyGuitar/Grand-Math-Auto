@@ -129,21 +129,23 @@ Zugangsrätsel sind keine Missionen mit Stern; abbrechbar, beliebig oft startbar
 - Schrittmotor `src/missions/spezial.ts` (`SpezialMotor`): Ziel erreicht im Umkreis von 56 px (zu Fuß oder im Auto); Aufgabenschritte starten beim Hineinkommen ins Ziel, nach einem Abbruch erst beim nächsten Hineinkommen. Suchkreis 200 px, gegenüber dem Fundort fest versetzt; der Gegenstand ist als Kiste sichtbar. Ziele als temporäre Marken (SP-5).
 - Start im Dialog der Lehrkraft (Block „Spezialmission“), Abbruch dort oder im Menü. Nichts wird gespeichert; Neuladen beginnt von vorn.
 - Zugangsrätsel `src/missions/zugang.ts`: Türen „Alte Kellertür“ und „Verschlossener Laboreingang“ (Aktion „Untersuchen“, nicht auf der Minimap). Drei Aufgaben aus drei verschiedenen freigegebenen Familien der Stufe 1: Eiskeller M05-INT-01, M05-GRO-02, M06-FRAC-01; Labor M06-ALG-01, M06-PROP-01, M05-GEO-01.
-- **Annahme zur Bestätigung:** Aufgaben in Zugangsrätseln und Spezialmissionen bringen keine Aufgaben-XP; es gilt nur die feste Belohnung (50 bzw. 100 XP). Die Abschlussübersicht sagt das.
+- **Bestätigt (S-F1):** Aufgaben in Zugangsrätseln und Spezialmissionen bringen keine Aufgaben-XP; es gilt nur die feste Belohnung (50 bzw. 100 XP). Die Abschlussübersicht sagt das.
 - Werkstatt: wird wie Hinterhof und Aussichtspunkt durch Auffinden entdeckt (SP-3).
-- Texte der Türen und Rezepte sind Entwürfe zur Abnahme.
+- Texte der Türen und Rezepte abgenommen (S-F1).
 
-### 7.5 Die acht Spezialmissionen (Entwürfe in SP-7, Abnahme durch den Game Director)
+### 7.5 Die acht Spezialmissionen (SP-7, abgenommen S-F1)
 Titel und Handlung nach GDD 14.3. Jede Mission erhält bis zur Abnahme `offered: false` und eine Prüfvorlage. Herr Winkel und Frau Zufall folgen, sobald ihre Generatoren freigegeben sind.
 
 Ist (SP-7, Paket A): sechs Entwürfe in `src/missions/spezialKatalog.ts` (Ziffer, Bruchmann, Komma, Maß, Kubik, Unbekannt), je drei bis vier Schritte und drei bis vier Aufgaben aus den freigegebenen Stufe-1-Familien der Lehrkraft. Alle Ziele im Freien, zu Fuß erreichbar, abseits der Türen. Prüfvorlage: `PRUEFVORLAGE_SPIELSYSTEM.md` (auch Zugangsrätsel und Texte des Abenteuerbuchs).
 
-Ist (SP-7, Paket B): „Alles krumm!“ (Herr Winkel: Rathaus, alte Linde) und „Der verschwundene Würfel“ (Frau Zufall: Sportgelände, Vereinsheim) mit den seit ZW-F1 freigegebenen Stufe-1-Familien, ebenfalls `offered: false` bis zur Abnahme. Damit sind alle acht Spezialmissionen angelegt.
+Ist (SP-7, Paket B): „Alles krumm!“ (Herr Winkel: Rathaus, alte Linde) und „Der verschwundene Würfel“ (Frau Zufall: Sportgelände, Vereinsheim) mit den seit ZW-F1 freigegebenen Stufe-1-Familien, Damit sind alle acht Spezialmissionen angelegt.
+
+Ist (S-F1, 17.12.2026): Prüfvorlage abgenommen, alle acht Spezialmissionen werden angeboten (`offered: true`).
 
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.
 
-Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Erreichbar ist das Abzeichen erst, wenn alle acht Spezialmissionen angeboten werden (Abnahme Paket A, Paket B nach den Generatoren von Herrn Winkel und Frau Zufall) und die Stufen 2 und 3 aller Lehrkräfte angeboten werden.
+Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Alle acht Spezialmissionen werden seit S-F1 angeboten; erreichbar ist das Abzeichen, sobald auch die Stufen 2 und 3 aller Lehrkräfte angeboten werden.
 
 ## 9. Pakete
 | Paket | Inhalt | Akzeptanzkriterien | Modell |
@@ -161,8 +163,6 @@ Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuc
 Review: durch Claude, nicht unabhängig im Sinne von AGENTS.md (wie M-E9, QS-E1), sofern der Game Director nichts anderes bestimmt.
 
 ## 10. Offen
-- Abnahme der Texte (Hinweise, Ortsbeschreibungen, Spezialmissionen) durch den Game Director.
 - K-A teilweise: Weltenwechsel bricht eine aktive Mission ab (Vorschlag, ohne eigene Karte); Pausenmenü besteht.
 - K-F (Welten 2–4 in der Auswahl), K-H, K-I, K-K bleiben unberührt.
 - Physischer iPad-Test von Tab-Sicherung und Zwischenablage.
-- Aufgaben-XP in Zugangsrätseln und Spezialmissionen (Annahme SP-6: keine, nur feste Belohnung).
