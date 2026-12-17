@@ -9,6 +9,7 @@ import {
   emptyProgress,
   recordMission,
   sameProgress,
+  scoreGoal,
   type MissionResult,
   type ProgressChange,
   type ProgressEvent,
@@ -90,8 +91,17 @@ export class ProgressStore {
     return this.apply(completeSpecialMission(this.current, teacherId));
   }
 
+  /** FB-E1: Tor der Spielfigur beim Fußballspiel. */
+  scoreGoal(): readonly ProgressEvent[] {
+    return this.apply(scoreGoal(this.current));
+  }
+
   private apply(change: ProgressChange): readonly ProgressEvent[] {
-    if (change.state === this.current) return [];
+    if (change.state === this.current) {
+      // Ereignisse ohne Zustandsänderung (z. B. weiteres Tor) nur für Einblendungen melden.
+      if (change.events.length > 0) this.emit(change.events);
+      return change.events;
+    }
     this.current = change.state;
     this.emit(change.events);
     return change.events;

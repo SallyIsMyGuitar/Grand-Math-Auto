@@ -6,6 +6,12 @@
 - Pfeil über jeder Lehrkraft: unentdeckt blinkend und wippend, gefunden ruhig (`src/scenes/lehrkraftPfeil.ts`). Gefundene Lehrkräfte auf Minimap und Entdeckerkarte als größere Raute mit Anfangsbuchstaben, auf der Entdeckerkarte mit Namen.
 - Tests: `interiors.test.ts` erweitert (Designs, Türseite, Erreichbarkeit aller Personen, gehaltene Richtung), neu `lehrkraft-markierung.test.ts`; E2E Eisdiele (Tür im Norden). Testschnittstelle: `gebaeude().interiors[].exitSide`, `snapshot().arrows`.
 
+## Unveröffentlicht – Tor beim Fußballspiel (FB-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Schießt die Spielfigur beim Fußballspiel ein Tor (sie hat den Ball zuletzt berührt), gibt es beim ersten Mal einmalig 30 XP und die Auszeichnung „Volltreffer“, danach bei jedem Tor die Einblendung „Tor!“ ohne XP.
+- `FootballSim.spielfigurTore`, `scoreGoal` im Fortschrittsmodell, Ereignis `tor`; Abenteuerbuch zeigt „Volltreffer“ unter den Auszeichnungen.
+- Spielstandscode Version 2 (weiterhin 20 Zeichen) mit Auszeichnungsbit; Codes der Version 1 bleiben gültig.
+- Tests: Unit-Tests für Tor-Zuordnung, Belohnung und Code (auch Version 1); E2E `spielsystem-tor.spec.ts`; Testschnittstelle `__gma.setzeBall()`.
+
 ## Unveröffentlicht – F-1 Neue Fahrzeuge (F-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Verkehr: 2 Busse, 3 Lieferwagen und 1 Traktor unter den 20 Verkehrsfahrzeugen; Simulation mit Länge und Breite je Fahrzeug, Höchstgeschwindigkeit je Art.
 - Fahrbar: Fahrrad an der Schule, Traktor am Bauernhof, je mit eigenen Fahrwerten (`VEHICLE_PARAMS`). Kartendaten: `VehicleSpec.kind`, 16 statt 14 Fahrzeugspawns.
