@@ -62,6 +62,8 @@ export interface ProgressState {
   readonly teachers: Readonly<Record<TeacherId, TeacherProgress>>;
   /** Entdeckte Orte (IDs aus `ZAHLENHEIM_PLACES`), in Codereihenfolge. */
   readonly places: readonly string[];
+  /** Auszeichnung „Volltreffer“: erstes Tor der Spielfigur beim Fußballspiel (FB-E1). Fehlt = nicht erreicht. */
+  readonly volltreffer?: boolean;
 }
 
 /** Ereignisse einer Änderung, z. B. für Einblendungen (SP-3). */
@@ -73,7 +75,9 @@ export type ProgressEvent =
   | { readonly kind: 'special_unlocked'; readonly teacherId: TeacherId }
   | { readonly kind: 'special_done'; readonly teacherId: TeacherId }
   | { readonly kind: 'place_found'; readonly placeId: string; readonly special: boolean }
-  | { readonly kind: 'master_badge' };
+  | { readonly kind: 'master_badge' }
+  /** Tor der Spielfigur beim Fußballspiel; `erstes` = Volltreffer neu erreicht (30 XP), sonst ohne Belohnung. */
+  | { readonly kind: 'tor'; readonly erstes: boolean };
 
 export interface ProgressChange {
   readonly state: ProgressState;
@@ -223,9 +227,19 @@ export function completeSpecialMission(state: ProgressState, teacherId: string):
   return finish(state, next, [{ kind: 'special_done', teacherId }]);
 }
 
+/**
+ * Tor der Spielfigur beim Fußballspiel (FB-E1): Das erste Tor bringt einmalig 30 XP und die Auszeichnung „Volltreffer“;
+ * jedes weitere Tor nur das Ereignis für die Einblendung, ohne Zustandsänderung.
+ */
+export function scoreGoal(state: ProgressState): ProgressChange {
+  if (state.volltreffer) return { state, events: [{ kind: 'tor', erstes: false }] };
+  const next = addXp({ ...state, volltreffer: true }, XP_REWARD.firstGoal);
+  return finish(state, next, [{ kind: 'tor', erstes: true }]);
+}
+
 /** Wurde seit `a` etwas erreicht, das gesichert werden sollte? (Vergleich über den Inhalt.) */
 export function sameProgress(a: ProgressState, b: ProgressState): boolean {
-  if (a.xp !== b.xp || a.places.length !== b.places.length || a.places.some((p, i) => b.places[i] !== p)) return false;
+  if (a.xp !== b.xp || !!a.volltreffer !== !!b.volltreffer || a.places.length !== b.places.length || a.places.some((p, i) => b.places[i] !== p)) return false;
   return ZAHLENHEIM_TEACHERS.every((id) => {
     const x = a.teachers[id];
     const y = b.teachers[id];
