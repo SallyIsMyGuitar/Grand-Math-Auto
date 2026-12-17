@@ -1,0 +1,126 @@
+/**
+ * Kurze Einblendungen (SP-3, N82, SPIELSYSTEM.md 5): neue Orte, Sterne, Rangaufstiege, Freischaltungen, Abzeichen.
+ * Oben mittig, etwa 3 s, `role="status"`, ohne Pause und ohne Fokus. Während ein Overlay offen ist (Pause), wird nichts
+ * gezeigt; die Meldungen warten und erscheinen danach nacheinander.
+ */
+
+import { getTeacher } from '../characters';
+import type { ProgressEvent } from '../progress';
+
+export const EINBLENDUNG_DAUER_MS = 3000;
+const SICHERN_HINWEIS = 'Spielstand im Menü sichern';
+
+export interface Einblendung {
+  readonly text: string;
+  /** Zusatzzeile, z. B. die Erinnerung an den Spielstandscode (N88). */
+  readonly zusatz?: string;
+}
+
+const lehrkraft = (id: string): string => getTeacher(id)?.displayName ?? id;
+
+/** Texte zu Fortschrittsereignissen. `ortName` löst Orts-IDs in Namen auf. */
+export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id: string) => string): Einblendung[] {
+  const out: Einblendung[] = [];
+  for (const e of events) {
+    switch (e.kind) {
+      case 'place_found':
+        out.push({ text: `Neuer Ort entdeckt: ${ortName(e.placeId)}`, zusatz: e.special ? 'Besonderer Ort · +50 XP' : '+20 XP' });
+        break;
+      case 'star':
+        out.push({ text: `Stern erhalten: ${lehrkraft(e.teacherId)} · Stufe ${e.stage}`, zusatz: SICHERN_HINWEIS });
+        break;
+      case 'special_unlocked':
+        out.push({ text: `Spezialmission freigeschaltet: ${lehrkraft(e.teacherId)}` });
+        break;
+      case 'special_done':
+        out.push({ text: `Spezialmission geschafft: ${lehrkraft(e.teacherId)} · +100 XP`, zusatz: SICHERN_HINWEIS });
+        break;
+      case 'rank':
+        out.push({ text: `Neuer Rang: ${e.rank.titel}`, zusatz: SICHERN_HINWEIS });
+        break;
+      case 'master_badge':
+        out.push({ text: 'Meisterabzeichen Zahlenheim!', zusatz: SICHERN_HINWEIS });
+        break;
+      default:
+        break; // XP allein und neue Lehrkräfte (Dialog zeigt „Neu entdeckt!“) ohne Einblendung
+    }
+  }
+  return out;
+}
+
+export class Einblendungen {
+  private readonly el: HTMLElement;
+  private readonly textEl: HTMLElement;
+  private readonly zusatzEl: HTMLElement;
+  private readonly warteschlange: Einblendung[] = [];
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private gesperrt = false;
+
+  constructor(parent: HTMLElement) {
+    this.el = document.createElement('div');
+    this.el.className = 'einblendung';
+    this.el.dataset['testid'] = 'einblendung';
+    this.el.setAttribute('role', 'status');
+    this.el.setAttribute('aria-live', 'polite');
+    this.el.hidden = true;
+    this.textEl = document.createElement('p');
+    this.textEl.className = 'einblendung-text';
+    this.textEl.dataset['testid'] = 'einblendung-text';
+    this.zusatzEl = document.createElement('p');
+    this.zusatzEl.className = 'einblendung-zusatz';
+    this.zusatzEl.dataset['testid'] = 'einblendung-zusatz';
+    this.el.append(this.textEl, this.zusatzEl);
+    parent.append(this.el);
+  }
+
+  get element(): HTMLElement {
+    return this.el;
+  }
+
+  /** Wartende und laufende Meldungen (Testschnittstelle). */
+  get anzahlWartend(): number {
+    return this.warteschlange.length;
+  }
+
+  zeigen(items: readonly Einblendung[]): void {
+    this.warteschlange.push(...items);
+    this.weiter();
+  }
+
+  /** Während einer Pause (Overlay offen) wird nichts eingeblendet; eine laufende Meldung wird ausgeblendet und später wiederholt. */
+  setGesperrt(gesperrt: boolean): void {
+    this.gesperrt = gesperrt;
+    if (gesperrt && this.timer !== null) {
+      clearTimeout(this.timer);
+      this.timer = null;
+      this.warteschlange.unshift({ text: this.textEl.textContent ?? '', ...(this.zusatzEl.textContent ? { zusatz: this.zusatzEl.textContent } : {}) });
+      this.el.hidden = true;
+    }
+    if (!gesperrt) this.weiter();
+  }
+
+  private weiter(): void {
+    if (this.gesperrt || this.timer !== null) return;
+    const next = this.warteschlange.shift();
+    if (!next) {
+      this.el.hidden = true;
+      return;
+    }
+    this.textEl.textContent = next.text;
+    this.zusatzEl.textContent = next.zusatz ?? '';
+    this.zusatzEl.hidden = !next.zusatz;
+    this.el.hidden = false;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.el.hidden = true;
+      this.weiter();
+    }, EINBLENDUNG_DAUER_MS);
+  }
+
+  destroy(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+    this.warteschlange.length = 0;
+    this.el.remove();
+  }
+}
