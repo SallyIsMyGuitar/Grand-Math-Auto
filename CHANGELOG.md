@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – CI: Zeitreserve für zwei iPad-Touch-Tests (18.12.2026, 0.9.0-prototype unverändert)
+- `touch/hud-layout.spec.ts` (nur 1366 × 1024) und `touch/zoom.spec.ts` „schnelles wiederholtes Betätigen“ laufen mit `test.slow()` (90 statt 30 s). Beide lagen auf dem Software-WebGL-Runner bei 19–21 s und rissen die 30 s seit 17.12. in jedem zweiten `main`-Lauf; dadurch blockierte das Deployment-Gate die Veröffentlichung. Prüfinhalt unverändert, kein Spielcode.
+
 ## Unveröffentlicht – F-1 Neue Fahrzeuge (F-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Verkehr: 2 Busse, 3 Lieferwagen und 1 Traktor unter den 20 Verkehrsfahrzeugen; Simulation mit Länge und Breite je Fahrzeug, Höchstgeschwindigkeit je Art.
 - Fahrbar: Fahrrad an der Schule, Traktor am Bauernhof, je mit eigenen Fahrwerten (`VEHICLE_PARAMS`). Kartendaten: `VehicleSpec.kind`, 16 statt 14 Fahrzeugspawns.
