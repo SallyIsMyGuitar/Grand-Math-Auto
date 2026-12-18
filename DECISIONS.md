@@ -1581,10 +1581,11 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 ## Ausbau der Spezialmissionen (17.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
-| SM-E1 | Der Game Director hat am 17.12.2026 „Bestehende acht ausbauen“ gewählt (Auftrag „baue die Spezialmissionen“): Schritte in Innenräumen, Eiskeller, Labor und Alte Werkstatt als betretbare Räume nach ihrer Entdeckung, Zwischendialoge, Mathematik unverändert. | Ziele bei Personen in Gebäuden; drei besondere Räume (löst G-E3 ab); neue Abläufe und Texte als Entwurf in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`, Abnahme ausstehend |
+| SM-E1 | Der Game Director hat am 17.12.2026 „Bestehende acht ausbauen“ gewählt (Auftrag „baue die Spezialmissionen“): Schritte in Innenräumen, Eiskeller, Labor und Alte Werkstatt als betretbare Räume nach ihrer Entdeckung, Zwischendialoge, Mathematik unverändert. | Ziele bei Personen in Gebäuden; drei besondere Räume (löst G-E3 ab); neue Abläufe und Texte in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`, abgenommen (SM-F1) |
 | SM-E2 | Lehrkräfte mit startbarer Spezialmission tragen ein Abzeichen (goldener Stern mit Ausrufezeichen). | Teil von SM-E1 |
 | SM-E3 | Der genaue Zielpunkt des laufenden Schritts ist in der Welt markiert (Pfeil mit Ring), weil Minimap und Karte bei Zielen in Gebäuden nur die Tür zeigen. Kein Richtungspfeil (N28 bleibt). | Teil von SM-E1 |
 | SM-E4 | Zwischendialoge pausieren die Welt und gehen mit „Weiter“ weiter. | Teil von SM-E1 |
+| SM-F1 | Der Game Director hat am 18.12.2026 die Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (Abläufe, Schauplätze, Zwischendialoge, besondere Räume) ohne Änderungen abgenommen („go“). | Prüfvorlage gilt als abgenommene Fassung; Mathematik unverändert (S-F1), keine neue fachliche Freigabe nötig |
 
 ## Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |
