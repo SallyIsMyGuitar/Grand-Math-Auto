@@ -6,7 +6,7 @@ import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
 import type { SpezialMotor } from '../missions/spezial';
-import { entdeckbareOrte, orteInReichweite, type OrtPosition, type ProgressStore } from '../progress';
+import { entdeckbareOrte, isTeacherId, orteInReichweite, specialUnlocked, type OrtPosition, type ProgressStore } from '../progress';
 import { Hud } from '../ui/hud';
 import { ChunkRenderer, GLATT_CHUNKS, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
@@ -14,6 +14,8 @@ import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
 import { passantBild } from './pixelArt/passanten';
 import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
+import { LehrkraftPfeil } from './lehrkraftPfeil';
+import { SpezialMarken } from './spezialMarke';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
@@ -64,9 +66,13 @@ export class GameScene extends Phaser.Scene {
   private cameraInterior: string | null | undefined = undefined;
   /** Lehrkraftfiguren der Welt (ZH-22); Pose nur aus den Simulationsschritten. */
   private teacherFigures: WorldFigure[] = [];
+  /** LK-1: Pfeile über den Lehrkräften (unentdeckt blinkend, gefunden ruhig). */
+  private teacherArrows: LehrkraftPfeil[] = [];
   private loop!: FixedStepLoop;
   /** SP-6: Zeichnung gesuchter Gegenstände und ihr letzter Stand. */
   private gegenstandGfx: Phaser.GameObjects.Graphics | null = null;
+  /** SM-E2/SM-E3: Abzeichen „Spezialmission bereit“ und Zielmarke in der Welt. */
+  private spezialMarken: SpezialMarken | null = null;
   private gegenstandSchluessel = '';
   /** SP-3: durch Annäherung entdeckbare Orte der Karte. */
   private entdeckbar: OrtPosition[] | null = null;
@@ -91,6 +97,11 @@ export class GameScene extends Phaser.Scene {
 
   get gameCore(): GameCore {
     return this.core;
+  }
+
+  /** LK-1: Pfeile über den Lehrkräften (nur lesend; Testschnittstelle). */
+  get arrowStates(): { id: string; x: number; y: number; alpha: number; visible: boolean }[] {
+    return this.teacherArrows.map((a) => ({ id: a.id, x: a.gfx.x, y: a.gfx.y, alpha: a.gfx.alpha, visible: a.gfx.visible }));
   }
 
   /** Lehrkraftfiguren (nur lesend; Testschnittstelle): Kennung, Pose, Tiefe und Position. */
@@ -176,8 +187,10 @@ export class GameScene extends Phaser.Scene {
 
     // Lehrkräfte aus dem Charakterkatalog: individuelle Vektorfiguren (ZH-22); alle übrigen Anbieter (Diedorf-Fixture) unverändert.
     this.teacherFigures = [];
+    this.teacherArrows = [];
     for (const p of this.core.providers) {
       const teacher = p.kind === 'teacher' ? getTeacher(p.id) : undefined;
+      if (teacher) this.teacherArrows.push(new LehrkraftPfeil(this, p.id, p.x, p.y));
       if (teacher && this.glatt && hasGlattTeacher(p.id)) this.teacherFigures.push(new GlattTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
       else if (teacher && this.pixel && hasPixelTeacher(p.id)) this.teacherFigures.push(new PixelTeacherFigure(this, p.id, p.x, p.y, TEACHER_FIGURE_DEPTH));
       else if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
@@ -237,6 +250,8 @@ export class GameScene extends Phaser.Scene {
       }
     }, this.progress, this.spezial);
     this.gegenstandGfx = this.add.graphics().setDepth(TEACHER_FIGURE_DEPTH);
+    this.spezialMarken?.destroy();
+    this.spezialMarken = this.spezial ? new SpezialMarken(this, this.core.providers.filter((p) => p.kind === 'teacher')) : null;
     this.gegenstandSchluessel = '';
     this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
@@ -269,6 +284,8 @@ export class GameScene extends Phaser.Scene {
     this.chunks = null;
     this.interiorView?.destroy();
     this.interiorView = null;
+    this.spezialMarken?.destroy();
+    this.spezialMarken = null;
     this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
     this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
   }
@@ -372,19 +389,40 @@ export class GameScene extends Phaser.Scene {
       if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
       this.hud.openDialog(interaction);
     }
-    if (!this.paused) this.orteEntdecken();
+    if (!this.paused) {
+      this.orteEntdecken();
+      this.toreBuchen();
+    }
     // SP-6: Schrittmotor der Spezialmission (nur bei laufender Welt und ohne offene Aufgabenfolge; Position wie SP-3).
-    if (!this.paused && this.spezial && this.missions.state.status === 'idle' && this.core.interiorId === null) {
+    // SM-E1: auch im Innenraum (Ziele bei Personen oder Fundstellen in Gebäuden).
+    if (!this.paused && this.spezial && this.missions.state.status === 'idle') {
       const t = this.core.getCameraTarget();
       this.spezial.update(t.x, t.y);
     }
     this.gegenstaendeZeichnen();
+    this.spezialMarkenZeichnen();
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
+    for (const a of this.teacherArrows) a.update(this.simSteps, this.core.discoveredTeacherIds.has(a.id));
     this.interiorView?.update(this.simSteps);
     this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
     this.hud.update();
+  }
+
+  /** SM-E2/SM-E3: Lehrkräfte mit startbarer Spezialmission und genauer Zielpunkt des laufenden Schritts. */
+  private spezialMarkenZeichnen(): void {
+    const sp = this.spezial;
+    if (!this.spezialMarken || !sp) return;
+    const bereit = new Set<string>();
+    const st = this.progress?.state;
+    if (st && !sp.aktiv) {
+      for (const p of this.core.providers) {
+        if (p.kind !== 'teacher' || !isTeacherId(p.id)) continue;
+        if (sp.angebot(p.id) && specialUnlocked(st, p.id) && !st.teachers[p.id].special) bereit.add(p.id);
+      }
+    }
+    this.spezialMarken.update(this.simSteps, bereit, sp.zielpunkt);
   }
 
   /** SP-6: gesuchte Gegenstände sichtbar in der Welt (funkelnde Kiste); neu gezeichnet nur bei Änderung. */
@@ -407,12 +445,24 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** SP-3: Orte im Umkreis der Spielfigur (zu Fuß oder im Fahrzeug) als entdeckt buchen. */
+  private gebuchteTore = 0;
+
   private orteEntdecken(): void {
     if (!this.progress) return;
     this.entdeckbar ??= entdeckbareOrte(this.core.map.spec?.places ?? []);
     if (this.entdeckbar.length === 0 || this.core.interiorId !== null) return;
     const t = this.core.getCameraTarget();
     for (const o of orteInReichweite(this.entdeckbar, this.progress.state.places, t.x, t.y)) this.progress.discoverPlace(o.id);
+  }
+
+  /** FB-E1: neue Tore der Spielfigur beim Fußballspiel an den Fortschritt melden (Einblendung, einmalig XP). */
+  private toreBuchen(): void {
+    const f = this.core.football;
+    if (!f || !this.progress) return;
+    while (this.gebuchteTore < f.spielfigurTore) {
+      this.gebuchteTore++;
+      this.progress.scoreGoal();
+    }
   }
 
   /** Aktuell sichtbarer Weltausschnitt (Kamera) samt kleinem Sicherheitsrand gegen Nachlauf der Glättung. */

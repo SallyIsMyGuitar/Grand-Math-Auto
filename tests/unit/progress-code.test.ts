@@ -1,6 +1,7 @@
 // SP-2: Spielstandscode (S-E2, SPIELSYSTEM.md 4.2).
 import { describe, expect, it } from 'vitest';
 import {
+  crc16,
   decodeProgress,
   emptyProgress,
   encodeProgress,
@@ -30,7 +31,8 @@ function randomState(r: () => number): ProgressState {
     const t: TeacherProgress = { found: r() < 0.5, stars: [r() < 0.5, r() < 0.5, r() < 0.5], special: r() < 0.5 };
     teachers[id] = t;
   }
-  return { xp: Math.floor(r() * (MAX_XP + 1)), teachers, places: ZAHLENHEIM_PLACES.filter(() => r() < 0.5) };
+  const state: ProgressState = { xp: Math.floor(r() * (MAX_XP + 1)), teachers, places: ZAHLENHEIM_PLACES.filter(() => r() < 0.5) };
+  return r() < 0.5 ? { ...state, volltreffer: true } : state;
 }
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -153,6 +155,54 @@ describe('Tab-Sicherung (S-E3)', () => {
       expect(sitzungWiederherstellen(new ProgressStore())).toBe(false);
     } finally {
       delete (globalThis as { sessionStorage?: Storage }).sessionStorage;
+    }
+  });
+});
+
+/** Code im Aufbau Version 1 (bis 17.12.2026), unabhängig von der Implementierung nachgebaut. */
+function encodeV1(state: ProgressState): string {
+  const bits: number[] = [];
+  const push = (v: number, w: number): void => {
+    for (let i = w - 1; i >= 0; i--) bits.push(Math.floor(v / 2 ** i) % 2);
+  };
+  push(1, 8);
+  push(state.xp, 20);
+  for (const id of ZAHLENHEIM_TEACHERS) {
+    const t = state.teachers[id];
+    bits.push(t.found ? 1 : 0, ...t.stars.map((x) => (x ? 1 : 0)), t.special ? 1 : 0);
+  }
+  for (const p of ZAHLENHEIM_PLACES) bits.push(state.places.includes(p) ? 1 : 0);
+  const bytes: number[] = [];
+  for (let i = 0; i < 80; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  push(crc16(bytes), 16);
+  push(0, 4);
+  let out = '';
+  for (let i = 0; i < 100; i += 5) out += ALPHABET[parseInt(bits.slice(i, i + 5).join(''), 2)];
+  return out;
+}
+
+describe('Spielstandscode Version 2 (FB-E1 Volltreffer)', () => {
+  it('Codes der Version 1 bleiben lesbar, Volltreffer dort nicht erreicht', () => {
+    const r = rng(21);
+    for (let k = 0; k < 500; k++) {
+      const { volltreffer: _v, ...s } = randomState(r);
+      const d = decodeProgress(encodeV1(s));
+      expect(d).toEqual({ ok: true, state: s });
+    }
+  });
+  it('Volltreffer übersteht den Hin- und Rückweg; Code bleibt 20 Zeichen lang', () => {
+    const s: ProgressState = { ...emptyProgress(), xp: 30, volltreffer: true };
+    expect(encodeProgressRaw(s)).toHaveLength(20);
+    expect(encodeProgressRaw(s)).not.toBe(encodeProgressRaw({ ...s, volltreffer: false }));
+    expect(decodeProgress(encodeProgress(s))).toEqual({ ok: true, state: s });
+  });
+  it('Version 2 mit Volltreffer: jeder Einzelzeichenfehler wird erkannt', () => {
+    const raw = encodeProgressRaw({ ...emptyProgress(), xp: 30, volltreffer: true });
+    for (let i = 0; i < raw.length; i++) {
+      for (const ch of ALPHABET) {
+        if (ch === raw[i]) continue;
+        expect(decodeProgress(raw.slice(0, i) + ch + raw.slice(i + 1)).ok).toBe(false);
+      }
     }
   });
 });

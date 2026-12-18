@@ -539,7 +539,6 @@ Festlegungen für GRAFIK-05 (Game Director, 13.12.2026):
 - Keine Änderungen an Kartengeometrie, Kollision, Spielmechanik, Zoom der Lesekontexte.
 - Keine neuen Spielsysteme (Fußgänger, Ampeln, Verkehr bleiben Gestaltungsregel, keine Umsetzung).
 - Keine neuen npm-Abhängigkeiten; Werkzeuge außerhalb des Builds.
-- Roadmap bleibt pausiert (D25); GRAFIK-04.1, GRAFIK-04.2 und GRAFIK-05 nur nach gesondertem Auftrag.
 - Keine manuelle Pixelarbeit durch den Game Director.
 
 ## 7. Entscheidungen des Game Directors (GRAFIK-03.1, 12.12.2026)

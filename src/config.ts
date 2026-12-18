@@ -44,8 +44,8 @@ export const COLORS = {
   vehicle: 0xc8453a,
   vehicleDark: 0x8e2d26,
   glass: 0xcfe6f2,
-  /** Mission (DESIGN_SYSTEM.md) */
+  /** Mission */
   teacher: 0xddbb65,
-  /** Terminal (DESIGN_SYSTEM.md) */
+  /** Terminal (Diedorf-Testfixture) */
   terminal: 0x5999c5,
 } as const;

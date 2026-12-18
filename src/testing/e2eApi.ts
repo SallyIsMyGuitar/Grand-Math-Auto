@@ -40,6 +40,8 @@ export interface E2eSnapshot {
   revealedProviderIds: string[];
   /** Lehrkraftfiguren der Szene (ZH-22): Kennung, Idle-Pose, Zeichentiefe und Position. */
   figures: { id: string; pose: number; depth: number; x: number; y: number }[];
+  /** LK-1: Pfeile über den Lehrkräften. */
+  arrows: { id: string; x: number; y: number; alpha: number; visible: boolean }[];
   /** Zahl der tatsächlichen Pausenwechsel aller je erzeugten HUD-Instanzen (erkennt doppelte Listener). */
   pauseChanges: number;
   /** Schritte mit Hindernisberührung seit Start/Neustart bzw. resetStats() (erkennt Kontakte zwischen Abfragen). */
@@ -149,6 +151,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         dialogProviderId: scene.hudRef?.openDialogProviderId ?? null,
         discoveredTeacherIds: [...core.discoveredTeacherIds],
         figures: scene.figureStates,
+        arrows: scene.arrowStates,
         revealedProviderIds: core.providers.filter((p) => core.isRevealed(p)).map((p) => p.id),
         pauseChanges,
         obstacleContacts: stats.contacts,
@@ -179,11 +182,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       core.player.y = y;
     },
     /** GB-1: Türen der betretbaren Gebäude (Punkt vor der Tür, Laufrichtung hinein, T-1) und Innenräume mit NPC und Ausgang. */
-    gebaeude: (): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number } }[] } => {
+    gebaeude: (): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number }; exitSide: 'N' | 'S' | 'O' | 'W' }[] } => {
       const { core } = cur();
       return {
         doors: core.doors.map((d) => ({ id: d.id, interiorId: d.interiorId, x: d.outside.x, y: d.outside.y, inward: ({ S: 'N', N: 'S', O: 'W', W: 'O' } as const)[d.side] })),
-        interiors: core.interiors.map((i) => ({ id: i.id, label: i.label, npc: { id: i.npc.id, x: i.npc.x, y: i.npc.y }, exit: { ...i.exit } })),
+        interiors: core.interiors.map((i) => ({ id: i.id, label: i.label, npc: { id: i.npc.id, x: i.npc.x, y: i.npc.y }, exit: { ...i.exit }, exitSide: i.exitSide })),
       };
     },
     /** LW-1: Verkehrsfahrzeuge mit Fahrzeugart (F-1); null ohne Verkehr, d. h. ohne `?verkehr=an` oder auf der Diedorf-Fixture. */
@@ -198,9 +201,26 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     setzeFortschritt: (state: import('../progress').ProgressState): void => cur().progress.replace(state),
     entdeckeOrt: (id: string): void => void cur().progress.discoverPlace(id),
     setzeZiele: (ziele: readonly import('../missions/ziele').MissionsZiel[]): void => cur().ziele.setzen(ziele),
-    spezial: (): { aktiv: string | null; schritt: number; ziele: readonly import('../missions/ziele').MissionsZiel[]; gegenstaende: readonly { x: number; y: number }[] } => {
-      const m = cur().spezial;
-      return { aktiv: m.aktiv?.id ?? null, schritt: m.schrittIndex, ziele: m.ziele.aktuell, gegenstaende: m.gegenstaende };
+    spezial: (): {
+      aktiv: string | null;
+      schritt: number;
+      ziele: readonly import('../missions/ziele').MissionsZiel[];
+      gegenstaende: readonly { x: number; y: number }[];
+      zielpunkt: { x: number; y: number; raum?: string } | null;
+      gesperrteRaeume: string[];
+      gespraech: { sprecher: string; text: string } | null;
+    } => {
+      const { spezial: m, core } = cur();
+      const z = m.zielpunkt;
+      return {
+        aktiv: m.aktiv?.id ?? null,
+        schritt: m.schrittIndex,
+        ziele: m.ziele.aktuell,
+        gegenstaende: m.gegenstaende,
+        zielpunkt: z ? { x: z.x, y: z.y, ...(z.raum ? { raum: z.raum } : {}) } : null,
+        gesperrteRaeume: [...core.gesperrteRaeume].sort(),
+        gespraech: m.offenesGespraech ? { ...m.offenesGespraech } : null,
+      };
     },
     orte: (): { id: string; x: number; y: number }[] => (cur().core.map.spec?.places ?? []).map(({ id, x, y }) => ({ id, x, y })),
     markt: (): { verkaeufer: { id: string; x: number; y: number }[] } => ({
@@ -209,6 +229,12 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     fussball: (): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null => {
       const f = cur().core.football;
       return f ? { spieler: f.players.map((p) => ({ id: p.id, x: p.x, y: p.y })), ball: { x: f.ball.x, y: f.ball.y }, stand: [f.score[0], f.score[1]] } : null;
+    },
+    /** FB-E1: Ball ruhend an eine Stelle legen (Testvorbedingung für ein Tor der Spielfigur). */
+    setzeBall: (x: number, y: number): void => {
+      const f = cur().core.football;
+      if (!f) throw new Error('Kein Fußballspiel (nur mit ?verkehr=an)');
+      Object.assign(f.ball, { x, y, vx: 0, vy: 0 });
     },
     /** LW-3: Fußgänger (null ohne Verkehr). */
     fussgaenger: (): { id: string; x: number; y: number; mode: string; moving: boolean }[] | null =>

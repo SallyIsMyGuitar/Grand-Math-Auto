@@ -143,6 +143,8 @@ export class GameCore {
   readonly raetselTueren: readonly Provider[];
   /** SP-6: Orte, deren Zugangsrätsel gelöst ist; ihre Tür ist danach nicht mehr ansprechbar. Vom Fortschritt gesetzt. */
   readonly geloesteRaetsel = new Set<string>();
+  /** SM-E1: Innenräume, deren Tür verschlossen bleibt (besondere Räume vor ihrer Entdeckung). Von der Anwendung gesetzt. */
+  readonly gesperrteRaeume = new Set<string>();
   mode: PlayMode = 'onFoot';
   activeVehicleId: string | null = null;
   /** Wird true, solange die Spielfigur oder das Fahrzeug ein Hindernis berührt. */
@@ -254,10 +256,14 @@ export class GameCore {
     }
     const inside = this.currentInterior;
     if (inside) {
-      // Innentür in der Südwand: nach unten in die Öffnung laufen.
-      if (dy < DOOR_PUSH_DOT) return;
-      if (Math.abs(this.player.x - inside.exit.x) > ROOM_DOOR_W / 2) return;
-      if (this.player.y < inside.exit.y - 1) return;
+      // IR-2: Innentür in der Wand auf der Seite der Außentür; hinaus geht es in Richtung `exitDir`.
+      const e = inside.exitDir;
+      if (dx * e.x + dy * e.y < DOOR_PUSH_DOT) return;
+      const rx = this.player.x - inside.exit.x;
+      const ry = this.player.y - inside.exit.y;
+      // Quer zur Tür innerhalb der Öffnung, längs bis an die Türöffnung herangelaufen.
+      if (Math.abs(rx * e.y - ry * e.x) > ROOM_DOOR_W / 2) return;
+      if (rx * e.x + ry * e.y < -1) return;
       if (this.leaveInterior()) this.doorLockDir = { x: dx, y: dy };
       return;
     }
@@ -278,12 +284,13 @@ export class GameCore {
   /** Betreten durch eine Außentür (nur zu Fuß, im Freien). */
   enterInterior(door: Door): boolean {
     const interior = this.interiors.find((i) => i.id === door.interiorId);
-    if (!interior || this.mode !== 'onFoot' || this.interiorId !== null) return false;
+    if (!interior || this.mode !== 'onFoot' || this.interiorId !== null || this.gesperrteRaeume.has(interior.id)) return false;
     this.interiorId = interior.id;
     this.enteredDoor = door;
     this.player.x = interior.entry.x;
     this.player.y = interior.entry.y;
-    this.player.facing = -Math.PI / 2;
+    // IR-2: Blick in den Raum, also in dieselbe Richtung, in der die Spielfigur durch die Außentür ging.
+    this.player.facing = Math.atan2(-interior.exitDir.y, -interior.exitDir.x);
     this.touchingObstacle = false;
     return true;
   }

@@ -26,7 +26,7 @@ export const DEFAULT_MAP_KEY = 'zahlenheim';
  * damit nicht Teil des Produktionsbundles (ZH-R07, geprüft durch `scripts/verify-prod-build.mjs`).
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
-  { key: 'zahlenheim', label: 'Zahlenheim (Kartenprototyp)', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
+  { key: 'zahlenheim', label: 'Zahlenheim', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
 ];
 
 export interface MapSelection {

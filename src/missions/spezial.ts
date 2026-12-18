@@ -7,8 +7,22 @@ import { Missionsziele, type MissionsZiel } from './ziele';
 
 export type SchrittArt = 'liefern' | 'suchen' | 'erkunden' | 'raetsel' | 'mathematik';
 
-/** Ein Punkt in der Welt: Kartenort (`ort`), Lehrkraft (`lehrkraft`) oder feste Koordinate. */
-export type Ortsangabe = { readonly ort: string } | { readonly lehrkraft: true } | { readonly x: number; readonly y: number };
+/**
+ * Ein Punkt in der Welt: Kartenort (`ort`), Lehrkraft (`lehrkraft`), feste Koordinate oder Person in einem Innenraum (`npc`,
+ * Personen-ID aus dem Gebäudekatalog). Ziele in Räumen hängen damit nicht von Einrichtung oder Ausrichtung des Raums ab.
+ */
+export type Ortsangabe =
+  | { readonly ort: string }
+  | { readonly lehrkraft: true }
+  | { readonly x: number; readonly y: number }
+  | { readonly npc: string };
+
+/** Kurzer Text einer Person, der beim Erreichen eines Ziels erscheint (Zwischendialog). */
+export interface Gespraech {
+  /** Name der sprechenden Person, z. B. „Herr Ziffer“ oder „Lagerist Herr Palette“. */
+  readonly sprecher: string;
+  readonly text: string;
+}
 
 export interface SpezialSchritt {
   readonly id: string;
@@ -25,6 +39,10 @@ export interface SpezialSchritt {
   readonly gegenstand?: string;
   /** Nur `raetsel` und `mathematik`: Aufgaben der Stufe 1. */
   readonly aufgaben?: { readonly pool: readonly RecipeEntry[]; readonly anzahl: number };
+  /** Zwischendialog beim Erreichen des Ziels (bei `liefern` beim Abgeben); erst danach starten die Aufgaben. */
+  readonly gespraech?: Gespraech;
+  /** Nur `liefern`: Zwischendialog beim Abholen. */
+  readonly abholGespraech?: Gespraech;
 }
 
 export interface Spezialmission {
@@ -50,14 +68,42 @@ export interface Punkt {
   readonly y: number;
 }
 
+/**
+ * Aufgelöster Zielpunkt. Liegt er in einem Innenraum, nennt `raum` dessen ID und `karte` den Punkt vor der Außentür: Dort
+ * stehen die Marken auf Minimap und Entdeckerkarte, erreicht wird das Ziel aber erst im Raum.
+ */
+export interface Zielpunkt extends Punkt {
+  readonly raum?: string;
+  readonly karte?: Punkt;
+}
+
+/** Was der Schrittmotor von einem Innenraum braucht (Ausschnitt aus `Interior`). */
+export interface RaumAusschnitt {
+  readonly id: string;
+  readonly people: readonly { readonly provider: { readonly id: string; readonly x: number; readonly y: number } }[];
+  readonly doors: readonly { readonly outside: Punkt }[];
+}
+
+/** Zielpunkt bei einer Person in einem Innenraum; Marke auf der Karte vor der ersten Außentür. */
+export function raumZielpunkt(raeume: readonly RaumAusschnitt[], npc: string): Zielpunkt | null {
+  for (const r of raeume) {
+    const p = r.people.find((q) => q.provider.id === npc)?.provider;
+    if (!p) continue;
+    const karte = r.doors[0]?.outside;
+    return { x: p.x, y: p.y, raum: r.id, ...(karte ? { karte: { x: karte.x, y: karte.y } } : {}) };
+  }
+  return null;
+}
+
 /** Löst eine Ortsangabe auf; null, wenn der Ort fehlt. */
-export type OrtsAufloeser = (angabe: Ortsangabe, lehrkraft: TeacherId) => Punkt | null;
+export type OrtsAufloeser = (angabe: Ortsangabe, lehrkraft: TeacherId) => Zielpunkt | null;
 
 export type SpezialMeldung =
   | { readonly art: 'start'; readonly mission: Spezialmission }
   | { readonly art: 'schritt'; readonly mission: Spezialmission; readonly index: number; readonly text: string }
   | { readonly art: 'abgeholt'; readonly mission: Spezialmission; readonly text: string }
   | { readonly art: 'gefunden'; readonly mission: Spezialmission; readonly text: string }
+  | { readonly art: 'gespraech'; readonly mission: Spezialmission; readonly gespraech: Gespraech }
   | { readonly art: 'aufgaben'; readonly mission: Spezialmission; readonly definition: MissionDefinition; readonly providerId: string }
   | { readonly art: 'abgeschlossen'; readonly mission: Spezialmission }
   | { readonly art: 'abgebrochen'; readonly mission: Spezialmission };
@@ -71,6 +117,10 @@ interface Lauf {
   imZiel: boolean;
   /** Aufgabenoverlay für den aktuellen Schritt läuft. */
   aufgabenLaufen: boolean;
+  /** Ein Zwischendialog ist offen; der Schritt geht erst mit `gespraechGelesen()` weiter. */
+  gespraechOffen: 'abholen' | 'ziel' | null;
+  /** Zwischendialog des Ziels schon gezeigt (nach abgebrochenen Aufgaben nicht noch einmal). */
+  gespraechGezeigt: boolean;
 }
 
 /** Versatz des Suchkreises gegenüber dem Fundort: fest je Schritt, damit der Gegenstand nicht in der Mitte liegt. */
@@ -116,12 +166,36 @@ export class SpezialMotor {
     return this.auftragText(s, l.abgeholt);
   }
 
+  /** Raum, den der aktuelle Schritt betreten lässt (Ziel oder Abholort in einem Innenraum), sonst null. */
+  get zielRaeume(): readonly string[] {
+    const l = this.lauf;
+    if (!l) return [];
+    const s = l.mission.schritte[l.index]!;
+    const out: string[] = [];
+    for (const a of [s.abholen, s.ziel]) {
+      const p = a ? this.aufloesen(a, l.mission.lehrkraft) : null;
+      if (p?.raum) out.push(p.raum);
+    }
+    return out;
+  }
+
+  /** Genauer Punkt des aktuellen Ziels (für die Marke in der Welt), sonst null. Suchziele bleiben verborgen. */
+  get zielpunkt(): Zielpunkt | null {
+    const l = this.lauf;
+    if (!l) return null;
+    const s = l.mission.schritte[l.index]!;
+    if (s.art === 'suchen') return null;
+    return this.aufloesen(s.art === 'liefern' && !l.abgeholt ? (s.abholen ?? s.ziel) : s.ziel, l.mission.lehrkraft);
+  }
+
   get gegenstaende(): readonly (Punkt & { readonly name: string })[] {
     const l = this.lauf;
     if (!l) return [];
     const s = l.mission.schritte[l.index]!;
     if (s.art !== 'suchen') return [];
     const p = this.aufloesen(s.ziel, l.mission.lehrkraft);
+    // Im Innenraum liegt der Gegenstand neben der Person, die ihn hat.
+    if (p?.raum) return [{ x: p.x + 20, y: p.y + 6, name: s.gegenstand ?? 'Gegenstand' }];
     return p ? [{ ...p, name: s.gegenstand ?? 'Gegenstand' }] : [];
   }
 
@@ -132,7 +206,7 @@ export class SpezialMotor {
 
   starten(mission: Spezialmission): boolean {
     if (this.lauf || mission.schritte.length === 0) return false;
-    this.lauf = { mission, index: 0, abgeholt: false, imZiel: false, aufgabenLaufen: false };
+    this.lauf = { mission, index: 0, abgeholt: false, imZiel: false, aufgabenLaufen: false, gespraechOffen: null, gespraechGezeigt: false };
     this.melden({ art: 'start', mission });
     this.schrittBeginnen();
     return true;
@@ -159,6 +233,7 @@ export class SpezialMotor {
       l.aufgabenLaufen = false;
       return;
     }
+    if (l.gespraechOffen) return;
     const s = l.mission.schritte[l.index]!;
     const ziel = this.aufloesen(s.art === 'liefern' && !l.abgeholt ? (s.abholen ?? s.ziel) : s.ziel, l.mission.lehrkraft);
     if (!ziel) return;
@@ -167,13 +242,54 @@ export class SpezialMotor {
     l.imZiel = drin;
     if (!neu) return;
     if (s.art === 'liefern' && !l.abgeholt) {
-      l.abgeholt = true;
-      l.imZiel = false;
-      this.melden({ art: 'abgeholt', mission: l.mission, text: this.auftragText(s, true) });
-      this.zieleSetzen();
+      if (s.abholGespraech) {
+        l.gespraechOffen = 'abholen';
+        this.melden({ art: 'gespraech', mission: l.mission, gespraech: s.abholGespraech });
+        return;
+      }
+      this.abholen();
       return;
     }
     if (s.art === 'suchen') this.melden({ art: 'gefunden', mission: l.mission, text: `Gefunden: ${s.gegenstand ?? 'Gegenstand'}` });
+    if (s.gespraech && !l.gespraechGezeigt) {
+      l.gespraechOffen = 'ziel';
+      l.gespraechGezeigt = true;
+      this.melden({ art: 'gespraech', mission: l.mission, gespraech: s.gespraech });
+      return;
+    }
+    this.zielErreicht();
+  }
+
+  /** Das HUD hat den Zwischendialog geschlossen: Abholen bzw. Aufgaben oder nächster Schritt. */
+  gespraechGelesen(): void {
+    const l = this.lauf;
+    if (!l || !l.gespraechOffen) return;
+    const wo = l.gespraechOffen;
+    l.gespraechOffen = null;
+    if (wo === 'abholen') this.abholen();
+    else this.zielErreicht();
+  }
+
+  /** Offener Zwischendialog des laufenden Schritts oder null. */
+  get offenesGespraech(): Gespraech | null {
+    const l = this.lauf;
+    if (!l?.gespraechOffen) return null;
+    const s = l.mission.schritte[l.index]!;
+    return (l.gespraechOffen === 'abholen' ? s.abholGespraech : s.gespraech) ?? null;
+  }
+
+  private abholen(): void {
+    const l = this.lauf!;
+    const s = l.mission.schritte[l.index]!;
+    l.abgeholt = true;
+    l.imZiel = false;
+    this.melden({ art: 'abgeholt', mission: l.mission, text: this.auftragText(s, true) });
+    this.zieleSetzen();
+  }
+
+  private zielErreicht(): void {
+    const l = this.lauf!;
+    const s = l.mission.schritte[l.index]!;
     if (s.aufgaben) {
       l.aufgabenLaufen = true;
       this.melden({ art: 'aufgaben', mission: l.mission, providerId: spezialAnbieter(l.mission.id), definition: this.definition(l.mission, s) });
@@ -208,6 +324,8 @@ export class SpezialMotor {
     l.index++;
     l.abgeholt = false;
     l.imZiel = false;
+    l.gespraechOffen = null;
+    l.gespraechGezeigt = false;
     this.schrittBeginnen();
   }
 
@@ -228,15 +346,18 @@ export class SpezialMotor {
     const liste: MissionsZiel[] = [];
     if (s.art === 'liefern' && !l.abgeholt) {
       const p = this.aufloesen(s.abholen ?? s.ziel, l.mission.lehrkraft);
-      if (p) liste.push({ id: `${s.id}-abholen`, art: 'abholen', x: p.x, y: p.y, titel: `Abholen: ${s.abholName ?? s.zielName}` });
+      const k = p ? (p.karte ?? p) : null;
+      if (k) liste.push({ id: `${s.id}-abholen`, art: 'abholen', x: k.x, y: k.y, titel: `Abholen: ${s.abholName ?? s.zielName}` });
     } else {
-      const p = this.aufloesen(s.ziel, l.mission.lehrkraft);
-      if (p && s.art === 'suchen') {
+      const ziel = this.aufloesen(s.ziel, l.mission.lehrkraft);
+      // Ziele in Innenräumen: Marke vor der Außentür, ohne Suchkreis (der Raum ist klein genug).
+      const p = ziel?.karte ?? ziel;
+      if (p && s.art === 'suchen' && !ziel?.karte) {
         const v = suchVersatz(s.id);
         liste.push({ id: s.id, art: 'suchen', x: p.x + v.x, y: p.y + v.y, radius: SUCH_RADIUS, titel: `Suchen: ${s.gegenstand ?? s.zielName}` });
       } else if (p) {
-        const art = s.art === 'liefern' ? 'abgeben' : s.art === 'raetsel' ? 'raetsel' : 'erkunden';
-        liste.push({ id: s.id, art, x: p.x, y: p.y, titel: s.zielName });
+        const art = s.art === 'liefern' ? 'abgeben' : s.art === 'raetsel' ? 'raetsel' : s.art === 'suchen' ? 'suchen' : 'erkunden';
+        liste.push({ id: s.id, art, x: p.x, y: p.y, titel: s.art === 'suchen' ? `Suchen: ${s.gegenstand ?? s.zielName}` : s.zielName });
       }
     }
     this.ziele.setzen(liste);

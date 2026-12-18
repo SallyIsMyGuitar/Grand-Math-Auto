@@ -1,7 +1,9 @@
 // SP-7: Spezialmissionen Paket A – Daten, Schauplätze und vollständiger Durchlauf je Mission (Motor + Aufgabenerzeugung).
 import { describe, expect, it } from 'vitest';
 import { GameCore } from '../../src/game/core';
-import { MissionController, missionRecipes, SpezialMotor, spezialmissionen, ZIEL_RADIUS, type Ortsangabe, type SpezialMeldung } from '../../src/missions';
+import { MissionController, missionRecipes, SpezialMotor, spezialmissionen, ZIEL_RADIUS, type Ortsangabe, type SpezialMeldung, type Zielpunkt } from '../../src/missions';
+import { raumZielpunkt } from '../../src/missions/spezial';
+import { ENTERABLE_BUILDINGS } from '../../src/interiors/catalog';
 import { isTeacherId, ZAHLENHEIM_TEACHERS } from '../../src/progress';
 import { buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../src/world/analysis/pedestrian';
 import { resolveMapSelection } from '../../src/world/maps';
@@ -12,9 +14,10 @@ const welt = resolveMapSelection('').load();
 const core = new GameCore(welt, {});
 const reach = pedestrianReach(welt, spec.playerStart, buildPedestrianGrid(welt, 8));
 const tueren = (core as unknown as { doors: { outside: { x: number; y: number } }[] }).doors.map((d) => d.outside);
-const punkt = (a: Ortsangabe, lehrkraft: string): { x: number; y: number } => {
+const punkt = (a: Ortsangabe, lehrkraft: string): Zielpunkt => {
   if ('ort' in a) return spec.places!.find((p) => p.id === a.ort)!;
   if ('lehrkraft' in a) return core.providers.find((p) => p.id === lehrkraft)!;
+  if ('npc' in a) return raumZielpunkt(core.interiors, a.npc)!;
   return a;
 };
 
@@ -46,12 +49,17 @@ describe('Spezialmissionen Paket A und B (SP-7)', () => {
     }
   });
 
-  it('alle Ziele liegen im Freien, sind zu Fuß erreichbar und abseits der Gebäudetüren', () => {
+  it('Ziele im Freien sind zu Fuß erreichbar und abseits der Gebäudetüren; Ziele in Gebäuden sind Personen eines Innenraums', () => {
     for (const m of spezialmissionen) {
       for (const s of m.schritte) {
         for (const a of [s.ziel, ...(s.abholen ? [s.abholen] : [])]) {
           const p = punkt(a, m.lehrkraft);
           expect(p, `${m.id}/${s.id}`).toBeDefined();
+          if ('npc' in a) {
+            expect(p.raum, `${m.id}/${s.id}`).toBeDefined();
+            expect(p.karte, `${m.id}/${s.id}: Tür`).toBeDefined();
+            continue;
+          }
           if (!('lehrkraft' in a)) expect(pedestrianCanStandAt(reach, p), `${m.id}/${s.id} (${p.x},${p.y})`).toBe(true);
           if ('lehrkraft' in a) continue; // Standorte der Lehrkräfte sind vorgegeben (Z08)
           const tuer = Math.min(...tueren.map((t) => Math.hypot(t.x - p.x, t.y - p.y)));
@@ -82,13 +90,40 @@ describe('Spezialmissionen Paket A und B (SP-7)', () => {
           missions.update({ status: 'idle' });
           continue;
         }
+        if (motor.offenesGespraech) {
+          motor.gespraechGelesen();
+          continue;
+        }
         const z = motor.ziele.aktuell[0]!;
         const g = motor.gegenstaende[0];
-        const ziel = g ?? z;
+        const ziel = g ?? motor.zielpunkt ?? z;
         motor.update(ziel.x + 400, ziel.y + 400); // erst weg, dann hin (Hineinkommen)
         motor.update(ziel.x, ziel.y);
       }
       expect(log.at(-1)?.art, m.id).toBe('abgeschlossen');
     }
+  });
+
+  it('Zwischendialoge: Sprecher und Text vorhanden; Personen in Räumen sprechen mit ihrem Namen aus dem Gebäudekatalog', () => {
+    const namen = new Map(ENTERABLE_BUILDINGS.flatMap((b) => [b.npc, ...(b.extras ?? [])]).map((n) => [n.id, n.displayName]));
+    for (const m of spezialmissionen) {
+      for (const s of m.schritte) {
+        for (const g of [s.gespraech, s.abholGespraech]) {
+          if (!g) continue;
+          expect(g.sprecher.length, `${m.id}/${s.id}`).toBeGreaterThan(0);
+          expect(g.text.length, `${m.id}/${s.id}`).toBeGreaterThan(20);
+        }
+        if (s.abholGespraech) expect(s.art).toBe('liefern');
+        const npc = s.art === 'liefern' && s.abholGespraech && s.abholen && 'npc' in s.abholen ? s.abholen.npc : null;
+        if (npc) expect(s.abholGespraech!.sprecher, `${m.id}/${s.id}`).toBe(namen.get(npc));
+        if (s.gespraech && 'npc' in s.ziel) expect(s.gespraech.sprecher, `${m.id}/${s.id}`).toBe(namen.get(s.ziel.npc));
+      }
+    }
+  });
+
+  it('jede Mission führt in mindestens ein Gebäude; das Geheimlabor endet im Labor', () => {
+    for (const m of spezialmissionen) expect(m.schritte.some((s) => 'npc' in s.ziel || (s.abholen && 'npc' in s.abholen)), m.id).toBe(true);
+    const labor = spezialmissionen.find((m) => m.id === 'spezial-herr-unbekannt')!;
+    expect(punkt(labor.schritte.at(-1)!.ziel, labor.lehrkraft).raum).toBe('innen-labor');
   });
 });

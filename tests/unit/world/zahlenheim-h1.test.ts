@@ -52,15 +52,15 @@ describe('weiche Sperren: Daten und Ableitung', () => {
     expect(figureBarrierRects(map.figureBarriers!, 'fussgaenger')).toEqual([]); // Wiederverwendung später: Kanalwahl
   });
 
-  it('Fahrzeugkanal: 452 harte Collider + 8 Sperren = 460; Fußgängerkanal 434 (LW-5: Trainingsfeld entfernt)', () => {
-    expect(rectsOf(vehicleHardColliders(map))).toHaveLength(452);
+  it('Fahrzeugkanal: 497 harte Collider + 8 Sperren = 505; Fußgängerkanal 479 (VL-E2: Ausstattung der Freiflächen)', () => {
+    expect(rectsOf(vehicleHardColliders(map))).toHaveLength(497);
     expect(rectsOf(vehicleSoftColliders(map))).toHaveLength(8);
-    expect(rectsOf(map.vehicleColliders)).toHaveLength(460);
-    expect(rectsOf(map.playerColliders)).toHaveLength(434);
+    expect(rectsOf(map.vehicleColliders)).toHaveLength(505);
+    expect(rectsOf(map.playerColliders)).toHaveLength(479);
     // ohne Katalog (keine Lehrkräfte): Zustand wie vor ZH-23
-    expect(rectsOf(bare.vehicleColliders)).toHaveLength(452);
+    expect(rectsOf(bare.vehicleColliders)).toHaveLength(497);
     expect(bare.vehicleSoft).toBeUndefined();
-    expect(rectsOf(bare.playerColliders)).toHaveLength(434);
+    expect(rectsOf(bare.playerColliders)).toHaveLength(479);
   });
 
   it('harte Collider und Fußgängerkanal sind exakt die der Karte ohne Katalog (Sperren verändern sie nicht)', () => {

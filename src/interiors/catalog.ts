@@ -33,11 +33,16 @@ export interface EnterableBuildingSpec {
    * Besucher nur mit Gespräch. Ob jemand einen Auftrag hat, entscheidet allein der Rezeptkatalog (`npcRecipes.ts`).
    */
   readonly extras?: readonly InteriorNpcSpec[];
+  /**
+   * Besonderer Raum (Spezialmissionen): erst betretbar, wenn dieser Ort im Fortschritt entdeckt ist (Zugangsrätsel gelöst bzw.
+   * Ort aufgefunden) oder solange eine Spezialmission in den Raum führt.
+   */
+  readonly sperrOrt?: string;
 }
 
 /**
- * 17 betretbare Gebäude (G-E3: Alte Werkstatt, Labor und Eiskeller bleiben als Schauplätze späterer Spezialmissionen bzw.
- * besonderer Orte geschlossen). Die Türseiten sind so gewählt, dass die Tür zur nächsten Straße bzw. zum Platz zeigt und
+ * 20 betretbare Gebäude: 17 beschriftete Gebäude mit Aufgaben-NPCs (G-E0) und drei besondere Räume (Alte Werkstatt, Labor,
+ * Eiskeller, SM-E1), die erst nach ihrer Entdeckung offen sind. Die Türseiten sind so gewählt, dass die Tür zur nächsten Straße bzw. zum Platz zeigt und
  * vom Startpunkt zu Fuß erreichbar ist (Test `interiors.test.ts`).
  */
 export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
@@ -230,5 +235,30 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
       { id: 'npc-laden-lieferant', displayName: "Lieferant Herr Kiste", greeting: "Ich bringe den Nachschub. Mehr Kisten, mehr Gewicht, mehr Kosten.", look: 553 },
       { id: 'npc-laden-stammkunde', displayName: "Stammkunde", greeting: "Ich komme jeden Tag hierher. Frau Groschen kennt mich schon.", look: 564 },
     ],
+  },
+  // SM-E1: besondere Räume. Gesprächspersonen ohne Auftrag (kein Rezept in `npcRecipes.ts`), fiktiv (N05).
+  {
+    id: 'innen-alte-werkstatt',
+    label: 'Alte Werkstatt',
+    template: 'werkstatt',
+    doors: [{ buildingId: 'bau-ne-verlassene-werkstatt', side: 'W' }],
+    sperrOrt: 'ort-besonderer-werkstatt',
+    npc: { id: 'npc-alte-werkstatt', displayName: 'Tüftler Herr Rost', greeting: 'Oh, Besuch! Hier stand früher die Werkstatt der Stadt. Ich repariere die alten Maschinen, Schraube für Schraube.', look: 575 },
+  },
+  {
+    id: 'innen-eiskeller',
+    label: 'Eiskeller',
+    template: 'stall',
+    doors: [{ buildingId: 'bau-so-eiskeller', side: 'W', offset: -40 }],
+    sperrOrt: 'ort-besonderer-unterirdisch',
+    npc: { id: 'npc-eiskeller', displayName: 'Heimatforscher Herr Frost', greeting: 'Brrr! Früher hat man hier im Winter Eisblöcke eingelagert, damit es im Sommer kühle Getränke gab.', look: 586 },
+  },
+  {
+    id: 'innen-labor',
+    label: 'Labor',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-so-labor', side: 'W', offset: -40 }],
+    sperrOrt: 'ort-besonderer-labor',
+    npc: { id: 'npc-labor', displayName: 'Laborantin Frau Pipette', greeting: 'Pst, nichts anfassen! Hier forscht Herr Unbekannt an Rätseln, die noch niemand gelöst hat.', look: 597 },
   },
 ];

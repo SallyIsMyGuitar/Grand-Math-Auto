@@ -1,4 +1,5 @@
 import { COLORS } from '../config';
+import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import type { GameCore } from '../game/core';
 import type { Missionsziele } from '../missions/ziele';
 import { zeichneZiele } from './zielmarken';
@@ -78,19 +79,16 @@ export class Minimap {
       const cx = pr.x * s;
       const cy = pr.y * s;
       const r = u * 1.5;
-      ctx.beginPath();
       if (pr.kind === 'teacher') {
-        ctx.fillStyle = hex(COLORS.teacher);
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + r, cy);
-        ctx.lineTo(cx, cy + r);
-        ctx.lineTo(cx - r, cy);
-      } else {
-        ctx.fillStyle = hex(COLORS.terminal);
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + r, cy + r);
-        ctx.lineTo(cx - r, cy + r);
+        // LK-2: gefundene Lehrkraft als große Raute mit Anfangsbuchstaben
+        zeichneLehrkraftMarke(ctx, pr.id, cx, cy, u * 2.6);
+        continue;
       }
+      ctx.beginPath();
+      ctx.fillStyle = hex(COLORS.terminal);
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r, cy + r);
+      ctx.lineTo(cx - r, cy + r);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();

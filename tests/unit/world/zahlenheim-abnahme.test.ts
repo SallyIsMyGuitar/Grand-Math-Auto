@@ -77,9 +77,9 @@ describe('Spielerstart und Ausstattung (ZH-R02)', () => {
   const brunnen = (spec.decorations ?? []).filter((d) => d.kind === 'brunnen');
   const container = (spec.decorations ?? []).filter((d) => d.kind === 'container');
 
-  it('es gibt einen Brunnen und vier Container', () => {
+  it('es gibt einen Brunnen und neun Container (vier Ladehöfe, fünf Wertstoffhof, VL-E2)', () => {
     expect(brunnen).toHaveLength(1);
-    expect(container).toHaveLength(4);
+    expect(container).toHaveLength(9);
   });
 
   for (const d of [...brunnen, ...container]) {

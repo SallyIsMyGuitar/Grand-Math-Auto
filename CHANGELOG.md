@@ -3,6 +3,36 @@
 ## Unveröffentlicht – CI: Zeitreserve für zwei iPad-Touch-Tests (18.12.2026, 0.9.0-prototype unverändert)
 - `touch/hud-layout.spec.ts` (nur 1366 × 1024) und `touch/zoom.spec.ts` „schnelles wiederholtes Betätigen“ laufen mit `test.slow()` (90 statt 30 s). Beide lagen auf dem Software-WebGL-Runner bei 19–21 s und rissen die 30 s seit 17.12. in jedem zweiten `main`-Lauf; dadurch blockierte das Deployment-Gate die Veröffentlichung. Prüfinhalt unverändert, kein Spielcode.
 
+## Unveröffentlicht – IR-1/IR-2 erkennbare Innenräume und Türrichtung, LK-1/LK-2 Markierung der Lehrkräfte (IR-E1, IR-E2, LK-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Jeder der 17 Innenräume mit eigener Einrichtung, eigenem Boden, eigener Wandfarbe, Wandschmuck und Namensschild (`src/interiors/rooms.ts`, neue Zeichnung in `src/scenes/interiorView.ts`).
+- Innentür auf derselben Seite wie die Außentür; Raumaufteilung gespiegelt bzw. gedreht (Räume mit Tür im Osten oder Westen hochkant). Wer nach unten durch eine Tür geht, läuft im Raum weiter nach unten.
+- Pfeil über jeder Lehrkraft: unentdeckt blinkend und wippend, gefunden ruhig (`src/scenes/lehrkraftPfeil.ts`). Gefundene Lehrkräfte auf Minimap und Entdeckerkarte als größere Raute mit Anfangsbuchstaben, auf der Entdeckerkarte mit Namen.
+- Tests: `interiors.test.ts` erweitert (Designs, Türseite, Erreichbarkeit aller Personen, gehaltene Richtung), neu `lehrkraft-markierung.test.ts`; E2E Eisdiele (Tür im Norden). Testschnittstelle: `gebaeude().interiors[].exitSide`, `snapshot().arrows`.
+
+## Unveröffentlicht – Ausbau der Spezialmissionen (SM-E1 bis SM-E4, 17.12.2026, 0.9.0-prototype unverändert)
+- Alle acht Spezialmissionen führen in Gebäude: Ziele bei Personen im Raum (`{ npc }`), Marke vor der Tür, Zielpfeil im Raum; Schrittmotor läuft auch im Innenraum.
+- Alte Werkstatt, Eiskeller und Labor sind betretbar, sobald ihr Ort entdeckt ist (20 Innenräume, 21 Türen); „Das Geheimlabor“ endet im Labor.
+- Zwischendialoge (`gespraech`, `abholGespraech`) als eigenes Fenster mit „Weiter“; Abzeichen über Lehrkräften mit startbarer Spezialmission.
+- Texte und Abläufe als Entwurf: `PRUEFVORLAGE_SPEZIALMISSIONEN.md`. Mathematik unverändert.
+- Tests: `spezial.test.ts` (+2), `spezialmissionen.test.ts` (+2, angepasst), `interiors.test.ts` (+2, angepasst), E2E `spielsystem-spezial.spec.ts` (+1), `zahlenheim-gebaeude.spec.ts` (Türzahl).
+
+## Unveröffentlicht – Lehrkräfte verteilt und Freiflächen gefüllt (VL-E1, VL-E2, 17.12.2026, 0.9.0-prototype unverändert)
+- Frau Maß steht auf dem Bauernhof statt am Baumarkt neben Herrn Komma; jedes Viertel hat jetzt mindestens eine Lehrkraft. Ihre Spezialmission beginnt am Hof.
+- Neue Ausstattung auf bisher leeren Flächen: Streuobstwiese, Spielplatz am Vereinsheim, Baumreihe im Gewerbegebiet, Wertstoffhof am Bahndamm, Pfarrgarten, Feldrandhecken (46 Objekte mehr, 479 Collider im Kanal „beide“).
+- Tests: Collider-Zahlen 452 → 497, Container 4 → 9, Z08-Verteilung, H-1-Messreihe 230 → 215 Anfahrten (Hof enger).
+
+## Unveröffentlicht – Tor beim Fußballspiel (FB-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Schießt die Spielfigur beim Fußballspiel ein Tor (sie hat den Ball zuletzt berührt), gibt es beim ersten Mal einmalig 30 XP und die Auszeichnung „Volltreffer“, danach bei jedem Tor die Einblendung „Tor!“ ohne XP.
+- `FootballSim.spielfigurTore`, `scoreGoal` im Fortschrittsmodell, Ereignis `tor`; Abenteuerbuch zeigt „Volltreffer“ unter den Auszeichnungen.
+- Spielstandscode Version 2 (weiterhin 20 Zeichen) mit Auszeichnungsbit; Codes der Version 1 bleiben gültig.
+- Tests: Unit-Tests für Tor-Zuordnung, Belohnung und Code (auch Version 1); E2E `spielsystem-tor.spec.ts`; Testschnittstelle `__gma.setzeBall()`.
+
+## Unveröffentlicht – Dokumentation auf Ist-Stand (DOK-E0, DOK-E1, 17.12.2026, 0.9.0-prototype unverändert)
+- Entfernt: `ROADMAP.md`, `DESIGN_SYSTEM.md`, Phasen- und Pakethistorie aus `TASKS.md`, `TESTING.md`, `AGENTS.md`, `CURRICULUM.md`, Bestandsaufnahme des alten Prototyps aus `WORLD_ZAHLENHEIM.md`.
+- Neu gefasst: `README.md` (was im Spiel steckt), `TASKS.md` (offene Punkte), `AGENTS.md` (Arbeitsweise), `ARCHITECTURE.md` (Module), `TESTING.md` (Strategie, CI, iPad-Prüfliste), `GDD.md` (Kopf, Auftraggeber, Abschnitt 16).
+- Teildokumente: Hinweise „Roadmap pausiert (D25)“ entfernt.
+- Spiel: Menü ohne „Technischer Prototyp“; Zahlenheim heißt im Kartenregister „Zahlenheim“ und ist nicht mehr als provisorische Karte markiert (`placeholder: false`).
+
 ## Unveröffentlicht – F-1 Neue Fahrzeuge (F-E1, 16.12.2026, 0.9.0-prototype unverändert)
 - Verkehr: 2 Busse, 3 Lieferwagen und 1 Traktor unter den 20 Verkehrsfahrzeugen; Simulation mit Länge und Breite je Fahrzeug, Höchstgeschwindigkeit je Art.
 - Fahrbar: Fahrrad an der Schule, Traktor am Bauernhof, je mit eigenen Fahrwerten (`VEHICLE_PARAMS`). Kartendaten: `VehicleSpec.kind`, 16 statt 14 Fahrzeugspawns.

@@ -24,9 +24,9 @@ const bothFree = (v: VehicleState): boolean => !vehiclePenetrates(v.x, v.y, v.he
 describe('ZH-R13: gemischte harte/weiche Auflösung (echte Registerkarte)', () => {
   const kubik = TEACHERS.findIndex((t) => t.id === 'frau-kubik');
 
-  it('Voraussetzung: acht aktive Sperren, 452 harte Collider; die Sperre von Frau Kubik liegt bei (3800 | 1490)', () => {
+  it('Voraussetzung: acht aktive Sperren, 497 harte Collider; die Sperre von Frau Kubik liegt bei (3800 | 1490)', () => {
     expect(rectsOf(soft)).toHaveLength(8);
-    expect(rectsOf(hard)).toHaveLength(452);
+    expect(rectsOf(hard)).toHaveLength(497);
     expect(map.figureBarriers![kubik]).toMatchObject({ id: 'frau-kubik', x: 3800, y: 1490 });
   });
 
@@ -182,9 +182,9 @@ describe('ZH-R14: Abnahmebasis ist die Registerkarte mit acht aktiven Sperren', 
   it('wirksame Mengen: eine zusätzliche Wand muss in `vehicleHard` liegen, sonst ist sie für Physik und Replays wirkungslos', () => {
     const wallRect: Rect = { x: 900, y: 1700, w: 16, h: 216 }; // quer über die Westausfahrt (y = 1808)
     const eff = withHardWalls(map, [wallRect]);
-    expect(rectsOf(vehicleHardColliders(eff))).toHaveLength(453); // 452 (seit LW-5) + 1
+    expect(rectsOf(vehicleHardColliders(eff))).toHaveLength(498); // 497 (seit VL-E2) + 1
     expect(rectsOf(vehicleSoftColliders(eff))).toHaveLength(8);
-    expect(rectsOf(eff.vehicleColliders)).toHaveLength(461);
+    expect(rectsOf(eff.vehicleColliders)).toHaveLength(506);
     const run = (m: typeof map): number => {
       const v = createVehicle('w', 520, 1808, 0);
       for (let i = 0; i < 240; i++) stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, vehicleHardColliders(m), CAR, vehicleSoftColliders(m));
@@ -295,7 +295,7 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
     }
   }
 
-  it('schrittweise: Anfahrt (230, vor LW-5 223) und Freifahren mit L/P und Lenkung aller acht Lehrkräfte – alle Kontakte lösbar, keine Durchdringung, kein Rückprall', () => {
+  it('schrittweise: Anfahrt (215 seit VL-E1, vorher 230) und Freifahren mit L/P und Lenkung aller acht Lehrkräfte – alle Kontakte lösbar, keine Durchdringung, kein Rückprall', () => {
     let scenarios = 0;
     let stuck = 0;
     let freed = 0;
@@ -337,8 +337,9 @@ describe('ZH-R15: Freifahren nach Sperrenkontakt (GameCore, reale Inputs, schrit
       }
     }
     // LW-5 (16.12.2026): Trainingsfeld samt Zaun entfernt; um Frau Zufall (Sportbereich) sind dadurch mehr Anfahrten möglich.
-    expect(scenarios, 'Messreihe: 230 Anfahrten (vor LW-5: 223)').toBe(230);
-    expect(stuck, 'tatsächliche Sperrenkontakte (Messung vor EXT-01: 203; seit LW-5: 210)').toBe(210);
+    // VL-E1 (17.12.2026): Frau Maß steht auf dem engeren Bauernhof; dort sind weniger Anfahrten möglich.
+    expect(scenarios, 'Messreihe: 215 Anfahrten (vor VL-E1: 230, vor LW-5: 223)').toBe(215);
+    expect(stuck, 'tatsächliche Sperrenkontakte (vor EXT-01: 203; seit LW-5: 210; seit VL-E1: 199)').toBe(199);
     expect(blocked, 'ZH-R15: alle Kontakte (auch die 16 bisher blockierten) sind mit realen Spielinputs lösbar').toEqual([]);
     expect(freed).toBe(stuck);
     expect(squeezed, 'die Messreihe enthält die Engstellen (dicht an einem harten Collider)').toBeGreaterThanOrEqual(10);

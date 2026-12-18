@@ -1,5 +1,5 @@
 # Entscheidungsregister
-Stand 02.12.2026. Konsolidierte Entscheidungen aus der Konzeptphase, keine wörtliche Rekonstruktion sämtlicher Kreativimpulse.
+Vollständige Historie aller Entscheidungen seit der Konzeptphase (02.12.2026). Frühere Einträge verweisen auf Phasen, Roadmap und Pakete, die nicht mehr gelten; maßgeblich ist der jeweils spätere Eintrag, insbesondere DOK-E1.
 
 **Hinweis (08.12.2026):** Die konzeptionelle Neuausrichtung (D25, N01–N100, Abschnitt „Konzeptionelle Neuausrichtung“ am Ende) löst mehrere der folgenden Konzeptentscheidungen ganz oder teilweise ab. Sie bleiben als historischer Stand erhalten und sind im Statusfeld gekennzeichnet.
 
@@ -1578,9 +1578,45 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | S-F1 | Der Game Director hat am 17.12.2026 auf die Zusammenfassung des Koordinators („Gib das Go zum Mergen. Nimm die Prüfvorlage ab … Bestätige, dass Rätsel und Spezialmissionen nur ihre feste Belohnung geben“) mit „Go“ geantwortet: Merge der Pakete SP-0 bis SP-8, Abnahme von `PRUEFVORLAGE_SPIELSYSTEM.md` (acht Spezialmissionen A1–A8, Zugangsrätsel Eiskeller und Labor, Texte des Abenteuerbuchs) ohne Änderungen, Bestätigung der Annahme aus SP-6. | Alle acht Spezialmissionen `offered: true`; Aufgaben in Zugangsrätseln und Spezialmissionen ohne Aufgaben-XP, nur feste Belohnung 50 bzw. 100 XP (endgültig). Ohne Review nach AGENTS.md (wie QS-E1); CURRICULUM-Status unverändert. |
 
+## Ausbau der Spezialmissionen (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| SM-E1 | Der Game Director hat am 17.12.2026 „Bestehende acht ausbauen“ gewählt (Auftrag „baue die Spezialmissionen“): Schritte in Innenräumen, Eiskeller, Labor und Alte Werkstatt als betretbare Räume nach ihrer Entdeckung, Zwischendialoge, Mathematik unverändert. | Ziele bei Personen in Gebäuden; drei besondere Räume (löst G-E3 ab); neue Abläufe und Texte als Entwurf in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`, Abnahme ausstehend |
+| SM-E2 | Lehrkräfte mit startbarer Spezialmission tragen ein Abzeichen (goldener Stern mit Ausrufezeichen). | Teil von SM-E1 |
+| SM-E3 | Der genaue Zielpunkt des laufenden Schritts ist in der Welt markiert (Pfeil mit Ring), weil Minimap und Karte bei Zielen in Gebäuden nur die Tür zeigen. Kein Richtungspfeil (N28 bleibt). | Teil von SM-E1 |
+| SM-E4 | Zwischendialoge pausieren die Welt und gehen mit „Weiter“ weiter. | Teil von SM-E1 |
+
 ## Generatorfamilien Herr Winkel und Frau Zufall (16.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
 | ZW-A1 | Auftrag des Game Directors vom 16.12.2026: „Setze bitte, Herr Winkel und Frau Zufall, die Generatorfamilien um“, nach dem Muster der übrigen Lehrkräfte; Go zur vorgelegten Skizze (ZW-0 bis ZW-3, alle Familien mit Niveau 1 bis 3, Rezepte Stufe 1 `offered: false`). Hebt für diese Familien den Satz „kein Generatorbau“ aus M-E10 auf. | `GENERATOREN_WINKEL_ZUFALL.md` |
 | Z-E1 | Eingabeformen der neuen Familien: **nur Zahl und Auswahl** (Entscheidungskarte, Empfehlung). Keine Koordinatenpaar-Eingabe, kein Ziehen zum Ordnen, kein Antippen im Gitter; Reihenfolgen und Bildpunkte werden als Auswahl gestellt. | ZW-1 bis ZW-3 |
 | ZW-F1 | Der Game Director hat Prüfvorlagen und Dialogtexte von `frau-zufall-s1` und `herr-winkel-s1` abgenommen, die Freischaltung und den Merge freigegeben (Entscheidungskarte „Abnehmen, freischalten, mergen“, 16.12.2026). Damit sind Familienzuschnitt, Varianten, Rezepte, Titel und Beschreibungen angenommen. Merge ohne Codex-Review (wie L-E10, O-F2, G-F2). | beide Rezepte `offered: true`; alle acht Lehrkräfte bieten einen Auftrag an. Katalogstatus in `CURRICULUM.md` unverändert (keine ausdrückliche Freigabe einzelner Katalogeinträge, wie M-F5) |
+
+## Dokumentation auf Ist-Stand (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| DOK-E0 | Auftrag des Game Directors vom 17.12.2026: Alle Hinweise auf frühere Bauvorhaben (Meilensteine, Roadmaps, Phasenpläne) entfernen; „wir bauen gerade komplett anders, als wir ursprünglich geplant hatten“, und es wird so weitergebaut. | Die Roadmap-Pause (D25) und der Phasenplan (Phase 0–7, P2.4/P2.5, WORLD-01 bis REL-01) sind aufgehoben. Gebaut wird nach einzelnen Aufträgen des Game Directors. |
+| DOK-E1 | Alte Doku-Historie wird gelöscht, nicht archiviert; die Git-Historie reicht (Entscheidungskarte, Empfehlung). | `ROADMAP.md` und `DESIGN_SYSTEM.md` entfernt; `TASKS.md` ist die Liste offener Punkte; Prüfprotokolle je Phase aus `TESTING.md`, Modellzuordnungen aus `AGENTS.md` und der historische Teil von `CURRICULUM.md` entfernt; `README.md`, `ARCHITECTURE.md`, `GDD.md` und `WORLD_ZAHLENHEIM.md` beschreiben den Ist-Stand. `DECISIONS.md` und `CHANGELOG.md` bleiben als Historie. Im Spiel entfallen „Technischer Prototyp“ und „Kartenprototyp – provisorische Karte“. |
+
+## Innenräume, Türrichtung und Markierung der Lehrkräfte (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| IR-E1 | Auftrag des Game Directors vom 17.12.2026: Die Innenräume sollen so aussehen, dass man erkennt, in welchem Gebäude man ist. Jeder der 17 Räume erhält eine eigene Einrichtung, eigenen Boden, eigene Wandfarbe und ein Namensschild; die fünf Sammelvorlagen aus GB-1 dienen nur noch als Kennzeichnung im Katalog. | Paket IR-1 (`GEBAEUDE_INNENRAEUME.md`, Abschnitt IR-1) |
+| IR-E2 | Auftrag des Game Directors vom 17.12.2026: Wer in eine Tür hineingeht, betritt den Raum in derselben Richtung. Die Innentür liegt auf derselben Seite wie die Außentür; die Raumaufteilung wird gespiegelt bzw. gedreht. Präzisiert T-E1. | Paket IR-2 |
+| LK-E1 | Auftrag des Game Directors vom 17.12.2026: Lehrkräfte werden mit bewegten, blinkenden Pfeilen als besondere Figuren markiert; gefundene Lehrkräfte erscheinen auf der Karte. Entscheidungskarte „Wann soll der Pfeil zu sehen sein?“: **„Immer, Gefundene ruhiger“** (Empfehlung): unentdeckte Lehrkräfte tragen einen gelb-orange blinkenden, wippenden Pfeil, gefundene einen ruhigen weißen. **Ändert G3** („keine gebackenen Marker“) insoweit, als Lehrkräfte in der Welt nun markiert sind; die Minimap zeigt Lehrkräfte weiterhin erst nach dem ersten Gespräch. S-E7/N28 (keine Navigationspfeile oder Routen) bleiben unberührt: Der Pfeil steht über der Figur und zeigt keinen Weg. | Pakete LK-1 (Pfeil, `src/scenes/lehrkraftPfeil.ts`), LK-2 (größere Kartenmarke mit Anfangsbuchstaben auf Minimap und Entdeckerkarte, Name auf der Entdeckerkarte, `src/ui/lehrkraftMarke.ts`) |
+
+**Technische Festlegungen in IR-1/IR-2/LK-1/LK-2 (keine Konzeptänderung, zur Prüfung im Review):** Normrahmen 320 × 192 px mit freiem Türgang (u 124–196, v ab 112); Räume mit Tür im Osten oder Westen stehen hochkant (224 × 352 px einschließlich Wänden); Startpunkt im Raum 24 px vor dem Ausgang, Blick in Laufrichtung; Namensschild über dem Raum außerhalb der Wand; Pfeilspitze 12 px über dem Figurmittelpunkt, Wippen und Blinken allein aus den Simulationsschritten (Blinken im 30-Schritte-Takt), Tiefe 9 (über Figuren und Fahrzeugen, unter der Spielfigur); Kartenmarke Raute mit Anfangsbuchstaben des Nachnamens, Größe 2,6 Einheiten.
+
+## Verteilung der Lehrkräfte und Freiflächen (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| VL-A1 | Auftrag des Game Directors vom 17.12.2026: Lehrkräfte gleichmäßig an sinnvolle Plätze verteilen; die zwei am Marktplatz (Rathaus) bleiben, die zwei am Supermarkt und Baumarkt stehen zu nah beieinander; freie Flächen der Karte mit sinnvollen Dingen füllen. Go zur vorgelegten Skizze („go“). | VL-E1, VL-E2 |
+| VL-E1 | Frau Maß steht auf dem **Bauernhof** (Hofplatz vor der Scheune, 3200 \| 2930) statt am Baumarkt (Entscheidungskarte, Empfehlung). Verteilung: Altstadt 2, Schul- und Wohnviertel 2, Gewerbegebiet 2, Freizeit 1, grüner Ortsrand 1. Herr Komma bleibt am Supermarkt (die geplante Verschiebung zur Mitte entfällt, dort liegen die Parkplätze). Die Spezialmission „Die falsche Lieferung“ beginnt am Hof; Texte und weitere Schritte (Lager, Hof der Autowerkstatt) bleiben unverändert (K-R: Standort = Ausgangspunkt). | ändert Z08 für Frau Maß; `orte.ts`, WORLD_ZAHLENHEIM.md 6, GDD 14.2/14.3 |
+| VL-E2 | Freiflächen mit vorhandener Ausstattung gefüllt, bewusst locker und ohne zusätzliche Personen (W-E1): F1 Streuobstwiese südlich von Freibad und Stadtpark, F2 Spielplatz am Vereinsheim, F3 Baumreihe auf dem Grünstreifen im Gewerbegebiet, F4 Wertstoffhof am Bahndamm, F5 Pfarrgarten südlich der Kirche, F6 Heckenstücke am Feldrand. Die Collider-Obergrenze 480 (Kanal „beide“) bleibt eingehalten (479); der Gehweggraph der Fußgänger bleibt unverändert. | `ausstattung.ts`; Collider-Zahlen in den Tests |
+
+## Tor beim Fußballspiel (17.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FB-A1 | Auftrag des Game Directors vom 17.12.2026: Wer beim Fußballspiel auf dem Fußballplatz mit der Spielfigur ein Tor schießt, bekommt Sonder-XP bzw. einen Sonderpunkt. Löst „Ball anstoßen ohne Folgen“ aus LW-5 ab. | `SPIELSYSTEM.md` 3.1, 4, 6; `LEBENDIGE_WELT.md` LW-5 |
+| FB-E1 | Belohnung (Entscheidungskarte, abweichend von der Empfehlung „10 XP je Tor für die ersten 10 Tore“): **das erste Tor einmalig 30 XP und die Auszeichnung „Volltreffer“**, jedes weitere Tor nur die Einblendung „Tor!“. Ein Tor zählt, wenn die Spielfigur den Ball zuletzt berührt hat (beide Tore). Volltreffer wird im Spielstandscode gesichert (Version 2, Version 1 bleibt lesbar) und zählt nicht zum Meisterabzeichen. | `src/traffic/football.ts`, `src/progress/model.ts`, `src/progress/code.ts` |
