@@ -1,6 +1,6 @@
 # Prüfvorlage Spezialmissionen: Ausbau mit Innenräumen und Zwischendialogen
 
-Stand: 17.12.2026, Ausbau der acht Spezialmissionen (SM-E1 bis SM-E4). **Entwurf zur Abnahme durch den Game Director.** Bis zur Abnahme liegt alles im Draft-PR; die Mathematik ist unverändert: dieselben, bereits freigegebenen Generatorfamilien der Stufe 1 und dieselben Aufgabenzahlen wie in der abgenommenen Fassung (S-F1). Neu sind Abläufe, Schauplätze in Gebäuden, Zwischendialoge und drei besondere Räume. Alle Personen sind fiktiv.
+Stand: 17.12.2026, Ausbau der acht Spezialmissionen (SM-E1 bis SM-E4). **Abgenommen durch den Game Director am 18.12.2026 (SM-F1).** Die Mathematik ist unverändert: dieselben, bereits freigegebenen Generatorfamilien der Stufe 1 und dieselben Aufgabenzahlen wie in der abgenommenen Fassung (S-F1). Neu sind Abläufe, Schauplätze in Gebäuden, Zwischendialoge und drei besondere Räume. Alle Personen sind fiktiv.
 
 Je Punkt bitte: **passt** / **ändern: …**
 

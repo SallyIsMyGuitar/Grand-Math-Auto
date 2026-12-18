@@ -144,7 +144,7 @@ Ist (SP-7, Paket B): „Alles krumm!“ (Herr Winkel: Rathaus, alte Linde) und �
 
 Ist (S-F1, 17.12.2026): Prüfvorlage abgenommen, alle acht Spezialmissionen werden angeboten (`offered: true`).
 
-### 7.7 Ausbau mit Innenräumen (SM-E1 bis SM-E4, Ist)
+### 7.7 Ausbau mit Innenräumen (SM-E1 bis SM-E4, abgenommen SM-F1)
 - **Ziele in Gebäuden (SM-E1):** Ortsangabe `{ npc }` = Person aus dem Gebäudekatalog. Der Motor löst sie auf den Standort der Person im Raum auf (`raumZielpunkt`); die Marke auf Minimap und Entdeckerkarte steht vor der ersten Außentür, ohne Suchkreis. Gesuchte Gegenstände liegen neben der Person. Der Schrittmotor läuft auch im Innenraum. Jede der acht Missionen führt in mindestens ein Gebäude; Ablauf und Texte in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`.
 - **Besondere Räume (SM-E1):** `innen-alte-werkstatt`, `innen-eiskeller`, `innen-labor` im Gebäudekatalog mit `sperrOrt`; je eine Gesprächsperson ohne Auftrag. `GameCore.gesperrteRaeume` hält die Tür verschlossen, bis der Ort im Fortschritt entdeckt ist; die Anwendung öffnet einen Raum zusätzlich, solange ein Schritt der laufenden Spezialmission hineinführt (`SpezialMotor.zielRaeume`). „Das Geheimlabor“ endet im Labor.
 - **Markierung (SM-E2, SM-E3):** goldener Stern mit Ausrufezeichen über Lehrkräften mit startbarer Spezialmission; orangefarbener Pfeil mit Ring am genauen Zielpunkt des laufenden Schritts (nicht bei Suchzielen). `src/scenes/spezialMarke.ts`.
