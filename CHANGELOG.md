@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – CI: Zeitreserve für zwei iPad-Touch-Tests (18.12.2026, 0.9.0-prototype unverändert)
+- `touch/hud-layout.spec.ts` (nur 1366 × 1024) und `touch/zoom.spec.ts` „schnelles wiederholtes Betätigen“ laufen mit `test.slow()` (90 statt 30 s). Beide lagen auf dem Software-WebGL-Runner bei 19–21 s und rissen die 30 s seit 17.12. in jedem zweiten `main`-Lauf; dadurch blockierte das Deployment-Gate die Veröffentlichung. Prüfinhalt unverändert, kein Spielcode.
+
 ## Unveröffentlicht – IR-1/IR-2 erkennbare Innenräume und Türrichtung, LK-1/LK-2 Markierung der Lehrkräfte (IR-E1, IR-E2, LK-E1, 17.12.2026, 0.9.0-prototype unverändert)
 - Jeder der 17 Innenräume mit eigener Einrichtung, eigenem Boden, eigener Wandfarbe, Wandschmuck und Namensschild (`src/interiors/rooms.ts`, neue Zeichnung in `src/scenes/interiorView.ts`).
 - Innentür auf derselben Seite wie die Außentür; Raumaufteilung gespiegelt bzw. gedreht (Räume mit Tür im Osten oder Westen hochkant). Wer nach unten durch eine Tür geht, läuft im Raum weiter nach unten.
