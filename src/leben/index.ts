@@ -4,10 +4,12 @@ import type { Rect } from '../world/types';
 import { FeldTraktor } from './traktor';
 import { TierSim, type HerdenSpec, type TierArt } from './tiere';
 import { ZugSim } from './zug';
+import { FischSim, VogelSim } from './voegel';
 
 export { FeldTraktor } from './traktor';
 export { TierSim, TIER_WERTE, type Tier, type TierArt } from './tiere';
 export { ZugSim } from './zug';
+export { FischSim, VogelSim, SPRUNG_DAUER, type Schwarm, type Vogel } from './voegel';
 
 /**
  * BE-1 – Leben am Ortsrand (Game Director 19.12.2026): Traktor auf dem Acker Ost, Kühe, Schafe, Enten und Hund. Die Gebiete
@@ -18,6 +20,10 @@ export class LebenSim {
   readonly tiere: TierSim;
   /** BE-2: Regionalzug auf dem Bahndamm (null ohne Bahnfläche). */
   readonly zug: ZugSim | null;
+  /** BE-3: Vogelschwärme auf Plätzen und Wiesen. */
+  readonly voegel: VogelSim;
+  /** BE-3: springende Fische im Weiher (null ohne Weiher). */
+  readonly fische: FischSim | null;
 
   constructor(spec: WorldSpecV2, kollision: Colliders, seed = 'zahlenheim-leben') {
     const terr = (id: string): Rect | undefined => spec.terrain?.find((t) => t.id === id)?.rect;
@@ -39,12 +45,20 @@ export class LebenSim {
     const bahn = terr('gelaende-bahn');
     const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost');
     this.zug = bahn && uebergang ? new ZugSim(bahn, uebergang.at) : null;
+    // Futterplätze: Plätze und Wiesen ohne Spielgeräte im Weg (Vögel haben keine Kollision).
+    const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof'].map(platz).filter((r): r is Rect => !!r);
+    const wiese = huegel ? [{ x: huegel.x + 330, y: huegel.y + 60, w: 180, h: 120 }] : [];
+    this.voegel = new VogelSim([...futter, ...wiese], 4, `${seed}-voegel`);
+    this.fische = weiher ? new FischSim(weiher, `${seed}-fische`) : null;
   }
 
-  step(dt: number, spieler: { x: number; y: number; r: number } | null, hindernisse: readonly { x: number; y: number; r: number }[]): void {
+  /** `stoerer`: Spielfigur bzw. gesteuertes Fahrzeug, das Vögel aufschreckt (null im Innenraum). */
+  step(dt: number, spieler: { x: number; y: number; r: number } | null, hindernisse: readonly { x: number; y: number; r: number }[], stoerer: { x: number; y: number } | null = spieler): void {
     for (const t of this.traktoren) t.step(dt, hindernisse);
     this.tiere.step(dt, spieler);
     this.zug?.step(dt);
+    this.voegel.step(dt, stoerer ? [stoerer] : []);
+    this.fische?.step(dt);
   }
 
   kreise(): { x: number; y: number; r: number }[] {

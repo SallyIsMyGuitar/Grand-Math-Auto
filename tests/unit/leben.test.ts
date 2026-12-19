@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
-import { FeldTraktor, TIER_WERTE } from '../../src/leben';
+import { FeldTraktor, TIER_WERTE, VogelSim } from '../../src/leben';
 import { PFLUG_BAHN, TRAKTOR_SPEED } from '../../src/leben/traktor';
 import { ZUG_TAKT, ZugSim } from '../../src/leben/zug';
 import { circleOverlapsAny } from '../../src/world/collision';
@@ -160,5 +160,49 @@ describe('BE-2 Zug an der Ostseite', () => {
   it('Zahlenheim: Zug auf dem Bahndamm, Übergang auf Höhe der Bahnhofstraße', () => {
     const core = new GameCore(zahlenheim(), { traffic: true });
     expect(core.leben!.zug!.uebergangY).toBe(2064);
+  });
+});
+
+describe('BE-3 Vögel und Fische', () => {
+  it('ein Schwarm fliegt auf, wenn die Spielfigur nahe kommt, und landet später auf einem anderen freien Platz', () => {
+    const plaetze = [{ x: 0, y: 0, w: 200, h: 200 }, { x: 1000, y: 0, w: 200, h: 200 }, { x: 0, y: 1000, w: 200, h: 200 }];
+    const sim = new VogelSim(plaetze, 2, 'v');
+    const s = sim.schwaerme[0]!;
+    expect(s.zustand).toBe('sitzt');
+    const v = s.voegel[0]!;
+    sim.step(DT, [{ x: v.x + 30, y: v.y }]);
+    expect(s.zustand).toBe('fliegt');
+    const alt = s.platz;
+    let gelandet = false;
+    for (let i = 0; i < 60 * 60 && !gelandet; i++) {
+      sim.step(DT, [{ x: 100, y: 100 }]);
+      if (s.zustand === 'sitzt') gelandet = true;
+    }
+    expect(gelandet).toBe(true);
+    expect(s.platz).not.toBe(alt);
+    expect(s.platz).not.toBe(sim.schwaerme[1]!.platz);
+    for (const q of s.voegel) {
+      const r = plaetze[s.platz]!;
+      expect(q.h).toBe(0);
+      expect(q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h).toBe(true);
+    }
+  });
+
+  it('Zahlenheim: 4 Schwärme zu je 5 Vögeln; im Weiher springen regelmäßig Fische', () => {
+    const core = new GameCore(zahlenheim(), { traffic: true });
+    expect(core.leben!.voegel.schwaerme.map((s) => s.voegel.length)).toEqual([5, 5, 5, 5]);
+    const fische = core.leben!.fische!;
+    let spruenge = 0;
+    for (let i = 0; i < 60 * 60; i++) {
+      const vor = fische.spruenge.length;
+      core.step(DT, NO_INPUT);
+      if (fische.spruenge.length > vor) spruenge++;
+      for (const s of fische.spruenge) {
+        const w = fische.wasser;
+        expect(s.x > w.x && s.x < w.x + w.w && s.y > w.y && s.y < w.y + w.h).toBe(true);
+      }
+    }
+    expect(spruenge).toBeGreaterThanOrEqual(6);
+    expect(spruenge).toBeLessThanOrEqual(20);
   });
 });

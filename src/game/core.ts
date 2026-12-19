@@ -366,7 +366,7 @@ export class GameCore {
     const onFoot = this.mode === 'onFoot' && this.interiorId === null ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
     this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
     this.football?.step(dt, onFoot);
-    this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot));
+    this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
     this.traffic?.step(dt, this.trafficObstacles());
   }
 
