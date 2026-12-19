@@ -108,6 +108,9 @@ async function openTaskOverlay(page: Page): Promise<void> {
 
 /** Pinch mit Gestenstart auf dem Element (beide Finger beginnen innerhalb seiner Fläche). */
 async function pinchOn(page: Page, selector: string): Promise<void> {
+  // Das Element muss frei im Bild liegen: das Rechner-Tastenfeld (BR-E2) ist höher; bei 375 px Höhe läge die Taste sonst
+  // unter dem haftenden Bereich „Antwort prüfen“. Daher an den oberen Rand der Spalte scrollen.
+  await page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
   const b = (await page.locator(selector).first().boundingBox())!;
   const from = Math.max(8, Math.min(30, b.width - 16));
   await pinch(page, Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2), from, from + 220);

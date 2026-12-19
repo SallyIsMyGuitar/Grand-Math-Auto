@@ -50,14 +50,6 @@ let overlaySeq = 0;
 const HELP_LABELS: readonly string[] = ['Hilfe: Hinweis 1', 'Hilfe: Hinweis 2', 'Hilfe: Musterlösung'];
 const HELP_NAMES: readonly string[] = ['Hilfe anfordern: Hinweis 1 anzeigen', 'Hilfe anfordern: Hinweis 2 anzeigen', 'Hilfe anfordern: Musterlösung anzeigen'];
 
-/** Tasten des Ziffernblocks: [Beschriftung, Eingabeaktion, zugängliche Bezeichnung]. */
-type KeyDef = readonly [label: string, action: KeyAction, name: string];
-const digit = (d: string): KeyDef => [d, { type: 'char', ch: d }, `Ziffer ${d}`];
-const MINUS_KEY: KeyDef = ['(−)', { type: 'char', ch: '-' }, 'Vorzeichen Minus ein oder aus'];
-const COMMA_KEY: KeyDef = [',', { type: 'char', ch: ',' }, 'Dezimalkomma'];
-/** Bruchtaste wie am Schultaschenrechner (BR-E1); die Beschriftung ist ein kleines Bruchsymbol. */
-const FRACTION_KEY: KeyDef = ['', { type: 'fraction' }, 'Bruch'];
-const SWITCH_KEY: KeyDef = ['▲▼', { type: 'field', field: 'den' }, 'Zwischen Zähler und Nenner wechseln'];
 
 export class TaskOverlay {
   private readonly parent: HTMLElement;
@@ -385,36 +377,77 @@ export class TaskOverlay {
     return area;
   }
 
+  /**
+   * Tastenfeld im Aufbau des Schultaschenrechners (BR-E2, Kernbereich): Steuerkreuz, Bruchtaste und Vorzeichentaste (−)
+   * an ihrem Platz links in den Funktionsreihen, Zahlenblock 5 × 4 (7 8 9 DEL AC … 0 , ×10ˣ Ans =). Tasten ohne Funktion
+   * im Spiel bleiben sichtbar, aber ausgegraut, damit die Handgriffe dieselben sind wie am Rechner; „=“ prüft die Antwort.
+   */
   private buildKeypad(answerType: 'number' | 'fraction'): HTMLElement {
-    const rows: KeyDef[][] = [
-      [digit('7'), digit('8'), digit('9')],
-      [digit('4'), digit('5'), digit('6')],
-      [digit('1'), digit('2'), digit('3')],
-      [MINUS_KEY, digit('0'), answerType === 'number' ? COMMA_KEY : FRACTION_KEY],
-    ];
-    const keypad = el('div', { class: 'gma-ov-keypad', attrs: { role: 'group', 'aria-label': answerType === 'number' ? 'Zahleneingabe' : 'Bruch eingeben', 'data-ov': 'keypad' } });
+    const signal = this.abort?.signal;
+    const fraction = answerType === 'fraction';
+    const keypad = el('div', { class: 'gma-ov-keypad gma-ov-tr', attrs: { role: 'group', 'aria-label': fraction ? 'Bruch eingeben' : 'Zahleneingabe', 'data-ov': 'keypad' } });
     const make = (label: string, action: KeyAction, name: string, extra = ''): HTMLButtonElement => {
-      const b = el('button', { class: `gma-ov-key ${extra}`.trim(), text: label, attrs: { type: 'button', 'aria-label': name, 'data-key': action.type === 'char' ? action.ch : action.type === 'field' ? 'switch' : action.type } });
-      if (action.type === 'fraction') {
-        b.append(el('span', { class: 'gma-ov-key-frac', attrs: { 'aria-hidden': 'true' } }, el('span', { class: 'gma-ov-key-frac-box' }), el('span', { class: 'gma-ov-key-frac-bar' }), el('span', { class: 'gma-ov-key-frac-box' })));
-      }
-      b.addEventListener('click', () => this.applyAction(action.type === 'field' && answerType === 'fraction' ? { type: 'field', field: this.input.active === 'num' ? 'den' : 'num' } : action), { signal: this.abort?.signal });
+      const b = el('button', { class: `gma-ov-key ${extra}`.trim(), text: label, attrs: { type: 'button', 'aria-label': name, 'data-key': action.type === 'char' ? action.ch : action.type === 'field' ? action.field === 'num' ? 'up' : 'down' : action.type } });
+      b.addEventListener('click', () => this.applyAction(action), { signal });
       this.keys.push(b);
       return b;
     };
-    for (const row of rows) for (const [label, action, name] of row) keypad.append(make(label, action, name));
-    if (answerType === 'fraction') {
-      keypad.append(
-        make(SWITCH_KEY[0], SWITCH_KEY[1], SWITCH_KEY[2], 'gma-ov-key-fn gma-ov-key-text'),
-        make('DEL', { type: 'backspace' }, 'Letztes Zeichen löschen', 'gma-ov-key-fn gma-ov-key-text'),
-        make('AC', { type: 'clear' }, 'Eingabe leeren', 'gma-ov-key-fn gma-ov-key-text'),
-      );
-    } else {
-      keypad.append(
-        make('DEL', { type: 'backspace' }, 'Letztes Zeichen löschen', 'gma-ov-key-wide gma-ov-key-text'),
-        make('AC', { type: 'clear' }, 'Eingabe leeren', 'gma-ov-key-wide gma-ov-key-text'),
-      );
-    }
+    /** Taste ohne Funktion im Spiel: sichtbar wie am Rechner, aber dauerhaft gesperrt und nicht vorgelesen. */
+    const dead = (label: string, extra = ''): HTMLElement =>
+      el('span', { class: `gma-ov-key gma-ov-key-dead ${extra}`.trim(), text: label, attrs: { 'aria-hidden': 'true', 'data-key-dead': label } });
+
+    // Steuerkreuz: ▲/◀ Zähler, ▼/▶ Nenner (wie die Pfeiltasten der Tastatur); bei Zahlaufgaben ohne Funktion.
+    const toNum: KeyAction = { type: 'field', field: 'num' };
+    const toDen: KeyAction = { type: 'field', field: 'den' };
+    const arrow = (label: string, action: KeyAction, name: string, dir: string): HTMLElement => {
+      if (!fraction) return dead(label, `gma-ov-dpad-${dir}`);
+      const b = make(label, action, name, `gma-ov-key-fn gma-ov-dpad-${dir}`);
+      b.dataset['key'] = dir;
+      return b;
+    };
+    const dpad = el(
+      'div',
+      { class: 'gma-ov-dpad', attrs: { 'data-ov': 'dpad' } },
+      arrow('▲', toNum, 'Cursor in den Zähler', 'up'),
+      arrow('◀', toNum, 'Cursor in den Zähler', 'left'),
+      arrow('▶', toDen, 'Cursor in den Nenner', 'right'),
+      arrow('▼', toDen, 'Cursor in den Nenner', 'down'),
+    );
+
+    // Funktionsreihen (gekürzt): Bruchtaste und (−) stehen wie am Rechner jeweils ganz links.
+    const fnRows = el(
+      'div',
+      { class: 'gma-ov-fnrows' },
+      fraction ? make('', { type: 'fraction' }, 'Bruch', 'gma-ov-key-fn') : dead('', 'gma-ov-key-fn'),
+      dead('√▢', 'gma-ov-key-fn'),
+      dead('x²', 'gma-ov-key-fn'),
+      make('(−)', { type: 'char', ch: '-' }, 'Vorzeichen Minus ein oder aus', 'gma-ov-key-fn'),
+      dead('°′″', 'gma-ov-key-fn'),
+      dead('x⁻¹', 'gma-ov-key-fn'),
+    );
+    const fracKey = fnRows.firstElementChild as HTMLElement;
+    fracKey.append(el('span', { class: 'gma-ov-key-frac', attrs: { 'aria-hidden': 'true' } }, el('span', { class: 'gma-ov-key-frac-box' }), el('span', { class: 'gma-ov-key-frac-bar' }), el('span', { class: 'gma-ov-key-frac-box' })));
+
+    // Zahlenblock 5 × 4 wie am Rechner.
+    const num = (d: string): HTMLElement => make(d, { type: 'char', ch: d }, `Ziffer ${d}`, 'gma-ov-key-num');
+    const equals = el('button', { class: 'gma-ov-key gma-ov-key-num gma-ov-key-op', text: '=', attrs: { type: 'button', 'aria-label': 'Antwort prüfen (=)', 'data-key': 'equals' } });
+    equals.addEventListener('click', (e) => this.onAction(e, () => this.submit()), { signal });
+    this.keys.push(equals);
+    const block = el(
+      'div',
+      { class: 'gma-ov-numblock' },
+      num('7'), num('8'), num('9'),
+      make('DEL', { type: 'backspace' }, 'Letztes Zeichen löschen', 'gma-ov-key-num gma-ov-key-del'),
+      make('AC', { type: 'clear' }, 'Eingabe leeren', 'gma-ov-key-num gma-ov-key-del'),
+      num('4'), num('5'), num('6'), dead('×', 'gma-ov-key-num gma-ov-key-op'), dead('÷', 'gma-ov-key-num gma-ov-key-op'),
+      num('1'), num('2'), num('3'), dead('+', 'gma-ov-key-num gma-ov-key-op'), dead('−', 'gma-ov-key-num gma-ov-key-op'),
+      num('0'),
+      fraction ? dead(',', 'gma-ov-key-num') : make(',', { type: 'char', ch: ',' }, 'Dezimalkomma', 'gma-ov-key-num'),
+      dead('×10ˣ', 'gma-ov-key-num gma-ov-key-small'),
+      dead('Ans', 'gma-ov-key-num gma-ov-key-small'),
+      equals,
+    );
+    keypad.append(el('div', { class: 'gma-ov-tr-top' }, fnRows, dpad), block);
     return keypad;
   }
 
