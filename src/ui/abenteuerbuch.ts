@@ -4,6 +4,7 @@
  * Unentdecktes bleibt verborgen (N36, N78). Alle Texte werden als Text gesetzt, nie als HTML ausgewertet.
  */
 
+import { BEGEBENHEITEN } from '../leben/begebenheiten';
 import { getTeacher } from '../characters';
 import {
   hasMasterBadge,
@@ -21,6 +22,8 @@ import {
 } from '../progress';
 import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, SPEZIALMISSION_TITEL } from '../progress/texte';
 import { portraitFor } from './portraits';
+import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
+import { belohnungsspiel } from '../belohnung/katalog';
 
 export type BuchReiter = 'uebersicht' | 'lehrkraefte' | 'orte' | 'karte' | 'auszeichnungen';
 
@@ -264,6 +267,24 @@ export class Abenteuerbuch {
         'data-erreicht': s.volltreffer ? 'ja' : 'nein',
         text: s.volltreffer ? '★ Volltreffer: Tor beim Fußballspiel geschossen' : '○ Volltreffer: Schieße beim Fußballspiel ein Tor.',
       }),
+      // BE-4: kleine Begebenheiten; noch nicht erlebte ohne Titel (Überraschung).
+      el('h3', { 'data-testid': 'buch-begebenheiten-titel', text: `Begebenheiten · ${(s.begebenheiten ?? []).length} von ${BEGEBENHEITEN.length}` }),
+      el('ul', { class: 'buch-zahlen', 'data-testid': 'buch-begebenheiten' },
+        ...BEGEBENHEITEN.filter((b) => (s.begebenheiten ?? []).includes(b.id)).map((b) => el('li', { 'data-begebenheit': b.id, text: `★ ${b.titel} (${b.person.name})` })),
+        ...((s.begebenheiten ?? []).length < BEGEBENHEITEN.length
+          ? [el('li', { 'data-testid': 'buch-begebenheiten-offen', text: `○ Noch ${BEGEBENHEITEN.length - (s.begebenheiten ?? []).length} warten auf dich: Achte auf Leute mit einem gelben Ausrufezeichen.` })]
+          : []),
+      ),
+      // BS-E1: Belohnungsspiele mit bester Medaille; gesperrte mit Freischaltgrenze.
+      el('h3', { text: 'Belohnungsspiele' }),
+      el('ul', { class: 'buch-zahlen', 'data-testid': 'buch-belohnung' }, ...BELOHNUNGSSPIELE.map((id) => {
+        const m = medailleVon(s, id);
+        const frei = belohnungFrei(s.xp, id);
+        const text = !frei
+          ? `○ ${BELOHNUNG_TITEL[id]}: freigeschaltet ab Rang „${rankFor(BELOHNUNG_AB_XP[id]).titel}“`
+          : `${m ? '★' : '○'} ${BELOHNUNG_TITEL[id]}: ${m ? MEDAILLE_NAME[m] : 'noch keine Medaille'} · Start: ${belohnungsspiel(id)?.ort ?? ''}`;
+        return el('li', { 'data-spiel': id, 'data-medaille': String(m ?? 0), 'data-frei': frei ? 'ja' : 'nein', text });
+      })),
     ];
   }
 

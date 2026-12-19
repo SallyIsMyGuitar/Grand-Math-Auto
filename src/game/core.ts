@@ -5,12 +5,16 @@ import { createVehicle, stepVehicle, VEHICLE_PARAMS, type VehicleInput, type Veh
 import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
+import { LebenSim, tierSatz } from '../leben';
+import { BEGEBENHEIT_PREFIX, Begebenheiten } from '../leben/begebenheiten';
 import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
+import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
+import type { VehicleKind } from '../entities/vehicle';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
 import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
 
@@ -73,6 +77,7 @@ export const TALK_HOLD_SECONDS = 2.5;
 /** LW-6: ID-Präfixe der bewegten Gesprächspartner (nie in Kartendaten oder Missionsrezepten). */
 const PASSANT_PREFIX = 'passant:';
 const FUSSBALL_PREFIX = 'fussball:';
+const TIER_PREFIX = 'tier:';
 
 /**
  * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor bewegter Person, danach
@@ -127,6 +132,12 @@ export interface GameCoreOptions {
   interiors?: boolean;
   /** Fußballspiel auf dem Fußballplatz (LW-5); Standard wie `traffic`. */
   football?: boolean;
+  /** BE-1: Traktor und Tiere am Ortsrand; Standard wie `traffic`. */
+  leben?: boolean;
+  /** BE-4: kleine Begebenheiten (nur Zahlenheim); Standard wie `leben`. */
+  begebenheiten?: boolean;
+  /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, nur auf der Karte Zahlenheim. */
+  belohnung?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -186,6 +197,14 @@ export class GameCore {
   private doorLockDir: Vec2 | null = null;
   /** Fußballspiel (LW-5); null ohne Fußballplatz oder ohne Option. */
   readonly football: FootballSim | null;
+  /** BE-1: Traktor und Tiere am Ortsrand; null ohne Kartenquelle oder ohne Option. */
+  readonly leben: LebenSim | null;
+  /** BE-4: kleine Begebenheiten mit ihren Personen; null außerhalb Zahlenheims oder ohne Option. */
+  readonly begebenheiten: Begebenheiten | null;
+  /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer außerhalb Zahlenheims. */
+  readonly belohnungsPosten: readonly Provider[];
+  /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
+  readonly schrittHoerer = new Set<(dt: number) => void>();
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -209,7 +228,38 @@ export class GameCore {
       : null;
     const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
+    this.leben = (options.leben ?? options.traffic ?? false) && spec ? new LebenSim(spec, map.playerColliders, options.trafficSeed ? `${options.trafficSeed}-leben` : undefined) : null;
+    this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && spec?.id === 'zahlenheim' ? new Begebenheiten() : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
+    this.belohnungsPosten = options.belohnung !== false && spec?.id === 'zahlenheim'
+      ? BELOHNUNGSSPIEL_KATALOG.map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
+      : [];
+  }
+
+  /**
+   * BS-E1: stellt ein Fahrzeug der Art an der Startposition bereit und setzt die Spielfigur hinein (nur zu Fuß im Freien).
+   * Genommen wird das nächstgelegene Fahrzeug dieser Art; es bleibt danach dort, wo die Fahrt endet. Liefert seine ID.
+   */
+  inFahrzeugSetzen(kind: VehicleKind, pose: Pose): string | null {
+    if (this.mode !== 'onFoot' || this.interiorId !== null) return null;
+    const passend = this.vehicles.filter((v) => v.kind === kind);
+    if (passend.length === 0) return null;
+    const d = (v: VehicleState): number => Math.hypot(v.x - pose.x, v.y - pose.y);
+    const v = passend.reduce((a, b) => (d(b) < d(a) || (d(b) === d(a) && b.id < a.id) ? b : a));
+    v.x = pose.x;
+    v.y = pose.y;
+    v.heading = pose.heading;
+    v.speed = 0;
+    this.mode = 'driving';
+    this.activeVehicleId = v.id;
+    this.player.x = v.x;
+    this.player.y = v.y;
+    this.player.facing = v.heading;
+    this.throttleLockedAt = null;
+    this.brakeLockedAt = null;
+    this.reverseHold = 0;
+    this.touchingObstacle = false;
+    return v.id;
   }
 
   /** Aktueller Innenraum (null im Freien). */
@@ -359,7 +409,10 @@ export class GameCore {
     const onFoot = this.mode === 'onFoot' && this.interiorId === null ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
     this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
     this.football?.step(dt, onFoot);
+    this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
     this.traffic?.step(dt, this.trafficObstacles());
+    if (this.interiorId === null) this.begebenheiten?.update(this.player.x, this.player.y);
+    for (const h of [...this.schrittHoerer]) h(dt);
   }
 
   /** Kreise aller Fahrzeuge (Verkehr, gesteuertes und abgestellte Fahrzeuge) für die Fußgänger. */
@@ -373,10 +426,19 @@ export class GameCore {
     return out;
   }
 
+  /** BE-1: Wofür der Traktor anhält: Spielfigur zu Fuß, alle Fahrzeuge der Spielfigur und die Tiere. */
+  private lebenHindernisse(onFoot: { x: number; y: number; r: number } | null): { x: number; y: number; r: number }[] {
+    const out = onFoot ? [onFoot] : [];
+    for (const v of this.vehicles) out.push({ x: v.x, y: v.y, r: VEHICLE_PARAMS[v.kind].length / 2 });
+    if (this.leben) out.push(...this.leben.tiere.kreise());
+    return out;
+  }
+
   /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge, Fußgänger und Fußballer. */
   private dynamicBodies(): { x: number; y: number; r: number }[] {
     const vendors = this.marketVendors.map(({ provider: p }) => ({ x: p.x, y: p.y, r: VERKAEUFER_RADIUS }));
-    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...vendors];
+    for (const b of this.begebenheiten?.personen ?? []) vendors.push({ x: b.person.x, y: b.person.y, r: VERKAEUFER_RADIUS });
+    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
   }
 
   /**
@@ -385,9 +447,9 @@ export class GameCore {
    */
   private softColliders(): Colliders | undefined {
     const soft = vehicleSoftColliders(this.map);
-    if (!this.traffic && !this.pedestrians) return soft;
+    if (!this.traffic && !this.pedestrians && !this.leben) return soft;
     const base: readonly Rect[] = soft === undefined ? [] : 'rects' in soft ? soft.rects : soft;
-    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? [])];
+    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? [])];
   }
 
   /**
@@ -590,7 +652,7 @@ export class GameCore {
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
     const tueren = this.raetselTueren.filter((t) => !this.geloesteRaetsel.has(ortVonZugang(t.id) ?? ''));
-    const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...tueren, ...this.movingProviders()];
+    const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...tueren, ...this.belohnungsPosten, ...this.movingProviders()];
     for (const provider of inside ? inside.people.map((p) => p.provider) : outside) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
@@ -615,6 +677,15 @@ export class GameCore {
       if (!near(p.x, p.y)) continue;
       const team = p.team === 0 ? 'Blau' : 'Hell';
       out.push({ id: FUSSBALL_PREFIX + p.id, kind: 'passant', displayName: p.keeper ? `Torwart, Team ${team}` : `Team ${team}`, x: p.x, y: p.y, greeting: fussballSatz(p.id) });
+    }
+    for (const t of this.leben?.tiere.tiere ?? []) {
+      if (!t.name || !near(t.x, t.y) || t.art === 'ente') continue;
+      out.push({ id: TIER_PREFIX + t.id, kind: 'passant', displayName: t.name, x: t.x, y: t.y, greeting: tierSatz(t.art, Number(t.id.split('-').pop())) });
+    }
+    // BE-4: Personen der Begebenheiten; ihr Satz hängt vom Stand der Begebenheit ab.
+    for (const b of this.begebenheiten?.personen ?? []) {
+      if (!near(b.person.x, b.person.y)) continue;
+      out.push({ id: BEGEBENHEIT_PREFIX + b.id, kind: 'passant', displayName: b.person.name, x: b.person.x, y: b.person.y, greeting: this.begebenheiten!.satz(b.id) });
     }
     return out;
   }
@@ -641,6 +712,8 @@ export class GameCore {
       const { x, y } = this.player;
       if (provider.id.startsWith(PASSANT_PREFIX)) this.pedestrians?.talkTo(provider.id.slice(PASSANT_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(FUSSBALL_PREFIX)) this.football?.talkTo(provider.id.slice(FUSSBALL_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+      if (provider.id.startsWith(TIER_PREFIX)) this.leben?.tiere.talkTo(provider.id.slice(TIER_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+      if (provider.id.startsWith(BEGEBENHEIT_PREFIX)) this.begebenheiten?.angesprochen(provider.id.slice(BEGEBENHEIT_PREFIX.length));
     }
     this.pendingInteraction = { provider, firstDiscovery };
   }

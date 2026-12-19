@@ -8,6 +8,35 @@
 - Validierung unverändert in der Wertung: `0/1`, `1/1`, `5/1` gelten weiter, ungekürzte Brüche (`6/6`, `0/5`) bleiben Formfehler; feste Zielnenner verlangen weiter einen Bruch. Neue Meldung „Zähler fehlt.“ bzw. „Nenner fehlt.“ bei unvollständiger Vorlage (ungültige Eingabe, kein Fehlversuch).
 - Tests: `overlay-answer.test.ts` (Rechner-Eingabe, Screenshot-Fälle 0, 1, −1/17), E2E `overlay/input.spec.ts` (neu: Rechner-Eingabe, Screenshot-Fälle), neu: Tastenanordnung, ausgegraute Tasten, Steuerkreuz, „=“, Mindestgröße 44 px auch bei Bruchaufgaben; angepasste Eingabehilfen in Overlay-, Touch- und Lebenszyklus-Tests; `pinch-cdp.spec.ts` scrollt die Taste vor der Geste frei (höheres Tastenfeld bei 850 × 375).
 
+## Unveröffentlicht – BE-4 Kleine Begebenheiten (BE-A5, 19.12.2026, 0.9.0-prototype unverändert)
+- Sechs kleine Begebenheiten ohne Mathematik: Person mit gelbem „!“ ansprechen, Ziel in Welt, Minimap und Entdeckerkarte, hingehen, bei Suchaufträgen zurück (`src/leben/begebenheiten.ts`, `src/scenes/leben/begebenheitenView.ts`).
+- Einmalig 20 XP je Begebenheit, Einblendung, Abschnitt „Begebenheiten“ im Abenteuerbuch; Spielstandscode Version 3 speichert erledigte Begebenheiten (Bits 84–89).
+- Minimap und Entdeckerkarte zeigen Ziele aus mehreren Quellen (`zieleVereinen`).
+- Tests: neu `tests/unit/begebenheiten.test.ts` (11), E2E `zahlenheim-leben.spec.ts` (+1). Enthält den Stand von PR #104 (Belohnungsspiele, Spielstandscode v3).
+
+## Unveröffentlicht – BE-3 Reaktionen der Welt (BE-A4, 19.12.2026, 0.9.0-prototype unverändert)
+- Vogelschwärme fliegen auf, wenn man ihnen nahe kommt, und landen später woanders (`src/leben/voegel.ts`).
+- Springende Fische im Weiher, Glitzern auf dem Wasser, wehende Fahnen am Rathaus, schaukelnde Kinder, Schwimmende im Freibad (`src/scenes/leben/reaktionenView.ts`).
+- Kleinanimationen LW-4 damit umgesetzt. Tests: `leben.test.ts` (+2), E2E (+1).
+
+## Unveröffentlicht – BE-2 Zug an der Ostseite (BE-A3, 19.12.2026, 0.9.0-prototype unverändert)
+- Regionalzug fährt alle 90 s über den Bahndamm, abwechselnd nach Süden und Norden (`src/leben/zug.ts`, `src/scenes/leben/zugView.ts`).
+- Andreaskreuze mit blinkenden Warnlichtern am Bahnübergang Bahnhofstraße.
+- Tests: `tests/unit/leben.test.ts` (+2), E2E `zahlenheim-leben.spec.ts` (+1); Testschnittstelle `leben().zug`.
+
+## Unveröffentlicht – BE-1 Leben am Ortsrand (BE-A1, BE-A2, 19.12.2026, 0.9.0-prototype unverändert)
+- Ein Traktor pflügt den Acker Ost Bahn für Bahn, wendet am Feldende, hinterlässt Furchen und hält vor der Spielfigur (`src/leben/traktor.ts`).
+- Kühe am Aussichtshügel, Schafe auf der Streuobstwiese, Enten auf dem Weiher und ein Hund am Spielplatz (`src/leben/tiere.ts`); Kühe, Schafe und Hund sind ansprechbar.
+- Darstellung programmgesteuert ohne neue Asset-Dateien (`src/scenes/leben/`). Im E2E-Build nur mit `?verkehr=an`.
+- Tests: neu `tests/unit/leben.test.ts` (8), E2E `tests/e2e/cross/zahlenheim-leben.spec.ts` (3); Testschnittstelle `leben()`.
+
+## Unveröffentlicht – Belohnungsspiele: Zeitfahren und Geschicklichkeitsparcours (BS-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Drei Zeitfahrstrecken (Ortsrunde mit dem Auto, Parkrunde mit dem Fahrrad, Feldwegrunde mit dem Traktor) und ein Geschicklichkeitsparcours mit dem Traktor auf dem Acker Süd (Slalom, rückwärts einparken, Haltelinie).
+- Freischaltung über XP (1 000 / 2 200 / 4 000 XP), Start an Streckenposten mit Zielflagge, Ringe und Hütchen in der Welt, Anzeige oben mittig, Abbruch durch Aussteigen oder im Menü. Keine XP, nur Medaillen.
+- Spielstandscode Version 3 (24 Zeichen) nur mit Medaillen; reservierter Block „Begebenheiten“ für BE-4. Versionen 1 und 2 bleiben gültig.
+- Abenteuerbuch: Abschnitt „Belohnungsspiele“; Minimap: Flaggen der Streckenposten.
+- Tests: `belohnung.test.ts` (Testfahrer auf der echten Karte), `progress-code.test.ts` (+4), E2E `spielsystem-belohnung.spec.ts`.
+
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.
 
@@ -922,7 +951,6 @@ Entwicklermodell: GLM 5.3 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand aut
 - **Quellen:** Fachlehrplan RS 6 (LB 5) tatsächlich abgerufen; ISB-Übersicht „Gleichungen“ (l311733) Landingpage abgerufen, PDF nicht heruntergeladen; Grundlegende Inhalte 6 und Zeichenkatalog als PDF nicht heruntergeladen (siehe CURRICULUM_SOURCES.md).
 - **Tests:** 30 neue Unit-Tests (524 insgesamt), 9 000 neue Generatorinstanzen (insgesamt 66 000), unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter, 12 Gegenproben; `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich.
 - **Dokumentation:** AGENTS, ARCHITECTURE, CURRICULUM(_SOURCES), MATH_STYLE_GUIDE, TASK_GENERATORS, MATH_VALIDATION, DECISIONS (T89–T99), TESTING, TASKS, ROADMAP; überholte P2.2.3-Statusangaben wahrheitsgemäß korrigiert. Kein Merge, kein Deployment, keine Freigabe.
-
 
 ## 0.6.1-prototype – 2026-12-05 – P2.2.3.1: Geometriekorrekturen nach unabhängigem Review (PR #7, Review 6199370225)
 Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich die Befunde K01–K06; Rechenwerte, Generatorfamilien und Architektur unverändert. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**

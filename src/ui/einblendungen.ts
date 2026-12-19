@@ -1,12 +1,14 @@
 /**
  * Kurze Einblendungen (SP-3, N82, SPIELSYSTEM.md 5): neue Orte, Sterne, Rangaufstiege, Freischaltungen, Abzeichen,
- * Tore der Spielfigur beim Fußballspiel.
+ * Tore der Spielfigur beim Fußballspiel, freigeschaltete Belohnungsspiele (BS-E1).
  * Oben mittig, etwa 3 s, `role="status"`, ohne Pause und ohne Fokus. Während ein Overlay offen ist (Pause), wird nichts
  * gezeigt; die Meldungen warten und erscheinen danach nacheinander.
  */
 
 import { getTeacher } from '../characters';
-import type { ProgressEvent } from '../progress';
+import { BELOHNUNG_TITEL, type ProgressEvent } from '../progress';
+import { belohnungsspiel } from '../belohnung/katalog';
+import { BEGEBENHEIT_XP, BEGEBENHEITEN } from '../leben/begebenheiten';
 
 export const EINBLENDUNG_DAUER_MS = 3000;
 const SICHERN_HINWEIS = 'Spielstand im Menü sichern';
@@ -41,6 +43,12 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         break;
       case 'tor':
         out.push(e.erstes ? { text: 'Tor! Auszeichnung „Volltreffer“', zusatz: '+30 XP' } : { text: 'Tor!' });
+        break;
+      case 'belohnung_frei':
+        out.push({ text: `Freigeschaltet: ${BELOHNUNG_TITEL[e.spiel]}`, zusatz: `Streckenposten: ${belohnungsspiel(e.spiel)?.ort ?? ''}` });
+        break;
+      case 'begebenheit':
+        out.push({ text: `Begebenheit geschafft: ${BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
         break;
       case 'master_badge':
         out.push({ text: 'Meisterabzeichen Zahlenheim!', zusatz: SICHERN_HINWEIS });
