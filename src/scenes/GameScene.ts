@@ -17,6 +17,8 @@ import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
 import { LehrkraftPfeil } from './lehrkraftPfeil';
 import { SpezialMarken } from './spezialMarke';
+import { BelohnungsAnsicht } from './belohnungAnsicht';
+import type { BelohnungsSteuerung } from '../belohnung/steuerung';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
@@ -76,6 +78,8 @@ export class GameScene extends Phaser.Scene {
   private gegenstandGfx: Phaser.GameObjects.Graphics | null = null;
   /** SM-E2/SM-E3: Abzeichen „Spezialmission bereit“ und Zielmarke in der Welt. */
   private spezialMarken: SpezialMarken | null = null;
+  /** BS-E1: Streckenposten-Flaggen, Ringe und Parcours. */
+  private belohnungsAnsicht: BelohnungsAnsicht | null = null;
   private gegenstandSchluessel = '';
   /** SP-3: durch Annäherung entdeckbare Orte der Karte. */
   private entdeckbar: OrtPosition[] | null = null;
@@ -94,6 +98,8 @@ export class GameScene extends Phaser.Scene {
     private readonly progress: ProgressStore | null = null,
     /** SP-5/SP-6: Spezialmissionen mit ihren Zielmarken (Minimap, Entdeckerkarte). */
     private readonly spezial: SpezialMotor | null = null,
+    /** BS-E1: Belohnungsspiele (Zeitfahren, Parcours). */
+    private readonly belohnung: BelohnungsSteuerung | null = null,
   ) {
     super('GameScene');
   }
@@ -223,6 +229,14 @@ export class GameScene extends Phaser.Scene {
       if (g instanceof Phaser.GameObjects.Image) g.setFrame(passantBild(blick, false, 0, 0));
       g.setPosition(Math.round(v.x), Math.round(v.y));
     }
+    // BS-E1: Streckenposten stehen mit Blick zur Straße neben ihrer Zielflagge.
+    this.core.belohnungsPosten.forEach((p, i) => {
+      const g = passant(11 + i);
+      if (g instanceof Phaser.GameObjects.Image) g.setFrame(passantBild(Math.PI / 2, false, 0, 0));
+      g.setPosition(Math.round(p.x), Math.round(p.y));
+    });
+    this.belohnungsAnsicht?.destroy();
+    this.belohnungsAnsicht = this.core.belohnungsPosten.length > 0 ? new BelohnungsAnsicht(this, this.core.belohnungsPosten) : null;
     this.playerGfx = this.glatt ? createGlattPlayer(this) : this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     // OV-3: Im glatten Stil zeichnet der Chunk den Brunnen; die Fahrzeugsprites werden weich gefiltert.
     this.brunnen = this.pixel && !this.glatt ? createBrunnen(this) : null;
@@ -253,7 +267,7 @@ export class GameScene extends Phaser.Scene {
         this.cameraTarget.setPosition(t.x, t.y);
         cam.centerOn(t.x, t.y);
       }
-    }, this.progress, this.spezial);
+    }, this.progress, this.spezial, this.belohnung);
     this.gegenstandGfx = this.add.graphics().setDepth(TEACHER_FIGURE_DEPTH);
     this.spezialMarken?.destroy();
     this.spezialMarken = this.spezial ? new SpezialMarken(this, this.core.providers.filter((p) => p.kind === 'teacher')) : null;
@@ -291,6 +305,8 @@ export class GameScene extends Phaser.Scene {
     this.interiorView = null;
     this.spezialMarken?.destroy();
     this.spezialMarken = null;
+    this.belohnungsAnsicht?.destroy();
+    this.belohnungsAnsicht = null;
     this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
     this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
   }
@@ -406,6 +422,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.gegenstaendeZeichnen();
     this.spezialMarkenZeichnen();
+    this.belohnungsAnsicht?.update(this.simSteps, this.belohnung?.lauf ?? null);
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     for (const a of this.teacherArrows) a.update(this.simSteps, this.core.discoveredTeacherIds.has(a.id));

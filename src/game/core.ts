@@ -12,6 +12,8 @@ import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
+import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
+import type { VehicleKind } from '../entities/vehicle';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
 import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
 
@@ -131,6 +133,8 @@ export interface GameCoreOptions {
   football?: boolean;
   /** BE-1: Traktor und Tiere am Ortsrand; Standard wie `traffic`. */
   leben?: boolean;
+  /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, nur auf der Karte Zahlenheim. */
+  belohnung?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -192,6 +196,10 @@ export class GameCore {
   readonly football: FootballSim | null;
   /** BE-1: Traktor und Tiere am Ortsrand; null ohne Kartenquelle oder ohne Option. */
   readonly leben: LebenSim | null;
+  /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer außerhalb Zahlenheims. */
+  readonly belohnungsPosten: readonly Provider[];
+  /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
+  readonly schrittHoerer = new Set<(dt: number) => void>();
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -217,6 +225,35 @@ export class GameCore {
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
     this.leben = (options.leben ?? options.traffic ?? false) && spec ? new LebenSim(spec, map.playerColliders, options.trafficSeed ? `${options.trafficSeed}-leben` : undefined) : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
+    this.belohnungsPosten = options.belohnung !== false && spec?.id === 'zahlenheim'
+      ? BELOHNUNGSSPIEL_KATALOG.map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
+      : [];
+  }
+
+  /**
+   * BS-E1: stellt ein Fahrzeug der Art an der Startposition bereit und setzt die Spielfigur hinein (nur zu Fuß im Freien).
+   * Genommen wird das nächstgelegene Fahrzeug dieser Art; es bleibt danach dort, wo die Fahrt endet. Liefert seine ID.
+   */
+  inFahrzeugSetzen(kind: VehicleKind, pose: Pose): string | null {
+    if (this.mode !== 'onFoot' || this.interiorId !== null) return null;
+    const passend = this.vehicles.filter((v) => v.kind === kind);
+    if (passend.length === 0) return null;
+    const d = (v: VehicleState): number => Math.hypot(v.x - pose.x, v.y - pose.y);
+    const v = passend.reduce((a, b) => (d(b) < d(a) || (d(b) === d(a) && b.id < a.id) ? b : a));
+    v.x = pose.x;
+    v.y = pose.y;
+    v.heading = pose.heading;
+    v.speed = 0;
+    this.mode = 'driving';
+    this.activeVehicleId = v.id;
+    this.player.x = v.x;
+    this.player.y = v.y;
+    this.player.facing = v.heading;
+    this.throttleLockedAt = null;
+    this.brakeLockedAt = null;
+    this.reverseHold = 0;
+    this.touchingObstacle = false;
+    return v.id;
   }
 
   /** Aktueller Innenraum (null im Freien). */
@@ -368,6 +405,7 @@ export class GameCore {
     this.football?.step(dt, onFoot);
     this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
     this.traffic?.step(dt, this.trafficObstacles());
+    for (const h of [...this.schrittHoerer]) h(dt);
   }
 
   /** Kreise aller Fahrzeuge (Verkehr, gesteuertes und abgestellte Fahrzeuge) für die Fußgänger. */
@@ -606,7 +644,7 @@ export class GameCore {
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
     const tueren = this.raetselTueren.filter((t) => !this.geloesteRaetsel.has(ortVonZugang(t.id) ?? ''));
-    const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...tueren, ...this.movingProviders()];
+    const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...tueren, ...this.belohnungsPosten, ...this.movingProviders()];
     for (const provider of inside ? inside.people.map((p) => p.provider) : outside) {
       if (this.canInteractWith(provider)) {
         candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });

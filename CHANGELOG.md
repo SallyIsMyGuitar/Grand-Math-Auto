@@ -16,6 +16,13 @@
 - Darstellung programmgesteuert ohne neue Asset-Dateien (`src/scenes/leben/`). Im E2E-Build nur mit `?verkehr=an`.
 - Tests: neu `tests/unit/leben.test.ts` (8), E2E `tests/e2e/cross/zahlenheim-leben.spec.ts` (3); Testschnittstelle `leben()`.
 
+## Unveröffentlicht – Belohnungsspiele: Zeitfahren und Geschicklichkeitsparcours (BS-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Drei Zeitfahrstrecken (Ortsrunde mit dem Auto, Parkrunde mit dem Fahrrad, Feldwegrunde mit dem Traktor) und ein Geschicklichkeitsparcours mit dem Traktor auf dem Acker Süd (Slalom, rückwärts einparken, Haltelinie).
+- Freischaltung über XP (1 000 / 2 200 / 4 000 XP), Start an Streckenposten mit Zielflagge, Ringe und Hütchen in der Welt, Anzeige oben mittig, Abbruch durch Aussteigen oder im Menü. Keine XP, nur Medaillen.
+- Spielstandscode Version 3 (24 Zeichen) nur mit Medaillen; reservierter Block „Begebenheiten“ für BE-4. Versionen 1 und 2 bleiben gültig.
+- Abenteuerbuch: Abschnitt „Belohnungsspiele“; Minimap: Flaggen der Streckenposten.
+- Tests: `belohnung.test.ts` (Testfahrer auf der echten Karte), `progress-code.test.ts` (+4), E2E `spielsystem-belohnung.spec.ts`.
+
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.
 

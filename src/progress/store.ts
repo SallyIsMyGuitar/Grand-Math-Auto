@@ -7,6 +7,7 @@ import {
   discoverPlace,
   discoverTeacher,
   emptyProgress,
+  recordMedal,
   recordMission,
   sameProgress,
   scoreGoal,
@@ -15,6 +16,7 @@ import {
   type ProgressEvent,
   type ProgressState,
 } from './model';
+import type { BelohnungsId, Medaille } from './belohnung';
 
 export type ProgressListener = (state: ProgressState, events: readonly ProgressEvent[]) => void;
 
@@ -94,6 +96,11 @@ export class ProgressStore {
   /** FB-E1: Tor der Spielfigur beim Fußballspiel. */
   scoreGoal(): readonly ProgressEvent[] {
     return this.apply(scoreGoal(this.current));
+  }
+
+  /** BS-E1: Ergebnis eines Belohnungsspiels (beste Medaille, keine XP). */
+  recordMedal(id: BelohnungsId, medaille: Medaille | null): readonly ProgressEvent[] {
+    return this.apply(recordMedal(this.current, id, medaille));
   }
 
   private apply(change: ProgressChange): readonly ProgressEvent[] {

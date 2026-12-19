@@ -21,6 +21,8 @@ import {
 } from '../progress';
 import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, SPEZIALMISSION_TITEL } from '../progress/texte';
 import { portraitFor } from './portraits';
+import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
+import { belohnungsspiel } from '../belohnung/katalog';
 
 export type BuchReiter = 'uebersicht' | 'lehrkraefte' | 'orte' | 'karte' | 'auszeichnungen';
 
@@ -264,6 +266,16 @@ export class Abenteuerbuch {
         'data-erreicht': s.volltreffer ? 'ja' : 'nein',
         text: s.volltreffer ? '★ Volltreffer: Tor beim Fußballspiel geschossen' : '○ Volltreffer: Schieße beim Fußballspiel ein Tor.',
       }),
+      // BS-E1: Belohnungsspiele mit bester Medaille; gesperrte mit Freischaltgrenze.
+      el('h3', { text: 'Belohnungsspiele' }),
+      el('ul', { class: 'buch-zahlen', 'data-testid': 'buch-belohnung' }, ...BELOHNUNGSSPIELE.map((id) => {
+        const m = medailleVon(s, id);
+        const frei = belohnungFrei(s.xp, id);
+        const text = !frei
+          ? `○ ${BELOHNUNG_TITEL[id]}: freigeschaltet ab Rang „${rankFor(BELOHNUNG_AB_XP[id]).titel}“`
+          : `${m ? '★' : '○'} ${BELOHNUNG_TITEL[id]}: ${m ? MEDAILLE_NAME[m] : 'noch keine Medaille'} · Start: ${belohnungsspiel(id)?.ort ?? ''}`;
+        return el('li', { 'data-spiel': id, 'data-medaille': String(m ?? 0), 'data-frei': frei ? 'ja' : 'nein', text });
+      })),
     ];
   }
 
