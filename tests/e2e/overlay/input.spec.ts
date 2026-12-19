@@ -14,7 +14,7 @@ async function enter(page: import('@playwright/test').Page, typed: Typed, tap = 
   if (typed.kind === 'number') await typeKeypad(page, typed.text, tap);
   else if (typed.kind === 'fraction') {
     await typeKeypad(page, typed.num, tap);
-    await page.locator('[data-ov="field-den"]').click();
+    await page.locator('[data-ov="keypad"] [data-key="fraction"]').click();
     await typeKeypad(page, typed.den, tap);
   } else await page.locator(`[data-choice-id="${typed.id}"]`).click();
 }
@@ -52,9 +52,9 @@ test.describe('Aufgabenoverlay: number', () => {
     await ov(page, 'keypad').locator('[data-key="clear"]').click();
     expect(await fieldText(page, 'text')).toBe('');
     await expect(ov(page, 'check')).toBeDisabled();
-    // Minus nur am Anfang, nur ein Dezimalkomma
+    // Minus schaltet das Vorzeichen am Anfang (BR-E1), nur ein Dezimalkomma
     await typeKeypad(page, '1-2,3,4');
-    expect(await fieldText(page, 'text')).toBe('12,34');
+    expect(await fieldText(page, 'text')).toBe('−12,34');
     // Richtige negative Zahl wird gewertet
     await ov(page, 'keypad').locator('[data-key="clear"]').click();
     const typed = typedCorrect(p.task);
@@ -102,46 +102,131 @@ test.describe('Aufgabenoverlay: number', () => {
     await expect(page.locator('[data-ov="root"] input, [data-ov="root"] textarea, [data-ov="root"] [contenteditable]')).toHaveCount(0);
     const small = await ov(page, 'keypad').locator('button').evaluateAll((bs) => bs.map((b) => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)));
     expect(Math.min(...small)).toBeGreaterThanOrEqual(44);
+    // Bruchaufgabe: auch Steuerkreuz, Bruchtaste und (−) sind groß genug (BR-E2)
+    const pf = first((t) => t.answerType === 'fraction');
+    await openTask(page, pf.generator, pf.level, pf.seed);
+    const smallF = await ov(page, 'keypad').locator('button').evaluateAll((bs) => bs.map((b) => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)));
+    expect(Math.min(...smallF)).toBeGreaterThanOrEqual(44);
     await context.close();
   });
 });
 
 test.describe('Aufgabenoverlay: fraction', () => {
-  test('zwei Felder mit Bruchstrich, aktives Feld gekennzeichnet, Wechsel per Tippen, Schrägstrich und Pfeiltasten', async ({ page }) => {
+  test('Rechner-Eingabe (BR-E1): ganze Zahl ohne Vorlage, Bruchtaste legt den Bruch an, Wechsel per Tippen, Schrägstrich und Pfeiltasten', async ({ page }) => {
     const p = first((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced');
     await openTestView(page, taskQuery(p.generator, p.level, p.seed));
-    await expect(ov(page, 'bar')).toBeVisible();
+    // Ausgangszustand: eine Zeile ohne Bruchstrich und ohne Nenner
     await expect(ov(page, 'field-num')).toHaveClass(/active/);
-    await expect(ov(page, 'field-den')).not.toHaveClass(/active/);
-    // Bruchstrich liegt waagerecht zwischen Zähler und Nenner
+    await expect(ov(page, 'bar')).toBeHidden();
+    await expect(ov(page, 'field-den')).toBeHidden();
+    await expect(ov(page, 'answer-hint')).toContainText('Bruchtaste');
+    await typeKeypad(page, '3');
+    await ov(page, 'keypad').locator('[data-key="fraction"]').click();
+    // Bruchvorlage: Ziffern wandern in den Zähler, Cursor im Nenner
+    await expect(ov(page, 'bar')).toBeVisible();
+    await expect(ov(page, 'field-den')).toHaveClass(/active/);
+    expect(await fieldText(page, 'num')).toBe('3');
     const [n, b, d] = await Promise.all([ov(page, 'field-num').boundingBox(), ov(page, 'bar').boundingBox(), ov(page, 'field-den').boundingBox()]);
     expect(b!.width).toBeGreaterThan(b!.height * 5);
     expect(n!.y + n!.height).toBeLessThanOrEqual(b!.y + 1);
     expect(b!.y + b!.height).toBeLessThanOrEqual(d!.y + 1);
-    await typeKeypad(page, '3');
-    await ov(page, 'field-den').click();
-    await expect(ov(page, 'field-den')).toHaveClass(/active/);
     await typeKeypad(page, '7');
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowUp');
     await expect(ov(page, 'field-num')).toHaveClass(/active/);
     await page.keyboard.type('1/9');
     expect(await fieldText(page, 'num')).toBe('31');
     expect(await fieldText(page, 'den')).toBe('79');
-    await ov(page, 'keypad').locator('[data-key="switch"]').click();
+    await ov(page, 'field-num').click();
     await expect(ov(page, 'field-num')).toHaveClass(/active/);
+    await ov(page, 'keypad').locator('[data-key="down"]').click();
+    await expect(ov(page, 'field-den')).toHaveClass(/active/);
+    // DEL leert den Nenner und löst danach die Vorlage auf
+    await ov(page, 'keypad').locator('[data-key="backspace"]').click();
+    await ov(page, 'keypad').locator('[data-key="backspace"]').click();
+    await ov(page, 'keypad').locator('[data-key="backspace"]').click();
+    await expect(ov(page, 'field-den')).toBeHidden();
+    expect(await fieldText(page, 'num')).toBe('31');
     await ov(page, 'keypad').locator('[data-key="clear"]').click();
     expect(await fieldText(page, 'num')).toBe('');
-    expect(await fieldText(page, 'den')).toBe('');
+  });
+
+  test('Tastenfeld wie am Schultaschenrechner (BR-E2): Anordnung, ausgegraute Tasten, Steuerkreuz, „=“ prüft', async ({ page }) => {
+    const p = first((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced' && t.expected.d > 1);
+    await openTestView(page, taskQuery(p.generator, p.level, p.seed));
+    type Box = { x: number; y: number; width: number; height: number };
+    const box = async (k: string): Promise<Box> => (await ov(page, 'keypad').locator(`[data-key="${k}"]`).boundingBox())!;
+    // Zahlenblock: 7 8 9 DEL AC in einer Reihe, darunter 4, 1, 0; „=“ unten rechts
+    const [k7, k9, del, ac, k4, k0, eq] = (await Promise.all(['7', '9', 'backspace', 'clear', '4', '0', 'equals'].map(box))) as [Box, Box, Box, Box, Box, Box, Box];
+    for (const k of [k9, del, ac]) expect(Math.abs(k.y - k7.y)).toBeLessThan(2);
+    expect(k7.x).toBeLessThan(k9.x);
+    expect(k9.x).toBeLessThan(del.x);
+    expect(del.x).toBeLessThan(ac.x);
+    expect(k4.y).toBeGreaterThan(k7.y);
+    expect(k0.y).toBeGreaterThan(k4.y);
+    expect(Math.abs(eq.x - ac.x)).toBeLessThan(2);
+    expect(Math.abs(eq.y - k0.y)).toBeLessThan(2);
+    // Bruchtaste über (−), beide links über dem Zahlenblock
+    const [fr, mi] = (await Promise.all(['fraction', '-'].map(box))) as [Box, Box];
+    expect(fr.y).toBeLessThan(mi.y);
+    expect(mi.y + mi.height).toBeLessThanOrEqual(k7.y);
+    // Rechenzeichen und weitere Funktionen sichtbar, aber ohne Funktion und nicht bedienbar
+    for (const label of ['×', '÷', '+', 'Ans']) {
+      const dead = ov(page, 'keypad').locator(`[data-key-dead="${label}"]`);
+      await expect(dead).toBeVisible();
+      await expect(dead).toHaveAttribute('aria-hidden', 'true');
+    }
+    await expect(ov(page, 'keypad').locator('[data-key-dead=","]')).toBeVisible();
+    // Steuerkreuz wechselt Zähler und Nenner
+    await typeKeypad(page, '1/2');
+    await ov(page, 'keypad').locator('[data-key="up"]').click();
+    await expect(ov(page, 'field-num')).toHaveClass(/active/);
+    await ov(page, 'keypad').locator('[data-key="right"]').click();
+    await expect(ov(page, 'field-den')).toHaveClass(/active/);
+    await ov(page, 'keypad').locator('[data-key="left"]').click();
+    await expect(ov(page, 'field-num')).toHaveClass(/active/);
+    // „=“ prüft wie „Antwort prüfen“
+    await ov(page, 'keypad').locator('[data-key="clear"]').click();
+    await enter(page, typedCorrect(p.task));
+    await ov(page, 'keypad').locator('[data-key="equals"]').click();
+    await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
+  });
+
+  test('Rechner-Eingabe (BR-E1): Ergebnis 0 bzw. 1 ohne Nenner, −1/17 mit Minus vor dem Bruch (Screenshots 19.12.2026)', async ({ page }) => {
+    const cases = [
+      first((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced' && t.expected.n === 0, 400),
+      first((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced' && t.expected.n === 1 && t.expected.d === 1, 400),
+    ];
+    for (const [i, p] of cases.entries()) {
+      if (i === 0) await openTestView(page, taskQuery(p.generator, p.level, p.seed));
+      else await openTask(page, p.generator, p.level, p.seed);
+      await typeKeypad(page, String(p.task.expected.n));
+      await ov(page, 'check').click();
+      await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
+    }
+    const neg = first((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced' && t.expected.n < 0 && t.expected.d > 1);
+    await openTask(page, neg.generator, neg.level, neg.seed);
+    const e = neg.task.expected;
+    await typeKeypad(page, `-${Math.abs(e.n)}/${e.d}`);
+    await expect(ov(page, 'sign')).toBeVisible();
+    expect(await fieldText(page, 'num')).toBe(String(Math.abs(e.n)));
+    // Das Minus steht links vor dem Bruch, auf Höhe des Bruchstrichs
+    const [sg, bar] = await Promise.all([ov(page, 'sign').boundingBox(), ov(page, 'bar').boundingBox()]);
+    expect(sg!.x + sg!.width).toBeLessThanOrEqual(bar!.x + 1);
+    expect(Math.abs(sg!.y + sg!.height / 2 - (bar!.y + bar!.height / 2))).toBeLessThan(12);
+    await ov(page, 'check').click();
+    await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
   });
 
   test('negativer Bruch, kein Dezimaltrennzeichen im Bruch', async ({ page }) => {
     const p = first((t) => t.answerType === 'fraction' && t.expected.n < 0);
     await openTestView(page, taskQuery(p.generator, p.level, p.seed));
     await page.keyboard.type('-3,5/4');
-    expect(await fieldText(page, 'num')).toBe('−35');
+    expect(await fieldText(page, 'num')).toBe('35');
     expect(await fieldText(page, 'den')).toBe('4');
+    await expect(ov(page, 'sign')).toBeVisible();
     const typed = typedCorrect(p.task);
     await ov(page, 'keypad').locator('[data-key="clear"]').click();
+    await expect(ov(page, 'sign')).toBeHidden();
     await enter(page, typed);
     await ov(page, 'check').click();
     expect((await progress(page)).result).toBe('solved');
@@ -304,10 +389,10 @@ test.describe('Aufgabenoverlay: unvollständige und ungültige Eingaben', () => 
   test('Bruch mit fehlendem Nenner bzw. Nenner null ist ungültig, kein Fehlversuch', async ({ page }) => {
     const p = first((t) => t.answerType === 'fraction');
     await openTestView(page, taskQuery(p.generator, p.level, p.seed));
-    await typeKeypad(page, '3');
+    await typeKeypad(page, '3/');
     await ov(page, 'check').click();
     await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'invalid_input');
-    await page.keyboard.press('/');
+    await expect(ov(page, 'feedback')).toContainText('Nenner fehlt');
     await typeKeypad(page, '0');
     await ov(page, 'check').click();
     await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'invalid_input');

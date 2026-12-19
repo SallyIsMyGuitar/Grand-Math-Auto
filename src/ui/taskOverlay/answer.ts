@@ -43,11 +43,21 @@ export function answerMeta(task: MathTask): AnswerMeta {
 
 export type FieldId = 'num' | 'den';
 
-/** Eingabezustand der aktuellen Aufgabe (je nach Antworttyp wird nur ein Teil verwendet). */
+/**
+ * Eingabezustand der aktuellen Aufgabe (je nach Antworttyp wird nur ein Teil verwendet).
+ *
+ * Bruchaufgaben werden wie am Schultaschenrechner im Mathe-Modus eingegeben (BR-E1): Ziffern ergeben zunächst eine
+ * ganze Zahl; die Bruchtaste legt eine Bruchvorlage an (bereits getippte Ziffern werden zum Zähler). Das Vorzeichen
+ * steht immer vor der ganzen Zahl bzw. vor dem Bruch, nie im Zähler oder Nenner.
+ */
 export interface AnswerInput {
-  /** number: Eingabetext. */
+  /** number: Eingabetext (ein Minus steht höchstens am Anfang). */
   readonly text: string;
-  /** fraction: Zähler und Nenner. */
+  /** fraction: Vorzeichen vor Zahl bzw. Bruch. */
+  readonly negative: boolean;
+  /** fraction: true, sobald eine Bruchvorlage angelegt ist; sonst ist `num` eine ganze Zahl. */
+  readonly template: boolean;
+  /** fraction: Zähler (ohne Bruchvorlage: die ganze Zahl) und Nenner, nur Ziffern. */
   readonly num: string;
   readonly den: string;
   readonly active: FieldId;
@@ -55,49 +65,72 @@ export interface AnswerInput {
   readonly choice: string | null;
 }
 
-export const EMPTY_INPUT: AnswerInput = { text: '', num: '', den: '', active: 'num', choice: null };
+export const EMPTY_INPUT: AnswerInput = { text: '', negative: false, template: false, num: '', den: '', active: 'num', choice: null };
 
-/** Höchstlänge eines Bruchfeldes (Zähler + „/“ + Nenner bleiben unter der Validatorgrenze). */
-const FRACTION_FIELD_MAX = Math.floor((MAX_INPUT_LENGTH - 1) / 2);
+/** Höchstlänge eines Bruchfeldes (Vorzeichen + Zähler + „/“ + Nenner bleiben unter der Validatorgrenze). */
+const FRACTION_FIELD_MAX = Math.floor((MAX_INPUT_LENGTH - 2) / 2);
 
 export type KeyAction =
   | { readonly type: 'char'; readonly ch: string }
   | { readonly type: 'backspace' }
   | { readonly type: 'clear' }
+  /** Bruchtaste: Bruchvorlage anlegen bzw. in den Nenner springen. */
+  | { readonly type: 'fraction' }
   | { readonly type: 'field'; readonly field: FieldId };
 
-function appendChar(text: string, ch: string, decimal: boolean, max: number): string {
-  if (text.length >= max) return text;
+function appendDecimalChar(text: string, ch: string): string {
+  // Minus wirkt wie die Vorzeichentaste: schaltet das Vorzeichen am Anfang um, egal wo getippt wird.
+  if (ch === '-') return text.startsWith('-') ? text.slice(1) : text.length < MAX_INPUT_LENGTH ? `-${text}` : text;
+  if (text.length >= MAX_INPUT_LENGTH) return text;
   if (ch >= '0' && ch <= '9' && ch.length === 1) return text + ch;
-  if (ch === '-') return text === '' ? '-' : text;
-  if (ch === ',') return decimal && !text.includes(',') ? text + ',' : text;
+  if (ch === ',') return !text.includes(',') ? text + ',' : text;
   return text;
+}
+
+function applyFraction(input: AnswerInput, action: KeyAction): AnswerInput {
+  switch (action.type) {
+    case 'char': {
+      if (action.ch === '-') return { ...input, negative: !input.negative };
+      if (action.ch.length !== 1 || action.ch < '0' || action.ch > '9') return input;
+      const field = input.template ? input.active : 'num';
+      if (input[field].length >= FRACTION_FIELD_MAX) return input;
+      return { ...input, [field]: input[field] + action.ch };
+    }
+    case 'fraction':
+      if (input.template) return { ...input, active: 'den' };
+      return { ...input, template: true, active: input.num === '' ? 'num' : 'den' };
+    case 'field':
+      return input.template ? { ...input, active: action.field } : input;
+    case 'backspace': {
+      if (!input.template) {
+        if (input.num !== '') return { ...input, num: input.num.slice(0, -1) };
+        return input.negative ? { ...input, negative: false } : input;
+      }
+      const field = input.active;
+      if (input[field] !== '') return { ...input, [field]: input[field].slice(0, -1) };
+      // Leerer Nenner: DEL löst die Bruchvorlage auf, der Zähler bleibt als ganze Zahl stehen.
+      if (field === 'den') return { ...input, template: false, active: 'num' };
+      // Leerer Zähler: bei ebenfalls leerem Nenner verschwindet die Vorlage, sonst nichts.
+      return input.den === '' ? { ...input, template: false, active: 'num' } : input;
+    }
+    case 'clear':
+      return { ...input, negative: false, template: false, num: '', den: '', active: 'num' };
+  }
 }
 
 /** Wendet eine Tasteneingabe an. Unzulässige Zeichen werden ignoriert; es entsteht immer ein neuer Zustand. */
 export function applyKey(input: AnswerInput, answerType: AnswerType, action: KeyAction): AnswerInput {
   if (answerType === 'single_choice') return input;
-  if (action.type === 'field') {
-    return answerType === 'fraction' ? { ...input, active: action.field } : input;
-  }
-  if (answerType === 'number') {
-    switch (action.type) {
-      case 'char':
-        return { ...input, text: appendChar(input.text, action.ch, true, MAX_INPUT_LENGTH) };
-      case 'backspace':
-        return { ...input, text: input.text.slice(0, -1) };
-      case 'clear':
-        return { ...input, text: '' };
-    }
-  }
-  const field = input.active;
+  if (answerType === 'fraction') return applyFraction(input, action);
   switch (action.type) {
     case 'char':
-      return { ...input, [field]: appendChar(input[field], action.ch, false, FRACTION_FIELD_MAX) };
+      return { ...input, text: appendDecimalChar(input.text, action.ch) };
     case 'backspace':
-      return { ...input, [field]: input[field].slice(0, -1) };
+      return { ...input, text: input.text.slice(0, -1) };
     case 'clear':
-      return { ...input, num: '', den: '', active: 'num' };
+      return { ...input, text: '' };
+    default:
+      return input;
   }
 }
 
@@ -108,7 +141,7 @@ export function keyToAction(key: string, answerType: AnswerType): KeyAction | nu
   if (key === '-' || key === '−') return { type: 'char', ch: '-' };
   // Dezimalpunkt und -komma sind laut Validierungsvertrag gleichwertig; das Feld zeigt einheitlich das Komma.
   if ((key === ',' || key === '.') && answerType === 'number') return { type: 'char', ch: ',' };
-  if (key === '/' && answerType === 'fraction') return { type: 'field', field: 'den' };
+  if (key === '/' && answerType === 'fraction') return { type: 'fraction' };
   if (key === 'Backspace') return { type: 'backspace' };
   if (key === 'Delete') return { type: 'clear' };
   if (answerType === 'fraction') {
@@ -118,11 +151,18 @@ export function keyToAction(key: string, answerType: AnswerType): KeyAction | nu
   return null;
 }
 
-/** Eingabe im Validatorformat (number: Text; fraction: „Zähler/Nenner“; single_choice: Antwort-ID); '' = keine Eingabe. */
+/**
+ * Eingabe im Validatorformat (number: Text; fraction: ganze Zahl „[-]Zahl“ oder Bruch „[-]Zähler/Nenner“;
+ * single_choice: Antwort-ID); '' = keine Eingabe. Eine unvollständige Bruchvorlage wird als „Zähler/Nenner“ mit
+ * leerem Teil übergeben, damit der Validator einen Hinweis gibt (ungültige Eingabe, kein Fehlversuch).
+ */
 export function serialize(input: AnswerInput, answerType: AnswerType): string {
   if (answerType === 'single_choice') return input.choice ?? '';
   if (answerType === 'number') return input.text;
-  return input.num === '' && input.den === '' ? '' : `${input.num}/${input.den}`;
+  const sign = input.negative ? '-' : '';
+  if (!input.template) return input.num === '' ? '' : `${sign}${input.num}`;
+  if (input.num === '' && input.den === '') return '';
+  return `${sign}${input.num}/${input.den}`;
 }
 
 /** Anzeige mit typografischem Minuszeichen. */

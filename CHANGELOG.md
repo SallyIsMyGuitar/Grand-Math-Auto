@@ -5,6 +5,14 @@
 - Welt 1 zeigt die Porträtreihe der acht Lehrkräfte (O-5). „Spielen“ als gelbe Taste wie „Weiterspielen“, „Spielstand laden“ und „Laden“ als Panel-Tasten wie „Zur Weltenauswahl“, Eingabefeld als eingelassene Fläche wie im Anbieterdialog.
 - Testkennungen, Ablauf, Fokusfalle und Spielstandscode unverändert. Tests: `auslieferung.test.ts` und `assets-serie.test.ts` (Sollbestand), E2E Weltenauswahl um die Porträtreihe ergänzt.
 
+## Unveröffentlicht – Bruch-Eingabe wie am Schultaschenrechner (BR-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Bruchaufgaben: eine Eingabezeile statt zweier fester Felder. Ziffern ergeben eine ganze Zahl (Ergebnis 0 oder 1 ohne „über 1“); die Bruchtaste (Symbol mit zwei Kästchen, auf der Tastatur „/“) legt die Bruchvorlage an, bereits getippte Ziffern werden zum Zähler, der Cursor springt in den Nenner.
+- Taste (−) bzw. „-“ schaltet das Vorzeichen um; es steht vor der Zahl bzw. vor dem Bruch, nie im Zähler oder Nenner. Gilt auch für Zahlaufgaben (Minus an beliebiger Stelle getippt schaltet das Vorzeichen am Anfang).
+- Tastenfeld im Aufbau des Schultaschenrechners (BR-E2, Kernbereich): Steuerkreuz ▲◀▶▼, Bruchtaste und (−) jeweils links in den Funktionsreihen, Zahlenblock 5 × 4 (7 8 9 DEL AC / 4 5 6 × ÷ / 1 2 3 + − / 0 , ×10ˣ Ans =). Tasten ohne Funktion im Spiel (Rechenzeichen, ×10ˣ, Ans, √, x², °′″, x⁻¹; Komma bei Brüchen) sind sichtbar, aber ausgegraut; „=“ prüft die Antwort. DEL in einem leeren Nenner löst die Bruchvorlage auf. Hinweiszeile unter dem Antwortfeld.
+- Antwortfeld im Stil des Rechner-Displays (BR-E3): graugrüne Anzeige, Bruch in natürlicher Schreibweise, leere Stellen der Bruchvorlage als gestrichelte Platzhalterkästchen, blinkender Cursor (ohne Blinken bei reduzierter Bewegung). Gilt auch für Zahlaufgaben.
+- Validierung unverändert in der Wertung: `0/1`, `1/1`, `5/1` gelten weiter, ungekürzte Brüche (`6/6`, `0/5`) bleiben Formfehler; feste Zielnenner verlangen weiter einen Bruch. Neue Meldung „Zähler fehlt.“ bzw. „Nenner fehlt.“ bei unvollständiger Vorlage (ungültige Eingabe, kein Fehlversuch).
+- Tests: `overlay-answer.test.ts` (Rechner-Eingabe, Screenshot-Fälle 0, 1, −1/17), E2E `overlay/input.spec.ts` (neu: Rechner-Eingabe, Screenshot-Fälle), neu: Tastenanordnung, ausgegraute Tasten, Steuerkreuz, „=“, Mindestgröße 44 px auch bei Bruchaufgaben; angepasste Eingabehilfen in Overlay-, Touch- und Lebenszyklus-Tests; `pinch-cdp.spec.ts` scrollt die Taste vor der Geste frei (höheres Tastenfeld bei 850 × 375).
+
 ## Unveröffentlicht – BE-4 Kleine Begebenheiten (BE-A5, 19.12.2026, 0.9.0-prototype unverändert)
 - Sechs kleine Begebenheiten ohne Mathematik: Person mit gelbem „!“ ansprechen, Ziel in Welt, Minimap und Entdeckerkarte, hingehen, bei Suchaufträgen zurück (`src/leben/begebenheiten.ts`, `src/scenes/leben/begebenheitenView.ts`).
 - Einmalig 20 XP je Begebenheit, Einblendung, Abschnitt „Begebenheiten“ im Abenteuerbuch; Spielstandscode Version 3 speichert erledigte Begebenheiten (Bits 84–89).
@@ -948,7 +956,6 @@ Entwicklermodell: GLM 5.3 (Mistral Hosted in Mistral Vibe Cloud, Denkaufwand aut
 - **Quellen:** Fachlehrplan RS 6 (LB 5) tatsächlich abgerufen; ISB-Übersicht „Gleichungen“ (l311733) Landingpage abgerufen, PDF nicht heruntergeladen; Grundlegende Inhalte 6 und Zeichenkatalog als PDF nicht heruntergeladen (siehe CURRICULUM_SOURCES.md).
 - **Tests:** 30 neue Unit-Tests (524 insgesamt), 9 000 neue Generatorinstanzen (insgesamt 66 000), unabhängige BigInt-Referenz mit eigenem Ausdruckauswerter, 12 Gegenproben; `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich.
 - **Dokumentation:** AGENTS, ARCHITECTURE, CURRICULUM(_SOURCES), MATH_STYLE_GUIDE, TASK_GENERATORS, MATH_VALIDATION, DECISIONS (T89–T99), TESTING, TASKS, ROADMAP; überholte P2.2.3-Statusangaben wahrheitsgemäß korrigiert. Kein Merge, kein Deployment, keine Freigabe.
-
 
 ## 0.6.1-prototype – 2026-12-05 – P2.2.3.1: Geometriekorrekturen nach unabhängigem Review (PR #7, Review 6199370225)
 Entwicklermodell: Claude Sonnet 5.5, Denkaufwand Mittel. Behebt ausschließlich die Befunde K01–K06; Rechenwerte, Generatorfamilien und Architektur unverändert. **Nicht unabhängig nachgeprüft, nicht fachlich abgenommen, nicht freigegeben.**
