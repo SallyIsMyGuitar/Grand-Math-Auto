@@ -163,6 +163,12 @@ export function dachRect(g: RectSpec): RectSpec {
 }
 
 /** Alle Darstellungselemente eines Gebäudes in Schichtreihenfolge. */
+/** Lage des Turms auf dem Dach (Merkmal `turm`); BE-3 setzt die wehende Fahne daran. */
+export function turmRechteck(r: RectSpec): RectSpec {
+  const size = Math.min(34, Math.max(24, Math.round(Math.min(r.w, r.h) * 0.28)));
+  return { x: r.x + r.w - size - 8, y: r.y + 8, w: size, h: size };
+}
+
 export function buildingItems(b: BuildingSpec): RenderItem[] {
   const s = b.style;
   if (!s) return [...PROVISIONAL, ...provisionalItems(b)];
@@ -221,9 +227,7 @@ export function buildingItems(b: BuildingSpec): RenderItem[] {
     }
   }
   if (features.has('turm')) {
-    const size = Math.min(34, Math.max(24, Math.round(Math.min(r.w, r.h) * 0.28)));
-    const tx = r.x + r.w - size - 8;
-    const ty = r.y + 8;
+    const { x: tx, y: ty, w: size } = turmRechteck(r);
     out.push(rectItem('building', { x: tx, y: ty, w: size, h: size }, shade(s.wall, 1.05), { stroke: { color: shade(s.wall, 0.7), width: 2 } }));
     if (s.module === 'kirche') {
       // TG-2: bayerische Zwiebelhaube aus Kupfer (Grünspan) mit goldener Kugel
