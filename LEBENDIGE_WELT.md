@@ -162,4 +162,14 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Bahnübergang** am Ende der Bahnhofstraße (Sperre `sperre-ost`): je ein Andreaskreuz mit zwei Lampen nördlich und südlich der Fahrbahn; die Lampen blinken abwechselnd rot, sobald der Zug näher als 700 px ist, bis er den Übergang verlassen hat. Die Straße war schon vorher gesperrt, Autos wenden wie bisher an der Wendefläche.
 - **Darstellung** `src/scenes/leben/zugView.ts`: Draufsicht als Canvas-Bilder, grün-cremefarben, ohne Marken.
 - **Akzeptanzkriterien:** AK-BE2-1 Takt, Richtungswechsel, Warnlicht nur bei Annäherung und Durchfahrt (Unit-Test); AK-BE2-2 Zug fährt im Browser (E2E).
-- **Nächste Pakete:** BE-3 Reaktionen der Welt (übernimmt LW-4), BE-4 kleine Begebenheiten ohne Mathematik (Texte zur Abnahme).
+
+### 12.2 BE-3 Reaktionen der Welt (übernimmt LW-4)
+- **Vogelschwärme** (`src/leben/voegel.ts`): 4 Schwärme zu je 5 Vögeln auf Marktplatz, Kirchplatz, Schulhof, Bibliotheksgarten, Stadtpark, Hinterhof oder Hügelwiese. Kommt die Spielfigur (auch im Fahrzeug) näher als 56 px, fliegt der Schwarm auf, steigt und verschwindet nach 3 s; nach 20–40 s landet er auf einem freien Platz, an dem gerade niemand ist. Keine Kollision.
+- **Fische** springen im Weiher alle 3–8 s mit zwei Wellenringen.
+- **Glitzern** auf Fluss, Weiher und Schwimmbecken (nur im sichtbaren Ausschnitt, rein aus den Simulationsschritten).
+- **Fahnen** wehen auf den Rathaustürmen (über der bisherigen festen Fahne; Turmlage aus `turmRechteck`).
+- **Spielplätze:** Drei Kinder schaukeln (zwei am Spielplatz, eins am Vereinsheim), dargestellt als verkleinerte Fußgängerfiguren, nicht ansprechbar.
+- **Freibad:** Vier Schwimmerinnen und Schwimmer ziehen Bahnen.
+- Darstellung `src/scenes/leben/reaktionenView.ts`, keine Asset-Dateien. Kinder und Schwimmende sind reine Darstellung und zählen nicht zu den 35 Personen (W-E1).
+- **Akzeptanzkriterien:** AK-BE3-1 Schwarm fliegt bei Annäherung auf und landet auf einem anderen freien Platz (Unit-Test); AK-BE3-2 Fischsprünge regelmäßig und im Wasser (Unit-Test); AK-BE3-3 im Browser fliegt ein Schwarm auf (E2E).
+- **Nächste Pakete:** BE-4 kleine Begebenheiten ohne Mathematik (Texte zur Abnahme).

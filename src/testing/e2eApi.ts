@@ -231,13 +231,14 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       return f ? { spieler: f.players.map((p) => ({ id: p.id, x: p.x, y: p.y })), ball: { x: f.ball.x, y: f.ball.y }, stand: [f.score[0], f.score[1]] } : null;
     },
     /** BE-1: Traktoren und Tiere (null ohne Verkehr). */
-    leben: (): { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[]; zug: { x: number; spitze: number; richtung: number; warnung: boolean } | null } | null => {
+    leben: (): { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[]; zug: { x: number; spitze: number; richtung: number; warnung: boolean } | null; voegel: { id: string; zustand: string; x: number; y: number }[] } | null => {
       const l = cur().core.leben;
       const z = l?.zug?.zug;
       return l ? {
         traktoren: l.traktoren.map((t) => ({ id: t.id, x: t.x, y: t.y, furchen: t.furchen.length })),
         tiere: l.tiere.tiere.map((t) => ({ id: t.id, art: t.art, x: t.x, y: t.y })),
         zug: z ? { x: z.x, spitze: z.spitze, richtung: z.richtung, warnung: l.zug!.warnung() } : null,
+        voegel: l.voegel.schwaerme.map((s) => ({ id: s.id, zustand: s.zustand, x: s.voegel[0]!.x, y: s.voegel[0]!.y })),
       } : null;
     },
     /** FB-E1: Ball ruhend an eine Stelle legen (Testvorbedingung für ein Tor der Spielfigur). */

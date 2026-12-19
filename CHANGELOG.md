@@ -4,6 +4,12 @@
 - Startbildschirm: Hintergrund und Kartenbilder aus dem Spiel im glatten Stil (Marktplatz, Schulhof, Freibad, Bauernhof) statt der Pixel-Weltschicht; aufgenommen mit `scripts/startbilder.mjs`, Quellen `art/start/`, Auslieferung als Byte-Kopie nach `art/atlas/` (Sollbestand 420 Dateien), Assetregister ergänzt.
 - Welt 1 zeigt die Porträtreihe der acht Lehrkräfte (O-5). „Spielen“ als gelbe Taste wie „Weiterspielen“, „Spielstand laden“ und „Laden“ als Panel-Tasten wie „Zur Weltenauswahl“, Eingabefeld als eingelassene Fläche wie im Anbieterdialog.
 - Testkennungen, Ablauf, Fokusfalle und Spielstandscode unverändert. Tests: `auslieferung.test.ts` und `assets-serie.test.ts` (Sollbestand), E2E Weltenauswahl um die Porträtreihe ergänzt.
+
+## Unveröffentlicht – BE-3 Reaktionen der Welt (BE-A4, 19.12.2026, 0.9.0-prototype unverändert)
+- Vogelschwärme fliegen auf, wenn man ihnen nahe kommt, und landen später woanders (`src/leben/voegel.ts`).
+- Springende Fische im Weiher, Glitzern auf dem Wasser, wehende Fahnen am Rathaus, schaukelnde Kinder, Schwimmende im Freibad (`src/scenes/leben/reaktionenView.ts`).
+- Kleinanimationen LW-4 damit umgesetzt. Tests: `leben.test.ts` (+2), E2E (+1).
+
 ## Unveröffentlicht – BE-2 Zug an der Ostseite (BE-A3, 19.12.2026, 0.9.0-prototype unverändert)
 - Regionalzug fährt alle 90 s über den Bahndamm, abwechselnd nach Süden und Norden (`src/leben/zug.ts`, `src/scenes/leben/zugView.ts`).
 - Andreaskreuze mit blinkenden Warnlichtern am Bahnübergang Bahnhofstraße.

@@ -2,7 +2,7 @@
 // Unit-Tests (tests/unit/leben.test.ts).
 import { expect, openGame, simWait, snap, teleport, test } from '../helpers';
 
-type Leben = { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[]; zug: { spitze: number; warnung: boolean } | null };
+type Leben = { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[]; zug: { spitze: number; warnung: boolean } | null; voegel: { id: string; zustand: string; x: number; y: number }[] };
 const leben = (page: import('@playwright/test').Page): Promise<Leben | null> =>
   page.evaluate(() => (window as unknown as { __gma: { leben(): Leben | null } }).__gma.leben());
 
@@ -48,6 +48,15 @@ test.describe('Zahlenheim: Leben am Ortsrand (BE-1)', () => {
     expect(z).not.toBeNull();
     await simWait(page, 1);
     expect((await leben(page))!.zug!.spitze).toBeGreaterThan(z.spitze + 100);
+    expect(errors).toEqual([]);
+  });
+
+  test('BE-3: ein Vogelschwarm fliegt auf, wenn die Spielfigur hingeht', async ({ page }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    const s = (await leben(page))!.voegel.find((v) => v.zustand === 'sitzt')!;
+    await teleport(page, s.x + 20, s.y);
+    await simWait(page, 0.5);
+    expect((await leben(page))!.voegel.find((v) => v.id === s.id)!.zustand).toBe('fliegt');
     expect(errors).toEqual([]);
   });
 });
