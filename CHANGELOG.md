@@ -5,6 +5,12 @@
 - Welt 1 zeigt die Porträtreihe der acht Lehrkräfte (O-5). „Spielen“ als gelbe Taste wie „Weiterspielen“, „Spielstand laden“ und „Laden“ als Panel-Tasten wie „Zur Weltenauswahl“, Eingabefeld als eingelassene Fläche wie im Anbieterdialog.
 - Testkennungen, Ablauf, Fokusfalle und Spielstandscode unverändert. Tests: `auslieferung.test.ts` und `assets-serie.test.ts` (Sollbestand), E2E Weltenauswahl um die Porträtreihe ergänzt.
 
+## Unveröffentlicht – BE-4 Kleine Begebenheiten (BE-A5, 19.12.2026, 0.9.0-prototype unverändert)
+- Sechs kleine Begebenheiten ohne Mathematik: Person mit gelbem „!“ ansprechen, Ziel in Welt, Minimap und Entdeckerkarte, hingehen, bei Suchaufträgen zurück (`src/leben/begebenheiten.ts`, `src/scenes/leben/begebenheitenView.ts`).
+- Einmalig 20 XP je Begebenheit, Einblendung, Abschnitt „Begebenheiten“ im Abenteuerbuch; Spielstandscode Version 3 speichert erledigte Begebenheiten (Bits 84–89).
+- Minimap und Entdeckerkarte zeigen Ziele aus mehreren Quellen (`zieleVereinen`).
+- Tests: neu `tests/unit/begebenheiten.test.ts` (11), E2E `zahlenheim-leben.spec.ts` (+1). Enthält den Stand von PR #104 (Belohnungsspiele, Spielstandscode v3).
+
 ## Unveröffentlicht – BE-3 Reaktionen der Welt (BE-A4, 19.12.2026, 0.9.0-prototype unverändert)
 - Vogelschwärme fliegen auf, wenn man ihnen nahe kommt, und landen später woanders (`src/leben/voegel.ts`).
 - Springende Fische im Weiher, Glitzern auf dem Wasser, wehende Fahnen am Rathaus, schaukelnde Kinder, Schwimmende im Freibad (`src/scenes/leben/reaktionenView.ts`).
@@ -20,6 +26,13 @@
 - Kühe am Aussichtshügel, Schafe auf der Streuobstwiese, Enten auf dem Weiher und ein Hund am Spielplatz (`src/leben/tiere.ts`); Kühe, Schafe und Hund sind ansprechbar.
 - Darstellung programmgesteuert ohne neue Asset-Dateien (`src/scenes/leben/`). Im E2E-Build nur mit `?verkehr=an`.
 - Tests: neu `tests/unit/leben.test.ts` (8), E2E `tests/e2e/cross/zahlenheim-leben.spec.ts` (3); Testschnittstelle `leben()`.
+
+## Unveröffentlicht – Belohnungsspiele: Zeitfahren und Geschicklichkeitsparcours (BS-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Drei Zeitfahrstrecken (Ortsrunde mit dem Auto, Parkrunde mit dem Fahrrad, Feldwegrunde mit dem Traktor) und ein Geschicklichkeitsparcours mit dem Traktor auf dem Acker Süd (Slalom, rückwärts einparken, Haltelinie).
+- Freischaltung über XP (1 000 / 2 200 / 4 000 XP), Start an Streckenposten mit Zielflagge, Ringe und Hütchen in der Welt, Anzeige oben mittig, Abbruch durch Aussteigen oder im Menü. Keine XP, nur Medaillen.
+- Spielstandscode Version 3 (24 Zeichen) nur mit Medaillen; reservierter Block „Begebenheiten“ für BE-4. Versionen 1 und 2 bleiben gültig.
+- Abenteuerbuch: Abschnitt „Belohnungsspiele“; Minimap: Flaggen der Streckenposten.
+- Tests: `belohnung.test.ts` (Testfahrer auf der echten Karte), `progress-code.test.ts` (+4), E2E `spielsystem-belohnung.spec.ts`.
 
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.

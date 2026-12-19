@@ -200,6 +200,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     fortschritt: (): import('../progress').ProgressState => cur().progress.state,
     setzeFortschritt: (state: import('../progress').ProgressState): void => cur().progress.replace(state),
     entdeckeOrt: (id: string): void => void cur().progress.discoverPlace(id),
+    /** BS-E1: laufendes Belohnungsspiel (nur lesend; null ohne Lauf). */
+    belohnungsLauf: (): { spiel: string; naechster: number; station: string; fehler: number; zeit: number; gestartet: boolean } | null => {
+      const l = cur().belohnung.lauf;
+      return l ? { spiel: l.spiel.id, naechster: l.naechster, station: l.station, fehler: l.fehler, zeit: l.zeit, gestartet: l.gestartet } : null;
+    },
     setzeZiele: (ziele: readonly import('../missions/ziele').MissionsZiel[]): void => cur().ziele.setzen(ziele),
     spezial: (): {
       aktiv: string | null;
@@ -231,6 +236,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       return f ? { spieler: f.players.map((p) => ({ id: p.id, x: p.x, y: p.y })), ball: { x: f.ball.x, y: f.ball.y }, stand: [f.score[0], f.score[1]] } : null;
     },
     /** BE-1: Traktoren und Tiere (null ohne Verkehr). */
+    /** BE-4: Begebenheiten mit Zustand, Person und Ziel; null ohne Begebenheiten. */
+    begebenheiten: (): { id: string; zustand: string; person: { x: number; y: number }; ziel: { x: number; y: number } }[] | null => {
+      const b = cur().core.begebenheiten;
+      return b ? b.personen.map((x) => ({ id: x.id, zustand: b.zustand(x.id), person: { x: x.person.x, y: x.person.y }, ziel: { x: x.ziel.x, y: x.ziel.y } })) : null;
+    },
     leben: (): { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[]; zug: { x: number; spitze: number; richtung: number; warnung: boolean } | null; voegel: { id: string; zustand: string; x: number; y: number }[] } | null => {
       const l = cur().core.leben;
       const z = l?.zug?.zug;

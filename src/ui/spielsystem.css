@@ -312,3 +312,47 @@
 .menu-spezial p {
   margin: 0 0 8px;
 }
+
+/* BS-E1: Belohnungsspiele – Anzeige während eines Laufs (oben mittig, unter der Einblendung) und Block im Postendialog */
+.belohnung-anzeige {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 80px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100% - 32px));
+  padding: 6px 14px;
+  text-align: center;
+  color: var(--ui-fg);
+  background: var(--ui-bg);
+  border: 2px solid #ff8a1f;
+  border-radius: 10px;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.belohnung-anzeige[hidden] {
+  display: none;
+}
+.belohnung-titel {
+  margin: 0;
+  font-weight: 700;
+}
+.belohnung-stand {
+  margin: 2px 0 0;
+}
+.dialog-belohnung {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 2px solid #ff8a1f;
+  border-radius: 8px;
+}
+.dialog-belohnung h3 {
+  margin: 0 0 6px;
+  font-size: 1em;
+}
+.dialog-belohnung ul {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+}
+.dialog-belohnung p {
+  margin: 0 0 8px;
+}

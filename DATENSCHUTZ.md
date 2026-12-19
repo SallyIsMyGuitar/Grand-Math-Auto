@@ -12,7 +12,7 @@
 | Abruf der Seite über GitHub Pages | IP-Adresse, Zeitpunkt, Browserkennung beim Anbieter | ja (IP-Adresse) | GitHub protokolliert laut eigener Dokumentation die IP-Adresse jedes Besuchs einer Pages-Seite aus Sicherheitsgründen, unabhängig von einer Anmeldung. Das Spiel selbst erhebt nichts. Anbieter mit Sitz in den USA (Microsoft). |
 | Spiel im Browser | Spielzustand im Arbeitsspeicher | nein | Keine Übertragung an Server. |
 | Tab-Sicherung (S-E3) | Spielstandscode im `sessionStorage` des Tabs | nein | Bleibt auf dem Gerät, verfällt beim Schließen des Tabs; kein Cookie, kein `localStorage`. Technisch für die vom Nutzer gewünschte Funktion erforderlich. |
-| Spielstandscode | XP, Sterne, Entdeckungen, Spezialmissionen (Bitfolge) | nein, solange ohne Namen | Enthält keine Kennung der Person und keine Gerätekennung. |
+| Spielstandscode | XP, Sterne, Entdeckungen, Spezialmissionen, Medaillen der Belohnungsspiele (Bitfolge) | nein, solange ohne Namen | Enthält keine Kennung der Person und keine Gerätekennung. |
 | Ablage des Codes (S-E4) | Code, von der Schülerin oder dem Schüler selbst | nein | Notizen-App, Foto oder Heft, ohne Namen. Die Schule verarbeitet keine Lernstandsdaten. |
 
 ## 3. Risiken und Hinweise

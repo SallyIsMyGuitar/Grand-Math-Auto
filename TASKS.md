@@ -26,8 +26,7 @@ Stand: 17.12.2026
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Erkundung beleben BE-4 | Kleine Begebenheiten ohne Mathematik | `LEBENDIGE_WELT.md` 12 |
-| Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel und Kleinanimationen ansehen | `LEBENDIGE_WELT.md` 12 |
+| Abnahme BE-1 bis BE-4 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen; Texte und Namen der Begebenheiten abnehmen | `LEBENDIGE_WELT.md` 12, `PRUEFVORLAGE_BEGEBENHEITEN.md` |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 | Kollision gesteuertes Fahrzeug | Verhalten gegenüber Fußgängern und Lehrkräften (K-H) | `GDD.md` 16 |
 | Welten 2–4 | Termstadt, Achsenburg, Wurzelburg: Inhalte, Lehrkräfte, Karten | `GDD.md` 4 |
