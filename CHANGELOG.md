@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Gebäude in Schrägansicht, bayerische Fassaden (TG-E2, TG-E3, 19.12.2026, 0.9.0-prototype unverändert)
+- Jedes Gebäude zeigt vorn (Süden) eine Fassade im Grundriss, darüber das Dach mit kräftiger Kontur und Traufe (`src/world/spec/fassaden.ts`, `buildingPaint.ts`).
+- Fassaden je Gebäudeart: Wohn- und Bürgerhäuser mit Sprossenfenstern, Fensterläden und Geranien (Reihenhäuser mit Brandmauern und eigener Ladenfarbe), Läden mit Schaufenstern und Markise an der Fassade, Bäckerei mit Brezel-, Eisdiele mit Eistüten-Ausleger, Rathaus mit rot-weißen Läden und weiß-blauem Rautenwappen, Kirche mit Rundbogenfenstern und grüner Zwiebelhaube, Schule und Bibliothek mit großen Fensterreihen, Hallen mit Trapezblech, Lichtband und Rolltoren, Scheune und Stall als Holzstadel mit Tor, Bauernhaus und Vereinsheim mit Holzbalkon voller Geranien, Eiskeller aus Naturstein, Labor mit Glasband.
+- Putzfarben der Wohnhäuser in hellen bayerischen Tönen (Weiß, Creme, Ocker, Apricot, Hellblau). Beschriftungen mittig auf dem Dach.
+- Türen bleiben, wo sie sind (TG-E3). Kollision, Wege und Kamera unverändert.
+- Tests: neu `fassaden.test.ts`.
+
 ## Unveröffentlicht – Auffällige Gebäudetüren im Handheld-Stil (TG-E1, 19.12.2026, 0.9.0-prototype unverändert)
 - Außentüren: helles Fassadenfeld mit rot-weißem Vordach in der Gebäudekante, dunkler Rahmen, zweiflügeliges Türblatt mit Fenstern, helle Stufe und rote Fußmatte vor dem Gebäude (`src/scenes/tuerOptik.ts`, Zeichnung in `interiorView.ts`). Dieselbe Form für alle Türseiten, gedreht nach der Seite (IR-2).
 - Fußmatte leuchtet weiß und ruhig auf, wenn die Spielfigur zu Fuß draußen in der Nähe ist (112 px); verschlossene besondere Räume leuchten nicht.

@@ -8,6 +8,7 @@ import type {
   PlazaSpec,
   RectSpec,
 } from './types';
+import { fassadeItems, fassadenHoehe } from './fassaden';
 
 /**
  * Darstellung der Bebauung (Paket 3): Gebäude, Ausstattung, Ortsmarkierungen und Platzdetails werden allein aus den
@@ -156,18 +157,30 @@ function roofItems(r: RectSpec, s: BuildingStyle, ridge: 'h' | 'v'): RenderItem[
   return out;
 }
 
+/** TG-2: Dachfläche über der Vorderfassade (Grundriss ohne Fassadenstreifen im Süden). */
+export function dachRect(g: RectSpec): RectSpec {
+  return { x: g.x, y: g.y, w: g.w, h: g.h - fassadenHoehe(g) };
+}
+
 /** Alle Darstellungselemente eines Gebäudes in Schichtreihenfolge. */
 export function buildingItems(b: BuildingSpec): RenderItem[] {
   const s = b.style;
   if (!s) return [...PROVISIONAL, ...provisionalItems(b)];
-  const r = b.rect;
-  const ridge: 'h' | 'v' = s.ridge ?? (r.w >= r.h ? 'h' : 'v');
+  const g = b.rect;
+  const ridge: 'h' | 'v' = s.ridge ?? (g.w >= g.h ? 'h' : 'v');
   const dark = shade(s.roofColor, 0.78);
   const out: RenderItem[] = [];
 
-  out.push(rectItem('building', expand(r, 3), s.wall, { stroke: { color: shade(s.wall, 0.72), width: 1 } }));
+  // TG-2: Schrägansicht wie bei Handheld-Rollenspielen – vorn (Süden) eine sichtbare Fassade im Grundriss, darüber das Dach.
+  const r = dachRect(g);
+  const fh = g.h - r.h;
+  out.push(rectItem('building', expand(g, 3), s.wall, { stroke: { color: shade(s.wall, 0.72), width: 1 } }));
+  out.push(...fassadeItems(g, fh, s));
   out.push(rectItem('building', r, s.roofColor, { pattern: { kind: s.pattern ?? 'ziegel', color: dark } }));
   out.push(...roofItems(r, s, ridge));
+  // kräftige dunkle Dachkontur und Traufe über der Fassade
+  out.push(rectItem('building', r, s.roofColor, { noFill: true, stroke: { color: 0x2e2c36, width: 2 } }));
+  out.push(rectItem('building', { x: g.x - 2, y: r.y + r.h - 2, w: g.w + 4, h: 4 }, shade(s.roofColor, 0.6)));
 
   const features = new Set(s.features ?? []);
   const cx = r.x + r.w / 2;
@@ -212,9 +225,17 @@ export function buildingItems(b: BuildingSpec): RenderItem[] {
     const tx = r.x + r.w - size - 8;
     const ty = r.y + 8;
     out.push(rectItem('building', { x: tx, y: ty, w: size, h: size }, shade(s.wall, 1.05), { stroke: { color: shade(s.wall, 0.7), width: 2 } }));
-    out.push(rectItem('building', inset({ x: tx, y: ty, w: size, h: size }, 5), s.roofColor, { pattern: { kind: 'ziegel', color: dark } }));
-    out.push(rectItem('building', { x: tx + size / 2 - 1, y: ty + 6, w: 2, h: size - 12 }, dark));
-    if (features.has('uhr')) {
+    if (s.module === 'kirche') {
+      // TG-2: bayerische Zwiebelhaube aus Kupfer (Grünspan) mit goldener Kugel
+      out.push(circleItem('building', tx + size / 2, ty + size / 2, size * 0.46, 0x2e2c36));
+      out.push(circleItem('building', tx + size / 2, ty + size / 2, size * 0.42, 0x4f8a2a));
+      out.push(circleItem('building', tx + size / 2 - size * 0.1, ty + size / 2 - size * 0.1, size * 0.24, 0x78a030));
+      out.push(circleItem('building', tx + size / 2, ty + size / 2, 3, 0xf8b425));
+    } else {
+      out.push(rectItem('building', inset({ x: tx, y: ty, w: size, h: size }, 5), s.roofColor, { pattern: { kind: 'ziegel', color: dark } }));
+      out.push(rectItem('building', { x: tx + size / 2 - 1, y: ty + 6, w: 2, h: size - 12 }, dark));
+    }
+    if (features.has('uhr') && s.module !== 'kirche') {
       out.push(circleItem('building', tx + size / 2, ty + size / 2, size * 0.28, 0xf7f3e8, { stroke: { color: 0x2b2f34, width: 2 } }));
       out.push(rectItem('building', { x: tx + size / 2 - 1, y: ty + size / 2 - size * 0.2, w: 2, h: size * 0.2 }, 0x2b2f34));
       out.push(rectItem('building', { x: tx + size / 2 - 1, y: ty + size / 2 - 1, w: size * 0.18, h: 2 }, 0x2b2f34));
@@ -241,28 +262,33 @@ export function buildingDetailItems(b: BuildingSpec): RenderItem[] {
   const s = b.style;
   if (!s) return [];
   const r = b.rect;
+  const dach = dachRect(r);
   const features = new Set(s.features ?? []);
   const out: RenderItem[] = [];
   const cx = r.x + r.w / 2;
   if (features.has('markise')) {
-    const w = Math.min(r.w - 16, 96);
-    const stripes = 6;
+    // TG-2: Markise hängt an der Vorderfassade über den Schaufenstern (Tür in der Mitte frei)
+    const w = Math.min(r.w - 16, 120);
+    const stripes = 8;
     for (let i = 0; i < stripes; i++) {
-      out.push(rectItem('detail', { x: cx - w / 2 + (w / stripes) * i, y: r.y + r.h, w: w / stripes, h: 9 }, i % 2 === 0 ? 0xe8e2d2 : 0xb8452f));
+      const x = cx - w / 2 + (w / stripes) * i;
+      if (s.label && Math.abs(x + w / stripes / 2 - cx) < 20) continue;
+      out.push(rectItem('detail', { x, y: dach.y + dach.h + 1, w: w / stripes, h: 6 }, i % 2 === 0 ? 0xe8e2d2 : 0xb8452f));
     }
   }
   if (features.has('vordach')) {
     out.push(rectItem('detail', { x: cx - Math.min(40, r.w / 3), y: r.y + r.h, w: Math.min(80, (r.w * 2) / 3), h: 7 }, 0x8a6b4a, { stroke: { color: 0x5d472f, width: 1 } }));
   }
-  if (features.has('tor')) {
+  // TG-2: Tore zeigt die Hallenfassade selbst.
+  if (features.has('tor') && !['gewerbehalle', 'lager', 'baumarkt', 'werkstatt', 'tankstelle', 'sporthalle', 'scheune', 'stall', 'huette', 'eiskeller', 'labor'].includes(s.module)) {
     out.push(rectItem('detail', { x: cx - Math.min(28, r.w / 4), y: r.y + r.h - 10, w: Math.min(56, r.w / 2), h: 8 }, 0x8d9296, { stroke: { color: 0x5b6064, width: 1 } }));
     for (let i = 1; i < 5; i++) out.push(rectItem('detail', { x: cx - Math.min(28, r.w / 4) + (i * Math.min(56, r.w / 2)) / 5, y: r.y + r.h - 9, w: 1, h: 6 }, 0x6f7478));
   }
   if (features.has('schild') && !s.label && r.w >= 72) {
     const w = Math.min(48, r.w - 12);
-    out.push(rectItem('detail', { x: cx - w / 2, y: r.y + r.h - 4, w, h: 7 }, 0xf7f3e8, { stroke: { color: 0x3a3f45, width: 1 } }));
+    out.push(rectItem('detail', { x: cx - w / 2, y: dach.y + dach.h - 4, w, h: 7 }, 0xf7f3e8, { stroke: { color: 0x3a3f45, width: 1 } }));
   }
-  if (s.label && r.w >= 96 && r.h >= 56) out.push(labelItem(r, s.label, r.w >= 200 ? 12 : 10));
+  if (s.label && r.w >= 96 && r.h >= 56) out.push(labelItem(dach, s.label, r.w >= 200 ? 12 : 10));
   return out;
 }
 
