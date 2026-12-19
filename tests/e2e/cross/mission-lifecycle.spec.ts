@@ -237,18 +237,19 @@ async function enterByPointer(page: Page, task: MathTask): Promise<void> {
   if (t.kind === 'number') await typeKeypad(page, t.text);
   else if (t.kind === 'fraction') {
     await typeKeypad(page, t.num);
-    await ov(page, 'field-den').click();
+    await ov(page, 'keypad').locator('[data-key="fraction"]').click();
     await typeKeypad(page, t.den);
     await expect(ov(page, 'field-den')).toHaveAttribute('aria-label', /aktiv/);
     await ov(page, 'field-num').click(); // Zurückwechseln: Zählerfeld muss aktiv werden, Eingaben wirken auf den Zähler
     await expect(ov(page, 'field-num')).toHaveAttribute('aria-label', /aktiv/);
     await expect(ov(page, 'field-den')).not.toHaveAttribute('aria-label', /aktiv/);
-    // Anzeige normalisiert das ASCII-Minus zu „−“ (U+2212).
-    const shown = (x: string) => x.replaceAll('-', '−');
+    // Das Vorzeichen steht vor dem Bruch (BR-E1); Zähler und Nenner zeigen nur Ziffern.
+    const shown = (x: string) => x.replaceAll('-', '');
     await ov(page, 'keypad').locator('[data-key="backspace"]').click();
     await expect(ov(page, 'field-num')).toHaveText(shown(t.num.slice(0, -1)));
     await expect(ov(page, 'field-den')).toHaveText(shown(t.den));
     await typeKeypad(page, t.num.slice(-1));
+    if (t.num.startsWith('-')) await expect(ov(page, 'sign')).toBeVisible();
     await expect(ov(page, 'field-num')).toHaveText(shown(t.num));
     await expect(ov(page, 'field-den')).toHaveText(shown(t.den));
   } else await page.locator(`[data-choice-id="${t.id}"]`).click();

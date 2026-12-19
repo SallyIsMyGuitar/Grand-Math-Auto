@@ -70,10 +70,11 @@ export async function progress(page: Page): Promise<{ result: string; help: numb
   });
 }
 
-/** Tippt Zeichen über die Bildschirmtastatur (Klick; mit hasTouch-Kontext auch Tippen). */
+/** Tippt Zeichen über die Bildschirmtastatur (Klick; mit hasTouch-Kontext auch Tippen); „/“ = Bruchtaste. */
 export async function typeKeypad(page: Page, text: string, tap = false): Promise<void> {
   for (const ch of text) {
-    const key = page.locator(`[data-ov="keypad"] [data-key="${ch}"]`);
+    // „/“ steht für die Bruchtaste (BR-E1).
+    const key = page.locator(`[data-ov="keypad"] [data-key="${ch === '/' ? 'fraction' : ch}"]`);
     if (tap) await key.tap();
     else await key.click();
   }

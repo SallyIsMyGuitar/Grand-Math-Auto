@@ -46,6 +46,9 @@ const UNSIGNED_INT = /^[0-9]+$/;
 const SIGNED_INT = /^-?[0-9]+$/;
 
 function integerField(text: string, label: string): bigint {
+  if (text === '' || text === '-') {
+    throw new Error(`${label} fehlt.`);
+  }
   if (!SIGNED_INT.test(text)) {
     throw new Error(`${label} muss eine ganze Zahl sein.`);
   }

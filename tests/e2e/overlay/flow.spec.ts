@@ -12,7 +12,7 @@ const enter = async (page: Page, typed: Typed): Promise<void> => {
   if (typed.kind === 'number') await typeKeypad(page, typed.text);
   else if (typed.kind === 'fraction') {
     await typeKeypad(page, typed.num);
-    await page.locator('[data-ov="field-den"]').click();
+    await page.locator('[data-ov="keypad"] [data-key="fraction"]').click();
     await typeKeypad(page, typed.den);
   } else await page.locator(`[data-choice-id="${typed.id}"]`).click();
 };
@@ -27,7 +27,7 @@ async function enterWrong(page: Page, task: ReturnType<typeof generateTask>): Pr
     await typeKeypad(page, '3');
   } else {
     await typeKeypad(page, '1');
-    await page.locator('[data-ov="field-den"]').click();
+    await page.locator('[data-ov="keypad"] [data-key="fraction"]').click();
     await typeKeypad(page, '1');
     await page.locator('[data-ov="field-num"]').click();
     await typeKeypad(page, '3');
@@ -86,7 +86,7 @@ test.describe('Aufgabenoverlay: Rückmeldungen (vier Validierungszustände)', ()
     await expect(ov(page, 'next')).toBeHidden();
     expect(await progress(page)).toMatchObject({ result: 'open', needsFormAttempts: 1, incorrectAttempts: 0 });
     await page.locator('[data-key="clear"]').click();
-    await typeKeypad(page, '3');
+    await typeKeypad(page, '3/'); // Bruchvorlage ohne Nenner (BR-E1)
     await ov(page, 'check').click();
     await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'invalid_input');
     await expect(ov(page, 'feedback')).toContainText('nicht als Fehlversuch');

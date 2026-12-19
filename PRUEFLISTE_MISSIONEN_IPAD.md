@@ -21,7 +21,7 @@
 ## C. Ablauf je Größe
 Für 3, 5 und 10 Aufgaben jeweils:
 - [ ] „Annehmen“ öffnet die Aufgaben; Fortschrittsanzeige zeigt die gewählte Anzahl; Welt steht still.
-- [ ] Bildschirmtastatur des Spiels (nicht die iPadOS-Tastatur) für Brüche: Zähler, Nenner, Feldwechsel, Löschen.
+- [ ] Bildschirmtastatur des Spiels (nicht die iPadOS-Tastatur) für Brüche (BR-E1): ganze Zahl ohne Bruchtaste (0, 1), Bruchtaste legt Zähler/Nenner an, (−) setzt das Minus vor den Bruch, ▲▼ wechselt das Feld, DEL löst einen leeren Nenner auf, AC leert; Tastenfeld im Rechneraufbau (BR-E2): Steuerkreuz wechselt Zähler/Nenner, „=“ prüft, ausgegraute Tasten reagieren nicht.
 - [ ] Bei 10 Aufgaben passt die Fortschrittsanzeige in die Kopfzeile, nichts wird abgeschnitten.
 
 ## D. Ergebnisübersicht (MA-3)
