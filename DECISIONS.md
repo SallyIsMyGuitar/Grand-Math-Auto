@@ -1621,3 +1621,9 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | FB-A1 | Auftrag des Game Directors vom 17.12.2026: Wer beim Fußballspiel auf dem Fußballplatz mit der Spielfigur ein Tor schießt, bekommt Sonder-XP bzw. einen Sonderpunkt. Löst „Ball anstoßen ohne Folgen“ aus LW-5 ab. | `SPIELSYSTEM.md` 3.1, 4, 6; `LEBENDIGE_WELT.md` LW-5 |
 | FB-E1 | Belohnung (Entscheidungskarte, abweichend von der Empfehlung „10 XP je Tor für die ersten 10 Tore“): **das erste Tor einmalig 30 XP und die Auszeichnung „Volltreffer“**, jedes weitere Tor nur die Einblendung „Tor!“. Ein Tor zählt, wenn die Spielfigur den Ball zuletzt berührt hat (beide Tore). Volltreffer wird im Spielstandscode gesichert (Version 2, Version 1 bleibt lesbar) und zählt nicht zum Meisterabzeichen. | `src/traffic/football.ts`, `src/progress/model.ts`, `src/progress/code.ts` |
+
+## Belohnungsspiele (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BS-A1 | Auftrag des Game Directors vom 19.12.2026: Ideen für Spiele außerhalb der Mathematik als Belohnung, wenn man bestimmte XP erreicht hat (Beispiel Zeitfahren). Aus der Skizze gewählt: „2 und 3“ = Zeitfahren und Geschicklichkeitsparcours (ohne Torwandschießen). | `BELOHNUNGSSPIELE.md` |
+| BS-E1 | Belohnungsspiele sind freiwillige Extras: Freischaltung über XP-Grenzen (Ortsrunde 1 000, Parkrunde und Parcours 2 200, Feldwegrunde 4 000 XP), keine XP, Medaillen Bronze/Silber/Gold, beste Medaille im Spielstandscode (Version 3), Bestzeit nur in der Sitzung, keine Ranglisten. Präzisiert N25 (Ränge sperren weiterhin keine Spielbereiche), N13/N71 (Zeit zählt nur im Zeitfahren, nie in der Mathematik) und N32 (nur vorhandene Mechaniken). Freischaltgrenzen, Zeitmarken und Texte als Vorschlag der Entwicklung, Abnahme offen. | `SPIELSYSTEM.md` 4, `BELOHNUNGSSPIELE.md` |

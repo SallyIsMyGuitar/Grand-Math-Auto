@@ -200,6 +200,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
     fortschritt: (): import('../progress').ProgressState => cur().progress.state,
     setzeFortschritt: (state: import('../progress').ProgressState): void => cur().progress.replace(state),
     entdeckeOrt: (id: string): void => void cur().progress.discoverPlace(id),
+    /** BS-E1: laufendes Belohnungsspiel (nur lesend; null ohne Lauf). */
+    belohnungsLauf: (): { spiel: string; naechster: number; station: string; fehler: number; zeit: number; gestartet: boolean } | null => {
+      const l = cur().belohnung.lauf;
+      return l ? { spiel: l.spiel.id, naechster: l.naechster, station: l.station, fehler: l.fehler, zeit: l.zeit, gestartet: l.gestartet } : null;
+    },
     setzeZiele: (ziele: readonly import('../missions/ziele').MissionsZiel[]): void => cur().ziele.setzen(ziele),
     spezial: (): {
       aktiv: string | null;

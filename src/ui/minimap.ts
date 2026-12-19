@@ -94,6 +94,21 @@ export class Minimap {
       ctx.stroke();
     }
 
+    // BS-E1: Streckenposten als kleine Zielflagge (Form: Fahnenmast mit Wimpel).
+    for (const p of this.core.belohnungsPosten) {
+      const x = p.x * s;
+      const y = p.y * s;
+      ctx.fillStyle = '#23272b';
+      ctx.fillRect(x - u * 0.15, y - u * 2, Math.max(1, u * 0.3), u * 2.4);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#23272b';
+      ctx.lineWidth = Math.max(1, u / 4);
+      ctx.beginPath();
+      ctx.rect(x, y - u * 2, u * 1.6, u * 1.1);
+      ctx.fill();
+      ctx.stroke();
+    }
+
     if (this.ziele) zeichneZiele(ctx, this.ziele.aktuell, s, u);
 
     // Im Innenraum (GB-1) zeigt die Minimap den Türpunkt des Gebäudes.

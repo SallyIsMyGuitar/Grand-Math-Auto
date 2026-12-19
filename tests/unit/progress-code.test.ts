@@ -206,3 +206,36 @@ describe('Spielstandscode Version 2 (FB-E1 Volltreffer)', () => {
     }
   });
 });
+
+describe('Spielstandscode Version 3 (BS-E1 Medaillen)', () => {
+  it('ohne Medaille bleibt der Code bei Version 2 (20 Zeichen)', () => {
+    expect(encodeProgressRaw({ ...emptyProgress(), xp: 5000 })).toHaveLength(20);
+    expect(encodeProgressRaw({ ...emptyProgress(), xp: 5000, medaillen: {} })).toHaveLength(20);
+  });
+  it('Medaillen überstehen den Hin- und Rückweg; Code hat 24 Zeichen und sechs Vierergruppen', () => {
+    const r = rng(33);
+    for (let k = 0; k < 300; k++) {
+      const s = randomState(r);
+      const medaillen: ProgressState['medaillen'] = { 'zeitfahren-ortsrunde': 3, 'parcours-acker': 1, ...(r() < 0.5 ? { 'zeitfahren-parkrunde': 2 as const } : {}) };
+      const mit: ProgressState = { ...s, medaillen };
+      expect(encodeProgressRaw(mit)).toHaveLength(24);
+      expect(encodeProgress(mit)).toMatch(/^GMA(-[0-9A-HJKMNP-TV-Z]{4}){6}$/);
+      expect(decodeProgress(encodeProgress(mit))).toEqual({ ok: true, state: mit });
+    }
+  });
+  it('Version 3: jeder Einzelzeichenfehler wird erkannt', () => {
+    const raw = encodeProgressRaw({ ...emptyProgress(), xp: 4321, medaillen: { 'zeitfahren-feldwegrunde': 2 } });
+    for (let i = 0; i < raw.length; i++) {
+      for (const ch of ALPHABET) {
+        if (ch === raw[i]) continue;
+        expect(decodeProgress(raw.slice(0, i) + ch + raw.slice(i + 1)).ok).toBe(false);
+      }
+    }
+  });
+  it('Länge 24 mit Präfix GMA und Trennstrichen wird gelesen, 22 Zeichen nicht', () => {
+    const s: ProgressState = { ...emptyProgress(), xp: 1200, medaillen: { 'zeitfahren-ortsrunde': 1 } };
+    const raw = encodeProgressRaw(s);
+    expect(decodeProgress(`gma ${raw.toLowerCase()}`)).toEqual({ ok: true, state: s });
+    expect(decodeProgress(raw.slice(0, 22))).toMatchObject({ ok: false, reason: 'length' });
+  });
+});
