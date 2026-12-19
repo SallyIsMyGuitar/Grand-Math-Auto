@@ -96,6 +96,7 @@ export function createApp(
     for (const id of ZAHLENHEIM_TEACHERS) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
     core.geloesteRaetsel.clear();
     for (const ort of RAETSEL_ORTE) if (progress.state.places.includes(ort)) core.geloesteRaetsel.add(ort);
+    core.begebenheiten?.erledigteSetzen(progress.state.begebenheiten ?? []);
     syncRaeume();
   };
   syncTeachers();

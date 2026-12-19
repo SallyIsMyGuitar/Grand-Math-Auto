@@ -11,7 +11,8 @@ import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
-import { Einblendungen, einblendungenFuer } from './einblendungen';
+import { Einblendungen, einblendungenFuer, type Einblendung } from './einblendungen';
+import { zieleVereinen } from '../missions/ziele';
 import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
 import type { SpezialMeldung, SpezialMotor } from '../missions/spezial';
@@ -182,7 +183,9 @@ export class Hud {
       return el;
     };
 
-    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, spezial?.ziele ?? null);
+    // BE-4: Zielmarken der Spezialmission und der Begebenheiten gemeinsam.
+    const ziele = spezial || core.begebenheiten ? zieleVereinen(spezial?.ziele, core.begebenheiten?.ziele) : null;
+    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, ziele);
     this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input);
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
     const b2 = q<HTMLButtonElement>('[data-slot="action2"]');
@@ -210,7 +213,7 @@ export class Hud {
       const einblendungen = new Einblendungen(root);
       this.einblendungen = einblendungen;
       const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
-      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, spezial?.ziele ?? null));
+      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, ziele));
       const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
       this.listen(buchKnopf, 'click', () => this.openBook());
       this.cleanups.push(() => this.buch?.destroy());
@@ -282,6 +285,11 @@ export class Hud {
       else if (ke.code === 'Tab' && this.paused) this.trapTab(ke);
     });
     this.listen(window, 'resize', () => this.minimap.resize());
+  }
+
+  /** BE-4: Einblendungen von außerhalb des Fortschritts (Begebenheiten). */
+  einblenden(items: readonly Einblendung[]): void {
+    this.einblendungen?.zeigen(items);
   }
 
   private listen(target: EventTarget, type: string, handler: (e: Event) => void, capture = false): void {

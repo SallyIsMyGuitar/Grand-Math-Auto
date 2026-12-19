@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – BE-4 Kleine Begebenheiten (BE-A5, 19.12.2026, 0.9.0-prototype unverändert)
+- Sechs kleine Begebenheiten ohne Mathematik: Person mit gelbem „!“ ansprechen, Ziel in Welt, Minimap und Entdeckerkarte, hingehen, bei Suchaufträgen zurück (`src/leben/begebenheiten.ts`, `src/scenes/leben/begebenheitenView.ts`).
+- Einmalig 20 XP je Begebenheit, Einblendung, Abschnitt „Begebenheiten“ im Abenteuerbuch; Spielstandscode Version 3 speichert erledigte Begebenheiten (Bits 84–89).
+- Minimap und Entdeckerkarte zeigen Ziele aus mehreren Quellen (`zieleVereinen`).
+- Tests: neu `tests/unit/begebenheiten.test.ts` (11), E2E `zahlenheim-leben.spec.ts` (+1). Enthält den Stand von PR #104 (Belohnungsspiele, Spielstandscode v3).
+
 ## Unveröffentlicht – BE-3 Reaktionen der Welt (BE-A4, 19.12.2026, 0.9.0-prototype unverändert)
 - Vogelschwärme fliegen auf, wenn man ihnen nahe kommt, und landen später woanders (`src/leben/voegel.ts`).
 - Springende Fische im Weiher, Glitzern auf dem Wasser, wehende Fahnen am Rathaus, schaukelnde Kinder, Schwimmende im Freibad (`src/scenes/leben/reaktionenView.ts`).

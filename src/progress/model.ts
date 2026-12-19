@@ -41,6 +41,12 @@ export const ZAHLENHEIM_DISCOVERY_PLACES = [
   'ort-entdeckung-grenzstein',
 ] as const;
 
+/**
+ * BE-4: die sechs kleinen Begebenheiten in Codereihenfolge (Bits 84–89 der Codeversion 3). IDs aus
+ * `src/leben/begebenheiten.ts`; die Reihenfolge darf nur mit einer neuen Codeversion geändert werden.
+ */
+export const ZAHLENHEIM_BEGEBENHEITEN = ['minka', 'strolch', 'ball', 'paket', 'brief', 'drachen'] as const;
+
 /** Alle zwölf Entdeckungsorte in Codereihenfolge. */
 export const ZAHLENHEIM_PLACES: readonly string[] = [...ZAHLENHEIM_SPECIAL_PLACES, ...ZAHLENHEIM_DISCOVERY_PLACES];
 
@@ -65,6 +71,8 @@ export interface ProgressState {
   readonly places: readonly string[];
   /** Auszeichnung „Volltreffer“: erstes Tor der Spielfigur beim Fußballspiel (FB-E1). Fehlt = nicht erreicht. */
   readonly volltreffer?: boolean;
+  /** BE-4: erledigte Begebenheiten (IDs aus `ZAHLENHEIM_BEGEBENHEITEN`), in Codereihenfolge. Fehlt = keine. */
+  readonly begebenheiten?: readonly string[];
   /** BS-E1: beste Medaille je Belohnungsspiel. Fehlt (oder fehlt ein Schlüssel) = keine Medaille. */
   readonly medaillen?: Readonly<Partial<Record<BelohnungsId, Medaille>>>;
 }
@@ -84,6 +92,8 @@ export type ProgressEvent =
   /** BS-E1: Belohnungsspiel durch den XP-Stand neu freigeschaltet. */
   | { readonly kind: 'belohnung_frei'; readonly spiel: BelohnungsId }
   /** BS-E1: Belohnungsspiel beendet; `neu` = bessere Medaille als bisher (dann gespeichert). Ohne XP. */
+  /** BE-4: Begebenheit erledigt (einmalig 20 XP). */
+  | { readonly kind: 'begebenheit'; readonly id: string }
   | { readonly kind: 'medaille'; readonly spiel: BelohnungsId; readonly medaille: Medaille | null; readonly neu: boolean };
 
 export interface ProgressChange {
@@ -245,6 +255,16 @@ export function scoreGoal(state: ProgressState): ProgressChange {
   return finish(state, next, [{ kind: 'tor', erstes: true }]);
 }
 
+/** BE-4: Begebenheit erledigt: einmalig 20 XP. Unbekannte oder schon erledigte IDs: nichts. */
+export function completeBegebenheit(state: ProgressState, id: string): ProgressChange {
+  const alle: readonly string[] = ZAHLENHEIM_BEGEBENHEITEN;
+  const bisher = state.begebenheiten ?? [];
+  if (!alle.includes(id) || bisher.includes(id)) return { state, events: [] };
+  const begebenheiten = alle.filter((b) => b === id || bisher.includes(b));
+  const next = addXp({ ...state, begebenheiten }, XP_REWARD.begebenheit);
+  return finish(state, next, [{ kind: 'begebenheit', id }]);
+}
+
 /** BS-E1: beste Medaille eines Belohnungsspiels (null = keine). */
 export function medailleVon(state: ProgressState, id: BelohnungsId): Medaille | null {
   return state.medaillen?.[id] ?? null;
@@ -266,6 +286,9 @@ export function recordMedal(state: ProgressState, id: BelohnungsId, medaille: Me
 /** Wurde seit `a` etwas erreicht, das gesichert werden sollte? (Vergleich über den Inhalt.) */
 export function sameProgress(a: ProgressState, b: ProgressState): boolean {
   if (BELOHNUNGSSPIELE.some((id) => medailleVon(a, id) !== medailleVon(b, id))) return false;
+  const ba = a.begebenheiten ?? [];
+  const bb = b.begebenheiten ?? [];
+  if (ba.length !== bb.length || ba.some((x, i) => bb[i] !== x)) return false;
   if (a.xp !== b.xp || !!a.volltreffer !== !!b.volltreffer || a.places.length !== b.places.length || a.places.some((p, i) => b.places[i] !== p)) return false;
   return ZAHLENHEIM_TEACHERS.every((id) => {
     const x = a.teachers[id];

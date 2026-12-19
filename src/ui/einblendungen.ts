@@ -8,6 +8,7 @@
 import { getTeacher } from '../characters';
 import { BELOHNUNG_TITEL, type ProgressEvent } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
+import { BEGEBENHEIT_XP, BEGEBENHEITEN } from '../leben/begebenheiten';
 
 export const EINBLENDUNG_DAUER_MS = 3000;
 const SICHERN_HINWEIS = 'Spielstand im Menü sichern';
@@ -45,6 +46,9 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         break;
       case 'belohnung_frei':
         out.push({ text: `Freigeschaltet: ${BELOHNUNG_TITEL[e.spiel]}`, zusatz: `Streckenposten: ${belohnungsspiel(e.spiel)?.ort ?? ''}` });
+        break;
+      case 'begebenheit':
+        out.push({ text: `Begebenheit geschafft: ${BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
         break;
       case 'master_badge':
         out.push({ text: 'Meisterabzeichen Zahlenheim!', zusatz: SICHERN_HINWEIS });

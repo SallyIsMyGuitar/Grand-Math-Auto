@@ -1,4 +1,5 @@
 import { LebenView } from './leben/lebenView';
+import { BegebenheitenView } from './leben/begebenheitenView';
 import Phaser from 'phaser';
 import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
@@ -49,6 +50,8 @@ export class GameScene extends Phaser.Scene {
   private footballGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   /** BE-1: Traktor, Furchen und Tiere. */
   private lebenView: LebenView | null = null;
+  /** BE-4: Personen, Marken und Gegenstände der Begebenheiten. */
+  private begebenheitenView: BegebenheitenView | null = null;
   private ballGfx: Phaser.GameObjects.Graphics | null = null;
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
@@ -221,6 +224,7 @@ export class GameScene extends Phaser.Scene {
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
     this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null) : null;
+    this.begebenheitenView = this.core.begebenheiten ? new BegebenheitenView(this, this.core.begebenheiten, this.glatt || passanten ? passant : null) : null;
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
     for (const { provider: v, look } of this.core.marketVendors) {
@@ -410,6 +414,7 @@ export class GameScene extends Phaser.Scene {
       if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
       this.hud.openDialog(interaction);
     }
+    this.begebenheitenMelden();
     if (!this.paused) {
       this.orteEntdecken();
       this.toreBuchen();
@@ -477,6 +482,16 @@ export class GameScene extends Phaser.Scene {
     for (const o of orteInReichweite(this.entdeckbar, this.progress.state.places, t.x, t.y)) this.progress.discoverPlace(o.id);
   }
 
+  /** BE-4: Meldungen der Begebenheiten als Einblendung; erledigte an den Fortschritt (einmalig 20 XP). */
+  private begebenheitenMelden(): void {
+    for (const m of this.core.begebenheiten?.takeMeldungen() ?? []) {
+      const b = m.begebenheit;
+      if (m.art === 'start') this.hud.einblenden([{ text: b.titel, zusatz: `Ziel: ${b.ziel.name} · auf der Karte markiert` }]);
+      else if (m.art === 'ziel') this.hud.einblenden([{ text: b.amZiel, ...(b.dank ? { zusatz: `Zurück zu ${b.person.name}` } : {}) }]);
+      else this.progress?.completeBegebenheit(b.id);
+    }
+  }
+
   /** FB-E1: neue Tore der Spielfigur beim Fußballspiel an den Fortschritt melden (Einblendung, einmalig XP). */
   private toreBuchen(): void {
     const f = this.core.football;
@@ -542,6 +557,7 @@ export class GameScene extends Phaser.Scene {
     });
     if (fb && this.ballGfx) this.ballGfx.setPosition(Math.round(fb.ball.x), Math.round(fb.ball.y));
     this.lebenView?.update(steps, this.chunkView());
+    this.begebenheitenView?.update(steps, this.core.interiorId === null ? this.core.getCameraTarget() : null);
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
       const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');

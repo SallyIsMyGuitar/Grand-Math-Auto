@@ -6,6 +6,7 @@ import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
 import { LebenSim, tierSatz } from '../leben';
+import { BEGEBENHEIT_PREFIX, Begebenheiten } from '../leben/begebenheiten';
 import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
 import { buildWalkGraph } from '../traffic/walkGraph';
@@ -133,6 +134,8 @@ export interface GameCoreOptions {
   football?: boolean;
   /** BE-1: Traktor und Tiere am Ortsrand; Standard wie `traffic`. */
   leben?: boolean;
+  /** BE-4: kleine Begebenheiten (nur Zahlenheim); Standard wie `leben`. */
+  begebenheiten?: boolean;
   /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, nur auf der Karte Zahlenheim. */
   belohnung?: boolean;
 }
@@ -196,6 +199,8 @@ export class GameCore {
   readonly football: FootballSim | null;
   /** BE-1: Traktor und Tiere am Ortsrand; null ohne Kartenquelle oder ohne Option. */
   readonly leben: LebenSim | null;
+  /** BE-4: kleine Begebenheiten mit ihren Personen; null außerhalb Zahlenheims oder ohne Option. */
+  readonly begebenheiten: Begebenheiten | null;
   /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer außerhalb Zahlenheims. */
   readonly belohnungsPosten: readonly Provider[];
   /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
@@ -224,6 +229,7 @@ export class GameCore {
     const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
     this.leben = (options.leben ?? options.traffic ?? false) && spec ? new LebenSim(spec, map.playerColliders, options.trafficSeed ? `${options.trafficSeed}-leben` : undefined) : null;
+    this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && spec?.id === 'zahlenheim' ? new Begebenheiten() : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
     this.belohnungsPosten = options.belohnung !== false && spec?.id === 'zahlenheim'
       ? BELOHNUNGSSPIEL_KATALOG.map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
@@ -405,6 +411,7 @@ export class GameCore {
     this.football?.step(dt, onFoot);
     this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
     this.traffic?.step(dt, this.trafficObstacles());
+    if (this.interiorId === null) this.begebenheiten?.update(this.player.x, this.player.y);
     for (const h of [...this.schrittHoerer]) h(dt);
   }
 
@@ -430,6 +437,7 @@ export class GameCore {
   /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge, Fußgänger und Fußballer. */
   private dynamicBodies(): { x: number; y: number; r: number }[] {
     const vendors = this.marketVendors.map(({ provider: p }) => ({ x: p.x, y: p.y, r: VERKAEUFER_RADIUS }));
+    for (const b of this.begebenheiten?.personen ?? []) vendors.push({ x: b.person.x, y: b.person.y, r: VERKAEUFER_RADIUS });
     return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
   }
 
@@ -674,6 +682,11 @@ export class GameCore {
       if (!t.name || !near(t.x, t.y) || t.art === 'ente') continue;
       out.push({ id: TIER_PREFIX + t.id, kind: 'passant', displayName: t.name, x: t.x, y: t.y, greeting: tierSatz(t.art, Number(t.id.split('-').pop())) });
     }
+    // BE-4: Personen der Begebenheiten; ihr Satz hängt vom Stand der Begebenheit ab.
+    for (const b of this.begebenheiten?.personen ?? []) {
+      if (!near(b.person.x, b.person.y)) continue;
+      out.push({ id: BEGEBENHEIT_PREFIX + b.id, kind: 'passant', displayName: b.person.name, x: b.person.x, y: b.person.y, greeting: this.begebenheiten!.satz(b.id) });
+    }
     return out;
   }
 
@@ -700,6 +713,7 @@ export class GameCore {
       if (provider.id.startsWith(PASSANT_PREFIX)) this.pedestrians?.talkTo(provider.id.slice(PASSANT_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(FUSSBALL_PREFIX)) this.football?.talkTo(provider.id.slice(FUSSBALL_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(TIER_PREFIX)) this.leben?.tiere.talkTo(provider.id.slice(TIER_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+      if (provider.id.startsWith(BEGEBENHEIT_PREFIX)) this.begebenheiten?.angesprochen(provider.id.slice(BEGEBENHEIT_PREFIX.length));
     }
     this.pendingInteraction = { provider, firstDiscovery };
   }

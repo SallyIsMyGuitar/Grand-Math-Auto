@@ -3,7 +3,7 @@
 import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import { COLORS } from '../config';
 import type { GameCore } from '../game/core';
-import type { Missionsziele } from '../missions/ziele';
+import type { ZielQuelle } from '../missions/ziele';
 import { ZAHLENHEIM_DISCOVERY_PLACES, ZAHLENHEIM_SPECIAL_PLACES, isTeacherId, type ProgressState } from '../progress';
 import type { KartenZeichner } from './abenteuerbuch';
 import { zeichneZiele } from './zielmarken';
@@ -45,7 +45,7 @@ export class Entdeckerkarte implements KartenZeichner {
 
   constructor(
     private readonly core: GameCore,
-    private readonly ziele: Missionsziele | null,
+    private readonly ziele: ZielQuelle | null,
     private readonly breite = 960,
   ) {}
 

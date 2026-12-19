@@ -34,7 +34,7 @@ Freiwillige Fahrspiele außerhalb der Mathematik. Sie werden über den XP-Stand 
 - **Abenteuerbuch:** Reiter „Auszeichnungen“, Abschnitt „Belohnungsspiele“ mit bester Medaille bzw. Freischaltgrenze.
 
 ## 4. Spielstandscode Version 3
-Version 3 hängt an die 84 Nutzbits der Version 2 einen Block „Begebenheiten“ (8 Bit, reserviert für BE-4, derzeit Nullbits) und 4 × 2 Bit Medaillen (0 keine, 1 Bronze, 2 Silber, 3 Gold) an: 100 Bit Nutzdaten, CRC-16, 4 Nullbits = 24 Zeichen (`GMA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX`). Ohne Medaille wird weiterhin der kürzere Code der Version 2 geschrieben; Codes der Versionen 1 und 2 bleiben gültig. Keine personenbezogenen Daten (N89).
+Version 3 hängt an die 84 Nutzbits der Version 2 einen Block „Begebenheiten“ (8 Bit: 6 Bit erledigte Begebenheiten aus BE-4, 2 reserviert) und 4 × 2 Bit Medaillen (0 keine, 1 Bronze, 2 Silber, 3 Gold) an: 100 Bit Nutzdaten, CRC-16, 4 Nullbits = 24 Zeichen (`GMA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX`). Ohne Medaille und ohne erledigte Begebenheit wird weiterhin der kürzere Code der Version 2 geschrieben; Codes der Versionen 1 und 2 bleiben gültig. Keine personenbezogenen Daten (N89).
 
 ## 5. Technik
 - `src/progress/belohnung.ts`: Kennungen, Freischaltgrenzen, Medaillen. `recordMedal` und Ereignisse `belohnung_frei`, `medaille` in `src/progress/model.ts`.

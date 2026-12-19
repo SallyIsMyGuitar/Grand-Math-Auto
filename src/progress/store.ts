@@ -7,6 +7,7 @@ import {
   discoverPlace,
   discoverTeacher,
   emptyProgress,
+  completeBegebenheit,
   recordMedal,
   recordMission,
   sameProgress,
@@ -96,6 +97,11 @@ export class ProgressStore {
   /** FB-E1: Tor der Spielfigur beim Fußballspiel. */
   scoreGoal(): readonly ProgressEvent[] {
     return this.apply(scoreGoal(this.current));
+  }
+
+  /** BE-4: Begebenheit erledigt (einmalig 20 XP). */
+  completeBegebenheit(id: string): readonly ProgressEvent[] {
+    return this.apply(completeBegebenheit(this.current, id));
   }
 
   /** BS-E1: Ergebnis eines Belohnungsspiels (beste Medaille, keine XP). */
