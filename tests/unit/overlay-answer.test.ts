@@ -25,10 +25,11 @@ function press(input: AnswerInput, type: AnswerType, text: string): AnswerInput 
 }
 
 describe('Eingabelogik (reine Aufbereitung)', () => {
-  it('number: Ziffern, Minus nur am Anfang, ein Dezimaltrennzeichen, Punkt wird zum Komma', () => {
+  it('number: Ziffern, Minus schaltet das Vorzeichen am Anfang, ein Dezimaltrennzeichen, Punkt wird zum Komma', () => {
     expect(press(EMPTY_INPUT, 'number', '-12,5').text).toBe('-12,5');
     expect(press(EMPTY_INPUT, 'number', '12.5').text).toBe('12,5');
-    expect(press(EMPTY_INPUT, 'number', '1-2').text).toBe('12');
+    expect(press(EMPTY_INPUT, 'number', '1-2').text).toBe('-12');
+    expect(press(EMPTY_INPUT, 'number', '-1-2').text).toBe('12');
     expect(press(EMPTY_INPUT, 'number', '1,2,3').text).toBe('1,23');
     expect(press(EMPTY_INPUT, 'number', '−3').text).toBe('-3');
     expect(press(EMPTY_INPUT, 'number', '3/4').text).toBe('34'); // kein Bruchstrich bei number
@@ -42,28 +43,80 @@ describe('Eingabelogik (reine Aufbereitung)', () => {
     i = applyKey(i, 'number', { type: 'clear' });
     expect(i.text).toBe('');
     expect(applyKey(EMPTY_INPUT, 'number', { type: 'backspace' }).text).toBe('');
+    expect(applyKey(EMPTY_INPUT, 'number', { type: 'fraction' })).toEqual(EMPTY_INPUT);
   });
 
   it('number: Länge bleibt unter der Validatorgrenze', () => {
     expect(press(EMPTY_INPUT, 'number', '1'.repeat(60)).text).toHaveLength(40);
   });
 
-  it('fraction: zwei Felder, Feldwechsel, negative Brüche, kein Dezimaltrennzeichen', () => {
-    let i = press(EMPTY_INPUT, 'fraction', '-3/4');
-    expect(i).toMatchObject({ num: '-3', den: '4', active: 'den' });
-    expect(serialize(i, 'fraction')).toBe('-3/4');
-    i = applyKey(i, 'fraction', { type: 'field', field: 'num' });
-    i = press(i, 'fraction', ',');
-    expect(i.num).toBe('-3');
-    i = applyKey(i, 'fraction', { type: 'backspace' });
-    expect(i.num).toBe('-');
-    expect(press(EMPTY_INPUT, 'fraction', '3/-4').den).toBe('-4');
-    expect(applyKey(i, 'fraction', { type: 'clear' })).toMatchObject({ num: '', den: '', active: 'num' });
+  it('fraction (BR-E1): ohne Bruchtaste eine ganze Zahl – 0 und 1 ohne Nenner', () => {
+    expect(serialize(press(EMPTY_INPUT, 'fraction', '0'), 'fraction')).toBe('0');
+    expect(serialize(press(EMPTY_INPUT, 'fraction', '1'), 'fraction')).toBe('1');
+    expect(serialize(press(EMPTY_INPUT, 'fraction', '-2'), 'fraction')).toBe('-2');
+    expect(press(EMPTY_INPUT, 'fraction', '12')).toMatchObject({ template: false, num: '12', den: '' });
+    expect(serialize(press(EMPTY_INPUT, 'fraction', '-'), 'fraction')).toBe('');
   });
 
-  it('fraction: Pfeiltasten wechseln das Feld; Entf leert; Backspace wirkt auf das aktive Feld', () => {
+  it('fraction (BR-E1): Bruchtaste übernimmt getippte Ziffern als Zähler und springt in den Nenner', () => {
+    const i = press(EMPTY_INPUT, 'fraction', '3/4');
+    expect(i).toMatchObject({ template: true, num: '3', den: '4', active: 'den', negative: false });
+    expect(serialize(i, 'fraction')).toBe('3/4');
+    // leere Zeile: leere Vorlage, Cursor im Zähler
+    const e = applyKey(EMPTY_INPUT, 'fraction', { type: 'fraction' });
+    expect(e).toMatchObject({ template: true, active: 'num' });
+    expect(press(e, 'fraction', '5')).toMatchObject({ num: '5', den: '' });
+    // erneute Bruchtaste in einer Vorlage: in den Nenner
+    expect(applyKey(press(e, 'fraction', '5'), 'fraction', { type: 'fraction' }).active).toBe('den');
+  });
+
+  it('fraction (BR-E1): Minus steht vor dem Bruch, egal wann es getippt wird', () => {
+    for (const keys of ['-1/17', '1/17-', '1-/17', '1/1-7']) {
+      const i = press(EMPTY_INPUT, 'fraction', keys);
+      expect(i, keys).toMatchObject({ negative: true, num: '1', den: '17' });
+      expect(serialize(i, 'fraction'), keys).toBe('-1/17');
+    }
+    // zweimal Minus hebt das Vorzeichen wieder auf
+    expect(serialize(press(EMPTY_INPUT, 'fraction', '-1/17-'), 'fraction')).toBe('1/17');
+    // Zähler und Nenner enthalten nur Ziffern
+    const i = press(EMPTY_INPUT, 'fraction', '-3/4,');
+    expect(i.num).toBe('3');
+    expect(i.den).toBe('4');
+  });
+
+  it('fraction (BR-E1): DEL wirkt auf das aktive Feld und löst eine leere Vorlage auf; AC leert alles', () => {
+    let i = press(EMPTY_INPUT, 'fraction', '-3/4');
+    i = applyKey(i, 'fraction', { type: 'backspace' });
+    expect(i).toMatchObject({ template: true, num: '3', den: '', active: 'den' });
+    expect(serialize(i, 'fraction')).toBe('-3/'); // unvollständig → Validator meldet „Nenner fehlt“
+    i = applyKey(i, 'fraction', { type: 'backspace' });
+    expect(i).toMatchObject({ template: false, num: '3', active: 'num' });
+    expect(serialize(i, 'fraction')).toBe('-3');
+    i = applyKey(i, 'fraction', { type: 'backspace' });
+    expect(i).toMatchObject({ num: '', negative: true });
+    i = applyKey(i, 'fraction', { type: 'backspace' });
+    expect(i).toEqual(EMPTY_INPUT);
+    // leerer Zähler bei gefülltem Nenner: Vorlage bleibt
+    let j = press(EMPTY_INPUT, 'fraction', '/');
+    j = applyKey(j, 'fraction', { type: 'field', field: 'den' });
+    j = press(j, 'fraction', '5');
+    j = applyKey(j, 'fraction', { type: 'field', field: 'num' });
+    expect(applyKey(j, 'fraction', { type: 'backspace' })).toMatchObject({ template: true, den: '5' });
+    expect(applyKey(press(EMPTY_INPUT, 'fraction', '-3/4'), 'fraction', { type: 'clear' })).toEqual(EMPTY_INPUT);
+  });
+
+  it('fraction: Feldwechsel nur mit Bruchvorlage', () => {
+    expect(applyKey(press(EMPTY_INPUT, 'fraction', '3'), 'fraction', { type: 'field', field: 'den' }).active).toBe('num');
+    expect(applyKey(press(EMPTY_INPUT, 'fraction', '3/4'), 'fraction', { type: 'field', field: 'num' }).active).toBe('num');
+  });
+
+  it('Tastenbelegung: Schrägstrich ist die Bruchtaste, Pfeiltasten wechseln das Feld, Entf leert', () => {
+    expect(keyToAction('/', 'fraction')).toEqual({ type: 'fraction' });
+    expect(keyToAction('/', 'number')).toBeNull();
     expect(keyToAction('ArrowRight', 'fraction')).toEqual({ type: 'field', field: 'den' });
+    expect(keyToAction('ArrowDown', 'fraction')).toEqual({ type: 'field', field: 'den' });
     expect(keyToAction('ArrowLeft', 'fraction')).toEqual({ type: 'field', field: 'num' });
+    expect(keyToAction('ArrowUp', 'fraction')).toEqual({ type: 'field', field: 'num' });
     expect(keyToAction('ArrowLeft', 'number')).toBeNull();
     expect(keyToAction('Delete', 'number')).toEqual({ type: 'clear' });
     expect(keyToAction('x', 'number')).toBeNull();
@@ -73,9 +126,31 @@ describe('Eingabelogik (reine Aufbereitung)', () => {
   it('serialize: unvollständige und leere Eingaben', () => {
     expect(serialize(EMPTY_INPUT, 'number')).toBe('');
     expect(serialize(EMPTY_INPUT, 'fraction')).toBe('');
-    expect(serialize({ ...EMPTY_INPUT, num: '3' }, 'fraction')).toBe('3/');
+    expect(serialize({ ...EMPTY_INPUT, template: true }, 'fraction')).toBe('');
+    expect(serialize({ ...EMPTY_INPUT, template: true, num: '3' }, 'fraction')).toBe('3/');
+    expect(serialize({ ...EMPTY_INPUT, template: true, den: '3' }, 'fraction')).toBe('/3');
     expect(serialize({ ...EMPTY_INPUT, choice: 'B' }, 'single_choice')).toBe('B');
     expect(serialize(EMPTY_INPUT, 'single_choice')).toBe('');
+  });
+
+  it('Bewertung der Rechner-Eingabe (Screenshots 19.12.2026): 0, 1 und −1/17', () => {
+    const v = (keys: string, n: number, d: number) =>
+      validateAnswer(serialize(press(EMPTY_INPUT, 'fraction', keys), 'fraction'), 'fraction', { n, d }, 'fraction_reduced', null);
+    expect(v('0', 0, 1).state).toBe('correct');
+    expect(v('1', 1, 1).state).toBe('correct');
+    expect(v('-1/17', -1, 17).state).toBe('correct');
+    // bisherige Schreibweisen bleiben gültig, ungekürzte bleiben Formfehler
+    expect(v('0/1', 0, 1).state).toBe('correct');
+    expect(v('1/1', 1, 1).state).toBe('correct');
+    expect(v('6/6', 1, 1).state).toBe('needs_form');
+    expect(v('0/5', 0, 1).state).toBe('needs_form');
+    // unvollständige Vorlage: Hinweis, kein Fehlversuch
+    const incomplete = v('3/', 3, 4);
+    expect(incomplete.state).toBe('invalid_input');
+    expect(incomplete.message).toContain('Nenner fehlt');
+    // fester Nenner: ganze Zahl reicht nicht
+    const fixed = validateAnswer('1', 'fraction', { n: 1, d: 1 }, 'fraction_denominator', 4);
+    expect(fixed.state).toBe('needs_form');
   });
 
   it('applyKey verändert den übergebenen Zustand nicht', () => {

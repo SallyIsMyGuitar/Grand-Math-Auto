@@ -21,6 +21,8 @@ Prüfreihenfolge: (1) Eingabesyntax, (2) Definitionsbereich, (3) mathematischer 
 
 **Formregeln:** `integer` – Eingabe als ganze Zahl (Nenner 1); wertgleiche Bruch-/Dezimalformen erhalten needs_form mit passendem Hinweis. `fraction_reduced` – vollständig gekürzter Bruch oder ganze Zahl; ungekürzte Endbrüche erhalten die Rückmeldung „Richtig gerechnet – kürze vollständig!“; Dezimaleingaben bei Bruchforderung ebenfalls needs_form. `fraction_denominator` – geforderter Zielnenner (z. B. 20/30 statt 2/3); die ungekürzte Zielform ist ausdrücklich erforderlich und korrekt. `any` – alle wertgleichen Darstellungen sind korrekt. Negative Nenner werden für den Wertvergleich kanonisch normalisiert (1/-2 = -1/2), die Ursprungseingabe bleibt für die Formprüfung erhalten. Bei ganzzahligen Ergebnissen aus Bruchrechnung ist die ganze Zahl (oder n/1) die geforderte Form; bei Ergebnis null ist 0 korrekt, 0/n erfordert Kürzung.
 
+**Eingabe im Aufgabenfenster (BR-E1, 19.12.2026):** Bruchaufgaben werden wie am Schultaschenrechner eingegeben. Ohne Bruchtaste übergibt das Fenster eine ganze Zahl (`0`, `1`, `-2`), mit Bruchtaste `Zähler/Nenner`; das Vorzeichen steht vor Zahl bzw. Bruch und wird als `-Zähler/Nenner` übergeben. Zähler und Nenner enthalten im Fenster nur Ziffern; der Parser nimmt ein Minus im Nenner weiterhin an (Formhinweis „positiver Nenner“). Eine unvollständige Vorlage ergibt `invalid_input` mit „Zähler fehlt.“ bzw. „Nenner fehlt.“.
+
 **Verbindliche Referenzfälle (als Unit-Tests festgeschrieben, tests/unit/math-validation.test.ts):**
 | Erwartung | Eingabe | Ergebnis |
 |---|---|---|

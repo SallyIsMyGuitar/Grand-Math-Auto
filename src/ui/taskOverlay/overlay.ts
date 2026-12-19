@@ -53,9 +53,11 @@ const HELP_NAMES: readonly string[] = ['Hilfe anfordern: Hinweis 1 anzeigen', 'H
 /** Tasten des Ziffernblocks: [Beschriftung, Eingabeaktion, zugängliche Bezeichnung]. */
 type KeyDef = readonly [label: string, action: KeyAction, name: string];
 const digit = (d: string): KeyDef => [d, { type: 'char', ch: d }, `Ziffer ${d}`];
-const MINUS_KEY: KeyDef = ['−', { type: 'char', ch: '-' }, 'Minuszeichen'];
+const MINUS_KEY: KeyDef = ['(−)', { type: 'char', ch: '-' }, 'Vorzeichen Minus ein oder aus'];
 const COMMA_KEY: KeyDef = [',', { type: 'char', ch: ',' }, 'Dezimalkomma'];
-const SWITCH_KEY: KeyDef = ['⇅', { type: 'field', field: 'den' }, 'Zwischen Zähler und Nenner wechseln'];
+/** Bruchtaste wie am Schultaschenrechner (BR-E1); die Beschriftung ist ein kleines Bruchsymbol. */
+const FRACTION_KEY: KeyDef = ['', { type: 'fraction' }, 'Bruch'];
+const SWITCH_KEY: KeyDef = ['▲▼', { type: 'field', field: 'den' }, 'Zwischen Zähler und Nenner wechseln'];
 
 export class TaskOverlay {
   private readonly parent: HTMLElement;
@@ -87,6 +89,9 @@ export class TaskOverlay {
 
   // Teile der aktuellen Aufgabe
   private fields: Partial<Record<'text' | 'num' | 'den', HTMLElement>> = {};
+  /** Bruchaufgaben: Vorzeichen vor Zahl bzw. Bruch und Container der Bruchvorlage. */
+  private signEl: HTMLElement | null = null;
+  private fractionEl: HTMLElement | null = null;
   private keys: HTMLButtonElement[] = [];
   private choiceButtons: HTMLButtonElement[] = [];
   private checkButton!: HTMLButtonElement;
@@ -259,6 +264,8 @@ export class TaskOverlay {
     this.meta = answerMeta(task);
     this.continueButton = null;
     this.fields = {};
+    this.signEl = null;
+    this.fractionEl = null;
     this.keys = [];
     this.choiceButtons = [];
 
@@ -340,13 +347,17 @@ export class TaskOverlay {
     const part = (text: string, name: string): HTMLElement => el('span', { class: 'gma-ov-ans-text', text, attrs: { 'data-ov': name } });
     let core: HTMLElement;
     if (task.answerType === 'fraction') {
-      core = el(
+      // Eingabe wie am Schultaschenrechner (BR-E1): ohne Bruchvorlage eine ganze Zahl, mit Bruchtaste ein Bruch;
+      // das Vorzeichen steht immer davor.
+      this.signEl = el('span', { class: 'gma-ov-sign', text: '−', attrs: { 'aria-hidden': 'true', 'data-ov': 'sign', hidden: '' } });
+      this.fractionEl = el(
         'span',
-        { class: 'gma-ov-fraction', attrs: { role: 'group', 'aria-label': 'Bruch' } },
+        { class: 'gma-ov-fraction', attrs: { role: 'group', 'aria-label': 'Ganze Zahl', 'data-ov': 'fraction' } },
         this.makeField('num', 'Zähler'),
         el('span', { class: 'gma-ov-bar', attrs: { 'aria-hidden': 'true', 'data-ov': 'bar' } }),
         this.makeField('den', 'Nenner'),
       );
+      core = el('span', { class: 'gma-ov-calc', attrs: { 'data-ov': 'calc-input' } }, this.signEl, this.fractionEl);
     } else {
       core = this.makeField('text', 'Antwort');
     }
@@ -368,6 +379,9 @@ export class TaskOverlay {
       area.append(core);
     }
     if (m.unit !== null) area.append(el('span', { class: 'gma-ov-unit', text: m.unit, attrs: { 'data-ov': 'unit' } }));
+    if (task.answerType === 'fraction') {
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Ganze Zahl: einfach tippen. Bruch: Bruchtaste oder „/“.', attrs: { 'data-ov': 'answer-hint' } }));
+    }
     return area;
   }
 
@@ -376,20 +390,31 @@ export class TaskOverlay {
       [digit('7'), digit('8'), digit('9')],
       [digit('4'), digit('5'), digit('6')],
       [digit('1'), digit('2'), digit('3')],
-      [MINUS_KEY, digit('0'), answerType === 'number' ? COMMA_KEY : SWITCH_KEY],
+      [MINUS_KEY, digit('0'), answerType === 'number' ? COMMA_KEY : FRACTION_KEY],
     ];
     const keypad = el('div', { class: 'gma-ov-keypad', attrs: { role: 'group', 'aria-label': answerType === 'number' ? 'Zahleneingabe' : 'Bruch eingeben', 'data-ov': 'keypad' } });
     const make = (label: string, action: KeyAction, name: string, extra = ''): HTMLButtonElement => {
       const b = el('button', { class: `gma-ov-key ${extra}`.trim(), text: label, attrs: { type: 'button', 'aria-label': name, 'data-key': action.type === 'char' ? action.ch : action.type === 'field' ? 'switch' : action.type } });
+      if (action.type === 'fraction') {
+        b.append(el('span', { class: 'gma-ov-key-frac', attrs: { 'aria-hidden': 'true' } }, el('span', { class: 'gma-ov-key-frac-box' }), el('span', { class: 'gma-ov-key-frac-bar' }), el('span', { class: 'gma-ov-key-frac-box' })));
+      }
       b.addEventListener('click', () => this.applyAction(action.type === 'field' && answerType === 'fraction' ? { type: 'field', field: this.input.active === 'num' ? 'den' : 'num' } : action), { signal: this.abort?.signal });
       this.keys.push(b);
       return b;
     };
     for (const row of rows) for (const [label, action, name] of row) keypad.append(make(label, action, name));
-    keypad.append(
-      make('⌫', { type: 'backspace' }, 'Letztes Zeichen löschen', 'gma-ov-key-wide'),
-      make('Leeren', { type: 'clear' }, 'Eingabe leeren', 'gma-ov-key-wide gma-ov-key-text'),
-    );
+    if (answerType === 'fraction') {
+      keypad.append(
+        make(SWITCH_KEY[0], SWITCH_KEY[1], SWITCH_KEY[2], 'gma-ov-key-fn gma-ov-key-text'),
+        make('DEL', { type: 'backspace' }, 'Letztes Zeichen löschen', 'gma-ov-key-fn gma-ov-key-text'),
+        make('AC', { type: 'clear' }, 'Eingabe leeren', 'gma-ov-key-fn gma-ov-key-text'),
+      );
+    } else {
+      keypad.append(
+        make('DEL', { type: 'backspace' }, 'Letztes Zeichen löschen', 'gma-ov-key-wide gma-ov-key-text'),
+        make('AC', { type: 'clear' }, 'Eingabe leeren', 'gma-ov-key-wide gma-ov-key-text'),
+      );
+    }
     return keypad;
   }
 
@@ -445,7 +470,7 @@ export class TaskOverlay {
     if (serialize(next, type) !== serialize(this.input, type)) this.lastSubmitted = null;
     this.input = next;
     this.refresh();
-    if (action.type === 'field' && type === 'fraction') this.fields[next.active]?.focus({ preventScroll: true });
+    if ((action.type === 'field' || action.type === 'fraction') && type === 'fraction' && next.template) this.fields[next.active]?.focus({ preventScroll: true });
   }
 
   /** Aktualisiert Feldinhalte, aktive Markierung und Schaltflächen aus dem Eingabezustand. */
@@ -463,8 +488,15 @@ export class TaskOverlay {
     };
     if (type === 'number') set('text', this.input.text, true);
     if (type === 'fraction') {
-      set('num', this.input.num, this.input.active === 'num');
-      set('den', this.input.den, this.input.active === 'den');
+      const { template, negative } = this.input;
+      this.fractionEl?.classList.toggle('no-template', !template);
+      this.fractionEl?.setAttribute('aria-label', `${negative ? 'Minus ' : ''}${template ? 'Bruch' : 'Ganze Zahl'}`);
+      if (this.signEl) this.signEl.hidden = !negative;
+      const den = this.fields.den;
+      if (den) den.hidden = !template;
+      set('num', this.input.num, !template || this.input.active === 'num');
+      set('den', this.input.den, template && this.input.active === 'den');
+      if (!template) this.fields.num?.setAttribute('aria-label', `Ganze Zahl${this.input.num === '' ? ', leer' : `: ${negative ? '−' : ''}${this.input.num}`}`);
     }
     for (const b of this.keys) b.disabled = !open;
     for (const b of this.choiceButtons) {

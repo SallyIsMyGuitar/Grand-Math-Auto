@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Bruch-Eingabe wie am Schultaschenrechner (BR-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Bruchaufgaben: eine Eingabezeile statt zweier fester Felder. Ziffern ergeben eine ganze Zahl (Ergebnis 0 oder 1 ohne „über 1“); die Bruchtaste (Symbol mit zwei Kästchen, auf der Tastatur „/“) legt die Bruchvorlage an, bereits getippte Ziffern werden zum Zähler, der Cursor springt in den Nenner.
+- Taste (−) bzw. „-“ schaltet das Vorzeichen um; es steht vor der Zahl bzw. vor dem Bruch, nie im Zähler oder Nenner. Gilt auch für Zahlaufgaben (Minus an beliebiger Stelle getippt schaltet das Vorzeichen am Anfang).
+- Tastenfeld Bruch: Ziffern, (−), Bruchtaste, ▲▼ (Zähler/Nenner), DEL, AC; Zahl: Ziffern, (−), Komma, DEL, AC. DEL in einem leeren Nenner löst die Bruchvorlage auf. Hinweiszeile unter dem Antwortfeld.
+- Validierung unverändert in der Wertung: `0/1`, `1/1`, `5/1` gelten weiter, ungekürzte Brüche (`6/6`, `0/5`) bleiben Formfehler; feste Zielnenner verlangen weiter einen Bruch. Neue Meldung „Zähler fehlt.“ bzw. „Nenner fehlt.“ bei unvollständiger Vorlage (ungültige Eingabe, kein Fehlversuch).
+- Tests: `overlay-answer.test.ts` (Rechner-Eingabe, Screenshot-Fälle 0, 1, −1/17), E2E `overlay/input.spec.ts` (neu: Rechner-Eingabe, Screenshot-Fälle), angepasste Eingabehilfen in Overlay-, Touch- und Lebenszyklus-Tests.
+
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.
 

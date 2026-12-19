@@ -396,6 +396,35 @@
   border-radius: 2px;
 }
 
+/* Eingabe wie am Schultaschenrechner (BR-E1): Vorzeichen vor Zahl bzw. Bruch, Bruchvorlage erst nach der Bruchtaste */
+.gma-ov-calc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gma-ov-sign {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gma-ov-sign[hidden],
+.gma-ov-field[hidden] {
+  display: none;
+}
+
+.gma-ov-fraction.no-template .gma-ov-bar {
+  display: none;
+}
+
+.gma-ov-answer-hint {
+  flex-basis: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  color: #4a4f55;
+}
+
 /* Antwortfeld und Rückmeldung haften am unteren Rand der Aufgabenspalte (P2.3.2.1, K05) */
 .gma-ov-left {
   padding-bottom: 0;
@@ -468,6 +497,33 @@
 
 .gma-ov-key-text {
   font-size: 20px;
+}
+
+.gma-ov-key-fn {
+  min-height: 52px;
+}
+
+/* Bruchtaste: zwei Kästchen über und unter einem Bruchstrich */
+.gma-ov-key-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.gma-ov-key-frac-box {
+  width: 16px;
+  height: 13px;
+  border: 2.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.gma-ov-key-frac-bar {
+  width: 26px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
 }
 
 .gma-ov-actions {

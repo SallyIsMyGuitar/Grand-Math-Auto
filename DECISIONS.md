@@ -1621,3 +1621,10 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | FB-A1 | Auftrag des Game Directors vom 17.12.2026: Wer beim Fußballspiel auf dem Fußballplatz mit der Spielfigur ein Tor schießt, bekommt Sonder-XP bzw. einen Sonderpunkt. Löst „Ball anstoßen ohne Folgen“ aus LW-5 ab. | `SPIELSYSTEM.md` 3.1, 4, 6; `LEBENDIGE_WELT.md` LW-5 |
 | FB-E1 | Belohnung (Entscheidungskarte, abweichend von der Empfehlung „10 XP je Tor für die ersten 10 Tore“): **das erste Tor einmalig 30 XP und die Auszeichnung „Volltreffer“**, jedes weitere Tor nur die Einblendung „Tor!“. Ein Tor zählt, wenn die Spielfigur den Ball zuletzt berührt hat (beide Tore). Volltreffer wird im Spielstandscode gesichert (Version 2, Version 1 bleibt lesbar) und zählt nicht zum Meisterabzeichen. | `src/traffic/football.ts`, `src/progress/model.ts`, `src/progress/code.ts` |
+
+## Bruch-Eingabe wie am Schultaschenrechner (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BR-A1 | Auftrag des Game Directors vom 19.12.2026 (Screenshots): Bei Ergebnis 0 bzw. 1 „0 Eintel“/„1 Eintel“ eingeben zu müssen ist unsinnig, 0 und 1 müssen direkt eingebbar sein; bei negativen Ergebnissen steht das Minus vor dem Bruch. Nachtrag: „frei tippen“ wie am in der Schule verwendeten Taschenrechner. | BR-E1 |
+| BR-E1 | Go zur vorgelegten Skizze („Setze um, wie du es empfiehlst“): Bruchaufgaben haben eine Eingabezeile im Stil des Schultaschenrechners (Mathe-Modus): ohne Bruchtaste eine ganze Zahl, Bruchtaste legt die Bruchvorlage an (getippte Ziffern → Zähler, Cursor → Nenner), Vorzeichentaste (−) vor Zahl bzw. Bruch, ▲▼ bzw. Pfeiltasten wechseln Zähler/Nenner, DEL/AC. Zahlaufgaben erhalten dieselbe Vorzeichenlogik. Auswertung unverändert (alte Schreibweisen n/1 weiter gültig). Nicht enthalten: gemischte Zahlen (AF18 bleibt offen) und Einfügen mitten in einer Zahl. Eigene Tastengestaltung ohne Markenbezug. Ergänzt T137. | `src/ui/taskOverlay/answer.ts`, `overlay.ts`, `overlay.css`; Meldung „Zähler/Nenner fehlt.“ in `src/math/validation.ts`; MATH_VALIDATION.md |
+

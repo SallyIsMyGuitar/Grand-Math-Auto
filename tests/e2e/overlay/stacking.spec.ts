@@ -79,7 +79,7 @@ const STATES: { name: string; prepare: (page: Page) => Promise<void> }[] = [
     name: 'Rückmeldung sichtbar',
     prepare: async (page) => {
       await typeKeypad(page, '1');
-      await ov(page, 'field-den').click();
+      await ov(page, 'keypad').locator('[data-key="fraction"]').click();
       await typeKeypad(page, '1');
       await ov(page, 'check').click();
       await expect(ov(page, 'feedback')).not.toBeEmpty();
@@ -96,7 +96,7 @@ const STATES: { name: string; prepare: (page: Page) => Promise<void> }[] = [
     name: 'Rückmeldung und Hinweis zugleich',
     prepare: async (page) => {
       await typeKeypad(page, '1');
-      await ov(page, 'field-den').click();
+      await ov(page, 'keypad').locator('[data-key="fraction"]').click();
       await typeKeypad(page, '1');
       await ov(page, 'check').click();
       await ov(page, 'help-button').click();
@@ -132,7 +132,7 @@ test.describe('Issue #26: Abbruchdialog liegt über allen Aufgabeninhalten', () 
     await expect(ov(page, 'confirm-stay')).toBeFocused();
     const before = await page.evaluate(() => document.querySelector('[data-ov="root"]')!.innerHTML);
     // Klick auf die Mitte der Hintergrundelemente trifft den Dialog, nicht das Element dahinter.
-    for (const name of ['field-den', 'help-button', 'check']) {
+    for (const name of ['field-num', 'help-button', 'check']) {
       const r = (await ov(page, name).boundingBox())!;
       await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
     }
@@ -161,7 +161,7 @@ test.describe('Issue #26: Abbruchdialog liegt über allen Aufgabeninhalten', () 
     await openTestView(page, taskQuery(fraction.generator, fraction.level, fraction.seed));
     await page.addStyleTag({ content: '.gma-ov-confirm { z-index: auto !important; } .gma-ov-panel { isolation: auto !important; z-index: auto !important; }' });
     await typeKeypad(page, '1');
-    await ov(page, 'field-den').click();
+    await ov(page, 'keypad').locator('[data-key="fraction"]').click();
     await typeKeypad(page, '1');
     await ov(page, 'check').click();
     await ov(page, 'abort').click();
