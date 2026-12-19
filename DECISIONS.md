@@ -1621,3 +1621,9 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | FB-A1 | Auftrag des Game Directors vom 17.12.2026: Wer beim Fußballspiel auf dem Fußballplatz mit der Spielfigur ein Tor schießt, bekommt Sonder-XP bzw. einen Sonderpunkt. Löst „Ball anstoßen ohne Folgen“ aus LW-5 ab. | `SPIELSYSTEM.md` 3.1, 4, 6; `LEBENDIGE_WELT.md` LW-5 |
 | FB-E1 | Belohnung (Entscheidungskarte, abweichend von der Empfehlung „10 XP je Tor für die ersten 10 Tore“): **das erste Tor einmalig 30 XP und die Auszeichnung „Volltreffer“**, jedes weitere Tor nur die Einblendung „Tor!“. Ein Tor zählt, wenn die Spielfigur den Ball zuletzt berührt hat (beide Tore). Volltreffer wird im Spielstandscode gesichert (Version 2, Version 1 bleibt lesbar) und zählt nicht zum Meisterabzeichen. | `src/traffic/football.ts`, `src/progress/model.ts`, `src/progress/code.ts` |
+
+## Erkundung beleben (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BE-A1 | Auftrag des Game Directors vom 19.12.2026: Die Spielwelt bleibt so groß (kein Zoom, kein Beschnitt); stattdessen wird sie belebter, „Die Schüler müssen bei der Erkundung was erleben können!“. Go für die Pakete BE-1 (Traktor und Tiere am Ortsrand), BE-2 (Zug mit Bahnübergang), BE-3 (Reaktionen der Welt, übernimmt LW-4) und BE-4 (kleine Begebenheiten ohne Mathematik). | `LEBENDIGE_WELT.md` 12 |
+| BE-A2 | Umsetzung BE-1 im Rahmen des Go: Traktor auf Acker Ost (Acker Süd bleibt für den Parcours frei), 4 Kühe, 6 Schafe, 5 Enten, 1 Hund; Tiere zählen nicht als Personen (W-E1 unverändert); Kühe, Schafe und Hund ansprechbar mit kurzen Sätzen; keine neuen Asset-Dateien. Werte vorläufig. | `src/leben/`, `src/scenes/leben/` |

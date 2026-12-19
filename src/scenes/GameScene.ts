@@ -1,3 +1,4 @@
+import { LebenView } from './leben/lebenView';
 import Phaser from 'phaser';
 import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
@@ -44,6 +45,8 @@ export class GameScene extends Phaser.Scene {
   private pedestrianGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   /** Fußballer und Ball (LW-5), gleiche Reihenfolge wie `core.football.players`. */
   private footballGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
+  /** BE-1: Traktor, Furchen und Tiere. */
+  private lebenView: LebenView | null = null;
   private ballGfx: Phaser.GameObjects.Graphics | null = null;
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
@@ -210,6 +213,8 @@ export class GameScene extends Phaser.Scene {
     const fussball = this.pixel && ensureFussballTextures(this);
     this.footballGfx = (this.core.football?.players ?? []).map((q) => (this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
+    // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
+    this.lebenView = this.core.leben ? new LebenView(this, this.core.leben) : null;
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
     for (const { provider: v, look } of this.core.marketVendors) {
@@ -519,6 +524,7 @@ export class GameScene extends Phaser.Scene {
       else g.setPosition(q.x, q.y);
     });
     if (fb && this.ballGfx) this.ballGfx.setPosition(Math.round(fb.ball.x), Math.round(fb.ball.y));
+    this.lebenView?.update(steps);
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
       const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');
