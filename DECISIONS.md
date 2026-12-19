@@ -1621,3 +1621,11 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 |---|---|---|
 | FB-A1 | Auftrag des Game Directors vom 17.12.2026: Wer beim Fußballspiel auf dem Fußballplatz mit der Spielfigur ein Tor schießt, bekommt Sonder-XP bzw. einen Sonderpunkt. Löst „Ball anstoßen ohne Folgen“ aus LW-5 ab. | `SPIELSYSTEM.md` 3.1, 4, 6; `LEBENDIGE_WELT.md` LW-5 |
 | FB-E1 | Belohnung (Entscheidungskarte, abweichend von der Empfehlung „10 XP je Tor für die ersten 10 Tore“): **das erste Tor einmalig 30 XP und die Auszeichnung „Volltreffer“**, jedes weitere Tor nur die Einblendung „Tor!“. Ein Tor zählt, wenn die Spielfigur den Ball zuletzt berührt hat (beide Tore). Volltreffer wird im Spielstandscode gesichert (Version 2, Version 1 bleibt lesbar) und zählt nicht zum Meisterabzeichen. | `src/traffic/football.ts`, `src/progress/model.ts`, `src/progress/code.ts` |
+
+## Auffällige Gebäudetüren (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| TG-A1 | Auftrag des Game Directors vom 19.12.2026: Die Türen der betretbaren Gebäude sind zu unauffällig; sie sollen eher wie bei Rollenspielen auf Handheld-Konsolen aussehen. Eigene Gestaltung in Palette v2, keine fremden Grafiken oder Marken. Go zur vorgelegten Skizze mit Vorher-Nachher-Bildern („go“). | Paket TG-1 (`src/scenes/tuerOptik.ts`, `interiorView.ts`) |
+| TG-E1 | Leuchten (Entscheidungskarte, Empfehlung, mit dem Go übernommen): **nur in Spielernähe**. Die Fußmatte bekommt einen weichen weißen Rahmen, solange die Spielfigur zu Fuß draußen höchstens 112 px entfernt ist; Zyklus 96 Simulationsschritte. Bewusst weiß und langsamer als der gelb-orange blinkende Lehrkraft-Pfeil (LK-E1), damit beide unterscheidbar bleiben. Verschlossene besondere Räume (SM-E1) leuchten nicht. | eine Grafik für alle Matten, nur bei Annäherung neu gezeichnet |
+
+**Technische Festlegungen in TG-1 (keine Konzeptänderung, zur Prüfung im Review):** Fassadenfeld 34 × 16 px in der Gebäudekante, Fußmatte 20 × 7 px vor der Stufe; Form in Türkoordinaten und je Türseite gedreht; Vordach bei allen Gebäuden rot-weiß; Eiskeller-Tür um 10 px verschoben (Versatz −30), damit das Fassadenfeld nicht über die Gebäudeecke ragt.

@@ -5,6 +5,7 @@ import { PALETTE_V2 as P, stufe } from './chunks/palette';
 import { passantBild } from './pixelArt/passanten';
 import { createPixelPassant } from './pixelArt/pixelLayer';
 import { createPedestrianGraphic } from './worldRenderer';
+import { MATTE, TUER_FORM, mattenLeuchten, tuerRechteck } from './tuerOptik';
 
 // Darstellung der betretbaren Gebäude: Türblätter an den Außenwänden und die Innenräume außerhalb der Kartenfläche.
 // IR-1: Jeder Raum zeigt Boden, Wandfarbe, Einrichtung und Wandschmuck seines Gebäudes (Daten in `src/interiors/rooms.ts`),
@@ -17,27 +18,55 @@ const NPC_DEPTH = 4;
 
 type G = Phaser.GameObjects.Graphics;
 
-/** Türblatt mit Rahmen, Klinke und Stufe auf der Gebäudekante. */
+/** TG-1: Außentüren im Handheld-Stil (Form in `tuerOptik.ts`), je Türseite gedreht. */
 export function drawDoors(scene: Phaser.Scene, doors: readonly Door[]): G {
   const g = scene.add.graphics().setDepth(DOOR_DEPTH);
   for (const d of doors) {
-    const m = d.mark;
-    const vertical = d.side === 'O' || d.side === 'W';
-    g.fillStyle(P.N5, 1);
-    if (vertical) g.fillRect(d.side === 'O' ? m.x + m.w : m.x - 4, m.y - 2, 4, m.h + 4);
-    else g.fillRect(m.x - 2, d.side === 'S' ? m.y + m.h : m.y - 4, m.w + 4, 4);
-    g.fillStyle(P.N1, 1);
-    g.fillRect(m.x - 1, m.y - 1, m.w + 2, m.h + 2);
-    g.fillStyle(P.H2, 1);
-    g.fillRect(m.x, m.y, m.w, m.h);
-    g.fillStyle(P.H3, 1);
-    if (vertical) g.fillRect(m.x + 1, m.y + 1, m.w - 2, 1);
-    else g.fillRect(m.x + 1, m.y + 1, 1, m.h - 2);
-    g.fillStyle(P.A1, 1);
-    if (vertical) g.fillRect(m.x + Math.floor(m.w / 2) - 1, m.y + m.h - 6, 2, 2);
-    else g.fillRect(m.x + m.w - 6, m.y + Math.floor(m.h / 2) - 1, 2, 2);
+    for (const t of TUER_FORM) {
+      const r = tuerRechteck(d, t.u0, t.v0, t.u1, t.v1);
+      g.fillStyle(t.farbe, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+    }
   }
   return g;
+}
+
+/** TG-1: weißer Leuchtrahmen um die Fußmatten; eine Grafik, nur neu gezeichnet, wenn eine Tür in Spielernähe ist. */
+class MattenLeuchten {
+  private readonly g: G;
+  private readonly matten: { r: Rect; mitte: { x: number; y: number }; raum: string }[];
+  private aktiv = false;
+
+  constructor(scene: Phaser.Scene, doors: readonly Door[]) {
+    this.g = scene.add.graphics().setDepth(DOOR_DEPTH + 0.1);
+    this.matten = doors.map((d) => {
+      const r = tuerRechteck(d, MATTE.u0 - 2, MATTE.v0 - 2, MATTE.u1 + 2, MATTE.v1 + 2);
+      return { r, mitte: { x: r.x + r.w / 2, y: r.y + r.h / 2 }, raum: d.interiorId };
+    });
+  }
+
+  update(steps: number, spieler: { x: number; y: number } | null, gesperrt: ReadonlySet<string>): void {
+    if (this.aktiv) this.g.clear();
+    this.aktiv = false;
+    if (!spieler) return;
+    for (const m of this.matten) {
+      // Verschlossene besondere Räume (SM-E1) leuchten nicht, sie öffnen sich ja nicht.
+      if (gesperrt.has(m.raum)) continue;
+      const a = mattenLeuchten(steps, Math.hypot(spieler.x - m.mitte.x, spieler.y - m.mitte.y));
+      if (a <= 0) continue;
+      this.aktiv = true;
+      const r = m.r;
+      this.g.fillStyle(P.N8, a);
+      this.g.fillRect(r.x, r.y, r.w, 2);
+      this.g.fillRect(r.x, r.y + r.h - 2, r.w, 2);
+      this.g.fillRect(r.x, r.y + 2, 2, r.h - 4);
+      this.g.fillRect(r.x + r.w - 2, r.y + 2, 2, r.h - 4);
+    }
+  }
+
+  destroy(): void {
+    this.g.destroy();
+  }
 }
 
 const col = (name: string): number => (P as Record<string, number>)[name] ?? P.N5;
@@ -847,22 +876,36 @@ function drawDecor(g: G, d: Decor): void {
 
 const WAND_DEKO = new Set<Decor['kind']>(['fenster', 'buntglas', 'bild', 'uhr', 'tafel', 'stadtplan', 'wimpel', 'dartscheibe', 'werkzeugwand', 'basketballkorb', 'sprossenwand', 'rettungsring', 'preistafel', 'kreuz', 'regalbrett']);
 
-/** Ausgang: Öffnung, Fußmatte und Pfeil durch die Tür hinaus. */
+/** Ausgang: Öffnung mit dunklem Türrahmen (TG-1), Fußmatte wie draußen und Pfeil durch die Tür hinaus. */
 function drawExit(g: G, room: Interior): void {
   const m = room.exitMark;
   const e = room.exitDir;
+  const vertical = e.x !== 0;
+  // Türrahmen: dunkle Pfosten mit Holzkern beidseits der Öffnung, quer durch die Wand
+  g.fillStyle(P.N1, 1);
+  if (vertical) g.fillRect(m.x, m.y - 4, m.w, m.h + 8);
+  else g.fillRect(m.x - 4, m.y, m.w + 8, m.h);
+  g.fillStyle(P.H2, 1);
+  if (vertical) {
+    g.fillRect(m.x + 1, m.y - 3, m.w - 2, 2);
+    g.fillRect(m.x + 1, m.y + m.h + 1, m.w - 2, 2);
+  } else {
+    g.fillRect(m.x - 3, m.y + 1, 2, m.h - 2);
+    g.fillRect(m.x + m.w + 1, m.y + 1, 2, m.h - 2);
+  }
   g.fillStyle(P.N0, 1);
   g.fillRect(m.x, m.y, m.w, m.h);
-  // Fußmatte innen vor der Öffnung
-  const vertical = e.x !== 0;
+  // Fußmatte innen vor der Öffnung, gestaltet wie die Matte vor der Außentür
   const mat: Rect = vertical
     ? { x: e.x > 0 ? m.x - 10 : m.x + m.w + 2, y: m.y + 2, w: 8, h: m.h - 4 }
     : { x: m.x + 2, y: e.y > 0 ? m.y - 10 : m.y + m.h + 2, w: m.w - 4, h: 8 };
-  g.fillStyle(P.R2, 1);
+  g.fillStyle(P.R1, 1);
   g.fillRect(mat.x, mat.y, mat.w, mat.h);
-  g.fillStyle(P.R3, 1);
-  if (vertical) g.fillRect(mat.x + 2, mat.y + 2, 1, mat.h - 4);
-  else g.fillRect(mat.x + 2, mat.y + 2, mat.w - 4, 1);
+  g.fillStyle(P.R2, 1);
+  g.fillRect(mat.x + 1, mat.y + 1, mat.w - 2, mat.h - 2);
+  g.fillStyle(P.R4, 1);
+  if (vertical) g.fillRect(mat.x + 3, mat.y + 3, 2, mat.h - 6);
+  else g.fillRect(mat.x + 3, mat.y + 3, mat.w - 6, 2);
   // Pfeil zeigt aus dem Raum
   const cx = m.x + m.w / 2;
   const cy = m.y + m.h / 2;
@@ -942,6 +985,7 @@ function drawRoom(scene: Phaser.Scene, room: Interior, seed: number): Phaser.Gam
 export class InteriorView {
   private readonly objects: Phaser.GameObjects.GameObject[] = [];
   private readonly npcs: { gfx: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics; facing: number }[] = [];
+  private leuchten: MattenLeuchten | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -953,6 +997,7 @@ export class InteriorView {
   ) {
     if (interiors.length === 0) return;
     this.objects.push(drawDoors(scene, doors));
+    this.leuchten = new MattenLeuchten(scene, doors);
     interiors.forEach((room, i) => {
       this.objects.push(...drawRoom(scene, room, i * 3));
       for (const person of room.people) {
@@ -963,13 +1008,16 @@ export class InteriorView {
     });
   }
 
-  /** Leerlaufbewegung der NPCs (feste Blickrichtung je Person). */
-  update(steps: number): void {
+  /** Leerlaufbewegung der NPCs (feste Blickrichtung je Person); `spieler` = Spielfigur zu Fuß draußen, sonst `null`. */
+  update(steps: number, spieler: { x: number; y: number } | null = null, gesperrt: ReadonlySet<string> = new Set()): void {
+    this.leuchten?.update(steps, spieler, gesperrt);
     for (const n of this.npcs) if (n.gfx instanceof Phaser.GameObjects.Image) n.gfx.setFrame(passantBild(n.facing, false, 0, steps));
   }
 
   destroy(): void {
     for (const o of this.objects.splice(0)) o.destroy();
+    this.leuchten?.destroy();
+    this.leuchten = null;
     for (const n of this.npcs.splice(0)) n.gfx.destroy();
   }
 }

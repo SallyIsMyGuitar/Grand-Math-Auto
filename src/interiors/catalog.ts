@@ -249,7 +249,8 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     id: 'innen-eiskeller',
     label: 'Eiskeller',
     template: 'stall',
-    doors: [{ buildingId: 'bau-so-eiskeller', side: 'W', offset: -40 }],
+    // TG-1: -30 statt -40, damit Fassadenfeld und Vordach der Tür ganz auf der Gebäudewand liegen.
+    doors: [{ buildingId: 'bau-so-eiskeller', side: 'W', offset: -30 }],
     sperrOrt: 'ort-besonderer-unterirdisch',
     npc: { id: 'npc-eiskeller', displayName: 'Heimatforscher Herr Frost', greeting: 'Brrr! Früher hat man hier im Winter Eisblöcke eingelagert, damit es im Sommer kühle Getränke gab.', look: 586 },
   },

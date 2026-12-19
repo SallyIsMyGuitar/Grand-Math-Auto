@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Auffällige Gebäudetüren im Handheld-Stil (TG-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Außentüren: helles Fassadenfeld mit rot-weißem Vordach in der Gebäudekante, dunkler Rahmen, zweiflügeliges Türblatt mit Fenstern, helle Stufe und rote Fußmatte vor dem Gebäude (`src/scenes/tuerOptik.ts`, Zeichnung in `interiorView.ts`). Dieselbe Form für alle Türseiten, gedreht nach der Seite (IR-2).
+- Fußmatte leuchtet weiß und ruhig auf, wenn die Spielfigur zu Fuß draußen in der Nähe ist (112 px); verschlossene besondere Räume leuchten nicht.
+- Innenausgänge mit dunklem Türrahmen und gleicher Fußmatte.
+- Eiskeller-Tür 10 px nach unten verschoben (Versatz −30 statt −40), damit das Fassadenfeld ganz auf der Wand liegt.
+- Tests: neu `tuerOptik.test.ts` (Palette, Lage aller 21 Türen, Drehung, Leuchten).
+
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.
 
