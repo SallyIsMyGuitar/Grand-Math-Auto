@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Weltenauswahl im Stil des Spiels (WA-1, 19.12.2026, 0.9.0-prototype unverändert)
+- Startbildschirm: Hintergrund und Kartenbilder aus dem Spiel im glatten Stil (Marktplatz, Schulhof, Freibad, Bauernhof) statt der Pixel-Weltschicht; aufgenommen mit `scripts/startbilder.mjs`, Quellen `art/start/`, Auslieferung als Byte-Kopie nach `art/atlas/` (Sollbestand 420 Dateien), Assetregister ergänzt.
+- Welt 1 zeigt die Porträtreihe der acht Lehrkräfte (O-5). „Spielen“ als gelbe Taste wie „Weiterspielen“, „Spielstand laden“ und „Laden“ als Panel-Tasten wie „Zur Weltenauswahl“, Eingabefeld als eingelassene Fläche wie im Anbieterdialog.
+- Testkennungen, Ablauf, Fokusfalle und Spielstandscode unverändert. Tests: `auslieferung.test.ts` und `assets-serie.test.ts` (Sollbestand), E2E Weltenauswahl um die Porträtreihe ergänzt.
+
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.
 

@@ -7,6 +7,7 @@
  */
 
 import { decodeProgress, rankFor, starCount, type ProgressStore } from '../progress';
+import { PORTRAETS } from './portraits';
 
 /** Ereignis, mit dem das Pausemenü die Rückkehr zur Weltenauswahl anfordert (auf der HUD-Wurzel, sprudelnd). */
 export const WELTENAUSWAHL_EREIGNIS = 'gma:weltenauswahl';
@@ -198,6 +199,17 @@ export class Weltenauswahl {
   }
 }
 
+/**
+ * WA-1: Porträtreihe der Lehrkräfte von Zahlenheim auf der spielbaren Karte (O-5, gleiche Bilder wie im Dialog).
+ * Rein dekorativ: der Name der Welt steht im aria-label der Karte, die Bilder sind ausgeblendet.
+ */
+function lehrkraftReihe(): string {
+  const bilder = Object.values(PORTRAETS)
+    .map((src) => `<img class="wa-portraet" src="${src}" alt="" width="32" height="32" draggable="false" />`)
+    .join('');
+  return `<span class="wa-lehrkraefte" data-testid="wa-lehrkraefte" aria-hidden="true"><span class="wa-lehrkraefte-text">Hier warten deine Lehrkräfte</span><span class="wa-portraets">${bilder}</span></span>`;
+}
+
 function karte(w: WeltEintrag): string {
   const status = w.spielbar
     ? '<span class="wa-status wa-status-spielen">Spielen</span>'
@@ -214,6 +226,7 @@ function karte(w: WeltEintrag): string {
                   <span class="wa-umfang">${w.umfang}</span>
                   ${ort}
                 </span>
+                ${w.spielbar ? lehrkraftReihe() : ''}
                 ${status}
               </button>
             </li>`;
