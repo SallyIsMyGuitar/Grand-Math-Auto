@@ -5,9 +5,11 @@
  */
 import Phaser from 'phaser';
 import type { LebenSim, FeldTraktor } from '../../leben';
+import type { WorldSpecV2 } from '../../world/spec/types';
 import { PFLUG_BAHN, type Furche } from '../../leben/traktor';
 import { SPRITE_ATLAS_KEY } from '../pixelArt/assets';
 import { fahrzeugArtBild } from '../pixelArt/frames';
+import { ZugView } from './zugView';
 import { TIER_SKALA, TIER_VARIANTEN, ensureTierTexturen, tierBild, tierTextur } from './tierTexturen';
 
 const FURCHEN_TIEFE = 0.5;
@@ -59,17 +61,20 @@ class TraktorView {
 export class LebenView {
   private readonly traktoren: TraktorView[];
   private readonly tiere: Phaser.GameObjects.Image[];
+  private readonly zug: ZugView | null;
 
-  constructor(scene: Phaser.Scene, private readonly leben: LebenSim) {
+  constructor(scene: Phaser.Scene, private readonly leben: LebenSim, uebergang: { x: number; y0: number; y1: number } | null) {
     ensureTierTexturen(scene);
     this.traktoren = leben.traktoren.map((t) => new TraktorView(scene, t));
     this.tiere = leben.tiere.tiere.map((t, i) =>
       scene.add.image(0, 0, tierTextur(t.art, i % TIER_VARIANTEN[t.art]), 'steh').setScale(TIER_SKALA).setDepth(t.art === 'ente' ? 1 : TIER_TIEFE),
     );
+    this.zug = leben.zug && uebergang ? new ZugView(scene, leben.zug, uebergang) : null;
   }
 
   update(steps: number): void {
     for (const v of this.traktoren) v.update();
+    this.zug?.update(steps);
     this.leben.tiere.tiere.forEach((t, i) => {
       const g = this.tiere[i];
       if (!g) return;
@@ -80,4 +85,12 @@ export class LebenView {
       g.setPosition(Math.round(t.x * 4) / 4, Math.round(t.y * 4) / 4).setFrame(tierBild(t.art, t.moving, t.walked, steps, i));
     });
   }
+}
+
+/** BE-2: Warnlichter am geschlossenen Bahnübergang (Sperre am Ostende der Bahnhofstraße), je eins nördlich und südlich der Fahrbahn. */
+export function bahnuebergang(spec: WorldSpecV2 | undefined | null): { x: number; y0: number; y1: number } | null {
+  const sperre = spec?.props?.find((p) => p.id === 'sperre-ost');
+  const strasse = spec?.roads?.find((r) => r.id === 'ausfall-ost');
+  if (!sperre || !strasse) return null;
+  return { x: sperre.rect.x + sperre.rect.w - 10, y0: strasse.at - 58, y1: strasse.at + 52 };
 }

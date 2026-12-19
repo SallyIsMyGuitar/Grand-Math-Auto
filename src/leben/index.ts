@@ -3,9 +3,11 @@ import type { WorldSpecV2 } from '../world/spec/types';
 import type { Rect } from '../world/types';
 import { FeldTraktor } from './traktor';
 import { TierSim, type HerdenSpec, type TierArt } from './tiere';
+import { ZugSim } from './zug';
 
 export { FeldTraktor } from './traktor';
 export { TierSim, TIER_WERTE, type Tier, type TierArt } from './tiere';
+export { ZugSim } from './zug';
 
 /**
  * BE-1 – Leben am Ortsrand (Game Director 19.12.2026): Traktor auf dem Acker Ost, Kühe, Schafe, Enten und Hund. Die Gebiete
@@ -14,6 +16,8 @@ export { TierSim, TIER_WERTE, type Tier, type TierArt } from './tiere';
 export class LebenSim {
   readonly traktoren: FeldTraktor[];
   readonly tiere: TierSim;
+  /** BE-2: Regionalzug auf dem Bahndamm (null ohne Bahnfläche). */
+  readonly zug: ZugSim | null;
 
   constructor(spec: WorldSpecV2, kollision: Colliders, seed = 'zahlenheim-leben') {
     const terr = (id: string): Rect | undefined => spec.terrain?.find((t) => t.id === id)?.rect;
@@ -32,11 +36,15 @@ export class LebenSim {
     const spielplatz = platz('spielplatz');
     if (spielplatz) herden.push({ id: 'hund', art: 'hund', anzahl: 1, gebiet: spielplatz, namen: TIER_NAMEN.hund });
     this.tiere = new TierSim(herden, kollision, `${seed}-tiere`);
+    const bahn = terr('gelaende-bahn');
+    const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost');
+    this.zug = bahn && uebergang ? new ZugSim(bahn, uebergang.at) : null;
   }
 
   step(dt: number, spieler: { x: number; y: number; r: number } | null, hindernisse: readonly { x: number; y: number; r: number }[]): void {
     for (const t of this.traktoren) t.step(dt, hindernisse);
     this.tiere.step(dt, spieler);
+    this.zug?.step(dt);
   }
 
   kreise(): { x: number; y: number; r: number }[] {

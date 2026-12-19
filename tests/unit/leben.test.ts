@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
 import { FeldTraktor, TIER_WERTE } from '../../src/leben';
 import { PFLUG_BAHN, TRAKTOR_SPEED } from '../../src/leben/traktor';
+import { ZUG_TAKT, ZugSim } from '../../src/leben/zug';
 import { circleOverlapsAny } from '../../src/world/collision';
 import { MAP_REGISTRY } from '../../src/world/maps';
 import { buildZahlenheimSpec } from '../../src/world/maps/zahlenheim';
@@ -128,5 +129,36 @@ describe('BE-1 Leben am Ortsrand in Zahlenheim', () => {
     const vorher = { x: t.x, y: t.y };
     for (let i = 0; i < 120; i++) core.step(DT, NO_INPUT);
     expect(Math.hypot(t.x - vorher.x, t.y - vorher.y)).toBeLessThan(1);
+  });
+});
+
+describe('BE-2 Zug an der Ostseite', () => {
+  it('fährt im Takt abwechselnd nach Süden und Norden auf dem stadtseitigen Gleis; Warnlichter nur vor und während der Durchfahrt', () => {
+    const z = new ZugSim({ x: 4832, y: 320, w: 288, h: 3232 }, 2064);
+    expect(z.gleise).toEqual([4927, 5023]);
+    const fahrten: { x: number; richtung: number }[] = [];
+    let warnDauer = 0;
+    let warnMitZugImUebergang = false;
+    for (let i = 0; i < 60 * (ZUG_TAKT * 2 + 30); i++) {
+      const vorher = z.zug;
+      z.step(DT);
+      if (z.zug && !vorher) fahrten.push({ x: z.zug.x, richtung: z.zug.richtung });
+      if (z.warnung()) {
+        warnDauer += DT;
+        const t = z.teile();
+        if (t.some((p) => Math.abs(p.y - 2064) < p.laenge / 2)) warnMitZugImUebergang = true;
+      }
+      if (!z.zug) expect(z.warnung()).toBe(false);
+    }
+    expect(fahrten).toEqual([{ x: 4927, richtung: 1 }, { x: 4927, richtung: -1 }, { x: 4927, richtung: 1 }]);
+    expect(warnMitZugImUebergang).toBe(true);
+    // Je Durchfahrt: Annäherung (700 px) plus Zuglänge, bei 210 px/s also gut 4,5 s.
+    expect(warnDauer).toBeGreaterThan(3 * 4);
+    expect(warnDauer).toBeLessThan(3 * 6);
+  });
+
+  it('Zahlenheim: Zug auf dem Bahndamm, Übergang auf Höhe der Bahnhofstraße', () => {
+    const core = new GameCore(zahlenheim(), { traffic: true });
+    expect(core.leben!.zug!.uebergangY).toBe(2064);
   });
 });
