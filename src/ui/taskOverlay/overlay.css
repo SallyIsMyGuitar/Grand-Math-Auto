@@ -884,3 +884,91 @@
 .gma-ov-tr .gma-ov-key-del {
   font-size: 20px;
 }
+
+/* Antwortfeld im Stil des Rechner-Displays (BR-E3): graugrüne Anzeige, Bruch in natürlicher Schreibweise,
+   leere Stellen als gestrichelte Platzhalterkästchen, Cursor als Strich */
+.gma-ov-lcd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 220px;
+  min-height: 96px;
+  padding: 8px 18px;
+  background: linear-gradient(#c4cfbc, #b6c2ad);
+  border: 3px solid #7f897a;
+  border-radius: 10px;
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 22%);
+  color: #1c2318;
+}
+
+.gma-ov-lcd .gma-ov-field {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  box-shadow: none;
+  color: inherit;
+  font-size: 34px;
+}
+
+.gma-ov-lcd .gma-ov-field.active {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.gma-ov-lcd .gma-ov-field.empty {
+  min-width: 36px;
+  border: 2px dashed #3d4838;
+}
+
+.gma-ov-lcd .gma-ov-field.locked {
+  background: transparent;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.gma-ov-lcd .gma-ov-field.active .gma-ov-caret {
+  background: #1c2318;
+  animation: gma-ov-blink 1s steps(1) infinite;
+}
+
+/* ohne Bruchvorlage: eine Zahlenzeile, leer nur der Cursor */
+.gma-ov-lcd .gma-ov-fraction.no-template .gma-ov-field.empty,
+.gma-ov-lcd > .gma-ov-field.empty {
+  min-width: 0;
+  border-color: transparent;
+}
+
+.gma-ov-lcd .gma-ov-fraction .gma-ov-field {
+  min-width: 44px;
+}
+
+.gma-ov-lcd .gma-ov-fraction {
+  gap: 2px;
+}
+
+.gma-ov-lcd .gma-ov-bar {
+  height: 3px;
+  background: #1c2318;
+}
+
+.gma-ov-lcd .gma-ov-sign {
+  font-size: 34px;
+}
+
+.gma-ov-lcd:has(.locked) {
+  filter: saturate(0.6);
+}
+
+@keyframes gma-ov-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gma-ov-lcd .gma-ov-field.active .gma-ov-caret {
+    animation: none;
+  }
+}

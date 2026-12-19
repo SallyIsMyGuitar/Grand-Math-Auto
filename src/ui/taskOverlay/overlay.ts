@@ -353,6 +353,8 @@ export class TaskOverlay {
     } else {
       core = this.makeField('text', 'Antwort');
     }
+    // Anzeige im Stil des Rechner-Displays (BR-E3): Bruch in natürlicher Schreibweise, leere Stellen als Platzhalterkästchen.
+    core = el('span', { class: 'gma-ov-lcd', attrs: { 'data-ov': 'display' } }, core);
     if (m.solutionSet) {
       // Lösungsmenge (einheitenlos), Grundmenge und Zieleinheit sind getrennte Angaben.
       if (m.unit !== null) area.append(el('span', { class: 'gma-ov-unit-caption', text: `Maßzahl in ${m.unit}`, attrs: { 'data-ov': 'unit' } }));
@@ -516,6 +518,7 @@ export class TaskOverlay {
       if (!f) return;
       (f.querySelector('.gma-ov-field-text') as HTMLElement).textContent = displayText(value);
       f.classList.toggle('active', active && open);
+      f.classList.toggle('empty', value === '');
       f.classList.toggle('locked', !open);
       f.setAttribute('aria-label', `${id === 'num' ? 'Zähler' : id === 'den' ? 'Nenner' : 'Antwort'}${value === '' ? ', leer' : `: ${displayText(value)}`}${active && open && type === 'fraction' ? ', aktiv' : ''}`);
     };
