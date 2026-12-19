@@ -1,0 +1,53 @@
+// BE-1: Traktor und Tiere am Ortsrand im Browser. Im E2E-Build wie der Verkehr nur mit `?verkehr=an` aktiv. Die Logik prüfen die
+// Unit-Tests (tests/unit/leben.test.ts).
+import { expect, openGame, simWait, snap, teleport, test } from '../helpers';
+
+type Leben = { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[]; zug: { spitze: number; warnung: boolean } | null };
+const leben = (page: import('@playwright/test').Page): Promise<Leben | null> =>
+  page.evaluate(() => (window as unknown as { __gma: { leben(): Leben | null } }).__gma.leben());
+
+test.describe('Zahlenheim: Leben am Ortsrand (BE-1)', () => {
+  test('ohne ?verkehr=an weder Traktor noch Tiere', async ({ page }) => {
+    const errors = await openGame(page, '', null);
+    expect(await leben(page)).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('mit ?verkehr=an pflügt der Traktor, 16 Tiere sind da', async ({ page }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    const a = (await leben(page))!;
+    expect(a.traktoren).toHaveLength(1);
+    expect(a.tiere).toHaveLength(16);
+    await simWait(page, 3);
+    const b = (await leben(page))!;
+    expect(Math.hypot(b.traktoren[0]!.x - a.traktoren[0]!.x, b.traktoren[0]!.y - a.traktoren[0]!.y)).toBeGreaterThan(60);
+    expect(errors).toEqual([]);
+  });
+
+  test('eine Kuh ist ansprechbar; Dialog mit Namen und Satz, ohne Auftrag', async ({ page, keys }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    await expect(async () => {
+      const kuh = (await leben(page))!.tiere.find((t) => t.art === 'kuh')!;
+      await teleport(page, kuh.x - 22, kuh.y);
+      await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 1_000 });
+      await keys.tap('KeyL');
+      await expect(page.getByTestId('dialog')).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
+    expect((await snap(page)).dialogProviderId).toMatch(/^tier:kuh-/);
+    await expect(page.getByTestId('dialog-title')).toHaveText(/^Kuh /);
+    await expect(page.getByTestId('dialog-greeting')).toContainText('Mu');
+    await expect(page.getByTestId('dialog-accept')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('BE-2: nach 15 s Spielzeit fährt der Zug auf dem Bahndamm nach Süden', async ({ page }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    expect((await leben(page))!.zug).toBeNull();
+    await simWait(page, 17);
+    const z = (await leben(page))!.zug!;
+    expect(z).not.toBeNull();
+    await simWait(page, 1);
+    expect((await leben(page))!.zug!.spitze).toBeGreaterThan(z.spitze + 100);
+    expect(errors).toEqual([]);
+  });
+});

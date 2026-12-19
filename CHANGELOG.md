@@ -7,6 +7,17 @@
 - Bei Gebäuden mit zwei Türen wird die mit Platz davor markiert (Rathaus: Osttür statt Westtür hinter dem Obststand).
 - Tests: neu `tests/unit/navi.test.ts` (Wegnetz, Türwahl, alle acht Missionen nur mit dem Pfeil durchgespielt), E2E `spielsystem-navi.spec.ts`. Testschnittstelle: `spezial().navi`.
 
+## Unveröffentlicht – BE-2 Zug an der Ostseite (BE-A3, 19.12.2026, 0.9.0-prototype unverändert)
+- Regionalzug fährt alle 90 s über den Bahndamm, abwechselnd nach Süden und Norden (`src/leben/zug.ts`, `src/scenes/leben/zugView.ts`).
+- Andreaskreuze mit blinkenden Warnlichtern am Bahnübergang Bahnhofstraße.
+- Tests: `tests/unit/leben.test.ts` (+2), E2E `zahlenheim-leben.spec.ts` (+1); Testschnittstelle `leben().zug`.
+
+## Unveröffentlicht – BE-1 Leben am Ortsrand (BE-A1, BE-A2, 19.12.2026, 0.9.0-prototype unverändert)
+- Ein Traktor pflügt den Acker Ost Bahn für Bahn, wendet am Feldende, hinterlässt Furchen und hält vor der Spielfigur (`src/leben/traktor.ts`).
+- Kühe am Aussichtshügel, Schafe auf der Streuobstwiese, Enten auf dem Weiher und ein Hund am Spielplatz (`src/leben/tiere.ts`); Kühe, Schafe und Hund sind ansprechbar.
+- Darstellung programmgesteuert ohne neue Asset-Dateien (`src/scenes/leben/`). Im E2E-Build nur mit `?verkehr=an`.
+- Tests: neu `tests/unit/leben.test.ts` (8), E2E `tests/e2e/cross/zahlenheim-leben.spec.ts` (3); Testschnittstelle `leben()`.
+
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.
 
