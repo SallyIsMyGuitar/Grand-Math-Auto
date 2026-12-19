@@ -5,6 +5,7 @@ import { createVehicle, stepVehicle, VEHICLE_PARAMS, type VehicleInput, type Veh
 import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
+import { LebenSim, tierSatz } from '../leben';
 import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
 import { buildWalkGraph } from '../traffic/walkGraph';
@@ -73,6 +74,7 @@ export const TALK_HOLD_SECONDS = 2.5;
 /** LW-6: ID-Präfixe der bewegten Gesprächspartner (nie in Kartendaten oder Missionsrezepten). */
 const PASSANT_PREFIX = 'passant:';
 const FUSSBALL_PREFIX = 'fussball:';
+const TIER_PREFIX = 'tier:';
 
 /**
  * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor bewegter Person, danach
@@ -127,6 +129,8 @@ export interface GameCoreOptions {
   interiors?: boolean;
   /** Fußballspiel auf dem Fußballplatz (LW-5); Standard wie `traffic`. */
   football?: boolean;
+  /** BE-1: Traktor und Tiere am Ortsrand; Standard wie `traffic`. */
+  leben?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
@@ -186,6 +190,8 @@ export class GameCore {
   private doorLockDir: Vec2 | null = null;
   /** Fußballspiel (LW-5); null ohne Fußballplatz oder ohne Option. */
   readonly football: FootballSim | null;
+  /** BE-1: Traktor und Tiere am Ortsrand; null ohne Kartenquelle oder ohne Option. */
+  readonly leben: LebenSim | null;
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -209,6 +215,7 @@ export class GameCore {
       : null;
     const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
+    this.leben = (options.leben ?? options.traffic ?? false) && spec ? new LebenSim(spec, map.playerColliders, options.trafficSeed ? `${options.trafficSeed}-leben` : undefined) : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
   }
 
@@ -359,6 +366,7 @@ export class GameCore {
     const onFoot = this.mode === 'onFoot' && this.interiorId === null ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
     this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
     this.football?.step(dt, onFoot);
+    this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
     this.traffic?.step(dt, this.trafficObstacles());
   }
 
@@ -373,10 +381,18 @@ export class GameCore {
     return out;
   }
 
+  /** BE-1: Wofür der Traktor anhält: Spielfigur zu Fuß, alle Fahrzeuge der Spielfigur und die Tiere. */
+  private lebenHindernisse(onFoot: { x: number; y: number; r: number } | null): { x: number; y: number; r: number }[] {
+    const out = onFoot ? [onFoot] : [];
+    for (const v of this.vehicles) out.push({ x: v.x, y: v.y, r: VEHICLE_PARAMS[v.kind].length / 2 });
+    if (this.leben) out.push(...this.leben.tiere.kreise());
+    return out;
+  }
+
   /** Bewegte Körper, aus denen die Spielfigur zu Fuß herausgeschoben wird: Verkehrsfahrzeuge, Fußgänger und Fußballer. */
   private dynamicBodies(): { x: number; y: number; r: number }[] {
     const vendors = this.marketVendors.map(({ provider: p }) => ({ x: p.x, y: p.y, r: VERKAEUFER_RADIUS }));
-    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...vendors];
+    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
   }
 
   /**
@@ -385,9 +401,9 @@ export class GameCore {
    */
   private softColliders(): Colliders | undefined {
     const soft = vehicleSoftColliders(this.map);
-    if (!this.traffic && !this.pedestrians) return soft;
+    if (!this.traffic && !this.pedestrians && !this.leben) return soft;
     const base: readonly Rect[] = soft === undefined ? [] : 'rects' in soft ? soft.rects : soft;
-    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? [])];
+    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? [])];
   }
 
   /**
@@ -616,6 +632,10 @@ export class GameCore {
       const team = p.team === 0 ? 'Blau' : 'Hell';
       out.push({ id: FUSSBALL_PREFIX + p.id, kind: 'passant', displayName: p.keeper ? `Torwart, Team ${team}` : `Team ${team}`, x: p.x, y: p.y, greeting: fussballSatz(p.id) });
     }
+    for (const t of this.leben?.tiere.tiere ?? []) {
+      if (!t.name || !near(t.x, t.y) || t.art === 'ente') continue;
+      out.push({ id: TIER_PREFIX + t.id, kind: 'passant', displayName: t.name, x: t.x, y: t.y, greeting: tierSatz(t.art, Number(t.id.split('-').pop())) });
+    }
     return out;
   }
 
@@ -641,6 +661,7 @@ export class GameCore {
       const { x, y } = this.player;
       if (provider.id.startsWith(PASSANT_PREFIX)) this.pedestrians?.talkTo(provider.id.slice(PASSANT_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(FUSSBALL_PREFIX)) this.football?.talkTo(provider.id.slice(FUSSBALL_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+      if (provider.id.startsWith(TIER_PREFIX)) this.leben?.tiere.talkTo(provider.id.slice(TIER_PREFIX.length), x, y, TALK_HOLD_SECONDS);
     }
     this.pendingInteraction = { provider, firstDiscovery };
   }
