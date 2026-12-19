@@ -10,6 +10,7 @@ import { PFLUG_BAHN, type Furche } from '../../leben/traktor';
 import { SPRITE_ATLAS_KEY } from '../pixelArt/assets';
 import { fahrzeugArtBild } from '../pixelArt/frames';
 import { ZugView } from './zugView';
+import { ReaktionenView, type KindFactory } from './reaktionenView';
 import { TIER_SKALA, TIER_VARIANTEN, ensureTierTexturen, tierBild, tierTextur } from './tierTexturen';
 
 const FURCHEN_TIEFE = 0.5;
@@ -62,19 +63,24 @@ export class LebenView {
   private readonly traktoren: TraktorView[];
   private readonly tiere: Phaser.GameObjects.Image[];
   private readonly zug: ZugView | null;
+  private readonly reaktionen: ReaktionenView;
 
-  constructor(scene: Phaser.Scene, private readonly leben: LebenSim, uebergang: { x: number; y0: number; y1: number } | null) {
+  constructor(scene: Phaser.Scene, private readonly leben: LebenSim, spec: WorldSpecV2, kind: KindFactory | null) {
+    const uebergang = bahnuebergang(spec);
     ensureTierTexturen(scene);
     this.traktoren = leben.traktoren.map((t) => new TraktorView(scene, t));
     this.tiere = leben.tiere.tiere.map((t, i) =>
       scene.add.image(0, 0, tierTextur(t.art, i % TIER_VARIANTEN[t.art]), 'steh').setScale(TIER_SKALA).setDepth(t.art === 'ente' ? 1 : TIER_TIEFE),
     );
     this.zug = leben.zug && uebergang ? new ZugView(scene, leben.zug, uebergang) : null;
+    this.reaktionen = new ReaktionenView(scene, spec, leben.voegel, leben.fische, kind);
   }
 
-  update(steps: number): void {
+  /** `sicht`: aktuell sichtbarer Weltausschnitt (Glitzern und Schwimmer nur dort). */
+  update(steps: number, sicht: { x: number; y: number; w: number; h: number }): void {
     for (const v of this.traktoren) v.update();
     this.zug?.update(steps);
+    this.reaktionen.update(steps, sicht);
     this.leben.tiere.tiere.forEach((t, i) => {
       const g = this.tiere[i];
       if (!g) return;
