@@ -16,6 +16,8 @@ import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
 import type { SpezialMeldung, SpezialMotor } from '../missions/spezial';
 import type { MissionDefinition } from '../missions/types';
+import type { NaviStand } from '../game/navi';
+import type { BuchReiter } from './abenteuerbuch';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -52,6 +54,8 @@ export class Hud {
   private einblendungen: Einblendungen | null = null;
   /** SP-4: Abenteuerbuch (nur mit Fortschritt). */
   private buch: Abenteuerbuch | null = null;
+  private karte: Entdeckerkarte | null = null;
+  private auftragSchluessel = '';
   /** Das eine Aufgabenoverlay (P2.3.3-B). Der Missionszustand gehört dem MissionController; das Overlay meldet nur Änderungen. */
   private missionOverlay!: TaskOverlay;
 
@@ -73,6 +77,11 @@ export class Hud {
         <div class="world-name${core.map.data.hudTitle ? ' world-name--titel' : ''}">${core.map.data.hudTitle ?? core.map.data.displayName}</div>
         ${core.map.data.placeholder && !core.map.data.hudTitle ? '<div class="world-hint">Technischer Prototyp – provisorische Karte</div>' : ''}
       </div>
+      ${spezial ? `<button type="button" class="auftrag-leiste" data-testid="auftrag-leiste" aria-label="Aktueller Auftrag, Karte öffnen" hidden>
+        <span class="auftrag-kopf" data-testid="auftrag-kopf"></span>
+        <span class="auftrag-text" data-testid="auftrag-text"></span>
+        <span class="auftrag-hinweis" aria-hidden="true">Folge dem orangen Pfeil · Karte öffnen</span>
+      </button>` : ''}
       <div class="hud-top-right">
         <canvas class="minimap" data-testid="minimap" aria-label="Minimap"></canvas>
         <div class="hud-knoepfe">
@@ -194,7 +203,8 @@ export class Hud {
       const einblendungen = new Einblendungen(root);
       this.einblendungen = einblendungen;
       const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
-      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, spezial?.ziele ?? null));
+      this.karte = new Entdeckerkarte(core, spezial?.ziele ?? null);
+      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), this.karte);
       const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
       this.listen(buchKnopf, 'click', () => this.openBook());
       this.cleanups.push(() => this.buch?.destroy());
@@ -223,6 +233,8 @@ export class Hud {
         this.setPaused(false);
       });
       this.listen(q('[data-testid="spezial-gespraech-weiter"]'), 'click', () => this.gespraechWeiter());
+      // ZW-E1: Auftragsleiste öffnet das Abenteuerbuch auf der Karte (mit Route und Zielmarke).
+      this.listen(q('[data-testid="auftrag-leiste"]'), 'click', () => this.openBook('karte'));
       this.cleanups.push(sp.onMeldung((m) => this.spezialMeldung(m)));
     }
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
@@ -293,9 +305,11 @@ export class Hud {
         this.einblendungen?.zeigen([{ text: `Spezialmission: ${m.mission.titel}` }]);
         break;
       case 'schritt':
-        this.einblendungen?.zeigen([{ text: m.text, zusatz: `Schritt ${m.index + 1} von ${n}` }]);
+        this.einblendungen?.zeigen([{ text: m.text, zusatz: `Schritt ${m.index + 1} von ${n}`, gruppe: 'spezial-schritt' }]);
         break;
       case 'abgeholt':
+        this.einblendungen?.zeigen([{ text: m.text, gruppe: 'spezial-schritt' }]);
+        break;
       case 'gefunden':
         this.einblendungen?.zeigen([{ text: m.text }]);
         break;
@@ -429,9 +443,10 @@ export class Hud {
   }
 
   /** SP-4: Abenteuerbuch öffnen (pausiert die Welt wie das Menü, N83). Nur aus dem laufenden Spiel. */
-  openBook(): void {
+  openBook(reiter?: BuchReiter): void {
     if (!this.buch || !this.progress || this.paused || this.missionOverlay.isOpen) return;
     this.buch.aktualisieren(this.progress.state);
+    if (reiter) this.buch.zeige(reiter, false);
     this.openOverlay(this.buch.root, this.buch.fokusZiel);
   }
 
@@ -844,7 +859,32 @@ export class Hud {
 
   update(): void {
     this.updateActions(this.core.getContextActions());
+    this.auftragsleisteAktualisieren();
     this.minimap.draw();
+  }
+
+  /** ZW-E1: Route des Navis auf Minimap und Entdeckerkarte (von der Szene bei jeder Neuberechnung gemeldet). */
+  naviAktualisieren(stand: NaviStand | null): void {
+    const route = stand?.route ?? [];
+    this.minimap.route = route;
+    if (this.karte) this.karte.route = route;
+  }
+
+  /** ZW-E1: Auftragsleiste – bleibt sichtbar, solange eine Spezialmission läuft (nicht nur als kurze Einblendung). */
+  private auftragsleisteAktualisieren(): void {
+    const sp = this.spezial;
+    if (!sp) return;
+    const m = sp.aktiv;
+    const auftrag = sp.aktuellerAuftrag ?? '';
+    const key = m ? `${m.id}|${sp.schrittIndex}|${auftrag}` : '';
+    if (key === this.auftragSchluessel) return;
+    this.auftragSchluessel = key;
+    const leiste = this.root.querySelector<HTMLElement>('[data-testid="auftrag-leiste"]');
+    if (!leiste) return;
+    leiste.hidden = !m;
+    if (!m) return;
+    leiste.querySelector('[data-testid="auftrag-kopf"]')!.textContent = `${m.titel} · Schritt ${sp.schrittIndex + 1} von ${m.schritte.length}`;
+    leiste.querySelector('[data-testid="auftrag-text"]')!.textContent = auftrag;
   }
 
   private updateActions(actions: ContextAction[]): void {

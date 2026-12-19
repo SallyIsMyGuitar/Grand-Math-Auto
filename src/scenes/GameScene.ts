@@ -16,6 +16,9 @@ import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
 import { LehrkraftPfeil } from './lehrkraftPfeil';
 import { SpezialMarken } from './spezialMarke';
+import { NaviPfeil } from './naviPfeil';
+import type { Navi, NaviStand } from '../game/navi';
+import { ZIEL_RADIUS } from '../missions/spezial';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
@@ -73,6 +76,10 @@ export class GameScene extends Phaser.Scene {
   private gegenstandGfx: Phaser.GameObjects.Graphics | null = null;
   /** SM-E2/SM-E3: Abzeichen „Spezialmission bereit“ und Zielmarke in der Welt. */
   private spezialMarken: SpezialMarken | null = null;
+  private naviPfeil: NaviPfeil | null = null;
+  private naviStand_: NaviStand | null = null;
+  private naviSchluessel = '';
+  private naviZeit = -1;
   private gegenstandSchluessel = '';
   /** SP-3: durch Annäherung entdeckbare Orte der Karte. */
   private entdeckbar: OrtPosition[] | null = null;
@@ -91,6 +98,8 @@ export class GameScene extends Phaser.Scene {
     private readonly progress: ProgressStore | null = null,
     /** SP-5/SP-6: Spezialmissionen mit ihren Zielmarken (Minimap, Entdeckerkarte). */
     private readonly spezial: SpezialMotor | null = null,
+    /** ZW-E1: Navi zum Ziel des laufenden Schritts. */
+    private readonly navi: Navi | null = null,
   ) {
     super('GameScene');
   }
@@ -252,6 +261,10 @@ export class GameScene extends Phaser.Scene {
     this.gegenstandGfx = this.add.graphics().setDepth(TEACHER_FIGURE_DEPTH);
     this.spezialMarken?.destroy();
     this.spezialMarken = this.spezial ? new SpezialMarken(this, this.core.providers.filter((p) => p.kind === 'teacher')) : null;
+    this.naviPfeil?.destroy();
+    this.naviPfeil = this.spezial && this.navi ? new NaviPfeil(this) : null;
+    this.naviStand_ = null;
+    this.naviSchluessel = '';
     this.gegenstandSchluessel = '';
     this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
@@ -286,6 +299,8 @@ export class GameScene extends Phaser.Scene {
     this.interiorView = null;
     this.spezialMarken?.destroy();
     this.spezialMarken = null;
+    this.naviPfeil?.destroy();
+    this.naviPfeil = null;
     this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
     this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
   }
@@ -422,7 +437,37 @@ export class GameScene extends Phaser.Scene {
         if (sp.angebot(p.id) && specialUnlocked(st, p.id) && !st.teachers[p.id].special) bereit.add(p.id);
       }
     }
-    this.spezialMarken.update(this.simSteps, bereit, sp.zielpunkt);
+    const stand = this.naviAktualisieren();
+    const punkte = [...(sp.zielpunkt ? [sp.zielpunkt] : []), ...(stand?.tueren ?? [])];
+    this.spezialMarken.update(this.simSteps, bereit, punkte);
+  }
+
+  /** ZW-E1: aktueller Navi-Stand (Testschnittstelle, nur lesend). */
+  get naviStand(): NaviStand | null {
+    return this.naviStand_;
+  }
+
+  /**
+   * ZW-E1: Navi neu berechnen – bei neuem Ziel, Raumwechsel oder alle 6 Simulationsschritte – und den Pfeil zeichnen.
+   * Während einer Pause (Dialog, Aufgaben, Menü) bleibt der Pfeil verborgen.
+   */
+  private naviAktualisieren(): NaviStand | null {
+    const sp = this.spezial;
+    const navi = this.navi;
+    if (!sp || !navi) return null;
+    const ziel = sp.naviZiel;
+    const t = this.core.getCameraTarget();
+    const raum = this.core.interiorId;
+    const key = `${sp.aktiv?.id ?? '-'}|${sp.schrittIndex}|${ziel ? `${ziel.x},${ziel.y},${ziel.raum ?? ''}` : '-'}|${raum ?? ''}`;
+    if (key !== this.naviSchluessel || this.simSteps - this.naviZeit >= 6 || this.simSteps < this.naviZeit) {
+      this.naviSchluessel = key;
+      this.naviZeit = this.simSteps;
+      this.naviStand_ = ziel ? navi.stand(ziel, { x: t.x, y: t.y, raum, karte: this.core.overworldPosition() }, ZIEL_RADIUS) : null;
+      this.hud.naviAktualisieren(this.naviStand_);
+    }
+    const fahrzeug = this.core.activeVehicleId !== null;
+    this.naviPfeil?.update(this.simSteps, t, this.paused ? null : (this.naviStand_?.richtung ?? null), fahrzeug);
+    return this.naviStand_;
   }
 
   /** SP-6: gesuchte Gegenstände sichtbar in der Welt (funkelnde Kiste); neu gezeichnet nur bei Änderung. */

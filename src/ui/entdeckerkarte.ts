@@ -6,7 +6,7 @@ import type { GameCore } from '../game/core';
 import type { Missionsziele } from '../missions/ziele';
 import { ZAHLENHEIM_DISCOVERY_PLACES, ZAHLENHEIM_SPECIAL_PLACES, isTeacherId, type ProgressState } from '../progress';
 import type { KartenZeichner } from './abenteuerbuch';
-import { zeichneZiele } from './zielmarken';
+import { zeichneRoute, zeichneZiele } from './zielmarken';
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -42,6 +42,8 @@ export class Entdeckerkarte implements KartenZeichner {
   /** Zuletzt gezeichnete Marken (für Tests und Bildschirmleser-Zusammenfassung). */
   letzteMarken: KartenMarke[] = [];
   readonly legende = KARTEN_LEGENDE;
+  /** ZW-E1: Route des Navis (Weltpunkte). */
+  route: readonly { x: number; y: number }[] = [];
 
   constructor(
     private readonly core: GameCore,
@@ -100,6 +102,7 @@ export class Entdeckerkarte implements KartenZeichner {
       ctx.stroke();
     }
 
+    zeichneRoute(ctx, this.route, s, u);
     if (this.ziele) zeichneZiele(ctx, this.ziele.aktuell, s, u);
 
     const p = this.core.overworldPosition();

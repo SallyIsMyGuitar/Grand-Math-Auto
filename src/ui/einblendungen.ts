@@ -15,6 +15,11 @@ export interface Einblendung {
   readonly text: string;
   /** Zusatzzeile, z. B. die Erinnerung an den Spielstandscode (N88). */
   readonly zusatz?: string;
+  /**
+   * ZW-E1: Gruppe; eine neue Meldung derselben Gruppe verdrängt noch wartende ältere (z. B. veraltete Missionsschritte, die
+   * sich während der Aufgaben angesammelt haben).
+   */
+  readonly gruppe?: string;
 }
 
 const lehrkraft = (id: string): string => getTeacher(id)?.displayName ?? id;
@@ -59,6 +64,7 @@ export class Einblendungen {
   private readonly warteschlange: Einblendung[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private gesperrt = false;
+  private aktuelleGruppe: string | undefined;
 
   constructor(parent: HTMLElement) {
     this.el = document.createElement('div');
@@ -87,6 +93,9 @@ export class Einblendungen {
   }
 
   zeigen(items: readonly Einblendung[]): void {
+    for (const g of new Set(items.map((i) => i.gruppe).filter((g): g is string => !!g))) {
+      for (let k = this.warteschlange.length - 1; k >= 0; k--) if (this.warteschlange[k]!.gruppe === g) this.warteschlange.splice(k, 1);
+    }
     this.warteschlange.push(...items);
     this.weiter();
   }
@@ -97,7 +106,7 @@ export class Einblendungen {
     if (gesperrt && this.timer !== null) {
       clearTimeout(this.timer);
       this.timer = null;
-      this.warteschlange.unshift({ text: this.textEl.textContent ?? '', ...(this.zusatzEl.textContent ? { zusatz: this.zusatzEl.textContent } : {}) });
+      this.warteschlange.unshift({ text: this.textEl.textContent ?? '', ...(this.zusatzEl.textContent ? { zusatz: this.zusatzEl.textContent } : {}), ...(this.aktuelleGruppe ? { gruppe: this.aktuelleGruppe } : {}) });
       this.el.hidden = true;
     }
     if (!gesperrt) this.weiter();
@@ -110,6 +119,7 @@ export class Einblendungen {
       this.el.hidden = true;
       return;
     }
+    this.aktuelleGruppe = next.gruppe;
     this.textEl.textContent = next.text;
     this.zusatzEl.textContent = next.zusatz ?? '';
     this.zusatzEl.hidden = !next.zusatz;

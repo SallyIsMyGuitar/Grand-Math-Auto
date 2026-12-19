@@ -94,7 +94,7 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 - Tor beim Fußballspiel (FB-E1): Ein Tor zählt für die Spielfigur, wenn sie den Ball zuletzt berührt hat (beide Tore; ein Abpraller an der Bande ändert daran nichts, ein Schuss eines Fußballers danach schon). Das erste Tor bringt einmalig 30 XP und die Auszeichnung „Volltreffer“; weitere Tore nur die Einblendung „Tor!“. Volltreffer zählt nicht zum Meisterabzeichen.
 - XP und Rang erscheinen nur im Abenteuerbuch und in Einblendungen (N27).
 - Entdeckerkarte: Straßen und Gebäude von Anfang an; eigene Position, entdeckte Lehrkräfte, entdeckte Orte, aktive Missionsziele (N80). Unentdeckte Standorte nie sichtbar.
-- Minimap (S-E7): bleibt; zeigt zusätzlich aktive Missionsziele als Marken, nur solange die Mission läuft. Keine Pfeile, keine Route (N28).
+- Minimap (S-E7): bleibt; zeigt zusätzlich aktive Missionsziele als Marken, nur solange die Mission läuft. Seit ZW-E1 (19.12.2026) zeigen Minimap und Entdeckerkarte während einer Spezialmission zusätzlich die Route des Navis (Abschnitt 7.8); für andere Aufträge gibt es weiterhin keine Pfeile und keine Route.
 - Texte zur Abnahme durch den Game Director: acht Rätselhinweise für unentdeckte Lehrkräfte, zwölf Ortsbeschreibungen.
 
 ## 7. Spezialmissionen und Mechanik (SP-6, SP-7)
@@ -150,6 +150,15 @@ Ist (S-F1, 17.12.2026): Prüfvorlage abgenommen, alle acht Spezialmissionen werd
 - **Markierung (SM-E2, SM-E3):** goldener Stern mit Ausrufezeichen über Lehrkräften mit startbarer Spezialmission; orangefarbener Pfeil mit Ring am genauen Zielpunkt des laufenden Schritts (nicht bei Suchzielen). `src/scenes/spezialMarke.ts`.
 - **Zwischendialoge (SM-E4):** `gespraech` (am Ziel, bei Liefern beim Abgeben) und `abholGespraech` je Schritt. Das HUD zeigt sie als eigenes Fenster mit „Weiter“ (auch Esc), die Welt pausiert; danach Abholen, Aufgaben oder nächster Schritt. Nach abgebrochenen Aufgaben erscheint das Gespräch nicht noch einmal.
 - Mathematik unverändert: dieselben Familien und Aufgabenzahlen wie in der abgenommenen Fassung (S-F1).
+
+### 7.8 Navi zum Missionsziel (ZW-E1, 19.12.2026)
+Befund (19.12.2026): Der Schrittmotor lief in allen acht Missionen, aber der nächste Auftrag stand nur wenige Sekunden in einer Einblendung, die Minimap-Marke war klein, und zwei Ziele lagen hinter Hindernissen (Rathaus-Westtür hinter dem Obststand des Wochenmarkts, Laboreingang im umzäunten Bibliotheksgarten). Der Game Director hat „Navi komplett“ gewählt.
+- **Auftragsleiste:** oben links unter dem Weltnamen, solange eine Spezialmission läuft: Titel, „Schritt x von n“, aktueller Auftrag. Tippen öffnet das Abenteuerbuch auf der Karte. Veraltete Schritt-Einblendungen, die sich während der Aufgaben angesammelt haben, werden durch die neue ersetzt.
+- **Route:** `src/game/navi.ts` rechnet auf einem Belegungsraster der Spielfigur (8 px, Kartenkollision plus Händler am Wochenmarkt) ein Entfernungsfeld zum Ziel und daraus die Route. Minimap und Entdeckerkarte zeigen sie als orange Linie; die Zielmarke liegt obenauf, mit hellem Hof, auf der Minimap leicht pulsierend.
+- **Navi-Pfeil:** kreist um die Spielfigur bzw. ihr Fahrzeug und zeigt entlang der Route (fernster frei erreichbarer Routenpunkt bis 56 px voraus), vor einer Tür in die Tür hinein. Im falschen Innenraum zeigt er zum Ausgang, im Zielraum direkt zur Person. Kein Pfeil am Ziel, während einer Pause und innerhalb eines Suchkreises (gesucht wird selbst). `src/scenes/naviPfeil.ts`.
+- **Tür des Zielgebäudes:** Bei mehreren Türen gilt die mit dem meisten Platz davor (`Navi.besteTuer`), beim Rathaus also die Osttür. Minimap-Marke, Route und Türmarke in der Welt (orangefarbener Pfeil mit Ring über der Tür) zeigen dieselbe Tür.
+- Im Fahrzeug folgt die Route Wegen für Fußgänger (Näherung).
+- Tests: `tests/unit/navi.test.ts` spielt alle acht Missionen durch, wobei die Spielfigur nur dem Navi-Pfeil folgt (echte Kollision, Türen beim Draufgehen, kein Teleport); E2E `spielsystem-navi.spec.ts` folgt dem Pfeil mit der Tastatur in die Schule.
 
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.

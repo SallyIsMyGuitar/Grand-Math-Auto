@@ -188,6 +188,25 @@ export class SpezialMotor {
     return this.aufloesen(s.art === 'liefern' && !l.abgeholt ? (s.abholen ?? s.ziel) : s.ziel, l.mission.lehrkraft);
   }
 
+  /**
+   * ZW-E1: Ziel für das Navi. Wie `zielpunkt`, aber auch für Suchschritte: im Freien die Mitte des Suchkreises mit Radius
+   * (der genaue Fundort bleibt verborgen), im Innenraum die Person.
+   */
+  get naviZiel(): { readonly x: number; readonly y: number; readonly raum?: string; readonly suchRadius?: number } | null {
+    const l = this.lauf;
+    if (!l) return null;
+    const s = l.mission.schritte[l.index]!;
+    if (s.art !== 'suchen') {
+      const z = this.zielpunkt;
+      return z ? { x: z.x, y: z.y, ...(z.raum ? { raum: z.raum } : {}) } : null;
+    }
+    const p = this.aufloesen(s.ziel, l.mission.lehrkraft);
+    if (!p) return null;
+    if (p.raum) return { x: p.x, y: p.y, raum: p.raum };
+    const v = suchVersatz(s.id);
+    return { x: p.x + v.x, y: p.y + v.y, suchRadius: SUCH_RADIUS };
+  }
+
   get gegenstaende(): readonly (Punkt & { readonly name: string })[] {
     const l = this.lauf;
     if (!l) return [];

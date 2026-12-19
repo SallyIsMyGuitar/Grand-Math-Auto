@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Navi für Spezialmissionen (ZW-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Auftragsleiste oben links, solange eine Spezialmission läuft (Titel, Schritt, Auftrag); Tippen öffnet die Karte im Abenteuerbuch. Veraltete Schritt-Einblendungen werden ersetzt.
+- Route zum Ziel als orange Linie auf Minimap und Entdeckerkarte; Zielmarke größer und obenauf.
+- Navi-Pfeil um die Spielfigur zeigt entlang begehbarer Wege (um Zäune, Stände und Häuser), führt in Gebäude hinein und aus falschen Räumen hinaus; Marke über der Zieltür.
+- Bei Gebäuden mit zwei Türen wird die mit Platz davor markiert (Rathaus: Osttür statt Westtür hinter dem Obststand).
+- Tests: neu `tests/unit/navi.test.ts` (Wegnetz, Türwahl, alle acht Missionen nur mit dem Pfeil durchgespielt), E2E `spielsystem-navi.spec.ts`. Testschnittstelle: `spezial().navi`.
+
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.
 
