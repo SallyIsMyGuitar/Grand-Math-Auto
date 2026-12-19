@@ -63,10 +63,11 @@ Abschätzung: Zahlenheim vollständig ≈ 5 000–8 000 XP (Rang 6–7). Ränge 
 
 ## 4. Spielstandscode (SP-2)
 ### 4.1 Inhalt (N86, N87)
-Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgeschlossen; je Entdeckungsort (5 besondere, 7 freiwillige): entdeckt; Auszeichnung „Volltreffer“ (FB-E1). Nicht enthalten: Position, Fahrzeuge, laufende Mission, Einstellungen, Namen oder sonstige personenbezogene Daten (N89). Meisterabzeichen und Rang werden abgeleitet, nicht gespeichert.
+Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgeschlossen; je Entdeckungsort (5 besondere, 7 freiwillige): entdeckt; Auszeichnung „Volltreffer“ (FB-E1); beste Medaille je Belohnungsspiel (BS-E1, Version 3). Nicht enthalten: Position, Fahrzeuge, laufende Mission, Einstellungen, Namen oder sonstige personenbezogene Daten (N89). Meisterabzeichen und Rang werden abgeleitet, nicht gespeichert.
 
 ### 4.2 Format (S-E2)
 - Bitfolge Version 2: Version (8 Bit), XP (20 Bit, Obergrenze 1 048 575), Zahlenheim: 8 × (1 + 3 + 1) Bit Lehrkräfte, 12 Bit Orte, 4 Bit Auszeichnungen (Volltreffer, 3 reserviert); Prüfsumme CRC-16 über die Nutzdaten; zusammen 100 Bit = 20 Zeichen. Codes der Version 1 (ohne Auszeichnungsbits, bis 17.12.2026) werden weiter gelesen. Erweiterung für weitere Welten über eine neue Version.
+- Version 3 (BS-E1, `BELOHNUNGSSPIELE.md` 4): zusätzlich 8 Bit „Begebenheiten“ (BE-4: 6 Bit erledigte Begebenheiten in Katalogreihenfolge, 2 reserviert) und 4 × 2 Bit Medaillen; 120 Bit = 24 Zeichen in sechs Vierergruppen. Wird nur geschrieben, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt Version 2.
 - Darstellung in Crockford-Base32 (ohne I, L, O, U), Vierergruppen mit Bindestrich, Präfix `GMA`: z. B. `GMA-1A2B-…`. Eingabe toleriert Klein- und Großschreibung, Leerzeichen, fehlende Bindestriche sowie O→0 und I/L→1.
 - Prüfsumme erkennt Tippfehler; kein Manipulationsschutz (ohne Server ohnehin nicht möglich).
 - Unbekannte Version oder falsche Prüfsumme: verständliche Meldung, nichts wird übernommen.
