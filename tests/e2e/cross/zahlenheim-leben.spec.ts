@@ -2,7 +2,7 @@
 // Unit-Tests (tests/unit/leben.test.ts).
 import { expect, openGame, simWait, snap, teleport, test } from '../helpers';
 
-type Leben = { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[] };
+type Leben = { traktoren: { id: string; x: number; y: number; furchen: number }[]; tiere: { id: string; art: string; x: number; y: number }[]; zug: { spitze: number; warnung: boolean } | null };
 const leben = (page: import('@playwright/test').Page): Promise<Leben | null> =>
   page.evaluate(() => (window as unknown as { __gma: { leben(): Leben | null } }).__gma.leben());
 
@@ -37,6 +37,17 @@ test.describe('Zahlenheim: Leben am Ortsrand (BE-1)', () => {
     await expect(page.getByTestId('dialog-title')).toHaveText(/^Kuh /);
     await expect(page.getByTestId('dialog-greeting')).toContainText('Mu');
     await expect(page.getByTestId('dialog-accept')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('BE-2: nach 15 s Spielzeit fährt der Zug auf dem Bahndamm nach Süden', async ({ page }) => {
+    const errors = await openGame(page, '?verkehr=an', null);
+    expect((await leben(page))!.zug).toBeNull();
+    await simWait(page, 17);
+    const z = (await leben(page))!.zug!;
+    expect(z).not.toBeNull();
+    await simWait(page, 1);
+    expect((await leben(page))!.zug!.spitze).toBeGreaterThan(z.spitze + 100);
     expect(errors).toEqual([]);
   });
 });

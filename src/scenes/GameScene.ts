@@ -1,4 +1,4 @@
-import { LebenView } from './leben/lebenView';
+import { LebenView, bahnuebergang } from './leben/lebenView';
 import Phaser from 'phaser';
 import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
@@ -214,7 +214,7 @@ export class GameScene extends Phaser.Scene {
     this.footballGfx = (this.core.football?.players ?? []).map((q) => (this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
-    this.lebenView = this.core.leben ? new LebenView(this, this.core.leben) : null;
+    this.lebenView = this.core.leben ? new LebenView(this, this.core.leben, bahnuebergang(this.core.map.spec)) : null;
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
     for (const { provider: v, look } of this.core.marketVendors) {
