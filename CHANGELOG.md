@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Fahrzeuge im Stil des Spiels (FZ-1, 20.12.2026, 0.9.0-prototype unverändert)
+- Im glatten Stil sind alle Fahrzeuge neu gezeichnet: runde Formen, Verläufe, dünne Kontur und weicher Schatten wie Gebäude und Figuren, statt Pixel-Sprites mit schwarzer Treppenkontur. Kleinwagen in sechs Lacken, Lieferwagen, Bus, Traktor (auch auf dem Feld), Fahrrad mit und ohne Fahrerin bzw. Fahrer.
+- Fahrzeuge drehen sich stufenlos statt in 32 Stufen; der Schatten fällt immer nach Südosten.
+- Pixel-Stil (`?stil=pixel`), Atlas, Fahrphysik und Verkehr unverändert (DECISIONS FZ-E1, FZ-E2).
+- Tests: neu `tests/unit/fahrzeuge-glatt.test.ts`; E2E `zahlenheim-stil.spec.ts` um den glatten Stil mit Verkehr ergänzt.
+
 ## Unveröffentlicht – Touch-Timeouts in der CI behoben (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
 - Ursache: Auf dem CI-Runner zeichnet Chromium WebGL in Software, und der Hauptthread wartet jedes Bild ab. Die Kamera malte zusätzlich zur Löschfarbe eine eigene Hintergrundfläche in derselben Farbe, die Diedorf-Testkarte Rand und Rasenstreifen übereinander. Ein Bild kostete bei 1366 × 1024 rund 36 ms (Zahlenheim) bzw. 84 ms (Diedorf), ein Tipp im Test 0,5 bis 0,9 s.
 - Jetzt: kein Kamerahintergrund mehr (`GameScene.ts`), Rand als Streifen und Rasenstreifen deckend vorgemischt nebeneinander (`worldRenderer.ts`). Darstellung pixelgleich, ein Bild kostet rund 17 ms bzw. 40 ms.

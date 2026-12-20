@@ -15,6 +15,17 @@ test.describe('Zahlenheim: Darstellungsstil', () => {
     expect(errors).toEqual([]);
   });
 
+  test('glatter Stil mit Verkehr: Fahrzeuge (FZ-1) fahren ohne Fehler', async ({ page }) => {
+    const errors = await openGame(page, '?welt=zahlenheim&stil=glatt&verkehr=an', null);
+    await teleport(page, 2720, 2040);
+    const vorher = await page.evaluate(() => (window as unknown as { __gma: { verkehr(): { x: number; y: number }[] } }).__gma.verkehr());
+    expect(vorher.length).toBeGreaterThan(0);
+    await simWait(page, 1);
+    const nachher = await page.evaluate(() => (window as unknown as { __gma: { verkehr(): { x: number; y: number }[] } }).__gma.verkehr());
+    expect(nachher.some((c, i) => c.x !== vorher[i]!.x || c.y !== vorher[i]!.y)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('ohne Parameter bleibt im E2E-Build der Pixel-Stil (1024-px-Chunks)', async ({ page }) => {
     const errors = await openGame(page, '?welt=zahlenheim', null);
     const s = await snap(page);
