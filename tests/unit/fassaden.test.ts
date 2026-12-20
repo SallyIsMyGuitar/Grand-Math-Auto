@@ -43,6 +43,6 @@ describe('TG-2 Vorderfassaden in Schrägansicht', () => {
     expect(buildingItems(kirche).some((i) => i.kind === 'circle' && i.fill === 0x4f8a2a)).toBe(true);
     const hof = gebaeude.find((b) => b.style!.module === 'bauernhaus')!;
     const items = fassadeItems(hof.rect, fassadenHoehe(hof.rect), hof.style!);
-    expect(items.filter((i) => i.fill === 0xdc3132).length).toBeGreaterThan(10);
+    expect(items.some((i) => i.fill === 0xdc3132 && i.bounds.w > 40)).toBe(true);
   });
 });

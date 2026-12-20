@@ -92,18 +92,15 @@ function achsen(f: RectSpec, abstand: number, breite: number, tuerFrei: boolean)
 
 /** Sprossenfenster mit dunklem Rahmen und Lichtreflex. */
 function fenster(out: RenderItem[], x: number, y: number, w: number, h: number, glas: number = F.W3): void {
-  out.push(rect({ x: x - 1, y: y - 1, w: w + 2, h: h + 2 }, F.N1));
-  out.push(rect({ x, y, w, h }, glas));
-  out.push(rect({ x: x + 1, y: y + 1, w: 2, h: Math.max(1, h - 3) }, F.W4));
+  out.push(rect({ x, y, w, h }, glas, { stroke: { color: F.N1, width: 1 } }));
   out.push(rect({ x: x + Math.floor(w / 2), y, w: 1, h }, F.N8));
   out.push(rect({ x, y: y + Math.floor(h / 2), w, h: 1 }, F.N8));
 }
 
 /** Blumenkasten mit roten Geranien unter einem Fenster. */
 function geranien(out: RenderItem[], cx: number, y: number, w: number): void {
+  out.push(rect({ x: cx - w / 2 + 1, y: y - 2, w: w - 2, h: 2 }, F.A2));
   out.push(rect({ x: cx - w / 2, y, w, h: 3 }, F.E2));
-  for (let i = 0; i < 3; i++) out.push(rect({ x: cx - w / 2 + 1 + i * ((w - 4) / 2), y: y - 2, w: 2, h: 2 }, i === 1 ? F.A7 : F.A2));
-  out.push(rect({ x: cx - w / 2 + 3, y: y - 1, w: w - 6, h: 1 }, F.G3));
 }
 
 /** Verputztes Haus: Sprossenfenster mit Fensterläden und Geranien. */
@@ -112,11 +109,10 @@ function putz(out: RenderItem[], f: RectSpec, laden: number, tuerFrei: boolean, 
   // Reihenhäuser: Brandmauern zwischen den Gebäudeteilen, Läden je Haus in eigener Farbe
   const LAEDEN = [laden, F.E2, F.G3, F.R2];
   for (let i = 1; i < bays; i++) out.push(rect({ x: Math.round(f.x + (f.w * i) / bays) - 1, y: f.y + 2, w: 2, h: f.h - 4 }, F.S2));
-  for (const x of achsen(f, 30, 16, tuerFrei)) {
+  for (const x of achsen(f, 34, 16, tuerFrei)) {
     const y = f.y + 5;
     laden = bays > 1 ? LAEDEN[Math.min(bays - 1, Math.floor(((x - f.x) / f.w) * bays)) % LAEDEN.length]! : LAEDEN[0]!;
-    out.push(rect({ x: x - 9, y, w: 3, h: wh }, laden), rect({ x: x + 6, y, w: 3, h: wh }, laden));
-    out.push(rect({ x: x - 9, y: y + Math.floor(wh / 2), w: 3, h: 1 }, F.N1), rect({ x: x + 6, y: y + Math.floor(wh / 2), w: 3, h: 1 }, F.N1));
+    out.push(rect({ x: x - 9, y, w: 18, h: wh }, laden));
     fenster(out, x - 5, y, 10, wh);
     geranien(out, x, y + wh + 3, 14);
   }
@@ -185,20 +181,19 @@ function schule(out: RenderItem[], f: RectSpec, tuerFrei: boolean): void {
 
 /** Halle: Trapezblech, hohes Lichtband, Rolltore. */
 function halle(out: RenderItem[], f: RectSpec, wand: number, tuerFrei: boolean): void {
-  for (let x = f.x + 4; x < f.x + f.w - 2; x += 4) out.push(rect({ x, y: f.y + 3, w: 1, h: f.h - 6 }, F.N6, { alpha: wand === F.N6 ? 0 : 0.8 }));
+  out.push(rect({ x: f.x + 2, y: f.y + 2, w: f.w - 4, h: f.h - 4 }, wand, { pattern: { kind: 'dach', color: F.N5, dir: 'v' } }));
   out.push(rect({ x: f.x + 6, y: f.y + 4, w: f.w - 12, h: 4 }, F.N1), rect({ x: f.x + 7, y: f.y + 5, w: f.w - 14, h: 2 }, F.W3));
   const tore = achsen(f, 120, 40, tuerFrei);
   for (const x of tore) {
     const t = { x: x - 18, y: f.y + 10, w: 36, h: f.h - 13 };
     out.push(rect({ x: t.x - 1, y: t.y - 1, w: t.w + 2, h: t.h + 1 }, F.N1), rect(t, F.B3));
-    for (let y = t.y + 2; y < t.y + t.h; y += 3) out.push(rect({ x: t.x, y, w: t.w, h: 1 }, F.B2));
+    out.push(rect(t, F.B3, { pattern: { kind: 'dach', color: F.B2, dir: 'h' } }));
   }
 }
 
 /** Stadel (Scheune, Stall): senkrechte Bretterschalung und großes Holztor mit Strebe. */
 function stadel(out: RenderItem[], f: RectSpec): void {
-  for (let x = f.x + 2, i = 0; x < f.x + f.w - 2; x += 4, i++) out.push(rect({ x, y: f.y + 2, w: 4, h: f.h - 4 }, i % 2 === 0 ? F.E2 : F.E3));
-  for (let x = f.x + 6; x < f.x + f.w - 2; x += 4) out.push(rect({ x, y: f.y + 2, w: 1, h: f.h - 4 }, F.E1));
+  out.push(rect({ x: f.x + 2, y: f.y + 2, w: f.w - 4, h: f.h - 4 }, F.E3, { pattern: { kind: 'ziegel', color: F.E1, dir: 'v' } }));
   const t = { x: f.x + f.w / 2 - 16, y: f.y + 5, w: 32, h: f.h - 7 };
   out.push(rect({ x: t.x - 1, y: t.y - 1, w: t.w + 2, h: t.h + 1 }, F.E1), rect(t, F.E3));
   out.push(rect({ x: t.x + t.w / 2 - 1, y: t.y, w: 2, h: t.h }, F.E1), rect({ x: t.x, y: t.y + t.h / 2 - 1, w: t.w, h: 2 }, F.E1));
@@ -208,26 +203,24 @@ function stadel(out: RenderItem[], f: RectSpec): void {
 function bauernhaus(out: RenderItem[], f: RectSpec, tuerFrei: boolean): void {
   const balkon = { x: f.x + 3, y: f.y + 7, w: f.w - 6, h: 7 };
   out.push(rect({ x: f.x + 2, y: f.y + 6, w: f.w - 4, h: 9 }, F.E2));
-  out.push(rect(balkon, F.E3));
-  for (let x = balkon.x + 2; x < balkon.x + balkon.w - 1; x += 4) out.push(rect({ x, y: balkon.y, w: 2, h: balkon.h }, F.E1));
+  out.push(rect(balkon, F.E3, { pattern: { kind: 'ziegel', color: F.E1, dir: 'v' } }));
   out.push(rect({ x: balkon.x, y: balkon.y + balkon.h - 1, w: balkon.w, h: 2 }, F.E1));
   // Geranien über der Brüstung, dicht in Rot mit einzelnen rosa Blüten
   out.push(rect({ x: balkon.x + 2, y: balkon.y - 1, w: balkon.w - 4, h: 2 }, F.G3));
-  for (let x = balkon.x + 3, i = 0; x < balkon.x + balkon.w - 4; x += 5, i++) out.push(rect({ x, y: balkon.y - 4, w: 4, h: 4 }, i % 4 === 2 ? F.A7 : F.A2));
+  out.push(rect({ x: balkon.x + 2, y: balkon.y - 4, w: balkon.w - 4, h: 3 }, F.A2));
+  for (let x = balkon.x + 6; x < balkon.x + balkon.w - 6; x += 18) out.push(rect({ x, y: balkon.y - 4, w: 4, h: 3 }, F.A7));
   const unten = { x: f.x, y: f.y + 15, w: f.w, h: f.h - 15 };
   const wh = Math.min(8, unten.h - 6);
   if (wh < 4) return;
   for (const x of achsen(unten, 30, 14, tuerFrei)) {
-    out.push(rect({ x: x - 8, y: unten.y + 2, w: 3, h: wh }, F.G2), rect({ x: x + 5, y: unten.y + 2, w: 3, h: wh }, F.G2));
+    out.push(rect({ x: x - 8, y: unten.y + 2, w: 16, h: wh }, F.G2));
     fenster(out, x - 4, unten.y + 2, 8, wh);
   }
 }
 
 /** Natursteinmauer (Eiskeller). */
 function stein(out: RenderItem[], f: RectSpec): void {
-  for (let y = f.y + 3, row = 0; y + 5 <= f.y + f.h - 3; y += 5, row++) {
-    for (let x = f.x + 2 + (row % 2) * 5; x < f.x + f.w - 4; x += 10) out.push(rect({ x, y, w: 9, h: 4 }, row % 3 === 0 ? F.S3 : F.N5), rect({ x, y: y + 4, w: 9, h: 1 }, F.S1));
-  }
+  out.push(rect({ x: f.x + 2, y: f.y + 3, w: f.w - 4, h: f.h - 6 }, F.N5, { pattern: { kind: 'pflaster', color: F.S1 } }));
 }
 
 /** Modernes Laborgebäude: dunkles Glasband. */
