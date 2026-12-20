@@ -9,7 +9,7 @@ Phaser, TypeScript (strict), Vite, HTML/CSS, KaTeX, SVG, Vitest, Playwright, Git
 |---|---|---|
 | `src/world` | Kartenformat `WorldSpecV2`, Ableitung von Geometrie, Kollision und Darstellung, Kartenregister (`maps/zahlenheim`) | keine Mathematiklogik |
 | `src/entities` | Spielfigur, Fahrzeugphysik (`VEHICLE_PARAMS` je Fahrzeugart) | – |
-| `src/game` | `GameCore` (Simulation, Interaktion, Türen, Entdeckung), Kamera, feste Zeitschritte | Phaser-unabhängig |
+| `src/game` | `GameCore` (Simulation, Interaktion, Türen, Entdeckung), Kamera, feste Zeitschritte, Navi der Spezialmissionen (`navi.ts`, `naviWelt.ts`: Wegnetz, Route, Türwahl) | Phaser-unabhängig |
 | `src/input` | Tastatur, Joystick, Touch auf gemeinsame Aktionen (`InputState`) | Reset bei Fokusverlust |
 | `src/traffic` | Verkehr, Ampeln, Fußgänger, Fußball | keine Missionslogik, deterministisch |
 | `src/interiors` | Katalog der betretbaren Gebäude (17 plus drei besondere Räume), Raumgestaltung je Gebäude, Türseite, Aufgaben-NPCs | – |

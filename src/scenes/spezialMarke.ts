@@ -37,13 +37,16 @@ export class SpezialMarken {
     this.ziel = scene.add.graphics().setDepth(MARKE_DEPTH - 8);
   }
 
-  /** `bereit`: Lehrkräfte mit startbarer Spezialmission; `zielpunkt`: genauer Punkt des laufenden Schritts. */
-  update(steps: number, bereit: ReadonlySet<string>, zielpunkt: Punkt | null): void {
+  /**
+   * `bereit`: Lehrkräfte mit startbarer Spezialmission; `zielpunkte`: genauer Punkt des laufenden Schritts und (ZW-E1) die
+   * Außentüren des Zielraums, solange die Spielfigur draußen ist.
+   */
+  update(steps: number, bereit: ReadonlySet<string>, zielpunkte: readonly Punkt[]): void {
     // Wippen in 8 Stufen (etwa zwei Sekunden je Takt bei 60 Schritten/s): nur bei einem Wechsel neu zeichnen.
     const phase = Math.floor(steps / 8) % 16;
     const hub = Math.round(Math.sin((phase / 16) * Math.PI * 2) * 3);
     const puls = phase % 8;
-    const key = `${[...bereit].sort().join(',')}|${zielpunkt ? `${zielpunkt.x},${zielpunkt.y}` : '-'}|${hub}|${puls}`;
+    const key = `${[...bereit].sort().join(',')}|${zielpunkte.map((z) => `${z.x},${z.y}`).join(';')}|${hub}|${puls}`;
     if (key === this.schluessel) return;
     this.schluessel = key;
 
@@ -63,7 +66,7 @@ export class SpezialMarken {
 
     const z = this.ziel;
     z.clear();
-    if (zielpunkt) {
+    for (const zielpunkt of zielpunkte) {
       const r = 14 + puls;
       z.lineStyle(3, ZIEL, 1 - puls / 10).strokeEllipse(zielpunkt.x, zielpunkt.y + 6, r * 2, r);
       z.fillStyle(ZIEL, 1);

@@ -1627,6 +1627,13 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 
 **Technische Festlegungen in TG-1 (keine Konzeptänderung, zur Prüfung im Review):** Fassadenfeld 34 × 16 px in der Gebäudekante, Fußmatte 20 × 7 px vor der Stufe; Form in Türkoordinaten und je Türseite gedreht; Vordach bei allen Gebäuden rot-weiß; Eiskeller-Tür um 10 px verschoben (Versatz −30), damit das Fassadenfeld nicht über die Gebäudeecke ragt.
 
+## Navi für Spezialmissionen (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| ZW-A1 | Auftrag des Game Directors vom 19.12.2026: Missionen „gehen nicht weiter“, wenn man zu einer anderen Person muss; auf der Karte soll klar sein, wohin. Befund: Schrittmotor intakt (alle acht Missionen im Spiel mit Laufen durchgespielt); Ursache ist die Wegfindung (flüchtige Einblendung, kleine Minimap-Marke, keine Marke an Zieltüren, Rathaus-Westtür hinter dem Obststand, Laboreingang nur über das Nordtor des Bibliotheksgartens). | Pakete ZW-1 (Leiste, Route, Pfeil, Türwahl) und Tests |
+| ZW-E1 | Entscheidungskarte „Wie soll das Spiel den Weg zum nächsten Missionsziel zeigen?“: **„Navi komplett“** (Empfehlung): dauerhafte Auftragsleiste, Route auf Minimap und Entdeckerkarte, Richtungspfeil entlang der Route, Marke über der Zieltür, Tür mit dem meisten Platz davor. **Ändert N28, S-E7 und SM-E3** für laufende Spezialmissionen: Route und Richtungspfeil sind dort ausdrücklich gewollt. Für die übrigen Aufträge bleibt N28 unverändert. | `src/game/navi.ts`, `src/scenes/naviPfeil.ts`, Auftragsleiste im HUD; `SPIELSYSTEM.md` 7.8 |
+| ZW-A2 | Der Pfeil kreist um die Spielfigur statt am Bildschirmrand zu stehen: So zeigt er die tatsächliche Laufrichtung, auch wenn das Ziel schon im Bild ist, aber hinter einem Zaun liegt. Marktstände bleiben, wo sie sind (Welt-Thread). | Umsetzungsdetail von ZW-E1 |
+
 ## Weltenauswahl im Stil des Spiels (19.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
