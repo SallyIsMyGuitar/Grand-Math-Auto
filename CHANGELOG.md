@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Doku auf Ist-Stand, „x“ statt „1x“ in M06-ALG-02 (20.12.2026, 0.9.0-prototype unverändert)
+- M06-ALG-02, Variante `summanden-umformen`: Ist der zweite Koeffizient 1, steht in Aufgabe und Lösungsweg „x“ statt „1x“ (z. B. `3x + 5 + x - 2`). Zahlen, Optionen und Auswertung unverändert. Kein neuer Freigabestatus.
+- Tests: `math-generators-alg.test.ts` prüft, dass kein „1x“ mehr erscheint; Prüfsumme K07 in `prop-korrekturen.test.ts` neu gesetzt, nachgewiesen ist, dass sich nur die 13 betroffenen Aufgaben (a2 = 1) unterscheiden.
+- `TASKS.md`: Spezialmissionen (SM-F1), „1x“ und K-H (H-1, L-E4) gestrichen; iPad-Blick für die Pakete seit dem 17.12.2026 und Abnahme der Belohnungsspiele (BS-E1) ergänzt.
+- `LEBENDIGE_WELT.md`: Kopf, Pakettabelle und Akzeptanzkriterien auf Ist-Stand (alle Pakete gemergt, iPad-Test QS-F1, L-E1 bis L-E9 entschieden, LW-4 in BE-3 aufgegangen); Modellempfehlung entfernt. `WORLD_ZAHLENHEIM.md` 10, 11, 16, `GDD.md` 16 und Kopf von `SPIELSYSTEM.md` entsprechend.
+
 ## Unveröffentlicht – Navi im Raum um die Einrichtung herum (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
 - Befund: Im Zielraum zeigte der Navi-Pfeil in Luftlinie zur Person, auch wenn Einrichtung dazwischen stand (z. B. Schulbänke vor dem Hausmeister). Wer dem Pfeil folgte, blieb hängen. Der Browser-Test `spielsystem-navi.spec.ts` scheiterte deshalb je nach Zeitverhalten auf main, das Pages-Gate blieb rot.
 - Jetzt: Bei freier Sicht weiter Luftlinie; sonst Route im Raster des Raums (Wände und Einrichtung, Spielfigurradius) und Pfeil zum fernsten frei erreichbaren Routenpunkt wie im Freien (`src/game/navi.ts`, Raumdaten aus `naviWelt.ts`).

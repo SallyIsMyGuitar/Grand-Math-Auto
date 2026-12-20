@@ -1,6 +1,6 @@
 # Spielsystem Zahlenheim (SP-0)
 
-**Stand:** 16.12.2026 · **Status:** Spezifikation; Entscheidungen S-E0 bis S-E7 vom Game Director getroffen (`DECISIONS.md`, Abschnitt „Spielsystem“). Umsetzung in den Paketen SP-1 bis SP-8 (Draft-PRs, Merge nur auf ausdrückliches Go). Teildokument des GDD (Abschnitte 6.4, 8, 9, 12, 14.3, 14.4).
+**Stand:** 20.12.2026 · **Status:** Entscheidungen S-E0 bis S-E7 vom Game Director getroffen (`DECISIONS.md`, Abschnitt „Spielsystem“); Pakete SP-0 bis SP-8 umgesetzt und gemergt, Prüfvorlagen abgenommen (S-F1, SM-F1). Spätere Ergänzungen (Navi, Begebenheiten, Belohnungsspiele) stehen in den jeweiligen Abschnitten. Teildokument des GDD (Abschnitte 6.4, 8, 9, 12, 14.3, 14.4).
 
 Ist-Stand, Zielkonzept und offene Punkte sind getrennt. Geplante Funktionen gelten erst nach dem Merge des jeweiligen Pakets als implementiert.
 
