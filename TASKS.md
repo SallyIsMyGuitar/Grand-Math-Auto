@@ -17,6 +17,7 @@ Stand: 19.12.2026
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Tutorial | Texte abnehmen (`PRUEFVORLAGE_TUTORIAL.md`); auf einem echten iPad durchspielen (Lage der Sprechblase, Hervorhebungen, Lesbarkeit) | `SPIELSYSTEM.md` 9a |
 | Navi auf dem iPad | Auftragsleiste, Pfeil und Route einer Spezialmission auf einem echten iPad ansehen (Lesbarkeit, Überdeckung durch Joystick und Daumen) | `SPIELSYSTEM.md` 7.8 |
+| HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
 
 ## Technik
 | Punkt | Worum es geht | Verweis |

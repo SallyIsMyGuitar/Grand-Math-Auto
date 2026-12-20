@@ -1,0 +1,476 @@
+/* HUD-1 bis HUD-5 (HUD modernisieren, 20.12.2026). Eigene Datei nach styles.css und spielsystem.css, damit die Anpassungen
+   gebündelt bleiben. Farben der Pixel-UI: Panel dunkel (--ui-bg), Tastengelb, Kontur #23272b, Navi-Orange #ff8a1f.
+   Trefferflächen bleiben mindestens 44 px (ZH-R19); testids der bisherigen Elemente unverändert. */
+:root {
+  --taste-gelb: #f5b731;
+  --taste-schatten: #c4861a;
+  --kontur: #23272b;
+  --navi: #ff8a1f;
+  --pixel: 'Press Start 2P', system-ui, monospace;
+}
+
+/* ---------- HUD-1: Statusblock links oben (Weltname · Ortsteil, Rang und XP) ---------- */
+.hud-links-oben {
+  top: calc(var(--safe-top) + var(--gap));
+  left: calc(var(--safe-left) + var(--gap));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(380px, calc(100vw - 300px));
+  pointer-events: none;
+}
+.hud-links-oben > .hud-top-left {
+  position: relative;
+  top: auto;
+  left: auto;
+  min-width: 210px;
+  padding: 8px 12px 9px;
+}
+.ortsteil {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #e9e3cf;
+}
+.ortsteil::before {
+  content: '·';
+  margin: 0 6px 0 8px;
+  opacity: 0.7;
+}
+.ortsteil[hidden] {
+  display: none;
+}
+.rang-anzeige {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+.rang-abzeichen {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--kontur);
+  background: var(--taste-gelb);
+  border: 2px solid var(--kontur);
+  box-shadow: inset 0 -3px 0 var(--taste-schatten), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.rang-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 90px;
+}
+.rang-titel {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.rang-balken {
+  display: block;
+  height: 8px;
+  background: #15181b;
+  border: 2px solid var(--kontur);
+  box-shadow: 0 0 0 1px rgba(244, 244, 241, 0.35);
+}
+.rang-fuellung {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(var(--taste-gelb) 0 50%, var(--taste-schatten) 50% 100%);
+  transition: width 0.6s steps(12);
+}
+.rang-xp {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+.rang-plus {
+  position: absolute;
+  right: 0;
+  top: -6px;
+  font-family: var(--pixel);
+  font-size: 10px;
+  color: var(--taste-gelb);
+  text-shadow: 2px 2px 0 var(--kontur);
+  opacity: 0;
+  pointer-events: none;
+}
+.rang-plus--an {
+  animation: rang-plus 1.6s ease-out;
+}
+@keyframes rang-plus {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; transform: translateY(0); }
+  70% { opacity: 1; transform: translateY(-8px); }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+.rang-anzeige--puls .rang-abzeichen {
+  animation: rang-puls 0.6s steps(3);
+}
+@keyframes rang-puls {
+  50% { transform: scale(1.18); }
+}
+
+/* Ortsteil beim Betreten kurz groß (unteres Bilddrittel, ohne Bedienung) */
+.ortsteil-banner {
+  left: 50%;
+  bottom: 30%;
+  margin: 0;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  font-family: var(--pixel);
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--taste-gelb);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 3px 3px 0 var(--kontur), -1px -1px 0 var(--kontur), 1px -1px 0 var(--kontur), -1px 1px 0 var(--kontur);
+  pointer-events: none;
+}
+.ortsteil-banner[hidden] {
+  display: none;
+}
+.ortsteil-banner--an {
+  animation: ortsteil-banner 2.6s ease-out forwards;
+}
+@keyframes ortsteil-banner {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  12% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- HUD-5: Auftragsleiste kompakt, einklappbar, mit Entfernung ---------- */
+.auftrag-block {
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.auftrag-block[hidden] {
+  display: none;
+}
+.auftrag-block .auftrag-leiste {
+  position: static;
+  max-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 12px 7px 12px;
+  border-radius: 0;
+  border: 2px solid var(--kontur);
+  border-left: 6px solid var(--navi);
+  box-shadow: 0 0 0 2px var(--navi);
+}
+.auftrag-klappe {
+  flex: 0 0 auto;
+  width: 34px;
+  min-height: 44px;
+  margin-left: 4px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--navi);
+  background: var(--ui-bg);
+  border: 2px solid var(--kontur);
+  box-shadow: 0 0 0 2px var(--navi);
+  border-radius: 0;
+  cursor: pointer;
+}
+.auftrag-block .auftrag-text {
+  font-size: 14px;
+}
+.auftrag-hinweis {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.auftrag-entfernung {
+  font-weight: 700;
+  color: var(--navi);
+}
+.auftrag-entfernung[hidden] {
+  display: none;
+}
+.auftrag-karte::before {
+  content: '▸ ';
+}
+.auftrag-block.eingeklappt .auftrag-text,
+.auftrag-block.eingeklappt .auftrag-hinweis {
+  display: none;
+}
+
+/* ---------- HUD-2/HUD-3: Minimap mit Rahmen, Symbolknöpfe daneben ---------- */
+.hud-top-right {
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+.minimap {
+  width: 200px;
+  height: 150px;
+  border-radius: 0;
+  border: 3px solid var(--kontur);
+  box-shadow: 0 0 0 2px rgba(244, 244, 241, 0.85), 4px 4px 0 2px rgba(0, 0, 0, 0.25);
+  image-rendering: auto;
+}
+.minimap--tippbar {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hud-knoepfe {
+  flex-direction: column;
+}
+.menu-button {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+.menu-button .hud-symbol {
+  width: 22px;
+  height: 22px;
+}
+.knopf-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- HUD-4: Tacho ---------- */
+.tacho {
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 24px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 96px;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 2px solid transparent;
+  border-image: url('../../art/atlas/shared_ui_panel_v1.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.tacho[hidden] {
+  display: none;
+}
+.tacho-wert {
+  font-family: var(--pixel);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--taste-gelb);
+}
+.tacho-einheit {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* ---------- HUD-4: Joystick im Stil der Bedienelemente (schwebend auf Touch) ---------- */
+.joystick-zone {
+  display: none;
+}
+.touch-mode .joystick-zone {
+  display: block;
+  left: 0;
+  bottom: 0;
+  width: 42vw;
+  height: 62vh;
+  pointer-events: auto;
+  touch-action: none;
+}
+.joystick-base {
+  border: 3px solid var(--kontur);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' shape-rendering='crispEdges'%3E%3Cg fill='%23f5b731'%3E%3Crect x='13' y='2' width='2' height='1'/%3E%3Crect x='12' y='3' width='4' height='1'/%3E%3Crect x='13' y='25' width='2' height='1'/%3E%3Crect x='12' y='24' width='4' height='1'/%3E%3Crect x='2' y='13' width='1' height='2'/%3E%3Crect x='3' y='12' width='1' height='4'/%3E%3Crect x='25' y='13' width='1' height='2'/%3E%3Crect x='24' y='12' width='1' height='4'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    radial-gradient(circle, rgba(35, 39, 43, 0.35) 0 62%, rgba(35, 39, 43, 0.6) 63% 100%);
+  box-shadow: 0 0 0 2px rgba(244, 244, 241, 0.8), inset 0 0 0 2px rgba(244, 244, 241, 0.3);
+  image-rendering: auto;
+  opacity: 0.72;
+  transition: opacity 0.15s;
+}
+.joystick-base.joystick-aktiv {
+  opacity: 1;
+}
+.joystick-knob {
+  border: 3px solid var(--kontur);
+  background: radial-gradient(circle, transparent 0 34%, rgba(35, 39, 43, 0.18) 35% 44%, transparent 45%), var(--taste-gelb);
+  box-shadow: inset 0 -5px 0 var(--taste-schatten), inset 0 4px 0 rgba(255, 255, 255, 0.45), 0 3px 0 rgba(0, 0, 0, 0.3);
+  image-rendering: auto;
+}
+
+/* ---------- HUD-4: Aktionstasten als Daumentasten (nur Touch; am Rechner Tastenbuchstaben wie bisher) ---------- */
+.action-icon {
+  display: none;
+}
+.touch-mode .action-key {
+  display: none;
+}
+.touch-mode .action-icon {
+  display: grid;
+  place-items: center;
+}
+.touch-mode .action-icon:empty {
+  display: none;
+}
+.touch-mode .action-icon .hud-symbol {
+  width: 28px;
+  height: 28px;
+}
+.touch-mode .hud-bottom-right {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: end;
+  justify-items: end;
+  gap: 10px;
+}
+.touch-mode .action-button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 88px;
+  min-height: 84px;
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+.touch-mode [data-slot='action1'] {
+  grid-area: 2 / 2;
+  min-width: 100px;
+  min-height: 100px;
+  font-size: 15px;
+}
+.touch-mode [data-slot='action1'] .hud-symbol {
+  width: 34px;
+  height: 34px;
+}
+.touch-mode [data-slot='action2'] {
+  grid-area: 2 / 1;
+}
+.touch-mode [data-slot='action3'] {
+  grid-area: 1 / 2;
+  flex-direction: row;
+  min-height: 52px;
+  min-width: 100px;
+}
+.touch-mode [data-slot='action3'] .hud-symbol {
+  width: 20px;
+  height: 20px;
+}
+/* Pedale im Fahrzeug: Gas schmal und hoch, Bremse breit */
+.touch-mode.hud-fahrt [data-slot='action2'] {
+  min-width: 84px;
+  min-height: 120px;
+}
+.touch-mode.hud-fahrt [data-slot='action1'] {
+  min-width: 108px;
+  min-height: 96px;
+}
+
+/* Geringe Höhe (Querformat Handy/kleines Tablet): alles kompakter, Trefferflächen bleiben ≥ 44 px */
+@media (max-height: 520px) {
+  .minimap {
+    width: 152px;
+    height: 114px;
+  }
+  .menu-button {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .hud-links-oben {
+    max-width: min(320px, calc(100vw - 270px));
+  }
+  .hud-links-oben > .hud-top-left {
+    min-width: 0;
+    padding: 6px 10px 7px;
+  }
+  .rang-xp {
+    display: none;
+  }
+  .tacho {
+    bottom: calc(var(--safe-bottom) + 12px);
+    min-width: 80px;
+    padding: 4px 10px;
+  }
+  .tacho-wert {
+    font-size: 14px;
+  }
+  .ortsteil-banner {
+    font-size: 13px;
+  }
+  .touch-mode .hud-bottom-right {
+    gap: 6px;
+  }
+  .touch-mode .action-button {
+    min-width: 64px;
+    min-height: 60px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .touch-mode .action-icon .hud-symbol {
+    width: 20px;
+    height: 20px;
+  }
+  .touch-mode [data-slot='action1'] {
+    min-width: 72px;
+    min-height: 68px;
+    font-size: 12px;
+  }
+  .touch-mode [data-slot='action1'] .hud-symbol {
+    width: 24px;
+    height: 24px;
+  }
+  .touch-mode [data-slot='action3'] {
+    min-height: 44px;
+    min-width: 72px;
+  }
+  .touch-mode [data-slot='action3'] .hud-symbol {
+    width: 16px;
+    height: 16px;
+  }
+  .touch-mode.hud-fahrt [data-slot='action2'] {
+    min-width: 64px;
+    min-height: 76px;
+  }
+  .touch-mode.hud-fahrt [data-slot='action1'] {
+    min-width: 72px;
+    min-height: 64px;
+  }
+}
+
+/* Schmale Bildschirme: Einblendungen nicht über Statusblock und Knöpfe legen, sondern ins obere Bilddrittel unter die Leisten. */
+@media (max-width: 1000px) {
+  .einblendung {
+    top: calc(var(--safe-top) + 132px);
+    max-width: min(440px, calc(100% - 32px));
+  }
+}
+@media (max-width: 1000px) and (max-height: 520px) {
+  .einblendung {
+    top: calc(var(--safe-top) + 136px);
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+}
+
+/* Das Symbol ist nie Berührungsziel: touchend geht an die beständige Taste, auch wenn das Symbol beim Beschriftungswechsel
+   (z. B. „Bremsen“ → „Rückwärts“ während des Haltens) ersetzt wird (ZH-R20). */
+.action-icon,
+.action-icon * {
+  pointer-events: none;
+}

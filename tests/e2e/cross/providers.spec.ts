@@ -33,7 +33,10 @@ test.describe('Lehrkraft und Terminal sind vorhanden und erreichbar', () => {
     const s = await snap(page);
     const read = (p: { x: number; y: number }, raute: boolean) =>
       page.getByTestId('minimap').evaluate((c: HTMLCanvasElement, a) => {
-        const scale = c.width / 1600;
+        // HUD-2: Ausschnitt um die Spielfigur; Abbildung Welt → Leinwand aus data-s/-ox/-oy.
+        const scale = Number(c.dataset['s']);
+        const ox = Number(c.dataset['ox']);
+        const oy = Number(c.dataset['oy']);
         const u = Math.max(2, c.width / 60);
         // Innenpunkt der Form: Raute = links neben dem Anfangsbuchstaben (LK-2), Dreieck = etwas unterhalb des Mittelpunkts.
         const ctx = c.getContext('2d')!;
@@ -41,10 +44,10 @@ test.describe('Lehrkraft und Terminal sind vorhanden und erreichbar', () => {
           const d = ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
           return (d[0]! << 16) | (d[1]! << 8) | d[2]!;
         };
-        if (!a.raute) return farbe(a.pos.x * scale, a.pos.y * scale + u * 0.5);
+        if (!a.raute) return farbe(a.pos.x * scale - ox, a.pos.y * scale - oy + u * 0.5);
         // Raute: Füllfarbe zwischen Kontur und Buchstabe (erste Fundstelle auf der Mittelzeile, sonst die Mitte der Strecke)
-        const xs = [2.1, 2.0, 1.9, 1.8, 1.7, 1.6].map((k) => a.pos.x * scale - k * u);
-        const werte = xs.map((x) => farbe(x, a.pos.y * scale));
+        const xs = [2.1, 2.0, 1.9, 1.8, 1.7, 1.6].map((k) => a.pos.x * scale - ox - k * u);
+        const werte = xs.map((x) => farbe(x, a.pos.y * scale - oy));
         return werte.find((w) => w === 0xddbb65) ?? werte[2]!;
       }, { pos: p, raute });
     await expect.poll(() => read(provider(s, 'terminal'), false)).toBe(0x5999c5);
