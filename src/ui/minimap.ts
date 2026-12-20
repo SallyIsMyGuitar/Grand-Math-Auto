@@ -2,15 +2,36 @@ import { COLORS } from '../config';
 import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import type { GameCore } from '../game/core';
 import type { ZielQuelle } from '../missions/ziele';
-import { zeichneRoute, zeichneZiele } from './zielmarken';
+import { ZIEL_FARBE, zeichneRoute, zeichneZiele } from './zielmarken';
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
-/** Einfache Minimap (Canvas 2D): statische Karte einmal vorrendern, Figuren je Frame ergänzen. */
+/**
+ * Sichtbreite der Minimap in Weltpixeln (HUD-2): ein Ausschnitt um die Spielfigur statt der ganzen Karte, mindestens 1200 px,
+ * bei großen Karten ein Drittel der Kartenbreite (Zahlenheim: rund 1700 von 5120 px), höchstens die ganze Karte.
+ */
+export function minimapSichtbreite(kartenbreite: number): number {
+  return Math.min(kartenbreite, Math.max(1200, kartenbreite / 3));
+}
+
+/** Verschiebung des Ausschnitts: Spielfigur mittig, am Kartenrand angehalten; kleinere Karte als Ausschnitt: zentriert. */
+export function minimapVersatz(mitte: number, ansicht: number, karte: number): number {
+  if (karte <= ansicht) return (karte - ansicht) / 2;
+  return Math.max(0, Math.min(karte - ansicht, mitte - ansicht / 2));
+}
+
+/**
+ * Minimap (Canvas 2D): statische Karte einmal vorrendern, Figuren je Frame ergänzen. HUD-2: zeigt einen Ausschnitt um die
+ * Spielfigur (Norden oben); Ziele außerhalb des Ausschnitts erscheinen als Pfeilmarke am Rand. Die aktuelle Abbildung Welt →
+ * Leinwand steht für Tests und Hilfsmittel in `data-s`, `data-ox`, `data-oy` (Leinwandpixel = Weltpixel · s − Versatz).
+ */
 export class Minimap {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly background: HTMLCanvasElement;
   private scale = 1;
+  private ox = 0;
+  private oy = 0;
+  private abbildung = '';
   /** ZW-E1: Route des Navis (Weltpunkte), leer ohne laufende Spezialmission. */
   route: readonly { x: number; y: number }[] = [];
   private bild = 0;
@@ -35,9 +56,10 @@ export class Minimap {
     const cssH = this.canvas.clientHeight || 126;
     this.canvas.width = Math.round(cssW * dpr);
     this.canvas.height = Math.round(cssH * dpr);
-    this.background.width = this.canvas.width;
-    this.background.height = this.canvas.height;
-    this.scale = this.canvas.width / this.core.map.data.width;
+    const d = this.core.map.data;
+    this.scale = this.canvas.width / minimapSichtbreite(d.width);
+    this.background.width = Math.ceil(d.width * this.scale);
+    this.background.height = Math.ceil(d.height * this.scale);
     this.drawBackground();
   }
 
@@ -61,8 +83,24 @@ export class Minimap {
   draw(): void {
     const ctx = this.ctx;
     const s = this.scale;
-    ctx.drawImage(this.background, 0, 0);
-    const u = Math.max(2, this.canvas.width / 60);
+    const W = this.canvas.width;
+    const H = this.canvas.height;
+    const p = { ...this.core.overworldPosition(), facing: this.core.player.facing };
+    this.ox = Math.round(minimapVersatz(p.x * s, W, this.background.width));
+    this.oy = Math.round(minimapVersatz(p.y * s, H, this.background.height));
+    const abbildung = `${s}|${this.ox}|${this.oy}`;
+    if (abbildung !== this.abbildung) {
+      this.abbildung = abbildung;
+      this.canvas.dataset['s'] = String(s);
+      this.canvas.dataset['ox'] = String(this.ox);
+      this.canvas.dataset['oy'] = String(this.oy);
+    }
+    ctx.fillStyle = hex(COLORS.grassDark);
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(this.background, -this.ox, -this.oy);
+    ctx.save();
+    ctx.translate(-this.ox, -this.oy);
+    const u = Math.max(2, W / 60);
 
     for (const v of this.core.vehicles) {
       ctx.fillStyle = hex(COLORS.vehicle);
@@ -115,7 +153,6 @@ export class Minimap {
 
 
     // Im Innenraum (GB-1) zeigt die Minimap den Türpunkt des Gebäudes.
-    const p = { ...this.core.overworldPosition(), facing: this.core.player.facing };
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#23272b';
     ctx.lineWidth = Math.max(1, u / 3);
@@ -132,9 +169,45 @@ export class Minimap {
     // ZW-E1: Zielmarken zuletzt (über Lehrkraftrauten und Spielfigur), leicht pulsierend (Bildzähler, keine Wanduhr).
     this.bild = (this.bild + 1) % 60;
     if (this.ziele) zeichneZiele(ctx, this.ziele.aktuell, s, u, Math.abs(Math.sin((this.bild / 60) * Math.PI)));
+    ctx.restore();
+
+    // HUD-2: Ziele außerhalb des Ausschnitts als Pfeil am Rand (Richtung von der Mitte zum Ziel).
+    if (this.ziele) for (const z of this.ziele.aktuell) this.randmarke(z.x * s - this.ox, z.y * s - this.oy, u);
 
     ctx.strokeStyle = '#23272b';
     ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, this.canvas.width - 2, this.canvas.height - 2);
+    ctx.strokeRect(1, 1, W - 2, H - 2);
+  }
+
+  /** Pfeilmarke am Rand für einen Punkt außerhalb der Leinwand (Leinwandkoordinaten); innerhalb: nichts. */
+  private randmarke(x: number, y: number, u: number): void {
+    const W = this.canvas.width;
+    const H = this.canvas.height;
+    const rand = u * 2.2;
+    if (x >= rand && x <= W - rand && y >= rand && y <= H - rand) return;
+    const cx = W / 2;
+    const cy = H / 2;
+    const dx = x - cx;
+    const dy = y - cy;
+    const k = Math.min((cx - rand) / Math.max(Math.abs(dx), 1e-6), (cy - rand) / Math.max(Math.abs(dy), 1e-6));
+    const px = cx + dx * k;
+    const py = cy + dy * k;
+    const w = Math.atan2(dy, dx);
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(w);
+    ctx.beginPath();
+    ctx.moveTo(u * 1.8, 0);
+    ctx.lineTo(-u * 1.2, -u * 1.4);
+    ctx.lineTo(-u * 0.5, 0);
+    ctx.lineTo(-u * 1.2, u * 1.4);
+    ctx.closePath();
+    ctx.fillStyle = ZIEL_FARBE;
+    ctx.strokeStyle = '#23272b';
+    ctx.lineWidth = Math.max(1, u / 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 }

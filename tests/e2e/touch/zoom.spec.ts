@@ -127,8 +127,9 @@ test.describe('Zoom-Schutz (Issue #35)', () => {
       const spans = (window as unknown as { __spans: Element[] }).__spans;
       return { count: spans.length, connected: spans.filter((s) => s.isConnected).length };
     });
-    expect(r.count).toBe(6);
-    expect(r.connected, 'Beschriftungselemente wurden nicht ersetzt').toBe(6);
+    // HUD-4: je Taste Tastenbuchstabe, Symbol und Beschriftung (3 × 3 Teilelemente).
+    expect(r.count).toBe(9);
+    expect(r.connected, 'Beschriftungselemente wurden nicht ersetzt').toBe(9);
   });
 
   test('ZH-R20: unabhängige Berührungen verschiedener Bedienelemente (Joystick, Taste) sind kein Doppeltipp', async ({ page }) => {
