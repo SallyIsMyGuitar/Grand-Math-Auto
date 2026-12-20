@@ -60,15 +60,31 @@
 }
 .wa-laden-knopf,
 .wa-laden-ok {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 16px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 20px;
   font: inherit;
+  font-weight: 700;
   color: var(--ui-fg);
-  background: transparent;
-  border: 2px solid var(--ui-border);
-  border-radius: 8px;
   cursor: pointer;
+  /* WA-1: Panel-Taste wie „Zur Weltenauswahl“ im Menü (Pixel-UI, O-4) */
+  border: 12px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  border-image: url('../../art/atlas/shared_ui_panel_v1.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+}
+.wa-laden-knopf {
+  padding: 0 8px;
+}
+.wa-laden-knopf:focus-visible,
+.wa-laden-ok:focus-visible {
+  outline: 4px solid #f8b425;
+  outline-offset: 2px;
+}
+.wa-laden-ok:active,
+.wa-laden-knopf:active {
+  transform: translate(2px, 2px);
 }
 .wa-laden-form {
   display: flex;
@@ -87,10 +103,23 @@
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 16px; /* verhindert das automatische Hineinzoomen in Safari */
   text-transform: uppercase;
-  border-radius: 8px;
-  border: 2px solid var(--ui-border);
+  /* WA-1: eingelassene Fläche wie der Angebotsblock im Anbieterdialog (O-4) */
+  color: var(--ui-fg);
+  background: rgba(22, 20, 27, 0.72);
+  border: 2px solid #3f444a;
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+.wa-laden-eingabe::placeholder {
+  color: #a69e99;
+}
+.wa-laden-eingabe:focus-visible {
+  outline: 4px solid #f8b425;
+  outline-offset: 2px;
 }
 .wa-laden-status {
+  color: #fbf3de;
+  text-shadow: 1px 1px 0 #16141b;
   flex-basis: 100%;
   min-height: 1.2em;
   margin: 4px 0 0;
@@ -281,5 +310,87 @@
 }
 .dialog-spezial p,
 .menu-spezial p {
+  margin: 0 0 8px;
+}
+
+/* ZW-E1: Auftragsleiste der laufenden Spezialmission (bleibt sichtbar; Tippen öffnet die Karte im Abenteuerbuch). */
+.auftrag-leiste {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--gap) + 52px);
+  left: calc(var(--safe-left) + var(--gap));
+  max-width: min(360px, calc(100vw - 260px));
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px 8px 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--ui-fg);
+  background: var(--ui-bg);
+  border: 2px solid #ff8a1f;
+  border-left-width: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.auftrag-leiste[hidden] {
+  display: none;
+}
+.auftrag-kopf {
+  font-size: 12px;
+  opacity: 0.85;
+}
+.auftrag-text {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.auftrag-hinweis {
+  font-size: 11px;
+  color: #ffb36b;
+}
+/* BS-E1: Belohnungsspiele – Anzeige während eines Laufs (oben mittig, unter der Einblendung) und Block im Postendialog */
+.belohnung-anzeige {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 80px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100% - 32px));
+  padding: 6px 14px;
+  text-align: center;
+  color: var(--ui-fg);
+  background: var(--ui-bg);
+  border: 2px solid #ff8a1f;
+  border-radius: 10px;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.belohnung-anzeige[hidden] {
+  display: none;
+}
+.belohnung-titel {
+  margin: 0;
+  font-weight: 700;
+}
+.belohnung-stand {
+  margin: 2px 0 0;
+}
+.dialog-belohnung {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 2px solid #ff8a1f;
+  border-radius: 8px;
+}
+.dialog-belohnung h3 {
+  margin: 0 0 6px;
+  font-size: 1em;
+}
+.dialog-belohnung ul {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+}
+.dialog-belohnung p {
   margin: 0 0 8px;
 }

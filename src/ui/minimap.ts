@@ -1,8 +1,8 @@
 import { COLORS } from '../config';
 import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import type { GameCore } from '../game/core';
-import type { Missionsziele } from '../missions/ziele';
-import { zeichneZiele } from './zielmarken';
+import type { ZielQuelle } from '../missions/ziele';
+import { zeichneRoute, zeichneZiele } from './zielmarken';
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -11,12 +11,15 @@ export class Minimap {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly background: HTMLCanvasElement;
   private scale = 1;
+  /** ZW-E1: Route des Navis (Weltpunkte), leer ohne laufende Spezialmission. */
+  route: readonly { x: number; y: number }[] = [];
+  private bild = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly core: GameCore,
     /** S-E7: temporäre Zielmarken des laufenden Auftrags. */
-    private readonly ziele: Missionsziele | null = null,
+    private readonly ziele: ZielQuelle | null = null,
   ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D nicht verfügbar');
@@ -94,7 +97,22 @@ export class Minimap {
       ctx.stroke();
     }
 
-    if (this.ziele) zeichneZiele(ctx, this.ziele.aktuell, s, u);
+    zeichneRoute(ctx, this.route, s, u);
+    // BS-E1: Streckenposten als kleine Zielflagge (Form: Fahnenmast mit Wimpel).
+    for (const p of this.core.belohnungsPosten) {
+      const x = p.x * s;
+      const y = p.y * s;
+      ctx.fillStyle = '#23272b';
+      ctx.fillRect(x - u * 0.15, y - u * 2, Math.max(1, u * 0.3), u * 2.4);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#23272b';
+      ctx.lineWidth = Math.max(1, u / 4);
+      ctx.beginPath();
+      ctx.rect(x, y - u * 2, u * 1.6, u * 1.1);
+      ctx.fill();
+      ctx.stroke();
+    }
+
 
     // Im Innenraum (GB-1) zeigt die Minimap den Türpunkt des Gebäudes.
     const p = { ...this.core.overworldPosition(), facing: this.core.player.facing };
@@ -110,6 +128,10 @@ export class Minimap {
     ctx.moveTo(p.x * s, p.y * s);
     ctx.lineTo(p.x * s + Math.cos(p.facing) * u * 2.4, p.y * s + Math.sin(p.facing) * u * 2.4);
     ctx.stroke();
+
+    // ZW-E1: Zielmarken zuletzt (über Lehrkraftrauten und Spielfigur), leicht pulsierend (Bildzähler, keine Wanduhr).
+    this.bild = (this.bild + 1) % 60;
+    if (this.ziele) zeichneZiele(ctx, this.ziele.aktuell, s, u, Math.abs(Math.sin((this.bild / 60) * Math.PI)));
 
     ctx.strokeStyle = '#23272b';
     ctx.lineWidth = 2;

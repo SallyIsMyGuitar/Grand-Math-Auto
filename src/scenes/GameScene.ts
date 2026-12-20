@@ -1,4 +1,5 @@
 import { LebenView } from './leben/lebenView';
+import { BegebenheitenView } from './leben/begebenheitenView';
 import Phaser from 'phaser';
 import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
@@ -17,6 +18,11 @@ import { SignalHead } from './signalHead';
 import { InteriorView } from './interiorView';
 import { LehrkraftPfeil } from './lehrkraftPfeil';
 import { SpezialMarken } from './spezialMarke';
+import { NaviPfeil } from './naviPfeil';
+import type { Navi, NaviStand } from '../game/navi';
+import { ZIEL_RADIUS } from '../missions/spezial';
+import { BelohnungsAnsicht } from './belohnungAnsicht';
+import type { BelohnungsSteuerung } from '../belohnung/steuerung';
 import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, createProviderGraphic, createVehicleGraphic, drawWorld } from './worldRenderer';
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
@@ -47,6 +53,8 @@ export class GameScene extends Phaser.Scene {
   private footballGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   /** BE-1: Traktor, Furchen und Tiere. */
   private lebenView: LebenView | null = null;
+  /** BE-4: Personen, Marken und Gegenstände der Begebenheiten. */
+  private begebenheitenView: BegebenheitenView | null = null;
   private ballGfx: Phaser.GameObjects.Graphics | null = null;
   /** GRAFIK-05: Pixel-Art des Vertikalschnitts aktiv (nur Zahlenheim, nur wenn Atlas und Weltschicht geladen sind). */
   private pixel = false;
@@ -76,6 +84,12 @@ export class GameScene extends Phaser.Scene {
   private gegenstandGfx: Phaser.GameObjects.Graphics | null = null;
   /** SM-E2/SM-E3: Abzeichen „Spezialmission bereit“ und Zielmarke in der Welt. */
   private spezialMarken: SpezialMarken | null = null;
+  private naviPfeil: NaviPfeil | null = null;
+  private naviStand_: NaviStand | null = null;
+  private naviSchluessel = '';
+  private naviZeit = -1;
+  /** BS-E1: Streckenposten-Flaggen, Ringe und Parcours. */
+  private belohnungsAnsicht: BelohnungsAnsicht | null = null;
   private gegenstandSchluessel = '';
   /** SP-3: durch Annäherung entdeckbare Orte der Karte. */
   private entdeckbar: OrtPosition[] | null = null;
@@ -94,6 +108,10 @@ export class GameScene extends Phaser.Scene {
     private readonly progress: ProgressStore | null = null,
     /** SP-5/SP-6: Spezialmissionen mit ihren Zielmarken (Minimap, Entdeckerkarte). */
     private readonly spezial: SpezialMotor | null = null,
+    /** BS-E1: Belohnungsspiele (Zeitfahren, Parcours). */
+    private readonly belohnung: BelohnungsSteuerung | null = null,
+    /** ZW-E1: Navi zum Ziel des laufenden Schritts. */
+    private readonly navi: Navi | null = null,
   ) {
     super('GameScene');
   }
@@ -215,6 +233,7 @@ export class GameScene extends Phaser.Scene {
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
     this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null) : null;
+    this.begebenheitenView = this.core.begebenheiten ? new BegebenheitenView(this, this.core.begebenheiten, this.glatt || passanten ? passant : null) : null;
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
     for (const { provider: v, look } of this.core.marketVendors) {
@@ -223,6 +242,14 @@ export class GameScene extends Phaser.Scene {
       if (g instanceof Phaser.GameObjects.Image) g.setFrame(passantBild(blick, false, 0, 0));
       g.setPosition(Math.round(v.x), Math.round(v.y));
     }
+    // BS-E1: Streckenposten stehen mit Blick zur Straße neben ihrer Zielflagge.
+    this.core.belohnungsPosten.forEach((p, i) => {
+      const g = passant(11 + i);
+      if (g instanceof Phaser.GameObjects.Image) g.setFrame(passantBild(Math.PI / 2, false, 0, 0));
+      g.setPosition(Math.round(p.x), Math.round(p.y));
+    });
+    this.belohnungsAnsicht?.destroy();
+    this.belohnungsAnsicht = this.core.belohnungsPosten.length > 0 ? new BelohnungsAnsicht(this, this.core.belohnungsPosten) : null;
     this.playerGfx = this.glatt ? createGlattPlayer(this) : this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
     // OV-3: Im glatten Stil zeichnet der Chunk den Brunnen; die Fahrzeugsprites werden weich gefiltert.
     this.brunnen = this.pixel && !this.glatt ? createBrunnen(this) : null;
@@ -253,10 +280,14 @@ export class GameScene extends Phaser.Scene {
         this.cameraTarget.setPosition(t.x, t.y);
         cam.centerOn(t.x, t.y);
       }
-    }, this.progress, this.spezial);
+    }, this.progress, this.spezial, this.belohnung);
     this.gegenstandGfx = this.add.graphics().setDepth(TEACHER_FIGURE_DEPTH);
     this.spezialMarken?.destroy();
     this.spezialMarken = this.spezial ? new SpezialMarken(this, this.core.providers.filter((p) => p.kind === 'teacher')) : null;
+    this.naviPfeil?.destroy();
+    this.naviPfeil = this.spezial && this.navi ? new NaviPfeil(this) : null;
+    this.naviStand_ = null;
+    this.naviSchluessel = '';
     this.gegenstandSchluessel = '';
     this.hud.showNotice(this.mapNotice);
     this.syncGraphics();
@@ -291,6 +322,10 @@ export class GameScene extends Phaser.Scene {
     this.interiorView = null;
     this.spezialMarken?.destroy();
     this.spezialMarken = null;
+    this.naviPfeil?.destroy();
+    this.naviPfeil = null;
+    this.belohnungsAnsicht?.destroy();
+    this.belohnungsAnsicht = null;
     this.events.off(Phaser.Scenes.Events.SHUTDOWN, this.teardown, this);
     this.events.off(Phaser.Scenes.Events.DESTROY, this.teardown, this);
   }
@@ -394,6 +429,7 @@ export class GameScene extends Phaser.Scene {
       if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
       this.hud.openDialog(interaction);
     }
+    this.begebenheitenMelden();
     if (!this.paused) {
       this.orteEntdecken();
       this.toreBuchen();
@@ -406,6 +442,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.gegenstaendeZeichnen();
     this.spezialMarkenZeichnen();
+    this.belohnungsAnsicht?.update(this.simSteps, this.belohnung?.lauf ?? null);
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     for (const a of this.teacherArrows) a.update(this.simSteps, this.core.discoveredTeacherIds.has(a.id));
@@ -429,7 +466,37 @@ export class GameScene extends Phaser.Scene {
         if (sp.angebot(p.id) && specialUnlocked(st, p.id) && !st.teachers[p.id].special) bereit.add(p.id);
       }
     }
-    this.spezialMarken.update(this.simSteps, bereit, sp.zielpunkt);
+    const stand = this.naviAktualisieren();
+    const punkte = [...(sp.zielpunkt ? [sp.zielpunkt] : []), ...(stand?.tueren ?? [])];
+    this.spezialMarken.update(this.simSteps, bereit, punkte);
+  }
+
+  /** ZW-E1: aktueller Navi-Stand (Testschnittstelle, nur lesend). */
+  get naviStand(): NaviStand | null {
+    return this.naviStand_;
+  }
+
+  /**
+   * ZW-E1: Navi neu berechnen – bei neuem Ziel, Raumwechsel oder alle 6 Simulationsschritte – und den Pfeil zeichnen.
+   * Während einer Pause (Dialog, Aufgaben, Menü) bleibt der Pfeil verborgen.
+   */
+  private naviAktualisieren(): NaviStand | null {
+    const sp = this.spezial;
+    const navi = this.navi;
+    if (!sp || !navi) return null;
+    const ziel = sp.naviZiel;
+    const t = this.core.getCameraTarget();
+    const raum = this.core.interiorId;
+    const key = `${sp.aktiv?.id ?? '-'}|${sp.schrittIndex}|${ziel ? `${ziel.x},${ziel.y},${ziel.raum ?? ''}` : '-'}|${raum ?? ''}`;
+    if (key !== this.naviSchluessel || this.simSteps - this.naviZeit >= 6 || this.simSteps < this.naviZeit) {
+      this.naviSchluessel = key;
+      this.naviZeit = this.simSteps;
+      this.naviStand_ = ziel ? navi.stand(ziel, { x: t.x, y: t.y, raum, karte: this.core.overworldPosition() }, ZIEL_RADIUS) : null;
+      this.hud.naviAktualisieren(this.naviStand_);
+    }
+    const fahrzeug = this.core.activeVehicleId !== null;
+    this.naviPfeil?.update(this.simSteps, t, this.paused ? null : (this.naviStand_?.richtung ?? null), fahrzeug);
+    return this.naviStand_;
   }
 
   /** SP-6: gesuchte Gegenstände sichtbar in der Welt (funkelnde Kiste); neu gezeichnet nur bei Änderung. */
@@ -460,6 +527,16 @@ export class GameScene extends Phaser.Scene {
     if (this.entdeckbar.length === 0 || this.core.interiorId !== null) return;
     const t = this.core.getCameraTarget();
     for (const o of orteInReichweite(this.entdeckbar, this.progress.state.places, t.x, t.y)) this.progress.discoverPlace(o.id);
+  }
+
+  /** BE-4: Meldungen der Begebenheiten als Einblendung; erledigte an den Fortschritt (einmalig 20 XP). */
+  private begebenheitenMelden(): void {
+    for (const m of this.core.begebenheiten?.takeMeldungen() ?? []) {
+      const b = m.begebenheit;
+      if (m.art === 'start') this.hud.einblenden([{ text: b.titel, zusatz: `Ziel: ${b.ziel.name} · auf der Karte markiert` }]);
+      else if (m.art === 'ziel') this.hud.einblenden([{ text: b.amZiel, ...(b.dank ? { zusatz: `Zurück zu ${b.person.name}` } : {}) }]);
+      else this.progress?.completeBegebenheit(b.id);
+    }
   }
 
   /** FB-E1: neue Tore der Spielfigur beim Fußballspiel an den Fortschritt melden (Einblendung, einmalig XP). */
@@ -527,6 +604,7 @@ export class GameScene extends Phaser.Scene {
     });
     if (fb && this.ballGfx) this.ballGfx.setPosition(Math.round(fb.ball.x), Math.round(fb.ball.y));
     this.lebenView?.update(steps, this.chunkView());
+    this.begebenheitenView?.update(steps, this.core.interiorId === null ? this.core.getCameraTarget() : null);
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {
       const bewegt = this.laufzustand.aktualisieren(steps, this.schrittAchse, this.core.mode === 'onFoot');

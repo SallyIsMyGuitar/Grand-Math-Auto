@@ -7,11 +7,14 @@ import type { MissionRecipe } from './missions/types';
 import type { Missionsziele } from './missions/ziele';
 import { SpezialMotor, raumZielpunkt, type Ortsangabe, type Spezialmission, type Zielpunkt } from './missions/spezial';
 import { spezialmissionen } from './missions/spezialKatalog';
+import { Navi } from './game/navi';
+import { naviWelt } from './game/naviWelt';
 import { ortVonZugang, zugangsRezepte } from './missions/zugang';
 import { missionRecipes } from './missions/definitions';
 import { ENTERABLE_BUILDINGS } from './interiors/catalog';
 import { ProgressStore, RAETSEL_ORTE, ZAHLENHEIM_TEACHERS, type TeacherId } from './progress';
 import { GameScene } from './scenes/GameScene';
+import { BelohnungsSteuerung } from './belohnung/steuerung';
 import { resolveMapSelection, type MapSelection } from './world/maps';
 
 /** Eine laufende Spielinstanz samt aller Ressourcen, die beim Beenden freizugeben sind. */
@@ -26,6 +29,10 @@ export interface AppInstance {
   readonly ziele: Missionsziele;
   /** SP-6: Spezialmissionen (Schrittmotor). */
   readonly spezial: SpezialMotor;
+  /** ZW-E1: Navi zum Ziel des laufenden Schritts (Route, Richtungspfeil, Türmarken). */
+  readonly navi: Navi;
+  /** BS-E1: Belohnungsspiele (Zeitfahren, Parcours). */
+  readonly belohnung: BelohnungsSteuerung;
   readonly game: Phaser.Game;
   readonly scene: GameScene;
   /** GRAFIK-06: Welt pausiert hinter der Weltenauswahl (keine Simulation, Bildschleife schläft). */
@@ -57,10 +64,16 @@ export function createApp(
 
   // SP-6: Zugangsrätsel der Rätselorte ergänzen den Katalog (eigene Anbieter, keine Lehrkraft).
   const missions = new MissionController({ recipes: [...(recipes ?? missionRecipes), ...zugangsRezepte] });
+  const navi = new Navi(naviWelt(core));
   const ortPunkt = (a: Ortsangabe, lehrkraft: TeacherId): Zielpunkt | null => {
     if ('ort' in a) return core.map.spec?.places?.find((p) => p.id === a.ort) ?? null;
     if ('lehrkraft' in a) return core.providers.find((p) => p.id === lehrkraft) ?? null;
-    if ('npc' in a) return raumZielpunkt(core.interiors, a.npc);
+    if ('npc' in a) {
+      const z = raumZielpunkt(core.interiors, a.npc);
+      // ZW-E1: Marke vor der Tür mit dem meisten Platz (nicht hinter einem Marktstand).
+      const tuer = z?.raum ? navi.besteTuer(z.raum) : null;
+      return z && tuer ? { ...z, karte: tuer } : z;
+    }
     return a;
   };
   const spezial = new SpezialMotor(spezialKatalog, ortPunkt);
@@ -93,11 +106,15 @@ export function createApp(
     for (const id of ZAHLENHEIM_TEACHERS) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
     core.geloesteRaetsel.clear();
     for (const ort of RAETSEL_ORTE) if (progress.state.places.includes(ort)) core.geloesteRaetsel.add(ort);
+    core.begebenheiten?.erledigteSetzen(progress.state.begebenheiten ?? []);
     syncRaeume();
   };
   syncTeachers();
   const offProgress = progress.onChange(syncTeachers);
-  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, spezial);
+  // BS-E1: Belohnungsspiele; nicht während einer Spezialmission oder einer Aufgabenfolge.
+  const belohnung = new BelohnungsSteuerung(core, progress, spezial.ziele, () =>
+    spezial.aktiv ? 'Erst wenn deine Spezialmission erledigt ist.' : missions.state.status !== 'idle' ? 'Erst wenn dein Auftrag erledigt ist.' : null);
+  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, spezial, belohnung, navi);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,
@@ -121,6 +138,8 @@ export function createApp(
     progress,
     ziele: spezial.ziele,
     spezial,
+    navi,
+    belohnung,
     game,
     scene,
     zurWeltenauswahl: () => {
@@ -139,6 +158,7 @@ export function createApp(
       offCompleted();
       offSpezial();
       spezial.abbrechen();
+      belohnung.destroy();
       offProgress();
       scene.beenden(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame); kein nachgeholtes create
       game.destroy(true);

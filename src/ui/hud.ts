@@ -11,11 +11,17 @@ import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
-import { Einblendungen, einblendungenFuer } from './einblendungen';
+import { Einblendungen, einblendungenFuer, type Einblendung } from './einblendungen';
+import { zieleVereinen } from '../missions/ziele';
 import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
 import type { SpezialMeldung, SpezialMotor } from '../missions/spezial';
 import type { MissionDefinition } from '../missions/types';
+import type { NaviStand } from '../game/navi';
+import type { BuchReiter } from './abenteuerbuch';
+import { spielVonPosten, zeitText, type BelohnungsSteuerung, type SteuerungsMeldung } from '../belohnung/steuerung';
+import { BELOHNUNG_TITEL, MEDAILLE_NAME, medailleVon } from '../progress';
+import { VEHICLE_ART_NAME, belohnungZeile } from './belohnungTexte';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -52,6 +58,8 @@ export class Hud {
   private einblendungen: Einblendungen | null = null;
   /** SP-4: Abenteuerbuch (nur mit Fortschritt). */
   private buch: Abenteuerbuch | null = null;
+  private karte: Entdeckerkarte | null = null;
+  private auftragSchluessel = '';
   /** Das eine Aufgabenoverlay (P2.3.3-B). Der Missionszustand gehört dem MissionController; das Overlay meldet nur Änderungen. */
   private missionOverlay!: TaskOverlay;
 
@@ -65,6 +73,8 @@ export class Hud {
     private readonly progress: ProgressStore | null = null,
     /** SP-5/SP-6: Spezialmissionen und ihre Zielmarken (S-E7). */
     private readonly spezial: SpezialMotor | null = null,
+    /** BS-E1: Belohnungsspiele (Zeitfahren, Parcours). */
+    private readonly belohnung: BelohnungsSteuerung | null = null,
   ) {
     const touch = detectTouchDevice();
     root.classList.toggle('touch-mode', touch);
@@ -73,6 +83,12 @@ export class Hud {
         <div class="world-name${core.map.data.hudTitle ? ' world-name--titel' : ''}">${core.map.data.hudTitle ?? core.map.data.displayName}</div>
         ${core.map.data.placeholder && !core.map.data.hudTitle ? '<div class="world-hint">Technischer Prototyp – provisorische Karte</div>' : ''}
       </div>
+      ${spezial ? `<button type="button" class="auftrag-leiste" data-testid="auftrag-leiste" aria-label="Aktueller Auftrag, Karte öffnen" hidden>
+        <span class="auftrag-kopf" data-testid="auftrag-kopf"></span>
+        <span class="auftrag-text" data-testid="auftrag-text"></span>
+        <span class="auftrag-hinweis" aria-hidden="true">Folge dem orangen Pfeil · Karte öffnen</span>
+      </button>` : ''}
+      ${belohnung ? '<div class="belohnung-anzeige" data-testid="belohnung-anzeige" role="timer" aria-live="off" hidden><p class="belohnung-titel" data-testid="belohnung-titel"></p><p class="belohnung-stand" data-testid="belohnung-stand"></p></div>' : ''}
       <div class="hud-top-right">
         <canvas class="minimap" data-testid="minimap" aria-label="Minimap"></canvas>
         <div class="hud-knoepfe">
@@ -111,6 +127,12 @@ export class Hud {
             <button type="button" class="menu-resume" data-testid="dialog-spezial-start" hidden>Spezialmission starten</button>
             <button type="button" class="menu-resume" data-testid="dialog-spezial-abbrechen" hidden>Spezialmission abbrechen</button>
           </section>
+          ${belohnung ? `<section class="dialog-belohnung" data-testid="dialog-belohnung" aria-labelledby="dialog-belohnung-titel" hidden>
+            <h3 id="dialog-belohnung-titel" data-testid="dialog-belohnung-titel"></h3>
+            <ul class="dialog-belohnung-info" data-testid="dialog-belohnung-info"></ul>
+            <p data-testid="dialog-belohnung-text"></p>
+            <button type="button" class="menu-resume" data-testid="dialog-belohnung-start" hidden>Starten</button>
+          </section>` : ''}
           <p class="dialog-status" data-testid="dialog-status" role="status"></p>
           <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
           <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
@@ -144,6 +166,10 @@ export class Hud {
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
           <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
+          ${belohnung ? `<section class="menu-spezial" data-testid="menu-belohnung" aria-labelledby="menu-belohnung-titel" hidden>
+            <h3 id="menu-belohnung-titel" data-testid="menu-belohnung-titel"></h3>
+            <button type="button" class="menu-resume" data-testid="menu-belohnung-abbrechen">Abbrechen</button>
+          </section>` : ''}
           <section class="menu-spezial" data-testid="menu-spezial" aria-labelledby="menu-spezial-titel" hidden>
             <h3 id="menu-spezial-titel" data-testid="menu-spezial-titel"></h3>
             <p data-testid="menu-spezial-schritt"></p>
@@ -166,7 +192,9 @@ export class Hud {
       return el;
     };
 
-    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, spezial?.ziele ?? null);
+    // BE-4: Zielmarken der Spezialmission und der Begebenheiten gemeinsam.
+    const ziele = spezial || core.begebenheiten ? zieleVereinen(spezial?.ziele, core.begebenheiten?.ziele) : null;
+    this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, ziele);
     this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input);
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
     const b2 = q<HTMLButtonElement>('[data-slot="action2"]');
@@ -194,7 +222,8 @@ export class Hud {
       const einblendungen = new Einblendungen(root);
       this.einblendungen = einblendungen;
       const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
-      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), new Entdeckerkarte(core, spezial?.ziele ?? null));
+      this.karte = new Entdeckerkarte(core, ziele);
+      this.buch = new Abenteuerbuch(root, orte, () => this.closeBook(), this.karte);
       const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
       this.listen(buchKnopf, 'click', () => this.openBook());
       this.cleanups.push(() => this.buch?.destroy());
@@ -223,7 +252,24 @@ export class Hud {
         this.setPaused(false);
       });
       this.listen(q('[data-testid="spezial-gespraech-weiter"]'), 'click', () => this.gespraechWeiter());
+      // ZW-E1: Auftragsleiste öffnet das Abenteuerbuch auf der Karte (mit Route und Zielmarke).
+      this.listen(q('[data-testid="auftrag-leiste"]'), 'click', () => this.openBook('karte'));
       this.cleanups.push(sp.onMeldung((m) => this.spezialMeldung(m)));
+    }
+    // BS-E1: Belohnungsspiele – Start im Dialog des Streckenpostens, Abbruch im Menü, Meldungen als Einblendung.
+    if (this.belohnung) {
+      const bl = this.belohnung;
+      this.listen(q('[data-testid="dialog-belohnung-start"]'), 'click', () => {
+        const spiel = this.dialogProviderId ? spielVonPosten(this.dialogProviderId) : null;
+        if (!spiel || !bl.startbar(spiel.id).ok) return;
+        this.closeDialog();
+        bl.starten(spiel.id);
+      });
+      this.listen(q('[data-testid="menu-belohnung-abbrechen"]'), 'click', () => {
+        bl.abbrechen();
+        this.setPaused(false);
+      });
+      this.cleanups.push(bl.onMeldung((m) => this.belohnungMeldung(m)));
     }
     this.listen(this.dialogAccept, 'click', () => this.acceptOffer());
     // Gehaltenes Enter/Leertaste ist keine neue Betätigung: Wiederholungsimpulse aktivieren keine Schaltfläche.
@@ -251,6 +297,11 @@ export class Hud {
       else if (ke.code === 'Tab' && this.paused) this.trapTab(ke);
     });
     this.listen(window, 'resize', () => this.minimap.resize());
+  }
+
+  /** BE-4: Einblendungen von außerhalb des Fortschritts (Begebenheiten). */
+  einblenden(items: readonly Einblendung[]): void {
+    this.einblendungen?.zeigen(items);
   }
 
   private listen(target: EventTarget, type: string, handler: (e: Event) => void, capture = false): void {
@@ -293,9 +344,11 @@ export class Hud {
         this.einblendungen?.zeigen([{ text: `Spezialmission: ${m.mission.titel}` }]);
         break;
       case 'schritt':
-        this.einblendungen?.zeigen([{ text: m.text, zusatz: `Schritt ${m.index + 1} von ${n}` }]);
+        this.einblendungen?.zeigen([{ text: m.text, zusatz: `Schritt ${m.index + 1} von ${n}`, gruppe: 'spezial-schritt' }]);
         break;
       case 'abgeholt':
+        this.einblendungen?.zeigen([{ text: m.text, gruppe: 'spezial-schritt' }]);
+        break;
       case 'gefunden':
         this.einblendungen?.zeigen([{ text: m.text }]);
         break;
@@ -417,6 +470,91 @@ export class Hud {
     }
   }
 
+  /** BS-E1: Block „Belohnungsspiel“ im Dialog eines Streckenpostens. */
+  private renderBelohnung(providerId: string): void {
+    const box = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-belohnung"]');
+    if (!box) return;
+    const spiel = spielVonPosten(providerId);
+    const bl = this.belohnung;
+    box.hidden = !spiel || !bl || !this.progress;
+    const start = box.querySelector<HTMLButtonElement>('[data-testid="dialog-belohnung-start"]')!;
+    start.hidden = true;
+    if (!spiel || !bl || !this.progress) return;
+    box.querySelector('[data-testid="dialog-belohnung-titel"]')!.textContent = BELOHNUNG_TITEL[spiel.id];
+    const info = box.querySelector<HTMLElement>('[data-testid="dialog-belohnung-info"]')!;
+    info.replaceChildren();
+    const zeilen = [`Fahrzeug: ${VEHICLE_ART_NAME[spiel.fahrzeug]} (wird bereitgestellt)`, ...belohnungZeile(spiel, medailleVon(this.progress.state, spiel.id), bl.bestzeit(spiel.id))];
+    for (const z of zeilen) {
+      const li = document.createElement('li');
+      li.textContent = z;
+      info.append(li);
+    }
+    const pruefung = bl.startbar(spiel.id);
+    box.querySelector('[data-testid="dialog-belohnung-text"]')!.textContent = pruefung.ok ? 'Aussteigen bricht das Spiel ab. XP gibt es hier keine, nur Medaillen.' : pruefung.grund;
+    start.hidden = !pruefung.ok;
+  }
+
+  /** BS-E1: laufendes Belohnungsspiel im Menü (Abbrechen). */
+  private renderMenuBelohnung(): void {
+    const box = this.menu.querySelector<HTMLElement>('[data-testid="menu-belohnung"]');
+    if (!box) return;
+    const l = this.belohnung?.lauf ?? null;
+    box.hidden = !l;
+    if (l) box.querySelector('[data-testid="menu-belohnung-titel"]')!.textContent = `Läuft: ${BELOHNUNG_TITEL[l.spiel.id]}`;
+  }
+
+  /** BS-E1: Meldungen eines Belohnungsspiels als Einblendung (Ringe und Hütchen zeigt die Anzeige oben). */
+  private belohnungMeldung(m: SteuerungsMeldung): void {
+    const e = this.einblendungen;
+    if (!e) return;
+    const titel = BELOHNUNG_TITEL[m.spiel.id];
+    switch (m.art) {
+      case 'start':
+        e.zeigen([{ text: titel, zusatz: m.spiel.art === 'zeitfahren' ? 'Fahr durch die orangefarbenen Ringe. Aussteigen bricht ab.' : 'Station 1: Slalom durch die Tore. Aussteigen bricht ab.' }]);
+        break;
+      case 'abgebrochen':
+        e.zeigen([{ text: `${titel} abgebrochen`, zusatz: 'Beim Streckenposten kannst du neu starten.' }]);
+        break;
+      case 'station':
+        e.zeigen([m.station === 'parken'
+          ? { text: 'Station 2: Rückwärts einparken', zusatz: 'Stell den Traktor rückwärts in die Lücke und halte eine Sekunde an.' }
+          : { text: 'Station 3: An der Haltelinie halten', zusatz: 'Bleib so knapp wie möglich vor der weißen Linie stehen.' }]);
+        break;
+      case 'ziel': {
+        const vorher = this.progress ? medailleVon(this.progress.state, m.spiel.id) : null;
+        const neu = m.medaille !== null && (vorher === null || m.medaille > vorher);
+        const medaille = m.medaille ? ` · ${MEDAILLE_NAME[m.medaille]}` : '';
+        const zusatz = neu ? 'Neue Bestleistung! Spielstand im Menü sichern' : m.medaille === null ? 'Diesmal keine Medaille. Versuch es gleich noch einmal!' : undefined;
+        if (m.zeit !== null) e.zeigen([{ text: `Ziel! ${zeitText(m.zeit)}${medaille}`, zusatz: zusatz ?? `Bestzeit heute: ${zeitText(m.bestzeit ?? m.zeit)}` }]);
+        else e.zeigen([{ text: `Parcours geschafft: ${m.fehler === 1 ? '1 Fehler' : `${m.fehler ?? 0} Fehler`}${medaille}`, ...(zusatz ? { zusatz } : {}) }]);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  /** BS-E1: Anzeige oben während eines Laufs (Zeit, Ring, Station, Fehler). */
+  private updateBelohnungsAnzeige(): void {
+    const box = this.root.querySelector<HTMLElement>('[data-testid="belohnung-anzeige"]');
+    if (!box) return;
+    const l = this.belohnung?.lauf ?? null;
+    box.hidden = !l;
+    if (!l) return;
+    const s = l.spiel;
+    let stand: string;
+    if (s.art === 'zeitfahren') {
+      stand = l.gestartet ? `Ring ${Math.min(l.naechster + 1, s.ringe.length)} von ${s.ringe.length} · ${zeitText(l.zeit)}` : 'Fahr los, dann läuft die Zeit.';
+    } else {
+      const station = l.station === 'slalom' ? `Station 1 von 3: Slalom, Tor ${Math.min(l.naechster + 1, s.tore.length)} von ${s.tore.length}` : l.station === 'parken' ? 'Station 2 von 3: Rückwärts einparken' : 'Station 3 von 3: Haltelinie';
+      stand = `${station} · Fehler: ${l.fehler}`;
+    }
+    const titel = box.querySelector<HTMLElement>('[data-testid="belohnung-titel"]')!;
+    const standEl = box.querySelector<HTMLElement>('[data-testid="belohnung-stand"]')!;
+    if (titel.textContent !== BELOHNUNG_TITEL[s.id]) titel.textContent = BELOHNUNG_TITEL[s.id];
+    if (standEl.textContent !== stand) standEl.textContent = stand;
+  }
+
   /** SP-6: laufende Spezialmission im Menü. */
   private renderMenuSpezial(): void {
     const box = this.menu.querySelector<HTMLElement>('[data-testid="menu-spezial"]');
@@ -429,9 +567,10 @@ export class Hud {
   }
 
   /** SP-4: Abenteuerbuch öffnen (pausiert die Welt wie das Menü, N83). Nur aus dem laufenden Spiel. */
-  openBook(): void {
+  openBook(reiter?: BuchReiter): void {
     if (!this.buch || !this.progress || this.paused || this.missionOverlay.isOpen) return;
     this.buch.aktualisieren(this.progress.state);
+    if (reiter) this.buch.zeige(reiter, false);
     this.openOverlay(this.buch.root, this.buch.fokusZiel);
   }
 
@@ -486,6 +625,7 @@ export class Hud {
       this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!.hidden = true;
       this.updateUnsavedHint();
       this.renderMenuSpezial();
+      this.renderMenuBelohnung();
     }
     if (paused) this.openOverlay(this.menu, this.resumeButton);
     else this.closeOverlay();
@@ -561,6 +701,7 @@ export class Hud {
     if (fest !== undefined) this.selectedSize = fest;
     this.renderStageChoice(provider.id);
     this.renderSpezial(provider.id);
+    this.renderBelohnung(provider.id);
     this.dialogAccept.textContent = fest !== undefined && [...this.stageOffers.values()][0]?.zweck === 'zugang' ? 'Rätsel lösen' : 'Annehmen';
     if (!hasOffer) {
       set('dialog-offer-title', offerText?.title ?? '');
@@ -844,7 +985,33 @@ export class Hud {
 
   update(): void {
     this.updateActions(this.core.getContextActions());
+    this.auftragsleisteAktualisieren();
+    this.updateBelohnungsAnzeige();
     this.minimap.draw();
+  }
+
+  /** ZW-E1: Route des Navis auf Minimap und Entdeckerkarte (von der Szene bei jeder Neuberechnung gemeldet). */
+  naviAktualisieren(stand: NaviStand | null): void {
+    const route = stand?.route ?? [];
+    this.minimap.route = route;
+    if (this.karte) this.karte.route = route;
+  }
+
+  /** ZW-E1: Auftragsleiste – bleibt sichtbar, solange eine Spezialmission läuft (nicht nur als kurze Einblendung). */
+  private auftragsleisteAktualisieren(): void {
+    const sp = this.spezial;
+    if (!sp) return;
+    const m = sp.aktiv;
+    const auftrag = sp.aktuellerAuftrag ?? '';
+    const key = m ? `${m.id}|${sp.schrittIndex}|${auftrag}` : '';
+    if (key === this.auftragSchluessel) return;
+    this.auftragSchluessel = key;
+    const leiste = this.root.querySelector<HTMLElement>('[data-testid="auftrag-leiste"]');
+    if (!leiste) return;
+    leiste.hidden = !m;
+    if (!m) return;
+    leiste.querySelector('[data-testid="auftrag-kopf"]')!.textContent = `${m.titel} · Schritt ${sp.schrittIndex + 1} von ${m.schritte.length}`;
+    leiste.querySelector('[data-testid="auftrag-text"]')!.textContent = auftrag;
   }
 
   private updateActions(actions: ContextAction[]): void {

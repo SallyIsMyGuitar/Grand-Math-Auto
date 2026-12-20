@@ -7,6 +7,7 @@
 import { XP_REWARD } from '../missions/balancing';
 import type { MissionStage } from '../missions/types';
 import { rankFor, type Rank } from './ranks';
+import { BELOHNUNGSSPIELE, belohnungFrei, type BelohnungsId, type Medaille } from './belohnung';
 
 /** Die acht Lehrkräfte Zahlenheims in fester Reihenfolge (GDD 14.2). */
 export const ZAHLENHEIM_TEACHERS = [
@@ -40,6 +41,12 @@ export const ZAHLENHEIM_DISCOVERY_PLACES = [
   'ort-entdeckung-grenzstein',
 ] as const;
 
+/**
+ * BE-4: die sechs kleinen Begebenheiten in Codereihenfolge (Bits 84–89 der Codeversion 3). IDs aus
+ * `src/leben/begebenheiten.ts`; die Reihenfolge darf nur mit einer neuen Codeversion geändert werden.
+ */
+export const ZAHLENHEIM_BEGEBENHEITEN = ['minka', 'strolch', 'ball', 'paket', 'brief', 'drachen'] as const;
+
 /** Alle zwölf Entdeckungsorte in Codereihenfolge. */
 export const ZAHLENHEIM_PLACES: readonly string[] = [...ZAHLENHEIM_SPECIAL_PLACES, ...ZAHLENHEIM_DISCOVERY_PLACES];
 
@@ -64,6 +71,10 @@ export interface ProgressState {
   readonly places: readonly string[];
   /** Auszeichnung „Volltreffer“: erstes Tor der Spielfigur beim Fußballspiel (FB-E1). Fehlt = nicht erreicht. */
   readonly volltreffer?: boolean;
+  /** BE-4: erledigte Begebenheiten (IDs aus `ZAHLENHEIM_BEGEBENHEITEN`), in Codereihenfolge. Fehlt = keine. */
+  readonly begebenheiten?: readonly string[];
+  /** BS-E1: beste Medaille je Belohnungsspiel. Fehlt (oder fehlt ein Schlüssel) = keine Medaille. */
+  readonly medaillen?: Readonly<Partial<Record<BelohnungsId, Medaille>>>;
 }
 
 /** Ereignisse einer Änderung, z. B. für Einblendungen (SP-3). */
@@ -77,7 +88,13 @@ export type ProgressEvent =
   | { readonly kind: 'place_found'; readonly placeId: string; readonly special: boolean }
   | { readonly kind: 'master_badge' }
   /** Tor der Spielfigur beim Fußballspiel; `erstes` = Volltreffer neu erreicht (30 XP), sonst ohne Belohnung. */
-  | { readonly kind: 'tor'; readonly erstes: boolean };
+  | { readonly kind: 'tor'; readonly erstes: boolean }
+  /** BS-E1: Belohnungsspiel durch den XP-Stand neu freigeschaltet. */
+  | { readonly kind: 'belohnung_frei'; readonly spiel: BelohnungsId }
+  /** BS-E1: Belohnungsspiel beendet; `neu` = bessere Medaille als bisher (dann gespeichert). Ohne XP. */
+  /** BE-4: Begebenheit erledigt (einmalig 20 XP). */
+  | { readonly kind: 'begebenheit'; readonly id: string }
+  | { readonly kind: 'medaille'; readonly spiel: BelohnungsId; readonly medaille: Medaille | null; readonly neu: boolean };
 
 export interface ProgressChange {
   readonly state: ProgressState;
@@ -159,6 +176,7 @@ function finish(before: ProgressState, after: ProgressState, events: ProgressEve
   const r0 = rankFor(before.xp);
   const r1 = rankFor(after.xp);
   if (r1.nummer > r0.nummer) out.push({ kind: 'rank', rank: r1 });
+  for (const id of BELOHNUNGSSPIELE) if (!belohnungFrei(before.xp, id) && belohnungFrei(after.xp, id)) out.push({ kind: 'belohnung_frei', spiel: id });
   if (!hasMasterBadge(before) && hasMasterBadge(after)) out.push({ kind: 'master_badge' });
   return { state: after, events: out };
 }
@@ -237,8 +255,40 @@ export function scoreGoal(state: ProgressState): ProgressChange {
   return finish(state, next, [{ kind: 'tor', erstes: true }]);
 }
 
+/** BE-4: Begebenheit erledigt: einmalig 20 XP. Unbekannte oder schon erledigte IDs: nichts. */
+export function completeBegebenheit(state: ProgressState, id: string): ProgressChange {
+  const alle: readonly string[] = ZAHLENHEIM_BEGEBENHEITEN;
+  const bisher = state.begebenheiten ?? [];
+  if (!alle.includes(id) || bisher.includes(id)) return { state, events: [] };
+  const begebenheiten = alle.filter((b) => b === id || bisher.includes(b));
+  const next = addXp({ ...state, begebenheiten }, XP_REWARD.begebenheit);
+  return finish(state, next, [{ kind: 'begebenheit', id }]);
+}
+
+/** BS-E1: beste Medaille eines Belohnungsspiels (null = keine). */
+export function medailleVon(state: ProgressState, id: BelohnungsId): Medaille | null {
+  return state.medaillen?.[id] ?? null;
+}
+
+/**
+ * BS-E1: Ergebnis eines Belohnungsspiels. Gespeichert wird nur eine bessere Medaille als bisher; keine XP. Das Ereignis
+ * entsteht immer (Einblendung), auch ohne Medaille oder ohne Verbesserung.
+ */
+export function recordMedal(state: ProgressState, id: BelohnungsId, medaille: Medaille | null): ProgressChange {
+  const bisher = medailleVon(state, id);
+  const neu = medaille !== null && (bisher === null || medaille > bisher);
+  const event: ProgressEvent = { kind: 'medaille', spiel: id, medaille, neu };
+  if (!neu) return { state, events: [event] };
+  const next: ProgressState = { ...state, medaillen: { ...state.medaillen, [id]: medaille } };
+  return finish(state, next, [event]);
+}
+
 /** Wurde seit `a` etwas erreicht, das gesichert werden sollte? (Vergleich über den Inhalt.) */
 export function sameProgress(a: ProgressState, b: ProgressState): boolean {
+  if (BELOHNUNGSSPIELE.some((id) => medailleVon(a, id) !== medailleVon(b, id))) return false;
+  const ba = a.begebenheiten ?? [];
+  const bb = b.begebenheiten ?? [];
+  if (ba.length !== bb.length || ba.some((x, i) => bb[i] !== x)) return false;
   if (a.xp !== b.xp || !!a.volltreffer !== !!b.volltreffer || a.places.length !== b.places.length || a.places.some((p, i) => b.places[i] !== p)) return false;
   return ZAHLENHEIM_TEACHERS.every((id) => {
     const x = a.teachers[id];

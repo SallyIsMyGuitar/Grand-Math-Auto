@@ -19,6 +19,8 @@ export const XP_REWARD = {
   discoveryPlace: 20,
   /** Erstes Tor der Spielfigur beim Fußballspiel (FB-E1, einmalig). */
   firstGoal: 30,
+  /** BE-4: kleine Begebenheit ohne Mathematik, einmalig je Begebenheit (wie ein Entdeckungsort). */
+  begebenheit: 20,
 } as const;
 
 /** Mindestzahl richtiger Erstversuche für einen Stern: 80 %, aufgerundet (3 von 3, 4 von 5, 8 von 10). */

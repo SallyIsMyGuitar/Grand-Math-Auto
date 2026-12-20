@@ -2,7 +2,7 @@
 
 Schlanke Liste dessen, was am tatsächlichen Stand von Zahlenheim noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
 
-Stand: 17.12.2026
+Stand: 19.12.2026
 
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
@@ -15,6 +15,7 @@ Stand: 17.12.2026
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Spezialmissionen | Texte und Abläufe abnehmen | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
+| Navi auf dem iPad | Auftragsleiste, Pfeil und Route einer Spezialmission auf einem echten iPad ansehen (Lesbarkeit, Überdeckung durch Joystick und Daumen) | `SPIELSYSTEM.md` 7.8 |
 
 ## Technik
 | Punkt | Worum es geht | Verweis |
@@ -26,8 +27,7 @@ Stand: 17.12.2026
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Erkundung beleben BE-4 | Kleine Begebenheiten ohne Mathematik | `LEBENDIGE_WELT.md` 12 |
-| Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel und Kleinanimationen ansehen | `LEBENDIGE_WELT.md` 12 |
+| Abnahme BE-1 bis BE-4 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen; Texte und Namen der Begebenheiten abnehmen | `LEBENDIGE_WELT.md` 12, `PRUEFVORLAGE_BEGEBENHEITEN.md` |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 | Kollision gesteuertes Fahrzeug | Verhalten gegenüber Fußgängern und Lehrkräften (K-H) | `GDD.md` 16 |
 | Welten 2–4 | Termstadt, Achsenburg, Wurzelburg: Inhalte, Lehrkräfte, Karten | `GDD.md` 4 |

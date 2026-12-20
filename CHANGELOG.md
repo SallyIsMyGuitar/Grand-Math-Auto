@@ -14,6 +14,32 @@
 - Eiskeller-Tür 10 px nach unten verschoben (Versatz −30 statt −40), damit das Fassadenfeld ganz auf der Wand liegt.
 - Tests: neu `tuerOptik.test.ts` (Palette, Lage aller 21 Türen, Drehung, Leuchten).
 
+## Unveröffentlicht – Navi für Spezialmissionen (ZW-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Auftragsleiste oben links, solange eine Spezialmission läuft (Titel, Schritt, Auftrag); Tippen öffnet die Karte im Abenteuerbuch. Veraltete Schritt-Einblendungen werden ersetzt.
+- Route zum Ziel als orange Linie auf Minimap und Entdeckerkarte; Zielmarke größer und obenauf.
+- Navi-Pfeil um die Spielfigur zeigt entlang begehbarer Wege (um Zäune, Stände und Häuser), führt in Gebäude hinein und aus falschen Räumen hinaus; Marke über der Zieltür.
+- Bei Gebäuden mit zwei Türen wird die mit Platz davor markiert (Rathaus: Osttür statt Westtür hinter dem Obststand).
+- Tests: neu `tests/unit/navi.test.ts` (Wegnetz, Türwahl, alle acht Missionen nur mit dem Pfeil durchgespielt), E2E `spielsystem-navi.spec.ts`. Testschnittstelle: `spezial().navi`.
+
+## Unveröffentlicht – Weltenauswahl im Stil des Spiels (WA-1, 19.12.2026, 0.9.0-prototype unverändert)
+- Startbildschirm: Hintergrund und Kartenbilder aus dem Spiel im glatten Stil (Marktplatz, Schulhof, Freibad, Bauernhof) statt der Pixel-Weltschicht; aufgenommen mit `scripts/startbilder.mjs`, Quellen `art/start/`, Auslieferung als Byte-Kopie nach `art/atlas/` (Sollbestand 420 Dateien), Assetregister ergänzt.
+- Welt 1 zeigt die Porträtreihe der acht Lehrkräfte (O-5). „Spielen“ als gelbe Taste wie „Weiterspielen“, „Spielstand laden“ und „Laden“ als Panel-Tasten wie „Zur Weltenauswahl“, Eingabefeld als eingelassene Fläche wie im Anbieterdialog.
+- Testkennungen, Ablauf, Fokusfalle und Spielstandscode unverändert. Tests: `auslieferung.test.ts` und `assets-serie.test.ts` (Sollbestand), E2E Weltenauswahl um die Porträtreihe ergänzt.
+
+## Unveröffentlicht – Bruch-Eingabe wie am Schultaschenrechner (BR-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Bruchaufgaben: eine Eingabezeile statt zweier fester Felder. Ziffern ergeben eine ganze Zahl (Ergebnis 0 oder 1 ohne „über 1“); die Bruchtaste (Symbol mit zwei Kästchen, auf der Tastatur „/“) legt die Bruchvorlage an, bereits getippte Ziffern werden zum Zähler, der Cursor springt in den Nenner.
+- Taste (−) bzw. „-“ schaltet das Vorzeichen um; es steht vor der Zahl bzw. vor dem Bruch, nie im Zähler oder Nenner. Gilt auch für Zahlaufgaben (Minus an beliebiger Stelle getippt schaltet das Vorzeichen am Anfang).
+- Tastenfeld im Aufbau des Schultaschenrechners (BR-E2, Kernbereich): Steuerkreuz ▲◀▶▼, Bruchtaste und (−) jeweils links in den Funktionsreihen, Zahlenblock 5 × 4 (7 8 9 DEL AC / 4 5 6 × ÷ / 1 2 3 + − / 0 , ×10ˣ Ans =). Tasten ohne Funktion im Spiel (Rechenzeichen, ×10ˣ, Ans, √, x², °′″, x⁻¹; Komma bei Brüchen) sind sichtbar, aber ausgegraut; „=“ prüft die Antwort. DEL in einem leeren Nenner löst die Bruchvorlage auf. Hinweiszeile unter dem Antwortfeld.
+- Antwortfeld im Stil des Rechner-Displays (BR-E3): graugrüne Anzeige, Bruch in natürlicher Schreibweise, leere Stellen der Bruchvorlage als gestrichelte Platzhalterkästchen, blinkender Cursor (ohne Blinken bei reduzierter Bewegung). Gilt auch für Zahlaufgaben.
+- Validierung unverändert in der Wertung: `0/1`, `1/1`, `5/1` gelten weiter, ungekürzte Brüche (`6/6`, `0/5`) bleiben Formfehler; feste Zielnenner verlangen weiter einen Bruch. Neue Meldung „Zähler fehlt.“ bzw. „Nenner fehlt.“ bei unvollständiger Vorlage (ungültige Eingabe, kein Fehlversuch).
+- Tests: `overlay-answer.test.ts` (Rechner-Eingabe, Screenshot-Fälle 0, 1, −1/17), E2E `overlay/input.spec.ts` (neu: Rechner-Eingabe, Screenshot-Fälle), neu: Tastenanordnung, ausgegraute Tasten, Steuerkreuz, „=“, Mindestgröße 44 px auch bei Bruchaufgaben; angepasste Eingabehilfen in Overlay-, Touch- und Lebenszyklus-Tests; `pinch-cdp.spec.ts` scrollt die Taste vor der Geste frei (höheres Tastenfeld bei 850 × 375).
+
+## Unveröffentlicht – BE-4 Kleine Begebenheiten (BE-A5, 19.12.2026, 0.9.0-prototype unverändert)
+- Sechs kleine Begebenheiten ohne Mathematik: Person mit gelbem „!“ ansprechen, Ziel in Welt, Minimap und Entdeckerkarte, hingehen, bei Suchaufträgen zurück (`src/leben/begebenheiten.ts`, `src/scenes/leben/begebenheitenView.ts`).
+- Einmalig 20 XP je Begebenheit, Einblendung, Abschnitt „Begebenheiten“ im Abenteuerbuch; Spielstandscode Version 3 speichert erledigte Begebenheiten (Bits 84–89).
+- Minimap und Entdeckerkarte zeigen Ziele aus mehreren Quellen (`zieleVereinen`).
+- Tests: neu `tests/unit/begebenheiten.test.ts` (11), E2E `zahlenheim-leben.spec.ts` (+1). Enthält den Stand von PR #104 (Belohnungsspiele, Spielstandscode v3).
+
 ## Unveröffentlicht – BE-3 Reaktionen der Welt (BE-A4, 19.12.2026, 0.9.0-prototype unverändert)
 - Vogelschwärme fliegen auf, wenn man ihnen nahe kommt, und landen später woanders (`src/leben/voegel.ts`).
 - Springende Fische im Weiher, Glitzern auf dem Wasser, wehende Fahnen am Rathaus, schaukelnde Kinder, Schwimmende im Freibad (`src/scenes/leben/reaktionenView.ts`).
@@ -29,6 +55,13 @@
 - Kühe am Aussichtshügel, Schafe auf der Streuobstwiese, Enten auf dem Weiher und ein Hund am Spielplatz (`src/leben/tiere.ts`); Kühe, Schafe und Hund sind ansprechbar.
 - Darstellung programmgesteuert ohne neue Asset-Dateien (`src/scenes/leben/`). Im E2E-Build nur mit `?verkehr=an`.
 - Tests: neu `tests/unit/leben.test.ts` (8), E2E `tests/e2e/cross/zahlenheim-leben.spec.ts` (3); Testschnittstelle `leben()`.
+
+## Unveröffentlicht – Belohnungsspiele: Zeitfahren und Geschicklichkeitsparcours (BS-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Drei Zeitfahrstrecken (Ortsrunde mit dem Auto, Parkrunde mit dem Fahrrad, Feldwegrunde mit dem Traktor) und ein Geschicklichkeitsparcours mit dem Traktor auf dem Acker Süd (Slalom, rückwärts einparken, Haltelinie).
+- Freischaltung über XP (1 000 / 2 200 / 4 000 XP), Start an Streckenposten mit Zielflagge, Ringe und Hütchen in der Welt, Anzeige oben mittig, Abbruch durch Aussteigen oder im Menü. Keine XP, nur Medaillen.
+- Spielstandscode Version 3 (24 Zeichen) nur mit Medaillen; reservierter Block „Begebenheiten“ für BE-4. Versionen 1 und 2 bleiben gültig.
+- Abenteuerbuch: Abschnitt „Belohnungsspiele“; Minimap: Flaggen der Streckenposten.
+- Tests: `belohnung.test.ts` (Testfahrer auf der echten Karte), `progress-code.test.ts` (+4), E2E `spielsystem-belohnung.spec.ts`.
 
 ## Unveröffentlicht – Abnahme der Spezialmissionen (SM-F1, 18.12.2026, 0.9.0-prototype unverändert)
 - Prüfvorlage `PRUEFVORLAGE_SPEZIALMISSIONEN.md` vom Game Director abgenommen; Vermerk in DECISIONS (SM-F1), SPIELSYSTEM 7.7 und Prüfvorlage. Kein Spielcode.

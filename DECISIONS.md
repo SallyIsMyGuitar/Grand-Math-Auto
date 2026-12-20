@@ -1629,6 +1629,28 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 
 **Technische Festlegungen in TG-1 (keine Konzeptänderung, zur Prüfung im Review):** Fassadenfeld 34 × 16 px in der Gebäudekante, Fußmatte 20 × 7 px vor der Stufe; Form in Türkoordinaten und je Türseite gedreht; Vordach bei allen Gebäuden rot-weiß; Eiskeller-Tür um 10 px verschoben (Versatz −30), damit das Fassadenfeld nicht über die Gebäudeecke ragt.
 
+## Navi für Spezialmissionen (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| ZW-A1 | Auftrag des Game Directors vom 19.12.2026: Missionen „gehen nicht weiter“, wenn man zu einer anderen Person muss; auf der Karte soll klar sein, wohin. Befund: Schrittmotor intakt (alle acht Missionen im Spiel mit Laufen durchgespielt); Ursache ist die Wegfindung (flüchtige Einblendung, kleine Minimap-Marke, keine Marke an Zieltüren, Rathaus-Westtür hinter dem Obststand, Laboreingang nur über das Nordtor des Bibliotheksgartens). | Pakete ZW-1 (Leiste, Route, Pfeil, Türwahl) und Tests |
+| ZW-E1 | Entscheidungskarte „Wie soll das Spiel den Weg zum nächsten Missionsziel zeigen?“: **„Navi komplett“** (Empfehlung): dauerhafte Auftragsleiste, Route auf Minimap und Entdeckerkarte, Richtungspfeil entlang der Route, Marke über der Zieltür, Tür mit dem meisten Platz davor. **Ändert N28, S-E7 und SM-E3** für laufende Spezialmissionen: Route und Richtungspfeil sind dort ausdrücklich gewollt. Für die übrigen Aufträge bleibt N28 unverändert. | `src/game/navi.ts`, `src/scenes/naviPfeil.ts`, Auftragsleiste im HUD; `SPIELSYSTEM.md` 7.8 |
+| ZW-A2 | Der Pfeil kreist um die Spielfigur statt am Bildschirmrand zu stehen: So zeigt er die tatsächliche Laufrichtung, auch wenn das Ziel schon im Bild ist, aber hinter einem Zaun liegt. Marktstände bleiben, wo sie sind (Welt-Thread). | Umsetzungsdetail von ZW-E1 |
+
+## Weltenauswahl im Stil des Spiels (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| WA-A1 | Auftrag des Game Directors vom 19.12.2026: Die Weltenauswahl auf der Startseite an die Optik des restlichen Spiels anpassen. Go zur vorgelegten Skizze („go“). | WA-1 |
+| WA-1 | Bilder der Weltenauswahl aus dem Spiel im glatten Stil (OV-E1) statt Ausschnitten der Pixel-Weltschicht: Hintergrund Marktplatz, Welt 1 Marktplatz mit Brunnen, Platzhalter Schulhof, Freibad, Bauernhof (entsättigt). Die Startseite bleibt auch bei `?stil=pixel` im glatten Stil (Rückfall nur für die Karte). Welt 1 mit Porträtreihe der acht Lehrkräfte (O-5, dekorativ). Tasten und Eingabefeld wie Menü und Anbieterdialog (O-4). Pixelschrift-Titel, Panelrahmen, Baustellenband, Ablauf und Testkennungen unverändert. Gestalterische Abnahme: WA-F1. | `src/ui/weltenauswahl.ts`, `styles.css`, `spielsystem.css`, `scripts/startbilder.mjs`, `art/start/`, Sollbestand 420 |
+| WA-F1 | 19.12.2026: Game Director nach Vorlage von Ergebnis und Screenshots „Go“: gestalterische Abnahme und Merge-Freigabe (bei grünem `CI-Ergebnis`). iPad-Blick steht aus. | Merge PR #106 |
+
+## Bruch-Eingabe wie am Schultaschenrechner (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BR-A1 | Auftrag des Game Directors vom 19.12.2026 (Screenshots): Bei Ergebnis 0 bzw. 1 „0 Eintel“/„1 Eintel“ eingeben zu müssen ist unsinnig, 0 und 1 müssen direkt eingebbar sein; bei negativen Ergebnissen steht das Minus vor dem Bruch. Nachtrag: „frei tippen“ wie am in der Schule verwendeten Taschenrechner. | BR-E1 |
+| BR-E1 | Go zur vorgelegten Skizze („Setze um, wie du es empfiehlst“): Bruchaufgaben haben eine Eingabezeile im Stil des Schultaschenrechners (Mathe-Modus): ohne Bruchtaste eine ganze Zahl, Bruchtaste legt die Bruchvorlage an (getippte Ziffern → Zähler, Cursor → Nenner), Vorzeichentaste (−) vor Zahl bzw. Bruch, ▲▼ bzw. Pfeiltasten wechseln Zähler/Nenner, DEL/AC. Zahlaufgaben erhalten dieselbe Vorzeichenlogik. Auswertung unverändert (alte Schreibweisen n/1 weiter gültig). Nicht enthalten: gemischte Zahlen (AF18 bleibt offen) und Einfügen mitten in einer Zahl. Eigene Tastengestaltung ohne Markenbezug. Ergänzt T137. | `src/ui/taskOverlay/answer.ts`, `overlay.ts`, `overlay.css`; Meldung „Zähler/Nenner fehlt.“ in `src/math/validation.ts`; MATH_VALIDATION.md |
+| BR-E2 | Nachtrag des Game Directors vom 19.12.2026: Tastatur des Schultaschenrechners möglichst nachbauen, damit die Schülerinnen und Schüler das Tippen auf dem Rechner mitüben. Entscheidungskarte: **„Kernbereich originalgetreu“** (Empfehlung) statt komplettem Tastenfeld oder reiner Optik: Zahlenblock 5 × 4 und Steuerkreuz wie am Rechner, Bruchtaste und (−) an ihrem Platz, nicht nutzbare Tasten sichtbar ausgegraut, übrige Funktionstasten weggelassen; „=“ prüft die Antwort. Eigene Gestaltung ohne Markenbezug. | `src/ui/taskOverlay/overlay.ts` (`buildKeypad`), `overlay.css` |
+| BR-E3 | Nachtrag des Game Directors vom 19.12.2026: Das Antwortfeld soll wie das des Taschenrechners funktionieren; auf Rückfrage „dann go“ für die Display-Optik: graugrüne Anzeige mit Bruch in natürlicher Schreibweise statt weißer Kästchen, leere Stellen als Platzhalterkästchen. Funktion unverändert (BR-E1). | `src/ui/taskOverlay/overlay.ts` (`gma-ov-lcd`), `overlay.css` |
+
 ## Erkundung beleben (19.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
@@ -1636,3 +1658,10 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | BE-A2 | Umsetzung BE-1 im Rahmen des Go: Traktor auf Acker Ost (Acker Süd bleibt für den Parcours frei), 4 Kühe, 6 Schafe, 5 Enten, 1 Hund; Tiere zählen nicht als Personen (W-E1 unverändert); Kühe, Schafe und Hund ansprechbar mit kurzen Sätzen; keine neuen Asset-Dateien. Werte vorläufig. | `src/leben/`, `src/scenes/leben/` |
 | BE-A3 | Umsetzung BE-2 im Rahmen des Go: Zug alle 90 s (erste Fahrt nach 15 s), abwechselnd Süd/Nord, immer auf dem stadtseitigen Gleis (Sichtbarkeit); Warnlichter am vorhandenen gesperrten Übergang statt beweglicher Schranke, weil dort keine Autos queren. Werte vorläufig. | `LEBENDIGE_WELT.md` 12.1 |
 | BE-A4 | Umsetzung BE-3 im Rahmen des Go: 4 Vogelschwärme (auch im Fahrzeug aufschreckbar), Fischsprünge im Weiher, Glitzern auf allen Wasserflächen, wehende Rathausfahnen, 3 schaukelnde Kinder, 4 Schwimmende; Kinder und Schwimmende als reine Darstellung außerhalb der Personenzahl W-E1. LW-4 ist damit erledigt. | `LEBENDIGE_WELT.md` 12.2 |
+| BE-A5 | Umsetzung BE-4 im Rahmen des Go: sechs Begebenheiten nach `PRUEFVORLAGE_BEGEBENHEITEN.md` (Texte und fiktive Namen zur Abnahme offen), je einmalig 20 XP, mehrere gleichzeitig möglich, laufender Stand nur in der Sitzung. Speicherung in den für BE-4 reservierten Bits 84–89 der Codeversion 3 (BS-E1); Version 3 entsteht jetzt auch bei einer erledigten Begebenheit, ohne beides bleibt Version 2. Die sechs Personen sind feste Figuren außerhalb W-E1. Baumkrone der alten Linde als Darstellung ohne Kollision. | `LEBENDIGE_WELT.md` 12.3, `SPIELSYSTEM.md` 4 |
+
+## Belohnungsspiele (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BS-A1 | Auftrag des Game Directors vom 19.12.2026: Ideen für Spiele außerhalb der Mathematik als Belohnung, wenn man bestimmte XP erreicht hat (Beispiel Zeitfahren). Aus der Skizze gewählt: „2 und 3“ = Zeitfahren und Geschicklichkeitsparcours (ohne Torwandschießen). | `BELOHNUNGSSPIELE.md` |
+| BS-E1 | Belohnungsspiele sind freiwillige Extras: Freischaltung über XP-Grenzen (Ortsrunde 1 000, Parkrunde und Parcours 2 200, Feldwegrunde 4 000 XP), keine XP, Medaillen Bronze/Silber/Gold, beste Medaille im Spielstandscode (Version 3), Bestzeit nur in der Sitzung, keine Ranglisten. Präzisiert N25 (Ränge sperren weiterhin keine Spielbereiche), N13/N71 (Zeit zählt nur im Zeitfahren, nie in der Mathematik) und N32 (nur vorhandene Mechaniken). Freischaltgrenzen, Zeitmarken und Texte als Vorschlag der Entwicklung, Abnahme offen. | `SPIELSYSTEM.md` 4, `BELOHNUNGSSPIELE.md` |
