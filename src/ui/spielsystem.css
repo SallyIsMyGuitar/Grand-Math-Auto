@@ -60,15 +60,31 @@
 }
 .wa-laden-knopf,
 .wa-laden-ok {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 16px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 20px;
   font: inherit;
+  font-weight: 700;
   color: var(--ui-fg);
-  background: transparent;
-  border: 2px solid var(--ui-border);
-  border-radius: 8px;
   cursor: pointer;
+  /* WA-1: Panel-Taste wie „Zur Weltenauswahl“ im Menü (Pixel-UI, O-4) */
+  border: 12px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  border-image: url('../../art/atlas/shared_ui_panel_v1.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+}
+.wa-laden-knopf {
+  padding: 0 8px;
+}
+.wa-laden-knopf:focus-visible,
+.wa-laden-ok:focus-visible {
+  outline: 4px solid #f8b425;
+  outline-offset: 2px;
+}
+.wa-laden-ok:active,
+.wa-laden-knopf:active {
+  transform: translate(2px, 2px);
 }
 .wa-laden-form {
   display: flex;
@@ -87,10 +103,23 @@
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 16px; /* verhindert das automatische Hineinzoomen in Safari */
   text-transform: uppercase;
-  border-radius: 8px;
-  border: 2px solid var(--ui-border);
+  /* WA-1: eingelassene Fläche wie der Angebotsblock im Anbieterdialog (O-4) */
+  color: var(--ui-fg);
+  background: rgba(22, 20, 27, 0.72);
+  border: 2px solid #3f444a;
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+.wa-laden-eingabe::placeholder {
+  color: #a69e99;
+}
+.wa-laden-eingabe:focus-visible {
+  outline: 4px solid #f8b425;
+  outline-offset: 2px;
 }
 .wa-laden-status {
+  color: #fbf3de;
+  text-shadow: 1px 1px 0 #16141b;
   flex-basis: 100%;
   min-height: 1.2em;
   margin: 4px 0 0;

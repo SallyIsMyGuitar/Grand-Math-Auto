@@ -1625,6 +1625,13 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | ZW-E1 | Entscheidungskarte „Wie soll das Spiel den Weg zum nächsten Missionsziel zeigen?“: **„Navi komplett“** (Empfehlung): dauerhafte Auftragsleiste, Route auf Minimap und Entdeckerkarte, Richtungspfeil entlang der Route, Marke über der Zieltür, Tür mit dem meisten Platz davor. **Ändert N28, S-E7 und SM-E3** für laufende Spezialmissionen: Route und Richtungspfeil sind dort ausdrücklich gewollt. Für die übrigen Aufträge bleibt N28 unverändert. | `src/game/navi.ts`, `src/scenes/naviPfeil.ts`, Auftragsleiste im HUD; `SPIELSYSTEM.md` 7.8 |
 | ZW-A2 | Der Pfeil kreist um die Spielfigur statt am Bildschirmrand zu stehen: So zeigt er die tatsächliche Laufrichtung, auch wenn das Ziel schon im Bild ist, aber hinter einem Zaun liegt. Marktstände bleiben, wo sie sind (Welt-Thread). | Umsetzungsdetail von ZW-E1 |
 
+## Weltenauswahl im Stil des Spiels (19.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| WA-A1 | Auftrag des Game Directors vom 19.12.2026: Die Weltenauswahl auf der Startseite an die Optik des restlichen Spiels anpassen. Go zur vorgelegten Skizze („go“). | WA-1 |
+| WA-1 | Bilder der Weltenauswahl aus dem Spiel im glatten Stil (OV-E1) statt Ausschnitten der Pixel-Weltschicht: Hintergrund Marktplatz, Welt 1 Marktplatz mit Brunnen, Platzhalter Schulhof, Freibad, Bauernhof (entsättigt). Die Startseite bleibt auch bei `?stil=pixel` im glatten Stil (Rückfall nur für die Karte). Welt 1 mit Porträtreihe der acht Lehrkräfte (O-5, dekorativ). Tasten und Eingabefeld wie Menü und Anbieterdialog (O-4). Pixelschrift-Titel, Panelrahmen, Baustellenband, Ablauf und Testkennungen unverändert. Gestalterische Abnahme: WA-F1. | `src/ui/weltenauswahl.ts`, `styles.css`, `spielsystem.css`, `scripts/startbilder.mjs`, `art/start/`, Sollbestand 420 |
+| WA-F1 | 19.12.2026: Game Director nach Vorlage von Ergebnis und Screenshots „Go“: gestalterische Abnahme und Merge-Freigabe (bei grünem `CI-Ergebnis`). iPad-Blick steht aus. | Merge PR #106 |
+
 ## Bruch-Eingabe wie am Schultaschenrechner (19.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

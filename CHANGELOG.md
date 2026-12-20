@@ -7,6 +7,11 @@
 - Bei Gebäuden mit zwei Türen wird die mit Platz davor markiert (Rathaus: Osttür statt Westtür hinter dem Obststand).
 - Tests: neu `tests/unit/navi.test.ts` (Wegnetz, Türwahl, alle acht Missionen nur mit dem Pfeil durchgespielt), E2E `spielsystem-navi.spec.ts`. Testschnittstelle: `spezial().navi`.
 
+## Unveröffentlicht – Weltenauswahl im Stil des Spiels (WA-1, 19.12.2026, 0.9.0-prototype unverändert)
+- Startbildschirm: Hintergrund und Kartenbilder aus dem Spiel im glatten Stil (Marktplatz, Schulhof, Freibad, Bauernhof) statt der Pixel-Weltschicht; aufgenommen mit `scripts/startbilder.mjs`, Quellen `art/start/`, Auslieferung als Byte-Kopie nach `art/atlas/` (Sollbestand 420 Dateien), Assetregister ergänzt.
+- Welt 1 zeigt die Porträtreihe der acht Lehrkräfte (O-5). „Spielen“ als gelbe Taste wie „Weiterspielen“, „Spielstand laden“ und „Laden“ als Panel-Tasten wie „Zur Weltenauswahl“, Eingabefeld als eingelassene Fläche wie im Anbieterdialog.
+- Testkennungen, Ablauf, Fokusfalle und Spielstandscode unverändert. Tests: `auslieferung.test.ts` und `assets-serie.test.ts` (Sollbestand), E2E Weltenauswahl um die Porträtreihe ergänzt.
+
 ## Unveröffentlicht – Bruch-Eingabe wie am Schultaschenrechner (BR-E1, 19.12.2026, 0.9.0-prototype unverändert)
 - Bruchaufgaben: eine Eingabezeile statt zweier fester Felder. Ziffern ergeben eine ganze Zahl (Ergebnis 0 oder 1 ohne „über 1“); die Bruchtaste (Symbol mit zwei Kästchen, auf der Tastatur „/“) legt die Bruchvorlage an, bereits getippte Ziffern werden zum Zähler, der Cursor springt in den Nenner.
 - Taste (−) bzw. „-“ schaltet das Vorzeichen um; es steht vor der Zahl bzw. vor dem Bruch, nie im Zähler oder Nenner. Gilt auch für Zahlaufgaben (Minus an beliebiger Stelle getippt schaltet das Vorzeichen am Anfang).

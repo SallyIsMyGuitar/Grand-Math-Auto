@@ -98,6 +98,18 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     }
     await expect(page.getByTestId('welt-1')).toContainText('Zahlenheim');
     await expect(page.getByTestId('welt-1')).toBeFocused();
+    // WA-1: Porträtreihe der acht Lehrkräfte nur auf Welt 1, alle Bilder geladen; Kartenbilder aus dem glatten Stil
+    const reihe = page.getByTestId('welt-1').getByTestId('wa-lehrkraefte');
+    await expect(reihe.locator('img')).toHaveCount(8);
+    await expect(page.getByTestId('wa-lehrkraefte')).toHaveCount(1);
+    await expect.poll(() => reihe.locator('img').evaluateAll((b) => b.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    for (const n of [1, 2, 3, 4]) {
+      expect(await page.locator(`.wa-bild-${n}`).evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/zh_start_welt-\d[^/]*\.webp/);
+    }
+    // Ganze Porträtreihe innerhalb der Karte (überlappend, auch auf schmalen Karten)
+    const karte = (await page.getByTestId('welt-1').boundingBox())!;
+    const zeile = (await reihe.locator('.wa-portraets').boundingBox())!;
+    expect(zeile.x + zeile.width).toBeLessThanOrEqual(karte.x + karte.width);
     // Keine Spielinstanz, keine Simulation vor der Wahl
     await echtzeit(page, 400);
     await expect(page.locator('#game canvas')).toHaveCount(0);
