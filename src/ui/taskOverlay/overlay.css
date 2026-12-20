@@ -396,6 +396,35 @@
   border-radius: 2px;
 }
 
+/* Eingabe wie am Schultaschenrechner (BR-E1): Vorzeichen vor Zahl bzw. Bruch, Bruchvorlage erst nach der Bruchtaste */
+.gma-ov-calc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gma-ov-sign {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gma-ov-sign[hidden],
+.gma-ov-field[hidden] {
+  display: none;
+}
+
+.gma-ov-fraction.no-template .gma-ov-bar {
+  display: none;
+}
+
+.gma-ov-answer-hint {
+  flex-basis: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  color: #4a4f55;
+}
+
 /* Antwortfeld und Rückmeldung haften am unteren Rand der Aufgabenspalte (P2.3.2.1, K05) */
 .gma-ov-left {
   padding-bottom: 0;
@@ -468,6 +497,141 @@
 
 .gma-ov-key-text {
   font-size: 20px;
+}
+
+/* Tastenfeld im Aufbau des Schultaschenrechners (BR-E2): Gehäuse hell, Funktionstasten dunkel, Zahlenblock grau */
+.gma-ov-tr {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #dcdee1;
+  border: 2px solid #b9bcc1;
+  border-radius: 18px;
+}
+
+.gma-ov-tr-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.gma-ov-fnrows {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.gma-ov-tr .gma-ov-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  color: #fff;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 35%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gma-ov-tr .gma-ov-key-fn {
+  min-height: 44px;
+  font-size: 18px;
+  background: #2c2f34;
+  border-radius: 999px;
+}
+
+.gma-ov-tr .gma-ov-key-num {
+  min-height: clamp(46px, 7vh, 58px);
+  font-size: 24px;
+  background: #5b5f66;
+  border-radius: 12px;
+}
+
+.gma-ov-tr .gma-ov-key-small {
+  font-size: 16px;
+}
+
+.gma-ov-tr .gma-ov-key-dead {
+  opacity: 0.38;
+  box-shadow: none;
+  cursor: default;
+}
+
+.gma-ov-tr .gma-ov-key:disabled {
+  opacity: 0.55;
+  border: none;
+  color: #fff;
+}
+
+.gma-ov-tr .gma-ov-key-num:disabled {
+  background: #5b5f66;
+}
+
+.gma-ov-tr .gma-ov-key-fn:disabled {
+  background: #2c2f34;
+}
+
+.gma-ov-tr .gma-ov-key:not(:disabled, .gma-ov-key-dead):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 35%);
+}
+
+.gma-ov-tr .gma-ov-key:focus-visible {
+  outline: 4px solid var(--ov-focus);
+  outline-offset: 2px;
+}
+
+.gma-ov-numblock {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+/* Steuerkreuz */
+.gma-ov-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  padding: 4px;
+  background: #2c2f34;
+  border-radius: 50%;
+}
+
+.gma-ov-tr .gma-ov-dpad .gma-ov-key {
+  min-height: 0;
+  font-size: 16px;
+  background: transparent;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.gma-ov-dpad-up { grid-area: 1 / 2; }
+.gma-ov-dpad-left { grid-area: 2 / 1; }
+.gma-ov-dpad-right { grid-area: 2 / 3; }
+.gma-ov-dpad-down { grid-area: 3 / 2; }
+
+/* Bruchtaste: zwei Kästchen über und unter einem Bruchstrich */
+.gma-ov-key-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.gma-ov-key-frac-box {
+  width: 16px;
+  height: 13px;
+  border: 2.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.gma-ov-key-frac-bar {
+  width: 26px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
 }
 
 .gma-ov-actions {
@@ -715,4 +879,96 @@
   margin: 0;
   font-weight: 800;
   text-align: right;
+}
+
+.gma-ov-tr .gma-ov-key-del {
+  font-size: 20px;
+}
+
+/* Antwortfeld im Stil des Rechner-Displays (BR-E3): graugrüne Anzeige, Bruch in natürlicher Schreibweise,
+   leere Stellen als gestrichelte Platzhalterkästchen, Cursor als Strich */
+.gma-ov-lcd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 220px;
+  min-height: 96px;
+  padding: 8px 18px;
+  background: linear-gradient(#c4cfbc, #b6c2ad);
+  border: 3px solid #7f897a;
+  border-radius: 10px;
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 22%);
+  color: #1c2318;
+}
+
+.gma-ov-lcd .gma-ov-field {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  box-shadow: none;
+  color: inherit;
+  font-size: 34px;
+}
+
+.gma-ov-lcd .gma-ov-field.active {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.gma-ov-lcd .gma-ov-field.empty {
+  min-width: 36px;
+  border: 2px dashed #3d4838;
+}
+
+.gma-ov-lcd .gma-ov-field.locked {
+  background: transparent;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.gma-ov-lcd .gma-ov-field.active .gma-ov-caret {
+  background: #1c2318;
+  animation: gma-ov-blink 1s steps(1) infinite;
+}
+
+/* ohne Bruchvorlage: eine Zahlenzeile, leer nur der Cursor */
+.gma-ov-lcd .gma-ov-fraction.no-template .gma-ov-field.empty,
+.gma-ov-lcd > .gma-ov-field.empty {
+  min-width: 0;
+  border-color: transparent;
+}
+
+.gma-ov-lcd .gma-ov-fraction .gma-ov-field {
+  min-width: 44px;
+}
+
+.gma-ov-lcd .gma-ov-fraction {
+  gap: 2px;
+}
+
+.gma-ov-lcd .gma-ov-bar {
+  height: 3px;
+  background: #1c2318;
+}
+
+.gma-ov-lcd .gma-ov-sign {
+  font-size: 34px;
+}
+
+.gma-ov-lcd:has(.locked) {
+  filter: saturate(0.6);
+}
+
+@keyframes gma-ov-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gma-ov-lcd .gma-ov-field.active .gma-ov-caret {
+    animation: none;
+  }
 }

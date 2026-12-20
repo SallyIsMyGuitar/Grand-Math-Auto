@@ -64,7 +64,7 @@ test('Aufgabe mit der Touch-Tastatur im Spiel lösen (reale Aufgabe, reale Valid
   if (t.kind === 'number') await key(t.text);
   else if (t.kind === 'fraction') {
     await key(t.num);
-    await page.locator('[data-ov="field-den"]').tap();
+    await page.locator('[data-ov="keypad"] [data-key="fraction"]').tap();
     await key(t.den);
   } else await page.locator(`[data-choice-id="${t.id}"]`).tap();
   await page.locator('[data-ov="check"]').tap();

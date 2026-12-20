@@ -517,8 +517,9 @@ button:focus-visible {
   opacity: 0.7;
 }
 
-/* GRAFIK-06 – Startbildschirm mit Weltenauswahl. Nur freigegebene Palette v2 (Zahlenheim), Bildausschnitte aus der eigenen
-   Weltschicht (art/atlas), keine Fremdassets. Pixelschrift nur für Titel und kurze Bezeichnungen (AP-E09). */
+/* GRAFIK-06 – Startbildschirm mit Weltenauswahl. Pixelschrift nur für Titel und kurze Bezeichnungen (AP-E09).
+   WA-1: Bilder aus dem Spiel im glatten Stil (OV-E1, scripts/startbilder.mjs, art/atlas/zh_start_*.webp) statt der
+   Pixel-Weltschicht; Tasten, Panels und Eingabefeld wie in Menü und Anbieterdialog (O-4). */
 #start {
   position: absolute;
   inset: 0;
@@ -536,12 +537,11 @@ button:focus-visible {
   overflow-y: auto;
   padding: calc(var(--safe-top) + 24px) calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 24px);
   box-sizing: border-box;
-  /* Hintergrund: Ausschnitt der Weltschicht, abgedunkelt mit N0 (#16141B) */
+  /* Hintergrund: Marktplatz im glatten Stil, abgedunkelt mit N0 (#16141B), zur Mitte hin etwas heller (Vignette) */
   background:
-    linear-gradient(rgba(22, 20, 27, 0.86), rgba(22, 20, 27, 0.94)),
-    url('../../art/atlas/zh_vertikalschnitt_welt.png') center / 1440px 1472px no-repeat,
+    radial-gradient(ellipse at 50% 45%, rgba(22, 20, 27, 0.62), rgba(22, 20, 27, 0.9) 75%),
+    url('../../art/atlas/zh_start_hintergrund.webp') center / cover no-repeat,
     #2b2f33;
-  image-rendering: pixelated;
   touch-action: manipulation;
 }
 
@@ -630,15 +630,46 @@ button:focus-visible {
   display: block;
   height: clamp(96px, 16vh, 150px);
   border: 2px solid #16141b;
-  background: url('../../art/atlas/zh_vertikalschnitt_welt.png') 0 0 / 1440px 1472px no-repeat;
-  image-rendering: pixelated;
+  background: #2b2f33 center / cover no-repeat;
 }
 
-/* Ausschnitte der Weltschicht (2-fach): Welt 1 Marktstände am Rathaus; Platzhalter mit anderen Ausschnitten, entsättigt */
-.wa-bild-1 { background-position: -840px -500px; }
-.wa-bild-2 { background-position: -190px -590px; }
-.wa-bild-3 { background-position: -940px -24px; }
-.wa-bild-4 { background-position: -790px -1000px; }
+/* WA-1: Motive aus Zahlenheim im glatten Stil: Welt 1 Marktplatz mit Brunnen; Platzhalter Schule, Freibad, Bauernhof
+   (entsättigt, siehe .wa-karte-platzhalter) */
+.wa-bild-1 { background-image: url('../../art/atlas/zh_start_welt-1.webp'); }
+.wa-bild-2 { background-image: url('../../art/atlas/zh_start_welt-2.webp'); }
+.wa-bild-3 { background-image: url('../../art/atlas/zh_start_welt-3.webp'); }
+.wa-bild-4 { background-image: url('../../art/atlas/zh_start_welt-4.webp'); }
+
+/* WA-1: Porträtreihe der Lehrkräfte (O-5) auf der spielbaren Karte */
+.wa-lehrkraefte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.wa-lehrkraefte-text {
+  font-size: 12px;
+  color: #c9c1ba; /* N6 */
+}
+
+.wa-portraets {
+  display: flex;
+}
+
+/* überlappende Reihe, damit alle acht auch auf schmalen Karten in eine Zeile passen */
+.wa-portraet + .wa-portraet {
+  margin-left: -8px;
+}
+
+.wa-portraet {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #16141b;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 
 .wa-text {
   display: flex;
@@ -675,10 +706,20 @@ button:focus-visible {
 }
 
 .wa-status-spielen {
+  /* WA-1: gelbe Haupttaste wie „Weiterspielen“ im Menü (shared_ui_taste_normal) */
   margin-top: 14px;
-  background: #3fbf6f; /* A3 */
-  color: #16141b;
-  box-shadow: 3px 3px 0 #16141b;
+  align-self: stretch;
+  text-align: center;
+  padding: 10px 12px;
+  border: 6px solid transparent;
+  border-image: url('../../art/atlas/shared_ui_taste_normal.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+  background: transparent;
+  color: #23272b;
+}
+
+.wa-karte:not(:disabled):active .wa-status-spielen {
+  border-image-source: url('../../art/atlas/shared_ui_taste_gedrueckt.png');
 }
 
 /* Platzhalter: deaktiviert, entsättigt, mit Baustellenband „In Arbeit“; keine Sperr- oder Fortschrittslogik */
@@ -689,7 +730,7 @@ button:focus-visible {
 
 .wa-karte-platzhalter .wa-bild {
   position: relative;
-  filter: grayscale(1) brightness(0.55);
+  filter: grayscale(1) brightness(0.7);
 }
 
 .wa-karte-platzhalter .wa-nummer {

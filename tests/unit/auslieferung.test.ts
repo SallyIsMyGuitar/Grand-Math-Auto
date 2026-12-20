@@ -37,6 +37,7 @@ describe('C1: Asset-Auslieferung ausschließlich aus art/atlas', () => {
       ['art/portraet/zh_por_herr-komma_v1.png', 'art/atlas/zh_por_herr-komma_v1.png'],
       ['art/portraet/zh_por_herr-unbekannt_v1.png', 'art/atlas/zh_por_herr-unbekannt_v1.png'],
       ['art/portraet/zh_por_herr-ziffer_v1.png', 'art/atlas/zh_por_herr-ziffer_v1.png'],
+      ...['hintergrund', 'welt-1', 'welt-2', 'welt-3', 'welt-4'].map((n) => [`art/start/zh_start_${n}.webp`, `art/atlas/zh_start_${n}.webp`]),
     ];
     for (const [q, z] of paare) expect(readFileSync(join(ROOT, z!)).equals(readFileSync(join(ROOT, q!))), z).toBe(true);
     const ofl = readFileSync(join(ROOT, 'art/atlas/OFL-PressStart2P.txt'), 'utf8');

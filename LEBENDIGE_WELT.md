@@ -1,6 +1,6 @@
 # Lebendige Spielwelt Zahlenheim (LW-0)
 
-**Stand:** 19.12.2026 · **Status:** LW-1 bis LW-3 und LW-5 bis LW-7 umgesetzt und gemergt; BE-1 (Abschnitt 12) als Draft-PR; LW-4 geht in BE-3 auf. Teildokument zu `GDD.md` 4.3 und `WORLD_ZAHLENHEIM.md` Abschnitte 10, 11 und 14.
+**Stand:** 19.12.2026 · **Status:** LW-1 bis LW-3 und LW-5 bis LW-7 umgesetzt und gemergt; BE-1 bis BE-4 (Abschnitt 12) als Draft-PRs; LW-4 geht in BE-3 auf. Teildokument zu `GDD.md` 4.3 und `WORLD_ZAHLENHEIM.md` Abschnitte 10, 11 und 14.
 
 Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. Baue das.“ (DECISIONS.md L-E0). Kein Mathematikinhalt wird geändert.
 
@@ -172,4 +172,10 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Freibad:** Vier Schwimmerinnen und Schwimmer ziehen Bahnen.
 - Darstellung `src/scenes/leben/reaktionenView.ts`, keine Asset-Dateien. Kinder und Schwimmende sind reine Darstellung und zählen nicht zu den 35 Personen (W-E1).
 - **Akzeptanzkriterien:** AK-BE3-1 Schwarm fliegt bei Annäherung auf und landet auf einem anderen freien Platz (Unit-Test); AK-BE3-2 Fischsprünge regelmäßig und im Wasser (Unit-Test); AK-BE3-3 im Browser fliegt ein Schwarm auf (E2E).
-- **Nächste Pakete:** BE-4 kleine Begebenheiten ohne Mathematik (Texte zur Abnahme).
+
+### 12.3 BE-4 Kleine Begebenheiten
+- **Sechs Begebenheiten ohne Mathematik** (`src/leben/begebenheiten.ts`, Texte in `PRUEFVORLAGE_BEGEBENHEITEN.md`): Minka (Lena, Schulhof → alte Linde), Strolch (Herr Albers, Kirchplatz → Streuobstwiese), Ball (Tim, Fußballplatz → Weg am Freibad), Paket (Frau Eilig, Supermarkt → Hof der Autowerkstatt), Brief (Herr Stempel, Rathaus → Briefkasten am Bauernhof), Drachen (Ben, Weiher → Aussichtshügel).
+- **Ablauf:** Person mit gelbem „!“ ansprechen → Ziel als Zielmarke in der Welt sowie auf Minimap und Entdeckerkarte → hingehen (zu Fuß oder im Fahrzeug, Radius 40 px) → bei Suchaufträgen zurück zur Person (Marke über der Person). Mehrere Begebenheiten dürfen gleichzeitig laufen. Erledigt: einmalig 20 XP (`completeBegebenheit`, wie ein Entdeckungsort), Einblendung und Eintrag im Abenteuerbuch („Begebenheiten · x von 6“). Der laufende Stand gilt nur für die Sitzung, erledigte Begebenheiten stehen im Spielstandscode (Version 3, Bits 84–89).
+- **Darstellung** `src/scenes/leben/begebenheitenView.ts`: Personen als feste Fußgängerfiguren (Kinder verkleinert), Katze, Ball und Drachen am Ziel, Gefundenes über der Spielfigur, Strolch läuft hinterher. Die alte Linde bekommt eine Baumkrone als reine Darstellung ohne Kollision (Collider-Budget ausgeschöpft).
+- Die sechs Personen sind feste Figuren wie die Marktverkäufer und zählen nicht zu den 35 Personen (W-E1). Im E2E-Build nur mit `?verkehr=an` (wie BE-1 bis BE-3).
+- **Akzeptanzkriterien:** AK-BE4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-BE4-2 Ablauf suchen/bringen, mehrere gleichzeitig, erledigte bleiben erledigt (Unit-Test); AK-BE4-3 20 XP einmalig, Spielstandscode verlustfrei, ohne Begebenheit weiter Version 2 (Unit-Test); AK-BE4-4 Ablauf im Browser bis zum Abenteuerbuch (E2E).

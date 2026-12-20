@@ -15,7 +15,22 @@ export interface MissionsZiel {
   readonly titel: string;
 }
 
-export class Missionsziele {
+/** Lesende Sicht auf Zielmarken (Minimap, Entdeckerkarte). */
+export interface ZielQuelle {
+  readonly aktuell: readonly MissionsZiel[];
+}
+
+/** BE-4: mehrere Quellen gemeinsam anzeigen (Spezialmission und Begebenheiten). */
+export function zieleVereinen(...quellen: readonly (ZielQuelle | null | undefined)[]): ZielQuelle {
+  const q = quellen.filter((x): x is ZielQuelle => !!x);
+  return {
+    get aktuell() {
+      return q.length === 1 ? q[0]!.aktuell : q.flatMap((x) => x.aktuell);
+    },
+  };
+}
+
+export class Missionsziele implements ZielQuelle {
   private liste: readonly MissionsZiel[] = [];
   private readonly hoerer = new Set<(z: readonly MissionsZiel[]) => void>();
 
