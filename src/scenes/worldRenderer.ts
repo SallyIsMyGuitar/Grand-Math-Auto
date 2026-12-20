@@ -7,14 +7,23 @@ import type { MapData, Provider } from '../world/types';
 export function drawWorld(g: Phaser.GameObjects.Graphics, map: MapData): void {
   const t = map.borderThickness;
 
-  // Grünfläche inkl. Rand
+  // Rand als vier Streifen um die Grünfläche (nicht als Vollfläche darunter: gleiche Darstellung ohne Überzeichnung)
   g.fillStyle(COLORS.hedge, 1);
-  g.fillRect(-t, -t, map.width + 2 * t, map.height + 2 * t);
-  g.fillStyle(COLORS.grass, 1);
-  g.fillRect(0, 0, map.width, map.height);
-  // dezente Rasenstreifen als Flächenstruktur
-  g.fillStyle(COLORS.grassDark, 0.35);
-  for (let y = 0; y < map.height; y += 64) g.fillRect(0, y, map.width, 32);
+  g.fillRect(-t, -t, map.width + 2 * t, t);
+  g.fillRect(-t, map.height, map.width + 2 * t, t);
+  g.fillRect(-t, 0, t, map.height);
+  g.fillRect(map.width, 0, t, map.height);
+  // Grünfläche mit dezenten Rasenstreifen als Flächenstruktur. Die Streifen sind deckend vorgemischt (Rasen mit 35 % des
+  // dunklen Rasens) und liegen neben statt über dem Rasen: gleiche Darstellung, eine halbe Bildfläche weniger Überzeichnung.
+  const streifen = mischen(COLORS.grass, COLORS.grassDark, 0.35);
+  for (let y = 0; y < map.height; y += 64) {
+    g.fillStyle(streifen, 1);
+    g.fillRect(0, y, map.width, Math.min(32, map.height - y));
+    if (y + 32 < map.height) {
+      g.fillStyle(COLORS.grass, 1);
+      g.fillRect(0, y + 32, map.width, Math.min(32, map.height - y - 32));
+    }
+  }
 
   g.fillStyle(COLORS.sidewalk, 1);
   for (const s of map.sidewalks) g.fillRect(s.x, s.y, s.w, s.h);
@@ -64,6 +73,13 @@ export function drawWorld(g: Phaser.GameObjects.Graphics, map: MapData): void {
     if (b.w >= b.h) g.fillRect(b.x + 4, b.y + b.h / 2 - 2, b.w - 8, 4);
     else g.fillRect(b.x + b.w / 2 - 2, b.y + 4, 4, b.h - 8);
   }
+}
+
+/** Deckende Farbe von `oben` mit Deckkraft `a` über `unten` (wie die Alpha-Mischung des Renderers, je Kanal gerundet). */
+export function mischen(unten: number, oben: number, a: number): number {
+  let c = 0;
+  for (const s of [16, 8, 0]) c |= Math.round((((oben >> s) & 0xff) * a) + (((unten >> s) & 0xff) * (1 - a))) << s;
+  return c;
 }
 
 export function createPlayerGraphic(scene: Phaser.Scene): Phaser.GameObjects.Graphics {

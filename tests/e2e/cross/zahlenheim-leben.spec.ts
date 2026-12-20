@@ -41,9 +41,6 @@ test.describe('Zahlenheim: Leben am Ortsrand (BE-1)', () => {
   });
 
   test('BE-2: nach 15 s Spielzeit fährt der Zug auf dem Bahndamm nach Süden', async ({ page }) => {
-    // 17 s Spielzeit dauern auf dem Software-WebGL-Runner unter Last länger als 20 s Echtzeit (CI 19.12.2026: ca. 50 statt
-    // 60 Schritte je Sekunde). Zeitrahmen daher wie bei den anderen langen Touch-Tests erweitert; Prüfinhalt unverändert.
-    test.slow();
     const errors = await openGame(page, '?verkehr=an', null);
     expect((await leben(page))!.zug).toBeNull();
     await simWait(page, 17, 60_000);

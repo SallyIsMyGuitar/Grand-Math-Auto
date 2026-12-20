@@ -20,7 +20,6 @@ Stand: 19.12.2026
 ## Technik
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Touch-Timeouts in der CI | `hud-layout` (1366×1024) und `zoom.spec.ts` scheitern unter Parallel-Last sporadisch | `TESTING.md` |
 | „1x“ in M06-ALG-02 | Variante `summanden-umformen` zeigt „1x“ statt „x“ | `TASK_GENERATORS.md` |
 | Aufgabenformen AF05–AF20 | Schwer automatisierbare Kompetenzen, gemischte Zahlen (AF18) | `REQUIREMENTS.md` |
 

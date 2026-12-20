@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Touch-Timeouts in der CI behoben (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
+- Ursache: Auf dem CI-Runner zeichnet Chromium WebGL in Software, und der Hauptthread wartet jedes Bild ab. Die Kamera malte zusätzlich zur Löschfarbe eine eigene Hintergrundfläche in derselben Farbe, die Diedorf-Testkarte Rand und Rasenstreifen übereinander. Ein Bild kostete bei 1366 × 1024 rund 36 ms (Zahlenheim) bzw. 84 ms (Diedorf), ein Tipp im Test 0,5 bis 0,9 s.
+- Jetzt: kein Kamerahintergrund mehr (`GameScene.ts`), Rand als Streifen und Rasenstreifen deckend vorgemischt nebeneinander (`worldRenderer.ts`). Darstellung pixelgleich, ein Bild kostet rund 17 ms bzw. 40 ms.
+- Tests: `test.slow()` in `hud-layout.spec.ts`, `zoom.spec.ts` und `zahlenheim-leben.spec.ts` (BE-2) entfernt. Hintergrund und Messweg in `TESTING.md` „Bildkosten auf dem CI-Runner“.
+
 ## Unveröffentlicht – Navi im Raum um die Einrichtung herum (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
 - Befund: Im Zielraum zeigte der Navi-Pfeil in Luftlinie zur Person, auch wenn Einrichtung dazwischen stand (z. B. Schulbänke vor dem Hausmeister). Wer dem Pfeil folgte, blieb hängen. Der Browser-Test `spielsystem-navi.spec.ts` scheiterte deshalb je nach Zeitverhalten auf main, das Pages-Gate blieb rot.
 - Jetzt: Bei freier Sicht weiter Luftlinie; sonst Route im Raster des Raums (Wände und Einrichtung, Spielfigurradius) und Pfeil zum fernsten frei erreichbaren Routenpunkt wie im Freien (`src/game/navi.ts`, Raumdaten aus `naviWelt.ts`).

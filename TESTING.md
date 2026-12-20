@@ -61,8 +61,12 @@ Entscheidungen: DECISIONS.md, Abschnitte „CI/CD-Optimierung“ und „Review-K
 - `tests/unit/ci-classify-git.test.ts`: **reale Git-Tests** mit temporären Repositories, echten `--no-ff`-Merge-Commits und echten Raw-Diffs, je SHA-1 und SHA-256 (sofern das installierte Git beides unterstützt; sonst werden die Fälle übersprungen und das ist im Testbericht sichtbar). Der Schnellpfad ist dort nur im Testprozess aktiviert, nie im Workflow.
 - `tests/unit/ci-gate.test.ts`: Gate-Regressionstests (sechs Pflicht-Jobs) und statische Strukturtests von `ci.yml`.
 
-## Bekannte Instabilität
-Touch-Tests `hud-layout` (1366×1024) und `zoom.spec.ts` laufen unter Parallel-Last nahe am 30-s-Zeitlimit und scheitern sporadisch; ein erneuter Lauf ist dann grün. Ticket offen (`TASKS.md`).
+## Bildkosten auf dem CI-Runner
+Die GitHub-Runner haben keine GPU. Chromium rendert WebGL dort mit SwiftShader (Software) und setzt das Bild in einen Software-Compositor: Jedes Bild wird per `ReadPixels` synchron zurückgelesen, der Hauptthread der Seite wartet dabei, bis das ganze Bild gezeichnet ist. Jede Playwright-Aktion (`boundingBox`, `tap`, Stabilitätsprüfung über zwei Bilder) wartet ihrerseits auf den Hauptthread. Die Bildkosten bestimmen deshalb direkt die Dauer jedes Tipps.
+
+Die Kosten wachsen mit der gezeichneten Fläche: rund 17 ms je voller Bildfläche bei 1366 × 1024. Bis 20.12.2026 kostete ein Bild in Zahlenheim rund 36 ms und auf der Diedorf-Testkarte rund 84 ms, weil die Kamera zusätzlich zur Löschfarbe eine eigene Hintergrundfläche in derselben Farbe zeichnete und die Diedorf-Karte Rand und Rasenstreifen übereinander statt nebeneinander malte. Ein Tipp dauerte so 0,5 bis 0,9 s; Tests mit vielen Tipps im größten iPad-Querformat (`hud-layout` 1366 × 1024, `zoom.spec.ts`) rissen das 30-s-Limit und liefen nur mit `test.slow()`. Ohne die überflüssigen Flächen (Darstellung pixelgleich) kostet ein Bild rund 17 ms (Zahlenheim) bzw. 40 ms (Diedorf); `test.slow()` ist entfernt.
+
+Regel für neue Darstellung: keine bildschirmfüllenden Flächen übereinander, die sich vollständig verdecken (zum Beispiel Hintergrund unter einer deckenden Karte). Messung: Chrome-Tracing mit den Kategorien `gpu,cc,toplevel`, Summe der `WebGL`-Ereignisse im GPU-Prozess geteilt durch die Zahl der `ProxyMain::BeginMainFrame`.
 
 ## Prüfliste physisches iPad
 Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumentieren.

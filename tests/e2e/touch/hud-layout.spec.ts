@@ -100,9 +100,6 @@ const centre = async (loc: Locator): Promise<{ x: number; y: number }> => {
 test.describe('HUD-Layout im Querformat (ZH-R19)', () => {
   for (const size of LANDSCAPE_SIZES) {
     test(`${size.width} × ${size.height}: Menü, Minimap, Joystick und E/P/L überlappen nicht (Stillstand und Fahrt)`, async ({ page }) => {
-      // Größtes iPad-Querformat: Auf dem Software-WebGL-Runner dauert ein Frame mit Verkehr so lange, dass Playwrights
-      // Bild-Synchronisation (boundingBox/tap) die 30 s regelmäßig reißt (CI 17.12.2026: 19–21 s grün, sonst Abbruch). Dreifache Zeit.
-      if (size.width >= 1366) test.slow();
       await page.setViewportSize(size);
       await openGame(page);
       await enterVehicle(page);
