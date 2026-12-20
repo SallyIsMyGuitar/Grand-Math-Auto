@@ -72,7 +72,7 @@ test.describe('K04: Enter-Autorepeat wird zentral behandelt', () => {
     if (typed.kind === 'number') await tapKeys(page, typed.text);
     else if (typed.kind === 'fraction') {
       await tapKeys(page, typed.num);
-      await page.locator('[data-ov="field-den"]').click();
+      await page.locator('[data-ov="keypad"] [data-key="fraction"]').click();
       await tapKeys(page, typed.den);
     } else await page.locator(`[data-choice-id="${typed.id}"]`).click();
     await ov(page, 'check').click();
@@ -134,14 +134,14 @@ test.describe('K05: Eingabe und Rückmeldung bleiben im sichtbaren Ausschnitt', 
       const p = pickAll((t) => t.answerType === 'fraction' && t.requiredForm === 'fraction_reduced' && t.expected.d > 1 && t.expected.n > 0, 40)[0]!;
       await openTestView(page, taskQuery(p.generator, p.level, p.seed));
       await tapKeys(page, String(p.task.expected.n * 3));
-      await page.locator('[data-ov="field-den"]').click();
+      await page.locator('[data-ov="keypad"] [data-key="fraction"]').click();
       await tapKeys(page, String(p.task.expected.d * 3));
       await ov(page, 'check').click();
       await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'needs_form');
       await expect.poll(() => fullyVisible(page, 'feedback')).toBe(true);
       await page.locator('[data-key="clear"]').click();
       await tapKeys(page, String(p.task.expected.n));
-      await page.locator('[data-ov="field-den"]').click();
+      await page.locator('[data-ov="keypad"] [data-key="fraction"]').click();
       await tapKeys(page, String(p.task.expected.d));
       await ov(page, 'check').click();
       await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');

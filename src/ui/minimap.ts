@@ -1,7 +1,7 @@
 import { COLORS } from '../config';
 import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import type { GameCore } from '../game/core';
-import type { Missionsziele } from '../missions/ziele';
+import type { ZielQuelle } from '../missions/ziele';
 import { zeichneRoute, zeichneZiele } from './zielmarken';
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
@@ -19,7 +19,7 @@ export class Minimap {
     private readonly canvas: HTMLCanvasElement,
     private readonly core: GameCore,
     /** S-E7: temporäre Zielmarken des laufenden Auftrags. */
-    private readonly ziele: Missionsziele | null = null,
+    private readonly ziele: ZielQuelle | null = null,
   ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D nicht verfügbar');
@@ -98,6 +98,21 @@ export class Minimap {
     }
 
     zeichneRoute(ctx, this.route, s, u);
+    // BS-E1: Streckenposten als kleine Zielflagge (Form: Fahnenmast mit Wimpel).
+    for (const p of this.core.belohnungsPosten) {
+      const x = p.x * s;
+      const y = p.y * s;
+      ctx.fillStyle = '#23272b';
+      ctx.fillRect(x - u * 0.15, y - u * 2, Math.max(1, u * 0.3), u * 2.4);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#23272b';
+      ctx.lineWidth = Math.max(1, u / 4);
+      ctx.beginPath();
+      ctx.rect(x, y - u * 2, u * 1.6, u * 1.1);
+      ctx.fill();
+      ctx.stroke();
+    }
+
 
     // Im Innenraum (GB-1) zeigt die Minimap den Türpunkt des Gebäudes.
     const p = { ...this.core.overworldPosition(), facing: this.core.player.facing };
