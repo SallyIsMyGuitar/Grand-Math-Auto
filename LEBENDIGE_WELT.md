@@ -1,6 +1,6 @@
 # Lebendige Spielwelt Zahlenheim (LW-0)
 
-**Stand:** 19.12.2026 · **Status:** LW-1 bis LW-3 und LW-5 bis LW-7 umgesetzt und gemergt; BE-1 bis BE-4 (Abschnitt 12) als Draft-PRs; LW-4 geht in BE-3 auf. Teildokument zu `GDD.md` 4.3 und `WORLD_ZAHLENHEIM.md` Abschnitte 10, 11 und 14.
+**Stand:** 20.12.2026 · **Status:** LW-1 bis LW-3, LW-5 bis LW-7, W-1, F-1 und BE-1 bis BE-4 umgesetzt und gemergt; LW-4 ist in BE-3 aufgegangen (BE-A4). iPad-Test für LW-1 bis LW-3 und LW-5 bis LW-7 bestanden (QS-F1); für W-1, F-1 und BE-1 bis BE-4 steht er aus (`TASKS.md`). Teildokument zu `GDD.md` 4.3 und `WORLD_ZAHLENHEIM.md` Abschnitte 10, 11 und 14.
 
 Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. Baue das.“ (DECISIONS.md L-E0). Kein Mathematikinhalt wird geändert.
 
@@ -12,17 +12,17 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 ## 2. Pakete
 | ID | Inhalt | Status |
 |---|---|---|
-| LW-0 | Dieses Dokument, Entscheidungen L-E… | in Arbeit |
-| LW-1 | Automatischer Verkehr: Fahrspurgraph, Simulation, Darstellung, Kollision mit Spielfigur und gesteuertem Fahrzeug | **umgesetzt**, Draft-PR, nicht abgenommen |
-| LW-2 | Ampeln an wichtigen Kreuzungen (Z16) | **umgesetzt**, Draft-PR, nicht abgenommen |
-| LW-3 | Fußgänger ohne Dialoge (Z23–Z25, Z28, Z29), Fahrzeuge halten vor ihnen (Z18) | **umgesetzt**, Draft-PR, nicht abgenommen; L-E4/L-E5 nach Empfehlung vorläufig |
-| LW-4 | Kleinanimationen (Z56) | geplant, Abstimmung mit der statischen Weltdarstellung |
-| LW-5 | Fußballspiel auf dem Fußballplatz, Trainingsfeld entfernt, keine Fußgänger auf Sportfeldern (L-E11) | **umgesetzt**, Draft-PR, nicht abgenommen |
-| LW-6 | Alle NPCs ansprechbar (Fußgänger, Fußballer), Textpool zur Freigabe (L-E11) | geplant, nach der Interaktionsschnittstelle des Threads „Gebäude betretbar“ |
-| LW-7 | Markt am Marktplatz: Verkäufer an den sechs Ständen mit Aufträgen, zusätzliche Besucher (L-E11) | geplant, Verkäufer im NPC-Katalog des Threads „Gebäude betretbar“ |
-| später | Fußgängerdialoge (Z26, Z27), Umgebungsgeräusche (Z60 ff.) | gesonderte Entscheidung |
-
-**Modellempfehlung:** LW-1 und LW-3 Claude Opus 5.5 (Claude Code, Denkaufwand Hoch: Simulation, Verklemmungsfreiheit); LW-2 und LW-4 Claude Sonnet 5.5 (Denkaufwand Mittel). Unabhängiges Review je Paket: GPT-6.2 Sol / Codex, Denkaufwand Mittel.
+| LW-0 | Dieses Dokument, Entscheidungen L-E… | fertig |
+| LW-1 | Automatischer Verkehr: Fahrspurgraph, Simulation, Darstellung, Kollision mit Spielfigur und gesteuertem Fahrzeug | **gemergt** (#55), iPad-Test bestanden (QS-F1); Geschwindigkeiten vorläufig (L-E2) |
+| LW-2 | Ampeln an wichtigen Kreuzungen (Z16) | **gemergt** (#56), iPad-Test bestanden (QS-F1); Standorte und Phasen entschieden (L-E8) |
+| LW-3 | Fußgänger (Z23–Z25, Z28, Z29), Fahrzeuge halten vor ihnen (Z18) | **gemergt** (#57), iPad-Test bestanden (QS-F1); L-E4/L-E5 entschieden (L-E15), Zahl seit W-E1 35 |
+| LW-4 | Kleinanimationen (Z56) | in BE-3 aufgegangen (BE-A4), Abschnitt 12.2 |
+| LW-5 | Fußballspiel auf dem Fußballplatz, Trainingsfeld entfernt, keine Fußgänger auf Sportfeldern (L-E11) | **gemergt** (#64), abgenommen (L-E13), iPad-Test bestanden (QS-F1) |
+| LW-6 | Alle NPCs ansprechbar (Fußgänger, Fußballer), 40 freigegebene Sätze (L-E13) | **gemergt** (#66), iPad-Test bestanden (QS-F1) |
+| LW-7 | Markt am Marktplatz: Verkäufer an den sechs Ständen mit Aufträgen, zusätzliche Besucher (L-E11) | **gemergt** (#67), freigeschaltet (L-F1), iPad-Test bestanden (QS-F1) |
+| W-1, F-1 | Weltdichte (W-E1), neue Fahrzeuge (F-E1) | **gemergt**, Abschnitte 10 und 11; iPad-Test offen |
+| BE-1 bis BE-4 | Ortsrand, Zug, Reaktionen der Welt, Begebenheiten (BE-A1) | **gemergt** (#102, #103, #105, #109), Abschnitt 12; iPad-Test offen |
+| zurückgestellt | Umgebungsgeräusche (Z60 ff.) | L-E7 |
 
 ## 3. LW-1 Automatischer Verkehr (umgesetzt)
 ### 3.1 Modell
@@ -36,7 +36,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - **Halten (Z18):** vor anderen Verkehrsfahrzeugen, der Spielfigur, dem gesteuerten und abgestellten Fahrzeugen sowie Lehrkräften. Blockiert die Spielfigur oder ein abgestelltes Fahrzeug die Spur länger als 5 s, wendet das Fahrzeug auf der Strecke.
 - **Kollision (Z20):** Verkehrsfahrzeuge sind für das gesteuerte Fahrzeug weiche Sperren wie die Lehrkräfte (H-1): anhalten ohne Rückprall und ohne Schaden. Die Spielfigur zu Fuß wird aus einem Verkehrsfahrzeug herausgeschoben, nie in ein festes Hindernis. Keine Verletzungen, keine Strafen (Z21).
 - **Sicherheitsventil:** Nur bei echter gegenseitiger Blockade (Kreis in der Blockadekette, länger als 6 s) ignoriert ein Fahrzeug andere Verkehrsfahrzeuge für 1,5 s. In den Tests tritt der Fall nicht auf.
-- **Einsteigen:** Verkehrsfahrzeuge sind nicht einsteigbar (Vorschlag L-E3; Begründung: gewaltfrei, kein Fahrzeugdiebstahl).
+- **Einsteigen:** Verkehrsfahrzeuge sind nicht einsteigbar (entschieden, L-E3; Begründung: gewaltfrei, kein Fahrzeugdiebstahl).
 - **Pause:** Der Verkehr läuft im Simulationsschritt; Dialoge, Menü, Aufgabenoverlay und Weltenauswahl halten ihn mit an.
 - **Darstellung:** vorhandene Kleinwagen-Grafiken (blau, creme) bzw. die Vektorgrafik; keine neuen Assets.
 
@@ -61,15 +61,15 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - AK-LW1-4: Das gesteuerte Fahrzeug durchdringt kein Verkehrsfahrzeug.
 - AK-LW1-5: Hauptstraßen sind je Spurlänge deutlich belebter als die Altstadt.
 - AK-LW1-6: Bestehende Unit- und E2E-Tests unverändert grün; Verkehr pausiert mit Menü und Dialogen.
-- AK-LW1-7 (manuell, offen): Eindruck und Leistung auf dem Schüler-iPad.
+- AK-LW1-7 (manuell): Eindruck und Leistung auf dem Schüler-iPad; erfüllt (QS-F1).
 
 ## 4. LW-2 Ampeln (umgesetzt)
 - **Wichtige Kreuzungen (Z16):** Knoten, an denen zwei Hauptstraßen zusammentreffen, aus dem Fahrspurgraphen abgeleitet (`src/traffic/signals.ts`). In Zahlenheim die vier Einmündungen der Ausfallstraßen in den Ring: Nordtangente, Südtangente, Brückenstraße, Bahnhofstraße.
 - **Regelung:** Die Ampel regelt die Zufahrten der beiden Hauptstraßen in den Kreuzungsbereich; Einfahrt nur bei Grün. Nebenzufahrten im selben Kreuzungsbereich (Altstadtgassen, Handwerkerweg) bleiben ohne Ampel und fahren nach der Vorfahrtsregel aus LW-1, wenn der Bereich frei ist. Wer länger als 8 s an einer Haltelinie wartet, rückt in der Reihenfolge vor.
-- **Phasen (vorläufig, L-E8):** Hauptrichtung (Ring) 10 s Grün, 2 s Gelb, 1 s alle Rot, Nebenrichtung 6 s Grün, 2 s Gelb, 1 s alle Rot; Umlauf 22 s, je Ampel um 7 s versetzt. Nie beide Richtungen zugleich frei.
+- **Phasen (entschieden, L-E8):** Hauptrichtung (Ring) 10 s Grün, 2 s Gelb, 1 s alle Rot, Nebenrichtung 6 s Grün, 2 s Gelb, 1 s alle Rot; Umlauf 22 s, je Ampel um 7 s versetzt. Nie beide Richtungen zugleich frei.
 - **Darstellung:** je geregelter Zufahrt ein Signalgeber am rechten Fahrbahnrand kurz vor der Haltelinie, drei Lampen entlang der Fahrtrichtung (Rot vorn), harter Wechsel ohne Überblendung (Stilregel), Farben aus Palette v2 (A1, A2, A3). Programmgesteuert, keine Asset-Datei, keine Kollision (GR-12). Vorläufige Grafik.
 - **Nicht umgesetzt:** Fußgängerampeln, Haltelinien auf der Fahrbahn, Bedarfsampeln. Die Ampeln gelten nur für den automatischen Verkehr; die Spielfigur und ihr Fahrzeug sind nicht gebunden (keine Strafen, Z21).
-- **Akzeptanzkriterien:** AK-LW2-1 vier Ampelkreuzungen mit zwölf Signalgebern am rechten Rand; AK-LW2-2 nie beide Richtungen frei, Gelb und Alles-Rot im Umlauf; AK-LW2-3 in zehn Minuten mit 20 Fahrzeugen keine Einfahrt bei Rot; AK-LW2-4 LW-1-Kriterien weiter erfüllt; AK-LW2-5 (manuell, offen) Erkennbarkeit auf dem iPad.
+- **Akzeptanzkriterien:** AK-LW2-1 vier Ampelkreuzungen mit zwölf Signalgebern am rechten Rand; AK-LW2-2 nie beide Richtungen frei, Gelb und Alles-Rot im Umlauf; AK-LW2-3 in zehn Minuten mit 20 Fahrzeugen keine Einfahrt bei Rot; AK-LW2-4 LW-1-Kriterien weiter erfüllt; AK-LW2-5 (manuell) Erkennbarkeit auf dem iPad, erfüllt (QS-F1).
 
 ## 5. LW-3 Fußgänger (umgesetzt)
 ### 5.1 Modell
@@ -77,9 +77,9 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - **Zwei Verhaltensweisen** (`src/traffic/pedestrians.ts`): 24 Fußgänger gehen zufällige Wege über das Gehwegnetz (Überwege seltener als Gehwege), 10 bummeln auf autofreien Plätzen (Ziel wählen, hingehen, 1–4 s stehen). Gehtempo 32–48 px/s (Spielfigur 120). Dichte je Viertel (Z29) über Gewichte: Altstadt 4, Schul- und Wohnviertel 2, Freizeit 2, Gewerbe 1, grüner Ortsrand 0,5.
 - **Überwege (Z18):** Ein Fußgänger betritt den Überweg nur, wenn im Umkreis von 110 px kein Fahrzeug ist; sonst wartet er an der Bordsteinkante oder geht gelegentlich anders weiter. Verkehrsfahrzeuge halten für Fußgänger, die auf dem Überweg gehen. Wartende an der Bordsteinkante halten keinen Verkehr auf (sonst gegenseitiges Warten). Steht doch ein Fahrzeug im Weg, bleibt der Fußgänger stehen und kehrt nach 2 s um; er geht nie durch ein Fahrzeug.
 - **Haltelinie:** Verkehrsfahrzeuge halten an Kreuzungen 24 px vor dem Kreuzungsrand, damit der Überweg frei bleibt (gilt auch für die Ampeln aus LW-2).
-- **Spielfigur:** Fußgänger bleiben vor der Spielfigur zu Fuß stehen und kehren nach 2 s um; die Spielfigur wird aus Fußgängern herausgeschoben wie aus Verkehrsfahrzeugen. Das gesteuerte Fahrzeug hält vor Fußgängern wie vor Lehrkräften (weiche Sperre H-1, Vorschlag L-E4); keine Verletzungen, keine Strafen.
-- **Darstellung (Vorschlag L-E5, vorläufig):** die Spielfigur in anderen Farben. Aus den vorhandenen Spielerbildern entstehen beim Start 16 Varianten durch Tausch der Farbrampen für Jacke, Haare, Haut und Hose gegen andere Rampen der Palette v2 (`src/scenes/pixelArt/passanten.ts`). Nie die rote Jacke, keine Akzentfarben; keine neuen Grafikdateien. Tiefe wie Lehrkräfte (unter Fahrzeugen und Spielfigur). Ohne Pixel-Art ein schlichter Kreis.
-- **Nicht umgesetzt:** Dialoge (Z26, Z27, L-E6), Tagesabläufe, Fußgängerampeln, eigene Fußgängergrafiken, Geräusche.
+- **Spielfigur:** Fußgänger bleiben vor der Spielfigur zu Fuß stehen und kehren nach 2 s um; die Spielfigur wird aus Fußgängern herausgeschoben wie aus Verkehrsfahrzeugen. Das gesteuerte Fahrzeug hält vor Fußgängern wie vor Lehrkräften (weiche Sperre H-1, entschieden L-E4); keine Verletzungen, keine Strafen.
+- **Darstellung (entschieden, L-E5):** die Spielfigur in anderen Farben. Aus den vorhandenen Spielerbildern entstehen beim Start 16 Varianten durch Tausch der Farbrampen für Jacke, Haare, Haut und Hose gegen andere Rampen der Palette v2 (`src/scenes/pixelArt/passanten.ts`). Nie die rote Jacke, keine Akzentfarben; keine neuen Grafikdateien. Tiefe wie Lehrkräfte (unter Fahrzeugen und Spielfigur). Ohne Pixel-Art ein schlichter Kreis.
+- **Nicht umgesetzt:** Tagesabläufe, Fußgängerampeln, eigene Fußgängergrafiken, Geräusche. Dialoge (Z26, Z27) kamen mit LW-6 (Abschnitt 7).
 
 ### 5.2 Nebenbefund, mit LW-3 behoben (betrifft LW-1)
 - **Parkplätze am Fahrbahnrand in der Altstadt:** In fünf Altstadtgassen (Nordgasse, Südgasse, Westgasse 1, Westgassen-Versatz, Westgasse 2) überdeckten Parkplätze am Fahrbahnrand je eine Fahrtrichtung; Verkehrsfahrzeuge blieben dort dauerhaft stehen. Spuren und Bögen, deren Fahrzeugform einen Parkplatz schneidet, sind jetzt gesperrt; das übrige Netz bleibt stark zusammenhängend (größte Zusammenhangskomponente).
@@ -95,7 +95,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - AK-LW3-3: Zehn Minuten mit 20 Autos: kein Fußgänger in einem Auto oder Hindernis, kein Sicherheitsventil, Verkehr im Mittel über 70 px/s.
 - AK-LW3-4: Fußgänger berühren die Spielfigur nicht und kehren um; das gesteuerte Fahrzeug fährt nicht in Fußgänger.
 - AK-LW3-5: Erscheinungsbilder nur aus Palette v2, nie rote Jacke, keine Akzente.
-- AK-LW3-6 (manuell, offen): Eindruck, Erkennbarkeit der Spielfigur in der Menge und Leistung auf dem Schüler-iPad.
+- AK-LW3-6 (manuell): Eindruck, Erkennbarkeit der Spielfigur in der Menge und Leistung auf dem Schüler-iPad; erfüllt (QS-F1).
 
 ## 6. LW-5 Fußball (umgesetzt)
 - **Auftrag (L-E11):** „Am Fußballfeld keine Fußgänger. Dort wird Fußball gespielt. Und das zweite lange sehr schmale Fußballfeld muß aus der Karte entfernt werden.“
@@ -104,25 +104,25 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - **Spiel** (`src/traffic/football.ts`): zwei Mannschaften zu je fünf (Torwart und vier Feldspieler), Mannschaft West in Wasserblau (W1–W3), Mannschaft Ost in Hell (N6–N8), Torhüter Dunkelgrau; Figuren wie die Fußgänger aus der umgefärbten Spielfigur. Der ballnächste Feldspieler läuft zum Ball, die übrigen halten ihre Position und rücken mit; am Ball Pass nach vorn oder Torschuss; Torwart auf der Torlinie; Tor nur zwischen den Pfosten, danach 2,5 s Pause und Anstoß. Der Ball prallt an der Bande ab. Spieler weichen einander aus.
 - **Spielfigur:** kann den Ball anstoßen; ein Tor der Spielfigur bringt beim ersten Mal 30 XP und die Auszeichnung „Volltreffer“ (FB-E1, `SPIELSYSTEM.md` 6), wird aus den Spielern herausgeschoben; die Spieler laufen nicht in sie hinein. Kein Spielstand im HUD.
 - **Messwerte:** in 10 min je Seed 2–15 Tore, Ball nie länger als die Torpause still, keine Überlappung.
-- **Akzeptanzkriterien:** AK-LW5-1 Trainingsfeld entfernt, Karte und Kollision sonst unverändert; AK-LW5-2 keine Fußgänger auf dem Fußballplatz; AK-LW5-3 zehn Minuten Spiel ohne Stillstand, ohne Überlappung, im Feld, mit Toren, deterministisch; AK-LW5-4 Tore nur zwischen den Pfosten; AK-LW5-5 Spielfigur stößt den Ball an, wird nicht überlaufen; AK-LW5-6 (manuell, offen) Eindruck auf dem iPad.
+- **Akzeptanzkriterien:** AK-LW5-1 Trainingsfeld entfernt, Karte und Kollision sonst unverändert; AK-LW5-2 keine Fußgänger auf dem Fußballplatz; AK-LW5-3 zehn Minuten Spiel ohne Stillstand, ohne Überlappung, im Feld, mit Toren, deterministisch; AK-LW5-4 Tore nur zwischen den Pfosten; AK-LW5-5 Spielfigur stößt den Ball an, wird nicht überlaufen; AK-LW5-6 (manuell) Eindruck auf dem iPad, erfüllt (QS-F1).
 
 ## 7. LW-6 Ansprechbare Fußgänger und Fußballer (umgesetzt)
-- **Auftrag (L-E11):** „Außerdem will ich, dass alle NPC ansprechbar sind.“ Lehrkräfte waren es schon; neu sind alle 34 Fußgänger und die zehn Fußballer. Aufgaben-NPCs in Gebäuden und Marktverkäufer folgen in eigenen Paketen.
+- **Auftrag (L-E11):** „Außerdem will ich, dass alle NPC ansprechbar sind.“ Lehrkräfte waren es schon; neu waren damals alle 34 Fußgänger (seit W-E1 35) und die zehn Fußballer. Aufgaben-NPCs in Gebäuden (`GEBAEUDE_INNENRAEUME.md`) und Marktverkäufer (Abschnitt 8) sind ebenfalls ansprechbar.
 - **Texte (L-E13):** 40 von Stefan freigegebene Sätze in `src/characters/passantenSaetze.ts`: A Alltag (12), B Mathe mit Augenzwinkern (6), C Ortshinweise (14), D Lehrkräfte (3), E Fußballer (5). Jede Person sagt immer denselben Satz; die Wahl hängt nur von ihrer ID ab. Von zwölf Personen geben vier einen Ortshinweis, eine einen Lehrkrafthinweis, sieben einen Satz aus A oder B. Fußballer sagen nur Sätze aus E.
 - **Bedienung:** wie bei den Lehrkräften: zu Fuß in Reichweite (48 px, freier Blick) zeigt die untere Aktionstaste „Sprechen“; L oder Tippen öffnet den Charakterdialog ohne Porträt und ohne Auftrag. Titel „Jemand aus Zahlenheim“ bzw. „Team Blau“, „Team Hell“, „Torwart, Team …“ (neutral, keine Namen). Bei gleichem Abstand gehen Fahrzeug, Lehrkraft und Terminal vor.
 - **Verhalten:** Die angesprochene Person bleibt nach dem Gespräch 2,5 s stehen und schaut zur Spielfigur, dann geht sie weiter. Ein angesprochener Fußballer jagt in dieser Zeit nicht den Ball; das Spiel läuft weiter.
 - **Technik:** neue Anbieterart `passant`; die Einträge entstehen bei jeder Abfrage aus den Simulationen und stehen nie in den Kartendaten, in der Minimap oder in Missionsrezepten.
-- **Akzeptanzkriterien:** AK-LW6-1 jede Person ansprechbar, Dialog mit ihrem festen Satz, kein Angebot; AK-LW6-2 Person bleibt stehen und schaut zur Spielfigur, geht danach weiter; AK-LW6-3 im Fahrzeug niemand ansprechbar; AK-LW6-4 genau die 40 freigegebenen Sätze; AK-LW6-5 (manuell, offen) Eindruck auf dem iPad.
+- **Akzeptanzkriterien:** AK-LW6-1 jede Person ansprechbar, Dialog mit ihrem festen Satz, kein Angebot; AK-LW6-2 Person bleibt stehen und schaut zur Spielfigur, geht danach weiter; AK-LW6-3 im Fahrzeug niemand ansprechbar; AK-LW6-4 genau die 40 freigegebenen Sätze; AK-LW6-5 (manuell) Eindruck auf dem iPad, erfüllt (QS-F1).
 
 ## 8. LW-7 Wochenmarkt (umgesetzt, freigeschaltet)
 - **Auftrag (L-E11):** „Am Marktplatz/Stadtplatz soll ein kleiner Markt sein, d.h. dort sind viel mehr NPCs. Die Verkäufer des Markts haben auch aufgaben!“ Verkäufer als Auftraggeber sind eine bewusste Abweichung von N20 (L-E11).
 - **Verkäuferinnen und Verkäufer** (`src/markt/verkaeufer.ts`): sechs fiktive Personen an den sechs vorhandenen Marktständen: Obsthändlerin Frau Birne, Käsehändler Herr Laib, Blumenhändlerin Frau Tulpe, Imker Herr Wabe, Gewürzhändlerin Frau Prise, Stoffhändler Herr Elle. Platz bevorzugt mittig vor dem Stand zur Platzmitte, sonst seitlich; mindestens 48 px Abstand zu Lehrkräften und untereinander (Käsestand: seitlich, wegen Herrn Winkel). Anbieterart `npc` (Schnittstelle aus „Gebäude betretbar“), Darstellung als stehende Passantenfigur mit Blick zur Platzmitte; feste Hindernisse für Spielfigur und Besucher. Nicht auf der Minimap.
 - **Aufträge** (`src/missions/marktRecipes.ts`): je Verkäufer ein Rezept der Stufe 1 aus vorhandenen Generatorfamilien auf Niveau 1, Größen 3/5/10, ohne Stern. Obst: Rechnen mit Größen, Dreisatz (M05-GRO-03, M06-PROP-02); Käse: Kürzen/Erweitern, Addieren/Subtrahieren von Brüchen (M06-FRAC-01/02); Blumen: Multiplizieren/Dividieren, Punkt vor Strich (M05-INT-02/03); Honig: Einheiten umrechnen, Dreisatz (M05-GRO-02/05); Gewürze: direkte Proportionalität, Prozent (M06-PROP-01/03); Stoffe: Umfang und Flächeninhalt (M05-GEO-01/02). **Freigeschaltet (L-F1, 16.12.2026):** Der Dialog zeigt Begrüßung und Auftrag mit Größenwahl. Prüfvorlage: `pruefvorlage-markt-alle.pdf` im Projektordner `lw/pruefvorlage-markt/`.
-- **Marktbesucher:** 20 zusätzliche Platzfußgänger nur auf dem Marktplatz (vorläufig, `MARKET_VISITORS`), zusammen 54 Fußgänger. Sie meiden die Verkäufer.
-- **Akzeptanzkriterien:** AK-LW7-1 sechs Verkäufer, frei, mit Abstand zu Lehrkräften und Spielerstart; AK-LW7-2 ansprechbar mit Begrüßung und Auftrag; AK-LW7-3 Spielfigur und Besucher laufen nicht durch Verkäufer; AK-LW7-4 20 Besucher bleiben auf dem Markt; AK-LW7-5 fachliche Freigabe der sechs Aufträge, Texte und Namen (erfüllt, L-F1); AK-LW7-6 (manuell, offen) Eindruck auf dem iPad.
+- **Marktbesucher:** damals 20 zusätzliche Platzfußgänger nur auf dem Marktplatz (`MARKET_VISITORS`), zusammen 54 Fußgänger; seit W-E1 6 Marktbesucher (Abschnitt 10). Sie meiden die Verkäufer.
+- **Akzeptanzkriterien:** AK-LW7-1 sechs Verkäufer, frei, mit Abstand zu Lehrkräften und Spielerstart; AK-LW7-2 ansprechbar mit Begrüßung und Auftrag; AK-LW7-3 Spielfigur und Besucher laufen nicht durch Verkäufer; AK-LW7-4 20 Besucher bleiben auf dem Markt; AK-LW7-5 fachliche Freigabe der sechs Aufträge, Texte und Namen (erfüllt, L-F1); AK-LW7-6 (manuell) Eindruck auf dem iPad, erfüllt (QS-F1).
 
-## 9. Offene Entscheidungen (einzeln beim Game Director)
-| ID | Frage | Empfehlung |
+## 9. Entscheidungen L-E1 bis L-E9 (alle entschieden)
+| ID | Frage | Entscheidung |
 |---|---|---|
 | L-E1 | Reihenfolge der Pakete | **entschieden:** Verkehr, dann Fußgänger (16.12.2026, „mach 20 Autos und Fußgänger“) |
 | L-E2 | Zahl der Verkehrsfahrzeuge und Geschwindigkeiten | **entschieden:** 20 Fahrzeuge (16.12.2026); Geschwindigkeiten weiter vorläufig |
@@ -174,7 +174,7 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Akzeptanzkriterien:** AK-BE3-1 Schwarm fliegt bei Annäherung auf und landet auf einem anderen freien Platz (Unit-Test); AK-BE3-2 Fischsprünge regelmäßig und im Wasser (Unit-Test); AK-BE3-3 im Browser fliegt ein Schwarm auf (E2E).
 
 ### 12.3 BE-4 Kleine Begebenheiten
-- **Sechs Begebenheiten ohne Mathematik** (`src/leben/begebenheiten.ts`, Texte in `PRUEFVORLAGE_BEGEBENHEITEN.md`): Minka (Lena, Schulhof → alte Linde), Strolch (Herr Albers, Kirchplatz → Streuobstwiese), Ball (Tim, Fußballplatz → Weg am Freibad), Paket (Frau Eilig, Supermarkt → Hof der Autowerkstatt), Brief (Herr Stempel, Rathaus → Briefkasten am Bauernhof), Drachen (Ben, Weiher → Aussichtshügel).
+- **Sechs Begebenheiten ohne Mathematik** (`src/leben/begebenheiten.ts`, Texte in `PRUEFVORLAGE_BEGEBENHEITEN.md`, abgenommen BE-F1): Minka (Lena, Schulhof → alte Linde), Strolch (Herr Albers, Kirchplatz → Streuobstwiese), Ball (Tim, Fußballplatz → Weg am Freibad), Paket (Frau Eilig, Supermarkt → Hof der Autowerkstatt), Brief (Herr Stempel, Rathaus → Briefkasten am Bauernhof), Drachen (Ben, Weiher → Aussichtshügel).
 - **Ablauf:** Person mit gelbem „!“ ansprechen → Ziel als Zielmarke in der Welt sowie auf Minimap und Entdeckerkarte → hingehen (zu Fuß oder im Fahrzeug, Radius 40 px) → bei Suchaufträgen zurück zur Person (Marke über der Person). Mehrere Begebenheiten dürfen gleichzeitig laufen. Erledigt: einmalig 20 XP (`completeBegebenheit`, wie ein Entdeckungsort), Einblendung und Eintrag im Abenteuerbuch („Begebenheiten · x von 6“). Der laufende Stand gilt nur für die Sitzung, erledigte Begebenheiten stehen im Spielstandscode (Version 3, Bits 84–89).
 - **Darstellung** `src/scenes/leben/begebenheitenView.ts`: Personen als feste Fußgängerfiguren (Kinder verkleinert), Katze, Ball und Drachen am Ziel, Gefundenes über der Spielfigur, Strolch läuft hinterher. Die alte Linde bekommt eine Baumkrone als reine Darstellung ohne Kollision (Collider-Budget ausgeschöpft).
 - Die sechs Personen sind feste Figuren wie die Marktverkäufer und zählen nicht zu den 35 Personen (W-E1). Im E2E-Build nur mit `?verkehr=an` (wie BE-1 bis BE-3).

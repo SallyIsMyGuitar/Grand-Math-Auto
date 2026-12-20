@@ -359,7 +359,9 @@ function summandenUmformen(rand: RandomSource): Alg2Draft {
   ];
   const ablenker = ablenkerWaehlen(rand, ziel, kandidaten);
   const prompt = 'Fasse zuerst zusammen. Welcher Term ist gleich dem gegebenen Term?';
-  const promptFormula = `${a1}x + ${b1} + ${a2}x - ${b2}`;
+  // Koeffizient 1 wird schulüblich nicht geschrieben: „x“ statt „1x“.
+  const a2x = a2 === 1 ? 'x' : `${a2}x`;
+  const promptFormula = `${a1}x + ${b1} + ${a2x} - ${b2}`;
   const drafts = [termOption(ziel, true), ...ablenker.map((t) => termOption(t, false))];
   return {
     variant: 'summanden-umformen',
@@ -375,7 +377,7 @@ function summandenUmformen(rand: RandomSource): Alg2Draft {
       formula: null,
     },
     solution: [
-      { text: 'x-Summanden zusammenfassen:', formula: `${a1}x + ${a2}x = ${a1 + a2}x` },
+      { text: 'x-Summanden zusammenfassen:', formula: `${a1}x + ${a2x} = ${a1 + a2}x` },
       { text: 'Zahlen zusammenfassen:', formula: `${b1} - ${b2} = ${b1 - b2}` },
       { text: 'Ergebnis:', formula: `${promptFormula} = ${linKatex(ziel)}` },
     ],

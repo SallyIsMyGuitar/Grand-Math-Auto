@@ -186,9 +186,8 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 
 - Die Verkehrssimulation dient Atmosphäre und Spielgefühl [Z15–Z22, N19].
 - **Nicht vorgesehen:** vollständige Straßenverkehrssimulation, komplexe Überholmanöver, vollständige Umsetzung realer Verkehrsregeln, Fahrzeugschäden oder Verletzungen.
-- **Offen** (technische Konzeption): Anzahl gleichzeitig aktiver Fahrzeuge, Fahrspuren, Routenmodelle, Kollisionsregeln und Ampelphasen.
-- K-H (Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften) ist durch Z18 und Z20 für automatische Fahrzeuge und für Fahrzeugkollisionen präzisiert, bleibt aber für das von der Spielfigur gesteuerte Fahrzeug gegenüber Fußgängern und Lehrkräften offen.
-- **Umsetzungsstand (16.12.2026, LW-1, Draft-PR, nicht abgenommen):** automatischer Verkehr mit Fahrspurgraph, Routenwahl, Dichte je Straßenklasse, vereinfachter Vorfahrt, Halten und weichen Kollisionen umgesetzt; Ampeln (Z16) an den vier Einmündungen der Ausfallstraßen in den Ring mit LW-2 (Draft-PR). Vorläufige Werte und offene Entscheidungen: `LEBENDIGE_WELT.md`.
+- K-H (Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften) ist durch Z18 und Z20 für automatische Fahrzeuge, durch H-1 (G6) für das gesteuerte Fahrzeug gegenüber Lehrkräften und durch L-E4 gegenüber Fußgängern entschieden: Das gesteuerte Fahrzeug hält weich an.
+- **Umsetzungsstand:** automatischer Verkehr mit 20 Fahrzeugen (L-E2), Fahrspurgraph, Routenwahl, Dichte je Straßenklasse, vereinfachter Vorfahrt, Halten und weichen Kollisionen (LW-1); Ampeln (Z16) an den vier Einmündungen der Ausfallstraßen in den Ring (LW-2, L-E8). Geschwindigkeiten vorläufig. Einzelheiten: `LEBENDIGE_WELT.md`.
 
 ## 11. Fußgänger
 | ID | Festlegung |
@@ -205,9 +204,8 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - Fußgänger sind **keine regulären mathematischen Auftraggeber**; Lehrkräfte bleiben die regulären Auftraggeber [N20, D26].
 - Keine komplexe Lebenssimulation, keine Verletzungen, keine Gewaltmechaniken [N19, N56].
 - Dialoge sind kurze Textdialoge ohne Sprachausgabe [N65, Z67].
-- **Umsetzungsstand (16.12.2026, LW-3, Draft-PR, nicht abgenommen):** Z23, Z24 (vorläufig als umgefärbte Spielfigur), Z25, Z28 und Z29 umgesetzt; Z26 und Z27 (Dialoge, Hinweise) nicht umgesetzt. Einzelheiten: `LEBENDIGE_WELT.md` Abschnitt 5.
+- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar mit 40 freigegebenen Sätzen, darunter Ortshinweise (LW-6, L-E13). Einzelheiten: `LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
 - Z23–Z29 präzisieren N19 („einzelne einfache Fußgänger“, „Dialoge hauptsächlich mit Lehrkräften“) für Zahlenheim.
-- **Offen:** Anzahl, Laufwegmodell, Dichtewerte je Viertel, Dialogtexte.
 
 ## 12. Entdeckungen
 | ID | Festlegung | Kennzeichen |
@@ -324,8 +322,6 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 
 ## 16. Offene Punkte
 - Audio und Geräusche (Z60–Z67) sind zurückgestellt (L-E7).
-- Verhalten bei Kollisionen des gesteuerten Fahrzeugs mit Fußgängern und Lehrkräften (K-H).
-- Kleinanimationen für Wasser, Vegetation und Figuren (Z56, LW-4).
 - Weltübergänge zu den Welten 2–4 (Z11), sobald diese gebaut werden.
 
 Weitere offene Punkte des Projekts: `TASKS.md`.

@@ -404,7 +404,6 @@ Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Ster
 4. Aufgabenformen für schwer automatisierbare Kompetenzen (AF05–AF20, `REQUIREMENTS.md`) und die Bedienlösung für gemischte Zahlen (AF18).
 5. Fachliche Abnahme der technisch korrigierten Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`).
 6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).
-7. Verhalten bei Kollisionen des gesteuerten Fahrzeugs mit Fußgängern und Lehrkräften (K-H).
-8. Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I); erst ab Welt 2 relevant.
-9. Geräusche und Audio (L-E7 zurückgestellt).
+7. Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I); erst ab Welt 2 relevant.
+8. Geräusche und Audio (L-E7 zurückgestellt).
 

@@ -1,4 +1,4 @@
-# Prüfvorlage BE-4: Kleine Begebenheiten in Zahlenheim (Entwurf zur Abnahme)
+# Prüfvorlage BE-4: Kleine Begebenheiten in Zahlenheim (abgenommen, BE-F1)
 
 Ohne Mathematik. Jede Begebenheit gibt es einmal, sie bringt **20 XP** und einen Eintrag im Abenteuerbuch („Begebenheiten 0 von 6“).
 Ablauf: Person mit gelbem **!** ansprechen → Ziel erscheint in der Welt (leuchtender Ring) und auf Minimap und Entdeckerkarte → hingehen → bei „Suchen“ zurück zur Person.
@@ -22,4 +22,4 @@ Unterwegs erinnert die Person beim Ansprechen an das Ziel (z. B. „Minka sitzt 
 
 Einblendungen: beim Start Titel und „Ziel: … · auf der Karte markiert“, am Ziel der Text aus der Tabelle (bei Suchaufträgen mit „Zurück zu …“), beim Abschluss „Begebenheit geschafft: Titel · +20 XP“.
 
-**Offene Punkte zur Abnahme:** Texte, Namen (fiktiv), 20 XP je Begebenheit, Speicherung im Spielstandscode (8 reservierte Bits, abgestimmt mit dem Thread Belohnungsspiele).
+**Abnahme (BE-F1, 20.12.2026):** Der Game Director hat die Texte und fiktiven Namen dieser Vorlage ohne Änderungen abgenommen. 20 XP je Begebenheit und Speicherung im Spielstandscode wie umgesetzt (BE-A5).
