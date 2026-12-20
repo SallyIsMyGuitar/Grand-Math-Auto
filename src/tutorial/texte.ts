@@ -45,8 +45,8 @@ export const TUTORIAL_TEXTE: Readonly<Record<TutorialSchritt, SchrittText>> = {
     lage: 'aufgabe',
   },
   buch: {
-    touch: 'Jetzt schauen wir ins Abenteuerbuch. Tippe oben rechts auf „Buch“.',
-    tasten: 'Jetzt schauen wir ins Abenteuerbuch. Drück B oder klick oben rechts auf „Buch“.',
+    touch: 'Jetzt schauen wir ins Abenteuerbuch. Tippe oben rechts auf das Buch.',
+    tasten: 'Jetzt schauen wir ins Abenteuerbuch. Drück B oder klick oben rechts auf das Buch.',
     ziele: { touch: ['buch-button'], tasten: ['buch-button'] },
   },
   buchAnsehen: {
@@ -55,8 +55,8 @@ export const TUTORIAL_TEXTE: Readonly<Record<TutorialSchritt, SchrittText>> = {
     lage: 'oben',
   },
   sichern: {
-    touch: 'Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Tippe oben rechts auf „Menü“.',
-    tasten: 'Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Drück Esc oder klick oben rechts auf „Menü“.',
+    touch: 'Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Tippe oben rechts auf das Menü.',
+    tasten: 'Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Drück Esc oder klick oben rechts auf das Menü.',
     ziele: { touch: ['menu-button'], tasten: ['menu-button'] },
   },
   sichernMenue: {

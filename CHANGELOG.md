@@ -8,6 +8,11 @@
 - Präzisiert N29/Z10, ändert N28 nur für den Tutorialschritt „Lehrkraft finden“ (DECISIONS TU-E1 bis TU-E4).
 - Tests: neu `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts` (Durchlauf, Überspringen, erneut ansehen, Weltenauswahl, geladener Spielstand).
 
+## Unveröffentlicht – Navi im Raum um die Einrichtung herum (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
+- Befund: Im Zielraum zeigte der Navi-Pfeil in Luftlinie zur Person, auch wenn Einrichtung dazwischen stand (z. B. Schulbänke vor dem Hausmeister). Wer dem Pfeil folgte, blieb hängen. Der Browser-Test `spielsystem-navi.spec.ts` scheiterte deshalb je nach Zeitverhalten auf main, das Pages-Gate blieb rot.
+- Jetzt: Bei freier Sicht weiter Luftlinie; sonst Route im Raster des Raums (Wände und Einrichtung, Spielfigurradius) und Pfeil zum fernsten frei erreichbaren Routenpunkt wie im Freien (`src/game/navi.ts`, Raumdaten aus `naviWelt.ts`).
+- Tests: `navi.test.ts` prüft für alle 20 Räume von jedem freien Startpunkt aus, dass Tastatursteuerung entlang des Pfeils die Person erreicht (ohne die Behebung in allen Räumen rot).
+
 ## Unveröffentlicht – Gebäude in Schrägansicht, bayerische Fassaden (TG-E2, TG-E3, 19.12.2026, 0.9.0-prototype unverändert)
 - Jedes Gebäude zeigt vorn (Süden) eine Fassade im Grundriss, darüber das Dach mit kräftiger Kontur und Traufe (`src/world/spec/fassaden.ts`, `buildingPaint.ts`).
 - Fassaden je Gebäudeart: Wohn- und Bürgerhäuser mit Sprossenfenstern, Fensterläden und Geranien (Reihenhäuser mit Brandmauern und eigener Ladenfarbe), Läden mit Schaufenstern und Markise an der Fassade, Bäckerei mit Brezel-, Eisdiele mit Eistüten-Ausleger, Rathaus mit rot-weißen Läden und weiß-blauem Rautenwappen, Kirche mit Rundbogenfenstern und grüner Zwiebelhaube, Schule und Bibliothek mit großen Fensterreihen, Hallen mit Trapezblech, Lichtband und Rolltoren, Scheune und Stall als Holzstadel mit Tor, Bauernhaus und Vereinsheim mit Holzbalkon voller Geranien, Eiskeller aus Naturstein, Labor mit Glasband.

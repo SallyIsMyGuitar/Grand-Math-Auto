@@ -4,6 +4,7 @@
 // Laufzeit und mit den Marktständen bzw. Händlern als Hindernis. Zu Fuß genau; im Fahrzeug eine Näherung (Wege für Fußgänger).
 import { PLAYER } from '../config';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
+import type { Rect } from '../world/types';
 import type { Punkt } from '../missions/spezial';
 
 /** Rasterweite des Wegnetzes in Weltpixeln. Engstellen ab etwa Spielfigurbreite + eine Zelle werden gefunden. */
@@ -35,6 +36,12 @@ export interface NaviRaum {
   /** Punkt vor der Innentür und Richtung hinaus. */
   readonly ausgang: Punkt;
   readonly hinaus: Punkt;
+  /**
+   * Begehbare Innenfläche und Wände/Einrichtung des Raums (Raumkoordinaten). Fehlen sie, gilt der Raum als frei begehbar
+   * und der Pfeil zeigt in Luftlinie zur Person.
+   */
+  readonly boden?: Rect;
+  readonly kollision?: readonly Rect[];
 }
 
 /** Ziel des laufenden Schritts, wie es der Schrittmotor liefert. */
@@ -100,16 +107,27 @@ export class Wegnetz {
   /** 1 = Mittelpunkt der Spielfigur dort frei. */
   readonly frei: Uint8Array;
 
-  constructor(welt: Pick<NaviWelt, 'breite' | 'hoehe' | 'kollision' | 'kreise'>, readonly zelle = NAVI_ZELLE) {
+  /**
+   * `ursprung`: linke obere Ecke des Rasters (Weltpunkt). Die Welt beginnt bei 0/0; ein Innenraum liegt an seiner Stelle
+   * im Raumkoordinatensystem und bekommt ein eigenes kleines Raster.
+   */
+  constructor(
+    welt: Pick<NaviWelt, 'breite' | 'hoehe' | 'kollision' | 'kreise'>,
+    readonly zelle = NAVI_ZELLE,
+    readonly ursprung: Punkt = { x: 0, y: 0 },
+  ) {
     this.spalten = Math.ceil(welt.breite / zelle);
     this.zeilen = Math.ceil(welt.hoehe / zelle);
     this.frei = new Uint8Array(this.spalten * this.zeilen);
     const r = PLAYER.radius;
     for (let cy = 0; cy < this.zeilen; cy++) {
       for (let cx = 0; cx < this.spalten; cx++) {
-        const x = (cx + 0.5) * zelle;
-        const y = (cy + 0.5) * zelle;
-        if (x > welt.breite || y > welt.hoehe || circleOverlapsAny(x, y, r, welt.kollision)) continue;
+        const lx = (cx + 0.5) * zelle;
+        const ly = (cy + 0.5) * zelle;
+        if (lx > welt.breite || ly > welt.hoehe) continue;
+        const x = ursprung.x + lx;
+        const y = ursprung.y + ly;
+        if (circleOverlapsAny(x, y, r, welt.kollision)) continue;
         if (welt.kreise.some((k) => Math.hypot(k.x - x, k.y - y) < k.r + r)) continue;
         this.frei[cy * this.spalten + cx] = 1;
       }
@@ -117,13 +135,16 @@ export class Wegnetz {
   }
 
   index(p: Punkt): number {
-    const cx = Math.min(this.spalten - 1, Math.max(0, Math.floor(p.x / this.zelle)));
-    const cy = Math.min(this.zeilen - 1, Math.max(0, Math.floor(p.y / this.zelle)));
+    const cx = Math.min(this.spalten - 1, Math.max(0, Math.floor((p.x - this.ursprung.x) / this.zelle)));
+    const cy = Math.min(this.zeilen - 1, Math.max(0, Math.floor((p.y - this.ursprung.y) / this.zelle)));
     return cy * this.spalten + cx;
   }
 
   mitte(i: number): Punkt {
-    return { x: ((i % this.spalten) + 0.5) * this.zelle, y: (Math.floor(i / this.spalten) + 0.5) * this.zelle };
+    return {
+      x: this.ursprung.x + ((i % this.spalten) + 0.5) * this.zelle,
+      y: this.ursprung.y + (Math.floor(i / this.spalten) + 0.5) * this.zelle,
+    };
   }
 
   /** Nächste freie Zelle im Umkreis (Weltpixel), die `ok` erfüllt; -1, wenn keine. */
@@ -256,6 +277,8 @@ export class Navi {
   private feldSchluessel = '';
   private feld: Int32Array | null = null;
   private readonly tuerWahl = new Map<string, Punkt | null>();
+  /** Je Raum und Ziel: kleines Wegnetz des Raums mit Entfernungsfeld zur Person (nur für Räume mit Einrichtung). */
+  private readonly raumFelder = new Map<string, { netz: Wegnetz; feld: Int32Array }>();
 
   constructor(private readonly welt: NaviWelt) {}
 
@@ -305,6 +328,36 @@ export class Navi {
     return this.feld;
   }
 
+  /**
+   * Richtung im Zielraum, wenn die Luftlinie zur Person durch Einrichtung führt: Route im Raster des Raums, Pfeil zum
+   * fernsten frei erreichbaren Routenpunkt (wie im Freien). null bei freier Luftlinie oder ohne Raumdaten.
+   */
+  private imRaum(raum: NaviRaum, ziel: Punkt, pos: Punkt): { richtung: Punkt | null; laenge: number } | null {
+    const { boden, kollision } = raum;
+    if (!boden || !kollision || segmentClear(pos, ziel, PLAYER.radius, kollision)) return null;
+    const schluessel = `${raum.id}|${ziel.x},${ziel.y}`;
+    let eintrag = this.raumFelder.get(schluessel);
+    if (!eintrag) {
+      const netz = new Wegnetz({ breite: boden.w, hoehe: boden.h, kollision, kreise: [] }, NAVI_ZELLE, { x: boden.x, y: boden.y });
+      eintrag = { netz, feld: netz.feld([ziel]) };
+      this.raumFelder.set(schluessel, eintrag);
+    }
+    const { netz, feld } = eintrag;
+    const zellen = netz.route(feld, pos);
+    if (zellen.length <= 1) return null;
+    let vor: Punkt | null = null;
+    let letzte = netz.mitte(zellen[0]!);
+    let gelaufen = 0;
+    for (let k = 1; k < zellen.length; k++) {
+      const m = netz.mitte(zellen[k]!);
+      gelaufen += Math.hypot(m.x - letzte.x, m.y - letzte.y);
+      letzte = m;
+      if (gelaufen > VORAUS) break;
+      if (vor === null || segmentClear(pos, m, PLAYER.radius, kollision)) vor = m;
+    }
+    return { richtung: vor ? einheit(vor.x - pos.x, vor.y - pos.y) : null, laenge: (feld[zellen[0]!]! / GERADE) * netz.zelle };
+  }
+
   /** Stand für die Position der Spielfigur; `amZielRadius`: ab hier kein Pfeil mehr (Ziel erreicht bzw. gleich erreicht). */
   stand(ziel: NaviZiel | null, pos: NaviPosition, amZielRadius: number): NaviStand {
     if (!ziel) return LEER;
@@ -312,10 +365,12 @@ export class Navi {
     const gewaehlt = ziel.raum ? this.besteTuer(ziel.raum) : null;
     const tueren = zielRaum && gewaehlt && pos.raum !== ziel.raum ? [gewaehlt] : [];
 
-    // Im Zielraum: direkt zur Person (der Raum ist klein und frei begehbar).
+    // Im Zielraum: zur Person, bei freier Sicht in Luftlinie, sonst um die Einrichtung herum (z. B. Schulbänke).
     if (pos.raum !== null && pos.raum === ziel.raum) {
       const d = Math.hypot(ziel.x - pos.x, ziel.y - pos.y);
-      return { richtung: d > amZielRadius ? einheit(ziel.x - pos.x, ziel.y - pos.y) : null, route: [], weglaenge: d, tueren };
+      if (d <= amZielRadius) return { richtung: null, route: [], weglaenge: d, tueren };
+      const umweg = zielRaum ? this.imRaum(zielRaum, ziel, pos) : null;
+      return { richtung: umweg?.richtung ?? einheit(ziel.x - pos.x, ziel.y - pos.y), route: [], weglaenge: umweg?.laenge ?? d, tueren };
     }
 
     const feld = this.feldFuer(ziel);

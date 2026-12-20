@@ -35,8 +35,8 @@ Rahmen: Zahlenheim, neues Spiel ohne Spielstandscode; jederzeit „Tutorial übe
 - **Weiter, wenn:** „Weiterspielen“
 
 ### 6 – Abenteuerbuch öffnen
-- **iPad:** Jetzt schauen wir ins Abenteuerbuch. Tippe oben rechts auf „Buch“.
-- **Rechner:** Jetzt schauen wir ins Abenteuerbuch. Drück B oder klick oben rechts auf „Buch“.
+- **iPad:** Jetzt schauen wir ins Abenteuerbuch. Tippe oben rechts auf das Buch.
+- **Rechner:** Jetzt schauen wir ins Abenteuerbuch. Drück B oder klick oben rechts auf das Buch.
 - **Weiter, wenn:** Buch offen
 - **Hervorgehoben:** buch-button
 
@@ -46,8 +46,8 @@ Rahmen: Zahlenheim, neues Spiel ohne Spielstandscode; jederzeit „Tutorial übe
 - **Weiter, wenn:** Buch geschlossen
 
 ### 7 – Menü öffnen
-- **iPad:** Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Tippe oben rechts auf „Menü“.
-- **Rechner:** Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Drück Esc oder klick oben rechts auf „Menü“.
+- **iPad:** Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Tippe oben rechts auf das Menü.
+- **Rechner:** Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Drück Esc oder klick oben rechts auf das Menü.
 - **Weiter, wenn:** Menü offen
 - **Hervorgehoben:** menu-button
 
