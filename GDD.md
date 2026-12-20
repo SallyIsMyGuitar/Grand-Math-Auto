@@ -25,7 +25,7 @@ Der Grundwissenskatalog steht in `CURRICULUM.md`, das Qualitäts- und Anforderun
 - Fachliche Korrektheit nach LehrplanPLUS und schulüblichen Schreibweisen [N75].
 - Wiederverwendbare Bausteine statt Einzellösungen: gemeinsame Gebäude, Fahrzeuge, Straßen, Mechaniken und Missionstypen [N09, N32, N94].
 - Kein Wirtschaftssystem, keine Shops, keine Währungen außer XP [N03, N66].
-- Direkter Einstieg ohne Tutorial, Einführungsmission oder verpflichtende Erklärungen [N29].
+- Direkter Einstieg ohne Einführungsmission oder verpflichtende Erklärungen; ein kurzes Mitmach-Tutorial ist jederzeit überspringbar [N29, TU-E1].
 
 ## 3. Zentraler Spielkreislauf
 **Erkunden → Entdecken → Mathematik lösen → Belohnung erhalten → Fortschritt im Abenteuerbuch dokumentieren → weiter erkunden.**
@@ -292,7 +292,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - **HUD:** minimalistisch und kontextabhängig: Steuerung, Aktionsbuttons und direkter Zugang zum Abenteuerbuch. Missionsinformationen nur während aktiver Missionen [N27].
 - **Hauptmenü:** Neues Spiel, Spielstand laden, Einstellungen [N84]. Weltenauswahl mit vier Städten und Angabe der enthaltenen Grundwissensjahrgänge [N85].
 - **Einstellungen:** Musik und Geräusche getrennt ein- und ausschaltbar [N91].
-- **Spielbeginn:** direkt, ohne Tutorial [N29].
+- **Spielbeginn:** auf dem Marktplatz; ein neues Spiel beginnt mit einem kurzen, überspringbaren Mitmach-Tutorial, im Menü erneut abrufbar [N29, TU-E1].
 - **Plattform:** iPad im Querformat primär, Desktop weiterhin unterstützt [N92]. Die vorhandene Touch- und Tastatursteuerung ist in `README.md` beschrieben.
 
 ## 12. Spielstand und Datenschutz
@@ -383,10 +383,10 @@ Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung is
 - Fahrzeughandel, Garage, Fahrzeugsammlung, separates Inventar [N18, N64].
 - Auftragsterminals [N20].
 - Charakterauswahl, Charaktereditor, unterschiedliche Fähigkeiten [N24].
-- Tutorial, Einführungsmission, verpflichtende Erklärungen [N29].
+- Einführungsmission, verpflichtende Erklärungen [N29] (das freiwillige Tutorial nach TU-E1 ist Bestandteil).
 - Übergeordnete Handlung, lineare Story, komplexe Hintergrundgeschichten oder Charakterbeziehungen [N07, N34].
 - Komplexe Tagesabläufe, Wetter, Zufallsereignisse, Tag-Nacht-Wechsel [N19].
-- Schnellreise innerhalb einer Stadt, automatische Routenberechnung, permanente Richtungspfeile [N28, N58] (Ausnahme: Navi der laufenden Spezialmission, ZW-E1).
+- Schnellreise innerhalb einer Stadt, automatische Routenberechnung, permanente Richtungspfeile [N28, N58] (Ausnahmen: Navi der laufenden Spezialmission, ZW-E1; Tutorialschritt „Lehrkraft finden“, TU-E2).
 - Zeitlimits, Minuspunkte, verlorene Leben [N13, N71].
 - Zusätzliche Schwierigkeitsstufe nach dem dritten Stern [N42].
 - Auswahl der Wahlpflichtfächergruppe [N23].
@@ -404,7 +404,6 @@ Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Ster
 4. Aufgabenformen für schwer automatisierbare Kompetenzen (AF05–AF20, `REQUIREMENTS.md`) und die Bedienlösung für gemischte Zahlen (AF18).
 5. Fachliche Abnahme der technisch korrigierten Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`).
 6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).
-7. Verhalten bei Kollisionen des gesteuerten Fahrzeugs mit Fußgängern und Lehrkräften (K-H).
-8. Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I); erst ab Welt 2 relevant.
-9. Geräusche und Audio (L-E7 zurückgestellt).
+7. Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I); erst ab Welt 2 relevant.
+8. Geräusche und Audio (L-E7 zurückgestellt).
 

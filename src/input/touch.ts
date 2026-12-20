@@ -11,19 +11,27 @@ export function detectTouchDevice(win: Window = window): boolean {
   return win.matchMedia('(pointer: coarse)').matches || win.navigator.maxTouchPoints > 0;
 }
 
-/** Virtueller Joystick: Pointer Events, Mehrfingerbedienung (jeder Finger nur sein Element). */
+/**
+ * Virtueller Joystick: Pointer Events, Mehrfingerbedienung (jeder Finger nur sein Element). HUD-4: Mit `zone` ist er
+ * schwebend – setzt der Daumen irgendwo in der Zone auf, springt der Joystick dorthin; beim Loslassen kehrt er an seine
+ * Ruhestelle zurück. Ein Aufsetzen auf dem Joystick selbst bewegt ihn nicht. Pointer Capture liegt immer auf dem Joystick.
+ */
 export class VirtualJoystick implements ResettableSource {
   private pointerId: number | null = null;
   private readonly radius: number;
   private readonly unregister: () => void;
+  /** Verschiebung des Joysticks gegenüber seiner Ruhestelle während einer Berührung (schwebend). */
+  private shift = { x: 0, y: 0 };
 
   constructor(
     private readonly base: HTMLElement,
     private readonly knob: HTMLElement,
     private readonly input: InputState,
+    private readonly zone: HTMLElement | null = null,
   ) {
     this.radius = 56;
     this.unregister = input.registerSource(this);
+    zone?.addEventListener('pointerdown', this.onZoneDown);
     base.addEventListener('pointerdown', this.onDown);
     base.addEventListener('pointermove', this.onMove);
     base.addEventListener('pointerup', this.onEnd);
@@ -36,7 +44,21 @@ export class VirtualJoystick implements ResettableSource {
     e.preventDefault();
     this.pointerId = e.pointerId;
     this.base.setPointerCapture(e.pointerId);
+    this.base.classList.add('joystick-aktiv');
     this.update(e);
+  };
+
+  /** HUD-4: Aufsetzen in der Zone neben dem Joystick – Joystick unter den Daumen holen (innerhalb des Bildschirms). */
+  private readonly onZoneDown = (e: PointerEvent): void => {
+    if (this.pointerId !== null || e.target !== this.zone) return;
+    const rect = this.base.getBoundingClientRect();
+    const half = rect.width / 2;
+    const cx = Math.max(half, Math.min(window.innerWidth - half, e.clientX));
+    const cy = Math.max(half, Math.min(window.innerHeight - half, e.clientY));
+    this.shift = { x: this.shift.x + cx - (rect.left + half), y: this.shift.y + cy - (rect.top + half) };
+    this.base.style.translate = `${this.shift.x}px ${this.shift.y}px`;
+    this.base.classList.add('joystick-aktiv');
+    this.onDown(e);
   };
 
   private readonly onMove = (e: PointerEvent): void => {
@@ -68,6 +90,9 @@ export class VirtualJoystick implements ResettableSource {
     this.input.setAxis(SOURCE, 0, 0);
     this.input.setSteer(SOURCE, 0);
     this.knob.style.transform = 'translate(0px, 0px)';
+    this.shift = { x: 0, y: 0 };
+    this.base.style.translate = '';
+    this.base.classList.remove('joystick-aktiv');
   }
 
   reset(): void {
@@ -75,6 +100,7 @@ export class VirtualJoystick implements ResettableSource {
   }
 
   destroy(): void {
+    this.zone?.removeEventListener('pointerdown', this.onZoneDown);
     this.base.removeEventListener('pointerdown', this.onDown);
     this.base.removeEventListener('pointermove', this.onMove);
     this.base.removeEventListener('pointerup', this.onEnd);

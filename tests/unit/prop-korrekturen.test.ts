@@ -465,7 +465,9 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     // 75f1c56953e32e38b48945908ac69324cc2efbb1d008f934f1173eee832b44bf. Seit MB-2 (Q15, Literzeichen ℓ) neu berechnet;
     // nachgewiesen ist, dass sich die Aufgaben nur im Literzeichen unterscheiden (CHANGELOG MB-2): 2292e00f…48c84.
     // Seit MB-5 (Q07, Grundmenge in den Termwertaufgaben von M06-ALG-01 auf Niveau 1) erneut neu berechnet.
-    expect(hash.digest('hex')).toBe('716bbac8dfdb622f3c6ec06dab038d8eb0e518de5ceb68dda2d7a2047a800327'); // MS-3 (Q01, Q04, Q05, Q06, Q12–Q14 u. a.)
+    // MS-3 (Q01, Q04, Q05, Q06, Q12–Q14 u. a.): 716bbac8…00327. Seit „x“ statt „1x“ in M06-ALG-02 `summanden-umformen`
+    // erneut neu berechnet; nachgewiesen ist, dass sich nur die 13 Aufgaben mit a2 = 1 unterscheiden (Parameter gleich).
+    expect(hash.digest('hex')).toBe('683193b78538f84183cfa75df370ed912b998a7fbbda516218f9131f20816d98');
   });
 });
 

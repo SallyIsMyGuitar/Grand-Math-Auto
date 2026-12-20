@@ -5,6 +5,29 @@
 - Jetzt: kein Kamerahintergrund mehr (`GameScene.ts`), Rand als Streifen und Rasenstreifen deckend vorgemischt nebeneinander (`worldRenderer.ts`). Darstellung pixelgleich, ein Bild kostet rund 17 ms bzw. 40 ms.
 - Tests: `test.slow()` in `hud-layout.spec.ts`, `zoom.spec.ts` und `zahlenheim-leben.spec.ts` (BE-2) entfernt. Hintergrund und Messweg in `TESTING.md` „Bildkosten auf dem CI-Runner“.
 
+## Unveröffentlicht – Doku auf Ist-Stand, „x“ statt „1x“ in M06-ALG-02 (20.12.2026, 0.9.0-prototype unverändert)
+- M06-ALG-02, Variante `summanden-umformen`: Ist der zweite Koeffizient 1, steht in Aufgabe und Lösungsweg „x“ statt „1x“ (z. B. `3x + 5 + x - 2`). Zahlen, Optionen und Auswertung unverändert. Kein neuer Freigabestatus.
+- Tests: `math-generators-alg.test.ts` prüft, dass kein „1x“ mehr erscheint; Prüfsumme K07 in `prop-korrekturen.test.ts` neu gesetzt, nachgewiesen ist, dass sich nur die 13 betroffenen Aufgaben (a2 = 1) unterscheiden.
+- Texte und Namen der Begebenheiten abgenommen (DECISIONS BE-F1), Vermerk in `PRUEFVORLAGE_BEGEBENHEITEN.md` und `LEBENDIGE_WELT.md` 12.3.
+- `TASKS.md`: Spezialmissionen (SM-F1), „1x“, K-H (H-1, L-E4) und die Textabnahme der Begebenheiten gestrichen; iPad-Blick für die Pakete seit dem 17.12.2026 und Abnahme der Belohnungsspiele (BS-E1) ergänzt.
+- `LEBENDIGE_WELT.md`: Kopf, Pakettabelle und Akzeptanzkriterien auf Ist-Stand (alle Pakete gemergt, iPad-Test QS-F1, L-E1 bis L-E9 entschieden, LW-4 in BE-3 aufgegangen); Modellempfehlung entfernt. `WORLD_ZAHLENHEIM.md` 10, 11, 16, `GDD.md` 16 und Kopf von `SPIELSYSTEM.md` entsprechend.
+
+## Unveröffentlicht – Tutorial am Spielanfang (TU-E1 bis TU-E4, 20.12.2026, 0.9.0-prototype unverändert)
+- Ein neues Spiel in Zahlenheim beginnt mit einem Mitmach-Tutorial in sieben Schritten: Laufen, Lehrkraft finden (Navi-Pfeil zu Frau Bruchmann), Auftrag annehmen, Aufgabe lösen, Belohnung, Abenteuerbuch, Spielstand sichern. Jeder Schritt wartet auf die eigene Handlung.
+- Sprechblase im HUD-Stil mit „Ausblenden“ und „Tutorial überspringen“, Texte getrennt für iPad und Tastatur, Hervorhebung des gerade gebrauchten Bedienelements. Menüpunkt „Tutorial ansehen“.
+- Kein Tutorial nach dem Laden eines Spielstandscodes. Merker nur im `sessionStorage` des Tabs (`DATENSCHUTZ.md`), Spielstandscode unverändert.
+- Einmalige Ersthinweise beim ersten Fahrzeug und beim ersten Innenraum.
+- Präzisiert N29/Z10, ändert N28 nur für den Tutorialschritt „Lehrkraft finden“ (DECISIONS TU-E1 bis TU-E4).
+- Tests: neu `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts` (Durchlauf, Überspringen, erneut ansehen, Weltenauswahl, geladener Spielstand).
+
+## Unveröffentlicht – HUD modernisiert (HUD-1 bis HUD-5, 20.12.2026, 0.9.0-prototype unverändert)
+- Statusblock oben links: „Zahlenheim · Ortsteil“, Rangabzeichen, Rangtitel, XP-Balken und „+n XP“; beim Wechsel des Ortsteils kurze große Einblendung.
+- Minimap folgt der Spielfigur (Ausschnitt statt ganzer Karte), Ziele außerhalb als Randpfeil, Tippen öffnet die Karte im Buch.
+- Menü und Buch als Symbolknöpfe neben der Minimap.
+- Touch: schwebender Joystick im Stil der übrigen Bedienelemente, Daumentasten im Bogen mit Symbolen (ohne Tastenbuchstaben), Pedale und Tacho im Fahrzeug. Am Rechner bleiben die Tastenbuchstaben.
+- Auftragsleiste kompakter mit Entfernung zum Ziel, einklappbar; Einblendungen auf schmalen Bildschirmen unter den Leisten.
+- Tests: neu `tests/unit/hud-modern.test.ts`, E2E `spielsystem-hud.spec.ts`, `touch/hud-joystick.spec.ts`; Joystick-Test in `input.test.ts`; Minimap-Pixeltests auf den Ausschnitt umgestellt (`providers`, `spielsystem-karte`, `zahlenheim-lehrkraefte`), Tastenanordnung in `touch/tap.spec.ts`, Teilelemente je Taste in `touch/zoom.spec.ts`.
+
 ## Unveröffentlicht – Navi im Raum um die Einrichtung herum (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
 - Befund: Im Zielraum zeigte der Navi-Pfeil in Luftlinie zur Person, auch wenn Einrichtung dazwischen stand (z. B. Schulbänke vor dem Hausmeister). Wer dem Pfeil folgte, blieb hängen. Der Browser-Test `spielsystem-navi.spec.ts` scheiterte deshalb je nach Zeitverhalten auf main, das Pages-Gate blieb rot.
 - Jetzt: Bei freier Sicht weiter Luftlinie; sonst Route im Raster des Raums (Wände und Einrichtung, Spielfigurradius) und Pfeil zum fernsten frei erreichbaren Routenpunkt wie im Freien (`src/game/navi.ts`, Raumdaten aus `naviWelt.ts`).

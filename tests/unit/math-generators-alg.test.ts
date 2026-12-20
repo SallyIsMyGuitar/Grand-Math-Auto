@@ -843,9 +843,25 @@ describe('Gegenproben (erkennen falscher Umformungen, Vorzeichen, Tabellenwerte,
       gefunden++;
       const a2 = num(task.params['a2']);
       expect(a2).not.toBe(0);
-      expect(task.promptFormula).toContain(`${a2}x`);
+      expect(task.promptFormula).toContain(a2 === 1 ? '+ x -' : `${a2}x`);
     }
     expect(gefunden).toBeGreaterThan(10);
+  });
+
+  it('Summanden-Umformung schreibt den Koeffizienten 1 nicht („x“ statt „1x“)', () => {
+    let mitEins = 0;
+    for (let i = 0; i < 2000; i++) {
+      const task = generateTask('M06-ALG-02', 2, `einsx-${i}`);
+      if (task.variant !== 'summanden-umformen') {
+        continue;
+      }
+      const formeln = [task.promptFormula ?? '', ...task.solution.map((s) => s.formula ?? '')].join(' ');
+      expect(formeln).not.toMatch(/(^|[^0-9])1x/);
+      if (num(task.params['a2']) === 1) {
+        mitEins++;
+      }
+    }
+    expect(mitEins).toBeGreaterThan(0);
   });
 
 /** Sucht die erste Instanz einer Variante (deterministisch, begrenzte Suche). */
