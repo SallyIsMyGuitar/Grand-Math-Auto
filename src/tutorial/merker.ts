@@ -1,0 +1,52 @@
+// TU-1: Merker des Tutorials im `sessionStorage` des Tabs (wie die Tab-Sicherung SP-2): laufender Schritt bzw. „fertig“ und
+// bereits gezeigte Ersthinweise. Kein `localStorage`, keine Cookies, keine personenbezogenen Daten (N21, DATENSCHUTZ.md).
+// Ein neues Spiel erkennt das Tutorial am leeren Fortschritt; wer einen Spielstandscode lädt, bekommt es nicht.
+
+import { istSchritt, type TutorialStand } from './ablauf';
+
+export const TUTORIAL_SCHLUESSEL = 'gma.tutorial';
+export const HINWEISE_SCHLUESSEL = 'gma.tutorial.hinweise';
+
+function speicher(): Storage | null {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Gespeicherter Stand: Schritt, „fertig“ oder null (noch nie gestartet). */
+export function standLesen(): TutorialStand | null {
+  try {
+    const v = speicher()?.getItem(TUTORIAL_SCHLUESSEL) ?? null;
+    if (v === 'fertig') return 'fertig';
+    return istSchritt(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function standSchreiben(stand: TutorialStand): void {
+  try {
+    speicher()?.setItem(TUTORIAL_SCHLUESSEL, stand);
+  } catch {
+    // Speicher gesperrt: Das Tutorial gilt nur für diese Seite.
+  }
+}
+
+export function hinweiseLesen(): Set<string> {
+  try {
+    const v = speicher()?.getItem(HINWEISE_SCHLUESSEL) ?? '';
+    return new Set(v.split(',').filter(Boolean));
+  } catch {
+    return new Set();
+  }
+}
+
+export function hinweiseSchreiben(ids: Iterable<string>): void {
+  try {
+    speicher()?.setItem(HINWEISE_SCHLUESSEL, [...ids].join(','));
+  } catch {
+    // wie oben
+  }
+}

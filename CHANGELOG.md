@@ -7,6 +7,14 @@
 - `TASKS.md`: Spezialmissionen (SM-F1), „1x“, K-H (H-1, L-E4) und die Textabnahme der Begebenheiten gestrichen; iPad-Blick für die Pakete seit dem 17.12.2026 und Abnahme der Belohnungsspiele (BS-E1) ergänzt.
 - `LEBENDIGE_WELT.md`: Kopf, Pakettabelle und Akzeptanzkriterien auf Ist-Stand (alle Pakete gemergt, iPad-Test QS-F1, L-E1 bis L-E9 entschieden, LW-4 in BE-3 aufgegangen); Modellempfehlung entfernt. `WORLD_ZAHLENHEIM.md` 10, 11, 16, `GDD.md` 16 und Kopf von `SPIELSYSTEM.md` entsprechend.
 
+## Unveröffentlicht – Tutorial am Spielanfang (TU-E1 bis TU-E4, 20.12.2026, 0.9.0-prototype unverändert)
+- Ein neues Spiel in Zahlenheim beginnt mit einem Mitmach-Tutorial in sieben Schritten: Laufen, Lehrkraft finden (Navi-Pfeil zu Frau Bruchmann), Auftrag annehmen, Aufgabe lösen, Belohnung, Abenteuerbuch, Spielstand sichern. Jeder Schritt wartet auf die eigene Handlung.
+- Sprechblase im HUD-Stil mit „Ausblenden“ und „Tutorial überspringen“, Texte getrennt für iPad und Tastatur, Hervorhebung des gerade gebrauchten Bedienelements. Menüpunkt „Tutorial ansehen“.
+- Kein Tutorial nach dem Laden eines Spielstandscodes. Merker nur im `sessionStorage` des Tabs (`DATENSCHUTZ.md`), Spielstandscode unverändert.
+- Einmalige Ersthinweise beim ersten Fahrzeug und beim ersten Innenraum.
+- Präzisiert N29/Z10, ändert N28 nur für den Tutorialschritt „Lehrkraft finden“ (DECISIONS TU-E1 bis TU-E4).
+- Tests: neu `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts` (Durchlauf, Überspringen, erneut ansehen, Weltenauswahl, geladener Spielstand).
+
 ## Unveröffentlicht – Navi im Raum um die Einrichtung herum (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
 - Befund: Im Zielraum zeigte der Navi-Pfeil in Luftlinie zur Person, auch wenn Einrichtung dazwischen stand (z. B. Schulbänke vor dem Hausmeister). Wer dem Pfeil folgte, blieb hängen. Der Browser-Test `spielsystem-navi.spec.ts` scheiterte deshalb je nach Zeitverhalten auf main, das Pages-Gate blieb rot.
 - Jetzt: Bei freier Sicht weiter Luftlinie; sonst Route im Raster des Raums (Wände und Einrichtung, Spielfigurradius) und Pfeil zum fernsten frei erreichbaren Routenpunkt wie im Freien (`src/game/navi.ts`, Raumdaten aus `naviWelt.ts`).
