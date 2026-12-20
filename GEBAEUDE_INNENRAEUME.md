@@ -30,7 +30,7 @@ Modellempfehlung: GB-1 und GB-3 Claude Opus 5.5 (Claude Code, Denkaufwand hoch),
 - `GameCore`: Interaktionsziele `door` („Betreten“) und `exit` („Verlassen“) auf der unteren Aktionstaste (L bzw. Touch), Reichweite 28 px mit freier Strecke. Gleichstand: Fahrzeug vor Lehrkraft/NPC vor Terminal vor Tür. Im Innenraum keine Fahrzeuge, keine Lehrkräfte; Verkehr und Fußgänger laufen draußen weiter, die Spielfigur ist für sie nicht vorhanden. Die Minimap zeigt im Innenraum den Türpunkt.
 - Anbieterart `npc` mit `interiorId`; Missionsangebot über `providerId` wie bei den Lehrkräften.
 - `MissionRecipe.awardsStar: false` → `ActiveMission.awardsStar`, `evaluateMission().starAvailable`; die Ergebnisübersicht nennt statt der Sternbedingung „Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.“
-- Darstellung: `src/scenes/interiorView.ts` (Türblätter über den Chunks, Räume in Palette v2, NPC als Passantengrafik aus LW-3). Kamera im Innenraum auf den Raum begrenzt. Chunk-Painter und Lehrkraftfiguren unverändert.
+- Darstellung: `src/scenes/interiorView.ts` (Türen im Handheld-Stil über den Chunks, TG-1, Räume in Palette v2, NPC als Passantengrafik aus LW-3). Kamera im Innenraum auf den Raum begrenzt. Chunk-Painter und Lehrkraftfiguren unverändert.
 - Testschnittstelle: `__gma.gebaeude()`, `snapshot().interiorId`.
 
 ## 4. Katalog (Vorlage zur Abnahme)
@@ -128,3 +128,8 @@ Auftrag des Game Directors vom 17.12.2026: Man soll am Raum erkennen, wo man ist
 **Akzeptanzkriterien:** jeder Raum mit eigenem Design und unterschiedlicher Einrichtung; Gang vor der Tür frei; jede Person vom Eingang aus zu Fuß erreichbar und ansprechbar; Innentür auf der Seite jeder Außentür; gehaltene Richtung nach dem Betreten führt weiter in den Raum, nie hinaus (Tests `tests/unit/interiors.test.ts`, `tests/e2e/cross/zahlenheim-gebaeude.spec.ts`).
 
 **Technik:** `Interior.exitSide`, `exitDir`, `decor`, `design`; `normToWorld()` bildet den Normrahmen ab; `GameCore.autoDoor` prüft die Innentür in Richtung `exitDir`. Räume ohne Design erhalten einen leeren Raum (`LEERER_RAUM`). Darstellung `src/scenes/interiorView.ts`.
+
+## TG-1 Auffällige Türen (TG-A1, TG-E1, 19.12.2026)
+- Außentür: Fassadenfeld mit rot-weißem Vordach, Rahmen, Türblatt mit Fenstern, Stufe und Fußmatte; Form in `src/scenes/tuerOptik.ts`, je Türseite gedreht.
+- Fußmatte leuchtet weiß in Spielernähe (112 px), nicht bei verschlossenen besonderen Räumen.
+- Innenausgang mit dunklem Türrahmen und gleicher Fußmatte.

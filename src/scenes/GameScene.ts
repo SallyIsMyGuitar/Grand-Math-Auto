@@ -446,7 +446,9 @@ export class GameScene extends Phaser.Scene {
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     for (const a of this.teacherArrows) a.update(this.simSteps, this.core.discoveredTeacherIds.has(a.id));
-    this.interiorView?.update(this.simSteps);
+    // TG-1: Fußmatten leuchten nur, wenn die Spielfigur zu Fuß draußen in der Nähe ist.
+    const draussen = this.core.mode === 'onFoot' && this.core.interiorId === null ? this.core.player : null;
+    this.interiorView?.update(this.simSteps, draussen, this.core.gesperrteRaeume);
     this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
     this.hud.update();
