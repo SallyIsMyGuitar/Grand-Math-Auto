@@ -64,6 +64,7 @@ test('Navi: Auftragsleiste bleibt sichtbar, Pfeil führt zu Fuß ins Gebäude zu
   await folgeDemPfeil(page, async () => (await spezial(page)).gespraech !== null);
   expect((await snap(page)).interiorId).toBe('innen-schule');
   await page.getByTestId('spezial-gespraech-weiter').click();
+  await page.getByTestId('spezial-gespraech-weiter').click(); // SG-1: zweite Zeile der Szene
   await expect(page.getByTestId('auftrag-kopf')).toHaveText('Testraummission · Schritt 2 von 2');
 
   // Nächstes Ziel liegt in einem anderen Gebäude: Der Pfeil zeigt zuerst aus der Schule hinaus.

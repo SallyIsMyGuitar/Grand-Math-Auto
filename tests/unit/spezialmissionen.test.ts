@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { GameCore } from '../../src/game/core';
 import { MissionController, missionRecipes, SpezialMotor, spezialmissionen, ZIEL_RADIUS, type Ortsangabe, type SpezialMeldung, type Zielpunkt } from '../../src/missions';
-import { raumZielpunkt } from '../../src/missions/spezial';
+import { raumZielpunkt, szenenZeilen } from '../../src/missions/spezial';
+import { SPEZIALMISSION_TITEL } from '../../src/progress/texte';
 import { ENTERABLE_BUILDINGS } from '../../src/interiors/catalog';
 import { isTeacherId, ZAHLENHEIM_TEACHERS } from '../../src/progress';
 import { buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../src/world/analysis/pedestrian';
@@ -94,6 +95,13 @@ describe('Spezialmissionen Paket A und B (SP-7)', () => {
           motor.gespraechGelesen();
           continue;
         }
+        if (motor.imFinale) {
+          // SG-1: Finale erscheint beim nächsten Bild der laufenden Welt; Zielmarken sind schon weg.
+          expect(motor.ziele.aktuell.length).toBe(0);
+          expect(motor.zielpunkt).toBeNull();
+          motor.update(0, 0);
+          continue;
+        }
         const z = motor.ziele.aktuell[0]!;
         const g = motor.gegenstaende[0];
         const ziel = g ?? motor.zielpunkt ?? z;
@@ -104,20 +112,33 @@ describe('Spezialmissionen Paket A und B (SP-7)', () => {
     }
   });
 
-  it('Zwischendialoge: Sprecher und Text vorhanden; Personen in Räumen sprechen mit ihrem Namen aus dem Gebäudekatalog', () => {
+  it('Zwischendialoge: Sprecher und Text vorhanden; die Person am Ziel eröffnet die Szene mit ihrem Namen aus dem Gebäudekatalog', () => {
     const namen = new Map(ENTERABLE_BUILDINGS.flatMap((b) => [b.npc, ...(b.extras ?? [])]).map((n) => [n.id, n.displayName]));
     for (const m of spezialmissionen) {
       for (const s of m.schritte) {
-        for (const g of [s.gespraech, s.abholGespraech]) {
-          if (!g) continue;
+        for (const g of [...szenenZeilen(s.gespraech), ...szenenZeilen(s.abholGespraech)]) {
           expect(g.sprecher.length, `${m.id}/${s.id}`).toBeGreaterThan(0);
           expect(g.text.length, `${m.id}/${s.id}`).toBeGreaterThan(20);
         }
         if (s.abholGespraech) expect(s.art).toBe('liefern');
         const npc = s.art === 'liefern' && s.abholGespraech && s.abholen && 'npc' in s.abholen ? s.abholen.npc : null;
-        if (npc) expect(s.abholGespraech!.sprecher, `${m.id}/${s.id}`).toBe(namen.get(npc));
-        if (s.gespraech && 'npc' in s.ziel) expect(s.gespraech.sprecher, `${m.id}/${s.id}`).toBe(namen.get(s.ziel.npc));
+        if (npc) expect(szenenZeilen(s.abholGespraech)[0]!.sprecher, `${m.id}/${s.id}`).toBe(namen.get(npc));
+        if (s.gespraech && 'npc' in s.ziel) expect(szenenZeilen(s.gespraech)[0]!.sprecher, `${m.id}/${s.id}`).toBe(namen.get(s.ziel.npc));
       }
+    }
+  });
+
+  it('SG-1: jede Mission erzählt eine Geschichte mit Finale und Rückblick; Titel wie im Abenteuerbuch (N45)', () => {
+    for (const m of spezialmissionen) {
+      const finale = szenenZeilen(m.finale);
+      expect(finale.length, m.id).toBeGreaterThanOrEqual(2);
+      for (const g of finale) expect(g.text.length, m.id).toBeGreaterThan(20);
+      expect(m.rueckblick?.length ?? 0, m.id).toBeGreaterThan(60);
+      expect(m.einleitung.length, m.id).toBeGreaterThan(60);
+      expect(SPEZIALMISSION_TITEL[m.lehrkraft], m.id).toBe(m.titel);
+      // Mindestens drei Schauplätze (Ziele und Abholorte), damit die Spur durch die Stadt führt.
+      const orte = new Set(m.schritte.flatMap((s) => [s.ziel, ...(s.abholen ? [s.abholen] : [])]).map((a) => JSON.stringify(a)));
+      expect(orte.size, m.id).toBeGreaterThanOrEqual(3);
     }
   });
 

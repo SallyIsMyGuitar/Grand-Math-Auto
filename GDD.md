@@ -350,18 +350,18 @@ Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverände
 
 
 ### 14.3 Spezialmissionen
-Umgesetzt als Wege in der Welt mit Schritten und Zugangsrätseln (`SPIELSYSTEM.md`, Abschnitt 7) [S-E5, S-E6]. Grundsätze nach D28: konkrete Orte der Spielwelt, Mathematik erforderlich, überschaubare Wege, keine Zeitlimits, keine Strafen, kombinierbare Missionstypen, individuelle humorvolle Geschichten [Z43–Z49]. Titel und Persönlichkeiten bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst [K-R]. Der feste Standort der Lehrkraft ist Ausgangspunkt der Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen [K-R]. Konkrete Abläufe, Aufgabenfolgen, Dialoge und Belohnungen sind offen (K-C).
+Umgesetzt als Wege in der Welt mit Schritten und Zugangsrätseln (`SPIELSYSTEM.md`, Abschnitt 7) [S-E5, S-E6]. Grundsätze nach D28: konkrete Orte der Spielwelt, Mathematik erforderlich, überschaubare Wege, keine Zeitlimits, keine Strafen, kombinierbare Missionstypen, individuelle humorvolle Geschichten [Z43–Z49]. Titel und Persönlichkeiten bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst [K-R]. Der feste Standort der Lehrkraft ist Ausgangspunkt der Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen [K-R]. Abläufe, Dialoge und Finale stehen in `src/missions/spezialKatalog.ts` und `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (SG-E1 bis SG-E5, Entwurf zur Abnahme).
 
 | Lehrkraft | Mission | Handlung | Schauplatz (Ausgangspunkt) [K-R] |
 |---|---|---|---|
-| Herr Ziffer | Inventurchaos | Verstreutes Schulmaterial finden und Bestände berechnen | Schule und Schulmaterial |
-| Frau Bruchmann | Die perfekte Pizza | Pizzabestellungen berechnen und ausliefern | Bäckerei |
-| Herr Komma | Schnäppchenjagd | Geschäfte anfahren und Angebote vergleichen | Supermarkt |
-| Frau Maß | Die falsche Lieferung | Passende Ersatzteile anhand ihrer Maße finden und transportieren | Bauernhof (Ausgangspunkt, VL-E1) |
-| Herr Winkel | Alles krumm! | Orte in der Stadt aufsuchen und geometrische Rätsel lösen | Marktplatz |
-| Frau Kubik | Platzprobleme | Berechnen, welche Kisten auf eine Lagerfläche passen [K-S] | Lagerfläche im Außenbereich der Autowerkstatt |
-| Herr Unbekannt | Das Geheimlabor | Durch mathematische Rätsel den Laboreingang öffnen; endet im Labor [SM-E1] | Ausgangspunkt Stadtbibliothek |
-| Frau Zufall | Der verschwundene Würfel | Einen versteckten Würfel finden und kombinatorische Aufgaben lösen | Vereinsheim |
+| Herr Ziffer | Inventurchaos | Im Materialraum stehen 24 Kartons Kreide zu viel; die Spur führt über Sekretariat und Sporthalle zu einem falschen Vorzeichen [SG-E1] | Schule und Schulmaterial |
+| Frau Bruchmann | Die perfekte Pizza | Streit um die Stadtfestpizza: drei Achtel gegen sechs Sechzehntel, mit Erweitern geschlichtet [SG-E1] | Bäckerei |
+| Herr Komma | Schnäppchenjagd | Ein Limo-Plakat verspricht 25 %; Preisvergleich an Tankstelle, Laden und Supermarkt entlarvt die Großpackung [SG-E1] | Supermarkt |
+| Frau Maß | Die falsche Lieferung | Der Weidezaun ist zu kurz, die Kühe sind ausgebüxt; ein Hofplan im Maßstab 1 : 1000 klärt, dass die Bestellung falsch war [SG-E1] | Bauernhof (Ausgangspunkt, VL-E1) |
+| Herr Winkel | Alles krumm! | Nach einer Sturmnacht Stadtwappen, Kirchturmuhr und Klettergerüst geraderücken; nur die alte Linde bleibt schief [SG-E1] | Marktplatz |
+| Frau Kubik | Platzprobleme | Wette mit Frau Schraube: Passen acht Paletten Winterreifen auf die Lagerfläche? [K-S, SG-E1] | Lagerfläche im Außenbereich der Autowerkstatt |
+| Herr Unbekannt | Das Geheimlabor | Rätselzettel, Zahlenschloss, leerer Raum, Hinweis im Eiskeller; im Labor wartet ein Brief: Herr Unbekannt hat nichts vergessen [SM-E1, SG-E1] | Ausgangspunkt Stadtbibliothek |
+| Frau Zufall | Der verschwundene Würfel | Der Glückswürfel wandert vom Training ins Freibad zum Kiosk und zeigt dreimal die Sechs; Zählen statt Zauberei [SG-E1] | Vereinsheim |
 
 
 ### 14.4 Besondere Orte
