@@ -10,6 +10,8 @@ import type { MissionController } from '../missions/controller';
 import type { SpezialMotor } from '../missions/spezial';
 import { entdeckbareOrte, isTeacherId, orteInReichweite, specialUnlocked, type OrtPosition, type ProgressStore } from '../progress';
 import { Hud } from '../ui/hud';
+import { TutorialSteuerung } from '../ui/tutorial';
+import { detectTouchDevice } from '../input/touch';
 import { ChunkRenderer, GLATT_CHUNKS, type ChunkStats } from './chunks/chunkRenderer';
 import { getTeacher } from '../characters';
 import { TEACHER_FIGURE_DEPTH, TeacherFigure } from './teacherFigure';
@@ -97,6 +99,8 @@ export class GameScene extends Phaser.Scene {
   private tornDown = true;
   /** Von der Anwendung endgültig beendet (kein späteres create). */
   private beendet = false;
+  /** TU-1: Tutorial am Spielanfang (nur Zahlenheim, neues Spiel). */
+  private tutorial: TutorialSteuerung | null = null;
 
   constructor(
     private readonly core: GameCore,
@@ -132,6 +136,11 @@ export class GameScene extends Phaser.Scene {
 
   get hudRef(): Hud {
     return this.hud;
+  }
+
+  /** TU-1: Tutorial am Spielanfang (Testschnittstelle, nur lesend). */
+  get tutorialRef(): TutorialSteuerung | null {
+    return this.tutorial;
   }
 
   /** Bisher ausgeführte Simulationsschritte (Spielzeit = Schritte × FIXED_STEP_SECONDS). */
@@ -290,6 +299,12 @@ export class GameScene extends Phaser.Scene {
     this.naviSchluessel = '';
     this.gegenstandSchluessel = '';
     this.hud.showNotice(this.mapNotice);
+    // TU-1: Tutorial; im E2E-Build nur mit `?tutorial=an` (bestehende Tests laufen ohne Sprechblase).
+    this.tutorial?.destroy();
+    this.tutorial = new TutorialSteuerung(this.hudRoot, this.hud, this.core, this.missions, this.progress, {
+      touch: detectTouchDevice(),
+      erlaubt: !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an',
+    });
     this.syncGraphics();
 
     // Eingaben bei Fokusverlust bzw. Rückkehr aus dem Hintergrund zurücksetzen („hängende“ Tasten).
@@ -316,6 +331,8 @@ export class GameScene extends Phaser.Scene {
     this.tornDown = true;
     for (const c of this.cleanups.splice(0)) c();
     this.hud?.destroy();
+    this.tutorial?.destroy();
+    this.tutorial = null;
     this.chunks?.destroy();
     this.chunks = null;
     this.interiorView?.destroy();
@@ -392,6 +409,7 @@ export class GameScene extends Phaser.Scene {
    */
   weltenauswahlBeginnen(): void {
     if (this.tornDown) return;
+    this.tutorial?.update(); // TU-1: Sprechblase verbergen, bevor die Bildschleife schläft
     this.game.loop.sleep();
   }
 
@@ -452,6 +470,7 @@ export class GameScene extends Phaser.Scene {
     this.applyCameraBounds();
     this.chunks?.update(this.chunkView());
     this.hud.update();
+    this.tutorial?.update();
   }
 
   /** SM-E2/SM-E3: Lehrkräfte mit startbarer Spezialmission und genauer Zielpunkt des laufenden Schritts. */
@@ -484,7 +503,8 @@ export class GameScene extends Phaser.Scene {
     const sp = this.spezial;
     const navi = this.navi;
     if (!sp || !navi) return null;
-    const ziel = sp.naviZiel;
+    // TU-1: Ohne laufende Spezialmission führt das Navi im Tutorialschritt „Lehrkraft finden“ zur ersten Lehrkraft.
+    const ziel = sp.naviZiel ?? this.tutorial?.naviZiel ?? null;
     const t = this.core.getCameraTarget();
     const raum = this.core.interiorId;
     const key = `${sp.aktiv?.id ?? '-'}|${sp.schrittIndex}|${ziel ? `${ziel.x},${ziel.y},${ziel.raum ?? ''}` : '-'}|${raum ?? ''}`;
