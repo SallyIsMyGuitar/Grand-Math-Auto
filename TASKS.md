@@ -27,7 +27,7 @@ Stand: 20.12.2026
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Abnahme BE-1 bis BE-4 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen; Texte und Namen der Begebenheiten abnehmen | `LEBENDIGE_WELT.md` 12, `PRUEFVORLAGE_BEGEBENHEITEN.md` |
+| Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 | Welten 2–4 | Termstadt, Achsenburg, Wurzelburg: Inhalte, Lehrkräfte, Karten | `GDD.md` 4 |
 
