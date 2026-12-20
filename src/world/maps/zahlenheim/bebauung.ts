@@ -11,8 +11,8 @@ import type { MapKit } from './kit';
 
 /** Ziegeldächer einer bayerischen Kleinstadt in mehreren Tönen (Darstellung, keine verbindliche Palette). */
 const DACH: readonly number[] = [0xb8603f, 0xa9542f, 0xc4724c, 0x9e4f34, 0xcf7f57, 0x8f4a30];
-/** Fassaden (sichtbar als Traufkante). */
-const WAND: readonly number[] = [0xe4d9c3, 0xf0ead9, 0xe0c9a0, 0xd8c8a8, 0xe8dcc0, 0xdccdb0];
+/** Fassaden: Putz in den hellen Tönen einer bayerischen Kleinstadt (Weiß, Creme, Ocker, Apricot, Hellblau; TG-2). */
+const WAND: readonly number[] = [0xfbf3de, 0xf0e1c7, 0xd4ae6e, 0xebc09b, 0xfbf3de, 0xc9edf0];
 /** Industrie- und Hallendächer. */
 const HALLE: readonly number[] = [0x6f7478, 0x5f6468, 0x7a7f83, 0x686d71];
 const HOLZ = 0xc3a878;

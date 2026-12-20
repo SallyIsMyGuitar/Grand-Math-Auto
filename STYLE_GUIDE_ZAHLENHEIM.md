@@ -40,7 +40,7 @@ Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von
 - Ampeln in Draufsicht: Mast mit drei Lichtpunkten, Richtung ablesbar. Poller 8 × 8 px, kontrastreich (F2).
 
 ### 3.3 Gebäude
-- Dachaufsicht ohne perspektivische Fassaden und ohne Parallaxe (Z51, Z57); Tiefe über Schlagschatten (2–4 px) und helle Firstkante.
+- Gebäude in Schrägansicht wie bei Handheld-Rollenspielen (TG-E2, ersetzt die reine Dachaufsicht): Dach oben, vorn (Süden) eine sichtbare Fassade innerhalb des Grundrisses (16–30 px), gestaltet nach Gebäudeart einer bayerischen Kleinstadt (Putz mit Fensterläden und Geranien, Schaufenster, Rundbogenfenster, Hallenblech mit Rolltoren, Holzschalung, Bauernhaus mit Holzbalkon). Kamera bleibt senkrecht (Z51), keine Parallaxe (Z57); Tiefe zusätzlich über Schlagschatten und helle Firstkante.
 - Dachformen Sattel, Walm, Pult, Flach, Zelt (vorhandene Module, ZD-10); gewöhnliche Gebäude mit höchstens drei Dachdetails (Schornstein, Dachfenster, Solarfläche, Lüfter).
 - **Besondere Gebäude** (Rathaus, Kirche, Schule, Bibliothek, Bäckerei, Eisdiele, Supermarkt, Baumarkt, Autowerkstatt, Vereinsheim, Freibad, Sporthalle, Bauernhof u. a.) dürfen deutlich detaillierter gestaltet werden (GR-09), solange Silhouette und Lesbarkeit beim festen Zoom erhalten bleiben.
 - **Reale Vorlagen (GR-08, GR-15):** Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen; reale Schulgebäude als stilisierte architektonische Vorlage, ohne interne Raumpläne und ohne sicherheitsrelevante Details. Zahlenheim bleibt als Stadt fiktiv (Z01 unverändert); Vorlagen werden in den Zahlenheim-Stil übertragen und vereinfacht. Keine Marken, Logos, Werbeschriften oder Firmennamen realer Betriebe.
