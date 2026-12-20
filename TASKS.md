@@ -19,6 +19,7 @@ Stand: 20.12.2026
 | iPad-Blick seit dem 17.12.2026 | Auf einem echten iPad ansehen, was nach dem iPad-Test vom 16.12.2026 (QS-F1) dazukam: Weltdichte und neue Fahrzeuge, Belebung BE-1 bis BE-4, Weltenauswahl, Bruch-Tastatur, Fassaden und Türen, Rückwärtseinparken im Zeitfahren | `LEBENDIGE_WELT.md`, `BELOHNUNGSSPIELE.md`, `MATH_VALIDATION.md` |
 | Belohnungsspiele | Freischaltgrenzen, Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
 | HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
+| Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
 ## Technik
 | Punkt | Worum es geht | Verweis |

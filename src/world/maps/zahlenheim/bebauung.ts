@@ -30,6 +30,30 @@ const pick = <T>(arr: readonly T[], seed: string, salt = 0): T => arr[(hash(seed
 
 const buildingId = (lotId: string): string => `bau-${lotId.replace(/^lot-/, '')}`;
 
+/**
+ * GZ-E1: Gebäude, die vorher ohne Nutzung waren (Gewerbehallen, Pfarrhaus, Geschäftszeile, Stall, Hütten), tragen ihre Nutzung
+ * als Beschriftung; jedes ist betretbar und hat einen Innenraum mit Aufgaben-NPCs (`interiors/catalog.ts`). Wohn- und
+ * Bürgerhäuser bleiben Wohnhäuser ohne Beschriftung.
+ */
+export const ZWECK_LABELS: Readonly<Record<string, string>> = {
+  'lot-alt-pfarrhaus': 'Pfarrhaus',
+  'lot-alt-geschaefte-nordost': 'Post',
+  'lot-ne-logistik': 'Druckerei',
+  'lot-ne-halle-nord': 'Getränkemarkt',
+  'lot-ne-schreinerei': 'Schreinerei',
+  'lot-ne-halle-mitte-1': 'Fahrradladen',
+  'lot-ne-halle-mitte-2': 'Gärtnerei',
+  'lot-ne-halle-ost': 'Feuerwehr',
+  'lot-ne-halle-sued-1': 'Kletterhalle',
+  'lot-ne-halle-sued-2': 'Spielzeugfabrik',
+  'lot-ne-halle-sued-3': 'Busdepot',
+  'lot-ne-halle-ost-2': 'Solarfirma',
+  'lot-ne-halle-ost-3': 'Radiosender',
+  'lot-so-stall': 'Stall',
+  'lot-so-angelhuette': 'Anglerhütte',
+  'lot-so-aussichtshuette': 'Försterhütte',
+};
+
 interface ModuleOptions {
   roof: RoofKind;
   wall: number;
@@ -57,7 +81,7 @@ function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions, footpr
     ...(o.storeys !== undefined ? { storeys: o.storeys } : {}),
     ...(o.bays !== undefined ? { bays: o.bays } : {}),
     ...(o.features ? { features: [...o.features] } : {}),
-    ...(o.label ? { label: o.label } : {}),
+    ...((o.label ?? ZWECK_LABELS[lot.id]) ? { label: o.label ?? ZWECK_LABELS[lot.id] } : {}),
   };
   k.buildings.push({ id: buildingId(lot.id), lotId: lot.id, typeId: module, rect: { ...(footprint ?? lot.rect) }, style });
 }

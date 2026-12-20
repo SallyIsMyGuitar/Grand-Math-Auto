@@ -41,8 +41,8 @@ export interface EnterableBuildingSpec {
 }
 
 /**
- * 20 betretbare Gebäude: 17 beschriftete Gebäude mit Aufgaben-NPCs (G-E0) und drei besondere Räume (Alte Werkstatt, Labor,
- * Eiskeller, SM-E1), die erst nach ihrer Entdeckung offen sind. Die Türseiten sind so gewählt, dass die Tür zur nächsten Straße bzw. zum Platz zeigt und
+ * 36 betretbare Gebäude: 17 beschriftete Gebäude mit Aufgaben-NPCs (G-E0), drei besondere Räume (Alte Werkstatt, Labor,
+ * Eiskeller, SM-E1), die erst nach ihrer Entdeckung offen sind, und 16 Gebäude, die vorher keinen Zweck hatten (GZ-E1). Die Türseiten sind so gewählt, dass die Tür zur nächsten Straße bzw. zum Platz zeigt und
  * vom Startpunkt zu Fuß erreichbar ist (Test `interiors.test.ts`).
  */
 export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
@@ -244,6 +244,10 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     doors: [{ buildingId: 'bau-ne-verlassene-werkstatt', side: 'W' }],
     sperrOrt: 'ort-besonderer-werkstatt',
     npc: { id: 'npc-alte-werkstatt', displayName: 'Tüftler Herr Rost', greeting: 'Oh, Besuch! Hier stand früher die Werkstatt der Stadt. Ich repariere die alten Maschinen, Schraube für Schraube.', look: 575 },
+    // GZ-E3: nach der Entdeckung zusätzlich eine Person mit Auftrag.
+    extras: [
+      { id: 'npc-alte-werkstatt-lehrling', displayName: 'Lehrling Frau Zahnrad', greeting: 'In der Schublade lagen alte Baupläne mit Zirkelbögen und Spiegelachsen. Hilfst du mir, sie zu entschlüsseln?', look: 608 },
+    ],
   },
   {
     id: 'innen-eiskeller',
@@ -253,6 +257,9 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     doors: [{ buildingId: 'bau-so-eiskeller', side: 'W', offset: -30 }],
     sperrOrt: 'ort-besonderer-unterirdisch',
     npc: { id: 'npc-eiskeller', displayName: 'Heimatforscher Herr Frost', greeting: 'Brrr! Früher hat man hier im Winter Eisblöcke eingelagert, damit es im Sommer kühle Getränke gab.', look: 586 },
+    extras: [
+      { id: 'npc-eiskeller-helferin', displayName: 'Helferin Frau Firn', greeting: 'Ich messe jeden Tag die Temperatur hier unten. Draußen plus, drinnen minus: Rechnest du mit?', look: 619 },
+    ],
   },
   {
     id: 'innen-labor',
@@ -261,5 +268,186 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     doors: [{ buildingId: 'bau-so-labor', side: 'W', offset: -40 }],
     sperrOrt: 'ort-besonderer-labor',
     npc: { id: 'npc-labor', displayName: 'Laborantin Frau Pipette', greeting: 'Pst, nichts anfassen! Hier forscht Herr Unbekannt an Rätseln, die noch niemand gelöst hat.', look: 597 },
+    extras: [
+      { id: 'npc-labor-assistent', displayName: 'Assistent Herr Formel', greeting: 'Auf der Tafel stehen lauter Terme. Vereinfachen, einsetzen, Gleichungen lösen: Das ist meine Aufgabe.', look: 630 },
+    ],
+  },
+  // GZ-E1/GZ-E2: Gebäude, die vorher keinen Zweck hatten, mit Nutzung, Innenraum, Aufgaben-NPC, Kollegin bzw. Kollege mit
+  // Auftrag und Besuch nur mit Gespräch (wie G-E5). Alle Personen fiktiv (N05).
+  {
+    id: 'innen-pfarrhaus',
+    label: 'Pfarrhaus',
+    template: 'saal',
+    doors: [{ buildingId: 'bau-alt-pfarrhaus', side: 'N' }],
+    npc: { id: 'npc-pfarrhaus', displayName: 'Pfarrsekretärin Frau Kalender', greeting: 'Grüß Gott! Bald ist Pfarrfest. Ich habe lange Listen über Kuchen, Mithelfende und Gäste, aber noch keinen Überblick.', look: 641 },
+    extras: [
+      { id: 'npc-pfarrhaus-pfarrer', displayName: 'Pfarrer Herr Segen', greeting: 'Der Gemeindesaal bekommt einen neuen Boden, und der Pfarrbrief muss in den Druck. Packen wir es an?', look: 652 },
+      { id: 'npc-pfarrhaus-ministrantin', displayName: 'Ministrantin', greeting: 'Ich darf beim Pfarrfest die Tombola machen. Hoffentlich gewinnt jemand den Hauptpreis!', look: 663 },
+    ],
+  },
+  {
+    id: 'innen-post',
+    label: 'Post',
+    template: 'laden',
+    doors: [{ buildingId: 'bau-alt-geschaefte-nordost', side: 'N' }],
+    npc: { id: 'npc-post', displayName: 'Postbeamtin Frau Marke', greeting: 'Hallo! Jedes Paket kommt auf die Waage. Gramm, Kilogramm, Porto: Da muss alles stimmen.', look: 674 },
+    extras: [
+      { id: 'npc-post-bote', displayName: 'Briefträger Herr Bote', greeting: 'Meine Tour führt durch ganz Zahlenheim. Wie lange brauche ich wohl heute?', look: 685 },
+      { id: 'npc-post-kunde', displayName: 'Kunde', greeting: 'Dieses Paket geht zu meiner Oma. Hoffentlich ist es nicht zu schwer.', look: 696 },
+    ],
+  },
+  {
+    id: 'innen-druckerei',
+    label: 'Druckerei',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-ne-logistik', side: 'S' }],
+    npc: { id: 'npc-druckerei', displayName: 'Drucker Herr Letter', greeting: 'Hier rattern die Maschinen! Ich drucke Plakate für das Stadtfest, groß, größer, am größten.', look: 707 },
+    extras: [
+      { id: 'npc-druckerei-grafikerin', displayName: 'Grafikerin Frau Raster', greeting: 'Ich entwerfe Logos und Muster. Spiegelbilder sehen besonders schön aus.', look: 718 },
+      { id: 'npc-druckerei-kundin', displayName: 'Kundin', greeting: 'Ich hole die Einladungen für unsere Hochzeit ab. Zweihundert Stück!', look: 729 },
+    ],
+  },
+  {
+    id: 'innen-getraenkemarkt',
+    label: 'Getränkemarkt',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-ne-halle-nord', side: 'S', offset: 80 }],
+    npc: { id: 'npc-getraenkemarkt', displayName: 'Marktleiterin Frau Sprudel', greeting: 'Kisten, Flaschen, Liter: Ich muss genau wissen, wie viel noch im Lager steht.', look: 740 },
+    extras: [
+      { id: 'npc-getraenkemarkt-pfand', displayName: 'Herr Pfand am Leergut', greeting: 'Am Pfandautomaten kommt jede Flasche zurück. Da rechne ich den ganzen Tag.', look: 751 },
+      { id: 'npc-getraenkemarkt-kunde', displayName: 'Kunde', greeting: 'Drei Kisten Apfelschorle für das Fußballturnier. Passt das ins Auto?', look: 762 },
+    ],
+  },
+  {
+    id: 'innen-schreinerei',
+    label: 'Schreinerei',
+    template: 'werkstatt',
+    doors: [{ buildingId: 'bau-ne-schreinerei', side: 'S' }],
+    npc: { id: 'npc-schreinerei', displayName: 'Schreinermeister Herr Hobel', greeting: 'Servus! Ein schiefer Winkel, und der Schrank wackelt. Bei mir wird jeder Winkel genau bestimmt.', look: 773 },
+    extras: [
+      { id: 'npc-schreinerei-gesellin', displayName: 'Gesellin Frau Säge', greeting: 'Ich schneide Bretter und Platten zu. Wie viel Holz brauche ich für dieses Regal?', look: 784 },
+      { id: 'npc-schreinerei-kunde', displayName: 'Kunde', greeting: 'Ich warte auf mein neues Bücherregal. Es riecht hier so gut nach Holz!', look: 795 },
+    ],
+  },
+  {
+    id: 'innen-fahrradladen',
+    label: 'Fahrradladen',
+    template: 'werkstatt',
+    doors: [{ buildingId: 'bau-ne-halle-mitte-1', side: 'S' }],
+    npc: { id: 'npc-fahrradladen', displayName: 'Mechanikerin Frau Speiche', greeting: 'Hallo! Räder, Felgen, Speichen: Ohne Radius und Durchmesser passt hier gar nichts.', look: 806 },
+    extras: [
+      { id: 'npc-fahrradladen-kette', displayName: 'Verkäufer Herr Kette', greeting: 'Ich plane Radtouren für unsere Kundschaft. Wie weit ist es bis zum Weiher?', look: 817 },
+      { id: 'npc-fahrradladen-kundin', displayName: 'Kundin', greeting: 'Mein Fahrrad hat einen Platten. Zum Glück ist der Laden so nah.', look: 828 },
+    ],
+  },
+  {
+    id: 'innen-gaertnerei',
+    label: 'Gärtnerei',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-ne-halle-mitte-2', side: 'S' }],
+    npc: { id: 'npc-gaertnerei', displayName: 'Gärtnerin Frau Blüte', greeting: 'Willkommen im Gewächshaus! Ich teile die Beete auf: ein Teil Tomaten, ein Teil Kräuter, ein Teil Blumen.', look: 839 },
+    extras: [
+      { id: 'npc-gaertnerei-samen', displayName: 'Gärtner Herr Samen', greeting: 'Rote, gelbe oder blaue Blumen, groß oder klein: Wie viele verschiedene Sträuße kann ich binden?', look: 850 },
+      { id: 'npc-gaertnerei-kundin', displayName: 'Kundin', greeting: 'Ich suche Kräuter für meinen Balkon. Basilikum duftet einfach herrlich.', look: 861 },
+    ],
+  },
+  {
+    id: 'innen-feuerwehr',
+    label: 'Feuerwehr',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-ne-halle-ost', side: 'S' }],
+    npc: { id: 'npc-feuerwehr', displayName: 'Kommandant Herr Schlauch', greeting: 'Achtung, Feuerwehr! Auf dem Einsatzplan hat jeder Hydrant seine Koordinaten. Hilfst du uns beim Planen?', look: 872 },
+    extras: [
+      { id: 'npc-feuerwehr-leiter', displayName: 'Feuerwehrfrau Frau Leiter', greeting: 'Schläuche, Leitern, Einsatzzeiten: Bei einer Übung muss jede Minute stimmen.', look: 883 },
+      { id: 'npc-feuerwehr-kind', displayName: 'Jugendfeuerwehr', greeting: 'Ich bin bei der Jugendfeuerwehr! Nächste Woche dürfen wir den Schlauch ausrollen.', look: 894 },
+    ],
+  },
+  {
+    id: 'innen-kletterhalle',
+    label: 'Kletterhalle',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-ne-halle-sued-1', side: 'N' }],
+    npc: { id: 'npc-kletterhalle', displayName: 'Trainerin Frau Griff', greeting: 'Hoch hinaus! Die neue Kletterwand besteht aus vielen Flächen. Wie groß ist sie insgesamt?', look: 905 },
+    extras: [
+      { id: 'npc-kletterhalle-seil', displayName: 'Routenbauer Herr Seil', greeting: 'Ich sortiere die Klettergriffe nach ihrer Form. Dreiecke, Rauten, Trapeze: alles dabei.', look: 916 },
+      { id: 'npc-kletterhalle-kletterin', displayName: 'Kletterin', greeting: 'Die gelbe Route habe ich geschafft. Morgen versuche ich die rote!', look: 927 },
+    ],
+  },
+  {
+    id: 'innen-spielzeugfabrik',
+    label: 'Spielzeugfabrik',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-ne-halle-sued-2', side: 'N' }],
+    npc: { id: 'npc-spielzeugfabrik', displayName: 'Fabrikant Herr Klotz', greeting: 'Bauklötze, Spielwürfel, Schachteln: Für jedes Spielzeug brauchen wir die passende Menge Pappe und Farbe.', look: 938 },
+    extras: [
+      { id: 'npc-spielzeugfabrik-wuerfel', displayName: 'Spieleerfinderin Frau Würfel', greeting: 'Ich erfinde neue Brettspiele. Wie viele Möglichkeiten gibt es wohl, die Figuren aufzustellen?', look: 949 },
+      { id: 'npc-spielzeugfabrik-besucher', displayName: 'Besucher', greeting: 'Hier werden die Kreisel gemacht, die ich zu Hause habe. Wie cool ist das denn?', look: 960 },
+    ],
+  },
+  {
+    id: 'innen-busdepot',
+    label: 'Busdepot',
+    template: 'halle',
+    doors: [{ buildingId: 'bau-ne-halle-sued-3', side: 'S' }],
+    npc: { id: 'npc-busdepot', displayName: 'Busfahrerin Frau Linie', greeting: 'Hier parken die Stadtbusse über Nacht. Ich plane die Fahrzeiten, damit niemand an der Haltestelle friert.', look: 971 },
+    extras: [
+      { id: 'npc-busdepot-takt', displayName: 'Disponent Herr Takt', greeting: 'Wie viele Fahrgäste steigen ein, wie viele aus? Meine Zählungen zeigen es.', look: 982 },
+      { id: 'npc-busdepot-fahrgast', displayName: 'Fahrgast', greeting: 'Ich habe meinen Schal im Bus vergessen. Ob ihn jemand gefunden hat?', look: 993 },
+    ],
+  },
+  {
+    id: 'innen-solarfirma',
+    label: 'Solarfirma',
+    template: 'werkstatt',
+    doors: [{ buildingId: 'bau-ne-halle-ost-2', side: 'W' }],
+    npc: { id: 'npc-solarfirma', displayName: 'Ingenieurin Frau Sonne', greeting: 'Auf das Dach der Schule kommen Solarmodule. Wie viel Fläche passt drauf, und wie viel Strom spart das?', look: 1004 },
+    extras: [
+      { id: 'npc-solarfirma-watt', displayName: 'Elektriker Herr Watt', greeting: 'Mein Stromtagebuch zeigt, wann die Sonne am meisten liefert. Liest du mit?', look: 1015 },
+      { id: 'npc-solarfirma-kunde', displayName: 'Hausbesitzer', greeting: 'Ich möchte auch Solarmodule auf mein Dach. Lohnt sich das wohl?', look: 1026 },
+    ],
+  },
+  {
+    id: 'innen-radiosender',
+    label: 'Radiosender',
+    template: 'saal',
+    doors: [{ buildingId: 'bau-ne-halle-ost-3', side: 'W' }],
+    npc: { id: 'npc-radiosender', displayName: 'Moderatorin Frau Funk', greeting: 'Psst, gleich sind wir auf Sendung! Unsere große Umfrage ist fertig, aber wer liest mir die Ergebnisse vor?', look: 1037 },
+    extras: [
+      { id: 'npc-radiosender-regler', displayName: 'Techniker Herr Regler', greeting: 'Musik, Nachrichten, Wetter: Ich plane jede Sendeminute.', look: 1048 },
+      { id: 'npc-radiosender-gast', displayName: 'Studiogast', greeting: 'Ich darf gleich im Radio von unserem Schulkonzert erzählen. Ich bin so aufgeregt!', look: 1059 },
+    ],
+  },
+  {
+    id: 'innen-stall',
+    label: 'Stall',
+    template: 'stall',
+    doors: [{ buildingId: 'bau-so-stall', side: 'W' }],
+    npc: { id: 'npc-stall', displayName: 'Stallmeisterin Frau Hafer', greeting: 'Muuuh! Die Kühe haben Hunger. Jede bekommt ihren Anteil am Futter, keine Kuh soll zu kurz kommen.', look: 1070 },
+    extras: [
+      { id: 'npc-stall-melk', displayName: 'Melker Herr Eimer', greeting: 'Jeden Morgen schreibe ich auf, wie viel Milch die Kühe geben. Mal mehr, mal weniger.', look: 1081 },
+      { id: 'npc-stall-kind', displayName: 'Hofbesuch', greeting: 'Das kleine Kälbchen heißt Luna. Ich durfte es streicheln!', look: 1092 },
+    ],
+  },
+  {
+    id: 'innen-anglerhuette',
+    label: 'Anglerhütte',
+    template: 'werkstatt',
+    doors: [{ buildingId: 'bau-so-angelhuette', side: 'O' }],
+    npc: { id: 'npc-anglerhuette', displayName: 'Angler Herr Köder', greeting: 'Petri Heil! In meinem Fangbuch stehen alle Fische vom Weiher. Hilfst du mir beim Auswerten?', look: 1103 },
+    extras: [
+      { id: 'npc-anglerhuette-rute', displayName: 'Anglerin Frau Rute', greeting: 'Der Weiher ist an manchen Stellen ganz schön tief. Ich messe die Tiefen mit dem Lot.', look: 1114 },
+      { id: 'npc-anglerhuette-gast', displayName: 'Spaziergänger', greeting: 'Hier ist es so ruhig. Nur die Enten schnattern ab und zu.', look: 1125 },
+    ],
+  },
+  {
+    id: 'innen-foersterhuette',
+    label: 'Försterhütte',
+    template: 'stall',
+    doors: [{ buildingId: 'bau-so-aussichtshuette', side: 'N' }],
+    npc: { id: 'npc-foersterhuette', displayName: 'Försterin Frau Fichte', greeting: 'Grüß dich im Wald! Ich zeichne eine neue Wanderkarte. Dafür brauche ich Maßstab und gerade Wege.', look: 1136 },
+    extras: [
+      { id: 'npc-foersterhuette-specht', displayName: 'Vogelkundler Herr Specht', greeting: 'Ich zähle die Vögel am Aussichtspunkt und trage ihre Nester in meine Karte ein.', look: 1147 },
+      { id: 'npc-foersterhuette-wanderin', displayName: 'Wanderin', greeting: 'Von hier oben sieht man bis zur Kirche. Die Pause habe ich mir verdient!', look: 1158 },
+    ],
   },
 ];

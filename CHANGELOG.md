@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Gebäude mit Zweck (GZ-E1 bis GZ-E4, 20.12.2026, 0.9.0-prototype unverändert)
+- 16 Gebäude, die vorher keinen Zweck hatten, tragen ihre Nutzung als Beschriftung und sind betretbar: Pfarrhaus, Post, Druckerei, Getränkemarkt, Schreinerei, Fahrradladen, Gärtnerei, Feuerwehr, Kletterhalle, Spielzeugfabrik, Busdepot, Solarfirma, Radiosender, Stall, Anglerhütte, Försterhütte. Je eigener Raum, Haupt-NPC und Kollegin bzw. Kollege mit Auftrag, Besuch zum Plaudern.
+- Alte Werkstatt, Labor und Eiskeller: nach der Entdeckung je eine zusätzliche Person mit Auftrag.
+- 35 neue Aufträge aus vorhandenen Generatorfamilien (Niveau 1, kein Stern), angeboten, Texte nicht abgenommen (`vorlaeufig`).
+- Neue Einrichtung: Feuerwehrauto, Bus, Fahrrad, Pflanzentisch, Mischpult, Druckmaschine, Solarmodul, Getränkekisten, Postfächer, Angelständer, Förderband, Kletterwand, „On Air“-Leuchte.
+- Tests: `interiors.test.ts` (36 Räume, 37 Türen, Aufträge in den Spezialräumen, Türsperre vor dem letzten Durchgang lösen), E2E `zahlenheim-gebaeude.spec.ts`.
+
 ## Unveröffentlicht – Touch-Timeouts in der CI behoben (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
 - Ursache: Auf dem CI-Runner zeichnet Chromium WebGL in Software, und der Hauptthread wartet jedes Bild ab. Die Kamera malte zusätzlich zur Löschfarbe eine eigene Hintergrundfläche in derselben Farbe, die Diedorf-Testkarte Rand und Rasenstreifen übereinander. Ein Bild kostete bei 1366 × 1024 rund 36 ms (Zahlenheim) bzw. 84 ms (Diedorf), ein Tipp im Test 0,5 bis 0,9 s.
 - Jetzt: kein Kamerahintergrund mehr (`GameScene.ts`), Rand als Streifen und Rasenstreifen deckend vorgemischt nebeneinander (`worldRenderer.ts`). Darstellung pixelgleich, ein Bild kostet rund 17 ms bzw. 40 ms.
