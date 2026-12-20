@@ -14,6 +14,8 @@ export function naviWelt(core: GameCore): NaviWelt {
       tueren: r.doors.map((d) => ({ aussen: { x: d.outside.x, y: d.outside.y }, hinein: { x: -Math.cos(d.outsideFacing), y: -Math.sin(d.outsideFacing) } })),
       ausgang: { x: r.exit.x, y: r.exit.y },
       hinaus: { x: r.exitDir.x, y: r.exitDir.y },
+      boden: r.floor,
+      kollision: r.colliders,
     })),
   };
 }
