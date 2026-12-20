@@ -16,7 +16,7 @@ Stand: 20.12.2026
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Tutorial | Texte abnehmen (`PRUEFVORLAGE_TUTORIAL.md`); auf einem echten iPad durchspielen (Lage der Sprechblase, Hervorhebungen, Lesbarkeit) | `SPIELSYSTEM.md` 9a |
 | Navi auf dem iPad | Auftragsleiste, Pfeil und Route einer Spezialmission auf einem echten iPad ansehen (Lesbarkeit, Überdeckung durch Joystick und Daumen) | `SPIELSYSTEM.md` 7.8 |
-| iPad-Blick seit dem 17.12.2026 | Auf einem echten iPad ansehen, was nach dem iPad-Test vom 16.12.2026 (QS-F1) dazukam: Weltdichte und neue Fahrzeuge, Belebung BE-1 bis BE-4, Weltenauswahl, Bruch-Tastatur, Fassaden und Türen, Rückwärtseinparken im Zeitfahren | `LEBENDIGE_WELT.md`, `BELOHNUNGSSPIELE.md`, `MATH_VALIDATION.md` |
+| iPad-Blick seit dem 17.12.2026 | Auf einem echten iPad ansehen, was nach dem iPad-Test vom 16.12.2026 (QS-F1) dazukam: Weltdichte und neue Fahrzeuge, Belebung BE-1 bis BE-4, Weltenauswahl, Bruch-Tastatur, Fassaden und Türen, Rückwärtseinparken im Zeitfahren, Gehtempo der Spielfigur (LG-E1) | `LEBENDIGE_WELT.md`, `BELOHNUNGSSPIELE.md`, `MATH_VALIDATION.md` |
 | Belohnungsspiele | Freischaltgrenzen, Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
 | HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
 
