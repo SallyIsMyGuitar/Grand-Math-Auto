@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Touch-Timeouts in der CI behoben (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
+- Ursache: Auf dem CI-Runner zeichnet Chromium WebGL in Software, und der Hauptthread wartet jedes Bild ab. Die Kamera malte zusätzlich zur Löschfarbe eine eigene Hintergrundfläche in derselben Farbe, die Diedorf-Testkarte Rand und Rasenstreifen übereinander. Ein Bild kostete bei 1366 × 1024 rund 36 ms (Zahlenheim) bzw. 84 ms (Diedorf), ein Tipp im Test 0,5 bis 0,9 s.
+- Jetzt: kein Kamerahintergrund mehr (`GameScene.ts`), Rand als Streifen und Rasenstreifen deckend vorgemischt nebeneinander (`worldRenderer.ts`). Darstellung pixelgleich, ein Bild kostet rund 17 ms bzw. 40 ms.
+- Tests: `test.slow()` in `hud-layout.spec.ts`, `zoom.spec.ts` und `zahlenheim-leben.spec.ts` (BE-2) entfernt. Hintergrund und Messweg in `TESTING.md` „Bildkosten auf dem CI-Runner“.
+
 ## Unveröffentlicht – Doku auf Ist-Stand, „x“ statt „1x“ in M06-ALG-02 (20.12.2026, 0.9.0-prototype unverändert)
 - M06-ALG-02, Variante `summanden-umformen`: Ist der zweite Koeffizient 1, steht in Aufgabe und Lösungsweg „x“ statt „1x“ (z. B. `3x + 5 + x - 2`). Zahlen, Optionen und Auswertung unverändert. Kein neuer Freigabestatus.
 - Tests: `math-generators-alg.test.ts` prüft, dass kein „1x“ mehr erscheint; Prüfsumme K07 in `prop-korrekturen.test.ts` neu gesetzt, nachgewiesen ist, dass sich nur die 13 betroffenen Aufgaben (a2 = 1) unterscheiden.

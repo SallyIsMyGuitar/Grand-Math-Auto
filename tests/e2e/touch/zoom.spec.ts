@@ -164,9 +164,6 @@ test.describe('Zoom-Schutz (Issue #35)', () => {
   });
 
   test('schnelles wiederholtes Betätigen der Spielsteuerung: Seite bleibt unvergrößert, Steuerung reagiert weiter', async ({ page }) => {
-    // 12 Tipps warten je auf stabile Frames; im iPad-Querformat 1366 × 1024 auf dem Software-WebGL-Runner reißt das die 30 s
-    // regelmäßig (CI 17.12.2026: grün mit 21 s, sonst Abbruch beim Tippen). Dreifache Zeit, die Prüfung selbst bleibt unverändert.
-    test.slow();
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);

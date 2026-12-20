@@ -268,7 +268,9 @@ export class GameScene extends Phaser.Scene {
     const cam = this.cameras.main;
     this.cameraInterior = undefined;
     this.applyCameraBounds();
-    cam.setBackgroundColor(0x2b2f33);
+    // Kein eigener Kamerahintergrund: Die Spielkonfiguration löscht jedes Bild bereits mit derselben Farbe (#2b2f33). Eine
+    // zusätzliche Hintergrundfläche wäre eine volle Bildschirmfläche Überzeichnung je Bild ohne sichtbare Wirkung; auf dem
+    // Software-WebGL der CI kostete sie rund 17 ms je Bild bei 1366 × 1024 (TESTING.md „Bildkosten“).
     this.applyZoom();
     const onResize = (): void => this.applyZoom();
     this.scale.on('resize', onResize);

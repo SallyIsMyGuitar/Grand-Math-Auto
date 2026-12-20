@@ -23,7 +23,6 @@ Stand: 20.12.2026
 ## Technik
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Touch-Timeouts in der CI | `hud-layout` (1366×1024) und `zoom.spec.ts` scheitern unter Parallel-Last sporadisch | `TESTING.md` |
 | Aufgabenformen AF05–AF20 | Schwer automatisierbare Kompetenzen, gemischte Zahlen (AF18) | `REQUIREMENTS.md` |
 
 ## Welt und Gestaltung
