@@ -214,8 +214,10 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       zielpunkt: { x: number; y: number; raum?: string } | null;
       gesperrteRaeume: string[];
       gespraech: { sprecher: string; text: string } | null;
+      navi: { richtung: { x: number; y: number } | null; route: number; weglaenge: number | null; tueren: { x: number; y: number }[] } | null;
     } => {
-      const { spezial: m, core } = cur();
+      const { spezial: m, core, scene } = cur();
+      const n = scene.naviStand;
       const z = m.zielpunkt;
       return {
         aktiv: m.aktiv?.id ?? null,
@@ -225,6 +227,7 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         zielpunkt: z ? { x: z.x, y: z.y, ...(z.raum ? { raum: z.raum } : {}) } : null,
         gesperrteRaeume: [...core.gesperrteRaeume].sort(),
         gespraech: m.offenesGespraech ? { ...m.offenesGespraech } : null,
+        navi: n ? { richtung: n.richtung ? { ...n.richtung } : null, route: n.route.length, weglaenge: n.weglaenge, tueren: n.tueren.map((t) => ({ ...t })) } : null,
       };
     },
     orte: (): { id: string; x: number; y: number }[] => (cur().core.map.spec?.places ?? []).map(({ id, x, y }) => ({ id, x, y })),

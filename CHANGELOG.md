@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Navi für Spezialmissionen (ZW-E1, 19.12.2026, 0.9.0-prototype unverändert)
+- Auftragsleiste oben links, solange eine Spezialmission läuft (Titel, Schritt, Auftrag); Tippen öffnet die Karte im Abenteuerbuch. Veraltete Schritt-Einblendungen werden ersetzt.
+- Route zum Ziel als orange Linie auf Minimap und Entdeckerkarte; Zielmarke größer und obenauf.
+- Navi-Pfeil um die Spielfigur zeigt entlang begehbarer Wege (um Zäune, Stände und Häuser), führt in Gebäude hinein und aus falschen Räumen hinaus; Marke über der Zieltür.
+- Bei Gebäuden mit zwei Türen wird die mit Platz davor markiert (Rathaus: Osttür statt Westtür hinter dem Obststand).
+- Tests: neu `tests/unit/navi.test.ts` (Wegnetz, Türwahl, alle acht Missionen nur mit dem Pfeil durchgespielt), E2E `spielsystem-navi.spec.ts`. Testschnittstelle: `spezial().navi`.
+
 ## Unveröffentlicht – Weltenauswahl im Stil des Spiels (WA-1, 19.12.2026, 0.9.0-prototype unverändert)
 - Startbildschirm: Hintergrund und Kartenbilder aus dem Spiel im glatten Stil (Marktplatz, Schulhof, Freibad, Bauernhof) statt der Pixel-Weltschicht; aufgenommen mit `scripts/startbilder.mjs`, Quellen `art/start/`, Auslieferung als Byte-Kopie nach `art/atlas/` (Sollbestand 420 Dateien), Assetregister ergänzt.
 - Welt 1 zeigt die Porträtreihe der acht Lehrkräfte (O-5). „Spielen“ als gelbe Taste wie „Weiterspielen“, „Spielstand laden“ und „Laden“ als Panel-Tasten wie „Zur Weltenauswahl“, Eingabefeld als eingelassene Fläche wie im Anbieterdialog.

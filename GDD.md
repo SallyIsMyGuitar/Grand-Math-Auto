@@ -96,7 +96,7 @@ Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathemati
 - Abbruch jederzeit möglich, ohne Verlust bereits dauerhaft erworbener Fortschritte [N61].
 - Abschluss mit kurzer Ergebnisübersicht: Leistung, XP und gegebenenfalls neuer Stern [N62].
 - Missionsgegenstände werden automatisch im Hintergrund verwaltet; kein separates Inventar [N64].
-- Missionsziele erscheinen als temporäre Markierungen auf der Entdeckerkarte; keine automatische Routenberechnung, keine permanenten Richtungspfeile [N28].
+- Missionsziele erscheinen als temporäre Markierungen auf der Entdeckerkarte; keine automatische Routenberechnung, keine permanenten Richtungspfeile [N28]. Ausnahme seit ZW-E1 (19.12.2026): Spezialmissionen haben ein Navi mit Route und Richtungspfeil, solange sie laufen (`SPIELSYSTEM.md` 7.8).
 
 ### 6.2 Missionsgrößen
 Drei frei wählbare Größen für die wiederholbaren Mathematikmissionen [N11, D26]:
@@ -386,7 +386,7 @@ Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung is
 - Tutorial, Einführungsmission, verpflichtende Erklärungen [N29].
 - Übergeordnete Handlung, lineare Story, komplexe Hintergrundgeschichten oder Charakterbeziehungen [N07, N34].
 - Komplexe Tagesabläufe, Wetter, Zufallsereignisse, Tag-Nacht-Wechsel [N19].
-- Schnellreise innerhalb einer Stadt, automatische Routenberechnung, permanente Richtungspfeile [N28, N58].
+- Schnellreise innerhalb einer Stadt, automatische Routenberechnung, permanente Richtungspfeile [N28, N58] (Ausnahme: Navi der laufenden Spezialmission, ZW-E1).
 - Zeitlimits, Minuspunkte, verlorene Leben [N13, N71].
 - Zusätzliche Schwierigkeitsstufe nach dem dritten Stern [N42].
 - Auswahl der Wahlpflichtfächergruppe [N23].

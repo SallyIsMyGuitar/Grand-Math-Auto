@@ -4,8 +4,32 @@ import type { MissionsZiel } from '../missions/ziele';
 
 export const ZIEL_FARBE = '#ff8a1f';
 
-/** Zeichnet die Ziele; `s` rechnet Weltpixel in Leinwandpixel um, `u` ist die Grundgröße einer Marke. */
-export function zeichneZiele(ctx: CanvasRenderingContext2D, ziele: readonly MissionsZiel[], s: number, u: number): void {
+/**
+ * ZW-E1: Route des Navis als orange Linie mit dunklem Rand (Form: durchgehende Linie, nicht nur Farbe). Wird vor den Marken
+ * gezeichnet, damit die Zielmarke obenauf liegt.
+ */
+export function zeichneRoute(ctx: CanvasRenderingContext2D, route: readonly { x: number; y: number }[], s: number, u: number): void {
+  if (route.length < 2) return;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(route[0]!.x * s, route[0]!.y * s);
+  for (const p of route.slice(1)) ctx.lineTo(p.x * s, p.y * s);
+  ctx.strokeStyle = '#23272b';
+  ctx.lineWidth = Math.max(2, u * 0.9);
+  ctx.stroke();
+  ctx.strokeStyle = ZIEL_FARBE;
+  ctx.lineWidth = Math.max(1, u * 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Zeichnet die Ziele; `s` rechnet Weltpixel in Leinwandpixel um, `u` ist die Grundgröße einer Marke. `puls` (0 bis 1)
+ * vergrößert die Ortsmarke leicht (ZW-E1: Ziel fällt zwischen den Lehrkraftrauten auf).
+ */
+export function zeichneZiele(ctx: CanvasRenderingContext2D, ziele: readonly MissionsZiel[], s: number, u: number, puls = 0): void {
   for (const z of ziele) {
     const x = z.x * s;
     const y = z.y * s;
@@ -21,10 +45,13 @@ export function zeichneZiele(ctx: CanvasRenderingContext2D, ziele: readonly Miss
       ctx.lineWidth = Math.max(1, u / 2.5);
       ctx.stroke();
     } else {
-      const r = u * 2;
-      ctx.lineWidth = Math.max(1, u / 2);
+      const r = u * (2.4 + puls * 0.6);
+      // Heller Hof, damit die Marke auf Dächern und Wiesen gleichermaßen absticht.
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, u / 2);
       ctx.stroke();
       ctx.strokeStyle = ZIEL_FARBE;
       ctx.lineWidth = Math.max(1, u / 3);
