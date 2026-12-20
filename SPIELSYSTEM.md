@@ -166,6 +166,13 @@ Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne
 
 Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Alle acht Spezialmissionen werden seit S-F1 angeboten; erreichbar ist das Abzeichen, sobald auch die Stufen 2 und 3 aller Lehrkräfte angeboten werden.
 
+## 9a. Tutorial am Spielanfang (TU-E1 bis TU-E4, 20.12.2026)
+- **Wann:** beim Betreten von Zahlenheim ohne Fortschritt (neues Spiel). Nicht nach dem Laden eines Codes. Laufender Schritt übersteht Neuladen im Tab (`sessionStorage`, `src/tutorial/merker.ts`); im Menü „Tutorial ansehen“ startet es von vorn. Im E2E-Build nur mit `?tutorial=an`.
+- **Schritte** (`src/tutorial/ablauf.ts`, reine Zustandsmaschine): 1 Laufen (64 px Weg) · 2 Lehrkraft finden (Navi-Pfeil und Route zu Frau Bruchmann, jede Lehrkraft zählt) · 3 Auftrag annehmen (Kurzauftrag empfohlen) · 4 Aufgabe lösen (Tastenfeld, Bruch, Hilfe) · 5 Belohnung (XP, Rang, Stern) · 6 Abenteuerbuch öffnen und schließen · 7 Menü, „Spielstand sichern“, Code, „Fertig“. Abbruch führt zurück (Dialog ohne Annahme geschlossen bzw. Auftrag abgebrochen → Schritt 2; Menü ohne Code geschlossen → Schritt 7).
+- **Anzeige** (`src/ui/tutorial.ts`, `tutorial.css`): Sprechblase im HUD-Stil außerhalb der HUD-Wurzel (bleibt bei offenen Dialogen bedienbar), unten zwischen Joystick und Tasten, über Dialogen oben, während der Aufgaben links unten in der Aufgabenspalte. Kopf „Tutorial · Schritt n von 7“, Text je Gerät (`src/tutorial/texte.ts`), „Ausblenden“ (klappt zu „Tipp“ ein), „Tutorial überspringen“. Das gebrauchte HUD-Element (Joystick, Sprechen, Kurzauftrag, Annehmen, Buch, Menü, Spielstand sichern, Code kopieren) pulsiert gelb; ohne Bewegung bei `prefers-reduced-motion`.
+- **Ersthinweise** (nur in einem neuen Spiel, einmalig je Tab): erstes Fahrzeug in Reichweite, erster Innenraum; über die vorhandenen Einblendungen.
+- Texte zur Abnahme: `PRUEFVORLAGE_TUTORIAL.md`. Tests: `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts`.
+
 ## 9. Pakete
 | Paket | Inhalt | Akzeptanzkriterien | Modell |
 |---|---|---|---|

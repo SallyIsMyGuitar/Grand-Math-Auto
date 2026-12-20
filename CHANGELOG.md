@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Tutorial am Spielanfang (TU-E1 bis TU-E4, 20.12.2026, 0.9.0-prototype unverändert)
+- Ein neues Spiel in Zahlenheim beginnt mit einem Mitmach-Tutorial in sieben Schritten: Laufen, Lehrkraft finden (Navi-Pfeil zu Frau Bruchmann), Auftrag annehmen, Aufgabe lösen, Belohnung, Abenteuerbuch, Spielstand sichern. Jeder Schritt wartet auf die eigene Handlung.
+- Sprechblase im HUD-Stil mit „Ausblenden“ und „Tutorial überspringen“, Texte getrennt für iPad und Tastatur, Hervorhebung des gerade gebrauchten Bedienelements. Menüpunkt „Tutorial ansehen“.
+- Kein Tutorial nach dem Laden eines Spielstandscodes. Merker nur im `sessionStorage` des Tabs (`DATENSCHUTZ.md`), Spielstandscode unverändert.
+- Einmalige Ersthinweise beim ersten Fahrzeug und beim ersten Innenraum.
+- Präzisiert N29/Z10, ändert N28 nur für den Tutorialschritt „Lehrkraft finden“ (DECISIONS TU-E1 bis TU-E4).
+- Tests: neu `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts` (Durchlauf, Überspringen, erneut ansehen, Weltenauswahl, geladener Spielstand).
+
 ## Unveröffentlicht – Gebäude in Schrägansicht, bayerische Fassaden (TG-E2, TG-E3, 19.12.2026, 0.9.0-prototype unverändert)
 - Jedes Gebäude zeigt vorn (Süden) eine Fassade im Grundriss, darüber das Dach mit kräftiger Kontur und Traufe (`src/world/spec/fassaden.ts`, `buildingPaint.ts`).
 - Fassaden je Gebäudeart: Wohn- und Bürgerhäuser mit Sprossenfenstern, Fensterläden und Geranien (Reihenhäuser mit Brandmauern und eigener Ladenfarbe), Läden mit Schaufenstern und Markise an der Fassade, Bäckerei mit Brezel-, Eisdiele mit Eistüten-Ausleger, Rathaus mit rot-weißen Läden und weiß-blauem Rautenwappen, Kirche mit Rundbogenfenstern und grüner Zwiebelhaube, Schule und Bibliothek mit großen Fensterreihen, Hallen mit Trapezblech, Lichtband und Rolltoren, Scheune und Stall als Holzstadel mit Tor, Bauernhaus und Vereinsheim mit Holzbalkon voller Geranien, Eiskeller aus Naturstein, Labor mit Glasband.
