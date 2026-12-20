@@ -36,7 +36,7 @@ export const TAP_MAX_MS = 400;
 /** … und sich höchstens so weit (CSS-px) vom Startpunkt entfernt. */
 export const TAP_SLOP_PX = 12;
 /** Elemente, auf denen ein Doppeltipp abgebrochen wird: Spielfläche und Spielsteuerung (alle verarbeiten Pointer Events, nicht `click`). */
-export const GAME_SURFACE_SELECTOR = '#game, .action-button, .joystick-base';
+export const GAME_SURFACE_SELECTOR = '#game, .action-button, .joystick-base, .joystick-zone';
 /** Lesekontexte (Menü, Dialog, Aufgabenoverlay): Gesten werden dort nicht unterdrückt, ein Zoom wird nicht zurückgesetzt. */
 export const READING_SELECTOR = '.gma-ov, .menu-overlay';
 /** Ab dieser Skalierung gilt die Seite als vergrößert. */

@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test';
 import { emptyProgress, type ProgressState } from '../../../src/progress';
 import type { MissionsZiel } from '../../../src/missions/ziele';
-import { expect, frames, openGame, test } from '../helpers';
+import { expect, frames, openGame, snap, teleport, test } from '../helpers';
 
 type GmaWindow = { __gma: { setzeFortschritt(s: ProgressState): void; setzeZiele(z: readonly MissionsZiel[]): void } };
 const setze = (page: Page, s: ProgressState): Promise<void> => page.evaluate((st) => (window as unknown as GmaWindow).__gma.setzeFortschritt(st), s);
@@ -16,14 +16,25 @@ async function orangeUm(page: Page, x: number, y: number): Promise<number> {
   return page.getByTestId('minimap').evaluate((c, p) => {
     const canvas = c as HTMLCanvasElement;
     const ctx = canvas.getContext('2d')!;
-    const breite = (window as unknown as { __gma: { snapshot(): { map: { width: number } } } }).__gma.snapshot().map.width;
-    const s = canvas.width / breite;
+    // HUD-2: Ausschnitt um die Spielfigur; Abbildung Welt → Leinwand aus data-s/-ox/-oy.
+    const s = Number(canvas.dataset['s']);
     const r = Math.ceil(canvas.width / 20);
-    const d = ctx.getImageData(Math.round(p.x * s) - r, Math.round(p.y * s) - r, 2 * r, 2 * r).data;
+    const d = ctx.getImageData(Math.round(p.x * s - Number(canvas.dataset['ox'])) - r, Math.round(p.y * s - Number(canvas.dataset['oy'])) - r, 2 * r, 2 * r).data;
     let n = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i]! > 200 && d[i + 1]! > 100 && d[i + 1]! < 180 && d[i + 2]! < 90) n++;
     return n;
   }, { x, y });
+}
+
+/** Anteil orangefarbener Pixel auf der ganzen Minimap (Randpfeil für Ziele außerhalb des Ausschnitts). */
+async function orangeGesamt(page: Page): Promise<number> {
+  return page.getByTestId('minimap').evaluate((c) => {
+    const canvas = c as HTMLCanvasElement;
+    const d = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i]! > 200 && d[i + 1]! > 100 && d[i + 1]! < 180 && d[i + 2]! < 90) n++;
+    return n;
+  });
 }
 
 test('Karte zeigt nur Entdecktes, Zielmarken erscheinen auf Minimap und Karte und verschwinden wieder', async ({ page }) => {
@@ -35,6 +46,16 @@ test('Karte zeigt nur Entdecktes, Zielmarken erscheinen auf Minimap und Karte un
     places: ['ort-besonderer-hinterhof', 'ort-entdeckung-marktbrunnen'],
   });
 
+  // HUD-2: Die Minimap zeigt einen Ausschnitt um die Spielfigur – zuerst weit weg vom Ziel (Randpfeil), dann in der Nähe.
+  const start = await snap(page);
+  await frames(page, 3);
+  const randOhne = await orangeGesamt(page);
+  await ziele(page, [ZIEL]);
+  await frames(page, 3);
+  expect(Math.hypot(start.player.x - ZIEL.x, start.player.y - ZIEL.y)).toBeGreaterThan(1200);
+  expect(await orangeGesamt(page)).toBeGreaterThan(randOhne + 3);
+  await ziele(page, []);
+  await teleport(page, ZIEL.x + 200, ZIEL.y + 150);
   await frames(page, 3);
   const ohne = await orangeUm(page, ZIEL.x, ZIEL.y);
   await ziele(page, [ZIEL]);

@@ -105,7 +105,7 @@ Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von
 - Bei pausierter Welt (Aufgabe, Dialog, Menü) stehen alle Weltanimationen still.
 
 ### 5.2 UI (iPad, Querformat)
-- Bestehende HUD-Anordnung bleibt (Joystick unten links, Aktionstasten E, P, L rechts unten, Minimap und Menü oben rechts, Statuszeile oben links); Touchflächen mindestens 44 CSS-Pixel; Safe Areas.
+- HUD-Anordnung (HUD-1 bis HUD-5): Joystick unten links (Touch: schwebend), Aktionstasten rechts unten (Touch: Daumenbogen mit Symbolen, am Rechner Spalte E, P, L), Minimap mit Symbolknöpfen Menü und Buch oben rechts, Statusblock mit Ortsteil, Rang und XP sowie Auftragsleiste oben links, Tacho unten mittig während der Fahrt; Touchflächen mindestens 44 CSS-Pixel; Safe Areas.
 - Pixel-Rahmen (einheitliche Rahmengrafik, 2-px-Kontur) auf halbtransparentem dunklem Grund.
 - **Schrift (GR-07):** Pixelschrift nur für Titel und kurze Überschriften. Fließtext, Dialoge, Bedienbeschriftungen und Mathematik in klar lesbarer Schrift; Formeln mit KaTeX, nie in Pixelschrift.
 - Aufgabenoverlay bewusst ruhig: neutrale Fläche, keine Weltfarben, keine Animation außer Rückmeldung; Pixeloptik höchstens am Rahmen.

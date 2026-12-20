@@ -80,10 +80,19 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
 const minimapPixel = (page: import('@playwright/test').Page, p: { x: number; y: number }, mapWidth: number) =>
   page.getByTestId('minimap').evaluate(
     (c: HTMLCanvasElement, a) => {
-      const scale = c.width / a.mapWidth;
+      // HUD-2: Ausschnitt um die Spielfigur; Abbildung Welt → Leinwand aus data-s/-ox/-oy (mapWidth nur noch zur Kontrolle).
+      const scale = Number(c.dataset['s']);
+      if (!(scale > 0) || !(a.mapWidth > 0)) return -1;
       const u = Math.max(2, c.width / 60);
-      const d = c.getContext('2d')!.getImageData(Math.round(a.p.x * scale - 1.85 * u), Math.round(a.p.y * scale), 1, 1).data;
-      return (d[0]! << 16) | (d[1]! << 8) | d[2]!;
+      const ctx = c.getContext('2d')!;
+      const x0 = a.p.x * scale - Number(c.dataset['ox']);
+      const y0 = Math.round(a.p.y * scale - Number(c.dataset['oy']));
+      // Erste goldene Fundstelle zwischen Kontur und Buchstabe (wie providers.spec.ts), sonst der Wert bei 1,85 u.
+      const werte = [2.1, 2.0, 1.9, 1.85, 1.8, 1.7, 1.6].map((k) => {
+        const d = ctx.getImageData(Math.round(x0 - k * u), y0, 1, 1).data;
+        return (d[0]! << 16) | (d[1]! << 8) | d[2]!;
+      });
+      return werte.find((w) => w === 0xddbb65) ?? werte[3]!;
     },
     { p, mapWidth },
   );
@@ -94,6 +103,9 @@ test.describe('Zahlenheim: Minimap zeigt Lehrkräfte erst nach der Entdeckung (Z
     const s0 = await snap(page);
     const [a, b] = [s0.providers.find((p) => p.id === 'herr-winkel')!, s0.providers.find((p) => p.id === 'frau-bruchmann')!];
     expect(s0.revealedProviderIds).toEqual([]);
+    // HUD-2: Die Minimap zeigt einen Ausschnitt um die Spielfigur – Standort a dafür ins Bild holen.
+    await teleport(page, a.x + 400, a.y + 400);
+    await simWait(page, 0.3);
     const before = await minimapPixel(page, a, s0.map.width);
     expect(before).not.toBe(0xddbb65);
     expect(await minimapPixel(page, b, s0.map.width)).not.toBe(0xddbb65);

@@ -38,15 +38,21 @@ test.describe('Fahrzeug', () => {
 
     await keys.tap('KeyL');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
-    // Stehend: E „Aussteigen“ (oben), P „Beschleunigen“ (Mitte), L „Rückwärts“ (unten); feste Positionen (E über P über L).
+    // Stehend: E „Aussteigen“ (oben), P „Beschleunigen“ (Mitte), L „Rückwärts“ (unten); feste Positionen (E über P über L; auf Touch im Daumenbogen, HUD-4).
     await expect(page.getByTestId('action3')).toContainText('Aussteigen');
     await expect(page.getByTestId('action2')).toContainText('Beschleunigen');
     await expect(page.getByTestId('action1')).toContainText('Rückwärts');
     const top = (await page.getByTestId('action3').boundingBox())!;
     const upper = (await page.getByTestId('action2').boundingBox())!;
     const lower = (await page.getByTestId('action1').boundingBox())!;
-    expect(top.y + top.height).toBeLessThanOrEqual(upper.y);
-    expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y);
+    if (await page.locator('#hud.touch-mode').count()) {
+      // HUD-4 (Touch): Daumenbogen – E über L, P links neben L.
+      expect(top.y + top.height).toBeLessThanOrEqual(lower.y);
+      expect(upper.x + upper.width).toBeLessThanOrEqual(lower.x);
+    } else {
+      expect(top.y + top.height).toBeLessThanOrEqual(upper.y);
+      expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y);
+    }
 
     // W/S (Pfeil hoch/runter) beschleunigen nicht mehr.
     const start = (await snap(page)).vehicles[0]!;

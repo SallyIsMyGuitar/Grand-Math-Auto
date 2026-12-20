@@ -644,12 +644,21 @@ function fakeJoystick() {
     hasPointerCapture: (id: number) => boolean;
     releasePointerCapture: (id: number) => void;
     getBoundingClientRect: () => { left: number; top: number; width: number; height: number };
+    classList: { add: (c: string) => void; remove: (c: string) => void; contains: (c: string) => boolean };
+    style: { translate: string };
   };
   const captured = new Set<number>();
+  const klassen = new Set<string>();
+  base.classList = { add: (c) => void klassen.add(c), remove: (c) => void klassen.delete(c), contains: (c) => klassen.has(c) };
+  base.style = { translate: '' };
   base.setPointerCapture = (id) => void captured.add(id);
   base.hasPointerCapture = (id) => captured.has(id);
   base.releasePointerCapture = (id) => void captured.delete(id);
-  base.getBoundingClientRect = () => ({ left: -50, top: -50, width: 100, height: 100 });
+  // HUD-4: Der schwebende Joystick verschiebt sich per style.translate; die Messung folgt der Verschiebung.
+  base.getBoundingClientRect = () => {
+    const [x = 0, y = 0] = base.style.translate.split(' ').map((v) => parseFloat(v) || 0);
+    return { left: -50 + x, top: -50 + y, width: 100, height: 100 };
+  };
   const knob = { style: { transform: '' } };
   return { base, knob };
 }
@@ -708,6 +717,35 @@ describe('R02 (P1.5.1): unabhängige horizontale Touch-Lenkachse', () => {
     input.reset();
     expect(input.getAxis()).toEqual({ x: 0, y: 0 });
     expect(input.getSteer()).toBe(0);
+  });
+
+  it('HUD-4: schwebender Joystick – Aufsetzen in der Zone holt ihn unter den Daumen, Loslassen bringt ihn zurück', () => {
+    const g = globalThis as unknown as { window?: { innerWidth: number; innerHeight: number } };
+    const vorher = g.window;
+    g.window = { innerWidth: 2000, innerHeight: 2000 };
+    try {
+      const input = new InputState();
+      const { base, knob } = fakeJoystick();
+      const zone = new EventTarget();
+      new VirtualJoystick(base as unknown as HTMLElement, knob as unknown as HTMLElement, input, zone as unknown as HTMLElement);
+      // Aufsetzen bei (300, 400): Mittelpunkt wandert dorthin, daher noch keine Auslenkung.
+      pointerAt(zone, 'pointerdown', 300, 400);
+      expect(base.style.translate).toBe('300px 400px');
+      expect(base.classList.contains('joystick-aktiv')).toBe(true);
+      expect(input.getAxis()).toEqual({ x: 0, y: 0 });
+      // Bewegung relativ zum neuen Mittelpunkt.
+      pointerAt(base, 'pointermove', 350, 400);
+      expect(input.getAxis().x).toBeGreaterThan(0.8);
+      pointerAt(base, 'pointerup', 350, 400);
+      expect(base.style.translate).toBe('');
+      expect(base.classList.contains('joystick-aktiv')).toBe(false);
+      expect(input.getAxis()).toEqual({ x: 0, y: 0 });
+      // Aufsetzen auf dem Joystick selbst (Ziel ist nicht die Zone) verschiebt ihn nicht.
+      pointerAt(base, 'pointerdown', 10, 0);
+      expect(base.style.translate).toBe('');
+    } finally {
+      g.window = vorher;
+    }
   });
 
   it('Pause (setLocked) löst den Lenkwert und ignoriert neue Werte', () => {

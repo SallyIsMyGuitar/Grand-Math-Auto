@@ -22,6 +22,7 @@ import type { BuchReiter } from './abenteuerbuch';
 import { spielVonPosten, zeitText, type BelohnungsSteuerung, type SteuerungsMeldung } from '../belohnung/steuerung';
 import { BELOHNUNG_TITEL, MEDAILLE_NAME, medailleVon } from '../progress';
 import { VEHICLE_ART_NAME, belohnungZeile } from './belohnungTexte';
+import { SYMBOLE, aktionsSymbol, entfernungText, kmh, ortsteilAn, rangStand } from './hudModern';
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
@@ -39,7 +40,13 @@ export class Hud {
   private readonly menuButton: HTMLButtonElement;
   private lastActionsKey = '';
   /** Beschriftungselemente der Aktionstasten (einmal angelegt, danach nur umbeschriftet). */
-  private readonly actionParts = new Map<string, { keyEl: HTMLElement; labelEl: HTMLElement }>();
+  private readonly actionParts = new Map<string, { keyEl: HTMLElement; iconEl: HTMLElement; labelEl: HTMLElement; iconLabel?: string }>();
+  /** HUD-1: zuletzt angezeigter XP-Stand (für „+n XP“), aktueller Ortsteil (undefined = noch nie bestimmt), Bannerzeit. */
+  private letzteXp = 0;
+  private ortsteil: string | null | undefined = undefined;
+  private bannerTimer = 0;
+  /** HUD-4: angezeigter Tachowert (−1 = zu Fuß). */
+  private tachoWert = -1;
   /** Pause = ein modales Overlay (Menü oder Anbieterdialog) ist offen. Ein gemeinsamer Mechanismus für beide. */
   private paused = false;
   /** GRAFIK-06: Weltenauswahl über der pausierten Welt aktiv. */
@@ -79,21 +86,38 @@ export class Hud {
     const touch = detectTouchDevice();
     root.classList.toggle('touch-mode', touch);
     root.innerHTML = `
-      <div class="hud-top-left" data-testid="world-label">
-        <div class="world-name${core.map.data.hudTitle ? ' world-name--titel' : ''}">${core.map.data.hudTitle ?? core.map.data.displayName}</div>
-        ${core.map.data.placeholder && !core.map.data.hudTitle ? '<div class="world-hint">Technischer Prototyp – provisorische Karte</div>' : ''}
+      <div class="joystick-zone" data-testid="joystick-zone" aria-hidden="true"></div>
+      <div class="hud-links-oben">
+        <div class="hud-top-left" data-testid="world-label">
+          <div class="world-name${core.map.data.hudTitle ? ' world-name--titel' : ''}">${core.map.data.hudTitle ?? core.map.data.displayName}<span class="ortsteil" data-testid="ortsteil" hidden></span></div>
+          ${core.map.data.placeholder && !core.map.data.hudTitle ? '<div class="world-hint">Technischer Prototyp – provisorische Karte</div>' : ''}
+          ${progress ? `<div class="rang-anzeige" data-testid="rang-anzeige">
+            <span class="rang-abzeichen" data-testid="rang-nummer" aria-hidden="true"></span>
+            <span class="rang-spalte">
+              <span class="rang-titel" data-testid="rang-titel"></span>
+              <span class="rang-balken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt bis zum nächsten Rang"><span class="rang-fuellung"></span></span>
+            </span>
+            <span class="rang-xp" data-testid="rang-xp"></span>
+            <span class="rang-plus" data-testid="rang-plus" aria-hidden="true"></span>
+          </div>` : ''}
+        </div>
+        ${spezial ? `<div class="auftrag-block" data-testid="auftrag-block" hidden>
+          <button type="button" class="auftrag-leiste" data-testid="auftrag-leiste" aria-label="Aktueller Auftrag, Karte öffnen">
+            <span class="auftrag-kopf" data-testid="auftrag-kopf"></span>
+            <span class="auftrag-text" data-testid="auftrag-text"></span>
+            <span class="auftrag-hinweis" aria-hidden="true"><span class="auftrag-entfernung" data-testid="auftrag-entfernung"></span><span class="auftrag-karte">Karte öffnen</span></span>
+          </button>
+          <button type="button" class="auftrag-klappe" data-testid="auftrag-einklappen" aria-expanded="true" aria-label="Auftrag einklappen">‹</button>
+        </div>` : ''}
       </div>
-      ${spezial ? `<button type="button" class="auftrag-leiste" data-testid="auftrag-leiste" aria-label="Aktueller Auftrag, Karte öffnen" hidden>
-        <span class="auftrag-kopf" data-testid="auftrag-kopf"></span>
-        <span class="auftrag-text" data-testid="auftrag-text"></span>
-        <span class="auftrag-hinweis" aria-hidden="true">Folge dem orangen Pfeil · Karte öffnen</span>
-      </button>` : ''}
+      <p class="ortsteil-banner" data-testid="ortsteil-banner" aria-hidden="true" hidden></p>
+      <div class="tacho" data-testid="tacho" aria-hidden="true" hidden><span class="tacho-wert" data-testid="tacho-wert">0</span><span class="tacho-einheit">km/h</span></div>
       ${belohnung ? '<div class="belohnung-anzeige" data-testid="belohnung-anzeige" role="timer" aria-live="off" hidden><p class="belohnung-titel" data-testid="belohnung-titel"></p><p class="belohnung-stand" data-testid="belohnung-stand"></p></div>' : ''}
       <div class="hud-top-right">
         <canvas class="minimap" data-testid="minimap" aria-label="Minimap"></canvas>
         <div class="hud-knoepfe">
-          <button type="button" class="menu-button" data-testid="menu-button">Menü</button>
-          ${progress ? '<button type="button" class="menu-button buch-button" data-testid="buch-button" aria-label="Abenteuerbuch öffnen (Taste B)">Buch</button>' : ''}
+          <button type="button" class="menu-button" data-testid="menu-button" aria-label="Menü (Esc)" title="Menü (Esc)">${SYMBOLE.menue}<span class="knopf-text">Menü</span></button>
+          ${progress ? `<button type="button" class="menu-button buch-button" data-testid="buch-button" aria-label="Abenteuerbuch öffnen (Taste B)" title="Abenteuerbuch (B)">${SYMBOLE.buch}<span class="knopf-text">Buch</span></button>` : ''}
         </div>
       </div>
       <div class="hud-bottom-left">
@@ -195,7 +219,7 @@ export class Hud {
     // BE-4: Zielmarken der Spezialmission und der Begebenheiten gemeinsam.
     const ziele = spezial || core.begebenheiten ? zieleVereinen(spezial?.ziele, core.begebenheiten?.ziele) : null;
     this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, ziele);
-    this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input);
+    this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input, q('.joystick-zone'));
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
     const b2 = q<HTMLButtonElement>('[data-slot="action2"]');
     const b3 = q<HTMLButtonElement>('[data-slot="action3"]');
@@ -217,6 +241,15 @@ export class Hud {
     this.listen(q<HTMLButtonElement>('[data-testid="menu-save"]'), 'click', () => this.showSaveCode());
     this.listen(q<HTMLButtonElement>('[data-testid="save-copy"]'), 'click', () => void this.copySaveCode());
     if (this.progress) {
+      // HUD-1: Rang und XP im Statusblock; HUD-2: Tippen auf die Minimap öffnet die Karte im Abenteuerbuch.
+      this.rangAktualisieren(false);
+      this.cleanups.push(this.progress.onChange(() => this.rangAktualisieren(true)));
+      const mm = q<HTMLCanvasElement>('.minimap');
+      mm.classList.add('minimap--tippbar');
+      mm.setAttribute('aria-label', 'Minimap – Tippen öffnet die Karte');
+      this.listen(mm, 'click', () => {
+        if (!this.paused && !this.missionOverlay.isOpen) this.openBook('karte');
+      });
       const update = (): void => this.updateUnsavedHint();
       this.cleanups.push(this.progress.onChange(update), this.progress.onSaved(update));
       const einblendungen = new Einblendungen(root);
@@ -254,6 +287,16 @@ export class Hud {
       this.listen(q('[data-testid="spezial-gespraech-weiter"]'), 'click', () => this.gespraechWeiter());
       // ZW-E1: Auftragsleiste öffnet das Abenteuerbuch auf der Karte (mit Route und Zielmarke).
       this.listen(q('[data-testid="auftrag-leiste"]'), 'click', () => this.openBook('karte'));
+      // HUD-5: Auftrag einklappen (nur Kopfzeile) und wieder aufklappen.
+      const klappe = q<HTMLButtonElement>('[data-testid="auftrag-einklappen"]');
+      this.listen(klappe, 'click', () => {
+        const block = q('[data-testid="auftrag-block"]');
+        const zu = !block.classList.contains('eingeklappt');
+        block.classList.toggle('eingeklappt', zu);
+        klappe.setAttribute('aria-expanded', String(!zu));
+        klappe.setAttribute('aria-label', zu ? 'Auftrag aufklappen' : 'Auftrag einklappen');
+        klappe.textContent = zu ? '›' : '‹';
+      });
       this.cleanups.push(sp.onMeldung((m) => this.spezialMeldung(m)));
     }
     // BS-E1: Belohnungsspiele – Start im Dialog des Streckenpostens, Abbruch im Menü, Meldungen als Einblendung.
@@ -959,6 +1002,7 @@ export class Hud {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    window.clearTimeout(this.bannerTimer);
     this.missionOverlay.close();
     for (const c of this.cleanups.splice(0)) c();
     this.joystick.destroy();
@@ -987,11 +1031,84 @@ export class Hud {
     this.updateActions(this.core.getContextActions());
     this.auftragsleisteAktualisieren();
     this.updateBelohnungsAnzeige();
+    this.ortsteilAktualisieren();
+    this.tachoAktualisieren();
     this.minimap.draw();
+  }
+
+  /** HUD-1: Rangabzeichen, Titel, XP-Balken; bei Zuwachs kurz „+n XP“ am Block. */
+  private rangAktualisieren(mitZuwachs: boolean): void {
+    const box = this.root.querySelector<HTMLElement>('[data-testid="rang-anzeige"]');
+    if (!box || !this.progress) return;
+    const xp = this.progress.state.xp;
+    const r = rangStand(xp);
+    box.querySelector('[data-testid="rang-nummer"]')!.textContent = String(r.nummer);
+    box.querySelector('[data-testid="rang-titel"]')!.textContent = r.titel;
+    box.querySelector('[data-testid="rang-xp"]')!.textContent = r.text;
+    box.querySelector<HTMLElement>('.rang-fuellung')!.style.width = `${(r.anteil * 100).toFixed(1)}%`;
+    box.querySelector('.rang-balken')!.setAttribute('aria-valuenow', String(Math.floor(r.anteil * 100)));
+    box.setAttribute('aria-label', `Rang ${r.nummer}: ${r.titel}, ${r.text}`);
+    const plus = xp - this.letzteXp;
+    this.letzteXp = xp;
+    if (!mitZuwachs || plus <= 0) return;
+    const el = box.querySelector<HTMLElement>('[data-testid="rang-plus"]')!;
+    el.textContent = `+${plus} XP`;
+    el.classList.remove('rang-plus--an');
+    void el.offsetWidth; // Animation neu starten
+    el.classList.add('rang-plus--an');
+    box.classList.remove('rang-anzeige--puls');
+    void box.offsetWidth;
+    box.classList.add('rang-anzeige--puls');
+  }
+
+  /** HUD-1: Ortsteil neben dem Weltnamen; beim Wechsel kurz groß in der Bildmitte unten (nicht beim ersten Erscheinen). */
+  private ortsteilAktualisieren(): void {
+    const areas = this.core.map.spec?.areas;
+    if (!areas?.length) return;
+    const p = this.core.overworldPosition();
+    const name = ortsteilAn(areas, p.x, p.y);
+    if (name === this.ortsteil) return;
+    const erster = this.ortsteil === undefined;
+    this.ortsteil = name;
+    const el = this.root.querySelector<HTMLElement>('[data-testid="ortsteil"]');
+    if (el) {
+      el.hidden = !name;
+      el.textContent = name ?? '';
+    }
+    const banner = this.root.querySelector<HTMLElement>('[data-testid="ortsteil-banner"]');
+    if (!banner || !name || erster) return;
+    banner.textContent = name;
+    banner.hidden = false;
+    banner.classList.remove('ortsteil-banner--an');
+    void banner.offsetWidth;
+    banner.classList.add('ortsteil-banner--an');
+    window.clearTimeout(this.bannerTimer);
+    this.bannerTimer = window.setTimeout(() => {
+      banner.hidden = true;
+    }, 2600);
+  }
+
+  /** HUD-4: kleiner Tacho während der Fahrt (km/h nach dem spielinternen Maßstab). */
+  private tachoAktualisieren(): void {
+    const v = this.core.mode === 'driving' ? this.core.activeVehicle : null;
+    const wert = v ? kmh(v.speed) : -1;
+    if (wert === this.tachoWert) return;
+    this.tachoWert = wert;
+    this.root.classList.toggle('hud-fahrt', !!v);
+    const t = this.root.querySelector<HTMLElement>('[data-testid="tacho"]');
+    if (!t) return;
+    t.hidden = !v;
+    if (v) t.querySelector('[data-testid="tacho-wert"]')!.textContent = String(wert);
   }
 
   /** ZW-E1: Route des Navis auf Minimap und Entdeckerkarte (von der Szene bei jeder Neuberechnung gemeldet). */
   naviAktualisieren(stand: NaviStand | null): void {
+    const e = this.root.querySelector<HTMLElement>('[data-testid="auftrag-entfernung"]');
+    if (e) {
+      const text = entfernungText(stand?.weglaenge ?? null);
+      e.textContent = text;
+      e.hidden = !text;
+    }
     const route = stand?.route ?? [];
     this.minimap.route = route;
     if (this.karte) this.karte.route = route;
@@ -1007,8 +1124,9 @@ export class Hud {
     if (key === this.auftragSchluessel) return;
     this.auftragSchluessel = key;
     const leiste = this.root.querySelector<HTMLElement>('[data-testid="auftrag-leiste"]');
-    if (!leiste) return;
-    leiste.hidden = !m;
+    const block = this.root.querySelector<HTMLElement>('[data-testid="auftrag-block"]');
+    if (!leiste || !block) return;
+    block.hidden = !m;
     if (!m) return;
     leiste.querySelector('[data-testid="auftrag-kopf"]')!.textContent = `${m.titel} · Schritt ${sp.schrittIndex + 1} von ${m.schritte.length}`;
     leiste.querySelector('[data-testid="auftrag-text"]')!.textContent = auftrag;
@@ -1032,14 +1150,22 @@ export class Hud {
       if (!parts) {
         const keyEl = document.createElement('span');
         keyEl.className = 'action-key';
+        const iconEl = document.createElement('span');
+        iconEl.className = 'action-icon';
+        iconEl.setAttribute('aria-hidden', 'true');
         const labelEl = document.createElement('span');
         labelEl.className = 'action-label';
-        el.append(keyEl, labelEl);
-        parts = { keyEl, labelEl };
+        el.append(keyEl, iconEl, labelEl);
+        parts = { keyEl, iconEl, labelEl };
         this.actionParts.set(slot, parts);
       }
       parts.keyEl.textContent = action.key;
+      if (parts.iconLabel !== action.label) {
+        parts.iconLabel = action.label;
+        parts.iconEl.innerHTML = aktionsSymbol(action.label);
+      }
       parts.labelEl.textContent = action.label;
+      el.dataset['aktion'] = action.label;
       el.setAttribute('aria-disabled', String(!action.enabled));
       el.classList.toggle('disabled', !action.enabled);
     }
