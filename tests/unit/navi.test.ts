@@ -6,6 +6,9 @@ import { naviWelt } from '../../src/game/naviWelt';
 import { Navi, Wegnetz } from '../../src/game/navi';
 import { MissionController, SpezialMotor, spezialmissionen, ZIEL_RADIUS, raumZielpunkt, type Ortsangabe, type Zielpunkt } from '../../src/missions';
 import { resolveMapSelection } from '../../src/world/maps';
+import { circleOverlapsAny } from '../../src/world/collision';
+import { createPlayer, stepPlayer } from '../../src/entities/player';
+import { PLAYER } from '../../src/config';
 
 const DT = 1 / 60;
 
@@ -135,5 +138,42 @@ describe('Spezialmissionen nur mit dem Navi-Pfeil durchspielen (ZW-E1)', () => {
       const r = durchlauf(m.id);
       expect(r.fertig, r.protokoll.join(' → ')).toBe(true);
     }, 60_000);
+  }
+});
+
+/**
+ * Pfeil im Zielraum (Befund 20.12.2026): Die Luftlinie zur Person führt in manchen Räumen durch Einrichtung (Schulbänke).
+ * Von jedem freien Punkt jedes Raums aus führt der Pfeil mit Tastatursteuerung (acht Richtungen, wie im E2E-Test) zur
+ * Person, ohne an Einrichtung hängenzubleiben.
+ */
+describe('Navi im Zielraum führt um die Einrichtung herum', () => {
+  const core = new GameCore(resolveMapSelection('').load(), {});
+  const navi = new Navi(naviWelt(core));
+  const amZiel = ZIEL_RADIUS * 0.5;
+  const achse = (v: number): number => (v > 0.38 ? 1 : v < -0.38 ? -1 : 0);
+
+  for (const raum of core.interiors) {
+    it(raum.id, () => {
+      const z = raumZielpunkt(core.interiors, raum.npc.id)!;
+      const ziel = { x: z.x, y: z.y, raum: raum.id };
+      const haengt: string[] = [];
+      for (let y = raum.floor.y + 12; y < raum.floor.y + raum.floor.h - 8; y += 16) {
+        for (let x = raum.floor.x + 12; x < raum.floor.x + raum.floor.w - 8; x += 16) {
+          if (circleOverlapsAny(x, y, PLAYER.radius, raum.colliders)) continue;
+          const p = createPlayer(x, y);
+          let angekommen = false;
+          for (let t = 0; t < 60 * 20; t++) {
+            const s = navi.stand(ziel, { x: p.x, y: p.y, raum: raum.id, karte: z }, amZiel);
+            if (!s.richtung) {
+              angekommen = Math.hypot(p.x - z.x, p.y - z.y) <= amZiel + 1;
+              break;
+            }
+            stepPlayer(p, achse(s.richtung.x), achse(s.richtung.y), DT, raum.colliders);
+          }
+          if (!angekommen) haengt.push(`${x - raum.floor.x},${y - raum.floor.y}`);
+        }
+      }
+      expect(haengt, `Startpunkte ohne Ankunft (Raumkoordinaten): ${haengt.join(' ')}`).toEqual([]);
+    });
   }
 });
