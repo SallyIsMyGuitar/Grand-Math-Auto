@@ -6,7 +6,7 @@
 import Phaser from 'phaser';
 import {
   FAHRZEUG_AUFLOESUNG, GLATT_FAHRZEUGE, KLEINWAGEN_LACKE, KLEINWAGEN_LACK_NAMEN, SCHATTEN_VERSATZ, glattLackIndex, rahmenGroesse,
-  zeichneFahrzeug, zeichneSchatten, type GlattFahrzeugArt, type Zeichenflaeche,
+  STANDARD_FAHRER, zeichneFahrzeug, zeichneSchatten, type FahrerAussehen, type GlattFahrzeugArt, type Zeichenflaeche,
 } from './fahrzeugGlatt';
 
 const S = FAHRZEUG_AUFLOESUNG;
@@ -17,6 +17,23 @@ const SCHATTEN_TIEFE = 4.9;
 export const glattFahrzeugBild = (art: GlattFahrzeugArt, lack = 0): string =>
   art === 'kleinwagen' ? `gma-gl-fz-kleinwagen-${KLEINWAGEN_LACK_NAMEN[glattLackIndex(lack)]}` : `gma-gl-fz-${art}`;
 const schattenBild = (art: GlattFahrzeugArt): string => `gma-gl-fz-schatten-${art}`;
+
+/**
+ * FA-1: Fahrrad mit Spielfigur je Szene im gewählten Aussehen. Der Texturname trägt den Figurschlüssel; beim Wechsel
+ * entsteht eine neue kleine Textur (unter 20 KB), die alte wird beim nächsten Bildwechsel freigegeben.
+ */
+const fahrerJeSzene = new WeakMap<Phaser.Scene, { schluessel: string; aussehen: FahrerAussehen }>();
+
+export function setzeGlattFahrer(scene: Phaser.Scene, schluessel: string, aussehen: FahrerAussehen): void {
+  fahrerJeSzene.set(scene, { schluessel, aussehen });
+}
+
+function fahrradMitFahrer(scene: Phaser.Scene): string {
+  const f = fahrerJeSzene.get(scene) ?? { schluessel: 'standard', aussehen: STANDARD_FAHRER };
+  const key = `gma-gl-fz-fahrer-${f.schluessel}`;
+  textur(scene, key, 'fahrrad', (c) => zeichneFahrzeug(c, 'fahrrad', undefined, f.aussehen));
+  return key;
+}
 
 function textur(scene: Phaser.Scene, key: string, art: GlattFahrzeugArt, malen: (c: Zeichenflaeche) => void): void {
   if (scene.textures.exists(key)) return;
@@ -36,7 +53,7 @@ function textur(scene: Phaser.Scene, key: string, art: GlattFahrzeugArt, malen: 
 export function ensureGlattFahrzeuge(scene: Phaser.Scene): void {
   KLEINWAGEN_LACKE.forEach((lack, i) => textur(scene, glattFahrzeugBild('kleinwagen', i), 'kleinwagen', (c) => zeichneFahrzeug(c, 'kleinwagen', lack)));
   for (const art of Object.keys(GLATT_FAHRZEUGE) as GlattFahrzeugArt[]) {
-    if (art !== 'kleinwagen') textur(scene, glattFahrzeugBild(art), art, (c) => zeichneFahrzeug(c, art));
+    if (art !== 'kleinwagen' && art !== 'fahrrad') textur(scene, glattFahrzeugBild(art), art, (c) => zeichneFahrzeug(c, art));
     textur(scene, schattenBild(art), art, (c) => zeichneSchatten(c, art));
   }
 }
@@ -47,19 +64,27 @@ export class GlattFahrzeug {
   readonly schatten: Phaser.GameObjects.Image;
   private art: GlattFahrzeugArt;
 
-  constructor(scene: Phaser.Scene, art: GlattFahrzeugArt, private readonly lack: number, depth = FAHRZEUG_TIEFE) {
+  constructor(private readonly scene: Phaser.Scene, art: GlattFahrzeugArt, private readonly lack: number, depth = FAHRZEUG_TIEFE) {
     ensureGlattFahrzeuge(scene);
     this.art = art;
     this.schatten = scene.add.image(0, 0, schattenBild(art)).setScale(1 / S).setDepth(depth === FAHRZEUG_TIEFE ? SCHATTEN_TIEFE : depth - 0.1);
-    this.body = scene.add.image(0, 0, glattFahrzeugBild(art, lack)).setScale(1 / S).setDepth(depth);
+    this.body = scene.add.image(0, 0, this.bild(art)).setScale(1 / S).setDepth(depth);
+  }
+
+  private bild(art: GlattFahrzeugArt): string {
+    return art === 'fahrrad' ? fahrradMitFahrer(this.scene) : glattFahrzeugBild(art, this.lack);
   }
 
   /** Position (Fahrzeugmitte), Fahrtrichtung (heading 0 = Osten) und ggf. Bildwechsel (Fahrrad mit oder ohne Fahrer). */
   update(x: number, y: number, heading: number, art: GlattFahrzeugArt = this.art): void {
-    if (art !== this.art) {
+    const bild = art === this.art && art !== 'fahrrad' ? null : this.bild(art);
+    if (bild !== null && (art !== this.art || this.body.texture.key !== bild)) {
+      const alt = this.body.texture.key;
       this.art = art;
-      this.body.setTexture(glattFahrzeugBild(art, this.lack));
+      this.body.setTexture(bild);
       this.schatten.setTexture(schattenBild(art));
+      // Veraltetes Fahrradbild einer früheren Figur freigeben (nur das Fahrrad der Spielfigur trägt einen Fahrer).
+      if (alt.startsWith('gma-gl-fz-fahrer-') && alt !== bild && this.scene.textures.exists(alt)) this.scene.textures.remove(alt);
     }
     this.body.setPosition(x, y).setRotation(heading);
     this.schatten.setPosition(x + SCHATTEN_VERSATZ.x, y + SCHATTEN_VERSATZ.y).setRotation(heading);

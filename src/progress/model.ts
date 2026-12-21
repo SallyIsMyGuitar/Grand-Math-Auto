@@ -8,6 +8,7 @@ import { XP_REWARD } from '../missions/balancing';
 import type { MissionStage } from '../missions/types';
 import { rankFor, type Rank } from './ranks';
 import { BELOHNUNGSSPIELE, belohnungFrei, type BelohnungsId, type Medaille } from './belohnung';
+import { gleicheFigur, gueltigeFigur, type FigurWahl } from './figur';
 
 /** Die acht Lehrkräfte Zahlenheims in fester Reihenfolge (GDD 14.2). */
 export const ZAHLENHEIM_TEACHERS = [
@@ -75,6 +76,8 @@ export interface ProgressState {
   readonly begebenheiten?: readonly string[];
   /** BS-E1: beste Medaille je Belohnungsspiel. Fehlt (oder fehlt ein Schlüssel) = keine Medaille. */
   readonly medaillen?: Readonly<Partial<Record<BelohnungsId, Medaille>>>;
+  /** FA-1: Aussehen der Spielfigur (Auswahlnummern). Fehlt = Standardfigur. */
+  readonly figur?: FigurWahl;
 }
 
 /** Ereignisse einer Änderung, z. B. für Einblendungen (SP-3). */
@@ -283,8 +286,22 @@ export function recordMedal(state: ProgressState, id: BelohnungsId, medaille: Me
   return finish(state, next, [event]);
 }
 
+/** FA-1: Aussehen der Spielfigur setzen (keine XP, keine Ereignisse). Ungültige Auswahl: nichts. */
+export function setFigur(state: ProgressState, figur: FigurWahl): ProgressChange {
+  if (!gueltigeFigur(figur) || (state.figur && gleicheFigur(state.figur, figur))) return { state, events: [] };
+  return { state: { ...state, figur: { ...figur } }, events: [] };
+}
+
+/** Fortschritt ohne Figur; „neues Spiel“ (Tutorial, Figurenauswahl) heißt: nichts erreicht, Aussehen egal. */
+export function istNeuesSpiel(state: ProgressState): boolean {
+  const { figur: _figur, ...rest } = state;
+  void _figur;
+  return sameProgress(rest, emptyProgress());
+}
+
 /** Wurde seit `a` etwas erreicht, das gesichert werden sollte? (Vergleich über den Inhalt.) */
 export function sameProgress(a: ProgressState, b: ProgressState): boolean {
+  if (!gleicheFigur(a.figur, b.figur)) return false;
   if (BELOHNUNGSSPIELE.some((id) => medailleVon(a, id) !== medailleVon(b, id))) return false;
   const ba = a.begebenheiten ?? [];
   const bb = b.begebenheiten ?? [];

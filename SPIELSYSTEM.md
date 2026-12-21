@@ -63,11 +63,12 @@ Abschätzung: Zahlenheim vollständig ≈ 5 000–8 000 XP (Rang 6–7). Ränge 
 
 ## 4. Spielstandscode (SP-2)
 ### 4.1 Inhalt (N86, N87)
-Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgeschlossen; je Entdeckungsort (5 besondere, 7 freiwillige): entdeckt; Auszeichnung „Volltreffer“ (FB-E1); beste Medaille je Belohnungsspiel (BS-E1, Version 3). Nicht enthalten: Position, Fahrzeuge, laufende Mission, Einstellungen, Namen oder sonstige personenbezogene Daten (N89). Meisterabzeichen und Rang werden abgeleitet, nicht gespeichert.
+Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgeschlossen; je Entdeckungsort (5 besondere, 7 freiwillige): entdeckt; Auszeichnung „Volltreffer“ (FB-E1); beste Medaille je Belohnungsspiel (BS-E1, Version 3); Aussehen der Spielfigur (FA-E5, Version 4, nur Auswahlnummern). Nicht enthalten: Position, Fahrzeuge, laufende Mission, Einstellungen, Namen oder sonstige personenbezogene Daten (N89). Meisterabzeichen und Rang werden abgeleitet, nicht gespeichert.
 
 ### 4.2 Format (S-E2)
 - Bitfolge Version 2: Version (8 Bit), XP (20 Bit, Obergrenze 1 048 575), Zahlenheim: 8 × (1 + 3 + 1) Bit Lehrkräfte, 12 Bit Orte, 4 Bit Auszeichnungen (Volltreffer, 3 reserviert); Prüfsumme CRC-16 über die Nutzdaten; zusammen 100 Bit = 20 Zeichen. Codes der Version 1 (ohne Auszeichnungsbits, bis 17.12.2026) werden weiter gelesen. Erweiterung für weitere Welten über eine neue Version.
 - Version 3 (BS-E1, `BELOHNUNGSSPIELE.md` 4): zusätzlich 8 Bit „Begebenheiten“ (BE-4: 6 Bit erledigte Begebenheiten in Katalogreihenfolge, 2 reserviert) und 4 × 2 Bit Medaillen; 120 Bit = 24 Zeichen in sechs Vierergruppen. Wird nur geschrieben, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt Version 2.
+- Version 4 (FA-E5): die 100 Bit der Version 3, dazu 18 Bit Spielfigur (Geschlecht 1, Frisur 3, Haut 2, Haar 3, Oberteil 3, Hose 3, Schuhe 3 Bit; Reihenfolge `FIGUR_FELDER`) und 4 reservierte Bit; 140 Bit = 28 Zeichen in sieben Vierergruppen. Wird nur bei einer eigenen Figur geschrieben; Codes der Versionen 1–3 laden die Standardfigur.
 - Darstellung in Crockford-Base32 (ohne I, L, O, U), Vierergruppen mit Bindestrich, Präfix `GMA`: z. B. `GMA-1A2B-…`. Eingabe toleriert Klein- und Großschreibung, Leerzeichen, fehlende Bindestriche sowie O→0 und I/L→1.
 - Prüfsumme erkennt Tippfehler; kein Manipulationsschutz (ohne Server ohnehin nicht möglich).
 - Unbekannte Version oder falsche Prüfsumme: verständliche Meldung, nichts wird übernommen.
@@ -179,6 +180,13 @@ Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuc
 - **Anzeige** (`src/ui/tutorial.ts`, `tutorial.css`): Sprechblase im HUD-Stil außerhalb der HUD-Wurzel (bleibt bei offenen Dialogen bedienbar), unten zwischen Joystick und Tasten, über Dialogen oben, während der Aufgaben links unten in der Aufgabenspalte. Kopf „Tutorial · Schritt n von 7“, Text je Gerät (`src/tutorial/texte.ts`), „Ausblenden“ (klappt zu „Tipp“ ein), „Tutorial überspringen“. Das gebrauchte HUD-Element (Joystick, Sprechen, Kurzauftrag, Annehmen, Buch, Menü, Spielstand sichern, Code kopieren) pulsiert gelb; ohne Bewegung bei `prefers-reduced-motion`.
 - **Ersthinweise** (nur in einem neuen Spiel, einmalig je Tab): erstes Fahrzeug in Reichweite, erster Innenraum; über die vorhandenen Einblendungen.
 - Texte zur Abnahme: `PRUEFVORLAGE_TUTORIAL.md`. Tests: `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts`.
+
+## 9b. Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026)
+- **Wann:** „Wer bist du?“ beim Neubeginn von Welt 1 vor dem Tutorial (kein Fortschritt, keine gewählte Figur, kein Tutorialmerker im Tab); jederzeit im Menü „Figur ändern“ (mit „Abbrechen“, Esc schließt). Nicht nach dem Laden eines Codes. Nur im glatten Stil; im E2E-Build nur mit `?figur=an`.
+- **Auswahl** (`src/progress/figur.ts`, Farben und Namen in `src/scenes/glatt/figurAussehen.ts`): männlich/weiblich (Körperform), 8 Frisuren, 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose, Schuhe; „Zufall“. Vorausgewählt die Standardfigur.
+- **Vorschau** (`src/ui/figurenauswahl.ts`): sechsfach vergrößert mit `zeichneFigur` wie im Spiel, dreht sich durch die vier Richtungen und läuft; „Drehen“ und „Laufen“ (an/aus); ohne Bewegung bei `prefers-reduced-motion`. Farben als runde 44-px-Tasten mit Haken, Gruppen als Radiogruppen.
+- **Wirkung:** Spielertextur je Aussehen (`gma-gl-spieler-<Schlüssel>`), Wechsel sofort; Fahrrad mit Fahrer im gleichen Aussehen. Speicherung im Code (4.2, Version 4) und damit in der Tab-Sicherung. „Neu beginnen“ (Reset) leert auch die Figur.
+- Tests: `tests/unit/figurenauswahl.test.ts`, E2E `spielsystem-figur.spec.ts`.
 
 ## 9. Pakete
 | Paket | Inhalt | Akzeptanzkriterien | Modell |

@@ -6,12 +6,16 @@
 import Phaser from 'phaser';
 import { idlePose } from '../../characters/figure';
 import { passantVariante } from '../pixelArt/passanten';
-import { ALLE_PASSANTEN, LEHRKRAFT_AUSSEHEN, SPIELER, fussballAussehen, passantAussehen } from './figurAussehen';
+import { ALLE_PASSANTEN, LEHRKRAFT_AUSSEHEN, fussballAussehen, passantAussehen, spielerAussehen } from './figurAussehen';
+import { figurSchluessel, type FigurWahl } from '../../progress/figur';
+import type { FahrerAussehen } from './fahrzeugGlatt';
+import { setzeGlattFahrer } from './glattFahrzeuge';
 export { glattSpielerBild } from './figurGlatt';
 import { FIGUR_AUFLOESUNG, FIGUR_H, FIGUR_W, bildListe, lehrkraftBilder, zeichneFigur, type FigurAussehen, type Pose, type Zeichenflaeche } from './figurGlatt';
 
 const S = FIGUR_AUFLOESUNG;
-export const GLATT_SPIELER = 'gma-gl-spieler';
+/** FA-1: Texturname der Spielfigur je Aussehen (genau eine Spielertextur lebt; beim Wechsel wird die alte entfernt). */
+export const glattSpieler = (wahl?: FigurWahl): string => `gma-gl-spieler-${figurSchluessel(wahl)}`;
 export const glattPassant = (look: number): string => `gma-gl-passant-${passantVariante(look)}`;
 export const glattFussball = (team: 0 | 1, slot: number): string => `gma-gl-fussball-${team}-${slot}`;
 export const glattLehrkraft = (id: string): string => `gma-gl-lk-${id}`;
@@ -35,10 +39,36 @@ function textur(scene: Phaser.Scene, key: string, a: FigurAussehen, bilder: read
   tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
 }
 
+/** FA-1: Fahrer auf dem Fahrrad im Aussehen der Spielfigur (Jacke, Haare, Schirmmütze). */
+export function fahrerAussehen(wahl?: FigurWahl): FahrerAussehen {
+  const a = spielerAussehen(wahl);
+  return { jacke: a.jacke, haare: a.haare, muetze: a.frisur === 'muetze' };
+}
+
+/** Spielertextur (und Fahrradfahrer) für ein Aussehen anlegen; liefert den Texturnamen. */
+export function ensureGlattSpieler(scene: Phaser.Scene, wahl?: FigurWahl): string {
+  const key = glattSpieler(wahl);
+  textur(scene, key, spielerAussehen(wahl), bildListe());
+  setzeGlattFahrer(scene, figurSchluessel(wahl), fahrerAussehen(wahl));
+  return key;
+}
+
+/**
+ * FA-1: Aussehen der Spielfigur zur Laufzeit wechseln (Menü „Figur ändern“): neue Textur anlegen, Bild umhängen, alte
+ * Textur freigeben. Grafikspeicher je Spielertextur rund 0,9 MB (80 × 120 px × 24 Bilder).
+ */
+export function wechsleGlattSpieler(scene: Phaser.Scene, img: Phaser.GameObjects.Image, wahl?: FigurWahl): void {
+  const alt = img.texture.key;
+  const neu = ensureGlattSpieler(scene, wahl);
+  if (alt === neu) return;
+  img.setTexture(neu, img.frame.name);
+  if (alt.startsWith('gma-gl-spieler-') && scene.textures.exists(alt)) scene.textures.remove(alt);
+}
+
 /** Alle Figurentexturen des glatten Stils (Spielfigur, 16 Fußgänger, 10 Fußballer, 8 Lehrkräfte). */
-export function ensureGlattFiguren(scene: Phaser.Scene): void {
+export function ensureGlattFiguren(scene: Phaser.Scene, spieler?: FigurWahl): void {
   const bilder = bildListe();
-  textur(scene, GLATT_SPIELER, SPIELER, bilder);
+  ensureGlattSpieler(scene, spieler);
   for (const v of ALLE_PASSANTEN) textur(scene, glattPassant(v), passantAussehen(v), bilder);
   for (const team of [0, 1] as const) for (let slot = 0; slot < 5; slot++) textur(scene, glattFussball(team, slot), fussballAussehen(team, slot), bilder);
   for (const [id, a] of Object.entries(LEHRKRAFT_AUSSEHEN)) textur(scene, glattLehrkraft(id), a, lehrkraftBilder());
@@ -46,7 +76,8 @@ export function ensureGlattFiguren(scene: Phaser.Scene): void {
 
 const skaliert = (img: Phaser.GameObjects.Image): Phaser.GameObjects.Image => img.setScale(1 / S);
 
-export const createGlattPlayer = (scene: Phaser.Scene): Phaser.GameObjects.Image => skaliert(scene.add.image(0, 0, GLATT_SPIELER, 'idle-s-0').setDepth(10));
+export const createGlattPlayer = (scene: Phaser.Scene, wahl?: FigurWahl): Phaser.GameObjects.Image =>
+  skaliert(scene.add.image(0, 0, ensureGlattSpieler(scene, wahl), 'idle-s-0').setDepth(10));
 export const createGlattPassant = (scene: Phaser.Scene, look: number): Phaser.GameObjects.Image => skaliert(scene.add.image(0, 0, glattPassant(look), 'idle-s-0').setDepth(4));
 export const createGlattFussballer = (scene: Phaser.Scene, team: 0 | 1, slot: number): Phaser.GameObjects.Image =>
   skaliert(scene.add.image(0, 0, glattFussball(team, slot), 'idle-s-0').setDepth(4));

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
+- Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.
+- Die Spielfigur hat jetzt Schuhe; weibliche Körperform mit schmaleren Schultern und Wimpern. Fahrrad mit Fahrer im gewählten Aussehen.
+- Spielstandscode Version 4 (28 Zeichen) nur bei eigener Figur; alte Codes bleiben gültig und laden die Standardfigur. Löst N24 (feste Spielfigur) für das Aussehen ab.
+- Tests: neu `tests/unit/figurenauswahl.test.ts`, E2E `spielsystem-figur.spec.ts`; Testschnittstelle `spielerTexturen()`.
+
 ## Unveröffentlicht – Szenen für neue Gebäude und Spezialmissionen (NS-2, 21.12.2026, 0.9.0-prototype unverändert)
 - Die 35 Aufträge der neuen Gebäude stellen ihre Aufgaben in der Sprache ihres Ortes: Wassertiefen im Weiher, Pfandkasse im Getränkemarkt, Beetreihen in der Gärtnerei, Fahrgäste im Bus, Briefe und Pakete in der Post, Löscheimer bei der Feuerwehr.
 - Die Aufgaben der Spezialmissionen passen jetzt zum Schauplatz im Dialog (18 Schritte, z. B. Kreidekartons im Materialraum, Pizza beim Stadtfest, Zahlenschloss im Labor); Dialoge unverändert.

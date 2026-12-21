@@ -11,6 +11,8 @@ import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
+import { FIGUR_EREIGNIS } from './figurenauswahl';
+import { stilWahl } from '../scenes/glatt/stil';
 import { Einblendungen, einblendungenFuer, type Einblendung } from './einblendungen';
 import { zieleVereinen } from '../missions/ziele';
 import { Abenteuerbuch } from './abenteuerbuch';
@@ -190,6 +192,7 @@ export class Hud {
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
           <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
+          ${progress && stilWahl() === 'glatt' ? '<button type="button" class="menu-resume menu-figur" data-testid="menu-figur">Figur ändern</button>' : ''}
           ${belohnung ? `<section class="menu-spezial" data-testid="menu-belohnung" aria-labelledby="menu-belohnung-titel" hidden>
             <h3 id="menu-belohnung-titel" data-testid="menu-belohnung-titel"></h3>
             <button type="button" class="menu-resume" data-testid="menu-belohnung-abbrechen">Abbrechen</button>
@@ -239,6 +242,9 @@ export class Hud {
     this.listen(this.resumeButton, 'click', () => this.setPaused(false));
     this.listen(q<HTMLButtonElement>('[data-testid="menu-worlds"]'), 'click', () => this.zurWeltenauswahl());
     this.listen(q<HTMLButtonElement>('[data-testid="menu-save"]'), 'click', () => this.showSaveCode());
+    const figurKnopf = this.root.querySelector<HTMLButtonElement>('[data-testid="menu-figur"]');
+    // FA-1: Figur ändern; die Auswahl liegt über dem Menü, das Spiel bleibt pausiert.
+    if (figurKnopf) this.listen(figurKnopf, 'click', () => this.root.dispatchEvent(new CustomEvent(FIGUR_EREIGNIS, { bubbles: true })));
     this.listen(q<HTMLButtonElement>('[data-testid="save-copy"]'), 'click', () => void this.copySaveCode());
     if (this.progress) {
       // HUD-1: Rang und XP im Statusblock; HUD-2: Tippen auf die Minimap öffnet die Karte im Abenteuerbuch.

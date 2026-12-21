@@ -9,6 +9,7 @@ import {
   emptyProgress,
   completeBegebenheit,
   recordMedal,
+  setFigur,
   recordMission,
   sameProgress,
   scoreGoal,
@@ -18,6 +19,7 @@ import {
   type ProgressState,
 } from './model';
 import type { BelohnungsId, Medaille } from './belohnung';
+import type { FigurWahl } from './figur';
 
 export type ProgressListener = (state: ProgressState, events: readonly ProgressEvent[]) => void;
 
@@ -107,6 +109,11 @@ export class ProgressStore {
   /** BS-E1: Ergebnis eines Belohnungsspiels (beste Medaille, keine XP). */
   recordMedal(id: BelohnungsId, medaille: Medaille | null): readonly ProgressEvent[] {
     return this.apply(recordMedal(this.current, id, medaille));
+  }
+
+  /** FA-1: Aussehen der Spielfigur ändern (Figurenauswahl, Menü „Figur ändern“). */
+  setFigur(figur: FigurWahl): void {
+    this.apply(setFigur(this.current, figur));
   }
 
   private apply(change: ProgressChange): readonly ProgressEvent[] {

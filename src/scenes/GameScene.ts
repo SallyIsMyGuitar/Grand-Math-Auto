@@ -29,7 +29,7 @@ import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, create
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
-import { createGlattFussballer, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher } from './glatt/glattFiguren';
+import { createGlattFussballer, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher, wechsleGlattSpieler } from './glatt/glattFiguren';
 import { stilWahl } from './glatt/stil';
 import { GlattFahrzeug } from './glatt/glattFahrzeuge';
 import { createBrunnen, createPixelFussballer, createPixelPassant, ensureFussballTextures, createPixelPlayer, createPixelVehicle, ensurePassantTextures, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
@@ -140,6 +140,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** TU-1: Tutorial am Spielanfang (Testschnittstelle, nur lesend). */
+  /** FA-1 (E2E): Texturname des Spielerbilds (glatter Stil), sonst null. */
+  get spielerTextur(): string | null {
+    return this.playerGfx instanceof Phaser.GameObjects.Image ? this.playerGfx.texture.key : null;
+  }
+
   get tutorialRef(): TutorialSteuerung | null {
     return this.tutorial;
   }
@@ -203,7 +208,7 @@ export class GameScene extends Phaser.Scene {
     // Pufferpixel. Nur auf der Pixel-Art-Karte; übrige Karten unverändert.
     this.glatt = this.pixel && stilWahl() === 'glatt';
     if (this.pixel) highpStandardPipeline(this.game);
-    if (this.glatt) ensureGlattFiguren(this);
+    if (this.glatt) ensureGlattFiguren(this, this.progress?.state.figur);
     if (model) {
       // O-1 (O-E1): Auf der Pixel-Art-Karte zeichnen die Chunks die ganze Fläche im Pixel-Art-Stil (Laufzeit-Muster,
       // Palette v2), unabhängig davon, ob die Weltschicht des Vertikalschnitts geladen ist.
@@ -261,7 +266,14 @@ export class GameScene extends Phaser.Scene {
     });
     this.belohnungsAnsicht?.destroy();
     this.belohnungsAnsicht = this.core.belohnungsPosten.length > 0 ? new BelohnungsAnsicht(this, this.core.belohnungsPosten) : null;
-    this.playerGfx = this.glatt ? createGlattPlayer(this) : this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
+    this.playerGfx = this.glatt ? createGlattPlayer(this, this.progress?.state.figur) : this.pixel ? createPixelPlayer(this, this.core.player.facing) : createPlayerGraphic(this);
+    // FA-1: Figur ändern (Menü) oder Spielstand laden wechselt das Aussehen der Spielfigur sofort (nur glatter Stil).
+    if (this.glatt && this.progress) {
+      const progress = this.progress;
+      this.cleanups.push(progress.onChange((st) => {
+        if (this.playerGfx instanceof Phaser.GameObjects.Image) wechsleGlattSpieler(this, this.playerGfx, st.figur);
+      }));
+    }
     // OV-3: Im glatten Stil zeichnet der Chunk den Brunnen; die Fahrzeugsprites werden weich gefiltert.
     this.brunnen = this.pixel && !this.glatt ? createBrunnen(this) : null;
     if (this.glatt) this.textures.get(SPRITE_ATLAS_KEY).setFilter(Phaser.Textures.FilterMode.LINEAR);
