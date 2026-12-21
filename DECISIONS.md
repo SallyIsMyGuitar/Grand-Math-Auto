@@ -1687,6 +1687,13 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | TU-E3 | „Nur beim ersten Start“ ohne dauerhafte Speicherung (N21, S-E3): Das Tutorial startet, wenn beim Betreten von Zahlenheim kein Fortschritt vorliegt. Wer einen Spielstandscode lädt, bekommt es nicht. Laufender Schritt bzw. „fertig“ und bereits gezeigte Ersthinweise liegen im `sessionStorage` des Tabs (`gma.tutorial`, `gma.tutorial.hinweise`) und verfallen mit dem Tab; der Spielstandscode bleibt unverändert. Abweichung von der Skizze (dort: Merker im Code): Ein Bit im Code hätte eine neue Codeversion verlangt, ohne Nutzen, weil ein geladener Code ohnehin nie leer ist. | TU-1; `DATENSCHUTZ.md` |
 | TU-E4 | Türen und Gebäude, Fahrzeuge, Spezialmissionen und Belohnungsspiele sind nicht Teil des Tutorials. Für Fahrzeug und Innenraum erscheint in einem neuen Spiel beim ersten Kontakt je eine einmalige Einblendung; Spezialmissionen und Belohnungsspiele haben bereits eigene Einblendungen. | TU-1 |
 
+## Fahrzeuge an die Spieloptik angleichen (20.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FZ-A1 | Auftrag des Game Directors vom 20.12.2026: „Die Fahrzeuge passen optisch nicht zum Rest des Spiels.“ Rückfragen ausdrücklich an Claude delegiert („du entscheidest über rückfragen selbst“). | FZ-1 |
+| FZ-E1 | Im glatten Stil werden alle Fahrzeuge (Kleinwagen, Lieferwagen, Bus, Traktor, Fahrrad, Feldtraktor) wie die Figuren zur Laufzeit gezeichnet (Canvas, vierfache Auflösung) statt als Atlas-Sprites. Sie drehen sich stufenlos mit der Fahrtrichtung; der weiche Schatten fällt immer nach Südosten. Pixel-Stil und Atlas bleiben unverändert. Entschieden von Claude nach Delegation (FZ-A1). | `src/scenes/glatt/fahrzeugGlatt.ts`, `glattFahrzeuge.ts`; `OPTIK_ZAHLENHEIM.md` 8 |
+| FZ-E2 | Kleinwagen im glatten Stil in sechs Lacken statt zwei (blau, creme, grün, gelb, türkis, lila), deterministisch aus der Reihenfolge; Rot bleibt der Spielfigur vorbehalten. Entschieden von Claude nach Delegation (FZ-A1). | `KLEINWAGEN_LACKE` |
+
 ## Langsamere Spielfigur (20.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

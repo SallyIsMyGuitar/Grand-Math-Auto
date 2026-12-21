@@ -85,7 +85,7 @@ Befund: Mittellinien liefen durch Kreuzungen und Einmündungen; an Knicken endet
 - `glattTiles.ts`: ruhige Bodenmaterialien in doppelter Auflösung (Asphalt neutral N3, Gehwegplatten, versetztes Pflaster, Rasen mit weichen Flecken, Sportrasen, Wald, Wasser mit Wellen, Acker, Kies, Gleise, Dachziegel, Blech).
 - `glattPainter.ts`: Gebäude und Plätze mit abgerundeten Ecken, Dächer mit Lichtverlauf, Bäume mit radialem Verlauf und Schlagschatten, Sträucher, Hecken, Laternen, Bänke, Blumenkübel, Marktstände mit Streifenmarkise und Volant, runde Poller, Schilder als abgerundete Plakette, Mittellinien mit runden Enden.
 - Weicher Gebäudeschatten: Maske in Viertelauflösung, weich hochskaliert (5/6 px nach Südosten, 38 %).
-- Die Pixel-Weltschicht des Vertikalschnitts und das Brunnen-Sprite entfallen im glatten Stil; Fahrzeugsprites werden weich gefiltert (Fahrzeuge: anderer Auftrag).
+- Die Pixel-Weltschicht des Vertikalschnitts und das Brunnen-Sprite entfallen im glatten Stil; Fahrzeuge zeichnet seit FZ-1 der glatte Stil selbst (Abschnitt 8).
 - Chunks: 512 px, doppelte Auflösung, höchstens 16 vorgehalten (`GLATT_CHUNKS`, `GLATT_AUFLOESUNG`).
 
 ### 7.4 Messung (Container, Software-WebGL, keine Gerätemessung)
@@ -102,3 +102,13 @@ Der einzelne Chunk ist schneller, wegen der kleineren Chunks werden mehr gebacke
 `tests/unit/world/strassen-darstellung.test.ts` (Mittellinien, Knick Sportallee/Parkstraße), `tests/unit/glatt-stil.test.ts` (Stilwahl, Bildnamen, Aussehen aller Lehrkräfte, Zeichnen ohne Fehler, Chunk ohne DOM), `tests/e2e/cross/zahlenheim-stil.spec.ts` (glatter Stil ohne Fehler, 512-px-Chunks, acht Lehrkräfte; Pixel-Stil im E2E-Build). E2E-Profil `chromium-ipad-landscape` vollständig: 395 bestanden.
 
 Bilder: `docs/zahlenheim/optik/ov-*.png`.
+
+## 8. Fahrzeuge im glatten Stil (FZ-1)
+Auftrag des Game Directors vom 20.12.2026: „Die Fahrzeuge passen optisch nicht zum Rest des Spiels.“ Befund: Im glatten Stil waren die Fahrzeuge weiterhin die Pixel-Sprites aus dem Atlas (V-01, F-1) mit schwarzer Treppenkontur, Rasterschatten und 32 Richtungsstufen, nur weich gefiltert; Gebäude, Stände und Figuren sind dagegen rund, mit Verlauf, dünner dunkler Kontur und weichem Schatten.
+
+- `src/scenes/glatt/fahrzeugGlatt.ts`: Kleinwagen (sechs Lacke: blau, creme, grün, gelb, türkis, lila; Rot bleibt der Spielfigur), Lieferwagen (blaue Kabine, heller Kasten), Stadtbus (rot, helles Dach mit Lüftern, Zielanzeige), Traktor (rot, große Hinterräder mit Profil, helles Kabinendach), Fahrrad mit Fahrerin bzw. Fahrer (rote Jacke, Mütze wie die Spielfigur) und abgestelltes Fahrrad. Draufsicht mit Verlauf quer zur Fahrtrichtung, gewölbtem Dach mit Glanz, Scheiben, Scheinwerfern und Rücklichtern; Kontur `#2e2c36` wie die Figuren. Grundmaße = Kollision (`VEHICLE_PARAMS`).
+- Zur Laufzeit in vierfacher Auflösung gezeichnet (`glattFahrzeuge.ts`, zusammen unter 2 MB Texturspeicher) und **stufenlos** nach der Fahrtrichtung gedreht statt in 32 Stufen. Der Bodenschatten ist ein eigenes, weiches Bild, das immer nach Südosten versetzt liegt wie bei Gebäuden und Figuren.
+- Gilt für fahrbare Fahrzeuge, Verkehr und den Feldtraktor (BE-1). Position auf Viertelpixel gerundet.
+- Pixel-Stil (`?stil=pixel`, E2E-Standard) und Atlas unverändert; Fahrphysik, Kollision und Verkehr unverändert.
+- Tests: `tests/unit/fahrzeuge-glatt.test.ts` (Maße wie die Kollision, alle Arten und Lacke samt Schatten im Rahmen, Lackwahl), `tests/e2e/cross/zahlenheim-stil.spec.ts` (glatter Stil mit Verkehr ohne Fehler).
+- Bilder: `docs/zahlenheim/optik/fz1-*.png` (aus dem Spiel, Stil `glatt`).
