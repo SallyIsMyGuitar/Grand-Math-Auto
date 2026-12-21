@@ -17,7 +17,7 @@ async function openTeacher(page: Page, id: string): Promise<void> {
   await teleport(page, p.x, p.y + 20);
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
   await frames(page, 3);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
 }
 

@@ -25,7 +25,7 @@ export const TUTORIAL_TEXTE: Readonly<Record<TutorialSchritt, SchrittText>> = {
   },
   lehrkraft: {
     touch: 'Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und tippe auf „Sprechen“.',
-    tasten: 'Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und drück L zum Sprechen.',
+    tasten: 'Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und drück E zum Sprechen.',
     ziele: { touch: ['action1'], tasten: ['action1'] },
   },
   annehmen: {
@@ -51,7 +51,7 @@ export const TUTORIAL_TEXTE: Readonly<Record<TutorialSchritt, SchrittText>> = {
   },
   buchAnsehen: {
     touch: 'Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch, wenn du fertig bist.',
-    tasten: 'Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch (B oder Esc), wenn du fertig bist.',
+    tasten: 'Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch (B oder Esc), wenn du fertig bist. Mit M kommst du jederzeit direkt zur Karte.',
     lage: 'oben',
   },
   sichern: {
@@ -79,7 +79,7 @@ export const ERSTHINWEISE = {
   fahrzeug: {
     text: 'Ein Fahrzeug!',
     touch: 'Tippe auf „Einsteigen“. Gas, Bremse und Aussteigen findest du dann rechts unten.',
-    tasten: 'L: Einsteigen · P: Gas · L: Bremsen · E: Aussteigen',
+    tasten: 'E: Einsteigen und Aussteigen · W: Gas · S oder Leertaste: Bremsen · A/D: Lenken',
   },
   raum: {
     text: 'Du bist drinnen!',

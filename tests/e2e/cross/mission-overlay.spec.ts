@@ -10,7 +10,7 @@ async function standNear(page: Page, kind: 'teacher' | 'terminal'): Promise<void
 }
 
 const accept = async (page: Page) => {
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await page.getByTestId('dialog-accept').click();
 };
 
@@ -30,12 +30,12 @@ for (const [kind, id, title] of [['teacher', 'mission-lehrkraft-01-brueche', 'Br
 test('Ablehnung (Schließen) und Generierungsfehler öffnen kein Overlay', async ({ page }) => {
   await openGame(page);
   await standNear(page, 'teacher');
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await page.getByTestId('dialog-close').click();
   expect((await snap(page)).mission).toMatchObject({ status: 'idle', overlayOpen: false, overlayCount: 0 });
 
   await failGeneration(page, true);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await page.getByTestId('dialog-accept').click();
   await expect(page.getByTestId('dialog-status')).toContainText('nicht erstellt');
   await expect(page.getByTestId('dialog')).toBeVisible();
@@ -53,14 +53,14 @@ test('Ablehnung (Schließen) und Generierungsfehler öffnen kein Overlay', async
 test('durchgehende Pause, unveränderte Position; gehaltene Tasten (Bewegung, L, P) werden zurückgesetzt', async ({ page, keys }) => {
   await openGame(page);
   await standNear(page, 'teacher');
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog-accept')).toBeVisible();
   await expect.poll(async () => (await snap(page)).dialogProviderId).not.toBeNull(); // Dialog vollständig offen, Welt pausiert
   const before = await snap(page);
   expect(before.paused).toBe(true);
   // Taste vor und während des Missionsbeginns gehalten (physisch weiter gedrückt).
   await keys.down('KeyD');
-  await keys.down('KeyP');
+  await keys.down('KeyW');
   await page.getByTestId('dialog-accept').click();
   await expect(page.locator('[data-ov="root"]')).toHaveCount(1);
   // K06: unmittelbar nach dem Öffnen gegen den Stand im Dialog vergleichen – auch ein einzelner Schritt im Übergang fiele auf.
@@ -74,10 +74,10 @@ test('durchgehende Pause, unveränderte Position; gehaltene Tasten (Bewegung, L,
   expect(a.simSteps).toBe(before.simSteps);
   // pauseChanges zählt nur Hud.setPaused(); eine Freigabe über onPauseChange erfasst erst der simSteps-Vergleich oben.
   expect(a.pauseChanges).toBe(before.pauseChanges);
-  // Weitere Tasteneingaben im Overlay (inkl. Enter, Leertaste, L, P, Autorepeat) erreichen die Spielsteuerung nicht.
-  for (const k of ['KeyL', 'KeyP', 'KeyW', 'Space', 'Enter', 'Digit1']) await page.keyboard.press(k);
-  await page.keyboard.down('KeyL');
-  await page.keyboard.down('KeyL'); // Autorepeat
+  // Weitere Tasteneingaben im Overlay (inkl. Enter, Leertaste, E, W, S, M, B, Autorepeat) erreichen die Spielsteuerung nicht.
+  for (const k of ['KeyE', 'KeyW', 'KeyS', 'KeyM', 'KeyB', 'Space', 'Enter', 'Digit1']) await page.keyboard.press(k);
+  await page.keyboard.down('KeyS');
+  await page.keyboard.down('KeyS'); // Autorepeat
   await frames(page, 15);
   const b = await snap(page);
   expect(b.simSteps).toBe(a.simSteps);
@@ -85,9 +85,9 @@ test('durchgehende Pause, unveränderte Position; gehaltene Tasten (Bewegung, L,
   expect(b.vehicles).toEqual(before.vehicles);
   expect(b.mode).toBe('onFoot');
   expect(b.input).toMatchObject({ axisX: 0, axisY: 0, action1Held: false, action2Held: false });
-  await page.keyboard.up('KeyL');
+  await page.keyboard.up('KeyS');
   await keys.up('KeyD');
-  await keys.up('KeyP');
+  await keys.up('KeyW');
 });
 
 test('HUD ist während der Bearbeitung nicht bedienbar; Escape und Menü pausieren/entsperren nicht', async ({ page }) => {
@@ -132,7 +132,7 @@ test('Browser-Hintergrundwechsel verliert die Mission nicht und gibt die Welt ni
 test('K01: ausfallende Zufallsquelle (einmalig) → Meldung im Dialog, kein pageerror, erneute Annahme gelingt', async ({ page }) => {
   const errors = await openGame(page);
   await standNear(page, 'teacher');
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog-accept')).toBeVisible();
   await page.evaluate(() => {
     const original = crypto.getRandomValues.bind(crypto);
@@ -153,7 +153,7 @@ test('K01: ausfallende Zufallsquelle (einmalig) → Meldung im Dialog, kein page
 test('K05: Fehler beim Overlay-Aufbau → Dialog modal wiederhergestellt (HUD inert), Pause und Sperre bleiben, erneute Annahme gelingt', async ({ page }) => {
   await openGame(page);
   await standNear(page, 'teacher');
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog-accept')).toBeVisible();
   const before = await snap(page);
   await page.evaluate(() => {
@@ -182,7 +182,7 @@ test('K05: Fehler beim Overlay-Aufbau → Dialog modal wiederhergestellt (HUD in
 test('K04: Dialog mit ausschließlich „Schließen“ (Annehmen ausgeblendet): Tab und Shift+Tab bleiben im Dialog', async ({ page }) => {
   await openGame(page);
   await standNear(page, 'teacher');
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog-accept')).toBeVisible(); // Dialog vollständig aufgebaut, erst dann ausblenden
   await expect.poll(async () => (await snap(page)).dialogProviderId).not.toBeNull();
   // Zustand wie im Vorschau-Rückfall (kein Angebot): „Annehmen“ ist ausgeblendet.

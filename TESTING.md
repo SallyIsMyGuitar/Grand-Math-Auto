@@ -81,7 +81,7 @@ Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumen
 - [ ] Verhalten bei App-Wechsel, Sperren, Tab-Wechsel: Eingabe wird gelöst, Menü öffnet sich
 - [ ] Aktionstasten treffsicher (Einsteigen/Beschleunigen/Bremsen/Aussteigen), Zustand „deaktiviert“ erkennbar
 - [ ] Kontrast und Lesbarkeit im Freien/bei geringer Helligkeit; Farbe nie einziges Signal
-- [ ] Hardwaretastatur am iPad (WASD/Pfeile/L/P/Esc)
+- [ ] Hardwaretastatur am iPad (WASD/Pfeile, E, W/S im Fahrzeug, Leertaste, B, M, Esc)
 - [ ] Fahrverhalten (Tempo, Lenkung) als Spielgefühl beurteilen – Werte sind vorläufig (O06)
 - [ ] **Eingabe-Reset (GMA-P1-01):** Finger/Taste halten, dann App-Wechsel, Home-Geste, Kontrollzentrum, Benachrichtigung, Sperren, Hardwaretastatur trennen: Nach Rückkehr bewegt sich nichts von allein; Menü ist offen.
 - [ ] **Systemgesten und Mehrfinger (nativ):** Vier-/Fünf-Finger-Gesten, Kanten-Wischen (Dock, App-Wechsler), Stage Manager, Split View, Pencil-Eingaben, Palm Rejection: Joystick/Aktionstasten bleiben konsistent, kein hängender Finger (pointercancel/lostpointercapture treten real auf).

@@ -36,7 +36,7 @@ test('führt durch alle sieben Schritte bis zum Spielstandscode', async ({ page 
   // 2 → 3: Ansprechen.
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
   await frames(page, 3);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
   await schritt(page, 'annehmen');
   await expect(page.getByTestId('dialog-size-3')).toHaveClass(/tutorial-ziel/);

@@ -14,7 +14,7 @@ Rahmen: Zahlenheim, neues Spiel ohne Spielstandscode; jederzeit „Tutorial übe
 
 ### 2 – Lehrkraft finden
 - **iPad:** Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und tippe auf „Sprechen“.
-- **Rechner:** Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und drück L zum Sprechen.
+- **Rechner:** Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und drück E zum Sprechen.
 - **Weiter, wenn:** Gespräch mit einer Lehrkraft geöffnet
 - **Hervorgehoben:** action1
 
@@ -42,7 +42,7 @@ Rahmen: Zahlenheim, neues Spiel ohne Spielstandscode; jederzeit „Tutorial übe
 
 ### 6 – Abenteuerbuch ansehen
 - **iPad:** Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch, wenn du fertig bist.
-- **Rechner:** Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch (B oder Esc), wenn du fertig bist.
+- **Rechner:** Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch (B oder Esc), wenn du fertig bist. Mit M kommst du jederzeit direkt zur Karte.
 - **Weiter, wenn:** Buch geschlossen
 
 ### 7 – Menü öffnen
@@ -68,7 +68,7 @@ Rahmen: Zahlenheim, neues Spiel ohne Spielstandscode; jederzeit „Tutorial übe
 ### Erstes Fahrzeug in Reichweite
 - **Titel:** Ein Fahrzeug!
 - **iPad:** Tippe auf „Einsteigen“. Gas, Bremse und Aussteigen findest du dann rechts unten.
-- **Rechner:** L: Einsteigen · P: Gas · L: Bremsen · E: Aussteigen
+- **Rechner:** E: Einsteigen und Aussteigen · W: Gas · S oder Leertaste: Bremsen · A/D: Lenken
 
 ### Erster Innenraum
 - **Titel:** Du bist drinnen!
