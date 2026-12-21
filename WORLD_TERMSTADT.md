@@ -1,10 +1,10 @@
 # Spielwelt Termstadt (Welt 2) – Weltkonzept
 
-**Stand:** 21.12.2026 · **Status:** Konzept (Paket W2-1), **nicht gebaut**; Abnahme durch den Game Director vor dem Kartenbau (W2-3) · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
+**Stand:** 21.12.2026 · **Status:** Konzept (Paket W2-1), vom Game Director abgenommen (W2-F1, 21.12.2026), **nicht gebaut**; Details mit „offen“ werden beim Kartenbau (W2-3) entschieden · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
 Dieses Dokument beschreibt die geplante Spielwelt Termstadt. Nichts davon ist im Spiel umgesetzt. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
 
-**Lesart der Kennzeichen:** ohne Kennzeichen = Vorschlag zur Abnahme; **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W2-3) oder später entschieden.
+**Lesart der Kennzeichen:** ohne Kennzeichen = abgenommene Planung (W2-F1); **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W2-3) oder später entschieden.
 
 ## 1. Stadtcharakter und Spielgefühl
 - Termstadt ist eine **mittelgroße, fiktive Flussstadt** in Bayern: historische Altstadt mit Stadtmauer am Nordufer, Bahnhof, Burgberg mit Sternwarte, Neubausiedlung und Gewerbehafen am Südufer (W-E6). Kein Nachbau eines realen Orts (N05); reale Bauwerke dürfen gestalterische Vorlage sein (AGENTS.md).
