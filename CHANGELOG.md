@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Anforderungsniveau Zahlenheim (AN-1, 21.12.2026, 0.9.0-prototype unverändert)
+- Alle 41 Generatorfamilien gegen LehrplanPLUS Realschule 5/6 und die Zielgruppe Jahrgangsstufe 7 geprüft. Themen passen; zu leichte, triviale oder unnötig sperrige Aufgaben angepasst (AN-E1 bis AN-E6).
+- Ganze Zahlen verlangen negative Zahlen, neue Sachaufgaben Quiz, Konto, Tauchboot und Kühlraum; Brüche mit Hauptnenner höchstens 60; Größen in Kommaschreibweise und mit Einheiten derselben Größenart; Flächen aus Kästchen mit 2 bis 5 cm Kantenlänge; Diagrammvergleich mit drei Werten; Radien und Preise mit Komma.
+- Behoben: M05-GRO-05 Niveau 1 fragte manchmal nach derselben Anzahl wie gegeben (Befund aus NS-1).
+- Ortstexte angepasst (Blumenstand, Post, Pfarrfest, Supermarkt, Laden, Obststand, Kästchenaufgaben); Klassen 7a bis 7c statt 5a bis 6b.
+- Tests: neu `tests/unit/anforderungsniveau.test.ts`. Vergleichs-Fingerprints der geänderten Familien neu berechnet; ein Vergleich aller Familien mit 200 Seeds je Niveau zeigt Abweichungen nur bei den genannten Familien.
+
 ## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.
 - Die Spielfigur hat jetzt Schuhe; weibliche Körperform mit schmaleren Schultern und Wimpern. Fahrrad mit Fahrer im gewählten Aussehen.

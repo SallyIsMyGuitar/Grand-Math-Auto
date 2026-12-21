@@ -7,14 +7,19 @@
 
 import type { RandomSource } from '../random';
 import type { ZwDraft } from './zwHelpers';
-import { optionen, punkt, satz, skizze, zwGenerator } from './zwHelpers';
+import { mul } from '../rational';
+import { maszzahlKatex, maszzahlText } from '../units';
+import { bruch, optionen, punkt, satz, skizze, zwGenerator } from './zwHelpers';
 
 const GENERATOR_ID = 'M05-FIG-03';
 
 function rd(rand: RandomSource): ZwDraft {
   const gesuchtD = rand.bool();
-  const r = rand.int(2, 15);
-  const d = 2 * r;
+  // Halbe Zentimeter: ungerade Durchmesser und Radien in Kommaschreibweise kommen vor (AN-E5).
+  const radius = bruch(rand.int(5, 40), 2);
+  const durchmesser = mul(radius, bruch(2, 1));
+  const [r, d] = [maszzahlText(radius), maszzahlText(durchmesser)];
+  const [rTex, dTex] = [maszzahlKatex(radius), maszzahlKatex(durchmesser)];
   const w = (rand.int(0, 7) * 45 * Math.PI) / 180;
   const A = punkt('A', 4 * Math.cos(w), 4 * Math.sin(w));
   const B = punkt('B', -4 * Math.cos(w), -4 * Math.sin(w));
@@ -24,15 +29,15 @@ function rd(rand: RandomSource): ZwDraft {
     : skizze({ punkte: [M, A, B], kreise: [{ mittelpunkt: 'M', radius: 4, flaeche: false }], linien: [{ von: 'A', bis: 'B', art: 'strecke', name: null, stil: 'markiert' }], streckenText: [{ von: 'M', bis: 'A', text: `d = ${d} cm` }] });
   return {
     variant: gesuchtD ? 'durchmesser' : 'radius',
-    params: { r, gesuchtD, w: Math.round((w * 180) / Math.PI) },
+    params: { r: radius, gesuchtD, w: Math.round((w * 180) / Math.PI) },
     prompt: gesuchtD ? `Ein Kreis hat den Radius r = ${r} cm. Berechne den Durchmesser d. Gib das Ergebnis in cm an.` : `Ein Kreis hat den Durchmesser d = ${d} cm. Berechne den Radius r. Gib das Ergebnis in cm an.`,
     figure,
-    antwort: { art: 'zahl', wert: gesuchtD ? d : r },
+    antwort: { art: 'dezimal', wert: gesuchtD ? durchmesser : radius },
     hint1: { text: 'Der Durchmesser geht durch den Mittelpunkt M und verbindet zwei Punkte der Kreislinie. Er besteht aus zwei Radien.', formula: null },
     hint2: { text: gesuchtD ? 'Verdopple den Radius.' : 'Halbiere den Durchmesser.', formula: 'd = 2 \\cdot r' },
     solution: gesuchtD
-      ? [{ text: 'Durchmesser:', formula: `d = 2 \\cdot ${r}\\,\\text{cm} = ${d}\\,\\text{cm}` }, satz(`Der Durchmesser beträgt ${d} cm.`)]
-      : [{ text: 'Radius:', formula: `r = ${d}\\,\\text{cm} : 2 = ${r}\\,\\text{cm}` }, satz(`Der Radius beträgt ${r} cm.`)],
+      ? [{ text: 'Durchmesser:', formula: `d = 2 \\cdot ${rTex}\\,\\text{cm} = ${dTex}\\,\\text{cm}` }, satz(`Der Durchmesser beträgt ${d} cm.`)]
+      : [{ text: 'Radius:', formula: `r = ${dTex}\\,\\text{cm} : 2 = ${rTex}\\,\\text{cm}` }, satz(`Der Radius beträgt ${r} cm.`)],
   };
 }
 
@@ -72,30 +77,35 @@ function begriff(rand: RandomSource): ZwDraft {
   };
 }
 
+/** Radien in Zehntel (Meter) bzw. halben Zentimetern. */
 const SACH = [
-  { was: 'Ein rundes Beet', einheit: 'm', r: [2, 6] },
-  { was: 'Ein runder Tisch', einheit: 'cm', r: [40, 70] },
-  { was: 'Ein Riesenrad', einheit: 'm', r: [10, 30] },
-  { was: 'Eine Pizza', einheit: 'cm', r: [12, 20] },
-  { was: 'Ein Kreisverkehr', einheit: 'm', r: [10, 25] },
+  { was: 'Ein rundes Beet', einheit: 'm', nenner: 10, r: [12, 58] },
+  { was: 'Ein runder Tisch', einheit: 'cm', nenner: 2, r: [81, 139] },
+  { was: 'Ein Riesenrad', einheit: 'm', nenner: 10, r: [105, 295] },
+  { was: 'Eine Pizza', einheit: 'cm', nenner: 2, r: [25, 39] },
+  { was: 'Ein Kreisverkehr', einheit: 'm', nenner: 10, r: [105, 245] },
 ] as const;
 
 function sach(rand: RandomSource): ZwDraft {
   const k = rand.pick(SACH);
-  const r = rand.int(k.r[0], k.r[1]);
+  const zaehler = rand.int(k.r[0], k.r[1]);
+  const radius = bruch(zaehler % k.nenner === 0 ? zaehler + 1 : zaehler, k.nenner);
+  const durchmesser = mul(radius, bruch(2, 1));
+  const [r, d] = [maszzahlText(radius), maszzahlText(durchmesser)];
+  const [rTex, dTex] = [maszzahlKatex(radius), maszzahlKatex(durchmesser)];
   const gesuchtD = rand.bool();
   return {
     variant: 'sachaufgabe',
-    params: { was: k.was, r, gesuchtD },
+    params: { was: k.was, r: radius, gesuchtD },
     prompt: gesuchtD
       ? `${k.was} hat einen Radius von ${r} ${k.einheit}. Wie groß ist der Durchmesser? Gib das Ergebnis in ${k.einheit} an.`
-      : `${k.was} hat einen Durchmesser von ${2 * r} ${k.einheit}. Wie groß ist der Radius? Gib das Ergebnis in ${k.einheit} an.`,
-    antwort: { art: 'zahl', wert: gesuchtD ? 2 * r : r },
+      : `${k.was} hat einen Durchmesser von ${d} ${k.einheit}. Wie groß ist der Radius? Gib das Ergebnis in ${k.einheit} an.`,
+    antwort: { art: 'dezimal', wert: gesuchtD ? durchmesser : radius },
     hint1: { text: 'Der Durchmesser ist doppelt so lang wie der Radius.', formula: 'd = 2 \\cdot r' },
     hint2: { text: gesuchtD ? 'Verdopple den Radius.' : 'Halbiere den Durchmesser.', formula: null },
     solution: gesuchtD
-      ? [{ text: 'Durchmesser:', formula: `d = 2 \\cdot ${r}\\,\\text{${k.einheit}} = ${2 * r}\\,\\text{${k.einheit}}` }, satz(`Der Durchmesser beträgt ${2 * r} ${k.einheit}.`)]
-      : [{ text: 'Radius:', formula: `r = ${2 * r}\\,\\text{${k.einheit}} : 2 = ${r}\\,\\text{${k.einheit}}` }, satz(`Der Radius beträgt ${r} ${k.einheit}.`)],
+      ? [{ text: 'Durchmesser:', formula: `d = 2 \\cdot ${rTex}\\,\\text{${k.einheit}} = ${dTex}\\,\\text{${k.einheit}}` }, satz(`Der Durchmesser beträgt ${d} ${k.einheit}.`)]
+      : [{ text: 'Radius:', formula: `r = ${dTex}\\,\\text{${k.einheit}} : 2 = ${rTex}\\,\\text{${k.einheit}}` }, satz(`Der Radius beträgt ${r} ${k.einheit}.`)],
   };
 }
 

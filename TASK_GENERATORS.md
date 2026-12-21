@@ -32,11 +32,11 @@ Geplant (noch nicht implementiert): M05-GRO-01 bis M05-GRO-05, M05-GEO-01 bis M0
 Generator-ID; Themen-ID; Jahrgangsstufe; Profilzuordnung („alle“); Schwierigkeitsstufe 1–3; Seed; stabiler kanonischer Fingerprint (16 Hex-Zeichen) **ausschließlich aus dem präsentierten Aufgabeninhalt** – `prompt`, `promptFormula`, `figure`, `answerType`, `requiredForm`, `targetDenominator`, `choices` (Anzeigetexte der Antwortmöglichkeiten in Präsentationsreihenfolge); unabhängig von Seed, Generator-ID, Stufe, interner Variantenbezeichnung, Hinweisen, Musterlösung und von der ID der richtigen Antwort (maßgeblich ist T51, ergänzt durch T57 und T63); kanonische mathematische Parameter (`params`, JSON-kompatibel); Aufgabenvariante; Aufgabentext und optionale KaTeX-Formel getrennt; Antworttyp (`number`, `fraction`); erwarteter Wert (exakt rational, kanonisch); geforderte Darstellungsform (`integer`, `fraction_reduced`, `fraction_denominator`, `any`); Zielnenner; Taschenrechnerkennzeichnung (alle Aufgaben dieses Pakets: „Ohne Taschenrechner“); zwei gestufte Hinweise; vollständige dynamische Musterlösung (Rechenschritte mit Text und Formel getrennt, alle Gleichungsketten mathematisch geprüft).
 
 ### Parameterbereiche und Varianten je Familie
-**M05-INT-01** – Stufe 1: zwei Operanden −20…20, Operation +/−, alle vier Vorzeichenkombinationen, null zugelassen. Stufe 2: Sachkontexte (Temperatur, Höhe, Kontostand als Punktekonto ohne Geldmechanik, Zahlengerade), Startwert −40…40, Änderung ±1…55 (Beträge ≤ 100), Antwort mit Einheit und Antwortsatz. Stufe 3: 3–4 Operanden −20…20, schrittweise Lösung von links nach rechts.
-**M05-INT-02** – Stufe 1: Faktoren/Divisoren/Quotienten −12…12, Divisor ≠ 0, null als Faktor und Dividend, Division rückwärts konstruiert. Stufe 2: Sachkontexte gleichmäßige Temperaturänderung (Division, Stunden 2–8; Multiplikation, Stunden 2–6; |Gesamt| ≤ 100). Stufe 3: Kette aus zwei Operationen (· und :), alle Zwischenergebnisse ganzzahlig.
-**M05-INT-03** – Stufe 1: a ± b·c (b, c ≠ 0), Punkt vor Strich. Stufe 2: mehrschrittige Sachaufgabe (Kisten/Flaschen). Stufe 3: 3–4 Operationen mit Klammern und negativen Zahlen (drei Muster, u. a. Klammer mit Produkt und Division; Divisoren > 1, Divisionen ganzzahlig).
-**M06-FRAC-01** – Stufe 1: vollständig kürzen (Ausgangsnenner 2–20, Kürzungsfaktor 2–5) oder erweitern mit Faktor 2–5. Stufe 2: erweitern auf Zielnenner ≤ 120 (Vielfaches des gekürzten Nenners). Stufe 3: vollständig kürzen und anschließend auf Zielnenner ≤ 120 erweitern. Formregel: Kürzungsaufgaben verlangen den vollständig gekürzten Endbruch (`fraction_reduced`); Erweiterungsaufgaben verlangen ausdrücklich die ungekürzte Zielform (`fraction_denominator`).
-**M06-FRAC-02** – Stufe 1: gleichnamige Brüche (Nenner 2–20). Stufe 2: ungleichnamige Brüche oder Sachkontext Wanderstrecke; kgN ≤ 120. Stufe 3: drei Brüche mit drei verschiedenen Nennern, kgN ≤ 120. Konstruierte Sonderfälle: ganzzahlige Ergebnisse, Ergebnis null, negative Ergebnisse, unechte Brüche; Endbruch stets vollständig gekürzt (`fraction_reduced`); Zähler = Nenner wird ausgeschlossen.
+**M05-INT-01** – Stufe 1: zwei Operanden −20…20, Operation +/−, alle vier Vorzeichenkombinationen, null zugelassen; zwei natürliche Zahlen nur als Differenz mit nichtpositivem Ergebnis (AN-E2). Stufe 2: Sachkontexte Temperatur (−18…16 °C), Tauchboot (−95…−4 m), Girokonto (−90…90 €), Zahlengerade (−50…50); Änderung mindestens 3 im Betrag, Start oder Ergebnis negativ, Antwort mit Einheit und Antwortsatz. Stufe 3: 3–4 Operanden −20…20, schrittweise Lösung von links nach rechts.
+**M05-INT-02** – Stufe 1: Beträge der Faktoren/Divisoren/Quotienten 2…12, mindestens eine Zahl negativ, null als Faktor oder Dividend in etwa jeder 20. Aufgabe, Division rückwärts konstruiert (AN-E2). Stufe 2: gleichmäßige Abnahme (Kühlraum, Tauchboot, Vereinskonto) über 3–9 Zeiteinheiten, Division oder Multiplikation, Ergebnis immer negativ. Stufe 3: Kette aus zwei Operationen (· und :), alle Zwischenergebnisse ganzzahlig.
+**M05-INT-03** – Stufe 1: a ± b·c (b, c ≠ 0), Punkt vor Strich. Stufe 2: mehrschrittige Sachaufgabe Start + n₁ · a − n₂ · b (`sachkontext-quiz`, `sachkontext-konto`) mit negativen Start- und Ergebniswerten (AN-E2). Stufe 3: 3–4 Operationen mit Klammern und negativen Zahlen (drei Muster, u. a. Klammer mit Produkt und Division; Divisoren > 1, Divisionen ganzzahlig).
+**M06-FRAC-01** – Stufe 1: vollständig kürzen (Ausgangsnenner 2–20, Kürzungsfaktor 2–5) oder erweitern mit Faktor 2–5. Stufe 2: erweitern auf Zielnenner ≤ 120 (Vielfaches des gekürzten Nenners, Erweiterungsfaktor ≤ 12, AN-E3). Stufe 3: vollständig kürzen und anschließend auf Zielnenner ≤ 120 erweitern (Faktor ≤ 12). Formregel: Kürzungsaufgaben verlangen den vollständig gekürzten Endbruch (`fraction_reduced`); Erweiterungsaufgaben verlangen ausdrücklich die ungekürzte Zielform (`fraction_denominator`).
+**M06-FRAC-02** – Stufe 1: gleichnamige Brüche (Nenner 3–16). Stufe 2: ungleichnamige Brüche oder Sachkontext Wanderstrecke; kgN ≤ 60. Stufe 3: drei Brüche mit drei verschiedenen Nennern, kgN ≤ 60 (AN-E3). Konstruierte Sonderfälle: ganzzahlige Ergebnisse (etwa 10 %), Ergebnis null (etwa 5 %), negative Ergebnisse, unechte Brüche; Endbruch stets vollständig gekürzt (`fraction_reduced`); Zähler = Nenner wird ausgeschlossen.
 
 ### Mathematische Referenzfälle
 Die Beispiele aus dem Entwicklungsauftrag ((−8)+13=5, 7−(−4)=11, (−9)−6=−15, (−17)−(−9)+14−8=−2, (−7)·6=−42, (−48):(−6)=8, 0:(−7)=0, (−8)·(−6):(−4)=−12, 5+3·4=17, 18−[3·(−4)+5]=25, 4·12−7=41, 12/18=2/3, 2/3→Nenner 15 = 10/15, 12/18→Nenner 30 = 20/30, 2/7+3/7=5/7, 3/4+1/6=11/12, 1/3+1/4=7/12, 5/6−1/4+1/3=11/12) sind als unabhängige Referenztests festgeschrieben (tests/unit/mathReference.ts, tests/unit/math-generators.test.ts).
@@ -74,8 +74,8 @@ Themen-ID für alle fünf Familien: **RS-M5-LB4**, Profil „alle“, Jahrgangss
 
 ### Varianten und Parameterbereiche je Familie
 - **M05-GRO-01** – Stufe 1: `einheit-waehlen` (passende Maßeinheit zu einer Alltagssituation; vier Einheitenzeichen,
-  genau eine aus der richtigen Größenart) und `masszahl-einheit` (vier Aussagen zur Unterscheidung von Maßzahl und
-  Maßeinheit). Stufe 2: `plausibel-geld`, `plausibel-masse`, `plausibel-laenge`, `plausibel-zeit`,
+  Ablenker zuerst aus derselben Größenart, AN-E4) und `masszahl-einheit` (dieselbe Größe in einer anderen Einheit;
+  vier Maßzahlen mit der neuen Maßeinheit). Stufe 2: `plausibel-geld`, `plausibel-masse`, `plausibel-laenge`, `plausibel-zeit`,
   `plausibel-hohlmass` (je zwei Alltagsszenarien, vier Angaben derselben Einheit in unterschiedlichen
   Zehnerpotenzen). Stufe 3: `groesste` und `kleinste` (vier Angaben derselben Größenart in verschiedenen Einheiten
   mit exakt verschiedenen Werten). Immer vier Antwortmöglichkeiten, IDs A–D nach Präsentationsreihenfolge.
@@ -85,8 +85,9 @@ Themen-ID für alle fünf Familien: **RS-M5-LB4**, Profil „alle“, Jahrgangss
   Stufe 3: `gemischte-einheiten` (z. B. 2 h 35 min → min) und `sachkontext` (fünf Alltagsszenarien). Alle fünf
   Größenarten (Geld, Masse, Länge, Zeit, Hohlmaß) treten auf; die Zieleinheit ist stets vorgegeben, die Antwort ist
   eine Maßzahl.
-- **M05-GRO-03** – Stufe 1: `summe`, `differenz`, `vielfaches` (Faktor 2–6), `teilung` (Divisor 2–9, Dividend
-  rückwärts konstruiert) in derselben Einheit, ganzzahlig. Stufe 2: `verschiedene-einheiten` und `sachaufgabe`
+- **M05-GRO-03** – Stufe 1: `summe`, `differenz`, `vielfaches` (Faktor 3–8), `teilung` (Divisor 3–9, Dividend
+  rückwärts konstruiert) in derselben Einheit; €, t, kg, km, m, dm, cm, hℓ, ℓ in Kommaschreibweise, g, mg, mm, mℓ und
+  Zeiten ganzzahlig, keine Cent-Beträge (AN-E4). Stufe 2: `verschiedene-einheiten` und `sachaufgabe`
   (Umrechnung in eine gemeinsame Einheit, Kommaschreibweise, alltagstaugliche Einheitenpaare). Stufe 3:
   `mehrschrittig` (Anzahl · Masse je Stück + Verpackung) und `tabelle` (deklarative Tabelle mit zwei bis drei
   Posten). Nur gleichartige Größen, stets positive Ergebnisse, kein Divisor null.
@@ -95,7 +96,7 @@ Themen-ID für alle fünf Familien: **RS-M5-LB4**, Profil „alle“, Jahrgangss
   (cm → km) und `modell` (cm → m). Stufe 3: `karte-mehrschrittig` (zwei Teilstücke, cm → km) und `vergroesserung`
   (Maßstab 2 : 1 bis 10 : 1, Bildlänge so begrenzt, dass höchstens 3 cm Wirklichkeit entstehen, Antwort in mm).
 - **M05-GRO-05** – Stufe 1: `vervielfachen` und `teilen` (Wert für eine Einheit ganzzahlig, alle Zwischenwerte
-  ganzzahlig). Stufe 2: `dreisatz-geld`, `dreisatz-masse`, `dreisatz-laenge`, `dreisatz-zeit`, `dreisatz-hohlmass`
+  ganzzahlig, gesuchte Anzahl ungleich der gegebenen). Stufe 2: `dreisatz-geld`, `dreisatz-masse`, `dreisatz-laenge`, `dreisatz-zeit`, `dreisatz-hohlmass`
   (Wert für eine Einheit mit einer oder zwei Nachkommastellen, beide Richtungen). Stufe 3: `dreisatz-einheiten`
   (Dreisatz plus Umrechnung g → kg) und `dreisatz-tabelle` (zwei Tabellenzeilen zur Kontrolle, Hochrechnung,
   Umrechnung, Plausibilitätskontrolle).
@@ -186,7 +187,7 @@ Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigIn
 | M06-ALG-02 | RS-M6-LB5 | 6 | Termumformungen und Termäquivalenz (Single Choice) | ebenda | implementiert |
 
 ### Varianten und Parameterbereiche
-- **M06-ALG-01** – Stufe 1: `termwert-natuerlich` (T(x) = a·x + b, a 2…9, b 2–15, x 2–9), `termwert-ganzzahl` (x −9…−1, b ≠ 0, negative Einsetzwerte geklammert), `term-zuordnung` (sprachliche Beschreibung → vier Terme, a ≠ b). Stufe 2: `termwert-klammer` (f·(x ± c) + b, Klammer zuerst, x negativ), `termwert-dezimal` (Dezimalkoeffizient 0,5…4,5 in Halben, Ergebnis „any“), `sachkontext-kino/-schwimmbad/-fahrrad` (Grundpreis + Stückpreis · Anzahl, Punkt vor Strich). Stufe 3: `wertetabelle` (Tabelle mit genau einer gesuchten Zelle, x 0–12 ohne Doppelungen), `darstellungswechsel` (Sachtext → Term → Tabelle), `termwert-mehrfach` (Klammer + zwei Produkte), `geometrie-zusammenhang` (Rechteckumfang u(x) = 2·(x + c) + 2·f).
+- **M06-ALG-01** – Stufe 1: `termwert-natuerlich` (T(x) = a·x + b, a 2…9, b 2–15, x 2–9), `termwert-ganzzahl` (x −9…−1, b ≠ 0, negative Einsetzwerte geklammert), `term-zuordnung` (sprachliche Beschreibung → vier Terme, a ≠ b). Stufe 2: `termwert-klammer` (f·(x ± c) + b, Klammer zuerst, x negativ), `termwert-dezimal` (Dezimalkoeffizient 0,5…4,5 in Halben, Ergebnis „any“), `sachkontext-kino/-schwimmbad/-fahrrad` (Grundpreis + Stückpreis · Anzahl, Stückpreis 3,50 € bis 9,50 €, Punkt vor Strich). Stufe 3: `wertetabelle` (Tabelle mit genau einer gesuchten Zelle, x 0–12 ohne Doppelungen), `darstellungswechsel` (Sachtext → Term → Tabelle), `termwert-mehrfach` (Klammer + zwei Produkte), `geometrie-zusammenhang` (Rechteckumfang u(x) = 2·(x + c) + 2·f).
 - **M06-ALG-02** – ausschließlich Single Choice mit vier Optionen (Anzeigetext + KaTeX-Formel), genau einer richtigen, deterministisch gemischt. Stufe 1: `zusammenfassen`, `rechengesetze-kommutativ-addition/-multiplikation/-assoziativ-addition` (wahre Gesetzesaussage unter drei falschen), `aequivalenz-einfach`. Stufe 2: `ausmultiplizieren`, `ausklammern` (Distributivgesetz beide Richtungen), `summanden-umformen`. Stufe 3: `rechengesetze-kombinieren`, `gegenbeispiel` (zwei verschiedene lineare Terme, konstruiert mit ganzzahliger Gleichstelle; vier Aussagen zu zwei konkreten Belegungen, genau eine gültiges Gegenbeispiel mit verschiedenen Termwerten), `fehler-erkennen` (Schülerbehauptung ist nachweisbar falsch, per Test geprüft).
 
 ### Interne Termdarstellung und Datenvertrag

@@ -7,10 +7,13 @@ import type { GeneratorDefinition, GeneratorRequest, MathTask } from '../types';
 import { fromInteger } from '../rational';
 import { formatInteger, katexInteger } from '../formatting';
 import { createRandom } from '../random';
-import { buildTask, divKatex, mulKatex, plainSigned, nonZeroInt } from './helpers';
+import { buildTask, divKatex, mulKatex, plainSigned } from './helpers';
 
 const GENERATOR_ID = 'M05-INT-02';
 const TOPIC_ID = 'RS-M5-LB2';
+
+/** Niveau 1: Höchstens jede 20. Aufgabe enthält die Null (Nullregel bleibt vertreten). */
+const NULL_ANTEIL = 20;
 
 function divisorsOf(n: number, max: number): number[] {
   const abs = Math.abs(n);
@@ -41,6 +44,31 @@ function nonZeroMagnitude(
   return rand.bool() ? magnitude : -magnitude;
 }
 
+interface Abnahme {
+  readonly id: string;
+  readonly was: string;
+  readonly einheit: string;
+  /** Betrag der Änderung je Zeiteinheit (kleinster, größter Wert). */
+  readonly je: readonly [number, number];
+  readonly jede: string;
+  readonly zeitEinzahl: string;
+  readonly zeitMehrzahl: string;
+  readonly zeitDativ: string;
+}
+
+/** Sachkontexte mit gleichmäßiger Abnahme (Niveau 2). */
+const ABNAHMEN: readonly Abnahme[] = [
+  { id: 'temperatur', was: 'Die Temperatur in einem Kühlraum', einheit: '°C', je: [2, 6], jede: 'jede Stunde', zeitEinzahl: 'Stunde', zeitMehrzahl: 'Stunden', zeitDativ: 'Stunden' },
+  { id: 'tauchboot', was: 'Die Höhe eines Tauchboots', einheit: 'm', je: [4, 15], jede: 'jede Minute', zeitEinzahl: 'Minute', zeitMehrzahl: 'Minuten', zeitDativ: 'Minuten' },
+  { id: 'kontostand', was: 'Der Kontostand eines Vereins', einheit: '€', je: [6, 25], jede: 'jeden Monat', zeitEinzahl: 'Monat', zeitMehrzahl: 'Monate', zeitDativ: 'Monaten' },
+];
+
+/** Vorzeichen für zwei Beträge auf Niveau 1: mindestens eine Zahl ist negativ (AN-E2). */
+function mitVorzeichen(rand: { int(min: number, max: number): number }, a: number, b: number): [number, number] {
+  const kombination = rand.int(0, 2);
+  return [kombination === 1 ? a : -a, kombination === 0 ? b : -b];
+}
+
 function signRuleKatex(sameSign: boolean): string {
   return sameSign
     ? '(+) \\cdot (+) = (+), \\quad (-) \\cdot (-) = (+)'
@@ -55,78 +83,66 @@ function generate(request: GeneratorRequest): MathTask {
   const rand = createRandom(`${GENERATOR_ID}|L${level}|${request.seed}`);
 
   if (level === 2) {
-    // Sachaufgabe: gleichmäßige Änderung pro Zeiteinheit (Division)
-    // oder Gesamtänderung aus Änderung je Stunde (Multiplikation).
-    const useDivision = rand.bool();
-    if (useDivision) {
-      const hours = rand.int(2, 8);
-      const perHour = nonZeroInt((min, max) => rand.int(min, max), -9, 9);
-      const total = perHour * hours;
+    // Sachaufgabe zu gleichmäßiger Abnahme: Änderung je Zeiteinheit (Division) oder Gesamtänderung (Multiplikation).
+    // Die Änderung ist immer negativ; mit positiven Werten wäre es reines Einmaleins (AN-E2).
+    const k = rand.pick(ABNAHMEN);
+    const jeEinheit = -rand.int(k.je[0], k.je[1]);
+    const anzahl = rand.int(3, 9);
+    const gesamt = jeEinheit * anzahl;
+    if (rand.bool()) {
       return buildTask({
         generatorId: GENERATOR_ID,
         topicId: TOPIC_ID,
         grade: 5,
         request,
         variant: 'sachkontext-gleichmaessige-aenderung',
-        params: { gesamt: total, stunden: hours },
-        prompt: `Die Temperatur ändert sich innerhalb von ${hours} Stunden gleichmäßig um insgesamt ${formatInteger(total)} °C. Gib die durchschnittliche Temperaturänderung pro Stunde an.`,
+        params: { kontext: k.id, gesamt, stunden: anzahl },
+        prompt: `${k.was} ändert sich innerhalb von ${anzahl} ${k.zeitDativ} gleichmäßig um insgesamt ${formatInteger(gesamt)} ${k.einheit}. Berechne die Änderung pro ${k.zeitEinzahl}. Gib das Ergebnis in ${k.einheit} an.`,
         promptFormula: null,
         answerType: 'number',
-        expected: fromInteger(perHour),
+        expected: fromInteger(jeEinheit),
         requiredForm: 'integer',
         targetDenominator: null,
         hint1: {
-          text: `Bei einer gleichmäßigen Änderung verteilst du die Gesamtänderung gleichmäßig auf die Zeiteinheiten: teile den Gesamtbetrag durch die Anzahl der Stunden.`,
+          text: `Eine gleichmäßige Änderung verteilt sich zu gleichen Teilen: Teile die Gesamtänderung durch die Anzahl der ${k.zeitMehrzahl}.`,
           formula: null,
         },
         hint2: {
-          text: `Berechne ${plainSigned(total)} : ${hours} und achte auf das Vorzeichen der Gesamtänderung.`,
+          text: `Berechne ${plainSigned(gesamt)} : ${anzahl} und achte auf das Vorzeichen der Gesamtänderung.`,
           formula: null,
         },
         solution: [
-          { text: `Gesamtänderung: ${formatInteger(total)} °C auf ${hours} Stunden verteilt.`, formula: null },
-          {
-            text: `Beträge dividieren und Vorzeichen bestimmen:`,
-            formula: `${katexInteger(total)} : ${hours} = ${katexInteger(perHour)}`,
-          },
-          {
-            text: `Die Temperatur ändert sich pro Stunde um ${formatInteger(perHour)} °C.`,
-            formula: null,
-          },
+          { text: `Gesamtänderung: ${formatInteger(gesamt)} ${k.einheit}, verteilt auf ${anzahl} ${k.zeitMehrzahl}.`, formula: null },
+          { text: `Beträge dividieren und Vorzeichen bestimmen:`, formula: `${katexInteger(gesamt)} : ${anzahl} = ${katexInteger(jeEinheit)}` },
+          { text: `${k.was} ändert sich pro ${k.zeitEinzahl} um ${formatInteger(jeEinheit)} ${k.einheit}.`, formula: null },
         ],
       });
     }
-    const perHour = nonZeroInt((min, max) => rand.int(min, max), -9, 9);
-    const hours = rand.int(2, 6);
-    const total = perHour * hours;
     return buildTask({
       generatorId: GENERATOR_ID,
       topicId: TOPIC_ID,
       grade: 5,
       request,
       variant: 'sachkontext-gesamt-aenderung',
-      params: { proStunde: perHour, stunden: hours },
-      prompt: `Die Temperatur ändert sich jede Stunde um ${formatInteger(perHour)} °C. Um wie viel Grad hat sie sich nach ${hours} Stunden insgesamt geändert?`,
+      params: { kontext: k.id, proStunde: jeEinheit, stunden: anzahl },
+      prompt: `${k.was} ändert sich ${k.jede} um ${formatInteger(jeEinheit)} ${k.einheit}. Um wie viel ändert sich dieser Wert in ${anzahl} ${k.zeitDativ} insgesamt? Gib das Ergebnis in ${k.einheit} an.`,
       promptFormula: null,
       answerType: 'number',
-      expected: fromInteger(total),
+      expected: fromInteger(gesamt),
       requiredForm: 'integer',
       targetDenominator: null,
       hint1: {
-        text: `Bei einer gleichmäßigen Änderung je Stunde multiplizierst du die Änderung pro Stunde mit der Anzahl der Stunden.`,
+        text: `Bei einer gleichmäßigen Änderung multiplizierst du die Änderung pro ${k.zeitEinzahl} mit der Anzahl der ${k.zeitMehrzahl}.`,
         formula: null,
       },
       hint2: {
-        text: `Berechne ${plainSigned(perHour)} · ${hours} und bestimme das Vorzeichen des Ergebnisses.`,
+        text: `Berechne ${plainSigned(jeEinheit)} · ${anzahl} und bestimme das Vorzeichen des Ergebnisses.`,
         formula: null,
       },
       solution: [
-        { text: `Änderung je Stunde: ${formatInteger(perHour)} °C, Anzahl der Stunden: ${hours}.`, formula: null },
-        {
-          text: `Beträge multiplizieren und Vorzeichen bestimmen:`,
-          formula: `${katexInteger(perHour)} \\cdot ${hours} = ${katexInteger(total)}`,
-        },
-        { text: `Die Temperatur hat sich insgesamt um ${formatInteger(total)} °C geändert.`, formula: null },
+        { text: `Änderung pro ${k.zeitEinzahl}: ${formatInteger(jeEinheit)} ${k.einheit}, Anzahl der ${k.zeitMehrzahl}: ${anzahl}.`, formula: null },
+        { text: `Beträge multiplizieren und Vorzeichen bestimmen:`, formula: `${katexInteger(jeEinheit)} \\cdot ${anzahl} = ${katexInteger(gesamt)}` },
+        { text: `${k.was} ändert sich insgesamt um ${formatInteger(gesamt)} ${k.einheit}.`, formula: null },
       ],
     });
   }
@@ -187,8 +203,8 @@ function generate(request: GeneratorRequest): MathTask {
   // Stufe 1: eine Operation.
   const useDivision = rand.bool();
   if (useDivision) {
-    const quotient = rand.bool() && rand.bool() ? 0 : rand.int(-12, 12);
-    const divisor = nonZeroInt((min, max) => rand.int(min, max), -12, 12);
+    const [q, divisor] = mitVorzeichen(rand, rand.int(2, 12), rand.int(2, 12));
+    const quotient = rand.int(1, NULL_ANTEIL) === 1 ? 0 : q;
     const dividend = quotient * divisor;
     return buildTask({
       generatorId: GENERATOR_ID,
@@ -241,8 +257,8 @@ function generate(request: GeneratorRequest): MathTask {
       ],
     });
   }
-  const a = rand.bool() && rand.bool() ? 0 : rand.int(-12, 12);
-  const b = rand.int(-12, 12);
+  const [faktor1, b] = mitVorzeichen(rand, rand.int(2, 12), rand.int(2, 12));
+  const a = rand.int(1, NULL_ANTEIL) === 1 ? 0 : faktor1;
   const product = a * b;
   return buildTask({
     generatorId: GENERATOR_ID,
