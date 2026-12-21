@@ -145,6 +145,25 @@ function accessoryShapes(a: TeacherAccessory): Shape[] {
         { t: 'circle', cx: 6.5, cy: -6.5, r: 1.2, fill: OUTLINE },
         { t: 'circle', cx: 3, cy: -3, r: 1.2, fill: OUTLINE }, { t: 'circle', cx: 10, cy: -3, r: 1.2, fill: OUTLINE },
       ];
+    case 'zirkel': // aufgeklappter Zirkel (Frau Zirkel)
+      return [
+        line(0x5f6b76, 2.2, [6, -14], [1, 0]), line(0x5f6b76, 2.2, [6, -14], [12, 0]),
+        { t: 'circle', cx: 6, cy: -14, r: 2.4, fill: 0xd9c9a0, stroke: k },
+        line(0xc0392b, 2.4, [10.5, -3.5], [12, 0]),
+      ];
+    case 'pfeil': // Wegweiserpfeil nach rechts oben (Herr Pfeil)
+      return [
+        line(0xc0392b, 3, [0, 0], [10, -10]),
+        { t: 'poly', pts: [pt(14, -14), pt(5.5, -11.5), pt(11.5, -5.5)], fill: 0xc0392b, stroke: k },
+      ];
+    case 'muenze': // Münzstapel (Herr Zins)
+      return [-2, -5, -8, -11].map((y): Shape => ({ t: 'ellipse', cx: 6, cy: y, rx: 6, ry: 2.6, fill: y === -11 ? 0xf7d774 : 0xd9a62e }));
+    case 'kehrpfeil': // zwei gegenläufige Pfeile (Frau Kehrwert)
+      return [
+        { t: 'rect', x: -1, y: -14, w: 14, h: 14, fill: 0xffffff, stroke: k },
+        line(0x2b6f93, 1.8, [3.5, -3], [3.5, -9]), { t: 'poly', pts: [pt(3.5, -12.5), pt(1, -8.5), pt(6, -8.5)], fill: 0x2b6f93 },
+        line(0xc0392b, 1.8, [8.5, -11], [8.5, -5]), { t: 'poly', pts: [pt(8.5, -1.5), pt(6, -5.5), pt(11, -5.5)], fill: 0xc0392b },
+      ];
   }
 }
 

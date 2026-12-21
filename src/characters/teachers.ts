@@ -1,4 +1,4 @@
-import type { CharacterId, TeacherCharacter } from './types';
+import type { TeacherCharacter } from './types';
 
 /**
  * Katalog der acht Lehrkräfte von Zahlenheim (Z08, N43, N44, K-R). **Platzhaltertexte** (G2): Begrüßungen sind Entwürfe
@@ -65,10 +65,3 @@ export const TEACHERS: readonly TeacherCharacter[] = [
     look: { color: 0xb8567c, accessory: 'wuerfel' },
   },
 ];
-
-const BY_ID: ReadonlyMap<CharacterId, TeacherCharacter> = new Map(TEACHERS.map((t) => [t.id, t]));
-
-/** Lehrkraft des Katalogs oder `undefined` (kein Wurf). */
-export function getTeacher(id: CharacterId): TeacherCharacter | undefined {
-  return BY_ID.get(id);
-}

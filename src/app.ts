@@ -12,7 +12,7 @@ import { naviWelt } from './game/naviWelt';
 import { ortVonZugang, zugangsRezepte } from './missions/zugang';
 import { missionRecipes } from './missions/definitions';
 import { ENTERABLE_BUILDINGS } from './interiors/catalog';
-import { ProgressStore, RAETSEL_ORTE, ZAHLENHEIM_TEACHERS, type TeacherId } from './progress';
+import { ProgressStore, RAETSEL_ORTE, ALLE_LEHRKRAEFTE, type TeacherId } from './progress';
 import { GameScene } from './scenes/GameScene';
 import { BelohnungsSteuerung } from './belohnung/steuerung';
 import { resolveMapSelection, type MapSelection } from './world/maps';
@@ -103,7 +103,7 @@ export function createApp(
     for (const b of ENTERABLE_BUILDINGS) if (b.sperrOrt && !progress.state.places.includes(b.sperrOrt) && !offen.has(b.id)) core.gesperrteRaeume.add(b.id);
   };
   const syncTeachers = (): void => {
-    for (const id of ZAHLENHEIM_TEACHERS) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
+    for (const id of ALLE_LEHRKRAEFTE) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
     core.geloesteRaetsel.clear();
     for (const ort of RAETSEL_ORTE) if (progress.state.places.includes(ort)) core.geloesteRaetsel.add(ort);
     core.begebenheiten?.erledigteSetzen(progress.state.begebenheiten ?? []);

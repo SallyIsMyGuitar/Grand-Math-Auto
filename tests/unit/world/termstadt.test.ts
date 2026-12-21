@@ -97,8 +97,8 @@ describe('Termstadt: zu Fuß', () => {
     expect(fern).toEqual([]);
   });
 
-  it('alle Fahrzeuge, Parkplätze, Poller-Öffnungen und Plätze sind erreichbar', () => {
-    const ziele = [...map.data.vehicles, ...spec.parking!].map(({ id, x, y }) => ({ id, x, y }));
+  it('alle Fahrzeuge, Parkplätze, Lehrkraftstandorte, Poller-Öffnungen und Plätze sind erreichbar', () => {
+    const ziele = [...map.data.vehicles, ...spec.parking!, ...spec.places!].map(({ id, x, y }) => ({ id, x, y }));
     expect(analyzePedestrianReach(map, ziele, 8).unreachable).toEqual([]);
     for (const b of spec.barriers!) expect(steht((b.a.x + b.b.x) / 2, (b.a.y + b.b.y) / 2), b.id).toBe(true);
     for (const { id, rect } of spec.plazas!) {

@@ -1,4 +1,4 @@
-import { TEACHERS } from '../../characters';
+import { TEACHERS, TERMSTADT_TEACHER_CHARACTERS } from '../../characters';
 import { buildTermstadtSpec } from './termstadt';
 import { buildZahlenheimSpec } from './zahlenheim';
 import { loadWorld } from '../loadWorld';
@@ -33,8 +33,7 @@ export const DEFAULT_MAP_KEY = 'zahlenheim';
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
   { key: 'zahlenheim', label: 'Zahlenheim', stand: 'spielbar', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
-  // W2-3: Karte ohne Lehrkräfte und Aufträge.
-  { key: 'termstadt', label: 'Termstadt', stand: 'begehbar', load: () => loadWorld(buildTermstadtSpec()) },
+  { key: 'termstadt', label: 'Termstadt', stand: 'begehbar', load: () => loadWorld(buildTermstadtSpec(), { characters: TERMSTADT_TEACHER_CHARACTERS }) },
 ];
 
 export interface MapSelection {

@@ -12,7 +12,7 @@ export const FIGUR_AUFLOESUNG = 4;
 
 export type Richtung = 'o' | 's' | 'w' | 'n';
 export type Frisur = 'kurz' | 'lang' | 'zopf' | 'dutt' | 'locken' | 'seite' | 'muetze' | 'stacheln';
-export type Kennzeichen = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel';
+export type Kennzeichen = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel' | 'zirkel' | 'pfeil' | 'muenze' | 'kehrpfeil';
 
 export interface FigurAussehen {
   /** Jacke dunkel, mittel, hell. */
@@ -407,6 +407,54 @@ function zeichneKennzeichen(c: Zeichenflaeche, k: Kennzeichen, ruhe: number): vo
         c.beginPath();
         c.arc(x + dx!, y + dy!, 0.45, 0, Math.PI * 2);
         c.fill();
+      }
+      break;
+    case 'zirkel':
+      c.lineWidth = 1.1;
+      c.strokeStyle = '#556070';
+      c.beginPath();
+      c.moveTo(x + 0.2, y + 2.4);
+      c.lineTo(x + 2.2, y - 3.4);
+      c.lineTo(x + 4.6, y + 2.4);
+      c.stroke();
+      c.lineWidth = 0.7;
+      c.strokeStyle = KONTUR;
+      c.beginPath();
+      c.arc(x + 2.2, y - 3.6, 1.1, 0, Math.PI * 2);
+      fuellen(c, '#f8b425');
+      break;
+    case 'pfeil':
+      c.beginPath();
+      c.moveTo(x - 0.8, y - 1.6);
+      c.lineTo(x + 2.4, y - 1.6);
+      c.lineTo(x + 2.4, y - 3.4);
+      c.lineTo(x + 5.6, y - 0.4);
+      c.lineTo(x + 2.4, y + 2.6);
+      c.lineTo(x + 2.4, y + 0.8);
+      c.lineTo(x - 0.8, y + 0.8);
+      c.closePath();
+      fuellen(c, '#dc3132');
+      break;
+    case 'muenze':
+      for (const dy of [1.4, -0.4, -2.2]) {
+        c.beginPath();
+        c.ellipse(x + 1.8, y + dy, 2.8, 1.3, 0, 0, Math.PI * 2);
+        fuellen(c, '#f8b425');
+      }
+      break;
+    case 'kehrpfeil':
+      rund(c, x - 1, y - 3.2, 5.8, 5.8, 0.8);
+      fuellen(c, '#fbf3de');
+      for (const [px, spitze, farbe] of [[0.6, -2.4, '#3a70c2'], [3.2, 1.8, '#dc3132']] as const) {
+        const r = spitze < 0 ? 1 : -1;
+        c.fillStyle = farbe;
+        c.beginPath();
+        c.moveTo(x + px, y + spitze);
+        c.lineTo(x + px - 1.1, y + spitze + r * 1.7);
+        c.lineTo(x + px + 1.1, y + spitze + r * 1.7);
+        c.closePath();
+        c.fill();
+        c.fillRect(x + px - 0.35, y - 1.6, 0.7, 2.6);
       }
       break;
   }

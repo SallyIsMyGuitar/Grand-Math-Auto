@@ -2,45 +2,24 @@
 // Spezialmission) und entdeckte Orte. Reine Funktionen über unveränderliche, JSON-kompatible Daten; unabhängig von
 // Phaser und DOM. Rang und Meisterabzeichen werden abgeleitet, nicht gespeichert.
 //
-// Die Reihenfolge der Listen ist Teil des Spielstandscodes (SP-2) und darf nur mit einer neuen Codeversion geändert werden.
+// Listen der Lehrkräfte und Orte je Welt: `welten.ts`. Ihre Reihenfolge ist Teil des Spielstandscodes (SP-2) und darf nur mit einer neuen Codeversion geändert werden.
 
 import { XP_REWARD } from '../missions/balancing';
 import type { MissionStage } from '../missions/types';
 import { rankFor, type Rank } from './ranks';
 import { BELOHNUNGSSPIELE, belohnungFrei, type BelohnungsId, type Medaille } from './belohnung';
+import {
+  ALLE_BESONDEREN_ORTE,
+  ALLE_LEHRKRAEFTE,
+  ALLE_ORTE,
+  WELT_LISTEN,
+  ZAHLENHEIM_DISCOVERY_PLACES,
+  ZAHLENHEIM_SPECIAL_PLACES,
+  ZAHLENHEIM_TEACHERS,
+  type TeacherId,
+} from './welten';
+import type { WeltId } from '../world/welten';
 import { gleicheFigur, gueltigeFigur, type FigurWahl } from './figur';
-
-/** Die acht Lehrkräfte Zahlenheims in fester Reihenfolge (GDD 14.2). */
-export const ZAHLENHEIM_TEACHERS = [
-  'herr-ziffer',
-  'frau-bruchmann',
-  'herr-komma',
-  'frau-mass',
-  'herr-winkel',
-  'frau-kubik',
-  'herr-unbekannt',
-  'frau-zufall',
-] as const;
-
-/** Die fünf besonderen Orte (GDD 14.4, Voraussetzung für das Meisterabzeichen). IDs aus `orte.ts`. */
-export const ZAHLENHEIM_SPECIAL_PLACES = [
-  'ort-besonderer-hinterhof',
-  'ort-besonderer-aussichtspunkt',
-  'ort-besonderer-werkstatt',
-  'ort-besonderer-unterirdisch',
-  'ort-besonderer-labor',
-] as const;
-
-/** Die sieben freiwilligen Entdeckungsorte (K-Q, keine Voraussetzung). IDs aus `orte.ts`. */
-export const ZAHLENHEIM_DISCOVERY_PLACES = [
-  'ort-entdeckung-marktbrunnen',
-  'ort-entdeckung-kirchturmuhr',
-  'ort-entdeckung-stadtpark',
-  'ort-entdeckung-sprungturm',
-  'ort-entdeckung-weiher',
-  'ort-entdeckung-linde',
-  'ort-entdeckung-grenzstein',
-] as const;
 
 /**
  * BE-4: die sechs kleinen Begebenheiten in Codereihenfolge (Bits 84–89 der Codeversion 3). IDs aus
@@ -54,7 +33,7 @@ export const ZAHLENHEIM_PLACES: readonly string[] = [...ZAHLENHEIM_SPECIAL_PLACE
 /** Größter darstellbarer XP-Stand (20 Bit im Spielstandscode). */
 export const MAX_XP = 0xfffff;
 
-export type TeacherId = (typeof ZAHLENHEIM_TEACHERS)[number];
+export * from './welten';
 
 export interface TeacherProgress {
   readonly found: boolean;
@@ -66,9 +45,9 @@ export interface TeacherProgress {
 
 export interface ProgressState {
   readonly xp: number;
-  /** Je Lehrkraft Zahlenheims (alle acht Schlüssel immer vorhanden). */
+  /** Je Lehrkraft aller Welten (alle Schlüssel immer vorhanden). */
   readonly teachers: Readonly<Record<TeacherId, TeacherProgress>>;
-  /** Entdeckte Orte (IDs aus `ZAHLENHEIM_PLACES`), in Codereihenfolge. */
+  /** Entdeckte Orte aller Welten (IDs aus `ALLE_ORTE`), in Codereihenfolge. */
   readonly places: readonly string[];
   /** Auszeichnung „Volltreffer“: erstes Tor der Spielfigur beim Fußballspiel (FB-E1). Fehlt = nicht erreicht. */
   readonly volltreffer?: boolean;
@@ -107,21 +86,21 @@ export interface ProgressChange {
 const EMPTY_TEACHER: TeacherProgress = { found: false, stars: [false, false, false], special: false };
 
 export function emptyProgress(): ProgressState {
-  const teachers = Object.fromEntries(ZAHLENHEIM_TEACHERS.map((id) => [id, EMPTY_TEACHER])) as Record<TeacherId, TeacherProgress>;
+  const teachers = Object.fromEntries(ALLE_LEHRKRAEFTE.map((id) => [id, EMPTY_TEACHER])) as Record<TeacherId, TeacherProgress>;
   return { xp: 0, teachers, places: [] };
 }
 
 export function isTeacherId(id: string): id is TeacherId {
-  return (ZAHLENHEIM_TEACHERS as readonly string[]).includes(id);
+  return (ALLE_LEHRKRAEFTE as readonly string[]).includes(id);
 }
 
 export function isSpecialPlace(id: string): boolean {
-  return (ZAHLENHEIM_SPECIAL_PLACES as readonly string[]).includes(id);
+  return ALLE_BESONDEREN_ORTE.includes(id);
 }
 
-/** Zahl der erworbenen Sterne in Zahlenheim (0 bis 24). */
-export function starCount(state: ProgressState): number {
-  return ZAHLENHEIM_TEACHERS.reduce((n, id) => n + state.teachers[id].stars.filter(Boolean).length, 0);
+/** Zahl der erworbenen Sterne einer Welt (Zahlenheim: 0 bis 24). */
+export function starCount(state: ProgressState, welt: WeltId = 'zahlenheim'): number {
+  return WELT_LISTEN[welt].teachers.reduce((n, id) => n + state.teachers[id].stars.filter(Boolean).length, 0);
 }
 
 /** Stufe wählbar? Stufe 1 immer; Stufe n + 1 nach dem Stern auf Stufe n (GDD 7.4). Unbekannte Anbieter: nur Stufe 1. */
@@ -131,9 +110,23 @@ export function stageUnlocked(state: ProgressState, providerId: string, stage: M
   return state.teachers[providerId].stars[stage - 2] === true;
 }
 
+/** Hat die Spielerin oder der Spieler in dieser Welt schon etwas entdeckt oder erreicht? */
+export function weltBegonnen(state: ProgressState, welt: WeltId): boolean {
+  const { teachers, specialPlaces, discoveryPlaces } = WELT_LISTEN[welt];
+  return (
+    teachers.some((id) => {
+      const t = state.teachers[id];
+      return t.found || t.special || t.stars.some(Boolean);
+    }) || [...specialPlaces, ...discoveryPlaces].some((p) => state.places.includes(p))
+  );
+}
+
+/** Lehrkräfte mit Spezialmission: bisher nur in Zahlenheim (Termstadt: W2-8). */
+const hatSpezialmission = (teacherId: string): boolean => (ZAHLENHEIM_TEACHERS as readonly string[]).includes(teacherId);
+
 /** Spezialmission angeboten? Nach dem ersten Stern der Lehrkraft (N38), solange nicht abgeschlossen. */
 export function specialUnlocked(state: ProgressState, teacherId: string): boolean {
-  if (!isTeacherId(teacherId)) return false;
+  if (!isTeacherId(teacherId) || !hatSpezialmission(teacherId)) return false;
   const t = state.teachers[teacherId];
   return t.stars.some(Boolean);
 }
@@ -203,7 +196,7 @@ export interface MissionResult {
 }
 
 /**
- * Bucht eine vollständig abgeschlossene Mission: XP immer; ein Stern nur bei Lehrkräften Zahlenheims und nur einmal je
+ * Bucht eine vollständig abgeschlossene Mission: XP immer; ein Stern nur bei Lehrkräften und nur einmal je
  * Stufe. Der erste Stern einer Lehrkraft schaltet ihre Spezialmission frei. Aufträge anderer Anbieter bringen nur XP.
  */
 export function recordMission(state: ProgressState, result: MissionResult): ProgressChange {
@@ -219,7 +212,7 @@ export function recordMission(state: ProgressState, result: MissionResult): Prog
       stars[i] = true;
       next = setTeacher(next, id, { ...t, stars, found: true });
       events.push({ kind: 'star', teacherId: id, stage: result.stage });
-      if (!hadStar && !t.special) events.push({ kind: 'special_unlocked', teacherId: id });
+      if (!hadStar && !t.special && hatSpezialmission(id)) events.push({ kind: 'special_unlocked', teacherId: id });
     }
   }
   return finish(state, next, events);
@@ -234,9 +227,9 @@ export function discoverTeacher(state: ProgressState, teacherId: string): Progre
 
 /** Ort entdeckt: einmalig 50 XP (besonderer Ort) bzw. 20 XP (freiwilliger Entdeckungsort). Unbekannte IDs: nichts. */
 export function discoverPlace(state: ProgressState, placeId: string): ProgressChange {
-  if (!ZAHLENHEIM_PLACES.includes(placeId) || state.places.includes(placeId)) return { state, events: [] };
+  if (!ALLE_ORTE.includes(placeId) || state.places.includes(placeId)) return { state, events: [] };
   const special = isSpecialPlace(placeId);
-  const places = ZAHLENHEIM_PLACES.filter((p) => p === placeId || state.places.includes(p));
+  const places = ALLE_ORTE.filter((p) => p === placeId || state.places.includes(p));
   const next = addXp({ ...state, places }, special ? XP_REWARD.specialPlace : XP_REWARD.discoveryPlace);
   return finish(state, next, [{ kind: 'place_found', placeId, special }]);
 }
@@ -307,7 +300,7 @@ export function sameProgress(a: ProgressState, b: ProgressState): boolean {
   const bb = b.begebenheiten ?? [];
   if (ba.length !== bb.length || ba.some((x, i) => bb[i] !== x)) return false;
   if (a.xp !== b.xp || !!a.volltreffer !== !!b.volltreffer || a.places.length !== b.places.length || a.places.some((p, i) => b.places[i] !== p)) return false;
-  return ZAHLENHEIM_TEACHERS.every((id) => {
+  return ALLE_LEHRKRAEFTE.every((id) => {
     const x = a.teachers[id];
     const y = b.teachers[id];
     return x.found === y.found && x.special === y.special && x.stars.every((s, i) => s === y.stars[i]);

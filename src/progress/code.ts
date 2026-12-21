@@ -16,6 +16,12 @@
 //   | 4 reservierte Nullbits                                                                                = 122 Bit Nutzdaten
 //   CRC-16 über die Nutzdaten (Nullbits auf 16 Bytes)                                                     = 16 Bit
 //   2 Nullbits bis zur vollen Zeichenzahl.
+// Aufbau Version 5 (W2-2, W-E7, veränderliche Länge, Vierergruppen): die 84 Bit der Version 2 (Zahlenheim)
+//   | Inhaltsbits 8 Bit: Zusatz (Begebenheiten und Medaillen), Spielfigur, Termstadt, Achsenburg, Wurzelburg, 3 reservierte
+//   | Zusatz 16 Bit wie Version 3 (falls angekündigt) | Spielfigur 18 Bit (falls angekündigt)
+//   | je angekündigter Welt ein Block: Lehrkräfte × 5 Bit | besondere Orte | Entdeckungsorte (Längen: `WELT_PLAETZE`)
+//   CRC-16 über die Nutzdaten, Nullbits bis zur nächsten vollen Vierergruppe (20 Bit).
+// Version 5 entsteht nur bei Fortschritt außerhalb Zahlenheims; sonst bleibt der kürzere Code.
 // Version 4 entsteht nur bei einer eigenen Spielfigur (abweichend von `STANDARD_FIGUR`); ältere Codes laden die Standardfigur.
 // Version 3 entsteht nur, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt der kürzere Code der Version 2.
 // Version 1 (bis 17.12.2026) bleibt lesbar: dieselben ersten 80 Bit, CRC über diese 10 Bytes, 4 reservierte Nullbits;
@@ -25,10 +31,23 @@
 
 import { BELOHNUNGSSPIELE, type BelohnungsId, type Medaille } from './belohnung';
 import { eigeneFigur, FIGUR_ANZAHL, FIGUR_BITS, FIGUR_FELDER, STANDARD_FIGUR, type FigurFeld, type FigurWahl } from './figur';
-import { emptyProgress, MAX_XP, ZAHLENHEIM_BEGEBENHEITEN, ZAHLENHEIM_PLACES, ZAHLENHEIM_TEACHERS, type ProgressState, type TeacherProgress } from './model';
+import {
+  BLOCK_WELTEN,
+  emptyProgress,
+  MAX_XP,
+  WELT_LISTEN,
+  WELT_PLAETZE,
+  weltBegonnen,
+  ZAHLENHEIM_BEGEBENHEITEN,
+  ZAHLENHEIM_PLACES,
+  ZAHLENHEIM_TEACHERS,
+  type BlockWelt,
+  type ProgressState,
+  type TeacherProgress,
+} from './model';
 
-/** Höchste Codeversion (FA-1). Ohne eigene Figur Version 3, ohne Medaille und Begebenheit weiterhin Version 2. */
-export const CODE_VERSION = 4;
+/** Höchste Codeversion (W2-2). Ohne Fortschritt in weiteren Welten Version 4, ohne eigene Figur Version 3, ohne Medaille und Begebenheit weiterhin Version 2. */
+export const CODE_VERSION = 5;
 /** Nutzdatenbits je Version (ohne Prüfsumme). */
 const PAYLOAD_BITS: Readonly<Record<number, number>> = { 1: 80, 2: 84, 3: 100, 4: 122 };
 /** Gesamtbits je Codelänge: 20 Zeichen (Version 1, 2), 24 Zeichen (Version 3) bzw. 28 Zeichen (Version 4). */
@@ -37,6 +56,18 @@ const BITS_LANG = 120;
 const BITS_FIGUR = 140;
 const VERSIONEN_JE_LAENGE: Readonly<Record<number, readonly number[]>> = { [BITS_KURZ]: [1, 2], [BITS_LANG]: [3], [BITS_FIGUR]: [4] };
 const ZEICHEN_JE_LAENGE = [BITS_KURZ / 5, BITS_LANG / 5, BITS_FIGUR / 5];
+/** Version 5: Vierergruppen zu 20 Bit; Inhaltsbits beginnen bei Bit 84, der Inhalt bei Bit 92. */
+const BITS_GRUPPE = 20;
+const INHALT_AB = 92;
+const blockBits = (w: BlockWelt): number => WELT_PLAETZE[w].teachers * 5 + WELT_PLAETZE[w].specialPlaces + WELT_PLAETZE[w].discoveryPlaces;
+const gerundet = (bits: number): number => Math.ceil(bits / BITS_GRUPPE) * BITS_GRUPPE;
+/** Zeichenzahl eines Codes der Version 5 je Kombination der Inhaltsbits. */
+const LAENGEN_V5: ReadonlySet<number> = new Set(
+  Array.from({ length: 32 }, (_x, m) => m)
+    .filter((m) => m >= 4) // mindestens ein Weltblock
+    .map((m) => gerundet(INHALT_AB + (m & 1 ? 16 : 0) + (m & 2 ? 18 : 0) + BLOCK_WELTEN.reduce((n, w, i) => n + (m & (4 << i) ? blockBits(w) : 0), 0) + 16) / 5),
+);
+const laengeMoeglich = (n: number): boolean => ZEICHEN_JE_LAENGE.includes(n) || LAENGEN_V5.has(n);
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 export type DecodeResult =
@@ -73,25 +104,58 @@ function brauchtVersion3(state: ProgressState): boolean {
   return BELOHNUNGSSPIELE.some((id) => (state.medaillen?.[id] ?? 0) > 0) || (state.begebenheiten?.length ?? 0) > 0;
 }
 
+function pushTeacher(bits: number[], t: TeacherProgress): void {
+  bits.push(t.found ? 1 : 0, ...t.stars.map((s) => (s ? 1 : 0)), t.special ? 1 : 0);
+}
+
+function pushZusatz(bits: number[], state: ProgressState): void {
+  for (const b of ZAHLENHEIM_BEGEBENHEITEN) bits.push(state.begebenheiten?.includes(b) ? 1 : 0);
+  bits.push(0, 0); // reserviert
+  for (const id of BELOHNUNGSSPIELE) pushBits(bits, state.medaillen?.[id] ?? 0, 2);
+}
+
+function pushFigur(bits: number[], state: ProgressState): void {
+  const figur = state.figur ?? STANDARD_FIGUR;
+  for (const f of FIGUR_FELDER) pushBits(bits, figur[f], FIGUR_BITS[f]);
+}
+
+function pushWelt(bits: number[], state: ProgressState, welt: BlockWelt): void {
+  const listen = WELT_LISTEN[welt];
+  const plaetze = WELT_PLAETZE[welt];
+  for (let i = 0; i < plaetze.teachers; i++) {
+    const id = listen.teachers[i];
+    if (id) pushTeacher(bits, state.teachers[id]);
+    else bits.push(0, 0, 0, 0, 0);
+  }
+  for (const art of ['specialPlaces', 'discoveryPlaces'] as const) {
+    for (let i = 0; i < plaetze[art]; i++) {
+      const ort = listen[art][i];
+      bits.push(ort !== undefined && state.places.includes(ort) ? 1 : 0);
+    }
+  }
+}
+
 function payloadBits(state: ProgressState): number[] {
   const bits: number[] = [];
-  const version = eigeneFigur(state.figur) ? 4 : brauchtVersion3(state) ? 3 : 2;
+  const welten = BLOCK_WELTEN.filter((w) => weltBegonnen(state, w));
+  const zusatz = brauchtVersion3(state);
+  const figur = eigeneFigur(state.figur);
+  const version = welten.length > 0 ? 5 : figur ? 4 : zusatz ? 3 : 2;
   pushBits(bits, version, 8);
   pushBits(bits, Math.max(0, Math.min(MAX_XP, Math.floor(state.xp))), 20);
-  for (const id of ZAHLENHEIM_TEACHERS) {
-    const t = state.teachers[id];
-    bits.push(t.found ? 1 : 0, ...t.stars.map((s) => (s ? 1 : 0)), t.special ? 1 : 0);
-  }
+  for (const id of ZAHLENHEIM_TEACHERS) pushTeacher(bits, state.teachers[id]);
   for (const p of ZAHLENHEIM_PLACES) bits.push(state.places.includes(p) ? 1 : 0);
   bits.push(state.volltreffer ? 1 : 0, 0, 0, 0);
-  if (version >= 3) {
-    for (const b of ZAHLENHEIM_BEGEBENHEITEN) bits.push(state.begebenheiten?.includes(b) ? 1 : 0);
-    bits.push(0, 0); // reserviert
-    for (const id of BELOHNUNGSSPIELE) pushBits(bits, state.medaillen?.[id] ?? 0, 2);
+  if (version === 5) {
+    bits.push(zusatz ? 1 : 0, figur ? 1 : 0, ...BLOCK_WELTEN.map((w) => (welten.includes(w) ? 1 : 0)), 0, 0, 0);
+    if (zusatz) pushZusatz(bits, state);
+    if (figur) pushFigur(bits, state);
+    for (const w of welten) pushWelt(bits, state, w);
+    return bits;
   }
+  if (version >= 3) pushZusatz(bits, state);
   if (version === 4) {
-    const figur = state.figur ?? STANDARD_FIGUR;
-    for (const f of FIGUR_FELDER) pushBits(bits, figur[f], FIGUR_BITS[f]);
+    pushFigur(bits, state);
     bits.push(0, 0, 0, 0); // reserviert
   }
   return bits;
@@ -104,11 +168,12 @@ function payloadCrc(payload: readonly number[]): number {
   return crc16(bytesOf(padded));
 }
 
-/** Spielstandscode ohne Gliederung (20 Zeichen, mit Medaillen 24 Zeichen, mit eigener Figur 28 Zeichen). */
+/** Spielstandscode ohne Gliederung (20 Zeichen, mit Medaillen 24 Zeichen, mit eigener Figur 28 Zeichen, mit weiteren Welten länger). */
 export function encodeProgressRaw(state: ProgressState): string {
   const bits = payloadBits(state);
   pushBits(bits, payloadCrc(bits), 16);
-  const total = bits.length > BITS_LANG ? BITS_FIGUR : bits.length > BITS_KURZ ? BITS_LANG : BITS_KURZ;
+  const version = readBits(bits, 0, 8);
+  const total = version === 5 ? gerundet(bits.length) : bits.length > BITS_LANG ? BITS_FIGUR : bits.length > BITS_KURZ ? BITS_LANG : BITS_KURZ;
   while (bits.length < total) bits.push(0);
   let out = '';
   for (let i = 0; i < total; i += 5) out += ALPHABET[readBits(bits, i, 5)];
@@ -123,19 +188,19 @@ export function encodeProgress(state: ProgressState): string {
 
 /**
  * Normalisiert eine Eingabe: Groß-/Kleinschreibung, Leerzeichen, Bindestriche und das Präfix GMA sind beliebig;
- * O wird als 0, I und L werden als 1 gelesen (Crockford). Liefert die 20 Codezeichen oder null bei falscher Länge.
+ * O wird als 0, I und L werden als 1 gelesen (Crockford). Liefert die Codezeichen ohne Prüfung der Länge.
  */
 export function normalizeCode(input: string): string {
   let s = input.toUpperCase().replace(/[\s\-_.]/g, '');
-  if (s.startsWith('GMA') && ZEICHEN_JE_LAENGE.includes(s.length - 3)) s = s.slice(3);
+  if (s.startsWith('GMA') && laengeMoeglich(s.length - 3)) s = s.slice(3);
   return s.replace(/O/g, '0').replace(/[IL]/g, '1');
 }
 
 export function decodeProgress(input: string): DecodeResult {
   const s = normalizeCode(input);
   if (s.length === 0) return { ok: false, reason: 'empty', message: 'Bitte gib deinen Spielstandscode ein.' };
-  if (!ZEICHEN_JE_LAENGE.includes(s.length)) {
-    return { ok: false, reason: 'length', message: 'Der Code hat nicht die richtige Länge. Er besteht aus 20, 24 oder 28 Zeichen nach „GMA“.' };
+  if (!laengeMoeglich(s.length)) {
+    return { ok: false, reason: 'length', message: 'Der Code hat nicht die richtige Länge. Er besteht aus 20, 24 oder 28 Zeichen nach „GMA“, bei Fortschritt in weiteren Welten aus mehr.' };
   }
   const bits: number[] = [];
   for (const ch of s) {
@@ -145,6 +210,7 @@ export function decodeProgress(input: string): DecodeResult {
   }
   const checksumError: DecodeResult = { ok: false, reason: 'checksum', message: 'Der Code stimmt nicht. Prüfe ihn Zeichen für Zeichen.' };
   const version = readBits(bits, 0, 8);
+  if (version === 5) return decodeVersion5(bits) ?? checksumError;
   const passend = VERSIONEN_JE_LAENGE[bits.length] ?? [];
   const payloadLength = passend.includes(version) ? PAYLOAD_BITS[version] : undefined;
   if (payloadLength === undefined) {
@@ -162,37 +228,85 @@ export function decodeProgress(input: string): DecodeResult {
   if (crc !== payloadCrc(payload) || rest.some((b) => b !== 0)) return checksumError;
   if (version >= 2 && readBits(payload, 81, 3) !== 0) return checksumError;
   if (version >= 3 && readBits(payload, 84 + ZAHLENHEIM_BEGEBENHEITEN.length, 8 - ZAHLENHEIM_BEGEBENHEITEN.length) !== 0) return checksumError;
-  const xp = readBits(payload, 8, 20);
-  let pos = 28;
-  const base = emptyProgress();
-  const teachers = { ...base.teachers };
-  for (const id of ZAHLENHEIM_TEACHERS) {
-    const b = payload.slice(pos, pos + 5);
-    pos += 5;
-    const t: TeacherProgress = { found: b[0] === 1, stars: [b[1] === 1, b[2] === 1, b[3] === 1], special: b[4] === 1 };
-    teachers[id] = t;
-  }
-  const places = ZAHLENHEIM_PLACES.filter((_p, i) => payload[pos + i] === 1);
-  pos += ZAHLENHEIM_PLACES.length;
-  const volltreffer = version >= 2 && payload[pos] === 1;
-  const state: ProgressState = volltreffer ? { xp, teachers, places, volltreffer } : { xp, teachers, places };
+  const state = leseZahlenheim(payload, version);
   if (version < 3) return { ok: true, state };
-  const begebenheiten = ZAHLENHEIM_BEGEBENHEITEN.filter((_b, i) => payload[84 + i] === 1);
-  const mitBeg: ProgressState = begebenheiten.length > 0 ? { ...state, begebenheiten } : state;
+  const mitZusatz = { ...state, ...leseZusatz(payload, 84) };
+  if (version < 4) return { ok: true, state: mitZusatz };
+  const figur = leseFigur(payload, 100);
+  if (!figur || readBits(payload, 118, 4) !== 0) return checksumError;
+  return { ok: true, state: { ...mitZusatz, figur } };
+}
+
+function leseLehrkraft(bits: readonly number[], pos: number): TeacherProgress {
+  return { found: bits[pos] === 1, stars: [bits[pos + 1] === 1, bits[pos + 2] === 1, bits[pos + 3] === 1], special: bits[pos + 4] === 1 };
+}
+
+/** Bits 0 bis 83, in allen Versionen gleich (Version 1 ohne Auszeichnungen). */
+function leseZahlenheim(bits: readonly number[], version: number): ProgressState {
+  const teachers = { ...emptyProgress().teachers };
+  ZAHLENHEIM_TEACHERS.forEach((id, i) => (teachers[id] = leseLehrkraft(bits, 28 + i * 5)));
+  const places = ZAHLENHEIM_PLACES.filter((_p, i) => bits[68 + i] === 1);
+  const state: ProgressState = { xp: readBits(bits, 8, 20), teachers, places };
+  return version >= 2 && bits[80] === 1 ? { ...state, volltreffer: true } : state;
+}
+
+/** Begebenheiten und Medaillen (16 Bit). */
+function leseZusatz(bits: readonly number[], pos: number): Pick<ProgressState, 'begebenheiten' | 'medaillen'> {
+  const begebenheiten = ZAHLENHEIM_BEGEBENHEITEN.filter((_b, i) => bits[pos + i] === 1);
   const medaillen: Partial<Record<BelohnungsId, Medaille>> = {};
   BELOHNUNGSSPIELE.forEach((id, i) => {
-    const m = readBits(payload, 92 + i * 2, 2);
+    const m = readBits(bits, pos + 8 + i * 2, 2);
     if (m > 0) medaillen[id] = m as Medaille;
   });
-  const mitMedaillen: ProgressState = Object.keys(medaillen).length > 0 ? { ...mitBeg, medaillen } : mitBeg;
-  if (version < 4) return { ok: true, state: mitMedaillen };
-  let fpos = 100;
+  return { ...(begebenheiten.length > 0 ? { begebenheiten } : {}), ...(Object.keys(medaillen).length > 0 ? { medaillen } : {}) };
+}
+
+/** Spielfigur (18 Bit) oder null bei unzulässigen Auswahlnummern. */
+function leseFigur(bits: readonly number[], pos: number): FigurWahl | null {
   const figur = {} as Record<FigurFeld, number>;
   for (const f of FIGUR_FELDER) {
-    figur[f] = readBits(payload, fpos, FIGUR_BITS[f]);
-    fpos += FIGUR_BITS[f];
-    if (figur[f] >= FIGUR_ANZAHL[f]) return checksumError;
+    figur[f] = readBits(bits, pos, FIGUR_BITS[f]);
+    pos += FIGUR_BITS[f];
+    if (figur[f] >= FIGUR_ANZAHL[f]) return null;
   }
-  if (readBits(payload, fpos, 4) !== 0) return checksumError;
-  return { ok: true, state: { ...mitMedaillen, figur: figur as FigurWahl } };
+  return figur as FigurWahl;
+}
+
+/** Version 5; null, wenn Länge, Prüfsumme oder reservierte Bits nicht stimmen. */
+function decodeVersion5(bits: readonly number[]): DecodeResult | null {
+  if (readBits(bits, 81, 3) !== 0 || readBits(bits, 89, 3) !== 0) return null;
+  const mitZusatz = bits[84] === 1;
+  const mitFigur = bits[85] === 1;
+  const welten = BLOCK_WELTEN.filter((_w, i) => bits[86 + i] === 1);
+  const laenge = INHALT_AB + (mitZusatz ? 16 : 0) + (mitFigur ? 18 : 0) + welten.reduce((n, w) => n + blockBits(w), 0);
+  if (welten.length === 0 || gerundet(laenge + 16) !== bits.length) return null;
+  if (readBits(bits, laenge, 16) !== payloadCrc(bits.slice(0, laenge)) || bits.slice(laenge + 16).some((b) => b !== 0)) return null;
+
+  let state = leseZahlenheim(bits, 5);
+  let pos = INHALT_AB;
+  if (mitZusatz) {
+    if (readBits(bits, pos + ZAHLENHEIM_BEGEBENHEITEN.length, 8 - ZAHLENHEIM_BEGEBENHEITEN.length) !== 0) return null;
+    state = { ...state, ...leseZusatz(bits, pos) };
+    pos += 16;
+  }
+  if (mitFigur) {
+    const figur = leseFigur(bits, pos);
+    if (!figur) return null;
+    state = { ...state, figur };
+    pos += 18;
+  }
+  const teachers = { ...state.teachers };
+  const places = [...state.places];
+  for (const w of welten) {
+    const listen = WELT_LISTEN[w];
+    const plaetze = WELT_PLAETZE[w];
+    // Nicht vergebene Plätze werden überlesen: Ein Code aus einer neueren Fassung mit mehr Orten bleibt ladbar.
+    listen.teachers.forEach((id, i) => (teachers[id] = leseLehrkraft(bits, pos + i * 5)));
+    pos += plaetze.teachers * 5;
+    places.push(...listen.specialPlaces.filter((_p, i) => bits[pos + i] === 1));
+    pos += plaetze.specialPlaces;
+    places.push(...listen.discoveryPlaces.filter((_p, i) => bits[pos + i] === 1));
+    pos += plaetze.discoveryPlaces;
+  }
+  return { ok: true, state: { ...state, teachers, places } };
 }

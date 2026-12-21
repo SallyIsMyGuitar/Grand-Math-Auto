@@ -1,6 +1,6 @@
 # Spielwelt Termstadt (Welt 2) – Weltkonzept
 
-**Stand:** 21.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), Lehrkräfte, Aufträge, besondere Orte und Innenräume fehlen noch · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
+**Stand:** 21.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), die zwölf Lehrkräfte stehen an ihren Standorten; Aufträge, besondere Orte und Innenräume fehlen noch · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
 Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt ist die Karte (Abschnitt 2.1), alles Übrige ist Planung. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
 
@@ -51,7 +51,7 @@ Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.
 - **Neubausiedlung:** Schachbrett mit Wohnblöcken, Schulzentrum, Spielplatz und Bauplatz.
 - **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
 - **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
-- **Noch nicht enthalten:** Lehrkräfte, Aufträge, besondere Orte, betretbare Gebäude, Fähre, Kräne, Unterführung, Funkantenne.
+- **Noch nicht enthalten:** Aufträge, besondere Orte, betretbare Gebäude, Fähre, Kräne, Unterführung, Funkantenne.
 
 ## 3. Größenrichtwerte (W-E6)
 | Größe | Richtwert | Zum Vergleich Zahlenheim |
@@ -127,7 +127,7 @@ Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | Aufträge, Stufen 1–3, XP, Sterne, Ränge | vollständig | Rezepte je Lehrkraft und Welt (W2-6) |
 | Spezialmissionen (Schrittmotor, Zugangsrätsel, Navi) | vollständig | zwölf neue Geschichten (W2-8) |
 | Abenteuerbuch, Entdeckerkarte | vollständig | Reiter je Welt, ein Eintrag je Person (W-E8, W2-2) |
-| Spielstandscode | Format | Version 4 mit Weltenblöcken (W-E7, W2-2) |
+| Spielstandscode | Format | Version 5 mit Weltenblöcken (W2-E3) |
 | Generatorfamilien 5/6 (41) | vollständig | Vernetzung auf Stufe 3 und Gebäude-Aufträge (W-E3) |
 | Figuren-Baukasten, Porträts | vollständig | vier neue Lehrkräfte |
 | Belohnungsspiele, Begebenheiten | Mechanik | eigene Strecken und Begebenheiten **offen** |
@@ -147,7 +147,7 @@ Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | W2-8 | Zwölf Spezialmissionen | Prüfvorlage |
 | W2-9 | Doku, iPad-Prüfliste, öffentliche Freischaltung | Abnahme Game Director |
 
-Termstadt ist über die Weltenauswahl als „Erkunden“ wählbar (W2-E1, ersetzt insoweit W-E10). Aus W2-2 stehen noch aus: Fortschritt je Welt, Weltblöcke im Spielstandscode und Buch-Reiter; sie werden erst mit den Lehrkräften (W2-6) gebraucht.
+Termstadt ist über die Weltenauswahl als „Erkunden“ wählbar (W2-E1, ersetzt insoweit W-E10). Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
 
 ## 11. Offene Punkte
 - Fähre ja oder nein.

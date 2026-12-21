@@ -7,7 +7,7 @@
  * Auswahl sichtbar ist, läuft keine Spielsimulation (die Spielinstanz ist pausiert und ihre Bildschleife schläft).
  */
 
-import { decodeProgress, rankFor, starCount, type ProgressStore } from '../progress';
+import { BLOCK_WELTEN, WELT_LISTEN, weltBegonnen, decodeProgress, rankFor, starCount, type ProgressStore } from '../progress';
 import { MAP_REGISTRY, type MapEntry } from '../world/maps';
 import { WELT_IDS, type WeltId } from '../world/welten';
 import { PORTRAETS } from './portraits';
@@ -143,7 +143,9 @@ export class Weltenauswahl {
       this.ersetzenBestaetigen = false;
       store.replace(r.state);
       const rang = rankFor(r.state.xp);
-      status.textContent = `Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${starCount(r.state)} von 24 Sternen. Wähle jetzt deine Welt.`;
+      const weitere = BLOCK_WELTEN.filter((w) => weltBegonnen(r.state, w));
+      const sterne = [...weitere, 'zahlenheim' as const].reduce((n, w) => n + starCount(r.state, w), 0);
+      status.textContent = `Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${sterne} von ${WELT_LISTEN.zahlenheim.teachers.length * 3 + weitere.reduce((n, w) => n + WELT_LISTEN[w].teachers.length * 3, 0)} Sternen. Wähle jetzt deine Welt.`;
     };
     const eingabeGeaendert = (): void => {
       this.ersetzenBestaetigen = false;

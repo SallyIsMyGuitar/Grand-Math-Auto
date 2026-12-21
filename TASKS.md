@@ -43,7 +43,7 @@ Stand: 21.12.2026
 |---|---|---|
 | Fachkatalog fachlich prüfen (W2-0) | Einzelprüfung der 46 Kompetenzen (GW7-01 bis GW7-40, EZ7-01 bis EZ7-06); Planung abgenommen (W2-F1), nichts fachlich freigegeben | `CURRICULUM_TERMSTADT.md` |
 | Quellen visuell prüfen | Grundlegende Inhalte 7 I und II/III am PDF (Formeln, Abbildungen) sichten | `CURRICULUM_SOURCES.md` W2-0 |
-| Mehrwelten-Technik, Rest (W2-2) | Fortschritt je Welt, Weltblöcke im Spielstandscode (Version 4 ist durch die Figurenauswahl belegt), Buch-Reiter; Weltstart und Weltenauswahl sind umgesetzt | DECISIONS W-E7, W-E8, W2-E2 |
+| Texte und Porträts Termstadt | Begrüßungen, Buchhinweise und Namen der vier neuen Lehrkräfte abnehmen; Porträts für Zirkel, Pfeil, Zins, Kehrwert fehlen | `src/characters/termstadt.ts`, `src/progress/texte.ts` |
 | Termstadt auf dem iPad prüfen | Grafikspeicher und Bildrate der größeren Karte | `WORLD_TERMSTADT.md` 3 |
 | Eingaben, Generatoren, Lehrkräfte, Gebäude, Spezialmissionen (W2-4 bis W2-9) | W2-4 bis W2-6 beauftragt (W2-A2) | `WORLD_TERMSTADT.md` 10 |
 

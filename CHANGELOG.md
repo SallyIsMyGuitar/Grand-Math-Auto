@@ -3,8 +3,11 @@
 ## Unveröffentlicht – Termstadt begehbar (W2-2 teilweise, W2-3, 21.12.2026, 0.9.0-prototype unverändert)
 - Welt 2 ist in der Weltenauswahl wählbar („Erkunden“, noch ohne Aufträge). Neue Karte mit 6400 × 4800 Weltpixeln: Fluss mit zwei Straßenbrücken und der Steinbrücke, Altstadt mit Stadtmauer und x-Platz, Burgberg, Bahnhofsviertel, Neubausiedlung, Sportpark mit Badesee, Gewerbehafen; mit Verkehr, Fußgängern, Zug und Fußballspiel.
 - Weltstart für mehrere Welten: Die Weltenauswahl folgt dem Kartenregister; beim Wechsel läuft immer nur eine Spielinstanz. Weltenkarten zeigen „Grundwissen 5–7“, „5–8“ und „5–9“.
-- Noch nicht enthalten: Lehrkräfte, Aufträge, besondere Orte, betretbare Gebäude, Fähre.
-- Tests: neu `tests/unit/world/termstadt.test.ts` und `tests/e2e/cross/termstadt.spec.ts`; `weltenauswahl.test.ts` und `map-registry.test.ts` angepasst.
+- Zwölf Lehrkräfte stehen in Termstadt (acht bekannte, dazu Frau Zirkel, Herr Pfeil, Herr Zins, Frau Kehrwert) und lassen sich ansprechen; Aufträge haben sie noch nicht. Begrüßungen und Hinweise sind Entwürfe, die vier neuen haben noch kein Porträt.
+- Fortschritt je Welt: Sterne zählen getrennt, XP gemeinsam. Das Abenteuerbuch zeigt eine Person einmal, mit Reitern je Welt.
+- Spielstandscode Version 5 (40 bis 48 Zeichen mit Termstadt) nur bei Fortschritt außerhalb Zahlenheims; ältere Codes bleiben gültig.
+- Noch nicht enthalten: Aufträge, besondere Orte, betretbare Gebäude, Fähre.
+- Tests: neu `tests/unit/progress-welten.test.ts`, `tests/unit/world/termstadt.test.ts` und `tests/e2e/cross/termstadt.spec.ts`; `weltenauswahl.test.ts` und `map-registry.test.ts` angepasst.
 
 ## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.
