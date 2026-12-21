@@ -405,7 +405,7 @@ export class Hud {
         this.spezialAufgabenStarten(m.providerId, m.definition);
         break;
       case 'gespraech':
-        this.gespraechZeigen(m.mission.titel, m.gespraech.sprecher, m.gespraech.text);
+        this.gespraechZeigen(m.finale ? `Spezialmission geschafft: ${m.mission.titel}` : `Spezialmission: ${m.mission.titel}`, m.gespraech.sprecher, m.gespraech.text);
         break;
     }
   }
@@ -424,7 +424,7 @@ export class Hud {
    * SM-E4: Zwischendialog beim Erreichen eines Ziels. Pausiert wie der Dialog einer Lehrkraft; „Weiter“ (oder Esc) schließt ihn,
    * danach geht der Schritt weiter (Abholen, Aufgaben oder nächster Schritt). Porträt, wenn eine Lehrkraft spricht.
    */
-  private gespraechZeigen(titel: string, sprecher: string, text: string): void {
+  private gespraechZeigen(zeile: string, sprecher: string, text: string): void {
     const g = this.gespraechOverlay;
     if (!g || this.paused || this.weltenauswahl) {
       this.spezial?.gespraechGelesen();
@@ -434,7 +434,7 @@ export class Hud {
       g.querySelector(`[data-testid="${id}"]`)!.textContent = t;
     };
     set('spezial-gespraech-sprecher', sprecher);
-    set('spezial-gespraech-mission', `Spezialmission: ${titel}`);
+    set('spezial-gespraech-mission', zeile);
     set('spezial-gespraech-text', text);
     const head = g.querySelector<HTMLElement>('.dialog-head')!;
     head.querySelector('[data-testid="spezial-gespraech-portrait"]')?.remove();

@@ -161,6 +161,13 @@ Befund (19.12.2026): Der Schrittmotor lief in allen acht Missionen, aber der nä
 - Im Fahrzeug folgt die Route Wegen für Fußgänger (Näherung).
 - Tests: `tests/unit/navi.test.ts` spielt alle acht Missionen durch, wobei die Spielfigur nur dem Navi-Pfeil folgt (echte Kollision, Türen beim Draufgehen, kein Teleport); E2E `spielsystem-navi.spec.ts` folgt dem Pfeil mit der Tastatur in die Schule.
 
+### 7.9 Geschichten (SG-E1 bis SG-E6, 20.12.2026, Entwurf)
+- Jede der acht Missionen erzählt eine in sich geschlossene Geschichte: Ausgangsproblem in der Einleitung, Spur über mindestens drei Schauplätze, Wendung, Mathematik als Schlüssel, Auflösung im Finale. Titel und Eigenarten bleiben (N44, N45). Texte und Abläufe: `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (zur Abnahme).
+- **Szenen (SG-E3):** `gespraech` und `abholGespraech` nehmen eine oder mehrere Zeilen (`Szene`); jede Zeile ist ein eigenes Fenster mit „Weiter“, Porträt, wenn eine Lehrkraft spricht.
+- **Finale (SG-E4):** `finale` erscheint nach dem letzten Schritt, sobald die Welt wieder läuft (nicht über der Ergebnisübersicht). `SpezialMotor.imFinale`: keine Zielmarken, kein Navi-Ziel, Auftragsleiste mit Schlusshinweis. Erst nach der letzten Zeile meldet der Motor `abgeschlossen` (100 XP, Einblendung `abschluss`).
+- **Rückblick (SG-E5):** `rueckblick` steht nach dem Abschluss im Abenteuerbuch beim Eintrag der Lehrkraft.
+- Aufgaben: 4 oder 5 je Mission aus den freigegebenen Stufe-1-Familien, je Schritt passend zur Szene gewählt; Einkleidung der Aufgabentexte folgt mit den Generatorszenen (SG-E6).
+
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.
 

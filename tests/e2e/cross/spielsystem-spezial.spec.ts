@@ -209,6 +209,12 @@ test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der
   await expect(page.getByTestId('spezial-gespraech-sprecher')).toHaveText('Hausmeister Herr Besen');
   await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Testgespräch in der Schule.');
   expect((await snap(page)).paused).toBe(true);
+  // SG-1: Szene mit zwei Zeilen; erst nach der zweiten geht der Schritt weiter.
+  await page.getByTestId('spezial-gespraech-weiter').click();
+  await expect(page.getByTestId('spezial-gespraech-sprecher')).toHaveText('Herr Ziffer');
+  await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Zweite Zeile im Testgespräch.');
+  await expect(page.getByTestId('spezial-gespraech-portrait')).toBeVisible();
+  expect((await spezial(page)).schritt).toBe(0);
   await page.getByTestId('spezial-gespraech-weiter').click();
   await expect(page.getByTestId('spezial-gespraech')).toBeHidden();
   await expect.poll(async () => (await spezial(page)).schritt).toBe(1);
@@ -233,8 +239,26 @@ test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der
   await teleport(page, ziel.x, ziel.y + 24);
   await expect(ov(page, 'root')).toHaveCount(1, { timeout: 15_000 });
   await aufgabenBearbeiten(page, 1);
-  await weiter(page);
-  expect((await fortschritt(page)).teachers['herr-ziffer'].special).toBe(true);
+  await activate(page, 'continue');
+  await expect(ov(page, 'root')).toHaveCount(0);
+  // SG-1: Finale nach der Ergebnisübersicht, erst danach gilt die Mission als abgeschlossen.
+  await expect(page.getByTestId('spezial-gespraech')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('spezial-gespraech-mission')).toHaveText('Spezialmission geschafft: Testraummission');
+  await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Testfinale, erste Zeile.');
+  expect((await fortschritt(page)).teachers['herr-ziffer'].special).toBe(false);
+  expect((await spezial(page)).ziele).toEqual([]);
+  await page.getByTestId('spezial-gespraech-weiter').click();
+  await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Testfinale, zweite Zeile.');
+  await page.getByTestId('spezial-gespraech-weiter').click();
+  await expect(page.getByTestId('spezial-gespraech')).toBeHidden();
+  await expect.poll(async () => (await fortschritt(page)).teachers['herr-ziffer'].special).toBe(true);
+  // SG-1: Rückblick im Abenteuerbuch nach dem Abschluss (Text der produktiven Mission von Herrn Ziffer).
+  await page.keyboard.press('KeyB');
+  await page.getByTestId('buch-tab-lehrkraefte').click();
+  await expect(page.getByTestId('buch-rueckblick-herr-ziffer')).toContainText('mit Minus statt mit Plus');
+  await expect(page.getByTestId('buch-rueckblick-frau-bruchmann')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('buch')).toBeHidden();
   // Nach dem Abschluss ist das Labor wieder verschlossen (die Spielfigur kann den Raum verlassen).
   expect((await spezial(page)).gesperrteRaeume).toEqual(['innen-alte-werkstatt', 'innen-eiskeller', 'innen-labor']);
   expect(errors).toEqual([]);
