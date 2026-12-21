@@ -4,6 +4,7 @@ import type {
   AnswerChoice,
   DifficultyLevel,
   GeneratorRequest,
+  Grade,
   Hint,
   MathTask,
   Rational,
@@ -44,7 +45,7 @@ export function nonZeroInt(
 export function buildTask(input: {
   generatorId: string;
   topicId: string;
-  grade: 5 | 6;
+  grade: Grade;
   request: GeneratorRequest;
   variant: string;
   params: Record<string, TaskParamValue | readonly TaskParamValue[]>;

@@ -43,6 +43,7 @@ import { kos01 } from './generators/kos01';
 import { sym01 } from './generators/sym01';
 import { sym02 } from './generators/sym02';
 import { kon01 } from './generators/kon01';
+import { generatorenJgst8, generatorenJgst9 } from './generators/welten34';
 
 /** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
 export const generators: readonly GeneratorDefinition[] = [
@@ -90,6 +91,9 @@ export const generators: readonly GeneratorDefinition[] = [
   kon01,
   // MS-5: Frau Bruchmann, Multiplikation und Division von Brüchen
   frac03,
+  // W3-4 und W4-4: Achsenburg (Jgst. 8) und Wurzelburg (Jgst. 9)
+  ...generatorenJgst8,
+  ...generatorenJgst9,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

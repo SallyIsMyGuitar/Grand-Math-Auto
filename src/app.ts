@@ -7,6 +7,7 @@ import type { MissionRecipe } from './missions/types';
 import type { Missionsziele } from './missions/ziele';
 import { SpezialMotor, raumZielpunkt, type Ortsangabe, type Spezialmission, type Zielpunkt } from './missions/spezial';
 import { spezialmissionen } from './missions/spezialKatalog';
+import { spezialmissionenWelten34 } from './missions/spezialWelten34';
 import { Navi } from './game/navi';
 import { naviWelt } from './game/naviWelt';
 import { ortVonZugang, zugangsRezepte } from './missions/zugang';
@@ -56,7 +57,7 @@ export function createApp(
   recipes?: readonly MissionRecipe[],
   traffic = true,
   progress: ProgressStore = new ProgressStore(),
-  spezialKatalog: readonly Spezialmission[] = spezialmissionen,
+  spezialKatalog: readonly Spezialmission[] = [...spezialmissionen, ...spezialmissionenWelten34],
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic });
   const input = new InputState();

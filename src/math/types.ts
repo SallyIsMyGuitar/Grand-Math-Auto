@@ -4,8 +4,8 @@
 export type GeneratorId = string;
 export type TopicId = string;
 
-/** Jahrgangsstufe laut LehrplanPLUS (hier: 5 oder 6). */
-export type Grade = 5 | 6;
+/** Jahrgangsstufe laut LehrplanPLUS (5 bis 9). */
+export type Grade = 5 | 6 | 7 | 8 | 9;
 
 /** Didaktische Schwierigkeitsstufe: 1 Grundlagen, 2 Anwendung, 3 Vernetzung. */
 export type DifficultyLevel = 1 | 2 | 3;

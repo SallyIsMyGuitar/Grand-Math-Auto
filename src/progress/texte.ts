@@ -159,3 +159,20 @@ export const ORT_BESCHREIBUNGEN: Readonly<Record<string, string>> = {
   'ort-entdeckung-grenzstein': 'Ein verwitterter Stein mit eingemeißelten Zahlen. Wer hat ihn wohl hier gesetzt?',
   ...Object.fromEntries(ORTE_34.map((o) => [o.id, o.text])),
 };
+
+/** Namen aller Entdeckungsorte je Welt: Das Buch zeigt auch Orte aus Welten, deren Karte gerade nicht geladen ist. */
+export const ORT_NAMEN: Readonly<Record<string, string>> = {
+  'ort-besonderer-hinterhof': 'Versteckter Hinterhof',
+  'ort-besonderer-aussichtspunkt': 'Geheimer Aussichtspunkt',
+  'ort-besonderer-werkstatt': 'Verlassene Werkstatt',
+  'ort-besonderer-unterirdisch': 'Unterirdischer Raum',
+  'ort-besonderer-labor': 'Geheimes Forschungslabor',
+  'ort-entdeckung-marktbrunnen': 'Marktbrunnen',
+  'ort-entdeckung-kirchturmuhr': 'Kirchturmuhr',
+  'ort-entdeckung-stadtpark': 'Stadtparkteich',
+  'ort-entdeckung-sprungturm': 'Sprungturm im Freibad',
+  'ort-entdeckung-weiher': 'Weiher am Hofweg',
+  'ort-entdeckung-linde': 'Alte Linde am Spielplatz',
+  'ort-entdeckung-grenzstein': 'Alter Grenzstein am Südhang',
+  ...Object.fromEntries(ORTE_34.map((o) => [o.id, o.name])),
+};

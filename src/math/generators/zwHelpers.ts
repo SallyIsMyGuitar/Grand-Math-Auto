@@ -1,7 +1,7 @@
 // Gemeinsame Helfer der Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3).
 // Antwortformen nach Entscheidung Z-E1: nur Zahl, Bruch und Auswahl (keine Koordinatenpaar-, Sortier- oder Gittereingabe).
 
-import type { GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
+import type { GeneratorDefinition, GeneratorRequest, Grade, GeoPunkt, GeoSkizzeFigure, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
 import type { RandomSource } from '../random';
 import { createRandom } from '../random';
 import { fromInteger, makeRational } from '../rational';
@@ -28,7 +28,7 @@ export interface ZwDraft {
 export type ZwStufe = (rand: RandomSource, request: GeneratorRequest) => ZwDraft;
 
 /** Generatorfamilie aus drei Niveau-Funktionen; Zufallsquellen getrennt für Inhalt und Auswahlreihenfolge. */
-export function zwGenerator(generatorId: string, topicId: string, grade: 5 | 6, stufen: readonly [ZwStufe, ZwStufe, ZwStufe]): GeneratorDefinition {
+export function zwGenerator(generatorId: string, topicId: string, grade: Grade, stufen: readonly [ZwStufe, ZwStufe, ZwStufe]): GeneratorDefinition {
   const generate = (request: GeneratorRequest): MathTask => {
     const level = levelOrThrow(request.level);
     const rand = createRandom(`${generatorId}|L${level}|${request.seed}`);

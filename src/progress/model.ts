@@ -121,8 +121,10 @@ export function weltBegonnen(state: ProgressState, welt: WeltId): boolean {
   );
 }
 
-/** Lehrkräfte mit Spezialmission: bisher nur in Zahlenheim (Termstadt: W2-8). */
-const hatSpezialmission = (teacherId: string): boolean => (ZAHLENHEIM_TEACHERS as readonly string[]).includes(teacherId);
+/** Welten, deren Lehrkräfte eine Spezialmission haben (Termstadt folgt mit W2-8). */
+export const WELTEN_MIT_SPEZIALMISSIONEN: readonly WeltId[] = ['zahlenheim', 'achsenburg', 'wurzelburg'];
+const hatSpezialmission = (teacherId: string): boolean =>
+  WELTEN_MIT_SPEZIALMISSIONEN.some((w) => (WELT_LISTEN[w].teachers as readonly string[]).includes(teacherId));
 
 /** Spezialmission angeboten? Nach dem ersten Stern der Lehrkraft (N38), solange nicht abgeschlossen. */
 export function specialUnlocked(state: ProgressState, teacherId: string): boolean {

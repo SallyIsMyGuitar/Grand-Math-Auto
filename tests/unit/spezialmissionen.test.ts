@@ -135,7 +135,7 @@ describe('Spezialmissionen Paket A und B (SP-7)', () => {
       for (const g of finale) expect(g.text.length, m.id).toBeGreaterThan(20);
       expect(m.rueckblick?.length ?? 0, m.id).toBeGreaterThan(60);
       expect(m.einleitung.length, m.id).toBeGreaterThan(60);
-      expect(SPEZIALMISSION_TITEL[m.lehrkraft], m.id).toBe(m.titel);
+      expect((SPEZIALMISSION_TITEL as Record<string, string>)[m.lehrkraft], m.id).toBe(m.titel);
       // Mindestens drei Schauplätze (Ziele und Abholorte), damit die Spur durch die Stadt führt.
       const orte = new Set(m.schritte.flatMap((s) => [s.ziel, ...(s.abholen ? [s.abholen] : [])]).map((a) => JSON.stringify(a)));
       expect(orte.size, m.id).toBeGreaterThanOrEqual(3);
