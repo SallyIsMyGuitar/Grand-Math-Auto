@@ -38,7 +38,7 @@ describe('Orte der Karte', () => {
 });
 
 describe('Einblendungen', () => {
-  it('Texte je Ereignis, Erinnerung an den Spielstand bei Stern, Rang, Spezialmission und Abzeichen', () => {
+  it('Texte je Ereignis, Erinnerung an den Spielstand bei Stern, Rang und Abzeichen; Spezialmission ohne eigene Einblendung (EA-1)', () => {
     const ev = einblendungenFuer(
       [
         { kind: 'xp', amount: 50 },
@@ -58,7 +58,6 @@ describe('Einblendungen', () => {
       { text: 'Neuer Ort entdeckt: Weiher am Hofweg', zusatz: '+20 XP' },
       { text: 'Stern erhalten: Frau Bruchmann · Stufe 1', zusatz: 'Spielstand im Menü sichern' },
       { text: 'Spezialmission freigeschaltet: Frau Bruchmann' },
-      { text: 'Spezialmission geschafft: Frau Bruchmann · +100 XP', zusatz: 'Spielstand im Menü sichern' },
       { text: 'Neuer Rang: Spurensucher', zusatz: 'Spielstand im Menü sichern' },
       { text: 'Meisterabzeichen Zahlenheim!', zusatz: 'Spielstand im Menü sichern' },
     ]);
