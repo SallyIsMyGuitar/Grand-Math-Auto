@@ -78,7 +78,7 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
       const torwart = (await spiel())!.spieler[0]!;
       await teleport(page, torwart.x, torwart.y + 16);
       await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 1_000 });
-      await keys.tap('KeyL');
+      await keys.tap('KeyE');
       await expect(page.getByTestId('dialog')).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 20_000 });
     expect((await snap(page)).dialogProviderId).toMatch(/^fussball:/);
@@ -97,7 +97,7 @@ test.describe('Zahlenheim: automatischer Verkehr (LW-1)', () => {
     const honig = markt.find((v) => v.id === 'markt-honig')!;
     await teleport(page, honig.x, honig.y - 20);
     await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog')).toBeVisible();
     expect((await snap(page)).dialogProviderId).toBe('markt-honig');
     await expect(page.getByTestId('dialog-title')).toHaveText('Imker Herr Wabe');

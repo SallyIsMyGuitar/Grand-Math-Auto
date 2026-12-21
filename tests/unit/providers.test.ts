@@ -196,7 +196,7 @@ describe('Reichweite und Beschriftung', () => {
   it('Terminal: „Öffnen“ innerhalb, nichts außerhalb der Reichweite', () => {
     const c = custom([terminal]);
     c.player.x = 400 + 10;
-    expect(c.getContextActions()).toEqual([{ slot: 'action1', key: 'L', label: 'Öffnen', enabled: true }]);
+    expect(c.getContextActions()).toEqual([{ slot: 'action1', key: 'E', label: 'Öffnen', enabled: true }]);
     c.player.x = 400 + 200;
     expect(c.getContextActions()).toEqual([]);
   });
@@ -535,13 +535,13 @@ describe('Eingabe nach dem Schließen (keine hängenden Eingaben)', () => {
       removeEventListener: () => undefined,
     });
     const key = (type: 'keydown' | 'keyup', repeat = false): void =>
-      listeners.get(type)!({ code: 'KeyL', repeat, preventDefault: () => undefined } as unknown as Event);
+      listeners.get(type)!({ code: 'KeyE', repeat, preventDefault: () => undefined } as unknown as Event);
 
-    key('keydown'); // L öffnet den Dialog
+    key('keydown'); // E öffnet den Dialog
     expect(input.consumePressed('action1')).toBe(true);
     input.setLocked(true);
     key('keydown', true); // Autorepeat im Dialog
-    input.setLocked(false); // Dialog schließt, L noch gehalten
+    input.setLocked(false); // Dialog schließt, E noch gehalten
     key('keydown', true); // Autorepeat nach dem Schließen
     key('keydown', true);
     expect(input.consumePressed('action1')).toBe(false);

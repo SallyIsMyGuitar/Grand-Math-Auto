@@ -47,13 +47,13 @@ test('Tacho nur im Fahrzeug, zeigt km/h', async ({ page }) => {
   const car = (await snap(page)).vehicles[0]!;
   await teleport(page, car.x, car.y - 30);
   await expect(page.getByTestId('action1')).toContainText('Einsteigen', { timeout: 15_000 });
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect.poll(async () => (await snap(page)).mode).toBe('driving');
   await expect(page.getByTestId('tacho')).toBeVisible();
   await expect(page.getByTestId('tacho-wert')).toHaveText('0');
-  await page.keyboard.down('KeyP');
+  await page.keyboard.down('KeyW');
   await expect.poll(async () => Number(await page.getByTestId('tacho-wert').textContent())).toBeGreaterThan(5);
-  await page.keyboard.up('KeyP');
+  await page.keyboard.up('KeyW');
   const wert = Number(await page.getByTestId('tacho-wert').textContent());
   expect(wert).toBeLessThanOrEqual(50);
   expect(errors).toEqual([]);
@@ -67,7 +67,7 @@ test('Auftragsleiste: Entfernung zum Ziel, einklappen und wieder aufklappen', as
   await teleport(page, ziffer.x, ziffer.y + 20);
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
   await frames(page, 3);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await page.getByTestId('dialog-spezial-start').click();
   await expect(page.getByTestId('auftrag-leiste')).toBeVisible();
   await expect(page.getByTestId('auftrag-entfernung')).toHaveText(/^(noch \d+0 m|gleich da)$/);
