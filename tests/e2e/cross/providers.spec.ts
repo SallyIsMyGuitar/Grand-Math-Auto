@@ -77,7 +77,7 @@ test.describe('Reichweite und Hindernisse', () => {
     await teleport(page, p.x + 120, p.y);
     await simWait(page, 0.3);
     await expect(page.getByTestId('action1')).toBeHidden();
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await simWait(page, 0.3);
     expect((await snap(page)).dialogProviderId).toBeNull();
     await expect(visibleDialogs(page)).toHaveCount(0);
@@ -89,7 +89,7 @@ test.describe('Reichweite und Hindernisse', () => {
     await teleport(page, t.x, t.y - 46); // nördlich des Baums
     await simWait(page, 0.3);
     await expect(page.getByTestId('action1')).toBeHidden();
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await simWait(page, 0.3);
     expect((await snap(page)).dialogProviderId).toBeNull();
     await teleport(page, t.x, t.y + 24); // Gehweg
@@ -110,7 +110,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('L öffnet genau einen Dialog (Lehrkraft); zeigt die echte Missionsdefinition; Entdeckung erfasst; Schließen startet keine Mission', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     await expect(visibleDialogs(page)).toHaveCount(1);
     await expect(page.getByTestId('dialog-title')).toHaveText('Lehrkraft (Platzhalter)');
@@ -124,7 +124,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     await expect(page.getByTestId('dialog-accept')).toBeVisible();
     await page.getByTestId('dialog-close').click();
     await expect(dialog(page)).toBeHidden();
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog-accept')).toBeVisible();
     await expect(page.getByTestId('dialog-status')).toHaveText('');
     const s = await snap(page);
@@ -136,7 +136,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('Terminal: „Öffnen“ zeigt genau einen Dialog ohne Entdeckung', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'terminal', 'Öffnen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(visibleDialogs(page)).toHaveCount(1);
     await expect(page.getByTestId('dialog-title')).toHaveText('Auftragsterminal');
     await expect(page.getByTestId('dialog-offer-title')).toHaveText('Gemischte Aufgaben – Stufe 1');
@@ -149,11 +149,11 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('zweite Begegnung: kein „Neu entdeckt“ mehr, Entdeckung bleibt einmalig', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     await expect(page.getByTestId('dialog-discovery')).toBeHidden();
     expect((await snap(page)).discoveredTeacherIds).toEqual(['lehrkraft-01']);
@@ -162,14 +162,14 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('Welt pausiert: keine Simulationsschritte, keine Bewegung, keine Aktion hinter dem Dialog', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     await frames(page, 3);
     const a = await snap(page);
-    for (const k of ['KeyD', 'KeyW', 'ArrowLeft', 'KeyP', 'KeyL']) await keys.down(k);
+    for (const k of ['KeyD', 'KeyW', 'ArrowLeft', 'KeyS', 'KeyE']) await keys.down(k);
     await frames(page, 15);
     const b = await snap(page);
-    for (const k of ['KeyD', 'KeyW', 'ArrowLeft', 'KeyP', 'KeyL']) await keys.up(k);
+    for (const k of ['KeyD', 'KeyW', 'ArrowLeft', 'KeyS', 'KeyE']) await keys.up(k);
     expect(b.simSteps).toBe(a.simSteps);
     expect(b.player).toEqual(a.player);
     expect(b.vehicles).toEqual(a.vehicles);
@@ -181,7 +181,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('Tastaturfokus: Schließen ist fokussiert und sichtbar, Tab bleibt im Dialog, Hintergrund inert', async ({ page }) => {
     await openGame(page);
     await standNear(page, 'terminal', 'Öffnen');
-    await page.keyboard.press('KeyL');
+    await page.keyboard.press('KeyE');
     await expect(page.getByTestId('dialog-close')).toBeFocused();
     // Tab-Ziele: gewählte Größe (Radiogruppe, MA-4), „Annehmen“, „Schließen“; der Fokus verlässt den Dialog nie.
     for (const [combo, focused] of [['Tab', 'dialog-size-5'], ['Tab', 'dialog-accept'], ['Tab', 'dialog-close'], ['Shift+Tab', 'dialog-accept'], ['Shift+Tab', 'dialog-size-5'], ['Shift+Tab', 'dialog-close']] as const) {
@@ -204,7 +204,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('Schließen per Enter auf „Schließen“: Fokus kehrt zurück, Steuerung ohne hängende Eingaben', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog-close')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(dialog(page)).toBeHidden();
@@ -222,7 +222,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('Schließen per Escape; Escape im Dialog öffnet nicht zusätzlich das Menü', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'terminal', 'Öffnen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
@@ -236,32 +236,32 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
   test('Menü-Taste ist hinter dem Dialog nicht bedienbar (inert); nur ein Overlay zugleich', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     expect(await page.getByTestId('menu-button').evaluate((el) => el.closest('[inert]') !== null)).toBe(true);
     await expect(page.getByTestId('menu')).toBeHidden();
   });
 
-  test('gehaltenes L beim Schließen öffnet nicht erneut und hängt nicht (Autorepeat)', async ({ page, keys }) => {
+  test('gehaltenes E beim Schließen öffnet nicht erneut und hängt nicht (Autorepeat)', async ({ page, keys }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.down('KeyL');
+    await keys.down('KeyE');
     await expect(dialog(page)).toBeVisible();
-    await keys.down('KeyL'); // Autorepeat (Taste ist bereits unten)
+    await keys.down('KeyE'); // Autorepeat (Taste ist bereits unten)
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
-    await keys.down('KeyL'); // weiter gehalten, Autorepeat nach dem Schließen
-    await keys.down('KeyL');
+    await keys.down('KeyE'); // weiter gehalten, Autorepeat nach dem Schließen
+    await keys.down('KeyE');
     await simWait(page, 0.5);
     let s = await snap(page);
     expect(s.dialogProviderId).toBeNull();
     expect(s.input).toMatchObject(NEUTRAL);
-    await keys.up('KeyL');
+    await keys.up('KeyE');
     await simWait(page, 0.2);
     s = await snap(page);
     expect(s.dialogProviderId).toBeNull();
     // erneuter, bewusster Druck funktioniert wieder
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
   });
 
@@ -269,7 +269,7 @@ test.describe('Dialog: bewusstes Öffnen, Pause, Schließen', () => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
     await keys.down('KeyD');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
@@ -289,14 +289,15 @@ test.describe('Fahrzeug und konkurrierende Angebote', () => {
     const car = s0.vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
     await expectAction(page, 'Einsteigen', { timeout: 15_000 });
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await teleportVehicle(page, car.id, t.x + 10, t.y + 6, 0, 0);
     await simWait(page, 0.3);
     await expect(page.getByTestId('action3')).toContainText('Aussteigen');
     await expect(page.getByTestId('action1')).not.toContainText('Sprechen');
     expect((await snap(page)).dialogProviderId).toBeNull();
-    await keys.tap('KeyL'); // L im Fahrzeug: öffnet keinen Dialog und steigt nicht aus
+    await keys.tap('KeyS'); // Bremse im Fahrzeug: öffnet keinen Dialog und steigt nicht aus
+    await keys.tap('Space');
     await simWait(page, 0.3);
     expect((await snap(page)).mode).toBe('driving');
     expect((await snap(page)).dialogProviderId).toBeNull();
@@ -316,7 +317,7 @@ test.describe('Fahrzeug und konkurrierende Angebote', () => {
     await expectAction(page, 'Sprechen', { timeout: 15_000 });
     await teleport(page, t.x, t.y - 24); // Auto 11 px, Lehrkraft 24 px entfernt
     await expectAction(page, 'Einsteigen', { timeout: 15_000 });
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     expect((await snap(page)).dialogProviderId).toBeNull();
   });
@@ -338,7 +339,7 @@ test.describe('P2.1.1 R01: gehaltenes Enter/Leertaste nach dem Schließen (Autor
     await openGame(page);
     await focusMenuButtonViaMenu(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog-close')).toBeFocused();
     const before = await snap(page);
 
@@ -390,7 +391,7 @@ test.describe('P2.1.1 R01: gehaltenes Enter/Leertaste nach dem Schließen (Autor
     await openGame(page);
     await focusMenuButtonViaMenu(page);
     await standNear(page, 'terminal', 'Öffnen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog-close')).toBeFocused();
     const before = await snap(page);
     await keys.down('Space');
@@ -411,7 +412,7 @@ test.describe('P2.1.1 R03: Kamera steht nach dem Öffnen eines Dialogs', () => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
     await keys.down('KeyD'); // in Bewegung öffnen: die Kamera folgt noch geglättet
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(dialog(page)).toBeVisible();
     const a = await snap(page);
     await frames(page, 15);
@@ -433,7 +434,7 @@ test.describe('P2.1.1 R04: Dialog bei geringer Bildschirmhöhe', () => {
       await page.setViewportSize(size);
       await openGame(page);
       await standNear(page, 'teacher', 'Sprechen');
-      await keys.tap('KeyL');
+      await keys.tap('KeyE');
       await expect(dialog(page)).toBeVisible();
 
       const topOk = async (): Promise<void> => {
@@ -476,7 +477,7 @@ test.describe('Missionsannahme (P2.3.3-A/B): Dialog → Aufgabenoverlay', () => 
   test('„Annehmen“: genau einmal wirksam, genau ein Overlay; erneutes Ansprechen nicht möglich', async ({ page }) => {
     await openGame(page);
     await standNear(page, 'teacher', 'Sprechen');
-    await page.keyboard.press('KeyL');
+    await page.keyboard.press('KeyE');
     const accept = page.getByTestId('dialog-accept');
     // Erst wenn der Dialog sichtbar, „Annehmen“ bedienbar und der Anbieter im HUD gesetzt ist, zählt die Doppelbetätigung.
     await expect(accept).toBeVisible();

@@ -76,13 +76,15 @@ Die CI klassifiziert Pull Requests (CI-01 bis CI-12, `DECISIONS.md`). Reine Doku
 Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Pflicht sind sechs CI-Jobs, darunter der Ergebnisjob `CI-Ergebnis`. Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
 
 ## Steuerung
-- Bewegen: WASD oder Pfeiltasten bzw. virtueller Joystick (Touch-Geräte)
-- Untere Aktionstaste `L`: zu Fuß Einsteigen oder Ansprechen (Lehrkräfte, Personen, Verkäuferinnen und Verkäufer; nie automatisch) · im Fahrzeug Bremsen (halten) und, **nach dem Stillstand weiter gehalten (0,3 s), Rückwärtsfahren**
-- Obere Aktionstaste `P` (nur im Fahrzeug): Beschleunigen (halten); Bremse (`L`) hat Vorrang
-- Aktionstaste `E` (nur im Fahrzeug): Aussteigen, nur bei Stillstand und freiem Ausstieg. Im HUD von oben nach unten `E`, `P`, `L`
-- Im Fahrzeug: A/D bzw. Pfeil links/rechts (Touch: Joystick horizontal) lenken
+Tastatur (TB-E1):
+- Laufen: WASD oder Pfeiltasten
+- `E`: zu Fuß Sprechen, Einsteigen, Öffnen oder Untersuchen (nie automatisch) · im Fahrzeug Aussteigen (nur bei Stillstand und freiem Ausstieg)
+- Im Fahrzeug: `W`/Pfeil hoch Gas · `S`/Pfeil runter Bremsen und, **nach dem Stillstand weiter gehalten (0,3 s), Rückwärtsfahren** · `Leertaste` Bremsen ohne Rückwärtsgang · `A`/`D` bzw. Pfeil links/rechts lenken. Bremse hat Vorrang vor Gas.
+- `B`: Abenteuerbuch · `M`: Karte im Abenteuerbuch · `Esc`: Menü bzw. Dialog schließen · im Zwischendialog einer Spezialmission geht es mit `E`, `Enter` oder `Leertaste` weiter
+- In Eingabefeldern und im Aufgabenfenster lösen Tasten keine Spielaktion aus.
+
+Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückwärts, mittlere Taste Gas, obere Taste Aussteigen (Daumenbogen, HUD-4).
 - Gebäude: in die Tür hineinlaufen; zum Verlassen in die Türöffnung des Raums laufen
-- `B`: Abenteuerbuch · `Esc`: Menü bzw. Dialog schließen
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
 
 ## Projektdokumentation

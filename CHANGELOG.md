@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Tastenbelegung am Rechner (TB-E1 bis TB-E6, 21.12.2026, 0.9.0-prototype unverändert)
+- Moderne Belegung: zu Fuß `E` für Sprechen, Einsteigen und Öffnen; im Fahrzeug `W`/↑ Gas, `S`/↓ Bremsen und gehalten rückwärts, Leertaste Bremsen ohne Rückwärtsgang, `E` Aussteigen. `L` und `P` sind nicht mehr belegt.
+- `M` öffnet das Abenteuerbuch direkt auf der Karte; im Zwischendialog einer Spezialmission geht es auch mit `E` weiter.
+- In Eingabefeldern und mit Strg/Cmd/Alt lösen Buchstaben keine Spielaktion aus; die Leertaste löst keinen zuletzt angeklickten HUD-Knopf aus und bleibt im Menü den Schaltflächen.
+- Anzeigen angepasst: Tastenbuchstaben auf den Aktionsknöpfen (E/W/S), Steuerungszeile im Menü, Tutorialtexte, Fahrzeug-Ersthinweis, Tooltips. Touch unverändert.
+- Tests: Unit-Tests der Tastenzuordnung neu, E2E von `L`/`P` auf `E`/`W`/`S` umgestellt, neu `spielsystem-tastenbelegung.spec.ts`.
+
 ## Unveröffentlicht – Szenen für neue Gebäude und Spezialmissionen (NS-2, 21.12.2026, 0.9.0-prototype unverändert)
 - Die 35 Aufträge der neuen Gebäude stellen ihre Aufgaben in der Sprache ihres Ortes: Wassertiefen im Weiher, Pfandkasse im Getränkemarkt, Beetreihen in der Gärtnerei, Fahrgäste im Bus, Briefe und Pakete in der Post, Löscheimer bei der Feuerwehr.
 - Die Aufgaben der Spezialmissionen passen jetzt zum Schauplatz im Dialog (18 Schritte, z. B. Kreidekartons im Materialraum, Pizza beim Stadtfest, Zahlenschloss im Labor); Dialoge unverändert.

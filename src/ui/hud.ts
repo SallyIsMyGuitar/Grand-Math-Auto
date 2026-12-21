@@ -1,5 +1,6 @@
 import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
+import { isEditableTarget } from '../input/keyboard';
 import type { ActionId, InputState } from '../input/InputState';
 import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type MissionController } from '../missions/controller';
 import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
@@ -185,7 +186,7 @@ export class Hud {
             <p class="save-hint">Schreib dir den Code auf oder mach ein Foto davon, aber ohne deinen Namen. Auf dem Startbildschirm lädst du ihn mit „Spielstand laden“.</p>
           </section>
           ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
-          <p class="menu-controls">Steuerung: WASD oder Pfeiltasten (im Fahrzeug nur A/D bzw. links/rechts lenken) · P: Beschleunigen · L: Einsteigen, im Fahrzeug Bremsen und (nach Stillstand weiter gehalten) Rückwärtsfahren · E: Aussteigen (nur im Stillstand) · Esc: Menü</p>
+          <p class="menu-controls" data-testid="menu-controls">Steuerung am Rechner: WASD oder Pfeiltasten laufen · E: Sprechen, Einsteigen, Aussteigen (im Stillstand) · Im Fahrzeug: W Gas, S Bremsen (weiter gehalten rückwärts), A/D lenken, Leertaste Bremsen · B: Buch · M: Karte · Esc: Menü</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
@@ -246,7 +247,8 @@ export class Hud {
       this.cleanups.push(this.progress.onChange(() => this.rangAktualisieren(true)));
       const mm = q<HTMLCanvasElement>('.minimap');
       mm.classList.add('minimap--tippbar');
-      mm.setAttribute('aria-label', 'Minimap – Tippen öffnet die Karte');
+      mm.setAttribute('aria-label', 'Minimap – Tippen (oder Taste M) öffnet die Karte');
+      mm.title = 'Karte (M)';
       this.listen(mm, 'click', () => {
         if (!this.paused && !this.missionOverlay.isOpen) this.openBook('karte');
       });
@@ -328,9 +330,21 @@ export class Hud {
       const ke = e as KeyboardEvent;
       // Während der Weltenauswahl gehört die Tastatur dem Startbildschirm (kein Esc, keine Fokusfalle des HUD).
       if (this.weltenauswahl) return;
-      if (ke.code === 'KeyB' && !ke.repeat && !this.missionOverlay.isOpen && !(ke.target instanceof HTMLInputElement)) {
+      // TB-E1: In Eingabefeldern und mit Systemkürzeln (Strg/Cmd/Alt) lösen Buchstaben keine Spielaktion aus.
+      const buchstabe = !ke.repeat && !this.missionOverlay.isOpen && !isEditableTarget(ke.target) && !ke.ctrlKey && !ke.metaKey && !ke.altKey;
+      if (ke.code === 'KeyB' && buchstabe) {
         if (this.buch && this.activeOverlay === this.buch.root) this.closeBook();
         else if (!this.paused) this.openBook();
+      }
+      // TB-E1: M öffnet das Abenteuerbuch direkt auf der Karte; ein zweites M (oder Esc/B) schließt es wieder.
+      else if (ke.code === 'KeyM' && buchstabe && this.buch) {
+        if (this.activeOverlay === this.buch.root) this.closeBook();
+        else if (!this.paused) this.openBook('karte');
+      }
+      // TB-E1: Im Zwischendialog einer Spezialmission geht es auch mit E weiter (Enter/Leertaste über die fokussierte Schaltfläche).
+      else if (ke.code === 'KeyE' && buchstabe && this.isGespraechOpen) {
+        ke.preventDefault();
+        this.gespraechWeiter();
       }
       else if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
         if (this.isGespraechOpen) this.gespraechWeiter();
