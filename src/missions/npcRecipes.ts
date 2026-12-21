@@ -1,6 +1,9 @@
 // Aufträge der Aufgaben-NPCs in den betretbaren Gebäuden (GB-3, Entscheidungen G-E1 und G-E4,
 // GEBAEUDE_INNENRAEUME.md Abschnitt 4). Vorhandene Generatorfamilien auf Generatorniveau 1, passend zum Gebäude
-// ausgewählt (G-E1); nur Titel und Beschreibung beziehen sich auf das Gebäude. Kein Stern (G-E4).
+// ausgewählt (G-E1); seit NS-1 kleidet die Szene des Gebäudes die Aufgaben passend ein. Kein Stern (G-E4).
+//
+// NS-1: Jeder Auftrag nennt die Szene seines Gebäudes; die Aufgaben werden damit zum Ort passend eingekleidet
+// (Sachtext, Einheiten). Familien, die sich nicht sinnvoll einkleiden ließen, wurden getauscht (DECISIONS NS-E2).
 //
 // Namen, Begrüßungen und Auftragstexte vom Game Director abgenommen und freigeschaltet („freischalten“, 16.12.2026,
 // DECISIONS.md G-F1). Die Aufgaben stammen aus denselben Familien und demselben Niveau wie die Lehrkraft-Aufträge der Stufe 1.
@@ -21,11 +24,14 @@ interface NpcAuftrag {
   readonly title: string;
   readonly description: string;
   readonly generators: readonly GeneratorId[];
+  /** Szene des Gebäudes (NS-1, src/missions/szenen): Aufgaben werden für den Ort eingekleidet. */
+  readonly szene?: string;
 }
 
 const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-baeckerei',
+    szene: 'baeckerei',
     freigegeben: true,
     topicId: 'RS-M6-LB1',
     title: 'Blechkuchen und Brüche',
@@ -34,6 +40,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-eisdiele',
+    szene: 'eisdiele',
     freigegeben: true,
     topicId: null,
     title: 'Kugeln, Becher und Anteile',
@@ -42,6 +49,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-rathaus',
+    szene: 'rathaus',
     freigegeben: true,
     topicId: null,
     title: 'Listen und Stadtpläne',
@@ -50,6 +58,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-kirche',
+    szene: 'kirche',
     freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: 'Glocken, Kerzen und Zeiten',
@@ -58,6 +67,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-schule',
+    szene: 'schule',
     freigegeben: true,
     topicId: 'RS-M5-LB5',
     title: 'Böden und Fußleisten',
@@ -66,6 +76,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-bibliothek',
+    szene: 'bibliothek',
     freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: 'Bücher und Regalmeter',
@@ -74,14 +85,16 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-supermarkt',
+    szene: 'supermarkt',
     freigegeben: true,
     topicId: 'RS-M6-LB6',
     title: 'Preise, Mengen und Rabatte',
-    description: 'Frau Bon prüft Preise: Erkenne direkte Proportionalität, rechne mit dem Dreisatz und bestimme Prozentangaben.',
-    generators: ['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03'],
+    description: 'Frau Bon prüft Preise und Angebote: Rechne mit dem Dreisatz und bestimme Prozentangaben.',
+    generators: ['M06-PROP-02', 'M06-PROP-03'],
   },
   {
     npc: 'npc-baumarkt',
+    szene: 'baumarkt',
     freigegeben: true,
     topicId: 'RS-M5-LB5',
     title: 'Zäune, Fliesen und Bretter',
@@ -90,6 +103,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-lager',
+    szene: 'lager',
     freigegeben: true,
     topicId: null,
     title: 'Kartons und Lieferungen',
@@ -98,6 +112,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-autowerkstatt',
+    szene: 'autowerkstatt',
     freigegeben: true,
     topicId: null,
     title: 'Arbeitszeit und Ersatzteile',
@@ -106,14 +121,16 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-tankstelle',
+    szene: 'tankstelle',
     freigegeben: true,
     topicId: null,
     title: 'Liter und Preise',
-    description: 'Herr Zapf rechnet beim Tanken mit: Erkenne direkte Proportionalität und rechne mit dem Dreisatz.',
-    generators: ['M05-GRO-05', 'M06-PROP-01'],
+    description: 'Herr Zapf rechnet an der Zapfsäule und in der Waschstraße mit: Rechne mit dem Dreisatz.',
+    generators: ['M05-GRO-05', 'M06-PROP-02'],
   },
   {
     npc: 'npc-vereinsheim',
+    szene: 'vereinsheim',
     freigegeben: true,
     topicId: 'RS-M5-LB2',
     title: 'Tore, Punkte und Tabellen',
@@ -122,6 +139,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-sporthalle',
+    szene: 'sporthalle',
     freigegeben: true,
     topicId: null,
     title: 'Spielfelder und Linien',
@@ -130,14 +148,16 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-freibad',
+    szene: 'freibad',
     freigegeben: true,
     topicId: null,
     title: 'Temperaturen und Becken',
-    description: 'Herr Welle misst im Freibad: Rechne mit ganzen Zahlen, rechne Größen um und berechne Oberflächeninhalte von Quadern.',
-    generators: ['M05-INT-01', 'M05-GRO-02', 'M06-GEO-06'],
+    description: 'Herr Welle misst im Freibad: Rechne mit ganzen Zahlen, rechne Größen um und berechne Flächeninhalte von Becken.',
+    generators: ['M05-INT-01', 'M05-GRO-02', 'M05-GEO-02'],
   },
   {
     npc: 'npc-scheune',
+    szene: 'scheune',
     freigegeben: true,
     topicId: 'RS-M6-LB3',
     title: 'Schiefe und krumme Felder',
@@ -146,6 +166,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-bauernhof',
+    szene: 'bauernhof',
     freigegeben: true,
     topicId: null,
     title: 'Beete, Weiden und Ernteanteile',
@@ -154,6 +175,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-laden',
+    szene: 'laden',
     freigegeben: true,
     topicId: null,
     title: 'Kasse und Wechselgeld',
@@ -163,6 +185,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   // Weitere Personen mit eigenem Auftrag (G-E5), je Raum eine Kollegin oder ein Kollege. Abgenommen und freigeschaltet (G-F2).
   {
     npc: 'npc-baeckerei-geselle',
+    szene: 'baeckerei',
     freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Mehl, Zucker und Brezen",
@@ -171,6 +194,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-eisdiele-kollegin',
+    szene: 'eisdiele',
     freigegeben: true,
     topicId: null,
     title: "Eistorten in Stücken",
@@ -179,6 +203,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-rathaus-kaemmerer',
+    szene: 'rathaus',
     freigegeben: true,
     topicId: 'RS-M5-LB2',
     title: "Einnahmen und Ausgaben",
@@ -187,6 +212,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-kirche-organistin',
+    szene: 'kirche',
     freigegeben: true,
     topicId: null,
     title: "Modelle und Fenster",
@@ -195,6 +221,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-schule-sekretaerin',
+    szene: 'schule',
     freigegeben: true,
     topicId: null,
     title: "Listen und Stundenpläne",
@@ -203,6 +230,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-bibliothek-praktikant',
+    szene: 'bibliothek',
     freigegeben: true,
     topicId: 'RS-M6-LB5',
     title: "Die Rätselecke",
@@ -211,6 +239,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-supermarkt-leiter',
+    szene: 'supermarkt',
     freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Lieferscheine prüfen",
@@ -219,6 +248,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-baumarkt-zuschnitt',
+    szene: 'baumarkt',
     freigegeben: true,
     topicId: 'RS-M6-LB3',
     title: "Platten im Zuschnitt",
@@ -227,6 +257,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-lager-fahrerin',
+    szene: 'lager',
     freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Touren und Ladung",
@@ -235,6 +266,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-autowerkstatt-azubi',
+    szene: 'autowerkstatt',
     freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: "Messwerte ablesen",
@@ -243,6 +275,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-tankstelle-kassiererin',
+    szene: 'tankstelle',
     freigegeben: true,
     topicId: null,
     title: "Rabatt an der Kasse",
@@ -251,6 +284,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-vereinsheim-jugendtrainer',
+    szene: 'vereinsheim',
     freigegeben: true,
     topicId: null,
     title: "Spielzeiten und Anteile",
@@ -259,6 +293,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-sporthalle-hausmeisterin',
+    szene: 'sporthalle',
     freigegeben: true,
     topicId: null,
     title: "Matten und Kästen",
@@ -267,14 +302,16 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-freibad-kiosk',
+    szene: 'freibad',
     freigegeben: true,
     topicId: null,
     title: "Pommes, Eis und Limo",
-    description: "Frau Pommes rechnet am Kiosk: Erkenne direkte Proportionalität und rechne mit dem Dreisatz.",
-    generators: ['M06-PROP-01', 'M05-GRO-05'],
+    description: "Frau Pommes rechnet am Kiosk: Rechne mit dem Dreisatz.",
+    generators: ['M06-PROP-02', 'M05-GRO-05'],
   },
   {
     npc: 'npc-scheune-helfer',
+    szene: 'scheune',
     freigegeben: true,
     topicId: null,
     title: "Heu und Futter",
@@ -283,6 +320,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-bauernhof-sohn',
+    szene: 'bauernhof',
     freigegeben: true,
     topicId: null,
     title: "Zäune und Hofplan",
@@ -291,6 +329,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-laden-lieferant',
+    szene: 'laden',
     freigegeben: true,
     topicId: null,
     title: "Nachschub für den Laden",
@@ -591,7 +630,7 @@ export const npcMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) => 
   title: a.title,
   description: a.description,
   stage: 1,
-  pool: a.generators.map((generatorId) => ({ generatorId, generatorLevel: 1 })),
+  pool: a.generators.map((generatorId) => ({ generatorId, generatorLevel: 1, ...(a.szene === undefined ? {} : { szene: a.szene }) })),
   distinctGenerators: false,
   offered: a.freigegeben === true || a.vorlaeufig === true,
   awardsStar: false,

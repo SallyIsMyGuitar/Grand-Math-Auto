@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – NPC-Aufgaben passend zur Umgebung (NS-1, 21.12.2026, 0.9.0-prototype unverändert)
+- Gebäude-NPCs und Marktverkäufer stellen ihre Aufgaben jetzt in der Sprache ihres Ortes: Brötchen und Mehl in der Bäckerei, Liter und Scheibenreiniger an der Tankstelle, Wassertemperatur und Becken in Metern am Freibad, Stoffbahnen in Dezimetern am Stoffstand. 23 Szenen in `src/missions/szenen/`, angebunden über `RecipeEntry.szene` (DECISIONS NS-E1).
+- Plausible Werte je Ort (Größenbereiche, Seitengrenzen, Preis je Stück); unpassende Ziehungen werden neu gezogen. Zahlen, Antworten und Auswertung unverändert; Generatoren und Lehrkraft-Aufträge unverändert.
+- Fünf Zuordnungen getauscht, wo eine Familie nicht zum Ort passt (M06-PROP-01 bei Supermarkt, Tankstelle, Kiosk, Gewürzstand; M06-GEO-06 am Freibad), DECISIONS NS-E2.
+- Prüfvorlage aller 40 Orts-Aufträge im Projektordner `ns/`; Texte nicht fachlich freigegeben (NS-E3).
+- Tests: neu `tests/unit/missions-szenen.test.ts` (94 Tests: Abdeckung, Mathematik unverändert, Fingerprint, fremde Kontextwörter, Einheiten, Plausibilität, Determinismus); Modulgrenzen-Test in `missions.test.ts` prüft auch Unterordner.
+
 ## Unveröffentlicht – Spezialmissionen als Geschichten (SG-E1 bis SG-E6, 20.12.2026, 0.9.0-prototype unverändert)
 - Alle acht Spezialmissionen neu erzählt: Ausgangsproblem, Spur über mindestens drei Schauplätze mit Hinweisen und Wendung, Mathematik als Schlüssel, Auflösung im Finale. Titel und Eigenarten bleiben. Neue Schauplätze u. a. Sekretariat, Freibad mit Kiosk, Laden, Weiher, Alte Werkstatt und Eiskeller.
 - Schrittmotor: mehrzeilige Szenen (`Szene`), Finale nach dem letzten Schritt (`finale`, erst danach Abschluss und 100 XP), `imFinale` ohne Zielmarken. HUD: Kopfzeile „Spezialmission geschafft: …“ im Finale. Abenteuerbuch: Rückblick nach dem Abschluss.

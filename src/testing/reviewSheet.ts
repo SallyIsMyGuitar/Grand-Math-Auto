@@ -2,6 +2,7 @@
 // HTML-Seite: Aufgabe, gerenderte Formel, erwartete Antwort, Hinweis 1, Hinweis 2, Musterlösung, Spalte „Befund“.
 // Nur Werkzeug für die Abnahme durch den Game Director; nicht Teil des Spiels (src/testing, nicht im Produktionsbundle).
 
+import { einkleiden } from '../missions/szenen';
 import katex from 'katex';
 import { renderFigure } from '../geometry/svgRenderer';
 import { generateTask } from '../math/registry';
@@ -45,8 +46,10 @@ export function selectReviewTasks(recipe: MissionRecipe, total = REVIEW_TASK_TOT
   for (const [e, entry] of recipe.pool.entries()) {
     const byVariant = new Map<string, MathTask[]>();
     for (let i = 0; i < MAX_SEEDS_PER_ENTRY; i++) {
-      const t = generateTask(entry.generatorId, entry.generatorLevel, `pruefvorlage#${recipe.id}#${e}#${i}`, recipe.stage);
-      if (seen.has(t.fingerprint) || !entryMatches(entry, t)) continue;
+      const roh = generateTask(entry.generatorId, entry.generatorLevel, `pruefvorlage#${recipe.id}#${e}#${i}`, recipe.stage);
+      if (!entryMatches(entry, roh)) continue;
+      const t = entry.szene === undefined ? roh : einkleiden(roh, entry.szene);
+      if (t === null || seen.has(t.fingerprint)) continue;
       seen.add(t.fingerprint);
       const list = byVariant.get(t.variant) ?? [];
       list.push(t);

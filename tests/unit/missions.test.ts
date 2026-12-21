@@ -230,10 +230,12 @@ describe('Modulgrenzen', () => {
 
   it('src/missions hängt nicht von Phaser, DOM oder Spielwelt ab', () => {
     const dir = join(__dirname, '../../src/missions');
-    for (const file of readdirSync(dir)) {
+    // Unterordner (z. B. szenen/) werden mitgeprüft; dort liegt src/ eine Ebene tiefer.
+    for (const file of readdirSync(dir, { recursive: true }) as string[]) {
+      if (!file.endsWith('.ts')) continue;
       const src = readFileSync(join(dir, file), 'utf8');
       expect(src, file).not.toMatch(/from ['"]phaser['"]|\bdocument\.|\bwindow\.|localStorage/);
-      expect(src, file).not.toMatch(/from ['"]\.\.\/(world|game|scenes|ui|input)\//);
+      expect(src, file).not.toMatch(/from ['"](\.\.\/)+(world|game|scenes|ui|input)\//);
     }
   });
 });

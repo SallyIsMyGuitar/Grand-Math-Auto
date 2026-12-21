@@ -31,6 +31,11 @@ export interface RecipeEntry {
   readonly variants?: readonly string[];
   /** Alle (gefilterten) Varianten des Eintrags verbinden mehrere Verfahren (E-01b, Stufe 3; Einstufung M-E15). */
   readonly vernetzend?: true;
+  /**
+   * Szene (NS-1, `src/missions/szenen`): Aufgaben dieses Eintrags werden für den Ort eingekleidet (Sachtext, Einheiten,
+   * passende Varianten). Ohne Angabe bleibt die Aufgabe unverändert.
+   */
+  readonly szene?: string;
 }
 
 /**

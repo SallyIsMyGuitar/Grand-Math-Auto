@@ -2,7 +2,7 @@
 
 Schlanke Liste dessen, was am tatsächlichen Stand von Zahlenheim noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
 
-Stand: 20.12.2026
+Stand: 21.12.2026
 
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
@@ -21,12 +21,14 @@ Stand: 20.12.2026
 | Belohnungsspiele | Freischaltgrenzen, Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
 | Fahrzeuge auf dem iPad | Neue Fahrzeuge im glatten Stil (FZ-1) auf einem echten iPad ansehen: Wirkung neben Gebäuden und Figuren, stufenlose Drehung beim Fahren | `OPTIK_ZAHLENHEIM.md` 8 |
 | HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
+| NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
 | Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
 ## Technik
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Aufgabenformen AF05–AF20 | Schwer automatisierbare Kompetenzen, gemischte Zahlen (AF18) | `REQUIREMENTS.md` |
+| Szenen für weitere Orte (NS-1) | Szenen für die neuen Gebäude-NPCs (GZ) und die Schritte der Spezialmissionen; Generator M05-GRO-05 Niveau 1 „teilen“ kann zweimal dieselbe Menge liefern (Szenen verwerfen das) | `GEBAEUDE_INNENRAEUME.md` NS-1 |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |
