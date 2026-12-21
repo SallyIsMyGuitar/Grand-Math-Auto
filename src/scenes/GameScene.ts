@@ -31,6 +31,7 @@ import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } 
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
 import { createGlattFussballer, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher } from './glatt/glattFiguren';
 import { stilWahl } from './glatt/stil';
+import { GlattFahrzeug } from './glatt/glattFahrzeuge';
 import { createBrunnen, createPixelFussballer, createPixelPassant, ensureFussballTextures, createPixelPlayer, createPixelVehicle, ensurePassantTextures, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
 
 /** Gemeinsame Sicht auf Lehrkraftfiguren (Vektor ZH-22 oder Pixel-Art GRAFIK-05). */
@@ -44,9 +45,9 @@ interface WorldFigure {
 export class GameScene extends Phaser.Scene {
   private hud!: Hud;
   private playerGfx!: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
-  private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics | Phaser.GameObjects.Image>();
+  private vehicleGfx = new Map<string, Phaser.GameObjects.Graphics | Phaser.GameObjects.Image | GlattFahrzeug>();
   /** Verkehrsfahrzeuge (LW-1), gleiche Reihenfolge wie `core.traffic.cars`. */
-  private trafficGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
+  private trafficGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image | GlattFahrzeug)[] = [];
   /** Signalgeber der Ampeln (LW-2), gleiche Reihenfolge wie `core.traffic.signalHeads()`. */
   private signalGfx: SignalHead[] = [];
   /** Fußgänger (LW-3), gleiche Reihenfolge wie `core.pedestrians.people`. */
@@ -226,9 +227,10 @@ export class GameScene extends Phaser.Scene {
       else if (teacher) this.teacherFigures.push(new TeacherFigure(this, p.id, teacher.look, p.x, p.y));
       else createProviderGraphic(this, p);
     }
-    this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.pixel ? createPixelVehicle(this, i, v.heading, v.kind === 'fahrrad' ? 'fahrrad-leer' : v.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[v.kind])));
+    // FZ-1: Im glatten Stil Fahrzeuge aus Laufzeit-Canvas (stufenlos gedreht), sonst Pixel-Sprites bzw. Platzhalter.
+    this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.glatt ? new GlattFahrzeug(this, v.kind === 'fahrrad' ? 'fahrrad-leer' : v.kind, i) : this.pixel ? createPixelVehicle(this, i, v.heading, v.kind === 'fahrrad' ? 'fahrrad-leer' : v.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[v.kind])));
     // LW-1, F-1: Verkehrsfahrzeuge je Fahrzeugart.
-    this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.pixel ? createPixelVehicle(this, c.look, c.heading, c.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[c.kind])));
+    this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.glatt ? new GlattFahrzeug(this, c.kind, c.look) : this.pixel ? createPixelVehicle(this, c.look, c.heading, c.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[c.kind])));
     this.signalGfx = (this.core.traffic?.signalHeads() ?? []).map((h) => new SignalHead(this.add.graphics({ x: Math.round(h.x), y: Math.round(h.y) }), h.dir));
     // LW-3: Fußgänger als umgefärbte Spielfigur (Vorschlag L-E5); ohne Pixel-Art ein schlichter Kreis.
     const passanten = this.pixel && ensurePassantTextures(this);
@@ -241,7 +243,7 @@ export class GameScene extends Phaser.Scene {
     this.footballGfx = (this.core.football?.players ?? []).map((q) => (this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
-    this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null) : null;
+    this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null, this.glatt) : null;
     this.begebenheitenView = this.core.begebenheiten ? new BegebenheitenView(this, this.core.begebenheiten, this.glatt || passanten ? passant : null) : null;
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
@@ -601,13 +603,16 @@ export class GameScene extends Phaser.Scene {
       const g = this.vehicleGfx.get(v.id);
       if (!g) return;
       // Pixel-Art: vorgerenderte Richtung (T-V32) statt Drehung; Position und Kollision unverändert aus der Simulation.
-      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugArtBild(v.kind === 'fahrrad' && v.id !== this.core.activeVehicleId ? 'fahrrad-leer' : v.kind, v.heading, fahrzeugLack(i)));
+      const art = v.kind === 'fahrrad' && v.id !== this.core.activeVehicleId ? 'fahrrad-leer' : v.kind;
+      if (g instanceof GlattFahrzeug) g.update(Math.round(v.x * 4) / 4, Math.round(v.y * 4) / 4, v.heading, art);
+      else if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugArtBild(art, v.heading, fahrzeugLack(i)));
       else g.setPosition(v.x, v.y).setRotation(v.heading);
     });
     this.core.traffic?.cars.forEach((c, i) => {
       const g = this.trafficGfx[i];
       if (!g) return;
-      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(c.x), Math.round(c.y)).setFrame(fahrzeugArtBild(c.kind, c.heading, fahrzeugLack(c.look)));
+      if (g instanceof GlattFahrzeug) g.update(Math.round(c.x * 4) / 4, Math.round(c.y * 4) / 4, c.heading);
+      else if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(c.x), Math.round(c.y)).setFrame(fahrzeugArtBild(c.kind, c.heading, fahrzeugLack(c.look)));
       else g.setPosition(c.x, c.y).setRotation(c.heading);
     });
     this.core.traffic?.signalHeads().forEach((h, i) => this.signalGfx[i]?.update(h.color));

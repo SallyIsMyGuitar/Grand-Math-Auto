@@ -1696,6 +1696,13 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | GZ-E3 | Alte Werkstatt, Labor und Eiskeller bekommen nach ihrer Entdeckung je eine zusätzliche Person mit Auftrag (Konstruktionen und Spiegelung, Terme und Gleichungen, ganze Zahlen). Haupt-NPC ohne Auftrag, Sperre (`sperrOrt`) und Spezialmissionen bleiben unverändert (SM-E1). | `catalog.ts`, `npcRecipes.ts` |
 | GZ-E4 | Die 35 neuen Aufträge werden angeboten, sind aber **nicht** vom Game Director abgenommen (`vorlaeufig: true` statt `freigegeben`). Generatoren nur aus Familien, die ein Lehrkraft-Auftrag der Stufe 1 nutzt, Niveau 1, kein Stern (G-E1, G-E4). Kein fachlicher Freigabestatus. | `npcRecipes.ts`; Abnahme in `TASKS.md` |
 
+## Fahrzeuge an die Spieloptik angleichen (20.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FZ-A1 | Auftrag des Game Directors vom 20.12.2026: „Die Fahrzeuge passen optisch nicht zum Rest des Spiels.“ Rückfragen ausdrücklich an Claude delegiert („du entscheidest über rückfragen selbst“). | FZ-1 |
+| FZ-E1 | Im glatten Stil werden alle Fahrzeuge (Kleinwagen, Lieferwagen, Bus, Traktor, Fahrrad, Feldtraktor) wie die Figuren zur Laufzeit gezeichnet (Canvas, vierfache Auflösung) statt als Atlas-Sprites. Sie drehen sich stufenlos mit der Fahrtrichtung; der weiche Schatten fällt immer nach Südosten. Pixel-Stil und Atlas bleiben unverändert. Entschieden von Claude nach Delegation (FZ-A1). | `src/scenes/glatt/fahrzeugGlatt.ts`, `glattFahrzeuge.ts`; `OPTIK_ZAHLENHEIM.md` 8 |
+| FZ-E2 | Kleinwagen im glatten Stil in sechs Lacken statt zwei (blau, creme, grün, gelb, türkis, lila), deterministisch aus der Reihenfolge; Rot bleibt der Spielfigur vorbehalten. Entschieden von Claude nach Delegation (FZ-A1). | `KLEINWAGEN_LACKE` |
+
 ## Langsamere Spielfigur (20.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

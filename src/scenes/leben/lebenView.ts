@@ -10,6 +10,7 @@ import { PFLUG_BAHN, type Furche } from '../../leben/traktor';
 import { SPRITE_ATLAS_KEY } from '../pixelArt/assets';
 import { fahrzeugArtBild } from '../pixelArt/frames';
 import { ZugView } from './zugView';
+import { GlattFahrzeug } from '../glatt/glattFahrzeuge';
 import { ReaktionenView, type KindFactory } from './reaktionenView';
 import { TIER_SKALA, TIER_VARIANTEN, ensureTierTexturen, tierBild, tierTextur } from './tierTexturen';
 
@@ -33,13 +34,16 @@ class TraktorView {
   private readonly alt: Phaser.GameObjects.Graphics;
   private readonly laufend: Phaser.GameObjects.Graphics;
   private readonly bild: Phaser.GameObjects.Image | null;
+  /** FZ-1: Traktor im glatten Stil (statt Pixel-Sprite). */
+  private readonly glattBild: GlattFahrzeug | null;
   private version = -1;
 
-  constructor(scene: Phaser.Scene, private readonly t: FeldTraktor) {
+  constructor(scene: Phaser.Scene, private readonly t: FeldTraktor, glatt: boolean) {
     this.alt = scene.add.graphics().setDepth(FURCHEN_TIEFE);
     this.fertig = scene.add.graphics().setDepth(FURCHEN_TIEFE);
     this.laufend = scene.add.graphics().setDepth(FURCHEN_TIEFE);
-    this.bild = scene.textures.exists(SPRITE_ATLAS_KEY) ? scene.add.image(0, 0, SPRITE_ATLAS_KEY, fahrzeugArtBild('traktor', t.heading, 'blau')).setDepth(TRAKTOR_TIEFE) : null;
+    this.glattBild = glatt ? new GlattFahrzeug(scene, 'traktor', 0, TRAKTOR_TIEFE) : null;
+    this.bild = !glatt && scene.textures.exists(SPRITE_ATLAS_KEY) ? scene.add.image(0, 0, SPRITE_ATLAS_KEY, fahrzeugArtBild('traktor', t.heading, 'blau')).setDepth(TRAKTOR_TIEFE) : null;
   }
 
   update(): void {
@@ -56,6 +60,7 @@ class TraktorView {
     const f = t.laufendeFurche();
     if (f) zeichneFurchen(this.laufend, [f]);
     this.bild?.setPosition(Math.round(t.x), Math.round(t.y)).setFrame(fahrzeugArtBild('traktor', t.heading, 'blau'));
+    this.glattBild?.update(Math.round(t.x * 4) / 4, Math.round(t.y * 4) / 4, t.heading);
   }
 }
 
@@ -65,10 +70,10 @@ export class LebenView {
   private readonly zug: ZugView | null;
   private readonly reaktionen: ReaktionenView;
 
-  constructor(scene: Phaser.Scene, private readonly leben: LebenSim, spec: WorldSpecV2, kind: KindFactory | null) {
+  constructor(scene: Phaser.Scene, private readonly leben: LebenSim, spec: WorldSpecV2, kind: KindFactory | null, glatt = false) {
     const uebergang = bahnuebergang(spec);
     ensureTierTexturen(scene);
-    this.traktoren = leben.traktoren.map((t) => new TraktorView(scene, t));
+    this.traktoren = leben.traktoren.map((t) => new TraktorView(scene, t, glatt));
     this.tiere = leben.tiere.tiere.map((t, i) =>
       scene.add.image(0, 0, tierTextur(t.art, i % TIER_VARIANTEN[t.art]), 'steh').setScale(TIER_SKALA).setDepth(t.art === 'ente' ? 1 : TIER_TIEFE),
     );
