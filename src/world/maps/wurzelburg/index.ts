@@ -128,7 +128,7 @@ function strassen(k: StadtBau): void {
 }
 
 function plaetze(k: StadtBau): void {
-  k.offenerPlatz('wurzelplatz', 'Wurzelplatz', { x: 3776, y: 2880, w: 640, h: 512 }, 'pflaster');
+  k.offenerPlatz('wurzelplatz', 'Wurzelplatz', { x: 3776, y: 2880, w: 640, h: 512 }, 'pflaster', 'jahresringe');
   k.enclosed('burghof', 'Burghof', { x: 1456, y: 496, w: 496, h: 288 }, 'hof', [{ edge: 's', at: 1704 }], ['n', 'w', 'e']);
   k.offenerPlatz('felsenkanzel', 'Felsenkanzel', { x: 400, y: 608, w: 272, h: 192 }, 'pflaster');
   k.offenerPlatz('aussichtskanzel', 'Aussichtskanzel', { x: 6112, y: 1232, w: 224, h: 192 }, 'pflaster');
@@ -303,7 +303,7 @@ function ausstattung(k: StadtBau): void {
 }
 
 export function buildWurzelburgSpec(): WorldSpecV2 {
-  const k = new StadtBau(WURZELBURG_WIDTH, WURZELBURG_HEIGHT);
+  const k = new StadtBau(WURZELBURG_WIDTH, WURZELBURG_HEIGHT, 'wurzelburg');
   k.playerStart = WURZELBURG_START;
   gelaende(k);
   strassen(k);
@@ -316,6 +316,7 @@ export function buildWurzelburgSpec(): WorldSpecV2 {
     displayName: 'Wurzelburg',
     hudTitle: 'Wurzelburg',
     placeholder: false,
+    stadtstil: 'wurzelburg',
     width: WURZELBURG_WIDTH,
     height: WURZELBURG_HEIGHT,
     grid: 16,

@@ -3,10 +3,13 @@ import {
   PLAYER_START_CLEARANCE,
   ROAD_CLASS_WIDTH,
   type AreaKind,
+  type BuildingFeature,
   type BuildingStyle,
   type DecorationKind,
+  type PlatzMotiv,
   type PlazaSurface,
   type RectSpec,
+  type Stadtstil,
 } from '../spec/types';
 import { DECORATION_PHYSICS } from './zahlenheim/ausstattung';
 import { MapKit } from './zahlenheim/kit';
@@ -17,8 +20,54 @@ import { MapKit } from './zahlenheim/kit';
  * einen semantischen Quelle (WorldSpec v2); Kollision und Darstellung werden wie bei Zahlenheim daraus abgeleitet.
  */
 
-const DACH: readonly number[] = [0xb8603f, 0xa9542f, 0xc4724c, 0x9e4f34, 0xcf7f57, 0x8f4a30];
-const WAND: readonly number[] = [0xfbf3de, 0xf0e1c7, 0xd4ae6e, 0xebc09b, 0xfbf3de, 0xc9edf0];
+/** Bauweise je Stadt: Achsenburg weiß mit Schieferdächern, Wurzelburg Fachwerk mit Schindel- und Moosdächern. */
+interface Bauweise {
+  dach: readonly number[];
+  wand: readonly number[];
+  /** Zusätzliche Details je Bauart. */
+  details: Partial<Record<Bauart, readonly BuildingFeature[]>>;
+  /** Abweichende Farben je Bauart. */
+  farben: Partial<Record<Bauart, Partial<Pick<BuildingStyle, 'wall' | 'roofColor'>>>>;
+  /** Baumarten (Varianten), aus denen Haine und Einzelbäume gemischt werden. */
+  baeume: readonly number[];
+}
+const BAUWEISE: Record<Stadtstil, Bauweise> = {
+  achsenburg: {
+    dach: [0x556070, 0x75828f, 0x556070, 0x3a4250, 0x1d4f78],
+    wand: [0xfbf3de, 0xfbf3de, 0xf0e1c7, 0xc9edf0],
+    details: { wohnhaus: ['gesims'], buergerhaus: ['gesims'], rathaus: ['kuppel'], amt: ['kuppel'], bahnhof: ['kuppel'] },
+    farben: {
+      rathaus: { wall: 0xfbf3de, roofColor: 0x556070 },
+      kaufhaus: { wall: 0xfbf3de, roofColor: 0x1d4f78 },
+      kirche: { roofColor: 0x3a4250 },
+      schule: { wall: 0xfbf3de, roofColor: 0x556070 },
+      amt: { wall: 0xfbf3de, roofColor: 0x75828f },
+      bahnhof: { wall: 0xf0e1c7, roofColor: 0x3a4250 },
+      burg: { wall: 0xf0e1c7, roofColor: 0x1d4f78 },
+      bauernhof: { roofColor: 0x556070 },
+      vereinsheim: { wall: 0xfbf3de, roofColor: 0x1d4f78 },
+    },
+    baeume: [6, 6, 7, 0, 1, 2],
+  },
+  wurzelburg: {
+    dach: [0x7a5434, 0x5c3a26, 0x2a5a28, 0x8d5a3b, 0x4f8a2a, 0x6e6461],
+    wand: [0xf0e1c7, 0xd4ae6e, 0xebc09b, 0xfbf3de],
+    details: { wohnhaus: ['fachwerk', 'moos'], buergerhaus: ['fachwerk'], bauernhof: ['moos'], scheune: ['moos'], huette: ['moos'], burg: ['moos'], stein: ['moos'], vereinsheim: ['moos'] },
+    farben: {
+      rathaus: { wall: 0xebc09b, roofColor: 0x2a5a28 },
+      kaufhaus: { wall: 0xebc09b, roofColor: 0x5c3a26 },
+      kirche: { roofColor: 0x5c3a26 },
+      schule: { wall: 0xd4ae6e, roofColor: 0x2a5a28 },
+      amt: { wall: 0xebc09b, roofColor: 0x5c3a26 },
+      bahnhof: { wall: 0xd4ae6e, roofColor: 0x2a5a28 },
+      bauernhof: { roofColor: 0x5c3a26 },
+      scheune: { roofColor: 0x5c3a26 },
+      vereinsheim: { roofColor: 0x2a5a28 },
+    },
+    baeume: [5, 5, 1, 3, 0, 8, 9],
+  },
+};
+
 const HALLE: readonly number[] = [0x6f7478, 0x5f6468, 0x7a7f83, 0x686d71];
 
 /** Stabile Streuung aus einer Kennung (kein Zufall: gleiche Karte, gleiche Farben). */
@@ -73,7 +122,7 @@ const erweitert = (r: RectSpec, m: number): RectSpec => ({ x: r.x - m, y: r.y - 
 const raster = (v: number): number => Math.round(v / 16) * 16;
 
 export class StadtBau extends MapKit {
-  constructor(readonly breite: number, readonly hoehe: number) {
+  constructor(readonly breite: number, readonly hoehe: number, readonly stil: Stadtstil) {
     super();
   }
 
@@ -84,13 +133,18 @@ export class StadtBau extends MapKit {
 
   /** Einzelnes Gebäude auf eigenem Grundstück. */
   haus(id: string, area: AreaKind, art: Bauart, x: number, y: number, w: number, h: number, label?: string, extra: Partial<BuildingStyle> = {}): void {
-    const v: Partial<BuildingStyle> & Pick<BuildingStyle, 'module' | 'roof'> = { ...BAUART[art], features: [...BAUART[art].features] };
+    const bw = BAUWEISE[this.stil];
+    const v: Partial<BuildingStyle> & Pick<BuildingStyle, 'module' | 'roof'> = {
+      ...BAUART[art],
+      ...bw.farben[art],
+      features: [...BAUART[art].features, ...(bw.details[art] ?? [])],
+    };
     const s = streuung(id);
     const ridge = w >= h ? 'h' : 'v';
     const wohnen = art === 'wohnhaus' || art === 'buergerhaus';
     const style: BuildingStyle = {
-      wall: WAND[(s >>> 3) % WAND.length]!,
-      roofColor: (art === 'halle' ? HALLE : DACH)[s % (art === 'halle' ? HALLE.length : DACH.length)]!,
+      wall: bw.wand[(s >>> 3) % bw.wand.length]!,
+      roofColor: (art === 'halle' ? HALLE : bw.dach)[s % (art === 'halle' ? HALLE.length : bw.dach.length)]!,
       ridge,
       ...(wohnen ? { bays: Math.min(4, Math.max(1, Math.round(Math.max(w, h) / 150))) } : {}),
       ...v,
@@ -118,14 +172,14 @@ export class StadtBau extends MapKit {
   }
 
   /** Autofreier Platz, der ringsum offen ist: Pollerkranz statt Zaun, zu Fuß von überall begehbar. */
-  offenerPlatz(id: string, name: string, rect: RectSpec, surface: PlazaSurface): void {
+  offenerPlatz(id: string, name: string, rect: RectSpec, surface: PlazaSurface, motiv?: PlatzMotiv): void {
     const { x, y, w, h } = rect;
     const ids = ['n', 's', 'w', 'e'].map((k) => `${id}-poller-${k}`);
     this.barrier(ids[0]!, x, y, x + w, y);
     this.barrier(ids[1]!, x, y + h, x + w, y + h);
     this.barrier(ids[2]!, x, y, x, y + h);
     this.barrier(ids[3]!, x + w, y, x + w, y + h);
-    this.plazas.push({ id, name, rect: { ...rect }, carFree: true, enclosure: ids, surface });
+    this.plazas.push({ id, name, rect: { ...rect }, carFree: true, enclosure: ids, surface, ...(motiv ? { motiv } : {}) });
   }
 
   /** Stadtgebiet und Rand: ringsum feste Fläche in der angegebenen Breite. */
@@ -192,7 +246,8 @@ export class Ausstatter {
   }
 
   baum(x: number, y: number, groesse = 26): boolean {
-    return this.put('baum', x, y, groesse, groesse, streuung(`${x}/${y}`) % 6);
+    const arten = BAUWEISE[this.k.stil].baeume;
+    return this.put('baum', x, y, groesse, groesse, arten[streuung(`${x}/${y}`) % arten.length]!);
   }
 
   /** Lockerer Baumbestand auf versetztem Raster; `dichte` 0–1. */

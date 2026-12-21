@@ -142,7 +142,7 @@ function strassen(k: StadtBau): void {
 }
 
 function plaetze(k: StadtBau): void {
-  k.offenerPlatz('ursprungsplatz', 'Ursprungsplatz', { x: 3408, y: 2512, w: 480, h: 480 }, 'pflaster');
+  k.offenerPlatz('ursprungsplatz', 'Ursprungsplatz', { x: 3408, y: 2512, w: 480, h: 480 }, 'pflaster', 'achsenkreuz');
   k.offenerPlatz('bahnhofplatz', 'Bahnhofplatz', { x: 784, y: 720, w: 336, h: 448 }, 'pflaster');
   k.enclosed('burghof', 'Burghof', { x: 3408, y: 1008, w: 480, h: 320 }, 'hof', [{ edge: 's', at: 3640 }], ['n', 'w', 'e']);
   k.offenerPlatz('aussichtspunkt', 'Aussichtspunkt', { x: 2608, y: 832, w: 320, h: 224 }, 'pflaster');
@@ -307,7 +307,7 @@ function ausstattung(k: StadtBau): void {
 }
 
 export function buildAchsenburgSpec(): WorldSpecV2 {
-  const k = new StadtBau(ACHSENBURG_WIDTH, ACHSENBURG_HEIGHT);
+  const k = new StadtBau(ACHSENBURG_WIDTH, ACHSENBURG_HEIGHT, 'achsenburg');
   k.playerStart = ACHSENBURG_START;
   gelaende(k);
   strassen(k);
@@ -320,6 +320,7 @@ export function buildAchsenburgSpec(): WorldSpecV2 {
     displayName: 'Achsenburg',
     hudTitle: 'Achsenburg',
     placeholder: false,
+    stadtstil: 'achsenburg',
     width: ACHSENBURG_WIDTH,
     height: ACHSENBURG_HEIGHT,
     grid: 16,

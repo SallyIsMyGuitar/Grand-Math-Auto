@@ -230,6 +230,44 @@ function modern(out: RenderItem[], f: RectSpec): void {
   for (let x = g.x + 2; x < g.x + g.w - 2; x += 12) out.push(rect({ x, y: g.y + 1, w: 10, h: g.h - 2 }, F.W1), rect({ x: x + 1, y: g.y + 2, w: 2, h: g.h - 4 }, F.W2));
 }
 
+/** Fachwerk (Wurzelburg): dunkle Ständer, Riegel und Streben zwischen den Fenstern. */
+function fachwerk(out: RenderItem[], f: RectSpec, tuerFrei: boolean): void {
+  const balken = F.E1;
+  const n = Math.max(2, Math.round(f.w / 34));
+  const feld = f.w / n;
+  const mitte = f.x + f.w / 2;
+  for (let i = 0; i <= n; i++) {
+    const x = Math.min(f.x + f.w - 3, Math.max(f.x, f.x + feld * i - 1.5));
+    if (tuerFrei && Math.abs(x + 1.5 - mitte) < TUER_FREI - 6) continue;
+    out.push(rect({ x, y: f.y, w: 3, h: f.h }, balken));
+  }
+  for (let i = 0; i < n; i++) {
+    const x0 = f.x + feld * i;
+    const m = x0 + feld / 2;
+    if (tuerFrei && Math.abs(m - mitte) < TUER_FREI) continue;
+    if (i % 2 === 0) fenster(out, m - 5, f.y + 5, 10, Math.min(10, f.h - 11), F.A1);
+    else {
+      const [a, b] = i % 4 === 1 ? [x0, x0 + feld] : [x0 + feld, x0];
+      const s = a < b ? 1 : -1;
+      out.push({ layer: 'building', kind: 'poly', fill: balken, bounds: { x: x0, y: f.y, w: feld, h: f.h }, points: [{ x: a, y: f.y + f.h - 3 }, { x: a + 4 * s, y: f.y + f.h - 3 }, { x: b, y: f.y + 3 }, { x: b - 4 * s, y: f.y + 3 }] });
+    }
+  }
+  out.push(rect({ x: f.x, y: f.y + 2, w: f.w, h: 2 }, balken));
+}
+
+/** Gesims (Achsenburg): helle Bänder und Pilaster, hohe Fenster mit blauen Läden. */
+function gesims(out: RenderItem[], f: RectSpec, tuerFrei: boolean): void {
+  const wh = Math.min(13, f.h - 10);
+  for (const x of achsen(f, 30, 14, tuerFrei)) {
+    const y = f.y + 5;
+    out.push(rect({ x: x - 8, y, w: 16, h: wh }, F.A4));
+    fenster(out, x - 4, y, 8, wh, F.W4);
+    out.push(rect({ x: x - 9, y: y + wh, w: 18, h: 2 }, F.N6));
+  }
+  for (const x of [f.x + 1, f.x + f.w - 6]) out.push(rect({ x, y: f.y + 2, w: 5, h: f.h - 4 }, F.N6));
+  out.push(rect({ x: f.x, y: f.y + 1, w: f.w, h: 3 }, F.N6));
+}
+
 /** Vorderfassade eines Gebäudes: Wand, Gestaltung je Gebäudeart, Schattenkante unter der Traufe, Sockel, Kontur. */
 export function fassadeItems(g: RectSpec, fh: number, s: BuildingStyle): RenderItem[] {
   const f: RectSpec = { x: g.x, y: g.y + g.h - fh, w: g.w, h: fh };
@@ -239,7 +277,9 @@ export function fassadeItems(g: RectSpec, fh: number, s: BuildingStyle): RenderI
   const out: RenderItem[] = [rect(f, wand)];
   switch (art) {
     case 'putz':
-      putz(out, f, s.module === 'pfarrhaus' ? F.E2 : F.G2, tuerFrei, s.bays ?? 1);
+      if (s.features?.includes('fachwerk')) fachwerk(out, f, tuerFrei);
+      else if (s.features?.includes('gesims')) gesims(out, f, tuerFrei);
+      else putz(out, f, s.module === 'pfarrhaus' ? F.E2 : F.G2, tuerFrei, s.bays ?? 1);
       break;
     case 'laden':
       laden(out, f, tuerFrei);

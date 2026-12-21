@@ -5,6 +5,7 @@ import type {
   DecorationSpec,
   PlaceKind,
   PlaceSpec,
+  PlatzMotiv,
   PlazaSpec,
   RectSpec,
 } from './types';
@@ -253,6 +254,28 @@ export function buildingItems(b: BuildingSpec): RenderItem[] {
       out.push(rectItem('building', { x: tx + 4, y: ty - 12, w: 12, h: 8 }, 0xc8453a));
     }
   }
+  if (features.has('moos')) {
+    // Moospolster in ruhiger Streuung, abhängig nur vom Grundriss
+    const n = Math.max(3, Math.round((r.w * r.h) / 2600));
+    for (let i = 0; i < n; i++) {
+      const px = r.x + 10 + ((i * 67 + g.x * 3) % Math.max(1, r.w - 20));
+      const py = r.y + 9 + ((i * 41 + g.y * 5) % Math.max(1, r.h - 18));
+      out.push(circleItem('building', px, py, 6, 0x4f8a2a, { alpha: 0.85 }), circleItem('building', px - 1.5, py - 1.5, 3.2, 0x78a030));
+    }
+  }
+  if (features.has('kuppel')) {
+    const rad = Math.min(r.w, r.h) * 0.3;
+    out.push(circleItem('building', cx + 3, cy + 4, rad + 2, 0x16141b, { alpha: 0.3 }));
+    out.push(circleItem('building', cx, cy, rad + 2, 0xfbf3de, { stroke: { color: 0x2e2c36, width: 2 } }));
+    out.push(circleItem('building', cx, cy, rad - 2, 0x1f7aa8));
+    out.push(circleItem('building', cx - rad * 0.18, cy - rad * 0.2, rad * 0.62, 0x3bbfd6));
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 4;
+      const q = { x: Math.cos(a) * (rad - 2), y: Math.sin(a) * (rad - 2) };
+      out.push(polyItem('building', lineQuad({ x: cx - q.x, y: cy - q.y }, { x: cx + q.x, y: cy + q.y }, 1.6), 0x1d4f78));
+    }
+    out.push(circleItem('building', cx, cy, Math.max(4, rad * 0.2), 0xf8b425, { stroke: { color: 0x2e2c36, width: 1 } }));
+  }
   if (features.has('rondell')) {
     const rad = Math.min(r.w, r.h) / 2 - 6;
     const felder = 16;
@@ -312,6 +335,49 @@ export function buildingDetailItems(b: BuildingSpec): RenderItem[] {
     out.push(rectItem('detail', { x: cx - w / 2, y: dach.y + dach.h - 4, w, h: 7 }, 0xf7f3e8, { stroke: { color: 0x3a3f45, width: 1 } }));
   }
   if (s.label && r.w >= 96 && r.h >= 56) out.push(labelItem(dach, s.label, r.w >= 200 ? 12 : 10));
+  return out;
+}
+
+/** Bodenmosaik eines Platzes; der Brunnen in der Platzmitte liegt darüber. */
+export function platzMotivItems(motiv: PlatzMotiv, r: RectSpec): RenderItem[] {
+  const out: RenderItem[] = [];
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  if (motiv === 'achsenkreuz') {
+    const blau = 0x3a70c2;
+    const lx = r.w / 2 - 24;
+    const ly = r.h / 2 - 24;
+    const schritt = 40;
+    for (let d = schritt; d < Math.max(lx, ly); d += schritt) {
+      for (const v of [-d, d]) {
+        if (d < lx) out.push(rectItem('plaza', { x: cx + v - 0.5, y: cy - ly, w: 1, h: 2 * ly }, 0x75828f, { alpha: 0.35 }));
+        if (d < ly) out.push(rectItem('plaza', { x: cx - lx, y: cy + v - 0.5, w: 2 * lx, h: 1 }, 0x75828f, { alpha: 0.35 }));
+      }
+    }
+    out.push(rectItem('plaza', { x: cx - lx, y: cy - 3, w: 2 * lx - 8, h: 6 }, blau), rectItem('plaza', { x: cx - 3, y: cy - ly + 8, w: 6, h: 2 * ly - 8 }, blau));
+    for (let d = schritt; d < Math.max(lx, ly) - 16; d += schritt) {
+      for (const v of [-d, d]) {
+        if (d < lx - 16) out.push(rectItem('plaza', { x: cx + v - 1.5, y: cy - 8, w: 3, h: 16 }, blau));
+        if (d < ly - 16) out.push(rectItem('plaza', { x: cx - 8, y: cy + v - 1.5, w: 16, h: 3 }, blau));
+      }
+    }
+    // Pfeilspitzen: x nach Osten, y nach Norden
+    out.push(polyItem('plaza', [{ x: cx + lx + 4, y: cy }, { x: cx + lx - 14, y: cy - 10 }, { x: cx + lx - 14, y: cy + 10 }], blau));
+    out.push(polyItem('plaza', [{ x: cx, y: cy - ly - 4 }, { x: cx - 10, y: cy - ly + 14 }, { x: cx + 10, y: cy - ly + 14 }], blau));
+    out.push(circleItem('plaza', cx, cy, 44, 0xf0e1c7, { stroke: { color: blau, width: 4 } }));
+    return out;
+  }
+  // Jahresringe: Holzpflaster in Ringen, davon laufen Wurzelstränge zu den Platzkanten
+  const rad = Math.min(r.w, r.h) / 2 - 20;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 2 * Math.PI + 0.2;
+    const ende = { x: cx + Math.cos(a) * (r.w / 2 - 14), y: cy + Math.sin(a) * (r.h / 2 - 14) };
+    const knie = { x: cx + Math.cos(a + 0.14) * rad * 0.8, y: cy + Math.sin(a + 0.14) * rad * 0.8 };
+    out.push(polyItem('plaza', lineQuad({ x: cx, y: cy }, knie, 12), 0x7a5434), polyItem('plaza', lineQuad(knie, ende, 7), 0x7a5434));
+    out.push(circleItem('plaza', knie.x, knie.y, 6, 0x7a5434));
+  }
+  const toene = [0x7a5434, 0xa87c4e, 0x8d5a3b, 0xd4ae6e, 0xa87c4e, 0xd4ae6e];
+  toene.forEach((ton, i) => out.push(circleItem('plaza', cx, cy, rad * 0.66 * (1 - i * 0.14), ton, { stroke: { color: 0x4e3524, width: 1.5 } })));
   return out;
 }
 
