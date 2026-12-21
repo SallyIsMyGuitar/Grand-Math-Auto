@@ -39,6 +39,8 @@ const REITER: readonly { id: BuchReiter; titel: string }[] = [
 /** Zeichenfläche der Entdeckerkarte (SP-5); ohne Angabe zeigt der Reiter einen Hinweis. */
 export interface KartenZeichner {
   readonly legende: string;
+  /** Name der dargestellten Welt (Bildschirmleser). */
+  readonly weltName: string;
   zeichnen(canvas: HTMLCanvasElement, state: ProgressState): void;
 }
 
@@ -232,7 +234,7 @@ export class Abenteuerbuch {
 
   private kartenansicht(s: ProgressState): Node[] {
     if (!this.karte) return [el('p', { text: 'Die Entdeckerkarte folgt.' })];
-    const canvas = el('canvas', { class: 'buch-karte', 'data-testid': 'buch-karte', role: 'img', 'aria-label': 'Entdeckerkarte von Zahlenheim mit deiner Position und deinen Entdeckungen' });
+    const canvas = el('canvas', { class: 'buch-karte', 'data-testid': 'buch-karte', role: 'img', 'aria-label': `Entdeckerkarte von ${this.karte.weltName} mit deiner Position und deinen Entdeckungen` });
     this.karte.zeichnen(canvas, s);
     return [canvas, el('p', { class: 'buch-legende', 'data-testid': 'buch-legende', text: this.karte.legende })];
   }

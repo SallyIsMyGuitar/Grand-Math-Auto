@@ -15,7 +15,7 @@ export const ORTSTEIL_NAMEN: Readonly<Record<AreaSpec['kind'], string>> = {
 /** HUD-1: Ortsteil an einer Weltposition (erstes Gebiet, dessen Rechtecke den Punkt enthalten), sonst null. */
 export function ortsteilAn(areas: readonly AreaSpec[] | undefined, x: number, y: number): string | null {
   for (const a of areas ?? []) {
-    if (a.rects.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)) return ORTSTEIL_NAMEN[a.kind];
+    if (a.rects.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)) return a.name ?? ORTSTEIL_NAMEN[a.kind];
   }
   return null;
 }

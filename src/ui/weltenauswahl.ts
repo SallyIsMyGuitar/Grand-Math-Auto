@@ -1,12 +1,15 @@
 /**
  * GRAFIK-06 – Startbildschirm mit Weltenauswahl.
  *
- * Erscheint beim Spielstart vor der Spielwelt und erneut über „Zur Weltenauswahl“ im Pausemenü. Nur Welt 1 ist spielbar;
- * die Welten 2 bis 4 sind deaktivierte visuelle Platzhalter („In Arbeit“) ohne Fortschritts- oder XP-Sperre. Während die
+ * Erscheint beim Spielstart vor der Spielwelt und erneut über „Zur Weltenauswahl“ im Pausemenü. Wählbar ist jede Welt mit
+ * Eintrag im Kartenregister (W2-2): „Spielen“ mit Aufträgen, „Erkunden“ als begehbare Karte ohne Aufträge. Welten ohne Eintrag
+ * sind deaktivierte visuelle Platzhalter („In Arbeit“) ohne Fortschritts- oder XP-Sperre. Während die
  * Auswahl sichtbar ist, läuft keine Spielsimulation (die Spielinstanz ist pausiert und ihre Bildschleife schläft).
  */
 
 import { decodeProgress, rankFor, starCount, type ProgressStore } from '../progress';
+import { MAP_REGISTRY, type MapEntry } from '../world/maps';
+import { WELT_IDS, type WeltId } from '../world/welten';
 import { PORTRAETS } from './portraits';
 
 /** Ereignis, mit dem das Pausemenü die Rückkehr zur Weltenauswahl anfordert (auf der HUD-Wurzel, sprudelnd). */
@@ -14,30 +17,45 @@ export const WELTENAUSWAHL_EREIGNIS = 'gma:weltenauswahl';
 
 export interface WeltEintrag {
   readonly id: 'welt-1' | 'welt-2' | 'welt-3' | 'welt-4';
+  /** Schlüssel im Kartenregister. */
+  readonly welt: WeltId;
   readonly nummer: number;
   /** Fachlicher Umfang, wie vom Game Director vorgegeben. */
   readonly umfang: string;
-  /** Untertitel der Karte (nur bei spielbaren Welten). */
+  /** Untertitel der Karte (nur bei wählbaren Welten). */
   readonly karte: string | null;
-  readonly spielbar: boolean;
+  /** `spielbar`: mit Aufträgen; `begehbar`: nur Erkunden; `arbeit`: nicht wählbar. */
+  readonly stand: 'spielbar' | 'begehbar' | 'arbeit';
 }
 
-/** Feste Weltenliste (GRAFIK-06). Welt 1 startet Karte 1 (Zahlenheim). */
-export const WELTEN: readonly WeltEintrag[] = [
-  { id: 'welt-1', nummer: 1, umfang: 'Grundwissen 5/6', karte: 'Karte 1 · Zahlenheim', spielbar: true },
-  { id: 'welt-2', nummer: 2, umfang: 'Grundwissen 7', karte: null, spielbar: false },
-  { id: 'welt-3', nummer: 3, umfang: 'Grundwissen 8', karte: null, spielbar: false },
-  { id: 'welt-4', nummer: 4, umfang: 'Grundwissen 9', karte: null, spielbar: false },
-];
+/** Fachlicher Umfang je Welt: jede Welt wiederholt das Grundwissen aller vorhergehenden Jahrgangsstufen (W34-S1). */
+const UMFANG: Readonly<Record<WeltId, string>> = {
+  zahlenheim: 'Grundwissen 5/6',
+  termstadt: 'Grundwissen 5–7',
+  achsenburg: 'Grundwissen 5–8',
+  wurzelburg: 'Grundwissen 5–9',
+};
+
+/** Vier Weltkarten in fester Reihenfolge; der Stand folgt allein dem Kartenregister. */
+export function weltenListe(registry: readonly MapEntry[] = MAP_REGISTRY): WeltEintrag[] {
+  return WELT_IDS.map((welt, i) => {
+    const nummer = i + 1;
+    const eintrag = registry.find((e) => e.key === welt);
+    const stand = eintrag?.stand ?? 'arbeit';
+    return { id: `welt-${nummer}` as WeltEintrag['id'], welt, nummer, umfang: UMFANG[welt], karte: eintrag?.stand ? `Karte ${nummer} · ${eintrag.label}` : null, stand };
+  });
+}
+
+export const WELTEN: readonly WeltEintrag[] = weltenListe();
 
 export class Weltenauswahl {
   private readonly bereich: HTMLElement;
-  private readonly start: HTMLButtonElement;
-  private readonly onClick: () => void;
+  /** Karte, die den Fokus erhält: zuerst Welt 1, danach die zuletzt gewählte Welt. */
+  private start: HTMLButtonElement;
   private zerstoert = false;
   /** SP-2: Bestätigung zum Ersetzen ungesicherten Fortschritts angefordert. */
   private ersetzenBestaetigen = false;
-  private readonly ladenAufraeumen: (() => void)[] = [];
+  private readonly aufraeumen: (() => void)[] = [];
   /** Vorheriger `inert`-Zustand der gesperrten Geschwister (Spiel, HUD) während der modalen Auswahl. */
   private gesperrt: { el: HTMLElement; inert: boolean }[] = [];
   private readonly onKeydown = (e: KeyboardEvent): void => {
@@ -48,10 +66,10 @@ export class Weltenauswahl {
     if (this.sichtbar && e.target instanceof Node && !this.bereich.contains(e.target)) this.start.focus({ preventScroll: true });
   };
 
-  /** `onWelt1`: Welt 1 wurde gewählt (Maus, Touch, Enter oder Leertaste). */
+  /** `onWelt`: eine wählbare Welt wurde gewählt (Maus, Touch, Enter oder Leertaste). */
   constructor(
     private readonly root: HTMLElement,
-    onWelt1: () => void,
+    onWelt: (welt: WeltId) => void,
     /** SP-2: Fortschritt der Sitzung für „Spielstand laden“; ohne Angabe entfällt der Bereich. */
     private readonly fortschritt: ProgressStore | null = null,
   ) {
@@ -79,11 +97,17 @@ export class Weltenauswahl {
       </section>`;
     this.bereich = root.querySelector<HTMLElement>('.weltenauswahl')!;
     this.start = root.querySelector<HTMLButtonElement>('[data-testid="welt-1"]')!;
-    this.onClick = () => {
-      if (!this.sichtbar) return;
-      onWelt1();
-    };
-    this.start.addEventListener('click', this.onClick);
+    for (const w of WELTEN) {
+      if (w.stand === 'arbeit') continue;
+      const knopf = root.querySelector<HTMLButtonElement>(`[data-testid="${w.id}"]`)!;
+      const klick = (): void => {
+        if (!this.sichtbar) return;
+        this.start = knopf;
+        onWelt(w.welt);
+      };
+      knopf.addEventListener('click', klick);
+      this.aufraeumen.push(() => knopf.removeEventListener('click', klick));
+    }
     this.ladenEinrichten();
     document.addEventListener('keydown', this.onKeydown, true);
     document.addEventListener('focusin', this.onFocusin, true);
@@ -119,7 +143,7 @@ export class Weltenauswahl {
       this.ersetzenBestaetigen = false;
       store.replace(r.state);
       const rang = rankFor(r.state.xp);
-      status.textContent = `Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${starCount(r.state)} von 24 Sternen. Wähle jetzt Welt 1.`;
+      status.textContent = `Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${starCount(r.state)} von 24 Sternen. Wähle jetzt deine Welt.`;
     };
     const eingabeGeaendert = (): void => {
       this.ersetzenBestaetigen = false;
@@ -127,7 +151,7 @@ export class Weltenauswahl {
     knopf.addEventListener('click', umschalten);
     form.addEventListener('submit', absenden);
     eingabe.addEventListener('input', eingabeGeaendert);
-    this.ladenAufraeumen.push(
+    this.aufraeumen.push(
       () => knopf.removeEventListener('click', umschalten),
       () => form.removeEventListener('submit', absenden),
       () => eingabe.removeEventListener('input', eingabeGeaendert),
@@ -139,7 +163,7 @@ export class Weltenauswahl {
   }
 
   /**
-   * Zeigt die Auswahl modal und setzt den Fokus auf Welt 1 (Tastaturbedienung). Spielwelt und HUD sind währenddessen
+   * Zeigt die Auswahl modal und setzt den Fokus auf die zuletzt gewählte Welt, anfangs Welt 1 (Tastaturbedienung). Spielwelt und HUD sind währenddessen
    * `inert` (weder fokussierbar noch bedienbar); Tab und Shift+Tab bleiben in der Auswahl (GRAFIK-06.1).
    */
   zeigen(): void {
@@ -189,8 +213,7 @@ export class Weltenauswahl {
   destroy(): void {
     if (this.zerstoert) return;
     this.zerstoert = true;
-    this.start.removeEventListener('click', this.onClick);
-    for (const f of this.ladenAufraeumen.splice(0)) f();
+    for (const f of this.aufraeumen.splice(0)) f();
     document.removeEventListener('keydown', this.onKeydown, true);
     document.removeEventListener('focusin', this.onFocusin, true);
     this.hintergrundSperren(false);
@@ -210,24 +233,30 @@ function lehrkraftReihe(): string {
   return `<span class="wa-lehrkraefte" data-testid="wa-lehrkraefte" aria-hidden="true"><span class="wa-lehrkraefte-text">Hier warten deine Lehrkräfte</span><span class="wa-portraets">${bilder}</span></span>`;
 }
 
+const STATUS: Readonly<Record<WeltEintrag['stand'], { text: string; klasse: string }>> = {
+  spielbar: { text: 'Spielen', klasse: 'wa-status-spielen' },
+  begehbar: { text: 'Erkunden', klasse: 'wa-status-spielen' },
+  arbeit: { text: 'In Arbeit', klasse: 'wa-status-arbeit' },
+};
+
 function karte(w: WeltEintrag): string {
-  const status = w.spielbar
-    ? '<span class="wa-status wa-status-spielen">Spielen</span>'
-    : '<span class="wa-status wa-status-arbeit">In Arbeit</span>';
-  const ort = w.karte ? `<span class="wa-karte-ort">${w.karte}</span>` : '<span class="wa-karte-ort">noch nicht verfügbar</span>';
+  const offen = w.stand !== 'arbeit';
+  const { text, klasse } = STATUS[w.stand];
+  const zusatz = w.stand === 'begehbar' ? '<span class="wa-karte-ort">noch ohne Aufträge</span>' : '';
   // Platzhalter sind deaktivierte Schaltflächen: sichtbar und vorlesbar, aber nicht auswählbar (keine Sperrlogik).
   return `
             <li class="wa-eintrag">
-              <button type="button" class="wa-karte${w.spielbar ? '' : ' wa-karte-platzhalter'}" data-testid="${w.id}"
-                ${w.spielbar ? '' : 'disabled aria-disabled="true"'} aria-label="Welt ${w.nummer}: ${w.umfang}. ${w.spielbar ? 'Spielen' : 'In Arbeit'}">
+              <button type="button" class="wa-karte${offen ? '' : ' wa-karte-platzhalter'}" data-testid="${w.id}"
+                ${offen ? '' : 'disabled aria-disabled="true"'} aria-label="Welt ${w.nummer}: ${w.umfang}. ${w.stand === 'begehbar' ? 'Erkunden, noch ohne Aufträge' : text}">
                 <span class="wa-bild wa-bild-${w.nummer}" aria-hidden="true"></span>
                 <span class="wa-text">
                   <span class="wa-nummer">Welt ${w.nummer}</span>
                   <span class="wa-umfang">${w.umfang}</span>
-                  ${ort}
+                  <span class="wa-karte-ort">${w.karte ?? 'noch nicht verfügbar'}</span>
+                  ${zusatz}
                 </span>
-                ${w.spielbar ? lehrkraftReihe() : ''}
-                ${status}
+                ${w.welt === 'zahlenheim' ? lehrkraftReihe() : ''}
+                <span class="wa-status ${klasse}">${text}</span>
               </button>
             </li>`;
 }

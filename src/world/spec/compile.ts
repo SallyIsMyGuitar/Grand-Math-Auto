@@ -118,6 +118,7 @@ export function validateSpecShape(raw: unknown): string[] {
   list(raw, 'areas', errors, (a, label) => {
     needId(a, label, errors);
     if (!AREA_KINDS.includes(a['kind'] as never)) errors.push(`${label}: "kind" muss ${AREA_KINDS.join('/')} sein`);
+    if (a['name'] !== undefined && !isStr(a['name'])) errors.push(`${label}: "name" muss ein nicht leerer Text sein`);
     if (!Array.isArray(a['rects']) || a['rects'].length === 0) errors.push(`${label}: "rects" braucht mindestens ein Rechteck`);
     else a['rects'].forEach((r, i) => rectOf(r, `${label}.rects[${i}]`, errors));
   });

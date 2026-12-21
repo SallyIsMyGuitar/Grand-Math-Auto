@@ -9,6 +9,11 @@ export interface MapEntry {
   key: string;
   /** Anzeigename für Hinweise (z. B. beim Rückfall auf die Standardwelt). */
   label: string;
+  /**
+   * Ausbaustand einer Spielwelt für die Weltenauswahl: `spielbar` mit Aufträgen, `begehbar` nur zum Erkunden (Karte ohne
+   * Lehrkräfte und Aufträge). Testkarten geben nichts an und erscheinen dort nicht.
+   */
+  stand?: 'spielbar' | 'begehbar';
   load(): WorldMap;
 }
 
@@ -20,13 +25,13 @@ export interface MapEntry {
 export const DEFAULT_MAP_KEY = 'zahlenheim';
 
 /**
- * Karten des Produktionsregisters: ausschließlich `zahlenheim` (Standardwelt), gebaut aus der semantischen Quelle
- * `./zahlenheim` (Paket 2: Straßen und Gelände, Paket 3: Bebauung). Diedorf und alle weiteren Testwelten gehören nicht
+ * Karten des Produktionsregisters, gebaut aus ihren semantischen Quellen. Ein Eintrag mit `stand` macht die zugehörige Karte
+ * der Weltenauswahl wählbar (Schlüssel = `WeltId`); Welten ohne Eintrag erscheinen dort als „In Arbeit“. Diedorf und alle weiteren Testwelten gehören nicht
  * hierher, sondern in `src/testing/fixtureMaps.ts`; sie werden nur im instrumentierten E2E-Build eingebunden und sind
  * damit nicht Teil des Produktionsbundles (ZH-R07, geprüft durch `scripts/verify-prod-build.mjs`).
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
-  { key: 'zahlenheim', label: 'Zahlenheim', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
+  { key: 'zahlenheim', label: 'Zahlenheim', stand: 'spielbar', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
 ];
 
 export interface MapSelection {
@@ -77,4 +82,10 @@ export function resolveMapSelection(search: string, registry: readonly MapEntry[
  */
 export function selectMap(search: string, registry: readonly MapEntry[], urlSelection: boolean): MapSelection {
   return resolveMapSelection(urlSelection ? search : '', registry);
+}
+
+/** W2-2: Auswahl einer registrierten Welt über ihren Schlüssel (Weltenauswahl), `null` ohne Registereintrag. */
+export function weltSelection(key: string, registry: readonly MapEntry[] = MAP_REGISTRY): MapSelection | null {
+  const entry = registry.find((e) => e.key === key);
+  return entry ? { key: entry.key, requested: null, notice: null, load: entry.load } : null;
 }

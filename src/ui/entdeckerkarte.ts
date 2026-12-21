@@ -51,6 +51,10 @@ export class Entdeckerkarte implements KartenZeichner {
     private readonly breite = 960,
   ) {}
 
+  get weltName(): string {
+    return this.core.map.data.displayName;
+  }
+
   zeichnen(canvas: HTMLCanvasElement, state: ProgressState): void {
     const d = this.core.map.data;
     const s = this.breite / d.width;

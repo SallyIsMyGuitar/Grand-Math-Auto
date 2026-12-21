@@ -72,6 +72,8 @@ export interface RectSpec {
 export interface AreaSpec {
   id: string;
   kind: AreaKind;
+  /** Anzeigename des Ortsteils im HUD; ohne Angabe gilt der Name der Gebietsart. */
+  name?: string;
   /** Gebiet als Vereinigung achsenparalleler Rechtecke. */
   rects: RectSpec[];
 }
