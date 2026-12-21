@@ -96,6 +96,7 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 - Orte: entdeckt, wenn die Spielfigur (zu Fuß oder im Fahrzeug) in den Umkreis von 72 px kommt. Der Marktbrunnen liegt am Startpunkt und wird deshalb gleich zu Beginn entdeckt (erste Einblendung). Unterirdischer Raum und Geheimes Forschungslabor erst nach gelöstem Zugangsrätsel (Abschnitt 7.4).
 - Unentdeckte besondere Orte und Entdeckungsorte haben keine sichtbare Markierung in der Welt.
 - Einblendung oben mittig, etwa 3 s, nicht während eines Overlays (wird danach gezeigt): „Neuer Ort entdeckt: …“, „Stern erhalten: …“, „Neuer Rang: …“, „Spezialmission freigeschaltet: …“, „Meisterabzeichen Zahlenheim!“ (N82), „Tor! Auszeichnung „Volltreffer““ mit „+30 XP“ beim ersten und „Tor!“ bei jedem weiteren Tor der Spielfigur (FB-E1). `role="status"`, keine Pause.
+- Erfolgsanimation (EA-1): Nach einem abgeschlossenen Auftrag oder einer Spezialmission (nach dem Finale) erscheint in der Welt etwa 4 s lang groß „MISSION GESCHAFFT!“ mit Titel und hochzählenden XP. Keine Pause, keine Bedienung; öffnet sich ein Overlay, endet sie ohne Wiederholung. Einblendungen folgen danach.
 
 ## 6. Abenteuerbuch und Entdeckerkarte (SP-4, SP-5)
 - HUD-Knopf „Buch“ neben „Menü“, Taste B. Öffnen pausiert die Welt (N83) über den gemeinsamen Pausenmechanismus des HUD; Fokusfalle, Esc schließt.

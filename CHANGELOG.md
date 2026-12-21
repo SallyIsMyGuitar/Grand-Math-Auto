@@ -9,6 +9,12 @@
 - Noch nicht enthalten: Aufträge, besondere Orte, betretbare Gebäude, Fähre.
 - Tests: neu `tests/unit/progress-welten.test.ts`, `tests/unit/world/termstadt.test.ts` und `tests/e2e/cross/termstadt.spec.ts`; `weltenauswahl.test.ts` und `map-registry.test.ts` angepasst.
 
+## Unveröffentlicht – Erfolgsanimation nach Missionen (EA-1, 21.12.2026, 0.9.0-prototype unverändert)
+- Nach jedem abgeschlossenen Auftrag und jeder Spezialmission erscheint nach der Rückkehr in die Welt groß „MISSION GESCHAFFT!“ mit Missionstitel und hochzählenden XP (etwa 4 s, ohne Pause, ohne Bedienung). Kein Ton.
+- Einblendungen (Stern, Rang, Freischaltung) warten, bis die Animation vorbei ist. Die Einblendung „Spezialmission geschafft: … · +100 XP“ entfällt; der Hinweis „Spielstand im Menü sichern“ steht jetzt beim Abschlusssatz der Spezialmission.
+- Bei reduzierter Bewegung (Systemeinstellung) ohne Aufschlag und ohne Hochzählen.
+- Tests: neu `tests/unit/mission-erfolg.test.ts`, E2E `spielsystem-erfolg.spec.ts`; `spielsystem-spezial.spec.ts` ergänzt.
+
 ## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.
 - Die Spielfigur hat jetzt Schuhe; weibliche Körperform mit schmaleren Schultern und Wimpern. Fahrrad mit Fahrer im gewählten Aussehen.

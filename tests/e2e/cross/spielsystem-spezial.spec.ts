@@ -242,6 +242,7 @@ test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der
   await activate(page, 'continue');
   await expect(ov(page, 'root')).toHaveCount(0);
   // SG-1: Finale nach der Ergebnisübersicht, erst danach gilt die Mission als abgeschlossen.
+  await expect(page.getByTestId('mission-erfolg')).toBeHidden();
   await expect(page.getByTestId('spezial-gespraech')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('spezial-gespraech-mission')).toHaveText('Spezialmission geschafft: Testraummission');
   await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Testfinale, erste Zeile.');
@@ -252,6 +253,9 @@ test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der
   await page.getByTestId('spezial-gespraech-weiter').click();
   await expect(page.getByTestId('spezial-gespraech')).toBeHidden();
   await expect.poll(async () => (await fortschritt(page)).teachers['herr-ziffer'].special).toBe(true);
+  // EA-1: Erfolgsanimation erst nach dem Finale, nicht nach den Aufgabenschritten.
+  await expect(page.getByTestId('mission-erfolg-titel')).toHaveText('Testraummission');
+  await expect(page.getByTestId('mission-erfolg-xp')).toHaveText('+100 XP');
   // SG-1: Rückblick im Abenteuerbuch nach dem Abschluss (Text der produktiven Mission von Herrn Ziffer).
   await page.keyboard.press('KeyB');
   await page.getByTestId('buch-tab-lehrkraefte').click();
