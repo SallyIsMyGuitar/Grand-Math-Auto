@@ -139,7 +139,7 @@ Die Namen der vier neuen Lehrkräfte sind nach W-E5 **vorläufig**. Lehrkräfte 
 | Konstruktion der Tangente mithilfe des Thaleskreises | I S. 22 |
 | Verknüpfen geometrischer Orte („und zugleich“, „oder auch“) | I S. 23 |
 
-Diese Inhalte erscheinen auch nicht als Distraktor oder in Hilfen (E-10 sinngemäß).
+Diese Inhalte erscheinen auch nicht als Distraktor oder in Hilfen (E-10 sinngemäß). Nach der kumulativen Schnittmengenregel WK-E1 (Planung Welten 3 und 4) gehört ein Inhalt in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt; Dreieckskonstruktionen und Kongruenzsätze stehen in II/III erst in Jahrgangsstufe 8 und kommen damit nach Achsenburg.
 
 ## 6. Kandidaten für ergänzende Fachlehrplaninhalte (Aufnahme offen, E-02)
 Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden Inhalten. Nach E-02 entscheidet der Game Director über die Aufnahme; bis dahin gehören sie **nicht** zum Zielumfang.
