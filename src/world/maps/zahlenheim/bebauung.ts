@@ -54,7 +54,7 @@ export const ZWECK_LABELS: Readonly<Record<string, string>> = {
   'lot-so-aussichtshuette': 'Försterhütte',
 };
 
-interface ModuleOptions {
+export interface ModuleOptions {
   roof: RoofKind;
   wall: number;
   roofColor: number;
@@ -70,7 +70,7 @@ interface ModuleOptions {
  * Gebäudemodul auf ein Grundstück setzen. Standard: Grundriss = Grundstück; nur mit ausdrücklichem `footprint` (innerhalb
  * des Grundstücks) bleibt Fläche für ein Vorfeld frei (Tankstelle).
  */
-function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions, footprint?: RectSpec): void {
+export function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions, footprint?: RectSpec): void {
   const style: BuildingStyle = {
     module,
     roof: o.roof,
@@ -87,13 +87,13 @@ function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions, footpr
 }
 
 /** Reihenhauszeile: Anzahl der Gebäudeteile aus der Länge entlang des Firsts. */
-const baysOf = (lot: LotSpec, ridge: 'h' | 'v', max = 4): number => {
+export const baysOf = (lot: LotSpec, ridge: 'h' | 'v', max = 4): number => {
   const len = ridge === 'h' ? lot.rect.w : lot.rect.h;
   return Math.min(max, Math.max(1, Math.round(len / 150)));
 };
 
 /** Gewöhnliches Wohnhaus (Satteldach, Schornstein, Gauben). */
-function wohnhaus(k: MapKit, lot: LotSpec): void {
+export function wohnhaus(k: MapKit, lot: LotSpec): void {
   const ridge: 'h' | 'v' = lot.rect.w >= lot.rect.h ? 'h' : 'v';
   build(k, lot, 'wohnhaus', {
     roof: 'sattel',
@@ -107,7 +107,7 @@ function wohnhaus(k: MapKit, lot: LotSpec): void {
 }
 
 /** Altstadt-Bürgerhaus (steiles Satteldach, schmale Gebäudeteile, Schornsteine). */
-function buergerhaus(k: MapKit, lot: LotSpec): void {
+export function buergerhaus(k: MapKit, lot: LotSpec): void {
   const ridge: 'h' | 'v' = lot.rect.w >= lot.rect.h ? 'h' : 'v';
   build(k, lot, 'buergerhaus', {
     roof: 'sattel',
@@ -121,7 +121,7 @@ function buergerhaus(k: MapKit, lot: LotSpec): void {
 }
 
 /** Gewerbehalle: Flachdach mit Lichtkuppeln und Rolltor. */
-function halle(k: MapKit, lot: LotSpec, label?: string): void {
+export function halle(k: MapKit, lot: LotSpec, label?: string): void {
   build(k, lot, 'gewerbehalle', {
     roof: 'flach',
     pattern: 'dach',
