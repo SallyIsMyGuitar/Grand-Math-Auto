@@ -84,6 +84,12 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 - Beim Verlassen der Seite mit ungesichertem Fortschritt fragt der Browser nach (`beforeunload`), soweit er das zulässt.
 - „Spielende“ (N88) ist in der Web-App jeder Weg aus dem Spiel; die Erinnerung erfolgt deshalb laufend (4.3), nicht erst am Ende.
 
+### 4.5 Neu beginnen (NB-E1 bis NB-E4, 21.12.2026)
+- Im Menü steht ganz unten, abgesetzt von den übrigen Knöpfen, „Neu beginnen“ (Nebenaktion, rote Schrift).
+- Der erste Tipp öffnet die Sicherheitsabfrage „Wirklich von vorne beginnen?“. Sie enthält eine Aufzählung, was gelöscht wird, den Hinweis, vorher den Spielstandscode zu notieren, den aktuellen Code mit „Code kopieren“, bei ungesichertem Fortschritt eine zusätzliche Warnung sowie „Abbrechen“ (hat den Fokus) und „Ja, alles löschen“ (rot). Das Anzeigen des Codes vermerkt den Stand nicht als gesichert. Beim erneuten Öffnen des Menüs ist die Abfrage zu. Alle Knöpfe sind mindestens 48 px hoch.
+- „Ja, alles löschen“ setzt den gesamten Fortschritt aller Welten zurück (ein Spielstand, ein Code, NB-E1). Gelöscht werden die Tab-Sicherung (`gma.sitzung`, `gma.sitzung.gesichert`) und die Tutorial-Merker (`gma.tutorial`, `gma.tutorial.hinweise`). Danach lädt die Seite ohne Rückfrage neu, sodass Weltzustand, laufende Spezialmissionen und Belohnungsspiele verschwinden. Es folgt die Weltenauswahl (NB-E4), und Welt 1 beginnt mit dem Tutorial (NB-E2).
+- Umsetzung: `src/ui/neuBeginnen.ts` (`spielNeuBeginnen`), `sitzungLoeschen` (`src/progress/sitzung.ts`), `merkerLoeschen` (`src/tutorial/merker.ts`), Menü in `src/ui/hud.ts`, CSS in `src/ui/spielsystem.css`. Tests: `tests/unit/neu-beginnen.test.ts`, `tests/e2e/cross/spielsystem-neubeginn.spec.ts`.
+
 ## 5. Entdeckungen und Einblendungen (SP-3)
 - Lehrkraft: entdeckt beim ersten Gespräch (wie bisher `firstDiscovery`), jetzt im Fortschritt gespeichert.
 - Orte: entdeckt, wenn die Spielfigur (zu Fuß oder im Fahrzeug) in den Umkreis von 72 px kommt. Der Marktbrunnen liegt am Startpunkt und wird deshalb gleich zu Beginn entdeckt (erste Einblendung). Unterirdischer Raum und Geheimes Forschungslabor erst nach gelöstem Zugangsrätsel (Abschnitt 7.4).

@@ -19,7 +19,7 @@
 ## 3. Risiken und Hinweise
 1. **Hosting:** Die IP-Protokollierung durch GitHub ist eine Verarbeitung durch einen Drittanbieter außerhalb der EU. Für die Erprobung im Unterricht empfiehlt sich die Abstimmung mit dem Datenschutzbeauftragten des Schulträgers; Alternative wäre ein Hosting beim Schulträger oder einem Anbieter mit Auftragsverarbeitungsvertrag (nicht beauftragt).
 2. **Codes mit Namen:** Sammelt eine Lehrkraft Codes mit Namen (Liste, OneNote, Teams), entstehen personenbezogene Leistungsdaten, die die Schule verarbeitet. Das ist mit S-E4 ausdrücklich nicht vorgesehen.
-3. **Geteilte Geräte:** Leihgeräte (Jgst. 10) behalten die Tab-Sicherung nur bis zum Schließen des Tabs; personenbezogene Daten fallen nicht an.
+3. **Geteilte Geräte:** Leihgeräte (Jgst. 10) behalten die Tab-Sicherung nur bis zum Schließen des Tabs; personenbezogene Daten fallen nicht an. Zusätzlich löscht „Neu beginnen“ im Menü (NB-E1) die Tab-Sicherung und die Tutorial-Merker sofort, ohne dass der Tab geschlossen werden muss. Es entstehen dabei keine neuen Daten.
 4. **Externe Inhalte:** Das Spiel lädt keine Inhalte von Drittservern (Schriften und Bilder werden mit ausgeliefert). Der Lizenzlink im Menü öffnet eine externe Seite nur auf ausdrücklichen Klick.
 
 ## 4. Hinweistext für Schulen (Entwurf zur Abnahme)

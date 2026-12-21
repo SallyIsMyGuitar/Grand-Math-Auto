@@ -134,3 +134,19 @@ test('Pixel-Stil und ohne Freigabe im Testbuild: keine Auswahl, kein Menüeintra
   await laeuft(glatt);
   await expect(auswahl(glatt)).toBeHidden();
 });
+
+test('Neu beginnen (NB-1) setzt auch die Figur zurück; danach kommt die Auswahl wieder', async ({ page }) => {
+  await page.goto('/?stil=glatt&figur=an');
+  await page.getByTestId('welt-1').click();
+  await page.getByTestId('fa-oberteil-3').click();
+  await page.getByTestId('fa-ok').click();
+  await laeuft(page);
+  expect((await fortschritt(page)).figur?.oberteil).toBe(3);
+  await menue(page);
+  await page.getByTestId('menu-neu-beginnen').click();
+  await page.getByTestId('menu-neu-ja').click();
+  await expect(page.getByTestId('weltenauswahl')).toBeVisible();
+  await page.getByTestId('welt-1').click();
+  await expect(auswahl(page)).toBeVisible();
+  await expect(page.getByTestId('fa-oberteil-0')).toHaveAttribute('aria-checked', 'true');
+});
