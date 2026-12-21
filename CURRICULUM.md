@@ -6,6 +6,10 @@
 
 **Abgrenzung Zielkonzept und Ist-Stand:** Spalten zu Zielumfang, Hauptlehrkraft und zulässigen Aufgabenformen beschreiben das **beschlossene Zielkonzept**. Die Spalten „Vorhandene Generatorfamilien“ und „Abdeckung“ beschreiben ausschließlich den **tatsächlich implementierten Stand** (`0.9.0-prototype`). Beschlossene, aber nicht implementierte Aufgabenformen erhöhen die Abdeckung nicht.
 
+**Termstadt (Welt 2):** Das neue Grundwissen der Jahrgangsstufe 7 steht in `CURRICULUM_TERMSTADT.md` (GW7-01 bis GW7-40, Entwurf, nicht fachlich freigegeben).
+
+**Achsenburg (Welt 3) und Wurzelburg (Welt 4):** Das neue Grundwissen der Jahrgangsstufen 8 und 9 steht in `CURRICULUM_ACHSENBURG.md` (GW8-01 bis GW8-28) und `CURRICULUM_WURZELBURG.md` (GW9-01 bis GW9-34); Entwürfe, nicht fachlich freigegeben.
+
 ## 1. Fachlicher Umfang (E-02, E-05h)
 Vier Kategorien werden konsequent unterschieden:
 
