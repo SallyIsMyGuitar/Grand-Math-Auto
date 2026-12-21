@@ -1811,3 +1811,9 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | AN-E5 | Rechenschritt statt Ablesen: Kästchen mit 2 bis 5 cm Kantenlänge (GEO-03), zwei Werte zusammen gegen einen dritten statt größter/kleinster Wert (DAT-01), Längen- und Winkeltreue mit Umfang bzw. Teilwinkel (SYM-01), Radien und Preise mit Komma (FIG-03, ALG-01). | jeweiliger Generator, Antwortart `dezimal` in `zwHelpers.ts` |
 | AN-E6 | Kontexte: Klassen 7a bis 7c und „7./8. Klassen“ statt 5a bis 6b. | `dat01.ts`, `dat02.ts`, `dat04.ts`, `frac03.ts`, `katalog.ts` |
 | AN-F1 | Der Game Director hat die Prüfvorlage zu AN-1 und damit AN-E1 bis AN-E6 abgenommen („passt“, 21.12.2026). | Merge freigegeben; Katalogstatus in `CURRICULUM.md` unverändert |
+
+## Erfolgsanimation nach Missionen (21.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| EA-A1 | Auftrag des Game Directors vom 21.12.2026: „ist eine mission erfolgreich beendet, soll eine kurze animation wie in gta san andreas erscheinen“. | – |
+| EA-1 | Umsetzung (Go des Game Directors am 21.12.2026: „passe alles so an wie du es für richtig hältst, go“; Gestaltung dem Entwickler überlassen): großer Schriftzug „MISSION GESCHAFFT!“ in der vorhandenen Pixelschrift mit Titel und hochzählenden XP, etwa 4 s nach der Rückkehr in die Welt. Nur das Prinzip der Vorlage, keine fremde Schrift, Grafik oder Melodie. Gilt für alle vollständig bearbeiteten Aufträge (auch ohne Stern) und für Spezialmissionen nach dem Finale; nicht für Abbrüche, Zwischenschritte, Zugangsrätsel, Begebenheiten und Belohnungsspiele. Kein Ton, solange keine Audioimplementierung beauftragt ist (ZH-R08). | `src/ui/missionErfolg.ts`, `missionErfolg.css`, `hud.ts`, `einblendungen.ts` |
