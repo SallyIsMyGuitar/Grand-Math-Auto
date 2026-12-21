@@ -409,11 +409,11 @@ export class TutorialSteuerung implements HudEinfuehrung {
     // Steht die Lehrkraft links neben Mia, rückt die Blase nach rechts und verdeckt sie nicht.
     const l = this.lehrkraft();
     const links = !!l && this.mia!.x - l.x > 0 && this.mia!.x - l.x < 90 && Math.abs(this.mia!.y - l.y) < 90;
-    const x = imBild ? klemmen(p.x - (links ? 26 : this.breite / 2), 12, w - this.breite - 12) : (w - this.breite) / 2;
-    const y = imBild ? Math.max(12, p.y - this.hoehe - 12) : 84;
+    const x = imBild ? klemmen(p.x - (links ? 32 : this.breite / 2), 12, w - this.breite - 12) : (w - this.breite) / 2;
+    const y = imBild ? Math.max(12, p.y - this.hoehe - 18) : 84;
     blase.classList.toggle('mia-blase--fern', !imBild);
     blase.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-    blase.style.setProperty('--zipfel', `${Math.round(klemmen(p.x - x, 22, this.breite - 22))}px`);
+    blase.style.setProperty('--zipfel', `${Math.round(klemmen(p.x - x, 30, this.breite - 30))}px`);
   }
 
   private hervorhebungen(laufhilfe: boolean): HTMLElement[] {
