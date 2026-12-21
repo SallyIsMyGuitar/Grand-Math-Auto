@@ -1,0 +1,146 @@
+# Spielwelt Termstadt (Welt 2) – Weltkonzept
+
+**Stand:** 21.12.2026 · **Status:** Konzept (Paket W2-1), vom Game Director abgenommen (W2-F1, 21.12.2026), **nicht gebaut**; Details mit „offen“ werden beim Kartenbau (W2-3) entschieden · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
+
+Dieses Dokument beschreibt die geplante Spielwelt Termstadt. Nichts davon ist im Spiel umgesetzt. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
+
+**Lesart der Kennzeichen:** ohne Kennzeichen = abgenommene Planung (W2-F1); **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W2-3) oder später entschieden.
+
+## 1. Stadtcharakter und Spielgefühl
+- Termstadt ist eine **mittelgroße, fiktive Flussstadt** in Bayern: historische Altstadt mit Stadtmauer am Nordufer, Bahnhof, Burgberg mit Sternwarte, Neubausiedlung und Gewerbehafen am Südufer (W-E6). Kein Nachbau eines realen Orts (N05); reale Bauwerke dürfen gestalterische Vorlage sein (AGENTS.md).
+- Termstadt ist größer und städtischer als Zahlenheim (N09): mehr Verkehr, ein Fluss, der die Stadt teilt, Brücken als Engstellen.
+- Humor: leicht skurril und mit Bezug zu Termen und Zahlen, **Beispiele:** der „x-Platz“ in der Altstadt, ein Brunnen, der nur an geraden Tagen sprudelt, Straßennamen wie „Koeffizientengasse“ oder „Am Gleichheitszeichen“ (konkrete Namen **offen**).
+- Gleiche Spielregeln wie in Zahlenheim: gewaltfrei, keine Zeitlimits, keine Schnellreise innerhalb der Stadt (N58), Weltenwechsel über die Weltenauswahl (N22).
+
+## 2. Räumliche Gliederung
+Sechs Stadtbereiche, durch den Fluss in Nord- und Südufer geteilt:
+
+| Lage | Stadtbereich | Besondere Gebäude und Orte (Vorschlag) |
+|---|---|---|
+| Mitte, Nordufer | Altstadt | Marktplatz („x-Platz“) mit Brunnen, Rathaus mit Turm und Stadtarchiv, Kaufhaus, Café an der Steinbrücke, Stadttor, Stadtmauer |
+| Nordwesten | Burgberg | Burgruine, Sternwarte, Aussichtsturm mit Funkantenne, Wald |
+| Nordosten | Bahnhofsviertel | Bahnhof mit Gleisanlage, Sparkasse am Bahnhofplatz, Hotel, Lokschuppen |
+| Südwesten | Neubausiedlung | Schachbrett-Straßen, Schulzentrum, Wohnblöcke, Neubau-Baustelle, Spielplätze |
+| Südosten | Gewerbehafen | Hafenbecken, Containerlager, Umzugs- und Speditionsfirma, Kräne, Wasserturm |
+| Süden | Sportpark und Badesee | Stadion, Sporthalle, Badesee mit Strand, Auwald |
+
+**Schematische Übersicht** (konzeptionell, nicht maßstabsgetreu; Bild: `docs/termstadt/stadtplan-skizze.png`):
+
+```text
+                                   Norden
+   +--------------------+-------------------------+---------------------+
+   |  BURGBERG          |  ALTSTADT               |  BAHNHOFSVIERTEL    |
+   |  Sternwarte,       |  x-Platz, Rathaus,      |  Bahnhof, Sparkasse |
+   |  Aussichtsturm     |  Kaufhaus, Stadtmauer   |  Gleise ===========>|
+   +====Brücke=====~~~~~~~~~~~~ F L U S S ~~~~~Brücke~~~~~~~~ Fähre ~~~~~+
+   |  NEUBAUSIEDLUNG    |  SPORTPARK UND          |  GEWERBEHAFEN       |
+   |  Schulzentrum,     |  BADESEE                |  Containerlager,    |
+   |  Baustelle         |  Stadion, Strand        |  Spedition          |
+   +--------------------+-------------------------+---------------------+
+                                   Süden
+```
+
+Der Fluss läuft von West nach Ost. **Richtwert:** zwei Straßenbrücken (West, Ost), eine Fußgängerbrücke an der Altstadt (Steinbrücke) und eine Fähre im Osten. Die genaue Straßenführung ist **offen** (W2-3).
+
+## 3. Größenrichtwerte (W-E6)
+| Größe | Richtwert | Zum Vergleich Zahlenheim |
+|---|---|---|
+| Weltgröße | 6400 × 4800 Weltpixel (+56 % Fläche) | 5120 × 3840 |
+| Gebäude | etwa 90 | etwa 60 |
+| Betretbare Gebäude | etwa 20 mit Aufgaben-Person | 17 + 16 + Spezialräume |
+| Durchquerung zu Fuß (80 px/s) | etwa 70–95 s | 55–75 s |
+| Durchquerung mit dem Fahrzeug | etwa 20–35 s | 15–30 s |
+
+Größer als dieser Richtwert wird die Karte erst, wenn der offene iPad-Test zum Grafikspeicher (TASKS.md) bestanden ist (W-E6). Das Speicherbudget für Termstadt wird in W2-3 gemessen und darf das von Zahlenheim nur in dem Maß überschreiten, das der iPad-Test erlaubt.
+
+## 4. Straßennetz
+- Umlaufende Hauptstraße auf beiden Ufern, verbunden über die zwei Straßenbrücken.
+- Altstadt: verwinkelte Gassen innerhalb der Stadtmauer, Zufahrt durch das Stadttor.
+- Neubausiedlung: regelmäßiges Schachbrett (Wiederverwendung des Kreuzungs- und Ampelsystems).
+- Bahnhofsviertel: Bahnübergang wie in Zahlenheim (BE-2), Gleise parallel; Unterführung für Fußgänger **offen**.
+- Burgberg: Serpentinenweg zu Fuß und mit dem Rad, Fahrstraße bis zum Parkplatz.
+- Fußwege am Ufer und versteckte Abkürzungen (Stadtmauergang, Treppen am Burgberg).
+
+## 5. Fahrzeuge
+- Wiederverwendet aus Zahlenheim: Kleinwagen, Lieferwagen, Bus, Fahrrad, Traktor nur am Rand (glatter Stil FZ-1).
+- **Neu (Vorschlag, offen bis W2-3):** Fähre über den Fluss als feste Route. Die Spielfigur steigt an einem Anleger zu und wird automatisch übergesetzt (keine Steuerung, keine Schnellreise, weil sichtbar gefahren wird).
+- Wie in Zahlenheim: keine Fahrzeugentwendung, keine Schäden, kein Tanken (N54–N56).
+
+## 6. Lehrkraftstandorte
+| Lehrkraft | Spezialgebiet in Termstadt | Fester Standort im Freien | Stadtbereich |
+|---|---|---|---|
+| Herr Ziffer | Potenzen und Potenzgesetze | Schulzentrum | Neubausiedlung |
+| Frau Maß | Zehnerpotenzen und Vorsilben | Sternwarte | Burgberg |
+| Herr Pfeil (neu) | Parallelverschiebung, Vektoren | Speditionshof am Hafen | Gewerbehafen |
+| Frau Kubik | Flächeninhalte mit Determinanten | Containerlager | Gewerbehafen |
+| Herr Winkel | Winkel an parallelen Geraden | Bahnhof (Gleisvorplatz) | Bahnhofsviertel |
+| Frau Zirkel (neu) | Ortslinien und Ortsbereiche | Aussichtsturm mit Funkantenne | Burgberg |
+| Herr Unbekannt | Terme, Gleichungen, Ungleichungen | Rathausturm mit Stadtarchiv | Altstadt |
+| Frau Bruchmann | Brüche in Gleichungen | Café an der Steinbrücke | Altstadt |
+| Herr Komma | Prozente im Alltag | Kaufhaus | Altstadt |
+| Herr Zins (neu) | Zinsrechnung | Sparkasse am Bahnhofplatz | Bahnhofsviertel |
+| Frau Kehrwert (neu) | Indirekte Proportionalität | Neubau-Baustelle | Neubausiedlung |
+| Frau Zufall | Statistische Kenngrößen | Stadion | Sportpark und Badesee |
+
+Verteilung: Altstadt 3, Burgberg 2, Bahnhofsviertel 2, Neubausiedlung 2, Gewerbehafen 2, Sportpark 1. Die Namen der vier neuen Lehrkräfte sind vorläufig (W-E5). Fachliche Zuordnung: `CURRICULUM_TERMSTADT.md` Abschnitt 4.
+
+**Wiederkehrende Lehrkräfte (N39, W-E4):** Aussehen und Eigenart bleiben wie in Zahlenheim; Dialoge greifen das Wiedersehen auf (**Beispiel:** Herr Ziffer zählt jetzt in Zehnerpotenzen). Fortschritt und Spezialmissionen werden je Welt getrennt geführt (N39). Eigenarten der neuen Lehrkräfte (**Beispiele, offen bis W2-6**): Frau Zirkel zieht um alles einen Kreis, Herr Pfeil schiebt Möbel nur geradeaus, Herr Zins rechnet jede Wartezeit in Zinsen um, Frau Kehrwert verteilt jede Arbeit auf möglichst viele Hände.
+
+## 7. Startpunkt und Grenzen
+- Start beim ersten Betreten auf dem x-Platz in der Altstadt (N52).
+- Kartengrenzen: Wald hinter dem Burgberg, Flussein- und -auslauf mit Wehr und Schilf, Bahntunnel, gesperrte Ausfallstraßen (N35).
+
+## 8. Entdeckungen (Richtwerte)
+**Acht besondere Orte** (N33; Voraussetzung für das Meisterabzeichen von Termstadt). **Beispiele, Festlegung beim Levelentwurf:**
+
+| Ort (Beispiel) | Zugang |
+|---|---|
+| Versunkene Mühle am Fluss | Auffinden |
+| Flussinsel mit Pavillon (nur über die Fähre sichtbar) | Auffinden |
+| Alter Lokschuppen | Auffinden |
+| Gestrandeter Lastkahn im Hafenbecken | Auffinden |
+| Geheimgang in der Stadtmauer | Zugangsrätsel |
+| Kuppel der Sternwarte | Zugangsrätsel |
+| Brückenkeller unter der Steinbrücke | Zugangsrätsel |
+| Wasserturm am Hafen | Zugangsrätsel |
+
+Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Orte werden von Spezialmissionsschauplätzen abgegrenzt (N46 sinngemäß).
+
+## 9. Was aus Zahlenheim übernommen wird
+| Baustein | Wiederverwendung | Anpassung nötig |
+|---|---|---|
+| Kartenaufbau (Spec, `loadWorld`, Kollision, Analyse-Skripte) | vollständig | neue Spec `src/world/maps/termstadt/` (W2-3) |
+| Verkehr, Ampeln, Fußgänger, Bahnübergang | vollständig | Fluss und Brücken als Hindernis; Dichte je Viertel |
+| Fahrzeuge (FZ-1) | vollständig | Fähre neu (offen) |
+| Innenräume, Türen, Raumkatalog | vollständig | neue Räume (Sternwarte, Sparkasse, Kaufhaus, Stadtarchiv) |
+| Aufträge, Stufen 1–3, XP, Sterne, Ränge | vollständig | Rezepte je Lehrkraft und Welt (W2-6) |
+| Spezialmissionen (Schrittmotor, Zugangsrätsel, Navi) | vollständig | zwölf neue Geschichten (W2-8) |
+| Abenteuerbuch, Entdeckerkarte | vollständig | Reiter je Welt, ein Eintrag je Person (W-E8, W2-2) |
+| Spielstandscode | Format | Version 4 mit Weltenblöcken (W-E7, W2-2) |
+| Generatorfamilien 5/6 (41) | vollständig | Vernetzung auf Stufe 3 und Gebäude-Aufträge (W-E3) |
+| Figuren-Baukasten, Porträts | vollständig | vier neue Lehrkräfte |
+| Belohnungsspiele, Begebenheiten | Mechanik | eigene Strecken und Begebenheiten **offen** |
+| Tutorial | bleibt in Zahlenheim | – |
+
+## 10. Pakete und Reihenfolge (W-E10)
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| W2-0 | Fachkatalog `CURRICULUM_TERMSTADT.md` | Zuordnung und Kandidaten EZ7 |
+| W2-1 | Dieses Weltkonzept, Stadtplan-Skizze | vor dem Kartenbau |
+| W2-2 | Mehrwelten-Technik: Kartenregister, Fortschritt je Welt, Code v4, Buch-Reiter; ausgelegt für alle vier Welten | alte Codes laden weiter |
+| W2-3 | Karte Termstadt ohne Mathematik (Vertikalschnitt: Grundkarte) | Speicherbudget, Durchquerung |
+| W2-4 | Eingaben H, I, V | Touch, Zeichenkatalog |
+| W2-5 | Generatoren Jahrgangsstufe 7 in Blöcken | Prüfvorlagen |
+| W2-6 | Lehrkräfte, Dialoge, Rezepte s1–s3; erst Herr Unbekannt Stufe 1 (Vertikalschnitt) | `offered: false` bis Abnahme |
+| W2-7 | Gebäude, Orte, Belebung | Prüfvorlage Gebäude-Aufträge |
+| W2-8 | Zwölf Spezialmissionen | Prüfvorlage |
+| W2-9 | Doku, iPad-Prüfliste, öffentliche Freischaltung | Abnahme Game Director |
+
+Bis zur Freischaltung ist Termstadt nur intern über `?welt=termstadt` erreichbar; die Weltenauswahl zeigt Welt 2 weiter als „In Arbeit“ (W-E10).
+
+## 11. Offene Punkte
+- Fähre ja oder nein, Lage der Brücken, Straßennamen (W2-3).
+- Eigenarten der vier neuen Lehrkräfte (W2-6).
+- Besondere Orte und Entdeckungsorte konkret (W2-7).
+- Belohnungsspiele und Begebenheiten für Termstadt.
+- Speicherbudget nach dem iPad-Test.

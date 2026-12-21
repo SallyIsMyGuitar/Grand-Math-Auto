@@ -11,7 +11,7 @@ Status: vom Game Director genannte Referenzen bzw. bisherige Linkhinweise. Für 
 - 9 I: https://www.lehrplanplus.bayern.de/fm/71/RS_M_09_I_M_Grundlegende%20Inhalte.pdf
 
 ## Noch zu verifizierende Linkhinweise aus dem Konzeptgespräch
-- 7 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l311358
+- 7 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l311358 – *verifiziert 21.12.2026: Serviceseite verweist auf https://www.lehrplanplus.bayern.de/fm/71/RS_M_07_II_M_Grundlegende%20Inhalte.pdf (Abschnitt „Verifizierte Quellen W2-0“)*
 - 8 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l321696
 - 9 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l340804
 - Zeichenkatalog: https://www.lehrplanplus.bayern.de/serviceinformation/I100441
@@ -259,3 +259,11 @@ Die amtlichen Druckfehler sind **Quellenhinweise**, keine Generatorbefunde; sie 
 - **N09:** Quellenprotokoll korrigiert (Hash, Seitenbelege, Prüfstand); dokumentarisch erledigt.
 - **O14 bleibt offen:** technische Geometriekorrekturen (Q04, Q05), visuelle Abnahme der tatsächlich gerenderten Spielgeometrie und fachliche Abnahme durch den Game Director stehen aus.
 - Keine Kompetenz und keine Generatorfamilie ist durch diese Quellenprüfung fachlich freigegeben.
+
+## Verifizierte Quellen W2-0 – Termstadt, Jahrgangsstufe 7 (abgerufen am 21.12.2026)
+Für den Fachkatalog `CURRICULUM_TERMSTADT.md` tatsächlich abgerufen:
+- **Grundlegende Inhalte Mathematik 7 (II/III)**, Realschule, Stand 15.03.2024, 21 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_07_II_M_Grundlegende%20Inhalte.pdf (über die Serviceseite l311358). Abschnitte: Potenzen S. 2–3, Parallelverschiebung S. 4–8, Geometrische Ortslinien und Ortsbereiche S. 9–12, Terme, Gleichungen und Ungleichungen S. 13–14, Proportionalitäten S. 15–19, Auswertung von Daten S. 20–21.
+- **Grundlegende Inhalte Mathematik 7 (I)**, Realschule, Stand 15.03.2024, 32 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_07_I_M_Grundlegende%20Inhalte.pdf. Abschnitte: Potenzen S. 2–3, Parallelverschiebung S. 4–10, Dreiecke S. 11–13, Raumgeometrie S. 14–18, Ortslinien S. 19–23, Terme S. 24–25, Proportionalitäten S. 26–30, Daten S. 31–32.
+- **Fachlehrpläne Mathematik 7 (I) und 7 (II/III)**, Realschule: https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg1 und https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg2-3 – nur die Lernbereiche und Kompetenzerwartungen in Kurzform ausgewertet (für die Schnittmenge und die Kandidaten EZ7).
+
+**Prüfumfang:** Beide PDFs wurden vollständig als Text ausgelesen; die Abschnitte Potenzen, Terme und Gleichungen, Proportionalitäten und Daten wurden maschinell zwischen I und II/III verglichen (wortgleich). Formeln und Abbildungen wurden nur über den ausgelesenen Text geprüft, **nicht visuell** am PDF; eine visuelle Sichtprüfung wie beim Quellenabgleich 09.12.2026 steht aus. Quellenbefund zum Zentralwert-Beispiel: DECISIONS W2-Q1.

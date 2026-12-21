@@ -36,7 +36,15 @@ Stand: 21.12.2026
 |---|---|---|
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
-| Welten 2–4 | Termstadt, Achsenburg, Wurzelburg: Inhalte, Lehrkräfte, Karten | `GDD.md` 4 |
+| Welten 3–4 | Achsenburg, Wurzelburg: Inhalte, Lehrkräfte, Karten | `GDD.md` 4 |
+
+## Welt 2 Termstadt
+| Punkt | Worum es geht | Verweis |
+|---|---|---|
+| Fachkatalog fachlich prüfen (W2-0) | Einzelprüfung der 46 Kompetenzen (GW7-01 bis GW7-40, EZ7-01 bis EZ7-06); Planung abgenommen (W2-F1), nichts fachlich freigegeben | `CURRICULUM_TERMSTADT.md` |
+| Quellen visuell prüfen | Grundlegende Inhalte 7 I und II/III am PDF (Formeln, Abbildungen) sichten | `CURRICULUM_SOURCES.md` W2-0 |
+| Mehrwelten-Technik (W2-2) | Kartenregister, Fortschritt je Welt, Spielstandscode v4, Buch-Reiter, `?welt=<id>` für vier Welten; Weltenkarte „Grundwissen 5–7“ | DECISIONS W-E1, W-E7, W-E8, W-E10 |
+| Karte, Eingaben, Generatoren, Lehrkräfte, Gebäude, Spezialmissionen (W2-3 bis W2-9) | nach Abnahme von W2-0 und W2-1, Reihenfolge nach W-E10 | `WORLD_TERMSTADT.md` 10 |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |
