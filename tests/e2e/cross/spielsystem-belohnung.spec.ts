@@ -17,7 +17,7 @@ async function zumPosten(page: Page): Promise<void> {
   await teleport(page, ORTSRUNDE.posten.x + 14, ORTSRUNDE.posten.y);
   await simWait(page, 0.1);
   await expect.poll(async () => (await snap(page)).actions.map((a) => a.label)).toEqual(['Sprechen']);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
 }
 
@@ -45,9 +45,9 @@ test('Start setzt ins Auto, die Anzeige zeigt Ring und Zeit, Abbruch im Menü', 
   expect(s.vehicles.find((v) => v.id === s.activeVehicleId)).toMatchObject({ kind: 'kleinwagen', x: ORTSRUNDE.start.x, y: ORTSRUNDE.start.y });
   await expect(page.getByTestId('belohnung-anzeige')).toBeVisible();
   await expect(page.getByTestId('belohnung-stand')).toHaveText('Fahr los, dann läuft die Zeit.');
-  await page.keyboard.down('KeyP');
+  await page.keyboard.down('KeyW');
   await simWait(page, 1);
-  await page.keyboard.up('KeyP');
+  await page.keyboard.up('KeyW');
   await expect(page.getByTestId('belohnung-stand')).toContainText('Ring 1 von 9 · 0:0');
   expect((await lauf(page))?.gestartet).toBe(true);
 

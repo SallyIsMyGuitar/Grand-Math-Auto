@@ -37,7 +37,7 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
     for (const p of providers) {
       await teleport(page, p.x, p.y + 20);
       await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
-      await keys.tap('KeyL');
+      await keys.tap('KeyE');
       await expect(page.getByTestId('dialog')).toBeVisible();
       expect((await snap(page)).dialogProviderId).toBe(p.id);
       await expect(page.getByTestId('dialog-title')).not.toBeEmpty();
@@ -65,11 +65,11 @@ test.describe('Zahlenheim: acht Lehrkräfte als Anbieter', () => {
     const p = (await snap(page)).providers.find((q) => q.id === 'herr-winkel')!;
     await teleport(page, p.x, p.y + 20);
     await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog-discovery')).toBeVisible();
     await page.getByTestId('dialog-close').click();
     await simWait(page, 0.2);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog')).toBeVisible();
     await expect(page.getByTestId('dialog-discovery')).toBeHidden();
   });
@@ -112,7 +112,7 @@ test.describe('Zahlenheim: Minimap zeigt Lehrkräfte erst nach der Entdeckung (Z
 
     await teleport(page, a.x, a.y + 20);
     await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog')).toBeVisible();
     await page.getByTestId('dialog-close').click();
     await teleport(page, a.x + 400, a.y + 400); // Spielfigurmarke nicht auf dem Standort
@@ -187,7 +187,7 @@ test.describe('Zahlenheim: Lehrkraftfiguren und Idle-Animation (ZH-22)', () => {
     const p = (await snap(page)).providers.find((q) => q.id === 'herr-ziffer')!;
     await teleport(page, p.x, p.y + 20);
     await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect(page.getByTestId('dialog')).toBeVisible();
     await frames(page, 4);
     const d1 = await snap(page);
@@ -222,9 +222,9 @@ test.describe('Zahlenheim: Fahrzeug stoppt vor der Lehrkraft (H-1)', () => {
       const side = CAR.width / 2 + PLAYER.radius + 4;
       await teleport(page, x - Math.sin(a) * side, y + Math.cos(a) * side); // linker Zugangspunkt
       await expect(page.getByTestId('action1')).toContainText('Einsteigen', { timeout: 15_000 });
-      await keys.tap('KeyL');
+      await keys.tap('KeyE');
       await expect.poll(async () => (await snap(page)).mode).toBe('driving');
-      await keys.down('KeyP');
+      await keys.down('KeyW');
       let minSpeed = Infinity;
       await expect
         .poll(
@@ -244,7 +244,7 @@ test.describe('Zahlenheim: Fahrzeug stoppt vor der Lehrkraft (H-1)', () => {
       const dist = Math.hypot(t.x - v.x, t.y - v.y);
       expect(dist).toBeGreaterThan(29); // Fahrzeugspitze (22 px) + halbe Sperre (8 px) = 30 px: kein Durchdringen
       expect(dist).toBeLessThan(33);
-      await keys.up('KeyP');
+      await keys.up('KeyW');
       await keys.tap('KeyE'); // Aussteigen
       await expect.poll(async () => (await snap(page)).mode).toBe('onFoot');
       expect((await snap(page)).dialogProviderId).toBeNull(); // keine Bestrafung, kein Dialog, kein Fehler
@@ -367,7 +367,7 @@ test.describe('Zahlenheim: Pixel-Art-Vertikalschnitt (GRAFIK-05)', () => {
       const p = s.providers.find((q) => q.id === id)!;
       await teleport(page, p.x, p.y + 20);
       await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
-      await keys.tap('KeyL');
+      await keys.tap('KeyE');
       const portrait = page.getByTestId('dialog-portrait');
       await expect(portrait).toBeVisible();
       await expect.poll(() => portrait.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth === 128 && i.naturalHeight === 128)).toBe(true);

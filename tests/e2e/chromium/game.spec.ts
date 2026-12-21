@@ -36,9 +36,9 @@ test.describe('Fahrzeug', () => {
     await teleport(page, car.x, car.y - 30);
     await expect(page.getByTestId('action1')).toContainText('Einsteigen');
 
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
-    // Stehend: E „Aussteigen“ (oben), P „Beschleunigen“ (Mitte), L „Rückwärts“ (unten); feste Positionen (E über P über L; auf Touch im Daumenbogen, HUD-4).
+    // Stehend: E „Aussteigen“ (oben), W „Beschleunigen“ (Mitte), S „Rückwärts“ (unten); feste Positionen (Aussteigen über Gas über Bremse; auf Touch im Daumenbogen, HUD-4).
     await expect(page.getByTestId('action3')).toContainText('Aussteigen');
     await expect(page.getByTestId('action2')).toContainText('Beschleunigen');
     await expect(page.getByTestId('action1')).toContainText('Rückwärts');
@@ -54,13 +54,14 @@ test.describe('Fahrzeug', () => {
       expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y);
     }
 
-    // W/S (Pfeil hoch/runter) beschleunigen nicht mehr.
+    // TB-E1: Tastenbeschriftung am Rechner E/W/S.
+    await expect(page.getByTestId('action3')).toContainText('E');
+    await expect(page.getByTestId('action2')).toContainText('W');
+    await expect(page.getByTestId('action1')).toContainText('S');
     const start = (await snap(page)).vehicles[0]!;
-    await keys.hold('KeyW', 0.5);
-    expect((await snap(page)).vehicles[0]!.speed).toBe(0);
 
-    // P halten: beschleunigen; Beschriftung der unteren Taste wechselt auf „Bremsen“.
-    await keys.down('KeyP');
+    // W halten: beschleunigen; Beschriftung der unteren Taste wechselt auf „Bremsen“.
+    await keys.down('KeyW');
     await expect(page.getByTestId('action1')).toContainText('Bremsen', { timeout: 10_000 });
     await simWait(page, 0.5);
     const moved = (await snap(page)).vehicles[0]!;
@@ -70,16 +71,16 @@ test.describe('Fahrzeug', () => {
     // Lenken und Beschleunigen gleichzeitig (D lenkt rechts).
     await keys.hold('KeyD', 0.3);
     expect((await snap(page)).vehicles[0]!.heading).toBeGreaterThan(moved.heading);
-    await keys.up('KeyP');
+    await keys.up('KeyW');
     // Freie Strecke mit sicherer Fahrt (unabhängig von der Dauer der bisherigen Schritte): Bremse wird in Fahrt gedrückt.
     await teleportVehicle(page, 'auto-01', 300, 600, 0, 150);
 
-    // Bremse (L gehalten) bis Stillstand: kein Ausstieg durch Halten, E wird erst im Stillstand freigegeben.
+    // Bremse (S gehalten) bis Stillstand: kein Ausstieg durch Halten, E wird erst im Stillstand freigegeben.
     await keys.tap('KeyE'); // E in Fahrt: wirkungslos, nicht vorgemerkt
     await expect(page.getByTestId('action3')).toHaveAttribute('aria-disabled', 'true');
-    await keys.down('KeyL');
+    await keys.down('KeyS');
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBeLessThanOrEqual(0);
-    await keys.up('KeyL');
+    await keys.up('KeyS');
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBe(0);
     expect((await snap(page)).mode).toBe('driving');
     await expect(page.getByTestId('action3')).toHaveAttribute('aria-disabled', 'false');
@@ -91,14 +92,14 @@ test.describe('Fahrzeug', () => {
     expect(Math.hypot(s.player.x - s.vehicles[0]!.x, s.player.y - s.vehicles[0]!.y)).toBeGreaterThan(15);
   });
 
-  test('Rückwärtsgang (EXT-01): L nach dem Stillstand weiter gehalten fährt rückwärts, begrenzt; Loslassen stoppt; kein Ausstieg', async ({ page, keys }) => {
+  test('Rückwärtsgang (EXT-01): S nach dem Stillstand weiter gehalten fährt rückwärts, begrenzt; Loslassen stoppt; kein Ausstieg', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await teleportVehicle(page, car.id, 300, 600, 0, 0);
-    await keys.down('KeyL');
+    await keys.down('KeyS');
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBeLessThan(-10);
     await expect(page.getByTestId('action1')).toContainText('Rückwärts');
     await simWait(page, 1.2);
@@ -106,86 +107,89 @@ test.describe('Fahrzeug', () => {
     expect(v.x).toBeLessThan(300 - 20); // entgegen der Fahrtrichtung (Kurs 0 = nach rechts)
     expect(v.speed).toBeGreaterThanOrEqual(-90 - 1e-6); // begrenzt auf maxReverse
     expect((await snap(page)).mode).toBe('driving');
-    await keys.up('KeyL');
+    await keys.up('KeyS');
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBe(0);
     expect((await snap(page)).mode).toBe('driving');
   });
 
-  test('Altzustände (EXT-01): beim Einsteigen gehaltenes L fährt nicht rückwärts; E vor dem Einsteigen steigt nicht aus', async ({ page, keys }) => {
+  test('Altzustände (EXT-01): beim Einsteigen gehaltene Bremse fährt nicht rückwärts; E vor dem Einsteigen steigt nicht aus', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
-    await keys.down('KeyE'); // zu Fuß ohne Wirkung, bleibt gehalten
-    await keys.down('KeyL'); // Einsteigen mit gehaltenem L
+    await keys.down('Space'); // Bremse zu Fuß gehalten (ohne Wirkung, ohne Bewegung)
+    await keys.down('KeyE'); // Einsteigen; E bleibt gehalten
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await simWait(page, 1.2);
-    expect((await snap(page)).vehicles[0]!.speed).toBe(0); // gehaltenes L: keine Rückwärtsfahrt
-    expect((await snap(page)).mode).toBe('driving'); // gehaltenes E: kein Ausstieg
-    await keys.up('KeyL');
+    expect((await snap(page)).vehicles[0]!.speed).toBe(0); // gehaltene Bremse: keine Rückwärtsfahrt
+    expect((await snap(page)).mode).toBe('driving'); // gehaltenes E: kein Ausstieg im Einsteigeschritt
+    await keys.up('Space');
     await keys.up('KeyE');
     await teleportVehicle(page, car.id, 300, 600, 0, 0);
-    await keys.down('KeyL'); // bewusster neuer Druck
+    await keys.down('KeyS'); // bewusster neuer Druck
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBeLessThan(-10);
-    await keys.up('KeyL');
+    await keys.up('KeyS');
   });
 
-  test('Pause und Eingabe-Reset (EXT-01): gehaltenes L fährt nach der Pause nicht weiter rückwärts, E wird verworfen', async ({ page, keys }) => {
+  test('Pause und Eingabe-Reset (EXT-01): gehaltenes S fährt nach der Pause nicht weiter rückwärts, E wird verworfen', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await teleportVehicle(page, car.id, 300, 600, 0, 0);
-    await keys.down('KeyL');
+    await keys.down('KeyS');
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBeLessThan(-10);
     await page.keyboard.press('Escape'); // Pause setzt die Eingabe zurück
     await expect.poll(async () => (await snap(page)).paused).toBe(true);
     expect((await snap(page)).input).toMatchObject({ action1Held: false, action3Held: false, locked: true });
     await page.keyboard.press('Escape');
     await expect.poll(async () => (await snap(page)).paused).toBe(false);
-    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBe(0); // L ist verloren: ausrollen bis 0
-    await keys.up('KeyL');
+    await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 15_000 }).toBe(0); // S ist verloren: ausrollen bis 0
+    await keys.up('KeyS');
     expect((await snap(page)).mode).toBe('driving');
   });
 
-  test('Tastatur-Autorepeat von L löst keinen Ausstieg aus; Bremse hat Vorrang vor P', async ({ page, keys }) => {
+  test('Tastatur-Autorepeat von S und E löst keinen Ausstieg aus; Bremse hat Vorrang vor W', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await teleportVehicle(page, 'auto-01', 300, 600, 0, 150);
-    await keys.down('KeyL');
+    await keys.down('KeyS');
     // Autorepeat: wiederholte keydown-Ereignisse mit repeat=true bei gehaltener Taste.
     await page.evaluate(() => {
-      for (let i = 0; i < 30; i++) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyL', repeat: true, cancelable: true }));
+      for (let i = 0; i < 30; i++) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS', repeat: true, cancelable: true }));
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', repeat: true, cancelable: true }));
+      }
     });
-    await keys.down('KeyP'); // Bremse hat Vorrang
+    await keys.down('KeyW'); // Bremse hat Vorrang
     await expect.poll(async () => Math.abs((await snap(page)).vehicles[0]!.speed), { timeout: 15_000 }).toBeLessThan(0.5);
     await simWait(page, 0.5);
     expect((await snap(page)).mode).toBe('driving');
-    expect(Math.abs((await snap(page)).vehicles[0]!.speed)).toBeLessThan(0.5); // trotz gehaltenem P
-    await keys.up('KeyP');
-    await keys.up('KeyL');
+    expect(Math.abs((await snap(page)).vehicles[0]!.speed)).toBeLessThan(0.5); // trotz gehaltenem W
+    await keys.up('KeyW');
+    await keys.up('KeyS');
   });
 
-  test('zu Fuß wirken E, F, P ohne Fahrzeug nicht und das Menü nennt L/P/E', async ({ page, keys }) => {
+  test('TB-E1: zu Fuß wirken F, L, P, S und Leertaste nicht als Interaktion, E steigt ein; das Menü nennt die neue Belegung', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
     await expect(page.getByTestId('action1')).toContainText('Einsteigen');
-    await expect(page.getByTestId('action1')).toContainText('L');
-    await keys.tap('KeyE');
-    await keys.tap('KeyF');
+    await expect(page.getByTestId('action1').locator('.action-key')).toHaveText('E');
+    for (const k of ['KeyF', 'KeyL', 'KeyP', 'Space']) await keys.tap(k);
     await simWait(page, 0.4);
-    expect((await snap(page)).mode).toBe('onFoot'); // E steigt nicht ein (E ist nur im Fahrzeug belegt)
-    await keys.tap('KeyP'); // P zu Fuß: ohne Wirkung
-    await simWait(page, 0.2);
     expect((await snap(page)).mode).toBe('onFoot');
+    await keys.tap('KeyE');
+    await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await page.keyboard.press('Escape');
-    await expect(page.getByTestId('menu')).toContainText('P: Beschleunigen');
-    await expect(page.getByTestId('menu')).toContainText('L: Einsteigen, im Fahrzeug Bremsen');
-    await expect(page.getByTestId('menu')).toContainText('E: Aussteigen (nur im Stillstand)');
+    const steuerung = page.getByTestId('menu-controls');
+    await expect(steuerung).toContainText('E: Sprechen, Einsteigen, Aussteigen');
+    await expect(steuerung).toContainText('W Gas, S Bremsen');
+    await expect(steuerung).toContainText('M: Karte');
+    await expect(steuerung).not.toContainText('P:');
     await page.keyboard.press('Escape');
   });
 
@@ -194,7 +198,7 @@ test.describe('Fahrzeug', () => {
     await teleportVehicle(page, 'auto-01', 1060, 849, 0); // Zaun der Testkarte: x 1000–1120, y 860–868
     await teleport(page, 1060, 878);
     await expect(page.getByTestId('action1')).toBeHidden(); // kein „Einsteigen“-Angebot
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await simWait(page, 0.3);
     const s = await snap(page);
     expect(s.mode).toBe('onFoot');
@@ -204,7 +208,7 @@ test.describe('Fahrzeug', () => {
     // Von der freien Seite des Fahrzeugs (oberhalb) funktioniert es.
     await teleport(page, 1060, 849 - 30);
     await expect(page.getByTestId('action1')).toContainText('Einsteigen');
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
   });
 
@@ -216,12 +220,12 @@ test.describe('Fahrzeug', () => {
     // Auf freier Straße nahe dem Ostrand starten (Fahrzeug blickt nach Osten).
     await teleportVehicle(page, 'auto-01', map.width - 150, 600, 0);
     await teleport(page, map.width - 150, 570);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await resetStats(page);
 
     // 1) Volles Gas in den Rand: Kontakt muss tatsächlich stattfinden.
-    await keys.down('KeyP');
+    await keys.down('KeyW');
     await expect
       .poll(async () => (await snap(page)).obstacleContacts, { timeout: 20_000, message: 'Kollisionskontakt mit dem Kartenrand' })
       .toBeGreaterThan(5);
@@ -243,14 +247,14 @@ test.describe('Fahrzeug', () => {
     expect(away.mode).toBe('driving');
     expect(away.extremes.maxX).toBeLessThanOrEqual(map.width - 11 + 0.5); // gedreht: halbe Fahrzeugbreite bis zum Rand
     await keys.up('KeyA');
-    await keys.up('KeyP');
+    await keys.up('KeyW');
 
     // 3) Danach wieder normal lenkbar: Gas + Lenken ändert den Kurs.
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 20_000 }).toBe(0);
     const h0 = (await snap(page)).vehicles[0]!.heading;
-    await keys.down('KeyP');
+    await keys.down('KeyW');
     await keys.hold('KeyA', 0.5);
-    await keys.up('KeyP');
+    await keys.up('KeyW');
     expect((await snap(page)).vehicles[0]!.heading).toBeLessThan(h0);
   });
 
@@ -262,13 +266,13 @@ test.describe('Fahrzeug', () => {
     // Einsteigen an der Ausgangsposition, dann auf freie Fläche nahe der Nordostecke setzen, Blick nach Nordosten (−45°).
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await teleportVehicle(page, 'auto-01', map.width - 150, 150, -Math.PI / 4);
     await resetStats(page);
 
     // 1) In die Ecke fahren: Kontakt und Nähe zur Ecke nachweisen.
-    await keys.down('KeyP');
+    await keys.down('KeyW');
     await expect
       .poll(async () => (await snap(page)).obstacleContacts, { timeout: 20_000, message: 'Kollisionskontakt in der Ecke' })
       .toBeGreaterThan(5);
@@ -287,37 +291,37 @@ test.describe('Fahrzeug', () => {
     expect(out.extremes.maxX).toBeLessThanOrEqual(map.width - 11 + 0.5);
     expect(out.extremes.minY).toBeGreaterThanOrEqual(11 - 0.5);
     await keys.up('KeyA');
-    await keys.up('KeyP');
+    await keys.up('KeyW');
   });
 
-  test('R04: P zu Fuß gehalten und mit L eingestiegen – das Fahrzeug fährt nicht an; erst nach Loslassen und neuem Druck', async ({ page, keys }) => {
+  test('R04: W zu Fuß gehalten und mit E eingestiegen – das Fahrzeug fährt nicht an; erst nach Loslassen und neuem Druck', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
     await expect(page.getByTestId('action1')).toContainText('Einsteigen');
-    await keys.down('KeyP');
-    await keys.tap('KeyL');
+    await keys.down('KeyW');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
     await simWait(page, 0.8);
-    expect((await snap(page)).vehicles[0]!.speed).toBe(0); // P wird weiter gehalten
-    await keys.up('KeyP');
+    expect((await snap(page)).vehicles[0]!.speed).toBe(0); // W wird weiter gehalten
+    await keys.up('KeyW');
     await simWait(page, 0.1);
     expect((await snap(page)).vehicles[0]!.speed).toBe(0);
-    await keys.down('KeyP');
+    await keys.down('KeyW');
     await expect.poll(async () => (await snap(page)).vehicles[0]!.speed, { timeout: 20_000 }).toBeGreaterThan(20);
-    await keys.up('KeyP');
+    await keys.up('KeyW');
   });
 
-  test('Bremse (L): Bremsweg deutlich kürzer als freies Ausrollen aus gleicher Geschwindigkeit', async ({ page, keys }) => {
+  test('Bremse (S): Bremsweg deutlich kürzer als freies Ausrollen aus gleicher Geschwindigkeit', async ({ page, keys }) => {
     await openGame(page);
     const X0 = 300;
     const Y0 = 600; // freie Straße, > 150 px geradeaus
     await teleportVehicle(page, 'auto-01', X0, Y0, 0);
     await teleport(page, X0, Y0 - 30);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
 
-    // Beide Messungen starten schrittgenau identisch: Teleport mit Startgeschwindigkeit, Drücken von L (nur Bremse
+    // Beide Messungen starten schrittgenau identisch: Teleport mit Startgeschwindigkeit, Drücken von S (nur Bremse
     // mit Brake, bei Speed 150 kein Ausstieg) und Start-Snapshot erfolgen synchron in einem einzigen Browseraufruf
     // (kein Simulationsschritt dazwischen). Das Ende wird im Browser pro Frame erkannt; Playwright-Abfragen
     // (Round-Trips) fügen weder Schritte hinzu noch verfälschen sie die Messung.
@@ -330,7 +334,7 @@ test.describe('Fahrzeug', () => {
               const g = (window as unknown as {
                 __gma: { snapshot(): Snapshot; teleportVehicle(id: string, x: number, y: number, h: number, speed: number): void };
               }).__gma;
-              const key = (type: 'keydown' | 'keyup'): void => void window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyL', cancelable: true }));
+              const key = (type: 'keydown' | 'keyup'): void => void window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyS', cancelable: true }));
               g.teleportVehicle('auto-01', x0, y0, 0, 150);
               if (brake) key('keydown');
               const steps0 = g.snapshot().simSteps;

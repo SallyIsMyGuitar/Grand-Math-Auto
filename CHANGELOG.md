@@ -7,10 +7,19 @@
 - Abnahme als Planungsgrundlage (W2-F1): alle sechs Ergänzungen EZ7 aufgenommen, Zielumfang neu in Jgst. 7: 46; nicht fachlich freigegeben.
 - Kein Code geändert; Termstadt ist nicht spielbar.
 
+<<<<<<< HEAD
+## Unveröffentlicht – Tastenbelegung am Rechner (TB-E1 bis TB-E6, 21.12.2026, 0.9.0-prototype unverändert)
+- Moderne Belegung: zu Fuß `E` für Sprechen, Einsteigen und Öffnen; im Fahrzeug `W`/↑ Gas, `S`/↓ Bremsen und gehalten rückwärts, Leertaste Bremsen ohne Rückwärtsgang, `E` Aussteigen. `L` und `P` sind nicht mehr belegt.
+- `M` öffnet das Abenteuerbuch direkt auf der Karte; im Zwischendialog einer Spezialmission geht es auch mit `E` weiter.
+- In Eingabefeldern und mit Strg/Cmd/Alt lösen Buchstaben keine Spielaktion aus; die Leertaste löst keinen zuletzt angeklickten HUD-Knopf aus und bleibt im Menü den Schaltflächen.
+- Anzeigen angepasst: Tastenbuchstaben auf den Aktionsknöpfen (E/W/S), Steuerungszeile im Menü, Tutorialtexte, Fahrzeug-Ersthinweis, Tooltips. Touch unverändert.
+- Tests: Unit-Tests der Tastenzuordnung neu, E2E von `L`/`P` auf `E`/`W`/`S` umgestellt, neu `spielsystem-tastenbelegung.spec.ts`.
+=======
 ## Unveröffentlicht – Neu beginnen im Menü (NB-1, 21.12.2026, 0.9.0-prototype unverändert)
 - Im Menü steht ganz unten „Neu beginnen“. Die Sicherheitsabfrage zeigt den aktuellen Spielstandscode zum Notieren, warnt bei ungesichertem Fortschritt und hat den Fokus auf „Abbrechen“.
 - „Ja, alles löschen“ setzt den gesamten Fortschritt zurück und löscht Tab-Sicherung und Tutorial-Merker. Danach lädt die Seite neu, es folgt die Weltenauswahl, und Welt 1 beginnt mit dem Tutorial (DECISIONS NB-E1 bis NB-E4).
 - Tests: `tests/unit/neu-beginnen.test.ts`, `tests/e2e/cross/spielsystem-neubeginn.spec.ts`.
+>>>>>>> origin/main
 
 ## Unveröffentlicht – Szenen für neue Gebäude und Spezialmissionen (NS-2, 21.12.2026, 0.9.0-prototype unverändert)
 - Die 35 Aufträge der neuen Gebäude stellen ihre Aufgaben in der Sprache ihres Ortes: Wassertiefen im Weiher, Pfandkasse im Getränkemarkt, Beetreihen in der Gärtnerei, Fahrgäste im Bus, Briefe und Pakete in der Post, Löscheimer bei der Feuerwehr.

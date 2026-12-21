@@ -26,13 +26,13 @@ export interface InputFrame {
   axisY: number;
   /** Lenkung im Fahrzeug (-1 links … +1 rechts), nur horizontale Anteile. */
   steer: number;
-  /** Taste L: wurde seit dem letzten Schritt gedrückt (Flanke). Nur zu Fuß wirksam (Einsteigen, Anbieterinteraktion). */
+  /** Interaktion (Tastatur E, Touch untere Taste): seit dem letzten Schritt gedrückt (Flanke). Nur zu Fuß wirksam (Einsteigen, Anbieterinteraktion). */
   action1Pressed: boolean;
-  /** Taste L wird gehalten: im Fahrzeug Bremsen, nach Stillstand bei weiterem Halten Rückwärtsfahren (EXT-01). */
+  /** Bremse (Tastatur S/↓/Leertaste, Touch untere Taste) wird gehalten: im Fahrzeug Bremsen, nach Stillstand bei weiterem Halten Rückwärtsfahren (EXT-01). */
   action1Held: boolean;
-  /** Taste P wird gehalten: Beschleunigen im Fahrzeug. */
+  /** Gas (Tastatur W/↑, Touch mittlere Taste) wird gehalten: Beschleunigen im Fahrzeug. */
   action2Held: boolean;
-  /** Taste E: wurde seit dem letzten Schritt gedrückt (Flanke). Nur im Fahrzeug und nur im Stillstand wirksam: Aussteigen. */
+  /** Aussteigen (Tastatur E, Touch obere Taste): seit dem letzten Schritt gedrückt (Flanke). Nur im Fahrzeug und nur im Stillstand wirksam: Aussteigen. */
   action3Pressed: boolean;
   /** Zahl der vollständigen P-Freigaben über alle Eingabequellen. */
   throttleReleaseCount: number;
@@ -54,7 +54,7 @@ export const REVERSE_HOLD_SECONDS = 0.3;
 export interface ContextAction {
   slot: 'action1' | 'action2' | 'action3';
   /** Tastaturkürzel, für die Anzeige. */
-  key: 'L' | 'P' | 'E';
+  key: 'E' | 'W' | 'S';
   label: string;
   enabled: boolean;
 }
@@ -736,14 +736,14 @@ export class GameCore {
       const v = this.activeVehicle;
       return [
         { slot: 'action3', key: 'E', label: 'Aussteigen', enabled: this.canExit() },
-        { slot: 'action2', key: 'P', label: 'Beschleunigen', enabled: true },
-        { slot: 'action1', key: 'L', label: v && v.speed > 0 ? 'Bremsen' : 'Rückwärts', enabled: true },
+        { slot: 'action2', key: 'W', label: 'Beschleunigen', enabled: true },
+        { slot: 'action1', key: 'S', label: v && v.speed > 0 ? 'Bremsen' : 'Rückwärts', enabled: true },
       ];
     }
     const target = this.getInteractionTarget();
-    if (target?.kind === 'vehicle') return [{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }];
+    if (target?.kind === 'vehicle') return [{ slot: 'action1', key: 'E', label: 'Einsteigen', enabled: true }];
     if (target?.kind === 'provider') {
-      return [{ slot: 'action1', key: 'L', label: PROVIDER_ACTION_LABEL[target.provider.kind], enabled: true }];
+      return [{ slot: 'action1', key: 'E', label: PROVIDER_ACTION_LABEL[target.provider.kind], enabled: true }];
     }
     return [];
   }

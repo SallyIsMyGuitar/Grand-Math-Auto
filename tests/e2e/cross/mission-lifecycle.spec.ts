@@ -22,7 +22,7 @@ async function standNear(page: Page, kind: 'teacher' | 'terminal'): Promise<Snap
 /** Dialog öffnen, annehmen; liefert die reproduzierten Aufgaben der Mission. */
 async function start(page: Page, kind: 'teacher' | 'terminal'): Promise<{ tasks: MathTask[]; seed: string; player: Snapshot['player'] }> {
   const player = await standNear(page, kind);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await page.getByTestId('dialog-accept').click();
   await expect(ov(page, 'root')).toHaveCount(1);
   const s = (await snap(page)).mission;
@@ -186,25 +186,25 @@ test('gehaltene Tasten beim Verlassen des Overlays lösen nach der Rückkehr nic
   const { player } = await start(page, 'teacher');
   for (let i = 0; i < 5; i++) { await helps(page, 3); await next(page); }
   await ov(page, 'continue').focus();
-  // Bewegung, L und P werden gehalten (inkl. Autorepeat), Enter löst „Weiterspielen“ aus und bleibt gehalten.
+  // Bewegung, S und W werden gehalten (inkl. Autorepeat), Enter löst „Weiterspielen“ aus und bleibt gehalten.
   await keys.down('KeyD');
-  await keys.down('KeyL');
-  await keys.down('KeyP');
+  await keys.down('KeyS');
+  await keys.down('KeyW');
   await page.keyboard.down('Enter');
   await page.keyboard.down('Enter');
   await page.keyboard.down('Enter');
   await expect(ov(page, 'root')).toHaveCount(0);
   await expect.poll(async () => (await snap(page)).paused).toBe(false);
-  await keys.down('KeyD'); await keys.down('KeyL'); await keys.down('KeyP'); // Autorepeat nach der Rückkehr
+  await keys.down('KeyD'); await keys.down('KeyS'); await keys.down('KeyW'); // Autorepeat nach der Rückkehr
   await frames(page, 20);
   const a = await snap(page);
   expect(a.player).toEqual(player);
   expect(a.dialogProviderId).toBeNull();
   expect(a.input).toMatchObject({ axisX: 0, axisY: 0, action1Held: false, action2Held: false, locked: false });
   await page.keyboard.up('Enter');
-  for (const c of ['KeyD', 'KeyL', 'KeyP']) await keys.up(c);
-  // Bewusste neue Eingabe: L öffnet den Dialog wieder, danach bewegt D die Figur.
-  await keys.tap('KeyL');
+  for (const c of ['KeyD', 'KeyS', 'KeyW']) await keys.up(c);
+  // Bewusste neue Eingabe: E öffnet den Dialog wieder, danach bewegt D die Figur.
+  await keys.tap('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
   await page.getByTestId('dialog-close').click();
   await keys.hold('KeyD', 0.3);

@@ -1,12 +1,25 @@
-import type { ActionId, InputState, ResettableSource } from './InputState';
+import type { InputState, ResettableSource } from './InputState';
 
+// TB-E1 (Tastenbelegung am PC, Game Director 21.12.2026): moderne Belegung.
+// Zu Fuß: WASD/Pfeile laufen, E interagiert (Sprechen, Einsteigen, Öffnen, Untersuchen).
+// Im Fahrzeug: W/↑ Gas, S/↓ bremsen und nach Stillstand gehalten rückwärts, Leertaste bremsen ohne Rückwärtsgang,
+// A/D bzw. ←/→ lenken, E aussteigen. Menü (Esc), Buch (B) und Karte (M) liegen im HUD.
 const UP = ['KeyW', 'ArrowUp'];
 const DOWN = ['KeyS', 'ArrowDown'];
 const LEFT = ['KeyA', 'ArrowLeft'];
 const RIGHT = ['KeyD', 'ArrowRight'];
-const ACTION_KEYS: Record<string, ActionId> = { KeyL: 'action1', KeyP: 'action2', KeyE: 'action3' };
+const INTERACT = 'KeyE';
+const HANDBRAKE = 'Space';
+const MOVE_KEYS = [...UP, ...DOWN, ...LEFT, ...RIGHT];
 
-const GAME_KEYS = new Set([...UP, ...DOWN, ...LEFT, ...RIGHT, ...Object.keys(ACTION_KEYS)]);
+const GAME_KEYS = new Set([...MOVE_KEYS, INTERACT, HANDBRAKE]);
+
+/** Eingabefelder behalten alle Tasten (Spielstandscode, künftige Textfelder): dort löst keine Taste eine Spielaktion aus. */
+export function isEditableTarget(target: EventTarget | null): boolean {
+  if (typeof Element === 'undefined' || !(target instanceof Element)) return false;
+  if (target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
+  return false;
+}
 
 /** Übersetzt Tastaturcodes (KeyboardEvent.code, layoutunabhängig) in die gemeinsame Eingabe. */
 export class KeyboardSource implements ResettableSource {
@@ -20,7 +33,18 @@ export class KeyboardSource implements ResettableSource {
   /** Gibt true zurück, wenn die Taste vom Spiel belegt ist. */
   handleKey(code: string, isDown: boolean): boolean {
     if (!GAME_KEYS.has(code)) return false;
-    if (this.input.isLocked) return true; // Pause: Taste gehört dem Spiel, wirkt aber nicht
+    if (this.input.isLocked) {
+      // Pause: Taste gehört dem Spiel, wirkt aber nicht. Die Leertaste bleibt den Schaltflächen in Menü und Dialogen.
+      return code !== HANDBRAKE;
+    }
+    if (code === INTERACT) {
+      // Eine Flanke für beide Zustände: zu Fuß wirkt action1 (Interaktion), im Fahrzeug action3 (Aussteigen).
+      if (isDown) {
+        this.input.pulse('keyboard', 'action1');
+        this.input.pulse('keyboard', 'action3');
+      }
+      return true;
+    }
     if (isDown) this.down.add(code);
     else this.down.delete(code);
 
@@ -32,9 +56,9 @@ export class KeyboardSource implements ResettableSource {
     const len = Math.hypot(x, y) || 1;
     this.input.setAxis('keyboard', x / len, y / len);
     this.input.setSteer('keyboard', x);
-
-    const action = ACTION_KEYS[code];
-    if (action) this.input.setAction('keyboard', action, isDown);
+    // Gas und Bremse werden ohne Flanke gehalten: zu Fuß ohne Wirkung, im Fahrzeug Pedale.
+    this.input.setAction('keyboard', 'action2', any(UP) === 1, false);
+    this.input.setAction('keyboard', 'action1', any(DOWN) === 1 || this.down.has(HANDBRAKE), false);
     return true;
   }
 
@@ -51,15 +75,17 @@ export class KeyboardSource implements ResettableSource {
   attach(target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>): () => void {
     const onDown = (rawEvent: Event): void => {
       const e = rawEvent as KeyboardEvent;
+      if (isEditableTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.repeat) {
-        if (GAME_KEYS.has(e.code)) e.preventDefault();
+        if (GAME_KEYS.has(e.code) && !(e.code === HANDBRAKE && this.input.isLocked)) e.preventDefault();
         return;
       }
       if (this.handleKey(e.code, true)) e.preventDefault();
     };
     const onUp = (rawEvent: Event): void => {
       const e = rawEvent as KeyboardEvent;
-      if (this.handleKey(e.code, false)) e.preventDefault();
+      // Loslassen immer verarbeiten (auch in Eingabefeldern), damit keine Taste hängen bleibt.
+      if (this.handleKey(e.code, false) && !isEditableTarget(e.target)) e.preventDefault();
     };
     target.addEventListener('keydown', onDown);
     target.addEventListener('keyup', onUp);

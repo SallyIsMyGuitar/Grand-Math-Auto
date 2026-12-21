@@ -29,7 +29,7 @@ test('Bäckerei: hineinlaufen, Frau Krume ansprechen, hinauslaufen', async ({ pa
 
   await teleport(page, room.npc.x, room.npc.y + 24);
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
   await expect(page.getByTestId('dialog-title')).toHaveText('Bäckerin Frau Krume');
   // G-F1: Auftrag angeboten (Titel mit Stufe, Annahme sichtbar)
