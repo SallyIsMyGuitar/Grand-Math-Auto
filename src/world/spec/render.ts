@@ -62,9 +62,8 @@ interface StilFarben {
   zaun?: number;
 }
 const STIL: Record<Stadtstil, StilFarben> = {
-  // Helle Planstadt: Kalksteinplatten, fast weiße Plätze, trockene Hänge
+  // Helle Planstadt: Kalksteinplatten, fast weiße Plätze
   achsenburg: {
-    terrain: { huegel: { base: 0xbccb3a, pattern: { kind: 'gras', color: 0x78a030 } } },
     road: {
       altstadt: { base: 0xc9c1ba, pattern: { kind: 'pflaster', color: 0xa69e99 } },
       fussgaenger: { base: 0xf0e1c7, pattern: { kind: 'pflaster', color: 0xc9c1ba } },

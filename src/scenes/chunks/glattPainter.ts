@@ -104,7 +104,7 @@ function zypresse(ctx: Ctx, box: Rect): void {
 /** Laubfarben der Varianten 7 bis 9: dunkel, mittel, licht. */
 const LAUB: Readonly<Record<number, readonly [number, number, number]>> = {
   7: [P.G3, P.A7, P.N8],
-  8: [P.R3, P.A6, P.A1],
+  8: [P.R2, P.R4, P.A6],
   9: [P.R1, P.R2, P.R4],
 };
 
