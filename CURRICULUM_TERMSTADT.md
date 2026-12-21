@@ -2,7 +2,7 @@
 
 **Stand 21.12.2026 – Paket W2-0 (DECISIONS.md „Welt 2 Termstadt“, W-E1 bis W-E10).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 7 für Termstadt und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht weiterhin in `CURRICULUM.md`; Termstadt wiederholt es kumulativ (N08, W-E1).
 
-**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Aufgabenformen sind ein Entwurf der Entwicklung nach den Empfehlungen W-E1 bis W-E10. Die fachliche Einzelprüfung und Abnahme jeder Zeile durch den Game Director steht aus. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 7 (Paket W2-5).
+**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Ergänzungen sind vom Game Director als Planungsgrundlage abgenommen (W2-F1, 21.12.2026). Die fachliche Einzelprüfung jeder Zeile steht aus; keine Zeile ist fachlich freigegeben. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 7 (Paket W2-5).
 
 ## 1. Fachlicher Umfang (N23, W-E2)
 Termstadt nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23, W-E2); es gibt keine Auswahl der Wahlpflichtfächergruppe. In Jahrgangsstufe 7 ist das Dokument „Grundlegende Inhalte 7 (II/III)“ inhaltlich eine Teilmenge des Dokuments „Grundlegende Inhalte 7 (I)“: Die Abschnitte zu Potenzen, Termen und Gleichungen, Proportionalitäten und Daten sind wortgleich, die übrigen Abschnitte von II/III sind in I enthalten. Der Katalog folgt deshalb dem Dokument II/III; Seitenangaben stehen für beide Dokumente.
@@ -11,7 +11,8 @@ Termstadt nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächer
 |---|---|
 | Amtliches Grundwissen 7, gemeinsam I und II/III (Abschnitt 3) | 40 Referenzkompetenzen GW7-01 bis GW7-40 |
 | Nur Wahlpflichtfächergruppe I (Abschnitt 5) | nicht im Zielumfang (W-E2) |
-| Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 6 Kandidaten EZ7-01 bis EZ7-06, **Aufnahme offen** (E-02, Entscheidung des Game Directors) |
+| Zugelassene ergänzende Fachlehrplaninhalte (Abschnitt 6) | 6 Ergänzungen EZ7-01 bis EZ7-06, aufgenommen (W2-F1); **kein amtliches Grundwissen** |
+| **Gesamter Zielumfang Termstadt (neu in Jgst. 7)** | **46** (40 + 6) |
 
 Die 40 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl. Die Spalte „Grundwissenskompetenz“ fasst den amtlichen Inhalt zusammen.
 
@@ -84,7 +85,7 @@ Die 40 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederu
 | GW7-29 | Ungleichungen der Form ax + b ⋚ c lösen; Inversionsgesetz bei Multiplikation oder Division mit einer negativen Zahl | II S. 14 / I S. 25 | Herr Unbekannt | I, A |
 | GW7-30 | Lösungsmenge einer Ungleichung in Mengen- und Intervallschreibweise angeben und lesen | II S. 14 / I S. 25 | Herr Unbekannt | I, A |
 
-Die Trennung von GW7-27 (ganzzahlige Koeffizienten) und GW7-28 (Bruch- und Dezimalkoeffizienten) ist eine **projektseitige Gliederung** nach W-E4 (Frau Bruchmann erhält „Brüche in Gleichungen“); das amtliche Dokument behandelt beides in einem Abschnitt.
+Die Trennung von GW7-27 (ganzzahlige Koeffizienten) und GW7-28 (Bruch- und Dezimalkoeffizienten) ist eine **projektseitige Gliederung** nach W-E4 (Frau Bruchmann erhält „Brüche in Gleichungen“), vom Game Director bestätigt (W2-F1); das amtliche Dokument behandelt beides in einem Abschnitt.
 
 ### LB 5 – Proportionalitäten (FLP II/III LB 5, FLP I LB 7)
 | Referenz-ID | Grundwissenskompetenz | Quelle | Hauptlehrkraft | Aufgabenformen |
@@ -123,7 +124,7 @@ Die Trennung von GW7-27 (ganzzahlige Koeffizienten) und GW7-28 (Bruch- und Dezim
 | Frau Zufall | Zahlenheim | Statistische Kenngrößen | 2 (GW7-39, 40) |
 | **Summe** | | | **40** |
 
-Die Namen der vier neuen Lehrkräfte sind nach W-E5 **vorläufig**. Lehrkräfte mit wenigen Kompetenzen (Frau Bruchmann, Frau Maß, Frau Kubik, Herr Komma, Frau Zufall) füllen ihre Stufen 2 und 3 über Vernetzung mit dem Grundwissen 5/6 ihres Zahlenheim-Gebiets (W-E3, E-01c); die Kandidaten in Abschnitt 6 würden Herrn Komma und Frau Zufall zusätzlich stärken.
+Die Namen der vier neuen Lehrkräfte sind nach W-E5 **vorläufig**. Lehrkräfte mit wenigen Kompetenzen (Frau Bruchmann, Frau Maß, Frau Kubik, Herr Komma, Frau Zufall) füllen ihre Stufen 2 und 3 über Vernetzung mit dem Grundwissen 5/6 ihres Zahlenheim-Gebiets (W-E3, E-01c); die Ergänzungen in Abschnitt 6 stärken Herrn Komma, Frau Zufall, Frau Kehrwert, Herrn Unbekannt und Frau Zirkel.
 
 **Vernetzungsmöglichkeiten** (keine Hauptzuständigkeit, E-01c): GW7-03/GW7-28 mit Frau Bruchmann (Brüche); GW7-05, GW7-25, GW7-26 zwischen Herrn Ziffer und Herrn Unbekannt (Potenzgesetze in Termen); GW7-12, GW7-13 mit Herrn Winkel (Koordinatensystem, GW5-34); GW7-14, GW7-15 mit Herrn Pfeil (Vektoren); GW7-22, GW7-23 mit Herrn Winkel (Winkel, Dreieck); GW7-31 bis 35 zwischen Herrn Komma und Herrn Zins (Prozentrechnung, GW6-51); GW7-36 bis 38 mit Herrn Komma (direkte Proportionalität, Dreisatz GW6-50).
 
@@ -141,17 +142,17 @@ Die Namen der vier neuen Lehrkräfte sind nach W-E5 **vorläufig**. Lehrkräfte 
 
 Diese Inhalte erscheinen auch nicht als Distraktor oder in Hilfen (E-10 sinngemäß). Nach der kumulativen Schnittmengenregel WK-E1 (Planung Welten 3 und 4) gehört ein Inhalt in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt; Dreieckskonstruktionen und Kongruenzsätze stehen in II/III erst in Jahrgangsstufe 8 und kommen damit nach Achsenburg.
 
-## 6. Kandidaten für ergänzende Fachlehrplaninhalte (Aufnahme offen, E-02)
-Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden Inhalten. Nach E-02 entscheidet der Game Director über die Aufnahme; bis dahin gehören sie **nicht** zum Zielumfang.
+## 6. Zugelassene ergänzende Fachlehrplaninhalte (E-02, W2-F1)
+Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden Inhalten. Der Game Director hat alle sechs am 21.12.2026 in den Zielumfang aufgenommen (W2-F1); sie sind kein amtliches Grundwissen und nicht fachlich freigegeben.
 
-| Kennung | Inhalt | Quelle | Vorgesehene Lehrkraft | Empfehlung |
+| Kennung | Inhalt | Quelle | Hauptlehrkraft | Hinweis |
 |---|---|---|---|---|
-| EZ7-01 | Prozentrechnung im Alltag: Preise ohne Mehrwertsteuer, Preiserhöhung und Preissenkung | FLP 7 LB 5 | Herr Komma | aufnehmen |
-| EZ7-02 | Direkte, indirekte und nicht proportionale Zuordnungen unterscheiden | FLP 7 LB 5 | Frau Kehrwert | aufnehmen |
-| EZ7-03 | Kenngrößen interpretieren und ihre Aussagekraft beurteilen | FLP 7 LB 6 | Frau Zufall | aufnehmen |
-| EZ7-04 | Manipulative Diagramme erkennen | FLP 7 LB 6 | Frau Zufall | aufnehmen (nur Auswahl, kein Diagrammeditor, E-05e) |
-| EZ7-05 | Sachaufgaben mit Gleichungen und Ungleichungen modellieren | FLP 7 LB 4 | Herr Unbekannt | aufnehmen |
-| EZ7-06 | Sachprobleme mit „höchstens“, „mindestens“, „mehr als“ über Ortsbereiche lösen (ohne Zeichnen, W-E9) | FLP 7 LB 3 | Frau Zirkel | aufnehmen |
+| EZ7-01 | Prozentrechnung im Alltag: Preise ohne Mehrwertsteuer, Preiserhöhung und Preissenkung | FLP 7 LB 5 | Herr Komma | – |
+| EZ7-02 | Direkte, indirekte und nicht proportionale Zuordnungen unterscheiden | FLP 7 LB 5 | Frau Kehrwert | – |
+| EZ7-03 | Kenngrößen interpretieren und ihre Aussagekraft beurteilen | FLP 7 LB 6 | Frau Zufall | – |
+| EZ7-04 | Manipulative Diagramme erkennen | FLP 7 LB 6 | Frau Zufall | nur Auswahl, kein Diagrammeditor (E-05e) |
+| EZ7-05 | Sachaufgaben mit Gleichungen und Ungleichungen modellieren | FLP 7 LB 4 | Herr Unbekannt | – |
+| EZ7-06 | Sachprobleme mit „höchstens“, „mindestens“, „mehr als“ über Ortsbereiche lösen (ohne Zeichnen, W-E9) | FLP 7 LB 3 | Frau Zirkel | – |
 
 ## 7. Abdeckungsregel
 - Jede Kompetenz des Zielumfangs braucht mindestens eine fachlich abgenommene Generatorfamilie (Paket W2-5); die Abdeckung wird hier nachgetragen.

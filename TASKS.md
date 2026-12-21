@@ -40,8 +40,7 @@ Stand: 21.12.2026
 ## Welt 2 Termstadt
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Fachkatalog abnehmen (W2-0) | 40 Kompetenzen GW7-01 bis GW7-40 und Lehrkraftzuordnung prüfen; über die Kandidaten EZ7-01 bis EZ7-06 entscheiden (E-02); Trennung GW7-27/GW7-28 bestätigen | `CURRICULUM_TERMSTADT.md` |
-| Weltkonzept abnehmen (W2-1) | Stadtbereiche, Lehrkraftstandorte, Fähre, besondere Orte; Stadtplan-Skizze | `WORLD_TERMSTADT.md`, `docs/termstadt/stadtplan-skizze.png` |
+| Fachkatalog fachlich prüfen (W2-0) | Einzelprüfung der 46 Kompetenzen (GW7-01 bis GW7-40, EZ7-01 bis EZ7-06); Planung abgenommen (W2-F1), nichts fachlich freigegeben | `CURRICULUM_TERMSTADT.md` |
 | Quellen visuell prüfen | Grundlegende Inhalte 7 I und II/III am PDF (Formeln, Abbildungen) sichten | `CURRICULUM_SOURCES.md` W2-0 |
 | Mehrwelten-Technik (W2-2) | Kartenregister, Fortschritt je Welt, Spielstandscode v4, Buch-Reiter, `?welt=<id>` für vier Welten; Weltenkarte „Grundwissen 5–7“ | DECISIONS W-E1, W-E7, W-E8, W-E10 |
 | Karte, Eingaben, Generatoren, Lehrkräfte, Gebäude, Spezialmissionen (W2-3 bis W2-9) | nach Abnahme von W2-0 und W2-1, Reihenfolge nach W-E10 | `WORLD_TERMSTADT.md` 10 |
