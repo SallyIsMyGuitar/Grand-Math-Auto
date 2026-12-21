@@ -64,3 +64,15 @@ export function sitzungVerbinden(store: ProgressStore, ziel: Window | null = typ
     ziel?.removeEventListener('beforeunload', beforeUnload);
   };
 }
+
+/** Neu beginnen (NB-1): entfernt die Tab-Sicherung vollständig (aktueller und zuletzt gesicherter Stand). */
+export function sitzungLoeschen(): void {
+  const s = speicher();
+  if (!s) return;
+  try {
+    s.removeItem(SITZUNG_SCHLUESSEL);
+    s.removeItem(SITZUNG_GESICHERT_SCHLUESSEL);
+  } catch {
+    // Speicher gesperrt: es gibt nichts zu löschen.
+  }
+}

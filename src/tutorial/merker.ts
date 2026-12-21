@@ -50,3 +50,14 @@ export function hinweiseSchreiben(ids: Iterable<string>): void {
     // wie oben
   }
 }
+
+/** Neu beginnen (NB-1): Tutorialstand und gezeigte Ersthinweise vergessen; das Tutorial startet beim nächsten Spiel neu. */
+export function merkerLoeschen(): void {
+  try {
+    const s = speicher();
+    s?.removeItem(TUTORIAL_SCHLUESSEL);
+    s?.removeItem(HINWEISE_SCHLUESSEL);
+  } catch {
+    // wie oben
+  }
+}
