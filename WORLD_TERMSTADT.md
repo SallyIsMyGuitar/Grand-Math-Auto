@@ -1,8 +1,8 @@
 # Spielwelt Termstadt (Welt 2) – Weltkonzept
 
-**Stand:** 21.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), die zwölf Lehrkräfte stehen an ihren Standorten; Aufträge, besondere Orte und Innenräume fehlen noch · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
+**Stand:** 21.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), die zwölf Lehrkräfte stehen an ihren Standorten; ihre 36 Aufträge sind vorläufig angeboten (W2-E8); besondere Orte, Innenräume und Spezialmissionen fehlen noch · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt ist die Karte (Abschnitt 2.1), alles Übrige ist Planung. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
+Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt sind die Karte (Abschnitt 2.1) und die Lehrkraft-Aufträge, alles Übrige ist Planung. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
 
 **Lesart der Kennzeichen:** ohne Kennzeichen = abgenommene Planung (W2-F1); **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W2-3) oder später entschieden.
 
@@ -147,7 +147,7 @@ Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | W2-8 | Zwölf Spezialmissionen | Prüfvorlage |
 | W2-9 | Doku, iPad-Prüfliste, öffentliche Freischaltung | Abnahme Game Director |
 
-Termstadt ist über die Weltenauswahl als „Erkunden“ wählbar (W2-E1, ersetzt insoweit W-E10). Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
+Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). W2-2 bis W2-6 sind umgesetzt; die Aufträge sind vorläufig angeboten und nicht abgenommen (W2-E8). Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
 
 ## 11. Offene Punkte
 - Fähre ja oder nein.

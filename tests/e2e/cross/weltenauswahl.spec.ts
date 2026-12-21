@@ -72,7 +72,7 @@ async function zurWeltenauswahl(page: Page): Promise<void> {
 }
 
 test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
-  test('beim Spielstart: Titel, vier Weltkarten, Welt 1 spielbar, Welt 2 begehbar; noch keine Spielinstanz', async ({ page }) => {
+  test('beim Spielstart: Titel, vier Weltkarten, Welt 1 und 2 spielbar; noch keine Spielinstanz', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -81,7 +81,7 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     await expect(auswahl.getByRole('heading', { level: 1 })).toHaveText('Grand Math Auto');
     const erwartet = [
       ['welt-1', 'Welt 1', 'Grundwissen 5/6', 'Spielen'],
-      ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'Erkunden'],
+      ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'Spielen'],
       ['welt-3', 'Welt 3', 'Grundwissen 5–8', 'In Arbeit'],
       ['welt-4', 'Welt 4', 'Grundwissen 5–9', 'In Arbeit'],
     ] as const;
