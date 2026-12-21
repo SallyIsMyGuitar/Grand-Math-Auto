@@ -36,7 +36,6 @@ Stand: 21.12.2026
 |---|---|---|
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
-| Welten 3–4 | Achsenburg, Wurzelburg: Inhalte, Lehrkräfte, Karten | `GDD.md` 4 |
 
 ## Welt 2 Termstadt
 | Punkt | Worum es geht | Verweis |
@@ -45,6 +44,13 @@ Stand: 21.12.2026
 | Quellen visuell prüfen | Grundlegende Inhalte 7 I und II/III am PDF (Formeln, Abbildungen) sichten | `CURRICULUM_SOURCES.md` W2-0 |
 | Mehrwelten-Technik (W2-2) | Kartenregister, Fortschritt je Welt, Spielstandscode v4, Buch-Reiter, `?welt=<id>` für vier Welten; Weltenkarte „Grundwissen 5–7“ | DECISIONS W-E1, W-E7, W-E8, W-E10 |
 | Karte, Eingaben, Generatoren, Lehrkräfte, Gebäude, Spezialmissionen (W2-3 bis W2-9) | nach Abnahme von W2-0 und W2-1, Reihenfolge nach W-E10 | `WORLD_TERMSTADT.md` 10 |
+
+## Welten 3 und 4 Achsenburg und Wurzelburg
+| Punkt | Worum es geht | Verweis |
+|---|---|---|
+| Fachliche Prüfung GW8 und GW9 | 28 bzw. 34 Kompetenzen und die aufgenommenen Ergänzungen sind „fachlich zu prüfen“ (Einzelprüfung über die Prüfvorlagen der Generatoren W3-4, W4-4); EZ9-02 nach Prüfung des Fachlehrplans 9 II/III entscheiden; Hinweis zu y = mx + t in GW8-22 | `CURRICULUM_ACHSENBURG.md`, `CURRICULUM_WURZELBURG.md`, DECISIONS W34-F1 |
+| Quellen visuell prüfen | Grundlegende Inhalte 8 und 9 (I und II/III) am PDF sichten; nicht lesbare Kompetenzerwartungen der Fachlehrpläne 8 und 9 (Formeln) nachtragen | `CURRICULUM_SOURCES.md` W3-0/W4-0 |
+| Karten, Aufgabenformen, Generatoren, Lehrkräfte, Gebäude, Spezialmissionen (W3-2 bis W3-8, W4-2 bis W4-8) | erst nach W2-2 und dem Termstadt-Vertikalschnitt (WK-E2); Welt 4 nach Welt 3 | `WORLD_ACHSENBURG.md` 10, `WORLD_WURZELBURG.md` 10 |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |

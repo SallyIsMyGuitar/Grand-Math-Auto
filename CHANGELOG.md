@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Welten 3 und 4: Fachkataloge und Weltkonzepte (W3-0, W3-1, W4-0, W4-1, 21.12.2026, 0.9.0-prototype unverändert)
+- Neu `CURRICULUM_ACHSENBURG.md` (28 Kompetenzen GW8-01 bis GW8-28) und `CURRICULUM_WURZELBURG.md` (34 Kompetenzen GW9-01 bis GW9-34): gemeinsame Schnittmenge der Wahlpflichtfächergruppen nach der kumulativen Regel WK-E1, mit Quelle und Seite, Zuordnung zu 16 bzw. 20 Lehrkräften, ausgeschlossene Inhalte, Kandidaten für Ergänzungen (Aufnahme offen). Nicht fachlich freigegeben.
+- Neu `WORLD_ACHSENBURG.md` (Koordinatenstadt am Burgberg, Standseilbahn) und `WORLD_WURZELBURG.md` (Waldstadt mit Wurzelgängen) mit Stadtplan-Skizzen in `docs/achsenburg/` und `docs/wurzelburg/`.
+- DECISIONS „Welten 3 und 4 Achsenburg und Wurzelburg“ (W34-A1, WK-E1 bis WK-E3, AB-E1 bis AB-E4, WB-E1 bis WB-E4, W34-S1). Quellen in `CURRICULUM_SOURCES.md`, offene Punkte in `TASKS.md`, Verweise in `GDD.md` und `CURRICULUM.md`.
+- Weltkonzepte und Zuordnungen vom Game Director nach Empfehlung abgenommen, Ergänzungen außer EZ9-02 aufgenommen (W34-F1); Mathematik weiterhin fachlich zu prüfen.
+- Kein Code geändert; Achsenburg und Wurzelburg sind nicht spielbar.
+
 ## Unveröffentlicht – Welt 2 Termstadt: Fachkatalog und Weltkonzept (W2-0, W2-1, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu `CURRICULUM_TERMSTADT.md`: Grundwissen der Jahrgangsstufe 7 als gemeinsame Schnittmenge der Wahlpflichtfächergruppen I und II/III (40 Kompetenzen GW7-01 bis GW7-40 mit Quelle und Seite), Zuordnung zu zwölf Lehrkräften, Inhalte nur der Gruppe I, sechs Kandidaten für Ergänzungen (Aufnahme offen). Nicht fachlich freigegeben.
 - Neu `WORLD_TERMSTADT.md` und `docs/termstadt/stadtplan-skizze.png`: Flussstadt mit sechs Stadtbereichen, Lehrkraftstandorte, Größenrichtwert 6400 × 4800, besondere Orte als Beispiele, Wiederverwendung aus Zahlenheim, Paketfolge W2-0 bis W2-9.
