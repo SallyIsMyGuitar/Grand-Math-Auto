@@ -246,6 +246,12 @@
   font-style: italic;
   opacity: 0.85;
 }
+.buch-rueckblick {
+  font-style: italic;
+  margin-top: 4px !important;
+  padding-left: 8px;
+  border-left: 2px solid rgba(244, 244, 241, 0.35);
+}
 .buch-portraet,
 .buch-silhouette {
   flex: 0 0 64px;

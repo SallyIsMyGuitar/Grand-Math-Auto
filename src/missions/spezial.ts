@@ -24,6 +24,18 @@ export interface Gespraech {
   readonly text: string;
 }
 
+/**
+ * SG-1: Szene aus einer oder mehreren Gesprächszeilen nacheinander (z. B. zwei Personen im Wechsel). Jede Zeile erscheint als
+ * eigener Dialog mit „Weiter“.
+ */
+export type Szene = Gespraech | readonly Gespraech[];
+
+/** Zeilen einer Szene als Liste. */
+export function szenenZeilen(s: Szene | undefined): readonly Gespraech[] {
+  if (!s) return [];
+  return Array.isArray(s) ? (s as readonly Gespraech[]) : [s as Gespraech];
+}
+
 export interface SpezialSchritt {
   readonly id: string;
   readonly art: SchrittArt;
@@ -40,9 +52,9 @@ export interface SpezialSchritt {
   /** Nur `raetsel` und `mathematik`: Aufgaben der Stufe 1. */
   readonly aufgaben?: { readonly pool: readonly RecipeEntry[]; readonly anzahl: number };
   /** Zwischendialog beim Erreichen des Ziels (bei `liefern` beim Abgeben); erst danach starten die Aufgaben. */
-  readonly gespraech?: Gespraech;
+  readonly gespraech?: Szene;
   /** Nur `liefern`: Zwischendialog beim Abholen. */
-  readonly abholGespraech?: Gespraech;
+  readonly abholGespraech?: Szene;
 }
 
 export interface Spezialmission {
@@ -51,8 +63,15 @@ export interface Spezialmission {
   readonly titel: string;
   /** Satz der Lehrkraft beim Angebot. */
   readonly einleitung: string;
-  /** Satz beim Abschluss. */
+  /** Satz beim Abschluss (Einblendung nach dem Finale). */
   readonly abschluss: string;
+  /**
+   * SG-1: Schlussszene nach dem letzten Schritt, bevor die Mission als abgeschlossen gilt (Auflösung der Geschichte). Sie
+   * erscheint, sobald die Welt wieder läuft (nach der Ergebnisübersicht der letzten Aufgaben).
+   */
+  readonly finale?: Szene;
+  /** SG-1: Rückblick im Abenteuerbuch nach dem Abschluss (zwei bis drei Sätze, was geschah). */
+  readonly rueckblick?: string;
   readonly schritte: readonly SpezialSchritt[];
   /** Erst nach fachlicher Abnahme durch den Game Director angeboten (wie Rezepte, M-E5). */
   readonly offered: boolean;
@@ -103,7 +122,7 @@ export type SpezialMeldung =
   | { readonly art: 'schritt'; readonly mission: Spezialmission; readonly index: number; readonly text: string }
   | { readonly art: 'abgeholt'; readonly mission: Spezialmission; readonly text: string }
   | { readonly art: 'gefunden'; readonly mission: Spezialmission; readonly text: string }
-  | { readonly art: 'gespraech'; readonly mission: Spezialmission; readonly gespraech: Gespraech }
+  | { readonly art: 'gespraech'; readonly mission: Spezialmission; readonly gespraech: Gespraech; readonly finale?: boolean }
   | { readonly art: 'aufgaben'; readonly mission: Spezialmission; readonly definition: MissionDefinition; readonly providerId: string }
   | { readonly art: 'abgeschlossen'; readonly mission: Spezialmission }
   | { readonly art: 'abgebrochen'; readonly mission: Spezialmission };
@@ -118,7 +137,11 @@ interface Lauf {
   /** Aufgabenoverlay für den aktuellen Schritt läuft. */
   aufgabenLaufen: boolean;
   /** Ein Zwischendialog ist offen; der Schritt geht erst mit `gespraechGelesen()` weiter. */
-  gespraechOffen: 'abholen' | 'ziel' | null;
+  gespraechOffen: 'abholen' | 'ziel' | 'finale' | null;
+  /** Zeile der offenen Szene. */
+  zeile: number;
+  /** SG-1: Alle Schritte erledigt, das Finale erscheint beim nächsten `update` (Welt läuft wieder). */
+  finaleFaellig: boolean;
   /** Zwischendialog des Ziels schon gezeigt (nach abgebrochenen Aufgaben nicht noch einmal). */
   gespraechGezeigt: boolean;
 }
@@ -158,10 +181,17 @@ export class SpezialMotor {
     return this.lauf?.index ?? -1;
   }
 
+  /** SG-1: Alle Schritte erledigt, das Finale steht aus oder läuft (keine Zielmarken mehr). */
+  get imFinale(): boolean {
+    const l = this.lauf;
+    return !!l && (l.finaleFaellig || l.gespraechOffen === 'finale');
+  }
+
   /** Aktueller Auftragstext (für Menü und Dialog) oder null. */
   get aktuellerAuftrag(): string | null {
     const l = this.lauf;
     if (!l) return null;
+    if (this.imFinale) return 'Geschafft! Gleich erfährst du, wie die Geschichte ausgeht.';
     const s = l.mission.schritte[l.index]!;
     return this.auftragText(s, l.abgeholt);
   }
@@ -182,7 +212,7 @@ export class SpezialMotor {
   /** Genauer Punkt des aktuellen Ziels (für die Marke in der Welt), sonst null. Suchziele bleiben verborgen. */
   get zielpunkt(): Zielpunkt | null {
     const l = this.lauf;
-    if (!l) return null;
+    if (!l || this.imFinale) return null;
     const s = l.mission.schritte[l.index]!;
     if (s.art === 'suchen') return null;
     return this.aufloesen(s.art === 'liefern' && !l.abgeholt ? (s.abholen ?? s.ziel) : s.ziel, l.mission.lehrkraft);
@@ -194,7 +224,7 @@ export class SpezialMotor {
    */
   get naviZiel(): { readonly x: number; readonly y: number; readonly raum?: string; readonly suchRadius?: number } | null {
     const l = this.lauf;
-    if (!l) return null;
+    if (!l || this.imFinale) return null;
     const s = l.mission.schritte[l.index]!;
     if (s.art !== 'suchen') {
       const z = this.zielpunkt;
@@ -209,7 +239,7 @@ export class SpezialMotor {
 
   get gegenstaende(): readonly (Punkt & { readonly name: string })[] {
     const l = this.lauf;
-    if (!l) return [];
+    if (!l || this.imFinale) return [];
     const s = l.mission.schritte[l.index]!;
     if (s.art !== 'suchen') return [];
     const p = this.aufloesen(s.ziel, l.mission.lehrkraft);
@@ -225,7 +255,7 @@ export class SpezialMotor {
 
   starten(mission: Spezialmission): boolean {
     if (this.lauf || mission.schritte.length === 0) return false;
-    this.lauf = { mission, index: 0, abgeholt: false, imZiel: false, aufgabenLaufen: false, gespraechOffen: null, gespraechGezeigt: false };
+    this.lauf = { mission, index: 0, abgeholt: false, imZiel: false, aufgabenLaufen: false, gespraechOffen: null, zeile: 0, finaleFaellig: false, gespraechGezeigt: false };
     this.melden({ art: 'start', mission });
     this.schrittBeginnen();
     return true;
@@ -253,6 +283,11 @@ export class SpezialMotor {
       return;
     }
     if (l.gespraechOffen) return;
+    if (l.finaleFaellig) {
+      l.finaleFaellig = false;
+      this.szeneOeffnen('finale');
+      return;
+    }
     const s = l.mission.schritte[l.index]!;
     const ziel = this.aufloesen(s.art === 'liefern' && !l.abgeholt ? (s.abholen ?? s.ziel) : s.ziel, l.mission.lehrkraft);
     if (!ziel) return;
@@ -261,40 +296,62 @@ export class SpezialMotor {
     l.imZiel = drin;
     if (!neu) return;
     if (s.art === 'liefern' && !l.abgeholt) {
-      if (s.abholGespraech) {
-        l.gespraechOffen = 'abholen';
-        this.melden({ art: 'gespraech', mission: l.mission, gespraech: s.abholGespraech });
+      if (szenenZeilen(s.abholGespraech).length) {
+        this.szeneOeffnen('abholen');
         return;
       }
       this.abholen();
       return;
     }
     if (s.art === 'suchen') this.melden({ art: 'gefunden', mission: l.mission, text: `Gefunden: ${s.gegenstand ?? 'Gegenstand'}` });
-    if (s.gespraech && !l.gespraechGezeigt) {
-      l.gespraechOffen = 'ziel';
+    if (szenenZeilen(s.gespraech).length && !l.gespraechGezeigt) {
       l.gespraechGezeigt = true;
-      this.melden({ art: 'gespraech', mission: l.mission, gespraech: s.gespraech });
+      this.szeneOeffnen('ziel');
       return;
     }
     this.zielErreicht();
   }
 
-  /** Das HUD hat den Zwischendialog geschlossen: Abholen bzw. Aufgaben oder nächster Schritt. */
+  /**
+   * Das HUD hat eine Gesprächszeile geschlossen: nächste Zeile der Szene, sonst Abholen bzw. Aufgaben, nächster Schritt
+   * oder (nach dem Finale) Abschluss.
+   */
   gespraechGelesen(): void {
     const l = this.lauf;
     if (!l || !l.gespraechOffen) return;
     const wo = l.gespraechOffen;
+    const zeilen = this.szene(l, wo);
+    if (l.zeile + 1 < zeilen.length) {
+      l.zeile++;
+      this.melden({ art: 'gespraech', mission: l.mission, gespraech: zeilen[l.zeile]!, ...(wo === 'finale' ? { finale: true } : {}) });
+      return;
+    }
     l.gespraechOffen = null;
+    l.zeile = 0;
     if (wo === 'abholen') this.abholen();
+    else if (wo === 'finale') this.abschliessen();
     else this.zielErreicht();
   }
 
-  /** Offener Zwischendialog des laufenden Schritts oder null. */
+  /** Offene Gesprächszeile des laufenden Schritts (oder des Finales) oder null. */
   get offenesGespraech(): Gespraech | null {
     const l = this.lauf;
     if (!l?.gespraechOffen) return null;
+    return this.szene(l, l.gespraechOffen)[l.zeile] ?? null;
+  }
+
+  private szene(l: Lauf, wo: 'abholen' | 'ziel' | 'finale'): readonly Gespraech[] {
+    if (wo === 'finale') return szenenZeilen(l.mission.finale);
     const s = l.mission.schritte[l.index]!;
-    return (l.gespraechOffen === 'abholen' ? s.abholGespraech : s.gespraech) ?? null;
+    return szenenZeilen(wo === 'abholen' ? s.abholGespraech : s.gespraech);
+  }
+
+  private szeneOeffnen(wo: 'abholen' | 'ziel' | 'finale'): void {
+    const l = this.lauf!;
+    const zeilen = this.szene(l, wo);
+    l.gespraechOffen = wo;
+    l.zeile = 0;
+    this.melden({ art: 'gespraech', mission: l.mission, gespraech: zeilen[0]!, ...(wo === 'finale' ? { finale: true } : {}) });
   }
 
   private abholen(): void {
@@ -335,17 +392,26 @@ export class SpezialMotor {
   private weiter(): void {
     const l = this.lauf!;
     if (l.index + 1 >= l.mission.schritte.length) {
-      this.lauf = null;
       this.ziele.leeren();
-      this.melden({ art: 'abgeschlossen', mission: l.mission });
+      // SG-1: Finale erst, wenn die Welt wieder läuft (nicht über der Ergebnisübersicht der letzten Aufgaben).
+      if (szenenZeilen(l.mission.finale).length) l.finaleFaellig = true;
+      else this.abschliessen();
       return;
     }
     l.index++;
     l.abgeholt = false;
     l.imZiel = false;
     l.gespraechOffen = null;
+    l.zeile = 0;
     l.gespraechGezeigt = false;
     this.schrittBeginnen();
+  }
+
+  private abschliessen(): void {
+    const l = this.lauf!;
+    this.lauf = null;
+    this.ziele.leeren();
+    this.melden({ art: 'abgeschlossen', mission: l.mission });
   }
 
   private schrittBeginnen(): void {

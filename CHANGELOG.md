@@ -7,6 +7,13 @@
 - Prüfvorlage aller 40 Orts-Aufträge im Projektordner `ns/`; Texte nicht fachlich freigegeben (NS-E3).
 - Tests: neu `tests/unit/missions-szenen.test.ts` (94 Tests: Abdeckung, Mathematik unverändert, Fingerprint, fremde Kontextwörter, Einheiten, Plausibilität, Determinismus); Modulgrenzen-Test in `missions.test.ts` prüft auch Unterordner.
 
+## Unveröffentlicht – Spezialmissionen als Geschichten (SG-E1 bis SG-E6, 20.12.2026, 0.9.0-prototype unverändert)
+- Alle acht Spezialmissionen neu erzählt: Ausgangsproblem, Spur über mindestens drei Schauplätze mit Hinweisen und Wendung, Mathematik als Schlüssel, Auflösung im Finale. Titel und Eigenarten bleiben. Neue Schauplätze u. a. Sekretariat, Freibad mit Kiosk, Laden, Weiher, Alte Werkstatt und Eiskeller.
+- Schrittmotor: mehrzeilige Szenen (`Szene`), Finale nach dem letzten Schritt (`finale`, erst danach Abschluss und 100 XP), `imFinale` ohne Zielmarken. HUD: Kopfzeile „Spezialmission geschafft: …“ im Finale. Abenteuerbuch: Rückblick nach dem Abschluss.
+- Aufgaben weiter aus den freigegebenen Stufe-1-Familien, je Schritt passend zur Szene; 4 oder 5 Aufgaben je Mission.
+- Texte als Entwurf in `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (mit Kontrolle der Zahlen in den Dialogen).
+- Tests: `spezialmissionen.test.ts` (Finale, Rückblick, Titel, Schauplätze, Durchlauf mit Finale), E2E `spielsystem-spezial.spec.ts` (zweizeilige Szene, Finale vor dem Abschluss), `spielsystem-navi.spec.ts` angepasst.
+
 ## Unveröffentlicht – Gebäude mit Zweck (GZ-E1 bis GZ-E4, 20.12.2026, 0.9.0-prototype unverändert)
 - 16 Gebäude, die vorher keinen Zweck hatten, tragen ihre Nutzung als Beschriftung und sind betretbar: Pfarrhaus, Post, Druckerei, Getränkemarkt, Schreinerei, Fahrradladen, Gärtnerei, Feuerwehr, Kletterhalle, Spielzeugfabrik, Busdepot, Solarfirma, Radiosender, Stall, Anglerhütte, Försterhütte. Je eigener Raum, Haupt-NPC und Kollegin bzw. Kollege mit Auftrag, Besuch zum Plaudern.
 - Alte Werkstatt, Labor und Eiskeller: nach der Entdeckung je eine zusätzliche Person mit Auftrag.

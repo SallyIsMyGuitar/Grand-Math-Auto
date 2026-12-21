@@ -91,8 +91,8 @@ export const TEST_SPEZIALMISSION: Spezialmission = {
 };
 
 /**
- * SM-E1/SM-E4: Testspezialmission (nur E2E-Build) für Herrn Ziffer mit Zielen bei Personen in Innenräumen, Zwischendialog und
- * dem sonst verschlossenen Labor. Kein Spielinhalt.
+ * SM-E1/SM-E4/SG-1: Testspezialmission (nur E2E-Build) für Herrn Ziffer mit Zielen bei Personen in Innenräumen, zweizeiligem
+ * Zwischendialog, dem sonst verschlossenen Labor und einem Finale. Kein Spielinhalt.
  */
 export const TEST_SPEZIAL_RAEUME: Spezialmission = {
   id: 'test-spezial-ziffer',
@@ -102,8 +102,12 @@ export const TEST_SPEZIAL_RAEUME: Spezialmission = {
   abschluss: 'Testraummission geschafft.',
   offered: true,
   schritte: [
-    { id: 'schule', art: 'erkunden', auftrag: 'Sprich mit dem Hausmeister in der Schule.', ziel: { npc: 'npc-schule' }, zielName: 'Schule', gespraech: { sprecher: 'Hausmeister Herr Besen', text: 'Testgespräch in der Schule.' } },
+    { id: 'schule', art: 'erkunden', auftrag: 'Sprich mit dem Hausmeister in der Schule.', ziel: { npc: 'npc-schule' }, zielName: 'Schule', gespraech: [{ sprecher: 'Hausmeister Herr Besen', text: 'Testgespräch in der Schule.' }, { sprecher: 'Herr Ziffer', text: 'Zweite Zeile im Testgespräch.' }] },
     { id: 'labor', art: 'raetsel', auftrag: 'Löse das Testrätsel im Labor.', ziel: { npc: 'npc-labor' }, zielName: 'Labor', aufgaben: { pool: /* @__PURE__ */ recipeEntries(['M05-INT-01'], 1), anzahl: 1 } },
+  ],
+  finale: [
+    { sprecher: 'Laborantin Frau Pipette', text: 'Testfinale, erste Zeile.' },
+    { sprecher: 'Herr Ziffer', text: 'Testfinale, zweite Zeile.' },
   ],
 };
 

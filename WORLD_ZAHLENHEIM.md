@@ -273,7 +273,7 @@ Die Freischaltvoraussetzung (erster Stern der Lehrkraft) ist durch N38 entschied
 | Herr Unbekannt | spricht in Rätseln, besitzt ein geheimnisvolles Labor | Das Geheimlabor | Ausgangspunkt Stadtbibliothek; Interaktion am Laboreingang mit Missionsdialog [K-S] |
 | Frau Zufall | entscheidet mit einem Würfel | Der verschwundene Würfel | Vereinsheim |
 
-Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsrätseln im Freien (`SPIELSYSTEM.md`, Abschnitt 7) [K-S, R05, S-E5]. Die Kurzhandlungen stehen in `GDD.md` 14.3; sie sind nur hinsichtlich der räumlichen Zuordnung und der Außeninteraktionen angepasst. Neue Missionsabläufe, Aufgabenfolgen, Dialoge oder Belohnungen sind nicht festgelegt (K-C).
+Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsrätseln im Freien (`SPIELSYSTEM.md`, Abschnitt 7) [K-S, R05, S-E5]. Die Kurzhandlungen stehen in `GDD.md` 14.3. Seit SG-E1 (20.12.2026, Entwurf) erzählt jede Mission eine eigene Geschichte mit weiteren Schauplätzen (u. a. Sekretariat, Freibad, Laden, Weiher, Alte Werkstatt, Eiskeller); Ablauf und Texte in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`.
 
 ## 14. Grafischer Stil
 | ID | Festlegung |

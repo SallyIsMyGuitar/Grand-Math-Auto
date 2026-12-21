@@ -22,6 +22,7 @@ import {
 } from '../progress';
 import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, SPEZIALMISSION_TITEL } from '../progress/texte';
 import { portraitFor } from './portraits';
+import { spezialmissionen } from '../missions/spezialKatalog';
 import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
 
@@ -198,6 +199,7 @@ export class Abenteuerbuch {
             el('p', { text: LEHRKRAFT_SPEZIALGEBIETE[id] }),
             el('p', { 'aria-label': `Sterne: ${t.stars.filter(Boolean).length} von 3`, text: `Sterne: ${sterne}` }),
             el('p', { text: `Spezialmission „${SPEZIALMISSION_TITEL[id]}“: ${spezial}` }),
+            ...rueckblick(id, t.special),
           ),
         ),
       );
@@ -291,4 +293,10 @@ export class Abenteuerbuch {
   destroy(): void {
     this.root.remove();
   }
+}
+
+/** SG-1: Rückblick auf die Geschichte der Spezialmission, erst nach dem Abschluss. */
+function rueckblick(id: string, erledigt: boolean): HTMLElement[] {
+  const text = erledigt ? spezialmissionen.find((m) => m.lehrkraft === id)?.rueckblick : undefined;
+  return text ? [el('p', { class: 'buch-rueckblick', 'data-testid': `buch-rueckblick-${id}`, text })] : [];
 }
