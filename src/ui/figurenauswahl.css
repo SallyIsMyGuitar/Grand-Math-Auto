@@ -1,0 +1,221 @@
+/* FA-1: Figurenauswahl. Nutzt Overlay, Panel und Tasten des Menüs; Trefferflächen mindestens 44 px (iPad). */
+.figurenauswahl {
+  /* wie .menu-overlay, aber außerhalb der HUD-Wurzel (eigene Klasse, damit die Overlay-Zählung des HUD gilt) */
+  inset: 0;
+  display: flex;
+  background: rgba(0, 0, 0, 0.55);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+  padding: calc(var(--safe-top) + var(--gap)) calc(var(--safe-right) + var(--gap)) calc(var(--safe-bottom) + var(--gap)) calc(var(--safe-left) + var(--gap));
+  position: fixed;
+  z-index: 1200; /* über Menü, Aufgabenoverlay (1000) und Tutorial (1100) */
+  color: var(--ui-fg);
+}
+
+.figurenauswahl[hidden] {
+  display: none;
+}
+
+.figurenauswahl .fa-panel {
+  max-width: 760px;
+  width: min(760px, calc(100vw - 2 * var(--gap)));
+}
+
+.fa-hinweis {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.fa-inhalt {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.fa-vorschau-spalte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.fa-vorschau {
+  width: 160px;
+  height: 240px;
+  /* Rasenstück unter den Füßen wie in der Welt */
+  background: radial-gradient(ellipse 46% 9% at 50% 91%, #4f8a2a 0 96%, transparent 100%), linear-gradient(#3a4250, #2e2c36);
+  border: 2px solid var(--ui-border);
+  border-radius: 10px;
+}
+
+.fa-vorschau-tasten {
+  display: flex;
+  gap: 8px;
+}
+
+.fa-klein,
+.fa-pfeil,
+.fa-umschalter button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 700;
+  color: #fbf3de;
+  background: #3a4250;
+  border: 2px solid #c9c1ba;
+  border-radius: 8px;
+}
+
+.fa-klein[aria-pressed='true'] {
+  background: #556070;
+}
+
+.fa-optionen {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fa-reihe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fa-reihe legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fa-umschalter {
+  display: flex;
+  gap: 8px;
+}
+
+.fa-umschalter button {
+  flex: 1 1 0;
+}
+
+.fa-umschalter button.fa-gewaehlt {
+  color: #23272b;
+  background: var(--ui-accent);
+  border-color: #fbf3de;
+}
+
+.fa-blaettern {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fa-frisur-name {
+  flex: 1 1 auto;
+  text-align: center;
+  font-weight: 700;
+}
+
+.fa-farben {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fa-farbe {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #23272b;
+  background: var(--fa-farbe);
+  box-shadow: 0 0 0 2px rgba(251, 243, 222, 0.35);
+}
+
+.fa-farbe.fa-gewaehlt {
+  box-shadow: 0 0 0 3px var(--ui-accent);
+}
+
+/* Haken zusätzlich zur Farbe (Auswahl nicht nur über Farbe erkennbar) */
+.fa-farbe.fa-gewaehlt::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fbf3de;
+  text-shadow: 0 0 2px #16141b, 0 0 4px #16141b;
+}
+
+.fa-wahl:focus-visible,
+.fa-klein:focus-visible,
+.fa-pfeil:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.fa-aktionen {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.fa-aktionen .menu-resume {
+  flex: 1 1 0;
+}
+
+.fa-aktionen .menu-resume[hidden] {
+  display: none;
+}
+
+/* Nebenaktionen wie „Zur Weltenauswahl“ im Panelrahmen, nur die Hauptaktion bleibt gelb. */
+.fa-aktionen .fa-zweit,
+.menu-figur {
+  color: var(--ui-fg);
+  border-image-source: url('../../art/atlas/shared_ui_panel_v1.png');
+}
+
+/* Flache Bildschirme (Handy quer): Vorschau klein, aber neben den Optionen, damit sie beim Scrollen sichtbar bleibt. */
+@media (max-height: 560px) {
+  .fa-hinweis {
+    display: none;
+  }
+  .fa-vorschau-spalte {
+    position: sticky;
+    top: 0;
+  }
+  .fa-vorschau {
+    width: 80px;
+    height: 120px;
+  }
+  .fa-vorschau-tasten {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 620px) {
+  .fa-inhalt {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fa-vorschau-spalte {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .fa-vorschau {
+    width: 80px;
+    height: 120px;
+  }
+  .fa-vorschau-tasten {
+    flex-direction: column;
+  }
+}

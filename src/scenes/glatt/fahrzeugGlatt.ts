@@ -301,10 +301,18 @@ function traktor(c: Zeichenflaeche, l: number, b: number): void {
   c.fill();
 }
 
-const JACKE: Lack = ['#9a3324', '#dc3132', '#ea6634'];
-const HAARE: Lack = ['#4e3524', '#7a5434', '#a87c4e'];
+/** FA-1: Aussehen der Fahrerin bzw. des Fahrers (von oben: Jacke, Haare, Schirmmütze ja/nein). */
+export interface FahrerAussehen {
+  readonly jacke: Lack;
+  readonly haare: Lack;
+  readonly muetze: boolean;
+}
 
-function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean): void {
+/** Standardfigur: rote Jacke, braunes Haar, Schirmmütze. */
+export const STANDARD_FAHRER: FahrerAussehen = { jacke: ['#9a3324', '#dc3132', '#ea6634'], haare: ['#4e3524', '#7a5434', '#a87c4e'], muetze: true };
+
+function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean, fahrer: FahrerAussehen = STANDARD_FAHRER): void {
+  const { jacke: JACKE, haare: HAARE } = fahrer;
   const x0 = -l / 2, m = 0;
   // Räder (von oben schmal), Rahmen, Lenker
   for (const x of [x0 + 0.5, x0 + l - 7.5]) {
@@ -367,6 +375,7 @@ function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean): v
   g.addColorStop(0.5, HAARE[1]);
   g.addColorStop(1, HAARE[0]);
   flaeche(c, g);
+  if (!fahrer.muetze) return;
   // Schirm der Mütze nach vorn
   c.beginPath();
   c.ellipse(x0 + 14.2, m, 1.5, 2.8, 0, -Math.PI / 2, Math.PI / 2);
@@ -375,9 +384,9 @@ function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean): v
 
 /**
  * Zeichnet ein Fahrzeug in den Rahmen (0, 0)–(`rahmenGroesse`) in Weltpixeln, Front nach Osten. Der Aufrufer skaliert
- * die Fläche vorher auf die Texturauflösung. `lack` gilt für Kleinwagen.
+ * die Fläche vorher auf die Texturauflösung. `lack` gilt für Kleinwagen, `fahrer` für das Fahrrad mit Spielfigur (FA-1).
  */
-export function zeichneFahrzeug(c: Zeichenflaeche, art: GlattFahrzeugArt, lack: Lack = KLEINWAGEN_LACKE[0]!): void {
+export function zeichneFahrzeug(c: Zeichenflaeche, art: GlattFahrzeugArt, lack: Lack = KLEINWAGEN_LACKE[0]!, fahrer: FahrerAussehen = STANDARD_FAHRER): void {
   const { l, b } = GLATT_FAHRZEUGE[art];
   const { w, h } = rahmenGroesse(art);
   c.save();
@@ -390,7 +399,7 @@ export function zeichneFahrzeug(c: Zeichenflaeche, art: GlattFahrzeugArt, lack: 
   else if (art === 'lieferwagen') lieferwagen(c, l, b);
   else if (art === 'bus') bus(c, l, b);
   else if (art === 'traktor') traktor(c, l, b);
-  else fahrrad(c, l, b, art === 'fahrrad');
+  else fahrrad(c, l, b, art === 'fahrrad', fahrer);
   c.restore();
 }
 

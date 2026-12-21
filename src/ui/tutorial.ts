@@ -5,7 +5,7 @@
 import './tutorial.css';
 import type { GameCore } from '../game/core';
 import type { MissionController } from '../missions/controller';
-import { emptyProgress, sameProgress, type ProgressStore } from '../progress';
+import { istNeuesSpiel, type ProgressStore } from '../progress';
 import { SCHRITT_ANZAHL, schrittNummer, weiter, type Beobachtung, type TutorialStand } from '../tutorial/ablauf';
 import { hinweiseLesen, hinweiseSchreiben, standLesen, standSchreiben } from '../tutorial/merker';
 import { ERSTHINWEISE, TUTORIAL_TEXTE, type ErsthinweisId } from '../tutorial/texte';
@@ -66,7 +66,7 @@ export class TutorialSteuerung {
     if (!this.aktiv) return;
 
     const gemerkt = standLesen();
-    if (gemerkt === null && sameProgress(progress!.state, emptyProgress())) this.stand = 'laufen';
+    if (gemerkt === null && istNeuesSpiel(progress!.state)) this.stand = 'laufen';
     else if (gemerkt !== null) this.stand = gemerkt;
     this.neuesSpiel = this.stand !== 'fertig' || gemerkt !== null;
     if (this.stand !== 'fertig') standSchreiben(this.stand);

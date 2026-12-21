@@ -13,6 +13,7 @@ type Api = {
   markt(): { verkaeufer: { id: string; x: number; y: number }[] };
   setzeBall(x: number, y: number): void;
   fussball(): { spieler: { id: string; x: number; y: number }[]; ball: { x: number; y: number }; stand: [number, number] } | null;
+  spielerTexturen(): { alle: string[]; aktiv: string | null };
   gebaeude(): { doors: { id: string; interiorId: string; x: number; y: number; inward: 'N' | 'S' | 'O' | 'W' }[]; interiors: { id: string; label: string; npc: { id: string; x: number; y: number }; exit: { x: number; y: number }; exitSide: 'N' | 'S' | 'O' | 'W' }[] };
   resetStats(): void;
   failGeneration(fail: boolean): void;
@@ -266,3 +267,5 @@ export async function withFrozenClock<T>(page: Page, fn: () => Promise<T>): Prom
 
 /** GB-1: Türen und Innenräume der betretbaren Gebäude. */
 export const gebaeude = (page: Page) => page.evaluate(() => (window as unknown as GmaWindow).__gma!.gebaeude());
+
+export const spielerTexturen = (page: Page) => page.evaluate(() => (window as unknown as GmaWindow).__gma!.spielerTexturen());

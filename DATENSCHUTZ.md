@@ -13,7 +13,7 @@
 | Spiel im Browser | Spielzustand im Arbeitsspeicher | nein | Keine Übertragung an Server. |
 | Tab-Sicherung (S-E3) | Spielstandscode im `sessionStorage` des Tabs | nein | Bleibt auf dem Gerät, verfällt beim Schließen des Tabs; kein Cookie, kein `localStorage`. Technisch für die vom Nutzer gewünschte Funktion erforderlich. |
 | Tutorial-Merker (TU-E3) | laufender Tutorialschritt bzw. „fertig“, gezeigte Ersthinweise im `sessionStorage` des Tabs | nein | Wie die Tab-Sicherung: bleibt auf dem Gerät, verfällt mit dem Tab, keine Kennung. |
-| Spielstandscode | XP, Sterne, Entdeckungen, Spezialmissionen, Medaillen der Belohnungsspiele (Bitfolge) | nein, solange ohne Namen | Enthält keine Kennung der Person und keine Gerätekennung. |
+| Spielstandscode | XP, Sterne, Entdeckungen, Spezialmissionen, Medaillen der Belohnungsspiele, Aussehen der Spielfigur als Auswahlnummern (Bitfolge) | nein, solange ohne Namen | Enthält keine Kennung der Person und keine Gerätekennung. Die Figurenauswahl (FA-E1) fragt nach keinem Namen und keinem Foto; männlich/weiblich bestimmt nur die Körperform der Spielfigur und wird nicht als Angabe zur Person behandelt oder ausgewertet. |
 | Ablage des Codes (S-E4) | Code, von der Schülerin oder dem Schüler selbst | nein | Notizen-App, Foto oder Heft, ohne Namen. Die Schule verarbeitet keine Lernstandsdaten. |
 
 ## 3. Risiken und Hinweise

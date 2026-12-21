@@ -320,6 +320,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         szenen: game.scene.getScenes(false).length,
       };
     },
+    /** FA-1: Texturen der Spielfigur (glatter Stil; genau eine je Aussehen) und Textur des Spielerbilds. */
+    spielerTexturen: (): { alle: string[]; aktiv: string | null } => {
+      const { game, scene } = cur();
+      return { alle: game.textures.getTextureKeys().filter((k) => k.startsWith('gma-gl-spieler-')), aktiv: scene.spielerTextur };
+    },
     /** GRAFIK-05: Pixel-Art-Stand (nur lesend). */
     pixelArt: () => {
       const { scene, game } = cur();

@@ -8,3 +8,4 @@ export * from './sitzung';
 export * from './entdeckung';
 export * from './texte';
 export * from './belohnung';
+export * from './figur';

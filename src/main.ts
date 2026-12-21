@@ -4,7 +4,10 @@ import { fixtureMapEntries } from './testing/fixtureMaps';
 import { testMissionCatalog, testSpezialKatalog } from './testing/fixtureMissions';
 import { MAP_REGISTRY, selectMap } from './world/maps';
 import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
-import { ProgressStore, sitzungVerbinden, sitzungWiederherstellen } from './progress';
+import { istNeuesSpiel, ProgressStore, sitzungVerbinden, sitzungWiederherstellen } from './progress';
+import { FIGUR_EREIGNIS, Figurenauswahl } from './ui/figurenauswahl';
+import { standLesen } from './tutorial/merker';
+import { stilWahl } from './scenes/glatt/stil';
 
 function start(): void {
   const gameRoot = document.getElementById('game');
@@ -32,19 +35,46 @@ function start(): void {
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
   const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined));
+  // FA-1: Figurenauswahl beim Neubeginn (vor dem Tutorial) und über das Menü. Nur im glatten Stil (der Pixel-Stil behält
+  // die feste Figur); im E2E-Build nur mit `?figur=an`, damit bestehende Tests ohne das Fenster starten.
+  const figurenauswahl = new Figurenauswahl(document.body);
+  const figurErlaubt = stilWahl() === 'glatt' && (!__GMA_E2E__ || new URLSearchParams(window.location.search).get('figur') === 'an');
+  // Neubeginn: nichts erreicht, noch keine Figur gewählt und kein Tutorial in diesem Tab begonnen (sonst Neuladen).
+  const figurBeimStart = (): boolean => figurErlaubt && !progress.state.figur && istNeuesSpiel(progress.state) && standLesen() === null;
+  let startLaeuft = false;
   const auswahl = new Weltenauswahl(startRoot, () => {
-    auswahl.verbergen();
     if (app && !app.zerstoert) {
+      auswahl.verbergen();
       app.weltFortsetzen();
       return;
     }
+    if (startLaeuft) return;
+    if (figurBeimStart()) {
+      startLaeuft = true;
+      void figurenauswahl.oeffnen(undefined, 'start').then((w) => {
+        startLaeuft = false;
+        if (w) progress.setFigur(w);
+        welt1Starten();
+      });
+      return;
+    }
+    welt1Starten();
+  }, progress);
+  function welt1Starten(): void {
+    auswahl.verbergen();
     const erste = neueInstanz();
     // Testschnittstelle nur im ausdrücklich instrumentierten E2E-Build. Im regulären Build ist
     // __GMA_E2E__ konstant false: der Zweig und das Modul werden vollständig entfernt (kein ?e2e-Schalter).
     if (__GMA_E2E__) {
       void import('./testing/e2eApi').then((m) => m.installE2eApi(erste, neueInstanz, () => auswahl.sichtbar));
     }
-  }, progress);
+  }
+  hudRoot.addEventListener(FIGUR_EREIGNIS, () => {
+    if (stilWahl() !== 'glatt' || figurenauswahl.offen) return;
+    void figurenauswahl.oeffnen(progress.state.figur, 'menue').then((w) => {
+      if (w) progress.setFigur(w);
+    });
+  });
   // Ein einziger Listener für alle Spielinstanzen (das HUD meldet die Rückkehr auf seiner Wurzel).
   hudRoot.addEventListener(WELTENAUSWAHL_EREIGNIS, () => {
     if (!app || app.zerstoert) return;

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
+- Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.
+- Die Spielfigur hat jetzt Schuhe; weibliche Körperform mit schmaleren Schultern und Wimpern. Fahrrad mit Fahrer im gewählten Aussehen.
+- Spielstandscode Version 4 (28 Zeichen) nur bei eigener Figur; alte Codes bleiben gültig und laden die Standardfigur. Löst N24 (feste Spielfigur) für das Aussehen ab.
+- Tests: neu `tests/unit/figurenauswahl.test.ts`, E2E `spielsystem-figur.spec.ts`; Testschnittstelle `spielerTexturen()`.
+
 ## Unveröffentlicht – Welten 3 und 4: Fachkataloge und Weltkonzepte (W3-0, W3-1, W4-0, W4-1, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu `CURRICULUM_ACHSENBURG.md` (28 Kompetenzen GW8-01 bis GW8-28) und `CURRICULUM_WURZELBURG.md` (34 Kompetenzen GW9-01 bis GW9-34): gemeinsame Schnittmenge der Wahlpflichtfächergruppen nach der kumulativen Regel WK-E1, mit Quelle und Seite, Zuordnung zu 16 bzw. 20 Lehrkräften, ausgeschlossene Inhalte, Kandidaten für Ergänzungen (Aufnahme offen). Nicht fachlich freigegeben.
 - Neu `WORLD_ACHSENBURG.md` (Koordinatenstadt am Burgberg, Standseilbahn) und `WORLD_WURZELBURG.md` (Waldstadt mit Wurzelgängen) mit Stadtplan-Skizzen in `docs/achsenburg/` und `docs/wurzelburg/`.

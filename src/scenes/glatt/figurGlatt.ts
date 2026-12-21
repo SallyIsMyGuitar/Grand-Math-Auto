@@ -11,7 +11,7 @@ export const FIGUR_H = 30;
 export const FIGUR_AUFLOESUNG = 4;
 
 export type Richtung = 'o' | 's' | 'w' | 'n';
-export type Frisur = 'kurz' | 'lang' | 'zopf' | 'dutt' | 'locken' | 'seite' | 'muetze';
+export type Frisur = 'kurz' | 'lang' | 'zopf' | 'dutt' | 'locken' | 'seite' | 'muetze' | 'stacheln';
 export type Kennzeichen = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel';
 
 export interface FigurAussehen {
@@ -24,6 +24,10 @@ export interface FigurAussehen {
   hose: string;
   frisur: Frisur;
   kennzeichen?: Kennzeichen;
+  /** FA-1: Schuhfarbe; fehlt = Beine enden in Hosenfarbe (Fußgänger, Lehrkräfte). */
+  schuhe?: string;
+  /** FA-1: Körperform; `w` mit schmaleren Schultern und Wimpern. Fehlt = `m`. */
+  koerper?: 'm' | 'w';
 }
 
 export interface Pose {
@@ -94,18 +98,22 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
   c.fill();
 
   c.translate(0, hub);
-  // Beine
+  // Beine (FA-1: mit Schuhen als gerundete Kappe am Fußende, seitlich nach vorn verlängert)
+  const bein = (x: number, y: number, h: number): void => {
+    rund(c, x, y, 3.4, h, 1.4);
+    fuellen(c, a.hose);
+    if (!a.schuhe) return;
+    rund(c, seite ? x - 0.2 : x - 0.3, y + h - 2.1, seite ? 4.6 : 4, 2.3, 1.1);
+    fuellen(c, a.schuhe);
+  };
   if (seite) {
-    rund(c, 8.2 + schritt * 1.6, 20.5, 3.4, 6.8, 1.4);
-    fuellen(c, a.hose);
-    rund(c, 8.6 - schritt * 1.6, 20.5, 3.4, 6.8, 1.4);
-    fuellen(c, a.hose);
+    bein(8.2 + schritt * 1.6, 20.5, 6.8);
+    bein(8.6 - schritt * 1.6, 20.5, 6.8);
   } else {
-    rund(c, 6.4, 20.5 - Math.max(0, schritt) * 0.9, 3.4, 6.8 + Math.max(0, schritt) * 0.3, 1.4);
-    fuellen(c, a.hose);
-    rund(c, 10.2, 20.5 - Math.max(0, -schritt) * 0.9, 3.4, 6.8 + Math.max(0, -schritt) * 0.3, 1.4);
-    fuellen(c, a.hose);
+    bein(6.4, 20.5 - Math.max(0, schritt) * 0.9, 6.8 + Math.max(0, schritt) * 0.3);
+    bein(10.2, 20.5 - Math.max(0, -schritt) * 0.9, 6.8 + Math.max(0, -schritt) * 0.3);
   }
+  const weiblich = a.koerper === 'w';
 
   // Rumpf mit Lichtkante links
   const g = c.createLinearGradient(4, 0, 16, 0);
@@ -113,6 +121,7 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
   g.addColorStop(0.35, a.jacke[1]);
   g.addColorStop(1, a.jacke[0]);
   if (seite) rund(c, 6, 12.6, 8.4, 9.6, 3.4);
+  else if (weiblich) taille(c);
   else rund(c, 4.4, 12.6, 11.2, 9.6, 3.6);
   fuellen(c, g);
   if (p.richtung === 's') {
@@ -139,8 +148,8 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
   };
   if (seite) arm(8.8 - schritt * 1.2, 0);
   else {
-    arm(2.6, schritt * 0.8);
-    arm(14.6, -schritt * 0.8);
+    arm(weiblich ? 3.3 : 2.6, schritt * 0.8);
+    arm(weiblich ? 13.9 : 14.6, -schritt * 0.8);
   }
 
   // Kopf
@@ -164,6 +173,21 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
   c.restore();
 }
 
+/** FA-1: Rumpf mit schmaleren Schultern und leichter Taille (Körperform `w`, Blick nach Süden oder Norden). */
+function taille(c: Zeichenflaeche): void {
+  c.beginPath();
+  c.moveTo(8.2, 12.6);
+  c.lineTo(11.8, 12.6);
+  c.quadraticCurveTo(15.2, 12.6, 15.1, 15.6);
+  c.quadraticCurveTo(14.2, 17.6, 14.9, 19.6);
+  c.quadraticCurveTo(15.4, 22.2, 12.4, 22.2);
+  c.lineTo(7.6, 22.2);
+  c.quadraticCurveTo(4.6, 22.2, 5.1, 19.6);
+  c.quadraticCurveTo(5.8, 17.6, 4.9, 15.6);
+  c.quadraticCurveTo(4.8, 12.6, 8.2, 12.6);
+  c.closePath();
+}
+
 function zeichneGesicht(c: Zeichenflaeche, a: FigurAussehen, kx: number, ky: number, zu: boolean, seitlich: 0 | 1): void {
   c.fillStyle = KONTUR;
   const augen = seitlich ? [kx + 3.4] : [kx - 2.4, kx + 2.4];
@@ -174,6 +198,18 @@ function zeichneGesicht(c: Zeichenflaeche, a: FigurAussehen, kx: number, ky: num
       c.ellipse(x, ky + 1.5, 0.75, 1.0, 0, 0, Math.PI * 2);
       c.fill();
     }
+  }
+  if (a.koerper === 'w' && !zu) {
+    // Wimpern: je Auge ein kleiner Schwung am äußeren Augenwinkel (nicht über dem Auge, sonst wirkt es wie Brauen)
+    c.lineWidth = 0.4;
+    c.beginPath();
+    for (const x of augen) {
+      const aussen = seitlich ? 1 : x < kx ? -1 : 1;
+      c.moveTo(x + aussen * 0.6, ky + 1.0);
+      c.lineTo(x + aussen * 1.3, ky + 0.85);
+    }
+    c.stroke();
+    c.lineWidth = 0.9;
   }
   // Wangen
   c.fillStyle = 'rgba(231,127,166,0.45)';
@@ -255,6 +291,18 @@ function zeichneHaare(c: Zeichenflaeche, a: FigurAussehen, r: Richtung, kx: numb
     rund(c, r === 'n' ? kx - 1.2 : kx - 7.2, ky + 2, 2.6, 7, 1.2);
     c.fill();
     c.stroke();
+  } else if (a.frisur === 'stacheln') {
+    // FA-1: drei bis vier Haarspitzen auf dem Oberkopf
+    const spitzen = r === 's' || r === 'n' ? [-4, -1.4, 1.4, 4] : [-4.4, -1.6, 1.2];
+    for (const dx of spitzen) {
+      c.beginPath();
+      c.moveTo(kx + dx - 1.5, ky - 5.2 + Math.abs(dx) * 0.25);
+      c.lineTo(kx + dx + (r === 'o' || r === 'w' ? -0.8 : 0), ky - 7.2 + Math.abs(dx) * 0.2);
+      c.lineTo(kx + dx + 1.5, ky - 5.2 + Math.abs(dx) * 0.25);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
   } else if (a.frisur === 'locken') {
     for (const [dx, dy] of r === 'n' ? [[-5, 1.5], [5, 1.5], [0, 3]] : r === 's' ? [[-6, 1], [6, 1]] : [[-5.5, 2.5], [-3.5, 4]]) {
       c.beginPath();

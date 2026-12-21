@@ -91,7 +91,7 @@ Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathemati
 - Kurze Textdialoge ohne Sprachausgabe [N65].
 - **Entdeckung:** Der Lehrkräfteeintrag wird bei der ersten Begegnung freigeschaltet und durch mathematische Leistungen vervollständigt [N03]. Unentdeckte Lehrkräfte erscheinen anonym mit Silhouette, Fragezeichen und rätselhaftem Hinweis; Name, Aussehen und genauer Standort bleiben verborgen [N36, N78].
 - **Wiederkehrende Lehrkräfte:** Bekannte Lehrkräfte kehren in größeren Spielwelten zurück, neue kommen hinzu. Aussehen und Persönlichkeit bleiben erhalten, die mathematischen Inhalte werden erweitert. Fortschritt und Spezialmissionen werden je Welt getrennt geführt [N39].
-- **Spielfigur:** Eine feste Spielfigur; keine Charakterauswahl, kein Charaktereditor, keine unterschiedlichen Fähigkeiten [N24].
+- **Spielfigur:** Eine Spielfigur, deren Aussehen die Spielerin bzw. der Spieler zusammenstellt (Körperform männlich/weiblich, Frisur, Haut- und Haarfarbe, Farbe von Oberteil, Hose und Schuhen); keine unterschiedlichen Fähigkeiten [N24, FA-E1].
 
 ## 6. Missionen und Spezialmissionen
 ### 6.1 Missionsablauf
@@ -388,7 +388,7 @@ Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung is
 - Wirtschaftssystem, Shops, Währungen außer XP, Ansehenssystem [N03, N66].
 - Fahrzeughandel, Garage, Fahrzeugsammlung, separates Inventar [N18, N64].
 - Auftragsterminals [N20].
-- Charakterauswahl, Charaktereditor, unterschiedliche Fähigkeiten [N24].
+- Unterschiedliche Fähigkeiten der Spielfigur [N24]; das Aussehen ist seit FA-E1 wählbar.
 - Einführungsmission, verpflichtende Erklärungen [N29] (das freiwillige Tutorial nach TU-E1 ist Bestandteil).
 - Übergeordnete Handlung, lineare Story, komplexe Hintergrundgeschichten oder Charakterbeziehungen [N07, N34].
 - Komplexe Tagesabläufe, Wetter, Zufallsereignisse, Tag-Nacht-Wechsel [N19].
