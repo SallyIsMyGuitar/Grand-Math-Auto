@@ -11,6 +11,9 @@
 import { recipeEntries } from './definitions';
 import type { Spezialmission } from './spezial';
 
+/** Ostufer des Weihers am Hofweg, abseits der Türen (Kühe in „Die falsche Lieferung“). */
+const WEIHER_UFER = { x: 3712, y: 2988 } as const;
+
 /** Lagerfläche hinter der Autowerkstatt (K-S). */
 const LAGERFLAECHE = { x: 3836, y: 1420 } as const;
 
@@ -141,7 +144,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
         gespraech: { sprecher: 'Hofsohn Herr Trecker', text: 'Ich habe genau nach Plan bestellt! Auf dem Hofplan ist die neue Weideseite 8 cm lang, also habe ich 8 m Zaun gekauft. Hier, nimm den Plan mit. Aber such zuerst die Kühe, die sind Richtung Weiher gelaufen!' },
       },
       {
-        id: 'kuehe', art: 'suchen', auftrag: 'Such die ausgebüxten Kühe am Weiher.', gegenstand: 'Kuhglocke', ziel: { ort: 'ort-entdeckung-weiher' }, zielName: 'Weiher',
+        id: 'kuehe', art: 'suchen', auftrag: 'Such die ausgebüxten Kühe am Weiher.', gegenstand: 'Kuhglocke', ziel: WEIHER_UFER, zielName: 'Weiher',
         gespraech: { sprecher: 'Kuh Berta', text: 'Muuuh! (Die Kühe grasen zufrieden am Weiher. Kuh Berta hat ihre Glocke verloren. Bis der Zaun steht, bleiben sie lieber hier.)' },
       },
       {

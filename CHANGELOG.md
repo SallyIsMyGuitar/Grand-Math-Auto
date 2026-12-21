@@ -7,6 +7,19 @@
 - Texte als Entwurf in `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (mit Kontrolle der Zahlen in den Dialogen).
 - Tests: `spezialmissionen.test.ts` (Finale, Rückblick, Titel, Schauplätze, Durchlauf mit Finale), E2E `spielsystem-spezial.spec.ts` (zweizeilige Szene, Finale vor dem Abschluss), `spielsystem-navi.spec.ts` angepasst.
 
+## Unveröffentlicht – Gebäude mit Zweck (GZ-E1 bis GZ-E4, 20.12.2026, 0.9.0-prototype unverändert)
+- 16 Gebäude, die vorher keinen Zweck hatten, tragen ihre Nutzung als Beschriftung und sind betretbar: Pfarrhaus, Post, Druckerei, Getränkemarkt, Schreinerei, Fahrradladen, Gärtnerei, Feuerwehr, Kletterhalle, Spielzeugfabrik, Busdepot, Solarfirma, Radiosender, Stall, Anglerhütte, Försterhütte. Je eigener Raum, Haupt-NPC und Kollegin bzw. Kollege mit Auftrag, Besuch zum Plaudern.
+- Alte Werkstatt, Labor und Eiskeller: nach der Entdeckung je eine zusätzliche Person mit Auftrag.
+- 35 neue Aufträge aus vorhandenen Generatorfamilien (Niveau 1, kein Stern), angeboten, Texte nicht abgenommen (`vorlaeufig`).
+- Neue Einrichtung: Feuerwehrauto, Bus, Fahrrad, Pflanzentisch, Mischpult, Druckmaschine, Solarmodul, Getränkekisten, Postfächer, Angelständer, Förderband, Kletterwand, „On Air“-Leuchte.
+- Tests: `interiors.test.ts` (36 Räume, 37 Türen, Aufträge in den Spezialräumen, Türsperre vor dem letzten Durchgang lösen), E2E `zahlenheim-gebaeude.spec.ts`.
+
+## Unveröffentlicht – Fahrzeuge im Stil des Spiels (FZ-1, 20.12.2026, 0.9.0-prototype unverändert)
+- Im glatten Stil sind alle Fahrzeuge neu gezeichnet: runde Formen, Verläufe, dünne Kontur und weicher Schatten wie Gebäude und Figuren, statt Pixel-Sprites mit schwarzer Treppenkontur. Kleinwagen in sechs Lacken, Lieferwagen, Bus, Traktor (auch auf dem Feld), Fahrrad mit und ohne Fahrerin bzw. Fahrer.
+- Fahrzeuge drehen sich stufenlos statt in 32 Stufen; der Schatten fällt immer nach Südosten.
+- Pixel-Stil (`?stil=pixel`), Atlas, Fahrphysik und Verkehr unverändert (DECISIONS FZ-E1, FZ-E2).
+- Tests: neu `tests/unit/fahrzeuge-glatt.test.ts`; E2E `zahlenheim-stil.spec.ts` um den glatten Stil mit Verkehr ergänzt.
+
 ## Unveröffentlicht – Spielfigur läuft langsamer (LG-E1, 20.12.2026, 0.9.0-prototype unverändert)
 - Gehtempo zu Fuß 80 statt 120 px/s (`PLAYER.speed`, `src/config.ts`), im HUD-Maßstab 14 statt 22 km/h. Gilt für Tastatur und Joystick gleichermaßen; die Figur bleibt schneller als die Fußgänger, Fahrzeuge lohnen sich deutlicher.
 - West–Ost-Querung zu Fuß jetzt ≈ 65 s; Planungsrichtwert 55–75 s (`DECISIONS.md` LG-E1, ändert F5; `WORLD_ZAHLENHEIM.md`, `GDD.md`).

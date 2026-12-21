@@ -104,7 +104,7 @@ Alle Personen sind fiktiv. Sprecher wie „Zettel von Frau Kubik“, „Altes Za
 | Nr. | Art | Auftrag | Ziel | Aufgaben |
 |---|---|---|---|---|
 | 1 | Erkunden | Frag Hofsohn Herrn Trecker im Bauernhaus, was er bestellt hat. | Hofsohn Herr Trecker (Bauernhof, innen) | – |
-| 2 | Suchen (Kuhglocke) | Such die ausgebüxten Kühe am Weiher. | Weiher | – |
+| 2 | Suchen (Kuhglocke) | Such die ausgebüxten Kühe am Weiher. | Weiher (Südostufer) | – |
 | 3 | Rätsel vor Ort | Zeig Verkäufer Herrn Dübel im Baumarkt den Hofplan. | Verkäufer Herr Dübel (Baumarkt, innen) | 2 × aus M05-GRO-04 |
 | 4 | Liefern | Hol den richtigen Zaun bei Lagerist Herrn Palette ab. | Lagerist Herr Palette (Lager, innen) → Frau Maß | – |
 | 5 | Mathematik bei der Lehrkraft | Miss und rechne mit Frau Maß nach. | Frau Maß | 2 × aus M05-GRO-02, M05-GRO-03 |

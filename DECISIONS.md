@@ -1698,6 +1698,22 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | SG-E5 | Rückblick (`rueckblick`) im Abenteuerbuch beim Eintrag der Lehrkraft, erst nach dem Abschluss. Kein neuer Spielstandsinhalt (abgeleitet aus `special`). | `abenteuerbuch.ts` |
 | SG-E6 | Einkleidung der Aufgabentexte passend zum Ort übernimmt der Thread „NPC-Aufgaben an Umgebung anpassen“ (Szenen für Generatoren). Die Spezialmissionen setzen die Szenen nach dessen Merge; bis dahin passt die Auswahl der Familien je Schritt zur Szene. | offener Punkt in `TASKS.md` |
 
+## Gebäude mit Zweck (20.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| GZ-A1 | Auftrag des Game Directors vom 20.12.2026: „Es gibt immer noch Gebäude, die keinen Zweck erfüllen. Baue das alles aus.“ Rückfragen hat er an Claude abgegeben („du entscheidest über Rückfragen selbst“); GZ-E1 bis GZ-E4 sind danach nach Empfehlung entschieden, nicht einzeln vom Game Director. | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
+| GZ-E1 | „Ohne Zweck“ sind die 16 Gebäude ohne Beschriftung, die weder Wohnhaus noch Bürgerhaus sind (Pfarrhaus, Geschäftszeile Nordost, zehn Gewerbehallen, Stall, zwei Hütten), dazu die drei Spezialräume ohne Auftrag. Die Gebäude bekommen eine Nutzung als Beschriftung: Pfarrhaus, Post, Druckerei, Getränkemarkt, Schreinerei, Fahrradladen, Gärtnerei, Feuerwehr, Kletterhalle, Spielzeugfabrik, Busdepot, Solarfirma, Radiosender, Stall, Anglerhütte, Försterhütte. Wohn- und Bürgerhäuser bleiben Wohnhäuser ohne Innenraum (Wohnen ist ihr Zweck; gut 35 weitere Räume würden die Orientierung verwässern). Erweitert G-E0 auf 33 Gebäude mit Aufträgen. | `ZWECK_LABELS` in `bebauung.ts`, `catalog.ts` |
+| GZ-E2 | Jedes dieser Gebäude ist betretbar (Tür zur nächsten Straße, vom Startpunkt erreichbar), hat einen eigenen Raum (IR-1) und drei Personen wie G-E5: Haupt-NPC und Kollegin bzw. Kollege mit je einem Auftrag, Besuch nur mit Gespräch. Alle Personen fiktiv (N05). | `catalog.ts`, `rooms.ts`, `interiorView.ts` |
+| GZ-E3 | Alte Werkstatt, Labor und Eiskeller bekommen nach ihrer Entdeckung je eine zusätzliche Person mit Auftrag (Konstruktionen und Spiegelung, Terme und Gleichungen, ganze Zahlen). Haupt-NPC ohne Auftrag, Sperre (`sperrOrt`) und Spezialmissionen bleiben unverändert (SM-E1). | `catalog.ts`, `npcRecipes.ts` |
+| GZ-E4 | Die 35 neuen Aufträge werden angeboten, sind aber **nicht** vom Game Director abgenommen (`vorlaeufig: true` statt `freigegeben`). Generatoren nur aus Familien, die ein Lehrkraft-Auftrag der Stufe 1 nutzt, Niveau 1, kein Stern (G-E1, G-E4). Kein fachlicher Freigabestatus. | `npcRecipes.ts`; Abnahme in `TASKS.md` |
+
+## Fahrzeuge an die Spieloptik angleichen (20.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FZ-A1 | Auftrag des Game Directors vom 20.12.2026: „Die Fahrzeuge passen optisch nicht zum Rest des Spiels.“ Rückfragen ausdrücklich an Claude delegiert („du entscheidest über rückfragen selbst“). | FZ-1 |
+| FZ-E1 | Im glatten Stil werden alle Fahrzeuge (Kleinwagen, Lieferwagen, Bus, Traktor, Fahrrad, Feldtraktor) wie die Figuren zur Laufzeit gezeichnet (Canvas, vierfache Auflösung) statt als Atlas-Sprites. Sie drehen sich stufenlos mit der Fahrtrichtung; der weiche Schatten fällt immer nach Südosten. Pixel-Stil und Atlas bleiben unverändert. Entschieden von Claude nach Delegation (FZ-A1). | `src/scenes/glatt/fahrzeugGlatt.ts`, `glattFahrzeuge.ts`; `OPTIK_ZAHLENHEIM.md` 8 |
+| FZ-E2 | Kleinwagen im glatten Stil in sechs Lacken statt zwei (blau, creme, grün, gelb, türkis, lila), deterministisch aus der Reihenfolge; Rot bleibt der Spielfigur vorbehalten. Entschieden von Claude nach Delegation (FZ-A1). | `KLEINWAGEN_LACKE` |
+
 ## Langsamere Spielfigur (20.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
