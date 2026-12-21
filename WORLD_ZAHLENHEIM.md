@@ -136,7 +136,7 @@ Lehrkräfte sind die Auftraggeber mit Sternen und Stufen; hinzu kommen Aufgaben-
 
 ## 7. Startpunkt
 - Beim **erstmaligen Betreten** von Zahlenheim startet die Spielfigur auf dem **Marktplatz**; von dort ist die Stadt frei erkundbar [Z10, N52].
-- Kein eigenes Wohnhaus, keine verpflichtende Einführungsmission [Z10, N29]. Ein neues Spiel beginnt mit dem überspringbaren Tutorial (TU-E1).
+- Kein eigenes Wohnhaus, keine verpflichtende Einführungsmission [Z10, N29]. Ein neues Spiel beginnt mit der überspringbaren Einführung durch Mia am Marktbrunnen (TU-E5).
 - Z10 legt nicht fest, wie spätere Spielstände oder Rückkehrpositionen behandelt werden (Bezug K-A, K-E).
 
 ## 8. Kartengrenzen

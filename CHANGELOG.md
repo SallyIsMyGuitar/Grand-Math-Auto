@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Einführung mit Mia (TU-A2, TU-E5 bis TU-E9, 21.12.2026, 0.9.0-prototype unverändert)
+- Das Tutorial ist jetzt Teil der Spielwelt: Mia, ein Kind aus Zahlenheim, winkt am Brunnen, läuft zu Frau Bruchmann voraus, freut sich über die XP, schenkt das Abenteuerbuch und erklärt den Spielstandscode. Sprechblase über ihrem Kopf statt Kasten „Schritt n von 7“.
+- Erster Auftrag ohne Auswahl (3 Aufgaben, Stufe 1), eine Eingabezeile im Aufgabenfenster bis zur ersten richtigen Antwort.
+- Nach der Einführung steht Mia am Brunnen und gibt Tipps. „Einführung überspringen“ und Menüpunkt „Einführung ansehen“.
+- Der XP-Balken füllt sich nach jedem Auftrag erst bei der Rückkehr in die Stadt.
+- Behoben: Ausgeblendete Stufenwahl im Dialog blieb wegen fehlender CSS-Regel sichtbar, sobald sie Einträge hatte.
+- Tests: `tests/unit/tutorial.test.ts` und E2E `spielsystem-tutorial.spec.ts` neu gefasst, `spielsystem-neubeginn.spec.ts` angepasst.
+
 ## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.
 - Die Spielfigur hat jetzt Schuhe; weibliche Körperform mit schmaleren Schultern und Wimpern. Fahrrad mit Fahrer im gewählten Aussehen.

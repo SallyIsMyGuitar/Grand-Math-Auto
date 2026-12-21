@@ -6,6 +6,8 @@ import { istSchritt, type TutorialStand } from './ablauf';
 
 export const TUTORIAL_SCHLUESSEL = 'gma.tutorial';
 export const HINWEISE_SCHLUESSEL = 'gma.tutorial.hinweise';
+/** TU-2: Mia hat das Abenteuerbuch schon verschenkt (oder die Einführung wurde übersprungen). */
+export const BUCH_SCHLUESSEL = 'gma.tutorial.buch';
 
 function speicher(): Storage | null {
   try {
@@ -51,12 +53,29 @@ export function hinweiseSchreiben(ids: Iterable<string>): void {
   }
 }
 
+export function buchErhaltenLesen(): boolean {
+  try {
+    return speicher()?.getItem(BUCH_SCHLUESSEL) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function buchErhaltenSchreiben(): void {
+  try {
+    speicher()?.setItem(BUCH_SCHLUESSEL, '1');
+  } catch {
+    // wie oben
+  }
+}
+
 /** Neu beginnen (NB-1): Tutorialstand und gezeigte Ersthinweise vergessen; das Tutorial startet beim nächsten Spiel neu. */
 export function merkerLoeschen(): void {
   try {
     const s = speicher();
     s?.removeItem(TUTORIAL_SCHLUESSEL);
     s?.removeItem(HINWEISE_SCHLUESSEL);
+    s?.removeItem(BUCH_SCHLUESSEL);
   } catch {
     // wie oben
   }

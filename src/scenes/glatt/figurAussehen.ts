@@ -120,6 +120,11 @@ export function fussballAussehen(team: 0 | 1, slot: number): FigurAussehen {
   return { ...basis, jacke: slot === 0 ? TORWART_TRIKOT : TRIKOTS[team]!, hose: '#2e2c36', frisur: basis.frisur === 'muetze' ? 'kurz' : basis.frisur };
 }
 
+/** TU-2: Mia (fiktiv), das Kind am Marktbrunnen; türkise Jacke, damit sie unter den Fußgängern auffällt. */
+export const MIA_AUSSEHEN: FigurAussehen = {
+  jacke: ['#1f7aa8', '#3bbfd6', '#c9edf0'], haare: ['#5a221b', '#9a3324', '#be4329'], haut: ['#c68b62', '#ebc09b'], hose: '#3a4250', schuhe: '#f8b425', frisur: 'lang', koerper: 'w',
+};
+
 /** Lehrkräfte (fiktiv). Jacken nach Katalogfarbe, auf Palette v2 gerundet. */
 export const LEHRKRAFT_AUSSEHEN: Readonly<Record<string, FigurAussehen>> = {
   'herr-ziffer': { jacke: ['#1d4f78', '#3a70c2', '#75a8e0'], haare: ['#16141b', '#2e2c36', '#46454c'], haut: ['#c68b62', '#ebc09b'], hose: '#2e2c36', frisur: 'seite', kennzeichen: 'zaehlstriche' },
