@@ -46,7 +46,7 @@ test('Zugangsrätsel am Eiskeller: drei Aufgaben ohne Größenwahl, danach Ort e
   await teleport(page, tuer.x, tuer.y + 24);
   await expect(page.getByTestId('action1')).toContainText('Untersuchen', { timeout: 15_000 });
   await frames(page, 3);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
   await expect(page.getByTestId('dialog-title')).toHaveText('Alte Kellertür');
   await expect(page.getByTestId('dialog-offer-title')).toHaveText('Das Kellerschloss');
@@ -79,7 +79,7 @@ test('Spezialmission: Angebot nach erstem Stern, alle Schrittarten in der Welt, 
     await teleport(page, bruchmann.x, bruchmann.y + 20);
     await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
     await frames(page, 3);
-    await page.keyboard.press('KeyL');
+    await page.keyboard.press('KeyE');
     await expect(page.getByTestId('dialog')).toBeVisible();
   };
 
@@ -159,7 +159,7 @@ test('Spezialmission abbrechen im Menü: Ziele verschwinden, Neustart bei der Le
   await teleport(page, bruchmann.x, bruchmann.y + 20);
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
   await frames(page, 3);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await page.getByTestId('dialog-spezial-start').click();
   expect((await spezial(page)).aktiv).toBe('test-spezial-bruchmann');
 
@@ -170,7 +170,7 @@ test('Spezialmission abbrechen im Menü: Ziele verschwinden, Neustart bei der Le
   expect(await spezial(page)).toMatchObject({ aktiv: null, ziele: [] });
   expect((await fortschritt(page)).teachers['frau-bruchmann'].special).toBe(false);
 
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
   await expect(page.getByTestId('dialog-spezial-start')).toBeVisible();
   expect(errors).toEqual([]);
@@ -185,7 +185,7 @@ test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der
   await teleport(page, ziffer.x, ziffer.y + 20);
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
   await frames(page, 3);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog-spezial-titel')).toHaveText('Spezialmission: Testraummission');
   await page.getByTestId('dialog-spezial-start').click();
   await expect(page.getByTestId('dialog')).toBeHidden();
@@ -215,7 +215,7 @@ test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der
   await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Zweite Zeile im Testgespräch.');
   await expect(page.getByTestId('spezial-gespraech-portrait')).toBeVisible();
   expect((await spezial(page)).schritt).toBe(0);
-  await page.getByTestId('spezial-gespraech-weiter').click();
+  await page.keyboard.press('KeyE'); // TB-E1: E führt das Gespräch weiter wie „Weiter“
   await expect(page.getByTestId('spezial-gespraech')).toBeHidden();
   await expect.poll(async () => (await spezial(page)).schritt).toBe(1);
 

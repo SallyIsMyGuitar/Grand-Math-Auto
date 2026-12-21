@@ -31,7 +31,7 @@ describe('Einsteigen und Aussteigen', () => {
   it('bietet in Reichweite „Einsteigen“ an und steigt ein', () => {
     const core = make();
     nextToCar(core);
-    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }]);
+    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'E', label: 'Einsteigen', enabled: true }]);
     core.step(1 / 60, frame({ action1Pressed: true }));
     expect(core.mode).toBe('driving');
     expect(core.activeVehicleId).toBe(core.vehicles[0]!.id);
@@ -372,12 +372,12 @@ describe('Fahrzeugsteuerung L/P (GAME-02)', () => {
 
   it('Tasten im Fahrzeug (EXT-01): L Bremsen (in Fahrt) bzw. Rückwärts, P Beschleunigen, E Aussteigen nur im Stillstand', () => {
     const core = drive();
-    expect(lower(core)).toMatchObject({ key: 'L', label: 'Rückwärts', enabled: true });
-    expect(upper(core)).toMatchObject({ key: 'P', label: 'Beschleunigen', enabled: true });
+    expect(lower(core)).toMatchObject({ key: 'S', label: 'Rückwärts', enabled: true });
+    expect(upper(core)).toMatchObject({ key: 'W', label: 'Beschleunigen', enabled: true });
     expect(exitAction(core)).toMatchObject({ key: 'E', label: 'Aussteigen', enabled: true });
     run(core, 90, { action2Held: true });
-    expect(lower(core)).toMatchObject({ key: 'L', label: 'Bremsen', enabled: true });
-    expect(upper(core)).toMatchObject({ key: 'P', label: 'Beschleunigen' });
+    expect(lower(core)).toMatchObject({ key: 'S', label: 'Bremsen', enabled: true });
+    expect(upper(core)).toMatchObject({ key: 'W', label: 'Beschleunigen' });
     expect(exitAction(core)).toMatchObject({ key: 'E', label: 'Aussteigen', enabled: false });
   });
 
@@ -706,7 +706,7 @@ describe('EXT-01: Rückwärtsgang mit L, Aussteigen mit E', () => {
 
   it('Fußsteuerung unverändert: L ist Einsteigen, keine Bremse und kein Rückwärtsgang', () => {
     const core = nearCar();
-    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }]);
+    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'E', label: 'Einsteigen', enabled: true }]);
     run(core, 60, { action1Held: true });
     expect(core.mode).toBe('onFoot');
   });

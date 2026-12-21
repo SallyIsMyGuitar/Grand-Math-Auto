@@ -175,10 +175,10 @@ test.describe('Kollisionskanäle im Browser (Testwelt fixture-kanaele)', () => {
     await openGame(page, '?welt=fixture-kanaele');
     await teleportVehicle(page, 'fx-auto-1', gapCenter, 580, -Math.PI / 2, 0);
     await teleport(page, gapCenter - 26, 580);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode, { message: 'Einsteigen' }).toBe('driving');
     await resetStats(page);
-    await keys.hold('KeyP', 3);
+    await keys.hold('KeyW', 3);
     const s = await snap(page);
     expect(s.extremes.minY).toBeGreaterThan(416); // Mittelpunkt bleibt südlich der Sperrlinie
     expect(s.obstacleContacts).toBeGreaterThan(0); // und stößt tatsächlich an
@@ -196,10 +196,10 @@ test.describe('Kollisionskanäle im Browser (Testwelt fixture-kanaele)', () => {
     // Mit dem Auto: x=1760 offen, x=1904 blockiert.
     await teleportVehicle(page, 'fx-auto-2', 1650, 640, 0, 0);
     await teleport(page, 1650, 640 + 28);
-    await keys.tap('KeyL');
+    await keys.tap('KeyE');
     await expect.poll(async () => (await snap(page)).mode, { message: 'Einsteigen' }).toBe('driving');
     await resetStats(page);
-    await keys.hold('KeyP', 3);
+    await keys.hold('KeyW', 3);
     const s = await snap(page);
     expect(s.extremes.maxX).toBeGreaterThan(1790);
     expect(s.extremes.maxX).toBeLessThan(1904);

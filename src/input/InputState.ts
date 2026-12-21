@@ -2,9 +2,9 @@ export type ActionId = 'action1' | 'action2' | 'action3';
 export const ACTION_IDS: readonly ActionId[] = ['action1', 'action2', 'action3'];
 /**
  * Einmalige Aktionen: nur hier werden Flanken vorgemerkt und per consumePressed() konsumiert.
- * action1 (L): zu Fuß Einsteigen/Interaktion (Flanke), im Fahrzeug Bremse/Rückwärts (gehalten);
- * action3 (E): Aussteigen (Flanke, nur im Fahrzeug).
- * Kontinuierliche Aktionen (action2 = Gas) werden über isHeld() gelesen;
+ * action1: zu Fuß Einsteigen/Interaktion (Flanke), im Fahrzeug Bremse/Rückwärts (gehalten);
+ * action3: Aussteigen (Flanke, nur im Fahrzeug). Tastatur (TB-E1): E erzeugt beide Flanken, S/↓/Leertaste halten action1 ohne Flanke.
+ * Kontinuierliche Aktionen (action2 = Gas; Tastatur W/↑) werden über isHeld() gelesen;
  * für sie wird keine Flanke gespeichert (sonst wüchse der Bestand je Berührungssequenz ungenutzt an).
  */
 export const EDGE_ACTIONS: readonly ActionId[] = ['action1', 'action3'];
@@ -25,7 +25,7 @@ export interface ResettableSource {
  * Quellen schreiben nur hierher; das Spiel liest nur von hier.
  *
  * Achse: x > 0 rechts, y > 0 unten (Bildschirmkoordinaten), Länge ≤ 1.
- * Zu Fuß: Bewegungsrichtung. Im Fahrzeug lenkt der separate Lenkwert (getSteer); Gas (P), Bremse/Rückwärts (L) und Aussteigen (E) sind Aktionen.
+ * Zu Fuß: Bewegungsrichtung. Im Fahrzeug lenkt der separate Lenkwert (getSteer); Gas (action2), Bremse/Rückwärts (action1) und Aussteigen (action3) sind Aktionen.
  */
 export class InputState {
   private readonly axes = new Map<string, Axis>();
@@ -75,15 +75,28 @@ export class InputState {
     else this.steers.set(source, Math.max(-1, Math.min(1, value)));
   }
 
-  setAction(source: string, action: ActionId, down: boolean): void {
+  /**
+   * Hält bzw. löst eine Aktion. `edge: false` hält die Aktion ohne Flanke (Tastatur: S/↓/Leertaste bremsen im Fahrzeug,
+   * lösen zu Fuß aber keine Interaktion aus).
+   */
+  setAction(source: string, action: ActionId, down: boolean, edge = true): void {
     const sources = this.held.get(action);
     if (!sources || (this.locked && down)) return;
     if (down) {
-      if (!sources.has(source)) this.pressed.get(action)?.add(source);
+      if (edge && !sources.has(source)) this.pressed.get(action)?.add(source);
       sources.add(source);
     } else {
       this.releaseAction(source, action);
     }
+  }
+
+  /**
+   * Merkt nur eine Flanke vor, ohne die Aktion zu halten (Tastatur E: zu Fuß Interaktion über action1, im Fahrzeug
+   * Aussteigen über action3; die jeweils andere Flanke ist in diesem Zustand wirkungslos). Nur für EDGE_ACTIONS.
+   */
+  pulse(source: string, action: ActionId): void {
+    if (this.locked) return;
+    this.pressed.get(action)?.add(source);
   }
 
   /**
@@ -103,12 +116,12 @@ export class InputState {
     }
   }
 
-  /** Zählt vollständiges Loslassen von P auch zwischen zwei Simulationsschritten. */
+  /** Zählt vollständiges Loslassen von Gas (action2) auch zwischen zwei Simulationsschritten. */
   get throttleReleaseCount(): number {
     return this.throttleReleases;
   }
 
-  /** Zählt vollständiges Loslassen von L (Bremse/Rückwärts) auch zwischen zwei Simulationsschritten. */
+  /** Zählt vollständiges Loslassen der Bremse (action1) auch zwischen zwei Simulationsschritten. */
   get brakeReleaseCount(): number {
     return this.brakeReleases;
   }

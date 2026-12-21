@@ -146,14 +146,14 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
     };
     const speed = (): number => core.vehicles[0]!.speed;
     const tapL = (): void => {
-      kb.handleKey('KeyL', true);
-      kb.handleKey('KeyL', false);
+      kb.handleKey('KeyE', true);
+      kb.handleKey('KeyE', false);
     };
     return { core, input, kb, run, speed, tapL };
   };
   it('P halten, mit L einsteigen, P weiter halten: Fahrzeug bleibt stehen; Loslassen + neuer Druck: es beschleunigt', () => {
     const { core, kb, run, speed, tapL } = drive();
-    kb.handleKey('KeyP', true);
+    kb.handleKey('KeyW', true);
     run(5);
     tapL();
     run(3);
@@ -161,10 +161,10 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
     expect(speed()).toBe(0);
     run(120);
     expect(speed()).toBe(0);
-    kb.handleKey('KeyP', false);
+    kb.handleKey('KeyW', false);
     run(2);
     expect(speed()).toBe(0);
-    kb.handleKey('KeyP', true);
+    kb.handleKey('KeyW', true);
     run(30);
     expect(speed()).toBeGreaterThan(50);
   });
@@ -185,39 +185,39 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
     const run = (n: number): void => {
       for (let i = 0; i < n; i++) loop.update((t += FRAME), false);
     };
-    key('keydown', 'KeyP');
+    key('keydown', 'KeyW');
     run(3);
-    key('keydown', 'KeyL');
-    key('keyup', 'KeyL');
+    key('keydown', 'KeyE');
+    key('keyup', 'KeyE');
     run(3);
     expect(core.mode).toBe('driving');
     for (let i = 0; i < 60; i++) {
-      key('keydown', 'KeyP', true); // Autorepeat bei gehaltener Taste
+      key('keydown', 'KeyW', true); // Autorepeat bei gehaltener Taste
       run(2);
     }
     expect(core.vehicles[0]!.speed).toBe(0);
-    key('keyup', 'KeyP');
+    key('keyup', 'KeyW');
     run(2);
-    key('keydown', 'KeyP');
+    key('keydown', 'KeyW');
     run(30);
     expect(core.vehicles[0]!.speed).toBeGreaterThan(50);
   });
 
   it('mehrere Eingabequellen: die Sperre endet erst, wenn alle Quellen P losgelassen haben', () => {
     const { input, kb, run, speed, tapL } = drive();
-    kb.handleKey('KeyP', true);
+    kb.handleKey('KeyW', true);
     input.setAction('touch#1', 'action2', true);
     run(3);
     tapL();
     run(3);
-    kb.handleKey('KeyP', false); // Touch hält weiter
+    kb.handleKey('KeyW', false); // Touch hält weiter
     run(60);
     expect(speed()).toBe(0);
-    kb.handleKey('KeyP', true); // Tastatur wieder, Touch hält durchgehend
+    kb.handleKey('KeyW', true); // Tastatur wieder, Touch hält durchgehend
     run(60);
     expect(speed()).toBe(0);
     input.setAction('touch#1', 'action2', false);
-    kb.handleKey('KeyP', false);
+    kb.handleKey('KeyW', false);
     // Vollständiges Loslassen und bewusster neuer Druck können zwischen zwei Schritten liegen.
     input.setAction('touch#2', 'action2', true);
     run(30);
@@ -227,7 +227,7 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
   it('Eingabe-Reset (Fokusverlust) und Pause: danach kein Gas aus dem alten Halten, neuer Druck wirkt', () => {
     for (const how of ['reset', 'pause'] as const) {
       const { input, kb, run, speed, tapL } = drive();
-      kb.handleKey('KeyP', true);
+      kb.handleKey('KeyW', true);
       run(3);
       tapL();
       run(3);
@@ -241,7 +241,7 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
       expect(input.isHeld('action2')).toBe(false);
       run(30);
       expect(speed()).toBe(0);
-      kb.handleKey('KeyP', true);
+      kb.handleKey('KeyW', true);
       run(30);
       expect(speed(), how).toBeGreaterThan(50);
     }
@@ -253,7 +253,7 @@ describe('R04 (P1.5.1): gehaltenes P beim Einsteigen wirkt nicht als Gas (Schlei
     run(3);
     expect(core.mode).toBe('driving');
     expect(speed()).toBe(0);
-    kb.handleKey('KeyP', true);
+    kb.handleKey('KeyW', true);
     run(30);
     expect(speed()).toBeGreaterThan(50);
   });

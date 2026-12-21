@@ -17,7 +17,7 @@ async function openBruchmann(page: Page): Promise<Snapshot['player']> {
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
   await frames(page, 3);
   const player = (await snap(page)).player;
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog')).toBeVisible();
   return player;
 }
@@ -82,7 +82,7 @@ test('Dialog: Titel mit Stufe, drei Größen, Vorauswahl Standard; Pfeiltasten w
   // Erneutes Öffnen setzt die Vorauswahl zurück.
   await page.getByTestId('dialog-close').click();
   await expect(page.getByTestId('dialog')).toBeHidden();
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog-size-5')).toHaveAttribute('aria-checked', 'true');
   expect(errors).toEqual([]);
 });
@@ -116,7 +116,7 @@ test('Kurzauftrag vollständig lösen: Ergebnis mit Stern und 30 XP, Weiterspiel
   await activate(page, 'continue');
   await expectBackInWorld(page, player);
   // Wiederholbar: neuer Dialog, neue Annahme.
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialog-accept')).toBeVisible();
   await page.getByTestId('dialog-accept').click();
   expect((await snap(page)).mission).toMatchObject({ status: 'active', taskCount: 5 });

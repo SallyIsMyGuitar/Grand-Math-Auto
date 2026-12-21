@@ -47,7 +47,7 @@ test('Navi: Auftragsleiste bleibt sichtbar, Pfeil führt zu Fuß ins Gebäude zu
   await teleport(page, ziffer.x, ziffer.y + 20);
   await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
   await frames(page, 3);
-  await page.keyboard.press('KeyL');
+  await page.keyboard.press('KeyE');
   await page.getByTestId('dialog-spezial-start').click();
   await expect(page.getByTestId('dialog')).toBeHidden();
 

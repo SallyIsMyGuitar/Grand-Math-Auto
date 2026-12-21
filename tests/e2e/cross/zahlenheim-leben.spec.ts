@@ -30,7 +30,7 @@ test.describe('Zahlenheim: Leben am Ortsrand (BE-1)', () => {
       const kuh = (await leben(page))!.tiere.find((t) => t.art === 'kuh')!;
       await teleport(page, kuh.x - 22, kuh.y);
       await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 1_000 });
-      await keys.tap('KeyL');
+      await keys.tap('KeyE');
       await expect(page.getByTestId('dialog')).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 20_000 });
     expect((await snap(page)).dialogProviderId).toMatch(/^tier:kuh-/);
@@ -74,7 +74,7 @@ test('BE-4: Lena bittet um Hilfe, Minka in der Linde, zurück zu Lena: 20 XP und
     await expect(async () => {
       await teleport(page, lena.person.x - 24, lena.person.y);
       await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 1_000 });
-      await keys.tap('KeyL');
+      await keys.tap('KeyE');
       await expect(page.getByTestId('dialog')).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 20_000 });
     await expect(page.getByTestId('dialog-title')).toHaveText('Lena');

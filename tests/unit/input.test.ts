@@ -29,17 +29,59 @@ describe('KeyboardSource → InputState', () => {
     expect(input.getAxis()).toEqual({ x: 0, y: 0 });
   });
 
-  it('L und P lösen Aktion 1 und 2 aus; ein Druck wird genau einmal gemeldet', () => {
+  it('TB-E1: E erzeugt einmalig die Flanken für Interaktion und Aussteigen, ohne eine Aktion zu halten', () => {
     const input = new InputState();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyL', true);
-    kb.handleKey('KeyL', false); // Tipp zwischen zwei Frames
+    kb.handleKey('KeyE', true);
+    kb.handleKey('KeyE', false); // Tipp zwischen zwei Frames
+    expect(input.isHeld('action1')).toBe(false);
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
-    kb.handleKey('KeyP', true);
-    expect(input.isHeld('action2')).toBe(true);
-    kb.handleKey('KeyP', false);
-    expect(input.isHeld('action2')).toBe(false);
+    expect(input.consumePressed('action3')).toBe(true);
+  });
+
+  it('TB-E1: W/↑ halten Gas, S/↓ und Leertaste halten die Bremse ohne Interaktionsflanke', () => {
+    for (const [gas, bremse] of [['KeyW', 'KeyS'], ['ArrowUp', 'ArrowDown'], ['KeyW', 'Space']] as const) {
+      const input = new InputState();
+      const kb = new KeyboardSource(input);
+      kb.handleKey(gas, true);
+      expect(input.isHeld('action2')).toBe(true);
+      kb.handleKey(gas, false);
+      expect(input.isHeld('action2')).toBe(false);
+      kb.handleKey(bremse, true);
+      expect(input.isHeld('action1')).toBe(true);
+      expect(input.consumePressed('action1')).toBe(false); // zu Fuß löst S keine Interaktion aus
+      kb.handleKey(bremse, false);
+      expect(input.isHeld('action1')).toBe(false);
+    }
+  });
+
+  it('TB-E1: Leertaste bewegt die Figur nicht; S und Leertaste zusammen bremsen, bis beide los sind', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    kb.handleKey('Space', true);
+    expect(input.getAxis()).toEqual({ x: 0, y: 0 });
+    kb.handleKey('KeyS', true);
+    kb.handleKey('Space', false);
+    expect(input.isHeld('action1')).toBe(true);
+    kb.handleKey('KeyS', false);
+    expect(input.isHeld('action1')).toBe(false);
+  });
+
+  it('TB-E1: L und P sind nicht mehr belegt', () => {
+    const kb = new KeyboardSource(new InputState());
+    expect(kb.handleKey('KeyL', true)).toBe(false);
+    expect(kb.handleKey('KeyP', true)).toBe(false);
+  });
+
+  it('TB-E1: in der Pause gehört die Leertaste den Schaltflächen, E wird verschluckt', () => {
+    const input = new InputState();
+    const kb = new KeyboardSource(input);
+    input.setLocked(true);
+    expect(kb.handleKey('Space', true)).toBe(false);
+    expect(kb.handleKey('KeyE', true)).toBe(true);
+    input.setLocked(false);
+    expect(input.consumePressed('action1')).toBe(false);
   });
 
   it('ignoriert nicht belegte Tasten', () => {
@@ -51,7 +93,7 @@ describe('KeyboardSource → InputState', () => {
     const input = new InputState();
     const kb = new KeyboardSource(input);
     kb.handleKey('KeyW', true);
-    kb.handleKey('KeyP', true);
+    kb.handleKey('Space', true);
     input.reset();
     kb.reset();
     expect(input.getAxis()).toEqual({ x: 0, y: 0 });
@@ -158,7 +200,7 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
     const { input, target } = setup();
     press(target, 'KeyW');
     press(target, 'KeyD');
-    press(target, 'KeyP');
+    press(target, 'KeyW');
     expect(input.getAxis().y).toBeLessThan(0);
     expect(input.isHeld('action2')).toBe(true);
     input.reset();
@@ -174,8 +216,8 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
 
   it('vorgemerkte Aktionsflanken werden verworfen (E getippt, dann Reset vor dem nächsten Schritt)', () => {
     const { input, target } = setup();
-    press(target, 'KeyL');
-    release(target, 'KeyL');
+    press(target, 'KeyE');
+    release(target, 'KeyE');
     input.reset();
     expect(input.consumePressed('action1')).toBe(false);
   });
@@ -205,7 +247,7 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
     input.setLocked(true); // Menü öffnet
     expect(input.getAxis()).toEqual(NEUTRAL);
     press(target, 'KeyW');
-    press(target, 'KeyL');
+    press(target, 'KeyE');
     input.setAxis('touch', 1, 0);
     input.setAction('touch', 'action2', true);
     expect(input.getAxis()).toEqual(NEUTRAL);
@@ -224,7 +266,7 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
   it('Tab-Wechsel/visibilitychange nutzt denselben Reset-Pfad wie Blur (gleiche Methode)', () => {
     const { input, target } = setup();
     press(target, 'KeyA');
-    press(target, 'KeyL');
+    press(target, 'KeyE');
     input.reset(); // Szene ruft bei blur UND visibilitychange hud.releaseInputs() → input.reset()
     expect(input.getAxis()).toEqual(NEUTRAL);
     expect(input.consumePressed('action1')).toBe(false);
@@ -245,8 +287,8 @@ describe('Einheitlicher Eingabe-Reset (GMA-P1-01)', () => {
     const first = new KeyboardSource(input).attach(target);
     first(); // Instanz 1 beendet
     new KeyboardSource(input).attach(target); // Instanz 2
-    press(target, 'KeyL');
-    release(target, 'KeyL');
+    press(target, 'KeyE');
+    release(target, 'KeyE');
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
   });
@@ -332,8 +374,8 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
   it('Tastatur- und Touch-Flanken löschen sich nicht gegenseitig', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyL', true);
-    kb.handleKey('KeyL', false); // Flanke der Tastatur vorgemerkt
+    kb.handleKey('KeyE', true);
+    kb.handleKey('KeyE', false); // Flanke der Tastatur vorgemerkt
     ptr(el, 'pointerdown');
     ptr(el, 'pointercancel'); // Touch-Abbruch darf die Tastaturflanke nicht löschen
     expect(input.consumePressed('action1')).toBe(true);
@@ -341,8 +383,8 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
     // Umgekehrt: Touch-Tipp bleibt, auch wenn die Tastatur danach zurückgesetzt wird.
     ptr(el, 'pointerdown');
     ptr(el, 'pointerup');
-    kb.handleKey('KeyL', true);
-    kb.handleKey('KeyL', false);
+    kb.handleKey('KeyE', true);
+    kb.handleKey('KeyE', false);
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
   });
@@ -350,7 +392,8 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
   it('Abbruch bei gleichzeitig gehaltener Tastatur-Taste: Taste bleibt gehalten', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyL', true);
+    kb.handleKey('KeyS', true); // Bremse über die Tastatur gehalten (ohne Flanke)
+    kb.handleKey('KeyE', true); // Interaktionsflanke der Tastatur
     ptr(el, 'pointerdown');
     ptr(el, 'pointercancel');
     expect(input.isHeld('action1')).toBe(true);
@@ -406,8 +449,8 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
       const kb = new KeyboardSource(input);
       ptr(el, 'pointerdown');
       ptr(el, 'pointerup');
-      kb.handleKey('KeyL', true);
-      kb.handleKey('KeyL', false);
+      kb.handleKey('KeyE', true);
+      kb.handleKey('KeyE', false);
       ptr(el, 'pointerdown');
       ptr(el, 'pointercancel');
       expect(input.consumePressed('action1')).toBe(true);
@@ -420,7 +463,7 @@ describe('Abgebrochener Touch (GMA-P1-01 / R01)', () => {
       ptr(el, 'pointerdown');
       ptr(el, 'pointerup');
       ptr(el, 'pointerdown'); // zweite Berührung liegt noch
-      kb.handleKey('KeyL', true);
+      kb.handleKey('KeyE', true);
       input.reset();
       expect(input.isHeld('action1')).toBe(false);
       expect(input.consumePressed('action1')).toBe(false);
@@ -472,12 +515,12 @@ describe('R01 (Phase 1.4): kontinuierliche Aktion action2 speichert keine Flanke
   it('Tastatur und Touch gleichzeitig: gehalten, solange eine Quelle hält', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyP', true);
+    kb.handleKey('KeyW', true);
     ptr(el, 'pointerdown');
     ptr(el, 'pointerup');
     expect(input.isHeld('action2')).toBe(true); // Tastatur hält weiter
     ptr(el, 'pointerdown');
-    kb.handleKey('KeyP', false);
+    kb.handleKey('KeyW', false);
     expect(input.isHeld('action2')).toBe(true); // Touch hält weiter
     ptr(el, 'pointercancel');
     expect(input.isHeld('action2')).toBe(false);
@@ -487,7 +530,7 @@ describe('R01 (Phase 1.4): kontinuierliche Aktion action2 speichert keine Flanke
   it('Reset löst die Handbremse (Touch und Tastatur)', () => {
     const { input, el } = setup();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyP', true);
+    kb.handleKey('KeyW', true);
     ptr(el, 'pointerdown');
     input.reset();
     kb.reset();
@@ -523,7 +566,7 @@ describe('R01 (Phase 1.4): kontinuierliche Aktion action2 speichert keine Flanke
   });
 });
 
-describe('GAME-02: Tastenbelegung L/P und Fahrzeuglenkung', () => {
+describe('GAME-02/TB-E1: Tastenbelegung und Fahrzeuglenkung', () => {
   const setup = () => {
     const input = new InputState();
     const kb = new KeyboardSource(input);
@@ -532,36 +575,37 @@ describe('GAME-02: Tastenbelegung L/P und Fahrzeuglenkung', () => {
     return { input, kb, target };
   };
 
-  it('L ist untere Aktion (Flanke + gehalten), P ist obere Aktion (nur gehalten), E ist Aussteigen (Flanke); F ist nicht belegt', () => {
+  it('TB-E1: E ist Interaktion/Aussteigen (nur Flanken), S untere Aktion (nur gehalten), W obere Aktion (nur gehalten); F ist nicht belegt', () => {
     const { input, kb, target } = setup();
     expect(kb.handleKey('KeyF', true)).toBe(false);
     press(target, 'KeyE');
-    expect(input.isHeld('action3')).toBe(true);
+    expect(input.isHeld('action3')).toBe(false);
     expect(input.consumePressed('action3')).toBe(true);
     expect(input.consumePressed('action3')).toBe(false);
-    release(target, 'KeyE');
-    expect(input.isHeld('action3')).toBe(false);
-    press(target, 'KeyL');
-    expect(input.isHeld('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(true);
-    release(target, 'KeyL');
-    press(target, 'KeyP');
+    release(target, 'KeyE');
+    press(target, 'KeyS');
+    expect(input.isHeld('action1')).toBe(true);
+    expect(input.consumePressed('action1')).toBe(false);
+    release(target, 'KeyS');
+    press(target, 'KeyW');
     expect(input.isHeld('action2')).toBe(true);
     expect(input.consumePressed('action2')).toBe(false);
-    release(target, 'KeyP');
+    release(target, 'KeyW');
     expect(input.isHeld('action2')).toBe(false);
   });
 
-  it('Tastatur-Autorepeat erzeugt keine zweite Flanke (kein Ausstieg bei gehaltenem L)', () => {
+  it('Tastatur-Autorepeat erzeugt keine zweite Flanke (kein Ausstieg bei gehaltenem E)', () => {
     const { input, target } = setup();
-    press(target, 'KeyL');
-    expect(input.consumePressed('action1')).toBe(true);
-    for (let i = 0; i < 20; i++) target.dispatchEvent(Object.assign(keyEvent('keydown', 'KeyL'), { repeat: true }));
+    press(target, 'KeyE');
+    expect(input.consumePressed('action3')).toBe(true);
+    for (let i = 0; i < 20; i++) target.dispatchEvent(Object.assign(keyEvent('keydown', 'KeyE'), { repeat: true }));
+    expect(input.consumePressed('action3')).toBe(false);
+    expect(input.consumePressed('action1')).toBe(true); // Flanke des ersten Drucks, nicht der Wiederholung
     expect(input.consumePressed('action1')).toBe(false);
-    expect(input.isHeld('action1')).toBe(true);
-    release(target, 'KeyL');
-    press(target, 'KeyL'); // bewusste erneute Betätigung
-    expect(input.consumePressed('action1')).toBe(true);
+    release(target, 'KeyE');
+    press(target, 'KeyE'); // bewusste erneute Betätigung
+    expect(input.consumePressed('action3')).toBe(true);
   });
 
   it('getSteer: A/D und Pfeile lenken voll, unabhängig von W/S und Pfeil hoch/runter', () => {
@@ -626,8 +670,8 @@ describe('GAME-02: Tastenbelegung L/P und Fahrzeuglenkung', () => {
 
   it('Reset und Pause (setLocked) lösen L, P und Lenkung', () => {
     const { input, target } = setup();
-    press(target, 'KeyL');
-    press(target, 'KeyP');
+    press(target, 'KeyE');
+    press(target, 'KeyW');
     press(target, 'KeyD');
     input.setLocked(true);
     expect(input.isHeld('action1')).toBe(false);
@@ -889,7 +933,7 @@ describe('EXT-01: Eingabe für E (Aussteigen) und Freigabezähler von L', () => 
     const input = new InputState();
     const kb = new KeyboardSource(input);
     kb.handleKey('KeyE', true);
-    kb.handleKey('KeyL', true);
+    kb.handleKey('KeyE', true);
     kb.reset();
     expect(input.isHeld('action3')).toBe(false);
     expect(input.isHeld('action1')).toBe(false);

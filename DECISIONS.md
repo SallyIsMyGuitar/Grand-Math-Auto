@@ -1731,6 +1731,17 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | NS-E4 | **Ändert die GZ-Zuordnung** an fünf Stellen, weil sich die Familie nicht stimmig einkleiden lässt: Pfarrhaus M05-DAT-04 → M05-GRO-03, Getränkemarkt-Pfand M06-PROP-01 → M06-PROP-02, Solarfirma-Watt M05-DAT-03 → M06-PROP-02 (Titel „Module und Messwerte“), Stall-Melk M05-DAT-03 → M05-GRO-02, Anglerhütte M05-DAT-04 → M05-GRO-03; Beschreibungen angepasst. | `npcRecipes.ts` |
 | NS-E5 | 18 Aufgabenschritte der Spezialmissionen erhalten eine Szene passend zum bestehenden Dialog; Dialoge bleiben unverändert. Ohne Einkleidung bleiben „vergleich“ (Herr Komma, M06-PROP-01) und „prüfen“ (Frau Zufall, M05-DAT-02). Nicht fachlich freigegeben, kein Codex-Review, Selbstprüfung nicht unabhängig. | `spezialKatalog.ts` |
 
+## Tastenbelegung am Rechner (21.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| TB-A1 | Auftrag des Game Directors vom 21.12.2026: „Belegung der Tasten auf der Tastatur bei Spielen auf PC modernen Spielgewohnheiten anpassen.“ Skizze mit Entscheidungen 1–6 nach Empfehlung freigegeben („Go“, 13:31 UTC). | – |
+| TB-E1 | **Ändert ZD-30/EXT-01 und T37 für die Tastatur (Touch unverändert):** zu Fuß `E` = Interaktion (Sprechen, Einsteigen, Öffnen, Untersuchen); im Fahrzeug `W`/↑ = Gas, `S`/↓ = Bremse und nach Stillstand gehalten rückwärts (0,3 s wie bisher), `A`/`D`, ←/→ = Lenken, `E` = Aussteigen (Stillstand). `E` erzeugt beide Flanken (action1, action3; jeweils nur in einem Zustand wirksam), `W`/`S` halten Gas/Bremse ohne Flanke. Schutz vor Altzuständen (R04, EXT-01) bleibt: beim Einsteigen gehaltenes W bzw. S/Leertaste wirkt erst nach vollständigem Loslassen. | `src/input/keyboard.ts`, `InputState.pulse`, `setAction(…, edge)`, `core.ts` (`ContextAction.key`) |
+| TB-E2 | `L` und `P` entfallen ersatzlos (keine Zweitbelegung). `F` wird nicht belegt. | Hinweise nennen je Aktion eine Taste |
+| TB-E3 | Leertaste = Bremse ohne Rückwärtsgang (wirkt wie gehaltenes S, zählt aber nicht als Bewegung). In der Pause bleibt die Leertaste den Schaltflächen. | `keyboard.ts` |
+| TB-E4 | Kein Sprint auf Shift (LG-E1 bleibt). Tab bleibt Fokuswechsel (Bedienung ohne Maus), das Buch bleibt auf `B`. `M` öffnet das Buch auf dem Kartenreiter, ein zweites `M` schließt es. | `hud.ts` |
+| TB-E5 | Zwischendialog einer Spezialmission: zusätzlich `E` (Enter und Leertaste über die fokussierte Schaltfläche „Weiter“); Esc wie bisher. | `hud.ts` |
+| TB-E6 | Tasten in Eingabefeldern (`input`, `textarea`, `select`, `contenteditable`) und mit Strg/Cmd/Alt lösen keine Spielaktion aus; das Aufgabenfenster fängt weiterhin alle Tasten ab. | `isEditableTarget` (keyboard.ts), Test `spielsystem-tastenbelegung.spec.ts` |
+
 ## Neu beginnen (21.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
