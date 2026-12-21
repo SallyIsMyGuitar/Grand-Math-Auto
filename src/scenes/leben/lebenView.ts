@@ -100,8 +100,10 @@ export class LebenView {
 
 /** BE-2: Warnlichter am geschlossenen Bahnübergang (Sperre am Ostende der Bahnhofstraße), je eins nördlich und südlich der Fahrbahn. */
 export function bahnuebergang(spec: WorldSpecV2 | undefined | null): { x: number; y0: number; y1: number } | null {
-  const sperre = spec?.props?.find((p) => p.id === 'sperre-ost');
-  const strasse = spec?.roads?.find((r) => r.id === 'ausfall-ost');
+  const sperre = spec?.props?.find((p) => p.id === 'sperre-ost' || p.id === 'sperre-bahn');
+  const strasse = spec?.roads?.find((r) => r.id === 'ausfall-ost' || r.id === 'bahnuebergang');
   if (!sperre || !strasse) return null;
-  return { x: sperre.rect.x + sperre.rect.w - 10, y0: strasse.at - 58, y1: strasse.at + 52 };
+  // Die Lichter stehen auf der Gleisseite der Sperre: in Achsenburg liegt die Bahn im Westen.
+  const westlich = sperre.rect.x < (strasse.from + strasse.to) / 2;
+  return { x: westlich ? sperre.rect.x + 10 : sperre.rect.x + sperre.rect.w - 10, y0: strasse.at - 58, y1: strasse.at + 52 };
 }

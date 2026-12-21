@@ -169,9 +169,13 @@ export type BuildingFeature =
   | 'lichtkuppel'
   | 'tor'
   | 'silo'
-  | 'fahne';
+  | 'fahne'
+  /** Rundes, gestreiftes Dach (Karussell, Riesenrad). */
+  | 'rondell'
+  /** Dreiflügeliger Rotor über dem Turm. */
+  | 'windrad';
 export const BUILDING_FEATURES: readonly BuildingFeature[] = [
-  'schornstein', 'gaube', 'vordach', 'markise', 'schild', 'uhr', 'kreuz', 'turm', 'lichtkuppel', 'tor', 'silo', 'fahne',
+  'schornstein', 'gaube', 'vordach', 'markise', 'schild', 'uhr', 'kreuz', 'turm', 'lichtkuppel', 'tor', 'silo', 'fahne', 'rondell', 'windrad',
 ];
 
 /**

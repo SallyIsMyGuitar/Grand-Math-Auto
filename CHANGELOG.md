@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Achsenburg und Wurzelburg begehbar (W3-2, W4-2, 21.12.2026, 0.9.0-prototype unverändert)
+- Welt 3 Achsenburg (7296 × 5504) und Welt 4 Wurzelburg (8192 × 6144) lassen sich in der Weltenauswahl mit „Erkunden“ öffnen und zu Fuß oder mit dem Fahrzeug erkunden. Je neun Stadtbereiche mit eigenen Namen in der Ortsanzeige, Verkehr, Fußgänger und Zug.
+- Achsenburg: Achsenkreuz am Ursprungsplatz, Ringstraße, Gitterviertel, Burgberg, Weinberge, Jahrmarkt, Baggersee mit Insel; Hausnummern als Koordinaten im Gitterviertel und in Teilen der Altstadt.
+- Wurzelburg: Wurzelplatz, Burgfelsen, Wurzelwald mit der „Alten Wurzel“, Schlucht, Steinbruch, Windpark, Kirmes, Hafen mit Leuchtturm, Strandbad, Neustadt mit Bahnhof.
+- Noch nicht enthalten: Lehrkräfte, Aufträge, betretbare Gebäude, besondere Orte, fahrende Standseilbahn, Wurzelgänge.
+- Technik: gemeinsamer Baukasten `src/world/maps/stadtbau.ts`; Gebäudedetails `rondell` und `windrad`; der Zug erkennt auch die Kennungen `bahnuebergang` und `sperre-bahn` und fährt bei einer Bahn am Westrand auf dem stadtseitigen Gleis.
+- Tests: `tests/unit/world/welten34.test.ts` (Kompilierung, Erreichbarkeit, Verkehr), E2E-Start beider Welten in `weltenauswahl.spec.ts`.
+
 ## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.
 - Die Spielfigur hat jetzt Schuhe; weibliche Körperform mit schmaleren Schultern und Wimpern. Fahrrad mit Fahrer im gewählten Aussehen.

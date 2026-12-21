@@ -253,6 +253,25 @@ export function buildingItems(b: BuildingSpec): RenderItem[] {
       out.push(rectItem('building', { x: tx + 4, y: ty - 12, w: 12, h: 8 }, 0xc8453a));
     }
   }
+  if (features.has('rondell')) {
+    const rad = Math.min(r.w, r.h) / 2 - 6;
+    const felder = 16;
+    const punkt = (i: number): Pt => ({ x: cx + Math.cos((i / felder) * 2 * Math.PI) * rad, y: cy + Math.sin((i / felder) * 2 * Math.PI) * rad });
+    out.push(rectItem('building', r, shade(s.roofColor, 0.45)));
+    out.push(circleItem('building', cx, cy, rad + 4, 0x2e2c36));
+    for (let i = 0; i < felder; i++) out.push(polyItem('building', [{ x: cx, y: cy }, punkt(i), punkt(i + 1)], i % 2 ? 0xfbf3de : s.roofColor));
+    out.push(circleItem('building', cx, cy, rad * 0.22, shade(s.roofColor, 0.7), { stroke: { color: 0x2e2c36, width: 2 } }));
+  }
+  if (features.has('windrad')) {
+    const lang = Math.min(g.w, g.h) * 0.62;
+    for (const grad of [-90, 30, 150]) {
+      const a = (grad * Math.PI) / 180;
+      const laengs = { x: Math.cos(a), y: Math.sin(a) };
+      const an = (l: number, q: number): Pt => ({ x: cx + laengs.x * l - laengs.y * q, y: cy + laengs.y * l + laengs.x * q });
+      out.push(polyItem('building', [an(0, -3), an(lang * 0.25, -7), an(lang, -1), an(lang, 1), an(lang * 0.25, 4), an(0, 3)], 0xfbf3de, { stroke: { color: 0x2e2c36, width: 1 } }));
+    }
+    out.push(circleItem('building', cx, cy, 7, 0xdc3132, { stroke: { color: 0x2e2c36, width: 2 } }));
+  }
   if (features.has('silo')) {
     const rad = Math.min(20, Math.min(r.w, r.h) * 0.22);
     out.push(circleItem('building', r.x + rad + 6, r.y + rad + 6, rad, 0xc9cdd2, { stroke: { color: 0x8b9095, width: 2 } }));

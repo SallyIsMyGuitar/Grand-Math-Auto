@@ -1,4 +1,6 @@
 import { TEACHERS } from '../../characters';
+import { buildAchsenburgSpec } from './achsenburg';
+import { buildWurzelburgSpec } from './wurzelburg';
 import { buildZahlenheimSpec } from './zahlenheim';
 import { loadWorld } from '../loadWorld';
 import type { WorldMap } from '../worldMap';
@@ -32,6 +34,8 @@ export const DEFAULT_MAP_KEY = 'zahlenheim';
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
   { key: 'zahlenheim', label: 'Zahlenheim', stand: 'spielbar', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
+  { key: 'achsenburg', label: 'Achsenburg', stand: 'begehbar', load: () => loadWorld(buildAchsenburgSpec()) },
+  { key: 'wurzelburg', label: 'Wurzelburg', stand: 'begehbar', load: () => loadWorld(buildWurzelburgSpec()) },
 ];
 
 export interface MapSelection {

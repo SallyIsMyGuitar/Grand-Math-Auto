@@ -1,0 +1,233 @@
+import { deriveBarrier, roadRect } from '../spec/derive';
+import {
+  PLAYER_START_CLEARANCE,
+  ROAD_CLASS_WIDTH,
+  type AreaKind,
+  type BuildingStyle,
+  type DecorationKind,
+  type PlazaSurface,
+  type RectSpec,
+} from '../spec/types';
+import { DECORATION_PHYSICS } from './zahlenheim/ausstattung';
+import { MapKit } from './zahlenheim/kit';
+
+/**
+ * Baukasten der Welten 3 und 4 (W3-2, W4-2). Er ergänzt das `MapKit` um Gebäude mit frei wählbarer Beschriftung, Häuserblöcke,
+ * offene Plätze mit Pollerkranz und Ausstattung, die Fahrbahnen, Gebäude und Zugänge von selbst freihält. Alles landet in der
+ * einen semantischen Quelle (WorldSpec v2); Kollision und Darstellung werden wie bei Zahlenheim daraus abgeleitet.
+ */
+
+const DACH: readonly number[] = [0xb8603f, 0xa9542f, 0xc4724c, 0x9e4f34, 0xcf7f57, 0x8f4a30];
+const WAND: readonly number[] = [0xfbf3de, 0xf0e1c7, 0xd4ae6e, 0xebc09b, 0xfbf3de, 0xc9edf0];
+const HALLE: readonly number[] = [0x6f7478, 0x5f6468, 0x7a7f83, 0x686d71];
+
+/** Stabile Streuung aus einer Kennung (kein Zufall: gleiche Karte, gleiche Farben). */
+export function streuung(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * Bauarten: Vorgaben für Dach, Wand und Details. `module` wählt die vorhandene Fassadengestaltung (`FASSADE_JE_MODUL`),
+ * die Beschriftung kommt immer von der Karte.
+ */
+const BAUART = {
+  wohnhaus: { module: 'wohnhaus', roof: 'sattel', storeys: 2, features: ['schornstein', 'gaube'] },
+  buergerhaus: { module: 'buergerhaus', roof: 'sattel', storeys: 3, features: ['schornstein', 'gaube'] },
+  laden: { module: 'laden', roof: 'sattel', storeys: 2, features: ['markise', 'schild', 'schornstein'] },
+  kaufhaus: { module: 'geschaeftshaus', roof: 'walm', wall: 0xf0e1c7, storeys: 3, features: ['markise', 'schild', 'fahne', 'turm'] },
+  rathaus: { module: 'rathaus', roof: 'walm', wall: 0xe8dcc0, roofColor: 0xa04f34, storeys: 3, features: ['turm', 'uhr', 'fahne', 'schornstein'] },
+  kirche: { module: 'kirche', roof: 'sattel', wall: 0xd6c6a6, roofColor: 0x8a4a33, storeys: 3, features: ['turm', 'uhr', 'kreuz'] },
+  schule: { module: 'schule', roof: 'sattel', wall: 0xe8dcc0, roofColor: 0xa9542f, storeys: 2, bays: 3, features: ['gaube', 'vordach', 'schornstein'] },
+  amt: { module: 'bibliothek', roof: 'walm', wall: 0xefe6d0, roofColor: 0x9e4f34, storeys: 2, features: ['vordach', 'schornstein'] },
+  bahnhof: { module: 'bibliothek', roof: 'walm', wall: 0xd4ae6e, roofColor: 0x8f4a30, storeys: 2, features: ['vordach', 'turm', 'uhr'] },
+  halle: { module: 'gewerbehalle', roof: 'flach', wall: 0xcfd2d4, pattern: 'dach', storeys: 1, features: ['lichtkuppel', 'tor'] },
+  markt: { module: 'supermarkt', roof: 'flach', wall: 0xcfd2d4, roofColor: 0x7a7f83, pattern: 'dach', storeys: 1, features: ['lichtkuppel', 'vordach'] },
+  werk: { module: 'werkstatt', roof: 'flach', wall: 0xd4d7d9, roofColor: 0x6f7478, pattern: 'dach', storeys: 1, features: ['tor', 'silo'] },
+  modern: { module: 'labor', roof: 'flach', wall: 0xbfc6c9, roofColor: 0x5f6468, pattern: 'dach', storeys: 1, features: ['lichtkuppel'] },
+  burg: { module: 'eiskeller', roof: 'walm', wall: 0xb9b2a4, roofColor: 0x6e6461, storeys: 3, features: ['turm', 'fahne'] },
+  turm: { module: 'eiskeller', roof: 'zelt', wall: 0xc9c1ba, roofColor: 0x9a3324, storeys: 4, features: ['turm'] },
+  stein: { module: 'eiskeller', roof: 'zelt', wall: 0xb9b2a4, roofColor: 0x6b6257, storeys: 1, features: ['tor'] },
+  bauernhof: { module: 'bauernhaus', roof: 'sattel', wall: 0xe0c9a0, roofColor: 0xa9542f, storeys: 2, features: ['schornstein', 'gaube', 'vordach'] },
+  scheune: { module: 'scheune', roof: 'sattel', wall: 0xc3a878, roofColor: 0x7a5230, storeys: 1, features: ['tor'] },
+  huette: { module: 'huette', roof: 'pult', wall: 0xc3a878, roofColor: 0x6b6257, storeys: 1, features: ['vordach'] },
+  vereinsheim: { module: 'vereinsheim', roof: 'sattel', wall: 0xe0c9a0, roofColor: 0xb8603f, storeys: 1, bays: 2, features: ['vordach', 'schornstein'] },
+  bude: { module: 'huette', roof: 'zelt', wall: 0xf0e1c7, roofColor: 0xdc3132, storeys: 1, features: ['fahne'] },
+} as const satisfies Record<string, Partial<Omit<BuildingStyle, 'label'>> & Pick<BuildingStyle, 'module' | 'roof'>>;
+
+export type Bauart = keyof typeof BAUART;
+
+export interface BlockOptionen {
+  bauart?: Bauart;
+  /** Durchgang zwischen den Häusern (px); Standard 48. */
+  gasse?: number;
+  /** Zellen (Zeile, Spalte), die frei bleiben. */
+  frei?: readonly (readonly [number, number])[];
+  /** Beschriftung je Haus aus dem Grundriss, sonst keine. */
+  schild?: (r: RectSpec) => string | undefined;
+}
+
+const ueberlappt = (a: RectSpec, b: RectSpec): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const erweitert = (r: RectSpec, m: number): RectSpec => ({ x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m });
+const raster = (v: number): number => Math.round(v / 16) * 16;
+
+export class StadtBau extends MapKit {
+  constructor(readonly breite: number, readonly hoehe: number) {
+    super();
+  }
+
+  /** Stadtbereich mit eigenem Namen für die Ortsanzeige. */
+  viertel(id: string, name: string, kind: AreaKind, rect: RectSpec): void {
+    this.areas.push({ id: `viertel-${id}`, name, kind, rects: [rect] });
+  }
+
+  /** Einzelnes Gebäude auf eigenem Grundstück. */
+  haus(id: string, area: AreaKind, art: Bauart, x: number, y: number, w: number, h: number, label?: string, extra: Partial<BuildingStyle> = {}): void {
+    const v: Partial<BuildingStyle> & Pick<BuildingStyle, 'module' | 'roof'> = { ...BAUART[art], features: [...BAUART[art].features] };
+    const s = streuung(id);
+    const ridge = w >= h ? 'h' : 'v';
+    const wohnen = art === 'wohnhaus' || art === 'buergerhaus';
+    const style: BuildingStyle = {
+      wall: WAND[(s >>> 3) % WAND.length]!,
+      roofColor: (art === 'halle' ? HALLE : DACH)[s % (art === 'halle' ? HALLE.length : DACH.length)]!,
+      ridge,
+      ...(wohnen ? { bays: Math.min(4, Math.max(1, Math.round(Math.max(w, h) / 150))) } : {}),
+      ...v,
+      ...extra,
+      ...(label ? { label } : {}),
+    };
+    this.lot(`lot-${id}`, area, art, x, y, w, h, label);
+    this.buildings.push({ id: `bau-${id}`, lotId: `lot-${id}`, typeId: style.module, rect: { x, y, w, h }, style });
+  }
+
+  /** Häuserblock: gleichmäßig geteiltes Rechteck mit Durchgängen; die Häuser stehen an den Außenkanten bündig. */
+  block(id: string, area: AreaKind, x0: number, y0: number, x1: number, y1: number, spalten: number, zeilen: number, o: BlockOptionen = {}): void {
+    const g = o.gasse ?? 48;
+    const w = (x1 - x0 - (spalten - 1) * g) / spalten;
+    const h = (y1 - y0 - (zeilen - 1) * g) / zeilen;
+    for (let z = 0; z < zeilen; z++) {
+      for (let s = 0; s < spalten; s++) {
+        if (o.frei?.some(([fz, fs]) => fz === z && fs === s)) continue;
+        const l = raster(x0 + s * (w + g));
+        const t = raster(y0 + z * (h + g));
+        const r = { x: l, y: t, w: raster(x0 + s * (w + g) + w) - l, h: raster(y0 + z * (h + g) + h) - t };
+        this.haus(`${id}-${z + 1}${s + 1}`, area, o.bauart ?? 'wohnhaus', r.x, r.y, r.w, r.h, o.schild?.(r));
+      }
+    }
+  }
+
+  /** Autofreier Platz, der ringsum offen ist: Pollerkranz statt Zaun, zu Fuß von überall begehbar. */
+  offenerPlatz(id: string, name: string, rect: RectSpec, surface: PlazaSurface): void {
+    const { x, y, w, h } = rect;
+    const ids = ['n', 's', 'w', 'e'].map((k) => `${id}-poller-${k}`);
+    this.barrier(ids[0]!, x, y, x + w, y);
+    this.barrier(ids[1]!, x, y + h, x + w, y + h);
+    this.barrier(ids[2]!, x, y, x, y + h);
+    this.barrier(ids[3]!, x + w, y, x + w, y + h);
+    this.plazas.push({ id, name, rect: { ...rect }, carFree: true, enclosure: ids, surface });
+  }
+
+  /** Stadtgebiet und Rand: ringsum feste Fläche in der angegebenen Breite. */
+  rand(kind: 'wald' | 'wasser' | 'bahn' | 'huegel' | 'schotter', seite: 'n' | 's' | 'w' | 'e', tiefe: number, id = `gelaende-rand-${seite}`, versatz: readonly [number, number] = [0, 0]): void {
+    const { breite: B, hoehe: H } = this;
+    const [a, b] = versatz;
+    const r =
+      seite === 'n' ? { x: a, y: 0, w: B - a - b, h: tiefe }
+      : seite === 's' ? { x: a, y: H - tiefe, w: B - a - b, h: tiefe }
+      : seite === 'w' ? { x: 0, y: a, w: tiefe, h: H - a - b }
+      : { x: B - tiefe, y: a, w: tiefe, h: H - a - b };
+    this.terr(id, kind, r, true);
+  }
+}
+
+/** Setzt Ausstattung nur dort, wo sie nichts verstellt. Nach Straßen, Plätzen, Gebäuden, Parkplätzen und Orten anlegen. */
+export class Ausstatter {
+  private readonly belegt: RectSpec[];
+  private readonly freihalten: RectSpec[] = [];
+  private n = 0;
+
+  constructor(private readonly k: StadtBau, reserviert: readonly RectSpec[] = []) {
+    this.belegt = [
+      ...reserviert,
+      ...k.roads.map(roadRect),
+      ...k.turnAreas.map((t) => t.rect),
+      // Vor Gebäuden bleibt ein Laufstreifen frei, damit keine Lücken entstehen, in denen die Spielfigur hängen bleibt.
+      ...k.buildings.map((b) => erweitert(b.rect, 4)),
+      ...k.terrain.filter((t) => t.solid).map((t) => t.rect),
+      ...k.props.map((p) => p.rect),
+      ...k.parking.map((p) => {
+        const quer = Math.abs(Math.cos(p.heading)) >= Math.abs(Math.sin(p.heading));
+        return quer ? { x: p.x - 26, y: p.y - 15, w: 52, h: 30 } : { x: p.x - 15, y: p.y - 26, w: 30, h: 52 };
+      }),
+      ...k.places.map((p) => ({ x: p.x - 20, y: p.y - 20, w: 40, h: 40 })),
+    ];
+    for (const b of k.barriers) {
+      const d = deriveBarrier(b);
+      if (typeof d !== 'string') this.freihalten.push(erweitert(d.line, 24));
+    }
+    for (const t of k.turnAreas) this.freihalten.push(erweitert(t.rect, 24));
+    const s = k.playerStart;
+    const c = PLAYER_START_CLEARANCE;
+    if (s) this.belegt.push({ x: s.x - c, y: s.y - c, w: 2 * c, h: 2 * c });
+  }
+
+  put(kind: DecorationKind, x: number, y: number, w: number, h: number, variant = 0): boolean {
+    const rect = { x, y, w, h };
+    if (x < 0 || y < 0 || x + w > this.k.breite || y + h > this.k.hoehe) return false;
+    if (this.belegt.some((b) => ueberlappt(rect, b))) return false;
+    const physik = DECORATION_PHYSICS[kind];
+    if (physik && this.freihalten.some((g) => ueberlappt(rect, g))) return false;
+    this.n += 1;
+    this.k.decorations.push({
+      id: `ausst-${kind}-${String(this.n).padStart(4, '0')}`,
+      kind,
+      rect,
+      channel: physik?.channel ?? 'keiner',
+      variant,
+      ...(physik?.collider ? { collider: physik.collider(rect) } : {}),
+    });
+    this.belegt.push(rect);
+    return true;
+  }
+
+  baum(x: number, y: number, groesse = 26): boolean {
+    return this.put('baum', x, y, groesse, groesse, streuung(`${x}/${y}`) % 6);
+  }
+
+  /** Lockerer Baumbestand auf versetztem Raster; `dichte` 0–1. */
+  hain(r: RectSpec, abstand: number, dichte = 0.7): void {
+    for (let j = 0, y = r.y + 12; y + 30 < r.y + r.h; y += abstand, j++) {
+      for (let x = r.x + 12 + (j % 2) * (abstand / 2); x + 30 < r.x + r.w; x += abstand) {
+        const s = streuung(`hain-${x}-${y}`);
+        if ((s % 100) / 100 >= dichte) continue;
+        this.baum(x + ((s >>> 8) % 24), y + ((s >>> 14) % 24), 26 + ((s >>> 20) % 3) * 4);
+      }
+    }
+  }
+
+  /** Heckenreihen (Weinreben, Beete) mit Durchgängen. */
+  reihen(r: RectSpec, laenge: number, gasse: number, abstand: number): void {
+    for (let y = r.y; y + 12 <= r.y + r.h; y += abstand) {
+      for (let x = r.x; x + laenge <= r.x + r.w; x += laenge + gasse) this.put('hecke', x, y, laenge, 12);
+    }
+  }
+
+  baenke(...punkte: readonly (readonly [number, number])[]): void {
+    for (const [x, y] of punkte) this.put('bank', x, y, 34, 16);
+  }
+
+  /** Laternen auf den Gehwegen, je Straße abwechselnd auf beiden Seiten. */
+  laternen(schritt = 360): void {
+    for (const r of this.k.roads) {
+      if (r.sidewalks === 'none') continue;
+      const ab = (r.width ?? ROAD_CLASS_WIDTH[r.roadClass]) / 2 + 8;
+      let i = 0;
+      for (let t = r.from + 140; t < r.to - 80; t += schritt / 2, i++) {
+        const quer = r.at + (i % 2 ? ab : -ab) - 5;
+        if (r.axis === 'h') this.put('laterne', t - 5, quer, 10, 10);
+        else this.put('laterne', quer, t - 5, 10, 10);
+      }
+    }
+  }
+}

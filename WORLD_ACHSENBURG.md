@@ -1,8 +1,8 @@
 # Spielwelt Achsenburg (Welt 3) – Weltkonzept
 
-**Stand:** 21.12.2026 · **Status:** Konzept (Paket W3-1), **nicht gebaut**; vom Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1) · **Grundlage:** `DECISIONS.md` „Welten 3 und 4 Achsenburg und Wurzelburg“ (WK-E1 bis WK-E3, AB-E1 bis AB-E4), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
+**Stand:** 21.12.2026 · **Status:** Konzept (Paket W3-1), Karte seit 21.12.2026 begehbar (W3-2, W34-A2, zur Abnahme), alles Übrige **nicht gebaut**; vom Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1) · **Grundlage:** `DECISIONS.md` „Welten 3 und 4 Achsenburg und Wurzelburg“ (WK-E1 bis WK-E3, AB-E1 bis AB-E4), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die geplante Spielwelt Achsenburg. Nichts davon ist im Spiel umgesetzt. Fachliche Inhalte stehen in `CURRICULUM_ACHSENBURG.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_TERMSTADT.md`.
+Dieses Dokument beschreibt die geplante Spielwelt Achsenburg. Umgesetzt ist die begehbare Karte (`src/world/maps/achsenburg/`, Gesamtplan `docs/achsenburg/gesamtplan.png`) ohne Lehrkräfte, Aufträge, Innenräume und besondere Orte. Fachliche Inhalte stehen in `CURRICULUM_ACHSENBURG.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_TERMSTADT.md`.
 
 **Lesart der Kennzeichen:** ohne Kennzeichen = Vorschlag zur Abnahme; **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W3-2) oder später entschieden.
 
