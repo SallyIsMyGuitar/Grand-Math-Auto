@@ -4,6 +4,7 @@ import { isEditableTarget } from '../input/keyboard';
 import type { ActionId, InputState } from '../input/InputState';
 import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type MissionController } from '../missions/controller';
 import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
+import { XP_REWARD } from '../missions/balancing';
 import { abandonMission } from '../missions/state';
 import type { MissionRecipe, MissionSize, MissionStage } from '../missions/types';
 import { encodeProgress, isTeacherId, specialUnlocked, stageUnlocked, type ProgressStore } from '../progress';
@@ -15,7 +16,8 @@ import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
 import { FIGUR_EREIGNIS } from './figurenauswahl';
 import { stilWahl } from '../scenes/glatt/stil';
 import { spielNeuBeginnen } from './neuBeginnen';
-import { Einblendungen, einblendungenFuer, type Einblendung } from './einblendungen';
+import { Einblendungen, einblendungenFuer, SICHERN_HINWEIS, type Einblendung } from './einblendungen';
+import { MissionErfolgAnzeige } from './missionErfolg';
 import { zieleVereinen } from '../missions/ziele';
 import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
@@ -87,6 +89,10 @@ export class Hud {
   private readonly cleanups: (() => void)[] = [];
   /** SP-3: kurze Einblendungen zu Fortschrittsereignissen. */
   private einblendungen: Einblendungen | null = null;
+  /** EA-1: große Erfolgsanimation nach einer abgeschlossenen Mission. */
+  private erfolg: MissionErfolgAnzeige | null = null;
+  /** Titel des zuletzt geöffneten Auftrags (für die Erfolgsanimation). */
+  private auftragTitel = '';
   /** SP-4: Abenteuerbuch (nur mit Fortschritt). */
   private buch: Abenteuerbuch | null = null;
   private karte: Entdeckerkarte | null = null;
@@ -320,6 +326,16 @@ export class Hud {
         this.progress.onChange((_s, events) => einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id))),
         () => einblendungen.destroy(),
       );
+      // EA-1: Aufträge melden den Abschluss noch in der Ergebnisübersicht; die Animation startet nach „Weiterspielen“.
+      // Schritte einer Spezialmission und Zugangsrätsel zählen nicht (Spezialmission: siehe spezialMeldung).
+      const erfolg = new MissionErfolgAnzeige(root, () => this.einblendungenSperren());
+      this.erfolg = erfolg;
+      this.cleanups.push(
+        this.missions.onCompleted((e) => {
+          if (!e.mission.zweck) erfolg.zeigen({ titel: this.auftragTitel, xp: e.evaluation.xp });
+        }),
+        () => erfolg.destroy(),
+      );
     }
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
     // SP-6: Spezialmissionen – Start und Abbruch im Dialog der Lehrkraft und im Menü, Meldungen als Einblendung.
@@ -415,6 +431,22 @@ export class Hud {
     this.einblendungen?.zeigen(items);
   }
 
+  /** Läuft gerade die Erfolgsanimation (EA-1)? Mia spricht erst danach. */
+  get erfolgLaeuft(): boolean {
+    return this.erfolg?.laeuft ?? false;
+  }
+
+  /** Overlay offen (`true`) bzw. geschlossen: Erfolgsanimation und Einblendungen ruhen bzw. laufen weiter. */
+  private meldungenSperren(gesperrt: boolean): void {
+    this.erfolg?.setGesperrt(gesperrt);
+    this.einblendungenSperren();
+  }
+
+  /** Einblendungen warten, solange ein Overlay offen ist oder die Erfolgsanimation läuft (EA-1). */
+  private einblendungenSperren(): void {
+    this.einblendungen?.setGesperrt(this.paused || this.erfolgLaeuft);
+  }
+
   private listen(target: EventTarget, type: string, handler: (e: Event) => void, capture = false): void {
     target.addEventListener(type, handler, capture);
     this.cleanups.push(() => target.removeEventListener(type, handler, capture));
@@ -464,7 +496,8 @@ export class Hud {
         this.einblendungen?.zeigen([{ text: m.text }]);
         break;
       case 'abgeschlossen':
-        this.einblendungen?.zeigen([{ text: m.mission.abschluss }]);
+        this.erfolg?.zeigen({ titel: m.mission.titel, xp: XP_REWARD.specialMission });
+        this.einblendungen?.zeigen([{ text: m.mission.abschluss, zusatz: SICHERN_HINWEIS }]);
         break;
       case 'abgebrochen':
         this.einblendungen?.zeigen([{ text: 'Spezialmission abgebrochen', zusatz: 'Du kannst sie bei der Lehrkraft neu starten.' }]);
@@ -544,7 +577,7 @@ export class Hud {
     }
     // Gleiche Pause wie beim Öffnen eines Overlays; die Rückkehr läuft über returnToWorld → closeOverlay.
     this.paused = true;
-    this.einblendungen?.setGesperrt(true);
+    this.meldungenSperren(true);
     this.previousFocus = null;
     this.onPauseChange(true);
     this.openMissionOverlay(providerId, result.event);
@@ -1035,6 +1068,7 @@ export class Hud {
    * ausdrücklich zurückgesetzt. Schlägt das Öffnen fehl, wird die Mission verworfen und der Dialog wieder angezeigt.
    */
   private openMissionOverlay(providerId: string, event: MissionAcceptedEvent): void {
+    this.auftragTitel = event.definition.title;
     this.input.setLocked(true); // setzt Tastatur, Joystick, Touch, L/P, Flanken und Autorepeat-Zustand zurück
     try {
       this.dialog.hidden = true;
@@ -1084,7 +1118,7 @@ export class Hud {
 
   private openOverlay(overlay: HTMLElement, focusTarget: HTMLElement): void {
     this.paused = true;
-    this.einblendungen?.setGesperrt(true);
+    this.meldungenSperren(true);
     // Gesperrt + zurückgesetzt: Pause nimmt Tastatur, Touch und vorgemerkte Aktionen weg (in beide Richtungen).
     this.input.setLocked(true);
     // Fokus merken, bevor der Hintergrund gesperrt wird (inert entzieht dem Element den Fokus).
@@ -1100,7 +1134,7 @@ export class Hud {
   private closeOverlay(): void {
     const overlay = this.activeOverlay;
     this.paused = false;
-    this.einblendungen?.setGesperrt(false);
+    this.meldungenSperren(false);
     // Entsperren setzt erneut zurück: nichts, was während des Overlays gehalten wurde, wirkt danach weiter.
     this.input.setLocked(false);
     if (overlay) overlay.hidden = true;

@@ -37,6 +37,8 @@ export interface TutorialHud {
   /** Menü, Dialog oder Buch offen (Welt pausiert). */
   readonly isPaused: boolean;
   readonly inWeltenauswahl: boolean;
+  /** Erfolgsanimation läuft: Mia wartet mit ihrem Satz. */
+  readonly erfolgLaeuft: boolean;
   einfuehrung: HudEinfuehrung | null;
   setPaused(paused: boolean): void;
   einblenden(items: readonly Einblendung[]): void;
@@ -268,6 +270,7 @@ export class TutorialSteuerung implements HudEinfuehrung {
   }
 
   private bestaetigen(): void {
+    if (this.hud.erfolgLaeuft) return;
     if (this.stand === 'freuen' || this.stand === 'abschied') this.bestaetigt = true;
   }
 
@@ -384,7 +387,7 @@ export class TutorialSteuerung implements HudEinfuehrung {
     const laufhilfe = this.stand === 'ankommen' && this.weg < LAUF_WEG && !this.hud.isPaused;
     setzeVerborgen(this.tastenHilfe, !laufhilfe);
 
-    const satz = this.hud.isPaused || this.hud.inWeltenauswahl ? null : this.miaSatz();
+    const satz = this.hud.isPaused || this.hud.inWeltenauswahl || this.hud.erfolgLaeuft ? null : this.miaSatz();
     if (satz !== this.gezeigt) {
       this.gezeigt = satz;
       blase.hidden = satz === null;

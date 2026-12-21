@@ -1808,3 +1808,9 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | TU-E8 | Der XP-Balken füllt sich nach jedem Auftrag erst bei der Rückkehr in die Stadt, damit der Zuwachs zu sehen ist (gilt auch außerhalb der Einführung). | `hud.ts` |
 | TU-E9 | Umsetzungsdetails, vom Game Director nicht gesondert entschieden: „Ausblenden“ entfällt, weil die Sprechblase nichts verdeckt, was bedient werden muss; bei offenem Dialog oder Aufgabenfenster ist „Einführung überspringen“ gesperrt und nach dem Schließen wieder da. TU-E3 (Merker nur im Tab) und TU-E4 gelten weiter. Review durch Claude, nicht unabhängig (M-E9). | TU-2 |
 | TU-F1 | Texte der Einführung (Mia, Frau Bruchmann, Eingabezeilen, Tipps, Einblendungen) am 21.12.2026 vom Game Director abgenommen, Sprechblase im Panel-Stil der Dialoge („passt“), Merge-Go zu PR #131. Der Test auf einem echten iPad steht aus. | `PRUEFVORLAGE_TUTORIAL.md` |
+
+## Erfolgsanimation nach Missionen (21.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| EA-A1 | Auftrag des Game Directors vom 21.12.2026: „ist eine mission erfolgreich beendet, soll eine kurze animation wie in gta san andreas erscheinen“. | – |
+| EA-1 | Umsetzung (Go des Game Directors am 21.12.2026: „passe alles so an wie du es für richtig hältst, go“; Gestaltung dem Entwickler überlassen): großer Schriftzug „MISSION GESCHAFFT!“ in der vorhandenen Pixelschrift mit Titel und hochzählenden XP, etwa 4 s nach der Rückkehr in die Welt. Nur das Prinzip der Vorlage, keine fremde Schrift, Grafik oder Melodie. Gilt für alle vollständig bearbeiteten Aufträge (auch ohne Stern) und für Spezialmissionen nach dem Finale; nicht für Abbrüche, Zwischenschritte, Zugangsrätsel, Begebenheiten und Belohnungsspiele. Kein Ton, solange keine Audioimplementierung beauftragt ist (ZH-R08). | `src/ui/missionErfolg.ts`, `missionErfolg.css`, `hud.ts`, `einblendungen.ts` |

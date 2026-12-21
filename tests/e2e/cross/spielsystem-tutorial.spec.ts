@@ -74,7 +74,11 @@ test('Mia führt vom Brunnen zum ersten Auftrag, schenkt das Buch und erklärt d
   // Zurück in der Stadt: XP erst jetzt im Statusblock, Mia freut sich.
   const xpVorher = await page.getByTestId('rang-xp').textContent();
   await activate(page, 'continue');
+  // Erst die Erfolgsanimation (EA-1), dann spricht Mia.
+  await expect(page.getByTestId('mission-erfolg')).toBeVisible();
+  await expect(tutorial(page)).toBeHidden();
   await schritt(page, 'freuen');
+  await expect(page.getByTestId('mission-erfolg')).toBeHidden();
   await expect(page.getByTestId('rang-xp')).not.toHaveText(xpVorher!);
   await expect(page.getByTestId('rang-anzeige')).toHaveClass(/tutorial-ziel/);
   await expect(page.getByTestId('buch-button')).toBeHidden();
