@@ -6,6 +6,10 @@ import { PROD_PORT } from './ports';
 async function welt1(page: import('@playwright/test').Page): Promise<void> {
   await expect(page.getByTestId('weltenauswahl')).toBeVisible();
   await page.getByTestId('welt-1').click();
+  // FA-E4: Ein neues Spiel beginnt im regulären Build mit der Figurenauswahl (Standardfigur vorausgewählt).
+  await expect(page.getByTestId('figurenauswahl')).toBeVisible();
+  await page.getByTestId('fa-ok').click();
+  await expect(page.getByTestId('figurenauswahl')).toBeHidden();
   await expect(page.getByTestId('weltenauswahl')).toBeHidden();
 }
 
