@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unveröffentlicht – Anforderungsniveau Zahlenheim (AN-1, 21.12.2026, 0.9.0-prototype unverändert)
-- Alle 41 Generatorfamilien gegen LehrplanPLUS Realschule 5/6 und die Zielgruppe Jahrgangsstufe 7 geprüft. Themen passen; zu leichte, triviale oder unnötig sperrige Aufgaben angepasst (AN-E1 bis AN-E6).
+- Alle 41 Generatorfamilien gegen LehrplanPLUS Realschule 5/6 und die Zielgruppe Jahrgangsstufe 7 geprüft. Themen passen; zu leichte, triviale oder unnötig sperrige Aufgaben angepasst (AN-E1 bis AN-E6), abgenommen AN-F1.
 - Ganze Zahlen verlangen negative Zahlen, neue Sachaufgaben Quiz, Konto, Tauchboot und Kühlraum; Brüche mit Hauptnenner höchstens 60; Größen in Kommaschreibweise und mit Einheiten derselben Größenart; Flächen aus Kästchen mit 2 bis 5 cm Kantenlänge; Diagrammvergleich mit drei Werten; Radien und Preise mit Komma.
 - Behoben: M05-GRO-05 Niveau 1 fragte manchmal nach derselben Anzahl wie gegeben (Befund aus NS-1).
 - Ortstexte angepasst (Blumenstand, Post, Pfarrfest, Supermarkt, Laden, Obststand, Kästchenaufgaben); Klassen 7a bis 7c statt 5a bis 6b.

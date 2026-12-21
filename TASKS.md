@@ -22,7 +22,6 @@ Stand: 21.12.2026
 | Belohnungsspiele | Freischaltgrenzen, Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
 | Fahrzeuge auf dem iPad | Neue Fahrzeuge im glatten Stil (FZ-1) auf einem echten iPad ansehen: Wirkung neben Gebäuden und Figuren, stufenlose Drehung beim Fahren | `OPTIK_ZAHLENHEIM.md` 8 |
 | HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
-| Anforderungsniveau Zahlenheim (AN-1) | Angepasste Aufgaben der betroffenen Lehrkraft-, Orts- und Marktaufträge abnehmen (ersetzen in den älteren Prüfvorlagen die gleichnamigen Varianten) | Projektordner `niveau7/`, DECISIONS AN-E1 bis AN-E6 |
 | NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
 | Szenen neue Gebäude und Spezialmissionen (NS-2) | Prüfvorlage abnehmen: 35 Aufträge der neuen Gebäude (getauschte Familien NS-E4) und Beispielaufgaben der 18 eingekleideten Spezialschritte | Projektordner `ns2/`, `GEBAEUDE_INNENRAEUME.md` NS-2 |
 | Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |

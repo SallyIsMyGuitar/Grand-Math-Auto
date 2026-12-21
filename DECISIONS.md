@@ -1799,7 +1799,7 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | FA-E6 | Grafikspeicher: Es lebt genau eine Spielertextur (rund 0,9 MB); beim Wechsel wird sie ersetzt und die alte freigegeben. Das Fahrrad mit Fahrer zeigt Oberteil- und Haarfarbe sowie die Mütze nur bei der Frisur „Schirmmütze“. Review durch Claude, nicht unabhängig (M-E9). | `glattFiguren.ts`, `glattFahrzeuge.ts` |
 
 ## Anforderungsniveau Zahlenheim (AN-1, 21.12.2026, Game Director)
-Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, Mathematik 5 und 6 (abgerufen am 21.12.2026). AN-E1 bis AN-E6 sind Vorschläge zur Bestätigung durch den Game Director; nichts ist damit fachlich freigegeben.
+Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, Mathematik 5 und 6 (abgerufen am 21.12.2026). Vom Game Director am 21.12.2026 abgenommen (AN-F1).
 
 | ID | Entscheidung | Folge |
 |---|---|---|
@@ -1810,3 +1810,4 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | AN-E4 | Größen: Einheit wählen mit Ablenkern derselben Größenart; „Maßzahl und Maßeinheit“ als gleiche Größe in anderer Einheit; Rechnen in Kommaschreibweise statt „4 ℓ + 8 ℓ“, keine Cent-Beträge; Dreisatz nie mit gleicher Anzahl. | `gro01.ts`, `gro03.ts`, `gro05.ts`, `bausteine.ts`, `katalog.ts` |
 | AN-E5 | Rechenschritt statt Ablesen: Kästchen mit 2 bis 5 cm Kantenlänge (GEO-03), zwei Werte zusammen gegen einen dritten statt größter/kleinster Wert (DAT-01), Längen- und Winkeltreue mit Umfang bzw. Teilwinkel (SYM-01), Radien und Preise mit Komma (FIG-03, ALG-01). | jeweiliger Generator, Antwortart `dezimal` in `zwHelpers.ts` |
 | AN-E6 | Kontexte: Klassen 7a bis 7c und „7./8. Klassen“ statt 5a bis 6b. | `dat01.ts`, `dat02.ts`, `dat04.ts`, `frac03.ts`, `katalog.ts` |
+| AN-F1 | Der Game Director hat die Prüfvorlage zu AN-1 und damit AN-E1 bis AN-E6 abgenommen („passt“, 21.12.2026). | Merge freigegeben; Katalogstatus in `CURRICULUM.md` unverändert |
