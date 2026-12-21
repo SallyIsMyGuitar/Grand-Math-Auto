@@ -48,7 +48,7 @@ Vier eigenständige, vollständig fiktive Städte mit kumulativem Grundwissen [N
 | Welt 3 | Achsenburg | 5 + 6 + 7 + 8 | Jahrgangsstufe 9 |
 | Welt 4 | Wurzelburg | 5 + 6 + 7 + 8 + 9 | Jahrgangsstufe 10 |
 
-**Termstadt (Welt 2):** Konzept in `WORLD_TERMSTADT.md`, Fachkatalog Jahrgangsstufe 7 in `CURRICULUM_TERMSTADT.md` (W-E1 bis W-E10, 21.12.2026); noch nicht gebaut und nicht fachlich freigegeben.
+**Termstadt (Welt 2):** Konzept in `WORLD_TERMSTADT.md`, Fachkatalog Jahrgangsstufe 7 in `CURRICULUM_TERMSTADT.md` (W-E1 bis W-E10, 21.12.2026); Karte begehbar (W2-3), noch ohne Lehrkräfte und Aufträge; nicht fachlich freigegeben.
 
 **Achsenburg (Welt 3) und Wurzelburg (Welt 4):** Konzepte in `WORLD_ACHSENBURG.md` und `WORLD_WURZELBURG.md`, Fachkataloge der Jahrgangsstufen 8 und 9 in `CURRICULUM_ACHSENBURG.md` und `CURRICULUM_WURZELBURG.md` (WK-E1 bis WK-E3, AB-E1 bis AB-E4, WB-E1 bis WB-E4, 21.12.2026); noch nicht gebaut und nicht fachlich freigegeben. Die Zuordnung der Inhalte zu den Welten folgt der kumulativen Schnittmenge der Wahlpflichtfächergruppen (WK-E1).
 

@@ -7,7 +7,7 @@ Phaser, TypeScript (strict), Vite, HTML/CSS, KaTeX, SVG, Vitest, Playwright, Git
 ## Module
 | Modul | Aufgabe | Grenze |
 |---|---|---|
-| `src/world` | Kartenformat `WorldSpecV2`, Ableitung von Geometrie, Kollision und Darstellung, Kartenregister (`maps/zahlenheim`) | keine Mathematiklogik |
+| `src/world` | Kartenformat `WorldSpecV2`, Ableitung von Geometrie, Kollision und Darstellung, Kartenregister (`maps/zahlenheim`, `maps/termstadt`) | keine Mathematiklogik |
 | `src/entities` | Spielfigur, Fahrzeugphysik (`VEHICLE_PARAMS` je Fahrzeugart) | – |
 | `src/game` | `GameCore` (Simulation, Interaktion, Türen, Entdeckung), Kamera, feste Zeitschritte, Navi der Spezialmissionen (`navi.ts`, `naviWelt.ts`: Wegnetz, Route, Türwahl) | Phaser-unabhängig |
 | `src/input` | Tastatur, Joystick, Touch auf gemeinsame Aktionen (`InputState`) | Reset bei Fokusverlust |

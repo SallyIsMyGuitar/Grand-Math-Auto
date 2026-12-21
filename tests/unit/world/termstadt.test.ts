@@ -1,7 +1,10 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CAR, createVehicle, vehicleOverlapsAny } from '../../../src/entities/vehicle';
 import { analyzePedestrianReach, buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { followPath, pursuit, ramBoundaries, runVehicleReplay } from '../../../src/world/analysis/replay';
+import { planSvg } from '../../../src/world/analysis/planSvg';
 import { planEscape } from '../../../src/world/analysis/vehicleGraph';
 import { MAP_REGISTRY } from '../../../src/world/maps';
 import { buildTermstadtSpec, TERMSTADT_HEIGHT, TERMSTADT_WIDTH } from '../../../src/world/maps/termstadt';
@@ -143,4 +146,16 @@ describe('Termstadt: Fahrzeuge und Weltgrenzen', () => {
     expect(r.runs).toBeGreaterThan(10);
     expect([r.escapes, r.playerEscapes]).toEqual([0, 0]);
   }, 60_000);
+});
+
+describe('Termstadt: Gesamtplan', () => {
+  it('erzeugt einen vollständigen Plan (mit GMA_PLAN_DIR zusätzlich als Datei)', () => {
+    const svg = planSvg(map, { scale: 0.25, labels: true });
+    expect(svg).toContain('Rathaus');
+    const dir = process.env['GMA_PLAN_DIR'];
+    if (dir) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'termstadt-plan.svg'), svg);
+    }
+  });
 });

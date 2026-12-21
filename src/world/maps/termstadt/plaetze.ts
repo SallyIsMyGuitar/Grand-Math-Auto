@@ -51,6 +51,6 @@ export function addPlaetze(k: MapKit): void {
 
   // Absperrungen am Ende der Ausfallstraßen; `sperre-ost` trägt die Warnlichter des Bahnübergangs
   k.fence('sperre-nord', 2992, 336, 128, 16);
-  k.fence('sperre-west', 272, 1904, 80, 192);
-  k.fence('sperre-ost', 6032, 1920, 80, 160);
+  k.fence('sperre-west', 336, 1904, 16, 192);
+  k.fence('sperre-ost', 6032, 1920, 16, 160);
 }

@@ -37,19 +37,17 @@ const fokusProtokoll = async (page: Page): Promise<void> => {
 };
 const fokusAussen = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as { __fokusAussen: string[] }).__fokusAussen);
 
+/** Wählbare Welten in Kartenreihenfolge (Stand des Kartenregisters). */
+const OFFENE_WELTEN = ['welt-1', 'welt-2'] as const;
+
 /** Prüft jedes einzelne Tab und Shift+Tab: der Fokus bleibt nach jedem Tastendruck in der Auswahl. */
 async function pruefeFokusfalle(page: Page): Promise<void> {
   await expect(page.getByTestId('welt-1')).toBeFocused();
-  // Bedienbar sind Welt 1 und „Spielstand laden“ (SP-2); Platzhalter sind deaktiviert. Der Fokus wechselt zyklisch zwischen beiden.
+  // Bedienbar sind die wählbaren Welten und „Spielstand laden“ (SP-2); Platzhalter sind deaktiviert. Der Fokus läuft im Kreis.
+  const kreis = [...OFFENE_WELTEN, 'wa-laden-knopf'];
   const folge: [string, string][] = [
-    ['Tab', 'wa-laden-knopf'],
-    ['Shift+Tab', 'welt-1'],
-    ['Tab', 'wa-laden-knopf'],
-    ['Tab', 'welt-1'],
-    ['Tab', 'wa-laden-knopf'],
-    ['Shift+Tab', 'welt-1'],
-    ['Shift+Tab', 'wa-laden-knopf'],
-    ['Shift+Tab', 'welt-1'],
+    ...[...kreis.slice(1), kreis[0]!].map((ziel): [string, string] => ['Tab', ziel]),
+    ...[...kreis].reverse().map((ziel): [string, string] => ['Shift+Tab', ziel]),
   ];
   for (const [taste, ziel] of folge) {
     await page.keyboard.press(taste);
@@ -74,7 +72,7 @@ async function zurWeltenauswahl(page: Page): Promise<void> {
 }
 
 test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
-  test('beim Spielstart: Titel, vier Weltkarten, nur Welt 1 spielbar; noch keine Spielinstanz', async ({ page }) => {
+  test('beim Spielstart: Titel, vier Weltkarten, Welt 1 spielbar, Welt 2 begehbar; noch keine Spielinstanz', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -83,9 +81,9 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     await expect(auswahl.getByRole('heading', { level: 1 })).toHaveText('Grand Math Auto');
     const erwartet = [
       ['welt-1', 'Welt 1', 'Grundwissen 5/6', 'Spielen'],
-      ['welt-2', 'Welt 2', 'Grundwissen 7', 'In Arbeit'],
-      ['welt-3', 'Welt 3', 'Grundwissen 8', 'In Arbeit'],
-      ['welt-4', 'Welt 4', 'Grundwissen 9', 'In Arbeit'],
+      ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'Erkunden'],
+      ['welt-3', 'Welt 3', 'Grundwissen 5–8', 'In Arbeit'],
+      ['welt-4', 'Welt 4', 'Grundwissen 5–9', 'In Arbeit'],
     ] as const;
     for (const [id, nummer, umfang, status] of erwartet) {
       const k = page.getByTestId(id);
@@ -93,7 +91,7 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
       await expect(k).toContainText(nummer);
       await expect(k).toContainText(umfang);
       await expect(k.locator('.wa-status')).toHaveText(status);
-      if (id === 'welt-1') await expect(k).toBeEnabled();
+      if ((OFFENE_WELTEN as readonly string[]).includes(id)) await expect(k).toBeEnabled();
       else await expect(k).toBeDisabled();
     }
     await expect(page.getByTestId('welt-1')).toContainText('Zahlenheim');
@@ -139,6 +137,31 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     expect(z).toMatchObject({ sichtbar: false, schlaeft: false, laeuft: true, canvasAnzahl: 1, hudVerborgen: false, szenen: 1 });
     expect(errors).toEqual([]);
   });
+
+  for (const [id, name, ortsteil] of [['welt-2', 'Termstadt', 'Altstadt']] as const) {
+    test(`${name} ist begehbar: Start über die Weltenauswahl, die Spielfigur läuft über den Startplatz`, async ({ page, keys }) => {
+      test.slow();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto('/');
+      await page.getByTestId(id).click();
+      await page.waitForFunction(() => (window as any).__gma?.isRunning() && (window as any).__gma.snapshot().simSteps > 0);
+      await expect(page.getByTestId('world-label')).toContainText(name);
+      await expect(page.locator('#hud')).toContainText(ortsteil);
+      const vorher = await snap(page);
+      await keys.down('KeyD');
+      await page.waitForFunction((s0) => (window as any).__gma.snapshot().simSteps > s0 + 60, vorher.simSteps);
+      await keys.up('KeyD');
+      expect((await snap(page)).player.x).toBeGreaterThan(vorher.player.x + 40);
+      // Zurück zur Auswahl und in Welt 1: Es bleibt bei einer Spielinstanz.
+      await zurWeltenauswahl(page);
+      await expect(page.getByTestId(id)).toBeFocused();
+      await waehleWelt1(page);
+      await expect(page.getByTestId('world-label')).toContainText('Zahlenheim');
+      await expect(page.locator('#game canvas')).toHaveCount(1);
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('Tastatur: Fokus auf Welt 1, Enter startet; sichtbarer Fokusrahmen', async ({ page }) => {
     await page.goto('/');
