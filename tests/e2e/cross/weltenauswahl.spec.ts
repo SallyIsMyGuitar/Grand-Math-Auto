@@ -38,7 +38,7 @@ const fokusProtokoll = async (page: Page): Promise<void> => {
 const fokusAussen = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as { __fokusAussen: string[] }).__fokusAussen);
 
 /** Wählbare Welten in Kartenreihenfolge (Stand des Kartenregisters). */
-const OFFENE_WELTEN = ['welt-1', 'welt-3', 'welt-4'] as const;
+const OFFENE_WELTEN = ['welt-1', 'welt-2', 'welt-3', 'welt-4'] as const;
 
 /** Prüft jedes einzelne Tab und Shift+Tab: der Fokus bleibt nach jedem Tastendruck in der Auswahl. */
 async function pruefeFokusfalle(page: Page): Promise<void> {
@@ -72,7 +72,7 @@ async function zurWeltenauswahl(page: Page): Promise<void> {
 }
 
 test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
-  test('beim Spielstart: Titel, vier Weltkarten, Welt 1 spielbar, Welten 3 und 4 begehbar; noch keine Spielinstanz', async ({ page }) => {
+  test('beim Spielstart: Titel, vier Weltkarten, Welt 1 spielbar, Welten 2 bis 4 begehbar; noch keine Spielinstanz', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -81,7 +81,7 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     await expect(auswahl.getByRole('heading', { level: 1 })).toHaveText('Grand Math Auto');
     const erwartet = [
       ['welt-1', 'Welt 1', 'Grundwissen 5/6', 'Spielen'],
-      ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'In Arbeit'],
+      ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'Erkunden'],
       ['welt-3', 'Welt 3', 'Grundwissen 5–8', 'Erkunden'],
       ['welt-4', 'Welt 4', 'Grundwissen 5–9', 'Erkunden'],
     ] as const;
@@ -138,7 +138,7 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const [id, name, ortsteil] of [['welt-3', 'Achsenburg', 'Altstadt am Ursprung'], ['welt-4', 'Wurzelburg', 'Altstadt']] as const) {
+  for (const [id, name, ortsteil] of [['welt-2', 'Termstadt', 'Altstadt'], ['welt-3', 'Achsenburg', 'Altstadt am Ursprung'], ['welt-4', 'Wurzelburg', 'Altstadt']] as const) {
     test(`${name} ist begehbar: Start über die Weltenauswahl, die Spielfigur läuft über den Startplatz`, async ({ page, keys }) => {
       test.slow();
       const errors: string[] = [];

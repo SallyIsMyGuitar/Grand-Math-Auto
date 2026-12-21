@@ -49,6 +49,28 @@ export const FASSADE_JE_MODUL: Readonly<Record<string, FassadenArt>> = {
   vereinsheim: 'bauernhaus',
   eiskeller: 'stein',
   labor: 'modern',
+  // Termstadt (W2-3)
+  stadtarchiv: 'schule',
+  kaufhaus: 'markt',
+  cafe: 'laden',
+  buchladen: 'laden',
+  stadtkirche: 'kirche',
+  stadtmauer: 'stein',
+  torturm: 'stein',
+  sternwarte: 'stein',
+  aussichtsturm: 'stadel',
+  burgruine: 'stein',
+  gasthaus: 'bauernhaus',
+  bahnhof: 'rathaus',
+  sparkasse: 'modern',
+  hotel: 'putz',
+  lokschuppen: 'halle',
+  schulzentrum: 'schule',
+  wohnblock: 'putz',
+  tribuene: 'halle',
+  strandbad: 'putz',
+  bootshaus: 'stadel',
+  wasserturm: 'stein',
 };
 
 export const fassadenArt = (s: BuildingStyle): FassadenArt => FASSADE_JE_MODUL[s.module] ?? 'putz';
