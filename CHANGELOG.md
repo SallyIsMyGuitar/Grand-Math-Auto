@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Welt 2 Termstadt: Fachkatalog und Weltkonzept (W2-0, W2-1, 21.12.2026, 0.9.0-prototype unverändert)
+- Neu `CURRICULUM_TERMSTADT.md`: Grundwissen der Jahrgangsstufe 7 als gemeinsame Schnittmenge der Wahlpflichtfächergruppen I und II/III (40 Kompetenzen GW7-01 bis GW7-40 mit Quelle und Seite), Zuordnung zu zwölf Lehrkräften, Inhalte nur der Gruppe I, sechs Kandidaten für Ergänzungen (Aufnahme offen). Nicht fachlich freigegeben.
+- Neu `WORLD_TERMSTADT.md` und `docs/termstadt/stadtplan-skizze.png`: Flussstadt mit sechs Stadtbereichen, Lehrkraftstandorte, Größenrichtwert 6400 × 4800, besondere Orte als Beispiele, Wiederverwendung aus Zahlenheim, Paketfolge W2-0 bis W2-9.
+- DECISIONS „Welt 2 Termstadt“ (W2-A1, W-E1 bis W-E10, W2-Q1, W2-S1); K-I durch W-E8 entschieden. Quellen in `CURRICULUM_SOURCES.md`, offene Punkte in `TASKS.md`, Verweise in `GDD.md` und `CURRICULUM.md`.
+- Kein Code geändert; Termstadt ist nicht spielbar.
+
 ## Unveröffentlicht – Szenen für neue Gebäude und Spezialmissionen (NS-2, 21.12.2026, 0.9.0-prototype unverändert)
 - Die 35 Aufträge der neuen Gebäude stellen ihre Aufgaben in der Sprache ihres Ortes: Wassertiefen im Weiher, Pfandkasse im Getränkemarkt, Beetreihen in der Gärtnerei, Fahrgäste im Bus, Briefe und Pakete in der Post, Löscheimer bei der Feuerwehr.
 - Die Aufgaben der Spezialmissionen passen jetzt zum Schauplatz im Dialog (18 Schritte, z. B. Kreidekartons im Materialraum, Pizza beim Stadtfest, Zahlenschloss im Labor); Dialoge unverändert.
