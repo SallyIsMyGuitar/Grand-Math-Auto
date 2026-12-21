@@ -190,7 +190,7 @@ Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuc
 - **Abenteuerbuch:** Knopf, Tasten B und M sowie Minimap öffnen es erst ab dem Geschenk; nach dem Überspringen sofort. Beim Wiederholen bleibt es da.
 - **Anzeige** (`src/ui/tutorial.ts`, `tutorial.css`, Texte `src/tutorial/texte.ts`): Sprechblase im Pixelrahmen der Dialoge (Name in „Press Start 2P“, gelbe Taste) über Mias Kopf, nur in der laufenden Welt, nie über Dialogen. Ist Mia nicht im Bild (Innenraum, Fahrzeug), steht die Blase oben in der Mitte. „Weiter“ (auch Enter oder Mia ansprechen) nur bei Sätzen ohne Handlung. „Einführung überspringen“ steht unter dem Statusblock; bei offenem Dialog oder Aufgabenfenster ist es wie das übrige HUD gesperrt. Das gebrauchte HUD-Element pulsiert gelb, ohne Bewegung bei `prefers-reduced-motion`.
 - **Ersthinweise** (nur in einem neuen Spiel, einmalig je Tab): erstes Fahrzeug in Reichweite, erster Innenraum; über die vorhandenen Einblendungen.
-- Texte zur Abnahme: `PRUEFVORLAGE_TUTORIAL.md`. Tests: `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts`.
+- Texte (abgenommen, TU-F1): `PRUEFVORLAGE_TUTORIAL.md`. Tests: `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts`.
 
 ## 9b. Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026)
 - **Wann:** „Wer bist du?“ beim Neubeginn von Welt 1 vor dem Tutorial (kein Fortschritt, keine gewählte Figur, kein Tutorialmerker im Tab); jederzeit im Menü „Figur ändern“ (mit „Abbrechen“, Esc schließt). Nicht nach dem Laden eines Codes. Nur im glatten Stil; im E2E-Build nur mit `?figur=an`.
