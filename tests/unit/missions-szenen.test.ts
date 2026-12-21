@@ -11,7 +11,9 @@ import { einkleiden, SZENEN } from '../../src/missions/szenen';
 import { numerus } from '../../src/missions/szenen/einkleidung';
 import type { MissionDefinition, MissionRecipe } from '../../src/missions/types';
 
-const ORTSAUFTRAEGE: readonly MissionRecipe[] = [...npcMissionRecipes, ...marktMissionRecipes];
+const ALLE_ORTSAUFTRAEGE: readonly MissionRecipe[] = [...npcMissionRecipes, ...marktMissionRecipes];
+/** Aufträge mit Szene. Die 35 vorläufigen Aufträge der neuen Gebäude (GZ) folgen in einem eigenen Schritt (TASKS.md). */
+const ORTSAUFTRAEGE: readonly MissionRecipe[] = ALLE_ORTSAUFTRAEGE.filter((r) => r.pool.some((e) => e.szene !== undefined));
 const SEEDS = 400;
 
 /** Wörter aus den neutralen Generatorkontexten, die in einer Szene nicht mehr vorkommen dürfen. */
@@ -30,6 +32,13 @@ function eingekleidete(recipeId: string, entryIndex: number): { roh: MathTask; n
 }
 
 describe('NS-1 Szenenkatalog', () => {
+  it('die 40 Orts-Aufträge von NS-1 haben eine Szene, ohne Szene sind nur die neuen GZ-Aufträge', () => {
+    expect(ORTSAUFTRAEGE).toHaveLength(40);
+    for (const r of ALLE_ORTSAUFTRAEGE) {
+      const mitSzene = r.pool.filter((e) => e.szene !== undefined).length;
+      expect([0, r.pool.length], r.id).toContain(mitSzene);
+    }
+  });
   it('jeder Orts-Auftrag nennt eine bekannte Szene, die alle seine Familien einkleidet', () => {
     for (const r of ORTSAUFTRAEGE) {
       for (const e of r.pool) {

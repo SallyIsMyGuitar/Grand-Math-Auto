@@ -10,7 +10,7 @@ Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors v
 | G-E0 | Z34 und K-S (keine betretbaren Innenräume) sind für Zahlenheim aufgehoben; N17 und N50 gelten wieder (Betreten bewusst über die Aktionstaste, separate Innenräume). Lehrkräfte bleiben im Freien (Z09). |
 | G-E1 | Die NPCs nutzen **vorhandene Generatorfamilien**, passend zum Gebäude ausgewählt; nur Titel, Beschreibung und Begrüßung beziehen sich auf das Gebäude. Keine neuen Generatoren. |
 | G-E2 | Innenräume sind **begehbare Raumkarten** (nicht nur ein Dialog). |
-| G-E3 | Abgelöst durch SM-E1 (17.12.2026): Alte Werkstatt, Labor und Eiskeller sind betretbare Räume ohne Aufträge, offen ab der Entdeckung ihres Orts (`SPIELSYSTEM.md` 7.7). Damit 20 Innenräume. |
+| G-E3 | Abgelöst durch SM-E1 (17.12.2026): Alte Werkstatt, Labor und Eiskeller sind betretbare Räume, offen ab der Entdeckung ihres Orts (`SPIELSYSTEM.md` 7.7); seit GZ-E3 mit je einer zusätzlichen Person mit Auftrag. Seit GZ-E1 36 Innenräume. |
 | G-E4 | Aufträge der NPCs geben **vorläufige XP, aber keinen Stern**; die 24 Sterne und das Meisterabzeichen bleiben an die Lehrkräfte gebunden. |
 
 ## 2. Pakete und Akzeptanzkriterien
@@ -133,6 +133,80 @@ Auftrag des Game Directors vom 17.12.2026: Man soll am Raum erkennen, wo man ist
 - Außentür: Fassadenfeld mit rot-weißem Vordach, Rahmen, Türblatt mit Fenstern, Stufe und Fußmatte; Form in `src/scenes/tuerOptik.ts`, je Türseite gedreht.
 - Fußmatte leuchtet weiß in Spielernähe (112 px), nicht bei verschlossenen besonderen Räumen.
 - Innenausgang mit dunklem Türrahmen und gleicher Fußmatte.
+
+## GZ: Gebäude mit Zweck (GZ-A1, GZ-E1 bis GZ-E4, 20.12.2026)
+Auftrag des Game Directors vom 20.12.2026: „Es gibt immer noch Gebäude, die keinen Zweck erfüllen. Baue das alles aus.“ Rückfragen hat der Game Director ausdrücklich an Claude abgegeben („du entscheidest über Rückfragen selbst“); entschieden wurde jeweils nach der Empfehlung (DECISIONS GZ-A1).
+
+**Bestand vorher:** 16 Gebäude ohne Beschriftung, Tür und Nutzung (Pfarrhaus, Geschäftszeile Nordost, zehn Gewerbehallen, Stall, zwei Hütten am Ortsrand) sowie die drei Spezialräume, in denen man nach der Entdeckung nur reden konnte.
+
+**Jetzt:** 36 betretbare Gebäude mit 37 Türen. Die 16 Gebäude tragen ihre Nutzung als Beschriftung (`ZWECK_LABELS` in `bebauung.ts`), haben einen eigenen Raum in `rooms.ts` und je drei Personen wie G-E5: Haupt-NPC mit Auftrag, Kollegin oder Kollege mit Auftrag, Besuch nur mit Gespräch. Alte Werkstatt, Labor und Eiskeller bekommen nach der Entdeckung je eine zusätzliche Person mit Auftrag; Haupt-NPC, Sperre und Spezialmissionen bleiben unverändert. Wohn- und Bürgerhäuser bleiben Wohnhäuser ohne Innenraum (GZ-E1).
+
+Neue Einrichtung in `interiorView.ts`: Feuerwehrauto, Bus, Fahrrad, Pflanzentisch, Mischpult, Druckmaschine, Solarmodul, Getränkekisten, Postfächer, Angelständer, Förderband; Wandbilder Kletterwand und „On Air“-Leuchte.
+
+Aufträge: 35 neue Rezepte in `npcRecipes.ts` mit `vorlaeufig: true` (GZ-E4): angeboten, aber **nicht** vom Game Director abgenommen. Sie nutzen nur Generatorfamilien, die auch ein Lehrkraft-Auftrag der Stufe 1 nutzt, darunter erstmals in Gebäuden Diagramme, Vierfeldertafel, Zählprinzip, Winkel, Figuren, Kreis, Koordinaten, Symmetrie und Grundkonstruktionen. Kein Stern (G-E4). Die Einkleidung der Aufgaben in die Szene des Gebäudes übernimmt der Thread „NPC-Aufgaben an Umgebung anpassen“ (Szenen-Mechanismus).
+
+### Vorlage zur Abnahme: neue Gebäude
+| Gebäude (Tür) | Person | Begrüßung | Auftrag (Generatoren, Niveau 1) |
+|---|---|---|---|
+| Pfarrhaus (N) | Pfarrsekretärin Frau Kalender | Grüß Gott! Bald ist Pfarrfest. Ich habe lange Listen über Kuchen, Mithelfende und Gäste, aber noch keinen Überblick. | **Das Pfarrfest**: Frau Kalender wertet ihre Listen für das Pfarrfest aus: Lies Säulendiagramme ab und vervollständige Vierfeldertafeln. (M05-DAT-01, M05-DAT-04) |
+| Pfarrhaus (N) | Pfarrer Herr Segen | Der Gemeindesaal bekommt einen neuen Boden, und der Pfarrbrief muss in den Druck. Packen wir es an? | **Gemeindesaal und Pfarrbrief**: Herr Segen plant den neuen Boden und die Termine: Berechne Flächeninhalte von Rechtecken und rechne Größen um. (M05-GEO-02, M05-GRO-02) |
+| Pfarrhaus (N) | Ministrantin | Ich darf beim Pfarrfest die Tombola machen. Hoffentlich gewinnt jemand den Hauptpreis! | nur Gespräch |
+| Post (N) | Postbeamtin Frau Marke | Hallo! Jedes Paket kommt auf die Waage. Gramm, Kilogramm, Porto: Da muss alles stimmen. | **Pakete und Porto**: Frau Marke wiegt Pakete: Wähle passende Einheiten und rechne mit Größen. (M05-GRO-01, M05-GRO-03) |
+| Post (N) | Briefträger Herr Bote | Meine Tour führt durch ganz Zahlenheim. Wie lange brauche ich wohl heute? | **Die Zustelltour**: Herr Bote plant seine Tour: Rechne Zeiten und Längen um und rechne mit dem Dreisatz. (M05-GRO-02, M05-GRO-05) |
+| Post (N) | Kunde | Dieses Paket geht zu meiner Oma. Hoffentlich ist es nicht zu schwer. | nur Gespräch |
+| Druckerei (S) | Drucker Herr Letter | Hier rattern die Maschinen! Ich drucke Plakate für das Stadtfest, groß, größer, am größten. | **Plakate im Großformat**: Herr Letter vergrößert Entwürfe: Arbeite mit dem Maßstab und bestimme die Symmetrieachsen von Figuren. (M05-GRO-04, M06-SYM-02) |
+| Druckerei (S) | Grafikerin Frau Raster | Ich entwerfe Logos und Muster. Spiegelbilder sehen besonders schön aus. | **Logos und Spiegelbilder**: Frau Raster entwirft Muster: Spiegle Punkte an einer Achse und rechne mit direkt proportionalen Zuordnungen. (M06-SYM-01, M06-PROP-02) |
+| Druckerei (S) | Kundin | Ich hole die Einladungen für unsere Hochzeit ab. Zweihundert Stück! | nur Gespräch |
+| Getränkemarkt (S) | Marktleiterin Frau Sprudel | Kisten, Flaschen, Liter: Ich muss genau wissen, wie viel noch im Lager steht. | **Kisten und Liter**: Frau Sprudel zählt das Lager: Rechne Größen um und rechne mit direkt proportionalen Zuordnungen. (M05-GRO-02, M06-PROP-02) |
+| Getränkemarkt (S) | Herr Pfand am Leergut | Am Pfandautomaten kommt jede Flasche zurück. Da rechne ich den ganzen Tag. | **Am Pfandautomaten**: Herr Pfand rechnet das Leergut ab: Rechne nach „Punkt vor Strich“ und erkenne direkte Proportionalität. (M05-INT-03, M06-PROP-01) |
+| Getränkemarkt (S) | Kunde | Drei Kisten Apfelschorle für das Fußballturnier. Passt das ins Auto? | nur Gespräch |
+| Schreinerei (S) | Schreinermeister Herr Hobel | Servus! Ein schiefer Winkel, und der Schrank wackelt. Bei mir wird jeder Winkel genau bestimmt. | **Winkel am Werkstück**: Herr Hobel prüft jede Ecke: Bestimme Winkelarten und berechne Nebenwinkel und Scheitelwinkel. (M05-WIN-01, M05-WIN-02) |
+| Schreinerei (S) | Gesellin Frau Säge | Ich schneide Bretter und Platten zu. Wie viel Holz brauche ich für dieses Regal? | **Bretter und Platten**: Frau Säge schneidet Holz zu: Berechne Flächeninhalte zusammengesetzter Figuren und von Parallelogrammen. (M05-GEO-03, M06-GEO-02) |
+| Schreinerei (S) | Kunde | Ich warte auf mein neues Bücherregal. Es riecht hier so gut nach Holz! | nur Gespräch |
+| Fahrradladen (S) | Mechanikerin Frau Speiche | Hallo! Räder, Felgen, Speichen: Ohne Radius und Durchmesser passt hier gar nichts. | **Räder und Speichen**: Frau Speiche misst Räder: Bestimme Radius und Durchmesser und rechne Längen um. (M05-FIG-03, M05-GRO-02) |
+| Fahrradladen (S) | Verkäufer Herr Kette | Ich plane Radtouren für unsere Kundschaft. Wie weit ist es bis zum Weiher? | **Radtouren planen**: Herr Kette plant Touren: Arbeite mit dem Maßstab der Karte und rechne mit dem Dreisatz. (M05-GRO-04, M05-GRO-05) |
+| Fahrradladen (S) | Kundin | Mein Fahrrad hat einen Platten. Zum Glück ist der Laden so nah. | nur Gespräch |
+| Gärtnerei (S) | Gärtnerin Frau Blüte | Willkommen im Gewächshaus! Ich teile die Beete auf: ein Teil Tomaten, ein Teil Kräuter, ein Teil Blumen. | **Beete und Anteile**: Frau Blüte teilt ihre Beete auf: Addiere und subtrahiere Brüche und berechne Flächeninhalte von Rechtecken. (M06-FRAC-02, M05-GEO-02) |
+| Gärtnerei (S) | Gärtner Herr Samen | Rote, gelbe oder blaue Blumen, groß oder klein: Wie viele verschiedene Sträuße kann ich binden? | **Blumensträuße**: Herr Samen kombiniert Blumen: Bestimme die Anzahl der Möglichkeiten und kürze oder erweitere Brüche. (M05-KOM-01, M06-FRAC-01) |
+| Gärtnerei (S) | Kundin | Ich suche Kräuter für meinen Balkon. Basilikum duftet einfach herrlich. | nur Gespräch |
+| Feuerwehr (S) | Kommandant Herr Schlauch | Achtung, Feuerwehr! Auf dem Einsatzplan hat jeder Hydrant seine Koordinaten. Hilfst du uns beim Planen? | **Der Einsatzplan**: Herr Schlauch plant Einsätze: Lies Koordinaten im Einsatzplan ab und rechne Wassermengen mit dem Dreisatz. (M05-KOS-01, M05-GRO-05) |
+| Feuerwehr (S) | Feuerwehrfrau Frau Leiter | Schläuche, Leitern, Einsatzzeiten: Bei einer Übung muss jede Minute stimmen. | **Schläuche und Leitern**: Frau Leiter bereitet die Übung vor: Rechne Größen um und erkenne parallele und senkrechte Linien. (M05-GRO-02, M05-FIG-02) |
+| Feuerwehr (S) | Jugendfeuerwehr | Ich bin bei der Jugendfeuerwehr! Nächste Woche dürfen wir den Schlauch ausrollen. | nur Gespräch |
+| Kletterhalle (N) | Trainerin Frau Griff | Hoch hinaus! Die neue Kletterwand besteht aus vielen Flächen. Wie groß ist sie insgesamt? | **Die neue Kletterwand**: Frau Griff plant die Wand: Berechne Flächeninhalte zusammengesetzter Flächen und von Trapezen. (M06-GEO-05, M06-GEO-03) |
+| Kletterhalle (N) | Routenbauer Herr Seil | Ich sortiere die Klettergriffe nach ihrer Form. Dreiecke, Rauten, Trapeze: alles dabei. | **Griffe sortieren**: Herr Seil sortiert Klettergriffe: Ordne Dreiecke und Vierecke ihren Arten zu und rechne mit Größen. (M05-FIG-04, M05-GRO-03) |
+| Kletterhalle (N) | Kletterin | Die gelbe Route habe ich geschafft. Morgen versuche ich die rote! | nur Gespräch |
+| Spielzeugfabrik (N) | Fabrikant Herr Klotz | Bauklötze, Spielwürfel, Schachteln: Für jedes Spielzeug brauchen wir die passende Menge Pappe und Farbe. | **Bauklötze und Schachteln**: Herr Klotz plant Pappe und Farbe: Berechne Oberflächeninhalte von Würfeln und Quadern und rechne mit direkt proportionalen Zuordnungen. (M06-GEO-06, M06-PROP-02) |
+| Spielzeugfabrik (N) | Spieleerfinderin Frau Würfel | Ich erfinde neue Brettspiele. Wie viele Möglichkeiten gibt es wohl, die Figuren aufzustellen? | **Neue Spiele erfinden**: Frau Würfel tüftelt an Spielregeln: Bestimme die Anzahl der Möglichkeiten und die Symmetrieachsen von Spielfeldern. (M05-KOM-01, M06-SYM-02) |
+| Spielzeugfabrik (N) | Besucher | Hier werden die Kreisel gemacht, die ich zu Hause habe. Wie cool ist das denn? | nur Gespräch |
+| Busdepot (S) | Busfahrerin Frau Linie | Hier parken die Stadtbusse über Nacht. Ich plane die Fahrzeiten, damit niemand an der Haltestelle friert. | **Fahrpläne und Fahrgäste**: Frau Linie plant die Linien: Rechne Zeiten um und lies Entwicklungen im Liniendiagramm ab. (M05-GRO-02, M05-DAT-03) |
+| Busdepot (S) | Disponent Herr Takt | Wie viele Fahrgäste steigen ein, wie viele aus? Meine Zählungen zeigen es. | **Fahrgäste zählen**: Herr Takt wertet Zählungen aus: Lies Säulendiagramme ab und rechne nach „Punkt vor Strich“. (M05-DAT-01, M05-INT-03) |
+| Busdepot (S) | Fahrgast | Ich habe meinen Schal im Bus vergessen. Ob ihn jemand gefunden hat? | nur Gespräch |
+| Solarfirma (W) | Ingenieurin Frau Sonne | Auf das Dach der Schule kommen Solarmodule. Wie viel Fläche passt drauf, und wie viel Strom spart das? | **Solarmodule auf dem Dach**: Frau Sonne plant eine Solaranlage: Berechne Flächeninhalte von Rechtecken und bestimme Prozentangaben. (M05-GEO-02, M06-PROP-03) |
+| Solarfirma (W) | Elektriker Herr Watt | Mein Stromtagebuch zeigt, wann die Sonne am meisten liefert. Liest du mit? | **Das Stromtagebuch**: Herr Watt liest seine Messwerte aus: Lies Liniendiagramme ab und berechne Termwerte. (M05-DAT-03, M06-ALG-01) |
+| Solarfirma (W) | Hausbesitzer | Ich möchte auch Solarmodule auf mein Dach. Lohnt sich das wohl? | nur Gespräch |
+| Radiosender (W) | Moderatorin Frau Funk | Psst, gleich sind wir auf Sendung! Unsere große Umfrage ist fertig, aber wer liest mir die Ergebnisse vor? | **Die große Umfrage**: Frau Funk stellt die Umfrage vor: Lies Anteile im Kreisdiagramm ab und kürze oder erweitere Brüche. (M05-DAT-02, M06-FRAC-01) |
+| Radiosender (W) | Techniker Herr Regler | Musik, Nachrichten, Wetter: Ich plane jede Sendeminute. | **Der Sendeplan**: Herr Regler plant jede Sendeminute: Rechne Zeiten um und berechne Termwerte. (M05-GRO-02, M06-ALG-01) |
+| Radiosender (W) | Studiogast | Ich darf gleich im Radio von unserem Schulkonzert erzählen. Ich bin so aufgeregt! | nur Gespräch |
+| Stall (W) | Stallmeisterin Frau Hafer | Muuuh! Die Kühe haben Hunger. Jede bekommt ihren Anteil am Futter, keine Kuh soll zu kurz kommen. | **Futter für alle**: Frau Hafer teilt das Futter auf: Addiere und subtrahiere Brüche und rechne mit Gewichten. (M06-FRAC-02, M05-GRO-03) |
+| Stall (W) | Melker Herr Eimer | Jeden Morgen schreibe ich auf, wie viel Milch die Kühe geben. Mal mehr, mal weniger. | **Milch und Liter**: Herr Eimer schreibt die Milchmengen auf: Lies Liniendiagramme ab und rechne mit dem Dreisatz. (M05-DAT-03, M05-GRO-05) |
+| Stall (W) | Hofbesuch | Das kleine Kälbchen heißt Luna. Ich durfte es streicheln! | nur Gespräch |
+| Anglerhütte (O) | Angler Herr Köder | Petri Heil! In meinem Fangbuch stehen alle Fische vom Weiher. Hilfst du mir beim Auswerten? | **Das Fangbuch**: Herr Köder wertet sein Fangbuch aus: Vervollständige Vierfeldertafeln und wähle passende Einheiten. (M05-DAT-04, M05-GRO-01) |
+| Anglerhütte (O) | Anglerin Frau Rute | Der Weiher ist an manchen Stellen ganz schön tief. Ich messe die Tiefen mit dem Lot. | **Tiefen im Weiher**: Frau Rute misst Wassertiefen: Addiere, subtrahiere, multipliziere und dividiere ganze Zahlen. (M05-INT-01, M05-INT-02) |
+| Anglerhütte (O) | Spaziergänger | Hier ist es so ruhig. Nur die Enten schnattern ab und zu. | nur Gespräch |
+| Försterhütte (N) | Försterin Frau Fichte | Grüß dich im Wald! Ich zeichne eine neue Wanderkarte. Dafür brauche ich Maßstab und gerade Wege. | **Die Wanderkarte**: Frau Fichte zeichnet eine Wanderkarte: Arbeite mit dem Maßstab und erkenne parallele und senkrechte Wege. (M05-GRO-04, M05-FIG-02) |
+| Försterhütte (N) | Vogelkundler Herr Specht | Ich zähle die Vögel am Aussichtspunkt und trage ihre Nester in meine Karte ein. | **Vögel zählen**: Herr Specht kartiert Nester: Lies Säulendiagramme ab und lies Koordinaten ab. (M05-DAT-01, M05-KOS-01) |
+| Försterhütte (N) | Wanderin | Von hier oben sieht man bis zur Kirche. Die Pause habe ich mir verdient! | nur Gespräch |
+
+### Vorlage zur Abnahme: zusätzliche Personen in den Spezialräumen
+| Raum | Person | Begrüßung | Auftrag (Generatoren, Niveau 1) |
+|---|---|---|---|
+| Alte Werkstatt | Lehrling Frau Zahnrad | In der Schublade lagen alte Baupläne mit Zirkelbögen und Spiegelachsen. Hilfst du mir, sie zu entschlüsseln? | **Alte Baupläne**: Frau Zahnrad entschlüsselt alte Baupläne: Erkenne Grundkonstruktionen und spiegle Punkte an einer Achse. (M06-KON-01, M06-SYM-01) |
+| Labor | Assistent Herr Formel | Auf der Tafel stehen lauter Terme. Vereinfachen, einsetzen, Gleichungen lösen: Das ist meine Aufgabe. | **Formeln an der Tafel**: Herr Formel vereinfacht die Terme an der Labortafel: Fasse Terme zusammen und löse einfache Gleichungen. (M06-ALG-02, M06-ALG-03) |
+| Eiskeller | Helferin Frau Firn | Ich messe jeden Tag die Temperatur hier unten. Draußen plus, drinnen minus: Rechnest du mit? | **Kälte messen**: Frau Firn vergleicht Temperaturen drinnen und draußen: Addiere, subtrahiere, multipliziere und dividiere ganze Zahlen. (M05-INT-01, M05-INT-02) |
+
+### Offen
+- Texte abnehmen (Namen, Begrüßungen, Auftragstitel und -beschreibungen); danach `vorlaeufig` durch `freigegeben` ersetzen.
+- Gestalterische Abnahme der 16 Räume; iPad-Blick.
 
 ## NS-1 Aufgaben passend zur Umgebung (NS-A1, NS-E1 bis NS-E3, 21.12.2026)
 Auftrag des Game Directors: Die Mathematikaufgaben der NPCs sollen zu ihrer Umgebung und Situation passen. Bisher stellten die Aufgaben-NPCs und die Marktverkäufer die Aufgaben der Generatoren unverändert, also nackte Rechnungen oder fremde Einkleidungen (Läuferin an der Tankstelle, Hefte im Freibad).

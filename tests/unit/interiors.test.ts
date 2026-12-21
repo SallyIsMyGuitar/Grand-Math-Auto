@@ -101,15 +101,15 @@ describe('Betretbare Gebäude (GB-1)', () => {
   const { interiors: alle, errors } = deriveInteriors(spec);
   const interiors = alle.filter((i) => !BESONDERE.includes(i.id));
 
-  it('leitet 20 Innenräume mit 21 Türen fehlerfrei ab: 17 mit Aufträgen, dazu Alte Werkstatt, Labor, Eiskeller (SM-E1)', () => {
+  it('leitet 36 Innenräume mit 37 Türen fehlerfrei ab: 33 mit Aufträgen (17 + 16 aus GZ-E1), dazu Alte Werkstatt, Labor, Eiskeller (SM-E1)', () => {
     expect(errors).toEqual([]);
-    expect(alle).toHaveLength(20);
-    expect(alle.flatMap((i) => i.doors)).toHaveLength(21);
-    expect(interiors).toHaveLength(17);
+    expect(alle).toHaveLength(36);
+    expect(alle.flatMap((i) => i.doors)).toHaveLength(37);
+    expect(interiors).toHaveLength(33);
     expect(alle.filter((i) => BESONDERE.includes(i.id)).map((i) => i.label).sort()).toEqual(['Alte Werkstatt', 'Eiskeller', 'Labor']);
   });
 
-  it('besondere Räume: Tür frei und erreichbar, eine Gesprächsperson ohne Auftrag, Standort frei', () => {
+  it('besondere Räume: Tür frei und erreichbar, Gesprächsperson ohne Auftrag, dazu eine Person mit Auftrag (GZ-E3), Standorte frei', () => {
     const reach = reachableFromStart();
     const missions = new MissionController();
     for (const i of alle.filter((r) => BESONDERE.includes(r.id))) {
@@ -117,9 +117,10 @@ describe('Betretbare Gebäude (GB-1)', () => {
         expect(circleOverlapsAny(d.outside.x, d.outside.y, PLAYER.radius, map.playerColliders), d.id).toBe(false);
         expect(reach(d.outside.x, d.outside.y), d.id).toBe(true);
       }
-      expect(i.people).toHaveLength(1);
-      expect(circleOverlapsAny(i.npc.x, i.npc.y, 6, i.colliders), i.id).toBe(false);
+      expect(i.people).toHaveLength(2);
+      for (const p of i.people) expect(circleOverlapsAny(p.provider.x, p.provider.y, 6, i.colliders), p.provider.id).toBe(false);
       expect(missions.getOffer(i.npc.id)).toBeNull();
+      expect(missions.getOffer(i.people[1]!.provider.id)).not.toBeNull();
     }
   });
 
@@ -313,6 +314,8 @@ describe('Betreten und Verlassen (GB-1, T-1 Tür beim Draufgehen)', () => {
     expect(core.interiorId).toBeNull();
     // Hinaus mit gehaltener Richtung nach unten: bei einer Südtür steht man vor der Tür und geht weiter weg
     const south = core.doors.find((d) => Math.abs(d.outsideFacing - Math.PI / 2) < 1e-9)!;
+    // Steuerung loslassen: die Türsperre der zuletzt verlassenen Tür gilt sonst weiter.
+    core.step(1 / 60, NO_INPUT);
     walkIn(core, south);
     walkOut(core);
     for (let i = 0; i < 30; i++) core.step(1 / 60, { ...NO_INPUT, axisY: 1 });
@@ -347,7 +350,8 @@ describe('Betreten und Verlassen (GB-1, T-1 Tür beim Draufgehen)', () => {
 describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
   it('Haupt-NPC und Kollegin bzw. Kollege je einen Auftrag, Besuch keinen (G-E5); ohne Stern, Generatorniveau 1', () => {
     const main = AUFTRAGS_GEBAEUDE.map((b) => b.npc.id);
-    const colleagues = AUFTRAGS_GEBAEUDE.map((b) => b.extras![0]!.id);
+    // GZ-E3: in den besonderen Räumen hat die zusätzliche Person einen Auftrag, der Haupt-NPC keinen.
+    const colleagues = ENTERABLE_BUILDINGS.map((b) => b.extras?.[0]?.id).filter((id): id is string => id !== undefined);
     const visitors = AUFTRAGS_GEBAEUDE.map((b) => b.extras![1]!.id);
     expect(npcMissionRecipes.map((r) => r.providerId).sort()).toEqual([...main, ...colleagues].sort());
     for (const v of visitors) expect(npcMissionRecipes.some((r) => r.providerId === v)).toBe(false);
@@ -357,7 +361,7 @@ describe('Aufträge der Aufgaben-NPCs (GB-3, G-E1, G-E4)', () => {
       expect(r.offered).toBe(true);
       // Eigener Pool, nicht identisch mit dem des Haupt-NPCs im selben Raum
       const b = ENTERABLE_BUILDINGS.find((x) => x.extras?.[0]?.id === r.providerId);
-      if (b) {
+      if (b && !b.sperrOrt) {
         const mainPool = npcMissionRecipes.find((m) => m.providerId === b.npc.id)!.pool.map((e) => e.generatorId).join();
         expect(r.pool.map((e) => e.generatorId).join()).not.toBe(mainPool);
       }
