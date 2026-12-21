@@ -6,25 +6,47 @@ import type { MathTask } from '../../src/math/types';
 import { generateMissionTasks } from '../../src/missions/generation';
 import { marktMissionRecipes } from '../../src/missions/marktRecipes';
 import { npcMissionRecipes } from '../../src/missions/npcRecipes';
+import { spezialmissionen } from '../../src/missions/spezialKatalog';
 import { missionRecipes } from '../../src/missions/definitions';
 import { einkleiden, SZENEN } from '../../src/missions/szenen';
 import { numerus } from '../../src/missions/szenen/einkleidung';
 import type { MissionDefinition, MissionRecipe } from '../../src/missions/types';
 
-const ALLE_ORTSAUFTRAEGE: readonly MissionRecipe[] = [...npcMissionRecipes, ...marktMissionRecipes];
-/** Aufträge mit Szene. Die 35 vorläufigen Aufträge der neuen Gebäude (GZ) folgen in einem eigenen Schritt (TASKS.md). */
-const ORTSAUFTRAEGE: readonly MissionRecipe[] = ALLE_ORTSAUFTRAEGE.filter((r) => r.pool.some((e) => e.szene !== undefined));
+const ORTSAUFTRAEGE: readonly MissionRecipe[] = [...npcMissionRecipes, ...marktMissionRecipes];
 const SEEDS = 400;
+
+/** NS-2: Aufgabenschritte der Spezialmissionen als Rezepte (Stufe 1). */
+const SPEZIALSCHRITTE: readonly MissionRecipe[] = spezialmissionen.flatMap((m) =>
+  m.schritte
+    .filter((s) => s.aufgaben !== undefined)
+    .map((s) => ({ ...ORTSAUFTRAEGE[0]!, id: `${m.id}:${s.id}`, stage: 1 as const, pool: s.aufgaben!.pool })),
+);
+
+/** Schritte und Familien, die bewusst ohne Einkleidung bleiben (Dialog passt zur neutralen Aufgabe). */
+const SPEZIAL_OHNE_EINKLEIDUNG = new Set(['spezial-herr-komma:vergleich·M06-PROP-01', 'spezial-frau-zufall:pruefen·M05-DAT-02']);
+
+/** Alle Paare (Rezept, Eintrag), die eine Szene einkleidet. */
+const EINGEKLEIDET: readonly { recipe: MissionRecipe; idx: number }[] = [...ORTSAUFTRAEGE, ...SPEZIALSCHRITTE].flatMap((recipe) =>
+  recipe.pool.flatMap((e, idx) => (e.szene !== undefined && SZENEN[e.szene]?.einkleider[e.generatorId] !== undefined ? [{ recipe, idx }] : [])),
+);
 
 /** Wörter aus den neutralen Generatorkontexten, die in einer Szene nicht mehr vorkommen dürfen. */
 const FREMDE_KONTEXTE = ['Läuferin', 'Dose', 'Hefte', 'Heft ', 'Eimer fassen', 'Stangen', 'Klassenfest', 'Badewanne', 'Fahrrad kostet 60'];
+/** Zusätzlich je Szene: Wörter des Generatorkontexts, die umbenannt oder ersetzt sein müssen (Text, Abbildung, Lösung). */
+const FREMD_JE_SZENE: Readonly<Record<string, readonly string[]>> = {
+  foersterhuette: ['Brezen', 'Breze', 'verkauft'],
+  busdepot: ['Besucher', 'Freibad'],
+  gaertnerei: ['Lena', 'Jonas', 'Tom', 'Aylin', 'Hose', 'Fahrrad', 'Klingel'],
+  spielzeugfabrik: ['Lena', 'Jonas', 'Tom', 'Aylin', 'Hose', 'Fahrrad', 'Klingel'],
+  'vereinsheim-training': ['Lena', 'Jonas', 'Tom', 'Aylin', 'T-Shirt', 'Fahrrad', 'Klingel'],
+};
 
-function eingekleidete(recipeId: string, entryIndex: number): { roh: MathTask; neu: MathTask }[] {
-  const recipe = ORTSAUFTRAEGE.find((r) => r.id === recipeId)!;
+function eingekleidete(rezept: MissionRecipe | string, entryIndex: number): { roh: MathTask; neu: MathTask }[] {
+  const recipe = typeof rezept === 'string' ? ORTSAUFTRAEGE.find((r) => r.id === rezept)! : rezept;
   const entry = recipe.pool[entryIndex]!;
   const out: { roh: MathTask; neu: MathTask }[] = [];
   for (let i = 0; i < SEEDS; i++) {
-    const roh = generateTask(entry.generatorId, entry.generatorLevel, `szene#${recipeId}#${i}`, recipe.stage);
+    const roh = generateTask(entry.generatorId, entry.generatorLevel, `szene#${recipe.id}#${i}`, recipe.stage);
     const neu = einkleiden(roh, entry.szene!);
     if (neu !== null) out.push({ roh, neu });
   }
@@ -32,11 +54,15 @@ function eingekleidete(recipeId: string, entryIndex: number): { roh: MathTask; n
 }
 
 describe('NS-1 Szenenkatalog', () => {
-  it('die 40 Orts-Aufträge von NS-1 haben eine Szene, ohne Szene sind nur die neuen GZ-Aufträge', () => {
-    expect(ORTSAUFTRAEGE).toHaveLength(40);
-    for (const r of ALLE_ORTSAUFTRAEGE) {
-      const mitSzene = r.pool.filter((e) => e.szene !== undefined).length;
-      expect([0, r.pool.length], r.id).toContain(mitSzene);
+  it('Spezialmissionen: jeder Aufgabenschritt hat eine Szene, die seine Familien einkleidet (bis auf begründete Ausnahmen)', () => {
+    expect(SPEZIALSCHRITTE.length).toBeGreaterThanOrEqual(18);
+    for (const r of SPEZIALSCHRITTE) {
+      for (const e of r.pool) {
+        const schluessel = `${r.id}·${e.generatorId}`;
+        if (SPEZIAL_OHNE_EINKLEIDUNG.has(schluessel)) continue;
+        expect(e.szene, schluessel).toBeDefined();
+        expect(SZENEN[e.szene!]?.einkleider[e.generatorId], schluessel).toBeDefined();
+      }
     }
   });
   it('jeder Orts-Auftrag nennt eine bekannte Szene, die alle seine Familien einkleidet', () => {
@@ -64,10 +90,12 @@ describe('NS-1 Szenenkatalog', () => {
 });
 
 describe('NS-1 Einkleidung je Auftrag und Familie', () => {
-  for (const r of ORTSAUFTRAEGE) {
-    r.pool.forEach((e, idx) => {
+  for (const { recipe: r, idx } of EINGEKLEIDET) {
+    const e = r.pool[idx]!;
+    {
       it(`${r.id} · ${e.generatorId}: genug passende Aufgaben, Mathematik unverändert, Text zum Ort`, () => {
-        const paare = eingekleidete(r.id, idx);
+        const paare = eingekleidete(r, idx);
+        const fremd = FREMD_JE_SZENE[e.szene!] ?? [];
         // Mindestens 5 % der Rohaufgaben passen, und es gibt genug verschiedene für einen Großauftrag.
         expect(paare.length, 'Annahmequote').toBeGreaterThanOrEqual(SEEDS * 0.05);
         expect(new Set(paare.map((p) => p.neu.fingerprint)).size).toBeGreaterThanOrEqual(10);
@@ -93,11 +121,13 @@ describe('NS-1 Einkleidung je Auftrag und Familie', () => {
           expect(neu.prompt).not.toMatch(/undefined|NaN| \? |\$\{/);
           expect(neu.prompt).toMatch(/[.?!]$/);
           for (const w of FREMDE_KONTEXTE) expect(neu.prompt, w).not.toContain(w);
+          const alles = JSON.stringify([neu.prompt, neu.figure, neu.hint1, neu.hint2, neu.solution, neu.choices]);
+          for (const w of fremd) expect(alles, w).not.toContain(w);
           const loesung = JSON.stringify(neu.solution);
           for (const w of ['Läuferin', 'Dosen', 'Hefte', 'Runden']) expect(loesung, w).not.toContain(w);
         }
       });
-    });
+    }
   }
 });
 
@@ -147,6 +177,19 @@ describe('NS-1 Missionserzeugung mit Szenen', () => {
           const tasks = generateMissionTasks(def, seed);
           expect(tasks).toHaveLength(taskCount);
           expect(new Set(tasks.map((t) => t.fingerprint)).size).toBe(taskCount);
+        }
+      }
+    }
+  });
+
+  it('Aufgabenschritte der Spezialmissionen erzeugen ihre Aufgaben für mehrere Seeds', () => {
+    for (const m of spezialmissionen) {
+      for (const sch of m.schritte) {
+        if (sch.aufgaben === undefined) continue;
+        for (const seed of ['a', 'b', 'c', 'd']) {
+          const def = { ...ORTSAUFTRAEGE[0]!, id: `${m.id}:${sch.id}`, stage: 1, pool: sch.aufgaben.pool, taskCount: sch.aufgaben.anzahl } as MissionDefinition;
+          const tasks = generateMissionTasks(def, seed);
+          expect(tasks).toHaveLength(sch.aufgaben.anzahl);
         }
       }
     }

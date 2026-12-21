@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Szenen für neue Gebäude und Spezialmissionen (NS-2, 21.12.2026, 0.9.0-prototype unverändert)
+- Die 35 Aufträge der neuen Gebäude stellen ihre Aufgaben in der Sprache ihres Ortes: Wassertiefen im Weiher, Pfandkasse im Getränkemarkt, Beetreihen in der Gärtnerei, Fahrgäste im Bus, Briefe und Pakete in der Post, Löscheimer bei der Feuerwehr.
+- Die Aufgaben der Spezialmissionen passen jetzt zum Schauplatz im Dialog (18 Schritte, z. B. Kreidekartons im Materialraum, Pizza beim Stadtfest, Zahlenschloss im Labor); Dialoge unverändert.
+- Neue Bausteine: Rahmensatz, passende Diagramm-Kontexte, Wortersatz, Anzahl der Möglichkeiten mit eigenem Baumdiagramm; Einkleidung kann die Abbildung ersetzen.
+- Fünf GZ-Zuordnungen getauscht (DECISIONS NS-E4). Texte nicht fachlich freigegeben; Prüfvorlage im Projektordner `ns2/`.
+- Tests: `missions-szenen.test.ts` deckt alle Orts-Aufträge und Spezialschritte ab (192 Tests).
+
 ## Unveröffentlicht – NPC-Aufgaben passend zur Umgebung (NS-1, 21.12.2026, 0.9.0-prototype unverändert)
 - Gebäude-NPCs und Marktverkäufer stellen ihre Aufgaben jetzt in der Sprache ihres Ortes: Brötchen und Mehl in der Bäckerei, Liter und Scheibenreiniger an der Tankstelle, Wassertemperatur und Becken in Metern am Freibad, Stoffbahnen in Dezimetern am Stoffstand. 23 Szenen in `src/missions/szenen/`, angebunden über `RecipeEntry.szene` (DECISIONS NS-E1).
 - Plausible Werte je Ort (Größenbereiche, Seitengrenzen, Preis je Stück); unpassende Ziehungen werden neu gezogen. Zahlen, Antworten und Auswertung unverändert; Generatoren und Lehrkraft-Aufträge unverändert.

@@ -5,7 +5,7 @@
 
 import type { MathTask } from '../../math/types';
 import type { DreisatzKontext, GanzzahlKontext } from './bausteine';
-import { bruch, dreisatz, einheitWaehlen, figur, ganzzahl, massstab, prozent, rechnen, stk, umrechnen, vz, zahl } from './bausteine';
+import { bruch, dreisatz, einheitWaehlen, figur, ganzzahl, kombinieren, kontextwahl, massstab, prozent, rahmen, rechnen, stk, umbenennen, umrechnen, vz, zahl } from './bausteine';
 import type { Einkleider, Szene } from './einkleidung';
 
 // ---------------------------------------------------------------------------
@@ -85,6 +85,21 @@ function laenge(ding: string, mehrzahl: string, einsNom: string, einsAkk: string
     satz: (a, w) => `${a} sind zusammen ${w} lang.`,
     frage: (a) => `Wie lang sind ${a} zusammen?`,
     frageEins: `Wie lang ist ${einsNom}?`,
+    jeStueck: je,
+  };
+}
+
+/** Arbeitszeit je Stück: „Für 5 Kisten braucht man zusammen 12 min.“ (für Dinge, die bearbeitet werden) */
+function arbeitszeit(ding: string, mehrzahl: string, einsAkk: string, je: Bereich, gleich: string): DreisatzKontext {
+  return {
+    einheit: 'min',
+    ding,
+    mehrzahl,
+    eins: einsAkk,
+    gleich,
+    satz: (a, w) => `Für ${a} braucht man zusammen ${w}.`,
+    frage: (a) => `Wie lange braucht man für ${a}?`,
+    frageEins: `Wie lange braucht man für ${einsAkk}?`,
     jeStueck: je,
   };
 }
@@ -1026,12 +1041,12 @@ const marktKaese: Szene = {
 const marktBlumen: Szene = {
   name: 'Blumenstand',
   einkleider: fuer(['M05-INT-02', 'M05-INT-03'], ganzzahl({
-    mal: (n, je) => (je < 1 ? null : `Am Blumenstand werden ${n} Sträuße mit je ${je} Tulpen gebunden. Wie viele Tulpen braucht man?`),
+    mal: (n, je) => (je < 1 ? null : `Am Blumenstand werden ${n} Sträuße mit je ${stk(je, 'Tulpe', 'Tulpen')} gebunden. Wie viele Tulpen braucht man?`),
     geteilt: (g, n) => (g < 1 ? null : `${g} Rosen werden gleichmäßig auf ${n} Sträuße verteilt. Wie viele Rosen kommen in jeden Strauß?`),
     startPlus: (s, n, je) =>
-      s < 0 || je < 1 ? null : `Im Eimer stehen ${s} Sonnenblumen. Dazu kommen ${n} Bund mit je ${je} Sonnenblumen. Wie viele Sonnenblumen stehen dann im Eimer?`,
+      s < 0 || je < 1 ? null : `Im Eimer stehen ${s} Sonnenblumen. Dazu kommen ${n} Bund mit je ${stk(je, 'Sonnenblume', 'Sonnenblumen')}. Wie viele Sonnenblumen stehen dann im Eimer?`,
     startMinus: (s, n, je) =>
-      s < n * je ? null : `Am Morgen hat der Stand ${s} Tulpen. Verkauft werden ${n} Sträuße mit je ${je} Tulpen. Wie viele Tulpen sind dann noch übrig?`,
+      s < n * je ? null : `Am Morgen hat der Stand ${s} Tulpen. Verkauft werden ${n} Sträuße mit je ${stk(je, 'Tulpe', 'Tulpen')}. Wie viele Tulpen sind dann noch übrig?`,
   })),
 };
 
@@ -1102,6 +1117,825 @@ const marktStoffe: Szene = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// NS-2: Szenen der neuen Gebäude (GZ) und der Aufgabenschritte der Spezialmissionen
+// ---------------------------------------------------------------------------
+
+/** Ein Satz vor kontextfreien Aufgaben, gleich für alle Varianten. */
+const satz = (...saetze: string[]): Einkleider => rahmen({ '*': saetze });
+
+/** Wassertiefen am Weiher in Dezimetern: 0 dm ist die Wasseroberfläche, negative Werte liegen darunter (höchstens 6 m tief). */
+const TIEFE_MAX = 60;
+const wassertiefe: GanzzahlKontext = {
+  plus: (a, b) => {
+    if (b === 0 || a > 0 || a < -TIEFE_MAX || a + b > 0 || a + b < -TIEFE_MAX) return null;
+    return `Frau Rute misst die Tiefe im Weiher; 0 dm ist die Wasseroberfläche. Ihr Senkblei hängt bei ${vz(a)} dm. Sie ${b > 0 ? `zieht es um ${b} dm hoch` : `lässt es um ${-b} dm tiefer sinken`}. In welcher Tiefe hängt das Senkblei jetzt? Gib die Tiefe in dm mit Vorzeichen an.`;
+  },
+  minus: (a, b) => {
+    if (a < b || a > 0 || b < -TIEFE_MAX) return null;
+    return `Frau Rute misst die Tiefe im Weiher; 0 dm ist die Wasseroberfläche. Am Steg liegt der Grund bei ${vz(a)} dm, in der Mitte bei ${vz(b)} dm. Um wie viele Dezimeter liegt der Grund am Steg höher als in der Mitte?`;
+  },
+  mal: (anzahl, je) =>
+    je >= 0 || anzahl * -je > TIEFE_MAX
+      ? null
+      : `Frau Rute lässt ihr Senkblei von der Wasseroberfläche (0 dm) aus ${anzahl}-mal um je ${-je} dm tiefer sinken. Wo hängt es danach? Gib die Tiefe in dm mit Vorzeichen an.`,
+  geteilt: (gesamt, anzahl) =>
+    gesamt >= 0 || gesamt < -TIEFE_MAX
+      ? null
+      : `Der tiefste Punkt im Weiher liegt bei ${vz(gesamt)} dm. Frau Rute lässt ihr Senkblei in ${anzahl} gleich großen Schritten dorthin sinken. Um wie viele Dezimeter ändert sich die Tiefe bei jedem Schritt? Gib die Änderung mit Vorzeichen an.`,
+};
+
+/** Temperaturen im Eiskeller und draußen. */
+const kellertemperatur: GanzzahlKontext = {
+  plus: (a, b) =>
+    b === 0 || a < -20 || a > 25 || Math.abs(b) > 15 || a + b < -20 || a + b > 25
+      ? null
+      : `Im Eiskeller zeigt das Thermometer ${grad(a)}. Die Tür bleibt offen, und die Temperatur ${b > 0 ? `steigt um ${b} °C` : `fällt um ${-b} °C`}. Welche Temperatur zeigt das Thermometer danach?`,
+  minus: (a, b) =>
+    a < b || a > 30 || b < -20
+      ? null
+      : `Draußen vor dem Eiskeller sind es ${grad(a)}, drinnen ${grad(b)}. Um wie viel Grad ist es draußen wärmer als drinnen?`,
+  mal: (anzahl, je) =>
+    je >= 0 || anzahl * -je > 20
+      ? null
+      : `Im Winter wird der Eiskeller mit Eisblöcken gefüllt. Die Temperatur darin sinkt ${anzahl} Tage lang um je ${-je} °C. Um wie viel Grad ändert sich die Temperatur insgesamt? Gib die Änderung mit Vorzeichen an.`,
+  geteilt: (gesamt, anzahl) =>
+    gesamt === 0 || Math.abs(gesamt) > 20
+      ? null
+      : `In ${anzahl} Stunden hat sich die Temperatur im Eiskeller um ${vz(gesamt)} °C verändert, jede Stunde gleich viel. Um wie viel Grad hat sie sich in einer Stunde verändert? Gib die Änderung mit Vorzeichen an.`,
+};
+
+/** Kreidevorrat im Materialraum der Schule (Spezialmission „Inventurchaos“): Zugänge plus, Abgänge minus. */
+const kreideInventur: GanzzahlKontext = {
+  plus: (a, b) =>
+    b === 0 || a < 0 || a + b < 0
+      ? null
+      : `Laut Inventurliste stehen ${a} Kartons Kreide im Materialraum. Dann wird eingetragen: ${b > 0 ? `Rückgabe + ${b}` : `Ausleihe ${vz(b)}`}. Wie viele Kartons stehen danach auf der Liste?`,
+  minus: (a, b) =>
+    a < b || b < 0
+      ? null
+      : `Im Regal stehen ${a} Kartons Kreide, laut Liste sollten es ${b} sein. Wie viele Kartons stehen mehr im Regal als auf der Liste?`,
+  mal: (anzahl, je) =>
+    je > 0
+      ? `Im Materialraum stehen ${anzahl} Kartons Kreide. In jedem Karton liegen ${stk(je, 'Schachtel', 'Schachteln')}. Wie viele Schachteln sind das?`
+      : `${anzahl} Klassen holen sich je ${stk(-je, 'Schachtel', 'Schachteln')} Kreide aus dem Materialraum. Um wie viele Schachteln ändert sich der Vorrat? Gib die Änderung mit Vorzeichen an.`,
+  geteilt: (gesamt, anzahl) =>
+    gesamt > 0
+      ? `${gesamt} Schachteln Kreide werden gleichmäßig auf ${anzahl} Klassenzimmer verteilt. Wie viele Schachteln bekommt jedes Klassenzimmer?`
+      : `In ${anzahl} Wochen hat sich der Kreidevorrat um ${vz(gesamt)} Schachteln verändert, jede Woche gleich viel. Um wie viele Schachteln hat er sich in einer Woche verändert? Gib die Änderung mit Vorzeichen an.`,
+  startPlus: (start, anzahl, je) =>
+    start < 0 || start + anzahl * je < 0
+      ? null
+      : `Laut Liste stehen ${start} Kartons Kreide im Materialraum. ${je > 0 ? `${anzahl} Klassen geben je ${stk(je, 'Karton', 'Kartons')} zurück.` : `${anzahl} Klassen leihen sich je ${stk(-je, 'Karton', 'Kartons')} aus.`} Wie viele Kartons stehen danach auf der Liste?`,
+  startMinus: (start, anzahl, je) =>
+    start < 0 || start - anzahl * je < 0
+      ? null
+      : `Laut Liste stehen ${start} Kartons Kreide im Materialraum. ${anzahl} Klassen leihen sich je ${stk(je, 'Karton', 'Kartons')} aus. Wie viele Kartons stehen danach auf der Liste?`,
+};
+
+/** Fahrgäste im Bus (Punkt vor Strich): Einsteigen plus, Aussteigen minus. */
+const fahrgaeste: GanzzahlKontext = {
+  startPlus: (start, anzahl, je) =>
+    start < 0 || start > 80 || start + anzahl * je < 0 || start + anzahl * je > 80
+      ? null
+      : `Im Bus der Linie 2 sitzen ${start} Fahrgäste. An den nächsten ${anzahl} Haltestellen ${je > 0 ? `${je === 1 ? 'steigt jeweils 1 Fahrgast' : `steigen jeweils ${je} Fahrgäste`} ein` : `${je === -1 ? 'steigt jeweils 1 Fahrgast' : `steigen jeweils ${-je} Fahrgäste`} aus`}; niemand steigt ${je > 0 ? 'aus' : 'ein'}. Wie viele Fahrgäste sitzen danach im Bus?`,
+  startMinus: (start, anzahl, je) =>
+    start < 0 || start > 80 || start - anzahl * je < 0
+      ? null
+      : `Im Bus der Linie 2 sitzen ${start} Fahrgäste. An den nächsten ${anzahl} Haltestellen ${je === 1 ? 'steigt jeweils 1 Fahrgast' : `steigen jeweils ${je} Fahrgäste`} aus; niemand steigt ein. Wie viele Fahrgäste sitzen danach im Bus?`,
+};
+
+/** Pfandkasse im Getränkemarkt. */
+const pfandkasse = kasse({
+  kasse: 'Die Pfandkasse im Getränkemarkt',
+  einnahme: (n, je) => `${n} Kundinnen und Kunden kaufen je eine Kiste und zahlen je ${je} € Pfand.`,
+  ausgabe: (n, je) => `${n} Kundinnen und Kunden geben leere Kisten zurück und bekommen je ${je} € Pfand ausgezahlt.`,
+  einzelEinnahme: (b) => `Für neue Kisten kommen ${b} € Pfand dazu.`,
+  einzelAusgabe: (b) => `Für zurückgegebene Flaschen werden ${b} € Pfand ausgezahlt.`,
+  vergleich: (a, b) => `Am Montag stand die Pfandkasse bei ${eur(a)}, am Dienstag bei ${eur(b)}. Um wie viel Euro war der Stand am Montag höher?`,
+  verteilen: () => null,
+});
+
+/** Brüche im Stall: Heuballen. */
+const heuballen = {
+  einGanzes: 'Ein Heuballen',
+  jedesGanze: 'Jeder Heuballen',
+  desGanzen: 'des Heuballens',
+  ganzePl: 'Heuballen',
+  teilePl: 'Portionen',
+  teileDatPl: 'Portionen',
+  jedesTeil: 'Jede Portion',
+  geteilt: 'aufgeteilt',
+  weg: 'verfüttert',
+  plus: (a: number, b: number) => `Die Pferde bekommen ${stk(a, 'Portion', 'Portionen')}, die Kühe ${stk(b, 'Portion', 'Portionen')}.`,
+  minus: (a: number, b: number) => `Es sind noch ${stk(a, 'Portion', 'Portionen')} da. Die Pferde fressen ${stk(b, 'Portion', 'Portionen')}.`,
+  nennerMax: 16,
+};
+
+/** Brüche in der Gärtnerei: ein Beet in Reihen. */
+const beet = {
+  einGanzes: 'Ein Beet',
+  jedesGanze: 'Jedes Beet',
+  desGanzen: 'des Beets',
+  ganzePl: 'Beete',
+  teilePl: 'Reihen',
+  teileDatPl: 'Reihen',
+  jedesTeil: 'Jede Reihe',
+  geteilt: 'eingeteilt',
+  weg: 'bepflanzt',
+  plus: (a: number, b: number) => `Frau Blüte bepflanzt ${stk(a, 'Reihe', 'Reihen')} mit Tulpen und ${stk(b, 'Reihe', 'Reihen')} mit Narzissen.`,
+  minus: (a: number, b: number) => `Auf den Beeten stehen noch ${stk(a, 'Reihe', 'Reihen')} Salat. ${stk(b, 'Reihe wird', 'Reihen werden')} davon geerntet.`,
+  nennerMax: 20,
+};
+
+/** Pizza für das Stadtfest (Spezialmission „Pizzastreit“). */
+const stadtfestPizza = {
+  einGanzes: 'Eine Pizza für das Stadtfest',
+  jedesGanze: 'Jede Pizza',
+  desGanzen: 'der Pizza',
+  ganzePl: 'Pizzen',
+  teilePl: 'Stücke',
+  teileDatPl: 'Stücken',
+  jedesTeil: 'Jedes Stück',
+  geteilt: 'geschnitten',
+  weg: 'verteilt',
+  plus: (a: number, b: number) => `Der Sportverein bekommt ${a} Stück, die Wasserwacht ${b} Stück.`,
+  minus: (a: number, b: number) => `Vom Stadtfest sind noch ${a} Stück übrig. ${b} Stück davon gehen an die Helferinnen und Helfer.`,
+  nennerMax: 16,
+};
+
+const alteWerkstatt: Szene = {
+  name: 'Alte Werkstatt',
+  einkleider: {
+    'M06-KON-01': satz(
+      'Frau Zahnrad entschlüsselt einen alten Bauplan aus der Werkstatt.',
+      'Auf einem vergilbten Bauplan in der Alten Werkstatt sind Zirkelspuren zu sehen.',
+    ),
+    'M06-SYM-01': satz(
+      'Auf einem alten Bauplan ist nur eine Hälfte des Werkstücks gezeichnet; die andere entsteht durch Spiegeln.',
+      'Frau Zahnrad überträgt Bohrlöcher von einem alten Bauplan auf die andere Seite des Werkstücks.',
+    ),
+    'M06-GEO-01': figur('cm', {
+      'flaeche-rechtwinklig': () =>
+        'Herr Rost will aus einem dreieckigen Blechschild einen Spoiler für seine Seifenkiste bauen. Die Grundseite und die zugehörige Höhe des Schilds stehen unten. Berechne, wie viel Blech das Schild hat (Flächeninhalt).',
+      'flaeche-spitzwinklig': () =>
+        'Herr Rost will aus einem dreieckigen Blechschild einen Spoiler für seine Seifenkiste bauen. Die Grundseite und die zugehörige Höhe des Schilds stehen unten. Berechne, wie viel Blech das Schild hat (Flächeninhalt).',
+    }),
+  },
+};
+
+const eiskeller: Szene = {
+  name: 'Eiskeller',
+  einkleider: fuer(['M05-INT-01', 'M05-INT-02'], ganzzahl(kellertemperatur)),
+};
+
+const labor: Szene = {
+  name: 'Labor (Labortafel)',
+  einkleider: {
+    'M06-ALG-02': satz('An der Labortafel stehen Terme aus einem Versuch.', 'Herr Formel räumt die Labortafel auf und vereinfacht dabei die Terme.'),
+    'M06-ALG-03': satz('An der Labortafel steht eine Gleichung aus einem Versuch.', 'Herr Formel hat eine Gleichung an die Labortafel geschrieben.'),
+  },
+};
+
+const laboreingang: Szene = {
+  name: 'Laboreingang (Zahlenschloss)',
+  einkleider: fuer(['M06-ALG-01', 'M06-ALG-02'], satz('Auf dem verrosteten Zahlenschloss am Laboreingang ist eingraviert:')),
+};
+
+const laborPasswort: Szene = {
+  name: 'Labor (Passwort)',
+  einkleider: { 'M06-ALG-03': satz('Frau Pipette hält dir die nächste Passwortgleichung hin.') },
+};
+
+const pfarrhaus: Szene = {
+  name: 'Pfarrhaus',
+  einkleider: {
+    'M05-DAT-01': kontextwahl({
+      brezen: 'Frau Kalender plant den Brezenstand beim Pfarrfest. Dafür hat ihr die Bäckerei ihre Verkaufszahlen der letzten Woche gegeben.',
+    }),
+    'M05-GRO-03': rechnen([
+      {
+        einheiten: ['ct'],
+        bereich: [20, 2000, 'ct'],
+        summe: (a, b) => `Beim Pfarrfest kauft ein Kind ein Stück Kuchen für ${a} und eine Limo für ${b}. Wie viel zahlt es zusammen?`,
+        differenz: (a, b) => `Ein Kind hat ${a} dabei und kauft am Kuchenstand für ${b} ein. Wie viel Geld bleibt übrig?`,
+        vielfaches: (a, f) => `Ein Stück Kuchen kostet beim Pfarrfest ${a}. Wie viel kosten ${f} Stück?`,
+      },
+      {
+        einheiten: ['€'],
+        bereich: [5, 1000, '€'],
+        summe: (a, b) => `Beim Pfarrfest bringt der Kuchenverkauf ${a} und der Brezenstand ${b}. Wie viel ist das zusammen?`,
+        differenz: (a, b) => `Für das Pfarrfest sind ${a} eingeplant. ${b} sind schon für Becher und Servietten ausgegeben. Wie viel ist noch übrig?`,
+        vielfaches: (a, f) => `Eine Biertischgarnitur für das Pfarrfest kostet ${a} Miete. Wie viel kosten ${f} Garnituren?`,
+        teilung: (a, d) => `Der Erlös des Pfarrfests von ${a} wird gleichmäßig auf ${d} Hilfsprojekte verteilt. Wie viel bekommt jedes Projekt?`,
+      },
+      {
+        einheiten: ['min', 'h'],
+        bereich: [5, 900, 'min'],
+        summe: (a, b) => `Der Aufbau für das Pfarrfest dauert ${a}, der Abbau ${b}. Wie lange dauert beides zusammen?`,
+        differenz: (a, b) => `Das Pfarrfest dauert ${a}. ${b} sind schon vorbei. Wie lange dauert es noch?`,
+        vielfaches: (a, f) => `Jede Führung durch den Pfarrgarten dauert ${a}. Wie lange dauern ${f} Führungen zusammen?`,
+        teilung: (a, d) => `Das Programm auf der Bühne dauert ${a} und hat ${d} gleich lange Teile. Wie lange dauert ein Teil?`,
+      },
+    ]),
+    'M05-GEO-02': figur('m', {
+      'rechteck-flaeche': (p, l) =>
+        `Der rechteckige Gemeindesaal ist ${l(p.a)} lang und ${l(p.b)} breit. Er bekommt einen neuen Holzboden. Berechne den Flächeninhalt des Bodens.`,
+      'quadrat-flaeche': (p, l) =>
+        `Die quadratische Bühne im Gemeindesaal hat die Seitenlänge ${l(p.a)}. Sie bekommt einen neuen Teppich. Berechne den Flächeninhalt der Bühne.`,
+    }, [3, 20]),
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['s', 'min', 'h'], bereich: [10, 180, 'min'], satz: (a) => `Laut Pfarrbrief dauert der Seniorennachmittag ${a}.` },
+      { einheiten: ['d', 'h'], bereich: [1, 14, 'd'], satz: (a) => `Die Gemeindefahrt aus dem Pfarrbrief dauert ${a}.` },
+      { einheiten: ['kg', 'g'], bereich: [500, 20000, 'g'], satz: (a) => `Ein Stapel Pfarrbriefe wiegt ${a}.` },
+      { einheiten: ['€', 'ct'], bereich: [50, 5000, 'ct'], satz: (a) => `Die Fahrt kostet laut Pfarrbrief ${a}.` },
+      { einheiten: ['m', 'dm', 'cm'], bereich: [200, 2000, 'cm'], satz: (a) => `Der Gemeindesaal ist ${a} breit.` },
+    ]),
+  },
+};
+
+const post: Szene = {
+  name: 'Post',
+  einkleider: {
+    'M05-GRO-01': einheitWaehlen({
+      dinge: {
+        g: ['Ein Brief wiegt etwa 20 …', 'Eine Postkarte wiegt etwa 5 …'],
+        kg: ['Ein Paket mit Büchern wiegt etwa 4 …'],
+        t: ['Ein voll beladener Postlaster wiegt etwa 7 …'],
+        mm: ['Ein Brief ist etwa 3 … dick.'],
+        cm: ['Ein Briefumschlag ist etwa 22 … lang.'],
+        m: ['Der Schalterraum ist etwa 8 … lang.'],
+        km: ['Die Zustelltour ist etwa 25 … lang.'],
+        s: ['Das Abstempeln eines Briefs dauert etwa 2 …'],
+        min: ['Am Schalter wartet man etwa 10 …'],
+        h: ['Die Post hat samstags etwa 3 … geöffnet.'],
+        d: ['Ein Paket ins Ausland ist etwa 5 … unterwegs.'],
+        ct: ['Eine Postkarte kostet etwa 95 … Porto.'],
+        '€': ['Ein großes Paket kostet etwa 17 … Porto.'],
+      },
+      angabe: (a) => `Auf einem Paketschein steht die Angabe ${a}.`,
+    }),
+    'M05-GRO-03': rechnen([
+      {
+        einheiten: ['g'],
+        bereich: [1, 1000, 'g'],
+        summe: (a, b) => `Frau Marke wiegt einen Brief mit ${a} und eine Postkarte mit ${b}. Wie viel wiegen beide zusammen?`,
+        differenz: (a, b) => `Ein Standardbrief darf höchstens ${a} wiegen. Der Umschlag allein wiegt ${b}. Wie viel darf der Inhalt noch wiegen?`,
+        vielfaches: (a, f) => `Eine Postkarte wiegt ${a}. Wie viel wiegen ${f} gleiche Postkarten?`,
+        teilung: (a, d) => `${d} gleiche Briefe wiegen zusammen ${a}. Wie viel wiegt ein Brief?`,
+      },
+      {
+        einheiten: ['kg'],
+        bereich: [1, 100, 'kg'],
+        summe: (a, b) => `Frau Marke legt zwei Pakete auf die Waage: Eines wiegt ${a}, das andere ${b}. Wie viel wiegen beide zusammen?`,
+        differenz: (a, b) => `Ein Paket darf höchstens ${a} wiegen. Es wiegt schon ${b}. Wie viel darf noch hinein?`,
+        vielfaches: (a, f) => `Ein Päckchen wiegt ${a}. Wie viel wiegen ${f} gleiche Päckchen?`,
+        teilung: (a, d) => `Ein Postsack mit ${d} gleich schweren Paketen wiegt ${a}. Wie viel wiegt ein Paket?`,
+      },
+      {
+        einheiten: ['ct'],
+        bereich: [5, 10000, 'ct'],
+        summe: (a, b) => `Eine Kundin kauft eine Briefmarke für ${a} und eine für ${b}. Wie viel zahlt sie zusammen?`,
+        differenz: (a, b) => `Ein Kunde zahlt mit ${a}. Das Porto kostet ${b}. Wie viel Wechselgeld bekommt er?`,
+        vielfaches: (a, f) => `Eine Briefmarke kostet ${a}. Wie viel kosten ${f} Briefmarken?`,
+        teilung: (a, d) => `${d} gleiche Briefmarken kosten zusammen ${a}. Wie viel kostet eine Briefmarke?`,
+      },
+    ]),
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['km', 'm'], bereich: [1, 40, 'km'], satz: (a) => `Die Zustelltour von Herrn Bote ist ${a} lang.` },
+      { einheiten: ['s', 'min', 'h'], bereich: [5, 480, 'min'], satz: (a) => `Die Zustelltour dauert ${a}.` },
+      { einheiten: ['kg', 'g'], bereich: [100, 31500, 'g'], satz: (a) => `Ein Paket wiegt ${a}.` },
+      { einheiten: ['€', 'ct'], bereich: [50, 5000, 'ct'], satz: (a) => `Das Porto für ein Paket beträgt ${a}.` },
+    ]),
+    ...fuer(DREISATZ, dreisatz([
+      arbeitszeit('Brief', 'Briefe', 'einen Brief', [0.5, 2], 'Herr Bote braucht für jeden Brief gleich lange.'),
+      preis('Briefmarke', 'Briefmarken', 'eine Briefmarke', 'eine Briefmarke', [0.5, 3]),
+      gewicht('Paket', 'Pakete', 'ein Paket', 'ein Paket', [1, 20]),
+    ])),
+  },
+};
+
+const druckerei: Szene = {
+  name: 'Druckerei',
+  einkleider: {
+    'M05-GRO-04': massstab({
+      aufPlan: 'Auf dem Lageplan des Marktplatzes, den die Druckerei gerade druckt,',
+      imPlan: 'im Lageplan',
+      objekte: [
+        { ein: 'ein Brunnen', der: 'der Brunnen', pronomen: 'Er', min: 200, max: 800 },
+        { ein: 'ein Busstopp', der: 'der Busstopp', pronomen: 'Er', min: 300, max: 1500 },
+        { ein: 'ein Haus', der: 'das Haus', pronomen: 'Es', min: 600, max: 3000 },
+        { ein: 'der Marktplatz', der: 'der Marktplatz', pronomen: 'Er', min: 2000, max: 10000 },
+        { ein: 'eine Straße', der: 'die Straße', pronomen: 'Sie', min: 5000, max: 100000 },
+      ],
+    }),
+    'M06-SYM-02': satz(
+      'Für das neue Logo des Sportvereins prüft die Druckerei verschiedene Figuren.',
+      'Herr Letter sucht eine Figur für ein Plakat, die auch gespiegelt gleich aussieht.',
+    ),
+    'M06-SYM-01': satz(
+      'Frau Raster entwirft ein Muster für Geschenkpapier; jeder Punkt wird gespiegelt.',
+      'Für ein spiegelgleiches Logo überträgt Frau Raster einen Punkt auf die andere Seite.',
+    ),
+    'M06-PROP-02': dreisatz([
+      preis('Plakat', 'Plakate', 'ein Plakat', 'ein Plakat', [1, 10]),
+      preis('Packung Flyer', 'Packungen Flyer', 'eine Packung Flyer', 'eine Packung Flyer', [5, 20]),
+      arbeitszeit('Druckbogen', 'Druckbögen', 'einen Druckbogen', [0.75, 5], 'Die Maschine braucht für jeden Druckbogen gleich lange.'),
+    ]),
+  },
+};
+
+const getraenkemarkt: Szene = {
+  name: 'Getränkemarkt',
+  einkleider: {
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['ℓ', 'mℓ'], bereich: [200, 2000, 'mℓ'], satz: (a) => `Im Getränkemarkt steht eine Flasche mit ${a} Saft.` },
+      { einheiten: ['hℓ', 'ℓ'], bereich: [100, 10000, 'ℓ'], satz: (a) => `Im Lager stehen ${a} Mineralwasser.` },
+      { einheiten: ['kg', 'g'], bereich: [5000, 25000, 'g'], satz: (a) => `Eine volle Getränkekiste wiegt ${a}.` },
+      { einheiten: ['t', 'kg'], bereich: [500, 10000, 'kg'], satz: (a) => `Die Lieferung von heute wiegt ${a}.` },
+      { einheiten: ['€', 'ct'], bereich: [8, 3000, 'ct'], satz: (a) => `Das Pfand für eine Kiste beträgt ${a}.` },
+    ]),
+    'M06-PROP-02': dreisatz([
+      preis('Flasche Apfelschorle', 'Flaschen Apfelschorle', 'eine Flasche Apfelschorle', 'eine Flasche Apfelschorle', [0.5, 2]),
+      preis('Flasche Limo', 'Flaschen Limo', 'eine Flasche Limo', 'eine Flasche Limo', [0.5, 2]),
+      inhalt('Flasche', 'Flaschen', 'eine Flasche', 'eine Flasche', 'Saft', [0.25, 2], 'Alle Saftflaschen sind gleich voll.'),
+      gewicht('Flasche', 'Flaschen', 'eine volle Flasche', 'eine volle Flasche', [0.25, 2], 'Alle vollen Flaschen sind gleich schwer.'),
+      arbeitszeit('Kiste', 'Kisten', 'eine Kiste', [0.75, 3], 'Das Einräumen dauert bei jeder Kiste gleich lang.'),
+    ]),
+    'M05-INT-03': ganzzahl(pfandkasse),
+  },
+};
+
+const schreinerei: Szene = {
+  name: 'Schreinerei',
+  einkleider: {
+    'M05-WIN-01': satz('Herr Hobel prüft eine Ecke an einem Werkstück.', 'Herr Hobel hat zwei Leisten aneinandergelegt und den Winkel dazwischen markiert.'),
+    'M05-WIN-02': satz('Auf einer Holzplatte kreuzen sich zwei Sägeschnitte.', 'Herr Hobel hat zwei gerade Linien über ein Brett gezogen.'),
+    'M05-GEO-03': figur('dm', {
+      'quadrate-zaehlen': () =>
+        'Frau Säge legt eine Tischplatte aus quadratischen Holzstücken. Jedes Kästchen der Abbildung ist ein Holzstück mit der Kantenlänge 1 dm. Bestimme den Flächeninhalt der Tischplatte.',
+    }),
+    'M06-GEO-02': figur('cm', {
+      'flaeche-a': () =>
+        'Frau Säge schneidet ein Brett in Form eines Parallelogramms zu. Die Seite und die zugehörige Höhe stehen unten. Berechne den Flächeninhalt des Bretts.',
+      'flaeche-b': () =>
+        'Frau Säge schneidet ein Brett in Form eines Parallelogramms zu. Die Seite und die zugehörige Höhe stehen unten. Berechne den Flächeninhalt des Bretts.',
+    }),
+  },
+};
+
+const fahrradladen: Szene = {
+  name: 'Fahrradladen',
+  einkleider: {
+    'M05-FIG-03': satz('Frau Speiche zeichnet ein neues Kettenblatt als Kreis vor.', 'Frau Speiche zeichnet eine runde Klingel in Originalgröße auf.'),
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['km', 'm'], bereich: [1, 100, 'km'], satz: (a) => `Die Radtour am Sonntag ist ${a} lang.` },
+      { einheiten: ['m', 'dm', 'cm'], bereich: [100, 250, 'cm'], satz: (a) => `Eine Fahrradkette ist ${a} lang.` },
+      { einheiten: ['cm', 'mm'], bereich: [20, 800, 'mm'], satz: (a) => `Eine Speiche ist ${a} lang.` },
+      { einheiten: ['kg', 'g'], bereich: [5000, 25000, 'g'], satz: (a) => `Ein Fahrrad wiegt ${a}.` },
+      { einheiten: ['s', 'min', 'h'], bereich: [5, 300, 'min'], satz: (a) => `Die Reparatur dauert ${a}.` },
+    ]),
+    'M05-GRO-04': massstab({
+      aufPlan: 'Auf der Radkarte von Zahlenheim',
+      imPlan: 'auf der Radkarte',
+      objekte: [
+        { ein: 'eine Brücke', der: 'die Brücke', pronomen: 'Sie', min: 500, max: 5000 },
+        { ein: 'ein Radweg am Weiher', der: 'der Radweg', pronomen: 'Er', min: 5000, max: 200000 },
+        { ein: 'ein Rastplatz', der: 'der Rastplatz', pronomen: 'Er', min: 1000, max: 5000 },
+        { ein: 'eine Abkürzung durch den Wald', der: 'die Abkürzung', pronomen: 'Sie', min: 10000, max: 300000 },
+        { ein: 'ein Fahrradständer am Bahnhof', der: 'der Fahrradständer', pronomen: 'Er', min: 100, max: 1000 },
+        { ein: 'eine Bushaltestelle', der: 'die Bushaltestelle', pronomen: 'Sie', min: 300, max: 1500 },
+        { ein: 'ein Kreisverkehr', der: 'der Kreisverkehr', pronomen: 'Er', min: 1500, max: 6000 },
+      ],
+    }),
+    'M05-GRO-05': dreisatz([
+      preis('Fahrradschlauch', 'Fahrradschläuche', 'ein Fahrradschlauch', 'einen Fahrradschlauch', [4, 12]),
+      arbeitszeit('Platten', 'Platten', 'einen Platten', [5, 20], 'Herr Kette flickt jeden Platten gleich schnell.'),
+      preis('Leihrad pro Tag', 'Tage Leihrad', 'ein Tag Leihrad', 'einen Tag Leihrad', [8, 20], 'Jeder Tag mit dem Leihrad kostet gleich viel.'),
+    ]),
+  },
+};
+
+const gaertnerei: Szene = {
+  name: 'Gärtnerei',
+  einkleider: {
+    'M06-FRAC-02': bruch(beet),
+    'M06-FRAC-01': bruch(beet),
+    'M05-GEO-02': figur('m', {
+      'rechteck-flaeche': (p, l) =>
+        `Ein rechteckiges Blumenbeet ist ${l(p.a)} lang und ${l(p.b)} breit. Es wird mit Erde aufgefüllt. Berechne den Flächeninhalt des Beets.`,
+      'quadrat-flaeche': (p, l) =>
+        `Ein quadratisches Kräuterbeet hat die Seitenlänge ${l(p.a)}. Es wird mit Mulch bedeckt. Berechne den Flächeninhalt des Beets.`,
+    }, [1, 12]),
+    'M05-KOM-01': kombinieren({
+      person: 'Herr Samen',
+      tun: 'einen Strauß aus einer Blumensorte mit einem Band in einer Farbe binden',
+      stufen: [
+        { name: 'Blumensorte', plural: 'Blumensorten', dinge: ['Rosen', 'Tulpen', 'Nelken', 'Sonnenblumen'] },
+        { name: 'Bandfarbe', plural: 'Bandfarben', dinge: ['rot', 'gelb', 'weiß', 'blau', 'rosa'] },
+      ],
+    }),
+  },
+};
+
+const feuerwehr: Szene = {
+  name: 'Feuerwehr',
+  einkleider: {
+    'M05-KOS-01': satz('Im Einsatzplan der Feuerwehr sind die Hydranten als Punkte in einem Koordinatensystem eingetragen.', 'Herr Schlauch markiert auf dem Einsatzplan, wo die Löschfahrzeuge stehen.'),
+    'M05-GRO-05': dreisatz([
+      inhalt('Löscheimer', 'Löscheimer', 'ein Löscheimer', 'einen Löscheimer', 'Wasser', [5, 10], 'Alle Löscheimer sind gleich voll.'),
+      laenge('Leiterteil', 'Leiterteile', 'ein Leiterteil', 'ein Leiterteil', [2, 5], 'Alle Teile der Steckleiter sind gleich lang.'),
+      gewicht('Schlauchrolle', 'Schlauchrollen', 'eine Schlauchrolle', 'eine Schlauchrolle', [4, 9], 'Alle Schlauchrollen sind gleich schwer.'),
+      dauer('Übungsdurchgang', 'Übungsdurchgänge', 'ein Übungsdurchgang', 'einen Übungsdurchgang', [3, 9], 'Jeder Übungsdurchgang dauert gleich lang.'),
+      preis('Rauchmelder', 'Rauchmelder', 'ein Rauchmelder', 'einen Rauchmelder', [5, 9], 'Alle Rauchmelder für das Gerätehaus kosten gleich viel.'),
+    ]),
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['m', 'dm', 'cm'], bereich: [500, 3000, 'cm'], satz: (a) => `Ein Feuerwehrschlauch ist ${a} lang.` },
+      { einheiten: ['km', 'm'], bereich: [500, 20000, 'm'], satz: (a) => `Der Weg zum Einsatzort ist ${a} lang.` },
+      { einheiten: ['hℓ', 'ℓ'], bereich: [500, 10000, 'ℓ'], satz: (a) => `Der Tank des Löschfahrzeugs fasst ${a} Wasser.` },
+      { einheiten: ['s', 'min', 'h'], bereich: [30, 600, 's'], satz: (a) => `Das Ausrücken dauert ${a}.` },
+      { einheiten: ['t', 'kg'], bereich: [3000, 20000, 'kg'], satz: (a) => `Das Löschfahrzeug wiegt ${a}.` },
+    ]),
+    'M05-FIG-02': satz('Frau Leiter zeichnet den Übungsplatz auf Karopapier.', 'Auf der Übungsskizze von Frau Leiter sind Schläuche und Leitern als Linien eingezeichnet.'),
+  },
+};
+
+const kletterhalle: Szene = {
+  name: 'Kletterhalle',
+  einkleider: {
+    'M06-GEO-05': figur('m', {
+      'rechteck-dreieck': () =>
+        'Frau Griff plant ein neues Wandstück: unten ein Rechteck, oben ein Dreieck. Die Maße in Metern stehen in der Abbildung. Berechne den Flächeninhalt des Wandstücks.',
+      'rechteck-trapez': () =>
+        'Frau Griff plant ein neues Wandstück aus einem Rechteck und einem Trapez. Die Maße in Metern stehen in der Abbildung. Berechne den Flächeninhalt des Wandstücks.',
+      'rechteck-parallelogramm': () =>
+        'Frau Griff plant ein neues Wandstück aus einem Rechteck und einem Parallelogramm. Die Maße in Metern stehen in der Abbildung. Berechne den Flächeninhalt des Wandstücks.',
+    }),
+    'M06-GEO-03': figur('m', {
+      'flaeche-rechtwinklig': () =>
+        'Ein Teil der Kletterwand hat die Form eines Trapezes. Die parallelen Seiten und die Höhe stehen unten. Berechne den Flächeninhalt des Wandteils.',
+      'flaeche-trapez': () =>
+        'Ein Teil der Kletterwand hat die Form eines Trapezes. Die parallelen Seiten und die Höhe stehen unten. Berechne den Flächeninhalt des Wandteils.',
+    }),
+    'M05-FIG-04': satz('Herr Seil sortiert neue Klettergriffe nach ihrer Form.', 'Ein Klettergriff hat diese Form.'),
+    'M05-GRO-03': rechnen([
+      {
+        einheiten: ['m'],
+        bereich: [3, 120, 'm'],
+        summe: (a, b) => `Herr Seil hat ein Kletterseil mit ${a} und eines mit ${b}. Wie lang sind beide zusammen?`,
+        differenz: (a, b) => `Ein Kletterseil ist ${a} lang. ${b} werden für eine kurze Route abgeschnitten. Wie lang ist der Rest?`,
+        vielfaches: (a, f) => `Jede Route an der Boulderwand ist ${a} hoch. Wie viele Meter klettert man bei ${f} Routen?`,
+        teilung: (a, d) => `Eine Seilrolle mit ${a} wird in ${d} gleich lange Seile geschnitten. Wie lang ist jedes Seil?`,
+      },
+      {
+        einheiten: ['kg'],
+        bereich: [1, 100, 'kg'],
+        summe: (a, b) => `Zwei Kisten mit Klettergriffen wiegen ${a} und ${b}. Wie viel wiegen sie zusammen?`,
+        differenz: (a, b) => `Eine Kiste mit Griffen wiegt ${a}. Herr Seil nimmt Griffe mit zusammen ${b} heraus. Wie viel wiegt die Kiste jetzt?`,
+        vielfaches: (a, f) => `Ein großer Klettergriff wiegt ${a}. Wie viel wiegen ${f} gleiche Griffe?`,
+        teilung: (a, d) => `${d} gleiche Kisten mit Griffen wiegen zusammen ${a}. Wie viel wiegt eine Kiste?`,
+      },
+      {
+        einheiten: ['€'],
+        bereich: [5, 1000, '€'],
+        summe: (a, b) => `Ein Klettergurt kostet ${a}, ein Helm ${b}. Wie viel kostet beides zusammen?`,
+        differenz: (a, b) => `Eine Familie zahlt mit ${a}. Der Eintritt kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
+        vielfaches: (a, f) => `Eine Tageskarte kostet ${a}. Wie viel kosten ${f} Tageskarten?`,
+        teilung: (a, d) => `${d} gleiche Karabiner kosten zusammen ${a}. Wie viel kostet ein Karabiner?`,
+      },
+      {
+        einheiten: ['min', 'h'],
+        bereich: [1, 900, 'min'],
+        summe: (a, b) => `Eine Kletterin klettert ${a} an der Wand und macht dann ${b} Pause. Wie lange ist das zusammen?`,
+        differenz: (a, b) => `Der Kletterkurs dauert ${a}. ${b} sind schon vorbei. Wie lange dauert er noch?`,
+        vielfaches: (a, f) => `Jede Route dauert ${a}. Wie lange dauern ${f} Routen zusammen?`,
+        teilung: (a, d) => `Ein Kurs von ${a} wird in ${d} gleich lange Teile geteilt. Wie lange dauert ein Teil?`,
+      },
+    ]),
+  },
+};
+
+const spielzeugfabrik: Szene = {
+  name: 'Spielzeugfabrik',
+  einkleider: {
+    'M06-GEO-06': figur('cm', {
+      'quader-schraegbild': (p, l) =>
+        `Eine quaderförmige Spielzeugschachtel hat die Kantenlängen a = ${l(p.a)}, b = ${l(p.b)} und c = ${l(p.c)}. Sie wird ohne Überlappung aus Pappe gefaltet. Wie viel Pappe braucht man mindestens? Berechne den Oberflächeninhalt.`,
+      'wuerfel-schraegbild': (p, l) =>
+        `Ein würfelförmiger Bauklotz mit der Kantenlänge a = ${l(p.kante)} wird rundherum bemalt. Berechne den Oberflächeninhalt, also die Fläche, die bemalt wird.`,
+    }, [2, 30]),
+    'M06-PROP-02': dreisatz([
+      preis('Bauklotz', 'Bauklötze', 'ein Bauklotz', 'einen Bauklotz', [0.5, 3]),
+      preis('Spielfigur', 'Spielfiguren', 'eine Spielfigur', 'eine Spielfigur', [1, 5]),
+      arbeitszeit('Bauklotz', 'Bauklötze', 'einen Bauklotz', [0.75, 5], 'Die Maschine braucht für jeden Bauklotz gleich lange.'),
+    ]),
+    'M05-KOM-01': kombinieren({
+      person: 'Frau Würfel',
+      tun: 'ein neues Spiel aus einem Spielbrett und einer Farbe für die Spielfiguren zusammenstellen',
+      stufen: [
+        { name: 'Spielbrett', plural: 'Spielbretter', dinge: ['Holz', 'Pappe', 'Stoff', 'Kunststoff'] },
+        { name: 'Figurenfarbe', plural: 'Figurenfarben', dinge: ['rot', 'blau', 'grün', 'gelb', 'schwarz'] },
+      ],
+    }),
+    'M06-SYM-02': satz('Frau Würfel entwirft Spielfelder, die gespiegelt gleich aussehen sollen.', 'Für ein neues Brettspiel prüft Frau Würfel die Form eines Spielfelds.'),
+  },
+};
+
+const busdepot: Szene = {
+  name: 'Busdepot',
+  einkleider: {
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['s', 'min', 'h'], bereich: [1, 300, 'min'], satz: (a) => `Eine Rundfahrt der Linie 2 dauert ${a}.` },
+      { einheiten: ['km', 'm'], bereich: [500, 50000, 'm'], satz: (a) => `Die Strecke der Linie 2 ist ${a} lang.` },
+      { einheiten: ['t', 'kg'], bereich: [8000, 20000, 'kg'], satz: (a) => `Ein Linienbus wiegt ${a}.` },
+      { einheiten: ['€', 'ct'], bereich: [50, 3000, 'ct'], satz: (a) => `Eine Fahrkarte kostet ${a}.` },
+    ]),
+    'M05-DAT-03': kontextwahl({ bus: 'Frau Linie wertet die Zählung eines Tages aus.' }),
+    'M05-DAT-01': umbenennen({
+      freibad: {
+        einleitung: 'Herr Takt hat eine Woche lang die Fahrgäste der Linie 2 gezählt.',
+        ersatz: [
+          ['Besucher im Freibad', 'Fahrgäste der Linie 2'],
+          ['Besucher', 'Fahrgäste'],
+        ],
+      },
+    }),
+    'M05-INT-03': ganzzahl(fahrgaeste),
+  },
+};
+
+const solarfirma: Szene = {
+  name: 'Solarfirma',
+  einkleider: {
+    'M05-GEO-02': figur('m', {
+      'rechteck-flaeche': (p, l) =>
+        `Eine rechteckige Dachfläche ist ${l(p.a)} lang und ${l(p.b)} breit. Sie wird ganz mit Solarmodulen belegt. Berechne den Flächeninhalt der Dachfläche.`,
+      'quadrat-flaeche': (p, l) =>
+        `Auf einem Garagendach ist eine quadratische Fläche mit der Seitenlänge ${l(p.a)} für Solarmodule frei. Berechne den Flächeninhalt der Fläche.`,
+    }, [2, 20]),
+    'M06-PROP-03': prozent({
+      '€': {
+        prozentwert: (gw, p) => `Eine Solaranlage kostet ${gw}. Die Stadt bezahlt ${p} % davon als Zuschuss. Wie viel Euro bezahlt die Stadt?`,
+        grundwert: (pw, p) => `Für eine Solaranlage gibt es ${pw} Zuschuss; das sind ${p} % des Preises. Wie viel Euro kostet die Anlage?`,
+        prozentzahl: (gw, pw) => `Eine Solaranlage kostet ${gw}. Die Stadt gibt ${pw} dazu. Wie viel Prozent des Preises sind das?`,
+        aussage: (gw, pw, p) => `Ein Speicher für die Solaranlage kostet ${gw}. Im Angebot ist er ${pw} günstiger; das sind ${p} % des Preises.`,
+      },
+    }),
+    'M06-PROP-02': dreisatz([
+      preis('Befestigungsklemme', 'Befestigungsklemmen', 'eine Befestigungsklemme', 'eine Befestigungsklemme', [0.5, 3.5]),
+      gewicht('Montageschiene', 'Montageschienen', 'eine Montageschiene', 'eine Montageschiene', [0.25, 2.5]),
+      arbeitszeit('Befestigungsklemme', 'Befestigungsklemmen', 'eine Befestigungsklemme', [0.75, 3], 'Für jede Befestigungsklemme braucht das Team gleich lange.'),
+      inhalt('Kanister', 'Kanister', 'ein Kanister', 'einen Kanister', 'Reinigungsmittel', [0.25, 2.5], 'Alle Kanister mit Reinigungsmittel für die Solarmodule sind gleich voll.'),
+    ]),
+    'M06-ALG-01': satz('Herr Watt rechnet seine Messwerte mit einem Term aus.', 'In Herrn Watts Stromtagebuch steht ein Term.'),
+  },
+};
+
+const radiosender: Szene = {
+  name: 'Radiosender',
+  einkleider: {
+    'M05-DAT-02': kontextwahl({
+      schulweg: 'Für die Sendung „Unterwegs in Zahlenheim“ hat der Radiosender eine Klasse befragt.',
+      obst: 'Für die große Umfrage hat der Radiosender Kinder nach ihrem Lieblingsobst gefragt.',
+    }),
+    'M06-FRAC-01': bruch({
+      einGanzes: 'Eine Sendestunde',
+      jedesGanze: 'Jede Sendestunde',
+      desGanzen: 'der Sendestunde',
+      ganzePl: 'Sendestunden',
+      teilePl: 'Abschnitte',
+      teileDatPl: 'Abschnitten',
+      jedesTeil: 'Jeder Abschnitt',
+      geteilt: 'eingeteilt',
+      weg: 'mit Musik gefüllt',
+      plus: (a, b) => `${stk(a, 'Abschnitt ist', 'Abschnitte sind')} Musik, ${stk(b, 'Abschnitt ist', 'Abschnitte sind')} Nachrichten.`,
+      minus: (a, b) => `${stk(a, 'Abschnitt ist', 'Abschnitte sind')} noch frei. ${stk(b, 'Abschnitt wird', 'Abschnitte werden')} davon mit Werbung gefüllt.`,
+      nennerMax: 12,
+    }),
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['s', 'min', 'h'], bereich: [10, 7200, 's'], satz: (a) => `Laut Sendeplan dauert der Beitrag ${a}.` },
+      { einheiten: ['d', 'h'], bereich: [1, 7, 'd'], satz: (a) => `Die Sonderwoche des Radiosenders dauert ${a}.` },
+    ]),
+    'M06-ALG-01': satz('Herr Regler berechnet die Sendezeit mit einem Term.', 'Auf dem Mischpult klebt ein Zettel mit einem Term.'),
+  },
+};
+
+const stall: Szene = {
+  name: 'Stall',
+  einkleider: {
+    'M06-FRAC-02': bruch(heuballen),
+    'M05-GRO-03': rechnen([
+      {
+        einheiten: ['kg'],
+        bereich: [1, 100, 'kg'],
+        summe: (a, b) => `Frau Hafer füttert morgens ${a} Heu und abends ${b}. Wie viel Heu ist das zusammen?`,
+        differenz: (a, b) => `Im Hafersack sind ${a} Hafer. ${b} werden verfüttert. Wie viel Hafer ist noch im Sack?`,
+        vielfaches: (a, f) => `Ein Kalb bekommt jeden Tag ${a} Kraftfutter. Wie viel Kraftfutter braucht es in ${f} Tagen?`,
+        teilung: (a, d) => `${a} Futter werden gleichmäßig auf ${d} Tröge verteilt. Wie viel kommt in jeden Trog?`,
+      },
+      {
+        einheiten: ['ℓ'],
+        bereich: [1, 200, 'ℓ'],
+        summe: (a, b) => `Eine Kuh trinkt morgens ${a} Wasser und abends ${b}. Wie viel trinkt sie zusammen?`,
+        differenz: (a, b) => `In der Tränke sind ${a} Wasser. Die Kühe trinken ${b}. Wie viel Wasser ist noch in der Tränke?`,
+        vielfaches: (a, f) => `Ein Kalb trinkt jeden Tag ${a} Milch. Wie viel Milch trinkt es in ${f} Tagen?`,
+        teilung: (a, d) => `${a} Wasser werden auf ${d} Tränken gleich verteilt. Wie viel kommt in jede Tränke?`,
+      },
+    ]),
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['ℓ', 'mℓ'], bereich: [250, 20000, 'mℓ'], satz: (a) => `Herr Eimer füllt ${a} Milch in eine Kanne.` },
+      { einheiten: ['hℓ', 'ℓ'], bereich: [100, 5000, 'ℓ'], satz: (a) => `Im Milchtank sind ${a} Milch.` },
+      { einheiten: ['kg', 'g'], bereich: [500, 30000, 'g'], satz: (a) => `Ein Kälbchen hat in einer Woche ${a} zugenommen.` },
+      { einheiten: ['s', 'min', 'h'], bereich: [5, 240, 'min'], satz: (a) => `Das Melken dauert ${a}.` },
+    ]),
+    'M05-GRO-05': dreisatz([
+      inhalt('Kanne', 'Kannen', 'eine Kanne', 'eine Kanne', 'Milch', [5, 40], 'Alle Milchkannen sind gleich voll.'),
+      inhalt('Kuh', 'Kühe', 'eine Kuh', 'eine Kuh', 'Milch am Tag', [10, 40], 'Jede Kuh gibt am Tag gleich viel Milch.'),
+      arbeitszeit('Kuh', 'Kühe', 'eine Kuh', [5, 15], 'Das Melken dauert bei jeder Kuh gleich lang.'),
+    ]),
+  },
+};
+
+const anglerhuette: Szene = {
+  name: 'Anglerhütte',
+  einkleider: {
+    'M05-GRO-03': rechnen([
+      {
+        einheiten: ['kg'],
+        bereich: [1, 100, 'kg'],
+        summe: (a, b) => `Herr Köder fängt einen Karpfen mit ${a} und einen Hecht mit ${b}. Wie viel wiegen beide zusammen?`,
+        differenz: (a, b) => `Laut Fangbuch wog der größte Karpfen ${a}, der zweitgrößte ${b}. Wie viel schwerer war der größte?`,
+        vielfaches: (a, f) => `Jeder Karpfen im Fangbuch wiegt ${a}. Wie viel wiegen ${f} solche Karpfen zusammen?`,
+        teilung: (a, d) => `Der Fang des Tages wiegt ${a} und wird gleichmäßig auf ${d} Kühlboxen verteilt. Wie viel kommt in jede Kühlbox?`,
+      },
+      {
+        einheiten: ['g'],
+        bereich: [1, 1000, 'g'],
+        summe: (a, b) => `Herr Köder hängt ein Blei mit ${a} und eines mit ${b} an die Schnur. Wie schwer sind beide zusammen?`,
+        differenz: (a, b) => `Ein Blei wiegt ${a}, ein kleineres ${b}. Wie viel schwerer ist das große Blei?`,
+        vielfaches: (a, f) => `Ein Köder wiegt ${a}. Wie viel wiegen ${f} gleiche Köder?`,
+        teilung: (a, d) => `${d} gleiche Bleie wiegen zusammen ${a}. Wie viel wiegt ein Blei?`,
+      },
+      {
+        einheiten: ['m'],
+        bereich: [1, 500, 'm'],
+        summe: (a, b) => `Auf der Rolle sind ${a} Angelschnur. Herr Köder spult ${b} dazu. Wie viel Schnur ist dann auf der Rolle?`,
+        differenz: (a, b) => `Auf der Rolle sind ${a} Angelschnur. Ein Stück von ${b} reißt ab. Wie viel Schnur ist noch auf der Rolle?`,
+        vielfaches: (a, f) => `Für jede Angel braucht man ${a} Schnur. Wie viel Schnur braucht man für ${f} Angeln?`,
+        teilung: (a, d) => `${a} Angelschnur werden auf ${d} Ruten gleich aufgeteilt. Wie viel Schnur bekommt jede Rute?`,
+      },
+    ]),
+    'M05-GRO-01': einheitWaehlen({
+      dinge: {
+        g: ['Ein Köderwurm wiegt etwa 1 …', 'Ein Haken wiegt etwa 2 …'],
+        kg: ['Ein großer Karpfen wiegt etwa 6 …'],
+        mm: ['Ein Angelhaken ist etwa 15 … lang.'],
+        cm: ['Eine Forelle ist etwa 35 … lang.'],
+        m: ['Eine Angelrute ist etwa 3 … lang.'],
+        km: ['Der Weg um den Weiher ist etwa 2 … lang.'],
+        min: ['Bis ein Fisch anbeißt, dauert es oft 20 …'],
+        h: ['Ein Angeltag dauert etwa 6 …'],
+        'ℓ': ['Der Eimer für die Fische fasst etwa 10 …'],
+      },
+      angabe: (a) => `Im Fangbuch steht die Angabe ${a}.`,
+    }),
+    ...fuer(['M05-INT-01', 'M05-INT-02'], ganzzahl(wassertiefe)),
+  },
+};
+
+const foersterhuette: Szene = {
+  name: 'Försterhütte',
+  einkleider: {
+    'M05-GRO-04': massstab({
+      aufPlan: 'Auf der Wanderkarte von Frau Fichte',
+      imPlan: 'auf der Wanderkarte',
+      objekte: [
+        { ein: 'ein Hochsitz', der: 'der Hochsitz', pronomen: 'Er', min: 200, max: 800 },
+        { ein: 'eine Holzbrücke', der: 'die Holzbrücke', pronomen: 'Sie', min: 500, max: 3000 },
+        { ein: 'eine Lichtung', der: 'die Lichtung', pronomen: 'Sie', min: 2000, max: 20000 },
+        { ein: 'ein Waldweg', der: 'der Waldweg', pronomen: 'Er', min: 5000, max: 300000 },
+      ],
+    }),
+    'M05-FIG-02': satz('Frau Fichte zeichnet die Waldwege als Linien auf Karopapier.', 'Auf der Wanderkarte sind zwei Wege als Geraden eingezeichnet.'),
+    'M05-DAT-01': umbenennen({
+      brezen: {
+        einleitung: 'Herr Specht hat eine Woche lang die Vögel am Futterhaus gezählt.',
+        ersatz: [
+          ['Verkaufte Brezen', 'Vögel am Futterhaus'],
+          ['Brezen', 'Vögel'],
+          ['Breze', 'Vogel'],
+          ['verkauft', 'gezählt'],
+        ],
+      },
+    }),
+    'M05-KOS-01': satz('Herr Specht trägt die Nester im Wald als Punkte in ein Koordinatensystem ein.', 'Auf der Nesterkarte von Herrn Specht ist jedes Nest ein Punkt.'),
+  },
+};
+
+// Szenen nur für die Aufgabenschritte der Spezialmissionen (SG): passend zu den Dialogen in spezialKatalog.ts.
+
+const materialraum: Szene = {
+  name: 'Materialraum der Schule (Inventurchaos)',
+  einkleider: fuer(GANZZAHL, ganzzahl(kreideInventur)),
+};
+
+const stadtfest: Szene = {
+  name: 'Pizza für das Stadtfest (Pizzastreit)',
+  einkleider: fuer(BRUCH, bruch(stadtfestPizza)),
+};
+
+const lagerflaeche: Szene = {
+  name: 'Lagerfläche hinter der Autowerkstatt (Palettenrätsel)',
+  einkleider: {
+    'M05-GEO-01': figur('m', {
+      'rechteck-umfang': (p, l) =>
+        `Die rechteckige Lagerfläche ist ${l(p.a)} lang und ${l(p.b)} breit. Sie wird ringsum mit Absperrband abgegrenzt. Wie viele Meter Band braucht man? Berechne den Umfang.`,
+      'quadrat-umfang': (p, l) =>
+        `Ein quadratischer Stellplatz für Paletten hat die Seitenlänge ${l(p.a)}. Er wird ringsum mit Absperrband abgegrenzt. Wie viele Meter Band braucht man? Berechne den Umfang.`,
+    }, [2, 20]),
+    'M05-GEO-02': figur('m', {
+      'rechteck-flaeche': (p, l) =>
+        `Die rechteckige Lagerfläche ist ${l(p.a)} lang und ${l(p.b)} breit. Darauf sollen Paletten stehen. Berechne den Flächeninhalt der Lagerfläche.`,
+      'quadrat-flaeche': (p, l) =>
+        `Ein quadratischer Stellplatz für Paletten hat die Seitenlänge ${l(p.a)}. Berechne den Flächeninhalt des Stellplatzes.`,
+    }, [2, 20]),
+    'M05-GEO-03': figur('dm', {
+      'quadrate-zaehlen': () =>
+        'Ein Stück der Lagerfläche ist mit quadratischen Pflastersteinen ausgelegt. Jedes Kästchen der Abbildung ist ein Stein mit der Kantenlänge 1 dm. Bestimme den Flächeninhalt des gepflasterten Stücks.',
+    }),
+  },
+};
+
+const spielplatz: Szene = {
+  name: 'Spielplatz an der alten Linde (Sturmnacht)',
+  einkleider: {
+    'M06-SYM-01': satz('Auf dem Bauplan des Klettergerüsts ist ein Haltegriff als Punkt P eingezeichnet. Auf der anderen Seite soll ein Griff an der gespiegelten Stelle sitzen.'),
+    'M06-SYM-02': satz('Das Klettergerüst soll wieder auf beiden Seiten gleich aussehen. Ein Kind zeigt dir eine Platte des Gerüsts.'),
+  },
+};
+
+const rathausStadtplan: Szene = {
+  name: 'Rathaus, Stadtplan nach dem Sturm (Sturmnacht)',
+  einkleider: fuer(['M05-FIG-01', 'M05-FIG-02'], satz('Auf dem großen Stadtplan im Rathaus sind die Straßen als Linien eingezeichnet. Der Sturm hat ihn durcheinandergebracht.')),
+};
+
+const kircheUhr: Szene = {
+  name: 'Kirche, Zeiger der Kirchturmuhr (Sturmnacht)',
+  einkleider: {
+    'M05-WIN-01': satz('Herr Glock hat die verbogenen Zeiger der Kirchturmuhr auf den Tisch gelegt. Zwischen zwei Zeigerteilen ist ein Winkel markiert.'),
+    'M05-WIN-02': satz('Zwei verbogene Zeiger der Kirchturmuhr liegen über Kreuz auf dem Tisch. Ihre Verlängerungen sind als Geraden g und h gezeichnet.'),
+  },
+};
+
+const vereinsheimTraining: Szene = {
+  name: 'Vereinsheim, Training (Der verschwundene Würfel)',
+  einkleider: {
+    'M05-KOM-01': kombinieren({
+      person: 'Herr Flanke',
+      tun: 'für ein Kind eine Hose und ein Trikot auslosen',
+      stufen: [
+        { name: 'Hose', plural: 'Hosen', dinge: ['schwarz', 'weiß', 'blau', 'rot'] },
+        { name: 'Trikot', plural: 'Trikots', dinge: ['gelb', 'grün', 'rot', 'blau', 'weiß'] },
+      ],
+    }),
+  },
+};
+
+const freibadBesucher: Szene = {
+  name: 'Freibad, Besucherdiagramm (Der verschwundene Würfel)',
+  einkleider: { 'M05-DAT-01': kontextwahl({ freibad: 'Herr Welle zeigt dir sein Besucherdiagramm.' }) },
+};
+
+const weidezaun: Szene = {
+  name: 'Weidezaun auf dem Bauernhof (Die falsche Lieferung)',
+  einkleider: {
+    'M05-GRO-02': umrechnen([
+      { einheiten: ['km', 'm'], bereich: [20, 2000, 'm'], satz: (a) => `Der neue Weidezaun soll ${a} lang werden.` },
+      { einheiten: ['m', 'dm', 'cm'], bereich: [100, 3000, 'cm'], satz: (a) => `Ein Stück Weidezaun ist ${a} lang.` },
+      { einheiten: ['cm', 'mm'], bereich: [100, 2000, 'mm'], satz: (a) => `Ein Zaunpfosten steckt ${a} tief im Boden.` },
+      { einheiten: ['kg', 'g'], bereich: [500, 30000, 'g'], satz: (a) => `Eine Rolle Weidezaun wiegt ${a}.` },
+    ]),
+    'M05-GRO-03': rechnen([
+      {
+        einheiten: ['m'],
+        bereich: [1, 2000, 'm'],
+        summe: (a, b) => `Zwei Stücke Weidezaun sind ${a} und ${b} lang. Wie lang sind beide zusammen?`,
+        differenz: (a, b) => `Auf einer Rolle sind ${a} Weidezaun. ${b} werden abgewickelt. Wie viel Zaun ist noch auf der Rolle?`,
+        vielfaches: (a, f) => `Ein Stück Weidezaun ist ${a} lang. Wie lang sind ${f} solche Stücke zusammen?`,
+        teilung: (a, d) => `${a} Weidezaun werden in ${d} gleich lange Stücke geschnitten. Wie lang ist jedes Stück?`,
+      },
+      {
+        einheiten: ['kg'],
+        bereich: [1, 1000, 'kg'],
+        summe: (a, b) => `Die Zaunrollen wiegen ${a}, die Pfosten ${b}. Wie viel wiegt die Lieferung zusammen?`,
+        differenz: (a, b) => `Die Lieferung wiegt ${a}. Die Pfosten davon wiegen ${b}. Wie viel wiegen die Zaunrollen?`,
+        vielfaches: (a, f) => `Eine Rolle Weidezaun wiegt ${a}. Wie viel wiegen ${f} Rollen?`,
+        teilung: (a, d) => `${d} gleiche Zaunrollen wiegen zusammen ${a}. Wie viel wiegt eine Rolle?`,
+      },
+    ]),
+  },
+};
+
 /** Alle Szenen nach Kennung. Kennungen sind stabil (RecipeEntry.szene). */
 export const SZENEN: Readonly<Record<string, Szene>> = {
   baeckerei,
@@ -1127,4 +1961,36 @@ export const SZENEN: Readonly<Record<string, Szene>> = {
   'markt-honig': marktHonig,
   'markt-gewuerze': marktGewuerze,
   'markt-stoffe': marktStoffe,
+  // NS-2: neue Gebäude (GZ)
+  'alte-werkstatt': alteWerkstatt,
+  eiskeller,
+  labor,
+  laboreingang,
+  'labor-passwort': laborPasswort,
+  pfarrhaus,
+  post,
+  druckerei,
+  getraenkemarkt,
+  schreinerei,
+  fahrradladen,
+  gaertnerei,
+  feuerwehr,
+  kletterhalle,
+  spielzeugfabrik,
+  busdepot,
+  solarfirma,
+  radiosender,
+  stall,
+  anglerhuette,
+  foersterhuette,
+  // NS-2: Aufgabenschritte der Spezialmissionen
+  materialraum,
+  stadtfest,
+  lagerflaeche,
+  spielplatz,
+  'rathaus-stadtplan': rathausStadtplan,
+  'kirche-uhr': kircheUhr,
+  'vereinsheim-training': vereinsheimTraining,
+  'freibad-besucher': freibadBesucher,
+  weidezaun,
 };

@@ -10,6 +10,10 @@
 // Gebäudetüren; Ziele in Gebäuden sind Personen des Gebäudekatalogs (Test `spezialmissionen.test.ts`).
 import { recipeEntries } from './definitions';
 import type { Spezialmission } from './spezial';
+import type { RecipeEntry } from './types';
+
+/** NS-2: Aufgaben eines Schritts in der Szene seines Schauplatzes (src/missions/szenen), passend zum Dialog. */
+const inSzene = (szene: string, entries: readonly RecipeEntry[]): RecipeEntry[] => entries.map((e) => ({ ...e, szene }));
 
 /** Ostufer des Weihers am Hofweg, abseits der Türen (Kühe in „Die falsche Lieferung“). */
 const WEIHER_UFER = { x: 3712, y: 2988 } as const;
@@ -32,7 +36,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'nachzaehlen', art: 'raetsel', auftrag: 'Zähl mit Hausmeister Herrn Besen in der Schule die Kreide nach.', ziel: { npc: 'npc-schule' }, zielName: 'Hausmeister in der Schule',
         gespraech: { sprecher: 'Hausmeister Herr Besen', text: 'Dreißig Kartons, ich habe dreimal gezählt! In jedem Karton liegen 12 Schachteln. Rechnen wir zur Sicherheit zusammen nach.' },
-        aufgaben: { pool: recipeEntries(['M05-INT-02'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('materialraum', recipeEntries(['M05-INT-02'], 1)), anzahl: 2 },
       },
       {
         id: 'sekretariat', art: 'erkunden', auftrag: 'Frag Sekretärin Frau Liste, ob neue Kreide bestellt wurde.', ziel: { npc: 'npc-schule-sekretaerin' }, zielName: 'Sekretariat der Schule',
@@ -46,7 +50,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'nachrechnen', art: 'mathematik', auftrag: 'Rechne mit Herrn Ziffer die Liste mit den richtigen Vorzeichen neu.', ziel: { lehrkraft: true }, zielName: 'Herr Ziffer',
         gespraech: { sprecher: 'Herr Ziffer', text: 'Jetzt rechnen wir mit den richtigen Vorzeichen: plus für alles, was dazukommt, minus für alles, was weggeht. Und zuerst Punkt vor Strich!' },
-        aufgaben: { pool: recipeEntries(['M05-INT-01', 'M05-INT-03'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('materialraum', recipeEntries(['M05-INT-01', 'M05-INT-03'], 1)), anzahl: 2 },
       },
     ],
     finale: [
@@ -80,12 +84,12 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'erweitern', art: 'mathematik', auftrag: 'Kläre mit Frau Bruchmann, wer recht hat.', ziel: { lehrkraft: true }, zielName: 'Frau Bruchmann',
         gespraech: { sprecher: 'Frau Bruchmann', text: 'Drei große Stücke gegen sechs kleine. Wer hat recht? Erweitern und Kürzen verraten es uns. Rechne mit!' },
-        aufgaben: { pool: recipeEntries(['M06-FRAC-01'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('stadtfest', recipeEntries(['M06-FRAC-01'], 1)), anzahl: 2 },
       },
       {
         id: 'rest', art: 'mathematik', auftrag: 'Rechne mit Frau Bruchmann aus, wie viel Pizza für alle anderen bleibt.', ziel: { lehrkraft: true }, zielName: 'Frau Bruchmann',
         gespraech: { sprecher: 'Frau Bruchmann', text: 'Jetzt die Gegenprobe: Wie viel bekommen beide Vereine zusammen, und wie viel bleibt für alle anderen Gäste? Dafür addieren und subtrahieren wir Brüche.' },
-        aufgaben: { pool: recipeEntries(['M06-FRAC-02'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('stadtfest', recipeEntries(['M06-FRAC-02'], 1)), anzahl: 2 },
       },
     ],
     finale: [
@@ -107,7 +111,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'tankstelle', art: 'raetsel', auftrag: 'Frag Kassiererin Frau Münz an der Tankstelle nach dem Limopreis.', ziel: { npc: 'npc-tankstelle-kassiererin' }, zielName: 'Tankstelle',
         gespraech: { sprecher: 'Kassiererin Frau Münz', text: 'Eine Flasche Zitronenlimo kostet bei mir 1,20 €, sechs Flaschen also 7,20 €. Das Plakat hat recht: Die Großpackung ist billiger als bei mir. Aber rechne lieber selbst ein paar Preise nach!' },
-        aufgaben: { pool: recipeEntries(['M06-PROP-02'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('tankstelle', recipeEntries(['M06-PROP-02'], 1)), anzahl: 2 },
       },
       {
         id: 'laden', art: 'erkunden', auftrag: 'Frag Ladenbesitzerin Frau Groschen in ihrem kleinen Laden nach dem Preis.', ziel: { npc: 'npc-laden' }, zielName: 'Laden von Frau Groschen',
@@ -120,7 +124,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'vergleich', art: 'mathematik', auftrag: 'Vergleiche mit Herrn Komma alle Preise.', ziel: { lehrkraft: true }, zielName: 'Herr Komma',
         gespraech: { sprecher: 'Herr Komma', text: 'Drei Läden, vier Preise. Jetzt wird verglichen! Erst prüfen wir, wann Menge und Preis wirklich proportional sind, dann rechnen wir mit Prozenten.' },
-        aufgaben: { pool: recipeEntries(['M06-PROP-01', 'M06-PROP-03'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('supermarkt', recipeEntries(['M06-PROP-01', 'M06-PROP-03'], 1)), anzahl: 2 },
       },
     ],
     finale: [
@@ -150,7 +154,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'baumarkt', art: 'raetsel', auftrag: 'Zeig Verkäufer Herrn Dübel im Baumarkt den Hofplan.', ziel: { npc: 'npc-baumarkt' }, zielName: 'Baumarkt',
         gespraech: { sprecher: 'Verkäufer Herr Dübel', text: '8 m Zaun für eine ganze Weide? Das reicht ja kaum für einen Hasenstall! Zeig mal den Plan … Da steht doch: Maßstab 1 : 1000. Rechnen wir aus, wie lang Strecken in Wirklichkeit sind.' },
-        aufgaben: { pool: recipeEntries(['M05-GRO-04'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('bauernhof', recipeEntries(['M05-GRO-04'], 1)), anzahl: 2 },
       },
       {
         id: 'rollen', art: 'liefern', auftrag: 'Hol den richtigen Zaun bei Lagerist Herrn Palette ab.', abholen: { npc: 'npc-lager' }, abholName: 'Lager', ziel: { lehrkraft: true }, zielName: 'Frau Maß',
@@ -159,7 +163,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       },
       {
         id: 'nachmessen', art: 'mathematik', auftrag: 'Miss und rechne mit Frau Maß nach.', ziel: { lehrkraft: true }, zielName: 'Frau Maß',
-        aufgaben: { pool: recipeEntries(['M05-GRO-02', 'M05-GRO-03'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('weidezaun', recipeEntries(['M05-GRO-02', 'M05-GRO-03'], 1)), anzahl: 2 },
       },
     ],
     finale: [
@@ -185,7 +189,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'flaeche', art: 'raetsel', auftrag: 'Miss die Lagerfläche hinter der Werkstatt aus.', ziel: LAGERFLAECHE, zielName: 'Lagerfläche',
         gespraech: { sprecher: 'Zettel von Frau Kubik', text: 'Lagerfläche: 4 m lang, 3 m breit, mit quadratischen Pflasterplatten ausgelegt. Erst die Flächen berechnen, dann weitersehen!' },
-        aufgaben: { pool: recipeEntries(['M05-GEO-02', 'M05-GEO-03'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('lagerflaeche', recipeEntries(['M05-GEO-02', 'M05-GEO-03'], 1)), anzahl: 2 },
       },
       {
         id: 'schild', art: 'liefern', auftrag: 'Schaff das alte Blechschild weg. Tüftler Herr Rost in der Alten Werkstatt kann es bestimmt gebrauchen.', abholen: LAGERFLAECHE, abholName: 'Lagerfläche', ziel: { npc: 'npc-alte-werkstatt' }, zielName: 'Alte Werkstatt',
@@ -193,12 +197,12 @@ export const spezialmissionen: readonly Spezialmission[] = [
       },
       {
         id: 'blech', art: 'raetsel', auftrag: 'Berechne mit Herrn Rost, wie viel Blech das Schild hat.', ziel: { npc: 'npc-alte-werkstatt' }, zielName: 'Alte Werkstatt',
-        aufgaben: { pool: recipeEntries(['M06-GEO-01'], 1), anzahl: 1 },
+        aufgaben: { pool: inSzene('alte-werkstatt', recipeEntries(['M06-GEO-01'], 1)), anzahl: 1 },
       },
       {
         id: 'paletten', art: 'mathematik', auftrag: 'Rechne mit Frau Kubik aus, ob die Paletten passen.', ziel: { lehrkraft: true }, zielName: 'Frau Kubik',
         gespraech: { sprecher: 'Frau Kubik', text: 'Das Schild ist weg, die ganze Fläche ist frei! Jetzt die entscheidende Frage: Wie viele Paletten passen darauf? Dafür brauchen wir Umfang und Flächeninhalt von Rechtecken.' },
-        aufgaben: { pool: recipeEntries(['M05-GEO-01', 'M05-GEO-02'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('lagerflaeche', recipeEntries(['M05-GEO-01', 'M05-GEO-02'], 1)), anzahl: 2 },
       },
     ],
     finale: [
@@ -225,7 +229,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'schloss', art: 'raetsel', auftrag: 'Geh zum Laboreingang hinter der Bibliothek und knack das Zahlenschloss.', ziel: { ort: 'ort-mission-laboreingang' }, zielName: 'Laboreingang',
         gespraech: { sprecher: 'Altes Zahlenschloss', text: 'An der Tür hängt ein verrostetes Zahlenschloss. Darauf sind Terme eingraviert. Nur wer richtig mit ihnen rechnet, bekommt die Tür auf.' },
-        aufgaben: { pool: recipeEntries(['M06-ALG-01', 'M06-ALG-02'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('laboreingang', recipeEntries(['M06-ALG-01', 'M06-ALG-02'], 1)), anzahl: 2 },
       },
       {
         id: 'umgezogen', art: 'erkunden', auftrag: 'Schau nach, was hinter der Tür ist.', ziel: { ort: 'ort-mission-laboreingang' }, zielName: 'Laboreingang',
@@ -241,7 +245,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'passwort', art: 'raetsel', auftrag: 'Geh ins Labor in der Waldlichtung.', ziel: { npc: 'npc-labor' }, zielName: 'Labor in der Waldlichtung',
         gespraech: { sprecher: 'Laborantin Frau Pipette', text: 'Halt! Hier kommt niemand weiter ohne Passwort. Und das Passwort ist die Lösung von Gleichungen. Herr Unbekannt besteht darauf.' },
-        aufgaben: { pool: recipeEntries(['M06-ALG-03'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('labor-passwort', recipeEntries(['M06-ALG-03'], 1)), anzahl: 2 },
       },
     ],
     finale: [
@@ -264,12 +268,12 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'rathaus', art: 'raetsel', auftrag: 'Geh ins Rathaus. Dort hat der Sturm am schlimmsten gewütet.', ziel: { npc: 'npc-rathaus' }, zielName: 'Rathaus',
         gespraech: { sprecher: 'Frau Stempel', text: 'Gut, dass du kommst! Der Sturm hat das Fenster aufgedrückt. Das Stadtwappen hängt schief, und der große Stadtplan ist ganz durcheinander. Welche Straßen waren parallel, welche senkrecht?' },
-        aufgaben: { pool: recipeEntries(['M05-FIG-01', 'M05-FIG-02'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('rathaus-stadtplan', recipeEntries(['M05-FIG-01', 'M05-FIG-02'], 1)), anzahl: 2 },
       },
       {
         id: 'kirche', art: 'raetsel', auftrag: 'Schau in der Kirche bei Mesner Herrn Glock vorbei.', ziel: { npc: 'npc-kirche' }, zielName: 'Kirche',
         gespraech: { sprecher: 'Mesner Herr Glock', text: 'Psst! Der Sturm hat die Zeiger der Kirchturmuhr verbogen. Ich habe sie abmontiert, hier liegen sie. Lauter seltsame Winkel! Hilf mir, sie zu bestimmen, dann biege ich sie zurück.' },
-        aufgaben: { pool: recipeEntries(['M05-WIN-01', 'M05-WIN-02'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('kirche-uhr', recipeEntries(['M05-WIN-01', 'M05-WIN-02'], 1)), anzahl: 2 },
       },
       {
         id: 'linde', art: 'raetsel', auftrag: 'Geh zum Spielplatz an der alten Linde.', ziel: { ort: 'ort-entdeckung-linde' }, zielName: 'Alte Linde',
@@ -277,7 +281,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
           { sprecher: 'Kind am Spielplatz', text: 'Der Sturm hat unser Klettergerüst verbogen! Früher sah es auf beiden Seiten gleich aus, wie gespiegelt. Hilfst du uns, das wieder hinzubekommen?' },
           { sprecher: 'Kind am Spielplatz', text: 'Nur die alte Linde, die war schon immer schief. Die hat der Sturm nicht kleingekriegt.' },
         ],
-        aufgaben: { pool: recipeEntries(['M06-SYM-01', 'M06-SYM-02'], 1), anzahl: 1 },
+        aufgaben: { pool: inSzene('spielplatz', recipeEntries(['M06-SYM-01', 'M06-SYM-02'], 1)), anzahl: 1 },
       },
       { id: 'bericht', art: 'erkunden', auftrag: 'Erzähl Herrn Winkel auf dem Marktplatz, dass alles wieder gerade ist.', ziel: { lehrkraft: true }, zielName: 'Herr Winkel' },
     ],
@@ -301,12 +305,12 @@ export const spezialmissionen: readonly Spezialmission[] = [
       {
         id: 'training', art: 'raetsel', auftrag: 'Frag Jugendtrainer Herrn Flanke im Vereinsheim nach dem Würfel.', ziel: { npc: 'npc-vereinsheim-jugendtrainer' }, zielName: 'Vereinsheim',
         gespraech: { sprecher: 'Jugendtrainer Herr Flanke', text: 'Der Würfel? Den hatten wir gestern beim Training. Wir haben ausgelost, wer welche Hose und welches Trikot bekommt. Weißt du, wie viele Möglichkeiten es da gibt?' },
-        aufgaben: { pool: recipeEntries(['M05-KOM-01'], 1), anzahl: 1 },
+        aufgaben: { pool: inSzene('vereinsheim-training', recipeEntries(['M05-KOM-01'], 1)), anzahl: 1 },
       },
       {
         id: 'freibad', art: 'raetsel', auftrag: 'Nach dem Training waren die Kinder im Freibad. Frag Bademeister Herrn Welle.', ziel: { npc: 'npc-freibad' }, zielName: 'Freibad',
         gespraech: { sprecher: 'Bademeister Herr Welle', text: 'Ein Würfel? Im Fundbüro liegt keiner. Gestern war hier viel los, schau dir nur mein Besucherdiagramm an! Hilf mir beim Auswerten, dann überlege ich, wer ihn haben könnte.' },
-        aufgaben: { pool: recipeEntries(['M05-DAT-01'], 1), anzahl: 2 },
+        aufgaben: { pool: inSzene('freibad-besucher', recipeEntries(['M05-DAT-01'], 1)), anzahl: 2 },
       },
       {
         id: 'kiosk', art: 'liefern', auftrag: 'Herr Welle hat einen Verdacht: Frag Kioskwirtin Frau Pommes.', abholen: { npc: 'npc-freibad-kiosk' }, abholName: 'Kiosk im Freibad', ziel: { lehrkraft: true }, zielName: 'Frau Zufall',
