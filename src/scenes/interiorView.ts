@@ -667,6 +667,126 @@ function drawFurniture(g: G, fu: Furniture, seed: number): void {
       g.fillRect(cx - 8, r.y + 3, 16, r.h - 8);
       reihe(g, { x: r.x, y: r.y, w: r.w / 3, h: r.h }, [P.A2, P.A3, P.A1], 7, 5, 3, seed);
       break;
+    // GZ-E2: Einrichtung der Gebäude, die vorher keinen Zweck hatten.
+    case 'feuerwehrauto':
+    case 'bus': {
+      // Fahrzeug von oben: Karosserie, Fahrerhaus bzw. Dachfenster, Räder an den Seiten
+      const feuer = fu.kind === 'feuerwehrauto';
+      g.fillStyle(P.N1, 1);
+      if (horiz) for (const fx of [0.18, 0.78]) { g.fillRect(r.x + r.w * fx - 6, r.y - 2, 12, 4); g.fillRect(r.x + r.w * fx - 6, r.y + r.h - 2, 12, 4); }
+      else for (const fy of [0.18, 0.78]) { g.fillRect(r.x - 2, r.y + r.h * fy - 6, 4, 12); g.fillRect(r.x + r.w - 2, r.y + r.h * fy - 6, 4, 12); }
+      box(g, r, feuer ? P.R2 : P.A6, feuer ? P.R3 : P.A1, feuer ? P.R5 : P.N8);
+      g.fillStyle(P.W4, 0.9);
+      if (horiz) g.fillRect(r.x + r.w - 14, r.y + 4, 10, r.h - 8);
+      else g.fillRect(r.x + 4, r.y + r.h - 14, r.w - 8, 10);
+      if (feuer) {
+        // Leiter auf dem Dach und Blaulicht
+        g.fillStyle(P.N6, 1);
+        if (horiz) { g.fillRect(r.x + 6, cy - 5, r.w - 26, 2); g.fillRect(r.x + 6, cy + 3, r.w - 26, 2); for (let x = r.x + 8; x < r.x + r.w - 20; x += 6) g.fillRect(x, cy - 5, 1, 10); }
+        else { g.fillRect(cx - 5, r.y + 6, 2, r.h - 26); g.fillRect(cx + 3, r.y + 6, 2, r.h - 26); for (let y = r.y + 8; y < r.y + r.h - 20; y += 6) g.fillRect(cx - 5, y, 10, 1); }
+        g.fillStyle(P.W2, 1);
+        if (horiz) g.fillRect(r.x + r.w - 18, cy - 3, 3, 6);
+        else g.fillRect(cx - 3, r.y + r.h - 18, 6, 3);
+      } else {
+        // Fensterband und Liniennummer
+        g.fillStyle(P.W3, 1);
+        if (horiz) { g.fillRect(r.x + 6, r.y + 2, r.w - 24, 3); g.fillRect(r.x + 6, r.y + r.h - 5, r.w - 24, 3); }
+        else { g.fillRect(r.x + 2, r.y + 6, 3, r.h - 24); g.fillRect(r.x + r.w - 5, r.y + 6, 3, r.h - 24); }
+        g.fillStyle(P.A4, 1);
+        g.fillRect(cx - 4, cy - 4, 8, 8);
+      }
+      break;
+    }
+    case 'fahrrad': {
+      // Fahrrad im Ständer von oben: zwei Reifen, Rahmen, Lenker
+      const a = horiz ? { x: r.x + 6, y: cy } : { x: cx, y: r.y + 6 };
+      const b = horiz ? { x: r.x + r.w - 6, y: cy } : { x: cx, y: r.y + r.h - 6 };
+      g.fillStyle(P.N0, 0.3);
+      g.fillRect(r.x + 2, r.y + 3, r.w, r.h);
+      g.lineStyle(3, P.N1, 1);
+      g.lineBetween(a.x, a.y, a.x + (b.x - a.x) * 0.3, a.y + (b.y - a.y) * 0.3);
+      g.lineBetween(b.x, b.y, b.x - (b.x - a.x) * 0.3, b.y - (b.y - a.y) * 0.3);
+      g.lineStyle(2, [P.A2, P.A4, P.A3, P.A6][seed % 4]!, 1);
+      g.lineBetween(a.x, a.y, b.x, b.y);
+      g.lineStyle(2, P.N2, 1);
+      if (horiz) g.lineBetween(b.x - 8, r.y + 1, b.x - 8, r.y + r.h - 1);
+      else g.lineBetween(r.x + 1, b.y - 8, r.x + r.w - 1, b.y - 8);
+      break;
+    }
+    case 'pflanzentisch':
+      box(g, r, P.E1, P.E2, P.E3);
+      for (let i = 0, n = Math.floor((horiz ? r.w : r.h) / 12); i < n; i++) {
+        const px = horiz ? r.x + 6 + i * 12 : cx;
+        const py = horiz ? cy - 1 : r.y + 6 + i * 12;
+        kreis(g, px, py, 4, P.H2);
+        kreis(g, px, py - 1, 4, [P.G3, P.G4, P.G2][(i + seed) % 3]!);
+        if ((i + seed) % 3 === 0) kreis(g, px + 1, py - 2, 1.5, [P.A7, P.A1, P.A2][i % 3]!);
+      }
+      break;
+    case 'mischpult':
+      box(g, r, P.N1, P.N2, P.N3);
+      for (let i = 0, n = Math.floor((horiz ? r.w : r.h) / 8); i < n; i++) {
+        g.fillStyle(P.N5, 1);
+        if (horiz) g.fillRect(r.x + 4 + i * 8, r.y + 4, 2, r.h - 10);
+        else g.fillRect(r.x + 4, r.y + 4 + i * 8, r.w - 10, 2);
+        g.fillStyle([P.A3, P.A1, P.A2][(i + seed) % 3]!, 1);
+        if (horiz) g.fillRect(r.x + 3 + i * 8, r.y + 5 + ((i * 5) % Math.max(1, r.h - 12)), 4, 2);
+        else g.fillRect(r.x + 5 + ((i * 5) % Math.max(1, r.w - 12)), r.y + 3 + i * 8, 2, 4);
+      }
+      break;
+    case 'druckmaschine':
+      box(g, r, P.B1, P.B2, P.B3);
+      g.fillStyle(P.N1, 1);
+      if (horiz) for (let x = r.x + 10; x < r.x + r.w - 10; x += 18) g.fillRect(x, r.y + 4, 8, r.h - 10);
+      else for (let y = r.y + 10; y < r.y + r.h - 10; y += 18) g.fillRect(r.x + 4, y, r.w - 10, 8);
+      g.fillStyle(P.N8, 1);
+      if (horiz) g.fillRect(r.x + r.w - 14, r.y + 5, 10, r.h - 12);
+      else g.fillRect(r.x + 5, r.y + r.h - 14, r.w - 12, 10);
+      g.fillStyle(P.A2, 1);
+      g.fillRect(r.x + 4, r.y + 4, 3, 3);
+      break;
+    case 'solarmodul':
+      box(g, r, P.N2, P.W1, P.W2);
+      g.fillStyle(P.W2, 1);
+      for (let x = r.x + 2; x < r.x + r.w - 2; x += 10) g.fillRect(x, r.y + 2, 1, r.h - 6);
+      for (let y = r.y + 2; y < r.y + r.h - 4; y += 8) g.fillRect(r.x + 2, y, r.w - 4, 1);
+      break;
+    case 'getraenkekisten':
+      box(g, r, P.N1, P.N2);
+      for (let i = 0, n = Math.floor((horiz ? r.w : r.h) / 14); i < n; i++) {
+        const k: Rect = horiz ? { x: r.x + 1 + i * 14, y: r.y + 1, w: 13, h: r.h - 4 } : { x: r.x + 1, y: r.y + 1 + i * 14, w: r.w - 4, h: 13 };
+        g.fillStyle([P.A4, P.A2, P.A3, P.A1][(i + seed) % 4]!, 1);
+        g.fillRect(k.x, k.y, k.w, k.h);
+        g.fillStyle(P.N0, 0.35);
+        for (let yy = k.y + 2; yy < k.y + k.h - 1; yy += 4) for (let xx = k.x + 2; xx < k.x + k.w - 1; xx += 4) g.fillRect(xx, yy, 2, 2);
+      }
+      break;
+    case 'postfach':
+      box(g, r, P.A6, P.A1, P.N8);
+      g.fillStyle(P.E1, 1);
+      if (horiz) for (let x = r.x + 4; x < r.x + r.w - 4; x += 10) { g.fillRect(x, r.y + 3, 7, 3); g.fillRect(x, r.y + r.h - 8, 7, 3); }
+      else for (let y = r.y + 4; y < r.y + r.h - 4; y += 10) { g.fillRect(r.x + 3, y, 3, 7); g.fillRect(r.x + r.w - 8, y, 3, 7); }
+      break;
+    case 'angel':
+      box(g, r, P.E1, P.E2, P.E3);
+      g.lineStyle(1, P.N1, 1);
+      for (let i = 0, n = Math.floor((horiz ? r.w : r.h) / 10); i < n; i++) {
+        if (horiz) g.lineBetween(r.x + 5 + i * 10, r.y + 1, r.x + 8 + i * 10, r.y + r.h - 2);
+        else g.lineBetween(r.x + 1, r.y + 5 + i * 10, r.x + r.w - 2, r.y + 8 + i * 10);
+        kreis(g, horiz ? r.x + 5 + i * 10 : cx, horiz ? cy : r.y + 5 + i * 10, 1.5, P.R3);
+      }
+      break;
+    case 'foerderband':
+      box(g, r, P.N2, P.N3, P.N5);
+      g.fillStyle(P.N1, 1);
+      if (horiz) for (let x = r.x + 3; x < r.x + r.w - 3; x += 6) g.fillRect(x, r.y + 2, 2, r.h - 6);
+      else for (let y = r.y + 3; y < r.y + r.h - 3; y += 6) g.fillRect(r.x + 2, y, r.w - 6, 2);
+      for (let i = 0, n = Math.floor((horiz ? r.w : r.h) / 40); i < n; i++) {
+        const k: Rect = horiz ? { x: r.x + 12 + i * 40, y: cy - 5, w: 10, h: 8 } : { x: cx - 5, y: r.y + 12 + i * 40, w: 8, h: 10 };
+        g.fillStyle([P.A2, P.A1, P.A4, P.A3][(i + seed) % 4]!, 1);
+        g.fillRect(k.x, k.y, k.w, k.h);
+      }
+      break;
     default:
       box(g, r, P.E1, P.E2, P.E3);
   }
@@ -865,6 +985,19 @@ function drawDecor(g: G, d: Decor): void {
       g.fillStyle(P.A1, 1);
       g.fillRect(cx - 1, r.y, 3, r.h);
       g.fillRect(r.x + 2, r.y + 3, r.w - 4, 2);
+      break;
+    case 'kletterwand':
+      g.fillStyle(P.S3, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      for (let i = 0, n = Math.floor(r.w / 7); i < n; i++) kreis(g, r.x + 4 + i * 7, r.y + 3 + ((i * 5) % Math.max(1, r.h - 5)), 1.5, [P.A1, P.A2, P.A3, P.A4, P.A7][i % 5]!);
+      break;
+    case 'onair':
+      g.fillStyle(P.N1, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.A2, 1);
+      g.fillRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+      g.fillStyle(P.N8, 1);
+      for (let x = r.x + 5; x < r.x + r.w - 5; x += 5) g.fillRect(x, cy - 1, 3, 2);
       break;
     case 'regalbrett':
       g.fillStyle(P.E2, 1);

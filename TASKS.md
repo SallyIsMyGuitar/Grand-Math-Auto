@@ -20,6 +20,7 @@ Stand: 20.12.2026
 | Belohnungsspiele | Freischaltgrenzen, Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
 | Fahrzeuge auf dem iPad | Neue Fahrzeuge im glatten Stil (FZ-1) auf einem echten iPad ansehen: Wirkung neben Gebäuden und Figuren, stufenlose Drehung beim Fahren | `OPTIK_ZAHLENHEIM.md` 8 |
 | HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
+| Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
 ## Technik
 | Punkt | Worum es geht | Verweis |

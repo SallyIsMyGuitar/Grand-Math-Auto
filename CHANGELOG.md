@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Gebäude mit Zweck (GZ-E1 bis GZ-E4, 20.12.2026, 0.9.0-prototype unverändert)
+- 16 Gebäude, die vorher keinen Zweck hatten, tragen ihre Nutzung als Beschriftung und sind betretbar: Pfarrhaus, Post, Druckerei, Getränkemarkt, Schreinerei, Fahrradladen, Gärtnerei, Feuerwehr, Kletterhalle, Spielzeugfabrik, Busdepot, Solarfirma, Radiosender, Stall, Anglerhütte, Försterhütte. Je eigener Raum, Haupt-NPC und Kollegin bzw. Kollege mit Auftrag, Besuch zum Plaudern.
+- Alte Werkstatt, Labor und Eiskeller: nach der Entdeckung je eine zusätzliche Person mit Auftrag.
+- 35 neue Aufträge aus vorhandenen Generatorfamilien (Niveau 1, kein Stern), angeboten, Texte nicht abgenommen (`vorlaeufig`).
+- Neue Einrichtung: Feuerwehrauto, Bus, Fahrrad, Pflanzentisch, Mischpult, Druckmaschine, Solarmodul, Getränkekisten, Postfächer, Angelständer, Förderband, Kletterwand, „On Air“-Leuchte.
+- Tests: `interiors.test.ts` (36 Räume, 37 Türen, Aufträge in den Spezialräumen, Türsperre vor dem letzten Durchgang lösen), E2E `zahlenheim-gebaeude.spec.ts`.
+
 ## Unveröffentlicht – Fahrzeuge im Stil des Spiels (FZ-1, 20.12.2026, 0.9.0-prototype unverändert)
 - Im glatten Stil sind alle Fahrzeuge neu gezeichnet: runde Formen, Verläufe, dünne Kontur und weicher Schatten wie Gebäude und Figuren, statt Pixel-Sprites mit schwarzer Treppenkontur. Kleinwagen in sechs Lacken, Lieferwagen, Bus, Traktor (auch auf dem Feld), Fahrrad mit und ohne Fahrerin bzw. Fahrer.
 - Fahrzeuge drehen sich stufenlos statt in 32 Stufen; der Schatten fällt immer nach Südosten.
