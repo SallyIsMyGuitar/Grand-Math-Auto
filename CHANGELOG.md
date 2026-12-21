@@ -7,6 +7,11 @@
 - Abnahme als Planungsgrundlage (W2-F1): alle sechs Ergänzungen EZ7 aufgenommen, Zielumfang neu in Jgst. 7: 46; nicht fachlich freigegeben.
 - Kein Code geändert; Termstadt ist nicht spielbar.
 
+## Unveröffentlicht – Neu beginnen im Menü (NB-1, 21.12.2026, 0.9.0-prototype unverändert)
+- Im Menü steht ganz unten „Neu beginnen“. Die Sicherheitsabfrage zeigt den aktuellen Spielstandscode zum Notieren, warnt bei ungesichertem Fortschritt und hat den Fokus auf „Abbrechen“.
+- „Ja, alles löschen“ setzt den gesamten Fortschritt zurück und löscht Tab-Sicherung und Tutorial-Merker. Danach lädt die Seite neu, es folgt die Weltenauswahl, und Welt 1 beginnt mit dem Tutorial (DECISIONS NB-E1 bis NB-E4).
+- Tests: `tests/unit/neu-beginnen.test.ts`, `tests/e2e/cross/spielsystem-neubeginn.spec.ts`.
+
 ## Unveröffentlicht – Szenen für neue Gebäude und Spezialmissionen (NS-2, 21.12.2026, 0.9.0-prototype unverändert)
 - Die 35 Aufträge der neuen Gebäude stellen ihre Aufgaben in der Sprache ihres Ortes: Wassertiefen im Weiher, Pfandkasse im Getränkemarkt, Beetreihen in der Gärtnerei, Fahrgäste im Bus, Briefe und Pakete in der Post, Löscheimer bei der Feuerwehr.
 - Die Aufgaben der Spezialmissionen passen jetzt zum Schauplatz im Dialog (18 Schritte, z. B. Kreidekartons im Materialraum, Pizza beim Stadtfest, Zahlenschloss im Labor); Dialoge unverändert.
