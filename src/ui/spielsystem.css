@@ -400,3 +400,46 @@
 .dialog-belohnung p {
   margin: 0 0 8px;
 }
+
+/* NB-1: „Neu beginnen“ ganz unten im Menü, abgesetzt und als Nebenaktion; Bestätigung in Rot. Trefferflächen min. 48 px. */
+.menu-neu {
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+  border-top: 2px solid rgba(255, 255, 255, 0.25);
+}
+.menu-neu-knopf,
+.menu-neu-abbrechen,
+.menu-neu-kopieren {
+  color: var(--ui-fg);
+  border-image-source: url('../../art/atlas/shared_ui_panel_v1.png');
+}
+.menu-neu-knopf {
+  color: #ff9e93;
+}
+.menu-neu-frage {
+  padding: 10px 12px;
+  border: 2px solid #e5534b;
+  border-radius: 8px;
+}
+.menu-neu-frage h3 {
+  margin: 0 0 6px;
+  font-size: 1em;
+}
+.menu-neu-frage p {
+  margin: 0 0 8px;
+}
+.menu-neu-warnung {
+  font-weight: 700;
+  color: #ff9e93;
+}
+.menu-neu-frage .menu-resume + .menu-resume {
+  margin-top: 8px;
+}
+.menu-resume.menu-neu-ja {
+  margin-top: 8px;
+  color: #ffffff;
+  background: #c62828;
+  border: 2px solid #23272b;
+  border-image: none;
+  border-radius: 0;
+}
