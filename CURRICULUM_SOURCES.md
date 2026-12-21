@@ -12,8 +12,8 @@ Status: vom Game Director genannte Referenzen bzw. bisherige Linkhinweise. Für 
 
 ## Noch zu verifizierende Linkhinweise aus dem Konzeptgespräch
 - 7 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l311358 – *verifiziert 21.12.2026: Serviceseite verweist auf https://www.lehrplanplus.bayern.de/fm/71/RS_M_07_II_M_Grundlegende%20Inhalte.pdf (Abschnitt „Verifizierte Quellen W2-0“)*
-- 8 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l321696
-- 9 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l340804
+- 8 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l321696 – *verifiziert 21.12.2026: Serviceseite verweist auf https://www.lehrplanplus.bayern.de/fm/71/RS_M_08_II_M_Grundlegende%20Inhalte.pdf (Abschnitt „Verifizierte Quellen W3-0/W4-0“)*
+- 9 II/III: https://www.lehrplanplus.bayern.de/serviceinformation/l340804 – *verifiziert 21.12.2026: Serviceseite verweist auf https://www.lehrplanplus.bayern.de/fm/71/RS_M_09_II_M_Grundlegende%20Inhalte.pdf*
 - Zeichenkatalog: https://www.lehrplanplus.bayern.de/serviceinformation/I100441
 
 ## Prüfprozess
@@ -267,3 +267,14 @@ Für den Fachkatalog `CURRICULUM_TERMSTADT.md` tatsächlich abgerufen:
 - **Fachlehrpläne Mathematik 7 (I) und 7 (II/III)**, Realschule: https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg1 und https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg2-3 – nur die Lernbereiche und Kompetenzerwartungen in Kurzform ausgewertet (für die Schnittmenge und die Kandidaten EZ7).
 
 **Prüfumfang:** Beide PDFs wurden vollständig als Text ausgelesen; die Abschnitte Potenzen, Terme und Gleichungen, Proportionalitäten und Daten wurden maschinell zwischen I und II/III verglichen (wortgleich). Formeln und Abbildungen wurden nur über den ausgelesenen Text geprüft, **nicht visuell** am PDF; eine visuelle Sichtprüfung wie beim Quellenabgleich 09.12.2026 steht aus. Quellenbefund zum Zentralwert-Beispiel: DECISIONS W2-Q1.
+
+## Verifizierte Quellen W3-0/W4-0 – Achsenburg und Wurzelburg, Jahrgangsstufen 8 und 9 (abgerufen am 21.12.2026)
+Für die Fachkataloge `CURRICULUM_ACHSENBURG.md` und `CURRICULUM_WURZELBURG.md` tatsächlich abgerufen:
+- **Grundlegende Inhalte Mathematik 8 (II/III)**, Stand 08.12.2021, 21 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_08_II_M_Grundlegende%20Inhalte.pdf. Abschnitte: Dreiecke und Vierecke S. 2–7, Raumgeometrie S. 8–9, Terme, Gleichungen und Ungleichungen S. 10–14, Bruchterme S. 15–16, Funktionen S. 17–19, Daten und Zufall S. 20–21.
+- **Grundlegende Inhalte Mathematik 8 (I)**, Stand 08.12.2021, 22 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_08_I_M_Grundlegende%20Inhalte.pdf. Abschnitte: Vierecke S. 2–4, Drehung S. 5–7, Raumgeometrie S. 8–10, Terme S. 11–15, Bruchterme S. 16–17, Funktionen S. 18–20, Daten und Zufall S. 21–22.
+- **Grundlegende Inhalte Mathematik 9 (II/III)**, Stand 28.06.2022, 20 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_09_II_M_Grundlegende%20Inhalte.pdf. Abschnitte: Reelle Zahlen S. 2–3, Zentrische Streckung S. 4–6, Rechtwinklige Dreiecke S. 7–10, Kreis S. 11, Lineare Funktionen S. 12–13, Gleichungssysteme S. 14–17, Daten und Zufall S. 18–20.
+- **Grundlegende Inhalte Mathematik 9 (I)**, Stand 28.06.2022, 34 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_09_I_M_Grundlegende%20Inhalte.pdf. Abschnitte: Reelle Zahlen S. 2–3, Zentrische Streckung S. 4–9, Rechtwinklige Dreiecke S. 10–13, Kreis S. 14, Raumgeometrie S. 15–16, Gleichungssysteme S. 17–20, Quadratische Funktionen S. 21–31, Daten und Zufall S. 32–34.
+- **Grundlegende Inhalte Mathematik 7 (I)** (wie W2-0) für Dreiecke S. 11–13 und Schrägbilder S. 17–18 (WK-E1).
+- **Fachlehrpläne Mathematik 8, 9 und 10, jeweils I und II/III**: https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/8/mathematik/wpfg1 (entsprechend `wpfg2-3`, `/9/`, `/10/`) – Lernbereiche und Kompetenzerwartungen in Kurzform; für Jahrgangsstufe 10 nur die Lernbereichsüberschriften (Abgrenzung: II/III hat quadratische Funktionen in LB 4, Raumgeometrie in LB 2).
+
+**Prüfumfang:** Die vier PDFs der Jahrgangsstufen 8 und 9 wurden als Text ausgelesen und nach Abschnittsgliederung und Beispielen zwischen I und II/III verglichen. Ein Wortvergleich war wegen des Formelsatzes maschinell nicht belastbar. Formeln und Abbildungen wurden **nicht visuell** am PDF geprüft. Kompetenzerwartungen der Fachlehrpläne, die Formeln enthalten, gibt die Lehrplanseite nicht als Text aus; sie sind nicht ausgewertet (u. a. erste Kompetenzerwartung zu Termen in 8, Gleichungssysteme in 9). Keine Kompetenz ist durch diese Quellenprüfung fachlich freigegeben.
