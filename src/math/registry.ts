@@ -43,6 +43,7 @@ import { kos01 } from './generators/kos01';
 import { sym01 } from './generators/sym01';
 import { sym02 } from './generators/sym02';
 import { kon01 } from './generators/kon01';
+import { termstadtGenerators } from './generators/termstadt';
 
 /** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
 export const generators: readonly GeneratorDefinition[] = [
@@ -90,6 +91,8 @@ export const generators: readonly GeneratorDefinition[] = [
   kon01,
   // MS-5: Frau Bruchmann, Multiplikation und Division von Brüchen
   frac03,
+  // W2-5: Termstadt, Jahrgangsstufe 7 (nicht fachlich freigegeben)
+  ...termstadtGenerators,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

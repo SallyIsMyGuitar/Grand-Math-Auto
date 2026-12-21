@@ -251,6 +251,8 @@ export interface ZuordnungsPunkt {
  * - 'ursprungshalbgerade': durchgehende Halbgerade durch den Ursprung (k > 0),
  *   also die Darstellung einer direkten Proportionalität;
  * - 'gerade': durchgehende Gerade mit Achsenabschnitt ≠ 0 (nicht proportional);
+ * - 'hyperbelast': durchgehender Hyperbelast (indirekte Proportionalität, W2-5) durch die eingezeichneten Punkte mit
+ *   gemeinsamem Produkt x · y;
  * - 'keine': nur die eingezeichneten Punkte (diskret; keine durchgehende
  *   Verbindung – bei diskreten Anzahlen ohne fachliche Rechtfertigung Pflicht).
  * `kennung` beschriftet den Teilgraphen (Auswahlaufgaben A–D), sonst null.
@@ -259,7 +261,7 @@ export interface ZuordnungsPunkt {
 export interface ZuordnungsGraph {
   readonly kennung: string | null;
   readonly punkte: readonly ZuordnungsPunkt[];
-  readonly verbindung: 'ursprungshalbgerade' | 'gerade' | 'keine';
+  readonly verbindung: 'ursprungshalbgerade' | 'gerade' | 'hyperbelast' | 'keine';
   readonly achsenabschnitt: number;
 }
 
@@ -378,6 +380,8 @@ export interface SkizzenLinie {
   readonly name: string | null;
   /** 'normal' durchgezogen, 'achse' Strich-Punkt (Spiegel- bzw. Symmetrieachse), 'hilfslinie' gestrichelt, 'markiert' dick. */
   readonly stil: 'normal' | 'achse' | 'hilfslinie' | 'markiert';
+  /** true: Pfeilspitze am Ende `bis` (Pfeil einer Parallelverschiebung, W2-5; nur bei `strecke`). */
+  readonly pfeil?: boolean;
 }
 
 /** Winkel am Scheitel, gemessen gegen den Uhrzeigersinn vom Schenkel zu `schenkel1` zum Schenkel zu `schenkel2`. */

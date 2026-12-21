@@ -1004,6 +1004,10 @@
   padding: 0 14px;
 }
 
+.gma-ov-point {
+  gap: 12px; /* Trennstrich bleibt neben dem Fokusrahmen sichtbar */
+}
+
 .gma-ov-vector {
   flex-direction: column;
 }
