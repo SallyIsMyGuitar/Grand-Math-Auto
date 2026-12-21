@@ -133,3 +133,29 @@ Auftrag des Game Directors vom 17.12.2026: Man soll am Raum erkennen, wo man ist
 - Außentür: Fassadenfeld mit rot-weißem Vordach, Rahmen, Türblatt mit Fenstern, Stufe und Fußmatte; Form in `src/scenes/tuerOptik.ts`, je Türseite gedreht.
 - Fußmatte leuchtet weiß in Spielernähe (112 px), nicht bei verschlossenen besonderen Räumen.
 - Innenausgang mit dunklem Türrahmen und gleicher Fußmatte.
+
+## NS-1 Aufgaben passend zur Umgebung (NS-A1, NS-E1 bis NS-E3, 21.12.2026)
+Auftrag des Game Directors: Die Mathematikaufgaben der NPCs sollen zu ihrer Umgebung und Situation passen. Bisher stellten die Aufgaben-NPCs und die Marktverkäufer die Aufgaben der Generatoren unverändert, also nackte Rechnungen oder fremde Einkleidungen (Läuferin an der Tankstelle, Hefte im Freibad).
+
+**Technik.** Eine Szene kleidet eine fertig erzeugte Aufgabe nachträglich ein (`src/missions/szenen/`). Die Generatoren bleiben unverändert; Lehrkraft-Aufträge haben keine Szene und sind nicht betroffen.
+- `RecipeEntry.szene` nennt die Szene (z. B. `tankstelle`, `markt-obst`). `generateMissionTasks` ruft `einkleiden(aufgabe, szene)` auf. Passt die gezogene Aufgabe nicht zur Szene (Ergebnis `null`), wird wie beim Variantenfilter neu gezogen (höchstens 200 Versuche).
+- Eine Szene enthält je Generatorfamilie einen Einkleider. Er ersetzt Aufgabentext, bei Bedarf Hilfen und Lösungsweg, und kann Längen in Text, Abbildung, Hilfen, Lösung und Parametern von cm auf m, dm oder mm umstellen (Turnhalle in m, Stoff in dm). Zahlen, Antwortart, erwartete Antwort und Auswertung bleiben gleich; der Fingerprint wird für den neuen Text neu berechnet.
+- Plausibilität: Bereiche je Szene für Größen (z. B. Mehl in der Bäckerei 1 bis 50 kg, Temperatur am Freibad ab −15 °C), Seitengrenzen für Figuren, Preis je Stück beim Dreisatz, Tordifferenzen höchstens 6. Aufgaben außerhalb werden verworfen.
+- Familien ohne Einkleider in einer Szene bleiben unverändert (z. B. Rätsel-Terme in der Bibliothek werden als Rätsel gerahmt, Algebra sonst nicht).
+- Szenen wirken nur auf Generatorniveau 1; alle NPC- und Marktaufträge stehen auf Niveau 1.
+- Kataloge: `bausteine.ts` (Einkleider je Aufgabentyp: Dreisatz, Prozent, Brüche, ganze Zahlen, Umrechnen, Rechnen mit Größen, Einheit wählen, Maßstab, Figuren), `katalog.ts` (23 Szenen mit Texten und Bereichen), `einkleidung.ts` (Einheitentausch, Numerus „1 Flasche kostet“).
+
+**Szenen.** Bäckerei, Eisdiele, Rathaus, Kirche, Schule, Bibliothek, Supermarkt, Baumarkt, Lager, Autowerkstatt, Tankstelle, Vereinsheim, Sporthalle, Freibad, Scheune, Bauernhof, Laden und die sechs Marktstände. Die Kollegen in den Räumen (G-E5) nutzen die Szene ihres Gebäudes; der Freibad-Kiosk nutzt `freibad`.
+
+**Geänderte Zuordnung (NS-E2).** Wo eine Familie nicht sinnvoll in die Szene passt, wurde sie getauscht:
+| Auftrag | vorher | jetzt | Grund |
+|---|---|---|---|
+| Supermarkt | M06-PROP-01, -02, -03 | M06-PROP-02, -03 | PROP-01 fragt abstrakt nach Proportionalität von Tabellen |
+| Tankstelle (Kollege) | M05-GRO-05, M06-PROP-01 | M05-GRO-05, M06-PROP-02 | wie oben |
+| Freibad | M05-INT-01, M05-GRO-02, M06-GEO-06 | M05-INT-01, M05-GRO-02, M05-GEO-02 | Becken als Rechteck statt Dreieck/Trapez |
+| Freibad-Kiosk | M06-PROP-01, M05-GRO-05 | M06-PROP-02, M05-GRO-05 | wie oben |
+| Markt Gewürze | M06-PROP-01, M06-PROP-03 | M06-PROP-02, M06-PROP-03 | wie oben |
+
+**Prüfung.** Die Rezepte bleiben angeboten (NS-E3), gelten aber mit den neuen Texten erst nach Abnahme der Prüfvorlage als fachlich geprüft. Prüfvorlage aller 40 Orts-Aufträge: `ns/pruefvorlage-npc-aufgaben-gesamt.pdf` im Projektordner (einzeln unter `ns/pruefvorlage-npc/`). Tests: `tests/unit/missions-szenen.test.ts`.
+
+**Offen.** Szenen für die neuen Gebäude-NPCs (GZ) und für die Schritte der Spezialmissionen; Befund am Generator M05-GRO-05 Niveau 1 „teilen“: kann zweimal dieselbe Menge liefern (die Szenen verwerfen solche Aufgaben, der Generator ist unverändert).

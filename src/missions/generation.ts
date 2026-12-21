@@ -12,6 +12,7 @@ import { createRandom } from '../math/random';
 import { generateTask } from '../math/registry';
 import type { DifficultyLevel, GeneratorId, MathTask } from '../math/types';
 import { entryMatches, minVernetzend } from './pool';
+import { einkleiden } from './szenen';
 import { checkTaskSequence } from './state';
 
 export { entryMatches, minVernetzend };
@@ -19,12 +20,12 @@ import type { MissionDefinition, RecipeEntry } from './types';
 
 export const MAX_ATTEMPTS_PER_TASK = 20;
 
-/** Versuche je Aufgabe, wenn ein Pooleintrag einen Variantenfilter hat (E-01a): Neuerzeugung bis zur passenden Variante. */
+/** Versuche je Aufgabe, wenn ein Pooleintrag einen Variantenfilter (E-01a) oder eine Szene (NS-1) hat: Neuerzeugung bis zur passenden Aufgabe. */
 export const MAX_ATTEMPTS_WITH_FILTER = 200;
 
 /** Höchstzahl der Versuche je Aufgabe für eine Definition. */
 export function maxAttemptsPerTask(definition: Pick<MissionDefinition, 'pool'>): number {
-  return definition.pool.some((e) => e.variants !== undefined) ? MAX_ATTEMPTS_WITH_FILTER : MAX_ATTEMPTS_PER_TASK;
+  return definition.pool.some((e) => e.variants !== undefined || e.szene !== undefined) ? MAX_ATTEMPTS_WITH_FILTER : MAX_ATTEMPTS_PER_TASK;
 }
 
 
@@ -143,8 +144,11 @@ export function generateMissionTasks(
         const detail = error instanceof Error ? error.message : String(error);
         throw new MissionGenerationError('generator_failed', `${definition.id}: Generator ${generatorId} fehlgeschlagen (${detail})`);
       }
-      if (entryMatches(entry, candidate) && !fingerprints.has(candidate.fingerprint)) {
-        task = candidate;
+      if (!entryMatches(entry, candidate)) continue;
+      // Szene (NS-1): Aufgabe für den Ort einkleiden; passt sie nicht, nächster Versuch.
+      const eingekleidet = entry.szene === undefined ? candidate : einkleiden(candidate, entry.szene);
+      if (eingekleidet !== null && !fingerprints.has(eingekleidet.fingerprint)) {
+        task = eingekleidet;
       }
     }
     if (task === null) {

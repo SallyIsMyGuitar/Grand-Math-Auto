@@ -43,6 +43,7 @@ Grundsätze: Fachlogik als reine Funktionen, stabile IDs, Phaser-Welt und DOM-Ov
 - `src/missions/balancing.ts`: Werte (`XP_FACTOR`, `starThreshold(n) = ⌈0,8 · n⌉`). `src/missions/evaluation.ts`: `rateTask(progress)` (`first_attempt` | `after_correction` | `with_solution` | `none`), `evaluateMission(mission)` → `{ taskCount, firstAttemptCorrect, xp, starThreshold, star }`; XP = Faktor · Missionsstufe.
 - `controller.ts`: `getOffers(providerId)` liefert nur Rezepte mit `offered: true`; `accept(providerId, { recipeId?, size? })`. Größe 3/5/10 und Stufe werden im Dialog gewählt; Stufe 2 und 3 werden über Sterne freigeschaltet.
 - `npcRecipes.ts`, `marktRecipes.ts`: Aufträge der Aufgaben-NPCs und des Wochenmarkts (XP, kein Stern).
+- `szenen/`: Einkleidung erzeugter Aufgaben passend zum Ort (`RecipeEntry.szene`, NS-1); Generatoren bleiben unverändert.
 - `spezial.ts`, `spezialKatalog.ts`, `zugang.ts`, `ziele.ts`: Spezialmissionen als Schrittfolgen in der Welt, Zugangsrätsel, Zielmarken für Minimap und Entdeckerkarte.
 
 ## Spielstand
