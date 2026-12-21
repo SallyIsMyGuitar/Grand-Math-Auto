@@ -2,7 +2,7 @@
 
 **Stand 21.12.2026 – Paket W3-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, AB-E1 bis AB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 8 für Achsenburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht in `CURRICULUM.md`, das der Jahrgangsstufe 7 in `CURRICULUM_TERMSTADT.md`; Achsenburg wiederholt beides kumulativ (N08).
 
-**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Aufgabenformen sind ein Entwurf der Entwicklung nach den Empfehlungen WK-E1 bis WK-E3 und AB-E1 bis AB-E4. Die fachliche Einzelprüfung und Abnahme jeder Zeile durch den Game Director steht aus. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 8 (Paket W3-4).
+**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und AB-E1 bis AB-E4. Die fachliche Einzelprüfung jeder Zeile steht aus; Status aller Zeilen: fachlich zu prüfen. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 8 (Paket W3-4).
 
 ## 1. Fachlicher Umfang (N23, WK-E1)
 Achsenburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23); es gibt keine Auswahl der Wahlpflichtfächergruppe. Maßgeblich ist die **kumulative Schnittmenge (WK-E1):** Ein Inhalt gehört in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt. Deshalb kommen zwei Inhalte aus Jahrgangsstufe 7 (I) hinzu, die die Gruppe II/III erst in Jahrgangsstufe 8 lernt: Dreiecke (Konstruktion, Kongruenz) und Schrägbilder von Prismen und Pyramiden. Umgekehrt rückt die lineare Funktion y = mx + t, die die Gruppe I in 8 und die Gruppe II/III erst in 9 lernt, nach Wurzelburg (`CURRICULUM_WURZELBURG.md`).
@@ -11,7 +11,7 @@ Achsenburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfäche
 |---|---|
 | Amtliches Grundwissen 8, gemeinsam I und II/III, einschließlich der Inhalte nach WK-E1 (Abschnitt 3) | 28 Referenzkompetenzen GW8-01 bis GW8-28 |
 | Nur Wahlpflichtfächergruppe I oder erst in einer späteren Welt (Abschnitt 5) | nicht im Zielumfang von Achsenburg |
-| Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 3 Kandidaten EZ8-01 bis EZ8-03, **Aufnahme offen** (E-02) |
+| Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 3 aufgenommene Ergänzungen EZ8-01 bis EZ8-03 (W34-F1) |
 
 Die 28 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl.
 
@@ -134,14 +134,14 @@ Frau Maß, Herr Pfeil und Herr Zins haben in Jahrgangsstufe 8 kein eigenes neues
 
 Diese Inhalte erscheinen in Achsenburg auch nicht als Distraktor oder in Hilfen (E-10 sinngemäß).
 
-## 6. Kandidaten für ergänzende Fachlehrplaninhalte (Aufnahme offen, E-02)
-Inhalte, die in beiden Fachlehrplänen 8 stehen, aber nicht in den Grundlegenden Inhalten. Nach E-02 entscheidet der Game Director über die Aufnahme; bis dahin gehören sie **nicht** zum Zielumfang.
+## 6. Ergänzende Fachlehrplaninhalte (E-02, W34-F1)
+Inhalte, die in beiden Fachlehrplänen 8 stehen, aber nicht in den Grundlegenden Inhalten. Der Game Director hat die Kandidaten mit Empfehlung „aufnehmen“ am 21.12.2026 aufgenommen (W34-F1); sie sind zugelassene Ergänzungen, **nicht fachlich freigegeben**.
 
 | Kennung | Inhalt | Quelle | Vorgesehene Lehrkraft | Empfehlung |
 |---|---|---|---|---|
-| EZ8-01 | Extremwertprobleme in Sachzusammenhängen mit quadratischen Termen lösen (z. B. größte Fläche bei fester Zaunlänge) | FLP 8 Terme (I LB 4, II/III LB 3) | Frau Scheitel | aufnehmen |
-| EZ8-02 | Gewinnchancen mithilfe relativer Häufigkeiten einschätzen | FLP 8 Daten und Zufall (I LB 7, II/III LB 6) | Frau Zufall | aufnehmen |
-| EZ8-03 | Graphen linearer Funktionen mit Steigungsdreieck zeichnen und Funktionsgleichungen aus Graphen bestimmen (für Ursprungsgeraden) | FLP 8 II/III LB 5; FLP 8 I LB 6 | Herr Gerade | aufnehmen (nur Antippen im Gitter und Auswahl, kein freies Zeichnen) |
+| EZ8-01 | Extremwertprobleme in Sachzusammenhängen mit quadratischen Termen lösen (z. B. größte Fläche bei fester Zaunlänge) | FLP 8 Terme (I LB 4, II/III LB 3) | Frau Scheitel | aufgenommen |
+| EZ8-02 | Gewinnchancen mithilfe relativer Häufigkeiten einschätzen | FLP 8 Daten und Zufall (I LB 7, II/III LB 6) | Frau Zufall | aufgenommen |
+| EZ8-03 | Graphen linearer Funktionen mit Steigungsdreieck zeichnen und Funktionsgleichungen aus Graphen bestimmen (für Ursprungsgeraden) | FLP 8 II/III LB 5; FLP 8 I LB 6 | Herr Gerade | aufgenommen (nur Antippen im Gitter und Auswahl, kein freies Zeichnen) |
 
 **Unsicher:** Einzelne Kompetenzerwartungen der Fachlehrpläne enthalten Formeln, die die Lehrplanseite nicht als Text ausgibt (u. a. die erste Kompetenzerwartung der Lernbereiche zu Termen). Die Kandidatenliste ist deshalb nicht vollständig geprüft.
 

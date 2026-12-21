@@ -1,6 +1,6 @@
 # Spielwelt Wurzelburg (Welt 4) – Weltkonzept
 
-**Stand:** 21.12.2026 · **Status:** Konzept (Paket W4-1), **nicht gebaut**; Abnahme durch den Game Director vor dem Kartenbau (W4-2) · **Grundlage:** `DECISIONS.md` „Welten 3 und 4 Achsenburg und Wurzelburg“ (WK-E1 bis WK-E3, WB-E1 bis WB-E4), N05–N09, N22, N33, N39, N51, N58 · **Game Director:** Stefan Späth
+**Stand:** 21.12.2026 · **Status:** Konzept (Paket W4-1), **nicht gebaut**; vom Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1) · **Grundlage:** `DECISIONS.md` „Welten 3 und 4 Achsenburg und Wurzelburg“ (WK-E1 bis WK-E3, WB-E1 bis WB-E4), N05–N09, N22, N33, N39, N51, N58 · **Game Director:** Stefan Späth
 
 Dieses Dokument beschreibt die geplante Spielwelt Wurzelburg. Nichts davon ist im Spiel umgesetzt. Fachliche Inhalte stehen in `CURRICULUM_WURZELBURG.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_TERMSTADT.md` und `WORLD_ACHSENBURG.md`.
 

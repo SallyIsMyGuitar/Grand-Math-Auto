@@ -49,8 +49,7 @@ Stand: 21.12.2026
 ## Welten 3 und 4 Achsenburg und Wurzelburg
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Fachkataloge abnehmen (W3-0, W4-0) | 28 Kompetenzen GW8 und 34 Kompetenzen GW9 mit Lehrkraftzuordnung prüfen; über die Kandidaten EZ8-01 bis EZ8-03 und EZ9-01 bis EZ9-05 entscheiden (E-02); Hinweis zu y = mx + t in GW8-22 bestätigen | `CURRICULUM_ACHSENBURG.md`, `CURRICULUM_WURZELBURG.md` |
-| Weltkonzepte abnehmen (W3-1, W4-1) | Stadtbereiche, Lehrkraftstandorte, Standseilbahn, Wurzelgänge, besondere Orte; Stadtplan-Skizzen | `WORLD_ACHSENBURG.md`, `WORLD_WURZELBURG.md`, `docs/achsenburg/`, `docs/wurzelburg/` |
+| Fachliche Prüfung GW8 und GW9 | 28 bzw. 34 Kompetenzen und die aufgenommenen Ergänzungen sind „fachlich zu prüfen“ (Einzelprüfung über die Prüfvorlagen der Generatoren W3-4, W4-4); EZ9-02 nach Prüfung des Fachlehrplans 9 II/III entscheiden; Hinweis zu y = mx + t in GW8-22 | `CURRICULUM_ACHSENBURG.md`, `CURRICULUM_WURZELBURG.md`, DECISIONS W34-F1 |
 | Quellen visuell prüfen | Grundlegende Inhalte 8 und 9 (I und II/III) am PDF sichten; nicht lesbare Kompetenzerwartungen der Fachlehrpläne 8 und 9 (Formeln) nachtragen | `CURRICULUM_SOURCES.md` W3-0/W4-0 |
 | Karten, Aufgabenformen, Generatoren, Lehrkräfte, Gebäude, Spezialmissionen (W3-2 bis W3-8, W4-2 bis W4-8) | erst nach W2-2 und dem Termstadt-Vertikalschnitt (WK-E2); Welt 4 nach Welt 3 | `WORLD_ACHSENBURG.md` 10, `WORLD_WURZELBURG.md` 10 |
 

@@ -2,7 +2,7 @@
 
 **Stand 21.12.2026 – Paket W4-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, WB-E1 bis WB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 9 für Wurzelburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 bis 8 steht in `CURRICULUM.md`, `CURRICULUM_TERMSTADT.md` und `CURRICULUM_ACHSENBURG.md`; Wurzelburg wiederholt es kumulativ (N08).
 
-**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Aufgabenformen sind ein Entwurf der Entwicklung nach den Empfehlungen WK-E1 bis WK-E3 und WB-E1 bis WB-E4. Die fachliche Einzelprüfung und Abnahme jeder Zeile durch den Game Director steht aus. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 9 (Paket W4-4).
+**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und WB-E1 bis WB-E4. Die fachliche Einzelprüfung jeder Zeile steht aus; Status aller Zeilen: fachlich zu prüfen. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 9 (Paket W4-4).
 
 ## 1. Fachlicher Umfang (N23, WK-E1)
 Wurzelburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23), nach der **kumulativen Schnittmenge (WK-E1):** Ein Inhalt gehört in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt. Deshalb kommt die lineare Funktion y = mx + t hinzu, die die Gruppe I in Jahrgangsstufe 8 und die Gruppe II/III in Jahrgangsstufe 9 lernt.
@@ -13,7 +13,7 @@ Inhalte, die die Gruppe II/III erst in Jahrgangsstufe 10 lernt, kommen in **kein
 |---|---|
 | Amtliches Grundwissen 9, gemeinsam I und II/III, einschließlich y = mx + t nach WK-E1 (Abschnitt 3) | 34 Referenzkompetenzen GW9-01 bis GW9-34 |
 | Nur Wahlpflichtfächergruppe I (Abschnitt 5) | nicht im Zielumfang |
-| Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 5 Kandidaten EZ9-01 bis EZ9-05, **Aufnahme offen** (E-02) |
+| Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 4 aufgenommene Ergänzungen EZ9-01, EZ9-03 bis EZ9-05 (W34-F1); EZ9-02 offen |
 
 Die 34 Referenzzeilen sind eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl.
 
@@ -147,14 +147,14 @@ Sieben Lehrkräfte haben in Jahrgangsstufe 9 kein eigenes neues Grundwissen. Sie
 
 Diese Inhalte erscheinen in Wurzelburg auch nicht als Distraktor oder in Hilfen (E-10 sinngemäß). Das Lösen von x² = a (GW9-03) ist gemeinsames Grundwissen und keine quadratische Gleichung im Sinne der ausgeschlossenen Zeile.
 
-## 6. Kandidaten für ergänzende Fachlehrplaninhalte (Aufnahme offen, E-02)
+## 6. Ergänzende Fachlehrplaninhalte (E-02, W34-F1)
 | Kennung | Inhalt | Quelle | Vorgesehene Lehrkraft | Empfehlung |
 |---|---|---|---|---|
-| EZ9-01 | Strahlensätze in Vermessungsaufgaben anwenden | FLP 9 LB 2 beider Gruppen | Frau Strahl | aufnehmen |
+| EZ9-01 | Strahlensätze in Vermessungsaufgaben anwenden | FLP 9 LB 2 beider Gruppen | Frau Strahl | aufgenommen |
 | EZ9-02 | Ähnlichkeit von Figuren, insbesondere Dreiecken, anschaulich erklären und prüfen | FLP 9 I LB 2; FLP 9 II/III **unsicher** (Kompetenzerwartung auf der Seite nicht lesbar) | Frau Strahl | erst nach Prüfung von FLP 9 II/III |
-| EZ9-03 | Kreissegmente und aus Kreisteilen zusammengesetzte Figuren in Anwendungsaufgaben berechnen | FLP 9 LB 4 beider Gruppen | Frau Kreisel | aufnehmen |
-| EZ9-04 | Extremwertprobleme bei variablen Streckenlängen mit dem Satz des Pythagoras | FLP 9 LB 3 beider Gruppen | Herr Kathete | aufnehmen (Stufe 3) |
-| EZ9-05 | Wahrscheinlichkeiten schätzen, begründen und mit der berechneten Wahrscheinlichkeit vergleichen | FLP 9 Daten und Zufall beider Gruppen | Frau Zufall | aufnehmen |
+| EZ9-03 | Kreissegmente und aus Kreisteilen zusammengesetzte Figuren in Anwendungsaufgaben berechnen | FLP 9 LB 4 beider Gruppen | Frau Kreisel | aufgenommen |
+| EZ9-04 | Extremwertprobleme bei variablen Streckenlängen mit dem Satz des Pythagoras | FLP 9 LB 3 beider Gruppen | Herr Kathete | aufgenommen (Stufe 3) |
+| EZ9-05 | Wahrscheinlichkeiten schätzen, begründen und mit der berechneten Wahrscheinlichkeit vergleichen | FLP 9 Daten und Zufall beider Gruppen | Frau Zufall | aufgenommen |
 
 **Unsicher:** Die Kompetenzerwartungen zu Gleichungssystemen und einzelne Zeilen zur zentrischen Streckung gibt die Lehrplanseite wegen Formeln nicht als Text aus. Die Kandidatenliste ist deshalb nicht vollständig geprüft.
 
