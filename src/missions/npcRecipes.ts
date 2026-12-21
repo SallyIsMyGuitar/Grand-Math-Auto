@@ -338,6 +338,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },  // GZ-E1 bis GZ-E4: Gebäude, die vorher keinen Zweck hatten, und Aufträge in den Spezialräumen. Angeboten, Texte nicht abgenommen.
   {
     npc: 'npc-alte-werkstatt-lehrling',
+    szene: 'alte-werkstatt',
     vorlaeufig: true,
     topicId: 'RS-M6-LB2',
     title: 'Alte Baupläne',
@@ -346,6 +347,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-eiskeller-helferin',
+    szene: 'eiskeller',
     vorlaeufig: true,
     topicId: 'RS-M5-LB2',
     title: 'Kälte messen',
@@ -354,6 +356,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-labor-assistent',
+    szene: 'labor',
     vorlaeufig: true,
     topicId: 'RS-M6-LB5',
     title: 'Formeln an der Tafel',
@@ -362,14 +365,16 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-pfarrhaus',
+    szene: 'pfarrhaus',
     vorlaeufig: true,
     topicId: 'RS-M5-LB6',
     title: 'Das Pfarrfest',
-    description: 'Frau Kalender wertet ihre Listen für das Pfarrfest aus: Lies Säulendiagramme ab und vervollständige Vierfeldertafeln.',
-    generators: ['M05-DAT-01', 'M05-DAT-04'],
+    description: 'Frau Kalender plant das Pfarrfest: Lies Säulendiagramme ab und rechne mit Geld und Zeit.',
+    generators: ['M05-DAT-01', 'M05-GRO-03'],
   },
   {
     npc: 'npc-pfarrhaus-pfarrer',
+    szene: 'pfarrhaus',
     vorlaeufig: true,
     topicId: null,
     title: 'Gemeindesaal und Pfarrbrief',
@@ -378,6 +383,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-post',
+    szene: 'post',
     vorlaeufig: true,
     topicId: 'RS-M5-LB4',
     title: 'Pakete und Porto',
@@ -386,6 +392,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-post-bote',
+    szene: 'post',
     vorlaeufig: true,
     topicId: 'RS-M5-LB4',
     title: 'Die Zustelltour',
@@ -394,6 +401,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-druckerei',
+    szene: 'druckerei',
     vorlaeufig: true,
     topicId: null,
     title: 'Plakate im Großformat',
@@ -402,6 +410,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-druckerei-grafikerin',
+    szene: 'druckerei',
     vorlaeufig: true,
     topicId: null,
     title: 'Logos und Spiegelbilder',
@@ -410,6 +419,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-getraenkemarkt',
+    szene: 'getraenkemarkt',
     vorlaeufig: true,
     topicId: null,
     title: 'Kisten und Liter',
@@ -418,14 +428,16 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-getraenkemarkt-pfand',
+    szene: 'getraenkemarkt',
     vorlaeufig: true,
     topicId: null,
     title: 'Am Pfandautomaten',
-    description: 'Herr Pfand rechnet das Leergut ab: Rechne nach „Punkt vor Strich“ und erkenne direkte Proportionalität.',
-    generators: ['M05-INT-03', 'M06-PROP-01'],
+    description: 'Herr Pfand rechnet das Leergut ab: Rechne nach „Punkt vor Strich“ und mit dem Dreisatz.',
+    generators: ['M05-INT-03', 'M06-PROP-02'],
   },
   {
     npc: 'npc-schreinerei',
+    szene: 'schreinerei',
     vorlaeufig: true,
     topicId: 'RS-M5-LB3',
     title: 'Winkel am Werkstück',
@@ -434,6 +446,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-schreinerei-gesellin',
+    szene: 'schreinerei',
     vorlaeufig: true,
     topicId: null,
     title: 'Bretter und Platten',
@@ -442,6 +455,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-fahrradladen',
+    szene: 'fahrradladen',
     vorlaeufig: true,
     topicId: null,
     title: 'Räder und Speichen',
@@ -450,6 +464,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-fahrradladen-kette',
+    szene: 'fahrradladen',
     vorlaeufig: true,
     topicId: 'RS-M5-LB4',
     title: 'Radtouren planen',
@@ -458,6 +473,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-gaertnerei',
+    szene: 'gaertnerei',
     vorlaeufig: true,
     topicId: null,
     title: 'Beete und Anteile',
@@ -466,6 +482,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-gaertnerei-samen',
+    szene: 'gaertnerei',
     vorlaeufig: true,
     topicId: null,
     title: 'Blumensträuße',
@@ -474,6 +491,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-feuerwehr',
+    szene: 'feuerwehr',
     vorlaeufig: true,
     topicId: null,
     title: 'Der Einsatzplan',
@@ -482,6 +500,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-feuerwehr-leiter',
+    szene: 'feuerwehr',
     vorlaeufig: true,
     topicId: null,
     title: 'Schläuche und Leitern',
@@ -490,6 +509,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-kletterhalle',
+    szene: 'kletterhalle',
     vorlaeufig: true,
     topicId: null,
     title: 'Die neue Kletterwand',
@@ -498,6 +518,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-kletterhalle-seil',
+    szene: 'kletterhalle',
     vorlaeufig: true,
     topicId: null,
     title: 'Griffe sortieren',
@@ -506,6 +527,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-spielzeugfabrik',
+    szene: 'spielzeugfabrik',
     vorlaeufig: true,
     topicId: null,
     title: 'Bauklötze und Schachteln',
@@ -514,6 +536,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-spielzeugfabrik-wuerfel',
+    szene: 'spielzeugfabrik',
     vorlaeufig: true,
     topicId: null,
     title: 'Neue Spiele erfinden',
@@ -522,6 +545,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-busdepot',
+    szene: 'busdepot',
     vorlaeufig: true,
     topicId: null,
     title: 'Fahrpläne und Fahrgäste',
@@ -530,6 +554,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-busdepot-takt',
+    szene: 'busdepot',
     vorlaeufig: true,
     topicId: null,
     title: 'Fahrgäste zählen',
@@ -538,6 +563,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-solarfirma',
+    szene: 'solarfirma',
     vorlaeufig: true,
     topicId: null,
     title: 'Solarmodule auf dem Dach',
@@ -546,14 +572,16 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-solarfirma-watt',
+    szene: 'solarfirma',
     vorlaeufig: true,
     topicId: null,
-    title: 'Das Stromtagebuch',
-    description: 'Herr Watt liest seine Messwerte aus: Lies Liniendiagramme ab und berechne Termwerte.',
-    generators: ['M05-DAT-03', 'M06-ALG-01'],
+    title: 'Module und Messwerte',
+    description: 'Herr Watt plant Module und rechnet Messwerte aus: Rechne mit dem Dreisatz und berechne Termwerte.',
+    generators: ['M06-PROP-02', 'M06-ALG-01'],
   },
   {
     npc: 'npc-radiosender',
+    szene: 'radiosender',
     vorlaeufig: true,
     topicId: null,
     title: 'Die große Umfrage',
@@ -562,6 +590,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-radiosender-regler',
+    szene: 'radiosender',
     vorlaeufig: true,
     topicId: null,
     title: 'Der Sendeplan',
@@ -570,6 +599,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-stall',
+    szene: 'stall',
     vorlaeufig: true,
     topicId: null,
     title: 'Futter für alle',
@@ -578,22 +608,25 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-stall-melk',
+    szene: 'stall',
     vorlaeufig: true,
     topicId: null,
     title: 'Milch und Liter',
-    description: 'Herr Eimer schreibt die Milchmengen auf: Lies Liniendiagramme ab und rechne mit dem Dreisatz.',
-    generators: ['M05-DAT-03', 'M05-GRO-05'],
+    description: 'Herr Eimer schreibt die Milchmengen auf: Rechne Größen um und rechne mit dem Dreisatz.',
+    generators: ['M05-GRO-02', 'M05-GRO-05'],
   },
   {
     npc: 'npc-anglerhuette',
+    szene: 'anglerhuette',
     vorlaeufig: true,
     topicId: null,
     title: 'Das Fangbuch',
-    description: 'Herr Köder wertet sein Fangbuch aus: Vervollständige Vierfeldertafeln und wähle passende Einheiten.',
-    generators: ['M05-DAT-04', 'M05-GRO-01'],
+    description: 'Herr Köder wertet sein Fangbuch aus: Rechne mit Gewichten und Längen und wähle passende Einheiten.',
+    generators: ['M05-GRO-03', 'M05-GRO-01'],
   },
   {
     npc: 'npc-anglerhuette-rute',
+    szene: 'anglerhuette',
     vorlaeufig: true,
     topicId: 'RS-M5-LB2',
     title: 'Tiefen im Weiher',
@@ -602,6 +635,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-foersterhuette',
+    szene: 'foersterhuette',
     vorlaeufig: true,
     topicId: null,
     title: 'Die Wanderkarte',
@@ -610,6 +644,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   },
   {
     npc: 'npc-foersterhuette-specht',
+    szene: 'foersterhuette',
     vorlaeufig: true,
     topicId: null,
     title: 'Vögel zählen',

@@ -4,7 +4,7 @@
 
 import { MINUS } from '../../math/formatting';
 import { ratToNumber } from '../../math/geometry';
-import type { MathTask, Rational, SolutionStep, TaskParamValue } from '../../math/types';
+import type { BaumdiagrammFigure, MathTask, Rational, SolutionStep, TaskParamValue } from '../../math/types';
 import { convertQuantity, getUnit, kindOf, maszzahlText, unitTex } from '../../math/units';
 import { geldText } from '../../math/generators/groHelpers';
 import type { Einkleider, Einkleidung } from './einkleidung';
@@ -492,5 +492,111 @@ export function figur(
       .replace('Zentimetern (cm)', `${ziel.dativ} (${einheit})`);
     const e: Einkleidung = { prompt: `${text(t.params, l)} ${tailNeu}`.trim(), laengeneinheit: einheit };
     return e;
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Rahmen, Kontextwahl und Umbenennen (NS-2): Familien mit kontextfreien Abbildungen oder festen Generatorkontexten
+// ---------------------------------------------------------------------------
+
+/**
+ * Rahmen: Ein Satz zum Ort vor einer kontextfreien Aufgabe (Winkel, Symmetrie, Konstruktion, Koordinaten, Terme).
+ * Abbildung, Zahlen und Frage bleiben unverändert. Sätze je Variante; „*“ gilt für alle übrigen Varianten.
+ * Varianten ohne Satz passen nicht zum Ort.
+ */
+export function rahmen(saetze: Readonly<Record<string, readonly string[]>>): Einkleider {
+  return (t, rand) => {
+    if (t.difficulty !== 1) return null;
+    const liste = saetze[t.variant] ?? saetze['*'];
+    if (liste === undefined || liste.length === 0) return null;
+    return { prompt: `${rand.pick(liste)} ${t.prompt}` };
+  };
+}
+
+/**
+ * Kontextwahl: Nur Aufgaben, deren Generatorkontext (`params.kontext`) zum Ort passt, z. B. „Fahrgäste im Stadtbus“ im
+ * Busdepot. Optional ein Einleitungssatz davor (leerer Text = keiner).
+ */
+export function kontextwahl(kontexte: Readonly<Record<string, string>>): Einkleider {
+  return (t) => {
+    if (t.difficulty !== 1) return null;
+    const id = t.params['kontext'];
+    if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(kontexte, id)) return null;
+    const satz = kontexte[id]!;
+    return { prompt: satz === '' ? t.prompt : `${satz} ${t.prompt}` };
+  };
+}
+
+export interface Umbenennung {
+  /** Wortersatz in Text, Abbildung, Hinweisen und Lösung, der Reihe nach (längere Wendungen zuerst). */
+  readonly ersatz: readonly (readonly [string, string])[];
+  readonly einleitung?: string;
+}
+
+/**
+ * Umbenennen: Ein Generatorkontext bekommt die Dinge des Orts (Diagrammtitel, Achse, gezählte Dinge). Nur für Kontexte,
+ * deren Antworten Zahlen, Wochentage oder Uhrzeiten sind, damit keine Antwort umbenannt wird.
+ */
+export function umbenennen(kontexte: Readonly<Record<string, Umbenennung>>): Einkleider {
+  return (t) => {
+    if (t.difficulty !== 1) return null;
+    const id = t.params['kontext'];
+    if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(kontexte, id)) return null;
+    const u = kontexte[id]!;
+    let prompt = t.prompt;
+    for (const [von, nach] of u.ersatz) prompt = prompt.replaceAll(von, nach);
+    return { prompt: u.einleitung === undefined ? prompt : `${u.einleitung} ${prompt}`, ersetzen: u.ersatz };
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Kombinatorik (M05-KOM-01, Niveau 1): Auswahl aus zwei Stufen mit Dingen des Orts
+// ---------------------------------------------------------------------------
+
+export interface KombiStufe {
+  readonly name: string;
+  readonly plural: string;
+  /** Mindestens 4 (erste Stufe) bzw. 5 (zweite Stufe) Dinge, verschieden. */
+  readonly dinge: readonly string[];
+}
+
+export interface KombiKontext {
+  /** Wer auswählt, z. B. „Herr Samen“. */
+  readonly person: string;
+  /** Was ausgewählt wird, nach „möchte“: „einen Strauß aus einer Blumensorte und einer Bandfarbe binden“. */
+  readonly tun: string;
+  readonly stufen: readonly [KombiStufe, KombiStufe];
+}
+
+/**
+ * Zählprinzip mit zwei Stufen (ohne und mit Baumdiagramm). Das Baumdiagramm wird mit den Dingen des Orts neu gezeichnet;
+ * Anzahlen und Lösung bleiben. „Baum ergänzen“ (Antwort ist ein Ding) und Aufgaben ohne zwei Stufen passen nicht.
+ */
+export function kombinieren(k: KombiKontext): Einkleider {
+  const [s1, s2] = k.stufen;
+  return (t) => {
+    if (t.difficulty !== 1 || t.generatorId !== 'M05-KOM-01') return null;
+    if (t.variant === 'zaehlprinzip-zwei') {
+      const n1 = zahl(param(t, 'n1'));
+      const n2 = zahl(param(t, 'n2'));
+      if (n1 > s1.dinge.length || n2 > s2.dinge.length) return null;
+      return {
+        prompt: `${k.person} hat ${n1} ${s1.plural} und ${n2} ${s2.plural} zur Auswahl und möchte ${k.tun}. Wie viele Möglichkeiten gibt es?`,
+        hint1: { text: `Stell dir ein Baumdiagramm vor: In der ersten Stufe gibt es ${n1} Äste (${s1.plural}), an jedem davon ${n2} Äste (${s2.plural}).`, formula: null },
+      };
+    }
+    if (t.variant === 'baum-zaehlen') {
+      const a = (param(t, 's1') as readonly unknown[] | undefined)?.length ?? 0;
+      const b = (param(t, 's2') as readonly unknown[] | undefined)?.length ?? 0;
+      if (a < 2 || b < 2 || a > s1.dinge.length || b > s2.dinge.length) return null;
+      const zweite = s2.dinge.slice(0, b);
+      const figure: BaumdiagrammFigure = {
+        kind: 'baumdiagramm',
+        stufen: [s1.name, s2.name],
+        aeste: s1.dinge.slice(0, a).map((x) => ({ text: x, kinder: zweite.map((y) => ({ text: y, kinder: [] })) })),
+      };
+      return { prompt: `${k.person} möchte ${k.tun}. Das Baumdiagramm zeigt alle Möglichkeiten. Wie viele Möglichkeiten gibt es?`, figure };
+    }
+    return null;
   };
 }

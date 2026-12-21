@@ -148,7 +148,7 @@ Aufträge: 35 neue Rezepte in `npcRecipes.ts` mit `vorlaeufig: true` (GZ-E4): an
 ### Vorlage zur Abnahme: neue Gebäude
 | Gebäude (Tür) | Person | Begrüßung | Auftrag (Generatoren, Niveau 1) |
 |---|---|---|---|
-| Pfarrhaus (N) | Pfarrsekretärin Frau Kalender | Grüß Gott! Bald ist Pfarrfest. Ich habe lange Listen über Kuchen, Mithelfende und Gäste, aber noch keinen Überblick. | **Das Pfarrfest**: Frau Kalender wertet ihre Listen für das Pfarrfest aus: Lies Säulendiagramme ab und vervollständige Vierfeldertafeln. (M05-DAT-01, M05-DAT-04) |
+| Pfarrhaus (N) | Pfarrsekretärin Frau Kalender | Grüß Gott! Bald ist Pfarrfest. Ich habe lange Listen über Kuchen, Mithelfende und Gäste, aber noch keinen Überblick. | **Das Pfarrfest**: Frau Kalender plant das Pfarrfest: Lies Säulendiagramme ab und rechne mit Geld und Zeit. (M05-DAT-01, M05-GRO-03; NS-E4) |
 | Pfarrhaus (N) | Pfarrer Herr Segen | Der Gemeindesaal bekommt einen neuen Boden, und der Pfarrbrief muss in den Druck. Packen wir es an? | **Gemeindesaal und Pfarrbrief**: Herr Segen plant den neuen Boden und die Termine: Berechne Flächeninhalte von Rechtecken und rechne Größen um. (M05-GEO-02, M05-GRO-02) |
 | Pfarrhaus (N) | Ministrantin | Ich darf beim Pfarrfest die Tombola machen. Hoffentlich gewinnt jemand den Hauptpreis! | nur Gespräch |
 | Post (N) | Postbeamtin Frau Marke | Hallo! Jedes Paket kommt auf die Waage. Gramm, Kilogramm, Porto: Da muss alles stimmen. | **Pakete und Porto**: Frau Marke wiegt Pakete: Wähle passende Einheiten und rechne mit Größen. (M05-GRO-01, M05-GRO-03) |
@@ -158,7 +158,7 @@ Aufträge: 35 neue Rezepte in `npcRecipes.ts` mit `vorlaeufig: true` (GZ-E4): an
 | Druckerei (S) | Grafikerin Frau Raster | Ich entwerfe Logos und Muster. Spiegelbilder sehen besonders schön aus. | **Logos und Spiegelbilder**: Frau Raster entwirft Muster: Spiegle Punkte an einer Achse und rechne mit direkt proportionalen Zuordnungen. (M06-SYM-01, M06-PROP-02) |
 | Druckerei (S) | Kundin | Ich hole die Einladungen für unsere Hochzeit ab. Zweihundert Stück! | nur Gespräch |
 | Getränkemarkt (S) | Marktleiterin Frau Sprudel | Kisten, Flaschen, Liter: Ich muss genau wissen, wie viel noch im Lager steht. | **Kisten und Liter**: Frau Sprudel zählt das Lager: Rechne Größen um und rechne mit direkt proportionalen Zuordnungen. (M05-GRO-02, M06-PROP-02) |
-| Getränkemarkt (S) | Herr Pfand am Leergut | Am Pfandautomaten kommt jede Flasche zurück. Da rechne ich den ganzen Tag. | **Am Pfandautomaten**: Herr Pfand rechnet das Leergut ab: Rechne nach „Punkt vor Strich“ und erkenne direkte Proportionalität. (M05-INT-03, M06-PROP-01) |
+| Getränkemarkt (S) | Herr Pfand am Leergut | Am Pfandautomaten kommt jede Flasche zurück. Da rechne ich den ganzen Tag. | **Am Pfandautomaten**: Herr Pfand rechnet das Leergut ab: Rechne nach „Punkt vor Strich“ und mit dem Dreisatz. (M05-INT-03, M06-PROP-02; NS-E4) |
 | Getränkemarkt (S) | Kunde | Drei Kisten Apfelschorle für das Fußballturnier. Passt das ins Auto? | nur Gespräch |
 | Schreinerei (S) | Schreinermeister Herr Hobel | Servus! Ein schiefer Winkel, und der Schrank wackelt. Bei mir wird jeder Winkel genau bestimmt. | **Winkel am Werkstück**: Herr Hobel prüft jede Ecke: Bestimme Winkelarten und berechne Nebenwinkel und Scheitelwinkel. (M05-WIN-01, M05-WIN-02) |
 | Schreinerei (S) | Gesellin Frau Säge | Ich schneide Bretter und Platten zu. Wie viel Holz brauche ich für dieses Regal? | **Bretter und Platten**: Frau Säge schneidet Holz zu: Berechne Flächeninhalte zusammengesetzter Figuren und von Parallelogrammen. (M05-GEO-03, M06-GEO-02) |
@@ -182,15 +182,15 @@ Aufträge: 35 neue Rezepte in `npcRecipes.ts` mit `vorlaeufig: true` (GZ-E4): an
 | Busdepot (S) | Disponent Herr Takt | Wie viele Fahrgäste steigen ein, wie viele aus? Meine Zählungen zeigen es. | **Fahrgäste zählen**: Herr Takt wertet Zählungen aus: Lies Säulendiagramme ab und rechne nach „Punkt vor Strich“. (M05-DAT-01, M05-INT-03) |
 | Busdepot (S) | Fahrgast | Ich habe meinen Schal im Bus vergessen. Ob ihn jemand gefunden hat? | nur Gespräch |
 | Solarfirma (W) | Ingenieurin Frau Sonne | Auf das Dach der Schule kommen Solarmodule. Wie viel Fläche passt drauf, und wie viel Strom spart das? | **Solarmodule auf dem Dach**: Frau Sonne plant eine Solaranlage: Berechne Flächeninhalte von Rechtecken und bestimme Prozentangaben. (M05-GEO-02, M06-PROP-03) |
-| Solarfirma (W) | Elektriker Herr Watt | Mein Stromtagebuch zeigt, wann die Sonne am meisten liefert. Liest du mit? | **Das Stromtagebuch**: Herr Watt liest seine Messwerte aus: Lies Liniendiagramme ab und berechne Termwerte. (M05-DAT-03, M06-ALG-01) |
+| Solarfirma (W) | Elektriker Herr Watt | Mein Stromtagebuch zeigt, wann die Sonne am meisten liefert. Liest du mit? | **Module und Messwerte**: Herr Watt plant Module und rechnet Messwerte aus: Rechne mit dem Dreisatz und berechne Termwerte. (M06-PROP-02, M06-ALG-01; NS-E4) |
 | Solarfirma (W) | Hausbesitzer | Ich möchte auch Solarmodule auf mein Dach. Lohnt sich das wohl? | nur Gespräch |
 | Radiosender (W) | Moderatorin Frau Funk | Psst, gleich sind wir auf Sendung! Unsere große Umfrage ist fertig, aber wer liest mir die Ergebnisse vor? | **Die große Umfrage**: Frau Funk stellt die Umfrage vor: Lies Anteile im Kreisdiagramm ab und kürze oder erweitere Brüche. (M05-DAT-02, M06-FRAC-01) |
 | Radiosender (W) | Techniker Herr Regler | Musik, Nachrichten, Wetter: Ich plane jede Sendeminute. | **Der Sendeplan**: Herr Regler plant jede Sendeminute: Rechne Zeiten um und berechne Termwerte. (M05-GRO-02, M06-ALG-01) |
 | Radiosender (W) | Studiogast | Ich darf gleich im Radio von unserem Schulkonzert erzählen. Ich bin so aufgeregt! | nur Gespräch |
 | Stall (W) | Stallmeisterin Frau Hafer | Muuuh! Die Kühe haben Hunger. Jede bekommt ihren Anteil am Futter, keine Kuh soll zu kurz kommen. | **Futter für alle**: Frau Hafer teilt das Futter auf: Addiere und subtrahiere Brüche und rechne mit Gewichten. (M06-FRAC-02, M05-GRO-03) |
-| Stall (W) | Melker Herr Eimer | Jeden Morgen schreibe ich auf, wie viel Milch die Kühe geben. Mal mehr, mal weniger. | **Milch und Liter**: Herr Eimer schreibt die Milchmengen auf: Lies Liniendiagramme ab und rechne mit dem Dreisatz. (M05-DAT-03, M05-GRO-05) |
+| Stall (W) | Melker Herr Eimer | Jeden Morgen schreibe ich auf, wie viel Milch die Kühe geben. Mal mehr, mal weniger. | **Milch und Liter**: Herr Eimer schreibt die Milchmengen auf: Rechne Größen um und rechne mit dem Dreisatz. (M05-GRO-02, M05-GRO-05; NS-E4) |
 | Stall (W) | Hofbesuch | Das kleine Kälbchen heißt Luna. Ich durfte es streicheln! | nur Gespräch |
-| Anglerhütte (O) | Angler Herr Köder | Petri Heil! In meinem Fangbuch stehen alle Fische vom Weiher. Hilfst du mir beim Auswerten? | **Das Fangbuch**: Herr Köder wertet sein Fangbuch aus: Vervollständige Vierfeldertafeln und wähle passende Einheiten. (M05-DAT-04, M05-GRO-01) |
+| Anglerhütte (O) | Angler Herr Köder | Petri Heil! In meinem Fangbuch stehen alle Fische vom Weiher. Hilfst du mir beim Auswerten? | **Das Fangbuch**: Herr Köder wertet sein Fangbuch aus: Rechne mit Gewichten und Längen und wähle passende Einheiten. (M05-GRO-03, M05-GRO-01; NS-E4) |
 | Anglerhütte (O) | Anglerin Frau Rute | Der Weiher ist an manchen Stellen ganz schön tief. Ich messe die Tiefen mit dem Lot. | **Tiefen im Weiher**: Frau Rute misst Wassertiefen: Addiere, subtrahiere, multipliziere und dividiere ganze Zahlen. (M05-INT-01, M05-INT-02) |
 | Anglerhütte (O) | Spaziergänger | Hier ist es so ruhig. Nur die Enten schnattern ab und zu. | nur Gespräch |
 | Försterhütte (N) | Försterin Frau Fichte | Grüß dich im Wald! Ich zeichne eine neue Wanderkarte. Dafür brauche ich Maßstab und gerade Wege. | **Die Wanderkarte**: Frau Fichte zeichnet eine Wanderkarte: Arbeite mit dem Maßstab und erkenne parallele und senkrechte Wege. (M05-GRO-04, M05-FIG-02) |
@@ -232,4 +232,25 @@ Auftrag des Game Directors: Die Mathematikaufgaben der NPCs sollen zu ihrer Umge
 
 **Prüfung.** Die Rezepte bleiben angeboten (NS-E3), gelten aber mit den neuen Texten erst nach Abnahme der Prüfvorlage als fachlich geprüft. Prüfvorlage aller 40 Orts-Aufträge: `ns/pruefvorlage-npc-aufgaben-gesamt.pdf` im Projektordner (einzeln unter `ns/pruefvorlage-npc/`). Tests: `tests/unit/missions-szenen.test.ts`.
 
-**Offen.** Szenen für die neuen Gebäude-NPCs (GZ) und für die Schritte der Spezialmissionen; Befund am Generator M05-GRO-05 Niveau 1 „teilen“: kann zweimal dieselbe Menge liefern (die Szenen verwerfen solche Aufgaben, der Generator ist unverändert).
+**Offen.** Befund am Generator M05-GRO-05 Niveau 1 „teilen“: kann zweimal dieselbe Menge liefern (die Szenen verwerfen solche Aufgaben, der Generator ist unverändert).
+
+## NS-2 Szenen für die neuen Gebäude und die Spezialmissionen (NS-A2, NS-E4, NS-E5, 21.12.2026)
+Folge zu NS-1: Auch die 35 Aufträge der neuen Gebäude (GZ) und die Aufgabenschritte der Spezialmissionen bekommen eine Szene. Technik wie NS-1 (nur Niveau 1, Zahlen und Antworten unverändert, unpassende Ziehungen werden neu gezogen).
+
+**Neue Bausteine** (`bausteine.ts`): `rahmen` (ein Satz vor Aufgaben ohne Sachkontext, z. B. Labortafel, Zahlenschloss, Bauplan), `kontextwahl` (nur Diagramm-Kontexte, die zum Ort passen), `umbenennen` (Wortersatz in Text, Abbildung, Hilfen und Lösung, z. B. Freibad-Besucher → Fahrgäste der Linie 2), `kombinieren` (Anzahl der Möglichkeiten mit eigenem Baumdiagramm, z. B. Blumenstrauß, Spielbrett, Trikot und Hose). Eine Einkleidung kann jetzt auch die Abbildung ersetzen. In `katalog.ts` neu `arbeitszeit` (Dreisatz mit Arbeitszeiten).
+
+**Szenen für die Gebäude.** Alte Werkstatt, Eiskeller, Labor, Pfarrhaus, Post, Druckerei, Getränkemarkt, Schreinerei, Fahrradladen, Gärtnerei, Feuerwehr, Kletterhalle, Spielzeugfabrik, Busdepot, Solarfirma, Radiosender, Stall, Anglerhütte, Försterhütte. Beispiele: Wassertiefen im Weiher in dm, Pfandkasse im Getränkemarkt, Beetreihen in der Gärtnerei, Fahrgäste im Bus, Vögel am Futterhaus statt verkaufter Brezen.
+
+**Geänderte Zuordnung (NS-E4).**
+| Auftrag | vorher | jetzt | Grund |
+|---|---|---|---|
+| Pfarrhaus (Frau Kalender) | M05-DAT-01, M05-DAT-04 | M05-DAT-01, M05-GRO-03 | Vierfeldertafel ohne Bezug zum Pfarrfest |
+| Getränkemarkt (Herr Pfand) | M05-INT-03, M06-PROP-01 | M05-INT-03, M06-PROP-02 | PROP-01 abstrakt (wie NS-E2) |
+| Solarfirma (Herr Watt) | M05-DAT-03, M06-ALG-01 | M06-PROP-02, M06-ALG-01 | Liniendiagramme haben feste fremde Kontexte |
+| Stall (Herr Eimer) | M05-DAT-03, M05-GRO-05 | M05-GRO-02, M05-GRO-05 | wie oben |
+| Anglerhütte (Herr Köder) | M05-DAT-04, M05-GRO-01 | M05-GRO-03, M05-GRO-01 | Vierfeldertafel ohne Bezug zum Fangbuch |
+
+**Spezialmissionen (NS-E5).** 18 Aufgabenschritte in `spezialKatalog.ts` tragen eine Szene passend zum Dialog (Materialraum, Stadtfest, Tankstelle, Supermarkt, Hofplan, Weidezaun, Lagerfläche, Alte Werkstatt, Zahlenschloss und Passwort im Labor, Stadtplan im Rathaus, Kirchturmuhr, Klettergerüst am Spielplatz, Vereinstraining, Freibad-Besucher). Die Dialoge sind unverändert. Ohne Einkleidung bleiben Herr Kommas Schritt „vergleich“ (M06-PROP-01, abstrakte Tabellen) und Frau Zufalls Schritt „prüfen“ (M05-DAT-02, ihre eigenen Diagramme).
+
+**Prüfung.** Nicht fachlich freigegeben; Prüfvorlage im Projektordner `ns2/`.
+

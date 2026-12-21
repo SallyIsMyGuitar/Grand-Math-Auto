@@ -21,6 +21,13 @@ export interface Einkleidung {
   readonly solution?: readonly SolutionStep[];
   /** Geometrie: Längeneinheit der Aufgabe von cm auf diese Einheit umstellen (Maßzahlen bleiben gleich). */
   readonly laengeneinheit?: 'mm' | 'cm' | 'dm' | 'm';
+  /** Neue Abbildung mit denselben mathematischen Angaben (z. B. Baumdiagramm mit Dingen des Orts). */
+  readonly figure?: MathTask['figure'];
+  /**
+   * Wortersatz in Abbildung, Hinweisen, Lösung und Auswahloptionen (Diagrammtitel, Dinge), der Reihe nach angewandt.
+   * Der Aufgabentext kommt fertig aus `prompt`. Antworten, die aus ersetzten Wörtern bestehen, dürfen nicht vorkommen.
+   */
+  readonly ersetzen?: readonly (readonly [string, string])[];
 }
 
 export type Einkleider = (task: MathTask, rand: RandomSource) => Einkleidung | null;
@@ -92,6 +99,15 @@ function tauscheLaengeneinheit(task: MathTask, nach: string): MathTask | null {
   };
 }
 
+/** Wortersatz in Abbildung, Hinweisen, Lösung und Auswahloptionen (nicht in Text und Parametern). */
+function ersetzeWoerter(task: MathTask, ersatz: readonly (readonly [string, string])[]): MathTask {
+  if (ersatz.length === 0) return task;
+  let teile = JSON.stringify([task.figure, task.hint1, task.hint2, task.solution, task.choices]);
+  for (const [von, nach] of ersatz) teile = teile.replaceAll(von, nach);
+  const neu = JSON.parse(teile) as [MathTask['figure'], MathTask['hint1'], MathTask['hint2'], MathTask['solution'], MathTask['choices']];
+  return { ...task, figure: neu[0], hint1: neu[1], hint2: neu[2], solution: neu[3], choices: neu[4] };
+}
+
 // ---------------------------------------------------------------------------
 // Einkleiden
 // ---------------------------------------------------------------------------
@@ -119,8 +135,9 @@ export function einkleidenMit(task: MathTask, szene: Szene, szeneId: string): Ma
   const rand = createRandom(`${task.seed}|szene|${szeneId}`);
   const e = einkleider(task, rand);
   if (e === null) return null;
-  const basis = e.laengeneinheit === undefined ? task : tauscheLaengeneinheit(task, e.laengeneinheit);
-  if (basis === null) return null;
+  const getauscht = e.laengeneinheit === undefined ? task : tauscheLaengeneinheit(task, e.laengeneinheit);
+  if (getauscht === null) return null;
+  const basis = ersetzeWoerter({ ...getauscht, figure: e.figure ?? getauscht.figure }, e.ersetzen ?? []);
   const neu: MathTask = {
     ...basis,
     prompt: numerus(e.prompt),
