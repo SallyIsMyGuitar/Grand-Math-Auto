@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stepPlayer, createPlayer } from '../../../src/entities/player';
+import { PLAYER } from '../../../src/config';
 import { CAR, collisionCircleOffsets, createVehicle, stepVehicle, vehicleOverlapsAny } from '../../../src/entities/vehicle';
 import { analyzePedestrianReach, buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { followPath, pursuit, ramBoundaries, runVehicleReplay, type Controller } from '../../../src/world/analysis/replay';
@@ -550,7 +551,7 @@ describe('Zahlenheim: Wendeflächen an Sackgassen (vorhandene Fahrphysik, kein R
   });
 });
 
-describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 30–50 s, Auto ≈ 15–30 s)', () => {
+describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 55–75 s seit LG-E1, Auto ≈ 15–30 s)', () => {
   // West–Ost-Querung vom Ende der Brückenstraße bis zum Bahnübergang.
   // Auto: Brückenstraße → Westring (Süd) → Südring → Ostring (Nord) → Bahnhofstraße
   const car: [number, number][] = [[400, 1808], [1840, 1808], [1840, 2480], [3280, 2480], [3280, 2064], [4700, 2064]];
@@ -558,10 +559,10 @@ describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 30–
   const foot: [number, number][] = [[400, 1808], [1840, 1808], [1840, 1488], [3280, 1488], [3280, 2064], [4700, 2064]];
   const length = (pts: [number, number][]): number => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]), 0);
 
-  it('zu Fuß: West–Ost-Querung 30–50 s bei 120 px/s', () => {
-    const seconds = length(foot) / 120;
-    expect(seconds).toBeGreaterThan(30);
-    expect(seconds).toBeLessThan(50);
+  it('zu Fuß: West–Ost-Querung 55–75 s bei PLAYER.speed (80 px/s, LG-E1)', () => {
+    const seconds = length(foot) / PLAYER.speed;
+    expect(seconds).toBeGreaterThan(55);
+    expect(seconds).toBeLessThan(75);
   });
 
   it('zu Fuß: die Strecke ist für die Spielfigur frei begehbar (Raster-Erreichbarkeit entlang der Strecke)', () => {
@@ -569,12 +570,12 @@ describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 30–
     for (const p of densify(chamfer(foot, 0), 32)) expect(pedestrianCanStandAt(reach, p), `${p.x},${p.y}`).toBe(true);
   });
 
-  it('zu Fuß: tatsächliche Gehzeit in der Spielerphysik (stepPlayer entlang der Strecke) 30–50 s, ohne Hängenbleiben', () => {
+  it('zu Fuß: tatsächliche Gehzeit in der Spielerphysik (stepPlayer entlang der Strecke) 55–75 s, ohne Hängenbleiben', () => {
     const path = densify(chamfer(foot, 0), 8);
     const p = createPlayer(path[0]!.x, path[0]!.y);
     let k = 1;
     let steps = 0;
-    while (k < path.length && steps < 60 * 90) {
+    while (k < path.length && steps < 60 * 120) {
       const target = path[k]!;
       const dx = target.x - p.x;
       const dy = target.y - p.y;
@@ -585,8 +586,8 @@ describe('Zahlenheim: Durchquerungszeiten (Planungsrichtwerte: zu Fuß ≈ 30–
     }
     expect(k, 'Spielfigur erreicht das Ende der Strecke').toBe(path.length);
     const seconds = steps / 60;
-    expect(seconds).toBeGreaterThan(30);
-    expect(seconds).toBeLessThan(50);
+    expect(seconds).toBeGreaterThan(55);
+    expect(seconds).toBeLessThan(75);
     if (process.env['GMA_MEASURE']) console.log(`MESSUNG zu Fuß West–Ost: ${seconds.toFixed(1)} s, Strecke ${length(foot).toFixed(0)} px`);
   });
 
