@@ -240,7 +240,7 @@ describe('Antwortmetadaten (strukturiert, ohne Textsuche)', () => {
           const t = g.generate({ level, seed: `meta-${i}` });
           const m = answerMeta(t);
           if (t.answerType === 'single_choice') {
-            expect(m).toEqual({ unit: null, scaleForm: null, solutionSet: false, domain: null });
+            expect(m).toEqual({ unit: null, scaleForm: null, solutionSet: false, powerBase: null, domain: null });
             continue;
           }
           const p = t.params;

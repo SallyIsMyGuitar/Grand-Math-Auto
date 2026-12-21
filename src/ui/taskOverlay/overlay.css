@@ -972,3 +972,93 @@
     animation: none;
   }
 }
+
+/* Hochzahl, Koordinaten und Intervall (W2-4) */
+.gma-ov-power {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 38px;
+}
+
+.gma-ov-power .gma-ov-field {
+  margin-bottom: 30px;
+  min-height: 38px;
+  font-size: 26px;
+}
+
+.gma-ov-pair,
+.gma-ov-interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+}
+
+.gma-ov-vector,
+.gma-ov-point {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+}
+
+.gma-ov-vector {
+  flex-direction: column;
+}
+
+.gma-ov-vector::before,
+.gma-ov-vector::after,
+.gma-ov-point::before,
+.gma-ov-point::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 12px;
+  border: 3px solid #1c2318;
+  border-block-color: transparent;
+}
+
+.gma-ov-vector::before,
+.gma-ov-point::before {
+  left: 0;
+  border-right: 0;
+  border-radius: 50% 0 0 50%;
+}
+
+.gma-ov-vector::after,
+.gma-ov-point::after {
+  right: 0;
+  border-left: 0;
+  border-radius: 0 50% 50% 0;
+}
+
+.gma-ov-vector .gma-ov-field,
+.gma-ov-point .gma-ov-field,
+.gma-ov-interval .gma-ov-field {
+  min-width: 48px;
+  justify-content: center;
+}
+
+.gma-ov-point-bar {
+  width: 3px;
+  height: 38px;
+  background: #1c2318;
+}
+
+.gma-ov-bracket {
+  min-width: 20px;
+  font-size: 38px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.gma-ov-bracket.empty {
+  opacity: 0.55;
+}
+
+.gma-ov-bracket.active {
+  border-bottom: 3px solid #1c2318;
+}
