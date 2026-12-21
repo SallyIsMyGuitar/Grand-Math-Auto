@@ -1731,6 +1731,15 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | NS-E4 | **Ändert die GZ-Zuordnung** an fünf Stellen, weil sich die Familie nicht stimmig einkleiden lässt: Pfarrhaus M05-DAT-04 → M05-GRO-03, Getränkemarkt-Pfand M06-PROP-01 → M06-PROP-02, Solarfirma-Watt M05-DAT-03 → M06-PROP-02 (Titel „Module und Messwerte“), Stall-Melk M05-DAT-03 → M05-GRO-02, Anglerhütte M05-DAT-04 → M05-GRO-03; Beschreibungen angepasst. | `npcRecipes.ts` |
 | NS-E5 | 18 Aufgabenschritte der Spezialmissionen erhalten eine Szene passend zum bestehenden Dialog; Dialoge bleiben unverändert. Ohne Einkleidung bleiben „vergleich“ (Herr Komma, M06-PROP-01) und „prüfen“ (Frau Zufall, M05-DAT-02). Nicht fachlich freigegeben, kein Codex-Review, Selbstprüfung nicht unabhängig. | `spezialKatalog.ts` |
 
+## Neu beginnen (21.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| NB-A1 | Auftrag des Game Directors vom 21.12.2026: „Es soll im Menü noch einen Button geben in dem man resetten kann und von vorne beginnen kann.“ Skizze mit Empfehlungen per „Go“ bestätigt. | `SPIELSYSTEM.md` 4.5 |
+| NB-E1 | „Neu beginnen“ setzt **alles** zurück, nicht je Welt: Es gibt nur einen gemeinsamen Spielstand und einen Code. Gelöscht werden Fortschritt, Tab-Sicherung und Tutorial-Merker; danach lädt die Seite neu. Ein Reset je Welt bräuchte einen geteilten Spielstand und ist erst mit Welt 2 sinnvoll zu entscheiden. | `src/ui/neuBeginnen.ts` |
+| NB-E2 | Nach dem Reset startet Welt 1 wieder mit dem Tutorial (wie ein neues Spiel). | `src/tutorial/merker.ts` |
+| NB-E3 | Sicherheitsabfrage mit zwei Tipps an verschiedenen Stellen. Der aktuelle Code wird zum Notieren angezeigt, der Fokus liegt auf „Abbrechen“, und bei ungesichertem Fortschritt kommt eine Warnung dazu. Kein Eintippen eines Bestätigungsworts, weil das auf dem iPad für Kinder umständlich ist. | `src/ui/hud.ts` |
+| NB-E4 | Nach dem Reset erscheint die Weltenauswahl, kein direkter Start in Welt 1. | `src/main.ts` unverändert |
+
 ## Welt 2 Termstadt (21.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

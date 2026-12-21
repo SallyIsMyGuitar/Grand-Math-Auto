@@ -11,6 +11,7 @@ import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
+import { spielNeuBeginnen } from './neuBeginnen';
 import { Einblendungen, einblendungenFuer, type Einblendung } from './einblendungen';
 import { zieleVereinen } from '../missions/ziele';
 import { Abenteuerbuch } from './abenteuerbuch';
@@ -199,6 +200,19 @@ export class Hud {
             <p data-testid="menu-spezial-schritt"></p>
             <button type="button" class="menu-resume" data-testid="menu-spezial-abbrechen">Spezialmission abbrechen</button>
           </section>
+          ${progress ? `<section class="menu-neu" data-testid="menu-neu" aria-label="Neu beginnen">
+            <button type="button" class="menu-resume menu-neu-knopf" data-testid="menu-neu-beginnen" aria-expanded="false" aria-controls="menu-neu-frage">Neu beginnen</button>
+            <div class="menu-neu-frage" id="menu-neu-frage" data-testid="menu-neu-frage" role="group" aria-labelledby="menu-neu-titel" hidden>
+              <h3 id="menu-neu-titel">Wirklich von vorne beginnen?</h3>
+              <p>Dein ganzer Fortschritt wird gelöscht: XP, Rang, Sterne, Entdeckungen, Abenteuerbuch und Medaillen. Willst du ihn behalten, notiere vorher deinen Spielstandscode.</p>
+              <p class="menu-neu-warnung" data-testid="menu-neu-ungesichert" hidden>Achtung: Du hast Fortschritt, der noch nicht gesichert ist.</p>
+              <p class="save-code" data-testid="menu-neu-code"></p>
+              <button type="button" class="menu-resume menu-neu-kopieren" data-testid="menu-neu-kopieren">Code kopieren</button>
+              <p class="save-status" data-testid="menu-neu-status" role="status"></p>
+              <button type="button" class="menu-resume menu-neu-abbrechen" data-testid="menu-neu-abbrechen">Abbrechen</button>
+              <button type="button" class="menu-resume menu-neu-ja" data-testid="menu-neu-ja">Ja, alles löschen</button>
+            </div>
+          </section>` : ''}
         </div>
       </div>`;
 
@@ -240,6 +254,19 @@ export class Hud {
     this.listen(q<HTMLButtonElement>('[data-testid="menu-worlds"]'), 'click', () => this.zurWeltenauswahl());
     this.listen(q<HTMLButtonElement>('[data-testid="menu-save"]'), 'click', () => this.showSaveCode());
     this.listen(q<HTMLButtonElement>('[data-testid="save-copy"]'), 'click', () => void this.copySaveCode());
+    if (this.progress) {
+      // NB-1: Neu beginnen mit Sicherheitsabfrage (zwei Tipps, Code zum Notieren sichtbar).
+      const store = this.progress;
+      this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-beginnen"]'), 'click', () => this.neuBeginnenFragen(true));
+      this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-abbrechen"]'), 'click', () => this.neuBeginnenFragen(false));
+      this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-kopieren"]'), 'click', () =>
+        void this.copyCode(q('[data-testid="menu-neu-code"]'), q('[data-testid="menu-neu-status"]')),
+      );
+      this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-ja"]'), 'click', () => {
+        if (this.activeOverlay !== this.menu) return;
+        spielNeuBeginnen(store);
+      });
+    }
     if (this.progress) {
       // HUD-1: Rang und XP im Statusblock; HUD-2: Tippen auf die Minimap öffnet die Karte im Abenteuerbuch.
       this.rangAktualisieren(false);
@@ -646,8 +673,35 @@ export class Hud {
   /** Kopiert den Code in die Zwischenablage; ohne Berechtigung wird der Code zum Abschreiben markiert. */
   private async copySaveCode(): Promise<void> {
     const panel = this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!;
-    const codeEl = panel.querySelector<HTMLElement>('[data-testid="save-code"]')!;
-    const status = panel.querySelector<HTMLElement>('[data-testid="save-status"]')!;
+    await this.copyCode(panel.querySelector<HTMLElement>('[data-testid="save-code"]')!, panel.querySelector<HTMLElement>('[data-testid="save-status"]')!);
+  }
+
+  /**
+   * NB-1: Sicherheitsabfrage „Neu beginnen“ ein- oder ausblenden. Zeigt den aktuellen Code zum Notieren (ohne den Stand als
+   * gesichert zu vermerken) und legt den Fokus auf „Abbrechen“, damit ein versehentlicher zweiter Tipp nichts löscht.
+   */
+  private neuBeginnenFragen(offen: boolean): void {
+    if (!this.progress) return;
+    const knopf = this.menu.querySelector<HTMLButtonElement>('[data-testid="menu-neu-beginnen"]');
+    const frage = this.menu.querySelector<HTMLElement>('[data-testid="menu-neu-frage"]');
+    if (!knopf || !frage) return;
+    if (offen && this.activeOverlay !== this.menu) return;
+    frage.hidden = !offen;
+    knopf.hidden = offen;
+    knopf.setAttribute('aria-expanded', String(offen));
+    if (!offen) {
+      if (this.activeOverlay === this.menu) knopf.focus({ preventScroll: true });
+      return;
+    }
+    frage.querySelector('[data-testid="menu-neu-code"]')!.textContent = encodeProgress(this.progress.state);
+    frage.querySelector('[data-testid="menu-neu-status"]')!.textContent = '';
+    frage.querySelector<HTMLElement>('[data-testid="menu-neu-ungesichert"]')!.hidden = !this.progress.unsaved;
+    const abbrechen = frage.querySelector<HTMLButtonElement>('[data-testid="menu-neu-abbrechen"]')!;
+    abbrechen.focus({ preventScroll: true });
+    abbrechen.scrollIntoView({ block: 'nearest' });
+  }
+
+  private async copyCode(codeEl: HTMLElement, status: HTMLElement): Promise<void> {
     try {
       await navigator.clipboard.writeText(codeEl.textContent ?? '');
       status.textContent = 'Kopiert. Füge den Code zum Beispiel in deine Notizen ein.';
@@ -661,11 +715,22 @@ export class Hud {
     }
   }
 
+  /** NB-1: Beim Öffnen des Menüs ist die Sicherheitsabfrage immer zu. */
+  private neuBeginnenZuklappen(): void {
+    const knopf = this.menu.querySelector<HTMLButtonElement>('[data-testid="menu-neu-beginnen"]');
+    const frage = this.menu.querySelector<HTMLElement>('[data-testid="menu-neu-frage"]');
+    if (!knopf || !frage) return;
+    frage.hidden = true;
+    knopf.hidden = false;
+    knopf.setAttribute('aria-expanded', 'false');
+  }
+
   /** Menü öffnen/schließen. Schließt auch einen offenen Anbieterdialog. */
   setPaused(paused: boolean): void {
     if (this.paused === paused || this.missionOverlay.isOpen) return;
     if (paused) {
       this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!.hidden = true;
+      this.neuBeginnenZuklappen();
       this.updateUnsavedHint();
       this.renderMenuSpezial();
       this.renderMenuBelohnung();
