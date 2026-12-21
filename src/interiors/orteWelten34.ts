@@ -1,0 +1,170 @@
+// Betretbare Gebäude von Achsenburg und Wurzelburg (W3-6, W4-6) in einer Quelle: Raum, Personen und Auftrag je Gebäude.
+// Alle Personen und Betriebe sind fiktiv (N05). Aufgaben stammen aus vorhandenen, abgenommenen Generatorfamilien der
+// Jahrgangsstufen 5/6 auf Niveau 1; Namen, Texte und Zusammenstellung sind vorläufig bis zur Abnahme (wie GZ-E4).
+//
+// Zeile: Gebäude-Kurzname | Beschriftung | Raum | Türseite | Person: Begrüßung | Gast: Gesprächstext | Auftragstitel | Szene oder „-“ | Familien
+
+import type { GeneratorId } from '../math/types';
+import type { DoorSide } from './catalog';
+
+const ACHSENBURG = `
+rathaus|Rathaus|innen-rathaus|S|Bürgermeisterin Frau Null: Im Ursprung beginnt alles! So eröffne ich jede Rede. Danach kommen leider die Listen.|Stadtrat: Mein Büro liegt zwei Schritte links und fünf Schritte über dem Ursprung. Treppe inklusive.|Haushalt im Plus und Minus|rathaus|M05-INT-01 M05-INT-03
+kaufhaus|Kaufhaus|innen-supermarkt|S|Verkäuferin Frau Etikett: Alles muss raus! Aber bitte mit dem richtigen Preis.|Kunde: Ich suche Socken mit Karomuster. Am liebsten im Koordinatengitter.|Rabatt im Kaufhaus|supermarkt|M06-PROP-02 M06-PROP-03
+cafe|Zum Steigungsdreieck|innen-eisdiele|S|Wirt Herr Hang: Unsere Tortenstücke haben Steigung eins. Zumindest schneide ich sie so.|Gast: Ein Stück nach rechts, eins nach oben, und schon bin ich an der Kuchentheke.|Torten und Anteile|eisdiele|M06-FRAC-01 M06-FRAC-02
+baeckerei|Bäckerei|innen-baeckerei|S|Bäcker Herr Laib: Zwölf Bleche, jedes geteilt. Weißt du, wie viel das ist?|Kundin: Die Brezen hier sind achsensymmetrisch. Fast.|Teig nach Rezept|baeckerei|M05-GRO-03 M06-FRAC-02
+kirche|Kirche|innen-kirche|S|Mesnerin Frau Kerz: Der Turm wirft um zwölf Uhr den kürzesten Schatten. Ich messe das jeden Tag nach.|Besucher: So still. Hier könnte ich stundenlang die Fenster zählen.|Maße im Kirchenschiff|kirche|M05-GRO-02 M05-GRO-04
+bibliothek|Bibliothek|innen-bibliothek|S|Bibliothekar Herr Band: Bei mir steht jedes Buch an seiner Koordinate. Regal, Fach, fertig.|Leserin: Pst! Der Krimi heißt „Der unbekannte Summand“.|Regal und Rätselbuch|bibliothek|M05-GRO-01 M06-ALG-01
+apotheke|Apotheke|innen-laden|S|Apothekerin Frau Milli: Ein Gramm zu viel ist ein Gramm zu viel. Hier wird genau umgerechnet.|Kunde: Ich brauche etwas gegen Rechenfehler.|Milligramm und Milliliter|-|M05-GRO-02 M05-GRO-01
+buchladen|Buchladen|innen-bibliothek|S|Buchhändler Herr Lesezeichen: Druckfrisch! Nur die Preisschilder muss ich noch ausrechnen.|Kundin: Ich lese immer die letzte Seite zuerst.|Bücher zum Paketpreis|laden|M05-INT-03 M05-GRO-05
+bahnhof|Bahnhof|raum-bahnhof|S|Zugchefin Frau Gleis: Der Zug kommt alle neunzig Sekunden. Wir sind sehr stolz auf unseren Takt.|Reisender: Ich warte auf den Zug nach Unendlich. Er hat Verspätung.|Fahrplan lesen|busdepot|M05-GRO-02 M05-DAT-03
+gueterbahnhof|Güterbahnhof|innen-lager|S|Lademeister Herr Waggon: Kisten rauf, Kisten runter. Aber passt alles in den Waggon?|Lokführerin: Meine Lok zieht fünfzig Kisten. Oder fünf sehr schwere.|Kisten für den Güterzug|lager|M06-GEO-06 M05-GRO-03
+sparkasse|Sparkasse|innen-rathaus|S|Beraterin Frau Konto: Guthaben oder Schulden, das Vorzeichen macht den Unterschied.|Kunde: Ich spare auf ein Fahrrad. Noch vierzehn Wochen.|Kontostände|-|M05-INT-01 M06-PROP-03
+hotel|Hotel Nullstelle|raum-hotel|S|Portier Herr Schlüssel: Willkommen! Zimmer null ist leider belegt. Wie immer.|Hotelgast: Vom Balkon sieht man genau auf die y-Achse.|Zimmer und Schlüssel|-|M05-INT-02 M05-KOM-01
+burg-palas|Burg Achsenburg|raum-burgsaal|S|Burgführerin Frau Zinne: Dieser Saal ist sechshundert Jahre alt. Der Grundriss ist trotzdem rechtwinklig!|Besucherin: Die Ritterrüstung hat mir gerade zugezwinkert. Ich schwöre!|Der Plan des Rittersaals|-|M05-GEO-01 M05-GEO-03
+burg-palas|Burgverlies|raum-verlies|N|Restaurator Herr Meißel: Vorsicht, Stufe! In diesen Stein haben Gefangene Strichlisten geritzt.|Archäologin: Fünf Striche, ein Bündel. Zählen konnten die hier.|Zeichen an der Wand|-|M05-INT-02 M06-ALG-01
+talstation|Standseilbahn|raum-seilbahn|S|Bahnwart Herr Seil: Ein Wagen fährt hoch, der andere hält das Gleichgewicht. Vor der Station kannst du einsteigen!|Fahrgast: Ich fahre nur wegen der Aussicht. Und wegen der Steigung.|Die Bahn am Hang|-|M05-DAT-03 M06-PROP-02
+fernrohr|Fernrohr|raum-sternwarte|S|Astronomin Frau Linse: Von hier oben sehe ich die ganze Stadt als Gitter.|Junge: Ich habe unser Haus gefunden! Es steht im dritten Quadranten.|Die Stadt von oben|-|M05-KOS-01 M05-GRO-04
+winzerhof|Winzerhof|innen-bauernhof|S|Winzerin Frau Rebe: Meine Reben stehen in Reihen. Abschreiten, messen, rechnen!|Erntehelfer: Zweihundert Reihen. Meine Füße wissen das genau.|Reihen im Weinberg|bauernhof|M05-GEO-01 M05-GRO-04
+weinkeller|Weinkeller|raum-weinkeller|S|Kellermeister Herr Fass: Traubensaft, nichts als Traubensaft! Und jedes Fass hat seinen Füllstand.|Kellerkatze: Miau. (Die Katze sitzt auf Fass Nummer sieben.)|Volle und leere Fässer|getraenkemarkt|M05-GRO-02 M06-PROP-02
+kelter|Alte Weinpresse|raum-kelter|S|Museumswart Herr Balken: Diese Presse hat 1720 schon gequietscht. Pro Korb gibt sie gleich viel Saft.|Besucherin: Mein Uropa hat hier noch selbst gekurbelt.|Saft aus der Presse|-|M05-GRO-05 M06-PROP-01
+losbude|Losbude|raum-bude|S|Losverkäuferin Frau Niete: Jedes Los eine Überraschung! Ich sage ehrlich, wie viele Nieten drin sind.|Mädchen: Ich habe einen Radiergummi gewonnen. Einen Radiergummi!|Wie viele Möglichkeiten?|-|M05-KOM-01 M05-DAT-02
+spiegelkabinett|Spiegelkabinett|raum-spiegel|S|Schausteller Herr Reflex: Welcher von uns bin ich? Ein Spiegelbild hat gleich lange Seiten, aber es steht verkehrt herum.|Verirrter Gast: Ich bin seit zehn Minuten hier drin. Oder seit zwanzig?|Bild und Spiegelbild|-|M06-SYM-01 M06-SYM-02
+schiessbude|Dosenwerfen|raum-bude|S|Budenbesitzer Herr Scheppert: Zehn Dosen, drei Würfe. Punkte zählen musst du selbst!|Werferin: Neun Dosen! Die zehnte steht noch. Frechheit.|Punkte beim Dosenwerfen|-|M05-INT-01 M05-INT-03
+zuckerwatte|Zuckerwatte|raum-bude|S|Verkäuferin Frau Fluff: Aus einem Löffel Zucker wird eine Wolke. Das Rezept ist reine Verhältnissache.|Kind: Meine Nase klebt!|Zucker im Verhältnis|-|M05-GRO-05 M06-FRAC-01
+messe-1|Messehalle I|raum-messe|S|Hallenchefin Frau Stand: Jeder Messestand bekommt seine Fläche. Quadratmeter für Quadratmeter.|Aussteller: Ich stelle Zirkel aus. Runde Sache.|Stände in Halle I|-|M05-GEO-02 M05-GEO-03
+messe-2|Messehalle II|raum-messe|S|Technikerin Frau Traverse: Oben hängen Lampen, unten liegen Kabel. Beides kostet Länge.|Besucher: Hier gibt es Kugelschreiber umsonst. Ich habe elf.|Kabel und Bühnen|-|M05-GEO-01 M05-GRO-03
+messe-3|Messehalle III|raum-messe|S|Statistiker Herr Balkendia: Wie viele Leute waren heute da? Meine Diagramme wissen es.|Besucherin: Ich zähle bestimmt doppelt. Ich war schon zweimal draußen.|Besucher im Diagramm|-|M05-DAT-01 M05-DAT-02
+schulzentrum|Schulzentrum|innen-schule|S|Hausmeister Herr Kreide: Neues Parkett für alle Klassenzimmer. Hilfst du mir beim Messen?|Schülerin: In der Pause spielen wir Schiffe versenken. Mit echten Koordinaten!|Parkett verlegen|schule|M05-GEO-01 M05-GEO-02
+druckerei|Druckerei|innen-druckerei|S|Druckerin Frau Raster: Vergrößern, verkleinern, spiegeln. Und keine Tinte verschwenden!|Lehrling: Ich habe das Plakat spiegelverkehrt gedruckt. Schon wieder.|Plakate im Maßstab|druckerei|M05-GRO-04 M06-SYM-01
+wasserturm|Wasserturm|raum-turm|S|Wasserwart Herr Pegel: Achtzig Stufen bis nach oben. Und jeden Morgen lese ich den Pegel ab.|Besucherin: Oben ist es windig. Und wunderschön.|Der Pegel im Turm|-|M05-GRO-02 M05-DAT-03
+kieswerk|Kieswerk|innen-autowerkstatt|S|Maschinistin Frau Schotter: Eine Ladung, zwei Ladungen. Der Lkw darf nicht zu schwer werden.|Fahrer: Mein Laster braucht dringend eine Dusche.|Kies auf der Waage|-|M05-GRO-03 M06-PROP-02
+foerderturm|Förderturm|raum-turm|S|Steigerin Frau Winde: Das Förderband läuft immer gleich schnell. Damit kann man rechnen!|Praktikant: Ich darf den großen Hebel ziehen. Aber erst am Freitag.|Das Förderband|-|M06-PROP-01 M05-GRO-05
+gaertnerei|Gärtnerei|innen-gaertnerei|S|Gärtner Herr Setzling: Ein Drittel Tomaten, ein Viertel Gurken. Und der Rest?|Kundin: Haben Sie auch Quadratwurzeln? Ach so, erst in Wurzelburg.|Beete aufteilen|gaertnerei|M06-FRAC-02 M05-GEO-02
+buehne|Bühne|raum-buehne|S|Regisseurin Frau Vorhang: Wer sitzt wo? Und in welcher Reihenfolge treten alle auf?|Schauspieler: Sein oder nicht sein? Null oder eins?|Auftritt nach Plan|-|M05-KOM-01 M05-INT-02
+parkcafe|Parkcafé|innen-eisdiele|S|Kellner Herr Tablett: Drei Kakao, zwei Schorlen. Moment, ich rechne im Kopf.|Spaziergängerin: Der Teich ist rechteckig. Die Enten stört das nicht.|Bestellung im Park|eisdiele|M05-GRO-05 M06-PROP-02
+sportheim|Sportheim|innen-vereinsheim|S|Platzwartin Frau Eckfahne: Tore, Gegentore, Punkte. Unsere Tabelle braucht Hilfe.|Torwart: Ich habe heute nur zwei durchgelassen. Pro Halbzeit.|Tabelle der Liga|vereinsheim|M05-INT-01 M05-INT-02
+fliesenhandel|Fliesenhandel|raum-fliesen|S|Händler Herr Fuge: Raute, Drache, Trapez: Bei uns gibt es Fliesen in jeder Form!|Bauherrin: Ich will ein Bad ohne einen einzigen rechten Winkel.|Fliesen in jeder Form|-|M06-GEO-02 M06-GEO-04
+baumarkt|Baumarkt|innen-baumarkt|S|Beraterin Frau Schraubzwinge: Zweimal messen, einmal sägen. Das ist das ganze Geheimnis.|Heimwerker: Ich habe einmal gemessen und zweimal gesägt.|Holz und Platten|baumarkt|M05-GEO-03 M06-GEO-05
+`;
+
+const WURZELBURG = `
+burg-palas|Wurzelburg|raum-burgsaal|S|Kastellan Herr Zugbrücke: Willkommen auf der Wurzelburg! Die Dielen sind aus dem Holz der Alten Wurzel.|Hofnärrin: Warum ist der Ritter eckig? Weil er im Quadrat springt!|Holz für den Rittersaal|-|M05-GEO-01 M05-GEO-02
+burg-palas|Burgverlies|raum-verlies|N|Kerkermeisterin Frau Riegel: Keine Sorge, hier sitzt nur noch der Staub. Und ein paar Wurzeln.|Fledermaus: Fiep. (Sie hängt achsensymmetrisch an der Decke.)|Das Zahlenschloss im Verlies|-|M06-ALG-01 M06-ALG-03
+torwache|Torwache|raum-turm|S|Torwächter Herr Hellebarde: Halt, wer da? Ach, du bist es. Zähl bitte die Besucher mit.|Botin: Ich habe eine Nachricht für die Burg. Leider regnete es auf die Tinte.|Besucher am Tor|-|M05-DAT-01 M05-INT-01
+foersterei|Försterei|innen-foersterhuette|S|Förster Herr Farn: Ich grüße jeden Baum nach seinem Umfang. Die dicken zuerst.|Waldläuferin: Der Weg zur Alten Wurzel? Immer den Laternen nach.|Karte des Wurzelwalds|foersterhuette|M05-GRO-04 M05-KOS-01
+hoehle|Tropfsteinhöhle|raum-hoehle|S|Höhlenforscherin Frau Sinter: Ein Tropfstein wächst einen Millimeter in zehn Jahren. Geduld lohnt sich.|Kind: Hallo! Hallo! Hallo! Das Echo antwortet!|Wie Tropfsteine wachsen|-|M06-PROP-01 M05-GRO-02
+holzlager|Holzlager|innen-schreinerei|S|Sägemeister Herr Span: Bretter, Balken, Latten. Aber im richtigen Winkel, bitte!|Tischlerin: Ich rieche nur noch Harz. Herrlich.|Winkel an der Säge|schreinerei|M05-WIN-01 M05-WIN-02
+wurzelloch|Wurzelkammer|raum-wurzel-1|S|Gräber Herr Maulwurf: Du bist unter der Alten Wurzel! Jeder Strang teilt sich in zwei, und die teilen sich wieder.|Glühwurm: Blink. Blink-blink. Blink.|Verzweigte Wurzeln|-|M05-KOM-01 M05-INT-02
+steinbruch|Steinbruch|innen-autowerkstatt|S|Sprengmeisterin Frau Granit: Heute wird nicht gesprengt, heute wird gewogen.|Geologe: Dieser Stein ist älter als alle Schulbücher zusammen.|Steine nach Gewicht|-|M05-GRO-03 M05-GRO-02
+kran|Kran|raum-turm|S|Kranführer Herr Haken: Jede Last braucht ihr Gegengewicht. Plus links, minus rechts.|Lehrling: Ich darf hier nur gucken. Und Kaffee holen.|Last und Gegengewicht|-|M05-INT-01 M06-ALG-03
+steinmetz|Steinmetz|raum-steinmetz|S|Steinmetzin Frau Kante: Aus dem Block wird ein Quader, aus dem Quader eine Bank. Wie groß ist die Oberfläche?|Kunde: Ich möchte eine Statue von meinem Dackel.|Quader schleifen|-|M06-GEO-06 M05-GEO-03
+umspannwerk|Umspannwerk|raum-umspannwerk|S|Technikerin Frau Volt: Neun Windräder, ein Netz. Ich passe auf, dass alles im Verhältnis bleibt.|Elektriker: Bitte nichts anfassen. Auch nicht das. Und das erst recht nicht!|Strom aus Wind|-|M06-PROP-02 M05-DAT-03
+rathaus|Rathaus|innen-rathaus|S|Bürgermeister Herr Moos: Die Stadt wächst wie ein Baum: außen jung, innen alt. Meine Akten auch.|Bürgerin: Ich beantrage eine Hausnummer mit Nachkommastelle.|Akten der Waldstadt|rathaus|M05-INT-03 M05-GRO-04
+rathaus|Brunnengang|raum-wurzel-2|N|Brunnenmeisterin Frau Tiefe: Über uns liegt der Wurzelplatz. Hörst du das Wasser?|Steinmännchen: (Es sagt nichts. Es lächelt nur.)|Wasser unter dem Platz|-|M05-GRO-02 M05-INT-01
+bibliothek|Bibliothek|innen-bibliothek|S|Bibliothekarin Frau Rinde: Papier war einmal Holz. Deshalb flüstern die Bücher hier wie Blätter.|Leser: Ich suche den zweiten Band. Der erste endet mit einem Gleichheitszeichen.|Bücher aus dem Wald|bibliothek|M05-GRO-02 M06-ALG-03
+bibliothek|Bibliothekskeller|raum-wurzel-3|N|Archivar Herr Staub: Die ältesten Bücher haben Wurzeln geschlagen. Wirklich!|Nachteule: Schuhu. Der Schlüssel liegt immer unter dem dritten Buch.|Die geheime Formel|-|M06-ALG-01 M06-ALG-02
+cafe|Café Wurzelwerk|innen-eisdiele|S|Wirtin Frau Möhre: Karottenkuchen, was sonst? Ein Achtel für dich, drei Achtel für mich.|Stammgast: Der Kakao kommt hier in Halblitertassen.|Karottenkuchen teilen|eisdiele|M06-FRAC-01 M06-FRAC-02
+baeckerei|Bäckerei|innen-baeckerei|S|Bäckerin Frau Kruste: Wurzelbrot ist verdreht, aber die Mengen sind gerade.|Kunde: Noch warm! Das schafft es nie bis nach Hause.|Wurzelbrot backen|baeckerei|M05-GRO-05 M05-GRO-03
+kirche|Kirche|innen-kirche|S|Organist Herr Pfeife: Halbe Länge, doppelte Tonhöhe. So einfach ist eine Orgel.|Besucherin: Das Holzdach sieht aus wie ein umgedrehtes Schiff.|Pfeifen und Längen|kirche|M05-GRO-02 M05-GRO-03
+gasthaus|Zur Alten Wurzel|innen-vereinsheim|S|Wirt Herr Zapfen: Kegelbahn hinten, Kasse vorne. Wer führt die Punkteliste?|Kegler: Alle neune! Na gut, sieben.|Punkte auf der Kegelbahn|vereinsheim|M05-INT-01 M05-INT-03
+eisdiele|Eisdiele|innen-eisdiele|S|Eismacherin Frau Schmelz: Waldmeister, Himbeere, Fichtennadel. Und wie viele Kugeln?|Junge: Fichtennadel war ein Fehler.|Eis in Bechern|eisdiele|M06-PROP-02 M05-GRO-05
+riesenrad|Riesenrad|raum-gondel|S|Betreiber Herr Nabe: Vierundzwanzig Gondeln im Kreis. Zwischen zweien liegt immer derselbe Winkel.|Mitfahrerin: Von oben sieht der See aus wie eine Pfütze.|Winkel im Riesenrad|-|M05-WIN-01 M05-WIN-02
+losbude|Losbude|raum-bude|S|Losverkäufer Herr Glückspilz: Hier hängt aus, wie viele Gewinne im Eimer sind. Ehrlich währt am längsten!|Frau mit Teddy: Mein siebter Teddy. Ich brauche eine größere Wohnung.|Lose und Anteile|-|M05-DAT-02 M05-KOM-01
+geisterbahn|Geisterbahn|raum-geisterbahn|S|Gespenst Frau Schauder: Buuuh! Entschuldigung, Berufskrankheit. Hilfst du mir mit den Schienen?|Skelett: Klapper, klapper. Ich bin nur Deko.|Schienen im Dunkeln|-|M05-FIG-02 M05-GRO-01
+mandeln|Gebrannte Mandeln|raum-bude|S|Verkäufer Herr Krokant: Hundert Gramm, zweihundert Gramm. Der Preis wächst mit!|Kundin: Ich rieche das seit dem Bahnhof.|Mandeln nach Gewicht|-|M06-PROP-02 M05-GRO-03
+bauernhof|Hof Knollinger|innen-bauernhof|S|Bäuerin Frau Knollinger: Kartoffeln, Rüben, Sellerie. Alles, was Wurzeln hat, wächst bei mir.|Hofhund: Wuff! (Er bewacht die Rüben.)|Felder am Waldrand|bauernhof|M05-GEO-03 M05-GEO-01
+hofscheune|Scheune|innen-scheune|S|Knecht Herr Garbe: Das Feld ist ein Trapez, der Acker ein Dreieck. Wer hat das so gepflügt?|Schwalbe: Zwitscher! Das Nest hängt im Giebel.|Schiefe Felder|scheune|M06-GEO-01 M06-GEO-03
+leuchtturm|Leuchtturm|raum-turm|S|Leuchtturmwärterin Frau Blink: Alle zwölf Sekunden ein Licht. Verzählen darf ich mich nicht.|Seebär: Ahoi! Früher war der See noch größer. Oder ich kleiner.|Signale vom Turm|-|M05-INT-02 M05-GRO-02
+hafenkontor|Hafenkontor|innen-post|S|Kontorist Herr Frachtbrief: Jede Kiste hat ein Gewicht, jedes Gewicht einen Preis.|Matrosin: Wir legen erst ab, wenn die Rechnung stimmt.|Fracht und Porto|post|M05-GRO-03 M06-PROP-02
+fischhalle|Fischhalle|innen-lager|S|Händlerin Frau Forelle: Frisch aus dem See! Kiste auf, Eis rein, Kiste zu.|Möwe: Kreisch! (Sie hat einen Plan.)|Kisten voller Fisch|lager|M05-GRO-05 M05-GRO-03
+bootsbau|Bootsbau|raum-boot|S|Bootsbauer Herr Kiel: Ein Boot muss links und rechts genau gleich sein, sonst fährt es im Kreis.|Ruderin: Meins fährt im Kreis.|Symmetrische Boote|-|M06-SYM-02 M06-SYM-01
+strandbad|Strandbad|innen-freibad|S|Bademeisterin Frau Bahn: Wassertemperatur neunzehn Grad. Gestern waren es noch siebzehn.|Schwimmer: Brrr. Erfrischend nennt man das.|Temperaturen am See|freibad|M05-INT-01 M05-GRO-02
+bootsverleih|Bootsverleih|raum-boot|S|Verleiherin Frau Paddel: Eine Stunde, zwei Stunden. Die Preise sind direkt proportional zur Freude.|Urlauber: Ich wollte nur ein Tretboot. Jetzt bin ich Kapitän.|Boote zum Stundenpreis|-|M06-PROP-01 M06-PROP-02
+sprungturm|Sprungturm|raum-turm|N|Trainer Herr Köpper: Drei Meter, fünf Meter, zehn Meter. Die Punkte vergibt die Jury.|Springerin: Ich zähle bis drei. Dann noch einmal. Dann springe ich.|Noten für den Sprung|-|M05-INT-03 M05-DAT-01
+strandkiosk|Strandkiosk|innen-laden|S|Kioskbesitzer Herr Pommes: Rot-weiß macht zwei Euro neunzig. Hast du es passend?|Kind: Ich habe nur Muscheln dabei.|Wechselgeld am Strand|laden|M05-GRO-03 M05-INT-03
+schule|Waldschule|innen-schule|S|Lehrerin Frau Kastanie: Heute basteln wir ein Klassenzimmer aus Papier. Im Maßstab, versteht sich.|Schüler: Unsere Klassenpflanze ist jetzt höher als die Tafel.|Das Klassenzimmer|schule|M05-GEO-02 M05-GRO-02
+bahnhof|Bahnhof|raum-bahnhof|S|Bahnhofsvorsteherin Frau Weiche: Willkommen in Wurzelburg, Endstation! Danach kommt nur noch Wald.|Reisende: Ich habe drei Koffer. In einem ist mein Mathebuch.|Züge nach Plan|busdepot|M05-DAT-01 M05-INT-03
+vermessungsamt|Vermessungsamt|raum-vermessung|S|Vermesserin Frau Lot: Wir messen alles: Straßen, Grundstücke und einmal sogar eine Katze.|Praktikantin: Die Katze war 46 cm lang. Ohne Schwanz.|Die neue Stadtkarte|-|M05-GRO-04 M05-KOS-01
+glaserei|Glaserei|raum-glaserei|S|Glaser Herr Splitter: Rauten, Dreiecke, Drachen: Aus Resten mache ich Kirchenfenster.|Kundin: Mein Fenster ist leider ein Fußballfan.|Bunte Scheiben|-|M06-GEO-04 M06-GEO-01
+supermarkt|Supermarkt|innen-supermarkt|S|Filialleiterin Frau Regal: Zwanzig Prozent auf alles, was grün ist!|Kunde: Gilt das auch für die Wände?|Prozente im Angebot|supermarkt|M06-PROP-03 M05-GRO-05
+postamt|Post|innen-post|S|Postbote Herr Marke: Großbrief oder Päckchen? Die Waage entscheidet.|Kundin: Ich schicke eine Eichel an meine Schwester. Sie wohnt in Achsenburg.|Briefe wiegen|post|M05-GRO-01 M05-GRO-03
+museum|Museum|raum-museum|S|Kuratorin Frau Vitrine: Unser ältestes Stück ist ein Rechenbrett. Es funktioniert noch!|Besucher: Der Dinosaurier fehlt mir ein bisschen.|Schätze der Rechenkunst|-|M05-INT-02 M05-KOM-01
+`;
+
+/** Lesbare Beschreibung der Generatorfamilien auf Niveau 1 für den Auftragstext. */
+const KOENNEN: Partial<Record<GeneratorId, string>> = {
+  'M05-INT-01': 'Addiere und subtrahiere ganze Zahlen',
+  'M05-INT-02': 'Multipliziere und dividiere ganze Zahlen',
+  'M05-INT-03': 'Rechne mit ganzen Zahlen nach „Punkt vor Strich“',
+  'M05-GRO-01': 'Wähle passende Einheiten',
+  'M05-GRO-02': 'Rechne Größen in andere Einheiten um',
+  'M05-GRO-03': 'Rechne mit Größen',
+  'M05-GRO-04': 'Arbeite mit dem Maßstab',
+  'M05-GRO-05': 'Rechne mit dem Dreisatz',
+  'M05-GEO-01': 'Berechne den Umfang von Rechtecken und Quadraten',
+  'M05-GEO-02': 'Berechne den Flächeninhalt von Rechtecken und Quadraten',
+  'M05-GEO-03': 'Berechne den Flächeninhalt zusammengesetzter Figuren',
+  'M05-FIG-02': 'Erkenne parallele und senkrechte Geraden',
+  'M05-WIN-01': 'Benenne Winkelarten',
+  'M05-WIN-02': 'Berechne Neben- und Scheitelwinkel',
+  'M05-KOS-01': 'Lies Koordinaten ab',
+  'M05-KOM-01': 'Bestimme die Anzahl der Möglichkeiten',
+  'M05-DAT-01': 'Lies Säulendiagramme ab',
+  'M05-DAT-02': 'Lies Kreisdiagramme ab',
+  'M05-DAT-03': 'Lies Liniendiagramme ab',
+  'M06-FRAC-01': 'Kürze und erweitere Brüche',
+  'M06-FRAC-02': 'Addiere und subtrahiere Brüche',
+  'M06-PROP-01': 'Untersuche Zuordnungen',
+  'M06-PROP-02': 'Rechne mit direkt proportionalen Zuordnungen',
+  'M06-PROP-03': 'Rechne mit Prozenten',
+  'M06-GEO-01': 'Berechne den Flächeninhalt von Dreiecken',
+  'M06-GEO-02': 'Berechne den Flächeninhalt von Parallelogrammen',
+  'M06-GEO-03': 'Berechne den Flächeninhalt von Trapezen',
+  'M06-GEO-04': 'Berechne den Flächeninhalt von Drachenvierecken und Rauten',
+  'M06-GEO-05': 'Berechne zusammengesetzte Flächen',
+  'M06-GEO-06': 'Berechne den Oberflächeninhalt von Würfeln und Quadern',
+  'M06-ALG-01': 'Berechne Termwerte',
+  'M06-ALG-02': 'Forme Terme um',
+  'M06-ALG-03': 'Löse Gleichungen',
+  'M06-SYM-01': 'Spiegle Punkte an einer Achse',
+  'M06-SYM-02': 'Finde Symmetrieachsen',
+};
+
+export interface OrtWelt34 {
+  readonly welt: 'achsenburg' | 'wurzelburg';
+  readonly id: string;
+  readonly buildingId: string;
+  readonly side: DoorSide;
+  readonly label: string;
+  readonly raum: string;
+  readonly person: { readonly id: string; readonly name: string; readonly text: string };
+  readonly gast: { readonly id: string; readonly name: string; readonly text: string };
+  readonly auftrag: { readonly title: string; readonly description: string; readonly szene?: string; readonly generators: readonly GeneratorId[] };
+}
+
+const teile = (s: string): { name: string; text: string } => {
+  const i = s.indexOf(': ');
+  return { name: s.slice(0, i), text: s.slice(i + 2) };
+};
+
+function lies(welt: OrtWelt34['welt'], text: string): OrtWelt34[] {
+  const kurz = welt === 'achsenburg' ? 'ab' : 'wb';
+  return text.trim().split('\n').map((zeile) => {
+    const [bau, label, raum, side, person, gast, title, szene, familien] = zeile.split('|') as [string, string, string, DoorSide, string, string, string, string, string];
+    const slug = `${kurz}-${bau}${side === 'S' || bau === 'sprungturm' ? '' : '-unten'}`;
+    const generators = familien.split(' ') as GeneratorId[];
+    return {
+      welt,
+      id: `innen-${slug}`,
+      buildingId: `bau-${bau}`,
+      side,
+      label,
+      raum,
+      person: { id: `npc-${slug}`, ...teile(person) },
+      gast: { id: `npc-${slug}-gast`, ...teile(gast) },
+      auftrag: { title, description: `${generators.map((g) => KOENNEN[g] ?? g).join('. ')}.`, ...(szene === '-' ? {} : { szene }), generators },
+    };
+  });
+}
+
+export const ORTE_WELT34: readonly OrtWelt34[] = [...lies('achsenburg', ACHSENBURG), ...lies('wurzelburg', WURZELBURG)];

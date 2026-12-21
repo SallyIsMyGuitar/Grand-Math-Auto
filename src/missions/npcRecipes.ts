@@ -10,6 +10,7 @@
 
 import type { GeneratorId } from '../math/types';
 import type { MissionRecipe } from './types';
+import { ORTE_WELT34 } from '../interiors/orteWelten34';
 
 interface NpcAuftrag {
   readonly npc: string;
@@ -668,5 +669,23 @@ export const npcMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) => 
   pool: a.generators.map((generatorId) => ({ generatorId, generatorLevel: 1, ...(a.szene === undefined ? {} : { szene: a.szene }) })),
   distinctGenerators: false,
   offered: a.freigegeben === true || a.vorlaeufig === true,
+  awardsStar: false,
+}));
+
+/**
+ * W3-6, W4-6: Aufträge der Personen in Achsenburg und Wurzelburg. Angeboten mit vorläufigen Texten (wie GZ-E4); die Aufgaben
+ * stammen aus abgenommenen Familien der Stufe 1. Kein Stern (G-E4).
+ */
+export const welt34MissionRecipes: readonly MissionRecipe[] = ORTE_WELT34.map((o) => ({
+  id: npcRecipeId(o.person.id),
+  type: 'math_challenge',
+  providerId: o.person.id,
+  topicId: null,
+  title: o.auftrag.title,
+  description: o.auftrag.description,
+  stage: 1,
+  pool: o.auftrag.generators.map((generatorId) => ({ generatorId, generatorLevel: 1, ...(o.auftrag.szene === undefined ? {} : { szene: o.auftrag.szene }) })),
+  distinctGenerators: false,
+  offered: true,
   awardsStar: false,
 }));

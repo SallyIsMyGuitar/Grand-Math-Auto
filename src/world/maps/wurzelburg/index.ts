@@ -148,6 +148,7 @@ function bebauung(k: StadtBau): void {
   k.haus('foersterei', G, 'bauernhof', 3680, 816, 256, 176, 'Försterei');
   k.haus('hoehle', G, 'stein', 5248, 496, 128, 112, 'Tropfsteinhöhle');
   k.haus('holzlager', G, 'scheune', 3984, 832, 224, 144, 'Holzlager');
+  k.haus('wurzelloch', G, 'stein', 4496, 528, 80, 64, 'Wurzelkammer');
   // Steinbruch
   const W = 'gewerbegebiet';
   k.haus('steinbruch', W, 'werk', 6144, 336, 336, 192, 'Steinbruch');
@@ -195,7 +196,7 @@ function bebauung(k: StadtBau): void {
   const F = 'freizeit_sport';
   k.haus('riesenrad', F, 'bude', 6000, 2448, 304, 304, 'Riesenrad', { roofColor: 0x3a70c2, features: ['rondell'] });
   k.haus('losbude', F, 'bude', 5568, 2272, 160, 112, 'Losbude');
-  k.haus('karussell', F, 'bude', 5552, 2720, 208, 208, 'Karussell', { roofColor: 0xf8b425, features: ['rondell'] });
+  k.haus('karussell', F, 'bude', 5552, 2720, 208, 208, undefined, { roofColor: 0xf8b425, features: ['rondell'] });
   k.haus('geisterbahn', F, 'modern', 6480, 2256, 256, 176, 'Geisterbahn', { roofColor: 0x46454c });
   k.haus('mandeln', F, 'bude', 6528, 2816, 160, 112, 'Gebrannte Mandeln', { roofColor: 0xe77fa6 });
   k.block('kirmes-ost', B, 6928, 2720, 7840, 3024, 4, 1);

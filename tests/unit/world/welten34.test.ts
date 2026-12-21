@@ -1,13 +1,32 @@
 // Welten 3 und 4 (W3-2, W4-2): begehbare Karten ohne Lehrkräfte und Aufträge.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PLAYER } from '../../../src/config';
+import { PLAYER, PROVIDER_REACH } from '../../../src/config';
+import { ORTE_WELT34, deriveInteriors, type Interior } from '../../../src/interiors';
+import { generateMissionTasks, getMissionDefinition, MissionController, npcRecipeId } from '../../../src/missions';
+import { circleOverlapsAny, segmentClear } from '../../../src/world/collision';
 import { GameCore, NO_INPUT } from '../../../src/game/core';
 import { buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { planSvg } from '../../../src/world/analysis/planSvg';
 import { buildAchsenburgSpec, koordinate } from '../../../src/world/maps/achsenburg';
 import { buildWurzelburgSpec } from '../../../src/world/maps/wurzelburg';
 import { analyzeWorldSpec } from '../../../src/world/spec/compile';
+
+/** Rasterpunkte (4 px), die die Spielfigur im Raum vom Eingang aus erreicht. */
+function raumPunkte(i: Interior): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  const gesehen = new Set<string>();
+  const offen = [{ ...i.entry }];
+  while (offen.length > 0) {
+    const p = offen.pop()!;
+    const k = `${p.x}/${p.y}`;
+    if (gesehen.has(k) || circleOverlapsAny(p.x, p.y, PLAYER.radius, i.colliders)) continue;
+    gesehen.add(k);
+    out.push(p);
+    for (const [dx, dy] of [[4, 0], [-4, 0], [0, 4], [0, -4]] as const) offen.push({ x: p.x + dx, y: p.y + dy });
+  }
+  return out;
+}
 
 const WELTEN = [
   { id: 'achsenburg', build: buildAchsenburgSpec, gebaeude: 110 },
@@ -65,11 +84,45 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
     expect(core.pedestrians!.people.length).toBeGreaterThan(10);
   });
 
-  it('enthält noch keine Lehrkräfte, Aufträge oder Innenräume, aber einen Zug am Stadtrand', () => {
+  it('jedes beschriftete Gebäude ist betretbar: Türen erreichbar, Räume eingerichtet, Personen frei und erreichbar', () => {
+    const map = analyse.map!;
+    const reach = pedestrianReach(map, map.data.spawn, buildPedestrianGrid(map));
+    const { interiors, errors } = deriveInteriors(spec);
+    expect(errors).toEqual([]);
+    const beschriftet = spec.buildings!.filter((b) => b.style?.label && !b.style.label.startsWith('(')).map((b) => b.id);
+    expect([...new Set(interiors.flatMap((i) => i.doors.map((d) => d.buildingId)))].sort()).toEqual(beschriftet.sort());
+    const tueren = interiors.flatMap((i) => i.doors);
+    expect(new Set(tueren.map((d) => d.id)).size).toBe(tueren.length);
+    for (const d of tueren) expect(pedestrianCanStandAt(reach, d.outside), d.id).toBe(true);
+    const besetzt: string[] = [];
+    for (const i of interiors) {
+      expect(i.furniture.length, i.id).toBeGreaterThan(4);
+      expect(i.people).toHaveLength(2);
+      for (const p of [i.entry, i.exit]) if (circleOverlapsAny(p.x, p.y, PLAYER.radius, i.colliders)) besetzt.push(`${i.id}: Eingang`);
+      const nah = raumPunkte(i);
+      for (const { provider: q } of i.people) {
+        if (circleOverlapsAny(q.x, q.y, 6, i.colliders)) besetzt.push(q.id);
+        if (Math.hypot(q.x - i.entry.x, q.y - i.entry.y) <= 40) besetzt.push(`${q.id}: im Eingang`);
+        if (!nah.some((p) => Math.hypot(p.x - q.x, p.y - q.y) <= PROVIDER_REACH && segmentClear(p, q, 2, i.colliders))) besetzt.push(`${q.id}: nicht ansprechbar`);
+      }
+    }
+    expect(besetzt).toEqual([]);
+  });
+
+  it('jede Hauptperson bietet einen lösbaren Auftrag an, Gäste nur ein Gespräch', () => {
+    const missionen = new MissionController();
+    for (const o of ORTE_WELT34.filter((x) => x.welt === id)) {
+      expect(missionen.getOffer(o.person.id), o.person.id).not.toBeNull();
+      expect(missionen.getOffer(o.gast.id)).toBeNull();
+      const def = getMissionDefinition(npcRecipeId(o.person.id), 5);
+      expect(generateMissionTasks(def!, `welt34-${o.id}`), o.id).toHaveLength(5);
+    }
+  });
+
+  it('enthält noch keine Lehrkräfte, aber einen Zug am Stadtrand', () => {
     const core = new GameCore(analyse.map!, { traffic: true });
     expect(core.providers).toEqual([]);
     expect(core.marketVendors).toEqual([]);
-    expect(core.interiors).toEqual([]);
     expect(core.leben!.zug).not.toBeNull();
     // Warnlichter am Bahnübergang hängen an diesen beiden Kennungen (scenes/leben/lebenView.ts).
     expect(spec.roads!.some((r) => r.id === 'bahnuebergang')).toBe(true);

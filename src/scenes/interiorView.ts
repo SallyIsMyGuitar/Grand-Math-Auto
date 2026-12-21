@@ -776,6 +776,80 @@ function drawFurniture(g: G, fu: Furniture, seed: number): void {
         kreis(g, horiz ? r.x + 5 + i * 10 : cx, horiz ? cy : r.y + 5 + i * 10, 1.5, P.R3);
       }
       break;
+    case 'spiegel':
+      box(g, r, P.A1, P.W3, P.N8);
+      g.fillStyle(P.W4, 0.9);
+      if (horiz) for (let x = r.x + 6; x < r.x + r.w - 10; x += 22) g.fillRect(x, r.y + 2, 8, r.h - 5);
+      else for (let y = r.y + 6; y < r.y + r.h - 10; y += 22) g.fillRect(r.x + 2, y, r.w - 4, 8);
+      break;
+    case 'ritter':
+      kreis(g, cx + 2, cy + 6, r.w / 2, P.N0, 0.35);
+      g.fillStyle(P.B2, 1);
+      g.fillRoundedRect(r.x + 1, cy - 2, r.w - 2, r.h / 2 + 2, 3);
+      g.fillStyle(P.N6, 1);
+      g.fillRect(cx - 3, cy, 6, r.h / 2 - 2);
+      kreis(g, cx, r.y + 5, 5, P.B3);
+      g.fillStyle(P.N0, 1);
+      g.fillRect(cx - 3, r.y + 4, 6, 2);
+      g.fillStyle(P.A2, 1);
+      g.fillRect(cx - 1, r.y - 4, 2, 5);
+      break;
+    case 'wurzel': {
+      // Verschlungene Stränge entlang der längeren Seite
+      const l = horiz ? r.w : r.h;
+      const q = horiz ? r.h : r.w;
+      for (let i = 0; i < l; i += 5) {
+        for (const [k, farbe] of [[0, P.H1], [2.1, P.E2], [4.2, P.H2]] as const) {
+          const v = q / 2 + Math.sin(i / 13 + k + seed) * (q / 2 - 5);
+          kreis(g, horiz ? r.x + i + 2 : r.x + v, horiz ? r.y + v : r.y + i + 2, 5, farbe);
+        }
+      }
+      break;
+    }
+    case 'tropfstein':
+      kreis(g, cx + 2, cy + 3, r.w / 2, P.N0, 0.35);
+      kreis(g, cx, cy, r.w / 2, P.S2);
+      kreis(g, cx - 1, cy - 1, r.w / 3, P.S3);
+      kreis(g, cx - 2, cy - 2, r.w / 6, P.N7);
+      break;
+    case 'fernrohr':
+      g.lineStyle(3, P.E1, 1);
+      g.lineBetween(cx, cy, r.x + 4, r.y + r.h);
+      g.lineBetween(cx, cy, r.x + r.w - 4, r.y + r.h);
+      g.lineStyle(10, P.B1, 1);
+      g.lineBetween(r.x + 6, r.y + r.h * 0.7, r.x + r.w - 6, r.y + 6);
+      g.lineStyle(4, P.B3, 1);
+      g.lineBetween(r.x + 6, r.y + r.h * 0.66, r.x + r.w - 6, r.y + 3);
+      kreis(g, r.x + r.w - 5, r.y + 5, 6, P.A1);
+      kreis(g, r.x + r.w - 5, r.y + 5, 4, P.W4);
+      break;
+    case 'schaltschrank':
+      box(g, r, P.B1, P.B2, P.B3);
+      reihe(g, r, [P.A3, P.A2, P.A1, P.N8], 9, 5, 4, seed);
+      break;
+    case 'boot':
+      g.fillStyle(P.N0, 0.35);
+      g.fillEllipse(cx + 3, cy + 4, r.w, r.h);
+      g.fillStyle(P.H1, 1);
+      g.fillEllipse(cx, cy, r.w, r.h);
+      g.fillStyle(P.H3, 1);
+      g.fillEllipse(cx, cy, r.w - 8, r.h - 8);
+      g.fillStyle(P.H2, 1);
+      for (const t of [0.3, 0.5, 0.7]) horiz ? g.fillRect(r.x + r.w * t - 3, r.y + 5, 6, r.h - 10) : g.fillRect(r.x + 5, r.y + r.h * t - 3, r.w - 10, 6);
+      break;
+    case 'saeule':
+      kreis(g, cx + 3, cy + 4, r.w / 2, P.N0, 0.35);
+      g.fillStyle(P.S3, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      kreis(g, cx, cy, r.w / 2 - 1, P.N6);
+      kreis(g, cx - 1, cy - 1, r.w / 3, P.N8);
+      break;
+    case 'laterne':
+      kreis(g, cx, cy, r.w * 2.6, P.A1, 0.14);
+      kreis(g, cx, cy, r.w * 1.5, P.A1, 0.2);
+      kreis(g, cx, cy, r.w / 2, P.N1);
+      kreis(g, cx, cy, r.w / 3, P.A1);
+      break;
     case 'foerderband':
       box(g, r, P.N2, P.N3, P.N5);
       g.fillStyle(P.N1, 1);

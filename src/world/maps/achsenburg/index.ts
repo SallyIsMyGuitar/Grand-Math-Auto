@@ -202,7 +202,7 @@ function bebauung(k: StadtBau): void {
   const F = 'freizeit_sport';
   k.haus('losbude', F, 'bude', 928, 2064, 144, 112, 'Losbude');
   k.haus('spiegelkabinett', F, 'modern', 1792, 2064, 304, 192, 'Spiegelkabinett');
-  k.haus('karussell', F, 'bude', 1312, 2224, 208, 208, 'Karussell', { roofColor: 0xf8b425, features: ['rondell'] });
+  k.haus('karussell', F, 'bude', 1312, 2224, 208, 208, undefined, { roofColor: 0xf8b425, features: ['rondell'] });
   k.haus('schiessbude', F, 'bude', 928, 2448, 160, 112, 'Dosenwerfen', { roofColor: 0x3a70c2 });
   k.haus('zuckerwatte', F, 'bude', 1840, 2448, 160, 112, 'Zuckerwatte', { roofColor: 0xe77fa6 });
   k.haus('messe-1', F, 'halle', 832, 3056, 448, 416, 'Messehalle I');

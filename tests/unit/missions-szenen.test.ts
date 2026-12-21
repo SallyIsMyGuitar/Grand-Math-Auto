@@ -5,14 +5,14 @@ import { generateTask } from '../../src/math/registry';
 import type { MathTask } from '../../src/math/types';
 import { generateMissionTasks } from '../../src/missions/generation';
 import { marktMissionRecipes } from '../../src/missions/marktRecipes';
-import { npcMissionRecipes } from '../../src/missions/npcRecipes';
+import { npcMissionRecipes, welt34MissionRecipes } from '../../src/missions/npcRecipes';
 import { spezialmissionen } from '../../src/missions/spezialKatalog';
 import { missionRecipes } from '../../src/missions/definitions';
 import { einkleiden, SZENEN } from '../../src/missions/szenen';
 import { numerus } from '../../src/missions/szenen/einkleidung';
 import type { MissionDefinition, MissionRecipe } from '../../src/missions/types';
 
-const ORTSAUFTRAEGE: readonly MissionRecipe[] = [...npcMissionRecipes, ...marktMissionRecipes];
+const ORTSAUFTRAEGE: readonly MissionRecipe[] = [...npcMissionRecipes, ...welt34MissionRecipes.filter((r) => r.pool.some((e) => e.szene)), ...marktMissionRecipes];
 const SEEDS = 400;
 
 /** NS-2: Aufgabenschritte der Spezialmissionen als Rezepte (Stufe 1). */

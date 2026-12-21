@@ -3,7 +3,7 @@
 
 import type { DifficultyLevel, GeneratorId } from '../math/types';
 import { marktMissionRecipes } from './marktRecipes';
-import { npcMissionRecipes } from './npcRecipes';
+import { npcMissionRecipes, welt34MissionRecipes } from './npcRecipes';
 import { stufenMissionRecipes } from './stufenRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
 
@@ -146,6 +146,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
+  ...welt34MissionRecipes,
   // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): freigeschaltet durch den Game Director (L-F1).
   ...marktMissionRecipes,
 ];
