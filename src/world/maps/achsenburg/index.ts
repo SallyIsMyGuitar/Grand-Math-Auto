@@ -1,5 +1,6 @@
 import type { RectSpec, WorldSpecV2 } from '../../spec/types';
 import { Ausstatter, StadtBau } from '../stadtbau';
+import { placesFuer } from '../orteWelten34';
 
 /**
  * Achsenburg (Welt 3, W3-2): Koordinatenstadt am Burgberg nach `docs/achsenburg/stadtplan-skizze.png` und AB-E1. Neun Stadtbereiche um den Ursprung;
@@ -24,6 +25,9 @@ export const koordinate = (x: number, y: number): string => {
 };
 const hausnummer = (r: RectSpec): string => koordinate(r.x + r.w / 2, r.y + r.h / 2);
 
+/** Bahnsteige der Standseilbahn; hier bleibt alles frei. */
+const BAHNSTEIGE: readonly RectSpec[] = [{ x: 3872, y: 1424, w: 64, h: 48 }, { x: 3872, y: 1632, w: 64, h: 48 }];
+
 function gelaende(k: StadtBau): void {
   k.viertel('altstadt', 'Altstadt am Ursprung', 'altstadt', { x: 2400, y: 1904, w: 2496, h: 1696 });
   k.viertel('bahnhofsviertel', 'Bahnhofsviertel', 'schul_wohnviertel', { x: 256, y: 256, w: 2144, h: 1648 });
@@ -47,8 +51,9 @@ function gelaende(k: StadtBau): void {
   k.terr('gelaende-hang-west', 'wald', { x: 2976, y: 1408, w: 448, h: 320 }, true);
   k.terr('gelaende-hang-ost', 'wald', { x: 4144, y: 1408, w: 448, h: 320 }, true);
   k.terr('gelaende-hang-nordost', 'wald', { x: 4256, y: 768, w: 448, h: 384 }, true);
-  // Trasse der Standseilbahn (noch ohne Fahrbetrieb)
+  // Trasse der Standseilbahn mit Bahnsteigen an der Westseite (leben/seilbahn.ts)
   k.terr('gelaende-seilbahn', 'bahn', { x: 3936, y: 1424, w: 48, h: 256 }, true);
+  for (const b of BAHNSTEIGE) k.terr(`gelaende-bahnsteig-${b.y === 1424 ? 'berg' : 'tal'}`, 'pflaster', b);
 
   // Weinberge: Terrassen zwischen den Serpentinen
   k.terr('gelaende-weinberg', 'huegel', { x: 4944, y: 704, w: 1584, h: 1152 });
@@ -262,7 +267,7 @@ function verkehr(k: StadtBau): void {
 }
 
 function ausstattung(k: StadtBau): void {
-  const a = new Ausstatter(k);
+  const a = new Ausstatter(k, BAHNSTEIGE);
   const { x: ux, y: uy } = URSPRUNG;
   // Ursprungsplatz: Achsenstein in der Mitte, die Blumenkübel stehen auf den beiden Achsen
   a.put('brunnen', ux - 26, uy - 26, 52, 52);
@@ -314,6 +319,7 @@ export function buildAchsenburgSpec(): WorldSpecV2 {
   plaetze(k);
   bebauung(k);
   verkehr(k);
+  k.places.push(...placesFuer('achsenburg'));
   ausstattung(k);
   return k.toSpec({
     id: 'achsenburg',

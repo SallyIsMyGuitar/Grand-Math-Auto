@@ -145,6 +145,69 @@ function accessoryShapes(a: TeacherAccessory): Shape[] {
         { t: 'circle', cx: 6.5, cy: -6.5, r: 1.2, fill: OUTLINE },
         { t: 'circle', cx: 3, cy: -3, r: 1.2, fill: OUTLINE }, { t: 'circle', cx: 10, cy: -3, r: 1.2, fill: OUTLINE },
       ];
+    case 'zirkel': // aufgeklappter Zirkel (Frau Zirkel)
+      return [
+        line(0x5f6b76, 2.2, [6, -14], [1, 0]), line(0x5f6b76, 2.2, [6, -14], [12, 0]),
+        { t: 'circle', cx: 6, cy: -14, r: 2.4, fill: 0xd9c9a0, stroke: k },
+        line(0xc0392b, 2.4, [10.5, -3.5], [12, 0]),
+      ];
+    case 'pfeil': // Wegweiserpfeil nach rechts oben (Herr Pfeil)
+      return [
+        line(0xc0392b, 3, [0, 0], [10, -10]),
+        { t: 'poly', pts: [pt(14, -14), pt(5.5, -11.5), pt(11.5, -5.5)], fill: 0xc0392b, stroke: k },
+      ];
+    case 'muenze': // Münzstapel (Herr Zins)
+      return [-2, -5, -8, -11].map((y): Shape => ({ t: 'ellipse', cx: 6, cy: y, rx: 6, ry: 2.6, fill: y === -11 ? 0xf7d774 : 0xd9a62e }));
+    case 'kehrpfeil': // zwei gegenläufige Pfeile (Frau Kehrwert)
+      return [
+        { t: 'rect', x: -1, y: -14, w: 14, h: 14, fill: 0xffffff, stroke: k },
+        line(0x2b6f93, 1.8, [3.5, -3], [3.5, -9]), { t: 'poly', pts: [pt(3.5, -12.5), pt(1, -8.5), pt(6, -8.5)], fill: 0x2b6f93 },
+        line(0xc0392b, 1.8, [8.5, -11], [8.5, -5]), { t: 'poly', pts: [pt(8.5, -1.5), pt(6, -5.5), pt(11, -5.5)], fill: 0xc0392b },
+      ];
+    case 'lineal': // langes Lineal mit Skalenstrichen (Herr Gerade)
+      return [
+        { t: 'poly', pts: [pt(2, 1), pt(6, 2), pt(11, -15), pt(7, -16)], fill: 0xf7d774, stroke: k },
+        line(0x5f6b76, 1, [6.8, -1], [5, -1.5]), line(0x5f6b76, 1, [8, -5], [6.2, -5.5]), line(0x5f6b76, 1, [9.2, -9], [7.4, -9.5]),
+      ];
+    case 'klammern': // Schild mit zwei Klammern und Pluszeichen (Herr Binom)
+      return [
+        { t: 'rect', x: -1, y: -13, w: 15, h: 12, fill: 0xffffff, stroke: k },
+        line(0x2b6f93, 1.8, [4, -11], [1.8, -7], [4, -3]), line(0x2b6f93, 1.8, [9, -11], [11.2, -7], [9, -3]),
+        line(0xc0392b, 1.5, [4.8, -7], [8.2, -7]), line(0xc0392b, 1.5, [6.5, -8.7], [6.5, -5.3]),
+      ];
+    case 'gipfel': // Fahne auf dem höchsten Punkt eines Bogens (Frau Scheitel)
+      return [
+        line(0x3f7a4a, 2.4, [-1, 0], [2, -6], [6, -8], [10, -6], [13, 0]),
+        line(0x5f6b76, 1.4, [6, -8], [6, -17]),
+        { t: 'poly', pts: [pt(6, -17), pt(12, -14.5), pt(6, -12)], fill: 0xc0392b, stroke: k },
+      ];
+    case 'raute': // zweifarbige Rautenfliese (Frau Raute)
+      return [
+        { t: 'poly', pts: [pt(6, -15), pt(13, -7), pt(6, 1), pt(-1, -7)], fill: 0xd98cc0, stroke: k },
+        { t: 'poly', pts: [pt(6, -15), pt(13, -7), pt(6, -7)], fill: 0xffffff }, { t: 'poly', pts: [pt(6, 1), pt(-1, -7), pt(6, -7)], fill: 0xffffff },
+      ];
+    case 'leiter': // Leiter mit vier Sprossen (Herr Kathete)
+      return [
+        line(0x9a6b3a, 2, [2, 2], [5, -17]), line(0x9a6b3a, 2, [9, 2], [12, -17]),
+        ...[-1, -5, -9, -13].map((y): Shape => line(0xc8965a, 1.6, [2.4 - y * 0.16, y], [9.4 - y * 0.16, y])),
+      ];
+    case 'spaten': // Spaten mit Griff (Frau Wurzel)
+      return [
+        line(0x9a6b3a, 2.2, [6, -16], [6, -4]), line(0x9a6b3a, 2.2, [3, -16], [9, -16]),
+        { t: 'poly', pts: [pt(2, -5), pt(10, -5), pt(10, 0), pt(6, 4), pt(2, 0)], fill: 0xa9b4bd, stroke: k },
+      ];
+    case 'kreisel': // Brummkreisel (Frau Kreisel)
+      return [
+        line(0x5f6b76, 1.8, [6, -15], [6, -10]),
+        { t: 'poly', pts: [pt(-1, -8), pt(13, -8), pt(6, 2)], fill: 0x4fb3d9, stroke: k },
+        { t: 'ellipse', cx: 6, cy: -8, rx: 7, ry: 2.6, fill: 0xf7d774 },
+      ];
+    case 'lupe': // Lupe (Frau Strahl)
+      return [
+        line(0x9a6b3a, 3, [2, 1], [5, -4]),
+        { t: 'circle', cx: 8, cy: -10, r: 6, fill: 0xcfeaf5, stroke: k },
+        line(0xffffff, 1.4, [5.5, -11], [7.5, -13.5]),
+      ];
   }
 }
 

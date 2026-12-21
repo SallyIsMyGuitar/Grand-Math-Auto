@@ -7,16 +7,20 @@
  * dem Grundwissenskatalog (E-08, K-J) und ist nicht implementiert.
  */
 
-/** Stabile, weltunabhängige Kennung einer Lehrkraft; zugleich `PlaceSpec.ref` und `Provider.id` (z. B. `herr-ziffer`). */
+/** Stabile Kennung einer Lehrkraft; ab Welt 2 mit Weltvorsatz (`termstadt-herr-ziffer`, siehe `personVon`); zugleich `PlaceSpec.ref` und `Provider.id` (z. B. `herr-ziffer`). */
 export type CharacterId = string;
 
 /**
  * Platzhalter-Kennzeichen je Eigenart (N44). Reine Darstellungshinweise für die vorläufige Vektorfigur (G8, ZH-22);
  * sie sind weder Assets noch eine Palettenentscheidung (K-K). Z50 (2D-Retro-Pixel-Art) bleibt das verbindliche Ziel.
  */
-export type TeacherAccessory = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel';
+export type TeacherAccessory = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel'
+  | 'zirkel' | 'pfeil' | 'muenze' | 'kehrpfeil'
+  | 'lineal' | 'klammern' | 'gipfel' | 'raute' | 'leiter' | 'spaten' | 'kreisel' | 'lupe';
 export const TEACHER_ACCESSORIES: readonly TeacherAccessory[] = [
   'zaehlstriche', 'pizzastueck', 'preisschild', 'massband', 'geodreieck', 'kiste', 'fragezeichen', 'wuerfel',
+  'zirkel', 'pfeil', 'muenze', 'kehrpfeil',
+  'lineal', 'klammern', 'gipfel', 'raute', 'leiter', 'spaten', 'kreisel', 'lupe',
 ];
 
 export interface TeacherLook {

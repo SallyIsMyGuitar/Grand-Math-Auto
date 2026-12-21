@@ -1,15 +1,19 @@
-// Welten 3 und 4 (W3-2, W4-2): begehbare Karten ohne Lehrkräfte und Aufträge.
+// Welten 3 und 4 (W3-2, W4-2): Karten, Räume, Lehrkräfte und Orte.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ACHSENBURG_TEACHER_CHARACTERS, WURZELBURG_TEACHER_CHARACTERS } from '../../../src/characters';
 import { PLAYER, PROVIDER_REACH } from '../../../src/config';
-import { ORTE_WELT34, deriveInteriors, type Interior } from '../../../src/interiors';
+import { ENTERABLE_WELT34, ORTE_WELT34, deriveInteriors, type Interior } from '../../../src/interiors';
 import { generateMissionTasks, getMissionDefinition, MissionController, npcRecipeId } from '../../../src/missions';
 import { circleOverlapsAny, segmentClear } from '../../../src/world/collision';
 import { GameCore, NO_INPUT } from '../../../src/game/core';
-import { buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
+import { buildPedestrianGrid, pedestrianCanInteractWith, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { planSvg } from '../../../src/world/analysis/planSvg';
 import { buildAchsenburgSpec, koordinate } from '../../../src/world/maps/achsenburg';
+import { ORTE_34 } from '../../../src/progress/orteWelten34';
 import { buildWurzelburgSpec } from '../../../src/world/maps/wurzelburg';
+import { WELT_LISTEN } from '../../../src/progress';
+import { loadWorld } from '../../../src/world/loadWorld';
 import { analyzeWorldSpec } from '../../../src/world/spec/compile';
 
 /** Rasterpunkte (4 px), die die Spielfigur im Raum vom Eingang aus erreicht. */
@@ -119,9 +123,48 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
     }
   });
 
-  it('enthält noch keine Lehrkräfte, aber einen Zug am Stadtrand', () => {
+  it('alle Lehrkräfte stehen im Freien, sind ansprechbar und halten Abstand zu Türen, Rätseln und voneinander', () => {
+    const map = loadWorld(spec, { characters: id === 'achsenburg' ? ACHSENBURG_TEACHER_CHARACTERS : WURZELBURG_TEACHER_CHARACTERS });
+    const reach = pedestrianReach(map, map.data.spawn, buildPedestrianGrid(map));
+    const lehrkraefte = map.data.providers;
+    expect(lehrkraefte.map((p) => p.id).sort()).toEqual([...WELT_LISTEN[id].teachers].sort());
+    const tueren = deriveInteriors(spec).interiors.flatMap((i) => i.doors);
+    const fehler: string[] = [];
+    for (const p of lehrkraefte) {
+      if (!pedestrianCanStandAt(reach, p)) fehler.push(`${p.id}: steht nicht frei`);
+      if (!pedestrianCanInteractWith(map, reach, p)) fehler.push(`${p.id}: nicht ansprechbar`);
+      for (const d of tueren) if (Math.hypot(d.outside.x - p.x, d.outside.y - p.y) < 40) fehler.push(`${p.id}: vor Tür ${d.id}`);
+      for (const q of lehrkraefte) if (q !== p && Math.hypot(q.x - p.x, q.y - p.y) < 160) fehler.push(`${p.id}: zu nah an ${q.id}`);
+      const quer = spec.roads!.filter((r) => r.roadClass !== 'feldweg' && r.roadClass !== 'fussgaenger').find((r) => Math.abs((r.axis === 'h' ? p.y : p.x) - r.at) < 26 && (r.axis === 'h' ? p.x : p.y) > r.from && (r.axis === 'h' ? p.x : p.y) < r.to);
+      if (quer) fehler.push(`${p.id}: auf der Fahrbahn ${quer.id}`);
+    }
+    expect(fehler).toEqual([]);
+  });
+
+  it('besondere Orte und Entdeckungen sind erreichbar; Rätsel liegen vor der Tür ihres verschlossenen Raums', () => {
+    const map = analyse.map!;
+    const reach = pedestrianReach(map, map.data.spawn, buildPedestrianGrid(map));
+    const { interiors } = deriveInteriors(spec);
+    const fehler: string[] = [];
+    for (const o of ORTE_34.filter((x) => x.welt === id)) {
+      if (o.raetsel) {
+        const raum = interiors.find((i) => i.id === o.raetsel!.raum);
+        const d = raum?.doors[0];
+        if (!d || Math.hypot(d.outside.x - o.x, d.outside.y - o.y) > 24) fehler.push(`${o.id}: Tür liegt bei ${JSON.stringify(d?.outside)}`);
+        else if (!pedestrianCanInteractWith(map, reach, o)) fehler.push(`${o.id}: nicht ansprechbar`);
+        if (ENTERABLE_WELT34.find((b) => b.id === o.raetsel!.raum)?.sperrOrt !== o.id) fehler.push(`${o.id}: Raum nicht gesperrt`);
+      } else {
+        let nah = false;
+        for (let dx = -40; dx <= 40 && !nah; dx += 8) for (let dy = -40; dy <= 40 && !nah; dy += 8) nah = pedestrianCanStandAt(reach, { x: o.x + dx, y: o.y + dy });
+        if (!nah) fehler.push(`${o.id}: nicht erreichbar`);
+      }
+    }
+    expect(fehler).toEqual([]);
+    expect(WELT_LISTEN[id].specialPlaces).toHaveLength(id === 'achsenburg' ? 12 : 15);
+  });
+
+  it('hat einen Zug am Stadtrand', () => {
     const core = new GameCore(analyse.map!, { traffic: true });
-    expect(core.providers).toEqual([]);
     expect(core.marketVendors).toEqual([]);
     expect(core.leben!.zug).not.toBeNull();
     // Warnlichter am Bahnübergang hängen an diesen beiden Kennungen (scenes/leben/lebenView.ts).

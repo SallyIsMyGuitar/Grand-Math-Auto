@@ -3,6 +3,7 @@
  * (Prompts `docs/zahlenheim/optik/o5-portraet-prompts.md` und B-02, Bilderzeugung und Nachbearbeitung durch den
  * Game Director, 128 × 128, Palette v2). Gestalterische Abnahme je Porträt: siehe DECISIONS.md, Abschnitt Optik.
  */
+import { personVon } from '../progress/welten';
 import bruchmannPortraet from '../../art/atlas/zh_por_frau-bruchmann_v1.png';
 import kubikPortraet from '../../art/atlas/zh_por_frau-kubik_v1.png';
 import massPortraet from '../../art/atlas/zh_por_frau-mass_v1.png';
@@ -23,4 +24,4 @@ export const PORTRAETS: Readonly<Record<string, string>> = {
   'frau-zufall': zufallPortraet,
 };
 
-export const portraitFor = (providerId: string): string | null => PORTRAETS[providerId] ?? null;
+export const portraitFor = (providerId: string): string | null => PORTRAETS[personVon(providerId)] ?? null;

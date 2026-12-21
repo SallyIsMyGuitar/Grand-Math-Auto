@@ -13,6 +13,7 @@ import { TRAFFIC_CAR_COUNT } from '../traffic/config';
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
+import { SEILBAHN_TERRAIN, SeilbahnSim } from '../leben/seilbahn';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
 import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
 import type { VehicleKind } from '../entities/vehicle';
@@ -201,6 +202,8 @@ export class GameCore {
   readonly football: FootballSim | null;
   /** BE-1: Traktor und Tiere am Ortsrand; null ohne Kartenquelle oder ohne Option. */
   readonly leben: LebenSim | null;
+  /** W3-6: Standseilbahn; null auf Karten ohne Trasse. */
+  readonly seilbahn: SeilbahnSim | null;
   /** BE-4: kleine Begebenheiten mit ihren Personen; null außerhalb Zahlenheims oder ohne Option. */
   readonly begebenheiten: Begebenheiten | null;
   /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer außerhalb Zahlenheims. */
@@ -234,6 +237,8 @@ export class GameCore {
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
     this.leben = (options.leben ?? options.traffic ?? false) && spec ? new LebenSim(spec, map.playerColliders, options.trafficSeed ? `${options.trafficSeed}-leben` : undefined) : null;
     this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && spec?.id === 'zahlenheim' ? new Begebenheiten() : null;
+    const trasse = spec?.terrain?.find((t) => t.id === SEILBAHN_TERRAIN)?.rect;
+    this.seilbahn = trasse ? new SeilbahnSim(trasse) : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
     this.belohnungsPosten = options.belohnung !== false && spec?.id === 'zahlenheim'
       ? BELOHNUNGSSPIEL_KATALOG.map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
@@ -404,19 +409,48 @@ export class GameCore {
       this.player.x = vehicle.x;
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;
+    } else if (this.inSeilbahn) {
+      this.touchingObstacle = false;
     } else {
       this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.footColliders());
       if (this.interiorId === null && this.pushPlayerOutOf(this.dynamicBodies())) this.touchingObstacle = true;
       this.autoDoor(input.axisX, input.axisY);
+      const len = Math.hypot(input.axisX, input.axisY);
+      if (this.interiorId === null && !this.doorLockDir && len >= 0.3) this.seilbahn?.einsteigen(this.player, input.axisX / len);
     }
+    this.seilbahnSchritt(dt);
     // Im Innenraum ist die Spielfigur für Fußgänger, Fußballer und Verkehr nicht vorhanden (die Welt läuft weiter).
-    const onFoot = this.mode === 'onFoot' && this.interiorId === null ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
+    const onFoot = this.mode === 'onFoot' && this.interiorId === null && !this.inSeilbahn ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
     this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
     this.football?.step(dt, onFoot);
     this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
     this.traffic?.step(dt, this.trafficObstacles());
     if (this.interiorId === null) this.begebenheiten?.update(this.player.x, this.player.y);
     for (const h of [...this.schrittHoerer]) h(dt);
+  }
+
+  /** Sitzt die Spielfigur gerade in der Standseilbahn? Dann ruhen Steuerung und Interaktionen bis zur Station. */
+  get inSeilbahn(): boolean {
+    return this.seilbahn?.fahrgast != null;
+  }
+
+  private seilbahnSchritt(dt: number): void {
+    const bahn = this.seilbahn;
+    if (!bahn) return;
+    const station = bahn.step(dt);
+    if (bahn.fahrgast !== null) {
+      const w = bahn.wagen()[bahn.fahrgast];
+      this.player.x = w.x;
+      this.player.y = w.y;
+      this.player.facing = -Math.PI / 2;
+    } else if (station) {
+      const b = bahn.bahnsteig(station);
+      this.player.x = b.x;
+      this.player.y = b.y;
+      this.player.facing = Math.PI;
+      // Weiter gehaltenes „nach rechts“ führt nicht sofort wieder in den Wagen (wie bei den Türen, T-1).
+      this.doorLockDir = { x: 1, y: 0 };
+    }
   }
 
   /** Kreise aller Fahrzeuge (Verkehr, gesteuertes und abgestellte Fahrzeuge) für die Fußgänger. */
@@ -571,7 +605,7 @@ export class GameCore {
 
   /** Erreichbare Fahrzeuge in Auswahlreihenfolge: nächstes zuerst, bei Gleichstand kleinere ID (unabhängig von der Kartenreihenfolge). */
   private reachableVehicles(): Candidate[] {
-    if (this.mode !== 'onFoot' || this.interiorId !== null) return [];
+    if (this.mode !== 'onFoot' || this.interiorId !== null || this.inSeilbahn) return [];
     return this.vehicles
       .filter((v) => this.canEnterVehicle(v))
       .map((vehicle): Candidate => ({
@@ -652,7 +686,7 @@ export class GameCore {
    * hängt nicht von der Reihenfolge der Kartendaten ab.
    */
   getInteractionTarget(): InteractionTarget | null {
-    if (this.mode !== 'onFoot') return null;
+    if (this.mode !== 'onFoot' || this.inSeilbahn) return null;
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
     const tueren = this.raetselTueren.filter((t) => !this.geloesteRaetsel.has(ortVonZugang(t.id) ?? ''));

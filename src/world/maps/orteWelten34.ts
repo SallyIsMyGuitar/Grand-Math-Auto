@@ -1,0 +1,57 @@
+// Orte der Karten Achsenburg und Wurzelburg: Standorte der Lehrkräfte (W3-5, W4-5; WORLD_ACHSENBURG.md 6,
+// WORLD_WURZELBURG.md 7) sowie besondere Orte und Entdeckungen aus `progress/orteWelten34.ts`.
+import { ORTE_34, type Welt34 } from '../../progress/orteWelten34';
+import type { PlaceSpec } from '../spec/types';
+
+type Standort = readonly [person: string, name: string, x: number, y: number, note: string];
+
+const STANDORTE: Readonly<Record<Welt34, readonly Standort[]>> = {
+  achsenburg: [
+    ['herr-ziffer', 'Herr Ziffer', 5860, 2640, 'Schulzentrum, Schulhof'],
+    ['frau-bruchmann', 'Frau Bruchmann', 3216, 3016, 'Café „Zum Steigungsdreieck“'],
+    ['herr-komma', 'Herr Komma', 3960, 2332, 'Kaufhaus'],
+    ['frau-mass', 'Frau Maß', 2240, 3952, 'Kieswerk'],
+    ['herr-winkel', 'Herr Winkel', 3544, 1136, 'Burghof'],
+    ['frau-kubik', 'Frau Kubik', 6400, 4008, 'Baumarkt'],
+    ['herr-unbekannt', 'Herr Unbekannt', 3440, 2332, 'Rathaus'],
+    ['frau-zufall', 'Frau Zufall', 1096, 2200, 'Losbude'],
+    ['frau-zirkel', 'Frau Zirkel', 2768, 976, 'Aussichtspunkt'],
+    ['herr-pfeil', 'Herr Pfeil', 604, 1540, 'Güterbahnhof'],
+    ['herr-zins', 'Herr Zins', 1400, 936, 'Sparkasse'],
+    ['frau-kehrwert', 'Frau Kehrwert', 2240, 4708, 'Gärtnerei'],
+    ['herr-gerade', 'Herr Gerade', 5744, 1262, 'Weinbergterrassen'],
+    ['herr-binom', 'Herr Binom', 5368, 3554, 'Druckerei'],
+    ['frau-scheitel', 'Frau Scheitel', 4300, 4272, 'Sportplatz'],
+    ['frau-raute', 'Frau Raute', 5500, 4008, 'Fliesenhandel'],
+  ],
+  wurzelburg: [
+    ['herr-ziffer', 'Herr Ziffer', 4384, 2866, 'Bibliothek'],
+    ['frau-bruchmann', 'Frau Bruchmann', 3624, 3208, 'Café Wurzelwerk'],
+    ['herr-komma', 'Herr Komma', 6270, 2776, 'Riesenrad'],
+    ['frau-mass', 'Frau Maß', 4760, 5222, 'Bootsverleih'],
+    ['herr-winkel', 'Herr Winkel', 1320, 5560, 'Leuchtturm'],
+    ['frau-kubik', 'Frau Kubik', 6440, 556, 'Steinbruch'],
+    ['herr-unbekannt', 'Herr Unbekannt', 3824, 2866, 'Rathaus'],
+    ['frau-zufall', 'Frau Zufall', 5752, 2404, 'Losbude'],
+    ['frau-zirkel', 'Frau Zirkel', 1584, 624, 'Burghof'],
+    ['herr-pfeil', 'Herr Pfeil', 7592, 3560, 'Bahnhof'],
+    ['herr-zins', 'Herr Zins', 2352, 5176, 'Hafenkontor'],
+    ['frau-kehrwert', 'Frau Kehrwert', 2680, 2836, 'Umspannwerk'],
+    ['herr-gerade', 'Herr Gerade', 5824, 1216, 'Schluchtbrücke'],
+    ['herr-binom', 'Herr Binom', 3904, 1014, 'Försterei'],
+    ['frau-scheitel', 'Frau Scheitel', 4056, 5552, 'Sprungturm'],
+    ['frau-raute', 'Frau Raute', 6736, 3480, 'Glaserei'],
+    ['herr-kathete', 'Herr Kathete', 1760, 908, 'Zugbrücke'],
+    ['frau-wurzel', 'Frau Wurzel', 4440, 672, 'Alte Wurzel'],
+    ['frau-kreisel', 'Frau Kreisel', 2336, 1452, 'Windrad'],
+    ['frau-strahl', 'Frau Strahl', 5696, 3480, 'Vermessungsamt'],
+  ],
+};
+
+/** Alle Orte einer Welt für die Karte. Vor der Ausstattung anlegen, damit sie frei bleiben. */
+export function placesFuer(welt: Welt34): PlaceSpec[] {
+  return [
+    ...STANDORTE[welt].map(([person, name, x, y, note]): PlaceSpec => ({ id: `ort-${welt}-${person}`, kind: 'lehrkraft', name, ref: `${welt}-${person}`, x, y, note })),
+    ...ORTE_34.filter((o) => o.welt === welt).map(({ id, kind, name, x, y }): PlaceSpec => ({ id, kind, name, x, y, note: name })),
+  ];
+}

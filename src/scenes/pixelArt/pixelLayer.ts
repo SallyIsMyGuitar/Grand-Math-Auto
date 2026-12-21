@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { idlePose } from '../../characters/figure';
+import { personVon } from '../../progress/welten';
 import { BRUNNEN, PIXEL_LEHRKRAEFTE, SPRITE_ATLAS, SPRITE_ATLAS_KEY, WELT, WELT_KEY } from './assets';
 import { brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './frames';
 import type { VehicleKind } from '../../entities/vehicle';
@@ -29,7 +30,7 @@ export function weltOverlay(scene: Phaser.Scene): ChunkOverlay {
   return { image, ...WELT.region, ersetzt: ['post'] };
 }
 
-export const hasPixelTeacher = (id: string): boolean => id in PIXEL_LEHRKRAEFTE;
+export const hasPixelTeacher = (id: string): boolean => personVon(id) in PIXEL_LEHRKRAEFTE;
 
 /**
  * Lehrkraft als Pixel-Art-Sprite (F-02, F-03). Posenindex wie die Vektorfigur aus `idlePose` (nur Simulationsschritte);
@@ -41,7 +42,7 @@ export class PixelTeacherFigure {
   private readonly prefix: string;
 
   constructor(scene: Phaser.Scene, readonly id: string, x: number, y: number, depth: number) {
-    this.prefix = PIXEL_LEHRKRAEFTE[id]!;
+    this.prefix = PIXEL_LEHRKRAEFTE[personVon(id)]!;
     this.gfx = scene.add.image(x, y, SPRITE_ATLAS_KEY, `${this.prefix}0`).setDepth(depth);
     this.update(0);
   }

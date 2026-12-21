@@ -45,6 +45,9 @@ parkcafe|Parkcafé|innen-eisdiele|S|Kellner Herr Tablett: Drei Kakao, zwei Schor
 sportheim|Sportheim|innen-vereinsheim|S|Platzwartin Frau Eckfahne: Tore, Gegentore, Punkte. Unsere Tabelle braucht Hilfe.|Torwart: Ich habe heute nur zwei durchgelassen. Pro Halbzeit.|Tabelle der Liga|vereinsheim|M05-INT-01 M05-INT-02
 fliesenhandel|Fliesenhandel|raum-fliesen|S|Händler Herr Fuge: Raute, Drache, Trapez: Bei uns gibt es Fliesen in jeder Form!|Bauherrin: Ich will ein Bad ohne einen einzigen rechten Winkel.|Fliesen in jeder Form|-|M06-GEO-02 M06-GEO-04
 baumarkt|Baumarkt|innen-baumarkt|S|Beraterin Frau Schraubzwinge: Zweimal messen, einmal sägen. Das ist das ganze Geheimnis.|Heimwerker: Ich habe einmal gemessen und zweimal gesägt.|Holz und Platten|baumarkt|M05-GEO-03 M06-GEO-05
+rathaus|Uhrwerk im Rathausturm|raum-turm|N|Uhrmacherin Frau Unruh: Pst, ich zähle die Schläge! Zwölf große Zahnräder drehen sich hier, und keines darf stehen bleiben.|Turmfalke: Kiek! (Er sitzt auf dem Stundenzeiger.)|Zahnräder und Zeit|-|M05-GRO-02 M05-WIN-01
+fliesenhandel|Fliesenmosaik-Hof|raum-fliesen|N|Mosaiklegerin Frau Splitt: Jede Fliese hat ihren Platz. Und ihr Spiegelbild liegt genau gegenüber.|Lehrling: Mir fehlt eine einzige Raute. Seit Dienstag.|Das große Mosaik|-|M06-SYM-01 M06-GEO-04
+buehne|Requisitenkeller|raum-buehne|N|Requisiteurin Frau Fundus: Drei Hüte, vier Mäntel, zwei Bärte. Wie viele Verkleidungen ergibt das?|Pappdrache: (Er schaut grimmig. Er ist aus Karton.)|Kostüme kombinieren|-|M05-KOM-01 M05-GRO-01
 `;
 
 const WURZELBURG = `
@@ -89,6 +92,9 @@ glaserei|Glaserei|raum-glaserei|S|Glaser Herr Splitter: Rauten, Dreiecke, Drache
 supermarkt|Supermarkt|innen-supermarkt|S|Filialleiterin Frau Regal: Zwanzig Prozent auf alles, was grün ist!|Kunde: Gilt das auch für die Wände?|Prozente im Angebot|supermarkt|M06-PROP-03 M05-GRO-05
 postamt|Post|innen-post|S|Postbote Herr Marke: Großbrief oder Päckchen? Die Waage entscheidet.|Kundin: Ich schicke eine Eichel an meine Schwester. Sie wohnt in Achsenburg.|Briefe wiegen|post|M05-GRO-01 M05-GRO-03
 museum|Museum|raum-museum|S|Kuratorin Frau Vitrine: Unser ältestes Stück ist ein Rechenbrett. Es funktioniert noch!|Besucher: Der Dinosaurier fehlt mir ein bisschen.|Schätze der Rechenkunst|-|M05-INT-02 M05-KOM-01
+vermessungsamt|Kartenraum|raum-vermessung|N|Kartografin Frau Legende: Eine Karte im Maßstab eins zu eins wäre genau. Leider passt sie in keine Schublade.|Praktikant: Ich habe mich im Kartenraum verlaufen. Peinlich.|Alte Karten|-|M05-GRO-04 M05-GEO-03
+steinmetz|Stollen im Steinbruch|raum-hoehle|N|Bergmann Herr Grubenlicht: Glück auf! Jeder Meter Stollen ergibt eine Lore voll Steine.|Steinkauz: Kuwitt! (Er wohnt auf der Lampe.)|Loren im Stollen|-|M05-GRO-05 M06-GEO-06
+strandbad|Bootshaus|raum-boot|N|Bootswartin Frau Dolle: Links ein Ruder, rechts ein Ruder. Fehlt eines, gibt es ein Karussell.|Wasserratte: Plitsch. (Weg ist sie.)|Ruder und Riemen|-|M06-SYM-02 M05-INT-03
 `;
 
 /** Lesbare Beschreibung der Generatorfamilien auf Niveau 1 für den Auftragstext. */

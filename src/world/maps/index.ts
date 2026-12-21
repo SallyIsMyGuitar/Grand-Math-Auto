@@ -1,4 +1,4 @@
-import { TEACHERS } from '../../characters';
+import { ACHSENBURG_TEACHER_CHARACTERS, TEACHERS, TERMSTADT_TEACHER_CHARACTERS, WURZELBURG_TEACHER_CHARACTERS } from '../../characters';
 import { buildAchsenburgSpec } from './achsenburg';
 import { buildTermstadtSpec } from './termstadt';
 import { buildWurzelburgSpec } from './wurzelburg';
@@ -35,10 +35,9 @@ export const DEFAULT_MAP_KEY = 'zahlenheim';
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
   { key: 'zahlenheim', label: 'Zahlenheim', stand: 'spielbar', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
-  // W2-3: Karte ohne Lehrkräfte und Aufträge.
-  { key: 'termstadt', label: 'Termstadt', stand: 'begehbar', load: () => loadWorld(buildTermstadtSpec()) },
-  { key: 'achsenburg', label: 'Achsenburg', stand: 'begehbar', load: () => loadWorld(buildAchsenburgSpec()) },
-  { key: 'wurzelburg', label: 'Wurzelburg', stand: 'begehbar', load: () => loadWorld(buildWurzelburgSpec()) },
+  { key: 'termstadt', label: 'Termstadt', stand: 'begehbar', load: () => loadWorld(buildTermstadtSpec(), { characters: TERMSTADT_TEACHER_CHARACTERS }) },
+  { key: 'achsenburg', label: 'Achsenburg', stand: 'begehbar', load: () => loadWorld(buildAchsenburgSpec(), { characters: ACHSENBURG_TEACHER_CHARACTERS }) },
+  { key: 'wurzelburg', label: 'Wurzelburg', stand: 'begehbar', load: () => loadWorld(buildWurzelburgSpec(), { characters: WURZELBURG_TEACHER_CHARACTERS }) },
 ];
 
 export interface MapSelection {

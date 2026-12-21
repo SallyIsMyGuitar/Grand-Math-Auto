@@ -3,6 +3,9 @@
  * (`src/world/maps/index.ts`) und `WorldSpec.id` der jeweiligen Karte.
  */
 export const WELT_IDS = ['zahlenheim', 'termstadt', 'achsenburg', 'wurzelburg'] as const;
+/** Anzeigenamen der Spielwelten (GDD 4.1). */
+export const WELT_NAMEN = { zahlenheim: 'Zahlenheim', termstadt: 'Termstadt', achsenburg: 'Achsenburg', wurzelburg: 'Wurzelburg' } as const;
+
 export type WeltId = (typeof WELT_IDS)[number];
 
 /** Gehört die Karte zu einer der vier Spielwelten (nicht zu einer Testkarte)? */

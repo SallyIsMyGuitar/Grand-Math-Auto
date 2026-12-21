@@ -4,7 +4,7 @@ import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import { COLORS } from '../config';
 import type { GameCore } from '../game/core';
 import type { ZielQuelle } from '../missions/ziele';
-import { ZAHLENHEIM_DISCOVERY_PLACES, ZAHLENHEIM_SPECIAL_PLACES, isTeacherId, type ProgressState } from '../progress';
+import { ALLE_ORTE, isSpecialPlace, isTeacherId, type ProgressState } from '../progress';
 import type { KartenZeichner } from './abenteuerbuch';
 import { zeichneRoute, zeichneZiele } from './zielmarken';
 
@@ -30,8 +30,8 @@ export function kartenMarken(
   }
   for (const o of orte) {
     if (!state.places.includes(o.id)) continue;
-    if ((ZAHLENHEIM_SPECIAL_PLACES as readonly string[]).includes(o.id)) marken.push({ id: o.id, art: 'besonderer-ort', x: o.x, y: o.y });
-    else if ((ZAHLENHEIM_DISCOVERY_PLACES as readonly string[]).includes(o.id)) marken.push({ id: o.id, art: 'entdeckung', x: o.x, y: o.y });
+    if (isSpecialPlace(o.id)) marken.push({ id: o.id, art: 'besonderer-ort', x: o.x, y: o.y });
+    else if (ALLE_ORTE.includes(o.id)) marken.push({ id: o.id, art: 'entdeckung', x: o.x, y: o.y });
   }
   return marken;
 }

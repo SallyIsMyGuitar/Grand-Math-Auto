@@ -1,5 +1,6 @@
 import type { DecorationSpec, WorldSpecV2 } from '../../spec/types';
 import { Ausstatter, StadtBau } from '../stadtbau';
+import { placesFuer } from '../orteWelten34';
 
 /**
  * Wurzelburg (Welt 4, W4-2): Waldstadt zwischen Burgfelsen und See nach `docs/wurzelburg/stadtplan-skizze.png` und WB-E1.
@@ -311,6 +312,7 @@ export function buildWurzelburgSpec(): WorldSpecV2 {
   plaetze(k);
   bebauung(k);
   verkehr(k);
+  k.places.push(...placesFuer('wurzelburg'));
   ausstattung(k);
   return k.toSpec({
     id: 'wurzelburg',

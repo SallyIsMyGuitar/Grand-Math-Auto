@@ -17,14 +17,18 @@ import {
   starCount,
   ZAHLENHEIM_DISCOVERY_PLACES,
   ZAHLENHEIM_SPECIAL_PLACES,
-  ZAHLENHEIM_TEACHERS,
+  WELT_LISTEN,
+  personVon,
+  weltBegonnen,
   type ProgressState,
+  type TeacherId,
 } from '../progress';
 import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, SPEZIALMISSION_TITEL } from '../progress/texte';
 import { portraitFor } from './portraits';
 import { spezialmissionen } from '../missions/spezialKatalog';
 import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
+import { WELT_IDS, WELT_NAMEN, type WeltId } from '../world/welten';
 
 export type BuchReiter = 'uebersicht' | 'lehrkraefte' | 'orte' | 'karte' | 'auszeichnungen';
 
@@ -64,6 +68,8 @@ export class Abenteuerbuch {
   private readonly schliessen: HTMLButtonElement;
   private aktiv: BuchReiter = 'uebersicht';
   private state: ProgressState | null = null;
+  /** W-E8: gewählter Weltreiter je Person. */
+  private readonly personWelt = new Map<string, WeltId>();
 
   constructor(
     parent: HTMLElement,
@@ -142,16 +148,21 @@ export class Abenteuerbuch {
     );
   }
 
+  /** Welten im Buch: Zahlenheim, die aktuelle Welt und jede schon begonnene; andere bleiben verborgen (N36). */
+  private welten(s: ProgressState): WeltId[] {
+    return WELT_IDS.filter((w) => w === 'zahlenheim' || WELT_NAMEN[w] === this.karte?.weltName || weltBegonnen(s, w));
+  }
+
   private uebersicht(s: ProgressState): Node[] {
     const rang = rankFor(s.xp);
     const naechster = nextRank(s.xp);
     const anteil = naechster ? (s.xp - rang.abXp) / (naechster.abXp - rang.abXp) : 1;
     const balken = el('div', { class: 'buch-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.floor(anteil * 100)), 'aria-label': 'Fortschritt bis zum nächsten Rang' }, el('div', { class: 'buch-balken-fuellung' }));
     (balken.firstChild as HTMLElement).style.width = `${Math.round(anteil * 100)}%`;
-    const gefunden = ZAHLENHEIM_TEACHERS.filter((id) => s.teachers[id].found).length;
+    const gefunden = WELT_LISTEN.zahlenheim.teachers.filter((id) => s.teachers[id].found).length;
     const besondere = ZAHLENHEIM_SPECIAL_PLACES.filter((p) => s.places.includes(p)).length;
     const freiwillig = ZAHLENHEIM_DISCOVERY_PLACES.filter((p) => s.places.includes(p)).length;
-    const spezial = ZAHLENHEIM_TEACHERS.filter((id) => s.teachers[id].special).length;
+    const spezial = WELT_LISTEN.zahlenheim.teachers.filter((id) => s.teachers[id].special).length;
     return [
       el('p', { class: 'buch-rang', 'data-testid': 'buch-rang', text: `Rang ${rang.nummer}: ${rang.titel}` }),
       el('p', { 'data-testid': 'buch-xp', text: naechster ? `${s.xp} XP · noch ${naechster.abXp - s.xp} XP bis „${naechster.titel}“` : `${s.xp} XP · höchster Rang erreicht` }),
@@ -166,47 +177,82 @@ export class Abenteuerbuch {
         el('li', { text: `Besondere Orte: ${besondere} von 5` }),
         el('li', { text: `Weitere Entdeckungen: ${freiwillig} von 7` }),
       ),
+      ...this.welten(s).slice(1).flatMap((w) => {
+        const { teachers } = WELT_LISTEN[w];
+        if (teachers.length === 0) return [];
+        return [
+          el('h3', { text: WELT_NAMEN[w] }),
+          el(
+            'ul',
+            { class: 'buch-zahlen', 'data-testid': `buch-zahlen-${w}` },
+            el('li', { text: `Lehrkräfte gefunden: ${teachers.filter((id) => s.teachers[id].found).length} von ${teachers.length}` }),
+            el('li', { text: `Sterne: ${starCount(s, w)} von ${teachers.length * 3}` }),
+          ),
+        ];
+      }),
     ];
   }
 
+  /** W-E8: ein Eintrag je Person; wer in mehreren Welten auftritt, hat darin einen Reiter je Welt. */
   private lehrkraefte(s: ProgressState): Node[] {
     const liste = el('ul', { class: 'buch-liste', 'data-testid': 'buch-lehrkraefte' });
-    for (const id of ZAHLENHEIM_TEACHERS) {
-      const t = s.teachers[id];
-      if (!t.found) {
-        liste.append(
-          el(
-            'li',
-            { class: 'buch-eintrag buch-unbekannt', 'data-testid': `buch-lehrkraft-${id}`, 'data-entdeckt': 'nein' },
-            el('div', { class: 'buch-silhouette', 'aria-hidden': 'true', text: '?' }),
-            el('div', { class: 'buch-text' }, el('p', { class: 'buch-name', text: 'Unbekannte Lehrkraft' }), el('p', { class: 'buch-hinweis', text: LEHRKRAFT_HINWEISE[id] })),
-          ),
-        );
-        continue;
+    const personen = new Map<string, { welt: WeltId; id: TeacherId }[]>();
+    for (const welt of this.welten(s)) {
+      for (const id of WELT_LISTEN[welt].teachers) {
+        const person = personVon(id);
+        personen.set(person, [...(personen.get(person) ?? []), { welt, id }]);
       }
+    }
+    for (const [person, auftritte] of personen) liste.append(this.person(s, person, auftritte));
+    return [liste];
+  }
+
+  private person(s: ProgressState, person: string, auftritte: readonly { welt: WeltId; id: TeacherId }[]): HTMLElement {
+    const aktuell = WELT_IDS.find((w) => WELT_NAMEN[w] === this.karte?.weltName);
+    const gewaehlt = this.personWelt.get(person) ?? aktuell;
+    const { welt, id } = auftritte.find((a) => a.welt === gewaehlt) ?? auftritte[0]!;
+    const bekannt = auftritte.some((a) => s.teachers[a.id].found);
+    const t = s.teachers[id];
+    const eintrag = el('li', { class: `buch-eintrag${t.found ? '' : ' buch-unbekannt'}`, 'data-testid': `buch-lehrkraft-${person}`, 'data-entdeckt': t.found ? 'ja' : 'nein', 'data-welt': welt });
+    const text = el('div', { class: 'buch-text' });
+    if (bekannt) {
       const name = getTeacher(id)?.displayName ?? id;
       const bild = portraitFor(id);
-      const sterne = t.stars.map((x) => (x ? '★' : '☆')).join(' ');
-      const spezial = t.special ? 'abgeschlossen' : specialUnlocked(s, id) ? 'freigeschaltet' : 'noch gesperrt (erster Stern nötig)';
-      const img = bild ? el('img', { class: 'buch-portraet', src: bild, alt: `Porträt: ${name}`, width: '64', height: '64' }) : el('div', { class: 'buch-silhouette', 'aria-hidden': 'true', text: name.slice(0, 1) });
-      liste.append(
-        el(
-          'li',
-          { class: 'buch-eintrag', 'data-testid': `buch-lehrkraft-${id}`, 'data-entdeckt': 'ja' },
-          img,
-          el(
-            'div',
-            { class: 'buch-text' },
-            el('p', { class: 'buch-name', text: name }),
-            el('p', { text: LEHRKRAFT_SPEZIALGEBIETE[id] }),
-            el('p', { 'aria-label': `Sterne: ${t.stars.filter(Boolean).length} von 3`, text: `Sterne: ${sterne}` }),
-            el('p', { text: `Spezialmission „${SPEZIALMISSION_TITEL[id]}“: ${spezial}` }),
-            ...rueckblick(id, t.special),
-          ),
-        ),
-      );
+      eintrag.append(bild ? el('img', { class: 'buch-portraet', src: bild, alt: `Porträt: ${name}`, width: '64', height: '64' }) : el('div', { class: 'buch-silhouette', 'aria-hidden': 'true', text: name.split(' ').pop()!.slice(0, 1) }));
+      text.append(el('p', { class: 'buch-name', text: name }));
+    } else {
+      eintrag.append(el('div', { class: 'buch-silhouette', 'aria-hidden': 'true', text: '?' }));
+      text.append(el('p', { class: 'buch-name', text: 'Unbekannte Lehrkraft' }));
     }
-    return [liste];
+    if (auftritte.length > 1) {
+      const wahl = el('div', { class: 'buch-weltreiter', role: 'group', 'aria-label': 'Welt wählen' });
+      for (const a of auftritte) {
+        const b = el('button', { type: 'button', class: 'buch-tab', 'aria-pressed': String(a.id === id), 'data-testid': `buch-welt-${a.id}`, text: WELT_NAMEN[a.welt] });
+        b.addEventListener('click', () => {
+          this.personWelt.set(person, a.welt);
+          const neu = this.person(s, person, auftritte);
+          eintrag.replaceWith(neu);
+          neu.querySelector<HTMLButtonElement>(`[data-testid="buch-welt-${a.id}"]`)?.focus({ preventScroll: true });
+        });
+        wahl.append(b);
+      }
+      text.append(wahl);
+    }
+    if (!t.found) {
+      text.append(el('p', { class: 'buch-hinweis', text: LEHRKRAFT_HINWEISE[id] }));
+    } else {
+      text.append(
+        el('p', { text: LEHRKRAFT_SPEZIALGEBIETE[id] }),
+        el('p', { 'aria-label': `Sterne: ${t.stars.filter(Boolean).length} von 3`, text: `Sterne: ${t.stars.map((x) => (x ? '★' : '☆')).join(' ')}` }),
+      );
+      const titel = (SPEZIALMISSION_TITEL as Readonly<Record<string, string>>)[id];
+      if (titel) {
+        const stand = t.special ? 'abgeschlossen' : specialUnlocked(s, id) ? 'freigeschaltet' : 'noch gesperrt (erster Stern nötig)';
+        text.append(el('p', { text: `Spezialmission „${titel}“: ${stand}` }), ...rueckblick(id, t.special));
+      }
+    }
+    eintrag.append(text);
+    return eintrag;
   }
 
   private orte(s: ProgressState): Node[] {
@@ -229,7 +275,8 @@ export class Abenteuerbuch {
       }
       return [el('h3', { text: titel }), liste];
     };
-    return [...gruppe('Besondere Orte', ZAHLENHEIM_SPECIAL_PLACES), ...gruppe('Weitere Entdeckungen', ZAHLENHEIM_DISCOVERY_PLACES)];
+    const welt = this.welten(s).length > 1 ? [el('p', { class: 'buch-hinweis', text: 'Orte in Zahlenheim' })] : [];
+    return [...welt, ...gruppe('Besondere Orte', ZAHLENHEIM_SPECIAL_PLACES), ...gruppe('Weitere Entdeckungen', ZAHLENHEIM_DISCOVERY_PLACES)];
   }
 
   private kartenansicht(s: ProgressState): Node[] {
