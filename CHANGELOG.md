@@ -7,6 +7,11 @@
 - Texte als Entwurf in `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (mit Kontrolle der Zahlen in den Dialogen).
 - Tests: `spezialmissionen.test.ts` (Finale, Rückblick, Titel, Schauplätze, Durchlauf mit Finale), E2E `spielsystem-spezial.spec.ts` (zweizeilige Szene, Finale vor dem Abschluss), `spielsystem-navi.spec.ts` angepasst.
 
+## Unveröffentlicht – Spielfigur läuft langsamer (LG-E1, 20.12.2026, 0.9.0-prototype unverändert)
+- Gehtempo zu Fuß 80 statt 120 px/s (`PLAYER.speed`, `src/config.ts`), im HUD-Maßstab 14 statt 22 km/h. Gilt für Tastatur und Joystick gleichermaßen; die Figur bleibt schneller als die Fußgänger, Fahrzeuge lohnen sich deutlicher.
+- West–Ost-Querung zu Fuß jetzt ≈ 65 s; Planungsrichtwert 55–75 s (`DECISIONS.md` LG-E1, ändert F5; `WORLD_ZAHLENHEIM.md`, `GDD.md`).
+- Tests: Durchquerungstest in `tests/unit/world/zahlenheim.test.ts` auf 55–75 s und `PLAYER.speed` umgestellt.
+
 ## Unveröffentlicht – Touch-Timeouts in der CI behoben (Fehlerbehebung, 20.12.2026, 0.9.0-prototype unverändert)
 - Ursache: Auf dem CI-Runner zeichnet Chromium WebGL in Software, und der Hauptthread wartet jedes Bild ab. Die Kamera malte zusätzlich zur Löschfarbe eine eigene Hintergrundfläche in derselben Farbe, die Diedorf-Testkarte Rand und Rasenstreifen übereinander. Ein Bild kostete bei 1366 × 1024 rund 36 ms (Zahlenheim) bzw. 84 ms (Diedorf), ein Tipp im Test 0,5 bis 0,9 s.
 - Jetzt: kein Kamerahintergrund mehr (`GameScene.ts`), Rand als Streifen und Rasenstreifen deckend vorgemischt nebeneinander (`worldRenderer.ts`). Darstellung pixelgleich, ein Bild kostet rund 17 ms bzw. 40 ms.

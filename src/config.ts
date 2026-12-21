@@ -12,7 +12,7 @@ export const MAX_FRAME_SECONDS = 0.1;
 
 export const PLAYER = {
   radius: 8,
-  speed: 120,
+  speed: 80,
 } as const;
 
 /** Maximale Entfernung (Mittelpunkt Spielfigur – Mittelpunkt Fahrzeug) zum Einsteigen. */
