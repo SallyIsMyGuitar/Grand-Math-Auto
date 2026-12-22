@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Rechtsseiten, Lizenztexte und „Bank“ (RT-1, 22.12.2026)
+- Startbildschirm und Menü verlinken eine Seite „Lizenzen“. Impressum und Datenschutzhinweise sind vorbereitet, werden aber erst gebaut und verlinkt, wenn alle Angaben in `src/rechtliches/angaben.ts` stehen. **Derzeit fehlen Anschrift, Kontakt und Hosting.** Die Texte sind nicht rechtlich geprüft.
+- Der Build liefert die vollständigen Lizenztexte von Phaser (samt enthaltenen Bibliotheken), KaTeX, KaTeX-Schriften und Press Start 2P unter `lizenzen/` aus. `verify-prod-build.mjs` bricht ab, wenn einer fehlt oder eine Rechtsseite einen Platzhalter enthält.
+- Das Gebäude „Sparkasse“ in Termstadt und Achsenburg heißt jetzt „Bank“. Interne Kennungen und Spielstände bleiben unverändert.
+- Tests: neu `rechtsseiten.test.ts`; ergänzt `auslieferung.test.ts`, E2E `prod.spec.ts`, `weltenauswahl.spec.ts`.
+
 ## Unveröffentlicht – Termstadt: Gebäude, Orte und Spezialmissionen (W2-7, W2-8, 22.12.2026)
 - 27 betretbare Räume: alle 24 beschrifteten Gebäude, dazu Kuppel der Sternwarte, Geheimgang und Brückenkeller; 15 neue Raumgestaltungen, je Raum eine Person mit Auftrag und ein Gast.
 - Acht besondere Orte (vier hinter Zugangsrätseln) und acht Entdeckungen; versunkene Mühle und gestrandeter Lastkahn sind auf der Karte sichtbar.

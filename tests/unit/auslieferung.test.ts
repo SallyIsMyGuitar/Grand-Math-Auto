@@ -11,6 +11,8 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen
 import { OFL_QUELLE, findLicenceProblems } from '../../scripts/verify-prod-build.mjs';
+import { lizenztexte } from '../../scripts/viteRechtsseiten';
+import { rechtsseiten } from '../../src/rechtliches/seiten';
 
 const ROOT = join(__dirname, '..', '..');
 const dateien = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? dateien(join(d, n)) : [join(d, n)]));
@@ -74,6 +76,19 @@ describe('Lizenzprüfung des Produktions-Builds (findLicenceProblems)', () => {
   it('OFL-Text ohne Verweis im Code: Befund', () => {
     const d = build(true, false);
     expect(findLicenceProblems(d).join(' ')).toContain('nicht verlinkt');
+    rmSync(d, { recursive: true });
+  });
+  it('RT-1: Phaser und KaTeX brauchen vollständige, verlinkte Lizenztexte; Platzhalter sind ein Befund', () => {
+    const d = mkdtempSync(join(tmpdir(), 'gma-lizenz-'));
+    mkdirSync(join(d, 'assets'));
+    mkdirSync(join(d, 'lizenzen'));
+    writeFileSync(join(d, 'assets', 'index-1.js'), '"https://phaser.io"');
+    writeFileSync(join(d, 'assets', 'KaTeX_Main-Regular-1.woff2'), 'x');
+    expect(findLicenceProblems(d)).toHaveLength(6);
+    for (const [name, text] of Object.entries({ ...rechtsseiten(), ...lizenztexte() })) writeFileSync(join(d, name), text);
+    expect(findLicenceProblems(d)).toEqual([]);
+    writeFileSync(join(d, 'impressum.html'), '<p>[Anschrift ?]</p>');
+    expect(findLicenceProblems(d).join(' ')).toContain('impressum.html enthält einen Platzhalter');
     rmSync(d, { recursive: true });
   });
   it('Build ohne Schrift: keine Lizenzpflicht', () => {

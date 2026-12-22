@@ -22,7 +22,7 @@ const MODULE: Readonly<Record<string, ModuleOptions>> = {
   muehle: { roof: 'flach', pattern: 'pflaster', wall: MAUER, roofColor: 0x7f8a72, storeys: 1 },
   gasthaus: { roof: 'sattel', ridge: 'h', wall: 0xe0c9a0, roofColor: 0xa9542f, storeys: 2, features: ['schornstein', 'gaube', 'vordach'], label: 'Burggasthof' },
   bahnhof: { roof: 'walm', ridge: 'v', wall: 0xd4ae6e, roofColor: 0x8f4a30, storeys: 2, features: ['uhr', 'turm', 'vordach'], label: 'Bahnhof' },
-  sparkasse: { roof: 'flach', pattern: 'dach', wall: 0xf0e1c7, roofColor: 0x6f7478, storeys: 3, features: ['lichtkuppel', 'vordach'], label: 'Sparkasse' },
+  sparkasse: { roof: 'flach', pattern: 'dach', wall: 0xf0e1c7, roofColor: 0x6f7478, storeys: 3, features: ['lichtkuppel', 'vordach'], label: 'Bank' },
   hotel: { roof: 'walm', ridge: 'v', wall: 0xc9edf0, roofColor: 0x9e4f34, storeys: 4, features: ['schornstein', 'vordach'], label: 'Hotel' },
   lokschuppen: { roof: 'flach', pattern: 'dach', wall: 0x9a6a50, roofColor: 0x5f6468, storeys: 1, features: ['lichtkuppel', 'tor'], label: 'Lokschuppen' },
   schulzentrum: { roof: 'flach', pattern: 'dach', wall: 0xe8dcc0, roofColor: 0x7a7f83, storeys: 2, features: ['lichtkuppel'], label: 'Schulzentrum' },

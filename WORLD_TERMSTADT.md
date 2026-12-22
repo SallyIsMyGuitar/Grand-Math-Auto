@@ -19,7 +19,7 @@ Sechs Stadtbereiche, durch den Fluss in Nord- und Südufer geteilt:
 |---|---|---|
 | Mitte, Nordufer | Altstadt | Marktplatz („x-Platz“) mit Brunnen, Rathaus mit Turm und Stadtarchiv, Kaufhaus, Café an der Steinbrücke, Stadttor, Stadtmauer |
 | Nordwesten | Burgberg | Burgruine, Sternwarte, Aussichtsturm mit Funkantenne, Wald |
-| Nordosten | Bahnhofsviertel | Bahnhof mit Gleisanlage, Sparkasse am Bahnhofplatz, Hotel, Lokschuppen |
+| Nordosten | Bahnhofsviertel | Bahnhof mit Gleisanlage, Bank am Bahnhofplatz, Hotel, Lokschuppen |
 | Südwesten | Neubausiedlung | Schachbrett-Straßen, Schulzentrum, Wohnblöcke, Neubau-Baustelle, Spielplätze |
 | Südosten | Gewerbehafen | Hafenbecken, Containerlager, Umzugs- und Speditionsfirma, Kräne, Wasserturm |
 | Süden | Sportpark und Badesee | Stadion, Sporthalle, Badesee mit Strand, Auwald |
@@ -30,7 +30,7 @@ Sechs Stadtbereiche, durch den Fluss in Nord- und Südufer geteilt:
                                    Norden
    +--------------------+-------------------------+---------------------+
    |  BURGBERG          |  ALTSTADT               |  BAHNHOFSVIERTEL    |
-   |  Sternwarte,       |  x-Platz, Rathaus,      |  Bahnhof, Sparkasse |
+   |  Sternwarte,       |  x-Platz, Rathaus,      |  Bahnhof, Bank      |
    |  Aussichtsturm     |  Kaufhaus, Stadtmauer   |  Gleise ===========>|
    +====Brücke=====~~~~~~~~~~~~ F L U S S ~~~~~Brücke~~~~~~~~ Fähre ~~~~~+
    |  NEUBAUSIEDLUNG    |  SPORTPARK UND          |  GEWERBEHAFEN       |
@@ -47,7 +47,7 @@ Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.
 - **Fluss:** Westbrücke und Ostbrücke für Fahrzeuge, dazwischen die Steinbrücke nur zu Fuß (Poller). Andere Querungen gibt es nicht.
 - **Altstadt:** x-Platz mit Brunnen (Start), Rathaus, Stadtarchiv, Kaufhaus, Café, Buchladen, Stadtkirche; Stadtmauer mit drei befahrbaren Toren und dem Stadttor zur Steinbrücke.
 - **Burgberg:** Serpentinenweg zu Ruine, Aussichtsturm und Sternwarte, Parkplatz am Fuß des Bergs, Burggasthof.
-- **Bahnhofsviertel:** Bahnhof mit Bahnsteig, Lokschuppen, Güterhalle, Bahnhofplatz, Sparkasse, Hotel; die Gleise begrenzen die Karte im Osten.
+- **Bahnhofsviertel:** Bahnhof mit Bahnsteig, Lokschuppen, Güterhalle, Bahnhofplatz, Bank, Hotel; die Gleise begrenzen die Karte im Osten.
 - **Neubausiedlung:** Schachbrett mit Wohnblöcken, Schulzentrum, Spielplatz und Bauplatz.
 - **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
 - **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
@@ -90,7 +90,7 @@ Größer als dieser Richtwert wird die Karte erst, wenn der offene iPad-Test zum
 | Herr Unbekannt | Terme, Gleichungen, Ungleichungen | Rathausturm mit Stadtarchiv | Altstadt |
 | Frau Bruchmann | Brüche in Gleichungen | Café an der Steinbrücke | Altstadt |
 | Herr Komma | Prozente im Alltag | Kaufhaus | Altstadt |
-| Herr Zins (neu) | Zinsrechnung | Sparkasse am Bahnhofplatz | Bahnhofsviertel |
+| Herr Zins (neu) | Zinsrechnung | Bank am Bahnhofplatz | Bahnhofsviertel |
 | Frau Kehrwert (neu) | Indirekte Proportionalität | Neubau-Baustelle | Neubausiedlung |
 | Frau Zufall | Statistische Kenngrößen | Stadion | Sportpark und Badesee |
 

@@ -1,3 +1,4 @@
+import { rechtslinks } from '../rechtliches/links';
 import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
 import { isEditableTarget } from '../input/keyboard';
@@ -217,6 +218,7 @@ export class Hud {
           ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
           <p class="menu-controls" data-testid="menu-controls">Steuerung am Rechner: WASD oder Pfeiltasten laufen · E: Sprechen, Einsteigen, Aussteigen (im Stillstand) · Im Fahrzeug: W Gas, S Bremsen (weiter gehalten rückwärts), A/D lenken, Leertaste Bremsen · B: Buch · M: Karte · Esc: Menü</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
+          ${rechtslinks('menu')}
           <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
           <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
