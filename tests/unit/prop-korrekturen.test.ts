@@ -471,7 +471,9 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     // Seit MB-5 (Q07, Grundmenge in den Termwertaufgaben von M06-ALG-01 auf Niveau 1) erneut neu berechnet.
     // MS-3 (Q01, Q04, Q05, Q06, Q12–Q14 u. a.): 716bbac8…00327. Seit „x“ statt „1x“ in M06-ALG-02 `summanden-umformen`
     // erneut neu berechnet; nachgewiesen ist, dass sich nur die 13 Aufgaben mit a2 = 1 unterscheiden (Parameter gleich).
-    expect(hash.digest('hex')).toBe('683193b78538f84183cfa75df370ed912b998a7fbbda516218f9131f20816d98');
+    // Seit AN-1 (Anforderungsniveau, vorher 683193b7…16d98) neu berechnet; nachgewiesen ist, dass sich nur die in AN-E2
+    // bis AN-E6 genannten Familien und Niveaus unterscheiden (alle Familien × 3 Niveaus × 200 Seeds gegen main verglichen).
+    expect(hash.digest('hex')).toBe('941b3e72d27afa9da9825129e6b1544a2f70dabed639adba91c0d94f733fe5f5');
   });
 });
 

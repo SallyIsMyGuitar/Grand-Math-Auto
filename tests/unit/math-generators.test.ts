@@ -56,7 +56,7 @@ const EXPECTED_VARIANTS: Record<string, Record<number, string[]>> = {
   },
   'M05-INT-03': {
     1: ['punkt-vor-strich'],
-    2: ['sachkontext-kisten'],
+    2: ['sachkontext-quiz', 'sachkontext-konto'],
     3: ['klammern-produkt', 'klammer-produkt-minus', 'klammer-division'],
   },
   'M06-FRAC-01': {
@@ -283,9 +283,11 @@ function checkFamily(task: MathTask): void {
       if (task.difficulty === 2) {
         const start = params['start'] as number;
         const delta = params['delta'] as number;
-        expect(Math.abs(start)).toBeLessThanOrEqual(40);
+        expect(Math.abs(start)).toBeLessThanOrEqual(100);
         expect(Math.abs(start + delta)).toBeLessThanOrEqual(100);
         expect(delta).not.toBe(0);
+        // Niveau 2 verlangt negative Zahlen: Start oder Ergebnis liegt unter null (AN-E2).
+        expect(start < 0 || start + delta < 0).toBe(true);
       }
       if (task.difficulty === 3) {
         const n = (params['operanden'] as number[]).length;
@@ -659,7 +661,7 @@ describe('Variantenabdeckung und Sonderfälle', () => {
         expect(term.n).not.toBe(term.d);
         common = lcm(common, term.d);
       }
-      expect(common).toBeLessThanOrEqual(120);
+      expect(common).toBeLessThanOrEqual(60);
     }
     expect(FRAC02_FALLBACKS['drei-brueche'].terms).toHaveLength(3);
     expect(new Set(FRAC02_FALLBACKS['drei-brueche'].terms.map((t) => t.d)).size).toBe(3);
@@ -827,7 +829,7 @@ describe('Regressionen P2.2.1.2 (Review-Abschlussbefunde R06 und R08)', () => {
   it('R08: M05-INT-01 – Gegenzahlen erhalten den Aufhebungshinweis (Review-Seeds review/48, review/131, review/110)', () => {
     const cases: [1 | 2 | 3, string][] = [
       [1, 'review/48'],
-      [2, 'review/131'],
+      [2, 'review/109'], // seit AN-E2 neu gesucht; vorher review/131
       [3, 'review/110'],
     ];
     for (const [level, seed] of cases) {
@@ -977,7 +979,10 @@ describe('Hilfetexte und Darstellung (R08/R09), gezielte Referenzfälle', () => 
   it('Additionen positiver Zahlen erhalten keinen Hinweis zu negativen Zahlen', () => {
     let found = 0;
     for (let i = 0; i < INSTANCES; i++) {
-      const t = generateTask('M05-INT-01', 1, `hint/${i}`);
+      // Niveau 1 stellt seit AN-E2 keine Summe zweier natürlicher Zahlen mehr; der Hinweis bleibt für Ketten (Niveau 3).
+      const [p, q] = generateTask('M05-INT-01', 1, `hint/${i}`).params['operanden'] as [number, number];
+      expect(p < 0 || q < 0 || p <= q).toBe(true);
+      const t = generateTask('M05-INT-01', 3, `hint/${i}`);
       const [a, b] = t.params['operanden'] as number[];
       if ((t.params['operationen'] as string[])[0] === '+' && (a as number) > 0 && (b as number) > 0) {
         found++;

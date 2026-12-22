@@ -356,8 +356,8 @@ export function rechnen(kontexte: readonly RechnenKontext[]): Einkleider {
   return (t, rand) => {
     if (t.difficulty !== 1 || t.generatorId !== 'M05-GRO-03') return null;
     const einheit = String(param(t, 'einheit'));
-    const ops = param(t, 'operanden') as readonly number[];
-    const g = (i: number): string => `${maszzahlText({ n: ops[i]!, d: 1 })} ${einheit}`;
+    const ops = param(t, 'operanden') as readonly TaskParamValue[];
+    const g = (i: number): string => angabe(rational(ops[i])!, einheit);
     const werte = [...ops.map((o) => zahl(o)), ratToNumber(t.expected)];
     const passend = kontexte.filter(
       (k) => k.einheiten.includes(einheit) && k[t.variant as keyof RechnenKontext] !== undefined && imBereich(werte, einheit, k.bereich),

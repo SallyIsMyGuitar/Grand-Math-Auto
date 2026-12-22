@@ -3,7 +3,7 @@
 // (Stand 23.04.2025), Abschnitt „Größen und Maßstab“, S. 6–7.
 //
 // Stufe 1: Addition, Subtraktion, Vervielfachen und Teilen gleichartiger Größen
-//          in derselben Einheit (ganzzahlig).
+//          in derselben Einheit (große Einheiten in Kommaschreibweise).
 // Stufe 2: Rechnen mit unterschiedlichen Einheiten derselben Größenart,
 //          Kommaschreibweise und einfache Sachaufgaben.
 // Stufe 3: mehrschrittige Sachaufgaben und Entnahme der Angaben aus einer
@@ -28,7 +28,8 @@ import { fromInteger, makeRational, add, sub, mul } from '../rational';
 import { createRandom } from '../random';
 import { QUANTITY_KINDS, getUnit, maszzahlText, quantityKatex, unitInText, unitsOf, unitTex } from '../units';
 import { buildTask, levelOrThrow } from './helpers';
-import { conversionPairs } from './groHelpers';
+import { conversionPairs, geldText } from './groHelpers';
+import { MINUS } from '../formatting';
 
 const GENERATOR_ID = 'M05-GRO-03';
 const TOPIC_ID = 'RS-M5-LB4';
@@ -45,47 +46,80 @@ interface Gro3Draft {
   readonly solution: readonly SolutionStep[];
 }
 
-function rangeFor(factor: number): readonly [number, number] {
-  if (factor === 1) {
-    return [10, 900];
-  }
-  if (factor <= 100) {
-    return [5, 90];
-  }
-  return [1, 12];
+/** Zulässige Werte je Einheit auf Niveau 1: Vielfache `k` von 1/`nenner` · `schritt`. */
+interface Wertebereich {
+  readonly nenner: number;
+  readonly schritt: number;
+  readonly min: number;
+  readonly max: number;
 }
+
+/**
+ * Große Einheiten in Kommaschreibweise, kleine Einheiten und Zeiten ganzzahlig. Reine Rechnungen wie 4 ℓ + 8 ℓ liegen
+ * unter dem Niveau der Zielgruppe (AN-E4).
+ */
+const WERTE: Readonly<Record<string, Wertebereich>> = {
+  '€': { nenner: 20, schritt: 1, min: 25, max: 400 },
+  t: { nenner: 10, schritt: 1, min: 12, max: 95 },
+  kg: { nenner: 20, schritt: 1, min: 5, max: 200 },
+  g: { nenner: 1, schritt: 5, min: 25, max: 190 },
+  mg: { nenner: 1, schritt: 5, min: 25, max: 190 },
+  km: { nenner: 10, schritt: 1, min: 12, max: 250 },
+  m: { nenner: 20, schritt: 1, min: 15, max: 240 },
+  dm: { nenner: 10, schritt: 1, min: 12, max: 95 },
+  cm: { nenner: 10, schritt: 1, min: 12, max: 400 },
+  mm: { nenner: 1, schritt: 1, min: 15, max: 250 },
+  d: { nenner: 1, schritt: 1, min: 12, max: 90 },
+  h: { nenner: 1, schritt: 1, min: 12, max: 90 },
+  min: { nenner: 1, schritt: 1, min: 15, max: 180 },
+  s: { nenner: 1, schritt: 1, min: 15, max: 180 },
+  'hℓ': { nenner: 10, schritt: 1, min: 12, max: 80 },
+  'ℓ': { nenner: 20, schritt: 1, min: 10, max: 200 },
+  'mℓ': { nenner: 1, schritt: 5, min: 25, max: 190 },
+};
+
+/** Zieht eine Maßzahl; bei Kommaschreibweise nie ganzzahlig. */
+function zieheWert(rand: ReturnType<typeof createRandom>, w: Wertebereich, max: number): Rational {
+  const k = rand.int(w.min, Math.max(w.min, max));
+  return makeRational((k % w.nenner === 0 && w.nenner > 1 ? k + 1 : k) * w.schritt, w.nenner);
+}
+
+/** Geldbeträge mit zwei Nachkommastellen, sonst die kürzeste Dezimalschreibweise. */
+const mzText = (wert: Rational, einheit: string): string => (einheit === '€' ? geldText(wert) : maszzahlText(wert));
+const mzTex = (wert: Rational, einheit: string): string => mzText(wert, einheit).replace(',', '{,}');
+const groesseTex = (wert: Rational, einheit: string): string => `${mzTex(wert, einheit)}\\ ${unitTex(einheit)}`;
 
 function level1(request: GeneratorRequest): Gro3Draft {
   const rand = createRandom(`${GENERATOR_ID}|L1|${request.seed}`);
   const kind = rand.pick(QUANTITY_KINDS);
-  const unit = getUnit(rand.pick(unitsOf(kind)).symbol);
-  const [min, max] = rangeFor(unit.factor);
+  // Cent-Beträge unter 1 € bleiben außen vor: zu leicht und als Preise meist unrealistisch.
+  const einheit = rand.pick(unitsOf(kind).filter((u) => u.symbol in WERTE)).symbol;
+  const bereich = WERTE[einheit] as Wertebereich;
   const art = rand.pick(['summe', 'differenz', 'vielfaches', 'teilung'] as const);
-  const einheit = unit.symbol;
+  const mz = (wert: Rational): string => mzText(wert, einheit);
+  const tex = (wert: Rational): string => mzTex(wert, einheit);
+  const gr = (wert: Rational): string => groesseTex(wert, einheit);
+  const komma = bereich.nenner > 1;
 
   if (art === 'summe' || art === 'differenz') {
-    let a = rand.int(min, max);
-    let b = rand.int(min, max);
+    let a = zieheWert(rand, bereich, bereich.max);
+    let b = zieheWert(rand, bereich, bereich.max);
     if (art === 'differenz') {
-      if (b > a) {
-        const tausch = a;
-        a = b;
-        b = tausch;
+      if (b.n * a.d > a.n * b.d) {
+        [a, b] = [b, a];
       }
-      if (a === b) {
-        if (b > min) {
-          b -= 1;
-        } else {
-          a += 1;
-        }
+      if (a.n * b.d === b.n * a.d) {
+        // Gleiche Werte: Minuend um eine ganze Einheit bzw. um fünf Schritte vergrößern (Kommaschreibweise bleibt).
+        a = add(a, fromInteger(komma ? 1 : 5 * bereich.schritt));
       }
     }
-    const ergebnis = art === 'summe' ? fromInteger(a + b) : fromInteger(a - b);
+    const zeichen = art === 'summe' ? '+' : '-';
+    const ergebnis = art === 'summe' ? add(a, b) : sub(a, b);
     return {
       variant: art,
       params: { art, operanden: [a, b], einheit },
       prompt: `${art === 'summe' ? 'Addiere' : 'Subtrahiere'} die beiden Größen. Gib das Ergebnis in ${unitInText(einheit)} an.`,
-      promptFormula: `${quantityKatex(fromInteger(a), einheit)} ${art === 'summe' ? '+' : '-'} ${quantityKatex(fromInteger(b), einheit)} = \\;?\\ ${unitTex(einheit)}`,
+      promptFormula: `${gr(a)} ${zeichen} ${gr(b)} = \\;?\\ ${unitTex(einheit)}`,
       figure: null,
       ergebnis,
       hint1: {
@@ -93,32 +127,29 @@ function level1(request: GeneratorRequest): Gro3Draft {
         formula: null,
       },
       hint2: {
-        text: `Rechne ${a} ${art === 'summe' ? '+' : '-'} ${b} und schreibe die Maßeinheit ${einheit} hinter das Ergebnis.`,
+        text: `Rechne ${mz(a)} ${art === 'summe' ? '+' : MINUS} ${mz(b)}${komma ? '. Schreibe dabei Komma unter Komma' : ''} und ergänze die Maßeinheit ${einheit}.`,
         formula: null,
       },
       solution: [
         {
           text: `Beide Größen haben dieselbe Maßeinheit; die Maßzahlen werden ${art === 'summe' ? 'addiert' : 'subtrahiert'}:`,
-          formula: `${a} ${art === 'summe' ? '+' : '-'} ${b} = ${ergebnis.n}`,
+          formula: `${tex(a)} ${zeichen} ${tex(b)} = ${tex(ergebnis)}`,
         },
-        {
-          text: `Ergebnis mit Maßeinheit:`,
-          formula: `${quantityKatex(fromInteger(a), einheit)} ${art === 'summe' ? '+' : '-'} ${quantityKatex(fromInteger(b), einheit)} = ${quantityKatex(ergebnis, einheit)}`,
-        },
-        { text: `Das Ergebnis lautet ${maszzahlText(ergebnis)} ${einheit}.`, formula: null },
+        { text: `Ergebnis mit Maßeinheit:`, formula: `${gr(a)} ${zeichen} ${gr(b)} = ${gr(ergebnis)}` },
+        { text: `Das Ergebnis lautet ${mz(ergebnis)} ${einheit}.`, formula: null },
       ],
     };
   }
 
   if (art === 'vielfaches') {
-    const faktor = rand.int(2, 6);
-    const wert = rand.int(min, Math.max(min, Math.floor(max / faktor)));
-    const ergebnis = fromInteger(wert * faktor);
+    const faktor = rand.int(3, 8);
+    const wert = zieheWert(rand, bereich, Math.floor(bereich.max / faktor));
+    const ergebnis = mul(wert, fromInteger(faktor));
     return {
       variant: art,
       params: { art, operanden: [wert], faktor, einheit },
       prompt: `Vervielfache die Größe mit der natürlichen Zahl ${faktor}. Gib das Ergebnis in ${unitInText(einheit)} an.`,
-      promptFormula: `${faktor} \\cdot ${quantityKatex(fromInteger(wert), einheit)} = \\;?\\ ${unitTex(einheit)}`,
+      promptFormula: `${faktor} \\cdot ${gr(wert)} = \\;?\\ ${unitTex(einheit)}`,
       figure: null,
       ergebnis,
       hint1: {
@@ -126,49 +157,40 @@ function level1(request: GeneratorRequest): Gro3Draft {
         formula: null,
       },
       hint2: {
-        text: `Multipliziere die Maßzahl ${wert} mit ${faktor} und behalte die Maßeinheit ${einheit} bei.`,
+        text: `Multipliziere die Maßzahl ${mz(wert)} mit ${faktor} und behalte die Maßeinheit ${einheit} bei.`,
         formula: null,
       },
       solution: [
-        {
-          text: `Maßzahl mit dem Faktor multiplizieren:`,
-          formula: `${faktor} \\cdot ${wert} = ${wert * faktor}`,
-        },
-        {
-          text: `Ergebnis mit Maßeinheit:`,
-          formula: `${faktor} \\cdot ${quantityKatex(fromInteger(wert), einheit)} = ${quantityKatex(ergebnis, einheit)}`,
-        },
-        { text: `Das Ergebnis lautet ${maszzahlText(ergebnis)} ${einheit}.`, formula: null },
+        { text: `Maßzahl mit dem Faktor multiplizieren:`, formula: `${faktor} \\cdot ${tex(wert)} = ${tex(ergebnis)}` },
+        { text: `Ergebnis mit Maßeinheit:`, formula: `${faktor} \\cdot ${gr(wert)} = ${gr(ergebnis)}` },
+        { text: `Das Ergebnis lautet ${mz(ergebnis)} ${einheit}.`, formula: null },
       ],
     };
   }
 
-  const divisor = rand.int(2, 9);
-  const wert = rand.int(min, max);
-  const dividend = wert * divisor;
-  const ergebnis = fromInteger(wert);
+  // Teilung rückwärts erzeugt: Ergebnis · Divisor = Ausgangsgröße.
+  const divisor = rand.int(3, 9);
+  const wert = zieheWert(rand, bereich, Math.floor(bereich.max / 2));
+  const dividend = mul(wert, fromInteger(divisor));
   return {
     variant: art,
     params: { art, operanden: [dividend], divisor, einheit },
     prompt: `Teile die Größe durch die natürliche Zahl ${divisor}. Gib das Ergebnis in ${unitInText(einheit)} an.`,
-    promptFormula: `${quantityKatex(fromInteger(dividend), einheit)} : ${divisor} = \\;?\\ ${unitTex(einheit)}`,
+    promptFormula: `${gr(dividend)} : ${divisor} = \\;?\\ ${unitTex(einheit)}`,
     figure: null,
-    ergebnis,
+    ergebnis: wert,
     hint1: {
       text: `Eine Größe wird durch eine natürliche Zahl ungleich null geteilt, indem die Maßzahl durch diese Zahl dividiert wird; die Maßeinheit bleibt erhalten.`,
       formula: null,
     },
     hint2: {
-      text: `Dividiere die Maßzahl ${dividend} durch ${divisor} und behalte die Maßeinheit ${einheit} bei.`,
+      text: `Dividiere die Maßzahl ${mz(dividend)} durch ${divisor} und behalte die Maßeinheit ${einheit} bei.`,
       formula: null,
     },
     solution: [
-      { text: `Maßzahl durch den Divisor dividieren:`, formula: `${dividend} : ${divisor} = ${wert}` },
-      {
-        text: `Ergebnis mit Maßeinheit:`,
-        formula: `${quantityKatex(fromInteger(dividend), einheit)} : ${divisor} = ${quantityKatex(ergebnis, einheit)}`,
-      },
-      { text: `Das Ergebnis lautet ${maszzahlText(ergebnis)} ${einheit}.`, formula: null },
+      { text: `Maßzahl durch den Divisor dividieren:`, formula: `${tex(dividend)} : ${divisor} = ${tex(wert)}` },
+      { text: `Ergebnis mit Maßeinheit:`, formula: `${gr(dividend)} : ${divisor} = ${gr(wert)}` },
+      { text: `Das Ergebnis lautet ${mz(wert)} ${einheit}.`, formula: null },
     ],
   };
 }

@@ -177,7 +177,9 @@ function level1(request: GeneratorRequest): DreisatzDraft {
   const kontext = KONTEXTE[kind];
   const einheitswert = rand.int(2, 9);
   const menge1 = rand.int(2, 6);
-  const menge2 = rand.int(2, 9);
+  // Gesuchte Anzahl 2 bis 9, nie gleich der gegebenen (sonst stünde die Antwort im Text).
+  const gezogen = rand.int(2, 8);
+  const menge2 = gezogen >= menge1 ? gezogen + 1 : gezogen;
   const wert1 = fromInteger(einheitswert * menge1);
   const wert2 = fromInteger(einheitswert * menge2);
   const mehr = menge2 > menge1;

@@ -354,11 +354,11 @@ describe('Bestehende Fingerprints bleiben unverändert (Stichprobe)', () => {
   // (22 Familien × 3 Stufen × 5 Seeds) sind identisch.
   const FEST: ReadonlyArray<readonly [string, 1 | 2 | 3, string]> = [
     ['M05-INT-01', 1, 'D21AA9213E7D5122'],
-    ['M05-INT-01', 2, 'B57D2E3C855A8F8D'],
+    ['M05-INT-01', 2, '913C477B26CCFB29'], // AN-E2
     ['M05-INT-01', 3, 'E4CE69922FC2FF24'],
-    ['M06-FRAC-02', 1, 'E7B5FD626DE59BE7'],
-    ['M06-FRAC-02', 2, '2A18002684C09539'],
-    ['M06-FRAC-02', 3, '02B7E4A2A510EBF3'],
+    ['M06-FRAC-02', 1, '5154AA54768D11AC'], // AN-E3
+    ['M06-FRAC-02', 2, 'D4837380C76C9294'], // AN-E3
+    ['M06-FRAC-02', 3, '0569ABDFAE2736D6'], // AN-E3
     ['M05-GRO-05', 1, 'E05A7F6A7E1B4023'],
     ['M05-GRO-05', 2, 'C335AAB25D291823'],
     ['M05-GRO-05', 3, '9145D0477FFCAD5C'],

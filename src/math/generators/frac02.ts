@@ -3,7 +3,8 @@
 // Grundlegende Inhalte 6 (Stand 19.04.2024), S. 3–4.
 //
 // Generatorgrenzen (für alle Stufen, Varianten und Fallbacks):
-// - Ausgangsnenner 2 bis 20, kleinster gemeinsamer Nenner höchstens 120.
+// - Ausgangsnenner 2 bis 20, kleinster gemeinsamer Nenner höchstens 60 (ohne Taschenrechner, E-07, AN-E3).
+// - Nullergebnisse sind selten (etwa jede 20. Aufgabe), ganzzahlige Ergebnisse etwa jede zehnte.
 // - Ausgangszähler 1 bis 2·Nenner; kein Operand mit Zähler = Nenner (Ergebnisse dürfen
 //   dagegen ganze Zahlen sein).
 // - Endbruch vollständig gekürzt; ganzzahlige, negative, unechte und Nullergebnisse
@@ -18,7 +19,17 @@ import { buildTask, opSymbol, simplifySteps } from './helpers';
 
 const GENERATOR_ID = 'M06-FRAC-02';
 const TOPIC_ID = 'RS-M6-LB1';
-const MAX_COMMON_DENOMINATOR = 120;
+const MAX_COMMON_DENOMINATOR = 60;
+/** Ausgangsnenner für ungleichnamige Brüche (ohne die Primzahlen ab 11 und 14: Hauptnenner bleibt überschaubar). */
+const NENNER = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 18, 20] as const;
+
+type Sonderfall = 'zero' | 'integer' | 'negative' | 'standard';
+
+/** Ergebnisart: 5 % null, 10 % ganzzahlig, 30 % negativ, sonst ohne Vorgabe. */
+function sonderfall(rand: RandomSource): Sonderfall {
+  const w = rand.int(1, 20);
+  return w === 1 ? 'zero' : w <= 3 ? 'integer' : w <= 9 ? 'negative' : 'standard';
+}
 
 export interface FracTerm {
   readonly n: number;
@@ -66,20 +77,20 @@ function numeratorExceptD(rand: RandomSource, d: number): number {
 }
 
 function sameDenominatorTask(rand: RandomSource): Draft {
-  const d = rand.int(2, 20);
-  const kind = rand.int(0, 3);
-  if (kind === 1) {
+  const d = rand.int(3, 16);
+  const kind = sonderfall(rand);
+  if (kind === 'integer') {
     // Ganzzahliges Ergebnis 1: (n2 + d) − n2 oder n1 + (d − n1)
     const n = rand.int(1, d - 1);
     return rand.bool()
       ? { terms: [{ n: n + d, d, op: '+' }, { n, d, op: '-' }], special: 'integer' }
       : { terms: [{ n, d, op: '+' }, { n: d - n, d, op: '+' }], special: 'integer' };
   }
-  if (kind === 2) {
+  if (kind === 'zero') {
     const n = numeratorExceptD(rand, d);
     return { terms: [{ n, d, op: '+' }, { n, d, op: '-' }], special: 'zero' };
   }
-  if (kind === 3) {
+  if (kind === 'negative') {
     // Negatives Ergebnis: n1 < n2, beide ≠ d, höchstens 2d
     const picked = numeratorExceptD(rand, d);
     const n1 = picked === 2 * d ? 1 : picked;
@@ -107,17 +118,17 @@ export const FRAC02_FALLBACKS: Readonly<Record<'ungleichnamig' | 'sachkontext' |
 };
 
 function unequalPairTask(rand: RandomSource): Draft {
+  const kind = sonderfall(rand);
   for (let attempt = 0; attempt < 200; attempt++) {
-    const d1 = rand.int(2, 20);
-    const d2 = rand.int(2, 20);
+    const d1 = rand.pick(NENNER);
+    const d2 = rand.pick(NENNER);
     if (d1 === d2 || lcm(d1, d2) > MAX_COMMON_DENOMINATOR) {
       continue;
     }
-    const kind = rand.int(0, 3);
     const n1 = numeratorExceptD(rand, d1);
     const n2 = numeratorExceptD(rand, d2);
     const k = lcm(d1, d2);
-    if (kind === 1) {
+    if (kind === 'integer') {
       // Ganzzahliges Ergebnis 1: n1/d1 − m/d2 = 1
       const e2 = n1 * (k / d1) - k;
       if (e2 <= 0 || e2 % (k / d2) !== 0) {
@@ -129,14 +140,14 @@ function unequalPairTask(rand: RandomSource): Draft {
       }
       return { terms: [{ n: n1, d: d1, op: '+' }, { n: m, d: d2, op: '-' }], special: 'integer' };
     }
-    if (kind === 2) {
+    if (kind === 'zero') {
       // Ergebnis null: (a·g)/(b·g) − a/b = 0 mit a < b
       const g = rand.int(2, 5);
       const b = rand.int(2, Math.floor(20 / g));
       const a = rand.int(1, b - 1);
       return { terms: [{ n: a * g, d: b * g, op: '+' }, { n: a, d: b, op: '-' }], special: 'zero' };
     }
-    if (kind === 3) {
+    if (kind === 'negative') {
       // Negatives Ergebnis: n1/d1 − n2/d2 < 0
       if (n1 * d2 - n2 * d1 >= 0) {
         continue;
@@ -166,10 +177,11 @@ function wandererTask(rand: RandomSource): Draft {
 }
 
 function tripleTask(rand: RandomSource): Draft {
+  const kind = sonderfall(rand);
   for (let attempt = 0; attempt < 300; attempt++) {
-    const d1 = rand.int(2, 20);
-    const d2 = rand.int(2, 20);
-    const d3 = rand.int(2, 20);
+    const d1 = rand.pick(NENNER);
+    const d2 = rand.pick(NENNER);
+    const d3 = rand.pick(NENNER);
     if (d1 === d2 || d1 === d3 || d2 === d3) {
       continue;
     }
@@ -181,15 +193,14 @@ function tripleTask(rand: RandomSource): Draft {
     if (k > MAX_COMMON_DENOMINATOR) {
       continue;
     }
-    const kind = rand.int(0, 2);
     const n1 = numeratorExceptD(rand, d1);
     const n2 = numeratorExceptD(rand, d2);
     const e1 = n1 * (k / d1);
     const e2 = n2 * (k / d2);
 
-    if (kind === 0 || kind === 1) {
-      // kind 0: Ergebnis null (e1 + e2 − e3 = 0); kind 1: ganzzahliges Ergebnis 1 (… = k)
-      const e3 = kind === 0 ? e1 + e2 : e1 + e2 - k;
+    if (kind === 'zero' || kind === 'integer') {
+      // Ergebnis null (e1 + e2 − e3 = 0) bzw. ganzzahliges Ergebnis 1 (… = k)
+      const e3 = kind === 'zero' ? e1 + e2 : e1 + e2 - k;
       if (e3 <= 0 || e3 % (k / d3) !== 0) {
         continue;
       }
@@ -199,7 +210,7 @@ function tripleTask(rand: RandomSource): Draft {
       }
       return {
         terms: [{ n: n1, d: d1, op: '+' }, { n: n2, d: d2, op: '+' }, { n: n3, d: d3, op: '-' }],
-        special: kind === 0 ? 'zero' : 'integer',
+        special: kind === 'zero' ? 'zero' : 'integer',
       };
     }
     const n3 = numeratorExceptD(rand, d3);

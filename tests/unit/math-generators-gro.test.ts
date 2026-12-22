@@ -19,7 +19,7 @@ import { canonicalSeed } from '../../src/math/random';
 import { makeRational, fromInteger } from '../../src/math/rational';
 import { validateAnswer, validateChoiceAnswer } from '../../src/math/validation';
 import { canonicalContentJson, taskFingerprint } from '../../src/math/fingerprint';
-import { convertQuantity, getUnit } from '../../src/math/units';
+import { convertQuantity, getUnit, unitsOf } from '../../src/math/units';
 import {
   beq,
   bmake,
@@ -185,7 +185,10 @@ function checkSolution(task: MathTask): void {
     const zahl = formatRatGerman(toBig(task));
     expect(schlussText).toContain(params(task)['antwortform'] === '?:1' ? `${zahl} : 1` : `1 : ${zahl}`);
   } else {
-    expect(schlussText).toContain(`${formatRatGerman(toBig(task))} ${einheit}`);
+    const wert = formatRatGerman(toBig(task));
+    // Geldbeträge dürfen mit zwei Nachkommastellen stehen (7,40 €).
+    const geld = `${wert.includes(',') ? wert.padEnd(wert.indexOf(',') + 3, '0') : `${wert},00`} €`;
+    expect(schlussText.includes(`${wert} ${einheit}`) || (einheit === '€' && schlussText.includes(geld)), schlussText).toBe(true);
   }
 }
 
@@ -273,7 +276,9 @@ function checkFamilyLimits(task: MathTask): void {
         expect(optionen).toContain(einheit);
         const art = refUnit(einheit).kind;
         const gleicheArt = optionen.filter((symbol) => refUnit(symbol).kind === art);
-        expect(gleicheArt).toEqual([einheit]);
+        // Ablenker sind zuerst die anderen Einheiten derselben Größenart (AN-E4).
+        const vorhanden = unitsOf(getUnit(einheit).kind).length;
+        expect(gleicheArt).toHaveLength(Math.min(4, vorhanden));
       }
       if (task.variant === 'plausibel-*' || task.variant.startsWith('plausibel-')) {
         const einheit = String(p['einheit']);
@@ -337,21 +342,22 @@ function checkFamilyLimits(task: MathTask): void {
       if (task.difficulty === 1) {
         const art = String(p['art']);
         const einheit = String(p['einheit']);
-        const operanden = (p['operanden'] as number[]).map((value) => BigInt(value));
+        const operanden = (p['operanden'] as unknown[]).map((value) => refRational(value));
         if (art === 'summe' || art === 'differenz') {
           expect(operanden).toHaveLength(2);
-          for (const operand of operanden) expect(operand > 0n).toBe(true);
-          if (art === 'differenz') expect((operanden[0] as bigint) > (operanden[1] as bigint)).toBe(true);
+          for (const operand of operanden) expect(operand.n > 0n).toBe(true);
+          const [a, b] = operanden as [BigRat, BigRat];
+          if (art === 'differenz') expect(a.n * b.d > b.n * a.d).toBe(true);
         }
         if (art === 'vielfaches') {
           const faktor = BigInt(Number(p['faktor']));
           expect(faktor >= 2n).toBe(true);
-          expect(beq(toBig(task), { n: (operanden[0] as bigint) * faktor, d: 1n })).toBe(true);
+          expect(beq(toBig(task), { n: (operanden[0] as BigRat).n * faktor, d: (operanden[0] as BigRat).d })).toBe(true);
         }
         if (art === 'teilung') {
           const divisor = BigInt(Number(p['divisor']));
           expect(divisor >= 2n).toBe(true);
-          expect((operanden[0] as bigint) % divisor).toBe(0n);
+          expect(beq({ n: toBig(task).n * divisor, d: toBig(task).d }, operanden[0] as BigRat)).toBe(true);
         }
         if (typeof p['faktor'] === 'string' || typeof p['divisor'] === 'number') {
           expect(refUnit(einheit).kind).toBeTruthy();
@@ -432,6 +438,7 @@ function checkFamilyLimits(task: MathTask): void {
         expect(wert1.d).toBe(1n);
         expect(wert1.n % menge1).toBe(0n);
         expect(task.expected.d).toBe(1);
+        expect(menge2).not.toBe(menge1);
         expect(task.variant).toBe(menge2 > menge1 ? 'vervielfachen' : 'teilen');
       }
       if (task.difficulty === 3 && task.variant === 'dreisatz-tabelle') {

@@ -280,7 +280,7 @@ interface AnteilKontext {
 
 const ANTEIL_KONTEXTE: readonly AnteilKontext[] = [
   {
-    satz1: (a) => `In der Klasse 6b fahren ${a} der Schülerinnen und Schüler mit dem Fahrrad zur Schule.`,
+    satz1: (a) => `In der Klasse 7b fahren ${a} der Schülerinnen und Schüler mit dem Fahrrad zur Schule.`,
     satz2: (b) => `Davon tragen ${b} einen Fahrradhelm.`,
     frage: 'Welcher Anteil der ganzen Klasse fährt mit dem Fahrrad und trägt einen Helm?',
     antwort: (r) => `${r} der Klasse fahren mit dem Fahrrad und tragen einen Helm.`,

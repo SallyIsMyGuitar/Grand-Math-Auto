@@ -2,14 +2,14 @@
 // LehrplanPLUS Realschule 5, Lernbereich 6 „Daten“. Aufgabenformen nach E-05e: ablesen, auswerten (kein Diagrammeditor).
 //
 // Niveau 1: Wert ablesen; Unterschied zweier Werte (alle Gitterlinien beschriftet).
-// Niveau 2: Summe aller Werte; Eintrag mit dem größten bzw. kleinsten Wert (Auswahl).
+// Niveau 2: Summe aller Werte; zwei Werte zusammen mit einem dritten vergleichen.
 // Niveau 3: Wert auf einer unbeschrifteten Gitterlinie ablesen; Unterschied zwischen größtem und kleinstem Wert.
 // Alle Werte liegen exakt auf Gitterlinien (AF10); das Diagramm zeigt keine Zahlenwerte an den Säulen.
 
 import type { DiagrammFigure } from '../types';
 import type { RandomSource } from '../random';
 import type { ZwDraft } from './zwHelpers';
-import { optionen, satz, waehle, zwGenerator } from './zwHelpers';
+import { satz, waehle, zwGenerator } from './zwHelpers';
 
 const GENERATOR_ID = 'M05-DAT-01';
 
@@ -26,18 +26,18 @@ interface Kontext {
   readonly frage: (k: string) => string;
   readonly mehr: (a: string, b: string) => string;
   readonly gesamt: string;
-  readonly extrem: (meiste: boolean) => string;
+  readonly zusammen: (a: string, b: string, c: string) => string;
   readonly antwort: (k: string, w: string) => string;
 }
 
 /** Kontext „Anzahl je Tag/Monat“: am Montag, im Januar. */
-function zeitKontext(id: string, titel: string, katBez: string, kurz: string[], lang: string[], praep: string, ding: string, einzahl: string, verb: string, schritte: number[], frageWort: string): Kontext {
+function zeitKontext(id: string, titel: string, katBez: string, kurz: string[], lang: string[], praep: string, ding: string, einzahl: string, verb: string, schritte: number[]): Kontext {
   return {
     id, titel, katBez, kurz, lang, achse: 'Anzahl', ding, einzahl, schritte,
     frage: (k) => `Wie viele ${ding} wurden ${praep} ${k} ${verb}?`,
     mehr: (a, b) => `Wie viele ${ding} wurden ${praep} ${a} mehr ${verb} als ${praep} ${b}?`,
     gesamt: `Wie viele ${ding} wurden insgesamt ${verb}?`,
-    extrem: (m) => `${frageWort} wurden die ${m ? 'meisten' : 'wenigsten'} ${ding} ${verb}?`,
+    zusammen: (a, b, c) => `Wie viele ${ding} wurden ${praep} ${a} und ${praep} ${b} zusammen mehr ${verb} als ${praep} ${c}?`,
     antwort: (k, w) => `${praep.replace(/^./, (c) => c.toUpperCase())} ${k} ${w.startsWith('1 ') ? 'wurde' : 'wurden'} ${w} ${verb}.`,
   };
 }
@@ -45,16 +45,16 @@ function zeitKontext(id: string, titel: string, katBez: string, kurz: string[], 
 const TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
 const KONTEXTE: readonly Kontext[] = [
-  zeitKontext('brezen', 'Verkaufte Brezen', 'Wochentag', ['Mo', 'Di', 'Mi', 'Do', 'Fr'], TAGE.slice(0, 5), 'am', 'Brezen', 'Breze', 'verkauft', [5, 10], 'An welchem Tag'),
-  zeitKontext('freibad', 'Besucher im Freibad', 'Wochentag', ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], TAGE, 'am', 'Besucher', 'Besucher', 'gezählt', [20, 50], 'An welchem Tag'),
-  zeitKontext('buecher', 'Ausgeliehene Bücher der Stadtbibliothek', 'Monat', ['Jan', 'Feb', 'Mär', 'Apr', 'Mai'], ['Januar', 'Februar', 'März', 'April', 'Mai'], 'im', 'Bücher', 'Buch', 'ausgeliehen', [10, 25], 'In welchem Monat'),
+  zeitKontext('brezen', 'Verkaufte Brezen', 'Wochentag', ['Mo', 'Di', 'Mi', 'Do', 'Fr'], TAGE.slice(0, 5), 'am', 'Brezen', 'Breze', 'verkauft', [5, 10]),
+  zeitKontext('freibad', 'Besucher im Freibad', 'Wochentag', ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], TAGE, 'am', 'Besucher', 'Besucher', 'gezählt', [20, 50]),
+  zeitKontext('buecher', 'Ausgeliehene Bücher der Stadtbibliothek', 'Monat', ['Jan', 'Feb', 'Mär', 'Apr', 'Mai'], ['Januar', 'Februar', 'März', 'April', 'Mai'], 'im', 'Bücher', 'Buch', 'ausgeliehen', [10, 25]),
   {
-    id: 'sport', titel: 'Lieblingssportarten der Klasse 5b', katBez: 'Sportart', kurz: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'], lang: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'],
+    id: 'sport', titel: 'Lieblingssportarten der Klasse 7b', katBez: 'Sportart', kurz: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'], lang: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'],
     achse: 'Anzahl der Kinder', ding: 'Kinder', einzahl: 'Kind', schritte: [1],
     frage: (k) => `Wie viele Kinder haben ${k} als Lieblingssportart genannt?`,
     mehr: (a, b) => `Wie viele Kinder mehr haben ${a} als ${b} genannt?`,
     gesamt: 'Wie viele Kinder haben insgesamt eine Lieblingssportart genannt?',
-    extrem: (m) => `Welche Sportart haben die ${m ? 'meisten' : 'wenigsten'} Kinder genannt?`,
+    zusammen: (a, b, c) => `Um wie viele Kinder ist die Gruppe, die ${a} oder ${b} genannt hat, größer als die Gruppe, die ${c} genannt hat?`,
     antwort: (k, w) => `${w} ${w.startsWith('1 ') ? 'hat' : 'haben'} ${k} genannt.`,
   },
   {
@@ -63,7 +63,7 @@ const KONTEXTE: readonly Kontext[] = [
     frage: (k) => `Wie viele Tore hat ${k} erzielt?`,
     mehr: (a, b) => `Wie viele Tore hat ${a} mehr erzielt als ${b}?`,
     gesamt: 'Wie viele Tore haben die Spielerinnen insgesamt erzielt?',
-    extrem: (m) => `Welche Spielerin hat die ${m ? 'meisten' : 'wenigsten'} Tore erzielt?`,
+    zusammen: (a, b, c) => `Wie viele Tore haben ${a} und ${b} zusammen mehr erzielt als ${c}?`,
     antwort: (k, w) => `${k} hat ${w} erzielt.`,
   },
 ];
@@ -178,21 +178,29 @@ function summe(rand: RandomSource): ZwDraft {
   };
 }
 
-function extrem(rand: RandomSource): ZwDraft {
+function zusammenVergleich(rand: RandomSource): ZwDraft {
   const d = daten(rand, 1);
-  const groesste = rand.bool();
-  const ziel = groesste ? Math.max(...d.vielfache) : Math.min(...d.vielfache);
-  const i = d.vielfache.indexOf(ziel);
-  const andere = waehle(rand, d.k.lang.filter((_, x) => x !== i), 3);
+  // Verglichen wird mit einem der drei größten Werte; die beiden Summanden sind zusammen immer größer.
+  const absteigend = d.vielfache.map((_, x) => x).sort((x, y) => d.vielfache[y]! - d.vielfache[x]!);
+  const paare = (c: number): [number, number][] =>
+    absteigend.flatMap((x, p) => absteigend.slice(p + 1).map((y): [number, number] => [x, y])).filter(([x, y]) => x !== c && y !== c && d.vielfache[x]! + d.vielfache[y]! > d.vielfache[c]!);
+  const c = rand.pick(absteigend.slice(0, 3).filter((x) => paare(x).length > 0));
+  const [i, j] = rand.pick(paare(c));
+  const [a, b, v] = [d.fig.werte[i]!, d.fig.werte[j]!, d.fig.werte[c]!];
   return {
-    variant: groesste ? 'groesster-wert' : 'kleinster-wert',
-    params: { kontext: d.k.id, art: d.fig.art, schritt: d.schritt, werte: d.fig.werte, groesste },
-    prompt: `Das Diagramm zeigt „${d.k.titel}“. Wähle aus: ${d.k.extrem(groesste)}`,
+    variant: 'zusammen-vergleich',
+    params: { kontext: d.k.id, art: d.fig.art, schritt: d.schritt, werte: d.fig.werte, i, j, c },
+    prompt: `Das Diagramm zeigt „${d.k.titel}“. ${d.k.zusammen(d.k.lang[i]!, d.k.lang[j]!, d.k.lang[c]!)}`,
     figure: d.fig,
-    antwort: { art: 'auswahl', optionen: optionen(d.k.lang[i]!, andere) },
-    hint1: { text: `Vergleiche die Längen ${SAEULE(d) === 'Säule' ? 'der Säulen' : 'der Balken'}.`, formula: null },
-    hint2: { text: `${groesste ? 'Am längsten' : 'Am kürzesten'} ist ${SAEULE(d) === 'Säule' ? 'die Säule' : 'der Balken'} mit dem ${groesste ? 'größten' : 'kleinsten'} Wert.`, formula: null },
-    solution: [satz(`${SAEULE(d) === 'Säule' ? 'Die Säule' : 'Der Balken'} für „${d.k.kurz[i]}“ ist ${groesste ? 'am längsten' : 'am kürzesten'} (${anz(d, d.fig.werte[i]!)}).`), satz(`Richtig ist: ${d.k.lang[i]}.`)],
+    antwort: { art: 'zahl', wert: a + b - v },
+    hint1: { text: `Lies zuerst die drei Werte ab: „${d.k.kurz[i]}“, „${d.k.kurz[j]}“ und „${d.k.kurz[c]}“.`, formula: null },
+    hint2: { text: `Der Abstand zwischen zwei Gitterlinien entspricht ${anz(d, d.schritt)}. Addiere die ersten beiden Werte und subtrahiere dann den dritten.`, formula: null },
+    solution: [
+      satz(`„${d.k.kurz[i]}“: ${anz(d, a)}; „${d.k.kurz[j]}“: ${anz(d, b)}; „${d.k.kurz[c]}“: ${anz(d, v)}.`),
+      { text: 'Zusammen:', formula: `${a} + ${b} = ${a + b}` },
+      { text: 'Unterschied:', formula: `${a + b} - ${v} = ${a + b - v}` },
+      satz(`Der Unterschied beträgt ${anz(d, a + b - v)}.`),
+    ],
   };
 }
 
@@ -220,6 +228,6 @@ function zwischenwert(rand: RandomSource): ZwDraft {
 
 export const dat01 = zwGenerator(GENERATOR_ID, 'RS-M5-LB6', 5, [
   (r) => (r.bool() ? ablesen(r) : unterschied(r, 'unterschied', 1)),
-  (r) => (r.bool() ? summe(r) : extrem(r)),
+  (r) => (r.bool() ? summe(r) : zusammenVergleich(r)),
   (r) => (r.bool() ? zwischenwert(r) : unterschied(r, 'spannweite', 2)),
 ]);

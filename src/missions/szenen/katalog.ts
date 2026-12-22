@@ -371,12 +371,12 @@ const schule: Szene = {
         `Der Boden des quadratischen Kunstraums wird neu versiegelt. Der Raum hat die Seitenlänge ${l(p.a)}. Berechne den Flächeninhalt des Bodens.`,
     }, [5, 15]),
     'M05-INT-03': ganzzahl(kasse({
-      kasse: 'Die Klassenkasse der 5b',
+      kasse: 'Die Klassenkasse der 7b',
       einnahme: (n, je) => `${n} Kinder zahlen je ${je} € in die Klassenkasse ein.`,
       ausgabe: (n, je) => `Für ${n} Eintrittskarten werden je ${je} € aus der Klassenkasse bezahlt.`,
       einzelEinnahme: (b) => `Beim Kuchenverkauf kommen ${b} € dazu.`,
       einzelAusgabe: (b) => `Für Bastelmaterial werden ${b} € ausgegeben.`,
-      vergleich: (a, b) => `Die Klassenkasse der 5a steht bei ${eur(a)}, die der 5b bei ${eur(b)}. Um wie viel Euro steht die 5a besser da?`,
+      vergleich: (a, b) => `Die Klassenkasse der 7a steht bei ${eur(a)}, die der 7b bei ${eur(b)}. Um wie viel Euro steht die 7a besser da?`,
       verteilen: () => null,
     })),
     'M05-GRO-02': umrechnen([
@@ -509,7 +509,7 @@ const supermarkt: Szene = {
         bereich: [10, 20000, 'ct'],
         summe: (a, b) => `Ein Einkauf kostet ${a}, ein zweiter ${b}. Wie viel kosten beide zusammen?`,
         differenz: (a, b) => `Eine Kundin zahlt mit ${a}. Ihr Einkauf kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
-        vielfaches: (a, f) => `Eine Packung Nudeln kostet ${a}. Wie viel kosten ${f} Packungen?`,
+        vielfaches: (a, f) => `Eine Kiste Saft kostet ${a}. Wie viel kosten ${f} Kisten?`,
         teilung: (a, d) => `${a} Wechselgeld werden gleichmäßig auf ${d} Kassen verteilt. Wie viel kommt in jede Kasse?`,
       },
     ]),
@@ -532,8 +532,8 @@ const baumarkt: Szene = {
         `Für eine quadratische Rasenfläche mit der Seitenlänge ${l(p.a)} wird Rollrasen gekauft. Berechne den Flächeninhalt der Rasenfläche.`,
     }, [3, 15]),
     'M05-GEO-03': figur('dm', {
-      'quadrate-zaehlen': () =>
-        'Ein Fliesenspiegel ist aus quadratischen Fliesen gelegt. Jedes Kästchen der Abbildung ist eine Fliese mit der Kantenlänge 1 dm. Bestimme den Flächeninhalt des Fliesenspiegels.',
+      'quadrate-zaehlen': (p, l) =>
+        `Ein Fliesenspiegel ist aus quadratischen Fliesen gelegt. Jedes Kästchen der Abbildung ist eine Fliese mit der Kantenlänge ${l(p.kaestchen)}. Bestimme den Flächeninhalt des Fliesenspiegels.`,
     }),
     'M06-GEO-02': figur('cm', {
       'flaeche-a': () =>
@@ -639,7 +639,7 @@ const autowerkstatt: Szene = {
         s: ['Die Hebebühne hebt ein Auto in etwa 20 … hoch.'],
         min: ['Ein Ölwechsel dauert etwa 30 …'],
         h: ['Eine große Inspektion dauert etwa 3 …'],
-        d: ['Auf ein bestelltes Ersatzteil wartet man manchmal 5 …'],
+        d: ['Ein Ersatzteil aus Übersee ist mit dem Schiff etwa 40 … unterwegs.'],
         ct: ['Eine Unterlegscheibe kostet etwa 10 …'],
         '€': ['Ein Satz Wischerblätter kostet etwa 25 …'],
         'mℓ': ['Ein Lackstift enthält etwa 10 …'],
@@ -901,8 +901,8 @@ const bauernhof: Szene = {
   name: 'Bauernhof',
   einkleider: {
     'M05-GEO-03': figur('m', {
-      'quadrate-zaehlen': () =>
-        'Auf dem Hofplan ist ein Gemüsegarten eingezeichnet. Jedes Kästchen der Abbildung steht für ein Quadrat mit der Seitenlänge 1 m. Bestimme den Flächeninhalt des Gartens.',
+      'quadrate-zaehlen': (p, l) =>
+        `Auf dem Hofplan ist ein Gemüsegarten eingezeichnet. Jedes Kästchen der Abbildung steht für ein Quadrat mit der Seitenlänge ${l(p.kaestchen)}. Bestimme den Flächeninhalt des Gartens.`,
     }),
     'M06-FRAC-01': bruch({
       einGanzes: 'Ein Acker',
@@ -955,9 +955,9 @@ const laden: Szene = {
       {
         einheiten: ['€', 'ct'],
         bereich: [10, 10000, 'ct'],
-        summe: (a, b) => `Ein Kunde kauft Brot für ${a} und Butter für ${b}. Wie viel muss er zahlen?`,
+        summe: (a, b) => `Ein Kunde kauft Lebensmittel für ${a} und Putzmittel für ${b}. Wie viel muss er zahlen?`,
         differenz: (a, b) => `Eine Kundin zahlt mit ${a}. Ihr Einkauf kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
-        vielfaches: (a, f) => `Ein Glas Gurken kostet ${a}. Wie viel kosten ${f} Gläser?`,
+        vielfaches: (a, f) => `Ein Glas Honig kostet ${a}. Wie viel kosten ${f} Gläser?`,
         teilung: (a, d) => `${a} Wechselgeld werden gleichmäßig auf ${d} Kassenfächer verteilt. Wie viel kommt in jedes Fach?`,
       },
       {
@@ -1005,7 +1005,7 @@ const marktObst: Szene = {
       {
         einheiten: ['€', 'ct'],
         bereich: [50, 3000, 'ct'],
-        summe: (a, b) => `Ein Kunde kauft Äpfel für ${a} und Birnen für ${b}. Wie viel muss er zahlen?`,
+        summe: (a, b) => `Ein Kunde kauft Obst für ${a} und Gemüse für ${b}. Wie viel muss er zahlen?`,
         differenz: (a, b) => `Eine Kundin zahlt mit ${a}. Ihr Obst kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
         vielfaches: (a, f) => `Eine Schale Erdbeeren kostet ${a}. Wie viel kosten ${f} Schalen?`,
       },
@@ -1037,17 +1037,21 @@ const marktKaese: Szene = {
   })),
 };
 
-/** Blumenstand: nur natürliche Zahlen (Anzahlen von Blumen). */
+/** Blumenstand: Standkasse mit Einnahmen und Ausgaben (ganze Zahlen). */
 const marktBlumen: Szene = {
   name: 'Blumenstand',
-  einkleider: fuer(['M05-INT-02', 'M05-INT-03'], ganzzahl({
-    mal: (n, je) => (je < 1 ? null : `Am Blumenstand werden ${n} Sträuße mit je ${stk(je, 'Tulpe', 'Tulpen')} gebunden. Wie viele Tulpen braucht man?`),
-    geteilt: (g, n) => (g < 1 ? null : `${g} Rosen werden gleichmäßig auf ${n} Sträuße verteilt. Wie viele Rosen kommen in jeden Strauß?`),
-    startPlus: (s, n, je) =>
-      s < 0 || je < 1 ? null : `Im Eimer stehen ${s} Sonnenblumen. Dazu kommen ${n} Bund mit je ${stk(je, 'Sonnenblume', 'Sonnenblumen')}. Wie viele Sonnenblumen stehen dann im Eimer?`,
-    startMinus: (s, n, je) =>
-      s < n * je ? null : `Am Morgen hat der Stand ${s} Tulpen. Verkauft werden ${n} Sträuße mit je ${stk(je, 'Tulpe', 'Tulpen')}. Wie viele Tulpen sind dann noch übrig?`,
-  })),
+  einkleider: fuer(['M05-INT-02', 'M05-INT-03'], ganzzahl(kasse({
+    kasse: 'Die Kasse am Blumenstand',
+    einnahme: (n, je) => `${n} Kundinnen und Kunden kaufen je einen Strauß für ${je} €.`,
+    ausgabe: (n, je) => `Für ${n} Bund Rosen werden der Gärtnerei je ${je} € aus der Kasse am Blumenstand bezahlt.`,
+    einzelEinnahme: (b) => `Für einen großen Strauß kommen ${b} € dazu.`,
+    einzelAusgabe: (b) => `Für Schleifenband werden ${b} € ausgegeben.`,
+    vergleich: (a, b) => `Am Vormittag stand die Kasse am Blumenstand bei ${eur(a)}, am Mittag bei ${eur(b)}. Um wie viel Euro war der Stand am Vormittag höher?`,
+    verteilen: (g, n) =>
+      g > 0
+        ? null
+        : `Die Standmiete steht mit ${eur(g)} im Kassenbuch des Blumenstands. Sie wird gleichmäßig auf ${n} Markttage verteilt. Welcher Betrag steht für jeden Markttag im Kassenbuch?`,
+  }))),
 };
 
 const marktHonig: Szene = {
@@ -1315,11 +1319,11 @@ const pfarrhaus: Szene = {
     }),
     'M05-GRO-03': rechnen([
       {
-        einheiten: ['ct'],
-        bereich: [20, 2000, 'ct'],
-        summe: (a, b) => `Beim Pfarrfest kauft ein Kind ein Stück Kuchen für ${a} und eine Limo für ${b}. Wie viel zahlt es zusammen?`,
-        differenz: (a, b) => `Ein Kind hat ${a} dabei und kauft am Kuchenstand für ${b} ein. Wie viel Geld bleibt übrig?`,
-        vielfaches: (a, f) => `Ein Stück Kuchen kostet beim Pfarrfest ${a}. Wie viel kosten ${f} Stück?`,
+        einheiten: ['€'],
+        bereich: [1, 60, '€'],
+        summe: (a, b) => `Beim Pfarrfest gibt eine Familie am Kuchenstand ${a} und am Getränkestand ${b} aus. Wie viel zahlt sie zusammen?`,
+        differenz: (a, b) => `Eine Familie hat ${a} dabei und kauft am Kuchenstand für ${b} ein. Wie viel Geld bleibt übrig?`,
+        vielfaches: (a, f) => `Ein Los mit Getränkegutschein kostet beim Pfarrfest ${a}. Wie viel kosten ${f} Lose?`,
       },
       {
         einheiten: ['€'],
@@ -1367,7 +1371,7 @@ const post: Szene = {
         m: ['Der Schalterraum ist etwa 8 … lang.'],
         km: ['Die Zustelltour ist etwa 25 … lang.'],
         s: ['Das Abstempeln eines Briefs dauert etwa 2 …'],
-        min: ['Am Schalter wartet man etwa 10 …'],
+        min: ['Die Mittagspause am Schalter dauert etwa 45 …'],
         h: ['Die Post hat samstags etwa 3 … geöffnet.'],
         d: ['Ein Paket ins Ausland ist etwa 5 … unterwegs.'],
         ct: ['Eine Postkarte kostet etwa 95 … Porto.'],
@@ -1393,12 +1397,12 @@ const post: Szene = {
         teilung: (a, d) => `Ein Postsack mit ${d} gleich schweren Paketen wiegt ${a}. Wie viel wiegt ein Paket?`,
       },
       {
-        einheiten: ['ct'],
-        bereich: [5, 10000, 'ct'],
-        summe: (a, b) => `Eine Kundin kauft eine Briefmarke für ${a} und eine für ${b}. Wie viel zahlt sie zusammen?`,
+        einheiten: ['€'],
+        bereich: [1, 100, '€'],
+        summe: (a, b) => `Eine Kundin verschickt zwei Pakete. Das Porto beträgt ${a} und ${b}. Wie viel zahlt sie zusammen?`,
         differenz: (a, b) => `Ein Kunde zahlt mit ${a}. Das Porto kostet ${b}. Wie viel Wechselgeld bekommt er?`,
-        vielfaches: (a, f) => `Eine Briefmarke kostet ${a}. Wie viel kosten ${f} Briefmarken?`,
-        teilung: (a, d) => `${d} gleiche Briefmarken kosten zusammen ${a}. Wie viel kostet eine Briefmarke?`,
+        vielfaches: (a, f) => `Ein Päckchen kostet ${a} Porto. Wie viel kosten ${f} gleiche Päckchen?`,
+        teilung: (a, d) => `${d} gleiche Pakete kosten zusammen ${a} Porto. Wie viel kostet ein Paket?`,
       },
     ]),
     'M05-GRO-02': umrechnen([
@@ -1472,8 +1476,8 @@ const schreinerei: Szene = {
     'M05-WIN-01': satz('Herr Hobel prüft eine Ecke an einem Werkstück.', 'Herr Hobel hat zwei Leisten aneinandergelegt und den Winkel dazwischen markiert.'),
     'M05-WIN-02': satz('Auf einer Holzplatte kreuzen sich zwei Sägeschnitte.', 'Herr Hobel hat zwei gerade Linien über ein Brett gezogen.'),
     'M05-GEO-03': figur('dm', {
-      'quadrate-zaehlen': () =>
-        'Frau Säge legt eine Tischplatte aus quadratischen Holzstücken. Jedes Kästchen der Abbildung ist ein Holzstück mit der Kantenlänge 1 dm. Bestimme den Flächeninhalt der Tischplatte.',
+      'quadrate-zaehlen': (p, l) =>
+        `Frau Säge legt eine Tischplatte aus quadratischen Holzstücken. Jedes Kästchen der Abbildung ist ein Holzstück mit der Kantenlänge ${l(p.kaestchen)}. Bestimme den Flächeninhalt der Tischplatte.`,
     }),
     'M06-GEO-02': figur('cm', {
       'flaeche-a': () =>
@@ -1793,7 +1797,7 @@ const anglerhuette: Szene = {
         cm: ['Eine Forelle ist etwa 35 … lang.'],
         m: ['Eine Angelrute ist etwa 3 … lang.'],
         km: ['Der Weg um den Weiher ist etwa 2 … lang.'],
-        min: ['Bis ein Fisch anbeißt, dauert es oft 20 …'],
+        min: ['Mit dem Fahrrad braucht man vom Marktplatz zum Weiher etwa 15 …'],
         h: ['Ein Angeltag dauert etwa 6 …'],
         'ℓ': ['Der Eimer für die Fische fasst etwa 10 …'],
       },
@@ -1860,8 +1864,8 @@ const lagerflaeche: Szene = {
         `Ein quadratischer Stellplatz für Paletten hat die Seitenlänge ${l(p.a)}. Berechne den Flächeninhalt des Stellplatzes.`,
     }, [2, 20]),
     'M05-GEO-03': figur('dm', {
-      'quadrate-zaehlen': () =>
-        'Ein Stück der Lagerfläche ist mit quadratischen Pflastersteinen ausgelegt. Jedes Kästchen der Abbildung ist ein Stein mit der Kantenlänge 1 dm. Bestimme den Flächeninhalt des gepflasterten Stücks.',
+      'quadrate-zaehlen': (p, l) =>
+        `Ein Stück der Lagerfläche ist mit quadratischen Steinplatten ausgelegt. Jedes Kästchen der Abbildung ist eine Platte mit der Kantenlänge ${l(p.kaestchen)}. Bestimme den Flächeninhalt des ausgelegten Stücks.`,
     }),
   },
 };
