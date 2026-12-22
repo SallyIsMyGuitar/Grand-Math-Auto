@@ -7,7 +7,7 @@ import type { WeltId } from './world/welten';
 import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
 import { istNeuesSpiel, ProgressStore, sitzungVerbinden, sitzungWiederherstellen } from './progress';
 import { FIGUR_EREIGNIS, Figurenauswahl } from './ui/figurenauswahl';
-import { standLesen } from './tutorial/merker';
+import { merkerLoeschen, standLesen } from './tutorial/merker';
 import { stilWahl } from './scenes/glatt/stil';
 
 function start(): void {
@@ -26,7 +26,7 @@ function start(): void {
   // GRAFIK-06: Startbildschirm. Die Spielinstanz entsteht erst mit der Wahl einer Welt; bei der Rückkehr über das Pausemenü
   // bleibt sie pausiert erhalten und wird bei erneuter Wahl derselben Welt fortgesetzt. W2-2: Es gibt höchstens eine Instanz
   // (Speicher auf dem iPad); die Wahl einer anderen Welt beendet die laufende. Fortschritt und XP bleiben, Position und ein
-  // angefangener Auftrag nicht.
+  // angefangener Auftrag nicht. AR-S01: Auch das Laden eines Codes beendet sie, damit nichts vom alten Stand weiterläuft.
   let app: AppInstance | null = null;
   let aktiveWelt: WeltId = 'zahlenheim';
   // `?welt=…` (nur E2E-Build) ersetzt die Karte hinter Welt 1.
@@ -65,7 +65,11 @@ function start(): void {
       return;
     }
     weltStarten(welt);
-  }, progress);
+  }, progress, () => {
+    // AR-S01: Geladen wird wie in einem neuen Tab: ohne laufende Welt und ohne begonnene Einführung.
+    if (app && !app.zerstoert) app.destroy();
+    merkerLoeschen();
+  });
   function weltStarten(welt: WeltId): void {
     auswahl.verbergen();
     if (app && !app.zerstoert) app.destroy();

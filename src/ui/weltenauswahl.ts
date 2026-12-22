@@ -8,7 +8,7 @@
  */
 
 import { rechtslinks } from '../rechtliches/links';
-import { BLOCK_WELTEN, WELT_LISTEN, weltBegonnen, decodeProgress, rankFor, starCount, type ProgressStore } from '../progress';
+import { BLOCK_WELTEN, WELT_LISTEN, weltBegonnen, decodeProgress, rankFor, starCount, type ProgressState, type ProgressStore } from '../progress';
 import { MAP_REGISTRY, type MapEntry } from '../world/maps';
 import { WELT_IDS, type WeltId } from '../world/welten';
 import { PORTRAETS } from './portraits';
@@ -54,8 +54,11 @@ export class Weltenauswahl {
   /** Karte, die den Fokus erhält: zuerst Welt 1, danach die zuletzt gewählte Welt. */
   private start: HTMLButtonElement;
   private zerstoert = false;
-  /** SP-2: Bestätigung zum Ersetzen ungesicherten Fortschritts angefordert. */
-  private ersetzenBestaetigen = false;
+  /**
+   * SP-2: Bestätigung zum Ersetzen ungesicherten Fortschritts angefordert. Sie gilt nur für den Code und den Stand, zu denen
+   * die Warnung erschien (AR-S02); `ProgressStore` legt bei jeder Änderung ein neues Zustandsobjekt an.
+   */
+  private bestaetigung: { readonly code: string; readonly stand: ProgressState } | null = null;
   private readonly aufraeumen: (() => void)[] = [];
   /** Vorheriger `inert`-Zustand der gesperrten Geschwister (Spiel, HUD) während der modalen Auswahl. */
   private gesperrt: { el: HTMLElement; inert: boolean }[] = [];
@@ -73,6 +76,8 @@ export class Weltenauswahl {
     onWelt: (welt: WeltId) => void,
     /** SP-2: Fortschritt der Sitzung für „Spielstand laden“; ohne Angabe entfällt der Bereich. */
     private readonly fortschritt: ProgressStore | null = null,
+    /** AR-S01: Ein Code hat den Fortschritt ersetzt; eine laufende Welt gehört noch zum alten Stand. */
+    private readonly onGeladen: () => void = () => {},
   ) {
     root.innerHTML = `
       <section class="weltenauswahl" data-testid="weltenauswahl" role="dialog" aria-modal="true" aria-labelledby="wa-titel" aria-describedby="wa-hinweis">
@@ -125,32 +130,39 @@ export class Weltenauswahl {
     if (!knopf || !form || !eingabe || !status || !this.fortschritt) return;
     const store = this.fortschritt;
     const umschalten = (): void => {
-      form.hidden = !form.hidden;
-      knopf.setAttribute('aria-expanded', String(!form.hidden));
-      if (!form.hidden) eingabe.focus({ preventScroll: true });
+      if (!form.hidden) {
+        this.ladenSchliessen();
+        return;
+      }
+      form.hidden = false;
+      knopf.setAttribute('aria-expanded', 'true');
+      eingabe.focus({ preventScroll: true });
     };
     const absenden = (e: Event): void => {
       e.preventDefault();
       const r = decodeProgress(eingabe.value);
       if (!r.ok) {
         status.textContent = r.message;
-        this.ersetzenBestaetigen = false;
+        this.bestaetigung = null;
         return;
       }
-      if (store.unsaved && !this.ersetzenBestaetigen) {
-        this.ersetzenBestaetigen = true;
+      const bestaetigt = this.bestaetigung?.code === eingabe.value && this.bestaetigung.stand === store.state;
+      if (store.unsaved && !bestaetigt) {
+        this.bestaetigung = { code: eingabe.value, stand: store.state };
         status.textContent = 'Dein aktueller Fortschritt ist noch nicht gesichert und wird ersetzt. Tippe zum Bestätigen noch einmal auf „Laden“.';
         return;
       }
-      this.ersetzenBestaetigen = false;
+      this.bestaetigung = null;
       store.replace(r.state);
+      this.onGeladen();
       const rang = rankFor(r.state.xp);
       const weitere = BLOCK_WELTEN.filter((w) => weltBegonnen(r.state, w));
       const sterne = [...weitere, 'zahlenheim' as const].reduce((n, w) => n + starCount(r.state, w), 0);
       status.textContent = `Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${sterne} von ${WELT_LISTEN.zahlenheim.teachers.length * 3 + weitere.reduce((n, w) => n + WELT_LISTEN[w].teachers.length * 3, 0)} Sternen. Wähle jetzt deine Welt.`;
     };
     const eingabeGeaendert = (): void => {
-      this.ersetzenBestaetigen = false;
+      if (this.bestaetigung) status.textContent = '';
+      this.bestaetigung = null;
     };
     knopf.addEventListener('click', umschalten);
     form.addEventListener('submit', absenden);
@@ -160,6 +172,16 @@ export class Weltenauswahl {
       () => form.removeEventListener('submit', absenden),
       () => eingabe.removeEventListener('input', eingabeGeaendert),
     );
+  }
+
+  /** Schließt das Formular; Bestätigung und Meldung verfallen, der eingegebene Code bleibt stehen. */
+  private ladenSchliessen(): void {
+    this.bestaetigung = null;
+    const form = this.root.querySelector<HTMLFormElement>('[data-testid="wa-laden-form"]');
+    if (!form) return;
+    form.hidden = true;
+    this.root.querySelector('[data-testid="wa-laden-knopf"]')!.setAttribute('aria-expanded', 'false');
+    this.root.querySelector('[data-testid="wa-laden-status"]')!.textContent = '';
   }
 
   get sichtbar(): boolean {
@@ -180,6 +202,7 @@ export class Weltenauswahl {
   verbergen(): void {
     if (this.zerstoert) return;
     if (this.bereich.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    this.ladenSchliessen();
     this.root.hidden = true;
     this.hintergrundSperren(false);
   }
