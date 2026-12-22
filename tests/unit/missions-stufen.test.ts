@@ -142,11 +142,12 @@ describe('Q08: Malpunkt auf den Stufen 2 und 3 (E-03d)', () => {
               expect(() => katex.renderToString(f, { throwOnError: true, strict: 'ignore' }), ort).not.toThrow();
               for (const teil of f.split(',\\; ')) {
                 const seiten = teil.split(' = ');
-                if (seiten.length === 2) expect(seiten[0]!.trim(), `${ort}: ${f}`).not.toBe(seiten[1]!.trim());
+                // Wahre Zahlaussagen („12 = 12“ in der Probe, „−4 = −4“ beim Vergleichen) sind Teil des Rechenwegs.
+                if (seiten.length === 2 && !/^-?[\d{},]+$/.test(seiten[0]!.trim())) expect(seiten[0]!.trim(), `${ort}: ${f}`).not.toBe(seiten[1]!.trim());
               }
             }
             for (const s of texte(t)) expect(s, ort).not.toMatch(/(?<![A-Za-zÄÖÜäöüß])\d\s*·\s*x(?![A-Za-zÄÖÜäöüß])/);
-            expect({ ...t, fingerprint: '', prompt: '', promptFormula: '', hint1: null, hint2: null, solution: null, choices: null }, ort).toEqual({
+            expect({ ...t, fingerprint: '', prompt: '', promptFormula: '', hint1: null, hint2: null, solution: null, choices: null, eingabe: null }, ort).toEqual({
               ...alt,
               fingerprint: '',
               prompt: '',
@@ -155,6 +156,7 @@ describe('Q08: Malpunkt auf den Stufen 2 und 3 (E-03d)', () => {
               hint2: null,
               solution: null,
               choices: null,
+              eingabe: null, // Vorlagen und Schritte folgen derselben Malpunktregel (GK-1)
             });
             if (t.choices) {
               expect(new Set(t.choices.map((c) => `${c.text}|${c.formula ?? ''}`)).size, ort).toBe(t.choices.length);

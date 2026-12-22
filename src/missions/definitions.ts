@@ -6,6 +6,7 @@ import { marktMissionRecipes } from './marktRecipes';
 import { npcMissionRecipes, weltMissionRecipes } from './npcRecipes';
 import { welten34MissionRecipes } from './welten34Recipes';
 import { stufenMissionRecipes } from './stufenRecipes';
+import { grundwissenMissionRecipes } from './grundwissenRecipes';
 import { termstadtMissionRecipes } from './termstadtRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
 
@@ -155,6 +156,8 @@ export const missionRecipes: readonly MissionRecipe[] = [
   ...marktMissionRecipes,
   // Termstadt (W2-6): vorläufig angeboten, Prüfvorlage noch nicht abgenommen (W2-E8).
   ...termstadtMissionRecipes,
+  // Grundwissen Jgst. 5 und 6 (GK-2 bis GK-6): gesperrt bis zur Abnahme der Prüfvorlagen.
+  ...grundwissenMissionRecipes,
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {
