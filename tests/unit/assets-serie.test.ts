@@ -275,10 +275,10 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     return { code: r.status, out: `${r.stdout}\n${r.stderr}`, signal: r.signal };
   };
 
-  it('GR-57: Ausgabevalidierung der Serie – vollständige Ausgabe besteht (Kontrolle, 420 Dateien)', { timeout: ZEIT }, () => {
+  it('GR-57: Ausgabevalidierung der Serie – vollständige Ausgabe besteht (Kontrolle, 432 Dateien)', { timeout: ZEIT }, () => {
     const r = validiere(ausgabe());
     expect(r.code, r.out).toBe(0);
-    expect(r.out).toContain('**Ausgabebestand (420 erwartete Dateien):** vollständig, keine unerwarteten Einträge, keine Symlinks');
+    expect(r.out).toContain('**Ausgabebestand (432 erwartete Dateien):** vollständig, keine unerwarteten Einträge, keine Symlinks');
     expect(r.out).toMatch(/bestanden · 366 Assets/);
   });
 
@@ -361,12 +361,12 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
       expect(r.stdout, ziel).not.toContain('**Ergebnis:**');
     }
     expect(existsSync(join(z, '..bericht.txt'))).toBe(false);
-    expect(validiere(z).code).toBe(0); // Bestand unverändert (420 Dateien, keine unerwartete Datei)
+    expect(validiere(z).code).toBe(0); // Bestand unverändert (432 Dateien, keine unerwartete Datei)
     const aussen = mkdtempSync(join(tmpdir(), 'gma-serie-bericht-'));
     temp.push(aussen);
     const r = lauf('pruefen.mjs', ['--manifest', 'serie', '--ziel', z, '--ausgabe', '--bericht', join(aussen, '..bericht.txt')]);
     expect(r.code, r.out).toBe(0);
-    expect(readFileSync(join(aussen, '..bericht.txt'), 'utf8')).toContain('**Ausgabebestand (420 erwartete Dateien):** vollständig');
+    expect(readFileSync(join(aussen, '..bericht.txt'), 'utf8')).toContain('**Ausgabebestand (432 erwartete Dateien):** vollständig');
   });
 
   it('GR-57: Sollbestand der Serie entspricht exakt den eingecheckten erzeugten Dateien', () => {
@@ -376,7 +376,7 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     const SOLLBESTAND = JSON.parse(r.stdout) as string[];
     const ist = [...hashes(ROOT, ['art/serie', 'art/atlas', DOK]).keys()].filter((f) => !f.endsWith('.md')).sort();
     expect(SOLLBESTAND).toEqual(ist);
-    expect(SOLLBESTAND).toHaveLength(420);
+    expect(SOLLBESTAND).toHaveLength(432);
   });
 
   it('eingecheckte Dateien sind nach allen Läufen unverändert', () => {

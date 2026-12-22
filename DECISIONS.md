@@ -1844,3 +1844,9 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 |---|---|---|
 | EA-A1 | Auftrag des Game Directors vom 21.12.2026: „ist eine mission erfolgreich beendet, soll eine kurze animation wie in gta san andreas erscheinen“. | – |
 | EA-1 | Umsetzung (Go des Game Directors am 21.12.2026: „passe alles so an wie du es für richtig hältst, go“; Gestaltung dem Entwickler überlassen): großer Schriftzug „MISSION GESCHAFFT!“ in der vorhandenen Pixelschrift mit Titel und hochzählenden XP, etwa 4 s nach der Rückkehr in die Welt. Nur das Prinzip der Vorlage, keine fremde Schrift, Grafik oder Melodie. Gilt für alle vollständig bearbeiteten Aufträge (auch ohne Stern) und für Spezialmissionen nach dem Finale; nicht für Abbrüche, Zwischenschritte, Zugangsrätsel, Begebenheiten und Belohnungsspiele. Kein Ton, solange keine Audioimplementierung beauftragt ist (ZH-R08). | `src/ui/missionErfolg.ts`, `missionErfolg.css`, `hud.ts`, `einblendungen.ts` |
+
+## Platzhalter-Porträts der neuen Lehrkräfte (22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| PP-A1 | Auftrag des Game Directors vom 22.12.2026: „setze für die Portrais Platzhalter ein“. | – |
+| PP-1 | Umsetzung, **zur Abnahme**: zwölf skriptgezeichnete Porträts (128 × 128, Palette v2, Hintergrund S4/S3 wie O-5) nach dem Aussehen der Spielfiguren. Endung `_v0` kennzeichnet Platzhalter; für sie gilt die Mindestzahl von 16 Farben nicht. Endgültige Porträts kommen als `_v1`. Die Porträtreihe der Weltenauswahl zeigt weiter nur die acht Lehrkräfte Zahlenheims. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts` |

@@ -23,6 +23,8 @@ for (const [karte, id, name, titel, spezial] of [
     await frames(page, 3);
     await page.keyboard.press('KeyE');
     await expect(page.getByTestId('dialog-offer-title')).toHaveText(`${titel} – Stufe 1`);
+    // PP-1: Platzhalter-Porträt der neuen Lehrkraft geladen
+    await expect.poll(() => page.getByTestId('dialog-portrait').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth === 128)).toBe(true);
     await page.getByTestId('dialog-size-3').click();
     await page.getByTestId('dialog-accept').click();
     await expect(ov('root')).toHaveCount(1);

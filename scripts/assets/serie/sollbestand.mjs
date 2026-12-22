@@ -4,8 +4,8 @@ import { MANIFEST } from './manifest.mjs';
  * Vollständiger Sollbestand der Serienproduktion GRAFIK-04.2 (GR-55, auf die Serie übertragen mit GR-57):
  * 366 Serienassets unter art/serie/ (182 aus GRAFIK-04.2, 24 Lehrkraftbilder aus O-3, 160 Fahrzeugbilder aus F-1), 29 Dokumentationsausgaben unter docs/zahlenheim/grafik-04-2/
  * (Kontaktbögen und Erprobungsbögen je 1×/4×, Animationsvorschauen als GIF, Referenzkomposition 1×/2×/4×, Weltschicht 2×)
- * und 25 Auslieferungsdateien unter art/atlas/ (GRAFIK-05: Sprite-Atlas und Weltschicht je PNG + JSON, 6 UI-Grafiken,
- * acht Porträts (R-08, O-5), fünf Bilder der Weltenauswahl (WA-1), Schrift, OFL-Text) = 420 Dateien.
+ * und 37 Auslieferungsdateien unter art/atlas/ (GRAFIK-05: Sprite-Atlas und Weltschicht je PNG + JSON, 6 UI-Grafiken,
+ * acht Porträts (R-08, O-5), zwölf Platzhalter-Porträts (PP-1), fünf Bilder der Weltenauswahl (WA-1), Schrift, OFL-Text) = 432 Dateien.
  * Einzige Liste: produktion.mjs schreibt genau diese Pfade, pruefen.mjs --manifest serie --ausgabe vergleicht damit.
  * README, Prompt und Prüfbericht werden nicht erzeugt und gehören nicht zum Sollbestand.
  */
@@ -29,6 +29,9 @@ export const AUSLIEFERUNG_KOPIEN = [
   ['art/portraet/zh_por_herr-komma_v1.png', 'zh_por_herr-komma_v1.png'],
   ['art/portraet/zh_por_herr-unbekannt_v1.png', 'zh_por_herr-unbekannt_v1.png'],
   ['art/portraet/zh_por_herr-ziffer_v1.png', 'zh_por_herr-ziffer_v1.png'],
+  // PP-1: Platzhalter der neuen Lehrkräfte der Welten 2 bis 4 (scripts/portraet-platzhalter.mjs), unverändert ausgeliefert.
+  ...['frau-zirkel', 'herr-pfeil', 'herr-zins', 'frau-kehrwert', 'herr-gerade', 'herr-binom', 'frau-scheitel', 'frau-raute', 'herr-kathete', 'frau-wurzel', 'frau-kreisel', 'frau-strahl']
+    .map((id) => [`art/portraet/zh_por_${id}_v0.png`, `zh_por_${id}_v0.png`]),
   // WA-1: Bilder der Weltenauswahl, aus dem Spiel im glatten Stil aufgenommen (scripts/startbilder.mjs), unverändert ausgeliefert.
   ...['hintergrund', 'welt-1', 'welt-2', 'welt-3', 'welt-4'].map((n) => [`art/start/zh_start_${n}.webp`, `zh_start_${n}.webp`]),
   ['art/schrift/press-start-2p/PressStart2P-Regular.ttf', 'PressStart2P-Regular.ttf'],
