@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Meisterabzeichen aller vier Welten und Durchspieltest (MB-1, 22.12.2026)
+- Meisterabzeichen auch für Termstadt, Achsenburg und Wurzelburg, nach denselben vier Bedingungen wie in Zahlenheim (N41). Zielwerte entstehen aus den Listen der Welt. Das vierte Abzeichen bringt die Gesamtauszeichnung (N26) mit eigener Einblendung.
+- Abenteuerbuch, Reiter „Auszeichnungen“: ein Block je bekannter Welt; unbekannte Welten bleiben verborgen (N36). Der Spielstandscode ist unverändert, weil Abzeichen abgeleitet werden.
+- Spezialmissionen: Wer die Aufgaben eines Schritts abbricht, bekommt jetzt gesagt, wie sie neu starten (ein Stück weggehen und zurückkommen). Vorher blieb die Figur ohne Hinweis am Ziel stehen.
+- Abenteuerbuch: Die Nummer „10.“ in der Rangliste war links abgeschnitten.
+- Technik: Verdrahtung von Missionen, Spezialmissionen und Fortschritt aus `app.ts` nach `src/spielverdrahtung.ts` ausgelagert (ohne Phaser, Verhalten unverändert).
+- Tests: neu `durchspielbar.test.ts` (jede Welt vom Start bis zum Meisterabzeichen mit echter Bewegung und Antwortprüfung), E2E in `spielsystem-buch.spec.ts`.
+
 ## Unveröffentlicht – Termstadt: Gebäude, Orte und Spezialmissionen (W2-7, W2-8, 22.12.2026)
 - 27 betretbare Räume: alle 24 beschrifteten Gebäude, dazu Kuppel der Sternwarte, Geheimgang und Brückenkeller; 15 neue Raumgestaltungen, je Raum eine Person mit Auftrag und ein Gast.
 - Acht besondere Orte (vier hinter Zugangsrätseln) und acht Entdeckungen; versunkene Mühle und gestrandeter Lastkahn sind auf der Karte sichtbar.

@@ -94,6 +94,7 @@ describe('SpezialMotor (SP-6)', () => {
     m.update(600, 600);
     m.update(600, 600);
     expect(log.filter((e) => e.art === 'aufgaben')).toHaveLength(1);
+    expect(log.filter((e) => e.art === 'aufgaben_abgebrochen')).toHaveLength(1);
     m.update(300, 300);
     m.update(600, 600);
     expect(log.filter((e) => e.art === 'aufgaben')).toHaveLength(2);

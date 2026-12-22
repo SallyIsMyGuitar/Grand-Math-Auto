@@ -49,7 +49,9 @@ describe('Einblendungen', () => {
         { kind: 'special_unlocked', teacherId: 'frau-bruchmann' },
         { kind: 'special_done', teacherId: 'frau-bruchmann' },
         { kind: 'rank', rank: rankFor(100) },
-        { kind: 'master_badge' },
+        { kind: 'master_badge', welt: 'zahlenheim' },
+        { kind: 'master_badge', welt: 'wurzelburg' },
+        { kind: 'gesamtauszeichnung' },
       ],
       (id) => (id === 'ort-besonderer-hinterhof' ? 'Versteckter Hinterhof' : 'Weiher am Hofweg'),
     );
@@ -60,6 +62,8 @@ describe('Einblendungen', () => {
       { text: 'Spezialmission freigeschaltet: Frau Bruchmann' },
       { text: 'Neuer Rang: Spurensucher', zusatz: 'Spielstand im Menü sichern' },
       { text: 'Meisterabzeichen Zahlenheim!', zusatz: 'Spielstand im Menü sichern' },
+      { text: 'Meisterabzeichen Wurzelburg!', zusatz: 'Spielstand im Menü sichern' },
+      { text: 'Gesamtauszeichnung: alle vier Meisterabzeichen!', zusatz: 'Spielstand im Menü sichern' },
     ]);
   });
 });
