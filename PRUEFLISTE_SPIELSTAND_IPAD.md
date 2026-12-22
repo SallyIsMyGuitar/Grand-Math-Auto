@@ -2,6 +2,8 @@
 
 **Stand:** 22.12.2026 · **Status: noch nicht durchgeführt.** Die automatischen Tests (Chromium, WebKit-Emulation, Dauertest) ersetzen diese Prüfung nicht.
 
+**Automatischer Dauertest (22.12.2026, Chromium auf einem Rechner ohne Grafikkarte):** 30 Minuten in einem Tab, 23 Runden durch alle vier Welten, 92 Aufträge gelöst, 92-mal Code kopiert. Kein Fehler, kein Neuladen, kein Verlust; JS-Speicher 27 → 31 MB, Texturen gleichbleibend 93.
+
 **Gerät:** ein schulübliches iPad, wie es die Schülerinnen und Schüler nutzen, im Querformat, Safari, ohne Tastatur. Keine Namen notieren.
 
 | Angabe | Eintrag |
