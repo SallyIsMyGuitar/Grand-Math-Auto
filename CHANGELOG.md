@@ -6,7 +6,7 @@
 - M03, `M06-GW-17` `grundmenge-waehlen`: Bei der Kindergruppe ist die Null im Text ausgeschlossen.
 - M04: Zahlfelder nennen vorab die Schreibweise „ganze Zahl oder Dezimalzahl“, die Meldung bei einem Bruch ebenso. Die Auswertung ist unverändert.
 - M05: Der Satz über eine schon gezeichnete Vorderfläche entfällt.
-- Tests: `codex-review-mathe.test.ts`. **Die geänderten Aufgaben sind nicht fachlich freigegeben.**
+- Tests: `codex-review-mathe.test.ts`. Die geänderten Aufgaben hat der Game Director am 22.12.2026 fachlich abgenommen (CR-F1).
 
 ## Unveröffentlicht – Verdeckte und angeschnittene Beschriftungen (Abschlussreview B01, B02, 22.12.2026)
 - Koordinatensystem: Namen von Punkten und Geraden weichen beiden Achsenpfeilen aus. Punkte direkt neben einer Pfeilspitze bekommen ihren Namen quer zur Achse versetzt (`svgZusatz.ts`).
