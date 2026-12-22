@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Q16-Prüfung je Generatorfamilie (22.12.2026, nur Tests)
+- `tests/unit/q16-ggt.test.ts` prüft jede Generatorfamilie in einem eigenen Test statt alle in einem. Die Sammelprüfung überschritt mit 97 Familien in der CI das Zeitlimit von 5 s. Prüfumfang unverändert (200 Seeds × 3 Niveaus je Familie).
+
 ## Unveröffentlicht – Achsenburg und Wurzelburg spielbar (W3-2 bis W3-7, W4-2 bis W4-7, 21./22.12.2026, 0.9.0-prototype unverändert)
 - Welt 3 Achsenburg (7296 × 5504) und Welt 4 Wurzelburg (8192 × 6144) sind in der Weltenauswahl spielbar: je neun Stadtbereiche, Verkehr, Fußgänger und Zug.
 - Eigene Optik: Achsenburg mit Blech- und Schieferdächern in Blau und Grau, hellem Stein, Achsenkreuz und Koordinaten als Hausnummern; Wurzelburg mit bemoosten Dächern, Fachwerk, Laubfarben und Wurzeln im Pflaster.

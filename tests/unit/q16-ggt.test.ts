@@ -37,11 +37,9 @@ function pruefe(generatorId: string, seeds: number): void {
 describe('Q16: kein sichtbarer Begriff „ggT“', () => {
   it('M06-FRAC-01 über alle Niveaus und Varianten', () => pruefe('M06-FRAC-01', 2000));
   it('M06-FRAC-02 über alle Niveaus und Varianten', () => pruefe('M06-FRAC-02', 2000));
-  it('alle übrigen Generatorfamilien (Stichprobe)', () => {
-    for (const g of generators) {
-      if (g.generatorId !== 'M06-FRAC-01' && g.generatorId !== 'M06-FRAC-02') pruefe(g.generatorId, 200);
-    }
-  });
+  // Je Familie ein eigener Test: Eine Sammelprüfung wächst mit jeder neuen Familie und lief in der CI in das 5-s-Limit.
+  const uebrige = generators.map((g) => g.generatorId).filter((id) => id !== 'M06-FRAC-01' && id !== 'M06-FRAC-02');
+  it.each(uebrige)('%s (Stichprobe)', (id) => pruefe(id, 200));
   it('Musterlösungen nennen beim Kürzen den konkreten Kürzungsfaktor', () => {
     let gesehen = 0;
     for (const level of LEVELS) {
