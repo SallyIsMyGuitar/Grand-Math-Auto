@@ -6,6 +6,8 @@ const pot = (v: string, n: number): string => (n === 0 ? '' : n === 1 ? v : n > 
 const MAL = '\\cdot {}';
 const mono = (k: number, a: number, b = 0): string => summe([k, `${pot('x', a)}${pot('y', b)}`]);
 const x2 = (a: number, b: number, c: number): string => summe([a, 'x^2'], [b, 'x'], [c, '']);
+/** a · (x + q); bei q = 0 ohne Klammer, bei a = 1 ohne Faktor. */
+const mitKlammer = (a: number, q: number): string => (q === 0 ? lin(a, 0) : a === 1 ? lin(1, q) : `${a} \\cdot (${lin(1, q)})`);
 const lin = (a: number, b: number): string => summe([a, 'x'], [b, '']);
 
 export const m08pot01 = familie('M08-POT-01', 'RS-M8-LB3', 8, [
@@ -30,7 +32,7 @@ export const m08pot01 = familie('M08-POT-01', 'RS-M8-LB3', 8, [
         formel: `(${mono(a, m)})^${e}`,
         antwort: waehleFormel(mono(k, m * e), [mono(a, m * e), mono(a * e === k ? k + a : a * e, m * e), mono(k, m + e === m * e ? m + e + 1 : m + e), mono(k, m * e + 2)]),
         tipps: ['Der Exponent außen gilt für jeden Faktor in der Klammer.', ['Potenzgesetze:', '(a \\cdot b)^n = a^n \\cdot b^n, \\quad (x^m)^n = x^{m \\cdot n}']],
-        loesung: [['Jeden Faktor potenzieren:', `${a}^${e} \\cdot (${pot('x', m)})^${e}`], ['Ausrechnen:', mono(k, m * e)]],
+        loesung: [['Jeden Faktor potenzieren:', `${a}^${e} ${MAL}${m === 1 ? 'x' : `(${pot('x', m)})`}^${e}`], ['Ausrechnen:', mono(k, m * e)]],
       };
     },
   },
@@ -177,7 +179,7 @@ export const m08gle01 = familie('M08-GLE-01', 'RS-M8-LB3', 8, [
         formel: `${lin(a, b)} = ${lin(c, d)}`,
         antwort: zahl(x),
         tipps: ['Bringe alle Terme mit x auf eine Seite und alle Zahlen auf die andere.', `Subtrahiere zuerst auf beiden Seiten den kleineren Term mit x.`],
-        loesung: [['Terme mit x auf eine Seite:', `${lin(a - c, b)} = ${d}`], ['Zahlen auf die andere Seite:', `${mono(a - c, 1)} = ${d - b}`], ['Lösung:', `x = ${x}`]],
+        loesung: [['Terme mit x auf eine Seite:', `${lin(a - c, b)} = ${d}`], ...(a - c === 1 ? [] : [['Zahlen auf die andere Seite:', `${mono(a - c, 1)} = ${d - b}`] as const]), ['Lösung:', `x = ${x}`]],
       };
     },
     'mit-klammer': (r) => {
@@ -190,7 +192,7 @@ export const m08gle01 = familie('M08-GLE-01', 'RS-M8-LB3', 8, [
         formel: `${a}(x + ${b}) = ${lin(c, d)}`,
         antwort: zahl(x),
         tipps: ['Multipliziere zuerst die Klammer aus.', 'Bringe dann die Terme mit x auf eine Seite und die Zahlen auf die andere.'],
-        loesung: [['Ausmultiplizieren:', `${lin(a, a * b)} = ${lin(c, d)}`], ['Ordnen:', `${mono(a - c, 1)} = ${d - a * b}`], ['Lösung:', `x = ${x}`]],
+        loesung: [['Ausmultiplizieren:', `${lin(a, a * b)} = ${lin(c, d)}`], ...(a - c === 1 ? [] : [['Ordnen:', `${mono(a - c, 1)} = ${d - a * b}`] as const]), ['Lösung:', `x = ${x}`]],
       };
     },
   },
@@ -311,7 +313,7 @@ export const m08bin01 = familie('M08-BIN-01', 'RS-M8-LB3', 8, [
         text: 'Klammere so viel wie möglich aus.',
         formel: x2(k * p, s * k * q, 0),
         antwort: waehleFormel(`${k}x(${lin(p, s * q)})`, [`${k}(${x2(p, s * q, 0)})`, `x(${lin(k * p, s * k * q)})`, `${k}x(${lin(p, s * k * q)})`]),
-        tipps: ['Beide Summanden enthalten eine gemeinsame Zahl und die Variable x.', 'Klammere die größte gemeinsame Zahl zusammen mit x aus.'],
+        tipps: ['Beide Summanden enthalten eine gemeinsame Zahl und die Variable x.', 'Suche die größte Zahl, durch die beide Koeffizienten teilbar sind, und klammere sie zusammen mit x aus.'],
         loesung: [['Gemeinsame Faktoren:', `${k}x \\cdot ${mono(p, 1)} ${s < 0 ? '-' : '+'} ${k}x \\cdot ${q}`], ['Ausklammern:', `${k}x(${lin(p, s * q)})`]],
       };
     },
@@ -588,7 +590,7 @@ export const m08brg01 = familie('M08-BRG-01', 'RS-M8-LB4', 8, [
         formel: `\\frac{${a}}{${lin(1, p)}} = \\frac{${b}}{${lin(1, q)}}`,
         antwort: zahl(x),
         tipps: ['Multipliziere über Kreuz und löse die Klammern auf.', 'Bringe die Terme mit x auf eine Seite. Prüfe zum Schluss, ob kein Nenner 0 wird.'],
-        loesung: [['Über Kreuz:', `${a} \\cdot (${lin(1, q)}) = ${b} \\cdot (${lin(1, p)})`], ['Ausmultiplizieren:', `${lin(a, a * q)} = ${lin(b, b * p)}`], ['Lösung:', `x = ${x}`], 'Kein Nenner wird 0. Die Lösung gehört zur Definitionsmenge.'],
+        loesung: [['Über Kreuz:', `${mitKlammer(a, q)} = ${mitKlammer(b, p)}`], ['Ausmultiplizieren:', `${lin(a, a * q)} = ${lin(b, b * p)}`], ['Lösung:', `x = ${x}`], 'Kein Nenner wird 0. Die Lösung gehört zur Definitionsmenge.'],
       };
     },
     'loesung-ausgeschlossen': (r) => {

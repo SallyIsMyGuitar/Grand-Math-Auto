@@ -468,7 +468,7 @@ export const m09lgs01 = familie('M09-LGS-01', 'RS-M9-LB6', 9, [
         formel: sys(`y = ${summe([m, 'x'], [y - m * x, ''])}`, `y = ${summe([n, 'x'], [y - n * x, ''])}`),
         antwort: waehleFormel(PKT('S', x, y), [PKT('S', y === x ? -x : y, x), PKT('S', -x, -y), PKT('S', x, y + 1), PKT('S', x + 1, y)]),
         tipps: ['Der Schnittpunkt liegt auf beiden Geraden. Er ist die Lösung des Gleichungssystems.', 'Setze die beiden Terme gleich oder prüfe die Punkte durch Einsetzen.'],
-        loesung: [['Gleichsetzen liefert:', `x = ${x}`], ['Einsetzen in I:', `y = ${m} \\cdot ${kl(x)}${y === m * x ? '' : ` + ${kl(y - m * x)}`} = ${y}`], ['Schnittpunkt:', PKT('S', x, y)]],
+        loesung: [['Gleichsetzen liefert:', `x = ${x}`], ['Einsetzen in I:', `y = ${m === 1 ? x : m === -1 ? `-${kl(x)}` : `${m} \\cdot ${kl(x)}`}${y === m * x ? '' : ` ${y - m * x < 0 ? '-' : '+'} ${Math.abs(y - m * x)}`} = ${y}`], ['Schnittpunkt:', PKT('S', x, y)]],
       };
     },
   },
@@ -592,7 +592,7 @@ export const m09lgs02 = familie('M09-LGS-02', 'RS-M9-LB6', 9, [
         text: `Zwei Zahlen haben zusammen die Summe ${x + y}. Addiert man zum ${mal}n der ersten Zahl die zweite, erhält man ${f * x + y}. Wie heißt die ${gr ? 'erste' : 'zweite'} Zahl?`,
         antwort: zahl(gr ? x : y),
         tipps: ['Nenne die Zahlen x und y und stelle zwei Gleichungen auf.', 'In beiden Gleichungen kommt y genau einmal vor. Subtrahiere sie.'],
-        loesung: [['Gleichungssystem:', sys(`x + y = ${x + y}`, `${f}x + y = ${f * x + y}`)], ['II − I:', `${summe([f - 1, 'x'])} = ${(f - 1) * x} \\;\\Rightarrow\\; x = ${x}`], ['Einsetzen:', `y = ${x + y} - ${x} = ${y}`]],
+        loesung: [['Gleichungssystem:', sys(`x + y = ${x + y}`, `${f}x + y = ${f * x + y}`)], ['II − I:', f === 2 ? `x = ${x}` : `${summe([f - 1, 'x'])} = ${(f - 1) * x} \\;\\Rightarrow\\; x = ${x}`], ['Einsetzen:', `y = ${x + y} - ${x} = ${y}`]],
       };
     },
   },
@@ -729,7 +729,7 @@ export const m09wkt02 = familie('M09-WKT-02', 'RS-M9-LB7', 9, [
       const p = r.int(1, 9) * (n === 25 ? 4 : n === 20 ? 5 : 2);
       return {
         params: { n, p },
-        text: `In einer Lostrommel sind ${n} Lose, davon ${(n * p) / 100} Gewinne. Mit wie viel Prozent Wahrscheinlichkeit ist das erste Los ein Gewinn?`,
+        text: `In einer Lostrommel sind ${n} Lose, davon ${n * p === 100 ? 'ist 1 Los ein Gewinn' : `sind ${(n * p) / 100} Lose Gewinne`}. Mit wie viel Prozent Wahrscheinlichkeit ist das erste Los ein Gewinn?`,
         antwort: zahl(p),
         tipps: ['Jedes Los wird mit derselben Wahrscheinlichkeit gezogen.', 'Teile die Anzahl der Gewinne durch die Anzahl aller Lose und schreibe den Anteil in Prozent.'],
         loesung: [['Anteil:', `\\tfrac{${(n * p) / 100}}{${n}} = \\tfrac{${p}}{100} = ${p}\\,\\%`]],

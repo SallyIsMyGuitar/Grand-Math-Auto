@@ -109,6 +109,22 @@ function strahlenfigur(k: number, a: number, b: number): GeoSkizzeFigure {
     ],
   });
 }
+/** Peilfigur zur Flussbreite: ZC senkrecht zu den parallelen Messstrecken, denn nur dann ist ZA die Breite. */
+function flussfigur(k: number): GeoSkizzeFigure {
+  return skizze({
+    punkte: [punkt('Z', 0, 0), punkt('A', 4, 0), punkt('B', 4, 3), punkt('C', 4 * k, 0), punkt('D', 4 * k, 3 * k)],
+    linien: [
+      { von: 'Z', bis: 'C', art: 'strecke', name: null, stil: 'normal' },
+      { von: 'Z', bis: 'D', art: 'strecke', name: null, stil: 'normal' },
+      { von: 'A', bis: 'B', art: 'strecke', name: null, stil: 'markiert' },
+      { von: 'C', bis: 'D', art: 'strecke', name: null, stil: 'markiert' },
+    ],
+    winkel: [
+      { scheitel: 'A', schenkel1: 'C', schenkel2: 'B', beschriftung: null, recht: true },
+      { scheitel: 'C', schenkel1: 'D', schenkel2: 'Z', beschriftung: null, recht: true },
+    ],
+  });
+}
 const VERH = [[3, 2], [2, 1], [5, 2], [3, 1], [4, 3], [5, 3]] as const;
 const PAR = 'AB ist parallel zu CD.';
 
@@ -191,8 +207,8 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
       const p = d * u;
       return {
         params: { n, d, q, u },
-        text: `Zur Vermessung eines Flusses wird vom Baum Z am anderen Ufer aus gepeilt. Am eigenen Ufer liegt die Messstrecke AB mit ${p} m, ${e} m weiter landeinwärts die parallele Messstrecke CD mit ${n * u} m. Wie breit ist der Fluss (Strecke ZA)? Gib die Breite in Metern an.`,
-        figur: strahlenfigur(n / d, 4, 4),
+        text: `Zur Vermessung eines Flusses wird vom Baum Z am anderen Ufer aus gepeilt. Die Peillinie ZC verläuft senkrecht zum Ufer. Am eigenen Ufer liegt die Messstrecke AB mit ${p} m, ${e} m weiter landeinwärts die parallele Messstrecke CD mit ${n * u} m. Wie breit ist der Fluss (Strecke ZA)? Gib die Breite in Metern an.`,
+        figur: flussfigur(n / d),
         antwort: zahl(x),
         tipps: ['Nenne die Flussbreite x. Vom Baum bis C sind es dann x und die Strecke landeinwärts zusammen.', ['Zweiter Strahlensatz:', `\\frac{x + ${e}}{x} = \\frac{${n * u}}{${p}}`]],
         loesung: [['Über Kreuz multiplizieren:', `${p} \\cdot (x + ${e}) = ${n * u}x`], ['Ordnen:', `${p * e} = ${n * u - p}x`], ['Lösung:', `x = ${x}`], `Der Fluss ist ${x} m breit.`],
@@ -725,10 +741,11 @@ export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
 ]);
 
 const TEILE = [[30, 1, 12], [36, 1, 10], [40, 1, 9], [45, 1, 8], [60, 1, 6], [72, 1, 5], [90, 1, 4], [120, 1, 3], [135, 3, 8], [150, 5, 12], [180, 1, 2], [240, 2, 3], [270, 3, 4]] as const;
-const sektorBild = (w: number): GeoSkizzeFigure =>
+/** Kreissektor; mit Sehne [AB], wenn es um das Kreissegment geht. */
+const sektorBild = (w: number, sehne = false): GeoSkizzeFigure =>
   skizze({
     punkte: [punkt('M', 0, 0), punkt('A', 4, 0), punkt('B', 4 * Math.cos((w * Math.PI) / 180), 4 * Math.sin((w * Math.PI) / 180))],
-    linien: [{ von: 'M', bis: 'A', art: 'strecke', name: 'r', stil: 'normal' }, { von: 'M', bis: 'B', art: 'strecke', name: null, stil: 'normal' }],
+    linien: [{ von: 'M', bis: 'A', art: 'strecke', name: 'r', stil: 'normal' }, { von: 'M', bis: 'B', art: 'strecke', name: null, stil: 'normal' }, ...(sehne ? [{ von: 'A', bis: 'B', art: 'strecke', name: null, stil: 'normal' } as const] : [])],
     kreise: [{ mittelpunkt: 'M', radius: 4, flaeche: false }],
     boegen: [{ mittelpunkt: 'M', radius: 4, vonGrad: 0, bisGrad: w, art: 'sektor' }],
   });
@@ -808,15 +825,15 @@ export const m09kre02 = familie('M09-KRE-02', 'RS-M9-LB4', 9, [
       const F = (a: string, b: string): string => `(${a} ${b})\\ \\text{cm}^2`;
       return {
         params: { q },
-        text: `In einem Kreis mit dem Radius ${q} cm schließen zwei Radien einen Winkel von 90° ein. Welcher Term gibt den Flächeninhalt des zugehörigen kleineren Kreissegments an?`,
-        figur: sektorBild(90),
+        text: `In einem Kreis mit dem Radius ${q} cm schließen zwei Radien einen Winkel von 90° ein. Welcher Term gibt den Flächeninhalt des Kreissegments zwischen der Sehne [AB] und dem kürzeren Bogen an?`,
+        figur: sektorBild(90, true),
         antwort: waehleFormel(F(PI(s), `- ${t}`), [F(PI(s), `+ ${t}`), F(PI(q * q), `- ${t}`), F(PI(s), `- ${q * q}`)]),
         tipps: ['Das Segment entsteht aus dem Sektor, wenn du das Dreieck wegnimmst.', 'Das Dreieck ist rechtwinklig. Die beiden Radien sind seine Katheten.'],
         loesung: [['Sektor:', `\\tfrac{1}{4} \\cdot ${q}^2 \\cdot \\pi = ${PI(s)}`], ['Dreieck:', `\\tfrac{1}{2} \\cdot ${q} \\cdot ${q} = ${t}`], ['Segment:', F(PI(s), `- ${t}`)]],
       };
     },
     'zusammengesetzte-figur': (r) => {
-      const [q, l] = [r.int(1, 9), r.int(2, 12) * 5];
+      const [q, l] = [r.int(4, 12), r.int(4, 14) * 5];
       const u = r.bool();
       return {
         params: { q, l, u },

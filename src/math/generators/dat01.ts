@@ -108,7 +108,7 @@ function ablesenHinweise(d: Daten, i: number): Pick<ZwDraft, 'hint1' | 'hint2'> 
   const s = SAEULE(d);
   return {
     hint1: { text: `Suche ${s === 'Säule' ? 'die Säule' : 'den Balken'} für „${d.k.kurz[i]}“ und gehe vom Ende ${s === 'Säule' ? 'der Säule waagrecht nach links' : 'des Balkens senkrecht nach unten'} zur Achse.`, formula: null },
-    hint2: { text: `Der Abstand zwischen zwei Gitterlinien entspricht ${anz(d, d.schritt)}.`, formula: null },
+    hint2: { text: `Der Abstand zwischen zwei Gitterlinien steht für ${anz(d, d.schritt)}.`, formula: null },
   };
 }
 
@@ -154,7 +154,7 @@ function unterschied(rand: RandomSource, variant: 'unterschied' | 'spannweite', 
       text: variant === 'spannweite' ? `Suche ${SAEULE(d) === 'Säule' ? 'die längste und die kürzeste Säule' : 'den längsten und den kürzesten Balken'} und lies beide Werte ab.` : `Lies zuerst beide Werte ab: „${d.k.kurz[i]}“ und „${d.k.kurz[j]}“.`,
       formula: null,
     },
-    hint2: { text: `Der Abstand zwischen zwei Gitterlinien entspricht ${anz(d, d.schritt)}. Subtrahiere dann den kleineren vom größeren Wert.`, formula: null },
+    hint2: { text: `Der Abstand zwischen zwei Gitterlinien steht für ${anz(d, d.schritt)}. Subtrahiere dann den kleineren vom größeren Wert.`, formula: null },
     solution: [
       satz(`„${d.k.kurz[i]}“: ${anz(d, a)}; „${d.k.kurz[j]}“: ${anz(d, b)}.`),
       { text: 'Unterschied:', formula: `${a} - ${b} = ${a - b}` },
@@ -173,7 +173,7 @@ function summe(rand: RandomSource): ZwDraft {
     figure: d.fig,
     antwort: { art: 'zahl', wert: s },
     hint1: { text: 'Lies jeden Wert einzeln ab und schreibe ihn auf.', formula: null },
-    hint2: { text: `Addiere alle ${d.fig.werte.length} Werte. Der Abstand zwischen zwei Gitterlinien entspricht ${anz(d, d.schritt)}.`, formula: null },
+    hint2: { text: `Addiere alle ${d.fig.werte.length} Werte. Der Abstand zwischen zwei Gitterlinien steht für ${anz(d, d.schritt)}.`, formula: null },
     solution: [satz(`Abgelesene Werte: ${d.k.kurz.map((k, i) => `${k} ${d.fig.werte[i]}`).join(', ')}.`), { text: 'Summe:', formula: `${d.fig.werte.join(' + ')} = ${s}` }, satz(`Insgesamt sind es ${s} ${d.k.ding}.`)],
   };
 }
@@ -194,7 +194,7 @@ function zusammenVergleich(rand: RandomSource): ZwDraft {
     figure: d.fig,
     antwort: { art: 'zahl', wert: a + b - v },
     hint1: { text: `Lies zuerst die drei Werte ab: „${d.k.kurz[i]}“, „${d.k.kurz[j]}“ und „${d.k.kurz[c]}“.`, formula: null },
-    hint2: { text: `Der Abstand zwischen zwei Gitterlinien entspricht ${anz(d, d.schritt)}. Addiere die ersten beiden Werte und subtrahiere dann den dritten.`, formula: null },
+    hint2: { text: `Der Abstand zwischen zwei Gitterlinien steht für ${anz(d, d.schritt)}. Addiere die ersten beiden Werte und subtrahiere dann den dritten.`, formula: null },
     solution: [
       satz(`„${d.k.kurz[i]}“: ${anz(d, a)}; „${d.k.kurz[j]}“: ${anz(d, b)}; „${d.k.kurz[c]}“: ${anz(d, v)}.`),
       { text: 'Zusammen:', formula: `${a} + ${b} = ${a + b}` },
@@ -219,7 +219,7 @@ function zwischenwert(rand: RandomSource): ZwDraft {
       figure: d.fig,
       antwort: { art: 'zahl', wert: w },
       hint1: { text: `Bestimme zuerst, wie viele ${d.k.ding} der Abstand zwischen zwei beschrifteten Linien angibt.`, formula: null },
-      hint2: { text: `Zwischen zwei beschrifteten Linien liegt genau eine unbeschriftete Linie; sie liegt in der Mitte. Der Abstand zwischen zwei Gitterlinien entspricht ${anz(d, d.schritt)}.`, formula: null },
+      hint2: { text: `Zwischen zwei beschrifteten Linien liegt genau eine unbeschriftete Linie; sie liegt in der Mitte. Der Abstand zwischen zwei Gitterlinien steht für ${anz(d, d.schritt)}.`, formula: null },
       solution: [satz(`Zwei beschriftete Linien liegen ${2 * d.schritt} auseinander; von einer Gitterlinie zur nächsten sind es also ${d.schritt}.`), satz(`${SAEULE(d) === 'Säule' ? 'Die Säule' : 'Der Balken'} für „${d.k.kurz[i]}“ endet zwischen ${w - d.schritt} und ${w + d.schritt}, also bei ${w}.`), satz(d.k.antwort(d.k.lang[i]!, anz(d, w)))],
     };
   }

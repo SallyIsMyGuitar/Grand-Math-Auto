@@ -35,8 +35,8 @@ const UHR = ['8 Uhr', '10 Uhr', '12 Uhr', '14 Uhr', '16 Uhr', '18 Uhr'];
 
 const KONTEXTE: readonly Kontext[] = [
   {
-    id: 'temperatur', titel: 'Temperatur im Freibad', katBez: 'Uhrzeit', kurz: UHR, zeit: (i) => `um ${UHR[i]}`,
-    achse: 'Temperatur in °C', einheit: '°C', schritte: [2, 3], steigend: false,
+    id: 'temperatur', titel: 'Temperatur an einem Apriltag', katBez: 'Uhrzeit', kurz: UHR, zeit: (i) => `um ${UHR[i]}`,
+    achse: 'Temperatur in °C', einheit: '°C', schritte: [1, 2], steigend: false,
     frage: (z) => `Wie hoch war die Temperatur ${z}? Gib das Ergebnis in °C an.`,
     zunahme: (a, b) => `Um wie viel Grad Celsius ist die Temperatur von ${a.replace('um ', '')} bis ${b.replace('um ', '')} gestiegen?`,
     abnahme: (a, b) => `Um wie viel Grad Celsius ist die Temperatur von ${a.replace('um ', '')} bis ${b.replace('um ', '')} gesunken?`,

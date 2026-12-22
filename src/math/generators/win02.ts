@@ -146,7 +146,7 @@ function bedingung(rand: RandomSource): ZwDraft {
     figure: kreuzFigur(a, rand.int(0, 11) * 15, texte),
     antwort: { art: 'zahl', wert: ergebnis },
     hint1: { text: 'Nebenwinkel ergänzen sich zu 180°, Scheitelwinkel sind gleich groß.', formula: null },
-    hint2: { text: 'Berechne zuerst α.', formula: null },
+    hint2: { text: gesucht === 0 ? 'Ersetze in der Bedingung den zweiten Winkel mithilfe von α. So bleibt nur noch α als Unbekannte.' : `Berechne zuerst α und daraus ${GR[gesucht]}.`, formula: null },
     solution: [...schritte, ...weiter, satz(`${GR[gesucht]} = ${ergebnis}°`)],
   };
 }

@@ -129,6 +129,8 @@ export function expectedAnswerHtml(t: MathTask): string {
     f = `\\frac{${z}}{${t.targetDenominator}}`;
   } else if (d === 1) {
     f = String(n);
+  } else if (t.requiredForm === 'any') {
+    f = zahlKatex(t.expected);
   } else {
     f = `${n < 0 ? '-' : ''}\\frac{${Math.abs(n)}}{${d}}`;
   }
@@ -142,43 +144,8 @@ export interface ReviewSheetOptions {
   readonly date: string;
 }
 
-/** Vollständige, druckbare HTML-Seite. */
-export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewItem[], opt: ReviewSheetOptions): string {
-  const rows = items
-    .map(({ nr, task: roh, vernetzend }) => {
-      const t = tausenderGliederung(roh);
-      const choices = t.choices?.length
-        ? `<ul class="klein">${t.choices.map((c) => `<li>${c.formula ? tex(c.formula) : esc(c.text)}</li>`).join('')}</ul>`
-        : '';
-      const solution = t.solution.map((s) => `<li>${textAndFormula(s.text, s.formula)}</li>`).join('');
-      return `<tr>
-  <td class="nr">${nr}<div class="klein">${esc(t.generatorId)}<br>${esc(t.variant)}<br>Niveau ${t.difficulty}${vernetzend ? '<br><b>vernetzend</b>' : ''}<br><code>${esc(t.seed)}</code></div></td>
-  <td>${textAndFormula(t.prompt, t.promptFormula)}${t.figure ? figureHtml(t.figure, `abb-${nr}`) : ''}${choices}</td>
-  <td>${expectedAnswerHtml(t)}</td>
-  <td>${textAndFormula(t.hint1.text, t.hint1.formula)}</td>
-  <td>${textAndFormula(t.hint2.text, t.hint2.formula)}</td>
-  <td><ol>${solution}</ol></td>
-  <td class="befund"><div>☐ freigegeben</div><div>☐ Befund:</div></td>
-</tr>`;
-    })
-    .join('\n');
-  const pool = recipe.pool
-    .map(
-      (e) =>
-        `${e.generatorId} (Niveau ${e.generatorLevel}${e.variants ? `; nur ${e.variants.join(', ')}` : ''}${e.vernetzend ? '; vernetzend' : ''})`,
-    )
-    .join(', ');
-  const quote = recipe.pool.some((e) => e.vernetzend)
-    ? '<p>Stufe 3: Im Spiel stammt mindestens die Hälfte der Aufgaben aus vernetzenden Einträgen (2 von 3, 3 von 5, 5 von 10; E-01b). Bitte auch die Einstufung „vernetzend“ prüfen (M-E15).</p>'
-    : '';
-  return `<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<title>Prüfvorlage ${esc(recipe.id)}</title>
-<link rel="stylesheet" href="${esc(opt.katexCss)}">
-<style>
-  @page { size: A4 landscape; margin: 10mm; }
+/** Gemeinsame Druckgestaltung der Prüfvorlagen. */
+export const REVIEW_CSS = `  @page { size: A4 landscape; margin: 10mm; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 11px; color: #1b1f23; margin: 0 0 24px; }
   h1 { font-size: 18px; margin: 0 0 4px; }
   .kopf { margin: 0 0 10px; }
@@ -200,7 +167,52 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
   .abb-tabelle { width: auto; margin: 4px 0; }
   .abb-tabelle th, .abb-tabelle td { padding: 2px 4px; }
   .abb-fehler { color: #b00020; font-weight: bold; }
-</style>
+`;
+
+/** Spalten und Tabellenkopf der Prüfvorlagen. */
+export const REVIEW_HEAD = `<colgroup><col class="nr"><col class="a"><col class="e"><col class="h"><col class="h"><col class="l"><col class="b"></colgroup>
+<thead><tr><th>Nr. / Herkunft</th><th>Aufgabe</th><th>Erwartete Antwort</th><th>Hinweis 1</th><th>Hinweis 2</th><th>Musterlösung</th><th>Befund</th></tr></thead>`;
+
+/** Eine Aufgabe als Tabellenzeile mit Ankreuzfeldern; `zusatz` ist fertiges HTML hinter der Herkunft. */
+export function reviewRow(nr: string, roh: MathTask, zusatz = ''): string {
+  const t = tausenderGliederung(roh);
+  const choices = t.choices?.length
+    ? `<ul class="klein">${t.choices.map((c) => `<li>${c.formula ? tex(c.formula) : esc(c.text)}</li>`).join('')}</ul>`
+    : '';
+  const solution = t.solution.map((s) => `<li>${textAndFormula(s.text, s.formula)}</li>`).join('');
+  return `<tr>
+  <td class="nr">${esc(nr)}<div class="klein">${esc(t.generatorId)}<br>${esc(t.variant)}<br>Niveau ${t.difficulty}${zusatz}<br><code>${esc(t.seed)}</code></div></td>
+  <td>${textAndFormula(t.prompt, t.promptFormula)}${t.figure ? figureHtml(t.figure, `abb-${nr.replace(/\W/g, '-')}`) : ''}${choices}</td>
+  <td>${expectedAnswerHtml(t)}</td>
+  <td>${textAndFormula(t.hint1.text, t.hint1.formula)}</td>
+  <td>${textAndFormula(t.hint2.text, t.hint2.formula)}</td>
+  <td><ol>${solution}</ol></td>
+  <td class="befund"><div>☐ freigegeben</div><div>☐ Befund:</div></td>
+</tr>`;
+}
+
+/** Vollständige, druckbare HTML-Seite. */
+export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewItem[], opt: ReviewSheetOptions): string {
+  const rows = items
+    .map(({ nr, task, vernetzend }) => reviewRow(String(nr), task, vernetzend ? '<br><b>vernetzend</b>' : ''))
+    .join('\n');
+  const pool = recipe.pool
+    .map(
+      (e) =>
+        `${e.generatorId} (Niveau ${e.generatorLevel}${e.variants ? `; nur ${e.variants.join(', ')}` : ''}${e.vernetzend ? '; vernetzend' : ''})`,
+    )
+    .join(', ');
+  const quote = recipe.pool.some((e) => e.vernetzend)
+    ? '<p>Stufe 3: Im Spiel stammt mindestens die Hälfte der Aufgaben aus vernetzenden Einträgen (2 von 3, 3 von 5, 5 von 10; E-01b). Bitte auch die Einstufung „vernetzend“ prüfen (M-E15).</p>'
+    : '';
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prüfvorlage ${esc(recipe.id)}</title>
+<link rel="stylesheet" href="${esc(opt.katexCss)}">
+<style>
+${REVIEW_CSS}</style>
 </head>
 <body>
 <div class="kopf">
@@ -211,8 +223,7 @@ export function renderReviewSheet(recipe: MissionRecipe, items: readonly ReviewI
   <p>Je Aufgabe „freigegeben“ ankreuzen oder einen Befund notieren. Das Rezept gilt erst nach Freigabe durch den Game Director als fachlich freigegeben (M-E7).</p>
 </div>
 <table>
-<colgroup><col class="nr"><col class="a"><col class="e"><col class="h"><col class="h"><col class="l"><col class="b"></colgroup>
-<thead><tr><th>Nr. / Herkunft</th><th>Aufgabe</th><th>Erwartete Antwort</th><th>Hinweis 1</th><th>Hinweis 2</th><th>Musterlösung</th><th>Befund</th></tr></thead>
+${REVIEW_HEAD}
 <tbody>
 ${rows}
 </tbody>

@@ -165,6 +165,8 @@ describe('Darstellung von Antwortmöglichkeiten (T141(b): Datenvertrag statt Wor
   it('Regel nach Generator-ID und Variante', () => {
     expect(choiceMode('M05-GRO-01', 'einheit-waehlen')).toBe('text');
     expect(choiceMode('M06-PROP-03', 'groesse-erkennen')).toBe('text');
+    expect(choiceMode('M08-BRG-01', 'definitionsmenge')).toBe('formula');
+    expect(choiceMode('M09-ZAH-01', 'kleinste-menge')).toBe('formula');
     expect(choiceMode('M06-ALG-01', 'term-zuordnung')).toBe('formula');
     expect(choiceMode('M06-ALG-03', 'grundmengenpruefung')).toBe('formula');
     expect(choiceMode('M06-PROP-02', 'verhaeltnisgleichung-auswahl')).toBe('formula');

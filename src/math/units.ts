@@ -94,6 +94,16 @@ export function unitInText(symbol: string): string {
   return `${getUnit(symbol).dativ} (${symbol})`;
 }
 
+/**
+ * Einheitenname im Akkusativ der Mehrzahl mit Zeichen (für „in … umrechnen“): „Kilometer (km)“, „Sekunden (s)“,
+ * „Tonnen (t)“, „Tage (d)“.
+ */
+export function unitIntoText(symbol: string): string {
+  const { name, dativ } = getUnit(symbol);
+  const mehrzahl = name.endsWith('e') ? dativ : name === 'Tag' ? 'Tage' : name;
+  return `${mehrzahl} (${symbol})`;
+}
+
 /** Alle Einheiten einer Größenart, aufsteigend nach Faktor. */
 export function unitsOf(kind: UnitKind): readonly UnitDefinition[] {
   return UNIT_LIST.filter((u) => u.kind === kind);

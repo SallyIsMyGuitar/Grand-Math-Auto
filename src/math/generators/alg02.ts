@@ -236,7 +236,7 @@ function aequivalenzEinfach(rand: RandomSource): Alg2Draft {
     solution: [
       { text: 'Beim Vertauschen der Summanden gilt das Kommutativgesetz der Addition:', formula: `${b} + ${a}x = ${a}x + ${b}` },
       { text: 'Koeffizient und konstanter Summand bleiben unver\u00e4ndert; nur die Reihenfolge \u00e4ndert sich.', formula: null },
-      { text: `Ablenker wie ${linPlain(ablenkerBeispiel)} haben eine andere Bedeutung: Ein einziges eingesetztes x (z. B. x = 0) gen\u00fcgt als Gegenbeispiel.`, formula: null },
+      { text: `Der Term ${linPlain(ablenkerBeispiel)} ist zum Beispiel nicht \u00e4quivalent: F\u00fcr x = 0 hat er einen anderen Termwert.`, formula: null },
     ],
     drafts,
   };
@@ -287,7 +287,7 @@ function ausklammern(rand: RandomSource): Alg2Draft {
   const k = rand.int(2, 5);
   const c = rand.int(2, 6);
   const ziel = linFromIntegers(k, k * c);
-  const prompt = 'Hebe den gemeinsamen Faktor aus. Welcher ausgeklammerte Term ist gleich dem gegebenen Term?';
+  const prompt = 'Klammere den gemeinsamen Faktor aus. Welcher Term ist gleich dem gegebenen Term?';
   const promptFormula = linKatex(ziel);
   const kandidaten: readonly { text: string; formula: string; term: LinTerm }[] = [
     { text: plainKlammer(k, -c), formula: katexKlammer(k, -c), term: linFromIntegers(k, -(k * c)) },
@@ -419,12 +419,12 @@ function rechengesetzeKombinieren(rand: RandomSource): Alg2Draft {
       formula: null,
     },
     hint2: {
-      text: `Berechne ${k} · ${c} = ${k * c}; danach ${k * c} ${op} ${Math.abs(b)}.`,
+      text: `Berechne ${k} · ${c} = ${k * c}; danach ${k * c} ${b < 0 ? MINUS : '+'} ${Math.abs(b)}.`,
       formula: null,
     },
     solution: [
       { text: 'Klammer ausmultiplizieren:', formula: `${katexKlammer(k, c)} = ${k}x + ${k * c}` },
-      { text: 'Zahl außerhalb der Klammer anfügen:', formula: `${k}x + ${k * c} ${op} ${Math.abs(b)} = ${k}x + ${k * c + b}` },
+      { text: 'Zahl außerhalb der Klammer anfügen:', formula: `${k}x + ${k * c} ${op} ${Math.abs(b)} = ${linKatex(ziel)}` },
       { text: 'Ergebnis:', formula: `${promptFormula} = ${linKatex(ziel)}` },
     ],
     drafts,

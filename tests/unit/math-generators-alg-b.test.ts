@@ -33,11 +33,11 @@ const ERWARTETE_VARIANTEN: Record<number, string[]> = {
 
 /** Basis-Fingerprints von Teil A (gegenüber Teil A unverändert lassen) und Teil B selbst. */
 const FINGERPRINT_BASIS_B: readonly (readonly [string, 1 | 2 | 3, string, string])[] = [
-  ['M06-ALG-01', 1, 'a', 'AE6A33C9F97753E5'], // MB-5 (Q07): Grundmenge im Aufgabentext; vorher 18638A4138E1BD84
-  ['M06-ALG-01', 2, 'b', '59D74B417E631020'], // AN-E5: Stückpreise mit 50 ct; vorher 811D9D42F0A75192
-  ['M06-ALG-01', 3, 'c', 'C1B8299AC056D277'],
+  ['M06-ALG-01', 1, 'a', 'B3F98E609BD10EFC'], // MB-5 (Q07): Grundmenge im Aufgabentext; vorher 18638A4138E1BD84; FA-1 (Schreibweisen): vorher AE6A33C9F97753E5
+  ['M06-ALG-01', 2, 'b', 'BDE234A75AE56452'], // AN-E5: Stückpreise mit 50 ct; vorher 811D9D42F0A75192; FA-1 (Schreibweisen): vorher 59D74B417E631020
+  ['M06-ALG-01', 3, 'c', 'FCB2C6C3C61D5A98'], // FA-1 (Schreibweisen): vorher C1B8299AC056D277
   ['M06-ALG-02', 1, 'd', 'C5BAA606A554011E'],
-  ['M06-ALG-02', 2, 'e', '82E0E23D6046AB91'],
+  ['M06-ALG-02', 2, 'e', 'C5B99A446CDD90D1'], // FA-1 (Schreibweisen): vorher 82E0E23D6046AB91
   ['M06-ALG-02', 3, 'f', '2997E11A2B65009B'],
   ['M06-ALG-03', 1, 'a', 'C71ACE3FE9D39449'],
   ['M06-ALG-03', 2, 'b', 'F197857EA6A8B627'],
@@ -83,6 +83,11 @@ function refWert(r: { n: bigint; d: bigint }): string {
   return `${sign}\\tfrac{${r.n < 0n ? -r.n : r.n}}{${r.d}}`;
 }
 
+/** Alleinstehender Wert (Ergebnis, Lösungsmenge, Koeffizient am Termanfang): negative Zahlen ohne Klammer (FA-1). */
+function refAllein(r: { n: bigint; d: bigint }): string {
+  return refWert(r).replace(/^\((.*)\)$/, '$1');
+}
+
 /** Wie refWert, negative Werte stets geklammert (Divisor, MS-3). */
 function refGeklammert(r: { n: bigint; d: bigint }): string {
   const w = refWert(r);
@@ -112,12 +117,12 @@ function refAngabe(a: { n: number; d: number }, b: { n: number; d: number }, c: 
   const aB = zahl(a);
   const bB = zahl(b);
   const cB = zahl(c);
-  const aText = aB.n === 1n && aB.d === 1n ? 'x' : `${refWert(aB)}x`;
+  const aText = aB.d === 1n && (aB.n === 1n || aB.n === -1n) ? (aB.n < 0n ? '-x' : 'x') : `${refAllein(aB)}x`;
   if (bB.n === 0n) {
-    return `${aText} = ${refWert(cB)}`;
+    return `${aText} = ${refAllein(cB)}`;
   }
   const op = bB.n < 0n ? '-' : '+';
-  return `${aText} ${op} ${refWert({ n: bB.n < 0n ? -bB.n : bB.n, d: bB.d })} = ${refWert(cB)}`;
+  return `${aText} ${op} ${refWert({ n: bB.n < 0n ? -bB.n : bB.n, d: bB.d })} = ${refAllein(cB)}`;
 }
 
 /** Erwartete Umformungszeile (Strichnotation) mit der schulüblichen Umkehroperation. */
@@ -136,17 +141,17 @@ function refProbe(a: { n: number; d: number }, b: { n: number; d: number }, c: {
   const bB = zahl(b);
   const cB = zahl(c);
   const aText = aB.n === 1n && aB.d === 1n ? '' : `${refWert(aB)} \\cdot `;
-  const xText = x.d === 1n ? (x.n < 0n ? `(${x.n})` : String(x.n)) : `(${refWert(x)})`;
+  const xText = x.d === 1n ? (x.n < 0n ? `(${x.n})` : String(x.n)) : x.n < 0n ? `(${refWert(x)})` : refWert(x);
   if (bB.n === 0n) {
-    return `${aText}${xText} = ${refWert(cB)}`;
+    return `${aText}${xText} = ${refAllein(cB)}`;
   }
   const op = bB.n < 0n ? '-' : '+';
-  return `${aText}${xText} ${op} ${refWert({ n: bB.n < 0n ? -bB.n : bB.n, d: bB.d })} = ${refWert(cB)}`;
+  return `${aText}${xText} ${op} ${refWert({ n: bB.n < 0n ? -bB.n : bB.n, d: bB.d })} = ${refAllein(cB)}`;
 }
 
 /** Erwartete Lösungsmengenformel. */
 function refLoesungsmenge(x: { n: bigint; d: bigint }): string {
-  return `L = \\{${refWert(x)}\\}`;
+  return `L = \\{${refAllein(x)}\\}`;
 }
 
 /**
@@ -267,7 +272,7 @@ function pruefeInstanz(task: MathTask): string[] {
   const erwarteteFormeln = new Set<string>();
   if (art === 'addition' || art === 'multiplikation') {
     erwarteteFormeln.add(refUmformung(a, b, c));
-    erwarteteFormeln.add(`x = ${refWert(loesung)}`);
+    erwarteteFormeln.add(`x = ${refAllein(loesung)}`);
     erwarteteFormeln.add(refProbe(a, b, c, loesung));
     erwarteteFormeln.add(loesungsmenge === 'wert' ? refLoesungsmenge(loesung) : 'L = \\emptyset');
     // Q17 (MS-3): Division durch einen Dezimaldivisor mit Kommaverschiebung um eine Stelle (a hat eine Nachkommastelle).
@@ -275,7 +280,7 @@ function pruefeInstanz(task: MathTask): string[] {
     if (task.variant === 'loesen-dezimal' && b.n === 0 && aB.d !== 1n) {
       const cB = zahl(c);
       const zehn = (r: { n: bigint; d: bigint }) => bnorm(r.n * 10n, r.d);
-      erwarteteFormeln.add(`${refWert(cB)} : ${refGeklammert(aB)} = ${refWert(zehn(cB))} : ${refGeklammert(zehn(aB))} = ${refWert(loesung)}`);
+      erwarteteFormeln.add(`${refWert(cB)} : ${refGeklammert(aB)} = ${refWert(zehn(cB))} : ${refGeklammert(zehn(aB))} = ${refAllein(loesung)}`);
     }
   } else if (art === 'zahlraetsel') {
     const op = b.n < 0 ? '-' : '+';
@@ -296,7 +301,7 @@ function pruefeInstanz(task: MathTask): string[] {
   }
 
   // Grundmengenprüfung der Musterlösung (P2.3.2.1, freigegebene Darstellungskorrektur): Wert und Zugehörigkeit als Formelfeld.
-  erwarteteFormeln.add(`${refWert(loesung)} \\${loesungsmenge === 'wert' ? 'in' : 'notin'} G`);
+  erwarteteFormeln.add(`${refAllein(loesung)} \\${loesungsmenge === 'wert' ? 'in' : 'notin'} G`);
 
   let hatL = false;
   for (const schritt of task.solution) {

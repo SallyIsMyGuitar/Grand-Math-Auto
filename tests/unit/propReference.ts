@@ -65,7 +65,7 @@ export function refNumber(text: string): BigRat {
   return bmake(zaehler, 10n ** BigInt(nach.length));
 }
 
-/** Erwartete Anzeige eines Zahlenwerts: Geldbeträge mit zwei Nachkommastellen. */
+/** Erwartete Anzeige eines Zahlenwerts: ganze Euro ohne, sonst zwei Nachkommastellen (FF-F1). */
 export function refAmount(value: BigRat, einheit: string | null): string {
   if (einheit === '€') {
     const zent = bmul(value, { n: 100n, d: 1n });
@@ -76,7 +76,7 @@ export function refAmount(value: BigRat, einheit: string | null): string {
     const abs = negativ ? -zent.n : zent.n;
     const euro = abs / 100n;
     const rest = abs % 100n;
-    return `${negativ ? '-' : ''}${euro},${rest.toString().padStart(2, '0')}${einheit === null ? '' : ' €'}`;
+    return `${negativ ? '-' : ''}${euro}${rest === 0n ? '' : `,${rest.toString().padStart(2, '0')}`}${einheit === null ? '' : ' €'}`;
   }
   const text = formatRatGerman(value);
   return einheit === null ? text : `${text} ${einheit}`;
@@ -299,7 +299,10 @@ export function refGleich(a: BigRat, b: BigRat): boolean {
 // ---------------------------------------------------------------------------
 
 /** Einheiten, die in den Sachtexten der Prozentaufgaben vorkommen (längere zuerst). */
-const EINHEIT_MUSTER = '€|hℓ|mℓ|ℓ|kg|g|Kinder|Personen|Mitglieder|Jugendliche|Treffer|Würfe';
+const EINHEIT_MUSTER = '€|hℓ|mℓ|ℓ|kg|g|Kinder|Kind|Personen|Person|Mitglieder|Jugendliche|Treffer|Würfe';
+
+/** „1 Kind“ und „20 Kinder“ sind dieselbe Größenart. */
+const MEHRZAHL: Readonly<Record<string, string>> = { Kind: 'Kinder', Person: 'Personen' };
 
 /** Alle Prozentzahlen eines Textes in der Reihenfolge ihres Auftretens. */
 export function refProzentZahlen(text: string): BigRat[] {
@@ -316,7 +319,7 @@ export function refGroessen(text: string): RefGroesse[] {
   const muster = new RegExp(`(\\d+(?:,\\d+)?)\\s*(${EINHEIT_MUSTER})(?![A-Za-zÄÖÜäöüß²³ℓ])`, 'g');
   return [...text.matchAll(muster)].map((treffer) => ({
     wert: refNumber(treffer[1] as string),
-    einheit: treffer[2] as string,
+    einheit: MEHRZAHL[treffer[2] as string] ?? (treffer[2] as string),
   }));
 }
 

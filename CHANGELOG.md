@@ -1,5 +1,16 @@
 # Changelog
 
+## Unveröffentlicht – Antwortmöglichkeiten der Jahrgangsstufen 8 und 9 als Formel (FA-2, 22.12.2026)
+- Auswahlaufgaben in Achsenburg und Wurzelburg zeigen Terme, Mengen und Brüche in Mathematikschrift statt als Klartext („D = Q ohne {0}“, „36√(7)“). Texte der Aufgaben und richtige Antworten unverändert.
+
+## Unveröffentlicht – Mathematik für die Fachfreigabe (FA-1, 22.12.2026)
+- Schreibweisen in allen vier Welten vereinheitlicht: kein „1x“, richtiges Minuszeichen, keine überflüssigen Klammern, Geldbeträge als „8 €“ bzw. „2,50 €“, Einzahl nach 1, „in Sekunden (s)“ (`src/math/generators/schreibweise.ts`, Regeln in `MATH_STYLE_GUIDE.md`).
+- Texte, Hinweise und Musterlösungen aller 97 Familien durchgesehen und korrigiert; 142 von 646 Varianten geändert, Liste der geänderten Zahlenbereiche in DECISIONS FF-E2.
+- Abbildungen korrigiert: Giebelwand steht nicht mehr auf dem Kopf, Flussbreite mit rechten Winkeln, Kreissegment mit Sehne, Beschriftungen überdecken sich seltener.
+- Neu: `scripts/fachfreigabe.mjs` erzeugt je Welt eine Prüfvorlage mit jeder Aufgabenvariante und eine Abnahmevorlage für Q01–Q18.
+- Neu: `tests/unit/schreibweisen.test.ts` prüft jede Generatorfamilie auf die Schreibregeln.
+- **Nicht fachlich freigegeben;** die Abnahme durch den Game Director steht aus.
+
 ## Unveröffentlicht – Rechtsseiten, Lizenztexte und „Bank“ (RT-1, 22.12.2026)
 - Startbildschirm und Menü verlinken eine Seite „Lizenzen“. Impressum und Datenschutzhinweise sind vorbereitet, werden aber erst gebaut und verlinkt, wenn alle Angaben in `src/rechtliches/angaben.ts` stehen. **Derzeit fehlen Anschrift, Kontakt und Hosting.** Die Texte sind nicht rechtlich geprüft.
 - Der Build liefert die vollständigen Lizenztexte von Phaser (samt enthaltenen Bibliotheken), KaTeX, KaTeX-Schriften und Press Start 2P unter `lizenzen/` aus. `verify-prod-build.mjs` bricht ab, wenn einer fehlt oder eine Rechtsseite einen Platzhalter enthält.
