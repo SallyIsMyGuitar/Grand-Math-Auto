@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { viteRechtsseiten } from './scripts/viteRechtsseiten';
 
 // Relativer Basispfad: funktioniert lokal, im Preview und unter dem
 // GitHub-Pages-Projektpfad (/Grand-Math-Auto/) ohne feste Pfadangabe.
@@ -10,6 +11,7 @@ export default defineConfig(({ mode }) => {
   const e2e = mode === 'e2e';
   return {
     base: './',
+    plugins: [viteRechtsseiten()],
     define: { __GMA_E2E__: JSON.stringify(e2e) },
     build: {
       target: 'es2022',

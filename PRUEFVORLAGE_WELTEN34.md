@@ -215,7 +215,7 @@
 
 1. Frag Verkäuferin Frau Etikett nach dem Preis der Lampe. (Verkäuferin Frau Etikett (Kaufhaus))  
    „Am Anfang kostete sie 100 Euro. Dann plus 20 Prozent, dann minus 20 Prozent. Komisch, die Kasse zeigt jetzt 96 Euro.“
-2. Rechne mit Beraterin Frau Konto Prozente. (Beraterin Frau Konto (Sparkasse)) – 2 Aufgaben aus M06-PROP-03  
+2. Rechne mit Beraterin Frau Konto Prozente. (Beraterin Frau Konto (Bank)) – 2 Aufgaben aus M06-PROP-03  
    „Bei Prozenten frage ich immer zuerst: Prozent wovon? Der Grundwert ist das Wichtigste.“
 3. Prüfe mit Herrn Zins die Rechnung. (Herr Zins) – 2 Aufgaben aus M07-PRO-01, M06-PROP-03  
    „96 Euro! Mein Bauch hatte recht. Rechnen wir, bis auch der Kopf überzeugt ist.“
@@ -235,7 +235,7 @@
 
 1. Lass dir von Portier Herrn Schlüssel die Liste zeigen. (Portier Herr Schlüssel (Hotel Nullstelle))  
    „Frau Blau: Zimmer 3. Herr Grün: Zimmer 4. Frau Rot: Zimmer 5 und Zimmer 7! Wohin soll ich ihren Koffer bringen?“
-2. Untersuche mit Frau Konto Zuordnungen. (Beraterin Frau Konto (Sparkasse)) – 2 Aufgaben aus M08-FKT-01  
+2. Untersuche mit Frau Konto Zuordnungen. (Beraterin Frau Konto (Bank)) – 2 Aufgaben aus M08-FKT-01  
    „Bei uns gehört zu jeder Kontonummer genau ein Kontostand. Sonst wäre hier die Hölle los! Prüf einmal diese Zuordnungen.“
 3. Bring mit Frau Kehrwert die Liste in Ordnung. (Frau Kehrwert) – 2 Aufgaben aus M08-FKT-01, M06-PROP-02  
    „Zu jedem Gast genau ein Zimmer, dann ist die Zuordnung eindeutig. Genau das ist eine Funktion.“

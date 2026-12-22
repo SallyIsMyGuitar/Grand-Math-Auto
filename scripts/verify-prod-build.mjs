@@ -38,10 +38,10 @@ export function findForbidden(dir) {
 export const OFL_QUELLE = fileURLToPath(new URL('../art/schrift/press-start-2p/OFL.txt', import.meta.url));
 export function findLicenceProblems(dir, oflQuelle = OFL_QUELLE) {
   const dateien = [...walk(dir)];
+  const probleme = findPaketProblems(dateien, dir);
   const schrift = dateien.filter((f) => /PressStart2P-Regular[^/]*\.ttf$/.test(f));
-  if (schrift.length === 0) return [];
+  if (schrift.length === 0) return probleme;
   const soll = readFileSync(oflQuelle);
-  const probleme = [];
   if (!soll.includes('Copyright 2012 The Press Start 2P Project Authors') || !soll.includes('SIL OPEN FONT LICENSE Version 1.1')) {
     probleme.push(`${oflQuelle}: Lizenzquelle unvollständig (Copyright oder Lizenztitel fehlt)`);
   }
@@ -49,6 +49,34 @@ export function findLicenceProblems(dir, oflQuelle = OFL_QUELLE) {
   if (ofl.length === 0) probleme.push(`${dir}: Schrift „Press Start 2P“ ausgeliefert, aber kein vollständiger OFL-Lizenztext (byte-gleich mit ${oflQuelle})`);
   const verweis = dateien.filter((f) => /\.js$/.test(f)).some((f) => ofl.some((o) => readFileSync(f, 'utf8').includes(basename(o))));
   if (ofl.length > 0 && !verweis) probleme.push(`${dir}: OFL-Lizenztext ist im Anwendungscode nicht verlinkt`);
+  return probleme;
+}
+
+/**
+ * RT-1: Phaser, KaTeX und die KaTeX-Schriften brauchen ihren vollständigen Lizenztext im Build, verlinkt auf lizenzen.html.
+ * Rechtsseiten dürfen keine Platzhalter enthalten.
+ */
+const PAKETE = [
+  { name: 'Phaser', datei: 'lizenzen/phaser.txt', quelle: '../node_modules/phaser/LICENSE.md', erkannt: (f) => /\.js$/.test(f) && readFileSync(f, 'utf8').includes('phaser.io') },
+  { name: 'KaTeX', datei: 'lizenzen/katex.txt', quelle: '../node_modules/katex/LICENSE', erkannt: (f) => /KaTeX_[^/]*\.(woff2?|ttf)$/.test(f) },
+  { name: 'KaTeX-Schriften', datei: 'lizenzen/katex-schriften.txt', text: 'SIL OPEN FONT LICENSE Version 1.1', erkannt: (f) => /KaTeX_[^/]*\.(woff2?|ttf)$/.test(f) },
+];
+function findPaketProblems(dateien, dir) {
+  const probleme = [];
+  const lies = (name) => {
+    const f = dateien.find((d) => d === join(dir, name));
+    return f ? readFileSync(f, 'utf8') : '';
+  };
+  const seite = lies('lizenzen.html');
+  for (const p of PAKETE) {
+    if (!dateien.some(p.erkannt)) continue;
+    const soll = p.text ?? readFileSync(fileURLToPath(new URL(p.quelle, import.meta.url)), 'utf8').trim();
+    if (!lies(p.datei).includes(soll)) probleme.push(`${dir}: ${p.name} ausgeliefert, aber kein vollständiger Lizenztext in ${p.datei}`);
+    if (!seite.includes(p.datei)) probleme.push(`${dir}: Lizenztext ${p.datei} ist auf lizenzen.html nicht verlinkt`);
+  }
+  for (const name of ['impressum.html', 'datenschutz.html', 'lizenzen.html']) {
+    if (/\[[^\]]*\?\s*\]/.test(lies(name))) probleme.push(`${dir}: ${name} enthält einen Platzhalter`);
+  }
   return probleme;
 }
 

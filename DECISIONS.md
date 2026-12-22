@@ -1854,6 +1854,14 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | PP-A1 | Auftrag des Game Directors vom 22.12.2026: „setze für die Portrais Platzhalter ein“. | – |
 | PP-1 | Umsetzung, **zur Abnahme**: zwölf skriptgezeichnete Porträts (128 × 128, Palette v2, Hintergrund S4/S3 wie O-5) nach dem Aussehen der Spielfiguren. Endung `_v0` kennzeichnet Platzhalter; für sie gilt die Mindestzahl von 16 Farben nicht. Endgültige Porträts kommen als `_v1`. Die Porträtreihe der Weltenauswahl zeigt weiter nur die acht Lehrkräfte Zahlenheims. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts` |
 
+## Rechtsseiten und Lizenzen (22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| RT-E1 | Das Spiel wird vom Game Director privat betrieben. | Impressum und Datenschutzhinweise nach DSGVO; für den Einsatz im Unterricht bleibt die Abstimmung nach KDG offen |
+| RT-E2 | Der Name „Grand Math Auto“ bleibt. | keine Umbenennung |
+| RT-E3 | Vergleiche mit einem anderen Spiel werden aus den beschreibenden Dokumenten entfernt. Dieses Register, wörtliche Aufträge und Herkunftsnachweise der Bilder bleiben unverändert. | `README.md`, `GDD.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `WORLD_ZAHLENHEIM.md`, `ASSET_PRODUCTION.md` |
+| RT-1 | Umsetzung nach Go des Game Directors: Rechtsseiten, Lizenztexte und „Bank“ statt „Sparkasse“. Impressum und Datenschutz erscheinen erst mit vollständigen Angaben, damit keine Platzhalter veröffentlicht werden. Texte ohne rechtliche Prüfung. | `src/rechtliches/`, `scripts/viteRechtsseiten.ts`, `scripts/verify-prod-build.mjs` |
+
 ## Durchspielbarkeit und Meisterabzeichen (MB-1, 22.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

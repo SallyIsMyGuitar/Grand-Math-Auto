@@ -183,7 +183,7 @@ function bebauung(k: StadtBau): void {
   const B = 'schul_wohnviertel';
   k.haus('bahnhof', B, 'bahnhof', 336, 736, 240, 416, 'Bahnhof');
   k.haus('gueterbahnhof', B, 'halle', 336, 1296, 240, 480, 'Güterbahnhof');
-  k.haus('sparkasse', B, 'amt', 1184, 720, 256, 192, 'Sparkasse');
+  k.haus('sparkasse', B, 'amt', 1184, 720, 256, 192, 'Bank');
   k.haus('hotel', B, 'kaufhaus', 1184, 976, 256, 208, 'Hotel Nullstelle');
   k.block('bhf-no', B, 1568, 720, 2336, 1184, 3, 2);
   k.block('bhf-sw', B, 784, 1312, 1440, 1840, 3, 2);
