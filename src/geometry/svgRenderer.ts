@@ -794,6 +794,23 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
           `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="graphlinie" data-kennung="${esc(graph.kennung ?? '')}"/>`,
         );
       }
+    } else if (graph.verbindung === 'hyperbelast') {
+      const erster = graph.punkte[0];
+      if (erster !== undefined) {
+        const produkt = erster.x * erster.y;
+        const xStart = produkt / figur.yAchse.max;
+        const xEndeWert = figur.xAchse.max;
+        const teile: string[] = [];
+        for (let i = 0; i <= 60; i++) {
+          // Gleichmäßig im Logarithmus: dichte Stützstellen im steilen Teil.
+          const x = xStart * (xEndeWert / xStart) ** (i / 60);
+          teile.push(`${f(sx(x))} ${f(sy(produkt / x))}`);
+        }
+        ende = [sx(xEndeWert), sy(produkt / xEndeWert)];
+        inhalt.push(
+          `<path d="M${teile.join('L')}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linecap="round"${strichAttr} data-art="graphlinie" data-kennung="${esc(graph.kennung ?? '')}"/>`,
+        );
+      }
     }
 
     for (const punkt of sichtbar) {
@@ -812,7 +829,7 @@ function renderZuordnungsgraph(figur: ZuordnungsgraphFigure, id: string): Render
       // Diskrete Stützpunkte (Verbindung „keine“): Der gesuchte Stützpunkt wird gezeichnet und die
       // Hilfslinie reicht bis zu ihm; sein y-Wert ist nur über die Achsenbeschriftung ablesbar (kein Zahlenwert im Bild).
       const diskret = graph.verbindung === 'keine';
-      const yOben = diskret || graph.verbindung === 'ursprungshalbgerade' ? sy(gesucht.y) : uy - 10;
+      const yOben = diskret || graph.verbindung === 'ursprungshalbgerade' || graph.verbindung === 'hyperbelast' ? sy(gesucht.y) : uy - 10;
       if (diskret) {
         inhalt.push(`<circle cx="${f(px)}" cy="${f(sy(gesucht.y))}" r="3.2" fill="${FARBEN.linie}" data-art="zuordnungspunkt"/>`);
       }

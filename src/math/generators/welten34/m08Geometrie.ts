@@ -1,5 +1,5 @@
 // Jahrgangsstufe 8, Dreiecke, Vierecke und Schrägbilder (GW8-01 bis GW8-07; CURRICULUM_ACHSENBURG.md).
-import { bruchTex, bruchwert, cm, familie, waehleFormel, waehleText, zahl } from './bau';
+import { bruchTex, gekuerzt, bruchwert, cm, familie, waehleFormel, waehleText, zahl } from './bau';
 
 const SAETZE = ['SSS', 'SWS', 'WSW', 'SsW'] as const;
 type Satz = (typeof SAETZE)[number];
@@ -31,7 +31,7 @@ export const m08dre01 = familie('M08-DRE-01', 'RS-M8-LB1', 8, [
         formel: `a = ${cm(a)}, \\quad b = ${cm(b)}, \\quad c = ${cm(c)}`,
         antwort: waehleText(T[art], Object.values(T).filter((t) => t !== T[art])),
         tipps: ['In jedem Dreieck sind zwei Seiten zusammen länger als die dritte Seite.', 'Es genügt, die beiden kürzeren Seiten zu addieren und mit der längsten Seite zu vergleichen.'],
-        loesung: [['Die Summe der beiden kürzeren Seiten mit der längsten vergleichen:', `${a} + ${b} = ${a + b} ${art === 'ja' ? '>' : art === 'gleich' ? '=' : '<'} ${c}`], T[art]],
+        loesung: [['Die Summe der beiden kürzeren Seiten mit der längsten vergleichen:', `${a} + ${b} = ${a + b}${art === 'gleich' ? '' : ` ${art === 'ja' ? '>' : '<'} ${c}`}`], T[art]],
       };
     },
     'groesster-winkel': (r) => {
@@ -373,7 +373,7 @@ export const m08rau01 = familie('M08-RAU-01', 'RS-M8-LB2', 8, [
         text: `Eine ${d * k} cm lange Kante verläuft nach hinten. Im Schrägbild ist sie ${n * k} cm lang. Bestimme den Verzerrungsmaßstab q als Bruch.`,
         antwort: bruchwert(n, d),
         tipps: ['Der Verzerrungsmaßstab vergleicht die gezeichnete Länge mit der wahren Länge.', 'Teile die gezeichnete Länge durch die wahre Länge und kürze.'],
-        loesung: [['Verzerrungsmaßstab:', `q = \\tfrac{${n * k}}{${d * k}} = ${bruchTex(n, d)}`]],
+        loesung: [['Verzerrungsmaßstab:', `q = ${gekuerzt(n * k, d * k)}`]],
       };
     },
     'kanten-im-bild': (r) => {

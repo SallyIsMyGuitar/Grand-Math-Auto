@@ -241,7 +241,7 @@ const STATUS: Readonly<Record<WeltEintrag['stand'], { text: string; klasse: stri
   arbeit: { text: 'In Arbeit', klasse: 'wa-status-arbeit' },
 };
 
-function karte(w: WeltEintrag): string {
+export function karte(w: WeltEintrag): string {
   const offen = w.stand !== 'arbeit';
   const { text, klasse } = STATUS[w.stand];
   const zusatz = w.stand === 'begehbar' ? '<span class="wa-karte-ort">noch ohne Aufträge</span>' : '';

@@ -1,7 +1,7 @@
 // Gemeinsame Helfer der Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3).
 // Antwortformen nach Entscheidung Z-E1: nur Zahl, Bruch und Auswahl (keine Koordinatenpaar-, Sortier- oder Gittereingabe).
 
-import type { GeneratorDefinition, GeneratorRequest, Grade, GeoPunkt, GeoSkizzeFigure, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
+import type { ExpectedInterval, ExpectedPair, GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Grade, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
 import type { RandomSource } from '../random';
 import { createRandom } from '../random';
 import { fromInteger, makeRational } from '../rational';
@@ -10,7 +10,16 @@ import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers'
 export type ZwAntwort =
   | { readonly art: 'zahl'; readonly wert: number }
   | { readonly art: 'bruch'; readonly wert: Rational }
-  | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] };
+  | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] }
+  // Antwortformen der Jahrgangsstufe 7 (W2-4, W2-5)
+  /** Zahl in Dezimalschreibweise (jede wertgleiche Schreibweise zählt). */
+  | { readonly art: 'dezimal'; readonly wert: Rational }
+  /** Vollständig gekürzter Bruch oder ganze Zahl. */
+  | { readonly art: 'gekuerzt'; readonly wert: Rational }
+  /** Hochzahl an der angegebenen Basis (KaTeX). */
+  | { readonly art: 'hochzahl'; readonly basis: string; readonly wert: number }
+  | { readonly art: 'paar'; readonly paar: ExpectedPair }
+  | { readonly art: 'intervall'; readonly intervall: ExpectedInterval };
 
 export interface ZwDraft {
   readonly variant: string;
@@ -61,6 +70,23 @@ export function zwGenerator(generatorId: string, topicId: string, grade: Grade, 
     }
     if (d.antwort.art === 'bruch') {
       return buildTask({ ...basis, answerType: 'fraction', expected: d.antwort.wert, requiredForm: 'any' });
+    }
+    if (d.antwort.art === 'gekuerzt') {
+      return buildTask({ ...basis, answerType: 'fraction', expected: d.antwort.wert, requiredForm: 'fraction_reduced' });
+    }
+    if (d.antwort.art === 'dezimal') {
+      return buildTask({ ...basis, answerType: 'number', expected: d.antwort.wert, requiredForm: 'any' });
+    }
+    if (d.antwort.art === 'hochzahl') {
+      const params = { ...basis.params, hochzahlBasis: d.antwort.basis };
+      return buildTask({ ...basis, params, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
+    }
+    if (d.antwort.art === 'paar') {
+      return buildTask({ ...basis, answerType: 'pair', expected: d.antwort.paar.x, requiredForm: 'any', expectedPair: d.antwort.paar });
+    }
+    if (d.antwort.art === 'intervall') {
+      const i = d.antwort.intervall;
+      return buildTask({ ...basis, answerType: 'interval', expected: i.links ?? i.rechts ?? fromInteger(0), requiredForm: 'any', expectedInterval: i });
     }
     return buildTask({ ...basis, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
   };

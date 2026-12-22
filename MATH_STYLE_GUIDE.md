@@ -169,3 +169,10 @@ Weitere Festlegungen:
 - **Prozentstreifen:** Der Gesamtstreifen entspricht 100 %. Beschriftung der bekannten Größen unter dem Streifen in der Form „Prozentsatz % ≙ Wert“ (z. B. „25 % ≙ 40 Kinder“), gesuchte Größen mit „?“; die Gesamtbeschriftung lautet „100 % ≙ Wert“ bzw. „100 % ≙ ?“. Ist der Prozentsatz selbst gesucht, wird der Streifen **schematisch** (gleiche Breiten, sichtbarer Zusatz „schematisch (nicht maßstäblich)“) gezeichnet oder weggelassen – eine maßstäbliche Teilfläche wäre die Lösung.
 - **Keine falschen Gleichheitsketten:** Jede Zeile ist wertgleich; Größenangaben stehen auf beiden Seiten einer Gleichungskette, Dreisatzzeilen tragen links den Prozentsatz und rechts die Größe.
 - **Keine lösungsverratenden Hinweise:** Hinweise nennen Grundwert, Prozentwert oder Prozentsatz, nie das Ergebnis; der zweite Hinweis beschreibt den 1-%-Schritt bzw. die Rückrechnung.
+
+## Jahrgangsstufe 7 (W2-4, W2-5, 21.12.2026; fachlich zu prüfen)
+- **Potenzen:** negative Basis in Klammern, (−3)⁴, ohne Klammer gehört das Minus nicht zur Basis, −3⁴. Hochzahl und Exponent werden gleichbedeutend verwendet.
+- **Vektoren:** Spaltenschreibweise mit Pfeil über den Punkten, Regel „Spitze minus Fuß“, Gegenvektor mit Stern. Punkte als P(3 | −2), Bildpunkte mit Strich.
+- **Ungleichungen:** Zeichen <, >, ≤, ≥. Lösungsmenge als Intervall mit eckigen Klammern: ]−∞; 3], [−2; ∞[. Eine nach außen zeigende Klammer schließt den Rand aus.
+- **Entspricht-Zeichen** ≙ beim Dreisatz mit Prozentangaben.
+- **Geldbeträge:** ganze Euro ohne Nachkommastellen, sonst zwei Nachkommastellen.

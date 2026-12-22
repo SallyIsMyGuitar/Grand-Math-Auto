@@ -165,7 +165,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-bahnhof', 'Frag Zugchefin Frau Gleis nach dem Waggon.', 'Den habe ich selbst abgestellt. Fünf nach rechts, drei nach oben. So stand es doch auf dem Zettel, oder?'),
       knobel('npc-ab-bibliothek', 'M05-KOS-01', 'Übe mit Bibliothekar Herrn Band Koordinaten.', 'Zuerst nach rechts, dann nach oben. So finde ich jedes Buch. Wer das vertauscht, landet bei den Kochbüchern.'),
-      rechne('M05-KOS-01 M08-GER-01', 'Bestimme mit Herrn Pfeil Punkte und Steigungen.', 'Vertauscht! Bevor wir den Waggon holen, prüfen wir, ob wir beide in dieselbe Richtung zeigen.'),
+      rechne('M05-KOS-01 M07-VEK-01', 'Bestimme mit Herrn Pfeil Punkte und Pfeile.', 'Vertauscht! Bevor wir den Waggon holen, prüfen wir, ob wir beide in dieselbe Richtung zeigen.'),
     ],
     finale: ['(3|5) heißt 3 nach rechts und 5 nach oben. Der Waggon stand bei (5|3), also am falschen Punkt.', 'Die Reihenfolge entscheidet! Die Trauben sind gerettet, ein paar habe ich zur Sicherheit probiert.'],
     abschluss: 'Der verirrte Waggon: Er stand bei (5|3)!',
@@ -177,7 +177,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-kaufhaus', 'Frag Verkäuferin Frau Etikett nach dem Preis der Lampe.', 'Am Anfang kostete sie 100 Euro. Dann plus 20 Prozent, dann minus 20 Prozent. Komisch, die Kasse zeigt jetzt 96 Euro.'),
       knobel('npc-ab-sparkasse', 'M06-PROP-03', 'Rechne mit Beraterin Frau Konto Prozente.', 'Bei Prozenten frage ich immer zuerst: Prozent wovon? Der Grundwert ist das Wichtigste.'),
-      rechne('M06-PROP-03 M06-PROP-02', 'Prüfe mit Herrn Zins die Rechnung.', '96 Euro! Mein Bauch hatte recht. Rechnen wir, bis auch der Kopf überzeugt ist.'),
+      rechne('M07-PRO-01 M06-PROP-03', 'Prüfe mit Herrn Zins die Rechnung.', '96 Euro! Mein Bauch hatte recht. Rechnen wir, bis auch der Kopf überzeugt ist.'),
     ],
     finale: ['Erst 20 Prozent von 100 Euro, das sind 20 Euro mehr. Dann 20 Prozent von 120 Euro, das sind 24 Euro weniger.', 'Übrig bleiben 96 Euro. Der Grundwert hatte sich geändert, und damit auch die 20 Prozent.'],
     abschluss: 'Rauf und runter: 20 Prozent sind nicht immer gleich viel!',
@@ -344,7 +344,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     einleitung: 'Burg, Torwache und Försterei wollen einen gemeinsamen Brunnen. Er soll von allen dreien gleich weit entfernt sein. Raten hilft nicht, konstruieren schon!',
     schritte: [
       frag('npc-wb-torwache', 'Frag Torwächter Herrn Hellebarde nach seinem Wunsch.', 'Direkt vor meiner Tür, natürlich! Der Förster will ihn vor seiner. Gleich weit von uns beiden? Davon gibt es doch unendlich viele Punkte!'),
-      knobel('npc-wb-foersterei', 'M06-KON-01', 'Übe mit Förster Herrn Farn Grundkonstruktionen.', 'Ich finde die Mitte zwischen zwei Bäumen mit einer Schnur. Du machst das mit dem Zirkel. Welche Konstruktion passt?'),
+      knobel('npc-wb-foersterei', 'M06-KON-01 M07-ORT-01', 'Übe mit Förster Herrn Farn Grundkonstruktionen.', 'Ich finde die Mitte zwischen zwei Bäumen mit einer Schnur. Du machst das mit dem Zirkel. Welche Konstruktion passt?'),
       rechne('M08-DRE-02 M06-KON-01', 'Plane mit Frau Zirkel die Konstruktion.', 'Drei Punkte, ein Dreieck, und irgendwo der gerechte Punkt. Konzentrier dich, gleich haben wir ihn.'),
     ],
     finale: ['Alle Punkte, die von zwei Orten gleich weit entfernt sind, liegen auf deren Mittelsenkrechte.', 'Wo sich die Mittelsenkrechten des Dreiecks schneiden, liegt der Umkreismittelpunkt. Genau dort wird gegraben!'],
@@ -369,7 +369,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-wb-hafenkontor', 'Lies mit Kontorist Herrn Frachtbrief die Sparbücher.', 'Buch eins: 1 000 Euro zu 2 Prozent. Buch zwei: 500 Euro zu 3 Prozent. Drei ist mehr als zwei, also Buch zwei. Oder?'),
       knobel('npc-wb-supermarkt', 'M06-PROP-03', 'Rechne mit Filialleiterin Frau Regal Prozente.', 'Zwanzig Prozent auf eine Gurke sind auch weniger als fünf Prozent auf einen Kühlschrank. Rechnen wir nach!'),
-      rechne('M06-PROP-03 M08-GLE-01', 'Vergleiche mit Herrn Zins die Angebote.', 'Nie nur auf den Prozentsatz schauen! Das Kapital zählt genauso. Rechne noch zwei Aufgaben mit mir.'),
+      rechne('M07-ZIN-01 M06-PROP-03', 'Vergleiche mit Herrn Zins die Angebote.', 'Nie nur auf den Prozentsatz schauen! Das Kapital zählt genauso. Rechne noch zwei Aufgaben mit mir.'),
     ],
     finale: ['2 Prozent von 1 000 Euro sind 20 Euro. 3 Prozent von 500 Euro sind nur 15 Euro.', 'Der kleinere Zinssatz bringt hier mehr Zinsen. Der Finder hat mich zum Fischbrötchen eingeladen.'],
     abschluss: 'Zwei Sparbücher: 2 Prozent schlagen 3 Prozent!',

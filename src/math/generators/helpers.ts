@@ -58,6 +58,8 @@ export function buildTask(input: {
   targetDenominator: number | null;
   choices?: readonly AnswerChoice[] | null;
   expectedChoiceId?: string | null;
+  expectedPair?: MathTask['expectedPair'];
+  expectedInterval?: MathTask['expectedInterval'];
   hint1: Hint;
   hint2: Hint;
   solution: readonly SolutionStep[];
@@ -99,6 +101,8 @@ export function buildTask(input: {
     targetDenominator: input.targetDenominator,
     choices,
     expectedChoiceId,
+    ...(input.expectedPair === undefined ? {} : { expectedPair: input.expectedPair }),
+    ...(input.expectedInterval === undefined ? {} : { expectedInterval: input.expectedInterval }),
     calculatorAllowed: false,
     hint1: input.hint1,
     hint2: input.hint2,

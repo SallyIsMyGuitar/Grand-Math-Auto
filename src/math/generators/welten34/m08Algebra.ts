@@ -249,7 +249,11 @@ export const m08gle01 = familie('M08-GLE-01', 'RS-M8-LB3', 8, [
         formel: `${a}(x + ${b}) = ${lin(a, e)}, \\quad G = \\mathbb{Q}`,
         antwort: waehleFormel(alle ? Q : LEER, [alle ? LEER : Q, L(0), L(String(b))]),
         tipps: ['Multipliziere die Klammer aus und bringe die Terme mit x auf eine Seite.', 'Fällt x weg, entscheidet die übrige Aussage: Ist sie wahr oder falsch?'],
-        loesung: [['Ausmultiplizieren:', `${lin(a, a * b)} = ${lin(a, e)}`], [alle ? 'Diese Aussage ist für jede Zahl wahr:' : 'Diese Aussage ist für jede Zahl falsch:', `${a * b} = ${e}`], ['Lösungsmenge:', alle ? Q : LEER]],
+        loesung: [
+          ['Linke Seite ausmultiplizieren:', `${a}(x + ${b}) = ${lin(a, a * b)}`],
+          alle ? 'Links steht derselbe Term wie rechts. Die Gleichung ist für jede Zahl wahr.' : [`Subtrahiere auf beiden Seiten ${a}x. Übrig bleibt eine falsche Aussage:`, `${a * b} = ${e}`],
+          ['Lösungsmenge:', alle ? Q : LEER],
+        ],
       };
     },
   },

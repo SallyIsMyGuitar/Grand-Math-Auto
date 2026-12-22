@@ -109,6 +109,12 @@ export function bruchTex(n: number, d: number): string {
   const [a, b] = [n / g, d / g];
   return b === 1 ? String(a) : `${a < 0 ? '-' : ''}\\tfrac{${Math.abs(a)}}{${b}}`;
 }
+/** Bruch und gekürzter Bruch („6/4 = 3/2“); ist er schon gekürzt, nur einmal. */
+export const gekuerzt = (n: number, d: number): string => {
+  const roh = `\\tfrac{${n}}{${d}}`;
+  const kurz = bruchTex(n, d);
+  return roh === kurz ? kurz : `${roh} = ${kurz}`;
+};
 /** Ganze Zahl aus [−max, max] ohne 0. */
 export const ungleichNull = (r: RandomSource, max: number): number => r.pick([-1, 1]) * r.int(1, max);
 export const cm = (n: number | string): string => `${n}\\ \\text{cm}`;

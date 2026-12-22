@@ -405,6 +405,11 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
   }
   for (const p of fig.polygone) {
     inhalt.push(`<polygon points="${p.punkte.map((n) => S(hole(n))).join(' ')}" fill="${p.flaeche ? FARBEN.flaeche : 'none'}" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linejoin="round" data-art="polygon"/>`);
+    // Beschriftungen meiden auch die Seiten.
+    p.punkte.forEach((n, i) => {
+      const [a, b] = [hole(n), hole(p.punkte[(i + 1) % p.punkte.length]!)];
+      for (let k = 0; k <= 20; k++) hinder.push([X(a[0] + ((b[0] - a[0]) * k) / 20), Y(a[1] + ((b[1] - a[1]) * k) / 20)]);
+    });
   }
   for (const k of fig.kreise) {
     const m = hole(k.mittelpunkt);
@@ -432,7 +437,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
           : l.stil === 'markiert'
             ? `stroke="${FARBEN.markiert}" stroke-width="3.6"`
             : `stroke="${FARBEN.linie}" stroke-width="2.2"`;
-    inhalt.push(`<line x1="${f(X(p0[0]))}" y1="${f(Y(p0[1]))}" x2="${f(X(p1[0]))}" y2="${f(Y(p1[1]))}" ${stil} stroke-linecap="round" data-art="${l.art}"/>`);
+    inhalt.push(`<line x1="${f(X(p0[0]))}" y1="${f(Y(p0[1]))}" x2="${f(X(p1[0]))}" y2="${f(Y(p1[1]))}" ${stil} stroke-linecap="round"${l.pfeil ? ` marker-end="url(#${id}-verschiebung)"` : ''} data-art="${l.pfeil ? 'pfeil' : l.art}"/>`);
     for (let k = 0; k <= 30; k++) {
       const t = t0 + ((t1 - t0) * k) / 30;
       hinder.push([X(a[0] + t * d[0]), Y(a[1] + t * d[1])]);
@@ -506,6 +511,9 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     hinder.push(q);
   }
   inhalt.push(...namen);
+  const spitze = fig.linien.some((l) => l.pfeil)
+    ? `<marker id="${id}-verschiebung" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${FARBEN.linie}"/></marker>`
+    : '';
   const defs = fig.koordinaten
     ? `<marker id="${id}-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${FARBEN.linie}"/></marker>`
     : '';
@@ -515,7 +523,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
   const vx1 = Math.max(breite, ...boxen.map((b) => b.x1 + 3));
   const vy1 = Math.max(hoehe, ...boxen.map((b) => b.y1 + 3));
   const vb: [number, number, number, number] = [vx0, vy0, vx1 - vx0, vy1 - vy0];
-  return huelle(id, fig.koordinaten ? 'Koordinatensystem' : 'Geometrische Skizze', beschreibeSkizze(fig), vb, defs, inhalt);
+  return huelle(id, fig.koordinaten ? 'Koordinatensystem' : 'Geometrische Skizze', beschreibeSkizze(fig), vb, defs + spitze, inhalt);
 }
 
 /** Wählt unter den Kandidaten den Platz mit dem größten Abstand zu den Hindernissen (innerhalb des Bildes). */
@@ -562,7 +570,7 @@ function beschreibeSkizze(fig: GeoSkizzeFigure): string {
   if (benannt.length) teile.push(`Punkte ${benannt.join(', ')}`);
   const art = { strecke: 'Strecke', halbgerade: 'Halbgerade', gerade: 'Gerade' } as const;
   for (const l of fig.linien) {
-    teile.push(`${l.stil === 'achse' ? 'Achse' : art[l.art]}${l.name ? ` ${l.name}` : ''} durch ${l.von} und ${l.bis}`);
+    teile.push(l.pfeil ? `Pfeil${l.name ? ` ${l.name}` : ''} von ${l.von} nach ${l.bis}` : `${l.stil === 'achse' ? 'Achse' : art[l.art]}${l.name ? ` ${l.name}` : ''} durch ${l.von} und ${l.bis}`);
   }
   if (fig.kreise.length) teile.push(`${fig.kreise.length} Kreis(e)`);
   if (fig.boegen.length) teile.push(`${fig.boegen.length} Kreisbogen/Kreisbögen`);

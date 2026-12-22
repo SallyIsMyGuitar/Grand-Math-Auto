@@ -6,6 +6,7 @@ import { marktMissionRecipes } from './marktRecipes';
 import { npcMissionRecipes, welt34MissionRecipes } from './npcRecipes';
 import { welten34MissionRecipes } from './welten34Recipes';
 import { stufenMissionRecipes } from './stufenRecipes';
+import { termstadtMissionRecipes } from './termstadtRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
 
 /** Wählbare Missionsgrößen (GDD 6.2) in Anzeigereihenfolge. */
@@ -152,6 +153,8 @@ export const missionRecipes: readonly MissionRecipe[] = [
   ...welten34MissionRecipes,
   // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): freigeschaltet durch den Game Director (L-F1).
   ...marktMissionRecipes,
+  // Termstadt (W2-6): vorläufig angeboten, Prüfvorlage noch nicht abgenommen (W2-E8).
+  ...termstadtMissionRecipes,
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {

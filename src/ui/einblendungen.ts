@@ -11,7 +11,7 @@ import { belohnungsspiel } from '../belohnung/katalog';
 import { BEGEBENHEIT_XP, BEGEBENHEITEN } from '../leben/begebenheiten';
 
 export const EINBLENDUNG_DAUER_MS = 3000;
-const SICHERN_HINWEIS = 'Spielstand im Menü sichern';
+export const SICHERN_HINWEIS = 'Spielstand im Menü sichern';
 
 export interface Einblendung {
   readonly text: string;
@@ -40,9 +40,6 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
       case 'special_unlocked':
         out.push({ text: `Spezialmission freigeschaltet: ${lehrkraft(e.teacherId)}` });
         break;
-      case 'special_done':
-        out.push({ text: `Spezialmission geschafft: ${lehrkraft(e.teacherId)} · +100 XP`, zusatz: SICHERN_HINWEIS });
-        break;
       case 'rank':
         out.push({ text: `Neuer Rang: ${e.rank.titel}`, zusatz: SICHERN_HINWEIS });
         break;
@@ -59,7 +56,7 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         out.push({ text: 'Meisterabzeichen Zahlenheim!', zusatz: SICHERN_HINWEIS });
         break;
       default:
-        break; // XP allein und neue Lehrkräfte (Dialog zeigt „Neu entdeckt!“) ohne Einblendung
+        break; // ohne Einblendung: XP allein, neue Lehrkräfte (Dialog zeigt „Neu entdeckt!“), Spezialmission (Erfolgsanimation, EA-1)
     }
   }
   return out;

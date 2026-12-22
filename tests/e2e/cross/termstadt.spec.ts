@@ -1,6 +1,8 @@
 // W2-3 – Termstadt über die Weltenauswahl betreten, erkunden und zwischen den Welten wechseln.
-import { expect, snap, teleport, test } from '../helpers';
+import { expect, frames, snap, teleport, test } from '../helpers';
 import type { Page } from '@playwright/test';
+import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
+import { typedRaw } from '../../unit/overlayTyping';
 
 const laeuft = (page: Page) => page.waitForFunction(() => (window as any).__gma?.isRunning() && (window as any).__gma.snapshot().simSteps > 0);
 
@@ -49,5 +51,31 @@ test.describe('Termstadt (Welt 2)', () => {
       await expect(page.locator('#game canvas')).toHaveCount(1);
     }
     expect(errors).toEqual([]);
+  });
+
+  test('W2-6: Auftrag bei Herrn Unbekannt annehmen, drei Aufgaben lösen, Stern in Termstadt', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto('/');
+    await waehle(page, 'welt-2');
+    const ov = (name: string) => page.locator(`[data-ov="${name}"]`);
+    const p = (await snap(page)).providers.find((q) => q.id === 'termstadt-herr-unbekannt')!;
+    await teleport(page, p.x, p.y + 20);
+    await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+    await frames(page, 3);
+    await page.keyboard.press('KeyE');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Terme, Gleichungen und Ungleichungen – Stufe 1');
+    await page.getByTestId('dialog-size-3').click();
+    await page.getByTestId('dialog-accept').click();
+    await expect(ov('root')).toHaveCount(1);
+    const m = (await snap(page)).mission;
+    expect(m.missionId).toBe('termstadt-herr-unbekannt-s1');
+    for (const task of generateMissionTasks(getMissionDefinition(m.missionId!, 3), m.seed!)) {
+      if (task.answerType === 'single_choice') await page.locator(`[data-choice-id="${task.expectedChoiceId}"]`).evaluate((el) => (el as HTMLElement).click());
+      else await page.keyboard.type(typedRaw(task).replace(/-?∞/, 'u'));
+      await ov('check').evaluate((el) => (el as HTMLElement).click());
+      await expect(ov('feedback')).toHaveAttribute('data-state', 'correct');
+      await ov('next').evaluate((el) => (el as HTMLElement).click());
+    }
+    await expect(ov('root')).toContainText('Stern');
   });
 });

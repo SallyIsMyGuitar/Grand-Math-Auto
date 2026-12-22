@@ -35,9 +35,9 @@ export const DEFAULT_MAP_KEY = 'zahlenheim';
  */
 export const MAP_REGISTRY: readonly MapEntry[] = [
   { key: 'zahlenheim', label: 'Zahlenheim', stand: 'spielbar', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
-  { key: 'termstadt', label: 'Termstadt', stand: 'begehbar', load: () => loadWorld(buildTermstadtSpec(), { characters: TERMSTADT_TEACHER_CHARACTERS }) },
-  { key: 'achsenburg', label: 'Achsenburg', stand: 'begehbar', load: () => loadWorld(buildAchsenburgSpec(), { characters: ACHSENBURG_TEACHER_CHARACTERS }) },
-  { key: 'wurzelburg', label: 'Wurzelburg', stand: 'begehbar', load: () => loadWorld(buildWurzelburgSpec(), { characters: WURZELBURG_TEACHER_CHARACTERS }) },
+  { key: 'termstadt', label: 'Termstadt', stand: 'spielbar', load: () => loadWorld(buildTermstadtSpec(), { characters: TERMSTADT_TEACHER_CHARACTERS }) },
+  { key: 'achsenburg', label: 'Achsenburg', stand: 'spielbar', load: () => loadWorld(buildAchsenburgSpec(), { characters: ACHSENBURG_TEACHER_CHARACTERS }) },
+  { key: 'wurzelburg', label: 'Wurzelburg', stand: 'spielbar', load: () => loadWorld(buildWurzelburgSpec(), { characters: WURZELBURG_TEACHER_CHARACTERS }) },
 ];
 
 export interface MapSelection {

@@ -8,14 +8,24 @@
 - Technik: gemeinsamer Baukasten `src/world/maps/stadtbau.ts`; Gebäudedetails `rondell` und `windrad`; der Zug erkennt auch die Kennungen `bahnuebergang` und `sperre-bahn` und fährt bei einer Bahn am Westrand auf dem stadtseitigen Gleis.
 - Tests: `tests/unit/world/welten34.test.ts` (Kompilierung, Erreichbarkeit, Verkehr), E2E-Start beider Welten in `weltenauswahl.spec.ts`.
 
-## Unveröffentlicht – Termstadt begehbar (W2-2 teilweise, W2-3, 21.12.2026, 0.9.0-prototype unverändert)
-- Welt 2 ist in der Weltenauswahl wählbar („Erkunden“, noch ohne Aufträge). Neue Karte mit 6400 × 4800 Weltpixeln: Fluss mit zwei Straßenbrücken und der Steinbrücke, Altstadt mit Stadtmauer und x-Platz, Burgberg, Bahnhofsviertel, Neubausiedlung, Sportpark mit Badesee, Gewerbehafen; mit Verkehr, Fußgängern, Zug und Fußballspiel.
+## Unveröffentlicht – Termstadt begehbar mit Matheaufträgen (W2-2 bis W2-6, 21.12.2026, 0.9.0-prototype unverändert)
+- Welt 2 ist in der Weltenauswahl spielbar. Neue Karte mit 6400 × 4800 Weltpixeln: Fluss mit zwei Straßenbrücken und der Steinbrücke, Altstadt mit Stadtmauer und x-Platz, Burgberg, Bahnhofsviertel, Neubausiedlung, Sportpark mit Badesee, Gewerbehafen; mit Verkehr, Fußgängern, Zug und Fußballspiel.
 - Weltstart für mehrere Welten: Die Weltenauswahl folgt dem Kartenregister; beim Wechsel läuft immer nur eine Spielinstanz. Weltenkarten zeigen „Grundwissen 5–7“, „5–8“ und „5–9“.
-- Zwölf Lehrkräfte stehen in Termstadt (acht bekannte, dazu Frau Zirkel, Herr Pfeil, Herr Zins, Frau Kehrwert) und lassen sich ansprechen; Aufträge haben sie noch nicht. Begrüßungen und Hinweise sind Entwürfe, die vier neuen haben noch kein Porträt.
+- Zwölf Lehrkräfte stehen in Termstadt (acht bekannte, dazu Frau Zirkel, Herr Pfeil, Herr Zins, Frau Kehrwert) und lassen sich ansprechen. Begrüßungen und Hinweise sind Entwürfe, die vier neuen haben noch kein Porträt.
 - Fortschritt je Welt: Sterne zählen getrennt, XP gemeinsam. Das Abenteuerbuch zeigt eine Person einmal, mit Reitern je Welt.
 - Spielstandscode Version 5 (40 bis 48 Zeichen mit Termstadt) nur bei Fortschritt außerhalb Zahlenheims; ältere Codes bleiben gültig.
-- Noch nicht enthalten: Aufträge, besondere Orte, betretbare Gebäude, Fähre.
-- Tests: neu `tests/unit/progress-welten.test.ts`, `tests/unit/world/termstadt.test.ts` und `tests/e2e/cross/termstadt.spec.ts`; `weltenauswahl.test.ts` und `map-registry.test.ts` angepasst.
+- Jede Lehrkraft bietet drei Stufen an (36 Aufträge, `src/missions/termstadtRecipes.ts`). Die Aufträge sind **vorläufig** angeboten (W2-E8), nicht abgenommen und nicht fachlich freigegeben.
+- 22 neue Generatorfamilien `M07-…` für Jahrgangsstufe 7 (`src/math/generators/termstadt/`): Potenzen, Zehnerpotenzen, Vektoren, Determinanten, Winkel, Ortslinien, Terme, Gleichungen und Ungleichungen, Prozent, Zinsen, indirekte Proportionalität, Daten.
+- Neue Eingaben im Aufgabenfenster: Hochzahl, Koordinaten (Vektor, Punkt) und Intervall mit wählbaren Klammern und ∞.
+- Abbildungen: Hyperbelast und Verschiebungspfeile; Beschriftungen in Geometrieskizzen meiden jetzt auch Vielecksseiten (gilt für alle Skizzen).
+- Noch nicht enthalten: besondere Orte, betretbare Gebäude, Spezialmissionen, Fähre.
+- Tests: neu `tests/unit/math-generators-w2.test.ts`, `tests/unit/eingaben-w2.test.ts`, `tests/e2e/overlay/eingaben-w2.spec.ts`, `tests/unit/progress-welten.test.ts`, `tests/unit/world/termstadt.test.ts` und `tests/e2e/cross/termstadt.spec.ts`; `weltenauswahl.test.ts` und `map-registry.test.ts` angepasst.
+
+## Unveröffentlicht – Erfolgsanimation nach Missionen (EA-1, 21.12.2026, 0.9.0-prototype unverändert)
+- Nach jedem abgeschlossenen Auftrag und jeder Spezialmission erscheint nach der Rückkehr in die Welt groß „MISSION GESCHAFFT!“ mit Missionstitel und hochzählenden XP (etwa 4 s, ohne Pause, ohne Bedienung). Kein Ton.
+- Einblendungen (Stern, Rang, Freischaltung) warten, bis die Animation vorbei ist. Die Einblendung „Spezialmission geschafft: … · +100 XP“ entfällt; der Hinweis „Spielstand im Menü sichern“ steht jetzt beim Abschlusssatz der Spezialmission.
+- Bei reduzierter Bewegung (Systemeinstellung) ohne Aufschlag und ohne Hochzählen.
+- Tests: neu `tests/unit/mission-erfolg.test.ts`, E2E `spielsystem-erfolg.spec.ts`; `spielsystem-spezial.spec.ts` ergänzt.
 
 ## Unveröffentlicht – Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026, 0.9.0-prototype unverändert)
 - Neu „Wer bist du?“ beim Neubeginn von Welt 1 (vor dem Tutorial) und „Figur ändern“ im Menü: männlich/weiblich, 8 Frisuren (neu „Stacheln“), 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose und Schuhe, „Zufall“. Große Vorschau, die sich dreht und läuft; Touchziele ≥ 44 px.

@@ -10,7 +10,8 @@ import type { AnswerChoice, Hint, SolutionStep } from '../types';
 /** KaTeX: Zahl, `{,}`-Dezimalzahl, Bruch (`}`) oder Klammer vor der Variablen x; Zahl vor einer öffnenden Klammer. */
 export function malpunktKatex(formula: string): string {
   return formula
-    .replace(/([\d})])\s*x(?![A-Za-z])/g, '$1 \\cdot x')
+    // `\begin{pmatrix} x_S`: Hinter dem Kopf einer Matrix steht kein Koeffizient.
+    .replace(/(?<!matrix)([\d})])\s*x(?![A-Za-z])/g, '$1 \\cdot x')
     .replace(/(?<![_\d{,])(\d+(?:\{,\}\d+)?)\s*\((?=\s*[-x\d])/g, (m, zahl: string, offset: number, all: string) =>
       // Funktionsschreibweise wie T(2) oder T_1(x) bleibt unverändert (kein Ziffernkoeffizient davor).
       /[A-Za-z]$/.test(all.slice(0, offset)) ? m : `${zahl} \\cdot (`,

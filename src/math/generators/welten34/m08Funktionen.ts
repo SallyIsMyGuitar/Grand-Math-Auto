@@ -360,7 +360,7 @@ export const m08hfk01 = familie('M08-HFK-01', 'RS-M8-LB6', 8, [
         text: `Gezählt werden ${v}. Bei ${n} Versuchen ist das ${h}-mal der Fall. Gib die relative Häufigkeit in Prozent an.`,
         antwort: zahl((h * 100) / n),
         tipps: ['Teile die absolute Häufigkeit durch die Anzahl der Versuche.', 'Erweitere oder kürze den Bruch auf den Nenner 100.'],
-        loesung: [['Relative Häufigkeit:', `\\tfrac{${h}}{${n}} = \\tfrac{${(h * 100) / n}}{100} = ${(h * 100) / n}\\,\\%`]],
+        loesung: [['Relative Häufigkeit:', `${n === 100 ? '' : `\\tfrac{${h}}{${n}} = `}\\tfrac{${(h * 100) / n}}{100} = ${(h * 100) / n}\\,\\%`]],
       };
     },
   },

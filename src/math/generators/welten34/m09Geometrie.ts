@@ -2,7 +2,7 @@
 import type { GeoSkizzeFigure } from '../../types';
 import type { RandomSource } from '../../random';
 import { punkt, skizze } from '../zwHelpers';
-import { bruchTex, bruchwert, cm, familie, ggt, kl, PKT, summe, TRIPEL, tripel, ungleichNull, waehleFormel, waehleText, zahl } from './bau';
+import { bruchTex, gekuerzt, bruchwert, cm, familie, ggt, kl, PKT, summe, TRIPEL, tripel, ungleichNull, waehleFormel, waehleText, zahl } from './bau';
 
 const FAKTOREN = [[1, 2], [3, 2], [2, 1], [5, 2], [3, 1], [2, 3], [4, 3], [3, 4]] as const;
 const btr = (s: string): string => `\\lvert\\overline{${s}}\\rvert`;
@@ -44,7 +44,7 @@ export const m09str01 = familie('M09-STR-01', 'RS-M9-LB2', 9, [
         formel: `${btr('AB')} = ${cm(d * q)}, \\quad ${btr("A'B'")} = ${cm(n * q)}`,
         antwort: bruchwert(n, d),
         tipps: ['Der Faktor vergleicht die Bildstrecke mit der Urstrecke.', 'Teile die Länge der Bildstrecke durch die Länge der Urstrecke und kürze.'],
-        loesung: [['Quotient:', `k = \\tfrac{${n * q}}{${d * q}} = ${bruchTex(n, d)}`]],
+        loesung: [['Quotient:', `k = ${gekuerzt(n * q, d * q)}`]],
       };
     },
     'lage-des-bildes': (r) => {
@@ -124,7 +124,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         figur: strahlenfigur(n / d, 4, 4),
         antwort: zahl((b * n) / d),
         tipps: ['Vergleiche die Abschnitte auf den beiden Strahlen.', ['Erster Strahlensatz:', `\\frac{${btr('ZD')}}{${btr('ZB')}} = \\frac{${btr('ZC')}}{${btr('ZA')}}`]],
-        loesung: [['Verhältnis:', `\\tfrac{${(a * n) / d}}{${a}} = ${bruchTex(n, d)}`], ['Strecke ZD:', `${bruchTex(n, d)} \\cdot ${cm(b)} = ${cm((b * n) / d)}`]],
+        loesung: [['Verhältnis:', `${gekuerzt((a * n) / d, a)}`], ['Strecke ZD:', `${bruchTex(n, d)} \\cdot ${cm(b)} = ${cm((b * n) / d)}`]],
       };
     },
     'x-figur': (r) => {
@@ -137,7 +137,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         figur: strahlenfigur(-n / d, 4, 4),
         antwort: zahl((b * n) / d),
         tipps: ['Hier brauchst du den Strahlensatz mit den parallelen Strecken.', ['Zweiter Strahlensatz:', `\\frac{${btr('CD')}}{${btr('AB')}} = \\frac{${btr('ZC')}}{${btr('ZA')}}`]],
-        loesung: [['Verhältnis:', `\\tfrac{${(a * n) / d}}{${a}} = ${bruchTex(n, d)}`], ['Strecke CD:', `${bruchTex(n, d)} \\cdot ${cm(b)} = ${cm((b * n) / d)}`]],
+        loesung: [['Verhältnis:', `${gekuerzt((a * n) / d, a)}`], ['Strecke CD:', `${bruchTex(n, d)} \\cdot ${cm(b)} = ${cm((b * n) / d)}`]],
       };
     },
   },
@@ -152,7 +152,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         figur: strahlenfigur(n / d, 4, 4),
         antwort: zahl(b),
         tipps: ['Stelle eine Verhältnisgleichung mit der gesuchten Strecke im Zähler auf.', ['Zweiter Strahlensatz:', `\\frac{${btr('AB')}}{${btr('CD')}} = \\frac{${btr('ZA')}}{${btr('ZC')}}`]],
-        loesung: [['Verhältnis:', `\\tfrac{${a}}{${(a * n) / d}} = ${bruchTex(d, n)}`], ['Strecke AB:', `${bruchTex(d, n)} \\cdot ${cm((b * n) / d)} = ${cm(b)}`]],
+        loesung: [['Verhältnis:', `${gekuerzt(a, (a * n) / d)}`], ['Strecke AB:', `${bruchTex(d, n)} \\cdot ${cm((b * n) / d)} = ${cm(b)}`]],
       };
     },
     'abschnitt-zwischen-parallelen': (r) => {
@@ -166,7 +166,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         figur: strahlenfigur(n / d, 4, 4),
         antwort: zahl(e),
         tipps: ['AC und BD sind die Abschnitte zwischen den Parallelen.', ['Auch für diese Abschnitte gilt:', `\\frac{${btr('BD')}}{${btr('ZB')}} = \\frac{${btr('AC')}}{${btr('ZA')}}`]],
-        loesung: [['Verhältnis:', `\\tfrac{${(a * (n - d)) / d}}{${a}} = ${bruchTex(n - d, d)}`], ['Strecke BD:', `${bruchTex(n - d, d)} \\cdot ${cm(b)} = ${cm(e)}`]],
+        loesung: [['Verhältnis:', `${gekuerzt((a * (n - d)) / d, a)}`], ['Strecke BD:', `${bruchTex(n - d, d)} \\cdot ${cm(b)} = ${cm(e)}`]],
       };
     },
   },
@@ -238,7 +238,7 @@ export const m09fla01 = familie('M09-FLA-01', 'RS-M9-LB2', 9, [
         text: `Eine Figur mit ${d * d * q} cm² Flächeninhalt hat nach einer zentrischen Streckung den Flächeninhalt ${n * n * q} cm². Bestimme den positiven Streckungsfaktor k.`,
         antwort: bruchwert(n, d),
         tipps: ['Der Quotient der Flächeninhalte ist das Quadrat des Faktors.', 'Kürze den Quotienten und suche die Zahl, deren Quadrat er ist.'],
-        loesung: [['Quotient der Flächen:', `k^2 = \\tfrac{${n * n * q}}{${d * d * q}} = ${bruchTex(n * n, d * d)}`], ['Faktor:', `k = ${bruchTex(n, d)}`]],
+        loesung: [['Quotient der Flächen:', `k^2 = ${gekuerzt(n * n * q, d * d * q)}`], ['Faktor:', `k = ${bruchTex(n, d)}`]],
       };
     },
     'plan-und-wirklichkeit': (r) => {
@@ -787,7 +787,7 @@ export const m09kre02 = familie('M09-KRE-02', 'RS-M9-LB4', 9, [
         formel: `b = ${PI(e)}\\ \\text{cm}`,
         antwort: zahl(w),
         tipps: ['Vergleiche die Bogenlänge mit dem ganzen Umfang.', 'Der Bogen hat am Umfang denselben Anteil wie der Winkel an 360°.'],
-        loesung: [['Umfang:', `u = ${PI(2 * q)}\\ \\text{cm}`], ['Anteil:', `\\tfrac{${e}}{${2 * q}} = \\tfrac{${n}}{${d}}`], ['Winkel:', `\\tfrac{${n}}{${d}} \\cdot 360^\\circ = ${w}^\\circ`]],
+        loesung: [['Umfang:', `u = ${PI(2 * q)}\\ \\text{cm}`], ['Anteil:', gekuerzt(e, 2 * q)], ['Winkel:', `\\tfrac{${n}}{${d}} \\cdot 360^\\circ = ${w}^\\circ`]],
       };
     },
     segment: (r) => {

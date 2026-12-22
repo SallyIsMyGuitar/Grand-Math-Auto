@@ -72,7 +72,7 @@ async function zurWeltenauswahl(page: Page): Promise<void> {
 }
 
 test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
-  test('beim Spielstart: Titel, vier Weltkarten, Welt 1 spielbar, Welten 2 bis 4 begehbar; noch keine Spielinstanz', async ({ page }) => {
+  test('beim Spielstart: Titel, vier spielbare Weltkarten; noch keine Spielinstanz', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -81,9 +81,9 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     await expect(auswahl.getByRole('heading', { level: 1 })).toHaveText('Grand Math Auto');
     const erwartet = [
       ['welt-1', 'Welt 1', 'Grundwissen 5/6', 'Spielen'],
-      ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'Erkunden'],
-      ['welt-3', 'Welt 3', 'Grundwissen 5–8', 'Erkunden'],
-      ['welt-4', 'Welt 4', 'Grundwissen 5–9', 'Erkunden'],
+      ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'Spielen'],
+      ['welt-3', 'Welt 3', 'Grundwissen 5–8', 'Spielen'],
+      ['welt-4', 'Welt 4', 'Grundwissen 5–9', 'Spielen'],
     ] as const;
     for (const [id, nummer, umfang, status] of erwartet) {
       const k = page.getByTestId(id);
@@ -121,15 +121,10 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Welt 1 startet Karte 1 (Zahlenheim); Platzhalter lassen sich nicht wählen', async ({ page }) => {
+  test('Welt 1 startet Karte 1 (Zahlenheim)', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
-    // Platzhalter: deaktiviert, auch ein erzwungener Klick startet nichts
-    await page.getByTestId('welt-2').click({ force: true });
-    await echtzeit(page, 300);
-    await expect(page.getByTestId('weltenauswahl')).toBeVisible();
-    await expect(page.locator('#game canvas')).toHaveCount(0);
     await waehleWelt1(page);
     await page.waitForFunction(() => (window as any).__gma?.isRunning() && (window as any).__gma.snapshot().simSteps > 0);
     await expect(page.getByTestId('world-label')).toContainText('Zahlenheim');

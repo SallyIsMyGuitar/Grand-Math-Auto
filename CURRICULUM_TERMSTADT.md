@@ -2,7 +2,7 @@
 
 **Stand 21.12.2026 – Paket W2-0 (DECISIONS.md „Welt 2 Termstadt“, W-E1 bis W-E10).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 7 für Termstadt und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht weiterhin in `CURRICULUM.md`; Termstadt wiederholt es kumulativ (N08, W-E1).
 
-**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Ergänzungen sind vom Game Director als Planungsgrundlage abgenommen (W2-F1, 21.12.2026). Die fachliche Einzelprüfung jeder Zeile steht aus; keine Zeile ist fachlich freigegeben. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 7 (Paket W2-5).
+**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Ergänzungen sind vom Game Director als Planungsgrundlage abgenommen (W2-F1, 21.12.2026). Die fachliche Einzelprüfung jeder Zeile steht aus; keine Zeile ist fachlich freigegeben. Die 22 Generatorfamilien (Abschnitt 8) sind umgesetzt, aber ebenfalls nicht fachlich freigegeben.
 
 ## 1. Fachlicher Umfang (N23, W-E2)
 Termstadt nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23, W-E2); es gibt keine Auswahl der Wahlpflichtfächergruppe. In Jahrgangsstufe 7 ist das Dokument „Grundlegende Inhalte 7 (II/III)“ inhaltlich eine Teilmenge des Dokuments „Grundlegende Inhalte 7 (I)“: Die Abschnitte zu Potenzen, Termen und Gleichungen, Proportionalitäten und Daten sind wortgleich, die übrigen Abschnitte von II/III sind in I enthalten. Der Katalog folgt deshalb dem Dokument II/III; Seitenangaben stehen für beide Dokumente.
@@ -25,16 +25,16 @@ Die 40 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederu
 - **Referenz-ID:** GW7-nn, stabile fachliche Referenz; keine technische ID.
 - **Quelle:** „II S. x / I S. y“ = Seite in GI 7 II/III bzw. GI 7 I (PDF-Index entspricht aufgedruckter Seitenzahl).
 - **Hauptlehrkraft:** genau eine je Kompetenz (E-08 sinngemäß, W-E4). Unterschiedliche Umfänge sind zulässig.
-- **Aufgabenformen:** Codes aus `CURRICULUM.md` Abschnitt 2 (Z Zahl, B Bruch, A Auswahl, K Koordinatenpaar, G Antippen im Gitter, L Lösungsmenge) und neu für Termstadt (Paket W2-4, alle **nicht vorhanden**):
+- **Aufgabenformen:** Codes aus `CURRICULUM.md` Abschnitt 2 (Z Zahl, B Bruch, A Auswahl, K Koordinatenpaar, G Antippen im Gitter, L Lösungsmenge) und neu für Termstadt (Paket W2-4):
 
 | Code | Aufgabenform | Technischer Stand |
 |---|---|---|
-| H | Potenz mit Hochzahl eingeben (Basis und Exponent, auch negativ; Zehnerpotenz a · 10ⁿ) | nicht vorhanden (W2-4) |
-| I | Lösungsmenge in Mengen- oder Intervallschreibweise (vorgegebene Klammern und Zeichen, Grenze eingeben, offene/geschlossene Grenze wählen) | nicht vorhanden (W2-4); baut auf AF05 auf |
-| V | Vektor in Spaltenschreibweise (zwei Felder übereinander) | nicht vorhanden (W2-4) |
+| H | Potenz mit Hochzahl eingeben (Basis und Exponent, auch negativ; Zehnerpotenz a · 10ⁿ) | vorhanden (Basis vorgegeben, eingegeben wird die Hochzahl) |
+| I | Lösungsmenge in Mengen- oder Intervallschreibweise (vorgegebene Klammern und Zeichen, Grenze eingeben, offene/geschlossene Grenze wählen) | vorhanden als Intervall; Mengenschreibweise nur zur Auswahl |
+| V | Vektor in Spaltenschreibweise (zwei Felder übereinander) | vorhanden, ebenso Punktkoordinaten (K) |
 
 - **Taschenrechner:** In Termstadt sind alle Aufgaben ohne Taschenrechner lösbar (E-07, AF13).
-- **Abdeckung:** Für alle Zeilen gilt derzeit *FEHLT* (keine Generatorfamilie).
+- **Abdeckung:** siehe Abschnitt 8.
 - **Fachliche Freigabe:** Für alle Zeilen gilt derzeit *Offen*.
 
 ## 3. Katalog
@@ -160,3 +160,31 @@ Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden
 - Alle Aufgaben ohne Taschenrechner lösbar (E-07).
 - Konstruktionen nur als Erkennen, Auswählen und Beurteilen, kein Zeichnen (E-05a, W-E9).
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
+
+## 8. Generatorfamilien (W2-5)
+Jede Familie hat die Generatorniveaus 1 bis 3. Alle Familien sind implementiert und **nicht fachlich freigegeben**; die Prüfvorlagen erzeugt `scripts/pruefvorlage.mjs`.
+
+| Generator-ID | Inhalt | Lehrkraft | Kompetenzen |
+|---|---|---|---|
+| M07-POT-01 | Potenzwerte, Exponent null, negative Exponenten | Herr Ziffer | GW7-01 bis 03 |
+| M07-POT-02 | Potenzgesetze | Herr Ziffer | GW7-04 bis 06 |
+| M07-ZEH-01 | Vorsilben und Kurzzeichen | Frau Maß | GW7-07 |
+| M07-ZEH-02 | Zahlen und Größen mit Zehnerpotenzen | Frau Maß | GW7-08 |
+| M07-PAR-01 | Eigenschaften der Parallelverschiebung | Herr Pfeil | GW7-09, 12 |
+| M07-VEK-01 | Vektoren, Spitze minus Fuß, Gegenvektor | Herr Pfeil | GW7-10, 11 |
+| M07-VEK-02 | Bildpunkt, Urpunkt, Mittelpunkt | Herr Pfeil | GW7-12, 13 |
+| M07-DET-01 | Flächeninhalt mit Determinanten | Frau Kubik | GW7-14, 15 |
+| M07-WIN-01 | Winkel an parallelen Geraden | Herr Winkel | GW7-16 |
+| M07-WIN-02 | Winkelsummen, Außenwinkel | Herr Winkel | GW7-17, 18 |
+| M07-ORT-01 | Ortslinien und Ortsbereiche | Frau Zirkel | GW7-19 bis 21, EZ7-06 |
+| M07-ORT-02 | Umkreis, Inkreis, Thaleskreis, Gerade und Kreis | Frau Zirkel | GW7-22 bis 24 |
+| M07-ALG-01 | Terme zusammenfassen und multiplizieren | Herr Unbekannt | GW7-25, 26 |
+| M07-ALG-02 | Gleichungen mit ganzzahligen Koeffizienten | Herr Unbekannt | GW7-27, EZ7-05 |
+| M07-ALG-03 | Ungleichungen und Intervalle | Herr Unbekannt | GW7-29, 30, EZ7-05 |
+| M07-ALG-04 | Gleichungen mit Brüchen und Dezimalzahlen | Frau Bruchmann | GW7-28 |
+| M07-PRO-01 | Veränderter Grundwert, Preisänderungen | Herr Komma | GW7-31, 32, EZ7-01 |
+| M07-ZIN-01 | Jahreszinsen, Zinssatz, Kapital | Herr Zins | GW7-33 bis 35 |
+| M07-IND-01 | Indirekte Proportionalität: Tabelle, Graph, Unterscheidung | Frau Kehrwert | GW7-36, 37, EZ7-02 |
+| M07-IND-02 | Sachaufgaben zur indirekten Proportionalität | Frau Kehrwert | GW7-38 |
+| M07-DAT-01 | Statistische Kenngrößen | Frau Zufall | GW7-39 |
+| M07-DAT-02 | Stichproben, Aussagekraft, täuschende Diagramme | Frau Zufall | GW7-40, EZ7-03, EZ7-04 |

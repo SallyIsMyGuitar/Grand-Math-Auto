@@ -13,7 +13,10 @@ const formeln = (t: MathTask): string[] =>
 const texte = (t: MathTask): string[] => [t.prompt, t.hint1.text, t.hint2.text, ...t.solution.map((s) => s.text), ...(t.choices ?? []).map((c) => c.text)];
 const ohne = (t: MathTask): unknown => {
   const { fingerprint: _f, prompt: _p, promptFormula: _pf, hint1: _h1, hint2: _h2, solution: _s, choices, ...rest } = t;
-  return { ...rest, choiceIds: choices?.map((c) => c.id) ?? null };
+  // Die Basis der Hochzahl-Eingabe (W2-4) ist sichtbarer Text und folgt derselben Malpunktregel.
+  const basis = rest.params['hochzahlBasis'];
+  const params = typeof basis === 'string' ? { ...rest.params, hochzahlBasis: basis.replaceAll(' \\cdot ', '') } : rest.params;
+  return { ...rest, params, choiceIds: choices?.map((c) => c.id) ?? null };
 };
 
 describe('Q08: Malpunkt nach Missionsstufe (E-03d)', () => {
@@ -25,6 +28,7 @@ describe('Q08: Malpunkt nach Missionsstufe (E-03d)', () => {
     expect(malpunktKatex('3(x + 2)')).toBe('3 \\cdot (x + 2)');
     expect(malpunktKatex('T_1(x) = 2 \\cdot x,\; T(4) = 8')).toBe('T_1(x) = 2 \\cdot x,\; T(4) = 8');
     expect(malpunktKatex('x + 4 = 4 + x')).toBe('x + 4 = 4 + x');
+    expect(malpunktKatex('\\begin{pmatrix} x_S - x_R \\\\ 1 \\end{pmatrix}')).toBe('\\begin{pmatrix} x_S - x_R \\\\ 1 \\end{pmatrix}');
     expect(malpunktText('2x − 4')).toBe('2 · x − 4');
     expect(malpunktText('Setze x = 2 ein; das 2-fache von x')).toBe('Setze x = 2 ein; das 2-fache von x');
   });
@@ -37,7 +41,7 @@ describe('Q08: Malpunkt nach Missionsstufe (E-03d)', () => {
           const t = generateTask(g.generatorId, level, `q08/${i}`, 1);
           const ort = `${g.generatorId} Niveau ${level} q08/${i}`;
           for (const f of formeln(t)) {
-            expect(f, ort).not.toMatch(/[\d})]\s*x(?![A-Za-z])/);
+            expect(f, ort).not.toMatch(/(?<!matrix)[\d})]\s*x(?![A-Za-z])/);
             expect(() => katex.renderToString(f, { throwOnError: true, strict: 'ignore' }), ort).not.toThrow();
           }
           for (const s of texte(t)) expect(s, ort).not.toMatch(/(?<![A-Za-zÄÖÜäöüß])(\d|\))x(?![A-Za-zÄÖÜäöüß])/);

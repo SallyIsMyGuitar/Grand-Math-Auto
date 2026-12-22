@@ -7,7 +7,7 @@
 
 import 'katex/dist/katex.min.css';
 import './overlay.css';
-import type { AnswerChoice, Hint, MathTask, SolutionStep } from '../../math/types';
+import type { AnswerChoice, AnswerType, Hint, MathTask, SolutionStep } from '../../math/types';
 import type { ValidationResult } from '../../math/validation';
 import { evaluateMission } from '../../missions/evaluation';
 import { abandonMission, missionStatistics, nextTask, requestHelp, returnToWorld, skipTask, submitAnswer } from '../../missions/state';
@@ -84,6 +84,7 @@ export class TaskOverlay {
   /** Bruchaufgaben: Vorzeichen vor Zahl bzw. Bruch und Container der Bruchvorlage. */
   private signEl: HTMLElement | null = null;
   private fractionEl: HTMLElement | null = null;
+  private brackets: Partial<Record<'open' | 'close', HTMLElement>> = {};
   private keys: HTMLButtonElement[] = [];
   private choiceButtons: HTMLButtonElement[] = [];
   private checkButton!: HTMLButtonElement;
@@ -256,6 +257,7 @@ export class TaskOverlay {
     this.meta = answerMeta(task);
     this.continueButton = null;
     this.fields = {};
+    this.brackets = {};
     this.signEl = null;
     this.fractionEl = null;
     this.keys = [];
@@ -350,6 +352,29 @@ export class TaskOverlay {
         this.makeField('den', 'Nenner'),
       );
       core = el('span', { class: 'gma-ov-calc', attrs: { 'data-ov': 'calc-input' } }, this.signEl, this.fractionEl);
+    } else if (task.answerType === 'pair') {
+      core = this.buildPair(task);
+    } else if (task.answerType === 'interval') {
+      const bracket = (side: 'open' | 'close'): HTMLElement => {
+        const b = el('span', { class: 'gma-ov-bracket', attrs: { 'data-ov': `bracket-${side}`, 'aria-hidden': 'true' } });
+        b.addEventListener('click', () => this.applyAction({ type: 'field', field: side === 'open' ? 'num' : 'den' }), { signal: this.abort?.signal });
+        this.brackets[side] = b;
+        return b;
+      };
+      core = el(
+        'span',
+        { class: 'gma-ov-interval', attrs: { role: 'group', 'aria-label': 'Intervall', 'data-ov': 'interval' } },
+        part('L =', 'set-open'),
+        bracket('open'),
+        this.makeField('num', 'Linker Rand'),
+        part(';', 'separator'),
+        this.makeField('den', 'Rechter Rand'),
+        bracket('close'),
+      );
+    } else if (m.powerBase !== null) {
+      const base = el('span', { class: 'gma-ov-power-base', attrs: { 'data-ov': 'power-base' } });
+      setMath(base, m.powerBase);
+      core = el('span', { class: 'gma-ov-power', attrs: { 'data-ov': 'power' } }, base, this.makeField('text', 'Hochzahl'));
     } else {
       core = this.makeField('text', 'Antwort');
     }
@@ -376,7 +401,25 @@ export class TaskOverlay {
     if (task.answerType === 'fraction') {
       area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Ganze Zahl: einfach tippen. Bruch: Bruchtaste oder „/“.', attrs: { 'data-ov': 'answer-hint' } }));
     }
+    if (task.answerType === 'pair') {
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Zwischen den Koordinaten wechselst du mit den Pfeiltasten oder durch Antippen.', attrs: { 'data-ov': 'answer-hint' } }));
+    }
+    if (task.answerType === 'interval') {
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Wähle für jeden Rand eine Klammer und eine Zahl oder ∞. Mit den Pfeiltasten wechselst du den Rand.', attrs: { 'data-ov': 'answer-hint' } }));
+    }
     return area;
+  }
+
+  /** Koordinateneingabe (W2-4): Vektor untereinander, Punkt nebeneinander mit senkrechtem Strich. */
+  private buildPair(task: MathTask): HTMLElement {
+    const vector = task.expectedPair?.form === 'vektor';
+    const name = el('span', { class: 'gma-ov-pair-name', attrs: { 'data-ov': 'pair-name' } });
+    setMath(name, `${task.expectedPair?.name ?? ''}${vector ? ' =' : ''}`);
+    const fields = [this.makeField('num', 'x-Koordinate'), this.makeField('den', 'y-Koordinate')] as const;
+    const inner = vector
+      ? el('span', { class: 'gma-ov-vector' }, ...fields)
+      : el('span', { class: 'gma-ov-point' }, fields[0], el('span', { class: 'gma-ov-point-bar', attrs: { 'aria-hidden': 'true' } }), fields[1]);
+    return el('span', { class: 'gma-ov-pair', attrs: { role: 'group', 'aria-label': vector ? 'Koordinaten des Vektors' : 'Koordinaten des Punkts', 'data-ov': 'pair' } }, name, inner);
   }
 
   /**
@@ -384,12 +427,14 @@ export class TaskOverlay {
    * an ihrem Platz links in den Funktionsreihen, Zahlenblock 5 × 4 (7 8 9 DEL AC … 0 , ×10ˣ Ans =). Tasten ohne Funktion
    * im Spiel bleiben sichtbar, aber ausgegraut, damit die Handgriffe dieselben sind wie am Rechner; „=“ prüft die Antwort.
    */
-  private buildKeypad(answerType: 'number' | 'fraction'): HTMLElement {
+  private buildKeypad(answerType: Exclude<AnswerType, 'single_choice'>): HTMLElement {
     const signal = this.abort?.signal;
     const fraction = answerType === 'fraction';
-    const keypad = el('div', { class: 'gma-ov-keypad gma-ov-tr', attrs: { role: 'group', 'aria-label': fraction ? 'Bruch eingeben' : 'Zahleneingabe', 'data-ov': 'keypad' } });
+    const interval = answerType === 'interval';
+    const twoFields = answerType !== 'number';
+    const keypad = el('div', { class: 'gma-ov-keypad gma-ov-tr', attrs: { role: 'group', 'aria-label': fraction ? 'Bruch eingeben' : interval ? 'Intervall eingeben' : answerType === 'pair' ? 'Koordinaten eingeben' : 'Zahleneingabe', 'data-ov': 'keypad' } });
     const make = (label: string, action: KeyAction, name: string, extra = ''): HTMLButtonElement => {
-      const b = el('button', { class: `gma-ov-key ${extra}`.trim(), text: label, attrs: { type: 'button', 'aria-label': name, 'data-key': action.type === 'char' ? action.ch : action.type === 'field' ? action.field === 'num' ? 'up' : 'down' : action.type } });
+      const b = el('button', { class: `gma-ov-key ${extra}`.trim(), text: label, attrs: { type: 'button', 'aria-label': name, 'data-key': action.type === 'char' ? action.ch : action.type === 'field' ? action.field === 'num' ? 'up' : 'down' : action.type === 'bracket' ? action.bracket : action.type } });
       b.addEventListener('click', () => this.applyAction(action), { signal });
       this.keys.push(b);
       return b;
@@ -398,22 +443,25 @@ export class TaskOverlay {
     const dead = (label: string, extra = ''): HTMLElement =>
       el('span', { class: `gma-ov-key gma-ov-key-dead ${extra}`.trim(), text: label, attrs: { 'aria-hidden': 'true', 'data-key-dead': label } });
 
-    // Steuerkreuz: ▲/◀ Zähler, ▼/▶ Nenner (wie die Pfeiltasten der Tastatur); bei Zahlaufgaben ohne Funktion.
+    // Steuerkreuz: ▲/◀ Zähler, ▼/▶ Nenner (wie die Pfeiltasten der Tastatur); bei Zahlaufgaben ohne Funktion;
+    // bei Koordinaten und Intervallen erstes bzw. zweites Feld.
     const toNum: KeyAction = { type: 'field', field: 'num' };
     const toDen: KeyAction = { type: 'field', field: 'den' };
     const arrow = (label: string, action: KeyAction, name: string, dir: string): HTMLElement => {
-      if (!fraction) return dead(label, `gma-ov-dpad-${dir}`);
+      if (!twoFields) return dead(label, `gma-ov-dpad-${dir}`);
       const b = make(label, action, name, `gma-ov-key-fn gma-ov-dpad-${dir}`);
       b.dataset['key'] = dir;
       return b;
     };
+    const toFirst = fraction ? 'Cursor in den Zähler' : 'Zum ersten Feld';
+    const toSecond = fraction ? 'Cursor in den Nenner' : 'Zum zweiten Feld';
     const dpad = el(
       'div',
       { class: 'gma-ov-dpad', attrs: { 'data-ov': 'dpad' } },
-      arrow('▲', toNum, 'Cursor in den Zähler', 'up'),
-      arrow('◀', toNum, 'Cursor in den Zähler', 'left'),
-      arrow('▶', toDen, 'Cursor in den Nenner', 'right'),
-      arrow('▼', toDen, 'Cursor in den Nenner', 'down'),
+      arrow('▲', toNum, toFirst, 'up'),
+      arrow('◀', toNum, toFirst, 'left'),
+      arrow('▶', toDen, toSecond, 'right'),
+      arrow('▼', toDen, toSecond, 'down'),
     );
 
     // Funktionsreihen (gekürzt): Bruchtaste und (−) stehen wie am Rechner jeweils ganz links.
@@ -421,10 +469,10 @@ export class TaskOverlay {
       'div',
       { class: 'gma-ov-fnrows' },
       fraction ? make('', { type: 'fraction' }, 'Bruch', 'gma-ov-key-fn') : dead('', 'gma-ov-key-fn'),
-      dead('√▢', 'gma-ov-key-fn'),
-      dead('x²', 'gma-ov-key-fn'),
+      interval ? make('[', { type: 'bracket', bracket: '[' }, 'Eckige Klammer auf', 'gma-ov-key-fn') : dead('√▢', 'gma-ov-key-fn'),
+      interval ? make(']', { type: 'bracket', bracket: ']' }, 'Eckige Klammer zu', 'gma-ov-key-fn') : dead('x²', 'gma-ov-key-fn'),
       make('(−)', { type: 'char', ch: '-' }, 'Vorzeichen Minus ein oder aus', 'gma-ov-key-fn'),
-      dead('°′″', 'gma-ov-key-fn'),
+      interval ? make('∞', { type: 'infinity' }, 'Unendlich', 'gma-ov-key-fn') : dead('°′″', 'gma-ov-key-fn'),
       dead('x⁻¹', 'gma-ov-key-fn'),
     );
     const fracKey = fnRows.firstElementChild as HTMLElement;
@@ -505,7 +553,7 @@ export class TaskOverlay {
     if (serialize(next, type) !== serialize(this.input, type)) this.lastSubmitted = null;
     this.input = next;
     this.refresh();
-    if ((action.type === 'field' || action.type === 'fraction') && type === 'fraction' && next.template) this.fields[next.active]?.focus({ preventScroll: true });
+    if ((action.type === 'field' || action.type === 'fraction') && (type === 'pair' || type === 'interval' || (type === 'fraction' && next.template))) this.fields[next.active]?.focus({ preventScroll: true });
   }
 
   /** Aktualisiert Feldinhalte, aktive Markierung und Schaltflächen aus dem Eingabezustand. */
@@ -523,6 +571,25 @@ export class TaskOverlay {
       f.setAttribute('aria-label', `${id === 'num' ? 'Zähler' : id === 'den' ? 'Nenner' : 'Antwort'}${value === '' ? ', leer' : `: ${displayText(value)}`}${active && open && type === 'fraction' ? ', aktiv' : ''}`);
     };
     if (type === 'number') set('text', this.input.text, true);
+    if (type === 'pair' || type === 'interval') {
+      const names = type === 'pair' ? ['x-Koordinate', 'y-Koordinate'] : ['Linker Rand', 'Rechter Rand'];
+      (['num', 'den'] as const).forEach((id, i) => {
+        const value = this.input[id];
+        set(id, value, this.input.active === id);
+        const bracket = type === 'interval' ? (id === 'num' ? this.input.open : this.input.close) : undefined;
+        this.fields[id]?.setAttribute(
+          'aria-label',
+          `${names[i]}${value === '' ? ', leer' : `: ${displayText(value)}`}${bracket === undefined ? '' : bracket === null ? ', Klammer fehlt' : `, Klammer ${bracket}`}${this.input.active === id && open ? ', aktiv' : ''}`,
+        );
+      });
+      for (const side of ['open', 'close'] as const) {
+        const b = this.brackets[side];
+        if (!b) continue;
+        b.textContent = this.input[side] ?? '▯';
+        b.classList.toggle('empty', this.input[side] === null);
+        b.classList.toggle('active', open && this.input.active === (side === 'open' ? 'num' : 'den'));
+      }
+    }
     if (type === 'fraction') {
       const { template, negative } = this.input;
       this.fractionEl?.classList.toggle('no-template', !template);
