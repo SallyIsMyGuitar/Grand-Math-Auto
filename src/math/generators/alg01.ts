@@ -27,7 +27,7 @@ import type {
   TabelleFigure,
   TaskParamValue,
 } from '../types';
-import { add, fromInteger, isInteger, mul } from '../rational';
+import { add, fromInteger, isInteger, makeRational, mul } from '../rational';
 import { MINUS } from '../formatting';
 import { createRandom, type RandomSource } from '../random';
 import {
@@ -41,6 +41,7 @@ import {
 } from './helpers';
 import { dezimal, linFromIntegers, linKatex, linEval, linPlain, type LinTerm } from './linTerm';
 import { maszzahlText } from '../units';
+import { geldText } from './groHelpers';
 
 const GENERATOR_ID = 'M06-ALG-01';
 const TOPIC_ID = 'RS-M6-LB5';
@@ -281,7 +282,7 @@ function einsetzung(x: number): string {
   return x < 0 ? `(${x})` : String(x);
 }
 
-const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: number, b: number, n: number) => string; readonly frage: string; readonly einheit: string; readonly antwort: string }[] = [
+const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string, b: number, n: number) => string; readonly frage: string; readonly einheit: string; readonly antwort: string }[] = [
   {
     name: 'kino',
     text: (a, b, n) => `Eine Kinokarte kostet ${a} €. Dazu kommt einmalig eine Buchungsgebühr von ${b} € für die Bestellung von ${n} Karten.`,
@@ -305,16 +306,21 @@ const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: number,
   },
 ];
 
+const geldTex = (r: Rational): string => geldText(r).replace(',', '{,}');
+
 function sachkontext(rand: RandomSource): Alg1Draft {
   const szenario = rand.pick(SACHKONTEXTE);
-  const a = rand.int(3, 9);
+  // Stückpreis mit 50 ct: Dezimalzahl im Produkt, noch ohne Taschenrechner rechenbar (AN-E5).
+  const a = makeRational(2 * rand.int(3, 9) + 1, 2);
   const b = rand.int(2, 15);
   const n = rand.int(3, 9);
-  const wert = fromInteger(a * n + b);
+  const produkt = mul(a, fromInteger(n));
+  const wert = add(produkt, fromInteger(b));
+  const aTex = geldTex(a);
   return {
     variant: `sachkontext-${szenario.name}`,
     params: { art: 'sachkontext', kontext: szenario.name, preisProStueck: a, grundpreis: b, anzahl: n, ziel: szenario.einheit },
-    prompt: `${szenario.text(a, b, n)} ${szenario.frage}`,
+    prompt: `${szenario.text(geldText(a), b, n)} ${szenario.frage}`,
     promptFormula: null,
     answerType: 'number',
     expected: wert,
@@ -323,14 +329,14 @@ function sachkontext(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     hint2: {
-      text: `Der Term lautet ${b} + ${a} · n mit n = ${n}. Berechne das Produkt zuerst.`,
+      text: `Der Term lautet ${b} + ${geldText(a)} · n mit n = ${n}. Berechne das Produkt zuerst.`,
       formula: null,
     },
     solution: [
-      { text: `Term aufstellen (n: Anzahl, G = ℕ; hier n = ${n}, ${b} € Festbetrag, ${a} € je Stück):`, formula: `K(n) = ${b} + ${a} \\cdot n` },
-      { text: 'Produkt berechnen (Punkt vor Strich):', formula: `${a} \\cdot ${n} = ${a * n}` },
-      { text: 'Festbetrag addieren:', formula: `${b} + ${a * n} = ${maszzahlKatex(wert)}` },
-      { text: `Antwort: ${szenario.antwort} ${maszzahlText(wert)} ${szenario.einheit}.`, formula: null },
+      { text: `Term aufstellen (n: Anzahl, G = ℕ; hier n = ${n}, ${b} € Festbetrag, ${geldText(a)} € je Stück):`, formula: `K(n) = ${b} + ${aTex} \\cdot n` },
+      { text: 'Produkt berechnen (Punkt vor Strich):', formula: `${aTex} \\cdot ${n} = ${geldTex(produkt)}` },
+      { text: 'Festbetrag addieren:', formula: `${b} + ${geldTex(produkt)} = ${geldTex(wert)}` },
+      { text: `Antwort: ${szenario.antwort} ${geldText(wert)} ${szenario.einheit}.`, formula: null },
     ],
     drafts: null,
   };

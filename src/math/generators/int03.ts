@@ -6,7 +6,7 @@
 
 import type { GeneratorDefinition, GeneratorRequest, MathTask } from '../types';
 import { fromInteger } from '../rational';
-import { katexInteger } from '../formatting';
+import { formatInteger, katexInteger } from '../formatting';
 import { createRandom } from '../random';
 import { buildTask, plainSigned, nonZeroInt } from './helpers';
 
@@ -81,37 +81,49 @@ function generate(request: GeneratorRequest): MathTask {
   }
 
   if (level === 2) {
-    // Mehrschrittige Sachaufgabe: n Kisten mit je m Flaschen, k entnommen.
-    const crates = rand.int(3, 6);
-    const perCrate = rand.int(8, 15);
-    const removed = rand.int(5, 20);
-    const total = crates * perCrate;
-    const result = total - removed;
+    // Mehrschrittige Sachaufgabe mit negativen Zahlen: Start + Anzahl · Zugang − Anzahl · Abgang (AN-E2).
+    const quiz = rand.bool();
+    const start = quiz ? rand.int(-15, 10) : 5 * rand.int(-18, 6);
+    const anzahlPlus = rand.int(2, 8);
+    const jePlus = quiz ? rand.int(3, 6) : rand.int(6, 15);
+    const anzahlMinus = rand.int(3, 9);
+    const jeMinus = quiz ? rand.int(2, 5) : rand.int(8, 20);
+    const zugang = anzahlPlus * jePlus;
+    const abgang = anzahlMinus * jeMinus;
+    const zwischen = start + zugang;
+    const result = zwischen - abgang;
+    const einheit = quiz ? 'Punkte' : '€';
+    const kette = `${katexInteger(start)} + ${anzahlPlus} \\cdot ${jePlus} - ${anzahlMinus} \\cdot ${jeMinus}`;
     return buildTask({
       generatorId: GENERATOR_ID,
       topicId: TOPIC_ID,
       grade: 5,
       request,
-      variant: 'sachkontext-kisten',
-      params: { kisten: crates, jeKiste: perCrate, entnommen: removed },
-      prompt: `Für ein Dorffest werden ${crates} Kisten mit jeweils ${perCrate} Flaschen bereitgestellt. Es werden ${removed} Flaschen entnommen. Wie viele Flaschen sind noch vorhanden?`,
+      variant: quiz ? 'sachkontext-quiz' : 'sachkontext-konto',
+      params: { start, anzahlPlus, jePlus, anzahlMinus, jeMinus },
+      prompt: quiz
+        ? `Bei einem Quiz gibt es für jede richtige Antwort ${jePlus} Punkte, für jede falsche Antwort werden ${jeMinus} Punkte abgezogen. Ein Team geht mit ${formatInteger(start)} Punkten in die letzte Runde und gibt dort ${anzahlPlus} richtige und ${anzahlMinus} falsche Antworten. Wie viele Punkte hat das Team am Ende?`
+        : `Der Kontostand eines Vereins beträgt ${formatInteger(start)} €. ${anzahlPlus} Mitglieder zahlen jeweils ${jePlus} € ein. Danach werden ${anzahlMinus} Rechnungen zu je ${jeMinus} € abgebucht. Wie hoch ist der neue Kontostand? Gib das Ergebnis in € an.`,
       promptFormula: null,
       answerType: 'number',
       expected: fromInteger(result),
       requiredForm: 'integer',
       targetDenominator: null,
       hint1: {
-        text: `Bestimme zuerst die Gesamtanzahl (Multiplikation) und ziehe danach die entnommene Menge ab.`,
+        text: `Stelle einen Term auf: Beginne mit dem Startwert, addiere alle Zugänge und subtrahiere alle Abzüge. Punktrechnung kommt vor Strichrechnung.`,
         formula: null,
       },
       hint2: {
-        text: `Berechne zunächst ${crates} · ${perCrate}.`,
-        formula: `${crates} \\cdot ${perCrate} = ${katexInteger(total)}`,
+        text: `Berechne zuerst die beiden Produkte ${anzahlPlus} · ${jePlus} und ${anzahlMinus} · ${jeMinus}.`,
+        formula: kette,
       },
       solution: [
-        { text: `Gesamtanzahl der Flaschen:`, formula: `${crates} \\cdot ${perCrate} = ${katexInteger(total)}` },
-        { text: `Entnommene Flaschen abziehen:`, formula: `${katexInteger(total)} - ${removed} = ${katexInteger(result)}` },
-        { text: `Es sind noch ${result} Flaschen vorhanden.`, formula: null },
+        { text: `Zugänge:`, formula: `${anzahlPlus} \\cdot ${jePlus} = ${zugang}` },
+        { text: `Abzüge:`, formula: `${anzahlMinus} \\cdot ${jeMinus} = ${abgang}` },
+        { text: `Zugänge zum Startwert addieren:`, formula: `${katexInteger(start)} + ${zugang} = ${katexInteger(zwischen)}` },
+        { text: `Abzüge subtrahieren:`, formula: `${katexInteger(zwischen)} - ${abgang} = ${katexInteger(result)}` },
+        { text: `Ergebnis:`, formula: `${kette} = ${katexInteger(result)}` },
+        { text: quiz ? `Das Team hat am Ende ${formatInteger(result)} ${einheit}.` : `Der neue Kontostand beträgt ${formatInteger(result)} ${einheit}.`, formula: null },
       ],
     });
   }

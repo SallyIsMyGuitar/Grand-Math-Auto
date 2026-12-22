@@ -287,9 +287,9 @@ describe('Aufgabenfingerprint (inhaltsbezogen)', () => {
   });
 
   it('R07: öffentlich auf eine vollständige MathTask angewendet – nur die sechs Inhaltsfelder zählen', () => {
-    // Review-Seeds: identisch präsentierte Aufgaben mit gleicher Antwortform.
-    const a = generateTask('M06-FRAC-02', 1, 'review/41');
-    const b = generateTask('M06-FRAC-02', 1, 'review/54');
+    // Identisch präsentierte Aufgaben mit gleicher Antwortform (Seeds seit AN-E3 neu gesucht; vorher review/41 und review/54).
+    const a = generateTask('M06-FRAC-02', 1, 'review/74');
+    const b = generateTask('M06-FRAC-02', 1, 'review/102');
     expect(a.promptFormula).toBe(b.promptFormula);
     expect(taskFingerprint(a)).toBe(taskFingerprint(b));
     expect(taskFingerprint(a)).toBe(a.fingerprint);

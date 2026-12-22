@@ -9,6 +9,8 @@ import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers'
 
 export type ZwAntwort =
   | { readonly art: 'zahl'; readonly wert: number }
+  /** Endliche Dezimalzahl, z. B. ein Radius von 3,5 cm. */
+  | { readonly art: 'dezimal'; readonly wert: Rational }
   | { readonly art: 'bruch'; readonly wert: Rational }
   | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] };
 
@@ -61,6 +63,9 @@ export function zwGenerator(generatorId: string, topicId: string, grade: 5 | 6, 
     }
     if (d.antwort.art === 'bruch') {
       return buildTask({ ...basis, answerType: 'fraction', expected: d.antwort.wert, requiredForm: 'any' });
+    }
+    if (d.antwort.art === 'dezimal') {
+      return buildTask({ ...basis, answerType: 'number', expected: d.antwort.wert, requiredForm: d.antwort.wert.d === 1 ? 'integer' : 'any' });
     }
     return buildTask({ ...basis, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
   };

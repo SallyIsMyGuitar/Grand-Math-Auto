@@ -215,12 +215,9 @@ export function referenceExpected(generatorId: string, params: Record<string, un
       return { n: perHour * hours, d: 1n };
     }
     case 'M05-INT-03': {
-      if (typeof params['kisten'] === 'number') {
-        return {
-          n:
-            BigInt(params['kisten'] as number) * BigInt(params['jeKiste'] as number) - BigInt(params['entnommen'] as number),
-          d: 1n,
-        };
+      if (typeof params['anzahlPlus'] === 'number') {
+        const zahl = (key: string): bigint => BigInt(params[key] as number);
+        return { n: zahl('start') + zahl('anzahlPlus') * zahl('jePlus') - zahl('anzahlMinus') * zahl('jeMinus'), d: 1n };
       }
       const a = BigInt(params['a'] as number);
       const b = BigInt(params['b'] as number);
@@ -953,7 +950,8 @@ export function referenceChoiceText(generatorId: string, params: Record<string, 
     return String(params['einheit']);
   }
   if (art === 'masszahl-einheit') {
-    return `Die Maßzahl ist ${String(params['masszahl'])}, die Maßeinheit ist ${String(params['einheit'])}.`;
+    const ziel = String(params['ziel']);
+    return `${formatRatGerman(refConvert(refRational(params['wert']), String(params['einheit']), ziel))} ${ziel}`;
   }
   if (art === 'plausibel') {
     return `${formatRatGerman(refRational(params['wert']))} ${String(params['einheit'])}`;

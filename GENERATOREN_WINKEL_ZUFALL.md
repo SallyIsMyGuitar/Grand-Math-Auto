@@ -20,7 +20,7 @@ Deklarativ in `src/math/types.ts`, gerendert in `src/geometry/svgZusatz.ts` (üb
 ## 3. Familien
 | Familie | Lehrkraft | Katalog | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|---|
-| M05-DAT-01 | Frau Zufall | GW5-47 | ablesen, unterschied | summe, größter/kleinster Wert | zwischenwert, spannweite |
+| M05-DAT-01 | Frau Zufall | GW5-47 | ablesen, unterschied | summe, zusammen-vergleich (zwei Werte zusammen gegen einen dritten; AN-E5) | zwischenwert, spannweite |
 | M05-DAT-02 | Frau Zufall | GW5-48 | anteil-ablesen (Bruch), anzahl | anzahl-feiner, anteil-zusammen | gesamt-aus-teil, unterschied-anzahl |
 | M05-DAT-03 | Frau Zufall | GW5-49 | ablesen, hoechster-wert | zunahme, groesster-anstieg | zwischenwert, abnahme |
 | M05-DAT-04 | Frau Zufall | GW5-50 | ein-feld | zwei-schritte | aus-text |

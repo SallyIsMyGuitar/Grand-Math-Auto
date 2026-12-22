@@ -31,7 +31,6 @@ Stand: 21.12.2026
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Aufgabenformen AF05–AF20 | Schwer automatisierbare Kompetenzen, gemischte Zahlen (AF18) | `REQUIREMENTS.md` |
-| Generatorbefund M05-GRO-05 (NS-1) | Generator M05-GRO-05 Niveau 1 „teilen“ kann zweimal dieselbe Menge liefern (Szenen verwerfen das) | `GEBAEUDE_INNENRAEUME.md` NS-1 |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |

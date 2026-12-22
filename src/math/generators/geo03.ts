@@ -1,7 +1,7 @@
 // M05-GEO-03: Zusammengesetzte Figuren und Flächeneinheiten (Jahrgangsstufe 5).
 // LehrplanPLUS Realschule 5, Lernbereich 5 „Umfang und Flächeninhalt ebener Figuren“.
 //
-// Stufe 1: Einheitsflächen zählen (Kästchen = 1 cm²), Umrechnung in die benachbarte Flächeneinheit.
+// Stufe 1: Flächeninhalt aus Kästchen mit gegebener Kantenlänge (2 bis 5 cm), Umrechnung in die benachbarte Flächeneinheit.
 // Stufe 2: L-förmige Figuren aus zwei Rechtecken (Zerlegung), Umrechnung über mehrere Stufen.
 // Stufe 3: Ergänzung zum Rechteck, rechteckige Aussparung, Grundstück mit Umrechnung in Ar.
 //
@@ -28,7 +28,7 @@ function ohneKollineare(punkte: readonly Vec[]): Vec[] {
   });
 }
 
-function zaehlFigur(rand: RandomSource): { figur: ReturnType<ReturnType<typeof startPolygon>['build']>; spalten: number[]; summe: number } {
+function zaehlFigur(rand: RandomSource, kaestchen: number): { figur: ReturnType<ReturnType<typeof startPolygon>['build']>; spalten: number[]; summe: number } {
   const n = rand.int(3, 5);
   const spalten: number[] = [];
   for (let i = 0; i < n; i++) {
@@ -44,8 +44,8 @@ function zaehlFigur(rand: RandomSource): { figur: ReturnType<ReturnType<typeof s
   // Der letzte Punkt (0, h1) liegt über dem Startpunkt; Duplikate vermeiden, Kollineare entfernen.
   const eindeutig = roh.filter((p, i) => i === 0 || p[0] !== (roh[i - 1] as Vec)[0] || p[1] !== (roh[i - 1] as Vec)[1]);
   const punkte = ohneKollineare(eindeutig);
-  const b = startPolygon('cm', punkte);
-  b.raster(1);
+  const b = startPolygon('cm', punkte.map(([x, y]): Vec => [x * kaestchen, y * kaestchen]));
+  b.raster(kaestchen);
   return { figur: b.build(), spalten, summe: spalten.reduce((x, y) => x + y, 0) };
 }
 
@@ -61,25 +61,27 @@ const EINFACH = [
 function level1(request: GeneratorRequest): GeoDraft {
   const rand = createRandom(`${GENERATOR_ID}|L1|${request.seed}`);
   if (rand.bool()) {
-    const z = zaehlFigur(rand);
+    // Kantenlänge ungleich 1 cm: Zählen allein genügt nicht, der Flächeninhalt eines Kästchens wird gebraucht.
+    const k = rand.int(2, 5);
+    const z = zaehlFigur(rand, k);
+    const flaeche = z.summe * k * k;
     return {
       variant: 'quadrate-zaehlen',
-      params: { aufgabe: 'quadrate-zaehlen', spalten: z.spalten, einheit: 'cm', ziel: 'cm²' },
-      prompt: 'Jedes Kästchen der abgebildeten Figur hat die Kantenlänge 1 cm. Bestimme den Flächeninhalt der Figur. Gib das Ergebnis in Quadratzentimetern (cm²) an.',
+      params: { aufgabe: 'quadrate-zaehlen', spalten: z.spalten, kaestchen: k, einheit: 'cm', ziel: 'cm²' },
+      prompt: `Jedes Kästchen der abgebildeten Figur hat die Kantenlänge ${k} cm. Bestimme den Flächeninhalt der Figur. Gib das Ergebnis in Quadratzentimetern (cm²) an.`,
       promptFormula: null,
       figure: z.figur,
-      ergebnis: R(z.summe),
+      ergebnis: R(flaeche),
       hint1: {
-        text: 'Ein Kästchen mit der Kantenlänge 1 cm hat den Flächeninhalt 1 cm². Der Flächeninhalt der Figur ist die Anzahl aller Kästchen mal 1 cm².',
+        text: `Berechne zuerst den Flächeninhalt eines einzelnen Kästchens. Die Kantenlänge beträgt ${k} cm, der Flächeninhalt also nicht ${k} cm².`,
         formula: null,
       },
-      hint2: { text: 'Zähle die Kästchen Spalte für Spalte, von links nach rechts, und addiere die Anzahlen.', formula: null },
+      hint2: { text: 'Zähle die Kästchen Spalte für Spalte und addiere die Anzahlen. Multipliziere die Gesamtzahl mit dem Flächeninhalt eines Kästchens.', formula: null },
       solution: [
-        {
-          text: `Die Spalten enthalten von links nach rechts ${z.spalten.join(', ')} Kästchen. Jedes Kästchen hat den Flächeninhalt 1 cm²:`,
-          formula: `A = ${z.spalten.map((h) => qk(ang(h, 'cm²'))).join(' + ')} = ${qk(ang(z.summe, 'cm²'))}`,
-        },
-        gesamtSatz(`Der Flächeninhalt der Figur beträgt ${z.summe} cm².`),
+        { text: 'Flächeninhalt eines Kästchens:', formula: `${qk(ang(k, 'cm'))} \\cdot ${qk(ang(k, 'cm'))} = ${qk(ang(k * k, 'cm²'))}` },
+        { text: `Die Spalten enthalten von links nach rechts ${z.spalten.join(', ')} Kästchen, zusammen ${z.summe} Kästchen.`, formula: null },
+        { text: 'Flächeninhalt der Figur:', formula: `A = ${z.summe} \\cdot ${qk(ang(k * k, 'cm²'))} = ${qk(ang(flaeche, 'cm²'))}` },
+        gesamtSatz(`Der Flächeninhalt der Figur beträgt ${flaeche} cm².`),
       ],
     };
   }
