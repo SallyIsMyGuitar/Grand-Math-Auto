@@ -1,5 +1,18 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt begehbar mit Matheaufträgen (W2-2 bis W2-6, 21.12.2026, 0.9.0-prototype unverändert)
+- Welt 2 ist in der Weltenauswahl spielbar. Neue Karte mit 6400 × 4800 Weltpixeln: Fluss mit zwei Straßenbrücken und der Steinbrücke, Altstadt mit Stadtmauer und x-Platz, Burgberg, Bahnhofsviertel, Neubausiedlung, Sportpark mit Badesee, Gewerbehafen; mit Verkehr, Fußgängern, Zug und Fußballspiel.
+- Weltstart für mehrere Welten: Die Weltenauswahl folgt dem Kartenregister; beim Wechsel läuft immer nur eine Spielinstanz. Weltenkarten zeigen „Grundwissen 5–7“, „5–8“ und „5–9“.
+- Zwölf Lehrkräfte stehen in Termstadt (acht bekannte, dazu Frau Zirkel, Herr Pfeil, Herr Zins, Frau Kehrwert) und lassen sich ansprechen. Begrüßungen und Hinweise sind Entwürfe, die vier neuen haben noch kein Porträt.
+- Fortschritt je Welt: Sterne zählen getrennt, XP gemeinsam. Das Abenteuerbuch zeigt eine Person einmal, mit Reitern je Welt.
+- Spielstandscode Version 5 (40 bis 48 Zeichen mit Termstadt) nur bei Fortschritt außerhalb Zahlenheims; ältere Codes bleiben gültig.
+- Jede Lehrkraft bietet drei Stufen an (36 Aufträge, `src/missions/termstadtRecipes.ts`). Die Aufträge sind **vorläufig** angeboten (W2-E8), nicht abgenommen und nicht fachlich freigegeben.
+- 22 neue Generatorfamilien `M07-…` für Jahrgangsstufe 7 (`src/math/generators/termstadt/`): Potenzen, Zehnerpotenzen, Vektoren, Determinanten, Winkel, Ortslinien, Terme, Gleichungen und Ungleichungen, Prozent, Zinsen, indirekte Proportionalität, Daten.
+- Neue Eingaben im Aufgabenfenster: Hochzahl, Koordinaten (Vektor, Punkt) und Intervall mit wählbaren Klammern und ∞.
+- Abbildungen: Hyperbelast und Verschiebungspfeile; Beschriftungen in Geometrieskizzen meiden jetzt auch Vielecksseiten (gilt für alle Skizzen).
+- Noch nicht enthalten: besondere Orte, betretbare Gebäude, Spezialmissionen, Fähre.
+- Tests: neu `tests/unit/math-generators-w2.test.ts`, `tests/unit/eingaben-w2.test.ts`, `tests/e2e/overlay/eingaben-w2.spec.ts`, `tests/unit/progress-welten.test.ts`, `tests/unit/world/termstadt.test.ts` und `tests/e2e/cross/termstadt.spec.ts`; `weltenauswahl.test.ts` und `map-registry.test.ts` angepasst.
+
 ## Unveröffentlicht – Einführung mit Mia (TU-A2, TU-E5 bis TU-E9, 21.12.2026, 0.9.0-prototype unverändert)
 - Das Tutorial ist jetzt Teil der Spielwelt: Mia, ein Kind aus Zahlenheim, winkt am Brunnen, läuft zu Frau Bruchmann voraus, freut sich über die XP, schenkt das Abenteuerbuch und erklärt den Spielstandscode. Sprechblase über ihrem Kopf statt Kasten „Schritt n von 7“.
 - Erster Auftrag ohne Auswahl (3 Aufgaben, Stufe 1), eine Eingabezeile im Aufgabenfenster bis zur ersten richtigen Antwort.

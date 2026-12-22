@@ -56,7 +56,14 @@ const parkingRect = (p: { x: number; y: number; heading: number }): RectSpec => 
   return { x: p.x - w / 2, y: p.y - h / 2, w, h };
 };
 
-export function addAusstattung(k: MapKit, width: number, height: number): void {
+/** Setzt ein Ausstattungsobjekt, sofern die Fläche frei ist; liefert `true`, wenn es gesetzt wurde. */
+export type Setzer = (kind: DecorationKind, rect: RectSpec, variant?: number, area?: string) => boolean;
+
+/**
+ * Setzer für die Ausstattung einer Karte (von allen Welten genutzt): hält Fahrbahnen, Wendeflächen, Gebäude, feste Flächen,
+ * Poller-Tore, Parkplätze, Ortspunkte und den Spielerstart frei. Erst aufrufen, wenn alle übrigen Kartenteile stehen.
+ */
+export function ausstattungsSetzer(k: MapKit, width: number, height: number): Setzer {
   const busy: RectSpec[] = [
     ...k.roads.map(roadRect),
     ...k.turnAreas.map((t) => t.rect),
@@ -87,7 +94,7 @@ export function addAusstattung(k: MapKit, width: number, height: number): void {
    * Setzt ein Objekt, sofern die Fläche frei ist; jedes gesetzte Objekt reserviert seine Fläche. Überdachungen
    * (`tankdach`) liegen über anderen Objekten und reservieren nichts; sie prüfen nur gegen die festen Hindernisse.
    */
-  const put = (kind: DecorationKind, rect: RectSpec, variant = 0, area = 'allg'): boolean => {
+  return (kind, rect, variant = 0, area = 'allg') => {
     if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > width || rect.y + rect.h > height) return false;
     const overlay = kind === 'tankdach';
     if ((overlay ? fixedBusy : busy).some((b) => overlaps(rect, b))) return false;
@@ -106,6 +113,31 @@ export function addAusstattung(k: MapKit, width: number, height: number): void {
     if (!overlay) busy.push(rect);
     return true;
   };
+}
+
+/** Straßenlaternen auf den Gehwegen; Haupt-, Quartier- und Gewerbestraßen beidseitig. */
+export function strassenlaternen(k: MapKit, put: Setzer, sidewalk = 16, dehnung = 1): void {
+  for (const r of k.roads) {
+    if (r.sidewalks === 'none') continue;
+    const w = r.width ?? ROAD_CLASS_WIDTH[r.roadClass];
+    const both = r.roadClass === 'haupt' || r.roadClass === 'quartier' || r.roadClass === 'gewerbe';
+    const sides = both ? [-1, 1] : [1];
+    const step = (r.roadClass === 'haupt' ? 280 : 320) * dehnung;
+    let i = 0;
+    for (let t = r.from + 140; t < r.to - 80; t += step, i++) {
+      for (const side of sides) {
+        const off = w / 2 + sidewalk / 2;
+        const rect = r.axis === 'h'
+          ? { x: t - 5, y: r.at + side * off - 5, w: 10, h: 10 }
+          : { x: r.at + side * off - 5, y: t - 5, w: 10, h: 10 };
+        put('laterne', rect, 0, `strasse-${r.id}`);
+      }
+    }
+  }
+}
+
+export function addAusstattung(k: MapKit, width: number, height: number): void {
+  const put = ausstattungsSetzer(k, width, height);
 
   // ── Marktplatz: Marktstände, Brunnen, Laternen ──────────────────────────────────────────────────────────────
   // Die Südreihe lässt den Spielerstart (2720, 2040) frei (ZH-R02); ein Stand weniger links, einer rechts davon.
@@ -226,24 +258,7 @@ export function addAusstattung(k: MapKit, width: number, height: number): void {
   }
 
   // ── Straßenlaternen auf den Gehwegen (beide Seiten der Haupt- und Quartierstraßen, sonst einseitig) ──────────
-  const sidewalk = 16;
-  for (const r of k.roads) {
-    if (r.sidewalks === 'none') continue;
-    const w = r.width ?? ROAD_CLASS_WIDTH[r.roadClass];
-    const both = r.roadClass === 'haupt' || r.roadClass === 'quartier' || r.roadClass === 'gewerbe';
-    const sides = both ? [-1, 1] : [1];
-    const step = r.roadClass === 'haupt' ? 280 : 320;
-    let i = 0;
-    for (let t = r.from + 140; t < r.to - 80; t += step, i++) {
-      for (const side of sides) {
-        const off = w / 2 + sidewalk / 2;
-        const rect = r.axis === 'h'
-          ? { x: t - 5, y: r.at + side * off - 5, w: 10, h: 10 }
-          : { x: r.at + side * off - 5, y: t - 5, w: 10, h: 10 };
-        put('laterne', rect, 0, `strasse-${r.id}`);
-      }
-    }
-  }
+  strassenlaternen(k, put);
 
   // ── Freiflächen (VL-E2, 17.12.2026): bisher leere Wiesen mit viertelpassender Ausstattung, bewusst locker ─────────
   // Nach den Laternen gesetzt, damit die Kennungen der bisherigen Ausstattung unverändert bleiben. Nur vorhandene

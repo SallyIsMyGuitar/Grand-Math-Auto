@@ -6,7 +6,8 @@ import { einkleiden } from '../missions/szenen';
 import katex from 'katex';
 import { renderFigure } from '../geometry/svgRenderer';
 import { generateTask } from '../math/registry';
-import type { MathTask, TaskFigure } from '../math/types';
+import { formatDecimalFromRational } from '../math/formatting';
+import type { MathTask, Rational, TaskFigure } from '../math/types';
 import { gliedereKatex, tausenderGliederung } from '../math/generators/tausender';
 import { entryMatches } from '../missions/pool';
 import type { MissionRecipe } from '../missions/types';
@@ -100,11 +101,26 @@ const FORM_TEXT: Record<MathTask['requiredForm'], string> = {
   any: 'beliebige wertgleiche Form',
 };
 
+/** Zahl als KaTeX: Dezimalschreibweise, sofern endlich, sonst Bruch. */
+function zahlKatex(r: Rational): string {
+  const dez = formatDecimalFromRational(r);
+  return dez === null ? `${r.n < 0 ? '-' : ''}\\frac{${Math.abs(r.n)}}{${r.d}}` : dez.replace('−', '-').replace(',', '{,}');
+}
+
 /** Erwartete Antwort in Schulschreibweise samt Formforderung. */
 export function expectedAnswerHtml(t: MathTask): string {
   if (t.answerType === 'single_choice') {
     const c = t.choices?.find((x) => x.id === t.expectedChoiceId);
     return c ? `Auswahl: ${c.formula ? tex(c.formula) : esc(c.text)}` : 'Auswahl: (fehlt)';
+  }
+  if (t.answerType === 'pair' && t.expectedPair) {
+    const { form, name, x, y } = t.expectedPair;
+    const [a, b] = [x, y].map((r) => zahlKatex(r));
+    return tex(form === 'vektor' ? `${name} = \\begin{pmatrix} ${a} \\\\ ${b} \\end{pmatrix}` : `${name}(${a} \\mid ${b})`);
+  }
+  if (t.answerType === 'interval' && t.expectedInterval) {
+    const { links, rechts, linksDabei, rechtsDabei } = t.expectedInterval;
+    return tex(`L = \\left${linksDabei ? '[' : ']'} ${links ? zahlKatex(links) : '-\\infty'};\\, ${rechts ? zahlKatex(rechts) : '\\infty'} \\right${rechtsDabei ? ']' : '['}`);
   }
   const { n, d } = t.expected;
   let f: string;

@@ -1,4 +1,6 @@
-export { TEACHERS, getTeacher } from './teachers';
+export { TEACHERS } from './teachers';
+export { TERMSTADT_TEACHER_CHARACTERS } from './termstadt';
+export { getTeacher } from './katalog';
 export { TEACHER_ACCESSORIES } from './types';
 export type { CharacterId, TeacherAccessory, TeacherCharacter, TeacherLook } from './types';
 export { validateCharacterCatalog } from './validate';

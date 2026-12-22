@@ -2,7 +2,8 @@ import { createApp, type AppInstance } from './app';
 import { installZoomGuard } from './ui/zoomGuard';
 import { fixtureMapEntries } from './testing/fixtureMaps';
 import { testMissionCatalog, testSpezialKatalog } from './testing/fixtureMissions';
-import { MAP_REGISTRY, selectMap } from './world/maps';
+import { DEFAULT_MAP_KEY, MAP_REGISTRY, selectMap, weltSelection } from './world/maps';
+import type { WeltId } from './world/welten';
 import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
 import { istNeuesSpiel, ProgressStore, sitzungVerbinden, sitzungWiederherstellen } from './progress';
 import { FIGUR_EREIGNIS, Figurenauswahl } from './ui/figurenauswahl';
@@ -22,9 +23,14 @@ function start(): void {
   const selection = selectMap(window.location.search, registry, __GMA_E2E__);
   installZoomGuard(); // Issue #35: kein ungewollter Seitenzoom (Doppeltipp, Pinch) unter Safari/iPadOS
 
-  // GRAFIK-06: Startbildschirm. Die Spielinstanz entsteht erst mit der Wahl von Welt 1 (Karte 1, Zahlenheim); bei der
-  // Rückkehr über das Pausemenü bleibt sie pausiert erhalten und wird bei erneuter Wahl fortgesetzt (eine Instanz).
+  // GRAFIK-06: Startbildschirm. Die Spielinstanz entsteht erst mit der Wahl einer Welt; bei der Rückkehr über das Pausemenü
+  // bleibt sie pausiert erhalten und wird bei erneuter Wahl derselben Welt fortgesetzt. W2-2: Es gibt höchstens eine Instanz
+  // (Speicher auf dem iPad); die Wahl einer anderen Welt beendet die laufende. Fortschritt und XP bleiben, Position und ein
+  // angefangener Auftrag nicht.
   let app: AppInstance | null = null;
+  let aktiveWelt: WeltId = 'zahlenheim';
+  // `?welt=…` (nur E2E-Build) ersetzt die Karte hinter Welt 1.
+  const karteVon = (welt: WeltId) => (welt === DEFAULT_MAP_KEY ? selection : (weltSelection(welt) ?? selection));
   // SP-1: ein Fortschritt für die ganze Sitzung, unabhängig von der Spielinstanz (Neustart im Test, Weltenauswahl).
   const progress = new ProgressStore();
   // SP-2 (S-E3): Tab-Sicherung – übersteht Neuladen, verfällt mit dem Tab; dauerhaft nur über den Spielstandscode.
@@ -34,7 +40,7 @@ function start(): void {
   // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
-  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, selection, __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined, !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an'));
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, karteVon(aktiveWelt), __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined, !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an'));
   // FA-1: Figurenauswahl beim Neubeginn (vor dem Tutorial) und über das Menü. Nur im glatten Stil (der Pixel-Stil behält
   // die feste Figur); im E2E-Build nur mit `?figur=an`, damit bestehende Tests ohne das Fenster starten.
   const figurenauswahl = new Figurenauswahl(document.body);
@@ -42,8 +48,8 @@ function start(): void {
   // Neubeginn: nichts erreicht, noch keine Figur gewählt und kein Tutorial in diesem Tab begonnen (sonst Neuladen).
   const figurBeimStart = (): boolean => figurErlaubt && !progress.state.figur && istNeuesSpiel(progress.state) && standLesen() === null;
   let startLaeuft = false;
-  const auswahl = new Weltenauswahl(startRoot, () => {
-    if (app && !app.zerstoert) {
+  const auswahl = new Weltenauswahl(startRoot, (welt) => {
+    if (app && !app.zerstoert && welt === aktiveWelt) {
       auswahl.verbergen();
       app.weltFortsetzen();
       return;
@@ -54,14 +60,16 @@ function start(): void {
       void figurenauswahl.oeffnen(undefined, 'start').then((w) => {
         startLaeuft = false;
         if (w) progress.setFigur(w);
-        welt1Starten();
+        weltStarten(welt);
       });
       return;
     }
-    welt1Starten();
+    weltStarten(welt);
   }, progress);
-  function welt1Starten(): void {
+  function weltStarten(welt: WeltId): void {
     auswahl.verbergen();
+    if (app && !app.zerstoert) app.destroy();
+    aktiveWelt = welt;
     const erste = neueInstanz();
     // Testschnittstelle nur im ausdrücklich instrumentierten E2E-Build. Im regulären Build ist
     // __GMA_E2E__ konstant false: der Zweig und das Modul werden vollständig entfernt (kein ?e2e-Schalter).

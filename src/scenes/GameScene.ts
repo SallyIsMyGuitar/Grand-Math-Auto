@@ -33,6 +33,7 @@ import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } 
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
 import { createGlattFussballer, createGlattMia, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher, wechsleGlattSpieler } from './glatt/glattFiguren';
 import { stilWahl } from './glatt/stil';
+import { istSpielwelt } from '../world/welten';
 import { GlattFahrzeug } from './glatt/glattFahrzeuge';
 import { createBrunnen, createPixelFussballer, createPixelPassant, ensureFussballTextures, createPixelPlayer, createPixelVehicle, ensurePassantTextures, hasPixelTeacher, pixelArtReady, PixelTeacherFigure, preloadPixelArt, weltOverlay } from './pixelArt/pixelLayer';
 
@@ -159,9 +160,9 @@ export class GameScene extends Phaser.Scene {
     return this.loop?.stepCount ?? 0;
   }
 
-  /** Lädt die Pixel-Art des Vertikalschnitts (nur Zahlenheim; andere Karten unverändert ohne Ladevorgang). */
+  /** Lädt die Pixel-Art (alle Spielwelten; Testkarten unverändert ohne Ladevorgang). */
   preload(): void {
-    if (this.core.map.spec?.id === VERTIKALSCHNITT_KARTE) preloadPixelArt(this);
+    if (istSpielwelt(this.core.map.spec?.id)) preloadPixelArt(this);
   }
 
   /** Pixel-Art aktiv (Testschnittstelle, nur lesend). */
@@ -208,7 +209,10 @@ export class GameScene extends Phaser.Scene {
 
     const map = this.core.map.data;
     const model = this.core.map.renderModel;
-    this.pixel = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE && pixelArtReady(this);
+    const spielwelt = istSpielwelt(this.core.map.spec?.id);
+    // Weltschicht und Brunnen des Vertikalschnitts sind an Koordinaten Zahlenheims gebunden.
+    const vertikalschnitt = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE;
+    this.pixel = spielwelt && pixelArtReady(this);
     // GRAFIK-05.2: Vertex-Shader mit highp, sonst versetzen Geräte mit echtem mediump (WebKit, Apple-GPUs) Texel um einen
     // Pufferpixel. Nur auf der Pixel-Art-Karte; übrige Karten unverändert.
     this.glatt = this.pixel && stilWahl() === 'glatt';
@@ -217,8 +221,8 @@ export class GameScene extends Phaser.Scene {
     if (model) {
       // O-1 (O-E1): Auf der Pixel-Art-Karte zeichnen die Chunks die ganze Fläche im Pixel-Art-Stil (Laufzeit-Muster,
       // Palette v2), unabhängig davon, ob die Weltschicht des Vertikalschnitts geladen ist.
-      const stil = this.core.map.spec?.id === VERTIKALSCHNITT_KARTE ? (this.glatt ? 'glatt' : 'pixel') : 'klassisch';
-      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt ? [weltOverlay(this)] : [], stil);
+      const stil = spielwelt ? (this.glatt ? 'glatt' : 'pixel') : 'klassisch';
+      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt && vertikalschnitt ? [weltOverlay(this)] : [], stil);
     } else {
       // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
       const world = this.add.graphics();
@@ -282,7 +286,7 @@ export class GameScene extends Phaser.Scene {
       }));
     }
     // OV-3: Im glatten Stil zeichnet der Chunk den Brunnen; die Fahrzeugsprites werden weich gefiltert.
-    this.brunnen = this.pixel && !this.glatt ? createBrunnen(this) : null;
+    this.brunnen = this.pixel && !this.glatt && vertikalschnitt ? createBrunnen(this) : null;
     if (this.glatt) this.textures.get(SPRITE_ATLAS_KEY).setFilter(Phaser.Textures.FilterMode.LINEAR);
     this.laufzustand = new Laufzustand();
 

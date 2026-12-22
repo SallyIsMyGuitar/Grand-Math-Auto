@@ -452,6 +452,10 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
       if (/^M0[56]-(DAT|KOM|FIG|WIN|KOS|SYM|KON)-/.test(generator.generatorId)) {
         continue;
       }
+      // Familien der Jahrgangsstufe 7 (W2-5, Termstadt) ebenso.
+      if (generator.generatorId.startsWith('M07-')) {
+        continue;
+      }
       familien += 1;
       for (const level of [1, 2, 3] as const) {
         for (let i = 0; i < 200; i++) {

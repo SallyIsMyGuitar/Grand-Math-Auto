@@ -306,3 +306,12 @@ Maßstäbliche Abschnitte sind proportional gezeichnet; ein gesuchter Abschnitt 
 
 ## Status ZW-0 bis ZW-3 (16.12.2026): Herr Winkel und Frau Zufall, 40 Familien
 15 neue Familien (M05-DAT-01 bis 04, M05-KOM-01, M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01, M06-SYM-01/02, M06-KON-01) mit Generatorniveau 1 bis 3, gemeinsamer Hilfsschicht `src/math/generators/zwHelpers.ts` und Figuren `zwFiguren.ts`. Antworttypen nur Zahl, Bruch und Auswahl (Z-E1). Varianten und Grenzen: `GENERATOREN_WINKEL_ZUFALL.md` Abschnitt 3. Nicht fachlich freigegeben; Draft-PR.
+
+## Status W2-5 (21.12.2026): Jahrgangsstufe 7 für Termstadt, 63 Familien
+22 neue Familien `M07-…` in `src/math/generators/termstadt/` mit Generatorniveau 1 bis 3; Übersicht in `CURRICULUM_TERMSTADT.md` Abschnitt 8. Nicht fachlich freigegeben.
+
+Erweiterungen des Aufgabenvertrags (W2-4):
+- `answerType: 'pair'` mit `expectedPair` (Vektor oder Punkt, Koordinaten exakt) und `answerType: 'interval'` mit `expectedInterval` (Ränder, `null` für unendlich, Klammern). Geprüft wird mit `validateTaskAnswer`.
+- `params.hochzahlBasis` (KaTeX): Die Eingabe steht als Hochzahl an dieser Basis; erwartet wird eine ganze Zahl.
+- Die Schlüssel `ziel`, `nach` und `einheit` in `params` bleiben Einheiten vorbehalten; andere Angaben brauchen andere Namen (Test in `math-generators-w2.test.ts`).
+- Zuordnungsgraph: Verbindung `hyperbelast`; Geometrieskizze: `SkizzenLinie.pfeil`.

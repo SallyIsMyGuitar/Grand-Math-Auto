@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators } from '../../src/math/registry';
 import type { AnswerType } from '../../src/math/types';
-import { typedCorrect, typedString } from './overlayTyping';
-import { validateAnswer, validateChoiceAnswer } from '../../src/math/validation';
+import { typedCorrect, typedRaw, typedString } from './overlayTyping';
+import { validateAnswer, validateChoiceAnswer, validateTaskAnswer } from '../../src/math/validation';
 import {
   EMPTY_INPUT,
   answerMeta,
@@ -222,6 +222,10 @@ describe('Übergabe an die Mathematik-Engine über die Tastaturlogik', () => {
             expect(validateChoiceAnswer(serialize(input, 'single_choice'), task.choices ?? [], task.expectedChoiceId as string).state).toBe('correct');
             continue;
           }
+          if (task.answerType === 'pair' || task.answerType === 'interval') {
+            expect(validateTaskAnswer(typedRaw(task), task).state, `${g.generatorId} L${level} ans-${i}`).toBe('correct');
+            continue; // Tastaturlogik beider Eingaben: eingaben-w2.test.ts
+          }
           const typed = press(EMPTY_INPUT, task.answerType, typedString(typedCorrect(task)));
           const result = validateAnswer(serialize(typed, task.answerType), task.answerType, task.expected, task.requiredForm, task.targetDenominator);
           expect(result.state, `${g.generatorId} L${level} ans-${i}: ${serialize(typed, task.answerType)}`).toBe('correct');
@@ -240,7 +244,7 @@ describe('Antwortmetadaten (strukturiert, ohne Textsuche)', () => {
           const t = g.generate({ level, seed: `meta-${i}` });
           const m = answerMeta(t);
           if (t.answerType === 'single_choice') {
-            expect(m).toEqual({ unit: null, scaleForm: null, solutionSet: false, domain: null });
+            expect(m).toEqual({ unit: null, scaleForm: null, solutionSet: false, powerBase: null, domain: null });
             continue;
           }
           const p = t.params;

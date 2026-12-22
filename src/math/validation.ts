@@ -18,7 +18,7 @@
 // - Keine Ausdrücke, keine Exponentialschreibweise, kein NaN/Infinity.
 // Prüfreihenfolge: Syntax → Definitionsbereich → Wert → geforderte Darstellungsform.
 
-import type { AnswerChoice, AnswerType, Rational, RequiredForm, ValidationState } from './types';
+import type { AnswerChoice, AnswerType, ExpectedInterval, ExpectedPair, MathTask, Rational, RequiredForm, ValidationState } from './types';
 import { RATIONAL_LIMIT, reduceExact, valueEq } from './rational';
 
 export interface ParsedInput {
@@ -148,8 +148,8 @@ export function validateAnswer(
   requiredForm: RequiredForm,
   targetDenominator: number | null,
 ): ValidationResult {
-  if (answerType === 'single_choice') {
-    throw new Error('Single-Choice-Antworten werden mit validateChoiceAnswer geprüft.');
+  if (answerType !== 'number' && answerType !== 'fraction') {
+    throw new Error(`Antworten vom Typ ${answerType} werden mit validateTaskAnswer geprüft.`);
   }
   let parsed: ParsedInput;
   try {
@@ -267,4 +267,89 @@ export function validateChoiceAnswer(
     return { state: 'correct', message: 'Richtig!' };
   }
   return { state: 'incorrect', message: 'Das ist noch nicht die richtige Antwortmöglichkeit.' };
+}
+
+// ---------------------------------------------------------------------------
+// Zahlenpaare und Intervalle (W2-4)
+// ---------------------------------------------------------------------------
+//
+// Zahlenpaar: „x|y“, jede Koordinate nach dem Zahlenvertrag von parseInput.
+// Intervall: Klammer, linker Rand, „;“, rechter Rand, Klammer, z. B. „]-∞;3]“ oder „[-2;5[“.
+//   „[“ links und „]“ rechts: Randwert gehört dazu; umgekehrt gewendete Klammer: Randwert gehört nicht dazu.
+//   −∞ ist nur links, ∞ nur rechts zulässig. Eine zum Rand gewendete Klammer bei ∞ ist ein Formfehler.
+
+function invalid(message: string): ValidationResult {
+  return { state: 'invalid_input', message: `Ungültige Eingabe: ${message}` };
+}
+
+const reason = (error: unknown): string => (error instanceof Error ? error.message : 'Eingabe nicht lesbar.');
+
+/** Prüft ein Zahlenpaar „x|y“. */
+export function validatePairAnswer(raw: string, expected: ExpectedPair): ValidationResult {
+  const parts = raw.split('|');
+  if (parts.length !== 2) return invalid('Gib beide Koordinaten an.');
+  const [xRaw, yRaw] = parts as [string, string];
+  if (xRaw.trim() === '') return invalid('Die x-Koordinate fehlt.');
+  if (yRaw.trim() === '') return invalid('Die y-Koordinate fehlt.');
+  let x: Rational;
+  let y: Rational;
+  try {
+    x = parseInput(xRaw, 'number').value;
+    y = parseInput(yRaw, 'number').value;
+  } catch (error) {
+    return invalid(reason(error));
+  }
+  if (valueEq(x, expected.x) && valueEq(y, expected.y)) return { state: 'correct', message: 'Richtig!' };
+  return { state: 'incorrect', message: 'Mindestens eine Koordinate stimmt noch nicht. Prüfe deine Rechnung.' };
+}
+
+const INTERVAL = /^([[\]])([^;[\]]*);([^;[\]]*)([[\]])$/;
+
+/** Prüft ein Intervall „[a;b]“ mit offenen oder geschlossenen Rändern und −∞ bzw. ∞. */
+export function validateIntervalAnswer(raw: string, expected: ExpectedInterval): ValidationResult {
+  const m = INTERVAL.exec(raw.trim().replaceAll('−', '-'));
+  if (m === null) return invalid('Gib beide Klammern und beide Ränder an.');
+  const [, open, leftRaw, rightRaw, close] = m as unknown as [string, string, string, string, string];
+  if (leftRaw === '') return invalid('Der linke Rand fehlt.');
+  if (rightRaw === '') return invalid('Der rechte Rand fehlt.');
+  if (leftRaw === '∞') return invalid('Links steht −∞ oder eine Zahl.');
+  if (rightRaw === '-∞') return invalid('Rechts steht ∞ oder eine Zahl.');
+  let left: Rational | null;
+  let right: Rational | null;
+  try {
+    left = leftRaw === '-∞' ? null : parseInput(leftRaw, 'number').value;
+    right = rightRaw === '∞' ? null : parseInput(rightRaw, 'number').value;
+  } catch (error) {
+    return invalid(reason(error));
+  }
+  const same = (a: Rational | null, b: Rational | null): boolean => (a === null || b === null ? a === b : valueEq(a, b));
+  if (!same(left, expected.links) || !same(right, expected.rechts)) {
+    return { state: 'incorrect', message: 'Das Intervall stimmt noch nicht. Prüfe die Ränder.' };
+  }
+  const leftClosed = open === '[';
+  const rightClosed = close === ']';
+  if ((left !== null && leftClosed !== expected.linksDabei) || (right !== null && rightClosed !== expected.rechtsDabei)) {
+    return { state: 'incorrect', message: 'Die Ränder stimmen. Prüfe, ob der Randwert zur Lösungsmenge gehört.' };
+  }
+  if ((left === null && leftClosed) || (right === null && rightClosed)) {
+    return needsForm('bei −∞ und ∞ zeigt die Klammer immer nach außen.');
+  }
+  return { state: 'correct', message: 'Richtig!' };
+}
+
+/** Prüft eine Antwort im Validatorformat gegen eine Aufgabe (alle Antworttypen). */
+export function validateTaskAnswer(raw: string, task: MathTask): ValidationResult {
+  switch (task.answerType) {
+    case 'single_choice':
+      if (task.expectedChoiceId === null) throw new Error('Single-Choice-Aufgabe ohne richtige Antwort-ID');
+      return validateChoiceAnswer(raw, task.choices ?? [], task.expectedChoiceId);
+    case 'pair':
+      if (task.expectedPair === undefined) throw new Error('Koordinatenaufgabe ohne erwartetes Zahlenpaar');
+      return validatePairAnswer(raw, task.expectedPair);
+    case 'interval':
+      if (task.expectedInterval === undefined) throw new Error('Intervallaufgabe ohne erwartetes Intervall');
+      return validateIntervalAnswer(raw, task.expectedInterval);
+    default:
+      return validateAnswer(raw, task.answerType, task.expected, task.requiredForm, task.targetDenominator);
+  }
 }

@@ -1,8 +1,8 @@
 # Spielwelt Termstadt (Welt 2) – Weltkonzept
 
-**Stand:** 21.12.2026 · **Status:** Konzept (Paket W2-1), vom Game Director abgenommen (W2-F1, 21.12.2026), **nicht gebaut**; Details mit „offen“ werden beim Kartenbau (W2-3) entschieden · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
+**Stand:** 21.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), die zwölf Lehrkräfte stehen an ihren Standorten; ihre 36 Aufträge sind vorläufig angeboten (W2-E8); besondere Orte, Innenräume und Spezialmissionen fehlen noch · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die geplante Spielwelt Termstadt. Nichts davon ist im Spiel umgesetzt. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
+Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt sind die Karte (Abschnitt 2.1) und die Lehrkraft-Aufträge, alles Übrige ist Planung. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
 
 **Lesart der Kennzeichen:** ohne Kennzeichen = abgenommene Planung (W2-F1); **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W2-3) oder später entschieden.
 
@@ -40,13 +40,24 @@ Sechs Stadtbereiche, durch den Fluss in Nord- und Südufer geteilt:
                                    Süden
 ```
 
-Der Fluss läuft von West nach Ost. **Richtwert:** zwei Straßenbrücken (West, Ost), eine Fußgängerbrücke an der Altstadt (Steinbrücke) und eine Fähre im Osten. Die genaue Straßenführung ist **offen** (W2-3).
+Der Fluss läuft von West nach Ost. **Richtwert:** zwei Straßenbrücken (West, Ost), eine Fußgängerbrücke an der Altstadt (Steinbrücke) und eine Fähre im Osten. Eine Fähre gibt es in der gebauten Karte noch nicht.
+
+### 2.1 Gebaute Karte (W2-3)
+Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.png`.
+- **Fluss:** Westbrücke und Ostbrücke für Fahrzeuge, dazwischen die Steinbrücke nur zu Fuß (Poller). Andere Querungen gibt es nicht.
+- **Altstadt:** x-Platz mit Brunnen (Start), Rathaus, Stadtarchiv, Kaufhaus, Café, Buchladen, Stadtkirche; Stadtmauer mit drei befahrbaren Toren und dem Stadttor zur Steinbrücke.
+- **Burgberg:** Serpentinenweg zu Ruine, Aussichtsturm und Sternwarte, Parkplatz am Fuß des Bergs, Burggasthof.
+- **Bahnhofsviertel:** Bahnhof mit Bahnsteig, Lokschuppen, Güterhalle, Bahnhofplatz, Sparkasse, Hotel; die Gleise begrenzen die Karte im Osten.
+- **Neubausiedlung:** Schachbrett mit Wohnblöcken, Schulzentrum, Spielplatz und Bauplatz.
+- **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
+- **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
+- **Noch nicht enthalten:** Aufträge, besondere Orte, betretbare Gebäude, Fähre, Kräne, Unterführung, Funkantenne.
 
 ## 3. Größenrichtwerte (W-E6)
 | Größe | Richtwert | Zum Vergleich Zahlenheim |
 |---|---|---|
 | Weltgröße | 6400 × 4800 Weltpixel (+56 % Fläche) | 5120 × 3840 |
-| Gebäude | etwa 90 | etwa 60 |
+| Gebäude | etwa 90 (gebaut: 130 einschließlich Mauerstücken und Tortürmen) | etwa 60 |
 | Betretbare Gebäude | etwa 20 mit Aufgaben-Person | 17 + 16 + Spezialräume |
 | Durchquerung zu Fuß (80 px/s) | etwa 70–95 s | 55–75 s |
 | Durchquerung mit dem Fahrzeug | etwa 20–35 s | 15–30 s |
@@ -116,7 +127,7 @@ Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | Aufträge, Stufen 1–3, XP, Sterne, Ränge | vollständig | Rezepte je Lehrkraft und Welt (W2-6) |
 | Spezialmissionen (Schrittmotor, Zugangsrätsel, Navi) | vollständig | zwölf neue Geschichten (W2-8) |
 | Abenteuerbuch, Entdeckerkarte | vollständig | Reiter je Welt, ein Eintrag je Person (W-E8, W2-2) |
-| Spielstandscode | Format | Version 4 mit Weltenblöcken (W-E7, W2-2) |
+| Spielstandscode | Format | Version 5 mit Weltenblöcken (W2-E3) |
 | Generatorfamilien 5/6 (41) | vollständig | Vernetzung auf Stufe 3 und Gebäude-Aufträge (W-E3) |
 | Figuren-Baukasten, Porträts | vollständig | vier neue Lehrkräfte |
 | Belohnungsspiele, Begebenheiten | Mechanik | eigene Strecken und Begebenheiten **offen** |
@@ -136,10 +147,10 @@ Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | W2-8 | Zwölf Spezialmissionen | Prüfvorlage |
 | W2-9 | Doku, iPad-Prüfliste, öffentliche Freischaltung | Abnahme Game Director |
 
-Bis zur Freischaltung ist Termstadt nur intern über `?welt=termstadt` erreichbar; die Weltenauswahl zeigt Welt 2 weiter als „In Arbeit“ (W-E10).
+Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). W2-2 bis W2-6 sind umgesetzt; die Aufträge sind vorläufig angeboten und nicht abgenommen (W2-E8). Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
 
 ## 11. Offene Punkte
-- Fähre ja oder nein, Lage der Brücken, Straßennamen (W2-3).
+- Fähre ja oder nein.
 - Eigenarten der vier neuen Lehrkräfte (W2-6).
 - Besondere Orte und Entdeckungsorte konkret (W2-7).
 - Belohnungsspiele und Begebenheiten für Termstadt.

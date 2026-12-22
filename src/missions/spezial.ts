@@ -1,7 +1,7 @@
 // Spezialmissionen (SP-6, SPIELSYSTEM.md 7, S-E5, S-E6): feste Folge von Schritten in der Welt. Der Motor ist unabhängig
 // von Phaser und DOM: Die Szene meldet die Position, das HUD startet Aufgabenschritte im gewohnten Aufgabenoverlay.
 // Nichts wird gespeichert (N87): Ein Abbruch oder Neuladen beginnt die Mission von vorn.
-import type { TeacherId } from '../progress/model';
+import type { TeacherId, ZahlenheimTeacherId } from '../progress/model';
 import type { MissionDefinition, RecipeEntry } from './types';
 import { Missionsziele, type MissionsZiel } from './ziele';
 
@@ -59,7 +59,7 @@ export interface SpezialSchritt {
 
 export interface Spezialmission {
   readonly id: string;
-  readonly lehrkraft: TeacherId;
+  readonly lehrkraft: ZahlenheimTeacherId;
   readonly titel: string;
   /** Satz der Lehrkraft beim Angebot. */
   readonly einleitung: string;

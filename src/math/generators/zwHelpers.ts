@@ -1,7 +1,7 @@
 // Gemeinsame Helfer der Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3).
 // Antwortformen nach Entscheidung Z-E1: nur Zahl, Bruch und Auswahl (keine Koordinatenpaar-, Sortier- oder Gittereingabe).
 
-import type { GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
+import type { ExpectedInterval, ExpectedPair, GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Grade, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
 import type { RandomSource } from '../random';
 import { createRandom } from '../random';
 import { fromInteger, makeRational } from '../rational';
@@ -12,7 +12,14 @@ export type ZwAntwort =
   /** Endliche Dezimalzahl, z. B. ein Radius von 3,5 cm. */
   | { readonly art: 'dezimal'; readonly wert: Rational }
   | { readonly art: 'bruch'; readonly wert: Rational }
-  | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] };
+  | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] }
+  // Antwortformen der Jahrgangsstufe 7 (W2-4, W2-5)
+  /** Vollständig gekürzter Bruch oder ganze Zahl. */
+  | { readonly art: 'gekuerzt'; readonly wert: Rational }
+  /** Hochzahl an der angegebenen Basis (KaTeX). */
+  | { readonly art: 'hochzahl'; readonly basis: string; readonly wert: number }
+  | { readonly art: 'paar'; readonly paar: ExpectedPair }
+  | { readonly art: 'intervall'; readonly intervall: ExpectedInterval };
 
 export interface ZwDraft {
   readonly variant: string;
@@ -30,7 +37,7 @@ export interface ZwDraft {
 export type ZwStufe = (rand: RandomSource, request: GeneratorRequest) => ZwDraft;
 
 /** Generatorfamilie aus drei Niveau-Funktionen; Zufallsquellen getrennt für Inhalt und Auswahlreihenfolge. */
-export function zwGenerator(generatorId: string, topicId: string, grade: 5 | 6, stufen: readonly [ZwStufe, ZwStufe, ZwStufe]): GeneratorDefinition {
+export function zwGenerator(generatorId: string, topicId: string, grade: Grade, stufen: readonly [ZwStufe, ZwStufe, ZwStufe]): GeneratorDefinition {
   const generate = (request: GeneratorRequest): MathTask => {
     const level = levelOrThrow(request.level);
     const rand = createRandom(`${generatorId}|L${level}|${request.seed}`);
@@ -64,8 +71,22 @@ export function zwGenerator(generatorId: string, topicId: string, grade: 5 | 6, 
     if (d.antwort.art === 'bruch') {
       return buildTask({ ...basis, answerType: 'fraction', expected: d.antwort.wert, requiredForm: 'any' });
     }
+    if (d.antwort.art === 'gekuerzt') {
+      return buildTask({ ...basis, answerType: 'fraction', expected: d.antwort.wert, requiredForm: 'fraction_reduced' });
+    }
     if (d.antwort.art === 'dezimal') {
       return buildTask({ ...basis, answerType: 'number', expected: d.antwort.wert, requiredForm: d.antwort.wert.d === 1 ? 'integer' : 'any' });
+    }
+    if (d.antwort.art === 'hochzahl') {
+      const params = { ...basis.params, hochzahlBasis: d.antwort.basis };
+      return buildTask({ ...basis, params, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
+    }
+    if (d.antwort.art === 'paar') {
+      return buildTask({ ...basis, answerType: 'pair', expected: d.antwort.paar.x, requiredForm: 'any', expectedPair: d.antwort.paar });
+    }
+    if (d.antwort.art === 'intervall') {
+      const i = d.antwort.intervall;
+      return buildTask({ ...basis, answerType: 'interval', expected: i.links ?? i.rechts ?? fromInteger(0), requiredForm: 'any', expectedInterval: i });
     }
     return buildTask({ ...basis, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
   };

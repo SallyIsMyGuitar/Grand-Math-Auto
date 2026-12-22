@@ -71,7 +71,7 @@ test('Startbildschirm: Spielstand laden mit Fehlermeldungen und erfolgreichem La
   // Kleinschreibung ohne Bindestriche wird akzeptiert.
   await page.getByTestId('wa-laden-eingabe').fill(code.replace(/-/g, '').toLowerCase());
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('wa-laden-status')).toHaveText('Spielstand geladen: Rang 4 „Abenteurer“, 1234 XP, 2 von 24 Sternen. Wähle jetzt Welt 1.');
+  await expect(page.getByTestId('wa-laden-status')).toHaveText('Spielstand geladen: Rang 4 „Abenteurer“, 1234 XP, 2 von 24 Sternen. Wähle jetzt deine Welt.');
   await waehleWelt1(page);
   await bereit(page);
   expect(await fortschritt(page)).toEqual(STAND);

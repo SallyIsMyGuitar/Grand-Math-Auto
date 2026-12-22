@@ -5,7 +5,7 @@
 // active → idle (abandonMission, ohne Strafe), completed → idle (returnToWorld).
 
 import type { MathTask } from '../math/types';
-import { validateAnswer, validateChoiceAnswer, type ValidationResult } from '../math/validation';
+import { validateTaskAnswer, type ValidationResult } from '../math/validation';
 import { entryMatches, minVernetzend } from './pool';
 import type { ActiveMission, HelpLevel, MissionDefinition, MissionState, MissionStatistics, TaskProgress } from './types';
 
@@ -110,7 +110,7 @@ export function returnToWorld(state: MissionState): MissionState {
 
 /**
  * Verarbeitet eine Antwort auf die aktuelle Aufgabe der aktiven Mission (keine automatische Navigation).
- * `input` ist die Texteingabe (number/fraction) bzw. die Antwort-ID (single_choice). Bewertet wird
+ * `input` ist die Texteingabe im Validatorformat bzw. die Antwort-ID (single_choice). Bewertet wird
  * ausschließlich mit den Validierungsfunktionen der Mathematik-Engine:
  * - correct → Aufgabe `solved`;
  * - incorrect → fachlicher Fehlversuch; needs_form → Formkorrektur; invalid_input → nichts gezählt (Aufgabe bleibt offen).
@@ -133,15 +133,7 @@ export function submitAnswer(
     throw new Error('Nach der Musterlösung sind keine Antworten mehr zulässig (nur noch „Weiter“)');
   }
   const task = current.task;
-  let validation: ValidationResult;
-  if (task.answerType === 'single_choice') {
-    if (task.expectedChoiceId === null) {
-      throw new Error('Single-Choice-Aufgabe ohne richtige Antwort-ID');
-    }
-    validation = validateChoiceAnswer(input, task.choices ?? [], task.expectedChoiceId);
-  } else {
-    validation = validateAnswer(input, task.answerType, task.expected, task.requiredForm, task.targetDenominator);
-  }
+  const validation = validateTaskAnswer(input, task);
 
   const p = current.progress;
   const progress: TaskProgress =

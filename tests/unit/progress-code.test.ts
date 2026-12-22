@@ -45,7 +45,7 @@ describe('Spielstandscode', () => {
     const r = rng(7);
     const full: ProgressState = {
       xp: MAX_XP,
-      teachers: Object.fromEntries(ZAHLENHEIM_TEACHERS.map((id) => [id, { found: true, stars: [true, true, true], special: true }])) as unknown as ProgressState['teachers'],
+      teachers: { ...emptyProgress().teachers, ...Object.fromEntries(ZAHLENHEIM_TEACHERS.map((id) => [id, { found: true, stars: [true, true, true], special: true }])) },
       places: [...ZAHLENHEIM_PLACES],
     };
     for (const s of [emptyProgress(), full, ...Array.from({ length: 2000 }, () => randomState(r))]) {

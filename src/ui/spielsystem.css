@@ -191,6 +191,17 @@
   color: #23272b;
   font-weight: 700;
 }
+.buch-tab[aria-pressed='true'] {
+  background: var(--ui-accent);
+  color: #23272b;
+  font-weight: 700;
+}
+.buch-weltreiter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
 .buch-inhalt {
   flex: 1 1 auto;
   overflow-y: auto;

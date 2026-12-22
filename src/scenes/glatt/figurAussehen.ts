@@ -135,4 +135,9 @@ export const LEHRKRAFT_AUSSEHEN: Readonly<Record<string, FigurAussehen>> = {
   'frau-kubik': { jacke: ['#3a4250', '#556070', '#75828f'], haare: ['#a87c4e', '#d4ae6e', '#f0e1c7'], haut: ['#c68b62', '#ebc09b'], hose: '#2e2c36', frisur: 'dutt', kennzeichen: 'kiste' },
   'herr-unbekannt': { jacke: ['#1f2440', '#3a4250', '#556070'], haare: ['#16141b', '#2e2c36', '#46454c'], haut: ['#8d5a3b', '#c68b62'], hose: '#2e2c36', frisur: 'kurz', kennzeichen: 'fragezeichen' },
   'frau-zufall': { jacke: ['#9a3324', '#e77fa6', '#f4b6cc'], haare: ['#a87c4e', '#d4ae6e', '#f0e1c7'], haut: ['#8d5a3b', '#c68b62'], hose: '#2e2c36', frisur: 'locken', kennzeichen: 'wuerfel' },
+  // Termstadt (W-E5)
+  'frau-zirkel': { jacke: ['#1d4f78', '#3bbfd6', '#c9edf0'], haare: ['#5e5e68', '#a69e99', '#c9c1ba'], haut: ['#c68b62', '#ebc09b'], hose: '#3a4250', frisur: 'dutt', kennzeichen: 'zirkel' },
+  'herr-pfeil': { jacke: ['#9a3324', '#ea6634', '#ee8a55'], haare: ['#16141b', '#2e2c36', '#46454c'], haut: ['#5c3a26', '#8d5a3b'], hose: '#1d4f78', frisur: 'muetze', kennzeichen: 'pfeil' },
+  'herr-zins': { jacke: ['#16141b', '#2a5a28', '#4f8a2a'], haare: ['#4e3524', '#7a5434', '#a87c4e'], haut: ['#c68b62', '#f0e1c7'], hose: '#16141b', frisur: 'seite', kennzeichen: 'muenze' },
+  'frau-kehrwert': { jacke: ['#be4329', '#f8b425', '#fbf3de'], haare: ['#16141b', '#4e3524', '#7a5434'], haut: ['#8d5a3b', '#c68b62'], hose: '#7a5434', frisur: 'zopf', kennzeichen: 'kehrpfeil' },
 };

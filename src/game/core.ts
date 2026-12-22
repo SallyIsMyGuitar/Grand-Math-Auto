@@ -11,6 +11,7 @@ import { MIA_TIPPS } from '../tutorial/texte';
 import { BEGEBENHEIT_PREFIX, Begebenheiten } from '../leben/begebenheiten';
 import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
+import { TRAFFIC_CAR_COUNT } from '../traffic/config';
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
@@ -18,6 +19,7 @@ import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugan
 import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
 import type { VehicleKind } from '../entities/vehicle';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
+import { belebungsFaktor } from '../world/welten';
 import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
 
 export type PlayMode = 'onFoot' | 'driving';
@@ -119,11 +121,11 @@ export interface GameCoreOptions {
   traffic?: boolean;
   /** Seed des Verkehrs (Tests). */
   trafficSeed?: string;
-  /** Zahl der Verkehrsfahrzeuge (Tests); sonst `TRAFFIC_CAR_COUNT`. */
+  /** Zahl der Verkehrsfahrzeuge (Tests); sonst `TRAFFIC_CAR_COUNT` mal `belebungsFaktor` der Karte. */
   trafficCount?: number;
   /** Fußgänger (LW-3); Standard wie `traffic`. */
   pedestrians?: boolean;
-  /** Zahl der Fußgänger (Tests); sonst `PEDESTRIAN_COUNT`. */
+  /** Zahl der Fußgänger (Tests); sonst `PEDESTRIAN_COUNT` mal `belebungsFaktor` der Karte. */
   pedestrianCount?: { sidewalk: number; plaza: number };
   /** Zahl der zusätzlichen Marktbesucher (LW-7, Tests); sonst `MARKET_VISITORS`. */
   marketVisitors?: number;
@@ -225,13 +227,15 @@ export class GameCore {
     this.mia = options.mia && spec?.id === 'zahlenheim' ? new Mia() : null;
     const r = VERKAEUFER_RADIUS;
     const vendorRects = this.marketVendors.map(({ provider: p }) => ({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }));
+    // W2-2: größere Welten erhalten mehr Fahrzeuge und Fußgänger; für Zahlenheim ist der Faktor genau 1.
+    const belebung = belebungsFaktor(map.data.width, map.data.height);
     if (this.mia) vendorRects.push({ x: MIA_PLATZ.x - r, y: MIA_PLATZ.y - r, w: 2 * r, h: 2 * r });
     const lanes = spec && (options.traffic || options.pedestrians) ? buildLaneGraph(spec) : null;
-    this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount) : null;
+    this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount ?? Math.round(TRAFFIC_CAR_COUNT * belebung)) : null;
     const withPeople = options.pedestrians ?? options.traffic ?? false;
     this.pedestrians = withPeople && spec && lanes
       ? new PedestrianSim(buildWalkGraph(lanes, spec, map.playerColliders), spec.plazas ?? [], spec.areas ?? [], map.playerColliders,
-        options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? PEDESTRIAN_COUNT,
+        options.trafficSeed ? `${options.trafficSeed}-fussgaenger` : undefined, options.pedestrianCount ?? { sidewalk: Math.round(PEDESTRIAN_COUNT.sidewalk * belebung), plaza: Math.round(PEDESTRIAN_COUNT.plaza * belebung) },
         { plazaId: 'markt', visitors: options.marketVisitors ?? MARKET_VISITORS, blockers: vendorRects })
       : null;
     const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
@@ -688,7 +692,7 @@ export class GameCore {
     const near = (x: number, y: number): boolean => Math.hypot(x - this.player.x, y - this.player.y) <= PROVIDER_REACH;
     for (const p of this.pedestrians?.people ?? []) {
       if (!near(p.x, p.y)) continue;
-      out.push({ id: PASSANT_PREFIX + p.id, kind: 'passant', displayName: 'Jemand aus Zahlenheim', x: p.x, y: p.y, greeting: passantenSatz(p.id) });
+      out.push({ id: PASSANT_PREFIX + p.id, kind: 'passant', displayName: `Jemand aus ${this.map.data.displayName}`, x: p.x, y: p.y, greeting: passantenSatz(p.id) });
     }
     for (const p of this.football?.players ?? []) {
       if (!near(p.x, p.y)) continue;

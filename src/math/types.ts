@@ -4,8 +4,8 @@
 export type GeneratorId = string;
 export type TopicId = string;
 
-/** Jahrgangsstufe laut LehrplanPLUS (hier: 5 oder 6). */
-export type Grade = 5 | 6;
+/** Jahrgangsstufe laut LehrplanPLUS (Zahlenheim 5 und 6, Termstadt 7). */
+export type Grade = 5 | 6 | 7;
 
 /** Didaktische Schwierigkeitsstufe: 1 Grundlagen, 2 Anwendung, 3 Vernetzung. */
 export type DifficultyLevel = 1 | 2 | 3;
@@ -19,9 +19,29 @@ export type ProfileAssignment = 'alle';
 
 /**
  * Antworttyp: Zahl, strukturierter Bruch mit Zähler und Nenner oder genau eine
- * von mehreren vorgegebenen Antwortmöglichkeiten (Single Choice, P2.2.2).
+ * von mehreren vorgegebenen Antwortmöglichkeiten (Single Choice, P2.2.2). Seit W2-4
+ * außerdem ein Zahlenpaar (Koordinaten eines Vektors oder Punkts) und ein Intervall.
  */
-export type AnswerType = 'number' | 'fraction' | 'single_choice';
+export type AnswerType = 'number' | 'fraction' | 'single_choice' | 'pair' | 'interval';
+
+/** Erwartetes Zahlenpaar (`answerType: 'pair'`, W2-4). */
+export interface ExpectedPair {
+  /** 'vektor': Koordinaten untereinander; 'punkt': Koordinaten nebeneinander mit senkrechtem Strich. */
+  readonly form: 'vektor' | 'punkt';
+  /** KaTeX-Bezeichnung vor dem Eingabefeld, z. B. `\vec{v}` oder `P'`. */
+  readonly name: string;
+  readonly x: Rational;
+  readonly y: Rational;
+}
+
+/** Erwartetes Intervall (`answerType: 'interval'`, W2-4); `null` steht für −∞ (links) bzw. ∞ (rechts). */
+export interface ExpectedInterval {
+  readonly links: Rational | null;
+  readonly rechts: Rational | null;
+  /** true: Der Randwert gehört dazu. Bei −∞ und ∞ immer false. */
+  readonly linksDabei: boolean;
+  readonly rechtsDabei: boolean;
+}
 
 /**
  * Geforderte Darstellungsform der Antwort.
@@ -231,6 +251,8 @@ export interface ZuordnungsPunkt {
  * - 'ursprungshalbgerade': durchgehende Halbgerade durch den Ursprung (k > 0),
  *   also die Darstellung einer direkten Proportionalität;
  * - 'gerade': durchgehende Gerade mit Achsenabschnitt ≠ 0 (nicht proportional);
+ * - 'hyperbelast': durchgehender Hyperbelast (indirekte Proportionalität, W2-5) durch die eingezeichneten Punkte mit
+ *   gemeinsamem Produkt x · y;
  * - 'keine': nur die eingezeichneten Punkte (diskret; keine durchgehende
  *   Verbindung – bei diskreten Anzahlen ohne fachliche Rechtfertigung Pflicht).
  * `kennung` beschriftet den Teilgraphen (Auswahlaufgaben A–D), sonst null.
@@ -239,7 +261,7 @@ export interface ZuordnungsPunkt {
 export interface ZuordnungsGraph {
   readonly kennung: string | null;
   readonly punkte: readonly ZuordnungsPunkt[];
-  readonly verbindung: 'ursprungshalbgerade' | 'gerade' | 'keine';
+  readonly verbindung: 'ursprungshalbgerade' | 'gerade' | 'hyperbelast' | 'keine';
   readonly achsenabschnitt: number;
 }
 
@@ -358,6 +380,8 @@ export interface SkizzenLinie {
   readonly name: string | null;
   /** 'normal' durchgezogen, 'achse' Strich-Punkt (Spiegel- bzw. Symmetrieachse), 'hilfslinie' gestrichelt, 'markiert' dick. */
   readonly stil: 'normal' | 'achse' | 'hilfslinie' | 'markiert';
+  /** true: Pfeilspitze am Ende `bis` (Pfeil einer Parallelverschiebung, W2-5; nur bei `strecke`). */
+  readonly pfeil?: boolean;
 }
 
 /** Winkel am Scheitel, gemessen gegen den Uhrzeigersinn vom Schenkel zu `schenkel1` zum Schenkel zu `schenkel2`. */
@@ -518,6 +542,10 @@ export interface MathTask {
   readonly choices: readonly AnswerChoice[] | null;
   /** Stabile ID der richtigen Antwortmöglichkeit (nur `single_choice`), sonst null. */
   readonly expectedChoiceId: string | null;
+  /** Erwartete Koordinaten (nur `pair`); `expected` ist dann die x-Koordinate. */
+  readonly expectedPair?: ExpectedPair;
+  /** Erwartetes Intervall (nur `interval`); `expected` ist dann der erste endliche Randwert. */
+  readonly expectedInterval?: ExpectedInterval;
   /** Alle Aufgaben dieses Pakets: ohne Taschenrechner. */
   readonly calculatorAllowed: false;
   readonly hint1: Hint;
