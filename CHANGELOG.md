@@ -10,6 +10,11 @@
 - Die Auftragsbeschreibungen nennen die neuen Inhalte. Die gesperrten Rezepte `-gw-s1` bis `-gw-s3` entfallen.
 - Tests: gemeinsame Eingabehilfe `tests/e2e/overlay/eingeben.ts` für alle Antwortformen.
 
+## Unveröffentlicht – Spielstandswechsel ohne Altzustand (AR-S01, AR-S02, 22.12.2026)
+- Befunde S01 und S02 des Codex-Abschlussreviews behoben. Nach dem Laden eines Codes läuft keine Spezialmission und keine begonnene Einführung des alten Stands weiter; auch dieselbe Welt beginnt neu mit dem geladenen Stand.
+- Die Bestätigung zum Ersetzen ungesicherten Fortschritts gilt nur für den Code und den Stand, zu denen die Warnung erschien.
+- Tests: vier Fälle in `spielsystem-spielstand.spec.ts`.
+
 ## Unveröffentlicht – Rechtsseiten ohne persönliche Angaben (RT-E4, 22.12.2026)
 - Neue allgemeine Datenschutzseite, verlinkt auf dem Startbildschirm und im Menü. Das vorbereitete Impressum entfällt, die Lizenzseite nennt keinen Namen mehr. Die Texte sind nicht rechtlich geprüft.
 - Tests: `rechtsseiten.test.ts`, `auslieferung.test.ts`, E2E `prod.spec.ts` und `weltenauswahl.spec.ts` angepasst.
