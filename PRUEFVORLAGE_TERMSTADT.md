@@ -130,7 +130,7 @@
 
 1. Frag Abteilungsleiter Herrn Rabatt nach dem Rucksack. (Abteilungsleiter Herr Rabatt (Kaufhaus))  
    „Vorher kostete er 50 Euro. Zwanzig Prozent rauf, zwanzig Prozent runter, das hebt sich auf! Nur die Kasse zeigt etwas anderes an. Die ist wohl kaputt.“
-2. Berechne mit Kassiererin Frau Heller neue Preise. (Kassiererin Frau Heller (Sparkasse)) – 2 Aufgaben aus M07-PRO-01  
+2. Berechne mit Kassiererin Frau Heller neue Preise. (Kassiererin Frau Heller (Bank)) – 2 Aufgaben aus M07-PRO-01  
    „Kaputte Kassen gibt es selten. Meistens ist es der Grundwert! Rechne mit mir zwei Preisänderungen nach.“
 3. Prüfe mit Herrn Komma weitere Preisschilder. (Herr Komma) – 2 Aufgaben aus M07-PRO-01  
    „Zwanzig Prozent wovon? Das ist hier die Frage. Zwei Preisschilder noch, dann weiß ich es genau.“
@@ -145,7 +145,7 @@
 
 1. Frag Empfangschefin Frau Kissen nach dem ehrlichen Gast. (Empfangschefin Frau Kissen (Hotel))  
    „Der Herr hat die ganze Nacht nicht geschlafen, trotz drei Kissen. „Zehn Euro zu viel, die gehören mir nicht!“, hat er gerufen.“
-2. Berechne mit Kassiererin Frau Heller Zinsen. (Kassiererin Frau Heller (Sparkasse)) – 2 Aufgaben aus M07-ZIN-01  
+2. Berechne mit Kassiererin Frau Heller Zinsen. (Kassiererin Frau Heller (Bank)) – 2 Aufgaben aus M07-ZIN-01  
    „Zu viel? Bei uns verschwindet nichts, und es kommt auch nichts einfach dazu. Auf dem Sparbuch steht ein Zinssatz von 2 Prozent. Rechnen wir zusammen!“
 3. Rechne mit Herrn Zins weitere Sparbücher durch. (Herr Zins) – 2 Aufgaben aus M07-ZIN-01  
    „Endlich einmal jemand, der Geld zurückgeben will! Zwei Rechnungen noch, dann kann ich ihn beruhigen.“
@@ -201,7 +201,7 @@
 | Bahnhof | Fahrdienstleiter Herr Takt: Abfahrt, Ankunft, Umstieg. Auf meinem Plan ist jede Minute verplant. | Reisende: Mein Anschluss wartet nie. Heute bin ich zwanzig Minuten zu früh da. | Züge im Fahrplan: Rechne Größen in andere Einheiten um. Lies Liniendiagramme ab. (M05-GRO-02, M05-DAT-03) |
 | Lokschuppen | Schlosserin Frau Kessel: Diese Dampflok fuhr zuletzt 1962. Die Räder sind trotzdem noch genau rund. | Eisenbahnfreund: Ich habe jede Schraube fotografiert. Es sind 4216 Bilder. | Schienen und Weichen: Erkenne parallele und senkrechte Geraden. Rechne mit Größen. (M05-FIG-02, M05-GRO-03) |
 | Güterhalle | Vorarbeiterin Frau Gabel: Kiste auf Kiste auf Kiste. Aber die Oberfläche muss noch beklebt werden! | Rangierer: Rückwärts fahren ist kein Problem. Man muss nur wissen, wo vorne ist. | Kisten bekleben: Berechne den Oberflächeninhalt von Würfeln und Quadern. Rechne mit Größen. (M06-GEO-06, M05-GRO-03) |
-| Sparkasse | Kassiererin Frau Heller: Einzahlungen haben ein Plus, Auszahlungen ein Minus. Ordnung muss sein. | Kunde: Ich hebe zehn Euro ab. Und zahle sie gleich wieder ein. Ich mag den Automaten. | Plus und Minus am Konto: Addiere und subtrahiere ganze Zahlen. Rechne mit Prozenten. (M05-INT-01, M06-PROP-03) |
+| Bank | Kassiererin Frau Heller: Einzahlungen haben ein Plus, Auszahlungen ein Minus. Ordnung muss sein. | Kunde: Ich hebe zehn Euro ab. Und zahle sie gleich wieder ein. Ich mag den Automaten. | Plus und Minus am Konto: Addiere und subtrahiere ganze Zahlen. Rechne mit Prozenten. (M05-INT-01, M06-PROP-03) |
 | Hotel | Empfangschefin Frau Kissen: Drei Kissenarten, vier Decken. Da kommen viele Möglichkeiten zusammen! | Gast: Ich suche Zimmer 24. Auf meinem Schlüssel steht aber „vier mal sechs“. | Kissen und Decken: Bestimme die Anzahl der Möglichkeiten. Multipliziere und dividiere ganze Zahlen. (M05-KOM-01, M05-INT-02) |
 | Schulzentrum | Hausmeister Herr Schlüsselbund: Neue Böden für zwei Klassenzimmer. Miss lieber zweimal nach! | Schüler: In der Pause bin ich der Schnellste. Nach der Pause leider nicht. | Böden für die Klassenzimmer: Berechne den Umfang von Rechtecken und Quadraten. Berechne den Flächeninhalt von Rechtecken und Quadraten. (M05-GEO-01, M05-GEO-02) |
 | Stadion | Stadionwartin Frau Anpfiff: Tordifferenz plus sieben! Oder minus sieben? Die Tabelle hängt verkehrt herum. | Fan: Wir haben erst dreimal verloren. In diesem Monat. | Die Tabelle im Stadion: Addiere und subtrahiere ganze Zahlen. Multipliziere und dividiere ganze Zahlen. (M05-INT-01, M05-INT-02) |

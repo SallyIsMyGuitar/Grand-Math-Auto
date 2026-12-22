@@ -9,7 +9,7 @@ Die Verweise in eckigen Klammern (z. B. [N08], [E-01], [Z08], [G-E0]) führen zu
 Der Grundwissenskatalog steht in `CURRICULUM.md`, das Qualitäts- und Anforderungsregister in `REQUIREMENTS.md`, die Spielwelt Zahlenheim im Teildokument `WORLD_ZAHLENHEIM.md`.
 
 ## 1. Spielidentität und Zielgruppe
-- **Spielidentität:** Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2. Grand Math Auto ist primär ein Spiel mit integrierter Mathematik, kein klassisches Lernprogramm mit spielerischer Oberfläche [N01].
+- **Spielidentität:** Gewaltfreie, missionsbasierte Open-World-Sandbox. Grand Math Auto ist primär ein Spiel mit integrierter Mathematik, kein klassisches Lernprogramm mit spielerischer Oberfläche [N01].
 - **Zielgruppe:** Schülerinnen und Schüler der bayerischen Realschule, Jahrgangsstufen 7 bis 10. Jede Spielwelt wiederholt kumulativ das Grundwissen der vorangegangenen Jahrgangsstufen [N08].
 - **Fachliche Grundlage:** Die gemeinsamen mathematischen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III nach LehrplanPLUS als verbindlicher Mindestumfang; keine Auswahl der Wahlpflichtfächergruppe [N23, N75]. Sinnvolle Ergänzungen aus dem Fachlehrplan sind zulässig, einzelne Inhalte sind bewusst ausgeschlossen [E-02, E-05h] (Abschnitt 7.1).
 - **Plattform:** iPad im Querformat als primäre Zielplattform, Desktop weiterhin unterstützt [N92].
@@ -56,7 +56,7 @@ Vier eigenständige, vollständig fiktive Städte mit kumulativem Grundwissen [N
 
 ### 4.2 Gestaltung
 - Keine Nachbildung realer Städte, Schulgebäude oder Lehrkräfte [N05].
-- Geheimnisvolle Retro-Städte mit skurrilem Humor und GTA-2-Charme [N06].
+- Geheimnisvolle Retro-Städte mit skurrilem Humor [N06].
 - Zunehmende Stadtgröße; einheitlicher Grafikstil und wiederverwendbare Bausteine. Unterschiede entstehen hauptsächlich durch Kartenlayouts, Lehrkräfte, Missionen und Geheimnisse [N09].
 - Ungewöhnliche Schauplätze, versteckte Orte und geheime Zugänge [N05].
 - Startpunkt auf einem zentralen, gut erreichbaren Platz [N52].
@@ -308,13 +308,13 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - Keine Anmeldung, keine Spielernamen, keine personenbezogenen Daten, keine Online-Ranglisten [N89].
 
 ## 13. Grafik, Atmosphäre und Audio
-- **Grafikstil:** einheitliche Retro-Pixelgrafik in Anlehnung an GTA 2. Ausschließlich eigenständige oder rechtmäßig lizenzierte Grafikressourcen; keine fremden GTA-Assets [N93].
+- **Grafikstil:** einheitliche Retro-Pixelgrafik. Ausschließlich eigenständige oder rechtmäßig lizenzierte Grafikressourcen; keine Grafiken aus anderen Spielen [N93].
 - **Grafikressourcen:** wiederverwendbare Gebäude-, Straßen-, Fahrzeug- und Figurenbausteine [N94].
 - **Atmosphäre und Humor:** geheimnisvolle Retro-Städte, skurrile Charaktere und Situationen statt kindlicher Gestaltung [N06, N97].
 - **Animationen:** wenige funktionale Animationen, keine aufwendigen Zwischensequenzen [N98].
 - **Musik:** dezente instrumentale Hintergrundmusik, abschaltbar [N95].
 - **Geräusche:** Fahrzeuge, Schritte, Interaktionen und kurze Erfolgssignale [N96].
-- **Zahlenheim:** 2D-Retro-Pixel-Art in fester senkrechter Vogelperspektive, GTA 1 und GTA 2 nur als spielmechanische und atmosphärische Inspiration, konstante Tagesbeleuchtung [Z50–Z59]; Umgebungs-, Fahrzeug-, Schritt- und Naturgeräusche, optionale Retro-Musik, getrennt einstellbar, akustische Zurücknahme während Mathematikaufgaben, keine Sprachausgabe in der ersten Ausbaustufe [Z60–Z67]. Einzelheiten und offene Details: `WORLD_ZAHLENHEIM.md`, Abschnitte 14 und 15.
+- **Zahlenheim:** 2D-Retro-Pixel-Art in fester senkrechter Vogelperspektive, konstante Tagesbeleuchtung [Z50–Z59]; Umgebungs-, Fahrzeug-, Schritt- und Naturgeräusche, optionale Retro-Musik, getrennt einstellbar, akustische Zurücknahme während Mathematikaufgaben, keine Sprachausgabe in der ersten Ausbaustufe [Z60–Z67]. Einzelheiten und offene Details: `WORLD_ZAHLENHEIM.md`, Abschnitte 14 und 15.
 
 ## 14. Konkrete Konzeption von Zahlenheim (Welt 1)
 Zunächst wird ausschließlich Zahlenheim entwickelt und praktisch erprobt. Erst nach erfolgreicher Erprobung wird das Konzept auf weitere Welten übertragen [N33].
