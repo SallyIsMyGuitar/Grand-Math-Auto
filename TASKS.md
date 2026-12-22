@@ -10,8 +10,7 @@ Stand: 22.12.2026
 | iPad-Test Grafikspeicher | Längere Fahrt durch alle Viertel ohne Abbruch oder Neuladen auf einem echten iPad | `TESTING.md`, Prüfliste |
 | iPad-Test Spielstandscode | Code kopieren, neu laden, über die Weltenauswahl laden; „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version der iPad-Tests dokumentieren | `TESTING.md` |
-| Fachliche Abnahme Q01–Q18 | Vorlage `abnahme-q01-q18.pdf` prüfen; bei Q15 vorerst nur das Literzeichen. Nach der Abnahme den Status je Befund eintragen | `REQUIREMENTS.md` 2, `DECISIONS.md` FF-F1 |
-| Fachliche Freigabe des Aufgabenbestands | Je Welt eine Vorlage mit jeder Aufgabenvariante (646) samt Hinweisen, Lösung und Abbildung prüfen; Schreibregeln und geänderte Varianten bestätigen (FF-E1, FF-E2) | `scripts/fachfreigabe.mjs` |
+| Abnahme Rest von Q15 | dℓ, cℓ, Jahr und Hohlmaß–Raummaß in den gesperrten Aufträgen des Grundwissenskatalogs (M05-GW-09) prüfen | `REQUIREMENTS.md` 2 |
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher nur GW6-04 und GW6-05 freigegeben | `CURRICULUM.md` |
 | Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
@@ -48,7 +47,7 @@ Stand: 22.12.2026
 | Quellen visuell prüfen | Grundlegende Inhalte 7 I und II/III am PDF (Formeln, Abbildungen) sichten | `CURRICULUM_SOURCES.md` W2-0 |
 | Texte und Porträts Termstadt | Begrüßungen, Buchhinweise und Namen der vier neuen Lehrkräfte abnehmen; Platzhalter-Porträts für Zirkel, Pfeil, Zins, Kehrwert durch endgültige ersetzen oder abnehmen (PP-1) | `src/characters/termstadt.ts`, `src/progress/texte.ts` |
 | Termstadt auf dem iPad prüfen | Grafikspeicher und Bildrate der größeren Karte | `WORLD_TERMSTADT.md` 3 |
-| Prüfvorlagen Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | 36 Prüfvorlagen (`scripts/pruefvorlage.mjs`), Auftragstexte, Vernetzungseinstufung W2-E7; Aufträge bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
+| Aufträge Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | Aufgaben sind fachlich freigegeben (FF-F4); offen sind Auftragstexte und Vernetzungseinstufung W2-E7, bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
 | Gebäude, Orte, Spezialmissionen abnehmen (W2-7, W2-8) | Texte, Personenaufträge und zwölf Geschichten prüfen; bis dahin nur vorläufig angeboten (W2-E10) | `PRUEFVORLAGE_TERMSTADT.md` |
 | Offen aus W2-7 und W2-9 | eigene Begebenheiten und Belohnungsspiele, Fähre | `WORLD_TERMSTADT.md` 11 |
 
@@ -58,7 +57,7 @@ Stand: 22.12.2026
 | Fachliche Prüfung GW8 und GW9 | 28 bzw. 34 Kompetenzen und die aufgenommenen Ergänzungen sind „fachlich zu prüfen“ (Einzelprüfung über die Prüfvorlagen der Generatoren W3-4, W4-4); EZ9-02 nach Prüfung des Fachlehrplans 9 II/III entscheiden; Hinweis zu y = mx + t in GW8-22 | `CURRICULUM_ACHSENBURG.md`, `CURRICULUM_WURZELBURG.md`, DECISIONS W34-F1 |
 | Quellen visuell prüfen | Grundlegende Inhalte 8 und 9 (I und II/III) am PDF sichten; nicht lesbare Kompetenzerwartungen der Fachlehrpläne 8 und 9 (Formeln) nachtragen | `CURRICULUM_SOURCES.md` W3-0/W4-0 |
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Texte, Spezialmissionen), iPad-Test zum Grafikspeicher bei 7296 × 5504 und 8192 × 6144 | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
-| Fachliche Prüfung der 34 Familien und 108 Aufträge | vorläufig angeboten, nicht freigegeben; Einstufung vernetzend bestätigen | W34-E1, W34-E2 |
+| Abnahme der 108 Aufträge | Aufgaben der 34 Familien sind fachlich freigegeben (FF-F4); offen sind Auftragstexte und die Einstufung vernetzend, bis dahin vorläufig angeboten | W34-E1, W34-E2 |
 | Porträts der acht neuen Lehrkräfte | Platzhalter eingebunden; endgültige Porträts erstellen oder Platzhalter abnehmen | PP-1 |
 
 ## Organisation und Datenschutz
