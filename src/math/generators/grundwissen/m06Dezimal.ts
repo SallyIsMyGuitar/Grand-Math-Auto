@@ -1,6 +1,5 @@
 // GK-4 Herr Komma (Jgst. 6, LB 1 und LB 6): Stellenwerte, Bruch – Dezimalzahl – Prozent, periodische Dezimalzahlen, Runden,
-// Rechnen mit Dezimalzahlen, Prozentrechnung mit Dezimalprozent, Zuordnungen. Fachlich abgenommen (GK-F1),
-// ausgenommen kleinste-zahl in M06-GW-08 (nach der Abnahme geändert, CR-M1).
+// Rechnen mit Dezimalzahlen, Prozentrechnung mit Dezimalprozent, Zuordnungen. Fachlich abgenommen (GK-F1, CR-F1).
 import type { RandomSource } from '../../random';
 import type { GeoSkizzeFigure, TeilflaechenFigure, ZahlengeradeFigure } from '../../types';
 import { bruchTex, dr, dt, dx, einheitTex, familie, felder, fr, gekuerzterBruch, gem, gemischteZahl, ggt, kette, klx, kommazahl, punkt, skizze, waehle, waehleBild, waehleFormel, waehleText, zahl, ziehe } from './bau';

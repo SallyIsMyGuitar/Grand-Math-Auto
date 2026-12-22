@@ -1,7 +1,7 @@
 # Grand Math Auto
 Gewaltfreie, missionsbasierte Open-World-Sandbox – ein Spiel mit integrierter Mathematik für die bayerische Realschule.
 
-Alle vier Welten sind spielbar: Zahlenheim (Welt 1), Termstadt (Welt 2), Achsenburg (Welt 3) und Wurzelburg (Welt 4). Die Aufgaben sind bis auf wenige nachträglich korrigierte fachlich freigegeben, die Aufträge der Welten 2 bis 4 als Ganzes noch nicht (siehe [Prüfstand](#prüfstand)).
+Alle vier Welten sind spielbar: Zahlenheim (Welt 1), Termstadt (Welt 2), Achsenburg (Welt 3) und Wurzelburg (Welt 4). Die Aufgaben sind fachlich freigegeben, die Aufträge der Welten 2 bis 4 als Ganzes noch nicht (siehe [Prüfstand](#prüfstand)).
 
 ## Worum es geht
 Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei verfügbaren Fahrzeugen, entdecken skurrile Lehrkräfte und versteckte Orte und lösen Mathematikmissionen. Fortschritt wird in einem **Abenteuerbuch** gesammelt.
@@ -29,7 +29,7 @@ Aufgaben, Kompetenzen und Aufträge werden getrennt abgenommen. Maßgeblich sind
 
 | Ebene | Abgenommen | Noch offen |
 |---|---|---|
-| Aufgabenfamilien (Aufgabe, Hinweise, Lösung, Abbildung) | alle 129: 97 in allen vier Welten (FF-F4), 32 zum Grundwissen 5/6 (GK-F1) | danach geänderte Aufgaben (CR-M1): `M05-GW-08` Schrägbilder, `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen`; dazu der neue Eingabehinweis an Zahlfeldern |
+| Aufgabenfamilien (Aufgabe, Hinweise, Lösung, Abbildung) | alle 129: 97 in allen vier Welten (FF-F4), 32 zum Grundwissen 5/6 (GK-F1); nach dem Codex-Review geänderte Aufgaben erneut (CR-F1) | – |
 | Kompetenzen der Fachkataloge | 24 von 108 der Jahrgangsstufen 5 und 6 (M-F4, GK-F1) | die übrigen 84 sowie die Kataloge der Jahrgangsstufen 7, 8 und 9 |
 | Aufträge Zahlenheim | acht Lehrkräfte Stufe 1–3 und Wochenmarkt (M-F1 bis M-F6, ZW-F1, L-F1) | Aufträge in Gebäuden, Spezialmissionen (`TASKS.md`) |
 | Aufträge Termstadt, Achsenburg, Wurzelburg | – | Auftragstexte, Vernetzungseinstufung, Personenaufträge, Spezialmissionen; bis dahin **vorläufig angeboten** (W2-E8, W2-E10, W34-E1) |

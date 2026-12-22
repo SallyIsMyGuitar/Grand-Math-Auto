@@ -103,7 +103,7 @@ export const generators: readonly GeneratorDefinition[] = [
   // W3-4 und W4-4: Achsenburg (Jgst. 8) und Wurzelburg (Jgst. 9), Aufgaben freigegeben (FF-F4)
   ...generatorenJgst8,
   ...generatorenJgst9,
-  // GK-2 bis GK-6: Grundwissen Jgst. 5 und 6 (abgenommen, GK-F1; Ausnahmen CR-M1)
+  // GK-2 bis GK-6: Grundwissen Jgst. 5 und 6 (abgenommen, GK-F1, CR-F1)
   ...zahlenGeneratoren,
   ...bruchGeneratoren,
   ...dezimalGeneratoren,
