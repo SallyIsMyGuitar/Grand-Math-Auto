@@ -168,6 +168,7 @@ Geprüft wird mit `validateTaskAnswer`; Rohformat und Regeln:
 | `mixed` | `[-]Ganze\|Zähler\|Nenner` oder `[-]Zähler/Nenner` | Erst der Wert, dann die Form. Das Vorzeichen gilt für die gesamte Zahl (−2 3/4 = −11/4). Wertgleich, aber unechter Bruch, Bruchanteil ≥ 1 oder nicht gekürzt → `needs_form`. |
 | `solution_set` | Zahl oder `{}` | `{}` ist die leere Menge; sonst exakter Vergleich mit dem einzigen Element. |
 | `grid` | `x\|y;x\|y` | Alle Punkte müssen stimmen, die Reihenfolge ist ohne Bedeutung; falsche Anzahl → `invalid_input`. |
+| `number`, `pair`, `interval`, `solution_set`, `fields` | Zahlen je Feld | Nur ganze Zahlen und Dezimalzahlen; der Hinweis am Antwortfeld nennt das vorab, ein Bruch → `invalid_input` mit derselben Angabe (CR-M3). |
 | `fields` | `a;b;c` | Richtig nur, wenn alle Felder stimmen; ein leeres oder unlesbares Feld → `invalid_input`. |
 | `order` | `B,A,C` | Richtig ist jede in `eingabe.zulaessig` hinterlegte Reihenfolge. |
 | `number` mit `eingabe.art = 'bereich'` | Zahl | Schätzen: richtig von `min` bis `max`, Grenzen eingeschlossen. |

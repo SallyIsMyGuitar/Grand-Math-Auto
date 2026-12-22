@@ -1899,3 +1899,10 @@ Vorbereitung und Ergebnis der fachlichen Freigabe; maßgeblich sind FF-F3 und FF
 | GK-1 | Umsetzung, **zur Abnahme**: 32 Familien, 24 zunächst gesperrte Rezepte, Einstufung „vernetzend“ in `VERNETZUNG`. Abgenommen mit GK-F1. | `src/math/generators/grundwissen/`, `stufenRecipes.ts` |
 | GK-2 | **Annahme von Claude**, umgesetzt mit GK-F1: Bei der Freischaltung kommen die Familien in die vorhandenen Aufträge s1 bis s3, damit es je Lehrkraft und Stufe bei einem Auftrag und einem Stern bleibt. | `definitions.ts`, `stufenRecipes.ts` |
 | GK-F1 | Abnahme durch den Game Director am 22.12.2026 („Mergen“, danach „Fachlich abgenommen“) auf Grundlage der acht Prüfvorlagen (24 Rezepte). Die 32 Familien gehören jetzt zu den Aufträgen s1 bis s3; die getrennten Rezepte `-gw-s…` entfallen. Folge: In diesen Aufträgen mischen sich alte und neue Familien, ausgeglichen über die Pooleinträge. Die Auftragsbeschreibungen sind um einen Satz ergänzt (Formulierung von Claude nach den Dialogtexten der Prüfvorlagen). Den älteren Bestand regeln FF-F3 und FF-F4. | `CURRICULUM.md` 3, `MISSIONEN_ZAHLENHEIM.md` 6.3 |
+
+## Mathematikbefunde des Abschlussreviews (CR, 22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| CR-M1 | Auftrag des Game Directors vom 22.12.2026, die Befunde des unabhängigen Codex-Reviews abzuarbeiten; offene Detailfragen entscheidet Claude („Du triffst alle offenen Entscheidungen“). Das ist **keine** fachliche Abnahme der geänderten Aufgaben. | `codex-review-mathe.test.ts`, `TASKS.md` |
+| CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
+| CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |

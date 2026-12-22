@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Mathematikbefunde des Abschlussreviews (M01 bis M05, 22.12.2026)
+- M01, `M06-GW-08` `kleinste-zahl`: Die Musterlösung geht um ein Zehntel zurück (3,0 − 0,1 = 2,9) und stimmt damit auch beim Übertrag.
+- M02, `M05-GW-08` Schrägbilder: Halbiert wird die Länge der Tiefenkanten auf der Kästchendiagonalen (Grundlegende Inhalte 5, S. 12), nicht die Anzahl der Diagonalen. Jede falsche Abbildung hat genau einen Fehler. `tiefe-im-schraegbild` fragt nach der gezeichneten Länge.
+- M03, `M06-GW-17` `grundmenge-waehlen`: Bei der Kindergruppe ist die Null im Text ausgeschlossen.
+- M04: Zahlfelder nennen vorab die Schreibweise „ganze Zahl oder Dezimalzahl“, die Meldung bei einem Bruch ebenso. Die Auswertung ist unverändert.
+- M05: Der Satz über eine schon gezeichnete Vorderfläche entfällt.
+- Tests: `codex-review-mathe.test.ts`. **Die geänderten Aufgaben sind nicht fachlich freigegeben.**
+
 ## Unveröffentlicht – Veröffentlichung auf Pages repariert (22.12.2026)
 - `pages.yml` stellt im Build ImageMagick 6 bereit, auf derselben Runner-Version und mit denselben Testvariablen wie der Job `checks`. Ohne das Werkzeug scheiterte der Porträt-Test mit „PNG nicht lesbar“, obwohl die Bilder in Ordnung sind.
 - `Img.read` nennt jetzt zusätzlich die eigentliche Fehlerursache.
