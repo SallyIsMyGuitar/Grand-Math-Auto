@@ -13,7 +13,7 @@ const tutorial = (page: Page) => page.getByTestId('tutorial');
 const schritt = (page: Page, s: string) => expect(tutorial(page)).toHaveAttribute('data-schritt', s, { timeout: 15_000 });
 const istTouch = (page: Page) => page.locator('#hud').evaluate((el) => el.classList.contains('touch-mode'));
 
-/** Mission aus dem ersten Auftrag richtig lösen (Overlay offen). */
+/** Aufgaben des ersten Auftrags richtig lösen (Overlay offen), bis vor „Weiter“ der letzten Aufgabe. */
 async function aufgabenLoesen(page: Page): Promise<void> {
   const m = (await snap(page)).mission;
   const tasks = generateMissionTasks(getMissionDefinition(m.missionId!, 3), m.seed!);
@@ -28,7 +28,7 @@ async function aufgabenLoesen(page: Page): Promise<void> {
     await activate(page, 'check');
     await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
     await expect(ov(page, 'einstieg')).toHaveCount(0);
-    await activate(page, 'next');
+    if (i < tasks.length - 1) await activate(page, 'next');
   }
 }
 
@@ -73,7 +73,10 @@ test('Mia führt vom Brunnen zum ersten Auftrag, schenkt das Buch und erklärt d
 
   // Zurück in der Stadt: XP erst jetzt im Statusblock, Mia freut sich.
   const xpVorher = await page.getByTestId('rang-xp').textContent();
-  await activate(page, 'continue');
+  // Abschluss und Rückkehr ohne Bild dazwischen (langsames Gerät): Der Abschluss darf nicht verloren gehen.
+  await page.evaluate(() => {
+    for (const name of ['next', 'continue']) document.querySelector<HTMLElement>(`[data-ov="${name}"]`)!.click();
+  });
   // Erst die Erfolgsanimation (EA-1), dann spricht Mia.
   await expect(page.getByTestId('mission-erfolg')).toBeVisible();
   await expect(tutorial(page)).toBeHidden();

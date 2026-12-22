@@ -165,6 +165,12 @@ export class TutorialSteuerung implements HudEinfuehrung {
       this.menueKnopf = b;
       on(b, 'click', () => this.neuStarten());
     }
+    // Abschluss als Ereignis statt je Bild: Bei niedriger Bildrate liegt zwischen Übersicht und Rückkehr kein Bild.
+    this.aufraeumen.push(
+      missions.onCompleted((e) => {
+        if (!e.mission.zweck && (this.stand === 'ankommen' || this.stand === 'mitgehen' || this.stand === 'rechnen')) this.wechseln('geloest');
+      }),
+    );
     hud.einfuehrung = this;
     this.miaAufstellen();
   }
