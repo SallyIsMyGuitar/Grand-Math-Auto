@@ -315,3 +315,17 @@ Erweiterungen des Aufgabenvertrags (W2-4):
 - `params.hochzahlBasis` (KaTeX): Die Eingabe steht als Hochzahl an dieser Basis; erwartet wird eine ganze Zahl.
 - Die Schlüssel `ziel`, `nach` und `einheit` in `params` bleiben Einheiten vorbehalten; andere Angaben brauchen andere Namen (Test in `math-generators-w2.test.ts`).
 - Zuordnungsgraph: Verbindung `hyperbelast`; Geometrieskizze: `SkizzenLinie.pfeil`.
+
+## Status GK-1 bis GK-6 (22.12.2026): Grundwissenskatalog Jahrgangsstufen 5 und 6, 129 Familien
+32 neue Familien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` in `src/math/generators/grundwissen/` mit Generatorniveau 1 bis 3 und benannten Varianten (vollständige Liste in `tests/unit/math-generators-gw.test.ts`). Die Zuordnung zu den Kompetenzen steht in `CURRICULUM.md` Abschnitt 4 und 8. Alle Aufgaben sind ohne Taschenrechner lösbar. Nicht fachlich freigegeben, Aufträge gesperrt.
+
+| Datei | Familien | Lehrkraft |
+|---|---|---|
+| `m05Zahlen.ts` | M05-GW-01 bis 07 | Herr Ziffer |
+| `m06Brueche.ts` | M06-GW-01 bis 04 | Frau Bruchmann |
+| `m06Dezimal.ts` | M06-GW-05 bis 11 | Herr Komma |
+| `geometrieGroessen.ts` | M05-GW-08, 13, M06-GW-12 bis 14 / M05-GW-09, 10 | Frau Kubik / Frau Maß |
+| `winkelZufall.ts` | M05-GW-11, M06-GW-15, 16 / M05-GW-12 | Herr Winkel / Frau Zufall |
+| `m06Terme.ts` | M06-GW-17 bis 19 | Herr Unbekannt |
+
+Erweiterungen des Aufgabenvertrags (GK-1): Antworttypen `mixed`, `solution_set`, `grid`, `fields`, `order`; `MathTask.eingabe` trägt die strukturierte Eingabe oder Akzeptanzregel; `AnswerChoice.figure` für Abbildungen als Antworten; Abbildungen `zahlengerade` und `koerper`. Prüfregeln: `MATH_VALIDATION.md`.

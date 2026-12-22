@@ -1,5 +1,14 @@
 # Changelog
 
+## Unveröffentlicht – Grundwissenskatalog vervollständigt (GK-0 bis GK-6, 22.12.2026)
+- Abgleich der 108 vorgesehenen Kompetenzen am Code: vorher 43 voll, 43 teilweise, 22 fehlend; jetzt gibt es zu allen 108 eine Aufgabenfamilie (sieben davon nur im eingeschränkten Zielumfang).
+- Neue Eingaben: gemischte Zahl in drei Feldern, Lösungsmenge mit leerer Menge, Punkte im Koordinatensystem antippen, mehrere Felder, Karten ordnen, Abbildungen als Antworten; dazu Schätzbereich und selbst gefundenes Gegenbeispiel.
+- 32 neue Aufgabenfamilien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` für die acht Lehrkräfte in Zahlenheim.
+- 24 neue Aufträge (`src/missions/grundwissenRecipes.ts`), im Spiel **gesperrt** bis zur Abnahme der Prüfvorlagen.
+- Neue Abbildungen: Zahlengerade und geometrische Körper.
+- Tests: `math-generators-gw.test.ts`, `eingaben-gk1.test.ts`, E2E `eingaben-gk1.spec.ts`.
+- **Nicht fachlich freigegeben.**
+
 ## Unveröffentlicht – Mathematik für die Fachfreigabe (FA-1, 22.12.2026)
 - Schreibweisen in allen vier Welten vereinheitlicht: kein „1x“, richtiges Minuszeichen, keine überflüssigen Klammern, Geldbeträge als „8 €“ bzw. „2,50 €“, Einzahl nach 1, „in Sekunden (s)“ (`src/math/generators/schreibweise.ts`, Regeln in `MATH_STYLE_GUIDE.md`).
 - Texte, Hinweise und Musterlösungen aller 97 Familien durchgesehen und korrigiert; 142 von 646 Varianten geändert, Liste der geänderten Zahlenbereiche in DECISIONS FF-E2.
