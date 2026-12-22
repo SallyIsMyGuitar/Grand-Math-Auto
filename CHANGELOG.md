@@ -32,6 +32,13 @@
 - Neu: `tests/unit/schreibweisen.test.ts` prüft jede Generatorfamilie auf die Schreibregeln.
 - **Nicht fachlich freigegeben;** die Abnahme durch den Game Director steht aus.
 
+## Unveröffentlicht – Spielstandssicherung zuverlässig (SV-1 bis SV-5, 22.12.2026)
+- Ein Spielstand gilt erst als gesichert, wenn „Code kopieren“ gelungen ist oder „Ich habe den Code notiert“ angetippt wurde. Vorher genügte das Anzeigen des Codes.
+- Der Bereich „Dein Spielstandscode“ zeigt, ob der Stand schon gesichert ist. Kopieren in der Abfrage „Neu beginnen“ zählt ebenfalls.
+- Behoben: Wurde bei offenem Code die Figur geändert, blieb der alte Code stehen und ließ sich kopieren. Der Code wird jetzt sofort erneuert.
+- Tests: Unit `spielstand-dauer.test.ts` (6000 Schritte mit Sichern, Neuladen, Laden), E2E `spielsystem-spielstand.spec.ts` erweitert, Dauertest `npm run test:dauer` (nur auf Anforderung).
+- `PRUEFLISTE_SPIELSTAND_IPAD.md`: Protokolle für Speichern/Wiederherstellen und Belastungstest auf einem echten iPad, **noch nicht durchgeführt**.
+
 ## Unveröffentlicht – Rechtsseiten, Lizenztexte und „Bank“ (RT-1, 22.12.2026)
 - Startbildschirm und Menü verlinken eine Seite „Lizenzen“. Impressum und Datenschutzhinweise sind vorbereitet, werden aber erst gebaut und verlinkt, wenn alle Angaben in `src/rechtliches/angaben.ts` stehen. **Derzeit fehlen Anschrift, Kontakt und Hosting.** Die Texte sind nicht rechtlich geprüft.
 - Der Build liefert die vollständigen Lizenztexte von Phaser (samt enthaltenen Bibliotheken), KaTeX, KaTeX-Schriften und Press Start 2P unter `lizenzen/` aus. `verify-prod-build.mjs` bricht ab, wenn einer fehlt oder eine Rechtsseite einen Platzhalter enthält.

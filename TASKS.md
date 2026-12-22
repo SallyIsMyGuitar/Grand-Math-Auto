@@ -7,8 +7,8 @@ Stand: 22.12.2026
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| iPad-Test Grafikspeicher | Längere Fahrt durch alle Viertel ohne Abbruch oder Neuladen auf einem echten iPad | `TESTING.md`, Prüfliste |
-| iPad-Test Spielstandscode | Code kopieren, neu laden, über die Weltenauswahl laden; „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
+| iPad-Belastungstest | 45 Minuten durch alle vier Welten ohne Abbruch oder Neuladen auf einem schulüblichen iPad (Grafikspeicher, Bildrate, Akku) | `PRUEFLISTE_SPIELSTAND_IPAD.md` Teil B |
+| iPad-Test Spielstandscode | Speichern und Wiederherstellen nach Protokoll (`PRUEFLISTE_SPIELSTAND_IPAD.md` Teil A); „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version der iPad-Tests dokumentieren | `TESTING.md` |
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher 24 Kompetenzen freigegeben (M-F4, GK-F1) | `CURRICULUM.md` |
 | Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |

@@ -76,6 +76,7 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 
 ### 4.3 Bedienung
 - Spielmenü: „Spielstand sichern“ zeigt den Code groß und gegliedert, Knopf „Kopieren“ (Zwischenablage, Rückfall: Text markieren) und den Hinweis, den Code ohne Namen in der Notizen-App, als Foto oder im Heft aufzubewahren (S-E4).
+- Gesichert (SV-E1): Das Anzeigen allein sichert nichts. Der Stand gilt erst nach gelungenem Kopieren oder nach „Ich habe den Code notiert“ als gesichert; der Bereich zeigt das an. Ändert sich der Fortschritt bei offenem Code (Figur ändern), wird der Code sofort erneuert (SV-E2).
 - Startbildschirm: „Spielstand laden“ mit Eingabefeld; ein gültiger Code ersetzt den Fortschritt dieser Sitzung nach Bestätigung, wenn bereits Fortschritt vorhanden ist.
 - Erinnerung (N88): Nach jedem neuen Stern, jeder Spezialmission und jedem Rangaufstieg erscheint in der Einblendung der Zusatz „Spielstand im Menü sichern“. Im Menü ist ungesicherter Fortschritt markiert.
 
@@ -87,7 +88,7 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 
 ### 4.5 Neu beginnen (NB-E1 bis NB-E4, 21.12.2026)
 - Im Menü steht ganz unten, abgesetzt von den übrigen Knöpfen, „Neu beginnen“ (Nebenaktion, rote Schrift).
-- Der erste Tipp öffnet die Sicherheitsabfrage „Wirklich von vorne beginnen?“. Sie enthält eine Aufzählung, was gelöscht wird, den Hinweis, vorher den Spielstandscode zu notieren, den aktuellen Code mit „Code kopieren“, bei ungesichertem Fortschritt eine zusätzliche Warnung sowie „Abbrechen“ (hat den Fokus) und „Ja, alles löschen“ (rot). Das Anzeigen des Codes vermerkt den Stand nicht als gesichert. Beim erneuten Öffnen des Menüs ist die Abfrage zu. Alle Knöpfe sind mindestens 48 px hoch.
+- Der erste Tipp öffnet die Sicherheitsabfrage „Wirklich von vorne beginnen?“. Sie enthält eine Aufzählung, was gelöscht wird, den Hinweis, vorher den Spielstandscode zu notieren, den aktuellen Code mit „Code kopieren“, bei ungesichertem Fortschritt eine zusätzliche Warnung sowie „Abbrechen“ (hat den Fokus) und „Ja, alles löschen“ (rot). Das Anzeigen des Codes vermerkt den Stand nicht als gesichert, gelungenes Kopieren schon (SV-E1). Beim erneuten Öffnen des Menüs ist die Abfrage zu. Alle Knöpfe sind mindestens 48 px hoch.
 - „Ja, alles löschen“ setzt den gesamten Fortschritt aller Welten zurück (ein Spielstand, ein Code, NB-E1). Gelöscht werden die Tab-Sicherung (`gma.sitzung`, `gma.sitzung.gesichert`) und die Tutorial-Merker (`gma.tutorial`, `gma.tutorial.hinweise`, `gma.tutorial.buch`). Danach lädt die Seite ohne Rückfrage neu, sodass Weltzustand, laufende Spezialmissionen und Belohnungsspiele verschwinden. Es folgt die Weltenauswahl (NB-E4), und Welt 1 beginnt mit dem Tutorial (NB-E2).
 - Umsetzung: `src/ui/neuBeginnen.ts` (`spielNeuBeginnen`), `sitzungLoeschen` (`src/progress/sitzung.ts`), `merkerLoeschen` (`src/tutorial/merker.ts`), Menü in `src/ui/hud.ts`, CSS in `src/ui/spielsystem.css`. Tests: `tests/unit/neu-beginnen.test.ts`, `tests/e2e/cross/spielsystem-neubeginn.spec.ts`.
 
@@ -221,4 +222,4 @@ Review: durch Claude, nicht unabhängig im Sinne von AGENTS.md (wie M-E9, QS-E1)
 ## 10. Offen
 - K-A teilweise: Weltenwechsel bricht eine aktive Mission ab (Vorschlag, ohne eigene Karte); Pausenmenü besteht.
 - K-F (Welten 2–4 in der Auswahl), K-H, K-I, K-K bleiben unberührt.
-- Physischer iPad-Test von Tab-Sicherung und Zwischenablage.
+- Physischer iPad-Test von Tab-Sicherung und Zwischenablage (`PRUEFLISTE_SPIELSTAND_IPAD.md`).

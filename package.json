@@ -19,7 +19,8 @@
     "dev:e2e": "vite --mode e2e",
     "test:e2e:chromium": "playwright test --project=chromium-desktop --project=chromium-ipad-landscape",
     "test:e2e:canvas": "playwright test --project=chromium-canvas-fallback",
-    "test:e2e:webkit": "playwright test --project=webkit-ipad-landscape"
+    "test:e2e:webkit": "playwright test --project=webkit-ipad-landscape",
+    "test:dauer": "playwright test --project=dauertest"
   },
   "dependencies": {
     "katex": "0.19.1",
