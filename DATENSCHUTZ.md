@@ -6,7 +6,7 @@
 - Einsatz an Schulen in kirchlicher Trägerschaft; maßgeblich ist das Gesetz über den Kirchlichen Datenschutz (KDG).
 - Projektgrenzen (AGENTS.md, GDD 12, N21, N89): keine Anmeldung, keine Spielernamen, keine Benutzerkonten, kein Backend, kein Tracking, keine Werbung, keine Online-Ranglisten, keine Laufzeit-KI.
 - Betreiber ist der Game Director privat (RT-E1). Für das Angebot selbst gilt die DSGVO, für den Einsatz im Unterricht das KDG.
-- Impressum und Datenschutzhinweise sind vorbereitet (`src/rechtliches`), aber noch nicht sichtbar, weil Anschrift, Kontakt und Hosting fehlen (RT-1).
+- Startbildschirm und Menü verlinken eine allgemeine Datenschutzseite und die Lizenzen (`src/rechtliches`). Sie nennen auf Wunsch des Game Directors keinen Betreiber (RT-E4). Es gibt kein Impressum; Verantwortlicher, Kontakt und Betroffenenrechte (Art. 13 DSGVO) fehlen. Ob das zulässig ist, ist nicht geprüft.
 
 ## 2. Datenflüsse
 | Fluss | Daten | Personenbezug | Bewertung |

@@ -74,7 +74,7 @@ function findPaketProblems(dateien, dir) {
     if (!lies(p.datei).includes(soll)) probleme.push(`${dir}: ${p.name} ausgeliefert, aber kein vollständiger Lizenztext in ${p.datei}`);
     if (!seite.includes(p.datei)) probleme.push(`${dir}: Lizenztext ${p.datei} ist auf lizenzen.html nicht verlinkt`);
   }
-  for (const name of ['impressum.html', 'datenschutz.html', 'lizenzen.html']) {
+  for (const name of ['datenschutz.html', 'lizenzen.html']) {
     if (/\[[^\]]*\?\s*\]/.test(lies(name))) probleme.push(`${dir}: ${name} enthält einen Platzhalter`);
   }
   return probleme;

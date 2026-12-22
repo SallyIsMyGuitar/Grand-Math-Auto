@@ -5,6 +5,10 @@
 - Die Auftragsbeschreibungen nennen die neuen Inhalte. Die gesperrten Rezepte `-gw-s1` bis `-gw-s3` entfallen.
 - Tests: gemeinsame Eingabehilfe `tests/e2e/overlay/eingeben.ts` für alle Antwortformen.
 
+## Unveröffentlicht – Rechtsseiten ohne persönliche Angaben (RT-E4, 22.12.2026)
+- Neue allgemeine Datenschutzseite, verlinkt auf dem Startbildschirm und im Menü. Das vorbereitete Impressum entfällt, die Lizenzseite nennt keinen Namen mehr. Die Texte sind nicht rechtlich geprüft.
+- Tests: `rechtsseiten.test.ts`, `auslieferung.test.ts`, E2E `prod.spec.ts` und `weltenauswahl.spec.ts` angepasst.
+
 ## Unveröffentlicht – Q01–Q18 und Aufgabenbestand fachlich abgenommen (22.12.2026, nur Doku)
 - Der Game Director hat die Qualitätsbefunde Q01–Q18 abgenommen, bei Q15 nur das Literzeichen (FF-F3). Ebenso freigegeben sind die Aufgaben, Hinweise, Lösungen und Abbildungen der 97 bisherigen Familien (FF-F4), nicht aber die 32 neuen Familien des Grundwissenskatalogs.
 
