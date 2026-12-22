@@ -404,11 +404,11 @@ Weiterhin gültige Projektgrenzen (`AGENTS.md`): keine Laufzeit-KI, kein Trackin
 
 ## 16. Offene konzeptionelle und fachliche Punkte
 Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Sterne, Abenteuerbuch, Spielstandscode, Entdeckerkarte, Spezialmissionen, Minimap mit Zielmarken und betretbare Gebäude (`SPIELSYSTEM.md`, `GEBAEUDE_INNENRAEUME.md`). Offen sind:
-1. Fachliche Einzelprüfung und Freigabe des Grundwissenskatalogs (`CURRICULUM.md`); bisher sind nur GW6-04 und GW6-05 freigegeben.
+1. Fachliche Einzelprüfung und Freigabe des Grundwissenskatalogs (`CURRICULUM.md`); bisher sind 24 Kompetenzen freigegeben (M-F4, GK-F1).
 2. Inhalte, Lehrkräfte und Gestaltung der Welten 2–4 (Termstadt, Achsenburg, Wurzelburg). Für Termstadt liegen Weltkonzept und Fachkatalog als Entwurf vor (`WORLD_TERMSTADT.md`, `CURRICULUM_TERMSTADT.md`), ebenso für Achsenburg und Wurzelburg (`WORLD_ACHSENBURG.md`, `CURRICULUM_ACHSENBURG.md`, `WORLD_WURZELBURG.md`, `CURRICULUM_WURZELBURG.md`); alle drei Welten sind vorläufig spielbar, Abnahme und fachliche Prüfung stehen aus.
 3. Praktische Validierung der Sternschwelle (80 %) und des XP-Balancings mit Schülerinnen und Schülern.
-4. Aufgabenformen für schwer automatisierbare Kompetenzen (AF05–AF20, `REQUIREMENTS.md`) und die Bedienlösung für gemischte Zahlen (AF18).
-5. Fachliche Abnahme der 32 neuen Familien des Grundwissenskatalogs samt Rest von Q15; die übrigen Aufgaben und Q01–Q18 sind abgenommen (FF-F3, FF-F4).
+4. Strukturiert ergänzte Begründungen (AF19 c, `REQUIREMENTS.md`); die übrigen neuen Aufgabenformen einschließlich gemischter Zahlen sind mit GK-1 umgesetzt.
+5. Bedienung der neuen Eingabeformen auf einem echten iPad (GK-1). Aufgaben und Q01–Q18 sind fachlich abgenommen (FF-F3, FF-F4, GK-F1).
 6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).
 7. ~~Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I)~~ – entschieden durch W-E8: ein Eintrag je Person mit Reitern je Welt; Umsetzung in W2-2.
 8. Geräusche und Audio (L-E7 zurückgestellt).
