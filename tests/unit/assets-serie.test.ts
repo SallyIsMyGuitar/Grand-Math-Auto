@@ -5,7 +5,7 @@
  * Voraussetzung wie in assets-pipeline.test.ts: ImageMagick 6. Lokal ohne ImageMagick ausdrücklich übersprungen,
  * in der CI (GMA_ASSET_TESTS_PFLICHT=1) nie übersprungen.
  */
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -14,12 +14,14 @@ import { dirname, join, relative } from 'node:path';
 
 const ROOT = join(__dirname, '..', '..');
 const SKRIPTE = join(ROOT, 'scripts', 'assets');
+const { REFERENZ_IMAGEMAGICK } = (await import(join(SKRIPTE, 'lib', 'image.mjs'))) as { REFERENZ_IMAGEMAGICK: string };
 const NODE = process.execPath;
 const version = (w: string) => {
   const r = spawnSync(w, ['-version'], { encoding: 'utf8' });
   return r.status === 0 ? (String(r.stdout).split('\n')[0] ?? '') : '';
 };
 const hatImageMagick = ['convert', 'identify'].every((w) => version(w).startsWith('Version: ImageMagick 6.'));
+const istReferenz = ['convert', 'identify'].every((w) => version(w).startsWith(`Version: ImageMagick ${REFERENZ_IMAGEMAGICK} `));
 const PFLICHT = process.env.GMA_ASSET_TESTS_PFLICHT === '1';
 const ZEIT = 180_000;
 
@@ -58,13 +60,23 @@ describe.skipIf(!hatImageMagick && !PFLICHT)('GRAFIK-04.2 Serienproduktion', () 
     expect(hatImageMagick).toBe(true);
   });
 
-  it('Regression: zwei Läufe in neuen Ausgabeordnern bytegleich mit dem eingecheckten Bestand', { timeout: ZEIT }, () => {
-    const r = lauf(join('serie', 'regression.mjs'));
-    expect(r.out).toContain('Regression bestanden: zwei Läufe in neuen Ausgabeordnern bytegleich');
-    expect(r.out).toContain('Lauf A gegenüber Lauf B: bytegleich (damit pixelgleich).');
-    expect(r.out).toContain('Lauf A gegenüber dem eingecheckten Serienbestand: bytegleich (damit pixelgleich).');
-    expect(r.out).toContain('Ausgabevalidierung bestanden');
-    expect(r.code).toBe(0);
+  describe('Regression', () => {
+    let r: ReturnType<typeof lauf>;
+    beforeAll(() => { r = lauf(join('serie', 'regression.mjs')); }, ZEIT);
+
+    it('zwei Läufe untereinander bytegleich, Pixel und Verzögerungen wie im eingecheckten Bestand', () => {
+      expect(r.out).toContain('Lauf A gegenüber Lauf B: bytegleich (damit pixelgleich).');
+      expect(r.out).toContain('Pixel und Verzögerungen gegenüber dem eingecheckten Serienbestand: gleich.');
+    });
+
+    // Bytegleichheit ist an die Referenzversion gebunden. In der CI (Pflichtmodus) immer verlangt, lokal mit anderer Version übersprungen.
+    it.skipIf(!istReferenz && !PFLICHT)(`bytegleich mit dem eingecheckten Bestand (ImageMagick ${REFERENZ_IMAGEMAGICK})`, () => {
+      expect(version('convert'), 'andere ImageMagick-Version als die Referenz').toContain(`ImageMagick ${REFERENZ_IMAGEMAGICK} `);
+      expect(r.out).toContain('Regression bestanden: zwei Läufe in neuen Ausgabeordnern bytegleich');
+      expect(r.out).toContain('Lauf A gegenüber dem eingecheckten Serienbestand: bytegleich (damit pixelgleich).');
+      expect(r.out).toContain('Ausgabevalidierung bestanden');
+      expect(r.code).toBe(0);
+    });
   });
 
   it('Asset-Prüfung der Serie: 366 Assets bestanden, Bestand deckungsgleich', { timeout: ZEIT }, () => {

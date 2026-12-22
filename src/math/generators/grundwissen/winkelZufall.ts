@@ -1,5 +1,5 @@
 // GK-6 Herr Winkel und Frau Zufall (Jgst. 5 und 6): Punkte eintragen, Lagebeziehungen, Diagramme zuordnen und ergänzen,
-// Achsenspiegelung, Grundkonstruktionen. Fachlich zu prüfen, nicht freigegeben.
+// Achsenspiegelung, Grundkonstruktionen. Fachlich abgenommen (GK-F1).
 import type { RandomSource } from '../../random';
 import type { DiagrammFigure, GeoSkizzeFigure, SkizzenLinie } from '../../types';
 import { konstruktion, type Art } from '../kon01';

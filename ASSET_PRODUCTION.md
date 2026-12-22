@@ -777,6 +777,7 @@ Testnachweise in `tests/unit/assets-pipeline.test.ts` (lokal mit ImageMagick aus
 
 ### 12.6 GRAFIK-04.1.7 – Verbindliche CI-Integration (GRAFIK-N06, GR-40)
 - Job `checks` auf festem Runner `ubuntu-24.04`; Schritt „ImageMagick 6 bereitstellen und prüfen“ (apt-Paket `imagemagick`, Prüfung von `convert` und `identify` auf Hauptversion 6, Protokoll der Werkzeugversionen). Lokale Referenz und Runner nutzen dieselbe Paketquelle (Ubuntu 24.04, ImageMagick 6.9.12-98); Bytegleichheit bleibt Kriterium.
+- **Referenzumgebung für Bytegleichheit** (CI-Lauf 51149681589 auf `d0a83bf`, 22.12.2026, alle Asset-Tests bestanden): Ubuntu 24.04.5, `imagemagick` und `imagemagick-6.q16` 8:6.9.12.98+dfsg1-5.2build2, `libpng16-16t64` 1.6.43-5ubuntu0.7, `zlib1g` 1:1.3.dfsg-3.1ubuntu2.3. Mit 6.9.11-60 (Debian Bookworm) weichen neun GIFs der Serie in den Bytes ab, nicht in Pixeln oder Bilddauern (Codex-Review T01).
 - `GMA_ASSET_TESTS_PFLICHT: '1'` im Schritt `npm test`: Asset-Tests werden nicht übersprungen; fehlendes oder inkompatibles ImageMagick lässt die Vorbereitung bzw. den Pflichttest scheitern.
 - Lokal ohne ImageMagick: ausgewiesener Skip (eigener übersprungener Test mit Hinweis), kein Abnahmenachweis.
 - Keine zusätzliche Regression, kein neuer Job; Gate, Ergebnislogik, Schnellpfad, Pages und Browser-Matrix unverändert.

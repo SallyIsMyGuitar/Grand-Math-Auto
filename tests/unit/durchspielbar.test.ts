@@ -1,7 +1,10 @@
 // MB-1: Vollständiger Durchlauf jeder Welt bis zum Meisterabzeichen mit der Verdrahtung des Spiels (`spielVerdrahten`).
 // Die Spielfigur läuft wirklich (Kollision, Türen beim Draufgehen, verschlossene Räume), spricht jede Lehrkraft mit der
 // Aktionstaste an, löst jede Aufgabe über die Antwortprüfung und folgt in Spezialmissionen nur dem Navi-Pfeil. Kein Teleport.
-// Nicht geprüft: Darstellung, Overlay-Bedienung und Verkehr (dafür E2E-Tests), Mathematik der Musterlösungen.
+// Vereinfacht: Aufträge werden direkt im Controller angenommen, Antworten sind die Sollwerte der Generatoren, gesuchte Gegenstände
+// werden über ihre Koordinaten angesteuert, Entdeckungen bucht der Test. Die Gesamtauszeichnung nutzt direkt gebuchte Erfolge.
+// Nicht geprüft: Darstellung, Bedienung und Verkehr (dafür E2E-Tests, u. a. `spielsystem-durchlauf.spec.ts`), Mathematik der
+// Musterlösungen. Übersicht in TESTING.md, „Durchspielbarkeit“.
 import { describe, expect, it } from 'vitest';
 import { GameCore, NO_INPUT } from '../../src/game/core';
 import { nextTask, returnToWorld, submitAnswer, ZIEL_RADIUS } from '../../src/missions';

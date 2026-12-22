@@ -1,6 +1,6 @@
 // Aufträge der Lehrkräfte in Achsenburg und Wurzelburg (W3-5, W4-5): je Lehrkraft die Stufen 1 bis 3 aus den neuen Familien
 // (Jgst. 8 und 9) und passenden Familien der früheren Jahrgangsstufen (CURRICULUM_ACHSENBURG.md, CURRICULUM_WURZELBURG.md).
-// Vorläufig angeboten (W34-E1); die Mathematik ist fachlich zu prüfen und nicht freigegeben.
+// Vorläufig angeboten (W34-E1): Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung noch nicht.
 import type { GeneratorId } from '../math/types';
 import { stufe2Pool, stufe3Pool } from './stufenRecipes';
 import type { MissionRecipe, MissionStage } from './types';

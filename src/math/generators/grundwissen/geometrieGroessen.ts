@@ -1,5 +1,5 @@
 // GK-5 Frau Kubik und Frau Maß (Jgst. 5 und 6): Körper und Schrägbilder, Zeit- und Hohlmaße, gemischte Flächenangaben,
-// Schätzen, Raumeinheiten, Volumen und Oberfläche, Trapez und zerlegbare Vielecke. Fachlich zu prüfen, nicht freigegeben.
+// Schätzen, Raumeinheiten, Volumen und Oberfläche, Trapez und zerlegbare Vielecke. Fachlich abgenommen (GK-F1).
 import type { RandomSource } from '../../random';
 import type { GeoSkizzeFigure, KoerperArt } from '../../types';
 import { schraegbildFigur } from '../geoFiguren';

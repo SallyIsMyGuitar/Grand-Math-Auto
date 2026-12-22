@@ -1,5 +1,5 @@
 // GK-3 Frau Bruchmann (Jgst. 6, LB 1): gemischte Zahlen, Brüche an der Zahlengeraden, Rechnen mit gemischten und negativen
-// Zahlen, Anteile und das Ganze. Fachlich zu prüfen, nicht freigegeben.
+// Zahlen, Anteile und das Ganze. Fachlich abgenommen (GK-F1).
 import type { RandomSource } from '../../random';
 import type { ZahlengeradeFigure } from '../../types';
 import { alsGemischt, bruchTex, familie, fr, gekuerzterBruch, gem, gemischteZahl, ggt, kette, klx, reihenfolge, waehle, waehleFormel, zahl, ziehe } from './bau';

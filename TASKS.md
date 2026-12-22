@@ -10,7 +10,7 @@ Stand: 22.12.2026
 | iPad-Belastungstest | 45 Minuten durch alle vier Welten ohne Abbruch oder Neuladen auf einem schulüblichen iPad (Grafikspeicher, Bildrate, Akku) | `PRUEFLISTE_SPIELSTAND_IPAD.md` Teil B |
 | iPad-Test Spielstandscode | Speichern und Wiederherstellen nach Protokoll (`PRUEFLISTE_SPIELSTAND_IPAD.md` Teil A); „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version der iPad-Tests dokumentieren | `TESTING.md` |
-| Grundwissenskatalog | Fachliche Einzelprüfung; bisher 24 Kompetenzen freigegeben (M-F4, GK-F1) | `CURRICULUM.md` |
+| Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1) | `CURRICULUM.md` |
 | Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
@@ -30,7 +30,7 @@ Stand: 22.12.2026
 ## Technik
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Unabhängiger Abschlussreview | Review durch Codex über den gesamten Stand; ein Review durch Claude gilt als nicht unabhängig (M-E9) | `AGENTS.md`, MB-A1 |
+| Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. T01 und D01 bis D03 sind bearbeitet (CR-1 bis CR-4); M01 bis M05, S01, S02, B01 und B02 laufen getrennt | `DECISIONS.md`, MB-A1 |
 | Aufgabenform AF19 (c) | Begründungen strukturiert vervollständigen; bisher nur Rechenschritte ergänzen | `REQUIREMENTS.md` 4 |
 
 ## Welt und Gestaltung

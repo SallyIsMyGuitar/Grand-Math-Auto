@@ -54,6 +54,28 @@ export async function eingeben(page: Page, task: MathTask, raw: string, klick = 
     case 'grid':
       for (const p of raw.split(';')) await tippePunkt(page, task, ...(p.split('|').map(Number) as [number, number]));
       return;
+    case 'single_choice':
+      return klick(page.locator(`[data-choice-id="${raw}"]`));
+    case 'number':
+    case 'fraction':
+    case 'pair': {
+      // „/“ ist die Bruchtaste (BR-E1), „|“ trennt die Koordinaten.
+      const [a, b] = raw.split('|');
+      for (const ch of a!) await taste(page, ch === '/' ? 'fraction' : ch, klick);
+      if (b === undefined) return;
+      await klick(ov(page, 'field-den'));
+      return zahl(page, b, klick);
+    }
+    case 'interval': {
+      const m = /^([[\]])(.+);(.+)([[\]])$/.exec(raw);
+      if (!m) throw new Error(`kein Intervall: ${raw}`);
+      const grenze = (w: string) => (w.endsWith('∞') ? taste(page, 'infinity', klick) : zahl(page, w, klick));
+      await taste(page, m[1]!, klick);
+      await grenze(m[2]!);
+      await klick(ov(page, 'field-den'));
+      await grenze(m[3]!);
+      return taste(page, m[4]!, klick);
+    }
     default:
       throw new Error(task.answerType);
   }

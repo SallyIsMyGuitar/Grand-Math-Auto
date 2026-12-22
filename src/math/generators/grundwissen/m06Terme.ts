@@ -1,5 +1,5 @@
 // GK-6 Herr Unbekannt (Jgst. 6, LB 5): Grundmenge, Wertetabelle und Wertepaare, Terme aufstellen, Äquivalenz von Termen und
-// Gleichungen, Probe, leere Lösungsmenge. Fachlich zu prüfen, nicht freigegeben.
+// Gleichungen, Probe, leere Lösungsmenge. Fachlich abgenommen (GK-F1).
 import type { RandomSource } from '../../random';
 import { bruch, dr, dx, familie, felder, ggt, gitter, kl, menge, punkt, skizze, summe, waehle, waehleFormel, waehleText, z, ziehe } from './bau';
 

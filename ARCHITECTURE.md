@@ -16,7 +16,7 @@ Phaser, TypeScript (strict), Vite, HTML/CSS, KaTeX, SVG, Vitest, Playwright, Git
 | `src/characters` | Lehrkräfte-Katalog, Figuren, Passantensätze | keine Koordinaten |
 | `src/markt` | Verkäuferinnen und Verkäufer des Wochenmarkts | – |
 | `src/missions` | Rezepte (Lehrkräfte Stufe 1–3, NPCs, Markt), Generierung, Zustandsmodell, `MissionController`, Auswertung, Spezialmissionen und Zugangsrätsel | Generatoren nur über `src/math` |
-| `src/math` | Generatorregister (41 Familien), Validierung, Hinweise, Musterlösungen | Phaser-unabhängig |
+| `src/math` | Generatorregister (129 Familien), Validierung, Hinweise, Musterlösungen | Phaser-unabhängig |
 | `src/geometry` | SVG-Abbildungen | – |
 | `src/progress` | XP, Ränge, Sterne, Entdeckungen, Spielstandscode, Tab-Sicherung | keine UI-Abhängigkeit |
 | `src/ui` | HUD, Minimap, Zielmarken, Dialoge, Aufgabenoverlay, Abenteuerbuch, Entdeckerkarte, Weltenauswahl | Zustand über definierte Aktionen |

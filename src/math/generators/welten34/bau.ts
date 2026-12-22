@@ -1,6 +1,6 @@
 // Baukasten der Generatorfamilien für Jahrgangsstufe 8 und 9 (W3-4, W4-4). Jede Familie besteht je Generatorniveau aus
 // benannten Varianten; Antwortformen wie bei ZW (Z-E1): ganze Zahl, Bruch oder Auswahl. Alle Zahlen sind so gewählt, dass
-// die Aufgaben ohne Taschenrechner lösbar sind. Fachlich zu prüfen, nicht freigegeben.
+// die Aufgaben ohne Taschenrechner lösbar sind. Aufgaben fachlich freigegeben (FF-F4).
 import type { GeneratorDefinition, Grade, Hint, SolutionStep, TaskFigure } from '../../types';
 import type { RandomSource } from '../../random';
 import type { ChoiceDraft } from '../helpers';
