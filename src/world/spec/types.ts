@@ -260,11 +260,16 @@ export type DecorationKind =
   | 'sandkasten'
   | 'klettergeruest'
   | 'zapfsaeule'
-  | 'tankdach';
+  | 'tankdach'
+  // Wahrzeichen im Wasser (Termstadt, W2-7)
+  | 'lastkahn'
+  | 'muehlrad';
 export const DECORATION_KINDS: readonly DecorationKind[] = [
   'baum', 'strauch', 'laterne', 'bank', 'marktstand', 'brunnen', 'blumenkuebel', 'fahrradstaender', 'sporttor',
-  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach',
+  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach', 'lastkahn', 'muehlrad',
 ];
+/** Ausstattung, die im Wasser liegen darf; die Kollision bleibt die der Wasserfläche. */
+export const WASSER_AUSSTATTUNG: readonly DecorationKind[] = ['lastkahn', 'muehlrad'];
 
 /**
  * Freihaltebereich um den Spielerstart (px, Radius): Kein Ausstattungsobjekt – auch kein nicht kollidierendes – darf ihn

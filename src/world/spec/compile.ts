@@ -27,6 +27,7 @@ import {
   PLAYER_START_CLEARANCE,
   BUILDING_FEATURES,
   DECORATION_KINDS,
+  WASSER_AUSSTATTUNG,
   PLACE_KINDS,
   ROOF_KINDS,
   type WorldSpecV2,
@@ -407,7 +408,7 @@ function semanticChecks(spec: WorldSpecV2, providers: readonly Provider[], g: De
     checkInside(d.id, d.rect);
     for (const t of trafficSurfaces) if (overlaps(d.rect, t.rect)) errors.push(`Ausstattung ${d.id} überlappt ${t.id}`);
     for (const b of buildings) if (overlaps(d.rect, b.rect)) errors.push(`Ausstattung ${d.id} überlappt Gebäude ${b.id}`);
-    for (const t of solidTerrain) if (overlaps(d.rect, t.rect)) errors.push(`Ausstattung ${d.id} liegt auf der festen Fläche ${t.id}`);
+    for (const t of solidTerrain) if (overlaps(d.rect, t.rect) && !(t.kind === 'wasser' && WASSER_AUSSTATTUNG.includes(d.kind))) errors.push(`Ausstattung ${d.id} liegt auf der festen Fläche ${t.id}`);
     for (const p of spec.props ?? []) if (overlaps(d.rect, p.rect)) errors.push(`Ausstattung ${d.id} überlappt das Objekt ${p.id}`);
     for (const b of barrierParts) if (overlaps(d.rect, b.rect)) errors.push(`Ausstattung ${d.id} überlappt die Poller-Linie ${b.id}`);
     const dx = Math.max(d.rect.x - sx, 0, sx - (d.rect.x + d.rect.w));

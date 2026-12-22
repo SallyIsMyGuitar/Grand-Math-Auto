@@ -25,7 +25,7 @@ import {
 import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, ORT_NAMEN } from '../progress/texte';
 import { portraitFor } from './portraits';
 import { spezialmissionen } from '../missions/spezialKatalog';
-import { spezialmissionenWelten34 } from '../missions/spezialWelten34';
+import { spezialmissionenWelten } from '../missions/spezialWelten';
 import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
 import { WELT_IDS, WELT_NAMEN, type WeltId } from '../world/welten';
@@ -343,7 +343,7 @@ export class Abenteuerbuch {
 }
 
 /** Spezialmission einer Lehrkraft, gleich in welcher Welt. */
-const spezialVon = (id: string) => [...spezialmissionen, ...spezialmissionenWelten34].find((m) => m.lehrkraft === id);
+const spezialVon = (id: string) => [...spezialmissionen, ...spezialmissionenWelten].find((m) => m.lehrkraft === id);
 
 /** SG-1: Rückblick auf die Geschichte der Spezialmission, erst nach dem Abschluss. */
 function rueckblick(id: string, erledigt: boolean): HTMLElement[] {

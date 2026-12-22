@@ -6,7 +6,7 @@
 import { PLAYER } from '../config';
 import type { BuildingSpec, WorldSpecV2 } from '../world/spec/types';
 import type { Provider, Rect, Vec2 } from '../world/types';
-import { ENTERABLE_BUILDINGS, ENTERABLE_WELT34, type DoorSide, type EnterableBuildingSpec, type RoomTemplate } from './catalog';
+import { ENTERABLE_BUILDINGS, ENTERABLE_WELTEN, type DoorSide, type EnterableBuildingSpec, type RoomTemplate } from './catalog';
 import { LEERER_RAUM, NORM, ROOM_DESIGNS, type DecorKind, type FurnitureKind, type RoomDesign } from './rooms';
 
 /** Innenmaß eines Raums im Normrahmen (Breite entlang der Türwand, Tiefe) und Wandstärke in Weltpixeln. */
@@ -257,7 +257,7 @@ export interface InteriorDerivation {
  * Innenräume einer Karte ableiten: je Katalogeintrag, dessen Gebäude auf der Karte existieren, ein Raum außerhalb der
  * Kartenfläche (rechts neben der Karte, zeilenweise). Karten ohne passende Gebäude (Diedorf-Fixture) erhalten keine.
  */
-export function deriveInteriors(spec: WorldSpecV2 | undefined, catalog: readonly EnterableBuildingSpec[] = [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELT34]): InteriorDerivation {
+export function deriveInteriors(spec: WorldSpecV2 | undefined, catalog: readonly EnterableBuildingSpec[] = [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELTEN]): InteriorDerivation {
   if (!spec) return { interiors: [], errors: [] };
   const byId = new Map((spec.buildings ?? []).map((b) => [b.id, b]));
   const interiors: Interior[] = [];

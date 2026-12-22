@@ -3,7 +3,7 @@ import { MapKit } from '../zahlenheim/kit';
 import { addAusstattung } from './ausstattung';
 import { addBebauung } from './bebauung';
 import { addTerrain } from './gelaende';
-import { addPlaces } from './orte';
+import { placesFuer } from '../orteWelten';
 import { addPlaetze } from './plaetze';
 import { addRoads } from './strassen';
 import { addTraffic } from './verkehr';
@@ -16,8 +16,8 @@ export const TERMSTADT_HEIGHT = 4800;
 
 /**
  * Termstadt (Welt 2, W2-3): Flussstadt mit sechs Stadtbereichen als semantische Kartenquelle (WorldSpec v2), aufgebaut mit
- * demselben Baukasten wie Zahlenheim. Die Karte ist begehbar und befahrbar, und trägt die zwölf Standorte der
- * Lehrkräfte (W2-6). Besondere Orte und Innenräume folgen (W2-7).
+ * demselben Baukasten wie Zahlenheim. Die Karte ist begehbar und befahrbar und trägt die zwölf Standorte der
+ * Lehrkräfte (W2-6), besondere Orte und Entdeckungen (W2-7).
  */
 export function buildTermstadtSpec(): WorldSpecV2 {
   const k = new MapKit();
@@ -27,7 +27,7 @@ export function buildTermstadtSpec(): WorldSpecV2 {
   addPlaetze(k);
   addBebauung(k);
   addTraffic(k);
-  addPlaces(k);
+  k.places.push(...placesFuer('termstadt'));
   // Ausstattung zuletzt: Sie weicht allen übrigen Kartenteilen aus.
   addAusstattung(k, TERMSTADT_WIDTH, TERMSTADT_HEIGHT);
   return k.toSpec({

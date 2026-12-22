@@ -7,12 +7,12 @@ import type { MissionRecipe } from './missions/types';
 import type { Missionsziele } from './missions/ziele';
 import { SpezialMotor, raumZielpunkt, type Ortsangabe, type Spezialmission, type Zielpunkt } from './missions/spezial';
 import { spezialmissionen } from './missions/spezialKatalog';
-import { spezialmissionenWelten34 } from './missions/spezialWelten34';
+import { spezialmissionenWelten } from './missions/spezialWelten';
 import { Navi } from './game/navi';
 import { naviWelt } from './game/naviWelt';
 import { ortVonZugang, zugangsRezepte } from './missions/zugang';
 import { missionRecipes } from './missions/definitions';
-import { ENTERABLE_BUILDINGS, ENTERABLE_WELT34 } from './interiors/catalog';
+import { ENTERABLE_BUILDINGS, ENTERABLE_WELTEN } from './interiors/catalog';
 import { ProgressStore, RAETSEL_ORTE, ALLE_LEHRKRAEFTE, type TeacherId } from './progress';
 import { GameScene } from './scenes/GameScene';
 import { BelohnungsSteuerung } from './belohnung/steuerung';
@@ -58,7 +58,7 @@ export function createApp(
   recipes?: readonly MissionRecipe[],
   traffic = true,
   progress: ProgressStore = new ProgressStore(),
-  spezialKatalog: readonly Spezialmission[] = [...spezialmissionen, ...spezialmissionenWelten34],
+  spezialKatalog: readonly Spezialmission[] = [...spezialmissionen, ...spezialmissionenWelten],
   einfuehrung = true,
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic, mia: einfuehrung });
@@ -100,7 +100,7 @@ export function createApp(
   });
   // SM-E1: Besondere Räume sind verschlossen, bis ihr Ort entdeckt ist; eine Spezialmission, deren Schritt hineinführt,
   // öffnet den Raum für die Dauer des Schritts.
-  const sperrbar = [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELT34].filter((b) => core.interiors.some((i) => i.id === b.id));
+  const sperrbar = [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELTEN].filter((b) => core.interiors.some((i) => i.id === b.id));
   const syncRaeume = (): void => {
     const offen = new Set(spezial.zielRaeume);
     core.gesperrteRaeume.clear();

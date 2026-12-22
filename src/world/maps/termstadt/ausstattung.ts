@@ -74,5 +74,11 @@ export function addAusstattung(k: MapKit, width: number, height: number): void {
   for (const [x, y] of [[4900, 3700], [5100, 3850], [5400, 3720]] as const) put('container', { x, y, w: 84, h: 32 }, (x / 100) % 6, 'werkhof');
   for (const [x, y] of [[5010, 3700], [5250, 3780]] as const) put('palette', { x, y, w: 26, h: 16 }, 0, 'werkhof');
 
+  // Wahrzeichen im Wasser (W2-7): Der Setzer meidet Wasserflächen, deshalb direkt eingetragen.
+  k.decorations.push(
+    { id: 'termstadt-muehlrad', kind: 'muehlrad', rect: { x: 648, y: 2150, w: 112, h: 104 } },
+    { id: 'termstadt-lastkahn', kind: 'lastkahn', rect: { x: 5846, y: 2896, w: 92, h: 212 } },
+  );
+
   strassenlaternen(k, put, 16, 1.4);
 }

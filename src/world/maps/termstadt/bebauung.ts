@@ -19,6 +19,7 @@ const MODULE: Readonly<Record<string, ModuleOptions>> = {
   sternwarte: { roof: 'zelt', pattern: 'dach', wall: 0xe8e4d8, roofColor: 0x75828f, storeys: 2, label: 'Sternwarte' },
   aussichtsturm: { roof: 'zelt', wall: 0xc3a878, roofColor: 0x7a5230, storeys: 4, label: 'Aussichtsturm' },
   burgruine: { roof: 'flach', pattern: 'pflaster', wall: MAUER, roofColor: 0x968b77, storeys: 1 },
+  muehle: { roof: 'flach', pattern: 'pflaster', wall: MAUER, roofColor: 0x7f8a72, storeys: 1 },
   gasthaus: { roof: 'sattel', ridge: 'h', wall: 0xe0c9a0, roofColor: 0xa9542f, storeys: 2, features: ['schornstein', 'gaube', 'vordach'], label: 'Burggasthof' },
   bahnhof: { roof: 'walm', ridge: 'v', wall: 0xd4ae6e, roofColor: 0x8f4a30, storeys: 2, features: ['uhr', 'turm', 'vordach'], label: 'Bahnhof' },
   sparkasse: { roof: 'flach', pattern: 'dach', wall: 0xf0e1c7, roofColor: 0x6f7478, storeys: 3, features: ['lichtkuppel', 'vordach'], label: 'Sparkasse' },
@@ -122,6 +123,9 @@ export function addBebauung(k: MapKit): void {
   g('gewerbegebiet', 'wasserturm', 5840, 3360, 128, 128);
   g('gewerbegebiet', 'werft', 5776, 3584, 272, 256);
   g('gewerbegebiet', 'fischhalle', 5776, 3904, 272, 240);
+
+  // Mauerrest der versunkenen Mühle (W2-7); neue Gebäude immer am Ende ergänzen, weil die Kennungen fortlaufend nummeriert sind
+  g('gruener_ortsrand', 'muehle', 640, 2064, 128, 32);
 
   for (const lot of k.lots) {
     const modul = MODULE[lot.purpose];

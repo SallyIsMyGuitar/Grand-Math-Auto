@@ -60,6 +60,7 @@ export const FASSADE_JE_MODUL: Readonly<Record<string, FassadenArt>> = {
   sternwarte: 'stein',
   aussichtsturm: 'stadel',
   burgruine: 'stein',
+  muehle: 'stein',
   gasthaus: 'bauernhaus',
   bahnhof: 'rathaus',
   sparkasse: 'modern',

@@ -1,14 +1,14 @@
-// Orte von Achsenburg und Wurzelburg (W3-6, W4-6): besondere Orte und freiwillige Entdeckungen (WORLD_*.md 8). Eine Quelle für
+// Orte der Welten 2 bis 4 (W2-7, W3-6, W4-6): besondere Orte und freiwillige Entdeckungen (WORLD_*.md 8). Eine Quelle für
 // Karte, Fortschritt, Abenteuerbuch und Zugangsrätsel; Weltkoordinaten in Pixeln. Namen und Texte sind ENTWÜRFE bis zur Abnahme durch den Game Director.
 //
 // Die Reihenfolge der Orte ist Teil des Spielstandscodes (welten.ts): nur anhängen, nie umsortieren.
 import type { GeneratorId } from '../math/types';
 
-export type Welt34 = 'achsenburg' | 'wurzelburg';
+export type FolgeWelt = 'termstadt' | 'achsenburg' | 'wurzelburg';
 
-export interface Ort34 {
+export interface FolgeOrt {
   readonly id: string;
-  readonly welt: Welt34;
+  readonly welt: FolgeWelt;
   readonly kind: 'besonderer_ort' | 'entdeckung';
   readonly name: string;
   readonly x: number;
@@ -22,15 +22,41 @@ export interface Ort34 {
 type Zeile = readonly [id: string, name: string, x: number, y: number, text: string];
 type RaetselZeile = readonly [...Zeile, raum: string, titel: string, tuer: string, familien: string];
 
-const orte = (welt: Welt34, auffinden: readonly Zeile[], raetsel: readonly RaetselZeile[], entdeckungen: readonly Zeile[]): Ort34[] => [
-  ...auffinden.map(([id, name, x, y, text]): Ort34 => ({ id: `ort-${welt}-${id}`, welt, kind: 'besonderer_ort', name, x, y, text })),
-  ...raetsel.map(([id, name, x, y, text, raum, titel, tuer, familien]): Ort34 => ({
+const orte = (welt: FolgeWelt, auffinden: readonly Zeile[], raetsel: readonly RaetselZeile[], entdeckungen: readonly Zeile[]): FolgeOrt[] => [
+  ...auffinden.map(([id, name, x, y, text]): FolgeOrt => ({ id: `ort-${welt}-${id}`, welt, kind: 'besonderer_ort', name, x, y, text })),
+  ...raetsel.map(([id, name, x, y, text, raum, titel, tuer, familien]): FolgeOrt => ({
     id: `ort-${welt}-${id}`, welt, kind: 'besonderer_ort', name, x, y, text, raetsel: { raum, titel, tuer, familien: familien.split(' ') as GeneratorId[] },
   })),
-  ...entdeckungen.map(([id, name, x, y, text]): Ort34 => ({ id: `ort-${welt}-${id}`, welt, kind: 'entdeckung', name, x, y, text })),
+  ...entdeckungen.map(([id, name, x, y, text]): FolgeOrt => ({ id: `ort-${welt}-${id}`, welt, kind: 'entdeckung', name, x, y, text })),
 ];
 
-export const ORTE_ACHSENBURG: readonly Ort34[] = orte(
+export const ORTE_TERMSTADT: readonly FolgeOrt[] = orte(
+  'termstadt',
+  [
+    ['muehle', 'Versunkene Mühle', 704, 2128, 'Bei jedem Hochwasser stand sie ein Stück tiefer im Fluss. Jetzt mahlt hier nur noch die Strömung.'],
+    ['burgruine', 'Burgruine', 976, 680, 'Von der Burg stehen noch fünf Mauerstücke. Die sechste Mauer ist heute vermutlich ein Gartenhaus.'],
+    ['lokschuppen', 'Alter Lokschuppen', 5984, 792, 'Hinter der Wand schläft eine alte Dampflok. Nachts soll man sie schnaufen hören.'],
+    ['lastkahn', 'Gestrandeter Lastkahn', 5816, 3000, 'Er hatte zu viel geladen und zu wenig gerechnet. Seitdem liegt er im Hafenbecken.'],
+  ],
+  [
+    ['geheimgang', 'Geheimgang in der Stadtmauer', 1728, 988, 'Ein schmaler Gang mitten in der Mauer. Wer ihn gebaut hat, war nicht sehr groß.', 'innen-ts-geheimgang', 'Die Tür im Westtor', 'Im Torturm klemmt ein Stein. Drei Aufgaben zeigen, welcher es ist.', 'M05-GEO-01 M05-GRO-04 M06-ALG-01'],
+    ['kuppel', 'Kuppel der Sternwarte', 824, 324, 'Das Dach öffnet sich mit einem Knopfdruck. Der Himmel ist zum Glück immer schon da.', 'innen-ts-kuppel', 'Das Schloss der Kuppel', 'Die Kuppel ist verschlossen. Drei Aufgaben stellen das Zahlenschloss ein.', 'M05-WIN-01 M05-KOS-01 M05-GRO-02'],
+    ['brueckenkeller', 'Brückenkeller', 2912, 1900, 'Kühl, feucht und sehr stabil. Rudi, die Kanalratte, zahlt hier keine Miete.', 'innen-ts-brueckenkeller', 'Die Luke am Brückentor', 'Eine schwere Luke führt unter das Tor zur Steinbrücke. Drei Aufgaben lösen die Riegel.', 'M05-INT-02 M06-FRAC-01 M05-GRO-03'],
+    ['wasserturm', 'Wasserturm am Hafen', 5904, 3500, 'Oben gluckert der Tank, unten gluckert der Hafen. Dazwischen gluckert ein Lehrling.', 'innen-ts-wasserturm', 'Das Ventil am Wasserturm', 'Drei Ventile, eine richtige Reihenfolge. Drei Aufgaben verraten sie.', 'M05-GRO-02 M05-DAT-03 M06-PROP-01'],
+  ],
+  [
+    ['x-brunnen', 'Brunnen am x-Platz', 2968, 1376, 'Vier Wege, ein Brunnen, ein großes x. Was x bedeutet, muss hier jeder selbst herausfinden.'],
+    ['nordtor', 'Nordtor', 3056, 768, 'Früher wurde das Tor um acht Uhr geschlossen. Wer zu spät kam, lernte die Uhr sehr schnell.'],
+    ['steinbruecke', 'Mitte der Steinbrücke', 2968, 2304, 'Genau in der Mitte der Brücke. Zu beiden Ufern ist es gleich weit.'],
+    ['kirchhof', 'Kirchhof', 3856, 1424, 'Zwei Baumreihen, eine Bank und sehr viel Ruhe. Nur die Turmuhr redet dazwischen.'],
+    ['kai', 'Nordende des Kais', 5800, 2544, 'Hier riecht es nach Teer, Fisch und Fernweh. In dieser Reihenfolge.'],
+    ['auwald', 'Lichtung im Auwald', 2280, 3784, 'Bäume in ordentlichen Reihen. Die Eichhörnchen haben sich trotzdem verlaufen.'],
+    ['spielplatz', 'Siedlungsspielplatz', 896, 3280, 'Schaukel, Rutsche, Sandkasten. Alles da, was man nach drei Aufgaben braucht.'],
+    ['badestrand', 'Strand am Badesee', 3744, 3824, 'Zwölf Liegen in einer Reihe. Dreizehn Handtücher. Hier beginnt der Streit.'],
+  ],
+);
+
+export const ORTE_ACHSENBURG: readonly FolgeOrt[] = orte(
   'achsenburg',
   [
     ['achsenstein', 'Achsenstein', 3648, 2796, 'Hier ist null, und zwar in beide Richtungen. Jede Hausnummer der Stadt beginnt an diesem Stein.'],
@@ -62,7 +88,7 @@ export const ORTE_ACHSENBURG: readonly Ort34[] = orte(
   ],
 );
 
-export const ORTE_WURZELBURG: readonly Ort34[] = orte(
+export const ORTE_WURZELBURG: readonly FolgeOrt[] = orte(
   'wurzelburg',
   [
     ['alte-wurzel', 'Krone der Alten Wurzel', 4400, 616, 'Der größte Baum weit und breit. Wer unter der Krone steht, hört die Blätter rechnen.'],
@@ -99,7 +125,8 @@ export const ORTE_WURZELBURG: readonly Ort34[] = orte(
   ],
 );
 
-export const ORTE_34: readonly Ort34[] = [...ORTE_ACHSENBURG, ...ORTE_WURZELBURG];
-const ids = (liste: readonly Ort34[], kind: Ort34['kind']): string[] => liste.filter((o) => o.kind === kind).map((o) => o.id);
-export const besondereOrte34 = (welt: Welt34): string[] => ids(welt === 'achsenburg' ? ORTE_ACHSENBURG : ORTE_WURZELBURG, 'besonderer_ort');
-export const entdeckungen34 = (welt: Welt34): string[] => ids(welt === 'achsenburg' ? ORTE_ACHSENBURG : ORTE_WURZELBURG, 'entdeckung');
+const JE_WELT: Readonly<Record<FolgeWelt, readonly FolgeOrt[]>> = { termstadt: ORTE_TERMSTADT, achsenburg: ORTE_ACHSENBURG, wurzelburg: ORTE_WURZELBURG };
+export const ORTE_FOLGEWELTEN: readonly FolgeOrt[] = Object.values(JE_WELT).flat();
+const ids = (welt: FolgeWelt, kind: FolgeOrt['kind']): string[] => JE_WELT[welt].filter((o) => o.kind === kind).map((o) => o.id);
+export const besondereOrte = (welt: FolgeWelt): string[] => ids(welt, 'besonderer_ort');
+export const entdeckungen = (welt: FolgeWelt): string[] => ids(welt, 'entdeckung');

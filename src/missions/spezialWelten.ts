@@ -1,47 +1,12 @@
-// Spezialmissionen in Achsenburg und Wurzelburg (W3-7, W4-7): je Lehrkraft eine kurze, abgeschlossene Geschichte über mindestens
+// Spezialmissionen in Achsenburg und Wurzelburg (W3-7, W4-7) sowie Termstadt (W2-8, Texte in `spezialTermstadt.ts`): je Lehrkraft eine kurze, abgeschlossene Geschichte über mindestens
 // drei Schauplätze (wie SG-1). Aufgaben nur aus den Familien der Stufe 1 der jeweiligen Lehrkraft (S-E6).
-// Vorläufig angeboten (W34-E1); Texte und Mathematik sind ENTWURF und fachlich zu prüfen.
+// Vorläufig angeboten (W34-E1, W2-E10); Texte und Mathematik sind ENTWURF und fachlich zu prüfen.
 // Zahlen in den Dialogen gehören zur Geschichte und sind in sich stimmig; die Aufgaben erzeugen die Generatoren.
-import { ORTE_WELT34 } from '../interiors/orteWelten34';
-import type { GeneratorId } from '../math/types';
 import type { TeacherId } from '../progress/model';
-import { recipeEntries } from './definitions';
-import type { Spezialmission, SpezialSchritt } from './spezial';
+import type { Spezialmission } from './spezial';
+import { frag, knobel, rechne, type Geschichte } from './spezialBaukasten';
+import { GESCHICHTEN_TERMSTADT } from './spezialTermstadt';
 import { WELTEN34_ANGEBOTEN } from './welten34Recipes';
-
-/** Baut einen Schritt; `name` ist der Anzeigename der Lehrkraft. */
-type SchrittBau = (name: string) => Omit<SpezialSchritt, 'id'>;
-
-const person = (id: string): { name: string; ort: string } => {
-  const o = ORTE_WELT34.find((x) => x.person.id === id);
-  if (!o) throw new Error(`Spezialmission: unbekannte Person ${id}`);
-  return { name: o.person.name, ort: o.label };
-};
-const pool = (familien: string) => recipeEntries(familien.split(' ') as GeneratorId[], 1);
-
-/** Eine Person aufsuchen und anhören. */
-const frag = (id: string, auftrag: string, text: string): SchrittBau => () => {
-  const p = person(id);
-  return { art: 'erkunden', auftrag, ziel: { npc: id }, zielName: `${p.name} (${p.ort})`, gespraech: { sprecher: p.name, text } };
-};
-/** Zwei Aufgaben bei einer Person lösen. */
-const knobel = (id: string, familien: string, auftrag: string, text: string): SchrittBau => () => {
-  const p = person(id);
-  return { art: 'raetsel', auftrag, ziel: { npc: id }, zielName: `${p.name} (${p.ort})`, gespraech: { sprecher: p.name, text }, aufgaben: { pool: pool(familien), anzahl: 2 } };
-};
-/** Zwei Aufgaben zum Abschluss bei der Lehrkraft. */
-const rechne = (familien: string, auftrag: string, text: string): SchrittBau => (name) => ({
-  art: 'mathematik', auftrag, ziel: { lehrkraft: true }, zielName: name, gespraech: { sprecher: name, text }, aufgaben: { pool: pool(familien), anzahl: 2 },
-});
-
-interface Geschichte {
-  readonly titel: string;
-  readonly einleitung: string;
-  readonly schritte: readonly SchrittBau[];
-  readonly finale: readonly [string, string];
-  readonly abschluss: string;
-  readonly rueckblick: string;
-}
 
 /** „achsenburg-frau-mass“ → „Frau Maß“. */
 const lehrkraftName = (id: string): string => {
@@ -485,7 +450,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
   },
 };
 
-export const spezialmissionenWelten34: readonly Spezialmission[] = Object.entries(GESCHICHTEN).map(([lehrkraft, g]) => {
+export const spezialmissionenWelten: readonly Spezialmission[] = Object.entries({ ...GESCHICHTEN_TERMSTADT, ...GESCHICHTEN }).map(([lehrkraft, g]) => {
   const name = lehrkraftName(lehrkraft);
   return {
     id: `spezial-${lehrkraft}`,

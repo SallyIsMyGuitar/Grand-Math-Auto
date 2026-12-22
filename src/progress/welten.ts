@@ -5,7 +5,7 @@
 // Die Reihenfolge der Listen ist Teil des Spielstandscodes (Codeversion 5) und darf nur mit einer neuen Codeversion
 // geändert werden. Anhängen innerhalb der reservierten Plätze (`WELT_PLAETZE`) ist erlaubt.
 
-import { besondereOrte34, entdeckungen34 } from './orteWelten34';
+import { besondereOrte, entdeckungen } from './orteWelten';
 import type { WeltId } from '../world/welten';
 
 /** Die acht Lehrkräfte Zahlenheims in fester Reihenfolge (GDD 14.2). */
@@ -115,9 +115,9 @@ export interface WeltListen {
 /** Lehrkräfte und Orte je Welt. Leere Listen: Welt ist noch nicht bespielt. */
 export const WELT_LISTEN: Readonly<Record<WeltId, WeltListen>> = {
   zahlenheim: { teachers: ZAHLENHEIM_TEACHERS, specialPlaces: ZAHLENHEIM_SPECIAL_PLACES, discoveryPlaces: ZAHLENHEIM_DISCOVERY_PLACES },
-  termstadt: { teachers: TERMSTADT_TEACHERS, specialPlaces: [], discoveryPlaces: [] },
-  achsenburg: { teachers: ACHSENBURG_TEACHERS, specialPlaces: besondereOrte34('achsenburg'), discoveryPlaces: entdeckungen34('achsenburg') },
-  wurzelburg: { teachers: WURZELBURG_TEACHERS, specialPlaces: besondereOrte34('wurzelburg'), discoveryPlaces: entdeckungen34('wurzelburg') },
+  termstadt: { teachers: TERMSTADT_TEACHERS, specialPlaces: besondereOrte('termstadt'), discoveryPlaces: entdeckungen('termstadt') },
+  achsenburg: { teachers: ACHSENBURG_TEACHERS, specialPlaces: besondereOrte('achsenburg'), discoveryPlaces: entdeckungen('achsenburg') },
+  wurzelburg: { teachers: WURZELBURG_TEACHERS, specialPlaces: besondereOrte('wurzelburg'), discoveryPlaces: entdeckungen('wurzelburg') },
 };
 
 /** Welten mit eigenem Block in Codeversion 5, in Codereihenfolge. */
