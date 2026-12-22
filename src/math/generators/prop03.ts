@@ -88,7 +88,7 @@ function satzteil(text: string, wert: Rational, einheit: string): string {
   return text.replace(/besuchen|nehmen|spielen/, (verb) => VERB_EINZAHL[verb] ?? verb);
 }
 
-/** Größenangabe in Klartext und KaTeX; Geldbeträge mit zwei Nachkommastellen, Zählwörter ohne Einheitentabelle. */
+/** Größenangabe in Klartext und KaTeX; Geldbeträge wie `geldText`, Zählwörter ohne Einheitentabelle. */
 function menge(wert: Rational, einheit: string): { readonly text: string; readonly katex: string } {
   if (einheit === '€') {
     return { text: euroText(wert), katex: euroKatex(wert) };

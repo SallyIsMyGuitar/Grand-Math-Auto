@@ -147,7 +147,7 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
   },
 };
 
-/** Angabe für den Aufgabentext; Geldbeträge mit zwei Nachkommastellen (reine Darstellung). */
+/** Angabe für den Aufgabentext; Geldbeträge wie `geldText` (reine Darstellung). */
 function angabeText(kind: QuantityKind, wert: Rational): string {
   return kind === 'geld' ? `${geldText(wert)} €` : `${maszzahlText(wert)} ${KONTEXTE[kind].einheit}`;
 }

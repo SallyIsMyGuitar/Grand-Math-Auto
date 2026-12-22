@@ -359,7 +359,7 @@ describe('Bestehende Fingerprints bleiben unverändert (Stichprobe)', () => {
     ['M06-FRAC-02', 1, '5154AA54768D11AC'], // AN-E3
     ['M06-FRAC-02', 2, 'D4837380C76C9294'], // AN-E3
     ['M06-FRAC-02', 3, '0569ABDFAE2736D6'], // AN-E3
-    ['M05-GRO-05', 1, 'E05A7F6A7E1B4023'],
+    ['M05-GRO-05', 1, '1E9DD462CF9F705C'],
     ['M05-GRO-05', 2, 'C335AAB25D291823'],
     ['M05-GRO-05', 3, '9145D0477FFCAD5C'],
     ['M06-GEO-03', 1, '8E62CD8C22F69937'],
@@ -552,9 +552,9 @@ describe('Gegenproben P2.2.5 Teil B – Prozentrechnung', () => {
       kind: 'prozentstreifen',
       abschnitte: [
         { anteil: { n: 1, d: 4 }, beschriftung: '25 % ≙ ?', gesucht: true },
-        { anteil: { n: 3, d: 4 }, beschriftung: '75 % ≙ 30,00 €', gesucht: false },
+        { anteil: { n: 3, d: 4 }, beschriftung: '75 % ≙ 30 €', gesucht: false },
       ],
-      gesamtBeschriftung: '100 % ≙ 40,00 €',
+      gesamtBeschriftung: '100 % ≙ 40 €',
       darstellung: 'massstaeblich',
     };
     expect(pruefeProzentstreifenFigur(figur)).toEqual([]);

@@ -27,22 +27,22 @@ export function zahlKatex(wert: Rational): string {
   return maszzahlKatex(wert);
 }
 
-/** Geldbetrag in Klartext mit zwei Nachkommastellen und Eurozeichen. */
+/** Geldbetrag in Klartext („8 €“, „2,50 €“) mit Eurozeichen. */
 export function euroText(wert: Rational): string {
   return `${geldText(wert)} €`;
 }
 
-/** Geldbetrag in KaTeX mit zwei Nachkommastellen und aufrechtem Eurozeichen. */
+/** Geldbetrag in KaTeX („8 €“, „2,50 €“) mit aufrechtem Eurozeichen. */
 export function euroKatex(wert: Rational): string {
   return `${geldText(wert).replace(',', '{,}')}\\ \\text{€}`;
 }
 
-/** Größenangabe in Klartext; Geldbeträge stets mit zwei Nachkommastellen. */
+/** Größenangabe in Klartext; Geldbeträge wie `geldText`. */
 export function angabeText(wert: Rational, einheit: string): string {
   return einheit === '€' ? euroText(wert) : `${zahlText(wert)} ${einheit}`;
 }
 
-/** Größenangabe in KaTeX; Geldbeträge stets mit zwei Nachkommastellen. */
+/** Größenangabe in KaTeX; Geldbeträge wie `geldText`. */
 export function angabeKatex(wert: Rational, einheit: string): string {
   return einheit === '€' ? euroKatex(wert) : quantityKatex(wert, einheit);
 }

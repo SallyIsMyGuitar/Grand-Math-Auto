@@ -475,7 +475,7 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     // bis AN-E6 genannten Familien und Niveaus unterscheiden (alle Familien × 3 Niveaus × 200 Seeds gegen main verglichen).
     // Seit FA-1 (Schreibweisen und Textkorrekturen, vorher 941b3e72…3fe5f5) neu berechnet; nachgewiesen ist, dass sich die
     // Parameter nur in den Varianten unterscheiden, die FF-E2 in DECISIONS.md nennt (alle Familien × 3 Niveaus × 150 Seeds).
-    expect(hash.digest('hex')).toBe('f94f894b79927da4f6edf39d2e1b06e34025fa016660df85d55cb203b7713745');
+    expect(hash.digest('hex')).toBe('2954cb9d9a5d2a9425ebbca7553e1f964494bb75c18ab8cd73a7dad185d4b17f');
   });
 });
 

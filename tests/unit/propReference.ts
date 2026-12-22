@@ -65,7 +65,7 @@ export function refNumber(text: string): BigRat {
   return bmake(zaehler, 10n ** BigInt(nach.length));
 }
 
-/** Erwartete Anzeige eines Zahlenwerts: Geldbeträge mit zwei Nachkommastellen. */
+/** Erwartete Anzeige eines Zahlenwerts: ganze Euro ohne, sonst zwei Nachkommastellen (FF-F1). */
 export function refAmount(value: BigRat, einheit: string | null): string {
   if (einheit === '€') {
     const zent = bmul(value, { n: 100n, d: 1n });
@@ -76,7 +76,7 @@ export function refAmount(value: BigRat, einheit: string | null): string {
     const abs = negativ ? -zent.n : zent.n;
     const euro = abs / 100n;
     const rest = abs % 100n;
-    return `${negativ ? '-' : ''}${euro},${rest.toString().padStart(2, '0')}${einheit === null ? '' : ' €'}`;
+    return `${negativ ? '-' : ''}${euro}${rest === 0n ? '' : `,${rest.toString().padStart(2, '0')}`}${einheit === null ? '' : ' €'}`;
   }
   const text = formatRatGerman(value);
   return einheit === null ? text : `${text} ${einheit}`;

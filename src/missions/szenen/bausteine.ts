@@ -31,7 +31,7 @@ function rational(v: Param): Rational | null {
   return istRational(v) ? v : null;
 }
 
-/** Größenangabe im Klartext: Geld mit zwei Nachkommastellen („8,00 €“), sonst „2,5 kg“. */
+/** Größenangabe im Klartext: Geld als „8 €“ oder „2,50 €“, sonst „2,5 kg“. */
 export function angabe(wert: Rational | number, einheit: string): string {
   const r = typeof wert === 'number' ? { n: wert, d: 1 } : wert;
   return einheit === '€' ? `${geldText(r)} €` : `${maszzahlText(r)} ${einheit}`;
@@ -148,7 +148,7 @@ export function dreisatz(kontexte: readonly DreisatzKontext[]): Einkleider {
 // ---------------------------------------------------------------------------
 
 export interface ProzentKontext {
-  /** Vollständiger Text mit Frage; gw als Klartext („120,00 €“). */
+  /** Vollständiger Text mit Frage; gw als Klartext („120 €“). */
   readonly prozentwert?: (gw: string, p: number) => string;
   readonly grundwert?: (pw: string, p: number) => string;
   readonly prozentzahl?: (gw: string, pw: string) => string;

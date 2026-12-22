@@ -32,6 +32,7 @@ const TEXTREGELN: readonly (readonly [string, RegExp])[] = [
   ['Bindestrich statt Minuszeichen', /(?:^|[\s(=:;·„{|])-\d/],
   ['Zahlfaktor 1 vor einer Variablen („1x“)', /(?<![\d.,])1[xyab](?![A-Za-zäöüß])/],
   ['Geldbetrag mit nur einer Nachkommastelle', /,\d[\s\u00a0\u202f]€/],
+  ['Ganzer Geldbetrag mit „,00“', /,00[\s\u00a0\u202f]?€/],
   ['Mehrzahl nach 1', /(?<![\d.,])1 (?:Personen|Kinder|Gewinne|Dosen|Hefte|Flaschen|Runden|Karten)(?![a-zäöüß])/],
   ['LaTeX im Klartext', /\\[a-z]+/],
   ['doppeltes Leerzeichen oder Leerzeichen vor dem Satzzeichen', / {2}| [.,;!](?:\s|$)/],

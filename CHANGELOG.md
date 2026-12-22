@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unveröffentlicht – Mathematik für die Fachfreigabe (FA-1, 22.12.2026)
-- Schreibweisen in allen vier Welten vereinheitlicht: kein „1x“, richtiges Minuszeichen, keine überflüssigen Klammern, Geldbeträge mit zwei Nachkommastellen, Einzahl nach 1, „in Sekunden (s)“ (`src/math/generators/schreibweise.ts`, Regeln in `MATH_STYLE_GUIDE.md`).
+- Schreibweisen in allen vier Welten vereinheitlicht: kein „1x“, richtiges Minuszeichen, keine überflüssigen Klammern, Geldbeträge als „8 €“ bzw. „2,50 €“, Einzahl nach 1, „in Sekunden (s)“ (`src/math/generators/schreibweise.ts`, Regeln in `MATH_STYLE_GUIDE.md`).
 - Texte, Hinweise und Musterlösungen aller 97 Familien durchgesehen und korrigiert; 133 von 646 Varianten geändert, Liste der geänderten Zahlenbereiche in DECISIONS FF-E2.
 - Abbildungen korrigiert: Giebelwand steht nicht mehr auf dem Kopf, Flussbreite mit rechten Winkeln, Kreissegment mit Sehne, Beschriftungen überdecken sich seltener.
 - Neu: `scripts/fachfreigabe.mjs` erzeugt je Welt eine Prüfvorlage mit jeder Aufgabenvariante und eine Abnahmevorlage für Q01–Q18.

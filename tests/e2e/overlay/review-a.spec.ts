@@ -52,7 +52,7 @@ test.describe('K01: Auswahlantworten nach Datenvertrag', () => {
       expect(o.text, o.id).toHaveLength(1);
     }
     const texts = info.map((o) => o.text[0]);
-    expect(texts.filter((t) => /^\d+ Hefte gehören zu \d+,\d{2} €\.$/.test(t ?? ''))).toHaveLength(2);
+    expect(texts.filter((t) => /^Zu \d+ Heften gehören \d+(?:,\d{2})? €\.$/.test(t ?? ''))).toHaveLength(2);
   });
 
   test('M06-PROP-01 regel-zuordnen (Stufe 1 review-1): Sachkontext und Vorschrift je einmal, alle Optionen gleich aufgebaut', async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe('K02: mathematische Ausdrücke in Musterlösungen', () => {
     await openTestView(page, taskQuery('M06-ALG-02', 1, 'review-9'));
     await helpAll(page);
     const texts = await ov(page, 'solution').locator('li > p').allTextContents();
-    const step = texts.find((t) => t.startsWith('Ablenker wie'));
+    const step = texts.find((t) => t.includes('nicht äquivalent'));
     expect(step).toBeDefined();
     expect(step).toContain('−');
     expect(step).not.toMatch(/\d\s-\s\d|x - \d/);
@@ -197,7 +197,7 @@ test.describe('K08: Prozentzeichen im TeX-Datenvertrag', () => {
     const formulas = await katexVisible(sol);
     // jede Zuordnung „… % ≙ …“ ist vollständig: Zahl, Prozentzeichen und rechte Seite mit Betrag und Einheit
     // Seed ov-1 liefert seit Q13 (MB-4: Grundwert zuerst gewählt) andere Zahlen; vorher 40,00 € und 20 %
-    expect(formulas).toEqual(['100%=160,00€', '1%=1,60€', '10%=16,00€']);
+    expect(formulas).toEqual(['100%=160€', '1%=1,60€', '10%=16€']);
     expect(await sol.locator('[data-formula-error]').count()).toBe(0);
   });
 

@@ -84,7 +84,7 @@ function zieheWert(rand: ReturnType<typeof createRandom>, w: Wertebereich, max: 
   return makeRational((k % w.nenner === 0 && w.nenner > 1 ? k + 1 : k) * w.schritt, w.nenner);
 }
 
-/** Geldbeträge mit zwei Nachkommastellen, sonst die kürzeste Dezimalschreibweise. */
+/** Geldbeträge wie `geldText`, sonst die kürzeste Dezimalschreibweise. */
 const mzText = (wert: Rational, einheit: string): string => (einheit === '€' ? geldText(wert) : maszzahlText(wert));
 const mzTex = (wert: Rational, einheit: string): string => mzText(wert, einheit).replace(',', '{,}');
 const groesseTex = (wert: Rational, einheit: string): string => `${mzTex(wert, einheit)}\\ ${unitTex(einheit)}`;

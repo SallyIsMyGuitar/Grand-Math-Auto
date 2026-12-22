@@ -31,7 +31,7 @@ Für alle Generatoren aller Welten. `buildTask` setzt den mechanischen Teil zent
 - Der Koeffizient 1 wird nicht geschrieben: x statt 1x, −x statt −1x, x² statt 1x². Ebenso kein Exponent 1 im Ergebnis.
 - Das Minuszeichen ist immer „−“ (U+2212), nie der Bindestrich.
 - Negative Zahlen stehen in der Rechnung in genau einer Klammer; ein Ergebnis hinter „=“ steht ohne Klammer (2 · (−5) = −10). Positive Zahlen und Brüche werden beim Einsetzen nicht geklammert.
-- Geldbeträge mit Nachkommastellen haben immer genau zwei (0,50 €, nicht 0,5 €). Ob ganze Beträge als „8 €“ oder „8,00 €“ stehen, ist offen (Frage an den Game Director).
+- Ganze Geldbeträge stehen ohne Nachkommastellen (8 €, nicht 8,00 €), alle anderen mit genau zwei (0,50 €, nicht 0,5 €); entschieden in FF-F1.
 - Nach 1 steht die Einzahl, auch beim Zeitwort: „1 Kind besucht“, „1 Person nimmt teil“.
 - „in … umrechnen“ steht mit der Mehrzahl der Einheit: in Sekunden (s), in Tonnen (t), in Kilometer (km).
 - Lösungsschritte ohne Rechenfortschritt (x = 22 ⇒ x = 22) entfallen.
