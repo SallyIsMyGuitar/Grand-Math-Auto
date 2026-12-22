@@ -2,11 +2,19 @@
 
 ## Unveröffentlicht – Mathematik für die Fachfreigabe (FA-1, 22.12.2026)
 - Schreibweisen in allen vier Welten vereinheitlicht: kein „1x“, richtiges Minuszeichen, keine überflüssigen Klammern, Geldbeträge als „8 €“ bzw. „2,50 €“, Einzahl nach 1, „in Sekunden (s)“ (`src/math/generators/schreibweise.ts`, Regeln in `MATH_STYLE_GUIDE.md`).
-- Texte, Hinweise und Musterlösungen aller 97 Familien durchgesehen und korrigiert; 133 von 646 Varianten geändert, Liste der geänderten Zahlenbereiche in DECISIONS FF-E2.
+- Texte, Hinweise und Musterlösungen aller 97 Familien durchgesehen und korrigiert; 142 von 646 Varianten geändert, Liste der geänderten Zahlenbereiche in DECISIONS FF-E2.
 - Abbildungen korrigiert: Giebelwand steht nicht mehr auf dem Kopf, Flussbreite mit rechten Winkeln, Kreissegment mit Sehne, Beschriftungen überdecken sich seltener.
 - Neu: `scripts/fachfreigabe.mjs` erzeugt je Welt eine Prüfvorlage mit jeder Aufgabenvariante und eine Abnahmevorlage für Q01–Q18.
 - Neu: `tests/unit/schreibweisen.test.ts` prüft jede Generatorfamilie auf die Schreibregeln.
 - **Nicht fachlich freigegeben;** die Abnahme durch den Game Director steht aus.
+
+## Unveröffentlicht – Meisterabzeichen aller vier Welten und Durchspieltest (MB-1, 22.12.2026)
+- Meisterabzeichen auch für Termstadt, Achsenburg und Wurzelburg, nach denselben vier Bedingungen wie in Zahlenheim (N41). Zielwerte entstehen aus den Listen der Welt. Das vierte Abzeichen bringt die Gesamtauszeichnung (N26) mit eigener Einblendung.
+- Abenteuerbuch, Reiter „Auszeichnungen“: ein Block je bekannter Welt; unbekannte Welten bleiben verborgen (N36). Der Spielstandscode ist unverändert, weil Abzeichen abgeleitet werden.
+- Spezialmissionen: Wer die Aufgaben eines Schritts abbricht, bekommt jetzt gesagt, wie sie neu starten (ein Stück weggehen und zurückkommen). Vorher blieb die Figur ohne Hinweis am Ziel stehen.
+- Abenteuerbuch: Die Nummer „10.“ in der Rangliste war links abgeschnitten.
+- Technik: Verdrahtung von Missionen, Spezialmissionen und Fortschritt aus `app.ts` nach `src/spielverdrahtung.ts` ausgelagert (ohne Phaser, Verhalten unverändert).
+- Tests: neu `durchspielbar.test.ts` (jede Welt vom Start bis zum Meisterabzeichen mit echter Bewegung und Antwortprüfung), E2E in `spielsystem-buch.spec.ts`.
 
 ## Unveröffentlicht – Termstadt: Gebäude, Orte und Spezialmissionen (W2-7, W2-8, 22.12.2026)
 - 27 betretbare Räume: alle 24 beschrifteten Gebäude, dazu Kuppel der Sternwarte, Geheimgang und Brückenkeller; 15 neue Raumgestaltungen, je Raum eine Person mit Auftrag und ein Gast.

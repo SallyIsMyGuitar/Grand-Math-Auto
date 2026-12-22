@@ -31,6 +31,7 @@ Stand: 22.12.2026
 ## Technik
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
+| Unabhängiger Abschlussreview | Review durch Codex über den gesamten Stand; ein Review durch Claude gilt als nicht unabhängig (M-E9) | `AGENTS.md`, MB-A1 |
 | Aufgabenformen AF05–AF20 | Schwer automatisierbare Kompetenzen, gemischte Zahlen (AF18) | `REQUIREMENTS.md` |
 
 ## Welt und Gestaltung
@@ -48,7 +49,7 @@ Stand: 22.12.2026
 | Termstadt auf dem iPad prüfen | Grafikspeicher und Bildrate der größeren Karte | `WORLD_TERMSTADT.md` 3 |
 | Prüfvorlagen Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | 36 Prüfvorlagen (`scripts/pruefvorlage.mjs`), Auftragstexte, Vernetzungseinstufung W2-E7; Aufträge bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
 | Gebäude, Orte, Spezialmissionen abnehmen (W2-7, W2-8) | Texte, Personenaufträge und zwölf Geschichten prüfen; bis dahin nur vorläufig angeboten (W2-E10) | `PRUEFVORLAGE_TERMSTADT.md` |
-| Offen aus W2-7 und W2-9 | eigene Begebenheiten und Belohnungsspiele, Fähre, Meisterabzeichen | `WORLD_TERMSTADT.md` 11 |
+| Offen aus W2-7 und W2-9 | eigene Begebenheiten und Belohnungsspiele, Fähre | `WORLD_TERMSTADT.md` 11 |
 
 ## Welten 3 und 4 Achsenburg und Wurzelburg
 | Punkt | Worum es geht | Verweis |
@@ -58,7 +59,6 @@ Stand: 22.12.2026
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Texte, Spezialmissionen), iPad-Test zum Grafikspeicher bei 7296 × 5504 und 8192 × 6144 | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
 | Fachliche Prüfung der 34 Familien und 108 Aufträge | vorläufig angeboten, nicht freigegeben; Einstufung vernetzend bestätigen | W34-E1, W34-E2 |
 | Porträts der acht neuen Lehrkräfte | Platzhalter eingebunden; endgültige Porträts erstellen oder Platzhalter abnehmen | PP-1 |
-| Meisterabzeichen der Welten 2 bis 4 | noch nicht gebaut | W34-E4 |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |

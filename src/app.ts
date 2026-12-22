@@ -2,18 +2,13 @@ import Phaser from 'phaser';
 import { GameCore } from './game/core';
 import { InputState } from './input/InputState';
 import { KeyboardSource } from './input/keyboard';
-import { MissionController } from './missions/controller';
+import type { MissionController } from './missions/controller';
 import type { MissionRecipe } from './missions/types';
 import type { Missionsziele } from './missions/ziele';
-import { SpezialMotor, raumZielpunkt, type Ortsangabe, type Spezialmission, type Zielpunkt } from './missions/spezial';
-import { spezialmissionen } from './missions/spezialKatalog';
-import { spezialmissionenWelten } from './missions/spezialWelten';
-import { Navi } from './game/navi';
-import { naviWelt } from './game/naviWelt';
-import { ortVonZugang, zugangsRezepte } from './missions/zugang';
-import { missionRecipes } from './missions/definitions';
-import { ENTERABLE_BUILDINGS, ENTERABLE_WELTEN } from './interiors/catalog';
-import { ProgressStore, RAETSEL_ORTE, ALLE_LEHRKRAEFTE, type TeacherId } from './progress';
+import type { SpezialMotor, Spezialmission } from './missions/spezial';
+import type { Navi } from './game/navi';
+import { ProgressStore } from './progress';
+import { ALLE_SPEZIALMISSIONEN, spielVerdrahten } from './spielverdrahtung';
 import { GameScene } from './scenes/GameScene';
 import { BelohnungsSteuerung } from './belohnung/steuerung';
 import { resolveMapSelection, type MapSelection } from './world/maps';
@@ -58,64 +53,14 @@ export function createApp(
   recipes?: readonly MissionRecipe[],
   traffic = true,
   progress: ProgressStore = new ProgressStore(),
-  spezialKatalog: readonly Spezialmission[] = [...spezialmissionen, ...spezialmissionenWelten],
+  spezialKatalog: readonly Spezialmission[] = ALLE_SPEZIALMISSIONEN,
   einfuehrung = true,
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic, mia: einfuehrung });
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
-  // SP-6: Zugangsrätsel der Rätselorte ergänzen den Katalog (eigene Anbieter, keine Lehrkraft).
-  const missions = new MissionController({ recipes: [...(recipes ?? missionRecipes), ...zugangsRezepte] });
-  const navi = new Navi(naviWelt(core));
-  const ortPunkt = (a: Ortsangabe, lehrkraft: TeacherId): Zielpunkt | null => {
-    if ('ort' in a) return core.map.spec?.places?.find((p) => p.id === a.ort) ?? null;
-    if ('lehrkraft' in a) return core.providers.find((p) => p.id === lehrkraft) ?? null;
-    if ('npc' in a) {
-      const z = raumZielpunkt(core.interiors, a.npc);
-      // ZW-E1: Marke vor der Tür mit dem meisten Platz (nicht hinter einem Marktstand).
-      const tuer = z?.raum ? navi.besteTuer(z.raum) : null;
-      return z && tuer ? { ...z, karte: tuer } : z;
-    }
-    return a;
-  };
-  const spezial = new SpezialMotor(spezialKatalog, ortPunkt);
-  // SP-1: Abschluss bucht XP und Stern; entdeckte Lehrkräfte aus dem Fortschritt gelten in der Welt als aufgedeckt.
-  // SP-6: Zugangsrätsel entdecken ihren Ort; Aufgabenschritte einer Spezialmission führen den Motor weiter.
-  const offCompleted = missions.onCompleted((e) => {
-    if (e.mission.zweck === 'zugang') {
-      const ort = ortVonZugang(e.providerId);
-      if (ort) progress.discoverPlace(ort);
-      return;
-    }
-    if (e.mission.zweck === 'spezial') {
-      spezial.aufgabenErledigt();
-      return;
-    }
-    progress.recordMission({ providerId: e.providerId, stage: e.mission.stage, xp: e.evaluation.xp, star: e.evaluation.star });
-  });
-  const offSpezial = spezial.onMeldung((m) => {
-    if (m.art === 'abgeschlossen') progress.completeSpecialMission(m.mission.lehrkraft);
-    syncRaeume();
-  });
-  // SM-E1: Besondere Räume sind verschlossen, bis ihr Ort entdeckt ist; eine Spezialmission, deren Schritt hineinführt,
-  // öffnet den Raum für die Dauer des Schritts.
-  const sperrbar = [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELTEN].filter((b) => core.interiors.some((i) => i.id === b.id));
-  const syncRaeume = (): void => {
-    const offen = new Set(spezial.zielRaeume);
-    core.gesperrteRaeume.clear();
-    // Nur Räume der geladenen Welt.
-    for (const b of sperrbar) if (b.sperrOrt && !progress.state.places.includes(b.sperrOrt) && !offen.has(b.id)) core.gesperrteRaeume.add(b.id);
-  };
-  const syncTeachers = (): void => {
-    for (const id of ALLE_LEHRKRAEFTE) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
-    core.geloesteRaetsel.clear();
-    for (const ort of RAETSEL_ORTE) if (progress.state.places.includes(ort)) core.geloesteRaetsel.add(ort);
-    core.begebenheiten?.erledigteSetzen(progress.state.begebenheiten ?? []);
-    syncRaeume();
-  };
-  syncTeachers();
-  const offProgress = progress.onChange(syncTeachers);
+  const { missions, navi, spezial, loesen: verdrahtungLoesen } = spielVerdrahten(core, progress, { ...(recipes ? { recipes } : {}), spezialKatalog });
   // BS-E1: Belohnungsspiele; nicht während einer Spezialmission oder einer Aufgabenfolge.
   const belohnung = new BelohnungsSteuerung(core, progress, spezial.ziele, () =>
     spezial.aktiv ? 'Erst wenn deine Spezialmission erledigt ist.' : missions.state.status !== 'idle' ? 'Erst wenn dein Auftrag erledigt ist.' : null);
@@ -160,11 +105,8 @@ export function createApp(
       if (destroyed) return;
       destroyed = true;
       detachKeyboard();
-      offCompleted();
-      offSpezial();
-      spezial.abbrechen();
+      verdrahtungLoesen();
       belohnung.destroy();
-      offProgress();
       scene.beenden(); // sofort: Listener und HUD (Game.destroy läuft erst im nächsten Frame); kein nachgeholtes create
       game.destroy(true);
       // GRAFIK-06.1: Phaser führt die angeforderte Zerstörung erst im nächsten Bild aus (Game.step → runDestroy). Schläft die
