@@ -20,9 +20,42 @@ export type ProfileAssignment = 'alle';
 /**
  * Antworttyp: Zahl, strukturierter Bruch mit Zähler und Nenner oder genau eine
  * von mehreren vorgegebenen Antwortmöglichkeiten (Single Choice, P2.2.2). Seit W2-4
- * außerdem ein Zahlenpaar (Koordinaten eines Vektors oder Punkts) und ein Intervall.
+ * außerdem ein Zahlenpaar (Koordinaten eines Vektors oder Punkts) und ein Intervall. Seit GK-1:
+ * - 'mixed': gemischte Zahl in drei Feldern (AF18),
+ * - 'solution_set': Lösungsmenge mit einem Element oder leere Menge (AF05),
+ * - 'grid': Gitterpunkte im Koordinatensystem antippen (AF07),
+ * - 'fields': mehrere Zahlenfelder in einer Vorlage (AF08),
+ * - 'order': Schritte ordnen (AF09).
  */
-export type AnswerType = 'number' | 'fraction' | 'single_choice' | 'pair' | 'interval';
+export type AnswerType = 'number' | 'fraction' | 'single_choice' | 'pair' | 'interval' | 'mixed' | 'solution_set' | 'grid' | 'fields' | 'order';
+
+/** Baustein einer Eingabevorlage mit mehreren Feldern: KaTeX, Klartext oder Feld (Index in `werte`). */
+export type FeldTeil = { readonly formel: string } | { readonly text: string } | { readonly feld: number };
+
+/** Ein Schritt einer Reihenfolgeaufgabe; `id` nach der Präsentationsreihenfolge (A, B, C …). */
+export interface ReihenfolgeSchritt {
+  readonly id: string;
+  readonly text: string;
+  readonly formel?: string;
+}
+
+/** Strukturierte Eingabe bzw. Akzeptanzregel einer Aufgabe (GK-1). */
+export type Eingabe =
+  /** `solution_set`: einziges Element der Lösungsmenge oder null für die leere Menge. */
+  | { readonly art: 'loesungsmenge'; readonly wert: Rational | null }
+  /** `grid`: gesuchte Gitterpunkte; die Abbildung ist eine Geometrieskizze mit Koordinatensystem. Reihenfolge ohne Bedeutung. */
+  | { readonly art: 'gitter'; readonly punkte: readonly { readonly x: number; readonly y: number }[] }
+  /** `fields`: Zeilen der Vorlage und erwartete Werte je Feld; richtig nur, wenn alle Felder stimmen. */
+  | { readonly art: 'felder'; readonly zeilen: readonly (readonly FeldTeil[])[]; readonly werte: readonly Rational[] }
+  /** `order`: Schritte in Präsentationsreihenfolge und alle zulässigen Reihenfolgen als „B,A,C“. */
+  | { readonly art: 'reihenfolge'; readonly schritte: readonly ReihenfolgeSchritt[]; readonly zulaessig: readonly string[] }
+  /** `number`: Schätzaufgabe, richtig ist jeder Wert von min bis max (EZ-01, AF20). */
+  | { readonly art: 'bereich'; readonly min: Rational; readonly max: Rational }
+  /**
+   * `number`: Gegenbeispiel (AF19). Richtig ist jede Zahl der Grundmenge, für die beide Terme verschiedene Werte haben.
+   * Terme als Koeffizienten nach aufsteigenden Potenzen von x, z. B. 3x + 2 → [2, 3].
+   */
+  | { readonly art: 'gegenbeispiel'; readonly term1: readonly number[]; readonly term2: readonly number[]; readonly grundmenge: 'N' | 'Z' | 'Q' };
 
 /** Erwartetes Zahlenpaar (`answerType: 'pair'`, W2-4). */
 export interface ExpectedPair {
@@ -439,6 +472,25 @@ export interface GeoSkizzeFigure {
   readonly raster: boolean;
 }
 
+/**
+ * Zahlengerade (GK-1): gleich lange Abschnitte zwischen den Teilstrichen 0 bis `teilstriche`. Beschriftungen und Punkte
+ * liegen auf Teilstrichen; der Wert eines Punkts wird abgelesen und steht nie in den Daten.
+ */
+export interface ZahlengeradeFigure {
+  readonly kind: 'zahlengerade';
+  readonly teilstriche: number;
+  readonly beschriftungen: readonly { readonly strich: number; readonly text: string }[];
+  readonly punkte: readonly { readonly strich: number; readonly name: string }[];
+}
+
+export type KoerperArt = 'wuerfel' | 'quader' | 'prisma' | 'pyramide' | 'zylinder' | 'kegel' | 'kugel';
+
+/** Schrägbild eines geometrischen Körpers ohne Maße (GK-5); verdeckte Kanten gestrichelt. */
+export interface KoerperFigure {
+  readonly kind: 'koerper';
+  readonly koerper: KoerperArt;
+}
+
 /** Optionale Abbildung einer Aufgabe. */
 export type TaskFigure =
   | TeilflaechenFigure
@@ -448,9 +500,11 @@ export type TaskFigure =
   | ZuordnungsgraphFigure
   | ProzentstreifenFigure
   | DiagrammFigure
+  | KoerperFigure
   | KreisdiagrammFigure
   | BaumdiagrammFigure
-  | GeoSkizzeFigure;
+  | GeoSkizzeFigure
+  | ZahlengeradeFigure;
 
 /**
  * Eine Antwortmöglichkeit einer Single-Choice-Aufgabe. `id` ist eine stabile,
@@ -470,6 +524,8 @@ export interface AnswerChoice {
   readonly text: string;
   /** Optionale KaTeX-Darstellung der Antwortmöglichkeit (kein HTML), sonst undefined/null. */
   readonly formula?: string | null;
+  /** Abbildung als Antwortmöglichkeit (AF16); `text` ist dann neutral „Abbildung A“ usw. */
+  readonly figure?: TaskFigure;
 }
 
 /** Ein Rechenschritt einer Musterlösung (Text und Formel getrennt). */
@@ -546,6 +602,8 @@ export interface MathTask {
   readonly expectedPair?: ExpectedPair;
   /** Erwartetes Intervall (nur `interval`); `expected` ist dann der erste endliche Randwert. */
   readonly expectedInterval?: ExpectedInterval;
+  /** Strukturierte Eingabe oder Akzeptanzregel (GK-1). `expected` ist dann ein Beispielwert bzw. der erste Feldwert. */
+  readonly eingabe?: Eingabe;
   /** Alle Aufgaben dieses Pakets: ohne Taschenrechner. */
   readonly calculatorAllowed: false;
   readonly hint1: Hint;

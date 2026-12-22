@@ -11,7 +11,7 @@ export type Typed =
 export function typedCorrect(task: MathTask): Typed {
   if (task.answerType === 'single_choice') return { kind: 'choice', id: task.expectedChoiceId as string };
   const e = task.expected;
-  if (task.answerType === 'pair' || task.answerType === 'interval') throw new Error(`${task.answerType}: typedRaw verwenden`);
+  if (!['number', 'fraction'].includes(task.answerType)) throw new Error(`${task.answerType}: typedRaw verwenden`);
   if (task.answerType === 'number') {
     const s = formatDecimalFromRational(e);
     if (s === null) throw new Error('nicht als Dezimalzahl darstellbar');
@@ -41,5 +41,18 @@ export function typedRaw(task: MathTask): string {
     const i = task.expectedInterval!;
     return `${i.linksDabei ? '[' : ']'}${i.links ? dez(i.links) : '-∞'};${i.rechts ? dez(i.rechts) : '∞'}${i.rechtsDabei ? ']' : '['}`;
   }
+  if (task.answerType === 'mixed') {
+    const { n, d } = task.expected;
+    const b = Math.abs(n);
+    return `${n < 0 ? '-' : ''}${Math.floor(b / d)}|${b % d}|${d}`;
+  }
+  const e = task.eingabe;
+  if (e?.art === 'loesungsmenge') return e.wert === null ? '{}' : dez(e.wert);
+  if (e?.art === 'gitter') return e.punkte.map((p) => `${p.x}|${p.y}`).join(';');
+  if (e?.art === 'felder') return e.werte.map(dez).join(';');
+  if (e?.art === 'reihenfolge') return e.zulaessig[0]!;
   return typedString(typedCorrect(task));
 }
+
+/** Antwortformen, deren Tastaturlogik in eigenen Tests geprüft wird (W2-4, GK-1). */
+export const EIGENE_EINGABE: ReadonlySet<string> = new Set(['pair', 'interval', 'mixed', 'solution_set', 'grid', 'fields', 'order']);

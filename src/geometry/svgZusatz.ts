@@ -11,7 +11,10 @@ import type {
   BaumdiagrammFigure,
   DiagrammFigure,
   GeoSkizzeFigure,
+  KoerperArt,
+  KoerperFigure,
   KreisdiagrammFigure,
+  ZahlengeradeFigure,
 } from '../math/types';
 
 export interface ZusatzErgebnis {
@@ -152,6 +155,54 @@ function beschreibeDiagramm(fig: DiagrammFigure): string {
   const art = fig.art === 'saeulen' ? 'Säulendiagramm' : fig.art === 'balken' ? 'Balkendiagramm' : 'Liniendiagramm';
   const schritt = zahl(fig.achse.max / fig.achse.teilung);
   return `${art} „${fig.titel}“ mit ${fig.kategorien.length} Einträgen (${fig.kategorienBezeichnung}: ${fig.kategorien.join(', ')}). Die Achse „${fig.achse.bezeichnung}“ reicht von 0 bis ${zahl(fig.achse.max)}; Gitterlinien im Abstand ${schritt}. Die Werte sind am Gitter abzulesen.`;
+}
+
+// ---------------------------------------------------------------------------
+// Zahlengerade (GK-1)
+// ---------------------------------------------------------------------------
+
+export function renderZahlengerade(fig: ZahlengeradeFigure, id: string): ZusatzErgebnis {
+  const breite = 420;
+  const x = (strich: number): number => 24 + (strich / fig.teilstriche) * (breite - 60);
+  const y = 44;
+  const beschriftet = new Set(fig.beschriftungen.map((b) => b.strich));
+  const inhalt = [`<line x1="8" y1="${y}" x2="${breite - 8}" y2="${y}" stroke="${FARBEN.linie}" stroke-width="2" marker-end="url(#${id}-spitze)"/>`];
+  for (let i = 0; i <= fig.teilstriche; i++) {
+    const h = beschriftet.has(i) ? 9 : 5;
+    inhalt.push(`<line x1="${f(x(i))}" y1="${y - h}" x2="${f(x(i))}" y2="${y + h}" stroke="${FARBEN.linie}" stroke-width="${beschriftet.has(i) ? 2 : 1.3}" data-art="teilstrich"/>`);
+  }
+  for (const b of fig.beschriftungen) inhalt.push(text(b.text, x(b.strich), y + 22, { art: 'skalenwert' }));
+  for (const p of fig.punkte) {
+    inhalt.push(`<circle cx="${f(x(p.strich))}" cy="${y}" r="5" fill="${FARBEN.markiert}" data-art="punkt"/>`);
+    inhalt.push(text(p.name, x(p.strich), y - 20, { fett: true, art: 'name' }));
+  }
+  const beschreibung = `Zahlengerade mit gleich langen Abschnitten. Beschriftet sind ${fig.beschriftungen.map((b) => `Teilstrich ${b.strich + 1} mit ${b.text}`).join(', ')}. ${fig.punkte.map((p) => `Punkt ${p.name} liegt auf Teilstrich ${p.strich + 1}`).join('; ')}.`;
+  const defs = `<marker id="${id}-spitze" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="${FARBEN.linie}"/></marker>`;
+  return huelle(id, 'Zahlengerade', beschreibung, [0, 0, breite, 80], defs, inhalt);
+}
+
+// ---------------------------------------------------------------------------
+// Geometrische Körper (GK-5)
+// ---------------------------------------------------------------------------
+
+/** Flächen (hell gefüllt), sichtbare und verdeckte Kanten als SVG-Pfade im Feld 200 × 170; die Beschreibung nennt den Namen nicht. */
+const KOERPER: Record<KoerperArt, { flaeche: string; sichtbar: string; verdeckt: string; text: string }> = {
+  wuerfel: { flaeche: 'M40 60H130V150H40zM40 60L72 28H162L130 60zM130 60L162 28V118L130 150z', sichtbar: 'M40 60H130V150H40zM40 60L72 28H162L130 60M162 28V118L130 150', verdeckt: 'M40 150L72 118H162M72 118V28', text: 'Körper aus sechs gleich großen Quadraten' },
+  quader: { flaeche: 'M20 80H140V145H20zM20 80L55 45H175L140 80zM140 80L175 45V110L140 145z', sichtbar: 'M20 80H140V145H20zM20 80L55 45H175L140 80M175 45V110L140 145', verdeckt: 'M20 145L55 110H175M55 110V45', text: 'Körper aus sechs Rechtecken, gegenüberliegende sind gleich groß' },
+  prisma: { flaeche: 'M20 145H110L65 65zM110 145L175 100L130 20L65 65z', sichtbar: 'M20 145H110L65 65zM65 65L130 20L175 100L110 145', verdeckt: 'M20 145L85 100H175M85 100L130 20', text: 'Körper mit zwei zueinander parallelen, gleich großen Dreiecken und drei Rechtecken' },
+  pyramide: { flaeche: 'M25 145H130L105 20zM130 145L175 105L105 20z', sichtbar: 'M25 145H130L105 20zM130 145L175 105L105 20', verdeckt: 'M25 145L70 105H175M70 105L105 20', text: 'Körper mit einem Viereck als Grundfläche und vier Dreiecken, die in einer Spitze zusammentreffen' },
+  zylinder: { flaeche: 'M45 40A55 16 0 0 1 155 40V135A55 16 0 0 1 45 135z', sichtbar: 'M45 40A55 16 0 0 1 155 40A55 16 0 0 1 45 40V135A55 16 0 0 0 155 135V40', verdeckt: 'M45 135A55 16 0 0 1 155 135', text: 'Körper mit zwei gleich großen, zueinander parallelen Kreisflächen und einer gekrümmten Seitenfläche' },
+  kegel: { flaeche: 'M45 135A55 16 0 0 0 155 135L100 20z', sichtbar: 'M45 135A55 16 0 0 0 155 135L100 20z', verdeckt: 'M45 135A55 16 0 0 1 155 135', text: 'Körper mit einer Kreisfläche und einer gekrümmten Seitenfläche, die in einer Spitze endet' },
+  kugel: { flaeche: 'M35 85A65 65 0 0 1 165 85A65 65 0 0 1 35 85z', sichtbar: 'M35 85A65 65 0 0 1 165 85A65 65 0 0 1 35 85A65 18 0 0 0 165 85', verdeckt: 'M35 85A65 18 0 0 1 165 85', text: 'Körper mit nur einer, überall gekrümmten Fläche' },
+};
+
+export function renderKoerper(fig: KoerperFigure, id: string): ZusatzErgebnis {
+  const k = KOERPER[fig.koerper];
+  return huelle(id, 'Geometrischer Körper', `${k.text}. Verdeckte Kanten sind gestrichelt.`, [0, 0, 200, 170], '', [
+    `<path d="${k.flaeche}" fill="${FARBEN.flaeche}" stroke="none" data-art="koerperflaeche"/>`,
+    `<path d="${k.verdeckt}" fill="none" stroke="${FARBEN.linie}" stroke-width="1.4" stroke-dasharray="5 4" data-art="verdeckte-kante"/>`,
+    `<path d="${k.sichtbar}" fill="none" stroke="${FARBEN.linie}" stroke-width="2.4" stroke-linejoin="round" data-art="sichtbare-kante"/>`,
+  ]);
 }
 
 // ---------------------------------------------------------------------------
@@ -316,6 +367,19 @@ function clip(p: P, d: P, box: { x0: number; x1: number; y0: number; y1: number 
   return [t0, t1];
 }
 
+/** Innenrand der Skizzen in Bildpunkten. */
+const PAD = 14;
+
+/**
+ * Lage des Koordinatengitters im Bild (viewBox-Koordinaten), damit eine Eingabe durch Antippen denselben Maßstab benutzt
+ * wie die Zeichnung (GK-1, AF07).
+ */
+export function gitterLage(k: NonNullable<GeoSkizzeFigure['koordinaten']>): { readonly u: number; readonly x: (x: number) => number; readonly y: (y: number) => number; readonly vonBild: (px: number, py: number) => readonly [number, number] } {
+  const [x0, x1, y0, y1] = [k.xMin - 0.6, k.xMax + 0.6, k.yMin - 0.6, k.yMax + 0.6];
+  const u = Math.min(34, 380 / (x1 - x0), 300 / (y1 - y0));
+  return { u, x: (x) => PAD + (x - x0) * u, y: (y) => PAD + (y1 - y) * u, vonBild: (px, py) => [(px - PAD) / u + x0, y1 - (py - PAD) / u] };
+}
+
 export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebnis {
   const pkt = new Map<string, P>(fig.punkte.map((p) => [p.name, [p.x, p.y] as const]));
   const hole = (n: string): P => {
@@ -353,7 +417,6 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
   const w = box.x1 - box.x0;
   const h = box.y1 - box.y0;
   const u = Math.min(fig.koordinaten ? 34 : 40, 380 / w, 300 / h);
-  const PAD = 14;
   const X = (x: number): number => PAD + (x - box.x0) * u;
   const Y = (y: number): number => PAD + (box.y1 - y) * u;
   const S = (p: P): string => `${f(X(p[0]))},${f(Y(p[1]))}`;

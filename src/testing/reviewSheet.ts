@@ -122,6 +122,21 @@ export function expectedAnswerHtml(t: MathTask): string {
     const { links, rechts, linksDabei, rechtsDabei } = t.expectedInterval;
     return tex(`L = \\left${linksDabei ? '[' : ']'} ${links ? zahlKatex(links) : '-\\infty'};\\, ${rechts ? zahlKatex(rechts) : '\\infty'} \\right${rechtsDabei ? ']' : '['}`);
   }
+  const e = t.eingabe;
+  if (t.answerType === 'mixed') {
+    const { n, d } = t.expected;
+    const b = Math.abs(n);
+    return `${tex(`${n < 0 ? '-' : ''}${Math.floor(b / d)}\\tfrac{${b % d}}{${d}}`)}<div class="klein">als gemischte Zahl, Bruch vollständig gekürzt</div>`;
+  }
+  if (e?.art === 'loesungsmenge') return tex(e.wert === null ? 'L = \\{\\ \\}' : `L = \\{${zahlKatex(e.wert)}\\}`);
+  if (e?.art === 'gitter') return `Punkte antippen: ${e.punkte.map((p) => tex(`(${p.x} \\mid ${p.y})`)).join(', ')}`;
+  if (e?.art === 'felder') {
+    const teil = (x: (typeof e.zeilen)[number][number]): string => ('feld' in x ? `<b>[${tex(gliedereKatex(zahlKatex(e.werte[x.feld]!)))}]</b>` : 'formel' in x ? tex(x.formel) : esc(x.text));
+    return e.zeilen.map((z) => `<div>${z.map(teil).join(' ')}</div>`).join('');
+  }
+  if (e?.art === 'reihenfolge') return `Reihenfolge: ${e.zulaessig.map((r) => esc(r.replaceAll(',', ' → '))).join(' oder ')}`;
+  if (e?.art === 'bereich') return `jeder Wert von ${tex(gliedereKatex(zahlKatex(e.min)))} bis ${tex(gliedereKatex(zahlKatex(e.max)))}`;
+  if (e?.art === 'gegenbeispiel') return `jede Zahl der Grundmenge, für die beide Terme verschiedene Werte haben, z. B. ${tex(zahlKatex(t.expected))}`;
   const { n, d } = t.expected;
   let f: string;
   if (t.requiredForm === 'fraction_denominator' && t.targetDenominator) {
@@ -164,6 +179,7 @@ export const REVIEW_CSS = `  @page { size: A4 landscape; margin: 10mm; }
   code { font-size: 8px; }
   .abb { margin: 4px 0; }
   .abb svg { max-width: 100%; max-height: 190px; width: auto; height: auto; }
+  li .abb svg { max-height: 90px; }
   .abb-tabelle { width: auto; margin: 4px 0; }
   .abb-tabelle th, .abb-tabelle td { padding: 2px 4px; }
   .abb-fehler { color: #b00020; font-weight: bold; }
@@ -177,8 +193,10 @@ export const REVIEW_HEAD = `<colgroup><col class="nr"><col class="a"><col class=
 export function reviewRow(nr: string, roh: MathTask, zusatz = ''): string {
   const t = tausenderGliederung(roh);
   const choices = t.choices?.length
-    ? `<ul class="klein">${t.choices.map((c) => `<li>${c.formula ? tex(c.formula) : esc(c.text)}</li>`).join('')}</ul>`
-    : '';
+    ? `<ul class="klein">${t.choices.map((c) => `<li>${c.formula ? tex(c.formula) : esc(c.text)}${c.figure ? figureHtml(c.figure, `abb-${nr.replace(/\W/g, '-')}-${c.id}`) : ''}</li>`).join('')}</ul>`
+    : t.eingabe?.art === 'reihenfolge'
+      ? `<ul class="klein">${t.eingabe.schritte.map((s) => `<li>${esc(s.id)}: ${textAndFormula(s.text, s.formel ?? null)}</li>`).join('')}</ul>`
+      : '';
   const solution = t.solution.map((s) => `<li>${textAndFormula(s.text, s.formula)}</li>`).join('');
   return `<tr>
   <td class="nr">${esc(nr)}<div class="klein">${esc(t.generatorId)}<br>${esc(t.variant)}<br>Niveau ${t.difficulty}${zusatz}<br><code>${esc(t.seed)}</code></div></td>

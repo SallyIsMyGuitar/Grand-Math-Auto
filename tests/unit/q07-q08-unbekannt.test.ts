@@ -12,7 +12,7 @@ const formeln = (t: MathTask): string[] =>
   );
 const texte = (t: MathTask): string[] => [t.prompt, t.hint1.text, t.hint2.text, ...t.solution.map((s) => s.text), ...(t.choices ?? []).map((c) => c.text)];
 const ohne = (t: MathTask): unknown => {
-  const { fingerprint: _f, prompt: _p, promptFormula: _pf, hint1: _h1, hint2: _h2, solution: _s, choices, ...rest } = t;
+  const { fingerprint: _f, prompt: _p, promptFormula: _pf, hint1: _h1, hint2: _h2, solution: _s, eingabe: _e, choices, ...rest } = t;
   // Die Basis der Hochzahl-Eingabe (W2-4) ist sichtbarer Text und folgt derselben Malpunktregel.
   const basis = rest.params['hochzahlBasis'];
   const params = typeof basis === 'string' ? { ...rest.params, hochzahlBasis: basis.replaceAll(' \\cdot ', '') } : rest.params;

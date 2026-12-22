@@ -4,7 +4,7 @@
 
 **Status:** Der Katalog ist **nicht fachlich freigegeben.** Die Zerlegung in 105 Kompetenzen, die Statusangaben und die Zuordnungen beruhen auf dem fachlichen Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (geprüfter Stand `main` @ `751052cc4b173ee93a50d6479ba0bdd2c332684f`) und auf D27. Die Zuständigkeiten (K-L) und die Aufnahme der Ergänzungen (K-M) sind konzeptionell entschieden. Die fachliche Einzelprüfung und endgültige Abnahme jeder Kompetenz durch den Game Director stehen aus. Keine Zeile dieses Katalogs ist fachlich freigegeben; die Aufnahme einer Kompetenz oder Ergänzung in den Zielumfang ist keine fachliche Freigabe ihrer Generatoren.
 
-**Abgrenzung Zielkonzept und Ist-Stand:** Spalten zu Zielumfang, Hauptlehrkraft und zulässigen Aufgabenformen beschreiben das **beschlossene Zielkonzept**. Die Spalten „Vorhandene Generatorfamilien“ und „Abdeckung“ beschreiben ausschließlich den **tatsächlich implementierten Stand** (`0.9.0-prototype`). Beschlossene, aber nicht implementierte Aufgabenformen erhöhen die Abdeckung nicht.
+**Abgrenzung Zielkonzept und Ist-Stand:** Spalten zu Zielumfang, Hauptlehrkraft und zulässigen Aufgabenformen beschreiben das **beschlossene Zielkonzept**. Die Spalten „Vorhandene Generatorfamilien“ und „Abdeckung“ beschreiben ausschließlich den **tatsächlich implementierten Stand** (GK, 22.12.2026). „GK, gesperrt“ heißt: gebaut und getestet, aber im Spiel nicht angeboten, bis der Game Director die Prüfvorlagen abgenommen hat. Beschlossene, aber nicht implementierte Aufgabenformen erhöhen die Abdeckung nicht.
 
 **Termstadt (Welt 2):** Das neue Grundwissen der Jahrgangsstufe 7 steht in `CURRICULUM_TERMSTADT.md` (GW7-01 bis GW7-40, Entwurf, nicht fachlich freigegeben).
 
@@ -32,7 +32,7 @@ Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Di
 
 **Dimension 2 – GMA-Zielumfang:** *verpflichtend* (verpflichtend vorgesehen) · *eingeschränkt* (bewusst eingeschränkter Prüfumfang nach E-05) · *ausgeschlossen* (bewusst ausgeschlossen, E-05h) · *zugelassene Ergänzung* (zugelassene ergänzende Kompetenz nach K-M, nur Abschnitt 8).
 
-**Dimension 3 – Tatsächliche technische Abdeckung** durch die vorhandenen 25 Generatorfamilien, gemessen an der amtlichen Kompetenz: *VOLL* · *TEILWEISE* · *FEHLT* · *PRÜFUNG OFFEN*. Die Werte stammen aus dem Analysebericht; nach dem unabhängigen Review (Befund A01) und dem unabhängigen Nachreview (N01, N04–N06, N10) wurden einzelne Einstufungen am Code und an den amtlichen Quellen nachgeprüft und korrigiert (Abschnitte 3a und 3b). Für eine Kompetenz mit eingeschränktem Prüfumfang darf künftig höchstens „VOLL (eingeschränkter Zielumfang)“ angegeben werden; eine vollständige Abdeckung der ursprünglichen amtlichen Kompetenz wird dadurch nicht behauptet.
+**Dimension 3 – Tatsächliche technische Abdeckung** durch die 73 Generatorfamilien der Jahrgangsstufen 5 und 6 (41 angeboten, 32 aus GK noch gesperrt), gemessen an der amtlichen Kompetenz: *VOLL* · *TEILWEISE* · *FEHLT* · *PRÜFUNG OFFEN*. Die Werte stammen aus dem Analysebericht; nach dem unabhängigen Review (Befund A01) und dem unabhängigen Nachreview (N01, N04–N06, N10) wurden einzelne Einstufungen am Code und an den amtlichen Quellen nachgeprüft und korrigiert (Abschnitte 3a und 3b). Für eine Kompetenz mit eingeschränktem Prüfumfang darf künftig höchstens „VOLL (eingeschränkter Zielumfang)“ angegeben werden; eine vollständige Abdeckung der ursprünglichen amtlichen Kompetenz wird dadurch nicht behauptet.
 
 **Dimension 4 – Fachliche Freigabe:** *Offen* · *Korrekturbedarf* (mindestens ein Qualitätsbefund aus `REQUIREMENTS.md` betrifft die abdeckende Familie; die Regel gilt gleichermaßen für die Ergänzungen in Abschnitt 8) · *Fachlich freigegeben* (nur bei ausdrücklicher Freigabe des Game Directors; derzeit GW6-04 und GW6-05, M-F4).
 
@@ -44,13 +44,13 @@ Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Di
 |---|---|---|---|
 | Z | Zahleneingabe (ganze Zahl oder Dezimalzahl) | vorhandener Antwortvertrag | vorhanden |
 | B | Brucheingabe | vorhandener Antwortvertrag | vorhanden |
-| A | Auswahl aus vorgegebenen Antworten (auch Abbildungen, Begründungen, Darstellungen) | vorhandener Antwortvertrag; E-05a–c, e–g, i | vorhanden (Single Choice) |
-| K | Koordinatenpaar eingeben | E-05b, E-05d | nicht vorhanden (AF06) |
-| G | Punkt durch Antippen im Gitternetz bestimmen | E-05b, E-05d | nicht vorhanden (AF07) |
-| R | Konstruktionsschritte in die richtige Reihenfolge bringen | E-05a | nicht vorhanden (AF09) |
-| L | strukturierte Lösungsmenge (vorgegebene Mengenklammern, Eingabefeld, Auswahl der leeren Menge) | E-05k | nicht vorhanden (AF05) |
-| E | fehlende Werte oder Einträge in Diagramm oder Baumdiagramm ergänzen | E-05e, E-05f | nicht vorhanden (AF10) |
-| M | gemischte Zahl in drei getrennten Feldern (Ganzzahlanteil, Zähler, Nenner) | K-N | nicht vorhanden (AF18) |
+| A | Auswahl aus vorgegebenen Antworten (auch Abbildungen, Begründungen, Darstellungen) | vorhandener Antwortvertrag; E-05a–c, e–g, i | vorhanden (Single Choice, Abbildungen als Optionen seit GK-1) |
+| K | Koordinatenpaar eingeben | E-05b, E-05d | vorhanden (W2-4, AF06) |
+| G | Punkt durch Antippen im Gitternetz bestimmen | E-05b, E-05d | vorhanden (GK-1, AF07) |
+| R | Konstruktionsschritte in die richtige Reihenfolge bringen | E-05a | vorhanden (GK-1, AF09) |
+| L | strukturierte Lösungsmenge (vorgegebene Mengenklammern, Eingabefeld, Auswahl der leeren Menge) | E-05k | vorhanden (GK-1, AF05) |
+| E | fehlende Werte oder Einträge in Diagramm oder Baumdiagramm ergänzen | E-05e, E-05f | vorhanden (Zahl oder mehrere Felder, GK-1, AF08/AF10) |
+| M | gemischte Zahl in drei getrennten Feldern (Ganzzahlanteil, Zähler, Nenner) | K-N | vorhanden (GK-1, AF18) |
 
 Die Anforderungen AF01–AF20 und die Qualitätsbefunde Q01–Q18 stehen in `REQUIREMENTS.md`.
 
@@ -61,15 +61,15 @@ Statuszählungen nach Kompetenzen; sie sind ungewichtet und keine Aussage über 
 
 | Umfang | Kompetenzen | VOLL | TEILWEISE | FEHLT | PRÜFUNG OFFEN |
 |---|---:|---:|---:|---:|---:|
-| Amtlicher Quellenkatalog Jgst. 5 | 50 | 12 | 12 | 26 | 0 |
-| Amtlicher Quellenkatalog Jgst. 6 | 55 | 11 | 22 | 22 | 0 |
-| **Amtlicher Quellenkatalog gesamt** | 105 | 23 | 34 | 48 | 0 |
+| Amtlicher Quellenkatalog Jgst. 5 | 50 | 47 | 0 | 3 | 0 |
+| Amtlicher Quellenkatalog Jgst. 6 | 55 | 55 | 0 | 0 | 0 |
+| **Amtlicher Quellenkatalog gesamt** | 105 | 102 | 0 | 3 | 0 |
 | davon bewusst ausgeschlossen (E-05h) | 3 | 0 | 0 | 3 | 0 |
-| **Amtlicher GMA-Zielumfang** | 102 | 23 | 34 | 45 | 0 |
-| davon verpflichtend vorgesehen | 95 | 23 | 34 | 38 | 0 |
-| davon bewusst eingeschränkter Prüfumfang | 7 | 0 | 0 | 7 | 0 |
-| **Zugelassene Ergänzungen** (EZ-01 bis EZ-06, kein amtliches Grundwissen) | 6 | 4 | 2 | 0 | 0 |
-| **Gesamter GMA-Zielumfang** | 108 | 27 | 36 | 45 | 0 |
+| **Amtlicher GMA-Zielumfang** | 102 | 102 | 0 | 0 | 0 |
+| davon verpflichtend vorgesehen | 95 | 95 | 0 | 0 | 0 |
+| davon bewusst eingeschränkter Prüfumfang | 7 | 7 (nur eingeschränkter Zielumfang) | 0 | 0 | 0 |
+| **Zugelassene Ergänzungen** (EZ-01 bis EZ-06, kein amtliches Grundwissen) | 6 | 6 | 0 | 0 | 0 |
+| **Gesamter GMA-Zielumfang** | 108 | 108 | 0 | 0 | 0 |
 
 „VOLL“ und „TEILWEISE“ bei den Ergänzungen beziehen sich auf den ergänzenden Inhalt selbst (Abschnitt 8); die Abdeckung des amtlichen Grundwissens erhöht sich dadurch nicht.
 
@@ -77,32 +77,34 @@ Statuszählungen nach Kompetenzen; sie sind ungewichtet und keine Aussage über 
 
 | Hauptlehrkraft | amtlicher Zielumfang | davon eingeschränkt | Ergänzungen | **Gesamt** | VOLL | TEILWEISE | FEHLT | PRÜFUNG OFFEN | Generatorfamilien mit Hauptbezug |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Herr Ziffer | 19 | 0 | 0 | 19 | 4 | 8 | 7 | 0 | M05-INT-01/02/03; M06-ALG-02 nur teilweise (GW5-07/08) |
-| Frau Bruchmann | 8 | 0 | 0 | 8 | 1 | 3 | 4 | 0 | M06-FRAC-01/02 |
-| Herr Komma | 22 | 1 | 1 (EZ-03) | 23 | 7 | 10 | 6 | 0 | M06-PROP-01/02/03, M05-GRO-05 |
-| Frau Maß | 7 | 0 | 2 (EZ-01, EZ-02) | 9 | 6 | 3 | 0 | 0 | M05-GRO-01/02/03/04 |
-| Herr Winkel | 17 | 4 | 0 | 17 | 0 | 1 | 16 | 0 | keine (M06-PROP-01 nur teilweise für GW5-34) |
-| Frau Kubik | 15 | 1 | 3 (EZ-04 bis EZ-06) | 18 | 9 | 3 | 6 | 0 | M05-GEO-01/02/03, M06-GEO-01 bis 06 |
-| Herr Unbekannt | 9 | 0 | 0 | 9 | 0 | 8 | 1 | 0 | M06-ALG-01/02/03; M06-PROP-01 nur teilweise (GW6-39) |
-| Frau Zufall | 5 | 1 | 0 | 5 | 0 | 0 | 5 | 0 | keine |
-| **Summe** | 102 | 7 | 6 | **108** | 27 | 36 | 45 | 0 | – |
+| Herr Ziffer | 19 | 0 | 0 | 19 | 19 | 0 | 0 | 0 | M05-INT-01/02/03, M05-GW-01 bis 07 |
+| Frau Bruchmann | 8 | 0 | 0 | 8 | 8 | 0 | 0 | 0 | M06-FRAC-01/02/03, M06-GW-01 bis 04 |
+| Herr Komma | 22 | 1 | 1 (EZ-03) | 23 | 23 | 0 | 0 | 0 | M06-PROP-01/02/03, M05-GRO-05, M06-GW-05 bis 11 |
+| Frau Maß | 7 | 0 | 2 (EZ-01, EZ-02) | 9 | 9 | 0 | 0 | 0 | M05-GRO-01/02/03/04, M05-GW-09, M05-GW-10 |
+| Herr Winkel | 17 | 4 | 0 | 17 | 17 | 0 | 0 | 0 | M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01, M06-SYM-01/02, M06-KON-01, M05-GW-11, M06-GW-15, M06-GW-16 |
+| Frau Kubik | 15 | 1 | 3 (EZ-04 bis EZ-06) | 18 | 18 | 0 | 0 | 0 | M05-GEO-01/02/03, M06-GEO-01 bis 06, M05-GW-08, M05-GW-13, M06-GW-12 bis 14 |
+| Herr Unbekannt | 9 | 0 | 0 | 9 | 9 | 0 | 0 | 0 | M06-ALG-01/02/03, M06-GW-17 bis 19 |
+| Frau Zufall | 5 | 1 | 0 | 5 | 5 | 0 | 0 | 0 | M05-DAT-01 bis 04, M05-KOM-01, M05-GW-12 |
+| **Summe** | 102 | 7 | 6 | **108** | 108 | 0 | 0 | 0 | – |
 
-Ohne Ergänzungen (nur amtlicher Zielumfang) gelten die Abdeckungswerte VOLL 23, TEILWEISE 34, FEHLT 45, PRÜFUNG OFFEN 0; von den Ergänzungen sind vier VOLL (Herr Komma +1, Frau Maß +1, Frau Kubik +2) und zwei TEILWEISE (Frau Maß: EZ-01; Frau Kubik: EZ-06).
+Ohne Ergänzungen (nur amtlicher Zielumfang) sind 102 Kompetenzen VOLL, davon sieben nur im eingeschränkten Zielumfang (Abschnitt 6).
+
+**Abgleich GK (22.12.2026):** Vor dem Ausbau ergab der erneute Abgleich am Code (`main` 6591f8b, 41 Familien) 43 VOLL, 43 TEILWEISE und 22 FEHLT; die hier zuvor genannten Werte 27/36/45 enthielten die Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3) und M06-FRAC-03 noch nicht. Die 32 Familien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` schließen die 65 Lücken. Der Abgleich ist technisch (Aufgabenhandlung vorhanden und getestet) und **keine fachliche Freigabe**. Solange die GK-Aufträge gesperrt sind, begegnen den Schülerinnen und Schülern im Spiel weiterhin nur die 43 vorher voll abgedeckten Kompetenzen vollständig.
 
 | Jgst. | Lernbereich | Kompetenzen | ausgeschlossen | VOLL | TEILWEISE | FEHLT | PRÜFUNG OFFEN |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 5 | LB 1 – Natürliche Zahlen | 15 | 3 | 0 | 5 | 10 | 0 |
-| 5 | LB 2 – Ganze Zahlen | 8 | 0 | 4 | 3 | 1 | 0 |
-| 5 | LB 3 – Geometrische Grundvorstellungen | 12 | 0 | 0 | 1 | 11 | 0 |
-| 5 | LB 4 – Größen | 7 | 0 | 5 | 2 | 0 | 0 |
-| 5 | LB 5 – Umfang und Flächeninhalt | 4 | 0 | 3 | 1 | 0 | 0 |
-| 5 | LB 6 – Auswertung von Daten | 4 | 0 | 0 | 0 | 4 | 0 |
-| 6 | LB 1 – Rationale Zahlen | 19 | 0 | 1 | 8 | 10 | 0 |
-| 6 | LB 2 – Achsenspiegelung und Symmetrie | 7 | 0 | 0 | 0 | 7 | 0 |
-| 6 | LB 3 – Flächeninhalt | 5 | 0 | 4 | 1 | 0 | 0 |
-| 6 | LB 4 – Raumgeometrie | 4 | 0 | 0 | 0 | 4 | 0 |
-| 6 | LB 5 – Terme und Gleichungen | 9 | 0 | 0 | 8 | 1 | 0 |
-| 6 | LB 6 – Direkte Proportionalität | 11 | 0 | 6 | 5 | 0 | 0 |
+| 5 | LB 1 – Natürliche Zahlen | 15 | 3 | 12 | 0 | 3 (ausgeschlossen) | 0 |
+| 5 | LB 2 – Ganze Zahlen | 8 | 0 | 8 | 0 | 0 | 0 |
+| 5 | LB 3 – Geometrische Grundvorstellungen | 12 | 0 | 12 | 0 | 0 | 0 |
+| 5 | LB 4 – Größen | 7 | 0 | 7 | 0 | 0 | 0 |
+| 5 | LB 5 – Umfang und Flächeninhalt | 4 | 0 | 4 | 0 | 0 | 0 |
+| 5 | LB 6 – Auswertung von Daten | 4 | 0 | 4 | 0 | 0 | 0 |
+| 6 | LB 1 – Rationale Zahlen | 19 | 0 | 19 | 0 | 0 | 0 |
+| 6 | LB 2 – Achsenspiegelung und Symmetrie | 7 | 0 | 7 | 0 | 0 | 0 |
+| 6 | LB 3 – Flächeninhalt | 5 | 0 | 5 | 0 | 0 | 0 |
+| 6 | LB 4 – Raumgeometrie | 4 | 0 | 4 | 0 | 0 | 0 |
+| 6 | LB 5 – Terme und Gleichungen | 9 | 0 | 9 | 0 | 0 | 0 |
+| 6 | LB 6 – Direkte Proportionalität | 11 | 0 | 11 | 0 | 0 | 0 |
 
 Fachliche Freigabe (Stand 16.12.2026: GW6-04 und GW6-05 freigegeben, M-F4):
 
@@ -116,6 +118,8 @@ Fachliche Freigabe (Stand 16.12.2026: GW6-04 und GW6-05 freigegeben, M-F4):
 *Änderung nach der fachlichen Abnahme (M-F4, 16.12.2026):* GW6-04 und GW6-05 wechseln von „Korrekturbedarf“ zu „Fachlich freigegeben“. Q16 ist behoben (MA-1), der Game Director hat die Prüfvorlage des Rezepts `frau-bruchmann-s1` abgenommen (M-F1) und die beiden Kompetenzen ausdrücklich fachlich freigegeben. Technische Abdeckung (Dimension 3) und offene Anforderungen bleiben unverändert, insbesondere die Eingabe gemischter Zahlen für GW6-05 (AF18).
 
 *Nachtrag Q-Befunde (16.12.2026, ohne Statusänderung):* In der Spalte „Q-Befunde“ ist der Bearbeitungsstand von Q11, Q15 und Q16 vermerkt. Q11 ist mit MB-4 korrigiert (kein sichtbares „umgekehrt proportional“, auch nicht als Distraktor), Q15 mit MB-2 für das Literzeichen (ℓ, mℓ, hℓ); dℓ, cℓ und das Jahr bleiben offen (AF12). Beide Korrekturen sind mit der Freischaltung der Aufträge angenommen (M-F5). Q16 ist behoben und abgenommen (MA-1, M-F1, M-F4). Eine fachliche Freigabe der betroffenen Katalogeinträge hat der Game Director nicht erteilt; ihr Status bleibt „Korrekturbedarf“, weil Q12, Q13, Q14, Q18, Q02 sowie die offenen Teile von Q15 weiter gelten oder die Freigabe aussteht. Die Zählung oben ist unverändert.
+
+*Nachtrag (22.12.2026, ohne Statusänderung):* Q01–Q18 sind fachlich abgenommen, bei Q15 nur das Literzeichen (FF-F3); die Aufgaben der bisherigen Familien sind fachlich freigegeben (FF-F4). Der Status „Korrekturbedarf“ der betroffenen Kompetenzen wird erst mit ihrer Einzelprüfung geändert.
 
 *Änderung gegenüber dem ersten Stand von D27 (22 Korrekturbedarf):* GW6-04 und GW6-05 wechseln von „Offen“ zu „Korrekturbedarf“, weil der neue Qualitätsbefund Q16 (sichtbarer Begriff „ggT“, Entscheidung K-O) ihre abdeckenden Familien M06-FRAC-01 und M06-FRAC-02 betrifft (Regel in Dimension 4). Alle übrigen Freigabestatus sind unverändert.
 
@@ -176,32 +180,32 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW5-01 | 5 | LB 1 | Zahlenmengen ℕ, ℕ₀, ℤ, Grundmenge G, Lösungsmenge L und leere Menge kennen; Zeichen ∈, ∉, =, ≠, <, ≤, >, ≥ verwenden | GI 5 S. 2 | verpflichtend | Herr Ziffer | A | M06-ALG-03 (Grundmengenprüfung) | TEILWEISE | Zugehörigkeit zu ℕ/ℕ₀/ℤ, ∈/∉, Vergleichszeichen | – | – | Offen |
-| GW5-02 | 5 | LB 1 | Fachbegriffe der Grundrechenarten (Summand/Summe, Minuend/Subtrahend/Differenz, Faktor/Produkt, Dividend/Divisor/Quotient) zuordnen | GI 5 S. 2 | verpflichtend | Herr Ziffer | A | – | FEHLT | Begriffszuordnung | – | – | Offen |
-| GW5-03 | 5 | LB 1 | Potenz, Basis und Exponent benennen; Potenzen natürlicher Zahlen berechnen | GI 5 S. 2 | verpflichtend | Herr Ziffer | Z, A | – | FEHLT | Potenzwerte, Basis/Exponent | kleine Basen und Exponenten (ohne Taschenrechner, E-07) | – | Offen |
-| GW5-04 | 5 | LB 1 | Quadratzahlen 1² bis 20² sicher abrufen | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z | – | FEHLT | Abruf, auch rückwärts | – | – | Offen |
-| GW5-05 | 5 | LB 1 | Rechnen mit 0; Division durch 0 ist nicht definiert | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z, A | M05-INT-01/02/03 (0 als Operand) | TEILWEISE | „Division durch 0 nicht definiert“ | Antwort „nicht definiert“ nur als Auswahl darstellbar | – | Offen |
-| GW5-06 | 5 | LB 1 | Rechenreihenfolge: Klammern von innen nach außen (auch eckige), Potenz vor Punkt vor Strich | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z | M05-INT-03 | TEILWEISE | Potenzen, eckige Klammern in ℕ₀ | – | Q01 | Korrekturbedarf |
-| GW5-07 | 5 | LB 1 | Kommutativ- und Assoziativgesetz zum vorteilhaften Rechnen nutzen | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z, A | M06-ALG-02 | TEILWEISE | vorteilhaftes Rechnen mit Zahlen | GI 5: mit Zahlen; ALG-02 arbeitet mit Variablen | – | Offen |
-| GW5-08 | 5 | LB 1 | Distributivgesetz (Multiplikation und Division über Summe und Differenz) zum vorteilhaften Rechnen nutzen | GI 5 S. 4 | verpflichtend | Herr Ziffer | Z, A | M06-ALG-02 | TEILWEISE | Zahlenbeispiele, Divisionsformen | – | – | Offen |
-| GW5-09 | 5 | LB 1 | Natürliche Zahlen auf Zehner, Hunderter, Tausender … runden | GI 5 S. 4 | verpflichtend | Herr Ziffer | Z | – | FEHLT | Rundungsaufgaben | Rundungsstelle eindeutig angeben; exakte Prüfung, keine Toleranz (E-05j) | – | Offen |
-| GW5-10 | 5 | LB 1 | Primzahlen erkennen; die ersten zehn Primzahlen kennen | GI 5 S. 4 | verpflichtend | Herr Ziffer | A, Z | – | FEHLT | Erkennen, Angeben | 1 ist keine Primzahl | – | Offen |
+| GW5-01 | 5 | LB 1 | Zahlenmengen ℕ, ℕ₀, ℤ, Grundmenge G, Lösungsmenge L und leere Menge kennen; Zeichen ∈, ∉, =, ≠, <, ≤, >, ≥ verwenden | GI 5 S. 2 | verpflichtend | Herr Ziffer | A | M06-ALG-03 (Grundmengenprüfung); M05-GW-01 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-02 | 5 | LB 1 | Fachbegriffe der Grundrechenarten (Summand/Summe, Minuend/Subtrahend/Differenz, Faktor/Produkt, Dividend/Divisor/Quotient) zuordnen | GI 5 S. 2 | verpflichtend | Herr Ziffer | A | M05-GW-01 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-03 | 5 | LB 1 | Potenz, Basis und Exponent benennen; Potenzen natürlicher Zahlen berechnen | GI 5 S. 2 | verpflichtend | Herr Ziffer | Z, A | M05-GW-02 (GK, gesperrt) | VOLL | – | kleine Basen und Exponenten (ohne Taschenrechner, E-07) | – | Offen |
+| GW5-04 | 5 | LB 1 | Quadratzahlen 1² bis 20² sicher abrufen | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z | M05-GW-02 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-05 | 5 | LB 1 | Rechnen mit 0; Division durch 0 ist nicht definiert | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z, A | M05-INT-01/02/03 (0 als Operand); M05-GW-05 (GK, gesperrt) | VOLL | – | Antwort „nicht definiert“ nur als Auswahl darstellbar | – | Offen |
+| GW5-06 | 5 | LB 1 | Rechenreihenfolge: Klammern von innen nach außen (auch eckige), Potenz vor Punkt vor Strich | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z | M05-INT-03; M05-GW-02 (GK, gesperrt) | VOLL | – | – | Q01 | Korrekturbedarf |
+| GW5-07 | 5 | LB 1 | Kommutativ- und Assoziativgesetz zum vorteilhaften Rechnen nutzen | GI 5 S. 3 | verpflichtend | Herr Ziffer | Z, A | M06-ALG-02; M05-GW-05 (GK, gesperrt) | VOLL | – | GI 5: mit Zahlen; ALG-02 arbeitet mit Variablen | – | Offen |
+| GW5-08 | 5 | LB 1 | Distributivgesetz (Multiplikation und Division über Summe und Differenz) zum vorteilhaften Rechnen nutzen | GI 5 S. 4 | verpflichtend | Herr Ziffer | Z, A | M06-ALG-02; M05-GW-05 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-09 | 5 | LB 1 | Natürliche Zahlen auf Zehner, Hunderter, Tausender … runden | GI 5 S. 4 | verpflichtend | Herr Ziffer | Z | M05-GW-03 (GK, gesperrt) | VOLL | – | Rundungsstelle eindeutig angeben; exakte Prüfung, keine Toleranz (E-05j) | – | Offen |
+| GW5-10 | 5 | LB 1 | Primzahlen erkennen; die ersten zehn Primzahlen kennen | GI 5 S. 4 | verpflichtend | Herr Ziffer | A, Z | M05-GW-04 (GK, gesperrt) | VOLL | – | 1 ist keine Primzahl | – | Offen |
 | GW5-11 | 5 | LB 1 | Natürliche Zahlen in Primfaktoren zerlegen, auch in Potenzschreibweise | GI 5 S. 4 | ausgeschlossen | – | – | – | FEHLT | – (ausgeschlossen) | bewusst ausgeschlossen (E-05h) | – | Offen |
-| GW5-12 | 5 | LB 1 | Teilbarkeit durch 2, 3, 5, 9, 25 und durch Stufenzahlen entscheiden | GI 5 S. 5 | verpflichtend | Herr Ziffer | A, Z | – | FEHLT | Ja/Nein-Entscheidung, Ziffer ergänzen | 4 und 6 nicht in den GI | – | Offen |
+| GW5-12 | 5 | LB 1 | Teilbarkeit durch 2, 3, 5, 9, 25 und durch Stufenzahlen entscheiden | GI 5 S. 5 | verpflichtend | Herr Ziffer | A, Z | M05-GW-04 (GK, gesperrt) | VOLL | – | 4 und 6 nicht in den GI | – | Offen |
 | GW5-13 | 5 | LB 1 | Teilermengen angeben; ggT über Teilermengen bestimmen | GI 5 S. 5 | ausgeschlossen | – | – | – | FEHLT | – (ausgeschlossen) | bewusst ausgeschlossen (E-05h); interner ggT zum Kürzen unberührt | – | Offen |
 | GW5-14 | 5 | LB 1 | Vielfachenmengen angeben; kgV über Vielfachenmengen bestimmen | GI 5 S. 5 | ausgeschlossen | – | – | – | FEHLT | – (ausgeschlossen) | bewusst ausgeschlossen (E-05h) | – | Offen |
-| GW5-15 | 5 | LB 1 | Anzahl von Möglichkeiten mit Baumdiagramm bestimmen (Zählprinzip) | GI 5 S. 19 | verpflichtend | Frau Zufall | Z, A, E | M05-KOM-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Anzahl bestimmen, Baumdiagramm auswerten, auswählen, ergänzen | kein Baumdiagrammeditor (E-05f) | – | Offen |
+| GW5-15 | 5 | LB 1 | Anzahl von Möglichkeiten mit Baumdiagramm bestimmen (Zählprinzip) | GI 5 S. 19 | verpflichtend | Frau Zufall | Z, A, E | M05-KOM-01 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | kein Baumdiagrammeditor (E-05f) | – | Offen |
 
 #### LB 2 – Ganze Zahlen
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW5-16 | 5 | LB 2 | Ganze Zahlen an der Zahlengeraden darstellen und vergleichen; Gegenzahl bestimmen | GI 5 S. 13 | verpflichtend | Herr Ziffer | Z, A | M05-INT-01 (Niveau 2) | TEILWEISE | Gegenzahl, Ordnen, Ablesen an der Zahlengeraden | – | – | Offen |
-| GW5-17 | 5 | LB 2 | Betrag einer ganzen Zahl angeben | GI 5 S. 13 | verpflichtend | Herr Ziffer | Z | – | FEHLT | Betrag bestimmen | – | – | Offen |
-| GW5-18 | 5 | LB 2 | Vorzeichen und Rechenzeichen unterscheiden | GI 5 S. 13 | verpflichtend | Herr Ziffer | A | M05-INT-01 (implizit) | TEILWEISE | ausdrückliche Unterscheidung | – | – | Offen |
+| GW5-16 | 5 | LB 2 | Ganze Zahlen an der Zahlengeraden darstellen und vergleichen; Gegenzahl bestimmen | GI 5 S. 13 | verpflichtend | Herr Ziffer | Z, A | M05-INT-01 (Niveau 2); M05-GW-06 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-17 | 5 | LB 2 | Betrag einer ganzen Zahl angeben | GI 5 S. 13 | verpflichtend | Herr Ziffer | Z | M05-GW-06 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-18 | 5 | LB 2 | Vorzeichen und Rechenzeichen unterscheiden | GI 5 S. 13 | verpflichtend | Herr Ziffer | A | M05-INT-01 (implizit); M05-GW-07 (GK, gesperrt) | VOLL | – | – | – | Offen |
 | GW5-19 | 5 | LB 2 | Ganze Zahlen addieren | GI 5 S. 13–14 | verpflichtend | Herr Ziffer | Z | M05-INT-01 | VOLL | – | – | – | Offen |
 | GW5-20 | 5 | LB 2 | Subtrahieren als Addieren der Gegenzahl | GI 5 S. 14 | verpflichtend | Herr Ziffer | Z | M05-INT-01 | VOLL | – | – | – | Offen |
-| GW5-21 | 5 | LB 2 | Klammern um Vorzeichen auflösen, Summen vereinfacht schreiben | GI 5 S. 14 | verpflichtend | Herr Ziffer | Z | M05-INT-01 (Niveau 3) | TEILWEISE | Auflösen von Vorzeichenklammern ausdrücklich | – | – | Offen |
+| GW5-21 | 5 | LB 2 | Klammern um Vorzeichen auflösen, Summen vereinfacht schreiben | GI 5 S. 14 | verpflichtend | Herr Ziffer | Z | M05-INT-01 (Niveau 3); M05-GW-07 (GK, gesperrt) | VOLL | – | – | – | Offen |
 | GW5-22 | 5 | LB 2 | Vorzeichenregeln für Multiplikation und Division | GI 5 S. 15 | verpflichtend | Herr Ziffer | Z | M05-INT-02 | VOLL | – | – | – | Offen |
 | GW5-23 | 5 | LB 2 | Rechenreihenfolge und Rechengesetze auf ganze Zahlen anwenden | GI 5 S. 3, 13–15 | verpflichtend | Herr Ziffer | Z | M05-INT-03 | VOLL | – | – | Q01 | Korrekturbedarf |
 
@@ -209,18 +213,18 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW5-24 | 5 | LB 3 | Punkt, Strecke, Halbgerade und Gerade unterscheiden und bezeichnen; Zugehörigkeit und Nichtzugehörigkeit eines Punkts zu einer Geraden mit ∈ und ∉ angeben | GI 5 S. 8 | verpflichtend | Herr Winkel | A | M05-FIG-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Bezeichnungen zuordnen (mit Abbildung); Lage eines Punkts zu einer Geraden mit ∈/∉ beurteilen | Notation nach E-03b | – | Offen |
-| GW5-25 | 5 | LB 3 | Parallel, nicht parallel, senkrecht, nicht senkrecht und Schnittpunkt erkennen und notieren | GI 5 S. 8 | verpflichtend | Herr Winkel | A | M05-FIG-02 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | ∥ und ⊥ sowie deren Verneinung erkennen und notieren | – | – | Offen |
-| GW5-26 | 5 | LB 3 | Abstand eines Punktes von einer Geraden als Länge des Lots | GI 5 S. 8 | verpflichtend | Herr Winkel | Z, A | M05-FIG-02 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Abstand im Gitter ablesen | kein Messen oder Zeichnen | – | Offen |
-| GW5-27 | 5 | LB 3 | Kreislinie, Mittelpunkt, Radius, Durchmesser, Kreisfläche und Kreissektor | GI 5 S. 9 | verpflichtend | Herr Winkel | Z, A | M05-FIG-03 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Beziehung r und d, Begriffe | keine Kreisberechnung (spätere Jgst.) | – | Offen |
-| GW5-28 | 5 | LB 3 | Dreiecksarten mit ihren Eigenschaften | GI 5 S. 9 | verpflichtend | Herr Winkel | A | M05-FIG-04 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Klassifizieren (mit Abbildung) | – | – | Offen |
-| GW5-29 | 5 | LB 3 | Vierecksarten (Quadrat, Rechteck, Raute, Parallelogramm, Drachenviereck, gleichschenkliges Trapez) mit Eigenschaften | GI 5 S. 10 | verpflichtend | Herr Winkel | A | M05-FIG-04 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Klassifizieren, Eigenschaften | Rautenseite a (E-03c) | – | Offen |
-| GW5-30 | 5 | LB 3 | Quader, Würfel, Prisma, Pyramide, Zylinder, Kegel und Kugel erkennen und benennen | GI 5 S. 10 | verpflichtend | Frau Kubik | A | – | FEHLT | Körper benennen (Abbildungstyp fehlt) | – | – | Offen |
-| GW5-31 | 5 | LB 3 | Scheitel, Schenkel und Bezeichnung von Winkeln gegen den Uhrzeigersinn | GI 5 S. 11 | verpflichtend | Herr Winkel | A | M05-WIN-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Scheitel, Schenkel, ∢ASB | – | – | Offen |
-| GW5-32 | 5 | LB 3 | Winkelarten (spitz, recht, stumpf, gestreckt, überstumpf, Vollwinkel) | GI 5 S. 11 | verpflichtend | Herr Winkel | A | M05-WIN-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Klassifizieren nach Größe | Messen und Zeichnen nur Fachlehrplan | – | Offen |
-| GW5-33 | 5 | LB 3 | Scheitelwinkel sind gleich groß, Nebenwinkel ergänzen sich zu 180° | GI 5 S. 11 | verpflichtend | Herr Winkel | Z | M05-WIN-02 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Winkelgröße berechnen | – | – | Offen |
-| GW5-34 | 5 | LB 3 | Punkte in allen vier Quadranten ablesen und eintragen; Ursprung | GI 5 S. 12 | verpflichtend | Herr Winkel | K, G | M05-KOS-01 (ZW, Prüfvorlage abgenommen ZW-F1); M06-PROP-01 (Niveau 2, nur I. Quadrant) | TEILWEISE | vier Quadranten, Koordinateneingabe, Eintragen | keine Zeichenwerkzeuge (E-05d) | – | Offen |
-| GW5-35 | 5 | LB 3 | Schrägbild von Würfel und Quader auf Karopapier | GI 5 S. 12 | eingeschränkt | Frau Kubik | A | – (M06-GEO-06 zeigt Schrägbilder) | FEHLT | Schrägbilder erkennen und beurteilen | eigenständiges Zeichnen bewusst nur teilweise abgedeckt (E-05c) | – | Offen |
+| GW5-24 | 5 | LB 3 | Punkt, Strecke, Halbgerade und Gerade unterscheiden und bezeichnen; Zugehörigkeit und Nichtzugehörigkeit eines Punkts zu einer Geraden mit ∈ und ∉ angeben | GI 5 S. 8 | verpflichtend | Herr Winkel | A | M05-FIG-01 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | Notation nach E-03b | – | Offen |
+| GW5-25 | 5 | LB 3 | Parallel, nicht parallel, senkrecht, nicht senkrecht und Schnittpunkt erkennen und notieren | GI 5 S. 8 | verpflichtend | Herr Winkel | A | M05-FIG-02 (ZW, Prüfvorlage abgenommen ZW-F1); M05-GW-11 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-26 | 5 | LB 3 | Abstand eines Punktes von einer Geraden als Länge des Lots | GI 5 S. 8 | verpflichtend | Herr Winkel | Z, A | M05-FIG-02 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | kein Messen oder Zeichnen | – | Offen |
+| GW5-27 | 5 | LB 3 | Kreislinie, Mittelpunkt, Radius, Durchmesser, Kreisfläche und Kreissektor | GI 5 S. 9 | verpflichtend | Herr Winkel | Z, A | M05-FIG-03 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | keine Kreisberechnung (spätere Jgst.) | – | Offen |
+| GW5-28 | 5 | LB 3 | Dreiecksarten mit ihren Eigenschaften | GI 5 S. 9 | verpflichtend | Herr Winkel | A | M05-FIG-04 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | – | – | Offen |
+| GW5-29 | 5 | LB 3 | Vierecksarten (Quadrat, Rechteck, Raute, Parallelogramm, Drachenviereck, gleichschenkliges Trapez) mit Eigenschaften | GI 5 S. 10 | verpflichtend | Herr Winkel | A | M05-FIG-04 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | Rautenseite a (E-03c) | – | Offen |
+| GW5-30 | 5 | LB 3 | Quader, Würfel, Prisma, Pyramide, Zylinder, Kegel und Kugel erkennen und benennen | GI 5 S. 10 | verpflichtend | Frau Kubik | A | M05-GW-08 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW5-31 | 5 | LB 3 | Scheitel, Schenkel und Bezeichnung von Winkeln gegen den Uhrzeigersinn | GI 5 S. 11 | verpflichtend | Herr Winkel | A | M05-WIN-01 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | – | – | Offen |
+| GW5-32 | 5 | LB 3 | Winkelarten (spitz, recht, stumpf, gestreckt, überstumpf, Vollwinkel) | GI 5 S. 11 | verpflichtend | Herr Winkel | A | M05-WIN-01 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | Messen und Zeichnen nur Fachlehrplan | – | Offen |
+| GW5-33 | 5 | LB 3 | Scheitelwinkel sind gleich groß, Nebenwinkel ergänzen sich zu 180° | GI 5 S. 11 | verpflichtend | Herr Winkel | Z | M05-WIN-02 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | – | – | Offen |
+| GW5-34 | 5 | LB 3 | Punkte in allen vier Quadranten ablesen und eintragen; Ursprung | GI 5 S. 12 | verpflichtend | Herr Winkel | K, G | M05-KOS-01 (ZW, Prüfvorlage abgenommen ZW-F1); M06-PROP-01 (Niveau 2, nur I. Quadrant); M05-GW-11 (GK, gesperrt) | VOLL | – | keine Zeichenwerkzeuge (E-05d) | – | Offen |
+| GW5-35 | 5 | LB 3 | Schrägbild von Würfel und Quader auf Karopapier | GI 5 S. 12 | eingeschränkt | Frau Kubik | A | M05-GW-08 (GK, gesperrt) | VOLL (eingeschränkter Zielumfang) | – | eigenständiges Zeichnen bewusst nur teilweise abgedeckt (E-05c) | – | Offen |
 
 #### LB 4 – Größen
 
@@ -228,17 +232,17 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GW5-36 | 5 | LB 4 | Größe als Maßzahl und Maßeinheit verstehen | GI 5 S. 6 | verpflichtend | Frau Maß | A | M05-GRO-01 | VOLL | – | – | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW5-37 | 5 | LB 4 | Geldbeträge in € und ct umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02 | VOLL | – | – | – | Offen |
-| GW5-38 | 5 | LB 4 | Zeiteinheiten a, d, h, min, s umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02 | TEILWEISE | Jahr (1 a = 365 d) | Schaltjahre unberücksichtigt (E-04); Monat weiterhin ausgeschlossen (T62) | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW5-38 | 5 | LB 4 | Zeiteinheiten a, d, h, min, s umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02; M05-GW-09 (GK, gesperrt) | VOLL | – | Schaltjahre unberücksichtigt (E-04); Monat weiterhin ausgeschlossen (T62) | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW5-39 | 5 | LB 4 | Masseneinheiten t, kg, g, mg umrechnen | GI 5 S. 6 | verpflichtend | Frau Maß | Z | M05-GRO-02 | VOLL | – | – | – | Offen |
 | GW5-40 | 5 | LB 4 | Längeneinheiten km, m, dm, cm, mm umrechnen | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-02 | VOLL | – | – | – | Offen |
-| GW5-41 | 5 | LB 4 | Hohlmaße hℓ, ℓ, dℓ, cℓ, mℓ umrechnen | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-02 | TEILWEISE | dℓ, cℓ; Zeichen ℓ | dℓ und cℓ gehören zum Zielumfang (E-04) | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW5-41 | 5 | LB 4 | Hohlmaße hℓ, ℓ, dℓ, cℓ, mℓ umrechnen | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-02; M05-GW-09 (GK, gesperrt) | VOLL | – | dℓ und cℓ gehören zum Zielumfang (E-04) | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW5-42 | 5 | LB 4 | Maßstab als Verkleinerung (1 : 25 000) und Vergrößerung (4 : 1) anwenden | GI 5 S. 7 | verpflichtend | Frau Maß | Z | M05-GRO-04 | VOLL | – | maßstabsgetreues Zeichnen nur Fachlehrplan (T65) | Q03 | Korrekturbedarf |
 
 #### LB 5 – Umfang und Flächeninhalt
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW5-43 | 5 | LB 5 | Flächeneinheiten km², ha, a, m², dm², cm², mm² umrechnen, auch gemischte Angaben | GI 5 S. 16 | verpflichtend | Frau Kubik | Z | M05-GEO-03 (Varianten „einheiten-einfach“, „mehrstufig-einheiten“), M05-GEO-02 (Niveau 3) | TEILWEISE | Umrechnung gemischter Flächenangaben (GI 5 S. 16: 5 km² 12 a = 50 012 a); Seiten in verschiedenen Längeneinheiten (M05-GEO-02 „einheiten-gemischt“) sind kein Nachweis | – | Q03, Q04 | Korrekturbedarf |
+| GW5-43 | 5 | LB 5 | Flächeneinheiten km², ha, a, m², dm², cm², mm² umrechnen, auch gemischte Angaben | GI 5 S. 16 | verpflichtend | Frau Kubik | Z | M05-GEO-03 (Varianten „einheiten-einfach“, „mehrstufig-einheiten“), M05-GEO-02 (Niveau 3); M05-GW-13 (GK, gesperrt) | VOLL | – | – | Q03, Q04 | Korrekturbedarf |
 | GW5-44 | 5 | LB 5 | Umfang von Rechteck und Quadrat berechnen | GI 5 S. 16 | verpflichtend | Frau Kubik | Z | M05-GEO-01 | VOLL | – | – | Q04 | Korrekturbedarf |
 | GW5-45 | 5 | LB 5 | Flächeninhalt von Rechteck und Quadrat berechnen | GI 5 S. 16 | verpflichtend | Frau Kubik | Z | M05-GEO-02 | VOLL | – | – | – | Offen |
 | GW5-46 | 5 | LB 5 | Flächeninhalt zusammengesetzter Figuren durch Zerlegen in Teilflächen bestimmen (GI 5 S. 16); Ergänzen als projektseitig zugelassener Lösungsweg | GI 5 S. 16 | verpflichtend | Frau Kubik | Z | M05-GEO-03 (Niveau 2: „l-form“; Niveau 3: „ergaenzung“, „aussparung“, „sachaufgabe-grundstueck“), M06-GEO-05 | VOLL | – | – | Q04 | Korrekturbedarf |
@@ -247,10 +251,10 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW5-47 | 5 | LB 6 | Daten in Säulen- und Balkendiagrammen ablesen und darstellen | GI 5 S. 17 | eingeschränkt | Frau Zufall | Z, A, E | M05-DAT-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Ablesen, Auswerten, Zuordnen, Ergänzen (Abbildungstyp fehlt) | eigenständiges Erstellen bewusst nur teilweise abgedeckt; kein Diagrammeditor (E-05e) | – | Offen |
-| GW5-48 | 5 | LB 6 | Anteile im Kreisdiagramm ablesen und deuten | GI 5 S. 17 | verpflichtend | Frau Zufall | Z, A, E | M05-DAT-02 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Anteile ablesen | kein Diagrammeditor (E-05e) | – | Offen |
-| GW5-49 | 5 | LB 6 | Entwicklungen im Liniendiagramm ablesen | GI 5 S. 18 | verpflichtend | Frau Zufall | Z, A, E | M05-DAT-03 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Ablesen, Veränderung | kein Diagrammeditor (E-05e) | – | Offen |
-| GW5-50 | 5 | LB 6 | Vierfeldertafel ausfüllen und auswerten | GI 5 S. 18 | verpflichtend | Frau Zufall | Z | M05-DAT-04 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | fehlende Felder bestimmen | – | – | Offen |
+| GW5-47 | 5 | LB 6 | Daten in Säulen- und Balkendiagrammen ablesen und darstellen | GI 5 S. 17 | eingeschränkt | Frau Zufall | Z, A, E | M05-DAT-01 (ZW, Prüfvorlage abgenommen ZW-F1); M05-GW-12 (GK, gesperrt) | VOLL (eingeschränkter Zielumfang) | – | eigenständiges Erstellen bewusst nur teilweise abgedeckt; kein Diagrammeditor (E-05e) | – | Offen |
+| GW5-48 | 5 | LB 6 | Anteile im Kreisdiagramm ablesen und deuten | GI 5 S. 17 | verpflichtend | Frau Zufall | Z, A, E | M05-DAT-02 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | kein Diagrammeditor (E-05e) | – | Offen |
+| GW5-49 | 5 | LB 6 | Entwicklungen im Liniendiagramm ablesen | GI 5 S. 18 | verpflichtend | Frau Zufall | Z, A, E | M05-DAT-03 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | kein Diagrammeditor (E-05e) | – | Offen |
+| GW5-50 | 5 | LB 6 | Vierfeldertafel ausfüllen und auswerten | GI 5 S. 18 | verpflichtend | Frau Zufall | Z | M05-DAT-04 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | – | – | Offen |
 
 ### Jahrgangsstufe 6 (GI 6, Stand 19.04.2024)
 
@@ -258,37 +262,37 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW6-01 | 6 | LB 1 | Zähler, Nenner; echte und unechte Brüche, gemischte Zahlen umwandeln | GI 6 S. 2 (Anwendung S. 3–4) | verpflichtend | Frau Bruchmann | B, M, A | – | FEHLT | echt/unecht, Umwandeln in gemischte Zahl | Eingabe gemischter Zahlen in drei Feldern entschieden (K-N), nicht implementiert (AF18) | – | Offen |
-| GW6-02 | 6 | LB 1 | Bruch als Teil eines Ganzen, Anteil mehrerer Ganzer, Quotient, relative Häufigkeit und Operator | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | M06-FRAC-01 (Niveau 2, Raster), M05-GRO-02 (Alltagsbruch) | TEILWEISE | Quotient, relativer Anteil, Operator | – | – | Offen |
-| GW6-03 | 6 | LB 1 | Bruchzahlen (auch negative) an der Zahlengeraden darstellen und vergleichen | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | – | FEHLT | Ablesen, Vergleichen | – | – | Offen |
+| GW6-01 | 6 | LB 1 | Zähler, Nenner; echte und unechte Brüche, gemischte Zahlen umwandeln | GI 6 S. 2 (Anwendung S. 3–4) | verpflichtend | Frau Bruchmann | B, M, A | M06-GW-01 (GK, gesperrt) | VOLL | – | Eingabe gemischter Zahlen in drei Feldern (K-N, AF18) mit GK-1 umgesetzt | – | Offen |
+| GW6-02 | 6 | LB 1 | Bruch als Teil eines Ganzen, Anteil mehrerer Ganzer, Quotient, relative Häufigkeit und Operator | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | M06-FRAC-01 (Niveau 2, Raster), M05-GRO-02 (Alltagsbruch); M06-GW-04 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-03 | 6 | LB 1 | Bruchzahlen (auch negative) an der Zahlengeraden darstellen und vergleichen | GI 6 S. 2 | verpflichtend | Frau Bruchmann | B, A | M06-GW-02 (GK, gesperrt) | VOLL | – | – | – | Offen |
 | GW6-04 | 6 | LB 1 | Brüche erweitern und kürzen | GI 6 S. 3 | verpflichtend | Frau Bruchmann | B | M06-FRAC-01 | VOLL | – | sichtbarer Begriff „ggT“ in Hinweisen und Musterlösungen zu ersetzen (K-O) | Q16 (behoben, abgenommen M-F1) | Fachlich freigegeben |
-| GW6-05 | 6 | LB 1 | Gleich- und ungleichnamige Brüche sowie gemischte Zahlen addieren und subtrahieren | GI 6 S. 3 (gemischte Zahl als Ergebnis) | verpflichtend | Frau Bruchmann | B, M | M06-FRAC-02 | TEILWEISE | gemischte Zahlen | Gemischte Zahlen als Operanden sind eine projektinterne Erweiterung der Zielhandlung (amtlich nur als Ergebnis belegt); Eingabe gemischter Zahlen entschieden (K-N), nicht implementiert (AF18); sichtbarer Begriff „ggT“ in Musterlösungen zu ersetzen (K-O) | Q16 (behoben, abgenommen M-F1) | Fachlich freigegeben |
-| GW6-06 | 6 | LB 1 | Brüche multiplizieren (auch mit ganzen Zahlen, gemischten Zahlen, negativen Brüchen) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | M06-FRAC-03 (MS-5, positive Brüche, nicht abgenommen) | FEHLT | vollständig | – | – | Offen |
-| GW6-07 | 6 | LB 1 | Brüche dividieren mit dem Kehrwert (auch gemischte Zahlen, negative Brüche) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | M06-FRAC-03 (MS-5, positive Brüche, nicht abgenommen) | FEHLT | vollständig | – | – | Offen |
-| GW6-08 | 6 | LB 1 | Stellenwerte z, h, t, zt von Dezimalzahlen | GI 6 S. 5 | verpflichtend | Herr Komma | Z, A | – | FEHLT | Ziffer an einer Stelle | – | – | Offen |
-| GW6-09 | 6 | LB 1 | Bruch in Dezimalzahl umwandeln (Stufenzahl-Nenner, Erweitern, Division); endliche und periodische Ergebnisse | GI 6 S. 5 | eingeschränkt | Herr Komma | Z, A | – | FEHLT | endliche Ergebnisse; periodische Darstellung erkennen und auswählen | keine Eingabe des Periodenstrichs; eigenständige Eingabe periodischer Dezimalzahlen nicht verpflichtend (E-05i) | – | Offen |
-| GW6-10 | 6 | LB 1 | Wichtige Bruchteile (1/2, 1/4, 3/4, 1/5, 1/10 …) als Dezimalzahl und Prozent kennen | GI 6 S. 5 (Dezimaldarstellung); Prozentbezüge ergänzend GI 6 S. 6, 8, 22 | verpflichtend | Herr Komma | Z, B, A | – | FEHLT | Zuordnen Bruch, Dezimalzahl, Prozent | – | – | Offen |
-| GW6-11 | 6 | LB 1 | Bruchteil einer Größe und das Ganze aus einem Bruchteil bestimmen | GI 6 S. 6 | verpflichtend | Frau Bruchmann | Z, B | M05-GRO-02 (Niveau 2), M05-GRO-05 | TEILWEISE | Ganzes aus Bruchteil | – | – | Offen |
-| GW6-12 | 6 | LB 1 | Prozent als Hundertstel; 1 %, 25 %, 315 % | GI 6 S. 6, S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 | TEILWEISE | Bruch ↔ Prozent, über 100 % | Überschneidung mit GW6-51 | – | Offen |
-| GW6-13 | 6 | LB 1 | Endliche Dezimalzahl in Bruch umwandeln und kürzen | GI 6 S. 7 | verpflichtend | Herr Komma | B | – | FEHLT | vollständig | – | – | Offen |
-| GW6-14 | 6 | LB 1 | Rein periodische Dezimalzahlen in Brüche umwandeln (wie im GI-Beispiel) | GI 6 S. 7 | verpflichtend | Herr Komma | B, A | – | FEHLT | vollständig | Umfang des GI-Beispiels fachlich prüfen; kein Periodenstrich-Eingabefeld (E-05i) | – | Offen |
-| GW6-15 | 6 | LB 1 | Dezimalzahlen auf Einer, Zehntel, Hundertstel runden, auch negative | GI 6 S. 7 | verpflichtend | Herr Komma | Z | – | FEHLT | vollständig | Rundungsstelle eindeutig angeben; exakte Prüfung, keine Toleranz (E-05j) | – | Offen |
-| GW6-16 | 6 | LB 1 | Darstellungswechsel grafisch, Bruch, Dezimalzahl und Prozent | GI 6 S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 (Niveau 2, Prozentstreifen), M06-FRAC-01 (Niveau 2) | TEILWEISE | Dezimalzahl ↔ Prozent ↔ Bruch | – | – | Offen |
-| GW6-17 | 6 | LB 1 | Dezimalzahlen addieren und subtrahieren | GI 6 S. 8 | verpflichtend | Herr Komma | Z | eingebettet (M06-ALG-01/03 Niveau 2, GRO) | TEILWEISE | eigenständiges Üben | – | – | Offen |
-| GW6-18 | 6 | LB 1 | Dezimalzahlen multiplizieren (Kommaregel) | GI 6 S. 8 | verpflichtend | Herr Komma | Z | eingebettet (M06-GEO-06 Niveau 2, PROP) | TEILWEISE | eigenständiges Üben | – | – | Offen |
-| GW6-19 | 6 | LB 1 | Durch Dezimalzahlen dividieren (Komma verschieben) | GI 6 S. 9 | verpflichtend | Herr Komma | Z | eingebettet: M06-ALG-03 (Niveau 2, Variante „loesen-dezimal“, Divisor ±k,5) | TEILWEISE | eigenständiges Üben; Divisoren mit anderen Dezimalstellen; Verfahren „Komma verschieben“ ausdrücklich | – | Q17 | Korrekturbedarf |
+| GW6-05 | 6 | LB 1 | Gleich- und ungleichnamige Brüche sowie gemischte Zahlen addieren und subtrahieren | GI 6 S. 3 (gemischte Zahl als Ergebnis) | verpflichtend | Frau Bruchmann | B, M | M06-FRAC-02; M06-GW-03 (GK, gesperrt) | VOLL | – | Gemischte Zahlen als Operanden sind eine projektinterne Erweiterung der Zielhandlung (amtlich nur als Ergebnis belegt); Eingabe gemischter Zahlen (K-N, AF18) mit GK-1 umgesetzt; sichtbarer Begriff „ggT“ in Musterlösungen zu ersetzen (K-O) | Q16 (behoben, abgenommen M-F1) | Fachlich freigegeben (nur M06-FRAC-02; M06-GW-03 offen) |
+| GW6-06 | 6 | LB 1 | Brüche multiplizieren (auch mit ganzen Zahlen, gemischten Zahlen, negativen Brüchen) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | M06-FRAC-03 (MS-5, positive Brüche, nicht abgenommen); M06-GW-03 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-07 | 6 | LB 1 | Brüche dividieren mit dem Kehrwert (auch gemischte Zahlen, negative Brüche) | GI 6 S. 4 | verpflichtend | Frau Bruchmann | B | M06-FRAC-03 (MS-5, positive Brüche, nicht abgenommen); M06-GW-03 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-08 | 6 | LB 1 | Stellenwerte z, h, t, zt von Dezimalzahlen | GI 6 S. 5 | verpflichtend | Herr Komma | Z, A | M06-GW-05 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-09 | 6 | LB 1 | Bruch in Dezimalzahl umwandeln (Stufenzahl-Nenner, Erweitern, Division); endliche und periodische Ergebnisse | GI 6 S. 5 | eingeschränkt | Herr Komma | Z, A | M06-GW-06, M06-GW-07 (GK, gesperrt) | VOLL (eingeschränkter Zielumfang) | – | keine Eingabe des Periodenstrichs; eigenständige Eingabe periodischer Dezimalzahlen nicht verpflichtend (E-05i) | – | Offen |
+| GW6-10 | 6 | LB 1 | Wichtige Bruchteile (1/2, 1/4, 3/4, 1/5, 1/10 …) als Dezimalzahl und Prozent kennen | GI 6 S. 5 (Dezimaldarstellung); Prozentbezüge ergänzend GI 6 S. 6, 8, 22 | verpflichtend | Herr Komma | Z, B, A | M06-GW-06 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-11 | 6 | LB 1 | Bruchteil einer Größe und das Ganze aus einem Bruchteil bestimmen | GI 6 S. 6 | verpflichtend | Frau Bruchmann | Z, B | M05-GRO-02 (Niveau 2), M05-GRO-05; M06-GW-04 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-12 | 6 | LB 1 | Prozent als Hundertstel; 1 %, 25 %, 315 % | GI 6 S. 6, S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03; M06-GW-06 (GK, gesperrt) | VOLL | – | Überschneidung mit GW6-51 | – | Offen |
+| GW6-13 | 6 | LB 1 | Endliche Dezimalzahl in Bruch umwandeln und kürzen | GI 6 S. 7 | verpflichtend | Herr Komma | B | M06-GW-06 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-14 | 6 | LB 1 | Rein periodische Dezimalzahlen in Brüche umwandeln (wie im GI-Beispiel) | GI 6 S. 7 | verpflichtend | Herr Komma | B, A | M06-GW-07 (GK, gesperrt) | VOLL | – | Umfang des GI-Beispiels fachlich prüfen; kein Periodenstrich-Eingabefeld (E-05i) | – | Offen |
+| GW6-15 | 6 | LB 1 | Dezimalzahlen auf Einer, Zehntel, Hundertstel runden, auch negative | GI 6 S. 7 | verpflichtend | Herr Komma | Z | M06-GW-08 (GK, gesperrt) | VOLL | – | Rundungsstelle eindeutig angeben; exakte Prüfung, keine Toleranz (E-05j) | – | Offen |
+| GW6-16 | 6 | LB 1 | Darstellungswechsel grafisch, Bruch, Dezimalzahl und Prozent | GI 6 S. 8 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 (Niveau 2, Prozentstreifen), M06-FRAC-01 (Niveau 2); M06-GW-06 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-17 | 6 | LB 1 | Dezimalzahlen addieren und subtrahieren | GI 6 S. 8 | verpflichtend | Herr Komma | Z | eingebettet (M06-ALG-01/03 Niveau 2, GRO); M06-GW-09 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-18 | 6 | LB 1 | Dezimalzahlen multiplizieren (Kommaregel) | GI 6 S. 8 | verpflichtend | Herr Komma | Z | eingebettet (M06-GEO-06 Niveau 2, PROP); M06-GW-09 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-19 | 6 | LB 1 | Durch Dezimalzahlen dividieren (Komma verschieben) | GI 6 S. 9 | verpflichtend | Herr Komma | Z | eingebettet: M06-ALG-03 (Niveau 2, Variante „loesen-dezimal“, Divisor ±k,5); M06-GW-09 (GK, gesperrt) | VOLL | – | – | Q17 | Korrekturbedarf |
 
 #### LB 2 – Achsenspiegelung und Symmetrie
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW6-20 | 6 | LB 2 | Punkte und Figuren an einer Achse spiegeln | GI 6 S. 10 | eingeschränkt | Herr Winkel | K, G, A | M06-SYM-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Bildpunkt bestimmen, Bildfigur auswählen | kein vollständiges freies Zeichnen (E-05b) | – | Offen |
-| GW6-21 | 6 | LB 2 | Eigenschaften der Achsenspiegelung: längen-, winkel-, geraden-, kreis- und parallelentreu; umkehrbar; Fixpunktgerade (Spiegelachse) und Fixgeraden; Original- und Bildfigur kongruent (daraus folgt Flächentreue); Umlaufsinn kehrt sich um; Verbindungsstrecke ⊥ Achse und von ihr halbiert | GI 6 S. 10 | verpflichtend | Herr Winkel | A | M06-SYM-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Aussagen beurteilen | – | – | Offen |
-| GW6-22 | 6 | LB 2 | Mittelsenkrechte einer Strecke konstruieren | GI 6 S. 11 | eingeschränkt | Herr Winkel | R, A | M06-KON-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Konstruktionsschritte ordnen, richtige Konstruktion wählen, Eigenschaften prüfen | kein interaktiver Zirkel, kein Lineal; eigenständige Konstruktion nicht vollständig abgedeckt (E-05a) | – | Offen |
-| GW6-23 | 6 | LB 2 | Senkrechte errichten und Lot fällen | GI 6 S. 11 | eingeschränkt | Herr Winkel | R, A | M06-KON-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | wie GW6-22 | wie GW6-22 (E-05a) | – | Offen |
-| GW6-24 | 6 | LB 2 | Winkelhalbierende konstruieren | GI 6 S. 12 | eingeschränkt | Herr Winkel | R, A | M06-KON-01 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | wie GW6-22 | wie GW6-22 (E-05a) | – | Offen |
-| GW6-25 | 6 | LB 2 | Achsensymmetrie gleichschenkliger, gleichschenklig-rechtwinkliger und gleichseitiger Dreiecke | GI 6 S. 12 | verpflichtend | Herr Winkel | Z, A | M06-SYM-02 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Achsenanzahl, Winkel 45° | – | – | Offen |
-| GW6-26 | 6 | LB 2 | Symmetrieachsen besonderer Vierecke angeben | GI 6 S. 12 | verpflichtend | Herr Winkel | Z, A | M06-SYM-02 (ZW, Prüfvorlage abgenommen ZW-F1) | FEHLT | Achsenanzahl | – | – | Offen |
+| GW6-20 | 6 | LB 2 | Punkte und Figuren an einer Achse spiegeln | GI 6 S. 10 | eingeschränkt | Herr Winkel | K, G, A | M06-SYM-01 (ZW, Prüfvorlage abgenommen ZW-F1); M06-GW-15 (GK, gesperrt) | VOLL (eingeschränkter Zielumfang) | – | kein vollständiges freies Zeichnen (E-05b) | – | Offen |
+| GW6-21 | 6 | LB 2 | Eigenschaften der Achsenspiegelung: längen-, winkel-, geraden-, kreis- und parallelentreu; umkehrbar; Fixpunktgerade (Spiegelachse) und Fixgeraden; Original- und Bildfigur kongruent (daraus folgt Flächentreue); Umlaufsinn kehrt sich um; Verbindungsstrecke ⊥ Achse und von ihr halbiert | GI 6 S. 10 | verpflichtend | Herr Winkel | A | M06-SYM-01 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | – | – | Offen |
+| GW6-22 | 6 | LB 2 | Mittelsenkrechte einer Strecke konstruieren | GI 6 S. 11 | eingeschränkt | Herr Winkel | R, A | M06-KON-01 (ZW, Prüfvorlage abgenommen ZW-F1); M06-GW-16 (GK, gesperrt) | VOLL (eingeschränkter Zielumfang) | – | kein interaktiver Zirkel, kein Lineal; eigenständige Konstruktion nicht vollständig abgedeckt (E-05a) | – | Offen |
+| GW6-23 | 6 | LB 2 | Senkrechte errichten und Lot fällen | GI 6 S. 11 | eingeschränkt | Herr Winkel | R, A | M06-KON-01 (ZW, Prüfvorlage abgenommen ZW-F1); M06-GW-16 (GK, gesperrt) | VOLL (eingeschränkter Zielumfang) | – | wie GW6-22 (E-05a) | – | Offen |
+| GW6-24 | 6 | LB 2 | Winkelhalbierende konstruieren | GI 6 S. 12 | eingeschränkt | Herr Winkel | R, A | M06-KON-01 (ZW, Prüfvorlage abgenommen ZW-F1); M06-GW-16 (GK, gesperrt) | VOLL (eingeschränkter Zielumfang) | – | wie GW6-22 (E-05a) | – | Offen |
+| GW6-25 | 6 | LB 2 | Achsensymmetrie gleichschenkliger, gleichschenklig-rechtwinkliger und gleichseitiger Dreiecke | GI 6 S. 12 | verpflichtend | Herr Winkel | Z, A | M06-SYM-02 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | – | – | Offen |
+| GW6-26 | 6 | LB 2 | Symmetrieachsen besonderer Vierecke angeben | GI 6 S. 12 | verpflichtend | Herr Winkel | Z, A | M06-SYM-02 (ZW, Prüfvorlage abgenommen ZW-F1) | VOLL | – | – | – | Offen |
 
 #### LB 3 – Flächeninhalt
 
@@ -296,7 +300,7 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GW6-27 | 6 | LB 3 | Flächeninhalt des Dreiecks A = ½ · g · h | GI 6 S. 13 | verpflichtend | Frau Kubik | Z, A | M06-GEO-01 | VOLL | – | Notation g/h bzw. a/h_a kontextabhängig (E-03a); Konsistenzprüfung offen (O14) | – | Offen |
 | GW6-28 | 6 | LB 3 | Flächeninhalt des Parallelogramms A = g · h | GI 6 S. 13 | verpflichtend | Frau Kubik | Z, A | M06-GEO-02 | VOLL | – | wie GW6-27 | – | Offen |
-| GW6-29 | 6 | LB 3 | Flächeninhalt des Trapezes A = ½ · (a + c) · h; Mittellinie m = ½ · (a + c) | GI 6 S. 13 | verpflichtend | Frau Kubik | Z | M06-GEO-03 | TEILWEISE | Mittellinie m | – | – | Offen |
+| GW6-29 | 6 | LB 3 | Flächeninhalt des Trapezes A = ½ · (a + c) · h; Mittellinie m = ½ · (a + c) | GI 6 S. 13 | verpflichtend | Frau Kubik | Z | M06-GEO-03; M06-GW-14 (GK, gesperrt) | VOLL | – | – | – | Offen |
 | GW6-30 | 6 | LB 3 | Flächeninhalt von Drachenviereck und Raute A = ½ · e · f | GI 6 S. 13 | verpflichtend | Frau Kubik | Z | M06-GEO-04 | VOLL | – | Rautenseite a (E-03c), Streckenlänge (E-03b) | Q04, Q05 | Korrekturbedarf |
 | GW6-31 | 6 | LB 3 | Oberfläche von Würfel und Quader; Netze | GI 6 S. 14 | verpflichtend | Frau Kubik | Z | M06-GEO-06 | VOLL | – | O für Oberfläche und Ursprung amtlich belegt | Q06 | Korrekturbedarf |
 
@@ -304,40 +308,40 @@ Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews ein
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW6-32 | 6 | LB 4 | Raumeinheiten m³, dm³, cm³, mm³ mit Umwandlungszahl 1000 (amtliche Reihe); projektinterne Erweiterung bis km³ (AF12) | GI 6 S. 15 | verpflichtend | Frau Kubik | Z | – | FEHLT | vollständig | – | – | Offen |
-| GW6-33 | 6 | LB 4 | Raummaß und Hohlmaß umrechnen (1 ℓ = 1 dm³, 1 mℓ = 1 cm³) | GI 6 S. 15 | verpflichtend | Frau Kubik | Z | – | FEHLT | vollständig (setzt dℓ und hℓ voraus) | Zielumfang nach E-04 | – | Offen |
-| GW6-34 | 6 | LB 4 | Volumen von Würfel und Quader V = a³; V = a · b · c | GI 6 S. 15 | verpflichtend | Frau Kubik | Z | – | FEHLT | vollständig (Schrägbilddarstellung wiederverwendbar) | – | – | Offen |
-| GW6-35 | 6 | LB 4 | Volumen und Oberfläche zusammengesetzter Quaderkörper | GI 6 S. 16 | verpflichtend | Frau Kubik | Z | – | FEHLT | vollständig | – | – | Offen |
+| GW6-32 | 6 | LB 4 | Raumeinheiten m³, dm³, cm³, mm³ mit Umwandlungszahl 1000 (amtliche Reihe); projektinterne Erweiterung bis km³ (AF12) | GI 6 S. 15 | verpflichtend | Frau Kubik | Z | M06-GW-12 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-33 | 6 | LB 4 | Raummaß und Hohlmaß umrechnen (1 ℓ = 1 dm³, 1 mℓ = 1 cm³) | GI 6 S. 15 | verpflichtend | Frau Kubik | Z | M06-GW-12 (GK, gesperrt) | VOLL | – | Zielumfang nach E-04 | – | Offen |
+| GW6-34 | 6 | LB 4 | Volumen von Würfel und Quader V = a³; V = a · b · c | GI 6 S. 15 | verpflichtend | Frau Kubik | Z | M06-GW-13 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-35 | 6 | LB 4 | Volumen und Oberfläche zusammengesetzter Quaderkörper | GI 6 S. 16 | verpflichtend | Frau Kubik | Z | M06-GW-13 (GK, gesperrt) | VOLL | – | – | – | Offen |
 
 #### LB 5 – Terme und Gleichungen
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW6-36 | 6 | LB 5 | Term mit Variable; zu jeder Variablen gehört eine Grundmenge | GI 6 S. 17 | verpflichtend | Herr Unbekannt | A | M06-ALG-03 (Niveau 2, Grundmengenprüfung) | TEILWEISE | Grundmenge bei Termen | – | Q07 | Korrekturbedarf |
-| GW6-37 | 6 | LB 5 | Termwerte für Einsetzungen aus G berechnen | GI 6 S. 17 | verpflichtend | Herr Unbekannt | Z, B | M06-ALG-01 | TEILWEISE | Grundmengenangabe | Malpunkt nach E-03d | Q07, Q08, Q09, Q12 | Korrekturbedarf |
-| GW6-38 | 6 | LB 5 | Numerische Wertetabelle zu einem Term anlegen | GI 6 S. 17 | verpflichtend | Herr Unbekannt | Z | M06-ALG-01 (Niveau 3, nur Ergänzen) | TEILWEISE | Wertetabelle selbstständig anlegen (x-Werte wählen, mehrere Termwerte berechnen und eintragen); bisher nur ein fehlender Termwert in vorbereiteter Tabelle | – | Q07, Q08 | Korrekturbedarf |
-| GW6-39 | 6 | LB 5 | Wertepaare im Koordinatensystem darstellen bzw. ablesen (grafische Wertetabelle) | GI 6 S. 17 | verpflichtend | Herr Unbekannt | K, G | M06-PROP-01 (Niveau 2, „graph-ablesen“, nur direkt proportionale Zuordnungen) | TEILWEISE | Ablesen vollständiger Wertepaare; Eintragen von Punkten; grafische Wertetabellen zu Termen allgemein (GI 6 S. 17: sieben Wertepaare auf einem Gitter) | Gitterkomponente wie GW5-34 (E-05d) | – | Offen |
-| GW6-40 | 6 | LB 5 | Terme zu Texten und Skizzen aufstellen | GI 6 S. 18 | verpflichtend | Herr Unbekannt | A | M06-ALG-01 (Zuordnung, Geometrie) | TEILWEISE | Term selbst aufstellen (nur Auswahl vorhanden) | keine freie Termeingabe vorgesehen | Q08, Q09 | Korrekturbedarf |
-| GW6-41 | 6 | LB 5 | Äquivalenz bezüglich G über Wertevergleich; Gegenbeispiel widerlegt sie | GI 6 S. 18 | verpflichtend | Herr Unbekannt | A, Z | M06-ALG-02 (Niveau 3, Gegenbeispiel) | TEILWEISE | Wertevergleich mit Tabelle; eigenständiges Bestimmen eines Gegenbeispiels und strukturierte Vervollständigung (AF19) | Begründungen nach E-05g und AF19; vorhanden ist nur die Auswahl eines vorgegebenen Gegenbeispiels (M06-ALG-02 „gegenbeispiel“), nicht dessen eigenständige Bestimmung | – | Offen |
-| GW6-42 | 6 | LB 5 | Termumformungen: Zusammenfassen (Beispiele GI 6 S. 19); Ausmultiplizieren und Ausklammern als aus den Rechengesetzen abgeleitete Aufgabenhandlungen (auch mit Potenzen, negativen Zahlen) | GI 6 S. 19; ergänzend GI 5 S. 4 (Distributivgesetz) und FLP M6 LB 5 | verpflichtend | Herr Unbekannt | A | M06-ALG-02 | TEILWEISE | nur Auswahl; ohne Potenzen | – | – | Offen |
-| GW6-43 | 6 | LB 5 | Äquivalenz von Gleichungen (gleiche Lösungsmenge bzgl. G) | GI 6 S. 19 | verpflichtend | Herr Unbekannt | A | – | FEHLT | äquivalente Gleichung auswählen | – | – | Offen |
-| GW6-44 | 6 | LB 5 | Gleichungen x + b = c und a · x = c lösen; Lösungsmenge unter G angeben, auch L = { }; Probe | GI 6 S. 19 (Quellenhinweis: amtliche Probe „−3 + 8 = −5“ ist ein Druckfehler, richtig −3 + 8 = 5) | verpflichtend | Herr Unbekannt | L, Z, B | M06-ALG-03 | TEILWEISE | Probe als eigene Aufgabenhandlung (bisher nur in der Musterlösung); leere Lösungsmenge beim Lösen selbst (bisher nur Auswahl in der Variante „grundmengenpruefung“) | Lösungsmenge nach E-05k; die strukturierte Eingabe nach AF05 ist Zielform und kein Abdeckungsmaßstab | Q10, Q17 | Korrekturbedarf |
+| GW6-36 | 6 | LB 5 | Term mit Variable; zu jeder Variablen gehört eine Grundmenge | GI 6 S. 17 | verpflichtend | Herr Unbekannt | A | M06-ALG-03 (Niveau 2, Grundmengenprüfung); M06-GW-17 (GK, gesperrt) | VOLL | – | – | Q07 | Korrekturbedarf |
+| GW6-37 | 6 | LB 5 | Termwerte für Einsetzungen aus G berechnen | GI 6 S. 17 | verpflichtend | Herr Unbekannt | Z, B | M06-ALG-01 | VOLL | – | Malpunkt nach E-03d | Q07, Q08, Q09, Q12 | Korrekturbedarf |
+| GW6-38 | 6 | LB 5 | Numerische Wertetabelle zu einem Term anlegen | GI 6 S. 17 | verpflichtend | Herr Unbekannt | Z | M06-ALG-01 (Niveau 3, nur Ergänzen); M06-GW-17 (GK, gesperrt) | VOLL | – | – | Q07, Q08 | Korrekturbedarf |
+| GW6-39 | 6 | LB 5 | Wertepaare im Koordinatensystem darstellen bzw. ablesen (grafische Wertetabelle) | GI 6 S. 17 | verpflichtend | Herr Unbekannt | K, G | M06-PROP-01 (Niveau 2, „graph-ablesen“, nur direkt proportionale Zuordnungen); M06-GW-17 (GK, gesperrt) | VOLL | – | Gitterkomponente wie GW5-34 (E-05d) | – | Offen |
+| GW6-40 | 6 | LB 5 | Terme zu Texten und Skizzen aufstellen | GI 6 S. 18 | verpflichtend | Herr Unbekannt | A | M06-ALG-01 (Zuordnung, Geometrie); M06-GW-18 (GK, gesperrt) | VOLL | – | keine freie Termeingabe vorgesehen | Q08, Q09 | Korrekturbedarf |
+| GW6-41 | 6 | LB 5 | Äquivalenz bezüglich G über Wertevergleich; Gegenbeispiel widerlegt sie | GI 6 S. 18 | verpflichtend | Herr Unbekannt | A, Z | M06-ALG-02 (Niveau 3, Gegenbeispiel); M06-GW-18 (GK, gesperrt) | VOLL | – | Begründungen nach E-05g und AF19; Auswahl eines vorgegebenen Gegenbeispiels in M06-ALG-02, eigenständige Bestimmung in M06-GW-18 | – | Offen |
+| GW6-42 | 6 | LB 5 | Termumformungen: Zusammenfassen (Beispiele GI 6 S. 19); Ausmultiplizieren und Ausklammern als aus den Rechengesetzen abgeleitete Aufgabenhandlungen (auch mit Potenzen, negativen Zahlen) | GI 6 S. 19; ergänzend GI 5 S. 4 (Distributivgesetz) und FLP M6 LB 5 | verpflichtend | Herr Unbekannt | A | M06-ALG-02; M06-GW-18 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-43 | 6 | LB 5 | Äquivalenz von Gleichungen (gleiche Lösungsmenge bzgl. G) | GI 6 S. 19 | verpflichtend | Herr Unbekannt | A | M06-GW-19 (GK, gesperrt) | VOLL | – | – | – | Offen |
+| GW6-44 | 6 | LB 5 | Gleichungen x + b = c und a · x = c lösen; Lösungsmenge unter G angeben, auch L = { }; Probe | GI 6 S. 19 (Quellenhinweis: amtliche Probe „−3 + 8 = −5“ ist ein Druckfehler, richtig −3 + 8 = 5) | verpflichtend | Herr Unbekannt | L, Z, B | M06-ALG-03; M06-GW-19 (GK, gesperrt) | VOLL | – | Lösungsmenge nach E-05k; die strukturierte Eingabe nach AF05 ist Zielform und kein Abdeckungsmaßstab | Q10, Q17 | Korrekturbedarf |
 
 #### LB 6 – Direkte Proportionalität
 
 | Referenz-ID | Jgst. | Lernbereich | Grundwissenskompetenz | Quelle | GMA-Zielumfang | Hauptlehrkraft | Zulässige Aufgabenformen | Vorhandene Generatorfamilien | Abdeckung | Fehlende Aufgabenformen/Inhalte | Einschränkungen | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GW6-45 | 6 | LB 6 | Zuordnungen in Text, Tabelle und Graph beschreiben und deuten (projektseitige Aufgabenhandlungen: Füllgraph, Preisstaffel, diskrete Zuordnung) | GI 6 S. 20 (Graphbeispiele); Tabellenbezüge GI 6 S. 21 bzw. FLP M6 LB 6 | verpflichtend | Herr Komma | A, Z | M06-PROP-01 | TEILWEISE | Füllgraphen, Preisstaffel | – | – | Offen |
+| GW6-45 | 6 | LB 6 | Zuordnungen in Text, Tabelle und Graph beschreiben und deuten (projektseitige Aufgabenhandlungen: Füllgraph, Preisstaffel, diskrete Zuordnung) | GI 6 S. 20 (Graphbeispiele); Tabellenbezüge GI 6 S. 21 bzw. FLP M6 LB 6 | verpflichtend | Herr Komma | A, Z | M06-PROP-01; M06-GW-11 (GK, gesperrt) | VOLL | – | – | – | Offen |
 | GW6-46 | 6 | LB 6 | Direkte Proportionalität erkennen; Quotientengleichheit | GI 6 S. 21 | verpflichtend | Herr Komma | A, Z | M06-PROP-01 | VOLL | – | „VOLL“ bezieht sich nur auf Erkennen und Quotientengleichheit; Begründungen nach E-05g/AF19: vorhanden nur Auswahl (auch eines vorgegebenen Gegenbeispiels), eigenständiges Gegenbeispiel und strukturierte Vervollständigung nicht implementiert; Schreibweise ~ (Tilde); kein sichtbares „umgekehrt proportional“ (E-10; bisher in einer Musterlösungsbegründung, Q11) | Q11 (korrigiert MB-4, M-F5) | Korrekturbedarf |
 | GW6-47 | 6 | LB 6 | Proportionalitätsfaktor k = P : W mit Einheit bestimmen | GI 6 S. 21 | verpflichtend | Herr Komma | Z | M06-PROP-01 (Niveau 2) | VOLL | – | – | – | Offen |
 | GW6-48 | 6 | LB 6 | Graph der direkten Proportionalität ist (Teil einer) Ursprungshalbgerade | GI 6 S. 21 | verpflichtend | Herr Komma | A | M06-PROP-01 (Niveau 2/3) | VOLL | – | – | – | Offen |
-| GW6-49 | 6 | LB 6 | Verhältnisgleichung aufstellen und lösen | GI 6 S. 22 | verpflichtend | Herr Komma | Z, A | M06-PROP-02 | TEILWEISE | selbstständiges Aufstellen der Verhältnisgleichung (vorhanden: Auswahl einer vorgegebenen und Lösen einer vorgegebenen Gleichung) | – | Q12, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW6-49 | 6 | LB 6 | Verhältnisgleichung aufstellen und lösen | GI 6 S. 22 | verpflichtend | Herr Komma | Z, A | M06-PROP-02; M06-GW-11 (GK, gesperrt) | VOLL | – | – | Q12, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | GW6-50 | 6 | LB 6 | Dreisatz anwenden | GI 6 S. 22 (auch S. 6) | verpflichtend | Herr Komma | Z | M06-PROP-02, M05-GRO-05 | VOLL | – | – | Q12, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
-| GW6-51 | 6 | LB 6 | p % = p/100; Prozentangaben als Bruch und Dezimalzahl, auch Dezimalprozent | GI 6 S. 22 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03 | TEILWEISE | Dezimalprozent (3,6 %) | Überschneidung mit GW6-12 | – | Offen |
+| GW6-51 | 6 | LB 6 | p % = p/100; Prozentangaben als Bruch und Dezimalzahl, auch Dezimalprozent | GI 6 S. 22 | verpflichtend | Herr Komma | Z, B, A | M06-PROP-03; M06-GW-10 (GK, gesperrt) | VOLL | – | Überschneidung mit GW6-12 | – | Offen |
 | GW6-52 | 6 | LB 6 | Grundwert, Prozentwert, Prozentsatz unterscheiden | GI 6 S. 22 | verpflichtend | Herr Komma | A | M06-PROP-03 (Niveau 1) | VOLL | – | – | – | Offen |
 | GW6-53 | 6 | LB 6 | Prozentwert berechnen | GI 6 S. 23 | verpflichtend | Herr Komma | Z | M06-PROP-03 | VOLL | – | amtlicher Druckfehler GI 6 S. 23 nicht übernehmen | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
-| GW6-54 | 6 | LB 6 | Prozentsatz berechnen | GI 6 S. 23 | verpflichtend | Herr Komma | Z | M06-PROP-03 | TEILWEISE | nicht ganzzahlige Prozentsätze | bisher nur ganzzahliges p | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
-| GW6-55 | 6 | LB 6 | Grundwert berechnen, auch mit Dezimalprozentsatz | GI 6 S. 24 | verpflichtend | Herr Komma | Z | M06-PROP-03 | TEILWEISE | Dezimalprozentsatz | – | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW6-54 | 6 | LB 6 | Prozentsatz berechnen | GI 6 S. 23 | verpflichtend | Herr Komma | Z | M06-PROP-03; M06-GW-10 (GK, gesperrt) | VOLL | – | bisher nur ganzzahliges p | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
+| GW6-55 | 6 | LB 6 | Grundwert berechnen, auch mit Dezimalprozentsatz | GI 6 S. 24 | verpflichtend | Herr Komma | Z | M06-PROP-03; M06-GW-10 (GK, gesperrt) | VOLL | – | – | Q13, Q14, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 
 ## 5. Bewusst ausgeschlossene Kompetenzen (E-05h)
 | Referenz-ID | Kompetenz | Quelle | Hinweis |
@@ -401,14 +405,14 @@ Vorhandene Generatorfamilien decken Inhalte ab, die nur im Fachlehrplan stehen (
 
 | Kennung | Amtliche Grundlage | Inhalt | Quelle | GMA-Zielumfang | Hauptlehrkraft | Generatorfamilien | Abdeckung | Q-Befunde | Fachliche Freigabe |
 |---|---|---|---|---|---|---|---|---|---|
-| EZ-01 | Ergänzender Fachlehrplaninhalt | Größenvorstellungen, Schätzen und Plausibilität | FLP M5 LB 4 | zugelassene Ergänzung | Frau Maß | M05-GRO-01 | TEILWEISE | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen), Q18 | Korrekturbedarf |
+| EZ-01 | Ergänzender Fachlehrplaninhalt | Größenvorstellungen, Schätzen und Plausibilität | FLP M5 LB 4 | zugelassene Ergänzung | Frau Maß | M05-GRO-01; M05-GW-10 (GK, gesperrt) | VOLL | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen), Q18 | Korrekturbedarf |
 | EZ-02 | Ergänzender Fachlehrplaninhalt | Rechnen mit Größen | FLP M5 LB 4, FLP M6 LB 1 | zugelassene Ergänzung | Frau Maß | M05-GRO-03 | VOLL | Q02, Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | EZ-03 | Ergänzender Fachlehrplaninhalt | Dreisatz mit Größen bereits in Jgst. 5 | FLP M5 LB 4 (GI erst in Jgst. 6: GW6-50) | zugelassene Ergänzung | Herr Komma | M05-GRO-05 | VOLL | Q15 (ℓ korrigiert MB-2, M-F5; dℓ, cℓ, Jahr offen) | Korrekturbedarf |
 | EZ-04 | Ergänzender Fachlehrplaninhalt | Umfang von Vielecken | FLP M5 LB 5 | zugelassene Ergänzung | Frau Kubik | M05-GEO-01 (Niveau 2) | VOLL | Q04 | Korrekturbedarf |
 | EZ-05 | Ergänzender Fachlehrplaninhalt | Umkehraufgaben zu Umfang und Flächeninhalt (Seite gesucht) | FLP M5 LB 5 | zugelassene Ergänzung | Frau Kubik | M05-GEO-01, M05-GEO-02 | VOLL | Q04 | Korrekturbedarf |
-| EZ-06 | Ergänzender Fachlehrplaninhalt | Flächeninhalt zerlegbarer Vielecke aus Dreiecken, Parallelogrammen und Trapezen | FLP M6 LB 3 (Methode in GI 5 S. 16) | zugelassene Ergänzung | Frau Kubik | M06-GEO-05 | TEILWEISE | – | Offen |
+| EZ-06 | Ergänzender Fachlehrplaninhalt | Flächeninhalt zerlegbarer Vielecke aus Dreiecken, Parallelogrammen und Trapezen | FLP M6 LB 3 (Methode in GI 5 S. 16) | zugelassene Ergänzung | Frau Kubik | M06-GEO-05; M06-GW-14 (GK, gesperrt) | VOLL | – | Offen |
 
-Fehlende Aufgabenhandlungen der Ergänzungen: EZ-01 eigenständiges Schätzen (AF20; Abschnitt 3a); EZ-06 selbstständige Wahl geeigneter Teilfiguren, die Zerlegung ist bisher vorgegeben (N06; Abschnitt 3b). „VOLL“ und „TEILWEISE“ beziehen sich hier auf den ergänzenden Inhalt selbst, nicht auf eine amtliche Grundwissenskompetenz. Die Abdeckung dieser Familien wird nicht als GI-Abdeckung gezählt; im gesamten Zielumfang (Abschnitt 3) wird sie getrennt ausgewiesen.
+Das eigenständige Schätzen (EZ-01, AF20) deckt M05-GW-10 ab, die selbstständige Zerlegung (EZ-06, N06) M06-GW-14; beide sind noch gesperrt. „VOLL“ und „TEILWEISE“ beziehen sich hier auf den ergänzenden Inhalt selbst, nicht auf eine amtliche Grundwissenskompetenz. Die Abdeckung dieser Familien wird nicht als GI-Abdeckung gezählt; im gesamten Zielumfang (Abschnitt 3) wird sie getrennt ausgewiesen.
 
 **Inhalte nur im Fachlehrplan ohne Generator** (nicht im Katalog, zur Abgrenzung; Analysebericht Kapitel 3.3): in M5 andere Zahlensysteme, Zehnerpotenzschreibweise großer Zahlen, exponentielles Wachstum, schriftliche Rechenverfahren (ob sie als Grundwissen gemeint sind, ist fachlich unsicher), Winkel messen und zeichnen, Ecken/Kanten/Flächen, Netze in Jgst. 5, Kopfgeometrie, Schätzen und Plausibilität (soweit nicht EZ-01), Dreisatz in Jgst. 5 (soweit nicht EZ-03), maßstabsgetreues Zeichnen, Daten kritisch analysieren; in M6 Abbilden mit Software, Füllgraphen zeichnen, Grundmengenwechsel bei Gleichungen über das GI-Beispiel hinaus. Eine Aufnahme wäre eine neue Ergänzung nach E-02 und ist nicht beantragt.
 

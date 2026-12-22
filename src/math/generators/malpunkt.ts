@@ -5,7 +5,8 @@
 // einer Klammer mit Variable weglassen („5x“, „3(x + 2)“). Zwischen zwei Zahlen bleibt er immer, auch vor einer geklammerten
 // Zahl („3 · (−4)“).
 
-import type { AnswerChoice, Hint, SolutionStep } from '../types';
+import type { AnswerChoice, Eingabe, Hint, SolutionStep } from '../types';
+import { mapEingabe } from '../eingabe';
 
 /** KaTeX: Zahl, `{,}`-Dezimalzahl, Bruch (`}`) oder Klammer vor der Variablen x; Zahl vor einer öffnenden Klammer. */
 export function malpunktKatex(formula: string): string {
@@ -37,6 +38,7 @@ export function malpunktStufe1<
     hint2: Hint;
     solution: readonly SolutionStep[];
     choices?: readonly AnswerChoice[] | null;
+    eingabe?: Eingabe | undefined;
   },
 >(input: T): T {
   return {
@@ -50,6 +52,7 @@ export function malpunktStufe1<
       input.choices === undefined || input.choices === null
         ? input.choices
         : input.choices.map((c) => ({ ...c, text: malpunktText(c.text), formula: c.formula ? malpunktKatex(c.formula) : c.formula })),
+    ...(input.eingabe === undefined ? {} : { eingabe: mapEingabe(input.eingabe, malpunktText, malpunktKatex) }),
   };
 }
 
@@ -114,6 +117,7 @@ export function malpunktStufe23<
     hint2: Hint;
     solution: readonly SolutionStep[];
     choices?: readonly AnswerChoice[] | null;
+    eingabe?: Eingabe | undefined;
   },
 >(input: T): T {
   return {
@@ -127,5 +131,6 @@ export function malpunktStufe23<
       input.choices === undefined || input.choices === null
         ? input.choices
         : input.choices.map((c) => ({ ...c, text: ohneMalpunktText(c.text), formula: c.formula ? ohneMalpunktKatex(c.formula) : c.formula })),
+    ...(input.eingabe === undefined ? {} : { eingabe: mapEingabe(input.eingabe, ohneMalpunktText, ohneMalpunktKatex) }),
   };
 }

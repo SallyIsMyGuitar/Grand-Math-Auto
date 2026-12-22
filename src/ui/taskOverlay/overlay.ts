@@ -14,20 +14,25 @@ import { abandonMission, missionStatistics, nextTask, requestHelp, returnToWorld
 import type { ActiveMission, MissionState, MissionTask } from '../../missions/types';
 import {
   EMPTY_INPUT,
+  EMPTY_SET,
   answerMeta,
   applyKey,
   choiceMode,
   choiceParts,
   displayText,
+  emptyInput,
   keyToAction,
   serialize,
   type AnswerInput,
   type AnswerMeta,
+  type FieldId,
   type KeyAction,
 } from './answer';
 import { el, focusableIn } from './dom';
 import { renderFigureInto } from './figure';
 import { setMath } from './math';
+import { gitterLage } from '../../geometry/svgZusatz';
+import { eingabeVon } from '../../math/validation';
 import { tausenderGliederung } from '../../math/generators/tausender';
 
 /** Anzeigeform je Aufgabe (Q03), einmal berechnet. */
@@ -82,7 +87,16 @@ export class TaskOverlay {
   private confirmAbort!: HTMLButtonElement;
 
   // Teile der aktuellen Aufgabe
-  private fields: Partial<Record<'text' | 'num' | 'den', HTMLElement>> = {};
+  private fields: Partial<Record<'text' | FieldId, HTMLElement>> = {};
+  /** Felder einer Vorlage mit mehreren Feldern (GK-1). */
+  private cells: HTMLElement[] = [];
+  /** Schritte einer Reihenfolgeaufgabe bzw. Punktebene des Antippgitters (GK-1). */
+  private stepButtons: HTMLButtonElement[] = [];
+  private gridLayer: SVGGElement | null = null;
+  private gridCursor: { x: number; y: number } = { x: 0, y: 0 };
+  /** Der Cursor erscheint erst, wenn das Gitter mit der Tastatur bedient wird. */
+  private gridKeys = false;
+  private pickStatus: HTMLElement | null = null;
   /** Bruchaufgaben: Vorzeichen vor Zahl bzw. Bruch und Container der Bruchvorlage. */
   private signEl: HTMLElement | null = null;
   private fractionEl: HTMLElement | null = null;
@@ -253,12 +267,18 @@ export class TaskOverlay {
     const n = mission.tasks.length;
     const index = mission.currentIndex;
     // Vollständiger Reset der Bearbeitung der vorigen Aufgabe.
-    this.input = EMPTY_INPUT;
+    this.input = emptyInput(task);
     this.lastSubmitted = null;
     this.feedback = null;
     this.meta = answerMeta(task);
     this.continueButton = null;
     this.fields = {};
+    this.cells = [];
+    this.stepButtons = [];
+    this.gridLayer = null;
+    this.gridCursor = { x: 0, y: 0 };
+    this.gridKeys = false;
+    this.pickStatus = null;
     this.brackets = {};
     this.signEl = null;
     this.fractionEl = null;
@@ -284,7 +304,8 @@ export class TaskOverlay {
       setMath(formula, task.promptFormula);
       this.left.append(formula);
     }
-    if (task.figure !== null) {
+    // Beim Antippgitter steht die Abbildung rechts und ist zugleich das Eingabefeld.
+    if (task.figure !== null && task.answerType !== 'grid') {
       const figure = el('div', { class: 'gma-ov-figure', attrs: { 'data-ov': 'figure' } });
       renderFigureInto(figure, task.figure);
       this.left.append(figure);
@@ -294,7 +315,7 @@ export class TaskOverlay {
     this.feedbackEl = el('div', { class: 'gma-ov-feedback', attrs: { role: 'status', 'aria-live': 'polite', 'data-ov': 'feedback' } });
     this.helpEl = el('div', { class: 'gma-ov-help', attrs: { 'data-ov': 'help' } });
     const dock = el('div', { class: 'gma-ov-dock', attrs: { 'data-ov': 'dock' } });
-    if (task.answerType !== 'single_choice') dock.append(this.buildAnswerArea(task));
+    if (!['single_choice', 'order', 'grid'].includes(task.answerType)) dock.append(this.buildAnswerArea(task));
     dock.append(this.feedbackEl);
     const hinweis = this.ersteAntwortSteht ? (this.options.eingabeHinweis?.(task) ?? null) : null;
     if (hinweis !== null) {
@@ -305,7 +326,7 @@ export class TaskOverlay {
     this.left.append(this.helpEl, dock);
     this.left.scrollTop = 0;
     this.shownHelp = 0;
-    this.body.setAttribute('data-answer', task.answerType);
+    this.body.setAttribute('data-answer', task.choices?.some((c) => c.figure) ? 'figure_choice' : task.answerType);
 
     this.checkButton = el('button', { class: 'gma-ov-btn gma-ov-btn-primary gma-ov-check', text: 'Antwort prüfen', attrs: { type: 'button', 'data-ov': 'check', 'data-native': '' } });
     this.checkButton.addEventListener('click', (e) => this.onAction(e, () => this.submit()), { signal: this.abort?.signal });
@@ -314,7 +335,7 @@ export class TaskOverlay {
     this.nextButton = el('button', { class: 'gma-ov-btn gma-ov-btn-primary gma-ov-check', text: 'Weiter', attrs: { type: 'button', 'data-ov': 'next', 'data-native': '' } });
     this.nextButton.addEventListener('click', (e) => this.onAction(e, () => this.proceed()), { signal: this.abort?.signal });
     this.right.replaceChildren(
-      task.answerType === 'single_choice' ? this.buildChoices(task.choices ?? []) : this.buildKeypad(task.answerType),
+      this.buildInput(task),
       el('div', { class: 'gma-ov-actions' }, this.checkButton, this.nextButton, this.helpButton),
     );
     this.refresh();
@@ -324,7 +345,20 @@ export class TaskOverlay {
   // Antwortfelder und Eingabetastatur
   // -------------------------------------------------------------------------------------------------
 
-  private makeField(id: 'text' | 'num' | 'den', label: string): HTMLElement {
+  private buildInput(task: MathTask): HTMLElement {
+    switch (task.answerType) {
+      case 'single_choice':
+        return this.buildChoices(task.choices ?? []);
+      case 'order':
+        return this.buildSteps(task);
+      case 'grid':
+        return this.buildGrid(task);
+      default:
+        return this.buildKeypad(task.answerType);
+    }
+  }
+
+  private makeField(id: 'text' | FieldId, label: string): HTMLElement {
     const field = el(
       'div',
       {
@@ -360,6 +394,18 @@ export class TaskOverlay {
         this.makeField('den', 'Nenner'),
       );
       core = el('span', { class: 'gma-ov-calc', attrs: { 'data-ov': 'calc-input' } }, this.signEl, this.fractionEl);
+    } else if (task.answerType === 'mixed') {
+      this.signEl = el('span', { class: 'gma-ov-sign', text: '−', attrs: { 'aria-hidden': 'true', 'data-ov': 'sign', hidden: '' } });
+      this.fractionEl = el(
+        'span',
+        { class: 'gma-ov-fraction', attrs: { role: 'group', 'aria-label': 'Bruch', 'data-ov': 'fraction' } },
+        this.makeField('num', 'Zähler'),
+        el('span', { class: 'gma-ov-bar', attrs: { 'aria-hidden': 'true', 'data-ov': 'bar' } }),
+        this.makeField('den', 'Nenner'),
+      );
+      core = el('span', { class: 'gma-ov-calc', attrs: { role: 'group', 'aria-label': 'Gemischte Zahl', 'data-ov': 'mixed' } }, this.signEl, this.makeField('whole', 'Ganze Zahl'), this.fractionEl);
+    } else if (task.answerType === 'fields') {
+      core = this.buildTemplate(task);
     } else if (task.answerType === 'pair') {
       core = this.buildPair(task);
     } else if (task.answerType === 'interval') {
@@ -392,6 +438,7 @@ export class TaskOverlay {
       // Lösungsmenge (einheitenlos), Grundmenge und Zieleinheit sind getrennte Angaben.
       if (m.unit !== null) area.append(el('span', { class: 'gma-ov-unit-caption', text: `Maßzahl in ${m.unit}`, attrs: { 'data-ov': 'unit' } }));
       area.append(el('span', { class: 'gma-ov-set' }, part('L = {', 'set-open'), core, part('}', 'set-close')));
+      if (task.answerType === 'solution_set') area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Gib die Lösung ein. Gibt es keine Lösung in der Grundmenge, wähle die Taste „{ }“.', attrs: { 'data-ov': 'answer-hint' } }));
       if (m.domain !== null) {
         const domain = el('span', { class: 'gma-ov-domain', attrs: { 'data-ov': 'domain' } });
         setMath(domain, `G = \\mathbb{${m.domain}}`);
@@ -409,6 +456,12 @@ export class TaskOverlay {
     if (task.answerType === 'fraction') {
       area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Ganze Zahl: einfach tippen. Bruch: Bruchtaste oder „/“.', attrs: { 'data-ov': 'answer-hint' } }));
     }
+    if (task.answerType === 'mixed') {
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Ganze Zahl, Zähler und Nenner: mit den Pfeiltasten oder durch Antippen wechseln.', attrs: { 'data-ov': 'answer-hint' } }));
+    }
+    if (task.answerType === 'fields') {
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Fülle alle Felder aus. Du wechselst mit den Pfeiltasten oder durch Antippen.', attrs: { 'data-ov': 'answer-hint' } }));
+    }
     if (task.answerType === 'pair') {
       area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Zwischen den Koordinaten wechselst du mit den Pfeiltasten oder durch Antippen.', attrs: { 'data-ov': 'answer-hint' } }));
     }
@@ -416,6 +469,149 @@ export class TaskOverlay {
       area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Wähle für jeden Rand eine Klammer und eine Zahl oder ∞. Mit den Pfeiltasten wechselst du den Rand.', attrs: { 'data-ov': 'answer-hint' } }));
     }
     return area;
+  }
+
+  /** Vorlage mit mehreren Feldern (AF08): Zeilen aus Formeln, Text und Feldern. */
+  private buildTemplate(task: MathTask): HTMLElement {
+    const { zeilen } = eingabeVon(task, 'felder');
+    const box = el('span', { class: 'gma-ov-template', attrs: { role: 'group', 'aria-label': 'Eingabefelder', 'data-ov': 'template' } });
+    for (const zeile of zeilen) {
+      const row = el('span', { class: 'gma-ov-template-row' });
+      for (const teil of zeile) {
+        if ('feld' in teil) {
+          const i = teil.feld;
+          const f = el(
+            'div',
+            { class: 'gma-ov-field', attrs: { role: 'textbox', 'aria-readonly': 'true', tabindex: '0', 'data-ov': `cell-${i}` } },
+            el('span', { class: 'gma-ov-field-text' }),
+            el('span', { class: 'gma-ov-caret', attrs: { 'aria-hidden': 'true' } }),
+          );
+          const waehle = (): void => this.applyAction({ type: 'cell', index: i });
+          f.addEventListener('click', waehle, { signal: this.abort?.signal });
+          f.addEventListener('focus', waehle, { signal: this.abort?.signal });
+          this.cells[i] = f;
+          row.append(f);
+        } else if ('formel' in teil) {
+          const s = el('span', { class: 'gma-ov-template-math' });
+          setMath(s, `{}${teil.formel}{}`); // leere Gruppen: Abstände um Rechenzeichen am Rand
+          row.append(s);
+        } else {
+          row.append(el('span', { class: 'gma-ov-template-text', text: teil.text }));
+        }
+      }
+      box.append(row);
+    }
+    return box;
+  }
+
+  private clearPicksButton(label: string): HTMLButtonElement {
+    const b = el('button', { class: 'gma-ov-btn', text: label, attrs: { type: 'button', 'data-ov': 'clear-picks', 'data-native': '' } });
+    b.addEventListener('click', () => this.applyAction({ type: 'clear' }), { signal: this.abort?.signal });
+    this.keys.push(b);
+    return b;
+  }
+
+  /** Schritte ordnen (AF09): Antippen vergibt die nächste Nummer, erneutes Antippen nimmt sie zurück. */
+  private buildSteps(task: MathTask): HTMLElement {
+    const { schritte } = eingabeVon(task, 'reihenfolge');
+    const group = el('div', { class: 'gma-ov-choices', attrs: { role: 'group', 'aria-label': 'Schritte in die richtige Reihenfolge bringen', 'data-ov': 'steps' } });
+    group.append(el('p', { class: 'gma-ov-pick-hint', text: 'Tippe die Karten in der richtigen Reihenfolge an.' }));
+    for (const s of schritte) {
+      const body = el('span', { class: 'gma-ov-choice-body' }, el('span', { class: 'gma-ov-choice-text', text: s.text }));
+      if (s.formel) {
+        const f = el('span', { class: 'gma-ov-choice-formula' });
+        setMath(f, s.formel);
+        body.append(f);
+      }
+      const b = el('button', { class: 'gma-ov-choice', attrs: { type: 'button', 'data-step-id': s.id, 'data-native': '' } }, el('span', { class: 'gma-ov-step-nr', attrs: { 'aria-hidden': 'true' } }), body);
+      b.addEventListener('click', () => this.applyAction({ type: 'pick', id: s.id }), { signal: this.abort?.signal });
+      this.stepButtons.push(b);
+      group.append(b);
+    }
+    group.append(this.clearPicksButton('Reihenfolge zurücksetzen'));
+    return group;
+  }
+
+  /** Gitterpunkte antippen (AF07): Die Abbildung der Aufgabe ist das Eingabefeld; jeder Tipp rastet am nächsten Gitterpunkt ein. */
+  private buildGrid(task: MathTask): HTMLElement {
+    const { punkte } = eingabeVon(task, 'gitter');
+    const fig = task.figure;
+    if (fig?.kind !== 'geo-skizze' || fig.koordinaten === null) throw new Error(`${task.generatorId}: Antippgitter ohne Koordinatensystem`);
+    const k = fig.koordinaten;
+    const lage = gitterLage(k);
+    const feld = el('div', { class: 'gma-ov-grid', attrs: { tabindex: '0', role: 'application', 'aria-label': 'Koordinatensystem: Pfeiltasten bewegen, Leertaste setzt den Punkt', 'data-ov': 'grid' } });
+    renderFigureInto(feld, fig);
+    const svg = feld.querySelector('svg');
+    if (svg === null) return feld;
+    // Höchstens so hoch wie die Spalte: Das ganze Gitter bleibt ohne Scrollen sichtbar.
+    const { width, height } = svg.viewBox.baseVal;
+    svg.style.width = `min(100%, max(260px, (100dvh - 380px) * ${(width / height).toFixed(4)}))`;
+    svg.style.margin = '0 auto';
+    this.gridLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    svg.append(this.gridLayer);
+    const signal = this.abort?.signal;
+    svg.addEventListener(
+      'click',
+      (e) => {
+        const r = svg.getBoundingClientRect();
+        const vb = svg.viewBox.baseVal;
+        this.gridKeys = false;
+        const [x, y] = lage.vonBild(vb.x + ((e.clientX - r.left) / r.width) * vb.width, vb.y + ((e.clientY - r.top) / r.height) * vb.height);
+        this.pickGridPoint(Math.round(x) + 0, Math.round(y) + 0);
+      },
+      { signal },
+    );
+    for (const ev of ['focus', 'blur'] as const) feld.addEventListener(ev, () => this.refresh(), { signal });
+    this.pickStatus = el('p', { class: 'gma-ov-pick-hint', attrs: { role: 'status', 'aria-live': 'polite', 'data-ov': 'pick-status' } });
+    return el('div', { class: 'gma-ov-grid-box' }, this.pickStatus, feld, this.clearPicksButton(punkte.length === 1 ? 'Punkt entfernen' : 'Punkte entfernen'));
+  }
+
+  private pickGridPoint(x: number, y: number): void {
+    const { task } = this.current;
+    const k = task.figure?.kind === 'geo-skizze' ? task.figure.koordinaten : null;
+    if (k === null || x < k.xMin || x > k.xMax || y < k.yMin || y > k.yMax) return;
+    this.gridCursor = { x, y };
+    this.applyAction({ type: 'pick', id: `${x}|${y}`, max: eingabeVon(task, 'gitter').punkte.length });
+  }
+
+  /** Tastaturbedienung des Antippgitters: Pfeiltasten bewegen den Cursor, die Leertaste setzt den Punkt. */
+  private gridKey(key: string): boolean {
+    const { task } = this.current;
+    const k = task.figure?.kind === 'geo-skizze' ? task.figure.koordinaten : null;
+    if (this.gridLayer === null || k === null) return false;
+    const c = this.gridCursor;
+    if (key === ' ') {
+      this.gridKeys = true;
+      this.pickGridPoint(c.x, c.y);
+      return true;
+    }
+    const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, readonly [number, number]>)[key];
+    if (d === undefined) return false;
+    this.gridKeys = true;
+    this.gridCursor = { x: Math.min(k.xMax, Math.max(k.xMin, c.x + d[0])), y: Math.min(k.yMax, Math.max(k.yMin, c.y + d[1])) };
+    this.refresh();
+    return true;
+  }
+
+  private refreshGrid(open: boolean): void {
+    const layer = this.gridLayer;
+    const fig = this.current.task.figure;
+    if (layer === null || fig?.kind !== 'geo-skizze' || fig.koordinaten === null) return;
+    const lage = gitterLage(fig.koordinaten);
+    const kreis = (x: number, y: number, art: string): SVGElement => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      for (const [n, v] of Object.entries({ cx: lage.x(x), cy: lage.y(y), r: art === 'cursor' ? 9 : 7, class: `gma-ov-grid-${art}`, 'data-pick': `${x}|${y}` })) c.setAttribute(n, String(v));
+      return c;
+    };
+    const zahlen = this.input.picks.map((p) => p.split('|').map(Number) as [number, number]);
+    const aktiv = open && this.gridKeys && document.activeElement?.contains(layer) === true;
+    layer.replaceChildren(...zahlen.map(([x, y]) => kreis(x, y, 'pick')), ...(aktiv ? [kreis(this.gridCursor.x, this.gridCursor.y, 'cursor')] : []));
+    const n = eingabeVon(this.current.task, 'gitter').punkte.length;
+    if (this.pickStatus) {
+      const liste = zahlen.map(([x, y]) => `(${displayText(String(x))} | ${displayText(String(y))})`).join(', ');
+      const cursor = aktiv ? ` Cursor bei (${displayText(String(this.gridCursor.x))} | ${displayText(String(this.gridCursor.y))}).` : '';
+      this.pickStatus.textContent = zahlen.length === 0 ? `${n === 1 ? 'Tippe den Punkt' : `Tippe ${n} Punkte`} im Koordinatensystem an.${cursor}` : `Gesetzt: ${liste}${zahlen.length < n ? `, es fehlen noch ${n - zahlen.length}` : ''}.${cursor}`;
+    }
   }
 
   /** Koordinateneingabe (W2-4): Vektor untereinander, Punkt nebeneinander mit senkrechtem Strich. */
@@ -435,12 +631,15 @@ export class TaskOverlay {
    * an ihrem Platz links in den Funktionsreihen, Zahlenblock 5 × 4 (7 8 9 DEL AC … 0 , ×10ˣ Ans =). Tasten ohne Funktion
    * im Spiel bleiben sichtbar, aber ausgegraut, damit die Handgriffe dieselben sind wie am Rechner; „=“ prüft die Antwort.
    */
-  private buildKeypad(answerType: Exclude<AnswerType, 'single_choice'>): HTMLElement {
+  private buildKeypad(answerType: Exclude<AnswerType, 'single_choice' | 'order' | 'grid'>): HTMLElement {
     const signal = this.abort?.signal;
     const fraction = answerType === 'fraction';
     const interval = answerType === 'interval';
-    const twoFields = answerType !== 'number';
-    const keypad = el('div', { class: 'gma-ov-keypad gma-ov-tr', attrs: { role: 'group', 'aria-label': fraction ? 'Bruch eingeben' : interval ? 'Intervall eingeben' : answerType === 'pair' ? 'Koordinaten eingeben' : 'Zahleneingabe', 'data-ov': 'keypad' } });
+    const mixed = answerType === 'mixed';
+    const cells = answerType === 'fields';
+    const setInput = answerType === 'solution_set';
+    const twoFields = answerType !== 'number' && !setInput;
+    const keypad = el('div', { class: 'gma-ov-keypad gma-ov-tr', attrs: { role: 'group', 'aria-label': fraction ? 'Bruch eingeben' : interval ? 'Intervall eingeben' : answerType === 'pair' ? 'Koordinaten eingeben' : mixed ? 'Gemischte Zahl eingeben' : cells ? 'Mehrere Felder ausfüllen' : setInput ? 'Lösungsmenge eingeben' : 'Zahleneingabe', 'data-ov': 'keypad' } });
     const make = (label: string, action: KeyAction, name: string, extra = ''): HTMLButtonElement => {
       const b = el('button', { class: `gma-ov-key ${extra}`.trim(), text: label, attrs: { type: 'button', 'aria-label': name, 'data-key': action.type === 'char' ? action.ch : action.type === 'field' ? action.field === 'num' ? 'up' : 'down' : action.type === 'bracket' ? action.bracket : action.type } });
       b.addEventListener('click', () => this.applyAction(action), { signal });
@@ -453,16 +652,16 @@ export class TaskOverlay {
 
     // Steuerkreuz: ▲/◀ Zähler, ▼/▶ Nenner (wie die Pfeiltasten der Tastatur); bei Zahlaufgaben ohne Funktion;
     // bei Koordinaten und Intervallen erstes bzw. zweites Feld.
-    const toNum: KeyAction = { type: 'field', field: 'num' };
-    const toDen: KeyAction = { type: 'field', field: 'den' };
+    const toNum: KeyAction = mixed || cells ? { type: 'step', delta: -1 } : { type: 'field', field: 'num' };
+    const toDen: KeyAction = mixed || cells ? { type: 'step', delta: 1 } : { type: 'field', field: 'den' };
     const arrow = (label: string, action: KeyAction, name: string, dir: string): HTMLElement => {
       if (!twoFields) return dead(label, `gma-ov-dpad-${dir}`);
       const b = make(label, action, name, `gma-ov-key-fn gma-ov-dpad-${dir}`);
       b.dataset['key'] = dir;
       return b;
     };
-    const toFirst = fraction ? 'Cursor in den Zähler' : 'Zum ersten Feld';
-    const toSecond = fraction ? 'Cursor in den Nenner' : 'Zum zweiten Feld';
+    const toFirst = fraction ? 'Cursor in den Zähler' : mixed || cells ? 'Ein Feld zurück' : 'Zum ersten Feld';
+    const toSecond = fraction ? 'Cursor in den Nenner' : mixed || cells ? 'Ein Feld weiter' : 'Zum zweiten Feld';
     const dpad = el(
       'div',
       { class: 'gma-ov-dpad', attrs: { 'data-ov': 'dpad' } },
@@ -476,9 +675,9 @@ export class TaskOverlay {
     const fnRows = el(
       'div',
       { class: 'gma-ov-fnrows' },
-      fraction ? make('', { type: 'fraction' }, 'Bruch', 'gma-ov-key-fn') : dead('', 'gma-ov-key-fn'),
+      fraction ? make('', { type: 'fraction' }, 'Bruch', 'gma-ov-key-fn') : mixed ? make('', { type: 'fraction' }, 'Zwischen gemischter Zahl und Bruch wechseln', 'gma-ov-key-fn') : dead('', 'gma-ov-key-fn'),
       interval ? make('[', { type: 'bracket', bracket: '[' }, 'Eckige Klammer auf', 'gma-ov-key-fn') : dead('√▢', 'gma-ov-key-fn'),
-      interval ? make(']', { type: 'bracket', bracket: ']' }, 'Eckige Klammer zu', 'gma-ov-key-fn') : dead('x²', 'gma-ov-key-fn'),
+      interval ? make(']', { type: 'bracket', bracket: ']' }, 'Eckige Klammer zu', 'gma-ov-key-fn') : setInput ? make('{ }', { type: 'empty_set' }, 'Leere Lösungsmenge wählen', 'gma-ov-key-fn gma-ov-key-set') : dead('x²', 'gma-ov-key-fn'),
       make('(−)', { type: 'char', ch: '-' }, 'Vorzeichen Minus ein oder aus', 'gma-ov-key-fn'),
       interval ? make('∞', { type: 'infinity' }, 'Unendlich', 'gma-ov-key-fn') : dead('°′″', 'gma-ov-key-fn'),
       dead('x⁻¹', 'gma-ov-key-fn'),
@@ -500,7 +699,7 @@ export class TaskOverlay {
       num('4'), num('5'), num('6'), dead('×', 'gma-ov-key-num gma-ov-key-op'), dead('÷', 'gma-ov-key-num gma-ov-key-op'),
       num('1'), num('2'), num('3'), dead('+', 'gma-ov-key-num gma-ov-key-op'), dead('−', 'gma-ov-key-num gma-ov-key-op'),
       num('0'),
-      fraction ? dead(',', 'gma-ov-key-num') : make(',', { type: 'char', ch: ',' }, 'Dezimalkomma', 'gma-ov-key-num'),
+      fraction || mixed ? dead(',', 'gma-ov-key-num') : make(',', { type: 'char', ch: ',' }, 'Dezimalkomma', 'gma-ov-key-num'),
       dead('×10ˣ', 'gma-ov-key-num gma-ov-key-small'),
       dead('Ans', 'gma-ov-key-num gma-ov-key-small'),
       equals,
@@ -514,7 +713,12 @@ export class TaskOverlay {
     const mode = choiceMode(this.current.task.generatorId, this.current.task.variant);
     for (const choice of choices) {
       const body = el('span', { class: 'gma-ov-choice-body' });
-      const parts = choiceParts(mode, choice.formula);
+      if (choice.figure) {
+        const bild = el('span', { class: 'gma-ov-choice-figure' });
+        renderFigureInto(bild, choice.figure);
+        body.append(el('span', { class: 'gma-sr-only', text: choice.text }), bild);
+      }
+      const parts = choice.figure ? { text: false, formula: false } : choiceParts(mode, choice.formula);
       if (parts.text) body.append(el('span', { class: 'gma-ov-choice-text', text: choice.text }));
       if (parts.formula) {
         const f = el('span', { class: 'gma-ov-choice-formula' });
@@ -562,6 +766,8 @@ export class TaskOverlay {
     this.input = next;
     this.refresh();
     if ((action.type === 'field' || action.type === 'fraction') && (type === 'pair' || type === 'interval' || (type === 'fraction' && next.template))) this.fields[next.active]?.focus({ preventScroll: true });
+    if (type === 'mixed' && action.type !== 'char') this.fields[next.active]?.focus({ preventScroll: true });
+    if (type === 'fields' && (action.type === 'step' || action.type === 'backspace' || action.type === 'clear')) this.cells[next.cell]?.focus({ preventScroll: true });
   }
 
   /** Aktualisiert Feldinhalte, aktive Markierung und Schaltflächen aus dem Eingabezustand. */
@@ -569,16 +775,42 @@ export class TaskOverlay {
     const task = this.current.task;
     const open = this.inputOpen;
     const type = task.answerType;
-    const set = (id: 'text' | 'num' | 'den', value: string, active: boolean): void => {
-      const f = this.fields[id];
+    const fuelle = (f: HTMLElement | undefined, name: string, value: string, active: boolean): void => {
       if (!f) return;
       (f.querySelector('.gma-ov-field-text') as HTMLElement).textContent = displayText(value);
       f.classList.toggle('active', active && open);
       f.classList.toggle('empty', value === '');
       f.classList.toggle('locked', !open);
-      f.setAttribute('aria-label', `${id === 'num' ? 'Zähler' : id === 'den' ? 'Nenner' : 'Antwort'}${value === '' ? ', leer' : `: ${displayText(value)}`}${active && open && type === 'fraction' ? ', aktiv' : ''}`);
+      f.setAttribute('aria-label', `${name}${value === '' ? ', leer' : `: ${displayText(value)}`}${active && open && type !== 'number' ? ', aktiv' : ''}`);
     };
+    const set = (id: 'text' | FieldId, value: string, active: boolean): void =>
+      fuelle(this.fields[id], { text: 'Antwort', whole: 'Ganze Zahl', num: 'Zähler', den: 'Nenner' }[id], value, active);
     if (type === 'number') set('text', this.input.text, true);
+    if (type === 'solution_set') {
+      const leer = this.input.text === EMPTY_SET;
+      set('text', leer ? '' : this.input.text, true);
+      const f = this.fields.text;
+      f?.closest('.gma-ov-set')?.classList.toggle('empty-set', leer);
+      if (leer) f?.setAttribute('aria-label', 'Leere Lösungsmenge gewählt');
+      this.keys.find((b) => b.dataset['key'] === 'empty_set')?.setAttribute('aria-pressed', String(leer));
+    }
+    if (type === 'mixed') {
+      const { template, negative, active } = this.input;
+      if (this.signEl) this.signEl.hidden = !negative;
+      const ganz = this.fields.whole;
+      if (ganz) ganz.hidden = template;
+      for (const id of ['whole', 'num', 'den'] as const) set(id, this.input[id], active === id);
+      this.fractionEl?.closest('[data-ov="mixed"]')?.setAttribute('aria-label', `${negative ? 'Minus, ' : ''}${template ? 'Bruch' : 'Gemischte Zahl'}`);
+    }
+    if (type === 'fields') this.cells.forEach((f, i) => fuelle(f, `Feld ${i + 1} von ${this.cells.length}`, this.input.cells[i] ?? '', this.input.cell === i));
+    if (type === 'grid') this.refreshGrid(open);
+    for (const b of this.stepButtons) {
+      const nr = this.input.picks.indexOf(b.dataset['stepId'] as string) + 1;
+      (b.querySelector('.gma-ov-step-nr') as HTMLElement).textContent = nr > 0 ? String(nr) : '';
+      b.classList.toggle('selected', nr > 0);
+      b.setAttribute('aria-label', `${nr > 0 ? `Schritt ${nr}: ` : 'Noch nicht eingeordnet: '}${b.querySelector('.gma-ov-choice-body')?.textContent ?? ''}`);
+      b.disabled = !open;
+    }
     if (type === 'pair' || type === 'interval') {
       const names = type === 'pair' ? ['x-Koordinate', 'y-Koordinate'] : ['Linker Rand', 'Rechter Rand'];
       (['num', 'den'] as const).forEach((id, i) => {
@@ -618,7 +850,7 @@ export class TaskOverlay {
       b.tabIndex = selected || (this.input.choice === null && b === this.choiceButtons[0]) ? 0 : -1;
     }
     this.checkButton.hidden = !open;
-    this.checkButton.disabled = !open || serialize(this.input, type) === '';
+    this.checkButton.disabled = !open || serialize(this.input, type) === '' || !this.picksComplete;
     this.nextButton.hidden = !this.canProceed;
     const help = this.current.progress.help;
     this.helpButton.hidden = !open;
@@ -626,6 +858,14 @@ export class TaskOverlay {
     this.helpButton.setAttribute('aria-label', HELP_NAMES[help] ?? '');
     this.renderFeedback();
     this.renderHelp();
+  }
+
+  /** Reihenfolge und Gitterpunkte: erst prüfbar, wenn alle Schritte bzw. Punkte gesetzt sind. */
+  private get picksComplete(): boolean {
+    const e = this.current.task.eingabe;
+    if (e?.art === 'reihenfolge') return this.input.picks.length === e.schritte.length;
+    if (e?.art === 'gitter') return this.input.picks.length === e.punkte.length;
+    return true;
   }
 
   /** TU-2: In dieser Aufgabenfolge ist noch keine Aufgabe richtig gelöst. */
@@ -737,7 +977,7 @@ export class TaskOverlay {
     const type = this.current.task.answerType;
     const value = serialize(this.input, type);
     // Leere Eingabe und unveränderte Wiederholung derselben Antwort lösen nichts aus.
-    if (value === '' || value === this.lastSubmitted) return;
+    if (value === '' || value === this.lastSubmitted || !this.picksComplete) return;
     this.lastSubmitted = value;
     const result = submitAnswer(this.state, value);
     this.setState(result.state);
@@ -892,7 +1132,7 @@ export class TaskOverlay {
     else if (this.state.status === 'completed') first = this.continueButton ?? undefined;
     else {
       // Nur Elemente der aktuellen Aufgabenansicht (verbunden und fokussierbar), nie Referenzen entfernter Ansichten.
-      const field = this.fields.text ?? this.fields[this.input.active];
+      const field = this.fields.text ?? this.cells[this.input.cell] ?? this.fields[this.input.active];
       first = field?.isConnected ? field : (this.choiceButtons.find((b) => b.isConnected && b.tabIndex === 0) ?? focusableIn(this.right)[0] ?? this.left);
     }
     if (first?.isConnected) first.focus({ preventScroll: true });
@@ -941,6 +1181,10 @@ export class TaskOverlay {
         e.preventDefault();
         this.primaryAction();
       }
+      return;
+    }
+    if (this.inputOpen && target?.closest('[data-ov="grid"]') != null && this.gridKey(e.key)) {
+      e.preventDefault();
       return;
     }
     if (e.key === ' ') {

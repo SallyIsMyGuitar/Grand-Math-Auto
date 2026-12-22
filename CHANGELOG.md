@@ -1,11 +1,16 @@
 # Changelog
 
-## Unveröffentlicht – Spielstandssicherung zuverlässig (SV-1 bis SV-5, 22.12.2026)
-- Ein Spielstand gilt erst als gesichert, wenn „Code kopieren“ gelungen ist oder „Ich habe den Code notiert“ angetippt wurde. Vorher genügte das Anzeigen des Codes.
-- Der Bereich „Dein Spielstandscode“ zeigt, ob der Stand schon gesichert ist. Kopieren in der Abfrage „Neu beginnen“ zählt ebenfalls.
-- Behoben: Wurde bei offenem Code die Figur geändert, blieb der alte Code stehen und ließ sich kopieren. Der Code wird jetzt sofort erneuert.
-- Tests: Unit `spielstand-dauer.test.ts` (6000 Schritte mit Sichern, Neuladen, Laden), E2E `spielsystem-spielstand.spec.ts` erweitert, Dauertest `npm run test:dauer` (nur auf Anforderung).
-- `PRUEFLISTE_SPIELSTAND_IPAD.md`: Protokolle für Speichern/Wiederherstellen und Belastungstest auf einem echten iPad, **noch nicht durchgeführt**.
+## Unveröffentlicht – Q01–Q18 und Aufgabenbestand fachlich abgenommen (22.12.2026, nur Doku)
+- Der Game Director hat die Qualitätsbefunde Q01–Q18 abgenommen, bei Q15 nur das Literzeichen (FF-F3). Ebenso freigegeben sind die Aufgaben, Hinweise, Lösungen und Abbildungen der 97 bisherigen Familien (FF-F4), nicht aber die 32 neuen Familien des Grundwissenskatalogs.
+
+## Unveröffentlicht – Grundwissenskatalog vervollständigt (GK-0 bis GK-6, 22.12.2026)
+- Abgleich der 108 vorgesehenen Kompetenzen am Code: vorher 43 voll, 43 teilweise, 22 fehlend; jetzt gibt es zu allen 108 eine Aufgabenfamilie (sieben davon nur im eingeschränkten Zielumfang).
+- Neue Eingaben: gemischte Zahl in drei Feldern, Lösungsmenge mit leerer Menge, Punkte im Koordinatensystem antippen, mehrere Felder, Karten ordnen, Abbildungen als Antworten; dazu Schätzbereich und selbst gefundenes Gegenbeispiel.
+- 32 neue Aufgabenfamilien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` für die acht Lehrkräfte in Zahlenheim.
+- 24 neue Aufträge (`src/missions/grundwissenRecipes.ts`), im Spiel **gesperrt** bis zur Abnahme der Prüfvorlagen.
+- Neue Abbildungen: Zahlengerade und geometrische Körper.
+- Tests: `math-generators-gw.test.ts`, `eingaben-gk1.test.ts`, E2E `eingaben-gk1.spec.ts`.
+- **Nicht fachlich freigegeben.**
 
 ## Unveröffentlicht – Antwortmöglichkeiten der Jahrgangsstufen 8 und 9 als Formel (FA-2, 22.12.2026)
 - Auswahlaufgaben in Achsenburg und Wurzelburg zeigen Terme, Mengen und Brüche in Mathematikschrift statt als Klartext („D = Q ohne {0}“, „36√(7)“). Texte der Aufgaben und richtige Antworten unverändert.
@@ -17,6 +22,13 @@
 - Neu: `scripts/fachfreigabe.mjs` erzeugt je Welt eine Prüfvorlage mit jeder Aufgabenvariante und eine Abnahmevorlage für Q01–Q18.
 - Neu: `tests/unit/schreibweisen.test.ts` prüft jede Generatorfamilie auf die Schreibregeln.
 - **Nicht fachlich freigegeben;** die Abnahme durch den Game Director steht aus.
+
+## Unveröffentlicht – Spielstandssicherung zuverlässig (SV-1 bis SV-5, 22.12.2026)
+- Ein Spielstand gilt erst als gesichert, wenn „Code kopieren“ gelungen ist oder „Ich habe den Code notiert“ angetippt wurde. Vorher genügte das Anzeigen des Codes.
+- Der Bereich „Dein Spielstandscode“ zeigt, ob der Stand schon gesichert ist. Kopieren in der Abfrage „Neu beginnen“ zählt ebenfalls.
+- Behoben: Wurde bei offenem Code die Figur geändert, blieb der alte Code stehen und ließ sich kopieren. Der Code wird jetzt sofort erneuert.
+- Tests: Unit `spielstand-dauer.test.ts` (6000 Schritte mit Sichern, Neuladen, Laden), E2E `spielsystem-spielstand.spec.ts` erweitert, Dauertest `npm run test:dauer` (nur auf Anforderung).
+- `PRUEFLISTE_SPIELSTAND_IPAD.md`: Protokolle für Speichern/Wiederherstellen und Belastungstest auf einem echten iPad, **noch nicht durchgeführt**.
 
 ## Unveröffentlicht – Rechtsseiten, Lizenztexte und „Bank“ (RT-1, 22.12.2026)
 - Startbildschirm und Menü verlinken eine Seite „Lizenzen“. Impressum und Datenschutzhinweise sind vorbereitet, werden aber erst gebaut und verlinkt, wenn alle Angaben in `src/rechtliches/angaben.ts` stehen. **Derzeit fehlen Anschrift, Kontakt und Hosting.** Die Texte sind nicht rechtlich geprüft.

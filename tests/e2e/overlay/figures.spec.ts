@@ -4,7 +4,8 @@ import type { MathTask, TaskFigure } from '../../../src/math/types';
 import { expectOverlayOpen, openTask, openTestView, ov, taskQuery } from './helpers';
 import { pickAll, pickDistinct, type Pick } from './seeds';
 
-const withFigure = pickAll((t) => t.figure !== null, 8);
+// Bei `grid` ist die Abbildung selbst das Eingabegitter (GK-1); das prüft eingaben-gk1.spec.ts.
+const withFigure = pickAll((t) => t.figure !== null && t.answerType !== 'grid', 8);
 const kindOf = (t: MathTask): TaskFigure['kind'] => (t.figure as TaskFigure).kind;
 
 async function checkFigure(page: Page, p: Pick): Promise<void> {
@@ -77,10 +78,10 @@ async function checkFigure(page: Page, p: Pick): Promise<void> {
 }
 
 test.describe('Aufgabenoverlay: Abbildungsarten', () => {
-  test('Testauswahl deckt alle zehn Abbildungsarten ab (vier davon seit ZW-0)', () => {
+  test('Testauswahl deckt alle zwölf Abbildungsarten ab (vier seit ZW-0, zwei seit GK-1)', () => {
     const kinds = new Set(withFigure.map((p) => kindOf(p.task)));
     expect([...kinds].sort()).toEqual([
-      'baumdiagramm', 'diagramm', 'ebene-figur', 'geo-skizze', 'kreisdiagramm', 'prozentstreifen', 'schraegbild', 'tabelle', 'teilflaechen-raster', 'zuordnungsgraph',
+      'baumdiagramm', 'diagramm', 'ebene-figur', 'geo-skizze', 'koerper', 'kreisdiagramm', 'prozentstreifen', 'schraegbild', 'tabelle', 'teilflaechen-raster', 'zahlengerade', 'zuordnungsgraph',
     ]);
   });
 
@@ -107,7 +108,7 @@ test.describe('Aufgabenoverlay: Abbildungsarten', () => {
     expect(view.problems).toEqual([]);
   });
 
-  for (const kind of ['ebene-figur', 'schraegbild', 'zuordnungsgraph', 'prozentstreifen', 'diagramm', 'kreisdiagramm', 'baumdiagramm', 'geo-skizze'] as const) {
+  for (const kind of ['ebene-figur', 'schraegbild', 'zuordnungsgraph', 'prozentstreifen', 'diagramm', 'kreisdiagramm', 'baumdiagramm', 'geo-skizze', 'zahlengerade', 'koerper'] as const) {
     test(`SVG-Abbildungen (${kind}) aus allen Familien und Stufen`, async ({ page }) => {
       const view = await openTestView(page, taskQuery('M05-INT-01', 1, 'x'));
       const picks = pickDistinct(

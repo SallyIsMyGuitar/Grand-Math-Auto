@@ -4,7 +4,8 @@
 // werden nicht gegliedert. Angewendet in `buildTask` auf alle sichtbaren Bestandteile; Eingaben ohne Gliederung bleiben
 // zulässig (die Validierung vergleicht Werte, keine Texte).
 
-import type { AnswerChoice, Hint, SolutionStep, TaskFigure } from '../types';
+import type { AnswerChoice, Eingabe, Hint, SolutionStep, TaskFigure } from '../types';
+import { mapEingabe } from '../eingabe';
 
 export const SCHMALES_LEERZEICHEN = '\u202f';
 
@@ -32,6 +33,7 @@ export function tausenderGliederung<
     hint2: Hint;
     solution: readonly SolutionStep[];
     choices?: readonly AnswerChoice[] | null;
+    eingabe?: Eingabe | undefined;
     figure?: TaskFigure | null;
   },
 >(input: T): T {
@@ -50,6 +52,7 @@ export function tausenderGliederung<
       input.choices === undefined || input.choices === null
         ? input.choices
         : input.choices.map((c) => ({ ...c, text: gliedereText(c.text), formula: c.formula ? gliedereKatex(c.formula) : c.formula })),
+    ...(input.eingabe === undefined ? {} : { eingabe: mapEingabe(input.eingabe, gliedereText, gliedereKatex) }),
     ...(input.figure === undefined ? {} : { figure }),
   };
 }
