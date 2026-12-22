@@ -38,7 +38,7 @@ const fokusProtokoll = async (page: Page): Promise<void> => {
 const fokusAussen = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as { __fokusAussen: string[] }).__fokusAussen);
 
 /** Wählbare Welten in Kartenreihenfolge (Stand des Kartenregisters). */
-const OFFENE_WELTEN = ['welt-1', 'welt-2'] as const;
+const OFFENE_WELTEN = ['welt-1', 'welt-2', 'welt-3', 'welt-4'] as const;
 
 /** Prüft jedes einzelne Tab und Shift+Tab: der Fokus bleibt nach jedem Tastendruck in der Auswahl. */
 async function pruefeFokusfalle(page: Page): Promise<void> {
@@ -72,7 +72,7 @@ async function zurWeltenauswahl(page: Page): Promise<void> {
 }
 
 test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
-  test('beim Spielstart: Titel, vier Weltkarten, Welt 1 und 2 spielbar; noch keine Spielinstanz', async ({ page }) => {
+  test('beim Spielstart: Titel, vier spielbare Weltkarten; noch keine Spielinstanz', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -82,8 +82,8 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     const erwartet = [
       ['welt-1', 'Welt 1', 'Grundwissen 5/6', 'Spielen'],
       ['welt-2', 'Welt 2', 'Grundwissen 5–7', 'Spielen'],
-      ['welt-3', 'Welt 3', 'Grundwissen 5–8', 'In Arbeit'],
-      ['welt-4', 'Welt 4', 'Grundwissen 5–9', 'In Arbeit'],
+      ['welt-3', 'Welt 3', 'Grundwissen 5–8', 'Spielen'],
+      ['welt-4', 'Welt 4', 'Grundwissen 5–9', 'Spielen'],
     ] as const;
     for (const [id, nummer, umfang, status] of erwartet) {
       const k = page.getByTestId(id);
@@ -121,15 +121,10 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Welt 1 startet Karte 1 (Zahlenheim); Platzhalter lassen sich nicht wählen', async ({ page }) => {
+  test('Welt 1 startet Karte 1 (Zahlenheim)', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
-    // Platzhalter: deaktiviert, auch ein erzwungener Klick startet nichts
-    await page.getByTestId('welt-3').click({ force: true });
-    await echtzeit(page, 300);
-    await expect(page.getByTestId('weltenauswahl')).toBeVisible();
-    await expect(page.locator('#game canvas')).toHaveCount(0);
     await waehleWelt1(page);
     await page.waitForFunction(() => (window as any).__gma?.isRunning() && (window as any).__gma.snapshot().simSteps > 0);
     await expect(page.getByTestId('world-label')).toContainText('Zahlenheim');
@@ -138,7 +133,7 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const [id, name, ortsteil] of [['welt-2', 'Termstadt', 'Altstadt']] as const) {
+  for (const [id, name, ortsteil] of [['welt-2', 'Termstadt', 'Altstadt'], ['welt-3', 'Achsenburg', 'Altstadt am Ursprung'], ['welt-4', 'Wurzelburg', 'Altstadt']] as const) {
     test(`${name} ist begehbar: Start über die Weltenauswahl, die Spielfigur läuft über den Startplatz`, async ({ page, keys }) => {
       test.slow();
       const errors: string[] = [];

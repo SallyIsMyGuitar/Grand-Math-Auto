@@ -453,7 +453,7 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
         continue;
       }
       // Familien der Jahrgangsstufe 7 (W2-5, Termstadt) ebenso.
-      if (generator.generatorId.startsWith('M07-')) {
+      if (/^M0[789]-/.test(generator.generatorId)) {
         continue;
       }
       familien += 1;

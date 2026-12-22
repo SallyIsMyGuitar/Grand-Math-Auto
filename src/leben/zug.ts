@@ -54,7 +54,9 @@ export class ZugSim {
       if (this.zeit < start) return;
       const sued = this.fahrten % 2 === 0;
       const { y0, y1 } = this.sichtbar;
-      this.zug = sued ? { x: this.gleise[0], spitze: y0 - 8, richtung: 1 } : { x: this.gleise[0], spitze: y1 + 8, richtung: -1 };
+      // Stadtseitiges Gleis: liegt die Bahn am Westrand der Karte (Achsenburg), ist es das östliche.
+      const x = this.gleise[this.bahn.x === 0 ? 1 : 0];
+      this.zug = sued ? { x, spitze: y0 - 8, richtung: 1 } : { x, spitze: y1 + 8, richtung: -1 };
       this.fahrten++;
       // Bereits verstrichene Zeit seit dem Starttermin nachholen.
       this.zug.spitze += this.zug.richtung * ZUG_TEMPO * (this.zeit - start);

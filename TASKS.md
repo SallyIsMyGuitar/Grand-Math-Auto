@@ -53,7 +53,9 @@ Stand: 21.12.2026
 |---|---|---|
 | Fachliche Prüfung GW8 und GW9 | 28 bzw. 34 Kompetenzen und die aufgenommenen Ergänzungen sind „fachlich zu prüfen“ (Einzelprüfung über die Prüfvorlagen der Generatoren W3-4, W4-4); EZ9-02 nach Prüfung des Fachlehrplans 9 II/III entscheiden; Hinweis zu y = mx + t in GW8-22 | `CURRICULUM_ACHSENBURG.md`, `CURRICULUM_WURZELBURG.md`, DECISIONS W34-F1 |
 | Quellen visuell prüfen | Grundlegende Inhalte 8 und 9 (I und II/III) am PDF sichten; nicht lesbare Kompetenzerwartungen der Fachlehrpläne 8 und 9 (Formeln) nachtragen | `CURRICULUM_SOURCES.md` W3-0/W4-0 |
-| Karten, Aufgabenformen, Generatoren, Lehrkräfte, Gebäude, Spezialmissionen (W3-2 bis W3-8, W4-2 bis W4-8) | erst nach W2-2 und dem Termstadt-Vertikalschnitt (WK-E2); Welt 4 nach Welt 3 | `WORLD_ACHSENBURG.md` 10, `WORLD_WURZELBURG.md` 10 |
+| Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Texte, Spezialmissionen), iPad-Test zum Grafikspeicher bei 7296 × 5504 und 8192 × 6144 | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
+| Fachliche Prüfung der 34 Familien und 108 Aufträge | vorläufig angeboten, nicht freigegeben; Einstufung vernetzend bestätigen | W34-E1, W34-E2 |
+| Porträts der acht neuen Lehrkräfte, Meisterabzeichen der Welten 2 bis 4 | noch nicht gebaut | W34-E4 |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |

@@ -16,7 +16,9 @@ import type { Provider } from '../types';
 import {
   AREA_KINDS,
   COLLISION_CHANNELS,
+  PLATZ_MOTIVE,
   PLAZA_SURFACES,
+  STADTSTILE,
   EXCEPTION_RULES,
   ROAD_CLASSES,
   ROAD_CLASS_WIDTH,
@@ -40,7 +42,7 @@ export const MAX_WORLD_SIZE = 20_000;
 /** Erlaubte Felder auf oberster Ebene; unbekannte Felder (meist Tippfehler wie "decoration") sind ein Fehler (ZH-R06). */
 export const SPEC_TOP_LEVEL_KEYS: readonly string[] = [
   'schemaVersion', 'id', 'displayName', 'hudTitle', 'placeholder', 'width', 'height', 'grid', 'borderThickness', 'playerStart', 'sidewalkWidth',
-  'exceptions', 'areas', 'terrain', 'roads', 'plazas', 'barriers', 'lots', 'buildings', 'decorations', 'places', 'props', 'parking',
+  'stadtstil', 'exceptions', 'areas', 'terrain', 'roads', 'plazas', 'barriers', 'lots', 'buildings', 'decorations', 'places', 'props', 'parking',
   'vehicles', 'turnAreas', 'providers',
 ];
 
@@ -137,10 +139,12 @@ export function validateSpecShape(raw: unknown): string[] {
     if (r['width'] !== undefined && (!isNum(r['width']) || r['width'] <= 0)) errors.push(`${label}: "width" muss eine Zahl größer als 0 sein`);
     if (r['sidewalks'] !== undefined && r['sidewalks'] !== 'both' && r['sidewalks'] !== 'none') errors.push(`${label}: "sidewalks" muss both/none sein`);
   });
+  if (raw['stadtstil'] !== undefined && !STADTSTILE.includes(raw['stadtstil'] as never)) errors.push(`"stadtstil" muss ${STADTSTILE.join('/')} sein`);
   list(raw, 'plazas', errors, (p, label) => {
     needId(p, label, errors);
     rectOf(p['rect'], `${label}.rect`, errors);
     if (typeof p['carFree'] !== 'boolean') errors.push(`${label}: "carFree" muss true/false sein`);
+    if (p['motiv'] !== undefined && !PLATZ_MOTIVE.includes(p['motiv'] as never)) errors.push(`${label}: "motiv" muss ${PLATZ_MOTIVE.join('/')} sein`);
     if (p['surface'] !== undefined && !PLAZA_SURFACES.includes(p['surface'] as never)) errors.push(`${label}: "surface" muss ${PLAZA_SURFACES.join('/')} sein`);
     if (p['enclosure'] !== undefined && (!Array.isArray(p['enclosure']) || !p['enclosure'].every(isStr))) errors.push(`${label}: "enclosure" muss eine Liste von IDs sein`);
   });
@@ -202,7 +206,7 @@ export function validateSpecShape(raw: unknown): string[] {
       }
       if (d['channel'] === undefined || d['channel'] === 'keiner') errors.push(`${label}: "collider" ohne Kollisionskanal ist wirkungslos ("channel" setzen)`);
     }
-    if (d['variant'] !== undefined && (!isNum(d['variant']) || !Number.isInteger(d['variant']) || d['variant'] < 0 || d['variant'] > 5)) errors.push(`${label}: "variant" muss eine ganze Zahl von 0 bis 5 sein`);
+    if (d['variant'] !== undefined && (!isNum(d['variant']) || !Number.isInteger(d['variant']) || d['variant'] < 0 || d['variant'] > 9)) errors.push(`${label}: "variant" muss eine ganze Zahl von 0 bis 9 sein`);
   });
   list(raw, 'places', errors, (pl, label) => {
     needId(pl, label, errors);

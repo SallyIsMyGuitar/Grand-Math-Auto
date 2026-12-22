@@ -5,6 +5,7 @@
 // Die Reihenfolge der Listen ist Teil des Spielstandscodes (Codeversion 5) und darf nur mit einer neuen Codeversion
 // geändert werden. Anhängen innerhalb der reservierten Plätze (`WELT_PLAETZE`) ist erlaubt.
 
+import { besondereOrte34, entdeckungen34 } from './orteWelten34';
 import type { WeltId } from '../world/welten';
 
 /** Die acht Lehrkräfte Zahlenheims in fester Reihenfolge (GDD 14.2). */
@@ -35,6 +36,50 @@ export const TERMSTADT_TEACHERS = [
   'termstadt-frau-kehrwert',
 ] as const;
 
+/** Die 16 Lehrkräfte Achsenburgs (AB-E2): die zwölf aus Termstadt, danach vier neue. */
+export const ACHSENBURG_TEACHERS = [
+  'achsenburg-herr-ziffer',
+  'achsenburg-frau-bruchmann',
+  'achsenburg-herr-komma',
+  'achsenburg-frau-mass',
+  'achsenburg-herr-winkel',
+  'achsenburg-frau-kubik',
+  'achsenburg-herr-unbekannt',
+  'achsenburg-frau-zufall',
+  'achsenburg-frau-zirkel',
+  'achsenburg-herr-pfeil',
+  'achsenburg-herr-zins',
+  'achsenburg-frau-kehrwert',
+  'achsenburg-herr-gerade',
+  'achsenburg-herr-binom',
+  'achsenburg-frau-scheitel',
+  'achsenburg-frau-raute',
+] as const;
+
+/** Die 20 Lehrkräfte Wurzelburgs (WB-E2): die 16 aus Achsenburg, danach vier neue. */
+export const WURZELBURG_TEACHERS = [
+  'wurzelburg-herr-ziffer',
+  'wurzelburg-frau-bruchmann',
+  'wurzelburg-herr-komma',
+  'wurzelburg-frau-mass',
+  'wurzelburg-herr-winkel',
+  'wurzelburg-frau-kubik',
+  'wurzelburg-herr-unbekannt',
+  'wurzelburg-frau-zufall',
+  'wurzelburg-frau-zirkel',
+  'wurzelburg-herr-pfeil',
+  'wurzelburg-herr-zins',
+  'wurzelburg-frau-kehrwert',
+  'wurzelburg-herr-gerade',
+  'wurzelburg-herr-binom',
+  'wurzelburg-frau-scheitel',
+  'wurzelburg-frau-raute',
+  'wurzelburg-herr-kathete',
+  'wurzelburg-frau-wurzel',
+  'wurzelburg-frau-kreisel',
+  'wurzelburg-frau-strahl',
+] as const;
+
 /** Die fünf besonderen Orte (GDD 14.4, Voraussetzung für das Meisterabzeichen). IDs aus `orte.ts`. */
 export const ZAHLENHEIM_SPECIAL_PLACES = [
   'ort-besonderer-hinterhof',
@@ -57,7 +102,9 @@ export const ZAHLENHEIM_DISCOVERY_PLACES = [
 
 export type ZahlenheimTeacherId = (typeof ZAHLENHEIM_TEACHERS)[number];
 export type TermstadtTeacherId = (typeof TERMSTADT_TEACHERS)[number];
-export type TeacherId = ZahlenheimTeacherId | TermstadtTeacherId;
+export type AchsenburgTeacherId = (typeof ACHSENBURG_TEACHERS)[number];
+export type WurzelburgTeacherId = (typeof WURZELBURG_TEACHERS)[number];
+export type TeacherId = ZahlenheimTeacherId | TermstadtTeacherId | AchsenburgTeacherId | WurzelburgTeacherId;
 
 export interface WeltListen {
   readonly teachers: readonly TeacherId[];
@@ -69,8 +116,8 @@ export interface WeltListen {
 export const WELT_LISTEN: Readonly<Record<WeltId, WeltListen>> = {
   zahlenheim: { teachers: ZAHLENHEIM_TEACHERS, specialPlaces: ZAHLENHEIM_SPECIAL_PLACES, discoveryPlaces: ZAHLENHEIM_DISCOVERY_PLACES },
   termstadt: { teachers: TERMSTADT_TEACHERS, specialPlaces: [], discoveryPlaces: [] },
-  achsenburg: { teachers: [], specialPlaces: [], discoveryPlaces: [] },
-  wurzelburg: { teachers: [], specialPlaces: [], discoveryPlaces: [] },
+  achsenburg: { teachers: ACHSENBURG_TEACHERS, specialPlaces: besondereOrte34('achsenburg'), discoveryPlaces: entdeckungen34('achsenburg') },
+  wurzelburg: { teachers: WURZELBURG_TEACHERS, specialPlaces: besondereOrte34('wurzelburg'), discoveryPlaces: entdeckungen34('wurzelburg') },
 };
 
 /** Welten mit eigenem Block in Codeversion 5, in Codereihenfolge. */

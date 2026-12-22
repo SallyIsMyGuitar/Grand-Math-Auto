@@ -44,6 +44,7 @@ import { sym01 } from './generators/sym01';
 import { sym02 } from './generators/sym02';
 import { kon01 } from './generators/kon01';
 import { termstadtGenerators } from './generators/termstadt';
+import { generatorenJgst8, generatorenJgst9 } from './generators/welten34';
 
 /** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
 export const generators: readonly GeneratorDefinition[] = [
@@ -93,6 +94,9 @@ export const generators: readonly GeneratorDefinition[] = [
   frac03,
   // W2-5: Termstadt, Jahrgangsstufe 7 (nicht fachlich freigegeben)
   ...termstadtGenerators,
+  // W3-4 und W4-4: Achsenburg (Jgst. 8) und Wurzelburg (Jgst. 9)
+  ...generatorenJgst8,
+  ...generatorenJgst9,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

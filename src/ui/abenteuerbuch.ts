@@ -15,17 +15,17 @@ import {
   rankFor,
   specialUnlocked,
   starCount,
-  ZAHLENHEIM_DISCOVERY_PLACES,
-  ZAHLENHEIM_SPECIAL_PLACES,
+  WELTEN_MIT_SPEZIALMISSIONEN,
   WELT_LISTEN,
   personVon,
   weltBegonnen,
   type ProgressState,
   type TeacherId,
 } from '../progress';
-import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, SPEZIALMISSION_TITEL } from '../progress/texte';
+import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, ORT_NAMEN } from '../progress/texte';
 import { portraitFor } from './portraits';
 import { spezialmissionen } from '../missions/spezialKatalog';
+import { spezialmissionenWelten34 } from '../missions/spezialWelten34';
 import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
 import { WELT_IDS, WELT_NAMEN, type WeltId } from '../world/welten';
@@ -159,37 +159,31 @@ export class Abenteuerbuch {
     const anteil = naechster ? (s.xp - rang.abXp) / (naechster.abXp - rang.abXp) : 1;
     const balken = el('div', { class: 'buch-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.floor(anteil * 100)), 'aria-label': 'Fortschritt bis zum nächsten Rang' }, el('div', { class: 'buch-balken-fuellung' }));
     (balken.firstChild as HTMLElement).style.width = `${Math.round(anteil * 100)}%`;
-    const gefunden = WELT_LISTEN.zahlenheim.teachers.filter((id) => s.teachers[id].found).length;
-    const besondere = ZAHLENHEIM_SPECIAL_PLACES.filter((p) => s.places.includes(p)).length;
-    const freiwillig = ZAHLENHEIM_DISCOVERY_PLACES.filter((p) => s.places.includes(p)).length;
-    const spezial = WELT_LISTEN.zahlenheim.teachers.filter((id) => s.teachers[id].special).length;
     return [
       el('p', { class: 'buch-rang', 'data-testid': 'buch-rang', text: `Rang ${rang.nummer}: ${rang.titel}` }),
       el('p', { 'data-testid': 'buch-xp', text: naechster ? `${s.xp} XP · noch ${naechster.abXp - s.xp} XP bis „${naechster.titel}“` : `${s.xp} XP · höchster Rang erreicht` }),
       balken,
-      el('h3', { text: 'Zahlenheim' }),
+      ...this.welten(s).flatMap((w) => this.weltStand(s, w)),
+    ];
+  }
+
+  /** Stand einer Welt; Zeilen ohne Inhalte (Welt noch im Bau) entfallen. */
+  private weltStand(s: ProgressState, w: WeltId): Node[] {
+    const { teachers, specialPlaces, discoveryPlaces } = WELT_LISTEN[w];
+    if (teachers.length === 0) return [];
+    const zeile = (titel: string, ist: number, soll: number): HTMLElement | false => soll > 0 && el('li', { text: `${titel}: ${ist} von ${soll}` });
+    const gefunden = (orte: readonly string[]): number => orte.filter((p) => s.places.includes(p)).length;
+    return [
+      el('h3', { text: WELT_NAMEN[w] }),
       el(
         'ul',
-        { class: 'buch-zahlen', 'data-testid': 'buch-zahlen' },
-        el('li', { text: `Lehrkräfte gefunden: ${gefunden} von 8` }),
-        el('li', { text: `Sterne: ${starCount(s)} von 24` }),
-        el('li', { text: `Spezialmissionen: ${spezial} von 8` }),
-        el('li', { text: `Besondere Orte: ${besondere} von 5` }),
-        el('li', { text: `Weitere Entdeckungen: ${freiwillig} von 7` }),
+        { class: 'buch-zahlen', 'data-testid': w === 'zahlenheim' ? 'buch-zahlen' : `buch-zahlen-${w}` },
+        zeile('Lehrkräfte gefunden', teachers.filter((id) => s.teachers[id].found).length, teachers.length),
+        zeile('Sterne', starCount(s, w), teachers.length * 3),
+        WELTEN_MIT_SPEZIALMISSIONEN.includes(w) && zeile('Spezialmissionen', teachers.filter((id) => s.teachers[id].special).length, teachers.length),
+        zeile('Besondere Orte', gefunden(specialPlaces), specialPlaces.length),
+        zeile('Weitere Entdeckungen', gefunden(discoveryPlaces), discoveryPlaces.length),
       ),
-      ...this.welten(s).slice(1).flatMap((w) => {
-        const { teachers } = WELT_LISTEN[w];
-        if (teachers.length === 0) return [];
-        return [
-          el('h3', { text: WELT_NAMEN[w] }),
-          el(
-            'ul',
-            { class: 'buch-zahlen', 'data-testid': `buch-zahlen-${w}` },
-            el('li', { text: `Lehrkräfte gefunden: ${teachers.filter((id) => s.teachers[id].found).length} von ${teachers.length}` }),
-            el('li', { text: `Sterne: ${starCount(s, w)} von ${teachers.length * 3}` }),
-          ),
-        ];
-      }),
     ];
   }
 
@@ -245,7 +239,7 @@ export class Abenteuerbuch {
         el('p', { text: LEHRKRAFT_SPEZIALGEBIETE[id] }),
         el('p', { 'aria-label': `Sterne: ${t.stars.filter(Boolean).length} von 3`, text: `Sterne: ${t.stars.map((x) => (x ? '★' : '☆')).join(' ')}` }),
       );
-      const titel = (SPEZIALMISSION_TITEL as Readonly<Record<string, string>>)[id];
+      const titel = spezialVon(id)?.titel;
       if (titel) {
         const stand = t.special ? 'abgeschlossen' : specialUnlocked(s, id) ? 'freigeschaltet' : 'noch gesperrt (erster Stern nötig)';
         text.append(el('p', { text: `Spezialmission „${titel}“: ${stand}` }), ...rueckblick(id, t.special));
@@ -267,7 +261,7 @@ export class Abenteuerbuch {
             el(
               'div',
               { class: 'buch-text' },
-              el('p', { class: 'buch-name', text: gefunden ? (this.ortNamen.get(id) ?? id) : '???' }),
+              el('p', { class: 'buch-name', text: gefunden ? (this.ortNamen.get(id) ?? ORT_NAMEN[id] ?? id) : '???' }),
               el('p', { class: 'buch-hinweis', text: gefunden ? (ORT_BESCHREIBUNGEN[id] ?? '') : 'Noch nicht entdeckt.' }),
             ),
           ),
@@ -275,8 +269,12 @@ export class Abenteuerbuch {
       }
       return [el('h3', { text: titel }), liste];
     };
-    const welt = this.welten(s).length > 1 ? [el('p', { class: 'buch-hinweis', text: 'Orte in Zahlenheim' })] : [];
-    return [...welt, ...gruppe('Besondere Orte', ZAHLENHEIM_SPECIAL_PLACES), ...gruppe('Weitere Entdeckungen', ZAHLENHEIM_DISCOVERY_PLACES)];
+    const welten = this.welten(s).filter((w) => WELT_LISTEN[w].specialPlaces.length + WELT_LISTEN[w].discoveryPlaces.length > 0);
+    return welten.flatMap((w) => [
+      ...(welten.length > 1 ? [el('p', { class: 'buch-hinweis', text: `Orte in ${WELT_NAMEN[w]}` })] : []),
+      ...gruppe('Besondere Orte', WELT_LISTEN[w].specialPlaces),
+      ...gruppe('Weitere Entdeckungen', WELT_LISTEN[w].discoveryPlaces),
+    ]);
   }
 
   private kartenansicht(s: ProgressState): Node[] {
@@ -344,8 +342,11 @@ export class Abenteuerbuch {
   }
 }
 
+/** Spezialmission einer Lehrkraft, gleich in welcher Welt. */
+const spezialVon = (id: string) => [...spezialmissionen, ...spezialmissionenWelten34].find((m) => m.lehrkraft === id);
+
 /** SG-1: Rückblick auf die Geschichte der Spezialmission, erst nach dem Abschluss. */
 function rueckblick(id: string, erledigt: boolean): HTMLElement[] {
-  const text = erledigt ? spezialmissionen.find((m) => m.lehrkraft === id)?.rueckblick : undefined;
+  const text = erledigt ? spezialVon(id)?.rueckblick : undefined;
   return text ? [el('p', { class: 'buch-rueckblick', 'data-testid': `buch-rueckblick-${id}`, text })] : [];
 }

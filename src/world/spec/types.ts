@@ -108,6 +108,14 @@ export interface RoadSpec {
 export type PlazaSurface = 'pflaster' | 'hof' | 'park' | 'sport' | 'bad' | 'wiese';
 export const PLAZA_SURFACES: readonly PlazaSurface[] = ['pflaster', 'hof', 'park', 'sport', 'bad', 'wiese'];
 
+/** Bodenmosaik eines Platzes (nur Darstellung): Achsenkreuz mit Teilstrichen oder Jahresringe mit Wurzelsträngen. */
+export type PlatzMotiv = 'achsenkreuz' | 'jahresringe';
+export const PLATZ_MOTIVE: readonly PlatzMotiv[] = ['achsenkreuz', 'jahresringe'];
+
+/** Stadtstil der Welt: Farben von Boden, Straßen und Plätzen (nur Darstellung). Ohne Angabe gilt der Stil Zahlenheims. */
+export type Stadtstil = 'achsenburg' | 'wurzelburg';
+export const STADTSTILE: readonly Stadtstil[] = ['achsenburg', 'wurzelburg'];
+
 /** Platz (z. B. Marktplatz). `carFree` verlangt eine Absperrung über `enclosure` (Poller-Linien). */
 export interface PlazaSpec {
   id: string;
@@ -115,6 +123,7 @@ export interface PlazaSpec {
   rect: RectSpec;
   /** Oberfläche für die Darstellung (Standard `pflaster`). */
   surface?: PlazaSurface;
+  motiv?: PlatzMotiv;
   carFree: boolean;
   /** IDs von `barriers`, die den Platz fahrzeugdicht umschließen. */
   enclosure?: string[];
@@ -169,9 +178,22 @@ export type BuildingFeature =
   | 'lichtkuppel'
   | 'tor'
   | 'silo'
-  | 'fahne';
+  | 'fahne'
+  /** Rundes, gestreiftes Dach (Karussell, Riesenrad). */
+  | 'rondell'
+  /** Dreiflügeliger Rotor über dem Turm. */
+  | 'windrad'
+  /** Sichtbares Holzfachwerk an der Vorderfassade (Wurzelburg). */
+  | 'fachwerk'
+  /** Bewachsenes Dach mit Moospolstern (Wurzelburg). */
+  | 'moos'
+  /** Helle Gesimse, Pilaster und blaue Läden (Achsenburg). */
+  | 'gesims'
+  /** Kupferkuppel mit Laterne in der Dachmitte (Achsenburg). */
+  | 'kuppel';
 export const BUILDING_FEATURES: readonly BuildingFeature[] = [
-  'schornstein', 'gaube', 'vordach', 'markise', 'schild', 'uhr', 'kreuz', 'turm', 'lichtkuppel', 'tor', 'silo', 'fahne',
+  'schornstein', 'gaube', 'vordach', 'markise', 'schild', 'uhr', 'kreuz', 'turm', 'lichtkuppel', 'tor', 'silo', 'fahne', 'rondell', 'windrad',
+  'fachwerk', 'moos', 'gesims', 'kuppel',
 ];
 
 /**
@@ -262,7 +284,7 @@ export interface DecorationSpec {
    * Collider, z. B. nur den Stamm eines Baums statt der Krone (ZH-R02).
    */
   collider?: RectSpec;
-  /** Farbvariante 0–5 (deterministisch, rein darstellend). */
+  /** Farbvariante 0–9 (deterministisch, rein darstellend). Bäume: 6 Zypresse, 7 Obstblüte, 8 Herbstlaub, 9 Blutbuche. */
   variant?: number;
 }
 
@@ -342,6 +364,7 @@ export interface WorldSpecV2 {
   grid: number;
   borderThickness: number;
   playerStart: Vec2;
+  stadtstil?: Stadtstil;
   /** Gehwegbreite (Standard 24). */
   sidewalkWidth?: number;
   exceptions?: SpecException[];

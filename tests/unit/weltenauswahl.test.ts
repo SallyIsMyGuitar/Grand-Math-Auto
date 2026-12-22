@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_REGISTRY, weltSelection } from '../../src/world/maps';
 import { belebungsFaktor, istSpielwelt, WELT_IDS } from '../../src/world/welten';
-import { WELTEN, WELTENAUSWAHL_EREIGNIS, weltenListe } from '../../src/ui/weltenauswahl';
+import { WELTEN, WELTENAUSWAHL_EREIGNIS, karte, weltenListe } from '../../src/ui/weltenauswahl';
 
 describe('Weltenliste (GRAFIK-06, W2-2)', () => {
   it('vier Welten in fester Reihenfolge mit kumulativem Grundwissen (W34-S1)', () => {
@@ -23,6 +23,9 @@ describe('Weltenliste (GRAFIK-06, W2-2)', () => {
     const nurDrei = weltenListe([{ key: 'achsenburg', label: 'Achsenburg', stand: 'begehbar', load: MAP_REGISTRY[0]!.load }]);
     expect(nurDrei.map((w) => w.stand)).toEqual(['arbeit', 'arbeit', 'begehbar', 'arbeit']);
     expect(nurDrei[2]!.karte).toBe('Karte 3 · Achsenburg');
+    // Platzhalter sind deaktiviert, alle anderen Karten wählbar (seit W34-A3 gibt es im Spiel keinen Platzhalter mehr).
+    expect(nurDrei.map((w) => karte(w).includes('disabled aria-disabled="true"'))).toEqual([true, true, false, true]);
+    expect(WELTEN.some((w) => karte(w).includes('disabled'))).toBe(false);
   });
 
   it('jeder Registereintrag lädt eine Karte, deren Kennung dem Schlüssel entspricht', () => {

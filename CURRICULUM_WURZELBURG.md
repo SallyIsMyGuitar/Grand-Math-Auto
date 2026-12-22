@@ -163,3 +163,30 @@ Diese Inhalte erscheinen in Wurzelburg auch nicht als Distraktor oder in Hilfen 
 - Keine Inhalte nur der Wahlpflichtfächergruppe I und keine Inhalte, die II/III erst in Jahrgangsstufe 10 lernt, auch nicht als Distraktor.
 - Stufe 1 ohne Taschenrechner; ab Stufe 2 Kennzeichnung je Aufgabe (E-07, AF13, WK-E3); gerundete Ergebnisse nur mit angegebener Rundungsstelle (E-05j).
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog (Wurzelzeichen, Ω, Mengenschreibweise); Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
+
+## 8. Generatorfamilien (W34-A3)
+Vorläufig angeboten, **nicht fachlich freigegeben**; der Status der Katalogzeilen bleibt „fachlich zu prüfen“. „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
+
+| Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|---|
+| `M09-ZAH-01` | GW9-01 | kleinste-menge | irrationale-zahl | wahre-aussage |
+| `M09-WUR-01` | GW9-02, GW9-03 | abschaetzen, wurzel-berechnen | quadratische-gleichung, wurzel-aus-bruch | anzahl-der-loesungen, gleichung-umstellen |
+| `M09-WUR-02` | GW9-04, GW9-05 | produkt-von-wurzeln, quotient-von-wurzeln | gleiche-wurzeln, teilweise-radizieren | mit-variablen, radizieren-und-zusammenfassen |
+| `M09-STR-01` | GW9-06 bis GW9-08 | bildlaenge, eigenschaft | lage-des-bildes, streckungsfaktor | abstand-urpunkt-bildpunkt, bildpunkt |
+| `M09-STR-02` | GW9-10, EZ9-01 | v-figur, x-figur | abschnitt-zwischen-parallelen, kurze-parallele | flussbreite, schattenlaenge |
+| `M09-FLA-01` | GW9-09 | bildflaeche | verkleinerte-flaeche | faktor-aus-flaechen, plan-und-wirklichkeit |
+| `M09-PYT-01` | GW9-11, GW9-12 | hypotenuse, hypotenuse-benennen | kathete, rechtwinklig-pruefen | gleichschenkliges-dreieck, leiter |
+| `M09-PYT-02` | GW9-14, EZ9-04 | ansatz | diagonale-im-quadrat, term-auswerten | kathete-gesucht, kuerzeste-strecke |
+| `M09-RAU-01` | GW9-13 | flaechendiagonale | raumdiagonale | kante-aus-raumdiagonale, pyramide-seitenhoehe |
+| `M09-VEK-01` | GW9-15, GW9-25 | betrag-eines-vektors | parallelenschar, streckenlaenge | gerade-der-schar, umfang-im-koordinatensystem |
+| `M09-TRI-01` | GW9-16 | verhaeltnis-benennen | seite-aus-sinus, verhaeltnis-berechnen | anderes-verhaeltnis, steigungswinkel |
+| `M09-KRE-01` | GW9-17, GW9-18 | kreisteil, umfang-mit-pi | flaeche-mit-pi, naeherung-mit-22-siebteln | kreisring, radius-gesucht |
+| `M09-KRE-02` | GW9-19, EZ9-03 | anteil-am-kreis, winkel-aus-teilen | bogen-mit-pi, sektorflaeche-mit-pi | segment, winkel-gesucht, zusammengesetzte-figur |
+| `M09-LIN-01` | GW9-20, GW9-21 | achsenabschnitt-ablesen, steigung-und-achsenabschnitt | gleichung-zum-graphen, steigung-aus-zwei-punkten | nullstelle-berechnen, punkt-auf-gerade |
+| `M09-LIN-02` | GW9-22 bis GW9-24 | besondere-gerade, parallele-gerade | orthogonale-steigung, punkt-und-steigung | gerade-durch-zwei-punkte, lot-durch-punkt |
+| `M09-LGS-01` | GW9-26 bis GW9-28 | gleichsetzen-einfach, probe | einsetzen, schnittpunkt | einsetzen-mit-umstellen, eintrittspreise |
+| `M09-LGS-02` | GW9-29, GW9-30 | addieren, was-faellt-weg | anzahl-der-loesungen, mit-faktor | parameter-gesucht, zahlenraetsel |
+| `M09-WKT-01` | GW9-31 bis GW9-33, EZ9-05 | laplace, maechtigkeit-ergebnisraum | gegenereignis, laplace-experiment-erkennen | bester-schaetzwert, fehlende-kugeln, schaetzwert-nutzen |
+| `M09-WKT-02` | GW9-34 | gluecksrad-anteil, lostrommel-prozent | anzahl-der-gewinne, winkel-am-gluecksrad | anteil-vom-anteil, lose-hinzufuegen |
+
+Nicht enthalten: EZ9-02 (Ähnlichkeit, Aufnahme offen) und das Zeichnen von Graphen; Gleichungssysteme werden graphisch nur über den Schnittpunkt gedeutet. Weitere Aufgaben der Lehrkräfte stammen aus Familien früherer Jahrgangsstufen (`src/missions/welten34Recipes.ts`).

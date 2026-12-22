@@ -1,5 +1,7 @@
-import { TEACHERS, TERMSTADT_TEACHER_CHARACTERS } from '../../characters';
+import { ACHSENBURG_TEACHER_CHARACTERS, TEACHERS, TERMSTADT_TEACHER_CHARACTERS, WURZELBURG_TEACHER_CHARACTERS } from '../../characters';
+import { buildAchsenburgSpec } from './achsenburg';
 import { buildTermstadtSpec } from './termstadt';
+import { buildWurzelburgSpec } from './wurzelburg';
 import { buildZahlenheimSpec } from './zahlenheim';
 import { loadWorld } from '../loadWorld';
 import type { WorldMap } from '../worldMap';
@@ -34,6 +36,8 @@ export const DEFAULT_MAP_KEY = 'zahlenheim';
 export const MAP_REGISTRY: readonly MapEntry[] = [
   { key: 'zahlenheim', label: 'Zahlenheim', stand: 'spielbar', load: () => loadWorld(buildZahlenheimSpec(), { characters: TEACHERS }) },
   { key: 'termstadt', label: 'Termstadt', stand: 'spielbar', load: () => loadWorld(buildTermstadtSpec(), { characters: TERMSTADT_TEACHER_CHARACTERS }) },
+  { key: 'achsenburg', label: 'Achsenburg', stand: 'spielbar', load: () => loadWorld(buildAchsenburgSpec(), { characters: ACHSENBURG_TEACHER_CHARACTERS }) },
+  { key: 'wurzelburg', label: 'Wurzelburg', stand: 'spielbar', load: () => loadWorld(buildWurzelburgSpec(), { characters: WURZELBURG_TEACHER_CHARACTERS }) },
 ];
 
 export interface MapSelection {

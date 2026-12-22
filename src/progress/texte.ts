@@ -2,6 +2,7 @@
 // unentdeckte Lehrkräfte (N36, N78), Kurzfassungen der Spezialgebiete (E-08, GDD 14.2) und Ortsbeschreibungen (N79).
 // Fiktive Inhalte (N05); keine realen Personen, Marken oder Orte.
 
+import { ORTE_34 } from './orteWelten34';
 import type { TeacherId, ZahlenheimTeacherId } from './model';
 
 /** Rätselhafter Hinweis für die Silhouette einer noch unentdeckten Lehrkraft; verrät weder Namen noch genauen Standort. */
@@ -27,6 +28,44 @@ export const LEHRKRAFT_HINWEISE: Readonly<Record<TeacherId, string>> = {
   'termstadt-herr-pfeil': 'Am Hafen wird geschoben, immer geradeaus und nie im Kreis.',
   'termstadt-herr-zins': 'In der Nähe des Bahnhofs wächst Geld. Sehr langsam, aber jemand schaut dabei zu.',
   'termstadt-frau-kehrwert': 'Auf einer Baustelle gilt: je mehr Hände, desto weniger Zeit.',
+  // Achsenburg (Entwurf)
+  'achsenburg-herr-ziffer': 'Wo die Pause klingelt, werden Faktoren gezählt, bis die Hochzahl stimmt.',
+  'achsenburg-frau-bruchmann': 'Bei Kaffee und Kuchen achtet jemand darauf, dass im Nenner niemals null steht.',
+  'achsenburg-herr-komma': 'Vor dem größten Schaufenster der Altstadt wird aus jeder Zahl ein Anteil.',
+  'achsenburg-frau-mass': 'Zwischen Kieshaufen misst jemand etwas, das sich ständig verändert.',
+  'achsenburg-herr-winkel': 'Hinter dicken Mauern prüft jemand, ob zwei Dreiecke wirklich gleich sind.',
+  'achsenburg-frau-kubik': 'Wo es Bretter und Schrauben gibt, zeichnet jemand alles ein bisschen schräg.',
+  'achsenburg-herr-unbekannt': 'In der Nähe des Bürgermeisters steht jemand links und rechts vom Gleichheitszeichen.',
+  'achsenburg-frau-zufall': 'Zwischen Losen und Nieten wird jeder Wurf aufgeschrieben.',
+  'achsenburg-frau-zirkel': 'Weit oben mit schöner Aussicht entstehen aus drei Angaben ganze Dreiecke.',
+  'achsenburg-herr-pfeil': 'Zwischen Güterwagen zeigt jemand immer genau in eine Richtung.',
+  'achsenburg-herr-zins': 'Am Bahnhofplatz macht sich jemand Sorgen über Vorzeichen auf dem Konto.',
+  'achsenburg-frau-kehrwert': 'Zwischen jungen Pflanzen bekommt jeder Wert genau einen Partner.',
+  'achsenburg-herr-gerade': 'Zwischen Weinreben geht jemand immer nur geradeaus. Bergauf besonders gern.',
+  'achsenburg-herr-binom': 'Wo Papier bedruckt wird, treten alle Wörter paarweise auf.',
+  'achsenburg-frau-scheitel': 'Am Spielfeldrand wartet jemand auf den höchsten Punkt der Flugbahn.',
+  'achsenburg-frau-raute': 'Zwischen bunten Platten zählt jemand Ecken. Es sind fast immer vier.',
+  // Wurzelburg (Entwurf)
+  'wurzelburg-herr-ziffer': 'Vor vielen Büchern schreibt jemand Nachkommastellen auf. Ein Ende ist nicht in Sicht.',
+  'wurzelburg-frau-bruchmann': 'Wo Karottenkuchen verkauft wird, freut sich jemand über perfekte Achtel.',
+  'wurzelburg-herr-komma': 'Unter bunten Gondeln fragt sich jemand, welche als nächste unten ankommt.',
+  'wurzelburg-frau-mass': 'Am Strand wundert sich jemand, wie schnell Flächen wachsen.',
+  'wurzelburg-herr-winkel': 'Am Wasser, wo nachts ein Licht blinkt, genügt jemandem ein einziger Winkel.',
+  'wurzelburg-frau-kubik': 'Zwischen großen Steinblöcken wird eine sehr lange Stange schräg gelegt.',
+  'wurzelburg-herr-unbekannt': 'Am Wurzelplatz fehlen jemandem gleich zwei Zahlen auf einmal.',
+  'wurzelburg-frau-zufall': 'Auf der Kirmes glaubt jemand fest daran, dass Würfel nichts vergessen.',
+  'wurzelburg-frau-zirkel': 'In einem alten Hof hoch über der Stadt zieht jemand Halbkreise.',
+  'wurzelburg-herr-pfeil': 'Wo die Züge enden, weiß jemand genau, wie weit drei nach rechts und vier nach oben ist.',
+  'wurzelburg-herr-zins': 'Zwischen Frachtkisten vergleicht jemand zwei Sparbücher.',
+  'wurzelburg-frau-kehrwert': 'Wo der Strom zusammenläuft, wird jede Arbeit gerecht verteilt.',
+  'wurzelburg-herr-gerade': 'An einer tiefen Schlucht bewundert jemand etwas völlig Gerades.',
+  'wurzelburg-herr-binom': 'Bei einem Haus im Wald kommen Baum und Borke immer zu zweit.',
+  'wurzelburg-frau-scheitel': 'Hoch über dem Wasser zählt nur der oberste und der unterste Punkt.',
+  'wurzelburg-frau-raute': 'Zwischen Glasscherben liebt jemand Diagonalen.',
+  'wurzelburg-herr-kathete': 'An einer alten Mauer lehnt eine Leiter. Jemand passt sehr gut auf sie auf.',
+  'wurzelburg-frau-wurzel': 'Unter dem ältesten Baum gräbt jemand jeder Frage auf den Grund.',
+  'wurzelburg-frau-kreisel': 'Wo sich große Flügel drehen, dreht sich jemand mit.',
+  'wurzelburg-frau-strahl': 'Wo Karten gezeichnet werden, erscheint durch ein Glas alles größer.',
 };
 
 /** Kurzfassung des Spezialgebiets (E-08) für den Lehrkräfteeintrag (N77). */
@@ -52,6 +91,44 @@ export const LEHRKRAFT_SPEZIALGEBIETE: Readonly<Record<TeacherId, string>> = {
   'termstadt-herr-pfeil': 'Parallelverschiebung und Vektoren',
   'termstadt-herr-zins': 'Zinsrechnung',
   'termstadt-frau-kehrwert': 'Indirekte Proportionalität',
+  // Achsenburg (Entwurf)
+  'achsenburg-herr-ziffer': 'Potenzen in Produkten',
+  'achsenburg-frau-bruchmann': 'Bruchterme und Bruchgleichungen',
+  'achsenburg-herr-komma': 'Relative Häufigkeit',
+  'achsenburg-frau-mass': 'Flächeninhalte von Vierecken',
+  'achsenburg-herr-winkel': 'Dreiecke: Existenz und Kongruenz',
+  'achsenburg-frau-kubik': 'Schrägbilder von Prismen und Pyramiden',
+  'achsenburg-herr-unbekannt': 'Terme zusammenfassen, Gleichungen mit Produkten',
+  'achsenburg-frau-zufall': 'Zufallsexperimente, Vierfeldertafel, Baumdiagramm',
+  'achsenburg-frau-zirkel': 'Dreieckskonstruktionen',
+  'achsenburg-herr-pfeil': 'Vektoren und Koordinaten',
+  'achsenburg-herr-zins': 'Zinsrechnung',
+  'achsenburg-frau-kehrwert': 'Funktionsbegriff',
+  'achsenburg-herr-gerade': 'Funktionen und Ursprungsgeraden',
+  'achsenburg-herr-binom': 'Ausmultiplizieren, Ausklammern, binomische Formeln',
+  'achsenburg-frau-scheitel': 'Extremwerte quadratischer Terme',
+  'achsenburg-frau-raute': 'Vierecke',
+  // Wurzelburg (Entwurf)
+  'wurzelburg-herr-ziffer': 'Zahlenmengen',
+  'wurzelburg-frau-bruchmann': 'Bruchterme und Bruchgleichungen',
+  'wurzelburg-herr-komma': 'Wahrscheinlichkeit bei Anteilen',
+  'wurzelburg-frau-mass': 'Flächen gestreckter Figuren',
+  'wurzelburg-herr-winkel': 'Sinus, Kosinus, Tangens',
+  'wurzelburg-frau-kubik': 'Satz des Pythagoras in Körpern',
+  'wurzelburg-herr-unbekannt': 'Lineare Gleichungssysteme',
+  'wurzelburg-frau-zufall': 'Wahrscheinlichkeit',
+  'wurzelburg-frau-zirkel': 'Ortslinien und Konstruktionen',
+  'wurzelburg-herr-pfeil': 'Betrag von Vektoren, Parallelenscharen',
+  'wurzelburg-herr-zins': 'Zinsrechnung',
+  'wurzelburg-frau-kehrwert': 'Zuordnungen und Funktionen',
+  'wurzelburg-herr-gerade': 'Lineare Funktionen',
+  'wurzelburg-herr-binom': 'Binomische Formeln',
+  'wurzelburg-frau-scheitel': 'Extremwerte quadratischer Terme',
+  'wurzelburg-frau-raute': 'Vierecke',
+  'wurzelburg-herr-kathete': 'Satz des Pythagoras',
+  'wurzelburg-frau-wurzel': 'Quadratwurzeln',
+  'wurzelburg-frau-kreisel': 'Kreis und Kreisteile',
+  'wurzelburg-frau-strahl': 'Zentrische Streckung, Strahlensätze',
 };
 
 /** Titel der Spezialmissionen (GDD 14.3). */
@@ -80,4 +157,22 @@ export const ORT_BESCHREIBUNGEN: Readonly<Record<string, string>> = {
   'ort-entdeckung-weiher': 'Am Hofweg liegt der Weiher. Die Frösche quaken hier fast im Takt.',
   'ort-entdeckung-linde': 'Die alte Linde ist älter als die Schule. Ihr Stamm lässt sich kaum umarmen.',
   'ort-entdeckung-grenzstein': 'Ein verwitterter Stein mit eingemeißelten Zahlen. Wer hat ihn wohl hier gesetzt?',
+  ...Object.fromEntries(ORTE_34.map((o) => [o.id, o.text])),
+};
+
+/** Namen aller Entdeckungsorte je Welt: Das Buch zeigt auch Orte aus Welten, deren Karte gerade nicht geladen ist. */
+export const ORT_NAMEN: Readonly<Record<string, string>> = {
+  'ort-besonderer-hinterhof': 'Versteckter Hinterhof',
+  'ort-besonderer-aussichtspunkt': 'Geheimer Aussichtspunkt',
+  'ort-besonderer-werkstatt': 'Verlassene Werkstatt',
+  'ort-besonderer-unterirdisch': 'Unterirdischer Raum',
+  'ort-besonderer-labor': 'Geheimes Forschungslabor',
+  'ort-entdeckung-marktbrunnen': 'Marktbrunnen',
+  'ort-entdeckung-kirchturmuhr': 'Kirchturmuhr',
+  'ort-entdeckung-stadtpark': 'Stadtparkteich',
+  'ort-entdeckung-sprungturm': 'Sprungturm im Freibad',
+  'ort-entdeckung-weiher': 'Weiher am Hofweg',
+  'ort-entdeckung-linde': 'Alte Linde am Spielplatz',
+  'ort-entdeckung-grenzstein': 'Alter Grenzstein am Südhang',
+  ...Object.fromEntries(ORTE_34.map((o) => [o.id, o.name])),
 };

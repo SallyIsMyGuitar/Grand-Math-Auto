@@ -1,4 +1,5 @@
 import { LebenView } from './leben/lebenView';
+import { SeilbahnView } from './leben/seilbahnView';
 import { BegebenheitenView } from './leben/begebenheitenView';
 import { MiaView } from './miaView';
 import { MIA_ID } from '../tutorial/mia';
@@ -59,6 +60,7 @@ export class GameScene extends Phaser.Scene {
   private footballGfx: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   /** BE-1: Traktor, Furchen und Tiere. */
   private lebenView: LebenView | null = null;
+  private seilbahnView: SeilbahnView | null = null;
   /** BE-4: Personen, Marken und Gegenstände der Begebenheiten. */
   private begebenheitenView: BegebenheitenView | null = null;
   private ballGfx: Phaser.GameObjects.Graphics | null = null;
@@ -257,6 +259,7 @@ export class GameScene extends Phaser.Scene {
     this.footballGfx = (this.core.football?.players ?? []).map((q) => (this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
+    this.seilbahnView = this.core.seilbahn ? new SeilbahnView(this, this.core.seilbahn) : null;
     this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null, this.glatt) : null;
     this.begebenheitenView = this.core.begebenheiten ? new BegebenheitenView(this, this.core.begebenheiten, this.glatt || passanten ? passant : null) : null;
     // TU-2: Mia am Marktbrunnen.
@@ -659,6 +662,7 @@ export class GameScene extends Phaser.Scene {
     });
     if (fb && this.ballGfx) this.ballGfx.setPosition(Math.round(fb.ball.x), Math.round(fb.ball.y));
     this.lebenView?.update(steps, this.chunkView());
+    this.seilbahnView?.update();
     this.miaView?.update(steps);
     this.begebenheitenView?.update(steps, this.core.interiorId === null ? this.core.getCameraTarget() : null);
     const p = this.core.player;

@@ -21,7 +21,9 @@ export type FurnitureKind =
   | 'herd' | 'kuechenzeile' | 'esstisch' | 'hofregal' | 'kartoffelkiste' | 'fass'
   // GZ-E2: Gebäude, die vorher keinen Zweck hatten
   | 'feuerwehrauto' | 'bus' | 'fahrrad' | 'pflanzentisch' | 'mischpult' | 'druckmaschine' | 'solarmodul' | 'getraenkekisten'
-  | 'postfach' | 'angel' | 'foerderband';
+  | 'postfach' | 'angel' | 'foerderband'
+  // W3-6, W4-6: Achsenburg und Wurzelburg
+  | 'spiegel' | 'ritter' | 'wurzel' | 'tropfstein' | 'fernrohr' | 'schaltschrank' | 'boot' | 'saeule' | 'laterne';
 
 /** Nicht kollidierende Deko: Bodenflächen und Wandschmuck (Wand: v < 0). */
 export type DecorKind =

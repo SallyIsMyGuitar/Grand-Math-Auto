@@ -15,10 +15,12 @@ export type CharacterId = string;
  * sie sind weder Assets noch eine Palettenentscheidung (K-K). Z50 (2D-Retro-Pixel-Art) bleibt das verbindliche Ziel.
  */
 export type TeacherAccessory = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel'
-  | 'zirkel' | 'pfeil' | 'muenze' | 'kehrpfeil';
+  | 'zirkel' | 'pfeil' | 'muenze' | 'kehrpfeil'
+  | 'lineal' | 'klammern' | 'gipfel' | 'raute' | 'leiter' | 'spaten' | 'kreisel' | 'lupe';
 export const TEACHER_ACCESSORIES: readonly TeacherAccessory[] = [
   'zaehlstriche', 'pizzastueck', 'preisschild', 'massband', 'geodreieck', 'kiste', 'fragezeichen', 'wuerfel',
   'zirkel', 'pfeil', 'muenze', 'kehrpfeil',
+  'lineal', 'klammern', 'gipfel', 'raute', 'leiter', 'spaten', 'kreisel', 'lupe',
 ];
 
 export interface TeacherLook {

@@ -140,4 +140,14 @@ export const LEHRKRAFT_AUSSEHEN: Readonly<Record<string, FigurAussehen>> = {
   'herr-pfeil': { jacke: ['#9a3324', '#ea6634', '#ee8a55'], haare: ['#16141b', '#2e2c36', '#46454c'], haut: ['#5c3a26', '#8d5a3b'], hose: '#1d4f78', frisur: 'muetze', kennzeichen: 'pfeil' },
   'herr-zins': { jacke: ['#16141b', '#2a5a28', '#4f8a2a'], haare: ['#4e3524', '#7a5434', '#a87c4e'], haut: ['#c68b62', '#f0e1c7'], hose: '#16141b', frisur: 'seite', kennzeichen: 'muenze' },
   'frau-kehrwert': { jacke: ['#be4329', '#f8b425', '#fbf3de'], haare: ['#16141b', '#4e3524', '#7a5434'], haut: ['#8d5a3b', '#c68b62'], hose: '#7a5434', frisur: 'zopf', kennzeichen: 'kehrpfeil' },
+  // Achsenburg (AB-E2)
+  'herr-gerade': { jacke: ['#3a4250', '#a69e99', '#fbf3de'], haare: ['#a87c4e', '#d4ae6e', '#f0e1c7'], haut: ['#c68b62', '#ebc09b'], hose: '#1d4f78', frisur: 'stacheln', kennzeichen: 'lineal' },
+  'herr-binom': { jacke: ['#5a221b', '#9a3324', '#be4329'], haare: ['#16141b', '#2e2c36', '#46454c'], haut: ['#8d5a3b', '#c68b62'], hose: '#c8af9c', frisur: 'locken', kennzeichen: 'klammern' },
+  'frau-scheitel': { jacke: ['#2a5a28', '#3fbf6f', '#bccb3a'], haare: ['#5a221b', '#9a3324', '#be4329'], haut: ['#c68b62', '#f0e1c7'], hose: '#2e2c36', frisur: 'seite', kennzeichen: 'gipfel' },
+  'frau-raute': { jacke: ['#46454c', '#8e5cc4', '#e77fa6'], haare: ['#16141b', '#2e2c36', '#46454c'], haut: ['#5c3a26', '#8d5a3b'], hose: '#46454c', frisur: 'dutt', kennzeichen: 'raute' },
+  // Wurzelburg (WB-E2)
+  'herr-kathete': { jacke: ['#4e3524', '#7a5434', '#a87c4e'], haare: ['#5e5e68', '#a69e99', '#c9c1ba'], haut: ['#c68b62', '#ebc09b'], hose: '#1d4f78', frisur: 'muetze', kennzeichen: 'leiter' },
+  'frau-wurzel': { jacke: ['#2a5a28', '#78a030', '#bccb3a'], haare: ['#4e3524', '#7a5434', '#a87c4e'], haut: ['#8d5a3b', '#c68b62'], hose: '#7a5434', frisur: 'lang', kennzeichen: 'spaten' },
+  'frau-kreisel': { jacke: ['#1d4f78', '#75a8e0', '#fbf3de'], haare: ['#a87c4e', '#d4ae6e', '#f0e1c7'], haut: ['#c68b62', '#f0e1c7'], hose: '#dc3132', frisur: 'locken', kennzeichen: 'kreisel' },
+  'frau-strahl': { jacke: ['#be4329', '#f2902a', '#f8b425'], haare: ['#16141b', '#2e2c36', '#46454c'], haut: ['#5c3a26', '#8d5a3b'], hose: '#3a4250', frisur: 'kurz', kennzeichen: 'lupe' },
 };

@@ -12,7 +12,8 @@ export const FIGUR_AUFLOESUNG = 4;
 
 export type Richtung = 'o' | 's' | 'w' | 'n';
 export type Frisur = 'kurz' | 'lang' | 'zopf' | 'dutt' | 'locken' | 'seite' | 'muetze' | 'stacheln';
-export type Kennzeichen = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel' | 'zirkel' | 'pfeil' | 'muenze' | 'kehrpfeil';
+export type Kennzeichen = 'zaehlstriche' | 'pizzastueck' | 'preisschild' | 'massband' | 'geodreieck' | 'kiste' | 'fragezeichen' | 'wuerfel' | 'zirkel' | 'pfeil' | 'muenze' | 'kehrpfeil'
+  | 'lineal' | 'klammern' | 'gipfel' | 'raute' | 'leiter' | 'spaten' | 'kreisel' | 'lupe';
 
 export interface FigurAussehen {
   /** Jacke dunkel, mittel, hell. */
@@ -313,6 +314,26 @@ function zeichneHaare(c: Zeichenflaeche, a: FigurAussehen, r: Richtung, kx: numb
   }
 }
 
+type Punkte = readonly (readonly [number, number])[];
+const pfad = (c: Zeichenflaeche, x: number, y: number, pts: Punkte): void => {
+  c.beginPath();
+  pts.forEach(([a, b], i) => (i === 0 ? c.moveTo(x + a, y + b) : c.lineTo(x + a, y + b)));
+};
+const vieleck = (c: Zeichenflaeche, x: number, y: number, pts: Punkte, farbe: string): void => {
+  pfad(c, x, y, pts);
+  c.closePath();
+  fuellen(c, farbe);
+};
+const strich = (c: Zeichenflaeche, x: number, y: number, pts: Punkte, farbe: string, breite: number): void => {
+  const [w, s] = [c.lineWidth, c.strokeStyle];
+  c.lineWidth = breite;
+  c.strokeStyle = farbe;
+  pfad(c, x, y, pts);
+  c.stroke();
+  c.lineWidth = w;
+  c.strokeStyle = s;
+};
+
 /** Kennzeichen in der rechten Hand (Blick nach Süden); Ruhebild 1 und 2 heben es leicht an. */
 function zeichneKennzeichen(c: Zeichenflaeche, k: Kennzeichen, ruhe: number): void {
   const x = 15.2;
@@ -456,6 +477,54 @@ function zeichneKennzeichen(c: Zeichenflaeche, k: Kennzeichen, ruhe: number): vo
         c.fill();
         c.fillRect(x + px - 0.35, y - 1.6, 0.7, 2.6);
       }
+      break;
+    case 'lineal':
+      vieleck(c, x, y, [[0, 2.6], [1.8, 3.2], [4.4, -5], [2.6, -5.6]], '#f8b425');
+      strich(c, x, y, [[2, 1.2], [1.2, 0.9]], '#46454c', 0.5);
+      strich(c, x, y, [[2.8, -1.2], [2, -1.5]], '#46454c', 0.5);
+      strich(c, x, y, [[3.5, -3.4], [2.7, -3.7]], '#46454c', 0.5);
+      break;
+    case 'klammern':
+      rund(c, x - 1, y - 3.2, 6.6, 5.4, 0.8);
+      fuellen(c, '#fbf3de');
+      strich(c, x, y, [[1.2, -2.3], [0.2, -0.5], [1.2, 1.3]], '#3a70c2', 0.8);
+      strich(c, x, y, [[3.4, -2.3], [4.4, -0.5], [3.4, 1.3]], '#3a70c2', 0.8);
+      strich(c, x, y, [[1.6, -0.5], [3, -0.5]], '#dc3132', 0.7);
+      strich(c, x, y, [[2.3, -1.2], [2.3, 0.2]], '#dc3132', 0.7);
+      break;
+    case 'gipfel':
+      strich(c, x, y, [[-1, 2.6], [0.4, -0.2], [2.2, -1.2], [4, -0.2], [5.4, 2.6]], '#4f8a2a', 1.2);
+      strich(c, x, y, [[2.2, -1.2], [2.2, -5.6]], '#46454c', 0.7);
+      vieleck(c, x, y, [[2.2, -5.6], [5, -4.4], [2.2, -3.2]], '#dc3132');
+      break;
+    case 'raute':
+      vieleck(c, x, y, [[2.2, -4.2], [5.4, -0.4], [2.2, 3.4], [-1, -0.4]], '#e77fa6');
+      vieleck(c, x, y, [[2.2, -4.2], [5.4, -0.4], [2.2, -0.4]], '#fbf3de');
+      vieleck(c, x, y, [[2.2, 3.4], [-1, -0.4], [2.2, -0.4]], '#fbf3de');
+      break;
+    case 'leiter':
+      strich(c, x, y, [[0.2, 3.2], [1.4, -5.6]], '#7a5434', 0.9);
+      strich(c, x, y, [[3.4, 3.2], [4.6, -5.6]], '#7a5434', 0.9);
+      for (const dy of [1.8, -0.2, -2.2, -4.2]) strich(c, x, y, [[0.4 - (dy - 1.8) * 0.136, dy], [3.6 - (dy - 1.8) * 0.136, dy]], '#a87c4e', 0.7);
+      break;
+    case 'spaten':
+      strich(c, x, y, [[2, -5], [2, 0]], '#7a5434', 1);
+      strich(c, x, y, [[0.7, -5], [3.3, -5]], '#7a5434', 1);
+      vieleck(c, x, y, [[0.2, -0.4], [3.8, -0.4], [3.8, 1.8], [2, 3.6], [0.2, 1.8]], '#a69e99');
+      break;
+    case 'kreisel':
+      strich(c, x, y, [[2.2, -4.8], [2.2, -2.4]], '#46454c', 0.9);
+      vieleck(c, x, y, [[-0.9, -1.6], [5.3, -1.6], [2.2, 3.2]], '#3bbfd6');
+      c.beginPath();
+      c.ellipse(x + 2.2, y - 1.6, 3.1, 1.2, 0, 0, Math.PI * 2);
+      fuellen(c, '#f8b425');
+      break;
+    case 'lupe':
+      strich(c, x, y, [[0.2, 3], [1.6, 0.6]], '#7a5434', 1.4);
+      c.beginPath();
+      c.arc(x + 2.9, y - 1.8, 2.7, 0, Math.PI * 2);
+      fuellen(c, '#c9edf0');
+      strich(c, x, y, [[1.7, -2.2], [2.7, -3.3]], '#fbf3de', 0.7);
       break;
   }
   c.restore();

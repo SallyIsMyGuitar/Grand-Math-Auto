@@ -1,5 +1,17 @@
 # Changelog
 
+## Unveröffentlicht – Achsenburg und Wurzelburg spielbar (W3-2 bis W3-7, W4-2 bis W4-7, 21./22.12.2026, 0.9.0-prototype unverändert)
+- Welt 3 Achsenburg (7296 × 5504) und Welt 4 Wurzelburg (8192 × 6144) sind in der Weltenauswahl spielbar: je neun Stadtbereiche, Verkehr, Fußgänger und Zug.
+- Eigene Optik: Achsenburg mit Blech- und Schieferdächern in Blau und Grau, hellem Stein, Achsenkreuz und Koordinaten als Hausnummern; Wurzelburg mit bemoosten Dächern, Fachwerk, Laubfarben und Wurzeln im Pflaster.
+- 16 Lehrkräfte in Achsenburg und 20 in Wurzelburg, acht davon neu (Gerade, Binom, Scheitel, Raute, Kathete, Wurzel, Kreisel, Strahl; noch ohne Porträt).
+- 34 neue Generatorfamilien `M08-…` und `M09-…` und 108 Aufträge (Stufen 1 bis 3 je Lehrkraft). **Vorläufig** angeboten (W34-E1), nicht abgenommen und nicht fachlich freigegeben.
+- 36 Spezialmissionen als kurze Geschichten über mindestens drei Schauplätze (`src/missions/spezialWelten34.ts`, `PRUEFVORLAGE_WELTEN34.md`).
+- 82 betretbare Räume mit Personen und Aufträgen, 27 besondere Orte (14 davon hinter Zugangsrätseln), 22 weitere Entdeckungen, fahrende Standseilbahn in Achsenburg, unterirdische Wurzelgänge in Wurzelburg.
+- Abenteuerbuch: Orte, Sterne und Spezialmissionen je Welt; Ortsnamen auch für Welten, die gerade nicht geladen sind.
+- Noch nicht enthalten: Porträts der neuen Lehrkräfte, Meisterabzeichen für die Welten 2 bis 4, Zeichnen von Graphen und Konstruktionen.
+- Technik: Baukasten `src/world/maps/stadtbau.ts`; `Grade` umfasst 5 bis 9; Zug an einer Bahn am Westrand.
+- Tests: neu `welten34.test.ts`, `math-generators-welten34.test.ts`, `spezialmissionen-welten34.test.ts`, E2E `welten34.spec.ts`; Weltenauswahl angepasst (kein Platzhalter mehr, geprüft im Unit-Test).
+
 ## Unveröffentlicht – Termstadt begehbar mit Matheaufträgen (W2-2 bis W2-6, 21.12.2026, 0.9.0-prototype unverändert)
 - Welt 2 ist in der Weltenauswahl spielbar. Neue Karte mit 6400 × 4800 Weltpixeln: Fluss mit zwei Straßenbrücken und der Steinbrücke, Altstadt mit Stadtmauer und x-Platz, Burgberg, Bahnhofsviertel, Neubausiedlung, Sportpark mit Badesee, Gewerbehafen; mit Verkehr, Fußgängern, Zug und Fußballspiel.
 - Weltstart für mehrere Welten: Die Weltenauswahl folgt dem Kartenregister; beim Wechsel läuft immer nur eine Spielinstanz. Weltenkarten zeigen „Grundwissen 5–7“, „5–8“ und „5–9“.

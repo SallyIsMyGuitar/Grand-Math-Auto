@@ -46,16 +46,18 @@ function muster(ctx: Ctx, item: RenderItem): boolean {
 
 function baum(ctx: Ctx, box: Rect, variante: number): void {
   const cx = box.x + box.w / 2, cy = box.y + box.h / 2, r = box.w / 2;
-  const nadel = variante % 6 === 5;
+  if (variante === 6) return zypresse(ctx, box);
+  const nadel = variante === 5;
   ctx.globalAlpha = 0.28;
   ctx.fillStyle = hex(P.N0);
   ctx.beginPath();
   ctx.arc(cx + r * 0.3, cy + r * 0.35, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
-  const dunkel = nadel ? P.G1 : variante % 2 ? P.G2 : P.G3;
-  const mittel = nadel ? P.G2 : variante % 2 ? P.G3 : P.G4;
-  const licht = nadel ? P.G3 : P.G5;
+  const laub = LAUB[variante];
+  const dunkel = laub?.[0] ?? (nadel ? P.G1 : variante % 2 ? P.G2 : P.G3);
+  const mittel = laub?.[1] ?? (nadel ? P.G2 : variante % 2 ? P.G3 : P.G4);
+  const licht = laub?.[2] ?? (nadel ? P.G3 : P.G5);
   if (ctx.createRadialGradient) {
     const g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.1, cx, cy, r);
     g.addColorStop(0, hex(licht));
@@ -76,6 +78,35 @@ function baum(ctx: Ctx, box: Rect, variante: number): void {
   }
   ctx.globalAlpha = 1;
 }
+
+/** Zypresse (Variante 6): schmale, hohe Krone in Schrägansicht. */
+function zypresse(ctx: Ctx, box: Rect): void {
+  const cx = box.x + box.w / 2, unten = box.y + box.h * 0.86, r = box.w * 0.27, hoch = box.h * 0.96;
+  const tropfen = (dx: number, dy: number, f: number): void => {
+    ctx.beginPath();
+    ctx.moveTo?.(cx + dx, unten - hoch * f + dy);
+    if (ctx.quadraticCurveTo) {
+      ctx.quadraticCurveTo(cx + dx + r * 1.7 * f, unten + dy - r, cx + dx, unten + dy);
+      ctx.quadraticCurveTo(cx + dx - r * 1.7 * f, unten + dy - r, cx + dx, unten - hoch * f + dy);
+    } else ctx.arc(cx + dx, unten + dy - r, r * f, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = hex(P.N0);
+  tropfen(4, 3, 1);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = hex(P.G2);
+  tropfen(0, 0, 1);
+  ctx.fillStyle = hex(P.G3);
+  tropfen(-r * 0.3, -2, 0.7);
+}
+
+/** Laubfarben der Varianten 7 bis 9: dunkel, mittel, licht. */
+const LAUB: Readonly<Record<number, readonly [number, number, number]>> = {
+  7: [P.G3, P.A7, P.N8],
+  8: [P.R2, P.R4, P.A6],
+  9: [P.R1, P.R2, P.R4],
+};
 
 function strauch(ctx: Ctx, box: Rect): void {
   const cx = box.x + box.w / 2, cy = box.y + box.h / 2, r = Math.min(box.w, box.h) / 2;

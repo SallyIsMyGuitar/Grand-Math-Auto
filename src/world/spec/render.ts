@@ -1,8 +1,8 @@
 import { COLORS } from '../../config';
 import { sortByLayer, type RenderItem, type RenderModel, type RenderPattern } from '../renderModel';
-import { buildingDetailItems, buildingItems, decorationItems, placeItems, poolLaneItems, poolRimItems, sportMarkings } from './buildingPaint';
+import { buildingDetailItems, buildingItems, decorationItems, placeItems, poolLaneItems, poolRimItems, platzMotivItems, sportMarkings } from './buildingPaint';
 import { DEFAULT_SIDEWALK_WIDTH, type DerivedGeometry } from './derive';
-import { ROAD_CLASS_DRIVABLE, type AreaKind, type PlazaSurface, type RoadClass, type TerrainKind, type WorldSpecV2 } from './types';
+import { ROAD_CLASS_DRIVABLE, type AreaKind, type PlazaSurface, type RoadClass, type Stadtstil, type TerrainKind, type WorldSpecV2 } from './types';
 
 /** Flächenfüllung mit optionalem Muster. */
 interface Fill {
@@ -52,6 +52,42 @@ const PLAZA: Record<PlazaSurface, Fill> = {
   sport: TERRAIN.sportrasen,
   bad: { base: 0xcfd8d4, pattern: { kind: 'pflaster', color: 0xb4c0bb } },
   wiese: TERRAIN.liegewiese,
+};
+/** Eigene Boden-, Straßen- und Platzfarben je Stadtstil (Palette v2); fehlende Einträge wie in Zahlenheim. */
+interface StilFarben {
+  terrain?: Partial<Record<TerrainKind, Fill>>;
+  road?: Partial<Record<RoadClass, Fill>>;
+  plaza?: Partial<Record<PlazaSurface, Fill>>;
+  sidewalk?: Fill;
+  zaun?: number;
+}
+const STIL: Record<Stadtstil, StilFarben> = {
+  // Helle Planstadt: Kalksteinplatten, fast weiße Plätze
+  achsenburg: {
+    road: {
+      altstadt: { base: 0xc9c1ba, pattern: { kind: 'pflaster', color: 0xa69e99 } },
+      fussgaenger: { base: 0xf0e1c7, pattern: { kind: 'pflaster', color: 0xc9c1ba } },
+    },
+    plaza: { pflaster: { base: 0xfbf3de, pattern: { kind: 'pflaster', color: 0xc9c1ba } } },
+    sidewalk: { base: 0xf0e1c7, pattern: { kind: 'pflaster', color: 0xc9c1ba } },
+    zaun: 0x3a4250,
+  },
+  // Waldstadt: sattes Grün, Holzpflaster und dunkler Naturstein
+  wurzelburg: {
+    terrain: {
+      gras: { base: 0x4f8a2a, pattern: { kind: 'gras', color: 0x2a5a28 } },
+      park: { base: 0x4f8a2a, pattern: { kind: 'gras', color: 0x2a5a28 } },
+      pflaster: { base: 0xae9888, pattern: { kind: 'pflaster', color: 0x8f7d75 } },
+    },
+    road: {
+      altstadt: { base: 0x8f7d75, pattern: { kind: 'pflaster', color: 0x6e6461 } },
+      fussgaenger: { base: 0xa87c4e, pattern: { kind: 'pflaster', color: 0x7a5434 } },
+      feldweg: { base: 0xa87c4e, pattern: { kind: 'kies', color: 0x7a5434 } },
+    },
+    plaza: { pflaster: { base: 0xae9888, pattern: { kind: 'pflaster', color: 0x8f7d75 } } },
+    sidewalk: { base: 0xc8af9c, pattern: { kind: 'pflaster', color: 0xae9888 } },
+    zaun: 0x4e3524,
+  },
 };
 const POST_FILL = 0x4a4f55;
 const FENCE = 0x7a5a3a;
@@ -132,17 +168,22 @@ export function gehwegErgaenzungen(roads: DerivedGeometry['roads'], sw: number):
 
 /** Leitet das Darstellungsmodell deterministisch aus Spec und abgeleiteter Geometrie ab. */
 export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): RenderModel {
+  const stil: StilFarben = spec.stadtstil ? STIL[spec.stadtstil] : {};
+  const boden = { ...TERRAIN, ...stil.terrain };
+  const fahrbahn = { ...ROAD_FILL, ...stil.road };
+  const platz = { ...PLAZA, ...stil.plaza };
+  const gehweg = stil.sidewalk ?? SIDEWALK;
   const items: RenderItem[] = [];
   const rectItem = (layer: RenderItem['layer'], r: { x: number; y: number; w: number; h: number }, fill: number | Fill, extra: Partial<RenderItem> = {}): void => {
     const f: Fill = typeof fill === 'number' ? { base: fill } : fill;
     items.push({ layer, bounds: { x: r.x, y: r.y, w: r.w, h: r.h }, kind: 'rect', fill: f.base, ...(f.pattern ? { pattern: f.pattern } : {}), ...extra });
   };
 
-  rectItem('ground', { x: 0, y: 0, w: spec.width, h: spec.height }, TERRAIN.gras);
+  rectItem('ground', { x: 0, y: 0, w: spec.width, h: spec.height }, boden.gras);
   for (const a of spec.areas ?? []) for (const r of a.rects) rectItem('ground', r, AREA_TINT[a.kind], { alpha: 0.1 });
   for (const t of spec.terrain ?? []) {
     if (t.kind === 'gras') continue; // Grundfläche
-    rectItem('terrain', t.rect, TERRAIN[t.kind], t.kind === 'wasser' ? { stroke: { color: 0xcfe6f2, width: 3 } } : {});
+    rectItem('terrain', t.rect, boden[t.kind], t.kind === 'wasser' ? { stroke: { color: 0xcfe6f2, width: 3 } } : {});
     if (t.kind === 'bahn') {
       // Gleise in Längsrichtung: Schwellen und zwei Schienen.
       const vertical = t.rect.h >= t.rect.w;
@@ -157,18 +198,18 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
       }
     }
   }
-  for (const s of g.sidewalks) rectItem('sidewalk', s, SIDEWALK);
+  for (const s of g.sidewalks) rectItem('sidewalk', s, gehweg);
   // OV-1: Kreuzungsflächen vollständig asphaltieren (an Knicken endeten beide Fahrbahnen in der Straßenmitte; die
   // Außenecke blieb als Loch stehen).
   for (const r of g.roads) {
     if (r.spec.axis !== 'h' || !ROAD_CLASS_DRIVABLE[r.spec.roadClass]) continue;
     for (const v of g.roads) {
       if (v.spec.axis !== 'v' || !ROAD_CLASS_DRIVABLE[v.spec.roadClass] || !ueberlappt(r.rect, v.rect)) continue;
-      rectItem('road', { x: v.rect.x, y: r.rect.y, w: v.rect.w, h: r.rect.h }, ROAD_FILL[r.spec.roadClass]);
+      rectItem('road', { x: v.rect.x, y: r.rect.y, w: v.rect.w, h: r.rect.h }, fahrbahn[r.spec.roadClass]);
     }
   }
   for (const r of g.roads) {
-    rectItem('road', r.rect, ROAD_FILL[r.spec.roadClass]);
+    rectItem('road', r.rect, fahrbahn[r.spec.roadClass]);
     const cls = r.spec.roadClass;
     if (ROAD_CLASS_DRIVABLE[cls] && (cls === 'haupt' || cls === 'quartier' || cls === 'gewerbe')) {
       const horizontal = r.spec.axis === 'h';
@@ -185,8 +226,8 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
     }
   }
   // OV-1: Gehweglücken an Knicken, Einmündungen und Sackgassen schließen (reine Darstellung, Kollision unverändert).
-  for (const f of gehwegErgaenzungen(g.roads, spec.sidewalkWidth ?? DEFAULT_SIDEWALK_WIDTH)) rectItem('sidewalk', f, SIDEWALK);
-  for (const p of spec.plazas ?? []) rectItem('plaza', p.rect, PLAZA[p.surface ?? 'pflaster']);
+  for (const f of gehwegErgaenzungen(g.roads, spec.sidewalkWidth ?? DEFAULT_SIDEWALK_WIDTH)) rectItem('sidewalk', f, gehweg);
+  for (const p of spec.plazas ?? []) rectItem('plaza', p.rect, platz[p.surface ?? 'pflaster']);
   for (const p of spec.parking ?? []) {
     const horizontal = Math.abs(Math.cos(p.heading)) >= Math.abs(Math.sin(p.heading));
     const w = horizontal ? 52 : 30;
@@ -196,6 +237,7 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
   for (const b of spec.buildings ?? []) items.push(...buildingItems(b));
   for (const b of spec.buildings ?? []) items.push(...buildingDetailItems(b));
   for (const p of spec.plazas ?? []) {
+    if (p.motiv) items.push(...platzMotivItems(p.motiv, p.rect));
     if (p.surface === 'sport') items.push(...sportMarkings(p));
     // Becken: Rand unter dem Wasser (Schicht `detail`); das Wasser selbst ist das physische Objekt (Prop `water`).
     if (p.surface === 'bad') for (const pool of poolsOf(spec, p.rect)) items.push(...poolRimItems(pool));
@@ -217,7 +259,7 @@ export function deriveRenderModel(spec: WorldSpecV2, g: DerivedGeometry): Render
       rectItem('prop', p.rect, TERRAIN.wasser, { stroke: { color: 0xcfe6f2, width: 2 } });
       // Schwimmbahnen nur in Becken eines Bads (nach dem Wasser eingefügt, damit sie darüber liegen).
       if ((spec.plazas ?? []).some((pl) => pl.surface === 'bad' && inside(p.rect, pl.rect))) items.push(...poolLaneItems(p.rect));
-    } else rectItem('prop', p.rect, FENCE);
+    } else rectItem('prop', p.rect, stil.zaun ?? FENCE);
   }
   for (const b of g.barriers) for (const post of b.posts) rectItem('post', post, POST_FILL, { stroke: { color: 0xffffff, width: 1 } });
 

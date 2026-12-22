@@ -6,7 +6,7 @@
 import { PLAYER } from '../config';
 import type { BuildingSpec, WorldSpecV2 } from '../world/spec/types';
 import type { Provider, Rect, Vec2 } from '../world/types';
-import { ENTERABLE_BUILDINGS, type DoorSide, type EnterableBuildingSpec, type RoomTemplate } from './catalog';
+import { ENTERABLE_BUILDINGS, ENTERABLE_WELT34, type DoorSide, type EnterableBuildingSpec, type RoomTemplate } from './catalog';
 import { LEERER_RAUM, NORM, ROOM_DESIGNS, type DecorKind, type FurnitureKind, type RoomDesign } from './rooms';
 
 /** Innenmaß eines Raums im Normrahmen (Breite entlang der Türwand, Tiefe) und Wandstärke in Weltpixeln. */
@@ -199,7 +199,7 @@ export function buildRoom(spec: EnterableBuildingSpec, origin: Vec2, doors: Door
   const bounds: Rect = { x: origin.x, y: origin.y, w: fw + 2 * t, h: fh + 2 * t };
   const floor: Rect = { x: origin.x + t, y: origin.y + t, w: fw, h: fh };
   const map = normToWorld(side, floor);
-  const design = ROOM_DESIGNS[spec.id] ?? LEERER_RAUM;
+  const design = spec.design ?? ROOM_DESIGNS[spec.id] ?? LEERER_RAUM;
   const furniture: Furniture[] = design.furniture.map(([kind, u, v, w, d]) => ({ kind, rect: map.rect(u, v, w, d) }));
   const decor: Decor[] = design.decor.map(([kind, u, v, w, d]) => ({ kind, rect: map.rect(u, v, w, d) }));
   const exit = map.point(NORM.w / 2, NORM.d - PLAYER.radius - 2);
@@ -257,18 +257,26 @@ export interface InteriorDerivation {
  * Innenräume einer Karte ableiten: je Katalogeintrag, dessen Gebäude auf der Karte existieren, ein Raum außerhalb der
  * Kartenfläche (rechts neben der Karte, zeilenweise). Karten ohne passende Gebäude (Diedorf-Fixture) erhalten keine.
  */
-export function deriveInteriors(spec: WorldSpecV2 | undefined, catalog: readonly EnterableBuildingSpec[] = ENTERABLE_BUILDINGS): InteriorDerivation {
+export function deriveInteriors(spec: WorldSpecV2 | undefined, catalog: readonly EnterableBuildingSpec[] = [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELT34]): InteriorDerivation {
   if (!spec) return { interiors: [], errors: [] };
   const byId = new Map((spec.buildings ?? []).map((b) => [b.id, b]));
   const interiors: Interior[] = [];
   const errors: string[] = [];
   let index = 0;
+  const vergeben = new Set<string>();
   for (const entry of catalog) {
+    if (entry.welt !== undefined && entry.welt !== spec.id) continue;
     const found = entry.doors.map((d) => ({ d, b: byId.get(d.buildingId) }));
     if (found.every((x) => !x.b)) continue;
     const missing = found.filter((x) => !x.b).map((x) => x.d.buildingId);
     if (missing.length > 0) errors.push(`Innenraum ${entry.id}: Gebäude fehlt (${missing.join(', ')})`);
-    const doors = found.filter((x) => x.b).map((x) => doorFor(x.b!, x.d.side, entry.id, x.d.offset));
+    const doors = found.filter((x) => x.b).map((x) => {
+      const door = doorFor(x.b!, x.d.side, entry.id, x.d.offset);
+      // Zweiter Zugang am selben Gebäude (Burgverlies, Wurzelgang): eigene Türkennung
+      const id = vergeben.has(door.id) ? `${door.id}-${x.d.side.toLowerCase()}` : door.id;
+      vergeben.add(id);
+      return { ...door, id };
+    });
     const origin: Vec2 = {
       x: spec.width + FIELD.gap + (index % FIELD.cols) * FIELD.w,
       y: FIELD.gap + Math.floor(index / FIELD.cols) * FIELD.h,

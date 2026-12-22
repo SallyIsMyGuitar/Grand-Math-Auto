@@ -43,7 +43,7 @@ export class LebenSim {
     if (spielplatz) herden.push({ id: 'hund', art: 'hund', anzahl: 1, gebiet: spielplatz, namen: TIER_NAMEN.hund });
     this.tiere = new TierSim(herden, kollision, `${seed}-tiere`);
     const bahn = terr('gelaende-bahn');
-    const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost');
+    const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost' || r.id === 'bahnuebergang');
     this.zug = bahn && uebergang ? new ZugSim(bahn, uebergang.at) : null;
     // Futterplätze: Plätze und Wiesen ohne Spielgeräte im Weg (Vögel haben keine Kollision).
     const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof'].map(platz).filter((r): r is Rect => !!r);

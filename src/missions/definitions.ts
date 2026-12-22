@@ -3,7 +3,8 @@
 
 import type { DifficultyLevel, GeneratorId } from '../math/types';
 import { marktMissionRecipes } from './marktRecipes';
-import { npcMissionRecipes } from './npcRecipes';
+import { npcMissionRecipes, welt34MissionRecipes } from './npcRecipes';
+import { welten34MissionRecipes } from './welten34Recipes';
 import { stufenMissionRecipes } from './stufenRecipes';
 import { termstadtMissionRecipes } from './termstadtRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
@@ -147,6 +148,9 @@ export const missionRecipes: readonly MissionRecipe[] = [
   // Aufgaben-NPCs der betretbaren Gebäude (GB-3, G-E1, G-E4): vorhandene Generatorfamilien, ohne Stern; freigeschaltet
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
+  ...welt34MissionRecipes,
+  // Lehrkräfte in Achsenburg und Wurzelburg, Stufen 1 bis 3 (W34-E1).
+  ...welten34MissionRecipes,
   // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): freigeschaltet durch den Game Director (L-F1).
   ...marktMissionRecipes,
   // Termstadt (W2-6): vorläufig angeboten, Prüfvorlage noch nicht abgenommen (W2-E8).

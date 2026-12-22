@@ -84,9 +84,9 @@ describe('Kartenwahl (interne Testauswahl ?welt=…, F1 geändert)', () => {
   it('Register: eindeutige Schlüssel, Testwelten nur über ein ausdrücklich übergebenes Register', () => {
     const keys = MAP_REGISTRY.map((e) => e.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys).toEqual(['zahlenheim', 'termstadt']);
+    expect(keys).toEqual(['zahlenheim', 'termstadt', 'achsenburg', 'wurzelburg']);
     const withFixtures = E2E_REGISTRY;
-    expect(withFixtures.map((e) => e.key)).toEqual(['zahlenheim', 'termstadt', 'diedorf', 'fixture-kanaele']);
+    expect(withFixtures.map((e) => e.key)).toEqual(['zahlenheim', 'termstadt', 'achsenburg', 'wurzelburg', 'diedorf', 'fixture-kanaele']);
     expect(resolveMapSelection('?welt=fixture-kanaele', withFixtures).load().data.id).toBe('fixture-kanaele');
     expect(() => resolveMapSelection('?welt=x', [{ key: 'andere', label: 'Andere', load: () => MAP_REGISTRY[0]!.load() }])).toThrow(/Standardwelt/);
   });

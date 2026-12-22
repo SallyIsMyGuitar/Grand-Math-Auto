@@ -157,7 +157,7 @@ export class MapKit {
     for (let i = 0; i < count; i++) this.lot(`${prefix}-${String(i + 1).padStart(2, '0')}`, area, purpose, x + i * (w + gap), y, w, h);
   }
 
-  toSpec(base: Pick<WorldSpecV2, 'id' | 'displayName' | 'placeholder' | 'width' | 'height' | 'grid' | 'borderThickness' | 'playerStart' | 'sidewalkWidth'> & Pick<Partial<WorldSpecV2>, 'hudTitle'>): WorldSpecV2 {
+  toSpec(base: Pick<WorldSpecV2, 'id' | 'displayName' | 'placeholder' | 'width' | 'height' | 'grid' | 'borderThickness' | 'playerStart' | 'sidewalkWidth'> & Pick<Partial<WorldSpecV2>, 'hudTitle' | 'stadtstil'>): WorldSpecV2 {
     return {
       schemaVersion: 2,
       ...base,

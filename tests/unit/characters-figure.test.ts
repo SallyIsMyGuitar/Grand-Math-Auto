@@ -6,6 +6,7 @@ import {
 } from '../../src/characters/figure';
 import { teacherOverviewSvg } from '../../src/characters/figureSvg';
 import { TEACHERS } from '../../src/characters/teachers';
+import { WURZELBURG_TEACHER_CHARACTERS } from '../../src/characters/welten34';
 import { TEACHER_ACCESSORIES, type TeacherAccessory } from '../../src/characters/types';
 
 const REST = { bob: 0, sway: 0, blink: false };
@@ -31,9 +32,9 @@ describe('Lehrkraftfiguren: Form und Unterscheidbarkeit (AK-22-1)', () => {
     }
   });
 
-  it('alle zwölf Kennzeichen sind vorhanden, die acht aus Zahlenheim im Katalog je einmal vergeben', () => {
+  it('alle zwanzig Kennzeichen sind vorhanden, die acht aus Zahlenheim im Katalog je einmal vergeben', () => {
     expect(new Set(TEACHERS.map((t) => t.look.accessory)).size).toBe(8);
-    expect(new Set(TEACHER_ACCESSORIES).size).toBe(12);
+    expect(new Set(TEACHER_ACCESSORIES).size).toBe(20);
     for (const a of TEACHER_ACCESSORIES) expect(accessoryOnly(a).length, a).toBeGreaterThan(1);
   });
 
@@ -41,7 +42,7 @@ describe('Lehrkraftfiguren: Form und Unterscheidbarkeit (AK-22-1)', () => {
     const sigs = TEACHERS.map((t) => monochrome(teacherFigureShapes({ ...t.look, color: 0x808080 }, REST)));
     expect(new Set(sigs).size).toBe(8);
     const acc = TEACH_ACC.map((a) => monochrome(accessoryOnly(a)));
-    expect(new Set(acc).size).toBe(12);
+    expect(new Set(acc).size).toBe(20);
   });
 
   it('die Hauptfarben der Figuren sind paarweise verschieden (zusätzliches Merkmal, kein alleiniges)', () => {
@@ -49,7 +50,7 @@ describe('Lehrkraftfiguren: Form und Unterscheidbarkeit (AK-22-1)', () => {
   });
 
   it('alle Formen liegen in den dokumentierten Figurgrenzen, in jeder Pose des Zyklus', () => {
-    for (const t of TEACHERS) {
+    for (const t of [...TEACHERS, ...WURZELBURG_TEACHER_CHARACTERS]) {
       const { count } = idleRhythm(t.id);
       for (let i = 0; i < count; i++) {
         for (const s of teacherFigureShapes(t.look, idlePose(t.id, i * POSE_STEPS))) {
