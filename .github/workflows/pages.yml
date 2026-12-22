@@ -53,7 +53,8 @@ jobs:
   build:
     name: Regulärer Produktions-Build
     needs: gate
-    runs-on: ubuntu-latest
+    # Gleiche Runner-Version wie der Job `checks` in ci.yml: ImageMagick 6 kommt aus deren Paketquellen.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -69,6 +70,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # ImageMagick 6 wie im Job `checks` in ci.yml: `npm test` liest PNG-Dateien damit (Asset-Pipeline, Porträts).
+      - name: ImageMagick 6 bereitstellen und prüfen
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends imagemagick
+          for w in convert identify; do
+            command -v "$w" >/dev/null || { echo "::error::ImageMagick-Werkzeug $w fehlt"; exit 1; }
+            v="$("$w" -version | head -n 1)"
+            echo "$w: $v"
+            case "$v" in "Version: ImageMagick 6."*) ;; *) echo "::error::$w ist nicht ImageMagick 6: $v"; exit 1 ;; esac
+          done
+          echo "Runner: $(. /etc/os-release && echo "$PRETTY_NAME")"
+          echo "Node.js: $(node --version)"
+          dpkg-query -W -f='${Package} ${Version}\n' imagemagick imagemagick-6.q16 libpng16-16t64 zlib1g
       - run: npm run typecheck
       # Ein einziger Vitest-Worker, identisch zum Job `checks` in ci.yml: Die rechenintensiven
       # Generator- und Hinweisprüfungen (u. a. M06-PROP-02 Stufe 2) liefen unter CI-Last
@@ -77,6 +92,7 @@ jobs:
       - run: npm test
         env:
           VITEST_MAX_WORKERS: '1'
+          GMA_ASSET_TESTS_PFLICHT: '1'
       # Regulärer Build (kein --mode e2e); prüft am Ende selbst auf Testschnittstellen.
       - run: npm run build
       - name: Kein instrumentiertes Artefakt

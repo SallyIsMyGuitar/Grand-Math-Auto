@@ -97,7 +97,7 @@ export class Img {
       [w, h] = im('identify', ['-format', '%w %h', `${path}[0]`], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim().split(' ').map(Number);
       raw = im('convert', [path, '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (e) {
-      throw new Error(`PNG nicht lesbar (beschädigt oder kein Bild): ${path}`);
+      throw new Error(`PNG nicht lesbar (beschädigt oder kein Bild): ${path}`, { cause: e });
     }
     if (!(w > 0 && h > 0) || raw.length !== w * h * 4) throw new Error(`PNG nicht lesbar (unerwartete Größe): ${path}`);
     const img = new Img(w, h);

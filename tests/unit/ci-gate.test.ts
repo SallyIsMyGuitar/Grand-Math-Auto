@@ -324,6 +324,20 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     }
   });
 
+  it('Pages-Build stellt für npm test dieselbe Umgebung bereit wie der Job checks (Runner, ImageMagick 6, Variablen)', () => {
+    const checks = ci.slice(ci.indexOf('  checks:'), ci.indexOf('  audit:'));
+    const build = pages.slice(pages.indexOf('  build:'), pages.indexOf('  deploy:'));
+    const magick = (t: string) => /- name: ImageMagick 6 bereitstellen und prüfen\n(?: {8,}.*\n)+/.exec(t)?.[0];
+    const testEnv = (t: string) => /- run: npm test\n(?: {8,}.*\n)+/.exec(t)?.[0];
+    const runner = (t: string) => /runs-on: (.*)/.exec(t)?.[1];
+    expect(magick(checks)).toBeDefined();
+    expect(testEnv(checks)).toContain('GMA_ASSET_TESTS_PFLICHT');
+    expect(magick(build)).toBe(magick(checks));
+    expect(testEnv(build)).toBe(testEnv(checks));
+    expect(runner(build)).toBe(runner(checks));
+    expect(build.indexOf('ImageMagick 6 bereitstellen')).toBeLessThan(build.indexOf('- run: npm test'));
+  });
+
   it('Pages: nur manuell (workflow_dispatch), nur main, keine Standardrechte, Gate vor Build und Deploy', () => {
     expect(pages).toMatch(/on:\s+workflow_dispatch:/);
     expect(pages).not.toMatch(/\n\s+(push|pull_request|schedule):/);

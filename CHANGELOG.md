@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Veröffentlichung auf Pages repariert (22.12.2026)
+- `pages.yml` stellt im Build ImageMagick 6 bereit, auf derselben Runner-Version und mit denselben Testvariablen wie der Job `checks`. Ohne das Werkzeug scheiterte der Porträt-Test mit „PNG nicht lesbar“, obwohl die Bilder in Ordnung sind.
+- `Img.read` nennt jetzt zusätzlich die eigentliche Fehlerursache.
+- Tests: `ci-gate.test.ts` vergleicht die Testumgebung beider Workflows.
+
 ## Unveröffentlicht – Grundwissensaufgaben freigeschaltet (GK-F1, 22.12.2026)
 - Die 32 Familien `M05-GW-…` und `M06-GW-…` sind fachlich abgenommen und gehören jetzt zu den Aufträgen der Stufen 1 bis 3 aller acht Lehrkräfte in Zahlenheim.
 - Die Auftragsbeschreibungen nennen die neuen Inhalte. Die gesperrten Rezepte `-gw-s1` bis `-gw-s3` entfallen.
