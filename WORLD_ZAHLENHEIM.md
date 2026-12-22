@@ -28,7 +28,7 @@ Bei Widersprüchen zwischen diesem Dokument und `DECISIONS.md` gilt der Wortlaut
 - Zahlenheim ist eine gewachsene **bayerische Kleinstadt** mit historischem Stadtkern, neueren Wohngebieten, kleinem Gewerbegebiet und grünem Ortsrand [Z01].
 - Zahlenheim ist **fiktiv** und kein maßstabsgetreuer Nachbau eines realen Orts [Z01, N05]. Straßennamen, Gebäude und Personen sind ebenfalls fiktiv [N05].
 - Zahlenheim ist die erste vollständig auszuarbeitende und die kleinste der vier Spielwelten [Z03, N09, N33].
-- Spielgefühl: frei erkundbare, gewaltfreie Kleinstadt mit spielmechanischer Inspiration durch GTA 1 und GTA 2, eigener Spielidentität, skurrilem Humor und Retro-Charme [N01, N06, Z53]. Die Welt wirkt lebendig, bleibt aber übersichtlich und ruhig genug für die Mathematik [N19, Z15, Z23, Z57].
+- Spielgefühl: frei erkundbare, gewaltfreie Kleinstadt mit eigener Spielidentität, skurrilem Humor und Retro-Charme [N01, N06, Z53]. Die Welt wirkt lebendig, bleibt aber übersichtlich und ruhig genug für die Mathematik [N19, Z15, Z23, Z57].
 - Leitprinzipien: Gewaltfreiheit, Mathematik im Mittelpunkt, Einfachheit und Robustheit vor Funktionsumfang, möglichst hohe Wiederverwendung vorhandener Systeme [N01, N100].
 
 ## 2. Räumliche Gliederung
@@ -281,7 +281,7 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 | Z50 | Einheitlicher 2D-Retro-Pixel-Art-Stil |
 | Z51 | Feste senkrechte Vogelperspektive |
 | Z52 | Keine isometrische oder frei drehbare Kamera |
-| Z53 | Eigenständige Grafiken statt übernommener GTA-Grafiken |
+| Z53 | Eigenständige Grafiken statt übernommener Grafiken aus anderen Spielen |
 | Z54 | Gut erkennbare Fahrzeuge und Spielfiguren |
 | Z55 | Farben unterscheiden Stadtviertel und wichtige Objekte |
 | Z56 | Kleine Animationen für Wasser, Vegetation, Figuren und Fahrzeuge |
@@ -289,10 +289,10 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 | Z58 | Konstante Tagesbeleuchtung |
 | Z59 | Kein dynamischer Tag-Nacht-Wechsel oder Wetterwechsel in Zahlenheim |
 
-- GTA 1 und GTA 2 dienen ausschließlich als spielmechanische und atmosphärische Inspiration. **Keine Übernahme** geschützter Grafiken, Karten, Fahrzeugdesigns, Logos oder Audioinhalte [Z53, N93].
+- **Keine Übernahme** geschützter Grafiken, Karten, Fahrzeugdesigns, Logos oder Audioinhalte [Z53, N93].
 - Z50–Z59 präzisieren N57, N93, N94 und N98. Z59 widerspricht N19 nicht: Wetter und Tag-Nacht-Wechsel bleiben auch für die übrigen Welten ausgeschlossen, solange keine andere Entscheidung vorliegt.
 - Farbe ist nie das einzige Unterscheidungsmerkmal.
-- **Präzisierung GRAFIK-01 (12.12.2026, `DECISIONS.md` GR-01 bis GR-14):** Das verbindliche Stilkonzept steht in `STYLE_GUIDE_ZAHLENHEIM.md`. Optische Anlehnung an GTA 1 und GTA 2 ist ausdrücklich zulässig, bei eigenständiger Identität und ohne übernommene GTA-Assets (GR-01, präzisiert Z53). Vorläufige Ausgangswerte: 1 Grafikpixel = 1 Weltpixel, 16-px-Kacheln, Figuren 16 × 24 px, Porträts 128 × 128 px (GR-02); Grundpalette 32–48 Farben, endgültig nach den Styleframes (GR-05). Zu erproben: ganzzahlige Skalierung bei weiterhin 360 Weltpixeln sichtbarer Höhe (GR-03), 32 vorgerenderte Fahrzeugrichtungen (GR-04), vier gegen acht Laufrichtungen (GR-11). Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen; Zahlenheim bleibt fiktiv (Z01), Lehrkräfte bleiben vollständig fiktiv (GR-08). Besondere Gebäude dürfen detaillierter sein (GR-09), Akzentfarben sind auch in der Welt zulässig (GR-10). Grafik ändert weder Kollisionsgeometrie noch Spielmechanik (GR-12); fester Zoom der Spielwelt, Zoom in Lesekontexten bleibt (GR-13); Vektorgrafik ist nicht der Endstil (GR-14). Weiter offen: Renderingverfahren und Asset-Pipeline (Erprobung), endgültige Palette. **Nicht implementiert.** **Ergänzung 13.12.2026 (GR-27 bis GR-31):** Palette v2 mit 45 Farben freigegeben; befahrbare Altstadtgassen erhalten Asphalt, „gepflasterte Gassen“ (Abschnitt 4) gilt für Plätze und Fußgängergassen; Referenzassets GRAFIK-04.1 erzeugt (`ASSET_PRODUCTION.md` Abschnitt 8), nicht im Spiel integriert.
+- **Präzisierung GRAFIK-01 (12.12.2026, `DECISIONS.md` GR-01 bis GR-14):** Das verbindliche Stilkonzept steht in `STYLE_GUIDE_ZAHLENHEIM.md`. Eigenständige Identität ohne übernommene Assets aus anderen Spielen (GR-01, präzisiert Z53). Vorläufige Ausgangswerte: 1 Grafikpixel = 1 Weltpixel, 16-px-Kacheln, Figuren 16 × 24 px, Porträts 128 × 128 px (GR-02); Grundpalette 32–48 Farben, endgültig nach den Styleframes (GR-05). Zu erproben: ganzzahlige Skalierung bei weiterhin 360 Weltpixeln sichtbarer Höhe (GR-03), 32 vorgerenderte Fahrzeugrichtungen (GR-04), vier gegen acht Laufrichtungen (GR-11). Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen; Zahlenheim bleibt fiktiv (Z01), Lehrkräfte bleiben vollständig fiktiv (GR-08). Besondere Gebäude dürfen detaillierter sein (GR-09), Akzentfarben sind auch in der Welt zulässig (GR-10). Grafik ändert weder Kollisionsgeometrie noch Spielmechanik (GR-12); fester Zoom der Spielwelt, Zoom in Lesekontexten bleibt (GR-13); Vektorgrafik ist nicht der Endstil (GR-14). Weiter offen: Renderingverfahren und Asset-Pipeline (Erprobung), endgültige Palette. **Nicht implementiert.** **Ergänzung 13.12.2026 (GR-27 bis GR-31):** Palette v2 mit 45 Farben freigegeben; befahrbare Altstadtgassen erhalten Asphalt, „gepflasterte Gassen“ (Abschnitt 4) gilt für Plätze und Fußgängergassen; Referenzassets GRAFIK-04.1 erzeugt (`ASSET_PRODUCTION.md` Abschnitt 8), nicht im Spiel integriert.
 
 ## 15. Audio
 | ID | Festlegung |

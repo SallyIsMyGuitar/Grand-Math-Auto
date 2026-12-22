@@ -17,7 +17,7 @@ const STANDORTE: Readonly<Record<FolgeWelt, readonly Standort[]>> = {
     ['frau-zufall', 'Frau Zufall', 2596, 3010, 'Stadion, Osttor'],
     ['frau-zirkel', 'Frau Zirkel', 680, 772, 'Aussichtsturm'],
     ['herr-pfeil', 'Herr Pfeil', 4900, 2958, 'Speditionshof'],
-    ['herr-zins', 'Herr Zins', 4696, 1632, 'Sparkasse'],
+    ['herr-zins', 'Herr Zins', 4696, 1632, 'Bank'],
     ['frau-kehrwert', 'Frau Kehrwert', 930, 3660, 'Neubau-Baustelle'],
   ],
   achsenburg: [
@@ -31,7 +31,7 @@ const STANDORTE: Readonly<Record<FolgeWelt, readonly Standort[]>> = {
     ['frau-zufall', 'Frau Zufall', 1096, 2200, 'Losbude'],
     ['frau-zirkel', 'Frau Zirkel', 2768, 976, 'Aussichtspunkt'],
     ['herr-pfeil', 'Herr Pfeil', 604, 1540, 'Güterbahnhof'],
-    ['herr-zins', 'Herr Zins', 1400, 936, 'Sparkasse'],
+    ['herr-zins', 'Herr Zins', 1400, 936, 'Bank'],
     ['frau-kehrwert', 'Frau Kehrwert', 2240, 4708, 'Gärtnerei'],
     ['herr-gerade', 'Herr Gerade', 5744, 1262, 'Weinbergterrassen'],
     ['herr-binom', 'Herr Binom', 5368, 3554, 'Druckerei'],

@@ -1,5 +1,7 @@
 // Regulärer Produktions-Build (ohne Instrumentierung), Port 4173. Alle Projekte, auch WebKit.
 import { expect, test } from '@playwright/test';
+import { RECHTSSEITEN, verfuegbareSeiten } from '../../src/rechtliches/links';
+import { LIZENZTEXTE } from '../../src/rechtliches/seiten';
 import { PROD_PORT } from './ports';
 
 /** GRAFIK-06: Spielstart über den Startbildschirm (Welt 1). */
@@ -47,6 +49,22 @@ test.describe('Regulärer Produktions-Build', () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test('RT-1: Lizenzseite öffnet im neuen Tab, alle Lizenztexte laden; unvollständige Rechtsseiten sind nicht verlinkt', async ({ page, context }) => {
+    await page.goto(`${PROD}/`);
+    await expect(page.getByTestId('wa-rechtslinks').getByRole('link')).toHaveText(verfuegbareSeiten().map((s) => RECHTSSEITEN[s]));
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByTestId('wa-lizenzen').click()]);
+    await expect(tab.getByRole('heading', { level: 1 })).toHaveText('Lizenzen');
+    for (const datei of Object.values(LIZENZTEXTE)) {
+      const antwort = await page.request.get(`${PROD}/${datei}`);
+      expect(await antwort.text(), datei).toMatch(/Copyright/);
+    }
+    await tab.close();
+    await welt1(page);
+    await expect(page.getByTestId('menu-button')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('menu-lizenzen')).toBeVisible();
+  });
 
   test('Menü und Tastatur funktionieren ohne Testschnittstelle (Escape pausiert genau einmal)', async ({ page }) => {
     await page.goto(`${PROD}/`);

@@ -21,7 +21,7 @@ Neun Stadtbereiche um den Ursprung:
 | Mitte | Altstadt am Ursprung | Ursprungsplatz mit Achsenstein, Rathaus, Kaufhaus, Café, Talstation der Standseilbahn |
 | Norden | Burgberg | Burg mit Burghof, Aussichtspunkt, Bergstation der Standseilbahn, Wald |
 | Nordosten | Weinberge | Terrassenhänge mit Serpentinen, Winzerhof, Weinkeller |
-| Nordwesten | Bahnhofsviertel | Bahnhof, Güterbahnhof, Sparkasse am Bahnhofplatz |
+| Nordwesten | Bahnhofsviertel | Bahnhof, Güterbahnhof, Bank am Bahnhofplatz |
 | Osten | Gitterviertel | Schachbrettstraßen, Schulzentrum, Druckerei, Wasserturm |
 | Westen | Jahrmarkt und Messe | Jahrmarkt mit Losbude und Spiegelkabinett, Messehallen |
 | Südwesten | Baggersee und Kieswerk | Baggersee mit Insel, Kieswerk mit Förderband, Gärtnerei |
@@ -76,7 +76,7 @@ Festgelegt wird die Größe erst nach dem offenen iPad-Test zum Grafikspeicher (
 | Lehrkraft | Spezialgebiet in Achsenburg | Fester Standort im Freien | Stadtbereich |
 |---|---|---|---|
 | Herr Pfeil | Vertiefung Vektoren und Koordinaten | Güterbahnhof | Bahnhofsviertel |
-| Herr Zins | Vertiefung Zinsrechnung | Sparkasse | Bahnhofsviertel |
+| Herr Zins | Vertiefung Zinsrechnung | Bank | Bahnhofsviertel |
 | Herr Winkel | Dreiecke: Existenz und Kongruenz | Burghof | Burgberg |
 | Frau Zirkel | Dreieckskonstruktionen | Aussichtspunkt | Burgberg |
 | Herr Gerade (neu) | Funktionen und Ursprungsgeraden | Weinbergterrassen | Weinberge |

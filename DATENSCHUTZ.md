@@ -1,10 +1,12 @@
 # Datenschutzbewertung nach KDG (K-G, SP-0)
 
-**Stand:** 16.12.2026 · **Status:** Bewertung durch die Entwicklung als Grundlage für den Game Director und den Datenschutzbeauftragten des Schulträgers; **keine Rechtsberatung und keine Freigabe**. Entscheidung zur Ablage des Spielstandscodes: S-E4 (`DECISIONS.md`).
+**Stand:** 22.12.2026 · **Status:** Bewertung durch die Entwicklung als Grundlage für den Game Director und den Datenschutzbeauftragten des Schulträgers; **keine Rechtsberatung und keine Freigabe**. Entscheidung zur Ablage des Spielstandscodes: S-E4 (`DECISIONS.md`).
 
 ## 1. Rahmen
 - Einsatz an Schulen in kirchlicher Trägerschaft; maßgeblich ist das Gesetz über den Kirchlichen Datenschutz (KDG).
 - Projektgrenzen (AGENTS.md, GDD 12, N21, N89): keine Anmeldung, keine Spielernamen, keine Benutzerkonten, kein Backend, kein Tracking, keine Werbung, keine Online-Ranglisten, keine Laufzeit-KI.
+- Betreiber ist der Game Director privat (RT-E1). Für das Angebot selbst gilt die DSGVO, für den Einsatz im Unterricht das KDG.
+- Impressum und Datenschutzhinweise sind vorbereitet (`src/rechtliches`), aber noch nicht sichtbar, weil Anschrift, Kontakt und Hosting fehlen (RT-1).
 
 ## 2. Datenflüsse
 | Fluss | Daten | Personenbezug | Bewertung |
@@ -20,7 +22,7 @@
 1. **Hosting:** Die IP-Protokollierung durch GitHub ist eine Verarbeitung durch einen Drittanbieter außerhalb der EU. Für die Erprobung im Unterricht empfiehlt sich die Abstimmung mit dem Datenschutzbeauftragten des Schulträgers; Alternative wäre ein Hosting beim Schulträger oder einem Anbieter mit Auftragsverarbeitungsvertrag (nicht beauftragt).
 2. **Codes mit Namen:** Sammelt eine Lehrkraft Codes mit Namen (Liste, OneNote, Teams), entstehen personenbezogene Leistungsdaten, die die Schule verarbeitet. Das ist mit S-E4 ausdrücklich nicht vorgesehen.
 3. **Geteilte Geräte:** Leihgeräte (Jgst. 10) behalten die Tab-Sicherung nur bis zum Schließen des Tabs; personenbezogene Daten fallen nicht an. Zusätzlich löscht „Neu beginnen“ im Menü (NB-E1) die Tab-Sicherung und die Tutorial-Merker sofort, ohne dass der Tab geschlossen werden muss. Es entstehen dabei keine neuen Daten.
-4. **Externe Inhalte:** Das Spiel lädt keine Inhalte von Drittservern (Schriften und Bilder werden mit ausgeliefert). Der Lizenzlink im Menü öffnet eine externe Seite nur auf ausdrücklichen Klick.
+4. **Externe Inhalte:** Das Spiel lädt keine Inhalte von Drittservern (Schriften und Bilder werden mit ausgeliefert). Die Lizenzseite und die Lizenztexte gehören zum Spiel selbst (RT-1).
 
 ## 4. Hinweistext für Schulen (Entwurf zur Abnahme)
 > Grand Math Auto speichert keine Namen und legt keine Konten an. Dein Fortschritt steht in einem Spielstandscode. Schreib ihn dir auf oder mach ein Foto davon, aber ohne deinen Namen. Wenn du die Seite schließt, ohne den Code zu sichern, ist der Fortschritt weg.

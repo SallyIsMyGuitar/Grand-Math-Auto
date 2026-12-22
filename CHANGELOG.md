@@ -7,6 +7,13 @@
 - Tests: Unit `spielstand-dauer.test.ts` (6000 Schritte mit Sichern, Neuladen, Laden), E2E `spielsystem-spielstand.spec.ts` erweitert, Dauertest `npm run test:dauer` (nur auf Anforderung).
 - `PRUEFLISTE_SPIELSTAND_IPAD.md`: Protokolle für Speichern/Wiederherstellen und Belastungstest auf einem echten iPad, **noch nicht durchgeführt**.
 
+## Unveröffentlicht – Rechtsseiten, Lizenztexte und „Bank“ (RT-1, 22.12.2026)
+- Startbildschirm und Menü verlinken eine Seite „Lizenzen“. Impressum und Datenschutzhinweise sind vorbereitet, werden aber erst gebaut und verlinkt, wenn alle Angaben in `src/rechtliches/angaben.ts` stehen. **Derzeit fehlen Anschrift, Kontakt und Hosting.** Die Texte sind nicht rechtlich geprüft.
+- Der Build liefert die vollständigen Lizenztexte von Phaser (samt enthaltenen Bibliotheken), KaTeX, KaTeX-Schriften und Press Start 2P unter `lizenzen/` aus. `verify-prod-build.mjs` bricht ab, wenn einer fehlt oder eine Rechtsseite einen Platzhalter enthält.
+- Das Gebäude „Sparkasse“ in Termstadt und Achsenburg heißt jetzt „Bank“. Interne Kennungen und Spielstände bleiben unverändert.
+- Doku: Vergleiche mit einem anderen Spiel aus README, GDD, Styleguide, Welt- und Assetdokument entfernt (RT-E3); keine inhaltliche Änderung am Spiel.
+- Tests: neu `rechtsseiten.test.ts`; ergänzt `auslieferung.test.ts`, E2E `prod.spec.ts`, `weltenauswahl.spec.ts`.
+
 ## Unveröffentlicht – Meisterabzeichen aller vier Welten und Durchspieltest (MB-1, 22.12.2026)
 - Meisterabzeichen auch für Termstadt, Achsenburg und Wurzelburg, nach denselben vier Bedingungen wie in Zahlenheim (N41). Zielwerte entstehen aus den Listen der Welt. Das vierte Abzeichen bringt die Gesamtauszeichnung (N26) mit eigener Einblendung.
 - Abenteuerbuch, Reiter „Auszeichnungen“: ein Block je bekannter Welt; unbekannte Welten bleiben verborgen (N36). Der Spielstandscode ist unverändert, weil Abzeichen abgeleitet werden.

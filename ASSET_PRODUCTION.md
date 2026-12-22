@@ -2,14 +2,14 @@
 
 **Stand:** 13.12.2026 · **Status:** vom Game Director freigegeben (GRAFIK-03.1, Entscheidungen AP-E01 bis AP-E10, Abschnitt 7; ergänzt durch GRAFIK-03.2 und GRAFIK-04.1 vom 13.12.2026); **Palette v2 (45 Farben) endgültig freigegeben**, Reserve X2–X4 bleibt ungenutzt; befahrbare Altstadtgassen erhalten Asphalt; technisch nicht erprobte Werte bleiben vorläufig · **Umgesetzt:** Referenzassets GRAFIK-04.1; **alle Referenzassets R-01 bis R-08 gestalterisch endgültig freigegeben** (GR-35, GR-38); technischer Stand der Produktionskette: Prüfregeln Abschnitt 12.2/12.3, **Befehle und Produktionsverfahren 12.12 (GR-54: Erzeugung nur in neue Ausgabeordner, manuelle Übernahme)**; Abschnitte 8 bis 11 sowie 12.1, 12.4 und 12.7 bis 12.11 sind historische Stände · **Nicht implementiert:** keine Spielintegration, kein Merge, kein Deployment · **Grundlage:** `STYLE_GUIDE_ZAHLENHEIM.md` (GR-01 bis GR-17), `DECISIONS.md` · **Game Director:** Stefan Späth
 
-**Ziel:** hochwertige, moderne 16-Bit-Pixel-Art mit deutlicher optischer Anlehnung an GTA 1 und GTA 2, visuelles Zielbild ist Styleframe-Variante C (Hybrid, GR-17). Das System soll so einfach wie möglich sein: eine Palette, ein Raster, wenige Dateiformate, ein Werkzeugweg, eine Prüfliste.
+**Ziel:** hochwertige, moderne 16-Bit-Pixel-Art, visuelles Zielbild ist Styleframe-Variante C (Hybrid, GR-17). Das System soll so einfach wie möglich sein: eine Palette, ein Raster, wenige Dateiformate, ein Werkzeugweg, eine Prüfliste.
 
 **Lesart:**
 - Ohne Kennzeichen: verbindliche Produktionsregel.
 - **[vorläufig]**: technisch noch nicht erprobt; gilt als Ausgangswert und wird in der Erprobung (Abschnitte 3.5–3.7, GRAFIK-05) bestätigt oder angepasst.
 - **[AP-E..]**: Entscheidung des Game Directors vom 12.12.2026 (Abschnitt 7).
 
-**Verbindliche Grenzen (unverändert):** Kartengeometrie, Kollisionsflächen und Spielmechanik bleiben unverändert (GR-12). Keine neuen Spielsysteme. Keine Änderung am Zoomverhalten der Lesekontexte (GR-13). Keine übernommenen GTA-Assets (GR-01). Keine unnötige technische Komplexität. Die Mathematik bleibt im Vordergrund.
+**Verbindliche Grenzen (unverändert):** Kartengeometrie, Kollisionsflächen und Spielmechanik bleiben unverändert (GR-12). Keine neuen Spielsysteme. Keine Änderung am Zoomverhalten der Lesekontexte (GR-13). Keine übernommenen Assets aus anderen Spielen (GR-01). Keine unnötige technische Komplexität. Die Mathematik bleibt im Vordergrund.
 
 **Arbeitsteilung:** Der Game Director entscheidet und gibt gestalterisch frei; er übernimmt **keine manuelle Pixelarbeit**. Bildgenerierung (ChatGPT), Rasterung, Palettierung, Nachbearbeitung, Prüfung und Registerpflege leisten Agenten und Skripte (Abschnitt 4).
 
@@ -145,7 +145,7 @@ Viertel unterscheiden sich durch die **Zuordnung der Rampen**, nicht durch zusä
 - **Senkrechte 90°-Draufsicht** (Z51): Gebäude erscheinen ausschließlich als Dachaufsicht; **keine sichtbaren Fassaden**, keine Wandflächen, keine perspektivische Verkürzung, keine Parallaxe.
 - Höhe wird nur über Schlagschatten, First- und Kantenlicht vermittelt.
 - Ausnahmen gibt es nicht. Auch Türme (Kirche, Rathaus) werden von oben gezeigt: Turmdach mit Schatten.
-- **GTA-Anlehnung (GR-01)** entsteht über Dachlandschaft, Straßenraster, Fahrzeuge von oben, harte Schatten und klare Konturen, nicht über übernommene Formen.
+- **Der klassische Draufsicht-Eindruck (GR-01)** entsteht über Dachlandschaft, Straßenraster, Fahrzeuge von oben, harte Schatten und klare Konturen, nicht über übernommene Formen.
 
 ---
 
@@ -419,7 +419,7 @@ Ohne vollständigen Registereintrag wird kein Asset ausgeliefert (Grenzen in `AG
 7. Keine Fassaden, keine Perspektive.
 8. Detailgrad und Lesbarkeit beim festen Zoom (1× und auf dem iPad).
 9. Stimmigkeit mit Styleframe C (GR-17).
-10. Keine GTA-Assets und keine erkennbare Übernahme.
+10. Keine Assets aus anderen Spielen und keine erkennbare Übernahme.
 11. Keine realen Personen, Marken oder sicherheitsrelevanten Details.
 
 **Paketabnahme:**
@@ -599,7 +599,7 @@ Einzelvorschauen aller Assets (4×): `docs/zahlenheim/grafik-04/referenz/vorscha
 
 **Automatische Prüfung** (`node scripts/assets/pruefen.mjs`): 12 von 12 Assets bestanden (nur Palettenfarben, exakte Maße, Alpha nur 0/255 bzw. Schatten N0 35 %, Dateinamen, nahtlose Kacheln, Konturrand, Ankerpunkt); Palettendatei vollständig, Reserve unbelegt. Gegenprobe: absichtlich beschädigte Dateien (Fremdfarbe, Halbtransparenz, harte Naht) werden als Fehler erkannt.
 
-**Sichtprüfung durch den Agenten** (Prüfliste 6–11, an 4×- bis 12×-Vergrößerungen und 1×): Licht von Nordwesten und Schatten nach Südosten einheitlich; keine Fassaden; Figuren als Kopf und Schultern von oben mit Gesichtsstreifen nach Süden; Fahrzeug mit Kabine, Scheiben, Leuchten, Spiegeln und Reifenflanken; keine GTA-Assets, keine realen Personen oder Marken. Drei Überarbeitungsrunden: Asphalt ohne Wiederholungsraster, Marktpflaster als Rundsteine statt Mauerwerk, Dachziegel mit deutlicheren Fugen, Fahrzeug mit abgesetzter Kabine, Figuren als Pixelraster statt Ellipsenformen.
+**Sichtprüfung durch den Agenten** (Prüfliste 6–11, an 4×- bis 12×-Vergrößerungen und 1×): Licht von Nordwesten und Schatten nach Südosten einheitlich; keine Fassaden; Figuren als Kopf und Schultern von oben mit Gesichtsstreifen nach Süden; Fahrzeug mit Kabine, Scheiben, Leuchten, Spiegeln und Reifenflanken; keine Assets aus anderen Spielen, keine realen Personen oder Marken. Drei Überarbeitungsrunden: Asphalt ohne Wiederholungsraster, Marktpflaster als Rundsteine statt Mauerwerk, Dachziegel mit deutlicheren Fugen, Fahrzeug mit abgesetzter Kabine, Figuren als Pixelraster statt Ellipsenformen.
 
 **Bekannte Grenzen (für die Freigabe):**
 - Je Bodenmaterial liegt nur eine Kachel vor; auf großen Flächen ist besonders beim Marktpflaster die Wiederholung sichtbar. Vier Varianten folgen in GRAFIK-04.2 (1.5).
