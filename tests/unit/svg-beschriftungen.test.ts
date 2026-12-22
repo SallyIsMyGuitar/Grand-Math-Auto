@@ -71,3 +71,26 @@ describe('B02: Überschriften haben Luft zum oberen Bildrand', () => {
     expect(zahl(titel, 'y') - oben).toBeGreaterThanOrEqual(14);
   });
 });
+
+describe('Seitenlängen überdecken keine Eckpunktnamen', () => {
+  it('Trapeze aus M06-GW-14, auch mit kurzer Oberseite', () => {
+    const treffer: string[] = [];
+    for (const level of [1, 2, 3] as const) {
+      for (const seed of Array.from({ length: 80 }, (_, i) => (i < 40 ? `pick-${i}` : `R${i - 40}`))) {
+        const f = generateTask('M06-GW-14', level, seed).figure;
+        if (f?.kind !== 'geo-skizze') continue;
+        const rahmen = [...zeichne(f).matchAll(/(<text [^>]*data-art="name"[^>]*>)([^<]+)<\/text>/g)].map(([, t, name]) => {
+          const [x, y, g] = [zahl(t!, 'x'), zahl(t!, 'y'), zahl(t!, 'font-size')];
+          const [w, h] = [name!.length * g * 0.25, g * 0.38];
+          return { name: name!, x0: x - w, x1: x + w, y0: y - h, y1: y + h };
+        });
+        for (const a of rahmen.filter((r) => r.name.includes('='))) {
+          for (const b of rahmen.filter((r) => r.name.length === 1)) {
+            if (a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0) treffer.push(`N${level} ${seed}: ${a.name}/${b.name}`);
+          }
+        }
+      }
+    }
+    expect(treffer).toEqual([]);
+  });
+});
