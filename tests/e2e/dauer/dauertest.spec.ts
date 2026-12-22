@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { encodeProgress, type ProgressState } from '../../../src/progress';
 import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
 import { typedRaw } from '../../unit/overlayTyping';
+import { antworten } from '../overlay/eingeben';
 import { expect, frames, simWait, snap, teleport, test } from '../helpers';
 
 const MINUTEN = Number(process.env['GMA_DAUER_MIN'] ?? 10);
@@ -50,8 +51,8 @@ async function auftragLoesen(page: Page, providerId: string): Promise<void> {
   await expect(ov('root')).toHaveCount(1);
   const m = (await snap(page)).mission;
   for (const task of generateMissionTasks(getMissionDefinition(m.missionId!, 3), m.seed!)) {
-    if (task.answerType === 'single_choice') await page.locator(`[data-choice-id="${task.expectedChoiceId}"]`).evaluate((el) => (el as HTMLElement).click());
-    else await page.keyboard.type(typedRaw(task).replace(/-?∞/, 'u'));
+    if (task.answerType === 'interval') await page.keyboard.type(typedRaw(task).replace(/-?∞/, 'u'));
+    else await antworten(page, task);
     await klick('check');
     await expect(ov('feedback')).toHaveAttribute('data-state', 'correct');
     await klick('next');
