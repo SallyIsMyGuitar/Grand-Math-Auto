@@ -48,6 +48,7 @@ export interface AppInstance {
 
 /**
  * `recipes`: nur der E2E-Build übergibt einen erweiterten Katalog (Diedorf-Testmissionen); sonst der produktive.
+ * `einfuehrung`: Mia und die Einführung am Spielanfang (TU-2, nur Zahlenheim); im E2E-Build nur auf Anforderung.
  * `traffic`: automatischer Verkehr (LW-1, nur Karten mit WorldSpec v2); im Spiel an, im E2E-Build nur auf Anforderung.
  */
 export function createApp(
@@ -58,8 +59,9 @@ export function createApp(
   traffic = true,
   progress: ProgressStore = new ProgressStore(),
   spezialKatalog: readonly Spezialmission[] = [...spezialmissionen, ...spezialmissionenWelten34],
+  einfuehrung = true,
 ): AppInstance {
-  const core = new GameCore(selection.load(), { traffic });
+  const core = new GameCore(selection.load(), { traffic, mia: einfuehrung });
   const input = new InputState();
   const detachKeyboard = new KeyboardSource(input).attach(window);
 
@@ -117,7 +119,7 @@ export function createApp(
   // BS-E1: Belohnungsspiele; nicht während einer Spezialmission oder einer Aufgabenfolge.
   const belohnung = new BelohnungsSteuerung(core, progress, spezial.ziele, () =>
     spezial.aktiv ? 'Erst wenn deine Spezialmission erledigt ist.' : missions.state.status !== 'idle' ? 'Erst wenn dein Auftrag erledigt ist.' : null);
-  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, spezial, belohnung, navi);
+  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, spezial, belohnung, navi, einfuehrung);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,

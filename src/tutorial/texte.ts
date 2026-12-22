@@ -1,78 +1,64 @@
-// TU-1: Texte des Tutorials (Prüfvorlage PRUEFVORLAGE_TUTORIAL.md, Abnahme durch den Game Director). Je Schritt höchstens
-// drei kurze Sätze in Du-Ansprache; getrennte Fassungen für Touch (iPad) und Tastatur (Rechner).
+// TU-2: Texte der Einführung mit Mia (Prüfvorlage PRUEFVORLAGE_TUTORIAL.md, Abnahme durch den Game Director). Kurze Sätze in
+// Du-Ansprache; getrennte Fassungen für Touch (iPad) und Tastatur (Rechner), wo die Bedienung sich unterscheidet.
+import type { MathTask } from '../math/types';
 
-import type { TutorialSchritt } from './ablauf';
-
-export interface SchrittText {
+export interface Fassungen {
   readonly touch: string;
   readonly tasten: string;
-  /** Hervorgehobene HUD-Elemente (data-testid), sofern sichtbar. */
-  readonly ziele?: { readonly touch?: readonly string[]; readonly tasten?: readonly string[] };
-  /**
-   * Lage der Sprechblase: unten (Standard, zwischen Joystick und Tasten), oben (über Dialogen) oder links unten (im freien
-   * Bereich der Aufgabenspalte, damit Aufgabe und Tastenfeld frei bleiben).
-   */
-  readonly lage?: 'oben' | 'unten' | 'aufgabe';
-  /** Abschluss-Schaltfläche statt Mitmach-Handlung (letzter Schritt). */
-  readonly fertig?: boolean;
 }
 
-export const TUTORIAL_TEXTE: Readonly<Record<TutorialSchritt, SchrittText>> = {
-  laufen: {
-    touch: 'Willkommen in Zahlenheim! Leg den Daumen auf den Joystick links unten und schieb ihn in eine Richtung, um zu laufen.',
-    tasten: 'Willkommen in Zahlenheim! Lauf mit W, A, S, D oder mit den Pfeiltasten.',
-    ziele: { touch: ['joystick'] },
+const beide = (text: string): Fassungen => ({ touch: text, tasten: text });
+
+/** Mias Sätze in der Spielwelt (Sprechblase). */
+export const MIA_TEXTE = {
+  ankommen: beide('Hallo! Du bist neu hier, oder? Komm mal zu mir!'),
+  mitgehen: beide('Ich bin Mia. Komm mit! Da vorne ist Frau Bruchmann, die kann immer Hilfe brauchen.'),
+  warten: beide('Hier bin ich! Kommst du?'),
+  da: {
+    touch: 'Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und tippe auf „Sprechen“.',
+    tasten: 'Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und drück E.',
   },
-  lehrkraft: {
-    touch: 'Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und tippe auf „Sprechen“.',
-    tasten: 'Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und drück E zum Sprechen.',
-    ziele: { touch: ['action1'], tasten: ['action1'] },
-  },
-  annehmen: {
-    touch: 'Lehrkräfte haben Aufträge für dich. Wähle für den Anfang den Kurzauftrag mit 3 Aufgaben und tippe auf „Annehmen“.',
-    tasten: 'Lehrkräfte haben Aufträge für dich. Wähle für den Anfang den Kurzauftrag mit 3 Aufgaben und klick auf „Annehmen“.',
-    ziele: { touch: ['dialog-size-3', 'dialog-accept'], tasten: ['dialog-size-3', 'dialog-accept'] },
-    lage: 'oben',
-  },
-  aufgabe: {
-    touch: 'Tippe deine Lösung ins Tastenfeld. Für einen Bruch: Bruchtaste, Zähler, mit ▼ in den Nenner, dann „=“. Stimmt es nicht, darfst du es noch einmal versuchen oder dir Hilfe holen.',
-    tasten: 'Tippe deine Lösung ein, einen Bruch zum Beispiel als 3/4. Mit Enter prüfst du. Stimmt es nicht, darfst du es noch einmal versuchen oder dir Hilfe holen.',
-    lage: 'aufgabe',
-  },
-  belohnung: {
-    touch: 'Geschafft! Für jeden Auftrag bekommst du XP. Mit genug XP steigst du im Rang auf, und ein Stern schaltet die nächste Stufe frei. Tippe auf „Weiterspielen“.',
-    tasten: 'Geschafft! Für jeden Auftrag bekommst du XP. Mit genug XP steigst du im Rang auf, und ein Stern schaltet die nächste Stufe frei. Klick auf „Weiterspielen“.',
-    lage: 'aufgabe',
-  },
-  buch: {
-    touch: 'Jetzt schauen wir ins Abenteuerbuch. Tippe oben rechts auf das Buch.',
-    tasten: 'Jetzt schauen wir ins Abenteuerbuch. Drück B oder klick oben rechts auf das Buch.',
-    ziele: { touch: ['buch-button'], tasten: ['buch-button'] },
-  },
-  buchAnsehen: {
-    touch: 'Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch, wenn du fertig bist.',
-    tasten: 'Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch (B oder Esc), wenn du fertig bist. Mit M kommst du jederzeit direkt zur Karte.',
-    lage: 'oben',
-  },
-  sichern: {
-    touch: 'Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Tippe oben rechts auf das Menü.',
-    tasten: 'Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Drück Esc oder klick oben rechts auf das Menü.',
-    ziele: { touch: ['menu-button'], tasten: ['menu-button'] },
-  },
-  sichernMenue: {
-    touch: 'Tippe auf „Spielstand sichern“.',
-    tasten: 'Klick auf „Spielstand sichern“.',
-    ziele: { touch: ['menu-save'], tasten: ['menu-save'] },
-    lage: 'oben',
+  freuen: beide('Geschafft! Schau mal oben links: Für Aufträge bekommst du XP. Ist der Balken voll, steigst du im Rang auf.'),
+  geschenk: {
+    touch: 'Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Tippe oben rechts auf das Buch.',
+    tasten: 'Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Drück B oder klick oben rechts auf das Buch.',
   },
   code: {
-    touch: 'Das ist dein Code. Kopier ihn oder schreib ihn ab, aber ohne deinen Namen. Beim nächsten Mal lädst du ihn auf dem Startbildschirm. Viel Spaß in Zahlenheim!',
-    tasten: 'Das ist dein Code. Kopier ihn oder schreib ihn ab, aber ohne deinen Namen. Beim nächsten Mal lädst du ihn auf dem Startbildschirm. Viel Spaß in Zahlenheim!',
-    ziele: { touch: ['save-copy'], tasten: ['save-copy'] },
-    lage: 'oben',
-    fertig: true,
+    touch: 'Jetzt noch etwas Wichtiges: Dein Fortschritt bleibt nur mit deinem Code erhalten. Tippe oben rechts auf das Menü und dann auf „Spielstand sichern“.',
+    tasten: 'Jetzt noch etwas Wichtiges: Dein Fortschritt bleibt nur mit deinem Code erhalten. Drück Esc und klick dann auf „Spielstand sichern“.',
   },
-};
+  abschied: beide('Ab jetzt findest du dich allein zurecht. Hol dir bei Frau Bruchmann deinen ersten Stern oder besuch Herrn Winkel am Brunnen. Dort findest du auch mich, wenn du einen Tipp brauchst.'),
+  /** Abschied, wenn der erste Stern schon im ersten Auftrag gelungen ist. */
+  abschiedMitStern: beide('Ab jetzt findest du dich allein zurecht. Versuch bei Frau Bruchmann Stufe 2 oder besuch Herrn Winkel am Brunnen. Dort findest du auch mich, wenn du einen Tipp brauchst.'),
+} as const satisfies Record<string, Fassungen>;
+
+export type MiaText = keyof typeof MIA_TEXTE;
+
+/** Mias Tipps am Brunnen nach der Einführung, reihum bei jedem Ansprechen. */
+export const MIA_TIPPS: readonly string[] = [
+  'Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Bei jeder übst du etwas anderes.',
+  'In viele Häuser kannst du hineingehen. Lauf einfach durch die Tür.',
+  'Du musst nicht alles zu Fuß gehen. Stell dich neben ein geparktes Fahrzeug und steig ein.',
+  'Hol dir bei einer Lehrkraft einen Stern. Dann hat sie einen besonderen Auftrag für dich.',
+  'Manche Leute haben ein gelbes Ausrufezeichen über dem Kopf. Die brauchen deine Hilfe.',
+  'Sichere ab und zu deinen Spielstand im Menü. Ohne Code ist alles weg, wenn du das Spiel schließt.',
+];
+
+/** Erster Auftrag: Frau Bruchmann erklärt selbst; andere Lehrkräfte behalten ihre Begrüßung. */
+export const ERSTER_AUFTRAG = {
+  begruessung: 'Du bist neu hier? Dann hilf mir gleich mal: drei Bruchaufgaben, dann kann der Ofen an. Und keine Sorge: Wenn etwas nicht stimmt, probierst du es einfach noch einmal.',
+  titel: 'Dein erster Auftrag',
+  groesse: 3,
+} as const;
+
+/** Eine Zeile zur Eingabe im Aufgabenfenster, passend zum Aufgabentyp (bis zur ersten richtigen Antwort). */
+export function eingabeHinweis(antwort: MathTask['answerType'], touch: boolean): string {
+  if (antwort === 'single_choice') return touch ? 'Tippe auf die richtige Antwort und dann auf „Antwort prüfen“.' : 'Klick auf die richtige Antwort und dann auf „Antwort prüfen“.';
+  if (antwort === 'fraction') {
+    return touch ? 'Bruch eingeben: Bruchtaste, Zähler, ▼, Nenner. Mit „=“ prüfst du.' : 'Bruch eingeben: zum Beispiel 3/4 tippen. Mit Enter prüfst du.';
+  }
+  return touch ? 'Tippe deine Lösung ins Tastenfeld. Mit „=“ prüfst du.' : 'Tippe deine Lösung ein. Mit Enter prüfst du.';
+}
 
 /** Einmalige Hinweise beim ersten Kontakt (nur in einem neuen Spiel), über die bestehenden Einblendungen. */
 export const ERSTHINWEISE = {

@@ -19,6 +19,8 @@ import { buildTask, simplifySteps } from './helpers';
 const GENERATOR_ID = 'M06-FRAC-01';
 const TOPIC_ID = 'RS-M6-LB1';
 const MAX_TARGET_DENOMINATOR = 120;
+/** Größter Erweiterungsfaktor beim Erweitern auf einen Zielnenner (im Kopf rechenbar, E-07). */
+const MAX_EXPANSION_FACTOR = 12;
 
 function coprimeNumerator(pick: (min: number, max: number) => number, d: number): number {
   for (let i = 0; i < 100; i++) {
@@ -176,7 +178,7 @@ function generate(request: GeneratorRequest): MathTask {
     const reducedD = rand.int(2, 20);
     const reducedN = coprimeNumerator((min, max) => rand.int(min, max), reducedD);
     const reduced = makeRational(reducedN, reducedD);
-    const factorMax = Math.floor(MAX_TARGET_DENOMINATOR / reducedD);
+    const factorMax = Math.min(MAX_EXPANSION_FACTOR, Math.floor(MAX_TARGET_DENOMINATOR / reducedD));
     const f = rand.int(2, Math.max(2, factorMax));
     const target = reducedD * f;
     const expanded = expandTo(reduced, target);
@@ -217,7 +219,7 @@ function generate(request: GeneratorRequest): MathTask {
   const d = reducedD * g;
   const reduced = makeRational(n, d);
   const factors: number[] = [];
-  for (let f = 2; f * reducedD <= MAX_TARGET_DENOMINATOR; f++) {
+  for (let f = 2; f <= MAX_EXPANSION_FACTOR && f * reducedD <= MAX_TARGET_DENOMINATOR; f++) {
     if (f % g !== 0) {
       factors.push(f);
     }

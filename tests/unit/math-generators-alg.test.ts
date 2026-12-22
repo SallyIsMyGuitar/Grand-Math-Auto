@@ -49,12 +49,12 @@ const ERWARTETE_VARIANTEN: Record<string, Record<number, string[]>> = {
 
 /** Basis-Fingerprints vor P2.2.4 (aufgezeichnet gegen main, 337ba5d); müssen unverändert bleiben. */
 const FINGERPRINT_BASIS: readonly (readonly [string, 1 | 2 | 3, string, string])[] = [
-  ['M05-INT-01', 1, 'a', '2B7C4CC9D2DF8B61'],
-  ['M05-INT-01', 2, 'b', 'A82E5A205D903320'],
+  ['M05-INT-01', 1, 'a', 'A05CAA975F939C1B'], // AN-E2; vorher 2B7C4CC9D2DF8B61
+  ['M05-INT-01', 2, 'b', 'CCDE7A703FAF46C9'], // AN-E2; vorher A82E5A205D903320
   ['M05-INT-02', 3, 'c', 'D9C82FE951C8DEF2'],
   ['M06-FRAC-01', 1, 'd', 'B416619F1A64563E'],
-  ['M06-FRAC-02', 3, 'e', 'BFAC26A2C7575875'],
-  ['M05-GRO-01', 1, 'f', '6A3F0EFFE2739E19'], // MB-2 (Q15): Literzeichen ℓ; vorher 772AC46B176A9161
+  ['M06-FRAC-02', 3, 'e', 'F2BE43DCB419E4AF'], // AN-E3; vorher BFAC26A2C7575875
+  ['M05-GRO-01', 1, 'f', '032964226CED6241'], // AN-E4; vorher 6A3F0EFFE2739E19
   ['M05-GRO-01', 3, 'g', 'C98C389EFB01320B'],
   ['M05-GRO-05', 2, 'h', 'E2D0FA0E0DD38B9E'],
   ['M05-GEO-01', 1, 'i', 'EFC399FB18ABD171'],
@@ -90,7 +90,7 @@ function hinweisVerrat(task: MathTask): string[] {
   }
   const e = task.expected;
   if (e.d === 1 && Math.abs(e.n) >= 10) {
-    const muster = new RegExp(`(?<![0-9])${Math.abs(e.n)}(?![0-9])`);
+    const muster = new RegExp(`(?<![0-9]|[0-9],)${Math.abs(e.n)}(?![0-9])`);
     for (const hinweis of [task.hint1, task.hint2]) {
       if (muster.test(hinweis.text) || (hinweis.formula !== null && muster.test(hinweis.formula))) {
         probleme.push(`Hinweis nennt das Ergebnis ${e.n}`);
@@ -200,6 +200,7 @@ function termDefinitionen(task: MathTask): Termdefinitionen {
     case 'termwert-mehrfach':
       return { T: blin(num(p['f']) + num(p['g']), num(p['f']) * num(p['c']) + num(p['b'])) };
     case 'sachkontext':
+      return { K: { a: zahl(rat(p['preisProStueck'])), b: bnorm(BigInt(num(p['grundpreis'])), 1n) } };
     case 'darstellungswechsel':
       return { K: blin(num(p['preisProStueck']), num(p['grundpreis'])) };
     case 'geometrie-zusammenhang':
@@ -225,7 +226,7 @@ function referenzErwartet(task: MathTask): { n: bigint; d: bigint } {
         bnorm(BigInt(num(p['x'])), 1n),
       );
     case 'sachkontext':
-      return linWert(blin(num(p['preisProStueck']), num(p['grundpreis'])), bnorm(BigInt(num(p['anzahl'])), 1n));
+      return linWert({ a: zahl(rat(p['preisProStueck'])), b: bnorm(BigInt(num(p['grundpreis'])), 1n) }, bnorm(BigInt(num(p['anzahl'])), 1n));
     case 'wertetabelle':
       return linWert(blin(num(p['a']), num(p['b'])), bnorm(BigInt(num(p['gesuchtX'])), 1n));
     case 'darstellungswechsel':

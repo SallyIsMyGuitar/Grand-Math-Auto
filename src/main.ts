@@ -40,7 +40,7 @@ function start(): void {
   // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
-  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, karteVon(aktiveWelt), __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined));
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, karteVon(aktiveWelt), __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined, !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an'));
   // FA-1: Figurenauswahl beim Neubeginn (vor dem Tutorial) und über das Menü. Nur im glatten Stil (der Pixel-Stil behält
   // die feste Figur); im E2E-Build nur mit `?figur=an`, damit bestehende Tests ohne das Fenster starten.
   const figurenauswahl = new Figurenauswahl(document.body);

@@ -14,7 +14,7 @@ Stand: 21.12.2026
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher nur GW6-04 und GW6-05 freigegeben | `CURRICULUM.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
-| Tutorial | Texte abnehmen (`PRUEFVORLAGE_TUTORIAL.md`); auf einem echten iPad durchspielen (Lage der Sprechblase, Hervorhebungen, Lesbarkeit) | `SPIELSYSTEM.md` 9a |
+| Einführung mit Mia | Auf einem echten iPad durchspielen (Mias Tempo, Sprechblase, Hervorhebungen, Lesbarkeit) | `SPIELSYSTEM.md` 9a |
 | Navi auf dem iPad | Auftragsleiste, Pfeil und Route einer Spezialmission auf einem echten iPad ansehen (Lesbarkeit, Überdeckung durch Joystick und Daumen) | `SPIELSYSTEM.md` 7.8 |
 | Spezialmissionen als Geschichten | Abläufe, Dialoge, Finale und Rückblicke der acht Geschichten abnehmen (SG-E1 bis SG-E5); danach Generatorszenen an den Aufgabenschritten setzen (SG-E6) | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |
 | iPad-Blick seit dem 17.12.2026 | Auf einem echten iPad ansehen, was nach dem iPad-Test vom 16.12.2026 (QS-F1) dazukam: Weltdichte und neue Fahrzeuge, Belebung BE-1 bis BE-4, Weltenauswahl, Bruch-Tastatur, Fassaden und Türen, Rückwärtseinparken im Zeitfahren, Gehtempo der Spielfigur (LG-E1) | `LEBENDIGE_WELT.md`, `BELOHNUNGSSPIELE.md`, `MATH_VALIDATION.md` |
@@ -31,7 +31,6 @@ Stand: 21.12.2026
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Aufgabenformen AF05–AF20 | Schwer automatisierbare Kompetenzen, gemischte Zahlen (AF18) | `REQUIREMENTS.md` |
-| Generatorbefund M05-GRO-05 (NS-1) | Generator M05-GRO-05 Niveau 1 „teilen“ kann zweimal dieselbe Menge liefern (Szenen verwerfen das) | `GEBAEUDE_INNENRAEUME.md` NS-1 |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |

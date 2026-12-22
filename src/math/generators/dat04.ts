@@ -38,9 +38,9 @@ function kontext(id: string, einleitung: string, zeilen: [string, string], spalt
 }
 
 const KONTEXTE: readonly Kontext[] = [
-  kontext('haustier', 'In der Klasse 5c wurde gefragt, wer ein Haustier hat.', ['Mädchen', 'Jungen'], ['mit Haustier', 'ohne Haustier'], 'Kinder', ['Mädchen', 'Jungen'], ['ein Haustier haben', 'kein Haustier haben'], 'Kinder'),
+  kontext('haustier', 'In der Klasse 7c wurde gefragt, wer ein Haustier hat.', ['Mädchen', 'Jungen'], ['mit Haustier', 'ohne Haustier'], 'Kinder', ['Mädchen', 'Jungen'], ['ein Haustier haben', 'kein Haustier haben'], 'Kinder'),
   kontext('schwimmen', 'Im Schwimmkurs des Freibads wurde notiert, wer schon schwimmen kann.', ['Kinder', 'Erwachsene'], ['Schwimmer', 'Nichtschwimmer'], 'Personen', ['Kinder', 'Erwachsene'], ['schwimmen können', 'nicht schwimmen können'], 'Personen'),
-  kontext('fahrrad', 'An der Schule wurde gezählt, wer mit dem Fahrrad kommt.', ['5. Klassen', '6. Klassen'], ['mit Fahrrad', 'ohne Fahrrad'], 'Kinder', ['Kinder der 5. Klassen', 'Kinder der 6. Klassen'], ['mit dem Fahrrad kommen', 'nicht mit dem Fahrrad kommen'], 'Kinder'),
+  kontext('fahrrad', 'An der Schule wurde gezählt, wer mit dem Fahrrad kommt.', ['7. Klassen', '8. Klassen'], ['mit Fahrrad', 'ohne Fahrrad'], 'Kinder', ['Kinder der 7. Klassen', 'Kinder der 8. Klassen'], ['mit dem Fahrrad kommen', 'nicht mit dem Fahrrad kommen'], 'Kinder'),
   kontext('verein', 'Im Sportverein spielt jedes Kind entweder Fußball oder Handball.', ['Mädchen', 'Jungen'], ['Fußball', 'Handball'], 'Kinder', ['Mädchen', 'Jungen'], ['Fußball spielen', 'Handball spielen'], 'Kinder'),
 ];
 

@@ -64,13 +64,13 @@ test('Neu beginnen: Abfrage mit Code, Abbrechen behält, Bestätigen setzt alles
   await knopf.click();
   await page.getByTestId('menu-neu-ja').click();
   await expect(page.getByTestId('weltenauswahl')).toBeVisible();
-  expect(await page.evaluate(() => ['gma.sitzung', 'gma.sitzung.gesichert', 'gma.tutorial', 'gma.tutorial.hinweise'].map((k) => sessionStorage.getItem(k)))).toEqual([null, null, null, null]);
+  expect(await page.evaluate(() => ['gma.sitzung', 'gma.sitzung.gesichert', 'gma.tutorial', 'gma.tutorial.hinweise', 'gma.tutorial.buch'].map((k) => sessionStorage.getItem(k)))).toEqual([null, null, null, null, null]);
 
   // Welt 1: leerer Fortschritt (nur der Startort wird beim Betreten entdeckt), Tutorial startet bei Schritt 1.
   await waehleWelt1(page);
   await page.waitForFunction(() => (window as unknown as GmaWindow).__gma?.isRunning());
   await expect(page.getByTestId('tutorial')).toBeVisible();
-  await expect(page.getByTestId('tutorial')).toHaveAttribute('data-schritt', 'laufen');
+  await expect(page.getByTestId('tutorial')).toHaveAttribute('data-schritt', 'ankommen');
   const neu = await fortschritt(page);
   expect(neu.teachers).toEqual(emptyProgress().teachers);
   expect(neu.xp).toBeLessThanOrEqual(20);

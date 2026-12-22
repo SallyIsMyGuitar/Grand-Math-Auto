@@ -358,6 +358,13 @@ export class Navi {
     return { richtung: vor ? einheit(vor.x - pos.x, vor.y - pos.y) : null, laenge: (feld[zellen[0]!]! / GERADE) * netz.zelle };
   }
 
+  /** TU-2: Laufweg einer Figur im Freien (Zellmittelpunkte, zuletzt das Ziel); leer, wenn es keinen gibt. */
+  weg(von: Punkt, nach: Punkt): Punkt[] {
+    const netz = this.wegnetz;
+    const zellen = netz.route(netz.feld([nach]), von);
+    return zellen.length === 0 ? [] : [...zellen.slice(1).map((i) => netz.mitte(i)), { x: nach.x, y: nach.y }];
+  }
+
   /** Stand für die Position der Spielfigur; `amZielRadius`: ab hier kein Pfeil mehr (Ziel erreicht bzw. gleich erreicht). */
   stand(ziel: NaviZiel | null, pos: NaviPosition, amZielRadius: number): NaviStand {
     if (!ziel) return LEER;

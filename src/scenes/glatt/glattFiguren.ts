@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { idlePose } from '../../characters/figure';
 import { passantVariante } from '../pixelArt/passanten';
 import { personVon } from '../../progress/welten';
-import { ALLE_PASSANTEN, LEHRKRAFT_AUSSEHEN, fussballAussehen, passantAussehen, spielerAussehen } from './figurAussehen';
+import { ALLE_PASSANTEN, LEHRKRAFT_AUSSEHEN, MIA_AUSSEHEN, fussballAussehen, passantAussehen, spielerAussehen } from './figurAussehen';
 import { figurSchluessel, type FigurWahl } from '../../progress/figur';
 import type { FahrerAussehen } from './fahrzeugGlatt';
 import { setzeGlattFahrer } from './glattFahrzeuge';
@@ -79,6 +79,11 @@ const skaliert = (img: Phaser.GameObjects.Image): Phaser.GameObjects.Image => im
 export const createGlattPlayer = (scene: Phaser.Scene, wahl?: FigurWahl): Phaser.GameObjects.Image =>
   skaliert(scene.add.image(0, 0, ensureGlattSpieler(scene, wahl), 'idle-s-0').setDepth(10));
 export const createGlattPassant = (scene: Phaser.Scene, look: number): Phaser.GameObjects.Image => skaliert(scene.add.image(0, 0, glattPassant(look), 'idle-s-0').setDepth(4));
+/** TU-2: Mia, etwas kleiner als die Spielfigur. */
+export function createGlattMia(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  textur(scene, 'gma-gl-mia', MIA_AUSSEHEN, bildListe());
+  return scene.add.image(0, 0, 'gma-gl-mia', 'idle-s-0').setScale(0.92 / S).setDepth(4);
+}
 export const createGlattFussballer = (scene: Phaser.Scene, team: 0 | 1, slot: number): Phaser.GameObjects.Image =>
   skaliert(scene.add.image(0, 0, glattFussball(team, slot), 'idle-s-0').setDepth(4));
 

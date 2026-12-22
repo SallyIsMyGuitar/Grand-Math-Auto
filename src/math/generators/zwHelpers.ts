@@ -9,11 +9,11 @@ import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers'
 
 export type ZwAntwort =
   | { readonly art: 'zahl'; readonly wert: number }
+  /** Endliche Dezimalzahl, z. B. ein Radius von 3,5 cm. */
+  | { readonly art: 'dezimal'; readonly wert: Rational }
   | { readonly art: 'bruch'; readonly wert: Rational }
   | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] }
   // Antwortformen der Jahrgangsstufe 7 (W2-4, W2-5)
-  /** Zahl in Dezimalschreibweise (jede wertgleiche Schreibweise zählt). */
-  | { readonly art: 'dezimal'; readonly wert: Rational }
   /** Vollständig gekürzter Bruch oder ganze Zahl. */
   | { readonly art: 'gekuerzt'; readonly wert: Rational }
   /** Hochzahl an der angegebenen Basis (KaTeX). */
@@ -75,7 +75,7 @@ export function zwGenerator(generatorId: string, topicId: string, grade: Grade, 
       return buildTask({ ...basis, answerType: 'fraction', expected: d.antwort.wert, requiredForm: 'fraction_reduced' });
     }
     if (d.antwort.art === 'dezimal') {
-      return buildTask({ ...basis, answerType: 'number', expected: d.antwort.wert, requiredForm: 'any' });
+      return buildTask({ ...basis, answerType: 'number', expected: d.antwort.wert, requiredForm: d.antwort.wert.d === 1 ? 'integer' : 'any' });
     }
     if (d.antwort.art === 'hochzahl') {
       const params = { ...basis.params, hochzahlBasis: d.antwort.basis };

@@ -425,6 +425,17 @@
   color: #4a4f55;
 }
 
+/* TU-2: Eingabezeile im ersten Auftrag */
+.gma-ov-einstieg {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  font-size: 17px;
+  line-height: 1.35;
+  color: #23272b;
+  background: #fff3cf;
+  border-left: 5px solid #f5b731;
+}
+
 /* Antwortfeld und Rückmeldung haften am unteren Rand der Aufgabenspalte (P2.3.2.1, K05) */
 .gma-ov-left {
   padding-bottom: 0;

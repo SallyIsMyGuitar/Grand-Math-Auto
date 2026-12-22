@@ -3,7 +3,8 @@
 // die Begriffe Maßzahl und Maßeinheit, verwenden je nach Alltagssituation
 // passende Maßeinheiten und nutzen Größenvorstellungen zum Schätzen von Größen“.
 //
-// Stufe 1: Maßzahl und Maßeinheit unterscheiden; passende Maßeinheit wählen.
+// Stufe 1: passende Maßeinheit derselben Größenart wählen; Maßzahl und Maßeinheit
+//          beim Einheitenwechsel (dieselbe Größe in anderer Einheit) erkennen.
 // Stufe 2: plausible Größenangaben und realistische Größenordnungen erkennen
 //          (Geld, Masse, Länge, Zeit, Hohlmaß).
 // Stufe 3: Größenangaben in verschiedenen Einheiten vergleichen und die größte
@@ -32,9 +33,11 @@ import {
   getUnit,
   maszzahlText,
   quantityKatex,
+  unitKatex,
   unitInText,
   unitsOf,
 } from '../units';
+import { geldText } from './groHelpers';
 import { buildTask, choiceSet, levelOrThrow, shuffle, type ChoiceDraft } from './helpers';
 
 const GENERATOR_ID = 'M05-GRO-01';
@@ -72,48 +75,64 @@ const SITUATIONEN: Readonly<Record<QuantityKind, readonly Situation[]>> = {
   geld: [
     { text: 'Ein Schulheft kostet etwa 2', einheit: '€' },
     { text: 'Ein Radiergummi kostet etwa 50', einheit: 'ct' },
+    { text: 'Ein Paar Turnschuhe kostet etwa 70', einheit: '€' },
+    { text: 'Eine Fotokopie kostet etwa 10', einheit: 'ct' },
   ],
   masse: [
-    { text: 'Ein Sack Kartoffeln wiegt etwa 5', einheit: 'kg' },
-    { text: 'Eine Tafel Schokolade wiegt etwa 100', einheit: 'g' },
+    { text: 'Ein gepackter Schulrucksack wiegt etwa 6', einheit: 'kg' },
+    { text: 'Ein Smartphone wiegt etwa 180', einheit: 'g' },
+    { text: 'Ein ausgewachsener Elefant wiegt etwa 5', einheit: 't' },
+    { text: 'Eine Büroklammer wiegt etwa 500', einheit: 'mg' },
   ],
   laenge: [
     { text: 'Ein Klassenzimmer ist etwa 8', einheit: 'm' },
     { text: 'Ein Bleistift ist etwa 18', einheit: 'cm' },
+    { text: 'Eine 1-€-Münze hat eine Dicke von etwa 2', einheit: 'mm' },
+    { text: 'Ein langes Schullineal ist etwa 3', einheit: 'dm' },
+    { text: 'Eine Marathonstrecke ist etwa 42', einheit: 'km' },
   ],
   zeit: [
     { text: 'Eine Schulstunde dauert etwa 45', einheit: 'min' },
-    { text: 'Ein Tag hat 24', einheit: 'h' },
+    { text: 'Eine Nacht im Dezember dauert etwa 16', einheit: 'h' },
+    { text: 'Ein 100-m-Lauf dauert im Sportunterricht etwa 16', einheit: 's' },
+    { text: 'Die Sommerferien in Bayern dauern etwa 43', einheit: 'd' },
   ],
   hohlmass: [
     { text: 'Eine Badewanne fasst etwa 150', einheit: 'ℓ' },
     { text: 'Ein Trinkglas fasst etwa 250', einheit: 'mℓ' },
+    { text: 'Eine große Regentonne fasst etwa 3', einheit: 'hℓ' },
+    { text: 'Ein Esslöffel fasst etwa 15', einheit: 'mℓ' },
   ],
 };
 
+/**
+ * Passende Maßeinheit wählen. Ablenker sind zuerst die anderen Einheiten derselben Größenart (Größenvorstellung nötig);
+ * nur wenn es davon zu wenige gibt (Geld, Hohlmaß), kommen Einheiten anderer Größenarten dazu (AN-E4).
+ */
 function einheitWaehlen(rand: ReturnType<typeof createRandom>): Gro1Draft {
   const kind = rand.pick(QUANTITY_KINDS);
   const situation = rand.pick(SITUATIONEN[kind]);
-  const andere = QUANTITY_KINDS.filter((k) => k !== kind);
-  const fremde: string[] = [];
-  for (const k of andere) {
-    fremde.push(rand.pick(unitsOf(k)).symbol);
-  }
-  const ablenker = fremde.slice(0, 3);
-  const optionen = [situation.einheit, ...ablenker];
-  const erklaerung = ablenker
-    .map((symbol) => `${symbol} (${QUANTITY_KIND_NAMES[getUnit(symbol).kind]})`)
-    .join(', ');
+  const gleicheArt = unitsOf(kind)
+    .map((u) => u.symbol)
+    .filter((symbol) => symbol !== situation.einheit);
+  const eigene = shuffle(gleicheArt, rand).slice(0, 3);
+  const fremde = shuffle(QUANTITY_KINDS.filter((k) => k !== kind), rand)
+    .slice(0, 3 - eigene.length)
+    .map((k) => rand.pick(unitsOf(k)).symbol);
+  const optionen = [situation.einheit, ...eigene, ...fremde];
+  const fremdText =
+    fremde.length === 0
+      ? ''
+      : ` Nicht zur Größenart ${QUANTITY_KIND_NAMES[kind]} ${fremde.length === 1 ? 'gehört' : 'gehören'}: ${fremde
+          .map((symbol) => `${symbol} (${QUANTITY_KIND_NAMES[getUnit(symbol).kind]})`)
+          .join(', ')}.`;
   return {
     variant: 'einheit-waehlen',
     params: { art: 'einheit-waehlen', groesse: kind, einheit: situation.einheit, optionen },
     prompt: `${situation.text} … Welche Maßeinheit passt?`,
-    hint1: {
-      text: `Die Maßeinheit muss zur Größenart der beschriebenen Sache passen: Geld wird in € oder ct angegeben, Massen in t, kg, g oder mg, Längen in km, m, dm, cm oder mm, Zeiten in d, h, min oder s und Hohlmaße in hℓ, ℓ oder mℓ.`,
-      formula: null,
-    },
+    hint1: { text: ANKER[kind], formula: null },
     hint2: {
-      text: `Prüfe, um welche Größenart es in der Aussage geht (${QUANTITY_KIND_NAMES[kind]}), und wähle die Maßeinheit dieser Größenart.`,
+      text: `Es geht um die Größenart ${QUANTITY_KIND_NAMES[kind]}. Setze die passenden Maßeinheiten nacheinander ein und prüfe, welche Angabe realistisch ist.`,
       formula: null,
     },
     solution: [
@@ -126,7 +145,7 @@ function einheitWaehlen(rand: ReturnType<typeof createRandom>): Gro1Draft {
         formula: null,
       },
       {
-        text: `Die übrigen Möglichkeiten gehören zu anderen Größenarten und passen deshalb nicht: ${erklaerung}.`,
+        text: `Mit ${eigene.length > 1 ? `${eigene.slice(0, -1).join(', ')} oder ${eigene[eigene.length - 1]!}` : eigene.join('')} wäre die Angabe viel zu groß oder viel zu klein.${fremdText}`,
         formula: null,
       },
     ],
@@ -136,56 +155,61 @@ function einheitWaehlen(rand: ReturnType<typeof createRandom>): Gro1Draft {
 }
 
 interface Angabe {
+  /** Angabe im Aufgabentext, z. B. „3,50 €“. */
   readonly angabe: string;
-  readonly masszahl: string;
+  readonly wert: Rational;
   readonly einheit: string;
+  readonly ziel: string;
+  /** Falsche Maßzahlen in der Zieleinheit (falscher Umrechnungsfaktor, falsche Richtung, Zeit dezimal gerechnet). */
+  readonly falsch: readonly Rational[];
 }
 
 const ANGABEN: readonly Angabe[] = [
-  { angabe: '3,50 €', masszahl: '3,50', einheit: '€' },
-  { angabe: '250 g', masszahl: '250', einheit: 'g' },
-  { angabe: '47,5 ℓ', masszahl: '47,5', einheit: 'ℓ' },
-  { angabe: '12 km', masszahl: '12', einheit: 'km' },
-  { angabe: '0,75 kg', masszahl: '0,75', einheit: 'kg' },
+  { angabe: '3,50 €', wert: makeRational(7, 2), einheit: '€', ziel: 'ct', falsch: [fromInteger(35), fromInteger(3500), makeRational(35, 1000)] },
+  { angabe: '250 g', wert: fromInteger(250), einheit: 'g', ziel: 'kg', falsch: [makeRational(5, 2), fromInteger(25), makeRational(25, 1000)] },
+  { angabe: '47,5 ℓ', wert: makeRational(95, 2), einheit: 'ℓ', ziel: 'hℓ', falsch: [makeRational(475, 100), fromInteger(4750), makeRational(475, 10000)] },
+  { angabe: '12 km', wert: fromInteger(12), einheit: 'km', ziel: 'm', falsch: [fromInteger(120), fromInteger(1200), makeRational(12, 1000)] },
+  { angabe: '0,75 kg', wert: makeRational(3, 4), einheit: 'kg', ziel: 'g', falsch: [makeRational(75, 10), fromInteger(75), fromInteger(7500)] },
+  { angabe: '90 min', wert: fromInteger(90), einheit: 'min', ziel: 'h', falsch: [makeRational(9, 10), fromInteger(9), makeRational(13, 10)] },
+  { angabe: '150 min', wert: fromInteger(150), einheit: 'min', ziel: 'h', falsch: [makeRational(3, 2), fromInteger(15), makeRational(23, 10)] },
+  { angabe: '2,5 t', wert: makeRational(5, 2), einheit: 't', ziel: 'kg', falsch: [fromInteger(25), fromInteger(250), fromInteger(25000)] },
+  { angabe: '35 mm', wert: fromInteger(35), einheit: 'mm', ziel: 'cm', falsch: [fromInteger(350), makeRational(35, 100), makeRational(35, 1000)] },
+  { angabe: '1,2 m', wert: makeRational(6, 5), einheit: 'm', ziel: 'cm', falsch: [fromInteger(12), fromInteger(1200), makeRational(12, 1000)] },
+  { angabe: '75 cm', wert: fromInteger(75), einheit: 'cm', ziel: 'm', falsch: [makeRational(75, 10), makeRational(75, 1000), fromInteger(7500)] },
+  { angabe: '0,4 ℓ', wert: makeRational(2, 5), einheit: 'ℓ', ziel: 'mℓ', falsch: [fromInteger(4), fromInteger(40), fromInteger(4000)] },
 ];
 
+/** Dieselbe Größe mit anderer Maßeinheit: Zusammenhang von Maßzahl und Maßeinheit (AN-E4). */
 function masszahlEinheit(rand: ReturnType<typeof createRandom>): Gro1Draft {
-  const angabe = rand.pick(ANGABEN);
-  const richtig = `Die Maßzahl ist ${angabe.masszahl}, die Maßeinheit ist ${angabe.einheit}.`;
+  const { angabe, wert, einheit, ziel, falsch } = rand.pick(ANGABEN);
+  const ergebnis = convertQuantity(wert, einheit, ziel);
+  const richtig = `${maszzahlText(ergebnis)} ${ziel}`;
+  const kleiner = getUnit(ziel).factor < getUnit(einheit).factor;
+  const faktor = kleiner ? getUnit(einheit).factor / getUnit(ziel).factor : getUnit(ziel).factor / getUnit(einheit).factor;
   const drafts: ChoiceDraft[] = [
     { text: richtig, correct: true },
-    { text: `Die Maßzahl ist ${angabe.einheit}, die Maßeinheit ist ${angabe.masszahl}.`, correct: false },
-    { text: `Die Angabe enthält keine Maßeinheit.`, correct: false },
-    { text: `Die Maßeinheit ist ${angabe.einheit}, eine Maßzahl fehlt.`, correct: false },
+    ...falsch.map((f) => ({ text: `${maszzahlText(f)} ${ziel}`, correct: false })),
   ];
   return {
     variant: 'masszahl-einheit',
-    params: {
-      art: 'masszahl-einheit',
-      angabe: angabe.angabe,
-      masszahl: angabe.masszahl,
-      einheit: angabe.einheit,
-      optionen: drafts.map((d) => d.text),
-    },
-    prompt: `Die Angabe ${angabe.angabe} besteht aus Maßzahl und Maßeinheit. Welche Aussage ist richtig?`,
+    params: { art: 'masszahl-einheit', angabe, wert, einheit, ziel, optionen: drafts.map((d) => d.text) },
+    prompt: `Welche Angabe ist genauso groß wie ${angabe}?`,
     hint1: {
-      text: `Die Maßzahl ist die Zahl in der Angabe; sie gibt an, wie oft die Maßeinheit vorkommt. Die Maßeinheit ist das Einheitenzeichen hinter der Zahl und benennt die Größenart.`,
+      text: `Eine Größe besteht aus Maßzahl und Maßeinheit. Bei einer kleineren Maßeinheit brauchst du eine größere Maßzahl, bei einer größeren Maßeinheit eine kleinere Maßzahl.`,
       formula: null,
     },
     hint2: {
-      text: `In der Angabe ${angabe.angabe} steht die Zahl ${angabe.masszahl} vor dem Einheitenzeichen ${angabe.einheit}.`,
+      text: `Umrechnungszahl: ${kleiner ? `1 ${einheit} = ${faktor} ${ziel}` : `1 ${ziel} = ${faktor} ${einheit}`}.`,
       formula: null,
     },
     solution: [
       {
-        text: `Eine Größenangabe besteht aus Maßzahl und Maßeinheit; die Maßzahl ist die Zahl, die Maßeinheit ist das Einheitenzeichen.`,
-        formula: null,
+        text: kleiner
+          ? `Die Maßeinheit ${ziel} ist kleiner als ${einheit}. Die Maßzahl wird deshalb mit ${faktor} multipliziert:`
+          : `Die Maßeinheit ${ziel} ist größer als ${einheit}. Die Maßzahl wird deshalb durch ${faktor} dividiert:`,
+        formula: `${einheit === '€' ? `${geldText(wert).replace(',', '{,}')}\\ ${unitKatex('€')}` : quantityKatex(wert, einheit)} = ${quantityKatex(ergebnis, ziel)}`,
       },
-      {
-        text: `In ${angabe.angabe} ist ${angabe.masszahl} die Maßzahl und ${getUnit(angabe.einheit).name} (${angabe.einheit}) die Maßeinheit.`,
-        formula: null,
-      },
-      { text: `Richtig ist also: ${richtig}`, formula: null },
+      { text: `Richtig ist also ${richtig}.`, formula: null },
     ],
     expectedText: richtig,
     drafts,
@@ -207,7 +231,7 @@ interface PlausibelSzenario {
 const ANKER: Readonly<Record<QuantityKind, string>> = {
   geld: 'Vergleiche mit Preisen, die du kennst: Ein Brötchen kostet etwa 0,50 €, ein Kinobesuch etwa 10 €, ein Smartphone mehrere hundert Euro.',
   masse: 'Vergleiche mit Massen, die du kennst: Eine Tafel Schokolade wiegt etwa 100 g, eine Packung Zucker 1 kg, ein Erwachsener etwa 70 kg.',
-  laenge: 'Vergleiche mit Längen, die du kennst: Ein Schritt ist etwa 60 cm lang, ein Fünftklässler etwa 1,50 m groß, ein Fußballfeld etwa 100 m lang.',
+  laenge: 'Vergleiche mit Längen, die du kennst: Ein Schritt ist etwa 60 cm lang, ein Siebtklässler etwa 1,60 m groß, ein Fußballfeld etwa 100 m lang.',
   zeit: 'Vergleiche mit Zeiten, die du kennst: Ein Lied dauert etwa 3 min, ein Kinofilm etwa 2 h, ein Tag hat 24 h.',
   hohlmass: 'Vergleiche mit Hohlmaßen, die du kennst: Ein Teelöffel fasst etwa 5 mℓ, eine Milchpackung enthält 1 ℓ, ein Putzeimer fasst etwa 10 ℓ.',
 };

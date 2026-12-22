@@ -1814,6 +1814,31 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | FA-E5 | (F4) Das Aussehen steht im Spielstandscode, **Version 4** (18 Bit Figur + 4 reservierte Bit, 140 Bit = 28 Zeichen in sieben Vierergruppen). Version 4 wird nur bei einer von der Standardfigur abweichenden Figur geschrieben; sonst bleibt der kürzere Code (Version 2 bzw. 3). Codes der Versionen 1–3 bleiben gültig und laden die Standardfigur. Die Figur gilt als zu sichernder Fortschritt (Hinweis „nicht gesichert“), zählt aber nicht gegen ein neues Spiel (Tutorial). | `src/progress/code.ts`, `model.ts`; `SPIELSYSTEM.md` 4.2 |
 | FA-E6 | Grafikspeicher: Es lebt genau eine Spielertextur (rund 0,9 MB); beim Wechsel wird sie ersetzt und die alte freigegeben. Das Fahrrad mit Fahrer zeigt Oberteil- und Haarfarbe sowie die Mütze nur bei der Frisur „Schirmmütze“. Review durch Claude, nicht unabhängig (M-E9). | `glattFiguren.ts`, `glattFahrzeuge.ts` |
 
+## Einführung mit Mia (21.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| TU-A2 | Auftrag des Game Directors vom 21.12.2026: „implementiere das tutorial besser in das spiel“. Go zur vorgelegten Skizze („go“) „Dein erster Tag in Zahlenheim“ mit der Figur Mia. | TU-2 |
+| TU-E5 | **Ersetzt die Darstellung aus TU-E1 und TU-E2:** Statt eines Kastens „Schritt n von 7“ führt Mia, ein fiktives Kind aus Zahlenheim ohne gezeichnetes Porträt, in der Spielwelt vom Brunnen zum ersten Auftrag und verabschiedet sich mit zwei Zielen. Danach steht sie am Brunnen und gibt Tipps. Freiwilligkeit, Startpunkt und freie Erkundung bleiben (N29, Z10). Der Navi-Pfeil (Ausnahme zu N28) führt zu Mia und dann zu Frau Bruchmann. | `src/tutorial/`, `src/ui/tutorial.ts`, `src/scenes/miaView.ts` |
+| TU-E6 | Der erste Auftrag steht fest (3 Aufgaben, Stufe 1). Stufen, Größen, Sterne und Spezialmission erscheinen ab dem nächsten Gespräch. Rechenaufgaben, XP-Regeln und Spielstandscode sind unverändert. | `hud.ts` |
+| TU-E7 | Das Abenteuerbuch ist Mias Geschenk nach dem ersten Auftrag; vorher sind Knopf und Tasten ohne Funktion. Überspringen gibt alles sofort frei. | `hud.ts`, `gma.tutorial.buch` |
+| TU-E8 | Der XP-Balken füllt sich nach jedem Auftrag erst bei der Rückkehr in die Stadt, damit der Zuwachs zu sehen ist (gilt auch außerhalb der Einführung). | `hud.ts` |
+| TU-E9 | Umsetzungsdetails, vom Game Director nicht gesondert entschieden: „Ausblenden“ entfällt, weil die Sprechblase nichts verdeckt, was bedient werden muss; bei offenem Dialog oder Aufgabenfenster ist „Einführung überspringen“ gesperrt und nach dem Schließen wieder da. TU-E3 (Merker nur im Tab) und TU-E4 gelten weiter. Review durch Claude, nicht unabhängig (M-E9). | TU-2 |
+| TU-F1 | Texte der Einführung (Mia, Frau Bruchmann, Eingabezeilen, Tipps, Einblendungen) am 21.12.2026 vom Game Director abgenommen, Sprechblase im Panel-Stil der Dialoge („passt“), Merge-Go zu PR #131. Der Test auf einem echten iPad steht aus. | `PRUEFVORLAGE_TUTORIAL.md` |
+
+## Anforderungsniveau Zahlenheim (AN-1, 21.12.2026, Game Director)
+Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, Mathematik 5 und 6 (abgerufen am 21.12.2026). Vom Game Director am 21.12.2026 abgenommen (AN-F1).
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AN-A1 | Auftrag des Game Directors vom 21.12.2026: „überprüfe ob die gestellten aufgaben in welt 1 dem anforderungsniveau/können eines schülers der 7. klasse realschule bayern ensprechen, wenn nicht, passe an!“ | – |
+| AN-E1 | Lesart: Zahlenheim bleibt Grundwissen der Jahrgangsstufen 5 und 6 (N08, N23). Maßstab ist, was eine Schülerin oder ein Schüler der 7. Klasse davon sicher können soll. Stoff der 7. Klasse kommt nicht dazu. Angepasst wird, was auf Grundschulniveau liegt, keinen Rechenschritt verlangt oder ohne Taschenrechner (E-07) unnötig sperrig ist. Einfache Grundaufgaben auf Niveau 1 bleiben, wenn sie zum Grundwissen gehören. | `tests/unit/anforderungsniveau.test.ts` |
+| AN-E2 | Ganze Zahlen: M05-INT-01, -02 und -03 verlangen auf den angepassten Niveaus negative Zahlen. INT-03 Niveau 2 „Kisten und Flaschen“ (nur natürliche Zahlen) ist durch Quiz- und Kontoaufgaben ersetzt. Die Null kommt in INT-02 selten vor, bleibt aber wegen GW5-05 vertreten. Der Blumenstand rechnet mit der Standkasse statt mit Tulpenzahlen. | `int01.ts` bis `int03.ts`, `katalog.ts` |
+| AN-E3 | Brüche: kleinster gemeinsamer Nenner höchstens 60 statt 120, Erweiterungsfaktor höchstens 12, Ergebnis null nur noch in etwa jeder 20. Aufgabe. | `frac01.ts`, `frac02.ts` |
+| AN-E4 | Größen: Einheit wählen mit Ablenkern derselben Größenart; „Maßzahl und Maßeinheit“ als gleiche Größe in anderer Einheit; Rechnen in Kommaschreibweise statt „4 ℓ + 8 ℓ“, keine Cent-Beträge; Dreisatz nie mit gleicher Anzahl. | `gro01.ts`, `gro03.ts`, `gro05.ts`, `bausteine.ts`, `katalog.ts` |
+| AN-E5 | Rechenschritt statt Ablesen: Kästchen mit 2 bis 5 cm Kantenlänge (GEO-03), zwei Werte zusammen gegen einen dritten statt größter/kleinster Wert (DAT-01), Längen- und Winkeltreue mit Umfang bzw. Teilwinkel (SYM-01), Radien und Preise mit Komma (FIG-03, ALG-01). | jeweiliger Generator, Antwortart `dezimal` in `zwHelpers.ts` |
+| AN-E6 | Kontexte: Klassen 7a bis 7c und „7./8. Klassen“ statt 5a bis 6b. | `dat01.ts`, `dat02.ts`, `dat04.ts`, `frac03.ts`, `katalog.ts` |
+| AN-F1 | Der Game Director hat die Prüfvorlage zu AN-1 und damit AN-E1 bis AN-E6 abgenommen („passt“, 21.12.2026). | Merge freigegeben; Katalogstatus in `CURRICULUM.md` unverändert |
+
 ## Erfolgsanimation nach Missionen (21.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
