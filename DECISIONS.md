@@ -1853,3 +1853,10 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 |---|---|---|
 | PP-A1 | Auftrag des Game Directors vom 22.12.2026: „setze für die Portrais Platzhalter ein“. | – |
 | PP-1 | Umsetzung, **zur Abnahme**: zwölf skriptgezeichnete Porträts (128 × 128, Palette v2, Hintergrund S4/S3 wie O-5) nach dem Aussehen der Spielfiguren. Endung `_v0` kennzeichnet Platzhalter; für sie gilt die Mindestzahl von 16 Farben nicht. Endgültige Porträts kommen als `_v1`. Die Porträtreihe der Weltenauswahl zeigt weiter nur die acht Lehrkräfte Zahlenheims. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts` |
+
+## Durchspielbarkeit und Meisterabzeichen (MB-1, 22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| MB-A1 | Auftrag des Game Directors vom 22.12.2026: „Sicherstellen, dass alle Missionen bis zum Meisterabzeichen vollständig durchspielbar sind“ und „Alle kritischen Fehler beseitigen und einen unabhängigen Abschlussreview durchführen“. | – |
+| MB-1 | Umsetzung: Meisterabzeichen je Welt nach N41 und Gesamtauszeichnung nach N26. **Ersetzt den zweiten Teil von W34-E4** (Abzeichen nur für Zahlenheim). Keine zusätzlichen XP. | `src/progress/model.ts`, `src/ui/abenteuerbuch.ts` |
+| MB-2 | **Annahme von Claude:** Auch im Reiter „Auszeichnungen“ erscheinen nur bekannte Welten (wie W-E8, N36); die Gesamtauszeichnung zeigt „x von 4“. | `src/ui/abenteuerbuch.ts` |
