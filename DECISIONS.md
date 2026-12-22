@@ -1859,4 +1859,5 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 |---|---|---|
 | RT-E1 | Das Spiel wird vom Game Director privat betrieben. | Impressum und Datenschutzhinweise nach DSGVO; für den Einsatz im Unterricht bleibt die Abstimmung nach KDG offen |
 | RT-E2 | Der Name „Grand Math Auto“ bleibt. | keine Umbenennung |
+| RT-E3 | Vergleiche mit einem anderen Spiel werden aus den beschreibenden Dokumenten entfernt. Dieses Register, wörtliche Aufträge und Herkunftsnachweise der Bilder bleiben unverändert. | `README.md`, `GDD.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `WORLD_ZAHLENHEIM.md`, `ASSET_PRODUCTION.md` |
 | RT-1 | Umsetzung nach Go des Game Directors: Rechtsseiten, Lizenztexte und „Bank“ statt „Sparkasse“. Impressum und Datenschutz erscheinen erst mit vollständigen Angaben, damit keine Platzhalter veröffentlicht werden. Texte ohne rechtliche Prüfung. | `src/rechtliches/`, `scripts/viteRechtsseiten.ts`, `scripts/verify-prod-build.mjs` |

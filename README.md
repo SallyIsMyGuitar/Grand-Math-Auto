@@ -1,5 +1,5 @@
 # Grand Math Auto
-Gewaltfreie, missionsbasierte Open-World-Sandbox nach dem Vorbild von GTA 2 – ein Spiel mit integrierter Mathematik für die bayerische Realschule.
+Gewaltfreie, missionsbasierte Open-World-Sandbox – ein Spiel mit integrierter Mathematik für die bayerische Realschule.
 
 Alle vier Welten sind spielbar: Zahlenheim (Welt 1), Termstadt (Welt 2), Achsenburg (Welt 3) und Wurzelburg (Welt 4). Die Aufträge der Welten 2 bis 4 sind vorläufig und nicht fachlich freigegeben.
 

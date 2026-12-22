@@ -12,7 +12,7 @@ Dieses Dokument ist die verbindliche gestalterische Leitlinie für die Spielwelt
 
 ## 1. Visuelle Leitidee
 **„Die Kleinstadt von oben – wie ein liebevoll gepixelter Stadtplan.“**
-Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von oben gesehen. Die senkrechte Draufsicht, das Straßenraster, die von oben gesehenen Fahrzeuge und die Dachlandschaft erzeugen bewusst den Eindruck von GTA 1 und GTA 2 (GR-01); moderne, minimalistische 16-Bit-Pixel-Art sorgt für Ruhe, freundliche Farben und klare Lesbarkeit. Die Welt lädt zum Erkunden ein und tritt vollständig zurück, sobald Mathematik im Mittelpunkt steht.
+Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von oben gesehen. Die senkrechte Draufsicht, das Straßenraster, die von oben gesehenen Fahrzeuge und die Dachlandschaft prägen das Bild (GR-01); moderne, minimalistische 16-Bit-Pixel-Art sorgt für Ruhe, freundliche Farben und klare Lesbarkeit. Die Welt lädt zum Erkunden ein und tritt vollständig zurück, sobald Mathematik im Mittelpunkt steht.
 
 ## 2. Verbindliche Gestaltungsprinzipien
 1. **Lesbarkeit vor Detail:** Jedes spielrelevante Objekt ist beim festen Zoom auf dem iPad in unter einer Sekunde erkennbar (Z54).
@@ -22,7 +22,7 @@ Zahlenheim wirkt wie eine bayerische Kleinstadt an einem sonnigen Vormittag, von
 5. **Farbe nie einziges Signal:** zusätzlich Form, Symbol oder Beschriftung.
 6. **Feste Lichtrichtung:** konstante Tagesbeleuchtung (Z58); einheitlicher, fest gezeichneter Schlagschatten nach Südosten; keine dynamischen Schatten.
 7. **Bausteinprinzip:** Gewöhnliches aus wiederverwendbaren Modulen, Besonderes individuell und detaillierter (Z32, Z33, N94, GR-09).
-8. **Eigenständige Identität (GR-01):** Optische Anlehnung an GTA 1 und GTA 2 ist ausdrücklich zulässig; keine übernommenen GTA-Assets, -Karten, -Fahrzeugdesigns, -Logos, -Schriften oder -Audioinhalte (Z53).
+8. **Eigenständige Identität (GR-01):** Keine aus anderen Spielen übernommenen Grafiken, Karten, Fahrzeugdesigns, Logos, Schriften oder Audioinhalte (Z53).
 9. **Nachvollziehbare Herkunft (GR-06):** Jedes Asset steht mit Herkunft, Werkzeug, Bearbeitung, Lizenz und Freigabe im Assetregister.
 10. **Grafik ändert keine Mechanik (GR-12):** Keine unbeabsichtigten Änderungen an Kollisionsgeometrie, Collidern, Kanälen, Bewegungs- oder Fahrzeugparametern. Grafiken passen sich der Geometrie an, nicht umgekehrt.
 
@@ -123,10 +123,10 @@ Keine Umsetzung in GRAFIK-01; Grundlage für einen späteren Auftrag.
 ## 7. Asset-Erstellung und Herkunft (GR-06)
 - Hybride Erstellung erlaubt: KI-gestützt, manuell, prozedural. Maßgeblich ist das Ergebnis: einheitlicher Stil nach diesem Dokument, Raster und Palette eingehalten, manuell nachbearbeitet.
 - Assetregister (neu anzulegen mit dem ersten Asset) je Asset: Datei, Erstellungsart, Werkzeug und Version, Nutzungsbedingungen des Werkzeugs, Vorlagen (z. B. reales Gebäude nach GR-08), Bearbeitung, Lizenz, Freigabe durch den Game Director.
-- Keine Assets unbekannter Herkunft, keine Fremd-Assets ohne Lizenz, keine GTA-Assets (Z53).
+- Keine Assets unbekannter Herkunft, keine Fremd-Assets ohne Lizenz, keine Assets aus anderen Spielen (Z53).
 
 ## 8. Was bewusst nicht gemacht wird
-- Keine übernommenen GTA-Grafiken, -Karten, -Fahrzeugdesigns, -Logos, -Schriften oder -Audioinhalte.
+- Keine aus anderen Spielen übernommenen Grafiken, Karten, Fahrzeugdesigns, Logos, Schriften oder Audioinhalte.
 - Keine Isometrie, keine Kameradrehung, keine perspektivischen Gebäudewände, keine Parallaxe.
 - Kein Zoom der Spielwelt, keine dynamische Kamera, kein Kamerawackeln (Lesekontexte ausgenommen, GR-13).
 - Kein Tag-Nacht-Wechsel, kein Wetter, keine dynamischen Lichter oder Schatten (Z58, Z59).
@@ -152,9 +152,9 @@ Keine Umsetzung in GRAFIK-01; Grundlage für einen späteren Auftrag.
 ### 9.2 Varianten
 | Variante | Charakter | Merkmale |
 |---|---|---|
-| **A – GTA-nah** | starke optische Anlehnung an GTA 1/2 (GR-01) | dichtere, etwas dunklere und gesättigtere Texturen, kräftige Schlagschatten, stärker strukturierter Asphalt, kompaktere Figuren, deutliche Konturen |
+| **A – Klassisch** | klassische Draufsicht mit kräftigen Kontrasten (GR-01) | dichtere, etwas dunklere und gesättigtere Texturen, kräftige Schlagschatten, stärker strukturierter Asphalt, kompaktere Figuren, deutliche Konturen |
 | **B – Modernes 16-Bit** | ruhig, hell, minimalistisch | flächigere Texturen, helle freundliche Palette, weiche Farbabstufungen innerhalb des Pixelrasters, reduzierte Details, viel Weißraum auf Plätzen |
-| **C – Hybrid** | Mittelweg | GTA-typische Dachlandschaft und Straßenwirkung mit der Palette und Klarheit von B; besondere Gebäude detailliert (GR-09), gewöhnliche reduziert |
+| **C – Hybrid** | Mittelweg | Dachlandschaft und Straßenwirkung mit der Palette und Klarheit von B; besondere Gebäude detailliert (GR-09), gewöhnliche reduziert |
 
 Alle drei Varianten halten die verbindlichen Prinzipien (Abschnitte 2 und 8) ein; sie unterscheiden sich nur in Textur, Tonwert, Sättigung, Schatten und Detailgrad.
 
@@ -171,7 +171,7 @@ Ausgabe in nativer Auflösung (1 Grafikpixel = 1 Weltpixel) und ganzzahlig vergr
 ### 9.4 Bewertungskriterien (Entscheidung durch den Game Director)
 - Erkennbarkeit von Spielfigur, Lehrkräften, Fahrzeugen und Interaktionsobjekten beim festen Zoom
 - Viertelidentität der Altstadt und Wirkung der besonderen Gebäude
-- GTA-Flair bei eigenständiger Identität
+- Retro-Flair bei eigenständiger Identität
 - Ruhe: lenkt die Welt von der Mathematik ab?
 - Lesbarkeit von UI, Dialog und Formel; Kontrast
 - voraussichtlicher Erstellungsaufwand und Wiederverwendbarkeit der Bausteine
