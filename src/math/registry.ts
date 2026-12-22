@@ -52,7 +52,7 @@ import { dezimalGeneratoren } from './generators/grundwissen/m06Dezimal';
 import { termGeneratoren } from './generators/grundwissen/m06Terme';
 import { datenGeneratoren, winkelGeneratoren } from './generators/grundwissen/winkelZufall';
 
-/** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
+/** Alle implementierten Generatorfamilien. Freigabestand: README.md, „Prüfstand“. */
 export const generators: readonly GeneratorDefinition[] = [
   int01,
   int02,
@@ -98,12 +98,12 @@ export const generators: readonly GeneratorDefinition[] = [
   kon01,
   // MS-5: Frau Bruchmann, Multiplikation und Division von Brüchen
   frac03,
-  // W2-5: Termstadt, Jahrgangsstufe 7 (nicht fachlich freigegeben)
+  // W2-5: Termstadt, Jahrgangsstufe 7 (Aufgaben freigegeben, FF-F4)
   ...termstadtGenerators,
-  // W3-4 und W4-4: Achsenburg (Jgst. 8) und Wurzelburg (Jgst. 9)
+  // W3-4 und W4-4: Achsenburg (Jgst. 8) und Wurzelburg (Jgst. 9), Aufgaben freigegeben (FF-F4)
   ...generatorenJgst8,
   ...generatorenJgst9,
-  // GK-2 bis GK-6: Grundwissen Jgst. 5 und 6 (nicht fachlich freigegeben)
+  // GK-2 bis GK-6: Grundwissen Jgst. 5 und 6 (abgenommen, GK-F1, CR-F1)
   ...zahlenGeneratoren,
   ...bruchGeneratoren,
   ...dezimalGeneratoren,

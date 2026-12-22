@@ -1,7 +1,7 @@
 // Lehrkraft-Aufträge in Termstadt (W2-6, CURRICULUM_TERMSTADT.md): je Lehrkraft drei Stufen auf dem gleich hohen
 // Generatorniveau; Stufe 3 mit mindestens der Hälfte vernetzender Aufgaben (E-01b). Die Aufträge sind **vorläufig**
-// angeboten (W2-E8): Prüfvorlage, Beschreibungen und Vernetzungseinstufung hat der Game Director noch nicht abgenommen,
-// die Inhalte sind nicht fachlich freigegeben.
+// angeboten (W2-E8): Beschreibungen und Vernetzungseinstufung hat der Game Director noch nicht abgenommen,
+// die Aufgaben der Familien sind fachlich freigegeben (FF-F4).
 
 import type { GeneratorId } from '../math/types';
 import { stufe2Pool, stufe3Pool } from './stufenRecipes';

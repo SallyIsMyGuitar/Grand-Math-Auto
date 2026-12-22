@@ -1,5 +1,5 @@
 // GK-2 Herr Ziffer (Jgst. 5, LB 1 und LB 2): Zahlenmengen, Fachbegriffe, Potenzen, Runden, Teilbarkeit, Rechenvorteile,
-// Zahlengerade, Betrag und Vorzeichen. Fachlich zu prüfen, nicht freigegeben.
+// Zahlengerade, Betrag und Vorzeichen. Fachlich abgenommen (GK-F1).
 import type { ZahlengeradeFigure } from '../../types';
 import { abs, familie, felder, kl, reihenfolge, waehle, waehleFormel, waehleText, z, zahl, ziehe } from './bau';
 

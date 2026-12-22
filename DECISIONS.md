@@ -1902,9 +1902,20 @@ Vorbereitung und Ergebnis der fachlichen Freigabe; maßgeblich sind FF-F3 und FF
 | GK-2 | **Annahme von Claude**, umgesetzt mit GK-F1: Bei der Freischaltung kommen die Familien in die vorhandenen Aufträge s1 bis s3, damit es je Lehrkraft und Stufe bei einem Auftrag und einem Stern bleibt. | `definitions.ts`, `stufenRecipes.ts` |
 | GK-F1 | Abnahme durch den Game Director am 22.12.2026 („Mergen“, danach „Fachlich abgenommen“) auf Grundlage der acht Prüfvorlagen (24 Rezepte). Die 32 Familien gehören jetzt zu den Aufträgen s1 bis s3; die getrennten Rezepte `-gw-s…` entfallen. Folge: In diesen Aufträgen mischen sich alte und neue Familien, ausgeglichen über die Pooleinträge. Die Auftragsbeschreibungen sind um einen Satz ergänzt (Formulierung von Claude nach den Dialogtexten der Prüfvorlagen). Den älteren Bestand regeln FF-F3 und FF-F4. | `CURRICULUM.md` 3, `MISSIONEN_ZAHLENHEIM.md` 6.3 |
 
+## Codex-Abschlussreview: Tests und Statusangaben (CR, 22.12.2026)
+Auftrag des Game Directors vom 22.12.2026: „Arbeite die Befunde ab“ (Review auf `d0a83bf`). Hier nur T01 und D01 bis D03; keine fachliche Freigabe.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| CR-1 | T01: Bytegleichheit gilt für die Referenzversion ImageMagick 6.9.12-98 und bleibt in der CI Pflicht. Der Pixelvergleich wird getrennt berichtet und gilt für jede 6er-Version. Der Bestand bleibt unverändert, weil er auf dem Zielrunner bytegleich ist. | `regression.mjs`, `assets-serie.test.ts`, `ASSET_PRODUCTION.md` 12.6 |
+| CR-2 | D01: Der Freigabestand steht an einer Stelle, getrennt nach Aufgabenfamilie, Kompetenz und Auftrag (FF-F4, GK-F1, M-F4, W2-E8, W34-E1). | `README.md` „Prüfstand“ |
+| CR-3 | D02: Aussagegrenzen der Durchspieltests benannt; ein kurzer Durchlauf läuft zusätzlich über die Oberfläche. | `TESTING.md`, `spielsystem-durchlauf.spec.ts` |
+| CR-4 | D03: Die Overlay-Schleifen prüfen alle Familien der Registry. Folge: 312 zusätzliche Tests je Browserprojekt. | `tests/e2e/overlay/` |
+
 ## Mathematikbefunde des Abschlussreviews (CR, 22.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
 | CR-M1 | Auftrag des Game Directors vom 22.12.2026, die Befunde des unabhängigen Codex-Reviews abzuarbeiten; offene Detailfragen entscheidet Claude („Du triffst alle offenen Entscheidungen“). Das ist **keine** fachliche Abnahme der geänderten Aufgaben. | `codex-review-mathe.test.ts`, `TASKS.md` |
 | CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
 | CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |
+| CR-F1 | Der Game Director hat die geänderten Aufgaben zu M01 bis M05 am 22.12.2026 anhand der Vorher/Nachher-Übersicht **fachlich abgenommen** („passt“): `M05-GW-08` (Schrägbilder), `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen` und den Eingabehinweis an Zahlfeldern. Der Status anderer Kompetenzen ändert sich nicht. | `CURRICULUM.md`, Projektordner `review/` |

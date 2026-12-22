@@ -1,34 +1,11 @@
 // W2-4/W2-5: Eingaben für Hochzahl, Koordinaten und Intervall über die Bildschirmtastatur; Abbildungen der Jahrgangsstufe 7.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { typedRaw } from '../../unit/overlayTyping';
+import { eingeben } from './eingeben';
 import { expectOverlayOpen, openTask, openTestView, ov, taskQuery } from './helpers';
 import { pickAll, pickDistinct } from './seeds';
 
 const aufgaben = pickAll((t) => t.grade === 7, 12, 'w2');
-const taste = (page: Page, key: string) => page.locator(`[data-ov="keypad"] [data-key="${key}"]`).click();
-
-/** Tippt die richtige Antwort nur mit sichtbaren Tasten. */
-async function tippe(page: Page, raw: string): Promise<void> {
-  const m = /^([[\]])(-?[\d,]+|-∞);(-?[\d,]+|∞)([[\]])$/.exec(raw);
-  const feld = async (wert: string): Promise<void> => {
-    if (wert.endsWith('∞')) await taste(page, 'infinity');
-    else for (const ch of wert) await taste(page, ch);
-  };
-  if (m) {
-    await taste(page, m[1]!);
-    await feld(m[2]!);
-    await ov(page, 'field-den').click();
-    await feld(m[3]!);
-    await taste(page, m[4]!);
-    return;
-  }
-  const [a, b] = raw.split('|');
-  await feld(a!);
-  if (b !== undefined) {
-    await ov(page, 'field-den').click();
-    await feld(b);
-  }
-}
 
 test('Hochzahl, Vektor, Punkt und Intervall: richtige Antwort nur mit der Bildschirmtastatur', async ({ page }) => {
   test.slow();
@@ -41,7 +18,7 @@ test('Hochzahl, Vektor, Punkt und Intervall: richtige Antwort nur mit der Bildsc
     const ort = `${p.generator} L${p.level} ${p.seed}`;
     await openTask(page, p.generator, p.level, p.seed);
     await expectOverlayOpen(page);
-    await tippe(page, typedRaw(p.task));
+    await eingeben(page, p.task, typedRaw(p.task));
     await ov(page, 'check').click();
     await expect(ov(page, 'feedback'), ort).toHaveAttribute('data-state', 'correct');
   }

@@ -1,7 +1,7 @@
 # Grand Math Auto
 Gewaltfreie, missionsbasierte Open-World-Sandbox – ein Spiel mit integrierter Mathematik für die bayerische Realschule.
 
-Alle vier Welten sind spielbar: Zahlenheim (Welt 1), Termstadt (Welt 2), Achsenburg (Welt 3) und Wurzelburg (Welt 4). Die Aufträge der Welten 2 bis 4 sind vorläufig und nicht fachlich freigegeben.
+Alle vier Welten sind spielbar: Zahlenheim (Welt 1), Termstadt (Welt 2), Achsenburg (Welt 3) und Wurzelburg (Welt 4). Die Aufgaben sind fachlich freigegeben, die Aufträge der Welten 2 bis 4 als Ganzes noch nicht (siehe [Prüfstand](#prüfstand)).
 
 ## Worum es geht
 Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei verfügbaren Fahrzeugen, entdecken skurrile Lehrkräfte und versteckte Orte und lösen Mathematikmissionen. Fortschritt wird in einem **Abenteuerbuch** gesammelt.
@@ -14,7 +14,7 @@ Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei ve
 **Zahlenheim** ist eine fiktive bayerische Kleinstadt mit fünf Vierteln (Altstadt und Marktplatz, Schul- und Wohnviertel, Gewerbegebiet, Freizeit- und Sportbereich, grüner Ortsrand), gezeichnet im glatten, modernen 2D-Stil (der Pixel-Stil ist über `?stil=pixel` erreichbar).
 
 - **Lehrkräfte:** acht Lehrkräfte an festen Orten im Freien, mindestens eine je Viertel, jede mit eigenem Spezialgebiet, Porträt und Aufträgen in drei Stufen (Kurz-, Standard- und Großauftrag mit 3, 5 oder 10 Aufgaben). Stufe 2 und 3 werden mit Sternen freigeschaltet. Ein Pfeil über jeder Lehrkraft blinkt, bis sie gefunden ist; gefundene Lehrkräfte erscheinen auf Minimap und Entdeckerkarte.
-- **Mathematik:** 41 Generatorfamilien zu den gemeinsamen Grundwissensinhalten der Jahrgangsstufen 5 und 6 (WPFG I und II/III), regelbasierte Validierung, zwei gestufte Hinweise und Musterlösung, mathematische Bildschirmtastatur, KaTeX- und SVG-Darstellung. Kein Zeitlimit, keine Minuspunkte.
+- **Mathematik:** 73 Generatorfamilien (in allen vier Welten zusammen 129) zu den gemeinsamen Grundwissensinhalten der Jahrgangsstufen 5 und 6 (WPFG I und II/III), regelbasierte Validierung, zwei gestufte Hinweise und Musterlösung, mathematische Bildschirmtastatur, KaTeX- und SVG-Darstellung. Kein Zeitlimit, keine Minuspunkte.
 - **Gebäude:** 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC; dazu Alte Werkstatt, Eiskeller und Labor, sobald ihr Ort entdeckt ist. Türen öffnen sich beim Draufgehen, man läuft in Gehrichtung in den Raum hinein.
 - **Lebendige Welt:** automatischer Verkehr mit Ampeln (Autos, Busse, Lieferwagen, Traktor), Fußgänger, Fußballspiel auf dem Sportplatz (das erste eigene Tor bringt 30 XP und die Auszeichnung „Volltreffer“), Wochenmarkt mit sechs Verkäuferinnen und Verkäufern, die Aufträge vergeben. Alle Personen sind ansprechbar.
 - **Fahrzeuge:** frei verfügbare Autos, ein Fahrrad und ein Traktor; harmlose Kollisionen, Rückwärtsfahren.
@@ -25,15 +25,24 @@ Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei ve
 Kein Tracking, keine Werbung, kein Backend, keine Laufzeit-KI.
 
 ### Prüfstand
-| Kategorie | Stand |
-|---|---|
-| Automatisiert geprüft | CI auf jedem Pull Request und auf `main` |
-| Fachlich abgenommen | alle Aufträge der acht Lehrkräfte (Stufe 1–3) und des Wochenmarkts über Prüfvorlagen freigeschaltet (M-F1 bis M-F6, ZW-F1, L-F1); im Grundwissenskatalog GW6-04 und GW6-05 freigegeben (M-F4) |
-| Praktisch erprobt (physisches iPad) | iPad-Test am 16.12.2026 bestanden (QS-F1); Grafikspeicher und Spielstandscode noch zu prüfen |
-| Veröffentlicht (GitHub Pages) | manuell nach Freigabe, siehe unten |
+Aufgaben, Kompetenzen und Aufträge werden getrennt abgenommen. Maßgeblich sind die Entscheidungen des Game Directors in [`DECISIONS.md`](DECISIONS.md) (Kürzel in Klammern).
 
-## Ausblick
-Nach Zahlenheim folgen drei weitere Welten mit kumulativem Grundwissen, alle frei zugänglich:
+| Ebene | Abgenommen | Noch offen |
+|---|---|---|
+| Aufgabenfamilien (Aufgabe, Hinweise, Lösung, Abbildung) | alle 129: 97 in allen vier Welten (FF-F4), 32 zum Grundwissen 5/6 (GK-F1); nach dem Codex-Review geänderte Aufgaben erneut (CR-F1) | – |
+| Kompetenzen der Fachkataloge | 24 von 108 der Jahrgangsstufen 5 und 6 (M-F4, GK-F1) | die übrigen 84 sowie die Kataloge der Jahrgangsstufen 7, 8 und 9 |
+| Aufträge Zahlenheim | acht Lehrkräfte Stufe 1–3 und Wochenmarkt (M-F1 bis M-F6, ZW-F1, L-F1) | Aufträge in Gebäuden, Spezialmissionen (`TASKS.md`) |
+| Aufträge Termstadt, Achsenburg, Wurzelburg | – | Auftragstexte, Vernetzungseinstufung, Personenaufträge, Spezialmissionen; bis dahin **vorläufig angeboten** (W2-E8, W2-E10, W34-E1) |
+
+| Prüfung | Stand |
+|---|---|
+| Automatisiert | CI auf jedem Pull Request und auf `main`; Aussagegrenzen in `TESTING.md` |
+| Spielbarkeit | alle vier Welten spielbar; Durchlauf bis zum Meisterabzeichen nur simuliert geprüft (MB-1) |
+| Physisches iPad | iPad-Test am 16.12.2026 bestanden (QS-F1); Grafikspeicher, Spielstandscode und spätere Neuerungen noch zu prüfen |
+| Veröffentlichung (GitHub Pages) | manuell nach Freigabe, siehe unten |
+
+## Die vier Welten
+Alle vier Welten sind spielbar und frei zugänglich, das Grundwissen wächst von Welt zu Welt:
 
 | Welt | Stadt | Grundwissen | Zielgruppe |
 |---|---|---|---|

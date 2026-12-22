@@ -9,6 +9,12 @@ import { C, SHADOW_ALPHA } from './palette.mjs';
 import { ANGELEGT } from './ausgabe.mjs';
 
 /**
+ * ImageMagick-Version, mit der der eingecheckte Bestand erzeugt ist (Ubuntu 24.04, Paketstand in ASSET_PRODUCTION.md 12.6).
+ * Bytegleichheit gilt nur für diese Version; andere 6er-Versionen kodieren GIF anders, bei gleichen Pixeln.
+ */
+export const REFERENZ_IMAGEMAGICK = '6.9.12-98';
+
+/**
  * Aufruf eines ImageMagick-Werkzeugs (convert, identify). Fehlt ImageMagick, endet das Skript mit einer
  * verständlichen Meldung statt eines Stacktraces (GRAFIK-04.1.4); ein bereits angelegter Ausgabeordner wird genannt.
  * ImageMagick schreibt nie selbst in Dateien (GR-55): Ausgabe nur über stdout („…:-“), kein „-write“. Dateien

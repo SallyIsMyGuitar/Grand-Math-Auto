@@ -71,3 +71,18 @@ test('Grundwissenskatalog: jede Variante ohne Überlauf und ohne Fehlermeldung',
   expect(befunde).toEqual([]);
   expect(problems).toEqual([]);
 });
+
+test('Antippgitter: Fokusverlust baut die Hilfe-Taste nicht um (WebKit verwirft sonst den ersten Tipp darauf)', async ({ page }) => {
+  const p = aufgaben.find((a) => a.task.eingabe?.art === 'gitter')!;
+  await openTestView(page, taskQuery(p.generator, p.level, p.seed));
+  await ov(page, 'grid').focus();
+  const gleich = await ov(page, 'help-button').evaluate((b) => {
+    const text = b.firstChild;
+    (document.activeElement as HTMLElement).blur();
+    return text !== null && b.firstChild === text;
+  });
+  expect(gleich).toBe(true);
+  await ov(page, 'grid').focus();
+  await ov(page, 'help-button').click();
+  await expect(ov(page, 'hint1')).toBeVisible();
+});

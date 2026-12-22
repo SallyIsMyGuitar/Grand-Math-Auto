@@ -11,8 +11,8 @@ test.describe('Aufgabenoverlay: Grundstruktur', () => {
         await expectOverlayOpen(page);
         await expect(ov(page, 'count')).toHaveText('Aufgabe 1 von 1');
         await expect(ov(page, 'calc')).toHaveText('Ohne Taschenrechner');
-        // Keine Anzeige der Schwierigkeitsstufe im Overlay.
-        await expect(ov(page, 'root')).not.toContainText(/Stufe|Level|Schwierigkeit/i);
+        // Keine Anzeige der Schwierigkeitsstufe im Overlay („Baumdiagramm mit 2 Stufen“ ist Aufgabeninhalt).
+        await expect(ov(page, 'root')).not.toContainText(/Stufe \d|Level|Schwierigkeit/i);
         // Formeln: kein Darstellungsfehler, KaTeX-Markup vorhanden, nichts abgeschnitten.
         await expect(page.locator('[data-formula-error]')).toHaveCount(0);
         const formula = ov(page, 'formula');

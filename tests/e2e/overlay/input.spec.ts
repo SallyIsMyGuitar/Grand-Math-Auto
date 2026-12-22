@@ -1,6 +1,7 @@
 // Aufgabenoverlay P2.3.2-C: Eingabetastatur, Antwortfelder und Auswahlantworten (Touch und physische Tastatur).
 import { expect, test } from '@playwright/test';
-import { typedCorrect, type Typed } from '../../unit/overlayTyping';
+import { typedCorrect, typedRaw, type Typed } from '../../unit/overlayTyping';
+import { eingeben } from './eingeben';
 import { FAMILIES, LEVELS, fieldText, openTask, openTestView, ov, progress, taskQuery, typeKeypad } from './helpers';
 import { pickAll } from './seeds';
 
@@ -27,12 +28,13 @@ test.describe('Aufgabenoverlay: Übergabe an die Mathematik-Engine (alle Familie
       for (const level of LEVELS) {
         const seed = `input-${level}`;
         await openTask(page, family, level, seed);
-        const typed = typedCorrect(generateTask(family, level, seed));
-        await enter(page, typed);
+        const task = generateTask(family, level, seed);
+        const raw = typedRaw(task);
+        await eingeben(page, task, raw);
         const check = ov(page, 'check');
         await expect(check).toBeEnabled();
         await check.click();
-        await expect.poll(async () => (await progress(page)).result, { message: `${family} L${level} ${JSON.stringify(typed)}` }).toBe('solved');
+        await expect.poll(async () => (await progress(page)).result, { message: `${family} L${level} ${raw}` }).toBe('solved');
         const p = await progress(page);
         expect(p.incorrectAttempts + p.needsFormAttempts).toBe(0);
       }

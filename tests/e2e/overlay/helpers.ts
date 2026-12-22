@@ -1,15 +1,9 @@
 import { expect, type Page } from '@playwright/test';
+import { generators } from '../../../src/math/registry';
 import { E2E_PORT } from '../ports';
 
-/** Alle 25 Generatorfamilien (Reihenfolge der Registry) und die drei Stufen. */
-export const FAMILIES = [
-  'M05-INT-01', 'M05-INT-02', 'M05-INT-03', 'M06-FRAC-01', 'M06-FRAC-02',
-  'M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04', 'M05-GRO-05',
-  'M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03',
-  'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06',
-  'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
-  'M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03',
-] as const;
+/** Alle Generatorfamilien in der Reihenfolge der Registry und die drei Stufen. */
+export const FAMILIES: readonly string[] = generators.map((g) => g.generatorId);
 export const LEVELS = [1, 2, 3] as const;
 
 export interface OverlayPage {

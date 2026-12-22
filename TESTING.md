@@ -27,11 +27,21 @@ Anforderungen erfüllt; automatisierte Tests bestanden; unabhängiges Review; ke
 | **Instrumentierter E2E-Build** | `npm run build:e2e` → `dist-e2e/` | `window.__gma` (Snapshot, Teleport, Neustart) | alle Spiel-Tests; **nie veröffentlichen** |
 | Chromium, reguläres Rendering | Projekte `chromium-desktop`, `chromium-ipad-landscape` | WebGL, soweit die Umgebung es bereitstellt (Renderer wird im Test ausgewiesen) | Spiel-Tests |
 | Chromium, **Canvas-Fallback** | Projekt `chromium-canvas-fallback` | WebGL per Startparameter abgeschaltet; Phaser rendert auf Canvas | **kein WebGL-Test**; zeigt, dass der Fallback funktioniert |
-| WebKit (Safari-Engine) | Projekt `webkit-ipad-landscape` (`GMA_WEBKIT=1`) | nur `cross/`, `touch/`, `prod.spec.ts` | Engine-Kompatibilität; **kein** echtes Safari/iPad |
+| WebKit (Safari-Engine) | Projekt `webkit-ipad-landscape` (`GMA_WEBKIT=1`) | nur `cross/`, `touch/`, `overlay/`, `prod.spec.ts` | Engine-Kompatibilität; **kein** echtes Safari/iPad |
 | Touch-Emulation | `chromium-ipad-landscape` (+ WebKit) | `hasTouch`, 1180×820; CDP-Touch nur Chromium | Layout, Tippen, Mehrfinger-Logik |
 | Physisches iPad | – | – | **manuell**, siehe Checkliste; durch nichts oben ersetzbar |
 
 Testordner: `tests/e2e/cross/` (browserübergreifend: Start, Layout, Menü, Fokus, Tastatur, Reset, Lebenszyklus), `tests/e2e/touch/` (Tippen/Layout auf Touchprojekten, browserübergreifend), `tests/e2e/chromium/` (Fahrphysik, **CDP**-Mehrfingertouch – nur Chromium), `tests/e2e/prod.spec.ts` (regulärer Build). Die Zuordnung erfolgt in `playwright.config.ts` per `testMatch`; es werden keine Tests übersprungen, um Läufe „grün“ zu machen.
+
+## Durchspielbarkeit: was die Tests belegen
+| Test | Belegt | Belegt nicht |
+|---|---|---|
+| `tests/unit/durchspielbar.test.ts` | Je Welt sind alle Lehrkräfte, Stufen, Spezialmissionen und besonderen Orte zu Fuß erreichbar und bis zum Meisterabzeichen abschließbar; Code-Rundreise | Oberfläche, Verkehr, Tutorial. Antworten sind die Sollwerte der Generatoren (falsche Musterlösungen bleiben unbemerkt), Aufträge werden direkt im Controller angenommen, gesuchte Gegenstände über ihre genauen Koordinaten gefunden, Entdeckungen vom Test gebucht. Die Gesamtauszeichnung beruht auf direkt gebuchten Erfolgen |
+| `tests/e2e/cross/spielsystem-durchlauf.spec.ts` | Gehen, Ansprechen, Kurzauftrag mit Fehlversuch und Hinweis, Weltenwechsel, Code in einem neuen Tab laden – nur über die Oberfläche | übrige Lehrkräfte, Stufen 2 und 3, Spezialmissionen, Verkehr; Richtigkeit der Sollwerte |
+| Overlay: `shell`, `flow`, `input` in `tests/e2e/overlay/` | Alle Generatorfamilien der Registry auf allen drei Niveaus: Darstellung, Hilfekette, Eingabe der richtigen Antwort mit sichtbaren Bedienelementen | je Niveau nur ein Seed, nicht jede Variante |
+
+## Asset-Regression
+`assets-serie.test.ts` prüft getrennt: (1) zwei Läufe untereinander bytegleich sowie Pixel und Bilddauern wie im Bestand, mit jeder ImageMagick-6-Version; (2) Bytegleichheit mit dem Bestand, nur mit der Referenzversion 6.9.12-98 (Ubuntu 24.04, Paketstand in `ASSET_PRODUCTION.md` 12.6). In der CI (`GMA_ASSET_TESTS_PFLICHT=1`) ist (2) immer Pflicht, lokal wird (2) mit einer anderen Version als übersprungen ausgewiesen.
 
 ## Zeitbasis der E2E-Tests
 Die Simulation holt bei langen Frames bewusst höchstens 0,1 s nach. Tests warten deshalb auf **Spielzeit** (`simWait`: ausgeführte 1/60-s-Schritte aus `snapshot().simSteps`), nicht auf Echtzeit; Timeouts (Echtzeit) sind großzügig. Gehaltene Tasten/Finger werden von den Fixtures `keys`/`touch` auch nach Fehlern losgelassen. Der Fixed-Step-/Kappungs-/Flankenkonsum-Nachweis ist deterministisch als Unit-Test (`tests/unit/loop.test.ts`) umgesetzt.

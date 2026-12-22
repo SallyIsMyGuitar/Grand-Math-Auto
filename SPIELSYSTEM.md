@@ -182,9 +182,9 @@ Befund (19.12.2026): Der Schrittmotor lief in allen acht Missionen, aber der nä
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen.
 
-Seit MB-1 (22.12.2026) gilt dieselbe Regel in jeder Welt: Termstadt 12 Lehrkräfte, 36 Sterne, 12 Spezialmissionen, 8 besondere Orte; Achsenburg 16, 48, 16, 12; Wurzelburg 20, 60, 20, 15. Alle vier Abzeichen ergeben die Gesamtauszeichnung (N26). `tests/unit/durchspielbar.test.ts` spielt jede Welt bis zum Abzeichen durch.
+Seit MB-1 (22.12.2026) gilt dieselbe Regel in jeder Welt: Termstadt 12 Lehrkräfte, 36 Sterne, 12 Spezialmissionen, 8 besondere Orte; Achsenburg 16, 48, 16, 12; Wurzelburg 20, 60, 20, 15. Alle vier Abzeichen ergeben die Gesamtauszeichnung (N26). `tests/unit/durchspielbar.test.ts` simuliert jede Welt bis zum Abzeichen (ohne Oberfläche, mit den Sollantworten der Generatoren); einen kurzen Durchlauf über die Oberfläche prüft `spielsystem-durchlauf.spec.ts`. Aussagegrenzen: `TESTING.md`, „Durchspielbarkeit“.
 
-Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Alle acht Spezialmissionen werden seit S-F1 angeboten; erreichbar ist das Abzeichen, sobald auch die Stufen 2 und 3 aller Lehrkräfte angeboten werden.
+Stand SP-8 (17.12.2026, vor den Stufen 2 und 3; inzwischen bieten alle Lehrkräfte aller Welten drei Stufen an): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Alle acht Spezialmissionen werden seit S-F1 angeboten.
 
 ## 9a. Einführung mit Mia (TU-A2, TU-E5 bis TU-E9, 21.12.2026)
 - **Wann:** beim Betreten von Zahlenheim ohne Fortschritt (neues Spiel). Nicht nach dem Laden eines Codes. Der laufende Schritt übersteht Neuladen im Tab (`sessionStorage`, `src/tutorial/merker.ts`); im Menü „Einführung ansehen“ startet sie von vorn, Mia kommt dann zur Spielfigur. Im E2E-Build nur mit `?tutorial=an`.

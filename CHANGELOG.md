@@ -1,12 +1,19 @@
 # Changelog
 
+## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
+- T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.
+- D01: README, TASKS, TASK_GENERATORS und Codekommentare weisen den Stand von Aufgabenfamilien, Kompetenzen und Aufträgen getrennt aus. Keine neue fachliche Freigabe.
+- D02: Neuer Browsertest `spielsystem-durchlauf.spec.ts` (Fehlversuch, Hinweis, Weltenwechsel, Code in neuem Tab). Aussagegrenzen der Durchspieltests in `TESTING.md`.
+- D03: Die Overlay-Tests leiten die Familien aus der Registry ab und prüfen jetzt 129 statt 25; `eingeben.ts` beherrscht alle Antwortformen.
+- Dabei gefunden und behoben: Beim Antippgitter (`M05-GW-11`, `M06-GW-15`) blieb in WebKit der erste Tipp auf „Hilfe“ wirkungslos, solange das Gitter den Fokus hatte (`overlay.ts`).
+
 ## Unveröffentlicht – Mathematikbefunde des Abschlussreviews (M01 bis M05, 22.12.2026)
 - M01, `M06-GW-08` `kleinste-zahl`: Die Musterlösung geht um ein Zehntel zurück (3,0 − 0,1 = 2,9) und stimmt damit auch beim Übertrag.
 - M02, `M05-GW-08` Schrägbilder: Halbiert wird die Länge der Tiefenkanten auf der Kästchendiagonalen (Grundlegende Inhalte 5, S. 12), nicht die Anzahl der Diagonalen. Jede falsche Abbildung hat genau einen Fehler. `tiefe-im-schraegbild` fragt nach der gezeichneten Länge.
 - M03, `M06-GW-17` `grundmenge-waehlen`: Bei der Kindergruppe ist die Null im Text ausgeschlossen.
 - M04: Zahlfelder nennen vorab die Schreibweise „ganze Zahl oder Dezimalzahl“, die Meldung bei einem Bruch ebenso. Die Auswertung ist unverändert.
 - M05: Der Satz über eine schon gezeichnete Vorderfläche entfällt.
-- Tests: `codex-review-mathe.test.ts`. **Die geänderten Aufgaben sind nicht fachlich freigegeben.**
+- Tests: `codex-review-mathe.test.ts`. Die geänderten Aufgaben hat der Game Director am 22.12.2026 fachlich abgenommen (CR-F1).
 
 ## Unveröffentlicht – Verdeckte und angeschnittene Beschriftungen (Abschlussreview B01, B02, 22.12.2026)
 - Koordinatensystem: Namen von Punkten und Geraden weichen beiden Achsenpfeilen aus. Punkte direkt neben einer Pfeilspitze bekommen ihren Namen quer zur Achse versetzt (`svgZusatz.ts`).
@@ -34,7 +41,7 @@
 - Tests: `rechtsseiten.test.ts`, `auslieferung.test.ts`, E2E `prod.spec.ts` und `weltenauswahl.spec.ts` angepasst.
 
 ## Unveröffentlicht – Q01–Q18 und Aufgabenbestand fachlich abgenommen (22.12.2026, nur Doku)
-- Der Game Director hat die Qualitätsbefunde Q01–Q18 abgenommen, bei Q15 nur das Literzeichen (FF-F3). Ebenso freigegeben sind die Aufgaben, Hinweise, Lösungen und Abbildungen der 97 bisherigen Familien (FF-F4), nicht aber die 32 neuen Familien des Grundwissenskatalogs.
+- Der Game Director hat die Qualitätsbefunde Q01–Q18 abgenommen, bei Q15 nur das Literzeichen (FF-F3). Ebenso freigegeben sind die Aufgaben, Hinweise, Lösungen und Abbildungen der 97 bisherigen Familien (FF-F4), nicht aber die 32 neuen Familien des Grundwissenskatalogs (diese folgten am selben Tag mit GK-F1). Die 97 Familien verteilen sich auf alle vier Welten; freigegeben sind die Aufgaben, nicht die Auftragstexte und die Vernetzungseinstufung der Welten 2 bis 4.
 
 ## Unveröffentlicht – Grundwissenskatalog vervollständigt (GK-0 bis GK-6, 22.12.2026)
 - Abgleich der 108 vorgesehenen Kompetenzen am Code: vorher 43 voll, 43 teilweise, 22 fehlend; jetzt gibt es zu allen 108 eine Aufgabenfamilie (sieben davon nur im eingeschränkten Zielumfang).

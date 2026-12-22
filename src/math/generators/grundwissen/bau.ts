@@ -1,5 +1,5 @@
 // Baukasten der Familien des Grundwissenskatalogs (GK-2 bis GK-6, Jgst. 5 und 6). Gleiche Bauweise wie `welten34/bau.ts`:
-// je Generatorniveau benannte Varianten. Alle Aufgaben sind ohne Taschenrechner lösbar. Fachlich zu prüfen, nicht freigegeben.
+// je Generatorniveau benannte Varianten. Alle Aufgaben sind ohne Taschenrechner lösbar. Fachlich abgenommen (GK-F1).
 import type { FeldTeil, Rational, TaskFigure } from '../../types';
 import type { RandomSource } from '../../random';
 import type { ZwAntwort } from '../zwHelpers';
