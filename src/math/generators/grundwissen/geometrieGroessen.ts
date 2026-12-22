@@ -30,8 +30,13 @@ const ZAHLEN = [
   ['wuerfel', 8, 12, 6], ['quader', 8, 12, 6], ['prisma', 6, 9, 5], ['pyramide', 5, 8, 5],
 ] as const;
 
-/** Schrägbild auf Karopapier: Vorderfläche a × c Kästchen, Tiefenvektor (tx | ty) in Kästchen. */
-function karobild(a: number, c: number, tx: number, ty: number): GeoSkizzeFigure {
+/**
+ * Schrägbild auf Karopapier: Vorderfläche a × c Kästchen, Kanten nach hinten `laenge` Kästchenlängen lang unter `winkel` Grad.
+ * Wie in den Grundlegenden Inhalten 5 (S. 12) wird die Länge selbst halbiert (dort mit dem Zirkel abgetragen), nicht die Anzahl
+ * der Kästchendiagonalen. Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten.
+ */
+function karobild(a: number, c: number, laenge: number, winkel = 45): GeoSkizzeFigure {
+  const [tx, ty] = [laenge * Math.cos((winkel * Math.PI) / 180), laenge * Math.sin((winkel * Math.PI) / 180)];
   const p = [punkt('A', 0, 0, false), punkt('B', a, 0, false), punkt('C', a, c, false), punkt('D', 0, c, false)];
   const h = p.map((q) => punkt(`${q.name}2`, q.x + tx, q.y + ty, false));
   const s = (von: string, bis: string, verdeckt = false) => ({ von, bis, art: 'strecke' as const, name: null, stil: verdeckt ? ('hilfslinie' as const) : ('normal' as const) });
@@ -41,6 +46,9 @@ function karobild(a: number, c: number, tx: number, ty: number): GeoSkizzeFigure
     linien: [s('A', 'B'), s('B', 'C'), s('C', 'D'), s('D', 'A'), s('B', 'B2'), s('C', 'C2'), s('D', 'D2'), s('B2', 'C2'), s('C2', 'D2'), s('A', 'A2', true), s('A2', 'B2', true), s('A2', 'D2', true)],
   });
 }
+
+/** Winkel der fehlerhaften Kanten nach hinten: deutlich neben der Kästchendiagonalen (45°), bei gleicher Länge. */
+const SCHIEF = 20;
 
 export const M05_GW_08 = familie('M05-GW-08', 'RS-M5-LB3', 5, [
   {
@@ -97,10 +105,10 @@ export const M05_GW_08 = familie('M05-GW-08', 'RS-M5-LB3', 5, [
       const t = r.int(1, 5) * 2;
       return {
         params: { a, t, c },
-        text: `Ein Quader ist ${a} Kästchen breit, ${c} Kästchen hoch und ${t} Kästchen tief. Die Vorderfläche ist schon gezeichnet. Über wie viele Kästchendiagonalen verlaufen die Kanten nach hinten im Schrägbild?`,
+        text: `Ein Quader ist ${a} Kästchen breit, ${c} Kästchen hoch und ${t} Kästchen tief. Du zeichnest sein Schrägbild. Wie viele Kästchenlängen lang zeichnest du die Kanten, die nach hinten verlaufen?`,
         antwort: zahl(t / 2),
-        tipps: ['Welche der drei Angaben gehört zu den Kanten, die nach hinten verlaufen?', 'Die nach hinten verlaufenden Kanten werden auf Kästchendiagonalen und auf die Hälfte verkürzt gezeichnet.'],
-        loesung: [[`Nach hinten verläuft die Tiefe. Sie wird auf die Hälfte verkürzt:`, `${t} : 2 = ${t / 2}`], `Die Kanten verlaufen über ${t / 2} ${t === 2 ? 'Kästchendiagonale' : 'Kästchendiagonalen'}.`],
+        tipps: ['Welche der drei Angaben gehört zu den Kanten, die nach hinten verlaufen?', 'Die nach hinten verlaufenden Kanten liegen auf Kästchendiagonalen und werden auf die Hälfte verkürzt gezeichnet.'],
+        loesung: [[`Nach hinten verläuft die Tiefe. Sie wird auf die Hälfte verkürzt:`, `${t} : 2 = ${t / 2}`], `Die Kanten nach hinten werden ${t / 2} ${t === 2 ? 'Kästchenlänge' : 'Kästchenlängen'} lang gezeichnet.`],
       };
     },
   },
@@ -114,19 +122,19 @@ export const M05_GW_08 = familie('M05-GW-08', 'RS-M5-LB3', 5, [
       return {
         params: { a: A, c: C, t: T },
         text: `${wuerfel ? `Ein Würfel hat die Kantenlänge ${A} Kästchen.` : `Ein Quader ist ${A} Kästchen breit, ${C} Kästchen hoch und ${T} Kästchen tief.`} Welche Abbildung ist sein richtiges Schrägbild? Wähle aus.`,
-        antwort: waehleBild(karobild(A, C, h, h), [karobild(A, C, T, T), karobild(A, C, h, 0.5), karobild(A, C + (C > 3 ? -1 : 1), h, h)]),
+        antwort: waehleBild(karobild(A, C, h), [karobild(A, C, T), karobild(A, C, h, SCHIEF), karobild(A, C + (C > 3 ? -1 : 1), h)]),
         tipps: ['Prüfe zuerst die Vorderfläche. Breite und Höhe werden in wahrer Länge gezeichnet.', 'Die nach hinten verlaufenden Kanten liegen auf Kästchendiagonalen und sind auf die Hälfte verkürzt.'],
-        loesung: [`Die Vorderfläche ist ${A} Kästchen breit und ${C} Kästchen hoch.`, [`Die Kanten nach hinten verlaufen auf Kästchendiagonalen. Ihre Anzahl ist:`, `${T} : 2 = ${h}`], 'Nur eine Abbildung erfüllt alle Bedingungen.'],
+        loesung: [`Die Vorderfläche ist ${A} Kästchen breit und ${C} Kästchen hoch.`, [`Die Kanten nach hinten verlaufen auf Kästchendiagonalen. Ihre Länge in Kästchenlängen ist:`, `${T} : 2 = ${h}`], 'Nur eine Abbildung erfüllt alle Bedingungen.'],
       };
     },
     'fehler-im-schraegbild': (r) => {
       const [a, c] = ziehe(r, (q) => [q.int(3, 6), q.int(2, 5)] as const, ([x, y]) => x !== y);
       const t = r.pick([4, 6]);
       const F = [
-        ['Die Kanten nach hinten sind nicht auf die Hälfte verkürzt.', karobild(a, c, t, t)],
-        ['Die Kanten nach hinten verlaufen nicht auf Kästchendiagonalen.', karobild(a, c, t / 2, 0.5)],
-        ['Die Höhe der Vorderfläche stimmt nicht.', karobild(a, c + (c > 3 ? -1 : 1), t / 2, t / 2)],
-        ['Das Schrägbild ist richtig gezeichnet.', karobild(a, c, t / 2, t / 2)],
+        ['Die Kanten nach hinten sind nicht auf die Hälfte verkürzt.', karobild(a, c, t)],
+        ['Die Kanten nach hinten verlaufen nicht auf Kästchendiagonalen.', karobild(a, c, t / 2, SCHIEF)],
+        ['Die Höhe der Vorderfläche stimmt nicht.', karobild(a, c + (c > 3 ? -1 : 1), t / 2)],
+        ['Das Schrägbild ist richtig gezeichnet.', karobild(a, c, t / 2)],
       ] as const;
       const i = r.int(0, 3);
       return {
@@ -134,8 +142,8 @@ export const M05_GW_08 = familie('M05-GW-08', 'RS-M5-LB3', 5, [
         text: `Ein Quader ist ${a} Kästchen breit, ${c} Kästchen hoch und ${t} Kästchen tief. Beurteile das Schrägbild. Welche Aussage stimmt? Wähle aus.`,
         figur: F[i]![1],
         antwort: waehleText(F[i]![0], F.filter((_, j) => j !== i).map((x) => x[0])),
-        tipps: ['Zähle die Kästchen an der Vorderfläche und vergleiche mit den Angaben.', 'Untersuche dann eine Kante nach hinten: Verläuft sie auf Kästchendiagonalen? Über wie viele?'],
-        loesung: [`Richtig wäre: Vorderfläche ${a} mal ${c} Kästchen, Kanten nach hinten auf ${t / 2} Kästchendiagonalen.`, F[i]![0]],
+        tipps: ['Zähle die Kästchen an der Vorderfläche und vergleiche mit den Angaben.', 'Untersuche dann eine Kante nach hinten: Verläuft sie auf Kästchendiagonalen? Ist sie halb so lang wie die Tiefe? Vergleiche dazu mit einer Kante der Vorderfläche.'],
+        loesung: [`Richtig wäre: Vorderfläche ${a} mal ${c} Kästchen, Kanten nach hinten auf Kästchendiagonalen und ${t / 2} Kästchenlängen lang.`, F[i]![0]],
       };
     },
   },

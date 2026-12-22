@@ -58,6 +58,9 @@ const HELP_LABELS: readonly string[] = ['Hilfe: Hinweis 1', 'Hilfe: Hinweis 2', 
 const HELP_NAMES: readonly string[] = ['Hilfe anfordern: Hinweis 1 anzeigen', 'Hilfe anfordern: Hinweis 2 anzeigen', 'Hilfe anfordern: Musterlösung anzeigen'];
 
 
+/** Zahlfelder nehmen keine Brüche an; die Schreibweise steht deshalb vorab am Antwortfeld (M04). */
+const ZAHLFORM = 'Ganze Zahl oder Dezimalzahl eingeben.';
+
 export class TaskOverlay {
   private readonly parent: HTMLElement;
   private readonly options: TaskOverlayOptions;
@@ -438,12 +441,13 @@ export class TaskOverlay {
       // Lösungsmenge (einheitenlos), Grundmenge und Zieleinheit sind getrennte Angaben.
       if (m.unit !== null) area.append(el('span', { class: 'gma-ov-unit-caption', text: `Maßzahl in ${m.unit}`, attrs: { 'data-ov': 'unit' } }));
       area.append(el('span', { class: 'gma-ov-set' }, part('L = {', 'set-open'), core, part('}', 'set-close')));
-      if (task.answerType === 'solution_set') area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Gib die Lösung ein. Gibt es keine Lösung in der Grundmenge, wähle die Taste „{ }“.', attrs: { 'data-ov': 'answer-hint' } }));
       if (m.domain !== null) {
         const domain = el('span', { class: 'gma-ov-domain', attrs: { 'data-ov': 'domain' } });
         setMath(domain, `G = \\mathbb{${m.domain}}`);
         area.append(domain);
       }
+      if (task.answerType === 'number') area.append(el('span', { class: 'gma-ov-answer-hint', text: ZAHLFORM, attrs: { 'data-ov': 'answer-hint' } }));
+      if (task.answerType === 'solution_set') area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Gib die Lösung als ganze Zahl oder Dezimalzahl ein. Gibt es keine Lösung in der Grundmenge, wähle die Taste „{ }“.', attrs: { 'data-ov': 'answer-hint' } }));
       return area;
     } else if (m.scaleForm === '1:?') {
       area.append(part('1 :', 'scale'), core);
@@ -453,6 +457,9 @@ export class TaskOverlay {
       area.append(core);
     }
     if (m.unit !== null) area.append(el('span', { class: 'gma-ov-unit', text: m.unit, attrs: { 'data-ov': 'unit' } }));
+    if (task.answerType === 'number' && m.powerBase === null) {
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: ZAHLFORM, attrs: { 'data-ov': 'answer-hint' } }));
+    }
     if (task.answerType === 'fraction') {
       area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Ganze Zahl: einfach tippen. Bruch: Bruchtaste oder „/“.', attrs: { 'data-ov': 'answer-hint' } }));
     }
@@ -460,13 +467,13 @@ export class TaskOverlay {
       area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Ganze Zahl, Zähler und Nenner: mit den Pfeiltasten oder durch Antippen wechseln.', attrs: { 'data-ov': 'answer-hint' } }));
     }
     if (task.answerType === 'fields') {
-      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Fülle alle Felder aus. Du wechselst mit den Pfeiltasten oder durch Antippen.', attrs: { 'data-ov': 'answer-hint' } }));
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Fülle alle Felder mit ganzen Zahlen oder Dezimalzahlen aus. Du wechselst mit den Pfeiltasten oder durch Antippen.', attrs: { 'data-ov': 'answer-hint' } }));
     }
     if (task.answerType === 'pair') {
-      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Zwischen den Koordinaten wechselst du mit den Pfeiltasten oder durch Antippen.', attrs: { 'data-ov': 'answer-hint' } }));
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Gib ganze Zahlen oder Dezimalzahlen ein. Zwischen den Koordinaten wechselst du mit den Pfeiltasten oder durch Antippen.', attrs: { 'data-ov': 'answer-hint' } }));
     }
     if (task.answerType === 'interval') {
-      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Wähle für jeden Rand eine Klammer und eine Zahl oder ∞. Mit den Pfeiltasten wechselst du den Rand.', attrs: { 'data-ov': 'answer-hint' } }));
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Wähle für jeden Rand eine Klammer und eine ganze Zahl, eine Dezimalzahl oder ∞. Mit den Pfeiltasten wechselst du den Rand.', attrs: { 'data-ov': 'answer-hint' } }));
     }
     return area;
   }

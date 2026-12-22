@@ -442,7 +442,9 @@ export const M06_GW_08 = familie('M06-GW-08', LB1, 6, [
         formel: dx(n, 1, true),
         antwort: kommazahl(dr(m, 2)),
         tipps: ['Entscheidend ist die Ziffer an der Hundertstelstelle.', kleinste ? 'Kann man auch durch Aufrunden zu der Zahl kommen? Welche Ziffer an der Hundertstelstelle ist dann die kleinste?' : 'Bei welchen Ziffern an der Hundertstelstelle wird abgerundet? Welche davon ist die größte?'],
-        loesung: [kleinste ? 'Aufgerundet wird ab der Ziffer 5 an der Hundertstelstelle. Die Zehntelziffer ist dann noch um 1 kleiner.' : 'Abgerundet wird bis zur Ziffer 4 an der Hundertstelstelle.', ['Also:', `${dx(m, 2, true)} \\approx ${dx(n, 1, true)}`], ['Probe mit der Nachbarzahl:', `${dx(kleinste ? m - 1 : m + 1, 2, true)} \\approx ${dx(kleinste ? n - 1 : n + 1, 1, true)}`]],
+        loesung: [...(kleinste
+          ? ([['Gehe von der gerundeten Zahl um ein Zehntel zurück:', `${dx(n, 1, true)} - 0{,}1 = ${dx(n - 1, 1, true)}`], 'Aufgerundet wird ab der Ziffer 5 an der Hundertstelstelle.'] as const)
+          : ['Abgerundet wird bis zur Ziffer 4 an der Hundertstelstelle.']), ['Also:', `${dx(m, 2, true)} \\approx ${dx(n, 1, true)}`], ['Probe mit der Nachbarzahl:', `${dx(kleinste ? m - 1 : m + 1, 2, true)} \\approx ${dx(kleinste ? n - 1 : n + 1, 1, true)}`]],
       };
     },
     'falsch-gerundet': (r) => {

@@ -86,7 +86,7 @@ export function parseInput(raw: string, answerType: AnswerType): ParsedInput {
 
   if (unified.includes('/')) {
     if (answerType !== 'fraction') {
-      throw new Error('Brucheingabe hier nicht zulässig.');
+      throw new Error('Gib eine ganze Zahl oder eine Dezimalzahl ein, keinen Bruch.');
     }
     const parts = unified.split('/');
     if (parts.length !== 2) {

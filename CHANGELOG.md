@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Mathematikbefunde des Abschlussreviews (M01 bis M05, 22.12.2026)
+- M01, `M06-GW-08` `kleinste-zahl`: Die Musterlösung geht um ein Zehntel zurück (3,0 − 0,1 = 2,9) und stimmt damit auch beim Übertrag.
+- M02, `M05-GW-08` Schrägbilder: Halbiert wird die Länge der Tiefenkanten auf der Kästchendiagonalen (Grundlegende Inhalte 5, S. 12), nicht die Anzahl der Diagonalen. Jede falsche Abbildung hat genau einen Fehler. `tiefe-im-schraegbild` fragt nach der gezeichneten Länge.
+- M03, `M06-GW-17` `grundmenge-waehlen`: Bei der Kindergruppe ist die Null im Text ausgeschlossen.
+- M04: Zahlfelder nennen vorab die Schreibweise „ganze Zahl oder Dezimalzahl“, die Meldung bei einem Bruch ebenso. Die Auswertung ist unverändert.
+- M05: Der Satz über eine schon gezeichnete Vorderfläche entfällt.
+- Tests: `codex-review-mathe.test.ts`. **Die geänderten Aufgaben sind nicht fachlich freigegeben.**
+
 ## Unveröffentlicht – Verdeckte und angeschnittene Beschriftungen (Abschlussreview B01, B02, 22.12.2026)
 - Koordinatensystem: Namen von Punkten und Geraden weichen beiden Achsenpfeilen aus. Punkte direkt neben einer Pfeilspitze bekommen ihren Namen quer zur Achse versetzt (`svgZusatz.ts`).
 - Säulen-, Balken-, Linien-, Kreis- und Baumdiagramme haben oben drei Einheiten mehr Rand, damit die Überschrift auch bei höheren Systemschriften vollständig im Bild liegt.
@@ -15,6 +23,11 @@
 - Die 32 Familien `M05-GW-…` und `M06-GW-…` sind fachlich abgenommen und gehören jetzt zu den Aufträgen der Stufen 1 bis 3 aller acht Lehrkräfte in Zahlenheim.
 - Die Auftragsbeschreibungen nennen die neuen Inhalte. Die gesperrten Rezepte `-gw-s1` bis `-gw-s3` entfallen.
 - Tests: gemeinsame Eingabehilfe `tests/e2e/overlay/eingeben.ts` für alle Antwortformen.
+
+## Unveröffentlicht – Spielstandswechsel ohne Altzustand (AR-S01, AR-S02, 22.12.2026)
+- Befunde S01 und S02 des Codex-Abschlussreviews behoben. Nach dem Laden eines Codes läuft keine Spezialmission und keine begonnene Einführung des alten Stands weiter; auch dieselbe Welt beginnt neu mit dem geladenen Stand.
+- Die Bestätigung zum Ersetzen ungesicherten Fortschritts gilt nur für den Code und den Stand, zu denen die Warnung erschien.
+- Tests: vier Fälle in `spielsystem-spielstand.spec.ts`.
 
 ## Unveröffentlicht – Rechtsseiten ohne persönliche Angaben (RT-E4, 22.12.2026)
 - Neue allgemeine Datenschutzseite, verlinkt auf dem Startbildschirm und im Menü. Das vorbereitete Impressum entfällt, die Lizenzseite nennt keinen Namen mehr. Die Texte sind nicht rechtlich geprüft.
