@@ -8,7 +8,7 @@ import type { MathTask } from '../../src/math/types';
 
 /** Familien mit erwarteten Varianten je Generatorniveau. */
 export const ZW_FAMILIEN: Record<string, readonly [string[], string[], string[]]> = {
-  'M05-DAT-01': [['ablesen', 'unterschied'], ['groesster-wert', 'kleinster-wert', 'summe'], ['spannweite', 'zwischenwert']],
+  'M05-DAT-01': [['ablesen', 'unterschied'], ['summe', 'zusammen-vergleich'], ['spannweite', 'zwischenwert']],
   'M05-DAT-02': [['anteil-ablesen', 'anzahl'], ['anteil-zusammen', 'anzahl-feiner'], ['gesamt-aus-teil', 'unterschied-anzahl']],
   'M05-DAT-03': [['ablesen', 'hoechster-wert'], ['groesster-anstieg', 'zunahme'], ['abnahme', 'zwischenwert']],
   'M05-DAT-04': [['ein-feld'], ['zwei-schritte'], ['aus-text']],
@@ -57,9 +57,10 @@ describe.each(Object.entries(ZW_FAMILIEN))('%s', (id, stufen) => {
         expect(validateChoiceAnswer(t.expectedChoiceId!, t.choices!, t.expectedChoiceId!).state).toBe('correct');
       } else {
         const { n, d } = t.expected;
-        const raw = d === 1 ? String(n) : `${n}/${d}`;
+        const raw = d === 1 ? String(n) : t.answerType === 'number' ? String(n / d).replace('.', ',') : `${n}/${d}`;
         expect(validateAnswer(raw.replace('-', '−'), t.answerType, t.expected, t.requiredForm, t.targetDenominator).state, `${t.seed} ${raw}`).toBe('correct');
-        if (t.answerType === 'number') expect(d).toBe(1);
+        // Kommazahlen nur, wenn die Antwortform sie zulässt (M05-FIG-03: halbe Zentimeter, Zehntelmeter).
+        if (t.answerType === 'number') expect(d === 1 || t.requiredForm === 'any').toBe(true);
       }
       if (t.figure && t.figure.kind !== 'tabelle' && t.figure.kind !== 'teilflaechen-raster') {
         const r = renderFigure(t.figure, { id: 't' });

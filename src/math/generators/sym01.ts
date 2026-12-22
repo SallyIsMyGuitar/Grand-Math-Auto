@@ -166,24 +166,48 @@ function diagonal(rand: RandomSource): ZwDraft {
   }
 }
 
-function treue(rand: RandomSource): ZwDraft {
-  const winkel = rand.bool();
-  const w = winkel ? rand.int(5, 34) * 5 : rand.int(2, 15);
+function laengentreue(rand: RandomSource): ZwDraft {
+  // Fehlende Seite des Bilddreiecks aus dessen Umfang: Längentreue und Umkehrung des Umfangs.
+  const ab = rand.int(4, 12);
+  const bc = rand.int(4, 12);
+  const ca = rand.int(Math.abs(ab - bc) + 1, ab + bc - 1); // Dreiecksungleichung
+  const umfang = ab + bc + ca;
   return {
-    variant: winkel ? 'winkeltreue' : 'laengentreue',
-    params: { winkel, w },
-    prompt: winkel
-      ? `Das Dreieck ABC wird an der Achse a gespiegelt. Der Winkel bei A ist ${w}° groß. Wie groß ist der Winkel bei A′ im Bilddreieck A′B′C′? Gib das Ergebnis in Grad an.`
-      : `Das Dreieck ABC wird an der Achse a gespiegelt. Die Seite von A nach B ist ${w} cm lang. Wie lang ist die Seite von A′ nach B′ im Bilddreieck A′B′C′? Gib das Ergebnis in cm an.`,
-    antwort: { art: 'zahl', wert: w },
-    hint1: { text: 'Original- und Bildfigur sind deckungsgleich.', formula: null },
-    hint2: { text: winkel ? 'Die Achsenspiegelung ist winkeltreu.' : 'Die Achsenspiegelung ist längentreu.', formula: null },
-    solution: [satz(winkel ? `Die Achsenspiegelung ist winkeltreu, der Bildwinkel ist also ebenfalls ${w}° groß.` : `Die Achsenspiegelung ist längentreu, die Bildstrecke ist also ebenfalls ${w} cm lang.`)],
+    variant: 'laengentreue',
+    params: { ab, bc, umfang },
+    prompt: `Das Dreieck ABC wird an der Achse a gespiegelt. Die Seite von A nach B ist ${ab} cm lang, die Seite von B nach C ist ${bc} cm lang. Das Bilddreieck A′B′C′ hat den Umfang ${umfang} cm. Wie lang ist die Seite von C′ nach A′? Gib das Ergebnis in cm an.`,
+    antwort: { art: 'zahl', wert: ca },
+    hint1: { text: 'Die Achsenspiegelung ist längentreu: Entsprechende Seiten von Original- und Bilddreieck sind gleich lang.', formula: null },
+    hint2: { text: 'Übertrage die beiden bekannten Seitenlängen auf das Bilddreieck und ziehe sie vom Umfang ab.', formula: null },
+    solution: [
+      satz(`Wegen der Längentreue ist die Seite von A′ nach B′ ebenfalls ${ab} cm und die Seite von B′ nach C′ ebenfalls ${bc} cm lang.`),
+      { text: 'Fehlende Seite aus dem Umfang:', formula: `${umfang}\\,\\text{cm} - ${ab}\\,\\text{cm} - ${bc}\\,\\text{cm} = ${ca}\\,\\text{cm}` },
+      satz(`Die Seite von C′ nach A′ ist ${ca} cm lang.`),
+    ],
+  };
+}
+
+function winkeltreue(rand: RandomSource): ZwDraft {
+  // Teilwinkel im Bilddreieck: Winkeltreue und Differenz zweier Winkel.
+  const alpha = rand.int(35, 120);
+  const teil = rand.int(10, alpha - 10);
+  const rest = alpha - teil;
+  return {
+    variant: 'winkeltreue',
+    params: { alpha, teil },
+    prompt: `Im Dreieck ABC ist der Winkel bei A ${alpha}° groß. Der Punkt D liegt auf der Seite von B nach C; der Winkel zwischen den Strecken von A nach B und von A nach D ist ${teil}° groß. Die ganze Figur wird an der Achse a gespiegelt. Wie groß ist der Winkel zwischen den Strecken von A′ nach D′ und von A′ nach C′? Gib das Ergebnis in Grad an.`,
+    antwort: { art: 'zahl', wert: rest },
+    hint1: { text: 'Die Achsenspiegelung ist winkeltreu: Entsprechende Winkel in Original- und Bildfigur sind gleich groß.', formula: null },
+    hint2: { text: 'Fertige eine Skizze an. Die Strecke von A nach D zerlegt den Winkel bei A in zwei Teilwinkel.', formula: null },
+    solution: [
+      { text: 'Zweiter Teilwinkel bei A im Dreieck ABC:', formula: `${alpha}^\\circ - ${teil}^\\circ = ${rest}^\\circ` },
+      satz(`Die Achsenspiegelung ist winkeltreu, der entsprechende Winkel in der Bildfigur ist also ebenfalls ${rest}° groß.`),
+    ],
   };
 }
 
 export const sym01 = zwGenerator(GENERATOR_ID, 'RS-M6-LB2', 6, [
   (r) => (r.int(0, 2) > 0 ? bildpunktKoordinate(r) : eigenschaft(r)),
   (r) => (r.bool() ? bildpunktWaehlen(r) : strecke(r)),
-  (r) => (r.bool() ? diagonal(r) : treue(r)),
+  (r) => (r.bool() ? diagonal(r) : r.bool() ? laengentreue(r) : winkeltreue(r)),
 ]);

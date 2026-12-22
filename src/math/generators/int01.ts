@@ -38,6 +38,12 @@ function level1Task(request: GeneratorRequest): OpTask {
   };
   const a = signCombo === 0 || signCombo === 2 ? magnitude(true) : -magnitude(false);
   const b = signCombo === 1 || signCombo === 2 ? magnitude(true) : -magnitude(false);
+  if (a >= 0 && b >= 0) {
+    // Zwei natürliche Zahlen: nur als Differenz mit kleinerem Minuenden (sonst reiner Grundschulstoff, AN-E2).
+    const [klein, gross] = a < b ? [a, b] : [b, a];
+    const subtrahend = gross === 0 ? 7 : gross;
+    return { values: [klein, subtrahend], ops: ['-'], result: klein - subtrahend };
+  }
   return { values: [a, b], ops: [op], result: evalChain([a, b], [op]) };
 }
 
@@ -57,38 +63,53 @@ function unitFor(variant: L2Variant): string {
     case 'hoehe':
       return 'm';
     case 'kontostand':
-      return 'Punkte';
+      return '€';
     case 'zahlengerade':
       return 'Felder';
   }
 }
 
+/** Plausible Werte je Sachkontext (Start und Ergebnis) und größte Änderung. */
+const L2_BEREICH: Readonly<Record<L2Variant, { readonly min: number; readonly max: number; readonly aenderung: number }>> = {
+  temperatur: { min: -18, max: 16, aenderung: 20 },
+  hoehe: { min: -95, max: -4, aenderung: 60 },
+  kontostand: { min: -90, max: 90, aenderung: 95 },
+  zahlengerade: { min: -50, max: 50, aenderung: 60 },
+};
+
 function level2Task(request: GeneratorRequest): L2Task {
   const rand = createRandom(`${GENERATOR_ID}|L2|${request.seed}`);
   const variant = rand.pick<L2Variant>(['temperatur', 'hoehe', 'kontostand', 'zahlengerade']);
-  const start = rand.int(-40, 40);
-  const op: '+' | '-' = rand.bool() ? '+' : '-';
-  const change = rand.int(1, 55);
-  const delta = op === '+' ? change : -change;
+  const { min, max, aenderung } = L2_BEREICH[variant];
+  const start = rand.int(min, max);
+  // Start oder Ergebnis ist negativ; Ergebnis bleibt im plausiblen Bereich.
+  const kandidaten: number[] = [];
+  for (let d = -aenderung; d <= aenderung; d++) {
+    const ziel = start + d;
+    if (Math.abs(d) >= 3 && ziel >= min && ziel <= max && (start < 0 || ziel < 0)) {
+      kandidaten.push(d);
+    }
+  }
+  const delta = rand.pick(kandidaten);
   const result = start + delta;
   const values = [start, delta];
   const ops: ('+' | '-')[] = ['+'];
   const changeText = `${formatInteger(delta)} ${unitFor(variant)}`;
   const prompts: Record<L2Variant, string> = {
     temperatur: `Die Temperatur beträgt am Morgen ${formatInteger(start)} °C. Im Laufe des Vormittags ändert sie sich um ${changeText}. Wie hoch ist die Temperatur anschließend? Gib das Ergebnis in °C an.`,
-    hoehe: `Ein Wanderer befindet sich auf ${formatInteger(start)} m über dem Meeresspiegel. Im Laufe des Tages ändert sich seine Höhe um ${changeText}. Auf welcher Höhe befindet er sich anschließend? Gib das Ergebnis in m an.`,
-    kontostand: `Ein Konto hat einen rein mathematischen Stand von ${formatInteger(start)} Punkten. Durch eine Buchung ändert sich der Stand um ${changeText}. Wie hoch ist der neue Stand? Gib das Ergebnis in Punkten an.`,
+    hoehe: `Ein Tauchboot befindet sich auf einer Höhe von ${formatInteger(start)} m (bezogen auf den Meeresspiegel). Dann ändert sich seine Höhe um ${changeText}. Auf welcher Höhe befindet es sich anschließend? Gib das Ergebnis in m an.`,
+    kontostand: `Der Kontostand eines Girokontos beträgt ${formatInteger(start)} €. Durch eine Buchung ändert er sich um ${changeText}. Wie hoch ist der neue Kontostand? Gib das Ergebnis in € an.`,
     zahlengerade: `Eine Spielfigur steht auf dem Feld ${formatInteger(start)} einer Zahlengeraden. Sie bewegt sich um ${changeText}. Auf welchem Feld steht sie anschließend? Gib das Ergebnis als Zahl an.`,
   };
   const units: Record<L2Variant, string | null> = {
     temperatur: '°C',
     hoehe: 'm',
-    kontostand: 'Punkte',
+    kontostand: '€',
     zahlengerade: null,
   };
   const nouns: Record<L2Variant, string> = {
     temperatur: 'Die Temperatur beträgt anschließend',
-    hoehe: 'Der Wanderer befindet sich anschließend auf',
+    hoehe: 'Das Tauchboot befindet sich anschließend auf einer Höhe von',
     kontostand: 'Der neue Kontostand beträgt',
     zahlengerade: 'Die Spielfigur steht anschließend auf dem Feld',
   };

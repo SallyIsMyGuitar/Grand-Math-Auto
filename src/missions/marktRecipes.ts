@@ -38,7 +38,7 @@ const AUFTRAEGE: readonly MarktAuftrag[] = [
     szene: 'markt-blumen',
     topicId: null,
     title: 'Sträuße und Bündel',
-    description: 'Frau Tulpe bindet Sträuße: Multipliziere und dividiere und rechne nach „Punkt vor Strich“.',
+    description: 'Frau Tulpe führt die Kasse am Blumenstand: Rechne mit Einnahmen und Ausgaben und nach „Punkt vor Strich“.',
     generators: ['M05-INT-02', 'M05-INT-03'],
   },
   {

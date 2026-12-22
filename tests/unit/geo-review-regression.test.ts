@@ -88,7 +88,8 @@ describe('K02 Raster', () => {
     const spalten = t.params['spalten'] as number[];
     const linien = d.split('M').filter(Boolean);
     expect(linien).toHaveLength(spalten.length + 1 + Math.max(...spalten) + 1);
-    expect(f.raster).toBe(1);
+    // Rasterweite = Kantenlänge eines Kästchens (2 bis 5 cm)
+    expect(f.raster).toBe(t.params['kaestchen']);
     // Raster ist auf die Figur zugeschnitten
     expect(r.svg).toMatch(/<clipPath id="k02-raster">/);
     expect(r.svg).toMatch(/clip-path="url\(#k02-raster\)"/);

@@ -232,7 +232,7 @@ Auftrag des Game Directors: Die Mathematikaufgaben der NPCs sollen zu ihrer Umge
 
 **Prüfung.** Die Rezepte bleiben angeboten (NS-E3), gelten aber mit den neuen Texten erst nach Abnahme der Prüfvorlage als fachlich geprüft. Prüfvorlage aller 40 Orts-Aufträge: `ns/pruefvorlage-npc-aufgaben-gesamt.pdf` im Projektordner (einzeln unter `ns/pruefvorlage-npc/`). Tests: `tests/unit/missions-szenen.test.ts`.
 
-**Offen.** Befund am Generator M05-GRO-05 Niveau 1 „teilen“: kann zweimal dieselbe Menge liefern (die Szenen verwerfen solche Aufgaben, der Generator ist unverändert).
+Der Befund am Generator M05-GRO-05 Niveau 1 (zweimal dieselbe Menge) ist mit AN-1 behoben.
 
 ## NS-2 Szenen für die neuen Gebäude und die Spezialmissionen (NS-A2, NS-E4, NS-E5, 21.12.2026)
 Folge zu NS-1: Auch die 35 Aufträge der neuen Gebäude (GZ) und die Aufgabenschritte der Spezialmissionen bekommen eine Szene. Technik wie NS-1 (nur Niveau 1, Zahlen und Antworten unverändert, unpassende Ziehungen werden neu gezogen).

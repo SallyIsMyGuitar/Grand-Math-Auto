@@ -19,14 +19,14 @@ const GENERATOR_ID = 'M05-DAT-02';
 interface Kontext {
   readonly id: string;
   readonly titel: string;
-  readonly gruppe: string; // „Kinder der Klasse 5a“
+  readonly gruppe: string; // „Kinder der Klasse 7a“
   readonly ding: string; // „Kinder“
   readonly kategorien: readonly string[];
   readonly frage: (k: string) => string; // „kommen mit dem Bus“
 }
 
 const KONTEXTE: readonly Kontext[] = [
-  { id: 'schulweg', titel: 'Schulweg der Klasse 5a', gruppe: 'Kinder der Klasse 5a', ding: 'Kinder', kategorien: ['Fahrrad', 'Bus', 'zu Fuß', 'Auto'], frage: (k) => (k === 'zu Fuß' ? 'kommen zu Fuß' : `kommen mit dem ${k}`) },
+  { id: 'schulweg', titel: 'Schulweg der Klasse 7a', gruppe: 'Kinder der Klasse 7a', ding: 'Kinder', kategorien: ['Fahrrad', 'Bus', 'zu Fuß', 'Auto'], frage: (k) => (k === 'zu Fuß' ? 'kommen zu Fuß' : `kommen mit dem ${k}`) },
   { id: 'obst', titel: 'Lieblingsobst', gruppe: 'befragten Kinder', ding: 'Kinder', kategorien: ['Apfel', 'Banane', 'Erdbeere', 'Kirsche'], frage: (k) => `haben ${k === 'Apfel' ? 'den Apfel' : `die ${k}`} als Lieblingsobst genannt` },
   { id: 'pause', titel: 'Pausenverkauf am Montag', gruppe: 'verkauften Pausenbrote', ding: 'Pausenbrote', kategorien: ['Brezen', 'Käsesemmeln', 'Vollkornbrote', 'Wurstsemmeln'], frage: (k) => `waren ${k}` },
   { id: 'verein', titel: 'Abteilungen im Sportverein', gruppe: 'Mitglieder', ding: 'Mitglieder', kategorien: ['Fußball', 'Turnen', 'Tennis', 'Leichtathletik'], frage: (k) => `sind in der Abteilung ${k}` },
