@@ -1,10 +1,10 @@
-// Räume von Achsenburg und Wurzelburg (W3-6, W4-6) im Normrahmen von `rooms.ts`. Übernommene Raumtypen aus Zahlenheim
+// Räume der Welten 2 bis 4 (W2-7, W3-6, W4-6) im Normrahmen von `rooms.ts`. Übernommene Raumtypen aus Zahlenheim
 // (`innen-…`) erhalten je Stadt eigene Böden und Wandfarben, damit jede Stadt ihren eigenen Ton behält.
 import { ROOM_DESIGNS, type RoomDesign } from './rooms';
 
 const LAEUFER = ['laeufer', 136, 164, 48, 28] as const;
 
-export const RAEUME_WELT34: Readonly<Record<string, RoomDesign>> = {
+export const RAEUME_WELTEN: Readonly<Record<string, RoomDesign>> = {
   'raum-burgsaal': {
     floor: { art: 'stein', base: 'S4', muster: 'S3' },
     wall: 'N6',
@@ -213,16 +213,138 @@ export const RAEUME_WELT34: Readonly<Record<string, RoomDesign>> = {
     npc: [160, 56],
     extras: [[54, 76], [230, 110]],
   },
+  // Termstadt (W2-7)
+  'raum-archiv': {
+    floor: { art: 'dielen', base: 'H3', muster: 'H2' },
+    wall: 'S4',
+    furniture: [['aktenschrank', 0, 0, 100, 18], ['aktenschrank', 110, 0, 100, 18], ['aktenschrank', 220, 0, 100, 18], ['buecherregal', 0, 46, 14, 100], ['buecherregal', 306, 46, 14, 100], ['lesetisch', 110, 50, 100, 34], ['kiste', 30, 150, 28, 28], ['kiste', 262, 150, 28, 28]],
+    decor: [['teppich', 96, 40, 128, 56], LAEUFER],
+    npc: [160, 34],
+    extras: [[60, 100], [252, 100]],
+  },
+  'raum-kaufhaus': {
+    floor: { art: 'fliesen', base: 'N8', muster: 'W4' },
+    wall: 'W2',
+    furniture: [['kasse', 126, 34, 68, 22], ['regal', 0, 0, 110, 16], ['regal', 210, 0, 110, 16], ['regal', 16, 50, 70, 16], ['regal', 234, 50, 70, 16], ['regal', 16, 92, 70, 16], ['regal', 234, 92, 70, 16], ['spiegel', 0, 120, 10, 60], ['pflanze', 296, 160, 18, 18]],
+    decor: [['preistafel', 120, -14, 80, 12], ['wimpel', 40, -14, 20, 12], ['wimpel', 260, -14, 20, 12], LAEUFER],
+    npc: [160, 76],
+    extras: [[50, 80], [216, 130]],
+  },
+  'raum-buchladen': {
+    floor: { art: 'dielen', base: 'H4', muster: 'H3' },
+    wall: 'E4',
+    furniture: [['buecherregal', 0, 0, 130, 16], ['buecherregal', 190, 0, 130, 16], ['buecherregal', 0, 40, 14, 90], ['buecherregal', 306, 40, 14, 90], ['kasse', 220, 44, 60, 22], ['tischrund', 40, 60, 30, 30], ['bank', 24, 150, 60, 14]],
+    decor: [['fenster', 142, -14, 36, 12], ['teppich', 24, 44, 64, 62], LAEUFER],
+    npc: [250, 86],
+    extras: [[90, 100], [110, 40]],
+  },
+  'raum-planetarium': {
+    floor: { art: 'teppichboden', base: 'B2', muster: 'B3' },
+    wall: 'B2',
+    furniture: [['globus', 142, 20, 36, 36], ['buecherregal', 0, 0, 90, 16], ['fernrohr', 250, 12, 50, 34], ['bank', 24, 80, 60, 14], ['bank', 236, 80, 60, 14], ['bank', 24, 120, 60, 14], ['bank', 236, 120, 60, 14]],
+    decor: [['stadtplan', 30, -14, 56, 12], ['stadtplan', 234, -14, 56, 12], ['teppich', 110, 8, 100, 62], LAEUFER],
+    npc: [160, 78],
+    extras: [[100, 104], [218, 50]],
+  },
+  'raum-gasthof': {
+    floor: { art: 'dielen', base: 'E3', muster: 'E2' },
+    wall: 'E4',
+    furniture: [['bar', 90, 34, 140, 22], ['regal', 100, 0, 120, 14], ['ofen', 0, 0, 60, 30], ['esstisch', 20, 70, 50, 30], ['esstisch', 250, 70, 50, 30], ['esstisch', 20, 136, 50, 30], ['esstisch', 250, 136, 50, 30], ['fass', 284, 4, 28, 28]],
+    decor: [['bild', 66, -14, 28, 12], ['fenster', 240, -14, 36, 12], LAEUFER],
+    npc: [160, 76],
+    extras: [[92, 110], [230, 112]],
+  },
+  'raum-lokschuppen': {
+    floor: { art: 'estrich', base: 'N6', muster: 'N5' },
+    wall: 'N5',
+    furniture: [['kessel', 20, 24, 170, 50], ['werkbank', 220, 0, 100, 22], ['werkzeugwagen', 270, 50, 34, 24], ['oelfass', 6, 130, 24, 24], ['oelfass', 34, 130, 24, 24], ['kiste', 284, 140, 30, 28]],
+    decor: [['fahrspur', 0, 34, 320, 4], ['fahrspur', 0, 62, 320, 4], ['werkzeugwand', 230, -14, 80, 12], ['oelfleck', 90, 84, 28, 16], ['uhr', 40, -14, 12, 12], LAEUFER],
+    npc: [226, 60],
+    extras: [[90, 104], [244, 116]],
+  },
+  'raum-sparkasse': {
+    floor: { art: 'stein', base: 'N8', muster: 'N7' },
+    wall: 'R2',
+    furniture: [['schalter', 20, 36, 90, 22], ['schalter', 210, 36, 90, 22], ['tresor', 136, 0, 48, 34], ['automat', 0, 110, 20, 30], ['automat', 0, 146, 20, 30], ['pflanze', 296, 160, 18, 18], ['bank', 256, 106, 56, 14]],
+    decor: [['preistafel', 30, -14, 70, 12], ['uhr', 254, -14, 12, 12], ['laeufer', 140, 40, 40, 152]],
+    npc: [64, 78],
+    extras: [[250, 84], [60, 140]],
+  },
+  'raum-stadion': {
+    floor: { art: 'hallenboden', base: 'G3', muster: 'N7' },
+    wall: 'G3',
+    furniture: [['spinde', 0, 0, 100, 18], ['spinde', 220, 0, 100, 18], ['pokalvitrine', 116, 0, 88, 16], ['bank', 20, 60, 70, 14], ['bank', 230, 60, 70, 14], ['ballwagen', 280, 130, 34, 24], ['tischrund', 24, 116, 28, 28]],
+    decor: [['wimpel', 40, -14, 20, 12], ['wimpel', 260, -14, 20, 12], ['tafel', 130, -14, 60, 12], LAEUFER],
+    npc: [160, 50],
+    extras: [[104, 96], [240, 104]],
+  },
+  'raum-turnhalle': {
+    floor: { art: 'hallenboden', base: 'H4', muster: 'H3' },
+    wall: 'W4',
+    furniture: [['turnkasten', 50, 50, 40, 26], ['bank', 220, 6, 70, 14], ['ballwagen', 280, 40, 34, 24], ['bank', 4, 110, 14, 70], ['bank', 302, 110, 14, 70]],
+    decor: [['sprossenwand', 6, -14, 120, 12], ['turnmatte', 200, 80, 70, 34], ['basketballkorb', 142, -14, 36, 14], ['uhr', 190, -14, 12, 12], LAEUFER],
+    npc: [160, 60],
+    extras: [[70, 110], [236, 56]],
+  },
+  'raum-spedition': {
+    floor: { art: 'hallenboden', base: 'N6', muster: 'N5' },
+    wall: 'B3',
+    furniture: [['schalter', 30, 40, 90, 22], ['hochregal', 200, 0, 120, 20], ['palette', 214, 50, 40, 36], ['palette', 266, 50, 40, 36], ['aktenschrank', 0, 0, 60, 18], ['stapler', 262, 120, 44, 30], ['kiste', 6, 140, 30, 28]],
+    decor: [['stadtplan', 70, -14, 80, 12], ['warnlinie', 200, 24, 120, 4], ['warnlinie', 200, 96, 120, 4], LAEUFER],
+    npc: [76, 80],
+    extras: [[230, 112], [60, 130]],
+  },
+  'raum-container': {
+    floor: { art: 'estrich', base: 'N6', muster: 'N5' },
+    wall: 'N7',
+    furniture: [['container', 0, 0, 100, 34], ['container', 220, 0, 100, 34], ['container', 0, 52, 80, 34], ['container', 240, 52, 80, 34], ['werkbank', 116, 0, 88, 20], ['farben', 10, 140, 50, 20], ['palette', 266, 134, 40, 36]],
+    decor: [['warnlinie', 0, 40, 100, 4], ['warnlinie', 220, 40, 100, 4], LAEUFER],
+    npc: [160, 44],
+    extras: [[96, 110], [226, 110]],
+  },
+  'raum-wasserturm': {
+    floor: { art: 'stein', base: 'N6', muster: 'N5' },
+    wall: 'B3',
+    furniture: [['kessel', 100, 6, 120, 50], ['schaltschrank', 0, 0, 60, 18], ['schaltschrank', 260, 0, 60, 18], ['fass', 6, 80, 30, 30], ['pult', 252, 80, 56, 22], ['kiste', 6, 140, 30, 28]],
+    decor: [['warnlinie', 90, 62, 140, 4], ['uhr', 70, -14, 12, 12], ['fenster', 226, -14, 28, 12], LAEUFER],
+    npc: [160, 80],
+    extras: [[66, 104], [240, 124]],
+  },
+  'raum-werft': {
+    floor: { art: 'estrich', base: 'N7', muster: 'N6' },
+    wall: 'W2',
+    furniture: [['boot', 60, 30, 200, 48], ['werkbank', 0, 0, 90, 20], ['bretter', 230, 0, 90, 18], ['farben', 276, 60, 40, 20], ['fass', 6, 120, 26, 26], ['palette', 270, 130, 40, 36]],
+    decor: [['werkzeugwand', 6, -14, 80, 12], ['rettungsring', 154, -14, 12, 12], ['fenster', 240, -14, 40, 12], ['oelfleck', 60, 100, 24, 14], LAEUFER],
+    npc: [160, 92],
+    extras: [[60, 100], [238, 104]],
+  },
+  'raum-geheimgang': {
+    floor: { art: 'stein', base: 'S3', muster: 'S2' },
+    wall: 'S2',
+    furniture: [['saeule', 104, 4, 20, 20], ['saeule', 196, 4, 20, 20], ['saeule', 60, 44, 20, 20], ['saeule', 240, 44, 20, 20], ['kerze', 20, 10, 10, 10], ['kerze', 290, 10, 10, 10], ['bretter', 4, 60, 44, 20], ['bretter', 272, 60, 44, 20], ['kiste', 6, 140, 34, 30], ['kiste', 44, 150, 24, 22], ['laterne', 296, 150, 12, 12]],
+    decor: [LAEUFER],
+    npc: [160, 40],
+    extras: [[90, 90], [234, 90]],
+  },
+  'raum-brueckenkeller': {
+    floor: { art: 'stein', base: 'N5', muster: 'N4' },
+    wall: 'N5',
+    furniture: [['saeule', 20, 30, 28, 28], ['saeule', 88, 30, 28, 28], ['saeule', 146, 6, 28, 28], ['saeule', 204, 30, 28, 28], ['saeule', 272, 30, 28, 28], ['fass', 6, 120, 28, 28], ['fass', 38, 120, 28, 28], ['kiste', 280, 130, 32, 28], ['laterne', 70, 6, 12, 12], ['laterne', 246, 6, 12, 12]],
+    decor: [LAEUFER],
+    npc: [160, 64],
+    extras: [[80, 90], [240, 92]],
+  },
 };
 
 const TON = {
+  termstadt: { wall: 'W2', dielen: ['H4', 'H3'], stein: ['S4', 'S3'] },
   achsenburg: { wall: 'N8', dielen: ['N7', 'N6'], stein: ['N8', 'W4'] },
   wurzelburg: { wall: 'E3', dielen: ['H2', 'H1'], stein: ['S3', 'S2'] },
 } as const;
 
-/** Raum eines Orts: eigener Raum der Welten 3/4 oder ein Raumtyp aus Zahlenheim im Ton der Stadt. */
+/** Raum eines Orts: eigener Raum der Welten 2 bis 4 oder ein Raumtyp aus Zahlenheim im Ton der Stadt. */
 export function raumFuer(welt: keyof typeof TON, raum: string): RoomDesign | undefined {
-  const eigen = RAEUME_WELT34[raum];
+  const eigen = RAEUME_WELTEN[raum];
   if (eigen) return eigen;
   const d = ROOM_DESIGNS[raum];
   if (!d) return undefined;

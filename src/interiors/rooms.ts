@@ -23,7 +23,9 @@ export type FurnitureKind =
   | 'feuerwehrauto' | 'bus' | 'fahrrad' | 'pflanzentisch' | 'mischpult' | 'druckmaschine' | 'solarmodul' | 'getraenkekisten'
   | 'postfach' | 'angel' | 'foerderband'
   // W3-6, W4-6: Achsenburg und Wurzelburg
-  | 'spiegel' | 'ritter' | 'wurzel' | 'tropfstein' | 'fernrohr' | 'schaltschrank' | 'boot' | 'saeule' | 'laterne';
+  | 'spiegel' | 'ritter' | 'wurzel' | 'tropfstein' | 'fernrohr' | 'schaltschrank' | 'boot' | 'saeule' | 'laterne'
+  // Termstadt (W2-7)
+  | 'kessel' | 'tresor' | 'container';
 
 /** Nicht kollidierende Deko: Bodenflächen und Wandschmuck (Wand: v < 0). */
 export type DecorKind =

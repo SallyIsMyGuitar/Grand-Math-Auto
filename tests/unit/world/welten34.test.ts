@@ -1,16 +1,17 @@
-// Welten 3 und 4 (W3-2, W4-2): Karten, Räume, Lehrkräfte und Orte.
+// Welten 2 bis 4 (W2-7, W3-2, W4-2): Karten, Räume, Lehrkräfte und Orte.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ACHSENBURG_TEACHER_CHARACTERS, WURZELBURG_TEACHER_CHARACTERS } from '../../../src/characters';
+import { ACHSENBURG_TEACHER_CHARACTERS, TERMSTADT_TEACHER_CHARACTERS, WURZELBURG_TEACHER_CHARACTERS } from '../../../src/characters';
 import { PLAYER, PROVIDER_REACH } from '../../../src/config';
-import { ENTERABLE_WELT34, ORTE_WELT34, deriveInteriors, type Interior } from '../../../src/interiors';
+import { ENTERABLE_WELTEN, ORTE_WELTEN, deriveInteriors, type Interior } from '../../../src/interiors';
 import { generateMissionTasks, getMissionDefinition, MissionController, npcRecipeId } from '../../../src/missions';
 import { circleOverlapsAny, segmentClear } from '../../../src/world/collision';
 import { GameCore, NO_INPUT } from '../../../src/game/core';
 import { buildPedestrianGrid, pedestrianCanInteractWith, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { planSvg } from '../../../src/world/analysis/planSvg';
+import { buildTermstadtSpec } from '../../../src/world/maps/termstadt';
 import { buildAchsenburgSpec, koordinate } from '../../../src/world/maps/achsenburg';
-import { ORTE_34 } from '../../../src/progress/orteWelten34';
+import { ORTE_FOLGEWELTEN } from '../../../src/progress/orteWelten';
 import { buildWurzelburgSpec } from '../../../src/world/maps/wurzelburg';
 import { WELT_LISTEN } from '../../../src/progress';
 import { loadWorld } from '../../../src/world/loadWorld';
@@ -33,11 +34,12 @@ function raumPunkte(i: Interior): { x: number; y: number }[] {
 }
 
 const WELTEN = [
-  { id: 'achsenburg', build: buildAchsenburgSpec, gebaeude: 110 },
-  { id: 'wurzelburg', build: buildWurzelburgSpec, gebaeude: 130 },
+  { id: 'termstadt', build: buildTermstadtSpec, gebaeude: 110, bereiche: 6, orte: 8, figuren: TERMSTADT_TEACHER_CHARACTERS },
+  { id: 'achsenburg', build: buildAchsenburgSpec, gebaeude: 110, bereiche: 9, orte: 12, figuren: ACHSENBURG_TEACHER_CHARACTERS },
+  { id: 'wurzelburg', build: buildWurzelburgSpec, gebaeude: 130, bereiche: 9, orte: 15, figuren: WURZELBURG_TEACHER_CHARACTERS },
 ] as const;
 
-describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
+describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude, bereiche, orte, figuren }) => {
   const spec = build();
   const analyse = analyzeWorldSpec(spec);
 
@@ -46,9 +48,9 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
     expect(build()).toEqual(spec);
   });
 
-  it('hat die geplante Größenordnung und neun Stadtbereiche', () => {
+  it('hat die geplante Größenordnung und Zahl der Stadtbereiche', () => {
     expect(spec.buildings!.length).toBeGreaterThanOrEqual(gebaeude);
-    expect(spec.areas).toHaveLength(9);
+    expect(spec.areas).toHaveLength(bereiche);
   });
 
   it('jedes Gebäude, jeder Platz, jede Straße und jedes Fahrzeug ist zu Fuß erreichbar', () => {
@@ -94,7 +96,9 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
     const { interiors, errors } = deriveInteriors(spec);
     expect(errors).toEqual([]);
     const beschriftet = spec.buildings!.filter((b) => b.style?.label && !b.style.label.startsWith('(')).map((b) => b.id);
-    expect([...new Set(interiors.flatMap((i) => i.doors.map((d) => d.buildingId)))].sort()).toEqual(beschriftet.sort());
+    // Türme der Stadtmauer tragen kein Schild; ihre Räume liegen hinter Zugangsrätseln.
+    const betretbar = new Set(interiors.flatMap((i) => i.doors.map((d) => d.buildingId)));
+    expect([...betretbar].filter((b) => !b.startsWith('bau-termstadt-torturm-')).sort()).toEqual(beschriftet.sort());
     const tueren = interiors.flatMap((i) => i.doors);
     expect(new Set(tueren.map((d) => d.id)).size).toBe(tueren.length);
     for (const d of tueren) expect(pedestrianCanStandAt(reach, d.outside), d.id).toBe(true);
@@ -115,7 +119,7 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
 
   it('jede Hauptperson bietet einen lösbaren Auftrag an, Gäste nur ein Gespräch', () => {
     const missionen = new MissionController();
-    for (const o of ORTE_WELT34.filter((x) => x.welt === id)) {
+    for (const o of ORTE_WELTEN.filter((x) => x.welt === id)) {
       expect(missionen.getOffer(o.person.id), o.person.id).not.toBeNull();
       expect(missionen.getOffer(o.gast.id)).toBeNull();
       const def = getMissionDefinition(npcRecipeId(o.person.id), 5);
@@ -124,7 +128,7 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
   });
 
   it('alle Lehrkräfte stehen im Freien, sind ansprechbar und halten Abstand zu Türen, Rätseln und voneinander', () => {
-    const map = loadWorld(spec, { characters: id === 'achsenburg' ? ACHSENBURG_TEACHER_CHARACTERS : WURZELBURG_TEACHER_CHARACTERS });
+    const map = loadWorld(spec, { characters: figuren });
     const reach = pedestrianReach(map, map.data.spawn, buildPedestrianGrid(map));
     const lehrkraefte = map.data.providers;
     expect(lehrkraefte.map((p) => p.id).sort()).toEqual([...WELT_LISTEN[id].teachers].sort());
@@ -146,13 +150,13 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
     const reach = pedestrianReach(map, map.data.spawn, buildPedestrianGrid(map));
     const { interiors } = deriveInteriors(spec);
     const fehler: string[] = [];
-    for (const o of ORTE_34.filter((x) => x.welt === id)) {
+    for (const o of ORTE_FOLGEWELTEN.filter((x) => x.welt === id)) {
       if (o.raetsel) {
         const raum = interiors.find((i) => i.id === o.raetsel!.raum);
         const d = raum?.doors[0];
         if (!d || Math.hypot(d.outside.x - o.x, d.outside.y - o.y) > 24) fehler.push(`${o.id}: Tür liegt bei ${JSON.stringify(d?.outside)}`);
         else if (!pedestrianCanInteractWith(map, reach, o)) fehler.push(`${o.id}: nicht ansprechbar`);
-        if (ENTERABLE_WELT34.find((b) => b.id === o.raetsel!.raum)?.sperrOrt !== o.id) fehler.push(`${o.id}: Raum nicht gesperrt`);
+        if (ENTERABLE_WELTEN.find((b) => b.id === o.raetsel!.raum)?.sperrOrt !== o.id) fehler.push(`${o.id}: Raum nicht gesperrt`);
       } else {
         let nah = false;
         for (let dx = -40; dx <= 40 && !nah; dx += 8) for (let dy = -40; dy <= 40 && !nah; dy += 8) nah = pedestrianCanStandAt(reach, { x: o.x + dx, y: o.y + dy });
@@ -160,13 +164,14 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude }) => {
       }
     }
     expect(fehler).toEqual([]);
-    expect(WELT_LISTEN[id].specialPlaces).toHaveLength(id === 'achsenburg' ? 12 : 15);
+    expect(WELT_LISTEN[id].specialPlaces).toHaveLength(orte);
   });
 
   it('hat einen Zug am Stadtrand', () => {
     const core = new GameCore(analyse.map!, { traffic: true });
     expect(core.marketVendors).toEqual([]);
     expect(core.leben!.zug).not.toBeNull();
+    if (id === 'termstadt') return; // Dort kreuzt keine Straße die Gleise.
     // Warnlichter am Bahnübergang hängen an diesen beiden Kennungen (scenes/leben/lebenView.ts).
     expect(spec.roads!.some((r) => r.id === 'bahnuebergang')).toBe(true);
     expect(spec.props!.some((p) => p.id === 'sperre-bahn')).toBe(true);

@@ -47,8 +47,8 @@ describe('Fortschritt je Welt', () => {
     expect([starCount(s.state), starCount(s.state, 'termstadt')]).toEqual([0, 1]);
     expect(stageUnlocked(s.state, 'termstadt-herr-ziffer', 2)).toBe(true);
     expect(stageUnlocked(s.state, 'herr-ziffer', 2)).toBe(false);
-    // Spezialmissionen gibt es in Termstadt noch nicht (W2-8): kein Hinweis darauf.
-    expect(s.events.map((e) => e.kind)).toEqual(['xp', 'star']);
+    // Der erste Stern schaltet die Spezialmission frei (W2-8).
+    expect(s.events.map((e) => e.kind)).toEqual(['xp', 'star', 'special_unlocked']);
   });
 
   it('jede Kennung gehört zu genau einer Welt, die reservierten Plätze reichen', () => {

@@ -2,9 +2,9 @@
 // Reine Daten: welches beschriftete Gebäude über welche Seite betreten wird, welche Raumvorlage der Innenraum nutzt und
 // welcher Aufgaben-NPC dort steht. Alle Personen sind fiktiv (N05); Lehrkräfte bleiben im Freien (Z09).
 
-import { ORTE_WELT34 } from './orteWelten34';
-import { ORTE_34 } from '../progress/orteWelten34';
-import { raumFuer } from './roomsWelten34';
+import { ORTE_WELTEN } from './orteWelten';
+import { ORTE_FOLGEWELTEN } from '../progress/orteWelten';
+import { raumFuer } from './roomsWelten';
 import type { RoomDesign } from './rooms';
 
 /** Seite des Gebäudegrundrisses, an der die Tür liegt. */
@@ -461,10 +461,10 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
   },
 ];
 
-/** W3-6, W4-6: betretbare Gebäude, Burgverliese und Wurzelgänge der Welten 3 und 4. */
-export const ENTERABLE_WELT34: readonly EnterableBuildingSpec[] = ORTE_WELT34.map((o) => {
+/** W2-7, W3-6, W4-6: betretbare Gebäude und verschlossene Räume der Welten 2 bis 4. */
+export const ENTERABLE_WELTEN: readonly EnterableBuildingSpec[] = ORTE_WELTEN.map((o) => {
   const design = raumFuer(o.welt, o.raum);
-  const sperrOrt = ORTE_34.find((p) => p.raetsel?.raum === o.id)?.id;
+  const sperrOrt = ORTE_FOLGEWELTEN.find((p) => p.raetsel?.raum === o.id)?.id;
   const look = [...o.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
   return {
     id: o.id,

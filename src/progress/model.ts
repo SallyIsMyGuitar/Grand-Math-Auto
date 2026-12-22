@@ -121,8 +121,8 @@ export function weltBegonnen(state: ProgressState, welt: WeltId): boolean {
   );
 }
 
-/** Welten, deren Lehrkräfte eine Spezialmission haben (Termstadt folgt mit W2-8). */
-export const WELTEN_MIT_SPEZIALMISSIONEN: readonly WeltId[] = ['zahlenheim', 'achsenburg', 'wurzelburg'];
+/** Welten, deren Lehrkräfte eine Spezialmission haben. */
+export const WELTEN_MIT_SPEZIALMISSIONEN: readonly WeltId[] = ['zahlenheim', 'termstadt', 'achsenburg', 'wurzelburg'];
 const hatSpezialmission = (teacherId: string): boolean =>
   WELTEN_MIT_SPEZIALMISSIONEN.some((w) => (WELT_LISTEN[w].teachers as readonly string[]).includes(teacherId));
 

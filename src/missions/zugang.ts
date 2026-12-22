@@ -2,7 +2,7 @@
 // verschiedenen, bereits freigegebenen Generatorfamilien; danach gilt der Ort als entdeckt (+50 XP). Kein Stern, keine
 // Aufgaben-XP, beliebig oft startbar, bis es gelöst ist. Die Gebäude bleiben geschlossen (G-E3).
 import { recipeEntries } from './definitions';
-import { ORTE_34 } from '../progress/orteWelten34';
+import { ORTE_FOLGEWELTEN } from '../progress/orteWelten';
 import type { MissionRecipe } from './types';
 
 /** Anbieter-ID der Tür eines Rätselorts. */
@@ -20,7 +20,7 @@ export interface ZugangsTuer {
 export const ZUGANGS_TUEREN: readonly ZugangsTuer[] = [
   { ortId: 'ort-besonderer-unterirdisch', name: 'Alte Kellertür', text: 'Eine schwere Tür im Hang. Auf dem Schloss sind drei Aufgaben eingeritzt. Wer alle bearbeitet, bekommt sie auf.' },
   { ortId: 'ort-besonderer-labor', name: 'Verschlossener Laboreingang', text: 'Ein Zahlenschloss sichert den Eingang. Daneben hängt ein Zettel mit drei Aufgaben.' },
-  ...ORTE_34.flatMap((o) => (o.raetsel ? [{ ortId: o.id, name: o.raetsel.titel, text: o.raetsel.tuer }] : [])),
+  ...ORTE_FOLGEWELTEN.flatMap((o) => (o.raetsel ? [{ ortId: o.id, name: o.raetsel.titel, text: o.raetsel.tuer }] : [])),
 ];
 
 const zugang = (ortId: string, title: string, description: string, ids: Parameters<typeof recipeEntries>[0]): MissionRecipe => ({
@@ -46,5 +46,5 @@ const zugang = (ortId: string, title: string, description: string, ids: Paramete
 export const zugangsRezepte: readonly MissionRecipe[] = [
   zugang('ort-besonderer-unterirdisch', 'Das Kellerschloss', 'Drei Aufgaben öffnen den alten Eiskeller: ganze Zahlen, Größen und Brüche.', ['M05-INT-01', 'M05-GRO-02', 'M06-FRAC-01']),
   zugang('ort-besonderer-labor', 'Das Zahlenschloss', 'Drei Aufgaben öffnen das Labor: Terme, Zuordnungen und Flächen.', ['M06-ALG-01', 'M06-PROP-01', 'M05-GEO-01']),
-  ...ORTE_34.flatMap((o) => (o.raetsel ? [zugang(o.id, o.raetsel.titel, `Drei Aufgaben öffnen den Weg: ${o.name}.`, o.raetsel.familien)] : [])),
+  ...ORTE_FOLGEWELTEN.flatMap((o) => (o.raetsel ? [zugang(o.id, o.raetsel.titel, `Drei Aufgaben öffnen den Weg: ${o.name}.`, o.raetsel.familien)] : [])),
 ];

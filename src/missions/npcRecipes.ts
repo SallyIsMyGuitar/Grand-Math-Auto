@@ -10,7 +10,7 @@
 
 import type { GeneratorId } from '../math/types';
 import type { MissionRecipe } from './types';
-import { ORTE_WELT34 } from '../interiors/orteWelten34';
+import { ORTE_WELTEN } from '../interiors/orteWelten';
 
 interface NpcAuftrag {
   readonly npc: string;
@@ -673,10 +673,10 @@ export const npcMissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.map((a) => 
 }));
 
 /**
- * W3-6, W4-6: Aufträge der Personen in Achsenburg und Wurzelburg. Angeboten mit vorläufigen Texten (wie GZ-E4); die Aufgaben
+ * W2-7, W3-6, W4-6: Aufträge der Personen in Termstadt, Achsenburg und Wurzelburg. Angeboten mit vorläufigen Texten (wie GZ-E4); die Aufgaben
  * stammen aus abgenommenen Familien der Stufe 1. Kein Stern (G-E4).
  */
-export const welt34MissionRecipes: readonly MissionRecipe[] = ORTE_WELT34.map((o) => ({
+export const weltMissionRecipes: readonly MissionRecipe[] = ORTE_WELTEN.map((o) => ({
   id: npcRecipeId(o.person.id),
   type: 'math_challenge',
   providerId: o.person.id,

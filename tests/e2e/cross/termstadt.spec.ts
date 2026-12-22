@@ -1,5 +1,5 @@
 // W2-3 – Termstadt über die Weltenauswahl betreten, erkunden und zwischen den Welten wechseln.
-import { expect, frames, snap, teleport, test } from '../helpers';
+import { expect, frames, gebaeude, snap, teleport, test } from '../helpers';
 import type { Page } from '@playwright/test';
 import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
 import { typedRaw } from '../../unit/overlayTyping';
@@ -77,5 +77,62 @@ test.describe('Termstadt (Welt 2)', () => {
       await ov('next').evaluate((el) => (el as HTMLElement).click());
     }
     await expect(ov('root')).toContainText('Stern');
+    await ov('continue').evaluate((el) => (el as HTMLElement).click());
+    await page.getByTestId('buch-button').click();
+    await page.getByRole('tab', { name: 'Lehrkräfte' }).click();
+    await expect(page.getByTestId('buch-lehrkraft-herr-unbekannt')).toContainText('„Fach Nummer x“: freigeschaltet');
+  });
+
+  test('W2-7: Kaufhaus betreten, Geheimgang erst nach dem Zugangsrätsel, Lastkahn beim Annähern entdeckt', async ({ page, keys }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    await waehle(page, 'welt-2');
+    const ov = (name: string) => page.locator(`[data-ov="${name}"]`);
+    const tuer = async (raum: string) => (await gebaeude(page)).doors.find((d) => d.interiorId === raum)!;
+    const imRaum = async (raum: string): Promise<boolean> => {
+      const { exit } = (await gebaeude(page)).interiors.find((i) => i.id === raum)!;
+      const { player } = await snap(page);
+      return Math.hypot(player.x - exit.x, player.y - exit.y) < 200;
+    };
+    const hinein = async (raum: string): Promise<void> => {
+      const d = await tuer(raum);
+      await teleport(page, d.x, d.y + 20);
+      await keys.hold('KeyW', 0.6);
+    };
+    const orte = () => page.evaluate(() => (window as any).__gma.fortschritt().places as string[]);
+
+    await hinein('innen-ts-kaufhaus');
+    await expect.poll(() => imRaum('innen-ts-kaufhaus')).toBe(true);
+    // Durch die Tür wieder ins Freie
+    const { exit } = (await gebaeude(page)).interiors.find((i) => i.id === 'innen-ts-kaufhaus')!;
+    await teleport(page, exit.x, exit.y - 24);
+    await keys.hold('KeyS', 0.6);
+    await expect.poll(() => imRaum('innen-ts-kaufhaus')).toBe(false);
+
+    await hinein('innen-ts-geheimgang');
+    expect(await imRaum('innen-ts-geheimgang')).toBe(false);
+    await expect(page.getByTestId('action1')).toContainText('Untersuchen', { timeout: 15_000 });
+    await frames(page, 3);
+    await page.keyboard.press('KeyE');
+    await expect(page.getByTestId('dialog-offer-title')).toHaveText('Die Tür im Westtor');
+    await page.getByTestId('dialog-accept').click();
+    await expect(ov('root')).toHaveCount(1);
+    for (let i = 0; i < 3; i++) {
+      for (let h = 0; h < 3; h++) await ov('help-button').evaluate((el) => (el as HTMLElement).click());
+      await ov('next').evaluate((el) => (el as HTMLElement).click());
+    }
+    await ov('continue').evaluate((el) => (el as HTMLElement).click());
+    await expect(ov('root')).toHaveCount(0);
+    expect(await orte()).toContain('ort-termstadt-geheimgang');
+    await hinein('innen-ts-geheimgang');
+    await expect.poll(() => imRaum('innen-ts-geheimgang')).toBe(true);
+
+    await page.reload();
+    await waehle(page, 'welt-2');
+    await teleport(page, 5810, 3000);
+    await expect.poll(orte).toContain('ort-termstadt-lastkahn');
+    expect(errors).toEqual([]);
   });
 });

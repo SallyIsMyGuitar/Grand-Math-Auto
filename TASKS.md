@@ -46,7 +46,8 @@ Stand: 21.12.2026
 | Texte und Porträts Termstadt | Begrüßungen, Buchhinweise und Namen der vier neuen Lehrkräfte abnehmen; Porträts für Zirkel, Pfeil, Zins, Kehrwert fehlen | `src/characters/termstadt.ts`, `src/progress/texte.ts` |
 | Termstadt auf dem iPad prüfen | Grafikspeicher und Bildrate der größeren Karte | `WORLD_TERMSTADT.md` 3 |
 | Prüfvorlagen Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | 36 Prüfvorlagen (`scripts/pruefvorlage.mjs`), Auftragstexte, Vernetzungseinstufung W2-E7; Aufträge bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
-| Gebäude, Orte, Spezialmissionen (W2-7 bis W2-9) | noch nicht beauftragt | `WORLD_TERMSTADT.md` 10 |
+| Gebäude, Orte, Spezialmissionen abnehmen (W2-7, W2-8) | Texte, Personenaufträge und zwölf Geschichten prüfen; bis dahin nur vorläufig angeboten (W2-E10) | `PRUEFVORLAGE_TERMSTADT.md` |
+| Offen aus W2-7 und W2-9 | eigene Begebenheiten und Belohnungsspiele, Fähre, Meisterabzeichen | `WORLD_TERMSTADT.md` 11 |
 
 ## Welten 3 und 4 Achsenburg und Wurzelburg
 | Punkt | Worum es geht | Verweis |

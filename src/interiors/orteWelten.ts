@@ -1,4 +1,4 @@
-// Betretbare Gebäude von Achsenburg und Wurzelburg (W3-6, W4-6) in einer Quelle: Raum, Personen und Auftrag je Gebäude.
+// Betretbare Gebäude der Welten 2 bis 4 (W2-7, W3-6, W4-6; Termstadt in `orteTermstadt.ts`) in einer Quelle: Raum, Personen und Auftrag je Gebäude.
 // Alle Personen und Betriebe sind fiktiv (N05). Aufgaben stammen aus vorhandenen, abgenommenen Generatorfamilien der
 // Jahrgangsstufen 5/6 auf Niveau 1; Namen, Texte und Zusammenstellung sind vorläufig bis zur Abnahme (wie GZ-E4).
 //
@@ -6,6 +6,8 @@
 
 import type { GeneratorId } from '../math/types';
 import type { DoorSide } from './catalog';
+import { TERMSTADT } from './orteTermstadt';
+import type { BlockWelt } from '../progress/welten';
 
 const ACHSENBURG = `
 rathaus|Rathaus|innen-rathaus|S|Bürgermeisterin Frau Null: Im Ursprung beginnt alles! So eröffne ich jede Rede. Danach kommen leider die Listen.|Stadtrat: Mein Büro liegt zwei Schritte links und fünf Schritte über dem Ursprung. Treppe inklusive.|Haushalt im Plus und Minus|rathaus|M05-INT-01 M05-INT-03
@@ -136,8 +138,8 @@ const KOENNEN: Partial<Record<GeneratorId, string>> = {
   'M06-SYM-02': 'Finde Symmetrieachsen',
 };
 
-export interface OrtWelt34 {
-  readonly welt: 'achsenburg' | 'wurzelburg';
+export interface OrtWelt {
+  readonly welt: BlockWelt;
   readonly id: string;
   readonly buildingId: string;
   readonly side: DoorSide;
@@ -153,16 +155,18 @@ const teile = (s: string): { name: string; text: string } => {
   return { name: s.slice(0, i), text: s.slice(i + 2) };
 };
 
-function lies(welt: OrtWelt34['welt'], text: string): OrtWelt34[] {
-  const kurz = welt === 'achsenburg' ? 'ab' : 'wb';
+function lies(welt: OrtWelt['welt'], text: string): OrtWelt[] {
+  const kurz = { termstadt: 'ts', achsenburg: 'ab', wurzelburg: 'wb' }[welt];
   return text.trim().split('\n').map((zeile) => {
     const [bau, label, raum, side, person, gast, title, szene, familien] = zeile.split('|') as [string, string, string, DoorSide, string, string, string, string, string];
-    const slug = `${kurz}-${bau}${side === 'S' || bau === 'sprungturm' ? '' : '-unten'}`;
+    // Termstadt trägt laufende Nummern in den Gebäudekennungen und deshalb einen eigenen Kurznamen.
+    const [name, gebaeude] = bau.split('=') as [string, string?];
+    const slug = gebaeude ? `${kurz}-${name}` : `${kurz}-${bau}${side === 'S' || bau === 'sprungturm' ? '' : '-unten'}`;
     const generators = familien.split(' ') as GeneratorId[];
     return {
       welt,
       id: `innen-${slug}`,
-      buildingId: `bau-${bau}`,
+      buildingId: gebaeude ? `bau-termstadt-${gebaeude}` : `bau-${bau}`,
       side,
       label,
       raum,
@@ -173,4 +177,4 @@ function lies(welt: OrtWelt34['welt'], text: string): OrtWelt34[] {
   });
 }
 
-export const ORTE_WELT34: readonly OrtWelt34[] = [...lies('achsenburg', ACHSENBURG), ...lies('wurzelburg', WURZELBURG)];
+export const ORTE_WELTEN: readonly OrtWelt[] = [...lies('achsenburg', ACHSENBURG), ...lies('wurzelburg', WURZELBURG), ...lies('termstadt', TERMSTADT)];

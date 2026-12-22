@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: Gebäude, Orte und Spezialmissionen (W2-7, W2-8, 22.12.2026)
+- 27 betretbare Räume: alle 24 beschrifteten Gebäude, dazu Kuppel der Sternwarte, Geheimgang und Brückenkeller; 15 neue Raumgestaltungen, je Raum eine Person mit Auftrag und ein Gast.
+- Acht besondere Orte (vier hinter Zugangsrätseln) und acht Entdeckungen; versunkene Mühle und gestrandeter Lastkahn sind auf der Karte sichtbar.
+- Zwölf Spezialmissionen, je Lehrkraft eine Geschichte (`src/missions/spezialTermstadt.ts`, `PRUEFVORLAGE_TERMSTADT.md`). **Vorläufig** angeboten (W2-E10), nicht abgenommen und nicht fachlich freigegeben.
+- Technik: Räume, Orte und Spezialmissionen der Welten 2 bis 4 laufen über gemeinsame Dateien (`orteWelten.ts`, `roomsWelten.ts`, `spezialWelten.ts`, vorher `…Welten34.ts`).
+
 ## Unveröffentlicht – Q16-Prüfung je Generatorfamilie (22.12.2026, nur Tests)
 - `tests/unit/q16-ggt.test.ts` prüft jede Generatorfamilie in einem eigenen Test statt alle in einem. Die Sammelprüfung überschritt mit 97 Familien in der CI das Zeitlimit von 5 s. Prüfumfang unverändert (200 Seeds × 3 Niveaus je Familie).
 

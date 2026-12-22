@@ -1,11 +1,25 @@
-// Orte der Karten Achsenburg und Wurzelburg: Standorte der Lehrkräfte (W3-5, W4-5; WORLD_ACHSENBURG.md 6,
-// WORLD_WURZELBURG.md 7) sowie besondere Orte und Entdeckungen aus `progress/orteWelten34.ts`.
-import { ORTE_34, type Welt34 } from '../../progress/orteWelten34';
+// Orte der Karten Termstadt, Achsenburg und Wurzelburg: Standorte der Lehrkräfte (WORLD_TERMSTADT.md 6,
+// WORLD_ACHSENBURG.md 6, WORLD_WURZELBURG.md 7) sowie besondere Orte und Entdeckungen aus `progress/orteWelten.ts`.
+import { ORTE_FOLGEWELTEN, type FolgeWelt } from '../../progress/orteWelten';
 import type { PlaceSpec } from '../spec/types';
 
 type Standort = readonly [person: string, name: string, x: number, y: number, note: string];
 
-const STANDORTE: Readonly<Record<Welt34, readonly Standort[]>> = {
+const STANDORTE: Readonly<Record<FolgeWelt, readonly Standort[]>> = {
+  termstadt: [
+    ['herr-ziffer', 'Herr Ziffer', 1320, 3348, 'Schulzentrum, Pausenhof'],
+    ['frau-bruchmann', 'Frau Bruchmann', 2784, 1464, 'Café an der Steinbrücke, Platzseite'],
+    ['herr-komma', 'Herr Komma', 2764, 1248, 'Kaufhaus, am x-Platz'],
+    ['frau-mass', 'Frau Maß', 680, 576, 'Sternwarte'],
+    ['herr-winkel', 'Herr Winkel', 5384, 1520, 'Bahnhofplatz'],
+    ['frau-kubik', 'Frau Kubik', 5560, 2958, 'Containerlager'],
+    ['herr-unbekannt', 'Herr Unbekannt', 3172, 1376, 'Stadtarchiv, am x-Platz'],
+    ['frau-zufall', 'Frau Zufall', 2596, 3010, 'Stadion, Osttor'],
+    ['frau-zirkel', 'Frau Zirkel', 680, 772, 'Aussichtsturm'],
+    ['herr-pfeil', 'Herr Pfeil', 4900, 2958, 'Speditionshof'],
+    ['herr-zins', 'Herr Zins', 4696, 1632, 'Sparkasse'],
+    ['frau-kehrwert', 'Frau Kehrwert', 930, 3660, 'Neubau-Baustelle'],
+  ],
   achsenburg: [
     ['herr-ziffer', 'Herr Ziffer', 5860, 2640, 'Schulzentrum, Schulhof'],
     ['frau-bruchmann', 'Frau Bruchmann', 3216, 3016, 'Café „Zum Steigungsdreieck“'],
@@ -49,9 +63,9 @@ const STANDORTE: Readonly<Record<Welt34, readonly Standort[]>> = {
 };
 
 /** Alle Orte einer Welt für die Karte. Vor der Ausstattung anlegen, damit sie frei bleiben. */
-export function placesFuer(welt: Welt34): PlaceSpec[] {
+export function placesFuer(welt: FolgeWelt): PlaceSpec[] {
   return [
     ...STANDORTE[welt].map(([person, name, x, y, note]): PlaceSpec => ({ id: `ort-${welt}-${person}`, kind: 'lehrkraft', name, ref: `${welt}-${person}`, x, y, note })),
-    ...ORTE_34.filter((o) => o.welt === welt).map(({ id, kind, name, x, y }): PlaceSpec => ({ id, kind, name, x, y, note: name })),
+    ...ORTE_FOLGEWELTEN.filter((o) => o.welt === welt).map(({ id, kind, name, x, y }): PlaceSpec => ({ id, kind, name, x, y, note: name })),
   ];
 }

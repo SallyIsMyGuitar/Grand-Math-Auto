@@ -14,7 +14,7 @@ export * from './ziele';
 export * from './zugang';
 export * from './spezial';
 export * from './spezialKatalog';
-export * from './spezialWelten34';
+export * from './spezialWelten';
 export * from './welten34Recipes';
 export * from './stufenRecipes';
 export * from './pool';

@@ -2,7 +2,7 @@
 // unentdeckte Lehrkräfte (N36, N78), Kurzfassungen der Spezialgebiete (E-08, GDD 14.2) und Ortsbeschreibungen (N79).
 // Fiktive Inhalte (N05); keine realen Personen, Marken oder Orte.
 
-import { ORTE_34 } from './orteWelten34';
+import { ORTE_FOLGEWELTEN } from './orteWelten';
 import type { TeacherId, ZahlenheimTeacherId } from './model';
 
 /** Rätselhafter Hinweis für die Silhouette einer noch unentdeckten Lehrkraft; verrät weder Namen noch genauen Standort. */
@@ -157,7 +157,7 @@ export const ORT_BESCHREIBUNGEN: Readonly<Record<string, string>> = {
   'ort-entdeckung-weiher': 'Am Hofweg liegt der Weiher. Die Frösche quaken hier fast im Takt.',
   'ort-entdeckung-linde': 'Die alte Linde ist älter als die Schule. Ihr Stamm lässt sich kaum umarmen.',
   'ort-entdeckung-grenzstein': 'Ein verwitterter Stein mit eingemeißelten Zahlen. Wer hat ihn wohl hier gesetzt?',
-  ...Object.fromEntries(ORTE_34.map((o) => [o.id, o.text])),
+  ...Object.fromEntries(ORTE_FOLGEWELTEN.map((o) => [o.id, o.text])),
 };
 
 /** Namen aller Entdeckungsorte je Welt: Das Buch zeigt auch Orte aus Welten, deren Karte gerade nicht geladen ist. */
@@ -174,5 +174,5 @@ export const ORT_NAMEN: Readonly<Record<string, string>> = {
   'ort-entdeckung-weiher': 'Weiher am Hofweg',
   'ort-entdeckung-linde': 'Alte Linde am Spielplatz',
   'ort-entdeckung-grenzstein': 'Alter Grenzstein am Südhang',
-  ...Object.fromEntries(ORTE_34.map((o) => [o.id, o.name])),
+  ...Object.fromEntries(ORTE_FOLGEWELTEN.map((o) => [o.id, o.name])),
 };

@@ -1,6 +1,6 @@
 import type { RectSpec, WorldSpecV2 } from '../../spec/types';
 import { Ausstatter, StadtBau } from '../stadtbau';
-import { placesFuer } from '../orteWelten34';
+import { placesFuer } from '../orteWelten';
 
 /**
  * Achsenburg (Welt 3, W3-2): Koordinatenstadt am Burgberg nach `docs/achsenburg/stadtplan-skizze.png` und AB-E1. Neun Stadtbereiche um den Ursprung;

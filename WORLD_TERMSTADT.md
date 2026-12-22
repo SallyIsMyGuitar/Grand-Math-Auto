@@ -1,8 +1,8 @@
 # Spielwelt Termstadt (Welt 2) – Weltkonzept
 
-**Stand:** 21.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), die zwölf Lehrkräfte stehen an ihren Standorten; ihre 36 Aufträge sind vorläufig angeboten (W2-E8); besondere Orte, Innenräume und Spezialmissionen fehlen noch · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
+**Stand:** 22.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), die zwölf Lehrkräfte stehen an ihren Standorten; ihre 36 Aufträge sind vorläufig angeboten (W2-E8); 27 Innenräume, 16 Orte und zwölf Spezialmissionen sind gebaut (W2-7, W2-8), ebenfalls vorläufig und nicht abgenommen (W2-E10) · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt sind die Karte (Abschnitt 2.1) und die Lehrkraft-Aufträge, alles Übrige ist Planung. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
+Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt sind die Karte (Abschnitt 2.1), die Lehrkraft-Aufträge, Innenräume, Orte (Abschnitt 8) und Spezialmissionen (Texte in `PRUEFVORLAGE_TERMSTADT.md`), alles Übrige ist Planung. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
 
 **Lesart der Kennzeichen:** ohne Kennzeichen = abgenommene Planung (W2-F1); **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W2-3) oder später entschieden.
 
@@ -51,7 +51,8 @@ Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.
 - **Neubausiedlung:** Schachbrett mit Wohnblöcken, Schulzentrum, Spielplatz und Bauplatz.
 - **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
 - **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
-- **Noch nicht enthalten:** Aufträge, besondere Orte, betretbare Gebäude, Fähre, Kräne, Unterführung, Funkantenne.
+- **Innenräume (W2-7):** Alle 24 beschrifteten Gebäude sind betretbar, dazu die Kuppel der Sternwarte und zwei Türme der Stadtmauer (Geheimgang, Brückenkeller). Je Raum eine Person mit Auftrag aus Familien der Jahrgangsstufen 5/6 (Niveau 1, ohne Stern) und ein Gast. Quelle: `src/interiors/orteTermstadt.ts`, `src/interiors/roomsWelten.ts`.
+- **Noch nicht enthalten:** Fähre, Kräne, Unterführung, Funkantenne, eigene Belohnungsspiele und Begebenheiten, Meisterabzeichen.
 
 ## 3. Größenrichtwerte (W-E6)
 | Größe | Richtwert | Zum Vergleich Zahlenheim |
@@ -101,21 +102,21 @@ Verteilung: Altstadt 3, Burgberg 2, Bahnhofsviertel 2, Neubausiedlung 2, Gewerbe
 - Start beim ersten Betreten auf dem x-Platz in der Altstadt (N52).
 - Kartengrenzen: Wald hinter dem Burgberg, Flussein- und -auslauf mit Wehr und Schilf, Bahntunnel, gesperrte Ausfallstraßen (N35).
 
-## 8. Entdeckungen (Richtwerte)
-**Acht besondere Orte** (N33; Voraussetzung für das Meisterabzeichen von Termstadt). **Beispiele, Festlegung beim Levelentwurf:**
+## 8. Entdeckungen
+**Acht besondere Orte** (N33; Voraussetzung für das Meisterabzeichen von Termstadt). Gebaut in W2-7 (`src/progress/orteWelten.ts`):
 
-| Ort (Beispiel) | Zugang |
+| Ort | Zugang |
 |---|---|
 | Versunkene Mühle am Fluss | Auffinden |
-| Flussinsel mit Pavillon (nur über die Fähre sichtbar) | Auffinden |
+| Burgruine (statt der Flussinsel, W2-E9) | Auffinden |
 | Alter Lokschuppen | Auffinden |
 | Gestrandeter Lastkahn im Hafenbecken | Auffinden |
 | Geheimgang in der Stadtmauer | Zugangsrätsel |
 | Kuppel der Sternwarte | Zugangsrätsel |
-| Brückenkeller unter der Steinbrücke | Zugangsrätsel |
+| Brückenkeller im Stadttor an der Steinbrücke | Zugangsrätsel |
 | Wasserturm am Hafen | Zugangsrätsel |
 
-Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Orte werden von Spezialmissionsschauplätzen abgegrenzt (N46 sinngemäß).
+Dazu acht freiwillige Entdeckungsorte: Brunnen am x-Platz, Nordtor, Mitte der Steinbrücke, Kirchhof, Nordende des Kais, Lichtung im Auwald, Siedlungsspielplatz, Strand am Badesee. Gleichartige Orte werden von Spezialmissionsschauplätzen abgegrenzt (N46 sinngemäß).
 
 ## 9. Was aus Zahlenheim übernommen wird
 | Baustein | Wiederverwendung | Anpassung nötig |
@@ -123,9 +124,9 @@ Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | Kartenaufbau (Spec, `loadWorld`, Kollision, Analyse-Skripte) | vollständig | neue Spec `src/world/maps/termstadt/` (W2-3) |
 | Verkehr, Ampeln, Fußgänger, Bahnübergang | vollständig | Fluss und Brücken als Hindernis; Dichte je Viertel |
 | Fahrzeuge (FZ-1) | vollständig | Fähre neu (offen) |
-| Innenräume, Türen, Raumkatalog | vollständig | neue Räume (Sternwarte, Sparkasse, Kaufhaus, Stadtarchiv) |
+| Innenräume, Türen, Raumkatalog | vollständig | neue Räume, umgesetzt (W2-7) |
 | Aufträge, Stufen 1–3, XP, Sterne, Ränge | vollständig | Rezepte je Lehrkraft und Welt (W2-6) |
-| Spezialmissionen (Schrittmotor, Zugangsrätsel, Navi) | vollständig | zwölf neue Geschichten (W2-8) |
+| Spezialmissionen (Schrittmotor, Zugangsrätsel, Navi) | vollständig | zwölf neue Geschichten, umgesetzt (W2-8) |
 | Abenteuerbuch, Entdeckerkarte | vollständig | Reiter je Welt, ein Eintrag je Person (W-E8, W2-2) |
 | Spielstandscode | Format | Version 5 mit Weltenblöcken (W2-E3) |
 | Generatorfamilien 5/6 (41) | vollständig | Vernetzung auf Stufe 3 und Gebäude-Aufträge (W-E3) |
@@ -147,11 +148,11 @@ Dazu etwa acht freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | W2-8 | Zwölf Spezialmissionen | Prüfvorlage |
 | W2-9 | Doku, iPad-Prüfliste, öffentliche Freischaltung | Abnahme Game Director |
 
-Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). W2-2 bis W2-6 sind umgesetzt; die Aufträge sind vorläufig angeboten und nicht abgenommen (W2-E8). Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
+Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). W2-2 bis W2-8 sind umgesetzt; Aufträge und Spezialmissionen sind vorläufig angeboten und nicht abgenommen (W2-E8, W2-E10). Aus W2-7 fehlt die Belebung mit eigenen Begebenheiten. Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
 
 ## 11. Offene Punkte
 - Fähre ja oder nein.
 - Eigenarten der vier neuen Lehrkräfte (W2-6).
-- Besondere Orte und Entdeckungsorte konkret (W2-7).
+- Abnahme der Texte und Aufträge aus W2-7 und W2-8 (`PRUEFVORLAGE_TERMSTADT.md`).
 - Belohnungsspiele und Begebenheiten für Termstadt.
 - Speicherbudget nach dem iPad-Test.

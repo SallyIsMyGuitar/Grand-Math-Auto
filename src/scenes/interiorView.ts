@@ -827,6 +827,30 @@ function drawFurniture(g: G, fu: Furniture, seed: number): void {
       box(g, r, P.B1, P.B2, P.B3);
       reihe(g, r, [P.A3, P.A2, P.A1, P.N8], 9, 5, 4, seed);
       break;
+    case 'kessel':
+      // Liegender Dampf- oder Wasserkessel mit Spannringen und Druckanzeige
+      box(g, r, P.N3, P.N4, P.N6);
+      g.fillStyle(P.R2, 1);
+      for (let t = 0.12; t < 0.95; t += 0.19) g.fillRect(r.x + r.w * t, r.y + 1, 4, r.h - 4);
+      kreis(g, cx, cy, 7, P.N8);
+      g.lineStyle(2, P.R2, 1);
+      g.lineBetween(cx, cy, cx + 4, cy - 4);
+      break;
+    case 'tresor':
+      box(g, r, P.N3, P.N5, P.N7);
+      kreis(g, cx, cy - 1, 9, P.N3);
+      kreis(g, cx, cy - 1, 6, P.A3);
+      g.lineStyle(2, P.N3, 1);
+      g.lineBetween(cx - 6, cy - 1, cx + 6, cy - 1);
+      g.lineBetween(cx, cy - 7, cx, cy + 5);
+      break;
+    case 'container': {
+      const farbe = [[P.R2, P.R3], [P.B2, P.B3], [P.G2, P.G3]][seed % 3]!;
+      box(g, r, farbe[0]!, farbe[1]!);
+      g.fillStyle(farbe[0]!, 1);
+      for (let x = r.x + 6; x < r.x + r.w - 4; x += 8) g.fillRect(x, r.y + 2, 2, r.h - 7);
+      break;
+    }
     case 'boot':
       g.fillStyle(P.N0, 0.35);
       g.fillEllipse(cx + 3, cy + 4, r.w, r.h);

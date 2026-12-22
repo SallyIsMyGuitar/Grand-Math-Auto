@@ -529,6 +529,32 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
       out.push(rectItem('prop', { x: r.x + 2, y: r.y + 2, w: r.w / 2, h: r.h - 4 }, 0x5999c5, { alpha: 0.7 }));
       break;
     }
+    case 'lastkahn': {
+      // Von oben: spitzer Bug im Norden, offener Laderaum mit Kies und Steuerhaus am Heck; halb voll Wasser gelaufen
+      const bug = r.h * 0.2;
+      out.push(polyItem('prop', [{ x: cx, y: r.y }, { x: r.x + r.w, y: r.y + bug }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }, { x: r.x, y: r.y + bug }], 0x6b4a34));
+      out.push(polyItem('prop', [{ x: cx, y: r.y + 10 }, { x: r.x + r.w - 6, y: r.y + bug + 4 }, { x: r.x + r.w - 6, y: r.y + r.h - 6 }, { x: r.x + 6, y: r.y + r.h - 6 }, { x: r.x + 6, y: r.y + bug + 4 }], 0x9c7a4f));
+      const raum = { x: r.x + 14, y: r.y + bug + 12, w: r.w - 28, h: r.h * 0.48 };
+      out.push(rectItem('prop', raum, 0xc8b48a, { pattern: { kind: 'kies', color: 0xa99368 }, stroke: { color: 0x4b3524, width: 2 } }));
+      out.push(rectItem('prop', { x: raum.x, y: raum.y + raum.h * 0.6, w: raum.w, h: raum.h * 0.4 }, 0x4a86b4, { alpha: 0.75 }));
+      out.push(rectItem('prop', { x: cx - 20, y: r.y + r.h - 50, w: 40, h: 34 }, 0xe8e2d2, { stroke: { color: 0x3a3f45, width: 1 } }));
+      out.push(rectItem('prop', { x: cx - 14, y: r.y + r.h - 46, w: 28, h: 8 }, 0x2f6b9a));
+      break;
+    }
+    case 'muehlrad': {
+      // Mauerreste im Fluss, dazwischen das schräg liegende Mühlrad
+      const rad = Math.min(r.w, r.h) * 0.36;
+      for (const x of [r.x, r.x + r.w - 14]) out.push(rectItem('prop', { x, y: r.y, w: 14, h: r.h * (x === r.x ? 0.9 : 0.6) }, 0x968b77, { stroke: { color: 0x6f6656, width: 1 } }));
+      out.push(circleItem('prop', cx, cy, rad, 0x5f8fae, { stroke: { color: 0x6b4a34, width: 6 } }));
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 4;
+        const [dx, dy] = [Math.cos(a) * rad, Math.sin(a) * rad];
+        const [nx, ny] = [-Math.sin(a) * 2, Math.cos(a) * 2];
+        out.push(polyItem('prop', [{ x: cx - dx + nx, y: cy - dy + ny }, { x: cx + dx + nx, y: cy + dy + ny }, { x: cx + dx - nx, y: cy + dy - ny }, { x: cx - dx - nx, y: cy - dy - ny }], 0x7a5230));
+      }
+      out.push(circleItem('prop', cx, cy, 7, 0x4b3524));
+      break;
+    }
     case 'sandkasten': {
       out.push(rectItem('prop', r, 0x9c7a4f, { stroke: { color: 0x6b4f2f, width: 1 } }));
       out.push(rectItem('prop', { x: r.x + 4, y: r.y + 4, w: r.w - 8, h: r.h - 8 }, 0xe3cf98, { pattern: { kind: 'kies', color: 0xd2bb7c } }));
