@@ -1,11 +1,11 @@
 // Gemeinsame Helfer der Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3).
 // Antwortformen nach Entscheidung Z-E1: nur Zahl, Bruch und Auswahl (keine Koordinatenpaar-, Sortier- oder Gittereingabe).
 
-import type { ExpectedInterval, ExpectedPair, GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Grade, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
+import type { Eingabe, ExpectedInterval, ExpectedPair, GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Grade, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
 import type { RandomSource } from '../random';
 import { createRandom } from '../random';
 import { fromInteger, makeRational } from '../rational';
-import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers';
+import { buildTask, choiceSet, levelOrThrow, shuffle, type ChoiceDraft } from './helpers';
 import { klartext } from './schreibweise';
 
 export type ZwAntwort =
@@ -20,7 +20,16 @@ export type ZwAntwort =
   /** Hochzahl an der angegebenen Basis (KaTeX). */
   | { readonly art: 'hochzahl'; readonly basis: string; readonly wert: number }
   | { readonly art: 'paar'; readonly paar: ExpectedPair }
-  | { readonly art: 'intervall'; readonly intervall: ExpectedInterval };
+  | { readonly art: 'intervall'; readonly intervall: ExpectedInterval }
+  // Eingabeformen des Grundwissenskatalogs (GK-1)
+  | { readonly art: 'gemischt'; readonly wert: Rational }
+  | { readonly art: 'loesungsmenge'; readonly wert: Rational | null }
+  | { readonly art: 'gitter'; readonly punkte: readonly { readonly x: number; readonly y: number }[] }
+  | { readonly art: 'felder'; readonly zeilen: Extract<Eingabe, { art: 'felder' }>['zeilen']; readonly werte: readonly Rational[] }
+  /** Schritte in einer richtigen Reihenfolge; `weitere` nennt gleichwertige Reihenfolgen als Indexlisten. */
+  | { readonly art: 'reihenfolge'; readonly schritte: readonly { readonly text: string; readonly formel?: string }[]; readonly weitere?: readonly (readonly number[])[] }
+  | { readonly art: 'schaetzung'; readonly beispiel: Rational; readonly min: Rational; readonly max: Rational }
+  | { readonly art: 'gegenbeispiel'; readonly beispiel: number; readonly term1: readonly number[]; readonly term2: readonly number[]; readonly grundmenge: 'N' | 'Z' | 'Q' };
 
 export interface ZwDraft {
   readonly variant: string;
@@ -89,7 +98,40 @@ export function zwGenerator(generatorId: string, topicId: string, grade: Grade, 
       const i = d.antwort.intervall;
       return buildTask({ ...basis, answerType: 'interval', expected: i.links ?? i.rechts ?? fromInteger(0), requiredForm: 'any', expectedInterval: i });
     }
-    return buildTask({ ...basis, answerType: 'number', expected: fromInteger(d.antwort.wert), requiredForm: 'integer' });
+    const a = d.antwort;
+    const frei = { ...basis, requiredForm: 'any' as const };
+    switch (a.art) {
+      case 'gemischt':
+        return buildTask({ ...frei, answerType: 'mixed', expected: a.wert });
+      case 'loesungsmenge':
+        return buildTask({ ...frei, answerType: 'solution_set', expected: a.wert ?? fromInteger(0), eingabe: { art: 'loesungsmenge', wert: a.wert } });
+      case 'gitter':
+        return buildTask({ ...frei, answerType: 'grid', expected: fromInteger(a.punkte[0]!.x), eingabe: { art: 'gitter', punkte: a.punkte } });
+      case 'felder':
+        return buildTask({ ...frei, answerType: 'fields', expected: a.werte[0]!, eingabe: { art: 'felder', zeilen: a.zeilen, werte: a.werte } });
+      case 'reihenfolge': {
+        const n = a.schritte.length;
+        const richtig = Array.from({ length: n }, (_, i) => i);
+        const rs = createRandom(`${generatorId}|Reihenfolge|L${level}|${request.seed}`);
+        let lage = shuffle(richtig, rs);
+        // Die Anzeige beginnt nie schon in einer zulässigen Reihenfolge.
+        const zulaessig = [richtig, ...(a.weitere ?? [])];
+        while (zulaessig.some((w) => w.every((v, i) => v === lage[i]))) lage = shuffle(richtig, rs);
+        const id = (index: number): string => 'ABCDEF'[lage.indexOf(index)]!;
+        return buildTask({
+          ...frei,
+          answerType: 'order',
+          expected: fromInteger(0),
+          eingabe: { art: 'reihenfolge', schritte: lage.map((index) => ({ id: id(index), ...a.schritte[index]! })), zulaessig: zulaessig.map((w) => w.map(id).join(',')) },
+        });
+      }
+      case 'schaetzung':
+        return buildTask({ ...frei, answerType: 'number', expected: a.beispiel, eingabe: { art: 'bereich', min: a.min, max: a.max } });
+      case 'gegenbeispiel':
+        return buildTask({ ...frei, answerType: 'number', expected: fromInteger(a.beispiel), eingabe: { art: 'gegenbeispiel', term1: a.term1, term2: a.term2, grundmenge: a.grundmenge } });
+      default:
+        return buildTask({ ...basis, answerType: 'number', expected: fromInteger(a.wert), requiredForm: 'integer' });
+    }
   };
   return { generatorId, topicId, grade, generate };
 }

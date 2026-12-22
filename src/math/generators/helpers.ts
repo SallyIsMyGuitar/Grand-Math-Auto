@@ -61,6 +61,7 @@ export function buildTask(input: {
   expectedChoiceId?: string | null;
   expectedPair?: MathTask['expectedPair'];
   expectedInterval?: MathTask['expectedInterval'];
+  eingabe?: MathTask['eingabe'];
   hint1: Hint;
   hint2: Hint;
   solution: readonly SolutionStep[];
@@ -83,6 +84,7 @@ export function buildTask(input: {
     requiredForm: input.requiredForm,
     targetDenominator: input.targetDenominator,
     choices,
+    eingabe: input.eingabe ?? null,
   };
   return {
     generatorId: input.generatorId,
@@ -105,6 +107,7 @@ export function buildTask(input: {
     expectedChoiceId,
     ...(input.expectedPair === undefined ? {} : { expectedPair: input.expectedPair }),
     ...(input.expectedInterval === undefined ? {} : { expectedInterval: input.expectedInterval }),
+    ...(input.eingabe === undefined ? {} : { eingabe: input.eingabe }),
     calculatorAllowed: false,
     hint1: input.hint1,
     hint2: input.hint2,
@@ -236,6 +239,8 @@ export interface ChoiceDraft {
   readonly correct: boolean;
   /** Optionale KaTeX-Formel der Antwortmöglichkeit (P2.2.4), sonst undefined/null. */
   readonly formula?: string | null;
+  /** Abbildung als Antwortmöglichkeit (AF16); der Text wird nach dem Mischen durch „Abbildung A“ usw. ersetzt. */
+  readonly figure?: TaskFigure;
 }
 
 export interface ChoiceSet {
@@ -274,13 +279,14 @@ export function choiceSet(drafts: readonly ChoiceDraft[], rand: RandomSource, ge
   if (correctDrafts.length !== 1) {
     throw new Error('Single-Choice erfordert genau eine richtige Antwortmöglichkeit.');
   }
-  if (new Set(drafts.map((draft) => draft.text)).size !== drafts.length) {
+  if (new Set(drafts.map((draft) => (draft.figure ? JSON.stringify(draft.figure) : draft.text))).size !== drafts.length) {
     throw new Error('Antwortmöglichkeiten müssen sich im Text unterscheiden.');
   }
   const mixed = geordnet ? [...drafts] : shuffle(drafts, rand);
   const choices = mixed.map((draft, index) => ({
     id: CHOICE_IDS[index] as string,
-    text: draft.text,
+    text: draft.figure ? `Abbildung ${CHOICE_IDS[index]}` : draft.text,
+    ...(draft.figure ? { figure: draft.figure } : {}),
     ...(draft.formula !== undefined && draft.formula !== null ? { formula: draft.formula } : {}),
   }));
   const expectedIndex = mixed.findIndex((draft) => draft.correct);

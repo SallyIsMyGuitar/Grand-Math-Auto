@@ -13,7 +13,7 @@ import { optionen, punkt, satz, skizze, waehle, zwGenerator } from './zwHelpers'
 
 const GENERATOR_ID = 'M06-KON-01';
 
-type Art = 'mittelsenkrechte' | 'winkelhalbierende' | 'lot' | 'senkrechte';
+export type Art = 'mittelsenkrechte' | 'winkelhalbierende' | 'lot' | 'senkrechte';
 const ARTEN: readonly Art[] = ['mittelsenkrechte', 'winkelhalbierende', 'lot', 'senkrechte'];
 const NAME: Record<Art, string> = {
   mittelsenkrechte: 'Mittelsenkrechte einer Strecke',
@@ -49,7 +49,7 @@ const SCHRITTE: Record<Art, readonly string[]> = {
 };
 
 /** Konstruktionsfigur in lokalen Koordinaten, um `dreh` Grad gedreht. */
-function konstruktion(art: Art, dreh: number, w: number) {
+export function konstruktion(art: Art, dreh: number, w: number) {
   const roh: [string, number, number, boolean][] = [];
   const boegen: SkizzenBogen[] = [];
   const linien: SkizzenLinie[] = [];

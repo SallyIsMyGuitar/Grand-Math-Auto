@@ -1,7 +1,7 @@
 // Baukasten der Generatorfamilien für Jahrgangsstufe 8 und 9 (W3-4, W4-4). Jede Familie besteht je Generatorniveau aus
 // benannten Varianten; Antwortformen wie bei ZW (Z-E1): ganze Zahl, Bruch oder Auswahl. Alle Zahlen sind so gewählt, dass
 // die Aufgaben ohne Taschenrechner lösbar sind. Fachlich zu prüfen, nicht freigegeben.
-import type { GeneratorDefinition, Hint, SolutionStep, TaskFigure } from '../../types';
+import type { GeneratorDefinition, Grade, Hint, SolutionStep, TaskFigure } from '../../types';
 import type { RandomSource } from '../../random';
 import type { ChoiceDraft } from '../helpers';
 import { bruch, zwGenerator, type ZwAntwort, type ZwDraft } from '../zwHelpers';
@@ -32,7 +32,7 @@ function mitMalY(d: ZwDraft): ZwDraft {
 
 type Niveau = Readonly<Record<string, Variante>>;
 
-export function familie(generatorId: string, topicId: string, grade: 8 | 9, niveaus: readonly [Niveau, Niveau, Niveau]): GeneratorDefinition {
+export function familie(generatorId: string, topicId: string, grade: Grade, niveaus: readonly [Niveau, Niveau, Niveau]): GeneratorDefinition {
   const stufe = (n: Niveau) => (r: RandomSource, request: { readonly stage?: 1 | 2 | 3 }): ZwDraft => {
     const name = r.pick(Object.keys(n));
     const e = n[name]!(r);

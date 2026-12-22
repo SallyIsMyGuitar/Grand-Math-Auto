@@ -10,7 +10,8 @@
 // sind verschiedene Aufgaben. Hash: FNV-ähnlich über der kanonischen JSON-Darstellung
 // (Objektschlüssel sortiert), 16 Hex-Zeichen.
 
-import type { AnswerChoice, TaskFigure } from './types';
+import type { AnswerChoice, Eingabe, TaskFigure } from './types';
+import { sichtbareEingabe } from './eingabe';
 import { makeRational } from './rational';
 
 export interface FingerprintContent {
@@ -32,6 +33,8 @@ export interface FingerprintContent {
   readonly choices?:
     | readonly (string | AnswerChoice | { readonly text: string; readonly formula: string })[]
     | null;
+  /** Eingabestruktur (GK-1); nur ihr sichtbarer Teil geht in den Hash ein, und nur, wenn es ihn gibt. */
+  readonly eingabe?: Eingabe | null;
 }
 
 function canonicalize(value: unknown): unknown {
@@ -61,13 +64,16 @@ function choiceTexts(
     | readonly (string | AnswerChoice | { readonly text: string; readonly formula: string })[]
     | null
     | undefined,
-): readonly (string | { readonly text: string; readonly formula: string })[] | null {
+): readonly unknown[] | null {
   if (choices === null || choices === undefined) {
     return null;
   }
   return choices.map((choice) => {
     if (typeof choice === 'string') {
       return choice;
+    }
+    if ('figure' in choice && choice.figure !== undefined) {
+      return { text: choice.text, figure: choice.figure };
     }
     if (choice.formula !== undefined && choice.formula !== null) {
       return { text: choice.text, formula: choice.formula };
@@ -95,7 +101,8 @@ function praesentierteFigur(figure: TaskFigure | null): TaskFigure | null {
   return figure;
 }
 
-function pickContent(content: FingerprintContent): FingerprintContent {
+function pickContent(content: FingerprintContent): Record<string, unknown> {
+  const eingabe = sichtbareEingabe(content.eingabe);
   return {
     prompt: content.prompt,
     promptFormula: content.promptFormula,
@@ -104,6 +111,7 @@ function pickContent(content: FingerprintContent): FingerprintContent {
     requiredForm: content.requiredForm,
     targetDenominator: content.targetDenominator,
     choices: choiceTexts(content.choices),
+    ...(eingabe === undefined ? {} : { eingabe }),
   };
 }
 
