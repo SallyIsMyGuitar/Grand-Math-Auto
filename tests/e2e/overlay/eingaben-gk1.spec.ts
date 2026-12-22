@@ -1,60 +1,11 @@
 // GK-1 bis GK-6: Eingaben des Grundwissenskatalogs nur mit sichtbaren Bedienelementen; Abbildungen ohne Überlauf.
-import { expect, test, type Page } from '@playwright/test';
-import { gitterLage } from '../../../src/geometry/svgZusatz';
-import type { MathTask } from '../../../src/math/types';
+import { expect, test } from '@playwright/test';
 import { typedRaw } from '../../unit/overlayTyping';
+import { eingeben, taste, zahl } from './eingeben';
 import { expectOverlayOpen, openTask, openTestView, ov, progress, taskQuery } from './helpers';
 import { pickAll, pickDistinct } from './seeds';
 
 const aufgaben = pickAll((t) => t.generatorId.includes('-GW-'), 12, 'gk');
-const taste = (page: Page, key: string) => page.locator(`[data-ov="keypad"] [data-key="${key}"]`).click();
-const zahl = async (page: Page, wert: string): Promise<void> => {
-  for (const ch of wert) await taste(page, ch);
-};
-
-/** Klickt einen Gitterpunkt an, leicht daneben: Der Tipp rastet ein. */
-async function tippePunkt(page: Page, task: MathTask, x: number, y: number): Promise<void> {
-  const fig = task.figure;
-  if (fig?.kind !== 'geo-skizze' || fig.koordinaten === null) throw new Error('kein Koordinatensystem');
-  const lage = gitterLage(fig.koordinaten);
-  const svg = page.locator('[data-ov="grid"] svg');
-  await svg.scrollIntoViewIfNeeded();
-  const box = (await svg.boundingBox())!;
-  const vb = await svg.evaluate((s) => { const b = (s as unknown as SVGSVGElement).viewBox.baseVal; return [b.x, b.y, b.width, b.height] as const; });
-  const versatz = lage.u * 0.25;
-  await page.mouse.click(box.x + ((lage.x(x) + versatz - vb[0]) / vb[2]) * box.width, box.y + ((lage.y(y) - versatz - vb[1]) / vb[3]) * box.height);
-}
-
-/** Gibt die Antwort `raw` (Validatorformat) nur über sichtbare Bedienelemente ein. */
-async function eingeben(page: Page, task: MathTask, raw: string): Promise<void> {
-  switch (task.answerType) {
-    case 'mixed': {
-      const [g, n, d] = raw.replace('-', '').split('|');
-      if (raw.startsWith('-')) await taste(page, '-');
-      for (const [i, w] of [g!, n!, d!].entries()) {
-        await ov(page, ['field-whole', 'field-num', 'field-den'][i]!).click();
-        await zahl(page, w);
-      }
-      return;
-    }
-    case 'solution_set':
-      return raw === '{}' ? taste(page, 'empty_set') : zahl(page, raw);
-    case 'fields':
-      for (const [i, w] of raw.split(';').entries()) {
-        await ov(page, `cell-${i}`).click();
-        await zahl(page, w);
-      }
-      return;
-    case 'order':
-      for (const id of raw.split(',')) await page.locator(`[data-step-id="${id}"]`).click();
-      return;
-    case 'grid':
-      for (const p of raw.split(';')) await tippePunkt(page, task, ...(p.split('|').map(Number) as [number, number]));
-      return;
-    default:
-      throw new Error(task.answerType);
-  }
-}
 
 test('neue Eingabeformen: richtige Antwort nur mit sichtbaren Bedienelementen', async ({ page }) => {
   test.slow();

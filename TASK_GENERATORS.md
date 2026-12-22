@@ -317,7 +317,7 @@ Erweiterungen des Aufgabenvertrags (W2-4):
 - Zuordnungsgraph: Verbindung `hyperbelast`; Geometrieskizze: `SkizzenLinie.pfeil`.
 
 ## Status GK-1 bis GK-6 (22.12.2026): Grundwissenskatalog Jahrgangsstufen 5 und 6, 129 Familien
-32 neue Familien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` in `src/math/generators/grundwissen/` mit Generatorniveau 1 bis 3 und benannten Varianten (vollständige Liste in `tests/unit/math-generators-gw.test.ts`). Die Zuordnung zu den Kompetenzen steht in `CURRICULUM.md` Abschnitt 4 und 8. Alle Aufgaben sind ohne Taschenrechner lösbar. Nicht fachlich freigegeben, Aufträge gesperrt.
+32 neue Familien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` in `src/math/generators/grundwissen/` mit Generatorniveau 1 bis 3 und benannten Varianten (vollständige Liste in `tests/unit/math-generators-gw.test.ts`). Die Zuordnung zu den Kompetenzen steht in `CURRICULUM.md` Abschnitt 4 und 8. Alle Aufgaben sind ohne Taschenrechner lösbar. Fachlich abgenommen und in den Aufträgen s1 bis s3 angeboten (GK-F1).
 
 | Datei | Familien | Lehrkraft |
 |---|---|---|

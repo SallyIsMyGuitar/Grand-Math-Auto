@@ -1,7 +1,7 @@
 // EA-1: Erfolgsanimation „Mission geschafft!“ nach einem abgeschlossenen Auftrag. Spezialmission: spielsystem-spezial.spec.ts.
 import type { Page } from '@playwright/test';
 import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
-import { typedCorrect } from '../../unit/overlayTyping';
+import { antworten } from '../overlay/eingeben';
 import { expect, frames, openGame, snap, teleport, test } from '../helpers';
 
 const RECIPE = 'frau-bruchmann-s1';
@@ -25,10 +25,7 @@ async function auftragLoesen(page: Page): Promise<void> {
   await auftragAnnehmen(page);
   const seed = (await snap(page)).mission.seed!;
   for (const task of generateMissionTasks(getMissionDefinition(RECIPE, 3), seed)) {
-    const t = typedCorrect(task);
-    if (t.kind === 'number') await page.keyboard.type(t.text);
-    else if (t.kind === 'fraction') await page.keyboard.type(`${t.num}/${t.den}`);
-    else await page.locator(`[data-choice-id="${t.id}"]`).evaluate((el) => (el as HTMLElement).click());
+    await antworten(page, task);
     await activate(page, 'check');
     await activate(page, 'next');
   }

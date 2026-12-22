@@ -6,7 +6,6 @@ import { marktMissionRecipes } from './marktRecipes';
 import { npcMissionRecipes, weltMissionRecipes } from './npcRecipes';
 import { welten34MissionRecipes } from './welten34Recipes';
 import { stufenMissionRecipes } from './stufenRecipes';
-import { grundwissenMissionRecipes } from './grundwissenRecipes';
 import { termstadtMissionRecipes } from './termstadtRecipes';
 import type { MissionDefinition, MissionId, MissionRecipe, MissionSize, RecipeEntry } from './types';
 
@@ -30,6 +29,7 @@ export const recipeEntries = (ids: readonly GeneratorId[], generatorLevel: Diffi
  * (`src/testing/fixtureMissions.ts`, nur im E2E-Build); die Terminal-Mission gehört nicht mehr zum Spiel (M-E6, N20).
  */
 export const missionRecipes: readonly MissionRecipe[] = [
+  // Grundwissensfamilien M05-GW und M06-GW: am 22.12.2026 fachlich abgenommen und in die Aufträge aufgenommen (GK-F1).
   // Zahlenheim, Vertikalschnitt Frau Bruchmann (M-E1). Fachlich freigegeben über die Prüfvorlage (MA-5) durch den
   // Game Director am 16.12.2026 (M-F1); Beschreibung freigegeben (M-F2).
   {
@@ -38,9 +38,16 @@ export const missionRecipes: readonly MissionRecipe[] = [
     providerId: 'frau-bruchmann',
     topicId: 'RS-M6-LB1',
     title: 'Bruchrechnung',
-    description: 'Frau Bruchmann hat frisch geschnittene Bruchaufgaben für dich: kürzen, erweitern, addieren und subtrahieren.',
+    description:
+      'Frau Bruchmann hat frisch geschnittene Bruchaufgaben für dich: kürzen, erweitern, addieren und subtrahieren. Dazu kommen gemischte Zahlen und Anteile.',
     stage: 1,
-    pool: recipeEntries(['M06-FRAC-01', 'M06-FRAC-02'], 1),
+    pool: recipeEntries(
+      [
+        'M06-FRAC-01', 'M06-FRAC-02',
+        'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04',
+      ],
+      1,
+    ),
     distinctGenerators: false,
     offered: true,
   },
@@ -50,12 +57,18 @@ export const missionRecipes: readonly MissionRecipe[] = [
     id: 'herr-ziffer-s1',
     type: 'math_challenge',
     providerId: 'herr-ziffer',
-    topicId: 'RS-M5-LB2',
+    topicId: null, // mehrere Lernbereiche seit GK-F1
     title: 'Ganze Zahlen',
     description:
-      'Herr Ziffer hat Rechenaufgaben mit ganzen Zahlen für dich gezählt: addieren, subtrahieren, multiplizieren, dividieren und Punkt vor Strich.',
+      'Herr Ziffer hat Rechenaufgaben mit ganzen Zahlen für dich gezählt: addieren, subtrahieren, multiplizieren, dividieren und Punkt vor Strich. Dazu kommen Potenzen, Runden, Primzahlen und mehr.',
     stage: 1,
-    pool: recipeEntries(['M05-INT-01', 'M05-INT-02', 'M05-INT-03'], 1),
+    pool: recipeEntries(
+      [
+        'M05-INT-01', 'M05-INT-02', 'M05-INT-03',
+        'M05-GW-01', 'M05-GW-02', 'M05-GW-03', 'M05-GW-04', 'M05-GW-05', 'M05-GW-06', 'M05-GW-07',
+      ],
+      1,
+    ),
     distinctGenerators: false,
     offered: true,
   },
@@ -66,9 +79,15 @@ export const missionRecipes: readonly MissionRecipe[] = [
     topicId: 'RS-M5-LB4',
     title: 'Größen und Maßstab',
     description:
-      'Frau Maß hat alles genau vermessen: Wähle passende Einheiten, rechne Größen um, rechne mit ihnen und arbeite mit dem Maßstab.',
+      'Frau Maß hat alles genau vermessen: Wähle passende Einheiten, rechne Größen um, rechne mit ihnen und arbeite mit dem Maßstab. Dazu kommen Hohlmaße und Schätzaufgaben.',
     stage: 1,
-    pool: recipeEntries(['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04'], 1),
+    pool: recipeEntries(
+      [
+        'M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04',
+        'M05-GW-09', 'M05-GW-10',
+      ],
+      1,
+    ),
     distinctGenerators: false,
     offered: true,
   },
@@ -78,10 +97,14 @@ export const missionRecipes: readonly MissionRecipe[] = [
     providerId: 'frau-kubik',
     topicId: null, // Jgst. 5 LB 5 und Jgst. 6 LB 3/4
     title: 'Flächen und Körper',
-    description: 'Frau Kubik will jeden Platz ausnutzen: Berechne Umfang, Flächeninhalt und Oberflächeninhalt von Figuren und Körpern.',
+    description:
+      'Frau Kubik will jeden Platz ausnutzen: Berechne Umfang, Flächeninhalt und Oberflächeninhalt von Figuren und Körpern. Dazu kommen Schrägbilder und Volumen.',
     stage: 1,
     pool: recipeEntries(
-      ['M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06'],
+      [
+        'M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06',
+        'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14',
+      ],
       1,
     ),
     distinctGenerators: false,
@@ -91,12 +114,18 @@ export const missionRecipes: readonly MissionRecipe[] = [
     id: 'herr-komma-s1',
     type: 'math_challenge',
     providerId: 'herr-komma',
-    topicId: 'RS-M6-LB6',
+    topicId: null, // mehrere Lernbereiche seit GK-F1
     title: 'Zuordnungen, Dreisatz und Prozent',
     description:
-      'Herr Komma vergleicht Preise und Mengen: Erkenne direkte Proportionalität, rechne mit dem Dreisatz und bestimme einfache Prozentangaben.',
+      'Herr Komma vergleicht Preise und Mengen: Erkenne direkte Proportionalität, rechne mit dem Dreisatz und bestimme einfache Prozentangaben. Dazu kommen Aufgaben mit Dezimalzahlen.',
     stage: 1,
-    pool: recipeEntries(['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05'], 1),
+    pool: recipeEntries(
+      [
+        'M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05',
+        'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11',
+      ],
+      1,
+    ),
     distinctGenerators: false,
     offered: true,
   },
@@ -107,9 +136,15 @@ export const missionRecipes: readonly MissionRecipe[] = [
     topicId: 'RS-M6-LB5',
     title: 'Terme und Gleichungen',
     description:
-      'Herr Unbekannt hat Rätsel mit Variablen für dich: Berechne Termwerte, finde gleichwertige Terme und löse einfache Gleichungen.',
+      'Herr Unbekannt hat Rätsel mit Variablen für dich: Berechne Termwerte, finde gleichwertige Terme und löse einfache Gleichungen. Dazu kommen Wertetabellen und Lösungsmengen.',
     stage: 1,
-    pool: recipeEntries(['M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03'], 1),
+    pool: recipeEntries(
+      [
+        'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
+        'M06-GW-17', 'M06-GW-18', 'M06-GW-19',
+      ],
+      1,
+    ),
     distinctGenerators: false,
     offered: true,
   },
@@ -122,9 +157,15 @@ export const missionRecipes: readonly MissionRecipe[] = [
     topicId: null, // Jgst. 5 LB 6 und LB 1
     title: 'Daten und Möglichkeiten',
     description:
-      'Frau Zufall hat gewürfelt, gezählt und notiert: Lies Diagramme ab, vervollständige Vierfeldertafeln und bestimme die Anzahl von Möglichkeiten.',
+      'Frau Zufall hat gewürfelt, gezählt und notiert: Lies Diagramme ab, vervollständige Vierfeldertafeln und bestimme die Anzahl von Möglichkeiten. Dazu ergänzt du Tabellen und Diagramme.',
     stage: 1,
-    pool: recipeEntries(['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01'], 1),
+    pool: recipeEntries(
+      [
+        'M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01',
+        'M05-GW-12',
+      ],
+      1,
+    ),
     distinctGenerators: false,
     offered: true,
   },
@@ -135,10 +176,13 @@ export const missionRecipes: readonly MissionRecipe[] = [
     topicId: null, // Jgst. 5 LB 3 und Jgst. 6 LB 2
     title: 'Figuren, Winkel und Symmetrie',
     description:
-      'Herr Winkel kann nichts Schiefes ertragen: Erkenne Linien, Lagen, Figuren und Winkel, lies Koordinaten ab, spiegle Punkte und prüfe Konstruktionen.',
+      'Herr Winkel kann nichts Schiefes ertragen: Erkenne Linien, Lagen, Figuren und Winkel, lies Koordinaten ab, spiegle Punkte und prüfe Konstruktionen. Dazu trägst du Punkte und Spiegelbilder ein.',
     stage: 1,
     pool: recipeEntries(
-      ['M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01'],
+      [
+        'M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01',
+        'M05-GW-11', 'M06-GW-15', 'M06-GW-16',
+      ],
       1,
     ),
     distinctGenerators: false,
@@ -156,8 +200,6 @@ export const missionRecipes: readonly MissionRecipe[] = [
   ...marktMissionRecipes,
   // Termstadt (W2-6): vorläufig angeboten, Prüfvorlage noch nicht abgenommen (W2-E8).
   ...termstadtMissionRecipes,
-  // Grundwissen Jgst. 5 und 6 (GK-2 bis GK-6): gesperrt bis zur Abnahme der Prüfvorlagen.
-  ...grundwissenMissionRecipes,
 ];
 
 export function getMissionRecipe(id: MissionId, catalog: readonly MissionRecipe[] = missionRecipes): MissionRecipe {
