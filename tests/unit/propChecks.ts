@@ -416,12 +416,9 @@ export function refChoiceCorrect(task: MathTask, text: string, formula: string |
     }
     case 'aussage-beurteilen': {
       const k = refFaktorAusAngabe(task);
-      if (formula !== null) {
-        const xTreffer = /\d+/.exec(text);
-        if (!xTreffer) {
-          throw new Error(`Anzahl in der Aussage fehlt: ${text}`);
-        }
-        return beq(refNumber(formula), bmul(k, refNumber(xTreffer[0])));
+      const menge = refMengenaussage(text);
+      if (menge !== null) {
+        return beq(menge.y, bmul(k, menge.x));
       }
       const behauptet = refKausText(text);
       if (behauptet !== null) {
@@ -445,6 +442,12 @@ export function refChoiceCorrect(task: MathTask, text: string, formula: string |
     default:
       throw new Error(`Keine Antwortprüfung für ${task.variant}`);
   }
+}
+
+/** „Zu 8 Flaschen gehören 16 ℓ.“ → x = 8, y = 16; null bei anderen Aussagen. */
+export function refMengenaussage(text: string): { x: BigRat; y: BigRat } | null {
+  const treffer = /^Zu (\d+) .+ gehören (\d+(?:,\d+)?)[\s\u00a0\u202f]\S+\.$/.exec(text);
+  return treffer ? { x: refNumber(treffer[1] as string), y: refNumber(treffer[2] as string) } : null;
 }
 
 /** Proportionalitätsfaktor aus der sichtbaren Angabe der Aussagenaufgabe. */
@@ -1159,7 +1162,10 @@ export function pruefePropTask(task: MathTask): string[] {
     );
   }
   const einheit = erwarteteEinheit(task);
-  const angezeigt = sichereAnzeige(erwartet, einheit);
+  // Einzahl nach 1: „1 Kind“, „1 Person“.
+  const angezeigt = sichereAnzeige(erwartet, einheit)
+    .replace(/^1 Kinder$/, '1 Kind')
+    .replace(/^1 Personen$/, '1 Person');
   const letzterSchritt = task.solution[task.solution.length - 1];
   if (letzterSchritt === undefined || !letzterSchritt.text.includes(angezeigt)) {
     befunde.push(`Ergebnis „${angezeigt}“ fehlt im Antwortsatz.`);

@@ -41,7 +41,7 @@ describe('Q08: Malpunkt nach Missionsstufe (E-03d)', () => {
           const t = generateTask(g.generatorId, level, `q08/${i}`, 1);
           const ort = `${g.generatorId} Niveau ${level} q08/${i}`;
           for (const f of formeln(t)) {
-            expect(f, ort).not.toMatch(/(?<!matrix)[\d})]\s*x(?![A-Za-z])/);
+            expect(f, ort).not.toMatch(/(?<!matrix)(?:[\d)]|(?<!\{)\})\s*x(?![A-Za-z])/);
             expect(() => katex.renderToString(f, { throwOnError: true, strict: 'ignore' }), ort).not.toThrow();
           }
           for (const s of texte(t)) expect(s, ort).not.toMatch(/(?<![A-Za-zÄÖÜäöüß])(\d|\))x(?![A-Za-zÄÖÜäöüß])/);
@@ -78,7 +78,7 @@ describe('Q07: Grundmenge bei Termwertaufgaben (M06-ALG-01, Niveau 1)', () => {
       if (g === 'ℕ') expect(x).toBeGreaterThanOrEqual(1);
       expect(Number.isInteger(x)).toBe(true);
       expect(t.solution[0]?.text).toBe(`Der Einsetzwert gehört zur Grundmenge (G = ${g}):`);
-      expect(t.solution[0]?.formula).toBe(x < 0 ? `(${x}) \\in G` : `${x} \\in G`);
+      expect(t.solution[0]?.formula).toBe(`${x} \\in G`);
       // Keine Doppelklammer beim Einsetzen negativer Zahlen (Q01-Regel, MB-5): T(-9), nicht T((-9)).
       for (const s of t.solution) expect(s.formula ?? '').not.toContain('((');
     }

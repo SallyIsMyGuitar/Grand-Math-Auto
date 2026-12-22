@@ -404,7 +404,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     }
   }
   for (const p of fig.polygone) {
-    inhalt.push(`<polygon points="${p.punkte.map((n) => S(hole(n))).join(' ')}" fill="${p.flaeche ? FARBEN.flaeche : 'none'}" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linejoin="round" data-art="polygon"/>`);
+    inhalt.push(`<polygon points="${p.punkte.map((n) => S(hole(n))).join(' ')}" fill="${p.flaeche ? FARBEN.flaeche : 'none'}" stroke="${FARBEN.linie}" stroke-width="2.2" stroke-linejoin="round"${p.flaeche && fig.koordinaten ? ' fill-opacity="0.55"' : ''} data-art="polygon"/>`);
     // Beschriftungen meiden auch die Seiten.
     p.punkte.forEach((n, i) => {
       const [a, b] = [hole(n), hole(p.punkte[(i + 1) % p.punkte.length]!)];
@@ -421,6 +421,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
   }
   const innen = { x0: box.x0 + 0.15, x1: box.x1 - 0.15, y0: box.y0 + 0.15, y1: box.y1 - 0.15 };
   const namen: string[] = [];
+  const sichtbar: { name: string; strecke: boolean; a: P; d: P; t0: number; t1: number }[] = [];
   for (const l of fig.linien) {
     const a = hole(l.von);
     const b = hole(l.bis);
@@ -442,18 +443,7 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
       const t = t0 + ((t1 - t0) * k) / 30;
       hinder.push([X(a[0] + t * d[0]), Y(a[1] + t * d[1])]);
     }
-    if (l.name) {
-      // Name nahe dem Ende der sichtbaren Linie, senkrecht versetzt.
-      const t = l.art === 'strecke' ? 0.5 : t0 + (t1 - t0) * 0.88;
-      const q: P = [X(a[0] + t * d[0]), Y(a[1] + t * d[1])];
-      const len = Math.hypot(d[0], d[1]) || 1;
-      const nrm: P = [-d[1] / len, -d[0] / len]; // Bildschirmnormale (y nach unten)
-      const kand: P[] = [
-        [q[0] + nrm[0] * 14, q[1] + nrm[1] * 14],
-        [q[0] - nrm[0] * 14, q[1] - nrm[1] * 14],
-      ];
-      namen.push(platziere(l.name, kand, hinder, { breite, hoehe }, SCHRIFT, boxen));
-    }
+    if (l.name) sichtbar.push({ name: l.name, strecke: l.art === 'strecke', a, d, t0, t1 });
   }
   for (const s of fig.streckenText) {
     const a = hole(s.von);
@@ -486,7 +476,12 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     }
     if (wi.beschriftung) {
       const tw = textBreite(wi.beschriftung, KLEIN);
-      const rr = (wi.recht ? 16 : 24) + 8 + tw * 0.45;
+      // In spitzen Winkeln rückt die Beschriftung so weit nach außen, dass sie zwischen die Schenkel passt.
+      const halb = (((ende - w1) / 2) * Math.PI) / 180;
+      const platzbedarf = (tw / 2) * Math.abs(Math.sin(mitte)) + (KLEIN / 2) * Math.abs(Math.cos(mitte)) + 3;
+      const kurz = Math.min(Math.hypot(a[0] - s[0], a[1] - s[1]), Math.hypot(b[0] - s[0], b[1] - s[1])) * u;
+      const noetig = tw > 15 && halb < Math.PI / 6 ? Math.min(platzbedarf / Math.sin(halb), 0.7 * kurz, 90) : 0;
+      const rr = Math.max((wi.recht ? 16 : 24) + 8 + tw * 0.45, noetig);
       const c: P = [X(s[0]) + rr * Math.cos(mitte), Y(s[1]) - rr * Math.sin(mitte)];
       namen.push(text(wi.beschriftung, c[0], c[1], { groesse: KLEIN, art: 'winkel-text' }));
       boxen.push(textBox(wi.beschriftung, c[0], c[1], KLEIN, 'middle'));
@@ -508,7 +503,20 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     }
     const andere = fig.punkte.filter((o) => o !== p).map((o) => [X(o.x), Y(o.y)] as P);
     namen.push(platziere(p.name, kand, [...hinder, ...andere], { breite, hoehe }, SCHRIFT, boxen));
-    hinder.push(q);
+    hinder.push(q, letzteMitte(boxen));
+  }
+  // Namen der Linien zuletzt: nahe einem Ende der sichtbaren Linie, senkrecht versetzt und frei von Punktnamen und Winkelmaßen.
+  for (const l of sichtbar) {
+    const len = Math.hypot(l.d[0], l.d[1]) || 1;
+    const nrm: P = [-l.d[1] / len, -l.d[0] / len]; // Bildschirmnormale (y nach unten)
+    const kand: P[] = [];
+    for (const anteil of l.strecke ? [0.5] : [0.88, 0.12, 0.78, 0.22]) {
+      const t = l.t0 + (l.t1 - l.t0) * anteil;
+      const q: P = [X(l.a[0] + t * l.d[0]), Y(l.a[1] + t * l.d[1])];
+      kand.push([q[0] + nrm[0] * 14, q[1] + nrm[1] * 14], [q[0] - nrm[0] * 14, q[1] - nrm[1] * 14]);
+    }
+    namen.push(platziere(l.name, kand, hinder, { breite, hoehe }, SCHRIFT, boxen));
+    hinder.push(letzteMitte(boxen));
   }
   inhalt.push(...namen);
   const spitze = fig.linien.some((l) => l.pfeil)
@@ -524,6 +532,12 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
   const vy1 = Math.max(hoehe, ...boxen.map((b) => b.y1 + 3));
   const vb: [number, number, number, number] = [vx0, vy0, vx1 - vx0, vy1 - vy0];
   return huelle(id, fig.koordinaten ? 'Koordinatensystem' : 'Geometrische Skizze', beschreibeSkizze(fig), vb, defs + spitze, inhalt);
+}
+
+/** Mittelpunkt der zuletzt platzierten Beschriftung. */
+function letzteMitte(boxen: readonly Box[]): P {
+  const b = boxen[boxen.length - 1]!;
+  return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
 }
 
 /** Wählt unter den Kandidaten den Platz mit dem größten Abstand zu den Hindernissen (innerhalb des Bildes). */

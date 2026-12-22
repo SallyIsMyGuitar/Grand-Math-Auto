@@ -6,6 +6,7 @@ import type { RandomSource } from '../random';
 import { createRandom } from '../random';
 import { fromInteger, makeRational } from '../rational';
 import { buildTask, choiceSet, levelOrThrow, type ChoiceDraft } from './helpers';
+import { klartext } from './schreibweise';
 
 export type ZwAntwort =
   | { readonly art: 'zahl'; readonly wert: number }
@@ -113,11 +114,12 @@ export function waehle<T>(rand: RandomSource, items: readonly T[], k: number): T
   return out;
 }
 
-/** Eine richtige Option und bis zu drei falsche (verschiedene Texte), als Auswahlentwurf. */
+/** Eine richtige Option und bis zu drei falsche (verschiedene Texte), als Auswahlentwurf. Ist der Text selbst die Formel, wird er in Klartext übertragen (Vorlesefunktion). */
 export function optionen(richtig: string, falsch: readonly string[], formeln?: { richtig?: string; falsch?: readonly string[] }): ChoiceDraft[] {
+  const alsText = (t: string, f: string | undefined): string => (t === f ? klartext(t) : t);
   return [
-    { text: richtig, correct: true, ...(formeln?.richtig ? { formula: formeln.richtig } : {}) },
-    ...falsch.map((t, i) => ({ text: t, correct: false, ...(formeln?.falsch?.[i] ? { formula: formeln.falsch[i] } : {}) })),
+    { text: alsText(richtig, formeln?.richtig), correct: true, ...(formeln?.richtig ? { formula: formeln.richtig } : {}) },
+    ...falsch.map((t, i) => ({ text: alsText(t, formeln?.falsch?.[i]), correct: false, ...(formeln?.falsch?.[i] ? { formula: formeln.falsch[i] } : {}) })),
   ];
 }
 

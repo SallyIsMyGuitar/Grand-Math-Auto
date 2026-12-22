@@ -186,8 +186,8 @@ function checkSolution(task: MathTask): void {
     expect(schlussText).toContain(params(task)['antwortform'] === '?:1' ? `${zahl} : 1` : `1 : ${zahl}`);
   } else {
     const wert = formatRatGerman(toBig(task));
-    // Geldbeträge dürfen mit zwei Nachkommastellen stehen (7,40 €).
-    const geld = `${wert.includes(',') ? wert.padEnd(wert.indexOf(',') + 3, '0') : `${wert},00`} €`;
+    // Geldbeträge mit Komma stehen mit zwei Nachkommastellen (7,40 €).
+    const geld = `${wert.includes(',') ? wert.padEnd(wert.indexOf(',') + 3, '0') : wert} €`;
     expect(schlussText.includes(`${wert} ${einheit}`) || (einheit === '€' && schlussText.includes(geld)), schlussText).toBe(true);
   }
 }

@@ -243,11 +243,11 @@ function dreisatzAufgabe(rand: RandomSource, variant: string, auswahl: readonly 
     requiredForm: formFuer(gesamt2, ware.yEinheit),
     drafts: null,
     hint1: {
-      text: 'Beim Dreisatz rechnest du zuerst auf eine Einheit herunter und dann auf die gesuchte Anzahl hoch. Weil die Zuordnung direkt proportional ist, ergibt die doppelte Anzahl auch den doppelten Wert.',
+      text: `Beim Dreisatz rechnest du zuerst auf ${ware.artikel} ${ware.singular} herunter und dann auf die gesuchte Anzahl hoch. Weil die Zuordnung direkt proportional ist, ergibt die doppelte Anzahl auch den doppelten Wert.`,
       formula: null,
     },
     hint2: {
-      text: `Teile ${angabeText(gesamt1, ware.yEinheit)} durch ${n1}, um den Wert für eine Einheit zu erhalten, und multipliziere anschließend mit ${n2}.`,
+      text: `Teile ${angabeText(gesamt1, ware.yEinheit)} durch ${n1}, um den Wert für ${ware.artikel} ${ware.singular} zu erhalten, und multipliziere anschließend mit ${n2}.`,
       formula: null,
     },
     solution: dreisatzLoesung({

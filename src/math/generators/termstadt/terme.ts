@@ -32,7 +32,7 @@ function koeffizient(rand: RandomSource, q: GeneratorRequest): ZwDraft {
     antwort: { art: 'zahl', wert: k },
     hint1: tip('Der Koeffizient ist der Zahlfaktor vor der Variablen.'),
     hint2: tip('Das Vorzeichen gehört zum Koeffizienten. Steht keine Zahl da, ist der Zahlfaktor 1 oder −1.'),
-    solution: [schritt('Zahlfaktor ausschreiben:', `${koeff(k, t, q)} = ${k < 0 ? `(${k})` : k} \\cdot ${t}`), satz(`Der Koeffizient ist ${k < 0 ? '−' : ''}${Math.abs(k)}.`)],
+    solution: [...(Math.abs(k) === 1 ? [schritt('Zahlfaktor ausschreiben:', `${koeff(k, t, q)} = ${k < 0 ? `(${k})` : k} \\cdot ${t}`)] : [schritt('Zahlfaktor vor der Variablen:', String(k))]), satz(`Der Koeffizient ist ${k < 0 ? '−' : ''}${Math.abs(k)}.`)],
   };
 }
 

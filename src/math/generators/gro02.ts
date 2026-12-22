@@ -221,6 +221,10 @@ function alltagsbruchDraft(kind: QuantityKind, rand: ReturnType<typeof createRan
     von: pair.gross,
     nach: pair.klein,
     ergebnis,
+    hint2Override: {
+      text: `Berechne den Bruchteil von ${pair.faktor}: Teile ${pair.faktor} durch den Nenner ${nenner} und multipliziere mit dem Zähler ${zaehler}.`,
+      formula: null,
+    },
     solution: [
       {
         text: `Umrechnungszahl dieser beiden Einheiten:`,

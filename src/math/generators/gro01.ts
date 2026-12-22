@@ -35,6 +35,7 @@ import {
   quantityKatex,
   unitKatex,
   unitInText,
+  unitIntoText,
   unitsOf,
 } from '../units';
 import { geldText } from './groHelpers';
@@ -465,6 +466,7 @@ function vergleichDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom
   const expectedText = texte[zielIndex] as string;
   const drafts: ChoiceDraft[] = texte.map((text, index) => ({ text, correct: index === zielIndex }));
   const refName = unitInText(konfig.ref);
+  const refZiel = unitIntoText(konfig.ref);
   const umrechnungen: SolutionStep[] = texte.flatMap((text, index) => {
     const angabe = angaben[index] as Rational;
     const einheit = einheiten[index] as string;
@@ -475,7 +477,7 @@ function vergleichDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom
     const refWert = convertQuantity(angabe, einheit, konfig.ref);
     const schritt: SolutionStep[] = [
       {
-        text: `Die Angabe ${text} in ${refName} umrechnen:`,
+        text: `Die Angabe ${text} in ${refZiel} umrechnen:`,
         formula: `${quantityKatex(angabe, einheit)} = ${quantityKatex(refWert, konfig.ref)}`,
       },
     ];
@@ -492,7 +494,7 @@ function vergleichDraft(kind: QuantityKind, rand: ReturnType<typeof createRandom
     },
     prompt: `Welche der folgenden Angaben ist am ${groesste ? 'größten' : 'kleinsten'}?`,
     hint1: {
-      text: `Größenangaben mit verschiedenen Einheiten lassen sich nur vergleichen, wenn sie in derselben Einheit stehen. Rechne alle Angaben in eine gemeinsame Einheit um (hier: ${refName}) und vergleiche dann die Maßzahlen.`,
+      text: `Größenangaben mit verschiedenen Einheiten lassen sich nur vergleichen, wenn sie in derselben Einheit stehen. Rechne alle Angaben in eine gemeinsame Einheit um (hier: ${refZiel}) und vergleiche dann die Maßzahlen.`,
       formula: null,
     },
     hint2: {

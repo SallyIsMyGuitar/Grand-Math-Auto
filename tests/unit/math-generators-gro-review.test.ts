@@ -15,7 +15,7 @@ import { fromInteger, makeRational } from '../../src/math/rational';
 import { canonicalContentJson } from '../../src/math/fingerprint';
 import { convertQuantity } from '../../src/math/units';
 import { validateAnswer } from '../../src/math/validation';
-import { bmake, formatRatGerman, refRational } from './mathReference';
+import { bmake, formatRatGerman, refAngabeText, refRational } from './mathReference';
 
 const FAMILIES = ['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04', 'M05-GRO-05'] as const;
 const N = 600;
@@ -283,7 +283,7 @@ describe('R03: GRO-03 eindeutige und plausible Sachaufgaben', () => {
       const einheiten = params['einheiten'] as string[];
       figure.zeilen.forEach((zeile, i) => {
         expect(zeile[1]).toBe(String(anzahlen[i]));
-        expect(zeile[2]).toBe(`${formatRatGerman(refRational(werte[i]))} ${einheiten[i]}`);
+        expect(zeile[2]).toBe(refAngabeText(refRational(werte[i]), String(einheiten[i])));
       });
     }
   });

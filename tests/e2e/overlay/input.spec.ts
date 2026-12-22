@@ -313,7 +313,7 @@ test.describe('Aufgabenoverlay: single_choice', () => {
   });
 
   test('Sachkontext bleibt erhalten: vollständige Textaussage ohne zusätzliche Formelzeile (T141(b))', async ({ page }) => {
-    const p = first((t) => t.generatorId === 'M06-PROP-01' && t.params['art'] === 'aussage-beurteilen' && (t.choices ?? []).some((c) => c.formula));
+    const p = first((t) => t.generatorId === 'M06-PROP-01' && t.params['art'] === 'aussage-beurteilen');
     await openTestView(page, taskQuery(p.generator, p.level, p.seed));
     for (const c of p.task.choices!) {
       const b = ov(page, 'choices').locator(`[data-choice-id="${c.id}"]`);

@@ -97,11 +97,11 @@ describe('Q07: Grundmenge bei Termwerten (M06-ALG-01, Niveau 2 und 3)', () => {
   it('termwert-klammer, -dezimal, -mehrfach: G = ℤ sichtbar, Einsetzwert in G, Musterlösung nennt G', () => {
     for (const level of [2, 3] as const) {
       for (const t of aufgaben('M06-ALG-01', level).filter((x) => /^termwert-(klammer|dezimal|mehrfach)$/.test(x.variant))) {
-        expect(t.prompt).toMatch(/^Die Grundmenge ist G = ℤ \(ganze Zahlen\)\. Setze x = -?\d+ ein/);
-        const x = Number(/Setze x = (-?\d+) ein/.exec(t.prompt)![1]);
+        expect(t.prompt).toMatch(/^Die Grundmenge ist G = ℤ \(ganze Zahlen\)\. Setze x = −?\d+ ein/);
+        const x = Number(/Setze x = (−?\d+) ein/.exec(t.prompt)![1]!.replace('−', '-'));
         expect(Number.isInteger(x)).toBe(true);
         expect(t.solution[0]?.text).toBe('Der Einsetzwert gehört zur Grundmenge (G = ℤ):');
-        expect(t.solution[0]?.formula).toBe(x < 0 ? `(${x}) \\in G` : `${x} \\in G`);
+        expect(t.solution[0]?.formula).toBe(`${x} \\in G`);
       }
     }
   });
@@ -112,7 +112,7 @@ describe('Q07: Grundmenge bei Termwerten (M06-ALG-01, Niveau 2 und 3)', () => {
       if (t.variant === 'darstellungswechsel') expect(t.solution[0]?.text).toContain('G = ℕ');
     }
     for (const t of aufgaben('M06-ALG-01', 2).filter((x) => x.variant.startsWith('sachkontext'))) {
-      expect(t.solution[0]?.text).toContain('n: Anzahl, G = ℕ');
+      expect(t.solution[0]?.text).toMatch(/n: Anzahl der [A-ZÄÖÜ][a-zäöüß-]+, G = ℕ/);
     }
   });
 });

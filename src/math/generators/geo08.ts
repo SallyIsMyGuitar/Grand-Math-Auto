@@ -224,14 +224,14 @@ function teilmass(rand: RandomSource): GeoDraft {
   return {
     variant: 'teilmass-erschliessen',
     params: { aufgabe: 'teilmass-erschliessen', breite: w, wandhoehe: h1, gesamthoehe: gesamtHoehe, drehung: dreh, einheit: 'cm', ziel: 'cm²' },
-    prompt: `Die Figur besteht aus einem Rechteck und einem rechtwinkligen Dreieck. Angegeben sind die Breite, die Höhe des Rechtecks und die Gesamthöhe der Figur. Berechne den Flächeninhalt der gesamten Figur. Gib das Ergebnis in ${einheitText('cm²')} an.`,
+    prompt: `Die Figur besteht aus einem Rechteck und einem rechtwinkligen Dreieck. Vom Rechteck ABCD sind die Seitenlängen angegeben. Die gesamte Strecke von A nach E ist ${zt(HG.v)} cm lang. Berechne den Flächeninhalt der gesamten Figur. Gib das Ergebnis in ${einheitText('cm²')} an.`,
     promptFormula: null,
     figure: figur,
     ergebnis: gesamt.v,
-    hint1: { text: 'Die Höhe des Dreiecks ist nicht angegeben. Sie ergibt sich als Unterschied zwischen der Gesamthöhe und der Höhe des Rechtecks.', formula: null },
-    hint2: { text: 'Bestimme zuerst die Höhe des Dreiecks. Berechne dann die Flächeninhalte von Rechteck und Dreieck und addiere sie.', formula: null },
+    hint1: { text: 'Die Länge der Dreiecksseite von D nach E ist nicht angegeben. Sie ist der Unterschied zwischen der gesamten Strecke von A nach E und der Rechteckseite von A nach D.', formula: null },
+    hint2: { text: 'Bestimme zuerst die Länge der Strecke von D nach E. Sie ist die Höhe des rechtwinkligen Dreiecks. Berechne dann die Flächeninhalte von Rechteck und Dreieck und addiere sie.', formula: null },
     solution: [
-      { text: 'Höhe des Dreiecks aus der Gesamthöhe bestimmen:', formula: `h = ${qk(HG)} - ${qk(H1)} = ${qk(H2)}` },
+      { text: 'Höhe des Dreiecks (Strecke von D nach E) bestimmen:', formula: `h = ${qk(HG)} - ${qk(H1)} = ${qk(H2)}` },
       teil(1, 'Flächeninhalt des Rechtecks:', `${qk(W)} \\cdot ${qk(H1)}`, a1),
       teil(2, 'Flächeninhalt des Dreiecks:', `${HALB_KATEX} \\cdot ${qk(W)} \\cdot ${qk(H2)}`, a2),
       { text: 'Teilflächen addieren:', formula: `A = ${qk(a1)} + ${qk(a2)} = ${qk(gesamt)}` },
@@ -277,7 +277,7 @@ function dreiTeilfiguren(rand: RandomSource): GeoDraft {
   return {
     variant: 'drei-teilfiguren',
     params: { aufgabe: 'drei-teilfiguren', links: u1, mitte: w, rechts: u2, hoehe: h, drehung: dreh, einheit: 'cm', ziel: 'cm²' },
-    prompt: `Das Grundstück besteht aus einem Rechteck und zwei rechtwinkligen Dreiecken. Alle Maße sind in Zentimetern angegeben. Berechne den Flächeninhalt der gesamten Figur. Gib das Ergebnis in ${einheitText('cm²')} an.`,
+    prompt: `Die Figur besteht aus einem Rechteck und zwei rechtwinkligen Dreiecken. Alle Maße sind in Zentimetern angegeben. Berechne den Flächeninhalt der gesamten Figur. Gib das Ergebnis in ${einheitText('cm²')} an.`,
     promptFormula: null,
     figure: figur,
     ergebnis: gesamt.v,
@@ -343,7 +343,8 @@ function giebelwand(rand: RandomSource): GeoDraft {
   const w0 = 2 * rand.int(3, 6);
   const h1 = rand.int(3, 6);
   const h2dm = rand.pick([20, 25, 30, 35, 40]);
-  const dreh = rand.int(0, 1) * 2;
+  // Der Giebel zeigt immer nach oben.
+  const dreh = 0;
   const [W, H1, H2] = [ang(w0, 'm'), ang(h1, 'm'), ang(h2dm, 'dm')];
   const hl = angleiche(H2, 'm', 'Die Giebelhöhe in Meter umrechnen:');
   const a1 = flaeche(W, H1);

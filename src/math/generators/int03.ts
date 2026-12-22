@@ -210,7 +210,7 @@ function generate(request: GeneratorRequest): MathTask {
         formula: null,
       },
       hint2: {
-        text: `Berechne zuerst die Klammer ( ${plainSigned(a)} + ${plainSigned(b)} ) und multipliziere das Ergebnis mit ${plainSigned(c)}.`,
+        text: `Berechne zuerst die Klammer (${plainSigned(a)} + ${plainSigned(b)}) und multipliziere das Ergebnis mit ${plainSigned(c)}.`,
         formula: `\\left( ${katexInteger(a)} + ${katexInteger(b)} \\right) \\cdot ${katexInteger(c)} = ${katexInteger(product)}`,
       },
       solution: [

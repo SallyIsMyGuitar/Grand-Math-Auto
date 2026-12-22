@@ -25,7 +25,7 @@ function bildpunktKoordinate(rand: RandomSource): ZwDraft {
     const [x, y] = senkrecht ? [p, q] : [q, p];
     const [bx, by] = senkrecht ? [bild, q] : [q, bild];
     const einh = (n: number): string => (n === 1 ? '1 Einheit' : `${n} Einheiten`);
-    const achsName = c === 0 ? (senkrecht ? 'die y-Achse' : 'die x-Achse') : `die Achse a`;
+    const achsName = c === 0 ? (senkrecht ? 'der y-Achse' : 'der x-Achse') : 'der Achse a';
     const A1 = senkrecht ? punkt('A1', c, -6, false) : punkt('A1', -6, c, false);
     const A2 = senkrecht ? punkt('A2', c, 6, false) : punkt('A2', 6, c, false);
     const k = senkrecht ? 'x' : 'y';

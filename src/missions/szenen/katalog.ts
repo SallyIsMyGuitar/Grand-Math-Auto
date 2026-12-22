@@ -14,7 +14,7 @@ import type { Einkleider, Szene } from './einkleidung';
 
 type Bereich = readonly [number, number];
 
-/** Preis: „4 Brezen kosten 8,00 €.“ */
+/** Preis: „4 Brezen kosten 8 €.“ */
 function preis(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich?: string): DreisatzKontext {
   return {
     einheit: '€',
