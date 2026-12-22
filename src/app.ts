@@ -98,10 +98,12 @@ export function createApp(
   });
   // SM-E1: Besondere Räume sind verschlossen, bis ihr Ort entdeckt ist; eine Spezialmission, deren Schritt hineinführt,
   // öffnet den Raum für die Dauer des Schritts.
+  const sperrbar = [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELT34].filter((b) => core.interiors.some((i) => i.id === b.id));
   const syncRaeume = (): void => {
     const offen = new Set(spezial.zielRaeume);
     core.gesperrteRaeume.clear();
-    for (const b of [...ENTERABLE_BUILDINGS, ...ENTERABLE_WELT34]) if (b.sperrOrt && !progress.state.places.includes(b.sperrOrt) && !offen.has(b.id)) core.gesperrteRaeume.add(b.id);
+    // Nur Räume der geladenen Welt.
+    for (const b of sperrbar) if (b.sperrOrt && !progress.state.places.includes(b.sperrOrt) && !offen.has(b.id)) core.gesperrteRaeume.add(b.id);
   };
   const syncTeachers = (): void => {
     for (const id of ALLE_LEHRKRAEFTE) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
