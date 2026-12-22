@@ -6,6 +6,15 @@ import { expect, openGame, waehleWelt1, test } from '../helpers';
 type GmaWindow = { __gma: { fortschritt(): ProgressState; setzeFortschritt(s: ProgressState): void; isRunning(): boolean } };
 const fortschritt = (page: Page): Promise<ProgressState> => page.evaluate(() => (window as unknown as GmaWindow).__gma.fortschritt());
 const setze = (page: Page, s: ProgressState): Promise<void> => page.evaluate((st) => (window as unknown as GmaWindow).__gma.setzeFortschritt(st), s);
+/** Zwischenablage nachgebildet (verfügbar oder gesperrt), damit der Test nicht von Browserrechten abhängt. */
+const zwischenablage = (page: Page, erlaubt: boolean): Promise<unknown> =>
+  page.addInitScript((ok) => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: (t: string) => (ok ? ((window as unknown as { __kopiert: string }).__kopiert = t, Promise.resolve()) : Promise.reject(new Error('gesperrt'))) },
+    });
+  }, erlaubt);
+const kopiert = (page: Page): Promise<string> => page.evaluate(() => (window as unknown as { __kopiert: string }).__kopiert);
 test.describe.configure({ timeout: 120_000 });
 
 const STAND: ProgressState = (() => {
@@ -23,6 +32,7 @@ async function bereit(page: Page): Promise<void> {
 }
 
 test('Menü zeigt den Code, ungesicherter Fortschritt wird markiert, Neuladen stellt den Stand wieder her', async ({ page }) => {
+  await zwischenablage(page, true);
   const errors = await openGame(page, '', null);
 
   // Geladener Stand gilt als gesichert; eine neue Entdeckung macht ihn ungesichert.
@@ -35,12 +45,24 @@ test('Menü zeigt den Code, ungesicherter Fortschritt wird markiert, Neuladen st
   await page.getByTestId('menu-save').click();
   await expect(page.getByTestId('save-panel')).toBeVisible();
   await expect(page.getByTestId('save-code')).toHaveText(encodeProgress(erwartet));
-  await expect(page.getByTestId('menu-unsaved')).toBeHidden();
   await expect(page.getByTestId('save-copy')).toBeFocused();
+  // SV-E1: Anzeigen allein sichert nichts, auch nicht nach Schließen des Menüs und Neuladen.
+  await expect(page.getByTestId('menu-unsaved')).toBeVisible();
+  await expect(page.getByTestId('save-status')).toContainText('Noch nicht gesichert');
+  await page.getByTestId('menu-resume').click();
+  await page.reload();
+  await waehleWelt1(page);
+  await bereit(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('menu-unsaved')).toBeVisible();
+  await page.getByTestId('menu-save').click();
   const box = (await page.getByTestId('save-copy').boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
+  expect((await page.getByTestId('save-notiert').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await page.getByTestId('save-copy').click();
-  await expect(page.getByTestId('save-status')).not.toHaveText('');
+  await expect(page.getByTestId('save-status')).toContainText('Kopiert');
+  expect(await kopiert(page)).toBe(encodeProgress(erwartet));
+  await expect(page.getByTestId('menu-unsaved')).toBeHidden();
   await page.getByTestId('menu-resume').click();
 
   // Tab-Sicherung: Neuladen stellt den Stand wieder her.
@@ -48,7 +70,41 @@ test('Menü zeigt den Code, ungesicherter Fortschritt wird markiert, Neuladen st
   await waehleWelt1(page);
   await bereit(page);
   expect(await fortschritt(page)).toEqual(erwartet);
-  expect(errors.filter((e) => !e.includes('clipboard'))).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('menu-unsaved')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Kopieren gesperrt: Stand bleibt ungesichert, bis der Code als notiert bestätigt ist', async ({ page }) => {
+  await zwischenablage(page, false);
+  const errors = await openGame(page, '', null);
+  await page.evaluate(() => (window as unknown as { __gma: { entdeckeOrt(id: string): void } }).__gma.entdeckeOrt('ort-entdeckung-weiher'));
+  await page.keyboard.press('Escape');
+  await page.getByTestId('menu-save').click();
+  await page.getByTestId('save-copy').click();
+  await expect(page.getByTestId('save-status')).toContainText('Kopieren ist hier nicht möglich');
+  await expect(page.getByTestId('menu-unsaved')).toBeVisible();
+  await page.getByTestId('save-notiert').click();
+  await expect(page.getByTestId('save-status')).toContainText('Gesichert');
+  await expect(page.getByTestId('menu-unsaved')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Figur bei offenem Code geändert: Code wird erneuert und gilt wieder als ungesichert', async ({ page }) => {
+  await zwischenablage(page, true);
+  await openGame(page, '?stil=glatt', null);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('menu-save').click();
+  await page.getByTestId('save-copy').click();
+  await expect(page.getByTestId('menu-unsaved')).toBeHidden();
+  const alt = await page.getByTestId('save-code').textContent();
+  await page.getByTestId('menu-figur').click();
+  await page.getByTestId('fa-oberteil-3').click();
+  await page.getByTestId('fa-ok').click();
+  await expect(page.getByTestId('save-code')).not.toHaveText(alt!);
+  await expect(page.getByTestId('save-code')).toHaveText(encodeProgress(await fortschritt(page)));
+  await expect(page.getByTestId('save-status')).toContainText('Noch nicht gesichert');
+  await expect(page.getByTestId('menu-unsaved')).toBeVisible();
 });
 
 test('Startbildschirm: Spielstand laden mit Fehlermeldungen und erfolgreichem Laden', async ({ page }) => {

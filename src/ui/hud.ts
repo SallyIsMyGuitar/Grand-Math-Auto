@@ -211,6 +211,7 @@ export class Hud {
             <h3 id="save-title">Dein Spielstandscode</h3>
             <p class="save-code" data-testid="save-code"></p>
             <button type="button" class="menu-resume save-copy" data-testid="save-copy">Code kopieren</button>
+            <button type="button" class="menu-resume save-notiert" data-testid="save-notiert">Ich habe den Code notiert</button>
             <p class="save-status" data-testid="save-status" role="status"></p>
             <p class="save-hint">Schreib dir den Code auf oder mach ein Foto davon, aber ohne deinen Namen. Auf dem Startbildschirm lädst du ihn mit „Spielstand laden“.</p>
           </section>
@@ -288,13 +289,14 @@ export class Hud {
     // FA-1: Figur ändern; die Auswahl liegt über dem Menü, das Spiel bleibt pausiert.
     if (figurKnopf) this.listen(figurKnopf, 'click', () => this.root.dispatchEvent(new CustomEvent(FIGUR_EREIGNIS, { bubbles: true })));
     this.listen(q<HTMLButtonElement>('[data-testid="save-copy"]'), 'click', () => void this.copySaveCode());
+    this.listen(q<HTMLButtonElement>('[data-testid="save-notiert"]'), 'click', () => this.saveCodeNotiert());
     if (this.progress) {
       // NB-1: Neu beginnen mit Sicherheitsabfrage (zwei Tipps, Code zum Notieren sichtbar).
       const store = this.progress;
       this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-beginnen"]'), 'click', () => this.neuBeginnenFragen(true));
       this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-abbrechen"]'), 'click', () => this.neuBeginnenFragen(false));
       this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-kopieren"]'), 'click', () =>
-        void this.copyCode(q('[data-testid="menu-neu-code"]'), q('[data-testid="menu-neu-status"]')),
+        void this.copyCode(q('[data-testid="menu-neu-code"]'), q('[data-testid="menu-neu-status"]'), 'Kopieren ist hier nicht möglich. Der Code ist markiert: Schreib ihn ab oder mach ein Foto.'),
       );
       this.listen(q<HTMLButtonElement>('[data-testid="menu-neu-ja"]'), 'click', () => {
         if (this.activeOverlay !== this.menu) return;
@@ -314,6 +316,8 @@ export class Hud {
       });
       const update = (): void => this.updateUnsavedHint();
       this.cleanups.push(this.progress.onChange(update), this.progress.onSaved(update));
+      // SV-E2: Ändert sich der Fortschritt bei offenem Menü (Figur ändern), zeigen beide Bereiche sofort den neuen Code.
+      this.cleanups.push(this.progress.onChange(() => this.offeneCodesErneuern()));
       const einblendungen = new Einblendungen(root);
       this.einblendungen = einblendungen;
       const orte = new Map((core.map.spec?.places ?? []).map((p) => [p.id, p.name]));
@@ -731,28 +735,63 @@ export class Hud {
   private updateUnsavedHint(): void {
     const el = this.menu.querySelector<HTMLElement>('[data-testid="menu-unsaved"]');
     if (el) el.hidden = !this.progress?.unsaved;
+    const warnung = this.menu.querySelector<HTMLElement>('[data-testid="menu-neu-ungesichert"]');
+    if (warnung) warnung.hidden = !this.progress?.unsaved;
   }
 
-  /** SP-2: Spielstandscode anzeigen (gegliedert, markierbar) und den Stand als gesichert vermerken. */
+  /**
+   * SP-2, SV-E1: Spielstandscode anzeigen (gegliedert, markierbar). Das Anzeigen allein sichert nichts: Als gesichert gilt
+   * der Stand erst nach gelungenem Kopieren oder nach „Ich habe den Code notiert“.
+   */
   private showSaveCode(): void {
     if (!this.progress || this.activeOverlay !== this.menu) return;
     const panel = this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!;
-    panel.querySelector('[data-testid="save-code"]')!.textContent = encodeProgress(this.progress.state);
-    panel.querySelector('[data-testid="save-status"]')!.textContent = '';
     panel.hidden = false;
-    this.progress.markSaved();
+    this.saveCodeEintragen();
     panel.querySelector<HTMLButtonElement>('[data-testid="save-copy"]')!.focus({ preventScroll: true });
+  }
+
+  /** Code und Sicherungsstand in den Bereich „Dein Spielstandscode“ schreiben. */
+  private saveCodeEintragen(): void {
+    if (!this.progress) return;
+    this.menu.querySelector('[data-testid="save-code"]')!.textContent = encodeProgress(this.progress.state);
+    this.menu.querySelector('[data-testid="save-status"]')!.textContent = this.progress.unsaved
+      ? 'Noch nicht gesichert: Kopiere den Code oder schreib ihn ab und tippe dann auf „Ich habe den Code notiert“.'
+      : 'Dieser Stand ist gesichert.';
+  }
+
+  /** SV-E2: Offene Codeanzeigen an den aktuellen Fortschritt anpassen, damit nie ein veralteter Code kopiert wird. */
+  private offeneCodesErneuern(): void {
+    if (!this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!.hidden) this.saveCodeEintragen();
+    const frage = this.menu.querySelector<HTMLElement>('[data-testid="menu-neu-frage"]');
+    if (frage && !frage.hidden) this.neuCodeEintragen(frage);
+  }
+
+  private neuCodeEintragen(frage: HTMLElement): void {
+    frage.querySelector('[data-testid="menu-neu-code"]')!.textContent = encodeProgress(this.progress!.state);
+    frage.querySelector('[data-testid="menu-neu-status"]')!.textContent = '';
   }
 
   /** Kopiert den Code in die Zwischenablage; ohne Berechtigung wird der Code zum Abschreiben markiert. */
   private async copySaveCode(): Promise<void> {
     const panel = this.menu.querySelector<HTMLElement>('[data-testid="save-panel"]')!;
-    await this.copyCode(panel.querySelector<HTMLElement>('[data-testid="save-code"]')!, panel.querySelector<HTMLElement>('[data-testid="save-status"]')!);
+    await this.copyCode(
+      panel.querySelector<HTMLElement>('[data-testid="save-code"]')!,
+      panel.querySelector<HTMLElement>('[data-testid="save-status"]')!,
+      'Kopieren ist hier nicht möglich. Der Code ist markiert: Schreib ihn ab oder mach ein Foto und tippe dann auf „Ich habe den Code notiert“.',
+    );
+  }
+
+  /** SV-E1: Bestätigung für alle, die den Code abschreiben oder fotografieren. */
+  private saveCodeNotiert(): void {
+    if (!this.progress || this.activeOverlay !== this.menu) return;
+    this.progress.markSaved();
+    this.menu.querySelector('[data-testid="save-status"]')!.textContent = 'Gesichert. Bewahre den Code gut auf.';
   }
 
   /**
-   * NB-1: Sicherheitsabfrage „Neu beginnen“ ein- oder ausblenden. Zeigt den aktuellen Code zum Notieren (ohne den Stand als
-   * gesichert zu vermerken) und legt den Fokus auf „Abbrechen“, damit ein versehentlicher zweiter Tipp nichts löscht.
+   * NB-1: Sicherheitsabfrage „Neu beginnen“ ein- oder ausblenden. Zeigt den aktuellen Code zum Notieren (das Anzeigen
+   * allein sichert nichts, SV-E1) und legt den Fokus auf „Abbrechen“, damit ein versehentlicher zweiter Tipp nichts löscht.
    */
   private neuBeginnenFragen(offen: boolean): void {
     if (!this.progress) return;
@@ -767,17 +806,19 @@ export class Hud {
       if (this.activeOverlay === this.menu) knopf.focus({ preventScroll: true });
       return;
     }
-    frage.querySelector('[data-testid="menu-neu-code"]')!.textContent = encodeProgress(this.progress.state);
-    frage.querySelector('[data-testid="menu-neu-status"]')!.textContent = '';
+    this.neuCodeEintragen(frage);
     frage.querySelector<HTMLElement>('[data-testid="menu-neu-ungesichert"]')!.hidden = !this.progress.unsaved;
     const abbrechen = frage.querySelector<HTMLButtonElement>('[data-testid="menu-neu-abbrechen"]')!;
     abbrechen.focus({ preventScroll: true });
     abbrechen.scrollIntoView({ block: 'nearest' });
   }
 
-  private async copyCode(codeEl: HTMLElement, status: HTMLElement): Promise<void> {
+  /** Erst das gelungene Kopieren vermerkt den Stand als gesichert (SV-E1), und zwar genau den Stand des kopierten Codes. */
+  private async copyCode(codeEl: HTMLElement, status: HTMLElement, fehlerText: string): Promise<void> {
+    const stand = this.progress?.state;
     try {
       await navigator.clipboard.writeText(codeEl.textContent ?? '');
+      if (stand) this.progress?.markSaved(stand);
       status.textContent = 'Kopiert. Füge den Code zum Beispiel in deine Notizen ein.';
     } catch {
       const range = document.createRange();
@@ -785,7 +826,7 @@ export class Hud {
       const sel = window.getSelection();
       sel?.removeAllRanges();
       sel?.addRange(range);
-      status.textContent = 'Kopieren ist hier nicht möglich. Der Code ist markiert: Schreib ihn ab oder mach ein Foto.';
+      status.textContent = fehlerText;
     }
   }
 

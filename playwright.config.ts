@@ -11,6 +11,7 @@ import { E2E_PORT, PROD_PORT } from './tests/e2e/ports';
  *  - touch/    Tippen/Layout auf Touch-Geräten, browserübergreifend (iPad-Projekte, auch WebKit).
  *  - chromium/ nur Chromium: Fahrphysik per Tastatur und CDP-Mehrfingertouch (CDPSession gibt es in WebKit nicht).
  *  - overlay/  Aufgabenoverlay (P2.3.2) über overlay-test.html des E2E-Builds, ohne Canvas-Fallback-Projekt.
+ *  - dauer/    Dauertest über alle Welten (nur mit GMA_DAUER_MIN=<Minuten>, Projekt `dauertest`).
  *  - prod.spec.ts gegen den regulären Build, in allen Projekten.
  *
  * Projekte:
@@ -58,6 +59,10 @@ if (process.env['GMA_WEBKIT'] === '1') {
     testMatch: [/cross\/(app|providers|mission-overlay|mission-lifecycle|worlds|weltenauswahl|termstadt|welten34|zahlenheim-lehrkraefte|zahlenheim-mission|zahlenheim-verkehr|zahlenheim-leben|zahlenheim-gebaeude|zahlenheim-stil|spielsystem-[a-z-]+)\.spec\.ts/, /touch\/.*\.spec\.ts/, /prod\.spec\.ts/, ...overlayTests],
     use: { ...devices['iPad (gen 7) landscape'] },
   });
+}
+// SV-4: Dauertest nur auf ausdrückliche Anforderung (`npm run test:dauer`), nie in der CI.
+if (process.env['GMA_DAUER_MIN']) {
+  projects.push({ name: 'dauertest', testMatch: [/dauer\/.*\.spec\.ts/], retries: 0, use: { ...touchEmulation, launchOptions: launch() } });
 }
 
 export default defineConfig({

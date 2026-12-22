@@ -18,6 +18,7 @@ Anforderungen erfüllt; automatisierte Tests bestanden; unabhängiges Review; ke
 ## Lokale Ausführung
 - `npm run check`: Typprüfung, Unit-Tests, Build.
 - `GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e:chromium` (bzw. `:canvas`, `:webkit`) nach `npm run build:e2e`.
+- `GMA_DAUER_MIN=30 npm run test:dauer`: Dauertest in einem Tab über alle vier Welten (Orte abfahren, Aufträge lösen, Code kopieren), am Ende Neuladen und Laden in einem neuen Tab. Vergleicht JS-Speicher, DOM-Knoten, Listener und Texturen mit Runde 2. Nicht in der CI; `GMA_DAUER_BERICHT=<Datei>` schreibt die Messwerte. Aussagekräftig für Lecks und Spielstandsverlust, nicht für Grafikspeicher oder Bildrate eines iPads.
 
 ## Builds und Browser-Projekte (bitte nicht vermischen)
 | Variante | Befehl / Projekt | Inhalt | Wofür |
@@ -100,5 +101,6 @@ Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumen
 
 ### Neuere Funktionen
 - [ ] Grafikspeicher: Spiel läuft auch nach längerem Fahren durch alle Viertel ohne Abbruch oder Neuladen der Seite.
+- [ ] Speichern/Wiederherstellen und Belastungstest nach `PRUEFLISTE_SPIELSTAND_IPAD.md`.
 - [ ] Spielstandscode: kopieren, Seite neu laden, über die Weltenauswahl laden; Fortschritt (XP, Sterne, Entdeckungen) ist wieder da.
 - [ ] Gebäude: Hineinlaufen in Außentür und Türöffnung des Raums funktioniert in alle Laufrichtungen.

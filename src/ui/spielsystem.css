@@ -420,6 +420,7 @@
 }
 .menu-neu-knopf,
 .menu-neu-abbrechen,
+.save-notiert,
 .menu-neu-kopieren {
   color: var(--ui-fg);
   border-image-source: url('../../art/atlas/shared_ui_panel_v1.png');

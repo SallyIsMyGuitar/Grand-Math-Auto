@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Spielstandssicherung zuverlässig (SV-1 bis SV-5, 22.12.2026)
+- Ein Spielstand gilt erst als gesichert, wenn „Code kopieren“ gelungen ist oder „Ich habe den Code notiert“ angetippt wurde. Vorher genügte das Anzeigen des Codes.
+- Der Bereich „Dein Spielstandscode“ zeigt, ob der Stand schon gesichert ist. Kopieren in der Abfrage „Neu beginnen“ zählt ebenfalls.
+- Behoben: Wurde bei offenem Code die Figur geändert, blieb der alte Code stehen und ließ sich kopieren. Der Code wird jetzt sofort erneuert.
+- Tests: Unit `spielstand-dauer.test.ts` (6000 Schritte mit Sichern, Neuladen, Laden), E2E `spielsystem-spielstand.spec.ts` erweitert, Dauertest `npm run test:dauer` (nur auf Anforderung).
+- `PRUEFLISTE_SPIELSTAND_IPAD.md`: Protokolle für Speichern/Wiederherstellen und Belastungstest auf einem echten iPad, **noch nicht durchgeführt**.
+
 ## Unveröffentlicht – Termstadt: Gebäude, Orte und Spezialmissionen (W2-7, W2-8, 22.12.2026)
 - 27 betretbare Räume: alle 24 beschrifteten Gebäude, dazu Kuppel der Sternwarte, Geheimgang und Brückenkeller; 15 neue Raumgestaltungen, je Raum eine Person mit Auftrag und ein Gast.
 - Acht besondere Orte (vier hinter Zugangsrätseln) und acht Entdeckungen; versunkene Mühle und gestrandeter Lastkahn sind auf der Karte sichtbar.

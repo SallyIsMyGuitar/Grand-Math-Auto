@@ -25,7 +25,7 @@ export type ProgressListener = (state: ProgressState, events: readonly ProgressE
 
 export class ProgressStore {
   private current: ProgressState;
-  /** Zuletzt gesicherter Stand (Code angezeigt bzw. geladen); Vergleichsbasis für „ungesichert“. */
+  /** Zuletzt gesicherter Stand (Code kopiert, als notiert bestätigt oder geladen, SV-E1); Vergleichsbasis für „ungesichert“. */
   private saved: ProgressState;
   private readonly listeners = new Set<ProgressListener>();
   private readonly savedListeners = new Set<() => void>();
@@ -49,9 +49,12 @@ export class ProgressStore {
     return this.saved;
   }
 
-  /** Markiert den aktuellen Stand als gesichert (Code angezeigt oder geladen). */
-  markSaved(): void {
-    this.saved = this.current;
+  /**
+   * SV-E1: Vermerkt einen Stand als gesichert (Code kopiert oder als notiert bestätigt). `stand` ist der Stand, zu dem der
+   * Code gehört; hat sich der Fortschritt seitdem geändert, bleibt er ungesichert.
+   */
+  markSaved(stand: ProgressState = this.current): void {
+    this.saved = stand;
     for (const l of [...this.savedListeners]) l();
   }
 

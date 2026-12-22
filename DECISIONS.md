@@ -1853,3 +1853,11 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 |---|---|---|
 | PP-A1 | Auftrag des Game Directors vom 22.12.2026: „setze für die Portrais Platzhalter ein“. | – |
 | PP-1 | Umsetzung, **zur Abnahme**: zwölf skriptgezeichnete Porträts (128 × 128, Palette v2, Hintergrund S4/S3 wie O-5) nach dem Aussehen der Spielfiguren. Endung `_v0` kennzeichnet Platzhalter; für sie gilt die Mindestzahl von 16 Farben nicht. Endgültige Porträts kommen als `_v1`. Die Porträtreihe der Weltenauswahl zeigt weiter nur die acht Lehrkräfte Zahlenheims. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts` |
+
+## Spielstandssicherung (22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| SV-A1 | Auftrag des Game Directors vom 22.12.2026: „Spielstandssicherung verbessern. Aktuell gilt ein Spielstand bereits beim Anzeigen des Codes als gesichert, selbst wenn dieser anschließend nicht kopiert wird.“ | – |
+| SV-E1 | Umsetzung, **zur Abnahme**: Gesichert ist ein Stand erst nach gelungenem Kopieren, nach „Ich habe den Code notiert“ (für Heft und Foto, S-E4) oder nach dem Laden eines Codes. Vermerkt wird genau der Stand, zu dem der Code gehört. Ob ein kopierter Code auch eingefügt wird, kann das Spiel nicht prüfen; der Text fordert dazu auf. Speicherort und Datenflüsse bleiben unverändert (S-E3, N21). | `store.ts`, `hud.ts` |
+| SV-E2 | Ändert sich der Fortschritt bei offenem Code (Figur ändern), wird der angezeigte Code sofort erneuert und gilt wieder als ungesichert. | `hud.ts` |
+| SV-E3 | Der Dauertest läuft nur auf Anforderung und nicht in der CI, weil er Minuten bis Stunden dauert. Er ersetzt den Test auf einem echten iPad nicht. | `tests/e2e/dauer/`, `PRUEFLISTE_SPIELSTAND_IPAD.md` |

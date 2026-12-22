@@ -192,6 +192,20 @@ describe('ProgressStore', () => {
   });
 });
 
+describe('Gesichert gilt nur der Stand des Codes (SV-E1)', () => {
+  it('Fortschritt nach dem Anzeigen des Codes bleibt ungesichert', () => {
+    const store = new ProgressStore();
+    store.discoverTeacher('herr-winkel');
+    const zumCode = store.state;
+    store.discoverTeacher('frau-bruchmann');
+    store.markSaved(zumCode);
+    expect(store.gesicherterStand).toBe(zumCode);
+    expect(store.unsaved).toBe(true);
+    store.markSaved();
+    expect(store.unsaved).toBe(false);
+  });
+});
+
 describe('MissionController meldet den Abschluss (SP-1)', () => {
   it('genau einmal beim Übergang active → completed, nicht beim Abbruch', () => {
     const mc = new MissionController({ createSeed: () => 'sp1' });
