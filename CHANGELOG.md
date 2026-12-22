@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Verdeckte und angeschnittene Beschriftungen (Abschlussreview B01, B02, 22.12.2026)
+- Koordinatensystem: Namen von Punkten und Geraden weichen beiden Achsenpfeilen aus. Punkte direkt neben einer Pfeilspitze bekommen ihren Namen quer zur Achse versetzt (`svgZusatz.ts`).
+- Säulen-, Balken-, Linien-, Kreis- und Baumdiagramme haben oben drei Einheiten mehr Rand, damit die Überschrift auch bei höheren Systemschriften vollständig im Bild liegt.
+- Tests: `svg-beschriftungen.test.ts`.
+
 ## Unveröffentlicht – Veröffentlichung auf Pages repariert (22.12.2026)
 - `pages.yml` stellt im Build ImageMagick 6 bereit, auf derselben Runner-Version und mit denselben Testvariablen wie der Job `checks`. Ohne das Werkzeug scheiterte der Porträt-Test mit „PNG nicht lesbar“, obwohl die Bilder in Ordnung sind.
 - `Img.read` nennt jetzt zusätzlich die eigentliche Fehlerursache.
