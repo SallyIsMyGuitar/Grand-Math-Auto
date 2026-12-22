@@ -7,6 +7,7 @@
  * Auswahl sichtbar ist, läuft keine Spielsimulation (die Spielinstanz ist pausiert und ihre Bildschleife schläft).
  */
 
+import { rechtslinks } from '../rechtliches/links';
 import { BLOCK_WELTEN, WELT_LISTEN, weltBegonnen, decodeProgress, rankFor, starCount, type ProgressStore } from '../progress';
 import { MAP_REGISTRY, type MapEntry } from '../world/maps';
 import { WELT_IDS, type WeltId } from '../world/welten';
@@ -93,6 +94,7 @@ export class Weltenauswahl {
               <p class="wa-laden-status" data-testid="wa-laden-status" role="status"></p>
             </form>
           </div>` : ''}
+          ${rechtslinks('wa')}
         </div>
       </section>`;
     this.bereich = root.querySelector<HTMLElement>('.weltenauswahl')!;

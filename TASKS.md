@@ -66,4 +66,5 @@ Stand: 22.12.2026
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | KDG-Bewertung | Hosting und Schuleinsatz mit dem Datenschutzbeauftragten abstimmen (K-G) | `DATENSCHUTZ.md` |
+| Impressum und Datenschutzhinweise | Anschrift, E-Mail, zweiten Kontaktweg, Hosting und Stand in `src/rechtliches/angaben.ts` eintragen; Texte rechtlich prüfen lassen (RT-1) | `DATENSCHUTZ.md` |
 | Rechte und Einwilligungen | Titelbild, Logo, Namensprüfung vor einer Veröffentlichung für Schulen | `ASSET_PRODUCTION.md` |

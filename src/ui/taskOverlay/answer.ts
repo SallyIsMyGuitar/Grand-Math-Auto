@@ -369,12 +369,12 @@ const ALG02_TERM_VARIANTS: ReadonlySet<string> = new Set([
  * - M06-ALG-01, M06-ALG-03, M06-PROP-02: reine mathematische Optionen → Formel;
  * - M06-ALG-02: Termvarianten → Formel; Aussagevarianten (Rechengesetze, Fehler erkennen, Gegenbeispiel) → vollständiger Text;
  * - M06-PROP-01: `regel-zuordnen` → Sachkontext und Vorschrift; alle übrigen Varianten → vollständiger Text;
- * - Jahrgangsstufe 7 (M07-…) und Grundwissenskatalog (M05-GW-…, M06-GW-…): Formel, sofern die Option eine hat, sonst Text;
+ * - Jahrgangsstufen 7 bis 9 (M07-…, M08-…, M09-…) und Grundwissenskatalog (M05-GW-…, M06-GW-…): Formel, sofern die Option eine hat, sonst Text;
  * - alle weiteren Generatoren (M05-GRO-01, M06-PROP-03, künftige): vollständiger Text.
  * Gilt für alle Optionen einer Aufgabe gleich, damit die Darstellung nicht auf die richtige Antwort schließen lässt.
  */
 export function choiceMode(generatorId: string, variant: string): ChoiceMode {
-  if (generatorId.startsWith('M07-') || /^M0[56]-GW-/.test(generatorId)) return 'formula';
+  if (/^M0([789]-|[56]-GW-)/.test(generatorId)) return 'formula';
   switch (generatorId) {
     case 'M06-ALG-01':
     case 'M06-ALG-03':

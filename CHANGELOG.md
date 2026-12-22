@@ -9,6 +9,9 @@
 - Tests: `math-generators-gw.test.ts`, `eingaben-gk1.test.ts`, E2E `eingaben-gk1.spec.ts`.
 - **Nicht fachlich freigegeben.**
 
+## Unveröffentlicht – Antwortmöglichkeiten der Jahrgangsstufen 8 und 9 als Formel (FA-2, 22.12.2026)
+- Auswahlaufgaben in Achsenburg und Wurzelburg zeigen Terme, Mengen und Brüche in Mathematikschrift statt als Klartext („D = Q ohne {0}“, „36√(7)“). Texte der Aufgaben und richtige Antworten unverändert.
+
 ## Unveröffentlicht – Mathematik für die Fachfreigabe (FA-1, 22.12.2026)
 - Schreibweisen in allen vier Welten vereinheitlicht: kein „1x“, richtiges Minuszeichen, keine überflüssigen Klammern, Geldbeträge als „8 €“ bzw. „2,50 €“, Einzahl nach 1, „in Sekunden (s)“ (`src/math/generators/schreibweise.ts`, Regeln in `MATH_STYLE_GUIDE.md`).
 - Texte, Hinweise und Musterlösungen aller 97 Familien durchgesehen und korrigiert; 142 von 646 Varianten geändert, Liste der geänderten Zahlenbereiche in DECISIONS FF-E2.
@@ -16,6 +19,13 @@
 - Neu: `scripts/fachfreigabe.mjs` erzeugt je Welt eine Prüfvorlage mit jeder Aufgabenvariante und eine Abnahmevorlage für Q01–Q18.
 - Neu: `tests/unit/schreibweisen.test.ts` prüft jede Generatorfamilie auf die Schreibregeln.
 - **Nicht fachlich freigegeben;** die Abnahme durch den Game Director steht aus.
+
+## Unveröffentlicht – Rechtsseiten, Lizenztexte und „Bank“ (RT-1, 22.12.2026)
+- Startbildschirm und Menü verlinken eine Seite „Lizenzen“. Impressum und Datenschutzhinweise sind vorbereitet, werden aber erst gebaut und verlinkt, wenn alle Angaben in `src/rechtliches/angaben.ts` stehen. **Derzeit fehlen Anschrift, Kontakt und Hosting.** Die Texte sind nicht rechtlich geprüft.
+- Der Build liefert die vollständigen Lizenztexte von Phaser (samt enthaltenen Bibliotheken), KaTeX, KaTeX-Schriften und Press Start 2P unter `lizenzen/` aus. `verify-prod-build.mjs` bricht ab, wenn einer fehlt oder eine Rechtsseite einen Platzhalter enthält.
+- Das Gebäude „Sparkasse“ in Termstadt und Achsenburg heißt jetzt „Bank“. Interne Kennungen und Spielstände bleiben unverändert.
+- Doku: Vergleiche mit einem anderen Spiel aus README, GDD, Styleguide, Welt- und Assetdokument entfernt (RT-E3); keine inhaltliche Änderung am Spiel.
+- Tests: neu `rechtsseiten.test.ts`; ergänzt `auslieferung.test.ts`, E2E `prod.spec.ts`, `weltenauswahl.spec.ts`.
 
 ## Unveröffentlicht – Meisterabzeichen aller vier Welten und Durchspieltest (MB-1, 22.12.2026)
 - Meisterabzeichen auch für Termstadt, Achsenburg und Wurzelburg, nach denselben vier Bedingungen wie in Zahlenheim (N41). Zielwerte entstehen aus den Listen der Welt. Das vierte Abzeichen bringt die Gesamtauszeichnung (N26) mit eigener Einblendung.

@@ -1865,6 +1865,14 @@ Vorbereitung der fachlichen Freigabe. **Nichts davon ist fachlich freigegeben;**
 | FF-F1 | Der Game Director hat am 22.12.2026 drei Fragen entschieden („1-3 Go“): (1) ganze Geldbeträge als „8 €“ statt „8,00 €“, überall; (2) Klassen 20 bis 32 Kinder, Schulen 300 bis 800, Vereine 40 bis 300 Mitglieder und 200 bis 1200 € auf Niveau 2 passen (Q13, Q14); (3) `term-zuordnung` bleibt ohne Grundmenge (Q07). | `geldText` in `groHelpers.ts`, `schreibweisen.test.ts` |
 | FF-F2 | Merge von PR #139 vor der Abnahme von Q01–Q18: Go des Game Directors am 22.12.2026 („Wie du empfiehlst“, „Dan merge“). Das ist **keine** fachliche Abnahme. | PR #139 |
 
+## Rechtsseiten und Lizenzen (22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| RT-E1 | Das Spiel wird vom Game Director privat betrieben. | Impressum und Datenschutzhinweise nach DSGVO; für den Einsatz im Unterricht bleibt die Abstimmung nach KDG offen |
+| RT-E2 | Der Name „Grand Math Auto“ bleibt. | keine Umbenennung |
+| RT-E3 | Vergleiche mit einem anderen Spiel werden aus den beschreibenden Dokumenten entfernt. Dieses Register, wörtliche Aufträge und Herkunftsnachweise der Bilder bleiben unverändert. | `README.md`, `GDD.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `WORLD_ZAHLENHEIM.md`, `ASSET_PRODUCTION.md` |
+| RT-1 | Umsetzung nach Go des Game Directors: Rechtsseiten, Lizenztexte und „Bank“ statt „Sparkasse“. Impressum und Datenschutz erscheinen erst mit vollständigen Angaben, damit keine Platzhalter veröffentlicht werden. Texte ohne rechtliche Prüfung. | `src/rechtliches/`, `scripts/viteRechtsseiten.ts`, `scripts/verify-prod-build.mjs` |
+
 ## Durchspielbarkeit und Meisterabzeichen (MB-1, 22.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
