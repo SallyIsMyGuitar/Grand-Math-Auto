@@ -1861,6 +1861,8 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | SV-E1 | Umsetzung, **zur Abnahme**: Gesichert ist ein Stand erst nach gelungenem Kopieren, nach „Ich habe den Code notiert“ (für Heft und Foto, S-E4) oder nach dem Laden eines Codes. Vermerkt wird genau der Stand, zu dem der Code gehört. Ob ein kopierter Code auch eingefügt wird, kann das Spiel nicht prüfen; der Text fordert dazu auf. Speicherort und Datenflüsse bleiben unverändert (S-E3, N21). | `store.ts`, `hud.ts` |
 | SV-E2 | Ändert sich der Fortschritt bei offenem Code (Figur ändern), wird der angezeigte Code sofort erneuert und gilt wieder als ungesichert. | `hud.ts` |
 | SV-E3 | Der Dauertest läuft nur auf Anforderung und nicht in der CI, weil er Minuten bis Stunden dauert. Er ersetzt den Test auf einem echten iPad nicht. | `tests/e2e/dauer/`, `PRUEFLISTE_SPIELSTAND_IPAD.md` |
+| AR-S01 | Behebung des Codex-Befunds S01 im Auftrag des Game Directors vom 22.12.2026 („Arbeite die Befunde ab“): Das Laden eines Codes beendet die laufende Spielinstanz und vergisst die Tutorial-Merker, also wie in einem neuen Tab. Position und angefangener Auftrag gehen dabei verloren, wie schon beim Weltwechsel. | `main.ts`, `SPIELSYSTEM.md` 4.3 |
+| AR-S02 | Behebung des Codex-Befunds S02: Die Bestätigung zum Ersetzen ist an Code und Stand gebunden und verfällt beim Schließen von Formular oder Auswahl. | `weltenauswahl.ts` |
 
 ## Fachfreigabe Mathematik (FA-1, 22.12.2026, Game Director)
 Vorbereitung und Ergebnis der fachlichen Freigabe; maßgeblich sind FF-F3 und FF-F4. Die Kürzel FA-E1 bis FA-E6 der Figurenauswahl (21.12.2026) sind davon unabhängig, deshalb hier „FF“.
@@ -1909,3 +1911,10 @@ Auftrag des Game Directors vom 22.12.2026: „Arbeite die Befunde ab“ (Review 
 | CR-2 | D01: Der Freigabestand steht an einer Stelle, getrennt nach Aufgabenfamilie, Kompetenz und Auftrag (FF-F4, GK-F1, M-F4, W2-E8, W34-E1). | `README.md` „Prüfstand“ |
 | CR-3 | D02: Aussagegrenzen der Durchspieltests benannt; ein kurzer Durchlauf läuft zusätzlich über die Oberfläche. | `TESTING.md`, `spielsystem-durchlauf.spec.ts` |
 | CR-4 | D03: Die Overlay-Schleifen prüfen alle Familien der Registry. Folge: 312 zusätzliche Tests je Browserprojekt. | `tests/e2e/overlay/` |
+
+## Mathematikbefunde des Abschlussreviews (CR, 22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| CR-M1 | Auftrag des Game Directors vom 22.12.2026, die Befunde des unabhängigen Codex-Reviews abzuarbeiten; offene Detailfragen entscheidet Claude („Du triffst alle offenen Entscheidungen“). Das ist **keine** fachliche Abnahme der geänderten Aufgaben. | `codex-review-mathe.test.ts`, `TASKS.md` |
+| CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
+| CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |

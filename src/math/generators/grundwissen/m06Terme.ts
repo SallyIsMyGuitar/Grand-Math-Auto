@@ -1,5 +1,6 @@
 // GK-6 Herr Unbekannt (Jgst. 6, LB 5): Grundmenge, Wertetabelle und Wertepaare, Terme aufstellen, Äquivalenz von Termen und
-// Gleichungen, Probe, leere Lösungsmenge. Fachlich abgenommen (GK-F1).
+// Gleichungen, Probe, leere Lösungsmenge. Fachlich abgenommen (GK-F1),
+// ausgenommen grundmenge-waehlen in M06-GW-17 (nach der Abnahme geändert, CR-M1).
 import type { RandomSource } from '../../random';
 import { bruch, dr, dx, familie, felder, ggt, gitter, kl, menge, punkt, skizze, summe, waehle, waehleFormel, waehleText, z, ziehe } from './bau';
 
@@ -32,7 +33,7 @@ const gitterterm = (r: RandomSource) => ziehe(r, (q) => [q.pick([-2, -1, 1, 2]),
 const xImGitter = (a: number, b: number): number[] => [0, 1, 2, 3, 4, 5].filter((x) => a * x + b >= 0 && a * x + b <= 8);
 
 const SACH = [
-  ['x ist die Anzahl der Kinder in einer Gruppe.', 'N', 'Anzahlen von Personen sind natürliche Zahlen.'],
+  ['x ist die Anzahl der Kinder in einer Gruppe. In der Gruppe ist mindestens ein Kind.', 'N', 'Anzahlen von Personen sind ganzzahlig. Weil mindestens ein Kind dabei ist, kommt die Null nicht vor.'],
   ['x ist die Anzahl der verkauften Eintrittskarten an einem Tag, an dem mindestens eine Karte verkauft wurde.', 'N', 'Karten werden nur ganz verkauft. Es kommen also nur natürliche Zahlen vor.'],
   ['x ist die Nummer des Stockwerks in einem Haus. Das Erdgeschoss hat die Nummer 0, Kellergeschosse haben negative Nummern.', 'Z', 'Es kommen auch die Null und negative ganze Zahlen vor, aber keine Brüche.'],
   ['x ist eine Temperatur in °C, die auf Zehntel genau gemessen wird.', 'Q', 'Es kommen auch negative Zahlen und Dezimalzahlen vor.'],

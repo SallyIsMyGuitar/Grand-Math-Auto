@@ -10,7 +10,8 @@ Stand: 22.12.2026
 | iPad-Belastungstest | 45 Minuten durch alle vier Welten ohne Abbruch oder Neuladen auf einem schulüblichen iPad (Grafikspeicher, Bildrate, Akku) | `PRUEFLISTE_SPIELSTAND_IPAD.md` Teil B |
 | iPad-Test Spielstandscode | Speichern und Wiederherstellen nach Protokoll (`PRUEFLISTE_SPIELSTAND_IPAD.md` Teil A); „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version der iPad-Tests dokumentieren | `TESTING.md` |
-| Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1) | `CURRICULUM.md` |
+| Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1), ausgenommen die geänderten der nächsten Zeile | `CURRICULUM.md` |
+| Geänderte Aufgaben nach dem Abschlussreview | Fachlich abnehmen: `M05-GW-08` (Schrägbilder), `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen`, Eingabehinweis an Zahlfeldern | `DECISIONS.md` CR-M1 bis CR-M3, Projektordner `review/` |
 | Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
@@ -30,7 +31,7 @@ Stand: 22.12.2026
 ## Technik
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. T01 und D01 bis D03 sind bearbeitet (CR-1 bis CR-4); M01 bis M05, S01, S02, B01 und B02 laufen getrennt | `DECISIONS.md`, MB-A1 |
+| Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3; S01, S02, B01, B02: `CHANGELOG.md`). Offen sind die fachliche Abnahme der geänderten Aufgaben und eine unabhängige Nachprüfung | `DECISIONS.md`, MB-A1 |
 | Aufgabenform AF19 (c) | Begründungen strukturiert vervollständigen; bisher nur Rechenschritte ergänzen | `REQUIREMENTS.md` 4 |
 
 ## Welt und Gestaltung

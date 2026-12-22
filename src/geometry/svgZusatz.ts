@@ -523,6 +523,9 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     const nrm: P = [-d[1] / len, d[0] / len];
     const abst = 10 + textBreite(s.text, KLEIN) * Math.abs(nrm[0]) * 0.5 + 4;
     namen.push(platziere(s.text, [[m[0] + nrm[0] * abst, m[1] + nrm[1] * abst], [m[0] - nrm[0] * abst, m[1] - nrm[1] * abst]], hinder, { breite, hoehe }, KLEIN, boxen));
+    // Punktnamen meiden die ganze Breite des Texts, nicht nur seine Mitte (kurze Seiten, M06-GW-14).
+    const t = boxen[boxen.length - 1]!;
+    for (let k = 0; k <= 4; k++) hinder.push([t.x0 + ((t.x1 - t.x0) * k) / 4, (t.y0 + t.y1) / 2]);
   }
   for (const wi of fig.winkel) {
     const s = hole(wi.scheitel);

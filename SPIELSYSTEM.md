@@ -77,7 +77,8 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 ### 4.3 Bedienung
 - Spielmenü: „Spielstand sichern“ zeigt den Code groß und gegliedert, Knopf „Kopieren“ (Zwischenablage, Rückfall: Text markieren) und den Hinweis, den Code ohne Namen in der Notizen-App, als Foto oder im Heft aufzubewahren (S-E4).
 - Gesichert (SV-E1): Das Anzeigen allein sichert nichts. Der Stand gilt erst nach gelungenem Kopieren oder nach „Ich habe den Code notiert“ als gesichert; der Bereich zeigt das an. Ändert sich der Fortschritt bei offenem Code (Figur ändern), wird der Code sofort erneuert (SV-E2).
-- Startbildschirm: „Spielstand laden“ mit Eingabefeld; ein gültiger Code ersetzt den Fortschritt dieser Sitzung nach Bestätigung, wenn bereits Fortschritt vorhanden ist.
+- Startbildschirm: „Spielstand laden“ mit Eingabefeld; ein gültiger Code ersetzt den Fortschritt dieser Sitzung, bei ungesichertem Fortschritt erst nach Bestätigung. Die Bestätigung gilt nur für den Code und den Stand, zu denen die Warnung erschien; sie verfällt beim Ändern des Codes und beim Schließen von Formular oder Auswahl (AR-S02).
+- Nach dem Laden beginnt jede Welt neu wie in einem neuen Tab, auch die zuvor geöffnete: Startposition, kein laufender Auftrag, keine laufende Spezialmission, keine begonnene Einführung (AR-S01). Ohne Ladevorgang wird dieselbe Welt unverändert fortgesetzt.
 - Erinnerung (N88): Nach jedem neuen Stern, jeder Spezialmission und jedem Rangaufstieg erscheint in der Einblendung der Zusatz „Spielstand im Menü sichern“. Im Menü ist ungesicherter Fortschritt markiert.
 
 ### 4.4 Ungesicherter Fortschritt (S-E3, K-E)
