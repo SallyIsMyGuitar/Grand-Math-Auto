@@ -408,7 +408,7 @@ Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Ster
 2. Inhalte, Lehrkräfte und Gestaltung der Welten 2–4 (Termstadt, Achsenburg, Wurzelburg). Für Termstadt liegen Weltkonzept und Fachkatalog als Entwurf vor (`WORLD_TERMSTADT.md`, `CURRICULUM_TERMSTADT.md`), ebenso für Achsenburg und Wurzelburg (`WORLD_ACHSENBURG.md`, `CURRICULUM_ACHSENBURG.md`, `WORLD_WURZELBURG.md`, `CURRICULUM_WURZELBURG.md`); alle drei Welten sind vorläufig spielbar, Abnahme und fachliche Prüfung stehen aus.
 3. Praktische Validierung der Sternschwelle (80 %) und des XP-Balancings mit Schülerinnen und Schülern.
 4. Aufgabenformen für schwer automatisierbare Kompetenzen (AF05–AF20, `REQUIREMENTS.md`) und die Bedienlösung für gemischte Zahlen (AF18).
-5. Fachliche Abnahme der technisch korrigierten Qualitätsbefunde Q01–Q18 (`REQUIREMENTS.md`).
+5. Fachliche Abnahme des gesamten Aufgabenbestands; die Qualitätsbefunde Q01–Q18 sind abgenommen, bei Q15 nur das Literzeichen (FF-F3, `REQUIREMENTS.md`).
 6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).
 7. ~~Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I)~~ – entschieden durch W-E8: ein Eintrag je Person mit Reitern je Welt; Umsetzung in W2-2.
 8. Geräusche und Audio (L-E7 zurückgestellt).

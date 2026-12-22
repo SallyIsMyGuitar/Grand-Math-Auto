@@ -10,7 +10,7 @@ Stand: 22.12.2026
 | iPad-Test Grafikspeicher | Längere Fahrt durch alle Viertel ohne Abbruch oder Neuladen auf einem echten iPad | `TESTING.md`, Prüfliste |
 | iPad-Test Spielstandscode | Code kopieren, neu laden, über die Weltenauswahl laden; „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version der iPad-Tests dokumentieren | `TESTING.md` |
-| Fachliche Abnahme Q01–Q18 | Vorlage `abnahme-q01-q18.pdf` prüfen; bei Q15 vorerst nur das Literzeichen. Nach der Abnahme den Status je Befund eintragen | `REQUIREMENTS.md` 2, `DECISIONS.md` FF-F1 |
+| Abnahme Rest von Q15 | dℓ, cℓ, Jahr und Hohlmaß–Raummaß in den gesperrten Aufträgen des Grundwissenskatalogs (M05-GW-09) prüfen | `REQUIREMENTS.md` 2 |
 | Fachliche Freigabe des Aufgabenbestands | Je Welt eine Vorlage mit jeder Aufgabenvariante (646) samt Hinweisen, Lösung und Abbildung prüfen; Schreibregeln und geänderte Varianten bestätigen (FF-E1, FF-E2) | `scripts/fachfreigabe.mjs` |
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher nur GW6-04 und GW6-05 freigegeben | `CURRICULUM.md` |
 | Grundwissensaufträge (GK) | 24 Prüfvorlagen der Rezepte `<lehrkraft>-gw-s1` bis `-s3` abnehmen, Regeln GK-E1 und Vernetzungseinstufung bestätigen; danach Familien in die Aufträge s1 bis s3 aufnehmen (bis dahin gesperrt) | `DECISIONS.md` GK, `src/missions/grundwissenRecipes.ts` |
