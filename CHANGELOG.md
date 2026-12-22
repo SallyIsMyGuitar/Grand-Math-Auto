@@ -1,12 +1,16 @@
 # Changelog
 
-## Unveröffentlicht – Achsenburg und Wurzelburg begehbar (W3-2, W4-2, 21.12.2026, 0.9.0-prototype unverändert)
-- Welt 3 Achsenburg (7296 × 5504) und Welt 4 Wurzelburg (8192 × 6144) lassen sich in der Weltenauswahl mit „Erkunden“ öffnen und zu Fuß oder mit dem Fahrzeug erkunden. Je neun Stadtbereiche mit eigenen Namen in der Ortsanzeige, Verkehr, Fußgänger und Zug.
-- Achsenburg: Achsenkreuz am Ursprungsplatz, Ringstraße, Gitterviertel, Burgberg, Weinberge, Jahrmarkt, Baggersee mit Insel; Hausnummern als Koordinaten im Gitterviertel und in Teilen der Altstadt.
-- Wurzelburg: Wurzelplatz, Burgfelsen, Wurzelwald mit der „Alten Wurzel“, Schlucht, Steinbruch, Windpark, Kirmes, Hafen mit Leuchtturm, Strandbad, Neustadt mit Bahnhof.
-- Noch nicht enthalten: Lehrkräfte, Aufträge, betretbare Gebäude, besondere Orte, fahrende Standseilbahn, Wurzelgänge.
-- Technik: gemeinsamer Baukasten `src/world/maps/stadtbau.ts`; Gebäudedetails `rondell` und `windrad`; der Zug erkennt auch die Kennungen `bahnuebergang` und `sperre-bahn` und fährt bei einer Bahn am Westrand auf dem stadtseitigen Gleis.
-- Tests: `tests/unit/world/welten34.test.ts` (Kompilierung, Erreichbarkeit, Verkehr), E2E-Start beider Welten in `weltenauswahl.spec.ts`.
+## Unveröffentlicht – Achsenburg und Wurzelburg spielbar (W3-2 bis W3-7, W4-2 bis W4-7, 21./22.12.2026, 0.9.0-prototype unverändert)
+- Welt 3 Achsenburg (7296 × 5504) und Welt 4 Wurzelburg (8192 × 6144) sind in der Weltenauswahl spielbar: je neun Stadtbereiche, Verkehr, Fußgänger und Zug.
+- Eigene Optik: Achsenburg mit Blech- und Schieferdächern in Blau und Grau, hellem Stein, Achsenkreuz und Koordinaten als Hausnummern; Wurzelburg mit bemoosten Dächern, Fachwerk, Laubfarben und Wurzeln im Pflaster.
+- 16 Lehrkräfte in Achsenburg und 20 in Wurzelburg, acht davon neu (Gerade, Binom, Scheitel, Raute, Kathete, Wurzel, Kreisel, Strahl; noch ohne Porträt).
+- 34 neue Generatorfamilien `M08-…` und `M09-…` und 108 Aufträge (Stufen 1 bis 3 je Lehrkraft). **Vorläufig** angeboten (W34-E1), nicht abgenommen und nicht fachlich freigegeben.
+- 36 Spezialmissionen als kurze Geschichten über mindestens drei Schauplätze (`src/missions/spezialWelten34.ts`, `PRUEFVORLAGE_WELTEN34.md`).
+- 82 betretbare Räume mit Personen und Aufträgen, 27 besondere Orte (14 davon hinter Zugangsrätseln), 22 weitere Entdeckungen, fahrende Standseilbahn in Achsenburg, unterirdische Wurzelgänge in Wurzelburg.
+- Abenteuerbuch: Orte, Sterne und Spezialmissionen je Welt; Ortsnamen auch für Welten, die gerade nicht geladen sind.
+- Noch nicht enthalten: Porträts der neuen Lehrkräfte, Meisterabzeichen für die Welten 2 bis 4, Zeichnen von Graphen und Konstruktionen.
+- Technik: Baukasten `src/world/maps/stadtbau.ts`; `Grade` umfasst 5 bis 9; Zug an einer Bahn am Westrand.
+- Tests: neu `welten34.test.ts`, `math-generators-welten34.test.ts`, `spezialmissionen-welten34.test.ts`, E2E `welten34.spec.ts`; Weltenauswahl angepasst (kein Platzhalter mehr, geprüft im Unit-Test).
 
 ## Unveröffentlicht – Termstadt begehbar mit Matheaufträgen (W2-2 bis W2-6, 21.12.2026, 0.9.0-prototype unverändert)
 - Welt 2 ist in der Weltenauswahl spielbar. Neue Karte mit 6400 × 4800 Weltpixeln: Fluss mit zwei Straßenbrücken und der Steinbrücke, Altstadt mit Stadtmauer und x-Platz, Burgberg, Bahnhofsviertel, Neubausiedlung, Sportpark mit Badesee, Gewerbehafen; mit Verkehr, Fußgängern, Zug und Fußballspiel.

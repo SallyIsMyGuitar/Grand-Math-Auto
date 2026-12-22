@@ -746,6 +746,18 @@ export const m09kre02 = familie('M09-KRE-02', 'RS-M9-LB4', 9, [
         loesung: [['Anteil:', `\\tfrac{${w}}{360} = \\tfrac{${n}}{${d}}`]],
       };
     },
+    'winkel-aus-teilen': (r) => {
+      const d = r.pick([5, 6, 8, 9, 10, 12]);
+      const k = r.int(1, 4);
+      const w = (360 / d) * k;
+      return {
+        params: { d, k },
+        text: `Ein Kreis ist in ${d} gleich große Sektoren eingeteilt. ${k === 1 ? 'Wie groß ist der Mittelpunktswinkel eines Sektors in Grad?' : `Wie groß ist der Mittelpunktswinkel von ${k} benachbarten Sektoren zusammen in Grad?`}`,
+        antwort: zahl(w),
+        tipps: ['Der ganze Kreis hat 360°.', k === 1 ? `Teile 360° durch ${d}.` : 'Berechne zuerst den Winkel eines Sektors.'],
+        loesung: [['Ein Sektor:', `360^\\circ : ${d} = ${360 / d}^\\circ`], ...(k === 1 ? [] : [[`${k} Sektoren:`, `${k} \\cdot ${360 / d}^\\circ = ${w}^\\circ`] as [string, string]])],
+      };
+    },
   },
   {
     'bogen-mit-pi': (r) => {
