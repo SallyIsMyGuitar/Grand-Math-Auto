@@ -5,10 +5,13 @@ import { generateMissionTasks, getMissionRecipe, missionDefinition, MissionContr
 import { renderReviewSheet, selectReviewTasks } from '../../src/testing/reviewSheet';
 
 const RECIPES: Record<string, { provider: string; familien: string[] }> = {
-  'frau-zufall-s1': { provider: 'frau-zufall', familien: ['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01'] },
+  'frau-zufall-s1': { provider: 'frau-zufall', familien: ['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01', 'M05-GW-12'] },
   'herr-winkel-s1': {
     provider: 'herr-winkel',
-    familien: ['M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01'],
+    familien: [
+      'M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01',
+      'M05-GW-11', 'M06-GW-15', 'M06-GW-16',
+    ],
   },
 };
 

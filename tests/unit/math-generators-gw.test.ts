@@ -1,4 +1,4 @@
-// GK-2 bis GK-6: Familien des Grundwissenskatalogs – Vertrag, Darstellung, Varianten, gesperrte Aufträge.
+// GK-2 bis GK-6: Familien des Grundwissenskatalogs – Vertrag, Darstellung, Varianten, Aufträge.
 // Die Schreibweisen prüft schreibweisen.test.ts für jede registrierte Familie.
 import { describe, expect, it } from 'vitest';
 import katex from 'katex';
@@ -9,11 +9,8 @@ import type { MathTask, TaskFigure } from '../../src/math/types';
 import {
   entryMatches,
   generateMissionTasks,
-  getMissionRecipe,
-  grundwissenMissionRecipes,
   minVernetzend,
   missionDefinition,
-  MissionController,
   missionRecipes,
 } from '../../src/missions';
 import { typedRaw } from './overlayTyping';
@@ -91,21 +88,23 @@ describe.each(Object.entries(GW_FAMILIEN))('%s', (id, stufen) => {
   });
 });
 
-describe('Grundwissensaufträge: gesperrt bis zur Abnahme', () => {
-  it('24 Rezepte im Katalog, keines angeboten; jede Familie bei genau einer Lehrkraft', () => {
-    expect(grundwissenMissionRecipes).toHaveLength(24);
-    for (const r of grundwissenMissionRecipes) {
-      expect(missionRecipes).toContain(r);
-      expect(r.offered).toBe(false);
-      expect(new MissionController().getOffers(r.providerId).map((o) => o.id)).not.toContain(r.id);
-      expect(getMissionRecipe(`${r.providerId}-s${r.stage}`).offered).toBe(true);
+describe('Grundwissensfamilien in den Lehrkraftaufträgen (GK-F1)', () => {
+  const rezepte = missionRecipes.filter((r) => r.pool.some((e) => e.generatorId in GW_FAMILIEN));
+
+  it('jede Familie auf jeder Stufe bei genau einer Lehrkraft, alle 24 Aufträge angeboten', () => {
+    expect(rezepte).toHaveLength(24);
+    for (const r of rezepte) {
+      expect(r.id).toBe(`${r.providerId}-s${r.stage}`);
+      expect(r.offered).toBe(true);
     }
-    const s1 = grundwissenMissionRecipes.filter((r) => r.stage === 1).flatMap((r) => r.pool.map((e) => e.generatorId));
-    expect([...s1].sort()).toEqual(Object.keys(GW_FAMILIEN));
+    for (const stage of [1, 2, 3] as const) {
+      const familien = rezepte.filter((r) => r.stage === stage).flatMap((r) => [...new Set(r.pool.map((e) => e.generatorId))]);
+      expect(familien.filter((id) => id in GW_FAMILIEN).sort()).toEqual(Object.keys(GW_FAMILIEN));
+    }
   });
 
   it('alle Größen ohne Dublette, Quote auf Stufe 3 (60 Seeds)', { timeout: 60_000 }, () => {
-    for (const r of grundwissenMissionRecipes) {
+    for (const r of rezepte) {
       const vernetzend = r.pool.some((e) => e.vernetzend);
       for (const n of [3, 5, 10] as const) {
         const def = missionDefinition(r, n);

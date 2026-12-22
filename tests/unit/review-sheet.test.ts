@@ -9,10 +9,11 @@ const recipe = getMissionRecipe('frau-bruchmann-s1');
 describe('Prüfvorlage Frau Bruchmann Stufe 1', () => {
   const items = selectReviewTasks(recipe);
 
-  it('30 verschiedene Aufgaben, je 15 aus FRAC-01 und FRAC-02, alle auf dem Rezeptniveau', () => {
+  it('30 verschiedene Aufgaben, je 5 aus jeder der sechs Familien, alle auf dem Rezeptniveau', () => {
     expect(items).toHaveLength(30);
     expect(new Set(items.map((i) => i.task.fingerprint)).size).toBe(items.length);
-    for (const id of ['M06-FRAC-01', 'M06-FRAC-02']) expect(items.filter((i) => i.task.generatorId === id)).toHaveLength(15);
+    expect(recipe.pool).toHaveLength(6);
+    for (const e of recipe.pool) expect(items.filter((i) => i.task.generatorId === e.generatorId)).toHaveLength(5);
     expect(items.every((i) => i.task.difficulty === 1)).toBe(true);
     expect(items.map((i) => i.nr)).toEqual(Array.from({ length: 30 }, (_, k) => k + 1));
   });
@@ -26,6 +27,15 @@ describe('Prüfvorlage Frau Bruchmann Stufe 1', () => {
       'M06-FRAC-02:gleichnamig-negative',
       'M06-FRAC-02:gleichnamig-standard',
       'M06-FRAC-02:gleichnamig-zero',
+      'M06-GW-01:echt-unecht',
+      'M06-GW-01:in-gemischte-zahl',
+      'M06-GW-01:in-unechten-bruch',
+      'M06-GW-02:ablesen',
+      'M06-GW-02:gleicher-nenner-oder-zaehler',
+      'M06-GW-03:gemischt-und-bruch',
+      'M06-GW-03:gleicher-nenner',
+      'M06-GW-04:bruchteil-einer-groesse',
+      'M06-GW-04:mehrere-ganze-verteilen',
     ]);
   });
 

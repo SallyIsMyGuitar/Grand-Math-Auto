@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Grundwissensaufgaben freigeschaltet (GK-F1, 22.12.2026)
+- Die 32 Familien `M05-GW-…` und `M06-GW-…` sind fachlich abgenommen und gehören jetzt zu den Aufträgen der Stufen 1 bis 3 aller acht Lehrkräfte in Zahlenheim.
+- Die Auftragsbeschreibungen nennen die neuen Inhalte. Die gesperrten Rezepte `-gw-s1` bis `-gw-s3` entfallen.
+- Tests: gemeinsame Eingabehilfe `tests/e2e/overlay/eingeben.ts` für alle Antwortformen.
+
 ## Unveröffentlicht – Rechtsseiten ohne persönliche Angaben (RT-E4, 22.12.2026)
 - Neue allgemeine Datenschutzseite, verlinkt auf dem Startbildschirm und im Menü. Das vorbereitete Impressum entfällt, die Lizenzseite nennt keinen Namen mehr. Die Texte sind nicht rechtlich geprüft.
 - Tests: `rechtsseiten.test.ts`, `auslieferung.test.ts`, E2E `prod.spec.ts` und `weltenauswahl.spec.ts` angepasst.

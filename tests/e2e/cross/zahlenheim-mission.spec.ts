@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { generateMissionTasks, getMissionDefinition, type MissionSize } from '../../../src/missions';
 import type { MathTask } from '../../../src/math/types';
-import { typedCorrect } from '../../unit/overlayTyping';
+import { antworten } from '../overlay/eingeben';
 import { expect, frames, openGame, snap, teleport, test, type Snapshot } from '../helpers';
 
 const RECIPE = 'frau-bruchmann-s1';
@@ -33,10 +33,7 @@ async function accept(page: Page, size: MissionSize): Promise<MathTask[]> {
 }
 
 async function solve(page: Page, task: MathTask): Promise<void> {
-  const t = typedCorrect(task);
-  if (t.kind === 'number') await page.keyboard.type(t.text);
-  else if (t.kind === 'fraction') await page.keyboard.type(`${t.num}/${t.den}`);
-  else await page.locator(`[data-choice-id="${t.id}"]`).evaluate((el) => (el as HTMLElement).click());
+  await antworten(page, task);
   await activate(page, 'check');
   await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
   await activate(page, 'next');

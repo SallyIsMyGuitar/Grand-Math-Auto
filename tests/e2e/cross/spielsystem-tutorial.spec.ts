@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { emptyProgress, encodeProgressRaw } from '../../../src/progress';
 import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
-import { typedCorrect } from '../../unit/overlayTyping';
+import { antworten } from '../overlay/eingeben';
 import { expect, frames, openGame, snap, teleport, test } from '../helpers';
 
 test.describe.configure({ timeout: 120_000 });
@@ -21,10 +21,7 @@ async function aufgabenLoesen(page: Page): Promise<void> {
     // Eine Zeile zur Eingabe, nur bis zur ersten richtigen Antwort.
     await expect(ov(page, 'einstieg')).toHaveCount(i === 0 ? 1 : 0);
     if (i === 0) await expect(ov(page, 'answer-hint')).toHaveCount(0);
-    const t = typedCorrect(task);
-    if (t.kind === 'number') await page.keyboard.type(t.text);
-    else if (t.kind === 'fraction') await page.keyboard.type(`${t.num}/${t.den}`);
-    else await page.locator(`[data-choice-id="${t.id}"]`).evaluate((el) => (el as HTMLElement).click());
+    await antworten(page, task);
     await activate(page, 'check');
     await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
     await expect(ov(page, 'einstieg')).toHaveCount(0);

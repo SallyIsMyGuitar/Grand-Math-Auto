@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { generateMissionTasks, getMissionDefinition } from '../../../src/missions';
 import { emptyProgress, type ProgressState } from '../../../src/progress';
-import { typedCorrect } from '../../unit/overlayTyping';
+import { antworten } from '../overlay/eingeben';
 import { expect, frames, openGame, snap, teleport, test } from '../helpers';
 
 type GmaWindow = { __gma: { fortschritt(): ProgressState; setzeFortschritt(s: ProgressState): void } };
@@ -72,10 +72,7 @@ test('Abschluss bucht XP und Stern; Abbruch bucht nichts', async ({ page }) => {
   const seed = (await snap(page)).mission.seed!;
   const tasks = generateMissionTasks(getMissionDefinition('frau-bruchmann-s1', 3), seed);
   for (const task of tasks) {
-    const t = typedCorrect(task);
-    if (t.kind === 'number') await page.keyboard.type(t.text);
-    else if (t.kind === 'fraction') await page.keyboard.type(`${t.num}/${t.den}`);
-    else await page.locator(`[data-choice-id="${t.id}"]`).evaluate((el) => (el as HTMLElement).click());
+    await antworten(page, task);
     await activate(page, 'check');
     await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'correct');
     await activate(page, 'next');

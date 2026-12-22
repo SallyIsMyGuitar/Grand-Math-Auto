@@ -40,14 +40,12 @@ describe('Missionsgrößen', () => {
     }
   });
 
-  it.each([
-    [3, 2, 1],
-    [5, 3, 2],
-    [10, 5, 5],
-  ] as const)('Größe %i verteilt die Pool-Einträge ausgewogen (%i:%i)', (size, a, b) => {
-    const tasks = generateMissionTasks(getMissionDefinition(BRUCHMANN.id, size), 'verteilung');
-    const counts = ['M06-FRAC-01', 'M06-FRAC-02'].map((id) => tasks.filter((t) => t.generatorId === id).length);
-    expect(counts.sort((x, y) => y - x)).toEqual([a, b]);
+  it.each(MISSION_SIZES)('Größe %i verteilt die Aufgaben ausgewogen auf die Pool-Einträge', (size) => {
+    const def = getMissionDefinition(BRUCHMANN.id, size);
+    const tasks = generateMissionTasks(def, 'verteilung');
+    const counts = def.pool.map((e) => tasks.filter((t) => t.generatorId === e.generatorId).length);
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(size);
+    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
   });
 
   it('ist je Größe reproduzierbar, und die Größen sind voneinander unabhängig', () => {
