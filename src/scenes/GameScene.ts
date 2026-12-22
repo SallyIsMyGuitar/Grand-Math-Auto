@@ -1,5 +1,7 @@
 import { LebenView } from './leben/lebenView';
 import { BegebenheitenView } from './leben/begebenheitenView';
+import { MiaView } from './miaView';
+import { MIA_ID } from '../tutorial/mia';
 import Phaser from 'phaser';
 import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
@@ -29,7 +31,7 @@ import { createBallGraphic, createPedestrianGraphic, createPlayerGraphic, create
 import { SPRITE_ATLAS_KEY, VERTIKALSCHNITT_KARTE } from './pixelArt/assets';
 import { Laufzustand, brunnenBild, fahrzeugArtBild, fahrzeugLack, spielerBild } from './pixelArt/frames';
 import { highpStandardPipeline, standardPipelineStand } from './pixelArt/shaderPraezision';
-import { createGlattFussballer, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher, wechsleGlattSpieler } from './glatt/glattFiguren';
+import { createGlattFussballer, createGlattMia, createGlattPassant, createGlattPlayer, ensureGlattFiguren, GlattTeacherFigure, glattSpielerBild, hasGlattTeacher, wechsleGlattSpieler } from './glatt/glattFiguren';
 import { stilWahl } from './glatt/stil';
 import { istSpielwelt } from '../world/welten';
 import { GlattFahrzeug } from './glatt/glattFahrzeuge';
@@ -101,7 +103,8 @@ export class GameScene extends Phaser.Scene {
   private tornDown = true;
   /** Von der Anwendung endgültig beendet (kein späteres create). */
   private beendet = false;
-  /** TU-1: Tutorial am Spielanfang (nur Zahlenheim, neues Spiel). */
+  private miaView: MiaView | null = null;
+  /** TU-2: Einführung mit Mia (nur Zahlenheim, neues Spiel). */
   private tutorial: TutorialSteuerung | null = null;
 
   constructor(
@@ -118,6 +121,8 @@ export class GameScene extends Phaser.Scene {
     private readonly belohnung: BelohnungsSteuerung | null = null,
     /** ZW-E1: Navi zum Ziel des laufenden Schritts. */
     private readonly navi: Navi | null = null,
+    /** TU-2: Einführung am Spielanfang erlaubt (im E2E-Build nur mit `?tutorial=an`). */
+    private readonly einfuehrung = false,
   ) {
     super('GameScene');
   }
@@ -140,12 +145,12 @@ export class GameScene extends Phaser.Scene {
     return this.hud;
   }
 
-  /** TU-1: Tutorial am Spielanfang (Testschnittstelle, nur lesend). */
   /** FA-1 (E2E): Texturname des Spielerbilds (glatter Stil), sonst null. */
   get spielerTextur(): string | null {
     return this.playerGfx instanceof Phaser.GameObjects.Image ? this.playerGfx.texture.key : null;
   }
 
+  /** TU-2: Einführung am Spielanfang (Testschnittstelle, nur lesend). */
   get tutorialRef(): TutorialSteuerung | null {
     return this.tutorial;
   }
@@ -254,6 +259,8 @@ export class GameScene extends Phaser.Scene {
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
     this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null, this.glatt) : null;
     this.begebenheitenView = this.core.begebenheiten ? new BegebenheitenView(this, this.core.begebenheiten, this.glatt || passanten ? passant : null) : null;
+    // TU-2: Mia am Marktbrunnen.
+    this.miaView = this.core.mia ? new MiaView(this, this.core.mia, this.glatt ? createGlattMia(this) : passant(22)) : null;
     // LW-7: Marktverkäuferinnen und -verkäufer vor ihren Ständen, mit Blick zur Platzmitte (stehend, keine Laufanimation).
     const marktMitte = this.core.map.spec?.plazas?.find((q) => q.id === 'markt')?.rect;
     for (const { provider: v, look } of this.core.marketVendors) {
@@ -319,11 +326,15 @@ export class GameScene extends Phaser.Scene {
     this.naviSchluessel = '';
     this.gegenstandSchluessel = '';
     this.hud.showNotice(this.mapNotice);
-    // TU-1: Tutorial; im E2E-Build nur mit `?tutorial=an` (bestehende Tests laufen ohne Sprechblase).
     this.tutorial?.destroy();
     this.tutorial = new TutorialSteuerung(this.hudRoot, this.hud, this.core, this.missions, this.progress, {
       touch: detectTouchDevice(),
-      erlaubt: !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an',
+      erlaubt: this.einfuehrung,
+      weg: (von, nach) => this.navi?.weg(von, nach) ?? [],
+      aufBildschirm: (x, y) => {
+        const v = cam.worldView;
+        return { x: (x - v.x) * cam.zoom, y: (y - v.y) * cam.zoom };
+      },
     });
     this.syncGraphics();
 
@@ -429,7 +440,7 @@ export class GameScene extends Phaser.Scene {
    */
   weltenauswahlBeginnen(): void {
     if (this.tornDown) return;
-    this.tutorial?.update(); // TU-1: Sprechblase verbergen, bevor die Bildschleife schläft
+    this.tutorial?.update(); // TU-2: Sprechblase verbergen, bevor die Bildschleife schläft
     this.game.loop.sleep();
   }
 
@@ -465,7 +476,8 @@ export class GameScene extends Phaser.Scene {
     if (interaction) {
       // SP-1: Lehrkraft beim ersten Gespräch dauerhaft (im Fortschritt) entdeckt.
       if (interaction.provider.kind === 'teacher') this.progress?.discoverTeacher(interaction.provider.id);
-      this.hud.openDialog(interaction);
+      // TU-2: In der Einführung antwortet Mia in ihrer Sprechblase statt im Dialog.
+      if (interaction.provider.id !== MIA_ID || !this.tutorial?.miaAngesprochen()) this.hud.openDialog(interaction);
     }
     this.begebenheitenMelden();
     if (!this.paused) {
@@ -523,7 +535,7 @@ export class GameScene extends Phaser.Scene {
     const sp = this.spezial;
     const navi = this.navi;
     if (!sp || !navi) return null;
-    // TU-1: Ohne laufende Spezialmission führt das Navi im Tutorialschritt „Lehrkraft finden“ zur ersten Lehrkraft.
+    // TU-2: Ohne laufende Spezialmission führt das Navi in der Einführung zu Mia bzw. zur ersten Lehrkraft.
     const ziel = sp.naviZiel ?? this.tutorial?.naviZiel ?? null;
     const t = this.core.getCameraTarget();
     const raum = this.core.interiorId;
@@ -647,6 +659,7 @@ export class GameScene extends Phaser.Scene {
     });
     if (fb && this.ballGfx) this.ballGfx.setPosition(Math.round(fb.ball.x), Math.round(fb.ball.y));
     this.lebenView?.update(steps, this.chunkView());
+    this.miaView?.update(steps);
     this.begebenheitenView?.update(steps, this.core.interiorId === null ? this.core.getCameraTarget() : null);
     const p = this.core.player;
     if (this.playerGfx instanceof Phaser.GameObjects.Image) {

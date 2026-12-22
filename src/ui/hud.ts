@@ -23,6 +23,7 @@ import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
 import type { SpezialMeldung, SpezialMotor } from '../missions/spezial';
 import type { MissionDefinition } from '../missions/types';
+import type { MathTask } from '../math/types';
 import type { NaviStand } from '../game/navi';
 import type { BuchReiter } from './abenteuerbuch';
 import { spielVonPosten, zeitText, type BelohnungsSteuerung, type SteuerungsMeldung } from '../belohnung/steuerung';
@@ -32,6 +33,21 @@ import { SYMBOLE, aktionsSymbol, entfernungText, kmh, ortsteilAn, rangStand } fr
 
 /** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
+
+/** TU-2: Vorgaben für den ersten Auftrag im Dialog einer Lehrkraft. */
+export interface ErsterAuftrag {
+  /** Eigene Begrüßung; fehlt = die der Lehrkraft. */
+  readonly begruessung?: string;
+  readonly titel: string;
+  readonly groesse: MissionSize;
+}
+
+/** TU-2: Was die Einführung am HUD verändert. */
+export interface HudEinfuehrung {
+  ersterAuftrag(providerId: string): ErsterAuftrag | null;
+  eingabeHinweis(task: MathTask): string | null;
+  readonly buchGesperrt: boolean;
+}
 
 /** DOM-Overlay: Weltanzeige, Minimap, Menü, Joystick und kontextabhängige Aktionstasten. */
 export class Hud {
@@ -49,6 +65,10 @@ export class Hud {
   private readonly actionParts = new Map<string, { keyEl: HTMLElement; iconEl: HTMLElement; labelEl: HTMLElement; iconLabel?: string }>();
   /** HUD-1: zuletzt angezeigter XP-Stand (für „+n XP“), aktueller Ortsteil (undefined = noch nie bestimmt), Bannerzeit. */
   private letzteXp = 0;
+  /** TU-2: XP-Zuwachs während einer Pause (Aufgaben, Dialog); der Balken füllt sich sichtbar nach der Rückkehr. */
+  private rangAusstehend = false;
+  /** TU-2: Einführung (erster Auftrag, Eingabezeile, Buch als Geschenk); null = keine Besonderheiten. */
+  einfuehrung: HudEinfuehrung | null = null;
   private ortsteil: string | null | undefined = undefined;
   private bannerTimer = 0;
   /** HUD-4: angezeigter Tachowert (−1 = zu Fuß). */
@@ -232,6 +252,7 @@ export class Hud {
       onStateChange: (state) => this.missions.update(state),
       onAbandoned: () => this.returnToWorld(),
       onReturnToWorld: () => this.returnToWorld(),
+      eingabeHinweis: (task) => this.einfuehrung?.eingabeHinweis(task) ?? null,
     });
 
     const q = <T extends HTMLElement>(sel: string): T => {
@@ -410,6 +431,11 @@ export class Hud {
     this.einblendungen?.zeigen(items);
   }
 
+  /** Läuft gerade die Erfolgsanimation (EA-1)? Mia spricht erst danach. */
+  get erfolgLaeuft(): boolean {
+    return this.erfolg?.laeuft ?? false;
+  }
+
   /** Overlay offen (`true`) bzw. geschlossen: Erfolgsanimation und Einblendungen ruhen bzw. laufen weiter. */
   private meldungenSperren(gesperrt: boolean): void {
     this.erfolg?.setGesperrt(gesperrt);
@@ -418,7 +444,7 @@ export class Hud {
 
   /** Einblendungen warten, solange ein Overlay offen ist oder die Erfolgsanimation läuft (EA-1). */
   private einblendungenSperren(): void {
-    this.einblendungen?.setGesperrt(this.paused || (this.erfolg?.laeuft ?? false));
+    this.einblendungen?.setGesperrt(this.paused || this.erfolgLaeuft);
   }
 
   private listen(target: EventTarget, type: string, handler: (e: Event) => void, capture = false): void {
@@ -686,7 +712,7 @@ export class Hud {
 
   /** SP-4: Abenteuerbuch öffnen (pausiert die Welt wie das Menü, N83). Nur aus dem laufenden Spiel. */
   openBook(reiter?: BuchReiter): void {
-    if (!this.buch || !this.progress || this.paused || this.missionOverlay.isOpen) return;
+    if (!this.buch || !this.progress || this.paused || this.missionOverlay.isOpen || this.einfuehrung?.buchGesperrt) return;
     this.buch.aktualisieren(this.progress.state);
     if (reiter) this.buch.zeige(reiter, false);
     this.openOverlay(this.buch.root, this.buch.fokusZiel);
@@ -853,6 +879,7 @@ export class Hud {
     set('dialog-offer-count', this.starLine(provider.id));
     // SP-6: feste Aufgabenzahl (Zugangsrätsel) ohne Größenwahl.
     const fest = [...this.stageOffers.values()][0]?.fixedSize;
+    const erster = provider.kind === 'teacher' && this.stageOffers.has(1) ? (this.einfuehrung?.ersterAuftrag(provider.id) ?? null) : null;
     this.renderSizeChoice(hasOffer && fest === undefined);
     if (fest !== undefined) this.selectedSize = fest;
     this.renderStageChoice(provider.id);
@@ -863,12 +890,26 @@ export class Hud {
       set('dialog-offer-title', offerText?.title ?? '');
       set('dialog-offer-text', offerText?.description ?? '');
     }
+    if (erster) this.ersterAuftragZeigen(erster);
     const busy = hasOffer && this.missions.state.status !== 'idle';
     set('dialog-status', busy ? MISSION_ALREADY_RUNNING_MESSAGE : '');
     this.dialogAccept.hidden = !hasOffer || busy;
     this.dialog.querySelector<HTMLElement>('[data-testid="dialog-discovery"]')!.hidden = !firstDiscovery;
     this.dialogProviderId = provider.id;
     this.openOverlay(this.dialog, this.dialogClose);
+  }
+
+  /** TU-2: Der erste Auftrag steht fest; Stufen, Größen, Sterne und Spezialmission folgen ab dem nächsten Gespräch. */
+  private ersterAuftragZeigen(a: ErsterAuftrag): void {
+    const recipe = this.stageOffers.get(1)!;
+    const el = (id: string): HTMLElement => this.dialog.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+    if (a.begruessung) el('dialog-greeting').textContent = a.begruessung;
+    el('dialog-offer-title').textContent = a.titel;
+    el('dialog-offer-text').textContent = `${recipe.title} · ${a.groesse} Aufgaben`;
+    el('dialog-offer-count').textContent = '';
+    for (const id of ['dialog-stages', 'dialog-stage-hint', 'dialog-sizes', 'dialog-spezial']) el(id).hidden = true;
+    this.selectedStage = 1;
+    this.selectedSize = a.groesse;
   }
 
   /** Ausdrückliche Annahme per Schaltfläche. Bei Erfolg ersetzt das Aufgabenoverlay den Dialog (Pause bleibt durchgehend). */
@@ -1100,6 +1141,7 @@ export class Hud {
     this.activeOverlay = null;
     this.dialogProviderId = null;
     this.setBackgroundInert(false);
+    if (this.rangAusstehend) this.rangAktualisieren(true);
     const back = this.previousFocus;
     this.previousFocus = null;
     if (back?.isConnected && !back.hidden) back.focus({ preventScroll: true });
@@ -1148,12 +1190,17 @@ export class Hud {
     this.ortsteilAktualisieren();
     this.tachoAktualisieren();
     this.minimap.draw();
+    const buch = this.root.querySelector<HTMLElement>('[data-testid="buch-button"]');
+    const gesperrt = this.einfuehrung?.buchGesperrt ?? false;
+    if (buch && buch.hidden !== gesperrt) buch.hidden = gesperrt;
   }
 
   /** HUD-1: Rangabzeichen, Titel, XP-Balken; bei Zuwachs kurz „+n XP“ am Block. */
   private rangAktualisieren(mitZuwachs: boolean): void {
     const box = this.root.querySelector<HTMLElement>('[data-testid="rang-anzeige"]');
     if (!box || !this.progress) return;
+    this.rangAusstehend = mitZuwachs && this.paused;
+    if (this.rangAusstehend) return;
     const xp = this.progress.state.xp;
     const r = rangStand(xp);
     box.querySelector('[data-testid="rang-nummer"]')!.textContent = String(r.nummer);

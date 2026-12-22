@@ -1821,6 +1821,17 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | AN-E6 | Kontexte: Klassen 7a bis 7c und „7./8. Klassen“ statt 5a bis 6b. | `dat01.ts`, `dat02.ts`, `dat04.ts`, `frac03.ts`, `katalog.ts` |
 | AN-F1 | Der Game Director hat die Prüfvorlage zu AN-1 und damit AN-E1 bis AN-E6 abgenommen („passt“, 21.12.2026). | Merge freigegeben; Katalogstatus in `CURRICULUM.md` unverändert |
 
+## Einführung mit Mia (21.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| TU-A2 | Auftrag des Game Directors vom 21.12.2026: „implementiere das tutorial besser in das spiel“. Go zur vorgelegten Skizze („go“) „Dein erster Tag in Zahlenheim“ mit der Figur Mia. | TU-2 |
+| TU-E5 | **Ersetzt die Darstellung aus TU-E1 und TU-E2:** Statt eines Kastens „Schritt n von 7“ führt Mia, ein fiktives Kind aus Zahlenheim ohne gezeichnetes Porträt, in der Spielwelt vom Brunnen zum ersten Auftrag und verabschiedet sich mit zwei Zielen. Danach steht sie am Brunnen und gibt Tipps. Freiwilligkeit, Startpunkt und freie Erkundung bleiben (N29, Z10). Der Navi-Pfeil (Ausnahme zu N28) führt zu Mia und dann zu Frau Bruchmann. | `src/tutorial/`, `src/ui/tutorial.ts`, `src/scenes/miaView.ts` |
+| TU-E6 | Der erste Auftrag steht fest (3 Aufgaben, Stufe 1). Stufen, Größen, Sterne und Spezialmission erscheinen ab dem nächsten Gespräch. Rechenaufgaben, XP-Regeln und Spielstandscode sind unverändert. | `hud.ts` |
+| TU-E7 | Das Abenteuerbuch ist Mias Geschenk nach dem ersten Auftrag; vorher sind Knopf und Tasten ohne Funktion. Überspringen gibt alles sofort frei. | `hud.ts`, `gma.tutorial.buch` |
+| TU-E8 | Der XP-Balken füllt sich nach jedem Auftrag erst bei der Rückkehr in die Stadt, damit der Zuwachs zu sehen ist (gilt auch außerhalb der Einführung). | `hud.ts` |
+| TU-E9 | Umsetzungsdetails, vom Game Director nicht gesondert entschieden: „Ausblenden“ entfällt, weil die Sprechblase nichts verdeckt, was bedient werden muss; bei offenem Dialog oder Aufgabenfenster ist „Einführung überspringen“ gesperrt und nach dem Schließen wieder da. TU-E3 (Merker nur im Tab) und TU-E4 gelten weiter. Review durch Claude, nicht unabhängig (M-E9). | TU-2 |
+| TU-F1 | Texte der Einführung (Mia, Frau Bruchmann, Eingabezeilen, Tipps, Einblendungen) am 21.12.2026 vom Game Director abgenommen, Sprechblase im Panel-Stil der Dialoge („passt“), Merge-Go zu PR #131. Der Test auf einem echten iPad steht aus. | `PRUEFVORLAGE_TUTORIAL.md` |
+
 ## Erfolgsanimation nach Missionen (21.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

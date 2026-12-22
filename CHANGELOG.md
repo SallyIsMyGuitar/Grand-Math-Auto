@@ -20,6 +20,14 @@
 - Ortstexte angepasst (Blumenstand, Post, Pfarrfest, Supermarkt, Laden, Obststand, Kästchenaufgaben); Klassen 7a bis 7c statt 5a bis 6b.
 - Tests: neu `tests/unit/anforderungsniveau.test.ts`. Vergleichs-Fingerprints der geänderten Familien neu berechnet; ein Vergleich aller Familien mit 200 Seeds je Niveau zeigt Abweichungen nur bei den genannten Familien.
 
+## Unveröffentlicht – Einführung mit Mia (TU-A2, TU-E5 bis TU-E9, 21.12.2026, 0.9.0-prototype unverändert)
+- Das Tutorial ist jetzt Teil der Spielwelt: Mia, ein Kind aus Zahlenheim, winkt am Brunnen, läuft zu Frau Bruchmann voraus, freut sich über die XP, schenkt das Abenteuerbuch und erklärt den Spielstandscode. Sprechblase über ihrem Kopf statt Kasten „Schritt n von 7“.
+- Erster Auftrag ohne Auswahl (3 Aufgaben, Stufe 1), eine Eingabezeile im Aufgabenfenster bis zur ersten richtigen Antwort.
+- Nach der Einführung steht Mia am Brunnen und gibt Tipps. „Einführung überspringen“ und Menüpunkt „Einführung ansehen“.
+- Der XP-Balken füllt sich nach jedem Auftrag erst bei der Rückkehr in die Stadt.
+- Behoben: Ausgeblendete Stufenwahl im Dialog blieb wegen fehlender CSS-Regel sichtbar, sobald sie Einträge hatte.
+- Tests: `tests/unit/tutorial.test.ts` und E2E `spielsystem-tutorial.spec.ts` neu gefasst, `spielsystem-neubeginn.spec.ts` angepasst.
+
 ## Unveröffentlicht – Erfolgsanimation nach Missionen (EA-1, 21.12.2026, 0.9.0-prototype unverändert)
 - Nach jedem abgeschlossenen Auftrag und jeder Spezialmission erscheint nach der Rückkehr in die Welt groß „MISSION GESCHAFFT!“ mit Missionstitel und hochzählenden XP (etwa 4 s, ohne Pause, ohne Bedienung). Kein Ton.
 - Einblendungen (Stern, Rang, Freischaltung) warten, bis die Animation vorbei ist. Die Einblendung „Spezialmission geschafft: … · +100 XP“ entfällt; der Hinweis „Spielstand im Menü sichern“ steht jetzt beim Abschlusssatz der Spezialmission.

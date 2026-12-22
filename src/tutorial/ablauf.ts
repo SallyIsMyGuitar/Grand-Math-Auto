@@ -1,18 +1,25 @@
-// TU-1: Ablauf des Tutorials am Spielanfang (Game Director 20.12.2026, präzisiert N29). Reine Zustandsmaschine ohne
-// Phaser und DOM: Jeder Schritt endet erst, wenn das Kind die Handlung selbst ausgeführt hat (Mitmach-Schritte statt
-// Bildtafeln). Die Steuerung (src/ui/tutorial.ts) liefert je Bild eine Beobachtung und zeigt den Text des Schritts.
+// TU-2: Ablauf der Einführung „Dein erster Tag in Zahlenheim“ (Game Director 21.12.2026, ersetzt die Schritte aus TU-1).
+// Reine Zustandsmaschine ohne Phaser und DOM: Jeder Schritt endet erst, wenn das Kind die Handlung selbst ausgeführt oder
+// Mias Satz mit „Weiter“ bestätigt hat. Die Steuerung (src/ui/tutorial.ts) liefert je Bild eine Beobachtung.
 
 export const TUTORIAL_SCHRITTE = [
-  'laufen',
-  'lehrkraft',
-  'annehmen',
-  'aufgabe',
-  'belohnung',
-  'buch',
+  /** Mia winkt am Brunnen; die Spielfigur läuft zu ihr. */
+  'ankommen',
+  /** Mia läuft voraus zu Frau Bruchmann, die den ersten Auftrag vergibt. */
+  'mitgehen',
+  /** Aufgabenfenster offen. */
+  'rechnen',
+  /** Alle Aufgaben bearbeitet, Abschlussübersicht noch offen. */
+  'geloest',
+  /** Zurück in der Stadt: XP-Balken, Mia freut sich. */
+  'freuen',
+  /** Mia schenkt das Abenteuerbuch. */
+  'geschenk',
   'buchAnsehen',
-  'sichern',
-  'sichernMenue',
+  /** Spielstand im Menü sichern. */
   'code',
+  'codeNotieren',
+  'abschied',
 ] as const;
 
 export type TutorialSchritt = (typeof TUTORIAL_SCHRITTE)[number];
@@ -20,11 +27,11 @@ export type TutorialStand = TutorialSchritt | 'fertig';
 
 /** Was die Steuerung in einem Bild sieht. */
 export interface Beobachtung {
-  /** Zurückgelegter Weg der Spielfigur seit Beginn des Schritts (Weltpixel). */
-  readonly weg: number;
-  /** Anbieterdialog einer Lehrkraft offen. */
-  readonly lehrkraftDialog: boolean;
-  /** Zustand des Mathematikauftrags (MissionController). */
+  /** Spielfigur steht zu Fuß im Freien bei Mia oder hat sie angesprochen. */
+  readonly beiMia: boolean;
+  /** Mias Satz bestätigt („Weiter“ oder Ansprechen). */
+  readonly bestaetigt: boolean;
+  /** Zustand des Mathematikauftrags einer Lehrkraft (MissionController). */
   readonly auftrag: 'idle' | 'active' | 'completed';
   readonly buchOffen: boolean;
   readonly menueOffen: boolean;
@@ -32,60 +39,40 @@ export interface Beobachtung {
   readonly codeSichtbar: boolean;
 }
 
-/** Weg, ab dem „Laufen“ als geschafft gilt (etwa drei Figurenbreiten). */
-export const LAUF_WEG = 64;
-
 /** Nächster Stand nach einer Beobachtung (unverändert, solange die Handlung aussteht). */
 export function weiter(stand: TutorialStand, b: Beobachtung): TutorialStand {
   switch (stand) {
     case 'fertig':
       return 'fertig';
-    case 'laufen':
-      return b.weg >= LAUF_WEG ? 'lehrkraft' : stand;
-    case 'lehrkraft':
-      if (b.auftrag === 'active') return 'aufgabe';
-      return b.lehrkraftDialog ? 'annehmen' : stand;
-    case 'annehmen':
-      if (b.auftrag === 'active') return 'aufgabe';
-      return b.lehrkraftDialog ? stand : 'lehrkraft';
-    case 'aufgabe':
-      if (b.auftrag === 'completed') return 'belohnung';
-      // Auftrag abgebrochen: zurück zur Lehrkraft.
-      return b.auftrag === 'idle' ? 'lehrkraft' : stand;
-    case 'belohnung':
-      return b.auftrag === 'idle' ? 'buch' : stand;
-    case 'buch':
+    case 'ankommen':
+      if (b.auftrag === 'active') return 'rechnen';
+      return b.beiMia ? 'mitgehen' : stand;
+    case 'mitgehen':
+      return b.auftrag === 'active' ? 'rechnen' : stand;
+    case 'rechnen':
+      if (b.auftrag === 'completed') return 'geloest';
+      // Auftrag abgebrochen: Mia bringt das Kind wieder zu Frau Bruchmann.
+      return b.auftrag === 'idle' ? 'mitgehen' : stand;
+    case 'geloest':
+      return b.auftrag === 'idle' ? 'freuen' : stand;
+    case 'freuen':
+      return b.bestaetigt ? 'geschenk' : stand;
+    case 'geschenk':
       return b.buchOffen ? 'buchAnsehen' : stand;
     case 'buchAnsehen':
-      return b.buchOffen ? stand : 'sichern';
-    case 'sichern':
-      return b.menueOffen ? (b.codeSichtbar ? 'code' : 'sichernMenue') : stand;
-    case 'sichernMenue':
-      if (b.codeSichtbar) return 'code';
-      return b.menueOffen ? stand : 'sichern';
+      return b.buchOffen ? stand : 'code';
     case 'code':
-      // Menü geschlossen: Tutorial beendet (auch ohne „Fertig“).
-      return b.menueOffen ? stand : 'fertig';
+      return b.codeSichtbar ? 'codeNotieren' : stand;
+    case 'codeNotieren':
+      return b.menueOffen ? stand : 'abschied';
+    case 'abschied':
+      return b.bestaetigt ? 'fertig' : stand;
   }
 }
 
-/** Anzeige „Schritt n von 7“: Teilschritte zählen zu ihrem Hauptschritt. */
-export const SCHRITT_ANZAHL = 7;
-const NUMMER: Readonly<Record<TutorialSchritt, number>> = {
-  laufen: 1,
-  lehrkraft: 2,
-  annehmen: 3,
-  aufgabe: 4,
-  belohnung: 5,
-  buch: 6,
-  buchAnsehen: 6,
-  sichern: 7,
-  sichernMenue: 7,
-  code: 7,
-};
-
-export function schrittNummer(s: TutorialSchritt): number {
-  return NUMMER[s];
+/** Das Abenteuerbuch gibt es erst als Geschenk. */
+export function buchSchonDa(stand: TutorialStand): boolean {
+  return stand === 'fertig' || TUTORIAL_SCHRITTE.indexOf(stand) >= TUTORIAL_SCHRITTE.indexOf('geschenk');
 }
 
 export function istSchritt(s: string | null | undefined): s is TutorialSchritt {
