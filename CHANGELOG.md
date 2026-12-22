@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Grundwissensaufgaben freigeschaltet (GK-F1, 22.12.2026)
+- Die 32 Familien `M05-GW-…` und `M06-GW-…` sind fachlich abgenommen und gehören jetzt zu den Aufträgen der Stufen 1 bis 3 aller acht Lehrkräfte in Zahlenheim.
+- Die Auftragsbeschreibungen nennen die neuen Inhalte. Die gesperrten Rezepte `-gw-s1` bis `-gw-s3` entfallen.
+- Tests: gemeinsame Eingabehilfe `tests/e2e/overlay/eingeben.ts` für alle Antwortformen.
+
 ## Unveröffentlicht – Grundwissenskatalog vervollständigt (GK-0 bis GK-6, 22.12.2026)
 - Abgleich der 108 vorgesehenen Kompetenzen am Code: vorher 43 voll, 43 teilweise, 22 fehlend; jetzt gibt es zu allen 108 eine Aufgabenfamilie (sieben davon nur im eingeschränkten Zielumfang).
 - Neue Eingaben: gemischte Zahl in drei Feldern, Lösungsmenge mit leerer Menge, Punkte im Koordinatensystem antippen, mehrere Felder, Karten ordnen, Abbildungen als Antworten; dazu Schätzbereich und selbst gefundenes Gegenbeispiel.

@@ -116,7 +116,7 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M09-LGS-02': { vernetzend: ['zahlenraetsel'], uebrige: ['parameter-gesucht'] },
   'M09-WKT-01': { vernetzend: ['schaetzwert-nutzen', 'fehlende-kugeln'], uebrige: ['bester-schaetzwert'] },
   'M09-WKT-02': { vernetzend: ['anteil-vom-anteil', 'lose-hinzufuegen'], uebrige: [] },
-  // GK-2 bis GK-6: Grundwissensfamilien (Einstufung vorläufig, nicht vom Game Director bestätigt).
+  // GK-2 bis GK-6: Grundwissensfamilien (mit den Prüfvorlagen abgenommen, GK-F1).
   'M05-GW-01': { vernetzend: ['worte-verschachtelt', 'fehlender-teil'], uebrige: ['menge-zaehlen'] },
   'M05-GW-02': { vernetzend: ['eckige-klammer', 'potenz-vor-punkt', 'klammer-quadrat'], uebrige: [] },
   'M05-GW-03': { vernetzend: ['ueberschlag'], uebrige: ['kleinste-groesste-zahl'] },
@@ -187,60 +187,78 @@ const AUFTRAEGE: readonly Auftrag[] = [
     lehrkraft: 'frau-bruchmann',
     topicId: 'RS-M6-LB1',
     title: 'Bruchrechnung',
-    familien: ['M06-FRAC-01', 'M06-FRAC-02', 'M06-FRAC-03'],
+    familien: [
+      'M06-FRAC-01', 'M06-FRAC-02', 'M06-FRAC-03',
+      'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04',
+    ],
     beschreibung: {
-      2: 'Frau Bruchmann legt nach: ungleichnamige Brüche addieren und subtrahieren, Brüche multiplizieren und dividieren und Anteile von Anteilen berechnen.',
-      3: 'Frau Bruchmann hat Rechenketten für Profis: drei Brüche auf einmal, Klammern und Punkt vor Strich mit Brüchen.',
+      2: 'Frau Bruchmann legt nach: ungleichnamige Brüche addieren und subtrahieren, Brüche multiplizieren und dividieren und Anteile von Anteilen berechnen. Dazu kommen gemischte Zahlen und Anteile.',
+      3: 'Frau Bruchmann hat Rechenketten für Profis: drei Brüche auf einmal, Klammern und Punkt vor Strich mit Brüchen. Dazu kommen gemischte Zahlen und Anteile.',
     },
   },
   {
     lehrkraft: 'herr-ziffer',
-    topicId: 'RS-M5-LB2',
+    topicId: null,
     title: 'Ganze Zahlen',
-    familien: ['M05-INT-01', 'M05-INT-02', 'M05-INT-03'],
+    familien: [
+      'M05-INT-01', 'M05-INT-02', 'M05-INT-03',
+      'M05-GW-01', 'M05-GW-02', 'M05-GW-03', 'M05-GW-04', 'M05-GW-05', 'M05-GW-06', 'M05-GW-07',
+    ],
     beschreibung: {
-      2: 'Herr Ziffer rechnet mit dir im Alltag: Kontostände, Temperaturen, Höhen und Spielfelder – ganze Zahlen in Sachaufgaben.',
-      3: 'Herr Ziffer hat knifflige Rechenketten für dich: lange Ketten, Klammern und Punkt vor Strich mit ganzen Zahlen.',
+      2: 'Herr Ziffer rechnet mit dir im Alltag: Kontostände, Temperaturen, Höhen und Spielfelder – ganze Zahlen in Sachaufgaben. Dazu kommen Potenzen, Runden, Primzahlen und mehr.',
+      3: 'Herr Ziffer hat knifflige Rechenketten für dich: lange Ketten, Klammern und Punkt vor Strich mit ganzen Zahlen. Dazu kommen Potenzen, Runden, Primzahlen und mehr.',
     },
   },
   {
     lehrkraft: 'frau-mass',
     topicId: 'RS-M5-LB4',
     title: 'Größen und Maßstab',
-    familien: ['M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04'],
+    familien: [
+      'M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04',
+      'M05-GW-09', 'M05-GW-10',
+    ],
     beschreibung: {
-      2: 'Frau Maß will es genauer wissen: Schätze Größen, rechne in Kommaschreibweise um, rechne mit verschiedenen Einheiten und arbeite mit Karten und Modellen.',
-      3: 'Frau Maß verbindet alles: Vergleiche Größen in verschiedenen Einheiten, löse mehrschrittige Sachaufgaben und rechne mit Vergrößerungen und Karten.',
+      2: 'Frau Maß will es genauer wissen: Schätze Größen, rechne in Kommaschreibweise um, rechne mit verschiedenen Einheiten und arbeite mit Karten und Modellen. Dazu kommen Hohlmaße und Schätzaufgaben.',
+      3: 'Frau Maß verbindet alles: Vergleiche Größen in verschiedenen Einheiten, löse mehrschrittige Sachaufgaben und rechne mit Vergrößerungen und Karten. Dazu kommen Hohlmaße und Schätzaufgaben.',
     },
   },
   {
     lehrkraft: 'frau-kubik',
     topicId: null,
     title: 'Flächen und Körper',
-    familien: ['M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06'],
+    familien: [
+      'M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06',
+      'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14',
+    ],
     beschreibung: {
-      2: 'Frau Kubik dreht den Spieß um: Bestimme fehlende Seiten und Höhen, löse Sachaufgaben und berechne Oberflächen am Netz.',
-      3: 'Frau Kubik plant große Projekte: Zerlege Figuren, rechne zwischen Flächeneinheiten um und berechne Flächen und Oberflächen in Sachaufgaben.',
+      2: 'Frau Kubik dreht den Spieß um: Bestimme fehlende Seiten und Höhen, löse Sachaufgaben und berechne Oberflächen am Netz. Dazu kommen Schrägbilder und Volumen.',
+      3: 'Frau Kubik plant große Projekte: Zerlege Figuren, rechne zwischen Flächeneinheiten um und berechne Flächen und Oberflächen in Sachaufgaben. Dazu kommen Schrägbilder und Volumen.',
     },
   },
   {
     lehrkraft: 'herr-komma',
-    topicId: 'RS-M6-LB6',
+    topicId: null,
     title: 'Zuordnungen, Dreisatz und Prozent',
-    familien: ['M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05'],
+    familien: [
+      'M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05',
+      'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11',
+    ],
     beschreibung: {
-      2: 'Herr Komma rechnet weiter: Ergänze Tabellen, lies Graphen ab, löse Verhältnisgleichungen und berechne Prozentsätze, Prozentwerte und Grundwerte.',
-      3: 'Herr Komma prüft ganz genau: Beurteile Zuordnungen, finde Fehler in Tabellen und löse Dreisatz- und Prozentaufgaben mit Einheiten im Alltag.',
+      2: 'Herr Komma rechnet weiter: Ergänze Tabellen, lies Graphen ab, löse Verhältnisgleichungen und berechne Prozentsätze, Prozentwerte und Grundwerte. Dazu kommen Aufgaben mit Dezimalzahlen.',
+      3: 'Herr Komma prüft ganz genau: Beurteile Zuordnungen, finde Fehler in Tabellen und löse Dreisatz- und Prozentaufgaben mit Einheiten im Alltag. Dazu kommen Aufgaben mit Dezimalzahlen.',
     },
   },
   {
     lehrkraft: 'herr-unbekannt',
     topicId: 'RS-M6-LB5',
     title: 'Terme und Gleichungen',
-    familien: ['M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03'],
+    familien: [
+      'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
+      'M06-GW-17', 'M06-GW-18', 'M06-GW-19',
+    ],
     beschreibung: {
-      2: 'Herr Unbekannt legt nach: Termwerte mit Klammern und Dezimalzahlen, Terme umformen und Gleichungen mit Brüchen und Dezimalzahlen lösen.',
-      3: 'Herr Unbekannt hat echte Rätsel: Stelle Terme zu Sachsituationen auf, arbeite mit Wertetabellen und löse Gleichungen in Sachaufgaben.',
+      2: 'Herr Unbekannt legt nach: Termwerte mit Klammern und Dezimalzahlen, Terme umformen und Gleichungen mit Brüchen und Dezimalzahlen lösen. Dazu kommen Wertetabellen und Lösungsmengen.',
+      3: 'Herr Unbekannt hat echte Rätsel: Stelle Terme zu Sachsituationen auf, arbeite mit Wertetabellen und löse Gleichungen in Sachaufgaben. Dazu kommen Wertetabellen und Lösungsmengen.',
     },
   },
   {
@@ -248,10 +266,13 @@ const AUFTRAEGE: readonly Auftrag[] = [
     lehrkraft: 'frau-zufall',
     topicId: null,
     title: 'Daten und Möglichkeiten',
-    familien: ['M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01'],
+    familien: [
+      'M05-DAT-01', 'M05-DAT-02', 'M05-DAT-03', 'M05-DAT-04', 'M05-KOM-01',
+      'M05-GW-12',
+    ],
     beschreibung: {
-      2: 'Frau Zufall will es genauer wissen: Vergleiche Werte in Diagrammen, rechne mit Anteilen im Kreisdiagramm, fülle Vierfeldertafeln in zwei Schritten und zähle Möglichkeiten mit dem Zählprinzip.',
-      3: 'Frau Zufall hat knifflige Daten für dich: Bestimme Spannweiten und Veränderungen, schließe vom Teil auf das Ganze, erstelle Vierfeldertafeln aus Texten und zähle Möglichkeiten ohne Wiederholung.',
+      2: 'Frau Zufall will es genauer wissen: Vergleiche Werte in Diagrammen, rechne mit Anteilen im Kreisdiagramm, fülle Vierfeldertafeln in zwei Schritten und zähle Möglichkeiten mit dem Zählprinzip. Dazu ergänzt du Tabellen und Diagramme.',
+      3: 'Frau Zufall hat knifflige Daten für dich: Bestimme Spannweiten und Veränderungen, schließe vom Teil auf das Ganze, erstelle Vierfeldertafeln aus Texten und zähle Möglichkeiten ohne Wiederholung. Dazu ergänzt du Tabellen und Diagramme.',
     },
   },
   {
@@ -259,10 +280,13 @@ const AUFTRAEGE: readonly Auftrag[] = [
     lehrkraft: 'herr-winkel',
     topicId: null,
     title: 'Figuren, Winkel und Symmetrie',
-    familien: ['M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01'],
+    familien: [
+      'M05-FIG-01', 'M05-FIG-02', 'M05-FIG-03', 'M05-FIG-04', 'M05-WIN-01', 'M05-WIN-02', 'M05-KOS-01', 'M06-SYM-01', 'M06-SYM-02', 'M06-KON-01',
+      'M05-GW-11', 'M06-GW-15', 'M06-GW-16',
+    ],
     beschreibung: {
-      2: 'Herr Winkel wird genauer: Abstände, Kreise im Alltag, Eigenschaften von Dreiecken und Vierecken, Winkel an Geradenkreuzungen, Quadranten, Spiegelbilder und Konstruktionen anwenden.',
-      3: 'Herr Winkel prüft alles: Berechne Winkel aus Bedingungen, Mittelpunktabstände von Kreisen und fehlende Eckpunkte, spiegle an schrägen Achsen und bringe Konstruktionsschritte in die richtige Reihenfolge.',
+      2: 'Herr Winkel wird genauer: Abstände, Kreise im Alltag, Eigenschaften von Dreiecken und Vierecken, Winkel an Geradenkreuzungen, Quadranten, Spiegelbilder und Konstruktionen anwenden. Dazu trägst du Punkte und Spiegelbilder ein.',
+      3: 'Herr Winkel prüft alles: Berechne Winkel aus Bedingungen, Mittelpunktabstände von Kreisen und fehlende Eckpunkte, spiegle an schrägen Achsen und bringe Konstruktionsschritte in die richtige Reihenfolge. Dazu trägst du Punkte und Spiegelbilder ein.',
     },
   },
 ];

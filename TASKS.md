@@ -13,7 +13,6 @@ Stand: 22.12.2026
 | Fachliche Abnahme Q01–Q18 | Vorlage `abnahme-q01-q18.pdf` prüfen; bei Q15 vorerst nur das Literzeichen. Nach der Abnahme den Status je Befund eintragen | `REQUIREMENTS.md` 2, `DECISIONS.md` FF-F1 |
 | Fachliche Freigabe des Aufgabenbestands | Je Welt eine Vorlage mit jeder Aufgabenvariante (646) samt Hinweisen, Lösung und Abbildung prüfen; Schreibregeln und geänderte Varianten bestätigen (FF-E1, FF-E2) | `scripts/fachfreigabe.mjs` |
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher nur GW6-04 und GW6-05 freigegeben | `CURRICULUM.md` |
-| Grundwissensaufträge (GK) | 24 Prüfvorlagen der Rezepte `<lehrkraft>-gw-s1` bis `-s3` abnehmen, Regeln GK-E1 und Vernetzungseinstufung bestätigen; danach Familien in die Aufträge s1 bis s3 aufnehmen (bis dahin gesperrt) | `DECISIONS.md` GK, `src/missions/grundwissenRecipes.ts` |
 | Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
