@@ -39,7 +39,6 @@ import { add, fromInteger, isInteger, makeRational, mul, sub } from '../rational
 import { createRandom, type RandomSource } from '../random';
 import {
   PROP_TOPIC_ID,
-  angabeKatex,
   angabeText,
   quotient,
   zahlKatex,
@@ -86,6 +85,8 @@ interface Ware {
   readonly yEinheit: string;
   readonly singular: string;
   readonly plural: string;
+  /** Dativ Plural hinter „zu 8 …“. */
+  readonly xEinheitDativ: string;
   /** Faktorwerte (y je x), die centgenaue bzw. endliche Dezimalwerte liefern. */
   readonly faktoren: readonly Rational[];
   /** Aussage über eine gegebene Anzahl, z. B. „3 Hefte kosten 4,50 €.“ */
@@ -101,6 +102,7 @@ const WAREN: readonly Ware[] = [
     yEinheit: '€',
     singular: 'Heft',
     plural: 'Hefte',
+    xEinheitDativ: 'Heften',
     faktoren: [makeRational(1, 2), makeRational(3, 4), fromInteger(1), makeRational(3, 2), fromInteger(2), makeRational(5, 2)],
     satz: (anzahl, angabe) => `${anzahl} Hefte kosten ${angabe}.`,
     frage: (anzahl) => `Wie viel kosten ${anzahl} Hefte?`,
@@ -111,6 +113,7 @@ const WAREN: readonly Ware[] = [
     yEinheit: '€',
     singular: 'Kilogramm',
     plural: 'Kilogramm',
+    xEinheitDativ: 'Kilogramm',
     faktoren: [makeRational(1, 2), makeRational(3, 4), fromInteger(1), makeRational(3, 2), fromInteger(2), makeRational(5, 2), fromInteger(3)],
     satz: (anzahl, angabe) => `${anzahl} kg kosten ${angabe}.`,
     frage: (anzahl) => `Wie viel kosten ${anzahl} kg?`,
@@ -121,6 +124,7 @@ const WAREN: readonly Ware[] = [
     yEinheit: 'min',
     singular: 'Runde',
     plural: 'Runden',
+    xEinheitDativ: 'Runden',
     faktoren: [makeRational(1, 2), makeRational(3, 4), fromInteger(1), makeRational(3, 2), fromInteger(2), makeRational(5, 2)],
     satz: (anzahl, angabe) => `${anzahl} Runden dauern ${angabe}.`,
     frage: (anzahl) => `Wie lange dauern ${anzahl} Runden?`,
@@ -131,6 +135,7 @@ const WAREN: readonly Ware[] = [
     yEinheit: 'ℓ',
     singular: 'Flasche',
     plural: 'Flaschen',
+    xEinheitDativ: 'Flaschen',
     faktoren: [makeRational(1, 4), makeRational(1, 2), makeRational(3, 4), fromInteger(1), makeRational(3, 2), fromInteger(2)],
     satz: (anzahl, angabe) => `${anzahl} Flaschen fassen ${angabe}.`,
     frage: (anzahl) => `Wie viel fassen ${anzahl} Flaschen?`,
@@ -324,6 +329,8 @@ function gegenbeispiel(rand: RandomSource): Prop1Draft {
     };
   });
   const w1Falsch = mul(k, fromInteger(falschPaar.n1));
+  // Beispiel im Hinweis: ein Paar aus dieser Aufgabe, das zur direkten Proportionalität passt.
+  const probe = paare[falschIndex === 0 ? 1 : 0] as { n1: number; n2: number };
   return {
     variant: 'gegenbeispiel',
     params: {
@@ -346,7 +353,7 @@ function gegenbeispiel(rand: RandomSource): Prop1Draft {
       formula: null,
     },
     hint2: {
-      text: 'Rechne bei jeder Angabe die beiden Quotienten getrennt aus, zum Beispiel 4,50 : 3 und 10,50 : 7. Bei drei Angaben stimmen sie überein, bei einer nicht.',
+      text: `Rechne bei jeder Angabe die beiden Quotienten getrennt aus, zum Beispiel ${wareText(ware, mul(k, fromInteger(probe.n1)))} : ${probe.n1} und ${wareText(ware, mul(k, fromInteger(probe.n2)))} : ${probe.n2}. Bei drei Angaben stimmen sie überein, bei einer nicht.`,
       formula: null,
     },
     solution: [
@@ -580,7 +587,7 @@ function graphAblesen(rand: RandomSource): Prop1Draft {
   return {
     variant: 'graph-ablesen',
     params: { art: 'graph-ablesen', k: vorlage.k, x: vorlage.gesucht, y: vorlage.k * vorlage.gesucht, einheit: vorlage.yEinheit },
-    prompt: `${einleitung} An der mit ? markierten Stelle gehört der x-Wert ${xWertText} dazu. Bestimme den zugehörigen y-Wert mit dem Graphen. Gib das Ergebnis in ${vorlage.yEinheit} an.`,
+    prompt: `${einleitung} Die mit ? markierte Stelle gehört zu ${xWertText}. Bestimme den zugehörigen y-Wert mit dem Graphen. Gib das Ergebnis in ${vorlage.yEinheit} an.`,
     promptFormula: null,
     figure: figur,
     answerType: 'number',
@@ -632,6 +639,11 @@ const KENNUNGEN = ['A', 'B', 'C', 'D'] as const;
 function graphAuswahl(rand: RandomSource): Prop1Draft {
   const kennungen = shuffle([...KENNUNGEN], rand);
   const [kProportional, kB, kC, kD] = kennungen as [string, string, string, string];
+  // Lage des proportionalen Graphen und des ersten Ablenkers wechseln, damit nicht immer dieselbe Abbildung erscheint.
+  const [mx, my] = rand.pick([[1, 1], [2, 1], [1, 2]] as const);
+  const stellen = mx === 2 ? [2, 6, 10] : my === 2 ? [1, 3, 5] : [2, 5, 8];
+  // Fallender Ablenker nur, wenn er den proportionalen Graphen nicht in einem markierten Punkt schneidet.
+  const fallend = mx === 1 && rand.bool();
   const graphen: Auswahlgraph[] = [
     {
       kennung: kProportional,
@@ -640,9 +652,7 @@ function graphAuswahl(rand: RandomSource): Prop1Draft {
         kennung: kProportional,
         punkte: [
           { x: 0, y: 0, kennzeichen: null, gesucht: false },
-          { x: 2, y: 2, kennzeichen: null, gesucht: false },
-          { x: 5, y: 5, kennzeichen: null, gesucht: false },
-          { x: 8, y: 8, kennzeichen: null, gesucht: false },
+          ...stellen.map((x) => ({ x, y: (x * my) / mx, kennzeichen: null, gesucht: false })),
         ],
         verbindung: 'ursprungshalbgerade',
         achsenabschnitt: 0,
@@ -654,12 +664,12 @@ function graphAuswahl(rand: RandomSource): Prop1Draft {
       graph: {
         kennung: kB,
         punkte: [
-          { x: 0, y: 2, kennzeichen: null, gesucht: false },
-          { x: 4, y: 4, kennzeichen: null, gesucht: false },
-          { x: 8, y: 6, kennzeichen: null, gesucht: false },
+          { x: 0, y: fallend ? 8 : 2, kennzeichen: null, gesucht: false },
+          { x: 4, y: fallend ? 6 : 4, kennzeichen: null, gesucht: false },
+          { x: 8, y: fallend ? 4 : 6, kennzeichen: null, gesucht: false },
         ],
         verbindung: 'gerade',
-        achsenabschnitt: 2,
+        achsenabschnitt: fallend ? 8 : 2,
       },
     },
     {
@@ -702,7 +712,7 @@ function graphAuswahl(rand: RandomSource): Prop1Draft {
   };
   return {
     variant: 'graph-auswahl',
-    params: { art: 'graph-auswahl', proportional: kProportional, kennungen: [...kennungen] },
+    params: { art: 'graph-auswahl', steigung: `${my}:${mx}`, fallend, proportional: kProportional, kennungen: [...kennungen] },
     prompt:
       'Die Abbildung zeigt vier Teilgraphen A bis D einer Zuordnung von x zu y. Genau einer dieser Graphen stellt eine direkt proportionale Zuordnung dar. Welcher?',
     promptFormula: null,
@@ -775,7 +785,7 @@ function fehlerhafteTabelle(rand: RandomSource): Prop1Draft {
       formula: null,
     },
     hint2: {
-      text: 'Drei Zeilen liefern denselben Quotienten; sie legen den Proportionalitätsfaktor fest. Berechne mit diesem Faktor den Wert, der in der vierten Zeile stehen müsste.',
+      text: 'Drei Zeilen liefern denselben Quotienten; sie legen den Proportionalitätsfaktor fest. Berechne mit diesem Faktor den Wert, der in der übrigen Zeile stehen müsste.',
       formula: null,
     },
     solution: [
@@ -821,13 +831,11 @@ function aussageBeurteilen(rand: RandomSource): Prop1Draft {
     requiredForm: 'any',
     drafts: [
       {
-        text: `${x2} ${ware.plural} gehören zu ${angabeText(richtig, ware.yEinheit)}.`,
-        formula: angabeKatex(richtig, ware.yEinheit),
+        text: `Zu ${x2} ${ware.xEinheitDativ} gehören ${angabeText(richtig, ware.yEinheit)}.`,
         correct: true,
       },
       {
-        text: `${x2} ${ware.plural} gehören zu ${angabeText(falsch, ware.yEinheit)}.`,
-        formula: angabeKatex(falsch, ware.yEinheit),
+        text: `Zu ${x2} ${ware.xEinheitDativ} gehören ${angabeText(falsch, ware.yEinheit)}.`,
         correct: false,
       },
       {
@@ -857,7 +865,7 @@ function aussageBeurteilen(rand: RandomSource): Prop1Draft {
         text: `Bei einer direkten Proportionalität verdoppelt sich der zugehörige Wert, wenn sich die Anzahl verdoppelt; die Aussage über das Halbieren ist deshalb falsch.`,
         formula: null,
       },
-      { text: `Richtig ist: ${x2} ${ware.plural} gehören zu ${angabeText(richtig, ware.yEinheit)}.`, formula: null },
+      { text: `Richtig ist: Zu ${x2} ${ware.xEinheitDativ} gehören ${angabeText(richtig, ware.yEinheit)}.`, formula: null },
     ],
   };
 }
@@ -909,7 +917,7 @@ function generate(request: GeneratorRequest): MathTask {
   };
   if (draft.answerType === 'single_choice') {
     const rand = createRandom(`${GENERATOR_ID}|Auswahl|L${level}|${request.seed}`);
-    const gewaehlt = choiceSet(draft.drafts ?? [], rand);
+    const gewaehlt = choiceSet(draft.drafts ?? [], rand, draft.variant === 'graph-auswahl' || draft.variant === 'fehlerhafte-tabelle');
     return buildTask({
       ...basis,
       answerType: 'single_choice',

@@ -82,7 +82,7 @@ function einsetzung(r: Rational): string {
   if (isInteger(r)) {
     return r.n < 0 ? `(${r.n})` : String(r.n);
   }
-  return `(${wertKatex(r)})`;
+  return r.n < 0 ? `(${wertKatex(r)})` : wertKatex(r);
 }
 
 function loesungsmengeKatex(r: Rational): string {
@@ -102,7 +102,8 @@ interface GleichungForm {
 function angabeKatex(f: GleichungForm): string {
   const a = f.a;
   const b = f.b;
-  const aText = a.n === 1 && a.d === 1 ? 'x' : `${wertKatex(a)}x`;
+  // Koeffizient am Termanfang ohne Klammer: „-3x“; die Zahlfaktoren 1 und −1 werden nicht geschrieben.
+  const aText = a.d === 1 && Math.abs(a.n) === 1 ? (a.n < 0 ? '-x' : 'x') : `${ohneKlammer(wertKatex(a))}x`;
   if (b.n === 0) {
     return `${aText} = ${wertKatex(f.c)}`;
   }
@@ -110,7 +111,8 @@ function angabeKatex(f: GleichungForm): string {
   return `${aText} ${op} ${wertKatex({ n: Math.abs(b.n), d: b.d })} = ${wertKatex(f.c)}`;
 }
 
-/** Umformungsstrich: schulübliche Notation „Gleichung | Operation“. */
+const ohneKlammer = (k: string): string => k.replace(/^\((.*)\)$/, '$1');
+
 /** KaTeX-Zahl, negative Werte geklammert (z. B. als Divisor: „: (-1{,}5)“). */
 function geklammert(r: Rational): string {
   const k = wertKatex(r);
@@ -224,11 +226,17 @@ function loesenAddition(rand: RandomSource): Alg3Draft {
     answerType: 'number',
     requiredForm: 'integer',
     hint1: {
-      text: 'Wende auf beiden Seiten die Umkehroperation der Addition an (Äquivalenzumformung, ⇔): subtrahiere dieselbe Zahl auf beiden Seiten.',
+      text:
+        b < 0
+          ? 'Wende auf beiden Seiten die Umkehroperation der Subtraktion an (Äquivalenzumformung, ⇔): Addiere auf beiden Seiten dieselbe Zahl.'
+          : 'Wende auf beiden Seiten die Umkehroperation der Addition an (Äquivalenzumformung, ⇔): Subtrahiere auf beiden Seiten dieselbe Zahl.',
       formula: null,
     },
     hint2: {
-      text: `Ziehe ${Math.abs(b)} ${b < 0 ? 'dazu' : 'ab'} – frage: welche Zahl plus ${b === 0 ? 0 : `${b < 0 ? MINUS : ''}${Math.abs(b)}`} ergibt ${c}?`,
+      text:
+        b < 0
+          ? `Addiere ${-b} auf beiden Seiten. Oder überlege: Von welcher Zahl musst du ${-b} subtrahieren, um ${wertText(fromInteger(c))} zu erhalten?`
+          : `Subtrahiere ${b} auf beiden Seiten. Oder überlege: Zu welcher Zahl musst du ${b} addieren, um ${wertText(fromInteger(c))} zu erhalten?`,
       formula: null,
     },
     solution: [],
@@ -270,11 +278,11 @@ function loesenMultiplikation(rand: RandomSource): Alg3Draft {
     answerType: 'number',
     requiredForm: 'integer',
     hint1: {
-      text: 'Wende auf beiden Seiten die Umkehroperation der Multiplikation an (Äquivalenzumformung, ⇔): dividiere beide Seiten durch denselben Faktor (nicht durch null).',
+      text: 'Wende auf beiden Seiten die Umkehroperation der Multiplikation an (Äquivalenzumformung, ⇔): Dividiere beide Seiten durch denselben Faktor (nicht durch null).',
       formula: null,
     },
     hint2: {
-      text: `Dividiere beide Seiten durch ${a}: Welches Ergebnis multipliziert mit ${a} ergibt ${c}?`,
+      text: `Dividiere beide Seiten durch ${a}: Welche Zahl multipliziert mit ${a} ergibt ${wertText(fromInteger(c))}?`,
       formula: null,
     },
     solution: [],
@@ -336,7 +344,9 @@ function loesenDezimal(rand: RandomSource): Alg3Draft {
     loesung = x;
     form = { a: fromInteger(1), b: fromInteger(b), c: makeRational(x.n + b * x.d, x.d) };
   } else {
-    const halbe = rand.int(1, 9);
+    // Koeffizient 1 oder −1 (2 Halbe) ergäbe die triviale Gleichung „x = c“ bzw. „1x“.
+    const gezogen = rand.int(1, 9);
+    const halbe = gezogen === 2 ? 3 : gezogen;
     const negativ = rand.bool();
     const a = makeRational(negativ ? -halbe : halbe, 2);
     const zehntel = rand.int(-39, 39);
@@ -642,7 +652,7 @@ function zahlraetsel(rand: RandomSource): Alg3Draft {
     answerType: 'number',
     requiredForm: 'integer',
     hint1: {
-      text: 'Rechne rückwärts: mache die letzte Operation zuerst rückgängig, dann die erste (Umkehraufgabe).',
+      text: 'Rechne rückwärts: Mache die letzte Operation zuerst rückgängig, dann die erste (Umkehraufgabe).',
       formula: null,
     },
     hint2: {

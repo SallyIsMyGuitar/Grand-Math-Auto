@@ -69,10 +69,10 @@ function mitVorzeichen(rand: { int(min: number, max: number): number }, a: numbe
   return [kombination === 1 ? a : -a, kombination === 0 ? b : -b];
 }
 
-function signRuleKatex(sameSign: boolean): string {
+function signRuleKatex(sameSign: boolean, zeichen: '\\cdot' | ':' = '\\cdot'): string {
   return sameSign
-    ? '(+) \\cdot (+) = (+), \\quad (-) \\cdot (-) = (+)'
-    : '(+) \\cdot (-) = (-), \\quad (-) \\cdot (+) = (-)';
+    ? `(+) ${zeichen} (+) = (+), \\quad (-) ${zeichen} (-) = (+)`
+    : `(+) ${zeichen} (-) = (-), \\quad (-) ${zeichen} (+) = (-)`;
 }
 
 function generate(request: GeneratorRequest): MathTask {
@@ -227,7 +227,7 @@ function generate(request: GeneratorRequest): MathTask {
             }
           : {
               text: `Dividiere die Beträge und bestimme das Vorzeichen des Quotienten mit den Vorzeichenregeln.`,
-              formula: signRuleKatex((dividend >= 0) === (divisor >= 0)),
+              formula: signRuleKatex((dividend >= 0) === (divisor >= 0), ':'),
             },
       hint2:
         quotient === 0

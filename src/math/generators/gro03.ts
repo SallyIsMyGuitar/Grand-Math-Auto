@@ -26,7 +26,7 @@ import type {
 import type { QuantityKind } from '../units';
 import { fromInteger, makeRational, add, sub, mul } from '../rational';
 import { createRandom } from '../random';
-import { QUANTITY_KINDS, getUnit, maszzahlText, quantityKatex, unitInText, unitsOf, unitTex } from '../units';
+import { QUANTITY_KINDS, convertQuantity, getUnit, maszzahlText, quantityKatex, unitInText, unitsOf, unitTex } from '../units';
 import { buildTask, levelOrThrow } from './helpers';
 import { conversionPairs, geldText } from './groHelpers';
 import { MINUS } from '../formatting';
@@ -430,7 +430,7 @@ function level3(request: GeneratorRequest): Gro3Draft {
       figure: null,
       ergebnis,
       hint1: {
-        text: `Rechne zuerst den Gesamtwert der ${anzahl} gleichartigen Teile aus (Anzahl mal Wert je Teil). Forme dann die Zusatzangabe in ${getUnit(gross).dativ} um und addiere beide Anteile.`,
+        text: `Rechne zuerst den Gesamtwert der ${anzahl} gleichartigen Teile aus (Anzahl mal Wert je Teil). Forme dann die Zusatzangabe in ${getUnit(gross).name} um und addiere beide Anteile.`,
         formula: null,
       },
       hint2: {
@@ -481,6 +481,13 @@ function level3(request: GeneratorRequest): Gro3Draft {
     text: `Teilwert für ${namen[index] ?? 'Ware'} berechnen:`,
     formula: `${p.anzahl} \\cdot ${quantityKatex(p.wert, p.einheit)} = ${quantityKatex(mul(fromInteger(p.anzahl), p.wert), p.einheit)}`,
   }));
+  const inGross = (p: (typeof posten)[number]): Rational => convertQuantity(mul(fromInteger(p.anzahl), p.wert), p.einheit, gross);
+  const umrechnungen: SolutionStep[] = posten
+    .filter((p) => p.einheit !== gross)
+    .map((p) => ({
+      text: `In ${getUnit(gross).name} umrechnen:`,
+      formula: `${quantityKatex(mul(fromInteger(p.anzahl), p.wert), p.einheit)} = ${quantityKatex(inGross(p), gross)}`,
+    }));
   return {
     variant: 'tabelle',
     params: {
@@ -506,10 +513,11 @@ function level3(request: GeneratorRequest): Gro3Draft {
     },
     solution: [
       ...teilschritte,
+      ...umrechnungen,
       {
         text: `Alle Posten addieren (in ${gross}):`,
         formula: `${posten
-          .map((p) => quantityKatex(mul(fromInteger(p.anzahl), p.wert), p.einheit))
+          .map((p) => quantityKatex(inGross(p), gross))
           .join(' + ')} = ${quantityKatex(ergebnis, gross)}`,
       },
       { text: `Insgesamt sind es ${maszzahlText(ergebnis)} ${gross}.`, formula: null },

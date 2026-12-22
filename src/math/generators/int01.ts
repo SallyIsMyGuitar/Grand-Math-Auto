@@ -151,15 +151,18 @@ function chainSolution(values: readonly number[], ops: readonly ('+' | '-')[]): 
       });
     }
     steps.push({
-      text: `Teilschritt ${i + 1}:`,
+      text: ops.length > 1 ? `Teilschritt ${i + 1}:` : `Berechnen:`,
       formula: `${katexInteger(acc)} ${ops[i]} ${katexInteger(values[i + 1] ?? 0)} = ${katexInteger(newAcc)}`,
     });
     acc = newAcc;
   }
-  steps.push({
-    text: `Zusammengefasst ergibt sich:`,
-    formula: `${intChainKatex(values, ops)} = ${katexInteger(acc)}`,
-  });
+  // Bei nur einer Rechnung wäre die Zusammenfassung eine Wiederholung.
+  if (ops.length > 1) {
+    steps.push({
+      text: `Zusammengefasst ergibt sich:`,
+      formula: `${intChainKatex(values, ops)} = ${katexInteger(acc)}`,
+    });
+  }
   return steps;
 }
 

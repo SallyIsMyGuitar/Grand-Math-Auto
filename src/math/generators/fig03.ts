@@ -119,13 +119,13 @@ function reihe(rand: RandomSource): ZwDraft {
   return {
     variant: 'reihe',
     params: { n, r, mitRadius },
-    prompt: `${n} gleich große Münzen liegen in einer geraden Reihe nebeneinander und berühren sich. ${mitRadius ? `Jede Münze hat den Radius ${r} cm.` : `Jede Münze hat den Durchmesser ${2 * r} cm.`} Wie lang ist die Reihe? Gib das Ergebnis in cm an.`,
+    prompt: `${n} gleich große runde Holzscheiben liegen in einer geraden Reihe nebeneinander und berühren sich. ${mitRadius ? `Jede Scheibe hat den Radius ${r} cm.` : `Jede Scheibe hat den Durchmesser ${2 * r} cm.`} Wie lang ist die Reihe? Gib das Ergebnis in cm an.`,
     figure,
     antwort: { art: 'zahl', wert: L },
-    hint1: { text: 'Die Länge der Reihe setzt sich aus den Durchmessern aller Münzen zusammen.', formula: null },
-    hint2: { text: mitRadius ? `Bestimme zuerst den Durchmesser einer Münze: d = 2 · ${r} cm.` : `Multipliziere den Durchmesser mit der Anzahl der Münzen.`, formula: null },
+    hint1: { text: 'Die Länge der Reihe setzt sich aus den Durchmessern aller Scheiben zusammen.', formula: null },
+    hint2: { text: mitRadius ? `Bestimme zuerst den Durchmesser einer Scheibe: d = 2 · ${r} cm.` : `Multipliziere den Durchmesser mit der Anzahl der Scheiben.`, formula: null },
     solution: [
-      ...(mitRadius ? [{ text: 'Durchmesser einer Münze:', formula: `d = 2 \\cdot ${r}\\,\\text{cm} = ${2 * r}\\,\\text{cm}` }] : []),
+      ...(mitRadius ? [{ text: 'Durchmesser einer Scheibe:', formula: `d = 2 \\cdot ${r}\\,\\text{cm} = ${2 * r}\\,\\text{cm}` }] : []),
       { text: 'Länge der Reihe:', formula: `${n} \\cdot ${2 * r}\\,\\text{cm} = ${L}\\,\\text{cm}` },
       satz(`Die Reihe ist ${L} cm lang.`),
     ],

@@ -2,7 +2,7 @@
 
 Schlanke Liste dessen, was am tatsächlichen Stand von Zahlenheim noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
 
-Stand: 21.12.2026
+Stand: 22.12.2026
 
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
@@ -10,7 +10,8 @@ Stand: 21.12.2026
 | iPad-Test Grafikspeicher | Längere Fahrt durch alle Viertel ohne Abbruch oder Neuladen auf einem echten iPad | `TESTING.md`, Prüfliste |
 | iPad-Test Spielstandscode | Code kopieren, neu laden, über die Weltenauswahl laden; „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version der iPad-Tests dokumentieren | `TESTING.md` |
-| Fachliche Abnahme Q01–Q18 | Technisch korrigierte Qualitätsbefunde fachlich bestätigen | `REQUIREMENTS.md` |
+| Fachliche Abnahme Q01–Q18 | Vorlage `abnahme-q01-q18.pdf` prüfen; bei Q15 vorerst nur das Literzeichen. Offene Fragen FF-E3 beantworten | `REQUIREMENTS.md` 2, `DECISIONS.md` FF-E3 |
+| Fachliche Freigabe des Aufgabenbestands | Je Welt eine Vorlage mit jeder Aufgabenvariante (646) samt Hinweisen, Lösung und Abbildung prüfen; Schreibregeln und geänderte Varianten bestätigen (FF-E1, FF-E2) | `scripts/fachfreigabe.mjs` |
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher nur GW6-04 und GW6-05 freigegeben | `CURRICULUM.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |

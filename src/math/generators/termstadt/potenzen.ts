@@ -183,9 +183,10 @@ function gleicheBasis(rand: RandomSource, variant: 'gleiche-basis' | 'gleiche-ba
     n = rand.int(2, 7);
     m = durch ? n + rand.int(2, 6) : rand.int(2, 7);
   } else {
-    m = rand.int(-6, 6) || 3;
+    m = ohneHochEins(rand.int(-6, 6) || 3);
     n = -rand.int(1, 6);
     if (rand.bool() && m < 0) [m, n] = [-m, n];
+    m = ohneHochEins(m);
   }
   const e = durch ? m - n : m + n;
   const op = durch ? ':' : '\\cdot';
@@ -197,8 +198,18 @@ function gleicheBasis(rand: RandomSource, variant: 'gleiche-basis' | 'gleiche-ba
     antwort: { art: 'hochzahl', basis: String(b), wert: e },
     hint1: tip(`Die Basen sind gleich. Beim ${durch ? 'Dividieren' : 'Multiplizieren'} bleibt die Basis erhalten.`),
     hint2: tip(`Die Exponenten werden ${durch ? 'subtrahiert' : 'addiert'}:`, `a^{m} ${op} a^{n} = a^{m ${durch ? '-' : '+'} n}`),
-    solution: [schritt(`Exponenten ${durch ? 'subtrahieren' : 'addieren'}:`, `${m} ${durch ? '-' : '+'} ${kl(n)} = ${e}`), schritt('Ergebnis:', `${pot(b, m)} ${op} ${pot(b, n)} = ${pot(b, e)}`)],
+    solution: [schritt(`Exponenten ${durch ? 'subtrahieren' : 'addieren'}:`, `${m} ${durch ? '-' : '+'} ${kl(n)} = ${e}`), schritt('Ergebnis:', `${pot(b, m)} ${op} ${pot(b, n)} = ${potErgebnis(b, e)}`)],
   };
+}
+
+/** Die Hochzahl 1 steht nicht in Aufgabentermen: b¹ wird schulüblich als b geschrieben. */
+function ohneHochEins(m: number): number {
+  return m === 1 ? 2 : m;
+}
+
+/** Ergebnis als Potenz; bei Hochzahl 1 zusätzlich die Kurzschreibweise „a¹ = a“. */
+function potErgebnis(b: number | string, e: number): string {
+  return e === 1 ? `${pot(b, 1)} = ${b}` : pot(b, e);
 }
 
 function potenzPotenzieren(rand: RandomSource): ZwDraft {
@@ -254,7 +265,7 @@ function kombiniert(rand: RandomSource): ZwDraft {
     hint2: tip('Nach dem ersten Schritt steht da:', `${pot(b, m * n)} ${op} ${pot(b, k)}`),
     solution: [
       schritt('Potenz potenzieren, Exponenten multiplizieren:', `\\left(${pot(b, m)}\\right)^{${n}} = ${pot(b, m * n)}`),
-      schritt(`Gleiche Basis, Exponenten ${durch ? 'subtrahieren' : 'addieren'}:`, `${pot(b, m * n)} ${op} ${pot(b, k)} = ${pot(b, e)}`),
+      schritt(`Gleiche Basis, Exponenten ${durch ? 'subtrahieren' : 'addieren'}:`, `${pot(b, m * n)} ${op} ${pot(b, k)} = ${potErgebnis(b, e)}`),
     ],
   };
 }

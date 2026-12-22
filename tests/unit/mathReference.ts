@@ -491,7 +491,9 @@ export function refUnit(symbol: string): RefUnit {
   if (symbol.trim().length === 0) {
     throw new Error('Leere Einheit');
   }
-  return { kind: `wort:${symbol}`, factor: 1n };
+  // Einzahl und Mehrzahl desselben Zählworts sind dieselbe Größenart („1 Kind“, „20 Kinder“).
+  const wort = symbol === 'Kind' ? 'Kinder' : symbol === 'Person' ? 'Personen' : symbol;
+  return { kind: `wort:${wort}`, factor: 1n };
 }
 
 /** Zahlenwert aus Aufgabenparametern (Zahl oder {n,d}). */
@@ -940,6 +942,12 @@ export function referenceQuantityExpected(generatorId: string, params: Record<st
   }
 }
 
+/** Größenangabe als Klartext; Geldbeträge mit Komma haben zwei Nachkommastellen (FA-1). */
+export function refAngabeText(wert: BigRat, einheit: string): string {
+  const zahl = formatRatGerman(wert);
+  return `${einheit === '€' && /,\d$/.test(zahl) ? `${zahl}0` : zahl} ${einheit}`;
+}
+
 /** Text der richtigen Antwortmöglichkeit einer Single-Choice-Größenaufgabe. */
 export function referenceChoiceText(generatorId: string, params: Record<string, unknown>): string {
   if (generatorId !== 'M05-GRO-01') {
@@ -951,10 +959,10 @@ export function referenceChoiceText(generatorId: string, params: Record<string, 
   }
   if (art === 'masszahl-einheit') {
     const ziel = String(params['ziel']);
-    return `${formatRatGerman(refConvert(refRational(params['wert']), String(params['einheit']), ziel))} ${ziel}`;
+    return refAngabeText(refConvert(refRational(params['wert']), String(params['einheit']), ziel), ziel);
   }
   if (art === 'plausibel') {
-    return `${formatRatGerman(refRational(params['wert']))} ${String(params['einheit'])}`;
+    return refAngabeText(refRational(params['wert']), String(params['einheit']));
   }
   if (art === 'groesste' || art === 'kleinste') {
     const angaben = (params['angaben'] as readonly unknown[]).map((value) => refRational(value));
@@ -967,7 +975,7 @@ export function referenceChoiceText(generatorId: string, params: Record<string, 
         ziel = i;
       }
     }
-    return `${formatRatGerman(angaben[ziel] as BigRat)} ${einheiten[ziel] as string}`;
+    return refAngabeText(angaben[ziel] as BigRat, einheiten[ziel] as string);
   }
   throw new Error(`Unbekannte Auswahlart: ${art}`);
 }

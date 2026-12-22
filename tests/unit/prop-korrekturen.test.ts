@@ -13,8 +13,8 @@ import { canonicalSeed } from '../../src/math/random';
 import { taskFingerprint } from '../../src/math/fingerprint';
 import { makeRational } from '../../src/math/rational';
 import { renderFigure } from '../../src/geometry/svgRenderer';
-import { gleichungsSymmetrieBefunde, katexMaskierungsbefunde, pruefeGraphSvg, pruefePropTask } from './propChecks';
-import { refGleich, refGleichungLoesen, refNumber, refVerhaeltnisgleichung } from './propReference';
+import { gleichungsSymmetrieBefunde, katexMaskierungsbefunde, pruefeGraphSvg, pruefePropTask, refMengenaussage } from './propChecks';
+import { refGleich, refGleichungLoesen, refVerhaeltnisgleichung } from './propReference';
 
 const N = 1000;
 
@@ -255,9 +255,9 @@ describe('K05a – Rang der Mengenoptionen', () => {
     let kleiner = 0;
     let groesser = 0;
     for (const task of aufgaben) {
-      const mengen = (task.choices ?? []).filter((choice) => choice.formula !== null && choice.formula !== undefined);
+      const mengen = (task.choices ?? []).filter((choice) => refMengenaussage(choice.text) !== null);
       expect(mengen.length, task.seed).toBe(2);
-      const werte = mengen.map((choice) => refNumber(choice.formula as string));
+      const werte = mengen.map((choice) => refMengenaussage(choice.text)!.y);
       const richtig = mengen.findIndex((choice) => choice.id === task.expectedChoiceId);
       const a = Number(werte[richtig]!.n) / Number(werte[richtig]!.d);
       const b = Number(werte[1 - richtig]!.n) / Number(werte[1 - richtig]!.d);
@@ -473,7 +473,9 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     // erneut neu berechnet; nachgewiesen ist, dass sich nur die 13 Aufgaben mit a2 = 1 unterscheiden (Parameter gleich).
     // Seit AN-1 (Anforderungsniveau, vorher 683193b7…16d98) neu berechnet; nachgewiesen ist, dass sich nur die in AN-E2
     // bis AN-E6 genannten Familien und Niveaus unterscheiden (alle Familien × 3 Niveaus × 200 Seeds gegen main verglichen).
-    expect(hash.digest('hex')).toBe('941b3e72d27afa9da9825129e6b1544a2f70dabed639adba91c0d94f733fe5f5');
+    // Seit FA-1 (Schreibweisen und Textkorrekturen, vorher 941b3e72…3fe5f5) neu berechnet; nachgewiesen ist, dass sich die
+    // Parameter nur in den Varianten unterscheiden, die FF-E2 in DECISIONS.md nennt (alle Familien × 3 Niveaus × 150 Seeds).
+    expect(hash.digest('hex')).toBe('f94f894b79927da4f6edf39d2e1b06e34025fa016660df85d55cb203b7713745');
   });
 });
 

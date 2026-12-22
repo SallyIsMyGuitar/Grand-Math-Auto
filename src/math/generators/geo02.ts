@@ -12,7 +12,7 @@
 import type { GeneratorDefinition, GeneratorRequest, MathTask } from '../types';
 import type { RandomSource } from '../random';
 import { createRandom } from '../random';
-import { convertQuantity } from '../units';
+import { convertQuantity, unitIntoText } from '../units';
 import { mul } from '../rational';
 import { levelOrThrow } from './helpers';
 import type { Ang, GeoDraft } from './geoHelpers';
@@ -222,7 +222,7 @@ function umrechnung(rand: RandomSource): GeoDraft {
     hint2: { text: `Der Flächeninhalt ist zuerst in ${flaecheVon(wahl.u)} zu bestimmen. Wie viele Stufen liegen zwischen ${flaecheVon(wahl.u)} und ${wahl.ziel}?`, formula: null },
     solution: [
       { text: `Flächeninhalt in ${flaecheVon(wahl.u)} berechnen:`, formula: `A = ${f.kette}` },
-      umrechnungsSchritt(f.A.v, f.A.u, wahl.ziel, `In ${einheitText(wahl.ziel)} umrechnen:`),
+      umrechnungsSchritt(f.A.v, f.A.u, wahl.ziel, `In ${unitIntoText(wahl.ziel)} umrechnen:`),
       gesamtSatz(`Der Flächeninhalt beträgt ${zt(ziel)} ${wahl.ziel}.`),
     ],
   };

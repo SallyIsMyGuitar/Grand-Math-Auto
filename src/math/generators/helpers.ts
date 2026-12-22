@@ -24,6 +24,7 @@ import {
   katexInteger,
 } from '../formatting';
 import { malpunktStufe1, malpunktStufe23 } from './malpunkt';
+import { schulschreibweise } from './schreibweise';
 
 export const CALCULATOR_LABEL = 'Ohne Taschenrechner';
 
@@ -67,6 +68,7 @@ export function buildTask(input: {
   // E-03d/Q08: Darstellung nach Missionsstufe, vor der Fingerprint-Bildung.
   if (input.request.stage === 1) input = malpunktStufe1(input);
   else if (input.request.stage === 2 || input.request.stage === 3) input = malpunktStufe23(input);
+  input = schulschreibweise(input);
   const figure = input.figure ?? null;
   const choices = input.choices ?? null;
   const expectedChoiceId = input.expectedChoiceId ?? null;
@@ -261,8 +263,10 @@ const CHOICE_IDS = ['A', 'B', 'C', 'D'] as const;
 /**
  * Baut die Antwortmöglichkeiten: genau eine richtige, 3 bis 4 eindeutige Texte,
  * deterministisch gemischte Reihenfolge, IDs A–D nach der Präsentationsreihenfolge.
+ * `geordnet` behält die Reihenfolge der Entwürfe: nötig, wenn die Optionen selbst benannt sind („Graph A“, „Zeile 1“),
+ * sonst stünde „Graph D“ neben dem Auswahlbuchstaben A.
  */
-export function choiceSet(drafts: readonly ChoiceDraft[], rand: RandomSource): ChoiceSet {
+export function choiceSet(drafts: readonly ChoiceDraft[], rand: RandomSource, geordnet = false): ChoiceSet {
   if (drafts.length < 3 || drafts.length > 4) {
     throw new Error('Single-Choice erfordert 3 bis 4 Antwortmöglichkeiten.');
   }
@@ -273,7 +277,7 @@ export function choiceSet(drafts: readonly ChoiceDraft[], rand: RandomSource): C
   if (new Set(drafts.map((draft) => draft.text)).size !== drafts.length) {
     throw new Error('Antwortmöglichkeiten müssen sich im Text unterscheiden.');
   }
-  const mixed = shuffle(drafts, rand);
+  const mixed = geordnet ? [...drafts] : shuffle(drafts, rand);
   const choices = mixed.map((draft, index) => ({
     id: CHOICE_IDS[index] as string,
     text: draft.text,

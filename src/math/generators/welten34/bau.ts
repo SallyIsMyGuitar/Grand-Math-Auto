@@ -5,6 +5,7 @@ import type { GeneratorDefinition, Hint, SolutionStep, TaskFigure } from '../../
 import type { RandomSource } from '../../random';
 import type { ChoiceDraft } from '../helpers';
 import { bruch, zwGenerator, type ZwAntwort, type ZwDraft } from '../zwHelpers';
+import { klartext } from '../schreibweise';
 
 export type Zeile = string | readonly [text: string, formel: string];
 export type Variante = (r: RandomSource) => Entwurf;
@@ -51,29 +52,10 @@ export function familie(generatorId: string, topicId: string, grade: 8 | 9, nive
   return zwGenerator(generatorId, topicId, grade, [stufe(niveaus[0]), stufe(niveaus[1]), stufe(niveaus[2])]);
 }
 
+export { klartext };
+
 export const zahl = (wert: number): ZwAntwort => ({ art: 'zahl', wert: wert === 0 ? 0 : wert });
 export const bruchwert = (n: number, d: number): ZwAntwort => ({ art: 'bruch', wert: bruch(n, d) });
-
-/** Klartext einer einfachen Formel für Bildschirmleser und Eindeutigkeitsprüfung. */
-export function klartext(tex: string): string {
-  return tex
-    .replace(/\\t?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1) : ($2)')
-    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
-    .replace(/\^\{?(\d)\}?/g, (_m, d: string) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]!)
-    .replace(/_\{?(\d)\}?/g, '$1')
-    .replace(/\\mathbb\{([A-Z])\}/g, '$1')
-    .replace(/\\cdot/g, '·')
-    .replace(/\\mid/g, '|')
-    .replace(/\\emptyset/g, '∅')
-    .replace(/\\setminus/g, 'ohne')
-    .replace(/\\([{}])/g, '$1')
-    .replace(/\\pi/g, 'π')
-    .replace(/\{,\}/g, ',')
-    .replace(/\\[,; ]|\\quad/g, ' ')
-    .replace(/-/g, '−')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 function auswahl(richtig: ChoiceDraft, falsch: readonly ChoiceDraft[]): ZwAntwort {
   const gesehen = new Set([richtig.text]);

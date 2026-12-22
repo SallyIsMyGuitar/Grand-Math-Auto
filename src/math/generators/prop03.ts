@@ -74,6 +74,20 @@ function istTabelleEinheit(einheit: string): boolean {
   }
 }
 
+/** Einzahl der Zählwörter („1 Person“, „1 Kind“). */
+const EINZAHL: Readonly<Record<string, string>> = { Personen: 'Person', Kinder: 'Kind' };
+
+/** Zeitwörter der Sachtexte in der Einzahl: „1 Kind … besucht“ statt „besuchen“. */
+const VERB_EINZAHL: Readonly<Record<string, string>> = { besuchen: 'besucht', nehmen: 'nimmt', spielen: 'spielt' };
+
+/** Passt das Zeitwort eines Satzteils an, wenn genau eine Person oder ein Kind gemeint ist. */
+function satzteil(text: string, wert: Rational, einheit: string): string {
+  if (!(wert.n === 1 && wert.d === 1 && einheit in EINZAHL)) {
+    return text;
+  }
+  return text.replace(/besuchen|nehmen|spielen/, (verb) => VERB_EINZAHL[verb] ?? verb);
+}
+
 /** Größenangabe in Klartext und KaTeX; Geldbeträge mit zwei Nachkommastellen, Zählwörter ohne Einheitentabelle. */
 function menge(wert: Rational, einheit: string): { readonly text: string; readonly katex: string } {
   if (einheit === '€') {
@@ -82,9 +96,10 @@ function menge(wert: Rational, einheit: string): { readonly text: string; readon
   if (istTabelleEinheit(einheit)) {
     return { text: quantityText(wert, einheit), katex: quantityKatex(wert, einheit) };
   }
+  const zaehlwort = wert.n === 1 && wert.d === 1 ? (EINZAHL[einheit] ?? einheit) : einheit;
   return {
-    text: `${maszzahlText(wert)} ${einheit}`,
-    katex: `${maszzahlKatex(wert)}\\ ${unitTex(einheit)}`,
+    text: `${maszzahlText(wert)} ${zaehlwort}`,
+    katex: `${maszzahlKatex(wert)}\\ ${unitTex(zaehlwort)}`,
   };
 }
 
@@ -391,7 +406,7 @@ function hinweiseProzentsatz(gw: Rational, pw: Rational, einheit: string): { h1:
       formula: null,
     },
     h2: {
-      text: `Rechne zuerst aus, wie viel 1 % des Grundwerts ist (${g.text} : 100). Zähle dann, wie oft dieser Wert in ${w.text} enthalten ist; das ist die Prozentzahl.`,
+      text: `Rechne zuerst aus, wie viel 1 % des Grundwerts ist (${g.text} : 100). Zähle dann, wie oft dieser Wert in ${w.text.replace(/ Kinder$/, ' Kindern')} enthalten ist; das ist die Prozentzahl.`,
       formula: null,
     },
   };
@@ -597,13 +612,13 @@ function sachPrompt(kontext: ProzentwertKontext, gw: Rational, p: number): strin
 
 function grundwertPrompt(kontext: GrundwertKontext, pw: Rational, p: number): string {
   const w = menge(pw, kontext.einheit);
-  return `${w.text} ${kontext.bezug}; das sind ${p} % ${kontext.ganzes}. ${kontext.frage}`;
+  return `${w.text} ${satzteil(kontext.bezug, pw, kontext.einheit)}; das sind ${p} % ${kontext.ganzes}. ${kontext.frage}`;
 }
 
 function prozentsatzPrompt(kontext: ProzentsatzKontext, gw: Rational, pw: Rational): string {
   const g = menge(gw, kontext.einheit);
   const w = menge(pw, kontext.einheit);
-  return `${kontext.kopf} ${g.text}. ${kontext.satzVor}${w.text}${kontext.satzNach} ${kontext.frage}`;
+  return `${kontext.kopf} ${g.text}. ${kontext.satzVor}${w.text}${satzteil(kontext.satzNach, pw, kontext.einheit)} ${kontext.frage}`;
 }
 
 /**

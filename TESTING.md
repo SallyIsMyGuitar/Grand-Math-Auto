@@ -7,7 +7,7 @@ Dieses Dokument beschreibt, wie Grand Math Auto geprüft wird: Testebenen, Build
 - Generatorprüfung: feste Seeds, Grenzwerte, Zufallsstichproben und unabhängige mathematische Referenzfälle; keine unzulässigen Parameter oder falschen Lösungen. Prüfanzahl je Familie im Test festgelegt.
 - Browser (Playwright): Start und Weltenauswahl, HUD, Steuerung, Dialoge, Aufträge mit Hinweisen und Musterlösung, Abenteuerbuch, Spielstandscode, Gebäude, Fokus/Pause, Tastatur und Touch. WebKit-Emulation ersetzt kein echtes iPad.
 - Manuell: echte Schüler-iPads, Safari, Querformat, Mehrfingertouch, Bildschirmtastatur, Leistung und Ladezeit. Desktop ergänzend.
-- Fachreview: Prüfvorlagen je Auftrag (`scripts/pruefvorlage.mjs`) und fachliche Freigabe durch den Game Director.
+- Fachreview: Prüfvorlagen je Auftrag (`scripts/pruefvorlage.mjs`), Gesamtbestand je Welt und Q01–Q18 (`scripts/fachfreigabe.mjs`) und fachliche Freigabe durch den Game Director.
 
 ## Akzeptanz
 Ziel möglichst konstante 60 FPS und unter 5 s Ladezeit bei guter Verbindung; Hardware, Browser, Cache, Netz und Messverfahren vor Test dokumentieren. Keine bekannten mathematischen oder kritischen Fehler bei Release. Kein Tracking, Werbung, personenbezogene Spielerdaten oder Laufzeit-KI. Sichtbare Fehlermeldung bei Speicherproblemen. Keine personenbezogenen Testdaten im Repository.

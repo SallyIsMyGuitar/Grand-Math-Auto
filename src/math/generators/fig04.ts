@@ -90,7 +90,7 @@ function viereckErkennen(rand: RandomSource): ZwDraft {
   return {
     variant: 'viereck-erkennen',
     params: { art, punkte: pts.map((p) => [p.x, p.y]) },
-    prompt: 'Wähle aus: Um welches besondere Viereck handelt es sich? Eine Kästchenlänge ist überall gleich lang.',
+    prompt: 'Wähle aus: Um welches besondere Viereck handelt es sich? Alle Kästchen sind gleich groß.',
     figure: skizze({ raster: true, punkte: pts, polygone: [{ punkte: ['A', 'B', 'C', 'D'], flaeche: true }] }),
     antwort: { art: 'auswahl', optionen: optionen(VIERECK_NAME[art], falsch.map((x) => VIERECK_NAME[x])) },
     hint1: { text: 'Prüfe mit dem Gitter: Welche Seiten sind parallel? Gibt es rechte Winkel? Welche Seiten sind gleich lang?', formula: null },

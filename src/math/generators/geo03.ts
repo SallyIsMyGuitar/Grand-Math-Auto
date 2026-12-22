@@ -10,11 +10,11 @@
 import type { GeneratorDefinition, GeneratorRequest, MathTask } from '../types';
 import type { RandomSource } from '../random';
 import { createRandom } from '../random';
-import { convertQuantity } from '../units';
+import { convertQuantity, unitIntoText } from '../units';
 import type { Vec } from '../geometry';
 import { levelOrThrow } from './helpers';
 import type { GeoDraft } from './geoHelpers';
-import { D, R, TOPIC_M5_GEO, ang, baueGeoAufgabe, einheitText, flaecheVon, gesamtSatz, qk, qt, umrechnungsKette } from './geoHelpers';
+import { D, R, TOPIC_M5_GEO, ang, baueGeoAufgabe, flaecheVon, gesamtSatz, qk, qt, umrechnungsKette } from './geoHelpers';
 import { drehe, kante, startPolygon } from './geoFiguren';
 
 const GENERATOR_ID = 'M05-GEO-03';
@@ -97,7 +97,7 @@ function einfacheUmrechnung(rand: RandomSource): GeoDraft {
   return {
     variant: 'einheiten-einfach',
     params: { aufgabe: 'einheiten-einfach', wert, von: paar.von, nach: paar.nach, ziel: paar.nach },
-    prompt: `Rechne ${qt(ang(wert, paar.von))} in ${einheitText(paar.nach)} um.`,
+    prompt: `Rechne ${qt(ang(wert, paar.von))} in ${unitIntoText(paar.nach)} um.`,
     promptFormula: null,
     figure: null,
     ergebnis: ziel,
@@ -142,7 +142,7 @@ function mehrstufig(rand: RandomSource): GeoDraft {
   return {
     variant: 'mehrstufig-einheiten',
     params: { aufgabe: 'mehrstufig-einheiten', wert, von: paar.von, nach: paar.nach, ziel: paar.nach },
-    prompt: `Rechne ${qt(ang(wert, paar.von))} in ${einheitText(paar.nach)} um.`,
+    prompt: `Rechne ${qt(ang(wert, paar.von))} in ${unitIntoText(paar.nach)} um.`,
     promptFormula: null,
     figure: null,
     ergebnis: ziel,

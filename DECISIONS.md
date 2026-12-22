@@ -1853,3 +1853,13 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 |---|---|---|
 | PP-A1 | Auftrag des Game Directors vom 22.12.2026: „setze für die Portrais Platzhalter ein“. | – |
 | PP-1 | Umsetzung, **zur Abnahme**: zwölf skriptgezeichnete Porträts (128 × 128, Palette v2, Hintergrund S4/S3 wie O-5) nach dem Aussehen der Spielfiguren. Endung `_v0` kennzeichnet Platzhalter; für sie gilt die Mindestzahl von 16 Farben nicht. Endgültige Porträts kommen als `_v1`. Die Porträtreihe der Weltenauswahl zeigt weiter nur die acht Lehrkräfte Zahlenheims. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts` |
+
+## Fachfreigabe Mathematik (FA-1, 22.12.2026, Game Director)
+Vorbereitung der fachlichen Freigabe. **Nichts davon ist fachlich freigegeben;** die Abnahme liegt beim Game Director. Die Kürzel FA-E1 bis FA-E6 der Figurenauswahl (21.12.2026) sind davon unabhängig, deshalb hier „FF“.
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FF-A1 | Auftrag des Game Directors vom 22.12.2026: „Alle mathematischen Qualitätsbefunde Q01–Q18 abschließend fachlich abnehmen“, „Mathematische Schreibweisen korrigieren, beispielsweise 1x statt x“, „Sämtliche Aufgaben, Hinweise, Musterlösungen und geometrischen Abbildungen fachlich freigeben“. Umsetzung bereitet vor, der Game Director nimmt ab. | Prüfvorlagen, `scripts/fachfreigabe.mjs` |
+| FF-E1 | Umsetzung, **zur Abnahme**: einheitliche Schreibregeln für alle Welten. | `MATH_STYLE_GUIDE.md`, `schreibweise.ts`, `schreibweisen.test.ts` |
+| FF-E2 | Umsetzung, **zur Abnahme**: 133 von 646 Varianten zeigen geänderten Text oder eine geänderte Abbildung. Andere Zahlen oder Antworten bei gleichem Seed haben nur: M05-DAT-02 und M05-DAT-03 (Größenordnungen), M06-ALG-01 Schwimmbad, Kino und Fahrrad (Beträge), M06-ALG-03 `loesen-dezimal` (Koeffizient nie ±1), M06-PROP-01 `graph-auswahl` (fallender Graph als Ablenker), M06-GEO-05 `giebelwand` (Giebel immer oben), M07-POT-02 `gleiche-basis-negativ-produkt` und `-quotient`, M09-KRE-02 `zusammengesetzte-figur` (realistische Laufbahn). Die Prüfsumme K07 und Fingerprints in `math-generators-alg-b.test.ts` sind deshalb neu gesetzt. | jeweiliger Generator |
+| FF-E3 | Offen, an den Game Director: Grundmenge bei `term-zuordnung` (Q07), Grenzwerte zu Personenzahlen und Geldbeträgen (Q13, Q14), ganze Geldbeträge als „8 €“ oder „8,00 €“. | `TASKS.md` |

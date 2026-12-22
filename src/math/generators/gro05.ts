@@ -52,6 +52,8 @@ interface DreisatzDraft {
 interface KindKontext {
   readonly einheit: string;
   readonly ding: string;
+  /** Akkusativ für „auf … herunterrechnen“ und „für …“. */
+  readonly eins: string;
   readonly mehrzahl: string;
   /** Satz, der die direkte Proportionalität eindeutig festlegt (gleiche Stücke, gleiches Tempo, …). */
   readonly gleich: string;
@@ -67,6 +69,7 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
   geld: {
     einheit: '€',
     ding: 'Dose',
+    eins: 'eine Dose',
     mehrzahl: 'Dosen',
     gleich: 'Alle Dosen kosten gleich viel.',
     satz: (anzahl, angabe) => `${anzahl} Dosen kosten ${angabe}.`,
@@ -83,6 +86,7 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
   masse: {
     einheit: 'kg',
     ding: 'Beutel',
+    eins: 'einen Beutel',
     mehrzahl: 'Beutel',
     gleich: 'Alle Beutel Kartoffeln sind gleich schwer.',
     satz: (anzahl, angabe) => `${anzahl} Beutel wiegen ${angabe}.`,
@@ -97,6 +101,7 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
   laenge: {
     einheit: 'm',
     ding: 'Stange',
+    eins: 'eine Stange',
     mehrzahl: 'Stangen',
     gleich: 'Alle Stangen sind gleich lang.',
     satz: (anzahl, angabe) => `${anzahl} Stangen sind zusammen ${angabe} lang.`,
@@ -112,6 +117,7 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
   zeit: {
     einheit: 'min',
     ding: 'Runde',
+    eins: 'eine Runde',
     mehrzahl: 'Runden',
     gleich: 'Eine Läuferin läuft mit gleichbleibendem Tempo; alle Runden sind gleich lang.',
     satz: (anzahl, angabe) => `${anzahl} Runden dauern ${angabe}.`,
@@ -127,6 +133,7 @@ const KONTEXTE: Readonly<Record<QuantityKind, KindKontext>> = {
   hohlmass: {
     einheit: 'ℓ',
     ding: 'Eimer',
+    eins: 'einen Eimer',
     mehrzahl: 'Eimer',
     gleich: 'Alle Eimer sind gleich groß und gleich voll gefüllt.',
     satz: (anzahl, angabe) => `${anzahl} Eimer fassen ${angabe}.`,
@@ -153,6 +160,7 @@ function dreisatzSteps(
   einheit: string,
   singular: string,
   plural: string,
+  eins: string,
 ): SolutionStep[] {
   const einheitWert = div(wert1, fromInteger(menge1));
   return [
@@ -161,7 +169,7 @@ function dreisatzSteps(
       formula: `${menge1}\\ \\text{${plural}} ${ENTSPRICHT} ${quantityKatex(wert1, einheit)}`,
     },
     {
-      text: `Durch ${menge1} teilen, um den Wert für eine Einheit zu erhalten:`,
+      text: `Durch ${menge1} teilen, um den Wert für ${eins} zu erhalten:`,
       formula: `1\\ \\text{${singular}} ${ENTSPRICHT} ${quantityKatex(einheitWert, einheit)}`,
     },
     {
@@ -198,15 +206,15 @@ function level1(request: GeneratorRequest): DreisatzDraft {
     figure: null,
     ergebnis: wert2,
     hint1: {
-      text: `Beim Dreisatz rechnest du zuerst auf eine Einheit herunter und danach auf die gesuchte Anzahl hoch. Die Zuordnung ist direkt proportional: doppelt so viele Stücke bedeuten doppelt so viel.`,
+      text: `Beim Dreisatz rechnest du zuerst auf ${kontext.eins} herunter und danach auf die gesuchte Anzahl hoch. Die Zuordnung ist direkt proportional: Zur doppelten Anzahl gehört der doppelte Wert.`,
       formula: null,
     },
     hint2: {
-      text: `Dividiere ${angabe1} durch ${menge1}; du erhältst die Angabe für ein einzelnes Stück. Multipliziere diesen Wert anschließend mit ${menge2}.`,
+      text: `Dividiere ${angabe1} durch ${menge1}; du erhältst den Wert für ${kontext.eins}. Multipliziere diesen Wert anschließend mit ${menge2}.`,
       formula: null,
     },
     solution: [
-      ...dreisatzSteps(menge1, wert1, menge2, wert2, kontext.einheit, kontext.ding, kontext.mehrzahl),
+      ...dreisatzSteps(menge1, wert1, menge2, wert2, kontext.einheit, kontext.ding, kontext.mehrzahl, kontext.eins),
       { text: `Das Ergebnis lautet ${maszzahlText(wert2)} ${kontext.einheit}.`, formula: null },
     ],
   };
@@ -240,7 +248,7 @@ function level2(request: GeneratorRequest): DreisatzDraft {
     figure: null,
     ergebnis: wert2,
     hint1: {
-      text: `Beim Dreisatz bestimmst du zuerst den Wert für eine Einheit, indem du durch die gegebene Anzahl dividierst. Danach multiplizierst du mit der gesuchten Anzahl.`,
+      text: `Beim Dreisatz bestimmst du zuerst den Wert für ${kontext.eins}, indem du durch die gegebene Anzahl dividierst. Danach multiplizierst du mit der gesuchten Anzahl.`,
       formula: null,
     },
     hint2: {
@@ -248,7 +256,7 @@ function level2(request: GeneratorRequest): DreisatzDraft {
       formula: null,
     },
     solution: [
-      ...dreisatzSteps(menge1, wert1, menge2, wert2, kontext.einheit, kontext.ding, kontext.mehrzahl),
+      ...dreisatzSteps(menge1, wert1, menge2, wert2, kontext.einheit, kontext.ding, kontext.mehrzahl, kontext.eins),
       { text: `Das Ergebnis lautet ${maszzahlText(wert2)} ${kontext.einheit}.`, formula: null },
     ],
   };

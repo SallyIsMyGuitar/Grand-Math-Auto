@@ -21,15 +21,18 @@ interface Kontext {
   readonly titel: string;
   readonly gruppe: string; // „Kinder der Klasse 7a“
   readonly ding: string; // „Kinder“
+  readonly einzahl: string; // „Kind“
+  /** Vielfaches der Gesamtzahl, damit sie zum Sachverhalt passt (ein Verein hat mehr als 8 Mitglieder). */
+  readonly mal: number;
   readonly kategorien: readonly string[];
   readonly frage: (k: string) => string; // „kommen mit dem Bus“
 }
 
 const KONTEXTE: readonly Kontext[] = [
-  { id: 'schulweg', titel: 'Schulweg der Klasse 7a', gruppe: 'Kinder der Klasse 7a', ding: 'Kinder', kategorien: ['Fahrrad', 'Bus', 'zu Fuß', 'Auto'], frage: (k) => (k === 'zu Fuß' ? 'kommen zu Fuß' : `kommen mit dem ${k}`) },
-  { id: 'obst', titel: 'Lieblingsobst', gruppe: 'befragten Kinder', ding: 'Kinder', kategorien: ['Apfel', 'Banane', 'Erdbeere', 'Kirsche'], frage: (k) => `haben ${k === 'Apfel' ? 'den Apfel' : `die ${k}`} als Lieblingsobst genannt` },
-  { id: 'pause', titel: 'Pausenverkauf am Montag', gruppe: 'verkauften Pausenbrote', ding: 'Pausenbrote', kategorien: ['Brezen', 'Käsesemmeln', 'Vollkornbrote', 'Wurstsemmeln'], frage: (k) => `waren ${k}` },
-  { id: 'verein', titel: 'Abteilungen im Sportverein', gruppe: 'Mitglieder', ding: 'Mitglieder', kategorien: ['Fußball', 'Turnen', 'Tennis', 'Leichtathletik'], frage: (k) => `sind in der Abteilung ${k}` },
+  { id: 'schulweg', titel: 'Schulweg der Klasse 7a', gruppe: 'Kinder der Klasse 7a', ding: 'Kinder', einzahl: 'Kind', mal: 1, kategorien: ['Fahrrad', 'Bus', 'zu Fuß', 'Auto'], frage: (k) => (k === 'zu Fuß' ? 'kommen zu Fuß' : `kommen mit dem ${k}`) },
+  { id: 'obst', titel: 'Lieblingsobst', gruppe: 'befragten Kinder', ding: 'Kinder', einzahl: 'Kind', mal: 1, kategorien: ['Apfel', 'Banane', 'Erdbeere', 'Kirsche'], frage: (k) => `haben ${k === 'Apfel' ? 'den Apfel' : `die ${k}`} als Lieblingsobst genannt` },
+  { id: 'pause', titel: 'Pausenverkauf am Montag', gruppe: 'verkauften Pausenbrote', ding: 'Pausenbrote', einzahl: 'Pausenbrot', mal: 5, kategorien: ['Brezen', 'Käsesemmeln', 'Vollkornbrote', 'Wurstsemmeln'], frage: (k) => `waren ${k}` },
+  { id: 'verein', titel: 'Abteilungen im Sportverein', gruppe: 'Mitglieder', ding: 'Mitglieder', einzahl: 'Mitglied', mal: 10, kategorien: ['Fußball', 'Turnen', 'Tennis', 'Leichtathletik'], frage: (k) => `sind in der Abteilung ${k}` },
 ];
 
 interface Daten {
@@ -69,6 +72,8 @@ function daten(rand: RandomSource, nenner: readonly number[], verschieden = fals
   return { k, D, teile, fig };
 }
 
+const dinge = (k: Kontext, n: number): string => (n === 1 ? k.einzahl : k.ding);
+
 const teilName = (D: number): string => ({ 2: 'Hälften', 3: 'Drittel', 4: 'Viertel', 6: 'Sechstel', 8: 'Achtel', 12: 'Zwölftel' })[D] ?? `${D} Teile`;
 
 function zaehlHinweis(d: Daten): string {
@@ -95,13 +100,13 @@ function anteilAblesen(rand: RandomSource): ZwDraft {
   };
 }
 
-function gesamtzahl(rand: RandomSource, D: number): number {
-  return D * rand.int(2, D <= 4 ? 8 : D <= 8 ? 4 : 3);
+function gesamtzahl(rand: RandomSource, d: Daten): number {
+  return d.k.mal * d.D * rand.int(2, d.D <= 4 ? 8 : d.D <= 8 ? 4 : 3);
 }
 
 function anzahl(rand: RandomSource, nenner: readonly number[], variant: string): ZwDraft {
   const d = daten(rand, nenner);
-  const N = gesamtzahl(rand, d.D);
+  const N = gesamtzahl(rand, d);
   const i = rand.int(0, d.teile.length - 1);
   const s = d.fig.sektoren[i]!;
   const teil = N / d.D;
@@ -113,10 +118,10 @@ function anzahl(rand: RandomSource, nenner: readonly number[], variant: string):
     figure: d.fig,
     antwort: { art: 'zahl', wert: w },
     hint1: { text: `${zaehlHinweis(d)} Bestimme den Anteil des Sektors „${s.beschriftung}“.`, formula: null },
-    hint2: { text: `Ein ${d.D === 2 ? 'halber Kreis' : `${teilName(d.D).replace(/n$/, '')}`} entspricht ${N} : ${d.D} = ${teil} ${d.k.ding}.`, formula: null },
+    hint2: { text: `Ein ${d.D === 2 ? 'halber Kreis' : `${teilName(d.D).replace(/n$/, '')}`} steht für ${N} : ${d.D} = ${teil} ${dinge(d.k, teil)}.`, formula: null },
     solution: [
       satz(`Der Sektor „${s.beschriftung}“ umfasst ${d.teile[i]} von ${d.D} Teilen.`),
-      { text: `Ein Teil entspricht ${N} : ${d.D} = ${teil} ${d.k.ding}, also:`, formula: `${d.teile[i]} \\cdot ${teil} = ${w}` },
+      { text: `Ein Teil steht für ${N} : ${d.D} = ${teil} ${dinge(d.k, teil)}, also:`, formula: `${d.teile[i]} \\cdot ${teil} = ${w}` },
       satz(`${w} ${d.k.ding} ${d.k.frage(s.beschriftung)}.`),
     ],
   };
@@ -147,7 +152,7 @@ function zusammen(rand: RandomSource): ZwDraft {
 
 function gesamtAusTeil(rand: RandomSource): ZwDraft {
   const d = daten(rand, [3, 4, 6, 8]);
-  const N = gesamtzahl(rand, d.D);
+  const N = gesamtzahl(rand, d);
   const i = rand.int(0, d.teile.length - 1);
   const s = d.fig.sektoren[i]!;
   const teil = N / d.D;
@@ -161,7 +166,7 @@ function gesamtAusTeil(rand: RandomSource): ZwDraft {
     hint1: { text: `${zaehlHinweis(d)} Der Sektor „${s.beschriftung}“ umfasst ${d.teile[i]} davon.`, formula: null },
     hint2: { text: `Berechne zuerst, wie viele ${d.k.ding} ein Teil darstellt: ${w} : ${d.teile[i]}.`, formula: null },
     solution: [
-      { text: `${d.teile[i]} von ${d.D} Teilen entsprechen ${w} ${d.k.ding}. Ein Teil:`, formula: `${w} : ${d.teile[i]} = ${teil}` },
+      { text: `${d.teile[i]} von ${d.D} Teilen ${d.teile[i] === 1 ? 'steht' : 'stehen'} für ${w} ${dinge(d.k, w)}. Ein Teil:`, formula: `${w} : ${d.teile[i]} = ${teil}` },
       { text: `Alle ${d.D} Teile:`, formula: `${d.D} \\cdot ${teil} = ${N}` },
       satz(`Insgesamt sind es ${N} ${d.k.ding}.`),
     ],
@@ -170,7 +175,7 @@ function gesamtAusTeil(rand: RandomSource): ZwDraft {
 
 function unterschied(rand: RandomSource): ZwDraft {
   const d = daten(rand, [6, 8, 12], true);
-  const N = gesamtzahl(rand, d.D);
+  const N = gesamtzahl(rand, d);
   let [i, j] = waehle(rand, d.teile.map((_, x) => x), 2) as [number, number];
   if (d.teile[i]! < d.teile[j]!) [i, j] = [j, i];
   const teil = N / d.D;
@@ -184,10 +189,10 @@ function unterschied(rand: RandomSource): ZwDraft {
     prompt: `Das Kreisdiagramm zeigt „${d.k.titel}“ für insgesamt ${N} ${d.k.ding}. Um wie viele ${d.k.ding} ist die Gruppe „${a.beschriftung}“ größer als die Gruppe „${b.beschriftung}“?`,
     figure: d.fig,
     antwort: { art: 'zahl', wert: wa - wb },
-    hint1: { text: `${zaehlHinweis(d)} Ein Teil entspricht ${N} : ${d.D} ${d.k.ding}.`, formula: null },
-    hint2: { text: `Der Unterschied beträgt ${d.teile[i]! - d.teile[j]!} Teile.`, formula: null },
+    hint1: { text: `${zaehlHinweis(d)} Ein Teil steht für ${N} : ${d.D} ${d.k.ding}.`, formula: null },
+    hint2: { text: `Der Unterschied beträgt ${d.teile[i]! - d.teile[j]!} ${d.teile[i]! - d.teile[j]! === 1 ? 'Teil' : 'Teile'}.`, formula: null },
     solution: [
-      satz(`Ein Teil entspricht ${N} : ${d.D} = ${teil} ${d.k.ding}.`),
+      satz(`Ein Teil steht für ${N} : ${d.D} = ${teil} ${dinge(d.k, teil)}.`),
       satz(`„${a.beschriftung}“: ${d.teile[i]} Teile = ${wa} ${d.k.ding}; „${b.beschriftung}“: ${d.teile[j]} Teile = ${wb} ${d.k.ding}.`),
       { text: 'Unterschied:', formula: `${wa} - ${wb} = ${wa - wb}` },
       satz(`Die Gruppe „${a.beschriftung}“ ist um ${wa - wb} ${d.k.ding} größer.`),

@@ -80,7 +80,7 @@ function termwertNatuerlich(rand: RandomSource): Alg1Draft {
     variant: 'termwert-natuerlich',
     params: { art: 'termwert', a, b, x },
     // Q07: Grundmenge sichtbar; der Einsetzwert liegt in G (MB-5).
-    prompt: `Die Grundmenge ist G = ℕ (natürliche Zahlen). Setze x = ${x} ein und berechne den Termwert.`,
+    prompt: `Die Grundmenge ist G = ℕ (natürliche Zahlen). Setze x = ${plainInt(x)} ein und berechne den Termwert.`,
     promptFormula: `T(x) = ${linKatex(term)}`,
     answerType: 'number',
     expected: wert,
@@ -89,7 +89,7 @@ function termwertNatuerlich(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     hint2: {
-      text: `Berechne zuerst das Produkt ${a} · ${x}, und addiere danach ${b}.`,
+      text: `Berechne zuerst das Produkt ${a} · ${x} und addiere danach ${b}.`,
       formula: null,
     },
     solution: [
@@ -114,7 +114,7 @@ function termwertGanzzahl(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-ganzzahl',
     params: { art: 'termwert', a, b, x },
-    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert. Achte auf das Vorzeichen.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${plainInt(x)} ein und berechne den Termwert. Achte auf das Vorzeichen.`,
     promptFormula: `T(x) = ${linKatex(term)}`,
     answerType: 'number',
     expected: wert,
@@ -175,17 +175,17 @@ function termZuordnung(rand: RandomSource): Alg1Draft {
     answerType: 'number',
     expected: fromInteger(0),
     hint1: {
-      text: 'Übersetze Wort für Wort: „das a-fache von x“ ist a · x; „erhöht um“ heißt plus; „vermindert um“ heißt minus.',
+      text: `Übersetze Wort für Wort: „Das ${a}-fache von x“ ist ${a} · x. „Addieren“ heißt plus, „subtrahieren“ heißt minus.`,
       formula: null,
     },
     hint2: {
-      text: 'Prüfe bei jedem Term, was mit der Zahl b passiert: wird sie addiert, subtrahiert oder mit a multipliziert?',
+      text: `Prüfe bei jedem Term, was mit der Zahl ${b} passiert: Wird sie addiert, subtrahiert oder mit x multipliziert?`,
       formula: null,
     },
     solution: [
       { text: `„Das ${a}-fache von x“ bedeutet ${a} · x; „addiere die Zahl ${b}“ bedeutet + ${b}.`, formula: null },
       { text: 'Zusammen ergibt das den Term:', formula: `T(x) = ${linKatex(richtig)}` },
-      { text: `Die anderen Terme beschreiben andere Rechnungen, z. B. ${linKatex(klammer)} (erst summieren, dann multiplizieren).`, formula: null },
+      { text: `Die anderen Terme beschreiben andere Rechnungen, z. B. ${linPlain(klammer)} (erst die Summe bilden, dann multiplizieren).`, formula: null },
     ],
     drafts,
   };
@@ -213,7 +213,7 @@ function termwertKlammer(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-klammer',
     params: { art: 'termwert-klammer', f, c, b, x },
-    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert. Beachte die Rechenreihenfolge.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${plainInt(x)} ein und berechne den Termwert. Beachte die Rechenreihenfolge.`,
     promptFormula: `T(x) = ${f} \\cdot (x ${op} ${Math.abs(c)}) + ${katexSigned(b)}`,
     answerType: 'number',
     expected: wert,
@@ -251,7 +251,7 @@ function termwertDezimal(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-dezimal',
     params: { art: 'termwert-dezimal', a: { n: a.n, d: a.d }, b, x },
-    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${plainInt(x)} ein und berechne den Termwert.`,
     promptFormula: `T(x) = ${linKatex({ a, b: fromInteger(b) })}`,
     answerType: 'number',
     expected: wert,
@@ -282,13 +282,16 @@ function einsetzung(x: number): string {
   return x < 0 ? `(${x})` : String(x);
 }
 
-const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string, b: number, n: number) => string; readonly frage: string; readonly einheit: string; readonly antwort: string }[] = [
+const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string, b: number, n: number) => string; readonly frage: string; readonly einheit: string; readonly antwort: string; readonly je: string; readonly anzahl: string; readonly fest: readonly [number, number] }[] = [
   {
     name: 'kino',
     text: (a, b, n) => `Eine Kinokarte kostet ${a} €. Dazu kommt einmalig eine Buchungsgebühr von ${b} € für die Bestellung von ${n} Karten.`,
     frage: 'Wie viel Euro kostet die Bestellung insgesamt?',
     einheit: 'Euro',
     antwort: 'Die Bestellung kostet insgesamt',
+    je: 'je Karte',
+    anzahl: 'Anzahl der Karten',
+    fest: [2, 5],
   },
   {
     name: 'schwimmbad',
@@ -296,6 +299,9 @@ const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string,
     frage: 'Wie viel Euro zahlt die Gruppe insgesamt?',
     einheit: 'Euro',
     antwort: 'Die Gruppe zahlt insgesamt',
+    je: 'je Person',
+    anzahl: 'Anzahl der Personen',
+    fest: [5, 15],
   },
   {
     name: 'fahrrad',
@@ -303,6 +309,9 @@ const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string,
     frage: 'Wie viel Euro zahlt sie insgesamt?',
     einheit: 'Euro',
     antwort: 'Sie zahlt insgesamt',
+    je: 'je Stunde',
+    anzahl: 'Anzahl der Stunden',
+    fest: [2, 5],
   },
 ];
 
@@ -312,7 +321,7 @@ function sachkontext(rand: RandomSource): Alg1Draft {
   const szenario = rand.pick(SACHKONTEXTE);
   // Stückpreis mit 50 ct: Dezimalzahl im Produkt, noch ohne Taschenrechner rechenbar (AN-E5).
   const a = makeRational(2 * rand.int(3, 9) + 1, 2);
-  const b = rand.int(2, 15);
+  const b = rand.int(szenario.fest[0], szenario.fest[1]);
   const n = rand.int(3, 9);
   const produkt = mul(a, fromInteger(n));
   const wert = add(produkt, fromInteger(b));
@@ -325,7 +334,7 @@ function sachkontext(rand: RandomSource): Alg1Draft {
     answerType: 'number',
     expected: wert,
     hint1: {
-      text: 'Beschreibe den Sachverhalt zuerst durch einen Term: Festbetrag plus Preis pro Stück mal Anzahl.',
+      text: `Beschreibe den Sachverhalt zuerst durch einen Term: Festbetrag plus Preis ${szenario.je} mal ${szenario.anzahl}.`,
       formula: null,
     },
     hint2: {
@@ -333,7 +342,7 @@ function sachkontext(rand: RandomSource): Alg1Draft {
       formula: null,
     },
     solution: [
-      { text: `Term aufstellen (n: Anzahl, G = ℕ; hier n = ${n}, ${b} € Festbetrag, ${geldText(a)} € je Stück):`, formula: `K(n) = ${b} + ${aTex} \\cdot n` },
+      { text: `Term aufstellen (n: ${szenario.anzahl}, G = ℕ; hier n = ${n}, ${b} € Festbetrag, ${geldText(a)} € ${szenario.je}):`, formula: `K(n) = ${b} + ${aTex} \\cdot n` },
       { text: 'Produkt berechnen (Punkt vor Strich):', formula: `${aTex} \\cdot ${n} = ${geldTex(produkt)}` },
       { text: 'Festbetrag addieren:', formula: `${b} + ${geldTex(produkt)} = ${geldTex(wert)}` },
       { text: `Antwort: ${szenario.antwort} ${geldText(wert)} ${szenario.einheit}.`, formula: null },
@@ -435,7 +444,7 @@ function termwertMehrfach(rand: RandomSource): Alg1Draft {
   return {
     variant: 'termwert-mehrfach',
     params: { art: 'termwert-mehrfach', f, c, g, b, x },
-    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${x} ein und berechne den Termwert. Beachte Klammer zuerst, dann Punkt vor Strich.`,
+    prompt: `Die Grundmenge ist G = ℤ (ganze Zahlen). Setze x = ${plainInt(x)} ein und berechne den Termwert. Beachte Klammer zuerst, dann Punkt vor Strich.`,
     promptFormula: `T(x) = ${f} \\cdot (x + ${c}) + ${g}x ${op} ${Math.abs(b)}`,
     answerType: 'number',
     expected: wert,

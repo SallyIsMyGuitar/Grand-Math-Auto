@@ -81,7 +81,7 @@ function winkelhalbierende(rand: RandomSource): ZwDraft {
     antwort: { art: 'zahl', wert },
     hint1: tip('Eine Winkelhalbierende teilt den Winkel in zwei gleich große Teile.'),
     hint2: tip('Am Geradenkreuz ergeben der spitze und der stumpfe Winkel zusammen 180°.'),
-    solution: [schritt('Halbieren:', `${zweite ? 180 - w : w}° : 2 = ${wert}°`), satz('Die beiden Winkelhalbierenden stehen aufeinander senkrecht:'), schritt('Probe:', `${w / 2}° + ${(180 - w) / 2}° = 90°`)],
+    solution: [schritt('Halbieren:', `${zweite ? 180 - w : w}° : 2 = ${wert}°`), satz('Die beiden Winkelhalbierenden stehen aufeinander senkrecht.'), schritt('Probe:', `${w / 2}° + ${(180 - w) / 2}° = 90°`)],
   };
 }
 

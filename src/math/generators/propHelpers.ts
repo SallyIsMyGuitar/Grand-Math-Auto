@@ -83,7 +83,7 @@ export function dreisatzLoesung(input: {
       formula: `${input.anzahl1}\\ \\text{${input.plural}}${ENTSPRICHT}${angabeKatex(input.betrag1, input.einheit)}`,
     },
     {
-      text: `Beide Seiten durch ${input.anzahl1} teilen, um den Wert für eine Einheit zu erhalten:`,
+      text: `Beide Seiten durch ${input.anzahl1} teilen, um den Wert für 1 ${input.singular} zu erhalten:`,
       formula: `1\\ \\text{${input.singular}}${ENTSPRICHT}${angabeKatex(je, input.einheit)}`,
     },
     {
