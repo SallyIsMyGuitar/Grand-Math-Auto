@@ -1,7 +1,7 @@
 # Changelog
 
-## Unveröffentlicht – Q01–Q18 fachlich abgenommen (22.12.2026, nur Doku)
-- Der Game Director hat die Qualitätsbefunde Q01–Q18 abgenommen, bei Q15 nur das Literzeichen (FF-F3). Der gesamte Aufgabenbestand ist weiter nicht freigegeben.
+## Unveröffentlicht – Q01–Q18 und Aufgabenbestand fachlich abgenommen (22.12.2026, nur Doku)
+- Der Game Director hat die Qualitätsbefunde Q01–Q18 abgenommen, bei Q15 nur das Literzeichen (FF-F3). Ebenso freigegeben sind die Aufgaben, Hinweise, Lösungen und Abbildungen der 97 bisherigen Familien (FF-F4), nicht aber die 32 neuen Familien des Grundwissenskatalogs.
 
 ## Unveröffentlicht – Grundwissenskatalog vervollständigt (GK-0 bis GK-6, 22.12.2026)
 - Abgleich der 108 vorgesehenen Kompetenzen am Code: vorher 43 voll, 43 teilweise, 22 fehlend; jetzt gibt es zu allen 108 eine Aufgabenfamilie (sieben davon nur im eingeschränkten Zielumfang).

@@ -119,7 +119,7 @@ Fachliche Freigabe (Stand 16.12.2026: GW6-04 und GW6-05 freigegeben, M-F4):
 
 *Nachtrag Q-Befunde (16.12.2026, ohne Statusänderung):* In der Spalte „Q-Befunde“ ist der Bearbeitungsstand von Q11, Q15 und Q16 vermerkt. Q11 ist mit MB-4 korrigiert (kein sichtbares „umgekehrt proportional“, auch nicht als Distraktor), Q15 mit MB-2 für das Literzeichen (ℓ, mℓ, hℓ); dℓ, cℓ und das Jahr bleiben offen (AF12). Beide Korrekturen sind mit der Freischaltung der Aufträge angenommen (M-F5). Q16 ist behoben und abgenommen (MA-1, M-F1, M-F4). Eine fachliche Freigabe der betroffenen Katalogeinträge hat der Game Director nicht erteilt; ihr Status bleibt „Korrekturbedarf“, weil Q12, Q13, Q14, Q18, Q02 sowie die offenen Teile von Q15 weiter gelten oder die Freigabe aussteht. Die Zählung oben ist unverändert.
 
-*Nachtrag (22.12.2026, ohne Statusänderung):* Q01–Q18 sind fachlich abgenommen, bei Q15 nur das Literzeichen (FF-F3). Der Status „Korrekturbedarf“ der betroffenen Kompetenzen wird erst mit ihrer Einzelprüfung geändert.
+*Nachtrag (22.12.2026, ohne Statusänderung):* Q01–Q18 sind fachlich abgenommen, bei Q15 nur das Literzeichen (FF-F3); die Aufgaben der bisherigen Familien sind fachlich freigegeben (FF-F4). Der Status „Korrekturbedarf“ der betroffenen Kompetenzen wird erst mit ihrer Einzelprüfung geändert.
 
 *Änderung gegenüber dem ersten Stand von D27 (22 Korrekturbedarf):* GW6-04 und GW6-05 wechseln von „Offen“ zu „Korrekturbedarf“, weil der neue Qualitätsbefund Q16 (sichtbarer Begriff „ggT“, Entscheidung K-O) ihre abdeckenden Familien M06-FRAC-01 und M06-FRAC-02 betrifft (Regel in Dimension 4). Alle übrigen Freigabestatus sind unverändert.
 

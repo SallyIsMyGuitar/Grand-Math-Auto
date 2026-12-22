@@ -162,7 +162,7 @@ Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W2-5)
-Jede Familie hat die Generatorniveaus 1 bis 3. Alle Familien sind implementiert und **nicht fachlich freigegeben**; die Prüfvorlagen erzeugt `scripts/pruefvorlage.mjs`.
+Jede Familie hat die Generatorniveaus 1 bis 3. Die Aufgaben aller Familien sind fachlich freigegeben (FF-F4), die Katalogzeilen noch nicht; die Prüfvorlagen erzeugt `scripts/pruefvorlage.mjs`.
 
 | Generator-ID | Inhalt | Lehrkraft | Kompetenzen |
 |---|---|---|---|

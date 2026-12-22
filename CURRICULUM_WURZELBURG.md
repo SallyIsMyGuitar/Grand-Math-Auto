@@ -165,7 +165,7 @@ Diese Inhalte erscheinen in Wurzelburg auch nicht als Distraktor oder in Hilfen 
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog (Wurzelzeichen, Ω, Mengenschreibweise); Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
-Vorläufig angeboten, **nicht fachlich freigegeben**; der Status der Katalogzeilen bleibt „fachlich zu prüfen“. „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
+Vorläufig angeboten; die Aufgaben sind fachlich freigegeben (FF-F4), der Status der Katalogzeilen bleibt „fachlich zu prüfen“. „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
 
 | Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|

@@ -25,7 +25,7 @@ Statuskategorien: **Quelle geprüft** (amtliche Quelle visuell geprüft, siehe C
 | Schulübliche Fachsprache | Fachbegriffe wie in den GI und an bayerischen Realschulen üblich (z. B. Summand, Minuend, Grundwert, Prozentwert, Prozentsatz, Ursprungshalbgerade, quotientengleich); Arbeitsaufträge mit eindeutigen Operatoren; korrekte Groß- und Kleinschreibung; innerhalb einer Aufgabe einheitliche Begriffe; Variablen stehen für Zahlen, Einheiten werden nicht in Zahlvariablen eingesetzt. | GI 5, GI 6 | entschieden (E-09, AK2–AK4, AK6); technisch korrigiert (Q02, Q06, Q09, Q10, Q12), fachlich abgenommen (FF-F3) |
 | Realistische Sachsituationen | Personenzahlen, Geldbeträge, Maße und Zeiten passen zum Kontext (z. B. realistische Klassengrößen, kontextgerechte Beträge) und bleiben ohne Taschenrechner rechenbar. | – | entschieden (E-09, AK5); technisch korrigiert (Q13, Q14), fachlich abgenommen (FF-F3) |
 
-### Schreibregeln in Aufgaben, Hinweisen und Lösungen (FA-1, 22.12.2026; zur Abnahme)
+### Schreibregeln in Aufgaben, Hinweisen und Lösungen (FA-1, 22.12.2026; abgenommen, FF-F4)
 Für alle Generatoren aller Welten. `buildTask` setzt den mechanischen Teil zentral um (`src/math/generators/schreibweise.ts`), `tests/unit/schreibweisen.test.ts` prüft jede registrierte Familie.
 
 - Der Koeffizient 1 wird nicht geschrieben: x statt 1x, −x statt −1x, x² statt 1x². Ebenso kein Exponent 1 im Ergebnis.
@@ -181,7 +181,7 @@ Weitere Festlegungen:
 - **Keine falschen Gleichheitsketten:** Jede Zeile ist wertgleich; Größenangaben stehen auf beiden Seiten einer Gleichungskette, Dreisatzzeilen tragen links den Prozentsatz und rechts die Größe.
 - **Keine lösungsverratenden Hinweise:** Hinweise nennen Grundwert, Prozentwert oder Prozentsatz, nie das Ergebnis; der zweite Hinweis beschreibt den 1-%-Schritt bzw. die Rückrechnung.
 
-## Jahrgangsstufe 7 (W2-4, W2-5, 21.12.2026; fachlich zu prüfen)
+## Jahrgangsstufe 7 (W2-4, W2-5, 21.12.2026; Aufgaben fachlich freigegeben, FF-F4)
 - **Potenzen:** negative Basis in Klammern, (−3)⁴, ohne Klammer gehört das Minus nicht zur Basis, −3⁴. Hochzahl und Exponent werden gleichbedeutend verwendet.
 - **Vektoren:** Spaltenschreibweise mit Pfeil über den Punkten, Regel „Spitze minus Fuß“, Gegenvektor mit Stern. Punkte als P(3 | −2), Bildpunkte mit Strich.
 - **Ungleichungen:** Zeichen <, >, ≤, ≥. Lösungsmenge als Intervall mit eckigen Klammern: ]−∞; 3], [−2; ∞[. Eine nach außen zeigende Klammer schließt den Rand aus.

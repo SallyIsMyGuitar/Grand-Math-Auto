@@ -28,7 +28,7 @@ Verbindlich für jede künftige Aufgabenfamilie und für die fachliche Abnahme d
 ## 2. Qualitätsbefunde Q01–Q18
 Q01–Q15 stammen aus dem Analysebericht (E-09); Q16 ist ein neuer Korrekturbedarf aus der Entscheidung K-O; Q17 und Q18 sind vom Game Director bestätigte Befunde des unabhängigen Nachreviews (N02, N03).
 
-**Status aller Befunde (22.12.2026):** Q01–Q14 und Q16–Q18 sind technisch korrigiert und vom Game Director **fachlich abgenommen** (FF-F3); damit sind sie geschlossen. Q15 ist nur für das Literzeichen abgenommen. dℓ, cℓ, das Jahr und die Umrechnung Hohlmaß–Raummaß stecken in den noch gesperrten Familien des Grundwissenskatalogs (M05-GW-09, AF12) und werden dort abgenommen. Die Abnahme gilt den Befunden, nicht dem gesamten Aufgabenbestand und nicht dem Katalogstatus in `CURRICULUM.md`. Angaben wie „offen“ in den Einzelbeschreibungen unten geben den Stand des jeweiligen Pakets wieder; maßgeblich ist die Übersicht.
+**Status aller Befunde (22.12.2026):** Q01–Q14 und Q16–Q18 sind technisch korrigiert und vom Game Director **fachlich abgenommen** (FF-F3); damit sind sie geschlossen. Q15 ist nur für das Literzeichen abgenommen. dℓ, cℓ, das Jahr und die Umrechnung Hohlmaß–Raummaß stecken in den noch gesperrten Familien des Grundwissenskatalogs (M05-GW-09, AF12) und werden dort abgenommen. Der Aufgabenbestand ist mit FF-F4 freigegeben; der Katalogstatus in `CURRICULUM.md` bleibt davon unberührt. Angaben wie „offen“ in den Einzelbeschreibungen unten geben den Stand des jeweiligen Pakets wieder; maßgeblich ist die Übersicht.
 
 ### Übersicht
 | ID | Befund | Art | Betroffene Generatorfamilien | Betroffene Kompetenzen | Status |
