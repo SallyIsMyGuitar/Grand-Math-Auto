@@ -11,6 +11,7 @@
 ## Unveröffentlicht – Verdeckte und angeschnittene Beschriftungen (Abschlussreview B01, B02, 22.12.2026)
 - Koordinatensystem: Namen von Punkten und Geraden weichen beiden Achsenpfeilen aus. Punkte direkt neben einer Pfeilspitze bekommen ihren Namen quer zur Achse versetzt (`svgZusatz.ts`).
 - Säulen-, Balken-, Linien-, Kreis- und Baumdiagramme haben oben drei Einheiten mehr Rand, damit die Überschrift auch bei höheren Systemschriften vollständig im Bild liegt.
+- Geometrieskizzen: Eckpunktnamen weichen der ganzen Breite einer Seitenlänge aus (Trapeze mit kurzer Oberseite, M06-GW-14).
 - Tests: `svg-beschriftungen.test.ts`.
 
 ## Unveröffentlicht – Veröffentlichung auf Pages repariert (22.12.2026)
