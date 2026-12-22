@@ -45,6 +45,12 @@ import { sym02 } from './generators/sym02';
 import { kon01 } from './generators/kon01';
 import { termstadtGenerators } from './generators/termstadt';
 import { generatorenJgst8, generatorenJgst9 } from './generators/welten34';
+import { koerperGeneratoren, massGeneratoren } from './generators/grundwissen/geometrieGroessen';
+import { zahlenGeneratoren } from './generators/grundwissen/m05Zahlen';
+import { bruchGeneratoren } from './generators/grundwissen/m06Brueche';
+import { dezimalGeneratoren } from './generators/grundwissen/m06Dezimal';
+import { termGeneratoren } from './generators/grundwissen/m06Terme';
+import { datenGeneratoren, winkelGeneratoren } from './generators/grundwissen/winkelZufall';
 
 /** Alle implementierten Generatorfamilien (P2.2.1 bis P2.2.5, ZW-1 bis ZW-3). */
 export const generators: readonly GeneratorDefinition[] = [
@@ -97,6 +103,15 @@ export const generators: readonly GeneratorDefinition[] = [
   // W3-4 und W4-4: Achsenburg (Jgst. 8) und Wurzelburg (Jgst. 9)
   ...generatorenJgst8,
   ...generatorenJgst9,
+  // GK-2 bis GK-6: Grundwissen Jgst. 5 und 6 (nicht fachlich freigegeben)
+  ...zahlenGeneratoren,
+  ...bruchGeneratoren,
+  ...dezimalGeneratoren,
+  ...koerperGeneratoren,
+  ...massGeneratoren,
+  ...winkelGeneratoren,
+  ...datenGeneratoren,
+  ...termGeneratoren,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

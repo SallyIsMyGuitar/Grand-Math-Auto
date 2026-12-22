@@ -39,13 +39,13 @@ export function answerMeta(task: MathTask): AnswerMeta {
   return {
     unit: typeof raw === 'string' && raw.length > 0 ? raw : null,
     scaleForm: form === '1:?' || form === '?:1' ? form : null,
-    solutionSet: p['loesungsmenge'] === 'wert',
+    solutionSet: p['loesungsmenge'] === 'wert' || task.answerType === 'solution_set',
     powerBase: typeof base === 'string' && base !== '' ? base : null,
     domain: domain === 'N' || domain === 'Z' || domain === 'Q' ? domain : null,
   };
 }
 
-export type FieldId = 'num' | 'den';
+export type FieldId = 'whole' | 'num' | 'den';
 
 export type Bracket = '[' | ']';
 
@@ -75,12 +75,32 @@ export interface AnswerInput {
   readonly close: Bracket | null;
   /** single_choice: gewählte Antwort-ID. */
   readonly choice: string | null;
+  /** mixed: ganze Zahl (nur Ziffern); `template` true = reiner Bruch statt gemischter Zahl. */
+  readonly whole: string;
+  /** fields: Inhalt je Feld (fehlende Einträge = leer) und Nummer des aktiven Felds. */
+  readonly cells: readonly string[];
+  readonly cell: number;
+  /** order: IDs in gewählter Reihenfolge; grid: gesetzte Punkte „x|y“. */
+  readonly picks: readonly string[];
 }
 
-export const EMPTY_INPUT: AnswerInput = { text: '', negative: false, template: false, num: '', den: '', active: 'num', open: null, close: null, choice: null };
+export const EMPTY_INPUT: AnswerInput = { text: '', negative: false, template: false, num: '', den: '', active: 'num', open: null, close: null, choice: null, whole: '', cells: [], cell: 0, picks: [] };
+
+/** Leere Lösungsmenge im Validatorformat. */
+export const EMPTY_SET = '{}';
+
+/** Leere Eingabe einer Aufgabe: Anzahl der Felder und Startfeld nach der Antwortform. */
+export function emptyInput(task: MathTask): AnswerInput {
+  if (task.answerType === 'mixed') return { ...EMPTY_INPUT, active: 'whole' };
+  if (task.answerType === 'fields' && task.eingabe?.art === 'felder') return { ...EMPTY_INPUT, cells: task.eingabe.werte.map(() => '') };
+  return EMPTY_INPUT;
+}
 
 /** Höchstlänge eines Bruchfeldes (Vorzeichen + Zähler + „/“ + Nenner bleiben unter der Validatorgrenze). */
 const FRACTION_FIELD_MAX = Math.floor((MAX_INPUT_LENGTH - 2) / 2);
+/** Höchstlängen der Felder einer gemischten Zahl und einer Vorlage mit mehreren Feldern. */
+const MIXED_FIELD_MAX = 9;
+const CELL_MAX = 12;
 
 export type KeyAction =
   | { readonly type: 'char'; readonly ch: string }
@@ -92,7 +112,15 @@ export type KeyAction =
   /** Klammer des aktiven Intervallrands setzen. */
   | { readonly type: 'bracket'; readonly bracket: Bracket }
   /** Unendlich als aktiven Intervallrand setzen (links −∞, rechts ∞). */
-  | { readonly type: 'infinity' };
+  | { readonly type: 'infinity' }
+  /** Ein Feld weiter bzw. zurück (gemischte Zahl, mehrere Felder). */
+  | { readonly type: 'step'; readonly delta: 1 | -1 }
+  /** Bestimmtes Feld einer Vorlage mit mehreren Feldern. */
+  | { readonly type: 'cell'; readonly index: number }
+  /** Leere Lösungsmenge wählen. */
+  | { readonly type: 'empty_set' }
+  /** Schritt (order) oder Gitterpunkt (grid) setzen bzw. wieder entfernen; `max` begrenzt die Anzahl der Punkte. */
+  | { readonly type: 'pick'; readonly id: string; readonly max?: number };
 
 function appendDecimalChar(text: string, ch: string): string {
   // Minus wirkt wie die Vorzeichentaste: schaltet das Vorzeichen am Anfang um, egal wo getippt wird.
@@ -162,11 +190,85 @@ function applyTwoFields(input: AnswerInput, interval: boolean, action: KeyAction
   }
 }
 
+/** Gemischte Zahl (AF18): Vorzeichen vor der ganzen Zahl, drei Ziffernfelder; die Bruchtaste schaltet auf einen reinen Bruch um. */
+function applyMixed(input: AnswerInput, action: KeyAction): AnswerInput {
+  const felder: readonly FieldId[] = input.template ? ['num', 'den'] : ['whole', 'num', 'den'];
+  const i = felder.indexOf(input.active);
+  switch (action.type) {
+    case 'char': {
+      if (action.ch === '-') return { ...input, negative: !input.negative };
+      if (action.ch.length !== 1 || action.ch < '0' || action.ch > '9' || input[input.active].length >= MIXED_FIELD_MAX) return input;
+      return { ...input, [input.active]: input[input.active] + action.ch };
+    }
+    case 'fraction':
+      return input.template ? { ...input, template: false, active: 'whole' } : { ...input, template: true, whole: '', active: 'num' };
+    case 'field':
+      return felder.includes(action.field) ? { ...input, active: action.field } : input;
+    case 'step':
+      return { ...input, active: felder[Math.min(felder.length - 1, Math.max(0, i + action.delta))]! };
+    case 'backspace':
+      if (input[input.active] !== '') return { ...input, [input.active]: input[input.active].slice(0, -1) };
+      if (i > 0) return { ...input, active: felder[i - 1]! };
+      return input.negative ? { ...input, negative: false } : input;
+    case 'clear':
+      return { ...input, negative: false, template: false, whole: '', num: '', den: '', active: 'whole' };
+    default:
+      return input;
+  }
+}
+
+/** Mehrere Felder (AF08): jedes Feld nimmt Vorzeichen und Komma an. */
+function applyCells(input: AnswerInput, action: KeyAction): AnswerInput {
+  const n = input.cells.length;
+  const i = input.cell;
+  const wert = input.cells[i] ?? '';
+  const setze = (neu: string): AnswerInput => ({ ...input, cells: input.cells.map((c, k) => (k === i ? neu : c)) });
+  switch (action.type) {
+    case 'char':
+      return action.ch !== '-' && wert.length >= CELL_MAX ? input : setze(appendDecimalChar(wert, action.ch));
+    case 'step':
+      return { ...input, cell: Math.min(n - 1, Math.max(0, i + action.delta)) };
+    case 'cell':
+      return action.index >= 0 && action.index < n ? { ...input, cell: action.index } : input;
+    case 'backspace':
+      return wert !== '' ? setze(wert.slice(0, -1)) : { ...input, cell: Math.max(0, i - 1) };
+    case 'clear':
+      return { ...input, cells: input.cells.map(() => ''), cell: 0 };
+    default:
+      return input;
+  }
+}
+
+/** Schritte ordnen (AF09) und Gitterpunkte setzen (AF07): erneutes Antippen nimmt die Wahl zurück. */
+function applyPicks(input: AnswerInput, action: KeyAction): AnswerInput {
+  switch (action.type) {
+    case 'pick': {
+      if (input.picks.includes(action.id)) return { ...input, picks: input.picks.filter((p) => p !== action.id) };
+      const picks = [...input.picks, action.id];
+      // Beim Gitter ersetzt ein weiterer Punkt den ältesten, sobald alle gesetzt sind.
+      return { ...input, picks: action.max === undefined ? picks : picks.slice(-action.max) };
+    }
+    case 'backspace':
+      return { ...input, picks: input.picks.slice(0, -1) };
+    case 'clear':
+      return { ...input, picks: [] };
+    default:
+      return input;
+  }
+}
+
 /** Wendet eine Tasteneingabe an. Unzulässige Zeichen werden ignoriert; es entsteht immer ein neuer Zustand. */
 export function applyKey(input: AnswerInput, answerType: AnswerType, action: KeyAction): AnswerInput {
   if (answerType === 'single_choice') return input;
   if (answerType === 'fraction') return applyFraction(input, action);
   if (answerType === 'pair' || answerType === 'interval') return applyTwoFields(input, answerType === 'interval', action);
+  if (answerType === 'mixed') return applyMixed(input, action);
+  if (answerType === 'fields') return applyCells(input, action);
+  if (answerType === 'order' || answerType === 'grid') return applyPicks(input, action);
+  if (answerType === 'solution_set') {
+    if (action.type === 'empty_set') return { ...input, text: input.text === EMPTY_SET ? '' : EMPTY_SET };
+    if (input.text === EMPTY_SET && (action.type === 'char' || action.type === 'backspace')) input = { ...input, text: '' };
+  }
   switch (action.type) {
     case 'char':
       return { ...input, text: appendDecimalChar(input.text, action.ch) };
@@ -182,13 +284,23 @@ export function applyKey(input: AnswerInput, answerType: AnswerType, action: Key
 /** Übersetzt eine physische Taste (KeyboardEvent.key) in eine Eingabeaktion; null = nicht belegt. */
 export function keyToAction(key: string, answerType: AnswerType): KeyAction | null {
   if (answerType === 'single_choice') return null;
+  if (key === 'Backspace') return { type: 'backspace' };
+  if (key === 'Delete') return { type: 'clear' };
+  if (answerType === 'order' || answerType === 'grid') return null;
   if (key.length === 1 && key >= '0' && key <= '9') return { type: 'char', ch: key };
   if (key === '-' || key === '−') return { type: 'char', ch: '-' };
   // Dezimalpunkt und -komma sind laut Validierungsvertrag gleichwertig; das Feld zeigt einheitlich das Komma.
-  if ((key === ',' || key === '.') && answerType !== 'fraction') return { type: 'char', ch: ',' };
+  if ((key === ',' || key === '.') && answerType !== 'fraction' && answerType !== 'mixed') return { type: 'char', ch: ',' };
   if (key === '/' && answerType === 'fraction') return { type: 'fraction' };
-  if (key === 'Backspace') return { type: 'backspace' };
-  if (key === 'Delete') return { type: 'clear' };
+  // Gemischte Zahl: „/“ geht wie beim Schreiben ins nächste Feld.
+  if (key === '/' && answerType === 'mixed') return { type: 'step', delta: 1 };
+  if ((key === 'l' || key === 'L') && answerType === 'solution_set') return { type: 'empty_set' };
+  if (answerType === 'mixed' || answerType === 'fields') {
+    if (key === 'ArrowLeft' || key === 'ArrowUp') return { type: 'step', delta: -1 };
+    if (key === 'ArrowRight' || key === 'ArrowDown' || key === ';') return { type: 'step', delta: 1 };
+    return null;
+  }
+  if (answerType === 'solution_set') return null;
   if (answerType === 'interval') {
     if (key === '[' || key === ']') return { type: 'bracket', bracket: key };
     if (key === 'u' || key === 'U') return { type: 'infinity' };
@@ -208,7 +320,15 @@ export function keyToAction(key: string, answerType: AnswerType): KeyAction | nu
  */
 export function serialize(input: AnswerInput, answerType: AnswerType): string {
   if (answerType === 'single_choice') return input.choice ?? '';
-  if (answerType === 'number') return input.text;
+  if (answerType === 'number' || answerType === 'solution_set') return input.text;
+  if (answerType === 'mixed') {
+    if (input.whole === '' && input.num === '' && input.den === '') return '';
+    const vz = input.negative ? '-' : '';
+    return input.template ? `${vz}${input.num}/${input.den}` : `${vz}${input.whole}|${input.num}|${input.den}`;
+  }
+  if (answerType === 'fields') return input.cells.length === 0 || input.cells.includes('') ? '' : input.cells.join(';');
+  if (answerType === 'order') return input.picks.join(',');
+  if (answerType === 'grid') return input.picks.join(';');
   // Zahlenpaar und Intervall: erst vollständig prüfbar, fehlende Teile lassen die Prüftaste gesperrt.
   if (answerType === 'pair') return input.num === '' || input.den === '' ? '' : `${input.num}|${input.den}`;
   if (answerType === 'interval') {
@@ -249,12 +369,12 @@ const ALG02_TERM_VARIANTS: ReadonlySet<string> = new Set([
  * - M06-ALG-01, M06-ALG-03, M06-PROP-02: reine mathematische Optionen → Formel;
  * - M06-ALG-02: Termvarianten → Formel; Aussagevarianten (Rechengesetze, Fehler erkennen, Gegenbeispiel) → vollständiger Text;
  * - M06-PROP-01: `regel-zuordnen` → Sachkontext und Vorschrift; alle übrigen Varianten → vollständiger Text;
- * - Jahrgangsstufen 7 bis 9 (M07-…, M08-…, M09-…): Formel, sofern die Option eine hat, sonst Text;
+ * - Jahrgangsstufen 7 bis 9 (M07-…, M08-…, M09-…) und Grundwissenskatalog (M05-GW-…, M06-GW-…): Formel, sofern die Option eine hat, sonst Text;
  * - alle weiteren Generatoren (M05-GRO-01, M06-PROP-03, künftige): vollständiger Text.
  * Gilt für alle Optionen einer Aufgabe gleich, damit die Darstellung nicht auf die richtige Antwort schließen lässt.
  */
 export function choiceMode(generatorId: string, variant: string): ChoiceMode {
-  if (/^M0[789]-/.test(generatorId)) return 'formula';
+  if (/^M0([789]-|[56]-GW-)/.test(generatorId)) return 'formula';
   switch (generatorId) {
     case 'M06-ALG-01':
     case 'M06-ALG-03':

@@ -43,7 +43,7 @@ import {
   prozentstreifenBreiten,
   prozentstreifenTextBreite,
 } from '../math/prozent';
-import { renderBaumdiagramm, renderDiagramm, renderGeoSkizze, renderKreisdiagramm } from './svgZusatz';
+import { renderBaumdiagramm, renderDiagramm, renderGeoSkizze, renderKoerper, renderKreisdiagramm, renderZahlengerade } from './svgZusatz';
 
 export const SCHRIFTGROESSE = 16;
 const TIEF = 11.5;
@@ -1073,6 +1073,10 @@ export function renderFigure(figur: TaskFigure, optionen: RenderOptionen = {}): 
           ? renderBaumdiagramm(figur, id)
           : figur.kind === 'geo-skizze'
             ? renderGeoSkizze(figur, id)
-            : null;
+            : figur.kind === 'zahlengerade'
+              ? renderZahlengerade(figur, id)
+              : figur.kind === 'koerper'
+                ? renderKoerper(figur, id)
+                : null;
   return zusatz === null ? null : { ...zusatz, beschriftungen: [] };
 }

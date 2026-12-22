@@ -1077,3 +1077,146 @@
 .gma-ov-bracket.active {
   border-bottom: 3px solid #1c2318;
 }
+
+/* Eingabeformen des Grundwissenskatalogs (GK-1) */
+.gma-ov-body[data-answer='grid'] {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 540px);
+}
+
+.gma-ov-body[data-answer='order'],
+.gma-ov-body[data-answer='figure_choice'] {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 520px);
+}
+
+.gma-ov-tr .gma-ov-key-set {
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.gma-ov-key-set[aria-pressed='true'] {
+  outline: 4px solid var(--ov-accent);
+  outline-offset: -4px;
+}
+
+.gma-ov-set.empty-set {
+  gap: 0;
+}
+
+.gma-ov-set.empty-set .gma-ov-lcd {
+  min-width: 14px;
+  padding: 8px 2px;
+}
+
+.gma-ov-set.empty-set .gma-ov-lcd .gma-ov-field {
+  display: none;
+}
+
+.gma-ov-template {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gma-ov-template-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 26px;
+}
+
+.gma-ov-template-text {
+  font-size: 22px;
+}
+
+.gma-ov-lcd .gma-ov-template .gma-ov-field {
+  min-width: 56px;
+  border: 2px solid #7f897a;
+  background: rgb(255 255 255 / 45%);
+}
+
+.gma-ov-lcd .gma-ov-template .gma-ov-field.active {
+  border-color: var(--ov-focus);
+}
+
+.gma-ov-pick-hint {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.gma-ov-step-nr {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--ov-ink);
+  border-radius: 50%;
+  font-weight: 800;
+  background: #fff;
+}
+
+.gma-ov-choice.selected .gma-ov-step-nr {
+  background: var(--ov-accent);
+}
+
+.gma-ov-grid-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gma-ov-grid {
+  padding: 6px;
+  background: #fff;
+  border: 2px solid var(--ov-line);
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.gma-ov-grid svg {
+  display: block;
+}
+
+.gma-ov-grid-pick {
+  fill: #b91c1c;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.gma-ov-grid-cursor {
+  fill: none;
+  stroke: var(--ov-focus);
+  stroke-width: 3;
+}
+
+.gma-ov-body[data-answer='figure_choice'] .gma-ov-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.gma-ov-choice-figure {
+  display: block;
+  padding: 4px;
+  background: #fff;
+}
+
+.gma-ov-body[data-answer='figure_choice'] .gma-ov-choice {
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.gma-ov-body[data-answer='figure_choice'] .gma-ov-choice-body {
+  flex-basis: 100%;
+}
+
+.gma-ov-choice-figure svg {
+  display: block;
+  width: 100% !important;
+  height: auto;
+  max-height: clamp(130px, 22vh, 210px);
+}

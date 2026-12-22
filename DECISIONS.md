@@ -1879,3 +1879,11 @@ Vorbereitung der fachlichen Freigabe. **Nichts davon ist fachlich freigegeben;**
 | MB-A1 | Auftrag des Game Directors vom 22.12.2026: „Sicherstellen, dass alle Missionen bis zum Meisterabzeichen vollständig durchspielbar sind“ und „Alle kritischen Fehler beseitigen und einen unabhängigen Abschlussreview durchführen“. | – |
 | MB-1 | Umsetzung: Meisterabzeichen je Welt nach N41 und Gesamtauszeichnung nach N26. **Ersetzt den zweiten Teil von W34-E4** (Abzeichen nur für Zahlenheim). Keine zusätzlichen XP. | `src/progress/model.ts`, `src/ui/abenteuerbuch.ts` |
 | MB-2 | **Annahme von Claude:** Auch im Reiter „Auszeichnungen“ erscheinen nur bekannte Welten (wie W-E8, N36); die Gesamtauszeichnung zeigt „x von 4“. | `src/ui/abenteuerbuch.ts` |
+
+## Grundwissenskatalog vervollständigen (GK, 22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| GK-A1 | Auftrag des Game Directors vom 22.12.2026: „Alle 108 vorgesehenen Kompetenzen mit den tatsächlich vorhandenen Aufgaben abgleichen“, „Fehlende und nur teilweise abgedeckte Kompetenzen ergänzen“, „Noch fehlende Aufgabenformen umsetzen, insbesondere die Eingabe gemischter Zahlen“. Skizze GK-0 bis GK-6 vorgelegt, per Karte „Go für alle Pakete“. | `CURRICULUM.md` 3 |
+| GK-E1 | Regeln aus der genehmigten Skizze: (a) Gemischte Zahl: Das Vorzeichen gilt für die ganze Zahl; ein wertgleicher unechter Bruch zählt nicht als Fehler, sondern führt zum Formhinweis. (b) Mehrere Felder: richtig nur, wenn alle Felder stimmen. (c) Schätzen: richtig ist jeder Wert in einem festgelegten Bereich, den die Musterlösung nennt. (d) Neue Aufgaben erscheinen erst nach Abnahme der Prüfvorlagen im Spiel. | `src/math/validation.ts`, `grundwissenRecipes.ts` |
+| GK-1 | Umsetzung, **zur Abnahme**: 32 Familien, 24 gesperrte Rezepte, Einstufung „vernetzend“ in `VERNETZUNG`. Nichts davon ist fachlich freigegeben. | `src/math/generators/grundwissen/`, `stufenRecipes.ts` |
+| GK-2 | **Annahme von Claude:** Bei der Freischaltung kommen die Familien in die vorhandenen Aufträge s1 bis s3, damit es je Lehrkraft und Stufe bei einem Auftrag und einem Stern bleibt. | `grundwissenRecipes.ts` |

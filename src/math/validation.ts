@@ -18,7 +18,7 @@
 // - Keine Ausdrücke, keine Exponentialschreibweise, kein NaN/Infinity.
 // Prüfreihenfolge: Syntax → Definitionsbereich → Wert → geforderte Darstellungsform.
 
-import type { AnswerChoice, AnswerType, ExpectedInterval, ExpectedPair, MathTask, Rational, RequiredForm, ValidationState } from './types';
+import type { AnswerChoice, AnswerType, Eingabe, ExpectedInterval, ExpectedPair, MathTask, Rational, RequiredForm, ValidationState } from './types';
 import { RATIONAL_LIMIT, reduceExact, valueEq } from './rational';
 
 export interface ParsedInput {
@@ -337,6 +337,145 @@ export function validateIntervalAnswer(raw: string, expected: ExpectedInterval):
   return { state: 'correct', message: 'Richtig!' };
 }
 
+// ---------------------------------------------------------------------------
+// Eingabeformen des Grundwissenskatalogs (GK-1)
+// ---------------------------------------------------------------------------
+//
+// Gemischte Zahl: drei Felder „[-]Ganze|Zähler|Nenner“ oder reiner Bruch „[-]Zähler/Nenner“. Das Vorzeichen gilt für die
+//   gesamte gemischte Zahl (R02). Erst der Wert, dann die Form: gleichwertiger unechter Bruch, unechter oder ungekürzter
+//   Bruchanteil → needs_form.
+// Lösungsmenge: Zahl oder „{}“ für die leere Menge.
+// Gitterpunkte: „x|y;x|y“, Reihenfolge ohne Bedeutung.
+// Mehrere Felder: „a;b;c“; richtig nur, wenn alle Felder stimmen.
+// Reihenfolge: „B,A,C“; richtig ist jede hinterlegte zulässige Reihenfolge.
+
+const DIGITS = /^[0-9]+$/;
+
+/** Prüft eine gemischte Zahl. */
+export function validateMixedAnswer(raw: string, expected: Rational): ValidationResult {
+  const text = raw.trim().replaceAll('−', '-');
+  if (text.length > MAX_INPUT_LENGTH) return invalid('Eingabe zu lang.');
+  const falsch: ValidationResult = { state: 'incorrect', message: 'Das Ergebnis stimmt noch nicht. Prüfe deine Rechnung.' };
+  if (!text.includes('|')) {
+    try {
+      const p = parseInput(text, 'fraction');
+      if (p.kind === 'decimal') return invalid('Gib eine gemischte Zahl an.');
+      return valueEq(p.value, expected) ? needsForm('gib das Ergebnis als gemischte Zahl an.') : falsch;
+    } catch (error) {
+      return invalid(reason(error));
+    }
+  }
+  const negative = text.startsWith('-');
+  const parts = (negative ? text.slice(1) : text).split('|');
+  if (parts.length !== 3) return invalid('Gib die ganze Zahl, den Zähler und den Nenner an.');
+  const namen = ['Die ganze Zahl', 'Der Zähler', 'Der Nenner'];
+  for (const [i, p] of parts.entries()) {
+    if (p === '') return invalid(`${namen[i]} fehlt.`);
+    if (!DIGITS.test(p)) return invalid(`${namen[i]} darf nur Ziffern enthalten.`);
+    if (BigInt(p) > LIMIT_BIG) return invalid('Zahl außerhalb des erlaubten Bereichs.');
+  }
+  const [g, n, d] = parts.map(BigInt) as [bigint, bigint, bigint];
+  if (d === 0n) return invalid('Der Nenner darf nicht null sein.');
+  let value: Rational;
+  let teil: Rational;
+  try {
+    const betrag = g * d + n;
+    value = canonical(negative ? -betrag : betrag, d);
+    teil = canonical(n, d);
+  } catch (error) {
+    return invalid(reason(error));
+  }
+  if (!valueEq(value, expected)) return falsch;
+  if (n >= d) return needsForm('der Bruch neben der ganzen Zahl muss kleiner als 1 sein.');
+  if (BigInt(teil.d) !== d) return needsForm('kürze den Bruch neben der ganzen Zahl vollständig!');
+  return { state: 'correct', message: 'Richtig!' };
+}
+
+/** Prüft eine Lösungsmenge mit einem Element oder die leere Menge. */
+export function validateSolutionSetAnswer(raw: string, wert: Rational | null): ValidationResult {
+  const falsch: ValidationResult = { state: 'incorrect', message: 'Die Lösungsmenge stimmt noch nicht. Beachte die Grundmenge.' };
+  if (raw.trim() === '{}') return wert === null ? { state: 'correct', message: 'Richtig!' } : falsch;
+  try {
+    const p = parseInput(raw, 'number');
+    return wert !== null && valueEq(p.value, wert) ? { state: 'correct', message: 'Richtig!' } : falsch;
+  } catch (error) {
+    return invalid(reason(error));
+  }
+}
+
+const GITTERPUNKT = /^(-?\d{1,3})\|(-?\d{1,3})$/;
+
+/** Prüft angetippte Gitterpunkte. */
+export function validateGridAnswer(raw: string, punkte: readonly { readonly x: number; readonly y: number }[]): ValidationResult {
+  const teile = raw.trim() === '' ? [] : raw.trim().split(';');
+  const gesetzt = new Set<string>();
+  for (const t of teile) {
+    const m = GITTERPUNKT.exec(t);
+    if (m === null) return invalid('Gitterpunkt nicht lesbar.');
+    gesetzt.add(`${Number(m[1])}|${Number(m[2])}`);
+  }
+  if (gesetzt.size !== punkte.length) return invalid(punkte.length === 1 ? 'Setze genau einen Punkt.' : `Setze genau ${punkte.length} Punkte.`);
+  if (punkte.every((p) => gesetzt.has(`${p.x}|${p.y}`))) return { state: 'correct', message: 'Richtig!' };
+  return {
+    state: 'incorrect',
+    message: punkte.length === 1 ? 'Der Punkt liegt noch nicht richtig.' : 'Mindestens ein Punkt liegt noch nicht richtig.',
+  };
+}
+
+/** Prüft mehrere Felder; die Aufgabe ist nur richtig, wenn alle Felder stimmen. */
+export function validateFieldsAnswer(raw: string, werte: readonly Rational[]): ValidationResult {
+  const teile = raw.split(';');
+  if (teile.length !== werte.length || teile.some((t) => t.trim() === '')) return invalid('Fülle alle Felder aus.');
+  let alle = true;
+  for (const [i, t] of teile.entries()) {
+    try {
+      if (!valueEq(parseInput(t, 'number').value, werte[i]!)) alle = false;
+    } catch (error) {
+      return invalid(`Feld ${i + 1}: ${reason(error)}`);
+    }
+  }
+  return alle ? { state: 'correct', message: 'Richtig!' } : { state: 'incorrect', message: 'Mindestens ein Feld stimmt noch nicht. Prüfe jedes Feld.' };
+}
+
+/** Prüft eine Reihenfolge „B,A,C“ gegen alle zulässigen Reihenfolgen. */
+export function validateOrderAnswer(raw: string, eingabe: Extract<Eingabe, { art: 'reihenfolge' }>): ValidationResult {
+  const ids = raw.split(',');
+  const bekannt = new Set(eingabe.schritte.map((s) => s.id));
+  if (ids.length !== bekannt.size || new Set(ids).size !== ids.length || ids.some((id) => !bekannt.has(id))) return invalid('Ordne alle Schritte.');
+  return eingabe.zulaessig.includes(raw)
+    ? { state: 'correct', message: 'Richtig!' }
+    : { state: 'incorrect', message: 'Die Reihenfolge stimmt noch nicht. Überlege, was jeder Schritt voraussetzt.' };
+}
+
+/** Termwert eines Polynoms (Koeffizienten aufsteigend) an der Stelle p/q, mit q^grad multipliziert (exakt). */
+function polynomWert(term: readonly number[], x: Rational, grad: number): bigint {
+  const [p, q] = [BigInt(x.n), BigInt(x.d)];
+  return term.reduce((s, k, i) => s + BigInt(k) * p ** BigInt(i) * q ** BigInt(grad - i), 0n);
+}
+
+/** Prüft Schätzwerte (Bereich) und Gegenbeispiele (exakt nachgerechnet). */
+function validateRuleAnswer(raw: string, eingabe: Extract<Eingabe, { art: 'bereich' | 'gegenbeispiel' }>): ValidationResult {
+  let x: Rational;
+  try {
+    x = parseInput(raw, 'number').value;
+  } catch (error) {
+    return invalid(reason(error));
+  }
+  if (eingabe.art === 'bereich') {
+    const kleinerGleich = (a: Rational, b: Rational): boolean => BigInt(a.n) * BigInt(b.d) <= BigInt(b.n) * BigInt(a.d);
+    return kleinerGleich(eingabe.min, x) && kleinerGleich(x, eingabe.max)
+      ? { state: 'correct', message: 'Richtig!' }
+      : { state: 'incorrect', message: 'Dein Schätzwert liegt zu weit weg. Vergleiche noch einmal mit der bekannten Größe.' };
+  }
+  if ((eingabe.grundmenge === 'N' && (x.d !== 1 || x.n < 1)) || (eingabe.grundmenge === 'Z' && x.d !== 1)) {
+    return { state: 'incorrect', message: 'Diese Zahl gehört nicht zur Grundmenge.' };
+  }
+  const grad = Math.max(eingabe.term1.length, eingabe.term2.length) - 1;
+  return polynomWert(eingabe.term1, x, grad) !== polynomWert(eingabe.term2, x, grad)
+    ? { state: 'correct', message: 'Richtig!' }
+    : { state: 'incorrect', message: 'Für diese Zahl haben beide Terme denselben Wert. Suche eine andere Zahl.' };
+}
+
 /** Prüft eine Antwort im Validatorformat gegen eine Aufgabe (alle Antworttypen). */
 export function validateTaskAnswer(raw: string, task: MathTask): ValidationResult {
   switch (task.answerType) {
@@ -349,7 +488,24 @@ export function validateTaskAnswer(raw: string, task: MathTask): ValidationResul
     case 'interval':
       if (task.expectedInterval === undefined) throw new Error('Intervallaufgabe ohne erwartetes Intervall');
       return validateIntervalAnswer(raw, task.expectedInterval);
+    case 'mixed':
+      return validateMixedAnswer(raw, task.expected);
+    case 'solution_set':
+      return validateSolutionSetAnswer(raw, eingabeVon(task, 'loesungsmenge').wert);
+    case 'grid':
+      return validateGridAnswer(raw, eingabeVon(task, 'gitter').punkte);
+    case 'fields':
+      return validateFieldsAnswer(raw, eingabeVon(task, 'felder').werte);
+    case 'order':
+      return validateOrderAnswer(raw, eingabeVon(task, 'reihenfolge'));
     default:
+      if (task.eingabe?.art === 'bereich' || task.eingabe?.art === 'gegenbeispiel') return validateRuleAnswer(raw, task.eingabe);
       return validateAnswer(raw, task.answerType, task.expected, task.requiredForm, task.targetDenominator);
   }
+}
+
+/** Eingabestruktur der erwarteten Art; ihr Fehlen ist ein Fehler des Generators. */
+export function eingabeVon<A extends Eingabe['art']>(task: MathTask, art: A): Extract<Eingabe, { art: A }> {
+  if (task.eingabe?.art !== art) throw new Error(`${task.generatorId}: Aufgabe vom Typ ${task.answerType} ohne Eingabestruktur „${art}“`);
+  return task.eingabe as Extract<Eingabe, { art: A }>;
 }

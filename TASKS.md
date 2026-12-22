@@ -13,6 +13,8 @@ Stand: 22.12.2026
 | Fachliche Abnahme Q01–Q18 | Vorlage `abnahme-q01-q18.pdf` prüfen; bei Q15 vorerst nur das Literzeichen. Nach der Abnahme den Status je Befund eintragen | `REQUIREMENTS.md` 2, `DECISIONS.md` FF-F1 |
 | Fachliche Freigabe des Aufgabenbestands | Je Welt eine Vorlage mit jeder Aufgabenvariante (646) samt Hinweisen, Lösung und Abbildung prüfen; Schreibregeln und geänderte Varianten bestätigen (FF-E1, FF-E2) | `scripts/fachfreigabe.mjs` |
 | Grundwissenskatalog | Fachliche Einzelprüfung; bisher nur GW6-04 und GW6-05 freigegeben | `CURRICULUM.md` |
+| Grundwissensaufträge (GK) | 24 Prüfvorlagen der Rezepte `<lehrkraft>-gw-s1` bis `-s3` abnehmen, Regeln GK-E1 und Vernetzungseinstufung bestätigen; danach Familien in die Aufträge s1 bis s3 aufnehmen (bis dahin gesperrt) | `DECISIONS.md` GK, `src/missions/grundwissenRecipes.ts` |
+| Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Einführung mit Mia | Auf einem echten iPad durchspielen (Mias Tempo, Sprechblase, Hervorhebungen, Lesbarkeit) | `SPIELSYSTEM.md` 9a |
@@ -32,7 +34,7 @@ Stand: 22.12.2026
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Unabhängiger Abschlussreview | Review durch Codex über den gesamten Stand; ein Review durch Claude gilt als nicht unabhängig (M-E9) | `AGENTS.md`, MB-A1 |
-| Aufgabenformen AF05–AF20 | Schwer automatisierbare Kompetenzen, gemischte Zahlen (AF18) | `REQUIREMENTS.md` |
+| Aufgabenform AF19 (c) | Begründungen strukturiert vervollständigen; bisher nur Rechenschritte ergänzen | `REQUIREMENTS.md` 4 |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |

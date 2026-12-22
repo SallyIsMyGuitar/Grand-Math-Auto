@@ -159,3 +159,16 @@ M06-PROP-03 nutzt ausschließlich die vorhandenen Antworttypen `number` und `sin
 - **Exaktheit:** Alle Werte sind exakte Brüche (`Rational`). Geldbeträge sind centgenau (`expected · 100` ganzzahlig), diskrete Anzahlen und Prozentzahlen ganzzahlig; der öffentliche Validator `validateAnswer` erhält dieselben Werte und `requiredForm` wie im Spiel.
 - **Grenzen:** Grundwert immer positiv (keine Division durch null); 0 % und 100 % kommen als Ergebnis nicht vor, weil die Generatoren Prozentsätze aus 5–85 % (bzw. 10–75 % in Stufe 1) ziehen; ein Prozentsatz von 0 oder 100 wird damit nicht abgefragt. Prozentsätze mit Dezimalkomma (z. B. 22,5 % wie im amtlichen Beispiel) sind bewusst ausgeschlossen, weil sie ohne Rundung nicht exakt als ganzzahliger Prozentzahlenwert darstellbar wären.
 - **Prozentstreifen:** Die Abbildung ist kein Antwortkanal. Bei gesuchtem Prozentsatz ist die Darstellung schematisch (gleiche Breiten, sichtbarer Hinweis „nicht maßstäblich“); ein maßstäblicher Streifen mit gesuchtem Abschnitt ohne Prozentangabe wird von `pruefeProzentstreifenFigur` als lösungsverratend abgelehnt.
+
+## Strukturierte Eingaben des Grundwissenskatalogs (GK-1, 22.12.2026)
+Geprüft wird mit `validateTaskAnswer`; Rohformat und Regeln:
+
+| `answerType` | Rohformat | Regel |
+|---|---|---|
+| `mixed` | `[-]Ganze\|Zähler\|Nenner` oder `[-]Zähler/Nenner` | Erst der Wert, dann die Form. Das Vorzeichen gilt für die gesamte Zahl (−2 3/4 = −11/4). Wertgleich, aber unechter Bruch, Bruchanteil ≥ 1 oder nicht gekürzt → `needs_form`. |
+| `solution_set` | Zahl oder `{}` | `{}` ist die leere Menge; sonst exakter Vergleich mit dem einzigen Element. |
+| `grid` | `x\|y;x\|y` | Alle Punkte müssen stimmen, die Reihenfolge ist ohne Bedeutung; falsche Anzahl → `invalid_input`. |
+| `fields` | `a;b;c` | Richtig nur, wenn alle Felder stimmen; ein leeres oder unlesbares Feld → `invalid_input`. |
+| `order` | `B,A,C` | Richtig ist jede in `eingabe.zulaessig` hinterlegte Reihenfolge. |
+| `number` mit `eingabe.art = 'bereich'` | Zahl | Schätzen: richtig von `min` bis `max`, Grenzen eingeschlossen. |
+| `number` mit `eingabe.art = 'gegenbeispiel'` | Zahl | Richtig ist jede Zahl der Grundmenge, für die beide Terme verschiedene Werte haben (exakt nachgerechnet). |

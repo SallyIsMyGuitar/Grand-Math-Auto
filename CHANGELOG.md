@@ -1,5 +1,14 @@
 # Changelog
 
+## Unveröffentlicht – Grundwissenskatalog vervollständigt (GK-0 bis GK-6, 22.12.2026)
+- Abgleich der 108 vorgesehenen Kompetenzen am Code: vorher 43 voll, 43 teilweise, 22 fehlend; jetzt gibt es zu allen 108 eine Aufgabenfamilie (sieben davon nur im eingeschränkten Zielumfang).
+- Neue Eingaben: gemischte Zahl in drei Feldern, Lösungsmenge mit leerer Menge, Punkte im Koordinatensystem antippen, mehrere Felder, Karten ordnen, Abbildungen als Antworten; dazu Schätzbereich und selbst gefundenes Gegenbeispiel.
+- 32 neue Aufgabenfamilien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` für die acht Lehrkräfte in Zahlenheim.
+- 24 neue Aufträge (`src/missions/grundwissenRecipes.ts`), im Spiel **gesperrt** bis zur Abnahme der Prüfvorlagen.
+- Neue Abbildungen: Zahlengerade und geometrische Körper.
+- Tests: `math-generators-gw.test.ts`, `eingaben-gk1.test.ts`, E2E `eingaben-gk1.spec.ts`.
+- **Nicht fachlich freigegeben.**
+
 ## Unveröffentlicht – Antwortmöglichkeiten der Jahrgangsstufen 8 und 9 als Formel (FA-2, 22.12.2026)
 - Auswahlaufgaben in Achsenburg und Wurzelburg zeigen Terme, Mengen und Brüche in Mathematikschrift statt als Klartext („D = Q ohne {0}“, „36√(7)“). Texte der Aufgaben und richtige Antworten unverändert.
 
