@@ -26,6 +26,8 @@ export interface ZusatzErgebnis {
 
 const SCHRIFT = 16;
 const KLEIN = 14;
+/** Luft über den Überschriften: Je nach Systemschrift ragt der Textrahmen etwas über y = 0 hinaus (B02). */
+const OBEN_LUFT = 3;
 const FARBEN = {
   linie: '#1f2937',
   text: '#111827',
@@ -107,7 +109,7 @@ export function renderDiagramm(fig: DiagrammFigure, id: string): ZusatzErgebnis 
       inhalt.push(`<rect x="${x0}" y="${f(y - 12)}" width="${f(w)}" height="24" fill="${FARBEN.saeule}" stroke="${FARBEN.linie}" stroke-width="1.5" data-art="balken"/>`);
       inhalt.push(text(kat, x0 - 8, y, { groesse: KLEIN, anker: 'end' }));
     });
-    const vb: [number, number, number, number] = [0, 0, x0 + breite + 24, y0 + hoehe + 46];
+    const vb: [number, number, number, number] = [0, -OBEN_LUFT, x0 + breite + 24, y0 + hoehe + 46 + OBEN_LUFT];
     return huelle(id, fig.titel, beschreibeDiagramm(fig), vb, '', inhalt);
   }
   const links = Math.max(...tickTexte.map((t) => textBreite(t, KLEIN))) + 14;
@@ -147,7 +149,7 @@ export function renderDiagramm(fig: DiagrammFigure, id: string): ZusatzErgebnis 
     }
   }
   inhalt.push(text(fig.kategorienBezeichnung, x0 + breite / 2, y0 + hoehe + 36, { groesse: KLEIN }));
-  const vb: [number, number, number, number] = [0, 0, x0 + breite + 12, y0 + hoehe + 50];
+  const vb: [number, number, number, number] = [0, -OBEN_LUFT, x0 + breite + 12, y0 + hoehe + 50 + OBEN_LUFT];
   return huelle(id, fig.titel, beschreibeDiagramm(fig), vb, '', inhalt);
 }
 
@@ -281,7 +283,7 @@ export function renderKreisdiagramm(fig: KreisdiagrammFigure, id: string): Zusat
     start += a;
   });
   const breite = Math.max(cx + R + 20, maxX + 10, cx * 2);
-  const vb: [number, number, number, number] = [Math.min(0, minX - 4), 0, breite - Math.min(0, minX - 4), cy + R + 34];
+  const vb: [number, number, number, number] = [Math.min(0, minX - 4), -OBEN_LUFT, breite - Math.min(0, minX - 4), cy + R + 34 + OBEN_LUFT];
   const anteile = fig.sektoren.map((s) => s.beschriftung).join(', ');
   const beschreibung = `Kreisdiagramm „${fig.titel}“ mit ${fig.sektoren.length} Sektoren (${anteile}), beginnend oben im Uhrzeigersinn.${fig.teilung > 1 ? ` Gestrichelte Hilfslinien teilen den Kreis in ${fig.teilung} gleich große Teile.` : ''}`;
   return huelle(id, fig.titel, beschreibung, vb, musterDefs(id), inhalt);
@@ -329,7 +331,7 @@ export function renderBaumdiagramm(fig: BaumdiagrammFigure, id: string): ZusatzE
   fig.stufen.forEach((s, i) => inhalt.push(text(s, 24 + (i + 1) * SPALTE, 12, { groesse: KLEIN, fett: true })));
   const tiefe = fig.stufen.length;
   const maxText = Math.max(...knotenTexte.map(textW), ...fig.stufen.map((s) => textBreite(s, KLEIN)));
-  const vb: [number, number, number, number] = [0, 0, 24 + tiefe * SPALTE + maxText / 2 + 12, OBEN + blatt * ZEILE + 6];
+  const vb: [number, number, number, number] = [0, -OBEN_LUFT, 24 + tiefe * SPALTE + maxText / 2 + 12, OBEN + blatt * ZEILE + 6 + OBEN_LUFT];
   const luecken = knotenTexte.filter((t) => t === '?').length;
   const beschreibung = `Baumdiagramm mit ${tiefe} Stufen (${fig.stufen.join(', ')}) und ${blatt} Pfaden.${luecken > 0 ? ` ${luecken} Eintrag ist mit einem Fragezeichen markiert.` : ''}`;
   return huelle(id, 'Baumdiagramm', beschreibung, vb, '', inhalt);
@@ -456,6 +458,10 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     inhalt.push(text('O', X(0) - 8, Y(0) + 12, { groesse: 12 }));
     for (let x = k.xMin; x <= k.xMax; x++) hinder.push([X(x), Y(0) + 12]);
     for (let y = k.yMin; y <= k.yMax; y++) hinder.push([X(0) - 10, Y(y)]);
+    // Beide Pfeilspitzen (rund 13 lang, 7 je Seite) freihalten, sonst verdecken sie Namen an den Achsenenden (B01).
+    for (const [laengs, quer] of [[0, 0], [6.5, 0], [6.5, 3.5], [6.5, -3.5], [13, 0], [13, 7], [13, -7]] as const) {
+      hinder.push([X(box.x1) - laengs, Y(0) + quer], [X(0) + quer, Y(box.y1) + laengs]);
+    }
   }
 
   for (const b of fig.boegen) {
@@ -560,9 +566,12 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     if (!p.beschriftet) continue;
     const q: P = [X(p.x), Y(p.y)];
     const kand: P[] = [];
+    // Neben einer Pfeilspitze ist es eng (B01): Der Name rückt quer zur Achse aus und darf etwas weiter weg stehen.
+    const amPfeil = fig.koordinaten && ((p.y === 0 && X(box.x1) - q[0] < 26) || (p.x === 0 && q[1] - Y(box.y1) < 26));
     for (let k = 0; k < 8; k++) {
       const wk = (k * Math.PI) / 4 + Math.PI / 4;
-      kand.push([q[0] + 14 * Math.cos(wk), q[1] - 14 * Math.sin(wk)]);
+      if (amPfeil && ((p.y === 0 && k % 4 === 3) || (p.x === 0 && k % 4 === 1))) continue;
+      for (const r of amPfeil ? [14, 20] : [14]) kand.push([q[0] + r * Math.cos(wk), q[1] - r * Math.sin(wk)]);
     }
     const andere = fig.punkte.filter((o) => o !== p).map((o) => [X(o.x), Y(o.y)] as P);
     namen.push(platziere(p.name, kand, [...hinder, ...andere], { breite, hoehe }, SCHRIFT, boxen));
