@@ -87,8 +87,8 @@ describe('Lizenzprüfung des Produktions-Builds (findLicenceProblems)', () => {
     expect(findLicenceProblems(d)).toHaveLength(6);
     for (const [name, text] of Object.entries({ ...rechtsseiten(), ...lizenztexte() })) writeFileSync(join(d, name), text);
     expect(findLicenceProblems(d)).toEqual([]);
-    writeFileSync(join(d, 'impressum.html'), '<p>[Anschrift ?]</p>');
-    expect(findLicenceProblems(d).join(' ')).toContain('impressum.html enthält einen Platzhalter');
+    writeFileSync(join(d, 'datenschutz.html'), '<p>[Anbieter ?]</p>');
+    expect(findLicenceProblems(d).join(' ')).toContain('datenschutz.html enthält einen Platzhalter');
     rmSync(d, { recursive: true });
   });
   it('Build ohne Schrift: keine Lizenzpflicht', () => {

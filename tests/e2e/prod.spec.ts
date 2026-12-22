@@ -1,6 +1,6 @@
 // Regulärer Produktions-Build (ohne Instrumentierung), Port 4173. Alle Projekte, auch WebKit.
 import { expect, test } from '@playwright/test';
-import { RECHTSSEITEN, verfuegbareSeiten } from '../../src/rechtliches/links';
+import { RECHTSSEITEN, SEITEN } from '../../src/rechtliches/links';
 import { LIZENZTEXTE } from '../../src/rechtliches/seiten';
 import { PROD_PORT } from './ports';
 
@@ -50,11 +50,13 @@ test.describe('Regulärer Produktions-Build', () => {
     });
   }
 
-  test('RT-1: Lizenzseite öffnet im neuen Tab, alle Lizenztexte laden; unvollständige Rechtsseiten sind nicht verlinkt', async ({ page, context }) => {
+  test('RT-1: Datenschutz- und Lizenzseite sind erreichbar, alle Lizenztexte laden', async ({ page, context }) => {
     await page.goto(`${PROD}/`);
-    await expect(page.getByTestId('wa-rechtslinks').getByRole('link')).toHaveText(verfuegbareSeiten().map((s) => RECHTSSEITEN[s]));
+    await expect(page.getByTestId('wa-rechtslinks').getByRole('link')).toHaveText(SEITEN.map((s) => RECHTSSEITEN[s]));
     const [tab] = await Promise.all([context.waitForEvent('page'), page.getByTestId('wa-lizenzen').click()]);
     await expect(tab.getByRole('heading', { level: 1 })).toHaveText('Lizenzen');
+    await tab.goto(`${PROD}/datenschutz.html`);
+    await expect(tab.getByRole('heading', { level: 1 })).toHaveText('Datenschutz');
     for (const datei of Object.values(LIZENZTEXTE)) {
       const antwort = await page.request.get(`${PROD}/${datei}`);
       expect(await antwort.text(), datei).toMatch(/Copyright/);
