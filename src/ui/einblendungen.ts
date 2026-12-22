@@ -8,6 +8,7 @@
 import { getTeacher } from '../characters';
 import { BELOHNUNG_TITEL, type ProgressEvent } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
+import { WELT_NAMEN } from '../world/welten';
 import { BEGEBENHEIT_XP, BEGEBENHEITEN } from '../leben/begebenheiten';
 
 export const EINBLENDUNG_DAUER_MS = 3000;
@@ -53,7 +54,10 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         out.push({ text: `Begebenheit geschafft: ${BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
         break;
       case 'master_badge':
-        out.push({ text: 'Meisterabzeichen Zahlenheim!', zusatz: SICHERN_HINWEIS });
+        out.push({ text: `Meisterabzeichen ${WELT_NAMEN[e.welt]}!`, zusatz: SICHERN_HINWEIS });
+        break;
+      case 'gesamtauszeichnung':
+        out.push({ text: 'Gesamtauszeichnung: alle vier Meisterabzeichen!', zusatz: SICHERN_HINWEIS });
         break;
       default:
         break; // ohne Einblendung: XP allein, neue Lehrkräfte (Dialog zeigt „Neu entdeckt!“), Spezialmission (Erfolgsanimation, EA-1)

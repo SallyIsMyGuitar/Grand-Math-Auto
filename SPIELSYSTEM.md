@@ -96,12 +96,12 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 - Lehrkraft: entdeckt beim ersten Gespräch (wie bisher `firstDiscovery`), jetzt im Fortschritt gespeichert.
 - Orte: entdeckt, wenn die Spielfigur (zu Fuß oder im Fahrzeug) in den Umkreis von 72 px kommt. Der Marktbrunnen liegt am Startpunkt und wird deshalb gleich zu Beginn entdeckt (erste Einblendung). Unterirdischer Raum und Geheimes Forschungslabor erst nach gelöstem Zugangsrätsel (Abschnitt 7.4).
 - Unentdeckte besondere Orte und Entdeckungsorte haben keine sichtbare Markierung in der Welt.
-- Einblendung oben mittig, etwa 3 s, nicht während eines Overlays (wird danach gezeigt): „Neuer Ort entdeckt: …“, „Stern erhalten: …“, „Neuer Rang: …“, „Spezialmission freigeschaltet: …“, „Meisterabzeichen Zahlenheim!“ (N82), „Tor! Auszeichnung „Volltreffer““ mit „+30 XP“ beim ersten und „Tor!“ bei jedem weiteren Tor der Spielfigur (FB-E1). `role="status"`, keine Pause.
+- Einblendung oben mittig, etwa 3 s, nicht während eines Overlays (wird danach gezeigt): „Neuer Ort entdeckt: …“, „Stern erhalten: …“, „Neuer Rang: …“, „Spezialmission freigeschaltet: …“, „Meisterabzeichen <Welt>!“ und „Gesamtauszeichnung: alle vier Meisterabzeichen!“ (N82, MB-1), „Tor! Auszeichnung „Volltreffer““ mit „+30 XP“ beim ersten und „Tor!“ bei jedem weiteren Tor der Spielfigur (FB-E1). `role="status"`, keine Pause.
 - Erfolgsanimation (EA-1): Nach einem abgeschlossenen Auftrag oder einer Spezialmission (nach dem Finale) erscheint in der Welt etwa 4 s lang groß „MISSION GESCHAFFT!“ mit Titel und hochzählenden XP. Keine Pause, keine Bedienung; öffnet sich ein Overlay, endet sie ohne Wiederholung. Einblendungen folgen danach.
 
 ## 6. Abenteuerbuch und Entdeckerkarte (SP-4, SP-5)
 - HUD-Knopf „Buch“ neben „Menü“, Taste B. Öffnen pausiert die Welt (N83) über den gemeinsamen Pausenmechanismus des HUD; Fokusfalle, Esc schließt.
-- Reiter: **Übersicht** (Rang mit Titel, XP, Fortschritt bis zum nächsten Rang, Sterne x/24, Orte x/5 und x/7, Spezialmissionen x/8), **Lehrkräfte** (entdeckt: Porträt, Name, Spezialgebiet, Sterne je Stufe, Spezialmission gesperrt/frei/abgeschlossen; unentdeckt: Silhouette, „?“ und Rätselhinweis, N78), **Orte** (entdeckt: Name, kurze Beschreibung; unentdeckt: „???“), **Karte** (Entdeckerkarte), **Auszeichnungen** (zehn Ränge, Meisterabzeichen Zahlenheim, Gesamtauszeichnung gesperrt, besondere Auszeichnung „Volltreffer“, FB-E1).
+- Reiter: **Übersicht** (Rang mit Titel, XP, Fortschritt bis zum nächsten Rang, Sterne x/24, Orte x/5 und x/7, Spezialmissionen x/8), **Lehrkräfte** (entdeckt: Porträt, Name, Spezialgebiet, Sterne je Stufe, Spezialmission gesperrt/frei/abgeschlossen; unentdeckt: Silhouette, „?“ und Rätselhinweis, N78), **Orte** (entdeckt: Name, kurze Beschreibung; unentdeckt: „???“), **Karte** (Entdeckerkarte), **Auszeichnungen** (zehn Ränge, Meisterabzeichen je bekannter Welt mit vier Bedingungen, Gesamtauszeichnung „x von 4“ (MB-1), besondere Auszeichnung „Volltreffer“, FB-E1).
 - Tor beim Fußballspiel (FB-E1): Ein Tor zählt für die Spielfigur, wenn sie den Ball zuletzt berührt hat (beide Tore; ein Abpraller an der Bande ändert daran nichts, ein Schuss eines Fußballers danach schon). Das erste Tor bringt einmalig 30 XP und die Auszeichnung „Volltreffer“; weitere Tore nur die Einblendung „Tor!“. Volltreffer zählt nicht zum Meisterabzeichen.
 - XP und Rang erscheinen nur im Abenteuerbuch und in Einblendungen (N27).
 - Entdeckerkarte: Straßen und Gebäude von Anfang an; eigene Position, entdeckte Lehrkräfte, entdeckte Orte, aktive Missionsziele (N80). Unentdeckte Standorte nie sichtbar.
@@ -179,7 +179,9 @@ Befund (19.12.2026): Der Schrittmotor lief in allen acht Missionen, aber der nä
 - Aufgaben: 4 oder 5 je Mission aus den freigegebenen Stufe-1-Familien, je Schritt passend zur Szene gewählt; Einkleidung der Aufgabentexte folgt mit den Generatorszenen (SG-E6).
 
 ## 8. Meisterabzeichen (SP-8)
-Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen. Gesamtauszeichnung sichtbar gesperrt, bis vier Welten existieren.
+Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen.
+
+Seit MB-1 (22.12.2026) gilt dieselbe Regel in jeder Welt: Termstadt 12 Lehrkräfte, 36 Sterne, 12 Spezialmissionen, 8 besondere Orte; Achsenburg 16, 48, 16, 12; Wurzelburg 20, 60, 20, 15. Alle vier Abzeichen ergeben die Gesamtauszeichnung (N26). `tests/unit/durchspielbar.test.ts` spielt jede Welt bis zum Abzeichen durch.
 
 Ist (SP-8): Ableitung, Ereignis und Einblendung seit SP-1/SP-3; das Abenteuerbuch zeigt die vier Bedingungen mit Stand („Sterne: 17 von 24“). Alle acht Spezialmissionen werden seit S-F1 angeboten; erreichbar ist das Abzeichen, sobald auch die Stufen 2 und 3 aller Lehrkräfte angeboten werden.
 

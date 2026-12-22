@@ -15,10 +15,9 @@ import {
   WELT_LISTEN,
   ZAHLENHEIM_DISCOVERY_PLACES,
   ZAHLENHEIM_SPECIAL_PLACES,
-  ZAHLENHEIM_TEACHERS,
   type TeacherId,
 } from './welten';
-import type { WeltId } from '../world/welten';
+import { WELT_IDS, type WeltId } from '../world/welten';
 import { gleicheFigur, gueltigeFigur, type FigurWahl } from './figur';
 
 /**
@@ -68,7 +67,10 @@ export type ProgressEvent =
   | { readonly kind: 'special_unlocked'; readonly teacherId: TeacherId }
   | { readonly kind: 'special_done'; readonly teacherId: TeacherId }
   | { readonly kind: 'place_found'; readonly placeId: string; readonly special: boolean }
-  | { readonly kind: 'master_badge' }
+  /** Meisterabzeichen einer Welt neu erreicht. */
+  | { readonly kind: 'master_badge'; readonly welt: WeltId }
+  /** Alle vier Meisterabzeichen erreicht (N26). */
+  | { readonly kind: 'gesamtauszeichnung' }
   /** Tor der Spielfigur beim Fußballspiel; `erstes` = Volltreffer neu erreicht (30 XP), sonst ohne Belohnung. */
   | { readonly kind: 'tor'; readonly erstes: boolean }
   /** BS-E1: Belohnungsspiel durch den XP-Stand neu freigeschaltet. */
@@ -133,11 +135,7 @@ export function specialUnlocked(state: ProgressState, teacherId: string): boolea
   return t.stars.some(Boolean);
 }
 
-/**
- * Meisterabzeichen Zahlenheim (GDD 8.4): alle Lehrkräfte entdeckt, alle 24 Sterne, alle acht Spezialmissionen, alle fünf
- * besonderen Orte. Freiwillige Entdeckungsorte zählen nicht.
- */
-/** SP-8: Stand der vier Bedingungen des Meisterabzeichens (Anzeige im Abenteuerbuch). */
+/** SP-8, MB-1: Stand der vier Bedingungen eines Meisterabzeichens (Anzeige im Abenteuerbuch). */
 export interface MeisterFortschritt {
   readonly lehrkraefte: number;
   readonly sterne: number;
@@ -145,24 +143,35 @@ export interface MeisterFortschritt {
   readonly besondereOrte: number;
 }
 
-export const MEISTER_ZIEL: MeisterFortschritt = { lehrkraefte: 8, sterne: 24, spezialmissionen: 8, besondereOrte: 5 };
+/** Zielwerte des Meisterabzeichens einer Welt, abgeleitet aus ihren Listen (Zahlenheim: 8, 24, 8, 5). */
+export function meisterZiel(welt: WeltId): MeisterFortschritt {
+  const { teachers, specialPlaces } = WELT_LISTEN[welt];
+  return { lehrkraefte: teachers.length, sterne: teachers.length * 3, spezialmissionen: teachers.length, besondereOrte: specialPlaces.length };
+}
 
-export function meisterFortschritt(state: ProgressState): MeisterFortschritt {
+export function meisterFortschritt(state: ProgressState, welt: WeltId = 'zahlenheim'): MeisterFortschritt {
+  const { teachers, specialPlaces } = WELT_LISTEN[welt];
   return {
-    lehrkraefte: ZAHLENHEIM_TEACHERS.filter((id) => state.teachers[id].found).length,
-    sterne: starCount(state),
-    spezialmissionen: ZAHLENHEIM_TEACHERS.filter((id) => state.teachers[id].special).length,
-    besondereOrte: ZAHLENHEIM_SPECIAL_PLACES.filter((p) => state.places.includes(p)).length,
+    lehrkraefte: teachers.filter((id) => state.teachers[id].found).length,
+    sterne: starCount(state, welt),
+    spezialmissionen: teachers.filter((id) => state.teachers[id].special).length,
+    besondereOrte: specialPlaces.filter((p) => state.places.includes(p)).length,
   };
 }
 
-export function hasMasterBadge(state: ProgressState): boolean {
-  return (
-    ZAHLENHEIM_TEACHERS.every((id) => {
-      const t = state.teachers[id];
-      return t.found && t.stars.every(Boolean) && t.special;
-    }) && ZAHLENHEIM_SPECIAL_PLACES.every((p) => state.places.includes(p))
-  );
+/**
+ * Meisterabzeichen einer Welt (GDD 8.4, N41): alle Lehrkräfte entdeckt, alle Sterne, alle Spezialmissionen, alle besonderen
+ * Orte. Freiwillige Entdeckungsorte zählen nicht.
+ */
+export function hasMasterBadge(state: ProgressState, welt: WeltId = 'zahlenheim'): boolean {
+  const ist = meisterFortschritt(state, welt);
+  const soll = meisterZiel(welt);
+  return soll.lehrkraefte > 0 && (Object.keys(soll) as (keyof MeisterFortschritt)[]).every((k) => ist[k] === soll[k]);
+}
+
+/** Zahl der erreichten Meisterabzeichen; alle vier ergeben die Gesamtauszeichnung (N26, D26). */
+export function meisterAnzahl(state: ProgressState): number {
+  return WELT_IDS.filter((w) => hasMasterBadge(state, w)).length;
 }
 
 /** Ergänzt XP-, Rang- und Abzeichenereignisse aus dem Vergleich alter und neuer Zustand. */
@@ -175,7 +184,8 @@ function finish(before: ProgressState, after: ProgressState, events: ProgressEve
   const r1 = rankFor(after.xp);
   if (r1.nummer > r0.nummer) out.push({ kind: 'rank', rank: r1 });
   for (const id of BELOHNUNGSSPIELE) if (!belohnungFrei(before.xp, id) && belohnungFrei(after.xp, id)) out.push({ kind: 'belohnung_frei', spiel: id });
-  if (!hasMasterBadge(before) && hasMasterBadge(after)) out.push({ kind: 'master_badge' });
+  for (const welt of WELT_IDS) if (!hasMasterBadge(before, welt) && hasMasterBadge(after, welt)) out.push({ kind: 'master_badge', welt });
+  if (meisterAnzahl(before) < WELT_IDS.length && meisterAnzahl(after) === WELT_IDS.length) out.push({ kind: 'gesamtauszeichnung' });
   return { state: after, events: out };
 }
 
