@@ -6,6 +6,11 @@
 - Zwölf Spezialmissionen, je Lehrkraft eine Geschichte (`src/missions/spezialTermstadt.ts`, `PRUEFVORLAGE_TERMSTADT.md`). **Vorläufig** angeboten (W2-E10), nicht abgenommen und nicht fachlich freigegeben.
 - Technik: Räume, Orte und Spezialmissionen der Welten 2 bis 4 laufen über gemeinsame Dateien (`orteWelten.ts`, `roomsWelten.ts`, `spezialWelten.ts`, vorher `…Welten34.ts`).
 
+## Unveröffentlicht – Platzhalter-Porträts der neuen Lehrkräfte (PP-1, 22.12.2026)
+- Die zwölf neuen Lehrkräfte aus Termstadt, Achsenburg und Wurzelburg zeigen im Dialog und im Abenteuerbuch ein eigenes Platzhalter-Porträt (Pixel-Art, 128 × 128, Palette v2) mit Haar, Jacke und Kennzeichen ihrer Spielfigur.
+- Gezeichnet von `scripts/portraet-platzhalter.mjs` ohne KI-Bildquelle; Dateien `zh_por_<id>_v0.png`, Übersicht `docs/portraets/pp1-platzhalter-uebersicht.png`. Nicht gestalterisch abgenommen.
+- Tests: `auslieferung.test.ts` (jede Lehrkraft jeder Welt hat ein Porträt), `assets-serie.test.ts` (Bestand 432), E2E `welten34.spec.ts`.
+
 ## Unveröffentlicht – Q16-Prüfung je Generatorfamilie (22.12.2026, nur Tests)
 - `tests/unit/q16-ggt.test.ts` prüft jede Generatorfamilie in einem eigenen Test statt alle in einem. Die Sammelprüfung überschritt mit 97 Familien in der CI das Zeitlimit von 5 s. Prüfumfang unverändert (200 Seeds × 3 Niveaus je Familie).
 
