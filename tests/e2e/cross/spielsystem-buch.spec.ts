@@ -1,6 +1,6 @@
 // SP-4: Abenteuerbuch – Öffnen per Knopf und Taste B, Pause, Reiter, Unentdecktes verborgen, Schließen per Esc.
 import type { Page } from '@playwright/test';
-import { emptyProgress, type ProgressState } from '../../../src/progress';
+import { emptyProgress, WELT_LISTEN, type ProgressState } from '../../../src/progress';
 import { expect, openGame, snap, test } from '../helpers';
 
 type GmaWindow = { __gma: { setzeFortschritt(s: ProgressState): void } };
@@ -91,5 +91,39 @@ test('Meisterabzeichen (SP-8): Bedingungen im Buch, Einblendung beim Erreichen',
   await page.getByTestId('buch-tab-auszeichnungen').click();
   await expect(page.getByTestId('buch-meister')).toHaveAttribute('data-erreicht', 'ja');
   await expect(page.getByTestId('buch-meister-bedingungen').locator('[data-erfuellt="nein"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Meisterabzeichen der Welten 2 bis 4 und Gesamtauszeichnung (MB-1)', async ({ page }) => {
+  const errors = await openGame(page, '', null);
+  await setze(page, emptyProgress());
+  await page.keyboard.press('KeyB');
+  await page.getByTestId('buch-tab-auszeichnungen').click();
+  // Unbekannte Welten bleiben verborgen (N36).
+  await expect(page.getByTestId('buch-meister-termstadt')).toHaveCount(0);
+  await expect(page.getByTestId('buch-gesamt')).toHaveText('○ Gesamtauszeichnung: 0 von 4 Meisterabzeichen');
+  await page.keyboard.press('Escape');
+
+  const alle = Object.fromEntries(Object.keys(emptyProgress().teachers).map((id) => [id, { found: true, stars: [true, true, true] as const, special: true }]));
+  const letzter = WELT_LISTEN.wurzelburg.specialPlaces.at(-1)!;
+  await setze(page, {
+    xp: 40000,
+    teachers: alle as unknown as ProgressState['teachers'],
+    places: Object.values(WELT_LISTEN).flatMap((w) => w.specialPlaces).filter((p) => p !== letzter),
+  });
+  await page.keyboard.press('KeyB');
+  await page.getByTestId('buch-tab-auszeichnungen').click();
+  for (const w of ['', '-termstadt', '-achsenburg']) await expect(page.getByTestId(`buch-meister${w}`)).toHaveAttribute('data-erreicht', 'ja');
+  await expect(page.getByTestId('buch-meister-wurzelburg')).toHaveAttribute('data-erreicht', 'nein');
+  await expect(page.getByTestId('buch-meister-wurzelburg-bedingungen').locator('[data-erfuellt="nein"]')).toHaveText(['○ Besondere Orte: 14 von 15']);
+  await expect(page.getByTestId('buch-gesamt')).toHaveText('○ Gesamtauszeichnung: 3 von 4 Meisterabzeichen');
+  await page.keyboard.press('Escape');
+
+  await page.evaluate((id) => (window as unknown as { __gma: { entdeckeOrt(id: string): void } }).__gma.entdeckeOrt(id), letzter);
+  await expect(page.getByTestId('einblendung-text')).toHaveText('Meisterabzeichen Wurzelburg!', { timeout: 15_000 });
+  await expect(page.getByTestId('einblendung-text')).toHaveText('Gesamtauszeichnung: alle vier Meisterabzeichen!', { timeout: 15_000 });
+  await page.keyboard.press('KeyB');
+  await page.getByTestId('buch-tab-auszeichnungen').click();
+  await expect(page.getByTestId('buch-gesamt')).toHaveAttribute('data-erreicht', 'ja');
   expect(errors).toEqual([]);
 });

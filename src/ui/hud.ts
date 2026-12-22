@@ -504,6 +504,9 @@ export class Hud {
       case 'abgebrochen':
         this.einblendungen?.zeigen([{ text: 'Spezialmission abgebrochen', zusatz: 'Du kannst sie bei der Lehrkraft neu starten.' }]);
         break;
+      case 'aufgaben_abgebrochen':
+        this.einblendungen?.zeigen([{ text: 'Die Aufgaben sind noch offen.', zusatz: 'Geh ein Stück weg und komm zurück, dann starten sie neu.', gruppe: 'spezial-schritt' }]);
+        break;
       case 'aufgaben':
         this.spezialAufgabenStarten(m.providerId, m.definition);
         break;

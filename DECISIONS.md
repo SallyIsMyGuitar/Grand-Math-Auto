@@ -1861,3 +1861,10 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | RT-E2 | Der Name „Grand Math Auto“ bleibt. | keine Umbenennung |
 | RT-E3 | Vergleiche mit einem anderen Spiel werden aus den beschreibenden Dokumenten entfernt. Dieses Register, wörtliche Aufträge und Herkunftsnachweise der Bilder bleiben unverändert. | `README.md`, `GDD.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `WORLD_ZAHLENHEIM.md`, `ASSET_PRODUCTION.md` |
 | RT-1 | Umsetzung nach Go des Game Directors: Rechtsseiten, Lizenztexte und „Bank“ statt „Sparkasse“. Impressum und Datenschutz erscheinen erst mit vollständigen Angaben, damit keine Platzhalter veröffentlicht werden. Texte ohne rechtliche Prüfung. | `src/rechtliches/`, `scripts/viteRechtsseiten.ts`, `scripts/verify-prod-build.mjs` |
+
+## Durchspielbarkeit und Meisterabzeichen (MB-1, 22.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| MB-A1 | Auftrag des Game Directors vom 22.12.2026: „Sicherstellen, dass alle Missionen bis zum Meisterabzeichen vollständig durchspielbar sind“ und „Alle kritischen Fehler beseitigen und einen unabhängigen Abschlussreview durchführen“. | – |
+| MB-1 | Umsetzung: Meisterabzeichen je Welt nach N41 und Gesamtauszeichnung nach N26. **Ersetzt den zweiten Teil von W34-E4** (Abzeichen nur für Zahlenheim). Keine zusätzlichen XP. | `src/progress/model.ts`, `src/ui/abenteuerbuch.ts` |
+| MB-2 | **Annahme von Claude:** Auch im Reiter „Auszeichnungen“ erscheinen nur bekannte Welten (wie W-E8, N36); die Gesamtauszeichnung zeigt „x von 4“. | `src/ui/abenteuerbuch.ts` |

@@ -8,8 +8,9 @@ import { BEGEBENHEITEN } from '../leben/begebenheiten';
 import { getTeacher } from '../characters';
 import {
   hasMasterBadge,
-  MEISTER_ZIEL,
+  meisterAnzahl,
   meisterFortschritt,
+  meisterZiel,
   nextRank,
   RANKS,
   rankFor,
@@ -284,6 +285,27 @@ export class Abenteuerbuch {
     return [canvas, el('p', { class: 'buch-legende', 'data-testid': 'buch-legende', text: this.karte.legende })];
   }
 
+  /** SP-8, MB-1: Meisterabzeichen einer Welt mit den vier Bedingungen einzeln (N26, N41, K-Q). */
+  private meister(s: ProgressState, w: WeltId): Node[] {
+    const ist = meisterFortschritt(s, w);
+    const soll = meisterZiel(w);
+    const erreicht = hasMasterBadge(s, w);
+    const id = w === 'zahlenheim' ? 'buch-meister' : `buch-meister-${w}`;
+    const bedingung = (titel: string, k: keyof typeof soll): HTMLElement =>
+      el('li', { 'data-erfuellt': ist[k] >= soll[k] ? 'ja' : 'nein', text: `${ist[k] >= soll[k] ? '✓' : '○'} ${titel}: ${ist[k]} von ${soll[k]}` });
+    return [
+      el('p', { 'data-testid': id, 'data-erreicht': erreicht ? 'ja' : 'nein', text: erreicht ? `★ Meisterabzeichen ${WELT_NAMEN[w]}: erreicht!` : `○ Meisterabzeichen ${WELT_NAMEN[w]}: noch nicht erreicht` }),
+      el(
+        'ul',
+        { class: 'buch-zahlen', 'data-testid': `${id}-bedingungen` },
+        bedingung('Lehrkräfte gefunden', 'lehrkraefte'),
+        bedingung('Sterne', 'sterne'),
+        bedingung('Spezialmissionen', 'spezialmissionen'),
+        bedingung('Besondere Orte', 'besondereOrte'),
+      ),
+    ];
+  }
+
   private auszeichnungen(s: ProgressState): Node[] {
     const rang = rankFor(s.xp);
     const raenge = el('ol', { class: 'buch-raenge', 'data-testid': 'buch-raenge' });
@@ -291,25 +313,17 @@ export class Abenteuerbuch {
       const erreicht = r.nummer <= rang.nummer;
       raenge.append(el('li', { class: erreicht ? 'buch-erreicht' : 'buch-offen', 'data-erreicht': erreicht ? 'ja' : 'nein', text: `${erreicht ? '✓' : '○'} ${r.titel} · ab ${r.abXp} XP` }));
     }
-    const meister = hasMasterBadge(s);
-    // SP-8: die vier Bedingungen einzeln mit Stand (N26, N41, K-Q).
-    const f = meisterFortschritt(s);
-    const bedingung = (titel: string, ist: number, soll: number): HTMLElement =>
-      el('li', { 'data-erfuellt': ist >= soll ? 'ja' : 'nein', text: `${ist >= soll ? '✓' : '○'} ${titel}: ${ist} von ${soll}` });
+    const abzeichen = meisterAnzahl(s);
     return [
       el('h3', { text: 'Ränge' }),
       raenge,
       el('h3', { text: 'Abzeichen' }),
-      el('p', { 'data-testid': 'buch-meister', 'data-erreicht': meister ? 'ja' : 'nein', text: meister ? '★ Meisterabzeichen Zahlenheim: erreicht!' : '○ Meisterabzeichen Zahlenheim: noch nicht erreicht' }),
-      el(
-        'ul',
-        { class: 'buch-zahlen', 'data-testid': 'buch-meister-bedingungen' },
-        bedingung('Lehrkräfte gefunden', f.lehrkraefte, MEISTER_ZIEL.lehrkraefte),
-        bedingung('Sterne', f.sterne, MEISTER_ZIEL.sterne),
-        bedingung('Spezialmissionen', f.spezialmissionen, MEISTER_ZIEL.spezialmissionen),
-        bedingung('Besondere Orte', f.besondereOrte, MEISTER_ZIEL.besondereOrte),
-      ),
-      el('p', { 'data-testid': 'buch-gesamt', text: '○ Gesamtauszeichnung: alle vier Meisterabzeichen (weitere Welten folgen)' }),
+      ...this.welten(s).flatMap((w) => this.meister(s, w)),
+      el('p', {
+        'data-testid': 'buch-gesamt',
+        'data-erreicht': abzeichen === WELT_IDS.length ? 'ja' : 'nein',
+        text: abzeichen === WELT_IDS.length ? '★ Gesamtauszeichnung: alle vier Meisterabzeichen erreicht!' : `○ Gesamtauszeichnung: ${abzeichen} von ${WELT_IDS.length} Meisterabzeichen`,
+      }),
       el('h3', { text: 'Besondere Auszeichnungen' }),
       el('p', {
         'data-testid': 'buch-volltreffer',

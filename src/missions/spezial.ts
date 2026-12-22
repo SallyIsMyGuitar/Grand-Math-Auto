@@ -124,6 +124,8 @@ export type SpezialMeldung =
   | { readonly art: 'gefunden'; readonly mission: Spezialmission; readonly text: string }
   | { readonly art: 'gespraech'; readonly mission: Spezialmission; readonly gespraech: Gespraech; readonly finale?: boolean }
   | { readonly art: 'aufgaben'; readonly mission: Spezialmission; readonly definition: MissionDefinition; readonly providerId: string }
+  /** MB-1: Aufgaben des Schritts abgebrochen; sie starten beim nächsten Hineinkommen erneut. */
+  | { readonly art: 'aufgaben_abgebrochen'; readonly mission: Spezialmission }
   | { readonly art: 'abgeschlossen'; readonly mission: Spezialmission }
   | { readonly art: 'abgebrochen'; readonly mission: Spezialmission };
 
@@ -280,6 +282,7 @@ export class SpezialMotor {
     // abgebrochen. Neu gestartet wird erst beim nächsten Hineinkommen (`imZiel` bleibt gesetzt).
     if (l.aufgabenLaufen) {
       l.aufgabenLaufen = false;
+      this.melden({ art: 'aufgaben_abgebrochen', mission: l.mission });
       return;
     }
     if (l.gespraechOffen) return;

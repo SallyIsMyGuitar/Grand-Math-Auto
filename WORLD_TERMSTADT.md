@@ -52,7 +52,7 @@ Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.
 - **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
 - **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
 - **Innenräume (W2-7):** Alle 24 beschrifteten Gebäude sind betretbar, dazu die Kuppel der Sternwarte und zwei Türme der Stadtmauer (Geheimgang, Brückenkeller). Je Raum eine Person mit Auftrag aus Familien der Jahrgangsstufen 5/6 (Niveau 1, ohne Stern) und ein Gast. Quelle: `src/interiors/orteTermstadt.ts`, `src/interiors/roomsWelten.ts`.
-- **Noch nicht enthalten:** Fähre, Kräne, Unterführung, Funkantenne, eigene Belohnungsspiele und Begebenheiten, Meisterabzeichen.
+- **Noch nicht enthalten:** Fähre, Kräne, Unterführung, Funkantenne, eigene Belohnungsspiele und Begebenheiten.
 
 ## 3. Größenrichtwerte (W-E6)
 | Größe | Richtwert | Zum Vergleich Zahlenheim |
