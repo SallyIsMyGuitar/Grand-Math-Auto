@@ -97,3 +97,30 @@ describe('O-5: Porträts aller Lehrkräfte', () => {
     }
   });
 });
+
+describe('PP-1: Platzhalter-Porträts der neuen Lehrkräfte (Welten 2 bis 4)', () => {
+  it('jede Lehrkraft jeder Welt hat ein 128 × 128-Porträt in portraits.ts; Platzhalter sind Byte-Kopien aus art/portraet, deckend und nur in Palette v2', async () => {
+    const { ALLE_LEHRKRAEFTE, personVon } = await import('../../src/progress/welten');
+    const { Img } = await import('../../scripts/assets/lib/image.mjs' as string);
+    const { RGB_TO_ID } = await import('../../scripts/assets/lib/palette.mjs' as string);
+    const quelltext = readFileSync(join(ROOT, 'src/ui/portraits.ts'), 'utf8');
+    const personen = [...new Set(ALLE_LEHRKRAEFTE.map(personVon))];
+    expect(personen).toHaveLength(20);
+    let platzhalter = 0;
+    for (const id of personen) {
+      expect(quelltext, id).toContain(`'${id}':`);
+      const datei = new RegExp(`art/atlas/(zh_por_${id}_v\\d+\\.png)`).exec(quelltext)?.[1];
+      expect(datei, id).toBeDefined();
+      if (!datei!.endsWith('_v0.png')) continue;
+      platzhalter++;
+      const pfad = join(ROOT, 'art/atlas', datei!);
+      expect(readFileSync(pfad).equals(readFileSync(join(ROOT, 'art/portraet', datei!))), id).toBe(true);
+      const bild = Img.read(pfad);
+      expect([bild.w, bild.h], id).toEqual([128, 128]);
+      let fremd = 0;
+      for (let i = 0; i < bild.d.length; i += 4) if (bild.d[i + 3] !== 255 || !RGB_TO_ID.has(`${bild.d[i]},${bild.d[i + 1]},${bild.d[i + 2]}`)) fremd++;
+      expect(fremd, id).toBe(0);
+    }
+    expect(platzhalter).toBe(12);
+  });
+});
