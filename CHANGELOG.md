@@ -5,6 +5,7 @@
 - D01: README, TASKS, TASK_GENERATORS und Codekommentare weisen den Stand von Aufgabenfamilien, Kompetenzen und Aufträgen getrennt aus. Keine neue fachliche Freigabe.
 - D02: Neuer Browsertest `spielsystem-durchlauf.spec.ts` (Fehlversuch, Hinweis, Weltenwechsel, Code in neuem Tab). Aussagegrenzen der Durchspieltests in `TESTING.md`.
 - D03: Die Overlay-Tests leiten die Familien aus der Registry ab und prüfen jetzt 129 statt 25; `eingeben.ts` beherrscht alle Antwortformen.
+- Dabei gefunden und behoben: Beim Antippgitter (`M05-GW-11`, `M06-GW-15`) blieb in WebKit der erste Tipp auf „Hilfe“ wirkungslos, solange das Gitter den Fokus hatte (`overlay.ts`).
 
 ## Unveröffentlicht – Veröffentlichung auf Pages repariert (22.12.2026)
 - `pages.yml` stellt im Build ImageMagick 6 bereit, auf derselben Runner-Version und mit denselben Testvariablen wie der Job `checks`. Ohne das Werkzeug scheiterte der Porträt-Test mit „PNG nicht lesbar“, obwohl die Bilder in Ordnung sind.

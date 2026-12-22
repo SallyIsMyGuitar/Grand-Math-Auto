@@ -561,7 +561,9 @@ export class TaskOverlay {
       },
       { signal },
     );
-    for (const ev of ['focus', 'blur'] as const) feld.addEventListener(ev, () => this.refresh(), { signal });
+    // Nur das Gitter auffrischen: `refresh` ersetzt den Text der Hilfe-Taste. Geschieht das beim Tipp auf die Taste (Gitter verliert
+    // den Fokus), verwirft WebKit den Klick.
+    for (const ev of ['focus', 'blur'] as const) feld.addEventListener(ev, () => this.refreshGrid(this.inputOpen), { signal });
     this.pickStatus = el('p', { class: 'gma-ov-pick-hint', attrs: { role: 'status', 'aria-live': 'polite', 'data-ov': 'pick-status' } });
     return el('div', { class: 'gma-ov-grid-box' }, this.pickStatus, feld, this.clearPicksButton(punkte.length === 1 ? 'Punkt entfernen' : 'Punkte entfernen'));
   }
