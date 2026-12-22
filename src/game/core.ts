@@ -6,6 +6,8 @@ import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
 import { LebenSim, tierSatz } from '../leben';
+import { MIA_ID, MIA_NAME, MIA_PLATZ, MIA_RADIUS, Mia } from '../tutorial/mia';
+import { MIA_TIPPS } from '../tutorial/texte';
 import { BEGEBENHEIT_PREFIX, Begebenheiten } from '../leben/begebenheiten';
 import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
@@ -136,6 +138,8 @@ export interface GameCoreOptions {
   leben?: boolean;
   /** BE-4: kleine Begebenheiten (nur Zahlenheim); Standard wie `leben`. */
   begebenheiten?: boolean;
+  /** TU-2: Mia am Marktbrunnen (nur Zahlenheim); Standard aus. */
+  mia?: boolean;
   /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, nur auf der Karte Zahlenheim. */
   belohnung?: boolean;
 }
@@ -201,6 +205,8 @@ export class GameCore {
   readonly leben: LebenSim | null;
   /** BE-4: kleine Begebenheiten mit ihren Personen; null außerhalb Zahlenheims oder ohne Option. */
   readonly begebenheiten: Begebenheiten | null;
+  /** TU-2: Mia führt durch die Einführung und gibt danach Tipps; null ohne Option. */
+  readonly mia: Mia | null;
   /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer außerhalb Zahlenheims. */
   readonly belohnungsPosten: readonly Provider[];
   /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
@@ -216,8 +222,10 @@ export class GameCore {
       const ort = spec?.places?.find((p) => p.id === t.ortId);
       return ort ? [{ id: zugangsAnbieter(t.ortId), kind: 'raetsel' as const, displayName: t.name, x: ort.x, y: ort.y, greeting: t.text, concealed: true }] : [];
     });
+    this.mia = options.mia && spec?.id === 'zahlenheim' ? new Mia() : null;
     const r = VERKAEUFER_RADIUS;
     const vendorRects = this.marketVendors.map(({ provider: p }) => ({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }));
+    if (this.mia) vendorRects.push({ x: MIA_PLATZ.x - r, y: MIA_PLATZ.y - r, w: 2 * r, h: 2 * r });
     const lanes = spec && (options.traffic || options.pedestrians) ? buildLaneGraph(spec) : null;
     this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount) : null;
     const withPeople = options.pedestrians ?? options.traffic ?? false;
@@ -409,6 +417,7 @@ export class GameCore {
     const onFoot = this.mode === 'onFoot' && this.interiorId === null ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
     this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
     this.football?.step(dt, onFoot);
+    this.mia?.step(dt, onFoot);
     this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
     this.traffic?.step(dt, this.trafficObstacles());
     if (this.interiorId === null) this.begebenheiten?.update(this.player.x, this.player.y);
@@ -438,6 +447,7 @@ export class GameCore {
   private dynamicBodies(): { x: number; y: number; r: number }[] {
     const vendors = this.marketVendors.map(({ provider: p }) => ({ x: p.x, y: p.y, r: VERKAEUFER_RADIUS }));
     for (const b of this.begebenheiten?.personen ?? []) vendors.push({ x: b.person.x, y: b.person.y, r: VERKAEUFER_RADIUS });
+    if (this.mia) vendors.push({ x: this.mia.x, y: this.mia.y, r: MIA_RADIUS });
     return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
   }
 
@@ -447,9 +457,15 @@ export class GameCore {
    */
   private softColliders(): Colliders | undefined {
     const soft = vehicleSoftColliders(this.map);
-    if (!this.traffic && !this.pedestrians && !this.leben) return soft;
+    if (!this.traffic && !this.pedestrians && !this.leben && !this.mia) return soft;
     const base: readonly Rect[] = soft === undefined ? [] : 'rects' in soft ? soft.rects : soft;
-    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? [])];
+    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? []), ...this.miaRechteck()];
+  }
+
+  /** TU-2: Fahrzeuge halten vor Mia an wie vor einer Lehrkraft. */
+  private miaRechteck(): Rect[] {
+    const m = this.mia;
+    return m ? [{ x: m.x - MIA_RADIUS, y: m.y - MIA_RADIUS, w: 2 * MIA_RADIUS, h: 2 * MIA_RADIUS }] : [];
   }
 
   /**
@@ -492,6 +508,7 @@ export class GameCore {
       for (const off of [-half, 0, half]) out.push({ x: v.x + cos * off, y: v.y + sin * off, r, kind });
     }
     for (const p of this.providers) out.push({ x: p.x, y: p.y, r: TEACHER_OBSTACLE_RADIUS, kind: 'static' });
+    if (this.mia) out.push({ x: this.mia.x, y: this.mia.y, r: MIA_RADIUS, kind: 'static' });
     // Fußgänger halten den Verkehr nur auf dem Überweg auf (Z18).
     for (const c of this.pedestrians?.trafficBlockers() ?? []) out.push({ x: c.x, y: c.y, r: PEDESTRIAN_RADIUS, kind: 'pedestrian' });
     return out;
@@ -687,6 +704,7 @@ export class GameCore {
       if (!near(b.person.x, b.person.y)) continue;
       out.push({ id: BEGEBENHEIT_PREFIX + b.id, kind: 'passant', displayName: b.person.name, x: b.person.x, y: b.person.y, greeting: this.begebenheiten!.satz(b.id) });
     }
+    if (this.mia && near(this.mia.x, this.mia.y)) out.push({ id: MIA_ID, kind: 'passant', displayName: MIA_NAME, x: this.mia.x, y: this.mia.y, greeting: '' });
     return out;
   }
 
@@ -715,7 +733,9 @@ export class GameCore {
       if (provider.id.startsWith(TIER_PREFIX)) this.leben?.tiere.talkTo(provider.id.slice(TIER_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(BEGEBENHEIT_PREFIX)) this.begebenheiten?.angesprochen(provider.id.slice(BEGEBENHEIT_PREFIX.length));
     }
-    this.pendingInteraction = { provider, firstDiscovery };
+    // TU-2: Mias Tipp erst beim Ansprechen weiterzählen (die Anbieterliste entsteht bei jeder Abfrage neu).
+    const wer = provider.id === MIA_ID && this.mia ? { ...provider, greeting: this.mia.naechsterTipp(MIA_TIPPS) } : provider;
+    this.pendingInteraction = { provider: wer, firstDiscovery };
   }
 
   /** Steht eine ausgelöste Interaktion an? Solange ja, führt step() nichts aus. */

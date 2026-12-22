@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Einführung mit Mia (TU-A2, TU-E5 bis TU-E9, 21.12.2026, 0.9.0-prototype unverändert)
+- Das Tutorial ist jetzt Teil der Spielwelt: Mia, ein Kind aus Zahlenheim, winkt am Brunnen, läuft zu Frau Bruchmann voraus, freut sich über die XP, schenkt das Abenteuerbuch und erklärt den Spielstandscode. Sprechblase über ihrem Kopf statt Kasten „Schritt n von 7“.
+- Erster Auftrag ohne Auswahl (3 Aufgaben, Stufe 1), eine Eingabezeile im Aufgabenfenster bis zur ersten richtigen Antwort.
+- Nach der Einführung steht Mia am Brunnen und gibt Tipps. „Einführung überspringen“ und Menüpunkt „Einführung ansehen“.
+- Der XP-Balken füllt sich nach jedem Auftrag erst bei der Rückkehr in die Stadt.
+- Behoben: Ausgeblendete Stufenwahl im Dialog blieb wegen fehlender CSS-Regel sichtbar, sobald sie Einträge hatte.
+- Tests: `tests/unit/tutorial.test.ts` und E2E `spielsystem-tutorial.spec.ts` neu gefasst, `spielsystem-neubeginn.spec.ts` angepasst.
+
 ## Unveröffentlicht – Anforderungsniveau Zahlenheim (AN-1, 21.12.2026, 0.9.0-prototype unverändert)
 - Alle 41 Generatorfamilien gegen LehrplanPLUS Realschule 5/6 und die Zielgruppe Jahrgangsstufe 7 geprüft. Themen passen; zu leichte, triviale oder unnötig sperrige Aufgaben angepasst (AN-E1 bis AN-E6), abgenommen AN-F1.
 - Ganze Zahlen verlangen negative Zahlen, neue Sachaufgaben Quiz, Konto, Tauchboot und Kühlraum; Brüche mit Hauptnenner höchstens 60; Größen in Kommaschreibweise und mit Einheiten derselben Größenart; Flächen aus Kästchen mit 2 bis 5 cm Kantenlänge; Diagrammvergleich mit drei Werten; Radien und Preise mit Komma.

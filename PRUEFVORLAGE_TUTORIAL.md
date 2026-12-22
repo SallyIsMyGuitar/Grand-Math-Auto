@@ -1,85 +1,81 @@
-# Prüfvorlage Tutorial am Spielanfang (TU-E1 bis TU-E4)
+# Prüfvorlage Einführung mit Mia (TU-A2, TU-E5 bis TU-E9)
 
-Stand: 20.12.2026 · Status: **zur Abnahme durch den Game Director** (Texte, Reihenfolge, Ersthinweise). Quelle der Texte: `src/tutorial/texte.ts`. Screenshots: Projektordner `tutorial/`.
+Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 (TU-F1)**. Ersetzt die Prüfvorlage vom 20.12.2026. Quelle der Texte: `src/tutorial/texte.ts`. Bilder: Projektordner `tutorial/v2/`.
 
-Rahmen: Zahlenheim, neues Spiel ohne Spielstandscode; jederzeit „Tutorial überspringen“, „Ausblenden“; im Menü „Tutorial ansehen“. Kopfzeile jeder Sprechblase: „Tutorial · Schritt n von 7“.
+## Mias Sätze
 
-## Schritte
+### Begrüßung am Brunnen
+*Mia winkt am Brunnen. Weiter, wenn die Spielfigur bei ihr ist.*
 
-### 1 – Laufen
-- **iPad:** Willkommen in Zahlenheim! Leg den Daumen auf den Joystick links unten und schieb ihn in eine Richtung, um zu laufen.
-- **Rechner:** Willkommen in Zahlenheim! Lauf mit W, A, S, D oder mit den Pfeiltasten.
-- **Weiter, wenn:** etwa drei Figurenbreiten gelaufen
-- **Hervorgehoben:** joystick
+- Hallo! Du bist neu hier, oder? Komm mal zu mir!
 
-### 2 – Lehrkraft finden
-- **iPad:** Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und tippe auf „Sprechen“.
-- **Rechner:** Der orange Pfeil an deiner Figur führt dich zu Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Stell dich neben sie und drück E zum Sprechen.
-- **Weiter, wenn:** Gespräch mit einer Lehrkraft geöffnet
-- **Hervorgehoben:** action1
+### Mitgehen
+*Mia läuft voraus.*
 
-### 3 – Auftrag annehmen
-- **iPad:** Lehrkräfte haben Aufträge für dich. Wähle für den Anfang den Kurzauftrag mit 3 Aufgaben und tippe auf „Annehmen“.
-- **Rechner:** Lehrkräfte haben Aufträge für dich. Wähle für den Anfang den Kurzauftrag mit 3 Aufgaben und klick auf „Annehmen“.
-- **Weiter, wenn:** Auftrag angenommen (Dialog ohne Annahme geschlossen → zurück)
-- **Hervorgehoben:** dialog-size-3, dialog-accept
+- Ich bin Mia. Komm mit! Da vorne ist Frau Bruchmann, die kann immer Hilfe brauchen.
 
-### 4 – Aufgabe lösen (im Aufgabenfenster)
-- **iPad:** Tippe deine Lösung ins Tastenfeld. Für einen Bruch: Bruchtaste, Zähler, mit ▼ in den Nenner, dann „=“. Stimmt es nicht, darfst du es noch einmal versuchen oder dir Hilfe holen.
-- **Rechner:** Tippe deine Lösung ein, einen Bruch zum Beispiel als 3/4. Mit Enter prüfst du. Stimmt es nicht, darfst du es noch einmal versuchen oder dir Hilfe holen.
-- **Weiter, wenn:** alle Aufgaben bearbeitet (Abbruch → zurück zu 2)
+### Mia wartet
+*Die Spielfigur bleibt länger zurück.*
 
-### 5 – Belohnung (Ergebnisübersicht)
-- **iPad:** Geschafft! Für jeden Auftrag bekommst du XP. Mit genug XP steigst du im Rang auf, und ein Stern schaltet die nächste Stufe frei. Tippe auf „Weiterspielen“.
-- **Rechner:** Geschafft! Für jeden Auftrag bekommst du XP. Mit genug XP steigst du im Rang auf, und ein Stern schaltet die nächste Stufe frei. Klick auf „Weiterspielen“.
-- **Weiter, wenn:** „Weiterspielen“
+- Hier bin ich! Kommst du?
 
-### 6 – Abenteuerbuch öffnen
-- **iPad:** Jetzt schauen wir ins Abenteuerbuch. Tippe oben rechts auf das Buch.
-- **Rechner:** Jetzt schauen wir ins Abenteuerbuch. Drück B oder klick oben rechts auf das Buch.
-- **Weiter, wenn:** Buch offen
-- **Hervorgehoben:** buch-button
+### Bei Frau Bruchmann
+*Mia ist bei Frau Bruchmann angekommen. Weiter, wenn der Auftrag angenommen ist.*
 
-### 6 – Abenteuerbuch ansehen
-- **iPad:** Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch, wenn du fertig bist.
-- **Rechner:** Hier findest du deinen Rang, alle Lehrkräfte und die Karte von Zahlenheim. Schließ das Buch (B oder Esc), wenn du fertig bist. Mit M kommst du jederzeit direkt zur Karte.
-- **Weiter, wenn:** Buch geschlossen
+- **iPad:** Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und tippe auf „Sprechen“.
+- **Rechner:** Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und drück E.
 
-### 7 – Menü öffnen
-- **iPad:** Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Tippe oben rechts auf das Menü.
-- **Rechner:** Ganz wichtig: Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Drück Esc oder klick oben rechts auf das Menü.
-- **Weiter, wenn:** Menü offen
-- **Hervorgehoben:** menu-button
+### XP
+*Zurück in der Stadt, der XP-Balken füllt sich. Weiter mit „Weiter“.*
 
-### 7 – Spielstand sichern
-- **iPad:** Tippe auf „Spielstand sichern“.
-- **Rechner:** Klick auf „Spielstand sichern“.
-- **Weiter, wenn:** Code angezeigt (Menü geschlossen → zurück)
-- **Hervorgehoben:** menu-save
+- Geschafft! Schau mal oben links: Für Aufträge bekommst du XP. Ist der Balken voll, steigst du im Rang auf.
 
-### 7 – Code ablegen (mit „Fertig“)
-- **iPad:** Das ist dein Code. Kopier ihn oder schreib ihn ab, aber ohne deinen Namen. Beim nächsten Mal lädst du ihn auf dem Startbildschirm. Viel Spaß in Zahlenheim!
-- **Rechner:** Das ist dein Code. Kopier ihn oder schreib ihn ab, aber ohne deinen Namen. Beim nächsten Mal lädst du ihn auf dem Startbildschirm. Viel Spaß in Zahlenheim!
-- **Weiter, wenn:** „Fertig“ oder Menü geschlossen
-- **Hervorgehoben:** save-copy
+### Abenteuerbuch als Geschenk
+*Der Buch-Knopf erscheint. Weiter, wenn das Buch geöffnet und geschlossen wurde.*
 
-## Ersthinweise (einmalig, nur in einem neuen Spiel)
+- **iPad:** Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Tippe oben rechts auf das Buch.
+- **Rechner:** Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Drück B oder klick oben rechts auf das Buch.
 
-### Erstes Fahrzeug in Reichweite
-- **Titel:** Ein Fahrzeug!
-- **iPad:** Tippe auf „Einsteigen“. Gas, Bremse und Aussteigen findest du dann rechts unten.
-- **Rechner:** E: Einsteigen und Aussteigen · W: Gas · S oder Leertaste: Bremsen · A/D: Lenken
+### Spielstandscode
+*Weiter, wenn der Code im Menü angezeigt und das Menü geschlossen wurde.*
 
-### Erster Innenraum
-- **Titel:** Du bist drinnen!
-- **iPad:** Hier warten oft Aufgaben. Zum Hinausgehen läufst du wieder durch die Tür.
-- **Rechner:** Hier warten oft Aufgaben. Zum Hinausgehen läufst du wieder durch die Tür.
+- **iPad:** Jetzt noch etwas Wichtiges: Dein Fortschritt bleibt nur mit deinem Code erhalten. Tippe oben rechts auf das Menü und dann auf „Spielstand sichern“.
+- **Rechner:** Jetzt noch etwas Wichtiges: Dein Fortschritt bleibt nur mit deinem Code erhalten. Drück Esc und klick dann auf „Spielstand sichern“.
 
-## Beim Überspringen
-- Einblendung „Tutorial übersprungen“, Zusatz „Du findest es jederzeit im Menü.“
+### Abschied
+*Weiter mit „Weiter“.*
 
-## Abnahme
-- [ ] Texte passen für Jgst. 5/6
-- [ ] Reihenfolge und Umfang passen
-- [ ] Ersthinweise passen
-- [ ] Auf einem echten iPad durchgespielt
+- Ab jetzt findest du dich allein zurecht. Hol dir bei Frau Bruchmann deinen ersten Stern oder besuch Herrn Winkel am Brunnen. Dort findest du auch mich, wenn du einen Tipp brauchst.
+
+### Abschied mit Stern
+*Statt des vorigen Satzes, wenn der erste Auftrag schon einen Stern gebracht hat.*
+
+- Ab jetzt findest du dich allein zurecht. Versuch bei Frau Bruchmann Stufe 2 oder besuch Herrn Winkel am Brunnen. Dort findest du auch mich, wenn du einen Tipp brauchst.
+
+## Frau Bruchmann beim ersten Auftrag
+
+- **Begrüßung:** Du bist neu hier? Dann hilf mir gleich mal: drei Bruchaufgaben, dann kann der Ofen an. Und keine Sorge: Wenn etwas nicht stimmt, probierst du es einfach noch einmal.
+- **Auftrag:** Dein erster Auftrag: Bruchrechnung · 3 Aufgaben
+
+## Eingabezeile im Aufgabenfenster (bis zur ersten richtigen Antwort)
+
+| Aufgabentyp | iPad | Rechner |
+|---|---|---|
+| Zahl | Tippe deine Lösung ins Tastenfeld. Mit „=“ prüfst du. | Tippe deine Lösung ein. Mit Enter prüfst du. |
+| Bruch | Bruch eingeben: Bruchtaste, Zähler, ▼, Nenner. Mit „=“ prüfst du. | Bruch eingeben: zum Beispiel 3/4 tippen. Mit Enter prüfst du. |
+| Auswahl | Tippe auf die richtige Antwort und dann auf „Antwort prüfen“. | Klick auf die richtige Antwort und dann auf „Antwort prüfen“. |
+
+## Mias Tipps am Brunnen (reihum)
+
+1. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Bei jeder übst du etwas anderes.
+2. In viele Häuser kannst du hineingehen. Lauf einfach durch die Tür.
+3. Du musst nicht alles zu Fuß gehen. Stell dich neben ein geparktes Fahrzeug und steig ein.
+4. Hol dir bei einer Lehrkraft einen Stern. Dann hat sie einen besonderen Auftrag für dich.
+5. Manche Leute haben ein gelbes Ausrufezeichen über dem Kopf. Die brauchen deine Hilfe.
+6. Sichere ab und zu deinen Spielstand im Menü. Ohne Code ist alles weg, wenn du das Spiel schließt.
+
+## Einblendungen
+
+- **Einführung übersprungen:** Du findest sie jederzeit im Menü. Mia hilft dir am Brunnen.
+- **Ein Fahrzeug!** iPad: Tippe auf „Einsteigen“. Gas, Bremse und Aussteigen findest du dann rechts unten. Rechner: E: Einsteigen und Aussteigen · W: Gas · S oder Leertaste: Bremsen · A/D: Lenken *(unverändert)*
+- **Du bist drinnen!** iPad: Hier warten oft Aufgaben. Zum Hinausgehen läufst du wieder durch die Tür. Rechner: Hier warten oft Aufgaben. Zum Hinausgehen läufst du wieder durch die Tür. *(unverändert)*

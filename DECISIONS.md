@@ -1798,6 +1798,17 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | FA-E5 | (F4) Das Aussehen steht im Spielstandscode, **Version 4** (18 Bit Figur + 4 reservierte Bit, 140 Bit = 28 Zeichen in sieben Vierergruppen). Version 4 wird nur bei einer von der Standardfigur abweichenden Figur geschrieben; sonst bleibt der kürzere Code (Version 2 bzw. 3). Codes der Versionen 1–3 bleiben gültig und laden die Standardfigur. Die Figur gilt als zu sichernder Fortschritt (Hinweis „nicht gesichert“), zählt aber nicht gegen ein neues Spiel (Tutorial). | `src/progress/code.ts`, `model.ts`; `SPIELSYSTEM.md` 4.2 |
 | FA-E6 | Grafikspeicher: Es lebt genau eine Spielertextur (rund 0,9 MB); beim Wechsel wird sie ersetzt und die alte freigegeben. Das Fahrrad mit Fahrer zeigt Oberteil- und Haarfarbe sowie die Mütze nur bei der Frisur „Schirmmütze“. Review durch Claude, nicht unabhängig (M-E9). | `glattFiguren.ts`, `glattFahrzeuge.ts` |
 
+## Einführung mit Mia (21.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| TU-A2 | Auftrag des Game Directors vom 21.12.2026: „implementiere das tutorial besser in das spiel“. Go zur vorgelegten Skizze („go“) „Dein erster Tag in Zahlenheim“ mit der Figur Mia. | TU-2 |
+| TU-E5 | **Ersetzt die Darstellung aus TU-E1 und TU-E2:** Statt eines Kastens „Schritt n von 7“ führt Mia, ein fiktives Kind aus Zahlenheim ohne gezeichnetes Porträt, in der Spielwelt vom Brunnen zum ersten Auftrag und verabschiedet sich mit zwei Zielen. Danach steht sie am Brunnen und gibt Tipps. Freiwilligkeit, Startpunkt und freie Erkundung bleiben (N29, Z10). Der Navi-Pfeil (Ausnahme zu N28) führt zu Mia und dann zu Frau Bruchmann. | `src/tutorial/`, `src/ui/tutorial.ts`, `src/scenes/miaView.ts` |
+| TU-E6 | Der erste Auftrag steht fest (3 Aufgaben, Stufe 1). Stufen, Größen, Sterne und Spezialmission erscheinen ab dem nächsten Gespräch. Rechenaufgaben, XP-Regeln und Spielstandscode sind unverändert. | `hud.ts` |
+| TU-E7 | Das Abenteuerbuch ist Mias Geschenk nach dem ersten Auftrag; vorher sind Knopf und Tasten ohne Funktion. Überspringen gibt alles sofort frei. | `hud.ts`, `gma.tutorial.buch` |
+| TU-E8 | Der XP-Balken füllt sich nach jedem Auftrag erst bei der Rückkehr in die Stadt, damit der Zuwachs zu sehen ist (gilt auch außerhalb der Einführung). | `hud.ts` |
+| TU-E9 | Umsetzungsdetails, vom Game Director nicht gesondert entschieden: „Ausblenden“ entfällt, weil die Sprechblase nichts verdeckt, was bedient werden muss; bei offenem Dialog oder Aufgabenfenster ist „Einführung überspringen“ gesperrt und nach dem Schließen wieder da. TU-E3 (Merker nur im Tab) und TU-E4 gelten weiter. Review durch Claude, nicht unabhängig (M-E9). | TU-2 |
+| TU-F1 | Texte der Einführung (Mia, Frau Bruchmann, Eingabezeilen, Tipps, Einblendungen) am 21.12.2026 vom Game Director abgenommen, Sprechblase im Panel-Stil der Dialoge („passt“), Merge-Go zu PR #131. Der Test auf einem echten iPad steht aus. | `PRUEFVORLAGE_TUTORIAL.md` |
+
 ## Anforderungsniveau Zahlenheim (AN-1, 21.12.2026, Game Director)
 Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, Mathematik 5 und 6 (abgerufen am 21.12.2026). Vom Game Director am 21.12.2026 abgenommen (AN-F1).
 

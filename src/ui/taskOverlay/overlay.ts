@@ -42,6 +42,8 @@ export interface TaskOverlayOptions {
   readonly onReturnToWorld?: (state: MissionState) => void;
   /** Nach jeder Zustandsänderung (nur Beobachtung, keine Rückgabe). */
   readonly onStateChange?: (state: MissionState) => void;
+  /** TU-2: Eingabezeile für den ersten Auftrag; null = keine. Sie verschwindet mit der ersten richtigen Antwort. */
+  readonly eingabeHinweis?: (task: MathTask) => string | null;
 }
 
 let overlaySeq = 0;
@@ -292,6 +294,12 @@ export class TaskOverlay {
     const dock = el('div', { class: 'gma-ov-dock', attrs: { 'data-ov': 'dock' } });
     if (task.answerType !== 'single_choice') dock.append(this.buildAnswerArea(task));
     dock.append(this.feedbackEl);
+    const hinweis = this.ersteAntwortSteht ? (this.options.eingabeHinweis?.(task) ?? null) : null;
+    if (hinweis !== null) {
+      // Ersetzt die allgemeine Zeile unter dem Bruchfeld (nur eine Zeile zur Eingabe).
+      dock.querySelector('[data-ov="answer-hint"]')?.remove();
+      dock.prepend(el('p', { class: 'gma-ov-einstieg', text: hinweis, attrs: { 'data-ov': 'einstieg' } }));
+    }
     this.left.append(this.helpEl, dock);
     this.left.scrollTop = 0;
     this.shownHelp = 0;
@@ -553,6 +561,11 @@ export class TaskOverlay {
     this.renderHelp();
   }
 
+  /** TU-2: In dieser Aufgabenfolge ist noch keine Aufgabe richtig gelöst. */
+  private get ersteAntwortSteht(): boolean {
+    return !this.mission.tasks.some((t) => t.progress.result === 'solved');
+  }
+
   /** Rückmeldung zum letzten Prüfergebnis bzw. zur Musterlösung; Symbol und Text, nie nur Farbe. */
   private renderFeedback(): void {
     const f = this.feedback;
@@ -592,6 +605,7 @@ export class TaskOverlay {
       }
     }
     this.feedbackEl.dataset['state'] = state;
+    if (state === 'correct') this.left.querySelector('[data-ov="einstieg"]')?.remove();
     this.feedbackEl.replaceChildren(
       ...(state === ''
         ? []
