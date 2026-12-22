@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Rechtsseiten ohne persönliche Angaben (RT-E4, 22.12.2026)
+- Neue allgemeine Datenschutzseite, verlinkt auf dem Startbildschirm und im Menü. Das vorbereitete Impressum entfällt, die Lizenzseite nennt keinen Namen mehr. Die Texte sind nicht rechtlich geprüft.
+- Tests: `rechtsseiten.test.ts`, `auslieferung.test.ts`, E2E `prod.spec.ts` und `weltenauswahl.spec.ts` angepasst.
+
 ## Unveröffentlicht – Grundwissenskatalog vervollständigt (GK-0 bis GK-6, 22.12.2026)
 - Abgleich der 108 vorgesehenen Kompetenzen am Code: vorher 43 voll, 43 teilweise, 22 fehlend; jetzt gibt es zu allen 108 eine Aufgabenfamilie (sieben davon nur im eingeschränkten Zielumfang).
 - Neue Eingaben: gemischte Zahl in drei Feldern, Lösungsmenge mit leerer Menge, Punkte im Koordinatensystem antippen, mehrere Felder, Karten ordnen, Abbildungen als Antworten; dazu Schätzbereich und selbst gefundenes Gegenbeispiel.

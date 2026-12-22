@@ -1872,6 +1872,7 @@ Vorbereitung der fachlichen Freigabe. **Nichts davon ist fachlich freigegeben;**
 | RT-E2 | Der Name „Grand Math Auto“ bleibt. | keine Umbenennung |
 | RT-E3 | Vergleiche mit einem anderen Spiel werden aus den beschreibenden Dokumenten entfernt. Dieses Register, wörtliche Aufträge und Herkunftsnachweise der Bilder bleiben unverändert. | `README.md`, `GDD.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `WORLD_ZAHLENHEIM.md`, `ASSET_PRODUCTION.md` |
 | RT-1 | Umsetzung nach Go des Game Directors: Rechtsseiten, Lizenztexte und „Bank“ statt „Sparkasse“. Impressum und Datenschutz erscheinen erst mit vollständigen Angaben, damit keine Platzhalter veröffentlicht werden. Texte ohne rechtliche Prüfung. | `src/rechtliches/`, `scripts/viteRechtsseiten.ts`, `scripts/verify-prod-build.mjs` |
+| RT-E4 | Die Rechtsseiten enthalten nur allgemeine Angaben und nichts über den Game Director („Nur allgemeine Sachen, nichts über mich“, 22.12.2026). **Ersetzt den Teil von RT-1 zu Impressum und Betreiberangaben.** | allgemeine Datenschutzseite sofort sichtbar, kein Impressum, Lizenzseite ohne Namen; rechtliche Zulässigkeit offen (`TASKS.md`) |
 
 ## Durchspielbarkeit und Meisterabzeichen (MB-1, 22.12.2026, Game Director)
 | ID | Entscheidung | Folge |
