@@ -361,14 +361,14 @@ export const m07beg01 = familie('M07-BEG-01', 'RS-M7-LB3', 7, [
       const g = begruendung(
         [
           ['Die Innenwinkel eines Dreiecks ergeben zusammen', b('180°'), '. Deshalb gilt', f('\\gamma ='), b(`${ga}°`), '.'],
-          ['γ und der Außenwinkel γ* sind', b('Nebenwinkel'), `. Deshalb gilt γ* = 180° − ${ga}°.`],
+          ['γ und der Außenwinkel γ′ sind', b('Nebenwinkel'), `. Deshalb gilt γ′ = 180° − ${ga}°.`],
           ['Das ist genauso viel wie', bf('\\alpha + \\beta'), '.'],
         ],
         [b('360°'), b('Scheitelwinkel'), bf('\\alpha + \\gamma')],
       );
       return {
         params: { al, be },
-        text: `Im Dreieck ABC gilt α = ${al}° und β = ${be}°. γ* ist der Außenwinkel an der Ecke C. Begründe, wie γ* mit α und β zusammenhängt. Vervollständige die Begründung.`,
+        text: `Im Dreieck ABC gilt α = ${al}° und β = ${be}°. γ′ ist der Außenwinkel an der Ecke C. Begründe, wie γ′ mit α und β zusammenhängt. Vervollständige die Begründung.`,
         antwort: g.antwort,
         tipps: ['Berechne zuerst γ mit der Innenwinkelsumme.', 'Innenwinkel und Außenwinkel an derselben Ecke bilden zusammen einen gestreckten Winkel.'],
         loesung: g.loesung,

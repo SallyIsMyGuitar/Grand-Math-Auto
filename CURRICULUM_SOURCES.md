@@ -298,4 +298,31 @@ Geprüft wurden dieselben PDFs wie in W2-0 und W3-0/W4-0, jetzt als Seitenbilder
 - Das Zentralwert-Beispiel in GI 7 (I und II/III) enthält einen Druckfehler (162 cm statt 163 cm, W2-Q1); er ist nicht ins Spiel übernommen.
 - GW9-16: Der Winkel aus einem Seitenverhältnis wird nicht verlangt, weil er einen Taschenrechner mit Umkehrfunktion braucht.
 
-Der Abgleich mit den Schulbüchern steht aus. Keine Kompetenz ist durch diese Prüfung fachlich freigegeben.
+Keine Kompetenz ist durch diese Prüfung fachlich freigegeben.
+
+## Abgleich mit den Schulbüchern der Jahrgangsstufen 7 bis 9 (LA-6, 23.12.2026)
+**Quelle:** Westermann, Mathematik, Ausgabe 2016 (Realschule Bayern), Bände 7, 8 und 9 jeweils für I und II/III, vom Game Director in der BiBox geöffnet. Nur Vergleich; Aufgaben und Abbildungen sind nicht übernommen.
+
+**Umfang (Stichprobe, keine vollständige Lektüre)**
+
+| Bände | Angesehen |
+|---|---|
+| alle sechs | Inhaltsverzeichnis |
+| 7 II/III | Zeichen und Formeln; Merkkästen der Doppelseiten S. 18, 22, 24, 38, 54, 60, 74, 78, 94, 102, 114, 122, 134 |
+| 8 II/III | Zeichen und Formeln; Doppelseiten S. 110, 112, 136; übriger Stoff über die Wiederholung in 9 II/III S. 6–15 |
+| 9 II/III | Zeichen und Formeln, Stichwortverzeichnis; Doppelseiten S. 6–17, 36, 54, 58, 68, 88, 122, 130, 132 |
+| 7, 8, 9 I | Formeln, in 8 und 9 auch Zeichen |
+
+**Ergebnis:** Kapitel, Verfahren und Fachbegriffe passen zu den Katalogen und Aufgaben. Kein Inhalt fehlt, keiner ist zu viel.
+
+**Einzelbefunde**
+- Außenwinkel heißen im Buch α′, β′, γ′; der Stern steht dort für den Gegenvektor. `M07-BEG-01` schreibt jetzt γ′ statt γ*.
+- `M07-WIN-02` nennt den Außenwinkel ε. Das ist richtig und in der Figur beschriftet, weicht aber vom Buch ab; nicht geändert, weil die Aufgabe abgenommen ist.
+- `M09`, zentrische Streckung: Das Spiel sagt meist „Faktor k“, das Buch „Streckungsfaktor k“. Nicht geändert, weil die Aufgaben abgenommen sind.
+- Der Kongruenzsatz heißt im Buch SSW mit tiefgestelltem g, in den Grundlegenden Inhalten SsW. Das Spiel folgt den Grundlegenden Inhalten.
+- GW7-07: Die Tabelle in 7 II/III S. 23 führt alle Vorsilben von Exa bis Atto. Das spricht dafür, sie im Spiel zu behalten.
+- GW8-22: 8 II/III zeigt Funktionen wie y = x + 4 als gegebene Darstellung (S. 110); Steigung und y-Achsenabschnitt folgen erst in 9 II/III S. 17. So hält es auch das Spiel.
+- EZ9-02: Ähnliche Dreiecke stehen nur in 9 I (S. 61), nicht in 9 II/III. Das stützt LA-1.
+- Höhensatz und Kathetensatz stehen in 9 II/III auf einer Zusatzseite (S. 89). Sie gehören nicht zum Katalog.
+
+**Nicht verglichen:** Jahrgangsstufen 5 und 6 (C.C.Buchner), weil diese Bände nicht im geöffneten Regal stehen. Keine Kompetenz ist durch diesen Abgleich fachlich freigegeben.

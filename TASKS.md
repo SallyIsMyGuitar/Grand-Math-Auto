@@ -32,7 +32,7 @@ Stand: 22.12.2026
 |---|---|---|
 | Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3, fachlich abgenommen mit CR-F1; S01, S02, B01, B02: `CHANGELOG.md`). Offen ist eine unabhängige Nachprüfung | `DECISIONS.md`, MB-A1 |
 | Neue Aufgaben abnehmen (LA-2 bis LA-4) | 44 Varianten in acht Familien (Begründungen, Ergänzungen 7 bis 9) und eine Textänderung; danach in die Aufträge aufnehmen | `DECISIONS.md` LA |
-| Abgleich mit den Schulbüchern | Fachsprache und Verfahren mit den eingeführten Lehrbüchern vergleichen; keine Aufgaben oder Abbildungen übernehmen | `CURRICULUM_SOURCES.md` |
+| Abgleich mit den Schulbüchern 5 und 6 | Jahrgangsstufen 7 bis 9 sind verglichen (LA-6); offen sind die Bände 5 und 6 (C.C.Buchner). Keine Aufgaben oder Abbildungen übernehmen | `CURRICULUM_SOURCES.md` |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |
