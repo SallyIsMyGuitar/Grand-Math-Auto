@@ -8,7 +8,7 @@ import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
 import { XP_REWARD } from '../missions/balancing';
 import { abandonMission } from '../missions/state';
 import type { MissionRecipe, MissionSize, MissionStage } from '../missions/types';
-import { encodeProgress, isTeacherId, specialUnlocked, stageUnlocked, type ProgressStore } from '../progress';
+import { encodeProgress, isTeacherId, specialUnlocked, stageUnlocked, tabSicherungGestoert, type ProgressStore } from '../progress';
 import { TaskOverlay } from './taskOverlay/overlay';
 import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
@@ -739,7 +739,13 @@ export class Hud {
   /** SP-2: Hinweis auf ungesicherten Fortschritt im Menü. */
   private updateUnsavedHint(): void {
     const el = this.menu.querySelector<HTMLElement>('[data-testid="menu-unsaved"]');
-    if (el) el.hidden = !this.progress?.unsaved;
+    if (el) {
+      el.hidden = !this.progress?.unsaved;
+      // ST-3: Ohne Tab-Sicherung geht der Fortschritt schon beim Neuladen verloren.
+      el.textContent = tabSicherungGestoert()
+        ? 'Dein Fortschritt ist noch nicht gesichert. Dieser Browser kann ihn auch beim Neuladen nicht behalten: Sichere jetzt deinen Code.'
+        : 'Du hast neuen Fortschritt, der noch nicht gesichert ist.';
+    }
     const warnung = this.menu.querySelector<HTMLElement>('[data-testid="menu-neu-ungesichert"]');
     if (warnung) warnung.hidden = !this.progress?.unsaved;
   }

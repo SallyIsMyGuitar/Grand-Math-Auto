@@ -530,6 +530,12 @@ button:focus-visible {
   font-size: 14px;
 }
 
+.rechtslinks span {
+  align-self: center;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
 .rechtslinks a:focus-visible {
   outline: 4px solid #f8b425;
   outline-offset: -2px;

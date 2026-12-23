@@ -1919,3 +1919,15 @@ Auftrag des Game Directors vom 22.12.2026: „Arbeite die Befunde ab“ (Review 
 | CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
 | CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |
 | CR-F1 | Der Game Director hat die geänderten Aufgaben zu M01 bis M05 am 22.12.2026 anhand der Vorher/Nachher-Übersicht **fachlich abgenommen** („passt“): `M05-GW-08` (Schrägbilder), `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen` und den Eingabehinweis an Zahlfeldern. Der Status anderer Kompetenzen ändert sich nicht. | `CURRICULUM.md`, Projektordner `review/` |
+
+## Stabilität und Vorbereitung der Version 1.0 (ST, 23.12.2026)
+Auftrag des Game Directors vom 23.12.2026: „Bereite alles vor, dass man das Spiel als Version 1.0 veröffentlichen kann.“ Hier die Punkte 5 bis 7 des Codex-Reviews (iPad-Stabilität, Spielstände, technische Fehler) und die technische Release-Vorbereitung.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| ST-1 | Phaser zeichnet `Graphics` und Container auch außerhalb des Bildausschnitts. `nurImAusschnitt` überspringt sie über `willRender`; `visible` bleibt unberührt, damit Spiellogik und Tests es weiter auswerten können. Canvas-Rückseiten von Texturen werden nach dem Hochladen freigegeben; nach einem Verlust der Grafikausgabe zeichnet der Chunk-Renderer sie neu. | `src/scenes/sichtpruefung.ts`, `canvasTextur.ts`, `chunkRenderer.ts` |
+| ST-2 | **Annahme von Claude:** Der Hinweis erscheint erst, wenn zwei Prüfungen im Abstand von 2 s kein neues Bild sehen, und nie bei verdeckter Seite. | `src/ui/stillstand.ts` |
+| ST-3 | Eine fehlgeschlagene Tab-Sicherung wird gemeldet statt verschwiegen. S-E3 bleibt: keine dauerhafte Ablage im Browser. | `src/progress/sitzung.ts`, `hud.ts` |
+| ST-4 | Seitenlängen eines Vielecks stehen außen, sofern außen eindeutig ist. Höhen und Mittellinien behalten ihre bisherige Platzwahl. | `svgZusatz.ts` |
+| ST-5 | **Annahme von Claude:** Bis zur Freigabe heißt der Stand `1.0.0-rc.1`, damit iPad-Protokolle einen eindeutigen Stand nennen und keine ungeprüfte Fassung „1.0.0“ heißt. Die Umstellung auf `1.0.0` ist der letzte Schritt der Release-Checkliste. | `package.json`, `src/rechtliches/links.ts`, `RELEASE_CHECKLISTE.md` |
+| ST-6 | Nachprüfung der Korrekturen #145 bis #149 durch eine Claude-Sitzung, die nicht Autor war (**nicht unabhängig** im Sinne von M-E9): Runden auf Zehntel in 1494 Aufgaben durch Ausprobieren aller Zahlen bestätigt; Schrägbild und Grundmenge an Beispielen gelesen; 2776 Abbildungen im Browser auf überlappende oder abgeschnittene Texte vermessen, ein weiterer Fall gefunden (ST-4); Spielstandstests zu S01 und S02 bestanden. | – |

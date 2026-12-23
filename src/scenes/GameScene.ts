@@ -305,6 +305,14 @@ export class GameScene extends Phaser.Scene {
     this.cleanups.push(() => this.scale.off('resize', onResize));
     this.cleanups.push(() => this.cameras.main.off(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.rasteE2, this));
 
+    // ST-1: Chunks nach der Rückkehr eines verlorenen WebGL-Kontexts neu zeichnen (die übrigen Texturen stellt Phaser her).
+    const renderer = this.game.renderer;
+    if (renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) {
+      const neu = (): void => this.chunks?.neuZeichnen();
+      renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, neu);
+      this.cleanups.push(() => renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, neu));
+    }
+
     const target = this.core.getCameraTarget();
     this.cameraTarget = this.add.zone(target.x, target.y, 1, 1);
     cam.startFollow(this.cameraTarget, true, 0.18, 0.18);

@@ -11,6 +11,7 @@ import { ProgressStore } from './progress';
 import { ALLE_SPEZIALMISSIONEN, spielVerdrahten } from './spielverdrahtung';
 import { GameScene } from './scenes/GameScene';
 import { BelohnungsSteuerung } from './belohnung/steuerung';
+import { stillstandUeberwachen } from './ui/stillstand';
 import { resolveMapSelection, type MapSelection } from './world/maps';
 
 /** Eine laufende Spielinstanz samt aller Ressourcen, die beim Beenden freizugeben sind. */
@@ -80,6 +81,8 @@ export function createApp(
     scene,
   });
 
+  const ueberwachungBeenden = stillstandUeberwachen(game, progress); // ST-2
+
   let destroyed = false;
   return {
     core,
@@ -104,6 +107,7 @@ export function createApp(
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
+      ueberwachungBeenden();
       detachKeyboard();
       verdrahtungLoesen();
       belohnung.destroy();

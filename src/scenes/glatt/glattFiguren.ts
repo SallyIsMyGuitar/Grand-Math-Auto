@@ -4,6 +4,7 @@
  * `spielerBild`/`passantBild` unverändert gelten (Atlaspräfix entfällt).
  */
 import Phaser from 'phaser';
+import { canvasTextur } from '../canvasTextur';
 import { idlePose } from '../../characters/figure';
 import { passantVariante } from '../pixelArt/passanten';
 import { personVon } from '../../progress/welten';
@@ -25,19 +26,16 @@ function textur(scene: Phaser.Scene, key: string, a: FigurAussehen, bilder: read
   if (scene.textures.exists(key)) return;
   const w = FIGUR_W * S;
   const h = FIGUR_H * S;
-  const tex = scene.textures.createCanvas(key, w * bilder.length, h);
-  if (!tex) return;
-  const ctx = tex.getContext();
-  bilder.forEach((b, i) => {
-    ctx.save();
-    ctx.translate(i * w, 0);
-    ctx.scale(S, S);
-    zeichneFigur(ctx as unknown as Zeichenflaeche, a, b.pose);
-    ctx.restore();
-    tex.add(b.name, 0, i * w, 0, w, h);
-  });
-  tex.refresh();
-  tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+  const tex = canvasTextur(scene, key, w * bilder.length, h, (ctx) =>
+    bilder.forEach((b, i) => {
+      ctx.save();
+      ctx.translate(i * w, 0);
+      ctx.scale(S, S);
+      zeichneFigur(ctx as unknown as Zeichenflaeche, a, b.pose);
+      ctx.restore();
+    }),
+  );
+  bilder.forEach((b, i) => tex?.add(b.name, 0, i * w, 0, w, h));
 }
 
 /** FA-1: Fahrer auf dem Fahrrad im Aussehen der Spielfigur (Jacke, Haare, Schirmmütze). */

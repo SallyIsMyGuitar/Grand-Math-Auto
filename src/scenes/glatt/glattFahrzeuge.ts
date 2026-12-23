@@ -4,6 +4,7 @@
  * bleibt aber nach Südosten versetzt.
  */
 import Phaser from 'phaser';
+import { canvasTextur } from '../canvasTextur';
 import {
   FAHRZEUG_AUFLOESUNG, GLATT_FAHRZEUGE, KLEINWAGEN_LACKE, KLEINWAGEN_LACK_NAMEN, SCHATTEN_VERSATZ, glattLackIndex, rahmenGroesse,
   STANDARD_FAHRER, zeichneFahrzeug, zeichneSchatten, type FahrerAussehen, type GlattFahrzeugArt, type Zeichenflaeche,
@@ -38,15 +39,10 @@ function fahrradMitFahrer(scene: Phaser.Scene): string {
 function textur(scene: Phaser.Scene, key: string, art: GlattFahrzeugArt, malen: (c: Zeichenflaeche) => void): void {
   if (scene.textures.exists(key)) return;
   const { w, h } = rahmenGroesse(art);
-  const tex = scene.textures.createCanvas(key, w * S, h * S);
-  if (!tex) return;
-  const ctx = tex.getContext();
-  ctx.save();
-  ctx.scale(S, S);
-  malen(ctx as unknown as Zeichenflaeche);
-  ctx.restore();
-  tex.refresh();
-  tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+  canvasTextur(scene, key, w * S, h * S, (ctx) => {
+    ctx.scale(S, S);
+    malen(ctx as unknown as Zeichenflaeche);
+  });
 }
 
 /** Alle Fahrzeugtexturen (6 Kleinwagenlacke, Lieferwagen, Bus, Traktor, Fahrrad mit und ohne Fahrer, Schatten). */

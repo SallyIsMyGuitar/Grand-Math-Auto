@@ -14,8 +14,8 @@ const MINUTEN = Number(process.env['GMA_DAUER_MIN'] ?? 10);
 const WELTEN = [['welt-1', 'zahlenheim'], ['welt-2', 'termstadt'], ['welt-3', 'achsenburg'], ['welt-4', 'wurzelburg']] as const;
 const ORTE_JE_BESUCH = 6;
 
-type Gma = { __gma: { fortschritt(): ProgressState; orte(): { id: string; x: number; y: number }[] }; __kopiert: string };
-interface Messung { runde: number; minute: number; heapMB: number; knoten: number; listener: number; texturen: number; xp: number }
+type Gma = { __gma: { fortschritt(): ProgressState; orte(): { id: string; x: number; y: number }[]; grafikspeicher(): { texturen: number; gpuMB: number; canvasMB: number } }; __kopiert: string };
+interface Messung { runde: number; minute: number; heapMB: number; knoten: number; listener: number; texturen: number; gpuMB: number; canvasMB: number; xp: number }
 
 const stand = (page: Page): Promise<ProgressState> => page.evaluate(() => (window as unknown as Gma).__gma.fortschritt());
 
@@ -75,7 +75,8 @@ test(`Dauertest über ${MINUTEN} Minuten: kein Verlust, kein Speicherwachstum, k
   );
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
-  await page.goto('/?verkehr=an');
+  // ST-1: im ausgelieferten glatten Stil; ohne Angabe zeigt der E2E-Build den Pixel-Stil mit anderen Texturen.
+  await page.goto('/?verkehr=an&stil=glatt');
 
   const start = Date.now();
   const messungen: Messung[] = [];
@@ -115,7 +116,7 @@ test(`Dauertest über ${MINUTEN} Minuten: kein Verlust, kein Speicherwachstum, k
       heapMB: Math.round(werte['JSHeapUsedSize']! / 1e5) / 10,
       knoten: werte['Nodes']!,
       listener: werte['JSEventListeners']!,
-      texturen: (await snap(page)).textureKeys,
+      ...(await page.evaluate(() => (window as unknown as Gma).__gma.grafikspeicher())),
       xp: (await stand(page)).xp,
     };
     messungen.push(m);
@@ -134,6 +135,8 @@ test(`Dauertest über ${MINUTEN} Minuten: kein Verlust, kein Speicherwachstum, k
   // Bekannt: Phaser entfernt seinen `visibilitychange`-Listener beim Beenden nicht, je Weltwechsel bleibt genau einer (wirkungslos).
   expect(b.listener, 'Listener').toBeLessThanOrEqual(a.listener + (b.runde - a.runde) * WELTEN.length + 40);
   expect(b.texturen, 'Texturen').toBeLessThanOrEqual(a.texturen * 1.25 + 20);
+
+  expect(b.gpuMB, 'Texturspeicher').toBeLessThanOrEqual(a.gpuMB * 1.25 + 10);
 
   // Neuladen (Tab-Sicherung) und Laden des zuletzt kopierten Codes in einem neuen Tab.
   const ende = await stand(page);

@@ -4,6 +4,7 @@
  * gezeichnet, die laufende Bahn jedes Bild.
  */
 import Phaser from 'phaser';
+import { nurImAusschnitt } from '../sichtpruefung';
 import type { LebenSim, FeldTraktor } from '../../leben';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import { PFLUG_BAHN, type Furche } from '../../leben/traktor';
@@ -39,9 +40,9 @@ class TraktorView {
   private version = -1;
 
   constructor(scene: Phaser.Scene, private readonly t: FeldTraktor, glatt: boolean) {
-    this.alt = scene.add.graphics().setDepth(FURCHEN_TIEFE);
-    this.fertig = scene.add.graphics().setDepth(FURCHEN_TIEFE);
-    this.laufend = scene.add.graphics().setDepth(FURCHEN_TIEFE);
+    this.alt = nurImAusschnitt(scene.add.graphics().setDepth(FURCHEN_TIEFE), t.acker);
+    this.fertig = nurImAusschnitt(scene.add.graphics().setDepth(FURCHEN_TIEFE), t.acker);
+    this.laufend = nurImAusschnitt(scene.add.graphics().setDepth(FURCHEN_TIEFE), t.acker);
     this.glattBild = glatt ? new GlattFahrzeug(scene, 'traktor', 0, TRAKTOR_TIEFE) : null;
     this.bild = !glatt && scene.textures.exists(SPRITE_ATLAS_KEY) ? scene.add.image(0, 0, SPRITE_ATLAS_KEY, fahrzeugArtBild('traktor', t.heading, 'blau')).setDepth(TRAKTOR_TIEFE) : null;
   }

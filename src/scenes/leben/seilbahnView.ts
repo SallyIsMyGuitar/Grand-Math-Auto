@@ -1,5 +1,6 @@
 /** Darstellung der Standseilbahn (W3-6): zwei offene Wagen, Zugseil mit Umlenkrolle und Bahnsteigkanten. Nur Palette v2. */
 import Phaser from 'phaser';
+import { nurImAusschnitt, umkreis } from '../sichtpruefung';
 import { WAGEN_BREITE, WAGEN_LANG, type SeilbahnSim } from '../../leben/seilbahn';
 
 const TIEFE = 3;
@@ -11,7 +12,7 @@ export class SeilbahnView {
 
   constructor(scene: Phaser.Scene, private readonly bahn: SeilbahnSim) {
     this.bahnsteige(scene);
-    this.seil = scene.add.graphics().setDepth(TIEFE);
+    this.seil = nurImAusschnitt(scene.add.graphics().setDepth(TIEFE), bahn.trasse);
     this.wagen = FARBEN.map((farbe) => {
       const g = scene.add.graphics().setDepth(TIEFE + 0.1);
       const [w, l] = [WAGEN_BREITE, WAGEN_LANG];
@@ -25,13 +26,13 @@ export class SeilbahnView {
         g.fillStyle(0x7a5434, 1).fillRect(-w / 2 + 3, y, w - 6, 3);
       }
       g.fillStyle(0xfbf3de, 1).fillRect(-w / 2 + 3, -l / 2 + 1.5, w - 6, 1.5).fillRect(-w / 2 + 3, l / 2 - 3, w - 6, 1.5);
-      return g;
+      return nurImAusschnitt(g, umkreis(WAGEN_LANG));
     });
     this.update();
   }
 
   private bahnsteige(scene: Phaser.Scene): void {
-    const g = scene.add.graphics().setDepth(1);
+    const g = nurImAusschnitt(scene.add.graphics().setDepth(1), this.bahn.trasse);
     const { x } = this.bahn.trasse;
     for (const s of ['tal', 'berg'] as const) {
       const b = this.bahn.bahnsteig(s);

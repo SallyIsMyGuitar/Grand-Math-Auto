@@ -107,6 +107,7 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 | `LEBENDIGE_WELT.md`, `GEBAEUDE_INNENRAEUME.md` | Verkehr, Fußgänger, Markt, betretbare Gebäude |
 | `DECISIONS.md` | Entscheidungsregister (vollständige Historie) |
 | `TASKS.md` | Offene Punkte |
+| `RELEASE_CHECKLISTE.md` | Schritte bis zur Version 1.0.0 |
 | `ARCHITECTURE.md` | Aufbau des Codes |
 | `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md` | Teststrategie, CI, iPad-Prüfliste |
 | `ASSET_PRODUCTION.md` | Grafik-Pipeline und Asset-Standards |

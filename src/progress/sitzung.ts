@@ -17,6 +17,11 @@ function speicher(): Storage | null {
   }
 }
 
+let gestoert = false;
+
+/** ST-3: Die letzte Tab-Sicherung ist gescheitert (Speicher gesperrt oder voll); ein Neuladen verliert den Fortschritt. */
+export const tabSicherungGestoert = (): boolean => gestoert;
+
 /** Stellt einen im Tab gesicherten Fortschritt wieder her. Liefert true, wenn etwas wiederhergestellt wurde. */
 export function sitzungWiederherstellen(store: ProgressStore): boolean {
   const s = speicher();
@@ -42,12 +47,14 @@ export function sitzungWiederherstellen(store: ProgressStore): boolean {
 export function sitzungVerbinden(store: ProgressStore, ziel: Window | null = typeof window === 'undefined' ? null : window): () => void {
   const schreiben = (): void => {
     const s = speicher();
+    gestoert = true;
     if (!s) return;
     try {
       s.setItem(SITZUNG_SCHLUESSEL, encodeProgressRaw(store.state));
       s.setItem(SITZUNG_GESICHERT_SCHLUESSEL, encodeProgressRaw(store.gesicherterStand));
+      gestoert = false;
     } catch {
-      // Speicher voll oder gesperrt: der Code bleibt der einzige Weg (keine Fehlermeldung im Spiel).
+      // Speicher voll oder gesperrt: der Code bleibt der einzige Weg. Das Menü weist darauf hin (`tabSicherungGestoert`).
     }
   };
   const offChange = store.onChange(schreiben);

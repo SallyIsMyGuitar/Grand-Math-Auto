@@ -1,11 +1,23 @@
 # Changelog
 
+Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
+
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
 - T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.
 - D01: README, TASKS, TASK_GENERATORS und Codekommentare weisen den Stand von Aufgabenfamilien, Kompetenzen und Aufträgen getrennt aus. Keine neue fachliche Freigabe.
 - D02: Neuer Browsertest `spielsystem-durchlauf.spec.ts` (Fehlversuch, Hinweis, Weltenwechsel, Code in neuem Tab). Aussagegrenzen der Durchspieltests in `TESTING.md`.
 - D03: Die Overlay-Tests leiten die Familien aus der Registry ab und prüfen jetzt 129 statt 25; `eingeben.ts` beherrscht alle Antwortformen.
 - Dabei gefunden und behoben: Beim Antippgitter (`M05-GW-11`, `M06-GW-15`) blieb in WebKit der erste Tipp auf „Hilfe“ wirkungslos, solange das Gitter den Fokus hatte (`overlay.ts`).
+
+## Unveröffentlicht – Stabilität und Vorbereitung der Version 1.0 (ST-1 bis ST-5, 23.12.2026)
+- ST-1: Innenräume, Schilder, Türen, Ampeln, Pfeile, Tiere, Zug und Seilbahn werden nur noch gezeichnet, wenn sie im Bildausschnitt liegen. Die Rechenzeit je Bild sinkt auf dem Entwicklungsrechner in Wurzelburg von 35 auf 1,3 ms, in Zahlenheim von 17 auf 1,9 ms. Das Bild ist unverändert (84 Vergleichsbilder pixelgleich).
+- ST-1: Fertige Texturen behalten keine zweite und dritte Kopie im Arbeitsspeicher mehr (berechnet rund 200 → 32 MB nach einer Runde durch alle Welten).
+- ST-2: Bleibt das Spiel stehen oder kommt die Grafikausgabe nicht zurück, erscheint ein Hinweis mit Spielstandscode und „Neu laden“. Kehrt das Bild von selbst zurück, verschwindet der Hinweis.
+- ST-3: Kann der Browser den Stand im Tab nicht ablegen, sagt der Hinweis im Menü, dass der Fortschritt schon beim Neuladen verloren geht.
+- ST-4: Seitenlängen stehen in Dreiecken und Vielecken immer außen. Vorher konnte eine Länge in einem schmalen Dreieck auf der falschen Seite stehen und einen Winkel überdecken (`M05-FIG-04`); betroffen sind nur Beschriftungsplätze, auch in `M09-PYT-01` und `M09-TRI-01`.
+- ST-5: Version `1.0.0-rc.1`, sichtbar auf dem Startbildschirm und im Menü. Der Seitentitel heißt „Grand Math Auto“. Neu: `RELEASE_CHECKLISTE.md`.
+- Der Dauertest läuft jetzt im glatten Stil, also in der ausgelieferten Darstellung, und misst den Texturspeicher.
+- Tests: `stabilitaet.test.ts`, `spielsystem-stabilitaet.spec.ts`, Ergänzungen in `svg-beschriftungen.test.ts` und `rechtsseiten.test.ts`.
 
 ## Unveröffentlicht – Mathematikbefunde des Abschlussreviews (M01 bis M05, 22.12.2026)
 - M01, `M06-GW-08` `kleinste-zahl`: Die Musterlösung geht um ein Zehntel zurück (3,0 − 0,1 = 2,9) und stimmt damit auch beim Übertrag.
