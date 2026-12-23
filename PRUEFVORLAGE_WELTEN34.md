@@ -1,6 +1,6 @@
 # Prüfvorlage: Spezialmissionen und Aufträge in Achsenburg und Wurzelburg
 
-**Status:** Entwurf, vorläufig angeboten (W34-E1), **nicht fachlich freigegeben**. Erzeugt aus `src/missions/spezialWelten.ts` und `src/missions/welten34Recipes.ts`; maßgeblich ist der Code. Beispielaufgaben mit Lösungen: `node scripts/pruefvorlage.mjs <ordner> <rezept-id>`.
+**Status:** **Abgenommen** (LA-F1, 23.12.2026). Erzeugt aus `src/missions/spezialWelten.ts` und `src/missions/welten34Recipes.ts`; maßgeblich ist der Code. Beispielaufgaben mit Lösungen: `node scripts/pruefvorlage.mjs <ordner> <rezept-id>`.
 
 ## Achsenburg
 

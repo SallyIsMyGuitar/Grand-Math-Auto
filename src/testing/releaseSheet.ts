@@ -26,8 +26,8 @@ export const WELTEN = [
   { id: 'wurzelburg', titel: 'Wurzelburg', muster: /^M09-/ },
 ] as const;
 
-/** Familien, deren fachliche Abnahme aussteht (LA-2, LA-3). */
-export const NEU = { id: 'neu', titel: 'Begründungen und Ergänzungen (noch nicht im Spiel)', muster: /-(BEG|ERG)-/ } as const;
+/** Begründungen und Ergänzungen (LA-2, LA-3), abgenommen mit LA-F1; eigene Vorlage über `--neu`. */
+export const NEU = { id: 'neu', titel: 'Begründungen und Ergänzungen', muster: /-(BEG|ERG)-/ } as const;
 
 /** Je Familie, Niveau und Variante die erste Aufgabe fester Seeds; die Auftragsstufe entspricht dem Niveau. */
 export function bestand(muster: RegExp): Bestandsfamilie[] {

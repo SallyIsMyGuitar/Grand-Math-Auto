@@ -331,7 +331,7 @@ Erweiterungen des Aufgabenvertrags (W2-4):
 Erweiterungen des Aufgabenvertrags (GK-1): Antworttypen `mixed`, `solution_set`, `grid`, `fields`, `order`; `MathTask.eingabe` trägt die strukturierte Eingabe oder Akzeptanzregel; `AnswerChoice.figure` für Abbildungen als Antworten; Abbildungen `zahlengerade` und `koerper`. Prüfregeln: `MATH_VALIDATION.md`.
 
 ## Status LA-2 und LA-3 (23.12.2026): Begründungen und Ergänzungen, 137 Familien
-Acht neue Familien mit 44 Varianten, **fachliche Abnahme offen**, in keinem Auftrag angeboten.
+Acht neue Familien mit 44 Varianten, fachlich abgenommen und in den Aufträgen enthalten (LA-F1). Ab Jahrgangsstufe 7 ordnet `src/missions/zusatzAufgaben.ts` jede Variante der passenden Lehrkraft zu.
 
 | Datei | Familien | Inhalt |
 |---|---|---|

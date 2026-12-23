@@ -1,4 +1,4 @@
-// Begründungen strukturiert vervollständigen (AF19c), Jgst. 6 bis 9. Fachliche Abnahme offen: in keinem Auftrag angeboten.
+// Begründungen strukturiert vervollständigen (AF19c), Jgst. 6 bis 9. Fachlich abgenommen (LA-F1).
 import type { GeneratorDefinition, TabelleFigure } from '../../types';
 import { bruchTex, familie, gr, summe, waehle, z, ziehe } from '../grundwissen/bau';
 import { TRIPEL, ungleichNull } from '../welten34/bau';

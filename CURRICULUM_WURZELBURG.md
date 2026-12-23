@@ -2,7 +2,7 @@
 
 **Stand 21.12.2026 – Paket W4-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, WB-E1 bis WB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 9 für Wurzelburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 bis 8 steht in `CURRICULUM.md`, `CURRICULUM_TERMSTADT.md` und `CURRICULUM_ACHSENBURG.md`; Wurzelburg wiederholt es kumulativ (N08).
 
-**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und WB-E1 bis WB-E4. Die fachliche Einzelprüfung jeder Zeile steht aus; Status aller Zeilen: fachlich zu prüfen. Die Aufgaben der 19 Generatorfamilien (Abschnitt 8) sind fachlich freigegeben (FF-F4). Der Abgleich mit den amtlichen Quellen einschließlich Formeln und Abbildungen ist abgeschlossen (LA-1).
+**Status:** Alle Zeilen sind **fachlich freigegeben** (LA-F1, 23.12.2026). Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und WB-E1 bis WB-E4. Die Aufgaben der 19 Generatorfamilien (Abschnitt 8) sind fachlich freigegeben (FF-F4). Der Abgleich mit den amtlichen Quellen einschließlich Formeln und Abbildungen ist abgeschlossen (LA-1).
 
 ## 1. Fachlicher Umfang (N23, WK-E1)
 Wurzelburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23), nach der **kumulativen Schnittmenge (WK-E1):** Ein Inhalt gehört in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt. Deshalb kommt die lineare Funktion y = mx + t hinzu, die die Gruppe I in Jahrgangsstufe 8 und die Gruppe II/III in Jahrgangsstufe 9 lernt.
@@ -13,7 +13,7 @@ Inhalte, die die Gruppe II/III erst in Jahrgangsstufe 10 lernt, kommen in **kein
 |---|---|
 | Amtliches Grundwissen 9, gemeinsam I und II/III, einschließlich y = mx + t nach WK-E1 (Abschnitt 3) | 34 Referenzkompetenzen GW9-01 bis GW9-34 |
 | Nur Wahlpflichtfächergruppe I (Abschnitt 5) | nicht im Zielumfang |
-| Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 4 aufgenommene Ergänzungen EZ9-01, EZ9-03 bis EZ9-05 (W34-F1); EZ9-02 nur in Gruppe I, Empfehlung: nicht aufnehmen (LA-1) |
+| Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 4 aufgenommene Ergänzungen EZ9-01, EZ9-03 bis EZ9-05 (W34-F1); EZ9-02 nur in Gruppe I, nicht aufgenommen (LA-F1) |
 
 Die 34 Referenzzeilen sind eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl.
 
@@ -38,7 +38,7 @@ Die 34 Referenzzeilen sind eine **projektinterne Gliederung** des amtlichen Grun
 | Zr | Zahl mit vorgegebener Rundungsstelle; exakte Prüfung des gerundeten Werts, keine allgemeine Toleranz (E-05j, E-06) | Rundungsprüfung nicht vorhanden (AF11) |
 
 - **Taschenrechner (E-07, WK-E3):** Stufe 1 ohne Taschenrechner; auf den Stufen 2 und 3 gibt die Aufgabe an, ob der eigene Schulrechner erlaubt ist (AF13). Inhalte, die praktisch einen Taschenrechner brauchen (Sinus, Kosinus, Tangens mit beliebigen Winkeln, π mit vielen Stellen, Wurzeln nicht quadratischer Zahlen als Dezimalzahl), kommen auf Stufe 1 nur als Auswahl, Seitenverhältnis oder mit glatten Werten vor.
-- **Abdeckung:** Jede Zeile ist durch mindestens eine Familie aus Abschnitt 8 berührt; Teilaspekte, die bisher fehlten, ergänzt `M09-ERG-01` (LA-3, Abnahme offen). **Fachliche Freigabe:** Für alle Zeilen gilt derzeit *Offen*.
+- **Abdeckung:** Jede Zeile ist durch mindestens eine Familie aus Abschnitt 8 berührt; Teilaspekte, die bisher fehlten, ergänzt `M09-ERG-01` (LA-3, abgenommen LA-F1). **Fachliche Freigabe:** alle aufgenommenen Zeilen (LA-F1).
 
 ## 3. Katalog
 
@@ -151,7 +151,7 @@ Diese Inhalte erscheinen in Wurzelburg auch nicht als Distraktor oder in Hilfen 
 | Kennung | Inhalt | Quelle | Vorgesehene Lehrkraft | Empfehlung |
 |---|---|---|---|---|
 | EZ9-01 | Strahlensätze in Vermessungsaufgaben anwenden | FLP 9 LB 2 beider Gruppen | Frau Strahl | aufgenommen |
-| EZ9-02 | Ähnlichkeit von Figuren, insbesondere Dreiecken, anschaulich erklären und prüfen | nur FLP 9 I LB 2; in FLP 9 II/III nicht enthalten (geprüft 23.12.2026, LA-1) | – | **nicht aufnehmen** (N23); Empfehlung, Entscheidung beim Game Director |
+| EZ9-02 | Ähnlichkeit von Figuren, insbesondere Dreiecken, anschaulich erklären und prüfen | nur FLP 9 I LB 2; in FLP 9 II/III nicht enthalten (geprüft 23.12.2026, LA-1) | – | **nicht aufgenommen** (N23, LA-F1) |
 | EZ9-03 | Kreissegmente und aus Kreisteilen zusammengesetzte Figuren in Anwendungsaufgaben berechnen | FLP 9 LB 4 beider Gruppen | Frau Kreisel | aufgenommen |
 | EZ9-04 | Extremwertprobleme bei variablen Streckenlängen mit dem Satz des Pythagoras | FLP 9 LB 3 beider Gruppen | Herr Kathete | aufgenommen (Stufe 3) |
 | EZ9-05 | Wahrscheinlichkeiten schätzen, begründen und mit der berechneten Wahrscheinlichkeit vergleichen | FLP 9 Daten und Zufall beider Gruppen | Frau Zufall | aufgenommen |
@@ -165,7 +165,7 @@ Die Kompetenzerwartungen der Fachlehrpläne 9 einschließlich der Formeln sind s
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog (Wurzelzeichen, Ω, Mengenschreibweise); Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
-Vorläufig angeboten; die Aufgaben sind fachlich freigegeben (FF-F4), der Status der Katalogzeilen bleibt „fachlich zu prüfen“. „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
+Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
 
 | Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
@@ -189,7 +189,7 @@ Vorläufig angeboten; die Aufgaben sind fachlich freigegeben (FF-F4), der Status
 | `M09-WKT-01` | GW9-31 bis GW9-33, EZ9-05 | laplace, maechtigkeit-ergebnisraum | gegenereignis, laplace-experiment-erkennen | bester-schaetzwert, fehlende-kugeln, schaetzwert-nutzen |
 | `M09-WKT-02` | GW9-34 | gluecksrad-anteil, lostrommel-prozent | anzahl-der-gewinne, winkel-am-gluecksrad | anteil-vom-anteil, lose-hinzufuegen |
 
-Neu und **noch nicht abgenommen**, in keinem Auftrag angeboten (LA-2, LA-3):
+Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der passenden Lehrkraft zugeordnet (LA-F1, `src/missions/zusatzAufgaben.ts`):
 
 | Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|

@@ -1,11 +1,11 @@
 // Lehrkraft-Aufträge in Termstadt (W2-6, CURRICULUM_TERMSTADT.md): je Lehrkraft drei Stufen auf dem gleich hohen
-// Generatorniveau; Stufe 3 mit mindestens der Hälfte vernetzender Aufgaben (E-01b). Die Aufträge sind **vorläufig**
-// angeboten (W2-E8): Beschreibungen und Vernetzungseinstufung hat der Game Director noch nicht abgenommen,
-// die Aufgaben der Familien sind fachlich freigegeben (FF-F4).
+// Generatorniveau; Stufe 3 mit mindestens der Hälfte vernetzender Aufgaben (E-01b). Beschreibungen und
+// Vernetzungseinstufung sind abgenommen (LA-F1), die Aufgaben der Familien fachlich freigegeben (FF-F4, LA-F1).
 
 import type { GeneratorId } from '../math/types';
 import { stufe2Pool, stufe3Pool } from './stufenRecipes';
 import type { MissionRecipe, MissionStage, RecipeEntry } from './types';
+import { zusatzPool } from './zusatzAufgaben';
 
 interface Auftrag {
   /** Kennung ohne Weltvorsatz. */
@@ -162,9 +162,9 @@ const rezept = (a: Auftrag, stage: MissionStage): MissionRecipe => ({
   title: a.title,
   description: a.beschreibung[stage - 1]!,
   stage,
-  pool: POOL[stage](a.familien),
+  pool: [...POOL[stage](a.familien), ...zusatzPool(`termstadt-${a.person}`, stage)],
   distinctGenerators: false,
-  offered: true, // vorläufig (W2-E8), nicht abgenommen
+  offered: true, // vom Game Director abgenommen (LA-F1)
 });
 
 /** 36 Rezepte `termstadt-<person>-s1` bis `-s3` in der Reihenfolge der Lernbereiche. */

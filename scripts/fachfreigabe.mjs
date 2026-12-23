@@ -1,6 +1,6 @@
 // FA-1: Erzeugt die Prüfvorlagen für die fachliche Freigabe (HTML und PDF) in einen NEU anzulegenden Ordner:
 // eine Vorlage je Welt (jede Aufgabenvariante einmal) und die Abnahmevorlage für Q01–Q18.
-// Mit --neu entsteht nur die Vorlage der noch nicht abgenommenen Familien (LA-2, LA-3).
+// Mit --neu entsteht nur die Vorlage der Begründungen und Ergänzungen (LA-2, LA-3).
 // Aufruf: node scripts/fachfreigabe.mjs <neuer-ausgabeordner> [--neu]   (Chromium optional über GMA_CHROMIUM_PATH)
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
