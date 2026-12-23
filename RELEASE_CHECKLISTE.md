@@ -6,7 +6,7 @@
 - [ ] Alle Pull Requests für 1.0 gemergt, CI auf `main` grün
 - [x] Aufgaben, Kompetenzen, Aufträge und Spezialmissionen aller vier Welten abgenommen (LA-F1, OA-F1)
 - [ ] Räume, Orte, Karten und Begrüßungen der Welten 2 bis 4 abgenommen (`TASKS.md`)
-- [ ] Porträts der zwölf Lehrkräfte der Welten 2 bis 4 freigegeben
+- [x] Porträts der zwölf Lehrkräfte der Welten 2 bis 4 freigegeben (PP-F1)
 - [x] Sternregel entschieden (SR-E1, SR-F1)
 
 ## 2. Technik
