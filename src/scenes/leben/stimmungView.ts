@@ -2,10 +2,11 @@
  * IM-3 – Stimmungsbilder Achsenburgs und Wurzelburgs (leben/stimmung.ts): Lichterketten, fallendes Laub, Nebelschwaden,
  * Segel- und Ruderboote, Möwen, Badezone und Lesekörbe. Canvas-Bilder und Graphics, nur Palette v2, keine Asset-Dateien.
  */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { MOEWEN, moewe, ruderboot } from '../../leben/fluss';
 import { blaetter, segelboot, STIMMUNG, type Stimmung } from '../../leben/stimmung';
 import type { Rect } from '../../world/types';
+import { nurImAusschnitt } from '../sichtpruefung';
 import { maleMoewe, maleRuderboot, rumpf, textur, zeichneBadezone, zeichneRiemen } from './flussView';
 
 const S = 2;
@@ -14,7 +15,8 @@ const WASSER_TIEFE = 1.4;
 /** Über Figuren und Fahrzeugen, unter Vögeln (12). */
 const HOCH_TIEFE = 9;
 const LAUB_FARBEN = [0xf8b425, 0xea6634, 0xa87c4e, 0xdc3132] as const;
-const LAMPEN = [0xf8b425, 0xdc3132, 0xfbf3de, 0x3bbfd6] as const;
+const LAMPEN = ['#f8b425', '#dc3132', '#fbf3de', '#3bbfd6'] as const;
+const lampe = (farbe: number, an: boolean): string => `gma-lampe-${farbe}-${an ? 'an' : 'aus'}`;
 const schneidet = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 function maleSegelboot(c: Ctx, segel: string): void {
@@ -68,10 +70,23 @@ function maleKorb(c: Ctx): void {
   }
 }
 
+function maleLampe(c: Ctx, farbe: string, an: boolean): void {
+  const punkt = (r: number, fuell: string, deckkraft: number): void => {
+    c.globalAlpha = deckkraft;
+    c.fillStyle = fuell;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+  };
+  if (an) punkt(6, farbe, 0.28);
+  punkt(3.2, '#2e2c36', 1);
+  punkt(2.3, farbe, an ? 1 : 0.45);
+}
+
 export class StimmungView {
   private readonly st: Stimmung | undefined;
-  private readonly kabel: Phaser.GameObjects.Graphics;
-  private readonly lampen: Phaser.GameObjects.Graphics;
+  /** Lampen als Bilder: Hunderte Vektorkreise kosteten am Festplatz den größten Teil der Rechenzeit je Bild. */
+  private readonly lampen: { img: Phaser.GameObjects.Image; i: number }[] = [];
   private readonly laub: Phaser.GameObjects.Graphics;
   private readonly wasser: Phaser.GameObjects.Graphics;
   private readonly ruder: Phaser.GameObjects.Image[] = [];
@@ -83,8 +98,6 @@ export class StimmungView {
 
   constructor(scene: Phaser.Scene, welt: string) {
     const st = (this.st = STIMMUNG[welt]);
-    this.kabel = scene.add.graphics().setDepth(HOCH_TIEFE);
-    this.lampen = scene.add.graphics().setDepth(HOCH_TIEFE + 0.1);
     this.laub = scene.add.graphics().setDepth(HOCH_TIEFE);
     this.wasser = scene.add.graphics().setDepth(WASSER_TIEFE + 0.1);
     if (!st) return;
@@ -98,10 +111,17 @@ export class StimmungView {
       for (let i = 0; i < MOEWEN; i++) this.moewen.push(bild('gma-moewe-0', 24, 24, 12, (c) => maleMoewe(c, true)).setScale(1.25 / S));
     }
     for (const gebiet of st.nebel) for (let i = 0; i < 4; i++) this.nebel.push({ gebiet, i, img: bild('gma-nebel', 240, 104, HOCH_TIEFE + 0.5, maleNebel) });
-    this.kabel.lineStyle(1.4, 0x2e2c36, 0.85);
+    LAMPEN.forEach((farbe, i) => {
+      for (const an of [true, false]) textur(scene, lampe(i, an), 14, 14, (c) => maleLampe(c, farbe, an));
+    });
     for (const kette of st.lichterketten) {
       const p = this.bogen(kette, 14);
-      for (let i = 1; i < p.length; i++) this.kabel.lineBetween(p[i - 1]!.x, p[i - 1]!.y, p[i]!.x, p[i]!.y);
+      const [xs, ys] = [p.map((q) => q.x), p.map((q) => q.y)];
+      const [x, y] = [Math.min(...xs), Math.min(...ys)];
+      const kabel = nurImAusschnitt(scene.add.graphics().setDepth(HOCH_TIEFE), { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y });
+      kabel.lineStyle(1.4, 0x2e2c36, 0.85);
+      for (let i = 1; i < p.length; i++) kabel.lineBetween(p[i - 1]!.x, p[i - 1]!.y, p[i]!.x, p[i]!.y);
+      this.bogen(kette, 20).forEach((q, i) => this.lampen.push({ i, img: scene.add.image(q.x, q.y + 3, lampe(i % LAMPEN.length, true)).setScale(1 / S).setDepth(HOCH_TIEFE + 0.1) }));
     }
   }
 
@@ -115,7 +135,7 @@ export class StimmungView {
     const st = this.st;
     if (!st) return;
     const zeit = this.ruhig ? 0 : steps;
-    this.lampenZeichnen(st, Math.floor(zeit / 50));
+    this.lampenSchalten(Math.floor(zeit / 50));
     const g = this.laub.clear();
     if (!this.ruhig) {
       for (const gebiet of st.laub) {
@@ -136,21 +156,23 @@ export class StimmungView {
     }
     const w = this.wasser.clear();
     const see = st.ruderSee;
-    if (see) {
+    if (see && schneidet(see, sicht)) {
       this.ruder.forEach((r, i) => {
         const p = ruderboot(zeit, i * 1.5, see);
         r.setPosition(p.x, p.y).setRotation(p.winkel);
         zeichneRiemen(w, p, zeit, i);
       });
     }
-    if (st.segel) {
+    const { segel } = st;
+    // Boot und Kielwasser reichen höchstens 60 px über die Bahn hinaus.
+    if (segel && schneidet({ x: segel.von - 60, y: Math.min(...segel.y) - 60, w: segel.bis - segel.von + 120, h: Math.max(...segel.y) - Math.min(...segel.y) + 120 }, sicht)) {
       this.segel.forEach((b, i) => {
-        const p = segelboot(zeit, i, st.segel!);
+        const p = segelboot(zeit, i, segel);
         b.setPosition(p.x, p.y).setFlipX(p.richtung < 0);
         for (let k = 1; k <= 3; k++) w.fillStyle(0xe8f6ff, 0.45 - k * 0.11).fillEllipse(p.x - p.richtung * (24 + k * 9), p.y + 12, 5, 6 + k * 3);
       });
     }
-    if (st.badezone) zeichneBadezone(w, st.badezone.x0, st.badezone.x1, st.badezone.y, -1, zeit);
+    if (st.badezone && schneidet({ x: st.badezone.x0 - 10, y: st.badezone.y - 100, w: st.badezone.x1 - st.badezone.x0 + 20, h: 110 }, sicht)) zeichneBadezone(w, st.badezone.x0, st.badezone.x1, st.badezone.y, -1, zeit);
     if (st.moewen) {
       this.moewen.forEach((m, i) => {
         const p = moewe(zeit, i, st.moewen!);
@@ -160,18 +182,10 @@ export class StimmungView {
     }
   }
 
-  /** Lampen leuchten abwechselnd; neu gezeichnet wird nur beim Wechsel. */
-  private lampenZeichnen(st: Stimmung, takt: number): void {
-    if (takt === this.takt || st.lichterketten.length === 0) return;
+  /** Lampen leuchten abwechselnd; getauscht wird nur beim Wechsel. */
+  private lampenSchalten(takt: number): void {
+    if (takt === this.takt) return;
     this.takt = takt;
-    const g = this.lampen.clear();
-    for (const kette of st.lichterketten) {
-      this.bogen(kette, 20).forEach((p, i) => {
-        const an = (i + takt) % 3 !== 0;
-        const farbe = LAMPEN[i % LAMPEN.length]!;
-        if (an) g.fillStyle(farbe, 0.28).fillCircle(p.x, p.y + 3, 6);
-        g.fillStyle(0x2e2c36, 1).fillCircle(p.x, p.y + 3, 3.2).fillStyle(farbe, an ? 1 : 0.45).fillCircle(p.x, p.y + 3, 2.3);
-      });
-    }
+    for (const { img, i } of this.lampen) img.setTexture(lampe(i % LAMPEN.length, (i + takt) % 3 !== 0));
   }
 }
