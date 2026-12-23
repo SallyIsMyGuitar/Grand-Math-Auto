@@ -16,7 +16,7 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - ST-3: Kann der Browser den Stand im Tab nicht ablegen, sagt der Hinweis im Menü, dass der Fortschritt schon beim Neuladen verloren geht.
 - ST-4: Seitenlängen stehen in Dreiecken und Vielecken immer außen. Vorher konnte eine Länge in einem schmalen Dreieck auf der falschen Seite stehen und einen Winkel überdecken (`M05-FIG-04`); betroffen sind nur Beschriftungsplätze, auch in `M09-PYT-01` und `M09-TRI-01`.
 - ST-5: Version `1.0.0-rc.1`, sichtbar auf dem Startbildschirm und im Menü. Der Seitentitel heißt „Grand Math Auto“. Neu: `RELEASE_CHECKLISTE.md`.
-- Der Dauertest läuft jetzt im glatten Stil, also in der ausgelieferten Darstellung, und misst den Texturspeicher.
+- Der Dauertest läuft jetzt im glatten Stil, also in der ausgelieferten Darstellung, und misst den Texturspeicher. 45 Minuten mit 42 Runden durch alle Welten bestanden.
 - Tests: `stabilitaet.test.ts`, `spielsystem-stabilitaet.spec.ts`, Ergänzungen in `svg-beschriftungen.test.ts` und `rechtsseiten.test.ts`.
 
 ## Unveröffentlicht – Mathematikbefunde des Abschlussreviews (M01 bis M05, 22.12.2026)
