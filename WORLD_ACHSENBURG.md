@@ -133,7 +133,7 @@ Dazu etwa zehn freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 | Eingaben aus Termstadt (Hochzahl, Mengen- und Intervallschreibweise, Vektor) | vollständig aus W2-4 | neu: Term- und Definitionsmengen-Eingabe, Koordinatengitter (W3-3) |
 | Generatorfamilien 5/6 und 7 | vollständig | Vernetzung auf Stufe 3 und Gebäude-Aufträge |
 | Figuren-Baukasten, Porträts | vollständig | vier neue Lehrkräfte |
-| Belohnungsspiele, Begebenheiten | Mechanik | eigene Strecken und Begebenheiten **offen** |
+| Belohnungsspiele, Begebenheiten | Mechanik | sechs Begebenheiten umgesetzt (IM-4), eigene Strecken **offen** |
 
 ## 10. Pakete und Reihenfolge (WK-E2)
 | Paket | Inhalt | Abnahme |
@@ -155,5 +155,5 @@ Welt 4 (Wurzelburg) folgt nach Welt 3 (WK-E2).
 - Trasse der Standseilbahn (W3-2, W3-6).
 - Eigenarten der vier neuen Lehrkräfte (W3-5).
 - Besondere Orte und Entdeckungsorte konkret (W3-6).
-- Belohnungsspiele und Begebenheiten für Achsenburg.
+- Belohnungsspiele für Achsenburg.
 - Speicherbudget nach dem iPad-Test.

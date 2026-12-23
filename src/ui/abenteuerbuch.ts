@@ -4,7 +4,7 @@
  * Unentdecktes bleibt verborgen (N36, N78). Alle Texte werden als Text gesetzt, nie als HTML ausgewertet.
  */
 
-import { BEGEBENHEITEN } from '../leben/begebenheiten';
+import { BEGEBENHEITEN_JE_WELT } from '../leben/begebenheiten';
 import { getTeacher } from '../characters';
 import {
   hasMasterBadge,
@@ -306,6 +306,20 @@ export class Abenteuerbuch {
     ];
   }
 
+  private begebenheiten(s: ProgressState): Node[] {
+    const welten = this.welten(s);
+    const alle = welten.flatMap((w) => BEGEBENHEITEN_JE_WELT[w].map((b) => ({ w, b })));
+    const erlebt = alle.filter(({ b }) => (s.begebenheiten ?? []).includes(b.id));
+    const offen = alle.length - erlebt.length;
+    return [
+      el('h3', { 'data-testid': 'buch-begebenheiten-titel', text: `Begebenheiten · ${erlebt.length} von ${alle.length}` }),
+      el('ul', { class: 'buch-zahlen', 'data-testid': 'buch-begebenheiten' },
+        ...erlebt.map(({ w, b }) => el('li', { 'data-begebenheit': b.id, text: `★ ${b.titel} (${b.person.name}${welten.length > 1 ? `, ${WELT_NAMEN[w]}` : ''})` })),
+        ...(offen > 0 ? [el('li', { 'data-testid': 'buch-begebenheiten-offen', text: `○ Noch ${offen} warten auf dich: Achte auf Leute mit einem gelben Ausrufezeichen.` })] : []),
+      ),
+    ];
+  }
+
   private auszeichnungen(s: ProgressState): Node[] {
     const rang = rankFor(s.xp);
     const raenge = el('ol', { class: 'buch-raenge', 'data-testid': 'buch-raenge' });
@@ -330,14 +344,8 @@ export class Abenteuerbuch {
         'data-erreicht': s.volltreffer ? 'ja' : 'nein',
         text: s.volltreffer ? '★ Volltreffer: Tor beim Fußballspiel geschossen' : '○ Volltreffer: Schieße beim Fußballspiel ein Tor.',
       }),
-      // BE-4: kleine Begebenheiten; noch nicht erlebte ohne Titel (Überraschung).
-      el('h3', { 'data-testid': 'buch-begebenheiten-titel', text: `Begebenheiten · ${(s.begebenheiten ?? []).length} von ${BEGEBENHEITEN.length}` }),
-      el('ul', { class: 'buch-zahlen', 'data-testid': 'buch-begebenheiten' },
-        ...BEGEBENHEITEN.filter((b) => (s.begebenheiten ?? []).includes(b.id)).map((b) => el('li', { 'data-begebenheit': b.id, text: `★ ${b.titel} (${b.person.name})` })),
-        ...((s.begebenheiten ?? []).length < BEGEBENHEITEN.length
-          ? [el('li', { 'data-testid': 'buch-begebenheiten-offen', text: `○ Noch ${BEGEBENHEITEN.length - (s.begebenheiten ?? []).length} warten auf dich: Achte auf Leute mit einem gelben Ausrufezeichen.` })]
-          : []),
-      ),
+      // BE-4, IM-4: kleine Begebenheiten der sichtbaren Welten; noch nicht erlebte ohne Titel (Überraschung).
+      ...this.begebenheiten(s),
       // BS-E1: Belohnungsspiele mit bester Medaille; gesperrte mit Freischaltgrenze.
       el('h3', { text: 'Belohnungsspiele' }),
       el('ul', { class: 'buch-zahlen', 'data-testid': 'buch-belohnung' }, ...BELOHNUNGSSPIELE.map((id) => {

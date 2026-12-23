@@ -5,17 +5,19 @@
 
 import { XP_REWARD } from '../missions/balancing';
 import { Missionsziele, type MissionsZiel } from '../missions/ziele';
-import { ZAHLENHEIM_BEGEBENHEITEN } from '../progress/model';
+import { WELT_BEGEBENHEITEN } from '../progress/model';
+import type { WeltId } from '../world/welten';
+import { BEGEBENHEITEN_ACHSENBURG, BEGEBENHEITEN_TERMSTADT, BEGEBENHEITEN_WURZELBURG } from './begebenheitenWelten';
 
-export type BegebenheitId = (typeof ZAHLENHEIM_BEGEBENHEITEN)[number];
+export type BegebenheitId = (typeof WELT_BEGEBENHEITEN)[WeltId][number];
 /** Gegenstand oder Tier am Ziel (Darstellung). `paket` und `brief` trägt man selbst. */
-export type BegebenheitDing = 'katze' | 'hund' | 'ball' | 'paket' | 'brief' | 'drachen';
+export type BegebenheitDing = 'katze' | 'hund' | 'ball' | 'paket' | 'brief' | 'drachen' | 'hut' | 'schluessel' | 'krone' | 'fernglas' | 'laterne' | 'eimer';
 
 export interface Begebenheit {
   readonly id: BegebenheitId;
   readonly titel: string;
   /** Fiktive Person mit festem Standort; `look` wählt die Passantenvariante (bei Kindern 20 + look, s. BegebenheitenView). */
-  readonly person: { readonly name: string; readonly x: number; readonly y: number; readonly look: number };
+  readonly person: { readonly name: string; readonly x: number; readonly y: number; readonly look: number; readonly kind?: true };
   readonly bitte: string;
   /** Satz, solange man unterwegs ist. */
   readonly erinnerung: string;
@@ -111,6 +113,15 @@ export const BEGEBENHEITEN: readonly Begebenheit[] = [
     ding: 'drachen',
   },
 ];
+
+/** IM-4: Begebenheiten je Welt in Codereihenfolge. */
+export const BEGEBENHEITEN_JE_WELT: Readonly<Record<WeltId, readonly Begebenheit[]>> = {
+  zahlenheim: BEGEBENHEITEN,
+  termstadt: BEGEBENHEITEN_TERMSTADT,
+  achsenburg: BEGEBENHEITEN_ACHSENBURG,
+  wurzelburg: BEGEBENHEITEN_WURZELBURG,
+};
+export const ALLE_BEGEBENHEITEN: readonly Begebenheit[] = Object.values(BEGEBENHEITEN_JE_WELT).flat();
 
 /** offen: Person wartet; laeuft: Ziel aufsuchen; gefunden: zurück zur Person; erledigt: vorbei. */
 export type BegebenheitZustand = 'offen' | 'laeuft' | 'gefunden' | 'erledigt';

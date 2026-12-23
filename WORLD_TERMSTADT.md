@@ -52,7 +52,7 @@ Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.
 - **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
 - **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
 - **Innenräume (W2-7):** Alle 24 beschrifteten Gebäude sind betretbar, dazu die Kuppel der Sternwarte und zwei Türme der Stadtmauer (Geheimgang, Brückenkeller). Je Raum eine Person mit Auftrag aus Familien der Jahrgangsstufen 5/6 (Niveau 1, ohne Stern) und ein Gast. Quelle: `src/interiors/orteTermstadt.ts`, `src/interiors/roomsWelten.ts`.
-- **Noch nicht enthalten:** Unterführung, Funkantenne, eigene Belohnungsspiele und Begebenheiten.
+- **Noch nicht enthalten:** Unterführung, Funkantenne, eigene Belohnungsspiele.
 
 ## 3. Größenrichtwerte (W-E6)
 | Größe | Richtwert | Zum Vergleich Zahlenheim |
@@ -131,7 +131,7 @@ Dazu acht freiwillige Entdeckungsorte: Brunnen am x-Platz, Nordtor, Mitte der St
 | Spielstandscode | Format | Version 5 mit Weltenblöcken (W2-E3) |
 | Generatorfamilien 5/6 (41) | vollständig | Vernetzung auf Stufe 3 und Gebäude-Aufträge (W-E3) |
 | Figuren-Baukasten, Porträts | vollständig | vier neue Lehrkräfte |
-| Belohnungsspiele, Begebenheiten | Mechanik | eigene Strecken und Begebenheiten **offen** |
+| Belohnungsspiele, Begebenheiten | Mechanik | sechs Begebenheiten umgesetzt (IM-4), eigene Strecken **offen** |
 | Tutorial | bleibt in Zahlenheim | – |
 
 ## 10. Pakete und Reihenfolge (W-E10)
@@ -148,10 +148,10 @@ Dazu acht freiwillige Entdeckungsorte: Brunnen am x-Platz, Nordtor, Mitte der St
 | W2-8 | Zwölf Spezialmissionen | Prüfvorlage |
 | W2-9 | Doku, iPad-Prüfliste, öffentliche Freischaltung | Abnahme Game Director |
 
-Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). W2-2 bis W2-8 sind umgesetzt; Aufträge und Spezialmissionen sind vorläufig angeboten und nicht abgenommen (W2-E8, W2-E10). Aus W2-7 fehlt die Belebung mit eigenen Begebenheiten. Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
+Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). W2-2 bis W2-8 sind umgesetzt; Aufträge und Spezialmissionen sind vorläufig angeboten und nicht abgenommen (W2-E8, W2-E10). Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
 
 ## 11. Offene Punkte
 - Eigenarten der vier neuen Lehrkräfte (W2-6).
 - Abnahme der Texte und Aufträge aus W2-7 und W2-8 (`PRUEFVORLAGE_TERMSTADT.md`).
-- Belohnungsspiele und Begebenheiten für Termstadt.
+- Belohnungsspiele für Termstadt.
 - Speicherbudget nach dem iPad-Test.

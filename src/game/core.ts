@@ -8,7 +8,7 @@ import { FootballSim } from '../traffic/football';
 import { LebenSim, tierSatz } from '../leben';
 import { MIA_ID, MIA_NAME, MIA_PLATZ, MIA_RADIUS, Mia } from '../tutorial/mia';
 import { MIA_TIPPS } from '../tutorial/texte';
-import { BEGEBENHEIT_PREFIX, Begebenheiten } from '../leben/begebenheiten';
+import { BEGEBENHEIT_PREFIX, BEGEBENHEITEN_JE_WELT, Begebenheiten } from '../leben/begebenheiten';
 import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
 import { TRAFFIC_CAR_COUNT } from '../traffic/config';
@@ -16,6 +16,7 @@ import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
 import { SEILBAHN_TERRAIN, SeilbahnSim } from '../leben/seilbahn';
+import { WELT_IDS } from '../world/welten';
 import { flussbett, FlussSim } from '../leben/fluss';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
 import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
@@ -140,7 +141,7 @@ export interface GameCoreOptions {
   football?: boolean;
   /** BE-1: Traktor und Tiere am Ortsrand; Standard wie `traffic`. */
   leben?: boolean;
-  /** BE-4: kleine Begebenheiten (nur Zahlenheim); Standard wie `leben`. */
+  /** BE-4: kleine Begebenheiten der Welt; Standard wie `leben`. */
   begebenheiten?: boolean;
   /** TU-2: Mia am Marktbrunnen (nur Zahlenheim); Standard aus. */
   mia?: boolean;
@@ -211,7 +212,7 @@ export class GameCore {
   readonly seilbahn: SeilbahnSim | null;
   /** IM-2: Fähre und Boote auf dem Fluss; null auf Karten ohne Fluss. */
   readonly fluss: FlussSim | null;
-  /** BE-4: kleine Begebenheiten mit ihren Personen; null außerhalb Zahlenheims oder ohne Option. */
+  /** BE-4: kleine Begebenheiten mit ihren Personen; null auf Testkarten oder ohne Option. */
   readonly begebenheiten: Begebenheiten | null;
   /** TU-2: Mia führt durch die Einführung und gibt danach Tipps; null ohne Option. */
   readonly mia: Mia | null;
@@ -247,7 +248,8 @@ export class GameCore {
     const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
     this.leben = (options.leben ?? options.traffic ?? false) && spec ? new LebenSim(spec, map.playerColliders, options.trafficSeed ? `${options.trafficSeed}-leben` : undefined) : null;
-    this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && spec?.id === 'zahlenheim' ? new Begebenheiten() : null;
+    const katalog = WELT_IDS.find((w) => w === spec?.id);
+    this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && katalog ? new Begebenheiten(BEGEBENHEITEN_JE_WELT[katalog]) : null;
     const trasse = spec?.terrain?.find((t) => t.id === SEILBAHN_TERRAIN)?.rect;
     this.seilbahn = trasse ? new SeilbahnSim(trasse) : null;
     const bett = flussbett(spec);

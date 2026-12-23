@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Begebenheiten in den Welten 2 bis 4 (IM-4, 23.12.2026)
+- Je sechs kleine Erlebnisse ohne Mathematik in Termstadt, Achsenburg und Wurzelburg, je einmalig 20 XP. Texte zur Abnahme in `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`.
+- Neue Fundstücke: Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer.
+- Abenteuerbuch: Begebenheiten aller begonnenen Welten mit Angabe der Welt.
+- Spielstandscode Version 5: Zusatzblock mit 18 Bit, nur wenn eine solche Begebenheit erledigt ist. Ältere Codes laden unverändert.
+- Tests: `begebenheiten-welten.test.ts`.
+
 ## Unveröffentlicht – Achsenburg und Wurzelburg beleben (IM-3, 23.12.2026)
 - Jahrmarkt und Kirmes: Besucherinnen und Besucher, umlagerte Stände, blinkende Lichterketten.
 - Achsenburg: Weinlese mit sechs Personen und Lesekörben, Schafe am Burgberg, Nebel am Westhang, Ruderboote auf dem Baggersee.
