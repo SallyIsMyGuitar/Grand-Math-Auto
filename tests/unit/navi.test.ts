@@ -3,11 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import { GameCore, NO_INPUT } from '../../src/game/core';
 import { naviWelt } from '../../src/game/naviWelt';
-import { Navi, Wegnetz } from '../../src/game/navi';
+import { Navi, Wegnetz, type NaviZiel } from '../../src/game/navi';
 import { MissionController, SpezialMotor, spezialmissionen, ZIEL_RADIUS, raumZielpunkt, type Ortsangabe, type Zielpunkt } from '../../src/missions';
-import { resolveMapSelection } from '../../src/world/maps';
+import { resolveMapSelection, weltSelection } from '../../src/world/maps';
+import { WELT_IDS } from '../../src/world/welten';
 import { circleOverlapsAny } from '../../src/world/collision';
-import { createPlayer, stepPlayer } from '../../src/entities/player';
+import { createPlayer, stepPlayer, type PlayerState } from '../../src/entities/player';
 import { PLAYER } from '../../src/config';
 
 const DT = 1 / 60;
@@ -142,35 +143,44 @@ describe('Spezialmissionen nur mit dem Navi-Pfeil durchspielen (ZW-E1)', () => {
 });
 
 /**
- * Pfeil im Zielraum (Befund 20.12.2026): Die Luftlinie zur Person führt in manchen Räumen durch Einrichtung (Schulbänke).
- * Von jedem freien Punkt jedes Raums aus führt der Pfeil mit Tastatursteuerung (acht Richtungen, wie im E2E-Test) zur
- * Person, ohne an Einrichtung hängenzubleiben.
+ * Pfeil im Raum (Befunde 20.12.2026 und 23.12.2026): Die Luftlinie zur Person oder zum Ausgang führt in manchen Räumen durch
+ * Einrichtung (Schulbänke). Von jedem freien Punkt jedes Raums aller vier Welten führt der Pfeil mit Tastatursteuerung (acht
+ * Richtungen, wie im E2E-Test) zur Person und wieder hinaus, ohne an Einrichtung hängenzubleiben.
  */
-describe('Navi im Zielraum führt um die Einrichtung herum', () => {
-  const core = new GameCore(resolveMapSelection('').load(), {});
+describe.each(WELT_IDS)('Navi in den Räumen führt um die Einrichtung herum: %s', (welt) => {
+  const core = new GameCore(weltSelection(welt)!.load(), {});
   const navi = new Navi(naviWelt(core));
   const amZiel = ZIEL_RADIUS * 0.5;
   const achse = (v: number): number => (v > 0.38 ? 1 : v < -0.38 ? -1 : 0);
+  /** Ziel im Freien: Der Pfeil führt im Raum zum Ausgang. */
+  const draussen = { x: core.player.x, y: core.player.y };
 
   for (const raum of core.interiors) {
     it(raum.id, () => {
       const z = raumZielpunkt(core.interiors, raum.npc.id)!;
-      const ziel = { x: z.x, y: z.y, raum: raum.id };
+      const zurPerson = { x: z.x, y: z.y, raum: raum.id };
       const haengt: string[] = [];
+      const laufe = (x: number, y: number, ziel: NaviZiel, da: (p: PlayerState) => boolean): boolean => {
+        const p = createPlayer(x, y);
+        let richtung: { readonly x: number; readonly y: number } | null = null;
+        for (let t = 0; t < 60 * 20; t++) {
+          if (da(p)) return true;
+          // Wie `GameScene.naviAktualisieren`: neu berechnet alle sechs Simulationsschritte.
+          if (t % 6 === 0) richtung = navi.stand(ziel, { x: p.x, y: p.y, raum: raum.id, karte: raum.doors[0]!.outside }, amZiel).richtung;
+          if (!richtung) return false;
+          stepPlayer(p, achse(richtung.x), achse(richtung.y), DT, raum.colliders);
+        }
+        return false;
+      };
+      // Nischen hinter der Einrichtung, die vom Eingang aus nicht erreichbar sind, zählen nicht.
+      const netz = new Wegnetz({ breite: raum.floor.w, hoehe: raum.floor.h, kollision: raum.colliders, kreise: [] }, undefined, { x: raum.floor.x, y: raum.floor.y });
+      const abEingang = netz.feld([raum.entry]);
       for (let y = raum.floor.y + 12; y < raum.floor.y + raum.floor.h - 8; y += 16) {
         for (let x = raum.floor.x + 12; x < raum.floor.x + raum.floor.w - 8; x += 16) {
-          if (circleOverlapsAny(x, y, PLAYER.radius, raum.colliders)) continue;
-          const p = createPlayer(x, y);
-          let angekommen = false;
-          for (let t = 0; t < 60 * 20; t++) {
-            const s = navi.stand(ziel, { x: p.x, y: p.y, raum: raum.id, karte: z }, amZiel);
-            if (!s.richtung) {
-              angekommen = Math.hypot(p.x - z.x, p.y - z.y) <= amZiel + 1;
-              break;
-            }
-            stepPlayer(p, achse(s.richtung.x), achse(s.richtung.y), DT, raum.colliders);
-          }
-          if (!angekommen) haengt.push(`${x - raum.floor.x},${y - raum.floor.y}`);
+          if (circleOverlapsAny(x, y, PLAYER.radius, raum.colliders) || abEingang[netz.index({ x, y })]! < 0) continue;
+          const wo = `${x - raum.floor.x},${y - raum.floor.y}`;
+          if (!laufe(x, y, zurPerson, (p) => Math.hypot(p.x - z.x, p.y - z.y) <= amZiel + 1)) haengt.push(`Person ab ${wo}`);
+          if (!laufe(x, y, draussen, (p) => Math.hypot(p.x - raum.exit.x, p.y - raum.exit.y) <= 6)) haengt.push(`Ausgang ab ${wo}`);
         }
       }
       expect(haengt, `Startpunkte ohne Ankunft (Raumkoordinaten): ${haengt.join(' ')}`).toEqual([]);

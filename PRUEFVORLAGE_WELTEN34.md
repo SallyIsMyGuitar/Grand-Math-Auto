@@ -353,7 +353,7 @@
 - Stufe 2: Frau Bruchmann rechnet über Kreuz: Löse Verhältnisgleichungen und dividiere Brüche. (M08-BRG-01, M06-FRAC-03)
 - Stufe 3: Frau Bruchmann verbindet alles: Löse Bruchgleichungen mit zwei Nennern und Gleichungen mit Quadraten. (M08-BRG-01, M06-FRAC-03, M09-WUR-01)
 
-**Einleitung:** Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 geteilt durch x minus 4. Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?
+**Einleitung:** Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 : (x − 4). Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?
 
 1. Frag Wirtin Frau Möhre nach der Rechenmaschine. (Wirtin Frau Möhre (Café Wurzelwerk))  
    „Vier Leute arbeiten hier und essen nichts, deshalb minus 4. Heute waren wir genau vier im Haus. Ich habe die 4 eingetippt, und dann kam Rauch!“
@@ -364,7 +364,7 @@
 
 **Finale:** Für x gleich 4 ist der Term nicht definiert. Kein Gast da, also auch keine Portion pro Gast. Mit zehn Leuten im Haus wären es 12 geteilt durch 6, also zwei Stücke für jeden Gast. Kommt bitte alle!
 
-**Rückblick:** Im Café qualmte die Rechenmaschine, weil der Nenner x minus 4 für x gleich 4 null wird. Diese Zahl gehört nicht zur Definitionsmenge.
+**Rückblick:** Im Café qualmte die Rechenmaschine, weil x − 4 für x = 4 null wird und niemand durch null teilen kann. Diese Zahl gehört nicht zur Definitionsmenge.
 
 ### Herr Komma: „Die goldene Gondel“
 **Aufträge:** Wahrscheinlichkeit und Anteile
@@ -613,7 +613,7 @@
 - Stufe 2: Frau Scheitel ergänzt quadratisch: Forme Terme um und berechne den kleinsten Wert. (M08-EXT-01, M08-BIN-02)
 - Stufe 3: Frau Scheitel sucht das Beste: Finde größte Flächen und kürzeste Strecken. (M08-EXT-01, M08-BIN-02, M09-PYT-02)
 
-**Einleitung:** Der Trainer hat die Tauchbahn seines Teams als Term notiert: x minus 3 zum Quadrat plus 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?
+**Einleitung:** Der Trainer hat die Tauchbahn seines Teams als Term notiert: (x − 3)² + 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?
 
 1. Frag Trainer Herrn Köpper nach der Tauchbahn. (Trainer Herr Köpper (Sprungturm))  
    „x ist die Zeit in Sekunden. Am Anfang sind es 11 Meter bis zum Grund, nach einer Sekunde nur noch 6. Geht das so weiter? Dann rumst es!“
@@ -682,7 +682,7 @@
 3. Rechne mit Frau Wurzel die Seitenlänge aus. (Frau Wurzel) – 2 Aufgaben aus M09-WUR-01, M09-WUR-02  
    „Durch 4 teilt man den Umfang, nicht den Flächeninhalt! Zwei Aufgaben noch, dann holen wir den Spaten.“
 
-**Finale:** Die Wurzel aus 49 ist 7. Auch minus 7 zum Quadrat ergibt 49, aber eine Seitenlänge ist nie negativ. Sieben Schritte, ein Spatenstich, eine Truhe! Darin: ein Rezept für Karottenkuchen. Frau Bruchmann hat geweint vor Glück.
+**Finale:** Die Wurzel aus 49 ist 7. Auch (−7)² ergibt 49, aber eine Seitenlänge ist nie negativ. Sieben Schritte, ein Spatenstich, eine Truhe! Darin: ein Rezept für Karottenkuchen. Frau Bruchmann hat geweint vor Glück.
 
 **Rückblick:** Ein quadratisches Feld mit 49 Quadratmetern führte zu einer Truhe. Die Seitenlänge war die Quadratwurzel aus 49, also 7 Meter.
 
