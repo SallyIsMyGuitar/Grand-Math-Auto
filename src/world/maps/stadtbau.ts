@@ -113,6 +113,8 @@ export interface BlockOptionen {
   gasse?: number;
   /** Zellen (Zeile, Spalte), die frei bleiben. */
   frei?: readonly (readonly [number, number])[];
+  /** IM-3: Zellen (Zeile, Spalte), auf denen statt eines Hauses ein Garten oder Hof liegt. */
+  gaerten?: readonly (readonly [number, number])[];
   /** Beschriftung je Haus aus dem Grundriss, sonst keine. */
   schild?: (r: RectSpec) => string | undefined;
 }
@@ -121,7 +123,17 @@ const ueberlappt = (a: RectSpec, b: RectSpec): boolean => a.x < b.x + b.w && a.x
 const erweitert = (r: RectSpec, m: number): RectSpec => ({ x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m });
 const raster = (v: number): number => Math.round(v / 16) * 16;
 
+/** IM-3: Gestaltung der Freiflächen in den Häuserblöcken. */
+export const GARTENARTEN = ['bauerngarten', 'spielhof', 'obstwiese', 'innenhof'] as const;
+export interface Garten {
+  readonly art: (typeof GARTENARTEN)[number];
+  readonly rect: RectSpec;
+}
+
 export class StadtBau extends MapKit {
+  /** Angelegte Gärten und Höfe; der Ausstatter richtet sie ein. */
+  readonly gaerten: Garten[] = [];
+
   constructor(readonly breite: number, readonly hoehe: number, readonly stil: Stadtstil) {
     super();
   }
@@ -166,9 +178,21 @@ export class StadtBau extends MapKit {
         const l = raster(x0 + s * (w + g));
         const t = raster(y0 + z * (h + g));
         const r = { x: l, y: t, w: raster(x0 + s * (w + g) + w) - l, h: raster(y0 + z * (h + g) + h) - t };
+        if (o.gaerten?.some(([gz, gs]) => gz === z && gs === s)) {
+          this.garten(`${id}-${z + 1}${s + 1}`, r);
+          continue;
+        }
         this.haus(`${id}-${z + 1}${s + 1}`, area, o.bauart ?? 'wohnhaus', r.x, r.y, r.w, r.h, o.schild?.(r));
       }
     }
+  }
+
+  /** Garten oder Hof statt eines Hauses; die Arten wechseln der Reihe nach, damit jeder Block anders aussieht. */
+  private garten(id: string, rect: RectSpec): void {
+    const art = GARTENARTEN[this.gaerten.length % GARTENARTEN.length]!;
+    const boden = { bauerngarten: 'garten', spielhof: 'hof', obstwiese: 'liegewiese', innenhof: 'pflaster' } as const;
+    this.terr(`gelaende-garten-${id}`, boden[art], rect);
+    this.gaerten.push({ art, rect });
   }
 
   /** Autofreier Platz, der ringsum offen ist: Pollerkranz statt Zaun, zu Fuß von überall begehbar. */
@@ -257,6 +281,31 @@ export class Ausstatter {
         const s = streuung(`hain-${x}-${y}`);
         if ((s % 100) / 100 >= dichte) continue;
         this.baum(x + ((s >>> 8) % 24), y + ((s >>> 14) % 24), 26 + ((s >>> 20) % 3) * 4);
+      }
+    }
+  }
+
+  /** IM-3: Gärten und Höfe der Häuserblöcke einrichten. Jede Freifläche bleibt begehbar (Test). */
+  gaertenEinrichten(): void {
+    for (const { art, rect: r } of this.k.gaerten) {
+      const [cx, cy] = [r.x + r.w / 2, r.y + r.h / 2];
+      if (art === 'bauerngarten') {
+        // Beete in Reihen, dahinter ein Obstbaum und eine Bank
+        const l = Math.min(140, r.w - 80);
+        for (let y = r.y + 24; y + 12 < r.y + r.h - 56; y += 44) this.put('hecke', cx - l / 2, y, l, 12);
+        this.baum(r.x + 14, r.y + r.h - 44, 30);
+        this.put('bank', cx - 17, r.y + r.h - 28, 34, 16);
+      } else if (art === 'spielhof') {
+        this.put('sandkasten', r.x + 20, r.y + 20, 72, 48);
+        if (r.w >= 176) this.put('schaukel', r.x + r.w - 92, r.y + 24, 72, 32);
+        this.put('bank', cx - 17, r.y + r.h - 34, 34, 16);
+        this.baum(r.x + r.w - 46, r.y + r.h - 50, 30);
+      } else if (art === 'obstwiese') {
+        this.hain({ x: r.x, y: r.y, w: r.w, h: r.h }, 64, 0.85);
+      } else {
+        this.baum(cx - 17, cy - 17, 34);
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) this.put('blumenkuebel', cx + dx * (r.w / 2 - 30) - 14, cy + dy * (r.h / 2 - 26) - 10, 28, 20);
+        this.put('bank', cx - 17, cy + 40, 34, 16);
       }
     }
   }

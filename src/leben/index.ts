@@ -2,9 +2,10 @@ import type { Colliders } from '../world/collision';
 import type { WorldSpecV2 } from '../world/spec/types';
 import type { Rect } from '../world/types';
 import { FeldTraktor } from './traktor';
-import { TierSim, type HerdenSpec, type TierArt } from './tiere';
+import { TierSim, type HerdenSpec, type TierArt, type WesenArt } from './tiere';
 import { ZugSim } from './zug';
 import { FischSim, VogelSim } from './voegel';
+import { STIMMUNG } from './stimmung';
 
 export { FeldTraktor } from './traktor';
 export { TierSim, TIER_WERTE, type Tier, type TierArt } from './tiere';
@@ -18,6 +19,8 @@ export { FischSim, VogelSim, SPRUNG_DAUER, type Schwarm, type Vogel } from './vo
 export class LebenSim {
   readonly traktoren: FeldTraktor[];
   readonly tiere: TierSim;
+  /** IM-3: Festbesuch und Weinlese in den Welten 3 und 4. */
+  readonly personen: TierSim;
   /** BE-2: Regionalzug auf dem Bahndamm (null ohne Bahnfläche). */
   readonly zug: ZugSim | null;
   /** BE-3: Vogelschwärme auf Plätzen und Wiesen. */
@@ -31,6 +34,8 @@ export class LebenSim {
     const ost1 = terr('gelaende-acker-ost-1');
     const ost2 = terr('gelaende-acker-ost-2');
     this.traktoren = ost1 && ost2 ? [new FeldTraktor('traktor-acker-ost', vereinige(ost1, ost2))] : [];
+    const stimmung = STIMMUNG[spec.id];
+    if (stimmung?.acker) this.traktoren.push(new FeldTraktor(`traktor-${spec.id}`, stimmung.acker));
 
     const herden: HerdenSpec[] = [];
     const huegel = terr('gelaende-huegel');
@@ -41,6 +46,8 @@ export class LebenSim {
     if (weiher) herden.push({ id: 'ente', art: 'ente', anzahl: 5, gebiet: entenGebiet(spec, weiher) });
     const spielplatz = platz('spielplatz');
     if (spielplatz) herden.push({ id: 'hund', art: 'hund', anzahl: 1, gebiet: spielplatz, namen: TIER_NAMEN.hund });
+    herden.push(...(stimmung?.tiere ?? []));
+    this.personen = new TierSim(stimmung?.personen ?? [], kollision, `${seed}-personen`);
     this.tiere = new TierSim(herden, kollision, `${seed}-tiere`);
     const bahn = terr('gelaende-bahn');
     const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost' || r.id === 'bahnuebergang');
@@ -57,17 +64,18 @@ export class LebenSim {
   step(dt: number, spieler: { x: number; y: number; r: number } | null, hindernisse: readonly { x: number; y: number; r: number }[], stoerer: { x: number; y: number } | null = spieler): void {
     for (const t of this.traktoren) t.step(dt, hindernisse);
     this.tiere.step(dt, spieler);
+    this.personen.step(dt, spieler);
     this.zug?.step(dt);
     this.voegel.step(dt, stoerer ? [stoerer] : []);
     this.fische?.step(dt);
   }
 
   kreise(): { x: number; y: number; r: number }[] {
-    return [...this.traktoren.flatMap((t) => t.kreise()), ...this.tiere.kreise()];
+    return [...this.traktoren.flatMap((t) => t.kreise()), ...this.tiere.kreise(), ...this.personen.kreise()];
   }
 
   rechtecke(): Rect[] {
-    return [...this.traktoren.map((t) => t.rechteck()), ...this.tiere.rechtecke()];
+    return [...this.traktoren.map((t) => t.rechteck()), ...this.tiere.rechtecke(), ...this.personen.rechtecke()];
   }
 }
 
@@ -111,8 +119,9 @@ export const TIER_SAETZE: Readonly<Record<'kuh' | 'schaf' | 'hund', readonly str
   hund: ['Wuff! Bello wedelt mit dem Schwanz und will spielen.'],
 };
 
-export function tierSatz(art: TierArt, index: number): string {
+export function tierSatz(art: WesenArt, index: number): string {
   if (art === 'ente') return 'Quak!';
+  if (art === 'reh' || art === 'person') return '';
   const liste = TIER_SAETZE[art];
   return liste[index % liste.length]!;
 }

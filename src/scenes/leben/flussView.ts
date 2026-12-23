@@ -3,7 +3,7 @@
  * Ruderboote und Badegäste auf dem Badesee, Möwen. Canvas-Bilder in doppelter Auflösung, nur Palette v2, keine Asset-Dateien.
  */
 import Phaser from 'phaser';
-import { FAEHRE_BREITE, FAEHRE_LANG, FAEHRE_X, flussAbschnitte, MOEWEN, moewe, RUDERBOOTE, ruderboot, type FlussSim } from '../../leben/fluss';
+import { FAEHRE_BREITE, FAEHRE_LANG, FAEHRE_X, flussAbschnitte, MOEWEN, moewe, RUDERBOOTE, ruderboot, type FlussSim, type Lage } from '../../leben/fluss';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
 
@@ -19,7 +19,7 @@ const LUFT_TIEFE = 12;
 const schneidet = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 /** Zeichnet ein Canvas-Bild mit dem Ursprung in der Mitte und legt es als Textur ab. */
-function textur(scene: Phaser.Scene, key: string, w: number, h: number, male: (c: Ctx) => void): string {
+export function textur(scene: Phaser.Scene, key: string, w: number, h: number, male: (c: Ctx) => void): string {
   if (!scene.textures.exists(key)) {
     const tex = scene.textures.createCanvas(key, w * S, h * S);
     if (tex) {
@@ -55,7 +55,7 @@ function kopf(c: Ctx, x: number, y: number, haar: string, kleidung: string): voi
 }
 
 /** Bootsrumpf nach rechts mit spitzem Bug. */
-function rumpf(c: Ctx, l: number, b: number, bug: number, farbe: string, deck: string): void {
+export function rumpf(c: Ctx, l: number, b: number, bug: number, farbe: string, deck: string): void {
   const form = (m: number): void => {
     c.beginPath();
     c.moveTo(-l / 2 + m, -b / 2 + 3 + m);
@@ -124,7 +124,7 @@ function maleFaehre(c: Ctx): void {
   c.stroke();
 }
 
-function maleRuderboot(c: Ctx, farbe: string): void {
+export function maleRuderboot(c: Ctx, farbe: string): void {
   rumpf(c, 40, 17, 12, farbe, HOLZ);
   c.fillStyle = HOLZ_DUNKEL;
   for (const x of [-9, 3]) c.fillRect(x, -6, 4, 12);
@@ -132,7 +132,7 @@ function maleRuderboot(c: Ctx, farbe: string): void {
   kopf(c, 5, 0, '#2e2c36', CREME);
 }
 
-function maleMoewe(c: Ctx, offen: boolean): void {
+export function maleMoewe(c: Ctx, offen: boolean): void {
   const w = offen ? 10 : 7;
   for (const s of [-1, 1]) {
     c.beginPath();
@@ -154,6 +154,35 @@ function maleMoewe(c: Ctx, offen: boolean): void {
   c.fill();
   c.fillStyle = '#f8b425';
   c.fillRect(4.6, -0.6, 2.2, 1.2);
+}
+
+/** Riemen eines Ruderboots: ein Schlag alle zwei Sekunden, beide Seiten gleich. */
+export function zeichneRiemen(g: Phaser.GameObjects.Graphics, p: Lage, zeit: number, i: number): void {
+  const schlag = Math.sin(((zeit + i * 40) / 120) * 2 * Math.PI) * 0.6;
+  for (const s of [-1, 1]) {
+    const quer = p.winkel + (s * Math.PI) / 2;
+    const a = p.winkel + s * (Math.PI / 2 + schlag);
+    const [x0, y0] = [p.x - Math.cos(p.winkel) * 3 + Math.cos(quer) * 7, p.y - Math.sin(p.winkel) * 3 + Math.sin(quer) * 7];
+    const [x1, y1] = [x0 + Math.cos(a) * 17, y0 + Math.sin(a) * 17];
+    g.lineStyle(1.6, 0x7a5434, 1).lineBetween(x0, y0, x1, y1);
+    g.fillStyle(0xfbf3de, 1).fillCircle(x1, y1, 2);
+  }
+}
+
+/** Bojenkette von `x0` bis `x1` und drei schwimmende Badegäste zwischen Kette und Ufer (`ufer`: 1 im Süden, −1 im Norden). */
+export function zeichneBadezone(g: Phaser.GameObjects.Graphics, x0: number, x1: number, bojeY: number, ufer: 1 | -1, zeit: number): void {
+  for (let x = x0; x <= x1; x += 40) {
+    const y = bojeY + Math.sin(zeit / 50 + x) * 1.5;
+    g.fillStyle(0xfbf3de, 1).fillCircle(x, y, 3.4).fillStyle(0xdc3132, 1).fillCircle(x, y - 0.6, 2.4);
+  }
+  ([[120, 60, 0x4e3524], [290, 40, 0xf8b425], [460, 70, 0x2e2c36]] as const).forEach(([dx, dy, haar], i) => {
+    const x = x0 + dx + Math.sin(zeit / 260 + i * 2) * 60;
+    const y = bojeY + ufer * dy + Math.sin(zeit / 40 + i) * 1.2;
+    const zug = Math.sin(zeit / 14 + i * 2) * 4;
+    g.lineStyle(1, 0xe8f6ff, 0.7).strokeEllipse(x, y, 20 + zug, 11 + zug / 2);
+    g.lineStyle(2.4, 0xebc09b, 1).lineBetween(x - 2, y, x + 7, y - 6 + zug).lineBetween(x - 2, y, x + 7, y + 6 - zug);
+    g.fillStyle(0xebc09b, 1).fillCircle(x, y, 3.8).fillStyle(haar, 1).fillCircle(x - 0.8, y, 3);
+  });
 }
 
 interface FlussBild {
@@ -269,29 +298,9 @@ export class FlussView {
     this.ruder.forEach((r, i) => {
       const p = ruderboot(zeit, i, see);
       r.setPosition(p.x, p.y).setRotation(p.winkel);
-      // Riemen: Schlag alle zwei Sekunden, beide Seiten gleich
-      const schlag = Math.sin(((zeit + i * 40) / 120) * 2 * Math.PI) * 0.6;
-      for (const s of [-1, 1]) {
-        const a = p.winkel + s * (Math.PI / 2 + schlag);
-        const [x0, y0] = [p.x - Math.cos(p.winkel) * 3 + Math.cos(p.winkel + (s * Math.PI) / 2) * 7, p.y - Math.sin(p.winkel) * 3 + Math.sin(p.winkel + (s * Math.PI) / 2) * 7];
-        const [x1, y1] = [x0 + Math.cos(a) * 17, y0 + Math.sin(a) * 17];
-        g.lineStyle(1.6, 0x7a5434, 1).lineBetween(x0, y0, x1, y1);
-        g.fillStyle(0xfbf3de, 1).fillCircle(x1, y1, 2);
-      }
+      zeichneRiemen(g, p, zeit, i);
     });
-    // Badezone am Südstrand: Bojenkette und drei schwimmende Badegäste
-    const y0 = see.y + see.h - 118;
-    for (let x = see.x + 180; x <= see.x + see.w - 180; x += 40) {
-      const y = y0 + Math.sin(zeit / 50 + x) * 1.5;
-      g.fillStyle(0xfbf3de, 1).fillCircle(x, y, 3.4).fillStyle(0xdc3132, 1).fillCircle(x, y - 0.6, 2.4);
-    }
-    ([[300, 60, 0x4e3524], [470, 40, 0xf8b425], [640, 70, 0x2e2c36]] as const).forEach(([dx, dy, haar], i) => {
-      const x = see.x + dx + Math.sin(zeit / 260 + i * 2) * 60;
-      const y = y0 + dy + Math.sin(zeit / 40 + i) * 1.2;
-      const zug = Math.sin(zeit / 14 + i * 2) * 4;
-      g.lineStyle(1, 0xe8f6ff, 0.7).strokeEllipse(x, y, 20 + zug, 11 + zug / 2);
-      g.lineStyle(2.4, 0xebc09b, 1).lineBetween(x - 2, y, x + 7, y - 6 + zug).lineBetween(x - 2, y, x + 7, y + 6 - zug);
-      g.fillStyle(0xebc09b, 1).fillCircle(x, y, 3.8).fillStyle(haar, 1).fillCircle(x - 0.8, y, 3);
-    });
+    // Badezone am Südstrand
+    zeichneBadezone(g, see.x + 180, see.x + see.w - 180, see.y + see.h - 118, 1, zeit);
   }
 }

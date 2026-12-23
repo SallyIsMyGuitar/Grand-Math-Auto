@@ -156,7 +156,7 @@ function bebauung(k: StadtBau): void {
   k.haus('kran', W, 'turm', 7216, 576, 112, 112, 'Kran', { roofColor: 0xf8b425, features: ['kran'] });
   k.haus('steinmetz', W, 'halle', 6176, 800, 304, 192, 'Steinmetz');
   k.block('bruch-n', W, 6928, 1248, 7840, 2048, 3, 2, { bauart: 'halle' });
-  k.block('bruch-s', 'schul_wohnviertel', 6160, 1488, 6768, 2048, 2, 2);
+  k.block('bruch-s', 'schul_wohnviertel', 6160, 1488, 6768, 2048, 2, 2, { gaerten: [[0, 1]] });
 
   // Windpark
   for (const [i, x, y] of [[1, 1536, 1328], [2, 1840, 1680], [3, 2304, 1328], [4, 2512, 1744], [5, 1536, 2288], [6, 2336, 2272], [7, 1808, 2608], [8, 640, 1424], [9, 736, 2272]] as const) {
@@ -174,12 +174,12 @@ function bebauung(k: StadtBau): void {
   k.haus('kirche', A, 'kirche', 4560, 2688, 288, 176, 'Kirche');
   k.haus('gasthaus', A, 'laden', 4560, 3216, 288, 208, 'Zur Alten Wurzel');
   k.haus('eisdiele', A, 'laden', 4560, 2912, 128, 144, 'Eisdiele', { module: 'eisdiele' });
-  k.block('alt-nw1', A, 2864, 2176, 3216, 2864, 2, 3, alt);
-  k.block('alt-nw2', A, 3312, 2176, 3648, 2864, 2, 3, alt);
-  k.block('alt-n', A, 3712, 2176, 4208, 2560, 3, 2, alt);
+  k.block('alt-nw1', A, 2864, 2176, 3216, 2864, 2, 3, { ...alt, gaerten: [[1, 0]] });
+  k.block('alt-nw2', A, 3312, 2176, 3648, 2864, 2, 3, { ...alt, gaerten: [[1, 1]] });
+  k.block('alt-n', A, 3712, 2176, 4208, 2560, 3, 2, { ...alt, gaerten: [[0, 1]] });
   k.block('alt-no1', A, 4368, 2176, 4848, 2560, 3, 2, alt);
-  k.block('alt-no2', A, 4944, 2176, 5280, 3056, 2, 4, alt);
-  k.block('alt-sw1', A, 2864, 3024, 3216, 3776, 2, 3, alt);
+  k.block('alt-no2', A, 4944, 2176, 5280, 3056, 2, 4, { ...alt, gaerten: [[1, 1]] });
+  k.block('alt-sw1', A, 2864, 3024, 3216, 3776, 2, 3, { ...alt, gaerten: [[1, 1]] });
   k.block('alt-sw2', A, 3312, 3232, 3648, 3392, 2, 1, alt);
   k.block('alt-s', A, 3312, 3536, 3824, 3776, 3, 1, alt);
   k.block('alt-so1', A, 3984, 3536, 4848, 3776, 4, 1, alt);
@@ -188,10 +188,10 @@ function bebauung(k: StadtBau): void {
   // Wohnviertel nördlich der Altstadt
   const B = 'schul_wohnviertel';
   k.block('nord-1', B, 3536, 1232, 4208, 1568, 3, 1);
-  k.block('nord-2', B, 2864, 1696, 4208, 2048, 6, 1);
+  k.block('nord-2', B, 2864, 1696, 4208, 2048, 6, 1, { gaerten: [[0, 3]] });
   k.block('nord-3', B, 4864, 1232, 5280, 1568, 2, 1);
-  k.block('nord-4', B, 4368, 1696, 5280, 2048, 4, 1);
-  k.block('nord-5', B, 5424, 1232, 5824, 2048, 2, 3);
+  k.block('nord-4', B, 4368, 1696, 5280, 2048, 4, 1, { gaerten: [[0, 1]] });
+  k.block('nord-5', B, 5424, 1232, 5824, 2048, 2, 3, { gaerten: [[1, 0]] });
 
   // Kirmes
   const F = 'freizeit_sport';
@@ -200,11 +200,11 @@ function bebauung(k: StadtBau): void {
   k.haus('karussell', F, 'bude', 5552, 2720, 208, 208, undefined, { roofColor: 0xf8b425, features: ['rondell'] });
   k.haus('geisterbahn', F, 'modern', 6480, 2256, 256, 176, 'Geisterbahn', { roofColor: 0x46454c });
   k.haus('mandeln', F, 'bude', 6528, 2816, 160, 112, 'Gebrannte Mandeln', { roofColor: 0xe77fa6 });
-  k.block('kirmes-ost', B, 6928, 2720, 7840, 3024, 4, 1);
+  k.block('kirmes-ost', B, 6928, 2720, 7840, 3024, 4, 1, { gaerten: [[0, 1]] });
 
   // Hinterland des Hafens
-  k.block('hafen-1', B, 1424, 3024, 2000, 3776, 3, 3);
-  k.block('hafen-2', B, 2128, 3024, 2736, 3776, 3, 3);
+  k.block('hafen-1', B, 1424, 3024, 2000, 3776, 3, 3, { gaerten: [[1, 1]] });
+  k.block('hafen-2', B, 2128, 3024, 2736, 3776, 3, 3, { gaerten: [[0, 1]] });
   k.block('hafen-3', B, 1424, 3904, 2000, 4288, 3, 1);
   k.block('hafen-4', B, 2128, 3904, 2736, 4288, 3, 1);
   k.haus('bauernhof', G, 'bauernhof', 832, 3120, 304, 208, 'Hof Knollinger');
@@ -221,10 +221,10 @@ function bebauung(k: StadtBau): void {
   k.haus('strandkiosk', F, 'laden', 5136, 4960, 176, 128, 'Strandkiosk');
   // Wohnviertel am See
   k.haus('schule', B, 'schule', 2864, 3920, 448, 208, 'Waldschule');
-  k.block('see-1', B, 3376, 3920, 3824, 4288, 2, 2);
-  k.block('see-2', B, 2864, 4416, 3824, 4784, 4, 2);
-  k.block('see-3', B, 3984, 3920, 5280, 4288, 5, 2);
-  k.block('see-4', B, 3984, 4416, 5280, 4784, 5, 2);
+  k.block('see-1', B, 3376, 3920, 3824, 4288, 2, 2, { gaerten: [[1, 0]] });
+  k.block('see-2', B, 2864, 4416, 3824, 4784, 4, 2, { gaerten: [[0, 1], [1, 2]] });
+  k.block('see-3', B, 3984, 3920, 5280, 4288, 5, 2, { gaerten: [[0, 2], [1, 3]] });
+  k.block('see-4', B, 3984, 4416, 5280, 4784, 5, 2, { gaerten: [[1, 1], [0, 3]] });
 
   // Neustadt und Bahnhof
   k.haus('bahnhof', B, 'bahnhof', 7616, 3296, 240, 416, 'Bahnhof');
@@ -235,10 +235,10 @@ function bebauung(k: StadtBau): void {
   k.haus('museum', B, 'amt', 6160, 3232, 256, 224, 'Museum');
   k.block('neu-1', B, 5424, 3520, 6032, 3776, 3, 1);
   k.block('neu-2', B, 6160, 3520, 6768, 3776, 3, 1);
-  k.block('neu-3', B, 5424, 3920, 6032, 4784, 2, 3);
-  k.block('neu-4', B, 6160, 3920, 6768, 4784, 2, 3);
-  k.block('neu-5', B, 6928, 4304, 7840, 4960, 4, 2);
-  k.block('neu-6', B, 6048, 4960, 6768, 5632, 3, 2);
+  k.block('neu-3', B, 5424, 3920, 6032, 4784, 2, 3, { gaerten: [[1, 1]] });
+  k.block('neu-4', B, 6160, 3920, 6768, 4784, 2, 3, { gaerten: [[1, 0]] });
+  k.block('neu-5', B, 6928, 4304, 7840, 4960, 4, 2, { gaerten: [[0, 1], [1, 3]] });
+  k.block('neu-6', B, 6048, 4960, 6768, 5632, 3, 2, { gaerten: [[0, 1]] });
 }
 
 function verkehr(k: StadtBau): void {
@@ -285,6 +285,7 @@ function ausstattung(k: StadtBau): void {
   a.baenke([7080, 3440], [7280, 3440], [7480, 3440]);
 
   a.laternen();
+  a.gaertenEinrichten();
   a.hain({ x: 2800, y: 256, w: 3024, h: 832 }, 84, 0.72);
   a.hain({ x: 304, y: 560, w: 2448, h: 520 }, 128, 0.5);
   a.hain({ x: 2100, y: 304, w: 660, h: 700 }, 110, 0.6);

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Achsenburg und Wurzelburg beleben (IM-3, 23.12.2026)
+- Jahrmarkt und Kirmes: Besucherinnen und Besucher, umlagerte Stände, blinkende Lichterketten.
+- Achsenburg: Weinlese mit sechs Personen und Lesekörben, Schafe am Burgberg, Nebel am Westhang, Ruderboote auf dem Baggersee.
+- Wurzelburg: acht scheue Rehe, fallendes Laub und Nebel im Wurzelwald, Kühe auf der Hochebene, pflügender Traktor, Segelboote, Möwen am Leuchtturm, Badezone am Strand.
+- 44 Häuser in den gleichförmigen Blöcken weichen Bauerngärten, Spielhöfen, Obstwiesen und Innenhöfen.
+- Tests: `stimmung.test.ts`.
+
 ## Unveröffentlicht – Termstadt: Fähre, Hafen, Badesee (IM-2, 23.12.2026)
 - Fähre im Osten über den Fluss: An den Anlegern bei Nord- und Südufer durch Draufgehen einsteigen und sichtbar übersetzen. Wer drüben wartet, wird abgeholt.
 - Frachtkahn und Ausflugsboot fahren unter den drei Brücken hindurch und lassen der Fähre die Vorfahrt.

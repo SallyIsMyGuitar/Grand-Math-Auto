@@ -39,6 +39,7 @@ Stand: 22.12.2026
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
 | Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen, auch auf dem iPad (Bildrate am Riesenrad und im Windpark) | `LEBENDIGE_WELT.md` 13 |
 | Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen; Einstieg in die Fähre per Joystick auf dem iPad | `LEBENDIGE_WELT.md` 13.2 |
+| Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen; Bildrate auf dem iPad an Kirmes und Wurzelwald | `LEBENDIGE_WELT.md` 13.3 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt

@@ -196,3 +196,11 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Badesee:** drei Ruderboote auf einem Oval, Bojenkette mit drei Badegästen am Südstrand, Enten im Nordwesten.
 - **Technik:** `src/leben/fluss.ts` (Simulation, `GameCore.fluss`), `src/scenes/leben/flussView.ts` (Darstellung). `GameCore.faehrtMit` fasst Standseilbahn und Fähre zusammen. Wasser bleibt fest, neue Kollision gibt es nicht.
 - **Akzeptanzkriterien:** AK-IM2-1 Anleger zu Fuß erreichbar, Überfahrt in beide Richtungen, kein sofortiger Wiedereinstieg (Unit-Test); AK-IM2-2 Boote und fahrende Fähre begegnen sich nie, beide bleiben in Bewegung (Unit-Test, zwölf Minuten Spielzeit); AK-IM2-3 (manuell, offen) Einstieg per Joystick auf dem iPad.
+
+### 13.3 IM-3 Achsenburg und Wurzelburg
+- **Festplätze:** Jahrmarkt mit 40, Kirmes mit 46 Personen, davon je 16 dicht an vier Marktständen. Lichterketten hängen von Dach zu Dach und blinken im Wechsel.
+- **Achsenburg:** sechs Personen bei der Weinlese in den Rebgassen, Lesekörbe, sechs Schafe am Burgberg, zwei Ruderboote auf dem Südteil des Baggersees, Nebel am bewaldeten Westhang.
+- **Wurzelburg:** acht Rehe (weichen ab 120 px aus), Laub im ganzen Wurzelwald, Nebel am Waldweiher und am Dickicht, vier Kühe auf der Hochebene, Traktor auf dem Südfeld, drei Segelboote, sechs Möwen am Leuchtturm, sechs Personen am Strand, Badezone mit Bojen.
+- **Gärten und Höfe:** `StadtBau.block(…, { gaerten })` legt statt eines Hauses der Reihe nach Bauerngarten, Spielhof, Obstwiese oder Innenhof an; 16 Blöcke in Achsenburg, 20 in Wurzelburg.
+- **Technik:** Orte und Mengen in `src/leben/stimmung.ts`, Personen als zweite `TierSim` (`LebenSim.personen`), Darstellung in `src/scenes/leben/stimmungView.ts`. „Bewegung reduzieren“ hält Boote, Nebel und Lampen an und lässt das Laub weg.
+- **Akzeptanzkriterien:** AK-IM3-1 keine Person, kein Tier und kein Acker auf einer Fahrbahn; drei Minuten Bewegung ohne Verlassen des Gebiets und ohne Hindernis (Unit-Test); AK-IM3-2 jeder Garten zu Fuß erreichbar (Unit-Test); AK-IM3-3 Segelboote berühren weder Mole noch Stege (Unit-Test); AK-IM3-4 (manuell, offen) Bildrate auf dem iPad, besonders Kirmes und Wurzelwald.

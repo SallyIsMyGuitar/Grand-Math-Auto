@@ -510,7 +510,7 @@ export class GameCore {
   private lebenHindernisse(onFoot: { x: number; y: number; r: number } | null): { x: number; y: number; r: number }[] {
     const out = onFoot ? [onFoot] : [];
     for (const v of this.vehicles) out.push({ x: v.x, y: v.y, r: VEHICLE_PARAMS[v.kind].length / 2 });
-    if (this.leben) out.push(...this.leben.tiere.kreise());
+    if (this.leben) out.push(...this.leben.tiere.kreise(), ...this.leben.personen.kreise());
     return out;
   }
 
