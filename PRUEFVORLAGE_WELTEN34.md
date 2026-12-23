@@ -204,25 +204,25 @@
 
 **Rückblick:** Ein Waggon sollte zum Punkt (3|5) und landete bei (5|3). Jemand hatte die x- und die y-Koordinate vertauscht.
 
-### Herr Zins: „Rauf und runter“
+### Herr Zins: „Die geschenkte Kiste“
 **Aufträge:** Prozente und Zinsen
 
 - Stufe 1: Herr Zins rechnet mit Anteilen: Bestimme Prozentangaben, Preisänderungen und erste Zinsen. (M06-PROP-03, M07-PRO-01, M07-ZIN-01)
 - Stufe 2: Herr Zins legt Geld an: Berechne Zinsen, Prozentsätze und Grundwerte. (M06-PROP-03, M07-PRO-01, M07-ZIN-01)
 - Stufe 3: Herr Zins prüft Angebote: Vergleiche Geldanlagen und mehrere Preisänderungen hintereinander. (M06-PROP-03, M07-PRO-01, M07-ZIN-01)
 
-**Einleitung:** Das Kaufhaus hat eine Lampe um 20 Prozent teurer gemacht und danach um 20 Prozent billiger. Alles wie vorher, sagt der Aushang. Mein Bauch sagt: Nein!
+**Einleitung:** Am Winzerhof hängt ein Schild: „Nimm fünf Kisten Traubensaft, zahl nur vier! 25 Prozent gespart!“ Ich habe den Geldbeutel schon in der Hand. Aber stimmt das überhaupt?
 
-1. Frag Verkäuferin Frau Etikett nach dem Preis der Lampe. (Verkäuferin Frau Etikett (Kaufhaus))  
-   „Am Anfang kostete sie 100 Euro. Dann plus 20 Prozent, dann minus 20 Prozent. Komisch, die Kasse zeigt jetzt 96 Euro.“
+1. Frag Winzerin Frau Rebe nach dem Angebot. (Winzerin Frau Rebe (Winzerhof))  
+   „Eine Kiste kostet 8 Euro. Du zahlst vier und bekommst eine geschenkt. Eine von vier, das sind doch 25 Prozent! Oder habe ich zu viel Sonne abbekommen?“
 2. Rechne mit Beraterin Frau Konto Prozente. (Beraterin Frau Konto (Bank)) – 2 Aufgaben aus M06-PROP-03  
-   „Bei Prozenten frage ich immer zuerst: Prozent wovon? Der Grundwert ist das Wichtigste.“
-3. Prüfe mit Herrn Zins die Rechnung. (Herr Zins) – 2 Aufgaben aus M07-PRO-01, M06-PROP-03  
-   „96 Euro! Mein Bauch hatte recht. Rechnen wir, bis auch der Kopf überzeugt ist.“
+   „Bei Prozenten frage ich immer zuerst: Prozent wovon? Ohne Grundwert unterschreibe ich gar nichts.“
+3. Prüfe mit Herrn Zins das Angebot. (Herr Zins) – 2 Aufgaben aus M07-PRO-01, M06-PROP-03  
+   „Prozent wovon? Von vier Kisten oder von fünf? Rechnen wir, bevor ich mein ganzes Geld in Saft anlege.“
 
-**Finale:** Erst 20 Prozent von 100 Euro, das sind 20 Euro mehr. Dann 20 Prozent von 120 Euro, das sind 24 Euro weniger. Übrig bleiben 96 Euro. Der Grundwert hatte sich geändert, und damit auch die 20 Prozent.
+**Finale:** Fünf Kisten kosten sonst 40 Euro, im Angebot 32 Euro. Gespart sind 8 Euro von 40 Euro, also 20 Prozent. Der Grundwert ist der Preis für alle fünf Kisten, nicht der für vier. Ein gutes Angebot ist es trotzdem. Jetzt brauche ich nur noch jemanden, der fünf Kisten trägt.
 
-**Rückblick:** Eine Lampe wurde erst 20 Prozent teurer und dann 20 Prozent billiger. Statt 100 Euro kostete sie danach nur 96 Euro.
+**Rückblick:** Fünf Kisten Saft gab es zum Preis von vier. Gespart waren 8 Euro von 40 Euro, also 20 Prozent und nicht 25.
 
 ### Frau Kehrwert: „Ein Gast, zwei Zimmer“
 **Aufträge:** Funktionen verstehen
