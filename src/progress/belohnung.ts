@@ -13,15 +13,15 @@ export type Medaille = 1 | 2 | 3;
 export const MEDAILLE_NAME: Readonly<Record<Medaille, string>> = { 1: 'Bronze', 2: 'Silber', 3: 'Gold' };
 
 /**
- * Freischaltung ab XP-Stand (Ranggrenzen nach S-E1): Ortsrunde ab Rang 4 „Abenteurer“, Parkrunde und Parcours ab Rang 5
- * „Tüftler“, Feldwegrunde ab Rang 6 „Knobler“. Ränge sperren weiterhin keine Spielbereiche (N25): Belohnungsspiele sind
+ * Freischaltung ab XP-Stand (Ranggrenzen nach S-E1, seit SR-E2 je einen Rang früher): Ortsrunde ab Rang 3 „Entdecker“, Parkrunde und
+ * Parcours ab Rang 4 „Abenteurer“, Feldwegrunde ab Rang 5 „Tüftler“. Ränge sperren weiterhin keine Spielbereiche (N25): Belohnungsspiele sind
  * zusätzliche Extras, keine Bereiche der Welt (BS-E1).
  */
 export const BELOHNUNG_AB_XP: Readonly<Record<BelohnungsId, number>> = {
-  'zeitfahren-ortsrunde': 1000,
-  'zeitfahren-parkrunde': 2200,
-  'zeitfahren-feldwegrunde': 4000,
-  'parcours-acker': 2200,
+  'zeitfahren-ortsrunde': 400,
+  'zeitfahren-parkrunde': 1000,
+  'zeitfahren-feldwegrunde': 2200,
+  'parcours-acker': 1000,
 };
 
 export const BELOHNUNG_TITEL: Readonly<Record<BelohnungsId, string>> = {

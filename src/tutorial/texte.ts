@@ -39,7 +39,7 @@ export const MIA_TIPPS: readonly string[] = [
   'Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Bei jeder übst du etwas anderes.',
   'In viele Häuser kannst du hineingehen. Lauf einfach durch die Tür.',
   'Du musst nicht alles zu Fuß gehen. Stell dich neben ein geparktes Fahrzeug und steig ein.',
-  'Hol dir bei einer Lehrkraft einen Stern. Dann hat sie einen besonderen Auftrag für dich.',
+  'Hol dir bei einer Lehrkraft einen Stern. Hinweise darfst du dabei benutzen. Dann hat sie einen besonderen Auftrag für dich.',
   'Manche Leute haben ein gelbes Ausrufezeichen über dem Kopf. Die brauchen deine Hilfe.',
   'Sichere ab und zu deinen Spielstand im Menü. Ohne Code ist alles weg, wenn du das Spiel schließt.',
 ];

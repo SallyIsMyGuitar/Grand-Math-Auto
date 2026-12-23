@@ -70,7 +70,7 @@ Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 
 1. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Bei jeder übst du etwas anderes.
 2. In viele Häuser kannst du hineingehen. Lauf einfach durch die Tür.
 3. Du musst nicht alles zu Fuß gehen. Stell dich neben ein geparktes Fahrzeug und steig ein.
-4. Hol dir bei einer Lehrkraft einen Stern. Dann hat sie einen besonderen Auftrag für dich.
+4. Hol dir bei einer Lehrkraft einen Stern. Hinweise darfst du dabei benutzen. Dann hat sie einen besonderen Auftrag für dich.
 5. Manche Leute haben ein gelbes Ausrufezeichen über dem Kopf. Die brauchen deine Hilfe.
 6. Sichere ab und zu deinen Spielstand im Menü. Ohne Code ist alles weg, wenn du das Spiel schließt.
 

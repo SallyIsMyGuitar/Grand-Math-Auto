@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Sternregel und Freischaltungen motivierender (SR-E1, SR-E2, 23.12.2026)
+- Stern: Hinweise, Formkorrekturen und ein zweiter Versuch sind erlaubt, die Musterlösung nicht; nötig sind 2 von 3, 4 von 5 bzw. 8 von 10 Aufgaben. Bei Auswahlaufgaben zählt nur die erste Antwort (`countsForStar`). XP unverändert.
+- Ergebnisübersicht: Ohne Stern steht dort, wie viele Aufgaben zählen, wie viele nötig sind und was erlaubt ist. Mias Tipp zum Stern nennt die Hinweise.
+- Belohnungsspiele je einen Rang früher: Ortsrunde ab 400, Parkrunde und Parcours ab 1 000, Feldwegrunde ab 2 200 XP.
+
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
 - T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.
 - D01: README, TASKS, TASK_GENERATORS und Codekommentare weisen den Stand von Aufgabenfamilien, Kompetenzen und Aufträgen getrennt aus. Keine neue fachliche Freigabe.

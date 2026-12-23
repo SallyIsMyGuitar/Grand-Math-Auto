@@ -1,6 +1,6 @@
 // Auswertungswerte der Mathematikmissionen und der übrigen XP-Quellen. Endgültig festgelegt durch den Game Director
-// (S-E1, 16.12.2026, SPIELSYSTEM.md 3.1); ersetzt die vorläufigen Werte aus MA-3. Die Sternschwelle (80 %) ist nach
-// GDD 7.4 weiterhin in Spieltests zu prüfen.
+// (S-E1, 16.12.2026, SPIELSYSTEM.md 3.1); ersetzt die vorläufigen Werte aus MA-3. Die Sternregel (SR-E1, 23.12.2026) ist
+// nach GDD 7.4 in Spieltests zu prüfen.
 
 /** XP je Aufgabe als Faktor der Missionsstufe s (XP = Faktor · s). */
 export const XP_FACTOR = {
@@ -23,7 +23,10 @@ export const XP_REWARD = {
   begebenheit: 20,
 } as const;
 
-/** Mindestzahl richtiger Erstversuche für einen Stern: 80 %, aufgerundet (3 von 3, 4 von 5, 8 von 10). */
+/** Fehlversuche, mit denen eine Aufgabe noch für den Stern zählt (SR-E1). Bei Auswahlaufgaben zählt nur die erste Antwort. */
+export const STAR_MAX_INCORRECT = { eingabe: 1, auswahl: 0 } as const;
+
+/** Mindestzahl geschaffter Aufgaben für einen Stern (SR-E1): je angefangene fünf Aufgaben darf eine fehlen (2 von 3, 4 von 5, 8 von 10). */
 export function starThreshold(taskCount: number): number {
-  return Math.ceil((taskCount * 4) / 5);
+  return taskCount - Math.ceil(taskCount / 5);
 }

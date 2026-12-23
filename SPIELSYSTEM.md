@@ -53,10 +53,10 @@ XP werden nur bei vollständig abgeschlossener Mission gutgeschrieben; ein Abbru
 | 9 | Meister | 20 000 |
 | 10 | Legende | 32 000 |
 
-Abschätzung: Zahlenheim vollständig ≈ 5 000–8 000 XP (Rang 6–7). Ränge sperren nichts (N25).
+Abschätzung: alle Sterne Zahlenheims im Standardauftrag und alle einmaligen Belohnungen ≈ 3 500–4 000 XP (Rang 5–6; Modellrechnung vom 23.12.2026 mit angenommenen Lernprofilen), mit Aufträgen der Gebäude und des Markts mehr. Ränge sperren nichts (N25).
 
 ### 3.3 Sterne und Freischaltung
-- Drei Sterne je Lehrkraft und Welt, je Stufe einer (N14). Stern bei 80 % richtigen Erstversuchen ohne Hilfe (3/3, 4/5, 8/10; GDD 7.4), nur bei Aufträgen von Lehrkräften.
+- Drei Sterne je Lehrkraft und Welt, je Stufe einer (N14). Stern bei 2 von 3, 4 von 5 bzw. 8 von 10 geschafften Aufgaben (SR-E1, GDD 7.4): ohne Musterlösung und mit höchstens einem Fehlversuch gelöst, Hinweise erlaubt, bei Auswahlaufgaben zählt nur die erste Antwort. Nur bei Aufträgen von Lehrkräften.
 - Stufe 1 ist immer wählbar; Stufe n + 1 nach dem Stern auf Stufe n (GDD 7.4 „Schwierigkeitsaufstiege“). Stufenwahl im Annahmedialog als Zeile über der Größenwahl; gesperrte Stufen sichtbar mit Hinweis.
 - Die Spezialmission einer Lehrkraft wird mit ihrem ersten Stern freigeschaltet (N38).
 - Rezepte der Stufen 2 und 3 entstehen im Thread „Stufen 2 und 3“; das Fortschrittsmodell nimmt jede Stufe, für die ein angebotenes Rezept existiert.

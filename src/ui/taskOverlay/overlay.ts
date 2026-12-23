@@ -1073,7 +1073,7 @@ export class TaskOverlay {
       ? 'Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.'
       : ev.star
       ? 'Stern erreicht!'
-      : `Für einen Stern brauchst du ${ev.starThreshold} von ${ev.taskCount} richtige Erstversuche ohne Hilfe.`;
+      : `Für den Stern zählen ${ev.starCorrect} von ${ev.taskCount} Aufgaben, du brauchst ${ev.starThreshold}. Hinweise und ein zweiter Versuch sind erlaubt, die Musterlösung nicht.${mission.tasks.some((t) => t.task.answerType === 'single_choice') ? ' Bei Aufgaben zum Auswählen zählt die erste Antwort.' : ''}`;
     return el(
       'div',
       { class: 'gma-ov-result', attrs: { 'data-ov': 'result' } },

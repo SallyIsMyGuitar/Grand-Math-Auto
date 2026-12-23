@@ -166,33 +166,33 @@ Der Stern einer Stufe schaltet die nächste Stufe frei [N68]. Alle erreichten St
 ### 7.3 Fehlerkultur und Hilfen
 - Mehrere Lösungsversuche sind möglich [N13, N69].
 - Gestufte Hilfen [N70, D26]: **Hinweis 1** gibt einen kleinen mathematischen Denkanstoß, **Hinweis 2** eine konkretere mathematische Hilfestellung, danach steht die **Musterlösung** zur Verfügung.
-- Schon die Nutzung von Hinweis 1 schließt die Wertung als selbstständig gelösten Erstversuch aus; zwischen Hinweis 1 und Hinweis 2 gibt es keine XP-Abstufung [D26].
+- Schon die Nutzung von Hinweis 1 schließt die Wertung als selbstständig gelösten Erstversuch aus (volle XP), nicht aber die Zählung für den Stern [SR-E1]; zwischen Hinweis 1 und Hinweis 2 gibt es keine XP-Abstufung [D26].
 - Selbstständiges Lösen bringt mehr XP [N13].
 - Keine Minuspunkte, keine verlorenen Leben, keine Zeitlimits; Zeit ist kein Bewertungskriterium [N13, N71].
 
 ### 7.4 Übungsfortschritt und mathematisches Können
 Übungsfortschritt und Können werden getrennt [N30]:
 - Jede vollständig bearbeitete Mathematikmission bringt XP.
-- Sterne und Schwierigkeitsaufstiege erfordern eine Mindestleistung: mindestens 80 % der Aufgaben beim ersten Versuch ohne Hilfestellung richtig [N67].
+- Sterne und Schwierigkeitsaufstiege erfordern eine Mindestleistung: genügend geschaffte Aufgaben je Auftrag [N67, geändert durch SR-E1]. Geschafft ist eine Aufgabe, wenn sie ohne Musterlösung und mit höchstens einem Fehlversuch gelöst ist. Hinweise und Formkorrekturen sind erlaubt. Bei Auswahlaufgaben zählt nur die erste Antwort, damit sich der Stern nicht erraten lässt.
 
 | Missionsgröße | Mindestleistung für einen Stern |
 |---|---|
-| Kurzauftrag | 3 von 3 |
+| Kurzauftrag | 2 von 3 |
 | Standardauftrag | 4 von 5 |
 | Großauftrag | 8 von 10 |
 
-Die pädagogische Eignung dieser Schwelle ist in praktischen Spieltests zu prüfen (vorläufig).
+Die pädagogische Eignung dieser Regel ist in praktischen Spieltests zu prüfen (vorläufig).
 
 **Wertung von Lösungsversuchen [D26]:** Die differenzierte Antwortvalidierung (`MATH_VALIDATION.md`) bleibt erhalten.
 
 | Ergebnis der Prüfung | Wertung |
 |---|---|
 | Leere oder ungültige Eingabe (`invalid_input`) | kein Lösungsversuch; der Erstversuch bleibt erhalten |
-| Mathematisch richtig, aber in unzulässiger Form (`needs_form`, z. B. nicht vollständig gekürzter Bruch, wenn vollständiges Kürzen verlangt ist) | getrennt von falschen Ergebnissen erfasst; kein richtiger Erstversuch |
-| Mathematisch falsch (`incorrect`), auch durch Tippfehler | Fehlversuch |
-| Richtig (`correct`) als erste gewertete Eingabe ohne Hinweis | richtiger Erstversuch, zählt für den Stern |
+| Mathematisch richtig, aber in unzulässiger Form (`needs_form`, z. B. nicht vollständig gekürzter Bruch, wenn vollständiges Kürzen verlangt ist) | getrennt von falschen Ergebnissen erfasst; kein richtiger Erstversuch, zählt nach der Korrektur für den Stern |
+| Mathematisch falsch (`incorrect`), auch durch Tippfehler | Fehlversuch; einer je Aufgabe ist für den Stern erlaubt, bei Auswahlaufgaben keiner |
+| Richtig (`correct`) als erste gewertete Eingabe ohne Hinweis | richtiger Erstversuch: volle XP, zählt für den Stern |
 
-Folge: Beim Kurzauftrag (3 von 3) verhindert bereits eine Formkorrektur den Stern.
+Selbstständigkeit wird über die XP belohnt (10 statt 5 XP je Aufgabe und Stufe), nicht über den Stern.
 
 ### 7.5 Eingabe
 Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen möglichst weiterverwendet werden [N74]. Ob und in welchem Umfang dies technisch möglich ist, wird in der technischen Bestandsaufnahme geklärt.
@@ -406,7 +406,7 @@ Weiterhin gültige Projektgrenzen (`AGENTS.md`): keine Laufzeit-KI, kein Trackin
 Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Sterne, Abenteuerbuch, Spielstandscode, Entdeckerkarte, Spezialmissionen, Minimap mit Zielmarken und betretbare Gebäude (`SPIELSYSTEM.md`, `GEBAEUDE_INNENRAEUME.md`). Offen sind:
 1. Fachliche Einzelprüfung und Freigabe des Grundwissenskatalogs (`CURRICULUM.md`); bisher sind 24 Kompetenzen freigegeben (M-F4, GK-F1).
 2. Inhalte, Lehrkräfte und Gestaltung der Welten 2–4 (Termstadt, Achsenburg, Wurzelburg). Für Termstadt liegen Weltkonzept und Fachkatalog als Entwurf vor (`WORLD_TERMSTADT.md`, `CURRICULUM_TERMSTADT.md`), ebenso für Achsenburg und Wurzelburg (`WORLD_ACHSENBURG.md`, `CURRICULUM_ACHSENBURG.md`, `WORLD_WURZELBURG.md`, `CURRICULUM_WURZELBURG.md`); alle drei Welten sind vorläufig spielbar, Abnahme und fachliche Prüfung stehen aus.
-3. Praktische Validierung der Sternschwelle (80 %) und des XP-Balancings mit Schülerinnen und Schülern.
+3. Praktische Validierung der Sternregel (SR-E1) und des XP-Balancings mit Schülerinnen und Schülern.
 4. Strukturiert ergänzte Begründungen (AF19 c, `REQUIREMENTS.md`); die übrigen neuen Aufgabenformen einschließlich gemischter Zahlen sind mit GK-1 umgesetzt.
 5. Bedienung der neuen Eingabeformen auf einem echten iPad (GK-1). Aufgaben und Q01–Q18 sind fachlich abgenommen (FF-F3, FF-F4, GK-F1).
 6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).

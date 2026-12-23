@@ -118,7 +118,7 @@ test('gemischter Ablauf: selbstständig, mit Hinweis, Musterlösung; Statistik s
   expect([await stat(page, 'stat-independent'), await stat(page, 'stat-first'), await stat(page, 'stat-hints'), await stat(page, 'stat-solution'), await stat(page, 'stat-total')]).toEqual([3, 3, 1, 1, 5]);
   await expect(ov(page, 'result-first')).toHaveText('Richtig im ersten Versuch: 3 von 5');
   await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 37'); // 3 · 10 + 5 + 2
-  await expect(ov(page, 'result-star')).toHaveText('Für einen Stern brauchst du 4 von 5 richtige Erstversuche ohne Hilfe.');
+  await expect(ov(page, 'result-star')).toHaveText('★ Stern erreicht!'); // SR-E1: der Hinweis schadet nicht, 4 von 5
   await activate(page, 'continue');
   await expectBackInWorld(page, player);
 });
@@ -129,6 +129,7 @@ test('fünfmal Musterlösung: Mission gilt als abgeschlossen', async ({ page }) 
   for (let i = 0; i < 5; i++) { await helps(page, 3); await next(page); }
   expect([await stat(page, 'stat-independent'), await stat(page, 'stat-hints'), await stat(page, 'stat-solution'), await stat(page, 'stat-total')]).toEqual([0, 0, 5, 5]);
   await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 10');
+  await expect(ov(page, 'result-star')).toContainText('Für den Stern zählen 0 von 5 Aufgaben, du brauchst 4. Hinweise und ein zweiter Versuch sind erlaubt, die Musterlösung nicht.');
   // Doppelte Betätigung im selben Moment: Rückkehr genau einmal.
   await ov(page, 'continue').evaluate((el) => { (el as HTMLButtonElement).click(); (el as HTMLButtonElement).click(); });
   await expectBackInWorld(page, player);
