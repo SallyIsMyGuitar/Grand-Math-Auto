@@ -1,20 +1,23 @@
 # Changelog
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
+
 ## Unveröffentlicht – Sternregel und Freischaltungen motivierender (SR-E1, SR-E2, 23.12.2026)
 - Stern: Hinweise, Formkorrekturen und ein zweiter Versuch sind erlaubt, die Musterlösung nicht; nötig sind 2 von 3, 4 von 5 bzw. 8 von 10 Aufgaben. Bei Auswahlaufgaben zählt nur die erste Antwort (`countsForStar`). XP unverändert.
 - Ergebnisübersicht: Ohne Stern steht dort, wie viele Aufgaben zählen, wie viele nötig sind und was erlaubt ist. Mias Tipp zum Stern nennt die Hinweise.
 - Belohnungsspiele je einen Rang früher: Ortsrunde ab 400, Parkrunde und Parcours ab 1 000, Feldwegrunde ab 2 200 XP.
+
 ## Unveröffentlicht – Bedienung, Einführung und Barrierearmut (BA, 23.12.2026)
 - BA-1: „Annehmen“ und „Schließen“ sind im Dialog der Lehrkräfte immer sichtbar. Bisher lagen sie auf einem iPad im Querformat mit Safari-Leisten (1080 × 700, 1180 × 750) unterhalb des Bildrands. Das Menü beginnt mit den Schaltflächen; der Spielstandscode erscheint direkt unter „Spielstand sichern“. Neu ist eine Zeile zur Steuerung mit dem Finger.
 - BA-2: Schrift im HUD und in den Dialogen mindestens 14 px (Pixelschrift ab 11 px ausgenommen), blasse Texte kräftiger, Klappe der Auftragsleiste 44 px breit. Gebäude auf Minimap und Karte dunkler und mit Kontur.
 - BA-3: Meldungen beim Laden eines Codes nennen die gezählten Zeichen und leicht verwechselbare Zeichen und tragen Symbol und Rahmen. „=“ oder Enter ohne vollständige Antwort zeigt einen Hinweis statt nichts; das zählt nicht als Versuch.
 - BA-4: Längere Einblendungen bleiben bis zu 8 Sekunden stehen (bisher immer 3 Sekunden).
 - BA-5: Bei „Bewegung reduzieren“ erscheinen Ortsteilname und XP-Zuwachs ohne Bewegung.
-- BA-6: Mia nennt bei der Begrüßung die Steuerung; zwei neue Tipps zu Hilfe und Karte (Texte noch abzunehmen).
+- BA-6: Mia nennt bei der Begrüßung die Steuerung; zwei neue Tipps zu Hilfe und Karte (Texte am 23.12.2026 abgenommen, BA-F1).
 - BA-7: Einführung nur mit Joystick und Tippen durchgespielt. Hervorgehoben werden „Sprechen“ und „Annehmen“ nur noch bei Frau Bruchmann (vorher auch bei Marktständen auf dem Weg); solange Mia spricht, stehen Einblendungen unten statt hinter der Sprechblase; die Sprechblase lässt Menü- und Buchknopf frei.
 - BA-8: Reicht eine Abbildung oder ein Hinweis im Aufgabenfenster unter das Antwortfeld, erscheint die Taste „Mehr anzeigen ▼“ (vorher war auf dem iPad nicht zu sehen, dass es unten weitergeht).
 - Tests: `barrierearmut.test.ts`, `touch/barrierearmut.spec.ts`, `overlay/eingabe-fehlt.spec.ts`.
+
 ## Unveröffentlicht – Lehrplanabgleich 7 bis 9 und Begründungsaufgaben (LA-1 bis LA-6, 23.12.2026)
 - Neue Eingabe: Bausteine in die Lücken einer Begründung setzen, per Tippen oder mit den Tasten A bis H (AF19c).
 - Acht neue Familien mit 44 Varianten (`M06-BEG-01`, `M06-BEG-02`, `M07-`, `M08-`, `M09-BEG-01`, `M07-`, `M08-`, `M09-ERG-01`). Sie warten auf die fachliche Abnahme und erscheinen in keinem Auftrag.
@@ -22,12 +25,14 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - `M07-ALG-02` `zahlenraetsel`: „zur Zahl selbst“ statt „zum Einfachen der Zahl“.
 - Spezialmissionen: Rechnungen aller 56 Geschichten nachgeprüft, drei Sätze präzisiert, vierstellige Zahlen ohne Lücke (LA-5).
 - Fachsprache und Verfahren 7 bis 9 stichprobenartig mit den Schulbüchern verglichen; `M07-BEG-01` schreibt den Außenwinkel als γ′ (LA-6).
+
 ## Unveröffentlicht – Durchspielprüfung aller Welten (DP-1, OA-1, 23.12.2026)
 - Navi in Räumen: Beim Verlassen eines Raums führt der Pfeil jetzt um die Einrichtung herum zum Ausgang (bisher Luftlinie, die Figur blieb zum Beispiel an Schulbänken hängen). In engen Lücken pendelt er nicht mehr zwischen Umweg und Luftlinie (Burggasthof).
 - Ortsbezogene Aufgaben: 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg stellen Aufgaben zu ihrem Ort (50 neue Szenen, `katalogWelten.ts`). Vier Aufträge haben eine andere Familie statt `M06-PROP-01`. Texte vorläufig, Prüfvorlage `PRUEFVORLAGE_ORTSAUFGABEN.md`.
 - Spezialmissionen: Drei Geschichten in Wurzelburg schreiben Terme mit Klammern statt mehrdeutig in Worten, zum Beispiel (x − 3)² + 2.
 - Menü: Bei laufender Spezialmission steht dort, dass sie nach einem Weltwechsel oder Neuladen von vorn beginnt.
 - Tests: `navi.test.ts` prüft alle Räume aller vier Welten auf dem Weg zur Person und zum Ausgang; `missions-szenen.test.ts` verlangt für jede Person der Welten 2 bis 4 eine Szene; die Eingabehilfe `antworten` tippt auch Intervalle mit ∞.
+
 ## Unveröffentlicht – Begebenheiten in den Welten 2 bis 4 (IM-4, 23.12.2026)
 - Je sechs kleine Erlebnisse ohne Mathematik in Termstadt, Achsenburg und Wurzelburg, je einmalig 20 XP. Texte zur Abnahme in `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`.
 - Neue Fundstücke: Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer.
@@ -710,6 +715,7 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - `MissionController`: `getOffers(providerId)`, `accept(providerId, { recipeId?, size? })` mit neuem Grund `invalid_choice`; nur Rezepte mit `offered: true` werden angeboten. `ActiveMission` trägt `stage`.
 - Rezept `frau-bruchmann-s1` (FRAC-01/02, Niveau 1) angelegt, aber nicht angeboten (bis MA-4 und fachliche Freigabe). Diedorf-Fixture unverändert lauffähig; Angebotstext ohne Zahlwort („Aufgaben zu Brüchen.“), die Anzahl zeigt der Dialog separat.
 - Tests: neue `tests/unit/missions-ma2.test.ts`; P2.3-Tests an das Rezeptmodell angepasst; E2E-Testseed der Terminal-Zeigerprüfung an das neue Seedformat angepasst. Kein UI-, Speicher- oder Weltcode geändert.
+
 ## Unveröffentlicht – MA-1 Q16: kein sichtbares „ggT“ in der Bruchrechnung (15.12.2026, 0.9.0-prototype unverändert)
 - M06-FRAC-01: Hinweise zum Kürzen und zu „Kürzen und Erweitern“ erklären das Kürzen über die gemeinsame Teilbarkeit; kein „ggT“ und kein „größter gemeinsamer Teiler“ mehr (K-O).
 - `simplifySteps` (M06-FRAC-01, M06-FRAC-02): Kürzungsfaktor mit „Zähler n und Nenner d sind beide durch g teilbar“ und den Divisionen begründet; teilerfremde Brüche ohne ggT-Formel.
@@ -719,6 +725,7 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - `pruefen.mjs`: Der Bestandsabgleich prüft vor der Begehung jeden Pfadbestandteil über `zugang()` (jetzt auch für Ordner); ein Symlink an `art` wird gemeldet und nicht verfolgt (Referenz- und Serienmanifest).
 - Berichtsgrenze: gemeinsame Hilfsfunktion `liegtIn()` (`lib/pfade.mjs`) nach ganzen Pfadbestandteilen; `<ausgabe>/..bericht.md` wird abgelehnt.
 - 4 neue Gegenproben. Keine Pixeländerung, kein Spielcode.
+
 ## Unveröffentlicht – GRAFIK-05.3 Auslieferungsdateien nach dem Ausgabeordnerverfahren (GR-57, 14.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-05-integration)
 - #38 (GRAFIK-04.2.3) per Merge nachgezogen. `art/atlas/` wird nur noch über `neueDatei()` im neuen Ausgabeordner erzeugt (keine `writeFileSync`/`copyFileSync` mehr); Sollbestand der Serie 224 Dateien einschließlich `art/atlas/`. Auslieferungsdateien bytegleich, kein Anwendungscode geändert.
 
@@ -758,6 +765,7 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - `scripts/assets/lib/uebernahme.mjs`: jede angelegte Sperre wird kontrolliert abgeschlossen und nur als nachgewiesen eigene entfernt; Rücksicherung, Journaleintrag und Bereinigungsschritte einzeln abgesichert.
 - Meldung nennt ursprünglichen Fehler, Rücksicherungs-, Journal- und Bereinigungsfehler; bei unvollständiger Rücksicherung immer Sicherungspfad; Fehler vor dem Staging korrekt als „Ziel unverändert“.
 - 8 neue E/A-Fehlerproben (27 Übernahmetests). Keine Pixeländerung.
+
 ## Unveröffentlicht – GRAFIK-06.1 Lebenszyklus, Fokusfalle, Messbefehl (13.12.2026, 0.9.0-prototype unverändert, Branch claude/grafik-06-startbildschirm)
 - Beenden einer schlafenden Spielinstanz (Weltenauswahl) entfernt Canvas, Renderer und Phaser-Listener sofort; Neustart mit genau einem Canvas.
 - Modale Weltenauswahl mit Fokusfalle (Tab, Shift+Tab), Spielwelt und HUD währenddessen gesperrt; nach dem Fortsetzen Fokus wie bei „Weiterspielen“.

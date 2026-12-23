@@ -1931,11 +1931,14 @@ Auftrag des Game Directors vom 23.12.2026: „Bereite alles vor, dass man das Sp
 | ST-4 | Seitenlängen eines Vielecks stehen außen, sofern außen eindeutig ist. Höhen und Mittellinien behalten ihre bisherige Platzwahl. | `svgZusatz.ts` |
 | ST-5 | **Annahme von Claude:** Bis zur Freigabe heißt der Stand `1.0.0-rc.1`, damit iPad-Protokolle einen eindeutigen Stand nennen und keine ungeprüfte Fassung „1.0.0“ heißt. Die Umstellung auf `1.0.0` ist der letzte Schritt der Release-Checkliste. | `package.json`, `src/rechtliches/links.ts`, `RELEASE_CHECKLISTE.md` |
 | ST-6 | Nachprüfung der Korrekturen #145 bis #149 durch eine Claude-Sitzung, die nicht Autor war (**nicht unabhängig** im Sinne von M-E9): Runden auf Zehntel in 1494 Aufgaben durch Ausprobieren aller Zahlen bestätigt; Schrägbild und Grundmenge an Beispielen gelesen; 2776 Abbildungen im Browser auf überlappende oder abgeschnittene Texte vermessen, ein weiterer Fall gefunden (ST-4); Spielstandstests zu S01 und S02 bestanden. | – |
+
 ## Sternregel und Freischaltungen (SR, 23.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
 | SR-E1 | Entscheidungskarte „Welche Regel soll künftig für einen Stern gelten?“: **„Hilfen zählen, ein Patzer frei“** (Empfehlung). Eine Aufgabe zählt für den Stern, wenn sie ohne Musterlösung und mit höchstens einem Fehlversuch gelöst ist; Hinweise und Formkorrekturen sind erlaubt; bei Auswahlaufgaben zählt nur die erste Antwort. Nötig sind 2 von 3, 4 von 5 bzw. 8 von 10. **Ändert N67, D26 (Sternwertung) und M-E3.** XP (S-E1) bleiben unverändert. | `balancing.ts`, `evaluation.ts`, Ergebnisübersicht, GDD 7.3/7.4 |
 | SR-E2 | Entscheidungskarte „Sollen die Belohnungsspiele je einen Rang früher freigeschaltet werden?“: **„Ja, einen Rang früher“** (Empfehlung). Ortsrunde ab 400, Parkrunde und Parcours ab 1 000, Feldwegrunde ab 2 200 XP. **Ändert die Grenzen aus BS-E1**, Ränge und XP bleiben. | `belohnung.ts`, `BELOHNUNGSSPIELE.md` 2 |
+| SR-F1 | Der Game Director hat am 23.12.2026 die Texte der Ergebnisübersicht und Mias Tipp zur neuen Sternregel abgenommen („Alles abgenommen, merge bei grüner CI“). | PR #150 |
+
 ## Bedienung, Einführung und Barrierearmut (BA, 23.12.2026)
 Auftrag des Game Directors vom 23.12.2026: Version 1.0 vorbereiten und den Codex-Review abarbeiten; hier die Punkte 12, 13 und 18. Die Umsetzung stammt von Claude und ist **noch nicht abgenommen**.
 
@@ -1946,9 +1949,11 @@ Auftrag des Game Directors vom 23.12.2026: Version 1.0 vorbereiten und den Codex
 | BA-3 | Fehlermeldungen sagen, was zu tun ist, und sind nicht nur am Text oder an der Farbe erkennbar. Die Meldung zur Codelänge nennt nicht mehr die zulässigen Längen, sondern die gezählten Zeichen. | `code.ts`, `weltenauswahl.ts`, `overlay.ts` |
 | BA-4 | Anzeigedauer nach Textlänge, 3 bis 8 Sekunden. | `einblendungen.ts` |
 | BA-5 | „Bewegung reduzieren“ gilt auch für das HUD. | `hud-modern.css` |
-| BA-6 | Geänderte und neue Sätze von Mia, **zur Abnahme**; sonst bleibt TU-F1 bestehen. | `texte.ts`, `PRUEFVORLAGE_TUTORIAL.md` |
+| BA-6 | Geänderte und neue Sätze von Mia, abgenommen mit BA-F1; sonst bleibt TU-F1 bestehen. | `texte.ts`, `PRUEFVORLAGE_TUTORIAL.md` |
 | BA-7 | In der Einführung wird nur hervorgehoben, wohin Mia führt; die Sprechblase verdeckt weder Einblendungen noch Menü- und Buchknopf. | `src/ui/tutorial.ts`, `tutorial.css`, `tests/e2e/touch/barrierearmut.spec.ts` |
 | BA-8 | Verdeckter Inhalt im Aufgabenfenster wird mit „Mehr anzeigen ▼“ angezeigt; Abbildungen werden nicht verkleinert, damit ihre Beschriftung lesbar bleibt. | `overlay.ts`, `overlay.css`, `tests/e2e/overlay/mehr-anzeigen.spec.ts` |
+| BA-F1 | Mias geänderte Sätze am 23.12.2026 vom Game Director abgenommen („Alles abgenommen, merge bei grüner CI“). Der Test auf einem echten iPad steht aus. | `PRUEFVORLAGE_TUTORIAL.md` |
+
 ## Lehrplanabgleich und Begründungsaufgaben (LA, 23.12.2026, Game Director)
 Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier die Punkte 1 bis 4. Keine fachliche Freigabe.
 
@@ -1960,12 +1965,14 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | LA-4 | **Von Claude geändert, zur Abnahme:** In `M07-ALG-02` `zahlenraetsel` heißt es „zur Zahl selbst“ statt „zum Einfachen der Zahl“. Zahlen und Lösung sind gleich. | `src/math/generators/termstadt/terme.ts` |
 | LA-5 | **Von Claude geändert, zur Abnahme:** Durchsicht der 56 Spezialmissionen; alle Rechnungen in den Geschichten stimmen. Angepasst sind drei Sätze (Frage beim Gerücht, zweimal die Klammer im vorgelesenen Term) und die Schreibweise vierstelliger Zahlen nach E-03e. | `src/missions/spezialTermstadt.ts`, `spezialWelten.ts` |
 | LA-6 | Umsetzung: Fachsprache, Verfahren und Zeichen der Jahrgangsstufen 7 bis 9 stichprobenartig mit den Schulbüchern (Westermann, I und II/III) verglichen, keine inhaltliche Abweichung. In `M07-BEG-01` heißt der Außenwinkel jetzt γ′. **Empfehlung:** Vorsilben Exa bis Atto (GW7-07) und y = mx + t als gegebene Darstellung (GW8-22) beibehalten. | `CURRICULUM_SOURCES.md` letzter Abschnitt |
+
 ## Durchspielprüfung und ortsbezogene Aufgaben (DP, OA, 23.12.2026)
 | ID | Entscheidung | Folge |
 |---|---|---|
 | DP-A1 | Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier Punkt 11 (alle Welten durchspielen), 14 (Spezialmissionen) und 16 (Gebäude und Nebenfiguren). Das ist **keine** Abnahme der Texte. | `TASKS.md` |
 | OA-E1 | **Von Claude entschieden (vorläufig):** Die 62 Aufträge der Welten 2 bis 4 ohne Szene werden wie in NS-1 und NS-2 eingekleidet. Sie bleiben angeboten, weil sie es schon waren (wie NS-E3); die neuen Sachtexte sind nicht fachlich freigegeben. | `katalogWelten.ts`, `PRUEFVORLAGE_ORTSAUFGABEN.md` |
 | OA-E2 | **Von Claude entschieden (vorläufig):** `M06-PROP-01` entfällt an vier Orten (Grund wie NS-E2): Alte Weinpresse jetzt `M05-GRO-02`, Förderturm, Tropfsteinhöhle und Bootsverleih jetzt `M05-GRO-03`. | `orteWelten.ts` |
+
 ## Welten 2 bis 4 immersiver (IM, 23.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Prüfvorlage Einführung mit Mia (TU-A2, TU-E5 bis TU-E9)
 
-Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 (TU-F1)**; am 23.12.2026 geändert und **noch abzunehmen**: Begrüßung am Brunnen, Tipps 6 und 7 (BA-6). Ersetzt die Prüfvorlage vom 20.12.2026. Quelle der Texte: `src/tutorial/texte.ts`. Bilder: Projektordner `tutorial/v2/`.
+Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 (TU-F1)**; Änderungen vom 23.12.2026 (Begrüßung am Brunnen, Tipps 6 und 7, BA-6) **abgenommen am 23.12.2026 (BA-F1)**. Ersetzt die Prüfvorlage vom 20.12.2026. Quelle der Texte: `src/tutorial/texte.ts`. Bilder: Projektordner `tutorial/v2/`.
 
 ## Mias Sätze
 
