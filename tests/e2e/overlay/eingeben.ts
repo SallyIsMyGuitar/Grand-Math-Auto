@@ -92,5 +92,6 @@ export async function antworten(page: Page, task: MathTask): Promise<void> {
   if (task.answerType === 'single_choice') return domKlick(page.locator(`[data-choice-id="${task.expectedChoiceId}"]`));
   // Zahlenpaar und Intervall (W2-4) lassen sich wie Zahlen und Brüche tippen.
   if (EIGENE_EINGABE.has(task.answerType) && !['pair', 'interval'].includes(task.answerType)) return eingeben(page, task, typedRaw(task), domKlick);
-  return page.keyboard.type(typedRaw(task));
+  // Unendlich hat auf der Tastatur die Taste U; das Vorzeichen setzt der Rand selbst.
+  return page.keyboard.type(typedRaw(task).replace(/-?∞/g, 'u'));
 }

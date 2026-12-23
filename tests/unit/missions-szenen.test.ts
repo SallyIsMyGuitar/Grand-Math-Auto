@@ -54,6 +54,9 @@ function eingekleidete(rezept: MissionRecipe | string, entryIndex: number): { ro
 }
 
 describe('NS-1 Szenenkatalog', () => {
+  it('OA-1: alle Personen der Welten 2 bis 4 stellen Aufgaben zu ihrem Ort', () => {
+    expect(weltMissionRecipes.filter((r) => r.pool.some((e) => e.szene === undefined)).map((r) => r.id)).toEqual([]);
+  });
   it('Spezialmissionen: jeder Aufgabenschritt hat eine Szene, die seine Familien einkleidet (bis auf begründete Ausnahmen)', () => {
     expect(SPEZIALSCHRITTE.length).toBeGreaterThanOrEqual(18);
     for (const r of SPEZIALSCHRITTE) {
@@ -120,7 +123,8 @@ describe('NS-1 Einkleidung je Auftrag und Familie', () => {
           );
           expect(neu.prompt).not.toMatch(/undefined|NaN| \? |\$\{/);
           expect(neu.prompt).toMatch(/[.?!]$/);
-          for (const w of FREMDE_KONTEXTE) expect(neu.prompt, w).not.toContain(w);
+          // Am Stand „Dosenwerfen“ gehört das Wort zum Ort.
+          for (const w of FREMDE_KONTEXTE.filter((x) => !(x === 'Dose' && e.szene === 'dosenwerfen'))) expect(neu.prompt, w).not.toContain(w);
           const alles = JSON.stringify([neu.prompt, neu.figure, neu.hint1, neu.hint2, neu.solution, neu.choices]);
           for (const w of fremd) expect(alles, w).not.toContain(w);
           const loesung = JSON.stringify(neu.solution);

@@ -15,7 +15,7 @@ import type { Einkleider, Szene } from './einkleidung';
 type Bereich = readonly [number, number];
 
 /** Preis: „4 Brezen kosten 8 €.“ */
-function preis(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich?: string): DreisatzKontext {
+export function preis(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich?: string): DreisatzKontext {
   return {
     einheit: '€',
     ding,
@@ -30,7 +30,7 @@ function preis(ding: string, mehrzahl: string, einsNom: string, einsAkk: string,
 }
 
 /** Masse: „5 Säcke Mehl wiegen zusammen 30 kg.“ */
-function gewicht(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich?: string): DreisatzKontext {
+export function gewicht(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich?: string): DreisatzKontext {
   return {
     einheit: 'kg',
     ding,
@@ -45,7 +45,7 @@ function gewicht(ding: string, mehrzahl: string, einsNom: string, einsAkk: strin
 }
 
 /** Hohlmaß: „4 Kanister enthalten zusammen 20 ℓ Benzin.“ */
-function inhalt(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, stoff: string, je: Bereich, gleich: string): DreisatzKontext {
+export function inhalt(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, stoff: string, je: Bereich, gleich: string): DreisatzKontext {
   return {
     einheit: 'ℓ',
     ding,
@@ -60,7 +60,7 @@ function inhalt(ding: string, mehrzahl: string, einsNom: string, einsAkk: string
 }
 
 /** Zeit: „3 Radwechsel dauern zusammen 24 min.“ */
-function dauer(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich: string): DreisatzKontext {
+export function dauer(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich: string): DreisatzKontext {
   return {
     einheit: 'min',
     ding,
@@ -75,7 +75,7 @@ function dauer(ding: string, mehrzahl: string, einsNom: string, einsAkk: string,
 }
 
 /** Länge: „3 Regale sind zusammen 12 m lang.“ */
-function laenge(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich: string): DreisatzKontext {
+export function laenge(ding: string, mehrzahl: string, einsNom: string, einsAkk: string, je: Bereich, gleich: string): DreisatzKontext {
   return {
     einheit: 'm',
     ding,
@@ -90,7 +90,7 @@ function laenge(ding: string, mehrzahl: string, einsNom: string, einsAkk: string
 }
 
 /** Arbeitszeit je Stück: „Für 5 Kisten braucht man zusammen 12 min.“ (für Dinge, die bearbeitet werden) */
-function arbeitszeit(ding: string, mehrzahl: string, einsAkk: string, je: Bereich, gleich: string): DreisatzKontext {
+export function arbeitszeit(ding: string, mehrzahl: string, einsAkk: string, je: Bereich, gleich: string): DreisatzKontext {
   return {
     einheit: 'min',
     ding,
@@ -104,16 +104,16 @@ function arbeitszeit(ding: string, mehrzahl: string, einsAkk: string, je: Bereic
   };
 }
 
-const eur = (n: number): string => `${vz(n)} €`;
+export const eur = (n: number): string => `${vz(n)} €`;
 const grad = (n: number): string => `${vz(n)} °C`;
 /** Erklärung für negative Kassenstände, nur wenn ein negativer Stand vorkommt. */
 const minusHinweis = (...staende: number[]): string =>
   staende.some((s) => s < 0) ? ' Ein negativer Kassenstand bedeutet: Die Kasse ist im Minus.' : '';
 
 /** Gleicher Einkleider für mehrere Familien. */
-const fuer = (ids: readonly string[], e: Einkleider): Record<string, Einkleider> => Object.fromEntries(ids.map((id) => [id, e]));
+export const fuer = (ids: readonly string[], e: Einkleider): Record<string, Einkleider> => Object.fromEntries(ids.map((id) => [id, e]));
 
-const DREISATZ = ['M05-GRO-05', 'M06-PROP-02'] as const;
+export const DREISATZ = ['M05-GRO-05', 'M06-PROP-02'] as const;
 const GANZZAHL = ['M05-INT-01', 'M05-INT-02', 'M05-INT-03'] as const;
 const BRUCH = ['M06-FRAC-01', 'M06-FRAC-02'] as const;
 
@@ -122,7 +122,7 @@ const BRUCH = ['M06-FRAC-01', 'M06-FRAC-02'] as const;
 // ---------------------------------------------------------------------------
 
 /** Kasse mit Einnahmen und Ausgaben in Euro; Wörter je Ort. */
-function kasse(o: {
+export function kasse(o: {
   readonly kasse: string; // „Die Kaffeekasse im Rathaus“
   readonly einnahme: (anzahl: number, je: number) => string; // „4 Kolleginnen und Kollegen zahlen je 3 € ein.“
   readonly ausgabe: (anzahl: number, je: number) => string; // „Für 4 Packungen Kaffee werden je 5 € bezahlt.“
@@ -1126,7 +1126,7 @@ const marktStoffe: Szene = {
 // ---------------------------------------------------------------------------
 
 /** Ein Satz vor kontextfreien Aufgaben, gleich für alle Varianten. */
-const satz = (...saetze: string[]): Einkleider => rahmen({ '*': saetze });
+export const satz = (...saetze: string[]): Einkleider => rahmen({ '*': saetze });
 
 /** Wassertiefen am Weiher in Dezimetern: 0 dm ist die Wasseroberfläche, negative Werte liegen darunter (höchstens 6 m tief). */
 const TIEFE_MAX = 60;

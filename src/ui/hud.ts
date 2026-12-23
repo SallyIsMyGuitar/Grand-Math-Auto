@@ -229,6 +229,7 @@ export class Hud {
           <section class="menu-spezial" data-testid="menu-spezial" aria-labelledby="menu-spezial-titel" hidden>
             <h3 id="menu-spezial-titel" data-testid="menu-spezial-titel"></h3>
             <p data-testid="menu-spezial-schritt"></p>
+            <p data-testid="menu-spezial-hinweis">Beim Wechsel in eine andere Welt oder beim Neuladen beginnt sie von vorn.</p>
             <button type="button" class="menu-resume" data-testid="menu-spezial-abbrechen">Spezialmission abbrechen</button>
           </section>
           ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}

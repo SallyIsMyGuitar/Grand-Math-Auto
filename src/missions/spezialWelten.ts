@@ -222,7 +222,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
   },
   'wurzelburg-frau-bruchmann': {
     titel: 'Der verbotene Gast',
-    einleitung: 'Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 geteilt durch die Klammer x minus 4. Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?',
+    einleitung: 'Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 : (x − 4). Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?',
     schritte: [
       frag('npc-wb-cafe', 'Frag Wirtin Frau Möhre nach der Rechenmaschine.', 'Vier Leute arbeiten hier und essen nichts, deshalb minus 4. Heute waren wir genau vier im Haus. Ich habe die 4 eingetippt, und dann kam Rauch!'),
       knobel('npc-wb-museum', 'M08-BRG-01', 'Prüfe mit Kuratorin Frau Vitrine Bruchterme.', 'Auch unser altes Rechenbrett mag keine Null im Nenner. Welche Zahlen sind verboten? Schau genau hin!'),
@@ -230,7 +230,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     ],
     finale: ['Für x gleich 4 ist der Term nicht definiert. Kein Gast da, also auch keine Portion pro Gast.', 'Mit zehn Leuten im Haus wären es 12 geteilt durch 6, also zwei Stücke für jeden Gast. Kommt bitte alle!'],
     abschluss: 'Der verbotene Gast: Die Rechenmaschine läuft wieder!',
-    rueckblick: 'Im Café qualmte die Rechenmaschine, weil der Nenner x minus 4 für x gleich 4 null wird. Diese Zahl gehört nicht zur Definitionsmenge.',
+    rueckblick: 'Im Café qualmte die Rechenmaschine, weil x − 4 für x = 4 null wird und niemand durch null teilen kann. Diese Zahl gehört nicht zur Definitionsmenge.',
   },
   'wurzelburg-herr-komma': {
     titel: 'Die goldene Gondel',
@@ -378,7 +378,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
   },
   'wurzelburg-frau-scheitel': {
     titel: 'Der tiefste Punkt',
-    einleitung: 'Der Trainer hat die Tauchbahn seines Teams als Term notiert: die Klammer x minus 3 zum Quadrat, dazu plus 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?',
+    einleitung: 'Der Trainer hat die Tauchbahn seines Teams als Term notiert: (x − 3)² + 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?',
     schritte: [
       frag('npc-wb-sprungturm', 'Frag Trainer Herrn Köpper nach der Tauchbahn.', 'x ist die Zeit in Sekunden. Am Anfang sind es 11 Meter bis zum Grund, nach einer Sekunde nur noch 6. Geht das so weiter? Dann rumst es!'),
       knobel('npc-wb-leuchtturm', 'M08-EXT-01', 'Lies mit Leuchtturmwärterin Frau Blink Extremwerte ab.', 'Mein höchster Punkt ist oben, eurer ist unten. In der Scheitelform stehen beide schon da. Man muss nur hinsehen!'),
@@ -420,7 +420,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
       knobel('npc-wb-foersterei', 'M09-WUR-01', 'Übe mit Förster Herrn Farn Quadratwurzeln.', 'Bäume und Zahlen haben eines gemeinsam: Die Wurzel ist das Wichtigste. Welche Zahl mal sich selbst passt?'),
       rechne('M09-WUR-01 M09-WUR-02', 'Rechne mit Frau Wurzel die Seitenlänge aus.', 'Durch 4 teilt man den Umfang, nicht den Flächeninhalt! Zwei Aufgaben noch, dann holen wir den Spaten.'),
     ],
-    finale: ['Die Wurzel aus 49 ist 7. Auch minus 7 zum Quadrat ergibt 49, aber eine Seitenlänge ist nie negativ.', 'Sieben Schritte, ein Spatenstich, eine Truhe! Darin: ein Rezept für Karottenkuchen. Frau Bruchmann hat geweint vor Glück.'],
+    finale: ['Die Wurzel aus 49 ist 7. Auch (−7)² ergibt 49, aber eine Seitenlänge ist nie negativ.', 'Sieben Schritte, ein Spatenstich, eine Truhe! Darin: ein Rezept für Karottenkuchen. Frau Bruchmann hat geweint vor Glück.'],
     abschluss: 'Der quadratische Schatz: 7 Meter bis zur Truhe!',
     rueckblick: 'Ein quadratisches Feld mit 49 Quadratmetern führte zu einer Truhe. Die Seitenlänge war die Quadratwurzel aus 49, also 7 Meter.',
   },

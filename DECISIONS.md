@@ -1960,3 +1960,9 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | LA-4 | **Von Claude geändert, zur Abnahme:** In `M07-ALG-02` `zahlenraetsel` heißt es „zur Zahl selbst“ statt „zum Einfachen der Zahl“. Zahlen und Lösung sind gleich. | `src/math/generators/termstadt/terme.ts` |
 | LA-5 | **Von Claude geändert, zur Abnahme:** Durchsicht der 56 Spezialmissionen; alle Rechnungen in den Geschichten stimmen. Angepasst sind drei Sätze (Frage beim Gerücht, zweimal die Klammer im vorgelesenen Term) und die Schreibweise vierstelliger Zahlen nach E-03e. | `src/missions/spezialTermstadt.ts`, `spezialWelten.ts` |
 | LA-6 | Umsetzung: Fachsprache, Verfahren und Zeichen der Jahrgangsstufen 7 bis 9 stichprobenartig mit den Schulbüchern (Westermann, I und II/III) verglichen, keine inhaltliche Abweichung. In `M07-BEG-01` heißt der Außenwinkel jetzt γ′. **Empfehlung:** Vorsilben Exa bis Atto (GW7-07) und y = mx + t als gegebene Darstellung (GW8-22) beibehalten. | `CURRICULUM_SOURCES.md` letzter Abschnitt |
+## Durchspielprüfung und ortsbezogene Aufgaben (DP, OA, 23.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| DP-A1 | Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier Punkt 11 (alle Welten durchspielen), 14 (Spezialmissionen) und 16 (Gebäude und Nebenfiguren). Das ist **keine** Abnahme der Texte. | `TASKS.md` |
+| OA-E1 | **Von Claude entschieden (vorläufig):** Die 62 Aufträge der Welten 2 bis 4 ohne Szene werden wie in NS-1 und NS-2 eingekleidet. Sie bleiben angeboten, weil sie es schon waren (wie NS-E3); die neuen Sachtexte sind nicht fachlich freigegeben. | `katalogWelten.ts`, `PRUEFVORLAGE_ORTSAUFGABEN.md` |
+| OA-E2 | **Von Claude entschieden (vorläufig):** `M06-PROP-01` entfällt an vier Orten (Grund wie NS-E2): Alte Weinpresse jetzt `M05-GRO-02`, Förderturm, Tropfsteinhöhle und Bootsverleih jetzt `M05-GRO-03`. | `orteWelten.ts` |
