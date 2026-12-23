@@ -6,7 +6,7 @@ import type { GameCore } from '../game/core';
 import type { ZielQuelle } from '../missions/ziele';
 import { ALLE_ORTE, isSpecialPlace, isTeacherId, type ProgressState } from '../progress';
 import type { KartenZeichner } from './abenteuerbuch';
-import { zeichneRoute, zeichneZiele } from './zielmarken';
+import { KARTEN_KONTUR, zeichneRoute, zeichneZiele } from './zielmarken';
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -76,8 +76,8 @@ export class Entdeckerkarte implements KartenZeichner {
       ctx.fillStyle = hex(o.kind === 'water' ? COLORS.water : o.kind === 'tree' ? COLORS.tree : COLORS.hedge);
       ctx.fillRect(o.x * s, o.y * s, Math.max(o.w * s, 1), Math.max(o.h * s, 1));
     }
-    ctx.fillStyle = hex(COLORS.roof);
-    ctx.strokeStyle = hex(COLORS.roofDark);
+    ctx.fillStyle = hex(COLORS.roofDark);
+    ctx.strokeStyle = KARTEN_KONTUR;
     ctx.lineWidth = 1;
     for (const b of d.buildings) {
       ctx.fillRect(b.x * s, b.y * s, b.w * s, b.h * s);

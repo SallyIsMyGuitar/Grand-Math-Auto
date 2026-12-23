@@ -2,7 +2,7 @@ import { COLORS } from '../config';
 import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import type { GameCore } from '../game/core';
 import type { ZielQuelle } from '../missions/ziele';
-import { ZIEL_FARBE, zeichneRoute, zeichneZiele } from './zielmarken';
+import { KARTEN_KONTUR, ZIEL_FARBE, zeichneRoute, zeichneZiele } from './zielmarken';
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -72,8 +72,14 @@ export class Minimap {
     ctx.fillRect(0, 0, this.background.width, this.background.height);
     ctx.fillStyle = hex(COLORS.road);
     for (const r of d.roads) ctx.fillRect(r.x * s, r.y * s, r.w * s, r.h * s);
-    ctx.fillStyle = hex(COLORS.roof);
-    for (const b of d.buildings) ctx.fillRect(b.x * s, b.y * s, b.w * s, b.h * s);
+    // BA-2: dunklere Dächer mit Kontur, damit sich Gebäude auch bei Rot-Grün-Schwäche von der Wiese abheben.
+    ctx.fillStyle = hex(COLORS.roofDark);
+    ctx.strokeStyle = KARTEN_KONTUR;
+    ctx.lineWidth = 1;
+    for (const b of d.buildings) {
+      ctx.fillRect(b.x * s, b.y * s, b.w * s, b.h * s);
+      ctx.strokeRect(b.x * s, b.y * s, b.w * s, b.h * s);
+    }
     for (const o of d.obstacles) {
       ctx.fillStyle = hex(o.kind === 'water' ? COLORS.water : o.kind === 'tree' ? COLORS.tree : COLORS.hedge);
       ctx.fillRect(o.x * s, o.y * s, Math.max(o.w * s, 1), Math.max(o.h * s, 1));

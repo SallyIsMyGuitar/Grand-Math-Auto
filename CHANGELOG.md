@@ -1,5 +1,14 @@
 # Changelog
 
+## Unveröffentlicht – Bedienung, Einführung und Barrierearmut (BA, 23.12.2026)
+- BA-1: „Annehmen“ und „Schließen“ sind im Dialog der Lehrkräfte immer sichtbar. Bisher lagen sie auf einem iPad im Querformat mit Safari-Leisten (1080 × 700, 1180 × 750) unterhalb des Bildrands. Das Menü beginnt mit den Schaltflächen; der Spielstandscode erscheint direkt unter „Spielstand sichern“. Neu ist eine Zeile zur Steuerung mit dem Finger.
+- BA-2: Schrift im HUD und in den Dialogen mindestens 14 px (Pixelschrift ab 11 px ausgenommen), blasse Texte kräftiger, Klappe der Auftragsleiste 44 px breit. Gebäude auf Minimap und Karte dunkler und mit Kontur.
+- BA-3: Meldungen beim Laden eines Codes nennen die gezählten Zeichen und leicht verwechselbare Zeichen und tragen Symbol und Rahmen. „=“ oder Enter ohne vollständige Antwort zeigt einen Hinweis statt nichts; das zählt nicht als Versuch.
+- BA-4: Längere Einblendungen bleiben bis zu 8 Sekunden stehen (bisher immer 3 Sekunden).
+- BA-5: Bei „Bewegung reduzieren“ erscheinen Ortsteilname und XP-Zuwachs ohne Bewegung.
+- BA-6: Mia nennt bei der Begrüßung die Steuerung; zwei neue Tipps zu Hilfe und Karte (Texte noch abzunehmen).
+- Tests: `barrierearmut.test.ts`, `touch/barrierearmut.spec.ts`, `overlay/eingabe-fehlt.spec.ts`.
+
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
 - T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.
 - D01: README, TASKS, TASK_GENERATORS und Codekommentare weisen den Stand von Aufgabenfamilien, Kompetenzen und Aufträgen getrennt aus. Keine neue fachliche Freigabe.

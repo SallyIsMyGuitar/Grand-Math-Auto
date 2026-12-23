@@ -8,7 +8,8 @@
   margin: 8px 0 4px;
 }
 .dialog-stage[disabled] {
-  opacity: 0.55;
+  opacity: 0.75;
+  border-style: dashed;
   cursor: not-allowed;
 }
 .dialog-stage-hint {
@@ -101,7 +102,7 @@
   min-height: 44px;
   padding: 8px 12px;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 16px; /* verhindert das automatische Hineinzoomen in Safari */
+  font-size: 18px; /* gut lesbar; ab 16 px verhindert es das automatische Hineinzoomen in Safari */
   text-transform: uppercase;
   /* WA-1: eingelassene Fläche wie der Angebotsblock im Anbieterdialog (O-4) */
   color: var(--ui-fg);
@@ -116,6 +117,35 @@
 .wa-laden-eingabe:focus-visible {
   outline: 4px solid #f8b425;
   outline-offset: 2px;
+}
+/* BA-3: Meldung mit Symbol und Rahmen, damit Fehler und Erfolg nicht nur am Text zu unterscheiden sind */
+.wa-laden-eingabe[aria-invalid='true'] {
+  border: 3px solid #ff9e93;
+}
+.wa-laden-status:not(:empty) {
+  padding: 10px 14px;
+  font-size: 16px;
+  text-align: left;
+  background: rgba(22, 20, 27, 0.88);
+  border-left: 6px solid #f8b425;
+}
+.wa-laden-status[data-art='fehler'] {
+  border-left-color: #ff9e93;
+}
+.wa-laden-status[data-art='ok'] {
+  border-left-color: #8fd694;
+}
+.wa-laden-status[data-art='fehler']::before {
+  content: '✖ ';
+  content: '✖ ' / '';
+}
+.wa-laden-status[data-art='frage']::before {
+  content: '❗ ';
+  content: '❗ ' / '';
+}
+.wa-laden-status[data-art='ok']::before {
+  content: '✔ ';
+  content: '✔ ' / '';
 }
 .wa-laden-status {
   color: #fbf3de;
@@ -287,10 +317,10 @@
   border: 2px solid rgba(244, 244, 241, 0.4);
 }
 .buch-unbekannt .buch-name {
-  opacity: 0.7;
+  opacity: 0.8;
 }
 .buch-offen {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .buch-karte {
   display: block;
@@ -302,7 +332,7 @@
 }
 .buch-legende {
   margin: 6px 0 0;
-  font-size: 0.85em;
+  font-size: 15px;
   opacity: 0.85;
 }
 .buch-schliessen {
@@ -361,7 +391,7 @@
   display: none;
 }
 .auftrag-kopf {
-  font-size: 12px;
+  font-size: 14px;
   opacity: 0.85;
 }
 .auftrag-text {
@@ -370,7 +400,7 @@
   line-height: 1.3;
 }
 .auftrag-hinweis {
-  font-size: 11px;
+  font-size: 14px;
   color: #ffb36b;
 }
 /* BS-E1: Belohnungsspiele – Anzeige während eines Laufs (oben mittig, unter der Einblendung) und Block im Postendialog */

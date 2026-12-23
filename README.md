@@ -108,7 +108,7 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 | `DECISIONS.md` | Entscheidungsregister (vollständige Historie) |
 | `TASKS.md` | Offene Punkte |
 | `ARCHITECTURE.md` | Aufbau des Codes |
-| `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md` | Teststrategie, CI, iPad-Prüfliste |
+| `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md`, `PRUEFLISTE_BEDIENUNG_IPAD.md` | Teststrategie, CI, iPad-Prüflisten |
 | `ASSET_PRODUCTION.md` | Grafik-Pipeline und Asset-Standards |
 | `CHANGELOG.md` | Änderungsprotokoll |
 | `AGENTS.md` | Arbeitsweise für Entwicklerinnen, Entwickler und KI-Agenten |

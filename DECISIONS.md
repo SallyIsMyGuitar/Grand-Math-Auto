@@ -1919,3 +1919,15 @@ Auftrag des Game Directors vom 22.12.2026: „Arbeite die Befunde ab“ (Review 
 | CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
 | CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |
 | CR-F1 | Der Game Director hat die geänderten Aufgaben zu M01 bis M05 am 22.12.2026 anhand der Vorher/Nachher-Übersicht **fachlich abgenommen** („passt“): `M05-GW-08` (Schrägbilder), `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen` und den Eingabehinweis an Zahlfeldern. Der Status anderer Kompetenzen ändert sich nicht. | `CURRICULUM.md`, Projektordner `review/` |
+
+## Bedienung, Einführung und Barrierearmut (BA, 23.12.2026)
+Auftrag des Game Directors vom 23.12.2026: Version 1.0 vorbereiten und den Codex-Review abarbeiten; hier die Punkte 12, 13 und 18. Die Umsetzung stammt von Claude und ist **noch nicht abgenommen**.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| BA-1 | Hauptaktionen müssen ohne Scrollen sichtbar sein, Maßstab 1080 × 700 (iPad quer mit Safari-Leisten). Dialogaktionen haften unten, Menü mit den Schaltflächen zuerst. | `hud.ts`, `styles.css` |
+| BA-2 | Systemschrift mindestens 14 px, Trefferflächen mindestens 44 px auf dem iPad. Karten: `roofDark` mit Kontur statt `roof`, weil sich Dach und Wiese in der Helligkeit kaum unterschieden (Kontrast 1,1 : 1). | `hud-modern.css`, `spielsystem.css`, `minimap.ts`, `entdeckerkarte.ts` |
+| BA-3 | Fehlermeldungen sagen, was zu tun ist, und sind nicht nur am Text oder an der Farbe erkennbar. Die Meldung zur Codelänge nennt nicht mehr die zulässigen Längen, sondern die gezählten Zeichen. | `code.ts`, `weltenauswahl.ts`, `overlay.ts` |
+| BA-4 | Anzeigedauer nach Textlänge, 3 bis 8 Sekunden. | `einblendungen.ts` |
+| BA-5 | „Bewegung reduzieren“ gilt auch für das HUD. | `hud-modern.css` |
+| BA-6 | Geänderte und neue Sätze von Mia, **zur Abnahme**; sonst bleibt TU-F1 bestehen. | `texte.ts`, `PRUEFVORLAGE_TUTORIAL.md` |

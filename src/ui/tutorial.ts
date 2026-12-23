@@ -158,7 +158,7 @@ export class TutorialSteuerung implements HudEinfuehrung {
     if (worlds) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'menu-resume menu-tutorial';
+      b.className = 'menu-resume menu-tutorial menu-zweit';
       b.dataset['testid'] = 'menu-tutorial';
       b.textContent = 'Einführung ansehen';
       worlds.before(b);

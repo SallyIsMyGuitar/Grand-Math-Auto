@@ -764,6 +764,7 @@
   border-style: dashed;
 }
 
+.gma-ov-feedback[data-state='incomplete'],
 .gma-ov-feedback[data-state='invalid_input'] {
   background: #e8f0fe;
   color: #1c3f7a;

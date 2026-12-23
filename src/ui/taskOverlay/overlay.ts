@@ -74,6 +74,8 @@ export class TaskOverlay {
   private input: AnswerInput = EMPTY_INPUT;
   private lastSubmitted: string | null = null;
   private feedback: ValidationResult | null = null;
+  /** BA-3: „=“ oder Enter ohne vollständige Eingabe: freundlicher Hinweis, kein Versuch, keine Zustandsänderung. */
+  private eingabeFehlt = false;
   private meta!: AnswerMeta;
 
   // Teile des Grundgerüsts (nur bei geöffnetem Overlay gesetzt)
@@ -273,6 +275,7 @@ export class TaskOverlay {
     this.input = emptyInput(task);
     this.lastSubmitted = null;
     this.feedback = null;
+    this.eingabeFehlt = false;
     this.meta = answerMeta(task);
     this.continueButton = null;
     this.fields = {};
@@ -752,6 +755,7 @@ export class TaskOverlay {
     if (!this.inputOpen || this.input.choice === id) return;
     this.input = { ...this.input, choice: id };
     this.lastSubmitted = null;
+    this.eingabeFehlt = false;
     this.refresh();
   }
 
@@ -773,6 +777,7 @@ export class TaskOverlay {
     const next = applyKey(this.input, type, action);
     if (serialize(next, type) !== serialize(this.input, type)) this.lastSubmitted = null;
     this.input = next;
+    this.eingabeFehlt = false;
     this.refresh();
     if ((action.type === 'field' || action.type === 'fraction') && (type === 'pair' || type === 'interval' || (type === 'fraction' && next.template))) this.fields[next.active]?.focus({ preventScroll: true });
     if (type === 'mixed' && action.type !== 'char') this.fields[next.active]?.focus({ preventScroll: true });
@@ -895,6 +900,11 @@ export class TaskOverlay {
       icon = '\u2139';
       label = 'Musterlösung angezeigt.';
       text = 'Lies die Musterlösung in Ruhe. Tippe danach auf „Weiter“.';
+    } else if (this.eingabeFehlt && progress.result === 'open') {
+      state = 'incomplete';
+      icon = '\u270E';
+      label = 'Hier fehlt noch etwas.';
+      text = this.current.task.answerType === 'single_choice' ? 'Wähle zuerst eine Antwort aus.' : 'Gib zuerst deine Antwort vollständig ein.';
     } else if (f !== null) {
       state = f.state;
       switch (f.state) {
@@ -985,8 +995,13 @@ export class TaskOverlay {
     if (!this.inputOpen) return;
     const type = this.current.task.answerType;
     const value = serialize(this.input, type);
-    // Leere Eingabe und unveränderte Wiederholung derselben Antwort lösen nichts aus.
-    if (value === '' || value === this.lastSubmitted || !this.picksComplete) return;
+    // Leere oder unvollständige Eingabe zählt nicht als Versuch (BA-3); eine unveränderte Wiederholung löst nichts aus.
+    if (value === '' || !this.picksComplete) {
+      this.eingabeFehlt = true;
+      this.renderFeedback();
+      return;
+    }
+    if (value === this.lastSubmitted) return;
     this.lastSubmitted = value;
     const result = submitAnswer(this.state, value);
     this.setState(result.state);

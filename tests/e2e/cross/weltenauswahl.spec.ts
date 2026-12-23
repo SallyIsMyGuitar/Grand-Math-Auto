@@ -252,6 +252,8 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     await expect(page.getByTestId('menu')).toBeVisible();
     await expect(page.getByTestId('menu-resume')).toBeFocused();
     await page.keyboard.press('Tab');
+    await expect(page.getByTestId('menu-save')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(page.getByTestId('menu-worlds')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('weltenauswahl')).toBeVisible();
@@ -267,6 +269,7 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('menu-resume')).toBeFocused();
     await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab'); // „Spielstand sichern“ steht vor „Zur Weltenauswahl“ (BA-1)
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('weltenauswahl')).toBeVisible();
     await expect(page.getByTestId('welt-1')).toBeFocused();
