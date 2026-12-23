@@ -1936,3 +1936,16 @@ Auftrag des Game Directors vom 23.12.2026: „Bereite alles vor, dass man das Sp
 |---|---|---|
 | SR-E1 | Entscheidungskarte „Welche Regel soll künftig für einen Stern gelten?“: **„Hilfen zählen, ein Patzer frei“** (Empfehlung). Eine Aufgabe zählt für den Stern, wenn sie ohne Musterlösung und mit höchstens einem Fehlversuch gelöst ist; Hinweise und Formkorrekturen sind erlaubt; bei Auswahlaufgaben zählt nur die erste Antwort. Nötig sind 2 von 3, 4 von 5 bzw. 8 von 10. **Ändert N67, D26 (Sternwertung) und M-E3.** XP (S-E1) bleiben unverändert. | `balancing.ts`, `evaluation.ts`, Ergebnisübersicht, GDD 7.3/7.4 |
 | SR-E2 | Entscheidungskarte „Sollen die Belohnungsspiele je einen Rang früher freigeschaltet werden?“: **„Ja, einen Rang früher“** (Empfehlung). Ortsrunde ab 400, Parkrunde und Parcours ab 1 000, Feldwegrunde ab 2 200 XP. **Ändert die Grenzen aus BS-E1**, Ränge und XP bleiben. | `belohnung.ts`, `BELOHNUNGSSPIELE.md` 2 |
+## Bedienung, Einführung und Barrierearmut (BA, 23.12.2026)
+Auftrag des Game Directors vom 23.12.2026: Version 1.0 vorbereiten und den Codex-Review abarbeiten; hier die Punkte 12, 13 und 18. Die Umsetzung stammt von Claude und ist **noch nicht abgenommen**.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| BA-1 | Hauptaktionen müssen ohne Scrollen sichtbar sein, Maßstab 1080 × 700 (iPad quer mit Safari-Leisten). Dialogaktionen haften unten, Menü mit den Schaltflächen zuerst. | `hud.ts`, `styles.css` |
+| BA-2 | Systemschrift mindestens 14 px, Trefferflächen mindestens 44 px auf dem iPad. Karten: `roofDark` mit Kontur statt `roof`, weil sich Dach und Wiese in der Helligkeit kaum unterschieden (Kontrast 1,1 : 1). | `hud-modern.css`, `spielsystem.css`, `minimap.ts`, `entdeckerkarte.ts` |
+| BA-3 | Fehlermeldungen sagen, was zu tun ist, und sind nicht nur am Text oder an der Farbe erkennbar. Die Meldung zur Codelänge nennt nicht mehr die zulässigen Längen, sondern die gezählten Zeichen. | `code.ts`, `weltenauswahl.ts`, `overlay.ts` |
+| BA-4 | Anzeigedauer nach Textlänge, 3 bis 8 Sekunden. | `einblendungen.ts` |
+| BA-5 | „Bewegung reduzieren“ gilt auch für das HUD. | `hud-modern.css` |
+| BA-6 | Geänderte und neue Sätze von Mia, **zur Abnahme**; sonst bleibt TU-F1 bestehen. | `texte.ts`, `PRUEFVORLAGE_TUTORIAL.md` |
+| BA-7 | In der Einführung wird nur hervorgehoben, wohin Mia führt; die Sprechblase verdeckt weder Einblendungen noch Menü- und Buchknopf. | `src/ui/tutorial.ts`, `tutorial.css`, `tests/e2e/touch/barrierearmut.spec.ts` |
+| BA-8 | Verdeckter Inhalt im Aufgabenfenster wird mit „Mehr anzeigen ▼“ angezeigt; Abbildungen werden nicht verkleinert, damit ihre Beschriftung lesbar bleibt. | `overlay.ts`, `overlay.css`, `tests/e2e/overlay/mehr-anzeigen.spec.ts` |

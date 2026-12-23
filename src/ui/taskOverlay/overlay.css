@@ -449,6 +449,28 @@
   background: var(--ov-paper);
 }
 
+/* BA-8: Hinweis auf verdeckten Inhalt, über dem haftenden Antwortbereich. */
+.gma-ov-mehr {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 8px);
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 2px solid var(--ov-ink);
+  border-radius: 22px;
+  background: var(--ov-paper);
+  color: var(--ov-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gma-ov-mehr[hidden] {
+  display: none;
+}
+
 .gma-ov-dock:has(.gma-ov-answer, .gma-ov-feedback:not(:empty)) {
   border-top: 2px solid #d8d4c6;
 }
@@ -764,6 +786,7 @@
   border-style: dashed;
 }
 
+.gma-ov-feedback[data-state='incomplete'],
 .gma-ov-feedback[data-state='invalid_input'] {
   background: #e8f0fe;
   color: #1c3f7a;

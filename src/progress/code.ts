@@ -200,7 +200,9 @@ export function decodeProgress(input: string): DecodeResult {
   const s = normalizeCode(input);
   if (s.length === 0) return { ok: false, reason: 'empty', message: 'Bitte gib deinen Spielstandscode ein.' };
   if (!laengeMoeglich(s.length)) {
-    return { ok: false, reason: 'length', message: 'Der Code hat nicht die richtige Länge. Er besteht aus 20, 24 oder 28 Zeichen nach „GMA“, bei Fortschritt in weiteren Welten aus mehr.' };
+    // Das Präfix zählt nicht mit; normalizeCode entfernt es nur bei möglicher Länge.
+    const n = /^\s*GMA[\s\-_.]/i.test(input) ? s.length - 3 : s.length;
+    return { ok: false, reason: 'length', message: `Der Code ist nicht vollständig oder zu lang: Nach „GMA“ ${n === 1 ? 'steht 1 Zeichen' : `stehen ${n} Zeichen`}. Er besteht aus mindestens fünf Vierergruppen. Vergleiche ihn mit deiner Notiz.` };
   }
   const bits: number[] = [];
   for (const ch of s) {
@@ -208,7 +210,7 @@ export function decodeProgress(input: string): DecodeResult {
     if (v < 0) return { ok: false, reason: 'chars', message: `Das Zeichen „${ch}“ kommt in Spielstandscodes nicht vor.` };
     pushBits(bits, v, 5);
   }
-  const checksumError: DecodeResult = { ok: false, reason: 'checksum', message: 'Der Code stimmt nicht. Prüfe ihn Zeichen für Zeichen.' };
+  const checksumError: DecodeResult = { ok: false, reason: 'checksum', message: 'Der Code stimmt nicht. Vergleiche ihn Gruppe für Gruppe mit deiner Notiz. Leicht zu verwechseln sind 8 und B, 5 und S sowie 2 und Z.' };
   const version = readBits(bits, 0, 8);
   if (version === 5) return decodeVersion5(bits) ?? checksumError;
   const passend = VERSIONEN_JE_LAENGE[bits.length] ?? [];

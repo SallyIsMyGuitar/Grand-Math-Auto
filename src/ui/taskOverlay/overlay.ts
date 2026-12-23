@@ -74,6 +74,8 @@ export class TaskOverlay {
   private input: AnswerInput = EMPTY_INPUT;
   private lastSubmitted: string | null = null;
   private feedback: ValidationResult | null = null;
+  /** BA-3: „=“ oder Enter ohne vollständige Eingabe: freundlicher Hinweis, kein Versuch, keine Zustandsänderung. */
+  private eingabeFehlt = false;
   private meta!: AnswerMeta;
 
   // Teile des Grundgerüsts (nur bei geöffnetem Overlay gesetzt)
@@ -112,6 +114,8 @@ export class TaskOverlay {
   private feedbackEl!: HTMLElement;
   private continueButton: HTMLButtonElement | null = null;
   private helpEl!: HTMLElement;
+  private mehrButton: HTMLButtonElement | null = null;
+  private mehrBeobachter: ResizeObserver | null = null;
   /** Hilfestufe, die zuletzt dargestellt wurde (neue Stufen werden in den sichtbaren Bereich gescrollt). */
   private shownHelp = 0;
 
@@ -156,6 +160,8 @@ export class TaskOverlay {
   close(): void {
     this.abort?.abort();
     this.abort = null;
+    this.mehrBeobachter?.disconnect();
+    this.mehrBeobachter = null;
     this.root?.remove();
     this.root = null;
     this.confirmOpen = false;
@@ -175,6 +181,7 @@ export class TaskOverlay {
     this.progressEl = el('div', { class: 'gma-ov-progress', attrs: { role: 'progressbar', 'data-ov': 'progress' } });
     this.abortButton = el('button', { class: 'gma-ov-btn gma-ov-btn-quiet', text: 'Mission abbrechen', attrs: { type: 'button', 'data-ov': 'abort', 'data-native': '' } });
     this.left = el('section', { class: 'gma-ov-left', attrs: { 'data-ov': 'left', 'aria-label': 'Aufgabe', tabindex: '0' } });
+    this.left.addEventListener('scroll', () => this.mehrAktualisieren(), { passive: true });
     this.right = el('section', { class: 'gma-ov-right', attrs: { 'data-ov': 'right', 'aria-label': 'Eingabe' } });
 
     this.confirmStay = el('button', { class: 'gma-ov-btn gma-ov-btn-primary', text: 'Weiter bearbeiten', attrs: { type: 'button', 'data-ov': 'confirm-stay', 'data-native': '' } });
@@ -273,6 +280,7 @@ export class TaskOverlay {
     this.input = emptyInput(task);
     this.lastSubmitted = null;
     this.feedback = null;
+    this.eingabeFehlt = false;
     this.meta = answerMeta(task);
     this.continueButton = null;
     this.fields = {};
@@ -326,8 +334,18 @@ export class TaskOverlay {
       dock.querySelector('[data-ov="answer-hint"]')?.remove();
       dock.prepend(el('p', { class: 'gma-ov-einstieg', text: hinweis, attrs: { 'data-ov': 'einstieg' } }));
     }
+    // BA-8: Safari blendet Bildlaufleisten aus; diese Taste zeigt, dass Abbildung oder Hinweise unten weitergehen.
+    this.mehrButton = el('button', { class: 'gma-ov-mehr', text: 'Mehr anzeigen ▼', attrs: { type: 'button', 'data-ov': 'mehr', 'data-native': '', tabindex: '-1', 'aria-hidden': 'true' } });
+    this.mehrButton.hidden = true;
+    this.mehrButton.addEventListener('click', (e) => this.onAction(e, () => this.left.scrollBy({ top: this.left.clientHeight * 0.6 })), { signal: this.abort?.signal });
+    // Der Fokus bleibt im Antwortfeld.
+    this.mehrButton.addEventListener('mousedown', (e) => e.preventDefault(), { signal: this.abort?.signal });
+    dock.append(this.mehrButton);
     this.left.append(this.helpEl, dock);
     this.left.scrollTop = 0;
+    this.mehrBeobachter?.disconnect();
+    this.mehrBeobachter = new ResizeObserver(() => this.mehrAktualisieren());
+    for (const e of [this.left, this.helpEl, dock]) this.mehrBeobachter.observe(e);
     this.shownHelp = 0;
     this.body.setAttribute('data-answer', task.choices?.some((c) => c.figure) ? 'figure_choice' : task.answerType);
 
@@ -752,6 +770,7 @@ export class TaskOverlay {
     if (!this.inputOpen || this.input.choice === id) return;
     this.input = { ...this.input, choice: id };
     this.lastSubmitted = null;
+    this.eingabeFehlt = false;
     this.refresh();
   }
 
@@ -773,6 +792,7 @@ export class TaskOverlay {
     const next = applyKey(this.input, type, action);
     if (serialize(next, type) !== serialize(this.input, type)) this.lastSubmitted = null;
     this.input = next;
+    this.eingabeFehlt = false;
     this.refresh();
     if ((action.type === 'field' || action.type === 'fraction') && (type === 'pair' || type === 'interval' || (type === 'fraction' && next.template))) this.fields[next.active]?.focus({ preventScroll: true });
     if (type === 'mixed' && action.type !== 'char') this.fields[next.active]?.focus({ preventScroll: true });
@@ -895,6 +915,11 @@ export class TaskOverlay {
       icon = '\u2139';
       label = 'Musterlösung angezeigt.';
       text = 'Lies die Musterlösung in Ruhe. Tippe danach auf „Weiter“.';
+    } else if (this.eingabeFehlt && progress.result === 'open') {
+      state = 'incomplete';
+      icon = '\u270E';
+      label = 'Hier fehlt noch etwas.';
+      text = this.current.task.answerType === 'single_choice' ? 'Wähle zuerst eine Antwort aus.' : 'Gib zuerst deine Antwort vollständig ein.';
     } else if (f !== null) {
       state = f.state;
       switch (f.state) {
@@ -927,6 +952,12 @@ export class TaskOverlay {
         ? []
         : [el('span', { class: 'gma-ov-fb-icon', text: icon, attrs: { 'aria-hidden': 'true' } }), el('span', {}, el('strong', { text: `${label} ` }), text)]),
     );
+  }
+
+  /** Taste „Mehr anzeigen“ nur, solange ein merklicher Teil der Aufgabe unter dem Antwortbereich liegt. */
+  private mehrAktualisieren(): void {
+    const { scrollHeight, clientHeight, scrollTop } = this.left;
+    if (this.mehrButton) this.mehrButton.hidden = scrollHeight - clientHeight - scrollTop <= 24;
   }
 
   /** Bereits freigeschaltete Hilfen bleiben sichtbar; neue Stufen erscheinen nacheinander (Inhalte aus MathTask). */
@@ -985,8 +1016,13 @@ export class TaskOverlay {
     if (!this.inputOpen) return;
     const type = this.current.task.answerType;
     const value = serialize(this.input, type);
-    // Leere Eingabe und unveränderte Wiederholung derselben Antwort lösen nichts aus.
-    if (value === '' || value === this.lastSubmitted || !this.picksComplete) return;
+    // Leere oder unvollständige Eingabe zählt nicht als Versuch (BA-3); eine unveränderte Wiederholung löst nichts aus.
+    if (value === '' || !this.picksComplete) {
+      this.eingabeFehlt = true;
+      this.renderFeedback();
+      return;
+    }
+    if (value === this.lastSubmitted) return;
     this.lastSubmitted = value;
     const result = submitAnswer(this.state, value);
     this.setState(result.state);

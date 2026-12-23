@@ -109,7 +109,7 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 | `TASKS.md` | Offene Punkte |
 | `RELEASE_CHECKLISTE.md` | Schritte bis zur Version 1.0.0 |
 | `ARCHITECTURE.md` | Aufbau des Codes |
-| `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md` | Teststrategie, CI, iPad-Prüfliste |
+| `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md`, `PRUEFLISTE_BEDIENUNG_IPAD.md` | Teststrategie, CI, iPad-Prüflisten |
 | `ASSET_PRODUCTION.md` | Grafik-Pipeline und Asset-Standards |
 | `CHANGELOG.md` | Änderungsprotokoll |
 | `AGENTS.md` | Arbeitsweise für Entwicklerinnen, Entwickler und KI-Agenten |

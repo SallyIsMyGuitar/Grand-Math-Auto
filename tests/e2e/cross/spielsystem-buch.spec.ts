@@ -120,7 +120,7 @@ test('Meisterabzeichen der Welten 2 bis 4 und Gesamtauszeichnung (MB-1)', async 
   await page.keyboard.press('Escape');
 
   await page.evaluate((id) => (window as unknown as { __gma: { entdeckeOrt(id: string): void } }).__gma.entdeckeOrt(id), letzter);
-  await expect(page.getByTestId('einblendung-text')).toHaveText('Meisterabzeichen Wurzelburg!', { timeout: 15_000 });
+  await expect(page.getByTestId('einblendung-text')).toHaveText('Meisterabzeichen Wurzelburg!', { timeout: 25_000 });
   await expect(page.getByTestId('einblendung-text')).toHaveText('Gesamtauszeichnung: alle vier Meisterabzeichen!', { timeout: 15_000 });
   await page.keyboard.press('KeyB');
   await page.getByTestId('buch-tab-auszeichnungen').click();
