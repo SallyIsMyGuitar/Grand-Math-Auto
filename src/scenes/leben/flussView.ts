@@ -2,10 +2,12 @@
  * IM-2 – Darstellung des Lebens auf dem Wasser (leben/fluss.ts): Fähre mit Anlegern, Boote auf dem Fluss, Frachter im Hafen,
  * Ruderboote und Badegäste auf dem Badesee, Möwen. Canvas-Bilder in doppelter Auflösung, nur Palette v2, keine Asset-Dateien.
  */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { FAEHRE_BREITE, FAEHRE_LANG, FAEHRE_X, flussAbschnitte, MOEWEN, moewe, RUDERBOOTE, ruderboot, type FlussSim, type Lage } from '../../leben/fluss';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
+import { canvasTextur } from '../canvasTextur';
+import { nurImAusschnitt } from '../sichtpruefung';
 
 const S = 2;
 type Ctx = CanvasRenderingContext2D;
@@ -21,15 +23,11 @@ const schneidet = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > 
 /** Zeichnet ein Canvas-Bild mit dem Ursprung in der Mitte und legt es als Textur ab. */
 export function textur(scene: Phaser.Scene, key: string, w: number, h: number, male: (c: Ctx) => void): string {
   if (!scene.textures.exists(key)) {
-    const tex = scene.textures.createCanvas(key, w * S, h * S);
-    if (tex) {
-      const c = tex.getContext();
+    canvasTextur(scene, key, w * S, h * S, (c) => {
       c.scale(S, S);
       c.translate(w / 2, h / 2);
       male(c);
-      tex.refresh();
-      tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
-    }
+    });
   }
   return key;
 }
@@ -207,7 +205,7 @@ export class FlussView {
     this.see = belebt ? gebiet('gelaende-weiher') : null;
     this.hafen = belebt ? gebiet('gelaende-hafenbecken') : null;
     this.anleger(scene);
-    this.wellen = scene.add.graphics().setDepth(BOOT_TIEFE - 0.2);
+    this.wellen = nurImAusschnitt(scene.add.graphics().setDepth(BOOT_TIEFE - 0.2), fluss.fluss);
     this.riemen = scene.add.graphics().setDepth(BOOT_TIEFE + 0.1);
     const bild = (key: string, w: number, h: number, male: (c: Ctx) => void): Phaser.GameObjects.Image =>
       scene.add.image(0, 0, textur(scene, key, w, h, male)).setScale(1 / S).setDepth(BOOT_TIEFE);
@@ -233,10 +231,10 @@ export class FlussView {
 
   /** Stege an beiden Ufern mit Pfeil zum Einstieg und Schild. */
   private anleger(scene: Phaser.Scene): void {
-    const g = scene.add.graphics().setDepth(1);
     const { y, h } = this.fluss.fluss;
     for (const [kante, s] of [[y, -1], [y + h, 1]] as const) {
       const oben = s < 0 ? kante - 26 : kante;
+      const g = nurImAusschnitt(scene.add.graphics().setDepth(1), { x: FAEHRE_X - 31, y: oben - 1, w: 62, h: 28 });
       g.fillStyle(0x2e2c36, 1).fillRect(FAEHRE_X - 31, oben - 1, 62, 28);
       g.fillStyle(0xa87c4e, 1).fillRect(FAEHRE_X - 30, oben, 60, 26);
       g.fillStyle(0x7a5434, 1);
