@@ -1166,12 +1166,27 @@ function drawWalls(g: G, room: Interior): void {
   g.fillRect(f.x + f.w, f.y - 2, 2, f.h + 4);
 }
 
+/** Ab dieser Länge steht ein Raumname zweizeilig, sonst ragt das Schild unter die Rang-Anzeige oben links. */
+const SCHILD_ZEICHEN = 18;
+
+/** Raumname für das Schild: lange Namen werden am Leerzeichen getrennt, das der Mitte am nächsten liegt. */
+function schildText(label: string): string {
+  const t = label.toUpperCase();
+  if (t.length <= SCHILD_ZEICHEN) return t;
+  const luecken = [...t.matchAll(/ /g)].map((m) => m.index);
+  if (!luecken.length) return t;
+  const mitte = luecken.reduce((a, b) => (Math.abs(b - t.length / 2) < Math.abs(a - t.length / 2) ? b : a));
+  return `${t.slice(0, mitte)}\n${t.slice(mitte + 1)}`;
+}
+
 /** Namensschild: hängt mittig über dem Raum, außerhalb der Wand, damit es keinen Wandschmuck verdeckt. */
 function drawSign(scene: Phaser.Scene, g: G, room: Interior): Phaser.GameObjects.Text {
   const b = room.bounds;
-  const y = b.y - 20;
+  const name = schildText(room.label);
+  const h = name.includes('\n') ? 24 : 14;
+  const y = b.y - 6 - h;
   const text = scene.add
-    .text(b.x + b.w / 2, y + 3, room.label.toUpperCase(), { fontFamily: "'Press Start 2P', monospace", fontSize: '8px', color: '#fbf3de' })
+    .text(b.x + b.w / 2, y + 3, name, { fontFamily: "'Press Start 2P', monospace", fontSize: '8px', color: '#fbf3de', align: 'center', lineSpacing: 2 })
     .setOrigin(0.5, 0)
     .setDepth(ROOM_DEPTH + 0.2)
     .setResolution(2);
@@ -1179,12 +1194,12 @@ function drawSign(scene: Phaser.Scene, g: G, room: Interior): Phaser.GameObjects
   const x = b.x + b.w / 2 - w / 2;
   // Aufhängung
   g.fillStyle(P.N5, 1);
-  g.fillRect(x + 8, y + 14, 1, 6);
-  g.fillRect(x + w - 9, y + 14, 1, 6);
+  g.fillRect(x + 8, y + h, 1, 6);
+  g.fillRect(x + w - 9, y + h, 1, 6);
   g.fillStyle(P.N1, 1);
-  g.fillRect(x - 1, y - 1, w + 2, 16);
+  g.fillRect(x - 1, y - 1, w + 2, h + 2);
   g.fillStyle(P.E2, 1);
-  g.fillRect(x, y, w, 14);
+  g.fillRect(x, y, w, h);
   g.fillStyle(P.E3, 1);
   g.fillRect(x + 1, y + 1, w - 2, 1);
   g.fillStyle(P.A1, 1);
