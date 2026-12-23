@@ -4,10 +4,10 @@
 
 ## 1. Inhalt
 - [ ] Alle Pull Requests für 1.0 gemergt, CI auf `main` grün
-- [ ] Aufträge der Welten 2 bis 4 und Spezialmissionen abgenommen (jetzt „vorläufig angeboten“)
-- [ ] Kompetenzen 5/6 und Fachkataloge 7 bis 9 geprüft (`README.md`, Prüfstand)
+- [x] Aufgaben, Kompetenzen, Aufträge und Spezialmissionen aller vier Welten abgenommen (LA-F1, OA-F1)
+- [ ] Räume, Orte, Karten und Begrüßungen der Welten 2 bis 4 abgenommen (`TASKS.md`)
 - [ ] Porträts der zwölf Lehrkräfte der Welten 2 bis 4 freigegeben
-- [ ] Entscheidung zur Sternregel getroffen
+- [x] Sternregel entschieden (SR-E1, SR-F1)
 
 ## 2. Technik
 - [x] Leistung und Speicher in der ausgelieferten Darstellung gemessen (ST-1)
