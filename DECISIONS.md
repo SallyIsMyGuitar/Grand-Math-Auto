@@ -1919,3 +1919,10 @@ Auftrag des Game Directors vom 22.12.2026: „Arbeite die Befunde ab“ (Review 
 | CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
 | CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |
 | CR-F1 | Der Game Director hat die geänderten Aufgaben zu M01 bis M05 am 22.12.2026 anhand der Vorher/Nachher-Übersicht **fachlich abgenommen** („passt“): `M05-GW-08` (Schrägbilder), `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen` und den Eingabehinweis an Zahlfeldern. Der Status anderer Kompetenzen ändert sich nicht. | `CURRICULUM.md`, Projektordner `review/` |
+
+## Durchspielprüfung und ortsbezogene Aufgaben (DP, OA, 23.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| DP-A1 | Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier Punkt 11 (alle Welten durchspielen), 14 (Spezialmissionen) und 16 (Gebäude und Nebenfiguren). Das ist **keine** Abnahme der Texte. | `TASKS.md` |
+| OA-E1 | **Von Claude entschieden (vorläufig):** Die 62 Aufträge der Welten 2 bis 4 ohne Szene werden wie in NS-1 und NS-2 eingekleidet. Sie bleiben angeboten, weil sie es schon waren (wie NS-E3); die neuen Sachtexte sind nicht fachlich freigegeben. | `katalogWelten.ts`, `PRUEFVORLAGE_ORTSAUFGABEN.md` |
+| OA-E2 | **Von Claude entschieden (vorläufig):** `M06-PROP-01` entfällt an vier Orten (Grund wie NS-E2): Alte Weinpresse jetzt `M05-GRO-02`, Förderturm, Tropfsteinhöhle und Bootsverleih jetzt `M05-GRO-03`. | `orteWelten.ts` |

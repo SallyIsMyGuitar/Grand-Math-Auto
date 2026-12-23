@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Durchspielprüfung aller Welten (DP-1, OA-1, 23.12.2026)
+- Navi in Räumen: Beim Verlassen eines Raums führt der Pfeil jetzt um die Einrichtung herum zum Ausgang (bisher Luftlinie, die Figur blieb zum Beispiel an Schulbänken hängen). In engen Lücken pendelt er nicht mehr zwischen Umweg und Luftlinie (Burggasthof).
+- Ortsbezogene Aufgaben: 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg stellen Aufgaben zu ihrem Ort (50 neue Szenen, `katalogWelten.ts`). Vier Aufträge haben eine andere Familie statt `M06-PROP-01`. Texte vorläufig, Prüfvorlage `PRUEFVORLAGE_ORTSAUFGABEN.md`.
+- Spezialmissionen: Drei Geschichten in Wurzelburg schreiben Terme mit Klammern statt mehrdeutig in Worten, zum Beispiel (x − 3)² + 2.
+- Menü: Bei laufender Spezialmission steht dort, dass sie nach einem Weltwechsel oder Neuladen von vorn beginnt.
+- Tests: `navi.test.ts` prüft alle Räume aller vier Welten auf dem Weg zur Person und zum Ausgang; `missions-szenen.test.ts` verlangt für jede Person der Welten 2 bis 4 eine Szene; die Eingabehilfe `antworten` tippt auch Intervalle mit ∞.
+
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
 - T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.
 - D01: README, TASKS, TASK_GENERATORS und Codekommentare weisen den Stand von Aufgabenfamilien, Kompetenzen und Aufträgen getrennt aus. Keine neue fachliche Freigabe.
