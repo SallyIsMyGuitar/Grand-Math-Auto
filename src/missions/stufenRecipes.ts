@@ -81,7 +81,7 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M07-IND-02': { vernetzend: ['rest-des-vorrats', 'busfahrt'], uebrige: [] },
   'M07-DAT-01': { vernetzend: ['mittel-haeufigkeitstabelle', 'fehlender-wert'], uebrige: ['zentralwert-gerade-anzahl'] },
   'M07-DAT-02': { vernetzend: ['gekuerzte-achse', 'mittel-mit-neuem-wert'], uebrige: [] },
-  // W3-5 und W4-5: Jgst. 8 und 9 (Vorschlag, fachlich zu prüfen).
+  // W3-5 und W4-5: Jgst. 8 und 9 (abgenommen, LA-F1).
   'M08-DRE-01': { vernetzend: ['laengste-seite-aus-winkeln'], uebrige: ['kongruenz-pruefen'] },
   'M08-DRE-02': { vernetzend: ['reihenfolge', 'dritter-winkel-zuerst'], uebrige: [] },
   'M08-VIE-01': { vernetzend: ['seite-aus-umfang'], uebrige: ['wahre-aussage'] },
@@ -149,6 +149,9 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M06-GW-17': { vernetzend: ['wertepaare-ablesen', 'term-zur-grafik'], uebrige: ['wertetabelle-rational'] },
   'M06-GW-18': { vernetzend: [], uebrige: ['gegenbeispiel-angeben', 'faktor-ausklammern', 'klammer-ausmultiplizieren'] },
   'M06-GW-19': { vernetzend: ['gleichung-ergaenzen'], uebrige: ['loesungsmenge-multiplikation', 'aequivalenzumformung'] },
+  // LA-2: Begründungen mit Lücken (abgenommen, LA-F1).
+  'M06-BEG-01': { vernetzend: [], uebrige: ['faktor-ausklammern', 'gegenbeispiel-und-werte'] },
+  'M06-BEG-02': { vernetzend: [], uebrige: ['fehler-in-der-tabelle'] },
 };
 
 /** Stufe-2-Pool: alle Familien auf Generatorniveau 2, alle Varianten. */
@@ -241,7 +244,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Zuordnungen, Dreisatz und Prozent',
     familien: [
       'M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05',
-      'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11',
+      'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11', 'M06-BEG-02',
     ],
     beschreibung: {
       2: 'Herr Komma rechnet weiter: Ergänze Tabellen, lies Graphen ab, löse Verhältnisgleichungen und berechne Prozentsätze, Prozentwerte und Grundwerte. Dazu kommen Aufgaben mit Dezimalzahlen.',
@@ -254,7 +257,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Terme und Gleichungen',
     familien: [
       'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
-      'M06-GW-17', 'M06-GW-18', 'M06-GW-19',
+      'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01',
     ],
     beschreibung: {
       2: 'Herr Unbekannt legt nach: Termwerte mit Klammern und Dezimalzahlen, Terme umformen und Gleichungen mit Brüchen und Dezimalzahlen lösen. Dazu kommen Wertetabellen und Lösungsmengen.',

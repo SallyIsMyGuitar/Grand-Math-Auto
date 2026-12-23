@@ -60,6 +60,19 @@ describe.each(Object.entries(FAMILIEN))('%s', (id, stufen) => {
   });
 });
 
+describe('Zuordnung zu den Aufträgen (LA-F1)', () => {
+  it('jede Variante gehört auf ihrem Niveau zu mindestens einem angebotenen Lehrkraft-Auftrag derselben Stufe', () => {
+    for (const [id, stufen] of Object.entries(FAMILIEN)) {
+      stufen.forEach((varianten, i) => {
+        const eintraege = missionRecipes.filter((r) => r.offered && r.stage === i + 1).flatMap((r) => r.pool).filter((e) => e.generatorId === id);
+        expect(eintraege.every((e) => e.generatorLevel === i + 1)).toBe(true);
+        for (const v of varianten) expect(eintraege.some((e) => e.variants === undefined || e.variants.includes(v)), `${id} ${v}`).toBe(true);
+        for (const v of eintraege.flatMap((e) => e.variants ?? [])) expect(varianten, id).toContain(v);
+      });
+    }
+  });
+});
+
 describe('Begründung mit Lücken (AF19c)', () => {
   const aufgabe = (id: string, level: 1 | 2 | 3, variant: string): MathTask => Array.from({ length: 60 }, (_, i) => generateTask(id, level, `l-${i}`)).find((t) => t.variant === variant)!;
 
@@ -124,8 +137,7 @@ describe('Gegenbeispiel zur Proportionalität (AF19b, GW6-46)', () => {
 });
 
 describe('Angebot', () => {
-  it('bis zur fachlichen Abnahme in keinem Auftrag und keiner Spezialmission', () => {
-    expect(missionRecipes.filter((r) => r.pool.some((e) => e.generatorId in FAMILIEN))).toEqual([]);
+  it('in keiner Spezialmission und keinem Zugangsrätsel', () => {
     expect(JSON.stringify([spezialmissionen, spezialmissionenWelten, zugangsRezepte])).not.toMatch(/M0\d-(BEG|ERG)-/);
   });
 });

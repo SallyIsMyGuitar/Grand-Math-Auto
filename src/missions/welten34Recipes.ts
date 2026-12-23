@@ -1,9 +1,10 @@
 // Aufträge der Lehrkräfte in Achsenburg und Wurzelburg (W3-5, W4-5): je Lehrkraft die Stufen 1 bis 3 aus den neuen Familien
 // (Jgst. 8 und 9) und passenden Familien der früheren Jahrgangsstufen (CURRICULUM_ACHSENBURG.md, CURRICULUM_WURZELBURG.md).
-// Vorläufig angeboten (W34-E1): Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung noch nicht.
+// Auftragstexte und Vernetzungseinstufung sind abgenommen (LA-F1), die Aufgaben fachlich freigegeben (FF-F4, LA-F1).
 import type { GeneratorId } from '../math/types';
 import { stufe2Pool, stufe3Pool } from './stufenRecipes';
 import type { MissionRecipe, MissionStage } from './types';
+import { zusatzPool } from './zusatzAufgaben';
 
 /** Ein Schalter für alle Aufträge der Welten 3 und 4 (Rezepte und Spezialmissionen). */
 export const WELTEN34_ANGEBOTEN = true;
@@ -53,7 +54,7 @@ export const welten34MissionRecipes: readonly MissionRecipe[] = AUFTRAEGE.trim()
   const ids = familien.split(' ') as GeneratorId[];
   const ids3 = [...ids, ...(zusatz ? (zusatz.split(' ') as GeneratorId[]) : [])];
   const rezept = (stage: MissionStage, description: string, pool: MissionRecipe['pool']): MissionRecipe => ({
-    id: `${lehrkraft}-s${stage}`, type: 'math_challenge', providerId: lehrkraft, topicId: null, title, description, stage, pool, distinctGenerators: false, offered: WELTEN34_ANGEBOTEN,
+    id: `${lehrkraft}-s${stage}`, type: 'math_challenge', providerId: lehrkraft, topicId: null, title, description, stage, pool: [...pool, ...zusatzPool(lehrkraft, stage)], distinctGenerators: false, offered: WELTEN34_ANGEBOTEN,
   });
   return [rezept(1, d1, ids.map((generatorId) => ({ generatorId, generatorLevel: 1 }))), rezept(2, d2, stufe2Pool(ids)), rezept(3, d3, stufe3Pool(ids3))];
 });

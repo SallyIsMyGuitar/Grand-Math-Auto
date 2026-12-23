@@ -65,6 +65,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GW-09': ['komma-unter-komma', 'mal-durch-stufenzahl'],
       'M06-GW-10': ['dezimalprozent-in-dezimalzahl', 'dezimalzahl-in-prozent'],
       'M06-GW-11': ['fuellgraph-einfach', 'preisstaffel'],
+      'M06-BEG-02': ['nicht-quotientengleich', 'quotientengleich'],
     },
   },
   'herr-unbekannt-s1': {
@@ -82,6 +83,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GW-17': ['wertetabelle-natuerlich', 'zahl-aus-der-grundmenge'],
       'M06-GW-18': ['gleichartige-zusammenfassen', 'term-aus-text'],
       'M06-GW-19': ['aequivalente-gleichung', 'probe-durchfuehren'],
+      'M06-BEG-01': ['aequivalenz-widerlegen'],
     },
   },
 };

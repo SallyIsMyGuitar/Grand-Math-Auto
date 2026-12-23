@@ -340,7 +340,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-alte-werkstatt-lehrling',
     szene: 'alte-werkstatt',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M6-LB2',
     title: 'Alte Baupläne',
     description: 'Frau Zahnrad entschlüsselt alte Baupläne: Erkenne Grundkonstruktionen und spiegle Punkte an einer Achse.',
@@ -349,7 +349,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-eiskeller-helferin',
     szene: 'eiskeller',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M5-LB2',
     title: 'Kälte messen',
     description: 'Frau Firn vergleicht Temperaturen drinnen und draußen: Addiere, subtrahiere, multipliziere und dividiere ganze Zahlen.',
@@ -358,7 +358,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-labor-assistent',
     szene: 'labor',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M6-LB5',
     title: 'Formeln an der Tafel',
     description: 'Herr Formel vereinfacht die Terme an der Labortafel: Fasse Terme zusammen und löse einfache Gleichungen.',
@@ -367,7 +367,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-pfarrhaus',
     szene: 'pfarrhaus',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M5-LB6',
     title: 'Das Pfarrfest',
     description: 'Frau Kalender plant das Pfarrfest: Lies Säulendiagramme ab und rechne mit Geld und Zeit.',
@@ -376,7 +376,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-pfarrhaus-pfarrer',
     szene: 'pfarrhaus',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Gemeindesaal und Pfarrbrief',
     description: 'Herr Segen plant den neuen Boden und die Termine: Berechne Flächeninhalte von Rechtecken und rechne Größen um.',
@@ -385,7 +385,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-post',
     szene: 'post',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: 'Pakete und Porto',
     description: 'Frau Marke wiegt Pakete: Wähle passende Einheiten und rechne mit Größen.',
@@ -394,7 +394,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-post-bote',
     szene: 'post',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: 'Die Zustelltour',
     description: 'Herr Bote plant seine Tour: Rechne Zeiten und Längen um und rechne mit dem Dreisatz.',
@@ -403,7 +403,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-druckerei',
     szene: 'druckerei',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Plakate im Großformat',
     description: 'Herr Letter vergrößert Entwürfe: Arbeite mit dem Maßstab und bestimme die Symmetrieachsen von Figuren.',
@@ -412,7 +412,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-druckerei-grafikerin',
     szene: 'druckerei',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Logos und Spiegelbilder',
     description: 'Frau Raster entwirft Muster: Spiegle Punkte an einer Achse und rechne mit direkt proportionalen Zuordnungen.',
@@ -421,7 +421,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-getraenkemarkt',
     szene: 'getraenkemarkt',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Kisten und Liter',
     description: 'Frau Sprudel zählt das Lager: Rechne Größen um und rechne mit direkt proportionalen Zuordnungen.',
@@ -430,7 +430,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-getraenkemarkt-pfand',
     szene: 'getraenkemarkt',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Am Pfandautomaten',
     description: 'Herr Pfand rechnet das Leergut ab: Rechne nach „Punkt vor Strich“ und mit dem Dreisatz.',
@@ -439,7 +439,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-schreinerei',
     szene: 'schreinerei',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M5-LB3',
     title: 'Winkel am Werkstück',
     description: 'Herr Hobel prüft jede Ecke: Bestimme Winkelarten und berechne Nebenwinkel und Scheitelwinkel.',
@@ -448,7 +448,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-schreinerei-gesellin',
     szene: 'schreinerei',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Bretter und Platten',
     description: 'Frau Säge schneidet Holz zu: Berechne Flächeninhalte zusammengesetzter Figuren und von Parallelogrammen.',
@@ -457,7 +457,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-fahrradladen',
     szene: 'fahrradladen',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Räder und Speichen',
     description: 'Frau Speiche misst Räder: Bestimme Radius und Durchmesser und rechne Längen um.',
@@ -466,7 +466,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-fahrradladen-kette',
     szene: 'fahrradladen',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: 'Radtouren planen',
     description: 'Herr Kette plant Touren: Arbeite mit dem Maßstab der Karte und rechne mit dem Dreisatz.',
@@ -475,7 +475,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-gaertnerei',
     szene: 'gaertnerei',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Beete und Anteile',
     description: 'Frau Blüte teilt ihre Beete auf: Addiere und subtrahiere Brüche und berechne Flächeninhalte von Rechtecken.',
@@ -484,7 +484,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-gaertnerei-samen',
     szene: 'gaertnerei',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Blumensträuße',
     description: 'Herr Samen kombiniert Blumen: Bestimme die Anzahl der Möglichkeiten und kürze oder erweitere Brüche.',
@@ -493,7 +493,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-feuerwehr',
     szene: 'feuerwehr',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Der Einsatzplan',
     description: 'Herr Schlauch plant Einsätze: Lies Koordinaten im Einsatzplan ab und rechne Wassermengen mit dem Dreisatz.',
@@ -502,7 +502,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-feuerwehr-leiter',
     szene: 'feuerwehr',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Schläuche und Leitern',
     description: 'Frau Leiter bereitet die Übung vor: Rechne Größen um und erkenne parallele und senkrechte Linien.',
@@ -511,7 +511,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-kletterhalle',
     szene: 'kletterhalle',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Die neue Kletterwand',
     description: 'Frau Griff plant die Wand: Berechne Flächeninhalte zusammengesetzter Flächen und von Trapezen.',
@@ -520,7 +520,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-kletterhalle-seil',
     szene: 'kletterhalle',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Griffe sortieren',
     description: 'Herr Seil sortiert Klettergriffe: Ordne Dreiecke und Vierecke ihren Arten zu und rechne mit Größen.',
@@ -529,7 +529,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-spielzeugfabrik',
     szene: 'spielzeugfabrik',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Bauklötze und Schachteln',
     description: 'Herr Klotz plant Pappe und Farbe: Berechne Oberflächeninhalte von Würfeln und Quadern und rechne mit direkt proportionalen Zuordnungen.',
@@ -538,7 +538,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-spielzeugfabrik-wuerfel',
     szene: 'spielzeugfabrik',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Neue Spiele erfinden',
     description: 'Frau Würfel tüftelt an Spielregeln: Bestimme die Anzahl der Möglichkeiten und die Symmetrieachsen von Spielfeldern.',
@@ -547,7 +547,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-busdepot',
     szene: 'busdepot',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Fahrpläne und Fahrgäste',
     description: 'Frau Linie plant die Linien: Rechne Zeiten um und lies Entwicklungen im Liniendiagramm ab.',
@@ -556,7 +556,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-busdepot-takt',
     szene: 'busdepot',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Fahrgäste zählen',
     description: 'Herr Takt wertet Zählungen aus: Lies Säulendiagramme ab und rechne nach „Punkt vor Strich“.',
@@ -565,7 +565,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-solarfirma',
     szene: 'solarfirma',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Solarmodule auf dem Dach',
     description: 'Frau Sonne plant eine Solaranlage: Berechne Flächeninhalte von Rechtecken und bestimme Prozentangaben.',
@@ -574,7 +574,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-solarfirma-watt',
     szene: 'solarfirma',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Module und Messwerte',
     description: 'Herr Watt plant Module und rechnet Messwerte aus: Rechne mit dem Dreisatz und berechne Termwerte.',
@@ -583,7 +583,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-radiosender',
     szene: 'radiosender',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Die große Umfrage',
     description: 'Frau Funk stellt die Umfrage vor: Lies Anteile im Kreisdiagramm ab und kürze oder erweitere Brüche.',
@@ -592,7 +592,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-radiosender-regler',
     szene: 'radiosender',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Der Sendeplan',
     description: 'Herr Regler plant jede Sendeminute: Rechne Zeiten um und berechne Termwerte.',
@@ -601,7 +601,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-stall',
     szene: 'stall',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Futter für alle',
     description: 'Frau Hafer teilt das Futter auf: Addiere und subtrahiere Brüche und rechne mit Gewichten.',
@@ -610,7 +610,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-stall-melk',
     szene: 'stall',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Milch und Liter',
     description: 'Herr Eimer schreibt die Milchmengen auf: Rechne Größen um und rechne mit dem Dreisatz.',
@@ -619,7 +619,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-anglerhuette',
     szene: 'anglerhuette',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Das Fangbuch',
     description: 'Herr Köder wertet sein Fangbuch aus: Rechne mit Gewichten und Längen und wähle passende Einheiten.',
@@ -628,7 +628,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-anglerhuette-rute',
     szene: 'anglerhuette',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: 'RS-M5-LB2',
     title: 'Tiefen im Weiher',
     description: 'Frau Rute misst Wassertiefen: Addiere, subtrahiere, multipliziere und dividiere ganze Zahlen.',
@@ -637,7 +637,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-foersterhuette',
     szene: 'foersterhuette',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Die Wanderkarte',
     description: 'Frau Fichte zeichnet eine Wanderkarte: Arbeite mit dem Maßstab und erkenne parallele und senkrechte Wege.',
@@ -646,7 +646,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
   {
     npc: 'npc-foersterhuette-specht',
     szene: 'foersterhuette',
-    vorlaeufig: true,
+    freigegeben: true,
     topicId: null,
     title: 'Vögel zählen',
     description: 'Herr Specht kartiert Nester: Lies Säulendiagramme ab und lies Koordinaten ab.',

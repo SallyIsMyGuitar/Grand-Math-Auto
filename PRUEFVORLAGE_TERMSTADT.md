@@ -1,6 +1,6 @@
 # Prüfvorlage: Gebäude, Orte und Spezialmissionen in Termstadt
 
-**Status:** Entwurf, vorläufig angeboten (W2-E10), **nicht fachlich freigegeben**. Erzeugt aus `src/missions/spezialTermstadt.ts`, `src/interiors/orteTermstadt.ts` und `src/progress/orteWelten.ts`; maßgeblich ist der Code. Beispielaufgaben mit Lösungen: `node scripts/pruefvorlage.mjs <ordner> <rezept-id>`.
+**Status:** Aufträge und Spezialmissionen **abgenommen** (LA-F1, 23.12.2026); Räume, Orte und Begrüßungen sind davon nicht umfasst. Erzeugt aus `src/missions/spezialTermstadt.ts`, `src/interiors/orteTermstadt.ts` und `src/progress/orteWelten.ts`; maßgeblich ist der Code. Beispielaufgaben mit Lösungen: `node scripts/pruefvorlage.mjs <ordner> <rezept-id>`.
 
 ## Spezialmissionen
 

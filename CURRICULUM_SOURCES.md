@@ -290,15 +290,15 @@ Geprüft wurden dieselben PDFs wie in W2-0 und W3-0/W4-0, jetzt als Seitenbilder
 
 **Nicht angesehen**, weil nur Gruppe I: GI 7 I S. 14–16 und 23, GI 8 I S. 5–10, GI 9 I S. 5, 8, 9, 15, 16 und 21–31.
 
-**Ergebnis:** Die Kataloge GW7, GW8 und GW9 stimmen mit dem gemeinsamen Inhalt überein. Drei Zeilen waren unvollständig formuliert und sind ergänzt: GW9-04 (√(aⁿ)), GW9-06 (Fixgeraden), GW9-18 (direkte Proportionalität von u und d). Bisher nicht geübte Teilaspekte decken die Familien `M07-ERG-01`, `M08-ERG-01` und `M09-ERG-01` ab (Abnahme offen).
+**Ergebnis:** Die Kataloge GW7, GW8 und GW9 stimmen mit dem gemeinsamen Inhalt überein. Drei Zeilen waren unvollständig formuliert und sind ergänzt: GW9-04 (√(aⁿ)), GW9-06 (Fixgeraden), GW9-18 (direkte Proportionalität von u und d). Bisher nicht geübte Teilaspekte decken die Familien `M07-ERG-01`, `M08-ERG-01` und `M09-ERG-01` ab (abgenommen, LA-F1).
 
 **Einzelbefunde**
 - EZ9-02 (Ähnlichkeit) steht nur im Fachlehrplan 9 I. Nach N23 gehört sie nicht ins Spiel.
-- GI 7 S. 3 druckt Exa, Peta, Deka, Piko, Femto und Atto grau. `M07-ZEH-01` fragt Piko schon auf Niveau 1, Exa bis Atto ab Niveau 2. Ob das bleiben soll, entscheidet der Game Director.
+- GI 7 S. 3 druckt Exa, Peta, Deka, Piko, Femto und Atto grau. `M07-ZEH-01` fragt Piko schon auf Niveau 1, Exa bis Atto ab Niveau 2. Das bleibt so (LA-F1).
 - Das Zentralwert-Beispiel in GI 7 (I und II/III) enthält einen Druckfehler (162 cm statt 163 cm, W2-Q1); er ist nicht ins Spiel übernommen.
 - GW9-16: Der Winkel aus einem Seitenverhältnis wird nicht verlangt, weil er einen Taschenrechner mit Umkehrfunktion braucht.
 
-Keine Kompetenz ist durch diese Prüfung fachlich freigegeben.
+Die fachliche Freigabe der Kompetenzen folgte getrennt mit LA-F1.
 
 ## Abgleich mit den Schulbüchern der Jahrgangsstufen 7 bis 9 (LA-6, 23.12.2026)
 **Quelle:** Westermann, Mathematik, Ausgabe 2016 (Realschule Bayern), Bände 7, 8 und 9 jeweils für I und II/III, vom Game Director in der BiBox geöffnet. Nur Vergleich; Aufgaben und Abbildungen sind nicht übernommen.
@@ -325,4 +325,4 @@ Keine Kompetenz ist durch diese Prüfung fachlich freigegeben.
 - EZ9-02: Ähnliche Dreiecke stehen nur in 9 I (S. 61), nicht in 9 II/III. Das stützt LA-1.
 - Höhensatz und Kathetensatz stehen in 9 II/III auf einer Zusatzseite (S. 89). Sie gehören nicht zum Katalog.
 
-**Nicht verglichen:** Jahrgangsstufen 5 und 6 (C.C.Buchner), weil diese Bände nicht im geöffneten Regal stehen. Keine Kompetenz ist durch diesen Abgleich fachlich freigegeben.
+**Nicht verglichen:** Jahrgangsstufen 5 und 6 (C.C.Buchner), weil diese Bände nicht im geöffneten Regal stehen.

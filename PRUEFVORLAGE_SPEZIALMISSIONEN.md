@@ -1,6 +1,6 @@
 # Prüfvorlage Spezialmissionen: acht Geschichten (SG-1)
 
-Stand: 20.12.2026, Überarbeitung der acht Spezialmissionen als in sich geschlossene Geschichten (Auftrag des Game Directors vom 20.12.2026). **ENTWURF, nicht abgenommen.** Die vorige Fassung (Ausbau mit Innenräumen, abgenommen SM-F1 am 18.12.2026) steht in der Git-Historie.
+Stand: 20.12.2026, Überarbeitung der acht Spezialmissionen als in sich geschlossene Geschichten (Auftrag des Game Directors vom 20.12.2026). **Abgenommen** (LA-F1, 23.12.2026). Die vorige Fassung (Ausbau mit Innenräumen, abgenommen SM-F1 am 18.12.2026) steht in der Git-Historie.
 
 Je Punkt bitte: **passt** / **ändern: …**
 

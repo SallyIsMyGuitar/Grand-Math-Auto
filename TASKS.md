@@ -23,15 +23,12 @@ Stand: 22.12.2026
 | Fahrzeuge auf dem iPad | Neue Fahrzeuge im glatten Stil (FZ-1) auf einem echten iPad ansehen: Wirkung neben Gebäuden und Figuren, stufenlose Drehung beim Fahren | `OPTIK_ZAHLENHEIM.md` 8 |
 | Erfolgsanimation | Lesbarkeit und flüssiger Ablauf auf einem echten iPad prüfen | `DECISIONS.md` EA-1 |
 | HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
-| NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
-| Szenen neue Gebäude und Spezialmissionen (NS-2) | Prüfvorlage abnehmen: 35 Aufträge der neuen Gebäude (getauschte Familien NS-E4) und Beispielaufgaben der 18 eingekleideten Spezialschritte | Projektordner `ns2/`, `GEBAEUDE_INNENRAEUME.md` NS-2 |
-| Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
+| Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
 ## Technik
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3, fachlich abgenommen mit CR-F1; S01, S02, B01, B02: `CHANGELOG.md`). Offen ist eine unabhängige Nachprüfung | `DECISIONS.md`, MB-A1 |
-| Neue Aufgaben abnehmen (LA-2 bis LA-4) | 44 Varianten in acht Familien (Begründungen, Ergänzungen 7 bis 9) und eine Textänderung; danach in die Aufträge aufnehmen | `DECISIONS.md` LA |
 | Abgleich mit den Schulbüchern 5 und 6 | Jahrgangsstufen 7 bis 9 sind verglichen (LA-6); offen sind die Bände 5 und 6 (C.C.Buchner). Keine Aufgaben oder Abbildungen übernehmen | `CURRICULUM_SOURCES.md` |
 
 ## Welt und Gestaltung
@@ -43,19 +40,15 @@ Stand: 22.12.2026
 ## Welt 2 Termstadt
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Fachkatalog fachlich prüfen (W2-0) | Einzelprüfung der 46 Kompetenzen (GW7-01 bis GW7-40, EZ7-01 bis EZ7-06); Planung abgenommen (W2-F1), nichts fachlich freigegeben | `CURRICULUM_TERMSTADT.md` |
 | Texte und Porträts Termstadt | Begrüßungen, Buchhinweise und Namen der vier neuen Lehrkräfte abnehmen; Platzhalter-Porträts für Zirkel, Pfeil, Zins, Kehrwert durch endgültige ersetzen oder abnehmen (PP-1) | `src/characters/termstadt.ts`, `src/progress/texte.ts` |
 | Termstadt auf dem iPad prüfen | Grafikspeicher und Bildrate der größeren Karte | `WORLD_TERMSTADT.md` 3 |
-| Aufträge Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | Aufgaben sind fachlich freigegeben (FF-F4); offen sind Auftragstexte und Vernetzungseinstufung W2-E7, bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
-| Gebäude, Orte, Spezialmissionen abnehmen (W2-7, W2-8) | Texte, Personenaufträge und zwölf Geschichten prüfen; bis dahin nur vorläufig angeboten (W2-E10) | `PRUEFVORLAGE_TERMSTADT.md` |
+| Gebäude und Orte abnehmen (W2-7, W2-8) | Räume, besondere Orte und Begrüßungen ansehen; Personenaufträge und Spezialmissionen sind abgenommen (LA-F1) | `PRUEFVORLAGE_TERMSTADT.md` |
 | Offen aus W2-7 und W2-9 | eigene Begebenheiten und Belohnungsspiele, Fähre | `WORLD_TERMSTADT.md` 11 |
 
 ## Welten 3 und 4 Achsenburg und Wurzelburg
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Fachliche Prüfung GW8 und GW9 | 28 bzw. 34 Kompetenzen und die aufgenommenen Ergänzungen sind „fachlich zu prüfen“ (Einzelprüfung über die Prüfvorlagen der Generatoren W3-4, W4-4); EZ9-02 nach Empfehlung LA-1 streichen; Hinweis zu y = mx + t in GW8-22 | `CURRICULUM_ACHSENBURG.md`, `CURRICULUM_WURZELBURG.md`, DECISIONS W34-F1 |
-| Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Texte, Spezialmissionen), iPad-Test zum Grafikspeicher bei 7296 × 5504 und 8192 × 6144 | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
-| Abnahme der 108 Aufträge | Aufgaben der 34 Familien sind fachlich freigegeben (FF-F4); offen sind Auftragstexte und die Einstufung vernetzend, bis dahin vorläufig angeboten | W34-E1, W34-E2 |
+| Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1), iPad-Test zum Grafikspeicher bei 7296 × 5504 und 8192 × 6144 | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
 | Porträts der acht neuen Lehrkräfte | Platzhalter eingebunden; endgültige Porträts erstellen oder Platzhalter abnehmen | PP-1 |
 
 ## Organisation und Datenschutz
