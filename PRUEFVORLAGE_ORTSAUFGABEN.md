@@ -1,6 +1,6 @@
 # Prüfvorlage: Aufgaben passend zum Ort in den Welten 2 bis 4 (OA-1, 23.12.2026)
 
-Entwurf zur Abnahme durch den Game Director. 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg haben bisher neutrale Aufgaben gestellt (zum Beispiel ein Rechteck mit 6 cm Seitenlänge im Rittersaal). Jetzt gehören Sachtext, Dinge und Einheiten zum Ort. Zahlen, Lösungswege und Antwortformen kommen unverändert aus den vorhandenen Aufgabenfamilien der Stufe 1. Fachlich freigegeben sind damit die Familien, **nicht** die neuen Sachtexte.
+Abgenommen durch den Game Director am 23.12.2026 (OA-F1). 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg haben bisher neutrale Aufgaben gestellt (zum Beispiel ein Rechteck mit 6 cm Seitenlänge im Rittersaal). Jetzt gehören Sachtext, Dinge und Einheiten zum Ort. Zahlen, Lösungswege und Antwortformen kommen unverändert aus den vorhandenen Aufgabenfamilien der Stufe 1.
 
 Je Auftrag und Familie stehen bis zu zwei Beispiele mit verschiedenen Aufgabenarten. Im Spiel werden die Zahlen jedes Mal neu erzeugt.
 

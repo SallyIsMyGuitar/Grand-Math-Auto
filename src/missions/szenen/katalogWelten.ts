@@ -1,7 +1,7 @@
 // Szenen der Welten 2 bis 4 (OA-1): Sachkontexte für die Personen in Termstadt, Achsenburg und Wurzelburg, deren Gebäude keine
 // Szene aus Zahlenheim teilt. Zuordnung in `src/interiors/orteTermstadt.ts` und `orteWelten.ts` (Spalte „Szene“).
 // Regeln wie in `katalog.ts`: Zahlen, Antwortform und Rechenweg kommen unverändert aus den abgenommenen Generatorfamilien
-// (Niveau 1); nur Sachtext, Dinge und Längeneinheit gehören zum Ort. Texte vorläufig bis zur Abnahme durch den Game Director.
+// (Niveau 1); nur Sachtext, Dinge und Längeneinheit gehören zum Ort. Texte abgenommen (OA-F1, 23.12.2026).
 
 import type { GanzzahlKontext, KombiStufe, MassstabObjekt } from './bausteine';
 import { bruch, dreisatz, einheitWaehlen, figur, ganzzahl, kombinieren, kontextwahl, massstab, prozent, rechnen, stk, umbenennen, umrechnen, vz } from './bausteine';

@@ -257,4 +257,4 @@ Folge zu NS-1: Auch die 35 Aufträge der neuen Gebäude (GZ) und die Aufgabensch
 ## OA-1 Szenen für die Welten 2 bis 4 (OA-E1, OA-E2, 23.12.2026)
 62 Personen in Termstadt, Achsenburg und Wurzelburg stellten neutrale Aufgaben, weil ihr Gebäude keine Szene aus Zahlenheim teilt. Sie haben jetzt eigene Szenen in `src/missions/szenen/katalogWelten.ts`, zugeordnet in der Spalte „Szene“ von `orteTermstadt.ts` und `orteWelten.ts`. Technik und Regeln wie NS-1 und NS-2 (nur Niveau 1, Zahlen und Antworten unverändert). Gleiche Orte teilen sich eine Szene (Bank, Hotel, Losbude, Wasserturm, Bootsbau, Burgverlies, Rittersaal, Sternwarte und Fernrohr). `missions-szenen.test.ts` verlangt für jede Person der Welten 2 bis 4 eine Szene.
 
-Nicht fachlich freigegeben; Prüfvorlage: `PRUEFVORLAGE_ORTSAUFGABEN.md`.
+Abgenommen am 23.12.2026 (OA-F1); Prüfvorlage: `PRUEFVORLAGE_ORTSAUFGABEN.md`.
