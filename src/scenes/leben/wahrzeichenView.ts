@@ -3,10 +3,11 @@
  * Programmgesteuerte Canvas-Bilder in doppelter Auflösung, nur Farben der Palette v2, keine Asset-Dateien. Je Bild werden nur
  * die sichtbaren Wahrzeichen bewegt. Wer im System „Bewegung reduzieren“ eingestellt hat, sieht sie stehen.
  */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { drehwinkel, kranStand, wahrzeichenRahmen, wahrzeichenVon, type Wahrzeichen } from '../../leben/wahrzeichen';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
+import { canvasTextur } from '../canvasTextur';
 
 const S = 2;
 type Ctx = CanvasRenderingContext2D;
@@ -259,15 +260,11 @@ function maleBand(c: Ctx, r: number, breite: number): void {
 /** Bild mit dem Drehpunkt in der Mitte (`links`: Drehpunkt am linken Rand). */
 function bild(scene: Phaser.Scene, key: string, w: number, h: number, links: boolean, male: (c: Ctx) => void): Phaser.GameObjects.Image {
   if (!scene.textures.exists(key)) {
-    const tex = scene.textures.createCanvas(key, Math.ceil(w * S), Math.ceil(h * S));
-    if (tex) {
-      const c = tex.getContext();
+    canvasTextur(scene, key, Math.ceil(w * S), Math.ceil(h * S), (c) => {
       c.scale(S, S);
       c.translate(links ? 0 : w / 2, h / 2);
       male(c);
-      tex.refresh();
-      tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
-    }
+    });
   }
   return scene.add.image(0, 0, key).setScale(1 / S).setOrigin(links ? 0 : 0.5, 0.5);
 }

@@ -206,7 +206,7 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Akzeptanzkriterien:** AK-IM3-1 keine Person, kein Tier und kein Acker auf einer Fahrbahn; drei Minuten Bewegung ohne Verlassen des Gebiets und ohne Hindernis (Unit-Test); AK-IM3-2 jeder Garten zu Fuß erreichbar (Unit-Test); AK-IM3-3 Segelboote berühren weder Mole noch Stege (Unit-Test); AK-IM3-4 (manuell, offen) Bildrate auf dem iPad, besonders Kirmes und Wurzelwald.
 
 ### 13.4 IM-4 Begebenheiten der Welten 2 bis 4
-- **Je sechs Begebenheiten ohne Mathematik** (`src/leben/begebenheitenWelten.ts`, Texte zur Abnahme in `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`), Ablauf und 20 XP wie in 12.3. Einige führen zu den neuen Schauplätzen: Fähre, Weinlese, Jahrmarkt, Kirmes, Badesteg.
+- **Je sechs Begebenheiten ohne Mathematik** (`src/leben/begebenheitenWelten.ts`, Texte in `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`, abgenommen IM-F1), Ablauf und 20 XP wie in 12.3. Einige führen zu den neuen Schauplätzen: Fähre, Weinlese, Jahrmarkt, Kirmes, Badesteg.
 - **Darstellung:** `begebenheitenView.ts` zeichnet zusätzlich Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer. Je Welt gibt es höchstens einen Hund, der hinterherläuft.
 - **Fortschritt:** Das Abenteuerbuch zählt die Begebenheiten aller sichtbaren Welten; Speicherung in `SPIELSYSTEM.md` 4.2, Version 5.
 - **Akzeptanzkriterien:** AK-IM4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-IM4-2 jede Begebenheit lässt sich ansprechen und abschließen (Unit-Test); AK-IM4-3 Code verlustfrei, ohne solche Begebenheit bitgleich zum vorherigen Aufbau (Unit-Test).

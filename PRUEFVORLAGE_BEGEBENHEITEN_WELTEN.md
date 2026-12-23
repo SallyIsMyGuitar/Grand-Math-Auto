@@ -1,4 +1,4 @@
-# Prüfvorlage IM-4: Kleine Begebenheiten in Termstadt, Achsenburg und Wurzelburg (zur Abnahme)
+# Prüfvorlage IM-4: Kleine Begebenheiten in Termstadt, Achsenburg und Wurzelburg (abgenommen, IM-F1)
 
 Ohne Mathematik, nach dem Muster der abgenommenen Begebenheiten aus Zahlenheim (`PRUEFVORLAGE_BEGEBENHEITEN.md`). Jede gibt es einmal, sie bringt **20 XP** und einen Eintrag im Abenteuerbuch. Alle Namen sind fiktiv.
 Ablauf: Person mit gelbem **!** ansprechen, das Ziel erscheint in der Welt und auf der Karte, hingehen, beim Suchen zurück zur Person.

@@ -5,6 +5,10 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Belebung nur im Bildausschnitt zeichnen (IM-6, 23.12.2026)
+- Fähranleger, Lichterketten, Boote, Badezonen und Marken der Begebenheiten kosten außerhalb des Bildausschnitts keine Zeichenzeit mehr; ihre Texturen halten keine zweite Bildkopie im Speicher.
+- Die Lampen der Lichterketten sind Bilder statt Vektorkreise. Skriptzeit je Bild im Desktop-Chromium: Achsenburg 9,9 auf 3,7 ms, Wurzelburg 12,1 auf 3,9 ms.
+
 ## Unveröffentlicht – Sternregel und Freischaltungen motivierender (SR-E1, SR-E2, 23.12.2026)
 - Stern: Hinweise, Formkorrekturen und ein zweiter Versuch sind erlaubt, die Musterlösung nicht; nötig sind 2 von 3, 4 von 5 bzw. 8 von 10 Aufgaben. Bei Auswahlaufgaben zählt nur die erste Antwort (`countsForStar`). XP unverändert.
 - Ergebnisübersicht: Ohne Stern steht dort, wie viele Aufgaben zählen, wie viele nötig sind und was erlaubt ist. Mias Tipp zum Stern nennt die Hinweise.
@@ -39,7 +43,7 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - Tests: `navi.test.ts` prüft alle Räume aller vier Welten auf dem Weg zur Person und zum Ausgang; `missions-szenen.test.ts` verlangt für jede Person der Welten 2 bis 4 eine Szene; die Eingabehilfe `antworten` tippt auch Intervalle mit ∞.
 
 ## Unveröffentlicht – Begebenheiten in den Welten 2 bis 4 (IM-4, 23.12.2026)
-- Je sechs kleine Erlebnisse ohne Mathematik in Termstadt, Achsenburg und Wurzelburg, je einmalig 20 XP. Texte zur Abnahme in `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`.
+- Je sechs kleine Erlebnisse ohne Mathematik in Termstadt, Achsenburg und Wurzelburg, je einmalig 20 XP. Texte abgenommen (`PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`).
 - Neue Fundstücke: Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer.
 - Abenteuerbuch: Begebenheiten aller begonnenen Welten mit Angabe der Welt.
 - Spielstandscode Version 5: Zusatzblock mit 18 Bit, nur wenn eine solche Begebenheit erledigt ist. Ältere Codes laden unverändert.

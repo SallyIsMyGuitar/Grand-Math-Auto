@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Begebenheit, Begebenheiten, BegebenheitDing } from '../../leben/begebenheiten';
 import { passantBild } from '../pixelArt/passanten';
+import { beruehrt, nurImAusschnitt, umkreis } from '../sichtpruefung';
 import type { KindFactory } from './reaktionenView';
 import { TIER_SKALA, ensureTierTexturen, tierBild, tierTextur } from './tierTexturen';
 
@@ -33,7 +34,7 @@ export class BegebenheitenView {
   private strolchLaeuft = false;
   private strolchWeg = 0;
 
-  constructor(scene: Phaser.Scene, private readonly beg: Begebenheiten, kind: KindFactory | null) {
+  constructor(private readonly scene: Phaser.Scene, private readonly beg: Begebenheiten, kind: KindFactory | null) {
     for (const b of beg.personen) {
       const g = kind ? kind(istKind(b) ? 20 + b.person.look : b.person.look) : scene.add.graphics().fillStyle(0x3a6ea5, 1).fillCircle(0, 0, 9);
       if (g instanceof Phaser.GameObjects.Image) {
@@ -51,7 +52,7 @@ export class BegebenheitenView {
     if (linde) {
       const x = linde.ziel.x;
       const y = linde.ziel.y - 22;
-      scene.add.graphics().setDepth(FIGUR_TIEFE - 0.6)
+      nurImAusschnitt(scene.add.graphics().setDepth(FIGUR_TIEFE - 0.6), { x: x - 40, y: y - 40, w: 80, h: 80 })
         .fillStyle(0x23272b, 0.22).fillEllipse(x + 6, y + 10, 64, 40)
         .fillStyle(0x6b4a2b, 1).fillRect(x - 3, y + 6, 6, 18)
         .fillStyle(0x3f7d2c, 1).fillCircle(x, y, 26)
@@ -67,15 +68,17 @@ export class BegebenheitenView {
     const phase = Math.floor(steps / 8) % 16;
     const hub = Math.round(Math.sin((phase / 16) * Math.PI * 2) * 3);
     const puls = phase % 8;
+    const sicht = this.scene.cameras.main.worldView;
+    const da = (x: number, y: number): boolean => beruehrt(sicht, umkreis(64), x, y);
     const m = this.marken.clear();
     const d = this.dinge.clear();
     for (const { b } of this.personen) {
       const z = this.beg.zustand(b.id);
       const px = Math.round(b.person.x);
       const py = Math.round(b.person.y);
-      if (z === 'offen') ausrufezeichen(m, px, py - 34 + hub);
-      if (z === 'gefunden') zielmarke(m, px, py, hub, puls);
-      if (z === 'laeuft') {
+      if (z === 'offen' && da(px, py)) ausrufezeichen(m, px, py - 34 + hub);
+      if (z === 'gefunden' && da(px, py)) zielmarke(m, px, py, hub, puls);
+      if (z === 'laeuft' && da(b.ziel.x, b.ziel.y)) {
         zielmarke(m, b.ziel.x, b.ziel.y, hub, puls);
         if (b.ding !== 'paket' && b.ding !== 'brief' && b.ding !== 'hund') zeichneDing(d, b.ding, b.ziel.x, b.ziel.y, steps, 1, b.id !== 'minka');
       }
