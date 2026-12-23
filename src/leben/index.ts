@@ -38,7 +38,7 @@ export class LebenSim {
     const park = platz('stadtpark');
     if (park) herden.push({ id: 'schaf', art: 'schaf', anzahl: 6, gebiet: { x: park.x + 240, y: park.y + park.h + 100, w: 440, h: 96 }, namen: TIER_NAMEN.schaf });
     const weiher = terr('gelaende-weiher');
-    if (weiher) herden.push({ id: 'ente', art: 'ente', anzahl: 5, gebiet: { x: weiher.x + 14, y: weiher.y + 14, w: weiher.w - 28, h: weiher.h - 28 } });
+    if (weiher) herden.push({ id: 'ente', art: 'ente', anzahl: 5, gebiet: entenGebiet(spec, weiher) });
     const spielplatz = platz('spielplatz');
     if (spielplatz) herden.push({ id: 'hund', art: 'hund', anzahl: 1, gebiet: spielplatz, namen: TIER_NAMEN.hund });
     this.tiere = new TierSim(herden, kollision, `${seed}-tiere`);
@@ -46,9 +46,10 @@ export class LebenSim {
     const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost' || r.id === 'bahnuebergang');
     this.zug = bahn && uebergang ? new ZugSim(bahn, uebergang.at) : null;
     // Futterplätze: Plätze und Wiesen ohne Spielgeräte im Weg (Vögel haben keine Kollision).
-    const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof'].map(platz).filter((r): r is Rect => !!r);
+    const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof', 'x-platz', 'bahnhofplatz', 'siedlungspark'].map(platz).filter((r): r is Rect => !!r);
     const wiese = huegel ? [{ x: huegel.x + 330, y: huegel.y + 60, w: 180, h: 120 }] : [];
-    this.voegel = new VogelSim([...futter, ...wiese], 4, `${seed}-voegel`);
+    const kai = terr('gelaende-kai');
+    this.voegel = new VogelSim([...futter, ...wiese, ...(kai ? [kai] : [])], 4, `${seed}-voegel`);
     this.fische = weiher ? new FischSim(weiher, `${seed}-fische`) : null;
   }
 
@@ -68,6 +69,12 @@ export class LebenSim {
   rechtecke(): Rect[] {
     return [...this.traktoren.map((t) => t.rechteck()), ...this.tiere.rechtecke()];
   }
+}
+
+/** IM-2: Auf dem Badesee bleiben die Enten im Nordwesten, damit ihnen die Ruderboote nicht begegnen. */
+function entenGebiet(spec: WorldSpecV2, w: Rect): Rect {
+  if (spec.id === 'termstadt') return { x: w.x + 14, y: w.y + 14, w: w.w * 0.28, h: w.h * 0.45 };
+  return { x: w.x + 14, y: w.y + 14, w: w.w - 28, h: w.h - 28 };
 }
 
 function vereinige(a: Rect, b: Rect): Rect {

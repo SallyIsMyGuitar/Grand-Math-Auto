@@ -40,7 +40,7 @@ Sechs Stadtbereiche, durch den Fluss in Nord- und Südufer geteilt:
                                    Süden
 ```
 
-Der Fluss läuft von West nach Ost. **Richtwert:** zwei Straßenbrücken (West, Ost), eine Fußgängerbrücke an der Altstadt (Steinbrücke) und eine Fähre im Osten. Eine Fähre gibt es in der gebauten Karte noch nicht.
+Der Fluss läuft von West nach Ost. **Richtwert:** zwei Straßenbrücken (West, Ost), eine Fußgängerbrücke an der Altstadt (Steinbrücke) und eine Fähre im Osten. Die Fähre fährt seit IM-2 (`LEBENDIGE_WELT.md` 13.2).
 
 ### 2.1 Gebaute Karte (W2-3)
 Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.png`.
@@ -52,7 +52,7 @@ Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.
 - **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
 - **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
 - **Innenräume (W2-7):** Alle 24 beschrifteten Gebäude sind betretbar, dazu die Kuppel der Sternwarte und zwei Türme der Stadtmauer (Geheimgang, Brückenkeller). Je Raum eine Person mit Auftrag aus Familien der Jahrgangsstufen 5/6 (Niveau 1, ohne Stern) und ein Gast. Quelle: `src/interiors/orteTermstadt.ts`, `src/interiors/roomsWelten.ts`.
-- **Noch nicht enthalten:** Fähre, Unterführung, Funkantenne, eigene Belohnungsspiele und Begebenheiten.
+- **Noch nicht enthalten:** Unterführung, Funkantenne, eigene Belohnungsspiele und Begebenheiten.
 
 ## 3. Größenrichtwerte (W-E6)
 | Größe | Richtwert | Zum Vergleich Zahlenheim |
@@ -75,7 +75,7 @@ Größer als dieser Richtwert wird die Karte erst, wenn der offene iPad-Test zum
 
 ## 5. Fahrzeuge
 - Wiederverwendet aus Zahlenheim: Kleinwagen, Lieferwagen, Bus, Fahrrad, Traktor nur am Rand (glatter Stil FZ-1).
-- **Neu (Vorschlag, offen bis W2-3):** Fähre über den Fluss als feste Route. Die Spielfigur steigt an einem Anleger zu und wird automatisch übergesetzt (keine Steuerung, keine Schnellreise, weil sichtbar gefahren wird).
+- **Umgesetzt (IM-2):** Fähre über den Fluss als feste Route. Die Spielfigur steigt an einem Anleger zu und wird automatisch übergesetzt (keine Steuerung, keine Schnellreise, weil sichtbar gefahren wird).
 - Wie in Zahlenheim: keine Fahrzeugentwendung, keine Schäden, kein Tanken (N54–N56).
 
 ## 6. Lehrkraftstandorte
@@ -123,7 +123,7 @@ Dazu acht freiwillige Entdeckungsorte: Brunnen am x-Platz, Nordtor, Mitte der St
 |---|---|---|
 | Kartenaufbau (Spec, `loadWorld`, Kollision, Analyse-Skripte) | vollständig | neue Spec `src/world/maps/termstadt/` (W2-3) |
 | Verkehr, Ampeln, Fußgänger, Bahnübergang | vollständig | Fluss und Brücken als Hindernis; Dichte je Viertel |
-| Fahrzeuge (FZ-1) | vollständig | Fähre neu (offen) |
+| Fahrzeuge (FZ-1) | vollständig | Fähre (IM-2) |
 | Innenräume, Türen, Raumkatalog | vollständig | neue Räume, umgesetzt (W2-7) |
 | Aufträge, Stufen 1–3, XP, Sterne, Ränge | vollständig | Rezepte je Lehrkraft und Welt (W2-6) |
 | Spezialmissionen (Schrittmotor, Zugangsrätsel, Navi) | vollständig | zwölf neue Geschichten, umgesetzt (W2-8) |
@@ -151,7 +151,6 @@ Dazu acht freiwillige Entdeckungsorte: Brunnen am x-Platz, Nordtor, Mitte der St
 Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). W2-2 bis W2-8 sind umgesetzt; Aufträge und Spezialmissionen sind vorläufig angeboten und nicht abgenommen (W2-E8, W2-E10). Aus W2-7 fehlt die Belebung mit eigenen Begebenheiten. Fortschritt je Welt, Spielstandscode Version 5 und Buch-Reiter sind umgesetzt (W2-E3, W2-E4).
 
 ## 11. Offene Punkte
-- Fähre ja oder nein.
 - Eigenarten der vier neuen Lehrkräfte (W2-6).
 - Abnahme der Texte und Aufträge aus W2-7 und W2-8 (`PRUEFVORLAGE_TERMSTADT.md`).
 - Belohnungsspiele und Begebenheiten für Termstadt.

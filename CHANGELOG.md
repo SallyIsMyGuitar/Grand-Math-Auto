@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: Fähre, Hafen, Badesee (IM-2, 23.12.2026)
+- Fähre im Osten über den Fluss: An den Anlegern bei Nord- und Südufer durch Draufgehen einsteigen und sichtbar übersetzen. Wer drüben wartet, wird abgeholt.
+- Frachtkahn und Ausflugsboot fahren unter den drei Brücken hindurch und lassen der Fähre die Vorfahrt.
+- Hafen: Frachter unter den Kränen, sechs kreisende Möwen, ein Vogelschwarm am Kai. Vogelschwärme auch auf x-Platz, Bahnhofplatz und im Siedlungspark.
+- Badesee: drei Ruderboote, Badezone mit Bojen und drei Badegästen; die Enten bleiben im Nordwesten.
+- Tests: `fluss.test.ts`.
+
 ## Unveröffentlicht – Bewegte Wahrzeichen in den Welten 2 bis 4 (IM-1, 23.12.2026)
 - Termstadt: Das Mühlrad dreht sich, zwei Hafenkräne schwenken Kisten zwischen Kai und Becken.
 - Achsenburg: Karussell mit acht Pferden dreht sich, das Förderband trägt Kies vom Förderturm zur Halde.

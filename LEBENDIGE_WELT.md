@@ -188,3 +188,11 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Ableitung:** `src/leben/wahrzeichen.ts` liest Gebäudemerkmale (`rondell`, `riesenrad`, `windrad`, `kran`, `leuchtfeuer`, `foerderband`) und Ausstattung (`muehlrad`, `hafenkran`) aus der Kartenquelle. Kollision und Wege bleiben gleich; die Kransockel stehen im Wasser, das ohnehin fest ist.
 - **Darstellung:** `src/scenes/leben/wahrzeichenView.ts`, Canvas-Bilder in doppelter Auflösung, Palette v2, keine Asset-Dateien. Nur sichtbare Wahrzeichen werden bewegt. Mit der Systemeinstellung „Bewegung reduzieren“ stehen sie still.
 - **Akzeptanzkriterien:** AK-IM1-1 Anzahl je Welt, Lage auf der Karte (Unit-Test); AK-IM1-2 Drehung stetig, Last wechselt nur am Boden (Unit-Test); AK-IM1-3 (manuell, offen) Eindruck und Bildrate auf dem iPad.
+
+### 13.2 IM-2 Termstadt: Fähre, Hafen, Badesee
+- **Fähre:** pendelt bei x = 5312 zwischen Nord- und Südufer (44 px/s, 8 s Halt). Einstieg durch Draufgehen am Anleger; während der Fahrt ruhen Steuerung und Interaktion. Steht die Spielfigur am anderen Ufer, legt die Fähre nach 1,2 s ab. Sie fährt auch ohne belebte Welt.
+- **Boote:** Frachtkahn ostwärts (30 px/s), Ausflugsboot westwärts (38 px/s) über die ganze Flussbreite. Unter den Brücken sind sie verdeckt. Die Fähre legt nur ab, wenn ihr Fahrwasser frei ist; fährt sie oder steigt jemand ein, warten die Boote davor.
+- **Hafen:** Frachter unter den Kränen, sechs Möwen auf eigenen Bahnen, Vogelschwarm am Kai.
+- **Badesee:** drei Ruderboote auf einem Oval, Bojenkette mit drei Badegästen am Südstrand, Enten im Nordwesten.
+- **Technik:** `src/leben/fluss.ts` (Simulation, `GameCore.fluss`), `src/scenes/leben/flussView.ts` (Darstellung). `GameCore.faehrtMit` fasst Standseilbahn und Fähre zusammen. Wasser bleibt fest, neue Kollision gibt es nicht.
+- **Akzeptanzkriterien:** AK-IM2-1 Anleger zu Fuß erreichbar, Überfahrt in beide Richtungen, kein sofortiger Wiedereinstieg (Unit-Test); AK-IM2-2 Boote und fahrende Fähre begegnen sich nie, beide bleiben in Bewegung (Unit-Test, zwölf Minuten Spielzeit); AK-IM2-3 (manuell, offen) Einstieg per Joystick auf dem iPad.

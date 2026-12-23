@@ -16,6 +16,7 @@ import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
 import { SEILBAHN_TERRAIN, SeilbahnSim } from '../leben/seilbahn';
+import { flussbett, FlussSim } from '../leben/fluss';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
 import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
 import type { VehicleKind } from '../entities/vehicle';
@@ -208,6 +209,8 @@ export class GameCore {
   readonly leben: LebenSim | null;
   /** W3-6: Standseilbahn; null auf Karten ohne Trasse. */
   readonly seilbahn: SeilbahnSim | null;
+  /** IM-2: Fähre und Boote auf dem Fluss; null auf Karten ohne Fluss. */
+  readonly fluss: FlussSim | null;
   /** BE-4: kleine Begebenheiten mit ihren Personen; null außerhalb Zahlenheims oder ohne Option. */
   readonly begebenheiten: Begebenheiten | null;
   /** TU-2: Mia führt durch die Einführung und gibt danach Tipps; null ohne Option. */
@@ -247,6 +250,8 @@ export class GameCore {
     this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && spec?.id === 'zahlenheim' ? new Begebenheiten() : null;
     const trasse = spec?.terrain?.find((t) => t.id === SEILBAHN_TERRAIN)?.rect;
     this.seilbahn = trasse ? new SeilbahnSim(trasse) : null;
+    const bett = flussbett(spec);
+    this.fluss = bett ? new FlussSim(bett, this.leben !== null) : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
     this.belohnungsPosten = options.belohnung !== false && spec?.id === 'zahlenheim'
       ? BELOHNUNGSSPIEL_KATALOG.map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
@@ -258,7 +263,7 @@ export class GameCore {
    * Genommen wird das nächstgelegene Fahrzeug dieser Art; es bleibt danach dort, wo die Fahrt endet. Liefert seine ID.
    */
   inFahrzeugSetzen(kind: VehicleKind, pose: Pose): string | null {
-    if (this.mode !== 'onFoot' || this.interiorId !== null) return null;
+    if (this.mode !== 'onFoot' || this.interiorId !== null || this.faehrtMit) return null;
     const passend = this.vehicles.filter((v) => v.kind === kind);
     if (passend.length === 0) return null;
     const d = (v: VehicleState): number => Math.hypot(v.x - pose.x, v.y - pose.y);
@@ -417,18 +422,22 @@ export class GameCore {
       this.player.x = vehicle.x;
       this.player.y = vehicle.y;
       this.player.facing = vehicle.heading;
-    } else if (this.inSeilbahn) {
+    } else if (this.faehrtMit) {
       this.touchingObstacle = false;
     } else {
       this.touchingObstacle = stepPlayer(this.player, input.axisX, input.axisY, dt, this.footColliders());
       if (this.interiorId === null && this.pushPlayerOutOf(this.dynamicBodies())) this.touchingObstacle = true;
       this.autoDoor(input.axisX, input.axisY);
       const len = Math.hypot(input.axisX, input.axisY);
-      if (this.interiorId === null && !this.doorLockDir && len >= 0.3) this.seilbahn?.einsteigen(this.player, input.axisX / len);
+      if (this.interiorId === null && !this.doorLockDir && len >= 0.3) {
+        this.seilbahn?.einsteigen(this.player, input.axisX / len);
+        this.fluss?.einsteigen(this.player, input.axisY / len);
+      }
     }
     this.seilbahnSchritt(dt);
+    this.flussSchritt(dt);
     // Im Innenraum ist die Spielfigur für Fußgänger, Fußballer und Verkehr nicht vorhanden (die Welt läuft weiter).
-    const onFoot = this.mode === 'onFoot' && this.interiorId === null && !this.inSeilbahn ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
+    const onFoot = this.mode === 'onFoot' && this.interiorId === null && !this.faehrtMit ? { x: this.player.x, y: this.player.y, r: PLAYER.radius } : null;
     this.pedestrians?.step(dt, onFoot, this.vehicleCircles());
     this.football?.step(dt, onFoot);
     this.mia?.step(dt, onFoot);
@@ -438,9 +447,33 @@ export class GameCore {
     for (const h of [...this.schrittHoerer]) h(dt);
   }
 
-  /** Sitzt die Spielfigur gerade in der Standseilbahn? Dann ruhen Steuerung und Interaktionen bis zur Station. */
+  /** Sitzt die Spielfigur gerade in der Standseilbahn? */
   get inSeilbahn(): boolean {
     return this.seilbahn?.fahrgast != null;
+  }
+
+  /** Fährt die Spielfigur gerade mit Standseilbahn oder Fähre? Dann ruhen Steuerung und Interaktionen bis zum Ausstieg. */
+  get faehrtMit(): boolean {
+    return this.inSeilbahn || (this.fluss?.fahrgast ?? false);
+  }
+
+  private flussSchritt(dt: number): void {
+    const fluss = this.fluss;
+    if (!fluss) return;
+    const ufer = fluss.step(dt, this.mode === 'onFoot' && this.interiorId === null ? this.player : null);
+    if (fluss.fahrgast) {
+      const f = fluss.faehre();
+      this.player.x = f.x - 6;
+      this.player.y = f.y;
+      this.player.facing = fluss.lage === 0 || fluss.richtung > 0 ? Math.PI / 2 : -Math.PI / 2;
+    } else if (ufer) {
+      const a = fluss.anleger(ufer);
+      this.player.x = a.x;
+      this.player.y = a.y;
+      this.player.facing = ufer === 'nord' ? -Math.PI / 2 : Math.PI / 2;
+      // Weiter gehaltene Richtung zum Wasser führt nicht sofort zurück auf die Fähre (wie bei den Türen, T-1).
+      this.doorLockDir = { x: 0, y: ufer === 'nord' ? 1 : -1 };
+    }
   }
 
   private seilbahnSchritt(dt: number): void {
@@ -622,7 +655,7 @@ export class GameCore {
 
   /** Erreichbare Fahrzeuge in Auswahlreihenfolge: nächstes zuerst, bei Gleichstand kleinere ID (unabhängig von der Kartenreihenfolge). */
   private reachableVehicles(): Candidate[] {
-    if (this.mode !== 'onFoot' || this.interiorId !== null || this.inSeilbahn) return [];
+    if (this.mode !== 'onFoot' || this.interiorId !== null || this.faehrtMit) return [];
     return this.vehicles
       .filter((v) => this.canEnterVehicle(v))
       .map((vehicle): Candidate => ({
@@ -703,7 +736,7 @@ export class GameCore {
    * hängt nicht von der Reihenfolge der Kartendaten ab.
    */
   getInteractionTarget(): InteractionTarget | null {
-    if (this.mode !== 'onFoot' || this.inSeilbahn) return null;
+    if (this.mode !== 'onFoot' || this.faehrtMit) return null;
     const candidates: Candidate[] = this.reachableVehicles();
     const inside = this.currentInterior;
     const tueren = this.raetselTueren.filter((t) => !this.geloesteRaetsel.has(ortVonZugang(t.id) ?? ''));
