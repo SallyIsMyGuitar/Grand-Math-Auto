@@ -14,11 +14,12 @@ Freiwillige Fahrspiele außerhalb der Mathematik. Sie werden über den XP-Stand 
 ## 2. Spiele
 | Spiel | Fahrzeug | Freischaltung | Start (Streckenposten) | Wertung |
 |---|---|---|---|---|
-| Zeitfahren: Ortsrunde | Auto | Rang 4 „Abenteurer“ (1 000 XP) | Nordring, westlich der Nordtangente | Gold ≤ 29 s, Silber ≤ 37 s, Bronze ≤ 54 s |
-| Zeitfahren: Parkrunde | Fahrrad | Rang 5 „Tüftler“ (2 200 XP) | Freizeitstraße, östlich der Sportallee | Gold ≤ 30 s, Silber ≤ 38 s, Bronze ≤ 54 s |
-| Zeitfahren: Feldwegrunde | Traktor | Rang 6 „Knobler“ (4 000 XP) | Hofweg am Bauernhof | Gold ≤ 36 s, Silber ≤ 46 s, Bronze ≤ 66 s |
-| Geschicklichkeitsparcours | Traktor | Rang 5 „Tüftler“ (2 200 XP) | Acker Süd, am Wanderweg | Gold 0 Fehler, Silber ≤ 2, Bronze ≤ 5 |
+| Zeitfahren: Ortsrunde | Auto | Rang 3 „Entdecker“ (400 XP) | Nordring, westlich der Nordtangente | Gold ≤ 29 s, Silber ≤ 37 s, Bronze ≤ 54 s |
+| Zeitfahren: Parkrunde | Fahrrad | Rang 4 „Abenteurer“ (1 000 XP) | Freizeitstraße, östlich der Sportallee | Gold ≤ 30 s, Silber ≤ 38 s, Bronze ≤ 54 s |
+| Zeitfahren: Feldwegrunde | Traktor | Rang 5 „Tüftler“ (2 200 XP) | Hofweg am Bauernhof | Gold ≤ 36 s, Silber ≤ 46 s, Bronze ≤ 66 s |
+| Geschicklichkeitsparcours | Traktor | Rang 4 „Abenteurer“ (1 000 XP) | Acker Süd, am Wanderweg | Gold 0 Fehler, Silber ≤ 2, Bronze ≤ 5 |
 
+- **Freischaltung:** seit SR-E2 (23.12.2026) je einen Rang früher als in BS-E1.
 - Der Bus ist im Spiel nicht fahrbar (nur Verkehr); der Parcours nutzt deshalb den Traktor.
 - **Zeitmarken:** Ein Testfahrer ohne Verkehr braucht 23,3 s (Ortsrunde), 23,5 s (Parkrunde) und 29,0 s (Feldwegrunde). Gold ≈ × 1,25, Silber ≈ × 1,6, Bronze ≈ × 2,3, wegen Verkehr, Ampeln und Touch-Steuerung. Vorläufig bis zum iPad-Test.
 

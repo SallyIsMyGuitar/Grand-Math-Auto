@@ -63,7 +63,7 @@ Reine Funktion `evaluateMission(mission)` aus den vorhandenen Versuchszählern; 
 | nach Korrektur oder Hinweis richtig | gelöst, Hilfe 1 oder 2 oder mindestens ein Fehl- oder Formversuch | 5 · s |
 | mit Musterlösung | Hilfe 3 | 2 · s |
 
-Stern bei mindestens 3 von 3, 4 von 5 bzw. 8 von 10 richtigen Erstversuchen. Ungültige Eingaben zählen nicht; ein Abbruch erzeugt keine Auswertung. Die Ergebnisübersicht zeigt zuerst „Richtig im ersten Versuch: x von n“, „Erhaltene XP: …“ und „Stern erreicht!“ bzw. „Für einen Stern brauchst du k von n richtige Erstversuche ohne Hilfe.“, darunter die bisherigen Statistikzeilen.
+Stern (seit SR-E1, GDD 7.4) bei mindestens 2 von 3, 4 von 5 bzw. 8 von 10 geschafften Aufgaben: ohne Musterlösung und mit höchstens einem Fehlversuch gelöst, bei Auswahlaufgaben mit der ersten Antwort. Ungültige Eingaben zählen nicht; ein Abbruch erzeugt keine Auswertung. Die Ergebnisübersicht zeigt zuerst „Richtig im ersten Versuch: x von n“, „Erhaltene XP: …“ und „Stern erreicht!“ bzw. „Für den Stern zählen x von n Aufgaben, du brauchst k. …“, darunter die bisherigen Statistikzeilen.
 
 ### 2.4 Fachliche Prüfvorlage (M-E7)
 Ein Skript erzeugt aus festen Seeds eine druckbare HTML-Seite mit 30 Aufgaben je Rezept (je 15 aus FRAC-01 und FRAC-02): Aufgabe, gerenderte Formel, erwartete Antwort, Hinweis 1, Hinweis 2, Musterlösung, leere Spalte „Befund“. Ausgabe in einen neu angelegten Ordner außerhalb von `src/`. Erst nach Freigabe durch den Game Director gilt das Rezept als fachlich freigegeben.

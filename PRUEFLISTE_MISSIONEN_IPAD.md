@@ -26,7 +26,7 @@ Für 3, 5 und 10 Aufgaben jeweils:
 
 ## D. Ergebnisübersicht (MA-3)
 - [ ] Kurzauftrag alle richtig im ersten Versuch: „Richtig im ersten Versuch: 3 von 3“, „Erhaltene XP: 30“, „★ Stern erreicht!“.
-- [ ] Standardauftrag mit einem Fehlversuch und einer Musterlösung: kein Stern, Hinweistext „Für einen Stern brauchst du 4 von 5 …“.
+- [ ] Standardauftrag mit zwei Musterlösungen: kein Stern, Hinweistext „Für den Stern zählen 3 von 5 Aufgaben, du brauchst 4. …“ (SR-E1).
 - [ ] Ergebnisblock und Statistik ohne Scrollen lesbar oder sauber scrollbar; „Weiterspielen“ erreichbar.
 
 ## E. Abbruch, Rückkehr, Wiederholung

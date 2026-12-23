@@ -159,7 +159,7 @@ describe('Ablauf', () => {
 
 describe('Fortschritt und Spielstandscode', () => {
   it('Freischaltung beim Überschreiten der XP-Grenze, keine XP für Medaillen, nur bessere Medaille zählt', () => {
-    const s0: ProgressState = { ...emptyProgress(), xp: 990 };
+    const s0: ProgressState = { ...emptyProgress(), xp: 390 };
     const c = recordMission(s0, { providerId: 'herr-ziffer', stage: 1, xp: 20, star: false });
     expect(c.events).toContainEqual({ kind: 'belohnung_frei', spiel: 'zeitfahren-ortsrunde' });
     const m1 = recordMedal(c.state, 'zeitfahren-ortsrunde', 2);
@@ -173,8 +173,8 @@ describe('Fortschritt und Spielstandscode', () => {
     expect(sameProgress(c.state, m1.state)).toBe(false);
   });
 
-  it('Freischaltgrenzen nach Rang 4/5/6', () => {
-    expect(BELOHNUNG_AB_XP).toEqual({ 'zeitfahren-ortsrunde': 1000, 'zeitfahren-parkrunde': 2200, 'zeitfahren-feldwegrunde': 4000, 'parcours-acker': 2200 });
+  it('Freischaltgrenzen nach Rang 3/4/5 (SR-E2)', () => {
+    expect(BELOHNUNG_AB_XP).toEqual({ 'zeitfahren-ortsrunde': 400, 'zeitfahren-parkrunde': 1000, 'zeitfahren-feldwegrunde': 2200, 'parcours-acker': 1000 });
   });
 });
 
@@ -202,7 +202,7 @@ describe('Steuerung im Spiel', () => {
   });
 
   it('gesperrt unter der XP-Grenze', () => {
-    const { st } = aufbau(999);
+    const { st } = aufbau(399);
     expect(st.startbar('zeitfahren-ortsrunde')).toMatchObject({ ok: false });
     expect(st.starten('zeitfahren-ortsrunde')).toBe(false);
   });
