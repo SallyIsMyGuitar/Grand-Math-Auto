@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { PALETTE_V2 as P } from './chunks/palette';
+import { nurImAusschnitt, umkreis } from './sichtpruefung';
 import { BREITE, HOEHE, PFEIL_TIEFE, SPITZE, pfeilZustand } from './lehrkraftPfeilZustand';
 
 // LK-1: Pfeil über jeder Lehrkraft, damit man sie als besondere Figur erkennt (Game Director 17.12.2026, Entscheidung
@@ -14,7 +15,7 @@ export class LehrkraftPfeil {
   private letzter = '';
 
   constructor(scene: Phaser.Scene, readonly id: string, x: number, y: number) {
-    this.gfx = scene.add.graphics({ x: Math.round(x), y: Math.round(y) }).setDepth(PFEIL_TIEFE);
+    this.gfx = nurImAusschnitt(scene.add.graphics({ x: Math.round(x), y: Math.round(y) }).setDepth(PFEIL_TIEFE), umkreis(64));
   }
 
   update(steps: number, gefunden: boolean): void {

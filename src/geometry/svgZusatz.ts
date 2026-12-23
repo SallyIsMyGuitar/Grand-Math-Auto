@@ -522,7 +522,14 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
     const len = Math.hypot(d[0], d[1]) || 1;
     const nrm: P = [-d[1] / len, d[0] / len];
     const abst = 10 + textBreite(s.text, KLEIN) * Math.abs(nrm[0]) * 0.5 + 4;
-    namen.push(platziere(s.text, [[m[0] + nrm[0] * abst, m[1] + nrm[1] * abst], [m[0] - nrm[0] * abst, m[1] - nrm[1] * abst]], hinder, { breite, hoehe }, KLEIN, boxen));
+    // Seitenlängen stehen außen an der Figur; innen lägen sie in schmalen Dreiecken an der falschen Seite. Das Bild wächst unten mit.
+    const plaetze: P[] = [[m[0] + nrm[0] * abst, m[1] + nrm[1] * abst], [m[0] - nrm[0] * abst, m[1] - nrm[1] * abst]];
+    const seite = fig.polygone.some((p) => p.punkte.some((n, i) => {
+      const nach = p.punkte[(i + 1) % p.punkte.length];
+      return (n === s.von && nach === s.bis) || (n === s.bis && nach === s.von);
+    }));
+    const aussen = plaetze.filter((c) => !fig.polygone.some((p) => liegtIn(c, p.punkte.map((n) => [X(hole(n)[0]), Y(hole(n)[1])]))));
+    namen.push(platziere(s.text, seite && aussen.length === 1 ? aussen : plaetze, hinder, { breite, hoehe }, KLEIN, boxen));
     // Punktnamen meiden die ganze Breite des Texts, nicht nur seine Mitte (kurze Seiten, M06-GW-14).
     const t = boxen[boxen.length - 1]!;
     for (let k = 0; k <= 4; k++) hinder.push([t.x0 + ((t.x1 - t.x0) * k) / 4, (t.y0 + t.y1) / 2]);
@@ -607,6 +614,16 @@ export function renderGeoSkizze(fig: GeoSkizzeFigure, id: string): ZusatzErgebni
   const vy1 = Math.max(hoehe, ...boxen.map((b) => b.y1 + 3));
   const vb: [number, number, number, number] = [vx0, vy0, vx1 - vx0, vy1 - vy0];
   return huelle(id, fig.koordinaten ? 'Koordinatensystem' : 'Geometrische Skizze', beschreibeSkizze(fig), vb, defs + spitze, inhalt);
+}
+
+/** Liegt der Punkt im Vieleck? (Strahl nach rechts, Schnitte zählen) */
+function liegtIn([x, y]: P, ecken: readonly P[]): boolean {
+  let innen = false;
+  ecken.forEach(([x1, y1], i) => {
+    const [x2, y2] = ecken[(i + 1) % ecken.length]!;
+    if (y1 > y !== y2 > y && x < x1 + ((y - y1) * (x2 - x1)) / (y2 - y1)) innen = !innen;
+  });
+  return innen;
 }
 
 /** Mittelpunkt der zuletzt platzierten Beschriftung. */

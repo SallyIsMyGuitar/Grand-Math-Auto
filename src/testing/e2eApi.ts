@@ -308,6 +308,24 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       app.missions.onAccepted((e) => (lastSeed = e.seed));
     },
     isRunning: (): boolean => app !== null,
+    /**
+     * ST-1: berechneter Grafikspeicher aller Texturen (Breite × Höhe × 4 Byte): als WebGL-Textur und als noch belegte
+     * Canvas-Rückseite im Arbeitsspeicher. Kein gemessener Speicherbedarf des Geräts.
+     */
+    grafikspeicher: (): { texturen: number; gpuMB: number; canvasMB: number } => {
+      const { game } = cur();
+      let gpu = 0;
+      let rueckseite = 0;
+      const texturen = Object.values(game.textures.list) as Phaser.Textures.Texture[];
+      for (const t of texturen) {
+        for (const q of t.source) {
+          if (q.glTexture) gpu += q.width * q.height * 4;
+          if (q.image instanceof HTMLCanvasElement) rueckseite += q.image.width * q.image.height * 4;
+        }
+      }
+      const mb = (b: number): number => Math.round(b / 1e5) / 10;
+      return { texturen: texturen.length, gpuMB: mb(gpu), canvasMB: mb(rueckseite) };
+    },
     /** GRAFIK-06: Zustand der Weltenauswahl (nur lesend): sichtbar, Bildschleife schläft, Spielinstanzen und Wurzeln. */
     weltenauswahl: () => {
       const { scene, game } = cur();

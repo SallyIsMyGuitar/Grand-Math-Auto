@@ -18,7 +18,7 @@ Anforderungen erfüllt; automatisierte Tests bestanden; unabhängiges Review; ke
 ## Lokale Ausführung
 - `npm run check`: Typprüfung, Unit-Tests, Build.
 - `GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e:chromium` (bzw. `:canvas`, `:webkit`) nach `npm run build:e2e`.
-- `GMA_DAUER_MIN=30 npm run test:dauer`: Dauertest in einem Tab über alle vier Welten (Orte abfahren, Aufträge lösen, Code kopieren), am Ende Neuladen und Laden in einem neuen Tab. Vergleicht JS-Speicher, DOM-Knoten, Listener und Texturen mit Runde 2. Nicht in der CI; `GMA_DAUER_BERICHT=<Datei>` schreibt die Messwerte. Aussagekräftig für Lecks und Spielstandsverlust, nicht für Grafikspeicher oder Bildrate eines iPads.
+- `GMA_DAUER_MIN=30 npm run test:dauer`: Dauertest in einem Tab über alle vier Welten (Orte abfahren, Aufträge lösen, Code kopieren), am Ende Neuladen und Laden in einem neuen Tab. Läuft im glatten Stil wie die ausgelieferte Fassung und vergleicht JS-Speicher, DOM-Knoten, Listener, Texturen und berechneten Texturspeicher mit Runde 2. Nicht in der CI; `GMA_DAUER_BERICHT=<Datei>` schreibt die Messwerte. Aussagekräftig für Lecks und Spielstandsverlust, nicht für Grafikspeicher oder Bildrate eines iPads.
 
 ## Builds und Browser-Projekte (bitte nicht vermischen)
 | Variante | Befehl / Projekt | Inhalt | Wofür |

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { RenderModel } from '../../world/renderModel';
 import type { Rect } from '../../world/types';
+import { ausCanvas, rueckseiteFreigeben } from '../canvasTextur';
 import { chunkBox, chunkKey, resolveChunkConfig, ChunkResidency, type ChunkConfig, type ChunkCoord, type ResidencyStats } from './chunkMath';
 import { clearSchattenFlaeche, paintChunk, type ChunkOverlay, type ChunkStil } from './chunkPainter';
 import { clearPatternCache } from './patterns';
@@ -69,6 +70,15 @@ export class ChunkRenderer {
     this.residency = new ChunkResidency(this.config, model.width, model.height);
   }
 
+  /**
+   * ST-1: Nach der Rückkehr eines verlorenen WebGL-Kontexts (iPadOS nach App-Wechsel oder bei Speicherknappheit) sind die
+   * Texturen ohne Rückseite leer. Alle Chunks verwerfen; das nächste Bild zeichnet die sichtbaren neu.
+   */
+  neuZeichnen(): void {
+    if (this.destroyed) return;
+    this.residency.clear((key) => this.release(key));
+  }
+
   /** Erzeugt die für `view` sichtbaren Chunks sofort (vor dem ersten Bild). */
   prime(view: Rect): void {
     this.update(view);
@@ -99,9 +109,10 @@ export class ChunkRenderer {
     paintChunk(ctx, this.model, box, this.overlays, this.stil);
     const key = chunkKey(c.cx, c.cy);
     const textureKey = `chunk:${this.id}:${key}`;
-    const texture = this.scene.textures.addCanvas(textureKey, canvas);
-    texture?.setFilter(a !== 1 ? Phaser.Textures.FilterMode.LINEAR : Phaser.Textures.FilterMode.NEAREST);
+    const texture = ausCanvas(this.scene, textureKey, canvas, a !== 1 ? Phaser.Textures.FilterMode.LINEAR : Phaser.Textures.FilterMode.NEAREST);
     const image = this.scene.add.image(box.x, box.y, textureKey).setOrigin(0, 0).setDepth(0).setScale(1 / a);
+    // ST-1: Die Textur liegt auf der Grafikkarte; die Rückseite (rund 4 MB je Chunk) wird im glatten Stil nicht mehr gebraucht.
+    if (texture && this.stil === 'glatt') rueckseiteFreigeben(texture, canvas);
     this.entries.set(key, { key, textureKey, image, canvas, box });
     this.peakLive = Math.max(this.peakLive, this.entries.size);
     const ms = performance.now() - t0;

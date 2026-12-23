@@ -94,3 +94,13 @@ describe('Seitenlängen überdecken keine Eckpunktnamen', () => {
     expect(treffer).toEqual([]);
   });
 });
+
+describe('Seitenlängen stehen außen am Dreieck (ST-4)', () => {
+  it('schmales Dreieck M05-FIG-04, Stufe 3, Z23: „7 cm“ an AC steht rechts von AC, nicht auf AB', () => {
+    const svg = zeichne(generateTask('M05-FIG-04', 3, 'Z23').figure!);
+    const [ax, , , , cx] = /<polygon points="([^"]+)"[^>]*data-art="polygon"/.exec(svg)![1]!.split(/[ ,]/).map(Number);
+    const laengen = [...svg.matchAll(/(<text [^>]*>)7 cm<\/text>/g)].map(([, t]) => zahl(t!, 'x'));
+    expect(laengen).toHaveLength(2);
+    expect(Math.max(...laengen)).toBeGreaterThan(Math.max(ax!, cx!));
+  });
+});

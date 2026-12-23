@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { SignalColor } from '../traffic/signals';
+import { nurImAusschnitt, umkreis } from './sichtpruefung';
 
 /** Tiefe der Signalgeber: über dem Boden, unter Fahrzeugen (5) und Spielfigur. */
 export const SIGNAL_DEPTH = 4;
@@ -21,7 +22,7 @@ export class SignalHead {
     private readonly g: Phaser.GameObjects.Graphics,
     private readonly dir: { x: number; y: number },
   ) {
-    g.setDepth(SIGNAL_DEPTH);
+    nurImAusschnitt(g.setDepth(SIGNAL_DEPTH), umkreis(16));
   }
 
   get color(): SignalColor | null {

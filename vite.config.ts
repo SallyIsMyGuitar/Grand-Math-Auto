@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import pkg from './package.json';
 import { viteRechtsseiten } from './scripts/viteRechtsseiten';
 
 // Relativer Basispfad: funktioniert lokal, im Preview und unter dem
@@ -12,7 +13,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: [viteRechtsseiten()],
-    define: { __GMA_E2E__: JSON.stringify(e2e) },
+    define: { __GMA_E2E__: JSON.stringify(e2e), __GMA_VERSION__: JSON.stringify(pkg.version) },
     build: {
       target: 'es2022',
       chunkSizeWarningLimit: 1500,

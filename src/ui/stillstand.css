@@ -1,0 +1,11 @@
+/* ST-2: Hinweis bei stehen gebliebenem Spiel; über allen anderen Fenstern (Figurenauswahl 1200). */
+.stillstand {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  padding: var(--gap);
+  overflow-y: auto;
+  color: var(--ui-fg);
+  background: rgba(0, 0, 0, 0.7);
+}

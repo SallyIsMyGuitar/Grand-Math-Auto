@@ -1,6 +1,7 @@
 /** RT-1, RT-E4: Datenschutz- und Lizenzseite mit vollständigen Lizenztexten, ohne Angaben zum Betreiber. */
 import { describe, expect, it } from 'vitest';
 import { lizenztexte } from '../../scripts/viteRechtsseiten';
+import pkg from '../../package.json';
 import { rechtslinks } from '../../src/rechtliches/links';
 import { LIZENZTEXTE, rechtsseiten } from '../../src/rechtliches/seiten';
 
@@ -9,6 +10,10 @@ describe('Rechtsseiten', () => {
     const verlinkt = [...rechtslinks('wa').matchAll(/href="\.\/([a-z]+\.html)"/g)].map((m) => m[1]);
     expect(verlinkt).toEqual(['datenschutz.html', 'lizenzen.html']);
     expect(Object.keys(rechtsseiten())).toEqual(verlinkt);
+  });
+
+  it('Startbildschirm und Menü nennen die Version aus package.json (ST-5)', () => {
+    expect(rechtslinks('menu')).toContain(`data-testid="menu-version">Version ${pkg.version}<`);
   });
 
   it('keine Kontaktdaten und keine Platzhalter', () => {

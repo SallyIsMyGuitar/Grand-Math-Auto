@@ -1,6 +1,6 @@
 {
   "name": "grand-math-auto",
-  "version": "0.9.0-prototype",
+  "version": "1.0.0-rc.1",
   "private": true,
   "description": "Grand Math Auto – gewaltfreies Open-World-Mathematikspiel für die bayerische Realschule",
   "type": "module",

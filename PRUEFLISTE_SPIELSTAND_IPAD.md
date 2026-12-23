@@ -1,8 +1,10 @@
 # Prüfliste: Spielstand und Belastung auf dem iPad (SV-5)
 
-**Stand:** 22.12.2026 · **Status: noch nicht durchgeführt.** Die automatischen Tests (Chromium, WebKit-Emulation, Dauertest) ersetzen diese Prüfung nicht.
+**Stand:** 23.12.2026 · **Status: noch nicht durchgeführt.** Die automatischen Tests (Chromium, WebKit-Emulation, Dauertest) ersetzen diese Prüfung nicht.
 
-**Automatischer Dauertest (22.12.2026, Chromium auf einem Rechner ohne Grafikkarte):** 30 Minuten in einem Tab, 23 Runden durch alle vier Welten, 92 Aufträge gelöst, 92-mal Code kopiert. Kein Fehler, kein Neuladen, kein Verlust; JS-Speicher 27 → 31 MB, Texturen gleichbleibend 93.
+**Automatischer Dauertest (23.12.2026, ausgelieferte Darstellung, Chromium auf einem Rechner ohne Grafikkarte):** 45 Minuten in einem Tab, 42 Runden durch alle vier Welten. Kein Fehler, kein Neuladen, kein Verlust; JS-Speicher 27 → 33,1 MB, Texturen gleichbleibend 164 (berechnet 105,2 MB). Bildrate, Akku und Speichergrenze eines iPads misst er nicht.
+
+**Früherer Dauertest (22.12.2026, Chromium auf einem Rechner ohne Grafikkarte):** 30 Minuten in einem Tab, 23 Runden durch alle vier Welten, 92 Aufträge gelöst, 92-mal Code kopiert. Kein Fehler, kein Neuladen, kein Verlust; JS-Speicher 27 → 31 MB, Texturen gleichbleibend 93. Dieser Lauf nutzte den Pixel-Stil, nicht die ausgelieferte Darstellung.
 
 **Gerät:** ein schulübliches iPad, wie es die Schülerinnen und Schüler nutzen, im Querformat, Safari, ohne Tastatur. Keine Namen notieren.
 
@@ -11,7 +13,7 @@
 | iPad-Modell und Baujahr | |
 | iPadOS-Version | |
 | Datum, Uhrzeit | |
-| Stand des Spiels (Datum der Veröffentlichung) | |
+| Version (steht unten auf dem Startbildschirm und im Menü) | |
 
 ## Teil A: Speichern und Wiederherstellen (etwa 15 Minuten)
 
@@ -27,6 +29,7 @@ Vorbereitung: Spiel in Safari öffnen, Welt 1 beginnen, einen Kurzauftrag lösen
 | A6 | Seite in Safari neu laden, Welt 1 wählen | XP und Sterne unverändert | |
 | A7 | Zu einer anderen App wechseln, iPad 5 Minuten sperren, zurückkehren | Spiel läuft weiter oder lädt neu, Fortschritt unverändert | |
 | A8 | Code sichern, Tab schließen, Spiel in neuem Tab öffnen, „Spielstand laden“, Code aus den Notizen einfügen | „Spielstand geladen: …“ mit richtigen XP und Sternen | |
+| A8a | iPad ganz ausschalten und neu starten, Spiel in neuem Tab öffnen, denselben Code laden | wie A8 | |
 | A9 | Neuer Tab: Code von Hand eintippen, dabei ein Zeichen falsch | Fehlermeldung, nichts wird übernommen | |
 | A10 | Mit ungesichertem Fortschritt den Tab schließen und neu öffnen | Fortschritt ist weg (so vorgesehen). Notieren, ob Safari vorher nachfragt: ______ | |
 
@@ -45,10 +48,11 @@ Vorbereitung: iPad auf mindestens 50 % geladen, vom Ladegerät getrennt, üblich
 
 - [ ] Kein Absturz, kein Neuladen von selbst („Diese Webseite wurde neu geladen, da ein Problem aufgetreten ist“)
 - [ ] Steuerung am Ende so flüssig wie am Anfang
+- [ ] Der Hinweis „Das Spiel ist stehen geblieben“ ist nie erschienen (sonst Welt und Minute notieren)
 - [ ] iPad höchstens handwarm
 - [ ] XP und Sterne am Ende vollständig; der zuletzt kopierte Code lässt sich in einem neuen Tab laden
 
-**Bestanden**, wenn alle vier Punkte erfüllt sind. Lädt die Seite von selbst neu: Welt, Minute und letzte Tätigkeit notieren und prüfen, ob der Fortschritt danach noch da ist.
+**Bestanden**, wenn alle fünf Punkte erfüllt sind. Lädt die Seite von selbst neu: Welt, Minute und letzte Tätigkeit notieren und prüfen, ob der Fortschritt danach noch da ist.
 
 ## Ergebnis
 | Teil | Ergebnis | Befund |

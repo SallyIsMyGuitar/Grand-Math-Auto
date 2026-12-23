@@ -5,6 +5,7 @@ import { PALETTE_V2 as P, stufe } from './chunks/palette';
 import { passantBild } from './pixelArt/passanten';
 import { createPixelPassant } from './pixelArt/pixelLayer';
 import { createPedestrianGraphic } from './worldRenderer';
+import { nurImAusschnitt, umkreis } from './sichtpruefung';
 import { MATTE, TUER_FORM, mattenLeuchten, tuerRechteck } from './tuerOptik';
 
 // Darstellung der betretbaren Gebäude: Türblätter an den Außenwänden und die Innenräume außerhalb der Kartenfläche.
@@ -19,16 +20,19 @@ const NPC_DEPTH = 4;
 type G = Phaser.GameObjects.Graphics;
 
 /** TG-1: Außentüren im Handheld-Stil (Form in `tuerOptik.ts`), je Türseite gedreht. */
-export function drawDoors(scene: Phaser.Scene, doors: readonly Door[]): G {
-  const g = scene.add.graphics().setDepth(DOOR_DEPTH);
-  for (const d of doors) {
+export function drawDoors(scene: Phaser.Scene, doors: readonly Door[]): G[] {
+  // ST-1: eine Grafik je Tür, damit nur die Türen im Bild gezeichnet werden.
+  return doors.map((d) => {
+    const g = scene.add.graphics().setDepth(DOOR_DEPTH);
+    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const t of TUER_FORM) {
       const r = tuerRechteck(d, t.u0, t.v0, t.u1, t.v1);
       g.fillStyle(t.farbe, 1);
       g.fillRect(r.x, r.y, r.w, r.h);
+      [x0, y0, x1, y1] = [Math.min(x0, r.x), Math.min(y0, r.y), Math.max(x1, r.x + r.w), Math.max(y1, r.y + r.h)];
     }
-  }
-  return g;
+    return nurImAusschnitt(g, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+  });
 }
 
 /** TG-1: weißer Leuchtrahmen um die Fußmatten; eine Grafik, nur neu gezeichnet, wenn eine Tür in Spielernähe ist. */
@@ -1209,7 +1213,8 @@ function drawRoom(scene: Phaser.Scene, room: Interior, seed: number): Phaser.Gam
   // Wandschmuck über der Wand, aber nicht unter dem Schild
   const w = scene.add.graphics().setDepth(ROOM_DEPTH + 0.1);
   for (const d of room.decor) if (WAND_DEKO.has(d.kind)) drawDecor(w, d);
-  return [g, w, sign];
+  // ST-1: Räume liegen neben der Karte; gezeichnet wird nur der Raum im Bild.
+  return [nurImAusschnitt(g, room.bounds), nurImAusschnitt(w, room.bounds), nurImAusschnitt(sign, { ...room.bounds, x: room.bounds.x - sign.x, y: room.bounds.y - sign.y })];
 }
 
 /** Alle Innenräume samt Aufgaben-NPCs; einmal angelegt, die Kamera zeigt jeweils nur einen. */
@@ -1227,13 +1232,14 @@ export class InteriorView {
     figur?: (look: number) => Phaser.GameObjects.Image,
   ) {
     if (interiors.length === 0) return;
-    this.objects.push(drawDoors(scene, doors));
+    this.objects.push(...drawDoors(scene, doors));
     this.leuchten = new MattenLeuchten(scene, doors);
     interiors.forEach((room, i) => {
       this.objects.push(...drawRoom(scene, room, i * 3));
       for (const person of room.people) {
         const gfx = figur ? figur(person.look) : passanten ? createPixelPassant(scene, person.look) : createPedestrianGraphic(scene);
         gfx.setPosition(Math.round(person.provider.x), Math.round(person.provider.y)).setDepth(NPC_DEPTH);
+        nurImAusschnitt(gfx, umkreis(40));
         this.npcs.push({ gfx, facing: person.facing });
       }
     });

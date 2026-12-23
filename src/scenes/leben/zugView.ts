@@ -3,6 +3,7 @@
  * Warnlichter am Bahnübergang. Der Zug ist auf die sichtbaren Gleise beschnitten: Im Norden und Süden fährt er in den Wald.
  */
 import Phaser from 'phaser';
+import { nurImAusschnitt } from '../sichtpruefung';
 import type { ZugSim } from '../../leben';
 import { LOK_LAENGE, WAGEN_LAENGE } from '../../leben/zug';
 
@@ -65,7 +66,7 @@ export class ZugView {
     const { y0, y1 } = zug.sichtbar;
     const maske = scene.make.graphics({}, false).fillStyle(0xffffff).fillRect(zug.bahn.x, y0, zug.bahn.w, y1 - y0).createGeometryMask();
     this.teile = Array.from({ length: 4 }, (_, i) => scene.add.image(0, 0, i === 0 ? LOK : WAGEN).setScale(1 / S).setDepth(ZUG_TIEFE).setVisible(false).setMask(maske));
-    this.licht = scene.add.graphics().setDepth(LICHT_TIEFE);
+    this.licht = nurImAusschnitt(scene.add.graphics().setDepth(LICHT_TIEFE), { x: uebergang.x - 16, y: uebergang.y0 - 16, w: 32, h: uebergang.y1 - uebergang.y0 + 32 });
     this.zeichneLicht(0);
   }
 
