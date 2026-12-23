@@ -135,8 +135,19 @@ export function expectedAnswerHtml(t: MathTask): string {
     return e.zeilen.map((z) => `<div>${z.map(teil).join(' ')}</div>`).join('');
   }
   if (e?.art === 'reihenfolge') return `Reihenfolge: ${e.zulaessig.map((r) => esc(r.replaceAll(',', ' → '))).join(' oder ')}`;
+  if (e?.art === 'luecken') {
+    const belegung = (zulaessig: string): string => {
+      const ids = zulaessig.split(',');
+      const karte = (nr: number): string => {
+        const b = e.bausteine.find((x) => x.id === ids[nr])!;
+        return `<b>[${b.formel ? tex(b.formel) : esc(b.text)}]</b>`;
+      };
+      return e.zeilen.map((z) => `<div>${z.map((x) => ('feld' in x ? karte(x.feld) : 'formel' in x ? tex(x.formel) : esc(x.text))).join(' ')}</div>`).join('');
+    };
+    return e.zulaessig.map(belegung).join('<div class="klein">oder</div>');
+  }
   if (e?.art === 'bereich') return `jeder Wert von ${tex(gliedereKatex(zahlKatex(e.min)))} bis ${tex(gliedereKatex(zahlKatex(e.max)))}`;
-  if (e?.art === 'gegenbeispiel') return `jede Zahl der Grundmenge, für die beide Terme verschiedene Werte haben, z. B. ${tex(zahlKatex(t.expected))}`;
+  if (e?.art === 'gegenbeispiel') return `jede Zahl der Grundmenge, ${e.mehrAls === undefined ? 'für die beide Terme verschiedene Werte haben' : `die größer als ${e.mehrAls} ist und die Behauptung widerlegt`}, z. B. ${tex(zahlKatex(t.expected))}`;
   const { n, d } = t.expected;
   let f: string;
   if (t.requiredForm === 'fraction_denominator' && t.targetDenominator) {
@@ -197,10 +208,11 @@ export function reviewRow(nr: string, roh: MathTask, zusatz = ''): string {
     : t.eingabe?.art === 'reihenfolge'
       ? `<ul class="klein">${t.eingabe.schritte.map((s) => `<li>${esc(s.id)}: ${textAndFormula(s.text, s.formel ?? null)}</li>`).join('')}</ul>`
       : '';
+  const luecken = t.eingabe?.art === 'luecken' ? `<div class="klein">Bausteine:</div><ul class="klein">${t.eingabe.bausteine.map((b) => `<li>${esc(b.id)}: ${b.formel ? tex(b.formel) : esc(b.text)}</li>`).join('')}</ul>` : '';
   const solution = t.solution.map((s) => `<li>${textAndFormula(s.text, s.formula)}</li>`).join('');
   return `<tr>
   <td class="nr">${esc(nr)}<div class="klein">${esc(t.generatorId)}<br>${esc(t.variant)}<br>Niveau ${t.difficulty}${zusatz}<br><code>${esc(t.seed)}</code></div></td>
-  <td>${textAndFormula(t.prompt, t.promptFormula)}${t.figure ? figureHtml(t.figure, `abb-${nr.replace(/\W/g, '-')}`) : ''}${choices}</td>
+  <td>${textAndFormula(t.prompt, t.promptFormula)}${t.figure ? figureHtml(t.figure, `abb-${nr.replace(/\W/g, '-')}`) : ''}${choices}${luecken}</td>
   <td>${expectedAnswerHtml(t)}</td>
   <td>${textAndFormula(t.hint1.text, t.hint1.formula)}</td>
   <td>${textAndFormula(t.hint2.text, t.hint2.formula)}</td>

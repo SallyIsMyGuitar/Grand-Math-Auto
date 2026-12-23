@@ -20,7 +20,7 @@
 3. Prüfe mit Herrn Ziffer die neue Bestellung. (Herr Ziffer) – 2 Aufgaben aus M08-POT-01, M05-INT-03  
    „Zehn mal vier statt zehn hoch vier! Bevor ich neu bestelle, rechnen wir alles sorgfältig durch.“
 
-**Finale:** 10 hoch 4 heißt 10 mal 10 mal 10 mal 10. Das sind 10 000 Hefte, nicht 40! Es fehlen also noch 9 960 Hefte. Die Druckerei wird heute Überstunden machen. Und ich schreibe Hochzahlen ab jetzt größer.
+**Finale:** 10 hoch 4 heißt 10 mal 10 mal 10 mal 10. Das sind 10 000 Hefte, nicht 40! Es fehlen also noch 9960 Hefte. Die Druckerei wird heute Überstunden machen. Und ich schreibe Hochzahlen ab jetzt größer.
 
 **Rückblick:** Herr Ziffer bestellte 10 hoch 4 Programmhefte und bekam 40. Die Druckerei hatte die Hochzahl als normalen Faktor gelesen.
 
@@ -80,7 +80,7 @@
 3. Berechne mit Frau Maß Flächeninhalte. (Frau Maß) – 2 Aufgaben aus M06-GEO-02, M06-GEO-03, M06-GEO-04  
    „Das Parallelogramm hat eine 60 Meter lange Grundseite und die Höhe 40 Meter. Zum Aufwärmen rechnen wir zwei andere Flächen.“
 
-**Finale:** Rechteck: 60 mal 40, also 2 400 Quadratmeter. Parallelogramm: Grundseite mal Höhe, wieder 60 mal 40. Genau gleich groß! Schief sieht nur kleiner aus. Entscheidend ist die Höhe und nicht die schräge Seite.
+**Finale:** Rechteck: 60 mal 40, also 2400 Quadratmeter. Parallelogramm: Grundseite mal Höhe, wieder 60 mal 40. Genau gleich groß! Schief sieht nur kleiner aus. Entscheidend ist die Höhe und nicht die schräge Seite.
 
 **Rückblick:** Ein Rechteck sollte gegen ein Parallelogramm getauscht werden. Beide hatten die gleiche Grundseite und Höhe und damit denselben Flächeninhalt.
 
@@ -353,7 +353,7 @@
 - Stufe 2: Frau Bruchmann rechnet über Kreuz: Löse Verhältnisgleichungen und dividiere Brüche. (M08-BRG-01, M06-FRAC-03)
 - Stufe 3: Frau Bruchmann verbindet alles: Löse Bruchgleichungen mit zwei Nennern und Gleichungen mit Quadraten. (M08-BRG-01, M06-FRAC-03, M09-WUR-01)
 
-**Einleitung:** Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 geteilt durch x minus 4. Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?
+**Einleitung:** Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 geteilt durch die Klammer x minus 4. Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?
 
 1. Frag Wirtin Frau Möhre nach der Rechenmaschine. (Wirtin Frau Möhre (Café Wurzelwerk))  
    „Vier Leute arbeiten hier und essen nichts, deshalb minus 4. Heute waren wir genau vier im Haus. Ich habe die 4 eingetippt, und dann kam Rauch!“
@@ -536,13 +536,13 @@
 **Einleitung:** In einer Frachtkiste lagen zwei alte Sparbücher. Der Finder darf sich eines aussuchen und bekommt die Zinsen für ein Jahr. Er will das mit dem höheren Zinssatz. Moment!
 
 1. Lies mit Kontorist Herrn Frachtbrief die Sparbücher. (Kontorist Herr Frachtbrief (Hafenkontor))  
-   „Buch eins: 1 000 Euro zu 2 Prozent. Buch zwei: 500 Euro zu 3 Prozent. Drei ist mehr als zwei, also Buch zwei. Oder?“
+   „Buch eins: 1000 Euro zu 2 Prozent. Buch zwei: 500 Euro zu 3 Prozent. Drei ist mehr als zwei, also Buch zwei. Oder?“
 2. Rechne mit Filialleiterin Frau Regal Prozente. (Filialleiterin Frau Regal (Supermarkt)) – 2 Aufgaben aus M06-PROP-03  
    „Zwanzig Prozent auf eine Gurke sind auch weniger als fünf Prozent auf einen Kühlschrank. Rechnen wir nach!“
 3. Vergleiche mit Herrn Zins die Angebote. (Herr Zins) – 2 Aufgaben aus M07-ZIN-01, M06-PROP-03  
    „Nie nur auf den Prozentsatz schauen! Das Kapital zählt genauso. Rechne noch zwei Aufgaben mit mir.“
 
-**Finale:** 2 Prozent von 1 000 Euro sind 20 Euro. 3 Prozent von 500 Euro sind nur 15 Euro. Der kleinere Zinssatz bringt hier mehr Zinsen. Der Finder hat mich zum Fischbrötchen eingeladen.
+**Finale:** 2 Prozent von 1000 Euro sind 20 Euro. 3 Prozent von 500 Euro sind nur 15 Euro. Der kleinere Zinssatz bringt hier mehr Zinsen. Der Finder hat mich zum Fischbrötchen eingeladen.
 
 **Rückblick:** Ein Finder wollte das Sparbuch mit 3 Prozent. Die 2 Prozent auf das größere Kapital brachten aber 20 statt 15 Euro Zinsen.
 
@@ -613,7 +613,7 @@
 - Stufe 2: Frau Scheitel ergänzt quadratisch: Forme Terme um und berechne den kleinsten Wert. (M08-EXT-01, M08-BIN-02)
 - Stufe 3: Frau Scheitel sucht das Beste: Finde größte Flächen und kürzeste Strecken. (M08-EXT-01, M08-BIN-02, M09-PYT-02)
 
-**Einleitung:** Der Trainer hat die Tauchbahn seines Teams als Term notiert: x minus 3 zum Quadrat plus 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?
+**Einleitung:** Der Trainer hat die Tauchbahn seines Teams als Term notiert: die Klammer x minus 3 zum Quadrat, dazu plus 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?
 
 1. Frag Trainer Herrn Köpper nach der Tauchbahn. (Trainer Herr Köpper (Sprungturm))  
    „x ist die Zeit in Sekunden. Am Anfang sind es 11 Meter bis zum Grund, nach einer Sekunde nur noch 6. Geht das so weiter? Dann rumst es!“

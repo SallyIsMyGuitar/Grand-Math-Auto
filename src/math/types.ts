@@ -26,14 +26,22 @@ export type ProfileAssignment = 'alle';
  * - 'grid': Gitterpunkte im Koordinatensystem antippen (AF07),
  * - 'fields': mehrere Zahlenfelder in einer Vorlage (AF08),
  * - 'order': Schritte ordnen (AF09).
+ * - 'gaps': Begründung mit Bausteinen vervollständigen (AF19c).
  */
-export type AnswerType = 'number' | 'fraction' | 'single_choice' | 'pair' | 'interval' | 'mixed' | 'solution_set' | 'grid' | 'fields' | 'order';
+export type AnswerType = 'number' | 'fraction' | 'single_choice' | 'pair' | 'interval' | 'mixed' | 'solution_set' | 'grid' | 'fields' | 'order' | 'gaps';
 
 /** Baustein einer Eingabevorlage mit mehreren Feldern: KaTeX, Klartext oder Feld (Index in `werte`). */
 export type FeldTeil = { readonly formel: string } | { readonly text: string } | { readonly feld: number };
 
 /** Ein Schritt einer Reihenfolgeaufgabe; `id` nach der Präsentationsreihenfolge (A, B, C …). */
 export interface ReihenfolgeSchritt {
+  readonly id: string;
+  readonly text: string;
+  readonly formel?: string;
+}
+
+/** Baustein für die Lücken einer Begründung; `id` nach der Präsentationsreihenfolge (A, B, C …). */
+export interface Baustein {
   readonly id: string;
   readonly text: string;
   readonly formel?: string;
@@ -49,13 +57,19 @@ export type Eingabe =
   | { readonly art: 'felder'; readonly zeilen: readonly (readonly FeldTeil[])[]; readonly werte: readonly Rational[] }
   /** `order`: Schritte in Präsentationsreihenfolge und alle zulässigen Reihenfolgen als „B,A,C“. */
   | { readonly art: 'reihenfolge'; readonly schritte: readonly ReihenfolgeSchritt[]; readonly zulaessig: readonly string[] }
+  /**
+   * `gaps`: Begründung mit Lücken (`feld` = Nummer der Lücke), Bausteine zur Auswahl (jeder höchstens einmal) und alle
+   * schlüssigen Belegungen als „B,A,D“ in Lückenreihenfolge.
+   */
+  | { readonly art: 'luecken'; readonly zeilen: readonly (readonly FeldTeil[])[]; readonly bausteine: readonly Baustein[]; readonly zulaessig: readonly string[] }
   /** `number`: Schätzaufgabe, richtig ist jeder Wert von min bis max (EZ-01, AF20). */
   | { readonly art: 'bereich'; readonly min: Rational; readonly max: Rational }
   /**
    * `number`: Gegenbeispiel (AF19). Richtig ist jede Zahl der Grundmenge, für die beide Terme verschiedene Werte haben.
-   * Terme als Koeffizienten nach aufsteigenden Potenzen von x, z. B. 3x + 2 → [2, 3].
+   * Terme als Koeffizienten nach aufsteigenden Potenzen von x, z. B. 3x + 2 → [2, 3]. `mehrAls`: Die Zahl muss zusätzlich
+   * größer sein (Voraussetzung der widerlegten Behauptung).
    */
-  | { readonly art: 'gegenbeispiel'; readonly term1: readonly number[]; readonly term2: readonly number[]; readonly grundmenge: 'N' | 'Z' | 'Q' };
+  | { readonly art: 'gegenbeispiel'; readonly term1: readonly number[]; readonly term2: readonly number[]; readonly grundmenge: 'N' | 'Z' | 'Q'; readonly mehrAls?: number };
 
 /** Erwartetes Zahlenpaar (`answerType: 'pair'`, W2-4). */
 export interface ExpectedPair {

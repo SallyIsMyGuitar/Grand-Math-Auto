@@ -1949,3 +1949,14 @@ Auftrag des Game Directors vom 23.12.2026: Version 1.0 vorbereiten und den Codex
 | BA-6 | Geänderte und neue Sätze von Mia, **zur Abnahme**; sonst bleibt TU-F1 bestehen. | `texte.ts`, `PRUEFVORLAGE_TUTORIAL.md` |
 | BA-7 | In der Einführung wird nur hervorgehoben, wohin Mia führt; die Sprechblase verdeckt weder Einblendungen noch Menü- und Buchknopf. | `src/ui/tutorial.ts`, `tutorial.css`, `tests/e2e/touch/barrierearmut.spec.ts` |
 | BA-8 | Verdeckter Inhalt im Aufgabenfenster wird mit „Mehr anzeigen ▼“ angezeigt; Abbildungen werden nicht verkleinert, damit ihre Beschriftung lesbar bleibt. | `overlay.ts`, `overlay.css`, `tests/e2e/overlay/mehr-anzeigen.spec.ts` |
+## Lehrplanabgleich und Begründungsaufgaben (LA, 23.12.2026, Game Director)
+Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier die Punkte 1 bis 4. Keine fachliche Freigabe.
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LA-1 | Umsetzung: Grundlegende Inhalte und Fachlehrpläne 7 bis 9 beider Gruppen visuell abgeglichen. **Empfehlung:** EZ9-02 (Ähnlichkeit) nicht aufnehmen, weil sie nur in Gruppe I steht (N23). | `CURRICULUM_SOURCES.md` letzter Abschnitt |
+| LA-2 | Umsetzung von AF19 (c): Bausteine in die Lücken einer Begründung setzen (`gaps`), fünf Familien für die Jahrgangsstufen 6 bis 9. **Zur Abnahme**, nicht angeboten. | `src/math/generators/begruenden/`, `MATH_VALIDATION.md` |
+| LA-3 | Umsetzung: drei Familien für Teilaspekte des Grundwissens 7 bis 9, die der Abgleich als nicht geübt gezeigt hat. **Zur Abnahme**, nicht angeboten. | `src/math/generators/ergaenzungen.ts` |
+| LA-4 | **Von Claude geändert, zur Abnahme:** In `M07-ALG-02` `zahlenraetsel` heißt es „zur Zahl selbst“ statt „zum Einfachen der Zahl“. Zahlen und Lösung sind gleich. | `src/math/generators/termstadt/terme.ts` |
+| LA-5 | **Von Claude geändert, zur Abnahme:** Durchsicht der 56 Spezialmissionen; alle Rechnungen in den Geschichten stimmen. Angepasst sind drei Sätze (Frage beim Gerücht, zweimal die Klammer im vorgelesenen Term) und die Schreibweise vierstelliger Zahlen nach E-03e. | `src/missions/spezialTermstadt.ts`, `spezialWelten.ts` |
+| LA-6 | Umsetzung: Fachsprache, Verfahren und Zeichen der Jahrgangsstufen 7 bis 9 stichprobenartig mit den Schulbüchern (Westermann, I und II/III) verglichen, keine inhaltliche Abweichung. In `M07-BEG-01` heißt der Außenwinkel jetzt γ′. **Empfehlung:** Vorsilben Exa bis Atto (GW7-07) und y = mx + t als gegebene Darstellung (GW8-22) beibehalten. | `CURRICULUM_SOURCES.md` letzter Abschnitt |

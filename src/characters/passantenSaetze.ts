@@ -9,7 +9,7 @@ export const SAETZE_ALLTAG: readonly string[] = [
   'Schönes Wetter heute. Oder es wird gleich regnen. Eins von beiden ganz sicher.',
   'Ich wollte nur kurz Brötchen holen. Das war vor zwei Stunden.',
   'Pass auf beim Über-die-Straße-Gehen. Erst links, dann rechts, dann noch mal links.',
-  'Ich zähle meine Schritte. Bis eben waren es 4 327. Jetzt hab ich mich verzählt.',
+  'Ich zähle meine Schritte. Bis eben waren es 4327. Jetzt hab ich mich verzählt.',
   'Hast du meinen Hund gesehen? Er ist klein, braun und hört auf keinen Namen.',
   'Zahlenheim ist klein, aber man verläuft sich trotzdem jeden Tag.',
   'Ich gehe immer im Kreis um den Block. Das ist mein Sportprogramm.',

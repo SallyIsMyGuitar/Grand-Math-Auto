@@ -15,6 +15,13 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - BA-7: Einführung nur mit Joystick und Tippen durchgespielt. Hervorgehoben werden „Sprechen“ und „Annehmen“ nur noch bei Frau Bruchmann (vorher auch bei Marktständen auf dem Weg); solange Mia spricht, stehen Einblendungen unten statt hinter der Sprechblase; die Sprechblase lässt Menü- und Buchknopf frei.
 - BA-8: Reicht eine Abbildung oder ein Hinweis im Aufgabenfenster unter das Antwortfeld, erscheint die Taste „Mehr anzeigen ▼“ (vorher war auf dem iPad nicht zu sehen, dass es unten weitergeht).
 - Tests: `barrierearmut.test.ts`, `touch/barrierearmut.spec.ts`, `overlay/eingabe-fehlt.spec.ts`.
+## Unveröffentlicht – Lehrplanabgleich 7 bis 9 und Begründungsaufgaben (LA-1 bis LA-6, 23.12.2026)
+- Neue Eingabe: Bausteine in die Lücken einer Begründung setzen, per Tippen oder mit den Tasten A bis H (AF19c).
+- Acht neue Familien mit 44 Varianten (`M06-BEG-01`, `M06-BEG-02`, `M07-`, `M08-`, `M09-BEG-01`, `M07-`, `M08-`, `M09-ERG-01`). Sie warten auf die fachliche Abnahme und erscheinen in keinem Auftrag.
+- Grundlegende Inhalte und Fachlehrpläne 7 bis 9 einschließlich Formeln und Abbildungen abgeglichen; Kataloge und Statusangaben nachgeführt.
+- `M07-ALG-02` `zahlenraetsel`: „zur Zahl selbst“ statt „zum Einfachen der Zahl“.
+- Spezialmissionen: Rechnungen aller 56 Geschichten nachgeprüft, drei Sätze präzisiert, vierstellige Zahlen ohne Lücke (LA-5).
+- Fachsprache und Verfahren 7 bis 9 stichprobenartig mit den Schulbüchern verglichen; `M07-BEG-01` schreibt den Außenwinkel als γ′ (LA-6).
 
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
 - T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.

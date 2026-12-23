@@ -50,9 +50,9 @@ export function typedRaw(task: MathTask): string {
   if (e?.art === 'loesungsmenge') return e.wert === null ? '{}' : dez(e.wert);
   if (e?.art === 'gitter') return e.punkte.map((p) => `${p.x}|${p.y}`).join(';');
   if (e?.art === 'felder') return e.werte.map(dez).join(';');
-  if (e?.art === 'reihenfolge') return e.zulaessig[0]!;
+  if (e?.art === 'reihenfolge' || e?.art === 'luecken') return e.zulaessig[0]!;
   return typedString(typedCorrect(task));
 }
 
 /** Antwortformen, deren Tastaturlogik in eigenen Tests geprüft wird (W2-4, GK-1). */
-export const EIGENE_EINGABE: ReadonlySet<string> = new Set(['pair', 'interval', 'mixed', 'solution_set', 'grid', 'fields', 'order']);
+export const EIGENE_EINGABE: ReadonlySet<string> = new Set(['pair', 'interval', 'mixed', 'solution_set', 'grid', 'fields', 'order', 'gaps']);

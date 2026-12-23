@@ -62,6 +62,7 @@ export function eingabeHinweis(antwort: MathTask['answerType'], touch: boolean):
   if (antwort === 'fraction') {
     return touch ? 'Bruch eingeben: Bruchtaste, Zähler, ▼, Nenner. Mit „=“ prüfst du.' : 'Bruch eingeben: zum Beispiel 3/4 tippen. Mit Enter prüfst du.';
   }
+  if (antwort === 'gaps') return 'Tippe eine Lücke an, dann den passenden Baustein und zuletzt auf „Antwort prüfen“.';
   if (antwort === 'order') return 'Tippe die Schritte in der richtigen Reihenfolge an und dann auf „Antwort prüfen“.';
   if (antwort === 'grid') return 'Tippe die Punkte im Koordinatensystem an und dann auf „Antwort prüfen“.';
   return touch ? 'Tippe deine Lösung ins Tastenfeld. Mit „=“ prüfst du.' : 'Tippe deine Lösung ein. Mit Enter prüfst du.';

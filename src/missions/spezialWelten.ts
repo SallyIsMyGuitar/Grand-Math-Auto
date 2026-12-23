@@ -24,7 +24,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
       knobel('npc-ab-messe-3', 'M08-POT-01', 'Übe mit Statistiker Herrn Balkendia das Rechnen mit Potenzen.', 'Die kleine Zahl oben sagt, wie oft die Basis als Faktor vorkommt. Mal sehen, ob du Potenzen sicher multiplizierst.'),
       rechne('M08-POT-01 M05-INT-03', 'Prüfe mit Herrn Ziffer die neue Bestellung.', 'Zehn mal vier statt zehn hoch vier! Bevor ich neu bestelle, rechnen wir alles sorgfältig durch.'),
     ],
-    finale: ['10 hoch 4 heißt 10 mal 10 mal 10 mal 10. Das sind 10 000 Hefte, nicht 40!', 'Es fehlen also noch 9 960 Hefte. Die Druckerei wird heute Überstunden machen. Und ich schreibe Hochzahlen ab jetzt größer.'],
+    finale: ['10 hoch 4 heißt 10 mal 10 mal 10 mal 10. Das sind 10 000 Hefte, nicht 40!', 'Es fehlen also noch 9960 Hefte. Die Druckerei wird heute Überstunden machen. Und ich schreibe Hochzahlen ab jetzt größer.'],
     abschluss: 'Die geschrumpfte Hochzahl: Aus 40 Heften werden doch noch 10 000!',
     rueckblick: 'Herr Ziffer bestellte 10 hoch 4 Programmhefte und bekam 40. Die Druckerei hatte die Hochzahl als normalen Faktor gelesen.',
   },
@@ -60,7 +60,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
       knobel('npc-ab-fliesenhandel', 'M06-GEO-02', 'Lass dir von Herrn Fuge Parallelogramme zeigen.', 'Schneide links ein Dreieck ab und setze es rechts wieder an, schon ist es ein Rechteck. Probier es an zwei Fliesen aus.'),
       rechne('M06-GEO-02 M06-GEO-03 M06-GEO-04', 'Berechne mit Frau Maß Flächeninhalte.', 'Das Parallelogramm hat eine 60 Meter lange Grundseite und die Höhe 40 Meter. Zum Aufwärmen rechnen wir zwei andere Flächen.'),
     ],
-    finale: ['Rechteck: 60 mal 40, also 2 400 Quadratmeter. Parallelogramm: Grundseite mal Höhe, wieder 60 mal 40. Genau gleich groß!', 'Schief sieht nur kleiner aus. Entscheidend ist die Höhe und nicht die schräge Seite.'],
+    finale: ['Rechteck: 60 mal 40, also 2400 Quadratmeter. Parallelogramm: Grundseite mal Höhe, wieder 60 mal 40. Genau gleich groß!', 'Schief sieht nur kleiner aus. Entscheidend ist die Höhe und nicht die schräge Seite.'],
     abschluss: 'Das schiefe Grundstück: Der Tausch ist fair!',
     rueckblick: 'Ein Rechteck sollte gegen ein Parallelogramm getauscht werden. Beide hatten die gleiche Grundseite und Höhe und damit denselben Flächeninhalt.',
   },
@@ -222,7 +222,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
   },
   'wurzelburg-frau-bruchmann': {
     titel: 'Der verbotene Gast',
-    einleitung: 'Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 geteilt durch x minus 4. Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?',
+    einleitung: 'Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 geteilt durch die Klammer x minus 4. Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?',
     schritte: [
       frag('npc-wb-cafe', 'Frag Wirtin Frau Möhre nach der Rechenmaschine.', 'Vier Leute arbeiten hier und essen nichts, deshalb minus 4. Heute waren wir genau vier im Haus. Ich habe die 4 eingetippt, und dann kam Rauch!'),
       knobel('npc-wb-museum', 'M08-BRG-01', 'Prüfe mit Kuratorin Frau Vitrine Bruchterme.', 'Auch unser altes Rechenbrett mag keine Null im Nenner. Welche Zahlen sind verboten? Schau genau hin!'),
@@ -332,11 +332,11 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     titel: 'Zwei Sparbücher',
     einleitung: 'In einer Frachtkiste lagen zwei alte Sparbücher. Der Finder darf sich eines aussuchen und bekommt die Zinsen für ein Jahr. Er will das mit dem höheren Zinssatz. Moment!',
     schritte: [
-      frag('npc-wb-hafenkontor', 'Lies mit Kontorist Herrn Frachtbrief die Sparbücher.', 'Buch eins: 1 000 Euro zu 2 Prozent. Buch zwei: 500 Euro zu 3 Prozent. Drei ist mehr als zwei, also Buch zwei. Oder?'),
+      frag('npc-wb-hafenkontor', 'Lies mit Kontorist Herrn Frachtbrief die Sparbücher.', 'Buch eins: 1000 Euro zu 2 Prozent. Buch zwei: 500 Euro zu 3 Prozent. Drei ist mehr als zwei, also Buch zwei. Oder?'),
       knobel('npc-wb-supermarkt', 'M06-PROP-03', 'Rechne mit Filialleiterin Frau Regal Prozente.', 'Zwanzig Prozent auf eine Gurke sind auch weniger als fünf Prozent auf einen Kühlschrank. Rechnen wir nach!'),
       rechne('M07-ZIN-01 M06-PROP-03', 'Vergleiche mit Herrn Zins die Angebote.', 'Nie nur auf den Prozentsatz schauen! Das Kapital zählt genauso. Rechne noch zwei Aufgaben mit mir.'),
     ],
-    finale: ['2 Prozent von 1 000 Euro sind 20 Euro. 3 Prozent von 500 Euro sind nur 15 Euro.', 'Der kleinere Zinssatz bringt hier mehr Zinsen. Der Finder hat mich zum Fischbrötchen eingeladen.'],
+    finale: ['2 Prozent von 1000 Euro sind 20 Euro. 3 Prozent von 500 Euro sind nur 15 Euro.', 'Der kleinere Zinssatz bringt hier mehr Zinsen. Der Finder hat mich zum Fischbrötchen eingeladen.'],
     abschluss: 'Zwei Sparbücher: 2 Prozent schlagen 3 Prozent!',
     rueckblick: 'Ein Finder wollte das Sparbuch mit 3 Prozent. Die 2 Prozent auf das größere Kapital brachten aber 20 statt 15 Euro Zinsen.',
   },
@@ -378,7 +378,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
   },
   'wurzelburg-frau-scheitel': {
     titel: 'Der tiefste Punkt',
-    einleitung: 'Der Trainer hat die Tauchbahn seines Teams als Term notiert: x minus 3 zum Quadrat plus 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?',
+    einleitung: 'Der Trainer hat die Tauchbahn seines Teams als Term notiert: die Klammer x minus 3 zum Quadrat, dazu plus 2. Das ist der Abstand zum Seegrund in Metern. Wird das etwa gefährlich?',
     schritte: [
       frag('npc-wb-sprungturm', 'Frag Trainer Herrn Köpper nach der Tauchbahn.', 'x ist die Zeit in Sekunden. Am Anfang sind es 11 Meter bis zum Grund, nach einer Sekunde nur noch 6. Geht das so weiter? Dann rumst es!'),
       knobel('npc-wb-leuchtturm', 'M08-EXT-01', 'Lies mit Leuchtturmwärterin Frau Blink Extremwerte ab.', 'Mein höchster Punkt ist oben, eurer ist unten. In der Scheitelform stehen beide schon da. Man muss nur hinsehen!'),

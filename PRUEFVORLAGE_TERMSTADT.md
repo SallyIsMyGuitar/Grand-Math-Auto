@@ -6,7 +6,7 @@
 
 ### Herr Ziffer: „Das schnellste Gerücht der Stadt“
 
-**Einleitung:** Auf dem Pausenhof heißt es, morgen sei schulfrei. Das stimmt nicht! Heute früh wusste es erst ein einziges Kind. Wie viele glauben es inzwischen?
+**Einleitung:** Auf dem Pausenhof heißt es, morgen sei schulfrei. Das stimmt nicht! Heute früh wusste es erst ein einziges Kind. Wie viele Kinder haben es in der fünften Pause neu gehört?
 
 1. Frag Hausmeister Herrn Schlüsselbund, wie sich das Gerücht verbreitet. (Hausmeister Herr Schlüsselbund (Schulzentrum))  
    „Jeder, der es neu hört, erzählt es in der nächsten Pause genau drei anderen. Fünf Pausen hatten wir heute. Dreimal fünf, also 15 Kinder. Halb so wild, oder?“

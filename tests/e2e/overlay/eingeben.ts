@@ -51,6 +51,12 @@ export async function eingeben(page: Page, task: MathTask, raw: string, klick = 
     case 'order':
       for (const id of raw.split(',')) await klick(page.locator(`[data-step-id="${id}"]`));
       return;
+    case 'gaps':
+      for (const [i, id] of raw.split(',').entries()) {
+        await klick(ov(page, `gap-${i}`));
+        await klick(page.locator(`[data-card-id="${id}"]`));
+      }
+      return;
     case 'grid':
       for (const p of raw.split(';')) await tippePunkt(page, task, ...(p.split('|').map(Number) as [number, number]));
       return;
