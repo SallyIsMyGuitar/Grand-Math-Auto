@@ -158,6 +158,9 @@ function roofItems(r: RectSpec, s: BuildingStyle, ridge: 'h' | 'v'): RenderItem[
   return out;
 }
 
+/** IM-1: Das Riesenrad sitzt etwas über der Dachmitte, damit das Schild darunter frei bleibt. */
+export const RIESENRAD_HOEHER = 12;
+
 /** TG-2: Dachfläche über der Vorderfassade (Grundriss ohne Fassadenstreifen im Süden). */
 export function dachRect(g: RectSpec): RectSpec {
   return { x: g.x, y: g.y, w: g.w, h: g.h - fassadenHoehe(g) };
@@ -285,14 +288,14 @@ export function buildingItems(b: BuildingSpec): RenderItem[] {
     for (let i = 0; i < felder; i++) out.push(polyItem('building', [{ x: cx, y: cy }, punkt(i), punkt(i + 1)], i % 2 ? 0xfbf3de : s.roofColor));
     out.push(circleItem('building', cx, cy, rad * 0.22, shade(s.roofColor, 0.7), { stroke: { color: 0x2e2c36, width: 2 } }));
   }
+  if (features.has('riesenrad')) {
+    // Podest aus Holzbohlen mit dunkler Grube unter dem Rad; Rad, Stützen und Gondeln zeichnet die Szene (IM-1)
+    out.push(rectItem('building', r, 0x7a5434, { stroke: { color: 0x2e2c36, width: 2 } }));
+    for (let y = r.y + 14; y < r.y + r.h - 4; y += 14) out.push(rectItem('building', { x: r.x + 2, y, w: r.w - 4, h: 2 }, 0x4e3524));
+    out.push(circleItem('building', cx, cy - RIESENRAD_HOEHER, Math.min(r.w, r.h) / 2 - 32, shade(s.roofColor, 0.38), { alpha: 0.55 }));
+  }
   if (features.has('windrad')) {
-    const lang = Math.min(g.w, g.h) * 0.62;
-    for (const grad of [-90, 30, 150]) {
-      const a = (grad * Math.PI) / 180;
-      const laengs = { x: Math.cos(a), y: Math.sin(a) };
-      const an = (l: number, q: number): Pt => ({ x: cx + laengs.x * l - laengs.y * q, y: cy + laengs.y * l + laengs.x * q });
-      out.push(polyItem('building', [an(0, -3), an(lang * 0.25, -7), an(lang, -1), an(lang, 1), an(lang * 0.25, 4), an(0, 3)], 0xfbf3de, { stroke: { color: 0x2e2c36, width: 1 } }));
-    }
+    // Nur die Nabe: Der Rotor dreht sich in der Szene (IM-1)
     out.push(circleItem('building', cx, cy, 7, 0xdc3132, { stroke: { color: 0x2e2c36, width: 2 } }));
   }
   if (features.has('silo')) {
@@ -334,7 +337,11 @@ export function buildingDetailItems(b: BuildingSpec): RenderItem[] {
     const w = Math.min(48, r.w - 12);
     out.push(rectItem('detail', { x: cx - w / 2, y: dach.y + dach.h - 4, w, h: 7 }, 0xf7f3e8, { stroke: { color: 0x3a3f45, width: 1 } }));
   }
-  if (s.label && r.w >= 96 && r.h >= 56) out.push(labelItem(dach, s.label, r.w >= 200 ? 12 : 10));
+  if (s.label && r.w >= 96 && r.h >= 56) {
+    // IM-1: Unter bewegten Teilen (Radnabe, Ausleger, Lampe) steht das Schild am unteren Dachrand statt in der Mitte.
+    const verdeckt = (['riesenrad', 'kran', 'leuchtfeuer'] as const).some((f) => features.has(f));
+    out.push(labelItem(verdeckt ? { ...dach, y: dach.y + dach.h - 26, h: 24 } : dach, s.label, r.w >= 200 ? 12 : 10));
+  }
   return out;
 }
 
@@ -539,6 +546,13 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
       out.push(rectItem('prop', { x: raum.x, y: raum.y + raum.h * 0.6, w: raum.w, h: raum.h * 0.4 }, 0x4a86b4, { alpha: 0.75 }));
       out.push(rectItem('prop', { x: cx - 20, y: r.y + r.h - 50, w: 40, h: 34 }, 0xe8e2d2, { stroke: { color: 0x3a3f45, width: 1 } }));
       out.push(rectItem('prop', { x: cx - 14, y: r.y + r.h - 46, w: 28, h: 8 }, 0x2f6b9a));
+      break;
+    }
+    case 'hafenkran': {
+      // Betonsockel im Hafenbecken mit Fendern; Turm und Ausleger bewegt die Szene (IM-1)
+      out.push(rectItem('prop', r, 0xa69e99, { stroke: { color: 0x2e2c36, width: 2 } }));
+      out.push(rectItem('prop', { x: r.x + 5, y: r.y + 5, w: r.w - 10, h: r.h - 10 }, 0xc9c1ba));
+      for (const y of [r.y + 6, r.y + r.h - 14]) out.push(rectItem('prop', { x: r.x - 3, y, w: 4, h: 8 }, 0x2e2c36));
       break;
     }
     case 'muehlrad': {

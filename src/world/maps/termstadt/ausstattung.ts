@@ -78,6 +78,9 @@ export function addAusstattung(k: MapKit, width: number, height: number): void {
   k.decorations.push(
     { id: 'termstadt-muehlrad', kind: 'muehlrad', rect: { x: 648, y: 2150, w: 112, h: 104 } },
     { id: 'termstadt-lastkahn', kind: 'lastkahn', rect: { x: 5846, y: 2896, w: 92, h: 212 } },
+    // IM-1: zwei Hafenkräne auf Sockeln im Becken, sie reichen vom Kai bis zum Frachtschiff
+    { id: 'termstadt-hafenkran-1', kind: 'hafenkran', rect: { x: 5850, y: 2600, w: 44, h: 44 } },
+    { id: 'termstadt-hafenkran-2', kind: 'hafenkran', rect: { x: 5850, y: 2790, w: 44, h: 44 } },
   );
 
   strassenlaternen(k, put, 16, 1.4);

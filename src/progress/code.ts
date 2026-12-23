@@ -17,8 +17,10 @@
 //   CRC-16 über die Nutzdaten (Nullbits auf 16 Bytes)                                                     = 16 Bit
 //   2 Nullbits bis zur vollen Zeichenzahl.
 // Aufbau Version 5 (W2-2, W-E7, veränderliche Länge, Vierergruppen): die 84 Bit der Version 2 (Zahlenheim)
-//   | Inhaltsbits 8 Bit: Zusatz (Begebenheiten und Medaillen), Spielfigur, Termstadt, Achsenburg, Wurzelburg, 3 reservierte
+//   | Inhaltsbits 8 Bit: Zusatz (Begebenheiten und Medaillen), Spielfigur, Termstadt, Achsenburg, Wurzelburg,
+//     Begebenheiten der Welten 2 bis 4 (IM-4), 2 reservierte
 //   | Zusatz 16 Bit wie Version 3 (falls angekündigt) | Spielfigur 18 Bit (falls angekündigt)
+//   | Begebenheiten der Welten 2 bis 4 je 6 Bit, zusammen 18 Bit (IM-4, falls angekündigt)
 //   | je angekündigter Welt ein Block: Lehrkräfte × 5 Bit | besondere Orte | Entdeckungsorte (Längen: `WELT_PLAETZE`)
 //   CRC-16 über die Nutzdaten, Nullbits bis zur nächsten vollen Vierergruppe (20 Bit).
 // Version 5 entsteht nur bei Fortschritt außerhalb Zahlenheims; sonst bleibt der kürzere Code.
@@ -38,6 +40,8 @@ import {
   WELT_LISTEN,
   WELT_PLAETZE,
   weltBegonnen,
+  WELT_BEGEBENHEITEN,
+  begebenheitenVon,
   ZAHLENHEIM_BEGEBENHEITEN,
   ZAHLENHEIM_PLACES,
   ZAHLENHEIM_TEACHERS,
@@ -59,13 +63,16 @@ const ZEICHEN_JE_LAENGE = [BITS_KURZ / 5, BITS_LANG / 5, BITS_FIGUR / 5];
 /** Version 5: Vierergruppen zu 20 Bit; Inhaltsbits beginnen bei Bit 84, der Inhalt bei Bit 92. */
 const BITS_GRUPPE = 20;
 const INHALT_AB = 92;
+/** IM-4: Begebenheiten der Welten 2 bis 4 in Codereihenfolge; Inhaltsbit 89. */
+const WELTEN_BEGEBENHEITEN: readonly string[] = BLOCK_WELTEN.flatMap((w) => WELT_BEGEBENHEITEN[w]);
+const BITS_BEGEBENHEITEN = WELTEN_BEGEBENHEITEN.length;
 const blockBits = (w: BlockWelt): number => WELT_PLAETZE[w].teachers * 5 + WELT_PLAETZE[w].specialPlaces + WELT_PLAETZE[w].discoveryPlaces;
 const gerundet = (bits: number): number => Math.ceil(bits / BITS_GRUPPE) * BITS_GRUPPE;
 /** Zeichenzahl eines Codes der Version 5 je Kombination der Inhaltsbits. */
 const LAENGEN_V5: ReadonlySet<number> = new Set(
   Array.from({ length: 32 }, (_x, m) => m)
     .filter((m) => m >= 4) // mindestens ein Weltblock
-    .map((m) => gerundet(INHALT_AB + (m & 1 ? 16 : 0) + (m & 2 ? 18 : 0) + BLOCK_WELTEN.reduce((n, w, i) => n + (m & (4 << i) ? blockBits(w) : 0), 0) + 16) / 5),
+    .flatMap((m) => [0, BITS_BEGEBENHEITEN].map((beg) => gerundet(INHALT_AB + beg + (m & 1 ? 16 : 0) + (m & 2 ? 18 : 0) + BLOCK_WELTEN.reduce((n, w, i) => n + (m & (4 << i) ? blockBits(w) : 0), 0) + 16) / 5)),
 );
 const laengeMoeglich = (n: number): boolean => ZEICHEN_JE_LAENGE.includes(n) || LAENGEN_V5.has(n);
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -101,7 +108,7 @@ export function crc16(bytes: readonly number[]): number {
 }
 
 function brauchtVersion3(state: ProgressState): boolean {
-  return BELOHNUNGSSPIELE.some((id) => (state.medaillen?.[id] ?? 0) > 0) || (state.begebenheiten?.length ?? 0) > 0;
+  return BELOHNUNGSSPIELE.some((id) => (state.medaillen?.[id] ?? 0) > 0) || begebenheitenVon(state, 'zahlenheim').length > 0;
 }
 
 function pushTeacher(bits: number[], t: TeacherProgress): void {
@@ -140,6 +147,7 @@ function payloadBits(state: ProgressState): number[] {
   const welten = BLOCK_WELTEN.filter((w) => weltBegonnen(state, w));
   const zusatz = brauchtVersion3(state);
   const figur = eigeneFigur(state.figur);
+  const begebenheiten = WELTEN_BEGEBENHEITEN.some((b) => state.begebenheiten?.includes(b));
   const version = welten.length > 0 ? 5 : figur ? 4 : zusatz ? 3 : 2;
   pushBits(bits, version, 8);
   pushBits(bits, Math.max(0, Math.min(MAX_XP, Math.floor(state.xp))), 20);
@@ -147,9 +155,10 @@ function payloadBits(state: ProgressState): number[] {
   for (const p of ZAHLENHEIM_PLACES) bits.push(state.places.includes(p) ? 1 : 0);
   bits.push(state.volltreffer ? 1 : 0, 0, 0, 0);
   if (version === 5) {
-    bits.push(zusatz ? 1 : 0, figur ? 1 : 0, ...BLOCK_WELTEN.map((w) => (welten.includes(w) ? 1 : 0)), 0, 0, 0);
+    bits.push(zusatz ? 1 : 0, figur ? 1 : 0, ...BLOCK_WELTEN.map((w) => (welten.includes(w) ? 1 : 0)), begebenheiten ? 1 : 0, 0, 0);
     if (zusatz) pushZusatz(bits, state);
     if (figur) pushFigur(bits, state);
+    if (begebenheiten) for (const b of WELTEN_BEGEBENHEITEN) bits.push(state.begebenheiten?.includes(b) ? 1 : 0);
     for (const w of welten) pushWelt(bits, state, w);
     return bits;
   }
@@ -276,11 +285,12 @@ function leseFigur(bits: readonly number[], pos: number): FigurWahl | null {
 
 /** Version 5; null, wenn Länge, Prüfsumme oder reservierte Bits nicht stimmen. */
 function decodeVersion5(bits: readonly number[]): DecodeResult | null {
-  if (readBits(bits, 81, 3) !== 0 || readBits(bits, 89, 3) !== 0) return null;
+  if (readBits(bits, 81, 3) !== 0 || readBits(bits, 90, 2) !== 0) return null;
   const mitZusatz = bits[84] === 1;
   const mitFigur = bits[85] === 1;
+  const mitBegebenheiten = bits[89] === 1;
   const welten = BLOCK_WELTEN.filter((_w, i) => bits[86 + i] === 1);
-  const laenge = INHALT_AB + (mitZusatz ? 16 : 0) + (mitFigur ? 18 : 0) + welten.reduce((n, w) => n + blockBits(w), 0);
+  const laenge = INHALT_AB + (mitZusatz ? 16 : 0) + (mitFigur ? 18 : 0) + (mitBegebenheiten ? BITS_BEGEBENHEITEN : 0) + welten.reduce((n, w) => n + blockBits(w), 0);
   if (welten.length === 0 || gerundet(laenge + 16) !== bits.length) return null;
   if (readBits(bits, laenge, 16) !== payloadCrc(bits.slice(0, laenge)) || bits.slice(laenge + 16).some((b) => b !== 0)) return null;
 
@@ -296,6 +306,11 @@ function decodeVersion5(bits: readonly number[]): DecodeResult | null {
     if (!figur) return null;
     state = { ...state, figur };
     pos += 18;
+  }
+  if (mitBegebenheiten) {
+    const start = pos;
+    state = { ...state, begebenheiten: [...(state.begebenheiten ?? []), ...WELTEN_BEGEBENHEITEN.filter((_b, i) => bits[start + i] === 1)] };
+    pos += BITS_BEGEBENHEITEN;
   }
   const teachers = { ...state.teachers };
   const places = [...state.places];

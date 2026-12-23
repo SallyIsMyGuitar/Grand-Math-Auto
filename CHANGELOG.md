@@ -28,6 +28,34 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - Spezialmissionen: Drei Geschichten in Wurzelburg schreiben Terme mit Klammern statt mehrdeutig in Worten, zum Beispiel (x − 3)² + 2.
 - Menü: Bei laufender Spezialmission steht dort, dass sie nach einem Weltwechsel oder Neuladen von vorn beginnt.
 - Tests: `navi.test.ts` prüft alle Räume aller vier Welten auf dem Weg zur Person und zum Ausgang; `missions-szenen.test.ts` verlangt für jede Person der Welten 2 bis 4 eine Szene; die Eingabehilfe `antworten` tippt auch Intervalle mit ∞.
+## Unveröffentlicht – Begebenheiten in den Welten 2 bis 4 (IM-4, 23.12.2026)
+- Je sechs kleine Erlebnisse ohne Mathematik in Termstadt, Achsenburg und Wurzelburg, je einmalig 20 XP. Texte zur Abnahme in `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`.
+- Neue Fundstücke: Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer.
+- Abenteuerbuch: Begebenheiten aller begonnenen Welten mit Angabe der Welt.
+- Spielstandscode Version 5: Zusatzblock mit 18 Bit, nur wenn eine solche Begebenheit erledigt ist. Ältere Codes laden unverändert.
+- Tests: `begebenheiten-welten.test.ts`.
+
+## Unveröffentlicht – Achsenburg und Wurzelburg beleben (IM-3, 23.12.2026)
+- Jahrmarkt und Kirmes: Besucherinnen und Besucher, umlagerte Stände, blinkende Lichterketten.
+- Achsenburg: Weinlese mit sechs Personen und Lesekörben, Schafe am Burgberg, Nebel am Westhang, Ruderboote auf dem Baggersee.
+- Wurzelburg: acht scheue Rehe, fallendes Laub und Nebel im Wurzelwald, Kühe auf der Hochebene, pflügender Traktor, Segelboote, Möwen am Leuchtturm, Badezone am Strand.
+- 44 Häuser in den gleichförmigen Blöcken weichen Bauerngärten, Spielhöfen, Obstwiesen und Innenhöfen.
+- Tests: `stimmung.test.ts`.
+
+## Unveröffentlicht – Termstadt: Fähre, Hafen, Badesee (IM-2, 23.12.2026)
+- Fähre im Osten über den Fluss: An den Anlegern bei Nord- und Südufer durch Draufgehen einsteigen und sichtbar übersetzen. Wer drüben wartet, wird abgeholt.
+- Frachtkahn und Ausflugsboot fahren unter den drei Brücken hindurch und lassen der Fähre die Vorfahrt.
+- Hafen: Frachter unter den Kränen, sechs kreisende Möwen, ein Vogelschwarm am Kai. Vogelschwärme auch auf x-Platz, Bahnhofplatz und im Siedlungspark.
+- Badesee: drei Ruderboote, Badezone mit Bojen und drei Badegästen; die Enten bleiben im Nordwesten.
+- Tests: `fluss.test.ts`.
+
+## Unveröffentlicht – Bewegte Wahrzeichen in den Welten 2 bis 4 (IM-1, 23.12.2026)
+- Termstadt: Das Mühlrad dreht sich, zwei Hafenkräne schwenken Kisten zwischen Kai und Becken.
+- Achsenburg: Karussell mit acht Pferden dreht sich, das Förderband trägt Kies vom Förderturm zur Halde.
+- Wurzelburg: Riesenrad mit zwölf Gondeln, Karussell, neun Windräder, Steinbruchkran und umlaufender Lichtkegel am Leuchtturm.
+- Reine Darstellung aus den Simulationsschritten: Kollision, Wege, Aufträge und Spielstand unverändert. Bei „Bewegung reduzieren“ stehen die Wahrzeichen still.
+- Bildprompts für die zwölf endgültigen Porträts (IM-5): `docs/portraets/im5-portraet-prompts.md`.
+- Tests: `wahrzeichen.test.ts`.
 
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
 - T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.

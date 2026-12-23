@@ -164,20 +164,20 @@ function bebauung(k: StadtBau): void {
   // Altstadt am Ursprung
   k.haus('rathaus', A, 'rathaus', 3408, 1968, 160, 336, 'Rathaus');
   k.haus('kaufhaus', A, 'kaufhaus', 3728, 1968, 288, 336, 'Kaufhaus');
-  k.block('alt-nw', A, 2464, 1968, 2816, 2672, 2, 3, { bauart: 'buergerhaus' });
-  k.block('alt-n', A, 2896, 1968, 3248, 2672, 2, 3, { bauart: 'buergerhaus', ...nr });
+  k.block('alt-nw', A, 2464, 1968, 2816, 2672, 2, 3, { bauart: 'buergerhaus', gaerten: [[1, 1]] });
+  k.block('alt-n', A, 2896, 1968, 3248, 2672, 2, 3, { bauart: 'buergerhaus', ...nr, gaerten: [[1, 0]] });
   k.haus('cafe', A, 'laden', 3056, 2832, 192, 160, 'Zum Steigungsdreieck');
   k.haus('baeckerei', A, 'laden', 2896, 2832, 112, 160, 'Bäckerei', { module: 'baeckerei' });
-  k.block('alt-sw', A, 2464, 2832, 2816, 3536, 2, 3, { bauart: 'buergerhaus' });
+  k.block('alt-sw', A, 2464, 2832, 2816, 3536, 2, 3, { bauart: 'buergerhaus', gaerten: [[1, 0]] });
   k.block('alt-s', A, 2896, 3168, 3568, 3536, 3, 2, { bauart: 'buergerhaus', ...nr });
   k.haus('kirche', A, 'kirche', 3744, 3168, 288, 176, 'Kirche');
   k.block('alt-so', A, 3744, 3392, 4400, 3536, 3, 1, { bauart: 'buergerhaus', ...nr });
   k.haus('bibliothek', A, 'amt', 4096, 3168, 304, 176, 'Bibliothek');
   k.block('alt-o1', A, 4064, 1968, 4400, 2672, 1, 3, { bauart: 'buergerhaus', ...nr });
-  k.block('alt-o2', A, 4496, 1968, 4832, 2672, 2, 3, { bauart: 'buergerhaus' });
+  k.block('alt-o2', A, 4496, 1968, 4832, 2672, 2, 3, { bauart: 'buergerhaus', gaerten: [[1, 0]] });
   k.haus('apotheke', A, 'laden', 4048, 2832, 160, 224, 'Apotheke');
   k.haus('buchladen', A, 'laden', 4256, 2832, 144, 224, 'Buchladen');
-  k.block('alt-o3', A, 4496, 2832, 4832, 3536, 2, 3, { bauart: 'buergerhaus' });
+  k.block('alt-o3', A, 4496, 2832, 4832, 3536, 2, 3, { bauart: 'buergerhaus', gaerten: [[1, 1]] });
 
   // Bahnhofsviertel
   const B = 'schul_wohnviertel';
@@ -185,9 +185,9 @@ function bebauung(k: StadtBau): void {
   k.haus('gueterbahnhof', B, 'halle', 336, 1296, 240, 480, 'Güterbahnhof');
   k.haus('sparkasse', B, 'amt', 1184, 720, 256, 192, 'Bank');
   k.haus('hotel', B, 'kaufhaus', 1184, 976, 256, 208, 'Hotel Nullstelle');
-  k.block('bhf-no', B, 1568, 720, 2336, 1184, 3, 2);
-  k.block('bhf-sw', B, 784, 1312, 1440, 1840, 3, 2);
-  k.block('bhf-so', B, 1568, 1312, 2336, 1840, 3, 2);
+  k.block('bhf-no', B, 1568, 720, 2336, 1184, 3, 2, { gaerten: [[1, 1]] });
+  k.block('bhf-sw', B, 784, 1312, 1440, 1840, 3, 2, { gaerten: [[0, 1]] });
+  k.block('bhf-so', B, 1568, 1312, 2336, 1840, 3, 2, { gaerten: [[1, 0]] });
 
   // Burgberg
   const G = 'gruener_ortsrand';
@@ -230,15 +230,15 @@ function bebauung(k: StadtBau): void {
   // Baggersee und Kieswerk
   const W = 'gewerbegebiet';
   k.haus('kieswerk', W, 'werk', 1872, 3712, 416, 208, 'Kieswerk');
-  k.haus('foerderturm', W, 'turm', 2224, 4000, 96, 96, 'Förderturm', { roofColor: 0x6f7478 });
+  k.haus('foerderturm', W, 'turm', 2224, 4000, 96, 96, 'Förderturm', { roofColor: 0x6f7478, features: ['turm', 'foerderband'] });
   k.haus('gaertnerei', W, 'modern', 1936, 4496, 352, 192, 'Gärtnerei');
 
   // Stadtpark und Sportplatz
   k.haus('buehne', F, 'huette', 2736, 4400, 256, 112, 'Bühne');
   k.haus('parkcafe', F, 'laden', 3328, 3760, 192, 144, 'Parkcafé');
   k.haus('sportheim', F, 'vereinsheim', 4080, 4336, 336, 160, 'Sportheim');
-  k.block('park-w', F, 3136, 4400, 3568, 4784, 2, 2);
-  k.block('park-o', F, 3728, 4592, 4832, 4784, 5, 1);
+  k.block('park-w', F, 3136, 4400, 3568, 4784, 2, 2, { gaerten: [[0, 1]] });
+  k.block('park-o', F, 3728, 4592, 4832, 4784, 5, 1, { gaerten: [[0, 2]] });
 
   // Gewerbegebiet
   k.haus('fliesenhandel', W, 'halle', 5008, 3696, 608, 288, 'Fliesenhandel');
@@ -247,12 +247,12 @@ function bebauung(k: StadtBau): void {
   k.block('lager-o', W, 5808, 4304, 6512, 4784, 2, 2, { bauart: 'halle' });
 
   // Häuser außerhalb des Rings
-  k.block('rand-w1', B, 336, 1936, 624, 2624, 1, 3);
-  k.block('rand-w2', W, 336, 2880, 624, 4784, 1, 7);
-  k.block('rand-s1', F, 848, 4944, 3520, 5136, 9, 1);
-  k.block('rand-s2', W, 3776, 4944, 6496, 5136, 9, 1);
-  k.block('rand-o1', B, 6672, 1968, 6960, 2624, 1, 3);
-  k.block('rand-o2', W, 6672, 2880, 6960, 4784, 1, 7);
+  k.block('rand-w1', B, 336, 1936, 624, 2624, 1, 3, { gaerten: [[1, 0]] });
+  k.block('rand-w2', W, 336, 2880, 624, 4784, 1, 7, { gaerten: [[2, 0], [5, 0]] });
+  k.block('rand-s1', F, 848, 4944, 3520, 5136, 9, 1, { gaerten: [[0, 2], [0, 6]] });
+  k.block('rand-s2', W, 3776, 4944, 6496, 5136, 9, 1, { gaerten: [[0, 3], [0, 7]] });
+  k.block('rand-o1', B, 6672, 1968, 6960, 2624, 1, 3, { gaerten: [[1, 0]] });
+  k.block('rand-o2', W, 6672, 2880, 6960, 4784, 1, 7, { gaerten: [[1, 0], [4, 0]] });
 }
 
 function verkehr(k: StadtBau): void {
@@ -296,6 +296,7 @@ function ausstattung(k: StadtBau): void {
   a.put('klettergeruest', 3440, 4190, 48, 48);
 
   a.laternen();
+  a.gaertenEinrichten();
   // Bäume
   a.hain({ x: 2448, y: 704, w: 832, h: 656 }, 128, 0.6);
   a.hain({ x: 2448, y: 1376, w: 1152, h: 470 }, 120, 0.55);

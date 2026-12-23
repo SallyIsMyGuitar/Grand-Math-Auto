@@ -13,6 +13,9 @@ import { fahrzeugArtBild } from '../pixelArt/frames';
 import { ZugView } from './zugView';
 import { GlattFahrzeug } from '../glatt/glattFahrzeuge';
 import { ReaktionenView, type KindFactory } from './reaktionenView';
+import type { TierArt } from '../../leben';
+import { passantBild } from '../pixelArt/passanten';
+import { StimmungView } from './stimmungView';
 import { TIER_SKALA, TIER_VARIANTEN, ensureTierTexturen, tierBild, tierTextur } from './tierTexturen';
 
 const FURCHEN_TIEFE = 0.5;
@@ -68,6 +71,8 @@ class TraktorView {
 export class LebenView {
   private readonly traktoren: TraktorView[];
   private readonly tiere: Phaser.GameObjects.Image[];
+  private readonly personen: (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics)[];
+  private readonly stimmung: StimmungView;
   private readonly zug: ZugView | null;
   private readonly reaktionen: ReaktionenView;
 
@@ -76,8 +81,10 @@ export class LebenView {
     ensureTierTexturen(scene);
     this.traktoren = leben.traktoren.map((t) => new TraktorView(scene, t, glatt));
     this.tiere = leben.tiere.tiere.map((t, i) =>
-      scene.add.image(0, 0, tierTextur(t.art, i % TIER_VARIANTEN[t.art]), 'steh').setScale(TIER_SKALA).setDepth(t.art === 'ente' ? 1 : TIER_TIEFE),
+      scene.add.image(0, 0, tierTextur(t.art as TierArt, i % TIER_VARIANTEN[t.art as TierArt]), 'steh').setScale(TIER_SKALA).setDepth(t.art === 'ente' ? 1 : TIER_TIEFE),
     );
+    this.personen = leben.personen.tiere.map((_, i) => (kind ? kind(5 + i * 7) : scene.add.graphics().fillStyle(0xf8b425, 1).fillCircle(0, 0, 7)).setDepth(TIER_TIEFE));
+    this.stimmung = new StimmungView(scene, spec.id);
     this.zug = leben.zug && uebergang ? new ZugView(scene, leben.zug, uebergang) : null;
     this.reaktionen = new ReaktionenView(scene, spec, leben.voegel, leben.fische, kind);
   }
@@ -87,6 +94,12 @@ export class LebenView {
     for (const v of this.traktoren) v.update();
     this.zug?.update(steps);
     this.reaktionen.update(steps, sicht);
+    this.stimmung.update(steps, sicht);
+    this.leben.personen.tiere.forEach((q, i) => {
+      const g = this.personen[i];
+      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));
+      else g?.setPosition(q.x, q.y);
+    });
     this.leben.tiere.tiere.forEach((t, i) => {
       const g = this.tiere[i];
       if (!g) return;
@@ -94,7 +107,7 @@ export class LebenView {
       // Nur deutlich nach links oder rechts wechselt die Blickrichtung; senkrecht bleibt die letzte.
       if (c < -0.2) g.setFlipX(true);
       else if (c > 0.2) g.setFlipX(false);
-      g.setPosition(Math.round(t.x * 4) / 4, Math.round(t.y * 4) / 4).setFrame(tierBild(t.art, t.moving, t.walked, steps, i));
+      g.setPosition(Math.round(t.x * 4) / 4, Math.round(t.y * 4) / 4).setFrame(tierBild(t.art as TierArt, t.moving, t.walked, steps, i));
     });
   }
 }

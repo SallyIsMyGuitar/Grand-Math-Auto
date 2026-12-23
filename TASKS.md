@@ -47,6 +47,10 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
+| Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen, auch auf dem iPad (Bildrate am Riesenrad und im Windpark) | `LEBENDIGE_WELT.md` 13 |
+| Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen; Einstieg in die Fähre per Joystick auf dem iPad | `LEBENDIGE_WELT.md` 13.2 |
+| Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen; Bildrate auf dem iPad an Kirmes und Wurzelwald | `LEBENDIGE_WELT.md` 13.3 |
+| Abnahme IM-4 | Texte und fiktive Namen der 18 Begebenheiten in den Welten 2 bis 4 | `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md` |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt
@@ -57,7 +61,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Termstadt auf dem iPad prüfen | Grafikspeicher und Bildrate der größeren Karte | `WORLD_TERMSTADT.md` 3 |
 | Aufträge Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | Aufgaben sind fachlich freigegeben (FF-F4); offen sind Auftragstexte und Vernetzungseinstufung W2-E7, bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
 | Gebäude, Orte, Spezialmissionen abnehmen (W2-7, W2-8) | Texte, Personenaufträge und zwölf Geschichten prüfen; bis dahin nur vorläufig angeboten (W2-E10) | `PRUEFVORLAGE_TERMSTADT.md` |
-| Offen aus W2-7 und W2-9 | eigene Begebenheiten und Belohnungsspiele, Fähre | `WORLD_TERMSTADT.md` 11 |
+| Offen aus W2-7 und W2-9 | eigene Belohnungsspiele | `WORLD_TERMSTADT.md` 11 |
 
 ## Welten 3 und 4 Achsenburg und Wurzelburg
 | Punkt | Worum es geht | Verweis |

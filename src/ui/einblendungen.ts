@@ -9,7 +9,7 @@ import { getTeacher } from '../characters';
 import { BELOHNUNG_TITEL, type ProgressEvent } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
 import { WELT_NAMEN } from '../world/welten';
-import { BEGEBENHEIT_XP, BEGEBENHEITEN } from '../leben/begebenheiten';
+import { ALLE_BEGEBENHEITEN, BEGEBENHEIT_XP } from '../leben/begebenheiten';
 
 export const EINBLENDUNG_DAUER_MS = 3000;
 /** BA-4: Längere Texte bleiben länger stehen (Lesetempo jüngerer Kinder, rund 17 Zeichen je Sekunde), höchstens 8 Sekunden. */
@@ -55,7 +55,7 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         out.push({ text: `Freigeschaltet: ${BELOHNUNG_TITEL[e.spiel]}`, zusatz: `Streckenposten: ${belohnungsspiel(e.spiel)?.ort ?? ''}` });
         break;
       case 'begebenheit':
-        out.push({ text: `Begebenheit geschafft: ${BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
+        out.push({ text: `Begebenheit geschafft: ${ALLE_BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
         break;
       case 'master_badge':
         out.push({ text: `Meisterabzeichen ${WELT_NAMEN[e.welt]}!`, zusatz: SICHERN_HINWEIS });

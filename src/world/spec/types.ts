@@ -179,8 +179,14 @@ export type BuildingFeature =
   | 'tor'
   | 'silo'
   | 'fahne'
-  /** Rundes, gestreiftes Dach (Karussell, Riesenrad). */
+  /** Rundes, gestreiftes Dach (Karussell). */
   | 'rondell'
+  /** Aufrecht stehendes Riesenrad auf einem Podest; das Rad dreht sich in der Szene (IM-1). */
+  | 'riesenrad'
+  /** Schwenkender Ausleger, umlaufender Lichtkegel und Förderband: nur bewegte Teile in der Szene (IM-1). */
+  | 'kran'
+  | 'leuchtfeuer'
+  | 'foerderband'
   /** Dreiflügeliger Rotor über dem Turm. */
   | 'windrad'
   /** Sichtbares Holzfachwerk an der Vorderfassade (Wurzelburg). */
@@ -192,7 +198,7 @@ export type BuildingFeature =
   /** Kupferkuppel mit Laterne in der Dachmitte (Achsenburg). */
   | 'kuppel';
 export const BUILDING_FEATURES: readonly BuildingFeature[] = [
-  'schornstein', 'gaube', 'vordach', 'markise', 'schild', 'uhr', 'kreuz', 'turm', 'lichtkuppel', 'tor', 'silo', 'fahne', 'rondell', 'windrad',
+  'schornstein', 'gaube', 'vordach', 'markise', 'schild', 'uhr', 'kreuz', 'turm', 'lichtkuppel', 'tor', 'silo', 'fahne', 'rondell', 'riesenrad', 'kran', 'leuchtfeuer', 'foerderband', 'windrad',
   'fachwerk', 'moos', 'gesims', 'kuppel',
 ];
 
@@ -263,13 +269,15 @@ export type DecorationKind =
   | 'tankdach'
   // Wahrzeichen im Wasser (Termstadt, W2-7)
   | 'lastkahn'
-  | 'muehlrad';
+  | 'muehlrad'
+  /** Sockel eines Hafenkrans; der Ausleger bewegt sich in der Szene (IM-1). */
+  | 'hafenkran';
 export const DECORATION_KINDS: readonly DecorationKind[] = [
   'baum', 'strauch', 'laterne', 'bank', 'marktstand', 'brunnen', 'blumenkuebel', 'fahrradstaender', 'sporttor',
-  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach', 'lastkahn', 'muehlrad',
+  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach', 'lastkahn', 'muehlrad', 'hafenkran',
 ];
 /** Ausstattung, die im Wasser liegen darf; die Kollision bleibt die der Wasserfläche. */
-export const WASSER_AUSSTATTUNG: readonly DecorationKind[] = ['lastkahn', 'muehlrad'];
+export const WASSER_AUSSTATTUNG: readonly DecorationKind[] = ['lastkahn', 'muehlrad', 'hafenkran'];
 
 /**
  * Freihaltebereich um den Spielerstart (px, Radius): Kein Ausstattungsobjekt – auch kein nicht kollidierendes – darf ihn
