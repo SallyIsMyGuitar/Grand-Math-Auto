@@ -242,6 +242,7 @@ export const m06beg02 = familie('M06-BEG-02', 'RS-M6-LB6', 6, [
 // Jahrgangsstufe 7: Potenzen, Winkel, Ortslinien, Ungleichungen, indirekte Proportionalität
 // ---------------------------------------------------------------------------------------------------------------------
 
+const laenge = (s: string): string => `\\lvert\\overline{${s}}\\rvert`;
 const DREIECKE = [['A', 'B', 'C'], ['D', 'E', 'F'], ['P', 'Q', 'R'], ['R', 'S', 'T'], ['K', 'L', 'N']] as const;
 
 export const m07beg01 = familie('M07-BEG-01', 'RS-M7-LB3', 7, [
@@ -331,7 +332,7 @@ export const m07beg01 = familie('M07-BEG-01', 'RS-M7-LB3', 7, [
     'umkreismittelpunkt': (r) => {
       const [p, q, s] = waehle(r, r.pick(DREIECKE), 3) as [string, string, string];
       const strecke = (u: string, v: string): string => (u < v ? `[${u}${v}]` : `[${v}${u}]`);
-      const gleich = (u: string, v: string): string => `\\overline{M${u}} = \\overline{M${v}}`;
+      const gleich = (u: string, v: string): string => `${laenge('M' + u)} = ${laenge('M' + v)}`;
       const g = begruendung(
         [
           ['M liegt auf der Mittelsenkrechten von', `${strecke(p, q)}.`, 'Deshalb gilt', bf(gleich(p, q)), '.'],
@@ -339,14 +340,19 @@ export const m07beg01 = familie('M07-BEG-01', 'RS-M7-LB3', 7, [
           ['Beide Gleichungen zusammen ergeben', bf(gleich(p, s)), '.'],
           ['M liegt also auch auf der', b('Mittelsenkrechten'), 'von', `${strecke(p, s)}.`],
         ],
-        [b('Winkelhalbierenden'), bf(`\\overline{${p}${q}} = \\overline{${q}${s}}`)],
+        [b('Winkelhalbierenden'), bf(`${laenge(p + q)} = ${laenge(q + s)}`)],
       );
       return {
         params: { p, q, s },
         text: `Im Dreieck ${[p, q, s].sort().join('')} schneiden sich die Mittelsenkrechten von ${strecke(p, q)} und ${strecke(q, s)} im Punkt M. Begründe, dass auch die dritte Mittelsenkrechte durch M verläuft.`,
         antwort: g.antwort,
         tipps: ['Jeder Punkt der Mittelsenkrechten ist von den beiden Endpunkten der Strecke gleich weit entfernt.', 'Sind zwei Längen gleich einer dritten, sind sie auch untereinander gleich.'],
-        loesung: g.loesung,
+        loesung: [
+          [`M liegt auf der Mittelsenkrechten von ${strecke(p, q)}. Deshalb gilt:`, gleich(p, q)],
+          [`M liegt auch auf der Mittelsenkrechten von ${strecke(q, s)}. Deshalb gilt:`, gleich(q, s)],
+          ['Beide Gleichungen zusammen ergeben:', gleich(p, s)],
+          `M liegt also auch auf der Mittelsenkrechten von ${strecke(p, s)}.`,
+        ],
       };
     },
     'aussenwinkel': (r) => {

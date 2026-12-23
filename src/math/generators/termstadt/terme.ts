@@ -251,7 +251,7 @@ function sachGleichung(rand: RandomSource): ZwDraft {
     const b = rand.int(1, 6) * 2;
     const d = (a - c) * x - b;
     if (d <= 0) return sachGleichung(rand);
-    s = { id: 'zahlenraetsel', x, einheit: null, text: `Subtrahiert man vom ${a}-Fachen einer Zahl ${b}, erhält man dasselbe, wie wenn man zum ${c === 1 ? 'Einfachen' : `${c}-Fachen`} der Zahl ${d} addiert. Berechne die Zahl.`, ansatz: 'x steht für die gesuchte Zahl. Übersetze beide Seiten der Aussage in Terme.', gleichung: `${a}x - ${b} = ${kx(c)} + ${d}`, schritte: [`${a - c}x = ${b + d}`, `x = ${x}`], satz: `Die gesuchte Zahl ist ${x}.` };
+    s = { id: 'zahlenraetsel', x, einheit: null, text: `Subtrahiert man vom ${a}-Fachen einer Zahl ${b}, erhält man dasselbe, wie wenn man ${c === 1 ? 'zur Zahl selbst' : `zum ${c}-Fachen der Zahl`} ${d} addiert. Berechne die Zahl.`, ansatz: 'x steht für die gesuchte Zahl. Übersetze beide Seiten der Aussage in Terme.', gleichung: `${a}x - ${b} = ${kx(c)} + ${d}`, schritte: [`${a - c}x = ${b + d}`, `x = ${x}`], satz: `Die gesuchte Zahl ist ${x}.` };
   } else if (art === 2) {
     const x = rand.int(3, 14);
     const d = rand.int(2, 9);

@@ -266,7 +266,7 @@ Für den Fachkatalog `CURRICULUM_TERMSTADT.md` tatsächlich abgerufen:
 - **Grundlegende Inhalte Mathematik 7 (I)**, Realschule, Stand 15.03.2024, 32 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_07_I_M_Grundlegende%20Inhalte.pdf. Abschnitte: Potenzen S. 2–3, Parallelverschiebung S. 4–10, Dreiecke S. 11–13, Raumgeometrie S. 14–18, Ortslinien S. 19–23, Terme S. 24–25, Proportionalitäten S. 26–30, Daten S. 31–32.
 - **Fachlehrpläne Mathematik 7 (I) und 7 (II/III)**, Realschule: https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg1 und https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg2-3 – nur die Lernbereiche und Kompetenzerwartungen in Kurzform ausgewertet (für die Schnittmenge und die Kandidaten EZ7).
 
-**Prüfumfang:** Beide PDFs wurden vollständig als Text ausgelesen; die Abschnitte Potenzen, Terme und Gleichungen, Proportionalitäten und Daten wurden maschinell zwischen I und II/III verglichen (wortgleich). Formeln und Abbildungen wurden nur über den ausgelesenen Text geprüft, **nicht visuell** am PDF; eine visuelle Sichtprüfung wie beim Quellenabgleich 09.12.2026 steht aus. Quellenbefund zum Zentralwert-Beispiel: DECISIONS W2-Q1.
+**Prüfumfang:** Beide PDFs wurden vollständig als Text ausgelesen; die Abschnitte Potenzen, Terme und Gleichungen, Proportionalitäten und Daten wurden maschinell zwischen I und II/III verglichen (wortgleich). Formeln und Abbildungen wurden nur über den ausgelesenen Text geprüft, **nicht visuell** am PDF; die visuelle Sichtprüfung folgte am 23.12.2026 (letzter Abschnitt). Quellenbefund zum Zentralwert-Beispiel: DECISIONS W2-Q1.
 
 ## Verifizierte Quellen W3-0/W4-0 – Achsenburg und Wurzelburg, Jahrgangsstufen 8 und 9 (abgerufen am 21.12.2026)
 Für die Fachkataloge `CURRICULUM_ACHSENBURG.md` und `CURRICULUM_WURZELBURG.md` tatsächlich abgerufen:
@@ -277,4 +277,25 @@ Für die Fachkataloge `CURRICULUM_ACHSENBURG.md` und `CURRICULUM_WURZELBURG.md` 
 - **Grundlegende Inhalte Mathematik 7 (I)** (wie W2-0) für Dreiecke S. 11–13 und Schrägbilder S. 17–18 (WK-E1).
 - **Fachlehrpläne Mathematik 8, 9 und 10, jeweils I und II/III**: https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/8/mathematik/wpfg1 (entsprechend `wpfg2-3`, `/9/`, `/10/`) – Lernbereiche und Kompetenzerwartungen in Kurzform; für Jahrgangsstufe 10 nur die Lernbereichsüberschriften (Abgrenzung: II/III hat quadratische Funktionen in LB 4, Raumgeometrie in LB 2).
 
-**Prüfumfang:** Die vier PDFs der Jahrgangsstufen 8 und 9 wurden als Text ausgelesen und nach Abschnittsgliederung und Beispielen zwischen I und II/III verglichen. Ein Wortvergleich war wegen des Formelsatzes maschinell nicht belastbar. Formeln und Abbildungen wurden **nicht visuell** am PDF geprüft. Kompetenzerwartungen der Fachlehrpläne, die Formeln enthalten, gibt die Lehrplanseite nicht als Text aus; sie sind nicht ausgewertet (u. a. erste Kompetenzerwartung zu Termen in 8, Gleichungssysteme in 9). Keine Kompetenz ist durch diese Quellenprüfung fachlich freigegeben.
+**Prüfumfang:** Die vier PDFs der Jahrgangsstufen 8 und 9 wurden als Text ausgelesen und nach Abschnittsgliederung und Beispielen zwischen I und II/III verglichen. Ein Wortvergleich war wegen des Formelsatzes maschinell nicht belastbar. Formeln und Abbildungen wurden erst am 23.12.2026 visuell geprüft (letzter Abschnitt). Kompetenzerwartungen der Fachlehrpläne, die Formeln enthalten, gibt die Lehrplanseite nicht als Text aus; sie wurden erst am 23.12.2026 ausgewertet (u. a. erste Kompetenzerwartung zu Termen in 8, Gleichungssysteme in 9). Keine Kompetenz ist durch diese Quellenprüfung fachlich freigegeben.
+
+## Visueller Abgleich der Jahrgangsstufen 7 bis 9 (LA-1, 23.12.2026)
+Geprüft wurden dieselben PDFs wie in W2-0 und W3-0/W4-0, jetzt als Seitenbilder einschließlich Formeln und Abbildungen.
+
+| Dokument | Umfang |
+|---|---|
+| Grundlegende Inhalte 7, 8, 9 (II/III) | alle 62 Seiten angesehen |
+| Grundlegende Inhalte 7, 8, 9 (I) | alle Seiten mit gemeinsamem Inhalt; nahezu bildgleiche Seiten über einen Bildvergleich mit II/III zugeordnet |
+| Fachlehrpläne 7, 8, 9 (I und II/III) | Kompetenzerwartungen und Inhalte einschließlich der Formeln, die bisher als nicht lesbar galten |
+
+**Nicht angesehen**, weil nur Gruppe I: GI 7 I S. 14–16 und 23, GI 8 I S. 5–10, GI 9 I S. 5, 8, 9, 15, 16 und 21–31.
+
+**Ergebnis:** Die Kataloge GW7, GW8 und GW9 stimmen mit dem gemeinsamen Inhalt überein. Drei Zeilen waren unvollständig formuliert und sind ergänzt: GW9-04 (√(aⁿ)), GW9-06 (Fixgeraden), GW9-18 (direkte Proportionalität von u und d). Bisher nicht geübte Teilaspekte decken die Familien `M07-ERG-01`, `M08-ERG-01` und `M09-ERG-01` ab (Abnahme offen).
+
+**Einzelbefunde**
+- EZ9-02 (Ähnlichkeit) steht nur im Fachlehrplan 9 I. Nach N23 gehört sie nicht ins Spiel.
+- GI 7 S. 3 druckt Exa, Peta, Deka, Piko, Femto und Atto grau. `M07-ZEH-01` fragt Piko schon auf Niveau 1, Exa bis Atto ab Niveau 2. Ob das bleiben soll, entscheidet der Game Director.
+- Das Zentralwert-Beispiel in GI 7 (I und II/III) enthält einen Druckfehler (162 cm statt 163 cm, W2-Q1); er ist nicht ins Spiel übernommen.
+- GW9-16: Der Winkel aus einem Seitenverhältnis wird nicht verlangt, weil er einen Taschenrechner mit Umkehrfunktion braucht.
+
+Der Abgleich mit den Schulbüchern steht aus. Keine Kompetenz ist durch diese Prüfung fachlich freigegeben.

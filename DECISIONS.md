@@ -1919,3 +1919,14 @@ Auftrag des Game Directors vom 22.12.2026: „Arbeite die Befunde ab“ (Review 
 | CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
 | CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |
 | CR-F1 | Der Game Director hat die geänderten Aufgaben zu M01 bis M05 am 22.12.2026 anhand der Vorher/Nachher-Übersicht **fachlich abgenommen** („passt“): `M05-GW-08` (Schrägbilder), `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen` und den Eingabehinweis an Zahlfeldern. Der Status anderer Kompetenzen ändert sich nicht. | `CURRICULUM.md`, Projektordner `review/` |
+
+## Lehrplanabgleich und Begründungsaufgaben (LA, 23.12.2026, Game Director)
+Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier die Punkte 1 bis 4. Keine fachliche Freigabe.
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LA-1 | Umsetzung: Grundlegende Inhalte und Fachlehrpläne 7 bis 9 beider Gruppen visuell abgeglichen. **Empfehlung:** EZ9-02 (Ähnlichkeit) nicht aufnehmen, weil sie nur in Gruppe I steht (N23). | `CURRICULUM_SOURCES.md` letzter Abschnitt |
+| LA-2 | Umsetzung von AF19 (c): Bausteine in die Lücken einer Begründung setzen (`gaps`), fünf Familien für die Jahrgangsstufen 6 bis 9. **Zur Abnahme**, nicht angeboten. | `src/math/generators/begruenden/`, `MATH_VALIDATION.md` |
+| LA-3 | Umsetzung: drei Familien für Teilaspekte des Grundwissens 7 bis 9, die der Abgleich als nicht geübt gezeigt hat. **Zur Abnahme**, nicht angeboten. | `src/math/generators/ergaenzungen.ts` |
+| LA-4 | **Von Claude geändert, zur Abnahme:** In `M07-ALG-02` `zahlenraetsel` heißt es „zur Zahl selbst“ statt „zum Einfachen der Zahl“. Zahlen und Lösung sind gleich. | `src/math/generators/termstadt/terme.ts` |
+| LA-5 | **Von Claude geändert, zur Abnahme:** Durchsicht der 56 Spezialmissionen; alle Rechnungen in den Geschichten stimmen. Angepasst sind drei Sätze (Frage beim Gerücht, zweimal die Klammer im vorgelesenen Term) und die Schreibweise vierstelliger Zahlen nach E-03e. | `src/missions/spezialTermstadt.ts`, `spezialWelten.ts` |

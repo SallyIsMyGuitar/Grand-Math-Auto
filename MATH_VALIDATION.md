@@ -173,3 +173,11 @@ Geprüft wird mit `validateTaskAnswer`; Rohformat und Regeln:
 | `order` | `B,A,C` | Richtig ist jede in `eingabe.zulaessig` hinterlegte Reihenfolge. |
 | `number` mit `eingabe.art = 'bereich'` | Zahl | Schätzen: richtig von `min` bis `max`, Grenzen eingeschlossen. |
 | `number` mit `eingabe.art = 'gegenbeispiel'` | Zahl | Richtig ist jede Zahl der Grundmenge, für die beide Terme verschiedene Werte haben (exakt nachgerechnet). |
+
+## Begründungen mit Lücken und erweitertes Gegenbeispiel (LA-2, 23.12.2026)
+| `answerType` | Rohformat | Regel |
+|---|---|---|
+| `gaps` | `B,A,D` (Kennung des Bausteins je Lücke, in der Reihenfolge der Lücken) | Richtig ist jede in `eingabe.zulaessig` hinterlegte vollständige Belegung. Eine leere Lücke oder ein doppelt gesetzter Baustein → `invalid_input`. |
+| `number` mit `eingabe.art = 'gegenbeispiel'` und `mehrAls` | Zahl | Zusätzlich muss die Zahl größer als `mehrAls` sein, damit sie die Voraussetzung der Behauptung erfüllt. |
+
+Gibt es mehrere schlüssige Belegungen, stehen alle in `zulaessig`; der Aufgabentext weist darauf hin (AK4). Die Musterlösung zeigt die ganze Begründung.
