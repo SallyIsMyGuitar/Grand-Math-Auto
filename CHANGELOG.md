@@ -7,6 +7,8 @@
 - BA-4: Längere Einblendungen bleiben bis zu 8 Sekunden stehen (bisher immer 3 Sekunden).
 - BA-5: Bei „Bewegung reduzieren“ erscheinen Ortsteilname und XP-Zuwachs ohne Bewegung.
 - BA-6: Mia nennt bei der Begrüßung die Steuerung; zwei neue Tipps zu Hilfe und Karte (Texte noch abzunehmen).
+- BA-7: Einführung nur mit Joystick und Tippen durchgespielt. Hervorgehoben werden „Sprechen“ und „Annehmen“ nur noch bei Frau Bruchmann (vorher auch bei Marktständen auf dem Weg); solange Mia spricht, stehen Einblendungen unten statt hinter der Sprechblase; die Sprechblase lässt Menü- und Buchknopf frei.
+- BA-8: Reicht eine Abbildung oder ein Hinweis im Aufgabenfenster unter das Antwortfeld, erscheint die Taste „Mehr anzeigen ▼“ (vorher war auf dem iPad nicht zu sehen, dass es unten weitergeht).
 - Tests: `barrierearmut.test.ts`, `touch/barrierearmut.spec.ts`, `overlay/eingabe-fehlt.spec.ts`.
 
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)

@@ -39,6 +39,8 @@ export interface TutorialHud {
   readonly inWeltenauswahl: boolean;
   /** Erfolgsanimation läuft: Mia wartet mit ihrem Satz. */
   readonly erfolgLaeuft: boolean;
+  /** Anbieter des offenen Dialogs. */
+  readonly openDialogProviderId: string | null;
   einfuehrung: HudEinfuehrung | null;
   setPaused(paused: boolean): void;
   einblenden(items: readonly Einblendung[]): void;
@@ -76,6 +78,8 @@ export class TutorialSteuerung implements HudEinfuehrung {
   private gezeigt: MiaText | null = null;
   private breite = 0;
   private hoehe = 0;
+  /** Spalte mit Menü- und Buchknopf oben rechts: linke Kante und Unterkante (Bildschirm). */
+  private knopfspalte = { links: Infinity, unten: 0 };
   private ziele: HTMLElement[] = [];
   /** In diesem Tab als neues Spiel begonnen: Ersthinweise aktiv. */
   private neuesSpiel = false;
@@ -249,6 +253,7 @@ export class TutorialSteuerung implements HudEinfuehrung {
   destroy(): void {
     for (const f of this.aufraeumen.splice(0)) f();
     this.zieleSetzen([]);
+    this.hudRoot.classList.remove('mia-spricht');
     this.blase?.remove();
     this.ueberspringen?.remove();
     this.tastenHilfe?.remove();
@@ -397,12 +402,17 @@ export class TutorialSteuerung implements HudEinfuehrung {
     if (satz !== this.gezeigt) {
       this.gezeigt = satz;
       blase.hidden = satz === null;
+      this.hudRoot.classList.toggle('mia-spricht', satz !== null);
       if (satz) {
         blase.dataset['schritt'] = this.stand;
         this.text!.textContent = MIA_TEXTE[satz][this.opt.touch ? 'touch' : 'tasten'];
         this.weiterKnopf!.hidden = this.stand !== 'freuen' && this.stand !== 'abschied';
         this.breite = blase.offsetWidth;
         this.hoehe = blase.offsetHeight;
+        const knoepfe = ['menu-button', 'buch-button']
+          .map((id) => this.hudRoot.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect())
+          .filter((k): k is DOMRect => !!k && k.width > 0);
+        this.knopfspalte = { links: Math.min(...knoepfe.map((k) => k.left)), unten: Math.max(0, ...knoepfe.map((k) => k.bottom)) };
       }
     }
     if (satz) this.blaseSetzen(blase);
@@ -418,8 +428,10 @@ export class TutorialSteuerung implements HudEinfuehrung {
     // Steht die Lehrkraft links neben Mia, rückt die Blase nach rechts und verdeckt sie nicht.
     const l = this.lehrkraft();
     const links = !!l && this.mia!.x - l.x > 0 && this.mia!.x - l.x < 90 && Math.abs(this.mia!.y - l.y) < 90;
-    const x = imBild ? klemmen(p.x - (links ? 32 : this.breite / 2), 12, w - this.breite - 12) : (w - this.breite) / 2;
     const y = imBild ? Math.max(12, p.y - this.hoehe - 18) : 84;
+    // Oben rechts bleiben Menü- und Buchknopf frei, auf die Mia zeigt (BA-7).
+    const rechts = y < this.knopfspalte.unten + 8 ? Math.min(w, this.knopfspalte.links) : w;
+    const x = imBild ? klemmen(p.x - (links ? 32 : this.breite / 2), 12, Math.max(12, rechts - this.breite - 12)) : (w - this.breite) / 2;
     blase.classList.toggle('mia-blase--fern', !imBild);
     blase.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     blase.style.setProperty('--zipfel', `${Math.round(klemmen(p.x - x, 30, this.breite - 30))}px`);
@@ -428,7 +440,12 @@ export class TutorialSteuerung implements HudEinfuehrung {
   private hervorhebungen(laufhilfe: boolean): HTMLElement[] {
     const ids: string[] = [];
     if (laufhilfe && this.opt.touch) ids.push('joystick');
-    if (this.stand === 'mitgehen') ids.push(this.hud.isPaused ? 'dialog-accept' : 'action1');
+    // Nur bei Frau Bruchmann: Auf dem Weg stehen Marktstände, deren „Sprechen“ sonst ebenso hervorgehoben würde (BA-7).
+    if (this.stand === 'mitgehen') {
+      const t = this.core.getInteractionTarget();
+      if (this.hud.openDialogProviderId === TUTORIAL_LEHRKRAFT) ids.push('dialog-accept');
+      else if (!this.hud.isPaused && t?.kind === 'provider' && t.provider.id === TUTORIAL_LEHRKRAFT) ids.push('action1');
+    }
     if (this.stand === 'freuen' && !this.hud.isPaused) ids.push('rang-anzeige');
     if (this.stand === 'geschenk') ids.push('buch-button');
     if (this.stand === 'code') ids.push(this.hud.isPaused ? 'menu-save' : 'menu-button');

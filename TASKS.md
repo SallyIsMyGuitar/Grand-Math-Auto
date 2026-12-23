@@ -14,7 +14,7 @@ Stand: 23.12.2026
 | Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
-| Bedienung und Lesbarkeit auf dem iPad | Prüfliste durchgehen; danach BA-1 bis BA-6 und Mias geänderte Sätze abnehmen | `PRUEFLISTE_BEDIENUNG_IPAD.md`, `PRUEFVORLAGE_TUTORIAL.md` |
+| Bedienung und Lesbarkeit auf dem iPad | Prüfliste durchgehen; danach BA-1 bis BA-8 und Mias geänderte Sätze abnehmen | `PRUEFLISTE_BEDIENUNG_IPAD.md`, `PRUEFVORLAGE_TUTORIAL.md` |
 | Einführung mit Mia | Auf einem echten iPad durchspielen (Mias Tempo, Sprechblase, Hervorhebungen, Lesbarkeit) | `SPIELSYSTEM.md` 9a |
 | Navi auf dem iPad | Auftragsleiste, Pfeil und Route einer Spezialmission auf einem echten iPad ansehen (Lesbarkeit, Überdeckung durch Joystick und Daumen) | `SPIELSYSTEM.md` 7.8 |
 | Spezialmissionen als Geschichten | Abläufe, Dialoge, Finale und Rückblicke der acht Geschichten abnehmen (SG-E1 bis SG-E5); danach Generatorszenen an den Aufgabenschritten setzen (SG-E6) | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |

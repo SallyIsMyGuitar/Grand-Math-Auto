@@ -57,3 +57,45 @@ test('Dialog der Lehrkraft und Menü: Hauptaktionen sichtbar, Texte und Tasten g
   await frei(page, 'save-notiert');
   expect(await zuKlein(page), 'Menü').toEqual([]);
 });
+
+// BA-7: Befunde aus dem Durchspielen nur mit Joystick und Tippen.
+const marktVerkaeufer = (page: Page): Promise<{ id: string; x: number; y: number }[]> =>
+  page.evaluate(() => (window as unknown as { __gma: { markt(): { verkaeufer: { id: string; x: number; y: number }[] } } }).__gma.markt().verkaeufer);
+
+test('Einführung: nur Frau Bruchmann wird hervorgehoben, Sprechblase verdeckt weder Einblendung noch Buchknopf', async ({ page }) => {
+  await openGame(page, '?tutorial=an', null);
+  const blase = page.getByTestId('tutorial');
+  await expect(blase).toHaveAttribute('data-schritt', 'ankommen');
+  const getrennt = async (id: string): Promise<void> => {
+    const [a, b] = [(await blase.boundingBox())!, (await page.getByTestId(id).boundingBox())!];
+    expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, `${id} hinter der Sprechblase`).toBe(true);
+  };
+  await expect(page.getByTestId('einblendung')).toBeVisible();
+  await getrennt('einblendung');
+
+  await teleport(page, 2700, 1996);
+  await expect(blase).toHaveAttribute('data-schritt', 'mitgehen', { timeout: 15_000 });
+  // Marktstand auf dem Weg: „Sprechen“ geht, wird aber nicht empfohlen.
+  const stand = (await marktVerkaeufer(page)).find((v) => v.id === 'markt-gewuerze')!;
+  await teleport(page, stand.x, stand.y - 24);
+  await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+  await expect(page.getByTestId('action1')).not.toHaveClass(/tutorial-ziel/);
+  await page.getByTestId('action1').tap();
+  await expect(page.getByTestId('dialog-title')).toContainText('Frau Prise');
+  await expect(page.getByTestId('dialog-accept')).not.toHaveClass(/tutorial-ziel/);
+  await page.getByTestId('dialog-close').tap();
+
+  const p = (await snap(page)).providers.find((q) => q.id === 'frau-bruchmann')!;
+  await teleport(page, p.x, p.y + 24);
+  await expect(page.getByTestId('action1')).toHaveClass(/tutorial-ziel/, { timeout: 15_000 });
+
+  // Schritt „Geschenk“ nach Neuladen im selben Tab: Mia steht neben Frau Bruchmann und zeigt auf das Buch.
+  await page.evaluate(() => sessionStorage.setItem('gma.tutorial', 'geschenk'));
+  await page.reload();
+  await page.getByTestId('welt-1').tap();
+  await expect(blase).toHaveAttribute('data-schritt', 'geschenk', { timeout: 15_000 });
+  await teleport(page, p.x, p.y + 24);
+  await expect(blase).not.toHaveClass(/mia-blase--fern/, { timeout: 15_000 });
+  await getrennt('buch-button');
+  await getrennt('menu-button');
+});
