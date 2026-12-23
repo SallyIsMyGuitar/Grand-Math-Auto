@@ -77,7 +77,7 @@ export interface AnswerInput {
   readonly choice: string | null;
   /** mixed: ganze Zahl (nur Ziffern); `template` true = reiner Bruch statt gemischter Zahl. */
   readonly whole: string;
-  /** fields: Inhalt je Feld (fehlende Einträge = leer) und Nummer des aktiven Felds. */
+  /** fields: Inhalt je Feld (fehlende Einträge = leer) und Nummer des aktiven Felds; gaps: Baustein-ID je Lücke. */
   readonly cells: readonly string[];
   readonly cell: number;
   /** order: IDs in gewählter Reihenfolge; grid: gesetzte Punkte „x|y“. */
@@ -93,6 +93,7 @@ export const EMPTY_SET = '{}';
 export function emptyInput(task: MathTask): AnswerInput {
   if (task.answerType === 'mixed') return { ...EMPTY_INPUT, active: 'whole' };
   if (task.answerType === 'fields' && task.eingabe?.art === 'felder') return { ...EMPTY_INPUT, cells: task.eingabe.werte.map(() => '') };
+  if (task.answerType === 'gaps' && task.eingabe?.art === 'luecken') return { ...EMPTY_INPUT, cells: task.eingabe.zulaessig[0]!.split(',').map(() => '') };
   return EMPTY_INPUT;
 }
 
@@ -239,6 +240,20 @@ function applyCells(input: AnswerInput, action: KeyAction): AnswerInput {
   }
 }
 
+/** Lücken einer Begründung (AF19c): Ein Baustein füllt die aktive Lücke und steht nur an einer Stelle; danach folgt die nächste leere Lücke. */
+function applyGaps(input: AnswerInput, action: KeyAction): AnswerInput {
+  if (action.type === 'char') return input;
+  if (action.type === 'backspace' && input.cells[input.cell] !== '') return { ...input, cells: input.cells.map((c, k) => (k === input.cell ? '' : c)) };
+  if (action.type !== 'pick') return applyCells(input, action);
+  // Erneutes Antippen eines verwendeten Bausteins nimmt ihn aus seiner Lücke.
+  const alt = input.cells.indexOf(action.id);
+  if (alt >= 0) return { ...input, cells: input.cells.map((c, k) => (k === alt ? '' : c)), cell: alt };
+  const cells = input.cells.map((c, k) => (k === input.cell ? action.id : c));
+  const n = cells.length;
+  const naechste = cells.map((_, k) => (input.cell + 1 + k) % n).find((k) => cells[k] === '');
+  return { ...input, cells, cell: naechste ?? input.cell };
+}
+
 /** Schritte ordnen (AF09) und Gitterpunkte setzen (AF07): erneutes Antippen nimmt die Wahl zurück. */
 function applyPicks(input: AnswerInput, action: KeyAction): AnswerInput {
   switch (action.type) {
@@ -264,6 +279,7 @@ export function applyKey(input: AnswerInput, answerType: AnswerType, action: Key
   if (answerType === 'pair' || answerType === 'interval') return applyTwoFields(input, answerType === 'interval', action);
   if (answerType === 'mixed') return applyMixed(input, action);
   if (answerType === 'fields') return applyCells(input, action);
+  if (answerType === 'gaps') return applyGaps(input, action);
   if (answerType === 'order' || answerType === 'grid') return applyPicks(input, action);
   if (answerType === 'solution_set') {
     if (action.type === 'empty_set') return { ...input, text: input.text === EMPTY_SET ? '' : EMPTY_SET };
@@ -287,6 +303,13 @@ export function keyToAction(key: string, answerType: AnswerType): KeyAction | nu
   if (key === 'Backspace') return { type: 'backspace' };
   if (key === 'Delete') return { type: 'clear' };
   if (answerType === 'order' || answerType === 'grid') return null;
+  if (answerType === 'gaps') {
+    // Bausteine tragen Buchstaben; Pfeiltasten wechseln die Lücke.
+    if (/^[a-h]$/i.test(key)) return { type: 'pick', id: key.toUpperCase() };
+    if (key === 'ArrowLeft' || key === 'ArrowUp') return { type: 'step', delta: -1 };
+    if (key === 'ArrowRight' || key === 'ArrowDown') return { type: 'step', delta: 1 };
+    return null;
+  }
   if (key.length === 1 && key >= '0' && key <= '9') return { type: 'char', ch: key };
   if (key === '-' || key === '−') return { type: 'char', ch: '-' };
   // Dezimalpunkt und -komma sind laut Validierungsvertrag gleichwertig; das Feld zeigt einheitlich das Komma.
@@ -327,6 +350,7 @@ export function serialize(input: AnswerInput, answerType: AnswerType): string {
     return input.template ? `${vz}${input.num}/${input.den}` : `${vz}${input.whole}|${input.num}|${input.den}`;
   }
   if (answerType === 'fields') return input.cells.length === 0 || input.cells.includes('') ? '' : input.cells.join(';');
+  if (answerType === 'gaps') return input.cells.length === 0 || input.cells.includes('') ? '' : input.cells.join(',');
   if (answerType === 'order') return input.picks.join(',');
   if (answerType === 'grid') return input.picks.join(';');
   // Zahlenpaar und Intervall: erst vollständig prüfbar, fehlende Teile lassen die Prüftaste gesperrt.

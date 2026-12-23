@@ -447,6 +447,17 @@ export function validateOrderAnswer(raw: string, eingabe: Extract<Eingabe, { art
     : { state: 'incorrect', message: 'Die Reihenfolge stimmt noch nicht. Überlege, was jeder Schritt voraussetzt.' };
 }
 
+/** Prüft eine Begründung mit Lücken „B,A,D“ gegen alle schlüssigen Belegungen (AF19c). */
+export function validateGapsAnswer(raw: string, eingabe: Extract<Eingabe, { art: 'luecken' }>): ValidationResult {
+  const ids = raw.split(',');
+  const bekannt = new Set(eingabe.bausteine.map((b) => b.id));
+  const luecken = eingabe.zulaessig[0]!.split(',').length;
+  if (ids.length !== luecken || new Set(ids).size !== ids.length || ids.some((id) => !bekannt.has(id))) return invalid('Fülle alle Lücken.');
+  return eingabe.zulaessig.includes(raw)
+    ? { state: 'correct', message: 'Richtig!' }
+    : { state: 'incorrect', message: 'Die Begründung ist noch nicht schlüssig. Lies sie mit deinen Bausteinen noch einmal von vorn.' };
+}
+
 /** Termwert eines Polynoms (Koeffizienten aufsteigend) an der Stelle p/q, mit q^grad multipliziert (exakt). */
 function polynomWert(term: readonly number[], x: Rational, grad: number): bigint {
   const [p, q] = [BigInt(x.n), BigInt(x.d)];
@@ -470,10 +481,13 @@ function validateRuleAnswer(raw: string, eingabe: Extract<Eingabe, { art: 'berei
   if ((eingabe.grundmenge === 'N' && (x.d !== 1 || x.n < 1)) || (eingabe.grundmenge === 'Z' && x.d !== 1)) {
     return { state: 'incorrect', message: 'Diese Zahl gehört nicht zur Grundmenge.' };
   }
+  if (eingabe.mehrAls !== undefined && x.n <= eingabe.mehrAls * x.d) {
+    return { state: 'incorrect', message: `Der Wert muss größer als ${eingabe.mehrAls} sein, damit die Voraussetzung der Behauptung erfüllt ist.` };
+  }
   const grad = Math.max(eingabe.term1.length, eingabe.term2.length) - 1;
   return polynomWert(eingabe.term1, x, grad) !== polynomWert(eingabe.term2, x, grad)
     ? { state: 'correct', message: 'Richtig!' }
-    : { state: 'incorrect', message: 'Für diese Zahl haben beide Terme denselben Wert. Suche eine andere Zahl.' };
+    : { state: 'incorrect', message: eingabe.mehrAls === undefined ? 'Für diese Zahl haben beide Terme denselben Wert. Suche eine andere Zahl.' : 'Mit diesem Wert stimmt die Behauptung. Suche einen anderen Wert.' };
 }
 
 /** Prüft eine Antwort im Validatorformat gegen eine Aufgabe (alle Antworttypen). */
@@ -498,6 +512,8 @@ export function validateTaskAnswer(raw: string, task: MathTask): ValidationResul
       return validateFieldsAnswer(raw, eingabeVon(task, 'felder').werte);
     case 'order':
       return validateOrderAnswer(raw, eingabeVon(task, 'reihenfolge'));
+    case 'gaps':
+      return validateGapsAnswer(raw, eingabeVon(task, 'luecken'));
     default:
       if (task.eingabe?.art === 'bereich' || task.eingabe?.art === 'gegenbeispiel') return validateRuleAnswer(raw, task.eingabe);
       return validateAnswer(raw, task.answerType, task.expected, task.requiredForm, task.targetDenominator);

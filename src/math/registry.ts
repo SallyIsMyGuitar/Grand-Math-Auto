@@ -50,6 +50,8 @@ import { zahlenGeneratoren } from './generators/grundwissen/m05Zahlen';
 import { bruchGeneratoren } from './generators/grundwissen/m06Brueche';
 import { dezimalGeneratoren } from './generators/grundwissen/m06Dezimal';
 import { termGeneratoren } from './generators/grundwissen/m06Terme';
+import { begruendungsGeneratoren } from './generators/begruenden';
+import { ergaenzungsGeneratoren } from './generators/ergaenzungen';
 import { datenGeneratoren, winkelGeneratoren } from './generators/grundwissen/winkelZufall';
 
 /** Alle implementierten Generatorfamilien. Freigabestand: README.md, „Prüfstand“. */
@@ -112,6 +114,8 @@ export const generators: readonly GeneratorDefinition[] = [
   ...winkelGeneratoren,
   ...datenGeneratoren,
   ...termGeneratoren,
+  ...begruendungsGeneratoren,
+  ...ergaenzungsGeneratoren,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(
