@@ -4,6 +4,9 @@ import type { MissionsZiel } from '../missions/ziele';
 
 export const ZIEL_FARBE = '#ff8a1f';
 
+/** BA-2: Kontur der Gebäude auf Minimap und Entdeckerkarte. */
+export const KARTEN_KONTUR = '#3f2415';
+
 /**
  * ZW-E1: Route des Navis als orange Linie mit dunklem Rand (Form: durchgehende Linie, nicht nur Farbe). Wird vor den Marken
  * gezeichnet, damit die Zielmarke obenauf liegt.

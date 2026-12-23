@@ -179,3 +179,34 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Darstellung** `src/scenes/leben/begebenheitenView.ts`: Personen als feste Fußgängerfiguren (Kinder verkleinert), Katze, Ball und Drachen am Ziel, Gefundenes über der Spielfigur, Strolch läuft hinterher. Die alte Linde bekommt eine Baumkrone als reine Darstellung ohne Kollision (Collider-Budget ausgeschöpft).
 - Die sechs Personen sind feste Figuren wie die Marktverkäufer und zählen nicht zu den 35 Personen (W-E1). Im E2E-Build nur mit `?verkehr=an` (wie BE-1 bis BE-3).
 - **Akzeptanzkriterien:** AK-BE4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-BE4-2 Ablauf suchen/bringen, mehrere gleichzeitig, erledigte bleiben erledigt (Unit-Test); AK-BE4-3 20 XP einmalig, Spielstandscode verlustfrei, ohne Begebenheit weiter Version 2 (Unit-Test); AK-BE4-4 Ablauf im Browser bis zum Abenteuerbuch (E2E).
+
+## 13. IM Welten 2 bis 4 immersiver (Game Director 23.12.2026)
+### 13.1 IM-1 Bewegte Wahrzeichen
+- **Termstadt:** Mühlrad (11 s je Umdrehung) mit Gischt; zwei Hafenkräne auf Sockeln im Hafenbecken nehmen am Kai eine Kiste auf, schwenken und setzen sie ab (19 s je Umlauf).
+- **Achsenburg:** Karussell (14 s) mit acht Pferden und wechselnden Lampen; Förderband vom Förderturm zur Kieshalde.
+- **Wurzelburg:** Riesenrad (48 s) mit zwölf senkrecht hängenden Gondeln; Karussell; neun Windräder (7 s) mit wanderndem Schatten; Steinbruchkran; Leuchtturm mit einem Lichtkegel (12 s wie im Ortstext).
+- **Ableitung:** `src/leben/wahrzeichen.ts` liest Gebäudemerkmale (`rondell`, `riesenrad`, `windrad`, `kran`, `leuchtfeuer`, `foerderband`) und Ausstattung (`muehlrad`, `hafenkran`) aus der Kartenquelle. Kollision und Wege bleiben gleich; die Kransockel stehen im Wasser, das ohnehin fest ist.
+- **Darstellung:** `src/scenes/leben/wahrzeichenView.ts`, Canvas-Bilder in doppelter Auflösung, Palette v2, keine Asset-Dateien. Nur sichtbare Wahrzeichen werden bewegt. Mit der Systemeinstellung „Bewegung reduzieren“ stehen sie still.
+- **Akzeptanzkriterien:** AK-IM1-1 Anzahl je Welt, Lage auf der Karte (Unit-Test); AK-IM1-2 Drehung stetig, Last wechselt nur am Boden (Unit-Test); AK-IM1-3 (manuell, offen) Eindruck und Bildrate auf dem iPad.
+
+### 13.2 IM-2 Termstadt: Fähre, Hafen, Badesee
+- **Fähre:** pendelt bei x = 5312 zwischen Nord- und Südufer (44 px/s, 8 s Halt). Einstieg durch Draufgehen am Anleger; während der Fahrt ruhen Steuerung und Interaktion. Steht die Spielfigur am anderen Ufer, legt die Fähre nach 1,2 s ab. Sie fährt auch ohne belebte Welt.
+- **Boote:** Frachtkahn ostwärts (30 px/s), Ausflugsboot westwärts (38 px/s) über die ganze Flussbreite. Unter den Brücken sind sie verdeckt. Die Fähre legt nur ab, wenn ihr Fahrwasser frei ist; fährt sie oder steigt jemand ein, warten die Boote davor.
+- **Hafen:** Frachter unter den Kränen, sechs Möwen auf eigenen Bahnen, Vogelschwarm am Kai.
+- **Badesee:** drei Ruderboote auf einem Oval, Bojenkette mit drei Badegästen am Südstrand, Enten im Nordwesten.
+- **Technik:** `src/leben/fluss.ts` (Simulation, `GameCore.fluss`), `src/scenes/leben/flussView.ts` (Darstellung). `GameCore.faehrtMit` fasst Standseilbahn und Fähre zusammen. Wasser bleibt fest, neue Kollision gibt es nicht.
+- **Akzeptanzkriterien:** AK-IM2-1 Anleger zu Fuß erreichbar, Überfahrt in beide Richtungen, kein sofortiger Wiedereinstieg (Unit-Test); AK-IM2-2 Boote und fahrende Fähre begegnen sich nie, beide bleiben in Bewegung (Unit-Test, zwölf Minuten Spielzeit); AK-IM2-3 (manuell, offen) Einstieg per Joystick auf dem iPad.
+
+### 13.3 IM-3 Achsenburg und Wurzelburg
+- **Festplätze:** Jahrmarkt mit 40, Kirmes mit 46 Personen, davon je 16 dicht an vier Marktständen. Lichterketten hängen von Dach zu Dach und blinken im Wechsel.
+- **Achsenburg:** sechs Personen bei der Weinlese in den Rebgassen, Lesekörbe, sechs Schafe am Burgberg, zwei Ruderboote auf dem Südteil des Baggersees, Nebel am bewaldeten Westhang.
+- **Wurzelburg:** acht Rehe (weichen ab 120 px aus), Laub im ganzen Wurzelwald, Nebel am Waldweiher und am Dickicht, vier Kühe auf der Hochebene, Traktor auf dem Südfeld, drei Segelboote, sechs Möwen am Leuchtturm, sechs Personen am Strand, Badezone mit Bojen.
+- **Gärten und Höfe:** `StadtBau.block(…, { gaerten })` legt statt eines Hauses der Reihe nach Bauerngarten, Spielhof, Obstwiese oder Innenhof an; 16 Blöcke in Achsenburg, 20 in Wurzelburg.
+- **Technik:** Orte und Mengen in `src/leben/stimmung.ts`, Personen als zweite `TierSim` (`LebenSim.personen`), Darstellung in `src/scenes/leben/stimmungView.ts`. „Bewegung reduzieren“ hält Boote, Nebel und Lampen an und lässt das Laub weg.
+- **Akzeptanzkriterien:** AK-IM3-1 keine Person, kein Tier und kein Acker auf einer Fahrbahn; drei Minuten Bewegung ohne Verlassen des Gebiets und ohne Hindernis (Unit-Test); AK-IM3-2 jeder Garten zu Fuß erreichbar (Unit-Test); AK-IM3-3 Segelboote berühren weder Mole noch Stege (Unit-Test); AK-IM3-4 (manuell, offen) Bildrate auf dem iPad, besonders Kirmes und Wurzelwald.
+
+### 13.4 IM-4 Begebenheiten der Welten 2 bis 4
+- **Je sechs Begebenheiten ohne Mathematik** (`src/leben/begebenheitenWelten.ts`, Texte zur Abnahme in `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`), Ablauf und 20 XP wie in 12.3. Einige führen zu den neuen Schauplätzen: Fähre, Weinlese, Jahrmarkt, Kirmes, Badesteg.
+- **Darstellung:** `begebenheitenView.ts` zeichnet zusätzlich Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer. Je Welt gibt es höchstens einen Hund, der hinterherläuft.
+- **Fortschritt:** Das Abenteuerbuch zählt die Begebenheiten aller sichtbaren Welten; Speicherung in `SPIELSYSTEM.md` 4.2, Version 5.
+- **Akzeptanzkriterien:** AK-IM4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-IM4-2 jede Begebenheit lässt sich ansprechen und abschließen (Unit-Test); AK-IM4-3 Code verlustfrei, ohne solche Begebenheit bitgleich zum vorherigen Aufbau (Unit-Test).

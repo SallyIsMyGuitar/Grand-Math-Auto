@@ -152,7 +152,7 @@ export class Hud {
         </div>
       </div>
       <div class="hud-bottom-left">
-        <div class="joystick-base" data-testid="joystick" aria-label="Joystick">
+        <div class="joystick-base" data-testid="joystick" role="group" aria-label="Joystick">
           <div class="joystick-knob"></div>
         </div>
       </div>
@@ -188,9 +188,11 @@ export class Hud {
             <p data-testid="dialog-belohnung-text"></p>
             <button type="button" class="menu-resume" data-testid="dialog-belohnung-start" hidden>Starten</button>
           </section>` : ''}
-          <p class="dialog-status" data-testid="dialog-status" role="status"></p>
-          <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
-          <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
+          <div class="dialog-aktionen">
+            <p class="dialog-status" data-testid="dialog-status" role="status"></p>
+            <button type="button" class="menu-resume dialog-accept" data-testid="dialog-accept">Annehmen</button>
+            <button type="button" class="menu-resume dialog-close" data-testid="dialog-close">Schließen</button>
+          </div>
         </div>
       </div>
       ${spezial ? `<div class="menu-overlay dialog-overlay" data-testid="spezial-gespraech" hidden>
@@ -206,8 +208,10 @@ export class Hud {
       <div class="menu-overlay" data-testid="menu" hidden>
         <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-describedby="menu-desc">
           <h2 id="menu-title">Menü</h2>
-          <p id="menu-desc">Dein Fortschritt bleibt dauerhaft nur über den Spielstandscode erhalten; über „Zur Weltenauswahl“ kehrst du zum Startbildschirm zurück, die Welt bleibt dabei erhalten. Mathematikaufträge gibt es bei den Lehrkräften.</p>
+          <p id="menu-desc">Dein Fortschritt bleibt nur mit deinem Spielstandscode erhalten. Sichere ihn, bevor du aufhörst.</p>
           <p class="menu-unsaved" data-testid="menu-unsaved" hidden>Du hast neuen Fortschritt, der noch nicht gesichert ist.</p>
+          <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
+          <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
           <section class="save-panel" data-testid="save-panel" aria-labelledby="save-title" hidden>
             <h3 id="save-title">Dein Spielstandscode</h3>
             <p class="save-code" data-testid="save-code"></p>
@@ -216,14 +220,8 @@ export class Hud {
             <p class="save-status" data-testid="save-status" role="status"></p>
             <p class="save-hint">Schreib dir den Code auf oder mach ein Foto davon, aber ohne deinen Namen. Auf dem Startbildschirm lädst du ihn mit „Spielstand laden“.</p>
           </section>
-          ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
-          <p class="menu-controls" data-testid="menu-controls">Steuerung am Rechner: WASD oder Pfeiltasten laufen · E: Sprechen, Einsteigen, Aussteigen (im Stillstand) · Im Fahrzeug: W Gas, S Bremsen (weiter gehalten rückwärts), A/D lenken, Leertaste Bremsen · B: Buch · M: Karte · Esc: Menü</p>
-          <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
-          ${rechtslinks('menu')}
-          <button type="button" class="menu-resume" data-testid="menu-resume">Weiterspielen</button>
-          <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
-          <button type="button" class="menu-resume menu-save" data-testid="menu-save">Spielstand sichern</button>
           ${progress && stilWahl() === 'glatt' ? '<button type="button" class="menu-resume menu-figur" data-testid="menu-figur">Figur ändern</button>' : ''}
+          <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
           ${belohnung ? `<section class="menu-spezial" data-testid="menu-belohnung" aria-labelledby="menu-belohnung-titel" hidden>
             <h3 id="menu-belohnung-titel" data-testid="menu-belohnung-titel"></h3>
             <button type="button" class="menu-resume" data-testid="menu-belohnung-abbrechen">Abbrechen</button>
@@ -231,8 +229,14 @@ export class Hud {
           <section class="menu-spezial" data-testid="menu-spezial" aria-labelledby="menu-spezial-titel" hidden>
             <h3 id="menu-spezial-titel" data-testid="menu-spezial-titel"></h3>
             <p data-testid="menu-spezial-schritt"></p>
+            <p data-testid="menu-spezial-hinweis">Beim Wechsel in eine andere Welt oder beim Neuladen beginnt sie von vorn.</p>
             <button type="button" class="menu-resume" data-testid="menu-spezial-abbrechen">Spezialmission abbrechen</button>
           </section>
+          ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
+          ${touch ? '<p class="menu-controls" data-testid="menu-controls-touch">Steuerung mit dem Finger: Leg den Daumen links unten auf und zieh, um zu laufen oder zu lenken. Rechts unten erscheinen die Tasten zum Sprechen, Einsteigen, Fahren und Bremsen. Tippe oben rechts auf die kleine Karte, um sie groß zu sehen.</p>' : ''}
+          <p class="menu-controls" data-testid="menu-controls">Steuerung mit der Tastatur: WASD oder Pfeiltasten laufen · E: Sprechen, Einsteigen, Aussteigen (im Stillstand) · Im Fahrzeug: W Gas, S Bremsen (weiter gehalten rückwärts), A/D lenken, Leertaste Bremsen · B: Buch · M: Karte · Esc: Menü</p>
+          <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
+          ${rechtslinks('menu')}
           ${progress ? `<section class="menu-neu" data-testid="menu-neu" aria-label="Neu beginnen">
             <button type="button" class="menu-resume menu-neu-knopf" data-testid="menu-neu-beginnen" aria-expanded="false" aria-controls="menu-neu-frage">Neu beginnen</button>
             <div class="menu-neu-frage" id="menu-neu-frage" data-testid="menu-neu-frage" role="group" aria-labelledby="menu-neu-titel" hidden>
@@ -760,6 +764,8 @@ export class Hud {
     panel.hidden = false;
     this.saveCodeEintragen();
     panel.querySelector<HTMLButtonElement>('[data-testid="save-copy"]')!.focus({ preventScroll: true });
+    // Der Code samt Tasten muss ohne Scrollen sichtbar sein, auch bei niedriger Bildhöhe (Safari mit Leisten).
+    panel.scrollIntoView({ block: 'nearest' });
   }
 
   /** Code und Sicherungsstand in den Bereich „Dein Spielstandscode“ schreiben. */

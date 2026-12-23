@@ -2,7 +2,7 @@
 
 **Stand 21.12.2026 – Paket W3-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, AB-E1 bis AB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 8 für Achsenburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht in `CURRICULUM.md`, das der Jahrgangsstufe 7 in `CURRICULUM_TERMSTADT.md`; Achsenburg wiederholt beides kumulativ (N08).
 
-**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und AB-E1 bis AB-E4. Die fachliche Einzelprüfung jeder Zeile steht aus; Status aller Zeilen: fachlich zu prüfen. Es gibt noch keine Generatorfamilien für Jahrgangsstufe 8 (Paket W3-4).
+**Status:** Alle Zeilen sind **fachlich freigegeben** (LA-F1, 23.12.2026). Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und AB-E1 bis AB-E4. Die Aufgaben der 15 Generatorfamilien (Abschnitt 8) sind fachlich freigegeben (FF-F4). Der Abgleich mit den amtlichen Quellen einschließlich Formeln und Abbildungen ist abgeschlossen (LA-1).
 
 ## 1. Fachlicher Umfang (N23, WK-E1)
 Achsenburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23); es gibt keine Auswahl der Wahlpflichtfächergruppe. Maßgeblich ist die **kumulative Schnittmenge (WK-E1):** Ein Inhalt gehört in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt. Deshalb kommen zwei Inhalte aus Jahrgangsstufe 7 (I) hinzu, die die Gruppe II/III erst in Jahrgangsstufe 8 lernt: Dreiecke (Konstruktion, Kongruenz) und Schrägbilder von Prismen und Pyramiden. Umgekehrt rückt die lineare Funktion y = mx + t, die die Gruppe I in 8 und die Gruppe II/III erst in 9 lernt, nach Wurzelburg (`CURRICULUM_WURZELBURG.md`).
@@ -35,7 +35,7 @@ Die 28 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederu
 | D | Definitionsmenge in der Form ℚ \ {…} angeben (vorgegebene Schreibweise, ausgeschlossene Zahlen eingeben, auch „D = ℚ“ wählbar) | nicht vorhanden (W3-3); baut auf I und L auf |
 
 - **Taschenrechner (E-07, WK-E3):** Stufe 1 ohne Taschenrechner; auf den Stufen 2 und 3 gibt die Aufgabe an, ob der eigene Schulrechner erlaubt ist (AF13). Das Grundwissen 8 ist durchweg ohne Taschenrechner sinnvoll lösbar; Generatoren wählen die Zahlen entsprechend.
-- **Abdeckung:** Für alle Zeilen gilt derzeit *FEHLT* (keine Generatorfamilie).
+- **Abdeckung:** Jede Zeile ist durch mindestens eine Familie aus Abschnitt 8 berührt; Teilaspekte, die bisher fehlten, ergänzt `M08-ERG-01` (LA-3, abgenommen LA-F1).
 - **Fachliche Freigabe:** Für alle Zeilen gilt derzeit *Offen*.
 
 ## 3. Katalog
@@ -86,7 +86,7 @@ Das Zeichnen von Schrägbildern ist wie in Zahlenheim nur teilweise abgedeckt (E
 | GW8-23 | Ursprungsgerade y = m · x: Steigung am Steigungsdreieck ablesen, m aus Punktkoordinaten berechnen, Gleichung angeben | II S. 18 / I S. 19–20 | Herr Gerade | Z, B, G |
 | GW8-24 | Steigung orthogonaler Ursprungsgeraden mit m₁ · m₂ = −1 bestimmen | II S. 19 / I S. 19 | Herr Gerade | Z, B |
 
-Die Darstellungsbeispiele in GI 8 II/III S. 17 verwenden eine Gleichung der Form y = mx + t (y = 0,25x + 2). Aufgaben in Achsenburg zu GW8-22 dürfen solche Gleichungen als gegebene Darstellung nutzen (Wertetabelle, Graph), verlangen aber nicht die Deutung von t oder das Aufstellen einer Geradengleichung y = mx + t (WK-E1, Wurzelburg GW9-20 ff.). **Unsicher**, fachliche Bestätigung offen.
+Die Darstellungsbeispiele in GI 8 II/III S. 17 verwenden eine Gleichung der Form y = mx + t (y = 0,25x + 2). Aufgaben in Achsenburg zu GW8-22 dürfen solche Gleichungen als gegebene Darstellung nutzen (Wertetabelle, Graph), verlangen aber nicht die Deutung von t oder das Aufstellen einer Geradengleichung y = mx + t (WK-E1, Wurzelburg GW9-20 ff.). Die Abbildungen in GI 8 II/III S. 17 bestätigen das (LA-1), ebenso das Schulbuch (LA-6); vom Game Director bestätigt (LA-F1).
 
 ### LB 6 – Daten und Zufall (FLP II/III LB 6, FLP I LB 7)
 | Referenz-ID | Grundwissenskompetenz | Quelle | Hauptlehrkraft | Aufgabenformen |
@@ -135,7 +135,7 @@ Frau Maß, Herr Pfeil und Herr Zins haben in Jahrgangsstufe 8 kein eigenes neues
 Diese Inhalte erscheinen in Achsenburg auch nicht als Distraktor oder in Hilfen (E-10 sinngemäß).
 
 ## 6. Ergänzende Fachlehrplaninhalte (E-02, W34-F1)
-Inhalte, die in beiden Fachlehrplänen 8 stehen, aber nicht in den Grundlegenden Inhalten. Der Game Director hat die Kandidaten mit Empfehlung „aufnehmen“ am 21.12.2026 aufgenommen (W34-F1); sie sind zugelassene Ergänzungen, **nicht fachlich freigegeben**.
+Inhalte, die in beiden Fachlehrplänen 8 stehen, aber nicht in den Grundlegenden Inhalten. Der Game Director hat die Kandidaten mit Empfehlung „aufnehmen“ am 21.12.2026 aufgenommen (W34-F1); sie sind zugelassene Ergänzungen und fachlich freigegeben (LA-F1).
 
 | Kennung | Inhalt | Quelle | Vorgesehene Lehrkraft | Empfehlung |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Inhalte, die in beiden Fachlehrplänen 8 stehen, aber nicht in den Grundlegenden
 | EZ8-02 | Gewinnchancen mithilfe relativer Häufigkeiten einschätzen | FLP 8 Daten und Zufall (I LB 7, II/III LB 6) | Frau Zufall | aufgenommen |
 | EZ8-03 | Graphen linearer Funktionen mit Steigungsdreieck zeichnen und Funktionsgleichungen aus Graphen bestimmen (für Ursprungsgeraden) | FLP 8 II/III LB 5; FLP 8 I LB 6 | Herr Gerade | aufgenommen (nur Antippen im Gitter und Auswahl, kein freies Zeichnen) |
 
-**Unsicher:** Einzelne Kompetenzerwartungen der Fachlehrpläne enthalten Formeln, die die Lehrplanseite nicht als Text ausgibt (u. a. die erste Kompetenzerwartung der Lernbereiche zu Termen). Die Kandidatenliste ist deshalb nicht vollständig geprüft.
+Die Kompetenzerwartungen der Fachlehrpläne 8 einschließlich der Formeln sind seit dem 23.12.2026 vollständig ausgewertet (LA-1); weitere Kandidaten ergaben sich nicht.
 
 ## 7. Abdeckungsregel
 - Jede Kompetenz des Zielumfangs braucht mindestens eine fachlich abgenommene Generatorfamilie (Paket W3-4); die Abdeckung wird hier nachgetragen.
@@ -153,7 +153,7 @@ Inhalte, die in beiden Fachlehrplänen 8 stehen, aber nicht in den Grundlegenden
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
-Vorläufig angeboten; die Aufgaben sind fachlich freigegeben (FF-F4), der Status der Katalogzeilen bleibt „fachlich zu prüfen“. „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
+Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
 
 | Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
@@ -172,5 +172,12 @@ Vorläufig angeboten; die Aufgaben sind fachlich freigegeben (FF-F4), der Status
 | `M08-GER-01` | GW8-21, GW8-23, GW8-24 | nullstelle, steigung-ablesen | gleichung-zum-graphen, gleichung-zur-tabelle, steigung-aus-punkt | fehlende-koordinate, orthogonal |
 | `M08-DAT-01` | GW8-25, GW8-27, GW8-28, EZ8-02 | ergebnis-oder-ereignis, tafel-ein-schritt | baum-mit-haeufigkeiten, tafel-zwei-schritte | gewinnchance, tafel-aus-text |
 | `M08-HFK-01` | GW8-26 | relativ-als-bruch, relativ-in-prozent | absolut-aus-prozent, gegenanteil | gesamtzahl-gesucht, zwei-serien |
+
+Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der passenden Lehrkraft zugeordnet (LA-F1, `src/missions/zusatzAufgaben.ts`):
+
+| Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|---|
+| `M08-BEG-01` | GW8-01, GW8-03, GW8-15, GW8-17, GW8-20, GW8-24 | dreieck-existenz, funktion-oder-nicht | besondere-loesungsmenge, kongruenz-begruenden | geraden-senkrecht, kleinster-wert |
+| `M08-ERG-01` | GW8-21, GW8-22, GW8-28 | gleichung-zur-beschreibung, nullstellen-am-graphen | beschreibung-zur-tabelle, fehlender-anteil-am-baum | anzahl-am-baum, nullstellen-pruefen |
 
 EZ8-03 (Graph einer linearen Funktion mit y-Achsenabschnitt) folgt erst in Wurzelburg (`M09-LIN-01`). Weitere Aufgaben der Lehrkräfte stammen aus Familien früherer Jahrgangsstufen (`src/missions/welten34Recipes.ts`).

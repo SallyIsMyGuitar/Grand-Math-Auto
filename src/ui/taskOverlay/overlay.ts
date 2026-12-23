@@ -7,7 +7,7 @@
 
 import 'katex/dist/katex.min.css';
 import './overlay.css';
-import type { AnswerChoice, AnswerType, Hint, MathTask, SolutionStep } from '../../math/types';
+import type { AnswerChoice, AnswerType, Baustein, Hint, MathTask, SolutionStep } from '../../math/types';
 import type { ValidationResult } from '../../math/validation';
 import { evaluateMission } from '../../missions/evaluation';
 import { abandonMission, missionStatistics, nextTask, requestHelp, returnToWorld, skipTask, submitAnswer } from '../../missions/state';
@@ -74,6 +74,8 @@ export class TaskOverlay {
   private input: AnswerInput = EMPTY_INPUT;
   private lastSubmitted: string | null = null;
   private feedback: ValidationResult | null = null;
+  /** BA-3: „=“ oder Enter ohne vollständige Eingabe: freundlicher Hinweis, kein Versuch, keine Zustandsänderung. */
+  private eingabeFehlt = false;
   private meta!: AnswerMeta;
 
   // Teile des Grundgerüsts (nur bei geöffnetem Overlay gesetzt)
@@ -95,6 +97,8 @@ export class TaskOverlay {
   private cells: HTMLElement[] = [];
   /** Schritte einer Reihenfolgeaufgabe bzw. Punktebene des Antippgitters (GK-1). */
   private stepButtons: HTMLButtonElement[] = [];
+  /** Bausteine einer Begründung mit Lücken (AF19c). */
+  private cardButtons: HTMLButtonElement[] = [];
   private gridLayer: SVGGElement | null = null;
   private gridCursor: { x: number; y: number } = { x: 0, y: 0 };
   /** Der Cursor erscheint erst, wenn das Gitter mit der Tastatur bedient wird. */
@@ -112,6 +116,8 @@ export class TaskOverlay {
   private feedbackEl!: HTMLElement;
   private continueButton: HTMLButtonElement | null = null;
   private helpEl!: HTMLElement;
+  private mehrButton: HTMLButtonElement | null = null;
+  private mehrBeobachter: ResizeObserver | null = null;
   /** Hilfestufe, die zuletzt dargestellt wurde (neue Stufen werden in den sichtbaren Bereich gescrollt). */
   private shownHelp = 0;
 
@@ -156,6 +162,8 @@ export class TaskOverlay {
   close(): void {
     this.abort?.abort();
     this.abort = null;
+    this.mehrBeobachter?.disconnect();
+    this.mehrBeobachter = null;
     this.root?.remove();
     this.root = null;
     this.confirmOpen = false;
@@ -175,6 +183,7 @@ export class TaskOverlay {
     this.progressEl = el('div', { class: 'gma-ov-progress', attrs: { role: 'progressbar', 'data-ov': 'progress' } });
     this.abortButton = el('button', { class: 'gma-ov-btn gma-ov-btn-quiet', text: 'Mission abbrechen', attrs: { type: 'button', 'data-ov': 'abort', 'data-native': '' } });
     this.left = el('section', { class: 'gma-ov-left', attrs: { 'data-ov': 'left', 'aria-label': 'Aufgabe', tabindex: '0' } });
+    this.left.addEventListener('scroll', () => this.mehrAktualisieren(), { passive: true });
     this.right = el('section', { class: 'gma-ov-right', attrs: { 'data-ov': 'right', 'aria-label': 'Eingabe' } });
 
     this.confirmStay = el('button', { class: 'gma-ov-btn gma-ov-btn-primary', text: 'Weiter bearbeiten', attrs: { type: 'button', 'data-ov': 'confirm-stay', 'data-native': '' } });
@@ -273,11 +282,13 @@ export class TaskOverlay {
     this.input = emptyInput(task);
     this.lastSubmitted = null;
     this.feedback = null;
+    this.eingabeFehlt = false;
     this.meta = answerMeta(task);
     this.continueButton = null;
     this.fields = {};
     this.cells = [];
     this.stepButtons = [];
+    this.cardButtons = [];
     this.gridLayer = null;
     this.gridCursor = { x: 0, y: 0 };
     this.gridKeys = false;
@@ -318,7 +329,7 @@ export class TaskOverlay {
     this.feedbackEl = el('div', { class: 'gma-ov-feedback', attrs: { role: 'status', 'aria-live': 'polite', 'data-ov': 'feedback' } });
     this.helpEl = el('div', { class: 'gma-ov-help', attrs: { 'data-ov': 'help' } });
     const dock = el('div', { class: 'gma-ov-dock', attrs: { 'data-ov': 'dock' } });
-    if (!['single_choice', 'order', 'grid'].includes(task.answerType)) dock.append(this.buildAnswerArea(task));
+    if (!['single_choice', 'order', 'grid', 'gaps'].includes(task.answerType)) dock.append(this.buildAnswerArea(task));
     dock.append(this.feedbackEl);
     const hinweis = this.ersteAntwortSteht ? (this.options.eingabeHinweis?.(task) ?? null) : null;
     if (hinweis !== null) {
@@ -326,8 +337,18 @@ export class TaskOverlay {
       dock.querySelector('[data-ov="answer-hint"]')?.remove();
       dock.prepend(el('p', { class: 'gma-ov-einstieg', text: hinweis, attrs: { 'data-ov': 'einstieg' } }));
     }
+    // BA-8: Safari blendet Bildlaufleisten aus; diese Taste zeigt, dass Abbildung oder Hinweise unten weitergehen.
+    this.mehrButton = el('button', { class: 'gma-ov-mehr', text: 'Mehr anzeigen ▼', attrs: { type: 'button', 'data-ov': 'mehr', 'data-native': '', tabindex: '-1', 'aria-hidden': 'true' } });
+    this.mehrButton.hidden = true;
+    this.mehrButton.addEventListener('click', (e) => this.onAction(e, () => this.left.scrollBy({ top: this.left.clientHeight * 0.6 })), { signal: this.abort?.signal });
+    // Der Fokus bleibt im Antwortfeld.
+    this.mehrButton.addEventListener('mousedown', (e) => e.preventDefault(), { signal: this.abort?.signal });
+    dock.append(this.mehrButton);
     this.left.append(this.helpEl, dock);
     this.left.scrollTop = 0;
+    this.mehrBeobachter?.disconnect();
+    this.mehrBeobachter = new ResizeObserver(() => this.mehrAktualisieren());
+    for (const e of [this.left, this.helpEl, dock]) this.mehrBeobachter.observe(e);
     this.shownHelp = 0;
     this.body.setAttribute('data-answer', task.choices?.some((c) => c.figure) ? 'figure_choice' : task.answerType);
 
@@ -356,6 +377,8 @@ export class TaskOverlay {
         return this.buildSteps(task);
       case 'grid':
         return this.buildGrid(task);
+      case 'gaps':
+        return this.buildGaps(task);
       default:
         return this.buildKeypad(task.answerType);
     }
@@ -539,6 +562,78 @@ export class TaskOverlay {
     return group;
   }
 
+  /** Text und Formel eines Bausteins; in der Lücke steht dasselbe wie auf der Karte. */
+  private cardContent(b: Baustein): HTMLElement {
+    if (b.formel === undefined) return el('span', { text: b.text });
+    const f = el('span', {});
+    setMath(f, b.formel);
+    return f;
+  }
+
+  /** Begründung vervollständigen (AF19c): Lücke antippen, Baustein antippen; die Begründung steht als Text über den Bausteinen. */
+  private buildGaps(task: MathTask): HTMLElement {
+    const { zeilen, bausteine } = eingabeVon(task, 'luecken');
+    const signal = this.abort?.signal;
+    const text = el('div', { class: 'gma-ov-gaptext', attrs: { role: 'group', 'aria-label': 'Begründung mit Lücken', 'data-ov': 'gaps' } });
+    for (const zeile of zeilen) {
+      const p = el('p', {});
+      for (const [k, teil] of zeile.entries()) {
+        if (k > 0 && !('text' in teil && /^(?:[.,;:)]|-mal)/.test(teil.text))) p.append(' ');
+        if ('feld' in teil) {
+          const i = teil.feld;
+          const b = el('button', { class: 'gma-ov-gap', attrs: { type: 'button', 'data-ov': `gap-${i}`, 'data-native': '' } });
+          b.addEventListener('click', () => this.applyAction({ type: 'cell', index: i }), { signal });
+          this.cells[i] = b;
+          p.append(b);
+        } else if ('formel' in teil) {
+          const s = el('span', { class: 'gma-ov-gap-math' });
+          setMath(s, teil.formel);
+          p.append(s);
+        } else p.append(teil.text);
+      }
+      text.append(p);
+    }
+    const karten = el('div', { class: 'gma-ov-cards', attrs: { role: 'group', 'aria-label': 'Bausteine', 'data-ov': 'cards' } });
+    for (const s of bausteine) {
+      const b = el(
+        'button',
+        { class: 'gma-ov-gapcard', attrs: { type: 'button', 'data-card-id': s.id, 'data-native': '' } },
+        el('span', { class: 'gma-ov-choice-id', text: s.id, attrs: { 'aria-hidden': 'true' } }),
+        this.cardContent(s),
+      );
+      b.addEventListener('click', () => this.applyAction({ type: 'pick', id: s.id }), { signal });
+      this.cardButtons.push(b);
+      karten.append(b);
+    }
+    return el(
+      'div',
+      { class: 'gma-ov-gaps-box' },
+      text,
+      el('div', { class: 'gma-ov-gaps-kopf' }, el('p', { class: 'gma-ov-pick-hint', text: 'Lücke antippen, dann den passenden Baustein. Nicht alle passen.' }), this.clearPicksButton('Leeren')),
+      karten,
+    );
+  }
+
+  private refreshGaps(open: boolean): void {
+    const { bausteine } = eingabeVon(this.current.task, 'luecken');
+    this.cells.forEach((g, i) => {
+      const b = bausteine.find((x) => x.id === this.input.cells[i]);
+      const aktiv = open && this.input.cell === i;
+      g.replaceChildren(b ? this.cardContent(b) : el('span', { text: String(i + 1), attrs: { 'aria-hidden': 'true' } }));
+      g.classList.toggle('empty', b === undefined);
+      g.classList.toggle('active', aktiv);
+      g.setAttribute('aria-label', `Lücke ${i + 1} von ${this.cells.length}${b ? `: ${b.text}` : ', leer'}${aktiv ? ', aktiv' : ''}`);
+      (g as HTMLButtonElement).disabled = !open;
+    });
+    for (const [k, b] of this.cardButtons.entries()) {
+      const s = bausteine[k]!;
+      const nr = this.input.cells.indexOf(s.id) + 1;
+      b.classList.toggle('used', nr > 0);
+      b.setAttribute('aria-label', `Baustein ${s.id}: ${s.text}${nr > 0 ? `, steht in Lücke ${nr}` : ''}`);
+      b.disabled = !open;
+    }
+  }
+
   /** Gitterpunkte antippen (AF07): Die Abbildung der Aufgabe ist das Eingabefeld; jeder Tipp rastet am nächsten Gitterpunkt ein. */
   private buildGrid(task: MathTask): HTMLElement {
     const { punkte } = eingabeVon(task, 'gitter');
@@ -640,7 +735,7 @@ export class TaskOverlay {
    * an ihrem Platz links in den Funktionsreihen, Zahlenblock 5 × 4 (7 8 9 DEL AC … 0 , ×10ˣ Ans =). Tasten ohne Funktion
    * im Spiel bleiben sichtbar, aber ausgegraut, damit die Handgriffe dieselben sind wie am Rechner; „=“ prüft die Antwort.
    */
-  private buildKeypad(answerType: Exclude<AnswerType, 'single_choice' | 'order' | 'grid'>): HTMLElement {
+  private buildKeypad(answerType: Exclude<AnswerType, 'single_choice' | 'order' | 'grid' | 'gaps'>): HTMLElement {
     const signal = this.abort?.signal;
     const fraction = answerType === 'fraction';
     const interval = answerType === 'interval';
@@ -752,6 +847,7 @@ export class TaskOverlay {
     if (!this.inputOpen || this.input.choice === id) return;
     this.input = { ...this.input, choice: id };
     this.lastSubmitted = null;
+    this.eingabeFehlt = false;
     this.refresh();
   }
 
@@ -773,6 +869,7 @@ export class TaskOverlay {
     const next = applyKey(this.input, type, action);
     if (serialize(next, type) !== serialize(this.input, type)) this.lastSubmitted = null;
     this.input = next;
+    this.eingabeFehlt = false;
     this.refresh();
     if ((action.type === 'field' || action.type === 'fraction') && (type === 'pair' || type === 'interval' || (type === 'fraction' && next.template))) this.fields[next.active]?.focus({ preventScroll: true });
     if (type === 'mixed' && action.type !== 'char') this.fields[next.active]?.focus({ preventScroll: true });
@@ -813,6 +910,7 @@ export class TaskOverlay {
     }
     if (type === 'fields') this.cells.forEach((f, i) => fuelle(f, `Feld ${i + 1} von ${this.cells.length}`, this.input.cells[i] ?? '', this.input.cell === i));
     if (type === 'grid') this.refreshGrid(open);
+    if (type === 'gaps') this.refreshGaps(open);
     for (const b of this.stepButtons) {
       const nr = this.input.picks.indexOf(b.dataset['stepId'] as string) + 1;
       (b.querySelector('.gma-ov-step-nr') as HTMLElement).textContent = nr > 0 ? String(nr) : '';
@@ -895,6 +993,11 @@ export class TaskOverlay {
       icon = '\u2139';
       label = 'Musterlösung angezeigt.';
       text = 'Lies die Musterlösung in Ruhe. Tippe danach auf „Weiter“.';
+    } else if (this.eingabeFehlt && progress.result === 'open') {
+      state = 'incomplete';
+      icon = '\u270E';
+      label = 'Hier fehlt noch etwas.';
+      text = this.current.task.answerType === 'single_choice' ? 'Wähle zuerst eine Antwort aus.' : 'Gib zuerst deine Antwort vollständig ein.';
     } else if (f !== null) {
       state = f.state;
       switch (f.state) {
@@ -927,6 +1030,12 @@ export class TaskOverlay {
         ? []
         : [el('span', { class: 'gma-ov-fb-icon', text: icon, attrs: { 'aria-hidden': 'true' } }), el('span', {}, el('strong', { text: `${label} ` }), text)]),
     );
+  }
+
+  /** Taste „Mehr anzeigen“ nur, solange ein merklicher Teil der Aufgabe unter dem Antwortbereich liegt. */
+  private mehrAktualisieren(): void {
+    const { scrollHeight, clientHeight, scrollTop } = this.left;
+    if (this.mehrButton) this.mehrButton.hidden = scrollHeight - clientHeight - scrollTop <= 24;
   }
 
   /** Bereits freigeschaltete Hilfen bleiben sichtbar; neue Stufen erscheinen nacheinander (Inhalte aus MathTask). */
@@ -985,8 +1094,13 @@ export class TaskOverlay {
     if (!this.inputOpen) return;
     const type = this.current.task.answerType;
     const value = serialize(this.input, type);
-    // Leere Eingabe und unveränderte Wiederholung derselben Antwort lösen nichts aus.
-    if (value === '' || value === this.lastSubmitted || !this.picksComplete) return;
+    // Leere oder unvollständige Eingabe zählt nicht als Versuch (BA-3); eine unveränderte Wiederholung löst nichts aus.
+    if (value === '' || !this.picksComplete) {
+      this.eingabeFehlt = true;
+      this.renderFeedback();
+      return;
+    }
+    if (value === this.lastSubmitted) return;
     this.lastSubmitted = value;
     const result = submitAnswer(this.state, value);
     this.setState(result.state);
@@ -1073,7 +1187,7 @@ export class TaskOverlay {
       ? 'Bei diesem Auftrag gibt es keinen Stern. Sterne vergeben die Lehrkräfte.'
       : ev.star
       ? 'Stern erreicht!'
-      : `Für einen Stern brauchst du ${ev.starThreshold} von ${ev.taskCount} richtige Erstversuche ohne Hilfe.`;
+      : `Für den Stern zählen ${ev.starCorrect} von ${ev.taskCount} Aufgaben, du brauchst ${ev.starThreshold}. Hinweise und ein zweiter Versuch sind erlaubt, die Musterlösung nicht.${mission.tasks.some((t) => t.task.answerType === 'single_choice') ? ' Bei Aufgaben zum Auswählen zählt die erste Antwort.' : ''}`;
     return el(
       'div',
       { class: 'gma-ov-result', attrs: { 'data-ov': 'result' } },
@@ -1214,6 +1328,7 @@ export class TaskOverlay {
     }
     const action = keyToAction(e.key, task.answerType);
     if (action === null) return;
+    if (task.answerType === 'gaps' && action.type === 'pick' && !this.cardButtons.some((b) => b.dataset['cardId'] === action.id)) return;
     e.preventDefault();
     // Zeichen werden nicht durch Tastenwiederholung vervielfacht; Löschen darf wiederholen.
     if (e.repeat && action.type !== 'backspace') return;

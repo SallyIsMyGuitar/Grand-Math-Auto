@@ -15,11 +15,12 @@ export const TIER_GROESSE: Readonly<Record<TierArt, { w: number; h: number }>> =
   schaf: { w: 20, h: 16 },
   ente: { w: 12, h: 10 },
   hund: { w: 16, h: 13 },
+  reh: { w: 26, h: 24 },
 };
 
 export const tierTextur = (art: TierArt, variante: number): string => `gma-tier-${art}-${variante}`;
 /** Farbvarianten je Art. */
-export const TIER_VARIANTEN: Readonly<Record<TierArt, number>> = { kuh: 2, schaf: 1, ente: 2, hund: 1 };
+export const TIER_VARIANTEN: Readonly<Record<TierArt, number>> = { kuh: 2, schaf: 1, ente: 2, hund: 1, reh: 2 };
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -145,7 +146,43 @@ function hund(c: Ctx, b: TierBild): void {
   c.fillRect(10.8, 5.2, 0.9, 2.4);
 }
 
-const ZEICHNE: Readonly<Record<TierArt, (c: Ctx, b: TierBild, v: number) => void>> = { kuh, schaf: (c, b) => schaf(c, b), ente, hund: (c, b) => hund(c, b) };
+/** Reh (Variante 0) bzw. Rehbock mit kleinem Gehörn (Variante 1). */
+function reh(c: Ctx, b: TierBild, v: number): void {
+  const { w, h } = TIER_GROESSE.reh;
+  schatten(c, w, h);
+  const s = SCHWUNG[b] * 1.5;
+  const fell = '#a87c4e';
+  for (const [x, sw] of [[7, s], [9, -s], [15, -s], [17, s]] as const) bein(c, x, 13.5, 8.5, 1.6, '#7a5434', sw);
+  ellipse(c, 12, 12.4, 7.2, 3.7, fell);
+  ellipse(c, 11.5, 14.4, 5, 1.6, '#d4ae6e');
+  for (const [x, y] of [[8, 11], [11, 10.2], [14, 11]] as const) ellipse(c, x, y, 0.7, 0.6, '#d4ae6e');
+  ellipse(c, 4.8, 11.6, 1.7, 1.9, '#fbf3de');
+  const tief = b === 'grasen';
+  const [kx, ky] = tief ? [22, 17.5] : [21, 5.4];
+  c.strokeStyle = fell;
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(17, 11.4);
+  c.lineTo(kx - 1.4, ky + 0.8);
+  c.stroke();
+  ellipse(c, kx, ky, 2.6, 1.8, fell);
+  ellipse(c, kx + 2.1, ky + 0.5, 1.2, 0.9, '#4e3524');
+  ellipse(c, kx - 1.7, ky - 2, 0.9, 2, '#7a5434', -0.5);
+  if (v === 1) {
+    c.strokeStyle = '#4e3524';
+    c.lineWidth = 0.9;
+    for (const d of [-0.4, 0.9]) {
+      c.beginPath();
+      c.moveTo(kx + d - 0.4, ky - 1.4);
+      c.lineTo(kx + d, ky - 4.6);
+      c.lineTo(kx + d + 1.2, ky - 5.2);
+      c.stroke();
+    }
+  }
+  ellipse(c, kx + 0.4, ky - 0.4, 0.45, 0.45, '#16141b');
+}
+
+const ZEICHNE: Readonly<Record<TierArt, (c: Ctx, b: TierBild, v: number) => void>> = { kuh, schaf: (c, b) => schaf(c, b), ente, hund: (c, b) => hund(c, b), reh };
 
 /** Legt alle Tiertexturen einmal je Szene an. */
 export function ensureTierTexturen(scene: Phaser.Scene): void {
@@ -175,7 +212,7 @@ export function ensureTierTexturen(scene: Phaser.Scene): void {
 export function tierBild(art: TierArt, moving: boolean, walked: number, steps: number, seed: number): TierBild {
   if (moving) return Math.floor(walked / (art === 'kuh' ? 7 : 4)) % 2 === 0 ? 'lauf0' : 'lauf1';
   if (art === 'ente') return Math.floor((steps + seed * 37) / 50) % 2 === 0 ? 'lauf0' : 'lauf1';
-  if (art === 'kuh' || art === 'schaf') return Math.floor((steps + seed * 211) / 240) % 3 === 0 ? 'steh' : 'grasen';
+  if (art === 'kuh' || art === 'schaf' || art === 'reh') return Math.floor((steps + seed * 211) / 240) % 3 === 0 ? 'steh' : 'grasen';
   return 'steh';
 }
 

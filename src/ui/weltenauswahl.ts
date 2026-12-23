@@ -138,18 +138,24 @@ export class Weltenauswahl {
       knopf.setAttribute('aria-expanded', 'true');
       eingabe.focus({ preventScroll: true });
     };
+    /** BA-3: Art der Meldung über Symbol und Rahmen (CSS), nicht nur über den Text; ein falscher Code markiert das Eingabefeld. */
+    const melden = (text: string, art: '' | 'fehler' | 'frage' | 'ok'): void => {
+      status.textContent = text;
+      status.dataset['art'] = art;
+      eingabe.setAttribute('aria-invalid', String(art === 'fehler'));
+    };
     const absenden = (e: Event): void => {
       e.preventDefault();
       const r = decodeProgress(eingabe.value);
       if (!r.ok) {
-        status.textContent = r.message;
+        melden(r.message, 'fehler');
         this.bestaetigung = null;
         return;
       }
       const bestaetigt = this.bestaetigung?.code === eingabe.value && this.bestaetigung.stand === store.state;
       if (store.unsaved && !bestaetigt) {
         this.bestaetigung = { code: eingabe.value, stand: store.state };
-        status.textContent = 'Dein aktueller Fortschritt ist noch nicht gesichert und wird ersetzt. Tippe zum Bestätigen noch einmal auf „Laden“.';
+        melden('Dein aktueller Fortschritt ist noch nicht gesichert und wird ersetzt. Tippe zum Bestätigen noch einmal auf „Laden“.', 'frage');
         return;
       }
       this.bestaetigung = null;
@@ -158,10 +164,10 @@ export class Weltenauswahl {
       const rang = rankFor(r.state.xp);
       const weitere = BLOCK_WELTEN.filter((w) => weltBegonnen(r.state, w));
       const sterne = [...weitere, 'zahlenheim' as const].reduce((n, w) => n + starCount(r.state, w), 0);
-      status.textContent = `Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${sterne} von ${WELT_LISTEN.zahlenheim.teachers.length * 3 + weitere.reduce((n, w) => n + WELT_LISTEN[w].teachers.length * 3, 0)} Sternen. Wähle jetzt deine Welt.`;
+      melden(`Spielstand geladen: Rang ${rang.nummer} „${rang.titel}“, ${r.state.xp} XP, ${sterne} von ${WELT_LISTEN.zahlenheim.teachers.length * 3 + weitere.reduce((n, w) => n + WELT_LISTEN[w].teachers.length * 3, 0)} Sternen. Wähle jetzt deine Welt.`, 'ok');
     };
     const eingabeGeaendert = (): void => {
-      if (this.bestaetigung) status.textContent = '';
+      if (this.bestaetigung) melden('', '');
       this.bestaetigung = null;
     };
     knopf.addEventListener('click', umschalten);
@@ -181,7 +187,10 @@ export class Weltenauswahl {
     if (!form) return;
     form.hidden = true;
     this.root.querySelector('[data-testid="wa-laden-knopf"]')!.setAttribute('aria-expanded', 'false');
-    this.root.querySelector('[data-testid="wa-laden-status"]')!.textContent = '';
+    const status = this.root.querySelector<HTMLElement>('[data-testid="wa-laden-status"]')!;
+    status.textContent = '';
+    status.dataset['art'] = '';
+    this.root.querySelector('[data-testid="wa-laden-eingabe"]')!.setAttribute('aria-invalid', 'false');
   }
 
   get sichtbar(): boolean {

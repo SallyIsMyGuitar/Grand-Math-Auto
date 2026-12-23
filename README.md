@@ -14,7 +14,7 @@ Spielerinnen und Spieler erkunden fiktive Retro-Städte zu Fuß oder mit frei ve
 **Zahlenheim** ist eine fiktive bayerische Kleinstadt mit fünf Vierteln (Altstadt und Marktplatz, Schul- und Wohnviertel, Gewerbegebiet, Freizeit- und Sportbereich, grüner Ortsrand), gezeichnet im glatten, modernen 2D-Stil (der Pixel-Stil ist über `?stil=pixel` erreichbar).
 
 - **Lehrkräfte:** acht Lehrkräfte an festen Orten im Freien, mindestens eine je Viertel, jede mit eigenem Spezialgebiet, Porträt und Aufträgen in drei Stufen (Kurz-, Standard- und Großauftrag mit 3, 5 oder 10 Aufgaben). Stufe 2 und 3 werden mit Sternen freigeschaltet. Ein Pfeil über jeder Lehrkraft blinkt, bis sie gefunden ist; gefundene Lehrkräfte erscheinen auf Minimap und Entdeckerkarte.
-- **Mathematik:** 73 Generatorfamilien (in allen vier Welten zusammen 129) zu den gemeinsamen Grundwissensinhalten der Jahrgangsstufen 5 und 6 (WPFG I und II/III), regelbasierte Validierung, zwei gestufte Hinweise und Musterlösung, mathematische Bildschirmtastatur, KaTeX- und SVG-Darstellung. Kein Zeitlimit, keine Minuspunkte.
+- **Mathematik:** 73 Generatorfamilien (in allen vier Welten zusammen 137) zu den gemeinsamen Grundwissensinhalten der Jahrgangsstufen 5 und 6 (WPFG I und II/III), regelbasierte Validierung, zwei gestufte Hinweise und Musterlösung, mathematische Bildschirmtastatur, KaTeX- und SVG-Darstellung. Kein Zeitlimit, keine Minuspunkte.
 - **Gebäude:** 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC; dazu Alte Werkstatt, Eiskeller und Labor, sobald ihr Ort entdeckt ist. Türen öffnen sich beim Draufgehen, man läuft in Gehrichtung in den Raum hinein.
 - **Lebendige Welt:** automatischer Verkehr mit Ampeln (Autos, Busse, Lieferwagen, Traktor), Fußgänger, Fußballspiel auf dem Sportplatz (das erste eigene Tor bringt 30 XP und die Auszeichnung „Volltreffer“), Wochenmarkt mit sechs Verkäuferinnen und Verkäufern, die Aufträge vergeben. Alle Personen sind ansprechbar.
 - **Fahrzeuge:** frei verfügbare Autos, ein Fahrrad und ein Traktor; harmlose Kollisionen, Rückwärtsfahren.
@@ -29,10 +29,10 @@ Aufgaben, Kompetenzen und Aufträge werden getrennt abgenommen. Maßgeblich sind
 
 | Ebene | Abgenommen | Noch offen |
 |---|---|---|
-| Aufgabenfamilien (Aufgabe, Hinweise, Lösung, Abbildung) | alle 129: 97 in allen vier Welten (FF-F4), 32 zum Grundwissen 5/6 (GK-F1); nach dem Codex-Review geänderte Aufgaben erneut (CR-F1) | – |
-| Kompetenzen der Fachkataloge | 24 von 108 der Jahrgangsstufen 5 und 6 (M-F4, GK-F1) | die übrigen 84 sowie die Kataloge der Jahrgangsstufen 7, 8 und 9 |
-| Aufträge Zahlenheim | acht Lehrkräfte Stufe 1–3 und Wochenmarkt (M-F1 bis M-F6, ZW-F1, L-F1) | Aufträge in Gebäuden, Spezialmissionen (`TASKS.md`) |
-| Aufträge Termstadt, Achsenburg, Wurzelburg | – | Auftragstexte, Vernetzungseinstufung, Personenaufträge, Spezialmissionen; bis dahin **vorläufig angeboten** (W2-E8, W2-E10, W34-E1) |
+| Aufgabenfamilien (Aufgabe, Hinweise, Lösung, Abbildung) | alle 137: 97 in allen vier Welten (FF-F4), 32 zum Grundwissen 5/6 (GK-F1), 8 zu Begründungen und Ergänzungen (LA-F1); nach dem Codex-Review geänderte Aufgaben erneut (CR-F1) | – |
+| Kompetenzen der Fachkataloge | alle 108 der Jahrgangsstufen 5 und 6 (M-F4, GK-F1, LA-F1), alle 115 der Jahrgangsstufen 7 bis 9 (LA-F1) | – |
+| Aufträge Zahlenheim | acht Lehrkräfte Stufe 1–3 und Wochenmarkt (M-F1 bis M-F6, ZW-F1, L-F1), Personenaufträge und Spezialmissionen (LA-F1) | – |
+| Aufträge Termstadt, Achsenburg, Wurzelburg | Auftragstexte, Vernetzungseinstufung, Personenaufträge, Spezialmissionen (LA-F1) | – |
 
 | Prüfung | Stand |
 |---|---|
@@ -109,7 +109,7 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 | `TASKS.md` | Offene Punkte |
 | `RELEASE_CHECKLISTE.md` | Schritte bis zur Version 1.0.0 |
 | `ARCHITECTURE.md` | Aufbau des Codes |
-| `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md` | Teststrategie, CI, iPad-Prüfliste |
+| `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md`, `PRUEFLISTE_BEDIENUNG_IPAD.md` | Teststrategie, CI, iPad-Prüflisten |
 | `ASSET_PRODUCTION.md` | Grafik-Pipeline und Asset-Standards |
 | `CHANGELOG.md` | Änderungsprotokoll |
 | `AGENTS.md` | Arbeitsweise für Entwicklerinnen, Entwickler und KI-Agenten |

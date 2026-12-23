@@ -11,7 +11,10 @@ const beide = (text: string): Fassungen => ({ touch: text, tasten: text });
 
 /** Mias Sätze in der Spielwelt (Sprechblase). */
 export const MIA_TEXTE = {
-  ankommen: beide('Hallo! Du bist neu hier, oder? Komm mal zu mir!'),
+  ankommen: {
+    touch: 'Hallo! Du bist neu hier, oder? Schieb den Joystick unten links und komm zu mir!',
+    tasten: 'Hallo! Du bist neu hier, oder? Lauf mit W, A, S und D zu mir!',
+  },
   mitgehen: beide('Ich bin Mia. Komm mit! Da vorne ist Frau Bruchmann, die kann immer Hilfe brauchen.'),
   warten: beide('Hier bin ich! Kommst du?'),
   da: {
@@ -39,8 +42,10 @@ export const MIA_TIPPS: readonly string[] = [
   'Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Bei jeder übst du etwas anderes.',
   'In viele Häuser kannst du hineingehen. Lauf einfach durch die Tür.',
   'Du musst nicht alles zu Fuß gehen. Stell dich neben ein geparktes Fahrzeug und steig ein.',
-  'Hol dir bei einer Lehrkraft einen Stern. Dann hat sie einen besonderen Auftrag für dich.',
+  'Hol dir bei einer Lehrkraft einen Stern. Hinweise darfst du dabei benutzen. Dann hat sie einen besonderen Auftrag für dich.',
   'Manche Leute haben ein gelbes Ausrufezeichen über dem Kopf. Die brauchen deine Hilfe.',
+  'Kommst du bei einer Aufgabe nicht weiter? Unter „Hilfe“ bekommst du einen Hinweis.',
+  'Hast du dich verlaufen? Im Abenteuerbuch findest du eine Karte der ganzen Stadt.',
   'Sichere ab und zu deinen Spielstand im Menü. Ohne Code ist alles weg, wenn du das Spiel schließt.',
 ];
 
@@ -57,6 +62,7 @@ export function eingabeHinweis(antwort: MathTask['answerType'], touch: boolean):
   if (antwort === 'fraction') {
     return touch ? 'Bruch eingeben: Bruchtaste, Zähler, ▼, Nenner. Mit „=“ prüfst du.' : 'Bruch eingeben: zum Beispiel 3/4 tippen. Mit Enter prüfst du.';
   }
+  if (antwort === 'gaps') return 'Tippe eine Lücke an, dann den passenden Baustein und zuletzt auf „Antwort prüfen“.';
   if (antwort === 'order') return 'Tippe die Schritte in der richtigen Reihenfolge an und dann auf „Antwort prüfen“.';
   if (antwort === 'grid') return 'Tippe die Punkte im Koordinatensystem an und dann auf „Antwort prüfen“.';
   return touch ? 'Tippe deine Lösung ins Tastenfeld. Mit „=“ prüfst du.' : 'Tippe deine Lösung ein. Mit Enter prüfst du.';

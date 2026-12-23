@@ -51,6 +51,12 @@ export async function eingeben(page: Page, task: MathTask, raw: string, klick = 
     case 'order':
       for (const id of raw.split(',')) await klick(page.locator(`[data-step-id="${id}"]`));
       return;
+    case 'gaps':
+      for (const [i, id] of raw.split(',').entries()) {
+        await klick(ov(page, `gap-${i}`));
+        await klick(page.locator(`[data-card-id="${id}"]`));
+      }
+      return;
     case 'grid':
       for (const p of raw.split(';')) await tippePunkt(page, task, ...(p.split('|').map(Number) as [number, number]));
       return;
@@ -86,5 +92,6 @@ export async function antworten(page: Page, task: MathTask): Promise<void> {
   if (task.answerType === 'single_choice') return domKlick(page.locator(`[data-choice-id="${task.expectedChoiceId}"]`));
   // Zahlenpaar und Intervall (W2-4) lassen sich wie Zahlen und Brüche tippen.
   if (EIGENE_EINGABE.has(task.answerType) && !['pair', 'interval'].includes(task.answerType)) return eingeben(page, task, typedRaw(task), domKlick);
-  return page.keyboard.type(typedRaw(task));
+  // Unendlich hat auf der Tastatur die Taste U; das Vorzeichen setzt der Rand selbst.
+  return page.keyboard.type(typedRaw(task).replace(/-?∞/g, 'u'));
 }

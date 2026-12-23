@@ -14,6 +14,8 @@ const GERADE = 2;
 const SCHRAEG = 3;
 /** So weit voraus (Weltpixel entlang der Route) zeigt der Pfeil: glättet Rasterstufen, folgt aber Ecken. */
 const VORAUS = 56;
+/** Zusatzabstand für die Luftlinie im Raum: Durch millimetergenaue Lücken führt der Pfeil nicht, sonst pendelt er zwischen Umweg und Lücke. */
+const SICHT_RAND = 2;
 /** Abstand der Routenpunkte für Minimap und Karte. */
 const ROUTEN_ABSTAND = 32;
 /** Nahe an einer Tür zeigt der Pfeil in die Laufrichtung durch die Tür (die Tür öffnet sich beim Draufgehen). */
@@ -329,12 +331,12 @@ export class Navi {
   }
 
   /**
-   * Richtung im Zielraum, wenn die Luftlinie zur Person durch Einrichtung führt: Route im Raster des Raums, Pfeil zum
+   * Richtung in einem Raum, wenn die Luftlinie zur Person bzw. zum Ausgang durch Einrichtung führt: Route im Raster des Raums, Pfeil zum
    * fernsten frei erreichbaren Routenpunkt (wie im Freien). null bei freier Luftlinie oder ohne Raumdaten.
    */
   private imRaum(raum: NaviRaum, ziel: Punkt, pos: Punkt): { richtung: Punkt | null; laenge: number } | null {
     const { boden, kollision } = raum;
-    if (!boden || !kollision || segmentClear(pos, ziel, PLAYER.radius, kollision)) return null;
+    if (!boden || !kollision || segmentClear(pos, ziel, PLAYER.radius + SICHT_RAND, kollision)) return null;
     const schluessel = `${raum.id}|${ziel.x},${ziel.y}`;
     let eintrag = this.raumFelder.get(schluessel);
     if (!eintrag) {
@@ -400,11 +402,11 @@ export class Navi {
       if (!ziel.raum) route.push({ x: ziel.x, y: ziel.y });
     }
 
-    // In einem anderen Raum: hinaus durch die Innentür.
+    // In einem anderen Raum: hinaus durch die Innentür, um die Einrichtung herum (z. B. Schulbänke).
     if (pos.raum !== null) {
       const r = this.raum(pos.raum);
       if (!r) return { richtung: null, route, weglaenge: laenge, tueren };
-      const richtung = durchTuer(pos, r.ausgang, r.hinaus) ?? einheit(r.ausgang.x - pos.x, r.ausgang.y - pos.y);
+      const richtung = durchTuer(pos, r.ausgang, r.hinaus) ?? this.imRaum(r, r.ausgang, pos)?.richtung ?? einheit(r.ausgang.x - pos.x, r.ausgang.y - pos.y);
       return { richtung, route, weglaenge: laenge, tueren };
     }
 

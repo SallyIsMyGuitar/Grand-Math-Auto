@@ -122,7 +122,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05',
-        'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11',
+        'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11', 'M06-BEG-02',
       ],
       1,
     ),
@@ -141,7 +141,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
-        'M06-GW-17', 'M06-GW-18', 'M06-GW-19',
+        'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01',
       ],
       1,
     ),
@@ -198,7 +198,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
   ...welten34MissionRecipes,
   // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): freigeschaltet durch den Game Director (L-F1).
   ...marktMissionRecipes,
-  // Termstadt (W2-6): vorläufig angeboten, Prüfvorlage noch nicht abgenommen (W2-E8).
+  // Termstadt (W2-6): abgenommen (LA-F1).
   ...termstadtMissionRecipes,
 ];
 

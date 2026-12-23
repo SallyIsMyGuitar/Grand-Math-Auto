@@ -2,7 +2,7 @@
 
 **Stand 21.12.2026 – Paket W2-0 (DECISIONS.md „Welt 2 Termstadt“, W-E1 bis W-E10).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 7 für Termstadt und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht weiterhin in `CURRICULUM.md`; Termstadt wiederholt es kumulativ (N08, W-E1).
 
-**Status:** **Nicht fachlich freigegeben.** Zerlegung, Zuordnung und Ergänzungen sind vom Game Director als Planungsgrundlage abgenommen (W2-F1, 21.12.2026). Die fachliche Einzelprüfung jeder Zeile steht aus; keine Zeile ist fachlich freigegeben. Die 22 Generatorfamilien (Abschnitt 8) sind umgesetzt, aber ebenfalls nicht fachlich freigegeben.
+**Status:** Alle Zeilen sind **fachlich freigegeben** (LA-F1, 23.12.2026). Zerlegung, Zuordnung und Ergänzungen sind vom Game Director als Planungsgrundlage abgenommen (W2-F1, 21.12.2026). Die Aufgaben der 22 Generatorfamilien (Abschnitt 8) sind fachlich freigegeben (FF-F4). Der Abgleich mit den amtlichen Quellen einschließlich Formeln und Abbildungen ist abgeschlossen und ergab keine Abweichung (LA-1).
 
 ## 1. Fachlicher Umfang (N23, W-E2)
 Termstadt nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23, W-E2); es gibt keine Auswahl der Wahlpflichtfächergruppe. In Jahrgangsstufe 7 ist das Dokument „Grundlegende Inhalte 7 (II/III)“ inhaltlich eine Teilmenge des Dokuments „Grundlegende Inhalte 7 (I)“: Die Abschnitte zu Potenzen, Termen und Gleichungen, Proportionalitäten und Daten sind wortgleich, die übrigen Abschnitte von II/III sind in I enthalten. Der Katalog folgt deshalb dem Dokument II/III; Seitenangaben stehen für beide Dokumente.
@@ -143,7 +143,7 @@ Die Namen der vier neuen Lehrkräfte sind nach W-E5 **vorläufig**. Lehrkräfte 
 Diese Inhalte erscheinen auch nicht als Distraktor oder in Hilfen (E-10 sinngemäß). Nach der kumulativen Schnittmengenregel WK-E1 (Planung Welten 3 und 4) gehört ein Inhalt in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt; Dreieckskonstruktionen und Kongruenzsätze stehen in II/III erst in Jahrgangsstufe 8 und kommen damit nach Achsenburg.
 
 ## 6. Zugelassene ergänzende Fachlehrplaninhalte (E-02, W2-F1)
-Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden Inhalten. Der Game Director hat alle sechs am 21.12.2026 in den Zielumfang aufgenommen (W2-F1); sie sind kein amtliches Grundwissen und nicht fachlich freigegeben.
+Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden Inhalten. Der Game Director hat alle sechs am 21.12.2026 in den Zielumfang aufgenommen (W2-F1); sie sind kein amtliches Grundwissen und fachlich freigegeben (LA-F1).
 
 | Kennung | Inhalt | Quelle | Hauptlehrkraft | Hinweis |
 |---|---|---|---|---|
@@ -162,7 +162,9 @@ Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W2-5)
-Jede Familie hat die Generatorniveaus 1 bis 3. Die Aufgaben aller Familien sind fachlich freigegeben (FF-F4), die Katalogzeilen noch nicht; die Prüfvorlagen erzeugt `scripts/pruefvorlage.mjs`.
+Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der passenden Lehrkraft zugeordnet (LA-F1, `src/missions/zusatzAufgaben.ts`): `M07-BEG-01` (Begründungen vervollständigen: GW7-01, 16 bis 18, 22, 29, 36) und `M07-ERG-01` (Hyperbelast erkennen, Ortsbereich zum Bild, Umkreis und Inkreis, Punkt im Ortsbereich: GW7-19 bis 22, 36, 37).
+
+Jede Familie hat die Generatorniveaus 1 bis 3. Die Aufgaben aller Familien sind fachlich freigegeben (FF-F4), die Katalogzeilen mit LA-F1; die Prüfvorlagen erzeugt `scripts/pruefvorlage.mjs`.
 
 | Generator-ID | Inhalt | Lehrkraft | Kompetenzen |
 |---|---|---|---|

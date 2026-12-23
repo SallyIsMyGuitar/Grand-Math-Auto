@@ -143,13 +143,13 @@ describe('FA-1 Spielstandscode Version 4', () => {
     expect(decodeProgress(encodeProgress({ ...basis, figur: MAX }))).toEqual({ ok: true, state: { ...basis, figur: MAX } });
   });
 
-  it('Eingabe mit Präfix und ohne Gliederung; falsche Länge mit Hinweis auf 28 Zeichen', () => {
+  it('Eingabe mit Präfix und ohne Gliederung; falsche Länge mit Angabe der gezählten Zeichen', () => {
     const raw = encodeProgressRaw({ ...emptyProgress(), figur: EIGENE });
     expect(normalizeCode(`gma ${raw}`)).toBe(raw);
     expect(decodeProgress(raw)).toMatchObject({ ok: true });
     const kurz = decodeProgress(raw.slice(0, 26));
     expect(kurz).toMatchObject({ ok: false, reason: 'length' });
-    expect(kurz.ok ? '' : kurz.message).toContain('28');
+    expect(kurz.ok ? '' : kurz.message).toContain('stehen 26 Zeichen');
   });
 
   it('erkennt jedes falsche Einzelzeichen und jede Vertauschung benachbarter Zeichen', () => {

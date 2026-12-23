@@ -1,13 +1,14 @@
 # Prüfvorlage Einführung mit Mia (TU-A2, TU-E5 bis TU-E9)
 
-Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 (TU-F1)**. Ersetzt die Prüfvorlage vom 20.12.2026. Quelle der Texte: `src/tutorial/texte.ts`. Bilder: Projektordner `tutorial/v2/`.
+Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 (TU-F1)**; Änderungen vom 23.12.2026 (Begrüßung am Brunnen, Tipps 6 und 7, BA-6) **abgenommen am 23.12.2026 (BA-F1)**. Ersetzt die Prüfvorlage vom 20.12.2026. Quelle der Texte: `src/tutorial/texte.ts`. Bilder: Projektordner `tutorial/v2/`.
 
 ## Mias Sätze
 
 ### Begrüßung am Brunnen
 *Mia winkt am Brunnen. Weiter, wenn die Spielfigur bei ihr ist.*
 
-- Hallo! Du bist neu hier, oder? Komm mal zu mir!
+- **iPad (neu):** Hallo! Du bist neu hier, oder? Schieb den Joystick unten links und komm zu mir!
+- **Rechner (neu):** Hallo! Du bist neu hier, oder? Lauf mit W, A, S und D zu mir!
 
 ### Mitgehen
 *Mia läuft voraus.*
@@ -70,9 +71,11 @@ Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 
 1. Lehrkräfte erkennst du am gelben Pfeil über dem Kopf. Bei jeder übst du etwas anderes.
 2. In viele Häuser kannst du hineingehen. Lauf einfach durch die Tür.
 3. Du musst nicht alles zu Fuß gehen. Stell dich neben ein geparktes Fahrzeug und steig ein.
-4. Hol dir bei einer Lehrkraft einen Stern. Dann hat sie einen besonderen Auftrag für dich.
+4. Hol dir bei einer Lehrkraft einen Stern. Hinweise darfst du dabei benutzen. Dann hat sie einen besonderen Auftrag für dich.
 5. Manche Leute haben ein gelbes Ausrufezeichen über dem Kopf. Die brauchen deine Hilfe.
-6. Sichere ab und zu deinen Spielstand im Menü. Ohne Code ist alles weg, wenn du das Spiel schließt.
+6. **(neu)** Kommst du bei einer Aufgabe nicht weiter? Unter „Hilfe“ bekommst du einen Hinweis.
+7. **(neu)** Hast du dich verlaufen? Im Abenteuerbuch findest du eine Karte der ganzen Stadt.
+8. Sichere ab und zu deinen Spielstand im Menü. Ohne Code ist alles weg, wenn du das Spiel schließt.
 
 ## Einblendungen
 

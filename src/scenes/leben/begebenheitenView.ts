@@ -15,6 +15,7 @@ const GELB_DUNKEL = 0x8a5a00;
 const ZIEL = 0xff8a1f;
 /** Kinder unter den Personen (kleiner dargestellt). */
 const KINDER = new Set(['minka', 'ball', 'drachen']);
+const istKind = (b: Begebenheit): boolean => b.person.kind ?? KINDER.has(b.id);
 
 interface PersonGfx {
   readonly b: Begebenheit;
@@ -34,10 +35,10 @@ export class BegebenheitenView {
 
   constructor(scene: Phaser.Scene, private readonly beg: Begebenheiten, kind: KindFactory | null) {
     for (const b of beg.personen) {
-      const g = kind ? kind(KINDER.has(b.id) ? 20 + b.person.look : b.person.look) : scene.add.graphics().fillStyle(0x3a6ea5, 1).fillCircle(0, 0, 9);
+      const g = kind ? kind(istKind(b) ? 20 + b.person.look : b.person.look) : scene.add.graphics().fillStyle(0x3a6ea5, 1).fillCircle(0, 0, 9);
       if (g instanceof Phaser.GameObjects.Image) {
         g.setFrame(passantBild(Math.PI / 2, false, 0, 0));
-        if (KINDER.has(b.id)) g.setScale(g.scaleX * 0.85, g.scaleY * 0.85);
+        if (istKind(b)) g.setScale(g.scaleX * 0.85, g.scaleY * 0.85);
       }
       g.setPosition(Math.round(b.person.x), Math.round(b.person.y)).setDepth(FIGUR_TIEFE);
       this.personen.push({ b, gfx: g });
@@ -76,7 +77,7 @@ export class BegebenheitenView {
       if (z === 'gefunden') zielmarke(m, px, py, hub, puls);
       if (z === 'laeuft') {
         zielmarke(m, b.ziel.x, b.ziel.y, hub, puls);
-        if (b.ding !== 'paket' && b.ding !== 'brief' && b.ding !== 'hund') zeichneDing(d, b.ding, b.ziel.x, b.ziel.y, steps);
+        if (b.ding !== 'paket' && b.ding !== 'brief' && b.ding !== 'hund') zeichneDing(d, b.ding, b.ziel.x, b.ziel.y, steps, 1, b.id !== 'minka');
       }
       if (z === 'gefunden' && spieler && b.ding !== 'hund') zeichneDing(d, b.ding, spieler.x + 14, spieler.y - 26 + hub / 2, steps, 0.8, true);
       if (z === 'laeuft' && spieler && (b.ding === 'paket' || b.ding === 'brief')) zeichneDing(d, b.ding, spieler.x + 10, spieler.y - 30 + hub / 2, steps, 0.8);
@@ -86,9 +87,10 @@ export class BegebenheitenView {
   }
 
   private strolchAktualisieren(steps: number, spieler: { x: number; y: number } | null): void {
-    const b = this.beg.find('strolch');
-    if (!b) return;
-    const z = this.beg.zustand('strolch');
+    // Je Welt gibt es höchstens eine Begebenheit mit einem Hund.
+    const b = this.beg.personen.find((p) => p.ding === 'hund');
+    if (!b) return void this.strolch.setVisible(false);
+    const z = this.beg.zustand(b.id);
     let ziel: { x: number; y: number };
     if (z === 'offen' || z === 'laeuft') ziel = { x: b.ziel.x, y: b.ziel.y + 4 };
     else if (z === 'erledigt') ziel = { x: b.person.x + 18, y: b.person.y + 8 };
@@ -176,6 +178,42 @@ function zeichneDing(g: Phaser.GameObjects.Graphics, ding: BegebenheitDing, x: n
     case 'brief':
       g.fillStyle(0xffffff, 1).lineStyle(1, 0x6b6f76, 1).fillRect(x - 7 * s, y - 4.5 * s, 14 * s, 9 * s).strokeRect(x - 7 * s, y - 4.5 * s, 14 * s, 9 * s);
       g.lineBetween(x - 7 * s, y - 4.5 * s, x, y + 1 * s).lineBetween(x + 7 * s, y - 4.5 * s, x, y + 1 * s);
+      break;
+    case 'hut':
+      g.fillStyle(0x16141b, 0.25).fillEllipse(x + 1, y + 3 * s, 20 * s, 9 * s);
+      g.fillStyle(0x1d4f78, 1).lineStyle(1, 0x2e2c36, 1).fillEllipse(x, y, 19 * s, 9 * s).strokeEllipse(x, y, 19 * s, 9 * s);
+      g.fillStyle(0x3a70c2, 1).fillRoundedRect(x - 5.5 * s, y - 8 * s, 11 * s, 9 * s, 3 * s).fillStyle(0xf8b425, 1).fillRect(x - 5.5 * s, y - 2 * s, 11 * s, 2.4 * s);
+      break;
+    case 'schluessel':
+      g.lineStyle(3.6 * s, 0x2e2c36, 1).strokeCircle(x - 5 * s, y, 3.6 * s).lineBetween(x - 1 * s, y, x + 9 * s, y);
+      g.lineStyle(2 * s, 0xf8b425, 1).strokeCircle(x - 5 * s, y, 3.6 * s).lineBetween(x - 1.4 * s, y, x + 8.6 * s, y).lineBetween(x + 5 * s, y, x + 5 * s, y + 3.6 * s).lineBetween(x + 8 * s, y, x + 8 * s, y + 3 * s);
+      break;
+    case 'krone':
+      g.fillStyle(0x2e2c36, 1).fillRect(x - 9 * s, y - 2 * s, 18 * s, 8 * s);
+      for (const i of [-1, 0, 1]) g.fillTriangle(x + (i * 6 - 4) * s, y, x + (i * 6 + 4) * s, y, x + i * 7 * s, y - 9 * s);
+      g.fillStyle(0xf8b425, 1).fillRect(x - 8 * s, y - 1 * s, 16 * s, 6 * s);
+      for (const i of [-1, 0, 1]) g.fillTriangle(x + (i * 6 - 3) * s, y, x + (i * 6 + 3) * s, y, x + i * 7 * s, y - 7 * s);
+      g.fillStyle(0xdc3132, 1).fillCircle(x, y + 2 * s, 1.6 * s).fillStyle(0x3a70c2, 1).fillCircle(x - 5 * s, y + 2 * s, 1.4 * s).fillCircle(x + 5 * s, y + 2 * s, 1.4 * s);
+      break;
+    case 'fernglas':
+      for (const i of [-1, 1]) {
+        g.fillStyle(0x2e2c36, 1).fillRoundedRect(x + (i * 4.5 - 4) * s, y - 7 * s, 8 * s, 14 * s, 2 * s);
+        g.fillStyle(0x5e5e68, 1).fillRect(x + (i * 4.5 - 2.5) * s, y - 5 * s, 5 * s, 7 * s).fillStyle(0x3bbfd6, 1).fillEllipse(x + i * 4.5 * s, y + 5 * s, 6 * s, 3 * s);
+      }
+      g.fillStyle(0xf8b425, 1).fillRect(x - 1.5 * s, y - 3 * s, 3 * s, 4 * s);
+      break;
+    case 'laterne': {
+      const schein = 0.22 + 0.06 * Math.sin(steps / 14);
+      g.fillStyle(0xf8b425, schein).fillCircle(x, y, 15 * s);
+      g.lineStyle(1.4 * s, 0x2e2c36, 1).strokeCircle(x, y - 8 * s, 3 * s);
+      g.fillStyle(0x2e2c36, 1).fillRect(x - 5.5 * s, y - 6 * s, 11 * s, 3 * s).fillRect(x - 5.5 * s, y + 5 * s, 11 * s, 3 * s).fillRect(x - 4.5 * s, y - 4 * s, 9 * s, 10 * s);
+      g.fillStyle(0xfff3b0, 1).fillRect(x - 3.2 * s, y - 3 * s, 6.4 * s, 8 * s).fillStyle(0xea6634, 1).fillTriangle(x - 1.8 * s, y + 4 * s, x + 1.8 * s, y + 4 * s, x, y - 1 * s);
+      break;
+    }
+    case 'eimer':
+      g.lineStyle(1.4 * s, 0x2e2c36, 1).strokeEllipse(x, y - 6 * s, 13 * s, 11 * s);
+      g.fillStyle(0x2e2c36, 1).fillRect(x - 7.5 * s, y - 6 * s, 15 * s, 13 * s).fillStyle(0xdc3132, 1).fillRect(x - 6.3 * s, y - 5 * s, 12.6 * s, 11 * s);
+      g.fillStyle(0xfbf3de, 1).fillRect(x - 6.3 * s, y - 1 * s, 12.6 * s, 2.6 * s).fillStyle(0x7a1f1d, 1).fillEllipse(x, y - 5.4 * s, 13 * s, 4 * s);
       break;
     default:
       break;

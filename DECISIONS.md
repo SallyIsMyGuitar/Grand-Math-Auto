@@ -1931,3 +1931,56 @@ Auftrag des Game Directors vom 23.12.2026: „Bereite alles vor, dass man das Sp
 | ST-4 | Seitenlängen eines Vielecks stehen außen, sofern außen eindeutig ist. Höhen und Mittellinien behalten ihre bisherige Platzwahl. | `svgZusatz.ts` |
 | ST-5 | **Annahme von Claude:** Bis zur Freigabe heißt der Stand `1.0.0-rc.1`, damit iPad-Protokolle einen eindeutigen Stand nennen und keine ungeprüfte Fassung „1.0.0“ heißt. Die Umstellung auf `1.0.0` ist der letzte Schritt der Release-Checkliste. | `package.json`, `src/rechtliches/links.ts`, `RELEASE_CHECKLISTE.md` |
 | ST-6 | Nachprüfung der Korrekturen #145 bis #149 durch eine Claude-Sitzung, die nicht Autor war (**nicht unabhängig** im Sinne von M-E9): Runden auf Zehntel in 1494 Aufgaben durch Ausprobieren aller Zahlen bestätigt; Schrägbild und Grundmenge an Beispielen gelesen; 2776 Abbildungen im Browser auf überlappende oder abgeschnittene Texte vermessen, ein weiterer Fall gefunden (ST-4); Spielstandstests zu S01 und S02 bestanden. | – |
+
+## Sternregel und Freischaltungen (SR, 23.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| SR-E1 | Entscheidungskarte „Welche Regel soll künftig für einen Stern gelten?“: **„Hilfen zählen, ein Patzer frei“** (Empfehlung). Eine Aufgabe zählt für den Stern, wenn sie ohne Musterlösung und mit höchstens einem Fehlversuch gelöst ist; Hinweise und Formkorrekturen sind erlaubt; bei Auswahlaufgaben zählt nur die erste Antwort. Nötig sind 2 von 3, 4 von 5 bzw. 8 von 10. **Ändert N67, D26 (Sternwertung) und M-E3.** XP (S-E1) bleiben unverändert. | `balancing.ts`, `evaluation.ts`, Ergebnisübersicht, GDD 7.3/7.4 |
+| SR-E2 | Entscheidungskarte „Sollen die Belohnungsspiele je einen Rang früher freigeschaltet werden?“: **„Ja, einen Rang früher“** (Empfehlung). Ortsrunde ab 400, Parkrunde und Parcours ab 1 000, Feldwegrunde ab 2 200 XP. **Ändert die Grenzen aus BS-E1**, Ränge und XP bleiben. | `belohnung.ts`, `BELOHNUNGSSPIELE.md` 2 |
+| SR-F1 | Der Game Director hat am 23.12.2026 die Texte der Ergebnisübersicht und Mias Tipp zur neuen Sternregel abgenommen („Alles abgenommen, merge bei grüner CI“). | PR #150 |
+
+## Bedienung, Einführung und Barrierearmut (BA, 23.12.2026)
+Auftrag des Game Directors vom 23.12.2026: Version 1.0 vorbereiten und den Codex-Review abarbeiten; hier die Punkte 12, 13 und 18. Die Umsetzung stammt von Claude und ist **noch nicht abgenommen**.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| BA-1 | Hauptaktionen müssen ohne Scrollen sichtbar sein, Maßstab 1080 × 700 (iPad quer mit Safari-Leisten). Dialogaktionen haften unten, Menü mit den Schaltflächen zuerst. | `hud.ts`, `styles.css` |
+| BA-2 | Systemschrift mindestens 14 px, Trefferflächen mindestens 44 px auf dem iPad. Karten: `roofDark` mit Kontur statt `roof`, weil sich Dach und Wiese in der Helligkeit kaum unterschieden (Kontrast 1,1 : 1). | `hud-modern.css`, `spielsystem.css`, `minimap.ts`, `entdeckerkarte.ts` |
+| BA-3 | Fehlermeldungen sagen, was zu tun ist, und sind nicht nur am Text oder an der Farbe erkennbar. Die Meldung zur Codelänge nennt nicht mehr die zulässigen Längen, sondern die gezählten Zeichen. | `code.ts`, `weltenauswahl.ts`, `overlay.ts` |
+| BA-4 | Anzeigedauer nach Textlänge, 3 bis 8 Sekunden. | `einblendungen.ts` |
+| BA-5 | „Bewegung reduzieren“ gilt auch für das HUD. | `hud-modern.css` |
+| BA-6 | Geänderte und neue Sätze von Mia, abgenommen mit BA-F1; sonst bleibt TU-F1 bestehen. | `texte.ts`, `PRUEFVORLAGE_TUTORIAL.md` |
+| BA-7 | In der Einführung wird nur hervorgehoben, wohin Mia führt; die Sprechblase verdeckt weder Einblendungen noch Menü- und Buchknopf. | `src/ui/tutorial.ts`, `tutorial.css`, `tests/e2e/touch/barrierearmut.spec.ts` |
+| BA-8 | Verdeckter Inhalt im Aufgabenfenster wird mit „Mehr anzeigen ▼“ angezeigt; Abbildungen werden nicht verkleinert, damit ihre Beschriftung lesbar bleibt. | `overlay.ts`, `overlay.css`, `tests/e2e/overlay/mehr-anzeigen.spec.ts` |
+| BA-F1 | Mias geänderte Sätze am 23.12.2026 vom Game Director abgenommen („Alles abgenommen, merge bei grüner CI“). Der Test auf einem echten iPad steht aus. | `PRUEFVORLAGE_TUTORIAL.md` |
+
+## Lehrplanabgleich und Begründungsaufgaben (LA, 23.12.2026, Game Director)
+Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier die Punkte 1 bis 4. Die fachliche Abnahme steht in LA-F1.
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LA-1 | Umsetzung: Grundlegende Inhalte und Fachlehrpläne 7 bis 9 beider Gruppen visuell abgeglichen. **Empfehlung:** EZ9-02 (Ähnlichkeit) nicht aufnehmen, weil sie nur in Gruppe I steht (N23). | `CURRICULUM_SOURCES.md` letzter Abschnitt |
+| LA-2 | Umsetzung von AF19 (c): Bausteine in die Lücken einer Begründung setzen (`gaps`), fünf Familien für die Jahrgangsstufen 6 bis 9. Abgenommen (LA-F1). | `src/math/generators/begruenden/`, `MATH_VALIDATION.md` |
+| LA-3 | Umsetzung: drei Familien für Teilaspekte des Grundwissens 7 bis 9, die der Abgleich als nicht geübt gezeigt hat. Abgenommen (LA-F1). | `src/math/generators/ergaenzungen.ts` |
+| LA-4 | **Von Claude geändert, abgenommen (LA-F1):** In `M07-ALG-02` `zahlenraetsel` heißt es „zur Zahl selbst“ statt „zum Einfachen der Zahl“. Zahlen und Lösung sind gleich. | `src/math/generators/termstadt/terme.ts` |
+| LA-5 | **Von Claude geändert, abgenommen (LA-F1):** Durchsicht der 56 Spezialmissionen; alle Rechnungen in den Geschichten stimmen. Angepasst sind drei Sätze (Frage beim Gerücht, zweimal die Klammer im vorgelesenen Term) und die Schreibweise vierstelliger Zahlen nach E-03e. | `src/missions/spezialTermstadt.ts`, `spezialWelten.ts` |
+| LA-6 | Umsetzung: Fachsprache, Verfahren und Zeichen der Jahrgangsstufen 7 bis 9 stichprobenartig mit den Schulbüchern (Westermann, I und II/III) verglichen, keine inhaltliche Abweichung. In `M07-BEG-01` heißt der Außenwinkel jetzt γ′. **Empfehlung:** Vorsilben Exa bis Atto (GW7-07) und y = mx + t als gegebene Darstellung (GW8-22) beibehalten. | `CURRICULUM_SOURCES.md` letzter Abschnitt |
+
+## Durchspielprüfung und ortsbezogene Aufgaben (DP, OA, 23.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| DP-A1 | Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbeiten, hier Punkt 11 (alle Welten durchspielen), 14 (Spezialmissionen) und 16 (Gebäude und Nebenfiguren). Das ist **keine** Abnahme der Texte. | `TASKS.md` |
+| OA-E1 | **Von Claude entschieden (vorläufig):** Die 62 Aufträge der Welten 2 bis 4 ohne Szene werden wie in NS-1 und NS-2 eingekleidet. Sie bleiben angeboten, weil sie es schon waren (wie NS-E3); die neuen Sachtexte sind nicht fachlich freigegeben. | `katalogWelten.ts`, `PRUEFVORLAGE_ORTSAUFGABEN.md` |
+| OA-E2 | **Von Claude entschieden (vorläufig):** `M06-PROP-01` entfällt an vier Orten (Grund wie NS-E2): Alte Weinpresse jetzt `M05-GRO-02`, Förderturm, Tropfsteinhöhle und Bootsverleih jetzt `M05-GRO-03`. | `orteWelten.ts` |
+
+## Welten 2 bis 4 immersiver (IM, 23.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| IM-A1 | Auftrag des Game Directors vom 23.12.2026: „Baue die Welten 2, 3 und 4 noch immersiver.“ Skizze mit fünf Paketen vorgelegt, per Karte „Go für alle fünf Pakete“: IM-1 bewegte Wahrzeichen, IM-2 Termstadt (Fähre, Hafen, Badesee), IM-3 Achsenburg und Wurzelburg beleben, IM-4 je Welt sechs Begebenheiten ohne Mathematik (20 XP), IM-5 endgültige Porträts. | `LEBENDIGE_WELT.md` 13 |
+| IM-1 | Umsetzung, **zur Abnahme**: Wahrzeichen bewegen sich als reine Darstellung über den vorhandenen Gebäuden. **Von Claude entschieden:** Das Riesenrad steht aufrecht auf seinem Podest, statt wie bisher als rundes Dach von oben zu erscheinen. | `src/leben/wahrzeichen.ts`, `src/scenes/leben/wahrzeichenView.ts` |
+| IM-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Die Fähre liegt zwischen Ostbrücke und Hafen (x = 5312). Mitfahren wie bei der Standseilbahn: Einstieg durch Draufgehen, keine Steuerung, keine Schnellreise, keine XP. Sie wartet acht Sekunden und kommt früher, wenn am anderen Ufer jemand steht. Boote sind reine Darstellung und warten vor der fahrenden Fähre. | `src/leben/fluss.ts`, `src/scenes/leben/flussView.ts` |
+| IM-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Personen auf Festplätzen und in den Weinbergen folgen denselben Bewegungsregeln wie die Tiere und zählen nicht zum Fußgängerbudget. Sie sind nicht ansprechbar. Für 44 namenlose Wohn- und Lagerhäuser ohne Innenraum entstehen begehbare Gärten und Höfe. | `src/leben/stimmung.ts`, `src/scenes/leben/stimmungView.ts`, `src/world/maps/stadtbau.ts` |
+| IM-4 | Umsetzung, **Texte zur Abnahme** (`PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md`). **Von Claude entschieden:** 20 XP je Begebenheit wie in Zahlenheim (zusammen 360 XP); die erledigten Begebenheiten stehen als 18-Bit-Block in Codeversion 5, angekündigt durch das bisher reservierte Inhaltsbit 89, ohne neue Codeversion; eine erledigte Begebenheit gilt als begonnene Welt; das Abenteuerbuch zählt nur die Begebenheiten sichtbarer Welten. | `LEBENDIGE_WELT.md` 13.4, `SPIELSYSTEM.md` 4.2 |
+| IM-5 | Porträts nach dem Weg O-E2: Prompts aus dem Repository, Bilderzeugung durch den Game Director, Nachbearbeitung per Skript, Abnahme je Porträt. Bis dahin bleiben die Platzhalter (PP-1). | `docs/portraets/im5-portraet-prompts.md` |
+| LA-F1 | Abnahme durch den Game Director am 23.12.2026 („Alles abgenommen, merge bei grüner CI“) auf Grundlage der sechs Vorlagen im Projektordner `mathe-1-0/`: die acht neuen Familien (LA-2, LA-3), die übrigen 84 Kompetenzen der Jahrgangsstufen 5 und 6 und alle 115 der Jahrgangsstufen 7 bis 9, Auftragstexte, Vernetzungseinstufung, Personenaufträge und Spezialmissionen aller vier Welten samt LA-4 und LA-5. Die Empfehlungen gelten: Vorsilben Exa bis Atto bleiben (GW7-07), y = mx + t bleibt in Achsenburg gegebene Darstellung (GW8-22), EZ9-02 wird nicht aufgenommen. **Nicht** umfasst: Räume, Orte, Karten, Begrüßungen, Porträts, iPad-Prüfung. Umsetzung: Die acht Familien stehen in den Aufträgen; ab Jahrgangsstufe 7 erhält jede Lehrkraft nur die Varianten ihres Fachgebiets, auf Stufe 3 als nicht vernetzend (Zuordnung von Claude). | `src/missions/zusatzAufgaben.ts`, `CURRICULUM*.md`, `README.md` |
+| OA-F1 | Der Game Director hat die 62 Ortsaufgaben samt der vier getauschten Familien am 23.12.2026 anhand der Prüfvorlage **abgenommen** („Alles abgenommen, merge bei grüner CI“). Der Status der Kompetenzen in `CURRICULUM.md` ändert sich dadurch nicht. | `PRUEFVORLAGE_ORTSAUFGABEN.md`, `TASKS.md` |

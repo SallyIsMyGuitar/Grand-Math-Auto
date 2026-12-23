@@ -83,7 +83,7 @@ test('Durchlauf über die Oberfläche: Fehlversuch, Hinweis, Weltenwechsel, Code
   await page.goto('/');
   await betreten(page, 'welt-1', 'Zahlenheim');
 
-  // Zahlenheim: Aufgabe 1 erst falsch, dann richtig; Aufgabe 2 mit Hinweis; Aufgabe 3 sofort richtig → 5 + 5 + 10 XP, kein Stern.
+  // Zahlenheim: Aufgabe 1 erst falsch, dann richtig; Aufgabe 2 mit Hinweis; Aufgabe 3 sofort richtig → 5 + 5 + 10 XP und ein Stern (SR-E1).
   await hingehenUndAnsprechen(page, keys, 'frau-bruchmann');
   const [a, b, c] = await kurzauftrag(page);
   await eingeben(page, a!, falsch(a!), (z) => z.evaluate((el) => (el as HTMLElement).click()));
@@ -97,11 +97,11 @@ test('Durchlauf über die Oberfläche: Fehlversuch, Hinweis, Weltenwechsel, Code
   await richtig(page, c!);
   await expect(ov(page, 'result-first')).toHaveText('Richtig im ersten Versuch: 1 von 3');
   await expect(ov(page, 'result-xp')).toHaveText('Erhaltene XP: 20');
-  await expect(ov(page, 'result-star')).toHaveAttribute('data-star', 'no');
+  await expect(ov(page, 'result-star')).toHaveAttribute('data-star', 'yes');
   await klick(page, 'continue');
   await expect(ov(page, 'root')).toHaveCount(0);
   const nachWelt1 = await buch(page);
-  expect(nachWelt1.zahlenheim).toMatch(/Lehrkräfte gefunden: 1 von 8.*Sterne: 0 von 24/);
+  expect(nachWelt1.zahlenheim).toMatch(/Lehrkräfte gefunden: 1 von 8.*Sterne: 1 von 24/);
 
   // Weltenwechsel: Der Stand gilt weiter; in Termstadt gibt es einen Stern.
   await page.keyboard.press('Escape');

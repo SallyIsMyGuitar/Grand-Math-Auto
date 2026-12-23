@@ -329,3 +329,13 @@ Erweiterungen des Aufgabenvertrags (W2-4):
 | `m06Terme.ts` | M06-GW-17 bis 19 | Herr Unbekannt |
 
 Erweiterungen des Aufgabenvertrags (GK-1): Antworttypen `mixed`, `solution_set`, `grid`, `fields`, `order`; `MathTask.eingabe` trägt die strukturierte Eingabe oder Akzeptanzregel; `AnswerChoice.figure` für Abbildungen als Antworten; Abbildungen `zahlengerade` und `koerper`. Prüfregeln: `MATH_VALIDATION.md`.
+
+## Status LA-2 und LA-3 (23.12.2026): Begründungen und Ergänzungen, 137 Familien
+Acht neue Familien mit 44 Varianten, fachlich abgenommen und in den Aufträgen enthalten (LA-F1). Ab Jahrgangsstufe 7 ordnet `src/missions/zusatzAufgaben.ts` jede Variante der passenden Lehrkraft zu.
+
+| Datei | Familien | Inhalt |
+|---|---|---|
+| `src/math/generators/begruenden/` | M06-BEG-01, M06-BEG-02, M07-BEG-01, M08-BEG-01, M09-BEG-01 | Begründungen strukturiert vervollständigen (AF19c); in M06-BEG-02 zusätzlich ein eigenes Gegenbeispiel |
+| `src/math/generators/ergaenzungen.ts` | M07-ERG-01, M08-ERG-01, M09-ERG-01 | Teilaspekte des Grundwissens 7 bis 9, die bisher keine Aufgabe hatten |
+
+Prüfung: `tests/unit/begruenden.test.ts`, `tests/e2e/overlay/begruenden.spec.ts`. Prüfvorlage: `node scripts/fachfreigabe.mjs <neuer-ordner> --neu`.

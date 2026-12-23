@@ -452,8 +452,8 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
       if (/^M0[56]-(DAT|KOM|FIG|WIN|KOS|SYM|KON)-/.test(generator.generatorId)) {
         continue;
       }
-      // Familien der Jahrgangsstufe 7 (W2-5, Termstadt) und des Grundwissenskatalogs (GK) ebenso.
-      if (/^M0[789]-|-GW-/.test(generator.generatorId)) {
+      // Familien der Jahrgangsstufe 7 (W2-5, Termstadt) und des Grundwissenskatalogs (GK, AF19c, Ergänzungen) ebenso.
+      if (/^M0[789]-|-(GW|BEG|ERG)-/.test(generator.generatorId)) {
         continue;
       }
       familien += 1;

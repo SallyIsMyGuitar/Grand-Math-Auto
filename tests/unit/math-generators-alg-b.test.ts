@@ -441,8 +441,8 @@ function pruefeInstanz(task: MathTask): string[] {
 }
 
 describe('Registry', () => {
-  it('enthält 129 Familien; M06-ALG-03 ist registriert (RS-M6-LB5, Jg. 6)', () => {
-    expect(generators).toHaveLength(129); // 32 aus GK-2 bis GK-6, 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3, M06-FRAC-03 aus MS-5, 22 aus W2-5, 34 aus W3-4 und W4-4
+  it('enthält 137 Familien; M06-ALG-03 ist registriert (RS-M6-LB5, Jg. 6)', () => {
+    expect(generators).toHaveLength(137); // 5 Begründungen (AF19c) und 3 Ergänzungen (LA-1), 32 aus GK-2 bis GK-6, 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3, M06-FRAC-03 aus MS-5, 22 aus W2-5, 34 aus W3-4 und W4-4
     const ids = generators.map((g) => g.generatorId);
     expect(ids.slice(21, 22)).toEqual([ALG3_ID]);
     const g = getGenerator(ALG3_ID);

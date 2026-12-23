@@ -5,7 +5,7 @@ import { frag, knobel, rechne, type Geschichte } from './spezialBaukasten';
 export const GESCHICHTEN_TERMSTADT: Readonly<Record<string, Geschichte>> = {
   'termstadt-herr-ziffer': {
     titel: 'Das schnellste Gerücht der Stadt',
-    einleitung: 'Auf dem Pausenhof heißt es, morgen sei schulfrei. Das stimmt nicht! Heute früh wusste es erst ein einziges Kind. Wie viele glauben es inzwischen?',
+    einleitung: 'Auf dem Pausenhof heißt es, morgen sei schulfrei. Das stimmt nicht! Heute früh wusste es erst ein einziges Kind. Wie viele Kinder haben es in der fünften Pause neu gehört?',
     schritte: [
       frag('npc-ts-schulzentrum', 'Frag Hausmeister Herrn Schlüsselbund, wie sich das Gerücht verbreitet.', 'Jeder, der es neu hört, erzählt es in der nächsten Pause genau drei anderen. Fünf Pausen hatten wir heute. Dreimal fünf, also 15 Kinder. Halb so wild, oder?'),
       knobel('npc-ts-buchladen', 'M07-POT-01', 'Übe mit Buchhändlerin Frau Umschlag das Rechnen mit Potenzen.', 'Bei mir haben heute schon viel mehr als 15 Kinder nach Ferienbüchern gefragt! Da steckt eine Potenz dahinter. Rechnest du zwei mit mir?'),

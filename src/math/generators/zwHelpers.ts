@@ -28,8 +28,10 @@ export type ZwAntwort =
   | { readonly art: 'felder'; readonly zeilen: Extract<Eingabe, { art: 'felder' }>['zeilen']; readonly werte: readonly Rational[] }
   /** Schritte in einer richtigen Reihenfolge; `weitere` nennt gleichwertige Reihenfolgen als Indexlisten. */
   | { readonly art: 'reihenfolge'; readonly schritte: readonly { readonly text: string; readonly formel?: string }[]; readonly weitere?: readonly (readonly number[])[] }
+  /** Begründung mit Lücken: `richtig` belegt die Lücken mit Bausteinnummern, `weitere` nennt andere schlüssige Belegungen. */
+  | { readonly art: 'luecken'; readonly zeilen: Extract<Eingabe, { art: 'luecken' }>['zeilen']; readonly bausteine: readonly { readonly text: string; readonly formel?: string }[]; readonly richtig: readonly number[]; readonly weitere?: readonly (readonly number[])[] }
   | { readonly art: 'schaetzung'; readonly beispiel: Rational; readonly min: Rational; readonly max: Rational }
-  | { readonly art: 'gegenbeispiel'; readonly beispiel: number; readonly term1: readonly number[]; readonly term2: readonly number[]; readonly grundmenge: 'N' | 'Z' | 'Q' };
+  | { readonly art: 'gegenbeispiel'; readonly beispiel: number; readonly term1: readonly number[]; readonly term2: readonly number[]; readonly grundmenge: 'N' | 'Z' | 'Q'; readonly mehrAls?: number };
 
 export interface ZwDraft {
   readonly variant: string;
@@ -125,10 +127,20 @@ export function zwGenerator(generatorId: string, topicId: string, grade: Grade, 
           eingabe: { art: 'reihenfolge', schritte: lage.map((index) => ({ id: id(index), ...a.schritte[index]! })), zulaessig: zulaessig.map((w) => w.map(id).join(',')) },
         });
       }
+      case 'luecken': {
+        const lage = shuffle(a.bausteine.map((_, i) => i), createRandom(`${generatorId}|Karten|L${level}|${request.seed}`));
+        const id = (index: number): string => 'ABCDEFGH'[lage.indexOf(index)]!;
+        return buildTask({
+          ...frei,
+          answerType: 'gaps',
+          expected: fromInteger(0),
+          eingabe: { art: 'luecken', zeilen: a.zeilen, bausteine: lage.map((index) => ({ id: id(index), ...a.bausteine[index]! })), zulaessig: [a.richtig, ...(a.weitere ?? [])].map((w) => w.map(id).join(',')) },
+        });
+      }
       case 'schaetzung':
         return buildTask({ ...frei, answerType: 'number', expected: a.beispiel, eingabe: { art: 'bereich', min: a.min, max: a.max } });
       case 'gegenbeispiel':
-        return buildTask({ ...frei, answerType: 'number', expected: fromInteger(a.beispiel), eingabe: { art: 'gegenbeispiel', term1: a.term1, term2: a.term2, grundmenge: a.grundmenge } });
+        return buildTask({ ...frei, answerType: 'number', expected: fromInteger(a.beispiel), eingabe: { art: 'gegenbeispiel', term1: a.term1, term2: a.term2, grundmenge: a.grundmenge, ...(a.mehrAls === undefined ? {} : { mehrAls: a.mehrAls }) } });
       default:
         return buildTask({ ...basis, answerType: 'number', expected: fromInteger(a.wert), requiredForm: 'integer' });
     }

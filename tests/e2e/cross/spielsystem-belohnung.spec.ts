@@ -23,19 +23,19 @@ async function zumPosten(page: Page): Promise<void> {
 
 test('Unter der XP-Grenze ist das Zeitfahren gesperrt', async ({ page }) => {
   const errors = await openGame(page, '', null);
-  await setze(page, { ...emptyProgress(), xp: 999, places: MARKT });
+  await setze(page, { ...emptyProgress(), xp: 399, places: MARKT });
   await zumPosten(page);
   await expect(page.getByTestId('dialog-title')).toHaveText('Streckenposten Ortsrunde');
   await expect(page.getByTestId('dialog-belohnung')).toBeVisible();
   await expect(page.getByTestId('dialog-belohnung-start')).toBeHidden();
-  await expect(page.getByTestId('dialog-belohnung-text')).toContainText('Abenteurer');
+  await expect(page.getByTestId('dialog-belohnung-text')).toContainText('Entdecker');
   await expect(page.getByTestId('dialog-accept')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
 test('Start setzt ins Auto, die Anzeige zeigt Ring und Zeit, Abbruch im Menü', async ({ page }) => {
   const errors = await openGame(page, '', null);
-  await setze(page, { ...emptyProgress(), xp: 1000, places: MARKT });
+  await setze(page, { ...emptyProgress(), xp: 400, places: MARKT });
   await zumPosten(page);
   await expect(page.getByTestId('dialog-belohnung-info')).toContainText('Gold bis 0:29,0');
   await page.getByTestId('dialog-belohnung-start').click();
@@ -64,7 +64,7 @@ test('Start setzt ins Auto, die Anzeige zeigt Ring und Zeit, Abbruch im Menü', 
 
 test('Abenteuerbuch listet die Belohnungsspiele mit Medaille', async ({ page }) => {
   const errors = await openGame(page, '', null);
-  await setze(page, { ...emptyProgress(), xp: 2500, places: MARKT, medaillen: { 'zeitfahren-ortsrunde': 3 } });
+  await setze(page, { ...emptyProgress(), xp: 1500, places: MARKT, medaillen: { 'zeitfahren-ortsrunde': 3 } });
   await page.keyboard.press('KeyB');
   await page.getByTestId('buch-tab-auszeichnungen').click();
   const liste = page.getByTestId('buch-belohnung');

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   abandonMission,
   acceptMission,
+  countsForStar,
   evaluateMission,
   generateMissionTasks,
   getMissionDefinition,
@@ -49,21 +50,37 @@ describe('Kategorie je Aufgabe', () => {
 });
 
 describe('Sternschwellen', () => {
-  it('3 von 3, 4 von 5, 8 von 10', () => {
-    expect([3, 5, 10].map(starThreshold)).toEqual([3, 4, 8]);
+  it('2 von 3, 4 von 5, 8 von 10', () => {
+    expect([3, 5, 10].map(starThreshold)).toEqual([2, 4, 8]);
   });
   it.each([
-    [3, 3, true],
-    [3, 2, false],
+    [3, 2, true],
+    [3, 1, false],
     [5, 4, true],
     [5, 3, false],
     [10, 8, true],
     [10, 7, false],
-  ] as const)('Größe %i mit %i Erstversuchen: Stern %s', (size, first, star) => {
-    const progress = Array.from({ length: size }, (_, i) => (i < first ? FIRST : AFTER_WRONG));
+  ] as const)('Größe %i mit %i geschafften Aufgaben, Rest mit Musterlösung: Stern %s', (size, first, star) => {
+    const progress = Array.from({ length: size }, (_, i) => (i < first ? FIRST : SOLUTION));
     const ev = evaluateMission(mission(progress));
     expect(ev.firstAttemptCorrect).toBe(first);
+    expect(ev.starCorrect).toBe(first);
     expect(ev.star).toBe(star);
+  });
+  it('Hinweise, Formkorrektur und ein zweiter Versuch zählen, zwei Fehlversuche und Musterlösung nicht (SR-E1)', () => {
+    const [t] = mission([FIRST, FIRST, FIRST]).tasks;
+    const eingabe = { ...t!.task, answerType: 'fraction' as const };
+    const auswahl = { ...t!.task, answerType: 'single_choice' as const };
+    const zaehlt = (task: MathTask, over: Partial<TaskProgress>) => countsForStar({ task, progress: P(over) });
+    for (const over of [{}, { help: 1 }, { help: 2 }, { needsFormAttempts: 3 }, { incorrectAttempts: 1 }, { help: 2, incorrectAttempts: 1 }] as const) {
+      expect(zaehlt(eingabe, over), JSON.stringify(over)).toBe(true);
+    }
+    for (const over of [{ incorrectAttempts: 2 }, { help: 3 }, { help: 3, result: 'skipped' }, { result: 'open' }] as const) {
+      expect(zaehlt(eingabe, over), JSON.stringify(over)).toBe(false);
+    }
+    expect(zaehlt(auswahl, {})).toBe(true);
+    expect(zaehlt(auswahl, { help: 2 })).toBe(true);
+    expect(zaehlt(auswahl, { incorrectAttempts: 1 })).toBe(false);
   });
 });
 
@@ -78,7 +95,7 @@ describe('XP', () => {
   });
   it('needs_form verhindert den Erstversuch, Hinweis 1 ebenso, Musterlösung gibt 2 · s', () => {
     const ev = evaluateMission(mission([P({ needsFormAttempts: 1 }), P({ help: 1 }), P({ help: 3 })]));
-    expect(ev).toMatchObject({ firstAttemptCorrect: 0, xp: 12, star: false });
+    expect(ev).toMatchObject({ firstAttemptCorrect: 0, starCorrect: 2, xp: 12, star: true });
   });
 });
 
@@ -112,7 +129,7 @@ describe('Ablauf über die öffentlichen Übergänge', () => {
     s = nextTask(skipTask(requestHelp(requestHelp(requestHelp(s)))));
     s = nextTask(submitAnswer(s, correctInput(cur(s)!)).state);
     if (s.status !== 'completed') throw new Error('completed erwartet');
-    expect(evaluateMission(s.mission)).toMatchObject({ firstAttemptCorrect: 1, xp: 5 + 2 + 10, star: false });
+    expect(evaluateMission(s.mission)).toMatchObject({ firstAttemptCorrect: 1, starCorrect: 2, xp: 5 + 2 + 10, star: true });
   });
 
   it('Abbruch führt nach idle: keine Mission, keine Auswertung', () => {

@@ -9,7 +9,9 @@ import type { Rect } from '../world/types';
  * Reine Logik ohne Phaser, deterministisch bei gleichem Seed.
  */
 
-export type TierArt = 'kuh' | 'schaf' | 'ente' | 'hund';
+export type TierArt = 'kuh' | 'schaf' | 'ente' | 'hund' | 'reh';
+/** IM-3: Festbesuch und Weinlese bewegen sich nach denselben Regeln wie die Tiere, werden aber getrennt geführt. */
+export type WesenArt = TierArt | 'person';
 
 interface ArtWerte {
   radius: number;
@@ -23,16 +25,18 @@ interface ArtWerte {
   reichweite: number;
 }
 
-export const TIER_WERTE: Readonly<Record<TierArt, ArtWerte>> = {
+export const TIER_WERTE: Readonly<Record<WesenArt, ArtWerte>> = {
   kuh: { radius: 10, tempo: 14, ruhe: [5, 14], weg: 90, reaktion: 'keine', reichweite: 0 },
   schaf: { radius: 7, tempo: 22, ruhe: [3, 9], weg: 80, reaktion: 'weichen', reichweite: 46 },
   ente: { radius: 4, tempo: 16, ruhe: [2, 6], weg: 70, reaktion: 'weichen', reichweite: 60 },
+  reh: { radius: 7, tempo: 34, ruhe: [4, 12], weg: 120, reaktion: 'weichen', reichweite: 120 },
+  person: { radius: 7, tempo: 26, ruhe: [2, 9], weg: 170, reaktion: 'keine', reichweite: 0 },
   hund: { radius: 5, tempo: 70, ruhe: [1, 4], weg: 160, reaktion: 'kommen', reichweite: 150 },
 };
 
 export interface HerdenSpec {
   id: string;
-  art: TierArt;
+  art: WesenArt;
   anzahl: number;
   gebiet: Rect;
   /** Namen der Tiere (für das Ansprechen); fehlt er, ist das Tier nicht ansprechbar. */
@@ -41,7 +45,7 @@ export interface HerdenSpec {
 
 export interface Tier {
   readonly id: string;
-  readonly art: TierArt;
+  readonly art: WesenArt;
   readonly name: string | null;
   readonly gebiet: Rect;
   x: number;
@@ -85,16 +89,16 @@ export class TierSim {
     return a + (this.rng.int(0, 100000) / 100000) * (b - a);
   }
 
-  private frei(art: TierArt, x: number, y: number, r: number): boolean {
+  private frei(art: WesenArt, x: number, y: number, r: number): boolean {
     return art === 'ente' || !circleOverlapsAny(x, y, r + 1, this.kollision);
   }
 
-  private wegFrei(art: TierArt, a: { x: number; y: number }, b: { x: number; y: number }, r: number): boolean {
+  private wegFrei(art: WesenArt, a: { x: number; y: number }, b: { x: number; y: number }, r: number): boolean {
     return art === 'ente' || segmentClear(a, b, r + 1, this.kollision);
   }
 
   /** Zufälliger freier Punkt im Gebiet, auf Wunsch höchstens `weg` von `von` entfernt und direkt erreichbar. */
-  private freierPunkt(art: TierArt, g: Rect, r: number, von: { x: number; y: number; weg: number } | null): { x: number; y: number } {
+  private freierPunkt(art: WesenArt, g: Rect, r: number, von: { x: number; y: number; weg: number } | null): { x: number; y: number } {
     for (let versuch = 0; versuch < 40; versuch++) {
       let x: number;
       let y: number;

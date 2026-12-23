@@ -26,6 +26,9 @@ export const WELTEN = [
   { id: 'wurzelburg', titel: 'Wurzelburg', muster: /^M09-/ },
 ] as const;
 
+/** Begründungen und Ergänzungen (LA-2, LA-3), abgenommen mit LA-F1; eigene Vorlage über `--neu`. */
+export const NEU = { id: 'neu', titel: 'Begründungen und Ergänzungen', muster: /-(BEG|ERG)-/ } as const;
+
 /** Je Familie, Niveau und Variante die erste Aufgabe fester Seeds; die Auftragsstufe entspricht dem Niveau. */
 export function bestand(muster: RegExp): Bestandsfamilie[] {
   return generators
@@ -39,7 +42,7 @@ export function bestand(muster: RegExp): Bestandsfamilie[] {
           if (!gefunden.has(t.variant)) gefunden.set(t.variant, t);
         }
         for (const v of [...gefunden.keys()].sort()) {
-          zeilen.push({ nr: `${g.generatorId.slice(4)}/${zeilen.length + 1}`, task: gefunden.get(v)! });
+          zeilen.push({ nr: `${g.generatorId.slice(1)}/${zeilen.length + 1}`, task: gefunden.get(v)! });
         }
       }
       return { generatorId: g.generatorId, zeilen };
@@ -71,7 +74,7 @@ export function renderBestand(titel: string, familien: readonly Bestandsfamilie[
   const inhalt = familien
     .map(
       (f) => `<h2>${f.generatorId}</h2>
-<p class="familie">Lehrkräfte: ${(lehrkraefte.get(f.generatorId) ?? []).join(', ') || 'nur Personen und Orte'} · ${f.zeilen.length} Varianten · ☐ ganze Familie freigegeben</p>
+<p class="familie">Lehrkräfte: ${(lehrkraefte.get(f.generatorId) ?? []).join(', ') || 'noch keine (oder nur Personen und Orte)'} · ${f.zeilen.length} Varianten · ☐ ganze Familie freigegeben</p>
 <table>${REVIEW_HEAD}<tbody>
 ${f.zeilen.map((z) => reviewRow(z.nr, z.task)).join('\n')}
 </tbody></table>`,
@@ -80,7 +83,7 @@ ${f.zeilen.map((z) => reviewRow(z.nr, z.task)).join('\n')}
   return seite(
     `Fachliche Freigabe: ${titel}`,
     `<p>${familien.length} Aufgabenfamilien, ${anzahl} Varianten, je Variante eine Aufgabe · erzeugt ${opt.date} (reproduzierbar über die Seeds)</p>
-<p>Du kannst je Familie oder je Aufgabe freigeben. Für einen Befund genügt die Nummer, zum Beispiel „ALG-01/3: …“. Bis zur Freigabe durch den Game Director gilt nichts als fachlich freigegeben.</p>`,
+<p>Du kannst je Familie oder je Aufgabe freigeben. Für einen Befund genügt die Nummer, zum Beispiel „06-ALG-01/3: …“. Bis zur Freigabe durch den Game Director gilt nichts als fachlich freigegeben.</p>`,
     inhalt,
     opt.katexCss,
   );

@@ -116,7 +116,7 @@ test('Startbildschirm: Spielstand laden mit Fehlermeldungen und erfolgreichem La
 
   await page.getByTestId('wa-laden-eingabe').fill('GMA-1234');
   await page.getByTestId('wa-laden-ok').click();
-  await expect(page.getByTestId('wa-laden-status')).toHaveText(/richtige Länge/);
+  await expect(page.getByTestId('wa-laden-status')).toHaveText(/stehen 4 Zeichen/);
 
   const code = encodeProgress(STAND);
   const falsch = code.slice(0, -1) + (code.endsWith('0') ? '1' : '0');

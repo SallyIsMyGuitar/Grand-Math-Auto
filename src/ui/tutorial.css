@@ -39,6 +39,11 @@
 .mia-blase--fern::after {
   display: none;
 }
+/* BA-7: Solange Mia spricht, stehen Einblendungen unten statt hinter ihrer Sprechblase (über den Tastenkappen). */
+.mia-spricht .einblendung {
+  top: auto;
+  bottom: 150px;
+}
 .mia-name {
   margin: 0 0 8px;
   font-family: var(--pixel);

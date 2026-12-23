@@ -1,7 +1,7 @@
 /**
  * Kurze Einblendungen (SP-3, N82, SPIELSYSTEM.md 5): neue Orte, Sterne, Rangaufstiege, Freischaltungen, Abzeichen,
  * Tore der Spielfigur beim Fußballspiel, freigeschaltete Belohnungsspiele (BS-E1).
- * Oben mittig, etwa 3 s, `role="status"`, ohne Pause und ohne Fokus. Während ein Overlay offen ist (Pause), wird nichts
+ * Oben mittig, 3 bis 8 s je nach Textlänge, `role="status"`, ohne Pause und ohne Fokus. Während ein Overlay offen ist (Pause), wird nichts
  * gezeigt; die Meldungen warten und erscheinen danach nacheinander.
  */
 
@@ -9,9 +9,13 @@ import { getTeacher } from '../characters';
 import { BELOHNUNG_TITEL, type ProgressEvent } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
 import { WELT_NAMEN } from '../world/welten';
-import { BEGEBENHEIT_XP, BEGEBENHEITEN } from '../leben/begebenheiten';
+import { ALLE_BEGEBENHEITEN, BEGEBENHEIT_XP } from '../leben/begebenheiten';
 
 export const EINBLENDUNG_DAUER_MS = 3000;
+/** BA-4: Längere Texte bleiben länger stehen (Lesetempo jüngerer Kinder, rund 17 Zeichen je Sekunde), höchstens 8 Sekunden. */
+export function einblendungDauer(e: Pick<Einblendung, 'text' | 'zusatz'>): number {
+  return Math.min(8000, Math.max(EINBLENDUNG_DAUER_MS, 300 + (e.text.length + (e.zusatz?.length ?? 0)) * 60));
+}
 export const SICHERN_HINWEIS = 'Spielstand im Menü sichern';
 
 export interface Einblendung {
@@ -51,7 +55,7 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         out.push({ text: `Freigeschaltet: ${BELOHNUNG_TITEL[e.spiel]}`, zusatz: `Streckenposten: ${belohnungsspiel(e.spiel)?.ort ?? ''}` });
         break;
       case 'begebenheit':
-        out.push({ text: `Begebenheit geschafft: ${BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
+        out.push({ text: `Begebenheit geschafft: ${ALLE_BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
         break;
       case 'master_badge':
         out.push({ text: `Meisterabzeichen ${WELT_NAMEN[e.welt]}!`, zusatz: SICHERN_HINWEIS });
@@ -137,7 +141,7 @@ export class Einblendungen {
       this.timer = null;
       this.el.hidden = true;
       this.weiter();
-    }, EINBLENDUNG_DAUER_MS);
+    }, einblendungDauer(next));
   }
 
   destroy(): void {

@@ -25,6 +25,23 @@ import { gleicheFigur, gueltigeFigur, type FigurWahl } from './figur';
  * `src/leben/begebenheiten.ts`; die Reihenfolge darf nur mit einer neuen Codeversion geändert werden.
  */
 export const ZAHLENHEIM_BEGEBENHEITEN = ['minka', 'strolch', 'ball', 'paket', 'brief', 'drachen'] as const;
+/** IM-4: je sechs Begebenheiten der Welten 2 bis 4 in Codereihenfolge (Zusatzblock der Codeversion 5). */
+export const TERMSTADT_BEGEBENHEITEN = ['ts-hut', 'ts-kruemel', 'ts-paket', 'ts-ball', 'ts-brief', 'ts-schluessel'] as const;
+export const ACHSENBURG_BEGEBENHEITEN = ['ab-krone', 'ab-traubi', 'ab-paket', 'ab-brief', 'ab-fernglas', 'ab-drachen'] as const;
+export const WURZELBURG_BEGEBENHEITEN = ['wb-laterne', 'wb-fussel', 'wb-pfote', 'wb-paket', 'wb-brief', 'wb-eimer'] as const;
+export const WELT_BEGEBENHEITEN = {
+  zahlenheim: ZAHLENHEIM_BEGEBENHEITEN,
+  termstadt: TERMSTADT_BEGEBENHEITEN,
+  achsenburg: ACHSENBURG_BEGEBENHEITEN,
+  wurzelburg: WURZELBURG_BEGEBENHEITEN,
+} as const satisfies Readonly<Record<WeltId, readonly string[]>>;
+const ALLE_BEGEBENHEITEN: readonly string[] = WELT_IDS.flatMap((w) => WELT_BEGEBENHEITEN[w]);
+
+/** Erledigte Begebenheiten einer Welt. */
+export function begebenheitenVon(state: ProgressState, welt: WeltId): readonly string[] {
+  const alle: readonly string[] = WELT_BEGEBENHEITEN[welt];
+  return (state.begebenheiten ?? []).filter((b) => alle.includes(b));
+}
 
 /** Alle zwölf Entdeckungsorte in Codereihenfolge. */
 export const ZAHLENHEIM_PLACES: readonly string[] = [...ZAHLENHEIM_SPECIAL_PLACES, ...ZAHLENHEIM_DISCOVERY_PLACES];
@@ -50,7 +67,7 @@ export interface ProgressState {
   readonly places: readonly string[];
   /** Auszeichnung „Volltreffer“: erstes Tor der Spielfigur beim Fußballspiel (FB-E1). Fehlt = nicht erreicht. */
   readonly volltreffer?: boolean;
-  /** BE-4: erledigte Begebenheiten (IDs aus `ZAHLENHEIM_BEGEBENHEITEN`), in Codereihenfolge. Fehlt = keine. */
+  /** BE-4: erledigte Begebenheiten aller Welten (IDs aus `WELT_BEGEBENHEITEN`), in Codereihenfolge. Fehlt = keine. */
   readonly begebenheiten?: readonly string[];
   /** BS-E1: beste Medaille je Belohnungsspiel. Fehlt (oder fehlt ein Schlüssel) = keine Medaille. */
   readonly medaillen?: Readonly<Partial<Record<BelohnungsId, Medaille>>>;
@@ -119,7 +136,7 @@ export function weltBegonnen(state: ProgressState, welt: WeltId): boolean {
     teachers.some((id) => {
       const t = state.teachers[id];
       return t.found || t.special || t.stars.some(Boolean);
-    }) || [...specialPlaces, ...discoveryPlaces].some((p) => state.places.includes(p))
+    }) || [...specialPlaces, ...discoveryPlaces].some((p) => state.places.includes(p)) || begebenheitenVon(state, welt).length > 0
   );
 }
 
@@ -265,7 +282,7 @@ export function scoreGoal(state: ProgressState): ProgressChange {
 
 /** BE-4: Begebenheit erledigt: einmalig 20 XP. Unbekannte oder schon erledigte IDs: nichts. */
 export function completeBegebenheit(state: ProgressState, id: string): ProgressChange {
-  const alle: readonly string[] = ZAHLENHEIM_BEGEBENHEITEN;
+  const alle = ALLE_BEGEBENHEITEN;
   const bisher = state.begebenheiten ?? [];
   if (!alle.includes(id) || bisher.includes(id)) return { state, events: [] };
   const begebenheiten = alle.filter((b) => b === id || bisher.includes(b));
