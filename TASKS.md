@@ -27,7 +27,7 @@ Stand: 23.12.2026
 | HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
 | NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
 | Szenen neue Gebäude und Spezialmissionen (NS-2) | Prüfvorlage abnehmen: 35 Aufträge der neuen Gebäude (getauschte Familien NS-E4) und Beispielaufgaben der 18 eingekleideten Spezialschritte | Projektordner `ns2/`, `GEBAEUDE_INNENRAEUME.md` NS-2 |
-| Doppelte Pointe in zwei Spezialmissionen | „Rauf und runter“ (Herr Zins, Achsenburg) erzählt dieselbe Geschichte wie „Zwanzig rauf, zwanzig runter“ (Herr Komma, Termstadt): behalten oder eine neu schreiben | `spezialWelten.ts`, `spezialTermstadt.ts` |
+| Neue Geschichte „Die geschenkte Kiste“ (Herr Zins, Achsenburg) | Text abnehmen (DP-E1) | `PRUEFVORLAGE_WELTEN34.md` |
 | Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
