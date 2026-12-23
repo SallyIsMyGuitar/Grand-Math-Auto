@@ -153,7 +153,7 @@ function bebauung(k: StadtBau): void {
   // Steinbruch
   const W = 'gewerbegebiet';
   k.haus('steinbruch', W, 'werk', 6144, 336, 336, 192, 'Steinbruch');
-  k.haus('kran', W, 'turm', 7216, 576, 112, 112, 'Kran', { roofColor: 0xf8b425 });
+  k.haus('kran', W, 'turm', 7216, 576, 112, 112, 'Kran', { roofColor: 0xf8b425, features: ['kran'] });
   k.haus('steinmetz', W, 'halle', 6176, 800, 304, 192, 'Steinmetz');
   k.block('bruch-n', W, 6928, 1248, 7840, 2048, 3, 2, { bauart: 'halle' });
   k.block('bruch-s', 'schul_wohnviertel', 6160, 1488, 6768, 2048, 2, 2);
@@ -195,7 +195,7 @@ function bebauung(k: StadtBau): void {
 
   // Kirmes
   const F = 'freizeit_sport';
-  k.haus('riesenrad', F, 'bude', 6000, 2448, 304, 304, 'Riesenrad', { roofColor: 0x3a70c2, features: ['rondell'] });
+  k.haus('riesenrad', F, 'bude', 6000, 2448, 304, 304, 'Riesenrad', { roofColor: 0x3a70c2, features: ['riesenrad'] });
   k.haus('losbude', F, 'bude', 5568, 2272, 160, 112, 'Losbude');
   k.haus('karussell', F, 'bude', 5552, 2720, 208, 208, undefined, { roofColor: 0xf8b425, features: ['rondell'] });
   k.haus('geisterbahn', F, 'modern', 6480, 2256, 256, 176, 'Geisterbahn', { roofColor: 0x46454c });
@@ -210,7 +210,7 @@ function bebauung(k: StadtBau): void {
   k.haus('bauernhof', G, 'bauernhof', 832, 3120, 304, 208, 'Hof Knollinger');
   k.haus('hofscheune', G, 'scheune', 832, 3424, 304, 192, 'Scheune');
   // Seehafen
-  k.haus('leuchtturm', F, 'turm', 1216, 5600, 96, 96, 'Leuchtturm', { wall: 0xfbf3de, roofColor: 0xdc3132 });
+  k.haus('leuchtturm', F, 'turm', 1216, 5600, 96, 96, 'Leuchtturm', { wall: 0xfbf3de, roofColor: 0xdc3132, features: ['leuchtfeuer'] });
   k.haus('hafenkontor', F, 'amt', 2096, 4976, 288, 176, 'Hafenkontor');
   k.haus('fischhalle', F, 'halle', 768, 4976, 352, 192, 'Fischhalle');
   k.haus('bootsbau', F, 'scheune', 2448, 4976, 224, 176, 'Bootsbau');

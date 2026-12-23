@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht – Bewegte Wahrzeichen in den Welten 2 bis 4 (IM-1, 23.12.2026)
+- Termstadt: Das Mühlrad dreht sich, zwei Hafenkräne schwenken Kisten zwischen Kai und Becken.
+- Achsenburg: Karussell mit acht Pferden dreht sich, das Förderband trägt Kies vom Förderturm zur Halde.
+- Wurzelburg: Riesenrad mit zwölf Gondeln, Karussell, neun Windräder, Steinbruchkran und umlaufender Lichtkegel am Leuchtturm.
+- Reine Darstellung aus den Simulationsschritten: Kollision, Wege, Aufträge und Spielstand unverändert. Bei „Bewegung reduzieren“ stehen die Wahrzeichen still.
+- Bildprompts für die zwölf endgültigen Porträts (IM-5): `docs/portraets/im5-portraet-prompts.md`.
+- Tests: `wahrzeichen.test.ts`.
+
 ## Unveröffentlicht – Tests und Statusangaben nach dem Codex-Review (T01, D01 bis D03, 22.12.2026)
 - T01: Die Asset-Regression berichtet Pixelvergleich und Bytegleichheit getrennt und nennt die ImageMagick-Version. Referenz ist 6.9.12-98 unter Ubuntu 24.04; dort ist der Bestand bytegleich.
 - D01: README, TASKS, TASK_GENERATORS und Codekommentare weisen den Stand von Aufgabenfamilien, Kompetenzen und Aufträgen getrennt aus. Keine neue fachliche Freigabe.

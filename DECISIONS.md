@@ -1919,3 +1919,10 @@ Auftrag des Game Directors vom 22.12.2026: „Arbeite die Befunde ab“ (Review 
 | CR-M2 | **Von Claude entschieden:** Im Schrägbild auf Karopapier wird die Länge der Tiefenkante halbiert und auf der Kästchendiagonalen abgetragen, wie in der Zeichnung der Grundlegenden Inhalte 5, S. 12 (Zirkel). Die hinteren Eckpunkte liegen deshalb nicht auf Gitterpunkten. Das passt zu T81. | `M05-GW-08` |
 | CR-M3 | **Von Claude entschieden:** Zahlfelder nehmen weiterhin keine Brüche an, nennen die Schreibweise aber vorab. Grund: Aufgaben wie „als Dezimalzahl schreiben“ wären sonst durch Abschreiben des Bruchs lösbar, und das Tastenfeld hat dort keine Bruchtaste. | `overlay.ts`, `validation.ts` |
 | CR-F1 | Der Game Director hat die geänderten Aufgaben zu M01 bis M05 am 22.12.2026 anhand der Vorher/Nachher-Übersicht **fachlich abgenommen** („passt“): `M05-GW-08` (Schrägbilder), `M06-GW-08` `kleinste-zahl`, `M06-GW-17` `grundmenge-waehlen` und den Eingabehinweis an Zahlfeldern. Der Status anderer Kompetenzen ändert sich nicht. | `CURRICULUM.md`, Projektordner `review/` |
+
+## Welten 2 bis 4 immersiver (IM, 23.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| IM-A1 | Auftrag des Game Directors vom 23.12.2026: „Baue die Welten 2, 3 und 4 noch immersiver.“ Skizze mit fünf Paketen vorgelegt, per Karte „Go für alle fünf Pakete“: IM-1 bewegte Wahrzeichen, IM-2 Termstadt (Fähre, Hafen, Badesee), IM-3 Achsenburg und Wurzelburg beleben, IM-4 je Welt sechs Begebenheiten ohne Mathematik (20 XP), IM-5 endgültige Porträts. | `LEBENDIGE_WELT.md` 13 |
+| IM-1 | Umsetzung, **zur Abnahme**: Wahrzeichen bewegen sich als reine Darstellung über den vorhandenen Gebäuden. **Von Claude entschieden:** Das Riesenrad steht aufrecht auf seinem Podest, statt wie bisher als rundes Dach von oben zu erscheinen. | `src/leben/wahrzeichen.ts`, `src/scenes/leben/wahrzeichenView.ts` |
+| IM-5 | Porträts nach dem Weg O-E2: Prompts aus dem Repository, Bilderzeugung durch den Game Director, Nachbearbeitung per Skript, Abnahme je Porträt. Bis dahin bleiben die Platzhalter (PP-1). | `docs/portraets/im5-portraet-prompts.md` |

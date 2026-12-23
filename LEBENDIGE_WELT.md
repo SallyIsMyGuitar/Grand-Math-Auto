@@ -179,3 +179,12 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Darstellung** `src/scenes/leben/begebenheitenView.ts`: Personen als feste Fußgängerfiguren (Kinder verkleinert), Katze, Ball und Drachen am Ziel, Gefundenes über der Spielfigur, Strolch läuft hinterher. Die alte Linde bekommt eine Baumkrone als reine Darstellung ohne Kollision (Collider-Budget ausgeschöpft).
 - Die sechs Personen sind feste Figuren wie die Marktverkäufer und zählen nicht zu den 35 Personen (W-E1). Im E2E-Build nur mit `?verkehr=an` (wie BE-1 bis BE-3).
 - **Akzeptanzkriterien:** AK-BE4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-BE4-2 Ablauf suchen/bringen, mehrere gleichzeitig, erledigte bleiben erledigt (Unit-Test); AK-BE4-3 20 XP einmalig, Spielstandscode verlustfrei, ohne Begebenheit weiter Version 2 (Unit-Test); AK-BE4-4 Ablauf im Browser bis zum Abenteuerbuch (E2E).
+
+## 13. IM Welten 2 bis 4 immersiver (Game Director 23.12.2026)
+### 13.1 IM-1 Bewegte Wahrzeichen
+- **Termstadt:** Mühlrad (11 s je Umdrehung) mit Gischt; zwei Hafenkräne auf Sockeln im Hafenbecken nehmen am Kai eine Kiste auf, schwenken und setzen sie ab (19 s je Umlauf).
+- **Achsenburg:** Karussell (14 s) mit acht Pferden und wechselnden Lampen; Förderband vom Förderturm zur Kieshalde.
+- **Wurzelburg:** Riesenrad (48 s) mit zwölf senkrecht hängenden Gondeln; Karussell; neun Windräder (7 s) mit wanderndem Schatten; Steinbruchkran; Leuchtturm mit einem Lichtkegel (12 s wie im Ortstext).
+- **Ableitung:** `src/leben/wahrzeichen.ts` liest Gebäudemerkmale (`rondell`, `riesenrad`, `windrad`, `kran`, `leuchtfeuer`, `foerderband`) und Ausstattung (`muehlrad`, `hafenkran`) aus der Kartenquelle. Kollision und Wege bleiben gleich; die Kransockel stehen im Wasser, das ohnehin fest ist.
+- **Darstellung:** `src/scenes/leben/wahrzeichenView.ts`, Canvas-Bilder in doppelter Auflösung, Palette v2, keine Asset-Dateien. Nur sichtbare Wahrzeichen werden bewegt. Mit der Systemeinstellung „Bewegung reduzieren“ stehen sie still.
+- **Akzeptanzkriterien:** AK-IM1-1 Anzahl je Welt, Lage auf der Karte (Unit-Test); AK-IM1-2 Drehung stetig, Last wechselt nur am Boden (Unit-Test); AK-IM1-3 (manuell, offen) Eindruck und Bildrate auf dem iPad.

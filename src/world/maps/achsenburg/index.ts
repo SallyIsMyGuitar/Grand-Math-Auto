@@ -230,7 +230,7 @@ function bebauung(k: StadtBau): void {
   // Baggersee und Kieswerk
   const W = 'gewerbegebiet';
   k.haus('kieswerk', W, 'werk', 1872, 3712, 416, 208, 'Kieswerk');
-  k.haus('foerderturm', W, 'turm', 2224, 4000, 96, 96, 'Förderturm', { roofColor: 0x6f7478 });
+  k.haus('foerderturm', W, 'turm', 2224, 4000, 96, 96, 'Förderturm', { roofColor: 0x6f7478, features: ['turm', 'foerderband'] });
   k.haus('gaertnerei', W, 'modern', 1936, 4496, 352, 192, 'Gärtnerei');
 
   // Stadtpark und Sportplatz

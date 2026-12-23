@@ -37,6 +37,7 @@ Stand: 22.12.2026
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
+| Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen, auch auf dem iPad (Bildrate am Riesenrad und im Windpark) | `LEBENDIGE_WELT.md` 13 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt
