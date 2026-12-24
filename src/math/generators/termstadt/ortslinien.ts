@@ -71,17 +71,23 @@ function punktAufMittelsenkrechter(rand: RandomSource): ZwDraft {
 }
 
 function winkelhalbierende(rand: RandomSource): ZwDraft {
-  const w = rand.int(10, 40) * 2;
-  const zweite = rand.bool();
-  const wert = zweite ? (180 - w) / 2 : w / 2;
+  // Entweder den stumpfen Winkel erst berechnen und dann halbieren oder w₁ ⊥ w₂ nutzen, nie nur eine Angabe halbieren (AT-E2).
+  const senkrecht = rand.bool();
+  // Ohne 45° und 60°: Dort ergäbe Halbieren oder Abschreiben zufällig die richtige Zahl.
+  const w = rand.pick(Array.from({ length: 61 }, (_, i) => 20 + i).filter((x) => x !== 45 && x !== 60 && (senkrecht || x % 2 === 0)));
+  const wert = senkrecht ? 90 - w : (180 - w) / 2;
   return {
     variant: 'winkelhalbierendenpaar',
-    params: { w, zweite, einheit: '°' },
-    prompt: `Zwei Geraden g und h schneiden sich unter ${w}°. Eine der beiden Winkelhalbierenden teilt den ${zweite ? `stumpfen Winkel von ${180 - w}°` : `spitzen Winkel von ${w}°`}. Welches Maß hat der Winkel zwischen g und dieser Winkelhalbierenden?`,
+    params: { w, senkrecht, einheit: '°' },
+    prompt: senkrecht
+      ? `Zwei Geraden g und h schneiden sich. Ihre Winkelhalbierenden sind w₁ und w₂. Die Geraden g und w₁ schließen einen Winkel von ${w}° ein. Berechne das Maß des spitzen Winkels zwischen g und w₂.`
+      : `Zwei Geraden g und h schneiden sich unter ${w}°. Die Gerade w₁ halbiert den stumpfen Winkel zwischen g und h. Berechne das Maß des Winkels zwischen g und w₁.`,
     antwort: { art: 'zahl', wert },
-    hint1: tip('Eine Winkelhalbierende teilt den Winkel in zwei gleich große Teile.'),
-    hint2: tip('Am Geradenkreuz ergeben der spitze und der stumpfe Winkel zusammen 180°.'),
-    solution: [schritt('Halbieren:', `${zweite ? 180 - w : w}° : 2 = ${wert}°`), satz('Die beiden Winkelhalbierenden stehen aufeinander senkrecht.'), schritt('Probe:', `${w / 2}° + ${(180 - w) / 2}° = 90°`)],
+    hint1: tip(senkrecht ? 'Welchen Winkel schließen die beiden Winkelhalbierenden w₁ und w₂ miteinander ein?' : 'Berechne zuerst das Maß des stumpfen Winkels zwischen g und h.'),
+    hint2: tip(senkrecht ? 'Die beiden Winkelhalbierenden stehen aufeinander senkrecht. Die Gerade g liegt dazwischen.' : 'Am Geradenkreuz ergeben der spitze und der stumpfe Winkel zusammen 180°. Halbiere dann.'),
+    solution: senkrecht
+      ? [satz('Die beiden Winkelhalbierenden stehen aufeinander senkrecht: w₁ ⊥ w₂.'), schritt('Winkel zwischen g und w₂:', `90° - ${w}° = ${wert}°`)]
+      : [schritt('Stumpfer Winkel:', `180° - ${w}° = ${180 - w}°`), schritt('Halbieren:', `${180 - w}° : 2 = ${wert}°`)],
   };
 }
 
