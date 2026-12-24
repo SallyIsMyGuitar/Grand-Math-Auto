@@ -362,12 +362,12 @@ Person: Kastellan Herr Zugbrücke
 Person: Kerkermeisterin Frau Riegel
 - `M09-LGS-01` Zwei Gleichungen sind in die Kerkerwand geritzt. Löse das Gleichungssystem mit dem Gleichsetzungsverfahren. Gib x an. Term/Angabe: `\begin{aligned} \text{I}{:}&\ y = 2 \cdot x - 7 \\ \text{II}{:}&\ y = -2 \cdot x + 1 \end{aligned}`. **Lösung: 2**
 - `M09-LGS-01` Zwei Gleichungen sind in die Kerkerwand geritzt. Welches Zahlenpaar (x | y) löst das Gleichungssystem? Term/Angabe: `\begin{aligned} \text{I}{:}&\ 3 \cdot x + 2 \cdot y = -3 \\ \text{II}{:}&\ 2 \cdot x - 3 \cdot y = 24 \end{aligned}`. **Lösung: `\{(3 \mid -6)\}`**
-- `M08-GLE-01` Neben der Kette steht eine Gleichung an der Wand. Löse die Gleichung (Grundmenge ℚ). Gib x an. Term/Angabe: `6 \cdot x + 5 = x + 20`. **Lösung: 3**
-- `M08-GLE-01` Neben der Kette steht eine Gleichung an der Wand. Löse die Gleichung (Grundmenge ℚ). Gib x an. Term/Angabe: `2 \cdot (x + 2) = x - 2`. **Lösung: −6**
+- `M08-GLE-01` Neben der Kette steht eine Gleichung an der Wand. Löse die Gleichung (Grundmenge ℚ). Gib x an. Term/Angabe: `6 \cdot x + 6 = x - 34`. **Lösung: −8**
+- `M08-GLE-01` Neben der Kette steht eine Gleichung an der Wand. Löse die Gleichung (Grundmenge ℚ). Gib x an. Term/Angabe: `4 \cdot (x + 4) = x + 28`. **Lösung: 4**
 
 ### Torwache: Besucher am Tor
 Person: Torwächter Herr Hellebarde
-- `M08-DAT-01` Herr Hellebarde hat am Burgtor mitgezählt. Die Vierfeldertafel zeigt: Besucherinnen und Besucher einer Burg. Welche Zahl fehlt im Feld „Erwachsene und ohne Führung“? (mit Abbildung) **Lösung: 37**
+- `M08-DAT-01` Herr Hellebarde hat am Burgtor mitgezählt. Die Vierfeldertafel zeigt: Besucherinnen und Besucher einer Burg. Ergänze sie. Welche Zahl gehört in das Feld „Erwachsene und ohne Führung“? (mit Abbildung) **Lösung: 10**
 - `M09-WKT-01` In der ruhigen Mittagsstunde denkt Herr Hellebarde über Zufallsversuche nach. Aus Kugeln mit den Zahlen 1 bis 20 wird eine gezogen. Bestimme die Wahrscheinlichkeit für „Die Zahl ist durch 5 teilbar.“ als Bruch. **Lösung: 1/5**
 - `M09-WKT-01` In der ruhigen Mittagsstunde denkt Herr Hellebarde über Zufallsversuche nach. Zuerst wird ein Glücksrad mit zwei verschiedenen Feldern gedreht, dann eines mit sieben verschiedenen Feldern. Wie viele Ergebnisse enthält der Ergebnisraum Ω? **Lösung: 14**
 
@@ -395,8 +395,8 @@ Person: Sägemeister Herr Span
 Person: Gräber Herr Maulwurf
 - `M09-WUR-02` Herr Maulwurf hat an zwei Wurzelstränge Zahlen geschrieben. Berechne das Produkt. Term/Angabe: `\sqrt{13} \cdot \sqrt{52}`. **Lösung: 26**
 - `M09-WUR-02` Herr Maulwurf hat an zwei Wurzelstränge Zahlen geschrieben. Berechne den Quotienten. Term/Angabe: `\frac{\sqrt{27}}{\sqrt{3}}`. **Lösung: 3**
-- `M08-POT-01` An der Wand der Kammer steht ein Term mit Potenzen. Löse die Klammer auf. Term/Angabe: `(5 \cdot x^3)^3`. **Lösung: `125 \cdot x^9`**
-- `M08-POT-01` Jeder Strang teilt sich immer wieder, deshalb rechnet Herr Maulwurf mit Potenzen. Vereinfache das Produkt. Term/Angabe: `9 \cdot x^2 \cdot 4 \cdot x^5`. **Lösung: `36 \cdot x^7`**
+- `M08-POT-01` An der Wand der Kammer steht ein Term mit Potenzen. Vereinfache das Produkt. Term/Angabe: `7 \cdot x \cdot 7 \cdot x^5`. **Lösung: `49 \cdot x^6`**
+- `M08-POT-01` Jeder Strang teilt sich immer wieder, deshalb rechnet Herr Maulwurf mit Potenzen. Löse die Klammer auf. Term/Angabe: `(2 \cdot x^3)^3`. **Lösung: `8 \cdot x^9`**
 
 ### Steinbruch: Blöcke aus dem Bruch
 Person: Sprengmeisterin Frau Granit
@@ -424,7 +424,7 @@ Person: Technikerin Frau Volt
 
 ### Rathaus: Akten der Waldstadt
 Person: Bürgermeister Herr Moos
-- `M08-DAT-01` Herr Moos ergänzt eine Statistik für den Stadtrat. Die Vierfeldertafel zeigt: Lose einer Lostrommel. Welche Zahl fehlt im Feld „Gewinn und blau“? (mit Abbildung) **Lösung: 24**
+- `M08-DAT-01` In einer Akte im Rathaus steckt eine Statistik. Die Vierfeldertafel zeigt: Mitglieder eines Sportvereins. Ergänze sie. Welche Zahl gehört in das Feld „ab 18 und kein Fußball“? (mit Abbildung) **Lösung: 20**
 - `M09-LIN-01` Herr Moos stellt gleichmäßige Entwicklungen in der Stadt als Geraden dar. Lies den y-Achsenabschnitt t der Geraden g ab. (mit Abbildung) **Lösung: 2**
 - `M09-LIN-01` Herr Moos stellt gleichmäßige Entwicklungen in der Stadt als Geraden dar. Lies die Steigung m und den y-Achsenabschnitt t ab. Term/Angabe: `y = 2 - 6 \cdot x`. **Lösung: `m = -6, \; t = 2`**
 
@@ -437,13 +437,13 @@ Person: Brunnenmeisterin Frau Tiefe
 ### Bibliothek: Bücher aus dem Wald
 Person: Bibliothekarin Frau Rinde
 - `M09-ZAH-01` Auf einem Buchrücken steht eine Zahl. Welche ist die kleinste Zahlenmenge, zu der die Zahl gehört? Term/Angabe: `\sqrt{\tfrac{4}{9}}`. **Lösung: `\mathbb{Q}`**
-- `M08-ALG-01` Ein Lesezeichen zeigt auf eine angefangene Rechnung. Fasse gleichartige Terme zusammen. Term/Angabe: `9 \cdot x^2 + 3 \cdot x - x^2 + 7 \cdot x`. **Lösung: `8 \cdot x^2 + 10 \cdot x`**
-- `M08-ALG-01` Ein Lesezeichen zeigt auf eine angefangene Rechnung. Löse die Klammer auf und fasse zusammen. Term/Angabe: `9 \cdot x + 7 + (2 \cdot x - 1)`. **Lösung: `11 \cdot x + 6`**
+- `M08-ALG-01` Ein Lesezeichen zeigt auf eine angefangene Rechnung. Löse die Klammer auf und fasse zusammen. Term/Angabe: `9 \cdot x + (9 \cdot y - 7 \cdot x)`. **Lösung: `2 \cdot x + 9 \cdot y`**
+- `M08-ALG-01` In einem alten Rechenbuch steht ein langer Term. Fasse gleichartige Terme zusammen. Term/Angabe: `3 \cdot x^2 + 9 \cdot x - 2 \cdot x^2 + x`. **Lösung: `x^2 + 10 \cdot x`**
 
 ### Bibliothekskeller: Die geheime Formel
 Person: Archivar Herr Staub
-- `M08-BIN-02` Auf einer vergilbten Seite fehlt das Ergebnis. Wende eine binomische Formel an. Term/Angabe: `(x + 3)^2`. **Lösung: `x^2 + 6 \cdot x + 9`**
-- `M08-BIN-02` Im ältesten Buch steht die geheime Formel. Herr Staub wendet sie auf einen Term an. Wende eine binomische Formel an. Term/Angabe: `(x + 4)(x - 4)`. **Lösung: `x^2 - 16`**
+- `M08-BIN-02` Im ältesten Buch steht die geheime Formel. Herr Staub wendet sie auf einen Term an. Wende eine binomische Formel an. Term/Angabe: `(x + 8)(x - 8)`. **Lösung: `x^2 - 64`**
+- `M08-BIN-02` Auf einer vergilbten Seite fehlt das Ergebnis. Wende eine binomische Formel an. Term/Angabe: `(x + 2)^2`. **Lösung: `x^2 + 4 \cdot x + 4`**
 - `M09-WUR-02` Herr Staub hat eine Rechnung mit zwei Wurzeln gefunden. Berechne den Quotienten. Term/Angabe: `\frac{\sqrt{294}}{\sqrt{6}}`. **Lösung: 7**
 - `M09-WUR-02` Herr Staub hat eine Rechnung mit zwei Wurzeln gefunden. Berechne das Produkt. Term/Angabe: `\sqrt{52} \cdot \sqrt{117}`. **Lösung: 78**
 
@@ -451,8 +451,8 @@ Person: Archivar Herr Staub
 Person: Wirtin Frau Möhre
 - `M09-KRE-02` Ein runder Karottenkuchen ist in 12 gleich große Sektoren eingeteilt. Wie groß ist der Mittelpunktswinkel von 3 benachbarten Sektoren zusammen in Grad? **Lösung: 90**
 - `M09-KRE-02` Ein Stück Karottenkuchen sieht von oben aus wie ein Kreissektor. Der zugehörige Kreissektor hat den Mittelpunktswinkel 30°. Welcher Bruchteil des ganzen Kreises ist das? (mit Abbildung) **Lösung: 1/12**
-- `M08-BRG-01` Auf dem Rezeptblock im Café steht eine Variable im Nenner. Bestimme die Definitionsmenge des Bruchterms (Grundmenge ℚ). Term/Angabe: `\frac{7}{x + 6}`. **Lösung: `D = \mathbb{Q} \setminus \{-6\}`**
-- `M08-BRG-01` Auf dem Rezeptblock im Café steht eine Variable im Nenner. Löse die Bruchgleichung. Gib x an. Term/Angabe: `\frac{-12}{x} = 4, \quad D = \mathbb{Q} \setminus \{0\}`. **Lösung: −3**
+- `M08-BRG-01` Auf dem Rezeptblock im Café steht eine Variable im Nenner. Bestimme die Definitionsmenge des Bruchterms (Grundmenge ℚ). Term/Angabe: `\frac{11}{2 \cdot x + 4}`. **Lösung: `D = \mathbb{Q} \setminus \{-2\}`**
+- `M08-BRG-01` Beim Kuchenteilen rechnet Frau Möhre mit Brüchen, in denen eine Variable steht. Löse die Bruchgleichung. Gib x an. Term/Angabe: `\frac{8}{x - 5} = 4, \quad D = \mathbb{Q} \setminus \{5\}`. **Lösung: 7**
 
 ### Bäckerei: Wurzelbrot backen
 Person: Bäckerin Frau Kruste
@@ -470,8 +470,8 @@ Person: Organist Herr Pfeife
 
 ### Zur Alten Wurzel: Punkte auf der Kegelbahn
 Person: Wirt Herr Zapfen
-- `M08-HFK-01` Gezählt werden auf der Kegelbahn Würfe, bei denen der mittlere Kegel fällt. Bei 30 Würfen ist das 23-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung: 23/30**
-- `M08-HFK-01` Gezählt werden auf der Kegelbahn Würfe, bei denen der mittlere Kegel fällt. Bei 25 Würfen ist das 6-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung: 24**
+- `M08-HFK-01` Neben der Punkteliste der Kegelbahn hängt eine zweite Strichliste. Die Tabelle zeigt, wie oft ein Glücksrad auf jeder Farbe stehen geblieben ist. Berechne die relative Häufigkeit des Ereignisses „Rot oder Blau“ in Prozent. (mit Abbildung) **Lösung: 35**
+- `M08-HFK-01` Neben der Punkteliste der Kegelbahn hängt eine zweite Strichliste. Die Tabelle zeigt, wie oft jede Augenzahl beim Würfeln gefallen ist. Berechne die relative Häufigkeit des Ereignisses „Es fällt eine gerade Zahl.“ Gib sie als Bruch an. (mit Abbildung) **Lösung: 31/53**
 - `M09-WKT-01` Am Stammtisch wird über Zufallsversuche gerätselt. Zuerst wird ein Glücksrad mit fünf verschiedenen Feldern gedreht, dann eines mit fünf verschiedenen Feldern. Wie viele Ergebnisse enthält der Ergebnisraum Ω? **Lösung: 25**
 - `M09-WKT-01` Am Stammtisch wird über Zufallsversuche gerätselt. Ein Glücksrad mit acht gleich großen Feldern von 1 bis 8 wird gedreht. Bestimme die Wahrscheinlichkeit für „Die Zahl ist ungerade.“ als Bruch. **Lösung: 1/2**
 
@@ -479,8 +479,8 @@ Person: Wirt Herr Zapfen
 Person: Eismacherin Frau Schmelz
 - `M09-KRE-01` Von oben sieht ein Eisbecher aus wie ein Kreis. Die Fläche zwischen zwei Radien und dem zugehörigen Bogen: Wie heißt dieser Teil des Kreises? **Lösung: Kreissektor**
 - `M09-KRE-01` Ein rundes Tablett in der Eisdiele hat den Radius 13 cm. Welche Zahl gehört in das Kästchen? Term/Angabe: `u = \square \cdot \pi\ \text{cm}`. **Lösung: 26**
-- `M08-HFK-01` Gezählt werden Bestellungen, bei denen Himbeereis dabei ist. Bei 30 Bestellungen ist das 24-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung: 4/5**
-- `M08-HFK-01` Gezählt werden Bestellungen, bei denen Himbeereis dabei ist. Bei 25 Bestellungen ist das 4-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung: 16**
+- `M08-HFK-01` Wer in der Eisdiele wartet, darf spielen. Frau Schmelz schreibt alles mit. Die Tabelle zeigt, wie oft ein Glücksrad auf jeder Farbe stehen geblieben ist. Berechne die relative Häufigkeit des Ereignisses „Rot oder Grün“ in Prozent. (mit Abbildung) **Lösung: 68**
+- `M08-HFK-01` In der Eisdiele entscheidet das Spielglück über die Gratiskugel. Frau Schmelz führt eine Strichliste. Die Tabelle zeigt, wie oft jede Augenzahl beim Würfeln gefallen ist. Berechne die relative Häufigkeit des Ereignisses „Es fällt eine Primzahl.“ Gib sie als Bruch an. (mit Abbildung) **Lösung: 8/21**
 
 ### Riesenrad: Winkel im Riesenrad
 Person: Betreiber Herr Nabe
@@ -492,8 +492,8 @@ Person: Betreiber Herr Nabe
 Person: Losverkäufer Herr Glückspilz
 - `M09-WKT-02` An der Losbude hängt aus, wie gut die Chancen stehen. In einer Lostrommel sind 20 Lose, davon sind 7 Lose Gewinne. Mit wie viel Prozent Wahrscheinlichkeit ist das erste Los ein Gewinn? **Lösung: 35**
 - `M09-WKT-02` An der Losbude hängt aus, wie gut die Chancen stehen. Der Winkel des Felds „grün“ auf einem Glücksrad beträgt 180°. Mit welcher Wahrscheinlichkeit bleibt das Rad auf diesem Feld stehen? Gib einen Bruch an. **Lösung: 1/2**
-- `M08-HFK-01` Gezählt werden an der Losbude Lose, die gewinnen. Bei 60 Losen ist das 30-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung: 1/2**
-- `M08-HFK-01` Gezählt werden an der Losbude Lose, die gewinnen. Bei 200 Losen ist das 100-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung: 50**
+- `M08-HFK-01` Herr Glückspilz prüft, ob an seiner Bude alles mit rechten Dingen zugeht. Die Tabelle zeigt, wie oft ein Glücksrad auf jeder Farbe stehen geblieben ist. Berechne die relative Häufigkeit des Ereignisses „Gelb oder Grün“ in Prozent. (mit Abbildung) **Lösung: 84**
+- `M08-HFK-01` Neben dem Loseimer wird auch gespielt. Herr Glückspilz schreibt jedes Ergebnis auf. Die Tabelle zeigt, wie oft jede Augenzahl beim Würfeln gefallen ist. Berechne die relative Häufigkeit des Ereignisses „Die Zahl ist durch 3 teilbar.“ Gib sie als Bruch an. (mit Abbildung) **Lösung: 9/44**
 
 ### Geisterbahn: Schienen im Dunkeln
 Person: Gespenst Frau Schauder
@@ -557,15 +557,15 @@ Person: Bademeisterin Frau Bahn
 
 ### Bootsverleih: Boote zum Stundenpreis
 Person: Verleiherin Frau Paddel
-- `M08-FKT-01` Auf der Rückseite der Preistafel steht eine Rechnung. Berechne den Funktionswert für x = 3. Term/Angabe: `y = -3 \cdot x + 2`. **Lösung: −7**
-- `M08-FKT-01` Frau Paddel untersucht Zuordnungen, bevor sie eine neue Preistafel schreibt. Stellt die Tabelle eine Funktion x ↦ y dar? (mit Abbildung) **Lösung: Ja, zu jedem x-Wert gehört genau ein y-Wert.**
+- `M08-FKT-01` Frau Paddel untersucht Zuordnungen, bevor sie eine neue Preistafel schreibt. Berechne den Funktionswert für x = 4. Term/Angabe: `y = 3 \cdot x^2 - 6`. **Lösung: 42**
+- `M08-FKT-01` Frau Paddel untersucht Zuordnungen, bevor sie eine neue Preistafel schreibt. Stellt die Tabelle eine Funktion x ↦ y dar? (mit Abbildung) **Lösung: Nein, zu einem x-Wert gehören zwei verschiedene y-Werte.**
 - `M09-LIN-01` Neben der Preistafel hängt ein Blatt mit einer linearen Funktion. Lies die Steigung m und den y-Achsenabschnitt t ab. Term/Angabe: `y = -6 \cdot x - 6`. **Lösung: `m = -6, \; t = -6`**
 - `M09-LIN-01` Frau Paddel stellt Zusammenhänge gern als Geraden dar. Lies den y-Achsenabschnitt t der Geraden g ab. (mit Abbildung) **Lösung: 3**
 
 ### Sprungturm: Der höchste Punkt im Sprung
 Person: Trainer Herr Köpper
-- `M08-EXT-01` Herr Köpper sucht höchste und tiefste Punkte mit quadratischen Termen. Lies den Extremwert des Terms ab. Term/Angabe: `(x + 2)^2 + 6`. **Lösung: 6**
-- `M08-EXT-01` Im Trainingsheft steht ein quadratischer Term. Welchen Extremwert hat der Term? Term/Angabe: `(x - 5)^2 - 2`. **Lösung: Minimum mit dem Wert −2**
+- `M08-EXT-01` Herr Köpper sucht höchste und tiefste Punkte mit quadratischen Termen. Welchen Extremwert hat der Term? Term/Angabe: `2 \cdot (x + 8)^2 - 9`. **Lösung: Minimum mit dem Wert −9**
+- `M08-EXT-01` Im Trainingsheft steht ein quadratischer Term. Für welchen Wert von x nimmt der Term seinen Extremwert an? Term/Angabe: `(x - 2)^2 - 8`. **Lösung: 2**
 - `M09-PYT-02` Turm, Beckenrand und Sichtlinie bilden ein rechtwinkliges Dreieck. In einem rechtwinkligen Dreieck ist die Hypotenuse 11 m lang, eine Kathete 2 · x m. Welcher Term gibt das Quadrat der anderen Kathete an? **Lösung: `121 - 4 \cdot x^2`**
 
 ### Strandkiosk: Preise am Strand
@@ -579,8 +579,8 @@ Person: Kioskbesitzer Herr Pommes
 Person: Lehrerin Frau Kastanie
 - `M09-WUR-01` An der Tafel der Waldschule steht eine Quadratwurzel. Berechne die Quadratwurzel. Term/Angabe: `\sqrt{3600}`. **Lösung: 60**
 - `M09-WUR-01` An der Tafel der Waldschule steht eine Quadratwurzel. Zwischen welchen benachbarten ganzen Zahlen liegt die Wurzel? Term/Angabe: `\sqrt{57}`. **Lösung: zwischen 7 und 8**
-- `M08-BIN-01` Im Schulheft steht ein Term. Klammere den größtmöglichen gemeinsamen Faktor aus. Term/Angabe: `12 \cdot x + 10`. **Lösung: `2 \cdot (6 \cdot x + 5)`**
-- `M08-BIN-01` Im Schulheft steht ein Term. Multipliziere aus. Term/Angabe: `2 \cdot (4 \cdot x - 7)`. **Lösung: `8 \cdot x - 14`**
+- `M08-BIN-01` Frau Kastanie schreibt einen Term an die Tafel. Klammere den größtmöglichen gemeinsamen Faktor aus. Term/Angabe: `16 \cdot x + 36`. **Lösung: `4 \cdot (4 \cdot x + 9)`**
+- `M08-BIN-01` Im Schulheft steht ein Term. Multipliziere aus. Term/Angabe: `6 \cdot x \cdot (2 \cdot x + 2)`. **Lösung: `12 \cdot x^2 + 12 \cdot x`**
 
 ### Bahnhof: Züge nach Plan
 Person: Bahnhofsvorsteherin Frau Weiche
@@ -597,8 +597,8 @@ Person: Vermesserin Frau Lot
 
 ### Glaserei: Bunte Scheiben
 Person: Glaser Herr Splitter
-- `M08-VIE-01` Herr Splitter sortiert Glasscheiben nach ihrer Form. In einem Parallelogramm ABCD ist der Winkel α = 85° bekannt. Bestimme den Winkel β in Grad. **Lösung: 95**
-- `M08-VIE-01` Herr Splitter sortiert Glasscheiben nach ihrer Form. Genau ein Paar Seiten ist parallel und die beiden anderen Seiten sind gleich lang. Welches Viereck ist es? **Lösung: gleichschenkliges Trapez**
+- `M08-VIE-01` Eine viereckige Scheibe wird für das Fenster beschrieben. Alle Winkel sind rechte Winkel, aber benachbarte Seiten sind verschieden lang. Welches Viereck ist es? **Lösung: Rechteck**
+- `M08-VIE-01` Eine viereckige Scheibe wird für das Fenster beschrieben. In einem Parallelogramm ABCD ist der Winkel α = 80° bekannt. Bestimme den Winkel β in Grad. **Lösung: 100**
 - `M09-PYT-01` Herr Splitter schneidet eine dreieckige Scheibe zu. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Dezimetern. (mit Abbildung) **Lösung: 10**
 - `M09-PYT-01` Herr Splitter schneidet eine dreieckige Scheibe zu. In diesem Dreieck ABC ist γ ein rechter Winkel. Welche Seiten sind die Katheten? **Lösung: BC und AC**
 
@@ -637,5 +637,5 @@ Person: Bergmann Herr Grubenlicht
 Person: Bootswartin Frau Dolle
 - `M09-LIN-02` Zwei Riemen liegen im Bootshaus. Auf der Skizze sind sie Geraden. Welche besondere Gerade beschreibt die Gleichung? Term/Angabe: `x = 4`. **Lösung: Parallele zur y-Achse**
 - `M09-LIN-02` Frau Dolle legt die Ruder ab und beschreibt ihre Lage mit Geraden. Welche Gerade ist parallel zu g? Term/Angabe: `g{:}\ y = -3 \cdot x + 4`. **Lösung: `y = -3 \cdot x + 5`**
-- `M08-GER-01` Die Rampe ins Wasser fällt gleichmäßig ab. Frau Dolle rechnet mit Geraden. Die Gerade g verläuft durch den Ursprung und den Punkt P. Bestimme ihre Steigung m. (mit Abbildung) **Lösung: 4/3**
-- `M08-GER-01` Die Rampe ins Wasser fällt gleichmäßig ab. Frau Dolle rechnet mit Geraden. Berechne die Nullstelle der Funktion. Term/Angabe: `y = 2 \cdot x + 8`. **Lösung: −4**
+- `M08-GER-01` Die Rampe ins Wasser fällt gleichmäßig ab. Frau Dolle rechnet mit Geraden. Berechne die Nullstelle der Funktion. Term/Angabe: `y = -5 \cdot x + 20`. **Lösung: 4**
+- `M08-GER-01` Auf der Skizze im Bootshaus ist ein Ruder eine Gerade. Die Gerade g verläuft durch den Ursprung und den Punkt P. Bestimme ihre Steigung m. (mit Abbildung) **Lösung: 2/3**

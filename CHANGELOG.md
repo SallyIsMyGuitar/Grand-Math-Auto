@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Sammelrunde Welten, Niveau, Geschichten, Ladebildschirm (24.12.2026)
+- Führt die PRs #163, #165 bis #190 zusammen (Einzelheiten in den Abschnitten darunter).
+- Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt. Fachliche Abnahme steht aus.
+- Der Test über alle Auswahlen von Geschichten läuft in acht Teilen, damit er im Zeitlimit bleibt.
+
 ## Unveröffentlicht – Wurzelburg lebhafter (WL-1 bis WL-6, 24.12.2026)
 - WL-1 Kirmesplatz: Kettenkarussell, Autoscooter, Schiffschaukel, Hau den Lukas, Entenangeln, Festzelt mit Biertischen, bunte Buden und ein Eingangstor.
 - WL-2 Altstadt: Wochenmarkt mit gefüllten Ständen, Cafétische, Straßenmusik, Wimpel, Wasserspiel im Brunnen, Biergarten, Eisgarten und Wäscheleinen in den Gassen.
