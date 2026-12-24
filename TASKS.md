@@ -7,6 +7,7 @@ Stand: 24.12.2026
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
+| Aufgabenniveau Achsenburg (NA-1) | 47 geänderte Aufgabenformen und zwölf Lehrkraft-Aufträge fachlich abnehmen; danach Personenaufträge in Gebäuden auf Stoff der Jgst. 7 und 8 umstellen (NA-O1) | Projektordner `niveau-achsenburg/`, `DECISIONS.md` NA |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
 | Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1, CR-F1) | `CURRICULUM.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |

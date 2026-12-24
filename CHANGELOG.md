@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Aufgabenniveau in Achsenburg (NA-1, 24.12.2026)
+- 47 Aufgabenformen der Jahrgangsstufe 8 auf das Niveau der „Grundlegenden Inhalte 8“ gehoben, davon zwei neu (`negativer-exponent`, `hohe-potenzen`). Noch nicht fachlich freigegeben.
+- Zwölf Lehrkräfte: Familien der Jahrgangsstufen 5 und 6 durch Stoff der Jahrgangsstufen 7 und 8 ersetzt oder ergänzt, Auftragstexte und zwei Dialoge der Spezialmissionen angepasst.
+- Baumdiagramme: Äste bleiben bei langen Beschriftungen sichtbar. Malpunkt vor y in Stufe 1 auch im Klartext der Auswahl.
+- Tests: `anforderungsniveau-achsenburg.test.ts`.
+
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
 - Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.
 
