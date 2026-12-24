@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
+- Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.
+
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
 ## Unveröffentlicht – Porträts der Welten 2 bis 4 freigegeben (PP-F1, 23.12.2026)
