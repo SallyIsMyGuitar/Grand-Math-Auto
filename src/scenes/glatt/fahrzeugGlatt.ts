@@ -8,7 +8,7 @@
  * Zeichenlage: Front nach Osten (heading 0), Fahrzeugmitte im Rahmenmittelpunkt. Grundmaße = Kollision
  * (`VEHICLE_PARAMS`), damit Bild und Fahrphysik übereinstimmen.
  */
-import type { Zeichenflaeche } from './figurGlatt';
+import { rund, type Zeichenflaeche } from './figurGlatt';
 export type { Zeichenflaeche };
 
 export type GlattFahrzeugArt = 'kleinwagen' | 'lieferwagen' | 'bus' | 'traktor' | 'fahrrad' | 'fahrrad-leer';
@@ -56,21 +56,6 @@ const GLAS: Lack = ['#3a4250', '#556070', '#8fb7c7'];
 const SCHEINWERFER = '#fff6c8';
 const RUECKLICHT = '#dc3132';
 const SCHATTEN = 'rgba(22,20,27,';
-
-function rund(c: Zeichenflaeche, x: number, y: number, w: number, h: number, r: number): void {
-  const q = Math.max(0, Math.min(r, w / 2, h / 2));
-  c.beginPath();
-  c.moveTo(x + q, y);
-  c.lineTo(x + w - q, y);
-  c.quadraticCurveTo(x + w, y, x + w, y + q);
-  c.lineTo(x + w, y + h - q);
-  c.quadraticCurveTo(x + w, y + h, x + w - q, y + h);
-  c.lineTo(x + q, y + h);
-  c.quadraticCurveTo(x, y + h, x, y + h - q);
-  c.lineTo(x, y + q);
-  c.quadraticCurveTo(x, y, x + q, y);
-  c.closePath();
-}
 
 /** Verlauf quer zur Fahrtrichtung: Kanten dunkler, Mitte hell (wirkt gewölbt und bleibt beim Drehen stimmig). */
 function quer(c: Zeichenflaeche, y0: number, y1: number, lack: Lack): CanvasGradient {

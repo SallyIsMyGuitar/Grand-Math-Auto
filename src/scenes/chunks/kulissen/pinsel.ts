@@ -2,12 +2,13 @@
  * WL-1 – Pinsel für Kulissen und bewegte Bilder im glatten Stil: Palette v2, dunkle Kontur, weicher Schatten nach
  * Südosten, Blick schräg von oben (Oberseite und Vorderkante sichtbar). Koordinaten in Weltpixeln.
  */
+import { hex, kastenForm, kreisForm, linie as strecke, ovalForm, vieleckForm, type Ctx, type Punkte } from '../../grundformen';
 import { PALETTE_V2, type PaletteName } from '../palette';
 
-export type Ctx = CanvasRenderingContext2D;
+export type { Ctx };
 export type Box = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 
-export const F = Object.fromEntries(Object.entries(PALETTE_V2).map(([k, v]) => [k, `#${v.toString(16).padStart(6, '0')}`])) as Record<PaletteName, string>;
+export const F = Object.fromEntries(Object.entries(PALETTE_V2).map(([k, v]) => [k, hex(v)])) as Record<PaletteName, string>;
 export const KONTUR = F.N1;
 export const BUNT = [F.A2, F.A1, F.A4, F.G3, F.A5, F.R4, F.W3, F.A7] as const;
 export const HAUT = [F.H4, F.H3, F.H2] as const;
@@ -22,36 +23,19 @@ function strich(c: Ctx, rand: string, breite: number): void {
 }
 
 export function kasten(c: Ctx, x: number, y: number, w: number, h: number, fuell: string, r = 3, rand: string = KONTUR, breite = 1.5): void {
-  c.beginPath();
-  c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
-  c.fillStyle = fuell;
-  c.fill();
-  strich(c, rand, breite);
+  kastenForm(c, x, y, w, h, Math.min(r, w / 2, h / 2), fuell, rand, breite);
 }
 
 export function kreis(c: Ctx, x: number, y: number, r: number, fuell: string, rand: string = KONTUR, breite = 1.5): void {
-  c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
-  c.fillStyle = fuell;
-  c.fill();
-  strich(c, rand, breite);
+  kreisForm(c, x, y, r, fuell, rand, breite);
 }
 
 export function oval(c: Ctx, x: number, y: number, rx: number, ry: number, fuell: string, rand: string = KONTUR, breite = 1.5, dreh = 0): void {
-  c.beginPath();
-  c.ellipse(x, y, rx, ry, dreh, 0, Math.PI * 2);
-  c.fillStyle = fuell;
-  c.fill();
-  strich(c, rand, breite);
+  ovalForm(c, x, y, rx, ry, dreh, fuell, rand, breite);
 }
 
 export function linie(c: Ctx, x0: number, y0: number, x1: number, y1: number, farbe: string, breite = 1.5): void {
-  c.beginPath();
-  c.moveTo(x0, y0);
-  c.lineTo(x1, y1);
-  c.strokeStyle = farbe;
-  c.lineWidth = breite;
-  c.stroke();
+  strecke(c, x0, y0, x1, y1, farbe, breite);
 }
 
 /** Balken mit Kontur. */
@@ -60,21 +44,13 @@ export function balken(c: Ctx, x0: number, y0: number, x1: number, y1: number, f
   linie(c, x0, y0, x1, y1, farbe, breite);
 }
 
-export function vieleck(c: Ctx, punkte: readonly (readonly [number, number])[], fuell: string, rand: string = KONTUR, breite = 1.5): void {
-  c.beginPath();
-  punkte.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  c.closePath();
-  c.fillStyle = fuell;
-  c.fill();
+export function vieleck(c: Ctx, punkte: Punkte, fuell: string, rand: string = KONTUR, breite = 1.5): void {
   c.lineJoin = 'round';
-  strich(c, rand, breite);
+  vieleckForm(c, punkte, fuell, rand, breite);
 }
 
 export function schatten(c: Ctx, x: number, y: number, w: number, h: number, r = 4): void {
-  c.fillStyle = 'rgba(22,20,27,0.26)';
-  c.beginPath();
-  c.roundRect(x + 4, y + 5, w, h, Math.min(r, w / 2, h / 2));
-  c.fill();
+  kastenForm(c, x + 4, y + 5, w, h, Math.min(r, w / 2, h / 2), 'rgba(22,20,27,0.26)', null, 0);
 }
 
 export function schattenOval(c: Ctx, x: number, y: number, rx: number, ry: number): void {

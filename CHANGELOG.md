@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Code aufgeräumt (EF-3, 25.12.2026)
+- Die Zeichenfunktionen der Kulissen, Tiere, Wahrzeichen und Fahrzeuge nutzen gemeinsame Grundformen statt eigener Kopien; das Aussehen ist unverändert.
+- 18 Aufgabenszenen entfernt, die nur Wurzelburg verwendet hatte und die seit `katalogWurzelburg.ts` niemand mehr nutzt. Aufgaben im Spiel ändern sich nicht.
+
 ## Unveröffentlicht – Phaser als eigene Datei (EF-2, 25.12.2026)
 - Die Spiel-Engine Phaser (rund 0,3 MB komprimiert) liegt im Build in einer eigenen Datei. Geräte mit dem Spiel im Browser-Cache laden sie nach einem Update nicht neu. Alles wird weiterhin vor dem Start geladen.
 

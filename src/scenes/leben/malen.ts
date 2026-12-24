@@ -1,5 +1,8 @@
 /** AL-1 – Gemeinsame Pinselstriche der Kulissen: Kontur, Schlagschatten nach Südosten, nur Farben der Palette v2. */
-export type Ctx = CanvasRenderingContext2D;
+import { kastenForm, kreisForm, linie, ovalForm, vieleckForm, type Ctx, type Punkte } from '../grundformen';
+
+export { linie };
+export type { Ctx };
 
 /** Über dem Boden, unter Figuren (4) und Fahrzeugen (5). */
 export const BODEN = 2;
@@ -45,50 +48,20 @@ export const F = {
 export const BUNT = [F.rot, F.gelb, F.blau, F.gruen, F.lila, F.orange, F.rosa] as const;
 const SCHATTEN = 'rgba(22,20,27,0.26)';
 
-function fertig(c: Ctx, fuell: string | null, rand: string | null, breite: number): void {
-  if (fuell) {
-    c.fillStyle = fuell;
-    c.fill();
-  }
-  if (rand) {
-    c.strokeStyle = rand;
-    c.lineWidth = breite;
-    c.stroke();
-  }
-}
-
 export function kreis(c: Ctx, x: number, y: number, r: number, fuell: string | null, rand: string | null = null, breite = 1.2): void {
-  c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
-  fertig(c, fuell, rand, breite);
+  kreisForm(c, x, y, r, fuell, rand, breite);
 }
 
 export function oval(c: Ctx, x: number, y: number, rx: number, ry: number, fuell: string | null, rand: string | null = null, breite = 1.2): void {
-  c.beginPath();
-  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  fertig(c, fuell, rand, breite);
+  ovalForm(c, x, y, rx, ry, 0, fuell, rand, breite);
 }
 
 export function kasten(c: Ctx, x: number, y: number, w: number, h: number, fuell: string | null, rand: string | null = F.kontur, rund = 2, breite = 1.2): void {
-  c.beginPath();
-  c.roundRect(x, y, w, h, rund);
-  fertig(c, fuell, rand, breite);
+  kastenForm(c, x, y, w, h, rund, fuell, rand, breite);
 }
 
-export function linie(c: Ctx, x0: number, y0: number, x1: number, y1: number, farbe: string, breite: number): void {
-  c.beginPath();
-  c.moveTo(x0, y0);
-  c.lineTo(x1, y1);
-  c.strokeStyle = farbe;
-  c.lineWidth = breite;
-  c.stroke();
-}
-
-export function vieleck(c: Ctx, p: readonly (readonly [number, number])[], fuell: string | null, rand: string | null = F.kontur, breite = 1.2): void {
-  c.beginPath();
-  p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  c.closePath();
-  fertig(c, fuell, rand, breite);
+export function vieleck(c: Ctx, p: Punkte, fuell: string | null, rand: string | null = F.kontur, breite = 1.2): void {
+  vieleckForm(c, p, fuell, rand, breite);
 }
 
 /** Linie mit dunkler Kontur (Masten, Gestänge). */
