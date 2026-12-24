@@ -33,7 +33,31 @@ const ALTSTADT = {
   gitarrenkoffer: { w: 46, h: 20, fest: false },
 } as const satisfies Record<string, Mass>;
 
-export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT } as const satisfies Record<string, Mass>;
+const WALD = {
+  ritterzelt: { w: 66, h: 78, fest: true },
+  schmiede: { w: 92, h: 64, fest: true },
+  zielscheibe: { w: 30, h: 34, fest: true },
+  schilde: { w: 58, h: 34, fest: true },
+  ritterbude: { w: 70, h: 58, fest: true },
+  fackel: { w: 14, h: 28, fest: true },
+  heuballen: { w: 38, h: 28, fest: true },
+  felsblock: { w: 44, h: 34, fest: true },
+  fels: { w: 62, h: 46, fest: false, aufFels: true },
+  stamm: { w: 56, h: 20, fest: true },
+  stumpf: { w: 28, h: 26, fest: true },
+  farn: { w: 28, h: 24, fest: false },
+  wurzelarm: { w: 92, h: 72, fest: false },
+  iglu: { w: 62, h: 48, fest: true },
+  feuerstelle: { w: 42, h: 36, fest: true },
+  bienenstock: { w: 28, h: 36, fest: true },
+  hochsitz: { w: 54, h: 72, fest: true },
+  waldlaterne: { w: 16, h: 30, fest: true },
+  kristall: { w: 34, h: 34, fest: true },
+  seerosen: { w: 64, h: 44, fest: false, aufFels: true },
+  steg: { w: 28, h: 56, fest: false, aufFels: true },
+} as const satisfies Record<string, Mass>;
+
+export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT, ...WALD } as const satisfies Record<string, Mass>;
 export type Motiv = keyof typeof KULISSEN_MASSE;
 
 /** Stellt Kulissen auf und merkt sich, was keinen Platz fand (Test). Personen und Ziele der Begebenheiten bleiben frei. */

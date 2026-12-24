@@ -6,6 +6,8 @@ export function belebeWurzelburg(a: Ausstatter): Kulissenbau {
   const k = new Kulissenbau(a);
   kirmes(k);
   altstadt(k);
+  burg(k);
+  wald(k);
   return k;
 }
 
@@ -34,4 +36,45 @@ function altstadt(k: Kulissenbau): void {
   k.reihe('schirmtisch', [4708, 2914, 4], [4780, 2914, 0], [4708, 2984, 2], [4780, 2984, 4]);
   // Beete vor Rathaus, Bibliothek und Kirche
   k.reihe('blumenbeet', [3856, 2852, 0], [4000, 2852, 1], [4134, 2852, 2], [4300, 2852, 3], [4570, 2868, 4], [4770, 2868, 0]);
+}
+
+/** WL-3: Ritterlager im Burghof, Fackeln an der Zugbrücke, Felsen am Hang. */
+function burg(k: Kulissenbau): void {
+  k.reihe('ritterzelt', [1470, 506, 0], [1870, 506, 1], [1870, 600, 2]);
+  k.setze('schmiede', 1600, 506);
+  k.reihe('schilde', [1710, 520], [1470, 720]);
+  k.reihe('zielscheibe', [1786, 508], [1826, 508]);
+  k.reihe('heuballen', [1546, 510, 1], [1880, 720, 1], [1840, 730, 0]);
+  k.setze('ritterbude', 1800, 640);
+  k.reihe('fass', [1558, 720], [1582, 726]);
+  k.reihe('fackel', [1598, 884], [1796, 884], [1598, 1040], [1796, 1040]);
+  k.streue('fels', { x: 352, y: 304, w: 832, h: 256 }, 74, 0.9, 6);
+  k.streue('fels', { x: 2192, y: 304, w: 448, h: 384 }, 74, 0.9, 6);
+  k.streue('felsblock', { x: 700, y: 570, w: 560, h: 500 }, 150, 0.4, 6);
+  k.streue('felsblock', { x: 2120, y: 700, w: 620, h: 380 }, 160, 0.35, 6);
+}
+
+/** WL-3: Alte Wurzel mit Laternen und Leuchtpilzen, Zeltplatz am Weiher, Försterei, Höhle; dazu Farn und Pilze im Unterholz. */
+function wald(k: Kulissenbau): void {
+  k.reihe('wurzelarm', [4106, 350, 0], [4106, 470, 0], [4458, 340, 1], [4458, 440, 1]);
+  k.reihe('waldlaterne', [4286, 580], [4362, 580], [4286, 660], [4362, 660], [4100, 672], [4560, 672], [3800, 672], [4860, 672], [5120, 672]);
+  // Zeltplatz am Weiher
+  k.setze('feuerstelle', 4570, 900);
+  k.reihe('iglu', [4500, 820, 0], [4600, 800, 1], [4480, 930, 2]);
+  k.reihe('stamm', [4560, 960], [4632, 868]);
+  k.setze('steg', 4744, 840);
+  k.reihe('seerosen', [4880, 850, 0], [4800, 930, 2]);
+  // Försterei und Holzlager
+  k.reihe('stamm', [4224, 850], [4224, 874], [4224, 898], [4236, 922]);
+  k.reihe('bienenstock', [3620, 830, 0], [3620, 876, 1], [3620, 922, 2]);
+  k.reihe('hochsitz', [3440, 780], [5480, 640]);
+  // Höhle
+  k.reihe('kristall', [5210, 570, 0], [5390, 566, 1], [5410, 520, 0], [5200, 520, 1]);
+  k.streue('fels', { x: 5072, y: 256, w: 512, h: 240 }, 74, 0.9, 6);
+  // Unterholz
+  const forst = { x: 2810, y: 262, w: 3000, h: 820 };
+  k.streue('stumpf', forst, 230, 0.4, 4);
+  k.streue('stamm', forst, 330, 0.35, 4);
+  k.streue('pilze', forst, 128, 0.42, 8);
+  k.streue('farn', forst, 74, 0.5, 5);
 }

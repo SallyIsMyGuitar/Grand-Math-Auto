@@ -216,4 +216,5 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Bewegte Szenen (WL-1):** `src/scenes/leben/wurzelburg/`, Formeln in `src/leben/wurzelburg.ts`. Eine Szene entsteht erst, wenn sie zum ersten Mal ins Bild kommt, und läuft nur, solange sie sichtbar ist. „Bewegung reduzieren“ hält sie an. Keine Kollision, kein Zufall.
 - **WL-1 Kirmesplatz:** Kettenkarussell mit Anfahren und Auslaufen (40 s), Autoscooter mit sechs Wagen, Schiffschaukel, Hau den Lukas, Entenangeln, Festzelt.
 - **WL-2 Altstadt:** 13 Personen auf dem Wochenmarkt, Straßenmusik, Wimpel, Brunnen, Biergarten, Eisgarten, Wäscheleinen.
+- **WL-3 Burg und Wurzelwald:** Ritterlager mit fünf Personen, Fackeln, Zugbrücke, Burggraben mit Enten, Lagerfeuer, Glühwürmchen, Fledermäuse; Rauch über etwa jedem dritten Haus mit Schornstein (höchstens 18 Bilder).
 - **Akzeptanzkriterien (WL-1):** AK-WL-1 jedes Motiv hat Maße und Bild, die Karte ist gültig (Unit-Test); AK-WL-2 Bewegungen ohne Sprung (Unit-Test); AK-WL-3 Türen, Gärten und Begebenheiten bleiben erreichbar (bestehende Unit-Tests); AK-WL-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.

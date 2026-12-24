@@ -1,8 +1,9 @@
 # Changelog
 
-## Unveröffentlicht – Wurzelburg lebhafter (WL-1 bis WL-2, 24.12.2026)
+## Unveröffentlicht – Wurzelburg lebhafter (WL-1 bis WL-3, 24.12.2026)
 - WL-1 Kirmesplatz: Kettenkarussell, Autoscooter, Schiffschaukel, Hau den Lukas, Entenangeln, Festzelt mit Biertischen, bunte Buden und ein Eingangstor.
 - WL-2 Altstadt: Wochenmarkt mit gefüllten Ständen, Cafétische, Straßenmusik, Wimpel, Wasserspiel im Brunnen, Biergarten, Eisgarten und Wäscheleinen in den Gassen.
+- WL-3 Burg und Wurzelwald: Ritterlager mit Schmiede, Zugbrücke mit Fackeln, Enten im Burggraben, Zeltplatz mit Lagerfeuer, Glühwürmchen, Fledermäuse, Leuchtpilze, Rauch aus Schornsteinen.
 - WL-1 Technik: Ruhende Kulissen stecken in den Kartenkacheln, bewegte Szenen entstehen erst, wenn sie ins Bild kommen.
 
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)

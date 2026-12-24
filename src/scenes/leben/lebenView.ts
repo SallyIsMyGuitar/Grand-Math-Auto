@@ -87,7 +87,7 @@ export class LebenView {
     );
     this.personen = leben.personen.tiere.map((_, i) => (kind ? kind(5 + i * 7) : scene.add.graphics().fillStyle(0xf8b425, 1).fillCircle(0, 0, 7)).setDepth(TIER_TIEFE));
     this.stimmung = new StimmungView(scene, spec.id);
-    this.wurzelburg = spec.id === 'wurzelburg' ? new WurzelburgView(scene, kind) : null;
+    this.wurzelburg = spec.id === 'wurzelburg' ? new WurzelburgView(scene, spec, kind) : null;
     this.zug = leben.zug && uebergang ? new ZugView(scene, leben.zug, uebergang) : null;
     this.reaktionen = new ReaktionenView(scene, spec, leben.voegel, leben.fische, kind);
   }
