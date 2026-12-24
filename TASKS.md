@@ -57,7 +57,6 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
-| Unbenutzte Szenen aufräumen | Szenen in `katalogWelten.ts`, die nur Wurzelburg verwendet hat, nach dem Merge der parallelen Änderungen entfernen | `katalogWurzelburg.ts` |
 | Porträts der zwölf neuen Lehrkräfte (optional) | Für 1.0 freigegeben (PP-F1); schönere Fassungen nach den Prompts können einzeln folgen | `docs/portraets/im5-portraet-prompts.md` |
 
 ## Organisation und Datenschutz

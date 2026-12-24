@@ -9,21 +9,13 @@ import { SPRUNG_DAUER } from '../../leben';
 import { turmRechteck } from '../../world/spec/buildingPaint';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
+import { ellipse, type Ctx } from '../grundformen';
 
 const S = 4;
 const VOGEL = 'gma-vogel';
 const BODEN_TIEFE = 1.2;
 const FIGUR_TIEFE = 4;
 const LUFT_TIEFE = 12;
-
-type Ctx = CanvasRenderingContext2D;
-
-function ellipse(c: Ctx, x: number, y: number, rx: number, ry: number, fill: string, rot = 0): void {
-  c.beginPath();
-  c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
-  c.fillStyle = fill;
-  c.fill();
-}
 
 /** Vogel 12 × 10: sitzend Seitenansicht nach rechts (Kopf oben bzw. pickend), fliegend Draufsicht nach rechts. */
 function zeichneVogel(c: Ctx, bild: string): void {

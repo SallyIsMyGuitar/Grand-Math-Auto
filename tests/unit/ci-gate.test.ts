@@ -5,7 +5,7 @@ import { REQUIRED_JOBS, evaluateGate, fetchAttemptJobs } from '../../scripts/ci-
 import { runClassification } from '../../scripts/ci-classify.mjs';
 // @ts-expect-error – reines JS-Modul ohne Typdeklarationen (scripts/verify-prod-build.mjs)
 import { FORBIDDEN_MARKERS, findForbidden } from '../../scripts/verify-prod-build.mjs';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -304,16 +304,59 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     for (const name of REQUIRED_JOBS as string[]) expect(ci, name).toContain(`name: ${name}`);
   });
 
-  it('Chromium-Pflicht-Job: drei Teile (Sharding), Sammeljob unter dem Pflichtnamen nur bei Erfolg aller Teile grün', () => {
-    const shard = ci.slice(ci.indexOf('  e2e-shard:'), ci.indexOf('  e2e:'));
-    const agg = ci.slice(ci.indexOf('  e2e:'), ci.indexOf('  e2e-canvas:'));
-    expect(shard).toContain('shard: [1, 2, 3]');
-    expect(shard).toContain('fail-fast: false');
-    expect(shard).toContain('--project=chromium-desktop --project=chromium-ipad-landscape --shard=${{ matrix.shard }}/3');
-    expect(agg).toContain('name: Browser-Tests (Playwright, Chromium)\n');
-    expect(agg).toContain('needs: [classify, e2e-shard]');
-    expect(agg).toContain('RESULT: ${{ needs.e2e-shard.result }}');
-    expect(agg).toContain('test "$RESULT" = "success"');
+  /** Text zwischen zwei Jobkennungen in ci.yml. */
+  const abschnitt = (von: string, bis: string): string => ci.slice(ci.indexOf(`\n  ${von}:\n`), ci.indexOf(`\n  ${bis}:\n`));
+  const auswahlen = (t: string): string[] => [...t.matchAll(/\n {12}auswahl: (.*)/g)].map((m) => m[1]!);
+  /** Zerlegt die Teile in Gruppen gleicher Auswahl und prüft, dass jede Gruppe alle Shards 1/n bis n/n genau einmal hat. */
+  const gruppen = (teile: string[]): string[] => {
+    const shards = new Map<string, string[]>();
+    for (const t of teile) {
+      const [, auswahl, shard] = /^(.*?)(?: --shard=(\d+\/\d+))?$/.exec(t)!;
+      shards.set(auswahl!, [...(shards.get(auswahl!) ?? []), shard ?? '1/1']);
+    }
+    for (const [auswahl, s] of shards) expect(s, auswahl).toEqual(s.map((_, i) => `${i + 1}/${s.length}`));
+    return [...shards.keys()];
+  };
+
+  it('Browser-Teile (EF-1): je Projektgruppe decken die Ordner alle Testdateien genau einmal ab, alle Shards vorhanden', () => {
+    // dauer/ läuft nie in der CI; chromium/ gehört nicht zum WebKit-Projekt (playwright.config.ts).
+    const alle = readdirSync('tests/e2e', { recursive: true, encoding: 'utf8' }).map((f) => `tests/e2e/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('.spec.ts') && !f.includes('/dauer/'));
+    for (const [text, dateien] of [
+      [abschnitt('e2e-shard', 'e2e'), alle],
+      [abschnitt('e2e-webkit-shard', 'e2e-webkit'), alle.filter((f) => !f.includes('/chromium/'))],
+    ] as [string, string[]][]) {
+      expect(text).toContain('fail-fast: false');
+      expect(text).toContain(' ${{ matrix.auswahl }}\n');
+      const pfade = gruppen(auswahlen(text)).flatMap((g) => g.split(' '));
+      expect(pfade.length).toBeGreaterThan(0);
+      for (const f of dateien) expect(pfade.filter((p) => f.startsWith(p)), f).toHaveLength(1);
+    }
+    expect(abschnitt('e2e-shard', 'e2e')).toContain('--project=chromium-desktop --project=chromium-ipad-landscape ${{ matrix.auswahl }}');
+  });
+
+  it('Unit-Test-Teile (EF-1): Asset-Tests und alle übrigen ergänzen sich, alle Shards vorhanden', () => {
+    const unit = abschnitt('unit', 'checks');
+    expect(unit).toContain('fail-fast: false');
+    expect(gruppen(auswahlen(unit))).toEqual(['tests/unit/assets-', "--exclude 'tests/unit/assets-*'"]);
+  });
+
+  it('Sammeljobs tragen die Pflichtnamen und sind nur bei Erfolg aller Teile grün', () => {
+    for (const [id, naechster, name, teil] of [
+      ['e2e', 'e2e-canvas', 'Browser-Tests (Playwright, Chromium)', 'e2e-shard'],
+      ['e2e-webkit', 'result', 'Browser-Tests (Playwright, WebKit)', 'e2e-webkit-shard'],
+    ] as const) {
+      const agg = abschnitt(id, naechster);
+      expect(agg).toContain(`name: ${name}\n`);
+      expect(agg).toContain(`needs: [classify, ${teil}]`);
+      expect(agg).toContain(`RESULT: \${{ needs.${teil}.result }}`);
+      expect(agg).toContain('test "$RESULT" = "success"');
+    }
+    const checks = abschnitt('checks', 'audit');
+    expect(checks).toContain('name: Typprüfung, Unit-Tests, Build\n');
+    expect(checks).toContain('needs: [classify, bau, unit]');
+    expect(checks).toContain('BAU: ${{ needs.bau.result }}');
+    expect(checks).toContain('UNIT: ${{ needs.unit.result }}');
+    expect(checks).toContain('test "$BAU" = "success" && test "$UNIT" = "success"');
   });
 
   it('alle Actions sind auf vollständige Commit-SHAs gepinnt (Versionstag als Kommentar)', () => {
@@ -324,17 +367,17 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     }
   });
 
-  it('Pages-Build stellt für npm test dieselbe Umgebung bereit wie der Job checks (Runner, ImageMagick 6, Variablen)', () => {
-    const checks = ci.slice(ci.indexOf('  checks:'), ci.indexOf('  audit:'));
+  it('Pages-Build stellt für npm test dieselbe Umgebung bereit wie der Job unit (Runner, ImageMagick 6, Variablen)', () => {
+    const unit = abschnitt('unit', 'checks');
     const build = pages.slice(pages.indexOf('  build:'), pages.indexOf('  deploy:'));
     const magick = (t: string) => /- name: ImageMagick 6 bereitstellen und prüfen\n(?: {8,}.*\n)+/.exec(t)?.[0];
-    const testEnv = (t: string) => /- run: npm test\n(?: {8,}.*\n)+/.exec(t)?.[0];
+    const testEnv = (t: string) => /- run: npm test(?: -- .*)?\n((?: {8,}.*\n)+)/.exec(t)?.[1];
     const runner = (t: string) => /runs-on: (.*)/.exec(t)?.[1];
-    expect(magick(checks)).toBeDefined();
-    expect(testEnv(checks)).toContain('GMA_ASSET_TESTS_PFLICHT');
-    expect(magick(build)).toBe(magick(checks));
-    expect(testEnv(build)).toBe(testEnv(checks));
-    expect(runner(build)).toBe(runner(checks));
+    expect(magick(unit)).toBeDefined();
+    expect(testEnv(unit)).toContain('GMA_ASSET_TESTS_PFLICHT');
+    expect(magick(build)).toBe(magick(unit));
+    expect(testEnv(build)).toBe(testEnv(unit));
+    expect(runner(build)).toBe(runner(unit));
     expect(build.indexOf('ImageMagick 6 bereitstellen')).toBeLessThan(build.indexOf('- run: npm test'));
   });
 
@@ -375,7 +418,7 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
     };
     const code = (t: string) => t.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
     const NOT_DOCS = "needs.classify.outputs.mode != 'docs'";
-    const technical = ['checks', 'audit', 'e2e-shard', 'e2e', 'e2e-canvas', 'e2e-webkit'];
+    const technical = ['bau', 'unit', 'checks', 'audit', 'e2e-shard', 'e2e', 'e2e-canvas', 'e2e-webkit-shard', 'e2e-webkit'];
 
     it('keine Workflow-Path-Filter, kein pull_request_target, kein workflow_run', () => {
       const c = code(ci);
@@ -449,7 +492,7 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
       expect(pages).toContain('node scripts/ci-gate.mjs');
     });
 
-    it('jeder technische Job entfällt nur im Modus docs und hängt (außer checks/audit) von erfolgreichen checks ab', () => {
+    it('jeder technische Job entfällt nur im Modus docs und hängt (Browser-Tests) von erfolgreichen checks ab', () => {
       for (const id of technical) {
         const c = jobText(id);
         expect(c, id).toMatch(/\n {4}needs: \[?classify[,\]\n]/);
@@ -458,7 +501,7 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
         // Nie die pauschale Freigabe ohne Modusprüfung.
         expect(c, id).not.toMatch(/\n {4}if: \$\{\{ (always\(\)|!cancelled\(\)) \}\}/);
       }
-      for (const id of ['e2e-shard', 'e2e-canvas', 'e2e-webkit']) expect(jobText(id), id).toContain("needs.checks.result == 'success'");
+      for (const id of ['e2e-shard', 'e2e-canvas', 'e2e-webkit-shard']) expect(jobText(id), id).toContain("needs.checks.result == 'success'");
     });
 
     it('CI-Ergebnis: Name, läuft immer, wertet alle technischen Jobs und die Klassifizierung aus', () => {

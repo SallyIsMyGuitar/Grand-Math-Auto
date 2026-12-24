@@ -4,6 +4,7 @@
  */
 import Phaser from 'phaser';
 import type { TierArt } from '../../leben';
+import { ellipse, type Ctx } from '../grundformen';
 
 const S = 4;
 export const TIER_BILDER = ['steh', 'lauf0', 'lauf1', 'grasen'] as const;
@@ -21,15 +22,6 @@ export const TIER_GROESSE: Readonly<Record<TierArt, { w: number; h: number }>> =
 export const tierTextur = (art: TierArt, variante: number): string => `gma-tier-${art}-${variante}`;
 /** Farbvarianten je Art. */
 export const TIER_VARIANTEN: Readonly<Record<TierArt, number>> = { kuh: 2, schaf: 1, ente: 2, hund: 1, reh: 2 };
-
-type Ctx = CanvasRenderingContext2D;
-
-function ellipse(c: Ctx, x: number, y: number, rx: number, ry: number, fill: string, rot = 0): void {
-  c.beginPath();
-  c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
-  c.fillStyle = fill;
-  c.fill();
-}
 
 function bein(c: Ctx, x: number, y: number, len: number, w: number, color: string, schwung: number): void {
   c.save();
