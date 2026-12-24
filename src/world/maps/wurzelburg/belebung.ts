@@ -8,6 +8,8 @@ export function belebeWurzelburg(a: Ausstatter): Kulissenbau {
   altstadt(k);
   burg(k);
   wald(k);
+  steinbruch(k);
+  windpark(k);
   return k;
 }
 
@@ -77,4 +79,39 @@ function wald(k: Kulissenbau): void {
   k.streue('stamm', forst, 330, 0.35, 4);
   k.streue('pilze', forst, 128, 0.42, 8);
   k.streue('farn', forst, 74, 0.5, 5);
+}
+
+/** WL-4: Abbauwände mit Lorenbahn, Bagger und Kipper; Geländer und Fernrohre an der Schlucht. */
+function steinbruch(k: Kulissenbau): void {
+  for (let i = 0; i < 7; i++) k.setze('abbauwand', 6804 + i * 128, 304, i);
+  for (let i = 0; i < 7; i++) k.setze('schienen', 6804 + i * 120, 432);
+  for (const y of [492, 580, 668]) k.setze('abbauwand', 7568, y, y % 5);
+  k.setze('bagger', 7086, 600);
+  k.reihe('steinhaufen', [6888, 584, 0], [6970, 770, 1], [7380, 600, 0], [7420, 900, 1], [6700, 640, 1]);
+  k.reihe('kipper', [6900, 832], [7180, 960]);
+  k.reihe('warnbake', [6850, 620], [6850, 690], [6850, 760], [7084, 780], [7180, 780]);
+  k.reihe('werkzeug', [6500, 830], [6500, 900]);
+  k.reihe('felsblock', [6512, 698, 1], [7330, 900, 2], [7050, 900, 4], [7600, 1000, 0], [6130, 620, 3], [6420, 640, 5], [7300, 760, 1]);
+  // Schlucht
+  k.streue('fels', { x: 5872, y: 256, w: 66, h: 832 }, 66, 0.9, 6);
+  k.streue('fels', { x: 6000, y: 256, w: 66, h: 832 }, 66, 0.9, 6);
+  k.streue('fels', { x: 5872, y: 1216, w: 66, h: 768 }, 66, 0.9, 6);
+  k.streue('fels', { x: 6000, y: 1216, w: 66, h: 768 }, 66, 0.9, 6);
+  k.reihe('gelaender', [5872, 1070], [5968, 1070], [5942, 1200]);
+  k.reihe('fernrohr', [6140, 1330], [6280, 1330]);
+  k.setze('infotafel', 6194, 1355, 1);
+}
+
+/** WL-4: Blumenwiesen unter den Windrädern, Sonnenblumen- und Kürbisfeld, Schafweide, Umspannwerk. */
+function windpark(k: Kulissenbau): void {
+  k.streue('blumenwiese', { x: 1412, y: 1220, w: 1336, h: 836 }, 118, 0.5, 5);
+  k.streue('blumenwiese', { x: 1412, y: 2164, w: 1336, h: 712 }, 118, 0.45, 5);
+  k.reihe('heuballen', [1700, 1500, 0], [1744, 1524, 1], [2220, 1880, 0], [1948, 2270, 0], [2180, 2700, 1]);
+  k.reihe('infotafel', [2140, 1560, 0], [2188, 2420, 1]);
+  k.reihe('trafo', [2626, 2520], [2506, 2532], [2452, 2532]);
+  k.reihe('strommast', [2320, 2620], [2675, 2443]);
+  for (let y = 1262; y < 1880; y += 68) for (let x = 366; x < 1100; x += 78) k.probiere('sonnenblumen', x, y, (x + y) % 2);
+  k.setze('vogelscheuche', 1144, 1500);
+  k.streue('kuerbisse', { x: 360, y: 2050, w: 480, h: 730 }, 84, 0.75, 6);
+  k.setze('vogelscheuche', 560, 2532);
 }

@@ -65,6 +65,9 @@ export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
       { id: 'biergarten', art: 'person', anzahl: 3, gebiet: { x: 4650, y: 3430, w: 100, h: 90 } },
       { id: 'ritterlager', art: 'person', anzahl: 5, gebiet: { x: 1570, y: 600, w: 220, h: 110 } },
       { id: 'zeltplatz', art: 'person', anzahl: 4, gebiet: { x: 4500, y: 860, w: 170, h: 160 } },
+      { id: 'steinbruch', art: 'person', anzahl: 3, gebiet: { x: 6980, y: 860, w: 340, h: 110 } },
+      { id: 'aussicht', art: 'person', anzahl: 2, gebiet: { x: 6150, y: 1290, w: 220, h: 130 } },
+      { id: 'windpark', art: 'person', anzahl: 3, gebiet: { x: 1960, y: 1400, w: 320, h: 420 } },
       { id: 'strand', art: 'person', anzahl: 6, gebiet: { x: 2816, y: 5100, w: 1700, h: 230 } },
     ],
     tiere: [
@@ -72,6 +75,7 @@ export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
       { id: 'reh-lichtung', art: 'reh', anzahl: 5, gebiet: { x: 3420, y: 270, w: 760, h: 420 } },
       { id: 'reh-hoehle', art: 'reh', anzahl: 3, gebiet: { x: 4620, y: 270, w: 430, h: 420 } },
       { id: 'hochlandkuh', art: 'kuh', anzahl: 4, gebiet: { x: 1424, y: 2420, w: 370, h: 440 } },
+      { id: 'windschaf', art: 'schaf', anzahl: 6, gebiet: { x: 2160, y: 2180, w: 420, h: 260 } },
     ],
     acker: { x: 864, y: 2032, w: 320, h: 768 },
     lichterketten: [

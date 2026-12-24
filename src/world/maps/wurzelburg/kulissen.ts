@@ -57,7 +57,26 @@ const WALD = {
   steg: { w: 28, h: 56, fest: false, aufFels: true },
 } as const satisfies Record<string, Mass>;
 
-export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT, ...WALD } as const satisfies Record<string, Mass>;
+const BRUCH = {
+  steinhaufen: { w: 78, h: 54, fest: true },
+  bagger: { w: 74, h: 76, fest: true },
+  kipper: { w: 92, h: 46, fest: true },
+  warnbake: { w: 16, h: 28, fest: true },
+  schienen: { w: 120, h: 24, fest: false, aufFels: true },
+  abbauwand: { w: 128, h: 88, fest: false, aufFels: true },
+  gelaender: { w: 96, h: 16, fest: false, aufFels: true },
+  fernrohr: { w: 26, h: 36, fest: true },
+  infotafel: { w: 48, h: 38, fest: true },
+  blumenwiese: { w: 64, h: 46, fest: false },
+  sonnenblumen: { w: 76, h: 48, fest: false },
+  kuerbisse: { w: 56, h: 42, fest: false },
+  vogelscheuche: { w: 34, h: 52, fest: true },
+  trafo: { w: 50, h: 50, fest: true },
+  strommast: { w: 44, h: 72, fest: true },
+  werkzeug: { w: 56, h: 34, fest: true },
+} as const satisfies Record<string, Mass>;
+
+export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH } as const satisfies Record<string, Mass>;
 export type Motiv = keyof typeof KULISSEN_MASSE;
 
 /** Stellt Kulissen auf und merkt sich, was keinen Platz fand (Test). Personen und Ziele der Begebenheiten bleiben frei. */
@@ -73,6 +92,11 @@ export class Kulissenbau {
     const ok = frei && this.a.kulisse(motiv, rect, fest, variant, aufFels);
     if (!ok) this.verworfen.push(`${motiv} ${x}/${y}`);
     return ok;
+  }
+
+  /** Wie `setze`, aber ein belegter Platz ist kein Fehler (Reihen um Gebäude herum). */
+  probiere(motiv: Motiv, x: number, y: number, variant = 0): void {
+    if (!this.setze(motiv, x, y, variant)) this.verworfen.pop();
   }
 
   /** Mehrere Stellen; die Variante zählt mit. */

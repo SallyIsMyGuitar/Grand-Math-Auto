@@ -42,3 +42,11 @@ export function lukasHoehe(steps: number): { hoehe: number; treffer: boolean } {
   const hoehe = t >= 2 ? 0 : max * (1 - (t - 1) ** 2);
   return { hoehe, treffer: max === 1 && t > 0.9 && t < 2.6 };
 }
+
+/** Pendelfahrt zwischen 0 und `weg` mit weichem Anfahren; `halt` = Anteil der Umlaufzeit, der an jedem Ende gewartet wird. */
+export function pendel(steps: number, weg: number, dauer: number, halt: number): number {
+  const p = (((steps % dauer) + dauer) % dauer) / dauer;
+  const fahrt = 0.5 - halt;
+  const f = p < fahrt ? p / fahrt : p < 0.5 ? 1 : p < 0.5 + fahrt ? 1 - (p - 0.5) / fahrt : 0;
+  return weg * f * f * (3 - 2 * f);
+}

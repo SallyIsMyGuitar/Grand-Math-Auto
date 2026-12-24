@@ -3,6 +3,7 @@ import type { Rect } from '../../../world/types';
 import type { KindFactory } from '../reaktionenView';
 import type { WorldSpecV2 } from '../../../world/spec/types';
 import { ALTSTADT } from './altstadt';
+import { BRUCH } from './bruch';
 import { Buehne } from './buehne';
 import { KIRMES } from './kirmes';
 import { Schornsteine } from './schornsteine';
@@ -15,7 +16,7 @@ export class WurzelburgView {
   private readonly ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(scene: Phaser.Scene, spec: WorldSpecV2, kind: KindFactory | null) {
-    this.buehne = new Buehne(scene, [...KIRMES, ...ALTSTADT, ...WALD], kind);
+    this.buehne = new Buehne(scene, [...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH], kind);
     this.rauch = new Schornsteine(scene, spec);
   }
 

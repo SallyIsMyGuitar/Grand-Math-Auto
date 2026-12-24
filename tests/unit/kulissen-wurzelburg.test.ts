@@ -1,6 +1,6 @@
 // WL: Kulissen Wurzelburgs – jedes Motiv hat ein Bild, alles findet Platz, bewegte Szenen laufen ohne Sprung.
 import { describe, expect, it } from 'vitest';
-import { KETTEN_UMLAUF, kettenkarussell, SCOOTER, scooter } from '../../src/leben/wurzelburg';
+import { KETTEN_UMLAUF, kettenkarussell, pendel, SCOOTER, scooter } from '../../src/leben/wurzelburg';
 import { KULISSEN } from '../../src/scenes/chunks/kulissen';
 import { analyzeWorldSpec } from '../../src/world/spec/compile';
 import { buildWurzelburgSpec, letzteKulissen } from '../../src/world/maps/wurzelburg';
@@ -30,6 +30,15 @@ describe('Kulissen Wurzelburg', () => {
     for (let s = 0; s < 780; s += 5) {
       const w = Array.from({ length: SCOOTER }, (_, i) => scooter(s, i, 100, 50));
       w.forEach((a, i) => w.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(26)));
+    }
+  });
+
+  it('Loren pendeln auf dem Gleis', () => {
+    for (let s = 0; s < 60 * 70; s++) {
+      const x = pendel(s, 750, 60 * 34, 0.12);
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(750);
+      expect(Math.abs(pendel(s + 1, 750, 60 * 34, 0.12) - x)).toBeLessThan(2);
     }
   });
 });
