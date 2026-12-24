@@ -13,6 +13,7 @@ import { bunt, CREME, HOLZ, HOLZ_DUNKEL, kasten, KONTUR, punkt, schatten, type C
 import {
   maleBallons, maleBude, maleFestschild, maleFestzelt, maleKarussellboden, maleKettenboden, maleKettenkarussell, malePodest, maleSchaukelgestell, maleSchiff, maleWeg,
 } from './kulissenVolksfest';
+import { maleBahnsteiglinie, maleFahrplan, maleGepaeck, malePicknick, maleSchach, maleTaxi, maleTaxistand } from './kulissenBahnhof';
 import type { KindFactory } from './reaktionenView';
 
 const S = 2;
@@ -189,6 +190,13 @@ const BILD: Readonly<Partial<Record<KulisseArt, (c: Ctx, v: number, w: number, h
   mast: maleMast,
   teppich: maleTeppich,
   troedel: maleTroedel,
+  gepaeck: maleGepaeck,
+  fahrplan: maleFahrplan,
+  bahnsteiglinie: (c, _, w, h) => maleBahnsteiglinie(c, w, h),
+  taxistand: maleTaxistand,
+  taxi: maleTaxi,
+  schach: maleSchach,
+  picknick: malePicknick,
 };
 /** So weit ragen Schatten und Dächer höchstens über die Fläche einer Kulisse hinaus (px). */
 const BILDRAND = 14;

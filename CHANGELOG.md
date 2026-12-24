@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: Bahnhofsviertel belebt (TB-3, 24.12.2026)
+- Reisende mit Gepäck auf dem Bahnsteig, Kiosk und Blumenbeete am Bahnhofplatz, Taxistand, Gartenschach und Picknick im Bahnhofsgarten.
+
 ## Unveröffentlicht – Termstadt: Volksfest im Auwaldpark (TB-2, 24.12.2026)
 - Riesenrad, Karussell, Kettenkarussell, Schiffschaukel, vier Buden, Festzelt, Lichterketten und Gäste im Ostteil des Parks.
 

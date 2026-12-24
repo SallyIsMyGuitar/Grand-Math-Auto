@@ -8,7 +8,9 @@ import { KULISSEN_TERMSTADT, STATISTEN_TERMSTADT, WIMPEL_TERMSTADT } from './kul
  */
 export type KulisseArt = 'stand' | 'cafetisch' | 'biertisch' | 'buecherkiste' | 'teppich' | 'beet' | 'troedel' | 'brunnenspiel' | 'mast'
   // Volksfest (TB-2); Riesenrad und Karussell bewegt `wahrzeichen.ts`
-  | 'riesenrad' | 'karussell' | 'kettenkarussell' | 'schiffschaukel' | 'bude' | 'festzelt' | 'festweg' | 'festschild';
+  | 'riesenrad' | 'karussell' | 'kettenkarussell' | 'schiffschaukel' | 'bude' | 'festzelt' | 'festweg' | 'festschild'
+  // Bahnhofsviertel (TB-3)
+  | 'gepaeck' | 'fahrplan' | 'bahnsteiglinie' | 'taxistand' | 'taxi' | 'schach' | 'picknick';
 
 interface ArtWerte {
   /** Sichtbare Fläche (px). */
@@ -37,6 +39,14 @@ export const KULISSE_WERTE: Readonly<Record<KulisseArt, ArtWerte>> = {
   /** Gekiester Weg (Boden); Größe je Kulisse. */
   festweg: { w: 100, h: 60, fest: false },
   festschild: { w: 104, h: 26, fest: false },
+  gepaeck: { w: 24, h: 18, fest: false },
+  fahrplan: { w: 34, h: 10, fest: true },
+  /** Weiße Linie an der Bahnsteigkante. */
+  bahnsteiglinie: { w: 4, h: 880, fest: false },
+  taxistand: { w: 176, h: 36, fest: false },
+  taxi: { w: 44, h: 22, fest: true },
+  schach: { w: 64, h: 64, fest: false },
+  picknick: { w: 44, h: 36, fest: false },
   /** Wasserspiel über einem vorhandenen Brunnen. */
   brunnenspiel: { w: 52, h: 52, fest: false },
 };

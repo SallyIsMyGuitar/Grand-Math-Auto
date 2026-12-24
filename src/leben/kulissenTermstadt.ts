@@ -58,13 +58,32 @@ const VOLKSFEST: readonly Kulisse[] = [
   ...FESTMASTEN.map(([x, y]): Kulisse => ({ art: 'mast', x, y })),
 ];
 
+// ── TB-3: Bahnhofplatz, Bahnsteig, Taxistand und Bahnhofsgarten ──────────────────────────────────────────────────
+/** Wartende am Bahnsteig: Höhe auf dem Steig, Gepäck daneben. */
+const REISENDE = [968, 1068, 1084, 1180, 1330, 1420, 1436, 1560, 1660, 1784] as const;
+const BAHNHOF: readonly Kulisse[] = [
+  { art: 'bude', x: 5316, y: 1430, v: 4 },
+  ...([[5458, 1434], [5458, 1600]] as const).map(([x, y], i): Kulisse => ({ art: 'beet', x, y, v: i })),
+  { art: 'gepaeck', x: 5506, y: 1424, v: 2 },
+  { art: 'bahnsteiglinie', x: 6058, y: 1368 },
+  ...REISENDE.filter((_, i) => i % 3 !== 2).map((y, i): Kulisse => ({ art: 'gepaeck', x: 6038, y: y + 8, v: i })),
+  ...[1140, 1620].map((y): Kulisse => ({ art: 'fahrplan', x: 6022, y })),
+  { art: 'taxistand', x: 5768, y: 1112 },
+  { art: 'taxi', x: 5716, y: 1112 },
+  { art: 'taxi', x: 5776, y: 1112 },
+  { art: 'schach', x: 5042, y: 1002 },
+  ...[4706, 4832, 5212, 5400].map((x, i): Kulisse => ({ art: 'beet', x, y: 1010, v: i })),
+  { art: 'picknick', x: 4916, y: 1006, v: 0 },
+  { art: 'picknick', x: 5306, y: 1006, v: 1 },
+];
+
 /** Gäste an einem Tisch: oben und unten, Blick zum Tisch. */
 const amTisch = (x: number, y: number, look: number, dx: number, dy: number): Statist[] => [
   { x: x - dx, y: y - dy, blick: 's', look },
   { x: x + dx, y: y + dy, blick: 'n', look: look + 11 },
 ];
 
-export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF, ...VOLKSFEST];
+export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF, ...VOLKSFEST, ...BAHNHOF];
 
 export const STATISTEN_TERMSTADT: readonly Statist[] = [
   ...STAENDE.map((x, i): Statist => ({ x: x + (i % 2 ? 6 : -6), y: MARKT_Y - 23, blick: 's', look: 31 + i * 9 })),
@@ -83,6 +102,16 @@ export const STATISTEN_TERMSTADT: readonly Statist[] = [
   { x: 2700, y: 3726, blick: 'o', look: 6 },
   { x: 2718, y: 3728, blick: 'o', look: 19 },
   { x: 2736, y: 3726, blick: 'o', look: 28 },
+  // TB-3: Bahnsteig, Kiosk, Taxistand, Gartenschach und Picknick
+  ...REISENDE.map((y, i): Statist => ({ x: 6050, y, blick: i % 4 === 1 ? 's' : i % 4 === 2 ? 'n' : 'o', look: 5 + i * 7 })),
+  { x: 5302, y: 1464, blick: 'n', look: 22 },
+  { x: 5326, y: 1466, blick: 'n', look: 49 },
+  { x: 5812, y: 1116, blick: 'w', look: 36 },
+  { x: 4996, y: 1000, blick: 'o', look: 17 },
+  { x: 5088, y: 1004, blick: 'w', look: 41 },
+  { x: 4886, y: 1004, blick: 'o', look: 9 },
+  { x: 4946, y: 1008, blick: 'w', look: 30 },
+  { x: 5336, y: 1004, blick: 'w', look: 55 },
 ];
 
 export const WIMPEL_TERMSTADT: readonly Wimpel[] = [
@@ -102,6 +131,9 @@ export const STIMMUNG_TERMSTADT: Stimmung = {
     { id: 'festbuden', art: 'person', anzahl: 4, gebiet: { x: 2360, y: 3714, w: 240, h: 40 } },
     { id: 'festzelt', art: 'person', anzahl: 4, gebiet: { x: 2544, y: 3968, w: 224, h: 56 } },
     { id: 'karussell', art: 'person', anzahl: 2, gebiet: { x: 2352, y: 3460, w: 66, h: 200 } },
+    { id: 'bahnsteig', art: 'person', anzahl: 5, gebiet: { x: 6032, y: 930, w: 24, h: 870 } },
+    { id: 'bahnhofplatz', art: 'person', anzahl: 4, gebiet: { x: 5420, y: 1450, w: 116, h: 140 } },
+    { id: 'bahnhofsgarten', art: 'person', anzahl: 4, gebiet: { x: 4640, y: 962, w: 890, h: 30 } },
   ],
   tiere: [],
   acker: null,

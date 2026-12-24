@@ -228,3 +228,9 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Festweg:** vier Buden (Zuckerwatte, Lose, Ringwerfen, Lebkuchen), Festzelt mit Biertischen, Ballonverkauf, Lichterketten zwischen fünf Masten, 20 umhergehende Gäste und acht mit festem Platz.
 - **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB2-1 (manuell, offen) Bildrate am Riesenrad auf dem iPad.
 - **Leistung:** Lichterketten-Kabel (`stimmungView.ts`) und Karussell-Lampen (`wahrzeichenView.ts`) sind jetzt Bilder statt Vektorgrafik; das entlastet auch Kirmes und Festplätze der Welten 3 und 4.
+
+### 14.3 TB-3 Bahnhofsviertel
+- **Bahnsteig:** zehn wartende Reisende mit Koffern, Rucksäcken und Taschen, fünf weitere unterwegs, zwei Fahrplantafeln, weiße Linie an der Bahnsteigkante.
+- **Bahnhofplatz:** Kiosk mit Kundschaft, zwei Blumenbeete, vier Personen unterwegs. **Vorfeld:** Taxistand mit zwei Taxis (Kulisse, nicht fahrbar).
+- **Bahnhofsgarten:** Gartenschach mit laufender Partie, zwei Picknickdecken, vier Blumenbeete, vier Personen unterwegs.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB3-1 (manuell, offen) Eindruck auf dem iPad.

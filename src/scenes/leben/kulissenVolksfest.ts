@@ -106,7 +106,7 @@ export function maleSchiff(c: Ctx): void {
   punkt(c, 0, 0, 5, '#f8b425', 1.5);
 }
 
-/** Bude von vorn: Dach, Theke mit Waren und Schild. Varianten: Zuckerwatte, Lose, Ringwerfen, Lebkuchen. */
+/** Bude von vorn: Dach, Theke mit Waren und Schild. Varianten: Zuckerwatte, Lose, Ringwerfen, Lebkuchen, Kiosk, Imbiss. */
 export function maleBude(c: Ctx, v: number): void {
   schatten(c, -32, -16, 74, 44);
   kasten(c, -34, -8, 68, 30, 2, HOLZ_DUNKEL, 1.5);
@@ -124,6 +124,12 @@ export function maleBude(c: Ctx, v: number): void {
       c.strokeStyle = bunt(i);
       c.lineWidth = 1.4;
       c.stroke();
+    } else if (v === 4) {
+      kasten(c, x - 2.2, 0, 4.4, 6, 0, CREME, 0.5);
+      kasten(c, x - 1.5, 1, 3, 1.6, 0, bunt(i), 0);
+    } else if (v === 5) {
+      kasten(c, x - 2.4, 2.4, 4.8, 3, 1.4, '#d4ae6e', 0.5);
+      kasten(c, x - 2.6, 3.4, 5.2, 1.2, 0.6, '#9a3324', 0);
     } else {
       punkt(c, x - 1.2, 2.5, 1.9, '#a87c4e');
       punkt(c, x + 1.2, 2.5, 1.9, '#a87c4e');
@@ -145,7 +151,7 @@ export function maleBude(c: Ctx, v: number): void {
   c.lineWidth = 1.4;
   c.strokeRect(-38, -24, 76, 17);
   kasten(c, -27, -22, 54, 11, 2, CREME, 1.2);
-  schrift(c, ['Zuckerwatte', 'Lose', 'Ringwerfen', 'Lebkuchen'][v % 4]!, 0, -16, 8);
+  schrift(c, ['Zuckerwatte', 'Lose', 'Ringwerfen', 'Lebkuchen', 'Kiosk', 'Imbiss'][v % 6]!, 0, -16, 8);
 }
 
 export function maleFestzelt(c: Ctx): void {
