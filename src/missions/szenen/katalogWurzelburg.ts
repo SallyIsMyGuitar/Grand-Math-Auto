@@ -3,7 +3,6 @@
 // Dinge und Längeneinheit gehören zum Ort. Texte und Zusammenstellung sind vorläufig bis zur Abnahme durch den Game Director.
 
 import type { MathTask } from '../../math/types';
-import { rahmen } from './bausteine';
 import type { Einkleider, Szene } from './einkleidung';
 import { ersetzeEinheit } from './einkleidung';
 import { satz } from './katalog';
@@ -55,17 +54,6 @@ const dreieck =
   (t, rand) =>
     inEinheit(einheit, ...saetze)({ ...t, prompt: t.prompt.replace('In einem Dreieck ABC', 'In diesem Dreieck ABC') }, rand);
 
-/** M08-HFK-01: gezählt wird etwas am Ort; `anzahl` ersetzt „Versuche“ (Nominativ und Dativ Plural). */
-const gezaehlt =
-  (was: string, anzahl?: readonly [string, string]): Einkleider =>
-  (t) => {
-    if (t.difficulty !== 1) return null;
-    const text = beginn(t, `Gezählt werden ${String(t.params['v'])}.`, `Gezählt werden ${was}.`);
-    if (text === null) return null;
-    if (anzahl === undefined) return { prompt: text };
-    return { prompt: text.replace('Versuchen', anzahl[1]), ersetzen: [['Versuche', anzahl[0]]] };
-  };
-
 /** M07-PRO-01: Preisänderung einer Ware des Orts mit passendem Preis. */
 const ware =
   (waren: readonly (readonly [name: string, min: number, max: number])[]): Einkleider =>
@@ -89,6 +77,12 @@ const nurMit =
   (teil: string, einleitung: string): Einkleider =>
   (t) =>
     t.difficulty === 1 && t.prompt.includes(teil) ? { prompt: `${einleitung} ${t.prompt}` } : null;
+
+/** M08-DAT-01 im Rathaus: nur Vierfeldertafeln, die der Stadtrat brauchen kann (keine Lostrommel, kein Würfelwurf). */
+const zaehlungImRathaus: Einkleider = (t, rand) =>
+  t.difficulty === 1 && t.prompt.includes('Vierfeldertafel') && !t.prompt.includes('Lose einer Lostrommel')
+    ? { prompt: `${rand.pick(['Herr Moos wertet eine Zählung für den Stadtrat aus.', 'In einer Akte im Rathaus steckt eine Statistik.'])} ${t.prompt}` }
+    : null;
 
 export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
   'wb-rittersaal': szene('Rittersaal der Wurzelburg', {
@@ -136,7 +130,7 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
     'M09-KRE-01': rund('Der Kreis, den die Flügelspitze eines Windrads beschreibt,', 'm', 'Die Flügelspitzen eines Windrads bewegen sich auf einem Kreis.'),
   }),
   'wb-rathaus': szene('Rathaus der Waldstadt', {
-    'M08-DAT-01': rahmen({ 'tafel-ein-schritt': ['Herr Moos ergänzt eine Statistik für den Stadtrat.', 'In einer Akte im Rathaus ist eine Zahl verwischt.'] }),
+    'M08-DAT-01': zaehlungImRathaus,
     'M09-LIN-01': satz('Herr Moos stellt gleichmäßige Entwicklungen in der Stadt als Geraden dar.', 'In der Akte zur Stadtkasse liegt eine lineare Funktion.'),
   }),
   'wb-brunnengang': szene('Brunnengang', {
@@ -164,12 +158,12 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
     'M09-STR-02': inEinheit('m', 'Zwei Balken im Kirchendach verlaufen parallel. Herr Pfeife hat eine Skizze gemacht.'),
   }),
   'wb-gasthaus': szene('Gasthaus Zur Alten Wurzel', {
-    'M08-HFK-01': gezaehlt('auf der Kegelbahn Würfe, bei denen der mittlere Kegel fällt', ['Würfe', 'Würfen']),
+    'M08-HFK-01': satz('Am Stammtisch wird gespielt und genau mitgeschrieben.', 'Neben der Punkteliste der Kegelbahn hängt eine zweite Strichliste.'),
     'M09-WKT-01': satz('Am Stammtisch wird über Zufallsversuche gerätselt.', 'Vor der nächsten Kegelrunde stellt Herr Zapfen eine Knobelfrage.'),
   }),
   'wb-eisdiele': szene('Eisdiele', {
     'M09-KRE-01': rund('Ein rundes Tablett in der Eisdiele', 'cm', 'Von oben sieht ein Eisbecher aus wie ein Kreis.'),
-    'M08-HFK-01': gezaehlt('Bestellungen, bei denen Himbeereis dabei ist', ['Bestellungen', 'Bestellungen']),
+    'M08-HFK-01': satz('In der Eisdiele entscheidet das Spielglück über die Gratiskugel. Frau Schmelz führt eine Strichliste.', 'Wer in der Eisdiele wartet, darf spielen. Frau Schmelz schreibt alles mit.'),
   }),
   'wb-riesenrad': szene('Riesenrad', {
     'M09-KRE-02': sektoren('Die Kreisfläche des Riesenrads', 'Herr Nabe streicht einen Teil des Riesenrads neu.'),
@@ -177,7 +171,7 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
   }),
   'wb-losbude': szene('Losbude', {
     'M09-WKT-02': satz('An der Losbude hängt aus, wie gut die Chancen stehen.', 'Herr Glückspilz prüft seine Gewinnchancen.'),
-    'M08-HFK-01': gezaehlt('an der Losbude Lose, die gewinnen', ['Lose', 'Losen']),
+    'M08-HFK-01': satz('Neben dem Loseimer wird auch gespielt. Herr Glückspilz schreibt jedes Ergebnis auf.', 'Herr Glückspilz prüft, ob an seiner Bude alles mit rechten Dingen zugeht.'),
   }),
   'wb-geisterbahn': szene('Geisterbahn', {
     'M09-LIN-02': satz('Frau Schauder beschreibt die Schienen im Dunkeln mit Geradengleichungen.', 'Auf dem Gleisplan der Geisterbahn sind Geraden eingezeichnet.'),
