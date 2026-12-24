@@ -2001,6 +2001,7 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | GE-E1 | **Von Claude entschieden, zur Abnahme:** Die Geschichten ersetzen nichts, sondern kommen dazu: höchstens eine weitere je Lehrkraft, frei nach deren Spezialmission, einmalig 50 XP. Sie zählen nicht für das Meisterabzeichen, damit erreichte Abzeichen gültig bleiben. Umfang: 2 in Zahlenheim, je 4 in den Welten 2 bis 4. | `src/missions/geschichten.ts`, `SPIELSYSTEM.md` 7.10 |
 | GE-E2 | **Von Claude entschieden, zur Abnahme:** Speicherung in Codeversion 5 über das bisher reservierte Inhaltsbit 90 mit 20 Bit (je Welt fünf feste Plätze), ohne neue Codeversion. Alte Codes bleiben ladbar. Einen Code mit Geschichten kann eine ältere Fassung des Spiels nicht laden. | `src/progress/code.ts`, `SPIELSYSTEM.md` 4.2 |
 | GE-E3 | Aufgaben nur aus den Familien der Stufe 1 der jeweiligen Lehrkraft, keine neuen Generatoren. Die Texte sind vor der Abnahme im Code angeboten (wie W2-E10); wirksam wird das erst mit dem Merge-Go. Nichts ist fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
+| GE-F1 | Game Director am 24.12.2026: „Entscheide alles Merge alles in einer sinnvollen Reihenfolge und Deploye“. Merge-Go für alle vier Pakete; GE-E1 bis GE-E3 gelten damit wie umgesetzt. Texte und Mathematik der Geschichten sind damit **nicht** fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
 
 ## Anforderungsniveau Achsenburg (NA, 24.12.2026, Game Director)
 | ID | Entscheidung | Folge |

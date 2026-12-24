@@ -92,8 +92,8 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
    „Darauf stehen drei Vektoren: (3 | 2), dann (−5 | 1), dann (2 | −3). „Folge allen Pfeilen, und du stehst beim Schatz.“ Er ist alles abgelaufen und stand danach wieder vor meinem Empfang!“
 2. Frag Turmwart Herrn Ausblick, ob der Gast richtig gelaufen ist. (Turmwart Herr Ausblick (Aussichtsturm)) – 2 Aufgaben aus M07-PAR-01  
    „Ich habe ihn von hier oben beobachtet. Er ist jeden Pfeil sauber abgelaufen! Verschieben wir zwei Punkte, dann siehst du, wie genau man so etwas nachrechnen kann.“
-   - Beispiel (M07-PAR-01): Der Punkt P(5 | 1) wird um 2 nach rechts und um 5 nach oben verschoben. Gib die Koordinaten des Bildpunkts P′ an. **Lösung:** 7|6
-   - Beispiel (M07-PAR-01): Der Punkt P(2 | 2) wird um 5 nach rechts und um 1 nach oben verschoben. Gib die Koordinaten des Bildpunkts P′ an. **Lösung:** 7|3
+   - Beispiel (M07-PAR-01): Der Punkt P(4 | −4) wird um 3 nach rechts und um 6 nach oben verschoben. Gib die Koordinaten des Bildpunkts P′ an. **Lösung:** 7|2
+   - Beispiel (M07-PAR-01): Der Punkt P(−2 | −2) wird um 6 nach rechts und um 2 nach oben verschoben. Gib die Koordinaten des Bildpunkts P′ an. **Lösung:** 4|0
 3. Rechne mit Herrn Pfeil mit Vektoren. (Herr Pfeil) – 2 Aufgaben aus M07-VEK-01, M07-VEK-02  
    „Dreimal richtig gelaufen und trotzdem wieder am Anfang? Das kann stimmen! Zwei Aufgaben, dann zählen wir die Koordinaten zusammen.“
    - Beispiel (M07-VEK-01): Gib die Koordinaten des Vektors an, zu dem der Pfeil von E nach F gehört. (mit Abbildung) **Lösung:** -7|3
@@ -111,8 +111,8 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
    „Denk dir eine Zahl. Verdopple sie, addiere 10, halbiere das Ergebnis und subtrahiere deine gedachte Zahl. Und jetzt kräht er: „Fünf!“ Unheimlich, oder? Es stimmt jedes Mal.“
 2. Frag Bootswart Herrn Riemen, welche Zahlen er versucht hat. (Bootswart Herr Riemen (Bootshaus)) – 2 Aufgaben aus M07-ALG-01  
    „Ich habe es mit 3, mit 8 und mit 100 versucht. Jedes Mal fünf! Alle Zahlen schaffe ich aber nicht bis Feierabend. Fassen wir lieber zwei Terme zusammen, vielleicht hilft das.“
-   - Beispiel (M07-ALG-01): Gib den Koeffizienten des Terms an. $-b$ **Lösung:** -1
-   - Beispiel (M07-ALG-01): Gib den Koeffizienten des Terms an. $12 \cdot a$ **Lösung:** 12
+   - Beispiel (M07-ALG-01): Wähle aus: Welcher Term ist gleichartig zu diesem Term? $6 \cdot b^{3}$ **Lösung:** $5 \cdot b^{3}$
+   - Beispiel (M07-ALG-01): Wähle aus: Welcher Term ist gleichartig zu diesem Term? $-9 \cdot a^{3}$ **Lösung:** $8 \cdot a^{3}$
 3. Rechne mit Herrn Unbekannt mit Variablen. (Herr Unbekannt) – 2 Aufgaben aus M07-ALG-01, M07-ALG-02  
    „Nicht alle Zahlen probieren, sondern eine Variable nehmen! Zwei Aufgaben, dann nenne ich die gedachte Zahl x.“
    - Beispiel (M07-ALG-01): Fasse den Term zusammen. Gib den Koeffizienten des Ergebnisses an. $4 \cdot a^{2} + 6 \cdot a^{2} - 4 \cdot a^{2} = \square \cdot a^{2}$ **Lösung:** 6
@@ -132,12 +132,12 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
    „Ida hat 12-mal getroffen, Ben nur 9-mal. Zwölf ist mehr als neun, also bekommt Ida den Teddy! Gut, sie hat 20-mal geworfen und Ben 12-mal. Aber was spielt das für eine Rolle?“
 2. Sprich mit Frau Fluff an der Zuckerwatte. (Verkäuferin Frau Fluff (Zuckerwatte)) – 2 Aufgaben aus M08-HFK-01  
    „Ben hat mir gerade sein Leid geklagt. Wer öfter wirft, trifft auch öfter, das ist doch keine Kunst! Wie vergleicht man das gerecht? Rechnest du mit mir?“
-   - Beispiel (M08-HFK-01): Gezählt werden Würfe mit einem Reißnagel, bei denen er auf dem Kopf landet. Bei 50 Versuchen ist das 35-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung:** 70
-   - Beispiel (M08-HFK-01): Gezählt werden Lose, die gewinnen. Bei 60 Versuchen ist das 21-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung:** 7/20
+   - Beispiel (M08-HFK-01): Die Tabelle zeigt, wie oft ein Glücksrad auf jeder Farbe stehen geblieben ist. Berechne die relative Häufigkeit des Ereignisses „Rot oder Gelb“ in Prozent. (mit Abbildung) **Lösung:** 40
+   - Beispiel (M08-HFK-01): Die Tabelle zeigt, wie oft jede Augenzahl beim Würfeln gefallen ist. Berechne die relative Häufigkeit des Ereignisses „Die Zahl ist durch 3 teilbar.“ Gib sie als Bruch an. (mit Abbildung) **Lösung:** 1/4
 3. Bestimme mit Herrn Komma Anteile. (Herr Komma) – 2 Aufgaben aus M08-HFK-01  
    „Treffer allein sagen wenig. Treffer von wie vielen Würfen? Das ist die Frage! Zwei Aufgaben, dann vergleichen wir Ida und Ben.“
-   - Beispiel (M08-HFK-01): Gezählt werden Drehungen eines Glücksrads, bei denen Rot erscheint. Bei 25 Versuchen ist das 5-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung:** 20
-   - Beispiel (M08-HFK-01): Gezählt werden Drehungen eines Glücksrads, bei denen Rot erscheint. Bei 40 Versuchen ist das 25-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung:** 5/8
+   - Beispiel (M08-HFK-01): Die Tabelle zeigt, wie oft ein Glücksrad auf jeder Farbe stehen geblieben ist. Berechne die relative Häufigkeit des Ereignisses „Blau oder Grün“ in Prozent. (mit Abbildung) **Lösung:** 70
+   - Beispiel (M08-HFK-01): Die Tabelle zeigt, wie oft jede Augenzahl beim Würfeln gefallen ist. Berechne die relative Häufigkeit des Ereignisses „Es fällt eine Primzahl.“ Gib sie als Bruch an. (mit Abbildung) **Lösung:** 7/15
 
 **Finale:** Ida: 12 von 20, das sind 60 Prozent. Ben: 9 von 12, das sind 75 Prozent. Bens relative Häufigkeit ist größer, also hat er besser getroffen! Ben hat den Teddy, und Ida hat Zuckerwatte. Herr Scheppert schreibt jetzt immer dazu, wie oft geworfen wurde. In sehr kleiner Schrift.
 
@@ -170,8 +170,8 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
    „19 Bleche, und auf jedem liegen 21 Brezen. Ich nehme einfach 20 mal 20, das sind 400. Eins weniger, eins mehr, das gleicht sich aus! Oder etwa nicht?“
 2. Übe mit Apothekerin Frau Milli das Rechnen mit Klammern. (Apothekerin Frau Milli (Apotheke)) – 2 Aufgaben aus M08-BIN-01  
    „Bei mir muss jede Tablette stimmen, ungefähr gibt es hier nicht! Beim Ausmultiplizieren darf man keinen Summanden vergessen. Üben wir das, bevor die Schlange noch länger wird?“
-   - Beispiel (M08-BIN-01): Multipliziere aus. $6 \cdot (5 \cdot x + 6)$ **Lösung:** $30 \cdot x + 36$
-   - Beispiel (M08-BIN-01): Multipliziere aus. $8 \cdot (4 \cdot x - 9)$ **Lösung:** $32 \cdot x - 72$
+   - Beispiel (M08-BIN-01): Multipliziere aus. $4 \cdot x \cdot (5 \cdot x + 6)$ **Lösung:** $20 \cdot x^2 + 24 \cdot x$
+   - Beispiel (M08-BIN-01): Multipliziere aus. $6 \cdot x \cdot (4 \cdot x - 9)$ **Lösung:** $24 \cdot x^2 - 54 \cdot x$
 3. Rechne mit Herrn Binom mit den binomischen Formeln. (Herr Binom) – 2 Aufgaben aus M08-BIN-02  
    „19 ist 20 minus 1, und 21 ist 20 plus 1. Siehst du es, siehst du es? Zwei Aufgaben zum Aufwärmen, dann sind wir schneller als jede Kasse.“
    - Beispiel (M08-BIN-02): Wende eine binomische Formel an. $(x + 2)(x - 2)$ **Lösung:** $x^2 - 4$
@@ -189,7 +189,7 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
    „In 12 Jahren bin ich genau doppelt so alt, wie ich vor 18 Jahren war. Mehr verrate ich nicht! Frau Kerz aus der Kirche hat 36 geraten. Sehr nett von ihr.“
 2. Frag Mesnerin Frau Kerz, wie sie auf 36 kommt. (Mesnerin Frau Kerz (Kirche)) – 2 Aufgaben aus M08-ALG-01  
    „Zweimal 18 sind 36, so habe ich es gerechnet. Die 12 blieb übrig, die habe ich weggelassen. War das falsch? Zeig mir lieber, wie man mit Klammern und Variablen umgeht.“
-   - Beispiel (M08-ALG-01): Löse die Klammer auf und fasse zusammen. $2 \cdot x + 8 + (6 \cdot x - 6)$ **Lösung:** $8 \cdot x + 2$
+   - Beispiel (M08-ALG-01): Löse die Klammer auf und fasse zusammen. $4 \cdot x + (8 \cdot y - 3 \cdot x)$ **Lösung:** $x + 8 \cdot y$
    - Beispiel (M08-ALG-01): Fasse gleichartige Terme zusammen. $9 \cdot x^2 + 5 \cdot x - 2 \cdot x^2 + 4 \cdot x$ **Lösung:** $7 \cdot x^2 + 9 \cdot x$
 3. Löse mit Herrn Unbekannt Gleichungen. (Herr Unbekannt) – 2 Aufgaben aus M08-GLE-01  
    „Eine Zahl weglassen, das geht natürlich nicht! Nennen wir sein Alter x. Zwei Gleichungen zum Üben, dann zünden wir die Kerzen an.“
@@ -211,10 +211,10 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
 2. Frag Sägemeister Herrn Span nach den Brettern. (Sägemeister Herr Span (Holzlager)) – 2 Aufgaben aus M09-PYT-01  
    „Die Bretter sind von mir, und die sind gerade! Ein rechter Winkel ist keine Gefühlssache, den kann man nachrechnen. Weißt du noch, welche Seite die Hypotenuse ist?“
    - Beispiel (M09-PYT-01): In einem Dreieck ABC ist β ein rechter Winkel. Welche Seiten sind die Katheten? **Lösung:** BC und AB
-   - Beispiel (M09-PYT-01): Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Zentimetern. (mit Abbildung) **Lösung:** 25
+   - Beispiel (M09-PYT-01): Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Zentimetern. (mit Abbildung) **Lösung:** 20
 3. Rechne mit Herrn Kathete mit dem Satz des Pythagoras. (Herr Kathete) – 2 Aufgaben aus M09-PYT-01, M09-PYT-02  
    „Zwei Wände und der Abstand ihrer Enden, das ist ein Dreieck! Zwei Aufgaben noch, dann vertreiben wir den Spuk.“
-   - Beispiel (M09-PYT-01): Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Zentimetern. (mit Abbildung) **Lösung:** 29
+   - Beispiel (M09-PYT-01): Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Zentimetern. (mit Abbildung) **Lösung:** 25
    - Beispiel (M09-PYT-02): In einem rechtwinkligen Dreieck ist die Hypotenuse 18 cm lang, eine Kathete x cm. Welcher Term gibt das Quadrat der anderen Kathete an? **Lösung:** $324 - x^2$
 
 **Finale:** 6 zum Quadrat plus 8 zum Quadrat sind 36 plus 64, also 100. Bei einem rechten Winkel wären die Enden genau 10 Meter voneinander entfernt. Es sind aber 11! Der Winkel ist also zu groß. Wir haben eine Wand gedreht, bis es 10 Meter waren, und die Tür geht auf. Frau Schauder ist enttäuscht. Sie übt jetzt wieder an ihrem Huhuuu.
