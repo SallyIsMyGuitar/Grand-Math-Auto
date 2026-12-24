@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – CI in parallelen Teilen (EF-1, 25.12.2026)
+- Unit-Tests, Chromium- und WebKit-Tests laufen auf mehr parallele Jobs verteilt, damit ein Lauf schneller fertig ist. Umfang der Tests, Zeitlimits, Pflicht-Jobs und Deployment-Gate sind unverändert.
+
 ## Unveröffentlicht – Sammelrunde Welten, Niveau, Geschichten, Ladebildschirm (24.12.2026)
 - Führt die PRs #163, #165 bis #190 zusammen (Einzelheiten in den Abschnitten darunter).
 - Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt.
