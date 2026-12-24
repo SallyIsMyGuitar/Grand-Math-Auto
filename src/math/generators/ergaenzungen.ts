@@ -72,17 +72,25 @@ export const m07erg01 = familie('M07-ERG-01', 'RS-M7-LB3', 7, [
     },
   },
   {
+    // Umkreis: gleiche Entfernung zu allen Ecken; Inkreis: gleicher Abstand zu allen Seiten. Die genannte Ecke bzw. Seite ist
+    // nie die, die man zum Rechnen braucht (AT-E2). c < 2d, damit es das Dreieck gibt.
     'umkreis-inkreis-abstand': (r) => {
-      const [um, d] = [r.bool(), r.int(3, 12)];
+      const um = r.bool();
       const [p, q, s] = r.pick([['A', 'B', 'C'], ['D', 'E', 'F'], ['P', 'Q', 'R']] as const);
+      const [d, c] = um ? ziehe(r, (t) => [t.int(5, 13), t.int(6, 24)] as const, ([x, y]) => y < 2 * x) : ziehe(r, (t) => [t.int(2, 6), t.int(6, 20)] as const, ([x, y]) => y > 2 * x + 1 && (x * y) % 2 === 0);
+      const wert = um ? 2 * d + c : (c * d) / 2;
       return {
-        params: { um, d, p, einheit: 'cm' },
+        params: { um, d, c, p, einheit: um ? 'cm' : 'cm²' },
         text: um
-          ? `M ist der Umkreismittelpunkt des Dreiecks ${p}${q}${s}. M ist ${d} cm von ${p} entfernt. Wie lang ist der Durchmesser des Umkreises?`
-          : `M ist der Inkreismittelpunkt des Dreiecks ${p}${q}${s}. M hat von der Seite [${p}${q}] den Abstand ${d} cm. Wie lang ist der Durchmesser des Inkreises?`,
-        antwort: zahl(2 * d),
-        tipps: [um ? 'Der Umkreis geht durch alle drei Eckpunkte.' : 'Der Inkreis berührt alle drei Seiten.', um ? 'Die Entfernung von M zu einem Eckpunkt ist der Radius.' : 'Der Abstand von M zu einer Seite ist der Radius.'],
-        loesung: [[`Radius des ${um ? 'Umkreises' : 'Inkreises'}:`, `r = ${d}\\ \\text{cm}`], ['Durchmesser:', `2 \\cdot ${d}\\ \\text{cm} = ${2 * d}\\ \\text{cm}`]],
+          ? `M ist der Umkreismittelpunkt des Dreiecks ${p}${q}${s}. M ist ${d} cm von ${s} entfernt. Die Seite [${p}${q}] ist ${c} cm lang. Berechne den Umfang des Dreiecks ${p}${q}M.`
+          : `M ist der Inkreismittelpunkt des Dreiecks ${p}${q}${s}. M hat von der Seite [${q}${s}] den Abstand ${d} cm. Die Seite [${p}${q}] ist ${c} cm lang. Berechne den Flächeninhalt des Dreiecks ${p}${q}M.`,
+        antwort: zahl(wert),
+        tipps: um
+          ? ['Der Umkreis geht durch alle drei Eckpunkte. Wie weit ist M von den anderen Ecken entfernt?', `Die Strecken [${p}M] und [${q}M] sind Radien des Umkreises, also je ${d} cm lang.`]
+          : ['Der Inkreis berührt alle drei Seiten. Welchen Abstand hat M von den anderen Seiten?', `Der Abstand von M zur Seite [${p}${q}] ist die Höhe des Dreiecks ${p}${q}M.`],
+        loesung: um
+          ? [`M ist von allen drei Ecken gleich weit entfernt: [${p}M] und [${q}M] sind je ${d} cm lang.`, ['Umfang:', `u = ${c}\\ \\text{cm} + 2 \\cdot ${d}\\ \\text{cm} = ${wert}\\ \\text{cm}`]]
+          : [`M hat von allen drei Seiten den gleichen Abstand, also ist die Höhe zur Seite [${p}${q}] ebenfalls ${d} cm lang.`, ['Flächeninhalt:', `A = \\tfrac{1}{2} \\cdot ${c}\\ \\text{cm} \\cdot ${d}\\ \\text{cm} = ${wert}\\ \\text{cm}^{2}`]],
       };
     },
   },

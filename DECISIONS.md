@@ -2001,3 +2001,13 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | ZB-1 | Umsetzung Altstadt, **zur Abnahme**. **Von Claude entschieden:** Marktwaren, sprudelnder Brunnen, Wimpelketten, zwei Schirme der Eisdiele und ein Maibaum auf dem Kirchplatz; keine zusätzlichen Personen (W-E1), keine neue Kollision. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |
 | ZB-2 | Umsetzung Freizeit und Schulviertel, **zur Abnahme**. **Von Claude entschieden:** Stadtparkteich und Sprungturm standen im Abenteuerbuch, waren in der Welt aber nicht vorhanden; beide sind ergänzt. Der Teich ersetzt drei Bäume und ist fest. Hüpfkästchen auf dem Schulhof, zwei Schirme im Freibad. | `src/world/maps/zahlenheim/plaetze.ts`, `src/leben/akzente.ts` |
 | ZB-3 | Umsetzung Gewerbegebiet und grüner Ortsrand, **zur Abnahme**. **Von Claude entschieden:** Grenzstein (Aufschrift „17 89“, frei erfunden) und Frosch nach den vorhandenen Texten des Abenteuerbuchs, dazu Fernrohr, Schilf, Hühner, Strohballen und Einkaufswagen. Die Hühner sind nicht ansprechbar. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |
+
+## Anforderungsniveau Termstadt (AT, 24.12.2026)
+Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2 bis 4 dem Niveau der Altersstufe entsprechen. Umsetzung für Termstadt durch Claude nach Prüfung aller 24 Familien `M07-…` gegen die Fachlehrpläne 7 (I und II/III) und die Grundlegenden Inhalte 7 (abgerufen am 24.12.2026). **Noch nicht abgenommen**; für die geänderten Varianten gelten FF-F4 und LA-F1 bis zur Abnahme nicht.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| AT-E1 | Fehlende Grundform ergänzt: Gleichungen, bei denen beide Seiten zuerst zusammengefasst werden (Fachlehrplan 7 LB 4 II/III bzw. LB 6 I; GI 7 II/III S. 13, Beispiel 5x + 6 − 7x = −9 + 3 · 4). Neue Variante `gleichung-zusammenfassen` in `M07-ALG-02` Niveau 2. | `termstadt/terme.ts` |
+| AT-E2 | Rechenschritt statt Ablesen (wie AN-E5): Punkt verschieben mit negativen Koordinaten; Umfang oder Flächeninhalt des Bildrechtecks (`bildrechteck` ersetzt `bildstrecke`); Winkelhalbierendenpaar in zwei Schritten oder über w₁ ⊥ w₂; Umkreis und Inkreis über ein Teildreieck; Koeffizient nur mit ±1 oder negativer Zahl, dazu `gleichartig-erkennen`; bei der indirekten Proportionalität steht die Antwort nicht mehr im Text. | `termstadt/vektoren.ts`, `ortslinien.ts`, `terme.ts`, `zuordnungen.ts`, `ergaenzungen.ts` |
+| AT-E3 | Ohne Taschenrechner (E-07): Kapital aus dem Endbetrag nur mit ganzen Prozentsätzen. | `termstadt/zuordnungen.ts` |
+| AT-E4 | Kontexte (wie AN-E6): „Jugendliche“ statt „Kinder“, Klasse 7a statt 5a, Turnhalle schmücken höchstens 12 Stunden, Ablenker „Endbetrag“ statt „Kontonummer“. | `termstadt/daten.ts`, `zuordnungen.ts` |

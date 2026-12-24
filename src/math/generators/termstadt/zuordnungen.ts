@@ -146,7 +146,7 @@ function begriffe(rand: RandomSource): ZwDraft {
     variant: 'begriffe',
     params: { k, p: dez(p), ziel },
     prompt: `Auf einem Sparkonto liegen ${k} €. Bei ${dez(p)} % bekommt man dafür nach einem Jahr ${z} €. Wähle aus: Welcher Begriff gehört zur Angabe ${werte[ziel]}?`,
-    antwort: { art: 'auswahl', optionen: optionen(namen[ziel]!, [...namen.filter((_, i) => i !== ziel), 'Kontonummer']) },
+    antwort: { art: 'auswahl', optionen: optionen(namen[ziel]!, [...namen.filter((_, i) => i !== ziel), 'Endbetrag']) },
     hint1: tip('Vergleiche mit der Prozentrechnung: Grundwert, Prozentsatz und Prozentwert.'),
     hint2: tip(`Gesucht ist die Angabe, die in der Prozentrechnung „${alt[ziel]}“ heißt.`),
     solution: [satz(`Kapital: ${werte[0]}, Zinssatz: ${werte[1]}, Zinsen: ${werte[2]}.`), satz(`${werte[ziel]} ist ${ziel === 0 ? 'das Kapital' : ziel === 1 ? 'der Zinssatz' : 'der Betrag der Zinsen'}.`)],
@@ -180,7 +180,9 @@ function kapital(rand: RandomSource): ZwDraft {
 }
 
 function endbetrag(rand: RandomSource): ZwDraft {
-  const { k, p, z } = anlage(rand);
+  // Nur ganze Prozentsätze: Eine Division durch 102,5 wäre ohne Taschenrechner unnötig sperrig (AT-E3).
+  let { k, p, z } = anlage(rand);
+  while (p.d !== 1) ({ k, p, z } = anlage(rand));
   const q = r(100 * p.d + p.n, p.d);
   return {
     variant: 'kapital-aus-endbetrag',
@@ -378,11 +380,12 @@ const SACH: readonly Sach[] = [
 function sachWerte(rand: RandomSource, s: Sach, vielfach: boolean): [number, number, number, number] {
   for (;;) {
     const a = s.id === 'geschwindigkeit' ? rand.pick([10, 12, 15, 18, 20, 24]) : rand.int(2, 12);
-    const b = s.id === 'geschwindigkeit' ? rand.pick([20, 24, 30, 36, 40, 45, 60]) : rand.int(4, s.id === 'reihen' ? 24 : 30);
+    const b = s.id === 'geschwindigkeit' ? rand.pick([20, 24, 30, 36, 40, 45, 60]) : rand.int(4, s.id === 'reihen' ? 24 : s.id === 'fliesen' ? 12 : 30);
     const c = s.id === 'geschwindigkeit' ? rand.pick([10, 12, 15, 18, 20, 24]) : rand.int(2, 15);
-    if (a === c || (a * b) % c !== 0) continue;
+    // c = b hieße: Die Antwort a steht schon in der Aufgabe (AT-E2).
+    if (a === c || b === c || (a * b) % c !== 0) continue;
     const d = (a * b) / c;
-    if (d < 2 || d > 90 || ((s.id === 'pumpen' || s.id === 'fliesen') && d > 40)) continue;
+    if (d < 2 || d > 90 || (s.id === 'pumpen' && d > 40) || (s.id === 'fliesen' && d > 12)) continue;
     const glatt = c % a === 0 || a % c === 0;
     if (glatt === vielfach) return [a, b, c, d];
   }
