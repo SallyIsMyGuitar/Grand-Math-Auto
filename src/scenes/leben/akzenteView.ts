@@ -4,12 +4,12 @@
  * Palette v2, keine Asset-Dateien. „Bewegung reduzieren“ hält alles an.
  */
 import type Phaser from 'phaser';
-import { akzente, type AkzentArt, type Akzente } from '../../leben/akzente';
+import { akzente, turmsprung, type AkzentArt, type Akzente } from '../../leben/akzente';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
 import { PALETTE_V2 as P } from '../chunks/palette';
 import { canvasTextur } from '../canvasTextur';
-import { nurImAusschnitt, umkreis } from '../sichtpruefung';
+import { beruehrt, nurImAusschnitt, umkreis } from '../sichtpruefung';
 import { textur } from './flussView';
 
 const S = 2;
@@ -204,6 +204,79 @@ function maibaum(c: Ctx): void {
   }
 }
 
+/** Holzsteg vom Ufer in den Teich. */
+function steg(c: Ctx): void {
+  schatten(c, 3, 2, 15, 16);
+  for (const [x, y] of [[-13, -15], [13, -15], [-13, 0], [13, 0]] as const) oval(c, x, y, 2.4, 2.4, P.E1);
+  kasten(c, -12, -16, 24, 34, 1, P.E3);
+  c.strokeStyle = hex(P.E2);
+  c.lineWidth = 1;
+  c.beginPath();
+  for (let y = -11; y < 17; y += 5) {
+    c.moveTo(-11.5, y);
+    c.lineTo(11.5, y);
+  }
+  c.stroke();
+}
+
+/** Seerosenblätter mit Kerbe, zwei Blüten. */
+function seerosen(c: Ctx): void {
+  for (const [i, [x, y, r]] of ([[-14, 3, 6], [-3, -5, 5], [4, 5, 6.5], [15, -2, 5]] as const).entries()) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.arc(x, y, r, i * 1.4 + 0.3, i * 1.4 + 5.9);
+    c.closePath();
+    c.fillStyle = hex(i % 2 ? P.G4 : P.G3);
+    c.fill();
+    if (i % 2) continue;
+    for (let k = 0; k < 6; k++) oval(c, x + Math.cos(k * 1.05) * 2, y + Math.sin(k * 1.05) * 2, 1.5, 1.5, i ? P.A7 : P.N8);
+    oval(c, x, y, 1.2, 1.2, P.A1);
+  }
+}
+
+/** Sprungturm von vorn: drei Bretter ragen nach rechts übers Wasser. Ursprung in der Bildmitte, Fuß 58 px darunter. */
+function sprungturm(c: Ctx): void {
+  const fuss = 58;
+  schatten(c, 4, fuss, 20, 4);
+  for (const x of [-11, 8]) kasten(c, x, -44, 3.4, fuss + 44, 1, P.B3);
+  c.strokeStyle = hex(P.N6);
+  c.lineWidth = 1.5;
+  c.beginPath();
+  for (let y = -34; y < fuss; y += 7) {
+    c.moveTo(-7, y);
+    c.lineTo(8, y);
+  }
+  c.stroke();
+  for (const [y, l, f] of [[-46, 20, P.A2], [-14, 25, P.A1], [16, 30, P.R4]] as const) {
+    c.strokeStyle = hex(P.N1);
+    c.lineWidth = 1.1;
+    c.strokeRect(-12, y - 8, 22, 8);
+    kasten(c, -13, y, 26, 4.4, 1, P.N8);
+    kasten(c, 10, y + 0.5, l - 8, 3, 1, f);
+  }
+}
+
+/** Kreide-Hüpfkästchen von 1 bis 10, das Ziel ist oben. */
+function huepfkaestchen(c: Ctx): void {
+  const reihen = [[1], [2], [3], [4, 5], [6], [7, 8], [9], [10]] as const;
+  const k = 15;
+  c.strokeStyle = hex(P.N8);
+  c.fillStyle = hex(P.N8);
+  c.lineWidth = 1.3;
+  c.font = '600 9px "Trebuchet MS", "Verdana", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.globalAlpha = 0.85;
+  reihen.forEach((zahlen, i) => {
+    const y = 60 - (i + 1) * k;
+    zahlen.forEach((zahl, j) => {
+      const x = (j - zahlen.length / 2) * k;
+      c.strokeRect(x, y, k, k);
+      c.fillText(String(zahl), x + k / 2, y + k / 2 + 0.5);
+    });
+  });
+}
+
 interface Bild {
   readonly key: string;
   readonly w: number;
@@ -226,14 +299,21 @@ const BILDER: Readonly<Record<AkzentArt, readonly Bild[]>> = {
     { key: 'maibaum-fuss', w: 100, h: 56, tiefe: BODEN, male: maibaumFuss },
     { key: 'maibaum', w: 48, h: 130, tiefe: HOCH, male: maibaum, dy: -62 },
   ],
+  steg: [{ key: 'steg', w: 36, h: 42, tiefe: BODEN, male: steg }],
+  seerosen: [{ key: 'seerosen', w: 48, h: 26, tiefe: BODEN, male: seerosen }],
+  sprungturm: [{ key: 'sprungturm', w: 72, h: 128, tiefe: HOCH, male: sprungturm, dy: -58 }],
+  huepfkaestchen: [{ key: 'huepfkaestchen', w: 34, h: 124, tiefe: BODEN, male: huepfkaestchen }],
 };
 
 export class AkzenteView {
+  private readonly a: Akzente;
   private readonly brunnen: Phaser.GameObjects.Image | null;
+  private readonly wasser: Phaser.GameObjects.Graphics;
+  private readonly springer: Phaser.GameObjects.Graphics;
   private readonly ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(scene: Phaser.Scene, spec: WorldSpecV2, glatt: boolean) {
-    const a: Akzente = akzente(spec);
+    const a = (this.a = akzente(spec));
     for (const d of a.dinge) {
       for (const b of BILDER[d.art]) {
         const img = scene.add.image(d.x, d.y + (b.dy ?? 0), textur(scene, `gma-akzent-${b.key}`, b.w, b.h, b.male)).setScale(1 / S).setDepth(b.tiefe);
@@ -243,6 +323,8 @@ export class AkzenteView {
     for (const [[x0, y0], [x1, y1]] of a.wimpel) this.kette(scene, x0, y0, x1, y1);
     // Im Pixel-Stil sprudelt der Brunnen bereits als Sprite.
     this.brunnen = a.brunnen && glatt ? this.brunnenBild(scene, a.brunnen) : null;
+    this.wasser = scene.add.graphics().setDepth(BODEN);
+    this.springer = scene.add.graphics().setDepth(HOCH + 0.1);
   }
 
   /** Wimpelkette als ein Bild: hängt durch und wirft keinen Schatten. */
@@ -290,9 +372,14 @@ export class AkzenteView {
     return nurImAusschnitt(scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key, '0').setScale(1 / S).setDepth(BODEN), umkreis(m / 2));
   }
 
-  update(steps: number): void {
+  update(steps: number, sicht: Rect): void {
     const zeit = this.ruhig ? 0 : steps;
     this.brunnen?.setFrame(String(Math.floor(zeit / BRUNNEN_SCHRITTE) % BRUNNEN_BILDER));
+    const da = (r: Rect): boolean => beruehrt({ x: sicht.x, y: sicht.y, width: sicht.w, height: sicht.h }, r);
+    const g = this.wasser.clear();
+    const f = this.springer.clear();
+    const turm = this.a.sprungturm;
+    if (turm && !this.ruhig && da({ x: turm[0], y: turm[1] - 110, w: 60, h: 110 })) springen(f, g, turm, zeit);
   }
 }
 
@@ -320,4 +407,23 @@ function wasserspiel(c: Ctx, bild: number): void {
   }
   c.globalAlpha = 1;
   oval(c, 0, -4 - Math.abs(Math.sin(zeit * Math.PI * 2)) * 1.5, 2.6, 2.6, P.W4);
+}
+
+/** Springerin auf dem Fünfmeterbrett, im Flug und als Ringe beim Eintauchen. */
+function springen(luft: Phaser.GameObjects.Graphics, wasser: Phaser.GameObjects.Graphics, turm: readonly [number, number], zeit: number): void {
+  const p = turmsprung(zeit);
+  if (!p) return;
+  const [x, y] = [turm[0] + p.x, turm[1] + p.y];
+  if ('welle' in p) {
+    const w = p.welle;
+    wasser.lineStyle(1.4, P.N8, 0.9 * (1 - w)).strokeEllipse(x, y, 8 + w * 30, 4 + w * 16);
+    if (w < 0.5) for (const dx of [-7, -3, 3, 7]) wasser.fillStyle(P.N8, 1 - w * 2).fillCircle(x + dx * (1 + w), y - Math.sin(w * 2 * Math.PI) * 9, 1.7);
+    return;
+  }
+  // Kopf voran: die Figur dreht sich im Flug um eine halbe Umdrehung.
+  const a = -Math.PI / 2 + p.flug * Math.PI;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  luft.lineStyle(3, P.H4, 1).lineBetween(x - c * 7, y - s * 7, x + c * 3, y + s * 3);
+  luft.lineStyle(4, P.A2, 1).lineBetween(x - c * 3, y - s * 3, x + c * 2, y + s * 2);
+  luft.fillStyle(P.H1, 1).fillCircle(x + c * 6, y + s * 6, 3);
 }

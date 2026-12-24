@@ -103,6 +103,7 @@ export class LebenView {
     this.stimmung.update(steps, sicht);
     this.wurzelburg?.update(steps, sicht);
     this.akzente.update(steps);
+    this.akzente.update(steps, sicht);
     this.leben.personen.tiere.forEach((q, i) => {
       const g = this.personen[i];
       if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));
