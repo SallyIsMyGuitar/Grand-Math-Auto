@@ -22,7 +22,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-druckerei', 'Frag in der Druckerei nach der Bestellung.', 'Ich habe alles gedruckt! Auf dem Zettel stand eine 10 und daneben eine 4. Zehn mal vier, macht 40 Hefte. Stimmt etwas nicht?'),
       knobel('npc-ab-messe-3', 'M08-POT-01', 'Übe mit Statistiker Herrn Balkendia das Rechnen mit Potenzen.', 'Die kleine Zahl oben sagt, wie oft die Basis als Faktor vorkommt. Mal sehen, ob du Potenzen sicher multiplizierst.'),
-      rechne('M08-POT-01 M05-INT-03', 'Prüfe mit Herrn Ziffer die neue Bestellung.', 'Zehn mal vier statt zehn hoch vier! Bevor ich neu bestelle, rechnen wir alles sorgfältig durch.'),
+      rechne('M08-POT-01 M07-POT-02', 'Prüfe mit Herrn Ziffer die neue Bestellung.', 'Zehn mal vier statt zehn hoch vier! Bevor ich neu bestelle, rechnen wir alles sorgfältig durch.'),
     ],
     finale: ['10 hoch 4 heißt 10 mal 10 mal 10 mal 10. Das sind 10 000 Hefte, nicht 40!', 'Es fehlen also noch 9960 Hefte. Die Druckerei wird heute Überstunden machen. Und ich schreibe Hochzahlen ab jetzt größer.'],
     abschluss: 'Die geschrumpfte Hochzahl: Aus 40 Heften werden doch noch 10 000!',
@@ -34,7 +34,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-hotel', 'Frag Portier Herrn Schlüssel, wer angerufen hat.', 'Der Anruf kam über unser Telefon, aus dem Rathaus. Die Dame sagte nur: „Null, wie immer.“ Mehr weiß ich nicht.'),
       knobel('npc-ab-rathaus', 'M08-BRG-01', 'Sprich mit Bürgermeisterin Frau Null im Rathaus.', 'Ein Tisch für Null? Das bin ich, so heiße ich! Wir kommen zu acht. Zeig mir doch kurz, wann ein Nenner verboten ist, dann erkläre ich es dem Stadtrat.'),
-      rechne('M08-BRG-01 M06-FRAC-03', 'Teile mit Frau Bruchmann die Torte ein.', 'Frau Null! Das ist ein Name und keine Anzahl! Dann können wir ja doch noch teilen. Rechnen wir.'),
+      rechne('M08-BRG-01 M07-ALG-04', 'Teile mit Frau Bruchmann die Torte ein.', 'Frau Null! Das ist ein Name und keine Anzahl! Dann können wir ja doch noch teilen. Rechnen wir.'),
     ],
     finale: ['Acht Gäste, also bekommt jede Person ein Achtel. Der Nenner ist 8 und alles ist erlaubt.', 'Merk dir: Im Nenner darf nie null stehen. Am Tisch darf Frau Null aber gerne sitzen.'],
     abschluss: 'Ein Tisch für Null: Die Torte ist gerettet und gerecht geteilt!',
@@ -46,7 +46,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-kaufhaus', 'Frag Verkäuferin Frau Etikett nach der Umfrage.', 'Wir haben zehn Leute gefragt, neun waren zufrieden. Der zehnte war mein Bruder. Reicht das etwa nicht?'),
       knobel('npc-ab-messe-3', 'M08-HFK-01', 'Vergleiche mit Statistiker Herrn Balkendia die Umfragen.', 'Bei uns waren es 160 von 200. Für den Vergleich brauchen wir die relative Häufigkeit. Rechnest du mit?'),
-      rechne('M08-HFK-01 M06-PROP-03', 'Rechne mit Herrn Komma die Anteile nach.', 'Zehn Leute! Eine einzige Antwort mehr oder weniger ändert dort gleich zehn Prozentpunkte. Prüfen wir die Anteile.'),
+      rechne('M08-HFK-01', 'Rechne mit Herrn Komma die Anteile nach.', 'Zehn Leute! Eine einzige Antwort mehr oder weniger ändert dort gleich zehn Prozentpunkte. Prüfen wir die Anteile.'),
     ],
     finale: ['9 von 10 sind 90 Prozent, 160 von 200 sind 80 Prozent. Gerechnet ist beides richtig.', 'Aber bei nur zehn Befragten schwankt der Anteil stark. Erst viele Antworten machen das Ergebnis verlässlich.'],
     abschluss: 'Neun von zehn: Das Plakat bekommt eine Fußnote!',
@@ -70,7 +70,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-baumarkt', 'Frag im Baumarkt nach dem Holzdreieck.', 'Drei Winkel hat er genannt, und alle drei stimmen aufs Grad genau! Eine Länge stand nicht auf dem Zettel. Da habe ich eine handliche genommen.'),
       knobel('npc-ab-burg-palas', 'M08-DRE-01', 'Prüfe mit Burgführerin Frau Zinne Dreiecke.', 'Der alte Giebel ist riesig, das neue Teil passt in meine Handtasche. Wann sind zwei Dreiecke denn nun wirklich gleich?'),
-      rechne('M08-DRE-01 M05-WIN-02', 'Untersuche mit Herrn Winkel die Dreiecke.', 'Gleiche Winkel, andere Größe! Da habe ausgerechnet ich nur an Winkel gedacht. Machen wir es jetzt richtig.'),
+      rechne('M08-DRE-01 M07-WIN-02', 'Untersuche mit Herrn Winkel die Dreiecke.', 'Gleiche Winkel, andere Größe! Da habe ausgerechnet ich nur an Winkel gedacht. Machen wir es jetzt richtig.'),
     ],
     finale: ['Drei gleiche Winkel legen nur die Form fest, nicht die Größe. Für kongruente Dreiecke brauche ich mindestens eine Seite.', 'Zum Beispiel eine Seite und die zwei anliegenden Winkel. Das schreibe ich jetzt auf den Zettel. In Großbuchstaben.'],
     abschluss: 'Der Giebel, der nicht passt: Das neue Dreieck sitzt!',
@@ -105,8 +105,8 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     einleitung: 'Ein Junge will sein ganzes Taschengeld ans Glücksrad tragen. Zehnmal kam Blau, jetzt müsse einfach Rot kommen! Wir sollten ihn schnell aufklären.',
     schritte: [
       frag('npc-ab-losbude', 'Frag Losverkäuferin Frau Niete nach dem Glücksrad.', 'Vier Felder rot, vier Felder blau, alle gleich groß. Zehnmal Blau hintereinander ist selten, aber das Rad ist in Ordnung.'),
-      knobel('npc-ab-schiessbude', 'M05-KOM-01', 'Zähle mit Herrn Scheppert Möglichkeiten.', 'Meine Dosen fallen auch mal zehnmal nicht um. Lass uns lieber zählen, was alles passieren kann.'),
-      rechne('M08-DAT-01 M05-KOM-01', 'Werte mit Frau Zufall Beobachtungen aus.', 'Wir schreiben alles auf und ordnen es. Dann sieht man, was Zufall ist und was nur Hoffnung.'),
+      knobel('npc-ab-schiessbude', 'M08-HFK-01', 'Berechne mit Herrn Scheppert relative Häufigkeiten.', 'Meine Dosen fallen auch mal zehnmal nicht um. Lass uns lieber nachrechnen, wie oft etwas wirklich passiert ist.'),
+      rechne('M08-DAT-01 M08-HFK-01', 'Werte mit Frau Zufall Beobachtungen aus.', 'Wir schreiben alles auf und ordnen es. Dann sieht man, was Zufall ist und was nur Hoffnung.'),
     ],
     finale: ['Beim nächsten Drehen sind wieder vier von acht Feldern rot. Die Chance ist genau ein Halb, egal, was vorher kam.', 'Ein Glücksrad hat kein Gedächtnis. Der Junge hat sein Geld behalten und sich Zuckerwatte gekauft.'],
     abschluss: 'Das Rad ist dran: Taschengeld gerettet!',
@@ -118,7 +118,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-fernrohr', 'Frag Astronomin Frau Linse nach dem Rahmen.', 'Der Rahmen kippt! Zwei Latten sind richtig lang, aber der Winkel dazwischen ist viel zu spitz.'),
       knobel('npc-ab-baumarkt', 'M08-DRE-02', 'Sieh dir im Baumarkt den Zettel an.', 'Hier steht: 3 Meter und 4 Meter. Sonst nichts! Wie weit soll ich die Latten denn aufklappen? Welche Angaben braucht man für ein Dreieck?'),
-      rechne('M08-DRE-02 M06-KON-01', 'Plane mit Frau Zirkel die Konstruktion.', 'Die dritte Angabe fehlt! Mit nur zwei Seiten gibt es unendlich viele Dreiecke. Jetzt planen wir gründlich.'),
+      rechne('M08-DRE-02', 'Plane mit Frau Zirkel die Konstruktion.', 'Die dritte Angabe fehlt! Mit nur zwei Seiten gibt es unendlich viele Dreiecke. Jetzt planen wir gründlich.'),
     ],
     finale: ['Mit 3, 4 und 5 Metern ist das Dreieck eindeutig: Seite, Seite, Seite.', 'Und es hat sogar einen rechten Winkel, das Fernrohr steht jetzt kerzengerade. Drei Angaben, ein Dreieck!'],
     abschluss: 'Zwei Latten sind zu wenig: Der Rahmen steht!',
@@ -129,8 +129,8 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     einleitung: 'Ein Waggon voller Weintrauben sollte zum Punkt (3|5). Dort steht aber nichts, gar nichts! Und die Trauben werden nicht frischer.',
     schritte: [
       frag('npc-ab-bahnhof', 'Frag Zugchefin Frau Gleis nach dem Waggon.', 'Den habe ich selbst abgestellt. Fünf nach rechts, drei nach oben. So stand es doch auf dem Zettel, oder?'),
-      knobel('npc-ab-bibliothek', 'M05-KOS-01', 'Übe mit Bibliothekar Herrn Band Koordinaten.', 'Zuerst nach rechts, dann nach oben. So finde ich jedes Buch. Wer das vertauscht, landet bei den Kochbüchern.'),
-      rechne('M05-KOS-01 M07-VEK-01', 'Bestimme mit Herrn Pfeil Punkte und Pfeile.', 'Vertauscht! Bevor wir den Waggon holen, prüfen wir, ob wir beide in dieselbe Richtung zeigen.'),
+      knobel('npc-ab-bibliothek', 'M07-VEK-02', 'Verschiebe mit Bibliothekar Herrn Band Punkte.', 'Zuerst nach rechts, dann nach oben. So finde ich jedes Buch, auch wenn es verschoben wurde. Wer das vertauscht, landet bei den Kochbüchern.'),
+      rechne('M07-VEK-01 M07-VEK-02', 'Bestimme mit Herrn Pfeil Punkte und Pfeile.', 'Vertauscht! Bevor wir den Waggon holen, prüfen wir, ob wir beide in dieselbe Richtung zeigen.'),
     ],
     finale: ['(3|5) heißt 3 nach rechts und 5 nach oben. Der Waggon stand bei (5|3), also am falschen Punkt.', 'Die Reihenfolge entscheidet! Die Trauben sind gerettet, ein paar habe ich zur Sicherheit probiert.'],
     abschluss: 'Der verirrte Waggon: Er stand bei (5|3)!',
@@ -141,8 +141,8 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     einleitung: 'Am Winzerhof hängt ein Schild: „Nimm fünf Kisten Traubensaft, zahl nur vier! 25 Prozent gespart!“ Ich habe den Geldbeutel schon in der Hand. Aber stimmt das überhaupt?',
     schritte: [
       frag('npc-ab-winzerhof', 'Frag Winzerin Frau Rebe nach dem Angebot.', 'Eine Kiste kostet 8 Euro. Du zahlst vier und bekommst eine geschenkt. Eine von vier, das sind doch 25 Prozent! Oder habe ich zu viel Sonne abbekommen?'),
-      knobel('npc-ab-sparkasse', 'M06-PROP-03', 'Rechne mit Beraterin Frau Konto Prozente.', 'Bei Prozenten frage ich immer zuerst: Prozent wovon? Ohne Grundwert unterschreibe ich gar nichts.'),
-      rechne('M07-PRO-01 M06-PROP-03', 'Prüfe mit Herrn Zins das Angebot.', 'Prozent wovon? Von vier Kisten oder von fünf? Rechnen wir, bevor ich mein ganzes Geld in Saft anlege.'),
+      knobel('npc-ab-sparkasse', 'M07-PRO-01', 'Rechne mit Beraterin Frau Konto Prozente.', 'Bei Prozenten frage ich immer zuerst: Prozent wovon? Ohne Grundwert unterschreibe ich gar nichts.'),
+      rechne('M07-PRO-01', 'Prüfe mit Herrn Zins das Angebot.', 'Prozent wovon? Von vier Kisten oder von fünf? Rechnen wir, bevor ich mein ganzes Geld in Saft anlege.'),
     ],
     finale: ['Fünf Kisten kosten sonst 40 Euro, im Angebot 32 Euro. Gespart sind 8 Euro von 40 Euro, also 20 Prozent.', 'Der Grundwert ist der Preis für alle fünf Kisten, nicht der für vier. Ein gutes Angebot ist es trotzdem. Jetzt brauche ich nur noch jemanden, der fünf Kisten trägt.'],
     abschluss: 'Die geschenkte Kiste: 20 Prozent gespart, nicht 25!',
@@ -154,7 +154,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-hotel', 'Lass dir von Portier Herrn Schlüssel die Liste zeigen.', 'Frau Blau: Zimmer 3. Herr Grün: Zimmer 4. Frau Rot: Zimmer 5 und Zimmer 7! Wohin soll ich ihren Koffer bringen?'),
       knobel('npc-ab-sparkasse', 'M08-FKT-01', 'Untersuche mit Frau Konto Zuordnungen.', 'Bei uns gehört zu jeder Kontonummer genau ein Kontostand. Sonst wäre hier die Hölle los! Prüf einmal diese Zuordnungen.'),
-      rechne('M08-FKT-01 M06-PROP-02', 'Bring mit Frau Kehrwert die Liste in Ordnung.', 'Zu jedem Gast genau ein Zimmer, dann ist die Zuordnung eindeutig. Genau das ist eine Funktion.'),
+      rechne('M08-FKT-01', 'Bring mit Frau Kehrwert die Liste in Ordnung.', 'Zu jedem Gast genau ein Zimmer, dann ist die Zuordnung eindeutig. Genau das ist eine Funktion.'),
     ],
     finale: ['Frau Rot hatte nur einmal umgebucht. Zimmer 5 ist gestrichen, sie wohnt in Zimmer 7.', 'Übrigens dürften sich zwei Gäste ein Zimmer teilen. Verboten ist nur, dass ein Gast zwei Zimmer hat.'],
     abschluss: 'Ein Gast, zwei Zimmer: Der Koffer ist angekommen!',
@@ -166,7 +166,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-winzerhof', 'Frag Winzerin Frau Rebe nach den Pfosten.', 'Die Pfosten stehen bei (2|1), (4|2) und (6|4). Die Reihe beginnt im Ursprung und ist gerade wie ein Lineal. Glaube ich.'),
       knobel('npc-ab-talstation', 'M08-GER-01', 'Übe mit Bahnwart Herrn Seil Steigungen.', 'Meine Bahn hat überall dieselbe Steigung, sonst würde das Seil springen. So prüft man auch Punkte: y geteilt durch x.'),
-      rechne('M08-GER-01 M06-PROP-01', 'Prüfe mit Herrn Gerade die Steigungen.', 'Bei einer Ursprungsgeraden ist y geteilt durch x immer gleich. Erst zwei Übungen, dann die Pfosten!'),
+      rechne('M08-GER-01', 'Prüfe mit Herrn Gerade die Steigungen.', 'Bei einer Ursprungsgeraden ist y geteilt durch x immer gleich. Erst zwei Übungen, dann die Pfosten!'),
     ],
     finale: ['1 geteilt durch 2 ist ein Halb, 2 geteilt durch 4 auch. Aber 4 geteilt durch 6 sind zwei Drittel!', 'Der dritte Pfosten muss nach (6|3). Dann ist die Reihe schnurgerade und ich kann wieder schlafen.'],
     abschluss: 'Die krumme Rebenreihe: Der dritte Pfosten war schuld!',
@@ -202,7 +202,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-ab-fliesenhandel', 'Frag Herrn Fuge nach der Bestellung.', 'Vier gleich lange Seiten, bitte sehr! Rauten, alle miteinander. Von rechten Winkeln stand nichts in der Bestellung.'),
       knobel('npc-ab-spiegelkabinett', 'M08-VIE-01', 'Erkenne mit Herrn Reflex Vierecke im Spiegel.', 'In meinen Spiegeln sieht jedes Viereck anders aus. Man muss die Eigenschaften prüfen, nicht das Aussehen. Traust du dich?'),
-      rechne('M08-VIE-01 M05-FIG-04', 'Beschreibe mit Frau Raute Vierecke genau.', 'Eine Raute hat auch vier gleiche Seiten. Wie peinlich, ausgerechnet ich! Üben wir genaue Beschreibungen.'),
+      rechne('M08-VIE-01', 'Beschreibe mit Frau Raute Vierecke genau.', 'Eine Raute hat auch vier gleiche Seiten. Wie peinlich, ausgerechnet ich! Üben wir genaue Beschreibungen.'),
     ],
     finale: ['Jedes Quadrat ist eine Raute, aber nicht jede Raute ist ein Quadrat. Es fehlte der rechte Winkel.', 'Neue Bestellung: vier gleich lange Seiten und ein rechter Winkel. Die Rauten behalte ich natürlich trotzdem.'],
     abschluss: 'Vier gleiche Seiten: Ein rechter Winkel hat gefehlt!',

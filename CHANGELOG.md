@@ -8,6 +8,12 @@
 - Wurzelburg: „Spuk in der Geisterbahn“ (Herr Kathete), „Zwei kleine für eine große“ (Frau Kreisel), „Das Orakel vom Jahrmarkt“ (Frau Zufall) und „Zehn Köpfe, 28 Beine“ (Herr Unbekannt).
 - Der Spielstandscode merkt sich abgeschlossene Geschichten (Version 5, Zusatzblock nur, wenn es welche gibt). Bisherige Codes bleiben gültig.
 
+## Unveröffentlicht – Aufgabenniveau in Achsenburg (NA-1, 24.12.2026)
+- 47 Aufgabenformen der Jahrgangsstufe 8 auf das Niveau der „Grundlegenden Inhalte 8“ gehoben, davon zwei neu (`negativer-exponent`, `hohe-potenzen`). Noch nicht fachlich freigegeben.
+- Zwölf Lehrkräfte: Familien der Jahrgangsstufen 5 und 6 durch Stoff der Jahrgangsstufen 7 und 8 ersetzt oder ergänzt, Auftragstexte und zwei Dialoge der Spezialmissionen angepasst.
+- Baumdiagramme: Äste bleiben bei langen Beschriftungen sichtbar. Malpunkt vor y in Stufe 1 auch im Klartext der Auswahl.
+- Tests: `anforderungsniveau-achsenburg.test.ts`.
+
 ## Unveröffentlicht – Anforderungsniveau Termstadt, Aufgaben der Lehrkräfte (AT-E1 bis AT-E4, 24.12.2026)
 - Neu: Gleichungen, bei denen beide Seiten zuerst zusammengefasst werden (`M07-ALG-02`), und gleichartige Terme erkennen (`M07-ALG-01`).
 - Zu leichte Varianten verlangen jetzt einen Rechenschritt (`M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-IND-02`); ein sperriger Fall ohne Taschenrechner entfällt (`M07-ZIN-01`); Kontexte passen zu Jugendlichen.

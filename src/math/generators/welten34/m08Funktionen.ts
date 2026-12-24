@@ -1,7 +1,7 @@
 // Jahrgangsstufe 8, Funktionen, Häufigkeiten und Vierfeldertafel (GW8-20 bis GW8-28, EZ8-02, EZ8-03).
 import { punkt, skizze } from '../zwHelpers';
-import type { GeoSkizzeFigure, TabelleFigure } from '../../types';
-import { bruchTex, bruchwert, familie, ggt, kl, PKT, summe, ungleichNull, waehleFormel, waehleText, z, zahl } from './bau';
+import type { BaumdiagrammFigure, GeoSkizzeFigure, TabelleFigure } from '../../types';
+import { bruchTex, bruchwert, familie, gekuerzt, ggt, kl, PKT, summe, ungleichNull, waehleFormel, waehleText, z, zahl } from './bau';
 
 /** Ursprungsgerade oder allgemeine Gerade durch zwei Punkte im Koordinatensystem. */
 export function geradeBild(p: readonly [string, number, number], q: readonly [string, number, number], weite = 6): GeoSkizzeFigure {
@@ -20,20 +20,24 @@ const tabelle = (kopf: string, xs: readonly (number | string)[], zeile: string, 
   spalten: [kopf, ...xs.map((x) => (typeof x === 'number' ? z(x) : x))],
   zeilen: [[zeile, ...ys.map((y) => (typeof y === 'number' ? z(y) : y))]],
 });
+/** Steigungen als Dezimalzahl: Zähler, Nenner, KaTeX. */
+const DEZIMAL = [[1, 2, '0{,}5'], [-1, 2, '-0{,}5'], [1, 4, '0{,}25'], [3, 4, '0{,}75'], [3, 2, '1{,}5'], [-3, 2, '-1{,}5'], [5, 2, '2{,}5'], [1, 5, '0{,}2'], [-2, 5, '-0{,}4']] as const;
+const komma = (f: string): string => f.replace(/(\d)\.(\d)/g, '$1{,}$2');
 /** Steigungen mit kleinen Zählern und Nennern. */
 export const STEIGUNGEN = [[1, 2], [-1, 2], [2, 3], [-2, 3], [3, 2], [-3, 2], [1, 3], [-1, 3], [3, 4], [-3, 4], [4, 3], [-4, 3], [2, 1], [-2, 1], [3, 1], [-3, 1], [5, 2], [-5, 2]] as const;
 
 export const m08fkt01 = familie('M08-FKT-01', 'RS-M8-LB5', 8, [
   {
     funktionswert: (r) => {
-      const [m, t, x] = [ungleichNull(r, 6), ungleichNull(r, 9), ungleichNull(r, 6)];
+      const [a, t, x] = [r.pick([1, 2, 3, -1, -2]), ungleichNull(r, 9), r.pick([-5, -4, -3, -2, -1, 2, 3, 4])];
+      const vor = a === 1 ? '' : a === -1 ? '-' : `${a} \\cdot `;
       return {
-        params: { m, t, x },
+        params: { a, t, x },
         text: `Berechne den Funktionswert für x = ${z(x)}.`,
-        formel: `y = ${summe([m, 'x'], [t, ''])}`,
-        antwort: zahl(m * x + t),
-        tipps: ['Setze die Zahl für x in die Gleichung ein.', 'Setze negative Zahlen beim Einsetzen in Klammern und rechne Punkt vor Strich.'],
-        loesung: [['Einsetzen:', `y = ${m} \\cdot ${kl(x)} ${t < 0 ? '-' : '+'} ${Math.abs(t)}`], ['Ausrechnen:', `y = ${m * x + t}`]],
+        formel: `y = ${summe([a, 'x^2'], [t, ''])}`,
+        antwort: zahl(a * x * x + t),
+        tipps: ['Setze die Zahl für x in die Gleichung ein. Negative Zahlen stehen dabei in Klammern.', 'Berechne zuerst das Quadrat, dann das Produkt und zuletzt die Summe.'],
+        loesung: [['Einsetzen:', `y = ${vor}${kl(x)}^2 ${t < 0 ? '-' : '+'} ${Math.abs(t)}`], ['Ausrechnen:', `y = ${a * x * x} ${t < 0 ? '-' : '+'} ${Math.abs(t)} = ${a * x * x + t}`]],
       };
     },
     'funktion-erkennen': (r) => {
@@ -55,57 +59,65 @@ export const m08fkt01 = familie('M08-FKT-01', 'RS-M8-LB5', 8, [
   },
   {
     'x-gesucht': (r) => {
-      const [m, t, x] = [r.pick([-5, -4, -3, -2, 2, 3, 4, 5]), ungleichNull(r, 9), ungleichNull(r, 8)];
-      const y = m * x + t;
+      const [[n, d, m], t, k] = [r.pick(DEZIMAL), ungleichNull(r, 9), ungleichNull(r, 4)];
+      const [x, y] = [d * k, n * k + t];
+      const term = `${m}x ${t < 0 ? '-' : '+'} ${Math.abs(t)}`;
       return {
-        params: { m, t, x },
+        params: { n, d, t, x },
         text: `Für welchen Wert von x hat die Funktion den Funktionswert ${z(y)}?`,
-        formel: `y = ${summe([m, 'x'], [t, ''])}`,
+        formel: `y = ${term}`,
         antwort: zahl(x),
         tipps: ['Der Funktionswert ist der y-Wert. Setze ihn für y ein.', 'Löse die entstandene Gleichung nach x auf.'],
-        loesung: [['Einsetzen:', `${y} = ${summe([m, 'x'], [t, ''])}`], ['Umformen:', `${m}x = ${y - t}`], ['Lösung:', `x = ${x}`]],
+        loesung: [['Einsetzen:', `${y} = ${term}`], ['Umformen:', `${m}x = ${n * k}`], ['Lösung:', `x = ${x}`]],
       };
     },
     wertemenge: (r) => {
-      const [a, m, t] = [r.int(0, 3), r.int(2, 5), r.int(1, 6)];
-      const xs = [a, a + 1, a + 2];
-      const M = (v: readonly number[]): string => `W = \\{${v.join('; ')}\\}`;
-      const ys = xs.map((x) => m * x + t);
+      const [xs, s, t] = [r.pick([[-2, -1, 0, 1], [-1, 0, 1, 2], [-2, 0, 2], [-3, -1, 1, 3], [-2, -1, 1, 2]]), r.pick([1, -1]), ungleichNull(r, 6)];
+      const M = (v: readonly number[]): string => `W = \\{${[...new Set(v)].sort((a, b) => a - b).join('; ')}\\}`;
+      const ys = xs.map((x) => s * x * x + t);
       return {
-        params: { a, m, t },
+        params: { xs, s, t },
         text: 'Bestimme die Wertemenge der Funktion.',
-        formel: `y = ${summe([m, 'x'], [t, ''])}, \\quad D = \\{${xs.join('; ')}\\}`,
-        antwort: waehleFormel(M(ys), [M(xs), M(xs.map((x) => m * x)), M(ys.map((y) => y + m))]),
-        tipps: ['Die Wertemenge enthält alle Funktionswerte.', 'Setze jede Zahl der Definitionsmenge für x ein.'],
-        loesung: [...xs.map((x, i): [string, string] => [`Für x = ${x}:`, `y = ${m} \\cdot ${x} + ${t} = ${ys[i]}`]), ['Wertemenge:', M(ys)]],
+        formel: `y = ${summe([s, 'x^2'], [t, ''])}, \\quad D = \\{${xs.join('; ')}\\}`,
+        antwort: waehleFormel(M(ys), [M(xs.map((x) => s * x * Math.abs(x) + t)), M(xs.map((x) => -s * x * x + t)), M(xs)]),
+        tipps: ['Setze jede Zahl der Definitionsmenge für x ein. Das Quadrat einer negativen Zahl ist positiv.', 'Gleiche Funktionswerte stehen in der Wertemenge nur einmal.'],
+        loesung: [...xs.map((x, i): [string, string] => [`Für x = ${z(x)}:`, `y = ${s < 0 ? '-' : ''}${kl(x)}^2 ${t < 0 ? '-' : '+'} ${Math.abs(t)} = ${ys[i]}`]), ['Wertemenge:', M(ys)]],
       };
     },
   },
   {
     'vorschrift-zur-tabelle': (r) => {
-      const [m, t] = [ungleichNull(r, 5), ungleichNull(r, 6)];
-      const xs = [-2, 0, 1, 3];
-      const f = (a: number, b: number): string => `y = ${summe([a, 'x'], [b, ''])}`;
+      const quadratisch = r.bool();
+      const [m, s, t] = [r.pick([0.5, -0.5, 1.5, -1.5, 2.5, -2.5]), r.pick([1, -1]), ungleichNull(r, 6)];
+      const xs = [-2, 1, 2, 4];
+      const lin = (a: number, b: number): string => komma(`y = ${summe([a, 'x'], [b, ''])}`);
+      const quad = (a: number, b: number): string => komma(`y = ${summe([a, 'x^2'], [b, ''])}`);
+      const f = (x: number): number => (quadratisch ? s * x * x + t : m * x + t);
+      const w = quadratisch ? quad(s, t) : lin(m, t);
+      // Je eine falsche Gleichung passt zu einem oder zwei Wertepaaren: Ein einzelner Vergleich genügt nicht.
+      const falsch = quadratisch ? [lin(-s, t + 2 * s), quad(-s, t), quad(s, -t)] : [quad(1, m + t - 1), lin(-m, t), lin(m, -t)];
+      const probe = (x: number): string => komma(`y = ${quadratisch ? `${s < 0 ? '-' : ''}${kl(x)}^2` : `${m} \\cdot ${kl(x)}`} ${t < 0 ? '-' : '+'} ${Math.abs(t)} = ${f(x)}`);
       return {
-        params: { m, t },
+        params: { quadratisch, m: quadratisch ? s : m, t },
         text: 'Welche Funktionsgleichung passt zur Wertetabelle?',
-        figur: tabelle('x', xs, 'y', xs.map((x) => m * x + t)),
-        antwort: waehleFormel(f(m, t), [f(t === m ? -m : t, m === t ? t : m), f(-m, t), f(m, -t)]),
-        tipps: ['Betrachte zuerst den y-Wert für x = 0.', 'Prüfe die Gleichung danach mit einem zweiten Wertepaar.'],
-        loesung: [['Für x = 0 gilt:', `y = ${t}`], ['Für x = 1 gilt:', `y = ${m + t}`], ['Beide Wertepaare passen zu:', f(m, t)]],
+        figur: tabelle('x', xs, 'y', xs.map((x) => z(f(x)).replace('.', ','))),
+        antwort: waehleFormel(w, falsch),
+        tipps: ['Setze ein Wertepaar in jede Gleichung ein und streiche, was nicht passt.', 'Ein einziges Wertepaar genügt nicht. Prüfe die übrigen Gleichungen mit weiteren Paaren.'],
+        loesung: [['Probe mit x = 1:', probe(1)], ['Probe mit x = −2:', probe(-2)], ['Probe mit x = 4:', probe(4)], ['Alle Wertepaare passen zu:', w]],
       };
     },
     'indirekte-zuordnung': (r) => {
-      const k = r.pick([12, 18, 20, 24, 30, 36, 40, 48, 60]);
-      const x = r.pick([2, 3, 4, 5, 6, 8, 10].filter((t) => k % t === 0));
-      const rueck = r.bool();
+      const k = r.pick([-1, 1]) * r.pick([12, 18, 20, 24, 30, 36, 40, 48, 60]);
+      const teiler = [2, 3, 4, 5, 6, 8, 10, 12].filter((t) => k % t === 0);
+      const p = r.pick([-1, 1]) * r.pick(teiler);
+      const q = r.pick([-1, 1]) * r.pick(teiler.filter((t) => t !== Math.abs(p)));
       return {
-        params: { k, x, rueck },
-        text: rueck ? `Für welchen Wert von x hat die Funktion den Funktionswert ${k / x}?` : `Berechne den Funktionswert für x = −${x}.`,
-        formel: `y = \\frac{${k}}{x}, \\quad D = \\mathbb{Q} \\setminus \\{0\\}`,
-        antwort: zahl(rueck ? x : -k / x),
-        tipps: ['Setze den bekannten Wert in die Gleichung ein.', rueck ? 'Multipliziere mit x und löse die Gleichung.' : 'Achte beim Dividieren auf das Vorzeichen.'],
-        loesung: rueck ? [['Einsetzen:', `${k / x} = \\frac{${k}}{x}`], ['Mit x multiplizieren und dividieren:', `x = ${k} : ${k / x} = ${x}`]] : [['Einsetzen:', `y = ${k} : (-${x}) = ${-k / x}`]],
+        params: { k, p, q },
+        text: 'Die Punkte P und Q liegen auf dem Graphen der Funktion. Berechne die y-Koordinate von Q.',
+        formel: `y = \\frac{k}{x}, \\quad ${PKT('P', p, k / p)}, \\quad ${PKT('Q', q, 'y')}`,
+        antwort: zahl(k / q),
+        tipps: ['Bestimme zuerst k mit den Koordinaten von P.', 'Bei jedem Punkt des Graphen hat das Produkt aus x und y denselben Wert k.'],
+        loesung: [['k berechnen:', `k = ${kl(p)} \\cdot ${kl(k / p)} = ${k}`], ['Einsetzen:', `y = ${kl(k)} : ${kl(q)} = ${k / q}`]],
       };
     },
   },
@@ -181,13 +193,14 @@ export const m08ger01 = familie('M08-GER-01', 'RS-M8-LB5', 8, [
   {
     orthogonal: (r) => {
       const [n, d] = r.pick(STEIGUNGEN);
+      const k = r.pick([-3, -2, 2, 3, 4]);
       return {
-        params: { n, d },
-        text: 'Die Ursprungsgerade h steht senkrecht auf g. Bestimme die Steigung von h.',
-        formel: `g{:}\\ ${mx(n, d)}`,
+        params: { n, d, k },
+        text: 'Die Ursprungsgerade g verläuft durch den Punkt P. Die Ursprungsgerade h steht senkrecht auf g. Berechne die Steigung von h.',
+        formel: PKT('P', d * k, n * k),
         antwort: bruchwert(-d * Math.sign(n), Math.abs(n)),
-        tipps: [['Für senkrechte Geraden gilt:', 'm_1 \\cdot m_2 = -1'], 'Bilde den Kehrbruch der Steigung und ändere das Vorzeichen.'],
-        loesung: [['Steigung von g:', `m_1 = ${bruchTex(n, d)}`], ['Steigung von h:', `m_2 = ${bruchTex(-d, n)}`]],
+        tipps: ['Berechne zuerst die Steigung von g aus den Koordinaten von P.', ['Für senkrechte Geraden gilt:', 'm_1 \\cdot m_2 = -1']],
+        loesung: [['Steigung von g:', `m_1 = ${kl(n * k)} : ${kl(d * k)} = ${bruchTex(n, d)}`], ['Steigung von h:', `m_2 = ${bruchTex(-d, n)}`]],
       };
     },
     'fehlende-koordinate': (r) => {
@@ -227,8 +240,10 @@ const tafelBild = (t: Tafel, v: readonly (number | null)[]): TabelleFigure => {
     zeilen: [[t.b, s(0), s(1), s(2)], [t.nb, s(3), s(4), s(5)], ['gesamt', s(6), s(7), s(8)]],
   };
 };
-const tafelWerte = (r: { int(a: number, b: number): number }): number[] => {
-  const [p, q, s, u] = [r.int(5, 40), r.int(5, 40), r.int(5, 40), r.int(5, 40)];
+/** Alle neun Werte einer Tafel; `zeile` legt die beiden Felder der zweiten Zeile fest. */
+const tafelWerte = (r: { int(a: number, b: number): number }, zeile?: readonly [number, number]): number[] => {
+  const [p, q] = [r.int(5, 40), r.int(5, 40)];
+  const [s, u] = zeile ?? [r.int(5, 40), r.int(5, 40)];
   return [p, q, p + q, s, u, s + u, p + s, q + u, p + q + s + u];
 };
 
@@ -242,23 +257,18 @@ const ERGEBNISSE = [
 
 export const m08dat01 = familie('M08-DAT-01', 'RS-M8-LB6', 8, [
   {
-    'tafel-ein-schritt': (r) => {
+    'tafel-ergaenzen': (r) => {
       const t = r.pick(TAFELN);
       const w = tafelWerte(r);
-      const [i, e] = r.pick([[2, 0], [2, 1], [5, 3], [5, 4], [6, 0], [7, 4]] as const);
-      const [x, y] = ({ 2: [0, 1], 5: [3, 4], 6: [0, 3], 7: [1, 4] } as const)[i];
-      const summeGesucht = r.bool();
-      const ziel = summeGesucht ? i : e;
-      const v = w.map((n, k): number | null => (k === ziel ? null : n));
-      const andere = e === x ? y : x;
-      const N = [`${t.b} und ${t.a}`, `${t.b} und ${t.na}`, `${t.b} gesamt`, `${t.nb} und ${t.a}`, `${t.nb} und ${t.na}`, `${t.nb} gesamt`, `${t.a} gesamt`, `${t.na} gesamt`];
+      // Gegeben: Feld a∧b, Summe b, Summe a, Gesamtzahl; gesucht: na∧nb.
+      const v = w.map((n, k): number | null => ([0, 2, 6, 8].includes(k) ? n : null));
       return {
-        params: { thema: t.thema, w, gesucht: ziel },
-        text: `Die Vierfeldertafel zeigt: ${t.thema}. Welche Zahl fehlt im Feld „${N[ziel]}“?`,
+        params: { thema: t.thema, w },
+        text: `Die Vierfeldertafel zeigt: ${t.thema}. Ergänze sie. Welche Zahl gehört in das Feld „${t.nb} und ${t.na}“?`,
         figur: tafelBild(t, v),
-        antwort: zahl(w[ziel]!),
-        tipps: ['In jeder Zeile und jeder Spalte steht außen die Summe.', summeGesucht ? 'Addiere die beiden zugehörigen Felder.' : 'Ziehe das bekannte Feld von der Summe ab.'],
-        loesung: [summeGesucht ? ['Summe:', `${w[x]} + ${w[y]} = ${w[i]}`] : ['Differenz:', `${w[i]} - ${w[andere]} = ${w[ziel]}`]],
+        antwort: zahl(w[4]!),
+        tipps: ['Bestimme zuerst ein Feld, zu dem in der Zeile oder Spalte zwei Zahlen bekannt sind.', `Berechne zuerst „${t.nb} gesamt“ und „${t.nb} und ${t.a}“.`],
+        loesung: [[`${t.nb} gesamt:`, `${w[8]} - ${w[2]} = ${w[5]}`], [`${t.nb} und ${t.a}:`, `${w[6]} - ${w[0]} = ${w[3]}`], [`${t.nb} und ${t.na}:`, `${w[5]} - ${w[3]} = ${w[4]}`]],
       };
     },
     'ergebnis-oder-ereignis': (r) => {
@@ -277,29 +287,33 @@ export const m08dat01 = familie('M08-DAT-01', 'RS-M8-LB6', 8, [
     },
   },
   {
-    'tafel-zwei-schritte': (r) => {
+    'tafel-anteil': (r) => {
       const t = r.pick(TAFELN);
-      const w = tafelWerte(r);
-      // Gegeben: Feld a∧b, Summe b, Summe a, Gesamtzahl; gesucht: na∧nb.
-      const v = w.map((n, k): number | null => ([0, 2, 6, 8].includes(k) ? n : null));
+      const n = r.pick([20, 25, 40, 50]);
+      const u = n === 40 ? 2 * r.int(3, 17) : r.int(4, n - 4);
+      const w = tafelWerte(r, [n - u, u]);
+      const v = w.map((m, k): number | null => ([0, 2, 3, 8].includes(k) ? m : null));
+      const p = (u * 100) / n;
       return {
         params: { thema: t.thema, w },
-        text: `Die Vierfeldertafel zeigt: ${t.thema}. Ergänze sie im Kopf. Welche Zahl gehört in das Feld „${t.nb} und ${t.na}“?`,
+        text: `Die Vierfeldertafel zeigt: ${t.thema}. Betrachte nur die Zeile „${t.nb}“. Wie groß ist dort die relative Häufigkeit von „${t.na}“ in Prozent?`,
         figur: tafelBild(t, v),
-        antwort: zahl(w[4]!),
-        tipps: ['Bestimme zuerst ein Feld, zu dem in der Zeile oder Spalte zwei Zahlen bekannt sind.', `Berechne zuerst „${t.nb} gesamt“ und „${t.nb} und ${t.a}“.`],
-        loesung: [[`${t.nb} gesamt:`, `${w[8]} - ${w[2]} = ${w[5]}`], [`${t.nb} und ${t.a}:`, `${w[6]} - ${w[0]} = ${w[3]}`], [`${t.nb} und ${t.na}:`, `${w[5]} - ${w[3]} = ${w[4]}`]],
+        antwort: zahl(p),
+        tipps: [`Berechne zuerst „${t.nb} gesamt“ und „${t.nb} und ${t.na}“.`, `Das Ganze ist hier nur die Zeile „${t.nb}“, nicht die Gesamtzahl.`],
+        loesung: [[`${t.nb} gesamt:`, `${w[8]} - ${w[2]} = ${w[5]}`], [`${t.nb} und ${t.na}:`, `${w[5]} - ${w[3]} = ${w[4]}`], ['Relative Häufigkeit:', `\\tfrac{${u}}{${n}} = ${p}\\,\\%`]],
       };
     },
     'baum-mit-haeufigkeiten': (r) => {
       const t = r.pick(TAFELN);
       const w = tafelWerte(r);
+      const ast = (text: string, kinder: BaumdiagrammFigure['aeste'] = []) => ({ text, kinder });
       return {
         params: { thema: t.thema, w },
-        text: `Ein Baumdiagramm zeigt ${w[8]} ${t.thema.replace(/ einer .*| eines .*| an .*/, '')}. Es verzweigt sich zuerst in „${t.b}“ (${w[2]}) und „${t.nb}“. Von „${t.nb}“ führt ein Ast zu „${t.a}“ (${w[3]}) und einer zu „${t.na}“. Welche Zahl steht am Ende dieses letzten Astes?`,
-        antwort: zahl(w[4]!),
-        tipps: ['Die Zahlen an den Verzweigungen ergeben zusammen die Zahl davor.', `Berechne zuerst die Zahl bei „${t.nb}“.`],
-        loesung: [[`${t.nb}:`, `${w[8]} - ${w[2]} = ${w[5]}`], [`${t.nb} und ${t.na}:`, `${w[5]} - ${w[3]} = ${w[4]}`]],
+        text: `Das Baumdiagramm zeigt absolute Häufigkeiten für ${w[8]} ${t.thema}. Berechne die relative Häufigkeit am Ast von „${t.nb}“ zu „${t.na}“. Gib sie als Bruch an.`,
+        figur: { kind: 'baumdiagramm', stufen: ['1. Merkmal', '2. Merkmal'], aeste: [ast(`${t.b}: ${w[2]}`, [ast(`${t.a}: ${w[0]}`), ast(`${t.na}: ${w[1]}`)]), ast(`${t.nb}: ?`, [ast(`${t.a}: ${w[3]}`), ast(`${t.na}: ?`)])] },
+        antwort: bruchwert(w[4]!, w[5]!),
+        tipps: [`Berechne zuerst die absoluten Häufigkeiten bei „${t.nb}“ und bei „${t.na}“.`, `Das Ganze ist hier „${t.nb}“, nicht die Gesamtzahl.`],
+        loesung: [[`${t.nb}:`, `${w[8]} - ${w[2]} = ${w[5]}`], [`${t.nb} und ${t.na}:`, `${w[5]} - ${w[3]} = ${w[4]}`], ['Relative Häufigkeit:', gekuerzt(w[4]!, w[5]!)]],
       };
     },
   },
@@ -316,11 +330,10 @@ export const m08dat01 = familie('M08-DAT-01', 'RS-M8-LB6', 8, [
       };
     },
     gewinnchance: (r) => {
-      const [n1, n2] = r.pick([[20, 50], [40, 50], [25, 100], [50, 80], [20, 25], [40, 100]] as const);
-      const p1 = r.pick([20, 30, 40, 60]);
-      const p2 = r.pick([20, 30, 40, 60].filter((p) => p !== p1));
-      const q2 = Number.isInteger((n2 * p2) / 100) ? p2 : p1 === 20 ? 40 : 20;
-      const q1 = Number.isInteger((n1 * p1) / 100) ? p1 : q2 === 20 ? 40 : 20;
+      // Der Stand mit mehr Gewinnen hat nicht den größeren Anteil.
+      const [viel, p, wenig, q] = r.pick([[80, 45, 50, 60], [200, 35, 60, 45], [120, 25, 40, 55], [150, 30, 50, 38], [75, 40, 25, 64], [250, 24, 80, 35], [60, 55, 40, 65], [125, 32, 50, 44], [80, 45, 40, 45], [150, 30, 60, 30]] as const);
+      const tausch = r.bool();
+      const [n1, q1, n2, q2] = tausch ? [wenig, q, viel, p] : [viel, p, wenig, q];
       const [g1, g2] = [(n1 * q1) / 100, (n2 * q2) / 100];
       const w = q1 > q2 ? 0 : q2 > q1 ? 1 : 2;
       const T = ['An Stand A, denn die relative Häufigkeit der Gewinne ist dort größer.', 'An Stand B, denn die relative Häufigkeit der Gewinne ist dort größer.', 'An beiden Ständen gleich, denn die relativen Häufigkeiten sind gleich.'];
@@ -337,42 +350,57 @@ export const m08dat01 = familie('M08-DAT-01', 'RS-M8-LB6', 8, [
 
 const VERSUCHE = ['Würfe mit einem Reißnagel, bei denen er auf dem Kopf landet', 'Drehungen eines Glücksrads, bei denen Rot erscheint', 'Freiwürfe, die im Korb landen', 'Lose, die gewinnen', 'Würfe mit einem Kronkorken, bei denen er offen liegen bleibt'] as const;
 
+const AUGEN = [
+  ['Es fällt eine gerade Zahl.', [2, 4, 6]],
+  ['Es fällt höchstens die 2.', [1, 2]],
+  ['Es fällt mindestens die 5.', [5, 6]],
+  ['Es fällt eine Primzahl.', [2, 3, 5]],
+  ['Die Zahl ist durch 3 teilbar.', [3, 6]],
+] as const;
+
 export const m08hfk01 = familie('M08-HFK-01', 'RS-M8-LB6', 8, [
   {
     'relativ-als-bruch': (r) => {
-      const n = r.pick([20, 24, 25, 30, 40, 50, 60]);
-      const h = r.int(3, n - 3);
-      const v = r.pick(VERSUCHE);
+      const [ereignis, augen] = r.pick(AUGEN);
+      const h = [1, 2, 3, 4, 5, 6].map(() => r.int(3, 12));
+      const n = h.reduce((a, b) => a + b, 0);
+      const k = augen.reduce((a, b) => a + h[b - 1]!, 0);
       return {
-        params: { n, h, v },
-        text: `Gezählt werden ${v}. Bei ${n} Versuchen ist das ${h}-mal der Fall. Gib die relative Häufigkeit als Bruch an.`,
-        antwort: bruchwert(h, n),
-        tipps: ['Die absolute Häufigkeit gibt an, wie oft das Ereignis eingetreten ist.', 'Teile die absolute Häufigkeit durch die Anzahl aller Versuche.'],
-        loesung: [['Relative Häufigkeit:', `\\tfrac{${h}}{${n}}${ggt(h, n) > 1 ? ` = ${bruchTex(h, n)}` : ''}`]],
+        params: { h, ereignis },
+        text: `Die Tabelle zeigt, wie oft jede Augenzahl beim Würfeln gefallen ist. Berechne die relative Häufigkeit des Ereignisses „${ereignis}“ Gib sie als Bruch an.`,
+        figur: tabelle('Augenzahl', [1, 2, 3, 4, 5, 6], 'Anzahl', h),
+        antwort: bruchwert(k, n),
+        tipps: ['Welche Augenzahlen gehören zum Ereignis? Addiere ihre Anzahlen.', 'Teile diese absolute Häufigkeit durch die Anzahl aller Würfe.'],
+        loesung: [['Absolute Häufigkeit:', `${augen.map((a) => h[a - 1]).join(' + ')} = ${k}`], ['Alle Würfe:', `${h.join(' + ')} = ${n}`], ['Relative Häufigkeit:', gekuerzt(k, n)]],
       };
     },
     'relativ-in-prozent': (r) => {
-      const n = r.pick([20, 25, 50, 100, 200]);
-      const h = r.int(2, 9) * (n / 10 >= 1 && n % 10 === 0 ? n / 10 : 1);
-      const v = r.pick(VERSUCHE);
+      const n = r.pick([20, 25, 50]);
+      const m = Math.floor(n / 4);
+      const [a, b, c] = [r.int(2, m), r.int(2, m), r.int(2, m)];
+      const h = [a, b, c, n - a - b - c];
+      const F = ['Rot', 'Blau', 'Gelb', 'Grün'];
+      const [i, j] = r.pick([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const);
+      const k = h[i]! + h[j]!;
       return {
-        params: { n, h, v },
-        text: `Gezählt werden ${v}. Bei ${n} Versuchen ist das ${h}-mal der Fall. Gib die relative Häufigkeit in Prozent an.`,
-        antwort: zahl((h * 100) / n),
-        tipps: ['Teile die absolute Häufigkeit durch die Anzahl der Versuche.', 'Erweitere oder kürze den Bruch auf den Nenner 100.'],
-        loesung: [['Relative Häufigkeit:', `${n === 100 ? '' : `\\tfrac{${h}}{${n}} = `}\\tfrac{${(h * 100) / n}}{100} = ${(h * 100) / n}\\,\\%`]],
+        params: { h, i, j },
+        text: `Die Tabelle zeigt, wie oft ein Glücksrad auf jeder Farbe stehen geblieben ist. Berechne die relative Häufigkeit des Ereignisses „${F[i]} oder ${F[j]}“ in Prozent.`,
+        figur: tabelle('Farbe', F, 'Anzahl', h),
+        antwort: zahl((k * 100) / n),
+        tipps: ['Addiere die Anzahlen der beiden Farben und die Anzahlen aller Farben.', 'Schreibe den Anteil als Bruch und erweitere ihn auf den Nenner 100.'],
+        loesung: [['Absolute Häufigkeit:', `${h[i]} + ${h[j]} = ${k}`], ['Alle Drehungen:', `${h.join(' + ')} = ${n}`], ['Relative Häufigkeit:', `\\tfrac{${k}}{${n}} = \\tfrac{${(k * 100) / n}}{100} = ${(k * 100) / n}\\,\\%`]],
       };
     },
   },
   {
     'absolut-aus-prozent': (r) => {
-      const [n, p, v] = [20 * r.int(2, 15), 5 * r.int(2, 18), r.pick(VERSUCHE)];
+      const [n, p, v] = [20 * r.int(2, 15), 5 * r.pick([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18]), r.pick(VERSUCHE)];
       return {
         params: { n, p, v },
-        text: `Gezählt werden ${v}. Bei ${n} Versuchen beträgt die relative Häufigkeit ${p} %. Wie groß ist die absolute Häufigkeit?`,
-        antwort: zahl((n * p) / 100),
-        tipps: ['Die absolute Häufigkeit ist der Anteil an allen Versuchen.', 'Berechne den Prozentwert zur Anzahl der Versuche.'],
-        loesung: [['Absolute Häufigkeit:', `${n} \\cdot \\tfrac{${p}}{100} = ${(n * p) / 100}`]],
+        text: `Gezählt werden ${v}. Bei ${n} Versuchen beträgt die relative Häufigkeit ${p} %. Bei wie vielen Versuchen war das nicht der Fall?`,
+        antwort: zahl((n * (100 - p)) / 100),
+        tipps: ['Beide Anteile ergeben zusammen 100 %.', 'Berechne den gesuchten Anteil und dann den Prozentwert zur Anzahl der Versuche.'],
+        loesung: [['Anteil der übrigen Versuche:', `100\\,\\% - ${p}\\,\\% = ${100 - p}\\,\\%`], ['Absolute Häufigkeit:', `${n} \\cdot \\tfrac{${100 - p}}{100} = ${(n * (100 - p)) / 100}`]],
       };
     },
     gegenanteil: (r) => {
@@ -402,16 +430,17 @@ export const m08hfk01 = familie('M08-HFK-01', 'RS-M8-LB6', 8, [
       };
     },
     'zwei-serien': (r) => {
-      const n = r.pick([20, 40, 50]);
-      const m = 100 - n;
-      const h = r.int(4, n - 4);
-      const q = r.int(10, m - 5);
+      const [n, m] = r.pick([[20, 30], [30, 20], [40, 60], [60, 40], [30, 70], [70, 30], [20, 80], [80, 20]] as const);
+      const p = 10 * r.int(2, 9);
+      const q = r.pick([20, 30, 40, 50, 60, 70, 80, 90].filter((k) => k !== p));
+      const [h, k, g] = [(n * p) / 100, (m * q) / 100, n + m];
+      const e = ((h + k) * 100) / g;
       return {
-        params: { n, h, m, q },
-        text: `In einer ersten Serie gelingen ${h} von ${n} Würfen, in einer zweiten ${q} von ${m} Würfen. Wie groß ist die relative Häufigkeit der gelungenen Würfe für beide Serien zusammen? Gib sie in Prozent an.`,
-        antwort: zahl(h + q),
-        tipps: ['Fasse beide Serien zu einer zusammen.', 'Addiere die gelungenen Würfe und addiere alle Würfe. Die Prozentsätze darfst du nicht addieren.'],
-        loesung: [['Gelungene Würfe:', `${h} + ${q} = ${h + q}`], ['Alle Würfe:', `${n} + ${m} = 100`], ['Relative Häufigkeit:', `\\tfrac{${h + q}}{100} = ${h + q}\\,\\%`]],
+        params: { n, p, m, q },
+        text: `In einer ersten Serie gelingen ${p} % von ${n} Würfen, in einer zweiten ${q} % von ${m} Würfen. Wie groß ist die relative Häufigkeit der gelungenen Würfe für beide Serien zusammen? Gib sie in Prozent an.`,
+        antwort: zahl(e),
+        tipps: ['Berechne für jede Serie zuerst die Anzahl der gelungenen Würfe.', 'Teile alle gelungenen Würfe durch alle Würfe. Der Mittelwert der beiden Prozentsätze ist falsch, weil die Serien verschieden lang sind.'],
+        loesung: [['Gelungene Würfe:', `${h} + ${k} = ${h + k}`], ['Alle Würfe:', `${n} + ${m} = ${g}`], ['Relative Häufigkeit:', `\\tfrac{${h + k}}{${g}} = ${e}\\,\\%`]],
       };
     },
   },
