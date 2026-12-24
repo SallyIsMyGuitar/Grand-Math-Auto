@@ -15,6 +15,8 @@ export const XP_FACTOR = {
 /** Einmalige XP für Spezialmissionen und Entdeckungen (S-E1). Lehrkräfte zu entdecken bringt keine XP. */
 export const XP_REWARD = {
   specialMission: 100,
+  /** GE-1: weitere Geschichte einer Lehrkraft, einmalig je Geschichte. */
+  geschichte: 50,
   specialPlace: 50,
   discoveryPlace: 20,
   /** Erstes Tor der Spielfigur beim Fußballspiel (FB-E1, einmalig). */

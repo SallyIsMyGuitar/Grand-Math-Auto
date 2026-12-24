@@ -1,3 +1,4 @@
+import { getTeacher } from '../characters';
 import { rechtslinks } from '../rechtliches/links';
 import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
@@ -22,7 +23,7 @@ import { MissionErfolgAnzeige } from './missionErfolg';
 import { zieleVereinen } from '../missions/ziele';
 import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
-import type { SpezialMeldung, SpezialMotor } from '../missions/spezial';
+import { missionsArt, type SpezialMeldung, type SpezialMotor, type Spezialmission } from '../missions/spezial';
 import type { MissionDefinition } from '../missions/types';
 import type { MathTask } from '../math/types';
 import type { NaviStand } from '../game/navi';
@@ -353,7 +354,7 @@ export class Hud {
       const sp = this.spezial;
       this.listen(q('[data-testid="dialog-spezial-start"]'), 'click', () => {
         const id = this.dialogProviderId;
-        const m = id ? sp.angebot(id) : null;
+        const m = id ? this.spezialAngebot(id) : null;
         if (!m || sp.aktiv || this.missions.state.status !== 'idle') return;
         this.closeDialog();
         sp.starten(m);
@@ -494,7 +495,7 @@ export class Hud {
     const n = m.mission.schritte.length;
     switch (m.art) {
       case 'start':
-        this.einblendungen?.zeigen([{ text: `Spezialmission: ${m.mission.titel}` }]);
+        this.einblendungen?.zeigen([{ text: `${missionsArt(m.mission)}: ${m.mission.titel}` }]);
         break;
       case 'schritt':
         this.einblendungen?.zeigen([{ text: m.text, zusatz: `Schritt ${m.index + 1} von ${n}`, gruppe: 'spezial-schritt' }]);
@@ -506,11 +507,14 @@ export class Hud {
         this.einblendungen?.zeigen([{ text: m.text }]);
         break;
       case 'abgeschlossen':
-        this.erfolg?.zeigen({ titel: m.mission.titel, xp: XP_REWARD.specialMission });
+        this.erfolg?.zeigen({ titel: m.mission.titel, xp: m.mission.geschichte ? XP_REWARD.geschichte : XP_REWARD.specialMission });
         this.einblendungen?.zeigen([{ text: m.mission.abschluss, zusatz: SICHERN_HINWEIS }]);
+        // GE-1: Hinweis auf die weitere Geschichte, die mit dem Abschluss der Spezialmission frei wird.
+        if (!m.mission.geschichte && this.spezial?.dialogAngebot(m.mission.lehrkraft, true)?.geschichte)
+          this.einblendungen?.zeigen([{ text: `${getTeacher(m.mission.lehrkraft)?.displayName ?? 'Die Lehrkraft'} hat noch eine Geschichte für dich.` }]);
         break;
       case 'abgebrochen':
-        this.einblendungen?.zeigen([{ text: 'Spezialmission abgebrochen', zusatz: 'Du kannst sie bei der Lehrkraft neu starten.' }]);
+        this.einblendungen?.zeigen([{ text: `${missionsArt(m.mission)} abgebrochen`, zusatz: 'Du kannst sie bei der Lehrkraft neu starten.' }]);
         break;
       case 'aufgaben_abgebrochen':
         this.einblendungen?.zeigen([{ text: 'Die Aufgaben sind noch offen.', zusatz: 'Geh ein Stück weg und komm zurück, dann starten sie neu.', gruppe: 'spezial-schritt' }]);
@@ -519,7 +523,7 @@ export class Hud {
         this.spezialAufgabenStarten(m.providerId, m.definition);
         break;
       case 'gespraech':
-        this.gespraechZeigen(m.finale ? `Spezialmission geschafft: ${m.mission.titel}` : `Spezialmission: ${m.mission.titel}`, m.gespraech.sprecher, m.gespraech.text);
+        this.gespraechZeigen(`${missionsArt(m.mission)}${m.finale ? ' geschafft' : ''}: ${m.mission.titel}`, m.gespraech.sprecher, m.gespraech.text);
         break;
     }
   }
@@ -596,13 +600,19 @@ export class Hud {
     this.openMissionOverlay(providerId, result.event);
   }
 
+  /** GE-1: Spezialmission oder weitere Geschichte, die die Lehrkraft gerade anbietet. */
+  private spezialAngebot(providerId: string): Spezialmission | null {
+    if (!this.spezial || !this.progress || !isTeacherId(providerId)) return null;
+    return this.spezial.dialogAngebot(providerId, this.progress.state.teachers[providerId].special);
+  }
+
   /** SP-6: Block „Spezialmission“ im Dialog einer Lehrkraft. */
   private renderSpezial(providerId: string): void {
     const box = this.dialog.querySelector<HTMLElement>('[data-testid="dialog-spezial"]')!;
     const start = this.dialog.querySelector<HTMLButtonElement>('[data-testid="dialog-spezial-start"]')!;
     const stop = this.dialog.querySelector<HTMLButtonElement>('[data-testid="dialog-spezial-abbrechen"]')!;
     const sp = this.spezial;
-    const m = sp && this.progress && isTeacherId(providerId) ? sp.angebot(providerId) : null;
+    const m = this.spezialAngebot(providerId);
     box.hidden = !m;
     start.hidden = true;
     stop.hidden = true;
@@ -610,17 +620,19 @@ export class Hud {
     const set = (id: string, text: string): void => {
       this.dialog.querySelector(`[data-testid="${id}"]`)!.textContent = text;
     };
-    set('dialog-spezial-titel', `Spezialmission: ${m.titel}`);
+    set('dialog-spezial-titel', `${missionsArt(m)}: ${m.titel}`);
+    start.textContent = `${missionsArt(m)} starten`;
+    stop.textContent = `${missionsArt(m)} abbrechen`;
     const s = this.progress.state;
     if (sp.aktiv?.id === m.id) {
       set('dialog-spezial-text', `Läuft, Schritt ${sp.schrittIndex + 1} von ${m.schritte.length}: ${sp.aktuellerAuftrag ?? ''}`);
       stop.hidden = false;
-    } else if (s.teachers[providerId].special) {
+    } else if (m.geschichte ? s.geschichten?.includes(m.geschichte) : s.teachers[providerId].special) {
       set('dialog-spezial-text', 'Erledigt. Danke für deine Hilfe!');
     } else if (!specialUnlocked(s, providerId)) {
       set('dialog-spezial-text', 'Hol dir zuerst einen Stern bei mir, dann habe ich einen besonderen Auftrag für dich.');
     } else if (sp.aktiv || this.missions.state.status !== 'idle') {
-      set('dialog-spezial-text', `${m.einleitung} Erst wenn deine andere Spezialmission erledigt ist.`);
+      set('dialog-spezial-text', `${m.einleitung} Erst wenn dein anderer Auftrag erledigt ist.`);
     } else {
       set('dialog-spezial-text', m.einleitung);
       start.hidden = false;
@@ -719,7 +731,8 @@ export class Hud {
     const m = this.spezial?.aktiv ?? null;
     box.hidden = !m;
     if (!m) return;
-    box.querySelector('[data-testid="menu-spezial-titel"]')!.textContent = `Spezialmission: ${m.titel}`;
+    box.querySelector('[data-testid="menu-spezial-titel"]')!.textContent = `${missionsArt(m)}: ${m.titel}`;
+    box.querySelector('[data-testid="menu-spezial-abbrechen"]')!.textContent = `${missionsArt(m)} abbrechen`;
     box.querySelector('[data-testid="menu-spezial-schritt"]')!.textContent = `Schritt ${this.spezial!.schrittIndex + 1} von ${m.schritte.length}: ${this.spezial!.aktuellerAuftrag ?? ''}`;
   }
 

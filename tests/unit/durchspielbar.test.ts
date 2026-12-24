@@ -7,11 +7,11 @@
 // Musterlösungen. Übersicht in TESTING.md, „Durchspielbarkeit“.
 import { describe, expect, it } from 'vitest';
 import { GameCore, NO_INPUT } from '../../src/game/core';
-import { nextTask, returnToWorld, submitAnswer, ZIEL_RADIUS } from '../../src/missions';
+import { nextTask, returnToWorld, submitAnswer, ZIEL_RADIUS, type Spezialmission } from '../../src/missions';
 import { zugangsAnbieter } from '../../src/missions/zugang';
 import {
   decodeProgress, emptyProgress, encodeProgress, entdeckbareOrte, hasMasterBadge, meisterAnzahl, meisterFortschritt, meisterZiel, orteInReichweite,
-  ProgressStore, RAETSEL_ORTE, sameProgress, specialUnlocked, stageUnlocked, WELT_LISTEN, type ProgressEvent, type ProgressState,
+  ProgressStore, RAETSEL_ORTE, sameProgress, specialUnlocked, stageUnlocked, WELT_GESCHICHTEN, WELT_LISTEN, type ProgressEvent, type ProgressState,
 } from '../../src/progress';
 import { spielVerdrahten } from '../../src/spielverdrahtung';
 import { weltSelection } from '../../src/world/maps';
@@ -112,22 +112,32 @@ class Durchlauf {
       expect(start.ok, `${angebot!.id}: ${start.ok ? '' : start.detail}`).toBe(true);
       this.loesen();
     }
-    const m = spiel.spezial.angebot(id);
-    expect(m && specialUnlocked(progress.state, id), `${id}: Spezialmission`).toBe(true);
-    expect(spiel.spezial.starten(m!)).toBe(true);
+    const m = spiel.spezial.dialogAngebot(id, false);
+    expect(m && !m.geschichte && specialUnlocked(progress.state, id), `${id}: Spezialmission`).toBe(true);
+    this.spezialSpielen(m!);
+    expect(progress.state.teachers[id as keyof ProgressState['teachers']], id).toEqual({ found: true, stars: [true, true, true], special: true });
+    // GE-1: danach die weitere Geschichte, falls die Lehrkraft eine hat.
+    const g = spiel.spezial.dialogAngebot(id, true);
+    if (!g?.geschichte) return;
+    this.spezialSpielen(g);
+    expect(progress.state.geschichten, g.id).toContain(g.geschichte);
+  }
+
+  spezialSpielen(m: Spezialmission): void {
+    const { spiel, core } = this;
+    expect(spiel.spezial.starten(m)).toBe(true);
     let runden = 0;
     while (spiel.spezial.aktiv) {
-      if (++runden > 200) throw new Error(`${m!.id}: kein Fortschritt in Schritt ${spiel.spezial.schrittIndex}`);
+      if (++runden > 200) throw new Error(`${m.id}: kein Fortschritt in Schritt ${spiel.spezial.schrittIndex}`);
       if (spiel.missions.state.status === 'active') this.loesen();
       else if (spiel.spezial.offenesGespraech) spiel.spezial.gespraechGelesen();
       else if (spiel.spezial.imFinale) spiel.spezial.update(core.player.x, core.player.y);
       else {
         const schritt = spiel.spezial.schrittIndex;
-        this.laufe(`${m!.id}/${schritt}`, () => spiel.spezial.naviZiel, ZIEL_RADIUS, () =>
+        this.laufe(`${m.id}/${schritt}`, () => spiel.spezial.naviZiel, ZIEL_RADIUS, () =>
           !spiel.spezial.aktiv || spiel.spezial.schrittIndex !== schritt || spiel.spezial.offenesGespraech !== null || spiel.missions.state.status !== 'idle');
       }
     }
-    expect(progress.state.teachers[id as keyof ProgressState['teachers']], id).toEqual({ found: true, stars: [true, true, true], special: true });
   }
 
   ort(id: string): void {
@@ -162,6 +172,7 @@ describe('Durchspielbar bis zum Meisterabzeichen (MB-1)', () => {
     expect(hasMasterBadge(ueberCode(store.state), welt)).toBe(true);
     expect(d.ereignisse.filter((e) => e.kind === 'master_badge')).toEqual([{ kind: 'master_badge', welt }]);
     expect(meisterAnzahl(store.state)).toBe(1);
+    expect(store.state.geschichten ?? []).toEqual(WELT_GESCHICHTEN[welt]);
     d.spiel.loesen();
   });
 

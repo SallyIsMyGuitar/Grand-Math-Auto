@@ -176,6 +176,40 @@ test('Spezialmission abbrechen im Menü: Ziele verschwinden, Neustart bei der Le
   expect(errors).toEqual([]);
 });
 
+test('Weitere Geschichte (GE-1): Angebot nach der Spezialmission, 50 XP, danach erledigt', async ({ page }) => {
+  const errors = await openGame(page, '', null);
+  const s = emptyProgress();
+  // Ort schon entdeckt, damit nur die Geschichte XP bringt.
+  await page.evaluate((st) => (window as unknown as GmaWindow).__gma.setzeFortschritt(st), {
+    ...s, places: ['ort-entdeckung-marktbrunnen'], teachers: { ...s.teachers, 'frau-kubik': { found: true, stars: [true, false, false] as const, special: true } },
+  });
+  const kubik = (await snap(page)).providers.find((p) => p.id === 'frau-kubik')!;
+  const ansprechen = async (): Promise<void> => {
+    await teleport(page, kubik.x, kubik.y + 20);
+    await expect(page.getByTestId('action1')).toContainText('Sprechen', { timeout: 15_000 });
+    await frames(page, 3);
+    await page.keyboard.press('KeyE');
+    await expect(page.getByTestId('dialog')).toBeVisible();
+  };
+  await ansprechen();
+  await expect(page.getByTestId('dialog-spezial-titel')).toHaveText('Geschichte: Testgeschichte');
+  await expect(page.getByTestId('dialog-spezial-start')).toHaveText('Geschichte starten');
+  await page.getByTestId('dialog-spezial-start').click();
+  const xp0 = (await fortschritt(page)).xp;
+  const brunnen = await ort(page, 'ort-entdeckung-marktbrunnen');
+  await teleport(page, brunnen.x, brunnen.y + 10);
+  await expect(page.getByTestId('spezial-gespraech-mission')).toHaveText('Geschichte geschafft: Testgeschichte');
+  await page.getByTestId('spezial-gespraech-weiter').click();
+  await expect.poll(async () => (await fortschritt(page)).geschichten).toEqual(['zh-torte']);
+  expect((await fortschritt(page)).xp - xp0).toBe(50);
+  // Erfolgsanimation abwarten, dann ist die Geschichte erledigt.
+  await expect.poll(async () => (await snap(page)).paused, { timeout: 15_000 }).toBe(false);
+  await ansprechen();
+  await expect(page.getByTestId('dialog-spezial-text')).toHaveText('Erledigt. Danke für deine Hilfe!');
+  await expect(page.getByTestId('dialog-spezial-start')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der Person, Labor nur während des Schritts offen', async ({ page }) => {
   const errors = await openGame(page, '', null);
   const s = emptyProgress();

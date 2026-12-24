@@ -37,6 +37,20 @@ export const WELT_BEGEBENHEITEN = {
 } as const satisfies Readonly<Record<WeltId, readonly string[]>>;
 const ALLE_BEGEBENHEITEN: readonly string[] = WELT_IDS.flatMap((w) => WELT_BEGEBENHEITEN[w]);
 
+/**
+ * GE-1: weitere Geschichten je Welt in Codereihenfolge (Zusatzblock der Codeversion 5). IDs aus `src/missions/geschichten.ts`.
+ * Neue Geschichten nur am Ende der Welt ergänzen, höchstens `GESCHICHTEN_PLAETZE` je Welt.
+ */
+export const WELT_GESCHICHTEN: Readonly<Record<WeltId, readonly string[]>> = {
+  zahlenheim: ['zh-huetchen', 'zh-torte'],
+  termstadt: [],
+  achsenburg: [],
+  wurzelburg: [],
+};
+/** Reservierte Plätze je Welt im Spielstandscode. */
+export const GESCHICHTEN_PLAETZE = 5;
+const ALLE_GESCHICHTEN: readonly string[] = WELT_IDS.flatMap((w) => WELT_GESCHICHTEN[w]);
+
 /** Erledigte Begebenheiten einer Welt. */
 export function begebenheitenVon(state: ProgressState, welt: WeltId): readonly string[] {
   const alle: readonly string[] = WELT_BEGEBENHEITEN[welt];
@@ -69,6 +83,8 @@ export interface ProgressState {
   readonly volltreffer?: boolean;
   /** BE-4: erledigte Begebenheiten aller Welten (IDs aus `WELT_BEGEBENHEITEN`), in Codereihenfolge. Fehlt = keine. */
   readonly begebenheiten?: readonly string[];
+  /** GE-1: abgeschlossene weitere Geschichten aller Welten (IDs aus `WELT_GESCHICHTEN`), in Codereihenfolge. Fehlt = keine. */
+  readonly geschichten?: readonly string[];
   /** BS-E1: beste Medaille je Belohnungsspiel. Fehlt (oder fehlt ein Schlüssel) = keine Medaille. */
   readonly medaillen?: Readonly<Partial<Record<BelohnungsId, Medaille>>>;
   /** FA-1: Aussehen der Spielfigur (Auswahlnummern). Fehlt = Standardfigur. */
@@ -83,6 +99,8 @@ export type ProgressEvent =
   | { readonly kind: 'star'; readonly teacherId: TeacherId; readonly stage: MissionStage }
   | { readonly kind: 'special_unlocked'; readonly teacherId: TeacherId }
   | { readonly kind: 'special_done'; readonly teacherId: TeacherId }
+  /** GE-1: weitere Geschichte abgeschlossen (einmalig 50 XP). */
+  | { readonly kind: 'geschichte_done'; readonly id: string }
   | { readonly kind: 'place_found'; readonly placeId: string; readonly special: boolean }
   /** Meisterabzeichen einer Welt neu erreicht. */
   | { readonly kind: 'master_badge'; readonly welt: WeltId }
@@ -270,6 +288,15 @@ export function completeSpecialMission(state: ProgressState, teacherId: string):
   return finish(state, next, [{ kind: 'special_done', teacherId }]);
 }
 
+/** GE-1: weitere Geschichte abgeschlossen: einmalig 50 XP. Unbekannte oder schon abgeschlossene IDs: nichts. */
+export function completeGeschichte(state: ProgressState, id: string): ProgressChange {
+  const bisher = state.geschichten ?? [];
+  if (!ALLE_GESCHICHTEN.includes(id) || bisher.includes(id)) return { state, events: [] };
+  const geschichten = ALLE_GESCHICHTEN.filter((g) => g === id || bisher.includes(g));
+  const next = addXp({ ...state, geschichten }, XP_REWARD.geschichte);
+  return finish(state, next, [{ kind: 'geschichte_done', id }]);
+}
+
 /**
  * Tor der Spielfigur beim Fußballspiel (FB-E1): Das erste Tor bringt einmalig 30 XP und die Auszeichnung „Volltreffer“;
  * jedes weitere Tor nur das Ereignis für die Einblendung, ohne Zustandsänderung.
@@ -328,6 +355,9 @@ export function sameProgress(a: ProgressState, b: ProgressState): boolean {
   const ba = a.begebenheiten ?? [];
   const bb = b.begebenheiten ?? [];
   if (ba.length !== bb.length || ba.some((x, i) => bb[i] !== x)) return false;
+  const ga = a.geschichten ?? [];
+  const gb = b.geschichten ?? [];
+  if (ga.length !== gb.length || ga.some((x, i) => gb[i] !== x)) return false;
   if (a.xp !== b.xp || !!a.volltreffer !== !!b.volltreffer || a.places.length !== b.places.length || a.places.some((p, i) => b.places[i] !== p)) return false;
   return ALLE_LEHRKRAEFTE.every((id) => {
     const x = a.teachers[id];

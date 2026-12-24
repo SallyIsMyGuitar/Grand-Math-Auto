@@ -1,4 +1,5 @@
 // Baukasten für die Spezialmissionen der Welten 2 bis 4: Schritte und Aufbau einer Geschichte.
+import { ENTERABLE_BUILDINGS } from '../interiors/catalog';
 import { ORTE_WELTEN } from '../interiors/orteWelten';
 import type { GeneratorId } from '../math/types';
 import { recipeEntries } from './definitions';
@@ -9,6 +10,10 @@ export type SchrittBau = (name: string) => Omit<SpezialSchritt, 'id'>;
 
 const person = (id: string): { name: string; ort: string } => {
   const o = ORTE_WELTEN.find((x) => x.person.id === id);
+  if (!o) {
+    // Zahlenheim: Personen des Gebäudekatalogs.
+    for (const b of ENTERABLE_BUILDINGS) for (const n of [b.npc, ...(b.extras ?? [])]) if (n.id === id) return { name: n.displayName, ort: b.label };
+  }
   if (!o) throw new Error(`Spezialmission: unbekannte Person ${id}`);
   return { name: o.person.name, ort: o.label };
 };

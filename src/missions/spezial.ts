@@ -60,6 +60,8 @@ export interface SpezialSchritt {
 export interface Spezialmission {
   readonly id: string;
   readonly lehrkraft: TeacherId;
+  /** GE-1: Kennung einer weiteren Geschichte (`WELT_GESCHICHTEN`). Fehlt = Spezialmission der Lehrkraft. */
+  readonly geschichte?: string;
   readonly titel: string;
   /** Satz der Lehrkraft beim Angebot. */
   readonly einleitung: string;
@@ -76,6 +78,9 @@ export interface Spezialmission {
   /** Erst nach fachlicher Abnahme durch den Game Director angeboten (wie Rezepte, M-E5). */
   readonly offered: boolean;
 }
+
+/** GE-1: Bezeichnung für Anzeigen. */
+export const missionsArt = (m: Spezialmission): string => (m.geschichte ? 'Geschichte' : 'Spezialmission');
 
 /** Umkreis, in dem ein Ziel als erreicht gilt (zu Fuß oder im Auto). */
 export const ZIEL_RADIUS = 56;
@@ -172,7 +177,13 @@ export class SpezialMotor {
 
   /** Angebotene Spezialmission der Lehrkraft (höchstens eine). */
   angebot(lehrkraft: string): Spezialmission | null {
-    return this.katalog.find((m) => m.lehrkraft === lehrkraft && m.offered) ?? null;
+    return this.katalog.find((m) => m.lehrkraft === lehrkraft && m.offered && !m.geschichte) ?? null;
+  }
+
+  /** GE-1: Angebot im Dialog – nach abgeschlossener Spezialmission die weitere Geschichte der Lehrkraft, falls es eine gibt. */
+  dialogAngebot(lehrkraft: string, spezialErledigt: boolean): Spezialmission | null {
+    const weitere = spezialErledigt ? this.katalog.find((m) => m.lehrkraft === lehrkraft && m.offered && m.geschichte) : undefined;
+    return weitere ?? this.angebot(lehrkraft);
   }
 
   get aktiv(): Spezialmission | null {

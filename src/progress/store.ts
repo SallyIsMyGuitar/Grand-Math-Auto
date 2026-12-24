@@ -8,6 +8,7 @@ import {
   discoverTeacher,
   emptyProgress,
   completeBegebenheit,
+  completeGeschichte,
   recordMedal,
   setFigur,
   recordMission,
@@ -97,6 +98,11 @@ export class ProgressStore {
 
   completeSpecialMission(teacherId: string): readonly ProgressEvent[] {
     return this.apply(completeSpecialMission(this.current, teacherId));
+  }
+
+  /** GE-1: weitere Geschichte abgeschlossen (einmalig 50 XP). */
+  completeGeschichte(id: string): readonly ProgressEvent[] {
+    return this.apply(completeGeschichte(this.current, id));
   }
 
   /** FB-E1: Tor der Spielfigur beim Fußballspiel. */

@@ -111,4 +111,17 @@ export const TEST_SPEZIAL_RAEUME: Spezialmission = {
   ],
 };
 
-export const testSpezialKatalog: readonly Spezialmission[] = [TEST_SPEZIALMISSION, TEST_SPEZIAL_RAEUME];
+/** GE-1: weitere Geschichte (nur E2E-Build) bei Frau Kubik; nutzt eine Kennung der Codeliste, damit sie gebucht wird. Kein Spielinhalt. */
+export const TEST_GESCHICHTE: Spezialmission = {
+  id: 'test-geschichte-kubik',
+  lehrkraft: 'frau-kubik',
+  geschichte: 'zh-torte',
+  titel: 'Testgeschichte',
+  einleitung: 'Nur im Testbuild: weitere Geschichte.',
+  abschluss: 'Testgeschichte geschafft.',
+  offered: true,
+  schritte: [{ id: 'brunnen', art: 'erkunden', auftrag: 'Schau dir den Marktbrunnen an.', ziel: { ort: 'ort-entdeckung-marktbrunnen' }, zielName: 'Marktbrunnen' }],
+  finale: [{ sprecher: 'Frau Kubik', text: 'Testfinale der Geschichte.' }],
+};
+
+export const testSpezialKatalog: readonly Spezialmission[] = [TEST_SPEZIALMISSION, TEST_SPEZIAL_RAEUME, TEST_GESCHICHTE];
