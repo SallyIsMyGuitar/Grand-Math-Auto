@@ -232,3 +232,9 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Burghof:** drei Ritterzelte, Schmiede mit Glut und Funken, Ziehbrunnen, Lagerfeuer mit Strohballen, eine Führung mit vier Gästen, Fahnen am Tor und am Burgweg.
 - **Aussichtspunkt:** zwei Münzfernrohre, vier Picknickdecken und ein Papierdrachen auf der Wiese.
 - **Weinberge:** Traubenfest am Winzerhof mit vier Festtischen, Saftstand und Torbogen, drei Traubenwagen, Fässer und zwei Vogelscheuchen.
+
+### 14.5 AL-4 Park, Sport und Baggersee
+- **Stadtpark:** Enten mit Küken, Seerosen, drei Picknickdecken, Eiswagen am Parkcafé, Kinder am Spielplatz. Auf der Freilichtbühne proben vier Personen vor Bühnenbild und Scheinwerfern, auf sieben Bänken sitzt Publikum.
+- **Sportplatz:** zwei Tore, zwei Tribünen, Spielstandtafel (feste Anzeige), Fans am Zaun, Festtische am Sportheim.
+- **Baggersee:** neun Sonnenschirme mit Badegästen, Wachturm, Volleyball mit fliegendem Ball, Sandburg, Eiswagen, vier Badende in der Bucht, Zelt und Lagerfeuer auf der Insel.
+- **Kieswerk:** zwei Kieshaufen auf den bisherigen Sperrflächen, Bagger mit Schwenkbewegung zwischen Haufen und Kipper.

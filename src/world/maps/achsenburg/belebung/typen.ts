@@ -49,6 +49,23 @@ export const STANDFLAECHE = {
   festtisch: [62, 28],
   saftbar: [64, 26],
   faesser: [44, 22],
+  // Park, Sport und Baggersee (AL-4)
+  ententeich: null,
+  eiswagen: [52, 30],
+  spielflaeche: null,
+  scheinwerfer: [14, 10],
+  publikum: null,
+  tor: null,
+  tribuene: [152, 40],
+  spielstand: [60, 8],
+  sonnenschirm: [44, 30],
+  wachturm: [26, 16],
+  volleyball: [8, 92],
+  sandburg: [30, 16],
+  badebucht: null,
+  kieshaufen: null,
+  bagger: [56, 42],
+  kipper: [66, 32],
 } as const satisfies Record<string, readonly [number, number] | null>;
 
 /** Hängt über den Köpfen und darf deshalb auch über einer Fahrbahn sein. */

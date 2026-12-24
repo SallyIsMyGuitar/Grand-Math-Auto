@@ -10,6 +10,7 @@ import type { Rect } from '../../world/types';
 import { canvasTextur } from '../canvasTextur';
 import { ALTSTADT_MALEREI } from './kulissenAltstadt';
 import { BURGBERG_MALEREI } from './kulissenBurgberg';
+import { FREIZEIT_MALEREI } from './kulissenFreizeit';
 import { JAHRMARKT_MALEREI } from './kulissenJahrmarkt';
 import { BODEN, type Malerei, type Teil } from './malen';
 
@@ -17,7 +18,7 @@ const S = 2;
 /** Kantenlänge eines Bilderbogens (px). */
 const BOGEN = 1024;
 
-const MALEREI: Readonly<Record<KulissenArt, Malerei>> = { ...JAHRMARKT_MALEREI, ...ALTSTADT_MALEREI, ...BURGBERG_MALEREI };
+const MALEREI: Readonly<Record<KulissenArt, Malerei>> = { ...JAHRMARKT_MALEREI, ...ALTSTADT_MALEREI, ...BURGBERG_MALEREI, ...FREIZEIT_MALEREI };
 
 const teileVon = (q: Kulisse): readonly Teil[] => [MALEREI[q.art], ...(MALEREI[q.art].teile ?? [])].filter((t) => t.bild[0] > 2);
 const gebacken = (t: Teil): boolean => !t.bewege && t.tiefe <= BODEN;
@@ -97,6 +98,16 @@ function bilderbogen(scene: Phaser.Scene, auftraege: readonly Auftrag[]): Map<st
   return bogen;
 }
 
+/** Größter Abstand von der Mitte der Kulisse, den ein Teil samt Drehung und Bewegung erreicht (Bewegung an Stichproben gemessen). */
+function reichweite({ bild, dx = 0, dy = 0, bewege }: Teil): number {
+  let weg = Math.hypot(dx, dy);
+  if (bewege) for (let t = 0; t < 2400; t += 40) {
+    const l = bewege(t);
+    weg = Math.max(weg, Math.hypot(l.dx ?? dx, l.dy ?? dy));
+  }
+  return Math.hypot(bild[0], bild[1]) / 2 + weg;
+}
+
 export class KulissenView {
   private readonly gruppen: { readonly rahmen: Rect; readonly stuecke: readonly Stueck[]; sichtbar: boolean }[];
   private readonly ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -111,8 +122,7 @@ export class KulissenView {
         const img = scene.add.image(q.x + (teil.dx ?? 0), q.y + (teil.dy ?? 0), lage.get(`${key}-0`)!, `${key}-0`).setScale(1 / S).setDepth(teil.tiefe).setAlpha(teil.alpha ?? 1).setVisible(false);
         return { q, teil, key, img, versatz: n * 97, bild: 0 };
       });
-      // Größte Ausdehnung aller Teile, einschließlich Drehung und Fahrweg.
-      const r = Math.max(...stuecke.map(({ teil: t }) => Math.hypot(t.bild[0], t.bild[1]) / 2 + Math.hypot(t.dx ?? 0, t.dy ?? 0)));
+      const r = Math.max(...stuecke.map(({ teil }) => reichweite(teil)));
       return { rahmen: { x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r }, stuecke, sichtbar: false };
     });
   }

@@ -5,6 +5,12 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Achsenburg: Park, Sportplatz und Baggersee belebt (AL-4, 24.12.2026)
+- Stadtpark mit Enten und Seerosen, Picknick, Eiswagen und Kindern am Spielplatz, Freilichtbühne mit Theaterprobe und Publikum.
+- Sportplatz mit Toren, zwei Tribünen und Spielstandtafel.
+- Baggersee mit Sonnenschirmen, Badenden, Volleyball, Sandburg, Wachturm und Zeltplatz auf der Insel.
+- Kieswerk mit echten Kieshaufen, schwenkendem Bagger und Kipper.
+
 ## Unveröffentlicht – Achsenburg: Burgberg und Weinberge belebt (AL-3, 24.12.2026)
 - Burghof mit Ritterlager, Schmiede, Ziehbrunnen, Lagerfeuer und Führung, Fahnen am Burgweg.
 - Aussichtspunkt mit Münzfernrohren, Picknickwiese und Papierdrachen.
