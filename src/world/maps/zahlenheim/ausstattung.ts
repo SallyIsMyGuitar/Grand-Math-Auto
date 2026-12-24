@@ -46,6 +46,7 @@ export const DECORATION_PHYSICS: Readonly<Partial<Record<DecorationKind, { chann
   wippe: { channel: 'beide', collider: strip(8) },
   klettergeruest: { channel: 'beide' },
   zapfsaeule: { channel: 'beide' },
+  kulisse: { channel: 'beide' },
 };
 
 /** Parkplatzumriss (Darstellung: 52 × 30 px quer bzw. 30 × 52 px längs). */

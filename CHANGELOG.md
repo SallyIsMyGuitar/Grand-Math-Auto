@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: x-Platz und Altstadt belebt (TB-1, 24.12.2026)
+- Wochenmarkt, Caféterrasse, Straßenmusik, Wimpelketten und Wasserspiel auf dem x-Platz, Trödelmarkt am Kirchhof, Hofcafé im Hinterhof. Keine Aufgaben, keine Änderung an Spielständen.
+- Neuer Baustein „Kulissen“ (`src/leben/kulissen.ts`) für feste Szenen in der Welt.
+
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
 - Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.
 

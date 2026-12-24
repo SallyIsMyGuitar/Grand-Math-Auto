@@ -1,3 +1,4 @@
+import { festeKulissen } from '../../../leben/kulissen';
 import { ausstattungsSetzer, strassenlaternen, type Setzer } from '../zahlenheim/ausstattung';
 import type { MapKit } from '../zahlenheim/kit';
 
@@ -10,12 +11,15 @@ function baumreihe(put: Setzer, area: string, x: number, y: number, dx: number, 
 export function addAusstattung(k: MapKit, width: number, height: number): void {
   const put = ausstattungsSetzer(k, width, height);
 
+  // TB: Kulissen zuerst, damit Bäume und Bänke ihnen ausweichen
+  for (const r of festeKulissen('termstadt')) put('kulisse', r, 0, 'szene');
+
   // x-Platz: Brunnen in der Mitte, Blumenkübel auf den beiden Diagonalen bilden das „x“
   put('brunnen', { x: 2942, y: 1294, w: 52, h: 52 }, 0, 'x-platz');
-  for (const [dx, dy] of [[60, 44], [108, 78], [156, 112]] as const) {
+  for (const [dx, dy] of [[60, 44], [108, 78]] as const) {
     for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) put('blumenkuebel', { x: 2968 + sx * dx - 14, y: 1320 + sy * dy - 10, w: 28, h: 20 }, 0, 'x-platz');
   }
-  for (const [x, y] of [[2748, 1200], [3154, 1200], [2748, 1424], [3154, 1424]] as const) put('bank', { x, y, w: 34, h: 16 }, 0, 'x-platz');
+  put('bank', { x: 3154, y: 1424, w: 34, h: 16 }, 0, 'x-platz');
   for (const [x, y] of [[2746, 1162], [3180, 1162], [2746, 1468], [3180, 1468]] as const) put('laterne', { x, y, w: 10, h: 10 }, 0, 'x-platz');
 
   // Altstadt: Kirchhof, Hinterhof, Grünanlage im Stadtgraben

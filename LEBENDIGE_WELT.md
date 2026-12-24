@@ -210,3 +210,14 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Darstellung:** `begebenheitenView.ts` zeichnet zusätzlich Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer. Je Welt gibt es höchstens einen Hund, der hinterherläuft.
 - **Fortschritt:** Das Abenteuerbuch zählt die Begebenheiten aller sichtbaren Welten; Speicherung in `SPIELSYSTEM.md` 4.2, Version 5.
 - **Akzeptanzkriterien:** AK-IM4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-IM4-2 jede Begebenheit lässt sich ansprechen und abschließen (Unit-Test); AK-IM4-3 Code verlustfrei, ohne solche Begebenheit bitgleich zum vorherigen Aufbau (Unit-Test).
+
+## 14. TB Termstadt spürbar beleben (Game Director 24.12.2026)
+Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, keine XP, keine Änderung an Lehrkräften, Türen, Missionen oder Spielständen.
+
+**Baustein Kulissen:** `src/leben/kulissen.ts` beschreibt Kulissen, Personen mit festem Platz („Statisten“) und Wimpelketten als Daten, je Welt eine Liste (Termstadt: `src/leben/kulissenTermstadt.ts`). Feste Kulissen stehen als Ausstattung `kulisse` in der Kartenquelle, damit Kollision und Erreichbarkeitsprüfungen sie kennen. `src/scenes/leben/kulissenView.ts` malt jedes Bild einmal vor und zeichnet nur im Ausschnitt. Statisten sind nicht ansprechbar.
+
+### 14.1 TB-1 x-Platz und Altstadt
+- **x-Platz:** Wochenmarkt mit sechs Ständen, zwölf Personen unterwegs, drei Cafétische mit Gästen, zwei Bücherkisten am Buchladen, Straßenmusik mit Geige und Akkordeon, zwei Wimpelketten, Wasserspiel im Brunnen. Das „x“ bilden jetzt acht statt zwölf Blumenkübel; drei Bänke weichen den Ständen und Tischen.
+- **Kirchhof:** Trödelmarkt mit drei Decken, zwei Blumenbeete; der Kircheneingang bleibt frei.
+- **Hinterhof:** Hofcafé mit fünf Biertischen unter Lichterketten.
+- **Akzeptanzkriterien:** AK-TB-1 feste Kulissen stehen auf der Karte, alle Orte bleiben erreichbar; AK-TB-2 Statisten stehen nicht in Wänden, vor Türen, Lehrkräften oder Begebenheiten; AK-TB-3 umhergehende Personen meiden Fahrbahnen und Hindernisse (alle drei Unit-Test); AK-TB-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.

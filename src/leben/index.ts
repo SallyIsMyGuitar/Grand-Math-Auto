@@ -6,6 +6,7 @@ import { TierSim, type HerdenSpec, type TierArt, type WesenArt } from './tiere';
 import { ZugSim } from './zug';
 import { FischSim, VogelSim } from './voegel';
 import { STIMMUNG } from './stimmung';
+import { STATISTEN, STATIST_RADIUS } from './kulissen';
 
 export { FeldTraktor } from './traktor';
 export { TierSim, TIER_WERTE, type Tier, type TierArt } from './tiere';
@@ -21,6 +22,8 @@ export class LebenSim {
   readonly tiere: TierSim;
   /** IM-3: Festbesuch und Weinlese in den Welten 3 und 4. */
   readonly personen: TierSim;
+  /** TB: Personen mit festem Platz als unverrückbare Körper. */
+  private readonly statisten: readonly { x: number; y: number; r: number }[];
   /** BE-2: Regionalzug auf dem Bahndamm (null ohne Bahnfläche). */
   readonly zug: ZugSim | null;
   /** BE-3: Vogelschwärme auf Plätzen und Wiesen. */
@@ -36,6 +39,8 @@ export class LebenSim {
     this.traktoren = ost1 && ost2 ? [new FeldTraktor('traktor-acker-ost', vereinige(ost1, ost2))] : [];
     const stimmung = STIMMUNG[spec.id];
     if (stimmung?.acker) this.traktoren.push(new FeldTraktor(`traktor-${spec.id}`, stimmung.acker));
+
+    this.statisten = (STATISTEN[spec.id] ?? []).map(({ x, y }) => ({ x, y, r: STATIST_RADIUS }));
 
     const herden: HerdenSpec[] = [];
     const huegel = terr('gelaende-huegel');
@@ -71,7 +76,7 @@ export class LebenSim {
   }
 
   kreise(): { x: number; y: number; r: number }[] {
-    return [...this.traktoren.flatMap((t) => t.kreise()), ...this.tiere.kreise(), ...this.personen.kreise()];
+    return [...this.traktoren.flatMap((t) => t.kreise()), ...this.tiere.kreise(), ...this.personen.kreise(), ...this.statisten];
   }
 
   rechtecke(): Rect[] {
