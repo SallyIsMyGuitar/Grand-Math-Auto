@@ -12,7 +12,9 @@ export type KulisseArt = 'stand' | 'cafetisch' | 'biertisch' | 'buecherkiste' | 
   // Bahnhofsviertel (TB-3)
   | 'gepaeck' | 'fahrplan' | 'bahnsteiglinie' | 'taxistand' | 'taxi' | 'schach' | 'picknick'
   // Badesee und Stadion (TB-4)
-  | 'strandtuch' | 'sonnenschirm' | 'sandburg' | 'hochsitz' | 'eiswagen' | 'volleyball' | 'volleyballnetz' | 'tribuene';
+  | 'strandtuch' | 'sonnenschirm' | 'sandburg' | 'hochsitz' | 'eiswagen' | 'volleyball' | 'volleyballnetz' | 'tribuene'
+  // Neubausiedlung (TB-5); den Baukran bewegt `wahrzeichen.ts`
+  | 'baukran' | 'rohbau' | 'bagger' | 'erdhaufen' | 'mischer' | 'bauzaun' | 'tischtennis' | 'huepfkasten';
 
 interface ArtWerte {
   /** Sichtbare Fläche (px). */
@@ -58,6 +60,14 @@ export const KULISSE_WERTE: Readonly<Record<KulisseArt, ArtWerte>> = {
   volleyball: { w: 112, h: 208, fest: false },
   volleyballnetz: { w: 112, h: 6, fest: true },
   tribuene: { w: 224, h: 44, fest: true },
+  baukran: { w: 36, h: 36, fest: true },
+  rohbau: { w: 136, h: 84, fest: true },
+  bagger: { w: 60, h: 34, fest: true },
+  erdhaufen: { w: 48, h: 36, fest: true },
+  mischer: { w: 26, h: 24, fest: true },
+  bauzaun: { w: 96, h: 6, fest: true },
+  tischtennis: { w: 44, h: 26, fest: true },
+  huepfkasten: { w: 92, h: 28, fest: false },
   /** Wasserspiel über einem vorhandenen Brunnen. */
   brunnenspiel: { w: 52, h: 52, fest: false },
 };
@@ -80,7 +90,9 @@ export interface Statist {
   readonly y: number;
   readonly blick: 'n' | 'o' | 's' | 'w';
   readonly look: number;
-  readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne';
+  /** Kind: etwas kleiner gezeichnet. */
+  readonly kind?: true;
+  readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne' | 'helm';
 }
 
 /** Wimpelkette von Hauswand zu Hauswand. */

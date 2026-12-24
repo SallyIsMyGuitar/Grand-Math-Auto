@@ -239,3 +239,8 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Badesee:** fünf Sonnenschirme und fünf Strandtücher zwischen den Liegen, zwei Sandburgen, Hochsitz der Wasserwacht, Eiswagen mit Schlange, Beachvolleyball zu viert mit fliegendem Ball, elf Personen unterwegs.
 - **Stadion:** zwei Tribünen mit Publikum, zwei Fahnen, Imbiss am Eingang, Zaungäste. Spielfeld und Fußballer bleiben unverändert.
 - **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB4-1 der Volleyball springt nicht und bleibt im Feld (Unit-Test); AK-TB4-2 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.5 TB-5 Neubausiedlung
+- **Baustelle:** Kran (Technik aus 13.1) zwischen Container und Paletten, Rohbau mit Gerüst, Bagger mit bewegtem Arm, Erdhaufen, Betonmischer, Absperrungen, vier Bauleute mit Helm. Der Ausleger schwenkt nicht über Frau Kehrwert.
+- **Pausenhof:** Tischtennis mit fliegendem Ball, Hüpfkästchen mit den Zahlen 1 bis 10, Schülergruppen, fünf Personen unterwegs. **Spielplatz:** vier Kinder an Sandkasten und Wippe, drei Personen unterwegs.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB5-1 Arm und Ball bewegen sich ohne Sprung (Unit-Test); AK-TB5-2 (manuell, offen) Eindruck auf dem iPad.

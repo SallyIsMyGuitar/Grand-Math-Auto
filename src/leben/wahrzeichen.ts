@@ -101,9 +101,11 @@ export function wahrzeichenVon(spec: WorldSpecV2): Wahrzeichen[] {
       neu(d.id, 'kran', cx, cy, 104, 0xf8b425, von, nach);
     }
   }
-  // TB-2: Fahrgeschäfte des Volksfests
+  // TB: Fahrgeschäfte des Volksfests, Baukran der Neubausiedlung
   for (const [i, q] of (KULISSEN[spec.id] ?? []).entries()) {
     if (q.art === 'riesenrad') neu(`kulisse-${i}`, 'riesenrad', q.x, q.y - 14, 92, 0x8e5cc4);
+    // Vom Container im Norden zu den Paletten im Westen; so schwenkt der Ausleger nicht über Frau Kehrwert
+    if (q.art === 'baukran') neu(`kulisse-${i}`, 'kran', q.x, q.y, 118, 0xf8b425, -Math.PI * 0.58, -Math.PI * 0.99);
     if (q.art === 'karussell') neu(`kulisse-${i}`, 'karussell', q.x, q.y, 74, 0xdc3132);
   }
   return out;

@@ -5,7 +5,7 @@
  */
 import Phaser from 'phaser';
 import { KULISSE_WERTE, KULISSEN, kulisseRect, STATISTEN, WIMPEL, type Kulisse, type KulisseArt, type Statist, type Wimpel } from '../../leben/kulissen';
-import { volleyball } from '../../leben/kulissenBewegung';
+import { baggerarm, tischtennisball, volleyball } from '../../leben/kulissenBewegung';
 import type { Rect } from '../../world/types';
 import { passantBild } from '../pixelArt/passanten';
 import { beruehrt, nurImAusschnitt } from '../sichtpruefung';
@@ -16,6 +16,7 @@ import {
 } from './kulissenVolksfest';
 import { maleBahnsteiglinie, maleFahrplan, maleGepaeck, malePicknick, maleSchach, maleTaxi, maleTaxistand } from './kulissenBahnhof';
 import { maleEiswagen, maleFahne, maleHochsitz, maleSandburg, maleStrandtuch, maleTribuene, maleVolleyball, maleVolleyballfeld, maleVolleyballnetz } from './kulissenBadesee';
+import { maleBagger, maleBaggerarm, maleBauzaun, maleErdhaufen, maleHelm, maleHuepfkasten, maleKransockel, maleMischer, maleRohbau, maleTischtennis } from './kulissenSiedlung';
 import type { KindFactory } from './reaktionenView';
 
 const S = 2;
@@ -24,6 +25,7 @@ const S = 2;
 const MOEBEL_TIEFE = 3;
 const FIGUR_TIEFE = 4;
 const HOCH_TIEFE = 8.5;
+const KIND_GROESSE = 0.84;
 
 /** Warenauslage je Variante: Obst, Käse, Blumen, Brot, Honig, Gemüse. */
 function maleStand(c: Ctx, v: number): void {
@@ -206,6 +208,14 @@ const BILD: Readonly<Partial<Record<KulisseArt, (c: Ctx, v: number, w: number, h
   volleyball: maleVolleyballfeld,
   volleyballnetz: maleVolleyballnetz,
   tribuene: maleTribuene,
+  baukran: maleKransockel,
+  rohbau: maleRohbau,
+  bagger: maleBagger,
+  erdhaufen: maleErdhaufen,
+  mischer: maleMischer,
+  bauzaun: maleBauzaun,
+  tischtennis: maleTischtennis,
+  huepfkasten: maleHuepfkasten,
 };
 /** So weit ragen Schatten und Dächer höchstens über die Fläche einer Kulisse hinaus (px). */
 const BILDRAND = 14;
@@ -229,7 +239,7 @@ export function kulissenMaler(welt: string): ((c: Ctx, box: Rect) => void) | nul
 }
 
 const BLICK: Readonly<Record<Statist['blick'], number>> = { o: 0, s: Math.PI / 2, w: Math.PI, n: -Math.PI / 2 };
-const INSTRUMENT = { geige: maleGeige, akkordeon: maleAkkordeon, ballons: maleBallons, fahne: maleFahne } as const;
+const INSTRUMENT = { geige: maleGeige, akkordeon: maleAkkordeon, ballons: maleBallons, fahne: maleFahne, helm: maleHelm } as const;
 
 type Bewegt = { readonly rahmen: Rect; readonly bewege: (steps: number) => void };
 
@@ -265,6 +275,17 @@ export class KulissenView {
       this.bewegt.push({ rahmen: r, bewege: (steps) => {
         const p = volleyball(steps);
         ball.setPosition(k.x + p.x, k.y + p.y).setScale((1 + p.hoehe * 0.6) / S).setRotation(steps / 20);
+      } });
+    }
+    if (k.art === 'bagger') {
+      const arm = this.bild('baggerarm', k.x - 4, k.y, 104, 26, MOEBEL_TIEFE, maleBaggerarm);
+      this.bewegt.push({ rahmen: { x: r.x - 40, y: r.y - 40, w: r.w + 80, h: r.h + 80 }, bewege: (steps) => void arm.setRotation(baggerarm(steps)) });
+    }
+    if (k.art === 'tischtennis') {
+      const ball = this.bild('tischtennisball', k.x, k.y, 6, 6, FIGUR_TIEFE, (c) => punkt(c, 0, 0, 1.7, '#ffffff', 0.7));
+      this.bewegt.push({ rahmen: r, bewege: (steps) => {
+        const p = tischtennisball(steps);
+        ball.setPosition(k.x + p.x, k.y + p.y);
       } });
     }
     if (k.art === 'brunnenspiel') this.wasserspiel(k, r);
@@ -318,15 +339,17 @@ export class KulissenView {
 
   private statist(s: Statist, i: number, person: KindFactory): void {
     const g = person(s.look).setPosition(s.x, s.y).setDepth(FIGUR_TIEFE);
+    if (s.kind) g.setScale(g.scaleX * KIND_GROESSE);
     const rahmen = { x: s.x - 16, y: s.y - 16, w: 32, h: 32 };
     nurImAusschnitt(g, { x: -16, y: -16, w: 32, h: 32 });
     const ueberKopf = s.tut === 'ballons' || s.tut === 'fahne';
-    const instrument = s.tut ? this.bild(s.tut, s.x, s.y + (ueberKopf ? -24 : 6), ueberKopf ? 52 : 24, ueberKopf ? 52 : 24, ueberKopf ? HOCH_TIEFE : FIGUR_TIEFE + 0.1, INSTRUMENT[s.tut]) : null;
+    const helm = s.tut === 'helm';
+    const instrument = s.tut ? this.bild(s.tut, s.x, s.y + (ueberKopf ? -24 : helm ? -9 : 6), ueberKopf ? 52 : 24, ueberKopf ? 52 : 24, ueberKopf ? HOCH_TIEFE : FIGUR_TIEFE + 0.1, INSTRUMENT[s.tut]) : null;
     this.bewegt.push({
       rahmen,
       bewege: (steps) => {
         if (g instanceof Phaser.GameObjects.Image) g.setFrame(passantBild(BLICK[s.blick], false, 0, steps + i * 23));
-        instrument?.setRotation(Math.sin((steps + i * 40) / 11) * 0.18);
+        if (!helm) instrument?.setRotation(Math.sin((steps + i * 40) / 11) * 0.18);
       },
     });
   }

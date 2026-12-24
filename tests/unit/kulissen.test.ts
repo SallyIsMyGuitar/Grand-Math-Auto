@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GameCore } from '../../src/game/core';
 import { TIER_WERTE } from '../../src/leben';
 import { festeKulissen, KULISSEN, STATISTEN, STATIST_RADIUS } from '../../src/leben/kulissen';
-import { volleyball } from '../../src/leben/kulissenBewegung';
+import { baggerarm, tischtennisball, volleyball } from '../../src/leben/kulissenBewegung';
 import { STIMMUNG } from '../../src/leben/stimmung';
 import { circleOverlapsAny } from '../../src/world/collision';
 import { loadWorld } from '../../src/world/loadWorld';
@@ -64,5 +64,15 @@ describe('Volleyball am Badesee', () => {
       vor = p;
     }
     expect(seiten.has(1) && seiten.has(-1)).toBe(true);
+  });
+});
+
+describe('Baustelle und Pausenhof', () => {
+  it('Baggerarm und Tischtennisball bewegen sich ohne Sprung', () => {
+    for (let s = 1; s < 1200; s++) {
+      expect(Math.abs(baggerarm(s) - baggerarm(s - 1))).toBeLessThan(0.02);
+      const [a, b] = [tischtennisball(s - 1), tischtennisball(s)];
+      expect(Math.hypot(a.x - b.x, a.y - b.y), `Schritt ${s}`).toBeLessThan(3);
+    }
   });
 });
