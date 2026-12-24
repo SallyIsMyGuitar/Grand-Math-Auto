@@ -1998,8 +1998,18 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | ID | Entscheidung | Folge |
 |---|---|---|
 | AL-A1 | Auftrag des Game Directors vom 24.12.2026: Stadtabschnitte der Welten 2 bis 4 immersiver und lebhafter, flüssig wie bisher, kleine PRs. Skizze für Achsenburg mit fünf Paketen vorgelegt, per Karte „Go für alle fünf Pakete“: AL-1 Jahrmarkt und Messe, AL-2 Altstadt und Bahnhof, AL-3 Burgberg und Weinberge, AL-4 Park, Sport und Baggersee, AL-5 Gitterviertel und Gewerbe. Die Fahrgeschäfte sind Kulisse, keine Mitfahrt. | `LEBENDIGE_WELT.md` 14 |
-| AL-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Statisten zählen wie der Festbesuch (IM-3) nicht zum Fußgängerbudget und sind nicht ansprechbar. | `src/world/maps/achsenburg/belebung/`, `src/scenes/leben/kulissenView.ts` |
+| AL-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Statisten zählen wie der Festbesuch (IM-3) nicht zum Fußgängerbudget und sind nicht ansprechbar. | `src/world/maps/achsenburg/belebung/`, `src/scenes/leben/achsenburgView.ts` |
 | AL-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Wochenmarkt ist Kulisse ohne ansprechbare Verkäuferinnen und Verkäufer, damit keine neuen Aufträge entstehen. | `belebung/altstadt.ts` |
 | AL-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Am Winzerhof wird ein „Traubenfest“ mit Traubensaft gefeiert statt eines Weinfests, weil das Spiel sich an Kinder richtet. | `belebung/burgberg.ts` |
 | AL-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Die Spielstandtafel am Sportplatz zeigt fest 2 : 1 und ist nicht mit dem Fußballspiel verbunden. Tore und Spielfläche der Bühne sind begehbar, damit keine Wege zugehen. | `belebung/freizeit.ts` |
 | AL-5 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Vorgärten liegen direkt an der Hauswand und sind begehbar, damit auf den schmalen Grünstreifen niemand hängen bleibt. | `belebung/ostviertel.ts` |
+
+## Anforderungsniveau Termstadt (AT, 24.12.2026)
+Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2 bis 4 dem Niveau der Altersstufe entsprechen. Umsetzung für Termstadt durch Claude nach Prüfung aller 24 Familien `M07-…` gegen die Fachlehrpläne 7 (I und II/III) und die Grundlegenden Inhalte 7 (abgerufen am 24.12.2026). **Noch nicht abgenommen**; für die geänderten Varianten gelten FF-F4 und LA-F1 bis zur Abnahme nicht.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| AT-E1 | Fehlende Grundform ergänzt: Gleichungen, bei denen beide Seiten zuerst zusammengefasst werden (Fachlehrplan 7 LB 4 II/III bzw. LB 6 I; GI 7 II/III S. 13, Beispiel 5x + 6 − 7x = −9 + 3 · 4). Neue Variante `gleichung-zusammenfassen` in `M07-ALG-02` Niveau 2. | `termstadt/terme.ts` |
+| AT-E2 | Rechenschritt statt Ablesen (wie AN-E5): Punkt verschieben mit negativen Koordinaten; Umfang oder Flächeninhalt des Bildrechtecks (`bildrechteck` ersetzt `bildstrecke`); Winkelhalbierendenpaar in zwei Schritten oder über w₁ ⊥ w₂; Umkreis und Inkreis über ein Teildreieck; Koeffizient nur mit ±1 oder negativer Zahl, dazu `gleichartig-erkennen`; bei der indirekten Proportionalität steht die Antwort nicht mehr im Text. | `termstadt/vektoren.ts`, `ortslinien.ts`, `terme.ts`, `zuordnungen.ts`, `ergaenzungen.ts` |
+| AT-E3 | Ohne Taschenrechner (E-07): Kapital aus dem Endbetrag nur mit ganzen Prozentsätzen. | `termstadt/zuordnungen.ts` |
+| AT-E4 | Kontexte (wie AN-E6): „Jugendliche“ statt „Kinder“, Klasse 7a statt 5a, Turnhalle schmücken höchstens 12 Stunden, Ablenker „Endbetrag“ statt „Kontonummer“. | `termstadt/daten.ts`, `zuordnungen.ts` |

@@ -214,7 +214,7 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 ## 14. AL Achsenburg je Stadtabschnitt (Game Director 24.12.2026)
 ### 14.1 Technik
 - **Kulissen:** Lage und Standfläche stehen je Abschnitt in `src/world/maps/achsenburg/belebung/`. Feste Kulissen kommen als Ausstattung `kulisse` in die Kartenquelle und damit in Kollision und Wegeprüfung.
-- **Darstellung:** `src/scenes/leben/kulissenView.ts` mit je einer Malerei pro Art. Was am Boden steht, wird in die Chunk-Texturen gebacken und kostet je Bild nichts. Bewegte Teile sind Canvas-Bilder auf gemeinsamen Bögen und werden nur im Bildausschnitt gezeichnet. Palette v2, keine Asset-Dateien. „Bewegung reduzieren“ hält alles an.
+- **Darstellung:** `src/scenes/leben/achsenburgView.ts` mit je einer Malerei pro Art. Was am Boden steht, wird in die Chunk-Texturen gebacken und kostet je Bild nichts. Bewegte Teile sind Canvas-Bilder auf gemeinsamen Bögen und werden nur im Bildausschnitt gezeichnet. Palette v2, keine Asset-Dateien. „Bewegung reduzieren“ hält alles an.
 - **Statisten:** Personen mit festem Platz und fester Blickrichtung (`TierSim`, Art `statist`) in Schlangen, an Tischen und als Publikum. Sie sind nicht ansprechbar.
 - **Akzeptanzkriterien:** AK-AL-1 jede feste Kulisse steht an ihrem Platz, keine begehbare liegt auf einer Fahrbahn (Unit-Test); AK-AL-2 Statisten stehen frei und verstellen keinen Ort (Unit-Test); AK-AL-3 (manuell, offen) Eindruck und Bildrate auf dem iPad.
 

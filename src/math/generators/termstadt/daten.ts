@@ -18,7 +18,7 @@ interface Reihe {
 
 const REIHEN: readonly Reihe[] = [
   { id: 'weitsprung', text: 'Beim Zielwerfen erreicht eine Gruppe diese Punktzahlen', einheit: null, min: 2, max: 20 },
-  { id: 'schulweg', text: 'So viele Minuten dauert der Schulweg einiger Kinder', einheit: 'min', min: 4, max: 30 },
+  { id: 'schulweg', text: 'So viele Minuten dauert der Schulweg einiger Jugendlicher', einheit: 'min', min: 4, max: 30 },
   { id: 'temperatur', text: 'Das sind die Mittagstemperaturen einiger Tage in °C', einheit: '°C', min: 8, max: 28 },
   { id: 'groesse', text: 'Das sind die Körpergrößen einer Gruppe in cm', einheit: 'cm', min: 148, max: 172 },
   { id: 'buecher', text: 'So viele Bücher haben einige Jugendliche im letzten Jahr gelesen', einheit: null, min: 0, max: 15 },
@@ -116,7 +116,7 @@ function zentralwert(rand: RandomSource, gerade: boolean): ZwDraft {
 }
 
 const HAEUFIG = [
-  { id: 'geschwister', spalte: 'Anzahl der Geschwister', wer: 'Kinder', start: 0, schritt: 1 },
+  { id: 'geschwister', spalte: 'Anzahl der Geschwister', wer: 'Personen', start: 0, schritt: 1 },
   { id: 'noten', spalte: 'Note', wer: 'Arbeiten', start: 1, schritt: 1 },
   { id: 'tore', spalte: 'Tore je Spiel', wer: 'Spiele', start: 0, schritt: 1 },
   { id: 'medien', spalte: 'Ausgeliehene Bücher', wer: 'Personen', start: 1, schritt: 1 },
@@ -171,12 +171,12 @@ function fehlenderWert(rand: RandomSource): ZwDraft {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const STICHPROBEN: readonly { frage: string; gut: string; schlecht: readonly string[]; grund: string }[] = [
-  { frage: 'Eine Schule mit 600 Jugendlichen will das Lieblingsessen in der Mensa ermitteln.', gut: 'aus jeder Klasse 4 ausgeloste Jugendliche', schlecht: ['alle Jugendlichen der Klasse 5a', 'die ersten 30 in der Schlange am Pizzatag', 'alle Mitglieder der Koch-AG'], grund: 'Alle Klassen sind vertreten und das Los entscheidet.' },
+  { frage: 'Eine Schule mit 600 Jugendlichen will das Lieblingsessen in der Mensa ermitteln.', gut: 'aus jeder Klasse 4 ausgeloste Jugendliche', schlecht: ['alle Jugendlichen der Klasse 7a', 'die ersten 30 in der Schlange am Pizzatag', 'alle Mitglieder der Koch-AG'], grund: 'Alle Klassen sind vertreten und das Los entscheidet.' },
   { frage: 'Eine Stadt will wissen, wie oft die Einwohnerinnen und Einwohner Bus fahren.', gut: '500 ausgeloste Personen aus dem Einwohnerverzeichnis', schlecht: ['500 Personen an der Bushaltestelle', '500 Personen im Parkhaus', 'alle Beschäftigten des Busunternehmens'], grund: 'Jede Person hat die gleiche Chance, befragt zu werden.' },
   { frage: 'Ein Verlag fragt, wie viele Bücher Jugendliche im Monat lesen.', gut: 'ausgeloste Jugendliche aus verschiedenen Schulen und Klassen', schlecht: ['Jugendliche in der Stadtbibliothek', 'Jugendliche bei einer Lesenacht', 'die Kinder der Angestellten des Verlags'], grund: 'Vielleser und Wenigleser haben die gleiche Chance, befragt zu werden.' },
   { frage: 'Ein Betrieb will prüfen, wie viele der 10 000 Schrauben eines Tages fehlerhaft sind.', gut: '200 Schrauben, über den ganzen Tag zufällig entnommen', schlecht: ['die ersten 200 Schrauben am Morgen', '200 Schrauben von einer einzigen Maschine', '5 Schrauben, die auffällig glänzen'], grund: 'Die Auswahl ist zufällig, groß genug und über den Tag verteilt.' },
   { frage: 'Eine Zeitung will wissen, welche Sportart in der Region am beliebtesten ist.', gut: '800 zufällig ausgewählte Personen aus der ganzen Region', schlecht: ['800 Personen im Fußballstadion', 'alle Mitglieder des Schwimmvereins', '800 Personen vor der Eissporthalle'], grund: 'Die Befragten sind nicht schon wegen einer Sportart am Ort.' },
-  { frage: 'Der Elternbeirat möchte wissen, wie lange der Schulweg an der Schule dauert.', gut: 'aus jeder Jahrgangsstufe gleich viele ausgeloste Kinder', schlecht: ['alle Kinder, die mit dem Zug kommen', 'die Kinder, die als Erste in der Schule sind', 'die Kinder aus einer einzigen Straße'], grund: 'Kinder mit kurzen und langen Wegen haben die gleiche Chance.' },
+  { frage: 'Der Elternbeirat möchte wissen, wie lange der Schulweg an der Schule dauert.', gut: 'aus jeder Jahrgangsstufe gleich viele ausgeloste Jugendliche', schlecht: ['alle, die mit dem Zug kommen', 'die 20, die morgens als Erste da sind', 'alle, die in derselben Straße wohnen'], grund: 'Jugendliche mit kurzen und langen Wegen haben die gleiche Chance.' },
 ];
 
 function stichprobe(rand: RandomSource): ZwDraft {
@@ -214,7 +214,7 @@ function ausreisser(rand: RandomSource): ZwDraft {
     ['In einer kleinen Firma verdienen fünf Beschäftigte im Monat (in €)', [2600, 2700, 2800, 2900], [9000, 12000, 15000]],
     ['Fünf Jugendliche bekommen im Monat Taschengeld (in €)', [18, 20, 22, 24], [100, 120, 150]],
     ['Fünf Freunde brauchen für den Schulweg (in min)', [6, 8, 9, 10], [60, 70, 75]],
-    ['Fünf Kinder haben im Sommer so viele Bücher gelesen', [1, 2, 3, 4], [30, 40, 45]],
+    ['Fünf Jugendliche haben im Sommer so viele Bücher gelesen', [1, 2, 3, 4], [30, 40, 45]],
   ] as const);
   const g = rand.pick(gross);
   const w = shuffle([...basis, g], rand);

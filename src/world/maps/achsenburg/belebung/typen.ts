@@ -2,7 +2,7 @@ import type { HerdenSpec } from '../../../../leben/tiere';
 
 /**
  * AL – Kulissen Achsenburgs (Game Director 24.12.2026): Fahrgeschäfte, Stände und Kleinteile, die einen Platz lebendig machen.
- * Hier stehen nur Lage und Standfläche; gezeichnet und bewegt werden sie in `src/scenes/leben/kulissenView.ts`. Feste
+ * Hier stehen nur Lage und Standfläche; gezeichnet und bewegt werden sie in `src/scenes/leben/achsenburgView.ts`. Feste
  * Kulissen kommen als Ausstattung `kulisse` in die Kartenquelle und damit in Kollision und Wegeprüfung.
  */
 export const STANDFLAECHE = {

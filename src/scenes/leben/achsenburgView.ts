@@ -75,7 +75,7 @@ function bilderbogen(scene: Phaser.Scene, auftraege: readonly Auftrag[]): Map<st
       x += w;
       zeile = Math.max(zeile, h);
     }
-    const key = `gma-kulissen-${n}`;
+    const key = `gma-achsenburg-${n}`;
     // Beim Neustart der Szene gibt es den Bogen samt Bildern schon.
     const tex = scene.textures.exists(key) ? null : canvasTextur(scene, key, BOGEN, y + zeile, (c) => {
       for (const { a, x: bx, y: by } of platz) {
@@ -109,7 +109,7 @@ function reichweite({ bild, dx = 0, dy = 0, bewege }: Teil): number {
   return Math.hypot(bild[0], bild[1]) / 2 + weg;
 }
 
-export class KulissenView {
+export class AchsenburgView {
   private readonly gruppen: { readonly rahmen: Rect; readonly stuecke: readonly Stueck[]; sichtbar: boolean }[];
   private readonly ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

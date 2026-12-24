@@ -570,7 +570,7 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
       break;
     }
     case 'kulisse':
-      break; // Bild und Bewegung zeichnet die Szene (scenes/leben/kulissenView.ts)
+      break; // Bild und Bewegung zeichnet die Szene (scenes/leben/achsenburgView.ts)
     case 'sandkasten': {
       out.push(rectItem('prop', r, 0x9c7a4f, { stroke: { color: 0x6b4f2f, width: 1 } }));
       out.push(rectItem('prop', { x: r.x + 4, y: r.y + 4, w: r.w - 8, h: r.h - 8 }, 0xe3cf98, { pattern: { kind: 'kies', color: 0xd2bb7c } }));
