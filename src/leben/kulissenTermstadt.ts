@@ -7,7 +7,7 @@ import type { Stimmung } from './stimmung';
 /** Mitten der sechs Marktstände: drei links, drei rechts des Rathausdurchgangs. */
 const STAENDE = [2796, 2856, 2916, 3020, 3080, 3140] as const;
 const MARKT_Y = 1192;
-const CAFE: readonly (readonly [number, number])[] = [[2768, 1396], [2820, 1408], [2904, 1462]];
+const CAFE: readonly (readonly [number, number])[] = [[2768, 1396], [2820, 1408], [2874, 1396]];
 
 const X_PLATZ: readonly Kulisse[] = [
   ...STAENDE.map((x, i): Kulisse => ({ art: 'stand', x, y: MARKT_Y, v: i })),
@@ -90,7 +90,7 @@ export const STATISTEN_TERMSTADT: readonly Statist[] = [
   { x: 2752, y: 1396, blick: 'o', look: 12 },
   { x: 2784, y: 1396, blick: 'w', look: 25 },
   { x: 2820, y: 1392, blick: 's', look: 38 },
-  { x: 2920, y: 1462, blick: 'w', look: 44 },
+  { x: 2890, y: 1396, blick: 'w', look: 44 },
   { x: 3132, y: 1258, blick: 's', look: 52, tut: 'geige' },
   { x: 3156, y: 1260, blick: 's', look: 63, tut: 'akkordeon' },
   { x: 3796, y: 1410, blick: 's', look: 15 },
