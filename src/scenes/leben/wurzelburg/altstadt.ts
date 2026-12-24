@@ -1,48 +1,47 @@
 /** WL-2 – Bewegte Altstadt: Brunnen, Straßenmusik, Wimpel über dem Markt, Wäscheleinen in den Gassen. */
 import { BUNT, F, HAUT, kasten, KONTUR, kreis, linie, OHNE, oval, vieleck, type Ctx } from '../../chunks/kulissen/pinsel';
-import { TIEFE, type Szene } from './buehne';
+import { S, TIEFE, type Szene } from './buehne';
 import { maleNote } from './kirmes';
 
-/** Wasserspiel über einem Brunnen der Karte (52 px). */
+/** Wasserspiel über einem Brunnen der Karte (52 px); Ringe, Tropfen und Strahl sind Bilder, damit sie gebündelt gezeichnet werden. */
 export const brunnen = (x: number, y: number): Szene => ({
   rahmen: { x: x - 34, y: y - 44, w: 68, h: 78 },
   baue: (b) => {
-    const g = b.grafik(TIEFE.sockel);
+    const ringe = [0, 1].map(() => b.bild('brunnenring', 44, 38, TIEFE.sockel, (c) => oval(c, 0, 0, 20, 17, 'rgba(0,0,0,0)', '#e8f6ff', 1.6)).setPosition(x, y + 1));
+    const tropfen = Array.from({ length: 24 }, (_, i) => b.bild(i % 3 ? 'tropfen-blau' : 'tropfen-weiss', 6, 6, TIEFE.sockel, (c) => kreis(c, 0, 0, 1.9, i % 3 ? '#c9edf0' : '#ffffff', OHNE)));
+    const strahl = b.bild('brunnenstrahl', 8, 16, TIEFE.sockel, (c) => oval(c, 0, 0, 2.5, 7, '#ffffff', OHNE)).setAlpha(0.9);
     return (zeit) => {
-      g.clear();
-      for (let k = 0; k < 2; k++) {
+      ringe.forEach((r, k) => {
         const f = ((zeit + k * 45) % 90) / 90;
-        g.lineStyle(1.4, 0xe8f6ff, 0.8 * (1 - f)).strokeEllipse(x, y + 1, 12 + f * 28, 9 + f * 24);
-      }
-      for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) {
+        r.setScale((0.3 + f * 0.7) / S).setAlpha(0.8 * (1 - f));
+      });
+      tropfen.forEach((t, n) => {
+        const [i, k] = [Math.floor(n / 3), n % 3];
         const f = ((zeit + k * 14 + i * 5) % 42) / 42;
         const a = (i / 8) * 2 * Math.PI;
-        g.fillStyle(k ? 0xc9edf0 : 0xffffff, 0.95 - f * 0.4).fillCircle(x + Math.cos(a) * f * 16, y - 6 + Math.sin(a) * f * 13 - Math.sin(f * Math.PI) * 17, 1.9);
-      }
-      g.fillStyle(0xffffff, 0.9).fillEllipse(x, y - 9 - Math.sin(zeit / 9), 5, 14);
+        t.setPosition(x + Math.cos(a) * f * 16, y - 6 + Math.sin(a) * f * 13 - Math.sin(f * Math.PI) * 17).setAlpha(0.95 - f * 0.4);
+      });
+      strahl.setPosition(x, y - 9 - Math.sin(zeit / 9));
     };
   },
 });
 
-/** Wimpelkette von A nach B; steht still und wird nur im Ausschnitt gezeichnet. */
+const WIMPEL_FARBEN = [F.A2, F.N8, F.G3, F.A1, F.A4];
+
+/** Wimpelkette von A nach B; ein kleines Bild je Wimpel statt einer großen, fast leeren Fläche. */
 export function wimpel(x0: number, y0: number, x1: number, y1: number, hang = 18): Szene {
   const ort = (t: number): [number, number] => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * hang];
   return {
     rahmen: { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) + hang + 14 },
     baue: (b) => {
       const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 17);
-      const w = Math.abs(x1 - x0) + 24;
-      const h = Math.abs(y1 - y0) + hang + 32;
-      const [mx, my] = [(x0 + x1) / 2, (y0 + y1 + hang) / 2];
-      b.bild(`wimpel-${x0}-${y0}`, w, h, TIEFE.hoch, (c) => {
-        c.translate(-mx, -my);
-        for (let i = 0; i < n; i++) {
-          const [[ax, ay], [bx, by]] = [ort(i / n), ort((i + 1) / n)];
-          linie(c, ax, ay, bx, by, KONTUR, 1.2);
-          const [px, py] = [(ax + bx) / 2, (ay + by) / 2];
-          vieleck(c, [[px - 5.5, py], [px + 5.5, py], [px, py + 11]], [F.A2, F.N8, F.G3, F.A1, F.A4][i % 5]!, KONTUR, 1);
-        }
-      }).setPosition(mx, my);
+      for (let i = 0; i < n; i++) {
+        const [[ax, ay], [bx, by]] = [ort(i / n), ort((i + 1) / n)];
+        b.bild(`wimpel-${i % 5}`, 22, 26, TIEFE.hoch, (c) => {
+          linie(c, -9.5, 0, 9.5, 0, KONTUR, 1.2);
+          vieleck(c, [[-5.5, 0], [5.5, 0], [0, 11]], WIMPEL_FARBEN[i % 5]!, KONTUR, 1);
+        }).setPosition((ax + bx) / 2, (ay + by) / 2).setRotation(Math.atan2(by - ay, bx - ax));
+      }
       return () => undefined;
     },
   };
