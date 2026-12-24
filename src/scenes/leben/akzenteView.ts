@@ -4,7 +4,7 @@
  * Palette v2, keine Asset-Dateien. „Bewegung reduzieren“ hält alles an.
  */
 import type Phaser from 'phaser';
-import { akzente, turmsprung, type AkzentArt, type Akzente } from '../../leben/akzente';
+import { akzente, froschLage, huhn, turmsprung, type AkzentArt, type Akzente } from '../../leben/akzente';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
 import { PALETTE_V2 as P } from '../chunks/palette';
@@ -277,6 +277,136 @@ function huepfkaestchen(c: Ctx): void {
   });
 }
 
+/** Ineinandergeschobene Einkaufswagen von oben. */
+function einkaufswagen(c: Ctx): void {
+  schatten(c, 2, 3, 24, 7);
+  for (let i = 0; i < 6; i++) {
+    const x = -24 + i * 7;
+    kasten(c, x, -6, 13, 12, 1.5, i === 5 ? P.N6 : P.N5);
+    c.fillStyle = hex(P.R3);
+    c.fillRect(x - 0.5, -6, 1.8, 12);
+  }
+  c.strokeStyle = hex(P.B2);
+  c.lineWidth = 0.6;
+  c.beginPath();
+  for (let y = -3; y < 6; y += 3) {
+    c.moveTo(13, y);
+    c.lineTo(23, y);
+  }
+  c.stroke();
+}
+
+/** Schilfbüschel mit Rohrkolben. */
+function schilf(c: Ctx): void {
+  for (let i = 0; i < 9; i++) {
+    const x = -14 + i * 3.5;
+    const h = 13 + ((i * 7) % 9);
+    c.beginPath();
+    c.moveTo(x, 10);
+    c.quadraticCurveTo(x, 10 - h * 0.6, x + ((i % 3) - 1) * 3, 10 - h);
+    c.strokeStyle = hex(i % 2 ? P.G4 : P.G2);
+    c.lineWidth = 1.8;
+    c.stroke();
+    if (i % 3 === 1) kasten(c, x - 1.3, 10 - h - 1, 2.6, 6, 1.3, P.E1, false);
+  }
+}
+
+function strohballen(c: Ctx): void {
+  schatten(c, 2, 3, 15, 9);
+  kasten(c, -14, -8, 28, 16, 3, P.E4);
+  c.strokeStyle = hex(P.E3);
+  c.lineWidth = 1;
+  c.beginPath();
+  for (let i = 0; i < 7; i++) {
+    c.moveTo(-11 + i * 3.6, -5 + (i % 3) * 3);
+    c.lineTo(-8 + i * 3.6, -4 + (i % 3) * 3);
+  }
+  for (const x of [-6, 6]) {
+    c.moveTo(x, -8);
+    c.lineTo(x, 8);
+  }
+  c.stroke();
+}
+
+/** Verwitterter Stein mit eingemeißelten Zahlen. */
+function grenzstein(c: Ctx): void {
+  schatten(c, 3, 11, 13, 4);
+  kasten(c, -10, -13, 20, 25, 7, P.S3);
+  oval(c, -6, 9, 3.4, 2, P.G3);
+  oval(c, 7, -8, 2.4, 2, P.G4);
+  c.fillStyle = hex(P.N1);
+  c.font = '600 7px "Trebuchet MS", "Verdana", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('17', 0, -4);
+  c.fillText('89', 0, 4);
+}
+
+/** Aussichtsfernrohr auf einem Ständer. */
+function fernrohr(c: Ctx): void {
+  schatten(c, 2, 13, 7, 3);
+  kasten(c, -1.5, -2, 3, 15, 1, P.B1);
+  kasten(c, -5, 11, 10, 3, 1.5, P.B2);
+  c.save();
+  c.translate(0, -5);
+  c.rotate(-0.25);
+  kasten(c, -9, -3.5, 14, 7, 2, P.B3);
+  kasten(c, 4, -4.5, 7, 9, 2, P.B2);
+  kasten(c, -11.5, -2, 3, 4, 1, P.N1);
+  c.restore();
+}
+
+/** Braunes Huhn, Seitenansicht nach rechts. */
+function malHuhn(c: Ctx, pickt: boolean): void {
+  schatten(c, 0, 6, 6, 1.8);
+  c.strokeStyle = hex(P.A6);
+  c.lineWidth = 1;
+  c.beginPath();
+  for (const x of [-1, 1.6]) {
+    c.moveTo(x, 3);
+    c.lineTo(x, 6.4);
+  }
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-3, 0);
+  c.lineTo(-8, -5);
+  c.lineTo(-7, 1);
+  c.closePath();
+  c.fillStyle = hex(P.H1);
+  c.fill();
+  oval(c, 0, 0.6, 5.4, 3.9, P.H2);
+  oval(c, -0.8, 0.6, 3, 2, P.H3);
+  const [kx, ky] = pickt ? [6, 3.4] : [4.6, -4];
+  c.strokeStyle = hex(P.H2);
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(3, -0.5);
+  c.lineTo(kx, ky);
+  c.stroke();
+  oval(c, kx, ky - 1.7, 1.7, 1.2, P.A2);
+  oval(c, kx, ky, 2, 1.9, P.H2);
+  c.beginPath();
+  c.moveTo(kx + 1.6, ky - 0.7);
+  c.lineTo(kx + 4, ky + 0.3);
+  c.lineTo(kx + 1.6, ky + 1);
+  c.closePath();
+  c.fillStyle = hex(P.A1);
+  c.fill();
+  oval(c, kx + 0.6, ky - 0.4, 0.5, 0.5, P.N0);
+}
+
+/** Frosch von schräg oben, Blick nach rechts. */
+function malFrosch(c: Ctx): void {
+  oval(c, -2, 1.6, 4.2, 2, P.G2);
+  oval(c, 0, 0, 4.4, 2.9, P.G4);
+  for (const y of [-2.2, 1]) {
+    oval(c, 2.6, y, 1.5, 1.4, P.G5);
+    oval(c, 3, y, 0.7, 0.7, P.N0);
+  }
+}
+
+const HUEHNER = 4;
+
 interface Bild {
   readonly key: string;
   readonly w: number;
@@ -303,6 +433,11 @@ const BILDER: Readonly<Record<AkzentArt, readonly Bild[]>> = {
   seerosen: [{ key: 'seerosen', w: 48, h: 26, tiefe: BODEN, male: seerosen }],
   sprungturm: [{ key: 'sprungturm', w: 72, h: 128, tiefe: HOCH, male: sprungturm, dy: -58 }],
   huepfkaestchen: [{ key: 'huepfkaestchen', w: 34, h: 124, tiefe: BODEN, male: huepfkaestchen }],
+  einkaufswagen: [{ key: 'einkaufswagen', w: 56, h: 24, tiefe: BODEN, male: einkaufswagen }],
+  schilf: [{ key: 'schilf', w: 40, h: 34, tiefe: BODEN, male: schilf }],
+  strohballen: [{ key: 'strohballen', w: 36, h: 26, tiefe: BODEN, male: strohballen }],
+  grenzstein: [{ key: 'grenzstein', w: 34, h: 34, tiefe: BODEN, male: grenzstein }],
+  fernrohr: [{ key: 'fernrohr', w: 30, h: 36, tiefe: BODEN, male: fernrohr }],
 };
 
 export class AkzenteView {
@@ -310,6 +445,8 @@ export class AkzenteView {
   private readonly brunnen: Phaser.GameObjects.Image | null;
   private readonly wasser: Phaser.GameObjects.Graphics;
   private readonly springer: Phaser.GameObjects.Graphics;
+  private readonly frosch: Phaser.GameObjects.Image | null;
+  private readonly huehner: Phaser.GameObjects.Image[] = [];
   private readonly ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(scene: Phaser.Scene, spec: WorldSpecV2, glatt: boolean) {
@@ -325,6 +462,13 @@ export class AkzenteView {
     this.brunnen = a.brunnen && glatt ? this.brunnenBild(scene, a.brunnen) : null;
     this.wasser = scene.add.graphics().setDepth(BODEN);
     this.springer = scene.add.graphics().setDepth(HOCH + 0.1);
+    const tier = (key: string, male: (c: Ctx) => void): Phaser.GameObjects.Image =>
+      nurImAusschnitt(scene.add.image(0, 0, textur(scene, `gma-akzent-${key}`, 24, 20, male)).setScale(1 / S).setDepth(BODEN + 0.1), umkreis(16));
+    this.frosch = a.frosch ? tier('frosch', malFrosch) : null;
+    if (a.huehner) {
+      textur(scene, 'gma-akzent-huhn-1', 24, 20, (c) => malHuhn(c, true));
+      for (let i = 0; i < HUEHNER; i++) this.huehner.push(tier('huhn-0', (c) => malHuhn(c, false)));
+    }
   }
 
   /** Wimpelkette als ein Bild: hängt durch und wirft keinen Schatten. */
@@ -380,6 +524,17 @@ export class AkzenteView {
     const f = this.springer.clear();
     const turm = this.a.sprungturm;
     if (turm && !this.ruhig && da({ x: turm[0], y: turm[1] - 110, w: 60, h: 110 })) springen(f, g, turm, zeit);
+    const { frosch, huehner } = this.a;
+    if (frosch && this.frosch) {
+      const p = froschLage(zeit, frosch);
+      this.frosch.setPosition(p.x, p.y - p.hoehe).setFlipX(p.blick < 0);
+    }
+    if (huehner && da(huehner)) {
+      this.huehner.forEach((h, i) => {
+        const p = huhn(zeit, i, huehner);
+        h.setPosition(p.x, p.y).setFlipX(p.blick < 0).setTexture(`gma-akzent-huhn-${p.pickt ? 1 : 0}`);
+      });
+    }
   }
 }
 

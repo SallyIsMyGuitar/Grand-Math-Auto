@@ -224,3 +224,7 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Freibad:** Sprungturm mit drei Brettern am Beckenrand; alle zehn Sekunden ein Sprung vom Fünfmeterbrett (`turmsprung`). Wie die Schwimmenden reine Darstellung. Zwei Sonnenschirme.
 - **Schulhof:** aufgemalte Hüpfkästchen von 1 bis 10.
 - **Akzeptanzkriterien:** AK-ZB2-1 Teich im Park, Entdeckungsort frei; Sprung endet im Becken (Unit-Test); AK-ZB2-2 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.3 ZB-3 Gewerbegebiet und grüner Ortsrand
+- **Weiher:** Schilf, Seerosen, ein Frosch springt alle sechs Sekunden aufs andere Blatt (`froschLage`). **Bauernhof:** vier Hühner picken auf dem Hofplatz (`huhn`), Strohballen. **Südhang und Hügel:** Grenzstein und Fernrohr an ihren Orten. **Supermarkt:** Einkaufswagen an der Hauswand.
+- **Akzeptanzkriterien:** AK-ZB3-1 Frosch bleibt im Weiher, Hühner bleiben auf dem Hofplatz und außerhalb der Gebäude (Unit-Test); AK-ZB3-2 (manuell, offen) Eindruck auf dem iPad.
