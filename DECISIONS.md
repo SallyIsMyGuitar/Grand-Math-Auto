@@ -2084,3 +2084,9 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | ID | Entscheidung | Folge |
 |---|---|---|
 | NG-F1 | Game Director am 24.12.2026, 21:17 UTC: „Abgenommen“, als Antwort auf den Hinweis „Offen bleibt deine fachliche Abnahme der neuen Aufgaben“. Das gilt für die Aufgaben aus AT-E1 bis AT-E5 (Termstadt), NA-1 und NA-E6 (Achsenburg), NW-1 (Wurzelburg) und für die Aufgaben der weiteren Geschichten (GE-1), jeweils in der Fassung der Sammelrunde #191. Nicht genannt und weiter offen: Erzähltexte der Geschichten, Ladebildschirm und die Belebung der Welten. | `CURRICULUM_*.md`, `PRUEFVORLAGE_ORTSAUFGABEN.md`, `PRUEFVORLAGE_GESCHICHTEN.md`, `TASKS.md` |
+
+## Ton (TO, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| TO-A1 | Aufträge des Game Directors vom 24.12.2026 (MEZ 25.12.): „Baue mit Suno AI eine Titelmelodie“, „Nun erstelle den Sound für das Spiel. Du hast freie Hand. Arbeite alles selbstständig durch, merge und deploye“ und „Baue mit Suno auch Musik, die du im Spiel benötigst“. | Hebt die Zurückstellung aus L-E7 auf; N91, N95, N96 und Z60 bis Z66 gelten. |
+| TO-1 | Geräusche umgesetzt, **zur Abnahme**. **Von Claude entschieden:** Alle Geräusche werden im Browser berechnet (keine Klangdateien, keine fremden Aufnahmen, keine Ladezeit). Vorgabe an, Schalter auf dem Startbildschirm und im Menü, Einstellung im `sessionStorage` des Tabs. Kein Klang für falsche Antworten (K-K). Bei offenen Aufgaben, Dialogen und im Menü sind Schritte, Motor und Vögel still (Z66, K-K). Phasers Tonmanager bleibt aus (ZH-R08). | `src/ton/`, `WORLD_ZAHLENHEIM.md` 15 |

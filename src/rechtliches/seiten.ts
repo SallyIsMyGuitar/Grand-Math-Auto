@@ -34,7 +34,7 @@ const datenschutz = (): string => `
 <p>Das Spiel wird über GitHub Pages ausgeliefert, einen Dienst von GitHub in den USA. Beim Aufruf überträgt dein Browser technisch notwendige Daten wie die IP-Adresse, den Zeitpunkt und Angaben zum Browser. GitHub speichert die IP-Adresse aus Sicherheitsgründen. Mehr dazu steht in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a> (englisch).</p>
 <p>Das Spiel selbst sendet keine Spieldaten und lädt keine Inhalte von anderen Anbietern.</p>
 <h2>Speicher in deinem Browser</h2>
-<p>Damit dein Fortschritt ein Neuladen übersteht, legt das Spiel ihn im Sitzungsspeicher (sessionStorage) des Tabs ab, ebenso den Stand der Einführung. Diese Daten verlassen dein Gerät nicht. Sie werden gelöscht, wenn du den Tab schließt oder im Menü „Neu beginnen“ bestätigst.</p>
+<p>Damit dein Fortschritt ein Neuladen übersteht, legt das Spiel ihn im Sitzungsspeicher (sessionStorage) des Tabs ab, ebenso den Stand der Einführung und ob du die Geräusche ausgeschaltet hast. Diese Daten verlassen dein Gerät nicht. Sie werden gelöscht, wenn du den Tab schließt oder im Menü „Neu beginnen“ bestätigst.</p>
 <h2>Spielstandscode</h2>
 <p>Der Code enthält nur Spieldaten wie XP, Sterne und das Aussehen der Spielfigur. Er enthält keinen Namen und keine Gerätekennung. Schreib deinen Namen nicht dazu.</p>`;
 

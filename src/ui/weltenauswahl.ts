@@ -11,6 +11,7 @@ import { rechtslinks } from '../rechtliches/links';
 import { BLOCK_WELTEN, WELT_LISTEN, weltBegonnen, decodeProgress, rankFor, starCount, type ProgressState, type ProgressStore } from '../progress';
 import { MAP_REGISTRY, type MapEntry } from '../world/maps';
 import { WELT_IDS, type WeltId } from '../world/welten';
+import { tonSchalter } from '../ton/bedienung';
 import { PORTRAETS } from './portraits';
 
 /** Ereignis, mit dem das Pausemenü die Rückkehr zur Weltenauswahl anfordert (auf der HUD-Wurzel, sprudelnd). */
@@ -92,6 +93,7 @@ export class Weltenauswahl {
           ${fortschritt ? `
           <div class="wa-laden" data-testid="wa-laden">
             <button type="button" class="wa-laden-knopf" data-testid="wa-laden-knopf" aria-expanded="false" aria-controls="wa-laden-form">Spielstand laden</button>
+            ${tonSchalter('wa', 'wa-laden-knopf')}
             <form class="wa-laden-form" id="wa-laden-form" data-testid="wa-laden-form" hidden>
               <label class="wa-sr" for="wa-laden-eingabe">Spielstandscode</label>
               <input id="wa-laden-eingabe" class="wa-laden-eingabe" data-testid="wa-laden-eingabe" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GMA-XXXX-XXXX-XXXX-XXXX-XXXX" />

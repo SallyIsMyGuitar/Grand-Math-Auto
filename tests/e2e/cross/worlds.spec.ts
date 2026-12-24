@@ -110,7 +110,7 @@ test.describe('Zahlenheim mit Chunk-Renderer', () => {
   };
 
   test('Neustart und Zerstören geben alle Chunk-Ressourcen frei; kein AudioContext, keine ausgefilterten Fehler', async ({ page }) => {
-    // Phaser läuft mit `audio.noAudio` (ZH-R08): Es darf kein einziger AudioContext entstehen. Fehler werden in allen
+    // Phaser läuft mit `audio.noAudio` (ZH-R08), Geräusche (TO-1) gibt es im E2E-Build nur mit `?ton=an`: Hier darf kein AudioContext entstehen. Fehler werden in allen
     // Browsern und in allen Phasen (Laden, Neustart, Zerstören, Nachlauf) ohne jede Ausnahme gezählt.
     await installAudioProbe(page);
     const errors = await openGame(page, '?welt=zahlenheim');

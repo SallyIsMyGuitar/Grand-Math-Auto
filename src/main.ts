@@ -9,6 +9,9 @@ import { istNeuesSpiel, ProgressStore, sitzungVerbinden, sitzungWiederherstellen
 import { bilderAnteil, Ladebildschirm, nachDemZeichnen, WELT_SCHRITTE } from './ui/ladebildschirm';
 import { FIGUR_EREIGNIS, Figurenauswahl } from './ui/figurenauswahl';
 import { merkerLoeschen, standLesen } from './tutorial/merker';
+import { tonBedienung } from './ton/bedienung';
+import { tonEinstellungen } from './ton/einstellungen';
+import { Tonwerk } from './ton/tonwerk';
 import { stilWahl } from './scenes/glatt/stil';
 
 function start(): void {
@@ -43,10 +46,13 @@ function start(): void {
   // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
+  // TO-1: Geräusche; im E2E-Build nur mit `?ton=an` (kein AudioContext in den übrigen Tests).
+  const ton = !__GMA_E2E__ || new URLSearchParams(window.location.search).get('ton') === 'an' ? new Tonwerk(tonEinstellungen) : null;
+  tonBedienung(ton);
   const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, karteVon(aktiveWelt), __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined, !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an', {
     bilder: (anteil) => ladebildschirm.fortschritt(bilderAnteil(anteil)),
     fertig: () => ladebildschirm.verbergen(),
-  }));
+  }, ton));
   // FA-1: Figurenauswahl beim Neubeginn (vor dem Tutorial) und über das Menü. Nur im glatten Stil (der Pixel-Stil behält
   // die feste Figur); im E2E-Build nur mit `?figur=an`, damit bestehende Tests ohne das Fenster starten.
   const figurenauswahl = new Figurenauswahl(document.body);

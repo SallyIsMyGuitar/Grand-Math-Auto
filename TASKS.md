@@ -53,7 +53,9 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `LEBENDIGE_WELT.md` 16.5 |
 | Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `LEBENDIGE_WELT.md` 16.6 |
 | Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `LEBENDIGE_WELT.md` 16.7 |
-| Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
+| Abnahme TO-1 | Geräusche am iPad anhören (Lautstärke, Stummschaltung, Ton nach Bildschirmsperre) | `DECISIONS.md` TO-1 |
+| Musik | Titelmelodie und je ein Stück pro Welt mit Suno (TO-A1); wartet auf ein Suno-Konto mit Nutzungsrechten | `DECISIONS.md` TO-A1 |
+| Ortsgeräusche | Zug, Traktor, Wasser, Marktplatz und Verkehr haben noch keinen Ton (Z60) | `WORLD_ZAHLENHEIM.md` 15 |
 
 ## Welt 2 Termstadt
 | Punkt | Worum es geht | Verweis |

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Geräusche (TO-1, 25.12.2026)
+- Neu: Schritte draußen und drinnen, Türen, Ein- und Aussteigen, Fahrradklingel, Motor nach Fahrzeugart und Tempo, Zusammenstoß, gelegentliche Vogelrufe, Tippen auf Schaltflächen, Ansprechen, richtige Lösung, Fund und Etappe, neuer Ort, Stern, geschaffter Auftrag, Rang und Abzeichen.
+- Schalter „Geräusche: an/aus“ auf dem Startbildschirm und im Menü; die Einstellung gilt für den Tab.
+- Die Klänge werden im Browser berechnet: keine Klangdateien, keine zusätzliche Ladezeit. Der Ton beginnt nach der ersten Berührung und ruht, wenn die Seite im Hintergrund ist.
+- E2E-Build: Ton nur mit `?ton=an`.
+
 ## Unveröffentlicht – Sammelrunde Welten, Niveau, Geschichten, Ladebildschirm (24.12.2026)
 - Führt die PRs #163, #165 bis #190 zusammen (Einzelheiten in den Abschnitten darunter).
 - Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt.

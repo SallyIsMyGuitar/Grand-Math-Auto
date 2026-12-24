@@ -29,6 +29,8 @@ Zeichenaufwand und Speicher (ST-1): Neue `Graphics` oder Container in der Welt m
 
 Laden (LB-1): Im Build ersetzt `scripts/viteLadeanzeige.ts` das Modul-Skript in `index.html` durch ein kurzes Skript, das die Programmdateien mit `fetch` liest, den Balken in `#laden` nach Bytes füllt und das Modul danach aus dem Browser-Cache startet. Das `load`-Ereignis der Seite kommt deshalb vor dem Programmstart; Tests warten auf die Weltenauswahl. Beim Betreten einer Welt meldet `GameScene` den Fortschritt über `LadeMeldung` an `src/ui/ladebildschirm.ts`.
 
+Ton (TO-1): `src/ton` erzeugt alle Geräusche mit der Web-Audio-Schnittstelle, ohne Klangdateien und unabhängig von Phaser. `klaenge.ts` beschreibt sie als Daten, `tonwerk.ts` gibt sie aus (ein AudioContext je Seite, erst nach der ersten Bedienung), `anbindung.ts` hört auf Simulationsschritt, Missionen und Fortschritt, `bedienung.ts` enthält die Schalter, `einstellungen.ts` die Ablage im Tab. Steht die Simulation, verstummt der Motor von selbst.
+
 ## Karten
 
 - **Quelle und Ableitungen:** `src/world/spec/` – `WorldSpecV2` (JSON, `schemaVersion: 2`) → `analyzeWorldSpec` (Schema, IDs, Weltgrenzen, Straßenklassen/-breiten, Referenzen, Spawns je Kanal, Wendeflächen, Rasterhinweise) → `deriveGeometry` (Straßenflächen, Gehwege, Poller und Sperrlinien, Collider je Kanal) → `deriveV1View` (`MapData` für `GameCore`, Minimap, HUD) und `deriveRenderModel` (rendererunabhängiges Darstellungsmodell). `loadWorld` wählt anhand von `schemaVersion` zwischen v2-Compiler und dem unveränderten v1-Pfad (`buildWorldMap`, Diedorf).
