@@ -39,7 +39,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen | `LEBENDIGE_WELT.md` 13 |
 | Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen | `LEBENDIGE_WELT.md` 13.2 |
 | Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen | `LEBENDIGE_WELT.md` 13.3 |
-| Abnahme WL-1 bis WL-5 | Belebte Stadtabschnitte Wurzelburgs ansehen, Bildrate auf dem iPad prüfen (Kirmes, Wurzelplatz, Strandbad) | `LEBENDIGE_WELT.md` 14 |
+| Abnahme WL-1 bis WL-6 | Belebte Stadtabschnitte Wurzelburgs ansehen, Bildrate auf dem iPad prüfen (Kirmes, Wurzelplatz, Strandbad) | `LEBENDIGE_WELT.md` 14 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt

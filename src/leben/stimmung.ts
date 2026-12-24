@@ -72,6 +72,9 @@ export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
       { id: 'hafenplatz', art: 'person', anzahl: 6, gebiet: { x: 1500, y: 4990, w: 480, h: 320 } },
       { id: 'strand', art: 'person', anzahl: 8, gebiet: { x: 2816, y: 5100, w: 1700, h: 230 } },
       { id: 'strand-ost', art: 'person', anzahl: 6, gebiet: { x: 4500, y: 5150, w: 1350, h: 190 } },
+      { id: 'bahnhofsplatz', art: 'person', anzahl: 7, gebiet: { x: 6960, y: 3480, w: 560, h: 90 } },
+      { id: 'schulhof', art: 'person', anzahl: 4, gebiet: { x: 2950, y: 4230, w: 250, h: 60 } },
+      { id: 'spielplatz', art: 'person', anzahl: 5, gebiet: { x: 4400, y: 1270, w: 380, h: 240 } },
     ],
     tiere: [
       { id: 'burgente', art: 'ente', anzahl: 6, gebiet: { x: 1300, y: 820, w: 376, h: 56 } },

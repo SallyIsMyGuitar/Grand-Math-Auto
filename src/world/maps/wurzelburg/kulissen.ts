@@ -99,7 +99,31 @@ const SEE = {
   muscheln: { w: 30, h: 24, fest: false },
 } as const satisfies Record<string, Mass>;
 
-export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH, ...SEE } as const satisfies Record<string, Mass>;
+const NEUSTADT = {
+  wartehaus: { w: 98, h: 54, fest: true },
+  bahnhofsuhr: { w: 26, h: 56, fest: true },
+  litfass: { w: 32, h: 46, fest: true },
+  kiosk: { w: 84, h: 64, fest: true },
+  rundbeet: { w: 128, h: 92, fest: true },
+  denkmal: { w: 76, h: 88, fest: true },
+  gepaeck: { w: 36, h: 28, fest: true },
+  briefkasten: { w: 20, h: 32, fest: true },
+  einkaufswagen: { w: 66, h: 28, fest: true },
+  saurier: { w: 114, h: 66, fest: true },
+  theodolit: { w: 28, h: 42, fest: true },
+  huepfspiel: { w: 38, h: 118, fest: false },
+  tischtennis: { w: 66, h: 38, fest: true },
+  korbwand: { w: 38, h: 46, fest: true },
+  trampolin: { w: 56, h: 56, fest: true },
+  pool: { w: 74, h: 52, fest: true },
+  waeschespinne: { w: 48, h: 52, fest: true },
+  grill: { w: 28, h: 32, fest: true },
+  misthaufen: { w: 56, h: 42, fest: true },
+  anhaenger: { w: 78, h: 42, fest: true },
+  gemuesebeet: { w: 62, h: 34, fest: false },
+} as const satisfies Record<string, Mass>;
+
+export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH, ...SEE, ...NEUSTADT } as const satisfies Record<string, Mass>;
 export type Motiv = keyof typeof KULISSEN_MASSE;
 
 /** Stellt Kulissen auf und merkt sich, was keinen Platz fand (Test). Personen und Ziele der Begebenheiten bleiben frei. */
@@ -120,6 +144,16 @@ export class Kulissenbau {
   /** Wie `setze`, aber ein belegter Platz ist kein Fehler (Reihen um Gebäude herum). */
   probiere(motiv: Motiv, x: number, y: number, variant = 0): void {
     if (!this.setze(motiv, x, y, variant)) this.verworfen.pop();
+  }
+
+  /** WL-6: Pool, Trampolin, Grill, Wäsche oder Beet in jedem Garten der Häuserblöcke, dort wo noch Platz ist. */
+  wohngaerten(): void {
+    const arten: readonly Motiv[] = ['pool', 'trampolin', 'waeschespinne', 'grill', 'gemuesebeet'];
+    this.a.gartenflaechen.forEach((r, i) => {
+      const [m, z] = [arten[i % arten.length]!, arten[(i + 3) % arten.length]!];
+      this.probiere(m, r.x + r.w - KULISSEN_MASSE[m].w - 14, r.y + r.h / 2 - 20, i % 8);
+      this.probiere(z, r.x + 14, r.y + r.h - KULISSEN_MASSE[z].h - 12, (i + 3) % 8);
+    });
   }
 
   /** Mehrere Stellen; die Variante zählt mit. */

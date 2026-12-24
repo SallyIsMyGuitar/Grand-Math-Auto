@@ -12,6 +12,8 @@ export function belebeWurzelburg(a: Ausstatter): Kulissenbau {
   windpark(k);
   seehafen(k);
   strandbad(k);
+  neustadt(k);
+  hoefe(k);
   return k;
 }
 
@@ -148,4 +150,34 @@ function strandbad(k: Kulissenbau): void {
   k.streue('strandplatz', { x: 2830, y: 5090, w: 3150, h: 262 }, 104, 0.6, 9);
   k.streue('picknick', { x: 2830, y: 4936, w: 3150, h: 130 }, 190, 0.55, 3);
   k.streue('muscheln', { x: 2810, y: 5300, w: 3180, h: 54 }, 110, 0.6, 6);
+}
+
+/** WL-6: Bahnhofsvorplatz mit Denkmal, Bus und Kiosk; Museum, Vermessungsamt, Post, Supermarkt. */
+function neustadt(k: Kulissenbau): void {
+  k.setze('rundbeet', 7090, 3590);
+  k.setze('denkmal', 7270, 3580);
+  k.setze('rundbeet', 7400, 3590, 2);
+  k.reihe('wartehaus', [6960, 3700], [7440, 3706]);
+  k.reihe('kiosk', [6950, 3420, 0], [7380, 3340, 1]);
+  k.reihe('litfass', [6950, 3560, 0], [7520, 3310, 4]);
+  k.setze('bahnhofsuhr', 7560, 3430);
+  k.reihe('gepaeck', [7540, 3600, 0], [7150, 3460, 2], [7350, 3464, 5], [7560, 3656, 6]);
+  k.setze('saurier', 6127, 3021);
+  k.reihe('theodolit', [5440, 3466], [5500, 3466]);
+  k.reihe('briefkasten', [5830, 3462], [5980, 3462]);
+  k.reihe('einkaufswagen', [6960, 4152], [7270, 4152]);
+  k.reihe('blumenbeet', [6350, 3464, 2], [6480, 3464, 1]);
+}
+
+/** WL-6: Hof Knollinger, Waldschule, Spielplatz und das Leben in den Wohngärten. */
+function hoefe(k: Kulissenbau): void {
+  k.reihe('heuballen', [1150, 3440, 0], [1150, 3480, 1], [1192, 3462, 0], [1150, 3520, 1]);
+  k.setze('misthaufen', 760, 3440);
+  k.setze('anhaenger', 1150, 3330);
+  k.reihe('gemuesebeet', [1150, 3130, 0], [1150, 3176, 1], [1150, 3222, 2]);
+  k.setze('vogelscheuche', 1226, 3170);
+  k.setze('huepfspiel', 2890, 4142);
+  k.reihe('tischtennis', [2980, 4180], [3070, 4180]);
+  k.setze('korbwand', 3150, 4150);
+  k.wohngaerten();
 }

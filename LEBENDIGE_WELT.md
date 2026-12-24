@@ -219,4 +219,6 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **WL-3 Burg und Wurzelwald:** Ritterlager mit fünf Personen, Fackeln, Zugbrücke, Burggraben mit Enten, Lagerfeuer, Glühwürmchen, Fledermäuse; Rauch über etwa jedem dritten Haus mit Schornstein (höchstens 18 Bilder).
 - **WL-4 Schlucht, Steinbruch, Windpark:** Wasserfall, zwei Loren, Baggerarm, drei Drachen, sechs Schafe, Felder.
 - **WL-5 Seehafen und Strandbad:** Fischmarkt, Volleyball zu viert, drei Stehpaddler, Ausflugsdampfer (90 s je Umlauf), 26 Personen an Hafen und Strand.
+- **WL-6 Neustadt und Höfe:** Bahnhofsplatz, Schulhof, sieben Hühner, Gärten mit Pool, Trampolin, Grill, Wäsche oder Beet.
+- **Messung (WL-6, Desktop-Chromium mit Software-Grafik, alle Abschnitte gegen `main` @ `448d45a`):** Grafikspeicher nach einem Rundgang 114,7 statt 110,6 MB; Skriptzeit je Bild an acht Orten im Median 2,2 bis 6,9 ms (vorher 2,0 bis 6,3 ms), Wurzelplatz 5,6 statt 2,3 ms, Kirmes 6,9 statt 6,3 ms.
 - **Akzeptanzkriterien (WL-1):** AK-WL-1 jedes Motiv hat Maße und Bild, die Karte ist gültig (Unit-Test); AK-WL-2 Bewegungen ohne Sprung (Unit-Test); AK-WL-3 Türen, Gärten und Begebenheiten bleiben erreichbar (bestehende Unit-Tests); AK-WL-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.

@@ -67,3 +67,18 @@ export function volleyball(steps: number, orte: readonly (readonly [number, numb
   const [[x0, y0], [x1, y1]] = [orte[von]!, orte[nach]!];
   return { x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, hoehe: Math.sin(f * Math.PI) * 42, schlag: f < 0.25 ? von : nach, sprung: f < 0.25 ? 0.5 + f * 2 : f > 0.75 ? (f - 0.75) * 2 : 0 };
 }
+
+/** Tischtennis: `f` 0–1 über die Platte, `seite` −1–1, `hoehe` mit einem Aufsetzer je Schlag. */
+export function pingpong(steps: number): { f: number; seite: number; hoehe: number } {
+  const p = (((steps % 96) + 96) % 96) / 48;
+  const f = p < 1 ? p : 2 - p;
+  const q = p % 1;
+  return { f, seite: Math.sin(steps / 70), hoehe: Math.abs(Math.cos(q * Math.PI * 1.4)) };
+}
+
+/** Huhn i: läuft auf einer ruhigen Bahn (−1 bis 1) und pickt zwischendurch. */
+export function huhn(steps: number, i: number): { x: number; y: number; links: boolean; picken: number } {
+  const w = steps / (520 + i * 40) + i * 1.9;
+  const pick = Math.sin(steps / 9 + i * 2);
+  return { x: Math.sin(w), y: Math.sin(w * 1.7 + i), links: Math.cos(w) < 0, picken: Math.sin(steps / 130 + i * 1.3) > 0.2 ? Math.max(0, pick) : 0 };
+}

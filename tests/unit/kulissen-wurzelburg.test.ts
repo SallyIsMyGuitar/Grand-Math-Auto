@@ -1,6 +1,6 @@
 // WL: Kulissen Wurzelburgs – jedes Motiv hat ein Bild, alles findet Platz, bewegte Szenen laufen ohne Sprung.
 import { describe, expect, it } from 'vitest';
-import { dampferLage, KETTEN_UMLAUF, kettenkarussell, pendel, SCOOTER, scooter, volleyball } from '../../src/leben/wurzelburg';
+import { dampferLage, huhn, KETTEN_UMLAUF, kettenkarussell, pendel, pingpong, SCOOTER, scooter, volleyball } from '../../src/leben/wurzelburg';
 import { KULISSEN } from '../../src/scenes/chunks/kulissen';
 import { analyzeWorldSpec } from '../../src/world/spec/compile';
 import { buildWurzelburgSpec, letzteKulissen } from '../../src/world/maps/wurzelburg';
@@ -50,6 +50,8 @@ describe('Kulissen Wurzelburg', () => {
       if (a.nachOsten !== b.nachOsten) expect(Math.abs(b.x - a.x)).toBeLessThan(0.01);
       const [v, w] = [volleyball(s, orte), volleyball(s + 1, orte)];
       expect(Math.hypot(v.x - w.x, v.y - v.hoehe - (w.y - w.hoehe))).toBeLessThan(5);
+      expect(Math.abs(pingpong(s + 1).f - pingpong(s).f)).toBeLessThan(0.03);
+      expect(Math.abs(huhn(s, 3).x)).toBeLessThanOrEqual(1);
     }
   });
 });

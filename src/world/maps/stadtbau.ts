@@ -269,6 +269,10 @@ export class Ausstatter {
     return true;
   }
 
+  get gartenflaechen(): readonly RectSpec[] {
+    return this.k.gaerten.map((g) => g.rect);
+  }
+
   /** WL-1: Kulisse mit eigenem Bild. `fest`: Kollision auf der ganzen Fläche oder auf einem Teil davon (relativ zu `rect`). `aufFels`: begehbares Bild darf auf festen Flächen (Fels, Wasser) liegen. */
   kulisse(motiv: string, rect: RectSpec, fest: boolean | RectSpec, variant = 0, aufFels = false): boolean {
     if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > this.k.breite || rect.y + rect.h > this.k.hoehe) return false;
