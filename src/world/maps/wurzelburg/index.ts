@@ -1,6 +1,8 @@
 import type { DecorationSpec, WorldSpecV2 } from '../../spec/types';
 import { Ausstatter, StadtBau } from '../stadtbau';
 import { placesFuer } from '../orteWelten';
+import { belebeWurzelburg } from './belebung';
+import type { Kulissenbau } from './kulissen';
 
 /**
  * Wurzelburg (Welt 4, W4-2): Waldstadt zwischen Burgfelsen und See nach `docs/wurzelburg/stadtplan-skizze.png` und WB-E1.
@@ -261,6 +263,9 @@ const ALTE_WURZEL: DecorationSpec = {
   variant: 2,
 };
 
+/** Ergebnis des letzten Kartenbaus (Test: Was fand keinen Platz?). */
+export let letzteKulissen: Kulissenbau | null = null;
+
 function ausstattung(k: StadtBau): void {
   // Vor dem Ausstatter anlegen und als Ort freihalten: Unter der Krone wächst nichts.
   const a = new Ausstatter(k, [ALTE_WURZEL.rect]);
@@ -277,7 +282,7 @@ function ausstattung(k: StadtBau): void {
   a.put('sandkasten', 4450, 1400, 72, 48);
   a.put('wippe', 4600, 1420, 64, 16);
 
-  for (const [x, y] of [[5480, 2480], [5800, 2230], [5880, 2230], [5820, 2900], [5900, 2900], [6340, 2240], [6380, 2900], [6400, 2560], [6700, 2600]] as const) a.put('marktstand', x, y, 44, 30, (x / 20) % 2);
+  for (const [x, y] of [[5480, 2480], [5800, 2230], [5880, 2230], [5820, 2900], [5900, 2900], [6340, 2240], [6380, 2900]] as const) a.put('marktstand', x, y, 44, 30, (x / 20) % 2);
   for (const [x, y] of [[6700, 860], [6760, 900], [7000, 960], [640, 5080], [700, 5140], [2500, 5220], [6400, 1030]] as const) a.put('container', x, y, 42, 16, (x / 20) % 4);
   for (const [x, y] of [[6840, 560], [7120, 820], [1160, 5080], [2400, 5250]] as const) a.put('palette', x, y, 26, 16);
   for (let i = 0; i < 14; i++) a.put('liege', 2920 + i * 150, 5200 + (i % 3) * 36, 28, 12);
@@ -286,6 +291,7 @@ function ausstattung(k: StadtBau): void {
 
   a.laternen();
   a.gaertenEinrichten();
+  letzteKulissen = belebeWurzelburg(a);
   a.hain({ x: 2800, y: 256, w: 3024, h: 832 }, 84, 0.72);
   a.hain({ x: 304, y: 560, w: 2448, h: 520 }, 128, 0.5);
   a.hain({ x: 2100, y: 304, w: 660, h: 700 }, 110, 0.6);

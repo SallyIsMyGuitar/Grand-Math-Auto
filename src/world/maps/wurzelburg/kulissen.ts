@@ -1,0 +1,65 @@
+import { BEGEBENHEITEN_WURZELBURG } from '../../../leben/begebenheitenWelten';
+import type { RectSpec } from '../../spec/types';
+import type { Ausstatter } from '../stadtbau';
+
+/** Maße der Motive (px). `fest`: ganze Fläche oder Teil davon mit Kollision; `false` = begehbar. */
+interface Mass {
+  readonly w: number;
+  readonly h: number;
+  readonly fest: boolean | RectSpec;
+  /** Darf auf festen Flächen liegen (Fels, Wasser). */
+  readonly aufFels?: true;
+}
+
+const KIRMES = {
+  kettenkarussell: { w: 208, h: 208, fest: true },
+  autoscooter: { w: 270, h: 180, fest: true },
+  schiffschaukel: { w: 184, h: 132, fest: true },
+  festzelt: { w: 330, h: 152, fest: true },
+  biertisch: { w: 64, h: 40, fest: true },
+  bude: { w: 74, h: 66, fest: true },
+  entenangeln: { w: 96, h: 96, fest: true },
+  lukas: { w: 44, h: 104, fest: true },
+  torpfosten: { w: 20, h: 38, fest: true },
+  konfetti: { w: 60, h: 44, fest: false },
+} as const satisfies Record<string, Mass>;
+
+export const KULISSEN_MASSE = { ...KIRMES } as const satisfies Record<string, Mass>;
+export type Motiv = keyof typeof KULISSEN_MASSE;
+
+/** Stellt Kulissen auf und merkt sich, was keinen Platz fand (Test). Personen und Ziele der Begebenheiten bleiben frei. */
+export class Kulissenbau {
+  readonly verworfen: string[] = [];
+
+  constructor(private readonly a: Ausstatter) {}
+
+  setze(motiv: Motiv, x: number, y: number, variant = 0): boolean {
+    const { w, h, fest, aufFels }: Mass = KULISSEN_MASSE[motiv];
+    const rect = { x, y, w, h };
+    const frei = !fest || !FREI.some((f) => f.x < x + w && f.x + f.w > x && f.y < y + h && f.y + f.h > y);
+    const ok = frei && this.a.kulisse(motiv, rect, fest, variant, aufFels);
+    if (!ok) this.verworfen.push(`${motiv} ${x}/${y}`);
+    return ok;
+  }
+
+  /** Mehrere Stellen; die Variante zählt mit. */
+  reihe(motiv: Motiv, ...punkte: readonly (readonly [number, number, number?])[]): void {
+    punkte.forEach(([x, y, v], i) => this.setze(motiv, x, y, v ?? i % 10));
+  }
+
+  /** Lockere Streuung von Kleinteilen; was keinen Platz findet, entfällt. */
+  streue(motiv: Motiv, r: RectSpec, abstand: number, dichte: number, varianten = 4): void {
+    const { w, h, fest, aufFels }: Mass = KULISSEN_MASSE[motiv];
+    for (let j = 0, y = r.y; y + h <= r.y + r.h; y += abstand, j++) {
+      for (let i = 0, x = r.x + (j % 2) * (abstand / 2); x + w <= r.x + r.w; x += abstand, i++) {
+        const s = (Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663)) >>> 0;
+        if ((s % 1000) / 1000 >= dichte) continue;
+        const [px, py] = [Math.min(x + ((s >>> 10) % 30), r.x + r.w - w), Math.min(y + ((s >>> 15) % 30), r.y + r.h - h)];
+        if (fest && FREI.some((f) => f.x < px + w && f.x + f.w > px && f.y < py + h && f.y + f.h > py)) continue;
+        this.a.kulisse(motiv, { x: px, y: py, w, h }, fest, (s >>> 5) % varianten, aufFels);
+      }
+    }
+  }
+}
+
+const FREI: readonly RectSpec[] = BEGEBENHEITEN_WURZELBURG.flatMap((b) => [b.person, b.ziel]).map((p) => ({ x: p.x - 28, y: p.y - 28, w: 56, h: 56 }));

@@ -4,6 +4,7 @@ import { pixelTile } from './pixelTiles';
 import { PIXEL_DEKO, zeichneDeko, zeichneSchild } from './pixelDeko';
 import { PALETTE_V2, naechste } from './palette';
 import { GLATT_SCHATTEN, paintGlattItem } from './glattPainter';
+import { maleKulisse } from './kulissen';
 import type { Rect } from '../../world/types';
 
 /** Der vom Painter benötigte Ausschnitt der Canvas-2D-API (für Tests ersetzbar). */
@@ -108,6 +109,7 @@ function pixelUfer(ctx: PaintContext, b: Rect, breite: number): void {
 }
 
 function paintItem(ctx: PaintContext, item: RenderItem, box: Rect, stil: ChunkStil = 'klassisch'): void {
+  if (item.deko?.motiv && maleKulisse(ctx, item.deko.motiv, item.deko.box, item.deko.variante)) return;
   if (stil === 'pixel') {
     paintPixelItem(ctx, item, box);
     return;

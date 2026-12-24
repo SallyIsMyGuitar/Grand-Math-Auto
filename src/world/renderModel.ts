@@ -52,7 +52,7 @@ export interface RenderItem {
    * Elemente eines Objekts tragen dieselbe Art, Variante und Box; `teil` zählt sie ab 0. Ein Renderer mit eigener
    * Grafik für die Art zeichnet sie einmal beim Teil 0 und überspringt die übrigen; sonst gelten die Elemente wie bisher.
    */
-  deko?: { art: string; variante: number; box: { x: number; y: number; w: number; h: number }; teil: number };
+  deko?: { art: string; variante: number; box: { x: number; y: number; w: number; h: number }; teil: number; motiv?: string };
 }
 
 export interface RenderModel {

@@ -1,0 +1,44 @@
+/**
+ * WL – Bewegte Szenen Wurzelburgs. Reine Daten und Bewegungsformeln: Alles hängt nur von den Simulationsschritten ab
+ * (kein Zufall), steht in Pausen still und hat keine Kollision; feste Sockel liefert die Karte (`maps/wurzelburg/belebung.ts`).
+ */
+
+/** Umlauf des Kettenkarussells (Schritte) mit Anfahren und Auslaufen. */
+export const KETTEN_UMLAUF = 60 * 40;
+
+/** Drehwinkel und Schwung (0 = Sitze hängen, 1 = volle Fahrt) des Kettenkarussells. */
+export function kettenkarussell(steps: number): { winkel: number; schwung: number } {
+  const t = (((steps % KETTEN_UMLAUF) + KETTEN_UMLAUF) % KETTEN_UMLAUF) / KETTEN_UMLAUF;
+  // 10 % Halt, 20 % Anfahren, 50 % Fahrt, 20 % Auslaufen; die Winkelgeschwindigkeit ist das Trapez, der Winkel sein Integral.
+  const [a, b, c] = [0.1, 0.3, 0.8];
+  const schwung = t < a ? 0 : t < b ? (t - a) / (b - a) : t < c ? 1 : (1 - t) / (1 - c);
+  const weg = t < a ? 0 : t < b ? (t - a) ** 2 / (2 * (b - a)) : t < c ? (b - a) / 2 + (t - b) : (b - a) / 2 + (c - b) + (1 - c) / 2 - (1 - t) ** 2 / (2 * (1 - c));
+  // Ganze Zahl von Umdrehungen, damit der Umlauf ohne Sprung schließt.
+  return { winkel: (weg / 0.7) * 2 * Math.PI * 7, schwung };
+}
+
+export const SCOOTER = 6;
+/** Autoscooter i auf seiner Bahn (Mitte 0|0, Halbachsen a und b); alle fahren im selben Sinn und behalten Abstand. */
+export function scooter(steps: number, i: number, a: number, b: number): { x: number; y: number; winkel: number } {
+  const ort = (s: number): [number, number] => {
+    const p = (s / (60 * 13)) * 2 * Math.PI + (i / SCOOTER) * 2 * Math.PI;
+    const q = 0.8 + 0.2 * Math.sin(p * 3 + 1);
+    return [Math.cos(p) * a * q, Math.sin(p) * b * q];
+  };
+  const [x, y] = ort(steps);
+  const [x1, y1] = ort(steps + 4);
+  return { x, y, winkel: Math.atan2(y1 - y, x1 - x) };
+}
+
+/** Schiffschaukel: Ausschlag (rad) mit auf- und abschwellender Weite. */
+export const schiffsWinkel = (steps: number): number => Math.sin(steps / 48) * (0.32 + 0.3 * Math.sin(steps / 620));
+
+/** Hau den Lukas: Höhe des Schlittens (0 unten, 1 Glocke); jeder dritte Schlag trifft. */
+export function lukasHoehe(steps: number): { hoehe: number; treffer: boolean } {
+  const T = 300;
+  const n = Math.floor(steps / T);
+  const max = [0.55, 0.8, 1][((n % 3) + 3) % 3]!;
+  const t = (steps - n * T) / 90;
+  const hoehe = t >= 2 ? 0 : max * (1 - (t - 1) ** 2);
+  return { hoehe, treffer: max === 1 && t > 0.9 && t < 2.6 };
+}

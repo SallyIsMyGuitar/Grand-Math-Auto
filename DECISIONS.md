@@ -1993,3 +1993,9 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | ID | Entscheidung | Folge |
 |---|---|---|
 | IP-F1 | Der Game Director hat die Vorabfassung `1.0.0-rc.1` auf dem iPad getestet: „iPad Tests waren gut“ (24.12.2026). Damit gelten die offenen iPad-Prüfpunkte aus `RELEASE_CHECKLISTE.md` Abschnitt 3 und `TASKS.md` als erledigt. Die Rückmeldung ist pauschal; Einzelbefunde, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Gestalterische Abnahmen, Praxistest mit Klassen sowie Datenschutz und Recht bleiben offen. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
+
+## Wurzelburg je Stadtabschnitt beleben (24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| WL-A0 | Auftrag des Game Directors vom 24.12.2026: Jede Spielwelt Abschnitt für Abschnitt ansehen und lebhafter machen, Jahrmarkt mit Fahrgeschäften, belebte Plätze; bei den Welten 2 bis 4 darf mehr geändert werden, Laden und Bildrate bleiben flüssig, lieber kleine Merges. Hier: Welt 4 in den Paketen WL-1 bis WL-6. | `LEBENDIGE_WELT.md` 14 |
+| WL-A1 | Technik, **von Claude gewählt**: Ruhende Kulissen werden in die Kartenkacheln gemalt, bewegte Szenen bei der ersten Sichtbarkeit gebaut. Keine Bilddateien. Mathematik, Aufträge und Wege bleiben unverändert. | `src/scenes/chunks/kulissen/`, `src/scenes/leben/wurzelburg/` |

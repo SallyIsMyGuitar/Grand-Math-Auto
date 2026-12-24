@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Wurzelburg lebhafter (WL-1, 24.12.2026)
+- WL-1 Kirmesplatz: Kettenkarussell, Autoscooter, Schiffschaukel, Hau den Lukas, Entenangeln, Festzelt mit Biertischen, bunte Buden und ein Eingangstor.
+- WL-1 Technik: Ruhende Kulissen stecken in den Kartenkacheln, bewegte Szenen entstehen erst, wenn sie ins Bild kommen.
+
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
 - Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.
 

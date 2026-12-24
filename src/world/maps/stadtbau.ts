@@ -269,6 +269,26 @@ export class Ausstatter {
     return true;
   }
 
+  /** WL-1: Kulisse mit eigenem Bild. `fest`: Kollision auf der ganzen Fläche oder auf einem Teil davon (relativ zu `rect`). `aufFels`: begehbares Bild darf auf festen Flächen (Fels, Wasser) liegen. */
+  kulisse(motiv: string, rect: RectSpec, fest: boolean | RectSpec, variant = 0, aufFels = false): boolean {
+    if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > this.k.breite || rect.y + rect.h > this.k.hoehe) return false;
+    const belegt = !aufFels ? this.belegt : this.belegt.filter((b) => !this.k.terrain.some((t) => t.solid && t.rect === b));
+    if (belegt.some((b) => ueberlappt(rect, b))) return false;
+    if (fest && this.freihalten.some((g) => ueberlappt(rect, g))) return false;
+    this.n += 1;
+    this.k.decorations.push({
+      id: `ausst-kulisse-${String(this.n).padStart(4, '0')}`,
+      kind: 'kulisse',
+      motiv,
+      rect: { ...rect },
+      channel: fest ? 'beide' : 'keiner',
+      variant,
+      ...(typeof fest === 'object' ? { collider: { x: rect.x + fest.x, y: rect.y + fest.y, w: fest.w, h: fest.h } } : {}),
+    });
+    this.belegt.push({ ...rect });
+    return true;
+  }
+
   baum(x: number, y: number, groesse = 26): boolean {
     const arten = BAUWEISE[this.k.stil].baeume;
     return this.put('baum', x, y, groesse, groesse, arten[streuung(`${x}/${y}`) % arten.length]!);

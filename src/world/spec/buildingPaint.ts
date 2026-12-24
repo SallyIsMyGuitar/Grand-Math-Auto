@@ -646,6 +646,10 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
       }
       break;
     }
+    case 'kulisse':
+      // Ersatzdarstellung für Pläne; im Spiel malt `src/scenes/chunks/kulissen` das Bild.
+      out.push(rectItem('prop', r, 0xa87c4e, { stroke: { color: 0x2e2c36, width: 1 } }));
+      break;
     default: {
       const never: never = d.kind;
       void never;
@@ -654,7 +658,7 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
   }
   // O-2: Darstellungshinweis für Renderer mit eigener Grafik (Pixel-Art); die Elemente selbst bleiben unverändert.
   const box = { x: r.x, y: r.y, w: r.w, h: r.h };
-  return out.map((item, teil) => ({ ...item, deko: { art: d.kind, variante: v, box, teil } }));
+  return out.map((item, teil) => ({ ...item, deko: { art: d.kind, variante: v, box, teil, ...(d.motiv ? { motiv: d.motiv } : {}) } }));
 }
 
 /** Markierungsfarben der Ortsarten (Farbe ist nie das einzige Merkmal: Form und Größe unterscheiden ebenfalls). */

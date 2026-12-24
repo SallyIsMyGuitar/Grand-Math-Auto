@@ -271,10 +271,12 @@ export type DecorationKind =
   | 'lastkahn'
   | 'muehlrad'
   /** Sockel eines Hafenkrans; der Ausleger bewegt sich in der Szene (IM-1). */
-  | 'hafenkran';
+  | 'hafenkran'
+  /** Kulisse mit eigenem Bild: `motiv` wählt den Maler in `src/scenes/chunks/kulissen` (WL-1). */
+  | 'kulisse';
 export const DECORATION_KINDS: readonly DecorationKind[] = [
   'baum', 'strauch', 'laterne', 'bank', 'marktstand', 'brunnen', 'blumenkuebel', 'fahrradstaender', 'sporttor',
-  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach', 'lastkahn', 'muehlrad', 'hafenkran',
+  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach', 'lastkahn', 'muehlrad', 'hafenkran', 'kulisse',
 ];
 /** Ausstattung, die im Wasser liegen darf; die Kollision bleibt die der Wasserfläche. */
 export const WASSER_AUSSTATTUNG: readonly DecorationKind[] = ['lastkahn', 'muehlrad', 'hafenkran'];
@@ -299,6 +301,8 @@ export interface DecorationSpec {
   collider?: RectSpec;
   /** Farbvariante 0–9 (deterministisch, rein darstellend). Bäume: 6 Zypresse, 7 Obstblüte, 8 Herbstlaub, 9 Blutbuche. */
   variant?: number;
+  /** Nur `kulisse`: Name des Bildes. */
+  motiv?: string;
 }
 
 /**

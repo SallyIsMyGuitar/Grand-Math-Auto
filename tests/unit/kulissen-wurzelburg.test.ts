@@ -1,0 +1,35 @@
+// WL: Kulissen Wurzelburgs – jedes Motiv hat ein Bild, alles findet Platz, bewegte Szenen laufen ohne Sprung.
+import { describe, expect, it } from 'vitest';
+import { KETTEN_UMLAUF, kettenkarussell, SCOOTER, scooter } from '../../src/leben/wurzelburg';
+import { KULISSEN } from '../../src/scenes/chunks/kulissen';
+import { analyzeWorldSpec } from '../../src/world/spec/compile';
+import { buildWurzelburgSpec, letzteKulissen } from '../../src/world/maps/wurzelburg';
+import { KULISSEN_MASSE } from '../../src/world/maps/wurzelburg/kulissen';
+
+describe('Kulissen Wurzelburg', () => {
+  const spec = buildWurzelburgSpec();
+
+  it('jedes Motiv hat Maße und ein Bild', () => {
+    for (const m of Object.keys(KULISSEN_MASSE)) expect(KULISSEN[m], m).toBeTypeOf('function');
+  });
+
+  it('die Karte ist gültig und fast alle gesetzten Kulissen stehen', () => {
+    expect(analyzeWorldSpec(spec).errors).toEqual([]);
+    // Neue Begebenheiten dürfen einzelne Kulissen verdrängen.
+    expect(letzteKulissen!.verworfen.length, letzteKulissen!.verworfen.join(', ')).toBeLessThanOrEqual(3);
+  });
+
+  it('Kettenkarussell schließt ohne Sprung, Autoscooter behalten Abstand', () => {
+    const voll = 14 * Math.PI;
+    expect(kettenkarussell(KETTEN_UMLAUF - 1).winkel).toBeCloseTo(voll, 3);
+    for (let s = 1; s < KETTEN_UMLAUF; s++) {
+      const d = kettenkarussell(s).winkel - kettenkarussell(s - 1).winkel;
+      expect(d).toBeGreaterThanOrEqual(0);
+      expect(d).toBeLessThan(0.04);
+    }
+    for (let s = 0; s < 780; s += 5) {
+      const w = Array.from({ length: SCOOTER }, (_, i) => scooter(s, i, 100, 50));
+      w.forEach((a, i) => w.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(26)));
+    }
+  });
+});

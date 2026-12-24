@@ -210,3 +210,9 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Darstellung:** `begebenheitenView.ts` zeichnet zusätzlich Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer. Je Welt gibt es höchstens einen Hund, der hinterherläuft.
 - **Fortschritt:** Das Abenteuerbuch zählt die Begebenheiten aller sichtbaren Welten; Speicherung in `SPIELSYSTEM.md` 4.2, Version 5.
 - **Akzeptanzkriterien:** AK-IM4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-IM4-2 jede Begebenheit lässt sich ansprechen und abschließen (Unit-Test); AK-IM4-3 Code verlustfrei, ohne solche Begebenheit bitgleich zum vorherigen Aufbau (Unit-Test).
+
+## 14. WL Wurzelburg je Stadtabschnitt (Game Director 24.12.2026)
+- **Kulissen (WL-1):** Ausstattungsart `kulisse` mit `motiv`. Maße und Platzsuche in `src/world/maps/wurzelburg/kulissen.ts`, Orte in `belebung.ts`, Bilder in `src/scenes/chunks/kulissen/`. Sie werden in die Kartenkacheln gemalt und kosten weder Zeichenaufrufe noch eigenen Grafikspeicher.
+- **Bewegte Szenen (WL-1):** `src/scenes/leben/wurzelburg/`, Formeln in `src/leben/wurzelburg.ts`. Eine Szene entsteht erst, wenn sie zum ersten Mal ins Bild kommt, und läuft nur, solange sie sichtbar ist. „Bewegung reduzieren“ hält sie an. Keine Kollision, kein Zufall.
+- **WL-1 Kirmesplatz:** Kettenkarussell mit Anfahren und Auslaufen (40 s), Autoscooter mit sechs Wagen, Schiffschaukel, Hau den Lukas, Entenangeln, Festzelt.
+- **Akzeptanzkriterien (WL-1):** AK-WL-1 jedes Motiv hat Maße und Bild, die Karte ist gültig (Unit-Test); AK-WL-2 Bewegungen ohne Sprung (Unit-Test); AK-WL-3 Türen, Gärten und Begebenheiten bleiben erreichbar (bestehende Unit-Tests); AK-WL-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.
