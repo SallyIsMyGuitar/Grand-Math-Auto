@@ -3,13 +3,13 @@
  * abgerundete Ecken an Gebäuden und Plätzen, Bäume mit Verlauf, moderne Schilder. Gleiche Elemente und Lage wie die
  * übrigen Stile (Darstellungsmodell unverändert); Kollision und Kartendaten bleiben unberührt.
  */
+import { hex } from '../grundformen';
 import type { RenderItem } from '../../world/renderModel';
 import type { Rect } from '../../world/types';
 import type { PaintContext } from './chunkPainter';
 import { glattTile, KACHEL_AUFLOESUNG } from './glattTiles';
 import { naechste, PALETTE_V2 } from './palette';
 
-const hex = (c: number): string => `#${(c & 0xffffff).toString(16).padStart(6, '0')}`;
 const P = PALETTE_V2;
 
 /** Weicher Schlagschatten nach Südosten (Gebäude, Bäume). */

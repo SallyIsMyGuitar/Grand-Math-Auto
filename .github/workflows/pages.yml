@@ -53,7 +53,7 @@ jobs:
   build:
     name: Regulärer Produktions-Build
     needs: gate
-    # Gleiche Runner-Version wie der Job `checks` in ci.yml: ImageMagick 6 kommt aus deren Paketquellen.
+    # Gleiche Runner-Version wie der Job `unit` in ci.yml: ImageMagick 6 kommt aus deren Paketquellen.
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -70,7 +70,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # ImageMagick 6 wie im Job `checks` in ci.yml: `npm test` liest PNG-Dateien damit (Asset-Pipeline, Porträts).
+      # ImageMagick 6 wie im Job `unit` in ci.yml: `npm test` liest PNG-Dateien damit (Asset-Pipeline, Porträts).
       - name: ImageMagick 6 bereitstellen und prüfen
         run: |
           sudo apt-get update -q
@@ -85,7 +85,7 @@ jobs:
           echo "Node.js: $(node --version)"
           dpkg-query -W -f='${Package} ${Version}\n' imagemagick imagemagick-6.q16 libpng16-16t64 zlib1g
       - run: npm run typecheck
-      # Ein einziger Vitest-Worker, identisch zum Job `checks` in ci.yml: Die rechenintensiven
+      # Ein einziger Vitest-Worker, identisch zum Job `unit` in ci.yml: Die rechenintensiven
       # Generator- und Hinweisprüfungen (u. a. M06-PROP-02 Stufe 2) liefen unter CI-Last
       # ressourcenabhängig in das Zeitlimit (Lauf 47696243140, Commit a09fe33). Unverändert
       # bleiben Testcode, Zeitlimits und Retry-Konfiguration; nur die Parallelität dieses Schritts.

@@ -1,5 +1,6 @@
-// Szenen der Welten 2 bis 4 (OA-1): Sachkontexte für die Personen in Termstadt, Achsenburg und Wurzelburg, deren Gebäude keine
-// Szene aus Zahlenheim teilt. Zuordnung in `src/interiors/orteTermstadt.ts` und `orteWelten.ts` (Spalte „Szene“).
+// Szenen der Welten 2 und 3 (OA-1): Sachkontexte für die Personen in Termstadt und Achsenburg, deren Gebäude keine Szene aus
+// Zahlenheim teilt; Wurzelburg hat einen eigenen Katalog (`katalogWurzelburg.ts`).
+// Die Kataloge `katalogTermstadt.ts` und `katalogAchsenburg.ts` übernehmen daraus je Person eine Familie.
 // Regeln wie in `katalog.ts`: Zahlen, Antwortform und Rechenweg kommen unverändert aus den abgenommenen Generatorfamilien
 // (Niveau 1); nur Sachtext, Dinge und Längeneinheit gehören zum Ort. Texte abgenommen (OA-F1, 23.12.2026).
 
@@ -120,12 +121,6 @@ const bootsbau = szene('Bootsbau und Bootshaus', {
     verteilen: () => null,
   })),
 });
-
-/** Wasserstand gegenüber der Nullmarke in Zentimetern. */
-const pegel = (ort: string): Einkleider =>
-  ganzzahl(skala(-60, 100,
-    (a, b) => `${ort} steht das Wasser bei ${vz(a)} cm auf der Messlatte; 0 cm ist die Nullmarke. Dann ${b > 0 ? 'steigt' : 'sinkt'} es um ${Math.abs(b)} cm. Bei welcher Zahl steht es jetzt? Gib den Stand in cm mit Vorzeichen an, falls er negativ ist.`,
-    (a, b) => `${ort} stand das Wasser am Morgen bei ${vz(a)} cm und am Abend bei ${vz(b)} cm auf der Messlatte. Um wie viele Zentimeter stand es am Morgen höher?`));
 
 const wasserturm = szene('Wasserturm', {
   'M05-GRO-02': umrechnen([
@@ -519,200 +514,10 @@ const uhrwerk = szene('Uhrwerk im Rathausturm', {
   'M05-WIN-01': satz('Die beiden Zeiger der Turmuhr bilden einen Winkel. Die Skizze zeigt ihn.', 'Frau Unruh zeichnet die Stellung zweier Uhrzeiger auf.'),
 });
 
-// ---------------------------------------------------------------------------
-// Wurzelburg
-// ---------------------------------------------------------------------------
-
-const torwache = szene('Torwache', {
-  'M05-DAT-01': umbenennen({ freibad: { einleitung: 'Herr Hellebarde hat eine Woche lang am Tor gezählt.', ersatz: [['Besucher im Freibad', 'Besucher am Burgtor']] } }),
-  'M05-INT-01': ganzzahl(skala(-20, 30,
-    (a, b) => `Am Burgtor hängt ein Thermometer. Es zeigt ${vz(a)} °C. Dann ${b > 0 ? 'steigt' : 'fällt'} die Temperatur um ${Math.abs(b)} °C. Wie viel Grad zeigt es danach?`,
-    (a, b) => `Am Burgtor waren es mittags ${vz(a)} °C und nachts ${vz(b)} °C. Um wie viel Grad war es mittags wärmer?`)),
-});
-
-const hoehle = szene('Tropfsteinhöhle', {
-  'M05-GRO-02': umrechnen([
-    { einheiten: laengen, bereich: [10, 3000, 'mm'], satz: (a) => `Ein Tropfstein ist ${a} lang.` },
-    { einheiten: ['m', 'km'], bereich: [100, 5000, 'm'], satz: (a) => `Der Höhlengang ist ${a} lang.` },
-    { einheiten: zeit, bereich: [1, 180, 'min'], satz: (a) => `Eine Führung durch die Höhle dauert ${a}.` },
-    { einheiten: hohl, bereich: [100, 10000, 'mℓ'], satz: (a) => `In einem Becken haben sich ${a} Tropfwasser gesammelt.` },
-  ]),
-  'M05-GRO-03': rechnen([
-    {
-      einheiten: ['mm', 'cm', 'dm', 'm'],
-      bereich: [5, 20000, 'mm'],
-      summe: (a, b) => `Von der Decke hängt ein ${a} langer Tropfstein, vom Boden wächst ihm einer mit ${b} entgegen. Wie lang sind beide zusammen?`,
-      differenz: (a, b) => `Zwei Tropfsteine sind ${a} und ${b} lang. Wie groß ist der Unterschied?`,
-      vielfaches: (a, f) => `Ein Geländerstück am Höhlenweg ist ${a} lang. Wie lang sind ${f} gleiche Stücke hintereinander?`,
-      teilung: (a, d) => `Ein Seil von ${a} Länge wird in ${d} gleich lange Stücke geteilt, um den Höhlenweg abzusperren. Wie lang ist ein Stück?`,
-    },
-  ]),
-});
-
-const wurzelkammer = szene('Wurzelkammer', {
-  'M05-KOM-01': kombinieren({
-    person: 'Herr Maulwurf',
-    tun: 'einen Weg aus einem Gang und einem Ausgang wählen',
-    stufen: [stufe('Gang', 'Gänge', 'Lehmgang', 'Steingang', 'Moosgang', 'Sandgang'), stufe('Ausgang', 'Ausgänge', 'Eiche', 'Buche', 'Tanne', 'Birke', 'Ahorn')],
-  }),
-  'M05-INT-02': vorrat('der Eichelvorrat', 'Eicheln', (n, k) => `${n} Eichhörnchen holen je ${stk(k, 'Eichel', 'Eicheln')} aus der Wurzelkammer.`),
-});
-
-const kran = szene('Kran im Steinbruch', {
-  'M05-INT-01': ganzzahl(skala(-40, 60,
-    (a, b) => `Der Kranhaken hängt bei ${vz(a)} m; 0 m ist der Rand des Steinbruchs. Herr Haken ${b > 0 ? 'zieht ihn' : 'lässt ihn'} um ${Math.abs(b)} m ${b > 0 ? 'hoch' : 'hinunter'}. Bei welcher Höhe hängt der Haken jetzt? Gib die Höhe in m mit Vorzeichen an, falls sie negativ ist.`,
-    (a, b) => `Ein Steinblock hängt bei ${vz(a)} m, ein anderer liegt bei ${vz(b)} m; 0 m ist der Rand des Steinbruchs. Um wie viele Meter hängt der erste Block höher?`)),
-  'M06-ALG-03': satz('Last und Gegengewicht sind im Gleichgewicht, wenn beide Seiten der Gleichung gleich groß sind.', 'Herr Haken schreibt für das Gegengewicht eine Gleichung auf.'),
-});
-
-const steinmetz = szene('Steinmetz', {
-  'M06-GEO-06': quader('dm',
-    (a, b, c) => `Ein quaderförmiger Steinblock wird auf allen Seiten geschliffen. Seine Kantenlängen sind a = ${a}, b = ${b} und c = ${c}.`,
-    (a) => `Ein würfelförmiger Steinblock mit der Kantenlänge a = ${a} wird auf allen Seiten geschliffen.`, [2, 15]),
-  'M05-GEO-03': kaestchen('dm', (k) => `Frau Kante legt eine Fläche aus quadratischen Steinplatten. Jedes Kästchen der Abbildung ist eine Platte mit der Kantenlänge ${k}. Bestimme den Flächeninhalt der belegten Fläche.`),
-});
-
-const umspannwerk = szene('Umspannwerk', {
-  'M06-PROP-02': dreisatz([
-    laenge('Kabelrolle', 'Kabelrollen', 'eine Kabelrolle', 'eine Kabelrolle', [0.5, 30], 'Auf allen Kabelrollen ist gleich viel Kabel.'),
-    gewicht('Kabelrolle', 'Kabelrollen', 'eine Kabelrolle', 'eine Kabelrolle', [0.5, 30]),
-    preis('Sicherung', 'Sicherungen', 'eine Sicherung', 'eine Sicherung', [0.5, 8]),
-    arbeitszeit('Windrad', 'Windräder', 'ein Windrad', [0.5, 30], 'Frau Volt braucht für die Kontrolle jedes Windrads gleich lange.'),
-  ]),
-  'M05-DAT-03': kontextwahl({ temperatur: 'Bei Kälte brauchen die Häuser mehr Strom. Deshalb misst Frau Volt am Umspannwerk die Temperatur.' }),
-});
-
-const brunnengang = szene('Brunnengang', {
-  'M05-GRO-02': umrechnen([
-    { einheiten: hohl, bereich: [250, 20000, 'mℓ'], satz: (a) => `Ein Brunneneimer enthält ${a} Wasser.` },
-    { einheiten: ['ℓ', 'hℓ'], bereich: [50, 5000, 'ℓ'], satz: (a) => `Das Brunnenbecken fasst ${a}.` },
-    { einheiten: laengen, bereich: [100, 4000, 'cm'], satz: (a) => `Das Brunnenseil ist ${a} lang.` },
-    { einheiten: zeit, bereich: [1, 300, 'min'], satz: (a) => `Das Becken läuft in ${a} voll.` },
-    { einheiten: masse, bereich: [500, 20000, 'g'], satz: (a) => `Ein voller Eimer wiegt ${a}.` },
-  ]),
-  'M05-INT-01': pegel('Im Brunnen'),
-});
-
-const geheimeFormel = szene('Bibliothekskeller', fuer(['M06-ALG-01', 'M06-ALG-02'], satz('In einem alten Buch im Bibliothekskeller ist eine Seite mit Termen aufgeschlagen.', 'Herr Staub hat in einem verstaubten Buch ein Rätsel gefunden.')));
-
-const riesenrad = szene('Riesenrad', {
-  'M05-WIN-01': satz('Zwei Streben des Riesenrads bilden einen Winkel. Die Skizze zeigt ihn.', 'Herr Nabe misst, wie weit sich das Riesenrad gedreht hat.'),
-  'M05-WIN-02': satz('Zwei Stahlträger am Riesenrad kreuzen sich. Die Skizze zeigt ihre Winkel.', 'Im Gestell des Riesenrads schneiden sich zwei Streben.'),
-});
-
-const geisterbahn = szene('Geisterbahn', {
-  'M05-FIG-02': satz('Frau Schauder zeichnet die Schienen der Geisterbahn als Geraden auf Karopapier.', 'Im Schienenplan der Geisterbahn sind die Gleise als Geraden eingezeichnet.'),
-  'M05-GRO-01': einheitWaehlen({
-    dinge: {
-      g: ['Eine Plastikspinne wiegt etwa 15 …'], kg: ['Das Skelett wiegt etwa 9 …'], t: ['Die ganze Geisterbahn wiegt etwa 30 …'], mm: ['Ein Spinnfaden aus Wolle ist etwa 2 … dick.'], cm: ['Eine Gummifledermaus ist etwa 25 … breit.'], m: ['Ein Wagen der Geisterbahn ist etwa 2 … lang.'],
-      s: ['Ein Schrei dauert etwa 3 …'], min: ['Eine Fahrt in der Geisterbahn dauert etwa 4 …'], h: ['Die Geisterbahn hat am Abend etwa 5 … geöffnet.'], '€': ['Eine Fahrt kostet etwa 4 …'], 'ℓ': ['Die Nebelmaschine fasst etwa 2 …'], 'mℓ': ['Eine Tube Kunstblut enthält etwa 40 …'],
-    },
-    angabe: (a) => `Im Fahrtenbuch der Geisterbahn steht die Angabe ${a}.`,
-  }),
-});
-
-const mandeln = szene('Gebrannte Mandeln', {
-  'M06-PROP-02': dreisatz([
-    preis('Tüte Mandeln', 'Tüten Mandeln', 'eine Tüte Mandeln', 'eine Tüte Mandeln', [1, 7]),
-    gewicht('Sack Mandeln', 'Säcke Mandeln', 'ein Sack Mandeln', 'einen Sack Mandeln', [0.5, 25]),
-    dauer('Pfanne Mandeln', 'Pfannen Mandeln', 'eine Pfanne Mandeln', 'eine Pfanne Mandeln', [1, 20], 'Die Pfannen kommen nacheinander auf das Feuer; jede braucht gleich lang.'),
-  ]),
-  'M05-GRO-03': rechnen([{
-    einheiten: masse,
-    bereich: [20, 25000, 'g'],
-    summe: (a, b) => `Herr Krokant röstet ${a} Mandeln und ${b} Haselnüsse. Wie viel wiegt das zusammen?`,
-    differenz: (a, b) => `In der Schale liegen ${a} Mandeln. ${b} werden verkauft. Wie viel ist noch in der Schale?`,
-    vielfaches: (a, f) => `In eine Tüte kommen ${a} Mandeln. Wie viel braucht Herr Krokant für ${f} Tüten?`,
-    teilung: (a, d) => `${a} Mandeln werden gleichmäßig auf ${d} Schalen verteilt. Wie viel kommt in jede Schale?`,
-  }]),
-});
-
-const leuchtturm = szene('Leuchtturm', {
-  'M05-INT-02': vorrat('der Wasserstand am Leuchtturm', 'Zentimeter', (n, k) => `${n} Tage lang sinkt der Wasserstand am Leuchtturm um je ${k} cm.`),
-  'M05-GRO-02': umrechnen([
-    { einheiten: zeit, bereich: [1, 720, 'min'], satz: (a) => `Das Leuchtfeuer war heute Nacht ${a} in Betrieb.` },
-    { einheiten: ['m', 'km'], bereich: [500, 40000, 'm'], satz: (a) => `Das Licht ist noch in ${a} Entfernung zu sehen.` },
-    { einheiten: laengen, bereich: [50, 4000, 'cm'], satz: (a) => `Das Geländer am Turm ist ${a} lang.` },
-    { einheiten: masse, bereich: [500, 20000, 'g'], satz: (a) => `Die große Lampe wiegt ${a}.` },
-  ]),
-});
-
-const bootsverleih = szene('Bootsverleih', {
-  'M06-PROP-02': dreisatz([
-    preis('Stunde', 'Stunden', 'eine Stunde', 'eine Stunde', [2, 10], 'Jede Stunde im Tretboot kostet gleich viel.'),
-    preis('Schwimmweste', 'Schwimmwesten', 'eine Schwimmweste', 'eine Schwimmweste', [0.5, 5], 'Jede geliehene Schwimmweste kostet gleich viel.'),
-    gewicht('Paddel', 'Paddel', 'ein Paddel', 'ein Paddel', [0.5, 4]),
-    dauer('Seerunde', 'Seerunden', 'eine Seerunde', 'eine Seerunde', [2, 40], 'Das Boot fährt immer gleich schnell; jede Seerunde dauert gleich lang.'),
-  ]),
-  'M05-GRO-03': rechnen([
-    {
-      einheiten: ['min', 'h'],
-      bereich: [5, 900, 'min'],
-      summe: (a, b) => `Ein Tretboot ist am Vormittag ${a} und am Nachmittag ${b} auf dem See. Wie lange ist es insgesamt unterwegs?`,
-      differenz: (a, b) => `Eine Familie hat ein Boot für ${a} gemietet. ${b} sind schon vorbei. Wie lange darf sie noch fahren?`,
-      vielfaches: (a, f) => `Eine Seerunde dauert ${a}. Wie lange dauern ${f} Seerunden?`,
-      teilung: (a, d) => `${d} gleich lange Seerunden dauern zusammen ${a}. Wie lange dauert eine Runde?`,
-    },
-    {
-      einheiten: ['€', 'ct'],
-      bereich: [50, 50000, 'ct'],
-      summe: (a, b) => `Das Boot kostet ${a}, die Schwimmwesten kosten ${b}. Wie viel ist das zusammen?`,
-      differenz: (a, b) => `Ein Gast zahlt mit ${a}. Die Bootsmiete beträgt ${b}. Wie viel Wechselgeld bekommt er?`,
-      vielfaches: (a, f) => `Ein Ruderboot kostet ${a} Miete. Wie viel kosten ${f} Ruderboote?`,
-      teilung: (a, d) => `${d} Freunde teilen sich die Bootsmiete von ${a} gleichmäßig. Wie viel zahlt jeder?`,
-    },
-  ]),
-});
-
-const sprungturm = szene('Sprungturm', {
-  'M05-INT-03': ganzzahl({
-    startPlus: (s, n, je) => (s >= 0 && je > 0 ? `Eine Springerin hat schon ${stk(s, 'Punkt', 'Punkte')}. ${n} Jurymitglieder geben ihr für den nächsten Sprung je ${stk(je, 'Punkt', 'Punkte')}. Wie viele Punkte hat sie danach?` : null),
-    startMinus: (s, n, je) => (s - n * je >= 0 ? `Ein Springer hat ${stk(s, 'Punkt', 'Punkte')}. Für ${n} Fehler werden ihm je ${stk(je, 'Punkt', 'Punkte')} abgezogen. Wie viele Punkte bleiben ihm?` : null),
-  }),
-  'M05-DAT-01': umbenennen({ freibad: { einleitung: 'Herr Köpper hat eine Woche lang am Sprungturm gezählt.', ersatz: [['Besucher im Freibad', 'Sprünge vom Sprungturm'], ['Besucher', 'Sprünge']] } }),
-});
-
-const vermessung = szene('Vermessungsamt', {
-  'M05-GRO-04': massstab({
-    aufPlan: 'Auf einem Plan im Vermessungsamt',
-    imPlan: 'auf dem Plan',
-    objekte: [objekt('ein', 'Gartenhaus', 'Es', 200, 1000), objekt('ein', 'Grundstück', 'Es', 1000, 8000), objekt('eine', 'Brücke', 'Sie', 1000, 20000), objekt('eine', 'Straße', 'Sie', 10000, 500000)],
-  }),
-  'M05-KOS-01': satz('Frau Lot trägt Messpunkte in ein Koordinatensystem ein.', 'Auf der neuen Stadtkarte liegt ein Koordinatensystem.'),
-  'M05-GEO-03': kaestchen('m', (k) => `Auf einer alten Karte ist ein Grundstück aus gleich großen Quadraten gezeichnet. Jedes Kästchen der Abbildung hat in Wirklichkeit die Kantenlänge ${k}. Bestimme den Flächeninhalt des Grundstücks.`),
-});
-
-const glaserei = szene('Glaserei', {
-  'M06-GEO-04': diagonalen('Herr Splitter schneidet eine Glasscheibe in Form eines Drachenvierecks.', 'Herr Splitter schneidet eine rautenförmige Glasscheibe.'),
-  'M06-GEO-01': dreieck('cm', 'Für ein buntes Fenster wird eine dreieckige Scheibe zugeschnitten.'),
-});
-
-const museum = szene('Museum', {
-  'M05-INT-02': vorrat('der Postkartenvorrat', 'Postkarten', (n, k) => `${n} Gäste kaufen im Museum je ${stk(k, 'Postkarte', 'Postkarten')}.`),
-  'M05-KOM-01': kombinieren({
-    person: 'Frau Vitrine',
-    tun: 'für das Ausstellungsplakat ein Bild und eine Schriftfarbe auswählen',
-    stufen: [stufe('Bild', 'Bilder', 'Rechenbrett', 'Münze', 'Waage', 'Sonnenuhr'), stufe('Schriftfarbe', 'Schriftfarben', 'rot', 'blau', 'grün', 'schwarz', 'gold')],
-  }),
-});
-
-const stollen = szene('Stollen im Steinbruch', {
-  'M05-GRO-05': dreisatz([
-    gewicht('Korb Steine', 'Körbe Steine', 'ein Korb Steine', 'einen Korb Steine', [2, 40]),
-    dauer('Fahrt mit der Lore', 'Fahrten mit der Lore', 'eine Fahrt mit der Lore', 'eine Fahrt mit der Lore', [2, 30], 'Jede Fahrt mit der Lore dauert gleich lang.'),
-    laenge('Balken', 'Balken', 'ein Balken', 'einen Balken', [1, 12], 'Alle Stützbalken sind gleich lang.'),
-  ]),
-  'M06-GEO-06': quader('dm',
-    (a, b, c) => `Eine quaderförmige Werkzeugkiste für den Stollen wird außen rundherum gestrichen, auch unten. Ihre Kantenlängen sind a = ${a}, b = ${b} und c = ${c}.`,
-    (a) => `Eine würfelförmige Kiste mit der Kantenlänge a = ${a} wird außen rundherum gestrichen, auch unten.`, [2, 15]),
-});
-
-/** Szenen der Welten 2 bis 4 nach Kennung. */
+/** Szenen der Welten 2 und 3 nach Kennung. */
 export const SZENEN_WELTEN: Readonly<Record<string, Szene>> = {
   bank, hotel, bootsbau, wasserturm, losbude, sterne,
   aussichtsturm, gasthof, lokschuppen, sportfest, container, werft, geheimgang, brueckenkeller, kuppel,
   apotheke, rittersaal, verlies, seilbahn, kelter, spiegel, dosenwerfen, zuckerwatte, 'messe-staende': messeStaende, 'messe-kabel': messeKabel, 'messe-zahlen': messeZahlen,
   kieswerk, foerderband, buehne, requisiten, fliesen, uhrwerk,
-  torwache, hoehle, wurzelkammer, kran, steinmetz, umspannwerk, brunnengang, 'geheime-formel': geheimeFormel, riesenrad, geisterbahn, mandeln, leuchtturm, bootsverleih,
-  sprungturm, vermessung, glaserei, museum, stollen,
 };

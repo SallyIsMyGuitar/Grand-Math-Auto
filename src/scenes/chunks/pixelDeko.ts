@@ -1,3 +1,4 @@
+import { hex } from '../grundformen';
 import type { PaintContext } from './chunkPainter';
 import { PALETTE_V2 as P } from './palette';
 
@@ -8,7 +9,6 @@ import { PALETTE_V2 as P } from './palette';
  * Lage und Größe folgen der Box des Ausstattungsobjekts; Kollision und Kartendaten bleiben unberührt.
  */
 
-const hex = (c: number): string => `#${(c & 0xffffff).toString(16).padStart(6, '0')}`;
 const SCHATTEN_ALPHA = 0.35;
 
 /** Deterministischer Zufall je Objekt (Lage als Startwert). */

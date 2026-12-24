@@ -50,8 +50,9 @@ export type Zeichenflaeche = Pick<
   | 'fill' | 'stroke' | 'fillRect' | 'createLinearGradient'
 > & { fillStyle: string | CanvasGradient | CanvasPattern; strokeStyle: string | CanvasGradient | CanvasPattern; lineWidth: number; lineJoin: CanvasLineJoin; lineCap: CanvasLineCap; globalAlpha: number };
 
-function rund(c: Zeichenflaeche, x: number, y: number, w: number, h: number, r: number): void {
-  const q = Math.min(r, w / 2, h / 2);
+/** Pfad eines Rechtecks mit runden Ecken (auch für die Fahrzeuge). */
+export function rund(c: Zeichenflaeche, x: number, y: number, w: number, h: number, r: number): void {
+  const q = Math.max(0, Math.min(r, w / 2, h / 2));
   c.beginPath();
   c.moveTo(x + q, y);
   c.lineTo(x + w - q, y);
