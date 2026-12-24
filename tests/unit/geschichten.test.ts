@@ -1,4 +1,5 @@
 // GE-1: weitere Geschichten – Daten, Angebot, Buchung und Spielstandscode. Den Weg im Spiel prüft `durchspielbar.test.ts`.
+import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { getTeacher } from '../../src/characters';
 import { geschichten, missionRecipes, SpezialMotor, spezialmissionen, spezialmissionenWelten } from '../../src/missions';
@@ -68,11 +69,15 @@ describe('Angebot und Buchung', () => {
 });
 
 describe('Spielstandscode', () => {
-  it('jede Auswahl von Geschichten übersteht Sichern und Laden, auch ohne weitere Welt', () => {
-    for (let m = 1; m < 2 ** ALLE.length; m++) {
+  // In acht Teile zerlegt, damit jeder Teil auch auf langsamen Rechnern im Zeitlimit bleibt.
+  it.each([0, 1, 2, 3, 4, 5, 6, 7])('jede Auswahl von Geschichten übersteht Sichern und Laden, auch ohne weitere Welt (Teil %i)', (teil) => {
+    const fehler: number[] = [];
+    for (let m = teil || 8; m < 2 ** ALLE.length; m += 8) {
       const s = mit(...ALLE.filter((_g, i) => m & (1 << i)));
-      expect(decodeProgress(encodeProgress(s))).toEqual({ ok: true, state: s });
+      // Direkter Vergleich statt `expect` je Durchlauf (16 383 Fälle).
+      if (!isDeepStrictEqual(decodeProgress(encodeProgress(s)), { ok: true, state: s })) fehler.push(m);
     }
+    expect(fehler).toEqual([]);
   });
 
   it('zusammen mit Figur, Medaillen, Begebenheiten und weiteren Welten', () => {
