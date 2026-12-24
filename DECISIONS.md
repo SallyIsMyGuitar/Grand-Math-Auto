@@ -2015,3 +2015,9 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 |---|---|---|
 | LB-A1 | Auftrag des Game Directors vom 24.12.2026: „Bau einen Ladebildschirm vielleicht am Anfang ein. Man weiß nämlich dann nicht genau, wie weit das ist.“ | LB-1 |
 | LB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Balken zeigt erreichte Schritte statt geschätzter Zeit: beim Öffnen die empfangenen Bytes des Programms, beim Betreten einer Welt Karte, Bilder und erstes Bild. Keine künstliche Wartezeit und kein Weltbild, weil die Bilder der Weltenauswahl für die Welten 2 bis 4 noch Motive aus Zahlenheim zeigen. | `scripts/viteLadeanzeige.ts`, `src/ui/ladebildschirm.ts` |
+
+## Zahlenheim behutsam weiter belebt (ZB, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| ZB-A1 | Auftrag des Game Directors vom 24.12.2026: jede Welt Abschnitt für Abschnitt ansehen, Markt- und Stadtplätze immersiver, dabei flüssig wie bisher. „Die Welt 1 passt im Großen und Ganzen schon, da wirklich nur sehr klein, sehr wohl dosiert vorgehen.“ Kleine PRs je Abschnitt. | `LEBENDIGE_WELT.md` 14 |
+| ZB-1 | Umsetzung Altstadt, **zur Abnahme**. **Von Claude entschieden:** Marktwaren, sprudelnder Brunnen, Wimpelketten, zwei Schirme der Eisdiele und ein Maibaum auf dem Kirchplatz; keine zusätzlichen Personen (W-E1), keine neue Kollision. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |

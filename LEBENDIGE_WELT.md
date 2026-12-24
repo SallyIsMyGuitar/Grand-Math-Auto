@@ -223,3 +223,11 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Messung (WL-6, Desktop-Chromium mit Software-Grafik, alle Abschnitte gegen `main` @ `448d45a`):** Grafikspeicher nach einem Rundgang 114,7 statt 110,6 MB; Skriptzeit je Bild an acht Orten im Median 2,2 bis 6,9 ms (vorher 2,0 bis 6,3 ms), Wurzelplatz 5,6 statt 2,3 ms, Kirmes 6,9 statt 6,3 ms.
 - **Nachbesserung (WL-6):** Wimpel und Brunnen am Wurzelplatz bestehen aus kleinen Einzelbildern statt großer Flächen und Vektorkreisen; der Platz hat keinen Vogelschwarm. Vorher kostete der Platz dort im Software-Renderer rund ein Drittel der Bildrate.
 - **Akzeptanzkriterien (WL-1):** AK-WL-1 jedes Motiv hat Maße und Bild, die Karte ist gültig (Unit-Test); AK-WL-2 Bewegungen ohne Sprung (Unit-Test); AK-WL-3 Türen, Gärten und Begebenheiten bleiben erreichbar (bestehende Unit-Tests); AK-WL-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.
+
+## 14. ZB Zahlenheim behutsam weiter belebt (Game Director 24.12.2026)
+- **Technik:** Lagen in `src/leben/akzente.ts`, abgeleitet aus Plätzen und Ausstattung der Karte; Darstellung in `src/scenes/leben/akzenteView.ts` (Canvas-Bilder, Palette v2, nur im Bildausschnitt). Keine Kollision, keine zusätzlichen Personen. „Bewegung reduzieren“ hält alles an. Wie BE-1 im E2E-Build nur mit `?verkehr=an`.
+
+### 14.1 ZB-1 Altstadt
+- **Marktplatz:** Obstkisten, Käselaibe, Schnittblumen, Honiggläser, Gewürzsäcke und Stoffballen neben dem jeweiligen Stand; Wasserspiel im Brunnen (nur glatter Stil, der Pixel-Stil hat ein eigenes Sprite); zwei Wimpelketten; zwei Sonnenschirme an der Marktseite der Eisdiele.
+- **Kirchplatz:** Maibaum mit Kranz und Tafeln in einem Blumenbeet. Die Spielfigur geht hinter dem Stamm vorbei.
+- **Akzeptanzkriterien:** AK-ZB1-1 je Stand die passende Ware, nichts auf Lehrkräften, Verkäufern oder dem Startpunkt (Unit-Test); AK-ZB1-2 (manuell, offen) Eindruck und Bildrate auf dem iPad.
