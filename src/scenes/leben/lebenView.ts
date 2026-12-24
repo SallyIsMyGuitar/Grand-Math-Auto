@@ -106,6 +106,7 @@ export class LebenView {
     this.wurzelburg?.update(steps, sicht);
     this.akzente.update(steps, sicht);
     const ausschnitt = { x: sicht.x, y: sicht.y, width: sicht.w, height: sicht.h };
+    this.akzente.update(steps, sicht);
     this.leben.personen.tiere.forEach((q, i) => {
       const g = this.personen[i];
       g?.setPosition(Math.round(q.x), Math.round(q.y));
