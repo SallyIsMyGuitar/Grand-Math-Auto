@@ -50,3 +50,20 @@ export function pendel(steps: number, weg: number, dauer: number, halt: number):
   const f = p < fahrt ? p / fahrt : p < 0.5 ? 1 : p < 0.5 + fahrt ? 1 - (p - 0.5) / fahrt : 0;
   return weg * f * f * (3 - 2 * f);
 }
+
+/** Ausflugsdampfer: x-Lage zwischen Badesteg und Ostufer, wendet nur im Stand. */
+export function dampferLage(steps: number): { x: number; nachOsten: boolean } {
+  const dauer = 60 * 90;
+  return { x: 4290 + pendel(steps, 1540, dauer, 0.06), nachOsten: ((steps % dauer) + dauer) % dauer < dauer * 0.47 };
+}
+
+/** Volleyball: Ball fliegt der Reihe nach von Person zu Person; `schlag` springt gerade ab. */
+export function volleyball(steps: number, orte: readonly (readonly [number, number])[]): { x: number; y: number; hoehe: number; schlag: number; sprung: number } {
+  const T = 78;
+  const n = Math.floor(steps / T);
+  const f = (steps - n * T) / T;
+  const von = ((n % 4) + 4) % 4;
+  const nach = (von + 1) % 4;
+  const [[x0, y0], [x1, y1]] = [orte[von]!, orte[nach]!];
+  return { x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, hoehe: Math.sin(f * Math.PI) * 42, schlag: f < 0.25 ? von : nach, sprung: f < 0.25 ? 0.5 + f * 2 : f > 0.75 ? (f - 0.75) * 2 : 0 };
+}

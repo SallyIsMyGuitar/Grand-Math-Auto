@@ -7,6 +7,7 @@ import { BRUCH } from './bruch';
 import { Buehne } from './buehne';
 import { KIRMES } from './kirmes';
 import { Schornsteine } from './schornsteine';
+import { SEE } from './see';
 import { WALD } from './wald';
 
 /** WL – Alle bewegten Szenen Wurzelburgs, nach Stadtabschnitten geordnet. */
@@ -16,7 +17,7 @@ export class WurzelburgView {
   private readonly ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(scene: Phaser.Scene, spec: WorldSpecV2, kind: KindFactory | null) {
-    this.buehne = new Buehne(scene, [...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH], kind);
+    this.buehne = new Buehne(scene, [...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH, ...SEE], kind);
     this.rauch = new Schornsteine(scene, spec);
   }
 

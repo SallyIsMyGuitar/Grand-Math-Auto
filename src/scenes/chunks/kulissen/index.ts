@@ -8,11 +8,12 @@ import { ALTSTADT_MOTIVE } from './altstadt';
 import { BRUCH_MOTIVE } from './bruch';
 import { KIRMES_MOTIVE } from './kirmes';
 import type { Box, Ctx } from './pinsel';
+import { SEE_MOTIVE } from './see';
 import { WALD_MOTIVE } from './wald';
 
 export type Maler = (c: Ctx, b: Box, variante: number) => void;
 
-export const KULISSEN: Readonly<Record<string, Maler>> = { ...KIRMES_MOTIVE, ...ALTSTADT_MOTIVE, ...WALD_MOTIVE, ...BRUCH_MOTIVE };
+export const KULISSEN: Readonly<Record<string, Maler>> = { ...KIRMES_MOTIVE, ...ALTSTADT_MOTIVE, ...WALD_MOTIVE, ...BRUCH_MOTIVE, ...SEE_MOTIVE };
 
 /** Zeichnet das Motiv; `false`, wenn es fehlt oder das Ziel keine vollständige Zeichenfläche ist (Test-Attrappen). */
 export function maleKulisse(ctx: PaintContext, motiv: string, box: Rect, variante: number): boolean {

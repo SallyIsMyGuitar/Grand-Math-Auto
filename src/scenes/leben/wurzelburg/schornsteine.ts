@@ -24,6 +24,8 @@ export class Schornsteine {
       const quer = (s.ridge ?? (r.w >= r.h ? 'h' : 'v')) === 'h';
       this.orte.push(quer ? { x: r.x + r.w * t, y: r.y + r.h / 2 } : { x: r.x + r.w / 2, y: r.y + r.h * t });
     });
+    // Grills in den Gärten und der Räucherofen am Hafen
+    for (const d of spec.decorations ?? []) if (d.motiv === 'grill' || d.motiv === 'raeucherofen') this.orte.push({ x: d.rect.x + d.rect.w / 2, y: d.rect.y + 6 });
   }
 
   update(zeit: number, sicht: Rect): void {

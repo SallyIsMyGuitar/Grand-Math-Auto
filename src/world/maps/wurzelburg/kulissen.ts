@@ -76,7 +76,30 @@ const BRUCH = {
   werkzeug: { w: 56, h: 34, fest: true },
 } as const satisfies Record<string, Mass>;
 
-export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH } as const satisfies Record<string, Mass>;
+const SEE = {
+  kutter: { w: 128, h: 62, fest: false, aufFels: true },
+  segler: { w: 66, h: 66, fest: false, aufFels: true },
+  tretboot: { w: 44, h: 32, fest: false, aufFels: true },
+  fischstand: { w: 80, h: 62, fest: true },
+  kisten: { w: 46, h: 38, fest: true },
+  netz: { w: 58, h: 42, fest: false },
+  anker: { w: 56, h: 76, fest: true },
+  raeucherofen: { w: 36, h: 48, fest: true },
+  rettungsring: { w: 20, h: 34, fest: true },
+  poller: { w: 32, h: 20, fest: false },
+  strandplatz: { w: 60, h: 56, fest: false },
+  strandkorb: { w: 38, h: 40, fest: true },
+  sandburg: { w: 48, h: 46, fest: true },
+  volleyballfeld: { w: 220, h: 120, fest: false },
+  wachturm: { w: 50, h: 66, fest: true },
+  umkleide: { w: 38, h: 48, fest: true },
+  eiswagen: { w: 92, h: 58, fest: true },
+  picknick: { w: 58, h: 44, fest: false },
+  surfbretter: { w: 62, h: 40, fest: true },
+  muscheln: { w: 30, h: 24, fest: false },
+} as const satisfies Record<string, Mass>;
+
+export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT, ...WALD, ...BRUCH, ...SEE } as const satisfies Record<string, Mass>;
 export type Motiv = keyof typeof KULISSEN_MASSE;
 
 /** Stellt Kulissen auf und merkt sich, was keinen Platz fand (Test). Personen und Ziele der Begebenheiten bleiben frei. */

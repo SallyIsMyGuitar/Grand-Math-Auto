@@ -68,7 +68,10 @@ export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
       { id: 'steinbruch', art: 'person', anzahl: 3, gebiet: { x: 6980, y: 860, w: 340, h: 110 } },
       { id: 'aussicht', art: 'person', anzahl: 2, gebiet: { x: 6150, y: 1290, w: 220, h: 130 } },
       { id: 'windpark', art: 'person', anzahl: 3, gebiet: { x: 1960, y: 1400, w: 320, h: 420 } },
-      { id: 'strand', art: 'person', anzahl: 6, gebiet: { x: 2816, y: 5100, w: 1700, h: 230 } },
+      { id: 'fischmarkt', art: 'person', anzahl: 6, gebiet: { x: 760, y: 5276, w: 420, h: 44 } },
+      { id: 'hafenplatz', art: 'person', anzahl: 6, gebiet: { x: 1500, y: 4990, w: 480, h: 320 } },
+      { id: 'strand', art: 'person', anzahl: 8, gebiet: { x: 2816, y: 5100, w: 1700, h: 230 } },
+      { id: 'strand-ost', art: 'person', anzahl: 6, gebiet: { x: 4500, y: 5150, w: 1350, h: 190 } },
     ],
     tiere: [
       { id: 'burgente', art: 'ente', anzahl: 6, gebiet: { x: 1300, y: 820, w: 376, h: 56 } },

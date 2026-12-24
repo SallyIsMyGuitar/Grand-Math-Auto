@@ -218,4 +218,5 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **WL-2 Altstadt:** 13 Personen auf dem Wochenmarkt, Straßenmusik, Wimpel, Brunnen, Biergarten, Eisgarten, Wäscheleinen.
 - **WL-3 Burg und Wurzelwald:** Ritterlager mit fünf Personen, Fackeln, Zugbrücke, Burggraben mit Enten, Lagerfeuer, Glühwürmchen, Fledermäuse; Rauch über etwa jedem dritten Haus mit Schornstein (höchstens 18 Bilder).
 - **WL-4 Schlucht, Steinbruch, Windpark:** Wasserfall, zwei Loren, Baggerarm, drei Drachen, sechs Schafe, Felder.
+- **WL-5 Seehafen und Strandbad:** Fischmarkt, Volleyball zu viert, drei Stehpaddler, Ausflugsdampfer (90 s je Umlauf), 26 Personen an Hafen und Strand.
 - **Akzeptanzkriterien (WL-1):** AK-WL-1 jedes Motiv hat Maße und Bild, die Karte ist gültig (Unit-Test); AK-WL-2 Bewegungen ohne Sprung (Unit-Test); AK-WL-3 Türen, Gärten und Begebenheiten bleiben erreichbar (bestehende Unit-Tests); AK-WL-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.

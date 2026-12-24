@@ -10,6 +10,8 @@ export function belebeWurzelburg(a: Ausstatter): Kulissenbau {
   wald(k);
   steinbruch(k);
   windpark(k);
+  seehafen(k);
+  strandbad(k);
   return k;
 }
 
@@ -114,4 +116,36 @@ function windpark(k: Kulissenbau): void {
   k.setze('vogelscheuche', 1144, 1500);
   k.streue('kuerbisse', { x: 360, y: 2050, w: 480, h: 730 }, 84, 0.75, 6);
   k.setze('vogelscheuche', 560, 2532);
+}
+
+/** WL-5: Kutter und Segler am Kai, Fischmarkt, Netze, Räucherofen, Ankerdenkmal. */
+function seehafen(k: Kulissenbau): void {
+  k.reihe('kutter', [420, 5366, 0], [700, 5366, 1], [1400, 5366, 2], [1620, 5366, 0], [2180, 5366, 1], [2420, 5366, 2]);
+  k.reihe('segler', [600, 5372, 1], [880, 5372, 3], [960, 5372, 5], [1040, 5372, 7], [1800, 5372, 0], [1880, 5372, 4], [2600, 5372, 2]);
+  k.streue('poller', { x: 330, y: 5334, w: 2350, h: 22 }, 110, 1, 2);
+  k.reihe('fischstand', [800, 5210, 0], [900, 5210, 1], [1000, 5210, 0], [1394, 5128, 1], [2030, 5220, 1], [2130, 5220, 0]);
+  k.reihe('kisten', [560, 5190, 0], [612, 5196, 1], [1220, 5010, 0], [1270, 5016, 1], [2540, 5180, 0], [2310, 5262, 1], [360, 5250, 0]);
+  k.reihe('netz', [440, 5200, 0], [1200, 5230, 1], [2440, 5290, 0], [1380, 5250, 1]);
+  k.reihe('fass', [1090, 5216], [1114, 5222], [2230, 5230], [420, 5290], [444, 5296]);
+  k.setze('raeucherofen', 1150, 5140);
+  k.setze('anker', 1664, 5179);
+  k.reihe('rettungsring', [1166, 5320], [1366, 5320], [2040, 5320], [2134, 5320]);
+  k.reihe('schirmtisch', [1600, 5020, 5], [1600, 5080, 1], [1830, 5040, 5], [1830, 5190, 0], [1600, 5180, 2]);
+}
+
+/** WL-5: Schirme, Strandkörbe, Volleyball, Umkleiden, Tretboote; Picknick auf der Liegewiese. */
+function strandbad(k: Kulissenbau): void {
+  k.reihe('umkleide', [3090, 4970, 0], [3132, 4970, 1], [3174, 4970, 2], [3216, 4970, 3], [3340, 4970, 4]);
+  k.setze('volleyballfeld', 3852, 5110);
+  k.setze('wachturm', 3600, 5250);
+  k.setze('eiswagen', 4130, 5076);
+  k.reihe('strandkorb', [3500, 5110, 0], [3550, 5110, 2], [3600, 5110, 6], [4880, 5120, 1], [4930, 5120, 3], [4980, 5120, 7], [5340, 5110, 2], [5390, 5110, 0]);
+  k.reihe('sandburg', [4300, 5280, 1], [3160, 5290, 0], [5250, 5290, 4]);
+  k.reihe('surfbretter', [4820, 5250], [4470, 5120]);
+  k.reihe('tretboot', [4500, 5364, 0], [4552, 5364, 1], [4604, 5364, 2], [4656, 5364, 4], [4708, 5364, 7]);
+  k.reihe('schirmtisch', [5330, 4980, 4], [5390, 4980, 2], [5450, 4980, 0], [3800, 4990, 3], [3860, 4990, 1]);
+  k.reihe('rettungsring', [4010, 5320], [4136, 5320]);
+  k.streue('strandplatz', { x: 2830, y: 5090, w: 3150, h: 262 }, 104, 0.6, 9);
+  k.streue('picknick', { x: 2830, y: 4936, w: 3150, h: 130 }, 190, 0.55, 3);
+  k.streue('muscheln', { x: 2810, y: 5300, w: 3180, h: 54 }, 110, 0.6, 6);
 }

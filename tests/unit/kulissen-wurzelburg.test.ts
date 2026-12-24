@@ -1,6 +1,6 @@
 // WL: Kulissen Wurzelburgs – jedes Motiv hat ein Bild, alles findet Platz, bewegte Szenen laufen ohne Sprung.
 import { describe, expect, it } from 'vitest';
-import { KETTEN_UMLAUF, kettenkarussell, pendel, SCOOTER, scooter } from '../../src/leben/wurzelburg';
+import { dampferLage, KETTEN_UMLAUF, kettenkarussell, pendel, SCOOTER, scooter, volleyball } from '../../src/leben/wurzelburg';
 import { KULISSEN } from '../../src/scenes/chunks/kulissen';
 import { analyzeWorldSpec } from '../../src/world/spec/compile';
 import { buildWurzelburgSpec, letzteKulissen } from '../../src/world/maps/wurzelburg';
@@ -39,6 +39,17 @@ describe('Kulissen Wurzelburg', () => {
       expect(x).toBeGreaterThanOrEqual(0);
       expect(x).toBeLessThanOrEqual(750);
       expect(Math.abs(pendel(s + 1, 750, 60 * 34, 0.12) - x)).toBeLessThan(2);
+    }
+  });
+
+  it('Dampfer wendet nur im Stand, Bälle springen nicht', () => {
+    const orte = [[0, 0], [30, 50], [105, 0], [135, 50]] as const;
+    for (let s = 0; s < 60 * 95; s++) {
+      const [a, b] = [dampferLage(s), dampferLage(s + 1)];
+      expect(Math.abs(b.x - a.x)).toBeLessThan(1.5);
+      if (a.nachOsten !== b.nachOsten) expect(Math.abs(b.x - a.x)).toBeLessThan(0.01);
+      const [v, w] = [volleyball(s, orte), volleyball(s + 1, orte)];
+      expect(Math.hypot(v.x - w.x, v.y - v.hoehe - (w.y - w.hoehe))).toBeLessThan(5);
     }
   });
 });
