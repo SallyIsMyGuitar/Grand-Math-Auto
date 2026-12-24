@@ -1,6 +1,6 @@
 # Prüfvorlage: Weitere Geschichten (GE-1)
 
-**Status:** Texte und Aufgaben der 14 Geschichten am 24.12.2026 vom Game Director **abgenommen** („passt“, GE-F2). Neue oder geänderte Geschichten brauchen eine eigene Abnahme. Maßgeblich ist `src/missions/geschichten.ts`. Die Aufgabenfamilien sind unverändert die der Stufe 1 der jeweiligen Lehrkraft; die Beispiele zeigen je Schritt eine mögliche Auswahl.
+**Status:** Texte und Aufgaben der 14 Geschichten am 24.12.2026 vom Game Director **abgenommen** („passt“, NG-F1 und GE-F2). Neue oder geänderte Geschichten brauchen eine eigene Abnahme. Maßgeblich ist `src/missions/geschichten.ts`. Die Aufgabenfamilien sind unverändert die der Stufe 1 der jeweiligen Lehrkraft; die Beispiele zeigen je Schritt eine mögliche Auswahl.
 
 Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen ist. Belohnung: einmalig 50 XP. Für das Meisterabzeichen zählt sie nicht.
 

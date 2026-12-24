@@ -7,16 +7,13 @@ Stand: 24.12.2026
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Anforderungsniveau Termstadt (AT-E1 bis AT-E5) | Geänderte Aufgaben der Lehrkräfte und der 27 Gebäude-Personen anhand der beiden Vorher/Nachher-Vorlagen abnehmen | `DECISIONS.md`, Projektordner `niveau-termstadt/` |
-| Aufgabenniveau Achsenburg (NA-1) | 47 geänderte Aufgabenformen und zwölf Lehrkraft-Aufträge fachlich abnehmen; danach Personenaufträge in Gebäuden auf Stoff der Jgst. 7 und 8 umstellen (NA-O1) | Projektordner `niveau-achsenburg/`, `DECISIONS.md` NA |
-| Aufgabenniveau Achsenburg (NA-1) | 47 geänderte Aufgabenformen und zwölf Lehrkraft-Aufträge sowie die gemischten Personenaufträge und Rätselorte (NA-E6) fachlich abnehmen | Projektordner `niveau-achsenburg/`, `PRUEFVORLAGE_ORTSAUFGABEN.md`, `DECISIONS.md` NA |
-| Anforderungsniveau Termstadt (AT-E1 bis AT-E4) | Geänderte Aufgaben der Lehrkräfte anhand der Vorher/Nachher-Vorlage abnehmen | `DECISIONS.md`, Projektordner `niveau-termstadt/` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
 | Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1, CR-F1) | `CURRICULUM.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Spezialmissionen als Geschichten | Abläufe, Dialoge, Finale und Rückblicke der acht Geschichten abnehmen (SG-E1 bis SG-E5); danach Generatorszenen an den Aufgabenschritten setzen (SG-E6) | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |
+| Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
 | Figurenauswahl | Farbpalette und neue Frisur „Stacheln“ abnehmen | `SPIELSYSTEM.md` 9b, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
 | NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
@@ -72,7 +69,6 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
-| Aufgabenniveau Wurzelburg (NW-1) | Neue Aufgaben, Sachtexte, Auftragstitel und Begrüßungen fachlich abnehmen (NW-E1 bis NW-E4) | `DECISIONS.md` NW, `PRUEFVORLAGE_ORTSAUFGABEN.md`, `CURRICULUM_WURZELBURG.md` 8 |
 | Unbenutzte Szenen aufräumen | Szenen in `katalogWelten.ts`, die nur Wurzelburg verwendet hat, nach dem Merge der parallelen Änderungen entfernen | `katalogWurzelburg.ts` |
 | Porträts der zwölf neuen Lehrkräfte (optional) | Für 1.0 freigegeben (PP-F1); schönere Fassungen nach den Prompts können einzeln folgen | `docs/portraets/im5-portraet-prompts.md` |
 
