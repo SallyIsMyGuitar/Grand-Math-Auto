@@ -214,7 +214,7 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 ## 14. TB Termstadt spürbar beleben (Game Director 24.12.2026)
 Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, keine XP, keine Änderung an Lehrkräften, Türen, Missionen oder Spielständen.
 
-**Baustein Kulissen:** `src/leben/kulissen.ts` beschreibt Kulissen, Personen mit festem Platz („Statisten“) und Wimpelketten als Daten, je Welt eine Liste (Termstadt: `src/leben/kulissenTermstadt.ts`). Feste Kulissen stehen als Ausstattung `kulisse` in der Kartenquelle, damit Kollision und Erreichbarkeitsprüfungen sie kennen. `src/scenes/leben/kulissenView.ts` malt jedes Bild einmal vor und zeichnet nur im Ausschnitt. Statisten sind nicht ansprechbar.
+**Baustein Kulissen:** `src/leben/kulissen.ts` beschreibt Kulissen, Personen mit festem Platz („Statisten“) und Wimpelketten als Daten, je Welt eine Liste (Termstadt: `src/leben/kulissenTermstadt.ts`). Feste Kulissen stehen als Ausstattung `kulisse` in der Kartenquelle, damit Kollision und Erreichbarkeitsprüfungen sie kennen. `src/scenes/leben/kulissenView.ts` malt unbewegte Kulissen direkt in die Kartenkacheln, sie kosten danach keine Zeichenzeit; Schirme, Wimpel, Bewegtes und Personen sind Bilder, die nur im Ausschnitt gezeichnet werden. Statisten sind nicht ansprechbar.
 
 ### 14.1 TB-1 x-Platz und Altstadt
 - **x-Platz:** Wochenmarkt mit sechs Ständen, zwölf Personen unterwegs, drei Cafétische mit Gästen, zwei Bücherkisten am Buchladen, Straßenmusik mit Geige und Akkordeon, zwei Wimpelketten, Wasserspiel im Brunnen. Das „x“ bilden jetzt acht statt zwölf Blumenkübel; drei Bänke weichen den Ständen und Tischen.
@@ -225,5 +225,6 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 ### 14.2 TB-2 Volksfest im Auwaldpark
 - **Ort:** Ostteil des Parks (`FESTPLATZ`), Zugang durch das Osttor; der Westteil mit der Lichtung bleibt Wald. Auf dem Festgelände stehen keine Parkbäume.
 - **Fahrgeschäfte:** Riesenrad und Karussell (Technik aus 13.1), dazu Kettenkarussell (9 s je Umdrehung) und Schiffschaukel. Sie sind Kulisse und nicht betretbar.
-- **Festweg:** vier Buden (Zuckerwatte, Lose, Ringwerfen, Lebkuchen), Festzelt mit Biertischen, Ballonverkauf, Lichterketten zwischen fünf Masten, 29 umhergehende Gäste und acht mit festem Platz.
+- **Festweg:** vier Buden (Zuckerwatte, Lose, Ringwerfen, Lebkuchen), Festzelt mit Biertischen, Ballonverkauf, Lichterketten zwischen fünf Masten, 20 umhergehende Gäste und acht mit festem Platz.
 - **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB2-1 (manuell, offen) Bildrate am Riesenrad auf dem iPad.
+- **Leistung:** Lichterketten-Kabel (`stimmungView.ts`) und Karussell-Lampen (`wahrzeichenView.ts`) sind jetzt Bilder statt Vektorgrafik; das entlastet auch Kirmes und Festplätze der Welten 3 und 4.

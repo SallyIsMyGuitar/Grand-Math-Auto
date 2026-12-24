@@ -114,15 +114,26 @@ export class StimmungView {
     LAMPEN.forEach((farbe, i) => {
       for (const an of [true, false]) textur(scene, lampe(i, an), 14, 14, (c) => maleLampe(c, farbe, an));
     });
-    for (const kette of st.lichterketten) {
+    st.lichterketten.forEach((kette, nr) => {
       const p = this.bogen(kette, 14);
       const [xs, ys] = [p.map((q) => q.x), p.map((q) => q.y)];
       const [x, y] = [Math.min(...xs), Math.min(...ys)];
-      const kabel = nurImAusschnitt(scene.add.graphics().setDepth(HOCH_TIEFE), { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y });
-      kabel.lineStyle(1.4, 0x2e2c36, 0.85);
-      for (let i = 1; i < p.length; i++) kabel.lineBetween(p[i - 1]!.x, p[i - 1]!.y, p[i]!.x, p[i]!.y);
-      this.bogen(kette, 20).forEach((q, i) => this.lampen.push({ i, img: scene.add.image(q.x, q.y + 3, lampe(i % LAMPEN.length, true)).setScale(1 / S).setDepth(HOCH_TIEFE + 0.1) }));
-    }
+      const [w, h] = [Math.max(...xs) - x, Math.max(...ys) - y];
+      const [mx, my] = [x + w / 2, y + h / 2];
+      // Kabel als Bild: Vektorlinien zerlegt Phaser in jedem Bild neu.
+      const kabel = bild(`gma-kabel-${welt}-${nr}`, w + 4, h + 4, HOCH_TIEFE, (c) => {
+        c.beginPath();
+        for (const q of p) c.lineTo(q.x - mx, q.y - my);
+        c.strokeStyle = 'rgba(46,44,54,0.85)';
+        c.lineWidth = 1.4;
+        c.stroke();
+      });
+      nurImAusschnitt(kabel.setPosition(mx, my), { x: -w / 2, y: -h / 2, w, h });
+      this.bogen(kette, 20).forEach((q, i) => {
+        const img = scene.add.image(q.x, q.y + 3, lampe(i % LAMPEN.length, true)).setScale(1 / S).setDepth(HOCH_TIEFE + 0.1);
+        this.lampen.push({ i, img: nurImAusschnitt(img, { x: -7, y: -7, w: 14, h: 14 }) });
+      });
+    });
   }
 
   /** Durchhängende Kette als Punktfolge mit Abstand von rund `abstand` px. */

@@ -1,7 +1,7 @@
 import { LebenView } from './leben/lebenView';
 import { SeilbahnView } from './leben/seilbahnView';
 import { FlussView } from './leben/flussView';
-import { KulissenView } from './leben/kulissenView';
+import { KulissenView, kulissenMaler } from './leben/kulissenView';
 import { WahrzeichenView } from './leben/wahrzeichenView';
 import { BegebenheitenView } from './leben/begebenheitenView';
 import { MiaView } from './miaView';
@@ -231,7 +231,7 @@ export class GameScene extends Phaser.Scene {
       // O-1 (O-E1): Auf der Pixel-Art-Karte zeichnen die Chunks die ganze Fläche im Pixel-Art-Stil (Laufzeit-Muster,
       // Palette v2), unabhängig davon, ob die Weltschicht des Vertikalschnitts geladen ist.
       const stil = spielwelt ? (this.glatt ? 'glatt' : 'pixel') : 'klassisch';
-      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt && vertikalschnitt ? [weltOverlay(this)] : [], stil);
+      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt && vertikalschnitt ? [weltOverlay(this)] : [], stil, spielwelt && this.core.map.spec ? kulissenMaler(this.core.map.spec.id) : null);
     } else {
       // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
       const world = this.add.graphics();
