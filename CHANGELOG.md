@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Phaser als eigene Datei (EF-2, 25.12.2026)
+- Die Spiel-Engine Phaser (rund 0,3 MB komprimiert) liegt im Build in einer eigenen Datei. Geräte mit dem Spiel im Browser-Cache laden sie nach einem Update nicht neu. Alles wird weiterhin vor dem Start geladen.
+
 ## Unveröffentlicht – CI in parallelen Teilen (EF-1, 25.12.2026)
 - Unit-Tests, Chromium- und WebKit-Tests laufen auf mehr parallele Jobs verteilt, damit ein Lauf schneller fertig ist. Umfang der Tests, Zeitlimits, Pflicht-Jobs und Deployment-Gate sind unverändert.
 
