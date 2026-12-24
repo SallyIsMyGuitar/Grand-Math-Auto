@@ -121,3 +121,81 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
 **Finale:** Verdoppeln und 10 addieren: 2x + 10. Halbieren: x + 5. Jetzt x subtrahieren, und übrig bleibt 5. Das x fällt weg, ganz gleich, welche Zahl es war! Der Papagei kann nur ein einziges Wort, und das heißt „Fünf“. Bitte verrate ihn nicht. Er bekommt dafür jedes Mal eine Nuss.
 
 **Rückblick:** Ein Papagei kannte bei einem Zahlentrick immer das Ergebnis. Mit einer Variablen zeigte sich, warum: Die gedachte Zahl fällt weg, es bleibt immer 5.
+
+## Achsenburg
+
+### Herr Komma: „Wer bekommt den Teddy?“
+
+**Einleitung:** Beim Dosenwerfen gibt es Streit. Der Riesenteddy geht an das Kind, das am besten trifft. Ida hat 12 Treffer, Ben hat 9. Klarer Fall, sagt der Budenbesitzer. Mir fehlt da noch eine Zahl. Dir auch?
+
+1. Frag Budenbesitzer Herrn Scheppert nach den Würfen. (Budenbesitzer Herr Scheppert (Dosenwerfen))  
+   „Ida hat 12-mal getroffen, Ben nur 9-mal. Zwölf ist mehr als neun, also bekommt Ida den Teddy! Gut, sie hat 20-mal geworfen und Ben 12-mal. Aber was spielt das für eine Rolle?“
+2. Sprich mit Frau Fluff an der Zuckerwatte. (Verkäuferin Frau Fluff (Zuckerwatte)) – 2 Aufgaben aus M08-HFK-01  
+   „Ben hat mir gerade sein Leid geklagt. Wer öfter wirft, trifft auch öfter, das ist doch keine Kunst! Wie vergleicht man das gerecht? Rechnest du mit mir?“
+   - Beispiel (M08-HFK-01): Gezählt werden Würfe mit einem Reißnagel, bei denen er auf dem Kopf landet. Bei 50 Versuchen ist das 35-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung:** 70
+   - Beispiel (M08-HFK-01): Gezählt werden Lose, die gewinnen. Bei 60 Versuchen ist das 21-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung:** 7/20
+3. Bestimme mit Herrn Komma Anteile. (Herr Komma) – 2 Aufgaben aus M08-HFK-01, M06-PROP-03  
+   „Treffer allein sagen wenig. Treffer von wie vielen Würfen? Das ist die Frage! Zwei Aufgaben, dann vergleichen wir Ida und Ben.“
+   - Beispiel (M08-HFK-01): Gezählt werden Drehungen eines Glücksrads, bei denen Rot erscheint. Bei 25 Versuchen ist das 5-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung:** 20
+   - Beispiel (M06-PROP-03): Ein Fahrrad kostet 80 €. Beim Verkauf werden 40 € gespart. Wie viel Prozent des Preises sind das? **Lösung:** 50
+
+**Finale:** Ida: 12 von 20, das sind 60 Prozent. Ben: 9 von 12, das sind 75 Prozent. Bens relative Häufigkeit ist größer, also hat er besser getroffen! Ben hat den Teddy, und Ida hat Zuckerwatte. Herr Scheppert schreibt jetzt immer dazu, wie oft geworfen wurde. In sehr kleiner Schrift.
+
+**Rückblick:** Ida traf 12-mal bei 20 Würfen, Ben 9-mal bei 12 Würfen. Erst die relative Häufigkeit zeigte, wer besser war: 60 Prozent gegen 75 Prozent.
+
+### Frau Zufall: „Jeden Tag ein anderes Menü“
+
+**Einleitung:** Das Parkcafé verspricht: „24 Tage lang jeden Tag ein anderes Menü!“ Auf der Karte stehen aber nur 3 Suppen, 4 Hauptgerichte und 2 Nachspeisen. Der Kellner ist verzweifelt. Helfen wir ihm?
+
+1. Frag Kellner Herrn Tablett nach der Speisekarte. (Kellner Herr Tablett (Parkcafé))  
+   „3 plus 4 plus 2 sind 9. Also 9 Tage, dann ist Schluss! Soll ich bis morgen noch 15 neue Gerichte erfinden? Ich bin Kellner und kein Zauberer!“
+2. Zähle mit Regisseurin Frau Vorhang Möglichkeiten. (Regisseurin Frau Vorhang (Bühne)) – 2 Aufgaben aus M05-KOM-01  
+   „Bei mir hat eine Schauspielerin 3 Hüte und 2 Mäntel und sieht damit sechsmal anders aus. Man zählt nicht die Sachen, sondern die Zusammenstellungen! Probier es an zwei Beispielen.“
+   - Beispiel (M05-KOM-01): Aylin möchte sich in der Pause ein Pausenbrot und ein Getränk kaufen. Das Baumdiagramm zeigt alle Möglichkeiten. Wie viele Möglichkeiten gibt es? (mit Abbildung) **Lösung:** 8
+   - Beispiel (M05-KOM-01): Jonas hat 2 Farben und 4 Klingeln zur Auswahl und möchte ein Fahrrad in einer Farbe mit einer Klingel aussuchen. Wie viele Möglichkeiten gibt es? **Lösung:** 8
+3. Zähle mit Frau Zufall weiter. (Frau Zufall) – 2 Aufgaben aus M05-KOM-01  
+   „Nicht die Gerichte zählen, sondern die Menüs! Zwei Aufgaben noch, dann bekommt Herr Tablett seinen Speiseplan.“
+   - Beispiel (M05-KOM-01): Lena hat 2 Hosen und 3 T-Shirts zur Auswahl und möchte sich aus einer Hose und einem T-Shirt anziehen. Wie viele Möglichkeiten gibt es? **Lösung:** 6
+   - Beispiel (M05-KOM-01): Aylin hat 2 Pausenbrote und 5 Getränke zur Auswahl und möchte sich in der Pause ein Pausenbrot und ein Getränk kaufen. Wie viele Möglichkeiten gibt es? **Lösung:** 10
+
+**Finale:** Zu jeder der 3 Suppen passen 4 Hauptgerichte, das sind 12 Möglichkeiten. Zu jeder davon passen 2 Nachspeisen: 3 mal 4 mal 2 sind 24 Menüs! Das reicht genau für 24 Tage. Herr Tablett hat vor Freude sein Tablett fallen lassen. Am 25. Tag gibt es Scherben. Äh, Reste.
+
+**Rückblick:** Aus 3 Suppen, 4 Hauptgerichten und 2 Nachspeisen sollten 24 verschiedene Menüs werden. Addiert sind es nur 9 Gerichte, das Zählprinzip liefert aber 24 Menüs.
+
+### Herr Binom: „Schneller als die Kasse“
+
+**Einleitung:** In der Bäckerei ist die Kasse kaputt, und die Schlange reicht bis zur Apotheke! Der Bäcker muss wissen, wie viel 19 mal 21 ist. Das geht im Kopf, im Kopf! Hilfst du mir, es ihm zu zeigen?
+
+1. Frag Bäcker Herrn Laib nach seinen Brezen. (Bäcker Herr Laib (Bäckerei))  
+   „19 Bleche, und auf jedem liegen 21 Brezen. Ich nehme einfach 20 mal 20, das sind 400. Eins weniger, eins mehr, das gleicht sich aus! Oder etwa nicht?“
+2. Übe mit Apothekerin Frau Milli das Rechnen mit Klammern. (Apothekerin Frau Milli (Apotheke)) – 2 Aufgaben aus M08-BIN-01  
+   „Bei mir muss jede Tablette stimmen, ungefähr gibt es hier nicht! Beim Ausmultiplizieren darf man keinen Summanden vergessen. Üben wir das, bevor die Schlange noch länger wird?“
+   - Beispiel (M08-BIN-01): Multipliziere aus. $6 \cdot (5 \cdot x + 6)$ **Lösung:** $30 \cdot x + 36$
+   - Beispiel (M08-BIN-01): Multipliziere aus. $8 \cdot (4 \cdot x - 9)$ **Lösung:** $32 \cdot x - 72$
+3. Rechne mit Herrn Binom mit den binomischen Formeln. (Herr Binom) – 2 Aufgaben aus M08-BIN-02  
+   „19 ist 20 minus 1, und 21 ist 20 plus 1. Siehst du es, siehst du es? Zwei Aufgaben zum Aufwärmen, dann sind wir schneller als jede Kasse.“
+   - Beispiel (M08-BIN-02): Wende eine binomische Formel an. $(x + 2)(x - 2)$ **Lösung:** $x^2 - 4$
+   - Beispiel (M08-BIN-02): Wende eine binomische Formel an. $(x + 11)^2$ **Lösung:** $x^2 + 22 \cdot x + 121$
+
+**Finale:** (20 − 1) mal (20 + 1) ist 20 zum Quadrat minus 1 zum Quadrat, also 400 minus 1. Das sind 399 Brezen und nicht 400! Eins weniger, eins mehr gleicht sich also nicht ganz aus. Die Kasse geht wieder, aber Herr Laib fragt jetzt lieber mich. Bezahlt werde ich in Brezen, in Brezen!
+
+**Rückblick:** Der Bäcker rechnete für 19 mal 21 einfach 20 mal 20. Mit der dritten binomischen Formel sind es 400 minus 1, also 399 Brezen.
+
+### Herr Unbekannt: „Kerzen für den Kellermeister“
+
+**Einleitung:** Der Kellermeister hat heute Geburtstag, und auf die Torte sollen Kerzen. Aber wie viele? Sein Alter verrät er nur als Rätsel. Endlich jemand nach meinem Geschmack!
+
+1. Lass dir von Kellermeister Herrn Fass das Rätsel sagen. (Kellermeister Herr Fass (Weinkeller))  
+   „In 12 Jahren bin ich genau doppelt so alt, wie ich vor 18 Jahren war. Mehr verrate ich nicht! Frau Kerz aus der Kirche hat 36 geraten. Sehr nett von ihr.“
+2. Frag Mesnerin Frau Kerz, wie sie auf 36 kommt. (Mesnerin Frau Kerz (Kirche)) – 2 Aufgaben aus M08-ALG-01  
+   „Zweimal 18 sind 36, so habe ich es gerechnet. Die 12 blieb übrig, die habe ich weggelassen. War das falsch? Zeig mir lieber, wie man mit Klammern und Variablen umgeht.“
+   - Beispiel (M08-ALG-01): Löse die Klammer auf und fasse zusammen. $2 \cdot x + 8 + (6 \cdot x - 6)$ **Lösung:** $8 \cdot x + 2$
+   - Beispiel (M08-ALG-01): Fasse gleichartige Terme zusammen. $9 \cdot x^2 + 5 \cdot x - 2 \cdot x^2 + 4 \cdot x$ **Lösung:** $7 \cdot x^2 + 9 \cdot x$
+3. Löse mit Herrn Unbekannt Gleichungen. (Herr Unbekannt) – 2 Aufgaben aus M08-GLE-01  
+   „Eine Zahl weglassen, das geht natürlich nicht! Nennen wir sein Alter x. Zwei Gleichungen zum Üben, dann zünden wir die Kerzen an.“
+   - Beispiel (M08-GLE-01): Löse die Gleichung (Grundmenge ℚ). Gib x an. $5 \cdot (x + 3) = 2 \cdot x - 6$ **Lösung:** -7
+   - Beispiel (M08-GLE-01): Löse die Gleichung (Grundmenge ℚ). Gib x an. $3 \cdot (x + 4) = x + 2$ **Lösung:** -5
+
+**Finale:** In 12 Jahren ist er x + 12. Vor 18 Jahren war er x − 18, das Doppelte davon ist 2x − 36. Aus x + 12 = 2x − 36 folgt x = 48. Probe: In 12 Jahren ist er 60, vor 18 Jahren war er 30. Stimmt! 48 Kerzen brennen auf der Torte. So hell war es im Weinkeller noch nie.
+
+**Rückblick:** Der Kellermeister nannte sein Alter nur als Rätsel. Mit der Gleichung x + 12 = 2(x − 18) kam heraus, dass er 48 Jahre alt wird.

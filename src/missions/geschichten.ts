@@ -103,7 +103,66 @@ const TERMSTADT: readonly WeitereGeschichte[] = [
   },
 ];
 
-export const geschichten: readonly Spezialmission[] = [...ZAHLENHEIM, ...TERMSTADT].map((g) => {
+const ACHSENBURG: readonly WeitereGeschichte[] = [
+  {
+    id: 'ab-teddy',
+    lehrkraft: 'achsenburg-herr-komma',
+    titel: 'Wer bekommt den Teddy?',
+    einleitung: 'Beim Dosenwerfen gibt es Streit. Der Riesenteddy geht an das Kind, das am besten trifft. Ida hat 12 Treffer, Ben hat 9. Klarer Fall, sagt der Budenbesitzer. Mir fehlt da noch eine Zahl. Dir auch?',
+    schritte: [
+      frag('npc-ab-schiessbude', 'Frag Budenbesitzer Herrn Scheppert nach den Würfen.', 'Ida hat 12-mal getroffen, Ben nur 9-mal. Zwölf ist mehr als neun, also bekommt Ida den Teddy! Gut, sie hat 20-mal geworfen und Ben 12-mal. Aber was spielt das für eine Rolle?'),
+      knobel('npc-ab-zuckerwatte', 'M08-HFK-01', 'Sprich mit Frau Fluff an der Zuckerwatte.', 'Ben hat mir gerade sein Leid geklagt. Wer öfter wirft, trifft auch öfter, das ist doch keine Kunst! Wie vergleicht man das gerecht? Rechnest du mit mir?'),
+      rechne('M08-HFK-01 M06-PROP-03', 'Bestimme mit Herrn Komma Anteile.', 'Treffer allein sagen wenig. Treffer von wie vielen Würfen? Das ist die Frage! Zwei Aufgaben, dann vergleichen wir Ida und Ben.'),
+    ],
+    finale: ['Ida: 12 von 20, das sind 60 Prozent. Ben: 9 von 12, das sind 75 Prozent. Bens relative Häufigkeit ist größer, also hat er besser getroffen!', 'Ben hat den Teddy, und Ida hat Zuckerwatte. Herr Scheppert schreibt jetzt immer dazu, wie oft geworfen wurde. In sehr kleiner Schrift.'],
+    abschluss: 'Wer bekommt den Teddy? Ben, mit 75 Prozent!',
+    rueckblick: 'Ida traf 12-mal bei 20 Würfen, Ben 9-mal bei 12 Würfen. Erst die relative Häufigkeit zeigte, wer besser war: 60 Prozent gegen 75 Prozent.',
+  },
+  {
+    id: 'ab-menue',
+    lehrkraft: 'achsenburg-frau-zufall',
+    titel: 'Jeden Tag ein anderes Menü',
+    einleitung: 'Das Parkcafé verspricht: „24 Tage lang jeden Tag ein anderes Menü!“ Auf der Karte stehen aber nur 3 Suppen, 4 Hauptgerichte und 2 Nachspeisen. Der Kellner ist verzweifelt. Helfen wir ihm?',
+    schritte: [
+      frag('npc-ab-parkcafe', 'Frag Kellner Herrn Tablett nach der Speisekarte.', '3 plus 4 plus 2 sind 9. Also 9 Tage, dann ist Schluss! Soll ich bis morgen noch 15 neue Gerichte erfinden? Ich bin Kellner und kein Zauberer!'),
+      knobel('npc-ab-buehne', 'M05-KOM-01', 'Zähle mit Regisseurin Frau Vorhang Möglichkeiten.', 'Bei mir hat eine Schauspielerin 3 Hüte und 2 Mäntel und sieht damit sechsmal anders aus. Man zählt nicht die Sachen, sondern die Zusammenstellungen! Probier es an zwei Beispielen.'),
+      rechne('M05-KOM-01', 'Zähle mit Frau Zufall weiter.', 'Nicht die Gerichte zählen, sondern die Menüs! Zwei Aufgaben noch, dann bekommt Herr Tablett seinen Speiseplan.'),
+    ],
+    finale: ['Zu jeder der 3 Suppen passen 4 Hauptgerichte, das sind 12 Möglichkeiten. Zu jeder davon passen 2 Nachspeisen: 3 mal 4 mal 2 sind 24 Menüs!', 'Das reicht genau für 24 Tage. Herr Tablett hat vor Freude sein Tablett fallen lassen. Am 25. Tag gibt es Scherben. Äh, Reste.'],
+    abschluss: 'Jeden Tag ein anderes Menü: Es sind genau 24!',
+    rueckblick: 'Aus 3 Suppen, 4 Hauptgerichten und 2 Nachspeisen sollten 24 verschiedene Menüs werden. Addiert sind es nur 9 Gerichte, das Zählprinzip liefert aber 24 Menüs.',
+  },
+  {
+    id: 'ab-kasse',
+    lehrkraft: 'achsenburg-herr-binom',
+    titel: 'Schneller als die Kasse',
+    einleitung: 'In der Bäckerei ist die Kasse kaputt, und die Schlange reicht bis zur Apotheke! Der Bäcker muss wissen, wie viel 19 mal 21 ist. Das geht im Kopf, im Kopf! Hilfst du mir, es ihm zu zeigen?',
+    schritte: [
+      frag('npc-ab-baeckerei', 'Frag Bäcker Herrn Laib nach seinen Brezen.', '19 Bleche, und auf jedem liegen 21 Brezen. Ich nehme einfach 20 mal 20, das sind 400. Eins weniger, eins mehr, das gleicht sich aus! Oder etwa nicht?'),
+      knobel('npc-ab-apotheke', 'M08-BIN-01', 'Übe mit Apothekerin Frau Milli das Rechnen mit Klammern.', 'Bei mir muss jede Tablette stimmen, ungefähr gibt es hier nicht! Beim Ausmultiplizieren darf man keinen Summanden vergessen. Üben wir das, bevor die Schlange noch länger wird?'),
+      rechne('M08-BIN-02', 'Rechne mit Herrn Binom mit den binomischen Formeln.', '19 ist 20 minus 1, und 21 ist 20 plus 1. Siehst du es, siehst du es? Zwei Aufgaben zum Aufwärmen, dann sind wir schneller als jede Kasse.'),
+    ],
+    finale: ['(20 − 1) mal (20 + 1) ist 20 zum Quadrat minus 1 zum Quadrat, also 400 minus 1. Das sind 399 Brezen und nicht 400!', 'Eins weniger, eins mehr gleicht sich also nicht ganz aus. Die Kasse geht wieder, aber Herr Laib fragt jetzt lieber mich. Bezahlt werde ich in Brezen, in Brezen!'],
+    abschluss: 'Schneller als die Kasse: 19 mal 21 sind 399!',
+    rueckblick: 'Der Bäcker rechnete für 19 mal 21 einfach 20 mal 20. Mit der dritten binomischen Formel sind es 400 minus 1, also 399 Brezen.',
+  },
+  {
+    id: 'ab-kerzen',
+    lehrkraft: 'achsenburg-herr-unbekannt',
+    titel: 'Kerzen für den Kellermeister',
+    einleitung: 'Der Kellermeister hat heute Geburtstag, und auf die Torte sollen Kerzen. Aber wie viele? Sein Alter verrät er nur als Rätsel. Endlich jemand nach meinem Geschmack!',
+    schritte: [
+      frag('npc-ab-weinkeller', 'Lass dir von Kellermeister Herrn Fass das Rätsel sagen.', 'In 12 Jahren bin ich genau doppelt so alt, wie ich vor 18 Jahren war. Mehr verrate ich nicht! Frau Kerz aus der Kirche hat 36 geraten. Sehr nett von ihr.'),
+      knobel('npc-ab-kirche', 'M08-ALG-01', 'Frag Mesnerin Frau Kerz, wie sie auf 36 kommt.', 'Zweimal 18 sind 36, so habe ich es gerechnet. Die 12 blieb übrig, die habe ich weggelassen. War das falsch? Zeig mir lieber, wie man mit Klammern und Variablen umgeht.'),
+      rechne('M08-GLE-01', 'Löse mit Herrn Unbekannt Gleichungen.', 'Eine Zahl weglassen, das geht natürlich nicht! Nennen wir sein Alter x. Zwei Gleichungen zum Üben, dann zünden wir die Kerzen an.'),
+    ],
+    finale: ['In 12 Jahren ist er x + 12. Vor 18 Jahren war er x − 18, das Doppelte davon ist 2x − 36. Aus x + 12 = 2x − 36 folgt x = 48.', 'Probe: In 12 Jahren ist er 60, vor 18 Jahren war er 30. Stimmt! 48 Kerzen brennen auf der Torte. So hell war es im Weinkeller noch nie.'],
+    abschluss: 'Kerzen für den Kellermeister: Es sind 48!',
+    rueckblick: 'Der Kellermeister nannte sein Alter nur als Rätsel. Mit der Gleichung x + 12 = 2(x − 18) kam heraus, dass er 48 Jahre alt wird.',
+  },
+];
+
+export const geschichten: readonly Spezialmission[] = [...ZAHLENHEIM, ...TERMSTADT, ...ACHSENBURG].map((g) => {
   const name = getTeacher(g.lehrkraft)!.displayName;
   return {
     id: `geschichte-${g.id}`,
