@@ -35,13 +35,36 @@ const HINTERHOF: readonly Kulisse[] = [
   { art: 'mast', x: 2176, y: 1352 },
 ];
 
+// ── TB-2: Volksfest im Ostteil des Auwaldparks ───────────────────────────────────────────────────────────────────
+/** Festgelände (px); hier stehen keine Parkbäume. */
+export const FESTPLATZ = { x: 2344, y: 3448, w: 528, h: 672 } as const;
+/** Masten beiderseits des Festwegs, im Zickzack durch Lichterketten verbunden. */
+const FESTMASTEN: readonly (readonly [number, number])[] = [[2368, 3736], [2488, 3834], [2608, 3736], [2728, 3834], [2848, 3736]];
+const VOLKSFEST: readonly Kulisse[] = [
+  { art: 'festweg', x: 2612, y: 3784, w: 520, h: 92 },
+  { art: 'festweg', x: 2652, y: 4034, w: 232, h: 124 },
+  { art: 'festschild', x: 2796, y: 3752 },
+  { art: 'riesenrad', x: 2740, y: 3588 },
+  { art: 'karussell', x: 2500, y: 3550, v: 1 },
+  { art: 'kettenkarussell', x: 2436, y: 4012 },
+  { art: 'schiffschaukel', x: 2792, y: 3896 },
+  { art: 'festzelt', x: 2620, y: 3906 },
+  { art: 'biertisch', x: 2596, y: 4048, v: 1 },
+  { art: 'biertisch', x: 2690, y: 4048, v: 2 },
+  { art: 'bude', x: 2396, y: 3690, v: 0 },
+  { art: 'bude', x: 2480, y: 3690, v: 1 },
+  { art: 'bude', x: 2564, y: 3690, v: 2 },
+  { art: 'bude', x: 2816, y: 3990, v: 3 },
+  ...FESTMASTEN.map(([x, y]): Kulisse => ({ art: 'mast', x, y })),
+];
+
 /** Gäste an einem Tisch: oben und unten, Blick zum Tisch. */
 const amTisch = (x: number, y: number, look: number, dx: number, dy: number): Statist[] => [
   { x: x - dx, y: y - dy, blick: 's', look },
   { x: x + dx, y: y + dy, blick: 'n', look: look + 11 },
 ];
 
-export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF];
+export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF, ...VOLKSFEST];
 
 export const STATISTEN_TERMSTADT: readonly Statist[] = [
   ...STAENDE.map((x, i): Statist => ({ x: x + (i % 2 ? 6 : -6), y: MARKT_Y - 23, blick: 's', look: 31 + i * 9 })),
@@ -54,6 +77,12 @@ export const STATISTEN_TERMSTADT: readonly Statist[] = [
   { x: 3796, y: 1410, blick: 's', look: 15 },
   { x: 3950, y: 1412, blick: 's', look: 57 },
   ...BIERTISCHE.filter((_, i) => i !== 1).flatMap(([x, y], i) => amTisch(x, y, 3 + i * 5, 12, 19)),
+  { x: 2330, y: 3752, blick: 'o', look: 47, tut: 'ballons' },
+  ...[2596, 2690].flatMap((x, i) => amTisch(x, 4048, 8 + i * 6, 12, 19)),
+  // Warteschlange am Riesenrad
+  { x: 2700, y: 3726, blick: 'o', look: 6 },
+  { x: 2718, y: 3728, blick: 'o', look: 19 },
+  { x: 2736, y: 3726, blick: 'o', look: 28 },
 ];
 
 export const WIMPEL_TERMSTADT: readonly Wimpel[] = [
@@ -69,11 +98,16 @@ export const STIMMUNG_TERMSTADT: Stimmung = {
     { id: 'troedel-west', art: 'person', anzahl: 2, gebiet: { x: 3690, y: 1384, w: 130, h: 40 } },
     { id: 'troedel-ost', art: 'person', anzahl: 3, gebiet: { x: 3892, y: 1384, w: 140, h: 40 } },
     { id: 'hofcafe', art: 'person', anzahl: 2, gebiet: { x: 2010, y: 1226, w: 332, h: 70 } },
+    { id: 'festweg', art: 'person', anzahl: 14, gebiet: { x: 2352, y: 3744, w: 510, h: 82 } },
+    { id: 'festbuden', art: 'person', anzahl: 6, gebiet: { x: 2360, y: 3714, w: 240, h: 40 } },
+    { id: 'festzelt', art: 'person', anzahl: 6, gebiet: { x: 2544, y: 3968, w: 224, h: 56 } },
+    { id: 'karussell', art: 'person', anzahl: 3, gebiet: { x: 2352, y: 3460, w: 66, h: 200 } },
   ],
   tiere: [],
   acker: null,
   lichterketten: [
     [[2002, 1300], [2176, 1290]], [[2176, 1290], [2350, 1300]], [[2002, 1362], [2176, 1352]], [[2176, 1352], [2350, 1362]],
+    ...FESTMASTEN.slice(1).map((m, i) => [FESTMASTEN[i]!, m] as const),
   ],
   laub: [],
   nebel: [],

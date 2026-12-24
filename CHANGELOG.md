@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: Volksfest im Auwaldpark (TB-2, 24.12.2026)
+- Riesenrad, Karussell, Kettenkarussell, Schiffschaukel, vier Buden, Festzelt, Lichterketten und Gäste im Ostteil des Parks.
+
 ## Unveröffentlicht – Termstadt: x-Platz und Altstadt belebt (TB-1, 24.12.2026)
 - Wochenmarkt, Caféterrasse, Straßenmusik, Wimpelketten und Wasserspiel auf dem x-Platz, Trödelmarkt am Kirchhof, Hofcafé im Hinterhof. Keine Aufgaben, keine Änderung an Spielständen.
 - Neuer Baustein „Kulissen“ (`src/leben/kulissen.ts`) für feste Szenen in der Welt.

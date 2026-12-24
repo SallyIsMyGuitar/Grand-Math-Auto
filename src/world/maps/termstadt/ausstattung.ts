@@ -1,3 +1,4 @@
+import { FESTPLATZ } from '../../../leben/kulissenTermstadt';
 import { festeKulissen } from '../../../leben/kulissen';
 import { ausstattungsSetzer, strassenlaternen, type Setzer } from '../zahlenheim/ausstattung';
 import type { MapKit } from '../zahlenheim/kit';
@@ -62,9 +63,9 @@ export function addAusstattung(k: MapKit, width: number, height: number): void {
   put('sporttor', { x: 1772, y: 3040, w: 10, h: 64 }, 0, 'stadion');
   put('sporttor', { x: 2538, y: 3040, w: 10, h: 64 }, 0, 'stadion');
   for (let y = 3480; y < 4090; y += 104) {
-    for (let x = 1710; x < 2850; x += 116) if ((x * 31 + y * 17) % 5 !== 0) put('baum', { x: x + ((y / 8) % 40), y, w: 26, h: 26 }, (x + y) % 6, 'auwald');
+    for (let x = 1710; x < 2850; x += 116) if ((x * 31 + y * 17) % 5 !== 0 && x < FESTPLATZ.x - 66) put('baum', { x: x + ((y / 8) % 40), y, w: 26, h: 26 }, (x + y) % 6, 'auwald');
   }
-  for (const [x, y] of [[1900, 3540], [2400, 3680], [2000, 3890], [2600, 3950]] as const) put('bank', { x, y, w: 34, h: 16 }, 0, 'auwald');
+  for (const [x, y] of [[1900, 3540], [2200, 3680], [2000, 3890], [2230, 3980]] as const) put('bank', { x, y, w: 34, h: 16 }, 0, 'auwald');
   for (let i = 0; i < 12; i++) put('liege', { x: 3290 + i * 74, y: 3802, w: 28, h: 12 }, 0, 'strand');
   baumreihe(put, 'badesee', 3110, 2940, 0, 120, 8);
   baumreihe(put, 'badesee', 3330, 2928, 150, 0, 7);

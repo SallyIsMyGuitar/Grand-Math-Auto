@@ -221,3 +221,9 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Kirchhof:** Trödelmarkt mit drei Decken, zwei Blumenbeete; der Kircheneingang bleibt frei.
 - **Hinterhof:** Hofcafé mit fünf Biertischen unter Lichterketten.
 - **Akzeptanzkriterien:** AK-TB-1 feste Kulissen stehen auf der Karte, alle Orte bleiben erreichbar; AK-TB-2 Statisten stehen nicht in Wänden, vor Türen, Lehrkräften oder Begebenheiten; AK-TB-3 umhergehende Personen meiden Fahrbahnen und Hindernisse (alle drei Unit-Test); AK-TB-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.
+
+### 14.2 TB-2 Volksfest im Auwaldpark
+- **Ort:** Ostteil des Parks (`FESTPLATZ`), Zugang durch das Osttor; der Westteil mit der Lichtung bleibt Wald. Auf dem Festgelände stehen keine Parkbäume.
+- **Fahrgeschäfte:** Riesenrad und Karussell (Technik aus 13.1), dazu Kettenkarussell (9 s je Umdrehung) und Schiffschaukel. Sie sind Kulisse und nicht betretbar.
+- **Festweg:** vier Buden (Zuckerwatte, Lose, Ringwerfen, Lebkuchen), Festzelt mit Biertischen, Ballonverkauf, Lichterketten zwischen fünf Masten, 29 umhergehende Gäste und acht mit festem Platz.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB2-1 (manuell, offen) Bildrate am Riesenrad auf dem iPad.

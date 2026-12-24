@@ -6,7 +6,9 @@ import { KULISSEN_TERMSTADT, STATISTEN_TERMSTADT, WIMPEL_TERMSTADT } from './kul
  * Reine Daten ohne Mathematik und ohne Interaktion. Feste Kulissen werden als Ausstattung `kulisse` in die Kartenquelle
  * übernommen (Kollision, Erreichbarkeitsprüfung); gezeichnet werden alle in `src/scenes/leben/kulissenView.ts`.
  */
-export type KulisseArt = 'stand' | 'cafetisch' | 'biertisch' | 'buecherkiste' | 'teppich' | 'beet' | 'troedel' | 'brunnenspiel' | 'mast';
+export type KulisseArt = 'stand' | 'cafetisch' | 'biertisch' | 'buecherkiste' | 'teppich' | 'beet' | 'troedel' | 'brunnenspiel' | 'mast'
+  // Volksfest (TB-2); Riesenrad und Karussell bewegt `wahrzeichen.ts`
+  | 'riesenrad' | 'karussell' | 'kettenkarussell' | 'schiffschaukel' | 'bude' | 'festzelt' | 'festweg' | 'festschild';
 
 interface ArtWerte {
   /** Sichtbare Fläche (px). */
@@ -26,6 +28,15 @@ export const KULISSE_WERTE: Readonly<Record<KulisseArt, ArtWerte>> = {
   troedel: { w: 44, h: 28, fest: false },
   /** Holzmast für Lichterketten. */
   mast: { w: 8, h: 8, fest: true },
+  riesenrad: { w: 248, h: 248, fest: true },
+  karussell: { w: 160, h: 160, fest: true },
+  kettenkarussell: { w: 176, h: 176, fest: true },
+  schiffschaukel: { w: 152, h: 96, fest: true },
+  bude: { w: 72, h: 44, fest: true },
+  festzelt: { w: 184, h: 112, fest: true },
+  /** Gekiester Weg (Boden); Größe je Kulisse. */
+  festweg: { w: 100, h: 60, fest: false },
+  festschild: { w: 104, h: 26, fest: false },
   /** Wasserspiel über einem vorhandenen Brunnen. */
   brunnenspiel: { w: 52, h: 52, fest: false },
 };
@@ -35,6 +46,9 @@ export interface Kulisse {
   /** Mitte (Weltpixel). */
   readonly x: number;
   readonly y: number;
+  /** Abweichende Größe (nur Wege). */
+  readonly w?: number;
+  readonly h?: number;
   /** Farb- bzw. Warenvariante. */
   readonly v?: number;
 }
@@ -45,7 +59,7 @@ export interface Statist {
   readonly y: number;
   readonly blick: 'n' | 'o' | 's' | 'w';
   readonly look: number;
-  readonly tut?: 'geige' | 'akkordeon';
+  readonly tut?: 'geige' | 'akkordeon' | 'ballons';
 }
 
 /** Wimpelkette von Hauswand zu Hauswand. */
@@ -61,7 +75,7 @@ export const WIMPEL: Readonly<Record<string, readonly Wimpel[]>> = { termstadt: 
 export const STATIST_RADIUS = 6;
 
 export function kulisseRect(k: Kulisse): Rect {
-  const { w, h } = KULISSE_WERTE[k.art];
+  const { w = KULISSE_WERTE[k.art].w, h = KULISSE_WERTE[k.art].h } = k;
   return { x: k.x - w / 2, y: k.y - h / 2, w, h };
 }
 

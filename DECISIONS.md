@@ -1994,6 +1994,7 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 |---|---|---|
 | TB-A1 | Auftrag des Game Directors vom 24.12.2026, die Welten je Stadtabschnitt lebhafter zu machen, bei gleich flüssigem Spiel. Skizze für Termstadt mit „Go“ freigegeben: TB-1 x-Platz und Altstadt, TB-2 Volksfest im Ostteil des Auwaldparks, TB-3 Bahnhofsviertel, TB-4 Badesee und Stadion, TB-5 Neubausiedlung, TB-6 Hafen und Burgberg. Reine Kulisse ohne neue Aufgaben. | `LEBENDIGE_WELT.md` 14 |
 | TB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** vier Blumenkübel und drei Bänke auf dem x-Platz weichen Marktständen und Cafétischen; Personen mit festem Platz sind nicht ansprechbar. | `src/leben/kulissenTermstadt.ts`, `src/scenes/leben/kulissenView.ts` |
+| TB-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Fahrgeschäfte sind nicht betretbar; auf dem Festgelände entfallen die Parkbäume, zwei Bänke rücken in den Westteil. | `src/leben/kulissenTermstadt.ts`, `src/leben/wahrzeichen.ts` |
 
 ## iPad-Test der Vorabfassung (24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
