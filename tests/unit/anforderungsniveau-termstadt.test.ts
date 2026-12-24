@@ -1,8 +1,10 @@
 // AT: Anforderungsniveau in Termstadt (Grundwissen 7 nach LehrplanPLUS, gemeinsam für I und II/III).
-// Rechnet die geänderten Varianten aus dem sichtbaren Text nach und prüft die Regeln AT-E1 bis AT-E4.
+// Rechnet die geänderten Varianten aus dem sichtbaren Text nach und prüft die Regeln AT-E1 bis AT-E5.
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators } from '../../src/math/registry';
 import type { MathTask } from '../../src/math/types';
+import { generateMissionTasks } from '../../src/missions/generation';
+import { weltMissionRecipes } from '../../src/missions/npcRecipes';
 
 const alle = (id: string, level: 1 | 2 | 3, variant: string): MathTask[] => {
   const t = Array.from({ length: 600 }, (_, i) => generateTask(id, level, `at-${i}`, level)).filter((x) => x.variant === variant);
@@ -93,6 +95,20 @@ describe('AT-E4 Kontexte passen zu Jugendlichen', () => {
           expect(JSON.stringify([t.prompt, t.figure, t.choices, t.solution])).not.toMatch(/Klasse [56][a-d]|[56]\. Klasse/);
         }
       }
+    }
+  });
+});
+
+describe('AT-E5 Personen in den Gebäuden', () => {
+  it('jede Person stellt je eine Aufgabenart aus Jahrgangsstufe 5/6 und 7, eigene Szene, beide in einem Auftrag mit fünf Aufgaben', () => {
+    const personen = weltMissionRecipes.filter((r) => r.providerId.startsWith('npc-ts-'));
+    expect(personen).toHaveLength(27);
+    for (const r of personen) {
+      expect(r.pool.map((e) => e.generatorId.slice(0, 3)).sort().join(' '), r.id).toMatch(/^M0[56] M07$/);
+      expect(r.pool.every((e) => e.szene!.startsWith('ts-') && e.generatorLevel === 1), r.id).toBe(true);
+      expect(r.description, r.id).not.toMatch(/M0\d-/);
+      const arten = new Set(['a', 'b', 'c'].flatMap((seed) => generateMissionTasks({ ...r, taskCount: 5 }, seed)).map((t) => t.generatorId));
+      expect(arten.size, r.id).toBe(2);
     }
   });
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Anforderungsniveau Termstadt, Personen in den Gebäuden (AT-E5, 24.12.2026)
+- Je Person kommt eine der beiden Aufgabenarten jetzt aus der Jahrgangsstufe 7 (zum Beispiel Jahreszinsen in der Bank, Ungleichungen im Brückenkeller), die andere bleibt Grundwissen 5/6. Alle Aufgaben sind zum Ort eingekleidet.
+- Fachliche Abnahme steht aus.
+
 ## Unveröffentlicht – Anforderungsniveau Termstadt, Aufgaben der Lehrkräfte (AT-E1 bis AT-E4, 24.12.2026)
 - Neu: Gleichungen, bei denen beide Seiten zuerst zusammengefasst werden (`M07-ALG-02`), und gleichartige Terme erkennen (`M07-ALG-01`).
 - Zu leichte Varianten verlangen jetzt einen Rechenschritt (`M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-IND-02`); ein sperriger Fall ohne Taschenrechner entfällt (`M07-ZIN-01`); Kontexte passen zu Jugendlichen.

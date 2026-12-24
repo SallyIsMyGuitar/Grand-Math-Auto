@@ -6,6 +6,7 @@
 
 import type { GeneratorId } from '../math/types';
 import type { DoorSide } from './catalog';
+import { KOENNEN_TERMSTADT } from './koennenTermstadt';
 import { TERMSTADT } from './orteTermstadt';
 import type { BlockWelt } from '../progress/welten';
 
@@ -136,6 +137,7 @@ const KOENNEN: Partial<Record<GeneratorId, string>> = {
   'M06-ALG-03': 'Löse Gleichungen',
   'M06-SYM-01': 'Spiegle Punkte an einer Achse',
   'M06-SYM-02': 'Finde Symmetrieachsen',
+  ...KOENNEN_TERMSTADT,
 };
 
 export interface OrtWelt {
