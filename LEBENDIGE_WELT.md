@@ -218,3 +218,9 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Marktplatz:** Obstkisten, Käselaibe, Schnittblumen, Honiggläser, Gewürzsäcke und Stoffballen neben dem jeweiligen Stand; Wasserspiel im Brunnen (nur glatter Stil, der Pixel-Stil hat ein eigenes Sprite); zwei Wimpelketten; zwei Sonnenschirme an der Marktseite der Eisdiele.
 - **Kirchplatz:** Maibaum mit Kranz und Tafeln in einem Blumenbeet. Die Spielfigur geht hinter dem Stamm vorbei.
 - **Akzeptanzkriterien:** AK-ZB1-1 je Stand die passende Ware, nichts auf Lehrkräften, Verkäufern oder dem Startpunkt (Unit-Test); AK-ZB1-2 (manuell, offen) Eindruck und Bildrate auf dem iPad.
+
+### 14.2 ZB-2 Freizeit und Schulviertel
+- **Stadtpark:** Teich (208 × 112 px, fest) nördlich des Entdeckungsorts, mit Steg, Seerosen und drei Enten.
+- **Freibad:** Sprungturm mit drei Brettern am Beckenrand; alle zehn Sekunden ein Sprung vom Fünfmeterbrett (`turmsprung`). Wie die Schwimmenden reine Darstellung. Zwei Sonnenschirme.
+- **Schulhof:** aufgemalte Hüpfkästchen von 1 bis 10.
+- **Akzeptanzkriterien:** AK-ZB2-1 Teich im Park, Entdeckungsort frei; Sprung endet im Becken (Unit-Test); AK-ZB2-2 (manuell, offen) Eindruck auf dem iPad.

@@ -5,6 +5,11 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Zahlenheim: Stadtparkteich und Sprungturm (ZB-2, 24.12.2026)
+- Zwei Entdeckungsorte sind jetzt auch zu sehen: der Stadtparkteich mit Enten, Seerosen und Steg und der Sprungturm im Freibad, von dem alle zehn Sekunden jemand ins Becken springt. Dazu zwei Sonnenschirme an den Liegen und Hüpfkästchen von 1 bis 10 auf dem Schulhof.
+- Der Teich ist fest wie jedes Gewässer und ersetzt drei Bäume (Fahrzeugkanal 497 auf 495, Fußgängerkanal 479 auf 477 harte Collider).
+- `pedestrians.test.ts`: Schranke für die Entfernung vom Startpunkt um eine Viertelkante erweitert. Sie galt nur für den bisherigen Zufallsverlauf; mit anderen Seeds wurde sie schon ohne diese Änderung überschritten.
+
 ## Unveröffentlicht – Zahlenheim: Altstadt mit Marktwaren und Maibaum (ZB-1, 24.12.2026)
 - Marktplatz: Neben jedem Stand liegt die passende Ware, der Brunnen sprudelt, Wimpelketten rahmen den Platz, die Eisdiele hat zwei Sonnenschirme. Kirchplatz: Maibaum mit Blumenbeet.
 - Reine Darstellung: Kollision, Wege und Personenzahl unverändert.

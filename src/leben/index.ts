@@ -44,6 +44,8 @@ export class LebenSim {
     if (park) herden.push({ id: 'schaf', art: 'schaf', anzahl: 6, gebiet: { x: park.x + 240, y: park.y + park.h + 100, w: 440, h: 96 }, namen: TIER_NAMEN.schaf });
     const weiher = terr('gelaende-weiher');
     if (weiher) herden.push({ id: 'ente', art: 'ente', anzahl: 5, gebiet: entenGebiet(spec, weiher) });
+    const teich = spec.props?.find((p) => p.id === 'stadtparkteich')?.rect;
+    if (teich) herden.push({ id: 'teichente', art: 'ente', anzahl: 3, gebiet: { x: teich.x + 14, y: teich.y + 14, w: teich.w - 28, h: teich.h - 48 } });
     const spielplatz = platz('spielplatz');
     if (spielplatz) herden.push({ id: 'hund', art: 'hund', anzahl: 1, gebiet: spielplatz, namen: TIER_NAMEN.hund });
     herden.push(...(stimmung?.tiere ?? []));

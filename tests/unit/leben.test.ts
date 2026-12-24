@@ -56,11 +56,11 @@ describe('BE-1 Traktor auf dem Acker', () => {
 });
 
 describe('BE-1 Leben am Ortsrand in Zahlenheim', () => {
-  it('Traktor, 4 Kühe, 6 Schafe, 5 Enten und 1 Hund; im Spiel an, ohne Option wie der Verkehr aus', () => {
+  it('Traktor, 4 Kühe, 6 Schafe, 8 Enten (5 im Weiher, 3 im Stadtparkteich) und 1 Hund; im Spiel an, ohne Option wie der Verkehr aus', () => {
     const core = new GameCore(zahlenheim(), { traffic: true });
     expect(core.leben!.traktoren).toHaveLength(1);
     const anzahl = (a: string) => core.leben!.tiere.tiere.filter((t) => t.art === a).length;
-    expect([anzahl('kuh'), anzahl('schaf'), anzahl('ente'), anzahl('hund')]).toEqual([4, 6, 5, 1]);
+    expect([anzahl('kuh'), anzahl('schaf'), anzahl('ente'), anzahl('hund')]).toEqual([4, 6, 8, 1]);
     expect(new GameCore(zahlenheim()).leben).toBeNull();
   });
 

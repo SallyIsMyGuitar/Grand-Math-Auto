@@ -13,11 +13,11 @@ test.describe('Zahlenheim: Leben am Ortsrand (BE-1)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('mit ?verkehr=an pflügt der Traktor, 16 Tiere sind da', async ({ page }) => {
+  test('mit ?verkehr=an pflügt der Traktor, 19 Tiere sind da', async ({ page }) => {
     const errors = await openGame(page, '?verkehr=an', null);
     const a = (await leben(page))!;
     expect(a.traktoren).toHaveLength(1);
-    expect(a.tiere).toHaveLength(16);
+    expect(a.tiere).toHaveLength(19);
     await simWait(page, 3);
     const b = (await leben(page))!;
     expect(Math.hypot(b.traktoren[0]!.x - a.traktoren[0]!.x, b.traktoren[0]!.y - a.traktoren[0]!.y)).toBeGreaterThan(60);

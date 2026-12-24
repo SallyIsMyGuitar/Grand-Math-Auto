@@ -24,9 +24,9 @@ const bothFree = (v: VehicleState): boolean => !vehiclePenetrates(v.x, v.y, v.he
 describe('ZH-R13: gemischte harte/weiche Auflösung (echte Registerkarte)', () => {
   const kubik = TEACHERS.findIndex((t) => t.id === 'frau-kubik');
 
-  it('Voraussetzung: acht aktive Sperren, 497 harte Collider; die Sperre von Frau Kubik liegt bei (3800 | 1490)', () => {
+  it('Voraussetzung: acht aktive Sperren, 495 harte Collider; die Sperre von Frau Kubik liegt bei (3800 | 1490)', () => {
     expect(rectsOf(soft)).toHaveLength(8);
-    expect(rectsOf(hard)).toHaveLength(497);
+    expect(rectsOf(hard)).toHaveLength(495);
     expect(map.figureBarriers![kubik]).toMatchObject({ id: 'frau-kubik', x: 3800, y: 1490 });
   });
 
@@ -182,9 +182,9 @@ describe('ZH-R14: Abnahmebasis ist die Registerkarte mit acht aktiven Sperren', 
   it('wirksame Mengen: eine zusätzliche Wand muss in `vehicleHard` liegen, sonst ist sie für Physik und Replays wirkungslos', () => {
     const wallRect: Rect = { x: 900, y: 1700, w: 16, h: 216 }; // quer über die Westausfahrt (y = 1808)
     const eff = withHardWalls(map, [wallRect]);
-    expect(rectsOf(vehicleHardColliders(eff))).toHaveLength(498); // 497 (seit VL-E2) + 1
+    expect(rectsOf(vehicleHardColliders(eff))).toHaveLength(496); // 495 (seit ZB-2) + 1
     expect(rectsOf(vehicleSoftColliders(eff))).toHaveLength(8);
-    expect(rectsOf(eff.vehicleColliders)).toHaveLength(506);
+    expect(rectsOf(eff.vehicleColliders)).toHaveLength(504);
     const run = (m: typeof map): number => {
       const v = createVehicle('w', 520, 1808, 0);
       for (let i = 0; i < 240; i++) stepVehicle(v, { throttle: 1, steer: 0, handbrake: false }, DT, vehicleHardColliders(m), CAR, vehicleSoftColliders(m));
