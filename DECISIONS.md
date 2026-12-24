@@ -2023,6 +2023,14 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben in Welt 2, 3
 | NW-E3 | **Von Claude entschieden (vorläufig):** Quadratzahlen bleiben ohne Taschenrechner im bekannten Bereich: pythagoreische Tripel ohne 26, 29 und 34, Raumdiagonalen bis 20 cm. Das setzt W34-E3 um. | `bau.ts`, `m09Geometrie.ts` |
 | NW-E4 | **Von Claude entschieden (vorläufig):** Zu einfache oder unrealistische Varianten geändert (`leiter` mit glaubhaften Längen, `radius-gesucht` nur noch aus dem Flächeninhalt) und sechs Varianten ergänzt, darunter Hypotenuse als Wurzelterm, Winkel aus einem Seitenverhältnis und Tarifvergleich mit linearen Funktionen. Vernetzend eingestuft sind `raute-diagonalen`, `flaeche-aus-umfang` und `tarife-vergleichen`. | `CURRICULUM_WURZELBURG.md` 8, `stufenRecipes.ts` |
 
+## Zahlenheim behutsam weiter belebt (ZB, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| ZB-A1 | Auftrag des Game Directors vom 24.12.2026: jede Welt Abschnitt für Abschnitt ansehen, Markt- und Stadtplätze immersiver, dabei flüssig wie bisher. „Die Welt 1 passt im Großen und Ganzen schon, da wirklich nur sehr klein, sehr wohl dosiert vorgehen.“ Kleine PRs je Abschnitt. | `LEBENDIGE_WELT.md` 14 |
+| ZB-1 | Umsetzung Altstadt, **zur Abnahme**. **Von Claude entschieden:** Marktwaren, sprudelnder Brunnen, Wimpelketten, zwei Schirme der Eisdiele und ein Maibaum auf dem Kirchplatz; keine zusätzlichen Personen (W-E1), keine neue Kollision. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |
+| ZB-2 | Umsetzung Freizeit und Schulviertel, **zur Abnahme**. **Von Claude entschieden:** Stadtparkteich und Sprungturm standen im Abenteuerbuch, waren in der Welt aber nicht vorhanden; beide sind ergänzt. Der Teich ersetzt drei Bäume und ist fest. Hüpfkästchen auf dem Schulhof, zwei Schirme im Freibad. | `src/world/maps/zahlenheim/plaetze.ts`, `src/leben/akzente.ts` |
+| ZB-3 | Umsetzung Gewerbegebiet und grüner Ortsrand, **zur Abnahme**. **Von Claude entschieden:** Grenzstein (Aufschrift „17 89“, frei erfunden) und Frosch nach den vorhandenen Texten des Abenteuerbuchs, dazu Fernrohr, Schilf, Hühner, Strohballen und Einkaufswagen. Die Hühner sind nicht ansprechbar. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |
+
 ## Anforderungsniveau Termstadt (AT, 24.12.2026)
 Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2 bis 4 dem Niveau der Altersstufe entsprechen. Umsetzung für Termstadt durch Claude nach Prüfung aller 24 Familien `M07-…` gegen die Fachlehrpläne 7 (I und II/III) und die Grundlegenden Inhalte 7 (abgerufen am 24.12.2026). **Noch nicht abgenommen**; für die geänderten Varianten gelten FF-F4 und LA-F1 bis zur Abnahme nicht.
 
