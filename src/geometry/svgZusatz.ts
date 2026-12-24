@@ -295,12 +295,14 @@ export function renderKreisdiagramm(fig: KreisdiagrammFigure, id: string): Zusat
 
 export function renderBaumdiagramm(fig: BaumdiagrammFigure, id: string): ZusatzErgebnis {
   const ZEILE = 28;
-  const SPALTE = 120;
   const OBEN = 34;
   const inhalt: string[] = [];
   const knotenTexte: string[] = [];
   let blatt = 0;
   const textW = (t: string): number => Math.max(14, textBreite(t, KLEIN));
+  // Lange Beschriftungen rücken die Spalten auseinander, damit jeder Ast mindestens 24 Einheiten lang sichtbar bleibt.
+  const abstand = (k: BaumKnoten): number => Math.max(0, ...k.kinder.map((c) => Math.max((textW(k.text) + textW(c.text)) / 2 + 36, abstand(c))));
+  const SPALTE = Math.max(120, ...fig.aeste.map((k) => Math.max(textW(k.text) / 2 + 34, abstand(k))));
   // Liefert die y-Position des Knotens.
   const zeichne = (k: BaumKnoten, ebene: number): number => {
     knotenTexte.push(k.text);

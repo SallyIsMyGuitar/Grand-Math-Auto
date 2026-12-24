@@ -95,7 +95,7 @@ export const LEHRKRAFT_SPEZIALGEBIETE: Readonly<Record<TeacherId, string>> = {
   'achsenburg-herr-ziffer': 'Potenzen in Produkten',
   'achsenburg-frau-bruchmann': 'Bruchterme und Bruchgleichungen',
   'achsenburg-herr-komma': 'Relative Häufigkeit',
-  'achsenburg-frau-mass': 'Flächeninhalte von Vierecken',
+  'achsenburg-frau-mass': 'Flächeninhalte von Vielecken',
   'achsenburg-herr-winkel': 'Dreiecke: Existenz und Kongruenz',
   'achsenburg-frau-kubik': 'Schrägbilder von Prismen und Pyramiden',
   'achsenburg-herr-unbekannt': 'Terme zusammenfassen, Gleichungen mit Produkten',
