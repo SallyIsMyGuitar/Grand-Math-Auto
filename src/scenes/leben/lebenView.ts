@@ -104,7 +104,6 @@ export class LebenView {
     this.reaktionen.update(steps, sicht);
     this.stimmung.update(steps, sicht);
     this.wurzelburg?.update(steps, sicht);
-    this.akzente.update(steps, sicht);
     const ausschnitt = { x: sicht.x, y: sicht.y, width: sicht.w, height: sicht.h };
     this.akzente.update(steps, sicht);
     this.leben.personen.tiere.forEach((q, i) => {

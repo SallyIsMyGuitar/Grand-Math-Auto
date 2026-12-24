@@ -7,7 +7,7 @@ Stand: 24.12.2026
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Anforderungsniveau Termstadt (AT-E1 bis AT-E4) | Geänderte Aufgaben der Lehrkräfte anhand der Vorher/Nachher-Vorlage abnehmen | `DECISIONS.md`, Projektordner `niveau-termstadt/` |
+| Anforderungsniveau Termstadt (AT-E1 bis AT-E5) | Geänderte Aufgaben der Lehrkräfte und der 27 Gebäude-Personen anhand der beiden Vorher/Nachher-Vorlagen abnehmen | `DECISIONS.md`, Projektordner `niveau-termstadt/` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
 | Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1, CR-F1) | `CURRICULUM.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
