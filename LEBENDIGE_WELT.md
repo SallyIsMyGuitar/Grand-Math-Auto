@@ -222,3 +222,8 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Fahrgeschäfte zum Zuschauen:** Riesenrad (Gebäude mit Merkmal `riesenrad`), Kettenkarussell, Schiffschaukel und Autoscooter mit fünf Wagen neben dem bisherigen Karussell.
 - **Drumherum:** vier Kassen mit Schlangen, drei Imbisswagen mit Stehtischen, zwei Luftballonverkäufe, Torbogen am Südeingang.
 - **Messevorplatz:** Torbogen, sechs wehende Fahnen, vier Pavillons, Drehbühne mit Solarmobil, Teppich, Getränkewagen und neun Besucherinnen und Besucher.
+
+### 14.3 AL-2 Altstadt und Bahnhof
+- **Ursprungsplatz:** Achsenstein als Obelisk im Nullpunkt, acht Marktstände mit eigener Auslage statt vier leerer Stände, zwölf Marktbesucherinnen und Marktbesucher, Straßenmusik mit aufsteigenden Noten, Wegweiser „x → ∞“ und „Burg“.
+- **Gassen:** Terrassen mit sechs Tischen am Café und an der Bäckerei, je acht Wimpelketten über Zirkelgasse und Linealgasse.
+- **Bahnhofplatz:** Wasserspiel im Brunnen, Kiosk, Uhr mit springendem Sekundenzeiger, Reisende mit Koffern, zwei Beete, drei Taxis am Bahnhof (Kulisse, nicht fahrbar).

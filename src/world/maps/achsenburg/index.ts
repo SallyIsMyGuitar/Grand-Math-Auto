@@ -276,11 +276,9 @@ function ausstattung(k: StadtBau): void {
     const f = STANDFLAECHE[q.art];
     if (f) a.put('kulisse', q.x - f[0] / 2, q.y - f[1] / 2, f[0], f[1]);
   }
-  // Ursprungsplatz: Achsenstein in der Mitte, die Blumenkübel stehen auf den beiden Achsen
-  a.put('brunnen', ux - 26, uy - 26, 52, 52);
+  // Ursprungsplatz: die Blumenkübel stehen auf den beiden Achsen
   for (const d of [-160, -96, 96, 160]) a.put('blumenkuebel', ux + d - 14, uy - 10, 28, 20);
   for (const d of [-176, -112]) a.put('blumenkuebel', ux - 14, uy + d - 10, 28, 20);
-  for (const [dx, dy] of [[-200, -200], [156, -200], [-200, 170], [156, 170]] as const) a.put('marktstand', ux + dx, uy + dy, 44, 30, dx < 0 ? 0 : 1);
   a.baenke([ux - 120, uy - 120], [ux + 86, uy - 120], [ux - 120, uy + 110], [ux + 86, uy + 110]);
 
   a.put('brunnen', 926, 918, 52, 52);

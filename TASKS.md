@@ -38,7 +38,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
 | Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen | `LEBENDIGE_WELT.md` 13 |
 | Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen | `LEBENDIGE_WELT.md` 13.2 |
-| Abnahme AL-1 | Jahrmarkt und Messe in Achsenburg ansehen, Bildrate auf dem iPad | `LEBENDIGE_WELT.md` 14 |
+| Abnahme AL-1, AL-2 | Jahrmarkt, Messe, Altstadt und Bahnhofplatz in Achsenburg ansehen, Bildrate auf dem iPad | `LEBENDIGE_WELT.md` 14 |
 | Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen | `LEBENDIGE_WELT.md` 13.3 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 

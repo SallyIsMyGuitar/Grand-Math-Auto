@@ -20,7 +20,25 @@ export const STANDFLAECHE = {
   pavillon: [68, 46],
   teppich: null,
   drehbuehne: [96, 96],
+  // Altstadt und Bahnhof (AL-2)
+  achsenstein: [48, 40],
+  marktbude: [54, 34],
+  kisten: [12, 18],
+  cafetisch: [40, 22],
+  terrasse: null,
+  strassenmusik: null,
+  wegweiser: [6, 6],
+  wimpel: null,
+  fontaene: null,
+  kiosk: [66, 44],
+  uhr: [8, 8],
+  taxi: [24, 48],
+  koffer: [20, 12],
+  beet: [84, 24],
 } as const satisfies Record<string, readonly [number, number] | null>;
+
+/** Hängt über den Köpfen und darf deshalb auch über einer Fahrbahn sein. */
+export const HAENGT: readonly string[] = ['torbogen', 'wimpel'];
 
 export type KulissenArt = keyof typeof STANDFLAECHE;
 

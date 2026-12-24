@@ -5,6 +5,11 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Achsenburg: Altstadt und Bahnhof belebt (AL-2, 24.12.2026)
+- Ursprungsplatz mit sichtbarem Achsenstein, Wochenmarkt aus acht Ständen, Straßenmusik und Wegweiser „x → ∞“.
+- Terrassen vor Café und Bäckerei, Wimpelketten über Zirkel- und Linealgasse.
+- Bahnhofplatz mit Reisenden und Koffern, Kiosk, Bahnhofsuhr, Wasserspiel, Beeten und Taxistand.
+
 ## Unveröffentlicht – Achsenburg: Jahrmarkt und Messe belebt (AL-1, 24.12.2026)
 - Jahrmarkt mit Riesenrad, Kettenkarussell, Schiffschaukel und Autoscooter, dazu Kassen mit Schlangen, Imbisswagen, Stehtische, Luftballons und ein Torbogen.
 - Messevorplatz mit Pavillons, Drehbühne, Fahnen und Publikum statt leerem Asphalt.
