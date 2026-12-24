@@ -109,13 +109,34 @@ const SIEDLUNG: readonly Kulisse[] = [
   { art: 'huepfkasten', x: 1410, y: 3306 },
 ];
 
+// ── TB-6: Gewerbehafen mit Fischmarkt, Ritterlager in der Burgruine ─────────────────────────────────────────────
+const HAFEN: readonly Kulisse[] = [
+  ...[3092, 3176].map((y, i): Kulisse => ({ art: 'fischstand', x: 5792, y, v: i })),
+  { art: 'fischkisten', x: 5786, y: 3222, v: 0 },
+  { art: 'fischkisten', x: 5786, y: 2870, v: 1 },
+  ...[2560, 2740, 2960, 3064, 3280].map((y): Kulisse => ({ art: 'poller', x: 5832, y })),
+  { art: 'gabelstapler', x: 5140, y: 3010, v: 0 },
+  { art: 'gabelstapler', x: 5420, y: 2960, v: 1 },
+  { art: 'gabelstapler', x: 5186, y: 3766, v: 2 },
+  { art: 'lastwagen', x: 5270, y: 3872 },
+];
+const BURG: readonly Kulisse[] = [
+  { art: 'ritterzelt', x: 884, y: 658, v: 0 },
+  { art: 'ritterzelt', x: 1066, y: 660, v: 3 },
+  { art: 'ritterzelt', x: 1172, y: 690, v: 4 },
+  { art: 'lagerfeuer', x: 936, y: 716 },
+  { art: 'biertisch', x: 1180, y: 764, v: 2 },
+  { art: 'banner', x: 936, y: 640, v: 0 },
+  { art: 'banner', x: 1020, y: 640, v: 3 },
+];
+
 /** Gäste an einem Tisch: oben und unten, Blick zum Tisch. */
 const amTisch = (x: number, y: number, look: number, dx: number, dy: number): Statist[] => [
   { x: x - dx, y: y - dy, blick: 's', look },
   { x: x + dx, y: y + dy, blick: 'n', look: look + 11 },
 ];
 
-export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF, ...VOLKSFEST, ...BAHNHOF, ...BADESEE, ...STADION, ...SIEDLUNG];
+export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF, ...VOLKSFEST, ...BAHNHOF, ...BADESEE, ...STADION, ...SIEDLUNG, ...HAFEN, ...BURG];
 
 export const STATISTEN_TERMSTADT: readonly Statist[] = [
   ...STAENDE.map((x, i): Statist => ({ x: x + (i % 2 ? 6 : -6), y: MARKT_Y - 23, blick: 's', look: 31 + i * 9 })),
@@ -167,6 +188,22 @@ export const STATISTEN_TERMSTADT: readonly Statist[] = [
   { x: 1212, y: 3318, blick: 'o', look: 20, kind: true },
   { x: 1232, y: 3316, blick: 'w', look: 37, kind: true },
   { x: 1222, y: 3334, blick: 'n', look: 45, kind: true },
+  // TB-6: Fischmarkt, Hafenarbeit, Ritterlager
+  ...[3092, 3176].flatMap((y, i): Statist[] => [
+    { x: 5790, y: y - 23, blick: 's', look: 6 + i * 21 },
+    { x: 5782, y: y + 25, blick: 'n', look: 17 + i * 14 },
+  ]),
+  { x: 5774, y: 2744, blick: 'o', look: 44, tut: 'helm' },
+  { x: 5778, y: 2850, blick: 's', look: 52, tut: 'helm' },
+  { x: 5140, y: 3034, blick: 'n', look: 13, tut: 'helm' },
+  { x: 5392, y: 2984, blick: 'o', look: 25, tut: 'helm' },
+  { x: 5186, y: 3796, blick: 'n', look: 35, tut: 'helm' },
+  { x: 5226, y: 3842, blick: 's', look: 47, tut: 'helm' },
+  { x: 912, y: 712, blick: 'o', look: 18, tut: 'ritterhelm' },
+  { x: 938, y: 690, blick: 's', look: 31 },
+  { x: 1040, y: 694, blick: 'w', look: 50, tut: 'ritterhelm' },
+  { x: 1064, y: 704, blick: 's', look: 11, tut: 'geige' },
+  ...amTisch(1180, 764, 22, 12, 19),
   // Spielplatz
   { x: 804, y: 3312, blick: 's', look: 56, kind: true },
   { x: 850, y: 3344, blick: 'w', look: 14, kind: true },
@@ -199,6 +236,9 @@ export const STIMMUNG_TERMSTADT: Stimmung = {
     { id: 'zaungaeste', art: 'person', anzahl: 4, gebiet: { x: 1800, y: 3400, w: 720, h: 30 } },
     { id: 'pausenhof', art: 'person', anzahl: 5, gebiet: { x: 1172, y: 3300, w: 296, h: 92 } },
     { id: 'spielplatz', art: 'person', anzahl: 3, gebiet: { x: 850, y: 3110, w: 120, h: 110 } },
+    { id: 'fischmarkt', art: 'person', anzahl: 3, gebiet: { x: 5764, y: 2890, w: 34, h: 176 } },
+    { id: 'containerhof', art: 'person', anzahl: 3, gebiet: { x: 5200, y: 2938, w: 180, h: 46 } },
+    { id: 'ritterlager', art: 'person', anzahl: 4, gebiet: { x: 924, y: 752, w: 210, h: 58 } },
   ],
   tiere: [],
   acker: null,

@@ -1998,6 +1998,7 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | TB-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Taxis sind Kulisse und nicht fahrbar; der Bahnhofsgarten wird mitgestaltet. | `src/leben/kulissenTermstadt.ts` |
 | TB-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Publikum steht südlich außerhalb des Zauns, damit das Fußballspiel frei bleibt; das Volleyballfeld liegt östlich des Sees. | `src/leben/kulissenTermstadt.ts` |
 | TB-5 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Bagger ist Kulisse und nicht fahrbar; Kinder sind verkleinerte Figuren. | `src/leben/kulissenTermstadt.ts` |
+| TB-6 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Gabelstapler und Lastwagen sind Kulisse, stehen fest und sind nicht fahrbar; das Ritterlager kommt ohne Waffen aus. | `src/leben/kulissenTermstadt.ts` |
 
 ## iPad-Test der Vorabfassung (24.12.2026, Game Director)
 | ID | Entscheidung | Folge |

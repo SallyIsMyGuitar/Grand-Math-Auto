@@ -17,6 +17,7 @@ import {
 import { maleBahnsteiglinie, maleFahrplan, maleGepaeck, malePicknick, maleSchach, maleTaxi, maleTaxistand } from './kulissenBahnhof';
 import { maleEiswagen, maleFahne, maleHochsitz, maleSandburg, maleStrandtuch, maleTribuene, maleVolleyball, maleVolleyballfeld, maleVolleyballnetz } from './kulissenBadesee';
 import { maleBagger, maleBaggerarm, maleBauzaun, maleErdhaufen, maleHelm, maleHuepfkasten, maleKransockel, maleMischer, maleRohbau, maleTischtennis } from './kulissenSiedlung';
+import { maleBanner, maleFeuerstelle, maleFischkisten, maleFischstand, maleFlamme, maleGabelstapler, maleLastwagen, malePoller, maleRitterhelm, maleRitterzelt } from './kulissenHafenBurg';
 import type { KindFactory } from './reaktionenView';
 
 const S = 2;
@@ -216,6 +217,14 @@ const BILD: Readonly<Partial<Record<KulisseArt, (c: Ctx, v: number, w: number, h
   bauzaun: maleBauzaun,
   tischtennis: maleTischtennis,
   huepfkasten: maleHuepfkasten,
+  fischstand: maleFischstand,
+  fischkisten: maleFischkisten,
+  gabelstapler: maleGabelstapler,
+  lastwagen: maleLastwagen,
+  poller: malePoller,
+  ritterzelt: maleRitterzelt,
+  lagerfeuer: maleFeuerstelle,
+  banner: maleBanner,
 };
 /** So weit ragen Schatten und Dächer höchstens über die Fläche einer Kulisse hinaus (px). */
 const BILDRAND = 14;
@@ -239,7 +248,7 @@ export function kulissenMaler(welt: string): ((c: Ctx, box: Rect) => void) | nul
 }
 
 const BLICK: Readonly<Record<Statist['blick'], number>> = { o: 0, s: Math.PI / 2, w: Math.PI, n: -Math.PI / 2 };
-const INSTRUMENT = { geige: maleGeige, akkordeon: maleAkkordeon, ballons: maleBallons, fahne: maleFahne, helm: maleHelm } as const;
+const INSTRUMENT = { geige: maleGeige, akkordeon: maleAkkordeon, ballons: maleBallons, fahne: maleFahne, helm: maleHelm, ritterhelm: maleRitterhelm } as const;
 
 type Bewegt = { readonly rahmen: Rect; readonly bewege: (steps: number) => void };
 
@@ -287,6 +296,19 @@ export class KulissenView {
         const p = tischtennisball(steps);
         ball.setPosition(k.x + p.x, k.y + p.y);
       } });
+    }
+    if (k.art === 'gabelstapler') {
+      // Rundumleuchte blinkt
+      const licht = this.bild('rundumlicht', k.x - 8, k.y, 22, 22, MOEBEL_TIEFE, (c) => {
+        punkt(c, 0, 0, 10, 'rgba(248,180,37,0.35)');
+        punkt(c, 0, 0, 3, '#f8b425', 0.8);
+      });
+      this.bewegt.push({ rahmen: r, bewege: (steps) => void licht.setAlpha(Math.floor((steps + v * 20) / 30) % 2 ? 1 : 0.25) });
+    }
+    if (k.art === 'lagerfeuer') {
+      const keys = [0, 1, 2].map((i) => textur(this.scene, `gma-kulisse-flamme-${i}`, 30, 36, (c) => maleFlamme(c, i)));
+      const flamme = nurImAusschnitt(this.scene.add.image(k.x, k.y - 6, keys[0]!).setScale(1 / S).setDepth(MOEBEL_TIEFE), { x: -15, y: -18, w: 30, h: 36 });
+      this.bewegt.push({ rahmen: r, bewege: (steps) => void flamme.setTexture(keys[Math.floor(steps / 9) % keys.length]!) });
     }
     if (k.art === 'brunnenspiel') this.wasserspiel(k, r);
     if (k.art === 'festschild') this.bild('festschild', k.x, k.y, 112, 34, HOCH_TIEFE, maleFestschild);
@@ -343,7 +365,7 @@ export class KulissenView {
     const rahmen = { x: s.x - 16, y: s.y - 16, w: 32, h: 32 };
     nurImAusschnitt(g, { x: -16, y: -16, w: 32, h: 32 });
     const ueberKopf = s.tut === 'ballons' || s.tut === 'fahne';
-    const helm = s.tut === 'helm';
+    const helm = s.tut === 'helm' || s.tut === 'ritterhelm';
     const instrument = s.tut ? this.bild(s.tut, s.x, s.y + (ueberKopf ? -24 : helm ? -9 : 6), ueberKopf ? 52 : 24, ueberKopf ? 52 : 24, ueberKopf ? HOCH_TIEFE : FIGUR_TIEFE + 0.1, INSTRUMENT[s.tut]) : null;
     this.bewegt.push({
       rahmen,

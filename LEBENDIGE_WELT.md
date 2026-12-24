@@ -244,3 +244,8 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Baustelle:** Kran (Technik aus 13.1) zwischen Container und Paletten, Rohbau mit Gerüst, Bagger mit bewegtem Arm, Erdhaufen, Betonmischer, Absperrungen, vier Bauleute mit Helm. Der Ausleger schwenkt nicht über Frau Kehrwert.
 - **Pausenhof:** Tischtennis mit fliegendem Ball, Hüpfkästchen mit den Zahlen 1 bis 10, Schülergruppen, fünf Personen unterwegs. **Spielplatz:** vier Kinder an Sandkasten und Wippe, drei Personen unterwegs.
 - **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB5-1 Arm und Ball bewegen sich ohne Sprung (Unit-Test); AK-TB5-2 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.6 TB-6 Gewerbehafen und Burgberg
+- **Gewerbehafen:** Fischmarkt am Kai mit zwei Ständen, Fischkisten und Pollern, drei Gabelstapler mit blinkender Rundumleuchte, beladener Lastwagen, sechs Hafenarbeiter mit Helm, sechs Personen unterwegs.
+- **Burgberg:** Ritterlager in der Ruine mit drei Zelten, Lagerfeuer, Wappenbannern, Tisch, Geigenspiel und zwei Personen mit Ritterhelm, vier Gäste unterwegs. Keine Waffen.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB6-1 (manuell, offen) Eindruck auf dem iPad.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: Gewerbehafen und Burgberg (TB-6, 24.12.2026)
+- Fischmarkt, Gabelstapler, Lastwagen und Hafenarbeiter im Gewerbehafen; Ritterlager mit Zelten, Lagerfeuer und Musik in der Burgruine.
+
 ## Unveröffentlicht – Termstadt: Neubausiedlung (TB-5, 24.12.2026)
 - Baustelle mit drehendem Kran, Rohbau, Bagger, Betonmischer und Bauleuten; Tischtennis, Hüpfkästchen und Schülergruppen auf dem Pausenhof; Kinder auf dem Spielplatz.
 

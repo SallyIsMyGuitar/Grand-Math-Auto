@@ -14,7 +14,9 @@ export type KulisseArt = 'stand' | 'cafetisch' | 'biertisch' | 'buecherkiste' | 
   // Badesee und Stadion (TB-4)
   | 'strandtuch' | 'sonnenschirm' | 'sandburg' | 'hochsitz' | 'eiswagen' | 'volleyball' | 'volleyballnetz' | 'tribuene'
   // Neubausiedlung (TB-5); den Baukran bewegt `wahrzeichen.ts`
-  | 'baukran' | 'rohbau' | 'bagger' | 'erdhaufen' | 'mischer' | 'bauzaun' | 'tischtennis' | 'huepfkasten';
+  | 'baukran' | 'rohbau' | 'bagger' | 'erdhaufen' | 'mischer' | 'bauzaun' | 'tischtennis' | 'huepfkasten'
+  // Gewerbehafen und Burgberg (TB-6)
+  | 'fischstand' | 'fischkisten' | 'gabelstapler' | 'lastwagen' | 'poller' | 'ritterzelt' | 'lagerfeuer' | 'banner';
 
 interface ArtWerte {
   /** Sichtbare Fläche (px). */
@@ -68,6 +70,15 @@ export const KULISSE_WERTE: Readonly<Record<KulisseArt, ArtWerte>> = {
   bauzaun: { w: 96, h: 6, fest: true },
   tischtennis: { w: 44, h: 26, fest: true },
   huepfkasten: { w: 92, h: 28, fest: false },
+  fischstand: { w: 48, h: 28, fest: true },
+  fischkisten: { w: 34, h: 22, fest: true },
+  gabelstapler: { w: 46, h: 24, fest: true },
+  lastwagen: { w: 112, h: 36, fest: true },
+  /** Poller mit Tauwerk an der Kaikante. */
+  poller: { w: 12, h: 12, fest: true },
+  ritterzelt: { w: 52, h: 46, fest: true },
+  lagerfeuer: { w: 26, h: 24, fest: true },
+  banner: { w: 16, h: 30, fest: false },
   /** Wasserspiel über einem vorhandenen Brunnen. */
   brunnenspiel: { w: 52, h: 52, fest: false },
 };
@@ -92,7 +103,7 @@ export interface Statist {
   readonly look: number;
   /** Kind: etwas kleiner gezeichnet. */
   readonly kind?: true;
-  readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne' | 'helm';
+  readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne' | 'helm' | 'ritterhelm';
 }
 
 /** Wimpelkette von Hauswand zu Hauswand. */
