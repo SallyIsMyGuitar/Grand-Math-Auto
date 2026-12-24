@@ -180,7 +180,7 @@ Befund (19.12.2026): Der Schrittmotor lief in allen acht Missionen, aber der nä
 - **Rückblick (SG-E5):** `rueckblick` steht nach dem Abschluss im Abenteuerbuch beim Eintrag der Lehrkraft.
 - Aufgaben: 4 oder 5 je Mission aus den freigegebenen Stufe-1-Familien, je Schritt passend zur Szene gewählt; Einkleidung der Aufgabentexte folgt mit den Generatorszenen (SG-E6).
 
-### 7.10 Weitere Geschichten (GE-1, 24.12.2026, Entwurf)
+### 7.10 Weitere Geschichten (GE-1, 24.12.2026, abgenommen)
 - `src/missions/geschichten.ts`: kurze Geschichten in der Art von „Die geschenkte Kiste“ mit einem naheliegenden Denkfehler, drei Schauplätzen, vier Aufgaben (Stufe 1 der Lehrkraft) und Finale. Gleicher Schrittmotor wie die Spezialmissionen, Kennzeichen `geschichte`.
 - Höchstens eine je Lehrkraft, angeboten im Dialog nach abgeschlossener Spezialmission (`SpezialMotor.dialogAngebot`); goldener Stern über der Lehrkraft und Einblendung weisen darauf hin. Anzeige „Geschichte: …“ statt „Spezialmission: …“.
 - Einmalig 50 XP (`XP_REWARD.geschichte`), Eintrag mit Rückblick im Abenteuerbuch, kein Einfluss auf das Meisterabzeichen.

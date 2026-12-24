@@ -2039,6 +2039,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben in Welt 2, 3
 | GE-E2 | **Von Claude entschieden, zur Abnahme:** Speicherung in Codeversion 5 über das bisher reservierte Inhaltsbit 90 mit 20 Bit (je Welt fünf feste Plätze), ohne neue Codeversion. Alte Codes bleiben ladbar. Einen Code mit Geschichten kann eine ältere Fassung des Spiels nicht laden. | `src/progress/code.ts`, `SPIELSYSTEM.md` 4.2 |
 | GE-E3 | Aufgaben nur aus den Familien der Stufe 1 der jeweiligen Lehrkraft, keine neuen Generatoren. Die Texte sind vor der Abnahme im Code angeboten (wie W2-E10); wirksam wird das erst mit dem Merge-Go. Nichts ist fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
 | GE-F1 | Game Director am 24.12.2026: „Entscheide alles Merge alles in einer sinnvollen Reihenfolge und Deploye“. Merge-Go für alle vier Pakete; GE-E1 bis GE-E3 gelten damit wie umgesetzt. Texte und Mathematik der Geschichten sind damit **nicht** fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
+| GE-F2 | Game Director am 24.12.2026 zur Prüfvorlage der 14 Geschichten: „passt“. Texte, Dialogzahlen und Aufgaben der Geschichten sind damit fachlich abgenommen, ebenso GE-E1 bis GE-E3. **Nicht** umfasst: die geänderten Aufgabenvarianten der Niveau-Pakete (AT, NA, NW-1) außerhalb der Geschichten. | `PRUEFVORLAGE_GESCHICHTEN.md` |
 
 ## Anforderungsniveau Achsenburg (NA, 24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
