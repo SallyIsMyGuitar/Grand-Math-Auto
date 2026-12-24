@@ -162,7 +162,7 @@ Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W2-5)
-**Geändert mit AT (24.12.2026), noch nicht abgenommen:** einzelne Varianten von `M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-ALG-02`, `M07-ZIN-01`, `M07-IND-02`, `M07-DAT-01` und `M07-DAT-02` (`DECISIONS.md`, AT-E1 bis AT-E4). Für sie gelten die folgenden Freigaben erst wieder nach der Abnahme.
+**Geändert mit AT und abgenommen am 24.12.2026 (NG-F1):** einzelne Varianten von `M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-ALG-02`, `M07-ZIN-01`, `M07-IND-02`, `M07-DAT-01` und `M07-DAT-02` (`DECISIONS.md`, AT-E1 bis AT-E4).
 
 Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der passenden Lehrkraft zugeordnet (LA-F1, `src/missions/zusatzAufgaben.ts`): `M07-BEG-01` (Begründungen vervollständigen: GW7-01, 16 bis 18, 22, 29, 36) und `M07-ERG-01` (Hyperbelast erkennen, Ortsbereich zum Bild, Umkreis und Inkreis, Punkt im Ortsbereich: GW7-19 bis 22, 36, 37).
 

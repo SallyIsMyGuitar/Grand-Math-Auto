@@ -2,7 +2,8 @@
 
 ## Unveröffentlicht – Sammelrunde Welten, Niveau, Geschichten, Ladebildschirm (24.12.2026)
 - Führt die PRs #163, #165 bis #190 zusammen (Einzelheiten in den Abschnitten darunter).
-- Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt. Fachliche Abnahme steht aus.
+- Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt.
+- Die neuen und geänderten Aufgaben (AT, NA, NW, GE) sind am 24.12.2026 fachlich abgenommen (NG-F1); ältere Vermerke „Abnahme steht aus“ in den Abschnitten darunter sind damit erledigt.
 - Der Test über alle Auswahlen von Geschichten läuft in acht Teilen, damit er im Zeitlimit bleibt.
 
 ## Unveröffentlicht – Wurzelburg lebhafter (WL-1 bis WL-6, 24.12.2026)
@@ -47,7 +48,7 @@
 - Fachliche Abnahme steht aus.
 
 ## Unveröffentlicht – Weitere Geschichten (GE-1, 24.12.2026)
-- Nach ihrer Spezialmission erzählen manche Lehrkräfte noch eine Geschichte in der Art von „Die geschenkte Kiste“ (einmalig 50 XP, ohne Einfluss auf das Meisterabzeichen). Texte zur Abnahme, nicht fachlich freigegeben.
+- Nach ihrer Spezialmission erzählen manche Lehrkräfte noch eine Geschichte in der Art von „Die geschenkte Kiste“ (einmalig 50 XP, ohne Einfluss auf das Meisterabzeichen). Texte und Aufgaben vom Game Director abgenommen (GE-F2).
 - Zahlenheim: „Der Hütchendieb“ (Herr Ziffer) und „Zwei Hälften und ein Rest“ (Frau Bruchmann).
 - Termstadt: „Der doppelte Chor“ (Frau Kehrwert), „Der braune Fleck im Stadion“ (Frau Zirkel), „Die Schnitzeljagd im Kreis“ (Herr Pfeil) und „Der Papagei, der Gedanken liest“ (Herr Unbekannt).
 - Achsenburg: „Wer bekommt den Teddy?“ (Herr Komma), „Sechs Gäste zu viel“ (Frau Zufall), „Schneller als die Kasse“ (Herr Binom) und „Kerzen für den Kellermeister“ (Herr Unbekannt).

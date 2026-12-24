@@ -1,6 +1,6 @@
 # Prüfvorlage: Aufgaben passend zum Ort in den Welten 2 bis 4 (OA-1, 23.12.2026)
 
-Abgenommen durch den Game Director am 23.12.2026 (OA-F1), ausgenommen die später geänderten Abschnitte (dort vermerkt). 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg haben bisher neutrale Aufgaben gestellt (zum Beispiel ein Rechteck mit 6 cm Seitenlänge im Rittersaal). Jetzt gehören Sachtext, Dinge und Einheiten zum Ort. Zahlen, Lösungswege und Antwortformen kommen unverändert aus den vorhandenen Aufgabenfamilien der Stufe 1.
+Abgenommen durch den Game Director am 23.12.2026 (OA-F1), die später geänderten Abschnitte am 24.12.2026 (NG-F1, dort vermerkt). 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg haben bisher neutrale Aufgaben gestellt (zum Beispiel ein Rechteck mit 6 cm Seitenlänge im Rittersaal). Jetzt gehören Sachtext, Dinge und Einheiten zum Ort. Zahlen, Lösungswege und Antwortformen kommen unverändert aus den vorhandenen Aufgabenfamilien der Stufe 1.
 
 Je Auftrag und Familie stehen bis zu zwei Beispiele mit verschiedenen Aufgabenarten. Im Spiel werden die Zahlen jedes Mal neu erzeugt.
 
@@ -8,7 +8,7 @@ Getauschte Familien (OA-E2): `M06-PROP-01` prüft abstrakte Tabellen mit Heften 
 
 ## Welt 2 Termstadt
 
-Neu zusammengestellt am 24.12.2026 (AT-E5): je Person eine Aufgabenart aus den Jahrgangsstufen 5/6 mit der abgenommenen Einkleidung und eine aus der Jahrgangsstufe 7, deren Texte **noch nicht abgenommen** sind. Die Fassung von OA-F1 steht in der Git-Historie.
+Neu zusammengestellt am 24.12.2026 (AT-E5): je Person eine Aufgabenart aus den Jahrgangsstufen 5/6 mit der abgenommenen Einkleidung und eine aus der Jahrgangsstufe 7. Abgenommen am 24.12.2026 (NG-F1). Die Fassung von OA-F1 steht in der Git-Historie.
 
 ### Rathaus: Der Haushalt der Stadt
 Person: Bürgermeister Herr Klammer
@@ -192,7 +192,7 @@ Person: Brückenmeisterin Frau Bogen
 
 ## Welt 3 Achsenburg
 
-Geändert mit NA-E6 (24.12.2026), **noch nicht abgenommen**: Jede Person stellt eine Familie der Jahrgangsstufen 5/6 und eine der Jahrgangsstufen 7/8.
+Geändert mit NA-E6, abgenommen am 24.12.2026 (NG-F1): Jede Person stellt eine Familie der Jahrgangsstufen 5/6 und eine der Jahrgangsstufen 7/8.
 
 ### Rathaus: Haushalt im Plus und Minus
 Person: Bürgermeisterin Frau Null
@@ -471,7 +471,7 @@ Person: Requisiteurin Frau Fundus
 
 ## Welt 4 Wurzelburg
 
-Neu zusammengestellt am 24.12.2026 (NW-1): nur Familien der Jahrgangsstufen 7 bis 9, Texte **noch nicht abgenommen**. Die abgenommene Fassung mit Familien der Jahrgangsstufen 5 und 6 (OA-F1) steht in der Git-Historie.
+Neu zusammengestellt am 24.12.2026 (NW-1): nur Familien der Jahrgangsstufen 7 bis 9. Abgenommen am 24.12.2026 (NG-F1). Die frühere Fassung mit Familien der Jahrgangsstufen 5 und 6 (OA-F1) steht in der Git-Historie.
 
 ### Wurzelburg: Holz für den Rittersaal
 Person: Kastellan Herr Zugbrücke

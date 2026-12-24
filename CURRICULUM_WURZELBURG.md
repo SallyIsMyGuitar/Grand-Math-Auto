@@ -165,7 +165,7 @@ Die Kompetenzerwartungen der Fachlehrpläne 9 einschließlich der Formeln sind s
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog (Wurzelzeichen, Ω, Mengenschreibweise); Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
-Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung. **Noch nicht freigegeben** sind die Änderungen aus NW-1 (24.12.2026): die Varianten `hypotenuse-als-wurzel`, `raute-diagonalen`, `funktion-waehlen`, `winkel-gesucht`, `flaeche-aus-umfang` und `tarife-vergleichen`, die geänderten Varianten `leiter` und `radius-gesucht` sowie die kleineren Zahlen in `M09-PYT-01` und `M09-RAU-01`.
+Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung. Abgenommen am 24.12.2026 (NG-F1) sind auch die Änderungen aus NW-1: die Varianten `hypotenuse-als-wurzel`, `raute-diagonalen`, `funktion-waehlen`, `winkel-gesucht`, `flaeche-aus-umfang` und `tarife-vergleichen`, die geänderten Varianten `leiter` und `radius-gesucht` sowie die kleineren Zahlen in `M09-PYT-01` und `M09-RAU-01`.
 
 | Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
