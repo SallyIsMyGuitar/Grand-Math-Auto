@@ -1,12 +1,12 @@
 # Release-Checkliste Version 1.0.0
 
-**Stand:** 23.12.2026, Version `1.0.0-rc.1` (Vorabfassung). **Noch nicht freigegeben.** Merge, Veröffentlichung und Release löst nur der Game Director aus. Einzelheiten zu offenen Punkten stehen in `TASKS.md`.
+**Stand:** 24.12.2026, Version `1.0.0-rc.1` (Vorabfassung). **Noch nicht freigegeben.** Merge, Veröffentlichung und Release löst nur der Game Director aus. Einzelheiten zu offenen Punkten stehen in `TASKS.md`.
 
 ## 1. Inhalt
 - [ ] Alle Pull Requests für 1.0 gemergt, CI auf `main` grün
 - [x] Aufgaben, Kompetenzen, Aufträge und Spezialmissionen aller vier Welten abgenommen (LA-F1, OA-F1)
 - [ ] Räume, Orte, Karten und Begrüßungen der Welten 2 bis 4 abgenommen (`TASKS.md`)
-- [ ] Porträts der zwölf Lehrkräfte der Welten 2 bis 4 freigegeben
+- [x] Porträts der zwölf Lehrkräfte der Welten 2 bis 4 freigegeben (PP-F1)
 - [x] Sternregel entschieden (SR-E1, SR-F1)
 
 ## 2. Technik
@@ -17,9 +17,11 @@
 
 ## 3. Echtes iPad (Game Director)
 Vorabfassung veröffentlichen (Abschnitt 5, Schritt 1), dann `PRUEFLISTE_SPIELSTAND_IPAD.md`:
-- [ ] Teil A: Speichern und Wiederherstellen
-- [ ] Teil B: 45 Minuten durch alle vier Welten
-- [ ] Bedienung und Lesbarkeit, Punkte mit „iPad“ in `TASKS.md`
+- [x] Teil A: Speichern und Wiederherstellen
+- [x] Teil B: 45 Minuten durch alle vier Welten
+- [x] Bedienung und Lesbarkeit
+
+Grundlage ist die pauschale Rückmeldung des Game Directors vom 24.12.2026 („iPad Tests waren gut“, IP-F1). Ein ausgefülltes Protokoll mit Gerät, iPadOS-Version und Messwerten liegt nicht vor.
 
 ## 4. Datenschutz und Recht
 Offener Stand, keine rechtliche Bewertung:

@@ -5,6 +5,12 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – iPad-Test der Vorabfassung bestanden (IP-F1, 24.12.2026)
+- Der Game Director hat `1.0.0-rc.1` auf dem iPad getestet, Rückmeldung: gut. Nur Dokumentation.
+
+## Unveröffentlicht – Porträts der Welten 2 bis 4 freigegeben (PP-F1, 23.12.2026)
+- Die zwölf Porträts der neuen Lehrkräfte sind für Version 1.0 freigegeben. Nur Dokumentation, keine Änderung am Spiel.
+
 ## Unveröffentlicht – Belebung nur im Bildausschnitt zeichnen (IM-6, 23.12.2026)
 - Fähranleger, Lichterketten, Boote, Badezonen und Marken der Begebenheiten kosten außerhalb des Bildausschnitts keine Zeichenzeit mehr; ihre Texturen halten keine zweite Bildkopie im Speicher.
 - Die Lampen der Lichterketten sind Bilder statt Vektorkreise. Skriptzeit je Bild im Desktop-Chromium: Achsenburg 9,9 auf 3,7 ms, Wurzelburg 12,1 auf 3,9 ms.

@@ -2,29 +2,19 @@
 
 Schlanke Liste dessen, was am tatsächlichen Stand von Zahlenheim noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
 
-Stand: 23.12.2026
+Stand: 24.12.2026
 
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| iPad-Belastungstest | 45 Minuten durch alle vier Welten ohne Abbruch oder Neuladen auf einem schulüblichen iPad (Grafikspeicher, Bildrate, Akku) | `PRUEFLISTE_SPIELSTAND_IPAD.md` Teil B |
-| iPad-Test Spielstandscode | Speichern und Wiederherstellen nach Protokoll (`PRUEFLISTE_SPIELSTAND_IPAD.md` Teil A); „Neu beginnen“ im Menü (Abfrage, Löschen, Tutorial startet neu, keine Rückfrage beim Neuladen in Safari) | `TESTING.md`, `PRUEFVORLAGE_SPIELSYSTEM.md` |
-| Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version der iPad-Tests dokumentieren | `TESTING.md` |
+| Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
 | Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1, CR-F1) | `CURRICULUM.md` |
-| Neue Eingaben auf dem iPad (GK-1) | Gemischte Zahl, Felder, Antippgitter, Reihenfolge und Bildantworten mit dem Finger prüfen | `MATH_VALIDATION.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
-| Bedienung und Lesbarkeit auf dem iPad | Prüfliste auf einem echten iPad durchgehen (BA-1 bis BA-8) | `PRUEFLISTE_BEDIENUNG_IPAD.md` |
-| Einführung mit Mia | Auf einem echten iPad durchspielen (Mias Tempo, Sprechblase, Hervorhebungen, Lesbarkeit) | `SPIELSYSTEM.md` 9a |
-| Navi auf dem iPad | Auftragsleiste, Pfeil und Route einer Spezialmission auf einem echten iPad ansehen (Lesbarkeit, Überdeckung durch Joystick und Daumen) | `SPIELSYSTEM.md` 7.8 |
 | Spezialmissionen als Geschichten | Abläufe, Dialoge, Finale und Rückblicke der acht Geschichten abnehmen (SG-E1 bis SG-E5); danach Generatorszenen an den Aufgabenschritten setzen (SG-E6) | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |
-| iPad-Blick seit dem 17.12.2026 | Auf einem echten iPad ansehen, was nach dem iPad-Test vom 16.12.2026 (QS-F1) dazukam: Weltdichte und neue Fahrzeuge, Belebung BE-1 bis BE-4, Weltenauswahl, Bruch-Tastatur, Fassaden und Türen, Rückwärtseinparken im Zeitfahren, Gehtempo der Spielfigur (LG-E1) | `LEBENDIGE_WELT.md`, `BELOHNUNGSSPIELE.md`, `MATH_VALIDATION.md` |
-| Figurenauswahl | Auswahl „Wer bist du?“ und „Figur ändern“ auf einem echten iPad prüfen (Größe der Vorschau, Farbtasten, Lesbarkeit im Querformat); Farbpalette und neue Frisur „Stacheln“ abnehmen | `SPIELSYSTEM.md` 9b, `PRUEFVORLAGE_SPIELSYSTEM.md` |
+| Figurenauswahl | Farbpalette und neue Frisur „Stacheln“ abnehmen | `SPIELSYSTEM.md` 9b, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
-| Fahrzeuge auf dem iPad | Neue Fahrzeuge im glatten Stil (FZ-1) auf einem echten iPad ansehen: Wirkung neben Gebäuden und Figuren, stufenlose Drehung beim Fahren | `OPTIK_ZAHLENHEIM.md` 8 |
-| Erfolgsanimation | Lesbarkeit und flüssiger Ablauf auf einem echten iPad prüfen | `DECISIONS.md` EA-1 |
-| HUD auf dem iPad | Statusblock, Minimap-Ausschnitt, schwebender Joystick, Daumentasten, Pedale und Tacho auf einem echten iPad prüfen (Lesbarkeit, Daumenreichweite, Überdeckung) | `DECISIONS.md` HUD-1 bis HUD-5 |
 | NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
 | Szenen neue Gebäude und Spezialmissionen (NS-2) | Prüfvorlage abnehmen: 35 Aufträge der neuen Gebäude (getauschte Familien NS-E4) und Beispielaufgaben der 18 eingekleideten Spezialschritte | Projektordner `ns2/`, `GEBAEUDE_INNENRAEUME.md` NS-2 |
 | Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
@@ -46,16 +36,15 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
-| Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen, auch auf dem iPad (Bildrate am Riesenrad und im Windpark) | `LEBENDIGE_WELT.md` 13 |
-| Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen; Einstieg in die Fähre per Joystick auf dem iPad | `LEBENDIGE_WELT.md` 13.2 |
-| Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen; Bildrate auf dem iPad an Kirmes und Wurzelwald | `LEBENDIGE_WELT.md` 13.3 |
+| Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen | `LEBENDIGE_WELT.md` 13 |
+| Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen | `LEBENDIGE_WELT.md` 13.2 |
+| Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen | `LEBENDIGE_WELT.md` 13.3 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Texte und Porträts Termstadt | Begrüßungen, Buchhinweise und Namen der vier neuen Lehrkräfte abnehmen; Platzhalter-Porträts für Zirkel, Pfeil, Zins, Kehrwert durch endgültige ersetzen oder abnehmen (PP-1) | `src/characters/termstadt.ts`, `src/progress/texte.ts` |
-| Termstadt auf dem iPad prüfen | Grafikspeicher und Bildrate der größeren Karte | `WORLD_TERMSTADT.md` 3 |
+| Texte Termstadt | Begrüßungen, Buchhinweise und Namen der vier neuen Lehrkräfte abnehmen | `src/characters/termstadt.ts`, `src/progress/texte.ts` |
 | Aufträge Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | Aufgaben sind fachlich freigegeben (FF-F4); offen sind Auftragstexte und Vernetzungseinstufung W2-E7, bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
 | Gebäude, Orte, Spezialmissionen abnehmen (W2-7, W2-8) | Texte, Personenaufträge und zwölf Geschichten prüfen; bis dahin nur vorläufig angeboten (W2-E10) | `PRUEFVORLAGE_TERMSTADT.md` |
 | Offen aus W2-7 und W2-9 | eigene Belohnungsspiele | `WORLD_TERMSTADT.md` 11 |
@@ -65,8 +54,8 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 ## Welten 3 und 4 Achsenburg und Wurzelburg
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
-| Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1), iPad-Test zum Grafikspeicher bei 7296 × 5504 und 8192 × 6144 | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
-| Porträts der acht neuen Lehrkräfte | Platzhalter eingebunden; endgültige Porträts erstellen oder Platzhalter abnehmen | PP-1 |
+| Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
+| Porträts der zwölf neuen Lehrkräfte (optional) | Für 1.0 freigegeben (PP-F1); schönere Fassungen nach den Prompts können einzeln folgen | `docs/portraets/im5-portraet-prompts.md` |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |
