@@ -41,6 +41,14 @@
 - Je Person kommt eine der beiden Aufgabenarten jetzt aus der Jahrgangsstufe 7 (zum Beispiel Jahreszinsen in der Bank, Ungleichungen im Brückenkeller), die andere bleibt Grundwissen 5/6. Alle Aufgaben sind zum Ort eingekleidet.
 - Fachliche Abnahme steht aus.
 
+## Unveröffentlicht – Weitere Geschichten (GE-1, 24.12.2026)
+- Nach ihrer Spezialmission erzählen manche Lehrkräfte noch eine Geschichte in der Art von „Die geschenkte Kiste“ (einmalig 50 XP, ohne Einfluss auf das Meisterabzeichen). Texte zur Abnahme, nicht fachlich freigegeben.
+- Zahlenheim: „Der Hütchendieb“ (Herr Ziffer) und „Zwei Hälften und ein Rest“ (Frau Bruchmann).
+- Termstadt: „Der doppelte Chor“ (Frau Kehrwert), „Der braune Fleck im Stadion“ (Frau Zirkel), „Die Schnitzeljagd im Kreis“ (Herr Pfeil) und „Der Papagei, der Gedanken liest“ (Herr Unbekannt).
+- Achsenburg: „Wer bekommt den Teddy?“ (Herr Komma), „Sechs Gäste zu viel“ (Frau Zufall), „Schneller als die Kasse“ (Herr Binom) und „Kerzen für den Kellermeister“ (Herr Unbekannt).
+- Wurzelburg: „Spuk in der Geisterbahn“ (Herr Kathete), „Zwei kleine für eine große“ (Frau Kreisel), „Das Orakel vom Jahrmarkt“ (Frau Zufall) und „Zehn Köpfe, 28 Beine“ (Herr Unbekannt).
+- Der Spielstandscode merkt sich abgeschlossene Geschichten (Version 5, Zusatzblock nur, wenn es welche gibt). Bisherige Codes bleiben gültig.
+
 ## Unveröffentlicht – Aufgabenniveau in Achsenburg (NA-1, 24.12.2026)
 - 47 Aufgabenformen der Jahrgangsstufe 8 auf das Niveau der „Grundlegenden Inhalte 8“ gehoben, davon zwei neu (`negativer-exponent`, `hohe-potenzen`). Noch nicht fachlich freigegeben.
 - Zwölf Lehrkräfte: Familien der Jahrgangsstufen 5 und 6 durch Stoff der Jahrgangsstufen 7 und 8 ersetzt oder ergänzt, Auftragstexte und zwei Dialoge der Spezialmissionen angepasst.
@@ -56,6 +64,12 @@
 - Beim Öffnen der Seite steht statt eines leeren Bildschirms ein Ladebildschirm. Der Balken füllt sich nach den empfangenen Bytes des Programms (rund 1 MB Übertragung).
 - Beim Betreten und Wechseln einer Welt zeigt er „… wird geladen“ mit den erreichten Schritten (Karte, Bilder, erstes Bild). Keine künstliche Wartezeit; die Rückkehr in dieselbe Welt bleibt ohne Ladebildschirm.
 - Ist das Programm nicht erreichbar, erscheint eine Meldung mit „Neu laden“.
+
+## Unveröffentlicht – Aufgabenniveau in Wurzelburg (NW-1, 24.12.2026)
+- Die 44 Personen und acht Rätselorte stellen jetzt Aufgaben der Jahrgangsstufen 7 bis 9 statt 5 und 6, mit neuen Sachtexten zum Ort.
+- Sechs Lehrkräfte (Bruchmann, Maß, Zirkel, Zins, Kehrwert, Raute) üben in Aufträgen und Spezialmissionen keinen Stoff der Jahrgangsstufen 5 und 6 mehr.
+- Sechs neue Varianten in `M09-PYT-01`, `M09-TRI-01`, `M09-KRE-01` und `M09-LIN-01`; Zahlen ohne Taschenrechner überschaubar, Leitern und Bretter in glaubhaften Längen.
+- Tests: `anforderungsniveau-wurzelburg.test.ts`. Fachliche Abnahme steht aus.
 
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
 - Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.

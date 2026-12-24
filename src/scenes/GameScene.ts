@@ -551,7 +551,10 @@ export class GameScene extends Phaser.Scene {
     if (st && !sp.aktiv) {
       for (const p of this.core.providers) {
         if (p.kind !== 'teacher' || !isTeacherId(p.id)) continue;
-        if (sp.angebot(p.id) && specialUnlocked(st, p.id) && !st.teachers[p.id].special) bereit.add(p.id);
+        // GE-1: nach der Spezialmission auch für die weitere Geschichte.
+        const m = sp.dialogAngebot(p.id, st.teachers[p.id].special);
+        const erledigt = m?.geschichte ? !!st.geschichten?.includes(m.geschichte) : st.teachers[p.id].special;
+        if (m && specialUnlocked(st, p.id) && !erledigt) bereit.add(p.id);
       }
     }
     const stand = this.naviAktualisieren();

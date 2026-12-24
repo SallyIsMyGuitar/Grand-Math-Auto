@@ -2034,6 +2034,19 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben in Welt 2, 3
 ## Anforderungsniveau Achsenburg (NA, 24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
+
+## Weitere Geschichten (GE-1, 24.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| GE-A1 | Auftrag des Game Directors vom 24.12.2026: „Füge außerdem noch mehr solche Geschichten wie die geschenkte Kiste in den Spielwelten ein.“ Zahlenheim „nur sehr klein, sehr wohl dosiert“, kleine Merges. | Ein PR je Welt |
+| GE-E1 | **Von Claude entschieden, zur Abnahme:** Die Geschichten ersetzen nichts, sondern kommen dazu: höchstens eine weitere je Lehrkraft, frei nach deren Spezialmission, einmalig 50 XP. Sie zählen nicht für das Meisterabzeichen, damit erreichte Abzeichen gültig bleiben. Umfang: 2 in Zahlenheim, je 4 in den Welten 2 bis 4. | `src/missions/geschichten.ts`, `SPIELSYSTEM.md` 7.10 |
+| GE-E2 | **Von Claude entschieden, zur Abnahme:** Speicherung in Codeversion 5 über das bisher reservierte Inhaltsbit 90 mit 20 Bit (je Welt fünf feste Plätze), ohne neue Codeversion. Alte Codes bleiben ladbar. Einen Code mit Geschichten kann eine ältere Fassung des Spiels nicht laden. | `src/progress/code.ts`, `SPIELSYSTEM.md` 4.2 |
+| GE-E3 | Aufgaben nur aus den Familien der Stufe 1 der jeweiligen Lehrkraft, keine neuen Generatoren. Die Texte sind vor der Abnahme im Code angeboten (wie W2-E10); wirksam wird das erst mit dem Merge-Go. Nichts ist fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
+| GE-F1 | Game Director am 24.12.2026: „Entscheide alles Merge alles in einer sinnvollen Reihenfolge und Deploye“. Merge-Go für alle vier Pakete; GE-E1 bis GE-E3 gelten damit wie umgesetzt. Texte und Mathematik der Geschichten sind damit **nicht** fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
+
+## Anforderungsniveau Achsenburg (NA, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
 | NA-A1 | Auftrag des Game Directors vom 24.12.2026: prüfen, „ob die Aufgaben in Welt 2, 3 und 4 auch wirklich dem Niveau der Altersstufe der Kinder entspricht“. Hier Achsenburg; Termstadt und Wurzelburg laufen getrennt. | `TASKS.md` |
 | NA-E1 | **Von Claude entschieden (vorläufig):** Maßstab sind die Beispiele der „Grundlegenden Inhalte 8“ (II/III) für die Zielgruppe Jgst. 9 mit Grundwissen 5 bis 8. Niveau 1 ist eine Grundaufgabe der Jgst. 8 mit mindestens einem echten Rechenschritt, Niveau 2 und 3 erreichen die Beispiele. Umfang (N23, WK-E1) und Lösbarkeit ohne Taschenrechner bleiben. | `CURRICULUM_ACHSENBURG.md` |
 | NA-E2 | **Von Claude entschieden (vorläufig):** In Lehrkraft-Aufträgen und Spezialmissionen entfallen Familien der Jgst. 5 und 6. Ersatz: Ziffer `M07-POT-02`, Bruchmann `M07-ALG-04`, Komma `M07-PRO-01`, Winkel und Raute `M07-WIN-02`, Zufall `M08-HFK-01`, Zirkel `M07-ORT-02`, Kehrwert `M07-IND-01`, Gerade `M08-FKT-01`; ersatzlos bei Pfeil und Zins; Maß zusätzlich `M07-DET-01`. Bewusst behalten: `M06-GEO-02` bis `M06-GEO-04` (Maß) und `M06-GEO-06` (Kubik) als Grundlage für Vierecke und Schrägbilder. | `welten34Recipes.ts`, `spezialWelten.ts` |
@@ -2076,3 +2089,14 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | AL-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Die Spielstandtafel am Sportplatz zeigt fest 2 : 1 und ist nicht mit dem Fußballspiel verbunden. Tore und Spielfläche der Bühne sind begehbar, damit keine Wege zugehen. | `belebung/freizeit.ts` |
 | AL-5 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Vorgärten liegen direkt an der Hauswand und sind begehbar, damit auf den schmalen Grünstreifen niemand hängen bleibt. | `belebung/ostviertel.ts` |
 | AT-E5 | Die 27 Personen in den Gebäuden stellten nur Grundwissen 5/6 auf Niveau 1 (W-E3). Jetzt stammt je Person eine Aufgabenart aus 5/6 und eine aus der Jahrgangsstufe 7, ebenfalls Niveau 1 und zum Ort eingekleidet; W-E3 gilt insoweit nicht mehr. 13 Auftragstitel sind angepasst. Die Mischung hat der Koordinator gewählt, nachdem der Game Director am 24.12.2026 offene Entscheidungen und Merges übertragen hat („Entscheide alles Merge alles in einer sinnvollen Reihenfolge und Deploye“). Das ist **keine fachliche Abnahme** der Aufgaben. | `orteTermstadt.ts`, `koennenTermstadt.ts`, `szenen/katalogTermstadt.ts` |
+
+## Anforderungsniveau Wurzelburg (NW-1, 24.12.2026)
+Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben in Welt 2, 3 und 4 dem Niveau der Altersstufe entsprechen. Hier Welt 4 (Zielgruppe Jahrgangsstufe 10, Grundwissen 5 bis 9). **Nichts davon ist fachlich freigegeben.**
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| NW-A1 | Befund: Die Familien `M09` passen inhaltlich zu Jahrgangsstufe 9 und zum gemeinsamen Stoff beider Wahlpflichtfächergruppen (N23, WK-E1). Zu leicht waren die 44 Aufträge der Personen und die acht Rätselorte (nur Familien der Jahrgangsstufen 5 und 6, Niveau 1) sowie Anteile in den Aufträgen von sechs Lehrkräften. | `PRUEFVORLAGE_ORTSAUFGABEN.md` |
+| NW-E1 | **Von Claude entschieden (vorläufig):** Personen und Rätselorte in Wurzelburg stellen nur Aufgaben der Jahrgangsstufen 7 bis 9, mindestens eine Familie je Ort aus 8 oder 9. Das ändert die in OA-F1 abgenommenen Texte für Welt 4; neun Auftragstitel und elf Begrüßungen sind an das neue Thema angepasst. | `orteWelten.ts`, `koennenWelten.ts`, `katalogWurzelburg.ts`, `src/progress/orteWelten.ts` |
+| NW-E2 | **Von Claude entschieden (vorläufig):** Die Aufträge und Spezialmissionen von Frau Bruchmann, Frau Maß, Frau Zirkel, Herrn Zins, Frau Kehrwert und Frau Raute enthalten statt der Familien aus 5 und 6 solche aus 7. Die Geschichten bleiben, zwei Schritte sind sprachlich angepasst. | `welten34Recipes.ts`, `spezialWelten.ts` |
+| NW-E3 | **Von Claude entschieden (vorläufig):** Quadratzahlen bleiben ohne Taschenrechner im bekannten Bereich: pythagoreische Tripel ohne 26, 29 und 34, Raumdiagonalen bis 20 cm. Das setzt W34-E3 um. | `bau.ts`, `m09Geometrie.ts` |
+| NW-E4 | **Von Claude entschieden (vorläufig):** Zu einfache oder unrealistische Varianten geändert (`leiter` mit glaubhaften Längen, `radius-gesucht` nur noch aus dem Flächeninhalt) und sechs Varianten ergänzt, darunter Hypotenuse als Wurzelterm, Winkel aus einem Seitenverhältnis und Tarifvergleich mit linearen Funktionen. Vernetzend eingestuft sind `raute-diagonalen`, `flaeche-aus-umfang` und `tarife-vergleichen`. | `CURRICULUM_WURZELBURG.md` 8, `stufenRecipes.ts` |

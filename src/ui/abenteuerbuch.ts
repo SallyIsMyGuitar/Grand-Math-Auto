@@ -27,6 +27,7 @@ import { LEHRKRAFT_HINWEISE, LEHRKRAFT_SPEZIALGEBIETE, ORT_BESCHREIBUNGEN, ORT_N
 import { portraitFor } from './portraits';
 import { spezialmissionen } from '../missions/spezialKatalog';
 import { spezialmissionenWelten } from '../missions/spezialWelten';
+import { geschichten } from '../missions/geschichten';
 import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
 import { belohnungsspiel } from '../belohnung/katalog';
 import { WELT_IDS, WELT_NAMEN, type WeltId } from '../world/welten';
@@ -244,6 +245,12 @@ export class Abenteuerbuch {
       if (titel) {
         const stand = t.special ? 'abgeschlossen' : specialUnlocked(s, id) ? 'freigeschaltet' : 'noch gesperrt (erster Stern nötig)';
         text.append(el('p', { text: `Spezialmission „${titel}“: ${stand}` }), ...rueckblick(id, t.special));
+        const g = t.special ? geschichten.find((x) => x.lehrkraft === id && x.offered) : undefined;
+        if (g) {
+          const erledigt = !!s.geschichten?.includes(g.geschichte!);
+          text.append(el('p', { 'data-testid': `buch-geschichte-${g.geschichte}`, text: `Geschichte „${g.titel}“: ${erledigt ? 'abgeschlossen' : 'wartet auf dich'}` }));
+          if (erledigt) text.append(el('p', { class: 'buch-rueckblick', text: g.rueckblick! }));
+        }
       }
     }
     eintrag.append(text);
