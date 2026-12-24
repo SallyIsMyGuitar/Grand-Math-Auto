@@ -77,13 +77,31 @@ const BAHNHOF: readonly Kulisse[] = [
   { art: 'picknick', x: 5306, y: 1006, v: 1 },
 ];
 
+// ── TB-4: Strand am Badesee, Liegewiese und Stadion ──────────────────────────────────────────────────────────────
+const BADESEE: readonly Kulisse[] = [
+  // Schirme am Kopfende jeder zweiten Liege
+  ...[3286, 3434, 3656, 3878, 4026].map((x, i): Kulisse => ({ art: 'sonnenschirm', x, y: 3800, v: i })),
+  ...[3341, 3489, 3785, 3933, 4081].map((x, i): Kulisse => ({ art: 'strandtuch', x, y: 3808, v: i })),
+  { art: 'sandburg', x: 3236, y: 3812 },
+  { art: 'sandburg', x: 3234, y: 3330 },
+  { art: 'hochsitz', x: 3563, y: 3800 },
+  { art: 'eiswagen', x: 3160, y: 3722 },
+  { art: 'volleyball', x: 4360, y: 3060 },
+  { art: 'volleyballnetz', x: 4360, y: 3060 },
+];
+const STADION: readonly Kulisse[] = [
+  { art: 'tribuene', x: 1950, y: 3372, v: 0 },
+  { art: 'tribuene', x: 2412, y: 3372, v: 1 },
+  { art: 'bude', x: 2252, y: 3374, v: 5 },
+];
+
 /** Gäste an einem Tisch: oben und unten, Blick zum Tisch. */
 const amTisch = (x: number, y: number, look: number, dx: number, dy: number): Statist[] => [
   { x: x - dx, y: y - dy, blick: 's', look },
   { x: x + dx, y: y + dy, blick: 'n', look: look + 11 },
 ];
 
-export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF, ...VOLKSFEST, ...BAHNHOF];
+export const KULISSEN_TERMSTADT: readonly Kulisse[] = [...X_PLATZ, ...KIRCHHOF, ...HINTERHOF, ...VOLKSFEST, ...BAHNHOF, ...BADESEE, ...STADION];
 
 export const STATISTEN_TERMSTADT: readonly Statist[] = [
   ...STAENDE.map((x, i): Statist => ({ x: x + (i % 2 ? 6 : -6), y: MARKT_Y - 23, blick: 's', look: 31 + i * 9 })),
@@ -112,6 +130,17 @@ export const STATISTEN_TERMSTADT: readonly Statist[] = [
   { x: 4886, y: 1004, blick: 'o', look: 9 },
   { x: 4946, y: 1008, blick: 'w', look: 30 },
   { x: 5336, y: 1004, blick: 'w', look: 55 },
+  // TB-4: Eiswagen, Sandburg, Volleyball, Zaungäste und Imbiss am Stadion
+  { x: 3150, y: 3752, blick: 'n', look: 13 },
+  { x: 3154, y: 3768, blick: 'n', look: 26 },
+  { x: 3214, y: 3810, blick: 'o', look: 40 },
+  { x: 3234, y: 3308, blick: 's', look: 53 },
+  ...([[4334, 2992, 's'], [4388, 3006, 's'], [4330, 3114, 'n'], [4386, 3130, 'n']] as const).map(([x, y, blick], i): Statist => ({ x, y, blick, look: 4 + i * 13 })),
+  { x: 1812, y: 3352, blick: 'n', look: 21, tut: 'fahne' },
+  { x: 2082, y: 3356, blick: 'n', look: 34 },
+  { x: 2294, y: 3346, blick: 'n', look: 46, tut: 'fahne' },
+  { x: 2238, y: 3408, blick: 'n', look: 58 },
+  { x: 2262, y: 3410, blick: 'n', look: 10 },
 ];
 
 export const WIMPEL_TERMSTADT: readonly Wimpel[] = [
@@ -134,6 +163,9 @@ export const STIMMUNG_TERMSTADT: Stimmung = {
     { id: 'bahnsteig', art: 'person', anzahl: 5, gebiet: { x: 6032, y: 930, w: 24, h: 870 } },
     { id: 'bahnhofplatz', art: 'person', anzahl: 4, gebiet: { x: 5420, y: 1450, w: 116, h: 140 } },
     { id: 'bahnhofsgarten', art: 'person', anzahl: 4, gebiet: { x: 4640, y: 962, w: 890, h: 30 } },
+    { id: 'strand-sued', art: 'person', anzahl: 7, gebiet: { x: 3280, y: 3822, w: 860, h: 32 } },
+    { id: 'strand-west', art: 'person', anzahl: 4, gebiet: { x: 3206, y: 3000, w: 50, h: 760 } },
+    { id: 'zaungaeste', art: 'person', anzahl: 4, gebiet: { x: 1800, y: 3400, w: 720, h: 30 } },
   ],
   tiere: [],
   acker: null,

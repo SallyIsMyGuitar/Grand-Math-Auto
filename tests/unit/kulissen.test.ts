@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GameCore } from '../../src/game/core';
 import { TIER_WERTE } from '../../src/leben';
 import { festeKulissen, KULISSEN, STATISTEN, STATIST_RADIUS } from '../../src/leben/kulissen';
+import { volleyball } from '../../src/leben/kulissenBewegung';
 import { STIMMUNG } from '../../src/leben/stimmung';
 import { circleOverlapsAny } from '../../src/world/collision';
 import { loadWorld } from '../../src/world/loadWorld';
@@ -47,5 +48,21 @@ describe.each([['termstadt', buildTermstadtSpec]] as const)('Kulissen in %s', (w
       if (i % 20 === 0) for (const t of alle) if (circleOverlapsAny(t.x, t.y, TIER_WERTE.person.radius, map.playerColliders)) throw new Error(`${t.id} steckt bei ${t.x}/${t.y}`);
     }
     for (const t of alle) expect(t.walked, t.id).toBeGreaterThan(10);
+  });
+});
+
+describe('Volleyball am Badesee', () => {
+  it('fliegt ohne Sprung, wechselt die Seite und bleibt im Spielfeld', () => {
+    let vor = volleyball(0);
+    const seiten = new Set<number>();
+    for (let s = 1; s < 640; s++) {
+      const p = volleyball(s);
+      expect(Math.hypot(p.x - vor.x, p.y - vor.y), `Schritt ${s}`).toBeLessThan(4);
+      expect(Math.abs(p.x)).toBeLessThan(56);
+      expect(Math.abs(p.y)).toBeLessThan(104);
+      seiten.add(Math.sign(p.y));
+      vor = p;
+    }
+    expect(seiten.has(1) && seiten.has(-1)).toBe(true);
   });
 });

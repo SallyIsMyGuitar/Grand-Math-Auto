@@ -5,6 +5,7 @@
  */
 import Phaser from 'phaser';
 import { KULISSE_WERTE, KULISSEN, kulisseRect, STATISTEN, WIMPEL, type Kulisse, type KulisseArt, type Statist, type Wimpel } from '../../leben/kulissen';
+import { volleyball } from '../../leben/kulissenBewegung';
 import type { Rect } from '../../world/types';
 import { passantBild } from '../pixelArt/passanten';
 import { beruehrt, nurImAusschnitt } from '../sichtpruefung';
@@ -14,6 +15,7 @@ import {
   maleBallons, maleBude, maleFestschild, maleFestzelt, maleKarussellboden, maleKettenboden, maleKettenkarussell, malePodest, maleSchaukelgestell, maleSchiff, maleWeg,
 } from './kulissenVolksfest';
 import { maleBahnsteiglinie, maleFahrplan, maleGepaeck, malePicknick, maleSchach, maleTaxi, maleTaxistand } from './kulissenBahnhof';
+import { maleEiswagen, maleFahne, maleHochsitz, maleSandburg, maleStrandtuch, maleTribuene, maleVolleyball, maleVolleyballfeld, maleVolleyballnetz } from './kulissenBadesee';
 import type { KindFactory } from './reaktionenView';
 
 const S = 2;
@@ -197,6 +199,13 @@ const BILD: Readonly<Partial<Record<KulisseArt, (c: Ctx, v: number, w: number, h
   taxi: maleTaxi,
   schach: maleSchach,
   picknick: malePicknick,
+  strandtuch: maleStrandtuch,
+  sandburg: maleSandburg,
+  hochsitz: maleHochsitz,
+  eiswagen: maleEiswagen,
+  volleyball: maleVolleyballfeld,
+  volleyballnetz: maleVolleyballnetz,
+  tribuene: maleTribuene,
 };
 /** So weit ragen Schatten und Dächer höchstens über die Fläche einer Kulisse hinaus (px). */
 const BILDRAND = 14;
@@ -220,7 +229,7 @@ export function kulissenMaler(welt: string): ((c: Ctx, box: Rect) => void) | nul
 }
 
 const BLICK: Readonly<Record<Statist['blick'], number>> = { o: 0, s: Math.PI / 2, w: Math.PI, n: -Math.PI / 2 };
-const INSTRUMENT = { geige: maleGeige, akkordeon: maleAkkordeon, ballons: maleBallons } as const;
+const INSTRUMENT = { geige: maleGeige, akkordeon: maleAkkordeon, ballons: maleBallons, fahne: maleFahne } as const;
 
 type Bewegt = { readonly rahmen: Rect; readonly bewege: (steps: number) => void };
 
@@ -250,6 +259,14 @@ export class KulissenView {
     const v = k.v ?? 0;
     const r = kulisseRect(k);
     if (k.art === 'cafetisch') this.bild(`schirm-${v}`, k.x + 2, k.y - 7, 36, 36, HOCH_TIEFE, (c) => maleSchirm(c, v));
+    if (k.art === 'sonnenschirm') this.bild(`schirm-${v}`, k.x, k.y, 36, 36, HOCH_TIEFE, (c) => maleSchirm(c, v)).setScale(1.15 / S);
+    if (k.art === 'volleyball') {
+      const ball = this.bild('volleyball', k.x, k.y, 12, 12, HOCH_TIEFE, maleVolleyball);
+      this.bewegt.push({ rahmen: r, bewege: (steps) => {
+        const p = volleyball(steps);
+        ball.setPosition(k.x + p.x, k.y + p.y).setScale((1 + p.hoehe * 0.6) / S).setRotation(steps / 20);
+      } });
+    }
     if (k.art === 'brunnenspiel') this.wasserspiel(k, r);
     if (k.art === 'festschild') this.bild('festschild', k.x, k.y, 112, 34, HOCH_TIEFE, maleFestschild);
     if (k.art === 'kettenkarussell') {
@@ -303,8 +320,8 @@ export class KulissenView {
     const g = person(s.look).setPosition(s.x, s.y).setDepth(FIGUR_TIEFE);
     const rahmen = { x: s.x - 16, y: s.y - 16, w: 32, h: 32 };
     nurImAusschnitt(g, { x: -16, y: -16, w: 32, h: 32 });
-    const ballons = s.tut === 'ballons';
-    const instrument = s.tut ? this.bild(s.tut, s.x, s.y + (ballons ? -24 : 6), ballons ? 52 : 24, ballons ? 52 : 24, ballons ? HOCH_TIEFE : FIGUR_TIEFE + 0.1, INSTRUMENT[s.tut]) : null;
+    const ueberKopf = s.tut === 'ballons' || s.tut === 'fahne';
+    const instrument = s.tut ? this.bild(s.tut, s.x, s.y + (ueberKopf ? -24 : 6), ueberKopf ? 52 : 24, ueberKopf ? 52 : 24, ueberKopf ? HOCH_TIEFE : FIGUR_TIEFE + 0.1, INSTRUMENT[s.tut]) : null;
     this.bewegt.push({
       rahmen,
       bewege: (steps) => {

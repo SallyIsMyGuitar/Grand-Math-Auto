@@ -42,6 +42,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Abnahme TB-1 | Termstadt: Markt auf dem x-Platz, Kirchhof und Hinterhof ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 14.1 |
 | Abnahme TB-2 | Termstadt: Volksfest im Auwaldpark ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 14.2 |
 | Abnahme TB-3 | Termstadt: Bahnsteig, Bahnhofplatz, Taxistand und Bahnhofsgarten ansehen | `LEBENDIGE_WELT.md` 14.3 |
+| Abnahme TB-4 | Termstadt: Strand, Volleyball, Eiswagen und Tribünen ansehen | `LEBENDIGE_WELT.md` 14.4 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt

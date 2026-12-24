@@ -10,7 +10,9 @@ export type KulisseArt = 'stand' | 'cafetisch' | 'biertisch' | 'buecherkiste' | 
   // Volksfest (TB-2); Riesenrad und Karussell bewegt `wahrzeichen.ts`
   | 'riesenrad' | 'karussell' | 'kettenkarussell' | 'schiffschaukel' | 'bude' | 'festzelt' | 'festweg' | 'festschild'
   // Bahnhofsviertel (TB-3)
-  | 'gepaeck' | 'fahrplan' | 'bahnsteiglinie' | 'taxistand' | 'taxi' | 'schach' | 'picknick';
+  | 'gepaeck' | 'fahrplan' | 'bahnsteiglinie' | 'taxistand' | 'taxi' | 'schach' | 'picknick'
+  // Badesee und Stadion (TB-4)
+  | 'strandtuch' | 'sonnenschirm' | 'sandburg' | 'hochsitz' | 'eiswagen' | 'volleyball' | 'volleyballnetz' | 'tribuene';
 
 interface ArtWerte {
   /** Sichtbare Fläche (px). */
@@ -47,6 +49,15 @@ export const KULISSE_WERTE: Readonly<Record<KulisseArt, ArtWerte>> = {
   taxi: { w: 44, h: 22, fest: true },
   schach: { w: 64, h: 64, fest: false },
   picknick: { w: 44, h: 36, fest: false },
+  strandtuch: { w: 20, h: 32, fest: false },
+  sonnenschirm: { w: 8, h: 8, fest: false },
+  sandburg: { w: 32, h: 26, fest: false },
+  hochsitz: { w: 26, h: 26, fest: true },
+  eiswagen: { w: 64, h: 34, fest: true },
+  /** Spielfeld aus Sand; der Ball fliegt übers Netz. */
+  volleyball: { w: 112, h: 208, fest: false },
+  volleyballnetz: { w: 112, h: 6, fest: true },
+  tribuene: { w: 224, h: 44, fest: true },
   /** Wasserspiel über einem vorhandenen Brunnen. */
   brunnenspiel: { w: 52, h: 52, fest: false },
 };
@@ -69,7 +80,7 @@ export interface Statist {
   readonly y: number;
   readonly blick: 'n' | 'o' | 's' | 'w';
   readonly look: number;
-  readonly tut?: 'geige' | 'akkordeon' | 'ballons';
+  readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne';
 }
 
 /** Wimpelkette von Hauswand zu Hauswand. */

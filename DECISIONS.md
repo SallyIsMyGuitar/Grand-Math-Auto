@@ -1996,6 +1996,7 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | TB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** vier Blumenkübel und drei Bänke auf dem x-Platz weichen Marktständen und Cafétischen; Personen mit festem Platz sind nicht ansprechbar. | `src/leben/kulissenTermstadt.ts`, `src/scenes/leben/kulissenView.ts` |
 | TB-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Fahrgeschäfte sind nicht betretbar; auf dem Festgelände entfallen die Parkbäume, zwei Bänke rücken in den Westteil. | `src/leben/kulissenTermstadt.ts`, `src/leben/wahrzeichen.ts` |
 | TB-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Taxis sind Kulisse und nicht fahrbar; der Bahnhofsgarten wird mitgestaltet. | `src/leben/kulissenTermstadt.ts` |
+| TB-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Publikum steht südlich außerhalb des Zauns, damit das Fußballspiel frei bleibt; das Volleyballfeld liegt östlich des Sees. | `src/leben/kulissenTermstadt.ts` |
 
 ## iPad-Test der Vorabfassung (24.12.2026, Game Director)
 | ID | Entscheidung | Folge |

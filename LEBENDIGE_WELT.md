@@ -234,3 +234,8 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Bahnhofplatz:** Kiosk mit Kundschaft, zwei Blumenbeete, vier Personen unterwegs. **Vorfeld:** Taxistand mit zwei Taxis (Kulisse, nicht fahrbar).
 - **Bahnhofsgarten:** Gartenschach mit laufender Partie, zwei Picknickdecken, vier Blumenbeete, vier Personen unterwegs.
 - **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB3-1 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.4 TB-4 Badesee und Stadion
+- **Badesee:** fünf Sonnenschirme und fünf Strandtücher zwischen den Liegen, zwei Sandburgen, Hochsitz der Wasserwacht, Eiswagen mit Schlange, Beachvolleyball zu viert mit fliegendem Ball, elf Personen unterwegs.
+- **Stadion:** zwei Tribünen mit Publikum, zwei Fahnen, Imbiss am Eingang, Zaungäste. Spielfeld und Fußballer bleiben unverändert.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB4-1 der Volleyball springt nicht und bleibt im Feld (Unit-Test); AK-TB4-2 (manuell, offen) Eindruck auf dem iPad.

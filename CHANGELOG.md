@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: Badesee und Stadion (TB-4, 24.12.2026)
+- Sonnenschirme, Strandtücher, Sandburgen, Wasserwacht, Eiswagen und Volleyball am Badesee; Tribünen mit Publikum, Fahnen und Imbiss am Stadion.
+
 ## Unveröffentlicht – Termstadt: Bahnhofsviertel belebt (TB-3, 24.12.2026)
 - Reisende mit Gepäck auf dem Bahnsteig, Kiosk und Blumenbeete am Bahnhofplatz, Taxistand, Gartenschach und Picknick im Bahnhofsgarten.
 
