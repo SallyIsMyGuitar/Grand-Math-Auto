@@ -186,7 +186,7 @@
 
 ## Betretbare Gebäude
 
-Aufträge neu zusammengestellt am 24.12.2026 (AT-E5): je Person eine Aufgabenart aus 5/6 und eine aus Jahrgangsstufe 7. Diese Zusammenstellung ist **noch nicht abgenommen**.
+Aufträge neu zusammengestellt am 24.12.2026 (AT-E5): je Person eine Aufgabenart aus 5/6 und eine aus Jahrgangsstufe 7. Abgenommen am 24.12.2026 (NG-F1).
 
 | Gebäude | Person und Begrüßung | Gast | Auftrag (Familien, Niveau 1) |
 | --- | --- | --- | --- |

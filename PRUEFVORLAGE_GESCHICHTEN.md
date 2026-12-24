@@ -1,6 +1,6 @@
 # Prüfvorlage: Weitere Geschichten (GE-1)
 
-**Status:** ENTWURF, zur Abnahme durch den Game Director. Texte **nicht abgenommen**, Mathematik in den Dialogen **nicht fachlich freigegeben**. Maßgeblich ist `src/missions/geschichten.ts`. Die Aufgabenfamilien sind unverändert die der Stufe 1 der jeweiligen Lehrkraft; die Beispiele zeigen je Schritt eine mögliche Auswahl.
+**Status:** Aufgaben der Geschichten fachlich abgenommen durch den Game Director am 24.12.2026 (NG-F1). Erzähltexte und Dialoge sind darin nicht ausdrücklich genannt, ihre Abnahme bleibt offen. Maßgeblich ist `src/missions/geschichten.ts`. Die Aufgabenfamilien sind unverändert die der Stufe 1 der jeweiligen Lehrkraft; die Beispiele zeigen je Schritt eine mögliche Auswahl.
 
 Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen ist. Belohnung: einmalig 50 XP. Für das Meisterabzeichen zählt sie nicht.
 

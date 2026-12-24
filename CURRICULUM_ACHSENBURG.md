@@ -153,7 +153,7 @@ Die Kompetenzerwartungen der Fachlehrpläne 8 einschließlich der Formeln sind s
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
-Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). **Ausnahme:** Mit NA-1 geänderte Varianten und Auftragstexte (Liste in `DECISIONS.md`, NA-E3 bis NA-E5) sind noch nicht freigegeben. „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
+Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). Mit NA-1 und NA-E6 geänderte Varianten und Auftragstexte (Liste in `DECISIONS.md`, NA-E3 bis NA-E6) sind am 24.12.2026 abgenommen (NG-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
 
 | Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
