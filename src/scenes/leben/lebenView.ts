@@ -97,6 +97,10 @@ export class LebenView {
     this.stimmung.update(steps, sicht);
     this.leben.personen.tiere.forEach((q, i) => {
       const g = this.personen[i];
+      // Wer nicht im Bild ist, kostet weder Bildwahl noch Zeichenzeit.
+      const da = q.x > sicht.x - 40 && q.x < sicht.x + sicht.w + 40 && q.y > sicht.y - 40 && q.y < sicht.y + sicht.h + 40;
+      g?.setVisible(da);
+      if (!da) return;
       if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));
       else g?.setPosition(q.x, q.y);
     });

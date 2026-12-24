@@ -5,6 +5,10 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Achsenburg: Jahrmarkt und Messe belebt (AL-1, 24.12.2026)
+- Jahrmarkt mit Riesenrad, Kettenkarussell, Schiffschaukel und Autoscooter, dazu Kassen mit Schlangen, Imbisswagen, Stehtische, Luftballons und ein Torbogen.
+- Messevorplatz mit Pavillons, Drehbühne, Fahnen und Publikum statt leerem Asphalt.
+
 ## Unveröffentlicht – iPad-Test der Vorabfassung bestanden (IP-F1, 24.12.2026)
 - Der Game Director hat `1.0.0-rc.1` auf dem iPad getestet, Rückmeldung: gut. Nur Dokumentation.
 

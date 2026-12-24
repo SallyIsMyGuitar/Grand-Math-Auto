@@ -318,7 +318,12 @@ function bauen(scene: Phaser.Scene, w: Wahrzeichen): Pick<Ansicht, 'teile' | 'be
       };
     }
     case 'riesenrad': {
-      const stuetzen = bild(scene, `${key}-stuetzen`, d, 2 * r + 40, false, (c) => maleStuetzen(c, r)).setPosition(x, y).setDepth(DACH_TIEFE);
+      // Nur die belegte Fläche unter der Nabe: Durchsichtige Bildpunkte kosten genauso viel Füllzeit wie sichtbare.
+      const [sb, sh] = [r + 28, r + 40];
+      const stuetzen = bild(scene, `${key}-stuetzen`, sb, sh, false, (c) => {
+        c.translate(0, 12 - sh / 2);
+        maleStuetzen(c, r);
+      }).setPosition(x, y - 12 + sh / 2).setDepth(DACH_TIEFE);
       const kranz = bild(scene, key, d, d, false, (c) => maleRadkranz(c, r)).setPosition(x, y).setDepth(DACH_TIEFE + 0.1);
       const gondeln = Array.from({ length: 12 }, (_, i) =>
         bild(scene, `gma-wz-gondel-${i % BUNT.length}`, 28, 30, false, (c) => maleGondel(c, BUNT[i % BUNT.length]!)).setDepth(DACH_TIEFE + 0.2),

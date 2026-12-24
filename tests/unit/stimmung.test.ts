@@ -29,7 +29,7 @@ describe.each([['achsenburg', buildAchsenburgSpec], ['wurzelburg', buildWurzelbu
   it('drei Minuten: alle bewegen sich, bleiben im Gebiet und stehen nie in festen Hindernissen', () => {
     const core = new GameCore(map, { leben: true });
     const leben = core.leben!;
-    const alle = [...leben.personen.tiere, ...leben.tiere.tiere].filter((t) => t.art !== 'ente');
+    const alle = [...leben.personen.tiere, ...leben.tiere.tiere].filter((t) => t.art !== 'ente' && t.art !== 'statist');
     for (let i = 0; i < 60 * 180; i++) {
       core.step(DT, NO_INPUT);
       if (i % 20 !== 0) continue;

@@ -1993,3 +1993,9 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | ID | Entscheidung | Folge |
 |---|---|---|
 | IP-F1 | Der Game Director hat die Vorabfassung `1.0.0-rc.1` auf dem iPad getestet: „iPad Tests waren gut“ (24.12.2026). Damit gelten die offenen iPad-Prüfpunkte aus `RELEASE_CHECKLISTE.md` Abschnitt 3 und `TASKS.md` als erledigt. Die Rückmeldung ist pauschal; Einzelbefunde, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Gestalterische Abnahmen, Praxistest mit Klassen sowie Datenschutz und Recht bleiben offen. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
+
+## Achsenburg je Stadtabschnitt beleben (AL, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AL-A1 | Auftrag des Game Directors vom 24.12.2026: Stadtabschnitte der Welten 2 bis 4 immersiver und lebhafter, flüssig wie bisher, kleine PRs. Skizze für Achsenburg mit fünf Paketen vorgelegt, per Karte „Go für alle fünf Pakete“: AL-1 Jahrmarkt und Messe, AL-2 Altstadt und Bahnhof, AL-3 Burgberg und Weinberge, AL-4 Park, Sport und Baggersee, AL-5 Gitterviertel und Gewerbe. Die Fahrgeschäfte sind Kulisse, keine Mitfahrt. | `LEBENDIGE_WELT.md` 14 |
+| AL-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Statisten zählen wie der Festbesuch (IM-3) nicht zum Fußgängerbudget und sind nicht ansprechbar. | `src/world/maps/achsenburg/belebung/`, `src/scenes/leben/kulissenView.ts` |

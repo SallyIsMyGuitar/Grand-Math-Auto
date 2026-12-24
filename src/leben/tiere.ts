@@ -11,7 +11,8 @@ import type { Rect } from '../world/types';
 
 export type TierArt = 'kuh' | 'schaf' | 'ente' | 'hund' | 'reh';
 /** IM-3: Festbesuch und Weinlese bewegen sich nach denselben Regeln wie die Tiere, werden aber getrennt geführt. */
-export type WesenArt = TierArt | 'person';
+/** AL-1: Statisten stehen fest an ihrem Platz und schauen in eine Richtung. */
+export type WesenArt = TierArt | 'person' | 'statist';
 
 interface ArtWerte {
   radius: number;
@@ -31,6 +32,7 @@ export const TIER_WERTE: Readonly<Record<WesenArt, ArtWerte>> = {
   ente: { radius: 4, tempo: 16, ruhe: [2, 6], weg: 70, reaktion: 'weichen', reichweite: 60 },
   reh: { radius: 7, tempo: 34, ruhe: [4, 12], weg: 120, reaktion: 'weichen', reichweite: 120 },
   person: { radius: 7, tempo: 26, ruhe: [2, 9], weg: 170, reaktion: 'keine', reichweite: 0 },
+  statist: { radius: 7, tempo: 0, ruhe: [0, 0], weg: 0, reaktion: 'keine', reichweite: 0 },
   hund: { radius: 5, tempo: 70, ruhe: [1, 4], weg: 160, reaktion: 'kommen', reichweite: 150 },
 };
 
@@ -41,6 +43,8 @@ export interface HerdenSpec {
   gebiet: Rect;
   /** Namen der Tiere (für das Ansprechen); fehlt er, ist das Tier nicht ansprechbar. */
   namen?: readonly string[];
+  /** Feste Blickrichtung (rad), für Statisten. */
+  blick?: number;
 }
 
 export interface Tier {
@@ -78,7 +82,7 @@ export class TierSim {
         const p = this.freierPunkt(h.art, h.gebiet, w.radius, null);
         this.tiere.push({
           id: `${h.id}-${i}`, art: h.art, name: h.namen?.[i] ?? null, gebiet: h.gebiet,
-          x: p.x, y: p.y, facing: this.zufall(0, 2 * Math.PI), moving: false, walked: 0, ziel: null,
+          x: p.x, y: p.y, facing: h.blick ?? this.zufall(0, 2 * Math.PI), moving: false, walked: 0, ziel: null,
           ruhe: this.zufall(0, w.ruhe[1]), talk: 0,
         });
       }
@@ -138,6 +142,7 @@ export class TierSim {
 
   step(dt: number, spieler: Kreis | null): void {
     for (const t of this.tiere) {
+      if (t.art === 'statist') continue;
       const w = TIER_WERTE[t.art];
       const x0 = t.x;
       const y0 = t.y;

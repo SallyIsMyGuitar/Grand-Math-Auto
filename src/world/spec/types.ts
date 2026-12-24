@@ -271,10 +271,12 @@ export type DecorationKind =
   | 'lastkahn'
   | 'muehlrad'
   /** Sockel eines Hafenkrans; der Ausleger bewegt sich in der Szene (IM-1). */
-  | 'hafenkran';
+  | 'hafenkran'
+  /** Standfläche einer Kulisse; das Bild zeichnet die Szene (AL-1). */
+  | 'kulisse';
 export const DECORATION_KINDS: readonly DecorationKind[] = [
   'baum', 'strauch', 'laterne', 'bank', 'marktstand', 'brunnen', 'blumenkuebel', 'fahrradstaender', 'sporttor',
-  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach', 'lastkahn', 'muehlrad', 'hafenkran',
+  'container', 'palette', 'hecke', 'liege', 'schaukel', 'rutsche', 'wippe', 'sandkasten', 'klettergeruest', 'zapfsaeule', 'tankdach', 'lastkahn', 'muehlrad', 'hafenkran', 'kulisse',
 ];
 /** Ausstattung, die im Wasser liegen darf; die Kollision bleibt die der Wasserfläche. */
 export const WASSER_AUSSTATTUNG: readonly DecorationKind[] = ['lastkahn', 'muehlrad', 'hafenkran'];
