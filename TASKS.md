@@ -40,22 +40,22 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
-| Abnahme ZB-1 | Marktwaren, Brunnen, Wimpel, Schirme und Maibaum in der Altstadt Zahlenheims ansehen | `LEBENDIGE_WELT.md` 14 |
-| Abnahme ZB-2 | Stadtparkteich, Sprungturm, Schirme und Hüpfkästchen in Zahlenheim ansehen | `LEBENDIGE_WELT.md` 14 |
-| Abnahme ZB-3 | Weiher, Hühner, Grenzstein, Fernrohr und Einkaufswagen in Zahlenheim ansehen | `LEBENDIGE_WELT.md` 14 |
+| Abnahme ZB-1 | Marktwaren, Brunnen, Wimpel, Schirme und Maibaum in der Altstadt Zahlenheims ansehen | `LEBENDIGE_WELT.md` 15 |
+| Abnahme ZB-2 | Stadtparkteich, Sprungturm, Schirme und Hüpfkästchen in Zahlenheim ansehen | `LEBENDIGE_WELT.md` 15 |
+| Abnahme ZB-3 | Weiher, Hühner, Grenzstein, Fernrohr und Einkaufswagen in Zahlenheim ansehen | `LEBENDIGE_WELT.md` 15 |
 | Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen | `LEBENDIGE_WELT.md` 13 |
 | Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen | `LEBENDIGE_WELT.md` 13.2 |
-| Abnahme AL-1 bis AL-5 | Alle Stadtabschnitte in Achsenburg ansehen, Bildrate auf dem iPad | `LEBENDIGE_WELT.md` 14 |
+| Abnahme AL-1 bis AL-5 | Alle Stadtabschnitte in Achsenburg ansehen, Bildrate auf dem iPad | `LEBENDIGE_WELT.md` 17 |
 | Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen | `LEBENDIGE_WELT.md` 13.3 |
 | Abnahme WL-1 bis WL-6 | Belebte Stadtabschnitte Wurzelburgs ansehen, Bildrate auf dem iPad prüfen (Kirmes, Wurzelplatz, Strandbad) | `LEBENDIGE_WELT.md` 14 |
 | Abnahme LB-1 | Ladebildschirm auf dem iPad ansehen (Safari, erster Aufruf ohne Cache) | `DECISIONS.md` LB |
-| Abnahme TB-1 | Termstadt: Markt auf dem x-Platz, Kirchhof und Hinterhof ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 14.1 |
-| Abnahme TB-2 | Termstadt: Volksfest im Auwaldpark ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 14.2 |
-| Abnahme TB-3 | Termstadt: Bahnsteig, Bahnhofplatz, Taxistand und Bahnhofsgarten ansehen | `LEBENDIGE_WELT.md` 14.3 |
-| Abnahme TB-4 | Termstadt: Strand, Volleyball, Eiswagen und Tribünen ansehen | `LEBENDIGE_WELT.md` 14.4 |
-| Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `LEBENDIGE_WELT.md` 14.5 |
-| Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `LEBENDIGE_WELT.md` 14.6 |
-| Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `LEBENDIGE_WELT.md` 14.7 |
+| Abnahme TB-1 | Termstadt: Markt auf dem x-Platz, Kirchhof und Hinterhof ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 16.1 |
+| Abnahme TB-2 | Termstadt: Volksfest im Auwaldpark ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 16.2 |
+| Abnahme TB-3 | Termstadt: Bahnsteig, Bahnhofplatz, Taxistand und Bahnhofsgarten ansehen | `LEBENDIGE_WELT.md` 16.3 |
+| Abnahme TB-4 | Termstadt: Strand, Volleyball, Eiswagen und Tribünen ansehen | `LEBENDIGE_WELT.md` 16.4 |
+| Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `LEBENDIGE_WELT.md` 16.5 |
+| Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `LEBENDIGE_WELT.md` 16.6 |
+| Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `LEBENDIGE_WELT.md` 16.7 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt

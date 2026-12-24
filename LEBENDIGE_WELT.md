@@ -224,98 +224,98 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Nachbesserung (WL-6):** Wimpel und Brunnen am Wurzelplatz bestehen aus kleinen Einzelbildern statt großer Flächen und Vektorkreisen; der Platz hat keinen Vogelschwarm. Vorher kostete der Platz dort im Software-Renderer rund ein Drittel der Bildrate.
 - **Akzeptanzkriterien (WL-1):** AK-WL-1 jedes Motiv hat Maße und Bild, die Karte ist gültig (Unit-Test); AK-WL-2 Bewegungen ohne Sprung (Unit-Test); AK-WL-3 Türen, Gärten und Begebenheiten bleiben erreichbar (bestehende Unit-Tests); AK-WL-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.
 
-## 14. ZB Zahlenheim behutsam weiter belebt (Game Director 24.12.2026)
+## 15. ZB Zahlenheim behutsam weiter belebt (Game Director 24.12.2026)
 - **Technik:** Lagen in `src/leben/akzente.ts`, abgeleitet aus Plätzen und Ausstattung der Karte; Darstellung in `src/scenes/leben/akzenteView.ts` (Canvas-Bilder, Palette v2, nur im Bildausschnitt). Keine Kollision, keine zusätzlichen Personen. „Bewegung reduzieren“ hält alles an. Wie BE-1 im E2E-Build nur mit `?verkehr=an`.
 
-### 14.1 ZB-1 Altstadt
+### 15.1 ZB-1 Altstadt
 - **Marktplatz:** Obstkisten, Käselaibe, Schnittblumen, Honiggläser, Gewürzsäcke und Stoffballen neben dem jeweiligen Stand; Wasserspiel im Brunnen (nur glatter Stil, der Pixel-Stil hat ein eigenes Sprite); zwei Wimpelketten; zwei Sonnenschirme an der Marktseite der Eisdiele.
 - **Kirchplatz:** Maibaum mit Kranz und Tafeln in einem Blumenbeet. Die Spielfigur geht hinter dem Stamm vorbei.
 - **Akzeptanzkriterien:** AK-ZB1-1 je Stand die passende Ware, nichts auf Lehrkräften, Verkäufern oder dem Startpunkt (Unit-Test); AK-ZB1-2 (manuell, offen) Eindruck und Bildrate auf dem iPad.
 
-### 14.2 ZB-2 Freizeit und Schulviertel
+### 15.2 ZB-2 Freizeit und Schulviertel
 - **Stadtpark:** Teich (208 × 112 px, fest) nördlich des Entdeckungsorts, mit Steg, Seerosen und drei Enten.
 - **Freibad:** Sprungturm mit drei Brettern am Beckenrand; alle zehn Sekunden ein Sprung vom Fünfmeterbrett (`turmsprung`). Wie die Schwimmenden reine Darstellung. Zwei Sonnenschirme.
 - **Schulhof:** aufgemalte Hüpfkästchen von 1 bis 10.
 - **Akzeptanzkriterien:** AK-ZB2-1 Teich im Park, Entdeckungsort frei; Sprung endet im Becken (Unit-Test); AK-ZB2-2 (manuell, offen) Eindruck auf dem iPad.
 
-### 14.3 ZB-3 Gewerbegebiet und grüner Ortsrand
+### 15.3 ZB-3 Gewerbegebiet und grüner Ortsrand
 - **Weiher:** Schilf, Seerosen, ein Frosch springt alle sechs Sekunden aufs andere Blatt (`froschLage`). **Bauernhof:** vier Hühner picken auf dem Hofplatz (`huhn`), Strohballen. **Südhang und Hügel:** Grenzstein und Fernrohr an ihren Orten. **Supermarkt:** Einkaufswagen an der Hauswand.
 - **Akzeptanzkriterien:** AK-ZB3-1 Frosch bleibt im Weiher, Hühner bleiben auf dem Hofplatz und außerhalb der Gebäude (Unit-Test); AK-ZB3-2 (manuell, offen) Eindruck auf dem iPad.
 
-## 14. TB Termstadt spürbar beleben (Game Director 24.12.2026)
+## 16. TB Termstadt spürbar beleben (Game Director 24.12.2026)
 Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, keine XP, keine Änderung an Lehrkräften, Türen, Missionen oder Spielständen.
 
 **Baustein Kulissen:** `src/leben/kulissen.ts` beschreibt Kulissen, Personen mit festem Platz („Statisten“) und Wimpelketten als Daten, je Welt eine Liste (Termstadt: `src/leben/kulissenTermstadt.ts`). Feste Kulissen stehen als Ausstattung `kulisse` in der Kartenquelle, damit Kollision und Erreichbarkeitsprüfungen sie kennen. `src/scenes/leben/kulissenView.ts` malt unbewegte Kulissen direkt in die Kartenkacheln, sie kosten danach keine Zeichenzeit; Schirme, Wimpel, Bewegtes und Personen sind Bilder, die nur im Ausschnitt gezeichnet werden. Statisten sind nicht ansprechbar.
 
-### 14.1 TB-1 x-Platz und Altstadt
+### 16.1 TB-1 x-Platz und Altstadt
 - **x-Platz:** Wochenmarkt mit sechs Ständen, zwölf Personen unterwegs, drei Cafétische mit Gästen, zwei Bücherkisten am Buchladen, Straßenmusik mit Geige und Akkordeon, zwei Wimpelketten, Wasserspiel im Brunnen. Das „x“ bilden jetzt acht statt zwölf Blumenkübel; drei Bänke weichen den Ständen und Tischen.
 - **Kirchhof:** Trödelmarkt mit drei Decken, zwei Blumenbeete; der Kircheneingang bleibt frei.
 - **Hinterhof:** Hofcafé mit fünf Biertischen unter Lichterketten.
 - **Akzeptanzkriterien:** AK-TB-1 feste Kulissen stehen auf der Karte, alle Orte bleiben erreichbar; AK-TB-2 Statisten stehen nicht in Wänden, vor Türen, Lehrkräften oder Begebenheiten; AK-TB-3 umhergehende Personen meiden Fahrbahnen und Hindernisse (alle drei Unit-Test); AK-TB-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.
 
-### 14.2 TB-2 Volksfest im Auwaldpark
+### 16.2 TB-2 Volksfest im Auwaldpark
 - **Ort:** Ostteil des Parks (`FESTPLATZ`), Zugang durch das Osttor; der Westteil mit der Lichtung bleibt Wald. Auf dem Festgelände stehen keine Parkbäume.
 - **Fahrgeschäfte:** Riesenrad und Karussell (Technik aus 13.1), dazu Kettenkarussell (9 s je Umdrehung) und Schiffschaukel. Sie sind Kulisse und nicht betretbar.
 - **Festweg:** vier Buden (Zuckerwatte, Lose, Ringwerfen, Lebkuchen), Festzelt mit Biertischen, Ballonverkauf, Lichterketten zwischen fünf Masten, 20 umhergehende Gäste und acht mit festem Platz.
-- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB2-1 (manuell, offen) Bildrate am Riesenrad auf dem iPad.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 16.1 (Unit-Test); AK-TB2-1 (manuell, offen) Bildrate am Riesenrad auf dem iPad.
 - **Leistung:** Lichterketten-Kabel (`stimmungView.ts`) und Karussell-Lampen (`wahrzeichenView.ts`) sind jetzt Bilder statt Vektorgrafik; das entlastet auch Kirmes und Festplätze der Welten 3 und 4.
 
-### 14.3 TB-3 Bahnhofsviertel
+### 16.3 TB-3 Bahnhofsviertel
 - **Bahnsteig:** zehn wartende Reisende mit Koffern, Rucksäcken und Taschen, fünf weitere unterwegs, zwei Fahrplantafeln, weiße Linie an der Bahnsteigkante.
 - **Bahnhofplatz:** Kiosk mit Kundschaft, zwei Blumenbeete, vier Personen unterwegs. **Vorfeld:** Taxistand mit zwei Taxis (Kulisse, nicht fahrbar).
 - **Bahnhofsgarten:** Gartenschach mit laufender Partie, zwei Picknickdecken, vier Blumenbeete, vier Personen unterwegs.
-- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB3-1 (manuell, offen) Eindruck auf dem iPad.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 16.1 (Unit-Test); AK-TB3-1 (manuell, offen) Eindruck auf dem iPad.
 
-### 14.4 TB-4 Badesee und Stadion
+### 16.4 TB-4 Badesee und Stadion
 - **Badesee:** fünf Sonnenschirme und fünf Strandtücher zwischen den Liegen, zwei Sandburgen, Hochsitz der Wasserwacht, Eiswagen mit Schlange, Beachvolleyball zu viert mit fliegendem Ball, elf Personen unterwegs.
 - **Stadion:** zwei Tribünen mit Publikum, zwei Fahnen, Imbiss am Eingang, Zaungäste. Spielfeld und Fußballer bleiben unverändert.
-- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB4-1 der Volleyball springt nicht und bleibt im Feld (Unit-Test); AK-TB4-2 (manuell, offen) Eindruck auf dem iPad.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 16.1; AK-TB4-1 der Volleyball springt nicht und bleibt im Feld (Unit-Test); AK-TB4-2 (manuell, offen) Eindruck auf dem iPad.
 
-### 14.5 TB-5 Neubausiedlung
+### 16.5 TB-5 Neubausiedlung
 - **Baustelle:** Kran (Technik aus 13.1) zwischen Container und Paletten, Rohbau mit Gerüst, Bagger mit bewegtem Arm, Erdhaufen, Betonmischer, Absperrungen, vier Bauleute mit Helm. Der Ausleger schwenkt nicht über Frau Kehrwert.
 - **Pausenhof:** Tischtennis mit fliegendem Ball, Hüpfkästchen mit den Zahlen 1 bis 10, Schülergruppen, fünf Personen unterwegs. **Spielplatz:** vier Kinder an Sandkasten und Wippe, drei Personen unterwegs.
-- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB5-1 Arm und Ball bewegen sich ohne Sprung (Unit-Test); AK-TB5-2 (manuell, offen) Eindruck auf dem iPad.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 16.1; AK-TB5-1 Arm und Ball bewegen sich ohne Sprung (Unit-Test); AK-TB5-2 (manuell, offen) Eindruck auf dem iPad.
 
-### 14.6 TB-6 Gewerbehafen und Burgberg
+### 16.6 TB-6 Gewerbehafen und Burgberg
 - **Gewerbehafen:** Fischmarkt am Kai mit zwei Ständen, Fischkisten und Pollern, drei Gabelstapler mit blinkender Rundumleuchte, beladener Lastwagen, sechs Hafenarbeiter mit Helm, sechs Personen unterwegs.
 - **Burgberg:** Ritterlager in der Ruine mit drei Zelten, Lagerfeuer, Wappenbannern, Tisch, Geigenspiel und zwei Personen mit Ritterhelm, vier Gäste unterwegs. Keine Waffen.
-- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB6-1 (manuell, offen) Eindruck auf dem iPad.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 16.1 (Unit-Test); AK-TB6-1 (manuell, offen) Eindruck auf dem iPad.
 
-### 14.7 TB-7 Flüssigkeit an belebten Orten
+### 16.7 TB-7 Flüssigkeit an belebten Orten
 - **Shader:** Phaser zeichnet mit einer Textur je Aufruf (`maxTextures: 1` in `src/app.ts`). Am iPad ist das ohnehin die Voreinstellung von Phaser, der Gewinn gilt dort nicht.
 - **Bildflächen:** Kabel der Lichterketten in kurzen Stücken, Radstützen und Schiffschaukel ohne leeren Rand.
 - **Ausschnitt:** Fahrzeuge, Fußgänger und Fußballer werden nur im Bild gezeichnet; am Volksfest sinken die Zeichenaufrufe dadurch unter den Stand vor TB-1 (155 statt 165, bei einer Textur je Aufruf).
 - **Messung** (Desktop-Chromium, Software-Grafik, Stand vor TB-1 gegen TB-7): Volksfest 47 gegen 49 Bilder/s, x-Platz 41 gegen 47, Strand 44 gegen 55, Kirmes Wurzelburg 42 gegen 52. iPad nicht gemessen.
 
-## 14. AL Achsenburg je Stadtabschnitt (Game Director 24.12.2026)
-### 14.1 Technik
+## 17. AL Achsenburg je Stadtabschnitt (Game Director 24.12.2026)
+### 17.1 Technik
 - **Kulissen:** Lage und Standfläche stehen je Abschnitt in `src/world/maps/achsenburg/belebung/`. Feste Kulissen kommen als Ausstattung `kulisse` in die Kartenquelle und damit in Kollision und Wegeprüfung.
 - **Darstellung:** `src/scenes/leben/kulissenAchsenburg.ts` mit je einer Malerei pro Art. Was am Boden steht, wird in die Chunk-Texturen gebacken und kostet je Bild nichts. Bewegte Teile sind Canvas-Bilder auf gemeinsamen Bögen und werden nur im Bildausschnitt gezeichnet. Palette v2, keine Asset-Dateien. „Bewegung reduzieren“ hält alles an.
 - **Statisten:** Personen mit festem Platz und fester Blickrichtung (`TierSim`, Art `statist`) in Schlangen, an Tischen und als Publikum. Sie sind nicht ansprechbar.
 - **Akzeptanzkriterien:** AK-AL-1 jede feste Kulisse steht an ihrem Platz, keine begehbare liegt auf einer Fahrbahn (Unit-Test); AK-AL-2 Statisten stehen frei und verstellen keinen Ort (Unit-Test); AK-AL-3 (manuell, offen) Eindruck und Bildrate auf dem iPad.
 
-### 14.2 AL-1 Jahrmarkt und Messe
+### 17.2 AL-1 Jahrmarkt und Messe
 - **Fahrgeschäfte zum Zuschauen:** Riesenrad (Gebäude mit Merkmal `riesenrad`), Kettenkarussell, Schiffschaukel und Autoscooter mit fünf Wagen neben dem bisherigen Karussell.
 - **Drumherum:** vier Kassen mit Schlangen, drei Imbisswagen mit Stehtischen, zwei Luftballonverkäufe, Torbogen am Südeingang.
 - **Messevorplatz:** Torbogen, sechs wehende Fahnen, vier Pavillons, Drehbühne mit Solarmobil, Teppich, Getränkewagen und neun Besucherinnen und Besucher.
 
-### 14.3 AL-2 Altstadt und Bahnhof
+### 17.3 AL-2 Altstadt und Bahnhof
 - **Ursprungsplatz:** Achsenstein als Obelisk im Nullpunkt, acht Marktstände mit eigener Auslage statt vier leerer Stände, zwölf Marktbesucherinnen und Marktbesucher, Straßenmusik mit aufsteigenden Noten, Wegweiser „x → ∞“ und „Burg“.
 - **Gassen:** Terrassen mit sechs Tischen am Café und an der Bäckerei, je acht Wimpelketten über Zirkelgasse und Linealgasse.
 - **Bahnhofplatz:** Wasserspiel im Brunnen, Kiosk, Uhr mit springendem Sekundenzeiger, Reisende mit Koffern, zwei Beete, drei Taxis am Bahnhof (Kulisse, nicht fahrbar).
 
-### 14.4 AL-3 Burgberg und Weinberge
+### 17.4 AL-3 Burgberg und Weinberge
 - **Burghof:** drei Ritterzelte, Schmiede mit Glut und Funken, Ziehbrunnen, Lagerfeuer mit Strohballen, eine Führung mit vier Gästen, Fahnen am Tor und am Burgweg.
 - **Aussichtspunkt:** zwei Münzfernrohre, vier Picknickdecken und ein Papierdrachen auf der Wiese.
 - **Weinberge:** Traubenfest am Winzerhof mit vier Festtischen, Saftstand und Torbogen, drei Traubenwagen, Fässer und zwei Vogelscheuchen.
 
-### 14.5 AL-4 Park, Sport und Baggersee
+### 17.5 AL-4 Park, Sport und Baggersee
 - **Stadtpark:** Enten mit Küken, Seerosen, drei Picknickdecken, Eiswagen am Parkcafé, Kinder am Spielplatz. Auf der Freilichtbühne proben vier Personen vor Bühnenbild und Scheinwerfern, auf sieben Bänken sitzt Publikum.
 - **Sportplatz:** zwei Tore, zwei Tribünen, Spielstandtafel (feste Anzeige), Fans am Zaun, Festtische am Sportheim.
 - **Baggersee:** neun Sonnenschirme mit Badegästen, Wachturm, Volleyball mit fliegendem Ball, Sandburg, Eiswagen, vier Badende in der Bucht, Zelt und Lagerfeuer auf der Insel.
 - **Kieswerk:** zwei Kieshaufen auf den bisherigen Sperrflächen, Bagger mit Schwenkbewegung zwischen Haufen und Kipper.
 
-### 14.6 AL-5 Gitterviertel und Gewerbe
+### 17.6 AL-5 Gitterviertel und Gewerbe
 - **Schulzentrum:** Hüpfspiel mit den Zahlen −3 bis 3, Tischtennis mit springendem Ball, Kinder in der Pause.
 - **Gitterviertel:** Vorgärten an zwölf Häusern, sechs Wäscheleinen in den Gassen, Freischach mit zwei Spielenden und Tischtennis am Wasserturm.
 - **Gewerbe:** Fliesenhandel mit Würfelmosaik, Paletten und einem Gabelstapler, der seine Last hebt; Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss; zwölf Paletten an den Lagerhallen.
