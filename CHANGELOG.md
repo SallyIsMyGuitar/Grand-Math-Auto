@@ -4,6 +4,16 @@
 - Gelöscht (abrufbar über die Git-Historie, Stand `38014c2`): 104 Zwischenstand-Bilder unter `docs/zahlenheim/` (11,6 MB), das umgesetzte Konzept `INTEGRATION_LEHRKRAEFTE.md` und die Hilfsskripte `overlay-review-screenshots`, `zahlenheim-screenshots` und `zahlenheim-fahrt` samt `scripts/lib/fahrt-statistik.mjs` und dessen Unit-Test. Ältere Einträge nennen diese Dateien weiterhin.
 - Gültige Regeln aus dem Konzept stehen jetzt in `WORLD_ZAHLENHEIM.md` 6. Am Spiel ändert sich nichts.
 
+## Unveröffentlicht – Code aufgeräumt (EF-3, 25.12.2026)
+- Die Zeichenfunktionen der Kulissen, Tiere, Wahrzeichen und Fahrzeuge nutzen gemeinsame Grundformen statt eigener Kopien; das Aussehen ist unverändert.
+- 18 Aufgabenszenen entfernt, die nur Wurzelburg verwendet hatte und die seit `katalogWurzelburg.ts` niemand mehr nutzt. Aufgaben im Spiel ändern sich nicht.
+
+## Unveröffentlicht – Phaser als eigene Datei (EF-2, 25.12.2026)
+- Die Spiel-Engine Phaser (rund 0,3 MB komprimiert) liegt im Build in einer eigenen Datei. Geräte mit dem Spiel im Browser-Cache laden sie nach einem Update nicht neu. Alles wird weiterhin vor dem Start geladen.
+
+## Unveröffentlicht – CI in parallelen Teilen (EF-1, 25.12.2026)
+- Unit-Tests, Chromium- und WebKit-Tests laufen auf mehr parallele Jobs verteilt, damit ein Lauf schneller fertig ist. Umfang der Tests, Zeitlimits, Pflicht-Jobs und Deployment-Gate sind unverändert.
+
 ## Unveröffentlicht – Sammelrunde Welten, Niveau, Geschichten, Ladebildschirm (24.12.2026)
 - Führt die PRs #163, #165 bis #190 zusammen (Einzelheiten in den Abschnitten darunter).
 - Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt.

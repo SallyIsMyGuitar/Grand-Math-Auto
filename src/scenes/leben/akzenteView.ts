@@ -9,34 +9,21 @@ import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
 import { PALETTE_V2 as P } from '../chunks/palette';
 import { canvasTextur } from '../canvasTextur';
+import { ellipse, hex, kastenForm, type Ctx } from '../grundformen';
 import { beruehrt, nurImAusschnitt, umkreis } from '../sichtpruefung';
 import { textur } from './flussView';
 
 const S = 2;
-type Ctx = CanvasRenderingContext2D;
 /** Auf dem Boden, unter Figuren (4). */
 const BODEN = 1.3;
 /** Über der Spielfigur (10), unter Vögeln (12). */
 const HOCH = 10.5;
 const WIMPEL = [P.R3, P.A1, P.W2, P.G3] as const;
-const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
-function oval(c: Ctx, x: number, y: number, rx: number, ry: number, farbe: number): void {
-  c.beginPath();
-  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  c.fillStyle = hex(farbe);
-  c.fill();
-}
+const oval = (c: Ctx, x: number, y: number, rx: number, ry: number, farbe: number): void => ellipse(c, x, y, rx, ry, hex(farbe));
 
 function kasten(c: Ctx, x: number, y: number, w: number, h: number, r: number, farbe: number, rand = true): void {
-  c.beginPath();
-  c.roundRect(x, y, w, h, r);
-  c.fillStyle = hex(farbe);
-  c.fill();
-  if (!rand) return;
-  c.strokeStyle = hex(P.N1);
-  c.lineWidth = 0.9;
-  c.stroke();
+  kastenForm(c, x, y, w, h, r, hex(farbe), rand ? hex(P.N1) : null, 0.9);
 }
 
 function schatten(c: Ctx, x: number, y: number, rx: number, ry: number): void {

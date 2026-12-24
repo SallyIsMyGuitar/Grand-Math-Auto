@@ -8,9 +8,9 @@ import { drehwinkel, kranStand, wahrzeichenRahmen, wahrzeichenVon, type Wahrzeic
 import type { WorldSpecV2 } from '../../world/spec/types';
 import type { Rect } from '../../world/types';
 import { canvasTextur } from '../canvasTextur';
+import { hex, kreisForm, linie, type Ctx } from '../grundformen';
 
 const S = 2;
-type Ctx = CanvasRenderingContext2D;
 
 /** Über dem Boden, unter Figuren (4) und Fahrzeugen (5). */
 const DACH_TIEFE = 2;
@@ -19,34 +19,12 @@ const SCHATTEN_TIEFE = 1.3;
 const HOCH_TIEFE = 8;
 const LICHT_TIEFE = 11;
 
-const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 const KONTUR = '#2e2c36';
 const CREME = '#fbf3de';
 const BUNT = ['#dc3132', '#f8b425', '#4f8a2a', '#3a70c2', '#8e5cc4', '#ea6634'] as const;
 const schneidet = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-function kreis(c: Ctx, x: number, y: number, r: number, fuell: string | null, rand?: string, breite = 1): void {
-  c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
-  if (fuell) {
-    c.fillStyle = fuell;
-    c.fill();
-  }
-  if (rand) {
-    c.strokeStyle = rand;
-    c.lineWidth = breite;
-    c.stroke();
-  }
-}
-
-function linie(c: Ctx, x0: number, y0: number, x1: number, y1: number, farbe: string, breite: number): void {
-  c.beginPath();
-  c.moveTo(x0, y0);
-  c.lineTo(x1, y1);
-  c.strokeStyle = farbe;
-  c.lineWidth = breite;
-  c.stroke();
-}
+const kreis = (c: Ctx, x: number, y: number, r: number, fuell: string | null, rand: string | null = null, breite = 1): void => kreisForm(c, x, y, r, fuell, rand, breite);
 
 /** Karussell von oben: Holzplattform mit acht Pferden, darüber das gestreifte Zeltdach mit Zierrand. */
 function maleKarussell(c: Ctx, r: number, farbe: string): void {
@@ -299,7 +277,7 @@ function bauen(scene: Phaser.Scene, w: Wahrzeichen): Pick<Ansicht, 'teile' | 'be
   const d = 2 * r + 8;
   switch (w.art) {
     case 'karussell': {
-      const rad = bild(scene, key, d, d, false, (c) => maleKarussell(c, r, css(w.farbe))).setPosition(x, y).setDepth(DACH_TIEFE);
+      const rad = bild(scene, key, d, d, false, (c) => maleKarussell(c, r, hex(w.farbe))).setPosition(x, y).setDepth(DACH_TIEFE);
       // Zwei gemalte Lampenkränze im Wechsel statt Vektorkreisen, die in jedem Bild neu zerlegt würden
       const lampen = [0, 1].map((neu) =>
         bild(scene, `${key}-lampen-${neu}`, r * 1.1 + 8, r * 1.1 + 8, false, (c) => {
@@ -370,9 +348,9 @@ function bauen(scene: Phaser.Scene, w: Wahrzeichen): Pick<Ansicht, 'teile' | 'be
     case 'kran': {
       const b = r + 40;
       const h = 30;
-      const schatten = bild(scene, `${key}-schatten`, 2 * b, h, false, (c) => maleAusleger(c, r, css(w.farbe), true)).setPosition(x + 10, y + 20).setDepth(SCHATTEN_TIEFE).setAlpha(0.2);
+      const schatten = bild(scene, `${key}-schatten`, 2 * b, h, false, (c) => maleAusleger(c, r, hex(w.farbe), true)).setPosition(x + 10, y + 20).setDepth(SCHATTEN_TIEFE).setAlpha(0.2);
       const seil = scene.add.graphics().setDepth(HOCH_TIEFE - 0.1);
-      const arm = bild(scene, key, 2 * b, h, false, (c) => maleAusleger(c, r, css(w.farbe), false)).setPosition(x, y).setDepth(HOCH_TIEFE);
+      const arm = bild(scene, key, 2 * b, h, false, (c) => maleAusleger(c, r, hex(w.farbe), false)).setPosition(x, y).setDepth(HOCH_TIEFE);
       return {
         teile: [schatten, seil, arm],
         bewege: (steps) => {

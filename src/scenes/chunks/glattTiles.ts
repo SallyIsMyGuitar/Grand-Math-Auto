@@ -3,6 +3,7 @@
  * feinen Fugen und Kantenglättung statt Pixelrauschen. Kacheln in doppelter Auflösung (Muster wird beim Füllen auf
  * Weltpixel zurückskaliert), deterministisch, nahtlos, gecacht. Grundfarben aus Palette v2.
  */
+import { hex } from '../grundformen';
 import type { RenderPattern } from '../../world/renderModel';
 import { naechste, stufe } from './palette';
 import { kachelGroesse, materialVon, type Material } from './pixelTiles';
@@ -10,7 +11,6 @@ import { kachelGroesse, materialVon, type Material } from './pixelTiles';
 /** Auflösung der Kacheln (Pixel je Weltpixel). */
 export const KACHEL_AUFLOESUNG = 2;
 
-const hex = (c: number): string => `#${(c & 0xffffff).toString(16).padStart(6, '0')}`;
 const rgba = (c: number, a: number): string => `rgba(${(c >> 16) & 0xff},${(c >> 8) & 0xff},${c & 0xff},${a})`;
 
 const lcg = (seed: number) => {
