@@ -9,6 +9,7 @@ import { KULISSEN, type Kulisse, type KulissenArt } from '../../world/maps/achse
 import type { Rect } from '../../world/types';
 import { canvasTextur } from '../canvasTextur';
 import { ALTSTADT_MALEREI } from './kulissenAltstadt';
+import { BURGBERG_MALEREI } from './kulissenBurgberg';
 import { JAHRMARKT_MALEREI } from './kulissenJahrmarkt';
 import { BODEN, type Malerei, type Teil } from './malen';
 
@@ -16,7 +17,7 @@ const S = 2;
 /** Kantenlänge eines Bilderbogens (px). */
 const BOGEN = 1024;
 
-const MALEREI: Readonly<Record<KulissenArt, Malerei>> = { ...JAHRMARKT_MALEREI, ...ALTSTADT_MALEREI };
+const MALEREI: Readonly<Record<KulissenArt, Malerei>> = { ...JAHRMARKT_MALEREI, ...ALTSTADT_MALEREI, ...BURGBERG_MALEREI };
 
 const teileVon = (q: Kulisse): readonly Teil[] => [MALEREI[q.art], ...(MALEREI[q.art].teile ?? [])].filter((t) => t.bild[0] > 2);
 const gebacken = (t: Teil): boolean => !t.bewege && t.tiefe <= BODEN;

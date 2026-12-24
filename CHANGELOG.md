@@ -5,6 +5,11 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Achsenburg: Burgberg und Weinberge belebt (AL-3, 24.12.2026)
+- Burghof mit Ritterlager, Schmiede, Ziehbrunnen, Lagerfeuer und Führung, Fahnen am Burgweg.
+- Aussichtspunkt mit Münzfernrohren, Picknickwiese und Papierdrachen.
+- Traubenfest am Winzerhof mit Festtischen und Saftstand, Traubenwagen und Vogelscheuchen in den Weinbergen.
+
 ## Unveröffentlicht – Achsenburg: Altstadt und Bahnhof belebt (AL-2, 24.12.2026)
 - Ursprungsplatz mit sichtbarem Achsenstein, Wochenmarkt aus acht Ständen, Straßenmusik und Wegweiser „x → ∞“.
 - Terrassen vor Café und Bäckerei, Wimpelketten über Zirkel- und Linealgasse.

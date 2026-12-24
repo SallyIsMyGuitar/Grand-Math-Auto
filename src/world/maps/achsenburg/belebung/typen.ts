@@ -35,6 +35,20 @@ export const STANDFLAECHE = {
   taxi: [24, 48],
   koffer: [20, 12],
   beet: [84, 24],
+  // Burgberg und Weinberge (AL-3)
+  zelt: [54, 32],
+  schmiede: [62, 36],
+  ziehbrunnen: [38, 28],
+  lagerfeuer: [26, 18],
+  stroh: [26, 16],
+  muenzfernrohr: [12, 10],
+  picknick: [50, 34],
+  drachen: null,
+  traubenwagen: [56, 28],
+  vogelscheuche: [6, 6],
+  festtisch: [62, 28],
+  saftbar: [64, 26],
+  faesser: [44, 22],
 } as const satisfies Record<string, readonly [number, number] | null>;
 
 /** Hängt über den Köpfen und darf deshalb auch über einer Fahrbahn sein. */

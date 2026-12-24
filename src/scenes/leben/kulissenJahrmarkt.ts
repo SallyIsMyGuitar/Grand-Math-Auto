@@ -214,9 +214,9 @@ export const JAHRMARKT_MALEREI = {
       tiefe: HOCH,
       dy: -50,
       male: (c, v) => {
-        kasten(c, -86, -13, 172, 26, v ? F.nacht : F.rot, F.kontur, 6, 1.8);
+        kasten(c, -86, -13, 172, 26, [F.rot, F.nacht, F.lila][v]!, F.kontur, 6, 1.8);
         kasten(c, -82, -9, 164, 18, null, F.gelb, 4, 1);
-        schrift(c, ['Jahrmarkt', 'Messe'][v]!, 0, 0.5, 14, F.creme);
+        schrift(c, ['Jahrmarkt', 'Messe', 'Traubenfest'][v]!, 0, 0.5, 14, F.creme);
         if (!v) for (let x = -80; x <= 80; x += 10) kreis(c, x, -14, 2.4, BUNT[Math.abs(x / 10) % BUNT.length]!, F.kontur, 0.8);
       },
     }],

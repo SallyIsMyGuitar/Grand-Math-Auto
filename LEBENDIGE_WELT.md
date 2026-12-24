@@ -227,3 +227,8 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Ursprungsplatz:** Achsenstein als Obelisk im Nullpunkt, acht Marktstände mit eigener Auslage statt vier leerer Stände, zwölf Marktbesucherinnen und Marktbesucher, Straßenmusik mit aufsteigenden Noten, Wegweiser „x → ∞“ und „Burg“.
 - **Gassen:** Terrassen mit sechs Tischen am Café und an der Bäckerei, je acht Wimpelketten über Zirkelgasse und Linealgasse.
 - **Bahnhofplatz:** Wasserspiel im Brunnen, Kiosk, Uhr mit springendem Sekundenzeiger, Reisende mit Koffern, zwei Beete, drei Taxis am Bahnhof (Kulisse, nicht fahrbar).
+
+### 14.4 AL-3 Burgberg und Weinberge
+- **Burghof:** drei Ritterzelte, Schmiede mit Glut und Funken, Ziehbrunnen, Lagerfeuer mit Strohballen, eine Führung mit vier Gästen, Fahnen am Tor und am Burgweg.
+- **Aussichtspunkt:** zwei Münzfernrohre, vier Picknickdecken und ein Papierdrachen auf der Wiese.
+- **Weinberge:** Traubenfest am Winzerhof mit vier Festtischen, Saftstand und Torbogen, drei Traubenwagen, Fässer und zwei Vogelscheuchen.
