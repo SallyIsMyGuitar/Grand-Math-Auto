@@ -3,6 +3,7 @@ import { SeilbahnView } from './leben/seilbahnView';
 import { FlussView } from './leben/flussView';
 import { KulissenView, kulissenMaler } from './leben/kulissenView';
 import { WahrzeichenView } from './leben/wahrzeichenView';
+import { nurImAusschnitt, umkreis } from './sichtpruefung';
 import { BegebenheitenView } from './leben/begebenheitenView';
 import { MiaView } from './miaView';
 import { MIA_ID } from '../tutorial/mia';
@@ -259,11 +260,11 @@ export class GameScene extends Phaser.Scene {
     const passanten = this.pixel && ensurePassantTextures(this);
     const passant = (look: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics =>
       this.glatt ? createGlattPassant(this, look) : passanten ? createPixelPassant(this, look) : createPedestrianGraphic(this);
-    this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => passant(p.look));
+    this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => nurImAusschnitt(passant(p.look), umkreis(24)));
     this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten, this.glatt ? (look) => createGlattPassant(this, look) : undefined);
     // LW-5: Fußballspiel; Fußballer in Mannschaftsfarben, Ball als kleiner heller Kreis (programmgesteuert, keine Asset-Datei).
     const fussball = this.pixel && ensureFussballTextures(this);
-    this.footballGfx = (this.core.football?.players ?? []).map((q) => (this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
+    this.footballGfx = (this.core.football?.players ?? []).map((q) => nurImAusschnitt(this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this), umkreis(24)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
     this.wahrzeichenView = spielwelt && this.core.map.spec ? new WahrzeichenView(this, this.core.map.spec) : null;

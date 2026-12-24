@@ -14,6 +14,8 @@ type Ctx = CanvasRenderingContext2D;
 const WASSER_TIEFE = 1.4;
 /** Über Figuren und Fahrzeugen, unter Vögeln (12). */
 const HOCH_TIEFE = 9;
+/** Bogenabschnitte je Kabelbild. */
+const KABEL_STUECK = 2;
 const LAUB_FARBEN = [0xf8b425, 0xea6634, 0xa87c4e, 0xdc3132] as const;
 const LAMPEN = ['#f8b425', '#dc3132', '#fbf3de', '#3bbfd6'] as const;
 const lampe = (farbe: number, an: boolean): string => `gma-lampe-${farbe}-${an ? 'an' : 'aus'}`;
@@ -116,19 +118,22 @@ export class StimmungView {
     });
     st.lichterketten.forEach((kette, nr) => {
       const p = this.bogen(kette, 14);
-      const [xs, ys] = [p.map((q) => q.x), p.map((q) => q.y)];
-      const [x, y] = [Math.min(...xs), Math.min(...ys)];
-      const [w, h] = [Math.max(...xs) - x, Math.max(...ys) - y];
-      const [mx, my] = [x + w / 2, y + h / 2];
-      // Kabel als Bild: Vektorlinien zerlegt Phaser in jedem Bild neu.
-      const kabel = bild(`gma-kabel-${welt}-${nr}`, w + 4, h + 4, HOCH_TIEFE, (c) => {
-        c.beginPath();
-        for (const q of p) c.lineTo(q.x - mx, q.y - my);
-        c.strokeStyle = 'rgba(46,44,54,0.85)';
-        c.lineWidth = 1.4;
-        c.stroke();
-      });
-      nurImAusschnitt(kabel.setPosition(mx, my), { x: -w / 2, y: -h / 2, w, h });
+      // Kabel als kurze Bilder: Vektorlinien zerlegt Phaser in jedem Bild neu, ein einziges großes Bild wäre fast leer.
+      for (let von = 0; von < p.length - 1; von += KABEL_STUECK) {
+        const q = p.slice(von, von + KABEL_STUECK + 1);
+        const [xs, ys] = [q.map((e) => e.x), q.map((e) => e.y)];
+        const [x, y] = [Math.min(...xs), Math.min(...ys)];
+        const [w, h] = [Math.max(...xs) - x, Math.max(...ys) - y];
+        const [mx, my] = [x + w / 2, y + h / 2];
+        const kabel = bild(`gma-kabel-${welt}-${nr}-${von}`, w + 4, h + 4, HOCH_TIEFE, (c) => {
+          c.beginPath();
+          for (const e of q) c.lineTo(e.x - mx, e.y - my);
+          c.strokeStyle = 'rgba(46,44,54,0.85)';
+          c.lineWidth = 1.4;
+          c.stroke();
+        });
+        nurImAusschnitt(kabel.setPosition(mx, my), { x: -w / 2, y: -h / 2, w, h });
+      }
       this.bogen(kette, 20).forEach((q, i) => {
         const img = scene.add.image(q.x, q.y + 3, lampe(i % LAMPEN.length, true)).setScale(1 / S).setDepth(HOCH_TIEFE + 0.1);
         this.lampen.push({ i, img: nurImAusschnitt(img, { x: -7, y: -7, w: 14, h: 14 }) });

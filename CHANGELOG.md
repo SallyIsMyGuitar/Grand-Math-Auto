@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Termstadt: Flüssigkeit an belebten Orten (TB-7, 24.12.2026)
+- Volksfest, Kirmes, Strand und x-Platz laufen am Desktop wieder so schnell wie vor der Belebung: einfacherer Shader, kleinere Bilder, Zeichnen nur im Ausschnitt.
+
 ## Unveröffentlicht – Termstadt: Gewerbehafen und Burgberg (TB-6, 24.12.2026)
 - Fischmarkt, Gabelstapler, Lastwagen und Hafenarbeiter im Gewerbehafen; Ritterlager mit Zelten, Lagerfeuer und Musik in der Burgruine.
 

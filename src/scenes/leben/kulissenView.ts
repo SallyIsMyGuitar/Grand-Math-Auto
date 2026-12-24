@@ -27,6 +27,8 @@ const MOEBEL_TIEFE = 3;
 const FIGUR_TIEFE = 4;
 const HOCH_TIEFE = 8.5;
 const KIND_GROESSE = 0.84;
+/** Schwenkbereich der Schiffschaukel um ihre Achse. */
+const SCHIFF_BEREICH: Rect = { x: -90, y: -20, w: 180, h: 110 };
 
 /** Warenauslage je Variante: Obst, Käse, Blumen, Brot, Honig, Gemüse. */
 function maleStand(c: Ctx, v: number): void {
@@ -269,9 +271,9 @@ export class KulissenView {
     for (const b of this.bewegt) if (beruehrt(v, b.rahmen)) b.bewege(zeit);
   }
 
-  private bild(key: string, x: number, y: number, w: number, h: number, tiefe: number, male: (c: Ctx) => void): Phaser.GameObjects.Image {
+  private bild(key: string, x: number, y: number, w: number, h: number, tiefe: number, male: (c: Ctx) => void, bereich: Rect = { x: -w / 2, y: -h / 2, w, h }): Phaser.GameObjects.Image {
     const img = this.scene.add.image(x, y, textur(this.scene, `gma-kulisse-${key}`, w, h, male)).setScale(1 / S).setDepth(tiefe);
-    return nurImAusschnitt(img, { x: -w / 2, y: -h / 2, w, h });
+    return nurImAusschnitt(img, bereich);
   }
 
   private kulisse(k: Kulisse): void {
@@ -317,7 +319,10 @@ export class KulissenView {
       this.bewegt.push({ rahmen: r, bewege: (steps) => void dreh.setRotation(((steps % 540) / 540) * 2 * Math.PI) });
     }
     if (k.art === 'schiffschaukel') {
-      const schiff = this.bild('schiff', k.x, k.y - 42, 152, 152, MOEBEL_TIEFE + 0.1, maleSchiff);
+      const schiff = this.bild('schiff', k.x, k.y - 42, 122, 88, MOEBEL_TIEFE + 0.1, (c) => {
+        c.translate(0, -36);
+        maleSchiff(c);
+      }, SCHIFF_BEREICH).setOrigin(0.5, 8 / 88);
       this.bewegt.push({ rahmen: { x: r.x - 20, y: r.y - 30, w: r.w + 40, h: r.h + 60 }, bewege: (steps) => void schiff.setRotation(Math.sin(steps / 48) * 0.62) });
     }
   }

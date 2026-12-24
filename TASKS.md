@@ -45,6 +45,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Abnahme TB-4 | Termstadt: Strand, Volleyball, Eiswagen und Tribünen ansehen | `LEBENDIGE_WELT.md` 14.4 |
 | Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `LEBENDIGE_WELT.md` 14.5 |
 | Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `LEBENDIGE_WELT.md` 14.6 |
+| Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `LEBENDIGE_WELT.md` 14.7 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt

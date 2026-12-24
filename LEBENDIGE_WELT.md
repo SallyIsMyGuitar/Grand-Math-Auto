@@ -249,3 +249,9 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Gewerbehafen:** Fischmarkt am Kai mit zwei Ständen, Fischkisten und Pollern, drei Gabelstapler mit blinkender Rundumleuchte, beladener Lastwagen, sechs Hafenarbeiter mit Helm, sechs Personen unterwegs.
 - **Burgberg:** Ritterlager in der Ruine mit drei Zelten, Lagerfeuer, Wappenbannern, Tisch, Geigenspiel und zwei Personen mit Ritterhelm, vier Gäste unterwegs. Keine Waffen.
 - **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB6-1 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.7 TB-7 Flüssigkeit an belebten Orten
+- **Shader:** Phaser zeichnet mit einer Textur je Aufruf (`maxTextures: 1` in `src/app.ts`). Am iPad ist das ohnehin die Voreinstellung von Phaser, der Gewinn gilt dort nicht.
+- **Bildflächen:** Kabel der Lichterketten in kurzen Stücken, Radstützen und Schiffschaukel ohne leeren Rand.
+- **Ausschnitt:** Fahrzeuge, Fußgänger und Fußballer werden nur im Bild gezeichnet; am Volksfest sinken die Zeichenaufrufe dadurch unter den Stand vor TB-1 (155 statt 165, bei einer Textur je Aufruf).
+- **Messung** (Desktop-Chromium, Software-Grafik, Stand vor TB-1 gegen TB-7): Volksfest 47 gegen 49 Bilder/s, x-Platz 41 gegen 47, Strand 44 gegen 55, Kirmes Wurzelburg 42 gegen 52. iPad nicht gemessen.
