@@ -1,10 +1,10 @@
 /**
  * TB – Darstellung der Kulissen (leben/kulissen.ts): Marktstände, Tische, Beete, Wimpelketten, Wasserspiel und Personen mit
- * festem Platz. Jede Kulisse ist ein vorab gemaltes Canvas-Bild in doppelter Auflösung und wird nur im Ausschnitt gezeichnet;
- * je Bild bewegt sich nur, was sichtbar ist. Nur Palette v2, keine Asset-Dateien.
+ * festem Platz. Unbewegte Kulissen malt `kulissenMaler` in die Kacheln der Karte, sie kosten danach keine Zeichenzeit. Schirme,
+ * Wimpel und Bewegtes sind eigene Bilder über den Figuren und werden nur im Ausschnitt gezeichnet. Nur Palette v2, keine Asset-Dateien.
  */
 import Phaser from 'phaser';
-import { KULISSEN, kulisseRect, STATISTEN, WIMPEL, type Kulisse, type KulisseArt, type Statist, type Wimpel } from '../../leben/kulissen';
+import { KULISSE_WERTE, KULISSEN, kulisseRect, STATISTEN, WIMPEL, type Kulisse, type KulisseArt, type Statist, type Wimpel } from '../../leben/kulissen';
 import type { Rect } from '../../world/types';
 import { passantBild } from '../pixelArt/passanten';
 import { beruehrt, nurImAusschnitt } from '../sichtpruefung';
@@ -14,8 +14,7 @@ import type { KindFactory } from './reaktionenView';
 const S = 2;
 type Ctx = CanvasRenderingContext2D;
 
-const BODEN_TIEFE = 1;
-/** Möbel und Stände unter den Figuren (4), Schirme und Wimpel darüber. */
+/** Wasserspiel unter den Figuren (4), Schirme und Wimpel darüber. */
 const MOEBEL_TIEFE = 3;
 const FIGUR_TIEFE = 4;
 const HOCH_TIEFE = 8.5;
@@ -208,18 +207,37 @@ function maleMast(c: Ctx): void {
   punkt(c, 0, 0, 1.5, HOLZ_DUNKEL);
 }
 
-/** Malfunktion und Bildgröße je Art; die Bilder ragen um Schatten und Konturen über die Kulisse hinaus. */
-const BILD: Readonly<Partial<Record<KulisseArt, { readonly tiefe: number; readonly male: (c: Ctx, v: number) => void }>>> = {
-  stand: { tiefe: MOEBEL_TIEFE, male: maleStand },
-  cafetisch: { tiefe: MOEBEL_TIEFE, male: maleCafetisch },
-  biertisch: { tiefe: MOEBEL_TIEFE, male: maleBiertisch },
-  buecherkiste: { tiefe: MOEBEL_TIEFE, male: maleBuecherkiste },
-  beet: { tiefe: MOEBEL_TIEFE, male: maleBeet },
-  mast: { tiefe: MOEBEL_TIEFE, male: maleMast },
-  teppich: { tiefe: BODEN_TIEFE, male: maleTeppich },
-  troedel: { tiefe: BODEN_TIEFE, male: maleTroedel },
+/** Malfunktion der unbewegten Kulissen, Ursprung in der Mitte. */
+const BILD: Readonly<Partial<Record<KulisseArt, (c: Ctx, v: number) => void>>> = {
+  stand: maleStand,
+  cafetisch: maleCafetisch,
+  biertisch: maleBiertisch,
+  buecherkiste: maleBuecherkiste,
+  beet: maleBeet,
+  mast: maleMast,
+  teppich: maleTeppich,
+  troedel: maleTroedel,
 };
+/** So weit ragen Schatten und Dächer höchstens über die Fläche einer Kulisse hinaus (px). */
 const BILDRAND = 14;
+
+/** Malt alle unbewegten Kulissen einer Welt, die `box` berühren, in Weltkoordinaten (`null`: Welt ohne Kulissen). */
+export function kulissenMaler(welt: string): ((c: Ctx, box: Rect) => void) | null {
+  // Bodenflächen zuerst, damit Möbel darauf stehen
+  const alle = (KULISSEN[welt] ?? []).filter((k) => BILD[k.art]).sort((a, b) => Number(KULISSE_WERTE[a.art].fest) - Number(KULISSE_WERTE[b.art].fest));
+  if (alle.length === 0) return null;
+  return (c, box) => {
+    const sicht = { x: box.x, y: box.y, width: box.w, height: box.h };
+    for (const k of alle) {
+      const r = kulisseRect(k);
+      if (!beruehrt(sicht, { x: r.x - BILDRAND, y: r.y - BILDRAND, w: r.w + 2 * BILDRAND, h: r.h + 2 * BILDRAND })) continue;
+      c.save();
+      c.translate(k.x, k.y);
+      BILD[k.art]!(c, k.v ?? 0);
+      c.restore();
+    }
+  };
+}
 
 const BLICK: Readonly<Record<Statist['blick'], number>> = { o: 0, s: Math.PI / 2, w: Math.PI, n: -Math.PI / 2 };
 const INSTRUMENT = { geige: maleGeige, akkordeon: maleAkkordeon } as const;
@@ -251,8 +269,6 @@ export class KulissenView {
   private kulisse(k: Kulisse): void {
     const v = k.v ?? 0;
     const r = kulisseRect(k);
-    const b = BILD[k.art];
-    if (b) this.bild(`${k.art}-${v}`, k.x, k.y, r.w + 2 * BILDRAND, r.h + 2 * BILDRAND, b.tiefe, (c) => b.male(c, v));
     if (k.art === 'cafetisch') this.bild(`schirm-${v}`, k.x + 2, k.y - 7, 36, 36, HOCH_TIEFE, (c) => maleSchirm(c, v));
     if (k.art === 'brunnenspiel') this.wasserspiel(k, r);
   }
