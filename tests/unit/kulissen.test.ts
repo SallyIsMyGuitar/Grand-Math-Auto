@@ -1,6 +1,6 @@
 // TB: Kulissen und Personen mit festem Platz (Termstadt).
 import { describe, expect, it } from 'vitest';
-import { GameCore } from '../../src/game/core';
+import { GameCore, NO_INPUT } from '../../src/game/core';
 import { TIER_WERTE } from '../../src/leben';
 import { festeKulissen, KULISSEN, STATISTEN, STATIST_RADIUS } from '../../src/leben/kulissen';
 import { volleyball } from '../../src/leben/kulissenBewegung';
@@ -64,5 +64,19 @@ describe('Volleyball am Badesee', () => {
       vor = p;
     }
     expect(seiten.has(1) && seiten.has(-1)).toBe(true);
+  });
+});
+
+describe('Startplatz Termstadts', () => {
+  it('der gerade Weg vom Start zu Frau Bruchmann bleibt frei (TB)', () => {
+    const spec = buildTermstadtSpec();
+    const core = new GameCore(loadWorld(spec), { leben: true });
+    const ort = spec.places!.find((p) => p.id === 'ort-termstadt-frau-bruchmann')!;
+    const achse = (d: number): number => (Math.abs(d) > 8 ? Math.sign(d) : 0);
+    const abstand = (): number => Math.hypot(ort.x - core.player.x, ort.y - core.player.y);
+    for (let i = 0; i < 60 * 20 && abstand() >= 36; i++) {
+      core.step(1 / 60, { ...NO_INPUT, axisX: achse(ort.x - core.player.x), axisY: achse(ort.y - core.player.y) });
+    }
+    expect(abstand(), `steht bei ${core.player.x}/${core.player.y}, Ziel ${ort.x}/${ort.y}`).toBeLessThan(36);
   });
 });
