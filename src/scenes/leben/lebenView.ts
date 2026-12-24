@@ -4,7 +4,7 @@
  * gezeichnet, die laufende Bahn jedes Bild.
  */
 import Phaser from 'phaser';
-import { nurImAusschnitt } from '../sichtpruefung';
+import { beruehrt, nurImAusschnitt } from '../sichtpruefung';
 import type { LebenSim, FeldTraktor } from '../../leben';
 import type { WorldSpecV2 } from '../../world/spec/types';
 import { PFLUG_BAHN, type Furche } from '../../leben/traktor';
@@ -21,6 +21,8 @@ import { TIER_SKALA, TIER_VARIANTEN, ensureTierTexturen, tierBild, tierTextur } 
 const FURCHEN_TIEFE = 0.5;
 const TIER_TIEFE = 4;
 const TRAKTOR_TIEFE = 5;
+/** Zeichenfläche einer Person um ihren Standpunkt. */
+const PERSON_BEREICH = { x: -16, y: -16, w: 32, h: 32 } as const;
 
 function zeichneFurchen(g: Phaser.GameObjects.Graphics, furchen: readonly Furche[]): void {
   const b = PFLUG_BAHN;
@@ -83,7 +85,7 @@ export class LebenView {
     this.tiere = leben.tiere.tiere.map((t, i) =>
       scene.add.image(0, 0, tierTextur(t.art as TierArt, i % TIER_VARIANTEN[t.art as TierArt]), 'steh').setScale(TIER_SKALA).setDepth(t.art === 'ente' ? 1 : TIER_TIEFE),
     );
-    this.personen = leben.personen.tiere.map((_, i) => (kind ? kind(5 + i * 7) : scene.add.graphics().fillStyle(0xf8b425, 1).fillCircle(0, 0, 7)).setDepth(TIER_TIEFE));
+    this.personen = leben.personen.tiere.map((_, i) => nurImAusschnitt((kind ? kind(5 + i * 7) : scene.add.graphics().fillStyle(0xf8b425, 1).fillCircle(0, 0, 7)).setDepth(TIER_TIEFE), PERSON_BEREICH));
     this.stimmung = new StimmungView(scene, spec.id);
     this.zug = leben.zug && uebergang ? new ZugView(scene, leben.zug, uebergang) : null;
     this.reaktionen = new ReaktionenView(scene, spec, leben.voegel, leben.fische, kind);
@@ -95,10 +97,12 @@ export class LebenView {
     this.zug?.update(steps);
     this.reaktionen.update(steps, sicht);
     this.stimmung.update(steps, sicht);
+    const ausschnitt = { x: sicht.x, y: sicht.y, width: sicht.w, height: sicht.h };
     this.leben.personen.tiere.forEach((q, i) => {
       const g = this.personen[i];
-      if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));
-      else g?.setPosition(q.x, q.y);
+      g?.setPosition(Math.round(q.x), Math.round(q.y));
+      // Das Bild wechselt nur, wer zu sehen ist: Auf der Karte sind Dutzende Personen unterwegs.
+      if (g instanceof Phaser.GameObjects.Image && beruehrt(ausschnitt, PERSON_BEREICH, q.x, q.y)) g.setFrame(passantBild(q.facing, q.moving, q.walked, steps));
     });
     this.leben.tiere.tiere.forEach((t, i) => {
       const g = this.tiere[i];
