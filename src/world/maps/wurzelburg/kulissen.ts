@@ -24,7 +24,16 @@ const KIRMES = {
   konfetti: { w: 60, h: 44, fest: false },
 } as const satisfies Record<string, Mass>;
 
-export const KULISSEN_MASSE = { ...KIRMES } as const satisfies Record<string, Mass>;
+const ALTSTADT = {
+  warenstand: { w: 72, h: 60, fest: true },
+  schirmtisch: { w: 48, h: 48, fest: true },
+  fass: { w: 22, h: 26, fest: true },
+  blumenbeet: { w: 64, h: 20, fest: false },
+  pilze: { w: 34, h: 28, fest: false },
+  gitarrenkoffer: { w: 46, h: 20, fest: false },
+} as const satisfies Record<string, Mass>;
+
+export const KULISSEN_MASSE = { ...KIRMES, ...ALTSTADT } as const satisfies Record<string, Mass>;
 export type Motiv = keyof typeof KULISSEN_MASSE;
 
 /** Stellt Kulissen auf und merkt sich, was keinen Platz fand (Test). Personen und Ziele der Begebenheiten bleiben frei. */

@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { Rect } from '../../../world/types';
 import type { KindFactory } from '../reaktionenView';
+import { ALTSTADT } from './altstadt';
 import { Buehne } from './buehne';
 import { KIRMES } from './kirmes';
 
@@ -10,7 +11,7 @@ export class WurzelburgView {
   private readonly ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(scene: Phaser.Scene, kind: KindFactory | null) {
-    this.buehne = new Buehne(scene, [...KIRMES], kind);
+    this.buehne = new Buehne(scene, [...KIRMES, ...ALTSTADT], kind);
   }
 
   update(steps: number, sicht: Rect): void {

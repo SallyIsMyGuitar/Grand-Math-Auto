@@ -53,7 +53,7 @@ export class LebenSim {
     const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost' || r.id === 'bahnuebergang');
     this.zug = bahn && uebergang ? new ZugSim(bahn, uebergang.at) : null;
     // Futterplätze: Plätze und Wiesen ohne Spielgeräte im Weg (Vögel haben keine Kollision).
-    const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof', 'x-platz', 'bahnhofplatz', 'siedlungspark'].map(platz).filter((r): r is Rect => !!r);
+    const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof', 'x-platz', 'bahnhofplatz', 'siedlungspark', 'wurzelplatz', 'hafenplatz', 'felsenkanzel'].map(platz).filter((r): r is Rect => !!r);
     const wiese = huegel ? [{ x: huegel.x + 330, y: huegel.y + 60, w: 180, h: 120 }] : [];
     const kai = terr('gelaende-kai');
     this.voegel = new VogelSim([...futter, ...wiese, ...(kai ? [kai] : [])], 4, `${seed}-voegel`);

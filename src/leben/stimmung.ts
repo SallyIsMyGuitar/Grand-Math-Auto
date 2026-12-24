@@ -60,6 +60,9 @@ export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
     personen: [
       { id: 'kirmes', art: 'person', anzahl: 30, gebiet: { x: 5424, y: 2176, w: 1344, h: 880 } },
       ...andrang('kirmes', [{ x: 5780, y: 2268, w: 170, h: 72 }, { x: 6320, y: 2278, w: 130, h: 72 }, { x: 5800, y: 2822, w: 170, h: 70 }, { x: 6330, y: 2822, w: 130, h: 70 }]),
+      { id: 'markt-nord', art: 'person', anzahl: 9, gebiet: { x: 3800, y: 2972, w: 580, h: 46 } },
+      { id: 'markt-sued', art: 'person', anzahl: 4, gebiet: { x: 3860, y: 3230, w: 460, h: 66 } },
+      { id: 'biergarten', art: 'person', anzahl: 3, gebiet: { x: 4650, y: 3430, w: 100, h: 90 } },
       { id: 'strand', art: 'person', anzahl: 6, gebiet: { x: 2816, y: 5100, w: 1700, h: 230 } },
     ],
     tiere: [
