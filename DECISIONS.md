@@ -2084,3 +2084,8 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | ID | Entscheidung | Folge |
 |---|---|---|
 | NG-F1 | Game Director am 24.12.2026, 21:17 UTC: „Abgenommen“, als Antwort auf den Hinweis „Offen bleibt deine fachliche Abnahme der neuen Aufgaben“. Das gilt für die Aufgaben aus AT-E1 bis AT-E5 (Termstadt), NA-1 und NA-E6 (Achsenburg), NW-1 (Wurzelburg) und für die Aufgaben der weiteren Geschichten (GE-1), jeweils in der Fassung der Sammelrunde #191. Nicht genannt und weiter offen: Erzähltexte der Geschichten, Ladebildschirm und die Belebung der Welten. | `CURRICULUM_*.md`, `PRUEFVORLAGE_ORTSAUFGABEN.md`, `PRUEFVORLAGE_GESCHICHTEN.md`, `TASKS.md` |
+
+## Ordnerstruktur und Dateien aufräumen (AU, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AU-A1 | Auftrag des Game Directors vom 24.12.2026: „Räume die Ordnerstruktur/Dateien auf.“ Skizze mit Löschliste vorgelegt, Antwort: „go, arbeite wie du empfiehlst“. Drei Pakete: AU-1 löschen, AU-2 zusammenlegen, AU-3 Dokumentation nach `docs/` verschieben und Einträge bis 14.12.2026 ins Archiv. `src/` bleibt unverändert gegliedert. | `CHANGELOG.md` |

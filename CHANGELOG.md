@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Aufräumen: alte Bilder, Konzept und Hilfsskripte (AU-1, 24.12.2026)
+- Gelöscht (abrufbar über die Git-Historie, Stand `38014c2`): 104 Zwischenstand-Bilder unter `docs/zahlenheim/` (11,6 MB), das umgesetzte Konzept `INTEGRATION_LEHRKRAEFTE.md` und die Hilfsskripte `overlay-review-screenshots`, `zahlenheim-screenshots` und `zahlenheim-fahrt` samt `scripts/lib/fahrt-statistik.mjs` und dessen Unit-Test. Ältere Einträge nennen diese Dateien weiterhin.
+- Gültige Regeln aus dem Konzept stehen jetzt in `WORLD_ZAHLENHEIM.md` 6. Am Spiel ändert sich nichts.
+
 ## Unveröffentlicht – Sammelrunde Welten, Niveau, Geschichten, Ladebildschirm (24.12.2026)
 - Führt die PRs #163, #165 bis #190 zusammen (Einzelheiten in den Abschnitten darunter).
 - Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt.

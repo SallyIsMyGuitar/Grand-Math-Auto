@@ -132,6 +132,12 @@ Aufenthaltsverhalten [Z09]:
 - Kleine Idle-Animationen sind vorgesehen.
 - Keine wechselnden Aufenthaltsorte, keine komplexen Tagesabläufe; Lehrkräfte sind zuverlässig auffindbar.
 
+Technische Umsetzung (G1 bis G11, ZD-18 bis ZD-29):
+- Der Standort steht nur in `places[kind='lehrkraft']` der Karte; der Charakterkatalog `src/characters/` ist weltunabhängig und enthält keine Koordinaten. Der Compiler leitet daraus die Anbieter ab (`src/world/spec/teachers.ts`).
+- Vor dem ersten Gespräch ist die Figur in der Welt sichtbar, auf der Minimap erscheint sie erst danach (G3 bis G5).
+- Ein gesteuertes Fahrzeug hält vor Lehrkräften ohne Rückprall an: weiche Sperre nur im Fahrzeugkanal (`src/world/softBarrier.ts`, G6). Fußwege und Ansprechen bleiben davon unberührt.
+- Die Idle-Animation hängt nur an der Zahl der Simulationsschritte und steht bei Pause still.
+
 Lehrkräfte sind die Auftraggeber mit Sternen und Stufen; hinzu kommen Aufgaben-NPCs in Gebäuden und der Wochenmarkt (ohne Stern) [N20, G-E4, L-E11]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind die fachliche Konsolidierung `DECISIONS.md` D27/E-08 mit der Kompetenzzuordnung in `CURRICULUM.md` und die gemeinsame Lehrkräftetabelle in `GDD.md` Abschnitt 14.2. Für die Standorte bleibt Z08 maßgeblich; die Aufenthaltsorte nach N43 sind durch Z08 ersetzt, die Eigenarten nach N44 gelten unverändert (bestätigt durch K-R). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
 
 ## 7. Startpunkt
