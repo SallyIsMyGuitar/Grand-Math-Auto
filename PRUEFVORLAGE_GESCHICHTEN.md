@@ -199,3 +199,81 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
 **Finale:** In 12 Jahren ist er x + 12. Vor 18 Jahren war er x − 18, das Doppelte davon ist 2x − 36. Aus x + 12 = 2x − 36 folgt x = 48. Probe: In 12 Jahren ist er 60, vor 18 Jahren war er 30. Stimmt! 48 Kerzen brennen auf der Torte. So hell war es im Weinkeller noch nie.
 
 **Rückblick:** Der Kellermeister nannte sein Alter nur als Rätsel. Mit der Gleichung x + 12 = 2(x − 18) kam heraus, dass er 48 Jahre alt wird.
+
+## Wurzelburg
+
+### Herr Kathete: „Spuk in der Geisterbahn“
+
+**Einleitung:** In der Geisterbahn klemmt die neue Tür in der Ecke. „Es spukt!“, ruft das Gespenst. Ich glaube nicht an Gespenster. Ich glaube an rechte Winkel. Schaust du dir die Sache an?
+
+1. Frag Gespenst Frau Schauder nach der Tür. (Gespenst Frau Schauder (Geisterbahn))  
+   „Huhuuu! Die beiden neuen Wände sind 6 und 8 Meter lang und sollten im rechten Winkel stehen. Von einem Ende zum anderen sind es 11 Meter. Und seitdem klemmt die Tür. Das war mein Fluch! Oder?“
+2. Frag Sägemeister Herrn Span nach den Brettern. (Sägemeister Herr Span (Holzlager)) – 2 Aufgaben aus M09-PYT-01  
+   „Die Bretter sind von mir, und die sind gerade! Ein rechter Winkel ist keine Gefühlssache, den kann man nachrechnen. Weißt du noch, welche Seite die Hypotenuse ist?“
+   - Beispiel (M09-PYT-01): In einem Dreieck ABC ist β ein rechter Winkel. Welche Seiten sind die Katheten? **Lösung:** BC und AB
+   - Beispiel (M09-PYT-01): Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Zentimetern. (mit Abbildung) **Lösung:** 25
+3. Rechne mit Herrn Kathete mit dem Satz des Pythagoras. (Herr Kathete) – 2 Aufgaben aus M09-PYT-01, M09-PYT-02  
+   „Zwei Wände und der Abstand ihrer Enden, das ist ein Dreieck! Zwei Aufgaben noch, dann vertreiben wir den Spuk.“
+   - Beispiel (M09-PYT-01): Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Zentimetern. (mit Abbildung) **Lösung:** 29
+   - Beispiel (M09-PYT-02): In einem rechtwinkligen Dreieck ist die Hypotenuse 18 cm lang, eine Kathete x cm. Welcher Term gibt das Quadrat der anderen Kathete an? **Lösung:** $324 - x^2$
+
+**Finale:** 6 zum Quadrat plus 8 zum Quadrat sind 36 plus 64, also 100. Bei einem rechten Winkel wären die Enden genau 10 Meter voneinander entfernt. Es sind aber 11! Der Winkel ist also zu groß. Wir haben eine Wand gedreht, bis es 10 Meter waren, und die Tür geht auf. Frau Schauder ist enttäuscht. Sie übt jetzt wieder an ihrem Huhuuu.
+
+**Rückblick:** Zwei Wände mit 6 und 8 Metern sollten im rechten Winkel stehen, ihre Enden waren aber 11 statt 10 Meter voneinander entfernt. Mit dem Satz des Pythagoras war der Spuk vorbei.
+
+### Frau Kreisel: „Zwei kleine für eine große“
+
+**Einleitung:** Am Strandkiosk sind die großen Pizzen aus. Dafür gibt es zwei kleine zum gleichen Preis. „Genau gleich viel!“, sagt der Besitzer. Mir dreht sich schon wieder alles. Stimmt das denn?
+
+1. Frag Kioskbesitzer Herrn Pommes nach den Pizzen. (Kioskbesitzer Herr Pommes (Strandkiosk))  
+   „Die große Pizza hat 40 Zentimeter Durchmesser, die kleine 20. Zweimal 20 sind 40, also ist alles gerecht! Trotzdem knurrt allen der Magen. Das liegt bestimmt an der Seeluft.“
+2. Rechne mit Bäckerin Frau Kruste am Kreis. (Bäckerin Frau Kruste (Bäckerei)) – 2 Aufgaben aus M09-KRE-01  
+   „Bei runden Kuchen habe ich mich auch schon oft verschätzt. Ein Kreis wird ja nicht nur breiter, sondern auch länger! Rechnen wir zwei Aufgaben zum Kreis.“
+   - Beispiel (M09-KRE-01): Die Fläche zwischen zwei Radien und dem zugehörigen Bogen: Wie heißt dieser Teil des Kreises? **Lösung:** Kreissektor
+   - Beispiel (M09-KRE-01): Ein Kreis hat den Durchmesser 9 cm. Welche Zahl gehört in das Kästchen? $u = \square \cdot \pi\ \text{cm}$ **Lösung:** 9
+3. Berechne mit Frau Kreisel Kreise und Kreisteile. (Frau Kreisel) – 2 Aufgaben aus M09-KRE-01, M09-KRE-02  
+   „Doppelter Durchmesser, also doppelt so viel Pizza? Da wird mir schwindelig. Zwei Runden noch, dann vergleichen wir die Flächen!“
+   - Beispiel (M09-KRE-01): Der Teil der Kreislinie zwischen zwei Punkten: Wie heißt dieser Teil des Kreises? **Lösung:** Kreisbogen
+   - Beispiel (M09-KRE-02): Ein Kreissektor hat den Mittelpunktswinkel 60°. Welcher Bruchteil des ganzen Kreises ist das? (mit Abbildung) **Lösung:** 1/6
+
+**Finale:** Die große Pizza hat den Radius 20 Zentimeter: 20 zum Quadrat mal Pi sind 400 Pi. Die kleine hat den Radius 10: 10 zum Quadrat mal Pi sind nur 100 Pi. Alles in Quadratzentimetern. Eine große Pizza ist also so viel wie vier kleine und nicht wie zwei! Herr Pommes legt jetzt zwei drauf. Und ich drehe noch eine Runde, diesmal mit Pizza.
+
+**Rückblick:** Zwei Pizzen mit 20 Zentimetern Durchmesser sollten eine mit 40 Zentimetern ersetzen. Beim doppelten Durchmesser ist der Flächeninhalt aber viermal so groß.
+
+### Frau Zufall: „Das Orakel vom Jahrmarkt“
+
+**Einleitung:** An der Losbude hat ein Besucher fünf Münzwürfe hintereinander richtig vorhergesagt! Jetzt nennen ihn alle das Orakel und wollen ihre Zukunft wissen. Zufall? Ich frage lieber, wie viele es versucht haben.
+
+1. Frag Losverkäufer Herrn Glückspilz nach dem Orakel. (Losverkäufer Herr Glückspilz (Losbude))  
+   „Fünfmal richtig, vor meinen Augen! Das muss ein Hellseher sein. Versucht haben es heute 32 Leute, aber die anderen 31 lagen alle irgendwann daneben. Die zählen doch nicht!“
+2. Zähle mit Verkäufer Herrn Krokant Ergebnisse. (Verkäufer Herr Krokant (Gebrannte Mandeln)) – 2 Aufgaben aus M09-WKT-01  
+   „Mir hat das Orakel gesagt, dass ich heute Mandeln verkaufe. Unglaublich! Aber wie viele Ergebnisse gibt es eigentlich, wenn man mehrmals hintereinander wirft? Überleg mit mir.“
+   - Beispiel (M09-WKT-01): Aus Kugeln mit den Zahlen 1 bis 20 wird eine gezogen. Bestimme die Wahrscheinlichkeit für „Die Zahl ist eine Quadratzahl.“ als Bruch. **Lösung:** 1/5
+   - Beispiel (M09-WKT-01): Ein Glücksrad mit fünf verschiedenen Feldern wird zweimal nacheinander gedreht. Die Reihenfolge wird beachtet. Wie viele Ergebnisse enthält der Ergebnisraum Ω? **Lösung:** 25
+3. Bestimme mit Frau Zufall Wahrscheinlichkeiten. (Frau Zufall) – 2 Aufgaben aus M09-WKT-01  
+   „Kopf oder Zahl, bei jedem Wurf zwei Möglichkeiten. Bei fünf Würfen kommt da einiges zusammen. Zwei Aufgaben noch, dann rechne ich mit dem Orakel ab.“
+   - Beispiel (M09-WKT-01): Ein Würfel wird geworfen. Bestimme die Wahrscheinlichkeit für „Es fällt eine Primzahl.“ als Bruch. **Lösung:** 1/2
+   - Beispiel (M09-WKT-01): Zuerst wird ein Glücksrad mit sechs verschiedenen Feldern gedreht, dann eines mit drei verschiedenen Feldern. Wie viele Ergebnisse enthält der Ergebnisraum Ω? **Lösung:** 18
+
+**Finale:** Bei fünf Würfen gibt es 2 hoch 5, also 32 gleich wahrscheinliche Ergebnisse. Wer nur rät, hat mit der Wahrscheinlichkeit ein Zweiunddreißigstel alles richtig. Bei 32 Leuten ist im Durchschnitt einer dabei, dem das gelingt. Ganz ohne Hellsehen! Beim nächsten Wurf lag das Orakel übrigens daneben. Das hatte es nicht vorhergesehen.
+
+**Rückblick:** Ein Besucher sagte fünf Münzwürfe richtig voraus und galt als Hellseher. Bei 32 möglichen Ergebnissen und 32 Leuten ist aber zu erwarten, dass es etwa einmal gelingt.
+
+### Herr Unbekannt: „Zehn Köpfe, 28 Beine“
+
+**Einleitung:** Auf Hof Knollinger leben Hühner und Kaninchen im selben Gehege. Der Knecht hat im Nebel nur Köpfe und Beine gezählt. Jetzt weiß niemand, wie viel Futter man braucht. Zwei Unbekannte auf einmal, herrlich!
+
+1. Frag Bäuerin Frau Knollinger nach dem Futter. (Bäuerin Frau Knollinger (Hof Knollinger))  
+   „10 Köpfe und 28 Beine hat er gezählt. Ich habe Futter für 5 Hühner und 5 Kaninchen gekauft, halbe-halbe eben. Aber die Körner reichen nicht, und Möhren bleiben übrig!“
+2. Frag Knecht Herrn Garbe, ob er richtig gezählt hat. (Knecht Herr Garbe (Scheune)) – 2 Aufgaben aus M09-LGS-01  
+   „Der Nebel war so dicht, da sah jedes Tier gleich aus. Aber gezählt habe ich richtig, zweimal! Zwei Zahlen, zwei Unbekannte. Dafür gibt es doch Gleichungssysteme, oder?“
+   - Beispiel (M09-LGS-01): Löse das Gleichungssystem mit dem Gleichsetzungsverfahren. Gib x an. $\begin{aligned} \text{I}{:}&\ y = 3 \cdot x - 9 \\ \text{II}{:}&\ y = -3 \cdot x + 3 \end{aligned}$ **Lösung:** 2
+   - Beispiel (M09-LGS-01): Löse das Gleichungssystem mit dem Gleichsetzungsverfahren. Gib x an. $\begin{aligned} \text{I}{:}&\ y = 3 \cdot x + 13 \\ \text{II}{:}&\ y = -3 \cdot x + 1 \end{aligned}$ **Lösung:** -2
+3. Löse mit Herrn Unbekannt Gleichungssysteme. (Herr Unbekannt) – 2 Aufgaben aus M09-LGS-01, M09-LGS-02  
+   „Eine Gleichung für die Köpfe, eine für die Beine. Mehr brauchen wir nicht! Zwei Aufgaben noch, dann lichtet sich der Nebel.“
+   - Beispiel (M09-LGS-02): Was geschieht, wenn du die beiden Gleichungen addierst? $\begin{aligned} \text{I}{:}&\ 4 \cdot x + 2 \cdot y = -24 \\ \text{II}{:}&\ 2 \cdot x - 2 \cdot y = -6 \end{aligned}$ **Lösung:** Durch Addieren fällt y weg.
+   - Beispiel (M09-LGS-01): Welches Zahlenpaar (x | y) löst das Gleichungssystem? $\begin{aligned} \text{I}{:}&\ 2 \cdot x + 2 \cdot y = 22 \\ \text{II}{:}&\ 4 \cdot x - 4 \cdot y = 4 \end{aligned}$ **Lösung:** $\{(6 \mid 5)\}$
+
+**Finale:** x Hühner und y Kaninchen: x + y = 10 und 2x + 4y = 28. Setze ich x = 10 − y ein, bleibt 20 + 2y = 28. Also ist y = 4 und x = 6. 6 Hühner und 4 Kaninchen! Probe: 12 Beine plus 16 Beine sind 28. Bei halbe-halbe wären es 30 gewesen. Der Knecht bekommt trotzdem eine Nebellampe.
+
+**Rückblick:** Im Nebel waren nur 10 Köpfe und 28 Beine zu erkennen. Ein Gleichungssystem ergab 6 Hühner und 4 Kaninchen.

@@ -5,6 +5,7 @@
 - Zahlenheim: „Der Hütchendieb“ (Herr Ziffer) und „Zwei Hälften und ein Rest“ (Frau Bruchmann).
 - Termstadt: „Der doppelte Chor“ (Frau Kehrwert), „Der braune Fleck im Stadion“ (Frau Zirkel), „Die Schnitzeljagd im Kreis“ (Herr Pfeil) und „Der Papagei, der Gedanken liest“ (Herr Unbekannt).
 - Achsenburg: „Wer bekommt den Teddy?“ (Herr Komma), „Jeden Tag ein anderes Menü“ (Frau Zufall), „Schneller als die Kasse“ (Herr Binom) und „Kerzen für den Kellermeister“ (Herr Unbekannt).
+- Wurzelburg: „Spuk in der Geisterbahn“ (Herr Kathete), „Zwei kleine für eine große“ (Frau Kreisel), „Das Orakel vom Jahrmarkt“ (Frau Zufall) und „Zehn Köpfe, 28 Beine“ (Herr Unbekannt).
 - Der Spielstandscode merkt sich abgeschlossene Geschichten (Version 5, Zusatzblock nur, wenn es welche gibt). Bisherige Codes bleiben gültig.
 
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)

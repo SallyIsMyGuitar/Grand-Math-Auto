@@ -45,7 +45,7 @@ export const WELT_GESCHICHTEN: Readonly<Record<WeltId, readonly string[]>> = {
   zahlenheim: ['zh-huetchen', 'zh-torte'],
   termstadt: ['ts-chor', 'ts-rasen', 'ts-schnitzeljagd', 'ts-papagei'],
   achsenburg: ['ab-teddy', 'ab-menue', 'ab-kasse', 'ab-kerzen'],
-  wurzelburg: [],
+  wurzelburg: ['wb-spuk', 'wb-pizza', 'wb-orakel', 'wb-nebel'],
 };
 /** Reservierte Plätze je Welt im Spielstandscode. */
 export const GESCHICHTEN_PLAETZE = 5;

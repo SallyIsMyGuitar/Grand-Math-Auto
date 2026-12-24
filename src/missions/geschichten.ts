@@ -162,7 +162,66 @@ const ACHSENBURG: readonly WeitereGeschichte[] = [
   },
 ];
 
-export const geschichten: readonly Spezialmission[] = [...ZAHLENHEIM, ...TERMSTADT, ...ACHSENBURG].map((g) => {
+const WURZELBURG: readonly WeitereGeschichte[] = [
+  {
+    id: 'wb-spuk',
+    lehrkraft: 'wurzelburg-herr-kathete',
+    titel: 'Spuk in der Geisterbahn',
+    einleitung: 'In der Geisterbahn klemmt die neue Tür in der Ecke. „Es spukt!“, ruft das Gespenst. Ich glaube nicht an Gespenster. Ich glaube an rechte Winkel. Schaust du dir die Sache an?',
+    schritte: [
+      frag('npc-wb-geisterbahn', 'Frag Gespenst Frau Schauder nach der Tür.', 'Huhuuu! Die beiden neuen Wände sind 6 und 8 Meter lang und sollten im rechten Winkel stehen. Von einem Ende zum anderen sind es 11 Meter. Und seitdem klemmt die Tür. Das war mein Fluch! Oder?'),
+      knobel('npc-wb-holzlager', 'M09-PYT-01', 'Frag Sägemeister Herrn Span nach den Brettern.', 'Die Bretter sind von mir, und die sind gerade! Ein rechter Winkel ist keine Gefühlssache, den kann man nachrechnen. Weißt du noch, welche Seite die Hypotenuse ist?'),
+      rechne('M09-PYT-01 M09-PYT-02', 'Rechne mit Herrn Kathete mit dem Satz des Pythagoras.', 'Zwei Wände und der Abstand ihrer Enden, das ist ein Dreieck! Zwei Aufgaben noch, dann vertreiben wir den Spuk.'),
+    ],
+    finale: ['6 zum Quadrat plus 8 zum Quadrat sind 36 plus 64, also 100. Bei einem rechten Winkel wären die Enden genau 10 Meter voneinander entfernt. Es sind aber 11!', 'Der Winkel ist also zu groß. Wir haben eine Wand gedreht, bis es 10 Meter waren, und die Tür geht auf. Frau Schauder ist enttäuscht. Sie übt jetzt wieder an ihrem Huhuuu.'],
+    abschluss: 'Spuk in der Geisterbahn: Es war nur ein schiefer Winkel!',
+    rueckblick: 'Zwei Wände mit 6 und 8 Metern sollten im rechten Winkel stehen, ihre Enden waren aber 11 statt 10 Meter voneinander entfernt. Mit dem Satz des Pythagoras war der Spuk vorbei.',
+  },
+  {
+    id: 'wb-pizza',
+    lehrkraft: 'wurzelburg-frau-kreisel',
+    titel: 'Zwei kleine für eine große',
+    einleitung: 'Am Strandkiosk sind die großen Pizzen aus. Dafür gibt es zwei kleine zum gleichen Preis. „Genau gleich viel!“, sagt der Besitzer. Mir dreht sich schon wieder alles. Stimmt das denn?',
+    schritte: [
+      frag('npc-wb-strandkiosk', 'Frag Kioskbesitzer Herrn Pommes nach den Pizzen.', 'Die große Pizza hat 40 Zentimeter Durchmesser, die kleine 20. Zweimal 20 sind 40, also ist alles gerecht! Trotzdem knurrt allen der Magen. Das liegt bestimmt an der Seeluft.'),
+      knobel('npc-wb-baeckerei', 'M09-KRE-01', 'Rechne mit Bäckerin Frau Kruste am Kreis.', 'Bei runden Kuchen habe ich mich auch schon oft verschätzt. Ein Kreis wird ja nicht nur breiter, sondern auch länger! Rechnen wir zwei Aufgaben zum Kreis.'),
+      rechne('M09-KRE-01 M09-KRE-02', 'Berechne mit Frau Kreisel Kreise und Kreisteile.', 'Doppelter Durchmesser, also doppelt so viel Pizza? Da wird mir schwindelig. Zwei Runden noch, dann vergleichen wir die Flächen!'),
+    ],
+    finale: ['Die große Pizza hat den Radius 20 Zentimeter: 20 zum Quadrat mal Pi sind 400 Pi. Die kleine hat den Radius 10: 10 zum Quadrat mal Pi sind nur 100 Pi. Alles in Quadratzentimetern.', 'Eine große Pizza ist also so viel wie vier kleine und nicht wie zwei! Herr Pommes legt jetzt zwei drauf. Und ich drehe noch eine Runde, diesmal mit Pizza.'],
+    abschluss: 'Zwei kleine für eine große: Vier wären gerecht!',
+    rueckblick: 'Zwei Pizzen mit 20 Zentimetern Durchmesser sollten eine mit 40 Zentimetern ersetzen. Beim doppelten Durchmesser ist der Flächeninhalt aber viermal so groß.',
+  },
+  {
+    id: 'wb-orakel',
+    lehrkraft: 'wurzelburg-frau-zufall',
+    titel: 'Das Orakel vom Jahrmarkt',
+    einleitung: 'An der Losbude hat ein Besucher fünf Münzwürfe hintereinander richtig vorhergesagt! Jetzt nennen ihn alle das Orakel und wollen ihre Zukunft wissen. Zufall? Ich frage lieber, wie viele es versucht haben.',
+    schritte: [
+      frag('npc-wb-losbude', 'Frag Losverkäufer Herrn Glückspilz nach dem Orakel.', 'Fünfmal richtig, vor meinen Augen! Das muss ein Hellseher sein. Versucht haben es heute 32 Leute, aber die anderen 31 lagen alle irgendwann daneben. Die zählen doch nicht!'),
+      knobel('npc-wb-mandeln', 'M09-WKT-01', 'Zähle mit Verkäufer Herrn Krokant Ergebnisse.', 'Mir hat das Orakel gesagt, dass ich heute Mandeln verkaufe. Unglaublich! Aber wie viele Ergebnisse gibt es eigentlich, wenn man mehrmals hintereinander wirft? Überleg mit mir.'),
+      rechne('M09-WKT-01', 'Bestimme mit Frau Zufall Wahrscheinlichkeiten.', 'Kopf oder Zahl, bei jedem Wurf zwei Möglichkeiten. Bei fünf Würfen kommt da einiges zusammen. Zwei Aufgaben noch, dann rechne ich mit dem Orakel ab.'),
+    ],
+    finale: ['Bei fünf Würfen gibt es 2 hoch 5, also 32 gleich wahrscheinliche Ergebnisse. Wer nur rät, hat mit der Wahrscheinlichkeit ein Zweiunddreißigstel alles richtig.', 'Bei 32 Leuten ist im Durchschnitt einer dabei, dem das gelingt. Ganz ohne Hellsehen! Beim nächsten Wurf lag das Orakel übrigens daneben. Das hatte es nicht vorhergesehen.'],
+    abschluss: 'Das Orakel vom Jahrmarkt: Einer von 32 rät richtig!',
+    rueckblick: 'Ein Besucher sagte fünf Münzwürfe richtig voraus und galt als Hellseher. Bei 32 möglichen Ergebnissen und 32 Leuten ist aber zu erwarten, dass es etwa einmal gelingt.',
+  },
+  {
+    id: 'wb-nebel',
+    lehrkraft: 'wurzelburg-herr-unbekannt',
+    titel: 'Zehn Köpfe, 28 Beine',
+    einleitung: 'Auf Hof Knollinger leben Hühner und Kaninchen im selben Gehege. Der Knecht hat im Nebel nur Köpfe und Beine gezählt. Jetzt weiß niemand, wie viel Futter man braucht. Zwei Unbekannte auf einmal, herrlich!',
+    schritte: [
+      frag('npc-wb-bauernhof', 'Frag Bäuerin Frau Knollinger nach dem Futter.', '10 Köpfe und 28 Beine hat er gezählt. Ich habe Futter für 5 Hühner und 5 Kaninchen gekauft, halbe-halbe eben. Aber die Körner reichen nicht, und Möhren bleiben übrig!'),
+      knobel('npc-wb-hofscheune', 'M09-LGS-01', 'Frag Knecht Herrn Garbe, ob er richtig gezählt hat.', 'Der Nebel war so dicht, da sah jedes Tier gleich aus. Aber gezählt habe ich richtig, zweimal! Zwei Zahlen, zwei Unbekannte. Dafür gibt es doch Gleichungssysteme, oder?'),
+      rechne('M09-LGS-01 M09-LGS-02', 'Löse mit Herrn Unbekannt Gleichungssysteme.', 'Eine Gleichung für die Köpfe, eine für die Beine. Mehr brauchen wir nicht! Zwei Aufgaben noch, dann lichtet sich der Nebel.'),
+    ],
+    finale: ['x Hühner und y Kaninchen: x + y = 10 und 2x + 4y = 28. Setze ich x = 10 − y ein, bleibt 20 + 2y = 28. Also ist y = 4 und x = 6.', '6 Hühner und 4 Kaninchen! Probe: 12 Beine plus 16 Beine sind 28. Bei halbe-halbe wären es 30 gewesen. Der Knecht bekommt trotzdem eine Nebellampe.'],
+    abschluss: 'Zehn Köpfe, 28 Beine: 6 Hühner und 4 Kaninchen!',
+    rueckblick: 'Im Nebel waren nur 10 Köpfe und 28 Beine zu erkennen. Ein Gleichungssystem ergab 6 Hühner und 4 Kaninchen.',
+  },
+];
+
+export const geschichten: readonly Spezialmission[] = [...ZAHLENHEIM, ...TERMSTADT, ...ACHSENBURG, ...WURZELBURG].map((g) => {
   const name = getTeacher(g.lehrkraft)!.displayName;
   return {
     id: `geschichte-${g.id}`,
