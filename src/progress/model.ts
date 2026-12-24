@@ -43,7 +43,7 @@ const ALLE_BEGEBENHEITEN: readonly string[] = WELT_IDS.flatMap((w) => WELT_BEGEB
  */
 export const WELT_GESCHICHTEN: Readonly<Record<WeltId, readonly string[]>> = {
   zahlenheim: ['zh-huetchen', 'zh-torte'],
-  termstadt: [],
+  termstadt: ['ts-chor', 'ts-rasen', 'ts-schnitzeljagd', 'ts-papagei'],
   achsenburg: [],
   wurzelburg: [],
 };
