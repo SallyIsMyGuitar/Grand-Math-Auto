@@ -28,7 +28,11 @@ const STAND: ProgressState = (() => {
 })();
 
 async function bereit(page: Page): Promise<void> {
-  await page.waitForFunction(() => (window as unknown as GmaWindow).__gma?.isRunning());
+  // Erst mit dem ersten Simulationsschritt steht das HUD und nimmt Tasten an; `isRunning()` gilt schon beim Laden der Bilder.
+  await page.waitForFunction(() => {
+    const g = (window as unknown as { __gma?: { isRunning(): boolean; snapshot(): { simSteps: number } } }).__gma;
+    return !!g && g.isRunning() && g.snapshot().simSteps > 0;
+  });
 }
 
 test('Menü zeigt den Code, ungesicherter Fortschritt wird markiert, Neuladen stellt den Stand wieder her', async ({ page }) => {
@@ -182,12 +186,11 @@ for (const stern of [false, true]) {
     await expect(page.getByTestId('wa-laden-status')).toContainText('Spielstand geladen');
     await page.evaluate(() => void ((window as unknown as { __alt: unknown }).__alt = (window as unknown as GmaWindow).__gma));
     await waehleWelt1(page);
-    await expect.poll(() => weltstand(page)).toEqual({ aktiv: null, bruchmannEntdeckt: stern });
 
-    // Neue Instanz, genau ein Canvas, HUD bedienbar, Fortschritt wie im Code.
+    // Neue Instanz (LB-1: erst nach dem Ladebildschirm), genau ein Canvas, HUD bedienbar, Fortschritt wie im Code.
     await page.waitForFunction(() => {
-      const w = window as unknown as { __alt: unknown; __gma: { snapshot(): { simSteps: number } } };
-      return w.__gma !== w.__alt && w.__gma.snapshot().simSteps > 0;
+      const w = window as unknown as { __alt: unknown; __gma?: { snapshot(): { simSteps: number } } };
+      return !!w.__gma && w.__gma !== w.__alt && w.__gma.snapshot().simSteps > 0;
     });
     expect(await weltstand(page)).toEqual({ aktiv: null, bruchmannEntdeckt: stern });
     await expect(page.locator('#game canvas')).toHaveCount(1);

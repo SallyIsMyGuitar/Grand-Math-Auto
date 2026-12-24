@@ -2009,3 +2009,9 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | AT-E2 | Rechenschritt statt Ablesen (wie AN-E5): Punkt verschieben mit negativen Koordinaten; Umfang oder Flächeninhalt des Bildrechtecks (`bildrechteck` ersetzt `bildstrecke`); Winkelhalbierendenpaar in zwei Schritten oder über w₁ ⊥ w₂; Umkreis und Inkreis über ein Teildreieck; Koeffizient nur mit ±1 oder negativer Zahl, dazu `gleichartig-erkennen`; bei der indirekten Proportionalität steht die Antwort nicht mehr im Text. | `termstadt/vektoren.ts`, `ortslinien.ts`, `terme.ts`, `zuordnungen.ts`, `ergaenzungen.ts` |
 | AT-E3 | Ohne Taschenrechner (E-07): Kapital aus dem Endbetrag nur mit ganzen Prozentsätzen. | `termstadt/zuordnungen.ts` |
 | AT-E4 | Kontexte (wie AN-E6): „Jugendliche“ statt „Kinder“, Klasse 7a statt 5a, Turnhalle schmücken höchstens 12 Stunden, Ablenker „Endbetrag“ statt „Kontonummer“. | `termstadt/daten.ts`, `zuordnungen.ts` |
+
+## Ladebildschirm (LB, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LB-A1 | Auftrag des Game Directors vom 24.12.2026: „Bau einen Ladebildschirm vielleicht am Anfang ein. Man weiß nämlich dann nicht genau, wie weit das ist.“ | LB-1 |
+| LB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Balken zeigt erreichte Schritte statt geschätzter Zeit: beim Öffnen die empfangenen Bytes des Programms, beim Betreten einer Welt Karte, Bilder und erstes Bild. Keine künstliche Wartezeit und kein Weltbild, weil die Bilder der Weltenauswahl für die Welten 2 bis 4 noch Motive aus Zahlenheim zeigen. | `scripts/viteLadeanzeige.ts`, `src/ui/ladebildschirm.ts` |

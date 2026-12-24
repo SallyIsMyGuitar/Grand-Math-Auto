@@ -48,6 +48,14 @@ interface WorldFigure {
   update(steps: number): void;
 }
 
+/** LB-1: Meldungen an den Ladebildschirm. */
+export interface LadeMeldung {
+  /** Anteil der geladenen Bilder (0 bis 1). */
+  readonly bilder: (anteil: number) => void;
+  /** Das erste Bild der Welt ist gezeichnet. */
+  readonly fertig: () => void;
+}
+
 export class GameScene extends Phaser.Scene {
   private hud!: Hud;
   private playerGfx!: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
@@ -130,6 +138,8 @@ export class GameScene extends Phaser.Scene {
     private readonly navi: Navi | null = null,
     /** TU-2: Einführung am Spielanfang erlaubt (im E2E-Build nur mit `?tutorial=an`). */
     private readonly einfuehrung = false,
+    /** LB-1: Fortschritt für den Ladebildschirm. */
+    private readonly laden: LadeMeldung | null = null,
   ) {
     super('GameScene');
   }
@@ -169,6 +179,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Lädt die Pixel-Art (alle Spielwelten; Testkarten unverändert ohne Ladevorgang). */
   preload(): void {
+    if (this.laden) this.load.on(Phaser.Loader.Events.PROGRESS, this.laden.bilder);
     if (istSpielwelt(this.core.map.spec?.id)) preloadPixelArt(this);
   }
 
@@ -355,6 +366,7 @@ export class GameScene extends Phaser.Scene {
       },
     });
     this.syncGraphics();
+    if (this.laden) this.game.events.once(Phaser.Core.Events.POST_RENDER, this.laden.fertig);
 
     // Eingaben bei Fokusverlust bzw. Rückkehr aus dem Hintergrund zurücksetzen („hängende“ Tasten).
     const release = (): void => this.hud.releaseInputs();
