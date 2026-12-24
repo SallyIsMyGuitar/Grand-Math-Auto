@@ -66,6 +66,17 @@ export const STANDFLAECHE = {
   kieshaufen: null,
   bagger: [56, 42],
   kipper: [66, 32],
+  // Gitterviertel und Gewerbe (AL-5)
+  huepfspiel: null,
+  tischtennis: [38, 22],
+  vorgarten: null,
+  waescheleine: null,
+  freischach: null,
+  palette: [28, 20],
+  gabelstapler: [56, 24],
+  mosaik: null,
+  pflanztisch: [60, 22],
+  einkaufswagen: [48, 14],
 } as const satisfies Record<string, readonly [number, number] | null>;
 
 /** Hängt über den Köpfen und darf deshalb auch über einer Fahrbahn sein. */

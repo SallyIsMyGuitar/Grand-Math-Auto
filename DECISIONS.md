@@ -2002,3 +2002,4 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | AL-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Wochenmarkt ist Kulisse ohne ansprechbare Verkäuferinnen und Verkäufer, damit keine neuen Aufträge entstehen. | `belebung/altstadt.ts` |
 | AL-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Am Winzerhof wird ein „Traubenfest“ mit Traubensaft gefeiert statt eines Weinfests, weil das Spiel sich an Kinder richtet. | `belebung/burgberg.ts` |
 | AL-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Die Spielstandtafel am Sportplatz zeigt fest 2 : 1 und ist nicht mit dem Fußballspiel verbunden. Tore und Spielfläche der Bühne sind begehbar, damit keine Wege zugehen. | `belebung/freizeit.ts` |
+| AL-5 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Vorgärten liegen direkt an der Hauswand und sind begehbar, damit auf den schmalen Grünstreifen niemand hängen bleibt. | `belebung/ostviertel.ts` |

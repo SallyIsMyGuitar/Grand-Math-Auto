@@ -5,6 +5,10 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Achsenburg: Gitterviertel und Gewerbe belebt (AL-5, 24.12.2026)
+- Pausenhof mit Hüpfspiel von −3 bis 3 und Tischtennis, Freischach am Wasserturm, Vorgärten und Wäscheleinen im Gitterviertel.
+- Fliesenhandel mit Mosaik, Paletten und Gabelstapler, Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss, Ladegut an den Lagerhallen.
+
 ## Unveröffentlicht – Achsenburg: Park, Sportplatz und Baggersee belebt (AL-4, 24.12.2026)
 - Stadtpark mit Enten und Seerosen, Picknick, Eiswagen und Kindern am Spielplatz, Freilichtbühne mit Theaterprobe und Publikum.
 - Sportplatz mit Toren, zwei Tribünen und Spielstandtafel.

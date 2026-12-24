@@ -238,3 +238,8 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Sportplatz:** zwei Tore, zwei Tribünen, Spielstandtafel (feste Anzeige), Fans am Zaun, Festtische am Sportheim.
 - **Baggersee:** neun Sonnenschirme mit Badegästen, Wachturm, Volleyball mit fliegendem Ball, Sandburg, Eiswagen, vier Badende in der Bucht, Zelt und Lagerfeuer auf der Insel.
 - **Kieswerk:** zwei Kieshaufen auf den bisherigen Sperrflächen, Bagger mit Schwenkbewegung zwischen Haufen und Kipper.
+
+### 14.6 AL-5 Gitterviertel und Gewerbe
+- **Schulzentrum:** Hüpfspiel mit den Zahlen −3 bis 3, Tischtennis mit springendem Ball, Kinder in der Pause.
+- **Gitterviertel:** Vorgärten an zwölf Häusern, sechs Wäscheleinen in den Gassen, Freischach mit zwei Spielenden und Tischtennis am Wasserturm.
+- **Gewerbe:** Fliesenhandel mit Würfelmosaik, Paletten und einem Gabelstapler, der seine Last hebt; Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss; zwölf Paletten an den Lagerhallen.
