@@ -6,6 +6,7 @@ import { TierSim, type HerdenSpec, type TierArt, type WesenArt } from './tiere';
 import { ZugSim } from './zug';
 import { FischSim, VogelSim } from './voegel';
 import { STIMMUNG } from './stimmung';
+import { STATISTEN, STATIST_RADIUS } from './kulissen';
 
 export { FeldTraktor } from './traktor';
 export { TierSim, TIER_WERTE, type Tier, type TierArt } from './tiere';
@@ -21,6 +22,8 @@ export class LebenSim {
   readonly tiere: TierSim;
   /** IM-3: Festbesuch und Weinlese in den Welten 3 und 4. */
   readonly personen: TierSim;
+  /** TB: Personen mit festem Platz als unverrückbare Körper. */
+  private readonly statisten: readonly { x: number; y: number; r: number }[];
   /** BE-2: Regionalzug auf dem Bahndamm (null ohne Bahnfläche). */
   readonly zug: ZugSim | null;
   /** BE-3: Vogelschwärme auf Plätzen und Wiesen. */
@@ -37,6 +40,8 @@ export class LebenSim {
     const stimmung = STIMMUNG[spec.id];
     if (stimmung?.acker) this.traktoren.push(new FeldTraktor(`traktor-${spec.id}`, stimmung.acker));
 
+    this.statisten = (STATISTEN[spec.id] ?? []).map(({ x, y }) => ({ x, y, r: STATIST_RADIUS }));
+
     const herden: HerdenSpec[] = [];
     const huegel = terr('gelaende-huegel');
     if (huegel) herden.push({ id: 'kuh', art: 'kuh', anzahl: 4, gebiet: { x: huegel.x + 32, y: huegel.y + 56, w: 260, h: 150 }, namen: TIER_NAMEN.kuh });
@@ -44,6 +49,8 @@ export class LebenSim {
     if (park) herden.push({ id: 'schaf', art: 'schaf', anzahl: 6, gebiet: { x: park.x + 240, y: park.y + park.h + 100, w: 440, h: 96 }, namen: TIER_NAMEN.schaf });
     const weiher = terr('gelaende-weiher');
     if (weiher) herden.push({ id: 'ente', art: 'ente', anzahl: 5, gebiet: entenGebiet(spec, weiher) });
+    const teich = spec.props?.find((p) => p.id === 'stadtparkteich')?.rect;
+    if (teich) herden.push({ id: 'teichente', art: 'ente', anzahl: 3, gebiet: { x: teich.x + 14, y: teich.y + 14, w: teich.w - 28, h: teich.h - 48 } });
     const spielplatz = platz('spielplatz');
     if (spielplatz) herden.push({ id: 'hund', art: 'hund', anzahl: 1, gebiet: spielplatz, namen: TIER_NAMEN.hund });
     herden.push(...(stimmung?.tiere ?? []));
@@ -53,7 +60,7 @@ export class LebenSim {
     const uebergang = spec.roads?.find((r) => r.id === 'ausfall-ost' || r.id === 'bahnuebergang');
     this.zug = bahn && uebergang ? new ZugSim(bahn, uebergang.at) : null;
     // Futterplätze: Plätze und Wiesen ohne Spielgeräte im Weg (Vögel haben keine Kollision).
-    const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof', 'x-platz', 'bahnhofplatz', 'siedlungspark'].map(platz).filter((r): r is Rect => !!r);
+    const futter = ['markt', 'kirchplatz', 'schulhof', 'bibliotheksgarten', 'stadtpark', 'hinterhof', 'x-platz', 'bahnhofplatz', 'siedlungspark', 'hafenplatz', 'felsenkanzel'].map(platz).filter((r): r is Rect => !!r);
     const wiese = huegel ? [{ x: huegel.x + 330, y: huegel.y + 60, w: 180, h: 120 }] : [];
     const kai = terr('gelaende-kai');
     this.voegel = new VogelSim([...futter, ...wiese, ...(kai ? [kai] : [])], 4, `${seed}-voegel`);
@@ -71,7 +78,7 @@ export class LebenSim {
   }
 
   kreise(): { x: number; y: number; r: number }[] {
-    return [...this.traktoren.flatMap((t) => t.kreise()), ...this.tiere.kreise(), ...this.personen.kreise()];
+    return [...this.traktoren.flatMap((t) => t.kreise()), ...this.tiere.kreise(), ...this.personen.kreise(), ...this.statisten];
   }
 
   rechtecke(): Rect[] {
@@ -121,7 +128,7 @@ export const TIER_SAETZE: Readonly<Record<'kuh' | 'schaf' | 'hund', readonly str
 
 export function tierSatz(art: WesenArt, index: number): string {
   if (art === 'ente') return 'Quak!';
-  if (art === 'reh' || art === 'person') return '';
+  if (art === 'reh' || art === 'person' || art === 'statist') return '';
   const liste = TIER_SAETZE[art];
   return liste[index % liste.length]!;
 }

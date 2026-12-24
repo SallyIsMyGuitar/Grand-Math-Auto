@@ -49,6 +49,8 @@ export function addPlazas(k: MapKit): void {
     { edge: 'w', at: 3040 },
     { edge: 's', at: 1700 },
   ], ['e']);
+  // Stadtparkteich (ZB-2): Der Entdeckungsort (1700, 3100) liegt am Südufer vor dem Steg.
+  k.props.push({ id: 'stadtparkteich', kind: 'water', rect: { x: 1596, y: 2960, w: 208, h: 112 }, channel: 'beide' });
 
   // Absperrungen am Ende der Ausfallstraßen (Baustelle N/S, gesperrte Brücke W, geschlossener Bahnübergang O)
   k.fence('sperre-nord', 2320, 416, 128, 16);

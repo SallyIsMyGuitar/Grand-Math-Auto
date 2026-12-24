@@ -1,4 +1,6 @@
+import { ACHSENBURG_BELEBUNG } from '../world/maps/achsenburg/belebung';
 import type { Rect } from '../world/types';
+import { STIMMUNG_TERMSTADT } from './kulissenTermstadt';
 import type { HerdenSpec } from './tiere';
 
 /**
@@ -36,11 +38,13 @@ const REBGASSEN = [736, 1040, 1328].flatMap((y) => [y + 16 + 12, y + 16 + 48 + 1
 const andrang = (fest: string, plaetze: readonly Rect[]): HerdenSpec[] => plaetze.map((gebiet, i) => ({ id: `${fest}-stand-${i + 1}`, art: 'person', anzahl: 4, gebiet }));
 
 export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
+  termstadt: STIMMUNG_TERMSTADT,
   achsenburg: {
     personen: [
       { id: 'jahrmarkt', art: 'person', anzahl: 24, gebiet: { x: 784, y: 1968, w: 1552, h: 700 } },
       ...andrang('jahrmarkt', [{ x: 1120, y: 2116, w: 160, h: 72 }, { x: 1560, y: 2116, w: 90, h: 72 }, { x: 1120, y: 2462, w: 160, h: 70 }, { x: 1560, y: 2462, w: 160, h: 70 }]),
       ...REBGASSEN.map((y, i): HerdenSpec => ({ id: `weinlese-${i + 1}`, art: 'person', anzahl: 1, gebiet: { x: 5280, y, w: 928, h: 36 } })),
+      ...ACHSENBURG_BELEBUNG.flatMap((b) => b.personen),
     ],
     tiere: [{ id: 'burgschaf', art: 'schaf', anzahl: 6, gebiet: { x: 2470, y: 1090, w: 760, h: 230 } }],
     acker: null,
@@ -60,12 +64,28 @@ export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
     personen: [
       { id: 'kirmes', art: 'person', anzahl: 30, gebiet: { x: 5424, y: 2176, w: 1344, h: 880 } },
       ...andrang('kirmes', [{ x: 5780, y: 2268, w: 170, h: 72 }, { x: 6320, y: 2278, w: 130, h: 72 }, { x: 5800, y: 2822, w: 170, h: 70 }, { x: 6330, y: 2822, w: 130, h: 70 }]),
-      { id: 'strand', art: 'person', anzahl: 6, gebiet: { x: 2816, y: 5100, w: 1700, h: 230 } },
+      { id: 'markt-nord', art: 'person', anzahl: 9, gebiet: { x: 3800, y: 2972, w: 580, h: 46 } },
+      { id: 'markt-sued', art: 'person', anzahl: 4, gebiet: { x: 3860, y: 3230, w: 460, h: 66 } },
+      { id: 'biergarten', art: 'person', anzahl: 3, gebiet: { x: 4650, y: 3430, w: 100, h: 90 } },
+      { id: 'ritterlager', art: 'person', anzahl: 5, gebiet: { x: 1570, y: 600, w: 220, h: 110 } },
+      { id: 'zeltplatz', art: 'person', anzahl: 4, gebiet: { x: 4500, y: 860, w: 170, h: 160 } },
+      { id: 'steinbruch', art: 'person', anzahl: 3, gebiet: { x: 6980, y: 860, w: 340, h: 110 } },
+      { id: 'aussicht', art: 'person', anzahl: 2, gebiet: { x: 6150, y: 1290, w: 220, h: 130 } },
+      { id: 'windpark', art: 'person', anzahl: 3, gebiet: { x: 1960, y: 1400, w: 320, h: 420 } },
+      { id: 'fischmarkt', art: 'person', anzahl: 6, gebiet: { x: 760, y: 5276, w: 420, h: 44 } },
+      { id: 'hafenplatz', art: 'person', anzahl: 6, gebiet: { x: 1500, y: 4990, w: 480, h: 320 } },
+      { id: 'strand', art: 'person', anzahl: 8, gebiet: { x: 2816, y: 5100, w: 1700, h: 230 } },
+      { id: 'strand-ost', art: 'person', anzahl: 6, gebiet: { x: 4500, y: 5150, w: 1350, h: 190 } },
+      { id: 'bahnhofsplatz', art: 'person', anzahl: 7, gebiet: { x: 6960, y: 3480, w: 560, h: 90 } },
+      { id: 'schulhof', art: 'person', anzahl: 4, gebiet: { x: 2950, y: 4230, w: 250, h: 60 } },
+      { id: 'spielplatz', art: 'person', anzahl: 5, gebiet: { x: 4400, y: 1270, w: 380, h: 240 } },
     ],
     tiere: [
+      { id: 'burgente', art: 'ente', anzahl: 6, gebiet: { x: 1300, y: 820, w: 376, h: 56 } },
       { id: 'reh-lichtung', art: 'reh', anzahl: 5, gebiet: { x: 3420, y: 270, w: 760, h: 420 } },
       { id: 'reh-hoehle', art: 'reh', anzahl: 3, gebiet: { x: 4620, y: 270, w: 430, h: 420 } },
       { id: 'hochlandkuh', art: 'kuh', anzahl: 4, gebiet: { x: 1424, y: 2420, w: 370, h: 440 } },
+      { id: 'windschaf', art: 'schaf', anzahl: 6, gebiet: { x: 2160, y: 2180, w: 420, h: 260 } },
     ],
     acker: { x: 864, y: 2032, w: 320, h: 768 },
     lichterketten: [

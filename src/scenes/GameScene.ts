@@ -1,7 +1,10 @@
 import { LebenView } from './leben/lebenView';
 import { SeilbahnView } from './leben/seilbahnView';
 import { FlussView } from './leben/flussView';
+import { AchsenburgKulissenView, stehendeKulissen } from './leben/kulissenAchsenburg';
+import { KulissenView, kulissenMaler } from './leben/kulissenView';
 import { WahrzeichenView } from './leben/wahrzeichenView';
+import { nurImAusschnitt, umkreis } from './sichtpruefung';
 import { BegebenheitenView } from './leben/begebenheitenView';
 import { MiaView } from './miaView';
 import { MIA_ID } from '../tutorial/mia';
@@ -48,6 +51,14 @@ interface WorldFigure {
   update(steps: number): void;
 }
 
+/** LB-1: Meldungen an den Ladebildschirm. */
+export interface LadeMeldung {
+  /** Anteil der geladenen Bilder (0 bis 1). */
+  readonly bilder: (anteil: number) => void;
+  /** Das erste Bild der Welt ist gezeichnet. */
+  readonly fertig: () => void;
+}
+
 export class GameScene extends Phaser.Scene {
   private hud!: Hud;
   private playerGfx!: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
@@ -66,6 +77,8 @@ export class GameScene extends Phaser.Scene {
   private flussView: FlussView | null = null;
   /** IM-1: Karussells, Riesenrad, Windräder, Kräne … */
   private wahrzeichenView: WahrzeichenView | null = null;
+  private kulissenView: KulissenView | null = null;
+  private achsenburgKulissen: AchsenburgKulissenView | null = null;
   /** BE-4: Personen, Marken und Gegenstände der Begebenheiten. */
   private begebenheitenView: BegebenheitenView | null = null;
   private ballGfx: Phaser.GameObjects.Graphics | null = null;
@@ -130,6 +143,8 @@ export class GameScene extends Phaser.Scene {
     private readonly navi: Navi | null = null,
     /** TU-2: Einführung am Spielanfang erlaubt (im E2E-Build nur mit `?tutorial=an`). */
     private readonly einfuehrung = false,
+    /** LB-1: Fortschritt für den Ladebildschirm. */
+    private readonly laden: LadeMeldung | null = null,
   ) {
     super('GameScene');
   }
@@ -169,6 +184,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Lädt die Pixel-Art (alle Spielwelten; Testkarten unverändert ohne Ladevorgang). */
   preload(): void {
+    if (this.laden) this.load.on(Phaser.Loader.Events.PROGRESS, this.laden.bilder);
     if (istSpielwelt(this.core.map.spec?.id)) preloadPixelArt(this);
   }
 
@@ -229,7 +245,7 @@ export class GameScene extends Phaser.Scene {
       // O-1 (O-E1): Auf der Pixel-Art-Karte zeichnen die Chunks die ganze Fläche im Pixel-Art-Stil (Laufzeit-Muster,
       // Palette v2), unabhängig davon, ob die Weltschicht des Vertikalschnitts geladen ist.
       const stil = spielwelt ? (this.glatt ? 'glatt' : 'pixel') : 'klassisch';
-      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt && vertikalschnitt ? [weltOverlay(this)] : [], stil);
+      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt && vertikalschnitt ? [weltOverlay(this)] : [], stil, spielwelt && this.core.map.spec ? kulissenMaler(this.core.map.spec.id) ?? stehendeKulissen(this.core.map.spec.id) : null);
     } else {
       // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
       const world = this.add.graphics();
@@ -257,14 +273,16 @@ export class GameScene extends Phaser.Scene {
     const passanten = this.pixel && ensurePassantTextures(this);
     const passant = (look: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics =>
       this.glatt ? createGlattPassant(this, look) : passanten ? createPixelPassant(this, look) : createPedestrianGraphic(this);
-    this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => passant(p.look));
+    this.pedestrianGfx = (this.core.pedestrians?.people ?? []).map((p) => nurImAusschnitt(passant(p.look), umkreis(24)));
     this.interiorView = new InteriorView(this, this.core.interiors, this.core.doors, passanten, this.glatt ? (look) => createGlattPassant(this, look) : undefined);
     // LW-5: Fußballspiel; Fußballer in Mannschaftsfarben, Ball als kleiner heller Kreis (programmgesteuert, keine Asset-Datei).
     const fussball = this.pixel && ensureFussballTextures(this);
-    this.footballGfx = (this.core.football?.players ?? []).map((q) => (this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this)));
+    this.footballGfx = (this.core.football?.players ?? []).map((q) => nurImAusschnitt(this.glatt ? createGlattFussballer(this, q.team, q.slot) : fussball ? createPixelFussballer(this, q.team, q.slot) : createPedestrianGraphic(this), umkreis(24)));
     this.ballGfx = this.core.football ? createBallGraphic(this) : null;
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
     this.wahrzeichenView = spielwelt && this.core.map.spec ? new WahrzeichenView(this, this.core.map.spec) : null;
+    this.kulissenView = spielwelt && this.core.map.spec ? new KulissenView(this, this.core.map.spec.id, this.core.leben && (this.glatt || passanten) ? passant : null) : null;
+    this.achsenburgKulissen = spielwelt && this.core.map.spec?.id === 'achsenburg' ? new AchsenburgKulissenView(this, 'achsenburg') : null;
     this.seilbahnView = this.core.seilbahn ? new SeilbahnView(this, this.core.seilbahn) : null;
     this.flussView = this.core.fluss && this.core.map.spec ? new FlussView(this, this.core.map.spec, this.core.fluss) : null;
     this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null, this.glatt) : null;
@@ -355,6 +373,7 @@ export class GameScene extends Phaser.Scene {
       },
     });
     this.syncGraphics();
+    if (this.laden) this.game.events.once(Phaser.Core.Events.POST_RENDER, this.laden.fertig);
 
     // Eingaben bei Fokusverlust bzw. Rückkehr aus dem Hintergrund zurücksetzen („hängende“ Tasten).
     const release = (): void => this.hud.releaseInputs();
@@ -532,7 +551,10 @@ export class GameScene extends Phaser.Scene {
     if (st && !sp.aktiv) {
       for (const p of this.core.providers) {
         if (p.kind !== 'teacher' || !isTeacherId(p.id)) continue;
-        if (sp.angebot(p.id) && specialUnlocked(st, p.id) && !st.teachers[p.id].special) bereit.add(p.id);
+        // GE-1: nach der Spezialmission auch für die weitere Geschichte.
+        const m = sp.dialogAngebot(p.id, st.teachers[p.id].special);
+        const erledigt = m?.geschichte ? !!st.geschichten?.includes(m.geschichte) : st.teachers[p.id].special;
+        if (m && specialUnlocked(st, p.id) && !erledigt) bereit.add(p.id);
       }
     }
     const stand = this.naviAktualisieren();
@@ -680,6 +702,8 @@ export class GameScene extends Phaser.Scene {
     this.seilbahnView?.update();
     this.flussView?.update(steps, this.chunkView());
     this.wahrzeichenView?.update(steps, this.chunkView());
+    this.kulissenView?.update(steps, this.chunkView());
+    this.achsenburgKulissen?.update(steps, this.chunkView());
     this.miaView?.update(steps);
     this.begebenheitenView?.update(steps, this.core.interiorId === null ? this.core.getCameraTarget() : null);
     const p = this.core.player;

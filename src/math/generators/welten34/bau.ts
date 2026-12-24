@@ -1,6 +1,7 @@
 // Baukasten der Generatorfamilien für Jahrgangsstufe 8 und 9 (W3-4, W4-4). Jede Familie besteht je Generatorniveau aus
 // benannten Varianten; Antwortformen wie bei ZW (Z-E1): ganze Zahl, Bruch oder Auswahl. Alle Zahlen sind so gewählt, dass
-// die Aufgaben ohne Taschenrechner lösbar sind. Aufgaben fachlich freigegeben (FF-F4).
+// die Aufgaben ohne Taschenrechner lösbar sind. Aufgaben fachlich freigegeben (FF-F4),
+// ausgenommen spätere Änderungen in Achsenburg (DECISIONS.md, NA-E3 bis NA-E5).
 import type { GeneratorDefinition, Grade, Hint, SolutionStep, TaskFigure } from '../../types';
 import type { RandomSource } from '../../random';
 import type { ChoiceDraft } from '../helpers';
@@ -26,7 +27,7 @@ const zeile = (z: Zeile): SolutionStep & Hint => (typeof z === 'string' ? { text
 const malY = (f: string): string => f.replace(/(\d)y(?![A-Za-z])/g, '$1 \\cdot y');
 function mitMalY(d: ZwDraft): ZwDraft {
   const s = <T extends { formula: string | null }>(h: T): T => (h.formula === null ? h : { ...h, formula: malY(h.formula) });
-  const antwort: ZwAntwort = d.antwort.art === 'auswahl' ? { art: 'auswahl', optionen: d.antwort.optionen.map((o) => (o.formula ? { ...o, formula: malY(o.formula) } : o)) } : d.antwort;
+  const antwort: ZwAntwort = d.antwort.art === 'auswahl' ? { art: 'auswahl', optionen: d.antwort.optionen.map((o) => (o.formula ? { ...o, text: o.text.replace(/(\d)y(?![A-Za-zäöüß])/g, '$1 · y'), formula: malY(o.formula) } : o)) } : d.antwort;
   return { ...d, promptFormula: d.promptFormula ? malY(d.promptFormula) : null, hint1: s(d.hint1), hint2: s(d.hint2), solution: d.solution.map(s), antwort };
 }
 
@@ -104,8 +105,8 @@ export const L = (n: number | string): string => `L = \\{${n}\\}`;
 export const LEER = 'L = \\emptyset';
 export const PKT = (name: string, x: number | string, y: number | string): string => `${name}(${x} \\mid ${y})`;
 export const pkt = (name: string, x: number, y: number): string => `${name}(${z(x)} | ${z(y)})`;
-/** Pythagoreische Tripel (Kathete, Kathete, Hypotenuse). */
-export const TRIPEL = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [10, 24, 26], [20, 21, 29], [18, 24, 30], [16, 30, 34]] as const;
+/** Pythagoreische Tripel (Kathete, Kathete, Hypotenuse); nur Quadrate, die ohne Taschenrechner bekannt sind (NW-E3). */
+export const TRIPEL = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [18, 24, 30]] as const;
 export function tripel(r: RandomSource): [number, number, number] {
   const [a, b, c] = r.pick(TRIPEL);
   return r.bool() ? [a, b, c] : [b, a, c];

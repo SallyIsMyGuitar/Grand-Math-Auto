@@ -44,6 +44,7 @@ test.describe('Termstadt (Welt 2)', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
+    await expect(page.getByTestId('weltenauswahl')).toBeVisible(); // LB-1: Das Programm startet erst nach dem Ladebildschirm.
     for (const [welt, name] of [['welt-1', 'Zahlenheim'], ['welt-2', 'Termstadt'], ['welt-1', 'Zahlenheim']] as const) {
       if (await page.getByTestId('weltenauswahl').isHidden()) await zurAuswahl(page);
       await waehle(page, welt);

@@ -153,7 +153,7 @@ Die Kompetenzerwartungen der Fachlehrpläne 8 einschließlich der Formeln sind s
 - Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
-Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
+Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). **Ausnahme:** Mit NA-1 geänderte Varianten und Auftragstexte (Liste in `DECISIONS.md`, NA-E3 bis NA-E5) sind noch nicht freigegeben. „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.
 
 | Familie | Bezug | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
@@ -161,16 +161,16 @@ Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungsein
 | `M08-DRE-02` | GW8-02 | satz-zur-konstruktion, stueck-fuer-sws | naechster-schritt, nicht-eindeutig | dritter-winkel-zuerst, reihenfolge |
 | `M08-VIE-01` | GW8-04 bis GW8-06 | viereck-erkennen, winkel-parallelogramm | teildreiecke, winkel-drachen, winkel-trapez | seite-aus-umfang, wahre-aussage |
 | `M08-RAU-01` | GW8-07 | verzerrte-laenge, wahre-groesse | pyramide-hoehe, wahre-laenge | kanten-im-bild, verzerrungsmassstab |
-| `M08-POT-01` | GW8-08 | potenz-einer-klammer, produkt | klammer-mal-potenz, zwei-variablen | exponent-gesucht, fehlender-faktor |
+| `M08-POT-01` | GW8-08 | potenz-einer-klammer, produkt | klammer-mal-potenz, zwei-variablen | exponent-gesucht, fehlender-faktor, negativer-exponent |
 | `M08-ALG-01` | GW8-09, GW8-10 | gleichartige-terme, plusklammer | minusklammer, zwei-variablen | klammer-in-klammer, vereinfachen-und-einsetzen |
 | `M08-GLE-01` | GW8-17 | mit-klammer, variable-auf-beiden-seiten | grundmenge, produkt-von-summen | mit-binomischer-formel, sonderfall |
 | `M08-BIN-01` | GW8-11 bis GW8-13 | ausklammern, ausmultiplizieren | summen-multiplizieren, variable-ausklammern | flaeche-als-term, koeffizient-gesucht |
-| `M08-BIN-02` | GW8-14 | quadrat-einer-summe, summe-mal-differenz | faktorisieren, mit-koeffizient | geschickt-rechnen, glied-ergaenzen |
+| `M08-BIN-02` | GW8-14 | quadrat-einer-summe, summe-mal-differenz | faktorisieren, mit-koeffizient | geschickt-rechnen, glied-ergaenzen, hohe-potenzen |
 | `M08-EXT-01` | GW8-15, GW8-16, EZ8-01 | art-des-extremwerts, extremwert-ablesen | extremwert-berechnen, quadratisch-ergaenzen | ergaenzung-mit-faktor, groesste-flaeche |
 | `M08-BRG-01` | GW8-18, GW8-19 | definitionsmenge, einfache-bruchgleichung | definitionsmenge-zwei-nenner, ueber-kreuz | loesung-ausgeschlossen, zwei-nenner |
 | `M08-FKT-01` | GW8-20, GW8-22 | funktion-erkennen, funktionswert | wertemenge, x-gesucht | indirekte-zuordnung, vorschrift-zur-tabelle |
 | `M08-GER-01` | GW8-21, GW8-23, GW8-24 | nullstelle, steigung-ablesen | gleichung-zum-graphen, gleichung-zur-tabelle, steigung-aus-punkt | fehlende-koordinate, orthogonal |
-| `M08-DAT-01` | GW8-25, GW8-27, GW8-28, EZ8-02 | ergebnis-oder-ereignis, tafel-ein-schritt | baum-mit-haeufigkeiten, tafel-zwei-schritte | gewinnchance, tafel-aus-text |
+| `M08-DAT-01` | GW8-25, GW8-27, GW8-28, EZ8-02 | ergebnis-oder-ereignis, tafel-ergaenzen | baum-mit-haeufigkeiten, tafel-anteil | gewinnchance, tafel-aus-text |
 | `M08-HFK-01` | GW8-26 | relativ-als-bruch, relativ-in-prozent | absolut-aus-prozent, gegenanteil | gesamtzahl-gesucht, zwei-serien |
 
 Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der passenden Lehrkraft zugeordnet (LA-F1, `src/missions/zusatzAufgaben.ts`):
@@ -180,4 +180,4 @@ Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der pass
 | `M08-BEG-01` | GW8-01, GW8-03, GW8-15, GW8-17, GW8-20, GW8-24 | dreieck-existenz, funktion-oder-nicht | besondere-loesungsmenge, kongruenz-begruenden | geraden-senkrecht, kleinster-wert |
 | `M08-ERG-01` | GW8-21, GW8-22, GW8-28 | gleichung-zur-beschreibung, nullstellen-am-graphen | beschreibung-zur-tabelle, fehlender-anteil-am-baum | anzahl-am-baum, nullstellen-pruefen |
 
-EZ8-03 (Graph einer linearen Funktion mit y-Achsenabschnitt) folgt erst in Wurzelburg (`M09-LIN-01`). Weitere Aufgaben der Lehrkräfte stammen aus Familien früherer Jahrgangsstufen (`src/missions/welten34Recipes.ts`).
+EZ8-03 (Graph einer linearen Funktion mit y-Achsenabschnitt) folgt erst in Wurzelburg (`M09-LIN-01`). Weitere Aufgaben der Lehrkräfte stammen aus Familien der Jgst. 7, aus Jgst. 6 nur `M06-GEO-02` bis `M06-GEO-04` und `M06-GEO-06` (NA-E2, `src/missions/welten34Recipes.ts`).

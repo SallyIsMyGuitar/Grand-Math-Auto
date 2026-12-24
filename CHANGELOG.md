@@ -1,14 +1,120 @@
 # Changelog
 
+## Unveröffentlicht – Sammelrunde Welten, Niveau, Geschichten, Ladebildschirm (24.12.2026)
+- Führt die PRs #163, #165 bis #190 zusammen (Einzelheiten in den Abschnitten darunter).
+- Beim Zusammenführen angepasst: Szenentexte in Wurzelburg für `M08-HFK-01` und `M08-DAT-01` passen zu den neuen Varianten aus NA-1; Beispiele der Familien `M08` für Welt 4 in `PRUEFVORLAGE_ORTSAUFGABEN.md` neu erzeugt. Fachliche Abnahme steht aus.
+- Der Test über alle Auswahlen von Geschichten läuft in acht Teilen, damit er im Zeitlimit bleibt.
+
+## Unveröffentlicht – Wurzelburg lebhafter (WL-1 bis WL-6, 24.12.2026)
+- WL-1 Kirmesplatz: Kettenkarussell, Autoscooter, Schiffschaukel, Hau den Lukas, Entenangeln, Festzelt mit Biertischen, bunte Buden und ein Eingangstor.
+- WL-2 Altstadt: Wochenmarkt mit gefüllten Ständen, Cafétische, Straßenmusik, Wimpel, Wasserspiel im Brunnen, Biergarten, Eisgarten und Wäscheleinen in den Gassen.
+- WL-3 Burg und Wurzelwald: Ritterlager mit Schmiede, Zugbrücke mit Fackeln, Enten im Burggraben, Zeltplatz mit Lagerfeuer, Glühwürmchen, Fledermäuse, Leuchtpilze, Rauch aus Schornsteinen.
+- WL-4 Schlucht, Steinbruch, Windpark: Wasserfall, Lorenbahn, Bagger, Abbauwände, Aussichtspunkt mit Fernrohren, Drachen, Schafe, Sonnenblumen- und Kürbisfeld.
+- WL-5 See: Kutter und Segler am Kai, Fischmarkt, Räucherofen, Strandkörbe, Sonnenschirme, Volleyball, Stehpaddeln, Ausflugsdampfer.
+- WL-6 Neustadt und Höfe: Bahnhofsplatz mit Denkmal, Kiosk und Wartehäusern, Schulhof mit Tischtennis und Kästchenhüpfen, Hühner auf dem Hof, Pools, Trampoline und Grills in den Gärten.
+- WL-1 Technik: Ruhende Kulissen stecken in den Kartenkacheln, bewegte Szenen entstehen erst, wenn sie ins Bild kommen.
+
+## Unveröffentlicht – Termstadt: Flüssigkeit an belebten Orten (TB-7, 24.12.2026)
+- Volksfest, Kirmes, Strand und x-Platz laufen am Desktop wieder so schnell wie vor der Belebung: einfacherer Shader, kleinere Bilder, Zeichnen nur im Ausschnitt.
+
+## Unveröffentlicht – Termstadt: Gewerbehafen und Burgberg (TB-6, 24.12.2026)
+- Fischmarkt, Gabelstapler, Lastwagen und Hafenarbeiter im Gewerbehafen; Ritterlager mit Zelten, Lagerfeuer und Musik in der Burgruine.
+
+## Unveröffentlicht – Termstadt: Neubausiedlung (TB-5, 24.12.2026)
+- Baustelle mit drehendem Kran, Rohbau, Bagger, Betonmischer und Bauleuten; Tischtennis, Hüpfkästchen und Schülergruppen auf dem Pausenhof; Kinder auf dem Spielplatz.
+
+## Unveröffentlicht – Termstadt: Badesee und Stadion (TB-4, 24.12.2026)
+- Sonnenschirme, Strandtücher, Sandburgen, Wasserwacht, Eiswagen und Volleyball am Badesee; Tribünen mit Publikum, Fahnen und Imbiss am Stadion.
+
+## Unveröffentlicht – Termstadt: Bahnhofsviertel belebt (TB-3, 24.12.2026)
+- Reisende mit Gepäck auf dem Bahnsteig, Kiosk und Blumenbeete am Bahnhofplatz, Taxistand, Gartenschach und Picknick im Bahnhofsgarten.
+
+## Unveröffentlicht – Termstadt: Volksfest im Auwaldpark (TB-2, 24.12.2026)
+- Riesenrad, Karussell, Kettenkarussell, Schiffschaukel, vier Buden, Festzelt, Lichterketten und Gäste im Ostteil des Parks.
+
+## Unveröffentlicht – Termstadt: x-Platz und Altstadt belebt (TB-1, 24.12.2026)
+- Wochenmarkt, Caféterrasse, Straßenmusik, Wimpelketten und Wasserspiel auf dem x-Platz, Trödelmarkt am Kirchhof, Hofcafé im Hinterhof. Keine Aufgaben, keine Änderung an Spielständen.
+- Neuer Baustein „Kulissen“ (`src/leben/kulissen.ts`) für feste Szenen in der Welt.
+
+## Unveröffentlicht – Aufgabenniveau in Wurzelburg (NW-1, 24.12.2026)
+- Die 44 Personen und acht Rätselorte stellen jetzt Aufgaben der Jahrgangsstufen 7 bis 9 statt 5 und 6, mit neuen Sachtexten zum Ort.
+- Sechs Lehrkräfte (Bruchmann, Maß, Zirkel, Zins, Kehrwert, Raute) üben in Aufträgen und Spezialmissionen keinen Stoff der Jahrgangsstufen 5 und 6 mehr.
+- Sechs neue Varianten in `M09-PYT-01`, `M09-TRI-01`, `M09-KRE-01` und `M09-LIN-01`; Zahlen ohne Taschenrechner überschaubar, Leitern und Bretter in glaubhaften Längen.
+- Tests: `anforderungsniveau-wurzelburg.test.ts`. Fachliche Abnahme steht aus.
+
+## Unveröffentlicht – Anforderungsniveau Termstadt, Personen in den Gebäuden (AT-E5, 24.12.2026)
+- Je Person kommt eine der beiden Aufgabenarten jetzt aus der Jahrgangsstufe 7 (zum Beispiel Jahreszinsen in der Bank, Ungleichungen im Brückenkeller), die andere bleibt Grundwissen 5/6. Alle Aufgaben sind zum Ort eingekleidet.
+- Fachliche Abnahme steht aus.
+
+## Unveröffentlicht – Weitere Geschichten (GE-1, 24.12.2026)
+- Nach ihrer Spezialmission erzählen manche Lehrkräfte noch eine Geschichte in der Art von „Die geschenkte Kiste“ (einmalig 50 XP, ohne Einfluss auf das Meisterabzeichen). Texte zur Abnahme, nicht fachlich freigegeben.
+- Zahlenheim: „Der Hütchendieb“ (Herr Ziffer) und „Zwei Hälften und ein Rest“ (Frau Bruchmann).
+- Termstadt: „Der doppelte Chor“ (Frau Kehrwert), „Der braune Fleck im Stadion“ (Frau Zirkel), „Die Schnitzeljagd im Kreis“ (Herr Pfeil) und „Der Papagei, der Gedanken liest“ (Herr Unbekannt).
+- Achsenburg: „Wer bekommt den Teddy?“ (Herr Komma), „Sechs Gäste zu viel“ (Frau Zufall), „Schneller als die Kasse“ (Herr Binom) und „Kerzen für den Kellermeister“ (Herr Unbekannt).
+- Wurzelburg: „Spuk in der Geisterbahn“ (Herr Kathete), „Zwei kleine für eine große“ (Frau Kreisel), „Das Orakel vom Jahrmarkt“ (Frau Zufall) und „Zehn Köpfe, 28 Beine“ (Herr Unbekannt).
+- Der Spielstandscode merkt sich abgeschlossene Geschichten (Version 5, Zusatzblock nur, wenn es welche gibt). Bisherige Codes bleiben gültig.
+
+## Unveröffentlicht – Personenaufträge in Achsenburg mit Stoff der Jgst. 7 und 8 (NA-E6, 24.12.2026)
+- 40 Personen in Gebäuden mischen eine Familie der Jahrgangsstufen 5/6 mit einer der Jahrgangsstufen 7/8, mit Sachtexten zum Ort. Sechs Rätselorte enthalten je eine Aufgabe der Jahrgangsstufen 7/8. Noch nicht fachlich freigegeben.
+
+## Unveröffentlicht – Aufgabenniveau in Achsenburg (NA-1, 24.12.2026)
+- 47 Aufgabenformen der Jahrgangsstufe 8 auf das Niveau der „Grundlegenden Inhalte 8“ gehoben, davon zwei neu (`negativer-exponent`, `hohe-potenzen`). Noch nicht fachlich freigegeben.
+- Zwölf Lehrkräfte: Familien der Jahrgangsstufen 5 und 6 durch Stoff der Jahrgangsstufen 7 und 8 ersetzt oder ergänzt, Auftragstexte und zwei Dialoge der Spezialmissionen angepasst.
+- Baumdiagramme: Äste bleiben bei langen Beschriftungen sichtbar. Malpunkt vor y in Stufe 1 auch im Klartext der Auswahl.
+- Tests: `anforderungsniveau-achsenburg.test.ts`.
+
 ## Unveröffentlicht – Anforderungsniveau Termstadt, Aufgaben der Lehrkräfte (AT-E1 bis AT-E4, 24.12.2026)
 - Neu: Gleichungen, bei denen beide Seiten zuerst zusammengefasst werden (`M07-ALG-02`), und gleichartige Terme erkennen (`M07-ALG-01`).
 - Zu leichte Varianten verlangen jetzt einen Rechenschritt (`M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-IND-02`); ein sperriger Fall ohne Taschenrechner entfällt (`M07-ZIN-01`); Kontexte passen zu Jugendlichen.
 - Fachliche Abnahme der geänderten Varianten steht aus. Test: `anforderungsniveau-termstadt.test.ts`.
 
+## Unveröffentlicht – Ladebildschirm mit Fortschritt (LB-1, 24.12.2026)
+- Beim Öffnen der Seite steht statt eines leeren Bildschirms ein Ladebildschirm. Der Balken füllt sich nach den empfangenen Bytes des Programms (rund 1 MB Übertragung).
+- Beim Betreten und Wechseln einer Welt zeigt er „… wird geladen“ mit den erreichten Schritten (Karte, Bilder, erstes Bild). Keine künstliche Wartezeit; die Rückkehr in dieselbe Welt bleibt ohne Ladebildschirm.
+- Ist das Programm nicht erreichbar, erscheint eine Meldung mit „Neu laden“.
+
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
 - Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
+
+## Unveröffentlicht – Zahlenheim: Weiher, Bauernhof und Grenzstein (ZB-3, 24.12.2026)
+- Weiher mit Schilf, Seerosen und springendem Frosch, Hühner und Strohballen auf dem Hofplatz, Einkaufswagen am Supermarkt, Fernrohr am Geheimen Aussichtspunkt. Der Alte Grenzstein ist jetzt auch zu sehen.
+- Reine Darstellung, Kollision unverändert.
+
+## Unveröffentlicht – Zahlenheim: Stadtparkteich und Sprungturm (ZB-2, 24.12.2026)
+- Zwei Entdeckungsorte sind jetzt auch zu sehen: der Stadtparkteich mit Enten, Seerosen und Steg und der Sprungturm im Freibad, von dem alle zehn Sekunden jemand ins Becken springt. Dazu zwei Sonnenschirme an den Liegen und Hüpfkästchen von 1 bis 10 auf dem Schulhof.
+- Der Teich ist fest wie jedes Gewässer und ersetzt drei Bäume (Fahrzeugkanal 497 auf 495, Fußgängerkanal 479 auf 477 harte Collider).
+- `pedestrians.test.ts`: Schranke für die Entfernung vom Startpunkt um eine Viertelkante erweitert. Sie galt nur für den bisherigen Zufallsverlauf; mit anderen Seeds wurde sie schon ohne diese Änderung überschritten.
+
+## Unveröffentlicht – Zahlenheim: Altstadt mit Marktwaren und Maibaum (ZB-1, 24.12.2026)
+- Marktplatz: Neben jedem Stand liegt die passende Ware, der Brunnen sprudelt, Wimpelketten rahmen den Platz, die Eisdiele hat zwei Sonnenschirme. Kirchplatz: Maibaum mit Blumenbeet.
+- Reine Darstellung: Kollision, Wege und Personenzahl unverändert.
+- Tests: `akzente.test.ts`.
+
+## Unveröffentlicht – Achsenburg: Gitterviertel und Gewerbe belebt (AL-5, 24.12.2026)
+- Pausenhof mit Hüpfspiel von −3 bis 3 und Tischtennis, Freischach am Wasserturm, Vorgärten und Wäscheleinen im Gitterviertel.
+- Fliesenhandel mit Mosaik, Paletten und Gabelstapler, Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss, Ladegut an den Lagerhallen.
+
+## Unveröffentlicht – Achsenburg: Park, Sportplatz und Baggersee belebt (AL-4, 24.12.2026)
+- Stadtpark mit Enten und Seerosen, Picknick, Eiswagen und Kindern am Spielplatz, Freilichtbühne mit Theaterprobe und Publikum.
+- Sportplatz mit Toren, zwei Tribünen und Spielstandtafel.
+- Baggersee mit Sonnenschirmen, Badenden, Volleyball, Sandburg, Wachturm und Zeltplatz auf der Insel.
+- Kieswerk mit echten Kieshaufen, schwenkendem Bagger und Kipper.
+
+## Unveröffentlicht – Achsenburg: Burgberg und Weinberge belebt (AL-3, 24.12.2026)
+- Burghof mit Ritterlager, Schmiede, Ziehbrunnen, Lagerfeuer und Führung, Fahnen am Burgweg.
+- Aussichtspunkt mit Münzfernrohren, Picknickwiese und Papierdrachen.
+- Traubenfest am Winzerhof mit Festtischen und Saftstand, Traubenwagen und Vogelscheuchen in den Weinbergen.
+
+## Unveröffentlicht – Achsenburg: Altstadt und Bahnhof belebt (AL-2, 24.12.2026)
+- Ursprungsplatz mit sichtbarem Achsenstein, Wochenmarkt aus acht Ständen, Straßenmusik und Wegweiser „x → ∞“.
+- Terrassen vor Café und Bäckerei, Wimpelketten über Zirkel- und Linealgasse.
+- Bahnhofplatz mit Reisenden und Koffern, Kiosk, Bahnhofsuhr, Wasserspiel, Beeten und Taxistand.
+
+## Unveröffentlicht – Achsenburg: Jahrmarkt und Messe belebt (AL-1, 24.12.2026)
+- Jahrmarkt mit Riesenrad, Kettenkarussell, Schiffschaukel und Autoscooter, dazu Kassen mit Schlangen, Imbisswagen, Stehtische, Luftballons und ein Torbogen.
+- Messevorplatz mit Pavillons, Drehbühne, Fahnen und Publikum statt leerem Asphalt.
 
 ## Unveröffentlicht – iPad-Test der Vorabfassung bestanden (IP-F1, 24.12.2026)
 - Der Game Director hat `1.0.0-rc.1` auf dem iPad getestet, Rückmeldung: gut. Nur Dokumentation.

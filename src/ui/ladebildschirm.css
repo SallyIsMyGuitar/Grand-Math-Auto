@@ -1,0 +1,82 @@
+/* LB-1: Ladebildschirm; über Spiel, Auswahl und Figurenauswahl (1200), unter dem Hinweis bei Stillstand (1300). */
+.laden {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+  color: #fbf3de; /* N8 */
+  background: radial-gradient(ellipse at 50% 45%, #3a3f45, #16141b 80%);
+}
+
+.laden[hidden] {
+  display: none;
+}
+
+.laden-titel {
+  margin: 0;
+  font-family: 'Press Start 2P', system-ui, monospace;
+  font-weight: 400;
+  font-size: clamp(22px, 4vw, 44px);
+  line-height: 1.25;
+  color: #f8b425; /* A1 */
+  text-shadow: 4px 4px 0 #9a3324, 8px 8px 0 #16141b; /* R2, N0 */
+}
+
+.laden-text,
+.laden-prozent {
+  margin: 0;
+  font-size: 18px;
+}
+
+.laden-prozent {
+  font-variant-numeric: tabular-nums;
+}
+
+.laden-balken {
+  width: min(420px, 80vw);
+  height: 24px;
+  padding: 3px;
+  border: 3px solid #fbf3de;
+  background: #16141b;
+}
+
+/* Nur `transform`: Der Balken gleitet auch weiter, während der Hauptthread die Welt aufbaut. */
+.laden-fuellung {
+  height: 100%;
+  background: #f8b425;
+  transform: scaleX(var(--laden-anteil, 0));
+  transform-origin: left;
+  transition: transform 0.4s ease-out;
+}
+
+.laden[data-fehler] .laden-balken,
+.laden[data-fehler] .laden-prozent {
+  display: none;
+}
+
+.laden-neu {
+  min-height: 48px;
+  padding: 10px 20px;
+  font: inherit;
+  font-size: 18px;
+  color: #23272b;
+  background: #f8b425;
+  border: 3px solid #16141b;
+}
+
+.laden-neu:focus-visible {
+  outline: 3px solid #fbf3de;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laden-fuellung {
+    transition: none;
+  }
+}

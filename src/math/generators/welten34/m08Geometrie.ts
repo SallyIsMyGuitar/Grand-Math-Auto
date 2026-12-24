@@ -1,5 +1,5 @@
 // Jahrgangsstufe 8, Dreiecke, Vierecke und Schrägbilder (GW8-01 bis GW8-07; CURRICULUM_ACHSENBURG.md).
-import { bruchTex, gekuerzt, bruchwert, cm, familie, waehleFormel, waehleText, zahl } from './bau';
+import { bruchTex, gekuerzt, cm, familie, waehleFormel, waehleText, zahl } from './bau';
 
 const SAETZE = ['SSS', 'SWS', 'WSW', 'SsW'] as const;
 type Satz = (typeof SAETZE)[number];
@@ -194,11 +194,11 @@ export const m08dre02 = familie('M08-DRE-02', 'RS-M8-LB1', 8, [
       const a = r.int(4, 9);
       return {
         params: { al, be, a },
-        text: 'Ein Dreieck soll nach WSW konstruiert werden. Gegeben sind die Seite a und die Winkel α und β. An der Seite a liegen aber β und γ an. Berechne γ in Grad.',
+        text: 'Ein Dreieck soll nach WSW konstruiert werden. Gezeichnet wird zuerst die Seite a. Berechne das Maß des Winkels, der außer β noch an a angetragen werden muss, in Grad.',
         formel: `a = ${cm(a)}, \\quad \\alpha = ${al}^\\circ, \\quad \\beta = ${be}^\\circ`,
         antwort: zahl(180 - al - be),
-        tipps: ['Die Innenwinkel eines Dreiecks ergeben zusammen 180°.', 'Subtrahiere α und β von 180°.'],
-        loesung: [['Innenwinkelsumme:', `\\gamma = 180^\\circ - ${al}^\\circ - ${be}^\\circ = ${180 - al - be}^\\circ`], 'Mit a, β und γ ist die Konstruktion nach WSW möglich.'],
+        tipps: ['Zeichne eine Planfigur: Welche beiden Winkel liegen an der Seite a an?', 'Der fehlende Winkel ergibt sich aus der Innenwinkelsumme im Dreieck.'],
+        loesung: ['An der Seite a liegen die Winkel β und γ an.', ['Innenwinkelsumme:', `\\gamma = 180^\\circ - ${al}^\\circ - ${be}^\\circ = ${180 - al - be}^\\circ`], 'Mit a, β und γ ist die Konstruktion nach WSW möglich.'],
       };
     },
   },
@@ -243,16 +243,17 @@ export const m08vie01 = familie('M08-VIE-01', 'RS-M8-LB1', 8, [
   },
   {
     'winkel-trapez': (r) => {
-      const [al, be] = [5 * r.int(9, 17), 5 * r.int(9, 17)];
-      const d = r.bool();
-      const w = d ? al : be;
+      const [k, g, kn, s] = r.pick([['α', 'δ', '\\alpha', 'AD'], ['β', 'γ', '\\beta', 'BC']] as const);
+      const mal = r.bool();
+      const f = r.int(2, 5);
+      const d = 10 * r.int(2, 11);
+      const e = mal ? 180 / (f + 1) : (180 - d) / 2;
       return {
-        params: { al, be, d },
-        text: `In einem Trapez ABCD sind die Seiten AB und CD parallel. Bestimme den Winkel ${d ? 'δ' : 'γ'} in Grad.`,
-        formel: `\\alpha = ${al}^\\circ, \\quad \\beta = ${be}^\\circ`,
-        antwort: zahl(180 - w),
-        tipps: ['Zwei Winkel, die an demselben Schenkel des Trapezes liegen, ergeben zusammen 180°.', d ? 'Am Schenkel AD liegen die Winkel α und δ.' : 'Am Schenkel BC liegen die Winkel β und γ.'],
-        loesung: [['Winkel am selben Schenkel:', d ? `\\delta = 180^\\circ - ${al}^\\circ = ${180 - al}^\\circ` : `\\gamma = 180^\\circ - ${be}^\\circ = ${180 - be}^\\circ`]],
+        params: { k, mal, f: mal ? f : d },
+        text: `In einem Trapez ABCD sind die Seiten AB und CD parallel. Der Winkel ${g} ist ${mal ? `${f}-mal so groß wie` : `um ${d}° größer als`} der Winkel ${k}. Berechne ${k} in Grad.`,
+        antwort: zahl(e),
+        tipps: [`Die Winkel ${k} und ${g} liegen am selben Schenkel ${s}. Sie ergeben zusammen 180°.`, `Drücke ${g} durch ${k} aus und stelle eine Gleichung auf.`],
+        loesung: [['Winkel am selben Schenkel:', mal ? `${kn} + ${f} \\cdot ${kn} = 180^\\circ` : `${kn} + ${kn} + ${d}^\\circ = 180^\\circ`], ['Zusammenfassen:', mal ? `${f + 1} \\cdot ${kn} = 180^\\circ` : `2 \\cdot ${kn} = ${180 - d}^\\circ`], ['Ergebnis:', `${kn} = ${e}^\\circ`]],
       };
     },
     'winkel-drachen': (r) => {
@@ -269,32 +270,48 @@ export const m08vie01 = familie('M08-VIE-01', 'RS-M8-LB1', 8, [
       };
     },
     teildreiecke: (r) => {
-      const d = r.bool();
-      const [diag, eins, zwei] = d ? ['AC', 'ABC', 'ACD'] : ['BD', 'ABD', 'BCD'];
+      // Zwei Seiten mit eingeschlossenem Winkel legen genau ein Teildreieck fest; die übrigen Stücke gehören zum zweiten.
+      const [s1, s2, w, dreieck, rest, n1, n2, gegen] = r.pick([
+        ['a', 'd', 'α', 'ABD', 'BCD', 'β', 'δ', 'ABC'],
+        ['a', 'b', 'β', 'ABC', 'ACD', 'α', 'γ', 'ABD'],
+        ['b', 'c', 'γ', 'BCD', 'ABD', 'β', 'δ', 'ABC'],
+        ['c', 'd', 'δ', 'ACD', 'ABC', 'α', 'γ', 'BCD'],
+      ] as const);
+      const seiten = r.bool();
+      const stuecke = seiten ? `alle vier Seiten und der Winkel ${w}` : `die Seiten ${s1} und ${s2} und die Winkel ${[w, n1, n2].sort().join(', ')}`;
       return {
-        params: { d },
-        text: `Von einem Viereck ABCD sind alle vier Seiten und die Diagonale ${diag} bekannt. In welche beiden Teildreiecke zerlegst du es für die Konstruktion?`,
-        antwort: waehleText(`Dreiecke ${eins} und ${zwei}`, d ? ['Dreiecke ABD und BCD', 'Dreiecke ABC und ABD', 'Dreiecke ABC und BCD'] : ['Dreiecke ABC und ACD', 'Dreiecke ABC und ABD', 'Dreiecke ACD und BCD']),
-        tipps: ['Die bekannte Diagonale teilt das Viereck in zwei Dreiecke.', `Beide Teildreiecke haben die Seite ${diag} gemeinsam.`],
-        loesung: [`Die Diagonale ${diag} gehört zu beiden Teildreiecken: ${eins} und ${zwei}.`, 'Beide sind nach SSS eindeutig konstruierbar.'],
+        params: { dreieck, seiten },
+        text: `Von einem Viereck ABCD sind ${stuecke} bekannt (a = AB, b = BC, c = CD, d = DA). Welches Teildreieck kannst du zuerst konstruieren und nach welchem Satz?`,
+        antwort: waehleText(`Dreieck ${dreieck} nach SWS`, [`Dreieck ${rest} nach SSS`, `Dreieck ${gegen} nach SWS`, `Dreieck ${dreieck} nach WSW`]),
+        tipps: ['Zeichne eine Planfigur und markiere die bekannten Stücke.', 'Für das erste Teildreieck brauchst du drei Stücke, die alle zu ihm gehören. Die Diagonale ist noch nicht bekannt.'],
+        loesung: [`Die Seiten ${s1} und ${s2} schließen den Winkel ${w} ein.`, `Zuerst entsteht das Dreieck ${dreieck} nach SWS.`, 'Danach ergänzt du mit den übrigen Stücken den vierten Eckpunkt.'],
       };
     },
   },
   {
     'seite-aus-umfang': (r) => {
-      const art = r.pick(['Drachenviereck', 'Parallelogramm', 'gleichschenkligen Trapez'] as const);
-      const [a, b] = [r.int(4, 12), r.int(3, 11)];
-      const c = r.int(2, a - 1);
-      const trapez = art === 'gleichschenkligen Trapez';
-      const u = trapez ? a + c + 2 * b : 2 * (a + b);
+      const art = r.pick(['Drachenviereck', 'Parallelogramm', 'gleichschenkliges Trapez'] as const);
+      const [x, b, mal] = [r.int(3, 12), r.int(3, 11), r.bool()];
+      const f = r.int(2, 4);
+      const d = r.int(2, 9);
+      const lang = mal ? f * x : x + d;
+      const trapez = art === 'gleichschenkliges Trapez';
+      const u = trapez ? x + lang + 2 * b : 2 * (x + lang);
+      const vergleich = mal ? `${f}-mal so lang wie` : `${d} cm länger als`;
+      const zwei = mal ? `${f + 1}x` : `2x + ${d}`;
       return {
-        params: { art, a, b, c: trapez ? c : null },
+        params: { art, x, mal, f: mal ? f : d, b: trapez ? b : null },
         text: trapez
-          ? `Ein gleichschenkliges Trapez hat den Umfang ${u} cm. Die parallelen Seiten sind ${a} cm und ${c} cm lang. Berechne die Länge eines Schenkels in Zentimetern.`
-          : `Ein ${art} hat den Umfang ${u} cm. Es hat zwei Paare gleich langer Seiten. Die Seiten des einen Paars sind je ${a} cm lang. Wie lang ist eine Seite des anderen Paars? Gib die Länge in Zentimetern an.`,
-        antwort: zahl(b),
-        tipps: ['Überlege, welche Seiten gleich lang sind.', trapez ? 'Die beiden Schenkel sind gleich lang. Ziehe die parallelen Seiten vom Umfang ab.' : 'Jede der beiden Seitenlängen kommt zweimal vor. Halbiere zuerst den Umfang.'],
-        loesung: trapez ? [['Beide Schenkel zusammen:', `${u} - ${a} - ${c} = ${2 * b}`], ['Ein Schenkel:', `${2 * b} : 2 = ${b}`], `Ein Schenkel ist ${b} cm lang.`] : [['Halber Umfang:', `${u} : 2 = ${a + b}`], ['Andere Seite:', `${a + b} - ${a} = ${b}`], `Die andere Seite ist ${b} cm lang.`],
+          ? `Ein gleichschenkliges Trapez hat den Umfang ${u} cm. Jeder Schenkel ist ${b} cm lang. Die längere der beiden parallelen Seiten ist ${vergleich} die kürzere. Berechne die Länge der kürzeren parallelen Seite in Zentimetern.`
+          : `Ein ${art} hat den Umfang ${u} cm. Die längere Seite ist ${vergleich} die kürzere. Berechne die Länge der kürzeren Seite in Zentimetern.`,
+        antwort: zahl(x),
+        tipps: ['Überlege, welche Seiten gleich lang sind. Nenne die Maßzahl der gesuchten Länge x.', trapez ? 'Ziehe zuerst beide Schenkel vom Umfang ab und stelle dann eine Gleichung auf.' : 'Jede der beiden Seitenlängen kommt zweimal vor. Stelle eine Gleichung für den halben Umfang auf.'],
+        loesung: [
+          trapez ? ['Beide parallelen Seiten zusammen:', `${u} - 2 \\cdot ${b} = ${x + lang}`] : ['Halber Umfang:', `${u} : 2 = ${x + lang}`],
+          ['Gleichung:', `${zwei} = ${x + lang}`],
+          ['Lösung:', `x = ${x}`],
+          `Die kürzere Seite ist ${x} cm lang.`,
+        ],
       };
     },
     'wahre-aussage': (r) => {
@@ -354,13 +371,17 @@ export const m08rau01 = familie('M08-RAU-01', 'RS-M8-LB2', 8, [
       };
     },
     'pyramide-hoehe': (r) => {
-      const [a, h] = [2 * r.int(2, 5), r.int(5, 12)];
+      const [n, d] = r.pick(Q);
+      const [a, b, h] = [d * r.int(2, 4), d * r.int(2, 4), d * r.int(2, 5)];
+      const kurz = (l: number): number => (l * n) / d;
+      const T = (x: number, y: number, w: number): string => `Seite AB: ${x} cm, Seite BC: ${y} cm, Höhe: ${w} cm`;
       return {
-        params: { a, h },
-        text: `Eine Pyramide mit quadratischer Grundfläche (Seitenlänge ${a} cm) ist ${h} cm hoch. Sie wird im Schrägbild mit q = 0,5 und ω = 45° gezeichnet. Wie lang wird die Höhe gezeichnet? Gib die Länge in Zentimetern an.`,
-        antwort: zahl(h),
-        tipps: ['Die Höhe steht senkrecht auf der Grundfläche.', 'Strecken, die senkrecht nach oben verlaufen, werden nicht verkürzt.'],
-        loesung: ['Die Höhe verläuft senkrecht nach oben und wird in wahrer Länge gezeichnet.', `Sie ist im Schrägbild ${h} cm lang.`],
+        params: { n, d, a, b, h },
+        text: `Die Grundfläche einer Pyramide ist das Rechteck ABCD. Die Seite AB ist ${a} cm lang, die Seite BC ${b} cm. Die Pyramide ist ${h} cm hoch. Im Schrägbild liegt AB auf der Schrägbildachse. Welche Längen zeichnest du?`,
+        formel: `q = ${bruchTex(n, d)}, \\quad \\omega = 45^\\circ`,
+        antwort: waehleText(T(a, kurz(b), h), [T(a, kurz(b), kurz(h)), T(kurz(a), b, h), T(kurz(a), kurz(b), kurz(h))]),
+        tipps: ['Welche der drei Strecken verläuft senkrecht zur Schrägbildachse nach hinten?', 'Die Höhe steht senkrecht auf der Grundfläche. Strecken nach oben werden nicht verkürzt.'],
+        loesung: ['Die Seite AB liegt auf der Schrägbildachse und behält ihre Länge.', ['Nur BC verläuft nach hinten:', `${bruchTex(n, d)} \\cdot ${cm(b)} = ${cm(kurz(b))}`], `Die Höhe wird in wahrer Länge gezeichnet: ${h} cm.`],
       };
     },
   },
@@ -368,12 +389,13 @@ export const m08rau01 = familie('M08-RAU-01', 'RS-M8-LB2', 8, [
     verzerrungsmassstab: (r) => {
       const [n, d] = r.pick([[1, 2], [1, 3], [2, 3], [3, 4], [2, 5]] as const);
       const k = r.int(2, 5);
+      const l = r.pick([2, 3, 4, 5, 6].filter((m) => m !== k));
       return {
-        params: { n, d, k },
-        text: `Eine ${d * k} cm lange Kante verläuft nach hinten. Im Schrägbild ist sie ${n * k} cm lang. Bestimme den Verzerrungsmaßstab q als Bruch.`,
-        antwort: bruchwert(n, d),
-        tipps: ['Der Verzerrungsmaßstab vergleicht die gezeichnete Länge mit der wahren Länge.', 'Teile die gezeichnete Länge durch die wahre Länge und kürze.'],
-        loesung: [['Verzerrungsmaßstab:', `q = ${gekuerzt(n * k, d * k)}`]],
+        params: { n, d, k, l },
+        text: `Eine ${d * k} cm lange Kante eines Prismas verläuft nach hinten. Im Schrägbild ist sie ${n * k} cm lang. Eine andere Kante nach hinten ist im selben Schrägbild ${n * l} cm lang. Berechne ihre wahre Länge in Zentimetern.`,
+        antwort: zahl(d * l),
+        tipps: ['Bestimme zuerst den Verzerrungsmaßstab q aus der ersten Kante: gezeichnete Länge durch wahre Länge.', 'Teile dann die gezeichnete Länge der zweiten Kante durch q.'],
+        loesung: [['Verzerrungsmaßstab:', `q = ${gekuerzt(n * k, d * k)}`], ['Wahre Länge:', `${cm(n * l)} : ${bruchTex(n, d)} = ${cm(d * l)}`]],
       };
     },
     'kanten-im-bild': (r) => {

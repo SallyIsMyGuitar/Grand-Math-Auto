@@ -207,6 +207,7 @@ export function validateSpecShape(raw: unknown): string[] {
       }
       if (d['channel'] === undefined || d['channel'] === 'keiner') errors.push(`${label}: "collider" ohne Kollisionskanal ist wirkungslos ("channel" setzen)`);
     }
+    if (d['motiv'] !== undefined && (d['kind'] !== 'kulisse' || !isStr(d['motiv']))) errors.push(`${label}: "motiv" ist nur als Text bei der Art kulisse erlaubt`);
     if (d['variant'] !== undefined && (!isNum(d['variant']) || !Number.isInteger(d['variant']) || d['variant'] < 0 || d['variant'] > 9)) errors.push(`${label}: "variant" muss eine ganze Zahl von 0 bis 9 sein`);
   });
   list(raw, 'places', errors, (pl, label) => {
@@ -408,7 +409,7 @@ function semanticChecks(spec: WorldSpecV2, providers: readonly Provider[], g: De
     checkInside(d.id, d.rect);
     for (const t of trafficSurfaces) if (overlaps(d.rect, t.rect)) errors.push(`Ausstattung ${d.id} überlappt ${t.id}`);
     for (const b of buildings) if (overlaps(d.rect, b.rect)) errors.push(`Ausstattung ${d.id} überlappt Gebäude ${b.id}`);
-    for (const t of solidTerrain) if (overlaps(d.rect, t.rect) && !(t.kind === 'wasser' && WASSER_AUSSTATTUNG.includes(d.kind))) errors.push(`Ausstattung ${d.id} liegt auf der festen Fläche ${t.id}`);
+    for (const t of solidTerrain) if (overlaps(d.rect, t.rect) && !(t.kind === 'wasser' && WASSER_AUSSTATTUNG.includes(d.kind)) && !(d.kind === 'kulisse' && (d.channel ?? 'keiner') === 'keiner')) errors.push(`Ausstattung ${d.id} liegt auf der festen Fläche ${t.id}`);
     for (const p of spec.props ?? []) if (overlaps(d.rect, p.rect)) errors.push(`Ausstattung ${d.id} überlappt das Objekt ${p.id}`);
     for (const b of barrierParts) if (overlaps(d.rect, b.rect)) errors.push(`Ausstattung ${d.id} überlappt die Poller-Linie ${b.id}`);
     const dx = Math.max(d.rect.x - sx, 0, sx - (d.rect.x + d.rect.w));

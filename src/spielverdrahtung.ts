@@ -9,12 +9,13 @@ import { missionRecipes } from './missions/definitions';
 import { raumZielpunkt, SpezialMotor, type Ortsangabe, type Spezialmission, type Zielpunkt } from './missions/spezial';
 import { spezialmissionen } from './missions/spezialKatalog';
 import { spezialmissionenWelten } from './missions/spezialWelten';
+import { geschichten } from './missions/geschichten';
 import type { MissionRecipe } from './missions/types';
 import { ortVonZugang, zugangsRezepte } from './missions/zugang';
 import { ALLE_LEHRKRAEFTE, RAETSEL_ORTE, type ProgressStore, type TeacherId } from './progress';
 
-/** Spezialmissionen aller vier Welten. */
-export const ALLE_SPEZIALMISSIONEN: readonly Spezialmission[] = [...spezialmissionen, ...spezialmissionenWelten];
+/** Spezialmissionen aller vier Welten und weitere Geschichten (GE-1). */
+export const ALLE_SPEZIALMISSIONEN: readonly Spezialmission[] = [...spezialmissionen, ...spezialmissionenWelten, ...geschichten];
 
 export interface VerdrahtungsOptionen {
   readonly recipes?: readonly MissionRecipe[];
@@ -62,7 +63,10 @@ export function spielVerdrahten(core: GameCore, progress: ProgressStore, optione
     progress.recordMission({ providerId: e.providerId, stage: e.mission.stage, xp: e.evaluation.xp, star: e.evaluation.star });
   });
   const offSpezial = spezial.onMeldung((m) => {
-    if (m.art === 'abgeschlossen') progress.completeSpecialMission(m.mission.lehrkraft);
+    if (m.art === 'abgeschlossen') {
+      if (m.mission.geschichte) progress.completeGeschichte(m.mission.geschichte);
+      else progress.completeSpecialMission(m.mission.lehrkraft);
+    }
     syncRaeume();
   });
   // SM-E1: Besondere Räume sind verschlossen, bis ihr Ort entdeckt ist; eine Spezialmission, deren Schritt hineinführt,

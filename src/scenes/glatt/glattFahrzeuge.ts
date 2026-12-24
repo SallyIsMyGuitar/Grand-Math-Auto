@@ -5,6 +5,7 @@
  */
 import Phaser from 'phaser';
 import { canvasTextur } from '../canvasTextur';
+import { nurImAusschnitt, umkreis } from '../sichtpruefung';
 import {
   FAHRZEUG_AUFLOESUNG, GLATT_FAHRZEUGE, KLEINWAGEN_LACKE, KLEINWAGEN_LACK_NAMEN, SCHATTEN_VERSATZ, glattLackIndex, rahmenGroesse,
   STANDARD_FAHRER, zeichneFahrzeug, zeichneSchatten, type FahrerAussehen, type GlattFahrzeugArt, type Zeichenflaeche,
@@ -54,6 +55,9 @@ export function ensureGlattFahrzeuge(scene: Phaser.Scene): void {
   }
 }
 
+/** Größter Abstand vom Mittelpunkt zum Fahrzeugrand (Bus, Traktor mit Gerät), großzügig gerundet (px). */
+const REICHWEITE = 90;
+
 /** Ein Fahrzeug im glatten Stil: Karosserie und Schatten als zwei Bilder, Bildwahl nach Art (Fahrrad mit/ohne Fahrer). */
 export class GlattFahrzeug {
   readonly body: Phaser.GameObjects.Image;
@@ -63,8 +67,9 @@ export class GlattFahrzeug {
   constructor(private readonly scene: Phaser.Scene, art: GlattFahrzeugArt, private readonly lack: number, depth = FAHRZEUG_TIEFE) {
     ensureGlattFahrzeuge(scene);
     this.art = art;
-    this.schatten = scene.add.image(0, 0, schattenBild(art)).setScale(1 / S).setDepth(depth === FAHRZEUG_TIEFE ? SCHATTEN_TIEFE : depth - 0.1);
-    this.body = scene.add.image(0, 0, this.bild(art)).setScale(1 / S).setDepth(depth);
+    // Gezeichnet wird nur im Ausschnitt; auf der Karte fahren und parken Dutzende Fahrzeuge.
+    this.schatten = nurImAusschnitt(scene.add.image(0, 0, schattenBild(art)).setScale(1 / S).setDepth(depth === FAHRZEUG_TIEFE ? SCHATTEN_TIEFE : depth - 0.1), umkreis(REICHWEITE));
+    this.body = nurImAusschnitt(scene.add.image(0, 0, this.bild(art)).setScale(1 / S).setDepth(depth), umkreis(REICHWEITE));
   }
 
   private bild(art: GlattFahrzeugArt): string {

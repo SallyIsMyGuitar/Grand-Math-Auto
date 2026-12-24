@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/src/ui/styles.css" />
     <link rel="stylesheet" href="/src/ui/spielsystem.css" />
     <link rel="stylesheet" href="/src/ui/hud-modern.css" />
+    <link rel="stylesheet" href="/src/ui/ladebildschirm.css" />
   </head>
   <body>
     <div id="app">
@@ -21,7 +22,15 @@
       <div id="game"></div>
       <div id="hud"></div>
     </div>
-    <noscript>Für Grand Math Auto wird JavaScript benötigt.</noscript>
+    <!-- LB-1: sichtbar, bis das Programm geladen ist; danach beim Betreten einer Welt (src/ui/ladebildschirm.ts) -->
+    <div id="laden" class="laden" data-testid="laden">
+      <p class="laden-titel">Grand Math Auto</p>
+      <p class="laden-text" data-laden="text" role="status">Das Spiel wird geladen</p>
+      <div class="laden-balken" role="progressbar" aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="laden-fuellung"></div></div>
+      <p class="laden-prozent" data-laden="prozent" aria-hidden="true">0 %</p>
+      <button type="button" class="laden-neu" data-laden="neu" hidden>Neu laden</button>
+    </div>
+    <noscript><style>#laden { display: none; }</style>Für Grand Math Auto wird JavaScript benötigt.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

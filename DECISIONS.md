@@ -1989,10 +1989,68 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | OA-F1 | Der Game Director hat die 62 Ortsaufgaben samt der vier getauschten Familien am 23.12.2026 anhand der Prüfvorlage **abgenommen** („Alles abgenommen, merge bei grüner CI“). Der Status der Kompetenzen in `CURRICULUM.md` ändert sich dadurch nicht. | `PRUEFVORLAGE_ORTSAUFGABEN.md`, `TASKS.md` |
 | DP-E1 | **Von Claude vorgeschlagen, vom Game Director am 23.12.2026 abgenommen** („ja“): Herr Zins in Achsenburg bekommt die Geschichte „Die geschenkte Kiste“ (fünf Kisten zum Preis von vier sind 20 Prozent Ersparnis, nicht 25). Grund: „Rauf und runter“ doppelte die Pointe von „Zwanzig rauf, zwanzig runter“ (Herr Komma, Termstadt). | `spezialWelten.ts`, `PRUEFVORLAGE_WELTEN34.md` |
 
+## Termstadt spürbar beleben (TB, 24.12.2026, Game Director)
+| Nr. | Entscheidung | Fundstelle |
+|---|---|---|
+| TB-A1 | Auftrag des Game Directors vom 24.12.2026, die Welten je Stadtabschnitt lebhafter zu machen, bei gleich flüssigem Spiel. Skizze für Termstadt mit „Go“ freigegeben: TB-1 x-Platz und Altstadt, TB-2 Volksfest im Ostteil des Auwaldparks, TB-3 Bahnhofsviertel, TB-4 Badesee und Stadion, TB-5 Neubausiedlung, TB-6 Hafen und Burgberg. Reine Kulisse ohne neue Aufgaben. | `LEBENDIGE_WELT.md` 16 |
+| TB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** vier Blumenkübel und drei Bänke auf dem x-Platz weichen Marktständen und Cafétischen; Personen mit festem Platz sind nicht ansprechbar. | `src/leben/kulissenTermstadt.ts`, `src/scenes/leben/kulissenView.ts` |
+| TB-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Fahrgeschäfte sind nicht betretbar; auf dem Festgelände entfallen die Parkbäume, zwei Bänke rücken in den Westteil. | `src/leben/kulissenTermstadt.ts`, `src/leben/wahrzeichen.ts` |
+| TB-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Taxis sind Kulisse und nicht fahrbar; der Bahnhofsgarten wird mitgestaltet. | `src/leben/kulissenTermstadt.ts` |
+| TB-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Publikum steht südlich außerhalb des Zauns, damit das Fußballspiel frei bleibt; das Volleyballfeld liegt östlich des Sees. | `src/leben/kulissenTermstadt.ts` |
+| TB-5 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Bagger ist Kulisse und nicht fahrbar; Kinder sind verkleinerte Figuren. | `src/leben/kulissenTermstadt.ts` |
+| TB-6 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Gabelstapler und Lastwagen sind Kulisse, stehen fest und sind nicht fahrbar; das Ritterlager kommt ohne Waffen aus. | `src/leben/kulissenTermstadt.ts` |
+| TB-7 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** gilt für alle Welten; am Aussehen ändert sich nichts. | `src/leben/kulissenTermstadt.ts` |
+
 ## iPad-Test der Vorabfassung (24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
 | IP-F1 | Der Game Director hat die Vorabfassung `1.0.0-rc.1` auf dem iPad getestet: „iPad Tests waren gut“ (24.12.2026). Damit gelten die offenen iPad-Prüfpunkte aus `RELEASE_CHECKLISTE.md` Abschnitt 3 und `TASKS.md` als erledigt. Die Rückmeldung ist pauschal; Einzelbefunde, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Gestalterische Abnahmen, Praxistest mit Klassen sowie Datenschutz und Recht bleiben offen. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
+
+## Wurzelburg je Stadtabschnitt beleben (24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| WL-A0 | Auftrag des Game Directors vom 24.12.2026: Jede Spielwelt Abschnitt für Abschnitt ansehen und lebhafter machen, Jahrmarkt mit Fahrgeschäften, belebte Plätze; bei den Welten 2 bis 4 darf mehr geändert werden, Laden und Bildrate bleiben flüssig, lieber kleine Merges. Hier: Welt 4 in den Paketen WL-1 bis WL-6. | `LEBENDIGE_WELT.md` 14 |
+| WL-A1 | Technik, **von Claude gewählt**: Ruhende Kulissen werden in die Kartenkacheln gemalt, bewegte Szenen bei der ersten Sichtbarkeit gebaut. Keine Bilddateien. Mathematik, Aufträge und Wege bleiben unverändert. | `src/scenes/chunks/kulissen/`, `src/scenes/leben/wurzelburg/` |
+
+## Anforderungsniveau Wurzelburg (NW-1, 24.12.2026)
+Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben in Welt 2, 3 und 4 dem Niveau der Altersstufe entsprechen. Hier Welt 4 (Zielgruppe Jahrgangsstufe 10, Grundwissen 5 bis 9). **Nichts davon ist fachlich freigegeben.**
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| NW-A1 | Befund: Die Familien `M09` passen inhaltlich zu Jahrgangsstufe 9 und zum gemeinsamen Stoff beider Wahlpflichtfächergruppen (N23, WK-E1). Zu leicht waren die 44 Aufträge der Personen und die acht Rätselorte (nur Familien der Jahrgangsstufen 5 und 6, Niveau 1) sowie Anteile in den Aufträgen von sechs Lehrkräften. | `PRUEFVORLAGE_ORTSAUFGABEN.md` |
+| NW-E1 | **Von Claude entschieden (vorläufig):** Personen und Rätselorte in Wurzelburg stellen nur Aufgaben der Jahrgangsstufen 7 bis 9, mindestens eine Familie je Ort aus 8 oder 9. Das ändert die in OA-F1 abgenommenen Texte für Welt 4; neun Auftragstitel und elf Begrüßungen sind an das neue Thema angepasst. | `orteWelten.ts`, `koennenWelten.ts`, `katalogWurzelburg.ts`, `src/progress/orteWelten.ts` |
+| NW-E2 | **Von Claude entschieden (vorläufig):** Die Aufträge und Spezialmissionen von Frau Bruchmann, Frau Maß, Frau Zirkel, Herrn Zins, Frau Kehrwert und Frau Raute enthalten statt der Familien aus 5 und 6 solche aus 7. Die Geschichten bleiben, zwei Schritte sind sprachlich angepasst. | `welten34Recipes.ts`, `spezialWelten.ts` |
+| NW-E3 | **Von Claude entschieden (vorläufig):** Quadratzahlen bleiben ohne Taschenrechner im bekannten Bereich: pythagoreische Tripel ohne 26, 29 und 34, Raumdiagonalen bis 20 cm. Das setzt W34-E3 um. | `bau.ts`, `m09Geometrie.ts` |
+| NW-E4 | **Von Claude entschieden (vorläufig):** Zu einfache oder unrealistische Varianten geändert (`leiter` mit glaubhaften Längen, `radius-gesucht` nur noch aus dem Flächeninhalt) und sechs Varianten ergänzt, darunter Hypotenuse als Wurzelterm, Winkel aus einem Seitenverhältnis und Tarifvergleich mit linearen Funktionen. Vernetzend eingestuft sind `raute-diagonalen`, `flaeche-aus-umfang` und `tarife-vergleichen`. | `CURRICULUM_WURZELBURG.md` 8, `stufenRecipes.ts` |
+
+## Zahlenheim behutsam weiter belebt (ZB, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| ZB-A1 | Auftrag des Game Directors vom 24.12.2026: jede Welt Abschnitt für Abschnitt ansehen, Markt- und Stadtplätze immersiver, dabei flüssig wie bisher. „Die Welt 1 passt im Großen und Ganzen schon, da wirklich nur sehr klein, sehr wohl dosiert vorgehen.“ Kleine PRs je Abschnitt. | `LEBENDIGE_WELT.md` 15 |
+| ZB-1 | Umsetzung Altstadt, **zur Abnahme**. **Von Claude entschieden:** Marktwaren, sprudelnder Brunnen, Wimpelketten, zwei Schirme der Eisdiele und ein Maibaum auf dem Kirchplatz; keine zusätzlichen Personen (W-E1), keine neue Kollision. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |
+| ZB-2 | Umsetzung Freizeit und Schulviertel, **zur Abnahme**. **Von Claude entschieden:** Stadtparkteich und Sprungturm standen im Abenteuerbuch, waren in der Welt aber nicht vorhanden; beide sind ergänzt. Der Teich ersetzt drei Bäume und ist fest. Hüpfkästchen auf dem Schulhof, zwei Schirme im Freibad. | `src/world/maps/zahlenheim/plaetze.ts`, `src/leben/akzente.ts` |
+| ZB-3 | Umsetzung Gewerbegebiet und grüner Ortsrand, **zur Abnahme**. **Von Claude entschieden:** Grenzstein (Aufschrift „17 89“, frei erfunden) und Frosch nach den vorhandenen Texten des Abenteuerbuchs, dazu Fernrohr, Schilf, Hühner, Strohballen und Einkaufswagen. Die Hühner sind nicht ansprechbar. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |
+
+## Weitere Geschichten (GE-1, 24.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| GE-A1 | Auftrag des Game Directors vom 24.12.2026: „Füge außerdem noch mehr solche Geschichten wie die geschenkte Kiste in den Spielwelten ein.“ Zahlenheim „nur sehr klein, sehr wohl dosiert“, kleine Merges. | Ein PR je Welt |
+| GE-E1 | **Von Claude entschieden, zur Abnahme:** Die Geschichten ersetzen nichts, sondern kommen dazu: höchstens eine weitere je Lehrkraft, frei nach deren Spezialmission, einmalig 50 XP. Sie zählen nicht für das Meisterabzeichen, damit erreichte Abzeichen gültig bleiben. Umfang: 2 in Zahlenheim, je 4 in den Welten 2 bis 4. | `src/missions/geschichten.ts`, `SPIELSYSTEM.md` 7.10 |
+| GE-E2 | **Von Claude entschieden, zur Abnahme:** Speicherung in Codeversion 5 über das bisher reservierte Inhaltsbit 90 mit 20 Bit (je Welt fünf feste Plätze), ohne neue Codeversion. Alte Codes bleiben ladbar. Einen Code mit Geschichten kann eine ältere Fassung des Spiels nicht laden. | `src/progress/code.ts`, `SPIELSYSTEM.md` 4.2 |
+| GE-E3 | Aufgaben nur aus den Familien der Stufe 1 der jeweiligen Lehrkraft, keine neuen Generatoren. Die Texte sind vor der Abnahme im Code angeboten (wie W2-E10); wirksam wird das erst mit dem Merge-Go. Nichts ist fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
+| GE-F1 | Game Director am 24.12.2026: „Entscheide alles Merge alles in einer sinnvollen Reihenfolge und Deploye“. Merge-Go für alle vier Pakete; GE-E1 bis GE-E3 gelten damit wie umgesetzt. Texte und Mathematik der Geschichten sind damit **nicht** fachlich freigegeben. | `PRUEFVORLAGE_GESCHICHTEN.md` |
+
+## Anforderungsniveau Achsenburg (NA, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| NA-A1 | Auftrag des Game Directors vom 24.12.2026: prüfen, „ob die Aufgaben in Welt 2, 3 und 4 auch wirklich dem Niveau der Altersstufe der Kinder entspricht“. Hier Achsenburg; Termstadt und Wurzelburg laufen getrennt. | `TASKS.md` |
+| NA-E1 | **Von Claude entschieden (vorläufig):** Maßstab sind die Beispiele der „Grundlegenden Inhalte 8“ (II/III) für die Zielgruppe Jgst. 9 mit Grundwissen 5 bis 8. Niveau 1 ist eine Grundaufgabe der Jgst. 8 mit mindestens einem echten Rechenschritt, Niveau 2 und 3 erreichen die Beispiele. Umfang (N23, WK-E1) und Lösbarkeit ohne Taschenrechner bleiben. | `CURRICULUM_ACHSENBURG.md` |
+| NA-E2 | **Von Claude entschieden (vorläufig):** In Lehrkraft-Aufträgen und Spezialmissionen entfallen Familien der Jgst. 5 und 6. Ersatz: Ziffer `M07-POT-02`, Bruchmann `M07-ALG-04`, Komma `M07-PRO-01`, Winkel und Raute `M07-WIN-02`, Zufall `M08-HFK-01`, Zirkel `M07-ORT-02`, Kehrwert `M07-IND-01`, Gerade `M08-FKT-01`; ersatzlos bei Pfeil und Zins; Maß zusätzlich `M07-DET-01`. Bewusst behalten: `M06-GEO-02` bis `M06-GEO-04` (Maß) und `M06-GEO-06` (Kubik) als Grundlage für Vierecke und Schrägbilder. | `welten34Recipes.ts`, `spezialWelten.ts` |
+| NA-E3 | **Von Claude geändert, nicht freigegeben:** Terme und Gleichungen. `POT-01` klammer-mal-potenz, exponent-gesucht, fehlender-faktor, neu negativer-exponent; `ALG-01` plusklammer, minusklammer, zwei-variablen, klammer-in-klammer, vereinfachen-und-einsetzen; `GLE-01` produkt-von-summen, grundmenge, mit-binomischer-formel, sonderfall; `BIN-01` ausmultiplizieren, summen-multiplizieren, variable-ausklammern, koeffizient-gesucht; `BIN-02` faktorisieren, neu hohe-potenzen; `EXT-01` extremwert-ablesen, art-des-extremwerts, ergaenzung-mit-faktor, groesste-flaeche; `BRG-01` definitionsmenge, einfache-bruchgleichung, definitionsmenge-zwei-nenner, zwei-nenner. | `m08Algebra.ts` |
+| NA-E4 | **Von Claude geändert, nicht freigegeben:** Funktionen und Daten. `FKT-01` funktionswert, x-gesucht, wertemenge, vorschrift-zur-tabelle, indirekte-zuordnung; `GER-01` orthogonal; `DAT-01` tafel-ergaenzen (vorher tafel-ein-schritt), tafel-anteil (vorher tafel-zwei-schritte), baum-mit-haeufigkeiten mit gezeichnetem Baumdiagramm, gewinnchance; `HFK-01` relativ-als-bruch, relativ-in-prozent, absolut-aus-prozent, zwei-serien. Baumdiagramme mit langen Beschriftungen haben breitere Spalten. | `m08Funktionen.ts`, `svgZusatz.ts` |
+| NA-E5 | **Von Claude geändert, nicht freigegeben:** Geometrie. `DRE-02` dritter-winkel-zuerst; `VIE-01` teildreiecke, winkel-trapez, seite-aus-umfang; `RAU-01` pyramide-hoehe, verzerrungsmassstab. | `m08Geometrie.ts` |
+| NA-M1 | Merge-Auftrag des Game Directors vom 24.12.2026 („Entscheide alles Merge alles in einer sinnvollen Reihenfolge und Deploye“) für NA-1 und NA-E6. Das ist **keine** fachliche Abnahme der geänderten Aufgaben. | `TASKS.md` |
+| NA-E6 | **Von Claude geändert, nicht freigegeben:** Die 40 Personen in Gebäuden stellen je eine Familie der Jgst. 5/6 (mit bisheriger Einkleidung) und eine der Jgst. 7/8, auf Niveau 1. 14 Auftragstitel sind angepasst. Die sechs Rätselorte enthalten je eine Aufgabe der Jgst. 7/8. | `katalogAchsenburg.ts`, `koennenWelten.ts`, `orteWelten.ts`, `PRUEFVORLAGE_ORTSAUFGABEN.md` |
 
 ## Anforderungsniveau Termstadt (AT, 24.12.2026)
 Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2 bis 4 dem Niveau der Altersstufe entsprechen. Umsetzung für Termstadt durch Claude nach Prüfung aller 24 Familien `M07-…` gegen die Fachlehrpläne 7 (I und II/III) und die Grundlegenden Inhalte 7 (abgerufen am 24.12.2026). **Noch nicht abgenommen**; für die geänderten Varianten gelten FF-F4 und LA-F1 bis zur Abnahme nicht.
@@ -2003,3 +2061,20 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | AT-E2 | Rechenschritt statt Ablesen (wie AN-E5): Punkt verschieben mit negativen Koordinaten; Umfang oder Flächeninhalt des Bildrechtecks (`bildrechteck` ersetzt `bildstrecke`); Winkelhalbierendenpaar in zwei Schritten oder über w₁ ⊥ w₂; Umkreis und Inkreis über ein Teildreieck; Koeffizient nur mit ±1 oder negativer Zahl, dazu `gleichartig-erkennen`; bei der indirekten Proportionalität steht die Antwort nicht mehr im Text. | `termstadt/vektoren.ts`, `ortslinien.ts`, `terme.ts`, `zuordnungen.ts`, `ergaenzungen.ts` |
 | AT-E3 | Ohne Taschenrechner (E-07): Kapital aus dem Endbetrag nur mit ganzen Prozentsätzen. | `termstadt/zuordnungen.ts` |
 | AT-E4 | Kontexte (wie AN-E6): „Jugendliche“ statt „Kinder“, Klasse 7a statt 5a, Turnhalle schmücken höchstens 12 Stunden, Ablenker „Endbetrag“ statt „Kontonummer“. | `termstadt/daten.ts`, `zuordnungen.ts` |
+
+## Ladebildschirm (LB, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LB-A1 | Auftrag des Game Directors vom 24.12.2026: „Bau einen Ladebildschirm vielleicht am Anfang ein. Man weiß nämlich dann nicht genau, wie weit das ist.“ | LB-1 |
+| LB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Balken zeigt erreichte Schritte statt geschätzter Zeit: beim Öffnen die empfangenen Bytes des Programms, beim Betreten einer Welt Karte, Bilder und erstes Bild. Keine künstliche Wartezeit und kein Weltbild, weil die Bilder der Weltenauswahl für die Welten 2 bis 4 noch Motive aus Zahlenheim zeigen. | `scripts/viteLadeanzeige.ts`, `src/ui/ladebildschirm.ts` |
+
+## Achsenburg je Stadtabschnitt beleben (AL, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AL-A1 | Auftrag des Game Directors vom 24.12.2026: Stadtabschnitte der Welten 2 bis 4 immersiver und lebhafter, flüssig wie bisher, kleine PRs. Skizze für Achsenburg mit fünf Paketen vorgelegt, per Karte „Go für alle fünf Pakete“: AL-1 Jahrmarkt und Messe, AL-2 Altstadt und Bahnhof, AL-3 Burgberg und Weinberge, AL-4 Park, Sport und Baggersee, AL-5 Gitterviertel und Gewerbe. Die Fahrgeschäfte sind Kulisse, keine Mitfahrt. | `LEBENDIGE_WELT.md` 17 |
+| AL-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Statisten zählen wie der Festbesuch (IM-3) nicht zum Fußgängerbudget und sind nicht ansprechbar. | `src/world/maps/achsenburg/belebung/`, `src/scenes/leben/kulissenView.ts` |
+| AL-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Wochenmarkt ist Kulisse ohne ansprechbare Verkäuferinnen und Verkäufer, damit keine neuen Aufträge entstehen. | `belebung/altstadt.ts` |
+| AL-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Am Winzerhof wird ein „Traubenfest“ mit Traubensaft gefeiert statt eines Weinfests, weil das Spiel sich an Kinder richtet. | `belebung/burgberg.ts` |
+| AL-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Die Spielstandtafel am Sportplatz zeigt fest 2 : 1 und ist nicht mit dem Fußballspiel verbunden. Tore und Spielfläche der Bühne sind begehbar, damit keine Wege zugehen. | `belebung/freizeit.ts` |
+| AL-5 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Vorgärten liegen direkt an der Hauswand und sind begehbar, damit auf den schmalen Grünstreifen niemand hängen bleibt. | `belebung/ostviertel.ts` |
+| AT-E5 | Die 27 Personen in den Gebäuden stellten nur Grundwissen 5/6 auf Niveau 1 (W-E3). Jetzt stammt je Person eine Aufgabenart aus 5/6 und eine aus der Jahrgangsstufe 7, ebenfalls Niveau 1 und zum Ort eingekleidet; W-E3 gilt insoweit nicht mehr. 13 Auftragstitel sind angepasst. Die Mischung hat der Koordinator gewählt, nachdem der Game Director am 24.12.2026 offene Entscheidungen und Merges übertragen hat („Entscheide alles Merge alles in einer sinnvollen Reihenfolge und Deploye“). Das ist **keine fachliche Abnahme** der Aufgaben. | `orteTermstadt.ts`, `koennenTermstadt.ts`, `szenen/katalogTermstadt.ts` |

@@ -95,6 +95,7 @@ test.describe('Regulärer Produktions-Build', () => {
   test('Testansicht des Aufgabenoverlays ist im Produktions-Build nicht enthalten', async ({ page, request }) => {
     // vite preview liefert für unbekannte Pfade die Startseite aus (SPA-Fallback); entscheidend ist, dass die Testansicht fehlt.
     await page.goto(`${PROD}/overlay-test.html`);
+    await expect(page.getByTestId('weltenauswahl')).toBeVisible(); // LB-1: erst dann stehen die Skripte im Dokument
     await expect(page.locator('#ov-form')).toHaveCount(0);
     await expect(page.locator('[data-ov="root"]')).toHaveCount(0);
     expect(await page.evaluate(() => '__gmaOverlay' in window)).toBe(false);

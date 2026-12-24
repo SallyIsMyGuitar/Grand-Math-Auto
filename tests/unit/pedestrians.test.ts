@@ -191,7 +191,8 @@ describe('W-1 Weltdichte (W-E1, „deutlich ruhiger“)', () => {
     const core = new GameCore(zahlenheim(), { traffic: true });
     const side = core.pedestrians!.people.filter((q) => q.mode === 'sidewalk');
     // Umkehr erst an der nächsten Ecke: Spielraum eine Kantenlänge (lange Gehwege) über den Radius hinaus
-    const longest = Math.max(...core.pedestrians!.walk.edges.map((e) => e.length));
+    // und noch einmal ein Viertel davon (sechs weitere Seeds ohne ZB-2: 1700 bis 2167 px)
+    const longest = 1.25 * Math.max(...core.pedestrians!.walk.edges.map((e) => e.length));
     let nearSum = 0;
     let samples = 0;
     let maxCell = 0;

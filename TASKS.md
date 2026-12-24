@@ -7,6 +7,9 @@ Stand: 24.12.2026
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
+| Anforderungsniveau Termstadt (AT-E1 bis AT-E5) | Geänderte Aufgaben der Lehrkräfte und der 27 Gebäude-Personen anhand der beiden Vorher/Nachher-Vorlagen abnehmen | `DECISIONS.md`, Projektordner `niveau-termstadt/` |
+| Aufgabenniveau Achsenburg (NA-1) | 47 geänderte Aufgabenformen und zwölf Lehrkraft-Aufträge fachlich abnehmen; danach Personenaufträge in Gebäuden auf Stoff der Jgst. 7 und 8 umstellen (NA-O1) | Projektordner `niveau-achsenburg/`, `DECISIONS.md` NA |
+| Aufgabenniveau Achsenburg (NA-1) | 47 geänderte Aufgabenformen und zwölf Lehrkraft-Aufträge sowie die gemischten Personenaufträge und Rätselorte (NA-E6) fachlich abnehmen | Projektordner `niveau-achsenburg/`, `PRUEFVORLAGE_ORTSAUFGABEN.md`, `DECISIONS.md` NA |
 | Anforderungsniveau Termstadt (AT-E1 bis AT-E4) | Geänderte Aufgaben der Lehrkräfte anhand der Vorher/Nachher-Vorlage abnehmen | `DECISIONS.md`, Projektordner `niveau-termstadt/` |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
 | Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1, CR-F1) | `CURRICULUM.md` |
@@ -14,6 +17,7 @@ Stand: 24.12.2026
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
 | Spezialmissionen als Geschichten | Abläufe, Dialoge, Finale und Rückblicke der acht Geschichten abnehmen (SG-E1 bis SG-E5); danach Generatorszenen an den Aufgabenschritten setzen (SG-E6) | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |
+| Weitere Geschichten (GE-1) | Texte, Dialogzahlen und Auflösungen abnehmen; 50 XP und Freischaltung nach der Spezialmission bestätigen (GE-E1 bis GE-E3) | `PRUEFVORLAGE_GESCHICHTEN.md` |
 | Figurenauswahl | Farbpalette und neue Frisur „Stacheln“ abnehmen | `SPIELSYSTEM.md` 9b, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
 | NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
@@ -37,9 +41,22 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme BE-1 bis BE-3 | Traktor, Tiere, Tiersätze, Zug, Vögel, Kleinanimationen ansehen (Texte der Begebenheiten BE-4 abgenommen, BE-F1) | `LEBENDIGE_WELT.md` 12 |
+| Abnahme ZB-1 | Marktwaren, Brunnen, Wimpel, Schirme und Maibaum in der Altstadt Zahlenheims ansehen | `LEBENDIGE_WELT.md` 15 |
+| Abnahme ZB-2 | Stadtparkteich, Sprungturm, Schirme und Hüpfkästchen in Zahlenheim ansehen | `LEBENDIGE_WELT.md` 15 |
+| Abnahme ZB-3 | Weiher, Hühner, Grenzstein, Fernrohr und Einkaufswagen in Zahlenheim ansehen | `LEBENDIGE_WELT.md` 15 |
 | Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen | `LEBENDIGE_WELT.md` 13 |
 | Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen | `LEBENDIGE_WELT.md` 13.2 |
+| Abnahme AL-1 bis AL-5 | Alle Stadtabschnitte in Achsenburg ansehen, Bildrate auf dem iPad | `LEBENDIGE_WELT.md` 17 |
 | Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen | `LEBENDIGE_WELT.md` 13.3 |
+| Abnahme WL-1 bis WL-6 | Belebte Stadtabschnitte Wurzelburgs ansehen, Bildrate auf dem iPad prüfen (Kirmes, Wurzelplatz, Strandbad) | `LEBENDIGE_WELT.md` 14 |
+| Abnahme LB-1 | Ladebildschirm auf dem iPad ansehen (Safari, erster Aufruf ohne Cache) | `DECISIONS.md` LB |
+| Abnahme TB-1 | Termstadt: Markt auf dem x-Platz, Kirchhof und Hinterhof ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 16.1 |
+| Abnahme TB-2 | Termstadt: Volksfest im Auwaldpark ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 16.2 |
+| Abnahme TB-3 | Termstadt: Bahnsteig, Bahnhofplatz, Taxistand und Bahnhofsgarten ansehen | `LEBENDIGE_WELT.md` 16.3 |
+| Abnahme TB-4 | Termstadt: Strand, Volleyball, Eiswagen und Tribünen ansehen | `LEBENDIGE_WELT.md` 16.4 |
+| Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `LEBENDIGE_WELT.md` 16.5 |
+| Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `LEBENDIGE_WELT.md` 16.6 |
+| Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `LEBENDIGE_WELT.md` 16.7 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt
@@ -56,6 +73,8 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `PRUEFVORLAGE_WELTEN34.md` |
+| Aufgabenniveau Wurzelburg (NW-1) | Neue Aufgaben, Sachtexte, Auftragstitel und Begrüßungen fachlich abnehmen (NW-E1 bis NW-E4) | `DECISIONS.md` NW, `PRUEFVORLAGE_ORTSAUFGABEN.md`, `CURRICULUM_WURZELBURG.md` 8 |
+| Unbenutzte Szenen aufräumen | Szenen in `katalogWelten.ts`, die nur Wurzelburg verwendet hat, nach dem Merge der parallelen Änderungen entfernen | `katalogWurzelburg.ts` |
 | Porträts der zwölf neuen Lehrkräfte (optional) | Für 1.0 freigegeben (PP-F1); schönere Fassungen nach den Prompts können einzeln folgen | `docs/portraets/im5-portraet-prompts.md` |
 
 ## Organisation und Datenschutz

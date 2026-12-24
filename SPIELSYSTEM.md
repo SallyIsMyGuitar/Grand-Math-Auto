@@ -32,6 +32,7 @@ Ist-Stand, Zielkonzept und offene Punkte sind getrennt. Geplante Funktionen gelt
 | Aufgabe nach Korrektur oder Hinweis richtig | 5 · Stufe |
 | Aufgabe mit Musterlösung | 2 · Stufe |
 | Spezialmission abgeschlossen (einmalig) | 100 |
+| Weitere Geschichte abgeschlossen (einmalig, GE-1) | 50 |
 | Besonderer Ort entdeckt (einmalig) | 50 |
 | Freiwilliger Entdeckungsort entdeckt (einmalig) | 20 |
 | Erstes Tor der Spielfigur beim Fußballspiel (einmalig, FB-E1) | 30 |
@@ -69,7 +70,7 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 - Bitfolge Version 2: Version (8 Bit), XP (20 Bit, Obergrenze 1 048 575), Zahlenheim: 8 × (1 + 3 + 1) Bit Lehrkräfte, 12 Bit Orte, 4 Bit Auszeichnungen (Volltreffer, 3 reserviert); Prüfsumme CRC-16 über die Nutzdaten; zusammen 100 Bit = 20 Zeichen. Codes der Version 1 (ohne Auszeichnungsbits, bis 17.12.2026) werden weiter gelesen. Erweiterung für weitere Welten über eine neue Version.
 - Version 3 (BS-E1, `BELOHNUNGSSPIELE.md` 4): zusätzlich 8 Bit „Begebenheiten“ (BE-4: 6 Bit erledigte Begebenheiten in Katalogreihenfolge, 2 reserviert) und 4 × 2 Bit Medaillen; 120 Bit = 24 Zeichen in sechs Vierergruppen. Wird nur geschrieben, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt Version 2.
 - Version 4 (FA-E5): die 100 Bit der Version 3, dazu 18 Bit Spielfigur (Geschlecht 1, Frisur 3, Haut 2, Haar 3, Oberteil 3, Hose 3, Schuhe 3 Bit; Reihenfolge `FIGUR_FELDER`) und 4 reservierte Bit; 140 Bit = 28 Zeichen in sieben Vierergruppen. Wird nur bei einer eigenen Figur geschrieben; Codes der Versionen 1–3 laden die Standardfigur.
-- Version 5 (W2-E3): die 84 Bit der Version 2, 8 Inhaltsbits (Zusatz, Spielfigur, Termstadt, Achsenburg, Wurzelburg, Begebenheiten der Welten 2 bis 4, 2 reserviert), danach nur die angekündigten Teile: Zusatz 16 Bit wie Version 3, Spielfigur 18 Bit, Begebenheiten der Welten 2 bis 4 18 Bit (IM-4), je Welt Lehrkräfte × 5 Bit und Orte mit festen Plätzen (`WELT_PLAETZE`); auf volle Vierergruppen aufgefüllt. Nur bei Fortschritt außerhalb Zahlenheims; mit Termstadt 40 bis 48 Zeichen.
+- Version 5 (W2-E3): die 84 Bit der Version 2, 8 Inhaltsbits (Zusatz, Spielfigur, Termstadt, Achsenburg, Wurzelburg, Begebenheiten der Welten 2 bis 4, weitere Geschichten, 1 reserviert), danach nur die angekündigten Teile: Zusatz 16 Bit wie Version 3, Spielfigur 18 Bit, Begebenheiten der Welten 2 bis 4 18 Bit (IM-4), weitere Geschichten 20 Bit (GE-1, je Welt fünf Plätze), je Welt Lehrkräfte × 5 Bit und Orte mit festen Plätzen (`WELT_PLAETZE`); auf volle Vierergruppen aufgefüllt. Nur bei Fortschritt außerhalb Zahlenheims oder mit einer weiteren Geschichte; mit Termstadt 40 bis 48 Zeichen.
 - Darstellung in Crockford-Base32 (ohne I, L, O, U), Vierergruppen mit Bindestrich, Präfix `GMA`: z. B. `GMA-1A2B-…`. Eingabe toleriert Klein- und Großschreibung, Leerzeichen, fehlende Bindestriche sowie O→0 und I/L→1.
 - Prüfsumme erkennt Tippfehler; kein Manipulationsschutz (ohne Server ohnehin nicht möglich).
 - Unbekannte Version oder falsche Prüfsumme: verständliche Meldung, nichts wird übernommen.
@@ -178,6 +179,12 @@ Befund (19.12.2026): Der Schrittmotor lief in allen acht Missionen, aber der nä
 - **Finale (SG-E4):** `finale` erscheint nach dem letzten Schritt, sobald die Welt wieder läuft (nicht über der Ergebnisübersicht). `SpezialMotor.imFinale`: keine Zielmarken, kein Navi-Ziel, Auftragsleiste mit Schlusshinweis. Erst nach der letzten Zeile meldet der Motor `abgeschlossen` (100 XP, Einblendung `abschluss`).
 - **Rückblick (SG-E5):** `rueckblick` steht nach dem Abschluss im Abenteuerbuch beim Eintrag der Lehrkraft.
 - Aufgaben: 4 oder 5 je Mission aus den freigegebenen Stufe-1-Familien, je Schritt passend zur Szene gewählt; Einkleidung der Aufgabentexte folgt mit den Generatorszenen (SG-E6).
+
+### 7.10 Weitere Geschichten (GE-1, 24.12.2026, Entwurf)
+- `src/missions/geschichten.ts`: kurze Geschichten in der Art von „Die geschenkte Kiste“ mit einem naheliegenden Denkfehler, drei Schauplätzen, vier Aufgaben (Stufe 1 der Lehrkraft) und Finale. Gleicher Schrittmotor wie die Spezialmissionen, Kennzeichen `geschichte`.
+- Höchstens eine je Lehrkraft, angeboten im Dialog nach abgeschlossener Spezialmission (`SpezialMotor.dialogAngebot`); goldener Stern über der Lehrkraft und Einblendung weisen darauf hin. Anzeige „Geschichte: …“ statt „Spezialmission: …“.
+- Einmalig 50 XP (`XP_REWARD.geschichte`), Eintrag mit Rückblick im Abenteuerbuch, kein Einfluss auf das Meisterabzeichen.
+- Neue Geschichten: Kennung am Ende der Welt in `WELT_GESCHICHTEN` ergänzen (höchstens fünf je Welt, Teil des Spielstandscodes).
 
 ## 8. Meisterabzeichen (SP-8)
 Meisterabzeichen Zahlenheim, wenn alle acht Lehrkräfte entdeckt, alle 24 Sterne erworben, alle acht Spezialmissionen abgeschlossen und alle fünf besonderen Orte entdeckt sind (N26, N41, K-Q). Abgeleitet aus dem Fortschritt; Einblendung beim Erreichen.

@@ -52,15 +52,15 @@ describe('weiche Sperren: Daten und Ableitung', () => {
     expect(figureBarrierRects(map.figureBarriers!, 'fussgaenger')).toEqual([]); // Wiederverwendung später: Kanalwahl
   });
 
-  it('Fahrzeugkanal: 497 harte Collider + 8 Sperren = 505; Fußgängerkanal 479 (VL-E2: Ausstattung der Freiflächen)', () => {
-    expect(rectsOf(vehicleHardColliders(map))).toHaveLength(497);
+  it('Fahrzeugkanal: 495 harte Collider + 8 Sperren = 503; Fußgängerkanal 477 (ZB-2: Stadtparkteich statt dreier Bäume)', () => {
+    expect(rectsOf(vehicleHardColliders(map))).toHaveLength(495);
     expect(rectsOf(vehicleSoftColliders(map))).toHaveLength(8);
-    expect(rectsOf(map.vehicleColliders)).toHaveLength(505);
-    expect(rectsOf(map.playerColliders)).toHaveLength(479);
+    expect(rectsOf(map.vehicleColliders)).toHaveLength(503);
+    expect(rectsOf(map.playerColliders)).toHaveLength(477);
     // ohne Katalog (keine Lehrkräfte): Zustand wie vor ZH-23
-    expect(rectsOf(bare.vehicleColliders)).toHaveLength(497);
+    expect(rectsOf(bare.vehicleColliders)).toHaveLength(495);
     expect(bare.vehicleSoft).toBeUndefined();
-    expect(rectsOf(bare.playerColliders)).toHaveLength(479);
+    expect(rectsOf(bare.playerColliders)).toHaveLength(477);
   });
 
   it('harte Collider und Fußgängerkanal sind exakt die der Karte ohne Katalog (Sperren verändern sie nicht)', () => {

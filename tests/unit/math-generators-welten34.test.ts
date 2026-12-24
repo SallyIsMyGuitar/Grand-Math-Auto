@@ -92,10 +92,10 @@ describe.each(FAMILIEN.map((g) => [g.generatorId, g] as const))('%s', (id, g) =>
 
 /** Termumformungen: genau eine Antwort ist gleichwertig zum Aufgabenterm. */
 const UMFORMUNGEN: Record<string, readonly string[]> = {
-  'M08-POT-01': ['produkt', 'potenz-einer-klammer', 'zwei-variablen', 'klammer-mal-potenz'],
+  'M08-POT-01': ['produkt', 'potenz-einer-klammer', 'zwei-variablen', 'klammer-mal-potenz', 'negativer-exponent'],
   'M08-ALG-01': ['gleichartige-terme', 'plusklammer', 'minusklammer', 'zwei-variablen', 'klammer-in-klammer'],
   'M08-BIN-01': ['ausmultiplizieren', 'ausklammern', 'summen-multiplizieren', 'variable-ausklammern'],
-  'M08-BIN-02': ['quadrat-einer-summe', 'summe-mal-differenz', 'mit-koeffizient', 'faktorisieren'],
+  'M08-BIN-02': ['quadrat-einer-summe', 'summe-mal-differenz', 'mit-koeffizient', 'faktorisieren', 'hohe-potenzen'],
   'M08-EXT-01': ['quadratisch-ergaenzen'],
   'M09-WUR-02': ['teilweise-radizieren', 'gleiche-wurzeln', 'mit-variablen'],
 };
@@ -182,12 +182,12 @@ describe('Unabhängige Gegenrechnung', () => {
     });
   });
   it('Vierfeldertafel: Der gesuchte Wert ergänzt alle Summen', () => {
-    alle('M08-DAT-01', ['tafel-ein-schritt'], (t) => {
+    alle('M08-DAT-01', ['tafel-ergaenzen'], (t) => {
       if (t.figure?.kind !== 'tabelle') throw new Error('Tabelle fehlt');
-      const w = t.figure.zeilen.map((r) => r.slice(1).map((v) => (v === '' ? t.expected.n : Number(v))));
-      expect(w[0]![0]! + w[0]![1]!).toBe(w[0]![2]);
-      expect(w[1]![0]! + w[1]![1]!).toBe(w[1]![2]);
-      for (const s of [0, 1, 2]) expect(w[0]![s]! + w[1]![s]!).toBe(w[2]![s]);
+      const w = t.figure.zeilen.map((r) => r.slice(1).map((v) => (v === '' ? null : Number(v))));
+      // Gegeben sind a∧b, die Summen von a und b und die Gesamtzahl; der gesuchte Wert folgt aus der Siebformel.
+      expect(w.flat().filter((v) => v !== null)).toHaveLength(4);
+      expect(t.expected.n).toBe(w[2]![2]! - w[0]![2]! - w[2]![0]! + w[0]![0]!);
     });
   });
 });

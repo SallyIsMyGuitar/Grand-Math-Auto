@@ -65,6 +65,8 @@ export class ChunkRenderer {
     private readonly overlays: readonly ChunkOverlay[] = [],
     /** O-1: Darstellungsstil der Chunk-Texturen (Standard: bisherige Darstellung). */
     private readonly stil: ChunkStil = 'klassisch',
+    /** TB: malt unbewegte Kulissen in Weltkoordinaten auf den fertigen Chunk (kostet danach keine Zeichenzeit je Bild). */
+    private readonly kulissen: ((ctx: CanvasRenderingContext2D, box: Rect) => void) | null = null,
   ) {
     this.config = resolveChunkConfig(options);
     this.residency = new ChunkResidency(this.config, model.width, model.height);
@@ -106,7 +108,15 @@ export class ChunkRenderer {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D nicht verfügbar (Chunk-Renderer)');
     if (a !== 1) ctx.scale(a, a);
+    ctx.save();
     paintChunk(ctx, this.model, box, this.overlays, this.stil);
+    ctx.restore();
+    if (this.kulissen) {
+      ctx.save();
+      ctx.translate(-box.x, -box.y);
+      this.kulissen(ctx, box);
+      ctx.restore();
+    }
     const key = chunkKey(c.cx, c.cy);
     const textureKey = `chunk:${this.id}:${key}`;
     const texture = ausCanvas(this.scene, textureKey, canvas, a !== 1 ? Phaser.Textures.FilterMode.LINEAR : Phaser.Textures.FilterMode.NEAREST);

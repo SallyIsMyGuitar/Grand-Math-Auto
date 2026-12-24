@@ -6,6 +6,7 @@ import { DEFAULT_MAP_KEY, MAP_REGISTRY, selectMap, weltSelection } from './world
 import type { WeltId } from './world/welten';
 import { WELTENAUSWAHL_EREIGNIS, Weltenauswahl } from './ui/weltenauswahl';
 import { istNeuesSpiel, ProgressStore, sitzungVerbinden, sitzungWiederherstellen } from './progress';
+import { bilderAnteil, Ladebildschirm, nachDemZeichnen, WELT_SCHRITTE } from './ui/ladebildschirm';
 import { FIGUR_EREIGNIS, Figurenauswahl } from './ui/figurenauswahl';
 import { merkerLoeschen, standLesen } from './tutorial/merker';
 import { stilWahl } from './scenes/glatt/stil';
@@ -14,7 +15,9 @@ function start(): void {
   const gameRoot = document.getElementById('game');
   const hudRoot = document.getElementById('hud');
   const startRoot = document.getElementById('start');
-  if (!gameRoot || !hudRoot || !startRoot) throw new Error('Wurzelelemente #game/#hud/#start fehlen');
+  const ladenRoot = document.getElementById('laden');
+  if (!gameRoot || !hudRoot || !startRoot || !ladenRoot) throw new Error('Wurzelelemente #game/#hud/#start/#laden fehlen');
+  const ladebildschirm = new Ladebildschirm(ladenRoot);
 
   // Kartenwahl (F1, geändert 11.12.2026): Der öffentliche Build kennt keinen URL-Parameter und lädt stets die Standardwelt.
   // Nur im instrumentierten E2E-Build wählt `?welt=…` eine Welt (interne Tests; unbekannte Werte → Standardwelt mit Hinweis);
@@ -40,7 +43,10 @@ function start(): void {
   // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
-  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, karteVon(aktiveWelt), __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined, !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an'));
+  const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, karteVon(aktiveWelt), __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined, !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an', {
+    bilder: (anteil) => ladebildschirm.fortschritt(bilderAnteil(anteil)),
+    fertig: () => ladebildschirm.verbergen(),
+  }));
   // FA-1: Figurenauswahl beim Neubeginn (vor dem Tutorial) und über das Menü. Nur im glatten Stil (der Pixel-Stil behält
   // die feste Figur); im E2E-Build nur mit `?figur=an`, damit bestehende Tests ohne das Fenster starten.
   const figurenauswahl = new Figurenauswahl(document.body);
@@ -74,7 +80,23 @@ function start(): void {
     auswahl.verbergen();
     if (app && !app.zerstoert) app.destroy();
     aktiveWelt = welt;
+    // Die Schnittstelle der beendeten Welt darf während des Ladens nicht als laufendes Spiel gelten.
+    if (__GMA_E2E__) Reflect.deleteProperty(window, '__gma');
+    // LB-1: Der Kartenaufbau blockiert den Hauptthread; vorher muss der Ladebildschirm gezeichnet sein.
+    ladebildschirm.weltZeigen(welt);
+    nachDemZeichnen(() => {
+      try {
+        weltAufbauen();
+      } catch (e) {
+        ladebildschirm.verbergen();
+        auswahl.zeigen();
+        throw e;
+      }
+    });
+  }
+  function weltAufbauen(): void {
     const erste = neueInstanz();
+    ladebildschirm.fortschritt(WELT_SCHRITTE.karte);
     // Testschnittstelle nur im ausdrücklich instrumentierten E2E-Build. Im regulären Build ist
     // __GMA_E2E__ konstant false: der Zweig und das Modul werden vollständig entfernt (kein ?e2e-Schalter).
     if (__GMA_E2E__) {
@@ -94,6 +116,7 @@ function start(): void {
     auswahl.zeigen();
   });
   auswahl.zeigen();
+  ladebildschirm.verbergen();
 }
 
 start();

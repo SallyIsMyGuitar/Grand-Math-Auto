@@ -9,7 +9,7 @@ import type { SpezialMotor, Spezialmission } from './missions/spezial';
 import type { Navi } from './game/navi';
 import { ProgressStore } from './progress';
 import { ALLE_SPEZIALMISSIONEN, spielVerdrahten } from './spielverdrahtung';
-import { GameScene } from './scenes/GameScene';
+import { GameScene, type LadeMeldung } from './scenes/GameScene';
 import { BelohnungsSteuerung } from './belohnung/steuerung';
 import { stillstandUeberwachen } from './ui/stillstand';
 import { resolveMapSelection, type MapSelection } from './world/maps';
@@ -45,6 +45,7 @@ export interface AppInstance {
 /**
  * `recipes`: nur der E2E-Build übergibt einen erweiterten Katalog (Diedorf-Testmissionen); sonst der produktive.
  * `einfuehrung`: Mia und die Einführung am Spielanfang (TU-2, nur Zahlenheim); im E2E-Build nur auf Anforderung.
+ * `laden`: Fortschritt beim Betreten der Welt für den Ladebildschirm (LB-1).
  * `traffic`: automatischer Verkehr (LW-1, nur Karten mit WorldSpec v2); im Spiel an, im E2E-Build nur auf Anforderung.
  */
 export function createApp(
@@ -56,6 +57,7 @@ export function createApp(
   progress: ProgressStore = new ProgressStore(),
   spezialKatalog: readonly Spezialmission[] = ALLE_SPEZIALMISSIONEN,
   einfuehrung = true,
+  laden?: LadeMeldung,
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic, mia: einfuehrung });
   const input = new InputState();
@@ -65,7 +67,7 @@ export function createApp(
   // BS-E1: Belohnungsspiele; nicht während einer Spezialmission oder einer Aufgabenfolge.
   const belohnung = new BelohnungsSteuerung(core, progress, spezial.ziele, () =>
     spezial.aktiv ? 'Erst wenn deine Spezialmission erledigt ist.' : missions.state.status !== 'idle' ? 'Erst wenn dein Auftrag erledigt ist.' : null);
-  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, spezial, belohnung, navi, einfuehrung);
+  const scene = new GameScene(core, input, hudRoot, missions, selection.notice, progress, spezial, belohnung, navi, einfuehrung, laden);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot,
@@ -74,7 +76,9 @@ export function createApp(
     // Eigene Eingabeabstraktion: Phaser-Eingabe wird nicht benötigt.
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     disableContextMenu: true,
-    render: { antialias: true, roundPixels: true },
+    // Eine Textur je Zeichenaufruf: Der Shader für 16 Texturen rechnet je Bildpunkt deutlich länger, das kostet auf Geräten mit
+    // schwacher Grafik an vollen Plätzen rund ein Viertel der Bildrate (TB-7).
+    render: { antialias: true, roundPixels: true, maxTextures: 1 },
     // Das Spiel hat keine Audiofunktion: Phasers Tonmanager wird nicht angelegt (kein AudioContext). Vorläufig, bis eine
     // Audioimplementierung beauftragt ist (ZH-R08); dann ist diese Option bewusst zu ändern.
     audio: { noAudio: true },
