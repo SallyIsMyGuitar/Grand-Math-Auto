@@ -2004,3 +2004,13 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | NA-E4 | **Von Claude geändert, nicht freigegeben:** Funktionen und Daten. `FKT-01` funktionswert, x-gesucht, wertemenge, vorschrift-zur-tabelle, indirekte-zuordnung; `GER-01` orthogonal; `DAT-01` tafel-ergaenzen (vorher tafel-ein-schritt), tafel-anteil (vorher tafel-zwei-schritte), baum-mit-haeufigkeiten mit gezeichnetem Baumdiagramm, gewinnchance; `HFK-01` relativ-als-bruch, relativ-in-prozent, absolut-aus-prozent, zwei-serien. Baumdiagramme mit langen Beschriftungen haben breitere Spalten. | `m08Funktionen.ts`, `svgZusatz.ts` |
 | NA-E5 | **Von Claude geändert, nicht freigegeben:** Geometrie. `DRE-02` dritter-winkel-zuerst; `VIE-01` teildreiecke, winkel-trapez, seite-aus-umfang; `RAU-01` pyramide-hoehe, verzerrungsmassstab. | `m08Geometrie.ts` |
 | NA-O1 | **Offen:** Die Aufträge der Personen in Gebäuden (`orteWelten.ts`) nutzen weiter Familien der Jgst. 5 und 6 auf Niveau 1. Sie folgen als eigenes Paket, damit der Merge klein bleibt. | `TASKS.md` |
+
+## Anforderungsniveau Termstadt (AT, 24.12.2026)
+Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2 bis 4 dem Niveau der Altersstufe entsprechen. Umsetzung für Termstadt durch Claude nach Prüfung aller 24 Familien `M07-…` gegen die Fachlehrpläne 7 (I und II/III) und die Grundlegenden Inhalte 7 (abgerufen am 24.12.2026). **Noch nicht abgenommen**; für die geänderten Varianten gelten FF-F4 und LA-F1 bis zur Abnahme nicht.
+
+| ID | Umsetzung | Ort |
+|---|---|---|
+| AT-E1 | Fehlende Grundform ergänzt: Gleichungen, bei denen beide Seiten zuerst zusammengefasst werden (Fachlehrplan 7 LB 4 II/III bzw. LB 6 I; GI 7 II/III S. 13, Beispiel 5x + 6 − 7x = −9 + 3 · 4). Neue Variante `gleichung-zusammenfassen` in `M07-ALG-02` Niveau 2. | `termstadt/terme.ts` |
+| AT-E2 | Rechenschritt statt Ablesen (wie AN-E5): Punkt verschieben mit negativen Koordinaten; Umfang oder Flächeninhalt des Bildrechtecks (`bildrechteck` ersetzt `bildstrecke`); Winkelhalbierendenpaar in zwei Schritten oder über w₁ ⊥ w₂; Umkreis und Inkreis über ein Teildreieck; Koeffizient nur mit ±1 oder negativer Zahl, dazu `gleichartig-erkennen`; bei der indirekten Proportionalität steht die Antwort nicht mehr im Text. | `termstadt/vektoren.ts`, `ortslinien.ts`, `terme.ts`, `zuordnungen.ts`, `ergaenzungen.ts` |
+| AT-E3 | Ohne Taschenrechner (E-07): Kapital aus dem Endbetrag nur mit ganzen Prozentsätzen. | `termstadt/zuordnungen.ts` |
+| AT-E4 | Kontexte (wie AN-E6): „Jugendliche“ statt „Kinder“, Klasse 7a statt 5a, Turnhalle schmücken höchstens 12 Stunden, Ablenker „Endbetrag“ statt „Kontonummer“. | `termstadt/daten.ts`, `zuordnungen.ts` |

@@ -14,7 +14,7 @@ import { typedRaw } from './overlayTyping';
 
 const N = 300;
 /** Einheiten, die neben dem Eingabefeld stehen dürfen (Schlüssel `ziel`, `nach`, `einheit` in `params`). */
-const EINHEITEN = /^(°|€|%|ℓ|FE|m²|c?m|min|Stunden|Tage|Stühle|°C|[kMGTmµnp]?(m|g|B|W|s|ℓ|Hz))$/;
+const EINHEITEN = /^(°|€|%|ℓ|FE|c?m²|c?m|min|Stunden|Tage|Stühle|°C|[kMGTmµnp]?(m|g|B|W|s|ℓ|Hz))$/;
 const LEVELS: readonly DifficultyLevel[] = [1, 2, 3];
 const texte = (t: MathTask): string[] => [t.prompt, t.hint1.text, t.hint2.text, ...t.solution.map((s) => s.text), ...(t.choices ?? []).map((c) => c.text)];
 const formeln = (t: MathTask): string[] =>
