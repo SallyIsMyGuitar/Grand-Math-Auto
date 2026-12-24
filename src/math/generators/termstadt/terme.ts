@@ -7,7 +7,7 @@
 import type { ExpectedInterval, GeneratorRequest, Rational } from '../../types';
 import type { RandomSource } from '../../random';
 import { lcm } from '../../rational';
-import { LB7, bruchK, dez, dezK, eine, koeff, m07, optionen, plus, r, satz, schritt, tip, z } from './helpers';
+import { LB7, bruchK, dez, dezK, eine, koeff, m07, optionen, plus, r, satz, schritt, tip, waehle, z } from './helpers';
 import type { ZwDraft } from './helpers';
 
 const VAR = ['a', 'b', 'y', 'z'] as const;
@@ -22,7 +22,8 @@ const erst = (rand: RandomSource, lo: number, hi: number): number => {
 function koeffizient(rand: RandomSource, q: GeneratorRequest): ZwDraft {
   const v = rand.pick(VAR);
   const n = rand.int(1, 4);
-  const k = rand.pick([1, -1, erst(rand, -12, 12), erst(rand, -12, 12), erst(rand, -12, 12)]);
+  // Nur Fälle, in denen Vorzeichen oder fehlende Zahl zu deuten sind (AT-E2).
+  const k = rand.pick([1, -1, -1, -rand.int(2, 12), -rand.int(2, 12)]);
   const t = n === 1 ? v : `${v}^{${n}}`;
   return {
     variant: 'koeffizient',
@@ -33,6 +34,25 @@ function koeffizient(rand: RandomSource, q: GeneratorRequest): ZwDraft {
     hint1: tip('Der Koeffizient ist der Zahlfaktor vor der Variablen.'),
     hint2: tip('Das Vorzeichen gehört zum Koeffizienten. Steht keine Zahl da, ist der Zahlfaktor 1 oder −1.'),
     solution: [...(Math.abs(k) === 1 ? [schritt('Zahlfaktor ausschreiben:', `${koeff(k, t, q)} = ${k < 0 ? `(${k})` : k} \\cdot ${t}`)] : [schritt('Zahlfaktor vor der Variablen:', String(k))]), satz(`Der Koeffizient ist ${k < 0 ? '−' : ''}${Math.abs(k)}.`)],
+  };
+}
+
+function gleichartigErkennen(rand: RandomSource, q: GeneratorRequest): ZwDraft {
+  const [v, andere] = waehle(rand, VAR, 2) as [string, string];
+  const [n, n2, n3] = waehle(rand, [1, 2, 3], 3) as [number, number, number];
+  const [k, k2, k3] = waehle(rand, [2, 3, 4, 5, 6, 7, 8, 9, -2, -3, -4, -5, -6, -7, -8, -9], 3) as [number, number, number];
+  const t = (x: number, name: string, e: number): string => koeff(x, e === 1 ? name : `${name}^{${e}}`, q);
+  const richtig = t(k2, v, n);
+  const falsch = [t(k, v, n2), t(k, andere, n), t(k3, v, n3)];
+  return {
+    variant: 'gleichartig-erkennen',
+    params: { variable: v, andere, n, n2, n3, k, k2, k3 },
+    prompt: 'Wähle aus: Welcher Term ist gleichartig zu diesem Term?',
+    promptFormula: t(k, v, n),
+    antwort: { art: 'auswahl', optionen: optionen(richtig, falsch, { richtig, falsch }) },
+    hint1: tip('Gleichartige Terme unterscheiden sich nur im Koeffizienten.'),
+    hint2: tip('Vergleiche die Variable und ihren Exponenten. Beide müssen übereinstimmen.'),
+    solution: [satz('Gleichartige Terme haben dieselbe Variable mit demselben Exponenten. Der Koeffizient darf verschieden sein.'), schritt('Gleichartig sind:', `${t(k, v, n)} \\quad \\text{und} \\quad ${richtig}`)],
   };
 }
 
@@ -218,6 +238,34 @@ function gleichungBeidseitig(rand: RandomSource, bruch: boolean): ZwDraft {
         schritt('Zahlen nach rechts:', `${seite(k, b)} = ${d} ${strich(b)}`),
         schritt('Durch den Koeffizienten dividieren:', `${kx(k)} = ${d - b} ${geteilt(k)}`),
         schritt('Lösungsmenge:', `x = ${bruchK(x)},\\quad L = \\left\\{${bruchK(x)}\\right\\}`),
+      ],
+    };
+  }
+}
+
+/** Grundform aus GI 7 II/III S. 13: beide Seiten zuerst zusammenfassen, z. B. 5x + 6 − 7x = −9 + 3 · 4 (AT-E1). */
+function gleichungZusammenfassen(rand: RandomSource): ZwDraft {
+  for (;;) {
+    const [a, c, b] = [erst(rand, -9, 12), erst(rand, -9, 9), erst(rand, -15, 15)];
+    const k = a + c;
+    const x = rand.int(-9, 9);
+    const [p, q] = [rand.int(2, 6), rand.int(2, 9)];
+    const w = k * x + b;
+    const m = w - p * q;
+    if (k === 0 || Math.abs(k) === 1 || Math.abs(k) > 12 || x === 0 || m === 0 || Math.abs(m) > 60) continue;
+    const links = `${seite(a, b)} ${c < 0 ? `- ${kx(-c)}` : `+ ${kx(c)}`}`;
+    return {
+      variant: 'gleichung-zusammenfassen',
+      params: { a, b, c, m, p, q, ...G },
+      prompt: 'Fasse zuerst beide Seiten zusammen. Löse dann die Gleichung durch Äquivalenzumformungen.',
+      promptFormula: `${links} = ${m} + ${p} \\cdot ${q}`,
+      antwort: { art: 'zahl', wert: x },
+      hint1: tip('Links sind die Glieder mit x gleichartig. Rechts gilt Punkt vor Strich.'),
+      hint2: tip('Nach dem Zusammenfassen steht da:', `${seite(k, b)} = ${w}`),
+      solution: [
+        schritt('Beide Seiten zusammenfassen:', `${seite(k, b)} = ${w} ${strich(b)}`),
+        schritt('Durch den Koeffizienten dividieren:', `${kx(k)} = ${w - b} ${geteilt(k)}`),
+        schritt('Lösungsmenge:', `x = ${x},\\quad L = \\{${x}\\}`),
       ],
     };
   }
@@ -491,13 +539,13 @@ function bruchSachaufgabe(rand: RandomSource): ZwDraft {
 }
 
 export const alg01s7 = m07('M07-ALG-01', LB7.terme, [
-  eine(koeffizient, zusammenfassen),
+  eine(koeffizient, gleichartigErkennen, zusammenfassen, zusammenfassen),
   eine(gleichartig, multiplizieren),
   eine(klammerPotenz, produktTerm, termwert, termwert),
 ]);
 export const alg02s7 = m07('M07-ALG-02', LB7.terme, [
   gleichungEinfach,
-  (rand) => gleichungBeidseitig(rand, false),
+  eine((rand) => gleichungBeidseitig(rand, false), gleichungZusammenfassen),
   eine((rand) => gleichungBeidseitig(rand, true), sachGleichung),
 ]);
 export const alg03s7 = m07('M07-ALG-03', LB7.terme, [
