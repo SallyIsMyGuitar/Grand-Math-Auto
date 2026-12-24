@@ -19,8 +19,13 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       chunkSizeWarningLimit: 1500,
       outDir: e2e ? 'dist-e2e' : 'dist',
-      // Testansicht des Aufgabenoverlays (P2.3.2): zusätzlicher Einstieg ausschließlich im E2E-Build.
-      ...(e2e ? { rollupOptions: { input: { main: 'index.html', overlayTest: 'overlay-test.html' } } } : {}),
+      rolldownOptions: {
+        // Testansicht des Aufgabenoverlays (P2.3.2): zusätzlicher Einstieg ausschließlich im E2E-Build.
+        ...(e2e ? { input: { main: 'index.html', overlayTest: 'overlay-test.html' } } : {}),
+        // EF-2: Phaser als eigene Datei. Ihr Name ändert sich nur mit der Phaser-Version, nach einem Spielupdate bleibt sie im
+        // Browser-Cache. Sie wird weiterhin vor dem Start geladen (viteLadeanzeige), nichts wird im Spiel nachgeladen.
+        output: { codeSplitting: { groups: [{ name: 'phaser', test: /node_modules[\\/]phaser[\\/]/ }] } },
+      },
     },
     test: {
       include: ['tests/unit/**/*.test.ts'],
