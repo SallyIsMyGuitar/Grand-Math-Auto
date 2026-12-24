@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Personenaufträge in Achsenburg mit Stoff der Jgst. 7 und 8 (NA-E6, 24.12.2026)
+- 40 Personen in Gebäuden mischen eine Familie der Jahrgangsstufen 5/6 mit einer der Jahrgangsstufen 7/8, mit Sachtexten zum Ort. Sechs Rätselorte enthalten je eine Aufgabe der Jahrgangsstufen 7/8. Noch nicht fachlich freigegeben.
+
 ## Unveröffentlicht – Aufgabenniveau in Achsenburg (NA-1, 24.12.2026)
 - 47 Aufgabenformen der Jahrgangsstufe 8 auf das Niveau der „Grundlegenden Inhalte 8“ gehoben, davon zwei neu (`negativer-exponent`, `hohe-potenzen`). Noch nicht fachlich freigegeben.
 - Zwölf Lehrkräfte: Familien der Jahrgangsstufen 5 und 6 durch Stoff der Jahrgangsstufen 7 und 8 ersetzt oder ergänzt, Auftragstexte und zwei Dialoge der Spezialmissionen angepasst.
