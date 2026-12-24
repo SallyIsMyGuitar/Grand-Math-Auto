@@ -9,7 +9,7 @@ import type { Rect } from '../world/types';
 type Punkt = readonly [number, number];
 
 export type WarenArt = 'obst' | 'kaese' | 'blumen' | 'honig' | 'gewuerze' | 'stoffe';
-export type AkzentArt = `waren-${WarenArt}` | 'schirm' | 'maibaum' | 'steg' | 'seerosen' | 'sprungturm' | 'huepfkaestchen';
+export type AkzentArt = `waren-${WarenArt}` | 'schirm' | 'maibaum' | 'steg' | 'seerosen' | 'sprungturm' | 'huepfkaestchen' | 'einkaufswagen' | 'schilf' | 'strohballen' | 'grenzstein' | 'fernrohr';
 
 export interface Akzent {
   readonly art: AkzentArt;
@@ -26,9 +26,13 @@ export interface Akzente {
   readonly brunnen: Rect | null;
   /** Fuß des Sprungturms, von dem regelmäßig jemand springt. */
   readonly sprungturm: Punkt | null;
+  /** Seerosenblätter im Weiher, zwischen denen ein Frosch hin und her springt. */
+  readonly frosch: readonly [Punkt, Punkt] | null;
+  /** Fläche, auf der die Hühner picken. */
+  readonly huehner: Rect | null;
 }
 
-const LEER: Akzente = { dinge: [], wimpel: [], brunnen: null, sprungturm: null };
+const LEER: Akzente = { dinge: [], wimpel: [], brunnen: null, sprungturm: null, frosch: null, huehner: null };
 
 /** Waren in der Reihenfolge der Stände (`MARKT_VERKAEUFER`): obere Reihe von West nach Ost, dann untere Reihe. */
 const WAREN: readonly WarenArt[] = ['obst', 'kaese', 'blumen', 'honig', 'gewuerze', 'stoffe'];
@@ -80,7 +84,37 @@ export function akzente(spec: WorldSpecV2): Akzente {
     for (const dx of [49, 111]) dinge.push({ art: 'schirm', x: becken.x + dx, y: becken.y + becken.h + 40 });
   }
 
-  return { dinge, wimpel, brunnen, sprungturm };
+  // Supermarkt: Einkaufswagen an der Hauswand zwischen den Parkreihen.
+  const parkplatz = spec.terrain?.find((t) => t.id === 'gelaende-pad-supermarkt')?.rect;
+  if (parkplatz) dinge.push({ art: 'einkaufswagen', x: parkplatz.x + 390, y: parkplatz.y + 20 });
+
+  // Weiher: Schilf in zwei Ecken, zwei Seerosengruppen mit Frosch vor der Anglerhütte.
+  const weiher = spec.terrain?.find((t) => t.id === 'gelaende-weiher')?.rect;
+  let frosch: [Punkt, Punkt] | null = null;
+  if (weiher) {
+    for (const [dx, dy] of [[24, 8], [240, 8], [246, 180]] as const) dinge.push({ art: 'schilf', x: weiher.x + dx, y: weiher.y + dy });
+    const [a, b]: [Punkt, Punkt] = [[weiher.x + 92, weiher.y + 168], [weiher.x + 144, weiher.y + 158]];
+    for (const [x, y] of [a, b]) dinge.push({ art: 'seerosen', x, y });
+    // Das Tier sitzt auf den beiden einander zugewandten Blättern.
+    frosch = [[a[0] + 15, a[1] - 2], [b[0] - 14, b[1] + 3]];
+  }
+
+  // Bauernhof: Strohballen und Hühner auf dem Hofplatz vor der Scheune.
+  const hof = spec.terrain?.find((t) => t.id === 'gelaende-hof')?.rect;
+  let huehner: Rect | null = null;
+  if (hof) {
+    for (const [dx, dy] of [[500, 246], [530, 246], [515, 232]] as const) dinge.push({ art: 'strohballen', x: hof.x + dx, y: hof.y + dy });
+    huehner = { x: hof.x + 232, y: hof.y + 250, w: 80, h: 40 };
+  }
+
+  // Zwei Orte des Abenteuerbuchs bekommen, wovon ihr Text erzählt.
+  const ort = (id: string) => spec.places?.find((p) => p.id === id);
+  const stein = ort('ort-entdeckung-grenzstein');
+  if (stein) dinge.push({ art: 'grenzstein', x: stein.x, y: stein.y - 18 });
+  const aussicht = ort('ort-besonderer-aussichtspunkt');
+  if (aussicht) dinge.push({ art: 'fernrohr', x: aussicht.x + 26, y: aussicht.y - 8 });
+
+  return { dinge, wimpel, brunnen, sprungturm, frosch, huehner };
 }
 
 /** Ein Sprung dauert 48 Schritte, alle zehn Sekunden springt jemand vom Fünfmeterbrett. */
@@ -99,4 +133,27 @@ export function turmsprung(steps: number): { x: number; y: number; flug: number 
   const f = Math.max(0, (t - start) / SPRUNG_FLUG);
   if (f < 1) return { x: 21 + f * 27, y: -76 + f * 11 - Math.sin(f * Math.PI) * 20, flug: f };
   return { x: 48, y: -65, welle: (t - start - SPRUNG_FLUG) / SPRUNG_WELLE };
+}
+
+/** Alle sechs Sekunden springt der Frosch aufs andere Blatt; `hoehe` in Pixeln, `blick` 1 = nach rechts. */
+export function froschLage(steps: number, [a, b]: readonly [Punkt, Punkt]): { x: number; y: number; hoehe: number; blick: 1 | -1 } {
+  const [takt, flug] = [360, 30];
+  const hin = Math.floor(steps / takt) % 2 === 0;
+  const f = Math.min(1, (steps % takt) / flug);
+  const [von, nach] = hin ? [a, b] : [b, a];
+  return { x: von[0] + (nach[0] - von[0]) * f, y: von[1] + (nach[1] - von[1]) * f, hoehe: Math.sin(f * Math.PI) * 10, blick: nach[0] > von[0] ? 1 : -1 };
+}
+
+/** Huhn `i` läuft gemächlich eine Schleife in seiner Fläche und pickt im Stehen. */
+export function huhn(steps: number, i: number, r: Rect): { x: number; y: number; blick: 1 | -1; pickt: boolean } {
+  // Laufzeit wächst nur in der ersten Hälfte jedes Takts; in der zweiten wird gepickt.
+  const [takt, t] = [300, steps + i * 113];
+  const lauf = Math.floor(t / takt) * (takt / 2) + Math.min(t % takt, takt / 2);
+  const w = lauf / 190 + i * 1.6;
+  return {
+    x: r.x + r.w * (0.5 + 0.5 * Math.cos(w)),
+    y: r.y + r.h * (0.5 + 0.5 * Math.sin(w * 2 + i)),
+    blick: Math.sin(w) < 0 ? 1 : -1,
+    pickt: t % takt > takt / 2 && Math.floor(t / 14) % 3 === 0,
+  };
 }

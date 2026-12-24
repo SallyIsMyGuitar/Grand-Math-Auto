@@ -24,6 +24,10 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Zahlenheim: Weiher, Bauernhof und Grenzstein (ZB-3, 24.12.2026)
+- Weiher mit Schilf, Seerosen und springendem Frosch, Hühner und Strohballen auf dem Hofplatz, Einkaufswagen am Supermarkt, Fernrohr am Geheimen Aussichtspunkt. Der Alte Grenzstein ist jetzt auch zu sehen.
+- Reine Darstellung, Kollision unverändert.
+
 ## Unveröffentlicht – Zahlenheim: Stadtparkteich und Sprungturm (ZB-2, 24.12.2026)
 - Zwei Entdeckungsorte sind jetzt auch zu sehen: der Stadtparkteich mit Enten, Seerosen und Steg und der Sprungturm im Freibad, von dem alle zehn Sekunden jemand ins Becken springt. Dazu zwei Sonnenschirme an den Liegen und Hüpfkästchen von 1 bis 10 auf dem Schulhof.
 - Der Teich ist fest wie jedes Gewässer und ersetzt drei Bäume (Fahrzeugkanal 497 auf 495, Fußgängerkanal 479 auf 477 harte Collider).

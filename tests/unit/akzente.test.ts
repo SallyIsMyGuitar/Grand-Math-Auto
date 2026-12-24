@@ -1,6 +1,6 @@
 // ZB: kleine Akzente in Zahlenheim – reine Darstellung, deren Lagen an der Kartenquelle hängen.
 import { describe, expect, it } from 'vitest';
-import { akzente, turmsprung } from '../../src/leben/akzente';
+import { akzente, froschLage, huhn, turmsprung } from '../../src/leben/akzente';
 import { marktVerkaeufer } from '../../src/markt/verkaeufer';
 import { buildAchsenburgSpec } from '../../src/world/maps/achsenburg';
 import { buildZahlenheimSpec } from '../../src/world/maps/zahlenheim';
@@ -35,7 +35,7 @@ describe('ZB-1 Altstadt', () => {
   });
 
   it('andere Welten bleiben unberührt', () => {
-    expect(akzente(buildAchsenburgSpec())).toEqual({ dinge: [], wimpel: [], brunnen: null, sprungturm: null });
+    expect(akzente(buildAchsenburgSpec())).toEqual({ dinge: [], wimpel: [], brunnen: null, sprungturm: null, frosch: null, huehner: null });
   });
 });
 
@@ -49,7 +49,7 @@ describe('ZB-2 Freizeit und Schulviertel', () => {
     expect(ort.y - (teich.y + teich.h)).toBeGreaterThan(16);
     const steg = a.dinge.find((d) => d.art === 'steg')!;
     expect(Math.abs(steg.x - ort.x)).toBeLessThan(4);
-    for (const s of a.dinge.filter((d) => d.art === 'seerosen')) expect(imRechteck(s, teich)).toBe(true);
+    expect(a.dinge.filter((d) => d.art === 'seerosen' && imRechteck(d, teich))).toHaveLength(2);
   });
 
   it('der Sprungturm steht beim Entdeckungsort, der Sprung endet im Becken', () => {
@@ -65,5 +65,40 @@ describe('ZB-2 Freizeit und Schulviertel', () => {
 
   it('die Hüpfkästchen liegen auf dem Schulhof', () => {
     expect(a.dinge.filter((d) => d.art === 'huepfkaestchen' && imRechteck(d, platz('schulhof')))).toHaveLength(1);
+  });
+});
+
+describe('ZB-3 Gewerbegebiet und grüner Ortsrand', () => {
+  const gelaende = (id: string): Rect => spec.terrain!.find((t) => t.id === id)!.rect;
+
+  it('der Frosch springt stetig zwischen zwei Blättern im Weiher', () => {
+    let vorher = froschLage(0, a.frosch!);
+    for (let i = 1; i < 1500; i++) {
+      const p = froschLage(i, a.frosch!);
+      expect(imRechteck(p, gelaende('gelaende-weiher'))).toBe(true);
+      expect(Math.hypot(p.x - vorher.x, p.y - vorher.y)).toBeLessThan(3);
+      vorher = p;
+    }
+  });
+
+  it('die Hühner laufen ruhig über den Hofplatz und durch kein Gebäude', () => {
+    const haeuser = spec.buildings!.map((b) => b.rect);
+    for (let i = 0; i < 4; i++) {
+      let vorher = huhn(0, i, a.huehner!);
+      for (let s = 1; s < 6000; s++) {
+        const p = huhn(s, i, a.huehner!);
+        expect(Math.hypot(p.x - vorher.x, p.y - vorher.y)).toBeLessThan(1);
+        if (s % 10 === 0) expect(imRechteck(p, gelaende('gelaende-hof')) && !haeuser.some((h) => imRechteck(p, h))).toBe(true);
+        vorher = p;
+      }
+    }
+  });
+
+  it('Grenzstein und Fernrohr stehen an ihren Orten', () => {
+    for (const [art, id] of [['grenzstein', 'ort-entdeckung-grenzstein'], ['fernrohr', 'ort-besonderer-aussichtspunkt']] as const) {
+      const d = a.dinge.find((q) => q.art === art)!;
+      const o = spec.places!.find((q) => q.id === id)!;
+      expect(Math.hypot(d.x - o.x, d.y - o.y), art).toBeLessThan(40);
+    }
   });
 });
