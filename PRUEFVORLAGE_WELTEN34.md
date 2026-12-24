@@ -349,9 +349,9 @@
 ### Frau Bruchmann: „Der verbotene Gast“
 **Aufträge:** Bruchgleichungen
 
-- Stufe 1: Frau Bruchmann teilt Karottenkuchen: Bestimme Definitionsmengen, löse Bruchgleichungen und multipliziere Brüche. (M08-BRG-01, M06-FRAC-03)
-- Stufe 2: Frau Bruchmann rechnet über Kreuz: Löse Verhältnisgleichungen und dividiere Brüche. (M08-BRG-01, M06-FRAC-03)
-- Stufe 3: Frau Bruchmann verbindet alles: Löse Bruchgleichungen mit zwei Nennern und Gleichungen mit Quadraten. (M08-BRG-01, M06-FRAC-03, M09-WUR-01)
+- Stufe 1: Frau Bruchmann teilt Karottenkuchen: Bestimme Definitionsmengen und löse Bruchgleichungen und Gleichungen mit Brüchen. (M08-BRG-01, M07-ALG-04)
+- Stufe 2: Frau Bruchmann rechnet über Kreuz: Löse Verhältnisgleichungen und Gleichungen mit gebrochenen Faktoren. (M08-BRG-01, M07-ALG-04)
+- Stufe 3: Frau Bruchmann verbindet alles: Löse Bruchgleichungen mit zwei Nennern, Sachaufgaben mit Anteilen und Gleichungen mit Quadraten. (M08-BRG-01, M07-ALG-04, M09-WUR-01)
 
 **Einleitung:** Mein Rezeptbuch sagt: Kuchen pro Person gleich 12 : (x − 4). Heute kam die Rechenmaschine ins Stocken und qualmte. Was ist da nur passiert?
 
@@ -359,7 +359,7 @@
    „Vier Leute arbeiten hier und essen nichts, deshalb minus 4. Heute waren wir genau vier im Haus. Ich habe die 4 eingetippt, und dann kam Rauch!“
 2. Prüfe mit Kuratorin Frau Vitrine Bruchterme. (Kuratorin Frau Vitrine (Museum)) – 2 Aufgaben aus M08-BRG-01  
    „Auch unser altes Rechenbrett mag keine Null im Nenner. Welche Zahlen sind verboten? Schau genau hin!“
-3. Rechne mit Frau Bruchmann Brüche und Bruchterme. (Frau Bruchmann) – 2 Aufgaben aus M08-BRG-01, M06-FRAC-03  
+3. Löse mit Frau Bruchmann Gleichungen mit Brüchen. (Frau Bruchmann) – 2 Aufgaben aus M08-BRG-01, M07-ALG-04  
    „Vier minus vier ist null, und durch null kann keine Maschine teilen. Rechnen wir lieber etwas Erlaubtes.“
 
 **Finale:** Für x gleich 4 ist der Term nicht definiert. Kein Gast da, also auch keine Portion pro Gast. Mit zehn Leuten im Haus wären es 12 geteilt durch 6, also zwei Stücke für jeden Gast. Kommt bitte alle!
@@ -389,9 +389,9 @@
 ### Frau Maß: „Das doppelte Sonnensegel“
 **Aufträge:** Flächen gestreckter Figuren
 
-- Stufe 1: Frau Maß vergrößert Sonnensegel: Berechne Flächeninhalte gestreckter und zusammengesetzter Figuren. (M09-FLA-01, M06-GEO-05)
-- Stufe 2: Frau Maß verkleinert: Rechne mit gebrochenen Streckungsfaktoren und zerlege Figuren. (M09-FLA-01, M06-GEO-05)
-- Stufe 3: Frau Maß liest Pläne: Schließe vom Plan auf die Wirklichkeit und bestimme Streckungsfaktoren. (M09-FLA-01, M06-GEO-05)
+- Stufe 1: Frau Maß vergrößert Sonnensegel: Berechne Flächeninhalte gestreckter Figuren und Dreiecke mit Determinanten. (M09-FLA-01, M07-DET-01)
+- Stufe 2: Frau Maß verkleinert: Rechne mit gebrochenen Streckungsfaktoren und mit Dreiecken im Koordinatensystem. (M09-FLA-01, M07-DET-01)
+- Stufe 3: Frau Maß liest Pläne: Schließe vom Plan auf die Wirklichkeit, zerlege Vierecke und bestimme Streckungsfaktoren. (M09-FLA-01, M07-DET-01)
 
 **Einleitung:** Unser Sonnensegel soll doppelt so lang und doppelt so breit werden. Also habe man doppelt so viel Stoff bestellt. Und jetzt sitzt das halbe Strandbad in der Sonne!
 
@@ -399,7 +399,7 @@
    „Das alte Segel war 3 mal 2 Meter groß, 6 Quadratmeter. Für das neue habe ich 12 bestellt. Das Doppelte! Trotzdem fehlt ganz viel.“
 2. Frag Vermesserin Frau Lot nach gestreckten Flächen. (Vermesserin Frau Lot (Vermessungsamt)) – 2 Aufgaben aus M09-FLA-01  
    „Wird jede Länge mit k multipliziert, wächst der Flächeninhalt mit k mal k. Das vergessen fast alle. Rechne selbst!“
-3. Berechne mit Frau Maß Flächeninhalte. (Frau Maß) – 2 Aufgaben aus M09-FLA-01, M06-GEO-05  
+3. Berechne mit Frau Maß Flächeninhalte. (Frau Maß) – 2 Aufgaben aus M09-FLA-01, M07-DET-01  
    „Zwei Richtungen, also zweimal verdoppeln! Rechnen wir, bevor noch jemand einen Sonnenbrand bekommt.“
 
 **Finale:** Das neue Segel ist 6 mal 4 Meter groß. Das sind 24 Quadratmeter, also das Vierfache. Doppelte Längen, vierfache Fläche. Der restliche Stoff kommt morgen, bis dahin gibt es Sonnenhüte.
@@ -489,17 +489,17 @@
 ### Frau Zirkel: „Der gerechte Brunnen“
 **Aufträge:** Ortslinien und Konstruktionen
 
-- Stufe 1: Frau Zirkel zieht Halbkreise im Burghof: Erkenne Ortslinien und Grundkonstruktionen und finde passende Konstruktionssätze. (M08-DRE-02, M06-KON-01, M07-ORT-01, M07-ORT-02)
-- Stufe 2: Frau Zirkel plant den nächsten Schritt: Setze Konstruktionen fort und erkenne unbrauchbare Angaben. (M08-DRE-02, M06-KON-01, M07-ORT-01, M07-ORT-02)
-- Stufe 3: Frau Zirkel misst nach: Ordne Konstruktionsschritte und berechne Längen mit dem Satz des Pythagoras. (M08-DRE-02, M06-KON-01, M07-ORT-01, M07-ORT-02, M09-PYT-01)
+- Stufe 1: Frau Zirkel zieht Halbkreise im Burghof: Erkenne Ortslinien, Umkreis und Inkreis und finde passende Konstruktionssätze. (M08-DRE-02, M07-ORT-01, M07-ORT-02)
+- Stufe 2: Frau Zirkel plant den nächsten Schritt: Setze Konstruktionen fort und erkenne unbrauchbare Angaben. (M08-DRE-02, M07-ORT-01, M07-ORT-02)
+- Stufe 3: Frau Zirkel misst nach: Ordne Konstruktionsschritte und berechne Längen mit dem Satz des Pythagoras. (M08-DRE-02, M07-ORT-01, M07-ORT-02, M09-PYT-01)
 
 **Einleitung:** Burg, Torwache und Försterei wollen einen gemeinsamen Brunnen. Er soll von allen dreien gleich weit entfernt sein. Raten hilft nicht, konstruieren schon!
 
 1. Frag Torwächter Herrn Hellebarde nach seinem Wunsch. (Torwächter Herr Hellebarde (Torwache))  
    „Direkt vor meiner Tür, natürlich! Der Förster will ihn vor seiner. Gleich weit von uns beiden? Davon gibt es doch unendlich viele Punkte!“
-2. Übe mit Förster Herrn Farn Grundkonstruktionen. (Förster Herr Farn (Försterei)) – 2 Aufgaben aus M06-KON-01, M07-ORT-01  
-   „Ich finde die Mitte zwischen zwei Bäumen mit einer Schnur. Du machst das mit dem Zirkel. Welche Konstruktion passt?“
-3. Plane mit Frau Zirkel die Konstruktion. (Frau Zirkel) – 2 Aufgaben aus M08-DRE-02, M06-KON-01  
+2. Übe mit Förster Herrn Farn Ortslinien. (Förster Herr Farn (Försterei)) – 2 Aufgaben aus M07-ORT-01, M07-ORT-02  
+   „Ich finde die Mitte zwischen zwei Bäumen mit einer Schnur. Du machst das mit dem Zirkel. Welche Linien brauchst du?“
+3. Plane mit Frau Zirkel die Konstruktion. (Frau Zirkel) – 2 Aufgaben aus M08-DRE-02, M07-ORT-02  
    „Drei Punkte, ein Dreieck, und irgendwo der gerechte Punkt. Konzentrier dich, gleich haben wir ihn.“
 
 **Finale:** Alle Punkte, die von zwei Orten gleich weit entfernt sind, liegen auf deren Mittelsenkrechte. Wo sich die Mittelsenkrechten des Dreiecks schneiden, liegt der Umkreismittelpunkt. Genau dort wird gegraben!
@@ -529,17 +529,17 @@
 ### Herr Zins: „Zwei Sparbücher“
 **Aufträge:** Zinsen und Gleichungen
 
-- Stufe 1: Herr Zins vergleicht Sparbücher: Berechne Zinsen und Prozentwerte und löse Gleichungen. (M07-ZIN-01, M06-PROP-03, M08-GLE-01)
-- Stufe 2: Herr Zins schaut ins Kleingedruckte: Berechne Prozentsätze und Grundwerte und löse Gleichungen mit Klammern. (M07-ZIN-01, M06-PROP-03, M08-GLE-01)
-- Stufe 3: Herr Zins hat zwei Unbekannte im Tresor: Löse Prozentaufgaben, Gleichungen und Gleichungssysteme. (M07-ZIN-01, M06-PROP-03, M08-GLE-01, M09-LGS-02)
+- Stufe 1: Herr Zins vergleicht Sparbücher: Berechne Zinsen und neue Preise und löse Gleichungen. (M07-ZIN-01, M07-PRO-01, M08-GLE-01)
+- Stufe 2: Herr Zins schaut ins Kleingedruckte: Berechne Zinssätze und Grundwerte und löse Gleichungen mit Klammern. (M07-ZIN-01, M07-PRO-01, M08-GLE-01)
+- Stufe 3: Herr Zins hat zwei Unbekannte im Tresor: Löse Prozentaufgaben, Gleichungen und Gleichungssysteme. (M07-ZIN-01, M07-PRO-01, M08-GLE-01, M09-LGS-02)
 
 **Einleitung:** In einer Frachtkiste lagen zwei alte Sparbücher. Der Finder darf sich eines aussuchen und bekommt die Zinsen für ein Jahr. Er will das mit dem höheren Zinssatz. Moment!
 
 1. Lies mit Kontorist Herrn Frachtbrief die Sparbücher. (Kontorist Herr Frachtbrief (Hafenkontor))  
    „Buch eins: 1000 Euro zu 2 Prozent. Buch zwei: 500 Euro zu 3 Prozent. Drei ist mehr als zwei, also Buch zwei. Oder?“
-2. Rechne mit Filialleiterin Frau Regal Prozente. (Filialleiterin Frau Regal (Supermarkt)) – 2 Aufgaben aus M06-PROP-03  
+2. Rechne mit Filialleiterin Frau Regal Prozente. (Filialleiterin Frau Regal (Supermarkt)) – 2 Aufgaben aus M07-PRO-01  
    „Zwanzig Prozent auf eine Gurke sind auch weniger als fünf Prozent auf einen Kühlschrank. Rechnen wir nach!“
-3. Vergleiche mit Herrn Zins die Angebote. (Herr Zins) – 2 Aufgaben aus M07-ZIN-01, M06-PROP-03  
+3. Vergleiche mit Herrn Zins die Angebote. (Herr Zins) – 2 Aufgaben aus M07-ZIN-01, M07-PRO-01  
    „Nie nur auf den Prozentsatz schauen! Das Kapital zählt genauso. Rechne noch zwei Aufgaben mit mir.“
 
 **Finale:** 2 Prozent von 1000 Euro sind 20 Euro. 3 Prozent von 500 Euro sind nur 15 Euro. Der kleinere Zinssatz bringt hier mehr Zinsen. Der Finder hat mich zum Fischbrötchen eingeladen.
@@ -549,17 +549,17 @@
 ### Frau Kehrwert: „Viele Hände“
 **Aufträge:** Zuordnungen und Funktionen
 
-- Stufe 1: Frau Kehrwert verteilt Arbeit gerecht: Erkenne Funktionen, berechne Funktionswerte und rechne mit dem Dreisatz. (M08-FKT-01, M06-PROP-02)
-- Stufe 2: Frau Kehrwert fragt rückwärts: Finde x-Werte, Wertemengen und fehlende Größen. (M08-FKT-01, M06-PROP-02)
-- Stufe 3: Frau Kehrwert sucht die Regel: Finde Gleichungen zu Tabellen, Punkten und Nullstellen. (M08-FKT-01, M06-PROP-02, M09-LIN-01)
+- Stufe 1: Frau Kehrwert verteilt Arbeit gerecht: Erkenne Funktionen, berechne Funktionswerte und rechne mit indirekt proportionalen Zuordnungen. (M08-FKT-01, M07-IND-01, M07-IND-02)
+- Stufe 2: Frau Kehrwert fragt rückwärts: Finde x-Werte, Wertemengen und Fehler in Tabellen. (M08-FKT-01, M07-IND-01, M07-IND-02)
+- Stufe 3: Frau Kehrwert sucht die Regel: Finde Gleichungen zu Tabellen und Punkten und löse Sachaufgaben. (M08-FKT-01, M07-IND-01, M07-IND-02, M09-LIN-01)
 
 **Einleitung:** Neun Windräder müssen vor dem Sturm geprüft werden. Vier Leute brauchen dafür 6 Stunden. Der Sturm kommt aber in 4 Stunden! Doppelt so viele Leute, doppelt so viel Zeit?
 
 1. Frag Technikerin Frau Volt nach dem Zeitplan. (Technikerin Frau Volt (Umspannwerk))  
    „Der Computer sagt: 8 Leute, 12 Stunden. Je mehr Leute, desto länger? Das kann doch gar nicht sein!“
-2. Sprich mit Bäuerin Frau Knollinger über Helferinnen und Helfer. (Bäuerin Frau Knollinger (Hof Knollinger)) – 2 Aufgaben aus M06-PROP-02  
+2. Sprich mit Bäuerin Frau Knollinger über Helferinnen und Helfer. (Bäuerin Frau Knollinger (Hof Knollinger)) – 2 Aufgaben aus M07-IND-02  
    „Bei der Ernte gilt: doppelt so viele Hände, halbe Zeit. Rechnest du mir zwei Fälle vor?“
-3. Berechne mit Frau Kehrwert die Zeit. (Frau Kehrwert) – 2 Aufgaben aus M08-FKT-01, M06-PROP-02  
+3. Berechne mit Frau Kehrwert die Zeit. (Frau Kehrwert) – 2 Aufgaben aus M08-FKT-01, M07-IND-01  
    „Der Computer hat direkt statt indirekt gerechnet! Üben wir kurz, dann planen wir neu.“
 
 **Finale:** 4 Leute mal 6 Stunden sind 24 Arbeitsstunden. Bei 8 Leuten sind das 24 geteilt durch 8, also 3 Stunden. Eine Stunde vor dem Sturm fertig! Bei indirekter Proportionalität bleibt das Produkt gleich.
@@ -629,9 +629,9 @@
 ### Frau Raute: „Das zerbrochene Fenster“
 **Aufträge:** Vierecke
 
-- Stufe 1: Frau Raute setzt Glasscheiben ein: Erkenne Vierecke an ihren Eigenschaften und bestimme Winkel. (M08-VIE-01, M05-FIG-04)
-- Stufe 2: Frau Raute zerlegt Scheiben: Bestimme Winkel in Trapezen und Drachenvierecken und finde Teildreiecke. (M08-VIE-01, M05-FIG-04)
-- Stufe 3: Frau Raute misst Diagonalen: Beurteile Aussagen über Vierecke und berechne Längen mit dem Satz des Pythagoras. (M08-VIE-01, M05-FIG-04, M09-PYT-01)
+- Stufe 1: Frau Raute setzt Glasscheiben ein: Erkenne Vierecke an ihren Eigenschaften und bestimme Winkel. (M08-VIE-01, M07-WIN-02)
+- Stufe 2: Frau Raute zerlegt Scheiben: Bestimme Winkel in Trapezen und Drachenvierecken und finde Teildreiecke. (M08-VIE-01, M07-WIN-02)
+- Stufe 3: Frau Raute misst Diagonalen: Beurteile Aussagen über Vierecke und berechne Längen mit dem Satz des Pythagoras. (M08-VIE-01, M07-WIN-02, M09-PYT-01)
 
 **Einleitung:** Im Kirchenfenster ist eine Raute zerbrochen! Nur die Maße der beiden Diagonalen sind bekannt: 6 und 8 Dezimeter. Reicht das für eine neue Scheibe?
 
@@ -639,7 +639,7 @@
    „Ein sehr hohes C, dann hat es geklirrt. Der Rahmen hat vier gleich lange Seiten, aber keinen rechten Winkel an den Ecken.“
 2. Erkenne mit Glaser Herrn Splitter Vierecke. (Glaser Herr Splitter (Glaserei)) – 2 Aufgaben aus M08-VIE-01  
    „Drache, Raute, Trapez: Ich brauche genaue Eigenschaften, sonst schneide ich falsch. Hilfst du mir beim Sortieren?“
-3. Beschreibe mit Frau Raute die neue Scheibe. (Frau Raute) – 2 Aufgaben aus M08-VIE-01, M05-FIG-04  
+3. Beschreibe mit Frau Raute die neue Scheibe. (Frau Raute) – 2 Aufgaben aus M08-VIE-01, M07-WIN-02  
    „In einer Raute halbieren sich die Diagonalen und stehen senkrecht aufeinander. Wie schön! Prüfen wir noch zwei Vierecke.“
 
 **Finale:** Die Diagonalen kreuzen sich genau in der Mitte im rechten Winkel. Von dort aus misst man 3, 4, 3 und 4 Dezimeter ab. Vier Punkte verbinden, fertig ist die Raute! Zwei Diagonalen legen sie eindeutig fest. Diagonalen sind eben die besten Linien.

@@ -57,7 +57,8 @@ function einheitenIn(text: string): Set<string> {
   return gefunden;
 }
 
-function ersetzeEinheit(text: string, nach: string): string {
+/** Tauscht cm (auch cm² und die ausgeschriebenen Namen) in einem Text gegen `nach`. */
+export function ersetzeEinheit(text: string, nach: string): string {
   const von = getUnit('cm');
   const ziel = getUnit(nach);
   const qVon = getUnit('cm²');

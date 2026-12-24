@@ -75,6 +75,7 @@ export function klartext(tex: string): string {
     .replace(/\\setminus/g, 'ohne')
     .replace(/\\([{}])/g, '$1')
     .replace(/\\(alpha|beta|gamma|pi)/g, (_m, g: string) => ({ alpha: 'α', beta: 'β', gamma: 'γ', pi: 'π' })[g]!)
+    .replace(/\\(sin|cos|tan)(?![a-z])/g, '$1')
     .replace(/\\left|\\right/g, '')
     .replace(/\{,\}/g, ',')
     .replace(/\\[,; ]|\\quad/g, ' ')

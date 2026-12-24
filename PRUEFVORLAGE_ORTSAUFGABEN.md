@@ -1,6 +1,6 @@
 # Prüfvorlage: Aufgaben passend zum Ort in den Welten 2 bis 4 (OA-1, 23.12.2026)
 
-Abgenommen durch den Game Director am 23.12.2026 (OA-F1). 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg haben bisher neutrale Aufgaben gestellt (zum Beispiel ein Rechteck mit 6 cm Seitenlänge im Rittersaal). Jetzt gehören Sachtext, Dinge und Einheiten zum Ort. Zahlen, Lösungswege und Antwortformen kommen unverändert aus den vorhandenen Aufgabenfamilien der Stufe 1.
+Abgenommen durch den Game Director am 23.12.2026 (OA-F1), Welt 4 seit NW-1 neu und noch nicht abgenommen. 62 Aufträge von Personen in Termstadt, Achsenburg und Wurzelburg haben bisher neutrale Aufgaben gestellt (zum Beispiel ein Rechteck mit 6 cm Seitenlänge im Rittersaal). Jetzt gehören Sachtext, Dinge und Einheiten zum Ort. Zahlen, Lösungswege und Antwortformen kommen unverändert aus den vorhandenen Aufgabenfamilien der Stufe 1.
 
 Je Auftrag und Familie stehen bis zu zwei Beispiele mit verschiedenen Aufgabenarten. Im Spiel werden die Zahlen jedes Mal neu erzeugt.
 
@@ -265,170 +265,292 @@ Person: Requisiteurin Frau Fundus
 
 ## Welt 4 Wurzelburg
 
+Neu zusammengestellt am 24.12.2026 (NW-1): nur Familien der Jahrgangsstufen 7 bis 9, Texte **noch nicht abgenommen**. Die abgenommene Fassung mit Familien der Jahrgangsstufen 5 und 6 (OA-F1) steht in der Git-Historie.
+
 ### Wurzelburg: Holz für den Rittersaal
 Person: Kastellan Herr Zugbrücke
-- `M05-GEO-01` Das quadratische Turmzimmer hat die Seitenlänge 13 m. Ringsum läuft eine Holzleiste; die Tür wird nicht abgezogen. Wie lang ist die Leiste? Berechne den Umfang. Gib das Ergebnis in Metern (m) an. (mit Abbildung) **Lösung: 52**
-- `M05-GEO-01` Der rechteckige Rittersaal ist auf dem alten Plan 11 m lang und 17 m breit. Ringsum läuft eine Holzleiste; die Türen werden nicht abgezogen. Wie lang ist die Leiste? Berechne den Umfang. Gib das Ergebnis in Metern (m) an. (mit Abbildung) **Lösung: 56**
-- `M05-GEO-02` Das quadratische Turmzimmer hat die Seitenlänge 15 m. Es bekommt neue Dielen. Berechne den Flächeninhalt. Gib das Ergebnis in Quadratmetern (m²) an. (mit Abbildung) **Lösung: 225**
-- `M05-GEO-02` Der rechteckige Rittersaal ist 14 m lang und 8 m breit. Er bekommt neue Dielen. Berechne den Flächeninhalt. Gib das Ergebnis in Quadratmetern (m²) an. (mit Abbildung) **Lösung: 112**
+- `M09-PYT-01` Pfosten, Balken und Strebe im Rittersaal bilden ein Dreieck. In diesem Dreieck ABC ist γ ein rechter Winkel. Welche Seite ist die Hypotenuse? **Lösung: AB**
+- `M09-PYT-01` Pfosten, Balken und Strebe im Rittersaal bilden ein Dreieck. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Dezimetern. (mit Abbildung) **Lösung: 5**
+- `M09-RAU-01` Eine Truhe in Quaderform ist 9 dm lang, 12 dm breit und 12 dm hoch. Berechne die Länge der Diagonalen ihrer Grundfläche in Dezimetern. **Lösung: 15**
 
 ### Burgverlies: Das Zahlenschloss im Verlies
 Person: Kerkermeisterin Frau Riegel
-- `M06-ALG-01` In die Wand des Verlieses ist ein Rechenrätsel geritzt. Addiere zum 5-fachen von x die Zahl 9. Welcher Term passt zu dieser Beschreibung? **Lösung: 5 · x + 9**
-- `M06-ALG-01` In die Wand des Verlieses ist ein Rechenrätsel geritzt. Die Grundmenge ist G = ℕ (natürliche Zahlen). Setze x = 8 ein und berechne den Termwert. Term/Angabe: `T(x) = 8 \cdot x + 11`. **Lösung: 75**
-- `M06-ALG-03` Das Zahlenschloss im Verlies öffnet sich mit der Lösung einer Gleichung. Löse die Gleichung über der Grundmenge G = ℤ (ganze Zahlen) und gib die Lösung an. Term/Angabe: `x + 11 = 19`. **Lösung: 8**
-- `M06-ALG-03` Neben der schweren Tür ist eine Gleichung in den Stein geritzt. Löse die Gleichung über der Grundmenge G = ℕ (natürliche Zahlen ohne null) und gib die Lösung an. Term/Angabe: `5 \cdot x = 30`. **Lösung: 6**
+- `M09-LGS-01` Zwei Gleichungen sind in die Kerkerwand geritzt. Löse das Gleichungssystem mit dem Gleichsetzungsverfahren. Gib x an. Term/Angabe: `\begin{aligned} \text{I}{:}&\ y = 2 \cdot x - 7 \\ \text{II}{:}&\ y = -2 \cdot x + 1 \end{aligned}`. **Lösung: 2**
+- `M09-LGS-01` Zwei Gleichungen sind in die Kerkerwand geritzt. Welches Zahlenpaar (x | y) löst das Gleichungssystem? Term/Angabe: `\begin{aligned} \text{I}{:}&\ 3 \cdot x + 2 \cdot y = -3 \\ \text{II}{:}&\ 2 \cdot x - 3 \cdot y = 24 \end{aligned}`. **Lösung: `\{(3 \mid -6)\}`**
+- `M08-GLE-01` Neben der Kette steht eine Gleichung an der Wand. Löse die Gleichung (Grundmenge ℚ). Gib x an. Term/Angabe: `6 \cdot x + 5 = x + 20`. **Lösung: 3**
+- `M08-GLE-01` Neben der Kette steht eine Gleichung an der Wand. Löse die Gleichung (Grundmenge ℚ). Gib x an. Term/Angabe: `2 \cdot (x + 2) = x - 2`. **Lösung: −6**
 
 ### Torwache: Besucher am Tor
 Person: Torwächter Herr Hellebarde
-- `M05-DAT-01` Herr Hellebarde hat eine Woche lang am Tor gezählt. Das Diagramm zeigt „Besucher am Burgtor“. Wie viele Besucher wurden am Donnerstag mehr gezählt als am Mittwoch? (mit Abbildung) **Lösung: 20**
-- `M05-DAT-01` Herr Hellebarde hat eine Woche lang am Tor gezählt. Das Diagramm zeigt „Besucher am Burgtor“. Lies ab: Wie viele Besucher wurden am Mittwoch gezählt? (mit Abbildung) **Lösung: 120**
-- `M05-INT-01` Am Burgtor hängt ein Thermometer. Es zeigt −7 °C. Dann fällt die Temperatur um 9 °C. Wie viel Grad zeigt es danach? Term/Angabe: `(-7) + (-9) = \;?`. **Lösung: −16**
+- `M08-DAT-01` Herr Hellebarde hat am Burgtor mitgezählt. Die Vierfeldertafel zeigt: Besucherinnen und Besucher einer Burg. Welche Zahl fehlt im Feld „Erwachsene und ohne Führung“? (mit Abbildung) **Lösung: 37**
+- `M09-WKT-01` In der ruhigen Mittagsstunde denkt Herr Hellebarde über Zufallsversuche nach. Aus Kugeln mit den Zahlen 1 bis 20 wird eine gezogen. Bestimme die Wahrscheinlichkeit für „Die Zahl ist durch 5 teilbar.“ als Bruch. **Lösung: 1/5**
+- `M09-WKT-01` In der ruhigen Mittagsstunde denkt Herr Hellebarde über Zufallsversuche nach. Zuerst wird ein Glücksrad mit zwei verschiedenen Feldern gedreht, dann eines mit sieben verschiedenen Feldern. Wie viele Ergebnisse enthält der Ergebnisraum Ω? **Lösung: 14**
+
+### Försterei: Karte des Wurzelwalds
+Person: Förster Herr Farn
+- `M09-KRE-01` Eine runde Baumscheibe hat den Radius 7 cm. Welche Zahl gehört in das Kästchen? Term/Angabe: `u = \square \cdot \pi\ \text{cm}`. **Lösung: 14**
+- `M09-KRE-01` Herr Farn zeichnet eine runde Baumscheibe auf. Die Fläche zwischen zwei Radien und dem zugehörigen Bogen: Wie heißt dieser Teil des Kreises? **Lösung: Kreissektor**
+- `M09-VEK-01` Auf der Waldkarte führt ein Pfeil von Baum A zu Baum B. Berechne den Betrag des Vektors. Term/Angabe: `\overrightarrow{AB} = \begin{pmatrix} -15 \\ -20 \end{pmatrix}`. **Lösung: 25**
 
 ### Tropfsteinhöhle: Wie Tropfsteine wachsen
 Person: Höhlenforscherin Frau Sinter
-- `M05-GRO-02` Eine Führung durch die Höhle dauert 8 min. Rechne in die kleinere Einheit um. Gib die Maßzahl in Sekunden (s) an. Term/Angabe: `8\ \text{min} = \;?\ \text{s}`. **Lösung: 480**
-- `M05-GRO-02` In einem Becken haben sich 9000 mℓ Tropfwasser gesammelt. Rechne in die größere Einheit um. Gib die Maßzahl in Litern (ℓ) an. Term/Angabe: `9000\ \text{m}\ell = \;?\ \ell`. **Lösung: 9**
-- `M05-GRO-03` Ein Geländerstück am Höhlenweg ist 1,5 dm lang. Wie lang sind 5 gleiche Stücke hintereinander? Gib das Ergebnis in Dezimetern (dm) an. Term/Angabe: `5 \cdot 1{,}5\ \text{dm} = \;?\ \text{dm}`. **Lösung: 7,5**
-- `M05-GRO-03` Zwei Tropfsteine sind 31,1 cm und 12,6 cm lang. Wie groß ist der Unterschied? Gib das Ergebnis in Zentimetern (cm) an. Term/Angabe: `31{,}1\ \text{cm} - 12{,}6\ \text{cm} = \;?\ \text{cm}`. **Lösung: 18,5**
+- `M07-ZEH-02` Im Forschungsbuch von Frau Sinter stehen Messwerte mit Zehnerpotenzen. Schreibe ohne Zehnerpotenz. Term/Angabe: `8 \cdot 10^{-2}`. **Lösung: 0,08**
+- `M07-ZEH-02` Tropfsteine wachsen winzig langsam, deshalb rechnet Frau Sinter mit sehr kleinen und sehr großen Zahlen. Schreibe die Zahl 80000000 mit einer Zehnerpotenz. Gib die Hochzahl an. Term/Angabe: `8 \cdot 10^{\square}`. **Lösung: 7**
+- `M09-WUR-01` Auf der Tafel der Forscherin steht eine Quadratwurzel. Zwischen welchen benachbarten ganzen Zahlen liegt die Wurzel? Term/Angabe: `\sqrt{20}`. **Lösung: zwischen 4 und 5**
+- `M09-WUR-01` Durch die Höhlendecke wachsen Wurzeln. Frau Sinter hat an jede eine Zahl gehängt. Berechne die Quadratwurzel. Term/Angabe: `\sqrt{400}`. **Lösung: 20**
+
+### Holzlager: Winkel an der Säge
+Person: Sägemeister Herr Span
+- `M09-PYT-01` Ein Regal im Holzlager bekommt eine schräge Strebe. In diesem Dreieck ABC ist α ein rechter Winkel. Welche Seite ist die Hypotenuse? **Lösung: BC**
+- `M09-PYT-01` Herr Span sägt aus Brettern einen dreieckigen Rahmen. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Dezimetern. (mit Abbildung) **Lösung: 25**
+- `M07-WIN-02` Aus dem Brett wird ein Vieleck gesägt. Ein Winkel fehlt noch. In einem Viereck ABCD gilt: α = 101°, β = 120° und γ = 63°. Berechne das Maß des Winkels δ. **Lösung: 76**
+- `M07-WIN-02` Aus dem Brett wird ein Vieleck gesägt. Ein Winkel fehlt noch. Berechne das Maß des Winkels γ im Dreieck ABC. (mit Abbildung) **Lösung: 29**
 
 ### Wurzelkammer: Verzweigte Wurzeln
 Person: Gräber Herr Maulwurf
-- `M05-KOM-01` Herr Maulwurf möchte einen Weg aus einem Gang und einem Ausgang wählen. Das Baumdiagramm zeigt alle Möglichkeiten. Wie viele Möglichkeiten gibt es? (mit Abbildung) **Lösung: 12**
-- `M05-KOM-01` Herr Maulwurf hat 3 Gänge und 3 Ausgänge zur Auswahl und möchte einen Weg aus einem Gang und einem Ausgang wählen. Wie viele Möglichkeiten gibt es? **Lösung: 9**
-- `M05-INT-02` In 5 Tagen hat sich der Eichelvorrat um −35 Eicheln verändert, jeden Tag gleich viel. Um wie viele Eicheln hat er sich an einem Tag verändert? Gib die Änderung mit Vorzeichen an. Term/Angabe: `(-35) : 5 = \;?`. **Lösung: −7**
-- `M05-INT-02` 9 Eichhörnchen holen je 4 Eicheln aus der Wurzelkammer. Um wie viele Eicheln ändert sich der Eichelvorrat? Gib die Änderung mit Vorzeichen an. Term/Angabe: `(-4) \cdot 9 = \;?`. **Lösung: −36**
+- `M09-WUR-02` Herr Maulwurf hat an zwei Wurzelstränge Zahlen geschrieben. Berechne das Produkt. Term/Angabe: `\sqrt{13} \cdot \sqrt{52}`. **Lösung: 26**
+- `M09-WUR-02` Herr Maulwurf hat an zwei Wurzelstränge Zahlen geschrieben. Berechne den Quotienten. Term/Angabe: `\frac{\sqrt{27}}{\sqrt{3}}`. **Lösung: 3**
+- `M08-POT-01` An der Wand der Kammer steht ein Term mit Potenzen. Löse die Klammer auf. Term/Angabe: `(5 \cdot x^3)^3`. **Lösung: `125 \cdot x^9`**
+- `M08-POT-01` Jeder Strang teilt sich immer wieder, deshalb rechnet Herr Maulwurf mit Potenzen. Vereinfache das Produkt. Term/Angabe: `9 \cdot x^2 \cdot 4 \cdot x^5`. **Lösung: `36 \cdot x^7`**
 
-### Steinbruch: Steine nach Gewicht
+### Steinbruch: Blöcke aus dem Bruch
 Person: Sprengmeisterin Frau Granit
-- `M05-GRO-03` 3 Eimer Zierkies kosten zusammen 7,80 €. Wie viel kostet ein Eimer? Gib das Ergebnis in Euro (€) an. Term/Angabe: `7{,}80\ \text{€} : 3 = \;?\ \text{€}`. **Lösung: 2,6**
-- `M05-GRO-03` Ein Kunde hat 14,35 € dabei und kauft Steine für 12,90 €. Wie viel Geld bleibt übrig? Gib das Ergebnis in Euro (€) an. Term/Angabe: `14{,}35\ \text{€} - 12{,}90\ \text{€} = \;?\ \text{€}`. **Lösung: 1,45**
-- `M05-GRO-02` Ein Steinblock wiegt 2000 g. Rechne in die größere Einheit um. Gib die Maßzahl in Kilogramm (kg) an. Term/Angabe: `2000\ \text{g} = \;?\ \text{kg}`. **Lösung: 2**
-- `M05-GRO-02` Das Absägen eines Blocks dauert 8 min. Rechne in die kleinere Einheit um. Gib die Maßzahl in Sekunden (s) an. Term/Angabe: `8\ \text{min} = \;?\ \text{s}`. **Lösung: 480**
+- `M09-RAU-01` Ein quaderförmiger Granitblock ist 9 dm lang, 12 dm breit und 4 dm hoch. Berechne die Länge der Diagonalen seiner Grundfläche in Dezimetern. **Lösung: 15**
+- `M09-STR-02` Die Skizze zeigt zwei Messlinien im Steinbruch. AB ist parallel zu CD. Die Strecken AC und BD schneiden sich in Z. Berechne die Länge der Strecke CD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 2\ \text{m}, \quad \lvert\overline{ZC}\rvert = 4\ \text{m}, \quad \lvert\overline{AB}\rvert = 2\ \text{m}`. (mit Abbildung) **Lösung: 4**
+- `M09-STR-02` Die Skizze zeigt zwei Messlinien im Steinbruch. AB ist parallel zu CD. Berechne die Länge der Strecke ZD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 2\ \text{m}, \quad \lvert\overline{ZC}\rvert = 3\ \text{m}, \quad \lvert\overline{ZB}\rvert = 4\ \text{m}`. (mit Abbildung) **Lösung: 6**
 
 ### Kran: Last und Gegengewicht
 Person: Kranführer Herr Haken
-- `M05-INT-01` Der Kranhaken hängt bei −7 m; 0 m ist der Rand des Steinbruchs. Herr Haken lässt ihn um 9 m hinunter. Bei welcher Höhe hängt der Haken jetzt? Gib die Höhe in m mit Vorzeichen an, falls sie negativ ist. Term/Angabe: `(-7) + (-9) = \;?`. **Lösung: −16**
-- `M06-ALG-03` Herr Haken schreibt für das Gegengewicht eine Gleichung auf. Löse die Gleichung über der Grundmenge G = ℤ (ganze Zahlen) und gib die Lösung an. Term/Angabe: `x + 11 = 19`. **Lösung: 8**
-- `M06-ALG-03` Herr Haken schreibt für das Gegengewicht eine Gleichung auf. Löse die Gleichung über der Grundmenge G = ℕ (natürliche Zahlen ohne null) und gib die Lösung an. Term/Angabe: `5 \cdot x = 30`. **Lösung: 6**
+- `M07-IND-01` Herr Haken prüft eine Tabelle am Kran. Wähle aus: Welche Zuordnung ist indirekt proportional? **Lösung: Anzahl gleicher Pumpen und Zeit zum Leeren eines Beckens**
+- `M07-IND-01` Je weiter außen die Last am Ausleger hängt, desto kleiner muss sie sein. Herr Haken kennt solche Zusammenhänge. Die Zuordnung ist indirekt proportional. Berechne den fehlenden Wert. (mit Abbildung) **Lösung: 80**
+- `M09-PYT-01` Mast, Ausleger und Halteseil des Krans bilden ein Dreieck. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Metern. (mit Abbildung) **Lösung: 5**
+- `M09-PYT-01` Mast, Ausleger und Halteseil des Krans bilden ein Dreieck. In diesem Dreieck ABC ist γ ein rechter Winkel. Welche Seiten sind die Katheten? **Lösung: BC und AC**
 
 ### Steinmetz: Quader schleifen
 Person: Steinmetzin Frau Kante
-- `M06-GEO-06` Ein würfelförmiger Steinblock mit der Kantenlänge a = 7 dm wird auf allen Seiten geschliffen. Berechne den Oberflächeninhalt des Würfels. Gib das Ergebnis in Quadratdezimetern (dm²) an. (mit Abbildung) **Lösung: 294**
-- `M06-GEO-06` Ein quaderförmiger Steinblock wird auf allen Seiten geschliffen. Seine Kantenlängen sind a = 5 dm, b = 9 dm und c = 3 dm. Berechne den Oberflächeninhalt des Quaders. Gib das Ergebnis in Quadratdezimetern (dm²) an. (mit Abbildung) **Lösung: 174**
-- `M05-GEO-03` Frau Kante legt eine Fläche aus quadratischen Steinplatten. Jedes Kästchen der Abbildung ist eine Platte mit der Kantenlänge 2 dm. Bestimme den Flächeninhalt der belegten Fläche. Gib das Ergebnis in Quadratdezimetern (dm²) an. (mit Abbildung) **Lösung: 32**
+- `M09-RAU-01` Eine Steinbank in Quaderform ist 4 dm lang, 3 dm breit und 10 dm hoch. Berechne die Länge der Diagonalen ihrer Grundfläche in Dezimetern. **Lösung: 5**
+- `M09-FLA-01` Die Vorlage für das Wappen bekommt eine neue Größe. Eine Figur mit dem Flächeninhalt 5 cm² wird mit dem Faktor k zentrisch gestreckt. Berechne den Flächeninhalt der Bildfigur in Quadratzentimetern. Term/Angabe: `k = 5`. **Lösung: 125**
 
 ### Umspannwerk: Strom aus Wind
 Person: Technikerin Frau Volt
-- `M06-PROP-02` Alle Kabelrollen sind gleich schwer. 4 Kabelrollen wiegen zusammen 3 kg. Wie viel wiegt eine Kabelrolle? Gib das Ergebnis in kg an. **Lösung: 0,75**
-- `M06-PROP-02` Alle Kabelrollen sind gleich schwer. 6 Kabelrollen wiegen zusammen 12 kg. Wie viel wiegen 10 Kabelrollen zusammen? Gib das Ergebnis in kg an. **Lösung: 20**
-- `M05-DAT-03` Bei Kälte brauchen die Häuser mehr Strom. Deshalb misst Frau Volt am Umspannwerk die Temperatur. Das Liniendiagramm zeigt „Temperatur an einem Apriltag“. Wähle aus: Zu welcher Uhrzeit war die Temperatur am höchsten? (mit Abbildung) **Lösung: 16 Uhr**
-- `M05-DAT-03` Bei Kälte brauchen die Häuser mehr Strom. Deshalb misst Frau Volt am Umspannwerk die Temperatur. Das Liniendiagramm zeigt „Temperatur an einem Apriltag“. Wie hoch war die Temperatur um 10 Uhr? Gib das Ergebnis in °C an. (mit Abbildung) **Lösung: 2**
+- `M07-ZEH-01` Auf den Anzeigen im Umspannwerk stehen Einheiten mit Vorsilben. Gib die Hochzahl an: Mit welcher Zehnerpotenz rechnest du 1 Kilobyte (1 kB) in Byte um? Term/Angabe: `1\text{ kB} = 10^{\square}\text{ B}`. **Lösung: 3**
+- `M07-ZEH-01` Frau Volt rechnet Messwerte in andere Einheiten um. Wähle aus: Welche Vorsilbe steht für „Billion“? **Lösung: Tera**
+- `M09-KRE-01` Die Flügelspitzen eines Windrads bewegen sich auf einem Kreis. Der Teil der Kreislinie zwischen zwei Punkten: Wie heißt dieser Teil des Kreises? **Lösung: Kreisbogen**
+
+### Rathaus: Akten der Waldstadt
+Person: Bürgermeister Herr Moos
+- `M08-DAT-01` Herr Moos ergänzt eine Statistik für den Stadtrat. Die Vierfeldertafel zeigt: Lose einer Lostrommel. Welche Zahl fehlt im Feld „Gewinn und blau“? (mit Abbildung) **Lösung: 24**
+- `M09-LIN-01` Herr Moos stellt gleichmäßige Entwicklungen in der Stadt als Geraden dar. Lies den y-Achsenabschnitt t der Geraden g ab. (mit Abbildung) **Lösung: 2**
+- `M09-LIN-01` Herr Moos stellt gleichmäßige Entwicklungen in der Stadt als Geraden dar. Lies die Steigung m und den y-Achsenabschnitt t ab. Term/Angabe: `y = 2 - 6 \cdot x`. **Lösung: `m = -6, \; t = 2`**
 
 ### Brunnengang: Wasser unter dem Platz
 Person: Brunnenmeisterin Frau Tiefe
-- `M05-GRO-02` Ein voller Eimer wiegt 2000 g. Rechne in die größere Einheit um. Gib die Maßzahl in Kilogramm (kg) an. Term/Angabe: `2000\ \text{g} = \;?\ \text{kg}`. **Lösung: 2**
-- `M05-GRO-02` Das Brunnenbecken fasst 8 hℓ. Rechne in die kleinere Einheit um. Gib die Maßzahl in Litern (ℓ) an. Term/Angabe: `8\ \text{h}\ell = \;?\ \ell`. **Lösung: 800**
-- `M05-INT-01` Im Brunnen steht das Wasser bei −7 cm auf der Messlatte; 0 cm ist die Nullmarke. Dann sinkt es um 9 cm. Bei welcher Zahl steht es jetzt? Gib den Stand in cm mit Vorzeichen an, falls er negativ ist. Term/Angabe: `(-7) + (-9) = \;?`. **Lösung: −16**
+- `M09-KRE-01` Von oben sieht der Brunnen aus wie ein Kreis. Die Strecke zwischen zwei Punkten der Kreislinie: Wie heißt dieser Teil des Kreises? **Lösung: Sehne**
+- `M09-KRE-02` Der runde Brunnendeckel ist in 8 gleich große Sektoren eingeteilt. Wie groß ist der Mittelpunktswinkel eines Sektors in Grad? **Lösung: 45**
+- `M09-KRE-02` Frau Tiefe färbt ein Stück des runden Brunnendeckels. Der zugehörige Kreissektor hat den Mittelpunktswinkel 150°. Welcher Bruchteil des ganzen Kreises ist das? (mit Abbildung) **Lösung: 5/12**
+
+### Bibliothek: Bücher aus dem Wald
+Person: Bibliothekarin Frau Rinde
+- `M09-ZAH-01` Auf einem Buchrücken steht eine Zahl. Welche ist die kleinste Zahlenmenge, zu der die Zahl gehört? Term/Angabe: `\sqrt{\tfrac{4}{9}}`. **Lösung: `\mathbb{Q}`**
+- `M08-ALG-01` Ein Lesezeichen zeigt auf eine angefangene Rechnung. Fasse gleichartige Terme zusammen. Term/Angabe: `9 \cdot x^2 + 3 \cdot x - x^2 + 7 \cdot x`. **Lösung: `8 \cdot x^2 + 10 \cdot x`**
+- `M08-ALG-01` Ein Lesezeichen zeigt auf eine angefangene Rechnung. Löse die Klammer auf und fasse zusammen. Term/Angabe: `9 \cdot x + 7 + (2 \cdot x - 1)`. **Lösung: `11 \cdot x + 6`**
 
 ### Bibliothekskeller: Die geheime Formel
 Person: Archivar Herr Staub
-- `M06-ALG-01` In einem alten Buch im Bibliothekskeller ist eine Seite mit Termen aufgeschlagen. Addiere zum 5-fachen von x die Zahl 9. Welcher Term passt zu dieser Beschreibung? **Lösung: 5 · x + 9**
-- `M06-ALG-01` Herr Staub hat in einem verstaubten Buch ein Rätsel gefunden. Die Grundmenge ist G = ℕ (natürliche Zahlen). Setze x = 8 ein und berechne den Termwert. Term/Angabe: `T(x) = 8 \cdot x + 11`. **Lösung: 75**
-- `M06-ALG-02` In einem alten Buch im Bibliothekskeller ist eine Seite mit Termen aufgeschlagen. Welche Aussage über Rechengesetze gilt für alle Zahlen x? **Lösung: x + 7 = 7 + x gilt für alle Zahlen x.**
-- `M06-ALG-02` Herr Staub hat in einem verstaubten Buch ein Rätsel gefunden. Welcher der Terme ist zu dem gegebenen Term äquivalent? Term/Angabe: `5 + 7 \cdot x`. **Lösung: 7 · x + 5**
+- `M08-BIN-02` Auf einer vergilbten Seite fehlt das Ergebnis. Wende eine binomische Formel an. Term/Angabe: `(x + 3)^2`. **Lösung: `x^2 + 6 \cdot x + 9`**
+- `M08-BIN-02` Im ältesten Buch steht die geheime Formel. Herr Staub wendet sie auf einen Term an. Wende eine binomische Formel an. Term/Angabe: `(x + 4)(x - 4)`. **Lösung: `x^2 - 16`**
+- `M09-WUR-02` Herr Staub hat eine Rechnung mit zwei Wurzeln gefunden. Berechne den Quotienten. Term/Angabe: `\frac{\sqrt{294}}{\sqrt{6}}`. **Lösung: 7**
+- `M09-WUR-02` Herr Staub hat eine Rechnung mit zwei Wurzeln gefunden. Berechne das Produkt. Term/Angabe: `\sqrt{52} \cdot \sqrt{117}`. **Lösung: 78**
+
+### Café Wurzelwerk: Karottenkuchen teilen
+Person: Wirtin Frau Möhre
+- `M09-KRE-02` Ein runder Karottenkuchen ist in 12 gleich große Sektoren eingeteilt. Wie groß ist der Mittelpunktswinkel von 3 benachbarten Sektoren zusammen in Grad? **Lösung: 90**
+- `M09-KRE-02` Ein Stück Karottenkuchen sieht von oben aus wie ein Kreissektor. Der zugehörige Kreissektor hat den Mittelpunktswinkel 30°. Welcher Bruchteil des ganzen Kreises ist das? (mit Abbildung) **Lösung: 1/12**
+- `M08-BRG-01` Auf dem Rezeptblock im Café steht eine Variable im Nenner. Bestimme die Definitionsmenge des Bruchterms (Grundmenge ℚ). Term/Angabe: `\frac{7}{x + 6}`. **Lösung: `D = \mathbb{Q} \setminus \{-6\}`**
+- `M08-BRG-01` Auf dem Rezeptblock im Café steht eine Variable im Nenner. Löse die Bruchgleichung. Gib x an. Term/Angabe: `\frac{-12}{x} = 4, \quad D = \mathbb{Q} \setminus \{0\}`. **Lösung: −3**
+
+### Bäckerei: Wurzelbrot backen
+Person: Bäckerin Frau Kruste
+- `M07-IND-01` Doppelt so viele Hände in der Backstube, halbe Zeit: Frau Kruste kennt solche Zusammenhänge. Wähle aus: Welche Zuordnung ist indirekt proportional? **Lösung: gleichbleibende Geschwindigkeit und Fahrzeit für dieselbe Strecke**
+- `M07-IND-01` Doppelt so viele Hände in der Backstube, halbe Zeit: Frau Kruste kennt solche Zusammenhänge. Die Zuordnung ist indirekt proportional. Berechne den fehlenden Wert. (mit Abbildung) **Lösung: 30**
+- `M09-KRE-01` Frau Kruste zeichnet ein Muster auf ein rundes Gebäckstück. Die längste Strecke zwischen zwei Punkten der Kreislinie: Wie heißt dieser Teil des Kreises? **Lösung: Durchmesser**
+- `M09-KRE-01` Ein rundes Gebäckstück hat den Radius 12 cm. Welche Zahl gehört in das Kästchen? Term/Angabe: `u = \square \cdot \pi\ \text{cm}`. **Lösung: 24**
+
+### Kirche: Pfeifen und Längen
+Person: Organist Herr Pfeife
+- `M07-IND-01` Halbe Pfeifenlänge, doppelte Tonhöhe: Herr Pfeife untersucht Zuordnungen. Wähle aus: Welche Zuordnung ist indirekt proportional? **Lösung: Länge und Breite von Rechtecken mit gleichem Flächeninhalt**
+- `M07-IND-01` Halbe Pfeifenlänge, doppelte Tonhöhe: Herr Pfeife untersucht Zuordnungen. Die Zuordnung ist indirekt proportional. Berechne den fehlenden Wert. (mit Abbildung) **Lösung: 24**
+- `M09-STR-02` Zwei Balken im Kirchendach verlaufen parallel. Herr Pfeife hat eine Skizze gemacht. AB ist parallel zu CD. Die Strecken AC und BD schneiden sich in Z. Berechne die Länge der Strecke CD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 2\ \text{m}, \quad \lvert\overline{ZC}\rvert = 3\ \text{m}, \quad \lvert\overline{AB}\rvert = 6\ \text{m}`. (mit Abbildung) **Lösung: 9**
+- `M09-STR-02` Zwei Balken im Kirchendach verlaufen parallel. Herr Pfeife hat eine Skizze gemacht. AB ist parallel zu CD. Berechne die Länge der Strecke ZD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 6\ \text{m}, \quad \lvert\overline{ZC}\rvert = 10\ \text{m}, \quad \lvert\overline{ZB}\rvert = 9\ \text{m}`. (mit Abbildung) **Lösung: 15**
+
+### Zur Alten Wurzel: Punkte auf der Kegelbahn
+Person: Wirt Herr Zapfen
+- `M08-HFK-01` Gezählt werden auf der Kegelbahn Würfe, bei denen der mittlere Kegel fällt. Bei 30 Würfen ist das 23-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung: 23/30**
+- `M08-HFK-01` Gezählt werden auf der Kegelbahn Würfe, bei denen der mittlere Kegel fällt. Bei 25 Würfen ist das 6-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung: 24**
+- `M09-WKT-01` Am Stammtisch wird über Zufallsversuche gerätselt. Zuerst wird ein Glücksrad mit fünf verschiedenen Feldern gedreht, dann eines mit fünf verschiedenen Feldern. Wie viele Ergebnisse enthält der Ergebnisraum Ω? **Lösung: 25**
+- `M09-WKT-01` Am Stammtisch wird über Zufallsversuche gerätselt. Ein Glücksrad mit acht gleich großen Feldern von 1 bis 8 wird gedreht. Bestimme die Wahrscheinlichkeit für „Die Zahl ist ungerade.“ als Bruch. **Lösung: 1/2**
+
+### Eisdiele: Eis in Bechern
+Person: Eismacherin Frau Schmelz
+- `M09-KRE-01` Von oben sieht ein Eisbecher aus wie ein Kreis. Die Fläche zwischen zwei Radien und dem zugehörigen Bogen: Wie heißt dieser Teil des Kreises? **Lösung: Kreissektor**
+- `M09-KRE-01` Ein rundes Tablett in der Eisdiele hat den Radius 13 cm. Welche Zahl gehört in das Kästchen? Term/Angabe: `u = \square \cdot \pi\ \text{cm}`. **Lösung: 26**
+- `M08-HFK-01` Gezählt werden Bestellungen, bei denen Himbeereis dabei ist. Bei 30 Bestellungen ist das 24-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung: 4/5**
+- `M08-HFK-01` Gezählt werden Bestellungen, bei denen Himbeereis dabei ist. Bei 25 Bestellungen ist das 4-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung: 16**
 
 ### Riesenrad: Winkel im Riesenrad
 Person: Betreiber Herr Nabe
-- `M05-WIN-01` Zwei Streben des Riesenrads bilden einen Winkel. Die Skizze zeigt ihn. Wähle aus: Um welche Winkelart handelt es sich bei dem markierten Winkel α? (mit Abbildung) **Lösung: rechter Winkel**
-- `M05-WIN-01` Zwei Streben des Riesenrads bilden einen Winkel. Die Skizze zeigt ihn. Wähle aus: Wie heißt der Scheitel des markierten Winkels? (mit Abbildung) **Lösung: Punkt D**
-- `M05-WIN-02` Zwei Stahlträger am Riesenrad kreuzen sich. Die Skizze zeigt ihre Winkel. Die Geraden g und h schneiden sich im Punkt S. Berechne den Winkel γ. Gib das Ergebnis in Grad an. (mit Abbildung) **Lösung: 75**
-- `M05-WIN-02` Zwei Stahlträger am Riesenrad kreuzen sich. Die Skizze zeigt ihre Winkel. Die Geraden g und h schneiden sich im Punkt S. Berechne den Winkel δ. Gib das Ergebnis in Grad an. (mit Abbildung) **Lösung: 85**
+- `M09-KRE-02` Die Kreisfläche des Riesenrads ist in 9 gleich große Sektoren eingeteilt. Wie groß ist der Mittelpunktswinkel eines Sektors in Grad? **Lösung: 40**
+- `M09-KRE-02` Herr Nabe streicht einen Teil des Riesenrads neu. Der zugehörige Kreissektor hat den Mittelpunktswinkel 40°. Welcher Bruchteil des ganzen Kreises ist das? (mit Abbildung) **Lösung: 1/9**
+- `M09-KRE-01` Herr Nabe erklärt sein Riesenrad mit einer Kreiszeichnung. Die Strecke zwischen zwei Punkten der Kreislinie: Wie heißt dieser Teil des Kreises? **Lösung: Sehne**
 
 ### Losbude: Lose und Anteile
 Person: Losverkäufer Herr Glückspilz
-- `M05-DAT-02` Neben der Losbude hängt aus, was im Loseimer steckt. Das Kreisdiagramm zeigt „Lose im Eimer“ für insgesamt 320 Lose. Wie viele Lose gehören zur Sorte Niete? (mit Abbildung) **Lösung: 80**
-- `M05-DAT-02` Neben der Losbude hängt aus, was im Loseimer steckt. Das Kreisdiagramm zeigt „Lose im Eimer“. Welcher Anteil der Lose entfällt auf „Kleingewinn“? Gib den Anteil als Bruch an. (mit Abbildung) **Lösung: 1/4**
-- `M05-KOM-01` Die Gewinnerin möchte sich ein Stofftier und eine Schleife in einer Farbe aussuchen. Das Baumdiagramm zeigt alle Möglichkeiten. Wie viele Möglichkeiten gibt es? (mit Abbildung) **Lösung: 12**
-- `M05-KOM-01` Die Gewinnerin hat 3 Stofftiere und 3 Schleifenfarben zur Auswahl und möchte sich ein Stofftier und eine Schleife in einer Farbe aussuchen. Wie viele Möglichkeiten gibt es? **Lösung: 9**
+- `M09-WKT-02` An der Losbude hängt aus, wie gut die Chancen stehen. In einer Lostrommel sind 20 Lose, davon sind 7 Lose Gewinne. Mit wie viel Prozent Wahrscheinlichkeit ist das erste Los ein Gewinn? **Lösung: 35**
+- `M09-WKT-02` An der Losbude hängt aus, wie gut die Chancen stehen. Der Winkel des Felds „grün“ auf einem Glücksrad beträgt 180°. Mit welcher Wahrscheinlichkeit bleibt das Rad auf diesem Feld stehen? Gib einen Bruch an. **Lösung: 1/2**
+- `M08-HFK-01` Gezählt werden an der Losbude Lose, die gewinnen. Bei 60 Losen ist das 30-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung: 1/2**
+- `M08-HFK-01` Gezählt werden an der Losbude Lose, die gewinnen. Bei 200 Losen ist das 100-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung: 50**
 
 ### Geisterbahn: Schienen im Dunkeln
 Person: Gespenst Frau Schauder
-- `M05-FIG-02` Im Schienenplan der Geisterbahn sind die Gleise als Geraden eingezeichnet. Bestimme den Abstand des Punktes P von der Geraden g. Eine Kästchenlänge entspricht 1 cm. Gib das Ergebnis in cm an. (mit Abbildung) **Lösung: 4**
-- `M05-FIG-02` Frau Schauder zeichnet die Schienen der Geisterbahn als Geraden auf Karopapier. Wähle aus: Wie liegen die Geraden g und h zueinander? (mit Abbildung) **Lösung: g und h sind senkrecht zueinander.**
-- `M05-GRO-01` Im Fahrtenbuch der Geisterbahn steht die Angabe 12 km. Welche Angabe ist genauso groß wie 12 km? **Lösung: 12000 m**
-- `M05-GRO-01` Ein Spinnfaden aus Wolle ist etwa 2 … dick. Welche Maßeinheit passt? **Lösung: mm**
+- `M09-LIN-02` Auf dem Gleisplan der Geisterbahn sind Geraden eingezeichnet. Welche Gerade ist parallel zu g? Term/Angabe: `g{:}\ y = -\tfrac{4}{3} \cdot x - 5`. **Lösung: `y = -\tfrac{4}{3} \cdot x + 6`**
+- `M09-LIN-02` Frau Schauder beschreibt die Schienen im Dunkeln mit Geradengleichungen. Welche besondere Gerade beschreibt die Gleichung? Term/Angabe: `y = -4 \cdot x`. **Lösung: Ursprungsgerade**
+- `M07-WIN-01` Der Gleisplan zeigt zwei Schienen und ein kreuzendes Gleis. Die Geraden g und h sind parallel. Bestimme das Maß des Winkels β. (mit Abbildung) **Lösung: 71**
+- `M07-WIN-01` Der Gleisplan zeigt zwei Schienen und ein kreuzendes Gleis. Die Geraden g und h sind parallel. Bestimme das Maß des Winkels β. (mit Abbildung) **Lösung: 51**
 
-### Gebrannte Mandeln: Mandeln nach Gewicht
+### Gebrannte Mandeln: Mandeln im Angebot
 Person: Verkäufer Herr Krokant
-- `M06-PROP-02` Alle Säcke Mandeln sind gleich schwer. 4 Säcke Mandeln wiegen zusammen 3 kg. Wie viel wiegt ein Sack Mandeln? Gib das Ergebnis in kg an. **Lösung: 0,75**
-- `M06-PROP-02` Alle Säcke Mandeln sind gleich schwer. 6 Säcke Mandeln wiegen zusammen 12 kg. Wie viel wiegen 10 Säcke Mandeln zusammen? Gib das Ergebnis in kg an. **Lösung: 20**
-- `M05-GRO-03` 800 g Mandeln werden gleichmäßig auf 5 Schalen verteilt. Wie viel kommt in jede Schale? Gib das Ergebnis in Gramm (g) an. Term/Angabe: `800\ \text{g} : 5 = \;?\ \text{g}`. **Lösung: 160**
-- `M05-GRO-03` Herr Krokant röstet 1,3 kg Mandeln und 4,05 kg Haselnüsse. Wie viel wiegt das zusammen? Gib das Ergebnis in Kilogramm (kg) an. Term/Angabe: `1{,}3\ \text{kg} + 4{,}05\ \text{kg} = \;?\ \text{kg}`. **Lösung: 5,35**
+- `M07-PRO-01` Ein Kupferkessel kostet 200 €. Der Preis wird um 40 % erhöht. Berechne den neuen Preis. **Lösung: 280**
+- `M07-PRO-01` Ein Sack Mandeln kostet 40 €. Der Preis wird um 60 % gesenkt. Berechne den neuen Preis. **Lösung: 16**
+- `M09-KRE-02` Der runde Boden des Kupferkessels ist in 12 gleich große Sektoren eingeteilt. Wie groß ist der Mittelpunktswinkel eines Sektors in Grad? **Lösung: 30**
+- `M09-KRE-02` Von oben ist der Kupferkessel ein Kreis. Ein Teil davon ist mit Mandeln bedeckt. Der zugehörige Kreissektor hat den Mittelpunktswinkel 135°. Welcher Bruchteil des ganzen Kreises ist das? (mit Abbildung) **Lösung: 3/8**
 
-### Leuchtturm: Signale vom Turm
+### Hof Knollinger: Felder am Waldrand
+Person: Bäuerin Frau Knollinger
+- `M09-FLA-01` Frau Knollinger zeichnet ihr Rübenbeet in einem anderen Maßstab. Eine Figur mit dem Flächeninhalt 12 cm² wird mit dem Faktor k zentrisch gestreckt. Berechne den Flächeninhalt der Bildfigur in Quadratzentimetern. Term/Angabe: `k = 2`. **Lösung: 48**
+- `M07-DET-01` Ein dreieckiges Feld ist auf dem Lageplan durch Vektoren festgelegt. Dafür braucht Frau Knollinger Determinanten. Berechne den Wert der Determinante. Term/Angabe: `\begin{vmatrix} 3 & -5 \\ 1 & 4 \end{vmatrix}`. **Lösung: 17**
+- `M07-DET-01` Ein dreieckiges Feld ist auf dem Lageplan durch Vektoren festgelegt. Dafür braucht Frau Knollinger Determinanten. Zwei Pfeile mit gemeinsamem Fußpunkt A legen das Dreieck ABC fest. Berechne seinen Flächeninhalt. Term/Angabe: `\overrightarrow{AB} = \begin{pmatrix} 4 \\ 0 \end{pmatrix},\quad \overrightarrow{AC} = \begin{pmatrix} 0 \\ 8 \end{pmatrix}`. **Lösung: 16**
+
+### Scheune: Das schiefe Scheunendach
+Person: Knecht Herr Garbe
+- `M09-PYT-01` Herr Garbe nagelt drei Latten zu einem Dreieck zusammen. In diesem Dreieck ABC ist γ ein rechter Winkel. Welche Seite ist die Hypotenuse? **Lösung: AB**
+- `M09-PYT-01` Herr Garbe nagelt drei Latten zu einem Dreieck zusammen. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Dezimetern. (mit Abbildung) **Lösung: 15**
+- `M07-WIN-02` An der Scheunenwand fehlt auf der Bauskizze eine Winkelangabe. Berechne das Maß des Winkels β im Dreieck ABC. (mit Abbildung) **Lösung: 50**
+- `M07-WIN-02` An der Scheunenwand fehlt auf der Bauskizze eine Winkelangabe. In einem Viereck ABCD gilt: α = 65°, β = 93° und γ = 108°. Berechne das Maß des Winkels δ. **Lösung: 94**
+
+### Leuchtturm: Peilung vom Turm
 Person: Leuchtturmwärterin Frau Blink
-- `M05-INT-02` In 5 Tagen hat sich der Wasserstand am Leuchtturm um −35 Zentimeter verändert, jeden Tag gleich viel. Um wie viele Zentimeter hat er sich an einem Tag verändert? Gib die Änderung mit Vorzeichen an. Term/Angabe: `(-35) : 5 = \;?`. **Lösung: −7**
-- `M05-INT-02` 9 Tage lang sinkt der Wasserstand am Leuchtturm um je 4 cm. Um wie viele Zentimeter ändert sich der Wasserstand am Leuchtturm? Gib die Änderung mit Vorzeichen an. Term/Angabe: `(-4) \cdot 9 = \;?`. **Lösung: −36**
-- `M05-GRO-02` Die große Lampe wiegt 2000 g. Rechne in die größere Einheit um. Gib die Maßzahl in Kilogramm (kg) an. Term/Angabe: `2000\ \text{g} = \;?\ \text{kg}`. **Lösung: 2**
-- `M05-GRO-02` Das Leuchtfeuer war heute Nacht 8 min in Betrieb. Rechne in die kleinere Einheit um. Gib die Maßzahl in Sekunden (s) an. Term/Angabe: `8\ \text{min} = \;?\ \text{s}`. **Lösung: 480**
+- `M09-STR-02` Frau Blink peilt vom Leuchtturm aus und zeichnet eine Skizze. AB ist parallel zu CD. Die Strecken AC und BD schneiden sich in Z. Berechne die Länge der Strecke CD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 3\ \text{m}, \quad \lvert\overline{ZC}\rvert = 5\ \text{m}, \quad \lvert\overline{AB}\rvert = 3\ \text{m}`. (mit Abbildung) **Lösung: 5**
+- `M09-STR-02` Frau Blink peilt vom Leuchtturm aus und zeichnet eine Skizze. AB ist parallel zu CD. Berechne die Länge der Strecke ZD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 12\ \text{m}, \quad \lvert\overline{ZC}\rvert = 20\ \text{m}, \quad \lvert\overline{ZB}\rvert = 9\ \text{m}`. (mit Abbildung) **Lösung: 15**
+- `M07-WIN-01` Zwei Uferlinien g und h werden von einem Lichtstrahl gekreuzt. Die Geraden g und h sind parallel. Bestimme das Maß des Winkels β. (mit Abbildung) **Lösung: 50**
+- `M07-WIN-01` Zwei Uferlinien g und h werden von einem Lichtstrahl gekreuzt. Die Geraden g und h sind parallel. Bestimme das Maß des Winkels β. (mit Abbildung) **Lösung: 75**
 
-### Bootsbau: Symmetrische Boote
+### Hafenkontor: Fracht und Porto
+Person: Kontorist Herr Frachtbrief
+- `M09-LGS-01` Herr Frachtbrief rechnet mit zwei Unbekannten auf einmal. Welches Zahlenpaar (x | y) löst das Gleichungssystem? Term/Angabe: `\begin{aligned} \text{I}{:}&\ 4 \cdot x + 2 \cdot y = -4 \\ \text{II}{:}&\ 2 \cdot x - 3 \cdot y = -26 \end{aligned}`. **Lösung: `\{(-4 \mid 6)\}`**
+- `M09-LGS-01` Herr Frachtbrief rechnet mit zwei Unbekannten auf einmal. Löse das Gleichungssystem mit dem Gleichsetzungsverfahren. Gib x an. Term/Angabe: `\begin{aligned} \text{I}{:}&\ y = 4 \cdot x + 15 \\ \text{II}{:}&\ y = -2 \cdot x + 3 \end{aligned}`. **Lösung: −2**
+- `M07-PRO-01` Der Transport einer Kiste kostet 100 €. Der Preis wird um 10 % gesenkt. Berechne den neuen Preis. **Lösung: 90**
+- `M07-PRO-01` Der Transport einer Kiste kostet 80 €. Der Preis wird um 40 % erhöht. Berechne den neuen Preis. **Lösung: 112**
+
+### Fischhalle: Kisten voller Fisch
+Person: Händlerin Frau Forelle
+- `M07-IND-01` Mehr Leute am Band, weniger Zeit pro Lieferung: Frau Forelle plant die Schicht. Die Zuordnung ist indirekt proportional. Berechne den fehlenden Wert. (mit Abbildung) **Lösung: 15**
+- `M07-IND-01` An der Kühltheke hängt eine Übersicht mit Zuordnungen. Wähle aus: Welche Zuordnung ist indirekt proportional? **Lösung: Anzahl gleicher Pumpen und Zeit zum Leeren eines Beckens**
+- `M09-RAU-01` Eine quaderförmige Fischkiste ist 24 dm lang, 18 dm breit und 12 dm hoch. Berechne die Länge der Diagonalen ihrer Grundfläche in Dezimetern. **Lösung: 30**
+
+### Bootsbau: Vom Modell zum Boot
 Person: Bootsbauer Herr Kiel
-- `M06-SYM-02` Für die Bootsflagge wird eine symmetrische Figur gesucht. Die Seitenlängen des Dreiecks ABC sind angegeben. Gib an, wie viele Symmetrieachsen das Dreieck hat. (mit Abbildung) **Lösung: 1**
-- `M06-SYM-02` Für die Bootsflagge wird eine symmetrische Figur gesucht. Das Viereck ABCD ist ein Quadrat. Gib an, wie viele Symmetrieachsen es hat. (mit Abbildung) **Lösung: 4**
-- `M06-SYM-01` Ein Bootsrumpf ist links und rechts der Mittelachse gleich. Deshalb zeichnet man nur eine Hälfte und spiegelt sie. Wähle die Aussage über die Achsenspiegelung aus, die immer gilt. **Lösung: Eine Strecke und ihre Bildstrecke sind gleich lang.**
-- `M06-SYM-01` Auf dem Bauplan eines Ruderboots wird ein Bohrloch auf die andere Seite übertragen. Der Punkt P wird an der Achse a gespiegelt. Gib die y-Koordinate des Bildpunkts P′ an. (mit Abbildung) **Lösung: −3**
+- `M09-STR-01` Der Bauplan des Boots wird maßstäblich verändert. Die Strecke AB wird durch eine zentrische Streckung mit dem Faktor k abgebildet. Berechne die Länge der Bildstrecke in Zentimetern. Term/Angabe: `\lvert\overline{AB}\rvert = 14\ \text{cm}, \quad k = -\tfrac{5}{2}`. **Lösung: 35**
+- `M09-STR-01` Der Bauplan des Boots wird maßstäblich verändert. Welche Eigenschaft hat jede zentrische Streckung? **Lösung: Geraden werden auf Geraden abgebildet.**
+- `M09-PYT-01` Herr Kiel schneidet ein dreieckiges Segel zu. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Dezimetern. (mit Abbildung) **Lösung: 15**
+- `M09-PYT-01` Herr Kiel schneidet ein dreieckiges Segel zu. In diesem Dreieck ABC ist α ein rechter Winkel. Welche Seite ist die Hypotenuse? **Lösung: BC**
+
+### Strandbad: Temperaturen am See
+Person: Bademeisterin Frau Bahn
+- `M07-DAT-01` Frau Bahn wertet ihr Wettertagebuch aus. Das sind die Mittagstemperaturen einiger Tage in °C: 13; 25; 25; 28; 16; 13; 25; 25. Bestimme den Modalwert. **Lösung: 25**
+- `M07-DAT-01` Frau Bahn wertet ihr Wettertagebuch aus. Das sind die Mittagstemperaturen einiger Tage in °C: 25; 26; 19; 27; 19; 17; 25. Bestimme die Spannweite. **Lösung: 10**
+- `M09-KRE-01` Der Bereich für Kinder im Wasser ist kreisrund. Der Teil der Kreislinie zwischen zwei Punkten: Wie heißt dieser Teil des Kreises? **Lösung: Kreisbogen**
 
 ### Bootsverleih: Boote zum Stundenpreis
 Person: Verleiherin Frau Paddel
-- `M06-PROP-02` Alle Paddel sind gleich schwer. 4 Paddel wiegen zusammen 3 kg. Wie viel wiegt ein Paddel? Gib das Ergebnis in kg an. **Lösung: 0,75**
-- `M06-PROP-02` Alle Paddel sind gleich schwer. 6 Paddel wiegen zusammen 12 kg. Wie viel wiegen 10 Paddel zusammen? Gib das Ergebnis in kg an. **Lösung: 20**
-- `M05-GRO-03` 3 Freunde teilen sich die Bootsmiete von 7,80 € gleichmäßig. Wie viel zahlt jeder? Gib das Ergebnis in Euro (€) an. Term/Angabe: `7{,}80\ \text{€} : 3 = \;?\ \text{€}`. **Lösung: 2,6**
-- `M05-GRO-03` Ein Gast zahlt mit 14,35 €. Die Bootsmiete beträgt 12,90 €. Wie viel Wechselgeld bekommt er? Gib das Ergebnis in Euro (€) an. Term/Angabe: `14{,}35\ \text{€} - 12{,}90\ \text{€} = \;?\ \text{€}`. **Lösung: 1,45**
+- `M08-FKT-01` Auf der Rückseite der Preistafel steht eine Rechnung. Berechne den Funktionswert für x = 3. Term/Angabe: `y = -3 \cdot x + 2`. **Lösung: −7**
+- `M08-FKT-01` Frau Paddel untersucht Zuordnungen, bevor sie eine neue Preistafel schreibt. Stellt die Tabelle eine Funktion x ↦ y dar? (mit Abbildung) **Lösung: Ja, zu jedem x-Wert gehört genau ein y-Wert.**
+- `M09-LIN-01` Neben der Preistafel hängt ein Blatt mit einer linearen Funktion. Lies die Steigung m und den y-Achsenabschnitt t ab. Term/Angabe: `y = -6 \cdot x - 6`. **Lösung: `m = -6, \; t = -6`**
+- `M09-LIN-01` Frau Paddel stellt Zusammenhänge gern als Geraden dar. Lies den y-Achsenabschnitt t der Geraden g ab. (mit Abbildung) **Lösung: 3**
 
-### Sprungturm: Noten für den Sprung
+### Sprungturm: Der höchste Punkt im Sprung
 Person: Trainer Herr Köpper
-- `M05-INT-03` Eine Springerin hat schon 10 Punkte. 8 Jurymitglieder geben ihr für den nächsten Sprung je 2 Punkte. Wie viele Punkte hat sie danach? Term/Angabe: `10 + 2 \cdot 8 = \;?`. **Lösung: 26**
-- `M05-DAT-01` Herr Köpper hat eine Woche lang am Sprungturm gezählt. Das Diagramm zeigt „Sprünge vom Sprungturm“. Wie viele Sprünge wurden am Donnerstag mehr gezählt als am Mittwoch? (mit Abbildung) **Lösung: 20**
-- `M05-DAT-01` Herr Köpper hat eine Woche lang am Sprungturm gezählt. Das Diagramm zeigt „Sprünge vom Sprungturm“. Lies ab: Wie viele Sprünge wurden am Mittwoch gezählt? (mit Abbildung) **Lösung: 120**
+- `M08-EXT-01` Herr Köpper sucht höchste und tiefste Punkte mit quadratischen Termen. Lies den Extremwert des Terms ab. Term/Angabe: `(x + 2)^2 + 6`. **Lösung: 6**
+- `M08-EXT-01` Im Trainingsheft steht ein quadratischer Term. Welchen Extremwert hat der Term? Term/Angabe: `(x - 5)^2 - 2`. **Lösung: Minimum mit dem Wert −2**
+- `M09-PYT-02` Turm, Beckenrand und Sichtlinie bilden ein rechtwinkliges Dreieck. In einem rechtwinkligen Dreieck ist die Hypotenuse 11 m lang, eine Kathete 2 · x m. Welcher Term gibt das Quadrat der anderen Kathete an? **Lösung: `121 - 4 \cdot x^2`**
+
+### Strandkiosk: Preise am Strand
+Person: Kioskbesitzer Herr Pommes
+- `M09-LGS-02` Zwischen zwei Portionen Pommes übt Herr Pommes Gleichungssysteme. Löse das Gleichungssystem mit dem Additionsverfahren. Gib x an. Term/Angabe: `\begin{aligned} \text{I}{:}&\ 2 \cdot x + 2 \cdot y = -2 \\ \text{II}{:}&\ 3 \cdot x - 2 \cdot y = -28 \end{aligned}`. **Lösung: −6**
+- `M09-LGS-02` Zwischen zwei Portionen Pommes übt Herr Pommes Gleichungssysteme. Was geschieht, wenn du die beiden Gleichungen addierst? Term/Angabe: `\begin{aligned} \text{I}{:}&\ 2 \cdot x + 6 \cdot y = -48 \\ \text{II}{:}&\ -2 \cdot x + 3 \cdot y = -6 \end{aligned}`. **Lösung: Durch Addieren fällt x weg.**
+- `M07-PRO-01` Ein Sonnenschirm kostet 50 €. Der Preis wird um 30 % erhöht. Berechne den neuen Preis. **Lösung: 65**
+- `M07-PRO-01` Ein Schlauchboot kostet 160 €. Der Preis wird um 20 % gesenkt. Berechne den neuen Preis. **Lösung: 128**
+
+### Waldschule: Mathestunde im Wald
+Person: Lehrerin Frau Kastanie
+- `M09-WUR-01` An der Tafel der Waldschule steht eine Quadratwurzel. Berechne die Quadratwurzel. Term/Angabe: `\sqrt{3600}`. **Lösung: 60**
+- `M09-WUR-01` An der Tafel der Waldschule steht eine Quadratwurzel. Zwischen welchen benachbarten ganzen Zahlen liegt die Wurzel? Term/Angabe: `\sqrt{57}`. **Lösung: zwischen 7 und 8**
+- `M08-BIN-01` Im Schulheft steht ein Term. Klammere den größtmöglichen gemeinsamen Faktor aus. Term/Angabe: `12 \cdot x + 10`. **Lösung: `2 \cdot (6 \cdot x + 5)`**
+- `M08-BIN-01` Im Schulheft steht ein Term. Multipliziere aus. Term/Angabe: `2 \cdot (4 \cdot x - 7)`. **Lösung: `8 \cdot x - 14`**
+
+### Bahnhof: Züge nach Plan
+Person: Bahnhofsvorsteherin Frau Weiche
+- `M09-LIN-01` Im Bildfahrplan ist jeder Zug eine Gerade. Lies den y-Achsenabschnitt t der Geraden g ab. (mit Abbildung) **Lösung: 2**
+- `M09-LIN-01` Frau Weiche liest Fahrpläne als Geraden. Lies die Steigung m und den y-Achsenabschnitt t ab. Term/Angabe: `y = -3 \cdot x + 2`. **Lösung: `m = -3, \; t = 2`**
+- `M07-IND-01` Doppelte Geschwindigkeit, halbe Fahrzeit: Frau Weiche untersucht Zuordnungen. Wähle aus: Welche Zuordnung ist indirekt proportional? **Lösung: Anzahl der Personen und Anteil je Person bei einem festen Gewinn**
+- `M07-IND-01` Doppelte Geschwindigkeit, halbe Fahrzeit: Frau Weiche untersucht Zuordnungen. Die Zuordnung ist indirekt proportional. Berechne den fehlenden Wert. (mit Abbildung) **Lösung: 60**
 
 ### Vermessungsamt: Die neue Stadtkarte
 Person: Vermesserin Frau Lot
-- `M05-GRO-04` Auf einem Plan im Vermessungsamt ist ein Gartenhaus 5 cm lang. Der Maßstab beträgt 1 : 100. Wie lang ist das Gartenhaus in Wirklichkeit? Gib das Ergebnis in Zentimetern (cm) an. Term/Angabe: `\text{Maßstab } 1 : 100`. **Lösung: 500**
-- `M05-GRO-04` Das Gartenhaus ist in Wirklichkeit 250 cm lang. Es soll auf dem Plan im Maßstab 1 : 50 gezeichnet werden. Wie lang wird das Gartenhaus auf dem Plan? Gib das Ergebnis in Zentimetern (cm) an. Term/Angabe: `\text{Maßstab } 1 : 50`. **Lösung: 5**
-- `M05-KOS-01` Frau Lot trägt Messpunkte in ein Koordinatensystem ein. Wähle aus: Welcher Punkt hat die Koordinaten (2 | −3)? (mit Abbildung) **Lösung: C**
-- `M05-KOS-01` Auf der neuen Stadtkarte liegt ein Koordinatensystem. Lies im Koordinatensystem die y-Koordinate des Punktes P ab. (mit Abbildung) **Lösung: 4**
+- `M09-VEK-01` Im Stadtplan führt ein Pfeil vom Messpunkt A zum Messpunkt B. Berechne den Betrag des Vektors. Term/Angabe: `\overrightarrow{AB} = \begin{pmatrix} 24 \\ -18 \end{pmatrix}`. **Lösung: 30**
+- `M09-STR-02` Frau Lot bestimmt eine Strecke, die sie nicht direkt messen kann. AB ist parallel zu CD. Die Strecken AC und BD schneiden sich in Z. Berechne die Länge der Strecke CD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 1\ \text{m}, \quad \lvert\overline{ZC}\rvert = 2\ \text{m}, \quad \lvert\overline{AB}\rvert = 4\ \text{m}`. (mit Abbildung) **Lösung: 8**
+- `M09-STR-02` Frau Lot bestimmt eine Strecke, die sie nicht direkt messen kann. AB ist parallel zu CD. Berechne die Länge der Strecke ZD in Metern. Term/Angabe: `\lvert\overline{ZA}\rvert = 2\ \text{m}, \quad \lvert\overline{ZC}\rvert = 4\ \text{m}, \quad \lvert\overline{ZB}\rvert = 4\ \text{m}`. (mit Abbildung) **Lösung: 8**
 
 ### Glaserei: Bunte Scheiben
 Person: Glaser Herr Splitter
-- `M06-GEO-04` Herr Splitter schneidet eine rautenförmige Glasscheibe. Die Längen der Diagonalen stehen unten. Berechne den Flächeninhalt. Gib das Ergebnis in Quadratzentimetern (cm²) an. Term/Angabe: `e = 7\ \text{cm}, \quad f = 10\ \text{cm}`. (mit Abbildung) **Lösung: 35**
-- `M06-GEO-04` Herr Splitter schneidet eine Glasscheibe in Form eines Drachenvierecks. Die Längen der Diagonalen stehen unten. Berechne den Flächeninhalt. Gib das Ergebnis in Quadratzentimetern (cm²) an. Term/Angabe: `e = 14\ \text{cm}, \quad f = 5\ \text{cm}`. (mit Abbildung) **Lösung: 35**
-- `M06-GEO-01` Für ein buntes Fenster wird eine dreieckige Scheibe zugeschnitten. Eine Grundseite und die zugehörige Höhe stehen unten. Berechne den Flächeninhalt des Dreiecks. Gib das Ergebnis in Quadratzentimetern (cm²) an. Term/Angabe: `b = 13\ \text{cm}, \quad h_{b} = 6\ \text{cm}`. (mit Abbildung) **Lösung: 39**
-- `M06-GEO-01` Für ein buntes Fenster wird eine dreieckige Scheibe zugeschnitten. Eine Grundseite und die zugehörige Höhe stehen unten. Berechne den Flächeninhalt des Dreiecks. Gib das Ergebnis in Quadratzentimetern (cm²) an. Term/Angabe: `a = 6\ \text{cm}, \quad h_{a} = 12\ \text{cm}`. (mit Abbildung) **Lösung: 36**
+- `M08-VIE-01` Herr Splitter sortiert Glasscheiben nach ihrer Form. In einem Parallelogramm ABCD ist der Winkel α = 85° bekannt. Bestimme den Winkel β in Grad. **Lösung: 95**
+- `M08-VIE-01` Herr Splitter sortiert Glasscheiben nach ihrer Form. Genau ein Paar Seiten ist parallel und die beiden anderen Seiten sind gleich lang. Welches Viereck ist es? **Lösung: gleichschenkliges Trapez**
+- `M09-PYT-01` Herr Splitter schneidet eine dreieckige Scheibe zu. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Dezimetern. (mit Abbildung) **Lösung: 10**
+- `M09-PYT-01` Herr Splitter schneidet eine dreieckige Scheibe zu. In diesem Dreieck ABC ist γ ein rechter Winkel. Welche Seiten sind die Katheten? **Lösung: BC und AC**
+
+### Supermarkt: Prozente im Angebot
+Person: Filialleiterin Frau Regal
+- `M07-PRO-01` Eine Kaffeemaschine kostet 80 €. Der Preis wird um 20 % erhöht. Berechne den neuen Preis. **Lösung: 96**
+- `M07-PRO-01` Ein Mixer kostet 60 €. Der Preis wird um 15 % gesenkt. Berechne den neuen Preis. **Lösung: 51**
+- `M09-WKT-02` Neben der Kasse steht ein Gewinnspiel. Der Winkel des Felds „blau“ auf einem Glücksrad beträgt 180°. Mit welcher Wahrscheinlichkeit bleibt das Rad auf diesem Feld stehen? Gib einen Bruch an. **Lösung: 1/2**
+- `M09-WKT-02` Neben der Kasse steht ein Gewinnspiel. In einer Lostrommel sind 25 Lose, davon ist 1 Los ein Gewinn. Mit wie viel Prozent Wahrscheinlichkeit ist das erste Los ein Gewinn? **Lösung: 4**
+
+### Post: Pakete und Wege
+Person: Postbote Herr Marke
+- `M09-VEK-01` Herr Marke zeichnet einen Zustellweg als Vektor. Berechne den Betrag des Vektors. Term/Angabe: `\overrightarrow{AB} = \begin{pmatrix} -8 \\ -15 \end{pmatrix}`. **Lösung: 17**
+- `M09-RAU-01` Ein quaderförmiges Paket ist 7 dm lang, 24 dm breit und 7 dm hoch. Berechne die Länge der Diagonalen seiner Grundfläche in Dezimetern. **Lösung: 25**
 
 ### Museum: Schätze der Rechenkunst
 Person: Kuratorin Frau Vitrine
-- `M05-INT-02` In 5 Tagen hat sich der Postkartenvorrat um −35 Postkarten verändert, jeden Tag gleich viel. Um wie viele Postkarten hat er sich an einem Tag verändert? Gib die Änderung mit Vorzeichen an. Term/Angabe: `(-35) : 5 = \;?`. **Lösung: −7**
-- `M05-INT-02` 9 Gäste kaufen im Museum je 4 Postkarten. Um wie viele Postkarten ändert sich der Postkartenvorrat? Gib die Änderung mit Vorzeichen an. Term/Angabe: `(-4) \cdot 9 = \;?`. **Lösung: −36**
-- `M05-KOM-01` Frau Vitrine möchte für das Ausstellungsplakat ein Bild und eine Schriftfarbe auswählen. Das Baumdiagramm zeigt alle Möglichkeiten. Wie viele Möglichkeiten gibt es? (mit Abbildung) **Lösung: 12**
-- `M05-KOM-01` Frau Vitrine hat 3 Bilder und 3 Schriftfarben zur Auswahl und möchte für das Ausstellungsplakat ein Bild und eine Schriftfarbe auswählen. Wie viele Möglichkeiten gibt es? **Lösung: 9**
+- `M09-ZAH-01` Auf einem alten Rechenstein steht eine Zahl. Welche ist die kleinste Zahlenmenge, zu der die Zahl gehört? Term/Angabe: `\sqrt{10}`. **Lösung: `\mathbb{R}`**
+- `M09-WUR-01` Schon früher wurden Wurzeln berechnet, ganz ohne Taschenrechner. Berechne die Quadratwurzel. Term/Angabe: `\sqrt{361}`. **Lösung: 19**
+- `M09-WUR-01` Schon früher wurden Wurzeln berechnet, ganz ohne Taschenrechner. Zwischen welchen benachbarten ganzen Zahlen liegt die Wurzel? Term/Angabe: `\sqrt{129}`. **Lösung: zwischen 11 und 12**
 
 ### Kartenraum: Alte Karten
 Person: Kartografin Frau Legende
-- `M05-GRO-04` Auf einem Plan im Vermessungsamt ist ein Gartenhaus 5 cm lang. Der Maßstab beträgt 1 : 100. Wie lang ist das Gartenhaus in Wirklichkeit? Gib das Ergebnis in Zentimetern (cm) an. Term/Angabe: `\text{Maßstab } 1 : 100`. **Lösung: 500**
-- `M05-GRO-04` Das Gartenhaus ist in Wirklichkeit 250 cm lang. Es soll auf dem Plan im Maßstab 1 : 50 gezeichnet werden. Wie lang wird das Gartenhaus auf dem Plan? Gib das Ergebnis in Zentimetern (cm) an. Term/Angabe: `\text{Maßstab } 1 : 50`. **Lösung: 5**
-- `M05-GEO-03` Auf einer alten Karte ist ein Grundstück aus gleich großen Quadraten gezeichnet. Jedes Kästchen der Abbildung hat in Wirklichkeit die Kantenlänge 2 m. Bestimme den Flächeninhalt des Grundstücks. Gib das Ergebnis in Quadratmetern (m²) an. (mit Abbildung) **Lösung: 32**
+- `M09-FLA-01` Ein Waldstück wird für eine neue Karte vergrößert oder verkleinert. Eine Figur mit dem Flächeninhalt 14 cm² wird mit dem Faktor k zentrisch gestreckt. Berechne den Flächeninhalt der Bildfigur in Quadratzentimetern. Term/Angabe: `k = 5`. **Lösung: 350**
+- `M09-STR-01` Eine alte Karte wird in neuer Größe gezeichnet. Welche Eigenschaft hat jede zentrische Streckung? **Lösung: Winkel behalten ihre Größe.**
+- `M09-STR-01` Frau Legende vergrößert und verkleinert Karten. Die Strecke AB wird durch eine zentrische Streckung mit dem Faktor k abgebildet. Berechne die Länge der Bildstrecke in Zentimetern. Term/Angabe: `\lvert\overline{AB}\rvert = 36\ \text{cm}, \quad k = \tfrac{3}{4}`. **Lösung: 27**
 
 ### Stollen im Steinbruch: Loren im Stollen
 Person: Bergmann Herr Grubenlicht
-- `M05-GRO-05` Alle Körbe Steine sind gleich schwer. 5 Körbe Steine wiegen zusammen 10 kg. Wie viel wiegen 7 Körbe Steine zusammen? Gib das Ergebnis in kg an. **Lösung: 14**
-- `M05-GRO-05` Alle Stützbalken sind gleich lang. 5 Balken sind zusammen 40 m lang. Wie lang sind 2 Balken zusammen? Gib das Ergebnis in m an. **Lösung: 16**
-- `M06-GEO-06` Eine würfelförmige Kiste mit der Kantenlänge a = 7 dm wird außen rundherum gestrichen, auch unten. Berechne den Oberflächeninhalt des Würfels. Gib das Ergebnis in Quadratdezimetern (dm²) an. (mit Abbildung) **Lösung: 294**
-- `M06-GEO-06` Eine quaderförmige Werkzeugkiste für den Stollen wird außen rundherum gestrichen, auch unten. Ihre Kantenlängen sind a = 5 dm, b = 9 dm und c = 3 dm. Berechne den Oberflächeninhalt des Quaders. Gib das Ergebnis in Quadratdezimetern (dm²) an. (mit Abbildung) **Lösung: 174**
+- `M07-IND-01` Größere Loren, weniger Fahrten: Herr Grubenlicht plant den Tag. Die Zuordnung ist indirekt proportional. Berechne den fehlenden Wert. (mit Abbildung) **Lösung: 3**
+- `M07-IND-01` Größere Loren, weniger Fahrten: Herr Grubenlicht plant den Tag. Wähle aus: Welche Zuordnung ist indirekt proportional? **Lösung: Anzahl gleicher Pumpen und Zeit zum Leeren eines Beckens**
+- `M09-PYT-01` Ein schräger Balken stützt die Stollenwand. Das Dreieck hat bei C einen rechten Winkel. Berechne die Länge der Seite AB in Dezimetern. (mit Abbildung) **Lösung: 5**
+- `M09-PYT-01` Ein schräger Balken stützt die Stollenwand. In diesem Dreieck ABC ist α ein rechter Winkel. Welche Seite ist die Hypotenuse? **Lösung: BC**
 
 ### Bootshaus: Ruder und Riemen
 Person: Bootswartin Frau Dolle
-- `M06-SYM-02` Für die Bootsflagge wird eine symmetrische Figur gesucht. Die Seitenlängen des Dreiecks ABC sind angegeben. Gib an, wie viele Symmetrieachsen das Dreieck hat. (mit Abbildung) **Lösung: 1**
-- `M06-SYM-02` Für die Bootsflagge wird eine symmetrische Figur gesucht. Das Viereck ABCD ist ein Quadrat. Gib an, wie viele Symmetrieachsen es hat. (mit Abbildung) **Lösung: 4**
-- `M05-INT-03` Die Kasse im Bootshaus steht bei −15 €. Für 9 neue Seile werden je 6 € bezahlt. Wie hoch ist der Kassenstand danach? Ein negativer Kassenstand bedeutet: Die Kasse ist im Minus. Term/Angabe: `(-15) + 9 \cdot (-6) = \;?`. **Lösung: −69**
+- `M09-LIN-02` Zwei Riemen liegen im Bootshaus. Auf der Skizze sind sie Geraden. Welche besondere Gerade beschreibt die Gleichung? Term/Angabe: `x = 4`. **Lösung: Parallele zur y-Achse**
+- `M09-LIN-02` Frau Dolle legt die Ruder ab und beschreibt ihre Lage mit Geraden. Welche Gerade ist parallel zu g? Term/Angabe: `g{:}\ y = -3 \cdot x + 4`. **Lösung: `y = -3 \cdot x + 5`**
+- `M08-GER-01` Die Rampe ins Wasser fällt gleichmäßig ab. Frau Dolle rechnet mit Geraden. Die Gerade g verläuft durch den Ursprung und den Punkt P. Bestimme ihre Steigung m. (mit Abbildung) **Lösung: 4/3**
+- `M08-GER-01` Die Rampe ins Wasser fällt gleichmäßig ab. Frau Dolle rechnet mit Geraden. Berechne die Nullstelle der Funktion. Term/Angabe: `y = 2 \cdot x + 8`. **Lösung: −4**
