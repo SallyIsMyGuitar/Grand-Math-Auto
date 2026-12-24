@@ -1993,3 +1993,9 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | ID | Entscheidung | Folge |
 |---|---|---|
 | IP-F1 | Der Game Director hat die Vorabfassung `1.0.0-rc.1` auf dem iPad getestet: „iPad Tests waren gut“ (24.12.2026). Damit gelten die offenen iPad-Prüfpunkte aus `RELEASE_CHECKLISTE.md` Abschnitt 3 und `TASKS.md` als erledigt. Die Rückmeldung ist pauschal; Einzelbefunde, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Gestalterische Abnahmen, Praxistest mit Klassen sowie Datenschutz und Recht bleiben offen. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
+
+## Ladebildschirm (LB, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LB-A1 | Auftrag des Game Directors vom 24.12.2026: „Bau einen Ladebildschirm vielleicht am Anfang ein. Man weiß nämlich dann nicht genau, wie weit das ist.“ | LB-1 |
+| LB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Balken zeigt erreichte Schritte statt geschätzter Zeit: beim Öffnen die empfangenen Bytes des Programms, beim Betreten einer Welt Karte, Bilder und erstes Bild. Keine künstliche Wartezeit und kein Weltbild, weil die Bilder der Weltenauswahl für die Welten 2 bis 4 noch Motive aus Zahlenheim zeigen. | `scripts/viteLadeanzeige.ts`, `src/ui/ladebildschirm.ts` |

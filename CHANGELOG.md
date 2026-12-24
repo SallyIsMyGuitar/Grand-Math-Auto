@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Ladebildschirm mit Fortschritt (LB-1, 24.12.2026)
+- Beim Öffnen der Seite steht statt eines leeren Bildschirms ein Ladebildschirm. Der Balken füllt sich nach den empfangenen Bytes des Programms (rund 1 MB Übertragung).
+- Beim Betreten und Wechseln einer Welt zeigt er „… wird geladen“ mit den erreichten Schritten (Karte, Bilder, erstes Bild). Keine künstliche Wartezeit; die Rückkehr in dieselbe Welt bleibt ohne Ladebildschirm.
+- Ist das Programm nicht erreichbar, erscheint eine Meldung mit „Neu laden“.
+
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
 - Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.
 

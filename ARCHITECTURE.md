@@ -27,6 +27,8 @@ Grundsätze: Fachlogik als reine Funktionen, stabile IDs, Phaser-Welt und DOM-Ov
 
 Zeichenaufwand und Speicher (ST-1): Neue `Graphics` oder Container in der Welt mit `nurImAusschnitt` (`src/scenes/sichtpruefung.ts`) anmelden, zur Laufzeit gemalte Texturen über `canvasTextur`/`ausCanvas` (`src/scenes/canvasTextur.ts`) anlegen statt über `textures.createCanvas`. `src/ui/stillstand.ts` erkennt ein stehengebliebenes Spiel (ST-2).
 
+Laden (LB-1): Im Build ersetzt `scripts/viteLadeanzeige.ts` das Modul-Skript in `index.html` durch ein kurzes Skript, das die Programmdateien mit `fetch` liest, den Balken in `#laden` nach Bytes füllt und das Modul danach aus dem Browser-Cache startet. Das `load`-Ereignis der Seite kommt deshalb vor dem Programmstart; Tests warten auf die Weltenauswahl. Beim Betreten einer Welt meldet `GameScene` den Fortschritt über `LadeMeldung` an `src/ui/ladebildschirm.ts`.
+
 ## Karten
 
 - **Quelle und Ableitungen:** `src/world/spec/` – `WorldSpecV2` (JSON, `schemaVersion: 2`) → `analyzeWorldSpec` (Schema, IDs, Weltgrenzen, Straßenklassen/-breiten, Referenzen, Spawns je Kanal, Wendeflächen, Rasterhinweise) → `deriveGeometry` (Straßenflächen, Gehwege, Poller und Sperrlinien, Collider je Kanal) → `deriveV1View` (`MapData` für `GameCore`, Minimap, HUD) und `deriveRenderModel` (rendererunabhängiges Darstellungsmodell). `loadWorld` wählt anhand von `schemaVersion` zwischen v2-Compiler und dem unveränderten v1-Pfad (`buildWorldMap`, Diedorf).
