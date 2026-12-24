@@ -210,3 +210,11 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 - **Darstellung:** `begebenheitenView.ts` zeichnet zusätzlich Hut, Schlüssel, Krone, Fernglas, Laterne und Eimer. Je Welt gibt es höchstens einen Hund, der hinterherläuft.
 - **Fortschritt:** Das Abenteuerbuch zählt die Begebenheiten aller sichtbaren Welten; Speicherung in `SPIELSYSTEM.md` 4.2, Version 5.
 - **Akzeptanzkriterien:** AK-IM4-1 Personen und Ziele frei, zu Fuß erreichbar, nicht an Türen oder Lehrkräften (Unit-Test); AK-IM4-2 jede Begebenheit lässt sich ansprechen und abschließen (Unit-Test); AK-IM4-3 Code verlustfrei, ohne solche Begebenheit bitgleich zum vorherigen Aufbau (Unit-Test).
+
+## 14. ZB Zahlenheim behutsam weiter belebt (Game Director 24.12.2026)
+- **Technik:** Lagen in `src/leben/akzente.ts`, abgeleitet aus Plätzen und Ausstattung der Karte; Darstellung in `src/scenes/leben/akzenteView.ts` (Canvas-Bilder, Palette v2, nur im Bildausschnitt). Keine Kollision, keine zusätzlichen Personen. „Bewegung reduzieren“ hält alles an. Wie BE-1 im E2E-Build nur mit `?verkehr=an`.
+
+### 14.1 ZB-1 Altstadt
+- **Marktplatz:** Obstkisten, Käselaibe, Schnittblumen, Honiggläser, Gewürzsäcke und Stoffballen neben dem jeweiligen Stand; Wasserspiel im Brunnen (nur glatter Stil, der Pixel-Stil hat ein eigenes Sprite); zwei Wimpelketten; zwei Sonnenschirme an der Marktseite der Eisdiele.
+- **Kirchplatz:** Maibaum mit Kranz und Tafeln in einem Blumenbeet. Die Spielfigur geht hinter dem Stamm vorbei.
+- **Akzeptanzkriterien:** AK-ZB1-1 je Stand die passende Ware, nichts auf Lehrkräften, Verkäufern oder dem Startpunkt (Unit-Test); AK-ZB1-2 (manuell, offen) Eindruck und Bildrate auf dem iPad.

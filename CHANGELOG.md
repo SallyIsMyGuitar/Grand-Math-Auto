@@ -5,6 +5,11 @@
 
 Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim Release werden sie darunter zusammengefasst (`RELEASE_CHECKLISTE.md`).
 
+## Unveröffentlicht – Zahlenheim: Altstadt mit Marktwaren und Maibaum (ZB-1, 24.12.2026)
+- Marktplatz: Neben jedem Stand liegt die passende Ware, der Brunnen sprudelt, Wimpelketten rahmen den Platz, die Eisdiele hat zwei Sonnenschirme. Kirchplatz: Maibaum mit Blumenbeet.
+- Reine Darstellung: Kollision, Wege und Personenzahl unverändert.
+- Tests: `akzente.test.ts`.
+
 ## Unveröffentlicht – iPad-Test der Vorabfassung bestanden (IP-F1, 24.12.2026)
 - Der Game Director hat `1.0.0-rc.1` auf dem iPad getestet, Rückmeldung: gut. Nur Dokumentation.
 

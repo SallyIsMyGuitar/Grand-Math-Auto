@@ -15,6 +15,7 @@ import { GlattFahrzeug } from '../glatt/glattFahrzeuge';
 import { ReaktionenView, type KindFactory } from './reaktionenView';
 import type { TierArt } from '../../leben';
 import { passantBild } from '../pixelArt/passanten';
+import { AkzenteView } from './akzenteView';
 import { StimmungView } from './stimmungView';
 import { TIER_SKALA, TIER_VARIANTEN, ensureTierTexturen, tierBild, tierTextur } from './tierTexturen';
 
@@ -73,6 +74,7 @@ export class LebenView {
   private readonly tiere: Phaser.GameObjects.Image[];
   private readonly personen: (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics)[];
   private readonly stimmung: StimmungView;
+  private readonly akzente: AkzenteView;
   private readonly zug: ZugView | null;
   private readonly reaktionen: ReaktionenView;
 
@@ -85,6 +87,7 @@ export class LebenView {
     );
     this.personen = leben.personen.tiere.map((_, i) => (kind ? kind(5 + i * 7) : scene.add.graphics().fillStyle(0xf8b425, 1).fillCircle(0, 0, 7)).setDepth(TIER_TIEFE));
     this.stimmung = new StimmungView(scene, spec.id);
+    this.akzente = new AkzenteView(scene, spec, glatt);
     this.zug = leben.zug && uebergang ? new ZugView(scene, leben.zug, uebergang) : null;
     this.reaktionen = new ReaktionenView(scene, spec, leben.voegel, leben.fische, kind);
   }
@@ -95,6 +98,7 @@ export class LebenView {
     this.zug?.update(steps);
     this.reaktionen.update(steps, sicht);
     this.stimmung.update(steps, sicht);
+    this.akzente.update(steps);
     this.leben.personen.tiere.forEach((q, i) => {
       const g = this.personen[i];
       if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(q.x), Math.round(q.y)).setFrame(passantBild(q.facing, q.moving, q.walked, steps));

@@ -1993,3 +1993,9 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | ID | Entscheidung | Folge |
 |---|---|---|
 | IP-F1 | Der Game Director hat die Vorabfassung `1.0.0-rc.1` auf dem iPad getestet: „iPad Tests waren gut“ (24.12.2026). Damit gelten die offenen iPad-Prüfpunkte aus `RELEASE_CHECKLISTE.md` Abschnitt 3 und `TASKS.md` als erledigt. Die Rückmeldung ist pauschal; Einzelbefunde, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Gestalterische Abnahmen, Praxistest mit Klassen sowie Datenschutz und Recht bleiben offen. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
+
+## Zahlenheim behutsam weiter belebt (ZB, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| ZB-A1 | Auftrag des Game Directors vom 24.12.2026: jede Welt Abschnitt für Abschnitt ansehen, Markt- und Stadtplätze immersiver, dabei flüssig wie bisher. „Die Welt 1 passt im Großen und Ganzen schon, da wirklich nur sehr klein, sehr wohl dosiert vorgehen.“ Kleine PRs je Abschnitt. | `LEBENDIGE_WELT.md` 14 |
+| ZB-1 | Umsetzung Altstadt, **zur Abnahme**. **Von Claude entschieden:** Marktwaren, sprudelnder Brunnen, Wimpelketten, zwei Schirme der Eisdiele und ein Maibaum auf dem Kirchplatz; keine zusätzlichen Personen (W-E1), keine neue Kollision. | `src/leben/akzente.ts`, `src/scenes/leben/akzenteView.ts` |
