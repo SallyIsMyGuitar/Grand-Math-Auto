@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/math/registry';
 import { renderBaumdiagramm } from '../../src/geometry/svgZusatz';
 import type { MathTask } from '../../src/math/types';
-import { spezialmissionenWelten, welten34MissionRecipes } from '../../src/missions';
+import { missionRecipes, spezialmissionenWelten, welten34MissionRecipes } from '../../src/missions';
+import { zugangsRezepte } from '../../src/missions/zugang';
+import { ORTE_ACHSENBURG } from '../../src/progress/orteWelten';
 
 const N = 400;
 const reihe = (id: string, level: 1 | 2 | 3, variant: string): MathTask[] => {
@@ -33,6 +35,23 @@ describe('NA-E2 Familien der Lehrkraft-Aufträge und Spezialmissionen', () => {
     for (const r of rezepte.filter((x) => x.stage === 3 && x.providerId !== 'achsenburg-herr-zins')) {
       expect(r.pool.some((e) => e.generatorId.startsWith('M08-')), r.id).toBe(true);
     }
+  });
+});
+
+describe('NA-E6 Personen in Gebäuden und Rätselorte', () => {
+  const abJgst7 = (id: string): boolean => /^M0[78]-/.test(id);
+
+  it('jede Person mischt eine Familie der Jgst. 5/6 mit einer der Jgst. 7/8', () => {
+    const personen = missionRecipes.filter((r) => r.providerId.startsWith('npc-ab-'));
+    expect(personen).toHaveLength(40);
+    for (const r of personen) expect(r.pool.map((e) => abJgst7(e.generatorId)), r.id).toEqual([false, true]);
+  });
+
+  it('jeder Rätselort stellt mindestens eine Aufgabe der Jgst. 7/8', () => {
+    const ids = new Set(ORTE_ACHSENBURG.filter((o) => o.raetsel).map((o) => `zugang-${o.id}`));
+    const raetsel = zugangsRezepte.filter((r) => ids.has(r.id));
+    expect(raetsel).toHaveLength(6);
+    for (const r of raetsel) expect(r.pool.some((e) => abJgst7(e.generatorId)), r.id).toBe(true);
   });
 });
 

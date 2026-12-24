@@ -1,16 +1,23 @@
 // Lesbare Beschreibung der Generatorfamilien der Jahrgangsstufen 7 bis 9 auf Niveau 1 für die Auftragstexte der Personen
-// in Wurzelburg (NW-E1). Die Familien der Jahrgangsstufen 5/6 stehen in `orteWelten.ts`.
+// in Achsenburg und Wurzelburg (NA-E6, NW-E1). Die Familien der Jahrgangsstufen 5/6 stehen in `orteWelten.ts`.
 import type { GeneratorId } from '../math/types';
 
 export const KOENNEN_7_BIS_9: Partial<Record<GeneratorId, string>> = {
   'M07-ZEH-01': 'Rechne mit Vorsilben und Zehnerpotenzen',
   'M07-ZEH-02': 'Schreibe Zahlen mit Zehnerpotenzen',
+  'M07-VEK-01': 'Bestimme die Koordinaten von Vektoren',
+  'M07-VEK-02': 'Verschiebe Punkte und bestimme Mittelpunkte',
   'M07-DET-01': 'Berechne Determinanten und Flächeninhalte von Dreiecken',
   'M07-WIN-01': 'Bestimme Stufen- und Wechselwinkel',
   'M07-WIN-02': 'Berechne Innenwinkel in Dreiecken und Vierecken',
+  'M07-ALG-04': 'Löse Gleichungen mit Brüchen und Dezimalzahlen',
   'M07-PRO-01': 'Berechne Preise nach einer Erhöhung oder Senkung',
+  'M07-ZIN-01': 'Berechne Jahreszinsen',
   'M07-IND-01': 'Rechne mit indirekt proportionalen Zuordnungen',
   'M07-DAT-01': 'Bestimme Modalwert und Spannweite',
+  'M08-DRE-01': 'Prüfe, ob Dreiecke möglich sind, und vergleiche ihre Winkel',
+  'M08-DRE-02': 'Finde den passenden Satz für die Konstruktion von Dreiecken',
+  'M08-RAU-01': 'Bestimme Längen im Schrägbild',
   'M08-VIE-01': 'Erkenne Vierecke an ihren Eigenschaften',
   'M08-POT-01': 'Vereinfache Potenzen und Produkte',
   'M08-ALG-01': 'Fasse Terme zusammen',

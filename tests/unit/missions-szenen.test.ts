@@ -124,7 +124,7 @@ describe('NS-1 Einkleidung je Auftrag und Familie', () => {
           expect(neu.prompt).not.toMatch(/undefined|NaN| \? |\$\{/);
           expect(neu.prompt).toMatch(/[.?!]$/);
           // Am Stand „Dosenwerfen“ gehört das Wort zum Ort.
-          for (const w of FREMDE_KONTEXTE.filter((x) => !(x === 'Dose' && e.szene === 'dosenwerfen'))) expect(neu.prompt, w).not.toContain(w);
+          for (const w of FREMDE_KONTEXTE.filter((x) => !(x === 'Dose' && e.szene!.endsWith('dosenwerfen')))) expect(neu.prompt, w).not.toContain(w);
           const alles = JSON.stringify([neu.prompt, neu.figure, neu.hint1, neu.hint2, neu.solution, neu.choices]);
           for (const w of fremd) expect(alles, w).not.toContain(w);
           const loesung = JSON.stringify(neu.solution);

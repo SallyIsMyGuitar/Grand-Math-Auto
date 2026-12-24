@@ -3,14 +3,15 @@ import type { MathTask } from '../../math/types';
 import { einkleidenMit } from './einkleidung';
 import type { Szene } from './einkleidung';
 import { SZENEN as SZENEN_BASIS } from './katalog';
+import { SZENEN_ACHSENBURG } from './katalogAchsenburg';
 import { SZENEN_TERMSTADT } from './katalogTermstadt';
 import { SZENEN_WELTEN } from './katalogWelten';
 import { SZENEN_WURZELBURG } from './katalogWurzelburg';
 
 export type { Einkleider, Einkleidung, Szene } from './einkleidung';
 
-/** Alle Szenen nach Kennung: Zahlenheim und gemeinsame Orte (`katalog.ts`), Welten 2 bis 4 (`katalogWelten.ts`, `katalogTermstadt.ts`, `katalogWurzelburg.ts`). */
-export const SZENEN: Readonly<Record<string, Szene>> = { ...SZENEN_BASIS, ...SZENEN_WELTEN, ...SZENEN_TERMSTADT, ...SZENEN_WURZELBURG };
+/** Alle Szenen nach Kennung: Zahlenheim und gemeinsame Orte (`katalog.ts`), Welten 2 bis 4 (`katalogWelten.ts` und je Welt ein eigener Katalog). */
+export const SZENEN: Readonly<Record<string, Szene>> = { ...SZENEN_BASIS, ...SZENEN_WELTEN, ...SZENEN_TERMSTADT, ...SZENEN_ACHSENBURG, ...SZENEN_WURZELBURG };
 
 /** Kennung einer Szene aus `SZENEN` (z. B. 'baeckerei', 'markt-kaese'). */
 export type SzeneId = string;
