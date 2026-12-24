@@ -44,7 +44,7 @@ const ALLE_BEGEBENHEITEN: readonly string[] = WELT_IDS.flatMap((w) => WELT_BEGEB
 export const WELT_GESCHICHTEN: Readonly<Record<WeltId, readonly string[]>> = {
   zahlenheim: ['zh-huetchen', 'zh-torte'],
   termstadt: ['ts-chor', 'ts-rasen', 'ts-schnitzeljagd', 'ts-papagei'],
-  achsenburg: ['ab-teddy', 'ab-menue', 'ab-kasse', 'ab-kerzen'],
+  achsenburg: ['ab-teddy', 'ab-gaeste', 'ab-kasse', 'ab-kerzen'],
   wurzelburg: [],
 };
 /** Reservierte Plätze je Welt im Spielstandscode. */

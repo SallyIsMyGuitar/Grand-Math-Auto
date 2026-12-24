@@ -134,33 +134,33 @@ Jede Geschichte wird frei, sobald die Spezialmission der Lehrkraft abgeschlossen
    „Ben hat mir gerade sein Leid geklagt. Wer öfter wirft, trifft auch öfter, das ist doch keine Kunst! Wie vergleicht man das gerecht? Rechnest du mit mir?“
    - Beispiel (M08-HFK-01): Gezählt werden Würfe mit einem Reißnagel, bei denen er auf dem Kopf landet. Bei 50 Versuchen ist das 35-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung:** 70
    - Beispiel (M08-HFK-01): Gezählt werden Lose, die gewinnen. Bei 60 Versuchen ist das 21-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung:** 7/20
-3. Bestimme mit Herrn Komma Anteile. (Herr Komma) – 2 Aufgaben aus M08-HFK-01, M06-PROP-03  
+3. Bestimme mit Herrn Komma Anteile. (Herr Komma) – 2 Aufgaben aus M08-HFK-01  
    „Treffer allein sagen wenig. Treffer von wie vielen Würfen? Das ist die Frage! Zwei Aufgaben, dann vergleichen wir Ida und Ben.“
    - Beispiel (M08-HFK-01): Gezählt werden Drehungen eines Glücksrads, bei denen Rot erscheint. Bei 25 Versuchen ist das 5-mal der Fall. Gib die relative Häufigkeit in Prozent an. **Lösung:** 20
-   - Beispiel (M06-PROP-03): Ein Fahrrad kostet 80 €. Beim Verkauf werden 40 € gespart. Wie viel Prozent des Preises sind das? **Lösung:** 50
+   - Beispiel (M08-HFK-01): Gezählt werden Drehungen eines Glücksrads, bei denen Rot erscheint. Bei 40 Versuchen ist das 25-mal der Fall. Gib die relative Häufigkeit als Bruch an. **Lösung:** 5/8
 
 **Finale:** Ida: 12 von 20, das sind 60 Prozent. Ben: 9 von 12, das sind 75 Prozent. Bens relative Häufigkeit ist größer, also hat er besser getroffen! Ben hat den Teddy, und Ida hat Zuckerwatte. Herr Scheppert schreibt jetzt immer dazu, wie oft geworfen wurde. In sehr kleiner Schrift.
 
 **Rückblick:** Ida traf 12-mal bei 20 Würfen, Ben 9-mal bei 12 Würfen. Erst die relative Häufigkeit zeigte, wer besser war: 60 Prozent gegen 75 Prozent.
 
-### Frau Zufall: „Jeden Tag ein anderes Menü“
+### Frau Zufall: „Sechs Gäste zu viel“
 
-**Einleitung:** Das Parkcafé verspricht: „24 Tage lang jeden Tag ein anderes Menü!“ Auf der Karte stehen aber nur 3 Suppen, 4 Hauptgerichte und 2 Nachspeisen. Der Kellner ist verzweifelt. Helfen wir ihm?
+**Einleitung:** Im Parkcafé spukt es, sagt der Kellner. 40 Gäste waren da, aber auf seinem Block kommt er auf 46. Sechs Gäste zu viel! Gespenster bestellen keine Suppe. Sehen wir nach?
 
-1. Frag Kellner Herrn Tablett nach der Speisekarte. (Kellner Herr Tablett (Parkcafé))  
-   „3 plus 4 plus 2 sind 9. Also 9 Tage, dann ist Schluss! Soll ich bis morgen noch 15 neue Gerichte erfinden? Ich bin Kellner und kein Zauberer!“
-2. Zähle mit Regisseurin Frau Vorhang Möglichkeiten. (Regisseurin Frau Vorhang (Bühne)) – 2 Aufgaben aus M05-KOM-01  
-   „Bei mir hat eine Schauspielerin 3 Hüte und 2 Mäntel und sieht damit sechsmal anders aus. Man zählt nicht die Sachen, sondern die Zusammenstellungen! Probier es an zwei Beispielen.“
-   - Beispiel (M05-KOM-01): Aylin möchte sich in der Pause ein Pausenbrot und ein Getränk kaufen. Das Baumdiagramm zeigt alle Möglichkeiten. Wie viele Möglichkeiten gibt es? (mit Abbildung) **Lösung:** 8
-   - Beispiel (M05-KOM-01): Jonas hat 2 Farben und 4 Klingeln zur Auswahl und möchte ein Fahrrad in einer Farbe mit einer Klingel aussuchen. Wie viele Möglichkeiten gibt es? **Lösung:** 8
-3. Zähle mit Frau Zufall weiter. (Frau Zufall) – 2 Aufgaben aus M05-KOM-01  
-   „Nicht die Gerichte zählen, sondern die Menüs! Zwei Aufgaben noch, dann bekommt Herr Tablett seinen Speiseplan.“
-   - Beispiel (M05-KOM-01): Lena hat 2 Hosen und 3 T-Shirts zur Auswahl und möchte sich aus einer Hose und einem T-Shirt anziehen. Wie viele Möglichkeiten gibt es? **Lösung:** 6
-   - Beispiel (M05-KOM-01): Aylin hat 2 Pausenbrote und 5 Getränke zur Auswahl und möchte sich in der Pause ein Pausenbrot und ein Getränk kaufen. Wie viele Möglichkeiten gibt es? **Lösung:** 10
+1. Frag Kellner Herrn Tablett nach seinem Block. (Kellner Herr Tablett (Parkcafé))  
+   „25 Gäste hatten Suppe und 21 hatten Nachspeise, das sind 46. Es waren aber nur 40 da! Gut, 10 hatten beides. Aber das hat doch damit nichts zu tun, oder?“
+2. Ordne mit Regisseurin Frau Vorhang Beobachtungen. (Regisseurin Frau Vorhang (Bühne)) – 2 Aufgaben aus M08-DAT-01  
+   „Bei mir singen manche, manche tanzen, und manche machen beides. Wer die Listen einfach addiert, bestellt zu viele Kostüme! Schau genau hin, was zusammengehört.“
+   - Beispiel (M08-DAT-01): Eine Münze wird zweimal geworfen. Betrachtet wird: „Mindestens einmal fällt Zahl.“ Was gilt für dieses Ereignis? **Lösung:** Es fasst mehrere Ergebnisse zusammen.
+   - Beispiel (M08-DAT-01): Aus den Kugeln 1 bis 10 wird eine gezogen. Betrachtet wird: „Die Zahl ist durch 3 teilbar.“ Was gilt für dieses Ereignis? **Lösung:** Es fasst mehrere Ergebnisse zusammen.
+3. Werte mit Frau Zufall Beobachtungen aus. (Frau Zufall) – 2 Aufgaben aus M08-DAT-01  
+   „Suppe oder keine, Nachspeise oder keine: Das sind vier Felder! Zwei Aufgaben, dann füllen wir die Tafel für Herrn Tablett.“
+   - Beispiel (M08-DAT-01): Aus den Kugeln 1 bis 10 wird eine gezogen. Betrachtet wird: „Die Zahl ist durch 3 teilbar.“ Was gilt für dieses Ereignis? **Lösung:** Es fasst mehrere Ergebnisse zusammen.
+   - Beispiel (M08-DAT-01): Ein Würfel wird einmal geworfen. Betrachtet wird: „Die Zahl ist größer als 3.“ Was gilt für dieses Ereignis? **Lösung:** Es fasst mehrere Ergebnisse zusammen.
 
-**Finale:** Zu jeder der 3 Suppen passen 4 Hauptgerichte, das sind 12 Möglichkeiten. Zu jeder davon passen 2 Nachspeisen: 3 mal 4 mal 2 sind 24 Menüs! Das reicht genau für 24 Tage. Herr Tablett hat vor Freude sein Tablett fallen lassen. Am 25. Tag gibt es Scherben. Äh, Reste.
+**Finale:** 10 Gäste hatten beides und wurden doppelt gezählt. Nur Suppe hatten 25 minus 10, also 15. Nur Nachspeise hatten 21 minus 10, also 11. 15 plus 11 plus 10 sind 36 Gäste. Die übrigen 4 hatten weder Suppe noch Nachspeise. Kein Spuk, nur Kaffee! Herr Tablett ist fast ein bisschen enttäuscht.
 
-**Rückblick:** Aus 3 Suppen, 4 Hauptgerichten und 2 Nachspeisen sollten 24 verschiedene Menüs werden. Addiert sind es nur 9 Gerichte, das Zählprinzip liefert aber 24 Menüs.
+**Rückblick:** Von 40 Gästen hatten 25 Suppe und 21 Nachspeise, zusammen 46. Die Vierfeldertafel zeigte: 10 hatten beides und wurden doppelt gezählt, 4 hatten nichts davon.
 
 ### Herr Binom: „Schneller als die Kasse“
 
