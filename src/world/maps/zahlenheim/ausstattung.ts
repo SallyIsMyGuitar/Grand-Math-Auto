@@ -36,6 +36,7 @@ export const DECORATION_PHYSICS: Readonly<Partial<Record<DecorationKind, { chann
   laterne: { channel: 'beide', collider: core(6) },
   bank: { channel: 'beide' },
   marktstand: { channel: 'beide' },
+  kulisse: { channel: 'beide' },
   brunnen: { channel: 'beide', collider: shrink(4) },
   blumenkuebel: { channel: 'beide' },
   container: { channel: 'beide' },

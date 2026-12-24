@@ -42,6 +42,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Abnahme ZB-3 | Weiher, Hühner, Grenzstein, Fernrohr und Einkaufswagen in Zahlenheim ansehen | `LEBENDIGE_WELT.md` 14 |
 | Abnahme IM-1 | Bewegte Wahrzeichen der Welten 2 bis 4 ansehen | `LEBENDIGE_WELT.md` 13 |
 | Abnahme IM-2 | Fähre, Hafen und Badesee in Termstadt ansehen | `LEBENDIGE_WELT.md` 13.2 |
+| Abnahme AL-1 bis AL-5 | Alle Stadtabschnitte in Achsenburg ansehen, Bildrate auf dem iPad | `LEBENDIGE_WELT.md` 14 |
 | Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen | `LEBENDIGE_WELT.md` 13.3 |
 | Abnahme WL-1 bis WL-6 | Belebte Stadtabschnitte Wurzelburgs ansehen, Bildrate auf dem iPad prüfen (Kirmes, Wurzelplatz, Strandbad) | `LEBENDIGE_WELT.md` 14 |
 | Abnahme LB-1 | Ladebildschirm auf dem iPad ansehen (Safari, erster Aufruf ohne Cache) | `DECISIONS.md` LB |

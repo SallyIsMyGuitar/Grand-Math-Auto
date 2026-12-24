@@ -128,7 +128,7 @@ export const TIER_SAETZE: Readonly<Record<'kuh' | 'schaf' | 'hund', readonly str
 
 export function tierSatz(art: WesenArt, index: number): string {
   if (art === 'ente') return 'Quak!';
-  if (art === 'reh' || art === 'person') return '';
+  if (art === 'reh' || art === 'person' || art === 'statist') return '';
   const liste = TIER_SAETZE[art];
   return liste[index % liste.length]!;
 }

@@ -1,6 +1,7 @@
 import { LebenView } from './leben/lebenView';
 import { SeilbahnView } from './leben/seilbahnView';
 import { FlussView } from './leben/flussView';
+import { AchsenburgKulissenView, stehendeKulissen } from './leben/kulissenAchsenburg';
 import { KulissenView, kulissenMaler } from './leben/kulissenView';
 import { WahrzeichenView } from './leben/wahrzeichenView';
 import { nurImAusschnitt, umkreis } from './sichtpruefung';
@@ -77,6 +78,7 @@ export class GameScene extends Phaser.Scene {
   /** IM-1: Karussells, Riesenrad, Windräder, Kräne … */
   private wahrzeichenView: WahrzeichenView | null = null;
   private kulissenView: KulissenView | null = null;
+  private achsenburgKulissen: AchsenburgKulissenView | null = null;
   /** BE-4: Personen, Marken und Gegenstände der Begebenheiten. */
   private begebenheitenView: BegebenheitenView | null = null;
   private ballGfx: Phaser.GameObjects.Graphics | null = null;
@@ -243,7 +245,7 @@ export class GameScene extends Phaser.Scene {
       // O-1 (O-E1): Auf der Pixel-Art-Karte zeichnen die Chunks die ganze Fläche im Pixel-Art-Stil (Laufzeit-Muster,
       // Palette v2), unabhängig davon, ob die Weltschicht des Vertikalschnitts geladen ist.
       const stil = spielwelt ? (this.glatt ? 'glatt' : 'pixel') : 'klassisch';
-      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt && vertikalschnitt ? [weltOverlay(this)] : [], stil, spielwelt && this.core.map.spec ? kulissenMaler(this.core.map.spec.id) : null);
+      this.chunks = new ChunkRenderer(this, model, this.glatt ? GLATT_CHUNKS : {}, this.pixel && !this.glatt && vertikalschnitt ? [weltOverlay(this)] : [], stil, spielwelt && this.core.map.spec ? kulissenMaler(this.core.map.spec.id) ?? stehendeKulissen(this.core.map.spec.id) : null);
     } else {
       // Legacy-Darstellung (v1-Karten, insbesondere die Diedorf-Testfixture): unverändert.
       const world = this.add.graphics();
@@ -280,6 +282,7 @@ export class GameScene extends Phaser.Scene {
     // BE-1: Traktor mit Furchen und Tiere am Ortsrand.
     this.wahrzeichenView = spielwelt && this.core.map.spec ? new WahrzeichenView(this, this.core.map.spec) : null;
     this.kulissenView = spielwelt && this.core.map.spec ? new KulissenView(this, this.core.map.spec.id, this.core.leben && (this.glatt || passanten) ? passant : null) : null;
+    this.achsenburgKulissen = spielwelt && this.core.map.spec?.id === 'achsenburg' ? new AchsenburgKulissenView(this, 'achsenburg') : null;
     this.seilbahnView = this.core.seilbahn ? new SeilbahnView(this, this.core.seilbahn) : null;
     this.flussView = this.core.fluss && this.core.map.spec ? new FlussView(this, this.core.map.spec, this.core.fluss) : null;
     this.lebenView = this.core.leben && this.core.map.spec ? new LebenView(this, this.core.leben, this.core.map.spec, this.glatt || passanten ? passant : null, this.glatt) : null;
@@ -697,6 +700,7 @@ export class GameScene extends Phaser.Scene {
     this.flussView?.update(steps, this.chunkView());
     this.wahrzeichenView?.update(steps, this.chunkView());
     this.kulissenView?.update(steps, this.chunkView());
+    this.achsenburgKulissen?.update(steps, this.chunkView());
     this.miaView?.update(steps);
     this.begebenheitenView?.update(steps, this.core.interiorId === null ? this.core.getCameraTarget() : null);
     const p = this.core.player;

@@ -1,6 +1,7 @@
 import type { RectSpec, WorldSpecV2 } from '../../spec/types';
 import { Ausstatter, StadtBau } from '../stadtbau';
 import { placesFuer } from '../orteWelten';
+import { KULISSEN, STANDFLAECHE } from './belebung';
 
 /**
  * Achsenburg (Welt 3, W3-2): Koordinatenstadt am Burgberg nach `docs/achsenburg/stadtplan-skizze.png` und AB-E1. Neun Stadtbereiche um den Ursprung;
@@ -210,6 +211,7 @@ function bebauung(k: StadtBau): void {
   k.haus('karussell', F, 'bude', 1312, 2224, 208, 208, undefined, { roofColor: 0xf8b425, features: ['rondell'] });
   k.haus('schiessbude', F, 'bude', 928, 2448, 160, 112, 'Dosenwerfen', { roofColor: 0x3a70c2 });
   k.haus('zuckerwatte', F, 'bude', 1840, 2448, 160, 112, 'Zuckerwatte', { roofColor: 0xe77fa6 });
+  k.haus('riesenrad', F, 'bude', 2048, 2352, 272, 272, undefined, { roofColor: 0x8e5cc4, features: ['riesenrad'] });
   k.haus('messe-1', F, 'halle', 832, 3056, 448, 416, 'Messehalle I');
   k.haus('messe-2', F, 'halle', 1360, 3056, 448, 416, 'Messehalle II');
   k.haus('messe-3', F, 'halle', 1888, 3056, 400, 416, 'Messehalle III');
@@ -269,11 +271,14 @@ function verkehr(k: StadtBau): void {
 function ausstattung(k: StadtBau): void {
   const a = new Ausstatter(k, BAHNSTEIGE);
   const { x: ux, y: uy } = URSPRUNG;
-  // Ursprungsplatz: Achsenstein in der Mitte, die Blumenkübel stehen auf den beiden Achsen
-  a.put('brunnen', ux - 26, uy - 26, 52, 52);
+  // AL: Kulissen der belebten Stadtabschnitte, vor allem anderen
+  for (const q of KULISSEN['achsenburg']!) {
+    const f = STANDFLAECHE[q.art];
+    if (f) a.put('kulisse', q.x - f[0] / 2, q.y - f[1] / 2, f[0], f[1]);
+  }
+  // Ursprungsplatz: die Blumenkübel stehen auf den beiden Achsen
   for (const d of [-160, -96, 96, 160]) a.put('blumenkuebel', ux + d - 14, uy - 10, 28, 20);
   for (const d of [-176, -112]) a.put('blumenkuebel', ux - 14, uy + d - 10, 28, 20);
-  for (const [dx, dy] of [[-200, -200], [156, -200], [-200, 170], [156, 170]] as const) a.put('marktstand', ux + dx, uy + dy, 44, 30, dx < 0 ? 0 : 1);
   a.baenke([ux - 120, uy - 120], [ux + 86, uy - 120], [ux - 120, uy + 110], [ux + 86, uy + 110]);
 
   a.put('brunnen', 926, 918, 52, 52);
@@ -284,7 +289,7 @@ function ausstattung(k: StadtBau): void {
   for (const y of [736, 1040, 1328]) a.reihen({ x: 5280, y: y + 16, w: 928, h: 200 }, 272, 56, 48);
 
   // Jahrmarkt, Kieswerk, Gärtnerei, Gewerbe
-  for (const [x, y] of [[1140, 2080], [1220, 2080], [1580, 2080], [1140, 2540], [1220, 2540], [1580, 2540], [1660, 2540], [2200, 2100], [2200, 2320], [840, 2300]] as const) a.put('marktstand', x, y, 44, 30, (x / 20) % 2);
+  for (const [x, y] of [[1140, 2080], [1220, 2080], [1580, 2080], [1140, 2540], [1220, 2540], [1580, 2540], [1660, 2540], [2200, 2100]] as const) a.put('marktstand', x, y, 44, 30, (x / 20) % 2);
   for (const [x, y] of [[2240, 4200], [1850, 4180], [5030, 4010], [5560, 4010], [5880, 4010], [6420, 4010]] as const) a.put('container', x, y, 42, 16, (x / 10) % 4);
   a.reihen({ x: 1952, y: 4720, w: 330, h: 60 }, 140, 40, 28);
 

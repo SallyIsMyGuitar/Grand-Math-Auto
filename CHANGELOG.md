@@ -60,6 +60,30 @@ Die Abschnitte „Unveröffentlicht“ gehören zusammen zur Version 1.0.0. Beim
 - Reine Darstellung: Kollision, Wege und Personenzahl unverändert.
 - Tests: `akzente.test.ts`.
 
+## Unveröffentlicht – Achsenburg: Gitterviertel und Gewerbe belebt (AL-5, 24.12.2026)
+- Pausenhof mit Hüpfspiel von −3 bis 3 und Tischtennis, Freischach am Wasserturm, Vorgärten und Wäscheleinen im Gitterviertel.
+- Fliesenhandel mit Mosaik, Paletten und Gabelstapler, Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss, Ladegut an den Lagerhallen.
+
+## Unveröffentlicht – Achsenburg: Park, Sportplatz und Baggersee belebt (AL-4, 24.12.2026)
+- Stadtpark mit Enten und Seerosen, Picknick, Eiswagen und Kindern am Spielplatz, Freilichtbühne mit Theaterprobe und Publikum.
+- Sportplatz mit Toren, zwei Tribünen und Spielstandtafel.
+- Baggersee mit Sonnenschirmen, Badenden, Volleyball, Sandburg, Wachturm und Zeltplatz auf der Insel.
+- Kieswerk mit echten Kieshaufen, schwenkendem Bagger und Kipper.
+
+## Unveröffentlicht – Achsenburg: Burgberg und Weinberge belebt (AL-3, 24.12.2026)
+- Burghof mit Ritterlager, Schmiede, Ziehbrunnen, Lagerfeuer und Führung, Fahnen am Burgweg.
+- Aussichtspunkt mit Münzfernrohren, Picknickwiese und Papierdrachen.
+- Traubenfest am Winzerhof mit Festtischen und Saftstand, Traubenwagen und Vogelscheuchen in den Weinbergen.
+
+## Unveröffentlicht – Achsenburg: Altstadt und Bahnhof belebt (AL-2, 24.12.2026)
+- Ursprungsplatz mit sichtbarem Achsenstein, Wochenmarkt aus acht Ständen, Straßenmusik und Wegweiser „x → ∞“.
+- Terrassen vor Café und Bäckerei, Wimpelketten über Zirkel- und Linealgasse.
+- Bahnhofplatz mit Reisenden und Koffern, Kiosk, Bahnhofsuhr, Wasserspiel, Beeten und Taxistand.
+
+## Unveröffentlicht – Achsenburg: Jahrmarkt und Messe belebt (AL-1, 24.12.2026)
+- Jahrmarkt mit Riesenrad, Kettenkarussell, Schiffschaukel und Autoscooter, dazu Kassen mit Schlangen, Imbisswagen, Stehtische, Luftballons und ein Torbogen.
+- Messevorplatz mit Pavillons, Drehbühne, Fahnen und Publikum statt leerem Asphalt.
+
 ## Unveröffentlicht – iPad-Test der Vorabfassung bestanden (IP-F1, 24.12.2026)
 - Der Game Director hat `1.0.0-rc.1` auf dem iPad getestet, Rückmeldung: gut. Nur Dokumentation.
 

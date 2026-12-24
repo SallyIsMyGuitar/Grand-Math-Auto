@@ -286,3 +286,36 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Bildflächen:** Kabel der Lichterketten in kurzen Stücken, Radstützen und Schiffschaukel ohne leeren Rand.
 - **Ausschnitt:** Fahrzeuge, Fußgänger und Fußballer werden nur im Bild gezeichnet; am Volksfest sinken die Zeichenaufrufe dadurch unter den Stand vor TB-1 (155 statt 165, bei einer Textur je Aufruf).
 - **Messung** (Desktop-Chromium, Software-Grafik, Stand vor TB-1 gegen TB-7): Volksfest 47 gegen 49 Bilder/s, x-Platz 41 gegen 47, Strand 44 gegen 55, Kirmes Wurzelburg 42 gegen 52. iPad nicht gemessen.
+
+## 14. AL Achsenburg je Stadtabschnitt (Game Director 24.12.2026)
+### 14.1 Technik
+- **Kulissen:** Lage und Standfläche stehen je Abschnitt in `src/world/maps/achsenburg/belebung/`. Feste Kulissen kommen als Ausstattung `kulisse` in die Kartenquelle und damit in Kollision und Wegeprüfung.
+- **Darstellung:** `src/scenes/leben/kulissenAchsenburg.ts` mit je einer Malerei pro Art. Was am Boden steht, wird in die Chunk-Texturen gebacken und kostet je Bild nichts. Bewegte Teile sind Canvas-Bilder auf gemeinsamen Bögen und werden nur im Bildausschnitt gezeichnet. Palette v2, keine Asset-Dateien. „Bewegung reduzieren“ hält alles an.
+- **Statisten:** Personen mit festem Platz und fester Blickrichtung (`TierSim`, Art `statist`) in Schlangen, an Tischen und als Publikum. Sie sind nicht ansprechbar.
+- **Akzeptanzkriterien:** AK-AL-1 jede feste Kulisse steht an ihrem Platz, keine begehbare liegt auf einer Fahrbahn (Unit-Test); AK-AL-2 Statisten stehen frei und verstellen keinen Ort (Unit-Test); AK-AL-3 (manuell, offen) Eindruck und Bildrate auf dem iPad.
+
+### 14.2 AL-1 Jahrmarkt und Messe
+- **Fahrgeschäfte zum Zuschauen:** Riesenrad (Gebäude mit Merkmal `riesenrad`), Kettenkarussell, Schiffschaukel und Autoscooter mit fünf Wagen neben dem bisherigen Karussell.
+- **Drumherum:** vier Kassen mit Schlangen, drei Imbisswagen mit Stehtischen, zwei Luftballonverkäufe, Torbogen am Südeingang.
+- **Messevorplatz:** Torbogen, sechs wehende Fahnen, vier Pavillons, Drehbühne mit Solarmobil, Teppich, Getränkewagen und neun Besucherinnen und Besucher.
+
+### 14.3 AL-2 Altstadt und Bahnhof
+- **Ursprungsplatz:** Achsenstein als Obelisk im Nullpunkt, acht Marktstände mit eigener Auslage statt vier leerer Stände, zwölf Marktbesucherinnen und Marktbesucher, Straßenmusik mit aufsteigenden Noten, Wegweiser „x → ∞“ und „Burg“.
+- **Gassen:** Terrassen mit sechs Tischen am Café und an der Bäckerei, je acht Wimpelketten über Zirkelgasse und Linealgasse.
+- **Bahnhofplatz:** Wasserspiel im Brunnen, Kiosk, Uhr mit springendem Sekundenzeiger, Reisende mit Koffern, zwei Beete, drei Taxis am Bahnhof (Kulisse, nicht fahrbar).
+
+### 14.4 AL-3 Burgberg und Weinberge
+- **Burghof:** drei Ritterzelte, Schmiede mit Glut und Funken, Ziehbrunnen, Lagerfeuer mit Strohballen, eine Führung mit vier Gästen, Fahnen am Tor und am Burgweg.
+- **Aussichtspunkt:** zwei Münzfernrohre, vier Picknickdecken und ein Papierdrachen auf der Wiese.
+- **Weinberge:** Traubenfest am Winzerhof mit vier Festtischen, Saftstand und Torbogen, drei Traubenwagen, Fässer und zwei Vogelscheuchen.
+
+### 14.5 AL-4 Park, Sport und Baggersee
+- **Stadtpark:** Enten mit Küken, Seerosen, drei Picknickdecken, Eiswagen am Parkcafé, Kinder am Spielplatz. Auf der Freilichtbühne proben vier Personen vor Bühnenbild und Scheinwerfern, auf sieben Bänken sitzt Publikum.
+- **Sportplatz:** zwei Tore, zwei Tribünen, Spielstandtafel (feste Anzeige), Fans am Zaun, Festtische am Sportheim.
+- **Baggersee:** neun Sonnenschirme mit Badegästen, Wachturm, Volleyball mit fliegendem Ball, Sandburg, Eiswagen, vier Badende in der Bucht, Zelt und Lagerfeuer auf der Insel.
+- **Kieswerk:** zwei Kieshaufen auf den bisherigen Sperrflächen, Bagger mit Schwenkbewegung zwischen Haufen und Kipper.
+
+### 14.6 AL-5 Gitterviertel und Gewerbe
+- **Schulzentrum:** Hüpfspiel mit den Zahlen −3 bis 3, Tischtennis mit springendem Ball, Kinder in der Pause.
+- **Gitterviertel:** Vorgärten an zwölf Häusern, sechs Wäscheleinen in den Gassen, Freischach mit zwei Spielenden und Tischtennis am Wasserturm.
+- **Gewerbe:** Fliesenhandel mit Würfelmosaik, Paletten und einem Gabelstapler, der seine Last hebt; Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss; zwölf Paletten an den Lagerhallen.

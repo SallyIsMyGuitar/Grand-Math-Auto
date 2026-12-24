@@ -1,3 +1,4 @@
+import { ACHSENBURG_BELEBUNG } from '../world/maps/achsenburg/belebung';
 import type { Rect } from '../world/types';
 import { STIMMUNG_TERMSTADT } from './kulissenTermstadt';
 import type { HerdenSpec } from './tiere';
@@ -43,6 +44,7 @@ export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
       { id: 'jahrmarkt', art: 'person', anzahl: 24, gebiet: { x: 784, y: 1968, w: 1552, h: 700 } },
       ...andrang('jahrmarkt', [{ x: 1120, y: 2116, w: 160, h: 72 }, { x: 1560, y: 2116, w: 90, h: 72 }, { x: 1120, y: 2462, w: 160, h: 70 }, { x: 1560, y: 2462, w: 160, h: 70 }]),
       ...REBGASSEN.map((y, i): HerdenSpec => ({ id: `weinlese-${i + 1}`, art: 'person', anzahl: 1, gebiet: { x: 5280, y, w: 928, h: 36 } })),
+      ...ACHSENBURG_BELEBUNG.flatMap((b) => b.personen),
     ],
     tiere: [{ id: 'burgschaf', art: 'schaf', anzahl: 6, gebiet: { x: 2470, y: 1090, w: 760, h: 230 } }],
     acker: null,
