@@ -76,7 +76,9 @@ export function createApp(
     // Eigene Eingabeabstraktion: Phaser-Eingabe wird nicht benötigt.
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     disableContextMenu: true,
-    render: { antialias: true, roundPixels: true },
+    // Eine Textur je Zeichenaufruf: Der Shader für 16 Texturen rechnet je Bildpunkt deutlich länger, das kostet auf Geräten mit
+    // schwacher Grafik an vollen Plätzen rund ein Viertel der Bildrate (TB-7).
+    render: { antialias: true, roundPixels: true, maxTextures: 1 },
     // Das Spiel hat keine Audiofunktion: Phasers Tonmanager wird nicht angelegt (kein AudioContext). Vorläufig, bis eine
     // Audioimplementierung beauftragt ist (ZH-R08); dann ist diese Option bewusst zu ändern.
     audio: { noAudio: true },

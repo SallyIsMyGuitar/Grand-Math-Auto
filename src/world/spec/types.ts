@@ -272,7 +272,10 @@ export type DecorationKind =
   | 'muehlrad'
   /** Sockel eines Hafenkrans; der Ausleger bewegt sich in der Szene (IM-1). */
   | 'hafenkran'
-  /** Kulisse mit eigenem Bild: `motiv` wählt den Maler in `src/scenes/chunks/kulissen` (WL-1). */
+  /**
+   * Kulisse. Mit `motiv` malt `src/scenes/chunks/kulissen` das Bild in die Kartenkachel (WL-1); ohne `motiv` ist sie nur das
+   * Hindernis (Marktstand, Tisch, Fahrgeschäft), gezeichnet wird in der Szene (TB, AL).
+   */
   | 'kulisse';
 export const DECORATION_KINDS: readonly DecorationKind[] = [
   'baum', 'strauch', 'laterne', 'bank', 'marktstand', 'brunnen', 'blumenkuebel', 'fahrradstaender', 'sporttor',

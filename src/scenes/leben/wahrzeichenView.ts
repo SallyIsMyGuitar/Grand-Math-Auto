@@ -300,25 +300,29 @@ function bauen(scene: Phaser.Scene, w: Wahrzeichen): Pick<Ansicht, 'teile' | 'be
   switch (w.art) {
     case 'karussell': {
       const rad = bild(scene, key, d, d, false, (c) => maleKarussell(c, r, css(w.farbe))).setPosition(x, y).setDepth(DACH_TIEFE);
-      const lampen = scene.add.graphics().setDepth(DACH_TIEFE + 0.1);
-      let takt = -1;
-      return {
-        teile: [rad, lampen],
-        bewege: (steps) => {
-          rad.setRotation(drehwinkel('karussell', steps));
-          const neu = Math.floor(steps / 45) % 2;
-          if (neu === takt) return;
-          takt = neu;
-          lampen.clear();
+      // Zwei gemalte Lampenkränze im Wechsel statt Vektorkreisen, die in jedem Bild neu zerlegt würden
+      const lampen = [0, 1].map((neu) =>
+        bild(scene, `${key}-lampen-${neu}`, r * 1.1 + 8, r * 1.1 + 8, false, (c) => {
           for (let i = 0; i < 16; i++) {
             const a = (i / 16) * 2 * Math.PI;
-            lampen.fillStyle(i % 2 === neu ? 0xf8b425 : 0xfbf3de, 1).fillCircle(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, 2);
+            kreis(c, Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, 2, i % 2 === neu ? '#f8b425' : CREME);
           }
+        }).setPosition(x, y).setDepth(DACH_TIEFE + 0.1),
+      );
+      return {
+        teile: [rad, ...lampen],
+        bewege: (steps) => {
+          rad.setRotation(drehwinkel('karussell', steps));
+          lampen.forEach((l, i) => l.setVisible(Math.floor(steps / 45) % 2 === i));
         },
       };
     }
     case 'riesenrad': {
-      const stuetzen = bild(scene, `${key}-stuetzen`, d, 2 * r + 40, false, (c) => maleStuetzen(c, r)).setPosition(x, y).setDepth(DACH_TIEFE);
+      const stuetzen = bild(scene, `${key}-stuetzen`, r + 20, r + 32, false, (c) => {
+        // Nur der bemalte Teil unterhalb der Nabe
+        c.translate(0, -(r + 32) / 2 + 8);
+        maleStuetzen(c, r);
+      }).setPosition(x, y + (r + 32) / 2 - 8).setDepth(DACH_TIEFE);
       const kranz = bild(scene, key, d, d, false, (c) => maleRadkranz(c, r)).setPosition(x, y).setDepth(DACH_TIEFE + 0.1);
       const gondeln = Array.from({ length: 12 }, (_, i) =>
         bild(scene, `gma-wz-gondel-${i % BUNT.length}`, 28, 30, false, (c) => maleGondel(c, BUNT[i % BUNT.length]!)).setDepth(DACH_TIEFE + 0.2),

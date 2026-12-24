@@ -1989,6 +1989,18 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | OA-F1 | Der Game Director hat die 62 Ortsaufgaben samt der vier getauschten Familien am 23.12.2026 anhand der Prüfvorlage **abgenommen** („Alles abgenommen, merge bei grüner CI“). Der Status der Kompetenzen in `CURRICULUM.md` ändert sich dadurch nicht. | `PRUEFVORLAGE_ORTSAUFGABEN.md`, `TASKS.md` |
 | DP-E1 | **Von Claude vorgeschlagen, vom Game Director am 23.12.2026 abgenommen** („ja“): Herr Zins in Achsenburg bekommt die Geschichte „Die geschenkte Kiste“ (fünf Kisten zum Preis von vier sind 20 Prozent Ersparnis, nicht 25). Grund: „Rauf und runter“ doppelte die Pointe von „Zwanzig rauf, zwanzig runter“ (Herr Komma, Termstadt). | `spezialWelten.ts`, `PRUEFVORLAGE_WELTEN34.md` |
 
+## Termstadt spürbar beleben (TB, 24.12.2026, Game Director)
+| Nr. | Entscheidung | Fundstelle |
+|---|---|---|
+| TB-A1 | Auftrag des Game Directors vom 24.12.2026, die Welten je Stadtabschnitt lebhafter zu machen, bei gleich flüssigem Spiel. Skizze für Termstadt mit „Go“ freigegeben: TB-1 x-Platz und Altstadt, TB-2 Volksfest im Ostteil des Auwaldparks, TB-3 Bahnhofsviertel, TB-4 Badesee und Stadion, TB-5 Neubausiedlung, TB-6 Hafen und Burgberg. Reine Kulisse ohne neue Aufgaben. | `LEBENDIGE_WELT.md` 14 |
+| TB-1 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** vier Blumenkübel und drei Bänke auf dem x-Platz weichen Marktständen und Cafétischen; Personen mit festem Platz sind nicht ansprechbar. | `src/leben/kulissenTermstadt.ts`, `src/scenes/leben/kulissenView.ts` |
+| TB-2 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Fahrgeschäfte sind nicht betretbar; auf dem Festgelände entfallen die Parkbäume, zwei Bänke rücken in den Westteil. | `src/leben/kulissenTermstadt.ts`, `src/leben/wahrzeichen.ts` |
+| TB-3 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Taxis sind Kulisse und nicht fahrbar; der Bahnhofsgarten wird mitgestaltet. | `src/leben/kulissenTermstadt.ts` |
+| TB-4 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Publikum steht südlich außerhalb des Zauns, damit das Fußballspiel frei bleibt; das Volleyballfeld liegt östlich des Sees. | `src/leben/kulissenTermstadt.ts` |
+| TB-5 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Der Bagger ist Kulisse und nicht fahrbar; Kinder sind verkleinerte Figuren. | `src/leben/kulissenTermstadt.ts` |
+| TB-6 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** Gabelstapler und Lastwagen sind Kulisse, stehen fest und sind nicht fahrbar; das Ritterlager kommt ohne Waffen aus. | `src/leben/kulissenTermstadt.ts` |
+| TB-7 | Umsetzung, **zur Abnahme**. **Von Claude entschieden:** gilt für alle Welten; am Aussehen ändert sich nichts. | `src/leben/kulissenTermstadt.ts` |
+
 ## iPad-Test der Vorabfassung (24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

@@ -1,4 +1,5 @@
 import type { Rect } from '../world/types';
+import { STIMMUNG_TERMSTADT } from './kulissenTermstadt';
 import type { HerdenSpec } from './tiere';
 
 /**
@@ -36,6 +37,7 @@ const REBGASSEN = [736, 1040, 1328].flatMap((y) => [y + 16 + 12, y + 16 + 48 + 1
 const andrang = (fest: string, plaetze: readonly Rect[]): HerdenSpec[] => plaetze.map((gebiet, i) => ({ id: `${fest}-stand-${i + 1}`, art: 'person', anzahl: 4, gebiet }));
 
 export const STIMMUNG: Readonly<Record<string, Stimmung>> = {
+  termstadt: STIMMUNG_TERMSTADT,
   achsenburg: {
     personen: [
       { id: 'jahrmarkt', art: 'person', anzahl: 24, gebiet: { x: 784, y: 1968, w: 1552, h: 700 } },

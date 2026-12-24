@@ -15,7 +15,7 @@ const zaehle = (spec: Parameters<typeof wahrzeichenVon>[0]): Partial<Record<Wahr
 
 describe('Bewegte Wahrzeichen (IM-1)', () => {
   it('jede Folgewelt hat ihre Wahrzeichen, Zahlenheim bleibt unverändert', () => {
-    expect(zaehle(buildTermstadtSpec())).toEqual({ muehlrad: 1, kran: 2 });
+    expect(zaehle(buildTermstadtSpec())).toEqual({ muehlrad: 1, kran: 3, riesenrad: 1, karussell: 1 });
     expect(zaehle(buildAchsenburgSpec())).toEqual({ karussell: 1, foerderband: 1 });
     expect(zaehle(buildWurzelburgSpec())).toEqual({ kran: 1, windrad: 9, riesenrad: 1, karussell: 1, leuchtfeuer: 1 });
     expect(wahrzeichenVon(buildZahlenheimSpec())).toEqual([]);

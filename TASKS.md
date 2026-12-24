@@ -45,6 +45,13 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Abnahme IM-3 | Festplätze, Weinberge, Wurzelwald, See und Gärten ansehen | `LEBENDIGE_WELT.md` 13.3 |
 | Abnahme WL-1 bis WL-6 | Belebte Stadtabschnitte Wurzelburgs ansehen, Bildrate auf dem iPad prüfen (Kirmes, Wurzelplatz, Strandbad) | `LEBENDIGE_WELT.md` 14 |
 | Abnahme LB-1 | Ladebildschirm auf dem iPad ansehen (Safari, erster Aufruf ohne Cache) | `DECISIONS.md` LB |
+| Abnahme TB-1 | Termstadt: Markt auf dem x-Platz, Kirchhof und Hinterhof ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 14.1 |
+| Abnahme TB-2 | Termstadt: Volksfest im Auwaldpark ansehen, Bildrate am iPad | `LEBENDIGE_WELT.md` 14.2 |
+| Abnahme TB-3 | Termstadt: Bahnsteig, Bahnhofplatz, Taxistand und Bahnhofsgarten ansehen | `LEBENDIGE_WELT.md` 14.3 |
+| Abnahme TB-4 | Termstadt: Strand, Volleyball, Eiswagen und Tribünen ansehen | `LEBENDIGE_WELT.md` 14.4 |
+| Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `LEBENDIGE_WELT.md` 14.5 |
+| Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `LEBENDIGE_WELT.md` 14.6 |
+| Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `LEBENDIGE_WELT.md` 14.7 |
 | Geräusche | Audio zurückgestellt (L-E7) | `LEBENDIGE_WELT.md` |
 
 ## Welt 2 Termstadt

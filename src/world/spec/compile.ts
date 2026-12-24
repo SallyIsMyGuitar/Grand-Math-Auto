@@ -207,7 +207,7 @@ export function validateSpecShape(raw: unknown): string[] {
       }
       if (d['channel'] === undefined || d['channel'] === 'keiner') errors.push(`${label}: "collider" ohne Kollisionskanal ist wirkungslos ("channel" setzen)`);
     }
-    if ((d['kind'] === 'kulisse') !== isStr(d['motiv'])) errors.push(`${label}: "motiv" gehört genau zur Art kulisse`);
+    if (d['motiv'] !== undefined && (d['kind'] !== 'kulisse' || !isStr(d['motiv']))) errors.push(`${label}: "motiv" ist nur als Text bei der Art kulisse erlaubt`);
     if (d['variant'] !== undefined && (!isNum(d['variant']) || !Number.isInteger(d['variant']) || d['variant'] < 0 || d['variant'] > 9)) errors.push(`${label}: "variant" muss eine ganze Zahl von 0 bis 9 sein`);
   });
   list(raw, 'places', errors, (pl, label) => {

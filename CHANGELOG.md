@@ -9,6 +9,28 @@
 - WL-6 Neustadt und Höfe: Bahnhofsplatz mit Denkmal, Kiosk und Wartehäusern, Schulhof mit Tischtennis und Kästchenhüpfen, Hühner auf dem Hof, Pools, Trampoline und Grills in den Gärten.
 - WL-1 Technik: Ruhende Kulissen stecken in den Kartenkacheln, bewegte Szenen entstehen erst, wenn sie ins Bild kommen.
 
+## Unveröffentlicht – Termstadt: Flüssigkeit an belebten Orten (TB-7, 24.12.2026)
+- Volksfest, Kirmes, Strand und x-Platz laufen am Desktop wieder so schnell wie vor der Belebung: einfacherer Shader, kleinere Bilder, Zeichnen nur im Ausschnitt.
+
+## Unveröffentlicht – Termstadt: Gewerbehafen und Burgberg (TB-6, 24.12.2026)
+- Fischmarkt, Gabelstapler, Lastwagen und Hafenarbeiter im Gewerbehafen; Ritterlager mit Zelten, Lagerfeuer und Musik in der Burgruine.
+
+## Unveröffentlicht – Termstadt: Neubausiedlung (TB-5, 24.12.2026)
+- Baustelle mit drehendem Kran, Rohbau, Bagger, Betonmischer und Bauleuten; Tischtennis, Hüpfkästchen und Schülergruppen auf dem Pausenhof; Kinder auf dem Spielplatz.
+
+## Unveröffentlicht – Termstadt: Badesee und Stadion (TB-4, 24.12.2026)
+- Sonnenschirme, Strandtücher, Sandburgen, Wasserwacht, Eiswagen und Volleyball am Badesee; Tribünen mit Publikum, Fahnen und Imbiss am Stadion.
+
+## Unveröffentlicht – Termstadt: Bahnhofsviertel belebt (TB-3, 24.12.2026)
+- Reisende mit Gepäck auf dem Bahnsteig, Kiosk und Blumenbeete am Bahnhofplatz, Taxistand, Gartenschach und Picknick im Bahnhofsgarten.
+
+## Unveröffentlicht – Termstadt: Volksfest im Auwaldpark (TB-2, 24.12.2026)
+- Riesenrad, Karussell, Kettenkarussell, Schiffschaukel, vier Buden, Festzelt, Lichterketten und Gäste im Ostteil des Parks.
+
+## Unveröffentlicht – Termstadt: x-Platz und Altstadt belebt (TB-1, 24.12.2026)
+- Wochenmarkt, Caféterrasse, Straßenmusik, Wimpelketten und Wasserspiel auf dem x-Platz, Trödelmarkt am Kirchhof, Hofcafé im Hinterhof. Keine Aufgaben, keine Änderung an Spielständen.
+- Neuer Baustein „Kulissen“ (`src/leben/kulissen.ts`) für feste Szenen in der Welt.
+
 ## Unveröffentlicht – Anforderungsniveau Termstadt, Aufgaben der Lehrkräfte (AT-E1 bis AT-E4, 24.12.2026)
 - Neu: Gleichungen, bei denen beide Seiten zuerst zusammengefasst werden (`M07-ALG-02`), und gleichartige Terme erkennen (`M07-ALG-01`).
 - Zu leichte Varianten verlangen jetzt einen Rechenschritt (`M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-IND-02`); ein sperriger Fall ohne Taschenrechner entfällt (`M07-ZIN-01`); Kontexte passen zu Jugendlichen.

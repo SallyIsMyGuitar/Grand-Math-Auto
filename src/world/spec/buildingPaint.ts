@@ -647,8 +647,8 @@ export function decorationItems(d: DecorationSpec): RenderItem[] {
       break;
     }
     case 'kulisse':
-      // Ersatzdarstellung für Pläne; im Spiel malt `src/scenes/chunks/kulissen` das Bild.
-      out.push(rectItem('prop', r, 0xa87c4e, { stroke: { color: 0x2e2c36, width: 1 } }));
+      // Mit `motiv`: Ersatzdarstellung für Pläne, im Spiel malt `src/scenes/chunks/kulissen` das Bild. Ohne `motiv` zeichnet die Szene.
+      if (d.motiv) out.push(rectItem('prop', r, 0xa87c4e, { stroke: { color: 0x2e2c36, width: 1 } }));
       break;
     default: {
       const never: never = d.kind;

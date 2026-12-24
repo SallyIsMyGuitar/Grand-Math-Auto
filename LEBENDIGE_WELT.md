@@ -241,3 +241,48 @@ Auftrag: „Lass die Spielwelt in der Größe. Dann muss sie aber etwas belebter
 ### 14.3 ZB-3 Gewerbegebiet und grüner Ortsrand
 - **Weiher:** Schilf, Seerosen, ein Frosch springt alle sechs Sekunden aufs andere Blatt (`froschLage`). **Bauernhof:** vier Hühner picken auf dem Hofplatz (`huhn`), Strohballen. **Südhang und Hügel:** Grenzstein und Fernrohr an ihren Orten. **Supermarkt:** Einkaufswagen an der Hauswand.
 - **Akzeptanzkriterien:** AK-ZB3-1 Frosch bleibt im Weiher, Hühner bleiben auf dem Hofplatz und außerhalb der Gebäude (Unit-Test); AK-ZB3-2 (manuell, offen) Eindruck auf dem iPad.
+
+## 14. TB Termstadt spürbar beleben (Game Director 24.12.2026)
+Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, keine XP, keine Änderung an Lehrkräften, Türen, Missionen oder Spielständen.
+
+**Baustein Kulissen:** `src/leben/kulissen.ts` beschreibt Kulissen, Personen mit festem Platz („Statisten“) und Wimpelketten als Daten, je Welt eine Liste (Termstadt: `src/leben/kulissenTermstadt.ts`). Feste Kulissen stehen als Ausstattung `kulisse` in der Kartenquelle, damit Kollision und Erreichbarkeitsprüfungen sie kennen. `src/scenes/leben/kulissenView.ts` malt unbewegte Kulissen direkt in die Kartenkacheln, sie kosten danach keine Zeichenzeit; Schirme, Wimpel, Bewegtes und Personen sind Bilder, die nur im Ausschnitt gezeichnet werden. Statisten sind nicht ansprechbar.
+
+### 14.1 TB-1 x-Platz und Altstadt
+- **x-Platz:** Wochenmarkt mit sechs Ständen, zwölf Personen unterwegs, drei Cafétische mit Gästen, zwei Bücherkisten am Buchladen, Straßenmusik mit Geige und Akkordeon, zwei Wimpelketten, Wasserspiel im Brunnen. Das „x“ bilden jetzt acht statt zwölf Blumenkübel; drei Bänke weichen den Ständen und Tischen.
+- **Kirchhof:** Trödelmarkt mit drei Decken, zwei Blumenbeete; der Kircheneingang bleibt frei.
+- **Hinterhof:** Hofcafé mit fünf Biertischen unter Lichterketten.
+- **Akzeptanzkriterien:** AK-TB-1 feste Kulissen stehen auf der Karte, alle Orte bleiben erreichbar; AK-TB-2 Statisten stehen nicht in Wänden, vor Türen, Lehrkräften oder Begebenheiten; AK-TB-3 umhergehende Personen meiden Fahrbahnen und Hindernisse (alle drei Unit-Test); AK-TB-4 (manuell, offen) Eindruck und Bildrate auf dem iPad.
+
+### 14.2 TB-2 Volksfest im Auwaldpark
+- **Ort:** Ostteil des Parks (`FESTPLATZ`), Zugang durch das Osttor; der Westteil mit der Lichtung bleibt Wald. Auf dem Festgelände stehen keine Parkbäume.
+- **Fahrgeschäfte:** Riesenrad und Karussell (Technik aus 13.1), dazu Kettenkarussell (9 s je Umdrehung) und Schiffschaukel. Sie sind Kulisse und nicht betretbar.
+- **Festweg:** vier Buden (Zuckerwatte, Lose, Ringwerfen, Lebkuchen), Festzelt mit Biertischen, Ballonverkauf, Lichterketten zwischen fünf Masten, 20 umhergehende Gäste und acht mit festem Platz.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB2-1 (manuell, offen) Bildrate am Riesenrad auf dem iPad.
+- **Leistung:** Lichterketten-Kabel (`stimmungView.ts`) und Karussell-Lampen (`wahrzeichenView.ts`) sind jetzt Bilder statt Vektorgrafik; das entlastet auch Kirmes und Festplätze der Welten 3 und 4.
+
+### 14.3 TB-3 Bahnhofsviertel
+- **Bahnsteig:** zehn wartende Reisende mit Koffern, Rucksäcken und Taschen, fünf weitere unterwegs, zwei Fahrplantafeln, weiße Linie an der Bahnsteigkante.
+- **Bahnhofplatz:** Kiosk mit Kundschaft, zwei Blumenbeete, vier Personen unterwegs. **Vorfeld:** Taxistand mit zwei Taxis (Kulisse, nicht fahrbar).
+- **Bahnhofsgarten:** Gartenschach mit laufender Partie, zwei Picknickdecken, vier Blumenbeete, vier Personen unterwegs.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB3-1 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.4 TB-4 Badesee und Stadion
+- **Badesee:** fünf Sonnenschirme und fünf Strandtücher zwischen den Liegen, zwei Sandburgen, Hochsitz der Wasserwacht, Eiswagen mit Schlange, Beachvolleyball zu viert mit fliegendem Ball, elf Personen unterwegs.
+- **Stadion:** zwei Tribünen mit Publikum, zwei Fahnen, Imbiss am Eingang, Zaungäste. Spielfeld und Fußballer bleiben unverändert.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB4-1 der Volleyball springt nicht und bleibt im Feld (Unit-Test); AK-TB4-2 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.5 TB-5 Neubausiedlung
+- **Baustelle:** Kran (Technik aus 13.1) zwischen Container und Paletten, Rohbau mit Gerüst, Bagger mit bewegtem Arm, Erdhaufen, Betonmischer, Absperrungen, vier Bauleute mit Helm. Der Ausleger schwenkt nicht über Frau Kehrwert.
+- **Pausenhof:** Tischtennis mit fliegendem Ball, Hüpfkästchen mit den Zahlen 1 bis 10, Schülergruppen, fünf Personen unterwegs. **Spielplatz:** vier Kinder an Sandkasten und Wippe, drei Personen unterwegs.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1; AK-TB5-1 Arm und Ball bewegen sich ohne Sprung (Unit-Test); AK-TB5-2 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.6 TB-6 Gewerbehafen und Burgberg
+- **Gewerbehafen:** Fischmarkt am Kai mit zwei Ständen, Fischkisten und Pollern, drei Gabelstapler mit blinkender Rundumleuchte, beladener Lastwagen, sechs Hafenarbeiter mit Helm, sechs Personen unterwegs.
+- **Burgberg:** Ritterlager in der Ruine mit drei Zelten, Lagerfeuer, Wappenbannern, Tisch, Geigenspiel und zwei Personen mit Ritterhelm, vier Gäste unterwegs. Keine Waffen.
+- **Akzeptanzkriterien:** AK-TB-1 bis AK-TB-3 wie 14.1 (Unit-Test); AK-TB6-1 (manuell, offen) Eindruck auf dem iPad.
+
+### 14.7 TB-7 Flüssigkeit an belebten Orten
+- **Shader:** Phaser zeichnet mit einer Textur je Aufruf (`maxTextures: 1` in `src/app.ts`). Am iPad ist das ohnehin die Voreinstellung von Phaser, der Gewinn gilt dort nicht.
+- **Bildflächen:** Kabel der Lichterketten in kurzen Stücken, Radstützen und Schiffschaukel ohne leeren Rand.
+- **Ausschnitt:** Fahrzeuge, Fußgänger und Fußballer werden nur im Bild gezeichnet; am Volksfest sinken die Zeichenaufrufe dadurch unter den Stand vor TB-1 (155 statt 165, bei einer Textur je Aufruf).
+- **Messung** (Desktop-Chromium, Software-Grafik, Stand vor TB-1 gegen TB-7): Volksfest 47 gegen 49 Bilder/s, x-Platz 41 gegen 47, Strand 44 gegen 55, Kirmes Wurzelburg 42 gegen 52. iPad nicht gemessen.
