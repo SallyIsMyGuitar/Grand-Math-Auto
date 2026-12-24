@@ -19,6 +19,12 @@
 - Zu leichte Varianten verlangen jetzt einen Rechenschritt (`M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-IND-02`); ein sperriger Fall ohne Taschenrechner entfällt (`M07-ZIN-01`); Kontexte passen zu Jugendlichen.
 - Fachliche Abnahme der geänderten Varianten steht aus. Test: `anforderungsniveau-termstadt.test.ts`.
 
+## Unveröffentlicht – Aufgabenniveau in Wurzelburg (NW-1, 24.12.2026)
+- Die 44 Personen und acht Rätselorte stellen jetzt Aufgaben der Jahrgangsstufen 7 bis 9 statt 5 und 6, mit neuen Sachtexten zum Ort.
+- Sechs Lehrkräfte (Bruchmann, Maß, Zirkel, Zins, Kehrwert, Raute) üben in Aufträgen und Spezialmissionen keinen Stoff der Jahrgangsstufen 5 und 6 mehr.
+- Sechs neue Varianten in `M09-PYT-01`, `M09-TRI-01`, `M09-KRE-01` und `M09-LIN-01`; Zahlen ohne Taschenrechner überschaubar, Leitern und Bretter in glaubhaften Längen.
+- Tests: `anforderungsniveau-wurzelburg.test.ts`. Fachliche Abnahme steht aus.
+
 ## Unveröffentlicht – Neue Geschichte für Herrn Zins (DP-E1, 23.12.2026)
 - Spezialmission in Achsenburg: „Die geschenkte Kiste“ ersetzt „Rauf und runter“, das dieselbe Geschichte wie eine Mission in Termstadt erzählte. Neuer erster Schauplatz ist der Winzerhof, die Aufgabenfamilien bleiben. Vom Game Director abgenommen.
 

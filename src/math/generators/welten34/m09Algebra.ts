@@ -298,6 +298,18 @@ export const m09lin01 = familie('M09-LIN-01', 'RS-M9-LB5', 9, [
     },
   },
   {
+    'tarife-vergleichen': (r) => {
+      const [n, a, diff] = [r.int(2, 8), r.int(2, 6), r.int(1, 4)];
+      const [g, b] = [n * diff, a + diff];
+      const was = r.pick(['ein Tretboot', 'ein Ruderboot', 'ein Mountainbike', 'ein E-Bike'] as const);
+      return {
+        params: { n, a, g, b, was },
+        text: `Du leihst ${was}. Tarif A: ${g} € Grundgebühr und ${a} € pro Stunde. Tarif B: keine Grundgebühr, dafür ${b} € pro Stunde. Nach wie vielen Stunden kosten beide Tarife gleich viel?`,
+        antwort: zahl(n),
+        tipps: ['Nenne die Zahl der Stunden x und die Kosten y. Stelle für jeden Tarif eine Geradengleichung auf.', 'Bei gleichen Kosten haben beide Geraden denselben y-Wert. Setze die Terme gleich.'],
+        loesung: [['Tarif A:', `y = ${summe([a, 'x'], [g, ''])}`], ['Tarif B:', `y = ${summe([b, 'x'])}`], ['Gleichsetzen:', `${summe([a, 'x'], [g, ''])} = ${summe([b, 'x'])} \\;\\Rightarrow\\; x = ${n}`], `Nach ${n} Stunden kosten beide Tarife ${n * b} €.`],
+      };
+    },
     'nullstelle-berechnen': (r) => {
       const [n, d] = r.pick(STEIGUNGEN);
       const k = r.pick([-3, -2, -1, 1, 2, 3]);

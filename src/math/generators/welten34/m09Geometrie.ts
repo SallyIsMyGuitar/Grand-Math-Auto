@@ -281,6 +281,9 @@ function rechtwinklig(a: number, b: number, texte: readonly { von: string; bis: 
 }
 const SEITEN = { a: ['B', 'C'], b: ['A', 'C'], c: ['A', 'B'] } as const;
 
+/** Katheten a, b mit a² + b² = k² · n (n ohne quadratischen Teiler): Die Hypotenuse ist k√n. */
+const WURZELSEITEN = [[2, 4, 2, 5], [3, 6, 3, 5], [4, 8, 4, 5], [2, 6, 2, 10], [3, 9, 3, 10], [4, 6, 2, 13], [1, 7, 5, 2], [3, 3, 3, 2], [4, 4, 4, 2], [5, 5, 5, 2], [6, 6, 6, 2], [2, 3, 1, 13], [2, 5, 1, 29], [3, 5, 1, 34], [4, 5, 1, 41], [5, 6, 1, 61]] as const;
+
 export const m09pyt01 = familie('M09-PYT-01', 'RS-M9-LB3', 9, [
   {
     hypotenuse: (r) => {
@@ -321,6 +324,19 @@ export const m09pyt01 = familie('M09-PYT-01', 'RS-M9-LB3', 9, [
         loesung: [['Einsetzen:', `a^2 = ${c}^2 - ${b}^2 = ${c * c} - ${b * b} = ${a * a}`], ['Wurzel ziehen:', `a = \\sqrt{${a * a}} = ${a}`], `Die Seite BC ist ${a} cm lang.`],
       };
     },
+    'hypotenuse-als-wurzel': (r) => {
+      const [a, b, k, n] = r.pick(WURZELSEITEN);
+      const c = (f: string): string => `c = ${f}\\ \\text{cm}`;
+      const w = (q: number, m: number): string => `${q === 1 ? '' : q}\\sqrt{${m}}`;
+      return {
+        params: { a, b },
+        text: 'Das Dreieck ABC hat bei C einen rechten Winkel. Welche Länge hat die Hypotenuse c?',
+        formel: `a = ${cm(a)}, \\quad b = ${cm(b)}`,
+        antwort: waehleFormel(c(w(k, n)), [c(String(a + b)), c(w(1, a + b)), c(w(k + 1, n))]),
+        tipps: [['Satz des Pythagoras:', 'c^2 = a^2 + b^2'], 'Du darfst nicht aus jedem Summanden einzeln die Wurzel ziehen. Addiere zuerst die Quadrate.'],
+        loesung: [['Einsetzen:', `c^2 = ${a}^2 + ${b}^2 = ${a * a + b * b}`], ['Wurzel ziehen:', k === 1 ? c(w(1, n)) : `c = \\sqrt{${k * k} \\cdot ${n}}\\ \\text{cm} = ${w(k, n)}\\ \\text{cm}`]],
+      };
+    },
     'rechtwinklig-pruefen': (r) => {
       const [a, b, c0] = r.pick(TRIPEL.slice(0, 8));
       const c = r.bool() ? c0 : c0 + r.pick([-1, 1]);
@@ -339,16 +355,34 @@ export const m09pyt01 = familie('M09-PYT-01', 'RS-M9-LB3', 9, [
   },
   {
     leiter: (r) => {
-      const [k, h, l] = r.pick([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15], [7, 24, 25]] as const);
+      const [k, h, l] = r.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25]] as const);
+      // Bis 10 m als Leiter an der Hauswand, sonst in Dezimetern: Kein Brett ist 25 m lang.
+      const [e, dativ, plural] = l <= 10 ? ['m', 'Metern', 'Meter'] : ['dm', 'Dezimetern', 'Dezimeter'];
       const f = r.pick(['hoehe', 'abstand', 'laenge'] as const);
       const wert = { hoehe: h, abstand: k, laenge: l }[f];
-      const was = r.pick(['ein Balken', 'ein Brett', 'eine Leiter'] as const);
+      const was = l <= 10 ? 'eine Leiter' : r.pick(['ein Balken', 'ein Brett', 'eine Leiter'] as const);
+      const text = {
+        hoehe: `Die Länge beträgt ${l} ${e}, der Abstand am Boden zur Wand ${k} ${e}. In welcher Höhe liegt das obere Ende? Gib sie in ${dativ} an.`,
+        abstand: `Die Länge beträgt ${l} ${e}, das obere Ende liegt ${h} ${e} hoch. In welchem Abstand zur Wand steht das untere Ende? Gib ihn in ${dativ} an.`,
+        laenge: `Das obere Ende liegt ${h} ${e} hoch, der Abstand am Boden zur Wand beträgt ${k} ${e}. Wie viele ${plural} beträgt die Länge?`,
+      }[f];
       return {
         params: { k, h, l, f, was },
-        text: `An einer senkrechten Wand lehnt ${was}. ${f === 'hoehe' ? `Die Länge beträgt ${l} m, der Abstand am Boden zur Wand ${k} m. In welcher Höhe` : f === 'abstand' ? `Die Länge beträgt ${l} m, das obere Ende liegt ${h} m hoch. In welchem Abstand zur Wand` : `Das obere Ende liegt ${h} m hoch, der Abstand am Boden zur Wand beträgt ${k} m. Wie viele Meter`} ${f === 'hoehe' ? 'liegt das obere Ende? Gib sie in Metern an.' : f === 'abstand' ? 'steht das untere Ende? Gib ihn in Metern an.' : 'beträgt die Länge?'}`,
+        text: `An einer senkrechten Wand lehnt ${was}. ${text}`,
         antwort: zahl(wert),
         tipps: ['Wand, Boden und schräge Strecke bilden ein rechtwinkliges Dreieck. Fertige eine Skizze an.', 'Die schräge Strecke ist die Hypotenuse.'],
-        loesung: [f === 'laenge' ? ['Satz des Pythagoras:', `${k}^2 + ${h}^2 = ${l * l}`] : ['Satz des Pythagoras:', `${l}^2 - ${f === 'hoehe' ? k : h}^2 = ${wert * wert}`], ['Wurzel ziehen:', `\\sqrt{${wert * wert}} = ${wert}`], `Gesucht sind ${wert} m.`],
+        loesung: [f === 'laenge' ? ['Satz des Pythagoras:', `${k}^2 + ${h}^2 = ${l * l}`] : ['Satz des Pythagoras:', `${l}^2 - ${f === 'hoehe' ? k : h}^2 = ${wert * wert}`], ['Wurzel ziehen:', `\\sqrt{${wert * wert}} = ${wert}`], `Gesucht sind ${wert} ${e}.`],
+      };
+    },
+    'raute-diagonalen': (r) => {
+      const [g, h, s] = tripel(r);
+      const u = r.bool();
+      return {
+        params: { g, h, s, u },
+        text: `Eine Raute hat die Diagonalen ${2 * g} cm und ${2 * h} cm. Berechne ${u ? 'ihren Umfang' : 'ihre Seitenlänge'} in Zentimetern.`,
+        antwort: zahl(u ? 4 * s : s),
+        tipps: ['In einer Raute halbieren sich die Diagonalen und stehen senkrecht aufeinander.', 'Die halben Diagonalen sind Katheten, die Seite der Raute ist die Hypotenuse.'],
+        loesung: [['Halbe Diagonalen:', `${cm(g)} \\text{ und } ${cm(h)}`], ['Satz des Pythagoras:', `${g}^2 + ${h}^2 = ${s * s}`], ['Seitenlänge:', `\\sqrt{${s * s}} = ${s}`], ...(u ? [['Umfang:', `4 \\cdot ${s} = ${4 * s}`] as const] : [])],
       };
     },
     'gleichschenkliges-dreieck': (r) => {
@@ -436,6 +470,7 @@ export const m09pyt02 = familie('M09-PYT-02', 'RS-M9-LB3', 9, [
   },
 ]);
 
+/** Kanten und Raumdiagonale; die Vielfachen bleiben bei einer Raumdiagonale bis 20 cm (Quadratzahlen bis 400, NW-E3). */
 const RAUM = [[1, 2, 2, 3], [2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11], [3, 4, 12, 13], [2, 5, 14, 15], [2, 10, 11, 15], [2, 4, 4, 6], [4, 6, 12, 14], [3, 6, 6, 9]] as const;
 
 export const m09rau01 = familie('M09-RAU-01', 'RS-M9-LB3', 9, [
@@ -455,7 +490,7 @@ export const m09rau01 = familie('M09-RAU-01', 'RS-M9-LB3', 9, [
   {
     raumdiagonale: (r) => {
       const [a, b, c, d] = r.pick(RAUM);
-      const k = r.int(1, 3);
+      const k = r.int(1, Math.min(3, Math.floor(20 / d)));
       return {
         params: { a: a * k, b: b * k, c: c * k },
         text: `Ein Quader hat die Kantenlängen ${a * k} cm, ${b * k} cm und ${c * k} cm. Berechne die Länge seiner Raumdiagonalen in Zentimetern.`,
@@ -479,7 +514,7 @@ export const m09rau01 = familie('M09-RAU-01', 'RS-M9-LB3', 9, [
     },
     'kante-aus-raumdiagonale': (r) => {
       const [a, b, c, d] = r.pick(RAUM);
-      const k = r.int(1, 2);
+      const k = r.int(1, Math.min(2, Math.floor(20 / d)));
       return {
         params: { a: a * k, b: b * k, d: d * k },
         text: `Ein Quader ist ${a * k} cm lang und ${b * k} cm breit. Seine Raumdiagonale ist ${d * k} cm lang. Berechne seine Höhe in Zentimetern.`,
@@ -590,6 +625,22 @@ export const m09tri01 = familie('M09-TRI-01', 'RS-M9-LB3', 9, [
         loesung: [`${f}: ${WORT[f]}.`, ['Ergebnis:', `\\${f} ${W} = ${richtig}`]],
       };
     },
+    'funktion-waehlen': (r) => {
+      const [a, b, c] = tripel(r);
+      const f = r.pick(['sin', 'cos', 'tan'] as const);
+      const S = { a, b, c };
+      const [x, y] = TRIG[f].a;
+      const F = (g: string, p: number, q: number): string => `\\${g} \\alpha = \\frac{${p}}{${q}}`;
+      const SEITE = { a: 'die Gegenkathete', b: 'die Ankathete', c: 'die Hypotenuse' } as const;
+      return {
+        params: { a, b, f },
+        text: 'Das Dreieck ABC hat bei C einen rechten Winkel. Zwei Seiten sind bekannt. Mit welcher Gleichung kannst du den Winkel α berechnen?',
+        formel: `${x} = ${cm(S[x])}, \\quad ${y} = ${cm(S[y])}`,
+        antwort: waehleFormel(F(f, S[x], S[y]), [...(['sin', 'cos', 'tan'] as const).filter((g) => g !== f).map((g) => F(g, S[x], S[y])), F(f, S[y], S[x])]),
+        tipps: ['Die Seite a liegt α gegenüber, b liegt an α an und c ist die Hypotenuse.', 'Welche beiden Seiten sind bekannt? Wähle das Verhältnis, in dem genau diese vorkommen.'],
+        loesung: [`Bezogen auf α ist ${x} ${SEITE[x]} und ${y} ${SEITE[y]}.`, `${f}: ${WORT[f]}.`, ['Ansatz:', F(f, S[x], S[y])]],
+      };
+    },
   },
   {
     'verhaeltnis-berechnen': (r) => {
@@ -634,6 +685,19 @@ export const m09tri01 = familie('M09-TRI-01', 'RS-M9-LB3', 9, [
         antwort: f === 'cos' ? bruchwert(y, h) : bruchwert(x, y),
         tipps: ['Wähle ein passendes Dreieck: Zähler und Nenner geben Gegenkathete und Hypotenuse an.', 'Berechne die Ankathete mit dem Satz des Pythagoras.'],
         loesung: [['Ankathete:', `\\sqrt{${h}^2 - ${x}^2} = \\sqrt{${y * y}} = ${y}`], ['Verhältnis:', f === 'cos' ? `\\cos \\alpha = \\tfrac{${y}}{${h}}` : `\\tan \\alpha = \\tfrac{${x}}{${y}}`]],
+      };
+    },
+    'winkel-gesucht': (r) => {
+      const q = r.int(2, 15);
+      const f = r.pick(['sin', 'cos', 'tan'] as const);
+      const [x, y, p, w] = ({ sin: ['a', 'c', 2 * q, 30], cos: ['b', 'c', 2 * q, 60], tan: ['a', 'b', q, 45] } as const)[f];
+      return {
+        params: { q, f },
+        text: 'Das Dreieck ABC hat bei C einen rechten Winkel. Berechne den Winkel α in Grad. Nutze: sin 30° = 0,5, cos 60° = 0,5 und tan 45° = 1.',
+        formel: `${x} = ${cm(q)}, \\quad ${y} = ${cm(p)}`,
+        antwort: zahl(w),
+        tipps: ['Bestimme, welche der beiden Seiten Gegenkathete, Ankathete oder Hypotenuse von α ist.', 'Berechne den Quotienten der beiden Seiten und vergleiche mit den angegebenen Werten.'],
+        loesung: [['Verhältnis:', `\\${f} \\alpha = \\tfrac{${q}}{${p}} = ${f === 'tan' ? '1' : '0{,}5'}`], ['Winkel:', `\\alpha = ${w}^\\circ`]],
       };
     },
     steigungswinkel: (r) => {
@@ -715,14 +779,25 @@ export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
   },
   {
     'radius-gesucht': (r) => {
-      const [q, f] = [r.int(2, 15), r.bool()];
+      const q = r.int(2, 15);
       return {
-        params: { q, f },
-        text: `Berechne den Radius des Kreises in Zentimetern.`,
-        formel: f ? `A = ${PI(q * q)}\\ \\text{cm}^2` : `u = ${PI(2 * q)}\\ \\text{cm}`,
+        params: { q },
+        text: 'Berechne den Radius des Kreises in Zentimetern.',
+        formel: `A = ${PI(q * q)}\\ \\text{cm}^2`,
         antwort: zahl(q),
-        tipps: [['Formel:', f ? 'A = r^2 \\cdot \\pi' : 'u = 2 \\cdot r \\cdot \\pi'], f ? 'Dividiere durch π und ziehe die Wurzel.' : 'Dividiere durch 2 und durch π.'],
-        loesung: [f ? ['Durch π dividieren:', `r^2 = ${q * q}`] : ['Durch 2 und π dividieren:', `r = ${2 * q} : 2`], ['Radius:', `r = ${cm(q)}`]],
+        tipps: [['Formel:', 'A = r^2 \\cdot \\pi'], 'Dividiere durch π und ziehe die Wurzel.'],
+        loesung: [['Durch π dividieren:', `r^2 = ${q * q}`], ['Radius:', `r = ${cm(q)}`]],
+      };
+    },
+    'flaeche-aus-umfang': (r) => {
+      const q = r.int(2, 15);
+      return {
+        params: { q },
+        text: 'Von einem Kreis ist nur der Umfang bekannt. Welche Zahl gehört beim Flächeninhalt in das Kästchen?',
+        formel: `u = ${PI(2 * q)}\\ \\text{cm}, \\quad A = \\square \\cdot \\pi\\ \\text{cm}^2`,
+        antwort: zahl(q * q),
+        tipps: ['Berechne zuerst den Radius aus dem Umfang.', ['Formeln:', 'u = 2 \\cdot r \\cdot \\pi, \\quad A = r^2 \\cdot \\pi']],
+        loesung: [['Radius:', `r = ${2 * q} : 2 = ${q}`], ['Flächeninhalt:', `A = ${q}^2 \\cdot \\pi = ${PI(q * q)}`]],
       };
     },
     kreisring: (r) => {
