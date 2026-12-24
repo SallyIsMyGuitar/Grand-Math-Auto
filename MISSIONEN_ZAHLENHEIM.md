@@ -96,7 +96,7 @@ Jedes Paket: eigener Branch, Draft-PR, Review (Regel: unabhängig durch Codex, G
 - Rezepte bleiben `offered: false`, bis der Game Director Prüfvorlage und Dialogtext der Lehrkraft freigibt (M-E5, M-E7). Erst danach wird `offered: true` gesetzt; das ist eine eigene, kleine Änderung je Lehrkraft. Stand 16.12.2026: alle fünf Rezepte freigeschaltet (M-F5).
 - Dialogtexte (Titel, Beschreibung) sind **Entwürfe**. Die Größenbezeichnungen sind seit M-F2 freigegeben und werden übernommen.
 - Fachliche Prüfvorlage je Rezept wie in 2.4, jetzt mit 30 Aufgaben je Rezept, gleichmäßig auf die Pooleinträge verteilt (Rest an die ersten Einträge, mindestens eine Aufgabe je Variante), mit Abbildungen wie im Aufgabenoverlay und dem Dialogtext im Kopf.
-- Herr Winkel und Frau Zufall haben keine Generatorfamilie und bleiben ohne Angebot; ein Generatorbau ist nicht Teil dieses Auftrags. *Nachtrag 16.12.2026:* Die Familien und Rezepte beider Lehrkräfte entstehen gesondert (ZW-0 bis ZW-3, `GENERATOREN_WINKEL_ZUFALL.md`).
+- Herr Winkel und Frau Zufall haben keine Generatorfamilie und bleiben ohne Angebot; ein Generatorbau ist nicht Teil dieses Auftrags. *Nachtrag 16.12.2026:* Die Familien und Rezepte beider Lehrkräfte entstehen gesondert (ZW-0 bis ZW-3, `TASK_GENERATORS.md`).
 
 ### 5.2 Rezepte und Befunde je Lehrkraft
 | Paket | Rezept | Pool (Generatorniveau 1) | Varianten auf Niveau 1 | Befunde im Pool, vorher zu beheben | Titel und Beschreibung (Entwurf) |

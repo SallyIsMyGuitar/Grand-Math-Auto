@@ -230,4 +230,4 @@ Review: durch Claude, nicht unabhängig im Sinne von AGENTS.md (wie M-E9, QS-E1)
 ## 10. Offen
 - K-A teilweise: Weltenwechsel bricht eine aktive Mission ab (Vorschlag, ohne eigene Karte); Pausenmenü besteht.
 - K-F (Welten 2–4 in der Auswahl), K-H, K-I, K-K bleiben unberührt.
-- Physischer iPad-Test von Tab-Sicherung und Zwischenablage (`PRUEFLISTE_SPIELSTAND_IPAD.md`).
+- Physischer iPad-Test von Tab-Sicherung und Zwischenablage (`PRUEFLISTE_IPAD.md`).

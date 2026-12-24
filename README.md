@@ -101,7 +101,7 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 |---|---|
 | `GDD.md` | Spielkonzept (Game Design Document) |
 | `WORLD_ZAHLENHEIM.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `OPTIK_ZAHLENHEIM.md` | Spielwelt und Gestaltung Zahlenheim |
-| `MISSIONEN_ZAHLENHEIM.md`, `GENERATOREN_WINKEL_ZUFALL.md` | Lehrkräfte und ihre Aufträge |
+| `MISSIONEN_ZAHLENHEIM.md` | Lehrkräfte und ihre Aufträge |
 | `SPIELSYSTEM.md`, `PRUEFVORLAGE_SPIELSYSTEM.md`, `PRUEFVORLAGE_SPEZIALMISSIONEN.md` | XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Spezialmissionen |
 | `BELOHNUNGSSPIELE.md` | Zeitfahren und Geschicklichkeitsparcours als XP-Belohnung |
 | `LEBENDIGE_WELT.md`, `GEBAEUDE_INNENRAEUME.md` | Verkehr, Fußgänger, Markt, betretbare Gebäude |
@@ -109,7 +109,7 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 | `TASKS.md` | Offene Punkte |
 | `RELEASE_CHECKLISTE.md` | Schritte bis zur Version 1.0.0 |
 | `ARCHITECTURE.md` | Aufbau des Codes |
-| `TESTING.md`, `PRUEFLISTE_MISSIONEN_IPAD.md`, `PRUEFLISTE_BEDIENUNG_IPAD.md` | Teststrategie, CI, iPad-Prüflisten |
+| `TESTING.md`, `PRUEFLISTE_IPAD.md` | Teststrategie, CI, iPad-Prüfliste |
 | `ASSET_PRODUCTION.md` | Grafik-Pipeline und Asset-Standards |
 | `CHANGELOG.md` | Änderungsprotokoll |
 | `AGENTS.md` | Arbeitsweise für Entwicklerinnen, Entwickler und KI-Agenten |

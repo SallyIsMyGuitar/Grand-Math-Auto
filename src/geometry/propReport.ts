@@ -5,7 +5,7 @@
 // Sichtprüfung der Graphen in verschiedenen Fensterbreiten. Die Seite wird von
 // tests/unit/prop-report.test.ts erzeugt bzw. gegen die eingecheckte Fassung
 // geprüft (docs/abnahme/P2.2.5-graphen-vorschau.html) und von
-// scripts/zuordnung-visual-check.mjs in Chromium geöffnet.
+// scripts/abbildungen-visual-check.mjs in Chromium geöffnet.
 
 import type { MathTask } from '../math/types';
 import { generateTask } from '../math/registry';

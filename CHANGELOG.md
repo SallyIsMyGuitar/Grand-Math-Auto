@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Aufräumen: Zusammenlegen (AU-2, 24.12.2026)
+- `PRUEFLISTE_IPAD.md` ersetzt die drei Listen zu Spielstand, Bedienung und Missionen; überholte Punkte entfallen.
+- `PRUEFVORLAGE_BEGEBENHEITEN.md` enthält jetzt die Begebenheiten aller vier Welten, `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md` entfällt.
+- `GENERATOREN_WINKEL_ZUFALL.md` ist in `TASK_GENERATORS.md` aufgegangen.
+- `scripts/abbildungen-visual-check.mjs` ersetzt die drei Skripte `geometry-`, `zuordnung-` und `prozentstreifen-visual-check.mjs`.
+- `TASKS.md`: zwölf doppelte oder durch LA-F1 und GK-F1 erledigte Zeilen gestrichen.
+
 ## Unveröffentlicht – Aufräumen: alte Bilder, Konzept und Hilfsskripte (AU-1, 24.12.2026)
 - Gelöscht (abrufbar über die Git-Historie, Stand `38014c2`): 104 Zwischenstand-Bilder unter `docs/zahlenheim/` (11,6 MB), das umgesetzte Konzept `INTEGRATION_LEHRKRAEFTE.md` und die Hilfsskripte `overlay-review-screenshots`, `zahlenheim-screenshots` und `zahlenheim-fahrt` samt `scripts/lib/fahrt-statistik.mjs` und dessen Unit-Test. Ältere Einträge nennen diese Dateien weiterhin.
 - Gültige Regeln aus dem Konzept stehen jetzt in `WORLD_ZAHLENHEIM.md` 6. Am Spiel ändert sich nichts.

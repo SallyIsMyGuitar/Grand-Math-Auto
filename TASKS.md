@@ -1,6 +1,6 @@
 # Offene Punkte
 
-Schlanke Liste dessen, was am tatsächlichen Stand von Zahlenheim noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
+Schlanke Liste dessen, was am tatsächlichen Stand des Spiels noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
 
 Stand: 24.12.2026
 
@@ -8,17 +8,11 @@ Stand: 24.12.2026
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
-| Grundwissenskatalog | Fachliche Einzelprüfung der Kompetenzen; bisher 24 von 108 freigegeben (M-F4, GK-F1). Die Aufgaben selbst sind freigegeben (FF-F4, GK-F1, CR-F1) | `CURRICULUM.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `CURRICULUM_SOURCES.md` |
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `SPIELSYSTEM.md` |
-| Sternschwelle und XP | Praktische Erprobung mit Schülerinnen und Schülern | `GDD.md` 16, `SPIELSYSTEM.md` |
-| Spezialmissionen als Geschichten | Abläufe, Dialoge, Finale und Rückblicke der acht Geschichten abnehmen (SG-E1 bis SG-E5); danach Generatorszenen an den Aufgabenschritten setzen (SG-E6) | `PRUEFVORLAGE_SPEZIALMISSIONEN.md` |
 | Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
 | Figurenauswahl | Farbpalette und neue Frisur „Stacheln“ abnehmen | `SPIELSYSTEM.md` 9b, `PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `BELOHNUNGSSPIELE.md` |
-| NPC-Aufgaben nach Ort (NS-1) | Prüfvorlage der 40 Orts-Aufträge abnehmen (Texte, Größen, Einheiten, getauschte Familien NS-E2) | Projektordner `ns/`, `GEBAEUDE_INNENRAEUME.md` NS-1 |
-| Szenen neue Gebäude und Spezialmissionen (NS-2) | Prüfvorlage abnehmen: 35 Aufträge der neuen Gebäude (getauschte Familien NS-E4) und Beispielaufgaben der 18 eingekleideten Spezialschritte | Projektordner `ns2/`, `GEBAEUDE_INNENRAEUME.md` NS-2 |
-| Gebäude mit Zweck | Namen, Begrüßungen und Aufträge der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen (`vorlaeufig` → `freigegeben`); Räume ansehen | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
 ## Release 1.0
@@ -28,9 +22,6 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3, fachlich abgenommen mit CR-F1; S01, S02, B01, B02: `CHANGELOG.md`). Nachgeprüft durch eine zweite Claude-Sitzung (ST-6); eine Nachprüfung durch Codex oder eine andere unabhängige Stelle steht aus | `DECISIONS.md`, MB-A1 |
-| Aufgabenform AF19 (c) | Begründungen strukturiert vervollständigen; bisher nur Rechenschritte ergänzen | `REQUIREMENTS.md` 4 |
-| Neue Aufgaben abnehmen (LA-2 bis LA-4) | 44 Varianten in acht Familien (Begründungen, Ergänzungen 7 bis 9) und eine Textänderung; danach in die Aufträge aufnehmen | `DECISIONS.md` LA |
-| Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3, fachlich abgenommen mit CR-F1; S01, S02, B01, B02: `CHANGELOG.md`). Offen ist eine unabhängige Nachprüfung | `DECISIONS.md`, MB-A1 |
 | Abgleich mit den Schulbüchern 5 und 6 | Jahrgangsstufen 7 bis 9 sind verglichen (LA-6); offen sind die Bände 5 und 6 (C.C.Buchner). Keine Aufgaben oder Abbildungen übernehmen | `CURRICULUM_SOURCES.md` |
 
 ## Welt und Gestaltung
@@ -59,11 +50,8 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `RELEASE_CHEC
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Texte Termstadt | Begrüßungen, Buchhinweise und Namen der vier neuen Lehrkräfte abnehmen | `src/characters/termstadt.ts`, `src/progress/texte.ts` |
-| Aufträge Jahrgangsstufe 7 abnehmen (W2-5, W2-6) | Aufgaben sind fachlich freigegeben (FF-F4); offen sind Auftragstexte und Vernetzungseinstufung W2-E7, bis dahin nur vorläufig angeboten (W2-E8) | `CURRICULUM_TERMSTADT.md` 8 |
-| Gebäude, Orte, Spezialmissionen abnehmen (W2-7, W2-8) | Texte, Personenaufträge und zwölf Geschichten prüfen; bis dahin nur vorläufig angeboten (W2-E10) | `PRUEFVORLAGE_TERMSTADT.md` |
 | Offen aus W2-7 und W2-9 | eigene Belohnungsspiele | `WORLD_TERMSTADT.md` 11 |
 | Gebäude und Orte abnehmen (W2-7, W2-8) | Räume, besondere Orte und Begrüßungen ansehen; Personenaufträge und Spezialmissionen sind abgenommen (LA-F1) | `PRUEFVORLAGE_TERMSTADT.md` |
-| Offen aus W2-7 und W2-9 | eigene Begebenheiten und Belohnungsspiele, Fähre | `WORLD_TERMSTADT.md` 11 |
 
 ## Welten 3 und 4 Achsenburg und Wurzelburg
 | Punkt | Worum es geht | Verweis |

@@ -16,10 +16,10 @@
 - [ ] `npm audit` ohne offene Befunde im letzten CI-Lauf
 
 ## 3. Echtes iPad (Game Director)
-Vorabfassung veröffentlichen (Abschnitt 5, Schritt 1), dann `PRUEFLISTE_SPIELSTAND_IPAD.md`:
+Vorabfassung veröffentlichen (Abschnitt 5, Schritt 1), dann `PRUEFLISTE_IPAD.md`:
 - [x] Teil A: Speichern und Wiederherstellen
 - [x] Teil B: 45 Minuten durch alle vier Welten
-- [x] Bedienung und Lesbarkeit
+- [x] Teil C: Bedienung und Lesbarkeit
 
 Grundlage ist die pauschale Rückmeldung des Game Directors vom 24.12.2026 („iPad Tests waren gut“, IP-F1). Ein ausgefülltes Protokoll mit Gerät, iPadOS-Version und Messwerten liegt nicht vor.
 

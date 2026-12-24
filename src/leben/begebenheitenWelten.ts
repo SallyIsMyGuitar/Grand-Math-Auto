@@ -1,4 +1,4 @@
-// IM-4 – Kleine Begebenheiten der Welten 2 bis 4 (Game Director 23.12.2026, Prüfvorlage PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md):
+// IM-4 – Kleine Begebenheiten der Welten 2 bis 4 (Game Director 23.12.2026, Prüfvorlage PRUEFVORLAGE_BEGEBENHEITEN.md):
 // je Welt sechs Erlebnisse ohne Mathematik nach dem Muster der BE-4. Namen fiktiv, Texte abgenommen (IM-F1).
 
 import type { Begebenheit } from './begebenheiten';

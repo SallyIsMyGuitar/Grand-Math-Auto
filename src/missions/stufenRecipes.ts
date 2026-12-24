@@ -41,7 +41,7 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M06-ALG-03': { vernetzend: ['zahlraetsel', 'sachaufgabe-ticket', 'sachaufgabe-fass', 'sachaufgabe-kiste'], uebrige: [] },
   'M06-PROP-01': { vernetzend: [], uebrige: ['aussage-beurteilen', 'graph-auswahl', 'fehlerhafte-tabelle'] },
   'M06-PROP-02': { vernetzend: ['dreisatz-einheiten', 'verhaeltnisgleichung-sachkontext'], uebrige: ['dreisatz-tabelle'] },
-  // MS-6: Frau Zufall und Herr Winkel (Familien aus ZW-1 bis ZW-3, GENERATOREN_WINKEL_ZUFALL.md).
+  // MS-6: Frau Zufall und Herr Winkel (Familien aus ZW-1 bis ZW-3, TASK_GENERATORS.md).
   'M05-DAT-01': { vernetzend: ['spannweite'], uebrige: ['zwischenwert'] },
   'M05-DAT-02': { vernetzend: ['gesamt-aus-teil', 'unterschied-anzahl'], uebrige: [] },
   'M05-DAT-03': { vernetzend: ['abnahme'], uebrige: ['zwischenwert'] },
