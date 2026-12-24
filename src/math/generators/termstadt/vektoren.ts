@@ -67,10 +67,11 @@ const abbildungsAussage = (gesucht: 'wahr' | 'falsch') => (rand: RandomSource): 
   });
 
 function schieben(rand: RandomSource): ZwDraft {
-  const x = rand.int(0, 6);
-  const y = rand.int(0, 6);
-  const dx = rand.int(1, 5) * (rand.bool() && x >= 5 ? -1 : 1);
-  const dy = rand.int(1, 5) * (rand.bool() && y >= 5 ? -1 : 1);
+  // Mindestens eine Koordinate des Urpunkts ist negativ (AT-E2).
+  let [x, y] = [rand.int(-6, 6), rand.int(-6, 6)];
+  while (x >= 0 && y >= 0) [x, y] = [rand.int(-6, 6), rand.int(-6, 6)];
+  const dx = rand.int(1, 6) * (rand.bool() ? -1 : 1);
+  const dy = rand.int(1, 6) * (rand.bool() ? -1 : 1);
   return {
     variant: 'punkt-schieben',
     params: { x, y, dx, dy },
@@ -82,23 +83,37 @@ function schieben(rand: RandomSource): ZwDraft {
   };
 }
 
-function bildmass(rand: RandomSource): ZwDraft {
-  const winkel = rand.bool();
-  const [a, b, c] = [rand.int(6, 12), rand.int(2, 5), rand.int(3, 14)];
+function bildwinkel(rand: RandomSource): ZwDraft {
   const [al, be] = [rand.int(6, 16) * 5, rand.int(4, 15) * 5];
-  const wert = winkel ? 180 - al - be : a;
+  const wert = 180 - al - be;
   return {
-    variant: winkel ? 'bildwinkel' : 'bildstrecke',
-    params: winkel ? { al, be, einheit: '°' } : { a, b, c, einheit: 'cm' },
-    prompt: winkel
-      ? `Das Dreieck ABC mit α = ${al}° und β = ${be}° wird durch eine Parallelverschiebung auf das Dreieck A′B′C′ abgebildet. Berechne das Maß des Winkels γ′.`
-      : `Das Rechteck ABCD ist ${a} cm lang und ${b} cm breit. Es wird durch eine Parallelverschiebung mit ${c} cm langen Pfeilen auf das Rechteck A′B′C′D′ abgebildet. Wie lang ist das Bildrechteck?`,
+    variant: 'bildwinkel',
+    params: { al, be, einheit: '°' },
+    prompt: `Das Dreieck ABC mit α = ${al}° und β = ${be}° wird durch eine Parallelverschiebung auf das Dreieck A′B′C′ abgebildet. Berechne das Maß des Winkels γ′.`,
     antwort: { art: 'zahl', wert },
-    hint1: tip(`Die Parallelverschiebung ist ${winkel ? 'winkeltreu' : 'längentreu'}.`),
-    hint2: tip(winkel ? 'Berechne γ mit der Winkelsumme im Dreieck.' : 'Die Pfeillänge verändert die Figur nicht.'),
-    solution: winkel
-      ? [schritt('Winkelsumme im Dreieck:', `\\gamma = 180° - ${al}° - ${be}° = ${wert}°`), satz(`Die Parallelverschiebung ist winkeltreu: γ′ = ${wert}°.`)]
-      : [satz('Die Parallelverschiebung ist längentreu.'), satz(`Das Bildrechteck ist ebenfalls ${a} cm lang.`)],
+    hint1: tip('Die Parallelverschiebung ist winkeltreu.'),
+    hint2: tip('Berechne γ mit der Winkelsumme im Dreieck.'),
+    solution: [schritt('Winkelsumme im Dreieck:', `\\gamma = 180° - ${al}° - ${be}° = ${wert}°`), satz(`Die Parallelverschiebung ist winkeltreu: γ′ = ${wert}°.`)],
+  };
+}
+
+/** Die Pfeillänge ist eine überflüssige Angabe: Sie verändert die Figur nicht (AT-E2). */
+function bildrechteck(rand: RandomSource): ZwDraft {
+  const [a, b] = [rand.int(6, 12), rand.int(2, 5)];
+  const flaeche = rand.bool();
+  const wert = flaeche ? a * b : 2 * (a + b);
+  const c = rand.pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].filter((x) => x !== a && x !== b && x !== wert));
+  return {
+    variant: 'bildrechteck',
+    params: { a, b, c, flaeche, einheit: flaeche ? 'cm²' : 'cm' },
+    prompt: `Das Rechteck ABCD ist ${a} cm lang und ${b} cm breit. Es wird durch eine Parallelverschiebung mit ${c} cm langen Pfeilen auf das Rechteck A′B′C′D′ abgebildet. Berechne den ${flaeche ? 'Flächeninhalt' : 'Umfang'} des Bildrechtecks.`,
+    antwort: { art: 'zahl', wert },
+    hint1: tip('Die Parallelverschiebung ist längentreu. Wie lang und wie breit ist das Bildrechteck?'),
+    hint2: tip('Die Pfeillänge verändert die Figur nicht. Du brauchst sie nicht.'),
+    solution: [
+      satz(`Die Parallelverschiebung ist längentreu. Das Bildrechteck ist ebenfalls ${a} cm lang und ${b} cm breit.`),
+      flaeche ? schritt('Flächeninhalt:', `A = ${a}\\text{ cm} \\cdot ${b}\\text{ cm} = ${wert}\\text{ cm}^{2}`) : schritt('Umfang:', `u = 2 \\cdot (${a}\\text{ cm} + ${b}\\text{ cm}) = ${wert}\\text{ cm}`),
+    ],
   };
 }
 
@@ -327,7 +342,7 @@ function endpunkt(rand: RandomSource): ZwDraft {
 
 export const par01 = m07('M07-PAR-01', LB7.parallelverschiebung, [
   eine(pfeilAussage, schieben),
-  eine(abbildungsAussage('wahr'), bildmass),
+  eine(abbildungsAussage('wahr'), eine(bildwinkel, bildrechteck)),
   eine(abbildungsAussage('falsch'), parallelogramm),
 ]);
 export const vek01 = m07('M07-VEK-01', LB7.parallelverschiebung, [
