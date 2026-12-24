@@ -226,7 +226,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-wb-cafe', 'Frag Wirtin Frau Möhre nach der Rechenmaschine.', 'Vier Leute arbeiten hier und essen nichts, deshalb minus 4. Heute waren wir genau vier im Haus. Ich habe die 4 eingetippt, und dann kam Rauch!'),
       knobel('npc-wb-museum', 'M08-BRG-01', 'Prüfe mit Kuratorin Frau Vitrine Bruchterme.', 'Auch unser altes Rechenbrett mag keine Null im Nenner. Welche Zahlen sind verboten? Schau genau hin!'),
-      rechne('M08-BRG-01 M06-FRAC-03', 'Rechne mit Frau Bruchmann Brüche und Bruchterme.', 'Vier minus vier ist null, und durch null kann keine Maschine teilen. Rechnen wir lieber etwas Erlaubtes.'),
+      rechne('M08-BRG-01 M07-ALG-04', 'Löse mit Frau Bruchmann Gleichungen mit Brüchen.', 'Vier minus vier ist null, und durch null kann keine Maschine teilen. Rechnen wir lieber etwas Erlaubtes.'),
     ],
     finale: ['Für x gleich 4 ist der Term nicht definiert. Kein Gast da, also auch keine Portion pro Gast.', 'Mit zehn Leuten im Haus wären es 12 geteilt durch 6, also zwei Stücke für jeden Gast. Kommt bitte alle!'],
     abschluss: 'Der verbotene Gast: Die Rechenmaschine läuft wieder!',
@@ -250,7 +250,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-wb-strandbad', 'Frag Bademeisterin Frau Bahn nach dem Segel.', 'Das alte Segel war 3 mal 2 Meter groß, 6 Quadratmeter. Für das neue habe ich 12 bestellt. Das Doppelte! Trotzdem fehlt ganz viel.'),
       knobel('npc-wb-vermessungsamt', 'M09-FLA-01', 'Frag Vermesserin Frau Lot nach gestreckten Flächen.', 'Wird jede Länge mit k multipliziert, wächst der Flächeninhalt mit k mal k. Das vergessen fast alle. Rechne selbst!'),
-      rechne('M09-FLA-01 M06-GEO-05', 'Berechne mit Frau Maß Flächeninhalte.', 'Zwei Richtungen, also zweimal verdoppeln! Rechnen wir, bevor noch jemand einen Sonnenbrand bekommt.'),
+      rechne('M09-FLA-01 M07-DET-01', 'Berechne mit Frau Maß Flächeninhalte.', 'Zwei Richtungen, also zweimal verdoppeln! Rechnen wir, bevor noch jemand einen Sonnenbrand bekommt.'),
     ],
     finale: ['Das neue Segel ist 6 mal 4 Meter groß. Das sind 24 Quadratmeter, also das Vierfache.', 'Doppelte Längen, vierfache Fläche. Der restliche Stoff kommt morgen, bis dahin gibt es Sonnenhüte.'],
     abschluss: 'Das doppelte Sonnensegel: Schatten für alle!',
@@ -309,8 +309,8 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     einleitung: 'Burg, Torwache und Försterei wollen einen gemeinsamen Brunnen. Er soll von allen dreien gleich weit entfernt sein. Raten hilft nicht, konstruieren schon!',
     schritte: [
       frag('npc-wb-torwache', 'Frag Torwächter Herrn Hellebarde nach seinem Wunsch.', 'Direkt vor meiner Tür, natürlich! Der Förster will ihn vor seiner. Gleich weit von uns beiden? Davon gibt es doch unendlich viele Punkte!'),
-      knobel('npc-wb-foersterei', 'M06-KON-01 M07-ORT-01', 'Übe mit Förster Herrn Farn Grundkonstruktionen.', 'Ich finde die Mitte zwischen zwei Bäumen mit einer Schnur. Du machst das mit dem Zirkel. Welche Konstruktion passt?'),
-      rechne('M08-DRE-02 M06-KON-01', 'Plane mit Frau Zirkel die Konstruktion.', 'Drei Punkte, ein Dreieck, und irgendwo der gerechte Punkt. Konzentrier dich, gleich haben wir ihn.'),
+      knobel('npc-wb-foersterei', 'M07-ORT-01 M07-ORT-02', 'Übe mit Förster Herrn Farn Ortslinien.', 'Ich finde die Mitte zwischen zwei Bäumen mit einer Schnur. Du machst das mit dem Zirkel. Welche Linien brauchst du?'),
+      rechne('M08-DRE-02 M07-ORT-02', 'Plane mit Frau Zirkel die Konstruktion.', 'Drei Punkte, ein Dreieck, und irgendwo der gerechte Punkt. Konzentrier dich, gleich haben wir ihn.'),
     ],
     finale: ['Alle Punkte, die von zwei Orten gleich weit entfernt sind, liegen auf deren Mittelsenkrechte.', 'Wo sich die Mittelsenkrechten des Dreiecks schneiden, liegt der Umkreismittelpunkt. Genau dort wird gegraben!'],
     abschluss: 'Der gerechte Brunnen: gleich weit für alle drei!',
@@ -333,8 +333,8 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     einleitung: 'In einer Frachtkiste lagen zwei alte Sparbücher. Der Finder darf sich eines aussuchen und bekommt die Zinsen für ein Jahr. Er will das mit dem höheren Zinssatz. Moment!',
     schritte: [
       frag('npc-wb-hafenkontor', 'Lies mit Kontorist Herrn Frachtbrief die Sparbücher.', 'Buch eins: 1000 Euro zu 2 Prozent. Buch zwei: 500 Euro zu 3 Prozent. Drei ist mehr als zwei, also Buch zwei. Oder?'),
-      knobel('npc-wb-supermarkt', 'M06-PROP-03', 'Rechne mit Filialleiterin Frau Regal Prozente.', 'Zwanzig Prozent auf eine Gurke sind auch weniger als fünf Prozent auf einen Kühlschrank. Rechnen wir nach!'),
-      rechne('M07-ZIN-01 M06-PROP-03', 'Vergleiche mit Herrn Zins die Angebote.', 'Nie nur auf den Prozentsatz schauen! Das Kapital zählt genauso. Rechne noch zwei Aufgaben mit mir.'),
+      knobel('npc-wb-supermarkt', 'M07-PRO-01', 'Rechne mit Filialleiterin Frau Regal Prozente.', 'Zwanzig Prozent auf eine Gurke sind auch weniger als fünf Prozent auf einen Kühlschrank. Rechnen wir nach!'),
+      rechne('M07-ZIN-01 M07-PRO-01', 'Vergleiche mit Herrn Zins die Angebote.', 'Nie nur auf den Prozentsatz schauen! Das Kapital zählt genauso. Rechne noch zwei Aufgaben mit mir.'),
     ],
     finale: ['2 Prozent von 1000 Euro sind 20 Euro. 3 Prozent von 500 Euro sind nur 15 Euro.', 'Der kleinere Zinssatz bringt hier mehr Zinsen. Der Finder hat mich zum Fischbrötchen eingeladen.'],
     abschluss: 'Zwei Sparbücher: 2 Prozent schlagen 3 Prozent!',
@@ -345,8 +345,8 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     einleitung: 'Neun Windräder müssen vor dem Sturm geprüft werden. Vier Leute brauchen dafür 6 Stunden. Der Sturm kommt aber in 4 Stunden! Doppelt so viele Leute, doppelt so viel Zeit?',
     schritte: [
       frag('npc-wb-umspannwerk', 'Frag Technikerin Frau Volt nach dem Zeitplan.', 'Der Computer sagt: 8 Leute, 12 Stunden. Je mehr Leute, desto länger? Das kann doch gar nicht sein!'),
-      knobel('npc-wb-bauernhof', 'M06-PROP-02', 'Sprich mit Bäuerin Frau Knollinger über Helferinnen und Helfer.', 'Bei der Ernte gilt: doppelt so viele Hände, halbe Zeit. Rechnest du mir zwei Fälle vor?'),
-      rechne('M08-FKT-01 M06-PROP-02', 'Berechne mit Frau Kehrwert die Zeit.', 'Der Computer hat direkt statt indirekt gerechnet! Üben wir kurz, dann planen wir neu.'),
+      knobel('npc-wb-bauernhof', 'M07-IND-02', 'Sprich mit Bäuerin Frau Knollinger über Helferinnen und Helfer.', 'Bei der Ernte gilt: doppelt so viele Hände, halbe Zeit. Rechnest du mir zwei Fälle vor?'),
+      rechne('M08-FKT-01 M07-IND-01', 'Berechne mit Frau Kehrwert die Zeit.', 'Der Computer hat direkt statt indirekt gerechnet! Üben wir kurz, dann planen wir neu.'),
     ],
     finale: ['4 Leute mal 6 Stunden sind 24 Arbeitsstunden. Bei 8 Leuten sind das 24 geteilt durch 8, also 3 Stunden.', 'Eine Stunde vor dem Sturm fertig! Bei indirekter Proportionalität bleibt das Produkt gleich.'],
     abschluss: 'Viele Hände: Alle Windräder sind sturmfest!',
@@ -394,7 +394,7 @@ const GESCHICHTEN: Readonly<Record<string, Geschichte>> = {
     schritte: [
       frag('npc-wb-kirche', 'Frag Organist Herrn Pfeife nach dem Fenster.', 'Ein sehr hohes C, dann hat es geklirrt. Der Rahmen hat vier gleich lange Seiten, aber keinen rechten Winkel an den Ecken.'),
       knobel('npc-wb-glaserei', 'M08-VIE-01', 'Erkenne mit Glaser Herrn Splitter Vierecke.', 'Drache, Raute, Trapez: Ich brauche genaue Eigenschaften, sonst schneide ich falsch. Hilfst du mir beim Sortieren?'),
-      rechne('M08-VIE-01 M05-FIG-04', 'Beschreibe mit Frau Raute die neue Scheibe.', 'In einer Raute halbieren sich die Diagonalen und stehen senkrecht aufeinander. Wie schön! Prüfen wir noch zwei Vierecke.'),
+      rechne('M08-VIE-01 M07-WIN-02', 'Beschreibe mit Frau Raute die neue Scheibe.', 'In einer Raute halbieren sich die Diagonalen und stehen senkrecht aufeinander. Wie schön! Prüfen wir noch zwei Vierecke.'),
     ],
     finale: ['Die Diagonalen kreuzen sich genau in der Mitte im rechten Winkel. Von dort aus misst man 3, 4, 3 und 4 Dezimeter ab.', 'Vier Punkte verbinden, fertig ist die Raute! Zwei Diagonalen legen sie eindeutig fest. Diagonalen sind eben die besten Linien.'],
     abschluss: 'Das zerbrochene Fenster: Die Raute sitzt wieder!',

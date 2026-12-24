@@ -1993,3 +1993,14 @@ Auftrag des Game Directors vom 23.12.2026: Codex-Review für Version 1.0 abarbei
 | ID | Entscheidung | Folge |
 |---|---|---|
 | IP-F1 | Der Game Director hat die Vorabfassung `1.0.0-rc.1` auf dem iPad getestet: „iPad Tests waren gut“ (24.12.2026). Damit gelten die offenen iPad-Prüfpunkte aus `RELEASE_CHECKLISTE.md` Abschnitt 3 und `TASKS.md` als erledigt. Die Rückmeldung ist pauschal; Einzelbefunde, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Gestalterische Abnahmen, Praxistest mit Klassen sowie Datenschutz und Recht bleiben offen. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
+
+## Anforderungsniveau Wurzelburg (NW-1, 24.12.2026)
+Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben in Welt 2, 3 und 4 dem Niveau der Altersstufe entsprechen. Hier Welt 4 (Zielgruppe Jahrgangsstufe 10, Grundwissen 5 bis 9). **Nichts davon ist fachlich freigegeben.**
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| NW-A1 | Befund: Die Familien `M09` passen inhaltlich zu Jahrgangsstufe 9 und zum gemeinsamen Stoff beider Wahlpflichtfächergruppen (N23, WK-E1). Zu leicht waren die 44 Aufträge der Personen und die acht Rätselorte (nur Familien der Jahrgangsstufen 5 und 6, Niveau 1) sowie Anteile in den Aufträgen von sechs Lehrkräften. | `PRUEFVORLAGE_ORTSAUFGABEN.md` |
+| NW-E1 | **Von Claude entschieden (vorläufig):** Personen und Rätselorte in Wurzelburg stellen nur Aufgaben der Jahrgangsstufen 7 bis 9, mindestens eine Familie je Ort aus 8 oder 9. Das ändert die in OA-F1 abgenommenen Texte für Welt 4; neun Auftragstitel und elf Begrüßungen sind an das neue Thema angepasst. | `orteWelten.ts`, `koennenWelten.ts`, `katalogWurzelburg.ts`, `src/progress/orteWelten.ts` |
+| NW-E2 | **Von Claude entschieden (vorläufig):** Die Aufträge und Spezialmissionen von Frau Bruchmann, Frau Maß, Frau Zirkel, Herrn Zins, Frau Kehrwert und Frau Raute enthalten statt der Familien aus 5 und 6 solche aus 7. Die Geschichten bleiben, zwei Schritte sind sprachlich angepasst. | `welten34Recipes.ts`, `spezialWelten.ts` |
+| NW-E3 | **Von Claude entschieden (vorläufig):** Quadratzahlen bleiben ohne Taschenrechner im bekannten Bereich: pythagoreische Tripel ohne 26, 29 und 34, Raumdiagonalen bis 20 cm. Das setzt W34-E3 um. | `bau.ts`, `m09Geometrie.ts` |
+| NW-E4 | **Von Claude entschieden (vorläufig):** Zu einfache oder unrealistische Varianten geändert (`leiter` mit glaubhaften Längen, `radius-gesucht` nur noch aus dem Flächeninhalt) und sechs Varianten ergänzt, darunter Hypotenuse als Wurzelterm, Winkel aus einem Seitenverhältnis und Tarifvergleich mit linearen Funktionen. Vernetzend eingestuft sind `raute-diagonalen`, `flaeche-aus-umfang` und `tarife-vergleichen`. | `CURRICULUM_WURZELBURG.md` 8, `stufenRecipes.ts` |

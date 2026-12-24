@@ -104,8 +104,8 @@ export const L = (n: number | string): string => `L = \\{${n}\\}`;
 export const LEER = 'L = \\emptyset';
 export const PKT = (name: string, x: number | string, y: number | string): string => `${name}(${x} \\mid ${y})`;
 export const pkt = (name: string, x: number, y: number): string => `${name}(${z(x)} | ${z(y)})`;
-/** Pythagoreische Tripel (Kathete, Kathete, Hypotenuse). */
-export const TRIPEL = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [10, 24, 26], [20, 21, 29], [18, 24, 30], [16, 30, 34]] as const;
+/** Pythagoreische Tripel (Kathete, Kathete, Hypotenuse); nur Quadrate, die ohne Taschenrechner bekannt sind (NW-E3). */
+export const TRIPEL = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [18, 24, 30]] as const;
 export function tripel(r: RandomSource): [number, number, number] {
   const [a, b, c] = r.pick(TRIPEL);
   return r.bool() ? [a, b, c] : [b, a, c];
