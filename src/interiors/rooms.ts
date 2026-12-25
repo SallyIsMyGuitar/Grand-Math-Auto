@@ -27,7 +27,7 @@ export type FurnitureKind =
   // Termstadt (W2-7)
   | 'kessel' | 'tresor' | 'container'
   // GO-1: weitere Betriebe in Achsenburg und Wurzelburg (gezeichnet in `scenes/moebelBetriebe34.ts`)
-  | 'toepferscheibe' | 'webstuhl' | 'bienenkasten' | 'pilzbeet' | 'segel' | 'geigen' | 'stellhebel' | 'kinosessel' | 'modellbahn' | 'spielbrett' | 'stoffballen'
+  | 'toepferscheibe' | 'webstuhl' | 'bienenkasten' | 'pilzbeet' | 'segel' | 'geigen' | 'stellhebel' | 'kinosessel' | 'modellbahn' | 'spielbrett' | 'stoffballen' | 'kristalle'
   // HB-1: Wohnhäuser und kleine Betriebe (Zeichnung in scenes/moebelHaeuser.ts)
   | 'bett' | 'sofa' | 'fernseher' | 'kamin' | 'klavier' | 'friseurstuhl' | 'liege' | 'naehmaschine' | 'aquarium' | 'spielzeug' | 'staffelei'
   | 'schreibtisch' | 'kamera' | 'seilrolle';

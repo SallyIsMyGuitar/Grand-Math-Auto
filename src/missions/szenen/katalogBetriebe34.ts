@@ -55,7 +55,7 @@ const ACHSENBURG: Readonly<Record<string, Szene>> = {
         b !== 0 && wetter(a) && wetter(a + b)
           ? `Am Reiseziel hat es heute ${vz(a)} °C. Bis morgen wird es um ${Math.abs(b)} °C ${b > 0 ? 'wärmer' : 'kälter'}. Welche Temperatur hat es morgen? Gib sie in °C mit Vorzeichen an.`
           : null,
-      minus: (a, b) => (a > b && wetter(a) && wetter(b) ? `Am Strand hat es ${vz(a)} °C, im Skigebiet ${vz(b)} °C. Um wie viel °C ist es am Strand wärmer?` : null),
+      minus: (a, b) => (a > b && wetter(a) && wetter(b) ? `Im Tal hat es ${vz(a)} °C, oben im Skigebiet ${vz(b)} °C. Um wie viel °C ist es im Tal wärmer?` : null),
     }),
     'M07-PRO-01': ware(['Eine Bahnreise', 60, 300], ['Eine Woche auf dem Campingplatz', 150, 500], ['Eine Rundreise', 400, 800], ['Ein Reisekoffer', 40, 140]),
   }),
@@ -86,7 +86,7 @@ const ACHSENBURG: Readonly<Record<string, Szene>> = {
         einheiten: ['g', 'kg'],
         bereich: [50, 60000, 'g'],
         summe: (a, b) => `Zwei Hunde wiegen ${a} und ${b}. Wie viel wiegen sie zusammen?`,
-        differenz: (a, b) => `Ein Hund wog ${a} und hat ${b} abgenommen. Wie viel wiegt er jetzt?`,
+        differenz: (a, b) => `In der Futterkiste sind ${a} Futter. ${b} werden verfüttert. Wie viel ist noch übrig?`,
         vielfaches: (a, f) => `Ein Sack Futter wiegt ${a}. Wie viel wiegen ${f} Säcke?`,
         teilung: (a, d) => `${a} Futter werden gleichmäßig auf ${d} Näpfe verteilt. Wie viel Futter ist in einem Napf?`,
       },
@@ -107,7 +107,7 @@ const ACHSENBURG: Readonly<Record<string, Szene>> = {
         teilung: (a, d) => `${d} gleich lange Untersuchungen dauern zusammen ${a}. Wie lange dauert eine Untersuchung?`,
       },
     ]),
-    'M08-DAT-01': satz('Im Wartezimmer liegt eine Zeitschrift mit einer Statistik.', 'Frau Pfote übt mit ihrem Praktikanten, Auswertungen zu lesen.'),
+    'M08-DAT-01': satz('Im Wartezimmer liegt eine Rätselzeitschrift. Heute geht es um Zufall und Statistik.', 'Damit das Warten nicht langweilig wird, stellt Frau Pfote Rätsel zu Zufall und Statistik.'),
   }),
   'ab-spielecafe': szene('Spielecafé', {
     'M05-KOS-01': satz('Auf dem Spielbrett liegt ein Koordinatensystem. Jede Figur steht auf einem Gitterpunkt.', 'Herr Rösselsprung hat die Stellung seiner Figuren aufgezeichnet.'),
@@ -149,7 +149,7 @@ const WURZELBURG: Readonly<Record<string, Szene>> = {
     'M07-VEK-02': satz('Das Webmuster liegt auf einem Gitternetz.', 'Frau Schussfaden verschiebt ein Motiv auf dem Webplan.'),
   }),
   'wb-schuhmacher': szene('Schuhmacher', {
-    'M07-DAT-01': satz('Herr Sohle führt genau Buch, denn wichtig ist der Wert, der am häufigsten vorkommt.', 'Im Auftragsbuch des Schuhmachers klebt eine Liste.'),
+    'M07-DAT-01': satz('Herr Sohle wickelt Schuhe in alte Zeitungen. In einer steht eine Umfrage.', 'Auf einem alten Schuhkarton klebt eine Liste.'),
     'M08-HFK-01': satz('Während der Leim trocknet, wertet Herr Sohle einen Zufallsversuch aus.', 'Auf der Werkbank liegt eine Zählliste.'),
   }),
   'wb-segel': szene('Segelmacherei', {
@@ -157,11 +157,11 @@ const WURZELBURG: Readonly<Record<string, Szene>> = {
     'M09-PYT-01': dreieck('m', 'Mast, Baum und Segelkante bilden ein Dreieck.', 'Frau Böe schneidet ein dreieckiges Segel zu.'),
   }),
   'wb-malschule': szene('Malschule am See', {
-    'M09-STR-01': satz('Herr Klecks vergrößert eine Skizze auf die Leinwand.', 'Ein Bild wird für eine Postkarte verkleinert.'),
+    'M09-STR-01': satz('Herr Klecks überträgt eine Skizze in anderer Größe auf die Leinwand.', 'Eine Vorlage wird für ein neues Bild in der Größe verändert.'),
     'M09-STR-02': inEinheit('m', 'Herr Klecks peilt mit dem Pinsel über den See und zeichnet eine Skizze.', 'Zwei Sehstrahlen treffen den Steg und das andere Ufer.'),
   }),
   'wb-fahrradladen': szene('Fahrradladen', {
-    'M09-KRE-01': rund('Ein Laufrad', 'cm', 'Frau Ritzel erklärt ein Laufrad an einer Kreiszeichnung.'),
+    'M09-KRE-01': rund('Ein Zahnrad', 'cm', 'Frau Ritzel zeichnet ein Zahnrad als Kreis auf.'),
     'M07-PRO-01': ware(['Ein Kinderfahrrad', 150, 400], ['Ein Tourenrad', 400, 800], ['Ein stabiles Fahrradschloss', 40, 140], ['Ein Kindersitz', 80, 200]),
   }),
   'wb-radio': szene('Radio Wurzelfunk', {

@@ -8,7 +8,7 @@ import { PALETTE_V2 as P } from './chunks/palette';
 
 type G = Phaser.GameObjects.Graphics;
 
-const ARTEN = ['toepferscheibe', 'webstuhl', 'bienenkasten', 'pilzbeet', 'segel', 'geigen', 'stellhebel', 'kinosessel', 'modellbahn', 'spielbrett', 'stoffballen'] as const;
+const ARTEN = ['toepferscheibe', 'webstuhl', 'bienenkasten', 'pilzbeet', 'segel', 'geigen', 'stellhebel', 'kinosessel', 'modellbahn', 'spielbrett', 'stoffballen', 'kristalle'] as const;
 type Betriebsmoebel = (typeof ARTEN)[number];
 
 export const istBetriebsmoebel = (kind: FurnitureKind): kind is Betriebsmoebel => (ARTEN as readonly string[]).includes(kind);
@@ -151,5 +151,19 @@ export function zeichneBetriebsmoebel(g: G, kind: Betriebsmoebel, r: Rect): void
         teil(P.N7, a + 3, 2, 1, tief - 6);
       }
       break;
+    case 'kristalle': {
+      koerper(P.H1, P.N7, P.N8);
+      const farben = [P.B3, P.A7, P.G4, P.A6, P.W3];
+      for (let i = 0, a = 9; a < lang - 5; a += 14, i++) {
+        const [x, y] = quer ? [r.x + a, cy + 1] : [cx, r.y + a];
+        g.fillStyle(P.N5, 1);
+        g.fillRect(x - 4, y + 4, 9, 2);
+        g.fillStyle(farben[i % farben.length]!, 1);
+        g.fillTriangle(x - 4, y + 4, x + 4, y + 4, x, y - 6 + (i % 2) * 2);
+        g.fillStyle(P.N8, 1);
+        g.fillTriangle(x - 2, y + 2, x, y + 2, x, y - 4 + (i % 2) * 2);
+      }
+      break;
+    }
   }
 }

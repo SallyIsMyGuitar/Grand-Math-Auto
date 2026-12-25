@@ -37,7 +37,7 @@ export const HAEUSER_WURZELBURG: readonly HausSpec[] = [
     name: 'kapitaen', bau: 'bau-hafen-1-21', tuer: 'S', label: 'Kapitänshaus', raum: 'raum-wohnzimmer', ton: { wall: 'B3' },
     personen: [
       ['Kapitänin Frau Ankerwurf', 'Vier Ruderboote gehörten ins Bootshaus, drei liegen dort. Ich habe einen Verdacht, aber keine Beweise. Nur nasse Fußspuren.'],
-      ['Papagei Pi', 'Drei Komma eins vier! Drei Komma eins vier! Keks!'],
+      ['Schiffskoch Herr Kombüse', 'Unser Papagei Pi ruft den ganzen Tag: „Drei Komma eins vier!“ Weiter kommt er nicht, dann will er einen Keks.'],
     ],
   },
   {

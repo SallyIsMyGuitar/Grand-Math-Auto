@@ -737,3 +737,11 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
 | KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
 | KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
+
+## Mehr begehbare Gebäude in Achsenburg und Wurzelburg (GO, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| GO-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen, Merge dann und deploye“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme der Texte und Aufträge offen. | Pakete GO-1, GO-2 |
+| GO-E1 | Nicht jedes Haus wird begehbar, sondern je Stadt 13 Betriebe und 9 bis 10 Wohnhäuser, verteilt auf alle Stadtteile mit Häuserblöcken. Begehbare Häuser tragen ein Schild, alle anderen bleiben Kulisse. | `orteBetriebe34.ts`, `haeuserAchsenburg.ts`, `haeuserWurzelburg.ts` |
+| GO-E2 | Betriebe haben eine Person mit Auftrag (vorhandene Familien, Niveau 1, kein Stern) und einen Gast, Wohnhäuser nur Gespräche. | `docs/welten/GEBAEUDE_INNENRAEUME.md` GO |
+| GO-E3 | Die neuen Räume sind von Anfang an offen, zählen für kein Abzeichen und stehen nicht im Spielstand. Der Spielstandscode bleibt unverändert. | – |

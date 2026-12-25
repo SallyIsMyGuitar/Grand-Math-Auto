@@ -9,7 +9,7 @@ export const RAEUME_BETRIEBE34: Readonly<Record<string, RoomDesign>> = {
   'raum-zirkelschmiede': {
     floor: { art: 'estrich', base: 'N6', muster: 'N5' },
     wall: 'B3',
-    furniture: [['ofen', 4, 0, 60, 32], ['werkbank', 84, 0, 110, 22], ['vitrine', 214, 0, 102, 20], ['werkbank', 104, 58, 112, 24], ['werkzeugwagen', 6, 60, 30, 24], ['oelfass', 8, 130, 24, 24], ['kiste', 282, 130, 30, 28]],
+    furniture: [['ofen', 4, 0, 60, 32], ['werkbank', 84, 0, 110, 22], ['regal', 214, 0, 102, 20], ['werkbank', 104, 58, 112, 24], ['werkzeugwagen', 6, 60, 30, 24], ['oelfass', 8, 130, 24, 24], ['kiste', 282, 130, 30, 28]],
     decor: [['werkzeugwand', 90, -14, 90, 12], ['uhr', 200, -14, 12, 12], ['teppich', 236, 50, 72, 60], LAEUFER],
     npc: [160, 42],
     extras: [[270, 80], [60, 116]],
@@ -57,7 +57,7 @@ export const RAEUME_BETRIEBE34: Readonly<Record<string, RoomDesign>> = {
   'raum-modellbahn': {
     floor: { art: 'dielen', base: 'H3', muster: 'H2' },
     wall: 'G3',
-    furniture: [['modellbahn', 70, 24, 180, 64], ['vitrine', 0, 0, 56, 20], ['vitrine', 264, 0, 56, 20], ['werkbank', 0, 110, 60, 22], ['schaltschrank', 290, 60, 28, 18], ['bank', 250, 140, 60, 14]],
+    furniture: [['modellbahn', 70, 24, 180, 64], ['regal', 0, 0, 56, 20], ['regal', 264, 0, 56, 20], ['werkbank', 0, 110, 60, 22], ['schaltschrank', 290, 60, 28, 18], ['bank', 250, 140, 60, 14]],
     decor: [['uhr', 154, -14, 12, 12], ['stadtplan', 70, -14, 70, 12], ['wimpel', 220, -14, 20, 12], LAEUFER],
     npc: [160, 104],
     extras: [[50, 90], [272, 110]],
@@ -65,7 +65,7 @@ export const RAEUME_BETRIEBE34: Readonly<Record<string, RoomDesign>> = {
   'raum-stellwerk': {
     floor: { art: 'dielen', base: 'E3', muster: 'E2' },
     wall: 'N7',
-    furniture: [['stellhebel', 40, 22, 240, 22], ['schaltschrank', 0, 60, 18, 70], ['pult', 236, 84, 64, 24], ['ofen', 8, 150, 36, 28], ['bank', 256, 144, 56, 14]],
+    furniture: [['stellhebel', 47, 22, 226, 22], ['schaltschrank', 0, 60, 18, 70], ['pult', 236, 84, 64, 24], ['ofen', 8, 150, 36, 28], ['bank', 256, 144, 56, 14]],
     decor: [['fenster', 10, -14, 60, 12], ['fenster', 80, -14, 60, 12], ['uhr', 154, -14, 12, 12], ['fenster', 180, -14, 60, 12], ['fenster', 250, -14, 60, 12], ['warnlinie', 40, 50, 240, 4], LAEUFER],
     npc: [160, 66],
     extras: [[210, 116], [60, 112]],
@@ -130,7 +130,7 @@ export const RAEUME_BETRIEBE34: Readonly<Record<string, RoomDesign>> = {
   'raum-mineralien': {
     floor: { art: 'stein', base: 'S4', muster: 'S3' },
     wall: 'B2',
-    furniture: [['vitrine', 16, 30, 80, 22], ['vitrine', 224, 30, 80, 22], ['vitrine', 16, 86, 80, 22], ['vitrine', 224, 86, 80, 22], ['tropfstein', 116, 4, 26, 26], ['tropfstein', 178, 4, 26, 26], ['kasse', 250, 146, 50, 20], ['laterne', 6, 6, 12, 12], ['laterne', 302, 6, 12, 12]],
+    furniture: [['kristalle', 16, 30, 80, 22], ['kristalle', 224, 30, 80, 22], ['kristalle', 16, 86, 80, 22], ['kristalle', 224, 86, 80, 22], ['tropfstein', 116, 4, 26, 26], ['tropfstein', 178, 4, 26, 26], ['kasse', 250, 146, 50, 20], ['laterne', 6, 6, 12, 12], ['laterne', 302, 6, 12, 12]],
     decor: [['buntglas', 60, -14, 22, 12], ['buntglas', 238, -14, 22, 12], ['stadtplan', 134, -14, 52, 12], ['laeufer', 140, 40, 40, 152]],
     npc: [160, 48],
     extras: [[56, 70], [226, 130]],
@@ -194,7 +194,7 @@ export const RAEUME_BETRIEBE34: Readonly<Record<string, RoomDesign>> = {
   'raum-malschule': {
     floor: { art: 'dielen', base: 'N8', muster: 'N7' },
     wall: 'A1',
-    furniture: [['farben', 0, 0, 80, 20], ['segel', 26, 50, 40, 34], ['segel', 254, 50, 40, 34], ['segel', 26, 112, 40, 34], ['tisch', 116, 34, 88, 30], ['regal', 236, 0, 84, 16], ['tischrund', 262, 122, 28, 28]],
+    furniture: [['farben', 0, 0, 80, 20], ['staffelei', 30, 46, 32, 40], ['staffelei', 258, 46, 32, 40], ['staffelei', 30, 112, 32, 40], ['tisch', 116, 34, 88, 30], ['regal', 236, 0, 84, 16], ['tischrund', 262, 122, 28, 28]],
     decor: [['bild', 96, -14, 36, 12], ['bild', 142, -14, 36, 12], ['bild', 188, -14, 36, 12], ['oelfleck', 96, 90, 18, 10], LAEUFER],
     npc: [160, 82],
     extras: [[88, 126], [236, 108]],
