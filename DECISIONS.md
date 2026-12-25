@@ -2106,3 +2106,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | BU-E1 | **Von Claude entschieden (vorläufig):** Übernommen werden nur Aufgabentypen und Niveau, keine Texte, Zahlen oder Abbildungen der Bücher. Neue Aufgaben stehen in eigenen Familien; bestehende Familien ändern sich nur durch BU-E2. Nicht aufgenommen: Stoff nur der Wahlpflichtfächergruppe I, Stoff der Jgst. 10 sowie ggT und kgV. | `buchabgleich.ts`, `zusatzAufgaben.ts` |
 | BU-E2 | **Von Claude geändert, Abnahme offen:** `M05-INT-01` und `M05-INT-03` Niveau 1 ohne Null als Zahl, `M05-INT-03` ohne Faktor 1 und −1. `M05-INT-02` bleibt (Null selten und gewollt, AN-E2). `M08-BRG-01` `loesung-ausgeschlossen` ohne Zähler 0. | `int01.ts`, `int03.ts`, `m08Algebra.ts` |
 | BU-1 | **Umgesetzt, fachliche Abnahme offen:** Gleichungen aus Texten für Achsenburg, Familie `M08-SAC-01` mit acht Varianten. | `CURRICULUM_ACHSENBURG.md`, Prüfvorlage über `scripts/fachfreigabe.mjs --buch` |
+## Ordnerstruktur und Dateien aufräumen (AU, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AU-A1 | Auftrag des Game Directors vom 24.12.2026: „Räume die Ordnerstruktur/Dateien auf.“ Skizze mit Löschliste vorgelegt, Antwort: „go, arbeite wie du empfiehlst“. Drei Pakete: AU-1 löschen, AU-2 zusammenlegen, AU-3 Dokumentation nach `docs/` verschieben und Einträge bis 14.12.2026 ins Archiv. `src/` bleibt unverändert gegliedert. | `CHANGELOG.md` |
