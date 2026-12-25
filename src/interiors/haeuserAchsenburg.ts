@@ -1,6 +1,6 @@
 // GO-2: Wohnhäuser in Achsenburg zum Besuchen (nur Gespräche). Die Leute erzählen vom Achsentag und vom
 // Burgtorschlüssel (roter Faden der Welt, `characters/gespraeche/achsenburg.ts`), geben Hinweise auf Orte und Lehrkräfte oder erklären eine
-// Spielregel. Texte vorläufig bis zur Abnahme durch den Game Director.
+// Spielregel. Texte abgenommen (AW-F1).
 import type { HausSpec } from './haeuser';
 
 export const HAEUSER_ACHSENBURG: readonly HausSpec[] = [

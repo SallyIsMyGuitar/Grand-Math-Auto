@@ -67,11 +67,11 @@ Gemeinsamer Unterbau für eigene Spielarten; die Spiele selbst stehen in den Abs
 - **Ballonjagd:** 60 Sekunden. Sieben Ballons treiben über freien Flächen des Jahrmarkts; für jeden gefangenen steigt woanders ein neuer auf. Alle 11 Sekunden kommt ein goldener dazu (3 Punkte, schnell, nach 9 Sekunden weg, blinkt am Ende). Der Verlauf ist bei jedem Versuch anders.
 - **Traubenlese:** Zwölf Kisten an den Terrassen, Reihenfolge frei, danach zur Alten Weinpresse. Die Minimap zeigt die fünf nächsten Kisten. Die Zeit läuft ab der ersten Bewegung.
 - **Hütchenkurs:** 16 Tore der Reihe nach und in Pfeilrichtung; ein verpasstes Tor kann man noch einmal anfahren. Jedes berührte Hütchen fällt um und kostet einmal 2 Sekunden.
-- **Richtwerte:** Ein Testläufer holt im Mittel 28 Punkte (sechs Läufe, 24 bis 34), der Testfahrer braucht rund 57 s (Traubenlese) und rund 20 s (Hütchenkurs), ohne Verkehr und ohne Fehler. Vorläufig bis zum iPad-Test.
-- **Offen:** Medaillengrenzen, Texte und Spielgefühl auf dem iPad abnehmen.
+- **Richtwerte:** Ein Testläufer holt im Mittel 28 Punkte (sechs Läufe, 24 bis 34), der Testfahrer braucht rund 57 s (Traubenlese) und rund 20 s (Hütchenkurs), ohne Verkehr und ohne Fehler.
+- **Stand:** Medaillengrenzen und Texte abgenommen am 25.12.2026 (AW-F1).
 
 ## 9. Termstadt: Kurierfahrten (TK-1, 25.12.2026)
-Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
+Status: umgesetzt; Fristen, Grenzen und Texte abgenommen am 25.12.2026 (AW-F2).
 
 | Spiel | Fahrzeug | Freischaltung | Start | Lieferungen | Rempler | Gold / Silber / Bronze ab |
 |---|---|---|---|---|---|---|
@@ -87,6 +87,8 @@ Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
 - **Technik:** `src/belohnung/termstadt/kurier.ts` (Regeln), `strecken.ts` (Daten), `src/scenes/belohnung/termstadt.ts` (Darstellung). Tests: `tests/unit/kurier.test.ts` mit Testfahrer `kurier-fahrer.ts`, E2E `cross/spielsystem-kurier.spec.ts`.
 
 ## 10. Wurzelburg: Rennen und Gespensterjagd (WR-1, WR-2)
+Status: umgesetzt, abgenommen am 25.12.2026 (AW-F1).
+
 | Spiel | Fahrzeug | Freischaltung | Start | Wertung |
 |---|---|---|---|---|
 | Rennen: Großer Altstadtring | Cabrio | 400 XP | Buchenweg, nördlich der Altstadt | Platz 1 / 2 / 3 |

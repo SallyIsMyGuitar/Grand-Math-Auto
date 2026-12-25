@@ -1,7 +1,7 @@
 // Szenen der weiteren Betriebe in Achsenburg und Wurzelburg (GO-1). Regeln wie in `katalogAchsenburg.ts` (NA-E6: eine Familie
 // der Jahrgangsstufen 5/6 und eine der Jahrgangsstufen 7/8) und `katalogWurzelburg.ts` (NW-E1: nur Jahrgangsstufen 7 bis 9).
 // Zahlen, Antwortform und Rechenweg kommen unverändert aus den Generatorfamilien; nur der Sachtext gehört zum Ort.
-// Texte und Zusammenstellung sind vorläufig bis zur Abnahme durch den Game Director.
+// Texte und Zusammenstellung abgenommen (AW-F1).
 import { dreisatz, ganzzahl, kombinieren, massstab, rechnen, vz } from './bausteine';
 import type { Szene } from './einkleidung';
 import { arbeitszeit, gewicht, inhalt, preis, satz } from './katalog';

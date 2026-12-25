@@ -1,6 +1,6 @@
 // Szenen der kleinen Betriebe in Zahlenheim und Termstadt (HB-1, `src/interiors/haeuser*.ts`). Regeln wie in `katalog.ts`: Zahlen,
 // Antwortform und Rechenweg kommen unverändert aus den Generatorfamilien. In Termstadt je Person eine Familie der
-// Jahrgangsstufe 5/6 und eine der Jahrgangsstufe 7 (AT-E5). Texte sind vorläufig bis zur Abnahme durch den Game Director.
+// Jahrgangsstufe 5/6 und eine der Jahrgangsstufe 7 (AT-E5). Texte abgenommen (AW-F1).
 
 import { bruch, dreisatz, einheitWaehlen, figur, ganzzahl, kombinieren, kontextwahl, massstab, prozent, rechnen, stk, umrechnen, vz } from './bausteine';
 import type { BruchKontext } from './bausteine';

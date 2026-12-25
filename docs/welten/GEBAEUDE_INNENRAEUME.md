@@ -260,7 +260,7 @@ Folge zu NS-1: Auch die 35 Aufträge der neuen Gebäude (GZ) und die Aufgabensch
 Abgenommen am 23.12.2026 (OA-F1); Prüfvorlage: `docs/pruefung/PRUEFVORLAGE_ORTSAUFGABEN.md`.
 
 ## HB-1 Weitere Häuser in Zahlenheim und Termstadt (HB-A1, HB-E1 bis HB-E5, 25.12.2026)
-**Stand:** umgesetzt; Texte und Aufgabenrahmen vorläufig, Abnahme durch den Game Director offen. Zahlenheim hat damit 55 Innenräume mit 56 Türen.
+**Stand:** umgesetzt; Texte und Aufgabenrahmen abgenommen am 25.12.2026 (AW-F1). Zahlenheim hat damit 55 Innenräume mit 56 Türen.
 
 - **Daten:** je Welt eine Datei (`src/interiors/haeuserZahlenheim.ts`, `haeuserTermstadt.ts`) mit Gebäude, Türseite, Beschriftung, Raum, zwei oder drei Personen und optionalem Auftrag. `haeuser.ts` bildet daraus Kennungen (`innen-zh-haus-…`, `npc-zh-haus-…`) und die Beschriftung der Karte. Ein neues Haus braucht nur eine weitere Zeile.
 - **Räume:** `roomsHaeuser.ts` (Einrichtung), `src/scenes/moebelHaeuser.ts` (Zeichnung). Mit `ton` bekommt derselbe Raum andere Farben.
@@ -365,4 +365,4 @@ Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht beg
 
 **Technik.** Daten der Betriebe in `src/interiors/orteBetriebe34.ts`, Räume in `roomsBetriebe34.ts`, Möbel in `src/scenes/moebelBetriebe34.ts`, Szenen in `src/missions/szenen/katalogBetriebe34.ts`; Wohnhäuser in `haeuserAchsenburg.ts` und `haeuserWurzelburg.ts` (Format HB-1, `haeuser.ts`). Die Karten geben den Häusern mit `StadtBau.widme` Schild und Fassade und mit `beschrifteWohnhaeuser` das Schild. Grundrisse, Wege und Kollision bleiben gleich. Achsenburger Häuser mit Namen zeigen den Namen statt der Koordinate.
 
-**Prüfung.** `tests/unit/betriebe34.test.ts`, `haeuser.test.ts`, `world/welten34.test.ts` und `missions-szenen.test.ts`. Texte und Zusammenstellung der Aufträge sind vorläufig, Abnahme offen.
+**Prüfung.** `tests/unit/betriebe34.test.ts`, `haeuser.test.ts`, `world/welten34.test.ts` und `missions-szenen.test.ts`. Texte und Zusammenstellung der Aufträge abgenommen am 25.12.2026 (AW-F1).

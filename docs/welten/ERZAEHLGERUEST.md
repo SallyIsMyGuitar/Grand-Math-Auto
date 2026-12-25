@@ -1,6 +1,6 @@
 # Erzählgerüst der vier Welten (EZ-1)
 
-**Status:** umgesetzt im Auftrag des Game Directors vom 25.12.2026 („eine stimmige Welt soll entstehen und stimmige Geschichten erzählt werden, jeder NPC soll ansprechbar sein“). Festlegungen von Claude entschieden, Textabnahme offen.
+**Status:** umgesetzt im Auftrag des Game Directors vom 25.12.2026 („eine stimmige Welt soll entstehen und stimmige Geschichten erzählt werden, jeder NPC soll ansprechbar sein“). Festlegungen von Claude entschieden, Texte abgenommen am 25.12.2026 (AW-F1).
 
 Es gibt weiterhin **keine übergeordnete Handlung und keine Pflichtgeschichte** (N07, N34). Der rote Faden ist eine Stadtsage, von der die Leute erzählen. Er löst keinen Auftrag aus und verspricht keine Belohnung.
 

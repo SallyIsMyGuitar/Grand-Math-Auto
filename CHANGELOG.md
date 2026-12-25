@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Abnahme des Ausbaus eingetragen (AW-F1, AW-F2, 25.12.2026)
+- Gesprächstexte, neue Gebäude, Geräusche, Belohnungsspiele in Termstadt, Achsenburg und Wurzelburg und das Symbol sind abgenommen; ältere Vermerke „Abnahme offen“ dazu in den Abschnitten darunter sind damit erledigt. Nur Dokumentation und Kommentare, im Spiel ändert sich nichts.
+
 ## Unveröffentlicht – Ton anfangs aus (TO-5, 25.12.2026)
 - Musik und Geräusche sind beim ersten Öffnen aus. Beide lassen sich auf dem Startbildschirm und im Menü einzeln einschalten; die Wahl gilt wie bisher, bis der Tab geschlossen wird.
 
