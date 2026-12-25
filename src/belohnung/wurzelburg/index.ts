@@ -1,5 +1,6 @@
 import { VEHICLE_PARAMS } from '../../entities/vehicle';
 import { createRandom } from '../../math/random';
+import { stufe } from '../../ton/klaenge';
 import { zeitText, type EigenerLauf, type EigenesSpiel, type EigeneMeldung, type LaufSchritt } from '../spielart';
 import { Gespensterjagd } from './gespenst';
 import { Rennen, type Rennstrecke } from './rennen';
@@ -21,6 +22,8 @@ abstract class MitZuruf {
 
 export class RennLauf extends MitZuruf implements EigenerLauf {
   readonly rennen: Rennen;
+  /** Zahl der Turbos in diesem Lauf (steigende Tonhöhe). */
+  private turbos = 0;
 
   constructor(readonly strecke: Rennstrecke) {
     super();
@@ -49,15 +52,16 @@ export class RennLauf extends MitZuruf implements EigenerLauf {
       switch (m.art) {
         case 'countdown':
           this.rufe(String(m.zahl), true);
-          out.push({ art: 'zwischen', klang: 'punkt' });
+          // Bei „3“ klingt schon das Startsignal des Belohnungsspiels.
+          if (m.zahl < 3) core.klang('countdown');
           break;
         case 'los':
           this.rufe('Los!', true);
-          out.push({ art: 'zwischen', klang: 'los' });
+          core.klang('startschuss');
           break;
         case 'turbo':
           this.rufe('Turbo!');
-          out.push({ art: 'zwischen', klang: 'punkt' });
+          core.klang('einsammeln', { tempo: stufe(this.turbos++) });
           break;
         case 'windschatten':
           this.rufe('Windschatten!');
@@ -105,10 +109,10 @@ export class GespenstLauf extends MitZuruf implements EigenerLauf {
     for (const m of this.jagd.schritt(dt, fahrzeug)) {
       if (m.art === 'los') {
         this.rufe('Hinterher!');
-        out.push({ art: 'zwischen', klang: 'los' });
+        core.klang('gespenst');
       } else if (m.art === 'haken') {
         this.rufe('Buuuh!');
-        out.push({ art: 'zwischen', klang: 'punkt' });
+        core.klang('gespenst', { tempo: 1.15 });
       } else if (m.art === 'ziel') out.push({ art: 'ende', ergebnis: `Gefangen in ${zeitText(m.zeit)}`, medaille: m.medaille, wert: m.zeit });
     }
     return out;

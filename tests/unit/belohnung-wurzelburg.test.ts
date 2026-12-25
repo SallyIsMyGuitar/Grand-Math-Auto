@@ -191,6 +191,8 @@ describe('im Spiel', () => {
     const st = new BelohnungsSteuerung(core, progress);
     const meldungen: SteuerungsMeldung[] = [];
     st.onMeldung((m) => meldungen.push(m));
+    const klaenge: string[] = [];
+    core.klangHoerer.add((k) => klaenge.push(k));
     expect(st.starten('wb-rennen-ring')).toBe(true);
     core.step(DT, NO_INPUT);
     expect(core.verkehrRuht).toBe(true);
@@ -199,6 +201,7 @@ describe('im Spiel', () => {
     for (let t = 0; t < 240; t++) core.step(DT, NO_INPUT);
     expect(core.traffic!.cars.map((c) => c.x + c.y)).toEqual(lage);
     expect(st.eigenerLauf!.lauf.anzeige).toMatch(/^Platz 4 von 4 · 0:0/);
+    expect(klaenge).toEqual(['countdown', 'countdown', 'startschuss']);
     // Ein Verkehrsfahrzeug steht genau auf der Spielfigur: Die Pause dauert an, bis der Platz frei ist.
     const c = core.traffic!.cars[0]!;
     st.abbrechen();

@@ -5,6 +5,7 @@
 import type { VehicleKind, VehicleState } from '../entities/vehicle';
 import type { GameCore } from '../game/core';
 import type { BelohnungsId, Medaille } from '../progress/belohnung';
+import type { Einzelklang } from '../ton/klaenge';
 
 export interface Punkt {
   readonly x: number;
@@ -44,11 +45,12 @@ export interface LaufSchritt {
   readonly beruehrt: boolean;
 }
 
-export type LaufKlang = 'los' | 'punkt' | 'stoss';
+/** Alle Klänge aus `src/ton/klaenge.ts`, z. B. `startschuss`, `punkt`, `einsammeln`, `huetchen`, `stoss`. */
+export type LaufKlang = Einzelklang;
 
 export type EigeneMeldung =
-  /** Zwischenmeldung: Geräusch, dazu mit `text` eine Einblendung. */
-  | { readonly art: 'zwischen'; readonly klang?: LaufKlang; readonly text?: string; readonly zusatz?: string }
+  /** Zwischenmeldung: Geräusch (`tempo` hebt die Tonhöhe, für Serien `stufe(n)`), dazu mit `text` eine Einblendung. */
+  | { readonly art: 'zwischen'; readonly klang?: LaufKlang; readonly tempo?: number; readonly text?: string; readonly zusatz?: string }
   /**
    * Ende des Laufs. `ergebnis`: Text der Einblendung ohne Medaille, z. B. „Geschafft in 0:41,2“. `wert` (freiwillig) ist das
    * Maß der Bestleistung dieser Sitzung; `EigenesSpiel.bestwert` sagt, wie es verglichen und angezeigt wird.
