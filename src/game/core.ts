@@ -21,6 +21,7 @@ import { flussbett, FlussSim } from '../leben/fluss';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
 import { POSTEN_PREFIX, SPIELE_JE_WELT, type Pose } from '../belohnung/katalog';
 import type { VehicleKind } from '../entities/vehicle';
+import type { Einzelklang, Klangart } from '../ton/klaenge';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
 import { belebungsFaktor } from '../world/welten';
 import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
@@ -220,8 +221,10 @@ export class GameCore {
   readonly belohnungsPosten: readonly Provider[];
   /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
   readonly schrittHoerer = new Set<(dt: number) => void>();
-  /** TO-1: Hörer beim Ansprechen einer Person oder eines Orts. */
-  readonly gespraechHoerer = new Set<() => void>();
+  /** TO-1: Hörer beim Ansprechen einer Person, eines Tiers oder eines Orts (Anbieter-ID). */
+  readonly gespraechHoerer = new Set<(id: string) => void>();
+  /** TO-4: Hörer für Klänge, die Spielmechaniken über `klang` auslösen. */
+  readonly klangHoerer = new Set<(name: Einzelklang, art?: Klangart) => void>();
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -295,6 +298,11 @@ export class GameCore {
     this.player.y = pose.y;
     this.player.facing = pose.heading;
     return true;
+  }
+
+  /** TO-4: Spielmechaniken lösen hier einen Klang aus (z. B. `einsammeln`, `countdown`); ohne Ton geschieht nichts. */
+  klang(name: Einzelklang, art?: Klangart): void {
+    for (const h of [...this.klangHoerer]) h(name, art);
   }
 
   /** Aktueller Innenraum (null im Freien). */
@@ -820,7 +828,7 @@ export class GameCore {
     // TU-2: Mias Tipp erst beim Ansprechen weiterzählen (die Anbieterliste entsteht bei jeder Abfrage neu).
     const wer = provider.id === MIA_ID && this.mia ? { ...provider, greeting: this.mia.naechsterTipp(MIA_TIPPS) } : provider;
     this.pendingInteraction = { provider: wer, firstDiscovery };
-    for (const h of [...this.gespraechHoerer]) h();
+    for (const h of [...this.gespraechHoerer]) h(provider.id);
   }
 
   /** Steht eine ausgelöste Interaktion an? Solange ja, führt step() nichts aus. */

@@ -38,6 +38,7 @@ export function tonBedienung(ton: Ton | null, einstellungen: TonEinstellungen = 
     if (sitzung) sitzung.type = 'ambient';
     const freischalten = (): void => {
       ton.ausgabe.freischalten();
+      ton.werk.laden();
       ton.musik.abgleichen();
     };
     // iPadOS erkennt `pointerup`, `click` und `keydown` als Bedienung an.
