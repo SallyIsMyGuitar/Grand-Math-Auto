@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Sprechende Figuren in Zahlenheim, Gespräche je Welt (EZ-1, EZ-2, 25.12.2026)
+- Jede Person ist ansprechbar, auch Festbesuch, Marktleute und andere Personen mit festem Platz in den Welten 2 bis 4. Wer jemanden noch einmal anspricht, hört den nächsten Satz.
+- Fußgänger haben eigene Rollen und geben Hinweise auf die nächste noch nicht gefundene Lehrkraft oder den nächsten unentdeckten Ort, erzählen vom Viertel oder erklären eine Spielregel. In den Welten 2 bis 4 spricht niemand mehr über Zahlenheimer Orte.
+- Zahlenheim: neue Texte für alle 35 Fußgänger, Fußballer, Lehrkräfte, Marktstände und Personen in Gebäuden, mit kleinen Geschichten über mehrere Personen. Erzählgerüst für alle vier Welten in `docs/welten/ERZAEHLGERUEST.md`.
+- Spielstandscode und Aufgaben sind unverändert.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.
