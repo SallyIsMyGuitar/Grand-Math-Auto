@@ -256,6 +256,24 @@ function bebauung(k: StadtBau): void {
   k.block('rand-s2', W, 3776, 4944, 6496, 5136, 9, 1, { gaerten: [[0, 3], [0, 7]] });
   k.block('rand-o1', B, 6672, 1968, 6960, 2624, 1, 3, { gaerten: [[1, 0]] });
   k.block('rand-o2', W, 6672, 2880, 6960, 4784, 1, 7, { gaerten: [[1, 0], [4, 0]] });
+
+  // GO-1: betretbare Betriebe in den Häuserblöcken (Räume und Personen in `interiors/orteBetriebe34.ts`)
+  k.widme(
+    ['alt-nw-32', 'Zirkelschmiede', 'laden'],
+    ['alt-s-22', 'Schreibwaren', 'laden'],
+    ['alt-o1-31', 'Kino', 'kaufhaus'],
+    ['alt-o2-31', 'Schneiderei', 'laden'],
+    ['alt-sw-32', 'Töpferei', 'laden'],
+    ['bhf-no-21', 'Reisebüro', 'laden'],
+    ['bhf-so-12', 'Modellbahnclub', 'vereinsheim'],
+    ['rand-w1-31', 'Stellwerk', 'amt'],
+    ['rand-o1-31', 'Imkerei', 'bauernhof'],
+    ['lager-w-21', 'Limonadenfabrik', 'werk'],
+    ['lager-o-11', 'Feuerwehr', 'halle', { wall: 0xfbf3de, roofColor: 0x9a3324 }],
+    ['park-o-14', 'Tierarztpraxis', 'amt'],
+    ['gitter-12-12', 'Spielecafé', 'laden'],
+  );
+  k.beschrifteWohnhaeuser();
 }
 
 function verkehr(k: StadtBau): void {

@@ -158,5 +158,4 @@ Wie bei Achsenburg (`docs/welten/WORLD_ACHSENBURG.md` Abschnitt 9). Zusätzlich:
 - Ausflugsboot ja oder nein (W4-6).
 - Eigenarten der vier neuen Lehrkräfte (W4-5).
 - Besondere Orte und Entdeckungsorte konkret (W4-6).
-- Belohnungsspiele für Wurzelburg.
 - Speicherbudget nach dem iPad-Test.

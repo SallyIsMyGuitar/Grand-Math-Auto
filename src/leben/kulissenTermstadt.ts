@@ -209,6 +209,8 @@ export const STATISTEN_TERMSTADT: readonly Statist[] = [
   { x: 850, y: 3344, blick: 'w', look: 14, kind: true },
   { x: 850, y: 3248, blick: 'o', look: 23, kind: true },
   { x: 942, y: 3248, blick: 'w', look: 39, kind: true },
+  // EZ-T: Leute in Buden, Eiswagen und auf dem Hochsitz, in den Kulissen gemalt
+  ...([[2384, 3693], [2492, 3693], [2552, 3693], [2828, 3993], [5304, 1433], [2264, 3377], [3144, 3725], [3563, 3795]] as const).map(([x, y]): Statist => ({ x, y, blick: 's', look: 0, gemalt: true })),
 ];
 
 export const WIMPEL_TERMSTADT: readonly Wimpel[] = [

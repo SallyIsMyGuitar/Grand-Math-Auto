@@ -7,7 +7,7 @@
 
 import { getTeacher } from '../characters';
 import { BELOHNUNG_TITEL, type ProgressEvent } from '../progress';
-import { belohnungsspiel } from '../belohnung/katalog';
+import { BELOHNUNGSSPIEL_KATALOG, type Belohnungsspiel } from '../belohnung/katalog';
 import { WELT_NAMEN } from '../world/welten';
 import { ALLE_BEGEBENHEITEN, BEGEBENHEIT_XP } from '../leben/begebenheiten';
 
@@ -31,8 +31,11 @@ export interface Einblendung {
 
 const lehrkraft = (id: string): string => getTeacher(id)?.displayName ?? id;
 
-/** Texte zu Fortschrittsereignissen. `ortName` löst Orts-IDs in Namen auf. */
-export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id: string) => string): Einblendung[] {
+/**
+ * Texte zu Fortschrittsereignissen. `ortName` löst Orts-IDs in Namen auf. `spiele`: Belohnungsspiele der aktuellen Welt; nur deren
+ * Freischaltung wird gemeldet (BS-2), die der anderen Welten stehen im Abenteuerbuch.
+ */
+export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id: string) => string, spiele: readonly Belohnungsspiel[] = BELOHNUNGSSPIEL_KATALOG): Einblendung[] {
   const out: Einblendung[] = [];
   for (const e of events) {
     switch (e.kind) {
@@ -51,9 +54,11 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
       case 'tor':
         out.push(e.erstes ? { text: 'Tor! Auszeichnung „Volltreffer“', zusatz: '+30 XP' } : { text: 'Tor!' });
         break;
-      case 'belohnung_frei':
-        out.push({ text: `Freigeschaltet: ${BELOHNUNG_TITEL[e.spiel]}`, zusatz: `Streckenposten: ${belohnungsspiel(e.spiel)?.ort ?? ''}` });
+      case 'belohnung_frei': {
+        const spiel = spiele.find((q) => q.id === e.spiel);
+        if (spiel) out.push({ text: `Freigeschaltet: ${BELOHNUNG_TITEL[e.spiel]}`, zusatz: `Streckenposten: ${spiel.ort}` });
         break;
+      }
       case 'begebenheit':
         out.push({ text: `Begebenheit geschafft: ${ALLE_BEGEBENHEITEN.find((b) => b.id === e.id)?.titel ?? e.id}`, zusatz: `+${BEGEBENHEIT_XP} XP` });
         break;

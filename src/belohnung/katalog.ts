@@ -1,36 +1,24 @@
-// Belohnungsspiele in Zahlenheim (BS-E1, docs/spiel/BELOHNUNGSSPIELE.md): drei Zeitfahrstrecken und ein Geschicklichkeitsparcours.
+// Belohnungsspiele (BS-E1, docs/spiel/BELOHNUNGSSPIELE.md). Eigene Spielarten der Welten 2 bis 4: `spielart.ts`. Zahlenheim: drei Zeitfahrstrecken und ein Geschicklichkeitsparcours.
 // Reine Daten in Weltpixeln der Karte Zahlenheim. Strecken laufen nur über Straßen und Feldwege, der Parcours liegt auf dem
 // Acker Süd. Freischaltung und Medaillen: `src/progress/belohnung.ts`.
 
 import type { VehicleKind } from '../entities/vehicle';
-import type { BelohnungsId } from '../progress/belohnung';
+import type { WeltId } from '../world/welten';
+import { ACHSENBURG_SPIELE } from './achsenburg';
+import { TERMSTADT_SPIELE } from './termstadt';
+import { WURZELBURG_SPIELE } from './wurzelburg';
+import type { EigenesSpiel, Punkt, SpielBasis as Basis } from './spielart';
 
-export interface Punkt {
-  readonly x: number;
-  readonly y: number;
-}
+export type { EigenesSpiel, Pose, Punkt } from './spielart';
 
 /** Durchfahrring bzw. Tor: zählt, sobald der Fahrzeugmittelpunkt höchstens `r` px vom Mittelpunkt entfernt ist. */
 export interface Ring extends Punkt {
   readonly r: number;
 }
 
-export interface Pose extends Punkt {
-  /** Fahrtrichtung in Radiant (0 = Osten, π/2 = Süden). */
-  readonly heading: number;
-}
-
-interface SpielBasis {
-  readonly id: BelohnungsId;
+/** Zahlenheims Spiele haben immer ein Fahrzeug. */
+interface SpielBasis extends Basis {
   readonly fahrzeug: VehicleKind;
-  /** Streckenposten (ansprechbar zu Fuß) neben dem Start. */
-  readonly posten: Punkt;
-  readonly postenName: string;
-  /** Ortsangabe für Dialog und Abenteuerbuch. */
-  readonly ort: string;
-  /** Dort steht das bereitgestellte Fahrzeug beim Start. */
-  readonly start: Pose;
-  readonly einleitung: string;
 }
 
 export interface Zeitfahren extends SpielBasis {
@@ -72,7 +60,7 @@ export interface Parcours extends SpielBasis {
   readonly fehler: readonly [gold: number, silber: number, bronze: number];
 }
 
-export type Belohnungsspiel = Zeitfahren | Parcours;
+export type Belohnungsspiel = Zeitfahren | Parcours | EigenesSpiel;
 
 /** Halbmesser eines Hütchens (px). */
 export const HUETCHEN_RADIUS = 6;
@@ -164,10 +152,20 @@ export const PARCOURS: Parcours = {
   fehler: [0, 2, 5],
 };
 
-export const BELOHNUNGSSPIEL_KATALOG: readonly Belohnungsspiel[] = [ORTSRUNDE, PARKRUNDE, FELDWEGRUNDE, PARCOURS];
+/** Zahlenheims Spiele. */
+export const BELOHNUNGSSPIEL_KATALOG: readonly (Zeitfahren | Parcours)[] = [ORTSRUNDE, PARKRUNDE, FELDWEGRUNDE, PARCOURS];
+
+/** Belohnungsspiele je Welt (BS-2). */
+export const SPIELE_JE_WELT: Readonly<Record<WeltId, readonly Belohnungsspiel[]>> = {
+  zahlenheim: BELOHNUNGSSPIEL_KATALOG,
+  termstadt: TERMSTADT_SPIELE,
+  achsenburg: ACHSENBURG_SPIELE,
+  wurzelburg: WURZELBURG_SPIELE,
+};
+const ALLE_SPIELE: readonly Belohnungsspiel[] = Object.values(SPIELE_JE_WELT).flat();
 
 export function belohnungsspiel(id: string): Belohnungsspiel | undefined {
-  return BELOHNUNGSSPIEL_KATALOG.find((s) => s.id === id);
+  return ALLE_SPIELE.find((s) => s.id === id);
 }
 
 /** Präfix der Streckenposten als Anbieter (nie in Kartendaten). */

@@ -5,7 +5,9 @@
 import { ORTE_WELTEN } from './orteWelten';
 import { ORTE_FOLGEWELTEN } from '../progress/orteWelten';
 import { raumFuer } from './roomsWelten';
-import type { RoomDesign } from './rooms';
+import { HAEUSER } from './haeuser';
+import { RAEUME_HAEUSER } from './roomsHaeuser';
+import { ROOM_DESIGNS, type RoomDesign } from './rooms';
 
 /** Seite des Gebäudegrundrisses, an der die Tür liegt. */
 export type DoorSide = 'N' | 'S' | 'O' | 'W';
@@ -63,7 +65,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     npc: { id: 'npc-baeckerei', displayName: 'Bäckerin Frau Krume', greeting: 'Grüß dich! Die Bleche sind frisch aus dem Ofen. Ich teile sie in gleich große Stücke, und dabei kommen jede Menge Brüche heraus.', look: 11 },
     extras: [
       { id: 'npc-baeckerei-geselle', displayName: "Geselle Herr Teig", greeting: "Morgens um vier geht’s los: Mehl abwiegen, Teig teilen, Preise ausrechnen. Machst du mit?", look: 201 },
-      { id: 'npc-baeckerei-kundin', displayName: "Kundin", greeting: "Ich nehme sechs Brezen. Oder doch lieber acht? Hier riecht es einfach zu gut.", look: 212 },
+      { id: 'npc-baeckerei-kundin', displayName: "Kundin", greeting: "Sechs Brezen, bitte. Oder acht? Und wem gehört eigentlich die getigerte Katze vor dem Ofen?", look: 212 },
     ],
   },
   {
@@ -187,7 +189,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     npc: { id: 'npc-vereinsheim', displayName: 'Kassier Herr Tor', greeting: 'Servus im Vereinsheim! Tore, Gegentore, Punkte: Die Tabelle steckt voller Plus und Minus.', look: 128 },
     extras: [
       { id: 'npc-vereinsheim-jugendtrainer', displayName: "Jugendtrainer Herr Flanke", greeting: "Wer spielt wie lange? Ich teile die Spielzeit gerecht auf.", look: 443 },
-      { id: 'npc-vereinsheim-fan', displayName: "Vereinsfan", greeting: "Am Sonntag ist das Derby. Da muss ein Sieg her!", look: 454 },
+      { id: 'npc-vereinsheim-fan', displayName: "Vereinsfan", greeting: "Am Sonntag ist das Derby gegen Termstadt. Da muss ein Sieg her!", look: 454 },
     ],
   },
   {
@@ -220,7 +222,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     npc: { id: 'npc-scheune', displayName: 'Landwirt Herr Halm', greeting: 'Grüß dich! Meine Felder sind schief und krumm. Hilfst du mir, ihre Flächen zu berechnen?', look: 161 },
     extras: [
       { id: 'npc-scheune-helfer', displayName: "Helfer Herr Ballen", greeting: "Heuballen wiegen und stapeln, Futter aufteilen: Hilf mir beim Rechnen!", look: 509 },
-      { id: 'npc-scheune-katze-besitzerin', displayName: "Nachbarin", greeting: "Hast du hier irgendwo eine getigerte Katze gesehen?", look: 520 },
+      { id: 'npc-scheune-katze-besitzerin', displayName: "Nachbarin", greeting: "Hast du meinen Kater gesehen? Getigert, ziemlich rund, und er hört auf Kasimir. Also, eigentlich hört er nicht.", look: 520 },
     ],
   },
   {
@@ -242,7 +244,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     npc: { id: 'npc-laden', displayName: 'Ladenbesitzerin Frau Groschen', greeting: 'Hereinspaziert! In meinem kleinen Laden zählt jeder Cent, und das Wechselgeld muss stimmen.', look: 183 },
     extras: [
       { id: 'npc-laden-lieferant', displayName: "Lieferant Herr Kiste", greeting: "Ich bringe den Nachschub. Mehr Kisten, mehr Gewicht, mehr Kosten.", look: 553 },
-      { id: 'npc-laden-stammkunde', displayName: "Stammkunde", greeting: "Ich komme jeden Tag hierher. Frau Groschen kennt mich schon.", look: 564 },
+      { id: 'npc-laden-stammkunde', displayName: "Stammkunde", greeting: "Ich komme jeden Tag hierher. Frau Groschen weiß schon, was ich will, bevor ich es weiß.", look: 564 },
     ],
   },
   // SM-E1: besondere Räume. Gesprächspersonen ohne Auftrag (kein Rezept in `npcRecipes.ts`), fiktiv (N05).
@@ -252,7 +254,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     template: 'werkstatt',
     doors: [{ buildingId: 'bau-ne-verlassene-werkstatt', side: 'W' }],
     sperrOrt: 'ort-besonderer-werkstatt',
-    npc: { id: 'npc-alte-werkstatt', displayName: 'Tüftler Herr Rost', greeting: 'Oh, Besuch! Hier stand früher die Werkstatt der Stadt. Ich repariere die alten Maschinen, Schraube für Schraube.', look: 575 },
+    npc: { id: 'npc-alte-werkstatt', displayName: 'Tüftler Herr Rost', greeting: 'Oh, Besuch! Du hast leise angeklopft, sehr gut. Früher war das die Werkstatt der Stadt. Heute repariere ich hier die alten Maschinen, Schraube für Schraube.', look: 575 },
     // GZ-E3: nach der Entdeckung zusätzlich eine Person mit Auftrag.
     extras: [
       { id: 'npc-alte-werkstatt-lehrling', displayName: 'Lehrling Frau Zahnrad', greeting: 'In der Schublade lagen alte Baupläne mit Zirkelbögen und Spiegelachsen. Hilfst du mir, sie zu entschlüsseln?', look: 608 },
@@ -265,7 +267,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     // TG-1: -30 statt -40, damit Fassadenfeld und Vordach der Tür ganz auf der Gebäudewand liegen.
     doors: [{ buildingId: 'bau-so-eiskeller', side: 'W', offset: -30 }],
     sperrOrt: 'ort-besonderer-unterirdisch',
-    npc: { id: 'npc-eiskeller', displayName: 'Heimatforscher Herr Frost', greeting: 'Brrr! Früher hat man hier im Winter Eisblöcke eingelagert, damit es im Sommer kühle Getränke gab.', look: 586 },
+    npc: { id: 'npc-eiskeller', displayName: 'Heimatforscher Herr Frost', greeting: 'Brrr, willkommen! Früher lagerte man hier im Winter Eisblöcke für den Sommer. Heute lagere ich alte Geschichten über Zahlenheim.', look: 586 },
     extras: [
       { id: 'npc-eiskeller-helferin', displayName: 'Helferin Frau Firn', greeting: 'Ich messe jeden Tag die Temperatur hier unten. Draußen plus, drinnen minus: Rechnest du mit?', look: 619 },
     ],
@@ -301,7 +303,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     doors: [{ buildingId: 'bau-alt-geschaefte-nordost', side: 'N' }],
     npc: { id: 'npc-post', displayName: 'Postbeamtin Frau Marke', greeting: 'Hallo! Jedes Paket kommt auf die Waage. Gramm, Kilogramm, Porto: Da muss alles stimmen.', look: 674 },
     extras: [
-      { id: 'npc-post-bote', displayName: 'Briefträger Herr Bote', greeting: 'Meine Tour führt durch ganz Zahlenheim. Wie lange brauche ich wohl heute?', look: 685 },
+      { id: 'npc-post-bote', displayName: 'Briefträger Herr Bote', greeting: 'Meine Tour führt durch ganz Zahlenheim, und überall wird erzählt. Wie lange brauche ich wohl heute?', look: 685 },
       { id: 'npc-post-kunde', displayName: 'Kunde', greeting: 'Dieses Paket geht zu meiner Oma. Hoffentlich ist es nicht zu schwer.', look: 696 },
     ],
   },
@@ -335,7 +337,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     npc: { id: 'npc-schreinerei', displayName: 'Schreinermeister Herr Hobel', greeting: 'Servus! Ein schiefer Winkel, und der Schrank wackelt. Bei mir wird jeder Winkel genau bestimmt.', look: 773 },
     extras: [
       { id: 'npc-schreinerei-gesellin', displayName: 'Gesellin Frau Säge', greeting: 'Ich schneide Bretter und Platten zu. Wie viel Holz brauche ich für dieses Regal?', look: 784 },
-      { id: 'npc-schreinerei-kunde', displayName: 'Kunde', greeting: 'Ich warte auf mein neues Bücherregal. Es riecht hier so gut nach Holz!', look: 795 },
+      { id: 'npc-schreinerei-kunde', displayName: 'Kunde', greeting: 'Ich warte auf mein neues Bücherregal. Seit Montag. Welcher Montag, weiß ich nicht mehr.', look: 795 },
     ],
   },
   {
@@ -346,7 +348,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     npc: { id: 'npc-fahrradladen', displayName: 'Mechanikerin Frau Speiche', greeting: 'Hallo! Räder, Felgen, Speichen: Ohne Radius und Durchmesser passt hier gar nichts.', look: 806 },
     extras: [
       { id: 'npc-fahrradladen-kette', displayName: 'Verkäufer Herr Kette', greeting: 'Ich plane Radtouren für unsere Kundschaft. Wie weit ist es bis zum Weiher?', look: 817 },
-      { id: 'npc-fahrradladen-kundin', displayName: 'Kundin', greeting: 'Mein Fahrrad hat einen Platten. Zum Glück ist der Laden so nah.', look: 828 },
+      { id: 'npc-fahrradladen-kundin', displayName: 'Kundin', greeting: 'Mein Fahrrad hat einen Platten. Irgendetwas Spitzes steckt im Reifen.', look: 828 },
     ],
   },
   {
@@ -401,7 +403,7 @@ export const ENTERABLE_BUILDINGS: readonly EnterableBuildingSpec[] = [
     npc: { id: 'npc-busdepot', displayName: 'Busfahrerin Frau Linie', greeting: 'Hier parken die Stadtbusse über Nacht. Ich plane die Fahrzeiten, damit niemand an der Haltestelle friert.', look: 971 },
     extras: [
       { id: 'npc-busdepot-takt', displayName: 'Disponent Herr Takt', greeting: 'Wie viele Fahrgäste steigen ein, wie viele aus? Meine Zählungen zeigen es.', look: 982 },
-      { id: 'npc-busdepot-fahrgast', displayName: 'Fahrgast', greeting: 'Ich habe meinen Schal im Bus vergessen. Ob ihn jemand gefunden hat?', look: 993 },
+      { id: 'npc-busdepot-fahrgast', displayName: 'Fahrgast', greeting: 'Ich habe meinen gestreiften Schal im Bus vergessen. Ob ihn jemand gefunden hat?', look: 993 },
     ],
   },
   {
@@ -476,5 +478,20 @@ export const ENTERABLE_WELTEN: readonly EnterableBuildingSpec[] = ORTE_WELTEN.ma
     extras: [{ id: o.gast.id, displayName: o.gast.name, greeting: o.gast.text, look: look + 37 }],
     ...(sperrOrt ? { sperrOrt } : {}),
     ...(design ? { design } : {}),
+  };
+});
+
+/** HB-1: Wohnhäuser und kleine Betriebe aller Welten (`haeuser.ts`), von Anfang an offen. */
+export const ENTERABLE_HAEUSER: readonly EnterableBuildingSpec[] = HAEUSER.map((h) => {
+  const design = RAEUME_HAEUSER[h.raum] ?? (h.welt === 'zahlenheim' ? ROOM_DESIGNS[h.raum] : raumFuer(h.welt, h.raum));
+  return {
+    id: h.id,
+    welt: h.welt,
+    label: h.label,
+    template: 'saal' as const,
+    doors: [{ buildingId: h.bau, side: h.tuer, ...(h.versatz === undefined ? {} : { offset: h.versatz }) }],
+    npc: h.personen[0]!,
+    extras: h.personen.slice(1),
+    ...(design ? { design: { ...design, ...h.ton } } : {}),
   };
 });

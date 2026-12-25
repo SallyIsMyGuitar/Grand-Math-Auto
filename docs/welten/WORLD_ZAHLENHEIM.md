@@ -105,7 +105,7 @@ Besondere Gebäude und Sehenswürdigkeiten je Stadtbereich [Z07] mit visuellen L
 Grundsätze:
 - Weitere gewöhnliche Gebäude dienen der Atmosphäre und räumlichen Gestaltung [Z07].
 - Nicht jedes Gebäude benötigt eine Spielfunktion; die Existenz eines Gebäudes begründet keinen Anspruch auf einen betretbaren Innenraum [Z07].
-- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; siehe `docs/welten/GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
+- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; seit HB-1 weitere 19 Häuser; siehe `docs/welten/GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
 - Jedes Stadtviertel hat eine erkennbare visuelle Identität [Z30]; Farben unterscheiden Stadtviertel und wichtige Objekte [Z55].
 - Besondere Gebäude erhalten individuelle Grafiken, gewöhnliche Gebäude verwenden wiederverwendbare grafische Bausteine [Z32, Z33, N94].
 - Ausgewählte Gebäude tragen Beschriftungen [Z31]; welche, ist **offen**.
@@ -210,7 +210,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - Fußgänger sind **keine regulären mathematischen Auftraggeber**; Lehrkräfte bleiben die regulären Auftraggeber [N20, D26].
 - Keine komplexe Lebenssimulation, keine Verletzungen, keine Gewaltmechaniken [N19, N56].
 - Dialoge sind kurze Textdialoge ohne Sprachausgabe [N65, Z67].
-- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar mit 40 freigegebenen Sätzen, darunter Ortshinweise (LW-6, L-E13). Einzelheiten: `docs/welten/LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
+- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar, seit EZ-2 mit eigenen Rollen, mehreren Sätzen und Hinweisen auf noch nicht Gefundenes (`ERZAEHLGERUEST.md`). Einzelheiten: `docs/welten/LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
 - Z23–Z29 präzisieren N19 („einzelne einfache Fußgänger“, „Dialoge hauptsächlich mit Lehrkräften“) für Zahlenheim.
 
 ## 12. Entdeckungen
@@ -327,7 +327,7 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 | Technik | – | Audioarchitektur, Musikstücke, Geräuschdateien, Verhalten auf iPads (z. B. Audiofreigabe erst nach Nutzerinteraktion) |
 
 ## 16. Offene Punkte
-- Geräusche (TO-1) und Musik (TO-2) sind umgesetzt (`src/ton/`); Ortsgeräusche je Viertel (Z60) fehlen noch.
+- Geräusche (TO-4), Ortsgeräusche (Z60) und Musik (TO-3) sind umgesetzt (`src/ton/`); die Abnahme von TO-4 steht aus.
 - Weltübergänge zu den Welten 2–4 (Z11), sobald diese gebaut werden.
 
 Weitere offene Punkte des Projekts: `TASKS.md`.

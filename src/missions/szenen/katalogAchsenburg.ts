@@ -9,14 +9,14 @@ import { satz, SZENEN as SZENEN_BASIS } from './katalog';
 import { SZENEN_WELTEN } from './katalogWelten';
 
 /** Bisherige Szene mit nur einer ihrer Familien (`behalten`), ergänzt um die neue Familie. */
-function mit(bisher: string, name: string, behalten: GeneratorId, neu: Szene['einkleider']): Szene {
+export function mit(bisher: string, name: string, behalten: GeneratorId, neu: Szene['einkleider']): Szene {
   const einkleider = (SZENEN_WELTEN[bisher] ?? SZENEN_BASIS[bisher])?.einkleider[behalten];
   if (einkleider === undefined) throw new Error(`Szene ${bisher} kleidet ${behalten} nicht ein`);
   return { name, einkleider: { [behalten]: einkleider, ...neu } };
 }
 
 /** M07-PRO-01: Preisänderung einer Ware des Orts mit passendem Preis. */
-const ware =
+export const ware =
   (...waren: readonly (readonly [name: string, min: number, max: number])[]): Einkleider =>
   (t, rand) => {
     const g = t.params['g'];
@@ -27,7 +27,7 @@ const ware =
   };
 
 /** M07-IND-01: Satz zum Ort; in den Auswahltexten Stifte statt Hefte (Wort des neutralen Generatorkontexts). */
-const zuordnungen =
+export const zuordnungen =
   (...saetze: string[]): Einkleider =>
   (t, rand) =>
     t.difficulty === 1 ? { prompt: `${rand.pick(saetze)} ${t.prompt}`, ersetzen: [['Hefte', 'Stifte']] } : null;

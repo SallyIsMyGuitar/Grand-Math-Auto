@@ -13,7 +13,7 @@ const szene = (name: string, einkleider: Szene['einkleider']): Szene => ({ name,
 type Einheit = 'cm' | 'dm' | 'm';
 
 /** Satz zum Ort vor der Aufgabe; Längen in der Einheit des Orts (Maßzahlen bleiben gleich). */
-const inEinheit =
+export const inEinheit =
   (einheit: Einheit, ...saetze: string[]): Einkleider =>
   (t, rand) =>
     t.difficulty === 1 ? { prompt: `${rand.pick(saetze)} ${ersetzeEinheit(t.prompt, einheit)}`, laengeneinheit: einheit } : null;
@@ -22,7 +22,7 @@ const inEinheit =
 const beginn = (t: MathTask, alt: string, neu: string): string | null => (t.prompt.startsWith(alt) ? neu + t.prompt.slice(alt.length) : null);
 
 /** M09-KRE-01: „Ein Kreis hat den Radius …“ mit einem runden Ding des Orts; die Kreisteile bekommen einen Satz zum Ort. */
-const rund =
+export const rund =
   (ding: string, einheit: Einheit, teile: string): Einkleider =>
   (t) => {
     if (t.difficulty !== 1) return null;
@@ -32,7 +32,7 @@ const rund =
   };
 
 /** M09-KRE-02: gleich große Sektoren an einem runden Ding des Orts; Anteile mit einem Satz zum Ort. */
-const sektoren =
+export const sektoren =
   (ding: string, anteil: string): Einkleider =>
   (t) => {
     if (t.difficulty !== 1) return null;
@@ -50,7 +50,7 @@ const quader =
   };
 
 /** M09-PYT-01: Dreieck aus Dingen des Orts, Längen in der Einheit des Orts. */
-const dreieck =
+export const dreieck =
   (einheit: Einheit, ...saetze: string[]): Einkleider =>
   (t, rand) =>
     inEinheit(einheit, ...saetze)({ ...t, prompt: t.prompt.replace('In einem Dreieck ABC', 'In diesem Dreieck ABC') }, rand);

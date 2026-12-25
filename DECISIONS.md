@@ -684,7 +684,9 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | TO-E1 | Entscheidung des Game Directors vom 25.12.2026 per Karte: „Eigene Musik von Claude“ statt der mit Suno erzeugten Stücke. | Grund: Die Lieder entstanden im kostenlosen Suno-Tarif, der nur persönliche, nicht kommerzielle Nutzung erlaubt; das Spiel ist öffentlich. Kein Suno-Stück liegt im Repository. |
 | TO-2 | Musik umgesetzt, **abgenommen am 25.12.2026** (Game Director: „alles abgenommen“; Prüfung am iPad noch offen): Titelstück auf dem Startbildschirm und ein Stück je Welt, von Claude als Noten geschrieben und im Browser berechnet (keine Dateien, keine Aufnahmen). **Von Claude entschieden:** eigener Schalter „Musik“, Vorgabe an; während der Aufgaben schweigt die Musik (Z66) und läuft danach an derselben Stelle weiter. | `src/ton/partituren.ts`, `src/ton/musik.ts` |
 | TO-E2 | Auftrag des Game Directors vom 25.12.2026: „überarbeite die musik, sie soll hochwertiger klingen, streng dich richtig an! sie soll sich an gta san andreas orientieren“. | Gelesen als Stilvorgabe (Autoradio der 90er an der Westküste, je Sender ein eigener Stil). Melodien, Texte und Aufnahmen aus dem Spiel oder anderen Werken werden nicht verwendet (Z53). |
-| TO-3 | Musik neu geschrieben und Klangerzeugung ersetzt, **zur Abnahme**. **Von Claude entschieden:** Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk; Stereo mit 32 kHz; Berechnung in einem Worker. Die Stücke aus TO-2 sind ersetzt, das Verhalten (Schalter, Pause bei Aufgaben) bleibt. | `src/ton/partituren.ts`, `src/ton/klangerzeuger.ts`, `src/ton/mischpult.ts` |
+| TO-3 | Musik neu geschrieben und Klangerzeugung ersetzt, **abgenommen am 25.12.2026** (Game Director: „Passt so“). **Von Claude entschieden:** Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk; Stereo mit 32 kHz; Berechnung in einem Worker. Die Stücke aus TO-2 sind ersetzt, das Verhalten (Schalter, Pause bei Aufgaben) bleibt. | `src/ton/partituren.ts`, `src/ton/klangerzeuger.ts`, `src/ton/mischpult.ts` |
+| TO-E3 | Auftrag des Game Directors vom 25.12.2026: „verbessere die Soundeffekte, die müssen sehr gut sein, streng dich an“. | Offene Entscheidungen trifft Claude („Triff offene Entscheidungen“). |
+| TO-4 | Geräusche neu geschrieben und Ortsgeräusche (Z60) umgesetzt, **zur Abnahme**. **Von Claude entschieden:** weiterhin alles im Browser berechnet, in einem Worker (Z53); mehrere Fassungen je Klang, nie dieselbe zweimal hintereinander; Lautstärke und Seite nach Entfernung und Richtung; Nachhall in Innenräumen; die Musik tritt bei großen Erfolgsklängen kurz zurück; bei mehreren gleichzeitigen Erfolgsmeldungen klingt nur die ranghöchste; Spielmechaniken lösen Klänge über `core.klang` aus. Unverändert: kein Klang für falsche Antworten (K-K), Ruhe bei Aufgaben, Dialogen und Menü (Z66). | `src/ton/`, `WORLD_ZAHLENHEIM.md` 15 |
 
 ## Effizienz (EF, 24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
@@ -737,3 +739,75 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
 | KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
 | KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
+
+## Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BS-A2 | Auftrag des Game Directors vom 25.12.2026: „Baue in den Spielwelten 2, 3 und 4 weiter motivierende Spielmechaniken ein, ähnlich dem Zeitfahren in Spielwelt 1“, offene Entscheidungen an Claude delegiert. | je Welt ein eigenes Paket |
+| BS-E2 | **Von Claude entschieden:** Jede Welt bekommt etwas Eigenes: Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit, Wurzelburg Rennen gegen Computergegner. Regeln wie in BS-E1: freiwillig, keine XP, Medaillen, Freischaltung ab 400, 1 000 und 2 200 XP; Bestleistungen nur für die Sitzung. | `src/belohnung/spielart.ts`, `docs/spiel/BELOHNUNGSSPIELE.md` 7 |
+| BS-E3 | **Von Claude entschieden, Abnahme offen (Achsenburg):** drei Spiele, Platz 4 im Spielstandscode bleibt frei. Ballonjagd zu Fuß, Traubenlese mit freier Route, Hütchenkurs mit Strafsekunden. Medaillengrenzen aus Testfahrten auf der echten Karte ohne Verkehr abgeleitet (Gold etwa ein Viertel über der Testzeit bzw. unter der Testpunktzahl). | `src/belohnung/achsenburg/`, `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
+
+## Kurierfahrten in Termstadt (TK, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| TK-A1 | Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere motivierende Spielmechaniken ähnlich dem Zeitfahren; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
+| TK-E1 | Termstadt bekommt Kurierfahrten: laden, Reihenfolge selbst planen, anhalten, ausliefern. Achsenburg und Wurzelburg erhalten andere Spielarten, damit jede Welt etwas Eigenes hat. | `docs/spiel/BELOHNUNGSSPIELE.md` 9 |
+| TK-E2 | Gewertet wird allein das Trinkgeld (5, 3 oder 1 € je nach Pünktlichkeit, Abzug je Rempler). Zu spät heißt weniger Trinkgeld, nie Abbruch. Keine XP, Freischaltung wie in Zahlenheim ab 400, 1 000 und 2 200 XP (BS-E1, SR-E2). | `src/belohnung/termstadt/` |
+
+## Rennen und Gespensterjagd in Wurzelburg (WR, 25.12.2026, Game Director)
+Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere motivierende Spielmechaniken ähnlich dem Zeitfahren einbauen und offene Entscheidungen selbst treffen. Die folgenden Festlegungen hat der umsetzende Agent in diesem Rahmen getroffen.
+
+| ID | Entscheidung | Status |
+|---|---|---|
+| WR-A1 | Wurzelburg bekommt Rennen gegen Computergegner (Wertung nach Platz) und eine Verfolgung; Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit | umgesetzt |
+| WR-A2 | Gegner stoßen nie mit der Spielfigur zusammen, sie weichen aus; keine Schäden, keine Ranglisten (N89) | umgesetzt |
+| WR-A3 | Der Verkehr ruht und ist unsichtbar, solange ein Rennen oder die Gespensterjagd läuft; er kehrt erst zurück, wenn kein Fahrzeug auf der Spielfigur stünde | umgesetzt |
+| WR-A4 | Freischaltung wie in Zahlenheim bei 400, 1 000 und 2 200 XP; Tempo der Gegner und Zeitmarken vorläufig bis zum iPad-Test | umgesetzt |
+
+## Mehr begehbare Gebäude in Achsenburg und Wurzelburg (GO, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| GO-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen, Merge dann und deploye“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme der Texte und Aufträge offen. | Pakete GO-1, GO-2 |
+| GO-E1 | Nicht jedes Haus wird begehbar, sondern je Stadt 13 Betriebe und 9 bis 10 Wohnhäuser, verteilt auf alle Stadtteile mit Häuserblöcken. Begehbare Häuser tragen ein Schild, alle anderen bleiben Kulisse. | `orteBetriebe34.ts`, `haeuserAchsenburg.ts`, `haeuserWurzelburg.ts` |
+| GO-E2 | Betriebe haben eine Person mit Auftrag (vorhandene Familien, Niveau 1, kein Stern) und einen Gast, Wohnhäuser nur Gespräche. | `docs/welten/GEBAEUDE_INNENRAEUME.md` GO |
+| GO-E3 | Die neuen Räume sind von Anfang an offen, zählen für kein Abzeichen und stehen nicht im Spielstand. Der Spielstandscode bleibt unverändert. | – |
+
+## Gespräche in Achsenburg (25.12.2026, EZ-3)
+Auftrag des Game Directors vom 25.12.2026: alle gesprochenen Texte überarbeiten, eine stimmige Welt erzählen, jede Person ansprechbar machen; offene Entscheidungen trifft Claude. Grundlage: `docs/welten/ERZAEHLGERUEST.md`. **Textabnahme offen.**
+
+| ID | Entscheidung | Ort |
+|---|---|---|
+| EZ3-E1 | Rahmen: Heute ist „Achsentag“, das Fest um den Achsenstein. Er verbindet Jahrmarkt, Wochenmarkt, Traubenfest, Theaterprobe und Fußballspiel. Klara Lot bleibt Nebenfigur (höchstens jede sechste Person). | `src/characters/gespraeche/achsenburg.ts` |
+| EZ3-E2 | Stadtgeschichte ohne Auftrag und Belohnung: Der Burgtorschlüssel fehlt seit hundertundeinem Jahr. Die Burgvögtin ließ ihn in den Achsenstein mauern und sicherte sechs Türen mit je drei Aufgaben. Das erklärt die Rätselorte. | ebenda |
+| EZ3-E3 | Ortshinweise nennen Stadtkoordinaten. Sie werden aus den Kartendaten eingesetzt, nicht von Hand geschrieben. | `tests/unit/gespraeche-achsenburg.test.ts` |
+
+## Sprechende Figuren (EZ, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| EZ-A1 | Auftrag des Game Directors vom 25.12.2026: gesprochene Texte aller NPCs überarbeiten, stimmige Welt und Geschichten, jeder NPC ansprechbar, mit Hinweisen zu Lehrkräften und Orten, Spielmechanik und Welt; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Textabnahme offen. | `docs/welten/ERZAEHLGERUEST.md` |
+| EZ-E1 | Roter Faden aller Welten ist die Stadtsage der erfundenen Landvermesserin Klara Lot. Kein Auftrag, keine Belohnung, keine Pflicht; N07 und N34 gelten weiter. | Erzählgerüst Abschnitt 1 |
+| EZ-E2 | **Ändert IM-3, TB-1 und AL-1:** Personengruppen und Personen mit festem Platz sind ansprechbar. Lehrkräfte, Aufträge und Fahrzeuge haben bei ähnlichem Abstand Vorrang. | `src/game/core.ts` |
+| EZ-E3 | **Ersetzt L-E13** (40 feste Sätze): je Welt eigene Rollen mit mehreren Sätzen. Hinweise nennen nur, was noch nicht gefunden ist; sie werden per Test gegen die Kartendaten geprüft. Der Gesprächsstand gilt nur für die Sitzung. | `src/characters/gespraeche/`, `tests/unit/gespraeche.test.ts` |
+| EZ-2 | Texte für Zahlenheim. Zehn Begrüßungen in Gebäuden geändert, alle übrigen abgenommenen Begrüßungen bleiben und erhalten Folgesätze. | `gespraeche/zahlenheim.ts`, `src/interiors/catalog.ts` |
+| EZ-T | Texte für Termstadt. Eigenes Motiv der Stadt: „Was die eine Seite bekommt, bekommt auch die andere“ (zwei Ufer), dazu Klara Lots x für die Flussbreite, die sie nicht messen konnte. Alle Begrüßungen bleiben. Acht in Kulissen gemalte Personen sind über `Statist.gemalt` ansprechbar, ohne neue Figur. | `gespraeche/termstadt.ts`, `src/leben/kulissen.ts`, `kulissenTermstadt.ts` |
+| BS-A2 | Auftrag des Game Directors vom 25.12.2026: „Baue in den Spielwelten 2, 3 und 4 weiter motivierende Spielmechaniken ein, ähnlich dem Zeitfahren in Spielwelt 1“, offene Entscheidungen an Claude delegiert. | je Welt ein eigenes Paket |
+| BS-E2 | **Von Claude entschieden:** Jede Welt bekommt etwas Eigenes: Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit, Wurzelburg Rennen gegen Computergegner. Regeln wie in BS-E1: freiwillig, keine XP, Medaillen, Freischaltung ab 400, 1 000 und 2 200 XP; Bestleistungen nur für die Sitzung. | `src/belohnung/spielart.ts`, `docs/spiel/BELOHNUNGSSPIELE.md` 7 |
+
+## Wurzelburg erzählt (EZ-4, 25.12.2026)
+Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine stimmige Welt mit stimmigen Geschichten, jeder NPC ansprechbar; offene Entscheidungen selbst treffen. Gerüst und Regeln: `docs/welten/ERZAEHLGERUEST.md`.
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| EZ-W4-1 | **Von Claude entschieden, Textabnahme offen:** Wurzelburg bereitet das Waldfest vor (schon in der Begebenheit `wb-brief` erwähnt). Die Alte Wurzel bekommt ihren 256. Jahresring; 256 = 16² passt zum Stoff der Welt und zu Klara Lots „jungem Baum“. Das Fest bleibt Vorbereitung und findet im Spiel nicht statt. | `gespraeche/wurzelburg.ts`, `orteWelten.ts` |
+| EZ-W4-2 | **Von Claude entschieden:** Geschichten über mehrere Personen (Kurbel, Ruderboot, Festkuchen, Festboot) lösen sich nur im Gespräch, ohne Auftrag und ohne Spielstand. Aufträge, Szenen und Aufgabenfamilien der Personen sind unverändert; geändert sind nur Begrüßungen. | – |
+| EZ-W4-3 | **Von Claude entschieden:** Gemalte Personen werden über ihren Platz ansprechbar (`gemalt` in `STATISTEN`), ohne zusätzliche Figur und ohne zusätzliches Hindernis. Nicht ansprechbar bleiben Personen im Festzelt, auf Booten und in Fahrgeschäften. | `statistenWurzelburg.ts` |
+
+## Weitere begehbare Häuser in Zahlenheim und Termstadt (HB-1, 25.12.2026)
+| ID | Festlegung | Fundstelle |
+|---|---|---|
+| HB-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen“. Die folgenden Festlegungen hat Claude entschieden. | Paket HB-1 |
+| HB-E1 | Ausgebaut werden 19 Häuser in Zahlenheim und 26 in Termstadt, nicht alle. Nur beschriftete Häuser haben eine Tür; die übrigen Wohnhäuser bleiben Kulisse. Ändert GZ-E1 (Wohn- und Bürgerhäuser ohne Innenraum). | `src/interiors/haeuserZahlenheim.ts`, `haeuserTermstadt.ts` |
+| HB-E2 | Betriebe haben eine Person mit Auftrag aus vorhandenen Familien auf Niveau 1, ohne Stern (wie G-E4); in Termstadt je eine Familie der Jgst. 5/6 und der Jgst. 7 (AT-E5). Wohnhäuser haben nur Gespräche. | `src/missions/npcRecipes.ts`, `src/missions/szenen/katalogHaeuser.ts` |
+| HB-E3 | Die Häuser stehen nicht im Spielstandscode und zählen für kein Abzeichen. | `src/interiors/haeuser.ts` |
+| HB-E4 | Mehrere Häuser dürfen dieselbe Einrichtung mit anderem Farbton nutzen; die Regel „jeder Raum ein eigenes Design“ (IR-1) gilt weiter für die übrigen Räume. | `src/interiors/roomsHaeuser.ts` |
+| HB-E5 | Texte folgen dem Erzählgerüst (EZ-1): höchstens 170 Zeichen, Hinweise passen zur Karte, eine Geschichte je Welt (goldene Null, hölzernes x). Texte und Aufgabenrahmen sind vorläufig bis zur Abnahme durch den Game Director. | `tests/unit/haeuser.test.ts` |

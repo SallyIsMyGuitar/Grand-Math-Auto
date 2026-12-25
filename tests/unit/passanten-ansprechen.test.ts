@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { GameCore, NO_INPUT, PROVIDER_ACTION_LABEL, TALK_HOLD_SECONDS, type InputFrame } from '../../src/game/core';
-import {
-  SAETZE_ALLTAG,
-  SAETZE_FUSSBALL,
-  SAETZE_LEHRKRAEFTE,
-  SAETZE_MATHE,
-  SAETZE_ORTE,
-  fussballSatz,
-  passantenGruppe,
-  passantenSatz,
-} from '../../src/characters/passantenSaetze';
 import { PEDESTRIAN_RADIUS } from '../../src/traffic/pedestrians';
 import { MAP_REGISTRY } from '../../src/world/maps';
 import { PLAYER } from '../../src/config';
@@ -30,28 +20,6 @@ function nebenDiePerson(core: GameCore, x: number, y: number): void {
   }
 }
 
-describe('LW-6 Sätze', () => {
-  it('genau die 40 freigegebenen Sätze, ohne Dubletten', () => {
-    const alle = [...SAETZE_ALLTAG, ...SAETZE_MATHE, ...SAETZE_ORTE, ...SAETZE_LEHRKRAEFTE, ...SAETZE_FUSSBALL];
-    expect([SAETZE_ALLTAG.length, SAETZE_MATHE.length, SAETZE_ORTE.length, SAETZE_LEHRKRAEFTE.length, SAETZE_FUSSBALL.length]).toEqual([12, 6, 14, 3, 5]);
-    expect(new Set(alle).size).toBe(40);
-  });
-
-  it('dieselbe Person sagt immer denselben Satz; etwa jede dritte gibt einen Ortshinweis', () => {
-    const ids = Array.from({ length: 600 }, (_, i) => `fg-${i}`);
-    for (const id of ids) expect(passantenSatz(id)).toBe(passantenSatz(id));
-    const anteil = (g: string): number => ids.filter((id) => passantenGruppe(id) === g).length / ids.length;
-    expect(anteil('C')).toBeGreaterThan(0.25);
-    expect(anteil('C')).toBeLessThan(0.42);
-    expect(anteil('D')).toBeGreaterThan(0.03);
-    expect(anteil('D')).toBeLessThan(0.15);
-    // Jeder Satz der Pools kommt bei genügend Personen vor.
-    const gesagt = new Set(ids.map(passantenSatz));
-    for (const s of [...SAETZE_ALLTAG, ...SAETZE_MATHE, ...SAETZE_ORTE, ...SAETZE_LEHRKRAEFTE]) expect(gesagt.has(s)).toBe(true);
-    expect(SAETZE_FUSSBALL).toContain(fussballSatz('fb-1-2'));
-  });
-});
-
 describe('LW-6 Fußgänger und Fußballer ansprechbar', () => {
   it('Fußgänger: Taste „Sprechen“, Dialog mit seinem Satz, danach bleibt er kurz stehen und schaut zur Spielfigur', () => {
     const core = new GameCore(zahlenheim(), { traffic: true, trafficSeed: 'lw6' });
@@ -67,8 +35,8 @@ describe('LW-6 Fußgänger und Fußballer ansprechbar', () => {
     const angesprochen = sim.people.find((p) => `passant:${p.id}` === target.provider.id)!;
     core.step(DT, frame({ action1Pressed: true }));
     const request = core.takeInteraction()!;
-    expect(request.provider.greeting).toBe(passantenSatz(angesprochen.id));
-    expect(request.provider.displayName).toBe('Jemand aus Zahlenheim');
+    expect(request.provider.greeting).toBe(core.gespraeche.fussgaenger(angesprochen.id).saetze[0]);
+    expect(request.provider.displayName).toBe(core.gespraeche.fussgaenger(angesprochen.id).name);
     expect(request.firstDiscovery).toBe(false);
     const { x, y } = angesprochen;
     const blick = Math.atan2(core.player.y - y, core.player.x - x);
@@ -81,7 +49,7 @@ describe('LW-6 Fußgänger und Fußballer ansprechbar', () => {
     expect(Math.hypot(angesprochen.x - x, angesprochen.y - y)).toBeGreaterThan(5);
   });
 
-  it('Fußballer: Satz aus Gruppe E, Name nach Mannschaft; das Spiel läuft weiter', () => {
+  it('Fußballer: eigener Satz, Name nach Mannschaft; das Spiel läuft weiter', () => {
     const core = new GameCore(zahlenheim(), { traffic: true, trafficSeed: 'lw6' });
     for (let i = 0; i < 60; i++) core.step(DT, NO_INPUT);
     const ball = core.football!;
@@ -91,7 +59,7 @@ describe('LW-6 Fußgänger und Fußballer ansprechbar', () => {
     const request = core.takeInteraction();
     expect(request?.provider.kind).toBe('passant');
     const angesprochen = ball.players.find((p) => `fussball:${p.id}` === request!.provider.id)!;
-    expect(request!.provider.greeting).toBe(fussballSatz(angesprochen.id));
+    expect(request!.provider.greeting).toBe(core.gespraeche.fussballSatz(ball.players.indexOf(angesprochen)));
     expect(request!.provider.displayName).toMatch(/^(Torwart, )?Team (Blau|Hell)$/);
     expect(angesprochen.talk).toBeGreaterThan(0);
     const vorher = { ...ball.ball };

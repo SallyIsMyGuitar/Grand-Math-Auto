@@ -22,7 +22,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | LW-7 | Markt am Marktplatz: Verkäufer an den sechs Ständen mit Aufträgen, zusätzliche Besucher (L-E11) | **gemergt** (#67), freigeschaltet (L-F1), iPad-Test bestanden (QS-F1) |
 | W-1, F-1 | Weltdichte (W-E1), neue Fahrzeuge (F-E1) | **gemergt**, Abschnitte 10 und 11; iPad-Test offen |
 | BE-1 bis BE-4 | Ortsrand, Zug, Reaktionen der Welt, Begebenheiten (BE-A1) | **gemergt** (#102, #103, #105, #109), Abschnitt 12; iPad-Test offen |
-| teilweise | Geräusche der Spielfigur, Fahrzeuge und Vogelrufe (TO-1); Ortsgeräusche offen (Z60) | L-E7, TO-A1 |
+| umgesetzt | Geräusche der Spielfigur, Fahrzeuge und Tiere, Ortsgeräusche (TO-4, Z60) | L-E7, TO-A1 |
 
 ## 3. LW-1 Automatischer Verkehr (umgesetzt)
 ### 3.1 Modell
@@ -110,11 +110,11 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 
 ## 7. LW-6 Ansprechbare Fußgänger und Fußballer (umgesetzt)
 - **Auftrag (L-E11):** „Außerdem will ich, dass alle NPC ansprechbar sind.“ Lehrkräfte waren es schon; neu waren damals alle 34 Fußgänger (seit W-E1 35) und die zehn Fußballer. Aufgaben-NPCs in Gebäuden (`docs/welten/GEBAEUDE_INNENRAEUME.md`) und Marktverkäufer (Abschnitt 8) sind ebenfalls ansprechbar.
-- **Texte (L-E13):** 40 von Stefan freigegebene Sätze in `src/characters/passantenSaetze.ts`: A Alltag (12), B Mathe mit Augenzwinkern (6), C Ortshinweise (14), D Lehrkräfte (3), E Fußballer (5). Jede Person sagt immer denselben Satz; die Wahl hängt nur von ihrer ID ab. Von zwölf Personen geben vier einen Ortshinweis, eine einen Lehrkrafthinweis, sieben einen Satz aus A oder B. Fußballer sagen nur Sätze aus E.
+- **Texte:** seit EZ-1 je Welt in `src/characters/gespraeche/` mit mehreren Sätzen je Person, Hinweisen und Sätzen zum Viertel; Regeln in `ERZAEHLGERUEST.md`. Die 40 Sätze aus L-E13 sind ersetzt.
 - **Bedienung:** wie bei den Lehrkräften: zu Fuß in Reichweite (48 px, freier Blick) zeigt die untere Aktionstaste „Sprechen“; L oder Tippen öffnet den Charakterdialog ohne Porträt und ohne Auftrag. Titel „Jemand aus Zahlenheim“ bzw. „Team Blau“, „Team Hell“, „Torwart, Team …“ (neutral, keine Namen). Bei gleichem Abstand gehen Fahrzeug, Lehrkraft und Terminal vor.
 - **Verhalten:** Die angesprochene Person bleibt nach dem Gespräch 2,5 s stehen und schaut zur Spielfigur, dann geht sie weiter. Ein angesprochener Fußballer jagt in dieser Zeit nicht den Ball; das Spiel läuft weiter.
 - **Technik:** neue Anbieterart `passant`; die Einträge entstehen bei jeder Abfrage aus den Simulationen und stehen nie in den Kartendaten, in der Minimap oder in Missionsrezepten.
-- **Akzeptanzkriterien:** AK-LW6-1 jede Person ansprechbar, Dialog mit ihrem festen Satz, kein Angebot; AK-LW6-2 Person bleibt stehen und schaut zur Spielfigur, geht danach weiter; AK-LW6-3 im Fahrzeug niemand ansprechbar; AK-LW6-4 genau die 40 freigegebenen Sätze; AK-LW6-5 (manuell) Eindruck auf dem iPad, erfüllt (QS-F1).
+- **Akzeptanzkriterien:** AK-LW6-1 jede Person ansprechbar, Dialog mit ihrem nächsten Satz, kein Angebot; AK-LW6-2 Person bleibt stehen und schaut zur Spielfigur, geht danach weiter; AK-LW6-3 im Fahrzeug niemand ansprechbar; AK-LW6-4 genau die 40 freigegebenen Sätze; AK-LW6-5 (manuell) Eindruck auf dem iPad, erfüllt (QS-F1).
 
 ## 8. LW-7 Wochenmarkt (umgesetzt, freigeschaltet)
 - **Auftrag (L-E11):** „Am Marktplatz/Stadtplatz soll ein kleiner Markt sein, d.h. dort sind viel mehr NPCs. Die Verkäufer des Markts haben auch aufgaben!“ Verkäufer als Auftraggeber sind eine bewusste Abweichung von N20 (L-E11).
@@ -293,7 +293,7 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 ### 17.1 Technik
 - **Kulissen:** Lage und Standfläche stehen je Abschnitt in `src/world/maps/achsenburg/belebung/`. Feste Kulissen kommen als Ausstattung `kulisse` in die Kartenquelle und damit in Kollision und Wegeprüfung.
 - **Darstellung:** `src/scenes/leben/kulissenAchsenburg.ts` mit je einer Malerei pro Art. Was am Boden steht, wird in die Chunk-Texturen gebacken und kostet je Bild nichts. Bewegte Teile sind Canvas-Bilder auf gemeinsamen Bögen und werden nur im Bildausschnitt gezeichnet. Palette v2, keine Asset-Dateien. „Bewegung reduzieren“ hält alles an.
-- **Statisten:** Personen mit festem Platz und fester Blickrichtung (`TierSim`, Art `statist`) in Schlangen, an Tischen und als Publikum. Sie sind nicht ansprechbar.
+- **Statisten:** Personen mit festem Platz und fester Blickrichtung (`TierSim`, Art `statist`) in Schlangen, an Tischen und als Publikum. Sie sind seit EZ-1 ansprechbar.
 - **Akzeptanzkriterien:** AK-AL-1 jede feste Kulisse steht an ihrem Platz, keine begehbare liegt auf einer Fahrbahn (Unit-Test); AK-AL-2 Statisten stehen frei und verstellen keinen Ort (Unit-Test); AK-AL-3 (manuell, offen) Eindruck und Bildrate auf dem iPad.
 
 ### 17.2 AL-1 Jahrmarkt und Messe
@@ -321,3 +321,6 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Schulzentrum:** Hüpfspiel mit den Zahlen −3 bis 3, Tischtennis mit springendem Ball, Kinder in der Pause.
 - **Gitterviertel:** Vorgärten an zwölf Häusern, sechs Wäscheleinen in den Gassen, Freischach mit zwei Spielenden und Tischtennis am Wasserturm.
 - **Gewerbe:** Fliesenhandel mit Würfelmosaik, Paletten und einem Gabelstapler, der seine Last hebt; Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss; zwölf Paletten an den Lagerhallen.
+
+## Ansprechbare gemalte Personen in Wurzelburg (EZ-4)
+`src/leben/statistenWurzelburg.ts` nennt den Platz jeder Person, die Teil einer Kulisse oder bewegten Szene ist. Kennzeichen `gemalt`: keine weitere Figur, kein Hindernis. Name und Sätze stehen in gleicher Reihenfolge als `feste` in `src/characters/gespraeche/wurzelburg.ts`. Wer Stände verschiebt, passt beide an; `tests/unit/gespraeche-wurzelburg.test.ts` prüft es.
