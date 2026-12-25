@@ -15,6 +15,11 @@
 - Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
 - Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
 
+## Unveröffentlicht – Kurierfahrten in Termstadt (TK-1, 25.12.2026)
+- Drei neue Belohnungsspiele: „Pizzablitz“ (Motorroller, Altstadt, ab 400 XP), „Blumenkurier“ (Fahrrad, Neubausiedlung und Sportpark, ab 1 000 XP) und „Paketrunde“ (Auto, ganze Stadt, ab 2 200 XP).
+- Ware laden, Adressen in selbst gewählter Reihenfolge anfahren und dort anhalten. Jede Adresse hat eine eigene Uhr: Pünktliche Lieferungen bringen mehr Trinkgeld, Rempler kosten etwas davon. Das Trinkgeld entscheidet über Bronze, Silber oder Gold.
+- Pfeile am Fahrzeug, Minimap und Entdeckerkarte zeigen alle offenen Adressen. Wie alle Belohnungsspiele ohne XP.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.
