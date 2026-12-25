@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Achsenburg erzählt: alle Personen ansprechbar (EZ-3, 25.12.2026)
+- In Achsenburg ist Achsentag. Personen auf Jahrmarkt, Messe, Markt, Burg, Traubenfest, im Park, am See, im Gitterviertel und im Gewerbegebiet haben eigene Namen und Sätze, ebenso 42 Fußgängerinnen und Fußgänger, die Fußballmannschaften und die sechs Burgschafe.
+- Kleine Geschichten verteilen sich über mehrere Personen, vor allem die vom verschwundenen Burgtorschlüssel; die Auflösung kennt die Burgführung.
+- Hinweise auf alle 16 Lehrkräfte und 22 Orte nennen deren Stadtkoordinate. Sie kommt aus der Karte und ist per Test geprüft.
+- Lehrkräfte, Personen in Gebäuden und Personen der Begebenheiten haben weitere Sätze; vier Begrüßungen von Lehrkräften und die Texte vieler Gäste sind überarbeitet. Aufgaben und Spielstandscode sind unverändert.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.

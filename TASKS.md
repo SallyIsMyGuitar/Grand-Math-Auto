@@ -12,6 +12,7 @@ Stand: 24.12.2026
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `docs/spiel/SPIELSYSTEM.md` |
 | Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
 | Figurenauswahl | Farbpalette und Frisur „Stacheln“ sowie Zubehör, Looks und Bedingungen zum Freispielen (KS-1) abnehmen, auf dem iPad ansehen | `docs/spiel/SPIELSYSTEM.md` 9b, `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` |
+| Gespräche Achsenburg (EZ-3) | Texte zum Achsentag und zum Burgtorschlüssel lesen und abnehmen | `src/characters/gespraeche/achsenburg.ts`, `docs/welten/WORLD_ACHSENBURG.md` 1.1 |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 

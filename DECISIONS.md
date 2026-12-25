@@ -737,3 +737,12 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
 | KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
 | KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
+
+## Gespräche in Achsenburg (25.12.2026, EZ-3)
+Auftrag des Game Directors vom 25.12.2026: alle gesprochenen Texte überarbeiten, eine stimmige Welt erzählen, jede Person ansprechbar machen; offene Entscheidungen trifft Claude. Grundlage: `docs/welten/ERZAEHLGERUEST.md`. **Textabnahme offen.**
+
+| ID | Entscheidung | Ort |
+|---|---|---|
+| EZ3-E1 | Rahmen: Heute ist „Achsentag“, das Fest um den Achsenstein. Er verbindet Jahrmarkt, Wochenmarkt, Traubenfest, Theaterprobe und Fußballspiel. Klara Lot bleibt Nebenfigur (höchstens jede sechste Person). | `src/characters/gespraeche/achsenburg.ts` |
+| EZ3-E2 | Stadtgeschichte ohne Auftrag und Belohnung: Der Burgtorschlüssel fehlt seit hundertundeinem Jahr. Die Burgvögtin ließ ihn in den Achsenstein mauern und sicherte sechs Türen mit je drei Aufgaben. Das erklärt die Rätselorte. | ebenda |
+| EZ3-E3 | Ortshinweise nennen Stadtkoordinaten. Sie werden aus den Kartendaten eingesetzt, nicht von Hand geschrieben. | `tests/unit/gespraeche-achsenburg.test.ts` |

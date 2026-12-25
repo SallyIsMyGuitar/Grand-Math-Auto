@@ -67,6 +67,8 @@ export interface Provider {
   y: number;
   /** Kurzer Begrüßungstext im Dialogfenster. */
   greeting: string;
+  /** EZ-1: alle Sätze einer Person ohne Auftrag; bei jedem Ansprechen folgt der nächste. */
+  saetze?: readonly string[];
   /**
    * Platzhalter-Angebotsvorschau (nur Diedorf-Testfixture). Fehlt sie, ist der Anbieter ein reiner Charakter ohne Angebot
    * (Zahlenheim, G9): das Dialogfenster zeigt dann nur Name und Begrüßung, keinen Angebotsblock und kein „Annehmen“.

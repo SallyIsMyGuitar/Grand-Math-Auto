@@ -82,6 +82,8 @@ export function spielVerdrahten(core: GameCore, progress: ProgressStore, optione
     for (const id of ALLE_LEHRKRAEFTE) if (progress.state.teachers[id].found) core.discoveredTeacherIds.add(id);
     core.geloesteRaetsel.clear();
     for (const ort of RAETSEL_ORTE) if (progress.state.places.includes(ort)) core.geloesteRaetsel.add(ort);
+    core.entdeckteOrte.clear();
+    for (const ort of progress.state.places) core.entdeckteOrte.add(ort);
     core.begebenheiten?.erledigteSetzen(progress.state.begebenheiten ?? []);
     syncRaeume();
   };
