@@ -738,6 +738,15 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
 | KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
 
+## Sprechende Figuren (EZ, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| EZ-A1 | Auftrag des Game Directors vom 25.12.2026: gesprochene Texte aller NPCs überarbeiten, stimmige Welt und Geschichten, jeder NPC ansprechbar, mit Hinweisen zu Lehrkräften und Orten, Spielmechanik und Welt; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Textabnahme offen. | `docs/welten/ERZAEHLGERUEST.md` |
+| EZ-E1 | Roter Faden aller Welten ist die Stadtsage der erfundenen Landvermesserin Klara Lot. Kein Auftrag, keine Belohnung, keine Pflicht; N07 und N34 gelten weiter. | Erzählgerüst Abschnitt 1 |
+| EZ-E2 | **Ändert IM-3, TB-1 und AL-1:** Personengruppen und Personen mit festem Platz sind ansprechbar. Lehrkräfte, Aufträge und Fahrzeuge haben bei ähnlichem Abstand Vorrang. | `src/game/core.ts` |
+| EZ-E3 | **Ersetzt L-E13** (40 feste Sätze): je Welt eigene Rollen mit mehreren Sätzen. Hinweise nennen nur, was noch nicht gefunden ist; sie werden per Test gegen die Kartendaten geprüft. Der Gesprächsstand gilt nur für die Sitzung. | `src/characters/gespraeche/`, `tests/unit/gespraeche.test.ts` |
+| EZ-2 | Texte für Zahlenheim. Zehn Begrüßungen in Gebäuden geändert, alle übrigen abgenommenen Begrüßungen bleiben und erhalten Folgesätze. | `gespraeche/zahlenheim.ts`, `src/interiors/catalog.ts` |
+
 ## Wurzelburg erzählt (EZ-4, 25.12.2026)
 Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine stimmige Welt mit stimmigen Geschichten, jeder NPC ansprechbar; offene Entscheidungen selbst treffen. Gerüst und Regeln: `docs/welten/ERZAEHLGERUEST.md`.
 
