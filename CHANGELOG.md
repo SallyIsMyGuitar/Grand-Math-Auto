@@ -20,6 +20,12 @@
 - `M08-BRG-01` `loesung-ausgeschlossen`: kein Bruch mit dem Zähler 0 mehr.
 - `node scripts/fachfreigabe.mjs <neuer-ordner> --buch` erzeugt die Prüfvorlage dieser Aufgaben.
 
+## Unveröffentlicht – Ankleidezimmer für die Spielfigur (KS-1, 25.12.2026)
+- Die Figurenauswahl ist jetzt ein Ankleidezimmer mit Kleiderschrank und Spiegel. Sieben Reiter zeigen jedes Teil direkt an der eigenen Figur; neu sind Kopfbedeckungen, Brillen, Muster, Schal und Co., Rückenteile, Hosenschnitte, zwölf fertige Looks und „Rückgängig“.
+- Elf besondere Teile lassen sich freispielen, zum Beispiel der Zauberhut mit der ersten Spezialmission. Antippen zeigt sie kurz an der Figur und nennt die Bedingung; im Spiel meldet eine Einblendung neue Teile.
+- Behoben: Beim Neubeginn ließ sich die Figurenauswahl nicht mit der Tastatur bedienen, weil die Weltenauswahl dahinter den Fokus zurückholte.
+- Zubehör ist in der Welt, auf dem Fahrrad und im Spielstandscode dabei. Alte Codes bleiben gültig; mit Zubehör ist der Code mindestens 32 Zeichen lang.
+
 ## Unveröffentlicht – Aufräumen: Dokumentation nach docs/ (AU-3, 25.12.2026)
 - 32 Markdown-Dateien liegen jetzt in thematischen Ordnern unter `docs/`, acht bleiben im Wurzelverzeichnis (Übersicht in `README.md`). Verweise in Doku und Code-Kommentaren sind angepasst; Einträge in Changelog und Entscheidungsregister nennen weiter die Namen ihrer Zeit.
 - Entscheidungen und Changelog bis 14.12.2026 stehen unverändert in `docs/archiv/`.

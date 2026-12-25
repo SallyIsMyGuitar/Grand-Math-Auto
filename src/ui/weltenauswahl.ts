@@ -64,12 +64,16 @@ export class Weltenauswahl {
   /** Vorheriger `inert`-Zustand der gesperrten Geschwister (Spiel, HUD) während der modalen Auswahl. */
   private gesperrt: { el: HTMLElement; inert: boolean }[] = [];
   private readonly onKeydown = (e: KeyboardEvent): void => {
-    if (e.key === 'Tab' && this.sichtbar) this.fokusfalle(e);
+    if (e.key === 'Tab' && this.sichtbar && !this.imFensterDarueber(e.target)) this.fokusfalle(e);
   };
   private readonly onFocusin = (e: FocusEvent): void => {
     // Fokus, der auf anderem Weg (Zeiger, Skript, Browser) außerhalb landet, geht an die Auswahl zurück.
-    if (this.sichtbar && e.target instanceof Node && !this.bereich.contains(e.target)) this.start.focus({ preventScroll: true });
+    if (this.sichtbar && e.target instanceof Node && !this.bereich.contains(e.target) && !this.imFensterDarueber(e.target)) this.start.focus({ preventScroll: true });
   };
+  /** KS-1: Die Figurenauswahl liegt beim Neubeginn über der Weltenauswahl und verwaltet ihren Fokus selbst. */
+  private imFensterDarueber(ziel: EventTarget | null): boolean {
+    return ziel instanceof Element && !this.root.contains(ziel) && ziel.closest('[aria-modal="true"]') !== null;
+  }
 
   /** `onWelt`: eine wählbare Welt wurde gewählt (Maus, Touch, Enter oder Leertaste). */
   constructor(

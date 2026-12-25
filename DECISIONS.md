@@ -704,3 +704,13 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | BU-4 | **Umgesetzt, fachlich abgenommen (BU-F1):** Anwendungen für Wurzelburg, Familie `M09-ANW-01` mit neun Varianten. Alle Zahlen sind so gewählt, dass sie ohne Taschenrechner aufgehen; bei Radumdrehungen gilt π ≈ 22/7. | `buchabgleich/anwendungen.ts`, `zusatzAufgaben.ts` |
 | BU-5 | **Umgesetzt, fachlich abgenommen (BU-F1):** Rückwärts rechnen und Alltag, Familien `M05-RUE-01`, `M05-ALT-01`, `M06-ALT-01` und `M07-RUE-01` mit 16 Varianten. Uhrzeiten werden in zwei Feldern (Stunden, Minuten) eingegeben. Auf Stufe 3 in Zahlenheim gelten `kontostand-am-anfang`, `spaetestens-losgehen` und `rabatt-auf-rabatt` als vernetzend. | `buchabgleich/rueckwaerts.ts`, `stufenRecipes.ts`, `zusatzAufgaben.ts` |
 | BU-F1 | Game Director am 25.12.2026 zu den offenen Vorlagen: „alles abgenommen“. Fachlich abgenommen sind damit die 71 Varianten der 13 neuen Familien aus der Prüfvorlage (BU-1 bis BU-5) und die Korrekturen BU-E2. Der Status der Kompetenzen in den Lehrplandateien ändert sich dadurch nicht. | Prüfvorlage `pruefvorlage-alle-pakete.pdf` |
+
+## Ankleidezimmer (KS, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| KS-A1 | Auftrag des Game Directors vom 25.12.2026: das Menü ausbauen, in dem man seine Figur individualisiert; „entscheide alles du, überrasche mich“, optisch passend zum Spiel. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
+| KS-E1 | Zubehör über die Grundfigur (FA-E1) hinaus: Kopf, Brille, Muster, Hals, Rücken, Hosenschnitt und eine gemeinsame Zubehörfarbe. Gezeichnet im glatten Stil mit Palette v2; Oberteilfarben bleiben der Spielfigur vorbehalten. | `src/scenes/glatt/figurZubehoer.ts` |
+| KS-E2 | Elf besondere Teile werden durch Fortschritt freigespielt, der Rest ist sofort frei. Reine Zierde, keine Fähigkeiten (N24 gilt weiter). Abgeleitet statt gespeichert; verschlossene Teile kann man kurz anprobieren. | `src/progress/kleidung.ts` |
+| KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
+| KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
+| KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
