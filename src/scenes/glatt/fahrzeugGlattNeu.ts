@@ -60,6 +60,10 @@ function person(c: Zeichenflaeche, x: number, y: number, breite: number, griffX:
     linien(c, farbe, dicke, [x, y - breite / 2 + 2, griffX, y - griffY], [x, y + breite / 2 - 2, griffX, y + griffY]);
   }
   teil(c, x - 4, y - breite / 2, 7.5, breite, 3.6, f.jacke);
+  if (f.ruecken) {
+    rund(c, x - 5.9, y - 3.4, 4.2, 6.8, 1.4);
+    flaeche(c, f.ruecken);
+  }
   c.beginPath();
   c.arc(x + 0.8, y, 3.8, 0, Math.PI * 2);
   const g = c.createLinearGradient(x - 3, y - 4, x + 4, y + 4);
@@ -67,6 +71,13 @@ function person(c: Zeichenflaeche, x: number, y: number, breite: number, griffX:
   g.addColorStop(0.5, f.haare[1]);
   g.addColorStop(1, f.haare[0]);
   flaeche(c, g);
+  if (f.hut) {
+    const { farbe, krempe } = f.hut;
+    if (krempe > 0) scheibenrund(c, x + 0.8, y, 3.8 + krempe, farbe[1]);
+    c.beginPath();
+    c.arc(x + 0.8, y, krempe > 0 ? 3 : 3.8, 0, Math.PI * 2);
+    flaeche(c, quer(c, y - 3.8, y + 3.8, farbe));
+  }
   if (!f.muetze) return;
   c.beginPath();
   c.ellipse(x + 4.4, y, 1.5, 2.8, 0, -Math.PI / 2, Math.PI / 2);

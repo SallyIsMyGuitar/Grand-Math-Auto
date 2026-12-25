@@ -16,7 +16,8 @@ import { Minimap } from './minimap';
 import { portraitFor } from './portraits';
 import { OFL_PRESS_START_2P_URL } from './lizenzen';
 import { WELTENAUSWAHL_EREIGNIS } from './weltenauswahl';
-import { FIGUR_EREIGNIS } from './figurenauswahl';
+import { FIGUR_EREIGNIS, kleidungName } from './figurenauswahl';
+import { neuFrei } from '../progress';
 import { stilWahl } from '../scenes/glatt/stil';
 import { spielNeuBeginnen } from './neuBeginnen';
 import { Einblendungen, einblendungenFuer, SICHERN_HINWEIS, type Einblendung } from './einblendungen';
@@ -335,8 +336,14 @@ export class Hud {
       const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
       this.listen(buchKnopf, 'click', () => this.openBook());
       this.cleanups.push(() => this.buch?.destroy());
+      let kleidungStand = this.progress.state;
       this.cleanups.push(
-        this.progress.onChange((_s, events) => einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id))),
+        this.progress.onChange((s, events) => {
+          einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id));
+          // KS-1: freigespielte Kleidung; nicht beim Laden eines Codes (ohne Ereignisse) und nur, wo die Figur wählbar ist.
+          if (events.length > 0 && stilWahl() === 'glatt') einblendungen.zeigen(neuFrei(kleidungStand, s).map((b) => ({ text: `Neu für deine Figur: ${kleidungName(b)}`, zusatz: 'Im Menü unter „Figur ändern“' })));
+          kleidungStand = s;
+        }),
         () => einblendungen.destroy(),
       );
       // EA-1: Aufträge melden den Abschluss noch in der Ergebnisübersicht; die Animation startet nach „Weiterspielen“.

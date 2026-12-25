@@ -727,3 +727,13 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | ID | Entscheidung | Folge |
 |---|---|---|
 | VB-1 | Auftrag des Game Directors: Versionen heißen `JJJJ.MM.TT`; bei mehreren Veröffentlichungen an einem Tag kommt `-a`, `-b`, `-c` … dazu. **Ersetzt ST-5** (`1.0.0-rc.1`, geplante Version 1.0.0). **Auslegung von Claude:** Die erste Veröffentlichung des Tages hat keinen Buchstaben, die zweite `-a`. Es zählen der Start des Pages-Laufs in deutscher Zeit und nur erfolgreiche Läufe. Builds ohne Veröffentlichung zeigen „Entwicklung“. Die erzeugten Abnahmevorschauen nennen keine Version mehr. | `scripts/spielversion.mjs`, `pages.yml`, `vite.config.ts`, `docs/betrieb/RELEASE_CHECKLISTE.md` |
+
+## Ankleidezimmer (KS, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| KS-A1 | Auftrag des Game Directors vom 25.12.2026: das Menü ausbauen, in dem man seine Figur individualisiert; „entscheide alles du, überrasche mich“, optisch passend zum Spiel. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
+| KS-E1 | Zubehör über die Grundfigur (FA-E1) hinaus: Kopf, Brille, Muster, Hals, Rücken, Hosenschnitt und eine gemeinsame Zubehörfarbe. Gezeichnet im glatten Stil mit Palette v2; Oberteilfarben bleiben der Spielfigur vorbehalten. | `src/scenes/glatt/figurZubehoer.ts` |
+| KS-E2 | Elf besondere Teile werden durch Fortschritt freigespielt, der Rest ist sofort frei. Reine Zierde, keine Fähigkeiten (N24 gilt weiter). Abgeleitet statt gespeichert; verschlossene Teile kann man kurz anprobieren. | `src/progress/kleidung.ts` |
+| KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
+| KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
+| KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |

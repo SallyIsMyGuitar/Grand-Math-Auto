@@ -5,10 +5,16 @@
  * ohne Phaser (Unit-Tests). Farben aus Palette v2.
  */
 
+import { KONTUR, fuellen, rund, strich, vieleck, type Zeichenflaeche } from './zeichenhilfe';
+import { frisurUnter, zeichneBrille, zeichneHals, zeichneKopfbedeckung, zeichneMuster, zeichneRueckenHinten, zeichneRueckenVorn, zeichneSchnitt, type Zubehoer } from './figurZubehoer';
+export { rund, type Zeichenflaeche } from './zeichenhilfe';
+
 /** Rahmengröße in Weltpixeln und Auflösungsfaktor der Textur. */
 export const FIGUR_W = 20;
 export const FIGUR_H = 30;
 export const FIGUR_AUFLOESUNG = 4;
+/** KS-1: zusätzlicher Rand der Spielfigur für Hüte, Flügel und Gitarre (oben und je Seite, Weltpixel). */
+export const SPIELER_RAND = { oben: 8, seite: 3 } as const;
 
 export type Richtung = 'o' | 's' | 'w' | 'n';
 export type Frisur = 'kurz' | 'lang' | 'zopf' | 'dutt' | 'locken' | 'seite' | 'muetze' | 'stacheln';
@@ -29,6 +35,8 @@ export interface FigurAussehen {
   schuhe?: string;
   /** FA-1: Körperform; `w` mit schmaleren Schultern und Wimpern. Fehlt = `m`. */
   koerper?: 'm' | 'w';
+  /** KS-1: Zubehör der Spielfigur; fehlt bei allen anderen Figuren. */
+  zubehoer?: Zubehoer;
 }
 
 export interface Pose {
@@ -39,38 +47,8 @@ export interface Pose {
   ruhe: number;
 }
 
-/** Kontur und Schatten (N1, N0). */
-const KONTUR = '#2e2c36';
+/** Bodenschatten (N0). */
 const SCHATTEN = 'rgba(22,20,27,0.28)';
-
-/** Der benötigte Ausschnitt der Canvas-2D-API. */
-export type Zeichenflaeche = Pick<
-  CanvasRenderingContext2D,
-  | 'save' | 'restore' | 'translate' | 'scale' | 'beginPath' | 'closePath' | 'moveTo' | 'lineTo' | 'arc' | 'ellipse' | 'quadraticCurveTo'
-  | 'fill' | 'stroke' | 'fillRect' | 'createLinearGradient'
-> & { fillStyle: string | CanvasGradient | CanvasPattern; strokeStyle: string | CanvasGradient | CanvasPattern; lineWidth: number; lineJoin: CanvasLineJoin; lineCap: CanvasLineCap; globalAlpha: number };
-
-/** Pfad eines Rechtecks mit runden Ecken (auch für die Fahrzeuge). */
-export function rund(c: Zeichenflaeche, x: number, y: number, w: number, h: number, r: number): void {
-  const q = Math.max(0, Math.min(r, w / 2, h / 2));
-  c.beginPath();
-  c.moveTo(x + q, y);
-  c.lineTo(x + w - q, y);
-  c.quadraticCurveTo(x + w, y, x + w, y + q);
-  c.lineTo(x + w, y + h - q);
-  c.quadraticCurveTo(x + w, y + h, x + w - q, y + h);
-  c.lineTo(x + q, y + h);
-  c.quadraticCurveTo(x, y + h, x, y + h - q);
-  c.lineTo(x, y + q);
-  c.quadraticCurveTo(x, y, x + q, y);
-  c.closePath();
-}
-
-const fuellen = (c: Zeichenflaeche, farbe: string | CanvasGradient): void => {
-  c.fillStyle = farbe;
-  c.fill();
-  c.stroke();
-};
 
 /** Schrittphase: Beinversatz und Armschwung je Laufbild (0 und 2 Kontaktstellung, 1 und 3 Durchschwung). */
 const SCHRITT = [1, 0, -1, 0] as const;
@@ -79,7 +57,9 @@ const SCHRITT = [1, 0, -1, 0] as const;
  * Zeichnet eine Figur in den Rahmen (0, 0)–(FIGUR_W, FIGUR_H) in Weltpixeln. Der Aufrufer skaliert die Fläche vorher auf
  * die Texturauflösung. Füße bei y ≈ 28, Mitte bei (10, 15) wie der Anker der Pixel-Sprites.
  */
-export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void {
+export function zeichneFigur(c: Zeichenflaeche, figur: FigurAussehen, p: Pose): void {
+  const z = figur.zubehoer;
+  const a: FigurAussehen = z ? { ...figur, frisur: frisurUnter(z, figur.frisur) } : figur;
   const seite = p.richtung === 'o' || p.richtung === 'w';
   c.save();
   if (p.richtung === 'w') {
@@ -100,10 +80,16 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
   c.fill();
 
   c.translate(0, hub);
+  if (z) zeichneRueckenHinten(c, z, p.richtung, schritt);
   // Beine (FA-1: mit Schuhen als gerundete Kappe am Fußende, seitlich nach vorn verlängert)
   const bein = (x: number, y: number, h: number): void => {
     rund(c, x, y, 3.4, h, 1.4);
-    fuellen(c, a.hose);
+    // KS-1: kurze Hose und Rock zeigen Haut; der Stoff kommt danach (zeichneSchnitt)
+    fuellen(c, z?.schnitt === 'kurz' || z?.schnitt === 'rock' ? a.haut[1] : a.hose);
+    if (z?.schnitt === 'kurz') {
+      rund(c, x - 0.2, y, 3.8, 2.9, 0.8);
+      fuellen(c, a.hose);
+    }
     if (!a.schuhe) return;
     rund(c, seite ? x - 0.2 : x - 0.3, y + h - 2.1, seite ? 4.6 : 4, 2.3, 1.1);
     fuellen(c, a.schuhe);
@@ -122,11 +108,23 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
   g.addColorStop(0, a.jacke[2]);
   g.addColorStop(0.35, a.jacke[1]);
   g.addColorStop(1, a.jacke[0]);
-  if (seite) rund(c, 6, 12.6, 8.4, 9.6, 3.4);
-  else if (weiblich) taille(c);
-  else rund(c, 4.4, 12.6, 11.2, 9.6, 3.6);
+  const rumpf = (): void => {
+    if (seite) rund(c, 6, 12.6, 8.4, 9.6, 3.4);
+    else if (weiblich) taille(c);
+    else rund(c, 4.4, 12.6, 11.2, 9.6, 3.6);
+  };
+  rumpf();
   fuellen(c, g);
-  if (p.richtung === 's') {
+  if (z?.muster) {
+    c.save();
+    c.clip();
+    zeichneMuster(c, z, a.jacke, p.richtung);
+    c.restore();
+    rumpf();
+    c.stroke(); // Kontur über dem Muster
+  }
+  if (z) zeichneSchnitt(c, z, a.hose, p.richtung, schritt);
+  if (p.richtung === 's' && !z?.muster && z?.schnitt !== 'latz') {
     // Reißverschluss/Hemdkante
     c.strokeStyle = a.jacke[0];
     c.lineWidth = 0.7;
@@ -154,6 +152,9 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
     arm(weiblich ? 13.9 : 14.6, -schritt * 0.8);
   }
 
+  if (z) zeichneRueckenVorn(c, z, p.richtung);
+  if (z) zeichneHals(c, z, p.richtung);
+
   // Kopf
   const kx = seite ? 10.6 : 10;
   const ky = 7.4;
@@ -170,6 +171,10 @@ export function zeichneFigur(c: Zeichenflaeche, a: FigurAussehen, p: Pose): void
   zeichneHaare(c, a, p.richtung, kx, ky);
   if (p.richtung === 's') zeichneGesicht(c, a, kx, ky, p.ruhe === 3, 0);
   if (seite) zeichneGesicht(c, a, kx, ky, p.ruhe === 3, 1);
+  if (z) {
+    if (p.richtung !== 'n') zeichneBrille(c, z, p.richtung, kx, ky);
+    zeichneKopfbedeckung(c, z, p.richtung, kx, ky);
+  }
 
   if (a.kennzeichen && p.richtung === 's') zeichneKennzeichen(c, a.kennzeichen, p.ruhe);
   c.restore();
@@ -314,26 +319,6 @@ function zeichneHaare(c: Zeichenflaeche, a: FigurAussehen, r: Richtung, kx: numb
     }
   }
 }
-
-type Punkte = readonly (readonly [number, number])[];
-const pfad = (c: Zeichenflaeche, x: number, y: number, pts: Punkte): void => {
-  c.beginPath();
-  pts.forEach(([a, b], i) => (i === 0 ? c.moveTo(x + a, y + b) : c.lineTo(x + a, y + b)));
-};
-const vieleck = (c: Zeichenflaeche, x: number, y: number, pts: Punkte, farbe: string): void => {
-  pfad(c, x, y, pts);
-  c.closePath();
-  fuellen(c, farbe);
-};
-const strich = (c: Zeichenflaeche, x: number, y: number, pts: Punkte, farbe: string, breite: number): void => {
-  const [w, s] = [c.lineWidth, c.strokeStyle];
-  c.lineWidth = breite;
-  c.strokeStyle = farbe;
-  pfad(c, x, y, pts);
-  c.stroke();
-  c.lineWidth = w;
-  c.strokeStyle = s;
-};
 
 /** Kennzeichen in der rechten Hand (Blick nach Süden); Ruhebild 1 und 2 heben es leicht an. */
 function zeichneKennzeichen(c: Zeichenflaeche, k: Kennzeichen, ruhe: number): void {

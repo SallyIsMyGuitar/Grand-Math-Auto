@@ -87,6 +87,9 @@ export interface FahrerAussehen {
   readonly jacke: Lack;
   readonly haare: Lack;
   readonly muetze: boolean;
+  /** KS-1: Hut von oben (Farbe, Breite der Krempe) und Farbe eines Rückenteils. */
+  readonly hut?: { readonly farbe: Lack; readonly krempe: number };
+  readonly ruecken?: string;
 }
 
 /** Standardfigur: rote Jacke, braunes Haar, Schirmmütze. */

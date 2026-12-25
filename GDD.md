@@ -91,7 +91,7 @@ Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathemati
 - Kurze Textdialoge ohne Sprachausgabe [N65].
 - **Entdeckung:** Der Lehrkräfteeintrag wird bei der ersten Begegnung freigeschaltet und durch mathematische Leistungen vervollständigt [N03]. Unentdeckte Lehrkräfte erscheinen anonym mit Silhouette, Fragezeichen und rätselhaftem Hinweis; Name, Aussehen und genauer Standort bleiben verborgen [N36, N78].
 - **Wiederkehrende Lehrkräfte:** Bekannte Lehrkräfte kehren in größeren Spielwelten zurück, neue kommen hinzu. Aussehen und Persönlichkeit bleiben erhalten, die mathematischen Inhalte werden erweitert. Fortschritt und Spezialmissionen werden je Welt getrennt geführt [N39].
-- **Spielfigur:** Eine Spielfigur, deren Aussehen die Spielerin bzw. der Spieler zusammenstellt (Körperform männlich/weiblich, Frisur, Haut- und Haarfarbe, Farbe von Oberteil, Hose und Schuhen); keine unterschiedlichen Fähigkeiten [N24, FA-E1].
+- **Spielfigur:** Eine Spielfigur, deren Aussehen die Spielerin bzw. der Spieler zusammenstellt (Körperform männlich/weiblich, Frisur, Haut- und Haarfarbe, Farbe von Oberteil, Hose und Schuhen, dazu Zubehör, das teils durch Fortschritt freigespielt wird); keine unterschiedlichen Fähigkeiten [N24, FA-E1, KS-E2].
 
 ## 6. Missionen und Spezialmissionen
 ### 6.1 Missionsablauf

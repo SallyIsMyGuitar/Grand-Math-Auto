@@ -284,6 +284,10 @@ function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean, fa
   // Etwas größer als das Fahrrad, damit die Figur neben den stehenden Figuren (Schrägansicht) nicht zu klein wirkt.
   rund(c, x0 + 5.5, m - b / 2 - 1.4, 8, b + 2.8, 4);
   flaeche(c, quer(c, m - b / 2 - 1.4, m + b / 2 + 1.4, JACKE));
+  if (fahrer.ruecken) {
+    rund(c, x0 + 3.6, m - 3.4, 4.2, 6.8, 1.4);
+    flaeche(c, fahrer.ruecken);
+  }
   c.beginPath();
   c.arc(x0 + 10.5, m, 3.9, 0, Math.PI * 2);
   const g = c.createLinearGradient(x0 + 7, m - 4, x0 + 14, m + 4);
@@ -291,6 +295,17 @@ function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean, fa
   g.addColorStop(0.5, HAARE[1]);
   g.addColorStop(1, HAARE[0]);
   flaeche(c, g);
+  if (fahrer.hut) {
+    const { farbe, krempe } = fahrer.hut;
+    if (krempe > 0) {
+      c.beginPath();
+      c.arc(x0 + 10.5, m, 3.9 + krempe, 0, Math.PI * 2);
+      flaeche(c, farbe[1]);
+    }
+    c.beginPath();
+    c.arc(x0 + 10.5, m, krempe > 0 ? 3.1 : 3.9, 0, Math.PI * 2);
+    flaeche(c, quer(c, m - 3.9, m + 3.9, farbe));
+  }
   if (!fahrer.muetze) return;
   // Schirm der Mütze nach vorn
   c.beginPath();
