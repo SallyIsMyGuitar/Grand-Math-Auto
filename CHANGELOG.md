@@ -46,6 +46,13 @@
 - Fußgänger haben eigene Rollen und geben Hinweise auf die nächste noch nicht gefundene Lehrkraft oder den nächsten unentdeckten Ort, erzählen vom Viertel oder erklären eine Spielregel. In den Welten 2 bis 4 spricht niemand mehr über Zahlenheimer Orte.
 - Zahlenheim: neue Texte für alle 35 Fußgänger, Fußballer, Lehrkräfte, Marktstände und Personen in Gebäuden, mit kleinen Geschichten über mehrere Personen. Erzählgerüst für alle vier Welten in `docs/welten/ERZAEHLGERUEST.md`.
 - Spielstandscode und Aufgaben sind unverändert.
+## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
+- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
+- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
+=======
+## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
+- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
+- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
 
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
