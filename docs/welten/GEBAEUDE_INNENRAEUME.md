@@ -296,7 +296,7 @@ Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht beg
 | Fahrradladen | Zweiradmechanikerin Frau Ritzel | Rund ums Rad | M09-KRE-01, M07-PRO-01 |
 | Radio Wurzelfunk | Moderatorin Frau Durchsage | Zahlen auf Sendung | M08-FKT-01, M09-WKT-01 |
 
-**GO-2 Wohnhäuser.** Nur Gespräche, zwei oder drei Personen je Haus. Die Texte greifen den roten Faden der Welt auf: in Achsenburg den Achsentag und die Baumeisterin Ada Achs, in Wurzelburg das Waldfest zum 1024. Jahresring.
+**GO-2 Wohnhäuser.** Nur Gespräche, zwei oder drei Personen je Haus. Die Texte greifen den roten Faden der Welt auf: in Achsenburg den Achsentag und den verschwundenen Burgtorschlüssel, in Wurzelburg das Waldfest zum 1024. Jahresring.
 
 - Achsenburg: Haus Ursprung (`alt-s-12`), Atelier am Achsenstein (`alt-n-32`), Detektei Lupenrein (`alt-o1-11`), Tüftlerwerkstatt (`bhf-so-22`), Sternguckerhaus (`rand-w1-11`), Familie Karo (`gitter-33-11`), WG Quadratwurzel (`gitter-21-12`), Künstlerwohnung (`park-w-21`), Haus am Weinberg (`rand-o1-11`).
 - Wurzelburg: Haus Jahresring (`alt-no2-12`), Kostümkammer (`alt-so1-12`), Erfinderhaus (`nord-5-12`), Haus der Baumforscherin (`nord-1-12`), Kapitänshaus (`hafen-1-21`), Familie Welle (`hafen-4-12`), Strand-WG (`see-4-23`), Detektei Spürnase (`neu-2-12`), Haus Gleisbett (`neu-6-22`), Schaustellerhaus (`kirmes-ost-11`).

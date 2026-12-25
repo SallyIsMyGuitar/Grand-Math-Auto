@@ -512,6 +512,40 @@ const WEITERE_GEBAEUDE: Readonly<Record<string, readonly [person: string, gast: 
   'rathaus-unten': ['Wenn die Bürgermeisterin zu lange redet, lasse ich die Glocke etwas lauter schlagen. Das ist abgesprochen.', 'Kiek, kiek! (Er dreht den Kopf genau im Takt des Pendels.)'],
   'fliesenhandel-unten': ['Die Leute sagen, das Muster habe eine Bedeutung. Ich lege es nur. Aber ich lächle dabei.', 'Vielleicht hat eine Ente die Raute. Fragen kann man ja mal.'],
   'buehne-unten': ['Der Schlüssel im Stück ist aus Pappe. Den echten wollte uns die Burgführung nicht verraten.', '(Der Drache liegt jetzt in einer Kiste nach Maß. Er wirkt etwas weniger grimmig.)'],
+  // Neue Räume und Wohnhäuser (GO-1, GO-2)
+  zirkelschmiede: ['Der Achsentag ist mein liebster Tag. Nur das Eckige an dieser Stadt bereitet mir Sorgen.', 'Mein Zirkel klemmt. Seitdem sind meine Kreise eher Eier.'],
+  schreibwaren: ['Heute gehen vor allem Lineale. Jemand hat gefragt, ob es sie auch für Kurven gibt.', 'Der Reiter mit den Orten hat noch viele Lücken. Heute schaffe ich mindestens eine.'],
+  kino: ['Letzte Woche saßen zwei Leute auf Platz sieben. Ich habe den Film angehalten, bis das geklärt war.', 'Im Film verschwindet auch ein Schlüssel. Ich sage nur: Achte auf die Dame mit dem Schlüsselbund.'],
+  schneiderei: ['Die Kostüme fürs Theater sind von mir. Der Umhang der Burgvögtin hat vierzehn Taschen, alle leer.', 'Vielleicht passt der Schlüssel zu meinem alten Fahrradschloss. Das wäre auch schön.'],
+  toepferei: ['Zum Achsentag forme ich kleine Achsensteine. Sie wackeln, aber sie kommen von Herzen.', 'Mein erster Krug steht im Regal ganz hinten. Man sagt, er sei eine Vase. Oder ein Hut.'],
+  reisebuero: ['Beliebt ist auch die Fahrt ans Meer nach Wurzelburg. Klara Lot ist den Weg noch zu Fuß gegangen.', 'Ich habe den Bauleuten dort eine Postkarte versprochen. Von weiter vorne.'],
+  modellbahn: ['Sogar der Achsenstein ist dabei, so groß wie ein Reiskorn. Klappern tut er bei uns nicht.', 'Ich bin auch im Modell, am Bahnsteig. Dort bin ich endlich einmal pünktlich.'],
+  stellwerk: ['Einmal ist der Zug wirklich fast im Weinberg gelandet. Die Trauben waren sehr beeindruckt.', 'Heute winke ich jedem Zug. Bisher hat einer zurückgehupt.'],
+  imkerei: ['Am Achsentag bekommen die Bienen frei. Sie haben sich entschieden, trotzdem zu arbeiten.', 'Eine Biene hat Herrn Gerade überholt, in lauter Schleifen. Das hat ihn schwer getroffen.'],
+  limonade: ['Das neue Getränk heißt „Achsensprudel“. Es blubbert nach oben und nach rechts.', 'Ich prüfe jede Flasche einzeln. Hicks. Entschuldigung. Jede.'],
+  feuerwehr: ['Zum Achsentag stehen wir am Lagerfeuer im Burghof bereit. Vor allem wegen der Bratwurst.', 'Die Katze sitzt heute wieder oben. Ich glaube, sie mag unsere Leiter.'],
+  tierarzt: ['Traubi aus dem Weinberg hat Bauchweh. Die Behandlung lautet: drei Tage keine Trauben.', 'Der Trichter kommt bald ab. Bello hat sich aber schon daran gewöhnt, dass alle lächeln.'],
+  spielecafe: ['Das große Schach am Wasserturm hat noch kein Ende gefunden. Wir wetten hier auf nächsten Sommer.', 'Ich verliere gern. So lernt man, wie die anderen gewinnen.'],
+};
+
+/** Folgesätze in den Wohnhäusern (`npc-ab-haus-<name>`), in der Reihenfolge der Personen. */
+const WEITERE_HAEUSER: Readonly<Record<string, readonly string[]>> = {
+  ursprung: ['Die Mitte hebe ich für den Achsenstein auf. Er hat sich noch nie beschwert.', 'Früher haben wir am Burgtor geklopft. Heute gehen alle einfach hinein. Das Klopfen fehlt mir ein wenig.', 'Beim Umzug darf ich nicht rennen. Quadrate rollen nicht, sagt Mama.'],
+  atelier: ['Das Schwierigste ist die Schnur in ihrer Hand. Sie passt nicht ganz auf das Bild.', 'Jetzt juckt es am Ohr. Klara Lot hatte es bestimmt leichter.'],
+  spurensuche: ['Eine Spur führt in die Bibliothek, eine in die Kirche. Und beide führen zu einem Stein. Mehr sage ich nicht.', 'In mein Heft habe ich geschrieben: „Stein klappert.“ Dreimal unterstrichen.'],
+  tueftlerin: ['Als Nächstes baue ich einen Wecker, der nur an geraden Tagen klingelt. An den anderen schlafe ich.', 'Die Katze ist wieder da. Sie hat jetzt auf den Knopf gedrückt.'],
+  sternguckerin: ['Nachts sehe ich bis zum Meer bei Wurzelburg. Dort blinkt etwas, alle paar Sekunden. Kein Stern, sagt Jannis.', 'Das Blinken ist der Leuchtturm. Aber Oma nennt ihn trotzdem Stern, und ich lasse sie.'],
+  karo: ['Emil sucht im Kleiderschrank. Da ist der Schlüssel nicht. Glaube ich.', 'Ich habe im Kleiderschrank einen Keks gefunden. Die Suche hat sich gelohnt.', 'Den Spielschlüssel habe ich vorhin aus der Suppe geholt. Psst, sie sollen noch ein bisschen suchen.'],
+  wg: ['Heute wäre Malte dran. Malte sagt, Ole wäre dran. Ole sagt, ich hätte ein schönes Lächeln.', 'Das letzte Stück Pizza hatte einen sehr großen Nenner. Man konnte es kaum sehen.', 'Beim ersten Mal habe ich den Code nicht aufgeschrieben. Beim zweiten Mal den Zettel mitgewaschen.'],
+  schauspielerin: ['Die Schwester im Stück bin ich, der Bote auch und der Baum. Als Baum bekomme ich den meisten Applaus.', 'Heute habe ich aus Versehen zu laut geflüstert. Das Publikum hat meinen Text mitgesprochen.'],
+  weinberg: ['Zum Saft hat sie immer gelächelt und gefragt, ob man Mauern auch leise öffnen kann. Seltsame Frau, sehr nett.', 'Ich zähle die Stufen jedes Mal nach. Einmal waren es einundachtzig, da habe ich eine doppelt genommen.'],
+};
+
+/** Folgesätze der Streckenposten (`belohnung:achsenburg-<spiel>`). */
+const WEITERE_POSTEN: Readonly<Record<string, readonly string[]>> = {
+  ballonjagd: ['Ich habe jetzt Knoten geübt. Der Wind leider auch.'],
+  traubenlese: ['Herr Gerade wollte die Kisten in einer Linie aufstellen. Der Berg war dagegen.'],
+  huetchenkurs: ['Die Hütchen habe ich heute früh gerade gerückt. Bitte lass sie wenigstens einmal so stehen.'],
 };
 
 /** Sätze nach einer erledigten Begebenheit (`beg:<id>`). */
@@ -534,6 +568,8 @@ export const ACHSENBURG_GESPRAECHE: WeltGespraeche = {
   weitere: Object.fromEntries([
     ...Object.entries(WEITERE_LEHRKRAEFTE).map(([id, saetze]) => [`achsenburg-${id}`, saetze]),
     ...Object.entries(WEITERE_GEBAEUDE).flatMap(([id, [person, gast]]) => [[`npc-ab-${id}`, [person]], [`npc-ab-${id}-gast`, [gast]]]),
+    ...Object.entries(WEITERE_HAEUSER).flatMap(([name, saetze]) => saetze.map((satz, i) => [`npc-ab-haus-${name}${i === 0 ? '' : `-${i + 1}`}`, [satz]])),
+    ...Object.entries(WEITERE_POSTEN).map(([id, saetze]) => [`belohnung:achsenburg-${id}`, saetze]),
     ...Object.entries(WEITERE_BEGEBENHEITEN).map(([id, saetze]) => [`beg:${id}`, saetze]),
   ]),
   lehrkraefte: Object.fromEntries(Object.entries(LEHRKRAEFTE).map(([id, text]) => [`achsenburg-${id}`, mitKoordinaten(text)])),
