@@ -103,6 +103,8 @@ export interface Statist {
   readonly look: number;
   /** Kind: etwas kleiner gezeichnet. */
   readonly kind?: true;
+  /** Schon im Bild der Kulisse gemalt (Leute in Buden und Wagen): keine eigene Figur, aber ansprechbar. */
+  readonly gemalt?: true;
   readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne' | 'helm' | 'ritterhelm';
 }
 

@@ -36,6 +36,17 @@
 - Hinweise auf alle 16 Lehrkräfte und 22 Orte nennen deren Stadtkoordinate. Sie kommt aus der Karte und ist per Test geprüft.
 - Lehrkräfte, Personen in Gebäuden und Personen der Begebenheiten haben weitere Sätze; vier Begrüßungen von Lehrkräften und die Texte vieler Gäste sind überarbeitet. Aufgaben und Spielstandscode sind unverändert.
 
+## Unveröffentlicht – Sprechende Figuren in Termstadt (EZ-T, 25.12.2026)
+- Neue Texte für alle Personen der Stadt: 37 Fußgänger, 185 Personen auf Plätzen, Volksfest, Bahnsteig, Strand, Baustelle, Hafen und Burg, dazu Fußballspiel und Folgesätze für Lehrkräfte, Personen in Gebäuden und Begebenheiten. Die bisherigen Begrüßungen bleiben.
+- Auch die gemalten Leute in Buden, Kiosk, Imbiss, Eiswagen und auf dem Hochsitz sind ansprechbar.
+- Kleine Geschichten über mehrere Personen: die dritte Strophe, die Kiste mit dem x, die Lampions, der linke Stiefel und Haus Nummer x. Spielstandscode und Aufgaben sind unverändert.
+
+## Unveröffentlicht – Sprechende Figuren in Zahlenheim, Gespräche je Welt (EZ-1, EZ-2, 25.12.2026)
+- Jede Person ist ansprechbar, auch Festbesuch, Marktleute und andere Personen mit festem Platz in den Welten 2 bis 4. Wer jemanden noch einmal anspricht, hört den nächsten Satz.
+- Fußgänger haben eigene Rollen und geben Hinweise auf die nächste noch nicht gefundene Lehrkraft oder den nächsten unentdeckten Ort, erzählen vom Viertel oder erklären eine Spielregel. In den Welten 2 bis 4 spricht niemand mehr über Zahlenheimer Orte.
+- Zahlenheim: neue Texte für alle 35 Fußgänger, Fußballer, Lehrkräfte, Marktstände und Personen in Gebäuden, mit kleinen Geschichten über mehrere Personen. Erzählgerüst für alle vier Welten in `docs/welten/ERZAEHLGERUEST.md`.
+- Spielstandscode und Aufgaben sind unverändert.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.

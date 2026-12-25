@@ -53,7 +53,18 @@ Kleine Geschichten entstehen über **mehrere Personen**: Einer vermisst etwas, e
 - Der Fortschritt bleibt nur mit dem Code aus „Spielstand sichern“ erhalten.
 - Das Meisterabzeichen gibt es für alle Lehrkräfte, Sterne, Spezialmissionen und besonderen Orte einer Stadt.
 
-## 5. Technik
+## 5. Zahlenheim: Geschichten über mehrere Personen (EZ-2)
+
+| Geschichte | Wer erzählt | Auflösung |
+|---|---|---|
+| „Stadtfets“ | Druckerei, Laden, Radiosender, Rathaus, Herr Komma, Passanten | Neu gedruckt; die falschen Plakate sind Einpackpapier |
+| Kater Kasimir | Nachbarin in der Scheune sucht ihn; Bäckerei, Bibliothek, Stall, Anglerhütte, Sporthalle, Feuerwehr, Pfarrhaus, Käsestand | Er isst überall und hat überall einen anderen Namen |
+| Der gestreifte Schal | Fahrgast, Busfahrerin, Rathaus, Radiosender, Passant | Disponent Herr Takt trägt ihn |
+| Klappern am Bahndamm | Passanten, Feuerwehr, Autowerkstatt, Tankstelle, Vogelkundler | Herr Rost baut in der Alten Werkstatt eine Seifenkiste |
+| Derby gegen Termstadt | Fußballer, Vereinsheim, Getränkemarkt, Frau Zufall | Bleibt offen, es ist erst am Sonntag |
+| Klara Lot | Heimatforscher Herr Frost weiß am meisten; Kirche, Bibliothek, Post, Stoffstand, Försterhütte | „Sie zog weiter nach Termstadt“ |
+
+## 6. Technik
 
 - `src/characters/gespraeche/typen.ts`: `Rolle { name, saetze }` und `WeltGespraeche`. **Je Welt eine Datendatei** (`zahlenheim.ts`, `termstadt.ts`, `achsenburg.ts`, `wurzelburg.ts`).
 - `fussgaenger`: Fußgänger n erhält Rolle n. Bei jedem Ansprechen der Reihe nach: eigener Satz, Hinweis auf die nächste noch nicht gefundene Lehrkraft oder den nächsten unentdeckten Ort (`lehrkraefte`, `orte`), ein Satz über das Viertel (`viertel`), dann der nächste eigene Satz.

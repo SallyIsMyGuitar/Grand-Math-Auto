@@ -210,7 +210,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - Fußgänger sind **keine regulären mathematischen Auftraggeber**; Lehrkräfte bleiben die regulären Auftraggeber [N20, D26].
 - Keine komplexe Lebenssimulation, keine Verletzungen, keine Gewaltmechaniken [N19, N56].
 - Dialoge sind kurze Textdialoge ohne Sprachausgabe [N65, Z67].
-- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar mit 40 freigegebenen Sätzen, darunter Ortshinweise (LW-6, L-E13). Einzelheiten: `docs/welten/LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
+- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar, seit EZ-2 mit eigenen Rollen, mehreren Sätzen und Hinweisen auf noch nicht Gefundenes (`ERZAEHLGERUEST.md`). Einzelheiten: `docs/welten/LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
 - Z23–Z29 präzisieren N19 („einzelne einfache Fußgänger“, „Dialoge hauptsächlich mit Lehrkräften“) für Zahlenheim.
 
 ## 12. Entdeckungen
