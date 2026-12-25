@@ -1,7 +1,7 @@
 // KS-1: Freispielbare Teile der Spielfigur. Reine Zierde ohne Wirkung auf das Spiel (N24). Ob ein Teil frei ist, folgt allein
 // aus dem Fortschritt und wird nicht gespeichert (wie Rang und Meisterabzeichen).
 
-import { BELOHNUNGSSPIELE } from './belohnung';
+import { ALLE_BELOHNUNGEN } from './belohnung';
 import { ALLE_WAHLFELDER, wahlWert, type AusstattungFeld, type FigurWahl, type WahlFeld } from './figur';
 import { meisterAnzahl, type ProgressState } from './model';
 import { RANKS } from './ranks';
@@ -18,7 +18,7 @@ export interface Bedingung {
 const spezial = (s: ProgressState): number => Object.values(s.teachers).filter((t) => t.special).length;
 const sterne = (s: ProgressState): number => Object.values(s.teachers).reduce((n, t) => n + t.stars.filter(Boolean).length, 0);
 const begebenheiten = (s: ProgressState): number => s.begebenheiten?.length ?? 0;
-const besteMedaille = (s: ProgressState): number => Math.max(0, ...BELOHNUNGSSPIELE.map((id) => s.medaillen?.[id] ?? 0));
+const besteMedaille = (s: ProgressState): number => Math.max(0, ...ALLE_BELOHNUNGEN.map((id) => s.medaillen?.[id] ?? 0));
 const TUEFTLER = RANKS[4]!;
 
 export const BEDINGUNGEN: readonly Bedingung[] = [
