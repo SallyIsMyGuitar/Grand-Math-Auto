@@ -12,7 +12,7 @@ import { BLOCK_WELTEN, WELT_LISTEN, weltBegonnen, decodeProgress, rankFor, starC
 import { MAP_REGISTRY, type MapEntry } from '../world/maps';
 import { WELT_IDS, type WeltId } from '../world/welten';
 import { tonSchalter } from '../ton/bedienung';
-import { PORTRAETS } from './portraits';
+import { portraitFor } from './portraits';
 
 /** Ereignis, mit dem das Pausemenü die Rückkehr zur Weltenauswahl anfordert (auf der HUD-Wurzel, sprudelnd). */
 export const WELTENAUSWAHL_EREIGNIS = 'gma:weltenauswahl';
@@ -162,6 +162,7 @@ export class Weltenauswahl {
       }
       this.bestaetigung = null;
       store.replace(r.state);
+      this.lehrkraefteAktualisieren();
       this.onGeladen();
       const rang = rankFor(r.state.xp);
       const weitere = BLOCK_WELTEN.filter((w) => weltBegonnen(r.state, w));
@@ -180,6 +181,22 @@ export class Weltenauswahl {
       () => form.removeEventListener('submit', absenden),
       () => eingabe.removeEventListener('input', eingabeGeaendert),
     );
+  }
+
+  /** LP-2: gefundene Lehrkräfte farbig, noch unbekannte grau; der Stand folgt dem Fortschritt der Sitzung. */
+  private lehrkraefteAktualisieren(): void {
+    const stand = this.fortschritt?.state;
+    if (!stand) return;
+    for (const w of WELTEN) {
+      const knopf = this.root.querySelector<HTMLElement>(`[data-testid="${w.id}"]`)!;
+      const reihe = knopf.querySelector<HTMLElement>('[data-testid="wa-lehrkraefte"]');
+      if (!reihe) continue;
+      const { teachers } = WELT_LISTEN[w.welt];
+      const gefunden = teachers.filter((id) => stand.teachers[id].found);
+      for (const id of teachers) reihe.querySelector<HTMLElement>(`[data-lehrkraft="${id}"]`)!.dataset['gefunden'] = stand.teachers[id].found ? 'ja' : 'nein';
+      reihe.querySelector('.wa-lehrkraefte-text')!.textContent = lehrkraftText(gefunden.length, teachers.length);
+      knopf.setAttribute('aria-label', `${kartenName(w)}. ${lehrkraftText(gefunden.length, teachers.length)}`);
+    }
   }
 
   /** Schließt das Formular; Bestätigung und Meldung verfallen, der eingegebene Code bleibt stehen. */
@@ -206,6 +223,7 @@ export class Weltenauswahl {
   zeigen(): void {
     if (this.zerstoert) return;
     if (this.root.hidden) this.hintergrundSperren(true);
+    this.lehrkraefteAktualisieren();
     this.root.hidden = false;
     this.start.focus({ preventScroll: true });
   }
@@ -260,15 +278,18 @@ export class Weltenauswahl {
   }
 }
 
+const lehrkraftText = (gefunden: number, gesamt: number): string => `${gefunden} von ${gesamt} Lehrkräften gefunden`;
+
 /**
- * WA-1: Porträtreihe der Lehrkräfte von Zahlenheim auf der spielbaren Karte (O-5, gleiche Bilder wie im Dialog).
- * Rein dekorativ: der Name der Welt steht im aria-label der Karte, die Bilder sind ausgeblendet.
+ * LP-2 (vorher WA-1 nur für Zahlenheim): Porträts der Lehrkräfte dieser Welt, gleiche Bilder wie im Dialog. Zuerst sind
+ * alle grau; `lehrkraefteAktualisieren` setzt den Stand. Die Bilder sind dekorativ, die Zahl steht auch im aria-label.
  */
-function lehrkraftReihe(): string {
-  const bilder = Object.values(PORTRAETS)
-    .map((src) => `<img class="wa-portraet" src="${src}" alt="" width="32" height="32" draggable="false" />`)
+function lehrkraftReihe(welt: WeltId): string {
+  const { teachers } = WELT_LISTEN[welt];
+  const bilder = teachers
+    .map((id) => `<img class="wa-portraet" data-lehrkraft="${id}" data-gefunden="nein" src="${portraitFor(id) ?? ''}" alt="" width="32" height="32" draggable="false" />`)
     .join('');
-  return `<span class="wa-lehrkraefte" data-testid="wa-lehrkraefte" aria-hidden="true"><span class="wa-lehrkraefte-text">Hier warten deine Lehrkräfte</span><span class="wa-portraets">${bilder}</span></span>`;
+  return `<span class="wa-lehrkraefte" data-testid="wa-lehrkraefte" aria-hidden="true"><span class="wa-lehrkraefte-text">${lehrkraftText(0, teachers.length)}</span><span class="wa-portraets">${bilder}</span></span>`;
 }
 
 const STATUS: Readonly<Record<WeltEintrag['stand'], { text: string; klasse: string }>> = {
@@ -276,6 +297,8 @@ const STATUS: Readonly<Record<WeltEintrag['stand'], { text: string; klasse: stri
   begehbar: { text: 'Erkunden', klasse: 'wa-status-spielen' },
   arbeit: { text: 'In Arbeit', klasse: 'wa-status-arbeit' },
 };
+
+const kartenName = (w: WeltEintrag): string => `Welt ${w.nummer}: ${w.umfang}. ${w.stand === 'begehbar' ? 'Erkunden, noch ohne Aufträge' : STATUS[w.stand].text}`;
 
 export function karte(w: WeltEintrag): string {
   const offen = w.stand !== 'arbeit';
@@ -285,7 +308,7 @@ export function karte(w: WeltEintrag): string {
   return `
             <li class="wa-eintrag">
               <button type="button" class="wa-karte${offen ? '' : ' wa-karte-platzhalter'}" data-testid="${w.id}"
-                ${offen ? '' : 'disabled aria-disabled="true"'} aria-label="Welt ${w.nummer}: ${w.umfang}. ${w.stand === 'begehbar' ? 'Erkunden, noch ohne Aufträge' : text}">
+                ${offen ? '' : 'disabled aria-disabled="true"'} aria-label="${kartenName(w)}">
                 <span class="wa-bild wa-bild-${w.nummer}" aria-hidden="true"></span>
                 <span class="wa-text">
                   <span class="wa-nummer">Welt ${w.nummer}</span>
@@ -293,7 +316,7 @@ export function karte(w: WeltEintrag): string {
                   <span class="wa-karte-ort">${w.karte ?? 'noch nicht verfügbar'}</span>
                   ${zusatz}
                 </span>
-                ${w.welt === 'zahlenheim' ? lehrkraftReihe() : ''}
+                ${w.stand === 'spielbar' ? lehrkraftReihe(w.welt) : ''}
                 <span class="wa-status ${klasse}">${text}</span>
               </button>
             </li>`;

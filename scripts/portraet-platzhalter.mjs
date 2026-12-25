@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * PP-1 – Platzhalter-Porträts der zwölf neuen Lehrkräfte aus Termstadt, Achsenburg und Wurzelburg (128 × 128, nur
- * Palette v2, ohne KI-Bildquelle, deterministisch). Haar, Haut, Jacke, Frisur und Kennzeichen folgen der Spielfigur
- * (`LEHRKRAFT_AUSSEHEN` in src/scenes/glatt/figurAussehen.ts). Alle Figuren sind fiktiv (N05).
+ * Porträts aller 20 Lehrkräfte in einem gemeinsamen Zeichenstil (128 × 128, nur Palette v2, ohne KI-Bildquelle,
+ * deterministisch): PP-1 die zwölf aus Termstadt, Achsenburg und Wurzelburg, LP-1 die acht aus Zahlenheim. Haar, Haut,
+ * Jacke, Frisur und Kennzeichen folgen der Spielfigur (`LEHRKRAFT_AUSSEHEN` in src/scenes/glatt/figurAussehen.ts), bei
+ * Zahlenheim zusätzlich den früheren Porträts (O-5, R-08), damit die Personen erkennbar bleiben. Alle Figuren sind
+ * fiktiv (N05).
  *
  * Aufruf: node scripts/portraet-platzhalter.mjs <neuer ordner außerhalb des Repositorys>
- * Schreibt zh_por_<id>_v0.png und uebersicht.png. Übernahme nach art/portraet/ und als Byte-Kopie nach art/atlas/ von
- * Hand (GR-54). „v0“ heißt Platzhalter; ein endgültiges Porträt kommt als v1 und ersetzt den Eintrag in portraits.ts.
+ * Schreibt zh_por_<id>_v0.png (PP-1), zh_por_<id>_v2.png (Zahlenheim) und uebersicht.png. Übernahme nach
+ * art/portraet/ und als Byte-Kopie nach art/atlas/ von Hand (GR-54).
  */
 import { join } from 'node:path';
 import { Img } from './assets/lib/image.mjs';
@@ -74,8 +76,22 @@ class Blatt {
 const GRAU = ['N4', 'N5', 'N6'], SCHWARZ = ['N0', 'N1', 'N2'], BRAUN = ['E1', 'E2', 'E3'], ROT = ['R1', 'R2', 'R3'], BLOND = ['E3', 'E4', 'N7'];
 const HELL = ['H3', 'H4', 'N7'], MITTEL = ['H2', 'H3', 'H4'], DUNKEL = ['H1', 'H2', 'H3'];
 
-/** b: Kopfbreite, k: Kinnbreite; ausschnitt: 'hemd' | 'rund' | 'krawatte' | 'schal'. */
+/**
+ * b: Kopfbreite, k: Kinnbreite; ausschnitt: 'hemd' | 'rund' | 'krawatte' | 'schal' | 'schuerze' | 'kragen'; aermel: eigene
+ * Ärmelfarbe (Weste); schlips: Farben der Krawatte; braue: 'streng' | 'skeptisch'.
+ */
+const ZAHLENHEIM = {
+  'herr-ziffer': { jacke: ['W1', 'A4', 'W3'], haar: SCHWARZ, haut: HELL, frisur: 'seite', zeichen: 'tafel', brille: 'eckig', mund: 'laecheln', ausschnitt: 'hemd' },
+  'frau-bruchmann': { frau: true, jacke: ['R3', 'A6', 'A1'], haar: BRAUN, haut: HELL, frisur: 'dutt', zeichen: 'pizza', brille: 'eckig', mund: 'laecheln', ausschnitt: 'schuerze' },
+  'herr-komma': { jacke: ['G2', 'G3', 'G4'], aermel: ['N6', 'N7', 'N8'], haar: GRAU, haut: HELL, frisur: 'kurz', zeichen: 'preisschild', brille: 'eckig', alt: true, mund: 'laecheln', ausschnitt: 'hemd', b: 21, k: 13 },
+  'frau-mass': { frau: true, jacke: ['E2', 'E4', 'N7'], haar: ROT, haut: MITTEL, frisur: 'zopf', zeichen: 'massband', brille: 'rund', mund: 'laecheln', ausschnitt: 'rund' },
+  'herr-winkel': { jacke: ['N2', 'A5', 'A7'], haar: GRAU, haut: HELL, frisur: 'seite', zeichen: 'geodreieck', brille: 'eckig', alt: true, mund: 'schmal', braue: 'streng', ausschnitt: 'krawatte', schlips: ['N0', 'N1', 'N2'], b: 18 },
+  'frau-kubik': { frau: true, jacke: ['B1', 'B2', 'B3'], haar: BLOND, haut: HELL, frisur: 'dutt', zeichen: 'kiste', brille: 'rund', mund: 'laecheln', ausschnitt: 'rund' },
+  'herr-unbekannt': { jacke: ['N0', 'B1', 'B2'], haar: SCHWARZ, haut: MITTEL, frisur: 'wirr', zeichen: 'fragekarte', brille: 'eckig', mund: 'schmal', braue: 'skeptisch', ausschnitt: 'kragen', k: 11 },
+  'frau-zufall': { frau: true, jacke: ['R2', 'A7', 'N8'], haar: BLOND, haut: MITTEL, frisur: 'locken', zeichen: 'wuerfel', mund: 'lachen', ausschnitt: 'hemd' },
+};
 const PERSONEN = {
+  ...ZAHLENHEIM,
   'frau-zirkel': { frau: true, jacke: ['W1', 'W3', 'W4'], haar: GRAU, haut: HELL, frisur: 'dutt', zeichen: 'zirkel', brille: 'rund', alt: true, mund: 'laecheln', ausschnitt: 'hemd' },
   'herr-pfeil': { jacke: ['R2', 'R4', 'R5'], haar: SCHWARZ, haut: DUNKEL, frisur: 'muetze', zeichen: 'pfeil', mund: 'lachen', ausschnitt: 'rund', b: 21, k: 13 },
   'herr-zins': { jacke: ['N0', 'G2', 'G3'], haar: BRAUN, haut: HELL, frisur: 'seite', zeichen: 'muenze', brille: 'eckig', mund: 'schmal', ausschnitt: 'krawatte', b: 18 },
@@ -103,6 +119,7 @@ function haarHinten(p, bl) {
     bl.teil(kreise([[42, 26, 11], [54, 17, 11], [68, 14, 11], [82, 20, 11], [89, 33, 10], [39, 39, 10], [90, 48, 9], [38, 50, 9], ...lang]), haar, o);
   }
   if (frisur === 'kurz') bl.teil(ell(64, 34, b + 5, 25), haar, o);
+  if (frisur === 'wirr') bl.teil(vieleck([[42, 52], [34, 49], [39, 42], [31, 37], [39, 32], [34, 22], [44, 22], [45, 11], [54, 15], [62, 5], [68, 13], [79, 7], [80, 17], [92, 16], [88, 27], [97, 32], [89, 38], [94, 47], [86, 52]]), haar, o);
 }
 function haarVorne(p, bl) {
   const { haar, b, frisur } = p, l = 64 - b, r = 64 + b, o = { ds: 4, dl: 2 };
@@ -141,6 +158,10 @@ function haarVorne(p, bl) {
     bl.teil(vieleck([[82, 104], [92, 104], [91, 109], [83, 109]]), ['R2', 'A2', 'A2'], { ds: 0, dl: 0 });
     bl.teil(rund([[83, 109], [91, 109], [92, 118], [86, 122], [82, 117]]), haar, { ds: 3, dl: 1 });
   }
+  if (frisur === 'wirr') {
+    bl.teil(vieleck([[l - 2, 45], [l - 5, 32], [l + 1, 22], [52, 14], [64, 11], [77, 14], [r + 2, 23], [r + 5, 33], [r + 2, 45], [r - 3, 34], [r - 8, 40], [74, 29], [67, 37], [61, 28], [54, 37], [l + 7, 30], [l + 3, 39]]), haar, o);
+    for (const [a, c, d, e] of [[50, 20, 47, 30], [59, 16, 57, 27], [68, 16, 71, 27], [78, 20, 82, 31]]) bl.linie([[a, c], [d, e]], haar[2]);
+  }
   if (frisur === 'kurz') {
     bl.teil(rund([[l - 2, 46], [l - 5, 30], [48, 13], [64, 8], [80, 12], [r + 5, 28], [r + 2, 46], [r - 3, 35], [74, 28], [62, 28], [50, 30], [l + 4, 37]]), haar, o);
     for (const [x, y] of [[50, 19], [57, 14], [66, 13], [75, 17], [61, 21], [70, 22], [80, 25], [47, 27]]) bl.linie([[x, y], [x + 2, y - 1]], haar[2]);
@@ -151,7 +172,10 @@ function haarVorne(p, bl) {
 function gesicht(p, bl) {
   const { haut: [d, m], frau, haar } = p, braue = p.haar === GRAU ? 'N4' : p.haar === BLOND ? 'E3' : haar[0];
   for (const x of [55, 74]) {
-    bl.linie([[x - 5, p.mund === 'schmal' ? 39 : 40], [x, 38], [x + 5, 40]], braue, frau ? 0.8 : 1.3);
+    const s = x < 64 ? 1 : -1;
+    if (p.braue === 'streng') bl.linie([[x - s * 5, 37], [x + s * 5, 40]], braue, 1.3);
+    else if (p.braue === 'skeptisch' && s < 0) bl.linie([[x - 5, 37], [x, 34], [x + 5, 36]], braue, 1.3);
+    else bl.linie([[x - 5, p.mund === 'schmal' ? 39 : 40], [x, 38], [x + 5, 40]], braue, frau ? 0.8 : 1.3);
     bl.fuelle(ell(x, 47, 4.6, p.mund === 'lachen' ? 3.6 : 3.1), 'N8');
     bl.linie([[x - 5, 46], [x - 2, 43.5], [x + 2, 43.5], [x + 5, 46]], 'N0', 0.8);
     if (frau) bl.linie(x < 64 ? [[x - 5, 45.5], [x - 7, 43.5]] : [[x + 5, 45.5], [x + 7, 43.5]], 'N0', 0.7);
@@ -259,9 +283,71 @@ const ZEICHEN = {
     bl.linie([[22, 68], [29, 58]], 'N8', 1.2); bl.linie([[27, 71], [33, 62]], 'N8', 0.8);
     return [30, 98];
   },
+  tafel(bl) {
+    bl.teil(vieleck([[6, 60], [52, 60], [52, 96], [6, 96]]), HOLZ, { ds: 1, dl: 1 });
+    bl.teil(vieleck([[9, 63], [49, 63], [49, 93], [9, 93]]), ['G1', 'G2', 'G2'], { ds: 2, dl: 0 });
+    for (const [x, y] of [[13, 67], [31, 67], [13, 80]]) {
+      for (let i = 0; i < 4; i++) bl.linie([[x + i * 3.6, y], [x + i * 3.6, y + 9]], 'N8', 0.6);
+      bl.linie([[x - 1.5, y + 7], [x + 12.5, y + 2]], 'N8', 0.6);
+    }
+    for (let i = 0; i < 2; i++) bl.linie([[31 + i * 3.6, 80], [31 + i * 3.6, 89]], 'N8', 0.6);
+    return [16, 101];
+  },
+  pizza(bl) {
+    bl.teil(vieleck([[10, 62], [50, 62], [30, 104]]), ['A6', 'A1', 'A1'], { ds: 3, dl: 0 });
+    bl.teil(rund([[9, 58], [30, 53], [51, 58], [51, 64], [30, 61], [9, 64]]), ['E2', 'E3', 'E4'], { ds: 1, dl: 1 });
+    for (const [x, y] of [[21, 70], [36, 70], [29, 83]]) bl.teil(ell(x, y, 4.6, 4.4), ['R2', 'A2', 'R4'], { ds: 2, dl: 1, kontur: 'R1' });
+    for (const [x, y] of [[29, 66], [23, 79], [36, 79], [30, 93]]) bl.fuelle(ell(x, y, 1.4, 1.1), 'G3');
+    return [15, 96];
+  },
+  preisschild(bl) {
+    bl.linie([[29, 88], [25, 70], [30, 60]], 'E2', 0.9);
+    bl.teil(vieleck([[24, 60], [36, 60], [44, 69], [44, 101], [16, 101], [16, 69]]), PAPIER, { ds: 2, dl: 0 });
+    bl.teil(ell(30, 67, 2.6, 2.6), ['S3', 'S3', 'S3'], { ds: 0, dl: 0 });
+    bl.fuelle(ell(30, 80, 5.5, 5.5), 'A2');
+    bl.linie([[22, 93], [38, 93]], 'N5', 1);
+    bl.linie([[30, 66], [27, 56], [32, 51]], 'E2', 0.9);
+    return [19, 103];
+  },
+  massband(bl) {
+    const band = ['E3', 'A1', 'A1'];
+    bl.teil(strich([[82, 82], [78, 96], [74, 128]], 4.5), band, { ds: 2, dl: 0 });
+    bl.teil(strich([[47, 82], [48, 94], [40, 101], [28, 97], [21, 84], [22, 66]], 4.5), band, { ds: 2, dl: 0 });
+    for (let i = 0; i < 4; i++) bl.linie([[18, 65 + i * 6], [i % 2 ? 20.5 : 23, 65 + i * 6]], 'N0', 0.6);
+    for (let i = 0; i < 6; i++) bl.linie([[81 - i * 0.9, 94 + i * 6], [(i % 2 ? 78.5 : 76) - i * 0.9, 94 + i * 6]], 'N0', 0.6);
+    return [24, 95];
+  },
+  geodreieck(bl) {
+    // rechtwinklig und gleichschenklig
+    bl.teil(ohne(vieleck([[7, 50], [7, 97], [54, 97]]), vieleck([[17, 73], [17, 87], [31, 87]])), ['W3', 'W4', 'N8'], { ds: 2, dl: 2 });
+    for (let x = 14; x < 46; x += 6) bl.linie([[x, 95], [x, 92]], 'W1', 0.55);
+    return [20, 102];
+  },
+  kiste(bl) {
+    bl.teil(vieleck([[6, 70], [32, 78], [32, 110], [6, 101]]), ['E3', 'E4', 'E4'], { ds: 0, dl: 1 });
+    bl.teil(vieleck([[32, 78], [54, 69], [54, 100], [32, 110]]), ['E2', 'E3', 'E3'], { ds: 2, dl: 0 });
+    bl.teil(vieleck([[6, 70], [28, 61], [54, 69], [32, 78]]), ['E4', 'N7', 'N7'], { ds: 0, dl: 0 });
+    bl.teil(vieleck([[15, 66], [20, 64], [45, 73], [45, 82], [40, 84], [40, 75]]), ['S3', 'S4', 'S4'], { ds: 0, dl: 0, kontur: 'S2' });
+    return [13, 104];
+  },
+  fragekarte(bl) {
+    bl.teil(vieleck([[13, 58], [44, 54], [48, 95], [17, 99]]), PAPIER, { ds: 2, dl: 0 });
+    bl.linie([[24, 70], [25, 65], [30, 63], [35, 65], [36, 70], [32, 75], [31, 81]], 'A4', 1.9);
+    bl.fuelle(ell(32, 88, 2.5, 2.5), 'A4');
+    return [20, 101];
+  },
+  wuerfel(bl) { // sichtbar 1, 2 und 3 (Gegenseiten ergeben 7)
+    bl.teil(vieleck([[10, 66], [32, 73], [32, 98], [10, 90]]), ['N7', 'N8', 'N8'], { ds: 0, dl: 0 });
+    bl.teil(vieleck([[32, 73], [52, 65], [52, 89], [32, 98]]), ['N6', 'N7', 'N7'], { ds: 2, dl: 0 });
+    bl.teil(vieleck([[10, 66], [30, 58], [52, 65], [32, 73]]), PAPIER, { ds: 0, dl: 0 });
+    bl.fuelle(ell(31, 65.5, 3.4, 2), 'A2');
+    for (const [x, y] of [[15, 73], [21, 82], [27, 91]]) bl.fuelle(ell(x, y, 2, 2.4), 'N0');
+    for (const [x, y] of [[37, 79], [47, 85]]) bl.fuelle(ell(x, y, 1.9, 2.4), 'N0');
+    return [24, 103];
+  },
 };
 function hand(p, bl, hx, hy) {
-  bl.teil(strich([[hx + 3, hy + 9], [hx + 9, 131]], 9), p.jacke, { ds: 4, dl: 2 });
+  bl.teil(strich([[hx + 3, hy + 9], [hx + 9, 131]], 9), p.aermel ?? p.jacke, { ds: 4, dl: 2 });
   bl.teil(rund([[hx - 8, hy - 5], [hx + 2, hy - 8], [hx + 9, hy - 4], [hx + 10, hy + 5], [hx + 3, hy + 10], [hx - 7, hy + 7]]), p.haut, { ds: 3, dl: 0 });
   for (const s of [-3, 1, 5]) bl.linie([[hx - 7, hy + s], [hx + 1, hy + s - 1]], p.haut === DUNKEL ? 'N0' : p.haut[0], 0.7);
 }
@@ -273,18 +359,23 @@ export function portraet(id) {
   haarHinten(p, bl);
   // Hals, Oberkörper, Ausschnitt
   const breit = p.frau ? 42 : 48;
-  bl.teil(rund([[64 - breit, 134], [64 - breit + 3, 104], [64 - breit + 12, 92], [50, 85], [78, 85], [64 + breit - 12, 92], [64 + breit - 3, 104], [64 + breit, 134]]), p.jacke, { ds: 8, dl: 3 });
-  bl.linie([[64 + breit - 14, 108], [64 + breit - 17, 128]], p.jacke[0], 1);
-  if (p.ausschnitt === 'rund') bl.teil(rund([[48, 84], [80, 84], [76, 97], [64, 102], [52, 97]]), PAPIER, { ds: 0, dl: 0 });
+  bl.teil(rund([[64 - breit, 134], [64 - breit + 3, 104], [64 - breit + 12, 92], [50, 85], [78, 85], [64 + breit - 12, 92], [64 + breit - 3, 104], [64 + breit, 134]]), p.aermel ?? p.jacke, { ds: 8, dl: 3 });
+  if (p.aermel) bl.teil(rund([[36, 136], [37, 110], [41, 92], [50, 86], [78, 86], [87, 92], [91, 110], [92, 136]]), p.jacke, { ds: 5, dl: 2 });
+  bl.linie([[64 + breit - 14, 108], [64 + breit - 17, 128]], (p.aermel ?? p.jacke)[0], 1);
+  if (p.ausschnitt === 'schuerze') {
+    bl.teil(vieleck([[45, 86], [51, 84], [54, 104], [76, 104], [78, 84], [84, 86], [84, 106], [88, 132], [42, 132], [46, 106]]), PAPIER, { ds: 3, dl: 0 });
+    bl.linie([[50, 118], [79, 118]], 'N6', 0.8);
+  } else if (p.ausschnitt === 'rund') bl.teil(rund([[48, 84], [80, 84], [76, 97], [64, 102], [52, 97]]), PAPIER, { ds: 0, dl: 0 });
   else bl.teil(vieleck([[47, 84], [81, 84], [68, 130], [60, 130]]), PAPIER, { ds: 2, dl: 0 });
   bl.teil(vieleck([[54, 62], [74, 62], [75, 88], [64, 95], [53, 88]]), haut, { ds: 5, dl: 0 });
   bl.fuelle(vieleck([[55, 70], [73, 70], [73, 79], [64, 82], [55, 76]]), haut[0]);
   if (p.ausschnitt === 'hemd' || p.ausschnitt === 'krawatte') {
-    if (p.ausschnitt === 'krawatte') bl.teil(vieleck([[60, 94], [68, 94], [67, 99], [71, 124], [64, 130], [57, 124], [61, 99]]), ['R2', 'A1', 'A1'], { ds: 2, dl: 0 });
+    if (p.ausschnitt === 'krawatte') bl.teil(vieleck([[60, 94], [68, 94], [67, 99], [71, 124], [64, 130], [57, 124], [61, 99]]), p.schlips ?? ['R2', 'A1', 'A1'], { ds: 2, dl: 0 });
     for (const s of [1, -1]) bl.teil(vieleck([[64 - s * 13, 82], [64 - s * 19, 88], [64 - s * 12, 100], [64, 94]]), PAPIER, { ds: s < 0 ? 2 : 0, dl: 0 });
     if (p.ausschnitt === 'hemd') for (const y of [104, 114, 124]) bl.fuelle(ell(64, y, 1.2, 1.2), 'N5');
   }
-  for (const s of [1, -1]) if (p.ausschnitt !== 'rund') bl.teil(vieleck([[64 - s * 18, 86], [64 - s * 27, 92], [64 - s * 23, 104], [64 - s * 27, 107], [64 - s * 5, 130], [64 - s * 4, 128]]), p.jacke, { ds: s < 0 ? 3 : 0, dl: 2 });
+  for (const s of [1, -1]) if (!p.aermel && !['rund', 'schuerze'].includes(p.ausschnitt)) bl.teil(vieleck([[64 - s * 18, 86], [64 - s * 27, 92], [64 - s * 23, 104], [64 - s * 27, 107], [64 - s * 5, 130], [64 - s * 4, 128]]), p.jacke, { ds: s < 0 ? 3 : 0, dl: 2 });
+  if (p.ausschnitt === 'kragen') for (const s of [1, -1]) bl.teil(vieleck([[64 - s * 13, 74], [64 - s * 25, 70], [64 - s * 29, 90], [64 - s * 20, 104], [64 - s * 7, 101]]), p.jacke, { ds: s < 0 ? 4 : 0, dl: 2 });
   if (p.ausschnitt === 'schal') {
     const f = p.haar === SCHWARZ && p.jacke[1] === 'A6' ? ['W1', 'W2', 'W3'] : ['E3', 'A1', 'N8'];
     bl.teil(rund([[46, 82], [64, 90], [82, 82], [84, 92], [66, 102], [44, 93]]), f, { ds: 4, dl: 2 }); bl.teil(vieleck([[66, 98], [77, 95], [80, 118], [69, 120]]), f, { ds: 3, dl: 1 });
@@ -316,12 +407,12 @@ function bereinigt(img) {
 }
 
 const AUS = neuerAusgabeordner(process.argv[2], 'gma-portraets-');
-const ids = Object.keys(PERSONEN), bogen = new Img(6 * 136 + 8, 2 * 136 + 8);
+const ids = Object.keys(PERSONEN), bogen = new Img(5 * 136 + 8, 4 * 136 + 8);
 bogen.rect(0, 0, bogen.w, bogen.h, 'N1');
 ids.forEach((id, i) => {
   const bild = portraet(id);
-  bild.write(join(AUS, `zh_por_${id}_v0.png`));
-  bogen.blit(bild, 8 + (i % 6) * 136, 8 + Math.floor(i / 6) * 136);
+  bild.write(join(AUS, `zh_por_${id}_${id in ZAHLENHEIM ? 'v2' : 'v0'}.png`));
+  bogen.blit(bild, 8 + (i % 5) * 136, 8 + Math.floor(i / 5) * 136);
 });
 bogen.scale(2).write(join(AUS, 'uebersicht.png'));
 console.log(AUS);

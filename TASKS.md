@@ -58,7 +58,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `docs/betrieb
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `docs/pruefung/PRUEFVORLAGE_WELTEN34.md` |
-| Porträts der zwölf neuen Lehrkräfte (optional) | Für 1.0 freigegeben (PP-F1); schönere Fassungen nach den Prompts können einzeln folgen | `docs/portraets/im5-portraet-prompts.md` |
+| Porträts der Lehrkräfte (LP-1, LP-2) | Gestalterische Abnahme der acht neuen Porträts aus Zahlenheim und der Startseite durch den Game Director | `docs/portraets/lp1-uebersicht.png` |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |

@@ -707,12 +707,13 @@ button:focus-visible {
 .wa-bild-3 { background-image: url('../../art/atlas/zh_start_welt-3.webp'); }
 .wa-bild-4 { background-image: url('../../art/atlas/zh_start_welt-4.webp'); }
 
-/* WA-1: Porträtreihe der Lehrkräfte (O-5) auf der spielbaren Karte */
+/* LP-2: Porträts der Lehrkräfte jeder Welt; gefundene farbig, noch unbekannte grau und dunkler */
 .wa-lehrkraefte {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 12px;
+  /* unten auffüllen: „Spielen“ steht auf allen Karten einer Zeile gleich hoch */
+  margin: 12px 0 auto;
 }
 
 .wa-lehrkraefte-text {
@@ -721,21 +722,26 @@ button:focus-visible {
 }
 
 .wa-portraets {
-  display: flex;
-}
-
-/* überlappende Reihe, damit alle acht auch auf schmalen Karten in eine Zeile passen */
-.wa-portraet + .wa-portraet {
-  margin-left: -8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+  gap: 4px;
 }
 
 .wa-portraet {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border: 2px solid #16141b;
-  image-rendering: pixelated;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid #f8b425; /* A1 */
+  /* auf ein Viertel verkleinert: geglättet bleiben die Gesichter erkennbar */
+  image-rendering: auto;
   pointer-events: none;
+}
+
+.wa-portraet[data-gefunden='nein'] {
+  border-color: #16141b;
+  filter: grayscale(1) brightness(0.7);
 }
 
 .wa-text {

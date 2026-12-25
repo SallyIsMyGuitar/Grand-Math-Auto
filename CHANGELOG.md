@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Einheitliche Lehrkraftporträts, auch auf der Startseite (LP-1, LP-2, 25.12.2026)
+- Die acht Lehrkräfte aus Zahlenheim haben neue Porträts im Zeichenstil der Welten 2 bis 4, in Dialogen, Abenteuerbuch und Weltenauswahl. Gezeichnet per Skript; Bilder aus ChatGPT werden nicht mehr ausgeliefert, die Lizenzseite ist angepasst.
+- Startseite: Alle vier Weltkarten zeigen ihre Lehrkräfte, gefundene farbig, noch unbekannte grau, dazu „x von y Lehrkräften gefunden“. Die Tasten „Spielen“ stehen in einer Zeile gleich hoch.
+- Noch nicht gestalterisch abgenommen.
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 5 (BU-5, 25.12.2026)
 - Neue Familien `M05-RUE-01` (rückwärts rechnen mit ganzen Zahlen, Herr Ziffer), `M05-ALT-01` (Fahrplan und Uhrzeit, Frau Maß), `M06-ALT-01` (Packungsvergleich und Rabatte, Herr Komma) und `M07-RUE-01` (Exponent gesucht, verwischte Zahl, Preis erst rauf, dann runter; Termstadt) mit 16 Varianten. Fachlich abgenommen am 25.12.2026 (BU-F1).
 - Drei Tests über alle Familien haben eine höhere Zeitgrenze, weil ihr Umfang mit der Zahl der Familien wächst; geprüft wird unverändert alles.
