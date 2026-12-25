@@ -747,3 +747,9 @@ Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere moti
 | WR-A2 | Gegner stoßen nie mit der Spielfigur zusammen, sie weichen aus; keine Schäden, keine Ranglisten (N89) | umgesetzt |
 | WR-A3 | Der Verkehr ruht und ist unsichtbar, solange ein Rennen oder die Gespensterjagd läuft; er kehrt erst zurück, wenn kein Fahrzeug auf der Spielfigur stünde | umgesetzt |
 | WR-A4 | Freischaltung wie in Zahlenheim bei 400, 1 000 und 2 200 XP; Tempo der Gegner und Zeitmarken vorläufig bis zum iPad-Test | umgesetzt |
+
+## Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BS-A2 | Auftrag des Game Directors vom 25.12.2026: „Baue in den Spielwelten 2, 3 und 4 weiter motivierende Spielmechaniken ein, ähnlich dem Zeitfahren in Spielwelt 1“, offene Entscheidungen an Claude delegiert. | je Welt ein eigenes Paket |
+| BS-E2 | **Von Claude entschieden:** Jede Welt bekommt etwas Eigenes: Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit, Wurzelburg Rennen gegen Computergegner. Regeln wie in BS-E1: freiwillig, keine XP, Medaillen, Freischaltung ab 400, 1 000 und 2 200 XP; Bestleistungen nur für die Sitzung. | `src/belohnung/spielart.ts`, `docs/spiel/BELOHNUNGSSPIELE.md` 7 |
