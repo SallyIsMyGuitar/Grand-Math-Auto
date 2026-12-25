@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 1 (BU-1, 25.12.2026)
+- Neue Familie `M08-SAC-01` mit acht Varianten für Herrn Unbekannt und Frau Bruchmann in Achsenburg: Gleichung zum Text wählen, Zahlenrätsel, verändertes Quadrat, Mischung, Länge im Plan, Einholen, Begegnen, Rätsel mit Quadraten. Fachliche Abnahme offen.
+- `M05-INT-01` und `M05-INT-03`, Niveau 1: keine Null als Zahl, in `M05-INT-03` auch kein Faktor 1 oder −1.
+- `M08-BRG-01` `loesung-ausgeschlossen`: kein Bruch mit dem Zähler 0 mehr.
+- `node scripts/fachfreigabe.mjs <neuer-ordner> --buch` erzeugt die Prüfvorlage dieser Aufgaben.
+
 ## Unveröffentlicht – Geräusche (TO-1, 25.12.2026)
 - Neu: Schritte draußen und drinnen, Türen, Ein- und Aussteigen, Fahrradklingel, Motor nach Fahrzeugart und Tempo, Zusammenstoß, gelegentliche Vogelrufe, Tippen auf Schaltflächen, Ansprechen, richtige Lösung, Fund und Etappe, neuer Ort, Stern, geschaffter Auftrag, Rang und Abzeichen.
 - Schalter „Geräusche: an/aus“ auf dem Startbildschirm und im Menü; die Einstellung gilt für den Tab.

@@ -339,3 +339,6 @@ Acht neue Familien mit 44 Varianten, fachlich abgenommen und in den Aufträgen e
 | `src/math/generators/ergaenzungen.ts` | M07-ERG-01, M08-ERG-01, M09-ERG-01 | Teilaspekte des Grundwissens 7 bis 9, die bisher keine Aufgabe hatten |
 
 Prüfung: `tests/unit/begruenden.test.ts`, `tests/e2e/overlay/begruenden.spec.ts`. Prüfvorlage: `node scripts/fachfreigabe.mjs <neuer-ordner> --neu`.
+
+## Status BU-1 (25.12.2026): Aufgaben aus dem Buchabgleich, 138 Familien
+`src/math/generators/buchabgleich.ts` enthält `M08-SAC-01` (Gleichungen aus Texten, acht Varianten), fachliche Abnahme offen. Prüfung: `tests/unit/buchabgleich.test.ts` mit Probe jeder Lösung am Aufgabentext. Prüfvorlage: `node scripts/fachfreigabe.mjs <neuer-ordner> --buch`.

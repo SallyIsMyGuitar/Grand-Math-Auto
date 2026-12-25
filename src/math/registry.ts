@@ -51,6 +51,7 @@ import { bruchGeneratoren } from './generators/grundwissen/m06Brueche';
 import { dezimalGeneratoren } from './generators/grundwissen/m06Dezimal';
 import { termGeneratoren } from './generators/grundwissen/m06Terme';
 import { begruendungsGeneratoren } from './generators/begruenden';
+import { buchabgleichGeneratoren } from './generators/buchabgleich';
 import { ergaenzungsGeneratoren } from './generators/ergaenzungen';
 import { datenGeneratoren, winkelGeneratoren } from './generators/grundwissen/winkelZufall';
 
@@ -116,6 +117,7 @@ export const generators: readonly GeneratorDefinition[] = [
   ...termGeneratoren,
   ...begruendungsGeneratoren,
   ...ergaenzungsGeneratoren,
+  ...buchabgleichGeneratoren,
 ];
 
 const byId: ReadonlyMap<GeneratorId, GeneratorDefinition> = new Map(

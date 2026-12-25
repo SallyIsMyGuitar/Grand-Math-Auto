@@ -325,4 +325,11 @@ Die fachliche Freigabe der Kompetenzen folgte getrennt mit LA-F1.
 - EZ9-02: Ähnliche Dreiecke stehen nur in 9 I (S. 61), nicht in 9 II/III. Das stützt LA-1.
 - Höhensatz und Kathetensatz stehen in 9 II/III auf einer Zusatzseite (S. 89). Sie gehören nicht zum Katalog.
 
-**Nicht verglichen:** Jahrgangsstufen 5 und 6 (C.C.Buchner), weil diese Bände nicht im geöffneten Regal stehen.
+**Nicht verglichen:** Jahrgangsstufen 5 und 6 (C.C.Buchner), weil diese Bände nicht im geöffneten Regal standen; nachgeholt im folgenden Abschnitt.
+
+## Abgleich der Aufgabentypen mit den Schulbüchern 5 bis 10 (BU, 25.12.2026)
+**Quelle:** C.C.Buchner, Mathe.Logo 5 und 6 (click & teach), und Westermann, Mathematik 7 bis 10, jeweils I und II/III (BiBox), vom Game Director geöffnet. Nur Vergleich von Aufgabentyp, Zahlenbereich, Fachsprache und Niveau; nichts übernommen.
+
+**Umfang:** Bände 5, 6 und 7 bis 9 II/III weitgehend gelesen, 7 bis 9 I und Band 10 nur in Auszügen.
+
+**Ergebnis:** Die Themen deckt das Spiel gut ab. Es fehlen Aufgabentypen; daraus entstehen fünf Pakete (`DECISIONS.md`, BU).

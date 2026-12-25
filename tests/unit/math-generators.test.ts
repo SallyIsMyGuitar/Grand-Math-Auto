@@ -580,17 +580,23 @@ describe('Variantenabdeckung und Sonderfälle', () => {
     expect(new Set(parts.map((t) => (t.figure as { zeilen: number }).zeilen)).size).toBeGreaterThanOrEqual(2);
   });
 
-  it('M05-INT-01 deckt Vorzeichenkombinationen und Null ab', () => {
+  it('M05-INT-01 deckt Vorzeichenkombinationen ab; Niveau 1 ohne Null als Zahl (BU-E2)', () => {
     let positive = false;
     let negative = false;
-    let zero = false;
     for (const t of sample('M05-INT-01', 1, INSTANCES)) {
       const operands = t.params['operanden'] as number[];
       if (t.expected.n > 0) positive = true;
       if (t.expected.n < 0) negative = true;
-      if (operands.includes(0)) zero = true;
+      expect(operands).not.toContain(0);
     }
-    expect([positive, negative, zero]).toEqual([true, true, true]);
+    expect([positive, negative]).toEqual([true, true]);
+  });
+
+  it('M05-INT-03 Stufe 1: keine Null und kein Faktor 1 oder −1 (BU-E2)', () => {
+    for (const t of sample('M05-INT-03', 1, INSTANCES)) {
+      expect(t.params['a']).not.toBe(0);
+      for (const f of ['b', 'c']) expect(Math.abs(t.params[f] as number)).toBeGreaterThan(1);
+    }
   });
 
   it('M05-INT-02 Stufe 1: Null bleibt als Faktor, Dividend und Ergebnis erhalten', () => {

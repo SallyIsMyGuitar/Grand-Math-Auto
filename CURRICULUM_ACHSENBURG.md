@@ -180,4 +180,10 @@ Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der pass
 | `M08-BEG-01` | GW8-01, GW8-03, GW8-15, GW8-17, GW8-20, GW8-24 | dreieck-existenz, funktion-oder-nicht | besondere-loesungsmenge, kongruenz-begruenden | geraden-senkrecht, kleinster-wert |
 | `M08-ERG-01` | GW8-21, GW8-22, GW8-28 | gleichung-zur-beschreibung, nullstellen-am-graphen | beschreibung-zur-tabelle, fehlender-anteil-am-baum | anzahl-am-baum, nullstellen-pruefen |
 
+Aufgaben aus dem Buchabgleich (BU-1), **fachliche Abnahme offen**, ebenfalls über `src/missions/zusatzAufgaben.ts` zugeordnet:
+
+| Familie | Lernbereich | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|---|
+| `M08-SAC-01` | Gleichungen und Bruchgleichungen im Sachzusammenhang | gleichung-zum-zahlenraetsel, zahlenraetsel-loesen | laenge-im-plan, mischung-auffuellen, quadrat-veraendert | begegnen, einholen, raetsel-mit-quadraten |
+
 EZ8-03 (Graph einer linearen Funktion mit y-Achsenabschnitt) folgt erst in Wurzelburg (`M09-LIN-01`). Weitere Aufgaben der Lehrkräfte stammen aus Familien der Jgst. 7, aus Jgst. 6 nur `M06-GEO-02` bis `M06-GEO-04` und `M06-GEO-06` (NA-E2, `src/missions/welten34Recipes.ts`).
