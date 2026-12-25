@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Neue Musik im Stil der 90er-Westküste (TO-3, 25.12.2026)
+- Alle fünf Stücke neu geschrieben, jede Welt klingt wie ein eigener Radiosender: Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk bei Nacht.
+- Neue Klangerzeugung in Stereo: Synthesizer- und Slap-Bass, Kontrabass, E-Piano, Klavier, Vibraphon, Orgel, Gitarren, Bläser, Streicher und Schlagzeug, dazu Hall, Echo und Summenkompressor.
+- Die Musik wird im Hintergrund berechnet, das Spiel läuft dabei weiter. Weiterhin keine Musikdateien.
+
 ## Unveröffentlicht – Versionen nach Datum (VB-1, 25.12.2026)
 - Startbildschirm und Menü zeigen die Version als Datum der Veröffentlichung, z. B. `2026.12.25`, bei weiteren am selben Tag `2026.12.25-a`, `2026.12.25-b`. Der Pages-Workflow bestimmt sie selbst. Bisher stand dort fest `1.0.0-rc.1`. Spielstandscodes sind nicht betroffen.
 
