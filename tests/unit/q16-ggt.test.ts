@@ -1,4 +1,4 @@
-// Q16 (REQUIREMENTS.md, Entscheidung K-O): In sichtbaren Inhalten von Zahlenheim kommen weder „ggT“ noch
+// Q16 (docs/spiel/REQUIREMENTS.md, Entscheidung K-O): In sichtbaren Inhalten von Zahlenheim kommen weder „ggT“ noch
 // „größter gemeinsamer Teiler“ vor. Geprüft werden Aufgabentext, Formel, Antwortmöglichkeiten, beide Hinweise
 // und die Musterlösung (Text und Formel) über alle Niveaus und eine feste Seed-Prüfmenge.
 

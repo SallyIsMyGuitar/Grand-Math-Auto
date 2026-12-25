@@ -4,7 +4,7 @@
 // SVG-Zeichenkette ohne Skripte, ohne externe Ressourcen und ohne Schriftdateien. Das Modul wird
 // vom Produktionsspiel nicht eingebunden (nur Vorschau/Abnahmebericht und Tests).
 //
-// Zeichenregeln (siehe MATH_STYLE_GUIDE.md):
+// Zeichenregeln (siehe docs/mathe/MATH_STYLE_GUIDE.md):
 // - gleichmäßige Skalierung, Beschriftungen mit 16 px Schriftgröße im Bild (Figur höchstens 340 × 280 px),
 // - Linienstile unterscheiden sich in Strichmuster und Dicke, nicht nur in der Farbe:
 //   Begrenzung durchgezogen dick; Höhe durchgezogen dünn; Diagonale Strich-Punkt;

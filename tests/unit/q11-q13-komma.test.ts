@@ -1,4 +1,4 @@
-// MB-4: Qualitätsbefunde im Niveau-1-Pool von Herrn Komma (REQUIREMENTS.md Q11, Q12, Q13).
+// MB-4: Qualitätsbefunde im Niveau-1-Pool von Herrn Komma (docs/spiel/REQUIREMENTS.md Q11, Q12, Q13).
 import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/math/registry';
 import type { MathTask } from '../../src/math/types';

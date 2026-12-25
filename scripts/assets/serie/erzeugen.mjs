@@ -16,7 +16,7 @@
  * Ergebnis: Exit 0 erst nach bestandener Prüfung („technisch geprüft“, keine gestalterische Freigabe), sonst Exit 1
  * mit Ursache und dem Vermerk „NICHT freigegeben“. Der Ausgabeordner bleibt in jedem Fall erhalten; keine
  * automatische Übernahme ins Repository, keine automatische Löschung. Übernahme freigegebener Dateien manuell
- * (ASSET_PRODUCTION.md 12.12). Reproduktionsnachweis: node scripts/assets/serie/regression.mjs.
+ * (docs/grafik/ASSET_PRODUCTION.md 12.12). Reproduktionsnachweis: node scripts/assets/serie/regression.mjs.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

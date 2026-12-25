@@ -4,7 +4,7 @@
  * nach Sichtprüfung aufrufen: node scripts/assets/serie/rahmen-einfrieren.mjs --ausgabe <neue datei>
  * Geschrieben wird ausschließlich eine NEUE Datei außerhalb des Repositorys (lib/ausgabe.mjs neueAusgabedatei(),
  * neueDatei(), nie überschreibend; GR-57); serie/rahmen.json wird danach bewusst von Hand ersetzt
- * (ASSET_PRODUCTION.md 13.6). Die Asset-Prüfung vergleicht jede Datei exakt mit diesen Werten (eine Lageänderung um
+ * (docs/grafik/ASSET_PRODUCTION.md 13.6). Die Asset-Prüfung vergleicht jede Datei exakt mit diesen Werten (eine Lageänderung um
  * 1 px fällt auf).
  */
 import { fileURLToPath } from 'node:url';

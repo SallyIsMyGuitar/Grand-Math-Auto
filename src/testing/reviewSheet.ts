@@ -1,4 +1,4 @@
-// Fachliche Prüfvorlage je Rezept (MA-5, M-E7, MISSIONEN_ZAHLENHEIM.md 2.4). Erzeugt aus festen Seeds eine druckbare
+// Fachliche Prüfvorlage je Rezept (MA-5, M-E7, docs/mathe/MISSIONEN_ZAHLENHEIM.md 2.4). Erzeugt aus festen Seeds eine druckbare
 // HTML-Seite: Aufgabe, gerenderte Formel, erwartete Antwort, Hinweis 1, Hinweis 2, Musterlösung, Spalte „Befund“.
 // Nur Werkzeug für die Abnahme durch den Game Director; nicht Teil des Spiels (src/testing, nicht im Produktionsbundle).
 

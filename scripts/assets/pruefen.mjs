@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Automatisierte Asset-Prüfung (Prüfliste Punkte 1–5 aus ASSET_PRODUCTION.md 4.5, Grundfassung GRAFIK-04.1).
+ * Automatisierte Asset-Prüfung (Prüfliste Punkte 1–5 aus docs/grafik/ASSET_PRODUCTION.md 4.5, Grundfassung GRAFIK-04.1).
  *
  * Aufruf (aus jedem Verzeichnis): node scripts/assets/pruefen.mjs [--ziel <ordner> [--ausgabe]] [--bericht <neue datei.md>]
  * Liest nur; --bericht legt den Bericht als neue Datei an (vorhandene Dateien werden nicht überschrieben, GR-54).

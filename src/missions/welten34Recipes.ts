@@ -1,5 +1,5 @@
 // Aufträge der Lehrkräfte in Achsenburg und Wurzelburg (W3-5, W4-5): je Lehrkraft die Stufen 1 bis 3 aus den neuen Familien
-// (Jgst. 8 und 9) und passenden Familien der früheren Jahrgangsstufen (CURRICULUM_ACHSENBURG.md, CURRICULUM_WURZELBURG.md).
+// (Jgst. 8 und 9) und passenden Familien der früheren Jahrgangsstufen (docs/mathe/CURRICULUM_ACHSENBURG.md, docs/mathe/CURRICULUM_WURZELBURG.md).
 // Auftragstexte und Vernetzungseinstufung sind abgenommen (LA-F1), die Aufgaben fachlich freigegeben (FF-F4, LA-F1).
 // Ausnahme: die mit NA-1 geänderten Aufträge und Aufgaben in Achsenburg sind noch nicht fachlich freigegeben (DECISIONS.md, NA-E1 bis NA-E5).
 import type { GeneratorId } from '../math/types';

@@ -1,4 +1,4 @@
-// Belohnungsspiele in Zahlenheim (BS-E1, BELOHNUNGSSPIELE.md): drei Zeitfahrstrecken und ein Geschicklichkeitsparcours.
+// Belohnungsspiele in Zahlenheim (BS-E1, docs/spiel/BELOHNUNGSSPIELE.md): drei Zeitfahrstrecken und ein Geschicklichkeitsparcours.
 // Reine Daten in Weltpixeln der Karte Zahlenheim. Strecken laufen nur über Straßen und Feldwege, der Parcours liegt auf dem
 // Acker Süd. Freischaltung und Medaillen: `src/progress/belohnung.ts`.
 
