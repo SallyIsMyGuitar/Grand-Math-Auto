@@ -11,6 +11,7 @@ import {
   type RectSpec,
   type Stadtstil,
 } from '../spec/types';
+import { HAEUSER } from '../../interiors/haeuser';
 import { DECORATION_PHYSICS } from './zahlenheim/ausstattung';
 import { MapKit } from './zahlenheim/kit';
 
@@ -182,6 +183,17 @@ export class StadtBau extends MapKit {
       this.haus(haus, area, art, x, y, w, h, label, extra);
       this.buildings[i] = this.buildings.pop()!;
       this.lots[lot] = this.lots.pop()!;
+    }
+  }
+
+  /** GO-2: Beschriftet die begehbaren Wohnhäuser (`interiors/haeuser.ts`); Aussehen und Grundriss bleiben unverändert. */
+  beschrifteWohnhaeuser(): void {
+    for (const h of HAEUSER) {
+      if (h.welt !== this.stil) continue;
+      const i = this.buildings.findIndex((b) => b.id === h.bau);
+      if (i < 0) throw new Error(`Wohnhaus ${h.name}: Gebäude ${h.bau} fehlt`);
+      const b = this.buildings[i]!;
+      this.buildings[i] = { ...b, style: { ...b.style!, label: h.label } };
     }
   }
 

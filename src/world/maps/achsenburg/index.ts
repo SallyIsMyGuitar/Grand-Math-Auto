@@ -273,6 +273,7 @@ function bebauung(k: StadtBau): void {
     ['park-o-14', 'Tierarztpraxis', 'amt'],
     ['gitter-12-12', 'Spielecafé', 'laden'],
   );
+  k.beschrifteWohnhaeuser();
 }
 
 function verkehr(k: StadtBau): void {

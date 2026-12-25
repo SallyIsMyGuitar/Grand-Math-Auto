@@ -92,7 +92,7 @@ export const RAEUME_BETRIEBE34: Readonly<Record<string, RoomDesign>> = {
     furniture: [['feuerwehrauto', 10, 0, 70, 130], ['feuerwehrauto', 240, 0, 70, 130], ['spinde', 100, 0, 76, 16], ['werkzeugwagen', 186, 0, 30, 24], ['bank', 98, 50, 16, 50]],
     decor: [['fahrspur', 10, 130, 70, 62], ['fahrspur', 240, 130, 70, 62], ['uhr', 214, -14, 12, 12], LAEUFER],
     npc: [160, 58],
-    extras: [[204, 96]],
+    extras: [[204, 96], [124, 124]],
   },
   'raum-tierarzt': {
     floor: { art: 'kacheln', base: 'W4', muster: 'W2' },
@@ -114,7 +114,7 @@ export const RAEUME_BETRIEBE34: Readonly<Record<string, RoomDesign>> = {
   'raum-geigenbau': {
     floor: { art: 'dielen', base: 'H2', muster: 'H1' },
     wall: 'E4',
-    furniture: [['geigen', 40, 0, 240, 14], ['werkbank', 100, 48, 120, 26], ['bretter', 4, 40, 60, 20], ['bretter', 4, 72, 60, 20], ['tischrund', 270, 70, 30, 30], ['ofen', 276, 0, 42, 28], ['kiste', 6, 144, 30, 28], ['bank', 256, 150, 56, 14]],
+    furniture: [['geigen', 30, 0, 230, 14], ['werkbank', 100, 48, 120, 26], ['bretter', 4, 40, 60, 20], ['bretter', 4, 72, 60, 20], ['tischrund', 270, 70, 30, 30], ['ofen', 276, 0, 42, 28], ['kiste', 6, 144, 30, 28], ['bank', 256, 150, 56, 14]],
     decor: [['fenster', 90, -14, 36, 12], ['fenster', 190, -14, 36, 12], ['teppich', 230, 56, 80, 60], LAEUFER],
     npc: [160, 30],
     extras: [[84, 112], [246, 116]],

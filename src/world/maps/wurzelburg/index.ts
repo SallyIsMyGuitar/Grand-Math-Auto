@@ -259,6 +259,7 @@ function bebauung(k: StadtBau): void {
     ['neu-3-12', 'Fahrradladen', 'laden'],
     ['neu-4-12', 'Radio Wurzelfunk', 'modern'],
   );
+  k.beschrifteWohnhaeuser();
 }
 
 function verkehr(k: StadtBau): void {

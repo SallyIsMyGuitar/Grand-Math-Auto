@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import type { Decor, Door, Furniture, Interior } from '../interiors';
 import type { Rect } from '../world/types';
 import { PALETTE_V2 as P, stufe } from './chunks/palette';
+import { box, kreis, type G } from './moebelBausteine';
+import { zeichneHausmoebel } from './moebelHaeuser';
 import { passantBild } from './pixelArt/passanten';
 import { createPixelPassant } from './pixelArt/pixelLayer';
 import { createPedestrianGraphic } from './worldRenderer';
@@ -17,8 +19,6 @@ import { MATTE, TUER_FORM, mattenLeuchten, tuerRechteck } from './tuerOptik';
 export const DOOR_DEPTH = 1;
 const ROOM_DEPTH = 1;
 const NPC_DEPTH = 4;
-
-type G = Phaser.GameObjects.Graphics;
 
 /** TG-1: Außentüren im Handheld-Stil (Form in `tuerOptik.ts`), je Türseite gedreht. */
 export function drawDoors(scene: Phaser.Scene, doors: readonly Door[]): G[] {
@@ -141,20 +141,6 @@ function drawFloor(g: G, room: Interior): void {
 
 // ---------------------------------------------------------------- Bausteine
 
-/** Möbelkörper mit Schlagschatten, Seitenfläche, Deckfläche und Lichtkante. */
-function box(g: G, r: Rect, side: number, top: number, light?: number): void {
-  g.fillStyle(P.N0, 0.35);
-  g.fillRect(r.x + 2, r.y + 3, r.w, r.h);
-  g.fillStyle(side, 1);
-  g.fillRect(r.x, r.y, r.w, r.h);
-  g.fillStyle(top, 1);
-  g.fillRect(r.x + 1, r.y + 1, r.w - 2, Math.max(1, r.h - 4));
-  if (light !== undefined) {
-    g.fillStyle(light, 1);
-    g.fillRect(r.x + 1, r.y + 1, r.w - 2, 1);
-  }
-}
-
 /** Reihe kleiner Rechtecke entlang der längeren Seite (Waren, Bücher, Brote …). */
 function reihe(g: G, r: Rect, farben: readonly number[], step: number, dicke: number, rand = 3, seed = 0): void {
   const horiz = r.w >= r.h;
@@ -177,11 +163,6 @@ function streifen(g: G, r: Rect, farbe: number, abstand: number): void {
   g.fillStyle(farbe, 1);
   if (r.w >= r.h) for (let x = r.x + abstand; x < r.x + r.w - 1; x += abstand) g.fillRect(x, r.y + 1, 1, r.h - 2);
   else for (let y = r.y + abstand; y < r.y + r.h - 1; y += abstand) g.fillRect(r.x + 1, y, r.w - 2, 1);
-}
-
-function kreis(g: G, cx: number, cy: number, rad: number, farbe: number, alpha = 1): void {
-  g.fillStyle(farbe, alpha);
-  g.fillCircle(cx, cy, rad);
 }
 
 // ---------------------------------------------------------------- Einrichtung
@@ -895,7 +876,7 @@ function drawFurniture(g: G, fu: Furniture, seed: number): void {
       }
       break;
     default:
-      box(g, r, P.E1, P.E2, P.E3);
+      if (!zeichneHausmoebel(g, fu, seed)) box(g, r, P.E1, P.E2, P.E3);
   }
 }
 
