@@ -146,6 +146,11 @@ export class Begebenheiten {
     return this.zustaende.get(id) ?? 'erledigt';
   }
 
+  istErledigt(id: string): boolean {
+    const b = this.find(id);
+    return !!b && this.zustand(b.id) === 'erledigt';
+  }
+
   find(id: string): Begebenheit | undefined {
     return this.katalog.find((b) => b.id === id);
   }

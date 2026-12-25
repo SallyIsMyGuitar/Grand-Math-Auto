@@ -2,7 +2,8 @@ import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config'
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { DOOR_OUTSIDE_GAP, ROOM_DOOR_W, deriveInteriors, type Door, type Interior } from '../interiors';
 import { createVehicle, stepVehicle, VEHICLE_PARAMS, type VehicleInput, type VehicleState } from '../entities/vehicle';
-import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
+import { Gespraeche, type Rolle, type Tippziel } from '../characters/gespraeche';
+import { STATISTEN } from '../leben/kulissen';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
 import { LebenSim, tierSatz } from '../leben';
@@ -85,6 +86,11 @@ export const TALK_HOLD_SECONDS = 2.5;
 const PASSANT_PREFIX = 'passant:';
 const FUSSBALL_PREFIX = 'fussball:';
 const TIER_PREFIX = 'tier:';
+/** EZ-1: Personengruppen (`LebenSim.personen`) und Personen mit festem Platz (`STATISTEN`). */
+const GRUPPEN_PREFIX = 'person:';
+const FESTE_PREFIX = 'statist:';
+/** EZ-1: Personen aus der Menge stehen hinter Lehrkräften, Aufträgen und Fahrzeugen zurück (Zuschlag auf den Abstand, px). */
+const MENGE_ZUSCHLAG = 16;
 
 /**
  * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor bewegter Person, danach
@@ -163,6 +169,14 @@ export class GameCore {
   readonly raetselTueren: readonly Provider[];
   /** SP-6: Orte, deren Zugangsrätsel gelöst ist; ihre Tür ist danach nicht mehr ansprechbar. Vom Fortschritt gesetzt. */
   readonly geloesteRaetsel = new Set<string>();
+  /** EZ-1: im Fortschritt entdeckte Orte; Fußgänger geben nur Hinweise auf noch unentdeckte. */
+  readonly entdeckteOrte = new Set<string>();
+  /** EZ-1: Wer in dieser Welt was erzählt, samt Gesprächsstand der Sitzung. */
+  readonly gespraeche: Gespraeche;
+  /** EZ-1: Ziele der Hinweise von Fußgängern. */
+  private readonly tippOrte: readonly Tippziel[];
+  /** EZ-1: Mit Personen an Ständen spricht man über die Theke hinweg; nur Gebäude trennen. */
+  private readonly hauswaende: Colliders;
   /** SM-E1: Innenräume, deren Tür verschlossen bleibt (besondere Räume vor ihrer Entdeckung). Von der Anwendung gesetzt. */
   readonly gesperrteRaeume = new Set<string>();
   mode: PlayMode = 'onFoot';
@@ -228,6 +242,9 @@ export class GameCore {
     this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading, v.kind ?? 'kleinwagen'));
     this.providers = map.data.providers;
     const spec = map.spec;
+    this.gespraeche = Gespraeche.fuer(spec?.id);
+    this.tippOrte = (spec?.places ?? []).filter((p) => this.gespraeche.daten.orte[p.id]).map(({ id, x, y }) => ({ id, x, y }));
+    this.hauswaende = (spec?.buildings ?? []).map((b) => b.rect);
     this.marketVendors = marktVerkaeufer(spec, map.data.providers, map.playerColliders);
     this.raetselTueren = ZUGANGS_TUEREN.flatMap((t) => {
       const ort = spec?.places?.find((p) => p.id === t.ortId);
@@ -731,7 +748,8 @@ export class GameCore {
     // Anbieter im Freien nur im Freien, Aufgaben-NPCs nur in ihrem Innenraum.
     if ((p.interiorId ?? null) !== this.interiorId) return false;
     if (Math.hypot(p.x - this.player.x, p.y - this.player.y) > PROVIDER_REACH) return false;
-    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, PLAYER.radius, this.footColliders());
+    const vonDerMenge = p.id.startsWith(GRUPPEN_PREFIX) || p.id.startsWith(FESTE_PREFIX);
+    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, vonDerMenge ? 4 : PLAYER.radius, vonDerMenge ? this.hauswaende : this.footColliders());
   }
 
   /**
@@ -747,7 +765,8 @@ export class GameCore {
     const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...tueren, ...this.belohnungsPosten, ...this.movingProviders()];
     for (const provider of inside ? inside.people.map((p) => p.provider) : outside) {
       if (this.canInteractWith(provider)) {
-        candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
+        const zuschlag = provider.id.startsWith(GRUPPEN_PREFIX) || provider.id.startsWith(FESTE_PREFIX) ? MENGE_ZUSCHLAG * 1000 : 0;
+        candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y) + zuschlag, rank: TIE_RANK[provider.kind], id: provider.id });
       }
     }
     candidates.sort(compareCandidates);
@@ -755,24 +774,26 @@ export class GameCore {
   }
 
   /**
-   * LW-6: Fußgänger und Fußballer in Reichweite als Gesprächspartner ohne Auftrag. Die Einträge entstehen bei jeder
-   * Abfrage neu an der aktuellen Position; Satz und Name hängen nur von der Person ab.
+   * LW-6, EZ-1: Fußgänger, Fußballer, Personengruppen, Personen mit festem Platz und Tiere in Reichweite als
+   * Gesprächspartner ohne Auftrag. Die Einträge entstehen bei jeder Abfrage neu an der aktuellen Position; welcher Satz an
+   * der Reihe ist, entscheidet erst `beginInteraction`.
    */
   private movingProviders(): Provider[] {
     const out: Provider[] = [];
     const near = (x: number, y: number): boolean => Math.hypot(x - this.player.x, y - this.player.y) <= PROVIDER_REACH;
-    for (const p of this.pedestrians?.people ?? []) {
-      if (!near(p.x, p.y)) continue;
-      out.push({ id: PASSANT_PREFIX + p.id, kind: 'passant', displayName: `Jemand aus ${this.map.data.displayName}`, x: p.x, y: p.y, greeting: passantenSatz(p.id) });
-    }
-    for (const p of this.football?.players ?? []) {
+    const person = (id: string, rolle: Rolle, x: number, y: number): void => void out.push({ id, kind: 'passant', displayName: rolle.name, x, y, greeting: rolle.saetze[0]!, saetze: rolle.saetze });
+    for (const p of this.pedestrians?.people ?? []) if (near(p.x, p.y)) person(PASSANT_PREFIX + p.id, this.gespraeche.fussgaenger(p.id), p.x, p.y);
+    for (const [i, p] of (this.football?.players ?? []).entries()) {
       if (!near(p.x, p.y)) continue;
       const team = p.team === 0 ? 'Blau' : 'Hell';
-      out.push({ id: FUSSBALL_PREFIX + p.id, kind: 'passant', displayName: p.keeper ? `Torwart, Team ${team}` : `Team ${team}`, x: p.x, y: p.y, greeting: fussballSatz(p.id) });
+      person(FUSSBALL_PREFIX + p.id, { name: p.keeper ? `Torwart, Team ${team}` : `Team ${team}`, saetze: [this.gespraeche.fussballSatz(i), this.gespraeche.fussballSatz(i + 3)] }, p.x, p.y);
     }
+    for (const [i, p] of (this.leben?.personen.tiere ?? []).entries()) if (near(p.x, p.y)) person(GRUPPEN_PREFIX + p.id, this.gespraeche.mitglied(p.id) ?? this.gespraeche.vertretung(i), p.x, p.y);
+    if (this.leben) for (const [i, p] of (STATISTEN[this.map.spec?.id ?? ''] ?? []).entries()) if (near(p.x, p.y)) person(`${FESTE_PREFIX}${i}`, this.gespraeche.fester(i), p.x, p.y);
     for (const t of this.leben?.tiere.tiere ?? []) {
-      if (!t.name || !near(t.x, t.y) || t.art === 'ente') continue;
-      out.push({ id: TIER_PREFIX + t.id, kind: 'passant', displayName: t.name, x: t.x, y: t.y, greeting: tierSatz(t.art, Number(t.id.split('-').pop())) });
+      if (!near(t.x, t.y)) continue;
+      const rolle = this.gespraeche.mitglied(t.id) ?? (t.name && t.art !== 'ente' ? { name: t.name, saetze: [tierSatz(t.art, Number(t.id.split('-').pop()))] } : null);
+      if (rolle) person(TIER_PREFIX + t.id, rolle, t.x, t.y);
     }
     // BE-4: Personen der Begebenheiten; ihr Satz hängt vom Stand der Begebenheit ab.
     for (const b of this.begebenheiten?.personen ?? []) {
@@ -800,18 +821,39 @@ export class GameCore {
   private beginInteraction(provider: Provider): void {
     const firstDiscovery = provider.kind === 'teacher' && !this.discoveredTeacherIds.has(provider.id);
     if (firstDiscovery) this.discoveredTeacherIds.add(provider.id);
+    // Erst der Satz, dann die Wirkung: Das Ansprechen kann den Stand einer Begebenheit ändern.
+    const satz = this.naechsterSatz(provider);
     if (provider.kind === 'passant') {
       // Die angesprochene Person bleibt stehen und schaut zur Spielfigur (während des Dialogs steht die Welt ohnehin).
       const { x, y } = this.player;
       if (provider.id.startsWith(PASSANT_PREFIX)) this.pedestrians?.talkTo(provider.id.slice(PASSANT_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(FUSSBALL_PREFIX)) this.football?.talkTo(provider.id.slice(FUSSBALL_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+      if (provider.id.startsWith(GRUPPEN_PREFIX)) this.leben?.personen.talkTo(provider.id.slice(GRUPPEN_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(TIER_PREFIX)) this.leben?.tiere.talkTo(provider.id.slice(TIER_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(BEGEBENHEIT_PREFIX)) this.begebenheiten?.angesprochen(provider.id.slice(BEGEBENHEIT_PREFIX.length));
     }
-    // TU-2: Mias Tipp erst beim Ansprechen weiterzählen (die Anbieterliste entsteht bei jeder Abfrage neu).
-    const wer = provider.id === MIA_ID && this.mia ? { ...provider, greeting: this.mia.naechsterTipp(MIA_TIPPS) } : provider;
+    const wer = satz === provider.greeting ? provider : { ...provider, greeting: satz };
     this.pendingInteraction = { provider: wer, firstDiscovery };
     for (const h of [...this.gespraechHoerer]) h();
+  }
+
+  /** EZ-1: Was die Person bei diesem Ansprechen sagt; zählt ihren Gesprächsstand weiter. */
+  private naechsterSatz(p: Provider): string {
+    if (p.id === MIA_ID && this.mia) return this.mia.naechsterTipp(MIA_TIPPS);
+    if (p.id.startsWith(PASSANT_PREFIX) && p.saetze) {
+      const { x, y } = this.player;
+      return this.gespraeche.naechsterMitTipp(p.id, p.saetze, {
+        viertel: this.map.spec?.areas?.find((a) => a.rects.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h))?.id ?? null,
+        lehrkraefte: this.providers.filter((q) => q.kind === 'teacher' && !this.discoveredTeacherIds.has(q.id)),
+        orte: this.tippOrte.filter((o) => !this.entdeckteOrte.has(o.id)),
+        standort: { x, y },
+      });
+    }
+    // BE-4: Solange eine Begebenheit läuft, zählt nur ihr eigener Satz.
+    if (p.id.startsWith(BEGEBENHEIT_PREFIX) && !this.begebenheiten?.istErledigt(p.id.slice(BEGEBENHEIT_PREFIX.length))) return p.greeting;
+    const saetze = p.saetze ?? this.gespraeche.daten.weitere[p.id];
+    if (!saetze) return p.greeting;
+    return this.gespraeche.naechster(p.id, p.saetze ? saetze : [p.greeting, ...saetze]);
   }
 
   /** Steht eine ausgelöste Interaktion an? Solange ja, führt step() nichts aus. */
