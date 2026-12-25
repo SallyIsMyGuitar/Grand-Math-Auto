@@ -152,6 +152,8 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   // LA-2: Begründungen mit Lücken (abgenommen, LA-F1).
   'M06-BEG-01': { vernetzend: [], uebrige: ['faktor-ausklammern', 'gegenbeispiel-und-werte'] },
   'M06-BEG-02': { vernetzend: [], uebrige: ['fehler-in-der-tabelle'] },
+  // BU: Aufgabentypen aus dem Buchabgleich, fachliche Abnahme offen.
+  'M06-MUS-01': { vernetzend: ['platten-mit-rand', 'tarif-ab-wann'], uebrige: [] },
 };
 
 /** Stufe-2-Pool: alle Familien auf Generatorniveau 2, alle Varianten. */
@@ -257,7 +259,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Terme und Gleichungen',
     familien: [
       'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
-      'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01',
+      'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01', 'M06-MUS-01',
     ],
     beschreibung: {
       2: 'Herr Unbekannt legt nach: Termwerte mit Klammern und Dezimalzahlen, Terme umformen und Gleichungen mit Brüchen und Dezimalzahlen lösen. Dazu kommen Wertetabellen und Lösungsmengen.',

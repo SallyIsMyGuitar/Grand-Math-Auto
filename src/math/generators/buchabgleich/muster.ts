@@ -1,0 +1,252 @@
+// BU-2: Terme aus Mustern und Texten für Zahlenheim (Jgst. 6) und Termstadt (Jgst. 7). Fachliche Abnahme offen.
+import type { GeoPunkt, GeoSkizzeFigure, SkizzenPolygon } from '../../types';
+import { familie, summe, waehleFormel, z, zahl, ziehe, punkt, skizze } from '../grundwissen/bau';
+
+const lin = (a: number, b: number): string => summe([a, 'x'], [b, '']);
+
+type Ecke = readonly [number, number];
+interface Teil {
+  readonly ecken: readonly Ecke[];
+  readonly gefaerbt: boolean;
+}
+const quadrat = (x: number, y: number, gefaerbt = false): Teil => ({ ecken: [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], gefaerbt });
+
+/** Drei Figuren einer Folge nebeneinander, unten bündig; die Eckpunkte bleiben unbeschriftet. */
+function folge(figur: (n: number) => readonly Teil[]): GeoSkizzeFigure {
+  const punkte: GeoPunkt[] = [];
+  const polygone: SkizzenPolygon[] = [];
+  let links = 0;
+  for (const n of [1, 2, 3]) {
+    const teile = figur(n);
+    const xs = teile.flatMap((t) => t.ecken.map(([x]) => x));
+    const ys = teile.flatMap((t) => t.ecken.map(([, y]) => y));
+    const [xMin, yMin] = [Math.min(...xs), Math.min(...ys)];
+    for (const t of teile) {
+      const namen = t.ecken.map(([x, y]) => {
+        const name = `P${punkte.length}`;
+        punkte.push(punkt(name, links + x - xMin, y - yMin, false));
+        return name;
+      });
+      polygone.push({ punkte: namen, flaeche: t.gefaerbt });
+    }
+    links += Math.max(...xs) - xMin + 1.2;
+  }
+  return skizze({ punkte, polygone });
+}
+const reihe = <T>(n: number, f: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => f(i));
+
+interface Holzfolge {
+  readonly was: string;
+  /** Hölzer je weiterem Teil; das erste Teil braucht eines mehr. */
+  readonly je: number;
+  readonly bild: (n: number) => readonly Teil[];
+}
+const HOEHE = Math.sqrt(3) / 2;
+/** Figuren aus Holzstäbchen: Die erste Figur hat je + 1 Stäbchen, jede weitere je Stäbchen mehr. */
+const HOLZ: readonly Holzfolge[] = [
+  { was: 'Quadrate', je: 3, bild: (n) => reihe(n, (i) => quadrat(i, 0)) },
+  { was: 'Dreiecke', je: 2, bild: (n) => reihe(n, (i) => ({ ecken: i % 2 === 0 ? [[i / 2, 0], [i / 2 + 1, 0], [i / 2 + 0.5, HOEHE]] : [[i / 2, HOEHE], [i / 2 + 1, HOEHE], [i / 2 + 0.5, 0]], gefaerbt: false })) },
+  { was: 'Häuser', je: 5, bild: (n) => reihe(n, (i) => [quadrat(i, 0), { ecken: [[i, 1], [i + 1, 1], [i + 0.5, 1.6]], gefaerbt: false } satisfies Teil]).flat() },
+];
+const holzText = (h: Holzfolge): string => `Aus gleich langen Stäbchen werden ${h.was} aneinandergelegt. Du siehst die Figuren 1, 2 und 3.`;
+
+export const m06mus01 = familie('M06-MUS-01', 'RS-M6-LB5', 6, [
+  {
+    'figur-fortsetzen': (r) => {
+      const h = r.pick(HOLZ);
+      const n = r.int(5, 9);
+      const wert = h.je * n + 1;
+      return {
+        params: { was: h.was, je: h.je, n },
+        text: `${holzText(h)} Wie viele Stäbchen brauchst du für Figur ${n}?`,
+        figur: folge(h.bild),
+        antwort: zahl(wert),
+        tipps: ['Zähle die Stäbchen der ersten drei Figuren. Wie viele kommen von Figur zu Figur dazu?', `Figur 1 hat ${h.je + 1} Stäbchen. Bis Figur ${n} kommen ${n - 1}-mal ${h.je} Stäbchen dazu.`],
+        loesung: [`Figur 1 hat ${h.je + 1} Stäbchen, in jeder weiteren Figur kommen ${h.je} dazu.`, [`Figur ${n}:`, `${h.je + 1} + ${n - 1} \\cdot ${h.je} = ${wert}`]],
+      };
+    },
+    'term-zum-tarif': (r) => {
+      const [g, k] = ziehe(r, (t) => [t.int(3, 12), t.int(2, 6)] as const, ([p, q]) => p !== q);
+      const [text, wovon] = r.pick([
+        [`Eine Taxifahrt kostet ${g} € Grundpreis und dazu ${k} € für jeden Kilometer.`, 'x Kilometer'],
+        [`Ein Bootsverleih verlangt einmalig ${g} € und dazu ${k} € für jede Stunde.`, 'x Stunden'],
+        [`Eine Kletterhalle verlangt ${g} € Eintritt und dazu ${k} € für jedes geliehene Ausrüstungsteil.`, 'x Ausrüstungsteile'],
+      ] as const);
+      const richtig = lin(k, g);
+      return {
+        params: { g, k },
+        text: `${text} Welcher Term gibt den Preis in Euro für ${wovon} an?`,
+        antwort: waehleFormel(richtig, [lin(g, k), lin(g + k, 0), `${k} \\cdot (x + ${g})`]),
+        tipps: ['Welcher Betrag fällt nur einmal an, welcher hängt von x ab?', 'Rechne mit x = 2 nach und vergleiche mit den Termen.'],
+        loesung: [`${g} € fallen einmal an, ${k} € fallen x-mal an.`, ['Term:', richtig]],
+      };
+    },
+  },
+  {
+    'term-zur-figurenfolge': (r) => {
+      const h = r.pick(HOLZ);
+      const richtig = lin(h.je, 1);
+      return {
+        params: { was: h.was, je: h.je },
+        text: `${holzText(h)} Welcher Term gibt die Anzahl der Stäbchen in Figur x an?`,
+        figur: folge(h.bild),
+        antwort: waehleFormel(richtig, r.pick([[lin(h.je + 1, 0), lin(1, h.je), lin(h.je, 0)], [lin(h.je + 1, 0), lin(h.je, -1), lin(1, h.je)], [lin(h.je, 0), lin(h.je, 2), lin(h.je + 1, 1)]])),
+        tipps: ['Zähle die Stäbchen der ersten drei Figuren. Wie viele kommen jedes Mal dazu?', 'Setze x = 1, x = 2 und x = 3 in die Terme ein und vergleiche mit deinen Anzahlen.'],
+        loesung: [['Anzahlen in den Figuren 1, 2 und 3:', `${h.je + 1};\\ ${2 * h.je + 1};\\ ${3 * h.je + 1}`], `Jede Figur hat ${h.je} Stäbchen mehr als die vorherige. Ein Stäbchen kommt am Anfang dazu.`, ['Term:', richtig]],
+      };
+    },
+    'nummer-der-figur': (r) => {
+      const h = r.pick(HOLZ);
+      const n = r.int(7, 20);
+      const s = h.je * n + 1;
+      return {
+        params: { was: h.was, je: h.je, n },
+        text: `${holzText(h)} Eine Figur der Folge besteht aus genau ${s} Stäbchen. Welche Nummer hat sie?`,
+        figur: folge(h.bild),
+        antwort: zahl(n),
+        tipps: [`Von Figur zu Figur kommen ${h.je} Stäbchen dazu. Stelle einen Term für Figur x auf.`, ['Löse die Gleichung:', `${lin(h.je, 1)} = ${s}`]],
+        loesung: [['Gleichung:', `${lin(h.je, 1)} = ${s}`], ['1 subtrahieren:', `${lin(h.je, 0)} = ${s - 1}`], ['Lösung:', `x = ${n}`], `Es ist Figur ${n}.`],
+      };
+    },
+  },
+  {
+    // x gefärbte Platten in einer Reihe, ringsum helle Platten: 2x + 6.
+    'platten-mit-rand': (r) => {
+      const umkehr = r.bool();
+      const n = r.int(8, 30);
+      const w = 2 * n + 6;
+      const bild = (k: number): Teil[] => reihe(k + 2, (i) => reihe(3, (j) => quadrat(i, j, j === 1 && i > 0 && i <= k))).flat();
+      return {
+        params: { umkehr, n },
+        text: umkehr
+          ? `Gefärbte Platten liegen in einer Reihe und sind ringsum von hellen Platten umgeben. Du siehst die Figuren 1, 2 und 3. Eine Figur der Folge hat ${w} helle Platten. Wie viele gefärbte Platten hat sie?`
+          : `Gefärbte Platten liegen in einer Reihe und sind ringsum von hellen Platten umgeben. Du siehst die Figuren 1, 2 und 3. Wie viele helle Platten hat die Figur mit ${n} gefärbten Platten?`,
+        figur: folge(bild),
+        antwort: zahl(umkehr ? n : w),
+        tipps: ['Wie viele helle Platten kommen dazu, wenn die Reihe um eine gefärbte Platte länger wird?', ['Anzahl der hellen Platten bei x gefärbten Platten:', lin(2, 6)]],
+        loesung: [
+          'Über und unter jeder gefärbten Platte liegt eine helle Platte. Links und rechts kommen je 3 helle Platten dazu.',
+          ['Term für x gefärbte Platten:', lin(2, 6)],
+          umkehr ? ['Gleichung:', `2x + 6 = ${w}`] : [`Für x = ${n}:`, `2 \\cdot ${n} + 6 = ${w}`],
+          ...(umkehr ? [['Lösung:', `x = ${n}`] as const] : []),
+        ],
+      };
+    },
+    'tarif-ab-wann': (r) => {
+      const [a, b, g] = ziehe(r, (t) => [t.int(5, 12), t.int(2, 8), t.int(8, 40)] as const, ([p, q, s]) => p - q >= 2 && s / (p - q) >= 3 && s / (p - q) <= 12);
+      const grenze = g / (a - b);
+      const x = Math.floor(grenze) + 1;
+      const ort = r.pick(['ins Schwimmbad', 'in die Eishalle', 'in die Boulderhalle']);
+      return {
+        params: { a, b, g, x },
+        text: `Ein Besuch ${ort} kostet ${a} €. Mit einer Vorteilskarte für einmalig ${g} € kostet jeder Besuch nur ${b} €. Ab wie vielen Besuchen ist die Vorteilskarte günstiger?`,
+        antwort: zahl(x),
+        tipps: ['Wie viel Euro sparst du mit der Karte bei jedem Besuch?', `Bei jedem Besuch sparst du ${a - b} €. Die Ersparnis muss größer sein als ${g} €.`],
+        loesung: [
+          ['Ersparnis je Besuch:', `${a}\\ € - ${b}\\ € = ${a - b}\\ €`],
+          [`Nach ${x - 1} Besuchen gespart:`, `${x - 1} \\cdot ${a - b}\\ € = ${(x - 1) * (a - b)}\\ €`],
+          [`Nach ${x} Besuchen gespart:`, `${x} \\cdot ${a - b}\\ € = ${x * (a - b)}\\ €`],
+          `Erst ab ${x} Besuchen ist die Ersparnis größer als ${g} €.`,
+        ],
+      };
+    },
+  },
+]);
+
+interface Plattenfolge {
+  readonly id: string;
+  readonly je: number;
+  readonly fest: number;
+  readonly satz: string;
+  readonly bild: (n: number) => readonly Teil[];
+}
+const PLATTEN: readonly Plattenfolge[] = [
+  { id: 'kreuz', je: 4, fest: 1, satz: 'Um die Platte in der Mitte liegen vier Arme mit je x Platten.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, i + 1), quadrat(0, -i - 1)]).flat()] },
+  { id: 't-form', je: 3, fest: 1, satz: 'An die Platte in der Mitte schließen drei Arme mit je x Platten an.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, -i - 1)]).flat()] },
+  { id: 'rahmen', je: 4, fest: 4, satz: 'An jeder der vier Seiten liegen x Platten, dazu kommen vier Eckplatten.', bild: (n) => reihe(n + 2, (i) => reihe(n + 2, (j) => [i, j] as const)).flat().filter(([i, j]) => i === 0 || j === 0 || i === n + 1 || j === n + 1).map(([i, j]) => quadrat(i, j)) },
+];
+
+export const m07mus01 = familie('M07-MUS-01', 'RS-M7-LB4', 7, [
+  {
+    'ungleichung-zum-text': (r) => {
+      const hoechstens = r.bool();
+      const [g, k] = ziehe(r, (t) => [t.int(4, 15), t.int(2, 9)] as const, ([p, q]) => p !== q);
+      const b = g + k * r.int(4, 9) + r.int(0, k - 1);
+      const [rel, um, streng] = hoechstens ? ['\\leq', '\\geq', '<'] : ['\\geq', '\\leq', '>'];
+      const text = hoechstens
+        ? `Sara nimmt ${b} € mit auf die Kirmes. Der Eintritt kostet ${g} €, jede Fahrt ${k} €. Sie fährt x-mal und kann dabei nicht mehr ausgeben, als sie mitgenommen hat.`
+        : `Die Klasse 7a braucht für einen Ausflug mindestens ${b} €. In der Kasse sind schon ${g} €. Mit jedem verkauften Kuchen kommen ${k} € dazu. Sie verkauft x Kuchen.`;
+      return {
+        params: { hoechstens, g, k, b },
+        text: `${text} Welche Ungleichung passt?`,
+        antwort: waehleFormel(`${lin(k, g)} ${rel} ${b}`, [`${lin(k, g)} ${um} ${b}`, `${lin(g, k)} ${rel} ${b}`, `${lin(k, g)} ${streng} ${b}`]),
+        tipps: ['Stelle zuerst den Term für den gesamten Geldbetrag auf.', hoechstens ? '„Nicht mehr als“ bedeutet: kleiner oder gleich.' : '„Mindestens“ bedeutet: größer oder gleich.'],
+        loesung: [['Gesamter Geldbetrag in Euro:', lin(k, g)], hoechstens ? `Der Betrag darf höchstens ${b} € sein, genau ${b} € sind erlaubt.` : `Der Betrag muss mindestens ${b} € sein, genau ${b} € genügen.`, ['Ungleichung:', `${lin(k, g)} ${rel} ${b}`]],
+      };
+    },
+    'umfangsterm': (r) => {
+      const [k, a] = [r.int(2, 5), r.int(1, 9)];
+      const richtig = lin(2 * k + 2, 2 * a);
+      return {
+        params: { k, a },
+        text: `Ein Rechteck ist x cm breit. Seine Länge ist um ${a} cm größer als das ${k}-Fache der Breite. Welcher Term gibt den Umfang in cm an?`,
+        antwort: waehleFormel(richtig, [lin(k + 1, a), lin(2 * k + 2, a), lin(2 * k, 2 * a)]),
+        tipps: ['Gib zuerst die Länge als Term an.', ['Umfang aus Länge und Breite:', `u = 2 \\cdot (${lin(k, a)} + x)`]],
+        loesung: [['Länge in cm:', lin(k, a)], ['Umfang in cm:', `u = 2 \\cdot (${lin(k, a)} + x)`], ['Vereinfachen:', `u = ${richtig}`]],
+      };
+    },
+  },
+  {
+    'term-zum-plattenmuster': (r) => {
+      const p = r.pick(PLATTEN);
+      const richtig = p.fest === p.je && r.bool() ? `${p.je}(x + 1)` : lin(p.je, p.fest);
+      const falsch = p.id === 'rahmen' ? [lin(4, 0), lin(4, 8), lin(1, 7)] : r.bool() ? [lin(p.je + 1, 0), lin(1, p.je), lin(p.je, 0)] : [`${p.je}(x + 1)`, lin(p.je + 1, 0), lin(p.je, -1)];
+      return {
+        params: { muster: p.id, je: p.je, fest: p.fest },
+        text: 'Du siehst die Figuren 1, 2 und 3 eines Plattenmusters. Welcher Term gibt die Anzahl der Platten in Figur x an?',
+        figur: folge(p.bild),
+        antwort: waehleFormel(richtig, falsch),
+        tipps: ['Zerlege die Figuren in gleich lange Teile. Welche Platten kommen in jeder Figur gleich oft vor?', 'Prüfe deinen Term mit x = 1, x = 2 und x = 3.'],
+        loesung: [p.satz, ['Term:', richtig === lin(p.je, p.fest) ? richtig : `${lin(p.je, p.fest)} = ${richtig}`]],
+      };
+    },
+    // k(x + a) − kx + c: Das Ergebnis hängt nicht von der gedachten Zahl ab.
+    'zahlentrick': (r) => {
+      const [k, a, c] = [r.int(2, 6), r.int(2, 9), r.int(1, 9)];
+      const wert = k * a - c;
+      return {
+        params: { k, a, c },
+        text: `Zahlentrick: Denke dir eine Zahl. Addiere ${a}. Multipliziere das Ergebnis mit ${k}. Subtrahiere das ${k}-Fache deiner gedachten Zahl. Subtrahiere noch ${c}. Welche Zahl kommt immer heraus?`,
+        antwort: zahl(wert),
+        tipps: ['Rechne mit x für die gedachte Zahl und schreibe jeden Schritt als Term auf.', ['Vereinfache:', `${k}(x + ${a}) - ${k}x - ${c}`]],
+        loesung: [['Term:', `${k}(x + ${a}) - ${k}x - ${c}`], ['Ausmultiplizieren:', `${k}x + ${k * a} - ${k}x - ${c}`], ['Zusammenfassen:', `${k * a} - ${c} = ${wert}`], `Die Terme mit x heben sich auf. Es kommt immer ${z(wert)} heraus.`],
+      };
+    },
+  },
+  {
+    'groesste-figur': (r) => {
+      const p = r.pick(PLATTEN);
+      const n = r.int(8, 25);
+      const s = p.je * n + p.fest + r.int(1, p.je - 1);
+      return {
+        params: { muster: p.id, je: p.je, fest: p.fest, n, s },
+        text: `Du siehst die Figuren 1, 2 und 3 eines Plattenmusters. Für eine einzige Figur stehen ${s} Platten bereit. Welche Nummer hat die größte Figur, die du damit legen kannst?`,
+        figur: folge(p.bild),
+        antwort: zahl(n),
+        tipps: ['Stelle einen Term für die Anzahl der Platten in Figur x auf.', ['Es dürfen höchstens so viele Platten sein, wie bereitstehen:', `${lin(p.je, p.fest)} \\leq ${s}`]],
+        loesung: [p.satz, ['Ungleichung:', `${lin(p.je, p.fest)} \\leq ${s}`], [`${p.fest} subtrahieren:`, `${p.je}x \\leq ${s - p.fest}`], [`Probe mit x = ${n}:`, `${p.je} \\cdot ${n} + ${p.fest} = ${p.je * n + p.fest} \\leq ${s}`], [`Probe mit x = ${n + 1}:`, `${p.je} \\cdot ${n + 1} + ${p.fest} = ${p.je * (n + 1) + p.fest} > ${s}`], `Die größte Figur hat die Nummer ${n}.`],
+      };
+    },
+    'zahlentrick-umkehren': (r) => {
+      const [k, a, x] = [r.int(3, 7), r.int(2, 9), r.int(3, 20)];
+      const e = (k - 1) * x + k * a;
+      return {
+        params: { k, a, x, e },
+        text: `Zahlentrick: Denke dir eine Zahl. Addiere ${a}. Multipliziere das Ergebnis mit ${k}. Subtrahiere deine gedachte Zahl. Ben erhält ${e}. Welche Zahl hat er sich gedacht?`,
+        antwort: zahl(x),
+        tipps: ['Rechne mit x für die gedachte Zahl. Denke an die Klammer beim Multiplizieren.', ['Gleichung:', `${k}(x + ${a}) - x = ${e}`]],
+        loesung: [['Gleichung:', `${k}(x + ${a}) - x = ${e}`], ['Ausmultiplizieren und zusammenfassen:', `${lin(k - 1, k * a)} = ${e}`], [`${k * a} subtrahieren:`, `${lin(k - 1, 0)} = ${e - k * a}`], ['Lösung:', `x = ${x}`], `Ben hat sich die Zahl ${x} gedacht.`],
+      };
+    },
+  },
+]);

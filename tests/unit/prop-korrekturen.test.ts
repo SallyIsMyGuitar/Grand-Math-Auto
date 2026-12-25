@@ -453,7 +453,7 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
         continue;
       }
       // Familien der Jahrgangsstufe 7 (W2-5, Termstadt) und des Grundwissenskatalogs (GK, AF19c, Ergänzungen) ebenso.
-      if (/^M0[789]-|-(GW|BEG|ERG)-/.test(generator.generatorId)) {
+      if (/^M0[789]-|-(GW|BEG|ERG|MUS)-/.test(generator.generatorId)) {
         continue;
       }
       familien += 1;

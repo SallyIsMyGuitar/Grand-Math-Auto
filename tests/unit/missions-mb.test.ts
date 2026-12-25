@@ -84,6 +84,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GW-18': ['gleichartige-zusammenfassen', 'term-aus-text'],
       'M06-GW-19': ['aequivalente-gleichung', 'probe-durchfuehren'],
       'M06-BEG-01': ['aequivalenz-widerlegen'],
+      'M06-MUS-01': ['figur-fortsetzen', 'term-zum-tarif'],
     },
   },
 };

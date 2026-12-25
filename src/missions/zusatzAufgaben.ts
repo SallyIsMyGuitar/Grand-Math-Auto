@@ -45,6 +45,9 @@ const ZUSATZ: readonly Zusatz[] = [
   ['achsenburg-herr-unbekannt', 2, 'M08-SAC-01', ['quadrat-veraendert']],
   ['achsenburg-frau-bruchmann', 2, 'M08-SAC-01', ['laenge-im-plan', 'mischung-auffuellen']],
   ['achsenburg-herr-unbekannt', 3, 'M08-SAC-01', ['begegnen', 'einholen', 'raetsel-mit-quadraten']],
+  ['termstadt-herr-unbekannt', 1, 'M07-MUS-01', ['umfangsterm', 'ungleichung-zum-text']],
+  ['termstadt-herr-unbekannt', 2, 'M07-MUS-01', ['term-zum-plattenmuster', 'zahlentrick']],
+  ['termstadt-herr-unbekannt', 3, 'M07-MUS-01', ['groesste-figur', 'zahlentrick-umkehren']],
 ];
 
 /** Zusätzliche Pooleinträge eines Lehrkraft-Auftrags; leer, wenn es keine gibt. */

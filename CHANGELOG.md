@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 2 (BU-2, 25.12.2026)
+- Neue Familien `M06-MUS-01` (Zahlenheim) und `M07-MUS-01` (Termstadt) mit zwölf Varianten für Herrn Unbekannt: Figurenfolgen aus Stäbchen und Platten, Term zum Tarif, Vorteilskarte, Ungleichung zum Text, Umfangsterm, Zahlentricks. Fachliche Abnahme offen.
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 1 (BU-1, 25.12.2026)
 - Neue Familie `M08-SAC-01` mit acht Varianten für Herrn Unbekannt und Frau Bruchmann in Achsenburg: Gleichung zum Text wählen, Zahlenrätsel, verändertes Quadrat, Mischung, Länge im Plan, Einholen, Begegnen, Rätsel mit Quadraten. Fachliche Abnahme offen.
 - `M05-INT-01` und `M05-INT-03`, Niveau 1: keine Null als Zahl, in `M05-INT-03` auch kein Faktor 1 oder −1.

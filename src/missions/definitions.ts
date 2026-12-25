@@ -141,7 +141,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
-        'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01',
+        'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01', 'M06-MUS-01',
       ],
       1,
     ),

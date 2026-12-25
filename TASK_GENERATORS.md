@@ -340,5 +340,7 @@ Acht neue Familien mit 44 Varianten, fachlich abgenommen und in den Aufträgen e
 
 Prüfung: `tests/unit/begruenden.test.ts`, `tests/e2e/overlay/begruenden.spec.ts`. Prüfvorlage: `node scripts/fachfreigabe.mjs <neuer-ordner> --neu`.
 
-## Status BU-1 (25.12.2026): Aufgaben aus dem Buchabgleich, 138 Familien
+## Status BU-1 bis BU-2 (25.12.2026): Aufgaben aus dem Buchabgleich, 140 Familien
 `src/math/generators/buchabgleich.ts` enthält `M08-SAC-01` (Gleichungen aus Texten, acht Varianten), fachliche Abnahme offen. Prüfung: `tests/unit/buchabgleich.test.ts` mit Probe jeder Lösung am Aufgabentext. Prüfvorlage: `node scripts/fachfreigabe.mjs <neuer-ordner> --buch`.
+
+`src/math/generators/buchabgleich/muster.ts` (BU-2) enthält `M06-MUS-01` und `M07-MUS-01` (Terme aus Mustern und Texten, je sechs Varianten), fachliche Abnahme offen. Der Test zählt die gezeichneten Stäbchen und Platten nach und vergleicht sie mit jedem angebotenen Term.
