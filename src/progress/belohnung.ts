@@ -14,7 +14,7 @@ export const BELOHNUNG_PLAETZE = 4;
  */
 export const WELT_BELOHNUNGEN = {
   termstadt: ['termstadt-pizzablitz', 'termstadt-blumenkurier', 'termstadt-paketrunde'],
-  achsenburg: ['achsenburg-weinlese', 'achsenburg-ballonjagd', 'achsenburg-huetchenkurs'],
+  achsenburg: ['achsenburg-ballonjagd', 'achsenburg-traubenlese', 'achsenburg-huetchenkurs'],
   wurzelburg: ['wb-rennen-ring', 'wb-rennen-see', 'wb-rennen-burg', 'wb-gespenst'],
 } as const satisfies Readonly<Record<'termstadt' | 'achsenburg' | 'wurzelburg', readonly string[]>>;
 
@@ -41,8 +41,8 @@ export const BELOHNUNG_AB_XP: Readonly<Record<BelohnungsId, number>> = {
   'termstadt-pizzablitz': 400,
   'termstadt-blumenkurier': 1000,
   'termstadt-paketrunde': 2200,
-  'achsenburg-weinlese': 400,
-  'achsenburg-ballonjagd': 1000,
+  'achsenburg-ballonjagd': 400,
+  'achsenburg-traubenlese': 1000,
   'achsenburg-huetchenkurs': 2200,
   'wb-rennen-ring': 400,
   'wb-rennen-see': 1000,
@@ -58,9 +58,9 @@ export const BELOHNUNG_TITEL: Readonly<Record<BelohnungsId, string>> = {
   'termstadt-pizzablitz': 'Kurierfahrt: Pizzablitz',
   'termstadt-blumenkurier': 'Kurierfahrt: Blumenkurier',
   'termstadt-paketrunde': 'Kurierfahrt: Paketrunde',
-  'achsenburg-weinlese': 'Weinlese',
-  'achsenburg-ballonjagd': 'Ballonjagd',
-  'achsenburg-huetchenkurs': 'Hütchenkurs',
+  'achsenburg-ballonjagd': 'Ballonjagd auf dem Jahrmarkt',
+  'achsenburg-traubenlese': 'Traubenlese am Weinberg',
+  'achsenburg-huetchenkurs': 'Hütchenkurs an der Messe',
   'wb-rennen-ring': 'Rennen: Ring',
   'wb-rennen-see': 'Rennen: See',
   'wb-rennen-burg': 'Rennen: Burg',
