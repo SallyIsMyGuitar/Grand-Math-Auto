@@ -1,4 +1,4 @@
-// MB-1 bis MB-5: Aufträge der weiteren Lehrkräfte, Stufe 1 (M-E10, MISSIONEN_ZAHLENHEIM.md Abschnitt 5).
+// MB-1 bis MB-5: Aufträge der weiteren Lehrkräfte, Stufe 1 (M-E10, docs/mathe/MISSIONEN_ZAHLENHEIM.md Abschnitt 5).
 import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/math/registry';
 import { generateMissionTasks, getMissionRecipe, missionDefinition, MissionController, MISSION_SIZES } from '../../src/missions';

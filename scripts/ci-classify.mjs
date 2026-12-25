@@ -15,8 +15,12 @@ import { pathToFileURL } from 'node:url';
 const DOC_MODES = new Set(['100644', '000000']);
 /** Erlaubte Änderungsarten bei Kategorie A. Umbenennungen werden mit --no-renames als D + A abgebildet. */
 const DOC_STATUS = new Set(['A', 'M', 'D']);
-/** Kategorie A: Wurzelverzeichnis, Endung exakt ".md" (klein), Name beginnt mit Buchstabe, Ziffer oder Unterstrich. */
-const DOC_PATH = /^[A-Za-z0-9_][A-Za-z0-9_.-]*\.md$/;
+/**
+ * Kategorie A: Wurzelverzeichnis oder genau eine Ebene in den reinen Doku-Ordnern (AU-3), Endung exakt ".md" (klein), Name
+ * beginnt mit Buchstabe, Ziffer oder Unterstrich. Ordner, deren Dateien Tests oder Skripte lesen (docs/abnahme,
+ * docs/assets, docs/zahlenheim), gehören bewusst nicht dazu.
+ */
+const DOC_PATH = /^(?:docs\/(?:archiv|betrieb|grafik|mathe|pruefung|spiel|welten)\/)?[A-Za-z0-9_][A-Za-z0-9_.-]*\.md$/;
 
 /** Länge vollständiger Objekt-IDs je Git-Objektformat (`git rev-parse --show-object-format`). Unbekanntes Format → full. */
 const HEX_LENGTH = { sha1: 40, sha256: 64 };
@@ -63,7 +67,7 @@ const isRealId = (id) => typeof id === 'string' && /^[0-9a-f]+$/.test(id) && !is
  */
 export function whyNotDoc(e) {
   if (!e || typeof e.path !== 'string') return 'ungültiger Eintrag';
-  if (!DOC_PATH.test(e.path)) return 'Pfad ist keine Markdown-Datei im Wurzelverzeichnis';
+  if (!DOC_PATH.test(e.path)) return 'Pfad ist keine Markdown-Datei im Wurzelverzeichnis oder in einem Doku-Ordner';
   const combo = { A: ['000000', '100644', 'null', 'real'], M: ['100644', '100644', 'real', 'real'], D: ['100644', '000000', 'real', 'null'] }[e.status];
   if (!combo) return `Änderungsart ${e.status}`;
   if (e.oldMode !== combo[0] || e.newMode !== combo[1]) return `Dateimodus ${e.oldMode} → ${e.newMode} bei Änderungsart ${e.status}`;

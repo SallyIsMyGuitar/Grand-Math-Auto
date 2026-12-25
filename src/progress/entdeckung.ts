@@ -1,4 +1,4 @@
-// Entdeckung von Orten durch Annäherung (SP-3, SPIELSYSTEM.md 5). Reine Funktionen; unabhängig von Phaser und DOM.
+// Entdeckung von Orten durch Annäherung (SP-3, docs/spiel/SPIELSYSTEM.md 5). Reine Funktionen; unabhängig von Phaser und DOM.
 
 import { ORTE_FOLGEWELTEN } from './orteWelten';
 import { ALLE_ORTE } from './welten';

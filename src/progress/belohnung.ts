@@ -1,4 +1,4 @@
-// Belohnungsspiele (BS-E1, BELOHNUNGSSPIELE.md): freiwillige Fahrspiele außerhalb der Mathematik, freigeschaltet über den
+// Belohnungsspiele (BS-E1, docs/spiel/BELOHNUNGSSPIELE.md): freiwillige Fahrspiele außerhalb der Mathematik, freigeschaltet über den
 // XP-Stand. Hier nur Kennungen, Freischaltgrenzen und Medaillen; Strecken und Ablauf liegen in `src/belohnung/`.
 // Die Reihenfolge der Liste ist Teil des Spielstandscodes (Version 3) und darf nur mit einer neuen Codeversion geändert werden.
 

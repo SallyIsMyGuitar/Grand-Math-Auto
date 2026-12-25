@@ -1,7 +1,7 @@
 // SV-4: Dauertest in einem einzigen Tab (läuft nicht in der CI). Start: `GMA_DAUER_MIN=15 npm run test:dauer`.
 // Runde: jede Welt betreten, Orte abfahren, einen Auftrag lösen, Spielstand kopieren. Am Ende Neuladen und Laden des Codes in
 // einem neuen Tab. Misst Speicher, DOM-Knoten, Listener und Texturen nach erzwungener Speicherbereinigung.
-// Ersetzt den Belastungstest auf dem echten iPad nicht (PRUEFLISTE_SPIELSTAND_IPAD.md): anderer Browser, andere Speichergrenzen.
+// Ersetzt den Belastungstest auf dem echten iPad nicht (docs/pruefung/PRUEFLISTE_IPAD.md): anderer Browser, andere Speichergrenzen.
 import { writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { encodeProgress, type ProgressState } from '../../../src/progress';
