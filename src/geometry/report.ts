@@ -110,7 +110,7 @@ ${r !== null ? `<div class="abb">${r.svg}</div>` : '<p class="meta">(ohne Abbild
 </section>`;
 }
 
-export function baueAbnahmebericht(version: string): string {
+export function baueAbnahmebericht(): string {
   const teile: string[] = [];
   let index = 0;
   for (const id of GEO_FAMILIEN) {
@@ -133,7 +133,7 @@ export function baueAbnahmebericht(version: string): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grand Math Auto – P2.2.3 Geometrie: Beispielvorschau (${esc(version)})</title>
+<title>Grand Math Auto – P2.2.3 Geometrie: Beispielvorschau</title>
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#111827;line-height:1.45}
 h1{font-size:1.5rem}h2{margin-top:2.2rem;border-bottom:2px solid #1f2937;padding-bottom:4px}h3{margin:0 0 4px}
@@ -146,7 +146,7 @@ code{font-size:.85rem;background:#f3f4f6;padding:1px 4px;border-radius:3px;word-
 </head>
 <body>
 <h1>P2.2.3 Geometrie und SVG-Abbildungen – Beispielvorschau</h1>
-<p class="hinweis"><b>Stand ${esc(version)}.</b> Vorschau zur fachlichen Abnahme durch den Game Director. P2.2.3 ist <b>nicht freigegeben</b>: Die unabhängige Prüfung und die fachliche Abnahme stehen aus. Die Abbildungen sind nicht in das Spiel eingebunden; diese Seite ist nicht Teil des Produktionsbuilds. Alle Inhalte wurden aus dem aktuellen Code erzeugt (${anzahl} Generatorfamilien, 27 Beispielaufgaben, ${SPEZIALBEISPIELE.length} Spezialbeispiele). Formeln stehen als KaTeX-Quelltext.</p>
+<p class="hinweis">Vorschau zur fachlichen Abnahme durch den Game Director. P2.2.3 ist <b>nicht freigegeben</b>: Die unabhängige Prüfung und die fachliche Abnahme stehen aus. Die Abbildungen sind nicht in das Spiel eingebunden; diese Seite ist nicht Teil des Produktionsbuilds. Alle Inhalte wurden aus dem aktuellen Code erzeugt (${anzahl} Generatorfamilien, 27 Beispielaufgaben, ${SPEZIALBEISPIELE.length} Spezialbeispiele). Formeln stehen als KaTeX-Quelltext.</p>
 ${teile.join('\n')}
 </body>
 </html>

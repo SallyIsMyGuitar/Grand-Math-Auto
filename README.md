@@ -102,7 +102,7 @@ Browser für die Tests installieren: `npx playwright install chromium`. Ein vorh
 
 **Mitarbeit:** Die Arbeitsweise steht in [`AGENTS.md`](AGENTS.md). Änderungen kommen als Pull Request gegen `main`; der Check `CI-Ergebnis` muss grün sein. Reine Textänderungen an der Dokumentation überspringen die technischen Prüfungen.
 
-**Veröffentlichung:** nur von Hand über Actions → „GitHub Pages (manuell)“, nur von `main` und nur nach erfolgreicher CI für denselben Commit. Die Online-Fassung kann deshalb hinter `main` liegen. Nötige Repository-Einstellungen: [`TESTING.md`](TESTING.md), Abschnitt „Pages und Deployment-Einstellungen“.
+**Veröffentlichung:** nur von Hand über Actions → „GitHub Pages (manuell)“, nur von `main` und nur nach erfolgreicher CI für denselben Commit. Die Online-Fassung kann deshalb hinter `main` liegen. Die Version ist das Datum der Veröffentlichung (`2026.12.25`, am selben Tag danach `2026.12.25-a`, `-b`, …) und entsteht im Workflow. Nötige Repository-Einstellungen: [`TESTING.md`](TESTING.md), Abschnitt „Pages und Deployment-Einstellungen“.
 
 ## Dokumentation
 
