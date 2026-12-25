@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Rennen und Gespensterjagd in Wurzelburg (WR-1, WR-2, 25.12.2026)
+- Drei Rennen gegen je drei Computergegner: Großer Altstadtring (Cabrio, ab 400 XP), Seerunde (Motorroller, zwei Runden, ab 1 000 XP) und Windpark-Rallye (Geländewagen, ab 2 200 XP). Platz 1 bis 3 bringt Gold, Silber oder Bronze. Turbofelder und Windschatten helfen beim Überholen.
+- „Fang Frau Schauder!“ (Motorroller, ab 1 000 XP): dem Gespenst der Geisterbahn durch die Neustadt folgen, bis die Anzeige voll ist.
+- Während dieser Spiele macht der Verkehr Pause. Wie in Zahlenheim gibt es Medaillen, aber keine XP.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.

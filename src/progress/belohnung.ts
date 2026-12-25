@@ -61,10 +61,10 @@ export const BELOHNUNG_TITEL: Readonly<Record<BelohnungsId, string>> = {
   'achsenburg-ballonjagd': 'Ballonjagd auf dem Jahrmarkt',
   'achsenburg-traubenlese': 'Traubenlese am Weinberg',
   'achsenburg-huetchenkurs': 'Hütchenkurs an der Messe',
-  'wb-rennen-ring': 'Rennen: Ring',
-  'wb-rennen-see': 'Rennen: See',
-  'wb-rennen-burg': 'Rennen: Burg',
-  'wb-gespenst': 'Gespenst',
+  'wb-rennen-ring': 'Rennen: Großer Altstadtring',
+  'wb-rennen-see': 'Rennen: Seerunde',
+  'wb-rennen-burg': 'Rennen: Windpark-Rallye',
+  'wb-gespenst': 'Fang Frau Schauder!',
 };
 
 export function isBelohnungsId(id: string): id is BelohnungsId {
