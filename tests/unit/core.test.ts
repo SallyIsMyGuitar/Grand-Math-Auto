@@ -31,7 +31,7 @@ describe('Einsteigen und Aussteigen', () => {
   it('bietet in Reichweite „Einsteigen“ an und steigt ein', () => {
     const core = make();
     nextToCar(core);
-    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'E', label: 'Einsteigen', enabled: true }]);
+    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }]);
     core.step(1 / 60, frame({ action1Pressed: true }));
     expect(core.mode).toBe('driving');
     expect(core.activeVehicleId).toBe(core.vehicles[0]!.id);
@@ -273,7 +273,7 @@ describe('Aussteigen: Zielposition, Erreichbarkeit und Ausweichseite (GMA-P1-03)
     expect(core.mode).toBe('driving');
     expect(core.activeVehicleId).toBe('car');
     expect({ x: core.player.x, y: core.player.y }).toEqual(before);
-    expect(core.getContextActions().find((a) => a.slot === 'action3')).toMatchObject({ key: 'E', label: 'Aussteigen', enabled: false });
+    expect(core.getContextActions().find((a) => a.slot === 'action3')).toMatchObject({ key: 'L', label: 'Aussteigen', enabled: false });
     core.step(1 / 60, frame({ action3Pressed: true }));
     expect(core.mode).toBe('driving');
   });
@@ -374,11 +374,11 @@ describe('Fahrzeugsteuerung L/P (GAME-02)', () => {
     const core = drive();
     expect(lower(core)).toMatchObject({ key: 'S', label: 'Rückwärts', enabled: true });
     expect(upper(core)).toMatchObject({ key: 'W', label: 'Beschleunigen', enabled: true });
-    expect(exitAction(core)).toMatchObject({ key: 'E', label: 'Aussteigen', enabled: true });
+    expect(exitAction(core)).toMatchObject({ key: 'L', label: 'Aussteigen', enabled: true });
     run(core, 90, { action2Held: true });
     expect(lower(core)).toMatchObject({ key: 'S', label: 'Bremsen', enabled: true });
     expect(upper(core)).toMatchObject({ key: 'W', label: 'Beschleunigen' });
-    expect(exitAction(core)).toMatchObject({ key: 'E', label: 'Aussteigen', enabled: false });
+    expect(exitAction(core)).toMatchObject({ key: 'L', label: 'Aussteigen', enabled: false });
   });
 
   it('Beschriftung von L wechselt beim Bremsen genau einmal von Bremsen zu Rückwärts (kein Flackern)', () => {
@@ -445,7 +445,7 @@ describe('R01 (P1.5.1): Aussteigen nur bei tatsächlichem Stillstand (speed === 
     const core = drive();
     expect(core.activeVehicle!.speed).toBe(0);
     expect(core.isStopped()).toBe(true);
-    expect(exitAction(core)).toMatchObject({ key: 'E', label: 'Aussteigen', enabled: true });
+    expect(exitAction(core)).toMatchObject({ key: 'L', label: 'Aussteigen', enabled: true });
     core.step(1 / 60, frame({ action3Pressed: true }));
     expect(core.mode).toBe('onFoot');
     expect(circleOverlapsAny(core.player.x, core.player.y, PLAYER.radius, core.map.colliders)).toBe(false);
@@ -706,7 +706,7 @@ describe('EXT-01: Rückwärtsgang mit L, Aussteigen mit E', () => {
 
   it('Fußsteuerung unverändert: L ist Einsteigen, keine Bremse und kein Rückwärtsgang', () => {
     const core = nearCar();
-    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'E', label: 'Einsteigen', enabled: true }]);
+    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'L', label: 'Einsteigen', enabled: true }]);
     run(core, 60, { action1Held: true });
     expect(core.mode).toBe('onFoot');
   });

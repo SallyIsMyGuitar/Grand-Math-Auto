@@ -19,12 +19,12 @@ export const MIA_TEXTE = {
   warten: beide('Hier bin ich! Kommst du?'),
   da: {
     touch: 'Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und tippe auf „Sprechen“.',
-    tasten: 'Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und drück E.',
+    tasten: 'Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und drück L.',
   },
   freuen: beide('Geschafft! Schau mal oben links: Für Aufträge bekommst du XP. Ist der Balken voll, steigst du im Rang auf.'),
   geschenk: {
     touch: 'Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Tippe oben rechts auf das Buch.',
-    tasten: 'Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Drück B oder klick oben rechts auf das Buch.',
+    tasten: 'Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Drück P oder klick oben rechts auf das Buch.',
   },
   code: {
     touch: 'Jetzt noch etwas Wichtiges: Dein Fortschritt bleibt nur mit deinem Code erhalten. Tippe oben rechts auf das Menü und dann auf „Spielstand sichern“.',
@@ -73,7 +73,7 @@ export const ERSTHINWEISE = {
   fahrzeug: {
     text: 'Ein Fahrzeug!',
     touch: 'Tippe auf „Einsteigen“. Gas, Bremse und Aussteigen findest du dann rechts unten.',
-    tasten: 'E: Einsteigen und Aussteigen · W: Gas · S oder Leertaste: Bremsen · A/D: Lenken',
+    tasten: 'L: Einsteigen und Aussteigen · W: Gas · S oder K: Bremsen · A/D: Lenken',
   },
   raum: {
     text: 'Du bist drinnen!',

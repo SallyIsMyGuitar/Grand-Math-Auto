@@ -29,19 +29,19 @@ describe('KeyboardSource → InputState', () => {
     expect(input.getAxis()).toEqual({ x: 0, y: 0 });
   });
 
-  it('TB-E1: E erzeugt einmalig die Flanken für Interaktion und Aussteigen, ohne eine Aktion zu halten', () => {
+  it.each(['KeyL', 'KeyE'])('TB-E7: %s erzeugt einmalig die Flanken für Interaktion und Aussteigen, ohne eine Aktion zu halten', (taste) => {
     const input = new InputState();
     const kb = new KeyboardSource(input);
-    kb.handleKey('KeyE', true);
-    kb.handleKey('KeyE', false); // Tipp zwischen zwei Frames
+    kb.handleKey(taste, true);
+    kb.handleKey(taste, false); // Tipp zwischen zwei Frames
     expect(input.isHeld('action1')).toBe(false);
     expect(input.consumePressed('action1')).toBe(true);
     expect(input.consumePressed('action1')).toBe(false);
     expect(input.consumePressed('action3')).toBe(true);
   });
 
-  it('TB-E1: W/↑ halten Gas, S/↓ und Leertaste halten die Bremse ohne Interaktionsflanke', () => {
-    for (const [gas, bremse] of [['KeyW', 'KeyS'], ['ArrowUp', 'ArrowDown'], ['KeyW', 'Space']] as const) {
+  it('TB-E7: W/↑ halten Gas, S/↓, K und Leertaste halten die Bremse ohne Interaktionsflanke', () => {
+    for (const [gas, bremse] of [['KeyW', 'KeyS'], ['ArrowUp', 'ArrowDown'], ['KeyW', 'Space'], ['KeyW', 'KeyK']] as const) {
       const input = new InputState();
       const kb = new KeyboardSource(input);
       kb.handleKey(gas, true);
@@ -68,10 +68,9 @@ describe('KeyboardSource → InputState', () => {
     expect(input.isHeld('action1')).toBe(false);
   });
 
-  it('TB-E1: L und P sind nicht mehr belegt', () => {
+  it('TB-E7: O, P und I gehören dem HUD (Karte, Buch, Menü), nicht der Spielsteuerung', () => {
     const kb = new KeyboardSource(new InputState());
-    expect(kb.handleKey('KeyL', true)).toBe(false);
-    expect(kb.handleKey('KeyP', true)).toBe(false);
+    for (const taste of ['KeyO', 'KeyP', 'KeyI']) expect(kb.handleKey(taste, true)).toBe(false);
   });
 
   it('TB-E1: in der Pause gehört die Leertaste den Schaltflächen, E wird verschluckt', () => {

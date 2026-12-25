@@ -324,6 +324,7 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | TB-E4 | Kein Sprint auf Shift (LG-E1 bleibt). Tab bleibt Fokuswechsel (Bedienung ohne Maus), das Buch bleibt auf `B`. `M` öffnet das Buch auf dem Kartenreiter, ein zweites `M` schließt es. | `hud.ts` |
 | TB-E5 | Zwischendialog einer Spezialmission: zusätzlich `E` (Enter und Leertaste über die fokussierte Schaltfläche „Weiter“); Esc wie bisher. | `hud.ts` |
 | TB-E6 | Tasten in Eingabefeldern (`input`, `textarea`, `select`, `contenteditable`) und mit Strg/Cmd/Alt lösen keine Spielaktion aus; das Aufgabenfenster fängt weiterhin alle Tasten ab. | `isEditableTarget` (keyboard.ts), Test `spielsystem-tastenbelegung.spec.ts` |
+| TB-E7 | Auftrag des Game Directors vom 25.12.2026: Bewegung mit WASD oder Pfeiltasten, Aktionstasten K, L, O, P; Variante „A“ gewählt, Menü und Buch per Taste. **Ändert TB-E1 bis TB-E5:** `L` = Interaktion und Aussteigen, `K` = Bremse ohne Rückwärtsgang, `O` = Karte, `P` = Buch, `Esc` = Menü; `W`/`S` bleiben Gas und Bremse/rückwärts. `E`, Leertaste, `M` und `B` bleiben Zweittasten, weil K, L, O, P neben der Hand auf den Pfeiltasten schlecht erreichbar sind. **Von Claude ergänzt:** `I` als zweite Menütaste (Esc beendet in manchen Browsern das Vollbild); `L`/`E` schließt Gespräche, in denen nichts zu wählen ist; Tastenkürzel stehen am Menü- und Buchknopf. | `keyboard.ts`, `hud.ts`, `core.ts` (`ContextAction.key`) |
 
 ## Neu beginnen (21.12.2026, Game Director)
 | ID | Entscheidung | Folge |

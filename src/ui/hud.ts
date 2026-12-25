@@ -3,7 +3,7 @@ import { rechtslinks } from '../rechtliches/links';
 import { tonSchalter } from '../ton/bedienung';
 import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
-import { isEditableTarget } from '../input/keyboard';
+import { INTERACT_KEYS, isEditableTarget } from '../input/keyboard';
 import type { ActionId, InputState } from '../input/InputState';
 import { MISSION_ALREADY_RUNNING_MESSAGE, type MissionAcceptedEvent, type MissionController } from '../missions/controller';
 import { DEFAULT_MISSION_SIZE, MISSION_SIZES } from '../missions/definitions';
@@ -152,8 +152,8 @@ export class Hud {
       <div class="hud-top-right">
         <canvas class="minimap" data-testid="minimap" aria-label="Minimap"></canvas>
         <div class="hud-knoepfe">
-          <button type="button" class="menu-button" data-testid="menu-button" aria-label="Menü (Esc)" title="Menü (Esc)">${SYMBOLE.menue}<span class="knopf-text">Menü</span></button>
-          ${progress ? `<button type="button" class="menu-button buch-button" data-testid="buch-button" aria-label="Abenteuerbuch öffnen (Taste B)" title="Abenteuerbuch (B)">${SYMBOLE.buch}<span class="knopf-text">Buch</span></button>` : ''}
+          <button type="button" class="menu-button" data-testid="menu-button" aria-label="Menü (Esc)" title="Menü (Esc)">${SYMBOLE.menue}<span class="knopf-text">Menü</span><span class="knopf-taste" aria-hidden="true">Esc</span></button>
+          ${progress ? `<button type="button" class="menu-button buch-button" data-testid="buch-button" aria-label="Abenteuerbuch öffnen (Taste P)" title="Abenteuerbuch (P)">${SYMBOLE.buch}<span class="knopf-text">Buch</span><span class="knopf-taste" aria-hidden="true">P</span></button>` : ''}
         </div>
       </div>
       <div class="hud-bottom-left">
@@ -240,7 +240,7 @@ export class Hud {
           </section>
           ${core.map.data.hudTitle && core.map.data.placeholder ? `<p class="menu-world" data-testid="menu-world">Karte: ${core.map.data.displayName} – provisorische Karte</p>` : ''}
           ${touch ? '<p class="menu-controls" data-testid="menu-controls-touch">Steuerung mit dem Finger: Leg den Daumen links unten auf und zieh, um zu laufen oder zu lenken. Rechts unten erscheinen die Tasten zum Sprechen, Einsteigen, Fahren und Bremsen. Tippe oben rechts auf die kleine Karte, um sie groß zu sehen.</p>' : ''}
-          <p class="menu-controls" data-testid="menu-controls">Steuerung mit der Tastatur: WASD oder Pfeiltasten laufen · E: Sprechen, Einsteigen, Aussteigen (im Stillstand) · Im Fahrzeug: W Gas, S Bremsen (weiter gehalten rückwärts), A/D lenken, Leertaste Bremsen · B: Buch · M: Karte · Esc: Menü</p>
+          <p class="menu-controls" data-testid="menu-controls">Steuerung mit der Tastatur: WASD oder Pfeiltasten laufen · L: Sprechen, Einsteigen, Aussteigen (im Stillstand) · Im Fahrzeug: W Gas, S Bremsen (weiter gehalten rückwärts), A/D lenken, K Bremsen · O: Karte · P: Buch · Esc oder I: Menü. Mit den Pfeiltasten gehen auch E statt L, Leertaste statt K, M statt O und B statt P.</p>
           <p class="menu-licence">Titelschrift „Press Start 2P“ © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (<a href="${OFL_PRESS_START_2P_URL}" target="_blank" rel="noopener" data-testid="menu-licence-link">Lizenztext</a>).</p>
           ${rechtslinks('menu')}
           ${progress ? `<section class="menu-neu" data-testid="menu-neu" aria-label="Neu beginnen">
@@ -321,8 +321,8 @@ export class Hud {
       this.cleanups.push(this.progress.onChange(() => this.rangAktualisieren(true)));
       const mm = q<HTMLCanvasElement>('.minimap');
       mm.classList.add('minimap--tippbar');
-      mm.setAttribute('aria-label', 'Minimap – Tippen (oder Taste M) öffnet die Karte');
-      mm.title = 'Karte (M)';
+      mm.setAttribute('aria-label', 'Minimap – Tippen (oder Taste O) öffnet die Karte');
+      mm.title = 'Karte (O)';
       this.listen(mm, 'click', () => {
         if (!this.paused && !this.missionOverlay.isOpen) this.openBook('karte');
       });
@@ -425,20 +425,27 @@ export class Hud {
       if (this.weltenauswahl) return;
       // TB-E1: In Eingabefeldern und mit Systemkürzeln (Strg/Cmd/Alt) lösen Buchstaben keine Spielaktion aus.
       const buchstabe = !ke.repeat && !this.missionOverlay.isOpen && !isEditableTarget(ke.target) && !ke.ctrlKey && !ke.metaKey && !ke.altKey;
-      if (ke.code === 'KeyB' && buchstabe) {
+      // TB-E7: P (oder B) öffnet und schließt das Buch.
+      if ((ke.code === 'KeyP' || ke.code === 'KeyB') && buchstabe) {
         if (this.buch && this.activeOverlay === this.buch.root) this.closeBook();
         else if (!this.paused) this.openBook();
       }
-      // TB-E1: M öffnet das Abenteuerbuch direkt auf der Karte; ein zweites M (oder Esc/B) schließt es wieder.
-      else if (ke.code === 'KeyM' && buchstabe && this.buch) {
+      // TB-E7: O (oder M) öffnet das Abenteuerbuch direkt auf der Karte; ein zweiter Druck (oder Esc/P) schließt es wieder.
+      else if ((ke.code === 'KeyO' || ke.code === 'KeyM') && buchstabe && this.buch) {
         if (this.activeOverlay === this.buch.root) this.closeBook();
         else if (!this.paused) this.openBook('karte');
       }
-      // TB-E1: Im Zwischendialog einer Spezialmission geht es auch mit E weiter (Enter/Leertaste über die fokussierte Schaltfläche).
-      else if (ke.code === 'KeyE' && buchstabe && this.isGespraechOpen) {
+      // TB-E7: Die Aktionstaste blättert weiter: im Zwischendialog einer Spezialmission und bei Personen, die nur etwas erzählen.
+      // Steht im Dialog etwas zur Wahl, wirkt sie nicht, damit niemand versehentlich annimmt oder abbricht. Das Ereignis endet hier,
+      // sonst spräche dieselbe Betätigung die Person gleich noch einmal an.
+      else if (INTERACT_KEYS.includes(ke.code) && buchstabe && (this.isGespraechOpen || this.dialogOhneWahl)) {
         ke.preventDefault();
-        this.gespraechWeiter();
+        ke.stopImmediatePropagation();
+        if (this.isGespraechOpen) this.gespraechWeiter();
+        else this.closeDialog();
       }
+      // TB-E7: I wie Esc für das Menü (Esc beendet in manchen Browsern das Vollbild).
+      else if (ke.code === 'KeyI' && buchstabe && (!this.paused || this.activeOverlay === this.menu)) this.setPaused(!this.paused);
       else if (ke.code === 'Escape' && !ke.repeat && !this.missionOverlay.isOpen) {
         if (this.isGespraechOpen) this.gespraechWeiter();
         else if (this.dialogProviderId !== null) this.closeDialog();
@@ -1218,6 +1225,12 @@ export class Hud {
 
   closeDialog(): void {
     if (this.dialogProviderId !== null) this.closeOverlay();
+  }
+
+  /** TB-E7: Offener Dialog, in dem außer „Schließen“ nichts zu wählen ist (kein Auftrag, keine Spezialmission, kein Belohnungsspiel). */
+  private get dialogOhneWahl(): boolean {
+    if (this.dialogProviderId === null) return false;
+    return ![...this.dialog.querySelectorAll<HTMLButtonElement>('button')].some((b) => b !== this.dialogClose && b.offsetParent !== null);
   }
 
   /** ID des Anbieters, dessen Dialog offen ist (sonst null). */
