@@ -1,5 +1,5 @@
 /**
- * Abenteuerbuch (SP-4, GDD 9, SPIELSYSTEM.md 6): Übersicht (Rang, XP, Fortschritt), Lehrkräfte, Orte, Karte (SP-5),
+ * Abenteuerbuch (SP-4, GDD 9, docs/spiel/SPIELSYSTEM.md 6): Übersicht (Rang, XP, Fortschritt), Lehrkräfte, Orte, Karte (SP-5),
  * Auszeichnungen. Öffnen und Schließen sowie Pause, Eingabesperre und Fokusfalle übernimmt das HUD (ein Mechanismus).
  * Unentdecktes bleibt verborgen (N36, N78). Alle Texte werden als Text gesetzt, nie als HTML ausgewertet.
  */

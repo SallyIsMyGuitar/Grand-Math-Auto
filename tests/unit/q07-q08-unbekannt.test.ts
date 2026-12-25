@@ -1,4 +1,4 @@
-// MB-5: Qualitätsbefunde im Niveau-1-Pool von Herrn Unbekannt (REQUIREMENTS.md Q07, Q08; E-03d).
+// MB-5: Qualitätsbefunde im Niveau-1-Pool von Herrn Unbekannt (docs/spiel/REQUIREMENTS.md Q07, Q08; E-03d).
 import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators } from '../../src/math/registry';

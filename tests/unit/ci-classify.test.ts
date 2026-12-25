@@ -49,6 +49,13 @@ describe('Änderungsklassifizierung (scripts/ci-classify.mjs)', () => {
     expect(r.files).toHaveLength(4);
   });
 
+  it('2b. Markdown in den Doku-Ordnern → docs; andere Ordner, Ebenen und Endungen → full', () => {
+    for (const o of ['archiv', 'betrieb', 'grafik', 'mathe', 'pruefung', 'spiel', 'welten']) expect(classify([mod(`docs/${o}/TEXT.md`)]).mode, o).toBe('docs');
+    expect(classify([del('SPIELSYSTEM.md'), add('docs/spiel/SPIELSYSTEM.md')]).mode).toBe('docs');
+    for (const p of ['docs/assets/a.md', 'docs/zahlenheim/a.md', 'docs/portraets/a.md', 'docs/mathe/tief/a.md', 'docs/mathe/a.png', 'docs/mathe/.a.md', 'docs/mathe/../../src/a.md', 'docs/mathe2/a.md', 'src/docs/mathe/a.md', 'Docs/mathe/a.md']) expect(classify([mod(p)]).mode, p).toBe('full');
+    expect(classify([add('docs/mathe/LINK.md', '120000')]).mode).toBe('full');
+  });
+
   it('3. technische Änderung → full (Anwendungscode, Tests, Konfiguration, Lockfile, index.html)', () => {
     for (const p of ['src/main.ts', 'tests/unit/core.test.ts', 'tests/e2e/helpers.ts', 'package.json', 'package-lock.json', 'vite.config.ts', 'index.html', 'overlay-test.html', 'scripts/ci-gate.mjs', 'tsconfig.json', '.nvmrc', '.gitignore']) {
       expect(classify([mod(p)]).mode, p).toBe('full');
@@ -330,6 +337,14 @@ describe('Schutztest: Wurzel-Markdown-Dateien dürfen technisch nicht verwendet 
   it('kein Stringliteral nennt eine Markdown-Datei des Wurzelverzeichnisses', () => {
     const literal = /(['"`])((?:\.\.?\/)*[A-Za-z0-9_][\w.-]*\.md)\1/;
     const hits = files.filter((f) => literal.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
+    expect(hits).toEqual([]);
+  });
+
+  it('kein Stringliteral nennt eine Markdown-Datei der Doku-Ordner (AU-3)', () => {
+    const literal = /['"`][^'"`\n]*\bdocs\/(?:archiv|betrieb|grafik|mathe|pruefung|spiel|welten)\b/;
+    const ohneKommentare = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+    expect(literal.test("readFileSync('docs/mathe/CURRICULUM.md')")).toBe(true);
+    const hits = files.filter((f) => literal.test(ohneKommentare(readFileSync(f, 'utf8')))).map((f) => relative(ROOT, f));
     expect(hits).toEqual([]);
   });
 

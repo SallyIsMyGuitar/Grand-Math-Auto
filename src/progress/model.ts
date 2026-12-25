@@ -1,4 +1,4 @@
-// Fortschrittsmodell (SP-1, SPIELSYSTEM.md 3): globales XP-Konto, je Welt Lehrkräfte (entdeckt, drei Sterne,
+// Fortschrittsmodell (SP-1, docs/spiel/SPIELSYSTEM.md 3): globales XP-Konto, je Welt Lehrkräfte (entdeckt, drei Sterne,
 // Spezialmission) und entdeckte Orte. Reine Funktionen über unveränderliche, JSON-kompatible Daten; unabhängig von
 // Phaser und DOM. Rang und Meisterabzeichen werden abgeleitet, nicht gespeichert.
 //
@@ -265,7 +265,7 @@ export function recordMission(state: ProgressState, result: MissionResult): Prog
   return finish(state, next, events);
 }
 
-/** Lehrkraft entdeckt (erstes Gespräch, SPIELSYSTEM.md 5). Keine XP. */
+/** Lehrkraft entdeckt (erstes Gespräch, docs/spiel/SPIELSYSTEM.md 5). Keine XP. */
 export function discoverTeacher(state: ProgressState, teacherId: string): ProgressChange {
   if (!isTeacherId(teacherId) || state.teachers[teacherId].found) return { state, events: [] };
   const next = setTeacher(state, teacherId, { ...state.teachers[teacherId], found: true });

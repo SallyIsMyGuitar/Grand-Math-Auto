@@ -1,4 +1,4 @@
-// Gemeinsame Helfer der Generatorfamilien der Jahrgangsstufe 7 (W2-5, Termstadt, CURRICULUM_TERMSTADT.md).
+// Gemeinsame Helfer der Generatorfamilien der Jahrgangsstufe 7 (W2-5, Termstadt, docs/mathe/CURRICULUM_TERMSTADT.md).
 // Nur Inhalte, die in den Wahlpflichtfächergruppen I und II/III vorkommen (N23, W-E2); alle Aufgaben ohne Taschenrechner.
 
 import type { GeneratorDefinition, GeneratorRequest, Hint, Rational, SolutionStep } from '../../types';

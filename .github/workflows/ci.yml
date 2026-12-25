@@ -6,7 +6,7 @@ name: CI
 # Pflicht-Jobs des Gates: checks, audit, e2e, e2e-canvas, e2e-webkit und result („CI-Ergebnis“).
 #
 # Änderungsklassifizierung (DECISIONS.md CI-01 ff.): Der Job `classify` läuft immer. Nur ein pull_request, dessen Merge-
-# Ergebnis ausschließlich Markdown-Dateien im Wurzelverzeichnis ändert, ergibt `mode=docs`; dann entfallen die
+# Ergebnis ausschließlich Markdown-Dateien im Wurzelverzeichnis oder in den Doku-Ordnern (AU-3) ändert, ergibt `mode=docs`; dann entfallen die
 # technischen Jobs (übersprungen). Jeder andere Fall – technische oder gemischte Änderung, jeder Push auf main, jede
 # Unsicherheit oder Störung der Klassifizierung – ergibt die vollständige Prüfung. Der Job `result` („CI-Ergebnis“) ist der
 # einzige erforderliche Statuscheck des Rulesets; er ist nur grün, wenn die technischen Jobs dem Modus entsprechen
@@ -30,7 +30,7 @@ concurrency:
 env:
   # Notschalter (CI-12). Seit dem Aktivierungs-PR 'true': Das Ruleset verlangt ausschließlich `CI-Ergebnis` (Quelle GitHub
   # Actions), der Schnellpfad ist freigegeben. Nur eindeutig nachgewiesene Änderungen ausschließlich an Markdown-Dateien im
-  # Wurzelverzeichnis laufen im reduzierten Modus. Notausstieg: per vollständig geprüftem PR auf 'false' setzen; bei jedem
+  # Wurzelverzeichnis oder in den Doku-Ordnern (AU-3) laufen im reduzierten Modus. Notausstieg: per vollständig geprüftem PR auf 'false' setzen; bei jedem
   # anderen Wert als exakt 'true' ergibt die Klassifizierung immer die vollständige Prüfung (DECISIONS.md, TESTING.md).
   GMA_CI_DOCS_FAST: 'true'
 

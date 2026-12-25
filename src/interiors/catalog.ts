@@ -1,4 +1,4 @@
-// Betretbare Gebäude Zahlenheims (GB-0/GB-1, Entscheidungen G-E0 bis G-E4, GEBAEUDE_INNENRAEUME.md).
+// Betretbare Gebäude Zahlenheims (GB-0/GB-1, Entscheidungen G-E0 bis G-E4, docs/welten/GEBAEUDE_INNENRAEUME.md).
 // Reine Daten: welches beschriftete Gebäude über welche Seite betreten wird, welche Raumvorlage der Innenraum nutzt und
 // welcher Aufgaben-NPC dort steht. Alle Personen sind fiktiv (N05); Lehrkräfte bleiben im Freien (Z09).
 

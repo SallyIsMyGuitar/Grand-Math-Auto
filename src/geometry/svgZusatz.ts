@@ -2,7 +2,7 @@
 // Baumdiagramme und Geometrieskizzen (Linien, Winkel, Kreise, Koordinatensystem mit vier Quadranten).
 //
 // Eigenständig wie svgRenderer.ts: keine Abhängigkeit von Phaser, HUD oder DOM; Ausgabe ist eine SVG-Zeichenkette
-// ohne Skripte und externe Ressourcen. Zeichenregeln (MATH_STYLE_GUIDE.md): Linienarten unterscheiden sich durch
+// ohne Skripte und externe Ressourcen. Zeichenregeln (docs/mathe/MATH_STYLE_GUIDE.md): Linienarten unterscheiden sich durch
 // Strichmuster und Dicke, Sektoren durch Muster und Beschriftung, nicht nur durch Farbe; rechte Winkel als Bogen mit
 // Punkt; Abbildungen zeigen nie den gesuchten Wert.
 

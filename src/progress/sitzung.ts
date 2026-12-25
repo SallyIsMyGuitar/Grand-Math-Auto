@@ -1,4 +1,4 @@
-// Tab-Sicherung (SP-2, S-E3, K-E, SPIELSYSTEM.md 4.4): Der Fortschritt liegt zusätzlich im `sessionStorage` des Tabs.
+// Tab-Sicherung (SP-2, S-E3, K-E, docs/spiel/SPIELSYSTEM.md 4.4): Der Fortschritt liegt zusätzlich im `sessionStorage` des Tabs.
 // Er übersteht Neuladen und in der Regel das Verwerfen eines Hintergrund-Tabs durch iPadOS und verfällt beim Schließen
 // des Tabs. Kein `localStorage`, keine Cookies (N21). Gespeichert wird nur der Spielstandscode, keine weiteren Daten.
 
