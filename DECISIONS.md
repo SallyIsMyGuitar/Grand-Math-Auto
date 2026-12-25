@@ -2090,6 +2090,8 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 |---|---|---|
 | TO-A1 | Aufträge des Game Directors vom 24.12.2026 (MEZ 25.12.): „Baue mit Suno AI eine Titelmelodie“, „Nun erstelle den Sound für das Spiel. Du hast freie Hand. Arbeite alles selbstständig durch, merge und deploye“ und „Baue mit Suno auch Musik, die du im Spiel benötigst“. | Hebt die Zurückstellung aus L-E7 auf; N91, N95, N96 und Z60 bis Z66 gelten. |
 | TO-1 | Geräusche umgesetzt, **zur Abnahme**. **Von Claude entschieden:** Alle Geräusche werden im Browser berechnet (keine Klangdateien, keine fremden Aufnahmen, keine Ladezeit). Vorgabe an, Schalter auf dem Startbildschirm und im Menü, Einstellung im `sessionStorage` des Tabs. Kein Klang für falsche Antworten (K-K). Bei offenen Aufgaben, Dialogen und im Menü sind Schritte, Motor und Vögel still (Z66, K-K). Phasers Tonmanager bleibt aus (ZH-R08). | `src/ton/`, `WORLD_ZAHLENHEIM.md` 15 |
+| TO-E1 | Entscheidung des Game Directors vom 25.12.2026 per Karte: „Eigene Musik von Claude“ statt der mit Suno erzeugten Stücke. | Grund: Die Lieder entstanden im kostenlosen Suno-Tarif, der nur persönliche, nicht kommerzielle Nutzung erlaubt; das Spiel ist öffentlich. Kein Suno-Stück liegt im Repository. |
+| TO-2 | Musik umgesetzt, **zur Abnahme**: Titelstück auf dem Startbildschirm und ein Stück je Welt, von Claude als Noten geschrieben und im Browser berechnet (keine Dateien, keine Aufnahmen). **Von Claude entschieden:** eigener Schalter „Musik“, Vorgabe an; während der Aufgaben schweigt die Musik (Z66) und läuft danach an derselben Stelle weiter. | `src/ton/partituren.ts`, `src/ton/musik.ts` |
 
 ## Effizienz (EF, 24.12.2026, Game Director)
 | ID | Entscheidung | Folge |

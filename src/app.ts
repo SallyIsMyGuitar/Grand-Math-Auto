@@ -13,7 +13,7 @@ import { GameScene, type LadeMeldung } from './scenes/GameScene';
 import { BelohnungsSteuerung } from './belohnung/steuerung';
 import { stillstandUeberwachen } from './ui/stillstand';
 import { tonAnbinden } from './ton/anbindung';
-import type { Tonwerk } from './ton/tonwerk';
+import type { Ton } from './ton/bedienung';
 import { resolveMapSelection, type MapSelection } from './world/maps';
 
 /** Eine laufende Spielinstanz samt aller Ressourcen, die beim Beenden freizugeben sind. */
@@ -48,7 +48,7 @@ export interface AppInstance {
  * `recipes`: nur der E2E-Build übergibt einen erweiterten Katalog (Diedorf-Testmissionen); sonst der produktive.
  * `einfuehrung`: Mia und die Einführung am Spielanfang (TU-2, nur Zahlenheim); im E2E-Build nur auf Anforderung.
  * `laden`: Fortschritt beim Betreten der Welt für den Ladebildschirm (LB-1).
- * `ton`: Geräusche (TO-1); null = stumm (E2E-Build ohne `?ton=an`).
+ * `ton`: Geräusche und Musik (TO-1, TO-2); null = stumm (E2E-Build ohne `?ton=an`).
  * `traffic`: automatischer Verkehr (LW-1, nur Karten mit WorldSpec v2); im Spiel an, im E2E-Build nur auf Anforderung.
  */
 export function createApp(
@@ -61,7 +61,7 @@ export function createApp(
   spezialKatalog: readonly Spezialmission[] = ALLE_SPEZIALMISSIONEN,
   einfuehrung = true,
   laden?: LadeMeldung,
-  ton: Tonwerk | null = null,
+  ton: Ton | null = null,
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic, mia: einfuehrung });
   const input = new InputState();
@@ -89,7 +89,7 @@ export function createApp(
     scene,
   });
 
-  const tonLoesen = ton ? tonAnbinden({ core, missions, progress, spezial, belohnung }, ton) : null;
+  const tonLoesen = ton ? tonAnbinden({ core, missions, progress, spezial, belohnung }, ton.werk, ton.musik) : null;
   const ueberwachungBeenden = stillstandUeberwachen(game, progress); // ST-2
 
   let destroyed = false;
