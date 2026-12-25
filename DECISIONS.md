@@ -751,7 +751,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | ID | Entscheidung | Folge |
 |---|---|---|
 | TK-A1 | Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere motivierende Spielmechaniken ähnlich dem Zeitfahren; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
-| TK-E1 | Termstadt bekommt Kurierfahrten: laden, Reihenfolge selbst planen, anhalten, ausliefern. Achsenburg und Wurzelburg erhalten andere Spielarten, damit jede Welt etwas Eigenes hat. | `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
+| TK-E1 | Termstadt bekommt Kurierfahrten: laden, Reihenfolge selbst planen, anhalten, ausliefern. Achsenburg und Wurzelburg erhalten andere Spielarten, damit jede Welt etwas Eigenes hat. | `docs/spiel/BELOHNUNGSSPIELE.md` 9 |
 | TK-E2 | Gewertet wird allein das Trinkgeld (5, 3 oder 1 € je nach Pünktlichkeit, Abzug je Rempler). Zu spät heißt weniger Trinkgeld, nie Abbruch. Keine XP, Freischaltung wie in Zahlenheim ab 400, 1 000 und 2 200 XP (BS-E1, SR-E2). | `src/belohnung/termstadt/` |
 
 ## Rennen und Gespensterjagd in Wurzelburg (WR, 25.12.2026, Game Director)

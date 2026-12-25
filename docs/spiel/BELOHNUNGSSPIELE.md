@@ -70,7 +70,7 @@ Gemeinsamer Unterbau für eigene Spielarten; die Spiele selbst stehen in den Abs
 - **Richtwerte:** Ein Testläufer holt im Mittel 28 Punkte (sechs Läufe, 24 bis 34), der Testfahrer braucht rund 57 s (Traubenlese) und rund 20 s (Hütchenkurs), ohne Verkehr und ohne Fehler. Vorläufig bis zum iPad-Test.
 - **Offen:** Medaillengrenzen, Texte und Spielgefühl auf dem iPad abnehmen.
 
-## 8. Termstadt: Kurierfahrten (TK-1, 25.12.2026)
+## 9. Termstadt: Kurierfahrten (TK-1, 25.12.2026)
 Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
 
 | Spiel | Fahrzeug | Freischaltung | Start | Lieferungen | Rempler | Gold / Silber / Bronze ab |
@@ -86,7 +86,7 @@ Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
 - **Richtwerte:** Ein Testfahrer ohne Verkehr schafft jede Fahrt in guter Reihenfolge mit mindestens 20 % Zeitreserve vollständig pünktlich (rund 50, 39 und 106 s). Die im Test hinterlegte ungünstige Reihenfolge verfehlt Gold auch mit demselben Fahrer.
 - **Technik:** `src/belohnung/termstadt/kurier.ts` (Regeln), `strecken.ts` (Daten), `src/scenes/belohnung/termstadt.ts` (Darstellung). Tests: `tests/unit/kurier.test.ts` mit Testfahrer `kurier-fahrer.ts`, E2E `cross/spielsystem-kurier.spec.ts`.
 
-### 7.4 Wurzelburg: Rennen und Gespensterjagd (WR-1, WR-2)
+## 10. Wurzelburg: Rennen und Gespensterjagd (WR-1, WR-2)
 | Spiel | Fahrzeug | Freischaltung | Start | Wertung |
 |---|---|---|---|---|
 | Rennen: Großer Altstadtring | Cabrio | 400 XP | Buchenweg, nördlich der Altstadt | Platz 1 / 2 / 3 |
