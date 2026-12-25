@@ -26,6 +26,6 @@ Ausschlüsse: kein Text, keine Buchstaben oder Zahlen, keine Logos, keine Marken
 
 ## Hinweise
 - Keine personenbezogenen Daten, keine Namen realer Personen (KDG, GR-08); „Frau Bruchmann“ ist eine fiktive Spielfigur.
-- Farbliste: 20 Farben aus Palette v2 (Porträtregel 16–24 Farben, `ASSET_PRODUCTION.md` 2.7).
+- Farbliste: 20 Farben aus Palette v2 (Porträtregel 16–24 Farben, `docs/grafik/ASSET_PRODUCTION.md` 2.7).
 - Abgleich mit der Weltfigur F-03: Jacke A6 mit Licht R5 und Schatten E2, Schürze N8, Haar E2/E1/H1 mit Dutt, Haut H4/H3, Pizzastück A1/A2/E3.
 - Nach der Erzeugung: Originalprompt und Datum im Assetregister (`ki_prompt`, `ki_werkzeug_datum`), Nutzungsrechte wie bei R-08.

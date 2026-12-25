@@ -1,4 +1,4 @@
-// ZW-1 bis ZW-3: Aufträge von Frau Zufall und Herrn Winkel, Stufe 1 (MISSIONEN_ZAHLENHEIM.md Abschnitt 6).
+// ZW-1 bis ZW-3: Aufträge von Frau Zufall und Herrn Winkel, Stufe 1 (docs/mathe/MISSIONEN_ZAHLENHEIM.md Abschnitt 6).
 // Nach Abnahme von Prüfvorlage und Dialogtext durch den Game Director angeboten (ZW-F1).
 import { describe, expect, it } from 'vitest';
 import { generateMissionTasks, getMissionRecipe, missionDefinition, MissionController, MISSION_SIZES } from '../../src/missions';

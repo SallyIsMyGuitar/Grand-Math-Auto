@@ -1,4 +1,4 @@
-// Zugangsrätsel der besonderen Orte Eiskeller und Labor (SP-6, SPIELSYSTEM.md 7.4, S-E5). Drei Aufgaben der Stufe 1 aus
+// Zugangsrätsel der besonderen Orte Eiskeller und Labor (SP-6, docs/spiel/SPIELSYSTEM.md 7.4, S-E5). Drei Aufgaben der Stufe 1 aus
 // verschiedenen, bereits freigegebenen Generatorfamilien; danach gilt der Ort als entdeckt (+50 XP). Kein Stern, keine
 // Aufgaben-XP, beliebig oft startbar, bis es gelöst ist. Die Gebäude bleiben geschlossen (G-E3).
 import { recipeEntries } from './definitions';

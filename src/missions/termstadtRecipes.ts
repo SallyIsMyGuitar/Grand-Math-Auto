@@ -1,4 +1,4 @@
-// Lehrkraft-Aufträge in Termstadt (W2-6, CURRICULUM_TERMSTADT.md): je Lehrkraft drei Stufen auf dem gleich hohen
+// Lehrkraft-Aufträge in Termstadt (W2-6, docs/mathe/CURRICULUM_TERMSTADT.md): je Lehrkraft drei Stufen auf dem gleich hohen
 // Generatorniveau; Stufe 3 mit mindestens der Hälfte vernetzender Aufgaben (E-01b). Beschreibungen und
 // Vernetzungseinstufung sind abgenommen (LA-F1), die Aufgaben der Familien fachlich freigegeben (FF-F4, LA-F1).
 

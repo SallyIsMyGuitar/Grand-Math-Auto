@@ -1,4 +1,4 @@
-// Spezialmissionen (SP-6, SPIELSYSTEM.md 7, S-E5, S-E6): feste Folge von Schritten in der Welt. Der Motor ist unabhängig
+// Spezialmissionen (SP-6, docs/spiel/SPIELSYSTEM.md 7, S-E5, S-E6): feste Folge von Schritten in der Welt. Der Motor ist unabhängig
 // von Phaser und DOM: Die Szene meldet die Position, das HUD startet Aufgabenschritte im gewohnten Aufgabenoverlay.
 // Nichts wird gespeichert (N87): Ein Abbruch oder Neuladen beginnt die Mission von vorn.
 import type { TeacherId } from '../progress/model';

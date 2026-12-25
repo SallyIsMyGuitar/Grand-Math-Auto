@@ -2,7 +2,7 @@
 // mindestens drei Schauplätze und die Auflösung im Finale. Die Lehrkraft erzählt sie, sobald ihre Spezialmission
 // abgeschlossen ist; gespeichert wird je Geschichte ein Bit (`WELT_GESCHICHTEN`), es gibt einmalig 50 XP. Für das
 // Meisterabzeichen zählen sie nicht. Aufgaben nur aus den Familien der Stufe 1 der Lehrkraft (S-E6).
-// Texte sind ENTWURF zur Abnahme durch den Game Director (PRUEFVORLAGE_GESCHICHTEN.md), nicht fachlich freigegeben.
+// Texte sind ENTWURF zur Abnahme durch den Game Director (docs/pruefung/PRUEFVORLAGE_GESCHICHTEN.md), nicht fachlich freigegeben.
 import { getTeacher } from '../characters';
 import type { TeacherId } from '../progress/welten';
 import type { Spezialmission } from './spezial';

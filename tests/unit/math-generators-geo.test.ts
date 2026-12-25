@@ -37,7 +37,7 @@ const EXPECTED_VARIANTS: Record<string, Record<number, string[]>> = {
 const seedFor = (id: string, level: number, i: number): string => `geo-${id}-L${level}-${i}`;
 const zahl = (r: { n: number; d: number }): number => r.n / r.d;
 
-/** Hängt die Variantenhäufigkeiten an (nur mit GMA_VERBOSE=1 ausgegeben, siehe MATH_VALIDATION.md). */
+/** Hängt die Variantenhäufigkeiten an (nur mit GMA_VERBOSE=1 ausgegeben, siehe docs/mathe/MATH_VALIDATION.md). */
 const haeufigkeiten: string[] = [];
 
 describe('Registry der Geometrie-Familien', () => {
