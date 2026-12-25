@@ -15,6 +15,7 @@ Stand: 24.12.2026
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
 | Belohnungsspiele Achsenburg | Medaillengrenzen, Texte und Spielgefühl von Ballonjagd, Traubenlese und Hütchenkurs am iPad abnehmen (BS-E3) | `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
 | Kurierfahrten Termstadt (TK-1) | Fristen, Trinkgeldgrenzen und Texte abnehmen, auf dem iPad mit Verkehr fahren | `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
+| Rennen in Wurzelburg | Tempo der Gegner, Zeitmarken der Gespensterjagd und Texte auf dem iPad prüfen und abnehmen (WR) | `docs/spiel/BELOHNUNGSSPIELE.md` 7.4 |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
 ## Freigabe für den Schuleinsatz

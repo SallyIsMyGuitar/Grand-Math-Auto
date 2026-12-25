@@ -753,3 +753,13 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | TK-A1 | Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere motivierende Spielmechaniken ähnlich dem Zeitfahren; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
 | TK-E1 | Termstadt bekommt Kurierfahrten: laden, Reihenfolge selbst planen, anhalten, ausliefern. Achsenburg und Wurzelburg erhalten andere Spielarten, damit jede Welt etwas Eigenes hat. | `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
 | TK-E2 | Gewertet wird allein das Trinkgeld (5, 3 oder 1 € je nach Pünktlichkeit, Abzug je Rempler). Zu spät heißt weniger Trinkgeld, nie Abbruch. Keine XP, Freischaltung wie in Zahlenheim ab 400, 1 000 und 2 200 XP (BS-E1, SR-E2). | `src/belohnung/termstadt/` |
+
+## Rennen und Gespensterjagd in Wurzelburg (WR, 25.12.2026, Game Director)
+Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere motivierende Spielmechaniken ähnlich dem Zeitfahren einbauen und offene Entscheidungen selbst treffen. Die folgenden Festlegungen hat der umsetzende Agent in diesem Rahmen getroffen.
+
+| ID | Entscheidung | Status |
+|---|---|---|
+| WR-A1 | Wurzelburg bekommt Rennen gegen Computergegner (Wertung nach Platz) und eine Verfolgung; Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit | umgesetzt |
+| WR-A2 | Gegner stoßen nie mit der Spielfigur zusammen, sie weichen aus; keine Schäden, keine Ranglisten (N89) | umgesetzt |
+| WR-A3 | Der Verkehr ruht und ist unsichtbar, solange ein Rennen oder die Gespensterjagd läuft; er kehrt erst zurück, wenn kein Fahrzeug auf der Spielfigur stünde | umgesetzt |
+| WR-A4 | Freischaltung wie in Zahlenheim bei 400, 1 000 und 2 200 XP; Tempo der Gegner und Zeitmarken vorläufig bis zum iPad-Test | umgesetzt |

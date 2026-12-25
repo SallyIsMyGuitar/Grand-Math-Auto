@@ -676,9 +676,12 @@ export class GameScene extends Phaser.Scene {
       else if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugArtBild(art, v.heading, fahrzeugLack(i)));
       else g.setPosition(v.x, v.y).setRotation(v.heading);
     });
+    const verkehrSichtbar = !this.core.verkehrRuht;
     this.core.traffic?.cars.forEach((c, i) => {
       const g = this.trafficGfx[i];
       if (!g) return;
+      g.setVisible(verkehrSichtbar);
+      if (!verkehrSichtbar) return;
       if (g instanceof GlattFahrzeug) g.update(Math.round(c.x * 4) / 4, Math.round(c.y * 4) / 4, c.heading);
       else if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(c.x), Math.round(c.y)).setFrame(fahrzeugArtBild(c.kind, c.heading, fahrzeugLack(c.look)));
       else g.setPosition(c.x, c.y).setRotation(c.heading);

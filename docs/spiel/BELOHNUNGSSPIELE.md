@@ -85,3 +85,19 @@ Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
 - **Anzeige:** Dringlichkeit in Farbe und Form (grün, orange mit „!“, rot mit „!!“); Pfeile am Fahrzeug, Marken auf Minimap und Entdeckerkarte. Das Lager ist blau.
 - **Richtwerte:** Ein Testfahrer ohne Verkehr schafft jede Fahrt in guter Reihenfolge mit mindestens 20 % Zeitreserve vollständig pünktlich (rund 50, 39 und 106 s). Die im Test hinterlegte ungünstige Reihenfolge verfehlt Gold auch mit demselben Fahrer.
 - **Technik:** `src/belohnung/termstadt/kurier.ts` (Regeln), `strecken.ts` (Daten), `src/scenes/belohnung/termstadt.ts` (Darstellung). Tests: `tests/unit/kurier.test.ts` mit Testfahrer `kurier-fahrer.ts`, E2E `cross/spielsystem-kurier.spec.ts`.
+
+### 7.4 Wurzelburg: Rennen und Gespensterjagd (WR-1, WR-2)
+| Spiel | Fahrzeug | Freischaltung | Start | Wertung |
+|---|---|---|---|---|
+| Rennen: Großer Altstadtring | Cabrio | 400 XP | Buchenweg, nördlich der Altstadt | Platz 1 / 2 / 3 |
+| Rennen: Seerunde (2 Runden) | Motorroller | 1 000 XP | Uferstraße, westlich der Seeallee | Platz 1 / 2 / 3 |
+| Rennen: Windpark-Rallye | Geländewagen | 2 200 XP | Waldstraße, unterhalb der Burg | Platz 1 / 2 / 3 |
+| Fang Frau Schauder! | Motorroller | 1 000 XP | Neustadtring, am Kirmesplatz | Gold ≤ 26 s, Silber ≤ 45 s, Bronze ≤ 80 s |
+
+- **Rennen:** Countdown von drei Sekunden, Start von Platz 4. Orangefarbene Ringe sind Kontrollpunkte in fester Reihenfolge, der letzte ist die Ziellinie; Abkürzen zählt nicht. Platz 4 bleibt ohne Medaille.
+- **Turbofelder** (blaue Pfeile) bringen sofort das 1,45-Fache der Höchstgeschwindigkeit, danach rollt das Fahrzeug normal aus. **Windschatten:** 45 bis 130 px hinter einem Gegner bis zum 1,12-Fachen.
+- **Gegner** folgen dem Rundkurs mit eigenem Tempo, bremsen vor Ecken und weichen aus. Ein mildes Gummiband (höchstens + 4 % bzw. − 5 %) hält das Feld zusammen.
+- **Richtwerte:** Der Testfahrer braucht mit Vollgas 30,9 s, 58,2 s und 36,9 s; der schnellste Gegner ist nach etwa 36 s, 66 s und 40 s im Ziel. Mit höchstens 60 % des Tempos wird der Testfahrer Dritter, Zweiter und Vierter.
+- **Gespensterjagd:** Im Umkreis von 150 px füllt sich die Anzeige (12 s bis voll, ganz dicht dran doppelt so schnell), außerhalb sinkt sie langsam. Das Gespenst biegt bei jedem Versuch anders ab, erschrickt mit einem kurzen Spurt, wartet auf Abgehängte und wird nach 20 s müde.
+- **Verkehr:** `GameCore.verkehrAnhalten` lässt den Verkehr ruhen, solange das Spiel läuft. Fußgänger bleiben und warten am Überweg auf die Gegner.
+- **Technik:** `src/belohnung/wurzelburg/` (`streckenweg.ts`, `rennen.ts`, `gespenst.ts`, `strecken.ts`, `index.ts`), Darstellung `src/scenes/belohnung/wurzelburg.ts`, Tests `tests/unit/belohnung-wurzelburg.test.ts` und `tests/e2e/cross/spielsystem-wurzelburg.spec.ts`.

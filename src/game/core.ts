@@ -153,6 +153,10 @@ export interface GameCoreOptions {
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
 const TEACHER_OBSTACLE_RADIUS = 8;
 
+/** WR-1: So lange (s) gilt eine Verkehrspause ohne Erneuerung; so weit (px) steht der Verkehr danach mindestens entfernt. */
+const VERKEHRSRUHE_S = 0.25;
+const VERKEHR_ABSTAND = 120;
+
 /** Spiellogik ohne Phaser-Abhängigkeit (testbar). */
 export class GameCore {
   readonly player: PlayerState;
@@ -191,6 +195,9 @@ export class GameCore {
   /** Ausgelöste, vom HUD noch nicht übernommene Interaktion. Solange sie ansteht, läuft die Simulation nicht weiter. */
   private pendingInteraction: InteractionRequest | null = null;
 
+  /** WR-1: Restzeit der Verkehrspause (s) und Fahrzeuge der Computergegner. */
+  private ruheRest = 0;
+  private rennKoerper: readonly { x: number; y: number; r: number }[] = [];
   /** Automatischer Verkehr (LW-1); null ohne Verkehr. */
   readonly traffic: TrafficSim | null;
   /** Fußgänger (LW-3); null ohne Fußgänger. */
@@ -463,9 +470,32 @@ export class GameCore {
     this.football?.step(dt, onFoot);
     this.mia?.step(dt, onFoot);
     this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
-    this.traffic?.step(dt, this.trafficObstacles());
+    if (this.verkehrRuht) this.verkehrsruhe(dt);
+    else this.traffic?.step(dt, this.trafficObstacles());
     if (this.interiorId === null) this.begebenheiten?.update(this.player.x, this.player.y);
     for (const h of [...this.schrittHoerer]) h(dt);
+  }
+
+  /**
+   * WR-1: Straßen für ein Rennen freihalten. Der Verkehr macht Pause und ist weder zu sehen noch im Weg; `koerper` (Fahrzeuge
+   * der Computergegner) halten Fußgänger am Überweg auf. Gilt nur kurz und wird während eines Rennens in jedem Schritt erneuert.
+   */
+  verkehrAnhalten(koerper: readonly { x: number; y: number; r: number }[] = []): void {
+    this.ruheRest = VERKEHRSRUHE_S;
+    this.rennKoerper = koerper;
+  }
+
+  get verkehrRuht(): boolean {
+    return this.ruheRest > 0;
+  }
+
+  /** Die Pause endet erst, wenn kein Verkehrsfahrzeug mehr dort steht, wo gerade die Spielfigur ist. */
+  private verkehrsruhe(dt: number): void {
+    this.ruheRest = Math.max(0, this.ruheRest - dt);
+    if (this.ruheRest > 0) return;
+    this.rennKoerper = [];
+    const nah = this.traffic?.cars.some((c) => Math.hypot(c.x - this.player.x, c.y - this.player.y) < VERKEHR_ABSTAND) ?? false;
+    if (nah) this.ruheRest = VERKEHRSRUHE_S;
   }
 
   /** Sitzt die Spielfigur gerade in der Standseilbahn? */
@@ -518,7 +548,7 @@ export class GameCore {
 
   /** Kreise aller Fahrzeuge (Verkehr, gesteuertes und abgestellte Fahrzeuge) für die Fußgänger. */
   private vehicleCircles(): { x: number; y: number; r: number }[] {
-    const out = this.traffic ? this.traffic.bodyCircles() : [];
+    const out = this.traffic && !this.verkehrRuht ? this.traffic.bodyCircles() : [...this.rennKoerper];
     for (const v of this.vehicles) {
       const r = VEHICLE_PARAMS[v.kind].width / 2;
       const half = VEHICLE_PARAMS[v.kind].length / 2 - r;
@@ -540,7 +570,7 @@ export class GameCore {
     const vendors = this.marketVendors.map(({ provider: p }) => ({ x: p.x, y: p.y, r: VERKAEUFER_RADIUS }));
     for (const b of this.begebenheiten?.personen ?? []) vendors.push({ x: b.person.x, y: b.person.y, r: VERKAEUFER_RADIUS });
     if (this.mia) vendors.push({ x: this.mia.x, y: this.mia.y, r: MIA_RADIUS });
-    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
+    return [...(this.verkehrRuht ? [] : (this.traffic?.bodyCircles() ?? [])), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
   }
 
   /**
@@ -551,7 +581,7 @@ export class GameCore {
     const soft = vehicleSoftColliders(this.map);
     if (!this.traffic && !this.pedestrians && !this.leben && !this.mia) return soft;
     const base: readonly Rect[] = soft === undefined ? [] : 'rects' in soft ? soft.rects : soft;
-    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? []), ...this.miaRechteck()];
+    return [...base, ...(this.verkehrRuht ? [] : (this.traffic?.carRects() ?? [])), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? []), ...this.miaRechteck()];
   }
 
   /** TU-2: Fahrzeuge halten vor Mia an wie vor einer Lehrkraft. */
