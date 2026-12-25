@@ -1,9 +1,8 @@
-// TO-1: Tonausgabe über die Web-Audio-Schnittstelle, unabhängig von Phaser (dort bleibt `noAudio`, ZH-R08). Der AudioContext
-// entsteht erst bei einer Bedienung mit eingeschaltetem Ton: iPadOS gibt Ton nur nach einer Berührung frei. Ist die Seite im
-// Hintergrund, ruht er.
+// TO-1: Geräusche über die Web-Audio-Schnittstelle, unabhängig von Phaser (dort bleibt `noAudio`, ZH-R08).
 
 import { VEHICLE_PARAMS, type VehicleKind } from '../entities/vehicle';
 import { KLAENGE, RANG, SAMMELZEIT_MS, type KlangName, type Teilklang } from './klaenge';
+import type { Ausgabe } from './ausgabe';
 import type { TonEinstellungen } from './einstellungen';
 
 const GESAMTLAUTSTAERKE = 1;
@@ -73,48 +72,22 @@ export function rauschenErzeugen(ctx: BaseAudioContext): AudioBuffer {
 }
 
 export class Tonwerk {
-  private ctx: AudioContext | null = null;
   private ausgang: GainNode | null = null;
   private rauschen: AudioBuffer | null = null;
   private motor: Motor | null = null;
   private wartend: KlangName | null = null;
-  private gestoert = false;
 
   constructor(
     private readonly einstellungen: TonEinstellungen,
-    private readonly kontext: () => AudioContext = () => new AudioContext(),
+    private readonly ausgabe: Ausgabe,
   ) {
     einstellungen.onChange(() => {
-      if (this.einstellungen.an('geraeusche')) this.freischalten();
-      else this.verstummen();
+      if (!this.einstellungen.an('geraeusche')) this.verstummen();
     });
   }
 
-  /** Bei jeder Bedienung: AudioContext anlegen oder nach einer Unterbrechung (Anruf, Bildschirmsperre) wieder starten. */
-  freischalten(): void {
-    if (this.gestoert || !this.einstellungen.an('geraeusche')) return;
-    try {
-      if (!this.ctx) {
-        // Ton als Beiwerk: Er mischt sich mit anderer Wiedergabe und beachtet die Stummschaltung des iPads.
-        const sitzung = (navigator as { audioSession?: { type: string } }).audioSession;
-        if (sitzung) sitzung.type = 'ambient';
-        this.ctx = this.kontext();
-        this.ausgang = this.ctx.createGain();
-        this.ausgang.gain.value = GESAMTLAUTSTAERKE;
-        this.ausgang.connect(this.ctx.destination);
-        this.rauschen = rauschenErzeugen(this.ctx);
-      }
-      if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
-    } catch {
-      this.gestoert = true; // Ohne Tonausgabe läuft das Spiel stumm weiter.
-    }
-  }
-
-  /** Seite im Hintergrund (`true`) bzw. wieder sichtbar. */
-  ruhen(ruht: boolean): void {
-    if (!this.ctx) return;
-    if (ruht) void this.ctx.suspend().catch(() => {});
-    else this.freischalten();
+  private get ctx(): AudioContext | null {
+    return this.ausgabe.ctx;
   }
 
   spiele(name: KlangName): void {
@@ -177,14 +150,22 @@ export class Tonwerk {
   private verstummen(): void {
     this.wartend = null;
     this.motorAus();
-    // Kurz nachlaufen lassen, damit das Abschalten nicht knackt; danach kostet der Ton keine Rechenzeit mehr.
-    setTimeout(() => {
-      if (!this.einstellungen.an('geraeusche')) this.ruhen(true);
-    }, 500);
   }
 
   private ausgeben(name: KlangName): void {
-    if (this.ctx && this.ausgang && this.rauschen) klangEinplanen(this.ctx, this.ausgang, KLAENGE[name], this.ctx.currentTime, this.rauschen);
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.rauschen ??= rauschenErzeugen(ctx);
+    klangEinplanen(ctx, this.ziel(ctx), KLAENGE[name], ctx.currentTime, this.rauschen);
+  }
+
+  private ziel(ctx: AudioContext): GainNode {
+    if (!this.ausgang) {
+      this.ausgang = ctx.createGain();
+      this.ausgang.gain.value = GESAMTLAUTSTAERKE;
+      this.ausgang.connect(ctx.destination);
+    }
+    return this.ausgang;
   }
 
   private motorBauen(ctx: AudioContext, kind: VehicleKind): Motor {
@@ -192,7 +173,7 @@ export class Tonwerk {
     filter.type = 'lowpass';
     const pegel = ctx.createGain();
     pegel.gain.value = 0;
-    filter.connect(pegel).connect(this.ausgang!);
+    filter.connect(pegel).connect(this.ziel(ctx));
     // Grundton und Oktave, leicht verstimmt: klingt voller und ist auch auf kleinen Lautsprechern hörbar.
     const toene = (['sawtooth', 'square'] as const).map((type, i) => {
       const o = ctx.createOscillator();

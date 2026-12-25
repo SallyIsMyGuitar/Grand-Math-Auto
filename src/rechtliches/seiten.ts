@@ -19,6 +19,8 @@ const lizenzen = (): string => `
 <p>Alle Personen, Städte und Betriebe im Spiel sind erfunden. Ähnlichkeiten mit wirklichen Personen oder Orten sind nicht beabsichtigt.</p>
 <h2>Bilder</h2>
 <p>Die Porträts der acht Lehrkräfte in Zahlenheim wurden mit KI-Bildgenerierung (ChatGPT) erstellt und nachbearbeitet. Sie zeigen keine wirklichen Personen.</p>
+<h2>Musik und Geräusche</h2>
+<p>Die Musikstücke wurden mit KI-Unterstützung (Claude) als Noten für dieses Spiel geschrieben. Musik und Geräusche berechnet dein Browser selbst, Aufnahmen sind nicht enthalten.</p>
 <h2>Fremde Bestandteile</h2>
 <ul>
 <li><strong>Phaser</strong> (Spiel-Engine) © 2024 Richard Davey, Phaser Studio Inc., MIT-Lizenz. <a href="./${LIZENZTEXTE.phaser}">Lizenztext mit enthaltenen Bibliotheken</a></li>
@@ -34,7 +36,7 @@ const datenschutz = (): string => `
 <p>Das Spiel wird über GitHub Pages ausgeliefert, einen Dienst von GitHub in den USA. Beim Aufruf überträgt dein Browser technisch notwendige Daten wie die IP-Adresse, den Zeitpunkt und Angaben zum Browser. GitHub speichert die IP-Adresse aus Sicherheitsgründen. Mehr dazu steht in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a> (englisch).</p>
 <p>Das Spiel selbst sendet keine Spieldaten und lädt keine Inhalte von anderen Anbietern.</p>
 <h2>Speicher in deinem Browser</h2>
-<p>Damit dein Fortschritt ein Neuladen übersteht, legt das Spiel ihn im Sitzungsspeicher (sessionStorage) des Tabs ab, ebenso den Stand der Einführung und ob du die Geräusche ausgeschaltet hast. Diese Daten verlassen dein Gerät nicht. Sie werden gelöscht, wenn du den Tab schließt oder im Menü „Neu beginnen“ bestätigst.</p>
+<p>Damit dein Fortschritt ein Neuladen übersteht, legt das Spiel ihn im Sitzungsspeicher (sessionStorage) des Tabs ab, ebenso den Stand der Einführung und ob du Musik oder Geräusche ausgeschaltet hast. Diese Daten verlassen dein Gerät nicht. Sie werden gelöscht, wenn du den Tab schließt oder im Menü „Neu beginnen“ bestätigst.</p>
 <h2>Spielstandscode</h2>
 <p>Der Code enthält nur Spieldaten wie XP, Sterne und das Aussehen der Spielfigur. Er enthält keinen Namen und keine Gerätekennung. Schreib deinen Namen nicht dazu.</p>`;
 
