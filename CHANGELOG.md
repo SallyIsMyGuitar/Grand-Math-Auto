@@ -4,8 +4,8 @@
 - Musik und Geräusche sind beim ersten Öffnen aus. Beide lassen sich auf dem Startbildschirm und im Menü einzeln einschalten; die Wahl gilt wie bisher, bis der Tab geschlossen wird.
 
 ## Unveröffentlicht – Symbol für Browser-Tab und Homebildschirm (IC-1, 25.12.2026)
-- Das Spiel hat ein eigenes Symbol: rotes Auto auf einer Kreuzung zwischen vier gelben Rechentasten (+, −, ·, :). Es erscheint, wenn das Spiel am iPad zum Homebildschirm hinzugefügt wird.
-- Im Browser-Tab steht eine vereinfachte Fassung ohne Rechenzeichen, auch auf den Seiten zu Datenschutz und Lizenzen.
+- Das Spiel hat ein eigenes Symbol: eine Comic-Collage aus Spielfigur mit Sonnenbrille, Stadt im Abendlicht mit π-Sonne und rotem Auto, darunter „GMA“ in Blockschrift. Es erscheint, wenn das Spiel am iPad zum Homebildschirm hinzugefügt wird.
+- Im Browser-Tab steht eine vereinfachte Fassung mit „M“, auch auf den Seiten zu Datenschutz und Lizenzen.
 
 ## Unveröffentlicht – Wurzelburg erzählt (EZ-4, 25.12.2026)
 - Alle Leute in Wurzelburg sprechen jetzt über ihre eigene Stadt: 47 Fußgängerrollen, alle Gruppen (Kirmes, Markt, Burghof, Strand, Hafen, Bahnhof, Schulhof …), Kühe und Schafe, dazu Folgesätze aller Lehrkräfte, Personen in Gebäuden (auch in den neuen Betrieben und Wohnhäusern) und Leute an den Rennstrecken.

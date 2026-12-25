@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 
 const pfad = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const SYMBOLE = [
-  // Kleine Fassung ohne Rechenzeichen, Ecken durchsichtig
+  // Kleine Fassung nur mit „M“, Ecken durchsichtig
   { quelle: 'art/symbol/favicon.svg', ziel: 'art/symbol/favicon-32.png', groesse: 32, durchsichtig: true },
   // Homebildschirm: vollflächig ohne Transparenz, das System rundet die Ecken selbst ab
   { quelle: 'art/symbol/symbol.svg', ziel: 'art/symbol/apple-touch-icon.png', groesse: 180, durchsichtig: false },

@@ -818,6 +818,6 @@ Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claud
 
 | ID | Entscheidung | Grundlage |
 |---|---|---|
-| IC-E1 | Motiv: rotes Auto auf einer Kreuzung zwischen vier gelben Rechentasten, Farben wie der Spieltitel. Rechenzeichen in Schulschreibweise (·, :), eigene Zeichnung ohne Vorlage. | `art/symbol/symbol.svg` |
-| IC-E2 | Im Tab eine vereinfachte Fassung ohne Rechenzeichen, weil sie bei 16 Pixeln nicht lesbar wären. | `art/symbol/favicon.svg` |
+| IC-E1 | Motiv: Comic-Collage in drei Feldern (Spielfigur, Stadt mit π-Sonne, rotes Auto) mit dicken Konturen und „GMA“ in Blockschrift. Der Game Director hat den ersten Entwurf (Auto zwischen Rechentasten) abgelehnt und eine Anlehnung an die Symbole der GTA-Reihe gewünscht. Übernommen ist nur die Stilrichtung; Figuren, Buchstaben und Bilder sind eigene Zeichnungen, ohne fremde Logos, Schriften oder Vorlagen (GR-08, GR-15). | `art/symbol/symbol.svg` |
+| IC-E2 | Im Tab eine vereinfachte Fassung nur mit dem „M“, weil die Collage bei 16 Pixeln nicht lesbar wäre. | `art/symbol/favicon.svg` |
 | IC-E3 | Kein Web-App-Manifest: Für das Symbol am iPad ist es nicht nötig, und das Verhalten vom Homebildschirm gestarteter Seiten (Spielstand, Links auf die Rechtsseiten) soll unverändert bleiben. | `scripts/viteSymbole.ts` |
