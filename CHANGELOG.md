@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 5 (BU-5, 25.12.2026)
+- Neue Familien `M05-RUE-01` (rückwärts rechnen mit ganzen Zahlen, Herr Ziffer), `M05-ALT-01` (Fahrplan und Uhrzeit, Frau Maß), `M06-ALT-01` (Packungsvergleich und Rabatte, Herr Komma) und `M07-RUE-01` (Exponent gesucht, verwischte Zahl, Preis erst rauf, dann runter; Termstadt) mit 16 Varianten. Fachliche Abnahme offen.
+- Drei Tests über alle Familien haben eine höhere Zeitgrenze, weil ihr Umfang mit der Zahl der Familien wächst; geprüft wird unverändert alles.
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 4 (BU-4, 25.12.2026)
 - Neue Familie `M09-ANW-01` mit neun Anwendungen für Wurzelburg: Diagonale einer Öffnung, Steigung in Prozent, Gegenereignis zu „mindestens“ und „höchstens“, Gleichungssystem zum Text, Radumdrehungen, Umweg in Prozent, Chance und Wahrscheinlichkeit, Gewinnschwelle, „mindestens einmal“. Fachliche Abnahme offen.
 

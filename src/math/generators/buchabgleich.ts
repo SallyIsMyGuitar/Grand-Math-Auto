@@ -6,6 +6,7 @@ import type { RandomSource } from '../random';
 import { m09anw01 } from './buchabgleich/anwendungen';
 import { m06feh01, m06feh02, m07feh01, m08feh01, m09feh01 } from './buchabgleich/fehler';
 import { m06mus01, m07mus01 } from './buchabgleich/muster';
+import { m05alt01, m05rue01, m06alt01, m07rue01 } from './buchabgleich/rueckwaerts';
 import { bruchTex, ggt, summe, waehleFormel, z, zahl, ziehe, familie } from './grundwissen/bau';
 
 /** Bruch ungekürzt als KaTeX. */
@@ -165,4 +166,4 @@ export const m08sac01 = familie('M08-SAC-01', 'RS-M8-LB3', 8, [
   },
 ]);
 
-export const buchabgleichGeneratoren: readonly GeneratorDefinition[] = [m08sac01, m06mus01, m07mus01, m06feh01, m06feh02, m07feh01, m08feh01, m09feh01, m09anw01];
+export const buchabgleichGeneratoren: readonly GeneratorDefinition[] = [m08sac01, m06mus01, m07mus01, m06feh01, m06feh02, m07feh01, m08feh01, m09feh01, m09anw01, m05rue01, m05alt01, m06alt01, m07rue01];

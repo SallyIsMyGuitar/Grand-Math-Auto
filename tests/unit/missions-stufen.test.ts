@@ -129,7 +129,7 @@ describe('Q08: Malpunkt auf den Stufen 2 und 3 (E-03d)', () => {
     expect(ohneMalpunktText('2 · (x + 1) und 2 · (−3)')).toBe('2(x + 1) und 2 · (−3)');
   });
 
-  it('alle Familien und Niveaus: kein Malpunkt zwischen Zahl und x, Aufgabe sonst gleich, Antwortoptionen verschieden (je 100 Seeds)', { timeout: 60_000 }, () => {
+  it('alle Familien und Niveaus: kein Malpunkt zwischen Zahl und x, Aufgabe sonst gleich, Antwortoptionen verschieden (je 100 Seeds)', { timeout: 180_000 }, () => {
     for (const g of generators) {
       for (const level of [1, 2, 3] as const) {
         for (let i = 0; i < 100; i++) {

@@ -190,7 +190,7 @@ describe('Darstellung von Antwortmöglichkeiten (T141(b): Datenvertrag statt Wor
     }
   });
 
-  it('jede vorhandene Single-Choice-Variante: einheitlich je Aufgabe und ohne Doppelung der Aussage', () => {
+  it('jede vorhandene Single-Choice-Variante: einheitlich je Aufgabe und ohne Doppelung der Aussage', { timeout: 30_000 }, () => {
     const seen = new Set<string>();
     for (const g of generators) {
       for (const level of [1, 2, 3] as const) {

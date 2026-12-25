@@ -155,6 +155,9 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   // BU: Aufgabentypen aus dem Buchabgleich, fachliche Abnahme offen.
   'M06-FEH-01': { vernetzend: [], uebrige: ['klammer-nach-minus', 'punkt-vor-strich'] },
   'M06-FEH-02': { vernetzend: [], uebrige: ['quaderoberflaeche', 'trapezflaeche'] },
+  'M05-RUE-01': { vernetzend: ['kontostand-am-anfang'], uebrige: ['rueckwaertskette'] },
+  'M05-ALT-01': { vernetzend: ['spaetestens-losgehen'], uebrige: [] },
+  'M06-ALT-01': { vernetzend: ['rabatt-auf-rabatt'], uebrige: [] },
   'M06-MUS-01': { vernetzend: ['platten-mit-rand', 'tarif-ab-wann'], uebrige: [] },
 };
 
@@ -209,7 +212,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Ganze Zahlen',
     familien: [
       'M05-INT-01', 'M05-INT-02', 'M05-INT-03',
-      'M05-GW-01', 'M05-GW-02', 'M05-GW-03', 'M05-GW-04', 'M05-GW-05', 'M05-GW-06', 'M05-GW-07',
+      'M05-GW-01', 'M05-GW-02', 'M05-GW-03', 'M05-GW-04', 'M05-GW-05', 'M05-GW-06', 'M05-GW-07', 'M05-RUE-01',
     ],
     beschreibung: {
       2: 'Herr Ziffer rechnet mit dir im Alltag: Kontostände, Temperaturen, Höhen und Spielfelder – ganze Zahlen in Sachaufgaben. Dazu kommen Potenzen, Runden, Primzahlen und mehr.',
@@ -222,7 +225,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Größen und Maßstab',
     familien: [
       'M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04',
-      'M05-GW-09', 'M05-GW-10',
+      'M05-GW-09', 'M05-GW-10', 'M05-ALT-01',
     ],
     beschreibung: {
       2: 'Frau Maß will es genauer wissen: Schätze Größen, rechne in Kommaschreibweise um, rechne mit verschiedenen Einheiten und arbeite mit Karten und Modellen. Dazu kommen Hohlmaße und Schätzaufgaben.',
@@ -248,7 +251,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Zuordnungen, Dreisatz und Prozent',
     familien: [
       'M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05',
-      'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11', 'M06-BEG-02',
+      'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11', 'M06-BEG-02', 'M06-ALT-01',
     ],
     beschreibung: {
       2: 'Herr Komma rechnet weiter: Ergänze Tabellen, lies Graphen ab, löse Verhältnisgleichungen und berechne Prozentsätze, Prozentwerte und Grundwerte. Dazu kommen Aufgaben mit Dezimalzahlen.',

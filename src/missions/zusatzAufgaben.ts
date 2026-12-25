@@ -71,6 +71,10 @@ const ZUSATZ: readonly Zusatz[] = [
   ['wurzelburg-frau-zufall', 2, 'M09-ANW-01', ['chance-und-wahrscheinlichkeit']],
   ['wurzelburg-herr-gerade', 3, 'M09-ANW-01', ['gewinn-ab-wann']],
   ['wurzelburg-frau-zufall', 3, 'M09-ANW-01', ['mindestens-einmal']],
+  ['termstadt-herr-ziffer', 1, 'M07-RUE-01', ['exponent-gesucht']],
+  ['termstadt-herr-ziffer', 2, 'M07-RUE-01', ['exponent-im-potenzgesetz']],
+  ['termstadt-herr-unbekannt', 2, 'M07-RUE-01', ['verwischte-zahl']],
+  ['termstadt-herr-komma', 3, 'M07-RUE-01', ['erst-rauf-dann-runter']],
 ];
 
 /** Zusätzliche Pooleinträge eines Lehrkraft-Auftrags; leer, wenn es keine gibt. */

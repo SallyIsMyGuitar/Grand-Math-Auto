@@ -37,6 +37,14 @@ const FAMILIEN: Record<string, readonly [string[], string[], string[]]> = {
   ],
   'M07-FEH-01': [['falsche-potenzregel', 'falsche-termumformung'], ['gleichung-mit-minusklammer'], ['ungleichung-umformen']],
   'M08-FEH-01': [['minusklammer', 'summe-mal-summe'], ['binomische-formel'], ['bruchgleichung', 'gleichung-mit-quadrat']],
+  'M05-RUE-01': [
+    ['aenderung-gesucht', 'ausgangszahl'],
+    ['ausgangszustand', 'faktor-oder-dividend'],
+    ['kontostand-am-anfang', 'rueckwaertskette'],
+  ],
+  'M05-ALT-01': [['dauer-am-fahrplan'], ['ankunft-nach-mitternacht'], ['spaetestens-losgehen']],
+  'M06-ALT-01': [['guenstigere-packung'], ['ersparnis-in-prozent'], ['rabatt-auf-rabatt']],
+  'M07-RUE-01': [['exponent-gesucht'], ['exponent-im-potenzgesetz', 'verwischte-zahl'], ['erst-rauf-dann-runter']],
   'M09-ANW-01': [
     ['diagonal-durch-die-oeffnung', 'gegenereignis-zum-text', 'steigung-in-prozent'],
     ['chance-und-wahrscheinlichkeit', 'gleichungssystem-zum-text', 'radumdrehungen', 'umweg-in-prozent'],
@@ -74,6 +82,22 @@ const PROBE: Record<string, (p: P, x: number, zweiter?: number) => boolean> = {
     const alle = Array.from({ length: p['d']! ** p['n']! }, (_, i) => Array.from({ length: p['n']! }, (_x, j) => Math.floor(i / p['d']! ** j) % p['d']!));
     return Math.abs(alle.filter((f) => f.some((feld) => feld < p['k']!)).length / alle.length - x) < 1e-9;
   },
+  // Vorwärts gerechnet muss das beschriebene Ergebnis herauskommen.
+  ausgangszahl: (p, x) => x + p['a']! === p['e'],
+  'aenderung-gesucht': (p, x) => x > 0 && (p['von']! + x === p['bis'] || p['von']! - x === p['bis']),
+  ausgangszustand: (p, x) => x + (p['hoch'] ? p['d']! : -p['d']!) === p['e'],
+  'faktor-oder-dividend': (p, x) => (p['mal'] ? x * p['a']! === p['a']! * p['b']! : x / p['a']! === p['b']),
+  rueckwaertskette: (p, x) => (x * p['m']! + p['s']!) / p['t']! === p['e'],
+  'kontostand-am-anfang': (p, x) => x + p['b']! - p['n']! * p['a']! === p['e'],
+  'dauer-am-fahrplan': (p, x) => p['ab']! + x === p['an'],
+  'ankunft-nach-mitternacht': (p, h, m = NaN) => h < 24 && m >= 10 && m < 60 && 24 * 60 + h * 60 + m === p['ab']! + p['dauer']!,
+  'spaetestens-losgehen': (p, h, m = NaN) => h < 24 && m >= 10 && m < 60 && h * 60 + m + p['weg']! + p['bus']! + p['puffer']! === p['beginn'],
+  'ersparnis-in-prozent': (p, x) => p['n']! * p['e']! * (100 - x) === 100 * p['preis']!,
+  'rabatt-auf-rabatt': (p, x) => Math.abs((1 - p['p']! / 100) * (1 - p['q']! / 100) - (1 - x / 100)) < 1e-9,
+  'exponent-gesucht': (p, x) => p['b']! ** x === p['b']! ** p['n']! && x > 0,
+  'exponent-im-potenzgesetz': (p, x) => (p['mal'] ? p['m']! + x : p['m']! - x) === p['e'],
+  'verwischte-zahl': (p, b) => p['a']! * p['x']! + b === p['c']! * p['x']! + p['d']!,
+  'erst-rauf-dann-runter': (p, x) => Math.abs((1 + p['p']! / 100) * (1 - p['q']! / 100) - x / 100) < 1e-9,
   'raetsel-mit-quadraten': (p, x) => (x + p['a']!) ** 2 === x * x + p['d']!,
 };
 
@@ -287,5 +311,20 @@ describe('Anwendungen (BU-4)', () => {
         expect(loest, `${t.seed} ${o.formula}`).toBe(o.id === t.expectedChoiceId);
       }
     }
+  });
+});
+
+describe('Alltag (BU-5)', () => {
+  it('Packungsvergleich: Grundpreis aus dem Aufgabentext, alle drei Antworten kommen vor', () => {
+    const gesehen = new Set<string>();
+    for (let s = 0; s < 1000; s++) {
+      const t = generateTask('M06-ALT-01', 1, `p-${s}`);
+      const [a, b] = [...t.prompt.matchAll(/(\d+) g für (\d+(?:,\d\d)?) €/g)].map((m) => Math.round(Number(m[2]!.replace(',', '.')) * 100) / Number(m[1])) as [number, number];
+      const soll = Math.abs(a - b) < 1e-9 ? 'Beide sind gleich günstig.' : a < b ? 'Packung A' : 'Packung B';
+      gesehen.add(soll);
+      expect(t.choices!.find((c) => c.id === t.expectedChoiceId)!.text, t.seed).toBe(soll);
+      expect(t.choices!.map((c) => c.text)).toEqual(['Packung A', 'Packung B', 'Beide sind gleich günstig.']);
+    }
+    expect(gesehen.size).toBe(3);
   });
 });
