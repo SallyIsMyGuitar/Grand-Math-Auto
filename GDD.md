@@ -411,5 +411,5 @@ Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Ster
 5. Bedienung der neuen Eingabeformen auf einem echten iPad (GK-1). Aufgaben und Q01–Q18 sind fachlich abgenommen (FF-F3, FF-F4, GK-F1).
 6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).
 7. ~~Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I)~~ – entschieden durch W-E8: ein Eintrag je Person mit Reitern je Welt; Umsetzung in W2-2.
-8. Musik und Ortsgeräusche (Geräusche umgesetzt mit TO-1).
+8. Ortsgeräusche je Viertel (Geräusche und Musik umgesetzt mit TO-1 und TO-2).
 

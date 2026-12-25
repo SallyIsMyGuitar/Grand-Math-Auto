@@ -3,6 +3,8 @@ import { audioContextCount, expect, installAudioProbe, openGame, test } from '..
 
 test('Ton entsteht erst nach einer Bedienung, bleibt eine Instanz und lässt sich abschalten', async ({ page }) => {
   await installAudioProbe(page);
+  // Ohne Musik: Deren Berechnung nutzt eigene OfflineAudioContexte und würde mitgezählt.
+  await page.addInitScript(() => sessionStorage.getItem('gma.ton') ?? sessionStorage.setItem('gma.ton', 'musik:aus'));
   await page.goto('/?ton=an');
   await page.getByTestId('welt-1').waitFor({ state: 'visible' });
   expect(await audioContextCount(page), 'vor der ersten Bedienung').toBe(0);
@@ -34,4 +36,48 @@ test('Schalter auf dem Startbildschirm', async ({ page }) => {
   await expect(schalter).toHaveText('Geräusche: aus');
   await page.reload();
   await expect(schalter).toHaveText('Geräusche: aus');
+});
+
+test('Musik: Titel auf dem Startbildschirm, eigenes Stück in der Welt, abschaltbar', async ({ page }) => {
+  test.slow(); // berechnet zwei Stücke
+  // Musik ist die einzige lange Schleife: Start und Stopp mitschreiben, dazu die größte Auslenkung.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __musik: { dauer: number; spitze: number; laeuft: boolean }[] };
+    w.__musik = [];
+    const eintraege = new WeakMap<AudioScheduledSourceNode, { laeuft: boolean }>();
+    const { start, stop } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (...a: [number?, number?, number?]) {
+      if (this.loop && this.buffer && this.buffer.duration > 20) {
+        const e = { dauer: Math.round(this.buffer.duration), spitze: this.buffer.getChannelData(0).reduce((m, v) => Math.max(m, Math.abs(v)), 0), laeuft: true };
+        eintraege.set(this, e);
+        w.__musik.push(e);
+      }
+      return start.apply(this, a);
+    };
+    AudioBufferSourceNode.prototype.stop = function (...a: [number?]) {
+      const e = eintraege.get(this);
+      if (e) e.laeuft = false;
+      return stop.apply(this, a);
+    };
+  });
+  const musik = () => page.evaluate(() => (window as unknown as { __musik: { dauer: number; spitze: number; laeuft: boolean }[] }).__musik);
+  const laeuft = async () => (await musik()).map((m) => m.laeuft);
+  const LANGE = { timeout: 30_000 };
+  await page.goto('/?ton=an');
+  await page.getByTestId('welt-1').waitFor({ state: 'visible' });
+  expect(await musik()).toEqual([]);
+  await page.locator('#wa-titel').click();
+  await expect.poll(laeuft, LANGE).toEqual([true]);
+  await page.getByTestId('welt-2').click();
+  await expect.poll(laeuft, LANGE).toEqual([false, true]);
+  const [titel, termstadt] = await musik();
+  expect(titel!.dauer).not.toBe(termstadt!.dauer);
+  for (const m of [titel!, termstadt!]) {
+    expect(m.spitze).toBeGreaterThan(0.05);
+    expect(m.spitze).toBeLessThan(0.9);
+  }
+  await page.keyboard.press('Escape');
+  await page.getByTestId('menu-ton-musik').click();
+  await expect(page.getByTestId('menu-ton-musik')).toHaveText('Musik: aus');
+  await expect.poll(laeuft).toEqual([false, false]);
 });

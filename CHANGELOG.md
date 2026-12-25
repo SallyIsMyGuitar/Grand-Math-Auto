@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Musik (TO-2, 25.12.2026)
+- Neu: Titelstück auf dem Startbildschirm und je ein Musikstück in Zahlenheim, Termstadt, Achsenburg und Wurzelburg, eigens für das Spiel geschrieben.
+- Schalter „Musik: an/aus“ neben „Geräusche“. Während der Aufgaben schweigt die Musik.
+- Der Browser berechnet die Musik selbst: keine Musikdateien, keine Ladezeit.
+- Lizenzseite nennt die Herkunft der Musik und der Geräusche.
+
 ## Unveröffentlicht – Geräusche (TO-1, 25.12.2026)
 - Neu: Schritte draußen und drinnen, Türen, Ein- und Aussteigen, Fahrradklingel, Motor nach Fahrzeugart und Tempo, Zusammenstoß, gelegentliche Vogelrufe, Tippen auf Schaltflächen, Ansprechen, richtige Lösung, Fund und Etappe, neuer Ort, Stern, geschaffter Auftrag, Rang und Abzeichen.
 - Schalter „Geräusche: an/aus“ auf dem Startbildschirm und im Menü; die Einstellung gilt für den Tab.

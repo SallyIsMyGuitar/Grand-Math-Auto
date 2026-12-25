@@ -321,7 +321,7 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 | Technik | – | Audioarchitektur, Musikstücke, Geräuschdateien, Verhalten auf iPads (z. B. Audiofreigabe erst nach Nutzerinteraktion) |
 
 ## 16. Offene Punkte
-- Geräusche sind mit TO-1 umgesetzt (`src/ton/`); Musik (Z64) und Ortsgeräusche je Viertel (Z60) fehlen noch.
+- Geräusche (TO-1) und Musik (TO-2) sind umgesetzt (`src/ton/`); Ortsgeräusche je Viertel (Z60) fehlen noch.
 - Weltübergänge zu den Welten 2–4 (Z11), sobald diese gebaut werden.
 
 Weitere offene Punkte des Projekts: `TASKS.md`.
