@@ -1,5 +1,6 @@
 import type { Rect } from '../world/types';
 import { KULISSEN_TERMSTADT, STATISTEN_TERMSTADT, WIMPEL_TERMSTADT } from './kulissenTermstadt';
+import { STATISTEN_WURZELBURG } from './statistenWurzelburg';
 
 /**
  * TB – Kulissen: Marktstände, Tische, Buden und Fahrgeschäfte, die einen Ort beleben, dazu Personen mit festem Platz.
@@ -104,6 +105,8 @@ export interface Statist {
   /** Kind: etwas kleiner gezeichnet. */
   readonly kind?: true;
   readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne' | 'helm' | 'ritterhelm';
+  /** EZ-4: Die Person ist schon Teil einer Kulisse oder bewegten Szene; hier zählt nur ihr Platz zum Ansprechen. */
+  readonly gezeichnet?: true;
 }
 
 /** Wimpelkette von Hauswand zu Hauswand. */
@@ -113,7 +116,7 @@ export interface Wimpel {
 }
 
 export const KULISSEN: Readonly<Record<string, readonly Kulisse[]>> = { termstadt: KULISSEN_TERMSTADT };
-export const STATISTEN: Readonly<Record<string, readonly Statist[]>> = { termstadt: STATISTEN_TERMSTADT };
+export const STATISTEN: Readonly<Record<string, readonly Statist[]>> = { termstadt: STATISTEN_TERMSTADT, wurzelburg: STATISTEN_WURZELBURG };
 export const WIMPEL: Readonly<Record<string, readonly Wimpel[]>> = { termstadt: WIMPEL_TERMSTADT };
 
 export const STATIST_RADIUS = 6;

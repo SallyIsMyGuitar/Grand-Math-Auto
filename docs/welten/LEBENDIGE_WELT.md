@@ -321,3 +321,6 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Schulzentrum:** Hüpfspiel mit den Zahlen −3 bis 3, Tischtennis mit springendem Ball, Kinder in der Pause.
 - **Gitterviertel:** Vorgärten an zwölf Häusern, sechs Wäscheleinen in den Gassen, Freischach mit zwei Spielenden und Tischtennis am Wasserturm.
 - **Gewerbe:** Fliesenhandel mit Würfelmosaik, Paletten und einem Gabelstapler, der seine Last hebt; Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss; zwölf Paletten an den Lagerhallen.
+
+## Ansprechbare gemalte Personen in Wurzelburg (EZ-4)
+`src/leben/statistenWurzelburg.ts` nennt den Platz jeder Person, die Teil einer Kulisse oder bewegten Szene ist. Kennzeichen `gezeichnet`: keine weitere Figur, kein Hindernis. Name und Sätze stehen in gleicher Reihenfolge als `feste` in `src/characters/gespraeche/wurzelburg.ts`. Wer Stände verschiebt, passt beide an; `tests/unit/gespraeche-wurzelburg.test.ts` prüft es.

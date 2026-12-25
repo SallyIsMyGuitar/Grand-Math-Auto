@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Wurzelburg erzählt (EZ-4, 25.12.2026)
+- Alle Leute in Wurzelburg sprechen jetzt über ihre eigene Stadt: 47 Fußgängerrollen, alle Gruppen (Kirmes, Markt, Burghof, Strand, Hafen, Bahnhof, Schulhof …), Kühe und Schafe, dazu Folgesätze aller Lehrkräfte und Personen in Gebäuden.
+- 46 Personen und Paare, die bisher nur gemalt waren, sind ansprechbar: Marktstände, Kirmesbuden, Fischstände, Kioske, Eiswagen, Volleyball, Tischtennis, Drachen, Trampoline.
+- Roter Faden ist das Waldfest zum 256. Jahresring der Alten Wurzel. Kleine Geschichten verbinden mehrere Personen: die Kurbel der Zugbrücke, das vierte Ruderboot, die letzte Karotte. Klara Lots Spur endet hier. Kein Auftrag, keine Belohnung; Textabnahme offen.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.

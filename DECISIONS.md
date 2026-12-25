@@ -737,3 +737,12 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
 | KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
 | KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
+
+## Wurzelburg erzählt (EZ-4, 25.12.2026)
+Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine stimmige Welt mit stimmigen Geschichten, jeder NPC ansprechbar; offene Entscheidungen selbst treffen. Gerüst und Regeln: `docs/welten/ERZAEHLGERUEST.md`.
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| EZ-W4-1 | **Von Claude entschieden, Textabnahme offen:** Wurzelburg bereitet das Waldfest vor (schon in der Begebenheit `wb-brief` erwähnt). Die Alte Wurzel bekommt ihren 256. Jahresring; 256 = 16² passt zum Stoff der Welt und zu Klara Lots „jungem Baum“. Das Fest bleibt Vorbereitung und findet im Spiel nicht statt. | `gespraeche/wurzelburg.ts`, `orteWelten.ts` |
+| EZ-W4-2 | **Von Claude entschieden:** Geschichten über mehrere Personen (Kurbel, Ruderboot, Festkuchen, Festboot) lösen sich nur im Gespräch, ohne Auftrag und ohne Spielstand. Aufträge, Szenen und Aufgabenfamilien der Personen sind unverändert; geändert sind nur Begrüßungen. | – |
+| EZ-W4-3 | **Von Claude entschieden:** Gemalte Personen werden über ihren Platz ansprechbar (`gezeichnet` in `STATISTEN`), ohne zusätzliche Figur und ohne zusätzliches Hindernis. Nicht ansprechbar bleiben Personen im Festzelt, auf Booten und in Fahrgeschäften. | `statistenWurzelburg.ts` |
