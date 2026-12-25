@@ -68,7 +68,8 @@ Festgelegt wird die Größe erst nach dem offenen iPad-Test zum Grafikspeicher (
 - Bahnübergang wie in Zahlenheim (BE-2) im Bahnhofsviertel.
 
 ## 5. Fahrzeuge und Standseilbahn (AB-E3)
-- Wiederverwendet: Kleinwagen, Lieferwagen, Bus, Fahrrad (glatter Stil FZ-1); Traktor nur in den Weinbergen.
+- Wiederverwendet: Kleinwagen, Lieferwagen, Bus, Fahrrad (glatter Stil FZ-1); Traktor (fahrbar nur in den Weinbergen); aus Termstadt Motorroller, Taxi, Müllwagen.
+- **Neu (FZ-2):** Cabrio und Quad (fahrbar), Kipplaster (nur Verkehr). 30 fahrbare Fahrzeuge, 40 im Verkehr.
 - **Neu: Standseilbahn** vom Ursprungsplatz auf den Burgberg als feste Strecke, technisch wie der Zug aus BE-2. Die Spielfigur steigt an der Talstation zu und fährt sichtbar mit (keine Steuerung, keine Schnellreise). Die Steigung der Strecke ist ein Anlass für Aufgaben von Herrn Gerade (**Beispiel**).
 - Wie in den anderen Welten: keine Fahrzeugentwendung, keine Schäden, kein Tanken (N54–N56).
 

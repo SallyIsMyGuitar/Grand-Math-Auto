@@ -74,7 +74,8 @@ Größer als dieser Richtwert wird die Karte erst, wenn der offene iPad-Test zum
 - Fußwege am Ufer und versteckte Abkürzungen (Stadtmauergang, Treppen am Burgberg).
 
 ## 5. Fahrzeuge
-- Wiederverwendet aus Zahlenheim: Kleinwagen, Lieferwagen, Bus, Fahrrad, Traktor nur am Rand (glatter Stil FZ-1).
+- Wiederverwendet aus Zahlenheim: Kleinwagen, Lieferwagen, Bus, Fahrrad, Traktor (glatter Stil FZ-1).
+- **Neu (FZ-2):** Motorroller (fahrbar), Taxi und Müllwagen (nur Verkehr). 26 fahrbare Fahrzeuge, 32 im Verkehr.
 - **Umgesetzt (IM-2):** Fähre über den Fluss als feste Route. Die Spielfigur steigt an einem Anleger zu und wird automatisch übergesetzt (keine Steuerung, keine Schnellreise, weil sichtbar gefahren wird).
 - Wie in Zahlenheim: keine Fahrzeugentwendung, keine Schäden, kein Tanken (N54–N56).
 

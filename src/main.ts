@@ -68,7 +68,7 @@ function start(): void {
     if (startLaeuft) return;
     if (figurBeimStart()) {
       startLaeuft = true;
-      void figurenauswahl.oeffnen(undefined, 'start').then((w) => {
+      void figurenauswahl.oeffnen(undefined, 'start', progress.state).then((w) => {
         startLaeuft = false;
         if (w) progress.setFigur(w);
         weltStarten(welt);
@@ -112,7 +112,7 @@ function start(): void {
   }
   hudRoot.addEventListener(FIGUR_EREIGNIS, () => {
     if (stilWahl() !== 'glatt' || figurenauswahl.offen) return;
-    void figurenauswahl.oeffnen(progress.state.figur, 'menue').then((w) => {
+    void figurenauswahl.oeffnen(progress.state.figur, 'menue', progress.state).then((w) => {
       if (w) progress.setFigur(w);
     });
   });

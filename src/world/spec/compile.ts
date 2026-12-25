@@ -1,5 +1,5 @@
 import { PLAYER } from '../../config';
-import { VEHICLE_PARAMS, vehicleOverlapsAny } from '../../entities/vehicle';
+import { FAHRBARE_ARTEN, VEHICLE_PARAMS, vehicleOverlapsAny } from '../../entities/vehicle';
 import { circleOverlapsAny, type Colliders } from '../collision';
 import { checkRect, isNum, isRec, isStr, type Rec } from '../guards';
 import { PATTERN_KINDS } from '../renderModel';
@@ -230,7 +230,7 @@ export function validateSpecShape(raw: unknown): string[] {
   list(raw, 'vehicles', errors, (v, label) => {
     needId(v, label, errors);
     if (v['type'] !== 'car') errors.push(`${label}: "type" muss "car" sein`);
-    if (v['kind'] !== undefined && !['kleinwagen', 'traktor', 'fahrrad'].includes(v['kind'] as string)) errors.push(`${label}: "kind" muss kleinwagen/traktor/fahrrad sein`);
+    if (v['kind'] !== undefined && !(FAHRBARE_ARTEN as readonly unknown[]).includes(v['kind'])) errors.push(`${label}: "kind" muss ${FAHRBARE_ARTEN.join('/')} sein`);
     if (v['parkingId'] !== undefined) {
       if (!isStr(v['parkingId'])) errors.push(`${label}: "parkingId" muss Text sein`);
     } else for (const k of ['x', 'y', 'heading']) if (!isNum(v[k])) errors.push(`${label}: "${k}" muss eine endliche Zahl sein (oder "parkingId" angeben)`);

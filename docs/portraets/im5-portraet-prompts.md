@@ -1,5 +1,7 @@
 # IM-5 – Bildprompts für die zwölf Porträts der Welten 2 bis 4
 
+> Seit LP-1 (25.12.2026) haben alle 20 Lehrkräfte Porträts in einem gemeinsamen, per Skript gezeichneten Stil. Ein einzelnes ChatGPT-Bild würde diesen Stil brechen; die Prompts werden derzeit nicht gebraucht.
+
 **Stand:** 23.12.2026 · **Werkzeug:** ChatGPT-Bildgenerierung (Weg wie O-E2) · **Zielassets:** `zh_por_<id>_v1.png`, 128 × 128 px, Palette v2 · **Status:** Prompts vorbereitet, noch kein Porträt erzeugt. Sie ersetzen die Platzhalter `_v0` (PP-1).
 
 ## So geht es

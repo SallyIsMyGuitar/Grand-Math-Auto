@@ -4,7 +4,8 @@ import {
   FAHRZEUG_RAND, GLATT_FAHRZEUGE, KLEINWAGEN_LACKE, KLEINWAGEN_LACK_NAMEN, glattLackIndex, rahmenGroesse, zeichneFahrzeug, zeichneSchatten,
   type GlattFahrzeugArt, type Zeichenflaeche,
 } from '../../src/scenes/glatt/fahrzeugGlatt';
-import { VEHICLE_PARAMS } from '../../src/entities/vehicle';
+import { STANDARD_FAHRER } from '../../src/scenes/glatt/fahrzeugFormen';
+import { VEHICLE_PARAMS, type VehicleKind } from '../../src/entities/vehicle';
 
 /** Attrappe der Canvas-API: verfolgt die aktuelle Verschiebung und zählt Punkte außerhalb des Rahmens. */
 function attrappe(w: number, h: number): { ctx: Zeichenflaeche; ausserhalb: number; punkte: number } {
@@ -41,7 +42,7 @@ const ARTEN = Object.keys(GLATT_FAHRZEUGE) as GlattFahrzeugArt[];
 describe('FZ-1 Fahrzeuge im glatten Stil', () => {
   it('Grundmaße entsprechen der Kollision der Fahrzeugphysik', () => {
     for (const art of ARTEN) {
-      const p = VEHICLE_PARAMS[art === 'fahrrad-leer' ? 'fahrrad' : art];
+      const p = VEHICLE_PARAMS[art.replace('-leer', '') as VehicleKind];
       expect(GLATT_FAHRZEUGE[art]).toEqual({ l: p.length, b: p.width });
       expect(rahmenGroesse(art)).toEqual({ w: p.length + 2 * FAHRZEUG_RAND, h: p.width + 2 * FAHRZEUG_RAND });
     }
@@ -59,6 +60,18 @@ describe('FZ-1 Fahrzeuge im glatten Stil', () => {
       const s = attrappe(w, h);
       zeichneSchatten(s.ctx, art);
       expect(s.ausserhalb, `Schatten ${art}`).toBe(0);
+    }
+  });
+
+  it('Figur mit Hut und Rückenteil bleibt auf jedem offenen Fahrzeug im Rahmen und wird gezeichnet (KS-1)', () => {
+    const rot = STANDARD_FAHRER.jacke;
+    for (const art of ['fahrrad', 'motorroller', 'quad', 'cabrio'] as const) {
+      const { w, h } = rahmenGroesse(art);
+      const ohne = attrappe(w, h), mit = attrappe(w, h);
+      zeichneFahrzeug(ohne.ctx, art, undefined, STANDARD_FAHRER);
+      zeichneFahrzeug(mit.ctx, art, undefined, { ...STANDARD_FAHRER, hut: { farbe: rot, krempe: 2.4 }, ruecken: '#a87c4e' });
+      expect(mit.punkte, art).toBeGreaterThan(ohne.punkte);
+      expect(mit.ausserhalb, art).toBe(0);
     }
   });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_REGISTRY, weltSelection } from '../../src/world/maps';
 import { belebungsFaktor, istSpielwelt, WELT_IDS } from '../../src/world/welten';
+import { WELT_LISTEN } from '../../src/progress';
 import { WELTEN, WELTENAUSWAHL_EREIGNIS, karte, weltenListe } from '../../src/ui/weltenauswahl';
 
 describe('Weltenliste (GRAFIK-06, W2-2)', () => {
@@ -26,6 +27,14 @@ describe('Weltenliste (GRAFIK-06, W2-2)', () => {
     // Platzhalter sind deaktiviert, alle anderen Karten wählbar (seit W34-A3 gibt es im Spiel keinen Platzhalter mehr).
     expect(nurDrei.map((w) => karte(w).includes('disabled aria-disabled="true"'))).toEqual([true, true, false, true]);
     expect(WELTEN.some((w) => karte(w).includes('disabled'))).toBe(false);
+  });
+
+  it('LP-2: jede spielbare Karte zeigt die Porträts ihrer Lehrkräfte, zunächst alle grau; Platzhalterkarten zeigen keine', () => {
+    for (const w of WELTEN) {
+      const html = karte(w);
+      expect([...html.matchAll(/data-lehrkraft="([^"]+)" data-gefunden="nein" src="[^"]+"/g)].map((m) => m[1]), w.id).toEqual([...WELT_LISTEN[w.welt].teachers]);
+    }
+    expect(karte({ ...WELTEN[1]!, stand: 'arbeit' })).not.toContain('wa-lehrkraefte');
   });
 
   it('jeder Registereintrag lädt eine Karte, deren Kennung dem Schlüssel entspricht', () => {

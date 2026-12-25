@@ -18,7 +18,7 @@ const lizenzen = (): string => `
 <p>Alle Rechte vorbehalten. Ausgenommen sind die unten genannten fremden Bestandteile.</p>
 <p>Alle Personen, Städte und Betriebe im Spiel sind erfunden. Ähnlichkeiten mit wirklichen Personen oder Orten sind nicht beabsichtigt.</p>
 <h2>Bilder</h2>
-<p>Die Porträts der acht Lehrkräfte in Zahlenheim wurden mit KI-Bildgenerierung (ChatGPT) erstellt und nachbearbeitet. Sie zeigen keine wirklichen Personen.</p>
+<p>Die Porträts der Lehrkräfte wurden mit KI-Unterstützung (Claude) als Zeichenprogramm für dieses Spiel geschrieben. Sie zeigen keine wirklichen Personen.</p>
 <h2>Musik und Geräusche</h2>
 <p>Die Musikstücke wurden mit KI-Unterstützung (Claude) als Noten für dieses Spiel geschrieben. Musik und Geräusche berechnet dein Browser selbst, Aufnahmen sind nicht enthalten.</p>
 <h2>Fremde Bestandteile</h2>

@@ -4,7 +4,8 @@
  */
 import { HAARE, HAUT, HOSEN, JACKEN, PASSANT_VARIANTEN, TORWART_TRIKOT, TRIKOTS, passantVariante } from '../pixelArt/passanten';
 import type { FigurAussehen, Frisur } from './figurGlatt';
-import { STANDARD_FIGUR, type FigurWahl } from '../../progress/figur';
+import type { Brille, Halsschmuck, Kopfbedeckung, Muster, Rueckenteil, Schnitt } from './figurZubehoer';
+import { hatAusstattung, STANDARD_FIGUR, wahlWert, type FigurWahl } from '../../progress/figur';
 
 /** FA-1: Auswahl der Spielfigur (Reihenfolge = Auswahlnummer im Spielstandscode; nur Farben der Palette v2). */
 export interface FarbOption<T> {
@@ -81,6 +82,75 @@ export const SPIELER_SCHUHE: readonly FarbOption<string>[] = [
   { name: 'Rosa', farbe: '#e77fa6' },
 ];
 
+/** KS-1: Zubehör; Index = Auswahlnummer im Spielstandscode, 0 = nichts. Neue Teile nur ans Ende. */
+export interface TeilOption<T> {
+  readonly name: string;
+  readonly teil?: T;
+}
+export const SPIELER_KOPF: readonly TeilOption<Kopfbedeckung>[] = [
+  { name: 'Nichts' },
+  { name: 'Strickmütze', teil: 'strickmuetze' },
+  { name: 'Strohhut', teil: 'strohhut' },
+  { name: 'Fahrradhelm', teil: 'fahrradhelm' },
+  { name: 'Kopfhörer', teil: 'kopfhoerer' },
+  { name: 'Blumenkranz', teil: 'blumenkranz' },
+  { name: 'Katzenohren', teil: 'katzenohren' },
+  { name: 'Bauhelm', teil: 'bauhelm' },
+  { name: 'Schleife', teil: 'schleife' },
+  { name: 'Zauberhut', teil: 'zauberhut' },
+  { name: 'Zylinder', teil: 'zylinder' },
+  { name: 'Doktorhut', teil: 'doktorhut' },
+  { name: 'Goldene Krone', teil: 'krone' },
+];
+export const SPIELER_BRILLEN: readonly TeilOption<Brille>[] = [
+  { name: 'Keine' },
+  { name: 'Runde Brille', teil: 'rund' },
+  { name: 'Eckige Brille', teil: 'eckig' },
+  { name: 'Sonnenbrille', teil: 'sonne' },
+  { name: 'Herzbrille', teil: 'herz' },
+  { name: 'Sternenbrille', teil: 'stern' },
+  { name: 'Rennbrille', teil: 'rennbrille' },
+];
+export const SPIELER_MUSTER: readonly TeilOption<Muster>[] = [
+  { name: 'Einfarbig' },
+  { name: 'Querstreifen', teil: 'quer' },
+  { name: 'Längsstreifen', teil: 'laengs' },
+  { name: 'Punkte', teil: 'punkte' },
+  { name: 'Karo', teil: 'karo' },
+  { name: 'Stern', teil: 'stern' },
+  { name: 'Herz', teil: 'herz' },
+  { name: 'Blitz', teil: 'blitz' },
+  { name: 'Pi', teil: 'pi' },
+  { name: 'Nummer 10', teil: 'zehn' },
+];
+export const SPIELER_HALS: readonly TeilOption<Halsschmuck>[] = [
+  { name: 'Nichts' },
+  { name: 'Schal', teil: 'schal' },
+  { name: 'Halstuch', teil: 'halstuch' },
+  { name: 'Fliege', teil: 'fliege' },
+  { name: 'Goldmedaille', teil: 'medaille' },
+];
+export const SPIELER_RUECKEN: readonly TeilOption<Rueckenteil>[] = [
+  { name: 'Nichts' },
+  { name: 'Rucksack', teil: 'rucksack' },
+  { name: 'Gitarre', teil: 'gitarre' },
+  { name: 'Geodreieck', teil: 'geodreieck' },
+  { name: 'Umhang', teil: 'umhang' },
+  { name: 'Flügel', teil: 'fluegel' },
+  { name: 'Raketen', teil: 'rakete' },
+];
+export const SPIELER_SCHNITTE: readonly TeilOption<Schnitt>[] = [
+  { name: 'Lange Hose' },
+  { name: 'Kurze Hose', teil: 'kurz' },
+  { name: 'Rock', teil: 'rock' },
+  { name: 'Latzhose', teil: 'latz' },
+];
+/** Farbe des Zubehörs; Gelb zuerst, weil es zur roten Standardjacke passt. */
+export const SPIELER_AKZENTE: readonly FarbOption<readonly [string, string, string]>[] = [
+  SPIELER_OBERTEILE[3]!, SPIELER_OBERTEILE[0]!, SPIELER_OBERTEILE[1]!, SPIELER_OBERTEILE[2]!,
+  SPIELER_OBERTEILE[4]!, SPIELER_OBERTEILE[5]!, SPIELER_OBERTEILE[6]!, SPIELER_OBERTEILE[7]!,
+];
+
 /** Aussehen der Spielfigur aus der Auswahl (fehlt = Standardfigur: rote Jacke, braunes Haar, Schirmmütze). */
 export function spielerAussehen(wahl: FigurWahl = STANDARD_FIGUR): FigurAussehen {
   return {
@@ -91,6 +161,19 @@ export function spielerAussehen(wahl: FigurWahl = STANDARD_FIGUR): FigurAussehen
     schuhe: SPIELER_SCHUHE[wahl.schuhe]!.farbe,
     frisur: SPIELER_FRISUREN[wahl.frisur]!.frisur,
     koerper: wahl.geschlecht === 1 ? 'w' : 'm',
+    ...(hatAusstattung(wahl)
+      ? {
+          zubehoer: {
+            kopf: SPIELER_KOPF[wahlWert(wahl, 'kopf')]!.teil,
+            brille: SPIELER_BRILLEN[wahlWert(wahl, 'brille')]!.teil,
+            muster: SPIELER_MUSTER[wahlWert(wahl, 'muster')]!.teil,
+            hals: SPIELER_HALS[wahlWert(wahl, 'hals')]!.teil,
+            ruecken: SPIELER_RUECKEN[wahlWert(wahl, 'ruecken')]!.teil,
+            schnitt: SPIELER_SCHNITTE[wahlWert(wahl, 'schnitt')]!.teil,
+            akzent: SPIELER_AKZENTE[wahlWert(wahl, 'akzent')]!.farbe,
+          },
+        }
+      : {}),
   };
 }
 
