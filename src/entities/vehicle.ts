@@ -29,9 +29,27 @@ export const CAR: VehicleParams = {
 
 /**
  * F-1 (F-E1): Fahrzeugarten. `kleinwagen` ist das bisherige Auto (`CAR`). Grundmaße = Grafik (`scripts/assets/serie/fahrzeuge2.mjs`).
- * Fahrbar sind Kleinwagen, Traktor und Fahrrad; Lieferwagen und Bus fahren nur im Verkehr.
+ * Fahrbar sind die `FAHRBARE_ARTEN`; die übrigen fahren nur im Verkehr.
  */
-export type VehicleKind = 'kleinwagen' | 'lieferwagen' | 'bus' | 'traktor' | 'fahrrad';
+export type VehicleKind =
+  | 'kleinwagen' | 'lieferwagen' | 'bus' | 'traktor' | 'fahrrad'
+  // FZ-2: neu ab Termstadt, ab Achsenburg und in Wurzelburg
+  | 'motorroller' | 'taxi' | 'muellwagen'
+  | 'cabrio' | 'quad' | 'kipplaster'
+  | 'gelaendewagen' | 'wohnmobil' | 'holztransporter' | 'postauto';
+
+/** Fahrbare Arten (Kartendaten); alle übrigen fahren nur im Verkehr und sind nicht einsteigbar (L-E3). */
+export const FAHRBARE_ARTEN = ['kleinwagen', 'traktor', 'fahrrad', 'motorroller', 'cabrio', 'quad', 'gelaendewagen', 'wohnmobil'] as const satisfies readonly VehicleKind[];
+export type FahrbareArt = (typeof FAHRBARE_ARTEN)[number];
+
+/** Offene Fahrzeuge: Die Spielfigur ist beim Fahren zu sehen, abgestellt sind sie leer. */
+export const OFFENE_ARTEN = ['fahrrad', 'motorroller', 'cabrio', 'quad'] as const satisfies readonly FahrbareArt[];
+export type OffeneArt = (typeof OFFENE_ARTEN)[number];
+export type FahrzeugAnsicht = VehicleKind | `${OffeneArt}-leer`;
+
+export const istOffen = (art: FahrzeugAnsicht): art is OffeneArt => (OFFENE_ARTEN as readonly string[]).includes(art);
+/** Darstellung einer Fahrzeugart, mit oder ohne Spielfigur am Steuer. */
+export const fahrzeugAnsicht = (kind: VehicleKind, gesteuert: boolean): FahrzeugAnsicht => (istOffen(kind) && !gesteuert ? `${kind}-leer` : kind);
 
 /** Traktor: langsam, träge, wendig bei niedriger Geschwindigkeit (vorläufig). */
 export const TRAKTOR: VehicleParams = { length: 34, width: 20, maxSpeed: 110, maxReverse: 60, accel: 90, brakeDecel: 380, drag: 120, steerRate: 2.4, steerFullSpeed: 40 };
@@ -41,12 +59,40 @@ export const FAHRRAD: VehicleParams = { length: 22, width: 12, maxSpeed: 190, ma
 export const LIEFERWAGEN: VehicleParams = { ...CAR, length: 48, width: 22 };
 export const BUS: VehicleParams = { ...CAR, length: 72, width: 24 };
 
+/* FZ-2: Fahrwerte und Maße vorläufig. */
+/** Motorroller: wendig, etwas schneller als das Fahrrad. */
+export const MOTORROLLER: VehicleParams = { length: 24, width: 12, maxSpeed: 215, maxReverse: 50, accel: 210, brakeDecel: 440, drag: 120, steerRate: 3.8, steerFullSpeed: 45 };
+/** Cabrio: das schnellste Fahrzeug. */
+export const CABRIO: VehicleParams = { ...CAR, maxSpeed: 290, accel: 230, steerRate: 2.9 };
+/** Quad: kurz und sehr wendig, zieht kräftig an, mäßig schnell. */
+export const QUAD: VehicleParams = { length: 28, width: 18, maxSpeed: 180, maxReverse: 70, accel: 240, brakeDecel: 440, drag: 140, steerRate: 3.5, steerFullSpeed: 40 };
+/** Geländewagen: etwas langsamer als das Auto, rollt weniger aus. */
+export const GELAENDEWAGEN: VehicleParams = { ...CAR, length: 46, width: 24, maxSpeed: 235, accel: 185, drag: 130, steerRate: 2.6 };
+/** Wohnmobil: lang und gemütlich. */
+export const WOHNMOBIL: VehicleParams = { ...CAR, length: 58, width: 24, maxSpeed: 165, maxReverse: 60, accel: 100, brakeDecel: 360, steerRate: 2.1, steerFullSpeed: 60 };
+/** Nur Verkehr. */
+export const TAXI: VehicleParams = { ...CAR };
+export const MUELLWAGEN: VehicleParams = { ...CAR, length: 58, width: 24 };
+export const KIPPLASTER: VehicleParams = { ...CAR, length: 56, width: 24 };
+export const HOLZTRANSPORTER: VehicleParams = { ...CAR, length: 70, width: 24 };
+export const POSTAUTO: VehicleParams = { ...CAR, length: 42, width: 22 };
+
 export const VEHICLE_PARAMS: Readonly<Record<VehicleKind, VehicleParams>> = {
   kleinwagen: CAR,
   lieferwagen: LIEFERWAGEN,
   bus: BUS,
   traktor: TRAKTOR,
   fahrrad: FAHRRAD,
+  motorroller: MOTORROLLER,
+  taxi: TAXI,
+  muellwagen: MUELLWAGEN,
+  cabrio: CABRIO,
+  quad: QUAD,
+  kipplaster: KIPPLASTER,
+  gelaendewagen: GELAENDEWAGEN,
+  wohnmobil: WOHNMOBIL,
+  holztransporter: HOLZTRANSPORTER,
+  postauto: POSTAUTO,
 };
 
 export interface VehicleState {

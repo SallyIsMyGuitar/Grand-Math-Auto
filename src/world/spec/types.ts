@@ -1,3 +1,4 @@
+import type { FahrbareArt } from '../../entities/vehicle';
 import type { PatternKind } from '../renderModel';
 import type { ObstacleKind, Provider, Vec2 } from '../types';
 
@@ -348,7 +349,7 @@ export interface ParkingSpec {
 
 /** Fahrzeugspawn: entweder an einem Parkplatz (Pose wird abgeleitet) oder mit eigener Pose. */
 /** F-1: fahrbare Fahrzeugarten in Kartendaten (ohne Angabe Kleinwagen). */
-export type DrivableKind = 'kleinwagen' | 'traktor' | 'fahrrad';
+export type DrivableKind = FahrbareArt;
 
 export type VehicleSpec =
   | { id: string; type: 'car'; kind?: DrivableKind; parkingId: string }

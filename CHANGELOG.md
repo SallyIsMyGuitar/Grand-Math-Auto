@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Mehr Fahrzeuge in den Welten 2 bis 4 (FZ-2, 25.12.2026)
+- Zehn neue Fahrzeugarten im glatten Stil. Termstadt: Motorroller, Taxi, Müllwagen. Achsenburg zusätzlich: Cabrio, Quad, Kipplaster. Wurzelburg zusätzlich: Geländewagen, Wohnmobil, Holztransporter, Postauto. Damit gibt es 5, 8, 11 und 15 Arten in den Welten 1 bis 4.
+- Fahrbare Fahrzeuge: Termstadt 26 (bisher 16), Achsenburg 30 (bisher 8), Wurzelburg 34 (bisher 8), über die Stadtteile verteilt. Im Verkehr: 32, 40 und 48 (bisher 25, 29 und 32). Zahlenheim bleibt unverändert.
+- Fahrbare Arten haben eigene Fahrwerte und einen eigenen Motorklang; auf Motorroller, Quad und im Cabrio ist die Spielfigur zu sehen.
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 5 (BU-5, 25.12.2026)
 - Neue Familien `M05-RUE-01` (rückwärts rechnen mit ganzen Zahlen, Herr Ziffer), `M05-ALT-01` (Fahrplan und Uhrzeit, Frau Maß), `M06-ALT-01` (Packungsvergleich und Rabatte, Herr Komma) und `M07-RUE-01` (Exponent gesucht, verwischte Zahl, Preis erst rauf, dann runter; Termstadt) mit 16 Varianten. Fachlich abgenommen am 25.12.2026 (BU-F1).
 - Drei Tests über alle Familien haben eine höhere Zeitgrenze, weil ihr Umfang mit der Zahl der Familien wächst; geprüft wird unverändert alles.

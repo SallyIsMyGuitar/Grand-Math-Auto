@@ -704,3 +704,11 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | BU-4 | **Umgesetzt, fachlich abgenommen (BU-F1):** Anwendungen für Wurzelburg, Familie `M09-ANW-01` mit neun Varianten. Alle Zahlen sind so gewählt, dass sie ohne Taschenrechner aufgehen; bei Radumdrehungen gilt π ≈ 22/7. | `buchabgleich/anwendungen.ts`, `zusatzAufgaben.ts` |
 | BU-5 | **Umgesetzt, fachlich abgenommen (BU-F1):** Rückwärts rechnen und Alltag, Familien `M05-RUE-01`, `M05-ALT-01`, `M06-ALT-01` und `M07-RUE-01` mit 16 Varianten. Uhrzeiten werden in zwei Feldern (Stunden, Minuten) eingegeben. Auf Stufe 3 in Zahlenheim gelten `kontostand-am-anfang`, `spaetestens-losgehen` und `rabatt-auf-rabatt` als vernetzend. | `buchabgleich/rueckwaerts.ts`, `stufenRecipes.ts`, `zusatzAufgaben.ts` |
 | BU-F1 | Game Director am 25.12.2026 zu den offenen Vorlagen: „alles abgenommen“. Fachlich abgenommen sind damit die 71 Varianten der 13 neuen Familien aus der Prüfvorlage (BU-1 bis BU-5) und die Korrekturen BU-E2. Der Status der Kompetenzen in den Lehrplandateien ändert sich dadurch nicht. | Prüfvorlage `pruefvorlage-alle-pakete.pdf` |
+
+## Mehr Fahrzeuge in den Welten 2 bis 4 (FZ-2, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FZ-A2 | Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 noch mehr Fahrzeuge verteilen, weitere Fahrzeugtypen erzeugen, „je höher die Spielwelt, desto mehr Typen“. Skizze vorgelegt, per Entscheidungskarte „Go, wie skizziert“. | Paket FZ-2 |
+| FZ-E3 | Arten je Welt 5, 8, 11, 15; jede Welt behält die Arten der vorigen. Im Verkehr 20, 32, 40, 48 Fahrzeuge, fahrbar 16, 26, 30, 34. Verkehrsfahrzeuge bleiben nicht einsteigbar (L-E3). Kein Feuerwehrauto, weil Rot der Spielfigur vorbehalten bleibt. | `VERKEHR_ANZAHL`, `VERKEHRSMISCHUNG`, `src/world/maps/fahrzeuge.ts` |
+
+**Technische Festlegungen in FZ-2 (keine Konzeptänderung):** Die Zusatzfahrzeuge werden nach der Ausstattung angehängt, dadurch bleiben alle übrigen Kartenteile unverändert. Texturen entstehen nur für Arten, die in der Welt vorkommen. Offene Fahrzeuge (Fahrrad, Motorroller, Cabrio, Quad) fahren nicht im Verkehr, weil auf ihnen nur die Spielfigur gezeichnet wird. Der Pixel-Stil (`?stil=pixel`) erhält keine neuen Atlasbilder. Fahrwerte sind vorläufig.

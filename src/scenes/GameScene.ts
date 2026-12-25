@@ -11,7 +11,7 @@ import { MIA_ID } from '../tutorial/mia';
 import Phaser from 'phaser';
 import { computeIntegerZoom, computeZoom, geraetepixelJeWeltpixel } from '../game/camera';
 import type { GameCore } from '../game/core';
-import { VEHICLE_PARAMS } from '../entities/vehicle';
+import { VEHICLE_PARAMS, fahrzeugAnsicht } from '../entities/vehicle';
 import { FixedStepLoop } from '../game/loop';
 import type { InputState } from '../input/InputState';
 import type { MissionController } from '../missions/controller';
@@ -265,7 +265,7 @@ export class GameScene extends Phaser.Scene {
       else createProviderGraphic(this, p);
     }
     // FZ-1: Im glatten Stil Fahrzeuge aus Laufzeit-Canvas (stufenlos gedreht), sonst Pixel-Sprites bzw. Platzhalter.
-    this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.glatt ? new GlattFahrzeug(this, v.kind === 'fahrrad' ? 'fahrrad-leer' : v.kind, i) : this.pixel ? createPixelVehicle(this, i, v.heading, v.kind === 'fahrrad' ? 'fahrrad-leer' : v.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[v.kind])));
+    this.core.vehicles.forEach((v, i) => this.vehicleGfx.set(v.id, this.glatt ? new GlattFahrzeug(this, fahrzeugAnsicht(v.kind, false), i) : this.pixel ? createPixelVehicle(this, i, v.heading, fahrzeugAnsicht(v.kind, false)) : createVehicleGraphic(this, VEHICLE_PARAMS[v.kind])));
     // LW-1, F-1: Verkehrsfahrzeuge je Fahrzeugart.
     this.trafficGfx = (this.core.traffic?.cars ?? []).map((c) => (this.glatt ? new GlattFahrzeug(this, c.kind, c.look) : this.pixel ? createPixelVehicle(this, c.look, c.heading, c.kind) : createVehicleGraphic(this, VEHICLE_PARAMS[c.kind])));
     this.signalGfx = (this.core.traffic?.signalHeads() ?? []).map((h) => new SignalHead(this.add.graphics({ x: Math.round(h.x), y: Math.round(h.y) }), h.dir));
@@ -671,7 +671,7 @@ export class GameScene extends Phaser.Scene {
       const g = this.vehicleGfx.get(v.id);
       if (!g) return;
       // Pixel-Art: vorgerenderte Richtung (T-V32) statt Drehung; Position und Kollision unverändert aus der Simulation.
-      const art = v.kind === 'fahrrad' && v.id !== this.core.activeVehicleId ? 'fahrrad-leer' : v.kind;
+      const art = fahrzeugAnsicht(v.kind, v.id === this.core.activeVehicleId);
       if (g instanceof GlattFahrzeug) g.update(Math.round(v.x * 4) / 4, Math.round(v.y * 4) / 4, v.heading, art);
       else if (g instanceof Phaser.GameObjects.Image) g.setPosition(Math.round(v.x), Math.round(v.y)).setFrame(fahrzeugArtBild(art, v.heading, fahrzeugLack(i)));
       else g.setPosition(v.x, v.y).setRotation(v.heading);

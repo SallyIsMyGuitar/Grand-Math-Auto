@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CAR, createVehicle, vehicleOverlapsAny } from '../../../src/entities/vehicle';
+import { CAR, createVehicle, VEHICLE_PARAMS, vehicleOverlapsAny } from '../../../src/entities/vehicle';
 import { analyzePedestrianReach, buildPedestrianGrid, pedestrianCanStandAt, pedestrianReach } from '../../../src/world/analysis/pedestrian';
 import { followPath, pursuit, ramBoundaries, runVehicleReplay } from '../../../src/world/analysis/replay';
 import { planSvg } from '../../../src/world/analysis/planSvg';
@@ -116,7 +116,7 @@ describe('Termstadt: zu Fuß', () => {
 describe('Termstadt: Fahrzeuge und Weltgrenzen', () => {
   it('Fahrzeuge stehen kollisionsfrei, mindestens zwölf sind steuerbar', () => {
     expect(map.data.vehicles.length).toBeGreaterThanOrEqual(12);
-    for (const v of map.data.vehicles) expect(vehicleOverlapsAny(v.x, v.y, v.heading, map.vehicleColliders), v.id).toBe(false);
+    for (const v of map.data.vehicles) expect(vehicleOverlapsAny(v.x, v.y, v.heading, map.vehicleColliders, VEHICLE_PARAMS[v.kind ?? 'kleinwagen']), v.id).toBe(false);
   });
 
   it('kein Auto dringt in autofreie Plätze oder auf die Steinbrücke vor', () => {

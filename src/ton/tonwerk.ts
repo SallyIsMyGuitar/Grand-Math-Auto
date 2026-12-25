@@ -18,6 +18,16 @@ const MOTOR: Readonly<Record<VehicleKind, { readonly hz: number; readonly laut: 
   bus: { hz: 42, laut: 0.055 },
   traktor: { hz: 34, laut: 0.07 },
   fahrrad: null,
+  motorroller: { hz: 96, laut: 0.04 },
+  taxi: { hz: 56, laut: 0.05 },
+  muellwagen: { hz: 38, laut: 0.06 },
+  cabrio: { hz: 66, laut: 0.055 },
+  quad: { hz: 78, laut: 0.05 },
+  kipplaster: { hz: 36, laut: 0.06 },
+  gelaendewagen: { hz: 46, laut: 0.06 },
+  wohnmobil: { hz: 44, laut: 0.055 },
+  holztransporter: { hz: 34, laut: 0.06 },
+  postauto: { hz: 54, laut: 0.05 },
 };
 
 interface Motor {

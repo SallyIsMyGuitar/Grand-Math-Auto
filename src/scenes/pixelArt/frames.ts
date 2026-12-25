@@ -2,6 +2,8 @@
  * GRAFIK-05 – Bildauswahl der Pixel-Art-Sprites (rein, ohne Phaser; Unit-Tests). Ausschließlich Darstellung: Position,
  * Richtung und Kollision kommen unverändert aus der Simulation. Animationen hängen nur von den Simulationsschritten ab.
  */
+import type { FahrzeugAnsicht } from '../../entities/vehicle';
+
 const TAU = Math.PI * 2;
 const norm = (a: number): number => ((a % TAU) + TAU) % TAU;
 
@@ -37,8 +39,16 @@ export function fahrzeugBild(heading: number, lack: 'blau' | 'creme'): string {
   return `shared_veh_kleinwagen-${lack}_r${String(fahrzeugRichtung(heading)).padStart(2, '0')}`;
 }
 
+/** FZ-2: Die neuen Arten sind nur im glatten Stil gezeichnet; der Pixel-Stil zeigt das ähnlichste vorhandene Bild. */
+const PIXEL_ERSATZ: Readonly<Partial<Record<FahrzeugAnsicht, FahrzeugAnsicht>>> = {
+  motorroller: 'fahrrad', 'motorroller-leer': 'fahrrad-leer', quad: 'fahrrad', 'quad-leer': 'fahrrad-leer',
+  taxi: 'kleinwagen', cabrio: 'kleinwagen', 'cabrio-leer': 'kleinwagen', gelaendewagen: 'kleinwagen',
+  muellwagen: 'lieferwagen', kipplaster: 'lieferwagen', wohnmobil: 'lieferwagen', postauto: 'lieferwagen', holztransporter: 'bus',
+};
+
 /** F-1: Bild einer Fahrzeugart; Kleinwagen in der Lackvariante `lack`. `fahrrad-leer` = abgestelltes Fahrrad ohne Fahrerin bzw. Fahrer. */
-export function fahrzeugArtBild(kind: 'kleinwagen' | 'lieferwagen' | 'bus' | 'traktor' | 'fahrrad' | 'fahrrad-leer', heading: number, lack: 'blau' | 'creme'): string {
+export function fahrzeugArtBild(art: FahrzeugAnsicht, heading: number, lack: 'blau' | 'creme'): string {
+  const kind = PIXEL_ERSATZ[art] ?? art;
   if (kind === 'kleinwagen') return fahrzeugBild(heading, lack);
   return `shared_veh_${kind}_r${String(fahrzeugRichtung(heading)).padStart(2, '0')}`;
 }

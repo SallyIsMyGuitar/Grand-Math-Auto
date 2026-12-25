@@ -11,7 +11,7 @@ import { MIA_TIPPS } from '../tutorial/texte';
 import { BEGEBENHEIT_PREFIX, BEGEBENHEITEN_JE_WELT, Begebenheiten } from '../leben/begebenheiten';
 import { MARKET_VISITORS, PEDESTRIAN_COUNT, PEDESTRIAN_RADIUS, PedestrianSim } from '../traffic/pedestrians';
 import { VERKAEUFER_RADIUS, marktVerkaeufer, type MarktVerkaeufer } from '../markt/verkaeufer';
-import { TRAFFIC_CAR_COUNT } from '../traffic/config';
+import { TRAFFIC_CAR_COUNT, VERKEHRSMISCHUNG, VERKEHR_ANZAHL } from '../traffic/config';
 import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
@@ -124,7 +124,7 @@ export interface GameCoreOptions {
   traffic?: boolean;
   /** Seed des Verkehrs (Tests). */
   trafficSeed?: string;
-  /** Zahl der Verkehrsfahrzeuge (Tests); sonst `TRAFFIC_CAR_COUNT` mal `belebungsFaktor` der Karte. */
+  /** Zahl der Verkehrsfahrzeuge (Tests); sonst `VERKEHR_ANZAHL` der Welt. */
   trafficCount?: number;
   /** Fußgänger (LW-3); Standard wie `traffic`. */
   pedestrians?: boolean;
@@ -236,11 +236,12 @@ export class GameCore {
     this.mia = options.mia && spec?.id === 'zahlenheim' ? new Mia() : null;
     const r = VERKAEUFER_RADIUS;
     const vendorRects = this.marketVendors.map(({ provider: p }) => ({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }));
-    // W2-2: größere Welten erhalten mehr Fahrzeuge und Fußgänger; für Zahlenheim ist der Faktor genau 1.
+    // W2-2: größere Welten erhalten mehr Fußgänger (Verkehr je Welt fest: `VERKEHR_ANZAHL`); für Zahlenheim ist der Faktor genau 1.
     const belebung = belebungsFaktor(map.data.width, map.data.height);
     if (this.mia) vendorRects.push({ x: MIA_PLATZ.x - r, y: MIA_PLATZ.y - r, w: 2 * r, h: 2 * r });
+    const welt = WELT_IDS.find((w) => w === spec?.id);
     const lanes = spec && (options.traffic || options.pedestrians) ? buildLaneGraph(spec) : null;
-    this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount ?? Math.round(TRAFFIC_CAR_COUNT * belebung)) : null;
+    this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount ?? (welt ? VERKEHR_ANZAHL[welt] : TRAFFIC_CAR_COUNT), VERKEHRSMISCHUNG[welt ?? 'zahlenheim']) : null;
     const withPeople = options.pedestrians ?? options.traffic ?? false;
     this.pedestrians = withPeople && spec && lanes
       ? new PedestrianSim(buildWalkGraph(lanes, spec, map.playerColliders), spec.plazas ?? [], spec.areas ?? [], map.playerColliders,
@@ -250,8 +251,7 @@ export class GameCore {
     const field = (options.football ?? options.traffic ?? false) ? spec?.plazas?.find((p) => p.id === 'fussballplatz') : undefined;
     this.football = field ? new FootballSim(field.rect, options.trafficSeed ? `${options.trafficSeed}-fussball` : undefined) : null;
     this.leben = (options.leben ?? options.traffic ?? false) && spec ? new LebenSim(spec, map.playerColliders, options.trafficSeed ? `${options.trafficSeed}-leben` : undefined) : null;
-    const katalog = WELT_IDS.find((w) => w === spec?.id);
-    this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && katalog ? new Begebenheiten(BEGEBENHEITEN_JE_WELT[katalog]) : null;
+    this.begebenheiten = (options.begebenheiten ?? options.leben ?? options.traffic ?? false) && welt ? new Begebenheiten(BEGEBENHEITEN_JE_WELT[welt]) : null;
     const trasse = spec?.terrain?.find((t) => t.id === SEILBAHN_TERRAIN)?.rect;
     this.seilbahn = trasse ? new SeilbahnSim(trasse) : null;
     const bett = flussbett(spec);
