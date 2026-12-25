@@ -3,33 +3,22 @@
 // Lieferung, desto mehr Trinkgeld; jeder Rempler kostet etwas davon. Gewertet wird allein das Trinkgeld.
 
 import type { VehicleKind, VehicleState } from '../../entities/vehicle';
-import type { BelohnungsId, Medaille } from '../../progress/belohnung';
-
-interface Ort {
-  readonly x: number;
-  readonly y: number;
-}
+import type { Medaille } from '../../progress/belohnung';
+import { zeitText, type EigeneMeldung, type EigenerLauf, type EigenesSpiel, type LaufSchritt, type Punkt, type SpielBasis } from '../spielart';
 
 /** Eine Lieferung mit eigener Frist; alle Fristen laufen ab der ersten Bewegung. */
-export interface Lieferung extends Ort {
+export interface Lieferung extends Punkt {
   /** Kurzer Ortsname für Anzeige und Karte. */
   readonly name: string;
   /** Bis zu dieser Zeit (Sekunden) gibt es das volle Trinkgeld, bis zum `SPAET_FAKTOR`-fachen das mittlere, danach das kleine. */
   readonly frist: number;
 }
 
-export interface KurierSpiel {
-  readonly art: 'kurier';
-  readonly id: BelohnungsId;
+export interface KurierSpiel extends SpielBasis {
   readonly fahrzeug: VehicleKind;
-  readonly posten: Ort;
-  readonly postenName: string;
-  readonly ort: string;
-  readonly start: Ort & { readonly heading: number };
-  readonly einleitung: string;
   /** Mehrzahl der Ware für die Anzeige, z. B. „Pizzen“. */
   readonly ware: string;
-  readonly lager: Ort & { readonly name: string };
+  readonly lager: Punkt & { readonly name: string };
   /** So viele Lieferungen passen zugleich ins Fahrzeug. */
   readonly ladung: number;
   readonly lieferungen: readonly Lieferung[];
@@ -80,7 +69,13 @@ export function restAnteil(l: Lieferung, zeit: number): number {
   return 0;
 }
 
-export class KurierLauf {
+/** So lange (Sekunden) steht ein Ereignis in der Anzeige. */
+const HINWEIS_S = 2.2;
+
+export class KurierLauf implements EigenerLauf {
+  /** Letzte Lage des Fahrzeugs (für die Wegweiser der Darstellung). */
+  x: number;
+  y: number;
   zeit = 0;
   gestartet = false;
   fertig = false;
@@ -101,6 +96,8 @@ export class KurierLauf {
 
   constructor(readonly spiel: KurierSpiel) {
     this.geladen = Math.min(spiel.ladung, spiel.lieferungen.length);
+    this.x = spiel.start.x;
+    this.y = spiel.start.y;
   }
 
   get offen(): number {
@@ -122,9 +119,37 @@ export class KurierLauf {
     return this.geladen < Math.min(this.spiel.ladung, this.offen);
   }
 
+  /** Offene Adressen, solange Ware an Bord ist; das Lager, wenn nachgeladen werden muss. */
+  get ziele(): readonly (Punkt & { readonly titel: string })[] {
+    const marke = (o: Punkt & { readonly name: string }) => ({ x: o.x, y: o.y, titel: o.name });
+    return this.mussLaden ? [marke(this.spiel.lager)] : this.offeneLieferungen.map(({ lieferung }) => marke(lieferung));
+  }
+
+  get anzeige(): string {
+    if (!this.gestartet) return 'Fahr los, dann läuft die Zeit.';
+    if (this.hinweis && this.zeit - this.hinweis.seit < HINWEIS_S) return this.hinweis.text;
+    const stand = this.mussLaden ? `Hol Nachschub: ${this.spiel.lager.name}` : `An Bord: ${this.geladen} · Offen: ${this.offen}`;
+    return `${stand} · ${this.trinkgeld} € · ${zeitText(this.zeit)}`;
+  }
+
+  schritt(s: LaufSchritt): readonly EigeneMeldung[] {
+    if (!s.fahrzeug) return [];
+    return this.fahren(s.dt, s.fahrzeug, s.beruehrt).map((m): EigeneMeldung => {
+      switch (m.art) {
+        case 'los': return { art: 'zwischen', klang: 'los' };
+        case 'rempler': return { art: 'zwischen', klang: 'stoss' };
+        case 'leer': return { art: 'zwischen', text: 'Alles ausgeliefert', zusatz: `Hol Nachschub: ${this.spiel.lager.name}` };
+        case 'ziel': return { art: 'ende', ergebnis: `Tour geschafft: ${m.trinkgeld} € Trinkgeld`, medaille: m.medaille, wert: m.trinkgeld };
+        default: return { art: 'zwischen', klang: 'punkt' };
+      }
+    });
+  }
+
   /** Ein Simulationsschritt; `beruehrt`: Das Fahrzeug stößt in diesem Schritt an ein Hindernis. */
-  schritt(dt: number, v: Pick<VehicleState, 'x' | 'y' | 'speed'>, beruehrt: boolean): KurierMeldung[] {
+  fahren(dt: number, v: Pick<VehicleState, 'x' | 'y' | 'speed'>, beruehrt: boolean): KurierMeldung[] {
     if (this.fertig) return [];
+    this.x = v.x;
+    this.y = v.y;
     const out: KurierMeldung[] = [];
     if (!this.gestartet) {
       if (v.speed === 0) return out;
@@ -134,7 +159,7 @@ export class KurierLauf {
     this.zeit += dt;
     this.stoss(v, beruehrt, out);
 
-    const nah = (o: Ort): boolean => Math.hypot(v.x - o.x, v.y - o.y) <= HALTEZONE;
+    const nah = (o: Punkt): boolean => Math.hypot(v.x - o.x, v.y - o.y) <= HALTEZONE;
     const adresse = this.geladen > 0 ? this.offeneLieferungen.find(({ lieferung }) => nah(lieferung)) : undefined;
     const amLager = !adresse && this.kannLaden && nah(this.spiel.lager);
     if ((!adresse && !amLager) || Math.abs(v.speed) > HALTETEMPO) {
@@ -185,4 +210,23 @@ export class KurierLauf {
   private merken(text: string): void {
     this.hinweis = { text, seit: this.zeit };
   }
+}
+
+/** Kurierfahrt als Belohnungsspiel (Schnittstelle aller eigenen Spielarten, BS-2). */
+export function kurierfahrt(k: KurierSpiel): EigenesSpiel {
+  const [gold, silber, bronze] = k.trinkgeld;
+  const [puenktlich, spaet, sehrSpaet] = TRINKGELD;
+  return {
+    ...k,
+    art: 'eigen',
+    startText: 'Halte bei den bunten Adressen an. Die Reihenfolge bestimmst du.',
+    regeln: [
+      `${k.lieferungen.length} Lieferungen, ${k.ladung >= k.lieferungen.length ? 'alles passt auf einmal ins Fahrzeug' : `höchstens ${k.ladung} auf einmal`}`,
+      `Trinkgeld je Lieferung: pünktlich ${puenktlich} €, etwas spät ${spaet} €, sehr spät ${sehrSpaet} €`,
+      `Jeder Rempler kostet ${k.abzug} €`,
+      `Gold ab ${gold} €, Silber ab ${silber} €, Bronze ab ${bronze} €`,
+    ],
+    bestwert: { besser: 'gross', text: (w) => `${w} € Trinkgeld` },
+    neuerLauf: () => new KurierLauf(k),
+  };
 }

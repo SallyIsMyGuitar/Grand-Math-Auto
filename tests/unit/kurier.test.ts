@@ -8,6 +8,9 @@ import { VEHICLE_PARAMS, vehiclePenetrates } from '../../src/entities/vehicle';
 import { PLAYER } from '../../src/config';
 import { KurierLauf, REMPLER_PAUSE_S, SPAET_FAKTOR, TRINKGELD, kurierMedaille, puenktlichkeit, restAnteil, type KurierMeldung, type KurierSpiel } from '../../src/belohnung/termstadt/kurier';
 import { BLUMENKURIER, KURIERFAHRTEN, PAKETRUNDE, PIZZABLITZ } from '../../src/belohnung/termstadt/strecken';
+import { BelohnungsSteuerung, type SteuerungsMeldung } from '../../src/belohnung/steuerung';
+import { Missionsziele } from '../../src/missions/ziele';
+import { emptyProgress, ProgressStore } from '../../src/progress';
 import { DT } from './belohnung-fahrer';
 import { KurierFahrer } from './kurier-fahrer';
 
@@ -18,13 +21,13 @@ const WEG = { x: 0, y: 0, speed: 100 };
 /** Steht so lange an einem Ort, bis eine Übergabe erfolgt. */
 function halten(lauf: KurierLauf, o: { x: number; y: number }): KurierMeldung[] {
   const out: KurierMeldung[] = [];
-  for (let t = 0; t < 60 && out.length === 0; t++) out.push(...lauf.schritt(DT, steht(o), false));
+  for (let t = 0; t < 60 && out.length === 0; t++) out.push(...lauf.fahren(DT, steht(o), false));
   return out;
 }
 
 function gestartet(s: KurierSpiel): KurierLauf {
   const lauf = new KurierLauf(s);
-  lauf.schritt(DT, WEG, false);
+  lauf.fahren(DT, WEG, false);
   return lauf;
 }
 
@@ -36,7 +39,7 @@ function fahrt(s: KurierSpiel, reihenfolge: readonly number[]): KurierLauf {
   const f = new KurierFahrer(core, reihenfolge);
   for (let t = 0; t < 300 * 60 && !lauf.fertig; t++) {
     core.step(DT, f.eingabe(core, lauf));
-    lauf.schritt(DT, core.activeVehicle!, core.touchingObstacle);
+    lauf.fahren(DT, core.activeVehicle!, core.touchingObstacle);
   }
   expect(lauf.fertig).toBe(true);
   return lauf;
@@ -60,11 +63,11 @@ describe('Lage in der Welt', () => {
 describe('Regeln', () => {
   it('Die Uhr läuft ab der ersten Bewegung, geliefert wird nur im Stand', () => {
     const lauf = new KurierLauf(PIZZABLITZ);
-    expect(lauf.schritt(1, steht(PIZZABLITZ.start), false)).toEqual([]);
+    expect(lauf.fahren(1, steht(PIZZABLITZ.start), false)).toEqual([]);
     expect(lauf.zeit).toBe(0);
-    expect(lauf.schritt(DT, WEG, false)).toEqual([{ art: 'los' }]);
+    expect(lauf.fahren(DT, WEG, false)).toEqual([{ art: 'los' }]);
     const a = PIZZABLITZ.lieferungen[0]!;
-    for (let t = 0; t < 60; t++) expect(lauf.schritt(DT, { ...steht(a), speed: 80 }, false)).toEqual([]);
+    for (let t = 0; t < 60; t++) expect(lauf.fahren(DT, { ...steht(a), speed: 80 }, false)).toEqual([]);
     expect(halten(lauf, a)).toEqual([{ art: 'geliefert', name: a.name, euro: 5, stufe: 0, offen: 5 }]);
     expect(lauf.geladen).toBe(2);
   });
@@ -94,23 +97,55 @@ describe('Regeln', () => {
 
   it('Rempler kosten Trinkgeld, nie unter null, nicht beim Rangieren und nicht mehrfach je Aufprall', () => {
     const lauf = gestartet(BLUMENKURIER);
-    expect(lauf.schritt(DT, WEG, true)).toEqual([{ art: 'rempler', abzug: 0 }]);
+    expect(lauf.fahren(DT, WEG, true)).toEqual([{ art: 'rempler', abzug: 0 }]);
     halten(lauf, BLUMENKURIER.lieferungen[0]!);
     expect(lauf.trinkgeld).toBe(5);
-    const warten = (s: number, speed: number): void => { for (let t = 0; t < s; t += DT) lauf.schritt(DT, { ...WEG, speed }, false); };
+    const warten = (s: number, speed: number): void => { for (let t = 0; t < s; t += DT) lauf.fahren(DT, { ...WEG, speed }, false); };
     warten(REMPLER_PAUSE_S + 0.1, 20);
-    expect(lauf.schritt(DT, { ...WEG, speed: 20 }, true)).toEqual([]);
+    expect(lauf.fahren(DT, { ...WEG, speed: 20 }, true)).toEqual([]);
     warten(0.1, 100);
-    expect(lauf.schritt(DT, WEG, true)).toEqual([{ art: 'rempler', abzug: 2 }]);
-    expect(lauf.schritt(DT, WEG, true)).toEqual([]);
+    expect(lauf.fahren(DT, WEG, true)).toEqual([{ art: 'rempler', abzug: 2 }]);
+    expect(lauf.fahren(DT, WEG, true)).toEqual([]);
     warten(0.2, 100);
-    expect(lauf.schritt(DT, WEG, true)).toEqual([]);
+    expect(lauf.fahren(DT, WEG, true)).toEqual([]);
     expect(lauf.trinkgeld).toBe(3);
   });
 
   it('Medaillengrenzen', () => {
     const [g, s, b] = PIZZABLITZ.trinkgeld;
     expect([g, g - 1, s, b, b - 1].map((e) => kurierMedaille(PIZZABLITZ, e))).toEqual([3, 2, 2, 1, null]);
+  });
+});
+
+describe('Als Belohnungsspiel', () => {
+  it('Ziele: offene Adressen, bei leerem Fahrzeug das Lager; Anzeige mit Ereignis und Stand', () => {
+    const lauf = new KurierLauf(PIZZABLITZ);
+    expect(lauf.anzeige).toBe('Fahr los, dann läuft die Zeit.');
+    lauf.fahren(DT, WEG, false);
+    expect(lauf.ziele.map((z) => z.titel)).toEqual(PIZZABLITZ.lieferungen.map((l) => l.name));
+    for (const l of PIZZABLITZ.lieferungen.slice(0, 3)) halten(lauf, l);
+    expect(lauf.anzeige).toBe('Stadtmauer: +5 € Pünktlich!');
+    expect(lauf.ziele).toEqual([{ x: PIZZABLITZ.lager.x, y: PIZZABLITZ.lager.y, titel: 'Pizzeria' }]);
+    for (let t = 0; t < 180; t++) lauf.fahren(DT, WEG, false);
+    expect(lauf.anzeige).toMatch(/^Hol Nachschub: Pizzeria · 15 € · 0:0\d,\d$/);
+  });
+
+  it('Start, Fahrt und Medaille über die Steuerung', () => {
+    const core = new GameCore(karte());
+    const progress = new ProgressStore({ ...emptyProgress(), xp: 400 });
+    const ziele = new Missionsziele();
+    const st = new BelohnungsSteuerung(core, progress, ziele);
+    const meldungen: SteuerungsMeldung[] = [];
+    st.onMeldung((m) => meldungen.push(m));
+    expect(st.startbar('termstadt-blumenkurier').ok).toBe(false);
+    expect(st.starten('termstadt-pizzablitz')).toBe(true);
+    expect(core.activeVehicle?.kind).toBe('motorroller');
+    expect(ziele.aktuell).toHaveLength(6);
+    const lauf = st.eigenerLauf!.lauf as KurierLauf;
+    const f = new KurierFahrer(core, plan(PIZZABLITZ, ['Rathaus', 'Stadtmauer', 'Stadtkirche', '', 'Kaufhaus', 'Hinterhof', 'Vorstadt']));
+    for (let t = 0; t < 120 * 60 && st.eigenerLauf; t++) core.step(DT, f.eingabe(core, lauf));
+    expect(meldungen.at(-1)).toMatchObject({ art: 'ende', medaille: 3, bestwert: lauf.trinkgeld });
+    expect(progress.state.medaillen).toEqual({ 'termstadt-pizzablitz': 3 });
   });
 });
 

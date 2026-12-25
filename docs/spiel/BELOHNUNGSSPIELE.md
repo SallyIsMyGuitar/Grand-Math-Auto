@@ -56,3 +56,19 @@ Gemeinsamer Unterbau für eigene Spielarten; die Spiele selbst stehen in den Abs
 - **Ablage:** Daten und Ablauf unter `src/belohnung/<welt>/`, Darstellung unter `src/scenes/belohnung/<welt>.ts`. Eingetragen wird ein Spiel in der Liste seiner Welt (`<WELT>_SPIELE`, `<WELT>_ANSICHTEN`).
 - **Freischaltung:** Eingeblendet werden nur Spiele der Welt, in der man gerade ist. Das Abenteuerbuch führt die Spiele je Welt.
 - **Tests:** `tests/unit/belohnung-eigen.test.ts` prüft Schnittstelle, Posten und Startplätze aller eingetragenen Spiele.
+
+## 8. Termstadt: Kurierfahrten (TK-1, 25.12.2026)
+Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
+
+| Spiel | Fahrzeug | Freischaltung | Start | Lieferungen | Rempler | Gold / Silber / Bronze ab |
+|---|---|---|---|---|---|---|
+| Pizzablitz | Motorroller | 400 XP | Koeffizientengasse, westlich der Torgasse | 6, höchstens 3 an Bord | −1 € | 26 / 20 / 12 € |
+| Blumenkurier | Fahrrad | 1 000 XP | Zweite Zeile, Neubausiedlung | 6, alle an Bord | −2 € | 26 / 20 / 12 € |
+| Paketrunde | Auto | 2 200 XP | Südufer vor der Spedition | 8, höchstens 4 an Bord | −1 € | 35 / 27 / 16 € |
+
+- **Ablauf:** Das Fahrzeug startet beladen am Lager. Alle offenen Adressen sind sichtbar, die Reihenfolge ist frei. Zum Ausliefern in der Zone anhalten (0,4 s). Ist das Fahrzeug leer, wird am Lager nachgeladen; Nachladen geht auch früher.
+- **Fristen:** Jede Adresse hat ihre eigene Uhr, alle laufen ab der ersten Bewegung. Pünktlich 5 €, bis zum 1,5-fachen der Frist 3 €, danach 1 €. Eine Fahrt lässt sich immer zu Ende bringen.
+- **Rempler:** Zählt bei einem neuen Aufprall ab 45 px/s, höchstens einmal in 1,5 s; das Trinkgeld fällt nie unter 0 €.
+- **Anzeige:** Dringlichkeit in Farbe und Form (grün, orange mit „!“, rot mit „!!“); Pfeile am Fahrzeug, Marken auf Minimap und Entdeckerkarte. Das Lager ist blau.
+- **Richtwerte:** Ein Testfahrer ohne Verkehr schafft jede Fahrt in guter Reihenfolge mit mindestens 20 % Zeitreserve vollständig pünktlich (rund 50, 39 und 106 s). Die im Test hinterlegte ungünstige Reihenfolge verfehlt Gold auch mit demselben Fahrer.
+- **Technik:** `src/belohnung/termstadt/kurier.ts` (Regeln), `strecken.ts` (Daten), `src/scenes/belohnung/termstadt.ts` (Darstellung). Tests: `tests/unit/kurier.test.ts` mit Testfahrer `kurier-fahrer.ts`, E2E `cross/spielsystem-kurier.spec.ts`.

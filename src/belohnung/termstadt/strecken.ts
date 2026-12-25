@@ -2,13 +2,12 @@
 import type { KurierSpiel } from './kurier';
 
 // Fristen: Ein Testfahrer ohne Verkehr (tests/unit/kurier-fahrer.ts) schafft jede Fahrt in guter Reihenfolge mit mindestens 20 %
-// Reserve vollständig pünktlich. Eine ungünstige Reihenfolge verfehlt Gold auch mit perfektem Fahren.
+// Reserve vollständig pünktlich. Die im Test hinterlegte ungünstige Reihenfolge verfehlt Gold auch mit demselben Fahrer.
 
 const E = 0;
 
 /** Altstadt: kurze Wege, kleiner Kofferraum. Einmal nachladen, also Ost- und Westseite geschickt bündeln. */
 export const PIZZABLITZ: KurierSpiel = {
-  art: 'kurier',
   id: 'termstadt-pizzablitz',
   fahrzeug: 'motorroller',
   postenName: 'Pizzabäcker am Torhaus',
@@ -33,7 +32,6 @@ export const PIZZABLITZ: KurierSpiel = {
 
 /** Neubausiedlung und Sportpark mit dem Fahrrad: alles passt in den Korb, aber jeder Rempler knickt Blüten. */
 export const BLUMENKURIER: KurierSpiel = {
-  art: 'kurier',
   id: 'termstadt-blumenkurier',
   fahrzeug: 'fahrrad',
   postenName: 'Gärtnerin der Neubausiedlung',
@@ -58,7 +56,6 @@ export const BLUMENKURIER: KurierSpiel = {
 
 /** Große Runde durch die ganze Stadt: acht Pakete, vier je Fahrt, zwei Brücken. */
 export const PAKETRUNDE: KurierSpiel = {
-  art: 'kurier',
   id: 'termstadt-paketrunde',
   fahrzeug: 'kleinwagen',
   postenName: 'Lagerchefin der Spedition',
