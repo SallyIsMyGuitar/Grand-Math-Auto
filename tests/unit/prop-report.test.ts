@@ -13,7 +13,6 @@ import {
   VORSCHAUE_FAELLE,
   VORSCHAUE_FAELLE_PROZENT,
 } from '../../src/geometry/propReport';
-import pkg from '../../package.json';
 
 const DATEI = resolve(__dirname, '../../docs/abnahme/P2.2.5-graphen-vorschau.html');
 const DATEI_PROZENT = resolve(__dirname, '../../docs/abnahme/P2.2.5-prozentstreifen-vorschau.html');
@@ -21,7 +20,7 @@ const MARKDOWN = resolve(__dirname, '../../docs/abnahme/P2.2.5-proportionalitaet
 const BEISPIELE = 6 + 9 + 3 + 8;
 
 describe('Graphvorschau P2.2.5 Teil A', () => {
-  const html = baueGraphVorschau(pkg.version);
+  const html = baueGraphVorschau();
 
   it('enthält je Vorschaufall eine Abbildung, ohne Skripte und externe Ressourcen', () => {
     expect(html.match(/class="aufgabe"/g)?.length).toBe(VORSCHAUE_FAELLE.length);
@@ -48,7 +47,7 @@ describe('Graphvorschau P2.2.5 Teil A', () => {
   });
 
   it('Abnahmebeispiele: reguläre und Spezialbeispiele beider Teile mit Seed und Fingerprint', () => {
-    const markdown = baueAbnahmebeispiele(pkg.version);
+    const markdown = baueAbnahmebeispiele();
     expect(markdown.match(/^### /gm)?.length).toBe(BEISPIELE);
     expect(markdown.match(/Seed `[^`]+` · Fingerprint `[0-9A-F]{16}`/g)?.length).toBe(BEISPIELE);
     expect(markdown).toContain('nicht freigegeben');
@@ -61,7 +60,7 @@ describe('Graphvorschau P2.2.5 Teil A', () => {
 });
 
 describe('Prozentstreifen-Vorschau P2.2.5 Teil B', () => {
-  const html = baueProzentstreifenVorschau(pkg.version);
+  const html = baueProzentstreifenVorschau();
 
   it('enthält je Vorschaufall einen Prozentstreifen, ohne Skripte und externe Ressourcen', () => {
     expect(html.match(/class="aufgabe"/g)?.length).toBe(VORSCHAUE_FAELLE_PROZENT.length);

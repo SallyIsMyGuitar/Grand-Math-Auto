@@ -82,7 +82,7 @@ Playwright benötigt installierte Browser: `npx playwright install chromium` (We
 Die CI klassifiziert Pull Requests (CI-01 bis CI-12, `DECISIONS.md`). Reine Dokumentations-PRs (nur `*.md` im Wurzelverzeichnis oder in `docs/{archiv,betrieb,grafik,mathe,pruefung,spiel,welten}/`) überspringen die technischen Jobs; alles andere durchläuft Typprüfung, Unit-Tests, Build, `npm audit` und die Browser-Tests. Das Ruleset für `main` verlangt den Check `CI-Ergebnis`. Details: `TESTING.md`.
 
 ## Veröffentlichung (GitHub Pages)
-Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Pflicht sind sechs CI-Jobs, darunter der Ergebnisjob `CI-Ergebnis`. Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
+Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Pflicht sind sechs CI-Jobs, darunter der Ergebnisjob `CI-Ergebnis`. Es wird ausschließlich der reguläre Build veröffentlicht. Die Version richtet sich nach dem Datum (`2026.12.25`, am selben Tag danach `2026.12.25-a`, `-b`, …) und entsteht im Workflow (VB-1). **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
 
 ## Steuerung
 Tastatur (TB-E1):
@@ -118,7 +118,7 @@ Unter `docs/`:
 | `docs/spiel/` | XP, Ränge, Sterne, Spielstandscode, Spezialmissionen (`SPIELSYSTEM.md`), Belohnungsspiele, Anforderungsregister (AK1–AK8, Q01–Q18, AF01–AF20) |
 | `docs/grafik/` | Stilkonzept, Grafik-Pipeline und Rechteinventar (`ASSET_PRODUCTION.md`), Optik Zahlenheim |
 | `docs/pruefung/` | iPad-Prüfliste und Prüfvorlagen |
-| `docs/betrieb/` | Schritte bis zur Version 1.0.0, Datenschutz |
+| `docs/betrieb/` | Release-Checkliste, Datenschutz |
 | `docs/archiv/` | Entscheidungen und Änderungen bis 14.12.2026 |
 | `docs/abnahme/`, `docs/assets/`, `docs/zahlenheim/` | von Skripten erzeugte oder gelesene Vorschauen, Asset-Register, Referenzbilder; nicht verschieben |
 | `docs/portraets/`, `docs/termstadt/`, `docs/achsenburg/`, `docs/wurzelburg/` | Bilder und Stadtpläne |
