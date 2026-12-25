@@ -2105,3 +2105,5 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | ID | Entscheidung | Folge |
 |---|---|---|
 | AU-A1 | Auftrag des Game Directors vom 24.12.2026: „Räume die Ordnerstruktur/Dateien auf.“ Skizze mit Löschliste vorgelegt, Antwort: „go, arbeite wie du empfiehlst“. Drei Pakete: AU-1 löschen, AU-2 zusammenlegen, AU-3 Dokumentation nach `docs/` verschieben und Einträge bis 14.12.2026 ins Archiv. `src/` bleibt unverändert gegliedert. | `CHANGELOG.md` |
+| AU-1 | Umsetzung: 104 Zwischenstand-Bilder, `INTEGRATION_LEHRKRAEFTE.md` und drei Hilfsskripte gelöscht. Ältere Einträge nennen sie weiterhin; die Dateien stehen in der Git-Historie (Stand `38014c2`). | `WORLD_ZAHLENHEIM.md` 6 |
+| AU-2 | Umsetzung: `PRUEFLISTE_{SPIELSTAND,BEDIENUNG,MISSIONEN}_IPAD.md` → `PRUEFLISTE_IPAD.md`; `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md` → `PRUEFVORLAGE_BEGEBENHEITEN.md`; `GENERATOREN_WINKEL_ZUFALL.md` → `TASK_GENERATORS.md`; `{geometry,zuordnung,prozentstreifen}-visual-check.mjs` → `abbildungen-visual-check.mjs`. Ältere Einträge nennen die alten Namen. Abgenommene Texte sind unverändert übernommen. | `CHANGELOG.md` |

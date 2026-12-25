@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Aufräumen: Zusammenlegen (AU-2, 24.12.2026)
+- `PRUEFLISTE_IPAD.md` ersetzt die drei Listen zu Spielstand, Bedienung und Missionen; überholte Punkte entfallen.
+- `PRUEFVORLAGE_BEGEBENHEITEN.md` enthält jetzt die Begebenheiten aller vier Welten, `PRUEFVORLAGE_BEGEBENHEITEN_WELTEN.md` entfällt.
+- `GENERATOREN_WINKEL_ZUFALL.md` ist in `TASK_GENERATORS.md` aufgegangen.
+- `scripts/abbildungen-visual-check.mjs` ersetzt die drei Skripte `geometry-`, `zuordnung-` und `prozentstreifen-visual-check.mjs`.
+- `TASKS.md`: zwölf doppelte oder durch LA-F1 und GK-F1 erledigte Zeilen gestrichen.
+
 ## Unveröffentlicht – Musik (TO-2, 25.12.2026)
 - Neu: Titelstück auf dem Startbildschirm und je ein Musikstück in Zahlenheim, Termstadt, Achsenburg und Wurzelburg, eigens für das Spiel geschrieben.
 - Schalter „Musik: an/aus“ neben „Geräusche“. Während der Aufgaben schweigt die Musik.

@@ -305,7 +305,38 @@ Maßstäbliche Abschnitte sind proportional gezeichnet; ein gesuchter Abschnitt 
 594 Unit-Tests bestanden (23 Dateien; 19 neue: 5 Generatorprüfungen, 12 Gegenproben/Regressionen zu Prozentstreifen, 2 Vorschauprüfungen – genaue Aufteilung in TESTING.md); **3000 neue Generatorinstanzen** (1 Familie × 3 Stufen × 1000 Seeds), damit **75 000** insgesamt; elf Gegenproben (vertauschter Grundwert/Prozentwert, Faktor 100, Prozentwert als Prozentzahl, falsche Bezugsgröße beim Preisnachlass, Division durch null, nicht ganzzahlige Personenzahl, widersprüchliche Streifenbeschriftung, durch die Abbildung verratene Lösung, maßstäblicher Streifen mit gesuchtem Prozentsatz, unvollständige Streifenfläche, Überlappung/Überstand der Beschriftung). Fingerprints der Teil-A-Beispiele unverändert (Abnahmebericht gegen den Code geprüft). `npm ci`, `npm run check`, `npm audit` (0 Schwachstellen), `git diff --check` erfolgreich. Browser-Sichtprüfung der Prozentstreifen **nicht ausgeführt** (Chromium startet in dieser Umgebung nicht, offener Punkt O16).
 
 ## Status ZW-0 bis ZW-3 (16.12.2026): Herr Winkel und Frau Zufall, 40 Familien
-15 neue Familien (M05-DAT-01 bis 04, M05-KOM-01, M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01, M06-SYM-01/02, M06-KON-01) mit Generatorniveau 1 bis 3, gemeinsamer Hilfsschicht `src/math/generators/zwHelpers.ts` und Figuren `zwFiguren.ts`. Antworttypen nur Zahl, Bruch und Auswahl (Z-E1). Varianten und Grenzen: `GENERATOREN_WINKEL_ZUFALL.md` Abschnitt 3. Nicht fachlich freigegeben; Draft-PR.
+15 neue Familien (M05-DAT-01 bis 04, M05-KOM-01, M05-FIG-01 bis 04, M05-WIN-01/02, M05-KOS-01, M06-SYM-01/02, M06-KON-01) mit Generatorniveau 1 bis 3, gemeinsamer Hilfsschicht `src/math/generators/zwHelpers.ts` und Figuren `zwFiguren.ts`. Antworttypen nur Zahl, Bruch und Auswahl (Z-E1). Aufgaben und Rezepte sind fachlich abgenommen und werden angeboten (ZW-F1, FF-F4). Ordnen wird als Auswahl einer Reihenfolge gestellt, Bildpunkte als Auswahl beschrifteter Kandidaten oder als einzelne Koordinate.
+
+### Abbildungsarten (ZW-0)
+Deklarativ in `src/math/types.ts`, gerendert in `src/geometry/svgZusatz.ts` (über `renderFigure`):
+
+| Art | Inhalt |
+|---|---|
+| `diagramm` | Säulen-, Balken- und Liniendiagramm mit Achse (Maximum, Teilung, Beschriftung jeder bzw. jeder zweiten Gitterlinie) |
+| `kreisdiagramm` | Sektoren aus Brüchen, Musterfüllungen, gestrichelte Hilfsradien; Beschriftung ohne Zahlen (Anteile werden abgelesen) |
+| `baumdiagramm` | Baum von links nach rechts; Knoten „?“ gestrichelt |
+| `geo-skizze` | Punkte, Strecken, Halbgeraden, Geraden, Vielecke, Kreise, Bögen (Konstruktion, Sektor), Winkel mit Bogen bzw. Punkt für rechte Winkel, Streckenbeschriftungen; Gitter oder Koordinatensystem; Beschriftungen ohne Überdeckung, Bildausschnitt wächst mit den Beschriftungen |
+
+### Familien und Varianten
+| Familie | Lehrkraft | Katalog | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|---|---|
+| M05-DAT-01 | Frau Zufall | GW5-47 | ablesen, unterschied | summe, zusammen-vergleich (zwei Werte zusammen gegen einen dritten; AN-E5) | zwischenwert, spannweite |
+| M05-DAT-02 | Frau Zufall | GW5-48 | anteil-ablesen (Bruch), anzahl | anzahl-feiner, anteil-zusammen | gesamt-aus-teil, unterschied-anzahl |
+| M05-DAT-03 | Frau Zufall | GW5-49 | ablesen, hoechster-wert | zunahme, groesster-anstieg | zwischenwert, abnahme |
+| M05-DAT-04 | Frau Zufall | GW5-50 | ein-feld | zwei-schritte | aus-text |
+| M05-KOM-01 | Frau Zufall | GW5-15 | zaehlprinzip-zwei, baum-zaehlen | zaehlprinzip-drei, baum-ergaenzen | ziffern-zwei/-drei, plaetze, baum-ohne-wiederholung |
+| M05-FIG-01 | Herr Winkel | GW5-24 | art-erkennen, zugehoerigkeit (∈, ∉) | gerade-und-strecke | anzahl-wahr |
+| M05-FIG-02 | Herr Winkel | GW5-25, GW5-26 | lage-wort, abstand | schreibweise (∥, ⊥), abstand-parallelen | punkt-mit-abstand, schreibweise-verneinung |
+| M05-FIG-03 | Herr Winkel | GW5-27 | durchmesser, radius | begriff, sachaufgabe | reihe, mittelpunktabstand |
+| M05-FIG-04 | Herr Winkel | GW5-28, GW5-29 | dreieck-winkel, viereck-erkennen | dreieck-seiten, viereck-eigenschaft | dreieck-seiten-und-winkel |
+| M05-WIN-01 | Herr Winkel | GW5-31, GW5-32 | winkelart-bild, scheitel | winkelart-groesse, bezeichnung (∢ASB) | passende-groesse, bezeichnung-ueberstumpf |
+| M05-WIN-02 | Herr Winkel | GW5-33 | nebenwinkel, scheitelwinkel | drei-geraden, drei-geraden-scheitel | bedingung-vielfaches/-unterschied/-summe |
+| M05-KOS-01 | Herr Winkel | GW5-34 | koordinate-ablesen, punkt-waehlen | quadrant, koordinaten-waehlen | verschieben, rechteck-ergaenzen |
+| M06-SYM-01 | Herr Winkel | GW6-20, GW6-21 | bildpunkt-koordinate, eigenschaft | bildpunkt-waehlen, abstand-bildpunkt | achse-diagonal (y = x, y = −x), laengentreue, winkeltreue |
+| M06-SYM-02 | Herr Winkel | GW6-25, GW6-26 | anzahl-viereck, anzahl-dreieck | basiswinkel, basiswinkel-45, spitze-halbiert, basis-halbiert, genau-k-achsen | achsen-lage, keine-achse |
+| M06-KON-01 | Herr Winkel | GW6-22 bis GW6-24 | erkennen (Konstruktionsbild), eigenschaft | naechster-schritt, anwenden (Mittelsenkrechte, Winkelhalbierende, Abstand, Lot) | reihenfolge |
+
+Fachliche Leitlinien: Koordinaten −5 … 5 bzw. −6 … 6, Schreibweise P(x | y); Strecke mit Überstrich wie im übrigen Projekt; Winkelbezeichnung gegen den Uhrzeigersinn; keine Winkelsumme im Dreieck (erst Jgst. 7), der 45°-Basiswinkel wird über die Symmetrie des Quadrats begründet; bei der Mittelsenkrechten sind die ersten beiden Schritte vertauschbar, die zweite gültige Reihenfolge steht nie als Ablenker zur Auswahl. Die Schreibweise der Halbgeraden ist im Projekt nicht festgelegt und wird nicht abgefragt.
 
 ## Status W2-5 (21.12.2026): Jahrgangsstufe 7 für Termstadt, 63 Familien
 22 neue Familien `M07-…` in `src/math/generators/termstadt/` mit Generatorniveau 1 bis 3; Übersicht in `CURRICULUM_TERMSTADT.md` Abschnitt 8. Nicht fachlich freigegeben.

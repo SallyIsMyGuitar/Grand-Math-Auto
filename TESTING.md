@@ -111,6 +111,6 @@ Geräte, iPadOS- und Safari-Version sowie Bildschirmgröße vor dem Test dokumen
 
 ### Neuere Funktionen
 - [ ] Grafikspeicher: Spiel läuft auch nach längerem Fahren durch alle Viertel ohne Abbruch oder Neuladen der Seite.
-- [ ] Speichern/Wiederherstellen und Belastungstest nach `PRUEFLISTE_SPIELSTAND_IPAD.md`.
+- [ ] Speichern/Wiederherstellen und Belastungstest nach `PRUEFLISTE_IPAD.md`, Teile A und B.
 - [ ] Spielstandscode: kopieren, Seite neu laden, über die Weltenauswahl laden; Fortschritt (XP, Sterne, Entdeckungen) ist wieder da.
 - [ ] Gebäude: Hineinlaufen in Außentür und Türöffnung des Raums funktioniert in alle Laufrichtungen.

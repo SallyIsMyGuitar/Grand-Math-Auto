@@ -148,7 +148,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
-  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, GENERATOREN_WINKEL_ZUFALL.md): Prüfvorlage und Dialogtext vom Game Director
+  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, TASK_GENERATORS.md): Prüfvorlage und Dialogtext vom Game Director
   // abgenommen, freigeschaltet (ZW-F1).
   {
     id: 'frau-zufall-s1',
