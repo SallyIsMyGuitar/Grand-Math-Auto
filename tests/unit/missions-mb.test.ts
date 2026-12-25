@@ -49,6 +49,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GW-12': ['liter-und-raummass', 'raumeinheiten-einfach'],
       'M06-GW-13': ['volumen-quader', 'volumen-wuerfel'],
       'M06-GW-14': ['mittellinie-berechnen'],
+      'M06-FEH-02': ['dreiecksflaeche', 'umfang-des-rechtecks'],
     },
   },
   'herr-komma-s1': {

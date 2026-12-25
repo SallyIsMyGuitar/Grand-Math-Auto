@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 3 (BU-3, 25.12.2026)
+- Neue Familien `M06-FEH-01`, `M06-FEH-02`, `M07-FEH-01`, `M08-FEH-01` und `M09-FEH-01` mit 26 Varianten: In einer Rechnung die fehlerhafte Zeile finden oder unter vier Umformungen die falsche. Etwa jede fünfte Rechnung enthält keinen Fehler. Fachliche Abnahme offen.
+- Auswahlaufgaben können ihre Reihenfolge behalten, wenn die Antworten selbst benannt sind („Zeile 1“).
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 2 (BU-2, 25.12.2026)
 - Neue Familien `M06-MUS-01` (Zahlenheim) und `M07-MUS-01` (Termstadt) mit zwölf Varianten für Herrn Unbekannt: Figurenfolgen aus Stäbchen und Platten, Term zum Tarif, Vorteilskarte, Ungleichung zum Text, Umfangsterm, Zahlentricks. Fachliche Abnahme offen.
 

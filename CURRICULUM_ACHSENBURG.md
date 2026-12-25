@@ -185,5 +185,6 @@ Aufgaben aus dem Buchabgleich (BU-1), **fachliche Abnahme offen**, ebenfalls üb
 | Familie | Lernbereich | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
 | `M08-SAC-01` | Gleichungen und Bruchgleichungen im Sachzusammenhang | gleichung-zum-zahlenraetsel, zahlenraetsel-loesen | laenge-im-plan, mischung-auffuellen, quadrat-veraendert | begegnen, einholen, raetsel-mit-quadraten |
+| `M08-FEH-01` | Fehler finden: Klammern, binomische Formeln, Gleichungen | minusklammer, summe-mal-summe | binomische-formel | bruchgleichung, gleichung-mit-quadrat |
 
 EZ8-03 (Graph einer linearen Funktion mit y-Achsenabschnitt) folgt erst in Wurzelburg (`M09-LIN-01`). Weitere Aufgaben der Lehrkräfte stammen aus Familien der Jgst. 7, aus Jgst. 6 nur `M06-GEO-02` bis `M06-GEO-04` und `M06-GEO-06` (NA-E2, `src/missions/welten34Recipes.ts`).

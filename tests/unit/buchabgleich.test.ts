@@ -7,6 +7,7 @@ import type { MathTask } from '../../src/math/types';
 import { validateTaskAnswer } from '../../src/math/validation';
 import { missionRecipes } from '../../src/missions';
 import { typedRaw } from './overlayTyping';
+import { texWert } from './texWert';
 
 const FAMILIEN: Record<string, readonly [string[], string[], string[]]> = {
   'M08-SAC-01': [
@@ -24,6 +25,19 @@ const FAMILIEN: Record<string, readonly [string[], string[], string[]]> = {
     ['term-zum-plattenmuster', 'zahlentrick'],
     ['groesste-figur', 'zahlentrick-umkehren'],
   ],
+  'M06-FEH-01': [
+    ['bruch-mal-zahl', 'gleicher-nenner'],
+    ['bruch-durch-bruch', 'verschiedene-nenner'],
+    ['klammer-nach-minus', 'punkt-vor-strich'],
+  ],
+  'M06-FEH-02': [
+    ['dreiecksflaeche', 'umfang-des-rechtecks'],
+    ['falsche-umrechnung', 'parallelogramm'],
+    ['quaderoberflaeche', 'trapezflaeche'],
+  ],
+  'M07-FEH-01': [['falsche-potenzregel', 'falsche-termumformung'], ['gleichung-mit-minusklammer'], ['ungleichung-umformen']],
+  'M08-FEH-01': [['minusklammer', 'summe-mal-summe'], ['binomische-formel'], ['bruchgleichung', 'gleichung-mit-quadrat']],
+  'M09-FEH-01': [['kathete-berechnen'], ['einsetzen-in-gleichung', 'falsche-wurzelumformung'], ['kreisflaeche', 'strahlensatz']],
 };
 const N = 300;
 const staebchen = (p: Record<string, unknown>, n: number): number => ({ Quadrate: 3 * n + 1, Dreiecke: 2 * n + 1, Häuser: 5 * n + 1 })[p['was'] as string]!;
@@ -50,12 +64,7 @@ const PROBE: Record<string, (p: P, x: number) => boolean> = {
 const formeln = (t: MathTask): string[] =>
   [t.promptFormula, t.hint1.formula, t.hint2.formula, ...t.solution.map((s) => s.formula), ...(t.choices ?? []).map((c) => c.formula)].filter((f): f is string => typeof f === 'string');
 
-/** Wert einer Seite einer linearen Gleichung (Schreibweise der Auswahloptionen) an der Stelle x. */
-const seite = (tex: string, x: number): number => {
-  const js = tex.replace(/(\d)([x(])/g, '$1*$2');
-  if (!/^[\d x*+()-]+$/.test(js)) throw new Error(`Unerwartete Schreibweise: ${tex}`);
-  return Number(new Function('x', `return ${js}`)(x));
-};
+const seite = (tex: string, x: number): number => texWert(tex, { x });
 
 describe.each(Object.entries(FAMILIEN))('%s', (id, stufen) => {
   it.each([1, 2, 3] as const)('Niveau %i: Vertrag, Antwort, Darstellung, Varianten', { timeout: 30_000 }, (level) => {
@@ -66,7 +75,7 @@ describe.each(Object.entries(FAMILIEN))('%s', (id, stufen) => {
       expect(generateTask(id, level, `bu-${s}`)).toEqual(t);
       for (const f of formeln(t)) katex.renderToString(f, { throwOnError: true, strict: 'ignore' });
       expect(validateTaskAnswer(typedRaw(t), t).state, `${t.variant} ${t.seed}`).toBe('correct');
-      if (t.choices) expect(new Set(t.choices.map((c) => c.formula ?? c.text)).size).toBe(4);
+      if (t.choices) expect(new Set(t.choices.map((c) => c.formula ?? c.text)).size).toBeGreaterThanOrEqual(3);
       else expect(PROBE[t.variant]!(t.params as P, t.expected.n / t.expected.d), `${t.variant} ${t.seed}`).toBe(true);
     }
     expect([...varianten].sort()).toEqual(stufen[level - 1]);
@@ -126,7 +135,7 @@ describe('Muster (BU-2)', () => {
       strecken: new Set(g.flatMap((form) => form.map((p, i) => { const q = form[(i + 1) % form.length]!; return [`${p.x.toFixed(3)},${p.y.toFixed(3)}`, `${q.x.toFixed(3)},${q.y.toFixed(3)}`].sort().join('|'); }))).size,
     }));
   };
-  const wert = (tex: string, x: number): number => seite(tex.replaceAll('\\cdot', '*'), x);
+  const wert = seite;
 
   it('Die gezeichneten Figuren 1 bis 3 passen zum richtigen Term, kein falscher Term passt zu allen drei', () => {
     let gesehen = 0;
@@ -150,5 +159,80 @@ describe('Muster (BU-2)', () => {
         if (soll) for (const o of t.choices!) expect([1, 2, 5].every((x) => wert(o.formula!, x) === soll(x)), `${t.seed} ${o.formula}`).toBe(o.id === t.expectedChoiceId);
       }
     }
+  });
+});
+
+describe('Fehler finden (BU-3): jede Zeile unabhängig nachgerechnet', () => {
+  const EINHEIT: Record<string, number> = { mm: 0.1, cm: 1, dm: 10, m: 100 };
+  const term = (tex: string, werte: Record<string, number>): number => texWert(tex, werte, EINHEIT);
+  const gleich = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a));
+  const REL = /\s*(\\leq|\\geq|=|<|>)\s*/;
+  /** Wahrheitswert einer Gleichung oder Ungleichung. */
+  const wahr = (zeile: string, werte: Record<string, number>): boolean => {
+    const [l, rel, re] = zeile.split(REL) as [string, string, string];
+    const [a, b] = [term(l, werte), term(re, werte)];
+    if (rel === '=') return gleich(a, b);
+    if (gleich(a, b)) return rel === '\\leq' || rel === '\\geq';
+    return rel === '<' || rel === '\\leq' ? a < b : a > b;
+  };
+  const X = [-13.5, -7, -2.25, -1.5, 0.4, 1.7, 3, 6.1, 14.2];
+
+  it.each(['M06-FEH-01', 'M07-FEH-01', 'M08-FEH-01', 'M09-FEH-01', 'M06-FEH-02'])('%s: genau die genannte Zeile bricht die Rechnung', (id) => {
+    let gesehen = 0;
+    let ohneFehler = 0;
+    for (const level of [1, 2, 3] as const) {
+      for (let s = 0; s < N; s++) {
+        const t = generateTask(id, level, `f-${s}`);
+        const zeilen = typeof t.params['zeilen'] === 'string' ? t.params['zeilen'].split(' ; ') : null;
+        if (!zeilen) continue;
+        gesehen++;
+        const k = t.params['fehlerzeile'] as number;
+        if (k === 0) ohneFehler++;
+        const start = t.params['start'] as string;
+        expect(t.choices!.find((c) => c.id === t.expectedChoiceId)!.text).toBe(k === 0 ? 'Alle Zeilen sind richtig.' : `Zeile ${k}`);
+        expect(t.choices!.map((c) => c.text)).toEqual([...zeilen.map((_, i) => `Zeile ${i + 1}`), 'Alle Zeilen sind richtig.']);
+        const kette = start !== '' && !REL.test(start);
+        const alle = start === '' ? zeilen : [start, ...zeilen];
+        // Erste Zeile ohne Vorgänger: am unabhängig bestimmten Sollwert prüfen (cm = 1,7, damit falsche Einheiten auffallen).
+        for (let i = 0; i < alle.length; i++) {
+          const nr = start === '' ? i + 1 : i;
+          if (nr === 0) continue;
+          const ort = `${t.variant} ${t.seed} Zeile ${nr}: ${alle[i - 1] ?? ''} → ${alle[i]!}`;
+          let ok: boolean;
+          if (kette) ok = X.every((x) => gleich(term(alle[i - 1]!.replace(/^=/, ''), { x }), term(alle[i]!.replace(/^=/, ''), { x })));
+          else if (i === 0 && t.params['groesse'] === undefined) ok = wahr(alle[0]!, { x: t.params['x'] as number });
+          else if (t.params['groesse'] === undefined) {
+            const x0 = t.params['x'] as number;
+            // Gleiche Lösung wie die Vorzeile: Lösung der letzten Zeile bzw. des Ausgangs einsetzen.
+            const proben = [x0, x0 - 0.5, x0 + 0.5, ...X, ...alle.filter((z) => /^x /.test(z)).map((z) => term(z.split(REL)[2]!, {}))];
+            ok = proben.every((x) => wahr(alle[i - 1]!, { x }) === wahr(alle[i]!, { x }));
+          } else {
+            const e = EINHEIT['cm']!;
+            EINHEIT['cm'] = 1.7;
+            const wert = (z: string): number => { const [l, , re] = z.split(REL) as [string, string, string]; const w = term(re.replace(/=.*/, ''), {}); return /\^\{2\}/.test(l) ? Math.sqrt(w) : /frac/.test(l) ? w * (t.params['ab'] as number) : w; };
+            const roh = t.params['wert'];
+            const soll = (typeof roh === 'number' ? roh : Number(String(roh).replace('pi', '')) * Math.PI) * 1.7 ** (t.params['dim'] as number);
+            ok = gleich(i === 0 ? soll : wert(alle[i - 1]!), wert(alle[i]!));
+            EINHEIT['cm'] = e;
+          }
+          expect(ok, ort).toBe(nr !== k);
+        }
+      }
+    }
+    expect(gesehen).toBeGreaterThan(200);
+    expect(ohneFehler / gesehen).toBeGreaterThan(0.1);
+  });
+
+  it('Auswahl „Welche ist falsch?“: genau eine Umformung stimmt nicht', () => {
+    let gesehen = 0;
+    for (const [id, level] of [['M06-FEH-02', 2], ['M07-FEH-01', 1], ['M09-FEH-01', 2]] as const) {
+      for (let s = 0; s < N; s++) {
+        const t = generateTask(id, level, `u-${s}`);
+        if (!t.variant.startsWith('falsche-')) continue;
+        gesehen++;
+        for (const o of t.choices!) expect([0.7, 1.9, 3.2].every((x) => wahr(o.formula!, { x })), `${t.seed} ${o.formula}`).toBe(o.id !== t.expectedChoiceId);
+      }
+    }
+    expect(gesehen).toBeGreaterThan(400);
   });
 });

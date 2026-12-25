@@ -48,6 +48,20 @@ const ZUSATZ: readonly Zusatz[] = [
   ['termstadt-herr-unbekannt', 1, 'M07-MUS-01', ['umfangsterm', 'ungleichung-zum-text']],
   ['termstadt-herr-unbekannt', 2, 'M07-MUS-01', ['term-zum-plattenmuster', 'zahlentrick']],
   ['termstadt-herr-unbekannt', 3, 'M07-MUS-01', ['groesste-figur', 'zahlentrick-umkehren']],
+  ['termstadt-herr-ziffer', 1, 'M07-FEH-01', ['falsche-potenzregel']],
+  ['termstadt-herr-unbekannt', 1, 'M07-FEH-01', ['falsche-termumformung']],
+  ['termstadt-herr-unbekannt', 2, 'M07-FEH-01', ['gleichung-mit-minusklammer']],
+  ['termstadt-herr-unbekannt', 3, 'M07-FEH-01', ['ungleichung-umformen']],
+  ['achsenburg-herr-unbekannt', 1, 'M08-FEH-01', ['minusklammer']],
+  ['achsenburg-herr-binom', 1, 'M08-FEH-01', ['summe-mal-summe']],
+  ['achsenburg-herr-binom', 2, 'M08-FEH-01', ['binomische-formel']],
+  ['achsenburg-frau-bruchmann', 3, 'M08-FEH-01', ['bruchgleichung']],
+  ['achsenburg-herr-unbekannt', 3, 'M08-FEH-01', ['gleichung-mit-quadrat']],
+  ['wurzelburg-herr-kathete', 1, 'M09-FEH-01', ['kathete-berechnen']],
+  ['wurzelburg-frau-wurzel', 2, 'M09-FEH-01', ['falsche-wurzelumformung']],
+  ['wurzelburg-herr-unbekannt', 2, 'M09-FEH-01', ['einsetzen-in-gleichung']],
+  ['wurzelburg-frau-strahl', 3, 'M09-FEH-01', ['strahlensatz']],
+  ['wurzelburg-frau-kreisel', 3, 'M09-FEH-01', ['kreisflaeche']],
 ];
 
 /** Zusätzliche Pooleinträge eines Lehrkraft-Auftrags; leer, wenn es keine gibt. */

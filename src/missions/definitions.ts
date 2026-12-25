@@ -44,7 +44,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M06-FRAC-01', 'M06-FRAC-02',
-        'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04',
+        'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04', 'M06-FEH-01',
       ],
       1,
     ),
@@ -103,7 +103,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06',
-        'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14',
+        'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14', 'M06-FEH-02',
       ],
       1,
     ),

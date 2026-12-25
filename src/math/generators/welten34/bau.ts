@@ -27,7 +27,7 @@ const zeile = (z: Zeile): SolutionStep & Hint => (typeof z === 'string' ? { text
 const malY = (f: string): string => f.replace(/(\d)y(?![A-Za-z])/g, '$1 \\cdot y');
 function mitMalY(d: ZwDraft): ZwDraft {
   const s = <T extends { formula: string | null }>(h: T): T => (h.formula === null ? h : { ...h, formula: malY(h.formula) });
-  const antwort: ZwAntwort = d.antwort.art === 'auswahl' ? { art: 'auswahl', optionen: d.antwort.optionen.map((o) => (o.formula ? { ...o, text: o.text.replace(/(\d)y(?![A-Za-zäöüß])/g, '$1 · y'), formula: malY(o.formula) } : o)) } : d.antwort;
+  const antwort: ZwAntwort = d.antwort.art === 'auswahl' ? { ...d.antwort, optionen: d.antwort.optionen.map((o) => (o.formula ? { ...o, text: o.text.replace(/(\d)y(?![A-Za-zäöüß])/g, '$1 · y'), formula: malY(o.formula) } : o)) } : d.antwort;
   return { ...d, promptFormula: d.promptFormula ? malY(d.promptFormula) : null, hint1: s(d.hint1), hint2: s(d.hint2), solution: d.solution.map(s), antwort };
 }
 

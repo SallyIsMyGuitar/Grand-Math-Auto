@@ -153,6 +153,8 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M06-BEG-01': { vernetzend: [], uebrige: ['faktor-ausklammern', 'gegenbeispiel-und-werte'] },
   'M06-BEG-02': { vernetzend: [], uebrige: ['fehler-in-der-tabelle'] },
   // BU: Aufgabentypen aus dem Buchabgleich, fachliche Abnahme offen.
+  'M06-FEH-01': { vernetzend: [], uebrige: ['klammer-nach-minus', 'punkt-vor-strich'] },
+  'M06-FEH-02': { vernetzend: [], uebrige: ['quaderoberflaeche', 'trapezflaeche'] },
   'M06-MUS-01': { vernetzend: ['platten-mit-rand', 'tarif-ab-wann'], uebrige: [] },
 };
 
@@ -194,7 +196,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Bruchrechnung',
     familien: [
       'M06-FRAC-01', 'M06-FRAC-02', 'M06-FRAC-03',
-      'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04',
+      'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04', 'M06-FEH-01',
     ],
     beschreibung: {
       2: 'Frau Bruchmann legt nach: ungleichnamige Brüche addieren und subtrahieren, Brüche multiplizieren und dividieren und Anteile von Anteilen berechnen. Dazu kommen gemischte Zahlen und Anteile.',
@@ -233,7 +235,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Flächen und Körper',
     familien: [
       'M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06',
-      'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14',
+      'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14', 'M06-FEH-02',
     ],
     beschreibung: {
       2: 'Frau Kubik dreht den Spieß um: Bestimme fehlende Seiten und Höhen, löse Sachaufgaben und berechne Oberflächen am Netz. Dazu kommen Schrägbilder und Volumen.',

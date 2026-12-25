@@ -29,7 +29,7 @@ export const WELTEN = [
 /** Begründungen und Ergänzungen (LA-2, LA-3), abgenommen mit LA-F1; eigene Vorlage über `--neu`. */
 export const NEU = { id: 'neu', titel: 'Begründungen und Ergänzungen', muster: /-(BEG|ERG)-/ } as const;
 /** Aufgabentypen aus dem Buchabgleich (BU), fachliche Abnahme offen; eigene Vorlage über `--buch`. */
-export const BUCH = { id: 'buchabgleich', titel: 'Neue Aufgaben aus dem Buchabgleich', muster: /-(SAC|MUS)-/ } as const;
+export const BUCH = { id: 'buchabgleich', titel: 'Neue Aufgaben aus dem Buchabgleich', muster: /-(SAC|MUS|FEH)-/ } as const;
 
 /** Je Familie, Niveau und Variante die erste Aufgabe fester Seeds; die Auftragsstufe entspricht dem Niveau. */
 export function bestand(muster: RegExp): Bestandsfamilie[] {

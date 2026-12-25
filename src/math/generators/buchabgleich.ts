@@ -3,6 +3,7 @@
 // Taschenrechner lösbar. Fachliche Abnahme durch den Game Director offen.
 import type { GeneratorDefinition } from '../types';
 import type { RandomSource } from '../random';
+import { m06feh01, m06feh02, m07feh01, m08feh01, m09feh01 } from './buchabgleich/fehler';
 import { m06mus01, m07mus01 } from './buchabgleich/muster';
 import { bruchTex, ggt, summe, waehleFormel, z, zahl, ziehe, familie } from './grundwissen/bau';
 
@@ -163,4 +164,4 @@ export const m08sac01 = familie('M08-SAC-01', 'RS-M8-LB3', 8, [
   },
 ]);
 
-export const buchabgleichGeneratoren: readonly GeneratorDefinition[] = [m08sac01, m06mus01, m07mus01];
+export const buchabgleichGeneratoren: readonly GeneratorDefinition[] = [m08sac01, m06mus01, m07mus01, m06feh01, m06feh02, m07feh01, m08feh01, m09feh01];
