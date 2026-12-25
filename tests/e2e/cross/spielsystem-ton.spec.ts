@@ -1,4 +1,5 @@
 // TO-1: Geräusche – AudioContext erst nach einer Bedienung, Schalter auf dem Startbildschirm und im Menü, Einstellung im Tab.
+// TO-5: Vorgabe aus.
 import { audioContextCount, expect, installAudioProbe, openGame, test } from '../helpers';
 
 test('Ton entsteht erst nach einer Bedienung, bleibt eine Instanz und lässt sich abschalten', async ({ page }) => {
@@ -28,14 +29,20 @@ test('Ton entsteht erst nach einer Bedienung, bleibt eine Instanz und lässt sic
   expect(errors).toEqual([]);
 });
 
-test('Schalter auf dem Startbildschirm', async ({ page }) => {
-  await page.goto('/');
+test('Vorgabe aus: ohne eigene Wahl kein Ton; der Schalter auf dem Startbildschirm schaltet ihn sofort ein', async ({ page }) => {
+  await installAudioProbe(page);
+  await page.goto('/?ton=an');
   const schalter = page.getByTestId('wa-ton-geraeusche');
-  await expect(schalter).toHaveText('Geräusche: an');
+  await expect(schalter).toHaveText('Geräusche: aus');
+  await expect(page.getByTestId('wa-ton-musik')).toHaveText('Musik: aus');
+  await page.locator('#wa-titel').click();
+  expect(await audioContextCount(page), 'Vorgabe aus').toBe(0);
   await schalter.click();
-  await expect(schalter).toHaveText('Geräusche: aus');
+  await expect(schalter).toHaveText('Geräusche: an');
+  expect(await audioContextCount(page), 'eingeschaltet').toBe(1);
   await page.reload();
-  await expect(schalter).toHaveText('Geräusche: aus');
+  await expect(schalter).toHaveText('Geräusche: an');
+  await expect(page.getByTestId('wa-ton-musik')).toHaveText('Musik: aus');
 });
 
 test('Musik: Titel auf dem Startbildschirm, eigenes Stück in der Welt, abschaltbar', async ({ page }) => {
@@ -66,7 +73,7 @@ test('Musik: Titel auf dem Startbildschirm, eigenes Stück in der Welt, abschalt
   await page.goto('/?ton=an');
   await page.getByTestId('welt-1').waitFor({ state: 'visible' });
   expect(await musik()).toEqual([]);
-  await page.locator('#wa-titel').click();
+  await page.getByTestId('wa-ton-musik').click();
   await expect.poll(laeuft, LANGE).toEqual([true]);
   await page.getByTestId('welt-2').click();
   await expect.poll(laeuft, LANGE).toEqual([false, true]);

@@ -21,7 +21,7 @@ Du läufst oder fährst durch eine fiktive Stadt, triffst Lehrkräfte mit eigene
 - **Fahrzeuge:** Autos, Fahrräder und Traktoren stehen frei bereit, ab Termstadt auch Motorroller, ab Achsenburg Cabrio und Quad, in Wurzelburg Geländewagen und Wohnmobil. Zusammenstöße bleiben harmlos.
 - **Fortschritt:** XP, zehn Ränge, ein Meisterabzeichen je Welt. In Zahlenheim werden mit XP Zeitfahren und ein Geschicklichkeitsparcours freigeschaltet.
 - **Eigene Figur:** Aussehen und Kleidung lassen sich im Ankleidezimmer wählen, einige Teile werden durch Fortschritt freigespielt.
-- **Musik und Geräusche:** Jede Stadt hat ihr eigenes Musikstück. Beides ist getrennt abschaltbar.
+- **Musik und Geräusche:** Jede Stadt hat ihr eigenes Musikstück. Beides ist anfangs aus und lässt sich auf dem Startbildschirm und im Menü getrennt einschalten.
 
 ## Die vier Welten
 Alle Welten sind von Anfang an offen. Das Grundwissen wächst von Stadt zu Stadt.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Ton anfangs aus (TO-5, 25.12.2026)
+- Musik und Geräusche sind beim ersten Öffnen aus. Beide lassen sich auf dem Startbildschirm und im Menü einzeln einschalten; die Wahl gilt wie bisher, bis der Tab geschlossen wird.
+
 ## Unveröffentlicht – Wurzelburg erzählt (EZ-4, 25.12.2026)
 - Alle Leute in Wurzelburg sprechen jetzt über ihre eigene Stadt: 47 Fußgängerrollen, alle Gruppen (Kirmes, Markt, Burghof, Strand, Hafen, Bahnhof, Schulhof …), Kühe und Schafe, dazu Folgesätze aller Lehrkräfte, Personen in Gebäuden (auch in den neuen Betrieben und Wohnhäusern) und Leute an den Rennstrecken.
 - 46 Personen und Paare, die bisher nur gemalt waren, sind ansprechbar: Marktstände, Kirmesbuden, Fischstände, Kioske, Eiswagen, Volleyball, Tischtennis, Drachen, Trampoline.

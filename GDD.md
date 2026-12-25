@@ -297,7 +297,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 ## 11. Benutzeroberfläche und Bedienung
 - **HUD:** minimalistisch und kontextabhängig: Steuerung, Aktionsbuttons und direkter Zugang zum Abenteuerbuch. Missionsinformationen nur während aktiver Missionen [N27].
 - **Hauptmenü:** Neues Spiel, Spielstand laden, Einstellungen [N84]. Weltenauswahl mit vier Städten und Angabe der enthaltenen Grundwissensjahrgänge [N85].
-- **Einstellungen:** Musik und Geräusche getrennt ein- und ausschaltbar [N91].
+- **Einstellungen:** Musik und Geräusche getrennt ein- und ausschaltbar, anfangs aus [N91, TO-5].
 - **Spielbeginn:** auf dem Marktplatz; ein neues Spiel beginnt mit einer kurzen, überspringbaren Einführung durch das Kind Mia, im Menü erneut abrufbar [N29, TU-E5].
 - **Plattform:** iPad im Querformat primär, Desktop weiterhin unterstützt [N92]. Die vorhandene Touch- und Tastatursteuerung ist in `README.md` beschrieben.
 

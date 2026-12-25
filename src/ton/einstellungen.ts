@@ -1,5 +1,6 @@
 // TO-1: Toneinstellungen (N91, Z65). Sie liegen wie die Tab-Sicherung im `sessionStorage` des Tabs: kein `localStorage`, keine
 // Cookies, keine personenbezogenen Daten (N21, docs/betrieb/DATENSCHUTZ.md). „Neu beginnen“ ändert sie nicht.
+// TO-5: Vorgabe aus. Gespeichert wird erst mit der ersten Wahl, danach stehen die ausgeschalteten Tonarten in der Ablage.
 
 export const TON_SCHLUESSEL = 'gma.ton';
 
@@ -18,15 +19,15 @@ function speicher(): Storage | null {
 }
 
 export class TonEinstellungen {
-  private readonly aus = new Set<TonArt>();
+  private readonly aus = new Set<TonArt>(TON_ARTEN);
   private readonly hoerer = new Set<() => void>();
 
   constructor(private readonly ablage: Pick<Storage, 'getItem' | 'setItem'> | null = speicher()) {
     try {
-      const gespeichert = (this.ablage?.getItem(TON_SCHLUESSEL) ?? '').split(',');
-      for (const art of TON_ARTEN) if (gespeichert.includes(`${art}:aus`)) this.aus.add(art);
+      const gespeichert = this.ablage?.getItem(TON_SCHLUESSEL)?.split(',');
+      if (gespeichert) for (const art of TON_ARTEN) if (!gespeichert.includes(`${art}:aus`)) this.aus.delete(art);
     } catch {
-      // Speicher gesperrt: Es gilt die Vorgabe (an).
+      // Speicher gesperrt: Es gilt die Vorgabe (aus).
     }
   }
 

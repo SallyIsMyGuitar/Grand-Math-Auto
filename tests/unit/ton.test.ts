@@ -8,7 +8,7 @@ import { ALLE_KLAENGE, berechnen } from '../../src/ton/geraeusche';
 import { lautheit, SPITZE } from '../../src/ton/geraeusche/werkzeug';
 import { Getriebe } from '../../src/ton/motor';
 import { raumklang, schauplatz } from '../../src/ton/schauplatz';
-import { TON_SCHLUESSEL, TonEinstellungen } from '../../src/ton/einstellungen';
+import { TON_ARTEN, TON_SCHLUESSEL, TonEinstellungen } from '../../src/ton/einstellungen';
 import { EINZELKLAENGE, RANG, SAMMELZEIT_MS, SCHLEIFEN, stufe, type Einzelklang, type KlangName } from '../../src/ton/klaenge';
 import { Tonwerk } from '../../src/ton/tonwerk';
 import { Ausgabe } from '../../src/ton/ausgabe';
@@ -23,6 +23,8 @@ const ablage = (start: Record<string, string> = {}) => {
   const m = new Map(Object.entries(start));
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
 };
+/** Gespeicherte Wahl „beides an“; die Vorgabe ist aus (TO-5). */
+const AN = { [TON_SCHLUESSEL]: '' };
 const RUHE = { axisX: 0, axisY: 0, steer: 0, action1Pressed: false, action2Pressed: false, action3Pressed: false, action1Held: false, action2Held: false, action3Held: false, throttleReleaseCount: 0, brakeReleaseCount: 0 };
 
 /** Nachbildung der benötigten Web-Audio-Teile: zählt eingeplante Quellen. */
@@ -43,23 +45,32 @@ function falscherKontext() {
 }
 
 describe('Toneinstellungen (TO-1)', () => {
-  it('Vorgabe an; Ausschalten bleibt im Tab erhalten', () => {
+  const zustand = (s: ReturnType<typeof ablage>) => TON_ARTEN.map((art) => new TonEinstellungen(s).an(art));
+  it('Vorgabe aus (TO-5); die eigene Wahl bleibt je Tonart im Tab erhalten', () => {
     const s = ablage();
     const e = new TonEinstellungen(s);
     const h = vi.fn();
     e.onChange(h);
-    expect(e.an('geraeusche')).toBe(true);
-    e.setzen('geraeusche', false);
-    e.setzen('geraeusche', false);
+    expect(zustand(s)).toEqual([false, false]);
+    e.setzen('geraeusche', true);
+    e.setzen('geraeusche', true);
     expect(h).toHaveBeenCalledTimes(1);
-    expect(s.getItem(TON_SCHLUESSEL)).toBe('geraeusche:aus');
-    expect(new TonEinstellungen(s).an('geraeusche')).toBe(false);
+    expect(zustand(s)).toEqual([false, true]);
+    e.setzen('musik', true);
+    expect(zustand(s)).toEqual([true, true]);
+    e.setzen('geraeusche', false);
+    expect(zustand(s)).toEqual([true, false]);
+  });
+  it('vor TO-5 gespeicherte Wahl gilt weiter', () => {
+    expect(zustand(ablage({ [TON_SCHLUESSEL]: 'musik:aus' }))).toEqual([false, true]);
+    expect(zustand(ablage({ [TON_SCHLUESSEL]: '' }))).toEqual([true, true]);
   });
   it('gesperrter Speicher stört nicht', () => {
     const wirft = () => { throw new Error('gesperrt'); };
     const e = new TonEinstellungen({ getItem: wirft, setItem: wirft });
-    e.setzen('geraeusche', false);
     expect(e.an('geraeusche')).toBe(false);
+    e.setzen('geraeusche', true);
+    expect(e.an('geraeusche')).toBe(true);
   });
 });
 
@@ -113,7 +124,7 @@ describe('Tonwerk (TO-1, TO-4)', () => {
     for (const k of ALLE_KLAENGE) for (let i = 0; i < 3; i++) empfangen(k, { duration: 1, nr: i } as unknown as AudioBuffer);
     return Promise.resolve();
   };
-  const bereit = async (start: Record<string, string> = {}) => {
+  const bereit = async (start: Record<string, string> = AN) => {
     const { ctx, zaehler } = falscherKontext();
     const e = new TonEinstellungen(ablage(start));
     const ausgabe = new Ausgabe(e, () => ctx);
@@ -166,7 +177,7 @@ describe('Tonwerk (TO-1, TO-4)', () => {
   });
   it('fehlende Tonausgabe lässt das Spiel stumm weiterlaufen', () => {
     const erzeugen = vi.fn(() => { throw new Error('kein Ton'); });
-    const e = new TonEinstellungen(ablage());
+    const e = new TonEinstellungen(ablage(AN));
     const ausgabe = new Ausgabe(e, erzeugen);
     ausgabe.freischalten();
     ausgabe.freischalten();
@@ -416,7 +427,7 @@ describe('Klangerzeugung (TO-3)', () => {
 });
 
 describe('Musik (TO-2)', () => {
-  const aufbau = (start: Record<string, string> = {}) => {
+  const aufbau = (start: Record<string, string> = AN) => {
     const e = new TonEinstellungen(ablage(start));
     const ausgabe = new Ausgabe(e, () => falscherKontext().ctx);
     const rechnen = vi.fn(async (_: Stueck) => ({ duration: 60 }) as AudioBuffer);
