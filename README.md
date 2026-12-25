@@ -28,8 +28,8 @@ Alle Welten sind von Anfang an offen. Das Grundwissen wächst von Stadt zu Stadt
 
 | Welt | Stadt | Zielgruppe | Grundwissen aus | Lehrkräfte | Betretbare Räume | Orte zum Entdecken |
 |---|---|---|---|---:|---:|---:|
-| 1 | **Zahlenheim**, bayerische Kleinstadt | Jgst. 7 | Jgst. 5 und 6 | 8 | 36 | 12 |
-| 2 | **Termstadt**, Stadt am Fluss | Jgst. 8 | Jgst. 5 bis 7 | 12 | 27 | 16 |
+| 1 | **Zahlenheim**, bayerische Kleinstadt | Jgst. 7 | Jgst. 5 und 6 | 8 | 55 | 12 |
+| 2 | **Termstadt**, Stadt am Fluss | Jgst. 8 | Jgst. 5 bis 7 | 12 | 53 | 16 |
 | 3 | **Achsenburg**, gebaut wie ein Koordinatensystem | Jgst. 9 | Jgst. 5 bis 8 | 16 | 40 | 22 |
 | 4 | **Wurzelburg**, Waldstadt mit Burg und See | Jgst. 10 | Jgst. 5 bis 9 | 20 | 44 | 27 |
 

@@ -119,6 +119,7 @@ describe.each([...new Set(HAEUSER.map((h) => h.welt))])('Häuser in %s (HB-1)', 
       expect(missionen.getOffer(haupt!.id)?.title, h.id).toBe(h.auftrag.title);
       const def = getMissionDefinition(npcRecipeId(haupt!.id), 10);
       expect(def.awardsStar).toBe(false);
+      expect(def.description, h.id).not.toMatch(/M0\d-/);
       expect(generateMissionTasks(def, `haus-${h.id}`), h.id).toHaveLength(10);
     }
   });

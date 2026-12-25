@@ -116,6 +116,7 @@ const KOENNEN: Partial<Record<GeneratorId, string>> = {
   'M05-GEO-02': 'Berechne den Flächeninhalt von Rechtecken und Quadraten',
   'M05-GEO-03': 'Berechne den Flächeninhalt zusammengesetzter Figuren',
   'M05-FIG-02': 'Erkenne parallele und senkrechte Geraden',
+  'M05-FIG-04': 'Erkenne ebene Figuren an ihrer Form',
   'M05-WIN-01': 'Benenne Winkelarten',
   'M05-WIN-02': 'Berechne Neben- und Scheitelwinkel',
   'M05-KOS-01': 'Lies Koordinaten ab',
