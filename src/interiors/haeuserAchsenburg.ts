@@ -1,5 +1,5 @@
-// GO-2: Wohnhäuser in Achsenburg zum Besuchen (nur Gespräche). Die Leute erzählen vom Achsentag und von der Baumeisterin Ada
-// Achs (roter Faden der Welt, `characters/gespraeche/achsenburg.ts`), geben Hinweise auf Orte und Lehrkräfte oder erklären eine
+// GO-2: Wohnhäuser in Achsenburg zum Besuchen (nur Gespräche). Die Leute erzählen vom Achsentag und vom
+// Burgtorschlüssel (roter Faden der Welt, `characters/gespraeche/achsenburg.ts`), geben Hinweise auf Orte und Lehrkräfte oder erklären eine
 // Spielregel. Texte vorläufig bis zur Abnahme durch den Game Director.
 import type { HausSpec } from './haeuser';
 
@@ -15,7 +15,7 @@ export const HAEUSER_ACHSENBURG: readonly HausSpec[] = [
   {
     name: 'atelier', bau: 'bau-alt-n-32', tuer: 'S', label: 'Atelier am Achsenstein', raum: 'raum-atelier',
     personen: [
-      ['Malerin Frau Farbtupf', 'Das wird Ada Achs, die Baumeisterin. Niemand weiß, wie sie aussah. Ich male sie von hinten, dann beschwert sich keiner.'],
+      ['Malerin Frau Farbtupf', 'Das wird Klara Lot, wie sie den Achsenstein setzt. Niemand weiß, wie sie aussah. Ich male sie von hinten, dann beschwert sich keiner.'],
       ['Modell Herr Stillhalt', 'Ich darf mich nicht bewegen. Seit Dienstag. Sag Frau Farbtupf bitte, dass meine Nase juckt.'],
     ],
   },
@@ -43,7 +43,7 @@ export const HAEUSER_ACHSENBURG: readonly HausSpec[] = [
   {
     name: 'karo', bau: 'bau-gitter-33-11', tuer: 'S', label: 'Familie Karo', raum: 'raum-kinderzimmer',
     personen: [
-      ['Lotte Karo', 'Wir spielen Ada Achs! Ich verstecke den Schlüssel, und mein Bruder sucht. Wo er ist, sage ich nicht. Ich habe es vergessen.'],
+      ['Lotte Karo', 'Wir spielen Burgvögtin! Ich verstecke den Schlüssel, und mein Bruder sucht. Wo er ist, sage ich nicht. Ich habe es vergessen.'],
       ['Emil Karo', 'Im Gitterviertel kann man nicht Verstecken spielen. Man schaut einmal die Straße entlang und sieht alle.'],
       ['Vater Karo', 'Ich räume jeden Abend auf, die Kinder jeden Morgen um. In der Summe ergibt das null.'],
     ],
@@ -59,14 +59,14 @@ export const HAEUSER_ACHSENBURG: readonly HausSpec[] = [
   {
     name: 'schauspielerin', bau: 'bau-park-w-21', tuer: 'S', label: 'Künstlerwohnung', raum: 'raum-garderobe',
     personen: [
-      ['Schauspielerin Frau Vorhang', 'Im Stück „Der unbekannte Dritte“ spiele ich die Hauptrolle. Ich habe keinen Text, aber sehr viele Hüte.'],
+      ['Schauspielerin Frau Rampenlicht', 'Im Stück „Der unbekannte Dritte“ spiele ich alle, die nichts sagen. Ich habe keinen Text, aber sehr viele Hüte.'],
       ['Souffleur Herr Flüster', 'Psst! Unter der Freilichtbühne liegt der Requisitenkeller. Der Drache darin ist aus Karton. Meistens.'],
     ],
   },
   {
     name: 'weinberg', bau: 'bau-rand-o1-11', tuer: 'W', label: 'Haus am Weinberg', raum: 'raum-wohnzimmer', ton: { wall: 'G3' },
     personen: [
-      ['Oma Rebstock', 'Meine Großmutter hat Ada Achs noch Saft verkauft. Bezahlt hat sie immer passend. So etwas merkt sich eine Familie.'],
+      ['Oma Rebstock', 'Meine Großmutter hat der alten Burgvögtin noch Saft verkauft. Bezahlt hat die immer passend. So etwas merkt sich eine Familie.'],
       ['Enkelin Pia', 'Der Wasserturm liegt gleich um die Ecke. Achtzig Stufen! Oben sieht unsere Stadt aus wie kariertes Papier.'],
     ],
   },
