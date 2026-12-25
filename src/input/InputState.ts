@@ -3,7 +3,7 @@ export const ACTION_IDS: readonly ActionId[] = ['action1', 'action2', 'action3']
 /**
  * Einmalige Aktionen: nur hier werden Flanken vorgemerkt und per consumePressed() konsumiert.
  * action1: zu Fuß Einsteigen/Interaktion (Flanke), im Fahrzeug Bremse/Rückwärts (gehalten);
- * action3: Aussteigen (Flanke, nur im Fahrzeug). Tastatur (TB-E1): E erzeugt beide Flanken, S/↓/Leertaste halten action1 ohne Flanke.
+ * action3: Aussteigen (Flanke, nur im Fahrzeug). Tastatur (TB-E7): L/E erzeugen beide Flanken, S/↓/K/Leertaste halten action1 ohne Flanke.
  * Kontinuierliche Aktionen (action2 = Gas; Tastatur W/↑) werden über isHeld() gelesen;
  * für sie wird keine Flanke gespeichert (sonst wüchse der Bestand je Berührungssequenz ungenutzt an).
  */
@@ -76,7 +76,7 @@ export class InputState {
   }
 
   /**
-   * Hält bzw. löst eine Aktion. `edge: false` hält die Aktion ohne Flanke (Tastatur: S/↓/Leertaste bremsen im Fahrzeug,
+   * Hält bzw. löst eine Aktion. `edge: false` hält die Aktion ohne Flanke (Tastatur: S/↓/K/Leertaste bremsen im Fahrzeug,
    * lösen zu Fuß aber keine Interaktion aus).
    */
   setAction(source: string, action: ActionId, down: boolean, edge = true): void {
@@ -91,7 +91,7 @@ export class InputState {
   }
 
   /**
-   * Merkt nur eine Flanke vor, ohne die Aktion zu halten (Tastatur E: zu Fuß Interaktion über action1, im Fahrzeug
+   * Merkt nur eine Flanke vor, ohne die Aktion zu halten (Tastatur L/E: zu Fuß Interaktion über action1, im Fahrzeug
    * Aussteigen über action3; die jeweils andere Flanke ist in diesem Zustand wirkungslos). Nur für EDGE_ACTIONS.
    */
   pulse(source: string, action: ActionId): void {

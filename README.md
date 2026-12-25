@@ -53,15 +53,16 @@ Viele Lehrkräfte kehren in den nächsten Welten zurück. Insgesamt gibt es 20 v
 | Aktion | iPad | Tastatur |
 |---|---|---|
 | Laufen | Joystick | `W` `A` `S` `D` oder Pfeiltasten |
-| Sprechen, einsteigen, untersuchen | untere Taste | `E` |
+| Sprechen, einsteigen, untersuchen | untere Taste | `L` (auch `E`) |
 | Gebäude betreten und verlassen | in die Tür laufen | in die Tür laufen |
 | Gas geben | mittlere Taste | `W` oder Pfeil hoch |
 | Bremsen, nach dem Stillstand rückwärts | untere Taste (halten) | `S` oder Pfeil runter (halten) |
-| Nur bremsen | – | `Leertaste` |
+| Nur bremsen | – | `K` (auch `Leertaste`) |
 | Lenken | Joystick | `A` `D` oder Pfeil links/rechts |
-| Aussteigen (im Stillstand) | obere Taste | `E` |
-| Abenteuerbuch, Karte | Buch-Knopf | `B`, `M` |
-| Menü öffnen, Fenster schließen | Menü-Knopf | `Esc` |
+| Aussteigen (im Stillstand) | obere Taste | `L` (auch `E`) |
+| Abenteuerbuch | Buch-Knopf | `P` (auch `B`) |
+| Karte | Minimap antippen | `O` (auch `M`) |
+| Menü öffnen, Fenster schließen | Menü-Knopf | `Esc` (Menü auch `I`) |
 
 `?touch=1` an der Adresse erzwingt die Touch-Bedienung, `?touch=0` blendet sie aus. `?stil=pixel` zeigt die ältere Pixel-Grafik.
 

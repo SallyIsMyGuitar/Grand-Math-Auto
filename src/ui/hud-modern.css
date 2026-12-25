@@ -240,6 +240,25 @@
   width: 22px;
   height: 22px;
 }
+/* TB-E7: Taste am Menü- und Buchknopf, nur am Rechner. */
+.menu-button {
+  position: relative;
+}
+.knopf-taste {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 18px;
+  padding: 1px 4px;
+  font: 700 11px/14px system-ui, sans-serif;
+  text-align: center;
+  color: var(--ui-fg);
+  background: #23272b;
+  border-radius: 4px;
+}
+.touch-mode .knopf-taste {
+  display: none;
+}
 .knopf-text {
   position: absolute;
   width: 1px;

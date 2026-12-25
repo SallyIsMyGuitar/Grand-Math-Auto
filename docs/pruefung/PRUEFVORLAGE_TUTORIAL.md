@@ -24,7 +24,7 @@ Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 
 *Mia ist bei Frau Bruchmann angekommen. Weiter, wenn der Auftrag angenommen ist.*
 
 - **iPad:** Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und tippe auf „Sprechen“.
-- **Rechner:** Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und drück E.
+- **Rechner:** Das ist Frau Bruchmann. Lehrkräfte erkennst du am gelben Pfeil. Stell dich neben sie und drück L.
 
 ### XP
 *Zurück in der Stadt, der XP-Balken füllt sich. Weiter mit „Weiter“.*
@@ -35,7 +35,7 @@ Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 
 *Der Buch-Knopf erscheint. Weiter, wenn das Buch geöffnet und geschlossen wurde.*
 
 - **iPad:** Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Tippe oben rechts auf das Buch.
-- **Rechner:** Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Drück B oder klick oben rechts auf das Buch.
+- **Rechner:** Das ist für dich: ein Abenteuerbuch! Darin findest du die Karte und alle Lehrkräfte. Drück P oder klick oben rechts auf das Buch.
 
 ### Spielstandscode
 *Weiter, wenn der Code im Menü angezeigt und das Menü geschlossen wurde.*
@@ -80,5 +80,5 @@ Stand: 21.12.2026 · Status: **abgenommen durch den Game Director am 21.12.2026 
 ## Einblendungen
 
 - **Einführung übersprungen:** Du findest sie jederzeit im Menü. Mia hilft dir am Brunnen.
-- **Ein Fahrzeug!** iPad: Tippe auf „Einsteigen“. Gas, Bremse und Aussteigen findest du dann rechts unten. Rechner: E: Einsteigen und Aussteigen · W: Gas · S oder Leertaste: Bremsen · A/D: Lenken *(unverändert)*
+- **Ein Fahrzeug!** iPad: Tippe auf „Einsteigen“. Gas, Bremse und Aussteigen findest du dann rechts unten. Rechner: L: Einsteigen und Aussteigen · W: Gas · S oder K: Bremsen · A/D: Lenken
 - **Du bist drinnen!** iPad: Hier warten oft Aufgaben. Zum Hinausgehen läufst du wieder durch die Tür. Rechner: Hier warten oft Aufgaben. Zum Hinausgehen läufst du wieder durch die Tür. *(unverändert)*

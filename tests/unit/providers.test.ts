@@ -196,7 +196,7 @@ describe('Reichweite und Beschriftung', () => {
   it('Terminal: „Öffnen“ innerhalb, nichts außerhalb der Reichweite', () => {
     const c = custom([terminal]);
     c.player.x = 400 + 10;
-    expect(c.getContextActions()).toEqual([{ slot: 'action1', key: 'E', label: 'Öffnen', enabled: true }]);
+    expect(c.getContextActions()).toEqual([{ slot: 'action1', key: 'L', label: 'Öffnen', enabled: true }]);
     c.player.x = 400 + 200;
     expect(c.getContextActions()).toEqual([]);
   });

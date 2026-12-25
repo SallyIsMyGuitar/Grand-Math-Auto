@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Neue Tastenbelegung am Rechner (TB-E7, 25.12.2026)
+- Links bewegen, rechts handeln: WASD oder Pfeiltasten, dazu `L` Sprechen, Ein- und Aussteigen, `K` Bremsen, `O` Karte, `P` Abenteuerbuch, `Esc` oder `I` Menü. `E`, Leertaste, `M` und `B` gelten weiter.
+- `L` blättert Gespräche weiter, in denen nichts zu wählen ist. Menü- und Buchknopf zeigen ihre Taste.
+- Aktionsknöpfe, Steuerungszeile im Menü, Einführung und Ersthinweis nennen die neuen Tasten. Touch unverändert.
+
 ## Unveröffentlicht – Wurzelburg erzählt (EZ-4, 25.12.2026)
 - Alle Leute in Wurzelburg sprechen jetzt über ihre eigene Stadt: 47 Fußgängerrollen, alle Gruppen (Kirmes, Markt, Burghof, Strand, Hafen, Bahnhof, Schulhof …), Kühe und Schafe, dazu Folgesätze aller Lehrkräfte, Personen in Gebäuden (auch in den neuen Betrieben und Wohnhäusern) und Leute an den Rennstrecken.
 - 46 Personen und Paare, die bisher nur gemalt waren, sind ansprechbar: Marktstände, Kirmesbuden, Fischstände, Kioske, Eiswagen, Volleyball, Tischtennis, Drachen, Trampoline.
