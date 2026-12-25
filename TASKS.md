@@ -15,8 +15,8 @@ Stand: 24.12.2026
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
-## Release 1.0
-Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `docs/betrieb/RELEASE_CHECKLISTE.md`.
+## Freigabe für den Schuleinsatz
+Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_CHECKLISTE.md`.
 
 ## Technik
 | Punkt | Worum es geht | Verweis |
@@ -58,7 +58,6 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `docs/betrieb
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `docs/pruefung/PRUEFVORLAGE_WELTEN34.md` |
-| Porträts der Lehrkräfte (LP-1, LP-2) | Gestalterische Abnahme der acht neuen Porträts aus Zahlenheim und der Startseite durch den Game Director | `docs/portraets/lp1-uebersicht.png` |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |

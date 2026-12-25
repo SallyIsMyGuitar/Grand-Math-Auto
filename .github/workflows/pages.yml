@@ -29,7 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read # CI-Läufe und Jobs dieses Commits lesen
+      actions: read # CI-Läufe und Jobs dieses Commits lesen, bisherige Pages-Läufe zählen
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Nur der freigegebene Hauptzweig
         run: |
@@ -47,6 +49,12 @@ jobs:
           node-version-file: .nvmrc
       - name: CI-Gate für genau diesen Commit
         run: node scripts/ci-gate.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # VB-1: Datum des Laufs, ab der zweiten Veröffentlichung des Tages mit Buchstabe (2026.12.25, 2026.12.25-a, …).
+      - name: Version nach Datum bestimmen
+        id: version
+        run: node scripts/spielversion.mjs
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -95,6 +103,14 @@ jobs:
           GMA_ASSET_TESTS_PFLICHT: '1'
       # Regulärer Build (kein --mode e2e); prüft am Ende selbst auf Testschnittstellen.
       - run: npm run build
+        env:
+          GMA_VERSION: ${{ needs.gate.outputs.version }}
+      - name: Version steht im Build
+        run: |
+          test -n "$GMA_VERSION" && grep -rqF -- "$GMA_VERSION" dist/assets || { echo "::error::Version „$GMA_VERSION“ fehlt im Build"; exit 1; }
+          echo "Version: $GMA_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GMA_VERSION: ${{ needs.gate.outputs.version }}
       - name: Kein instrumentiertes Artefakt
         run: |
           node scripts/verify-prod-build.mjs dist
