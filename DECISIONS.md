@@ -2108,3 +2108,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | BU-1 | **Umgesetzt, fachliche Abnahme offen:** Gleichungen aus Texten für Achsenburg, Familie `M08-SAC-01` mit acht Varianten. | `CURRICULUM_ACHSENBURG.md`, Prüfvorlage über `scripts/fachfreigabe.mjs --buch` |
 | BU-2 | **Umgesetzt, fachliche Abnahme offen:** Terme aus Mustern und Texten, Familien `M06-MUS-01` und `M07-MUS-01` mit je sechs Varianten. Einstufung auf Stufe 3 in Zahlenheim: `platten-mit-rand` und `tarif-ab-wann` gelten als vernetzend. | `buchabgleich/muster.ts`, `stufenRecipes.ts` |
 | BU-3 | **Umgesetzt, fachliche Abnahme offen:** Fehler finden in allen vier Welten, fünf Familien `M06-FEH-01`, `M06-FEH-02`, `M07-FEH-01`, `M08-FEH-01`, `M09-FEH-01` mit 26 Varianten. Nach einem Fehler wird folgerichtig weitergerechnet, damit genau eine Zeile falsch ist; „Alle Zeilen sind richtig“ ist immer eine mögliche Antwort. Auf Stufe 3 in Zahlenheim zählen die Varianten als übrige, nicht als vernetzende. | `buchabgleich/fehler.ts`, `zusatzAufgaben.ts`, `zwHelpers.ts` |
+## Ordnerstruktur und Dateien aufräumen (AU, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AU-A1 | Auftrag des Game Directors vom 24.12.2026: „Räume die Ordnerstruktur/Dateien auf.“ Skizze mit Löschliste vorgelegt, Antwort: „go, arbeite wie du empfiehlst“. Drei Pakete: AU-1 löschen, AU-2 zusammenlegen, AU-3 Dokumentation nach `docs/` verschieben und Einträge bis 14.12.2026 ins Archiv. `src/` bleibt unverändert gegliedert. | `CHANGELOG.md` |

@@ -101,7 +101,7 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 |---|---|
 | `GDD.md` | Spielkonzept (Game Design Document) |
 | `WORLD_ZAHLENHEIM.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `OPTIK_ZAHLENHEIM.md` | Spielwelt und Gestaltung Zahlenheim |
-| `MISSIONEN_ZAHLENHEIM.md`, `GENERATOREN_WINKEL_ZUFALL.md`, `INTEGRATION_LEHRKRAEFTE.md` | Lehrkräfte und ihre Aufträge |
+| `MISSIONEN_ZAHLENHEIM.md`, `GENERATOREN_WINKEL_ZUFALL.md` | Lehrkräfte und ihre Aufträge |
 | `SPIELSYSTEM.md`, `PRUEFVORLAGE_SPIELSYSTEM.md`, `PRUEFVORLAGE_SPEZIALMISSIONEN.md` | XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Spezialmissionen |
 | `BELOHNUNGSSPIELE.md` | Zeitfahren und Geschicklichkeitsparcours als XP-Belohnung |
 | `LEBENDIGE_WELT.md`, `GEBAEUDE_INNENRAEUME.md` | Verkehr, Fußgänger, Markt, betretbare Gebäude |
