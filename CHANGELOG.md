@@ -5,6 +5,7 @@
 - `M05-INT-01` und `M05-INT-03`, Niveau 1: keine Null als Zahl, in `M05-INT-03` auch kein Faktor 1 oder −1.
 - `M08-BRG-01` `loesung-ausgeschlossen`: kein Bruch mit dem Zähler 0 mehr.
 - `node scripts/fachfreigabe.mjs <neuer-ordner> --buch` erzeugt die Prüfvorlage dieser Aufgaben.
+
 ## Unveröffentlicht – Musik (TO-2, 25.12.2026)
 - Neu: Titelstück auf dem Startbildschirm und je ein Musikstück in Zahlenheim, Termstadt, Achsenburg und Wurzelburg, eigens für das Spiel geschrieben.
 - Schalter „Musik: an/aus“ neben „Geräusche“. Während der Aufgaben schweigt die Musik.
