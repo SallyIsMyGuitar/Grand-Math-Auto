@@ -44,7 +44,7 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `docs/betrieb
 | Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `docs/welten/LEBENDIGE_WELT.md` 16.6 |
 | Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `docs/welten/LEBENDIGE_WELT.md` 16.7 |
 | iPad-Prüfung TO-1 | Abgenommen am 25.12.2026; noch offen: Geräusche am iPad anhören (Lautstärke, Stummschaltung, Ton nach Bildschirmsperre) | `DECISIONS.md` TO-1 |
-| iPad-Prüfung TO-2 | Abgenommen am 25.12.2026; noch offen: Musik am iPad anhören: Lautstärke im Vergleich zu den Geräuschen, Wechsel zwischen den Welten, Übergang am Stückende | `DECISIONS.md` TO-2 |
+| Abnahme TO-3 | Neue Musik am iPad anhören: Klang der fünf Stücke, Wartezeit bis zum Einsatz, Lautstärke im Vergleich zu den Geräuschen, Wechsel zwischen den Welten, Übergang am Stückende | `DECISIONS.md` TO-3 |
 | Ortsgeräusche | Zug, Traktor, Wasser, Marktplatz und Verkehr haben noch keinen Ton (Z60) | `docs/welten/WORLD_ZAHLENHEIM.md` 15 |
 
 ## Welt 2 Termstadt

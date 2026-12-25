@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Neue Musik im Stil der 90er-Westküste (TO-3, 25.12.2026)
+- Alle fünf Stücke neu geschrieben, jede Welt klingt wie ein eigener Radiosender: Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk bei Nacht.
+- Neue Klangerzeugung in Stereo: Synthesizer- und Slap-Bass, Kontrabass, E-Piano, Klavier, Vibraphon, Orgel, Gitarren, Bläser, Streicher und Schlagzeug, dazu Hall, Echo und Summenkompressor.
+- Die Musik wird im Hintergrund berechnet, das Spiel läuft dabei weiter. Weiterhin keine Musikdateien.
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 5 (BU-5, 25.12.2026)
 - Neue Familien `M05-RUE-01` (rückwärts rechnen mit ganzen Zahlen, Herr Ziffer), `M05-ALT-01` (Fahrplan und Uhrzeit, Frau Maß), `M06-ALT-01` (Packungsvergleich und Rabatte, Herr Komma) und `M07-RUE-01` (Exponent gesucht, verwischte Zahl, Preis erst rauf, dann runter; Termstadt) mit 16 Varianten. Fachlich abgenommen am 25.12.2026 (BU-F1).
 - Drei Tests über alle Familien haben eine höhere Zeitgrenze, weil ihr Umfang mit der Zahl der Familien wächst; geprüft wird unverändert alles.
