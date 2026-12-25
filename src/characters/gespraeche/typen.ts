@@ -11,6 +11,8 @@ export interface Rolle {
 }
 
 export interface WeltGespraeche {
+  /** Alle Texte dieser Welt sind geschrieben: Der Test prüft dann auch Vollständigkeit und Dubletten. */
+  readonly fertig?: true;
   /** Umherlaufende Fußgänger: Person n erhält Rolle n (reihum, wenn es mehr Personen als Rollen gibt). */
   readonly fussgaenger: readonly Rolle[];
   /** Fußballspiel: Sätze reihum über die Spielenden verteilt. */

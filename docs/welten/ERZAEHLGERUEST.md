@@ -61,4 +61,4 @@ Kleine Geschichten entstehen über **mehrere Personen**: Einer vermisst etwas, e
 - `weitere`: Folgesätze für alle mit eigener Begrüßung (Lehrkräfte, Personen in Gebäuden, Marktstände; bei Begebenheiten `beg:<id>`, erst nach dem Erledigen). Die Begrüßung selbst steht wie bisher bei der Figur.
 - Mit Gruppen und Personen mit festem Platz spricht man auch über eine Theke hinweg; Lehrkräfte, Aufträge und Fahrzeuge haben bei ähnlichem Abstand Vorrang.
 - Der Gesprächsstand gilt nur für die Sitzung, der Spielstandscode ist unverändert.
-- `tests/unit/gespraeche.test.ts` prüft für jede Welt Kennungen, Länge, Dubletten und dass jeder Hinweis das Viertel, ein Gebäude oder einen Platz in der Nähe nennt. Eine Welt, deren Texte fertig sind, kommt dort in `FERTIG` und wird dann auch auf Vollständigkeit geprüft.
+- `tests/unit/gespraeche.test.ts` prüft für jede Welt Kennungen, Länge, Dubletten und dass jeder Hinweis das Viertel, ein Gebäude oder einen Platz in der Nähe nennt. Eine Welt, deren Texte fertig sind, setzt `fertig: true` und wird dann auch auf Vollständigkeit geprüft.
