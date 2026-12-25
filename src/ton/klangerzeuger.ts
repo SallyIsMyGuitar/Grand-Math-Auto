@@ -54,7 +54,7 @@ export class Filter {
 }
 
 /** Sägezahn ohne hörbare Spiegelfrequenzen (PolyBLEP); `p` = Phase 0 bis 1, `d` = Phasenschritt. */
-function saege(p: number, d: number): number {
+export function saege(p: number, d: number): number {
   let y = 2 * p - 1;
   if (p < d) {
     const t = p / d;
@@ -96,7 +96,7 @@ export interface Stimme {
   readonly saettigung: number;
 }
 
-export function phrase(s: Stimme, toene: readonly PhrasenTon[], saat: number): Float32Array {
+export function phrase(s: Stimme, toene: readonly PhrasenTon[], saat: number): Float32Array<ArrayBuffer> {
   const letzter = toene[toene.length - 1]!;
   const ende = letzter.ab + letzter.dauer;
   const aus = new Float32Array(ende + Math.round(s.ausklang * RATE * 4));
@@ -175,7 +175,7 @@ export function phrase(s: Stimme, toene: readonly PhrasenTon[], saat: number): F
 }
 
 /** Summe abklingender Teiltöne: `[Vielfaches, Anteil, Abklingzeit in s]`. */
-function teiltoene(hz: number, laenge: number, teile: readonly (readonly [number, number, number])[]): Float32Array {
+export function teiltoene(hz: number, laenge: number, teile: readonly (readonly [number, number, number])[]): Float32Array<ArrayBuffer> {
   const aus = new Float32Array(laenge);
   for (const [vielfaches, anteil, zeit] of teile) {
     const f = hz * vielfaches;
@@ -197,7 +197,7 @@ function teiltoene(hz: number, laenge: number, teile: readonly (readonly [number
 }
 
 /** Weiches An- und Ausblenden gegen Knacken. */
-function huelle(x: Float32Array, dauer: number, anstieg: number, ausklang: number): Float32Array {
+export function huelle(x: Float32Array<ArrayBuffer>, dauer: number, anstieg: number, ausklang: number): Float32Array<ArrayBuffer> {
   const a = Math.max(1, anstieg * RATE);
   const k = Math.exp(-1 / (ausklang * RATE));
   let g = 1;
@@ -210,7 +210,7 @@ function huelle(x: Float32Array, dauer: number, anstieg: number, ausklang: numbe
   return x;
 }
 
-export type Spielweise = (hz: number, dauer: number, laut: number, saat: number) => Float32Array;
+export type Spielweise = (hz: number, dauer: number, laut: number, saat: number) => Float32Array<ArrayBuffer>;
 
 /** Elektrisches Klavier: Frequenzmodulation, bei kräftigem Anschlag heller. */
 export const epiano: Spielweise = (hz, dauer, laut, saat) => {
@@ -281,7 +281,7 @@ export const orgel: Spielweise = (hz, dauer, laut, saat) => {
 };
 
 /** Gezupfte Saite (Karplus-Strong): `hell` 0 bis 1, `daempfung` je Umlauf. */
-function saite(hz: number, laenge: number, laut: number, saat: number, hell: number, daempfung: number): Float32Array {
+export function saite(hz: number, laenge: number, laut: number, saat: number, hell: number, daempfung: number): Float32Array<ArrayBuffer> {
   const aus = new Float32Array(laenge);
   const r = zufall(saat);
   const periode = RATE / hz - 0.5;
@@ -328,7 +328,7 @@ function saite(hz: number, laenge: number, laut: number, saat: number, hell: num
 }
 
 /** Klangkörper: hebt die Mitten und nimmt den schrillen Rand. */
-function koerper(x: Float32Array, hz: number, anteil: number, hoehen: number): Float32Array {
+function koerper(x: Float32Array<ArrayBuffer>, hz: number, anteil: number, hoehen: number): Float32Array<ArrayBuffer> {
   const a = new Filter(hz, 1.4);
   const b = new Filter(hz * 2.1, 1.6);
   const c = new Filter(hoehen, 0.7);
@@ -386,7 +386,7 @@ export const SCHLAGWERK = ['kick', 'kickTief', 'snare', 'snareTrocken', 'clap', 
 export type Schlaginstrument = (typeof SCHLAGWERK)[number];
 
 /** Metallklang der Becken: verstimmte Rechtecke und Rauschen, hoch gefiltert. */
-function becken(dauer: number, tau: number, abHz: number, saat: number, ton: number): Float32Array {
+function becken(dauer: number, tau: number, abHz: number, saat: number, ton: number): Float32Array<ArrayBuffer> {
   const r = zufall(saat);
   const aus = new Float32Array(Math.round(dauer * RATE));
   const f = new Filter(abHz, 0.8);
@@ -403,7 +403,7 @@ function becken(dauer: number, tau: number, abHz: number, saat: number, ton: num
   return huelle(aus, aus.length, 0.0002, 1);
 }
 
-function trommel(dauer: number, von: number, nach: number, fall: number, tau: number, klick: number, saettigung: number, saat: number): Float32Array {
+function trommel(dauer: number, von: number, nach: number, fall: number, tau: number, klick: number, saettigung: number, saat: number): Float32Array<ArrayBuffer> {
   const r = zufall(saat);
   const aus = new Float32Array(Math.round(dauer * RATE));
   let p = 0;
@@ -416,7 +416,7 @@ function trommel(dauer: number, von: number, nach: number, fall: number, tau: nu
   return huelle(aus, aus.length, 0.0006, 1);
 }
 
-function snare(tau: number, ton: number, tonAnteil: number, hell: number, saat: number): Float32Array {
+function snare(tau: number, ton: number, tonAnteil: number, hell: number, saat: number): Float32Array<ArrayBuffer> {
   const r = zufall(saat);
   const aus = new Float32Array(Math.round(tau * 6 * RATE));
   const f = new Filter(hell, 0.6);
@@ -436,7 +436,7 @@ function snare(tau: number, ton: number, tonAnteil: number, hell: number, saat: 
   return huelle(aus, aus.length, 0.0004, 1);
 }
 
-function klatschen(saat: number): Float32Array {
+function klatschen(saat: number): Float32Array<ArrayBuffer> {
   const r = zufall(saat);
   const aus = new Float32Array(Math.round(0.35 * RATE));
   const f = new Filter(1250, 1.3);
@@ -456,13 +456,13 @@ function klatschen(saat: number): Float32Array {
 }
 
 /** Schlag mit Spitzenwert 1; die Lautstärke legt allein das Mischpult fest. */
-export function schlag(art: Schlaginstrument): Float32Array {
+export function schlag(art: Schlaginstrument): Float32Array<ArrayBuffer> {
   const x = rohschlag(art);
   const spitze = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   return x.map((v) => v / spitze);
 }
 
-function rohschlag(art: Schlaginstrument): Float32Array {
+function rohschlag(art: Schlaginstrument): Float32Array<ArrayBuffer> {
   switch (art) {
     case 'kick': return trommel(0.38, 210, 52, 0.028, 0.13, 0.5, 2.2, 3);
     case 'kickTief': return trommel(0.65, 170, 46, 0.035, 0.26, 0.3, 1.8, 5);
