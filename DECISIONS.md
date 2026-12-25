@@ -712,3 +712,8 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | FZ-E3 | Arten je Welt 5, 8, 11, 15; jede Welt behält die Arten der vorigen. Im Verkehr 20, 32, 40, 48 Fahrzeuge, fahrbar 16, 26, 30, 34. Verkehrsfahrzeuge bleiben nicht einsteigbar (L-E3). Kein Feuerwehrauto, weil Rot der Spielfigur vorbehalten bleibt. | `VERKEHR_ANZAHL`, `VERKEHRSMISCHUNG`, `src/world/maps/fahrzeuge.ts` |
 
 **Technische Festlegungen in FZ-2 (keine Konzeptänderung):** Die Zusatzfahrzeuge werden nach der Ausstattung angehängt, dadurch bleiben alle übrigen Kartenteile unverändert. Texturen entstehen nur für Arten, die in der Welt vorkommen. Offene Fahrzeuge (Fahrrad, Motorroller, Cabrio, Quad) fahren nicht im Verkehr, weil auf ihnen nur die Spielfigur gezeichnet wird. Der Pixel-Stil (`?stil=pixel`) erhält keine neuen Atlasbilder. Fahrwerte sind vorläufig.
+
+## Versionen nach Datum (VB, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| VB-1 | Auftrag des Game Directors: Versionen heißen `JJJJ.MM.TT`; bei mehreren Veröffentlichungen an einem Tag kommt `-a`, `-b`, `-c` … dazu. **Ersetzt ST-5** (`1.0.0-rc.1`, geplante Version 1.0.0). **Auslegung von Claude:** Die erste Veröffentlichung des Tages hat keinen Buchstaben, die zweite `-a`. Es zählen der Start des Pages-Laufs in deutscher Zeit und nur erfolgreiche Läufe. Builds ohne Veröffentlichung zeigen „Entwicklung“. Die erzeugten Abnahmevorschauen nennen keine Version mehr. | `scripts/spielversion.mjs`, `pages.yml`, `vite.config.ts`, `docs/betrieb/RELEASE_CHECKLISTE.md` |
