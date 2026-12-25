@@ -18,9 +18,10 @@ Du läufst oder fährst durch eine fiktive Stadt, triffst Lehrkräfte mit eigene
 - **Aufträge:** 3, 5 oder 10 Aufgaben in drei Stufen. Jede Stufe bringt einen Stern, der Stern schaltet die nächste Stufe frei.
 - **Spezialmissionen und Geschichten:** Nach dem ersten Stern führt jede Lehrkraft durch Stadt und Gebäude, mit Navi, Rätseln und einem eigenen Finale. Manche erzählen danach noch eine weitere Geschichte.
 - **Lebendige Städte:** Verkehr mit Ampeln, Fußgänger, Tiere, Märkte, betretbare Gebäude, versteckte Orte und kleine Begebenheiten am Wegrand.
-- **Fahrzeuge:** Autos, Fahrrad und Traktor stehen frei bereit. Zusammenstöße bleiben harmlos.
+- **Fahrzeuge:** Autos, Fahrräder und Traktoren stehen frei bereit, ab Termstadt auch Motorroller, ab Achsenburg Cabrio und Quad, in Wurzelburg Geländewagen und Wohnmobil. Zusammenstöße bleiben harmlos.
 - **Fortschritt:** XP, zehn Ränge, ein Meisterabzeichen je Welt. In Zahlenheim werden mit XP Zeitfahren und ein Geschicklichkeitsparcours freigeschaltet.
-- **Eigene Figur, Musik und Geräusche:** Das Aussehen ist wählbar, Musik und Geräusche lassen sich getrennt abschalten.
+- **Eigene Figur:** Aussehen und Kleidung lassen sich im Ankleidezimmer wählen, einige Teile werden durch Fortschritt freigespielt.
+- **Musik und Geräusche:** beide getrennt abschaltbar.
 
 ## Die vier Welten
 Alle Welten sind von Anfang an offen. Das Grundwissen wächst von Stadt zu Stadt.
