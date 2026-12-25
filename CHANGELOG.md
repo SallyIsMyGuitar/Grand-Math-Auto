@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
+- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
+- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.
