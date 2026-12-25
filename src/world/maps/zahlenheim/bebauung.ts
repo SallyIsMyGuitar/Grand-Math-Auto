@@ -1,4 +1,5 @@
 import type { BuildingStyle, LotSpec, RectSpec, RoofKind } from '../../spec/types';
+import { HAUS_LABELS } from '../../../interiors/haeuser';
 import type { MapKit } from './kit';
 
 /**
@@ -71,6 +72,7 @@ export interface ModuleOptions {
  * des Grundstücks) bleibt Fläche für ein Vorfeld frei (Tankstelle).
  */
 export function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions, footprint?: RectSpec): void {
+  const label = o.label ?? ZWECK_LABELS[lot.id] ?? HAUS_LABELS.get(buildingId(lot.id));
   const style: BuildingStyle = {
     module,
     roof: o.roof,
@@ -81,7 +83,7 @@ export function build(k: MapKit, lot: LotSpec, module: string, o: ModuleOptions,
     ...(o.storeys !== undefined ? { storeys: o.storeys } : {}),
     ...(o.bays !== undefined ? { bays: o.bays } : {}),
     ...(o.features ? { features: [...o.features] } : {}),
-    ...((o.label ?? ZWECK_LABELS[lot.id]) ? { label: o.label ?? ZWECK_LABELS[lot.id] } : {}),
+    ...(label ? { label } : {}),
   };
   k.buildings.push({ id: buildingId(lot.id), lotId: lot.id, typeId: module, rect: { ...(footprint ?? lot.rect) }, style });
 }

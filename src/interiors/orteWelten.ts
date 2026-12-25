@@ -143,6 +143,9 @@ const KOENNEN: Partial<Record<GeneratorId, string>> = {
   ...KOENNEN_TERMSTADT,
 };
 
+/** Auftragstext aus den Generatorfamilien („Rechne mit Größen. Löse Gleichungen.“). */
+export const koennenText = (generators: readonly GeneratorId[]): string => `${generators.map((g) => KOENNEN[g] ?? KOENNEN_7_BIS_9[g] ?? g).join('. ')}.`;
+
 export interface OrtWelt {
   readonly welt: BlockWelt;
   readonly id: string;
@@ -177,7 +180,7 @@ function lies(welt: OrtWelt['welt'], text: string): OrtWelt[] {
       raum,
       person: { id: `npc-${slug}`, ...teile(person) },
       gast: { id: `npc-${slug}-gast`, ...teile(gast) },
-      auftrag: { title, description: `${generators.map((g) => KOENNEN[g] ?? KOENNEN_7_BIS_9[g] ?? g).join('. ')}.`, ...(szene === '-' ? {} : { szene }), generators },
+      auftrag: { title, description: koennenText(generators), ...(szene === '-' ? {} : { szene }), generators },
     };
   });
 }
