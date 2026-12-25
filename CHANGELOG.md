@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 4 (BU-4, 25.12.2026)
+- Neue Familie `M09-ANW-01` mit neun Anwendungen für Wurzelburg: Diagonale einer Öffnung, Steigung in Prozent, Gegenereignis zu „mindestens“ und „höchstens“, Gleichungssystem zum Text, Radumdrehungen, Umweg in Prozent, Chance und Wahrscheinlichkeit, Gewinnschwelle, „mindestens einmal“. Fachliche Abnahme offen.
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 3 (BU-3, 25.12.2026)
 - Neue Familien `M06-FEH-01`, `M06-FEH-02`, `M07-FEH-01`, `M08-FEH-01` und `M09-FEH-01` mit 26 Varianten: In einer Rechnung die fehlerhafte Zeile finden oder unter vier Umformungen die falsche. Etwa jede fünfte Rechnung enthält keinen Fehler. Fachliche Abnahme offen.
 - Auswahlaufgaben können ihre Reihenfolge behalten, wenn die Antworten selbst benannt sind („Zeile 1“).

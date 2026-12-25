@@ -62,6 +62,15 @@ const ZUSATZ: readonly Zusatz[] = [
   ['wurzelburg-herr-unbekannt', 2, 'M09-FEH-01', ['einsetzen-in-gleichung']],
   ['wurzelburg-frau-strahl', 3, 'M09-FEH-01', ['strahlensatz']],
   ['wurzelburg-frau-kreisel', 3, 'M09-FEH-01', ['kreisflaeche']],
+  ['wurzelburg-herr-kathete', 1, 'M09-ANW-01', ['diagonal-durch-die-oeffnung']],
+  ['wurzelburg-herr-gerade', 1, 'M09-ANW-01', ['steigung-in-prozent']],
+  ['wurzelburg-frau-zufall', 1, 'M09-ANW-01', ['gegenereignis-zum-text']],
+  ['wurzelburg-herr-unbekannt', 2, 'M09-ANW-01', ['gleichungssystem-zum-text']],
+  ['wurzelburg-frau-kreisel', 2, 'M09-ANW-01', ['radumdrehungen']],
+  ['wurzelburg-herr-kathete', 2, 'M09-ANW-01', ['umweg-in-prozent']],
+  ['wurzelburg-frau-zufall', 2, 'M09-ANW-01', ['chance-und-wahrscheinlichkeit']],
+  ['wurzelburg-herr-gerade', 3, 'M09-ANW-01', ['gewinn-ab-wann']],
+  ['wurzelburg-frau-zufall', 3, 'M09-ANW-01', ['mindestens-einmal']],
 ];
 
 /** Zusätzliche Pooleinträge eines Lehrkraft-Auftrags; leer, wenn es keine gibt. */

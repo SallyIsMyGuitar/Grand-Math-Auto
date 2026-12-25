@@ -37,6 +37,11 @@ const FAMILIEN: Record<string, readonly [string[], string[], string[]]> = {
   ],
   'M07-FEH-01': [['falsche-potenzregel', 'falsche-termumformung'], ['gleichung-mit-minusklammer'], ['ungleichung-umformen']],
   'M08-FEH-01': [['minusklammer', 'summe-mal-summe'], ['binomische-formel'], ['bruchgleichung', 'gleichung-mit-quadrat']],
+  'M09-ANW-01': [
+    ['diagonal-durch-die-oeffnung', 'gegenereignis-zum-text', 'steigung-in-prozent'],
+    ['chance-und-wahrscheinlichkeit', 'gleichungssystem-zum-text', 'radumdrehungen', 'umweg-in-prozent'],
+    ['gewinn-ab-wann', 'mindestens-einmal'],
+  ],
   'M09-FEH-01': [['kathete-berechnen'], ['einsetzen-in-gleichung', 'falsche-wurzelumformung'], ['kreisflaeche', 'strahlensatz']],
 };
 const N = 300;
@@ -44,7 +49,7 @@ const staebchen = (p: Record<string, unknown>, n: number): number => ({ Quadrate
 
 type P = Record<string, number>;
 /** Probe am Text: Der erwartete Wert x erfüllt die beschriebene Situation. */
-const PROBE: Record<string, (p: P, x: number) => boolean> = {
+const PROBE: Record<string, (p: P, x: number, zweiter?: number) => boolean> = {
   'zahlenraetsel-loesen': (p, x) => p['a']! * x - p['b']! === x + p['c']!,
   'quadrat-veraendert': (p, x) => (x + p['a']!) * (x - p['b']!) - x * x === p['d']! && x > p['b']!,
   'mischung-auffuellen': (p, x) => (p['s']! + x) * p['q']! === p['p']! * p['w']! && p['s']! > 0 && x > 0,
@@ -58,7 +63,23 @@ const PROBE: Record<string, (p: P, x: number) => boolean> = {
   zahlentrick: (p, x) => [0, 1, 17].every((n) => (n + p['a']!) * p['k']! - p['k']! * n - p['c']! === x),
   'groesste-figur': (p, x) => p['je']! * x + p['fest']! <= p['s']! && p['je']! * (x + 1) + p['fest']! > p['s']!,
   'zahlentrick-umkehren': (p, x) => (x + p['a']!) * p['k']! - x === p['e'],
+  'diagonal-durch-die-oeffnung': (p, x) => p['a']! ** 2 + p['b']! ** 2 === x * x,
+  'steigung-in-prozent': (p, x) => x * p['d']! === 100 * p['h']!,
+  radumdrehungen: (p, x) => x * 22 * p['d']! === 7 * 100 * p['s']!,
+  'umweg-in-prozent': (p, mehr, prozent = NaN) => (p['a']! + p['b']! - mehr) ** 2 === p['a']! ** 2 + p['b']! ** 2 && mehr * 100 === prozent * (p['a']! + p['b']! - mehr),
+  'chance-und-wahrscheinlichkeit': (p, x) => Math.abs(x / (1 - x) - p['a']! / p['b']!) < 1e-9,
+  'gewinn-ab-wann': (p, x) => p['p']! * x > p['v']! * x + p['f']! && p['p']! * (x - 1) <= p['v']! * (x - 1) + p['f']!,
+  // Alle gleich wahrscheinlichen Drehfolgen auszählen; die Felder 0 bis k − 1 gewinnen.
+  'mindestens-einmal': (p, x) => {
+    const alle = Array.from({ length: p['d']! ** p['n']! }, (_, i) => Array.from({ length: p['n']! }, (_x, j) => Math.floor(i / p['d']! ** j) % p['d']!));
+    return Math.abs(alle.filter((f) => f.some((feld) => feld < p['k']!)).length / alle.length - x) < 1e-9;
+  },
   'raetsel-mit-quadraten': (p, x) => (x + p['a']!) ** 2 === x * x + p['d']!,
+};
+
+const zweitesFeld = (t: MathTask): number | undefined => {
+  const w = t.eingabe?.art === 'felder' ? t.eingabe.werte[1] : undefined;
+  return w && w.n / w.d;
 };
 
 const formeln = (t: MathTask): string[] =>
@@ -76,7 +97,7 @@ describe.each(Object.entries(FAMILIEN))('%s', (id, stufen) => {
       for (const f of formeln(t)) katex.renderToString(f, { throwOnError: true, strict: 'ignore' });
       expect(validateTaskAnswer(typedRaw(t), t).state, `${t.variant} ${t.seed}`).toBe('correct');
       if (t.choices) expect(new Set(t.choices.map((c) => c.formula ?? c.text)).size).toBeGreaterThanOrEqual(3);
-      else expect(PROBE[t.variant]!(t.params as P, t.expected.n / t.expected.d), `${t.variant} ${t.seed}`).toBe(true);
+      else expect(PROBE[t.variant]!(t.params as P, t.expected.n / t.expected.d, zweitesFeld(t)), `${t.variant} ${t.seed}`).toBe(true);
     }
     expect([...varianten].sort()).toEqual(stufen[level - 1]);
   });
@@ -234,5 +255,37 @@ describe('Fehler finden (BU-3): jede Zeile unabhängig nachgerechnet', () => {
       }
     }
     expect(gesehen).toBeGreaterThan(400);
+  });
+});
+
+describe('Anwendungen (BU-4)', () => {
+  it('Gegenereignis: nur die richtige Option ergänzt E zu allen Anzahlen', () => {
+    const menge = (text: string, n: number): string => {
+      const [, wort, zahl] = /(mindestens|höchstens|genau|mehr als|weniger als) (\d+)/.exec(text)!;
+      const k = Number(zahl);
+      const passt = { mindestens: (i: number) => i >= k, höchstens: (i: number) => i <= k, genau: (i: number) => i === k, 'mehr als': (i: number) => i > k, 'weniger als': (i: number) => i < k }[wort!]!;
+      return Array.from({ length: n + 1 }, (_, i) => (passt(i) ? '1' : '0')).join('');
+    };
+    for (let s = 0; s < N; s++) {
+      const t = generateTask('M09-ANW-01', 1, `e-${s}`);
+      if (t.variant !== 'gegenereignis-zum-text') continue;
+      const n = t.params['n'] as number;
+      const gegen = menge(/E: „(.*?)“/.exec(t.prompt)![1]!, n).replace(/./g, (c) => (c === '1' ? '0' : '1'));
+      for (const o of t.choices!) expect(menge(o.text, n) === gegen, `${t.seed} ${o.text}`).toBe(o.id === t.expectedChoiceId);
+    }
+  });
+
+  it('Gleichungssystem: nur das richtige System hat die Anzahlen als Lösung', () => {
+    for (let s = 0; s < N; s++) {
+      const t = generateTask('M09-ANW-01', 2, `l-${s}`);
+      if (t.variant !== 'gleichungssystem-zum-text') continue;
+      const { x, y } = t.params as { x: number; y: number };
+      for (const o of t.choices!) {
+        const zeilen = o.formula!.replace(/\\(begin|end)\{aligned\}/g, '').split('\\\\');
+        const loest = zeilen.every((zeile) => { const [l, re] = zeile.split('&=') as [string, string]; return Math.abs(texWert(l, { x, y }) - texWert(re, { x, y })) < 1e-9; });
+        expect(zeilen).toHaveLength(2);
+        expect(loest, `${t.seed} ${o.formula}`).toBe(o.id === t.expectedChoiceId);
+      }
+    }
   });
 });

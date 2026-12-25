@@ -200,6 +200,7 @@ Aufgaben aus dem Buchabgleich (BU), **fachliche Abnahme offen**, ebenfalls über
 
 | Familie | Inhalt | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
+| `M09-ANW-01` | Anwendungen | diagonal-durch-die-oeffnung, gegenereignis-zum-text, steigung-in-prozent | chance-und-wahrscheinlichkeit, gleichungssystem-zum-text, radumdrehungen, umweg-in-prozent | gewinn-ab-wann, mindestens-einmal |
 | `M09-FEH-01` | Fehler finden | kathete-berechnen | einsetzen-in-gleichung, falsche-wurzelumformung | kreisflaeche, strahlensatz |
 
 Nicht enthalten: EZ9-02 (Ähnlichkeit, nur Gruppe I) und das freie Zeichnen von Graphen. Weitere Aufgaben der Lehrkräfte stammen aus Familien der Jahrgangsstufen 7 und 8 (`src/missions/welten34Recipes.ts`). Lehrkräfte, Personen und Rätselorte in Wurzelburg stellen keine Aufgaben aus Familien der Jahrgangsstufen 5 und 6 (NW-E1, NW-E2).
