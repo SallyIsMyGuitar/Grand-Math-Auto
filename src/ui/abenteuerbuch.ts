@@ -28,8 +28,8 @@ import { portraitFor } from './portraits';
 import { spezialmissionen } from '../missions/spezialKatalog';
 import { spezialmissionenWelten } from '../missions/spezialWelten';
 import { geschichten } from '../missions/geschichten';
-import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL, BELOHNUNGSSPIELE, MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
-import { belohnungsspiel } from '../belohnung/katalog';
+import { BELOHNUNG_AB_XP, BELOHNUNG_TITEL,  MEDAILLE_NAME, belohnungFrei, medailleVon } from '../progress';
+import { SPIELE_JE_WELT } from '../belohnung/katalog';
 import { WELT_IDS, WELT_NAMEN, type WeltId } from '../world/welten';
 
 export type BuchReiter = 'uebersicht' | 'lehrkraefte' | 'orte' | 'karte' | 'auszeichnungen';
@@ -354,16 +354,24 @@ export class Abenteuerbuch {
       // BE-4, IM-4: kleine Begebenheiten der sichtbaren Welten; noch nicht erlebte ohne Titel (Überraschung).
       ...this.begebenheiten(s),
       // BS-E1: Belohnungsspiele mit bester Medaille; gesperrte mit Freischaltgrenze.
-      el('h3', { text: 'Belohnungsspiele' }),
-      el('ul', { class: 'buch-zahlen', 'data-testid': 'buch-belohnung' }, ...BELOHNUNGSSPIELE.map((id) => {
+      ...this.belohnungen(s),
+    ];
+  }
+
+  /** Belohnungsspiele der sichtbaren Welten (BS-2), je Welt eine Liste. */
+  private belohnungen(s: ProgressState): Node[] {
+    const welten = this.welten(s).filter((w) => SPIELE_JE_WELT[w].length > 0);
+    return welten.flatMap((w) => [
+      el('h3', { text: welten.length > 1 ? `Belohnungsspiele ${WELT_NAMEN[w]}` : 'Belohnungsspiele' }),
+      el('ul', { class: 'buch-zahlen', 'data-testid': w === 'zahlenheim' ? 'buch-belohnung' : `buch-belohnung-${w}` }, ...SPIELE_JE_WELT[w].map(({ id, ort }) => {
         const m = medailleVon(s, id);
         const frei = belohnungFrei(s.xp, id);
         const text = !frei
           ? `○ ${BELOHNUNG_TITEL[id]}: freigeschaltet ab Rang „${rankFor(BELOHNUNG_AB_XP[id]).titel}“`
-          : `${m ? '★' : '○'} ${BELOHNUNG_TITEL[id]}: ${m ? MEDAILLE_NAME[m] : 'noch keine Medaille'} · Start: ${belohnungsspiel(id)?.ort ?? ''}`;
+          : `${m ? '★' : '○'} ${BELOHNUNG_TITEL[id]}: ${m ? MEDAILLE_NAME[m] : 'noch keine Medaille'} · Start: ${ort}`;
         return el('li', { 'data-spiel': id, 'data-medaille': String(m ?? 0), 'data-frei': frei ? 'ja' : 'nein', text });
       })),
-    ];
+    ]);
   }
 
   destroy(): void {

@@ -47,3 +47,12 @@ Version 3 hängt an die 84 Nutzbits der Version 2 einen Block „Begebenheiten�
 ## 6. Offen
 - iPad-Test: Rückwärtseinparken mit Joystick und L-Taste, Zeitmarken mit Verkehr.
 - Abnahme der Texte und Zeitmarken durch den Game Director.
+
+## 7. Spiele der Welten 2 bis 4 (BS-2, 25.12.2026)
+Gemeinsamer Unterbau für eigene Spielarten; die Spiele selbst stehen in den Abschnitten der Welten.
+- **Eigenschaften wie in Zahlenheim:** freiwillig, ohne XP, Bronze/Silber/Gold, beste Medaille im Spielstandscode (Version 6, vier Plätze je Welt), Bestleistung nur für die Sitzung, Start beim Streckenposten, Abbruch im Menü.
+- **Zu Fuß oder mit Fahrzeug:** `fahrzeug: null` ist ein Spiel zu Fuß; Einsteigen oder ein Gebäude betreten bricht es ab.
+- **Schnittstelle:** `src/belohnung/spielart.ts` (`EigenesSpiel`, `EigenerLauf`). Ein Spiel liefert Regelzeilen, Starttext und mit `neuerLauf` den Ablauf: Ziele für Minimap und Entdeckerkarte, Anzeigezeile und Meldungen (Geräusch, Einblendung, Ende).
+- **Ablage:** Daten und Ablauf unter `src/belohnung/<welt>/`, Darstellung unter `src/scenes/belohnung/<welt>.ts`. Eingetragen wird ein Spiel in der Liste seiner Welt (`<WELT>_SPIELE`, `<WELT>_ANSICHTEN`).
+- **Freischaltung:** Eingeblendet werden nur Spiele der Welt, in der man gerade ist. Das Abenteuerbuch führt die Spiele je Welt.
+- **Tests:** `tests/unit/belohnung-eigen.test.ts` prüft Schnittstelle, Posten und Startplätze aller eingetragenen Spiele.
