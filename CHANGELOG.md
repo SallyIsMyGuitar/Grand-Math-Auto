@@ -4,6 +4,12 @@
 - Gelöscht (abrufbar über die Git-Historie, Stand `38014c2`): 104 Zwischenstand-Bilder unter `docs/zahlenheim/` (11,6 MB), das umgesetzte Konzept `INTEGRATION_LEHRKRAEFTE.md` und die Hilfsskripte `overlay-review-screenshots`, `zahlenheim-screenshots` und `zahlenheim-fahrt` samt `scripts/lib/fahrt-statistik.mjs` und dessen Unit-Test. Ältere Einträge nennen diese Dateien weiterhin.
 - Gültige Regeln aus dem Konzept stehen jetzt in `WORLD_ZAHLENHEIM.md` 6. Am Spiel ändert sich nichts.
 
+## Unveröffentlicht – Geräusche (TO-1, 25.12.2026)
+- Neu: Schritte draußen und drinnen, Türen, Ein- und Aussteigen, Fahrradklingel, Motor nach Fahrzeugart und Tempo, Zusammenstoß, gelegentliche Vogelrufe, Tippen auf Schaltflächen, Ansprechen, richtige Lösung, Fund und Etappe, neuer Ort, Stern, geschaffter Auftrag, Rang und Abzeichen.
+- Schalter „Geräusche: an/aus“ auf dem Startbildschirm und im Menü; die Einstellung gilt für den Tab.
+- Die Klänge werden im Browser berechnet: keine Klangdateien, keine zusätzliche Ladezeit. Der Ton beginnt nach der ersten Berührung und ruht, wenn die Seite im Hintergrund ist.
+- E2E-Build: Ton nur mit `?ton=an`.
+
 ## Unveröffentlicht – Code aufgeräumt (EF-3, 25.12.2026)
 - Die Zeichenfunktionen der Kulissen, Tiere, Wahrzeichen und Fahrzeuge nutzen gemeinsame Grundformen statt eigener Kopien; das Aussehen ist unverändert.
 - 18 Aufgabenszenen entfernt, die nur Wurzelburg verwendet hatte und die seit `katalogWurzelburg.ts` niemand mehr nutzt. Aufgaben im Spiel ändern sich nicht.
