@@ -453,7 +453,7 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
         continue;
       }
       // Familien der Jahrgangsstufe 7 (W2-5, Termstadt) und des Grundwissenskatalogs (GK, AF19c, Ergänzungen) ebenso.
-      if (/^M0[789]-|-(GW|BEG|ERG)-/.test(generator.generatorId)) {
+      if (/^M0[789]-|-(GW|BEG|ERG|MUS|FEH|RUE|ALT)-/.test(generator.generatorId)) {
         continue;
       }
       familien += 1;
@@ -475,7 +475,9 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     // bis AN-E6 genannten Familien und Niveaus unterscheiden (alle Familien × 3 Niveaus × 200 Seeds gegen main verglichen).
     // Seit FA-1 (Schreibweisen und Textkorrekturen, vorher 941b3e72…3fe5f5) neu berechnet; nachgewiesen ist, dass sich die
     // Parameter nur in den Varianten unterscheiden, die FF-E2 in DECISIONS.md nennt (alle Familien × 3 Niveaus × 150 Seeds).
-    expect(hash.digest('hex')).toBe('2954cb9d9a5d2a9425ebbca7553e1f964494bb75c18ab8cd73a7dad185d4b17f');
+    // Seit BU-E2 (ohne Null und Faktor ±1, vorher 2954cb9d…4b17f) neu berechnet; nachgewiesen ist, dass sich von diesen Familien
+    // nur M05-INT-01 (10 von 200 Seeds) und M05-INT-03, jeweils Niveau 1, unterscheiden (alle Familien × 3 Niveaus × 200 Seeds).
+    expect(hash.digest('hex')).toBe('7dbd99f79533e463be19320a6f006a33d5b64052b047e3885e762110d2aac36e');
   });
 });
 

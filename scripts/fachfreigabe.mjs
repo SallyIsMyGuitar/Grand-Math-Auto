@@ -1,7 +1,8 @@
 // FA-1: Erzeugt die Prüfvorlagen für die fachliche Freigabe (HTML und PDF) in einen NEU anzulegenden Ordner:
 // eine Vorlage je Welt (jede Aufgabenvariante einmal) und die Abnahmevorlage für Q01–Q18.
 // Mit --neu entsteht nur die Vorlage der Begründungen und Ergänzungen (LA-2, LA-3).
-// Aufruf: node scripts/fachfreigabe.mjs <neuer-ausgabeordner> [--neu]   (Chromium optional über GMA_CHROMIUM_PATH)
+// Mit --buch entsteht nur die Vorlage der Aufgaben aus dem Buchabgleich (BU).
+// Aufruf: node scripts/fachfreigabe.mjs <neuer-ausgabeordner> [--neu | --buch]   (Chromium optional über GMA_CHROMIUM_PATH)
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,7 @@ import { chromium } from 'playwright';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.argv[2];
 if (!out || existsSync(resolve(out)) || resolve(out).startsWith(join(root, 'src'))) {
-  console.error('Aufruf: node scripts/fachfreigabe.mjs <neuer-ausgabeordner> [--neu] (darf noch nicht existieren, nicht in src/)');
+  console.error('Aufruf: node scripts/fachfreigabe.mjs <neuer-ausgabeordner> [--neu | --buch] (darf noch nicht existieren, nicht in src/)');
   process.exit(2);
 }
 const outDir = resolve(out);
@@ -31,9 +32,9 @@ try {
   cpSync(join(root, 'node_modules/katex/dist/katex.min.css'), join(outDir, 'katex/katex.min.css'));
   cpSync(join(root, 'node_modules/katex/dist/fonts'), join(outDir, 'katex/fonts'), { recursive: true });
   const opt = { katexCss: 'katex/katex.min.css', date: new Date().toISOString().slice(0, 10) };
-  const nurNeu = process.argv.includes('--neu');
-  const seiten = nurNeu ? [] : [['abnahme-q01-q18', sheet.renderBefunde(opt)]];
-  for (const w of nurNeu ? [sheet.NEU] : sheet.WELTEN) seiten.push([`freigabe-${w.id}`, sheet.renderBestand(w.titel, sheet.bestand(w.muster), lehrkraefte, opt)]);
+  const teil = process.argv.includes('--neu') ? sheet.NEU : process.argv.includes('--buch') ? sheet.BUCH : null;
+  const seiten = teil ? [] : [['abnahme-q01-q18', sheet.renderBefunde(opt)]];
+  for (const w of teil ? [teil] : sheet.WELTEN) seiten.push([`freigabe-${w.id}`, sheet.renderBestand(w.titel, sheet.bestand(w.muster), lehrkraefte, opt)]);
   const exe = process.env.GMA_CHROMIUM_PATH;
   const browser = await chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : {});
   for (const [name, html] of seiten) {

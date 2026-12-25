@@ -29,20 +29,14 @@ function level1Task(request: GeneratorRequest): OpTask {
   const rand = createRandom(`${GENERATOR_ID}|L1|${request.seed}`);
   const op: '+' | '-' = rand.bool() ? '+' : '-';
   const signCombo = rand.int(0, 3);
-  const magnitude = (allowZero: boolean): number => {
-    const v = rand.int(0, 20);
-    if (v === 0 && !allowZero) {
-      return 7;
-    }
-    return v;
-  };
-  const a = signCombo === 0 || signCombo === 2 ? magnitude(true) : -magnitude(false);
-  const b = signCombo === 1 || signCombo === 2 ? magnitude(true) : -magnitude(false);
-  if (a >= 0 && b >= 0) {
+  // Keine Null als Zahl: „+ 0“ und „0 − …“ verlangen keinen Rechenschritt (BU-E2).
+  const magnitude = (): number => rand.int(0, 20) || 7;
+  const a = signCombo === 0 || signCombo === 2 ? magnitude() : -magnitude();
+  const b = signCombo === 1 || signCombo === 2 ? magnitude() : -magnitude();
+  if (a > 0 && b > 0) {
     // Zwei natürliche Zahlen: nur als Differenz mit kleinerem Minuenden (sonst reiner Grundschulstoff, AN-E2).
     const [klein, gross] = a < b ? [a, b] : [b, a];
-    const subtrahend = gross === 0 ? 7 : gross;
-    return { values: [klein, subtrahend], ops: ['-'], result: klein - subtrahend };
+    return { values: [klein, gross], ops: ['-'], result: klein - gross };
   }
   return { values: [a, b], ops: [op], result: evalChain([a, b], [op]) };
 }

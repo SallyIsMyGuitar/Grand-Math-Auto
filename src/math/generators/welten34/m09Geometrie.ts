@@ -94,7 +94,7 @@ export const m09str01 = familie('M09-STR-01', 'RS-M9-LB2', 9, [
 ]);
 
 /** V- oder X-Figur mit Zentrum Z; `k` ist das (vorzeichenbehaftete) Verhältnis der Strahlabschnitte. */
-function strahlenfigur(k: number, a: number, b: number): GeoSkizzeFigure {
+export function strahlenfigur(k: number, a: number, b: number): GeoSkizzeFigure {
   const w1 = (18 * Math.PI) / 180;
   const w2 = (62 * Math.PI) / 180;
   const A = [a * Math.cos(w1), a * Math.sin(w1)] as const;

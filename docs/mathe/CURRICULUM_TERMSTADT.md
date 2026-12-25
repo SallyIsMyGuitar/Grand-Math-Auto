@@ -166,6 +166,8 @@ Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden
 
 Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der passenden Lehrkraft zugeordnet (LA-F1, `src/missions/zusatzAufgaben.ts`): `M07-BEG-01` (Begründungen vervollständigen: GW7-01, 16 bis 18, 22, 29, 36) und `M07-ERG-01` (Hyperbelast erkennen, Ortsbereich zum Bild, Umkreis und Inkreis, Punkt im Ortsbereich: GW7-19 bis 22, 36, 37).
 
+Aufgaben aus dem Buchabgleich (BU), fachlich abgenommen (BU-F1), ebenso zugeordnet: `M07-MUS-01` (Terme aus Mustern und Texten, Lernbereich 4), `M07-FEH-01` (Fehler finden: Potenzen, Terme, Gleichungen, Ungleichungen) und `M07-RUE-01` (Rückwärts rechnen: Exponent gesucht, verwischte Zahl, zwei Preisänderungen).
+
 Jede Familie hat die Generatorniveaus 1 bis 3. Die Aufgaben aller Familien sind fachlich freigegeben (FF-F4), die Katalogzeilen mit LA-F1; die Prüfvorlagen erzeugt `scripts/pruefvorlage.mjs`.
 
 | Generator-ID | Inhalt | Lehrkraft | Kompetenzen |

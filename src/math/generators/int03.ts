@@ -43,10 +43,11 @@ function generate(request: GeneratorRequest): MathTask {
   const rand = createRandom(`${GENERATOR_ID}|L${level}|${request.seed}`);
 
   if (level === 1) {
-    // Zwei Operationen, Punkt vor Strich: a ± b · c (b, c ≠ 0 unterschiedlich).
-    const a = rand.int(-15, 15);
-    const b = nonZeroInt((min, max) => rand.int(min, max), -9, 9);
-    const c = nonZeroInt((min, max) => rand.int(min, max), -9, 9);
+    // Zwei Operationen, Punkt vor Strich: a ± b · c; ohne „0 + …“ und ohne Faktor 1 oder −1 (BU-E2).
+    const betrag = (min: number, max: number): number => rand.int(min, max) * (rand.bool() ? 1 : -1);
+    const a = betrag(1, 15);
+    const b = betrag(2, 9);
+    const c = betrag(2, 9);
     const op: '+' | '-' = rand.bool() ? '+' : '-';
     const product = b * c;
     const result = op === '+' ? a + product : a - product;

@@ -33,7 +33,7 @@ const ERWARTETE_VARIANTEN: Record<number, string[]> = {
 
 /** Basis-Fingerprints von Teil A (gegenüber Teil A unverändert lassen) und Teil B selbst. */
 const FINGERPRINT_BASIS_B: readonly (readonly [string, 1 | 2 | 3, string, string])[] = [
-  ['M06-ALG-01', 1, 'a', 'B3F98E609BD10EFC'], // MB-5 (Q07): Grundmenge im Aufgabentext; vorher 18638A4138E1BD84; FA-1 (Schreibweisen): vorher AE6A33C9F97753E5
+  ['M06-ALG-01', 1, 'a', 'B3F98E609BD10EFC'], // MB-5 (Q07): Grundmenge im Aufgabentext; vorher 18638A4145E1BD84; FA-1 (Schreibweisen): vorher AE6A33C9F97753E5
   ['M06-ALG-01', 2, 'b', 'BDE234A75AE56452'], // AN-E5: Stückpreise mit 50 ct; vorher 811D9D42F0A75192; FA-1 (Schreibweisen): vorher 59D74B417E631020
   ['M06-ALG-01', 3, 'c', 'FCB2C6C3C61D5A98'], // FA-1 (Schreibweisen): vorher C1B8299AC056D277
   ['M06-ALG-02', 1, 'd', 'C5BAA606A554011E'],
@@ -441,8 +441,8 @@ function pruefeInstanz(task: MathTask): string[] {
 }
 
 describe('Registry', () => {
-  it('enthält 137 Familien; M06-ALG-03 ist registriert (RS-M6-LB5, Jg. 6)', () => {
-    expect(generators).toHaveLength(137); // 5 Begründungen (AF19c) und 3 Ergänzungen (LA-1), 32 aus GK-2 bis GK-6, 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3, M06-FRAC-03 aus MS-5, 22 aus W2-5, 34 aus W3-4 und W4-4
+  it('enthält 150 Familien; M06-ALG-03 ist registriert (RS-M6-LB5, Jg. 6)', () => {
+    expect(generators).toHaveLength(150); // 13 aus BU-1 bis BU-5, 5 Begründungen (AF19c) und 3 Ergänzungen (LA-1), 32 aus GK-2 bis GK-6, 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3, M06-FRAC-03 aus MS-5, 22 aus W2-5, 34 aus W3-4 und W4-4
     const ids = generators.map((g) => g.generatorId);
     expect(ids.slice(21, 22)).toEqual([ALG3_ID]);
     const g = getGenerator(ALG3_ID);

@@ -662,7 +662,8 @@ export const m08brg01 = familie('M08-BRG-01', 'RS-M8-LB4', 8, [
     'loesung-ausgeschlossen': (r) => {
       const [n, a] = [ungleichNull(r, 7), r.int(2, 6)];
       const aus = r.bool();
-      const x = aus ? n : n + r.pick([-2, -1, 1, 2]);
+      // x ≠ 0, sonst steht rechts ein Bruch mit dem Zähler 0 (BU-E2).
+      const x = aus ? n : n + r.pick([-2, -1, 1, 2].filter((d) => n + d !== 0));
       return {
         params: { n, a, x },
         text: 'Bestimme die Lösungsmenge der Bruchgleichung (Grundmenge ℚ).',

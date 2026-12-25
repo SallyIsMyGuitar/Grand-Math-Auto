@@ -548,8 +548,8 @@ function pruefeTermZuordnung(task: MathTask): string[] {
 }
 
 describe('Registry der Terme-Familien', () => {
-  it('enthält 137 Familien; ALG-01 und ALG-02 sind registriert (RS-M6-LB5, Jg. 6)', () => {
-    expect(generators).toHaveLength(137); // 5 Begründungen (AF19c) und 3 Ergänzungen (LA-1), 32 aus GK-2 bis GK-6, 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3, M06-FRAC-03 aus MS-5, 22 aus W2-5, 34 aus W3-4 und W4-4
+  it('enthält 150 Familien; ALG-01 und ALG-02 sind registriert (RS-M6-LB5, Jg. 6)', () => {
+    expect(generators).toHaveLength(150); // 13 aus BU-1 bis BU-5, 5 Begründungen (AF19c) und 3 Ergänzungen (LA-1), 32 aus GK-2 bis GK-6, 25 aus P2.2.1 bis P2.2.5, 15 aus ZW-1 bis ZW-3, M06-FRAC-03 aus MS-5, 22 aus W2-5, 34 aus W3-4 und W4-4
     const ids = generators.map((g) => g.generatorId);
     expect(ids.slice(19, 21)).toEqual([...ALG_IDS]);
     for (const id of ALG_IDS) {

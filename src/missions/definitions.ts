@@ -44,7 +44,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M06-FRAC-01', 'M06-FRAC-02',
-        'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04',
+        'M06-GW-01', 'M06-GW-02', 'M06-GW-03', 'M06-GW-04', 'M06-FEH-01',
       ],
       1,
     ),
@@ -65,7 +65,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M05-INT-01', 'M05-INT-02', 'M05-INT-03',
-        'M05-GW-01', 'M05-GW-02', 'M05-GW-03', 'M05-GW-04', 'M05-GW-05', 'M05-GW-06', 'M05-GW-07',
+        'M05-GW-01', 'M05-GW-02', 'M05-GW-03', 'M05-GW-04', 'M05-GW-05', 'M05-GW-06', 'M05-GW-07', 'M05-RUE-01',
       ],
       1,
     ),
@@ -84,7 +84,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M05-GRO-01', 'M05-GRO-02', 'M05-GRO-03', 'M05-GRO-04',
-        'M05-GW-09', 'M05-GW-10',
+        'M05-GW-09', 'M05-GW-10', 'M05-ALT-01',
       ],
       1,
     ),
@@ -103,7 +103,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M05-GEO-01', 'M05-GEO-02', 'M05-GEO-03', 'M06-GEO-01', 'M06-GEO-02', 'M06-GEO-03', 'M06-GEO-04', 'M06-GEO-05', 'M06-GEO-06',
-        'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14',
+        'M05-GW-08', 'M05-GW-13', 'M06-GW-12', 'M06-GW-13', 'M06-GW-14', 'M06-FEH-02',
       ],
       1,
     ),
@@ -122,7 +122,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M06-PROP-01', 'M06-PROP-02', 'M06-PROP-03', 'M05-GRO-05',
-        'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11', 'M06-BEG-02',
+        'M06-GW-05', 'M06-GW-06', 'M06-GW-07', 'M06-GW-08', 'M06-GW-09', 'M06-GW-10', 'M06-GW-11', 'M06-BEG-02', 'M06-ALT-01',
       ],
       1,
     ),
@@ -141,7 +141,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     pool: recipeEntries(
       [
         'M06-ALG-01', 'M06-ALG-02', 'M06-ALG-03',
-        'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01',
+        'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01', 'M06-MUS-01',
       ],
       1,
     ),

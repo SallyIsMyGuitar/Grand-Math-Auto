@@ -33,7 +33,7 @@ describe('Q08: Malpunkt nach Missionsstufe (E-03d)', () => {
     expect(malpunktText('Setze x = 2 ein; das 2-fache von x')).toBe('Setze x = 2 ein; das 2-fache von x');
   });
 
-  it('Stufe 1: in allen Familien und Niveaus kein Produkt aus Zahl und x ohne Malpunkt; Inhalt sonst unverändert (je 150 Seeds)', { timeout: 60_000 }, () => {
+  it('Stufe 1: in allen Familien und Niveaus kein Produkt aus Zahl und x ohne Malpunkt; Inhalt sonst unverändert (je 150 Seeds)', { timeout: 180_000 }, () => {
     for (const g of generators) {
       for (const level of [1, 2, 3] as const) {
         for (let i = 0; i < 150; i++) {

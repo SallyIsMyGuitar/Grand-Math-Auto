@@ -19,6 +19,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M05-GW-05': ['produkt-geschickt', 'rechnen-mit-null', 'summe-geschickt'],
       'M05-GW-06': ['betrag', 'gegenzahl', 'punkt-ablesen'],
       'M05-GW-07': ['klammer-aufloesen', 'vorzeichen-oder-rechenzeichen'],
+      'M05-RUE-01': ['aenderung-gesucht', 'ausgangszahl'],
     },
   },
   'frau-mass-s1': {
@@ -30,6 +31,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M05-GRO-04': ['wirkliche-laenge', 'zeichnungslaenge'],
       'M05-GW-09': ['dezi-und-zentiliter', 'jahre-und-tage'],
       'M05-GW-10': ['groesse-schaetzen'],
+      'M05-ALT-01': ['dauer-am-fahrplan'],
     },
   },
   'frau-kubik-s1': {
@@ -49,6 +51,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GW-12': ['liter-und-raummass', 'raumeinheiten-einfach'],
       'M06-GW-13': ['volumen-quader', 'volumen-wuerfel'],
       'M06-GW-14': ['mittellinie-berechnen'],
+      'M06-FEH-02': ['dreiecksflaeche', 'umfang-des-rechtecks'],
     },
   },
   'herr-komma-s1': {
@@ -66,6 +69,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GW-10': ['dezimalprozent-in-dezimalzahl', 'dezimalzahl-in-prozent'],
       'M06-GW-11': ['fuellgraph-einfach', 'preisstaffel'],
       'M06-BEG-02': ['nicht-quotientengleich', 'quotientengleich'],
+      'M06-ALT-01': ['guenstigere-packung'],
     },
   },
   'herr-unbekannt-s1': {
@@ -84,6 +88,7 @@ const RECIPES: Record<string, { provider: string; variants: Record<string, strin
       'M06-GW-18': ['gleichartige-zusammenfassen', 'term-aus-text'],
       'M06-GW-19': ['aequivalente-gleichung', 'probe-durchfuehren'],
       'M06-BEG-01': ['aequivalenz-widerlegen'],
+      'M06-MUS-01': ['figur-fortsetzen', 'term-zum-tarif'],
     },
   },
 };

@@ -9,11 +9,11 @@ const recipe = getMissionRecipe('frau-bruchmann-s1');
 describe('Prüfvorlage Frau Bruchmann Stufe 1', () => {
   const items = selectReviewTasks(recipe);
 
-  it('30 verschiedene Aufgaben, je 5 aus jeder der sechs Familien, alle auf dem Rezeptniveau', () => {
+  it('30 verschiedene Aufgaben, mindestens 4 aus jeder der sieben Familien, alle auf dem Rezeptniveau', () => {
     expect(items).toHaveLength(30);
     expect(new Set(items.map((i) => i.task.fingerprint)).size).toBe(items.length);
-    expect(recipe.pool).toHaveLength(6);
-    for (const e of recipe.pool) expect(items.filter((i) => i.task.generatorId === e.generatorId)).toHaveLength(5);
+    expect(recipe.pool).toHaveLength(7);
+    for (const e of recipe.pool) expect(items.filter((i) => i.task.generatorId === e.generatorId).length).toBeGreaterThanOrEqual(4);
     expect(items.every((i) => i.task.difficulty === 1)).toBe(true);
     expect(items.map((i) => i.nr)).toEqual(Array.from({ length: 30 }, (_, k) => k + 1));
   });
@@ -21,6 +21,8 @@ describe('Prüfvorlage Frau Bruchmann Stufe 1', () => {
   it('deckt alle Varianten ab', () => {
     const variants = new Set(items.map((i) => `${i.task.generatorId}:${i.task.variant}`));
     expect([...variants].sort()).toEqual([
+      'M06-FEH-01:bruch-mal-zahl',
+      'M06-FEH-01:gleicher-nenner',
       'M06-FRAC-01:erweitern-faktor',
       'M06-FRAC-01:kuerzen',
       'M06-FRAC-02:gleichnamig-integer',

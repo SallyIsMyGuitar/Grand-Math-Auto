@@ -13,7 +13,7 @@ export type ZwAntwort =
   /** Endliche Dezimalzahl, z. B. ein Radius von 3,5 cm. */
   | { readonly art: 'dezimal'; readonly wert: Rational }
   | { readonly art: 'bruch'; readonly wert: Rational }
-  | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[] }
+  | { readonly art: 'auswahl'; readonly optionen: readonly ChoiceDraft[]; /** Reihenfolge behalten, wenn die Optionen selbst benannt sind („Zeile 1“). */ readonly geordnet?: boolean }
   // Antwortformen der Jahrgangsstufe 7 (W2-4, W2-5)
   /** Vollständig gekürzter Bruch oder ganze Zahl. */
   | { readonly art: 'gekuerzt'; readonly wert: Rational }
@@ -70,7 +70,7 @@ export function zwGenerator(generatorId: string, topicId: string, grade: Grade, 
       solution: d.solution,
     };
     if (d.antwort.art === 'auswahl') {
-      const gewaehlt = choiceSet(d.antwort.optionen, createRandom(`${generatorId}|Auswahl|L${level}|${request.seed}`));
+      const gewaehlt = choiceSet(d.antwort.optionen, createRandom(`${generatorId}|Auswahl|L${level}|${request.seed}`), d.antwort.geordnet);
       return buildTask({
         ...basis,
         answerType: 'single_choice',
