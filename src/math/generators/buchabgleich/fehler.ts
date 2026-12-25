@@ -225,11 +225,11 @@ export const m06feh02 = familie('M06-FEH-02', 'RS-M6-LB3', 6, [
       return rechnungPruefen(r, {
         params: { a, c, h, groesse: 'A', wert: A, dim: 2 },
         text: `Ein Trapez hat die parallelen Seiten a = ${a} cm und c = ${c} cm. Die Höhe ist ${h} cm lang. Finn berechnet den Flächeninhalt.`,
-        richtig: [`A = ${b(1, 2)} \\cdot (${cm(a)} + ${cm(c)}) \\cdot ${cm(h)}`, `A = ${b(1, 2)} \\cdot ${cm(a + c)} \\cdot ${cm(h)}`, `A = ${cm(A, 2)}`],
+        richtig: [`A = ${b(1, 2)} \\cdot ${cm(`(${a} + ${c})`)} \\cdot ${cm(h)}`, `A = ${b(1, 2)} \\cdot ${cm(a + c)} \\cdot ${cm(h)}`, `A = ${cm(A, 2)}`],
         fehlwege: [
-          { zeile: 1, zeilen: [`A = (${cm(a)} + ${cm(c)}) \\cdot ${cm(h)}`, `A = ${cm(a + c)} \\cdot ${cm(h)}`, `A = ${cm(2 * A, 2)}`], warum: 'In der Formel für das Trapez fehlt der Faktor ½.' },
-          { zeile: 2, zeilen: [`A = ${b(1, 2)} \\cdot (${cm(a)} + ${cm(c)}) \\cdot ${cm(h)}`, `A = ${cm(a / 2 + c)} \\cdot ${cm(h)}`, `A = ${cm((a / 2 + c) * h, 2)}`], warum: 'Zuerst wird die Klammer berechnet. Der Faktor ½ gilt für die ganze Summe.' },
-          { zeile: 3, zeilen: [`A = ${b(1, 2)} \\cdot (${cm(a)} + ${cm(c)}) \\cdot ${cm(h)}`, `A = ${b(1, 2)} \\cdot ${cm(a + c)} \\cdot ${cm(h)}`, `A = ${cm(2 * A, 2)}`], warum: 'Das Produkt muss noch halbiert werden.' },
+          { zeile: 1, zeilen: [`A = ${cm(`(${a} + ${c})`)} \\cdot ${cm(h)}`, `A = ${cm(a + c)} \\cdot ${cm(h)}`, `A = ${cm(2 * A, 2)}`], warum: 'In der Formel für das Trapez fehlt der Faktor ½.' },
+          { zeile: 2, zeilen: [`A = ${b(1, 2)} \\cdot ${cm(`(${a} + ${c})`)} \\cdot ${cm(h)}`, `A = ${cm(a / 2 + c)} \\cdot ${cm(h)}`, `A = ${cm((a / 2 + c) * h, 2)}`], warum: 'Zuerst wird die Klammer berechnet. Der Faktor ½ gilt für die ganze Summe.' },
+          { zeile: 3, zeilen: [`A = ${b(1, 2)} \\cdot ${cm(`(${a} + ${c})`)} \\cdot ${cm(h)}`, `A = ${b(1, 2)} \\cdot ${cm(a + c)} \\cdot ${cm(h)}`, `A = ${cm(2 * A, 2)}`], warum: 'Das Produkt muss noch halbiert werden.' },
         ],
         tipps: ['Wie heißt die Formel für den Flächeninhalt eines Trapezes?', 'Prüfe Ansatz, Klammer und Ergebnis nacheinander.'],
       });
