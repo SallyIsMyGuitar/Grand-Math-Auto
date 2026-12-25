@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Versionen nach Datum (VB-1, 25.12.2026)
+- Startbildschirm und Menü zeigen die Version als Datum der Veröffentlichung, z. B. `2026.12.25`, bei weiteren am selben Tag `2026.12.25-a`, `2026.12.25-b`. Der Pages-Workflow bestimmt sie selbst. Bisher stand dort fest `1.0.0-rc.1`. Spielstandscodes sind nicht betroffen.
+
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 5 (BU-5, 25.12.2026)
 - Neue Familien `M05-RUE-01` (rückwärts rechnen mit ganzen Zahlen, Herr Ziffer), `M05-ALT-01` (Fahrplan und Uhrzeit, Frau Maß), `M06-ALT-01` (Packungsvergleich und Rabatte, Herr Komma) und `M07-RUE-01` (Exponent gesucht, verwischte Zahl, Preis erst rauf, dann runter; Termstadt) mit 16 Varianten. Fachlich abgenommen am 25.12.2026 (BU-F1).
 - Drei Tests über alle Familien haben eine höhere Zeitgrenze, weil ihr Umfang mit der Zahl der Familien wächst; geprüft wird unverändert alles.

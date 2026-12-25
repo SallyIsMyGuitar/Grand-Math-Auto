@@ -1,9 +1,9 @@
-# Release-Checkliste Version 1.0.0
+# Release-Checkliste für den regulären Schuleinsatz
 
-**Stand:** 24.12.2026, Version `1.0.0-rc.1` (Vorabfassung). **Noch nicht freigegeben.** Merge, Veröffentlichung und Release löst nur der Game Director aus. Einzelheiten zu offenen Punkten stehen in `TASKS.md`.
+**Stand:** 25.12.2026. **Noch nicht freigegeben.** Versionen heißen nach dem Datum der Veröffentlichung (VB-1, Abschnitt 5); eine Version „1.0.0“ gibt es nicht mehr. Merge, Veröffentlichung und Release löst nur der Game Director aus. Einzelheiten zu offenen Punkten stehen in `TASKS.md`.
 
 ## 1. Inhalt
-- [ ] Alle Pull Requests für 1.0 gemergt, CI auf `main` grün
+- [ ] Alle vorgesehenen Pull Requests gemergt, CI auf `main` grün
 - [x] Aufgaben, Kompetenzen, Aufträge und Spezialmissionen aller vier Welten abgenommen (LA-F1, OA-F1)
 - [ ] Räume, Orte, Karten und Begrüßungen der Welten 2 bis 4 abgenommen (`TASKS.md`)
 - [x] Porträts der zwölf Lehrkräfte der Welten 2 bis 4 freigegeben (PP-F1)
@@ -16,7 +16,7 @@
 - [ ] `npm audit` ohne offene Befunde im letzten CI-Lauf
 
 ## 3. Echtes iPad (Game Director)
-Vorabfassung veröffentlichen (Abschnitt 5, Schritt 1), dann `docs/pruefung/PRUEFLISTE_IPAD.md`:
+Aktuellen Stand veröffentlichen (Abschnitt 5), dann `docs/pruefung/PRUEFLISTE_IPAD.md`:
 - [x] Teil A: Speichern und Wiederherstellen
 - [x] Teil B: 45 Minuten durch alle vier Welten
 - [x] Teil C: Bedienung und Lesbarkeit
@@ -32,11 +32,10 @@ Offener Stand, keine rechtliche Bewertung:
 - [ ] **Bilder und Logo:** Rechteinventar vollständig (`docs/grafik/ASSET_PRODUCTION.md`)
 
 ## 5. Veröffentlichen
-1. **Vorabfassung:** nach grüner CI auf `main` den Workflow „GitHub Pages (manuell)“ starten und freigeben. Startbildschirm zeigt `1.0.0-rc.1`. Danach Abschnitt 3.
-2. **Korrekturen** aus den iPad-Tests einarbeiten, bei Bedarf `1.0.0-rc.2`.
-3. **Version setzen** (eigener Pull Request): `npm version 1.0.0 --no-git-tag-version`, danach `GMA_WRITE_REPORT=1 npx vitest run tests/unit/prop-report.test.ts tests/unit/geometry-report.test.ts`; in `CHANGELOG.md` die Abschnitte „Unveröffentlicht“ unter „1.0.0“ mit Datum zusammenfassen; Stand in `README.md` anpassen.
-4. **Merge** nach grüner CI, dann Workflow „GitHub Pages (manuell)“ für diesen Commit.
-5. **Kontrolle online:** Startbildschirm zeigt „Version 1.0.0“, jede Welt startet, ein Spielstandscode aus der Vorabfassung lässt sich laden.
-6. **Tag und Release** `v1.0.0` auf demselben Commit anlegen.
+1. **Merge** nach grüner CI, dann CI auf `main` abwarten.
+2. **Workflow „GitHub Pages (manuell)“** starten und freigeben. Die Version entsteht dabei von selbst, im Code ist nichts zu ändern.
+3. **Kontrolle online:** Startbildschirm zeigt die Version aus der Zusammenfassung des Laufs, jede Welt startet, ein Spielstandscode aus der vorherigen Version lässt sich laden.
+
+**Version (VB-1):** Die erste Veröffentlichung eines Tages heißt `2026.12.25`, die zweite `2026.12.25-a`, die dritte `2026.12.25-b` und so weiter. Es zählt der Tag, an dem der Lauf startet (deutsche Zeit), auch wenn die Freigabe erst später folgt. Abgebrochene, fehlgeschlagene und nicht freigegebene Läufe verbrauchen keinen Buchstaben. Lokale Builds und Testbuilds zeigen „Entwicklung“.
 
 **Rückweg:** Bei einem schweren Fehler den fehlerhaften Merge per Pull Request zurücknehmen und erneut veröffentlichen. Der Workflow veröffentlicht nur den aktuellen Stand von `main`.
