@@ -22,7 +22,6 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `docs/betrieb
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3, fachlich abgenommen mit CR-F1; S01, S02, B01, B02: `CHANGELOG.md`). Nachgeprüft durch eine zweite Claude-Sitzung (ST-6); eine Nachprüfung durch Codex oder eine andere unabhängige Stelle steht aus | `DECISIONS.md`, MB-A1 |
-| Aufgaben aus dem Buchabgleich (BU) | BU-1 (`M08-SAC-01`), BU-2 (`M06-MUS-01`, `M07-MUS-01`), BU-3 (fünf Familien `-FEH-`), BU-4 (`M09-ANW-01`), BU-5 (`M05-RUE-01`, `M05-ALT-01`, `M06-ALT-01`, `M07-RUE-01`) und die Korrekturen BU-E2 fachlich abnehmen | `DECISIONS.md` BU |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |
@@ -44,8 +43,8 @@ Alle offenen Schritte bis zur Veröffentlichung stehen geordnet in `docs/betrieb
 | Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `docs/welten/LEBENDIGE_WELT.md` 16.5 |
 | Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `docs/welten/LEBENDIGE_WELT.md` 16.6 |
 | Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `docs/welten/LEBENDIGE_WELT.md` 16.7 |
-| Abnahme TO-1 | Geräusche am iPad anhören (Lautstärke, Stummschaltung, Ton nach Bildschirmsperre) | `DECISIONS.md` TO-1 |
-| Abnahme TO-2 | Musik am iPad anhören: Lautstärke im Vergleich zu den Geräuschen, Wechsel zwischen den Welten, Übergang am Stückende | `DECISIONS.md` TO-2 |
+| iPad-Prüfung TO-1 | Abgenommen am 25.12.2026; noch offen: Geräusche am iPad anhören (Lautstärke, Stummschaltung, Ton nach Bildschirmsperre) | `DECISIONS.md` TO-1 |
+| iPad-Prüfung TO-2 | Abgenommen am 25.12.2026; noch offen: Musik am iPad anhören: Lautstärke im Vergleich zu den Geräuschen, Wechsel zwischen den Welten, Übergang am Stückende | `DECISIONS.md` TO-2 |
 | Ortsgeräusche | Zug, Traktor, Wasser, Marktplatz und Verkehr haben noch keinen Ton (Z60) | `docs/welten/WORLD_ZAHLENHEIM.md` 15 |
 
 ## Welt 2 Termstadt

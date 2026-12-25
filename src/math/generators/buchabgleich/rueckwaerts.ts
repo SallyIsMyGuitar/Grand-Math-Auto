@@ -1,4 +1,4 @@
-// BU-5: Rückwärts rechnen und Alltag für Zahlenheim (Jgst. 5 und 6) und Termstadt (Jgst. 7). Fachliche Abnahme offen.
+// BU-5: Rückwärts rechnen und Alltag für Zahlenheim (Jgst. 5 und 6) und Termstadt (Jgst. 7). Fachlich abgenommen (BU-F1).
 import { dt, dx, familie, felder, kl, summe, z, zahl, ziehe } from '../grundwissen/bau';
 
 /** Centbetrag als Text: ganze Eurobeträge ohne Nachkommastellen. */

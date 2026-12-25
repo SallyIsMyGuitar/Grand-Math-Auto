@@ -1,4 +1,4 @@
-// BU-2: Terme aus Mustern und Texten für Zahlenheim (Jgst. 6) und Termstadt (Jgst. 7). Fachliche Abnahme offen.
+// BU-2: Terme aus Mustern und Texten für Zahlenheim (Jgst. 6) und Termstadt (Jgst. 7). Fachlich abgenommen (BU-F1).
 import type { GeoPunkt, GeoSkizzeFigure, SkizzenPolygon } from '../../types';
 import { familie, summe, waehleFormel, z, zahl, ziehe, punkt, skizze } from '../grundwissen/bau';
 

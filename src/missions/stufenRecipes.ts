@@ -152,7 +152,7 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   // LA-2: Begründungen mit Lücken (abgenommen, LA-F1).
   'M06-BEG-01': { vernetzend: [], uebrige: ['faktor-ausklammern', 'gegenbeispiel-und-werte'] },
   'M06-BEG-02': { vernetzend: [], uebrige: ['fehler-in-der-tabelle'] },
-  // BU: Aufgabentypen aus dem Buchabgleich, fachliche Abnahme offen.
+  // BU: Aufgabentypen aus dem Buchabgleich, fachlich abgenommen (BU-F1).
   'M06-FEH-01': { vernetzend: [], uebrige: ['klammer-nach-minus', 'punkt-vor-strich'] },
   'M06-FEH-02': { vernetzend: [], uebrige: ['quaderoberflaeche', 'trapezflaeche'] },
   'M05-RUE-01': { vernetzend: ['kontostand-am-anfang'], uebrige: ['rueckwaertskette'] },

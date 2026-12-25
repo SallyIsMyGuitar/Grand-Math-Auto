@@ -1,4 +1,4 @@
-// BU-4: Anwendungen für Wurzelburg (Jgst. 9). Fachliche Abnahme offen.
+// BU-4: Anwendungen für Wurzelburg (Jgst. 9). Fachlich abgenommen (BU-F1).
 import type { ZwAntwort } from '../zwHelpers';
 import { bruchwert } from '../welten34/bau';
 import { bruchTex, familie, felder, ggt, klartext, summe, waehleText, zahl, ziehe } from '../grundwissen/bau';

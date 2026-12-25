@@ -1,21 +1,21 @@
 # Changelog
 
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 5 (BU-5, 25.12.2026)
-- Neue Familien `M05-RUE-01` (rückwärts rechnen mit ganzen Zahlen, Herr Ziffer), `M05-ALT-01` (Fahrplan und Uhrzeit, Frau Maß), `M06-ALT-01` (Packungsvergleich und Rabatte, Herr Komma) und `M07-RUE-01` (Exponent gesucht, verwischte Zahl, Preis erst rauf, dann runter; Termstadt) mit 16 Varianten. Fachliche Abnahme offen.
+- Neue Familien `M05-RUE-01` (rückwärts rechnen mit ganzen Zahlen, Herr Ziffer), `M05-ALT-01` (Fahrplan und Uhrzeit, Frau Maß), `M06-ALT-01` (Packungsvergleich und Rabatte, Herr Komma) und `M07-RUE-01` (Exponent gesucht, verwischte Zahl, Preis erst rauf, dann runter; Termstadt) mit 16 Varianten. Fachlich abgenommen am 25.12.2026 (BU-F1).
 - Drei Tests über alle Familien haben eine höhere Zeitgrenze, weil ihr Umfang mit der Zahl der Familien wächst; geprüft wird unverändert alles.
 
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 4 (BU-4, 25.12.2026)
-- Neue Familie `M09-ANW-01` mit neun Anwendungen für Wurzelburg: Diagonale einer Öffnung, Steigung in Prozent, Gegenereignis zu „mindestens“ und „höchstens“, Gleichungssystem zum Text, Radumdrehungen, Umweg in Prozent, Chance und Wahrscheinlichkeit, Gewinnschwelle, „mindestens einmal“. Fachliche Abnahme offen.
+- Neue Familie `M09-ANW-01` mit neun Anwendungen für Wurzelburg: Diagonale einer Öffnung, Steigung in Prozent, Gegenereignis zu „mindestens“ und „höchstens“, Gleichungssystem zum Text, Radumdrehungen, Umweg in Prozent, Chance und Wahrscheinlichkeit, Gewinnschwelle, „mindestens einmal“. Fachlich abgenommen am 25.12.2026 (BU-F1).
 
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 3 (BU-3, 25.12.2026)
-- Neue Familien `M06-FEH-01`, `M06-FEH-02`, `M07-FEH-01`, `M08-FEH-01` und `M09-FEH-01` mit 26 Varianten: In einer Rechnung die fehlerhafte Zeile finden oder unter vier Umformungen die falsche. Etwa jede fünfte Rechnung enthält keinen Fehler. Fachliche Abnahme offen.
+- Neue Familien `M06-FEH-01`, `M06-FEH-02`, `M07-FEH-01`, `M08-FEH-01` und `M09-FEH-01` mit 26 Varianten: In einer Rechnung die fehlerhafte Zeile finden oder unter vier Umformungen die falsche. Etwa jede fünfte Rechnung enthält keinen Fehler. Fachlich abgenommen am 25.12.2026 (BU-F1).
 - Auswahlaufgaben können ihre Reihenfolge behalten, wenn die Antworten selbst benannt sind („Zeile 1“).
 
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 2 (BU-2, 25.12.2026)
-- Neue Familien `M06-MUS-01` (Zahlenheim) und `M07-MUS-01` (Termstadt) mit zwölf Varianten für Herrn Unbekannt: Figurenfolgen aus Stäbchen und Platten, Term zum Tarif, Vorteilskarte, Ungleichung zum Text, Umfangsterm, Zahlentricks. Fachliche Abnahme offen.
+- Neue Familien `M06-MUS-01` (Zahlenheim) und `M07-MUS-01` (Termstadt) mit zwölf Varianten für Herrn Unbekannt: Figurenfolgen aus Stäbchen und Platten, Term zum Tarif, Vorteilskarte, Ungleichung zum Text, Umfangsterm, Zahlentricks. Fachlich abgenommen am 25.12.2026 (BU-F1).
 
 ## Unveröffentlicht – Aufgaben aus dem Buchabgleich, Paket 1 (BU-1, 25.12.2026)
-- Neue Familie `M08-SAC-01` mit acht Varianten für Herrn Unbekannt und Frau Bruchmann in Achsenburg: Gleichung zum Text wählen, Zahlenrätsel, verändertes Quadrat, Mischung, Länge im Plan, Einholen, Begegnen, Rätsel mit Quadraten. Fachliche Abnahme offen.
+- Neue Familie `M08-SAC-01` mit acht Varianten für Herrn Unbekannt und Frau Bruchmann in Achsenburg: Gleichung zum Text wählen, Zahlenrätsel, verändertes Quadrat, Mischung, Länge im Plan, Einholen, Begegnen, Rätsel mit Quadraten. Fachlich abgenommen am 25.12.2026 (BU-F1).
 - `M05-INT-01` und `M05-INT-03`, Niveau 1: keine Null als Zahl, in `M05-INT-03` auch kein Faktor 1 oder −1.
 - `M08-BRG-01` `loesung-ausgeschlossen`: kein Bruch mit dem Zähler 0 mehr.
 - `node scripts/fachfreigabe.mjs <neuer-ordner> --buch` erzeugt die Prüfvorlage dieser Aufgaben.

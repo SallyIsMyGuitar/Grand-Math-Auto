@@ -196,7 +196,7 @@ Begründungen und Ergänzungen (LA-2, LA-3), abgenommen und je Variante der pass
 | `M09-BEG-01` | GW9-04, GW9-12, GW9-18, GW9-20, GW9-30, GW9-33 | parallele-geraden, rechtwinklig-pruefen | nicht-fifty-fifty, wurzel-aus-quadrat | kreis-vergroessern, punkt-auf-gerade |
 | `M09-ERG-01` | GW9-04, GW9-06, GW9-18, GW9-26, GW9-32 | gegenereignis-als-menge, wurzel-aus-quadrat | fixgerade, potenz-einer-wurzel | faktor-am-kreis, gleichungssystem-am-graphen |
 
-Aufgaben aus dem Buchabgleich (BU), **fachliche Abnahme offen**, ebenfalls über `src/missions/zusatzAufgaben.ts` zugeordnet:
+Aufgaben aus dem Buchabgleich (BU), fachlich abgenommen (BU-F1), ebenfalls über `src/missions/zusatzAufgaben.ts` zugeordnet:
 
 | Familie | Inhalt | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|

@@ -40,7 +40,7 @@ const ZUSATZ: readonly Zusatz[] = [
   ['wurzelburg-frau-wurzel', 2, 'M09-ERG-01', ['potenz-einer-wurzel']],
   ['wurzelburg-frau-kreisel', 3, 'M09-ERG-01', ['faktor-am-kreis']],
   ['wurzelburg-herr-unbekannt', 3, 'M09-ERG-01', ['gleichungssystem-am-graphen']],
-  // BU-1: Aufgabentypen aus dem Buchabgleich, fachliche Abnahme offen.
+  // BU-1: Aufgabentypen aus dem Buchabgleich, fachlich abgenommen (BU-F1).
   ['achsenburg-herr-unbekannt', 1, 'M08-SAC-01', ['gleichung-zum-zahlenraetsel', 'zahlenraetsel-loesen']],
   ['achsenburg-herr-unbekannt', 2, 'M08-SAC-01', ['quadrat-veraendert']],
   ['achsenburg-frau-bruchmann', 2, 'M08-SAC-01', ['laenge-im-plan', 'mischung-auffuellen']],

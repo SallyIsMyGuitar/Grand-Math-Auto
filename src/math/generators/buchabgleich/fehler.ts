@@ -1,5 +1,5 @@
 // BU-3: Fehler finden (Jgst. 6 bis 9). Eine Rechnung steht Zeile für Zeile da; gesucht ist die Zeile mit dem Fehler.
-// Nach einem Fehler wird mit dem falschen Zwischenergebnis richtig weitergerechnet. Fachliche Abnahme offen.
+// Nach einem Fehler wird mit dem falschen Zwischenergebnis richtig weitergerechnet. Fachlich abgenommen (BU-F1).
 import type { RandomSource } from '../../random';
 import type { TaskFigure } from '../../types';
 import { bruchTex, familie, ggt, summe, waehleFormel, ziehe } from '../grundwissen/bau';
