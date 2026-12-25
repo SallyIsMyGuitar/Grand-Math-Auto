@@ -54,6 +54,20 @@ test.describe('Termstadt (Welt 2)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('EZ-T: Straßenmusik auf dem x-Platz erzählt beim erneuten Ansprechen weiter', async ({ page }) => {
+    await page.goto('/?verkehr=an');
+    await waehle(page, 'welt-2');
+    // Östlich der Musik, dort kommt niemand vom Markt näher heran.
+    await teleport(page, 3180, 1260);
+    for (const satz of [/Klara Lot steht am Fluss/, /dritte Strophe/]) {
+      await page.keyboard.press('KeyE');
+      await expect(page.getByTestId('dialog-title')).toHaveText('Straßenmusiker mit Akkordeon');
+      await expect(page.getByTestId('dialog-greeting')).toContainText(satz);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('dialog')).toBeHidden();
+    }
+  });
+
   test('W2-6: Auftrag bei Herrn Unbekannt annehmen, drei Aufgaben lösen, Stern in Termstadt', async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto('/');

@@ -5,7 +5,23 @@
 /** Die vier Belohnungsspiele Zahlenheims in fester Reihenfolge. */
 export const BELOHNUNGSSPIELE = ['zeitfahren-ortsrunde', 'zeitfahren-parkrunde', 'zeitfahren-feldwegrunde', 'parcours-acker'] as const;
 
-export type BelohnungsId = (typeof BELOHNUNGSSPIELE)[number];
+/** BS-2: Plätze für Belohnungsspiele je weiterer Welt im Spielstandscode (Version 6). */
+export const BELOHNUNG_PLAETZE = 4;
+
+/**
+ * BS-2: Belohnungsspiele der Welten 2 bis 4, höchstens `BELOHNUNG_PLAETZE` je Welt. Die Stelle in der Liste ist Teil des
+ * Spielstandscodes: neue Spiele nur hinten anfügen, veröffentlichte nie umsortieren oder entfernen.
+ */
+export const WELT_BELOHNUNGEN = {
+  termstadt: ['termstadt-pizzablitz', 'termstadt-blumenkurier', 'termstadt-paketrunde'],
+  achsenburg: ['achsenburg-ballonjagd', 'achsenburg-traubenlese', 'achsenburg-huetchenkurs'],
+  wurzelburg: ['wb-rennen-ring', 'wb-rennen-see', 'wb-rennen-burg', 'wb-gespenst'],
+} as const satisfies Readonly<Record<'termstadt' | 'achsenburg' | 'wurzelburg', readonly string[]>>;
+
+export type BelohnungsId = (typeof BELOHNUNGSSPIELE)[number] | (typeof WELT_BELOHNUNGEN)[keyof typeof WELT_BELOHNUNGEN][number];
+
+/** Belohnungsspiele aller Welten, Zahlenheim zuerst. */
+export const ALLE_BELOHNUNGEN: readonly BelohnungsId[] = [...BELOHNUNGSSPIELE, ...WELT_BELOHNUNGEN.termstadt, ...WELT_BELOHNUNGEN.achsenburg, ...WELT_BELOHNUNGEN.wurzelburg];
 
 /** 1 Bronze, 2 Silber, 3 Gold. */
 export type Medaille = 1 | 2 | 3;
@@ -22,6 +38,16 @@ export const BELOHNUNG_AB_XP: Readonly<Record<BelohnungsId, number>> = {
   'zeitfahren-parkrunde': 1000,
   'zeitfahren-feldwegrunde': 2200,
   'parcours-acker': 1000,
+  'termstadt-pizzablitz': 400,
+  'termstadt-blumenkurier': 1000,
+  'termstadt-paketrunde': 2200,
+  'achsenburg-ballonjagd': 400,
+  'achsenburg-traubenlese': 1000,
+  'achsenburg-huetchenkurs': 2200,
+  'wb-rennen-ring': 400,
+  'wb-rennen-see': 1000,
+  'wb-rennen-burg': 2200,
+  'wb-gespenst': 1000,
 };
 
 export const BELOHNUNG_TITEL: Readonly<Record<BelohnungsId, string>> = {
@@ -29,10 +55,20 @@ export const BELOHNUNG_TITEL: Readonly<Record<BelohnungsId, string>> = {
   'zeitfahren-parkrunde': 'Zeitfahren: Parkrunde',
   'zeitfahren-feldwegrunde': 'Zeitfahren: Feldwegrunde',
   'parcours-acker': 'Geschicklichkeitsparcours',
+  'termstadt-pizzablitz': 'Kurierfahrt: Pizzablitz',
+  'termstadt-blumenkurier': 'Kurierfahrt: Blumenkurier',
+  'termstadt-paketrunde': 'Kurierfahrt: Paketrunde',
+  'achsenburg-ballonjagd': 'Ballonjagd auf dem Jahrmarkt',
+  'achsenburg-traubenlese': 'Traubenlese am Weinberg',
+  'achsenburg-huetchenkurs': 'Hütchenkurs am Baggersee',
+  'wb-rennen-ring': 'Rennen: Großer Altstadtring',
+  'wb-rennen-see': 'Rennen: Seerunde',
+  'wb-rennen-burg': 'Rennen: Windpark-Rallye',
+  'wb-gespenst': 'Fang Frau Schauder!',
 };
 
 export function isBelohnungsId(id: string): id is BelohnungsId {
-  return (BELOHNUNGSSPIELE as readonly string[]).includes(id);
+  return (ALLE_BELOHNUNGEN as readonly string[]).includes(id);
 }
 
 export function belohnungFrei(xp: number, id: BelohnungsId): boolean {

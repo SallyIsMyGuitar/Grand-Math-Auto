@@ -12,9 +12,16 @@ Stand: 24.12.2026
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `docs/spiel/SPIELSYSTEM.md` |
 | Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
 | Figurenauswahl | Farbpalette und Frisur „Stacheln“ sowie Zubehör, Looks und Bedingungen zum Freispielen (KS-1) abnehmen, auf dem iPad ansehen | `docs/spiel/SPIELSYSTEM.md` 9b, `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` |
+| Gespräche Achsenburg (EZ-3) | Texte zum Achsentag und zum Burgtorschlüssel lesen und abnehmen | `src/characters/gespraeche/achsenburg.ts`, `docs/welten/WORLD_ACHSENBURG.md` 1.1 |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
 | Weitere Häuser (HB-1) | Texte der 103 neuen Figuren und Sachtexte der 25 neuen Aufträge abnehmen; Räume auf dem iPad ansehen | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt HB-1 |
+| Belohnungsspiele Achsenburg | Medaillengrenzen, Texte und Spielgefühl von Ballonjagd, Traubenlese und Hütchenkurs am iPad abnehmen (BS-E3) | `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
+| Kurierfahrten Termstadt (TK-1) | Fristen, Trinkgeldgrenzen und Texte abnehmen, auf dem iPad mit Verkehr fahren | `docs/spiel/BELOHNUNGSSPIELE.md` 9 |
+| Rennen in Wurzelburg | Tempo der Gegner, Zeitmarken der Gespensterjagd und Texte auf dem iPad prüfen und abnehmen (WR) | `docs/spiel/BELOHNUNGSSPIELE.md` 10 |
+| Sprechende Figuren in Zahlenheim | Texte der Personen abnehmen (EZ-2) | `docs/welten/ERZAEHLGERUEST.md` |
+| Sprechende Figuren in Termstadt | Texte der Personen abnehmen (EZ-T) | `src/characters/gespraeche/termstadt.ts` |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
+| Neue Gebäude in Achsenburg und Wurzelburg (GO-1, GO-2) | Räume ansehen, Texte der Personen und die 26 Aufträge abnehmen | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GO |
 
 ## Freigabe für den Schuleinsatz
 Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_CHECKLISTE.md`.
@@ -44,9 +51,7 @@ Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_
 | Abnahme TB-5 | Termstadt: Baustelle, Pausenhof und Spielplatz ansehen | `docs/welten/LEBENDIGE_WELT.md` 16.5 |
 | Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `docs/welten/LEBENDIGE_WELT.md` 16.6 |
 | Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `docs/welten/LEBENDIGE_WELT.md` 16.7 |
-| iPad-Prüfung TO-1 | Abgenommen am 25.12.2026; noch offen: Geräusche am iPad anhören (Lautstärke, Stummschaltung, Ton nach Bildschirmsperre) | `DECISIONS.md` TO-1 |
-| Abnahme TO-3 | Neue Musik am iPad anhören: Klang der fünf Stücke, Wartezeit bis zum Einsatz, Lautstärke im Vergleich zu den Geräuschen, Wechsel zwischen den Welten, Übergang am Stückende | `DECISIONS.md` TO-3 |
-| Ortsgeräusche | Zug, Traktor, Wasser, Marktplatz und Verkehr haben noch keinen Ton (Z60) | `docs/welten/WORLD_ZAHLENHEIM.md` 15 |
+| Abnahme TO-4 | Neue Geräusche am iPad anhören: Lautstärke im Verhältnis zur Musik, Motoren, Schritte, Ortsgeräusche, Bildrate, Ton nach Bildschirmsperre | `DECISIONS.md` TO-4 |
 
 ## Welt 2 Termstadt
 | Punkt | Worum es geht | Verweis |

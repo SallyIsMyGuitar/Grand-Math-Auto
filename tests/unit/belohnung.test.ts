@@ -174,7 +174,7 @@ describe('Fortschritt und Spielstandscode', () => {
   });
 
   it('Freischaltgrenzen nach Rang 3/4/5 (SR-E2)', () => {
-    expect(BELOHNUNG_AB_XP).toEqual({ 'zeitfahren-ortsrunde': 400, 'zeitfahren-parkrunde': 1000, 'zeitfahren-feldwegrunde': 2200, 'parcours-acker': 1000 });
+    expect(BELOHNUNG_AB_XP).toMatchObject({ 'zeitfahren-ortsrunde': 400, 'zeitfahren-parkrunde': 1000, 'zeitfahren-feldwegrunde': 2200, 'parcours-acker': 1000 });
   });
 });
 

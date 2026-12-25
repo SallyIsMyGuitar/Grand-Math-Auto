@@ -30,8 +30,10 @@ import type { MissionDefinition } from '../missions/types';
 import type { MathTask } from '../math/types';
 import type { NaviStand } from '../game/navi';
 import type { BuchReiter } from './abenteuerbuch';
+import { SPIELE_JE_WELT } from '../belohnung/katalog';
+import { istSpielwelt } from '../world/welten';
 import { spielVonPosten, zeitText, type BelohnungsSteuerung, type SteuerungsMeldung } from '../belohnung/steuerung';
-import { BELOHNUNG_TITEL, MEDAILLE_NAME, medailleVon } from '../progress';
+import { BELOHNUNG_TITEL, MEDAILLE_NAME, medailleVon, type BelohnungsId, type Medaille } from '../progress';
 import { VEHICLE_ART_NAME, belohnungZeile } from './belohnungTexte';
 import { SYMBOLE, aktionsSymbol, entfernungText, kmh, ortsteilAn, rangStand } from './hudModern';
 
@@ -336,10 +338,11 @@ export class Hud {
       const buchKnopf = q<HTMLButtonElement>('[data-testid="buch-button"]');
       this.listen(buchKnopf, 'click', () => this.openBook());
       this.cleanups.push(() => this.buch?.destroy());
+      const weltId = core.map.spec?.id;
       let kleidungStand = this.progress.state;
       this.cleanups.push(
         this.progress.onChange((s, events) => {
-          einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id));
+          einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id, istSpielwelt(weltId) ? SPIELE_JE_WELT[weltId] : []));
           // KS-1: freigespielte Kleidung; nicht beim Laden eines Codes (ohne Ereignisse) und nur, wo die Figur wählbar ist.
           if (events.length > 0 && stilWahl() === 'glatt') einblendungen.zeigen(neuFrei(kleidungStand, s).map((b) => ({ text: `Neu für deine Figur: ${kleidungName(b)}`, zusatz: 'Im Menü unter „Figur ändern“' })));
           kleidungStand = s;
@@ -661,14 +664,14 @@ export class Hud {
     box.querySelector('[data-testid="dialog-belohnung-titel"]')!.textContent = BELOHNUNG_TITEL[spiel.id];
     const info = box.querySelector<HTMLElement>('[data-testid="dialog-belohnung-info"]')!;
     info.replaceChildren();
-    const zeilen = [`Fahrzeug: ${VEHICLE_ART_NAME[spiel.fahrzeug]} (wird bereitgestellt)`, ...belohnungZeile(spiel, medailleVon(this.progress.state, spiel.id), bl.bestzeit(spiel.id))];
+    const zeilen = [spiel.fahrzeug === null ? 'Zu Fuß' : `Fahrzeug: ${VEHICLE_ART_NAME[spiel.fahrzeug]} (wird bereitgestellt)`, ...belohnungZeile(spiel, medailleVon(this.progress.state, spiel.id), bl.bestzeit(spiel.id))];
     for (const z of zeilen) {
       const li = document.createElement('li');
       li.textContent = z;
       info.append(li);
     }
     const pruefung = bl.startbar(spiel.id);
-    box.querySelector('[data-testid="dialog-belohnung-text"]')!.textContent = pruefung.ok ? 'Aussteigen bricht das Spiel ab. XP gibt es hier keine, nur Medaillen.' : pruefung.grund;
+    box.querySelector('[data-testid="dialog-belohnung-text"]')!.textContent = pruefung.ok ? `${spiel.fahrzeug === null ? 'Abbrechen kannst du im Menü.' : 'Aussteigen bricht das Spiel ab.'} XP gibt es hier keine, nur Medaillen.` : pruefung.grund;
     start.hidden = !pruefung.ok;
   }
 
@@ -676,9 +679,9 @@ export class Hud {
   private renderMenuBelohnung(): void {
     const box = this.menu.querySelector<HTMLElement>('[data-testid="menu-belohnung"]');
     if (!box) return;
-    const l = this.belohnung?.lauf ?? null;
-    box.hidden = !l;
-    if (l) box.querySelector('[data-testid="menu-belohnung-titel"]')!.textContent = `Läuft: ${BELOHNUNG_TITEL[l.spiel.id]}`;
+    const spiel = this.belohnung?.aktivesSpiel ?? null;
+    box.hidden = !spiel;
+    if (spiel) box.querySelector('[data-testid="menu-belohnung-titel"]')!.textContent = `Läuft: ${BELOHNUNG_TITEL[spiel.id]}`;
   }
 
   /** BS-E1: Meldungen eines Belohnungsspiels als Einblendung (Ringe und Hütchen zeigt die Anzeige oben). */
@@ -688,7 +691,7 @@ export class Hud {
     const titel = BELOHNUNG_TITEL[m.spiel.id];
     switch (m.art) {
       case 'start':
-        e.zeigen([{ text: titel, zusatz: m.spiel.art === 'zeitfahren' ? 'Fahr durch die orangefarbenen Ringe. Aussteigen bricht ab.' : 'Station 1: Slalom durch die Tore. Aussteigen bricht ab.' }]);
+        e.zeigen([{ text: titel, zusatz: m.spiel.art === 'eigen' ? m.spiel.startText : m.spiel.art === 'zeitfahren' ? 'Fahr durch die orangefarbenen Ringe. Aussteigen bricht ab.' : 'Station 1: Slalom durch die Tore. Aussteigen bricht ab.' }]);
         break;
       case 'abgebrochen':
         e.zeigen([{ text: `${titel} abgebrochen`, zusatz: 'Beim Streckenposten kannst du neu starten.' }]);
@@ -698,11 +701,18 @@ export class Hud {
           ? { text: 'Station 2: Rückwärts einparken', zusatz: 'Stell den Traktor rückwärts in die Lücke und halte eine Sekunde an.' }
           : { text: 'Station 3: An der Haltelinie halten', zusatz: 'Bleib so knapp wie möglich vor der weißen Linie stehen.' }]);
         break;
+      case 'zwischen':
+        if (m.text) e.zeigen([{ text: m.text, ...(m.zusatz ? { zusatz: m.zusatz } : {}), gruppe: 'belohnung' }]);
+        break;
+      case 'ende': {
+        const { medaille, zusatz } = this.belohnungErgebnis(m.spiel.id, m.medaille);
+        const best = m.bestwert != null && m.spiel.bestwert ? `Bestleistung heute: ${m.spiel.bestwert.text(m.bestwert)}` : undefined;
+        const z = zusatz ?? best;
+        e.zeigen([{ text: `${m.ergebnis}${medaille}`, ...(z ? { zusatz: z } : {}) }]);
+        break;
+      }
       case 'ziel': {
-        const vorher = this.progress ? medailleVon(this.progress.state, m.spiel.id) : null;
-        const neu = m.medaille !== null && (vorher === null || m.medaille > vorher);
-        const medaille = m.medaille ? ` · ${MEDAILLE_NAME[m.medaille]}` : '';
-        const zusatz = neu ? 'Neue Bestleistung! Spielstand im Menü sichern' : m.medaille === null ? 'Diesmal keine Medaille. Versuch es gleich noch einmal!' : undefined;
+        const { medaille, zusatz } = this.belohnungErgebnis(m.spiel.id, m.medaille);
         if (m.zeit !== null) e.zeigen([{ text: `Ziel! ${zeitText(m.zeit)}${medaille}`, zusatz: zusatz ?? `Bestzeit heute: ${zeitText(m.bestzeit ?? m.zeit)}` }]);
         else e.zeigen([{ text: `Parcours geschafft: ${m.fehler === 1 ? '1 Fehler' : `${m.fehler ?? 0} Fehler`}${medaille}`, ...(zusatz ? { zusatz } : {}) }]);
         break;
@@ -712,12 +722,27 @@ export class Hud {
     }
   }
 
+  /** Medaille als Textanhang und Zusatzzeile; vor dem Verbuchen aufrufen (vergleicht mit der bisherigen Medaille). */
+  private belohnungErgebnis(id: BelohnungsId, m: Medaille | null): { medaille: string; zusatz: string | undefined } {
+    const vorher = this.progress ? medailleVon(this.progress.state, id) : null;
+    const neu = m !== null && (vorher === null || m > vorher);
+    return {
+      medaille: m ? ` · ${MEDAILLE_NAME[m]}` : '',
+      zusatz: neu ? 'Neue Bestleistung! Spielstand im Menü sichern' : m === null ? 'Diesmal keine Medaille. Versuch es gleich noch einmal!' : undefined,
+    };
+  }
+
   /** BS-E1: Anzeige oben während eines Laufs (Zeit, Ring, Station, Fehler). */
   private updateBelohnungsAnzeige(): void {
     const box = this.root.querySelector<HTMLElement>('[data-testid="belohnung-anzeige"]');
     if (!box) return;
     const l = this.belohnung?.lauf ?? null;
-    box.hidden = !l;
+    const eigen = this.belohnung?.eigenerLauf ?? null;
+    box.hidden = !l && !eigen;
+    if (eigen) {
+      this.belohnungsStand(box, eigen.spiel.id, eigen.lauf.anzeige);
+      return;
+    }
     if (!l) return;
     const s = l.spiel;
     let stand: string;
@@ -727,9 +752,13 @@ export class Hud {
       const station = l.station === 'slalom' ? `Station 1 von 3: Slalom, Tor ${Math.min(l.naechster + 1, s.tore.length)} von ${s.tore.length}` : l.station === 'parken' ? 'Station 2 von 3: Rückwärts einparken' : 'Station 3 von 3: Haltelinie';
       stand = `${station} · Fehler: ${l.fehler}`;
     }
+    this.belohnungsStand(box, s.id, stand);
+  }
+
+  private belohnungsStand(box: HTMLElement, id: BelohnungsId, stand: string): void {
     const titel = box.querySelector<HTMLElement>('[data-testid="belohnung-titel"]')!;
     const standEl = box.querySelector<HTMLElement>('[data-testid="belohnung-stand"]')!;
-    if (titel.textContent !== BELOHNUNG_TITEL[s.id]) titel.textContent = BELOHNUNG_TITEL[s.id];
+    if (titel.textContent !== BELOHNUNG_TITEL[id]) titel.textContent = BELOHNUNG_TITEL[id];
     if (standEl.textContent !== stand) standEl.textContent = stand;
   }
 

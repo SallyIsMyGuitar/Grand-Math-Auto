@@ -6,7 +6,9 @@
 import type { GeneratorId } from '../math/types';
 import type { DoorSide, InteriorNpcSpec } from './catalog';
 import type { RoomDesign } from './rooms';
+import { HAEUSER_ACHSENBURG } from './haeuserAchsenburg';
 import { HAEUSER_TERMSTADT } from './haeuserTermstadt';
+import { HAEUSER_WURZELBURG } from './haeuserWurzelburg';
 import { HAEUSER_ZAHLENHEIM } from './haeuserZahlenheim';
 
 /** Ein Haus in der Datendatei einer Welt. */
@@ -57,7 +59,12 @@ const lies = (welt: HausWelt, haeuser: readonly HausSpec[]): Haus[] =>
     };
   });
 
-export const HAEUSER: readonly Haus[] = [...lies('zahlenheim', HAEUSER_ZAHLENHEIM), ...lies('termstadt', HAEUSER_TERMSTADT)];
+export const HAEUSER: readonly Haus[] = [
+  ...lies('zahlenheim', HAEUSER_ZAHLENHEIM),
+  ...lies('termstadt', HAEUSER_TERMSTADT),
+  ...lies('achsenburg', HAEUSER_ACHSENBURG),
+  ...lies('wurzelburg', HAEUSER_WURZELBURG),
+];
 
 /** Beschriftung je Gebäude-ID der Karten (Gebäude-IDs der Häuser sind über alle Welten eindeutig). */
 export const HAUS_LABELS: ReadonlyMap<string, string> = new Map(HAEUSER.map((h) => [h.bau, h.label]));

@@ -8,6 +8,7 @@ import { passantBild } from './pixelArt/passanten';
 import { createPixelPassant } from './pixelArt/pixelLayer';
 import { createPedestrianGraphic } from './worldRenderer';
 import { nurImAusschnitt, umkreis } from './sichtpruefung';
+import { istBetriebsmoebel, zeichneBetriebsmoebel } from './moebelBetriebe34';
 import { MATTE, TUER_FORM, mattenLeuchten, tuerRechteck } from './tuerOptik';
 
 // Darstellung der betretbaren Gebäude: Türblätter an den Außenwänden und die Innenräume außerhalb der Kartenfläche.
@@ -171,6 +172,10 @@ function drawFurniture(g: G, fu: Furniture, seed: number): void {
   const cx = r.x + r.w / 2;
   const cy = r.y + r.h / 2;
   const horiz = r.w >= r.h;
+  if (istBetriebsmoebel(fu.kind)) {
+    zeichneBetriebsmoebel(g, fu.kind, r);
+    return;
+  }
   switch (fu.kind) {
     case 'theke':
       box(g, r, P.H1, P.H2, P.H3);
@@ -1082,6 +1087,15 @@ function drawDecor(g: G, d: Decor): void {
       g.fillStyle(P.N8, 1);
       for (let x = r.x + 5; x < r.x + r.w - 5; x += 5) g.fillRect(x, cy - 1, 3, 2);
       break;
+    case 'leinwand':
+      // Kinoleinwand mit hellem Bild und Vorhang
+      g.fillStyle(P.R2, 1);
+      g.fillRect(r.x, r.y, r.w, r.h);
+      g.fillStyle(P.N8, 1);
+      if (r.w >= r.h) g.fillRect(r.x + 14, r.y + 1, r.w - 28, r.h - 2);
+      else g.fillRect(r.x + 1, r.y + 14, r.w - 2, r.h - 28);
+      kreis(g, cx, cy, 3, P.A1);
+      break;
     case 'regalbrett':
       g.fillStyle(P.E2, 1);
       g.fillRect(r.x, r.y + r.h - 3, r.w, 3);
@@ -1090,7 +1104,7 @@ function drawDecor(g: G, d: Decor): void {
   }
 }
 
-const WAND_DEKO = new Set<Decor['kind']>(['fenster', 'buntglas', 'bild', 'uhr', 'tafel', 'stadtplan', 'wimpel', 'dartscheibe', 'werkzeugwand', 'basketballkorb', 'sprossenwand', 'rettungsring', 'preistafel', 'kreuz', 'regalbrett']);
+const WAND_DEKO = new Set<Decor['kind']>(['fenster', 'buntglas', 'bild', 'uhr', 'tafel', 'stadtplan', 'wimpel', 'dartscheibe', 'werkzeugwand', 'basketballkorb', 'sprossenwand', 'rettungsring', 'preistafel', 'kreuz', 'regalbrett', 'leinwand']);
 
 /** Ausgang: Öffnung mit dunklem Türrahmen (TG-1), Fußmatte wie draußen und Pfeil durch die Tür hinaus. */
 function drawExit(g: G, room: Interior): void {

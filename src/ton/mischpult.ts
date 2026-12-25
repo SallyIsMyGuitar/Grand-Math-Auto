@@ -95,7 +95,7 @@ class Pult {
 }
 
 /** Raumklang: parallele Kammfilter und Allpässe je Seite, Höhen verklingen schneller. */
-class Raum {
+export class Raum {
   private readonly kamm: { readonly p: Float32Array; z: number; t: number }[];
   private readonly allpass: { readonly p: Float32Array; z: number }[];
 

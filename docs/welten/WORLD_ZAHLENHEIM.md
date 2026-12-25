@@ -210,7 +210,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - Fußgänger sind **keine regulären mathematischen Auftraggeber**; Lehrkräfte bleiben die regulären Auftraggeber [N20, D26].
 - Keine komplexe Lebenssimulation, keine Verletzungen, keine Gewaltmechaniken [N19, N56].
 - Dialoge sind kurze Textdialoge ohne Sprachausgabe [N65, Z67].
-- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar mit 40 freigegebenen Sätzen, darunter Ortshinweise (LW-6, L-E13). Einzelheiten: `docs/welten/LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
+- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar, seit EZ-2 mit eigenen Rollen, mehreren Sätzen und Hinweisen auf noch nicht Gefundenes (`ERZAEHLGERUEST.md`). Einzelheiten: `docs/welten/LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
 - Z23–Z29 präzisieren N19 („einzelne einfache Fußgänger“, „Dialoge hauptsächlich mit Lehrkräften“) für Zahlenheim.
 
 ## 12. Entdeckungen
@@ -327,7 +327,7 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 | Technik | – | Audioarchitektur, Musikstücke, Geräuschdateien, Verhalten auf iPads (z. B. Audiofreigabe erst nach Nutzerinteraktion) |
 
 ## 16. Offene Punkte
-- Geräusche (TO-1) und Musik (TO-2) sind umgesetzt (`src/ton/`); Ortsgeräusche je Viertel (Z60) fehlen noch.
+- Geräusche (TO-4), Ortsgeräusche (Z60) und Musik (TO-3) sind umgesetzt (`src/ton/`); die Abnahme von TO-4 steht aus.
 - Weltübergänge zu den Welten 2–4 (Z11), sobald diese gebaut werden.
 
 Weitere offene Punkte des Projekts: `TASKS.md`.

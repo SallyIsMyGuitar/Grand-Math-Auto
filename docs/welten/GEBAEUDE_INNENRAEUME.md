@@ -320,3 +320,49 @@ Abgenommen am 23.12.2026 (OA-F1); Prüfvorlage: `docs/pruefung/PRUEFVORLAGE_ORTS
 | Fanwohnung | Superfan Herr Schal, Tochter Svea | nur Gespräche |
 | Haus Seerose | Frau Seerose, Taucher Herr Blubb | nur Gespräche |
 | Haus Sandburg | Schriftstellerin Frau Kapitel, Kater Komma | nur Gespräche |
+
+## GO: weitere Betriebe und Wohnhäuser in Achsenburg und Wurzelburg (GO-1, GO-2, 25.12.2026)
+Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“ (DECISIONS GO-A1). In beiden Städten waren die Häuser der Häuserblöcke nur Kulisse. 45 davon sind jetzt begehbar: Achsenburg hat 62 Innenräume (bisher 40), Wurzelburg 67 (bisher 44). Alle sind von Anfang an offen und stehen nicht im Spielstand.
+
+**GO-1 Betriebe.** Je Betrieb eine Hauptperson mit Auftrag (Niveau 1, XP, kein Stern) und ein Gast mit Gespräch. Der Gast gibt einen Hinweis auf eine Lehrkraft oder einen Ort oder erklärt eine Spielregel. Verwendet werden nur vorhandene Generatorfamilien, eingekleidet passend zum Ort; Zahlen und Antworten bleiben unverändert. Die Familien folgen NA-E6 (Achsenburg: eine aus Jgst. 5/6, eine aus 7/8) und NW-E1 (Wurzelburg: nur 7 bis 9).
+
+| Achsenburg | Hauptperson | Auftrag | Familien |
+|---|---|---|---|
+| Zirkelschmiede | Zirkelmacherin Frau Schenkel | Kreise und Winkel anreißen | M05-FIG-03, M07-WIN-01 |
+| Schreibwaren | Verkäufer Herr Radierer | Blöcke, Stifte und Preise | M06-PROP-02, M07-PRO-01 |
+| Kino | Filmvorführerin Frau Spule | Popcorn und Plätze | M05-KOM-01, M08-FKT-01 |
+| Schneiderei | Schneidermeister Herr Saum | Stoffe zuschneiden | M05-GEO-02, M08-DRE-01 |
+| Töpferei | Töpferin Frau Tonscherbe | Ton und Tassen | M05-GRO-05, M08-HFK-01 |
+| Reisebüro | Reiseberaterin Frau Fernweh | Wohin soll es gehen? | M05-INT-01, M07-PRO-01 |
+| Modellbahnclub | Vereinsvorstand Herr Spurweite | Die Stadt im Kleinen | M05-GRO-04, M08-GER-01 |
+| Stellwerk | Fahrdienstleiterin Frau Signal | Gleise auf dem Plan | M05-FIG-02, M07-WIN-01 |
+| Imkerei | Imkerin Frau Wabe | Honig in Gläsern | M05-GRO-02, M07-IND-01 |
+| Limonadenfabrik | Limonadenmacher Herr Blubber | Flaschen und Gleichungen | M06-PROP-02, M08-GLE-01 |
+| Feuerwehr | Kommandantin Frau Löschzug | Wasser marsch! | M05-GRO-05, M08-EXT-01 |
+| Tierarztpraxis | Tierärztin Frau Pfote | Gewichte und Patientenkartei | M05-GRO-03, M08-DAT-01 |
+| Spielecafé | Wirt Herr Rösselsprung | Zug um Zug | M05-KOS-01, M07-VEK-01 |
+
+| Wurzelburg | Hauptperson | Auftrag | Familien |
+|---|---|---|---|
+| Geigenbau | Geigenbauerin Frau Saite | Saiten und Baupläne | M07-IND-01, M09-STR-01 |
+| Holzspielzeug | Drechsler Herr Kugelrund | Räder und Kreisel | M09-KRE-01, M09-KRE-02 |
+| Steine und Kristalle | Sammlerin Frau Quarz | Kristalle bestimmen | M08-VIE-01, M09-PYT-01 |
+| Pilzzucht | Pilzzüchter Herr Hut | Pilze verdoppeln sich | M07-ZEH-02, M08-POT-01 |
+| Kletterhalle | Klettertrainer Herr Karabiner | Routen und Steigungen | M08-GER-01, M09-PYT-01 |
+| Kräuterladen | Kräuterfrau Frau Salbei | Mischungen und Preise | M08-BRG-01, M07-PRO-01 |
+| Buchbinderei | Buchbinder Herr Falz | Seiten und Formate | M08-BIN-01, M09-FLA-01 |
+| Weberei | Weberin Frau Schussfaden | Fäden wie Geraden | M09-LIN-02, M07-VEK-02 |
+| Schuhmacher | Schuhmacher Herr Sohle | Welche Größe passt? | M07-DAT-01, M08-HFK-01 |
+| Segelmacherei | Segelmacherin Frau Böe | Dreiecke für den Wind | M07-DET-01, M09-PYT-01 |
+| Malschule am See | Maler Herr Klecks | Nah und fern | M09-STR-01, M09-STR-02 |
+| Fahrradladen | Zweiradmechanikerin Frau Ritzel | Rund ums Rad | M09-KRE-01, M07-PRO-01 |
+| Radio Wurzelfunk | Moderatorin Frau Durchsage | Zahlen auf Sendung | M08-FKT-01, M09-WKT-01 |
+
+**GO-2 Wohnhäuser.** Nur Gespräche, zwei oder drei Personen je Haus. Die Texte greifen den roten Faden der Welt auf: in Achsenburg den Achsentag und den verschwundenen Burgtorschlüssel, in Wurzelburg das Waldfest zum 1024. Jahresring.
+
+- Achsenburg: Haus Ursprung (`alt-s-12`), Atelier am Achsenstein (`alt-n-32`), Detektei Lupenrein (`alt-o1-11`), Tüftlerwerkstatt (`bhf-so-22`), Sternguckerhaus (`rand-w1-11`), Familie Karo (`gitter-33-11`), WG Quadratwurzel (`gitter-21-12`), Künstlerwohnung (`park-w-21`), Haus am Weinberg (`rand-o1-11`).
+- Wurzelburg: Haus Jahresring (`alt-no2-12`), Kostümkammer (`alt-so1-12`), Erfinderhaus (`nord-5-12`), Haus der Baumforscherin (`nord-1-12`), Kapitänshaus (`hafen-1-21`), Familie Welle (`hafen-4-12`), Strand-WG (`see-4-23`), Detektei Spürnase (`neu-2-12`), Haus Gleisbett (`neu-6-22`), Schaustellerhaus (`kirmes-ost-11`).
+
+**Technik.** Daten der Betriebe in `src/interiors/orteBetriebe34.ts`, Räume in `roomsBetriebe34.ts`, Möbel in `src/scenes/moebelBetriebe34.ts`, Szenen in `src/missions/szenen/katalogBetriebe34.ts`; Wohnhäuser in `haeuserAchsenburg.ts` und `haeuserWurzelburg.ts` (Format HB-1, `haeuser.ts`). Die Karten geben den Häusern mit `StadtBau.widme` Schild und Fassade und mit `beschrifteWohnhaeuser` das Schild. Grundrisse, Wege und Kollision bleiben gleich. Achsenburger Häuser mit Namen zeigen den Namen statt der Koordinate.
+
+**Prüfung.** `tests/unit/betriebe34.test.ts`, `haeuser.test.ts`, `world/welten34.test.ts` und `missions-szenen.test.ts`. Texte und Zusammenstellung der Aufträge sind vorläufig, Abnahme offen.

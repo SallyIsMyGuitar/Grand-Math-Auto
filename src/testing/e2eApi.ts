@@ -205,6 +205,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
       const l = cur().belohnung.lauf;
       return l ? { spiel: l.spiel.id, naechster: l.naechster, station: l.station, fehler: l.fehler, zeit: l.zeit, gestartet: l.gestartet } : null;
     },
+    /** BS-2: laufende eigene Spielart (nur lesend; null ohne Lauf). */
+    eigenerLauf: (): { spiel: string; anzeige: string; ziele: { x: number; y: number }[] } | null => {
+      const l = cur().belohnung.eigenerLauf;
+      return l ? { spiel: l.spiel.id, anzeige: l.lauf.anzeige, ziele: l.lauf.ziele.map(({ x, y }) => ({ x, y })) } : null;
+    },
     setzeZiele: (ziele: readonly import('../missions/ziele').MissionsZiel[]): void => cur().ziele.setzen(ziele),
     spezial: (): {
       aktiv: string | null;

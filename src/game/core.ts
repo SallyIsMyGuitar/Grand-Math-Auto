@@ -2,7 +2,8 @@ import { ACCESS_REACH, ENTER_DISTANCE, PLAYER, PROVIDER_REACH } from '../config'
 import { createPlayer, stepPlayer, type PlayerState } from '../entities/player';
 import { DOOR_OUTSIDE_GAP, ROOM_DOOR_W, deriveInteriors, type Door, type Interior } from '../interiors';
 import { createVehicle, stepVehicle, VEHICLE_PARAMS, type VehicleInput, type VehicleState } from '../entities/vehicle';
-import { fussballSatz, passantenSatz } from '../characters/passantenSaetze';
+import { Gespraeche, type Rolle, type Tippziel } from '../characters/gespraeche';
+import { STATISTEN } from '../leben/kulissen';
 import { buildLaneGraph } from '../traffic/laneGraph';
 import { FootballSim } from '../traffic/football';
 import { LebenSim, tierSatz } from '../leben';
@@ -19,8 +20,9 @@ import { SEILBAHN_TERRAIN, SeilbahnSim } from '../leben/seilbahn';
 import { WELT_IDS } from '../world/welten';
 import { flussbett, FlussSim } from '../leben/fluss';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
-import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
+import { POSTEN_PREFIX, SPIELE_JE_WELT, type Pose } from '../belohnung/katalog';
 import type { VehicleKind } from '../entities/vehicle';
+import type { Einzelklang, Klangart } from '../ton/klaenge';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
 import { belebungsFaktor } from '../world/welten';
 import { vehicleHardColliders, vehicleSoftColliders, type WorldMap } from '../world/worldMap';
@@ -85,6 +87,11 @@ export const TALK_HOLD_SECONDS = 2.5;
 const PASSANT_PREFIX = 'passant:';
 const FUSSBALL_PREFIX = 'fussball:';
 const TIER_PREFIX = 'tier:';
+/** EZ-1: Personengruppen (`LebenSim.personen`) und Personen mit festem Platz (`STATISTEN`). */
+const GRUPPEN_PREFIX = 'person:';
+const FESTE_PREFIX = 'statist:';
+/** EZ-1: Personen aus der Menge stehen hinter Lehrkräften, Aufträgen und Fahrzeugen zurück (Zuschlag auf den Abstand, px). */
+const MENGE_ZUSCHLAG = 16;
 
 /**
  * Auswahl bei gleichem Abstand: Fahrzeug vor Lehrkraft bzw. Aufgaben-NPC vor Terminal vor bewegter Person, danach
@@ -145,12 +152,16 @@ export interface GameCoreOptions {
   begebenheiten?: boolean;
   /** TU-2: Mia am Marktbrunnen (nur Zahlenheim); Standard aus. */
   mia?: boolean;
-  /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, nur auf der Karte Zahlenheim. */
+  /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, auf den Karten der vier Spielwelten. */
   belohnung?: boolean;
 }
 
 /** Halbmesser einer Lehrkraft als Hindernis für den Verkehr (wie die weiche Sperre, ZH-23). */
 const TEACHER_OBSTACLE_RADIUS = 8;
+
+/** WR-1: So lange (s) gilt eine Verkehrspause ohne Erneuerung; so weit (px) steht der Verkehr danach mindestens entfernt. */
+const VERKEHRSRUHE_S = 0.25;
+const VERKEHR_ABSTAND = 120;
 
 /** Spiellogik ohne Phaser-Abhängigkeit (testbar). */
 export class GameCore {
@@ -163,6 +174,14 @@ export class GameCore {
   readonly raetselTueren: readonly Provider[];
   /** SP-6: Orte, deren Zugangsrätsel gelöst ist; ihre Tür ist danach nicht mehr ansprechbar. Vom Fortschritt gesetzt. */
   readonly geloesteRaetsel = new Set<string>();
+  /** EZ-1: im Fortschritt entdeckte Orte; Fußgänger geben nur Hinweise auf noch unentdeckte. */
+  readonly entdeckteOrte = new Set<string>();
+  /** EZ-1: Wer in dieser Welt was erzählt, samt Gesprächsstand der Sitzung. */
+  readonly gespraeche: Gespraeche;
+  /** EZ-1: Ziele der Hinweise von Fußgängern. */
+  private readonly tippOrte: readonly Tippziel[];
+  /** EZ-1: Mit Personen an Ständen spricht man über die Theke hinweg; nur Gebäude trennen. */
+  private readonly hauswaende: Colliders;
   /** SM-E1: Innenräume, deren Tür verschlossen bleibt (besondere Räume vor ihrer Entdeckung). Von der Anwendung gesetzt. */
   readonly gesperrteRaeume = new Set<string>();
   mode: PlayMode = 'onFoot';
@@ -190,6 +209,9 @@ export class GameCore {
   /** Ausgelöste, vom HUD noch nicht übernommene Interaktion. Solange sie ansteht, läuft die Simulation nicht weiter. */
   private pendingInteraction: InteractionRequest | null = null;
 
+  /** WR-1: Restzeit der Verkehrspause (s) und Fahrzeuge der Computergegner. */
+  private ruheRest = 0;
+  private rennKoerper: readonly { x: number; y: number; r: number }[] = [];
   /** Automatischer Verkehr (LW-1); null ohne Verkehr. */
   readonly traffic: TrafficSim | null;
   /** Fußgänger (LW-3); null ohne Fußgänger. */
@@ -216,18 +238,23 @@ export class GameCore {
   readonly begebenheiten: Begebenheiten | null;
   /** TU-2: Mia führt durch die Einführung und gibt danach Tipps; null ohne Option. */
   readonly mia: Mia | null;
-  /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer außerhalb Zahlenheims. */
+  /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer auf Testkarten. */
   readonly belohnungsPosten: readonly Provider[];
   /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
   readonly schrittHoerer = new Set<(dt: number) => void>();
-  /** TO-1: Hörer beim Ansprechen einer Person oder eines Orts. */
-  readonly gespraechHoerer = new Set<() => void>();
+  /** TO-1: Hörer beim Ansprechen einer Person, eines Tiers oder eines Orts (Anbieter-ID). */
+  readonly gespraechHoerer = new Set<(id: string) => void>();
+  /** TO-4: Hörer für Klänge, die Spielmechaniken über `klang` auslösen. */
+  readonly klangHoerer = new Set<(name: Einzelklang, art?: Klangart) => void>();
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
     this.vehicles = map.data.vehicles.map((v) => createVehicle(v.id, v.x, v.y, v.heading, v.kind ?? 'kleinwagen'));
     this.providers = map.data.providers;
     const spec = map.spec;
+    this.gespraeche = Gespraeche.fuer(spec?.id);
+    this.tippOrte = (spec?.places ?? []).filter((p) => this.gespraeche.daten.orte[p.id]).map(({ id, x, y }) => ({ id, x, y }));
+    this.hauswaende = (spec?.buildings ?? []).map((b) => b.rect);
     this.marketVendors = marktVerkaeufer(spec, map.data.providers, map.playerColliders);
     this.raetselTueren = ZUGANGS_TUEREN.flatMap((t) => {
       const ort = spec?.places?.find((p) => p.id === t.ortId);
@@ -257,8 +284,8 @@ export class GameCore {
     const bett = flussbett(spec);
     this.fluss = bett ? new FlussSim(bett, this.leben !== null) : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
-    this.belohnungsPosten = options.belohnung !== false && spec?.id === 'zahlenheim'
-      ? BELOHNUNGSSPIEL_KATALOG.map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
+    this.belohnungsPosten = options.belohnung !== false && welt
+      ? SPIELE_JE_WELT[welt].map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
       : [];
   }
 
@@ -286,6 +313,20 @@ export class GameCore {
     this.reverseHold = 0;
     this.touchingObstacle = false;
     return v.id;
+  }
+
+  /** BS-2: stellt die Spielfigur für ein Belohnungsspiel zu Fuß an die Startposition (nur zu Fuß im Freien). */
+  zuFussStellen(pose: Pose): boolean {
+    if (this.mode !== 'onFoot' || this.interiorId !== null || this.faehrtMit) return false;
+    this.player.x = pose.x;
+    this.player.y = pose.y;
+    this.player.facing = pose.heading;
+    return true;
+  }
+
+  /** TO-4: Spielmechaniken lösen hier einen Klang aus (z. B. `einsammeln`, `countdown`); ohne Ton geschieht nichts. */
+  klang(name: Einzelklang, art?: Klangart): void {
+    for (const h of [...this.klangHoerer]) h(name, art);
   }
 
   /** Aktueller Innenraum (null im Freien). */
@@ -446,9 +487,32 @@ export class GameCore {
     this.football?.step(dt, onFoot);
     this.mia?.step(dt, onFoot);
     this.leben?.step(dt, onFoot, this.lebenHindernisse(onFoot), this.interiorId === null ? { x: this.player.x, y: this.player.y } : null);
-    this.traffic?.step(dt, this.trafficObstacles());
+    if (this.verkehrRuht) this.verkehrsruhe(dt);
+    else this.traffic?.step(dt, this.trafficObstacles());
     if (this.interiorId === null) this.begebenheiten?.update(this.player.x, this.player.y);
     for (const h of [...this.schrittHoerer]) h(dt);
+  }
+
+  /**
+   * WR-1: Straßen für ein Rennen freihalten. Der Verkehr macht Pause und ist weder zu sehen noch im Weg; `koerper` (Fahrzeuge
+   * der Computergegner) halten Fußgänger am Überweg auf. Gilt nur kurz und wird während eines Rennens in jedem Schritt erneuert.
+   */
+  verkehrAnhalten(koerper: readonly { x: number; y: number; r: number }[] = []): void {
+    this.ruheRest = VERKEHRSRUHE_S;
+    this.rennKoerper = koerper;
+  }
+
+  get verkehrRuht(): boolean {
+    return this.ruheRest > 0;
+  }
+
+  /** Die Pause endet erst, wenn kein Verkehrsfahrzeug mehr dort steht, wo gerade die Spielfigur ist. */
+  private verkehrsruhe(dt: number): void {
+    this.ruheRest = Math.max(0, this.ruheRest - dt);
+    if (this.ruheRest > 0) return;
+    this.rennKoerper = [];
+    const nah = this.traffic?.cars.some((c) => Math.hypot(c.x - this.player.x, c.y - this.player.y) < VERKEHR_ABSTAND) ?? false;
+    if (nah) this.ruheRest = VERKEHRSRUHE_S;
   }
 
   /** Sitzt die Spielfigur gerade in der Standseilbahn? */
@@ -501,7 +565,7 @@ export class GameCore {
 
   /** Kreise aller Fahrzeuge (Verkehr, gesteuertes und abgestellte Fahrzeuge) für die Fußgänger. */
   private vehicleCircles(): { x: number; y: number; r: number }[] {
-    const out = this.traffic ? this.traffic.bodyCircles() : [];
+    const out = this.traffic && !this.verkehrRuht ? this.traffic.bodyCircles() : [...this.rennKoerper];
     for (const v of this.vehicles) {
       const r = VEHICLE_PARAMS[v.kind].width / 2;
       const half = VEHICLE_PARAMS[v.kind].length / 2 - r;
@@ -523,7 +587,7 @@ export class GameCore {
     const vendors = this.marketVendors.map(({ provider: p }) => ({ x: p.x, y: p.y, r: VERKAEUFER_RADIUS }));
     for (const b of this.begebenheiten?.personen ?? []) vendors.push({ x: b.person.x, y: b.person.y, r: VERKAEUFER_RADIUS });
     if (this.mia) vendors.push({ x: this.mia.x, y: this.mia.y, r: MIA_RADIUS });
-    return [...(this.traffic?.bodyCircles() ?? []), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
+    return [...(this.verkehrRuht ? [] : (this.traffic?.bodyCircles() ?? [])), ...(this.pedestrians?.circles() ?? []), ...(this.football?.circles() ?? []), ...(this.leben?.kreise() ?? []), ...vendors];
   }
 
   /**
@@ -534,7 +598,7 @@ export class GameCore {
     const soft = vehicleSoftColliders(this.map);
     if (!this.traffic && !this.pedestrians && !this.leben && !this.mia) return soft;
     const base: readonly Rect[] = soft === undefined ? [] : 'rects' in soft ? soft.rects : soft;
-    return [...base, ...(this.traffic?.carRects() ?? []), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? []), ...this.miaRechteck()];
+    return [...base, ...(this.verkehrRuht ? [] : (this.traffic?.carRects() ?? [])), ...(this.pedestrians?.barrierRects() ?? []), ...(this.leben?.rechtecke() ?? []), ...this.miaRechteck()];
   }
 
   /** TU-2: Fahrzeuge halten vor Mia an wie vor einer Lehrkraft. */
@@ -731,7 +795,8 @@ export class GameCore {
     // Anbieter im Freien nur im Freien, Aufgaben-NPCs nur in ihrem Innenraum.
     if ((p.interiorId ?? null) !== this.interiorId) return false;
     if (Math.hypot(p.x - this.player.x, p.y - this.player.y) > PROVIDER_REACH) return false;
-    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, PLAYER.radius, this.footColliders());
+    const vonDerMenge = p.id.startsWith(GRUPPEN_PREFIX) || p.id.startsWith(FESTE_PREFIX);
+    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, vonDerMenge ? 4 : PLAYER.radius, vonDerMenge ? this.hauswaende : this.footColliders());
   }
 
   /**
@@ -747,7 +812,8 @@ export class GameCore {
     const outside = [...this.providers, ...this.marketVendors.map((v) => v.provider), ...tueren, ...this.belohnungsPosten, ...this.movingProviders()];
     for (const provider of inside ? inside.people.map((p) => p.provider) : outside) {
       if (this.canInteractWith(provider)) {
-        candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y), rank: TIE_RANK[provider.kind], id: provider.id });
+        const zuschlag = provider.id.startsWith(GRUPPEN_PREFIX) || provider.id.startsWith(FESTE_PREFIX) ? MENGE_ZUSCHLAG * 1000 : 0;
+        candidates.push({ target: { kind: 'provider', provider }, dist: this.distanceKey(provider.x, provider.y) + zuschlag, rank: TIE_RANK[provider.kind], id: provider.id });
       }
     }
     candidates.sort(compareCandidates);
@@ -755,24 +821,26 @@ export class GameCore {
   }
 
   /**
-   * LW-6: Fußgänger und Fußballer in Reichweite als Gesprächspartner ohne Auftrag. Die Einträge entstehen bei jeder
-   * Abfrage neu an der aktuellen Position; Satz und Name hängen nur von der Person ab.
+   * LW-6, EZ-1: Fußgänger, Fußballer, Personengruppen, Personen mit festem Platz und Tiere in Reichweite als
+   * Gesprächspartner ohne Auftrag. Die Einträge entstehen bei jeder Abfrage neu an der aktuellen Position; welcher Satz an
+   * der Reihe ist, entscheidet erst `beginInteraction`.
    */
   private movingProviders(): Provider[] {
     const out: Provider[] = [];
     const near = (x: number, y: number): boolean => Math.hypot(x - this.player.x, y - this.player.y) <= PROVIDER_REACH;
-    for (const p of this.pedestrians?.people ?? []) {
-      if (!near(p.x, p.y)) continue;
-      out.push({ id: PASSANT_PREFIX + p.id, kind: 'passant', displayName: `Jemand aus ${this.map.data.displayName}`, x: p.x, y: p.y, greeting: passantenSatz(p.id) });
-    }
-    for (const p of this.football?.players ?? []) {
+    const person = (id: string, rolle: Rolle, x: number, y: number): void => void out.push({ id, kind: 'passant', displayName: rolle.name, x, y, greeting: rolle.saetze[0]!, saetze: rolle.saetze });
+    for (const p of this.pedestrians?.people ?? []) if (near(p.x, p.y)) person(PASSANT_PREFIX + p.id, this.gespraeche.fussgaenger(p.id), p.x, p.y);
+    for (const [i, p] of (this.football?.players ?? []).entries()) {
       if (!near(p.x, p.y)) continue;
       const team = p.team === 0 ? 'Blau' : 'Hell';
-      out.push({ id: FUSSBALL_PREFIX + p.id, kind: 'passant', displayName: p.keeper ? `Torwart, Team ${team}` : `Team ${team}`, x: p.x, y: p.y, greeting: fussballSatz(p.id) });
+      person(FUSSBALL_PREFIX + p.id, { name: p.keeper ? `Torwart, Team ${team}` : `Team ${team}`, saetze: [this.gespraeche.fussballSatz(i), this.gespraeche.fussballSatz(i + 3)] }, p.x, p.y);
     }
+    for (const [i, p] of (this.leben?.personen.tiere ?? []).entries()) if (near(p.x, p.y)) person(GRUPPEN_PREFIX + p.id, this.gespraeche.mitglied(p.id) ?? this.gespraeche.vertretung(i), p.x, p.y);
+    if (this.leben) for (const [i, p] of (STATISTEN[this.map.spec?.id ?? ''] ?? []).entries()) if (near(p.x, p.y)) person(`${FESTE_PREFIX}${i}`, this.gespraeche.fester(i), p.x, p.y);
     for (const t of this.leben?.tiere.tiere ?? []) {
-      if (!t.name || !near(t.x, t.y) || t.art === 'ente') continue;
-      out.push({ id: TIER_PREFIX + t.id, kind: 'passant', displayName: t.name, x: t.x, y: t.y, greeting: tierSatz(t.art, Number(t.id.split('-').pop())) });
+      if (!near(t.x, t.y)) continue;
+      const rolle = this.gespraeche.mitglied(t.id) ?? (t.name && t.art !== 'ente' ? { name: t.name, saetze: [tierSatz(t.art, Number(t.id.split('-').pop()))] } : null);
+      if (rolle) person(TIER_PREFIX + t.id, rolle, t.x, t.y);
     }
     // BE-4: Personen der Begebenheiten; ihr Satz hängt vom Stand der Begebenheit ab.
     for (const b of this.begebenheiten?.personen ?? []) {
@@ -800,18 +868,39 @@ export class GameCore {
   private beginInteraction(provider: Provider): void {
     const firstDiscovery = provider.kind === 'teacher' && !this.discoveredTeacherIds.has(provider.id);
     if (firstDiscovery) this.discoveredTeacherIds.add(provider.id);
+    // Erst der Satz, dann die Wirkung: Das Ansprechen kann den Stand einer Begebenheit ändern.
+    const satz = this.naechsterSatz(provider);
     if (provider.kind === 'passant') {
       // Die angesprochene Person bleibt stehen und schaut zur Spielfigur (während des Dialogs steht die Welt ohnehin).
       const { x, y } = this.player;
       if (provider.id.startsWith(PASSANT_PREFIX)) this.pedestrians?.talkTo(provider.id.slice(PASSANT_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(FUSSBALL_PREFIX)) this.football?.talkTo(provider.id.slice(FUSSBALL_PREFIX.length), x, y, TALK_HOLD_SECONDS);
+      if (provider.id.startsWith(GRUPPEN_PREFIX)) this.leben?.personen.talkTo(provider.id.slice(GRUPPEN_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(TIER_PREFIX)) this.leben?.tiere.talkTo(provider.id.slice(TIER_PREFIX.length), x, y, TALK_HOLD_SECONDS);
       if (provider.id.startsWith(BEGEBENHEIT_PREFIX)) this.begebenheiten?.angesprochen(provider.id.slice(BEGEBENHEIT_PREFIX.length));
     }
-    // TU-2: Mias Tipp erst beim Ansprechen weiterzählen (die Anbieterliste entsteht bei jeder Abfrage neu).
-    const wer = provider.id === MIA_ID && this.mia ? { ...provider, greeting: this.mia.naechsterTipp(MIA_TIPPS) } : provider;
+    const wer = satz === provider.greeting ? provider : { ...provider, greeting: satz };
     this.pendingInteraction = { provider: wer, firstDiscovery };
-    for (const h of [...this.gespraechHoerer]) h();
+    for (const h of [...this.gespraechHoerer]) h(provider.id);
+  }
+
+  /** EZ-1: Was die Person bei diesem Ansprechen sagt; zählt ihren Gesprächsstand weiter. */
+  private naechsterSatz(p: Provider): string {
+    if (p.id === MIA_ID && this.mia) return this.mia.naechsterTipp(MIA_TIPPS);
+    if (p.id.startsWith(PASSANT_PREFIX) && p.saetze) {
+      const { x, y } = this.player;
+      return this.gespraeche.naechsterMitTipp(p.id, p.saetze, {
+        viertel: this.map.spec?.areas?.find((a) => a.rects.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h))?.id ?? null,
+        lehrkraefte: this.providers.filter((q) => q.kind === 'teacher' && !this.discoveredTeacherIds.has(q.id)),
+        orte: this.tippOrte.filter((o) => !this.entdeckteOrte.has(o.id)),
+        standort: { x, y },
+      });
+    }
+    // BE-4: Solange eine Begebenheit läuft, zählt nur ihr eigener Satz.
+    if (p.id.startsWith(BEGEBENHEIT_PREFIX) && !this.begebenheiten?.istErledigt(p.id.slice(BEGEBENHEIT_PREFIX.length))) return p.greeting;
+    const saetze = p.saetze ?? this.gespraeche.daten.weitere[p.id];
+    if (!saetze) return p.greeting;
+    return this.gespraeche.naechster(p.id, p.saetze ? saetze : [p.greeting, ...saetze]);
   }
 
   /** Steht eine ausgelöste Interaktion an? Solange ja, führt step() nichts aus. */
