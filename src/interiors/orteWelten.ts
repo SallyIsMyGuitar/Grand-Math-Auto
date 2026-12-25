@@ -9,6 +9,7 @@ import type { GeneratorId } from '../math/types';
 import type { DoorSide } from './catalog';
 import { KOENNEN_7_BIS_9 } from './koennenWelten';
 import { KOENNEN_TERMSTADT } from './koennenTermstadt';
+import { BETRIEBE_ACHSENBURG, BETRIEBE_WURZELBURG } from './orteBetriebe34';
 import { TERMSTADT } from './orteTermstadt';
 import type { BlockWelt } from '../progress/welten';
 
@@ -116,6 +117,7 @@ const KOENNEN: Partial<Record<GeneratorId, string>> = {
   'M05-GEO-02': 'Berechne den Flächeninhalt von Rechtecken und Quadraten',
   'M05-GEO-03': 'Berechne den Flächeninhalt zusammengesetzter Figuren',
   'M05-FIG-02': 'Erkenne parallele und senkrechte Geraden',
+  'M05-FIG-03': 'Bestimme Radius und Durchmesser',
   'M05-WIN-01': 'Benenne Winkelarten',
   'M05-WIN-02': 'Berechne Neben- und Scheitelwinkel',
   'M05-KOS-01': 'Lies Koordinaten ab',
@@ -143,6 +145,9 @@ const KOENNEN: Partial<Record<GeneratorId, string>> = {
   ...KOENNEN_TERMSTADT,
 };
 
+/** Auftragstext aus den Generatorfamilien („Rechne mit Größen. Löse Gleichungen.“). */
+export const koennenText = (generators: readonly GeneratorId[]): string => `${generators.map((g) => KOENNEN[g] ?? KOENNEN_7_BIS_9[g] ?? g).join('. ')}.`;
+
 export interface OrtWelt {
   readonly welt: BlockWelt;
   readonly id: string;
@@ -164,22 +169,22 @@ function lies(welt: OrtWelt['welt'], text: string): OrtWelt[] {
   const kurz = { termstadt: 'ts', achsenburg: 'ab', wurzelburg: 'wb' }[welt];
   return text.trim().split('\n').map((zeile) => {
     const [bau, label, raum, side, person, gast, title, szene, familien] = zeile.split('|') as [string, string, string, DoorSide, string, string, string, string, string];
-    // Termstadt trägt laufende Nummern in den Gebäudekennungen und deshalb einen eigenen Kurznamen.
+    // Termstadt und die Häuserblöcke (GO-1) tragen laufende Nummern in den Gebäudekennungen und deshalb einen eigenen Kurznamen.
     const [name, gebaeude] = bau.split('=') as [string, string?];
     const slug = gebaeude ? `${kurz}-${name}` : `${kurz}-${bau}${side === 'S' || bau === 'sprungturm' ? '' : '-unten'}`;
     const generators = familien.split(' ') as GeneratorId[];
     return {
       welt,
       id: `innen-${slug}`,
-      buildingId: gebaeude ? `bau-termstadt-${gebaeude}` : `bau-${bau}`,
+      buildingId: gebaeude ? `bau-${welt === 'termstadt' ? 'termstadt-' : ''}${gebaeude}` : `bau-${bau}`,
       side,
       label,
       raum,
       person: { id: `npc-${slug}`, ...teile(person) },
       gast: { id: `npc-${slug}-gast`, ...teile(gast) },
-      auftrag: { title, description: `${generators.map((g) => KOENNEN[g] ?? KOENNEN_7_BIS_9[g] ?? g).join('. ')}.`, ...(szene === '-' ? {} : { szene }), generators },
+      auftrag: { title, description: koennenText(generators), ...(szene === '-' ? {} : { szene }), generators },
     };
   });
 }
 
-export const ORTE_WELTEN: readonly OrtWelt[] = [...lies('achsenburg', ACHSENBURG), ...lies('wurzelburg', WURZELBURG), ...lies('termstadt', TERMSTADT)];
+export const ORTE_WELTEN: readonly OrtWelt[] = [...lies('achsenburg', ACHSENBURG), ...lies('wurzelburg', WURZELBURG), ...lies('termstadt', TERMSTADT), ...lies('achsenburg', BETRIEBE_ACHSENBURG), ...lies('wurzelburg', BETRIEBE_WURZELBURG)];

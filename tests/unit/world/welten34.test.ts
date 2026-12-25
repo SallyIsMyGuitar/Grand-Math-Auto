@@ -105,7 +105,8 @@ describe.each(WELTEN)('Karte $id', ({ id, build, gebaeude, bereiche, orte, figur
     const besetzt: string[] = [];
     for (const i of interiors) {
       expect(i.furniture.length, i.id).toBeGreaterThan(4);
-      expect(i.people).toHaveLength(2);
+      // Betriebe: Person und Gast; Wohnhäuser (GO-2): zwei oder drei Personen.
+      expect([2, 3], i.id).toContain(i.people.length);
       for (const p of [i.entry, i.exit]) if (circleOverlapsAny(p.x, p.y, PLAYER.radius, i.colliders)) besetzt.push(`${i.id}: Eingang`);
       const nah = raumPunkte(i);
       for (const { provider: q } of i.people) {

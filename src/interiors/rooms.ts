@@ -25,13 +25,19 @@ export type FurnitureKind =
   // W3-6, W4-6: Achsenburg und Wurzelburg
   | 'spiegel' | 'ritter' | 'wurzel' | 'tropfstein' | 'fernrohr' | 'schaltschrank' | 'boot' | 'saeule' | 'laterne'
   // Termstadt (W2-7)
-  | 'kessel' | 'tresor' | 'container';
+  | 'kessel' | 'tresor' | 'container'
+  // GO-1: weitere Betriebe in Achsenburg und Wurzelburg (gezeichnet in `scenes/moebelBetriebe34.ts`)
+  | 'toepferscheibe' | 'webstuhl' | 'bienenkasten' | 'pilzbeet' | 'segel' | 'geigen' | 'stellhebel' | 'kinosessel' | 'modellbahn' | 'spielbrett' | 'stoffballen' | 'kristalle'
+  // HB-1: Wohnhäuser und kleine Betriebe (Zeichnung in scenes/moebelHaeuser.ts)
+  | 'bett' | 'sofa' | 'fernseher' | 'kamin' | 'klavier' | 'friseurstuhl' | 'liege' | 'naehmaschine' | 'aquarium' | 'spielzeug' | 'staffelei'
+  | 'schreibtisch' | 'kamera' | 'seilrolle';
 
 /** Nicht kollidierende Deko: Bodenflächen und Wandschmuck (Wand: v < 0). */
 export type DecorKind =
   | 'laeufer' | 'teppich' | 'matte' | 'turnmatte' | 'spielfeld' | 'warnlinie' | 'fahrspur' | 'oelfleck' | 'strohhaufen' | 'huhn'
   | 'fenster' | 'buntglas' | 'bild' | 'uhr' | 'tafel' | 'stadtplan' | 'wimpel' | 'dartscheibe' | 'werkzeugwand'
-  | 'basketballkorb' | 'sprossenwand' | 'rettungsring' | 'preistafel' | 'kreuz' | 'regalbrett' | 'kletterwand' | 'onair';
+  | 'basketballkorb' | 'sprossenwand' | 'rettungsring' | 'preistafel' | 'kreuz' | 'regalbrett' | 'kletterwand' | 'onair'
+  | 'leinwand';
 
 /** Bodenbelag. */
 export type FloorArt = 'dielen' | 'fliesen' | 'stein' | 'hallenboden' | 'estrich' | 'stroh' | 'teppichboden' | 'kacheln';

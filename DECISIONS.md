@@ -763,3 +763,11 @@ Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere moti
 | WR-A2 | Gegner stoßen nie mit der Spielfigur zusammen, sie weichen aus; keine Schäden, keine Ranglisten (N89) | umgesetzt |
 | WR-A3 | Der Verkehr ruht und ist unsichtbar, solange ein Rennen oder die Gespensterjagd läuft; er kehrt erst zurück, wenn kein Fahrzeug auf der Spielfigur stünde | umgesetzt |
 | WR-A4 | Freischaltung wie in Zahlenheim bei 400, 1 000 und 2 200 XP; Tempo der Gegner und Zeitmarken vorläufig bis zum iPad-Test | umgesetzt |
+
+## Mehr begehbare Gebäude in Achsenburg und Wurzelburg (GO, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| GO-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen, Merge dann und deploye“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme der Texte und Aufträge offen. | Pakete GO-1, GO-2 |
+| GO-E1 | Nicht jedes Haus wird begehbar, sondern je Stadt 13 Betriebe und 9 bis 10 Wohnhäuser, verteilt auf alle Stadtteile mit Häuserblöcken. Begehbare Häuser tragen ein Schild, alle anderen bleiben Kulisse. | `orteBetriebe34.ts`, `haeuserAchsenburg.ts`, `haeuserWurzelburg.ts` |
+| GO-E2 | Betriebe haben eine Person mit Auftrag (vorhandene Familien, Niveau 1, kein Stern) und einen Gast, Wohnhäuser nur Gespräche. | `docs/welten/GEBAEUDE_INNENRAEUME.md` GO |
+| GO-E3 | Die neuen Räume sind von Anfang an offen, zählen für kein Abzeichen und stehen nicht im Spielstand. Der Spielstandscode bleibt unverändert. | – |

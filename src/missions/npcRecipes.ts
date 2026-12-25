@@ -10,7 +10,8 @@
 
 import type { GeneratorId } from '../math/types';
 import type { MissionRecipe } from './types';
-import { ORTE_WELTEN } from '../interiors/orteWelten';
+import { HAEUSER } from '../interiors/haeuser';
+import { koennenText, ORTE_WELTEN } from '../interiors/orteWelten';
 
 interface NpcAuftrag {
   readonly npc: string;
@@ -689,3 +690,23 @@ export const weltMissionRecipes: readonly MissionRecipe[] = ORTE_WELTEN.map((o) 
   offered: true,
   awardsStar: false,
 }));
+
+/** HB-1: Aufträge der kleinen Betriebe (`interiors/haeuser.ts`), angeboten mit vorläufigen Texten (wie GZ-E4). Kein Stern (G-E4). */
+export const haeuserMissionRecipes: readonly MissionRecipe[] = HAEUSER.flatMap((h) => {
+  const a = h.auftrag;
+  if (a === undefined) return [];
+  const providerId = h.personen[0]!.id;
+  return [{
+    id: npcRecipeId(providerId),
+    type: 'math_challenge' as const,
+    providerId,
+    topicId: null,
+    title: a.title,
+    description: koennenText(a.generators),
+    stage: 1 as const,
+    pool: a.generators.map((generatorId) => ({ generatorId, generatorLevel: 1 as const, szene: a.szene })),
+    distinctGenerators: false,
+    offered: true,
+    awardsStar: false,
+  }];
+});

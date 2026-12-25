@@ -43,7 +43,7 @@ describe('NA-E6 Personen in Gebäuden und Rätselorte', () => {
 
   it('jede Person mischt eine Familie der Jgst. 5/6 mit einer der Jgst. 7/8', () => {
     const personen = missionRecipes.filter((r) => r.providerId.startsWith('npc-ab-'));
-    expect(personen).toHaveLength(40);
+    expect(personen).toHaveLength(53);
     for (const r of personen) expect(r.pool.map((e) => abJgst7(e.generatorId)), r.id).toEqual([false, true]);
   });
 

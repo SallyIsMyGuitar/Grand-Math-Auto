@@ -86,6 +86,9 @@ export interface DreisatzKontext {
   readonly jeStueck: readonly [number, number];
 }
 
+/** Nennt in Hinweisen und Rechenschritten das Stück der Szene statt des Generatorkontexts („auf eine Tasse“ statt „auf einen Beutel“). */
+const stueckDerSzene = (text: string, k: DreisatzKontext): string => text.replace(/\b(auf|für) (?:eine Dose|einen Beutel|eine Stange|eine Runde|einen Eimer)(?![\wäöüß])/g, (_g, wort: string) => `${wort} ${k.eins}`);
+
 /** Ersetzt das Zählwort am Anfang einer Dreisatz-Formel („4\ \text{Hefte}“) durch das Zählwort der Szene. */
 function dreisatzFormeln(solution: readonly SolutionStep[], k: DreisatzKontext): SolutionStep[] {
   return solution.map((s) => {
@@ -123,7 +126,7 @@ export function dreisatz(kontexte: readonly DreisatzKontext[]): Einkleider {
     const k = rand.pick(passend);
     const a1 = stk(n1, k.ding, k.mehrzahl);
     const w1 = angabe(gesamt1, k.einheit);
-    const solution = dreisatzFormeln(t.solution, k);
+    const solution = dreisatzFormeln(t.solution, k).map((z) => ({ ...z, text: stueckDerSzene(z.text, k) }));
     if (n2 === null) {
       const ergebnis = angabe(rational(param(t, 'wert'))!, k.einheit);
       solution[solution.length - 1] = { text: `Auf ${k.eins} entfallen ${ergebnis}. Das ist zugleich der Proportionalitätsfaktor der Zuordnung.`, formula: null };
@@ -138,6 +141,8 @@ export function dreisatz(kontexte: readonly DreisatzKontext[]): Einkleider {
     }
     return {
       prompt: `${k.gleich} ${k.satz(a1, w1)} ${k.frage(stk(n2, k.ding, k.mehrzahl))} Gib das Ergebnis in ${k.einheit} an.`,
+      hint1: { ...t.hint1, text: stueckDerSzene(t.hint1.text, k) },
+      hint2: { ...t.hint2, text: stueckDerSzene(t.hint2.text, k) },
       solution,
     };
   };

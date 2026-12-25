@@ -25,6 +25,11 @@
 - „Fang Frau Schauder!“ (Motorroller, ab 1 000 XP): dem Gespenst der Geisterbahn durch die Neustadt folgen, bis die Anzeige voll ist.
 - Während dieser Spiele macht der Verkehr Pause. Wie in Zahlenheim gibt es Medaillen, aber keine XP.
 
+## Unveröffentlicht – Mehr begehbare Gebäude in Achsenburg und Wurzelburg (GO-1, GO-2, 25.12.2026)
+- 26 neue Betriebe mit eigener Einrichtung, zum Beispiel Kino, Stellwerk, Töpferei und Modellbahnclub in Achsenburg, Geigenbau, Weberei, Pilzzucht und Segelmacherei in Wurzelburg. In jedem gibt es eine Person mit Auftrag (XP, kein Stern) und einen Gast mit einem Hinweis oder einer Spielregel.
+- 19 Wohnhäuser zum Besuchen. Die Leute erzählen vom Achsentag und vom Waldfest.
+- Achsenburg hat damit 62 betretbare Räume (bisher 40), Wurzelburg 67 (bisher 44). Spielstandscodes ändern sich nicht. Texte und Aufträge sind noch nicht abgenommen.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.

@@ -3,7 +3,7 @@
 
 import type { DifficultyLevel, GeneratorId } from '../math/types';
 import { marktMissionRecipes } from './marktRecipes';
-import { npcMissionRecipes, weltMissionRecipes } from './npcRecipes';
+import { haeuserMissionRecipes, npcMissionRecipes, weltMissionRecipes } from './npcRecipes';
 import { welten34MissionRecipes } from './welten34Recipes';
 import { stufenMissionRecipes } from './stufenRecipes';
 import { termstadtMissionRecipes } from './termstadtRecipes';
@@ -194,6 +194,8 @@ export const missionRecipes: readonly MissionRecipe[] = [
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
   ...weltMissionRecipes,
+  // HB-1: kleine Betriebe mit vorläufigen Auftragstexten.
+  ...haeuserMissionRecipes,
   // Lehrkräfte in Achsenburg und Wurzelburg, Stufen 1 bis 3 (W34-E1).
   ...welten34MissionRecipes,
   // Marktverkäuferinnen und -verkäufer (LW-7, L-E12): freigeschaltet durch den Game Director (L-F1).
