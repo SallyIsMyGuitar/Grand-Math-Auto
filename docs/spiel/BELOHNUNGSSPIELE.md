@@ -47,3 +47,25 @@ Version 3 hängt an die 84 Nutzbits der Version 2 einen Block „Begebenheiten�
 ## 6. Offen
 - iPad-Test: Rückwärtseinparken mit Joystick und L-Taste, Zeitmarken mit Verkehr.
 - Abnahme der Texte und Zeitmarken durch den Game Director.
+
+## 7. Spiele der Welten 2 bis 4 (BS-2, 25.12.2026)
+Gemeinsamer Unterbau für eigene Spielarten; die Spiele selbst stehen in den Abschnitten der Welten.
+- **Eigenschaften wie in Zahlenheim:** freiwillig, ohne XP, Bronze/Silber/Gold, beste Medaille im Spielstandscode (Version 6, vier Plätze je Welt), Bestleistung nur für die Sitzung, Start beim Streckenposten, Abbruch im Menü.
+- **Zu Fuß oder mit Fahrzeug:** `fahrzeug: null` ist ein Spiel zu Fuß; Einsteigen oder ein Gebäude betreten bricht es ab.
+- **Schnittstelle:** `src/belohnung/spielart.ts` (`EigenesSpiel`, `EigenerLauf`). Ein Spiel liefert Regelzeilen, Starttext und mit `neuerLauf` den Ablauf: Ziele für Minimap und Entdeckerkarte, Anzeigezeile und Meldungen (Geräusch, Einblendung, Ende).
+- **Ablage:** Daten und Ablauf unter `src/belohnung/<welt>/`, Darstellung unter `src/scenes/belohnung/<welt>.ts`. Eingetragen wird ein Spiel in der Liste seiner Welt (`<WELT>_SPIELE`, `<WELT>_ANSICHTEN`).
+- **Freischaltung:** Eingeblendet werden nur Spiele der Welt, in der man gerade ist. Das Abenteuerbuch führt die Spiele je Welt.
+- **Tests:** `tests/unit/belohnung-eigen.test.ts` prüft Schnittstelle, Posten und Startplätze aller eingetragenen Spiele.
+
+## 8. Achsenburg (BS-2A, 25.12.2026)
+| Spiel | Fortbewegung | Freischaltung | Start (Streckenposten) | Wertung |
+|---|---|---|---|---|
+| Ballonjagd auf dem Jahrmarkt | zu Fuß | 400 XP | Jahrmarkt, westlich des Karussells | Gold ab 22 Punkten, Silber ab 16, Bronze ab 9 |
+| Traubenlese am Weinberg | Traktor | 1 000 XP | Alte Weinpresse in den Weinbergen | Gold ≤ 70 s, Silber ≤ 88 s, Bronze ≤ 120 s |
+| Hütchenkurs am Baggersee | Quad | 2 200 XP | Kiesstrand am Baggersee, bei der Gärtnerei | Gold ≤ 26 s, Silber ≤ 33 s, Bronze ≤ 46 s, mit Strafsekunden |
+
+- **Ballonjagd:** 60 Sekunden. Sieben Ballons treiben über freien Flächen des Jahrmarkts; für jeden gefangenen steigt woanders ein neuer auf. Alle 11 Sekunden kommt ein goldener dazu (3 Punkte, schnell, nach 9 Sekunden weg, blinkt am Ende). Der Verlauf ist bei jedem Versuch anders.
+- **Traubenlese:** Zwölf Kisten an den Terrassen, Reihenfolge frei, danach zur Alten Weinpresse. Die Minimap zeigt die fünf nächsten Kisten. Die Zeit läuft ab der ersten Bewegung.
+- **Hütchenkurs:** 16 Tore der Reihe nach und in Pfeilrichtung; ein verpasstes Tor kann man noch einmal anfahren. Jedes berührte Hütchen fällt um und kostet einmal 2 Sekunden.
+- **Richtwerte:** Ein Testläufer holt im Mittel 28 Punkte (sechs Läufe, 24 bis 34), der Testfahrer braucht rund 57 s (Traubenlese) und rund 20 s (Hütchenkurs), ohne Verkehr und ohne Fehler. Vorläufig bis zum iPad-Test.
+- **Offen:** Medaillengrenzen, Texte und Spielgefühl auf dem iPad abnehmen.

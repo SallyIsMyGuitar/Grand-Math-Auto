@@ -1,6 +1,7 @@
 // TO-1/TO-4: Übersetzt Ereignisse des Spiels in Geräusche. Alles aus der Spielwelt hängt am Simulationsschritt: Steht die Welt
 // (Menü, Dialog, Aufgaben), verstummt sie (Z66).
 
+import { POSTEN_PREFIX } from '../belohnung/katalog';
 import type { BelohnungsSteuerung } from '../belohnung/steuerung';
 import type { GameCore } from '../game/core';
 import type { MissionController } from '../missions/controller';
@@ -159,6 +160,8 @@ export function tonAnbinden(
     missions.onCompleted(() => signal('geschafft')),
     progress.onChange((_s, events) => {
       for (const e of events) {
+        // BS-2: Freischaltungen anderer Welten werden nicht eingeblendet und bleiben deshalb auch still.
+        if (e.kind === 'belohnung_frei' && !core.belohnungsPosten.some((p) => p.id === POSTEN_PREFIX + e.spiel)) continue;
         const k = klangFuer(e);
         if (k) signal(k);
       }
@@ -175,6 +178,7 @@ export function tonAnbinden(
       } else if (m.art === 'los') signal('startschuss');
       else if (m.art === 'ring' || m.art === 'station' || m.art === 'halt') signal('punkt', { tempo: stufe(etappen++) });
       else if (m.art === 'huetchen') ton.spieleWelt('huetchen');
+      else if (m.art === 'zwischen' && m.klang) signal(m.klang, m.tempo ? { tempo: m.tempo } : undefined);
     }),
   ];
   return () => {

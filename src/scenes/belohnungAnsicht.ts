@@ -1,16 +1,18 @@
 import Phaser from 'phaser';
-import { HUETCHEN_RADIUS, type Belohnungsspiel } from '../belohnung/katalog';
+import { HUETCHEN_RADIUS } from '../belohnung/katalog';
 import type { BelohnungsLauf } from '../belohnung/motor';
+import type { EigenerStand } from '../belohnung/steuerung';
+import { BODEN_DEPTH, DUNKEL, HELL, ORANGE, type LaufAnsicht, type LaufAnsichten } from './belohnung/ansicht';
+import { ACHSENBURG_ANSICHTEN } from './belohnung/achsenburg';
+import { TERMSTADT_ANSICHTEN } from './belohnung/termstadt';
+import { WURZELBURG_ANSICHTEN } from './belohnung/wurzelburg';
+
+const EIGENE_ANSICHTEN: LaufAnsichten = { ...TERMSTADT_ANSICHTEN, ...ACHSENBURG_ANSICHTEN, ...WURZELBURG_ANSICHTEN };
 
 // Belohnungsspiele in der Welt (BS-E1): Zielflagge an jedem Streckenposten (immer), während eines Laufs der nächste Ring
 // (pulsierend) und der übernächste (blass), das Ziel kariert; im Parcours Hütchen, Parklücke und Haltelinie. Reine
 // Darstellung; die Animation hängt nur von den Simulationsschritten ab. Neu gezeichnet wird nur bei einer Änderung.
 
-const ORANGE = 0xff8a1f;
-const DUNKEL = 0x23272b;
-const HELL = 0xffffff;
-/** Unter Figuren (5–10), über dem Boden: Ringe und Markierungen liegen auf der Straße. */
-const BODEN_DEPTH = 2;
 const FLAGGE_DEPTH = 9;
 
 function karoFlagge(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
@@ -25,14 +27,20 @@ export class BelohnungsAnsicht {
   private readonly flaggen: Phaser.GameObjects.Graphics;
   private readonly boden: Phaser.GameObjects.Graphics;
   private schluessel = '';
+  private eigene: { stand: EigenerStand; ansicht: LaufAnsicht | null } | null = null;
 
-  constructor(scene: Phaser.Scene, posten: readonly { x: number; y: number }[]) {
+  constructor(private readonly scene: Phaser.Scene, posten: readonly { x: number; y: number }[]) {
     this.flaggen = scene.add.graphics().setDepth(FLAGGE_DEPTH);
     for (const p of posten) karoFlagge(this.flaggen, Math.round(p.x) + 8, Math.round(p.y) + 4);
     this.boden = scene.add.graphics().setDepth(BODEN_DEPTH);
   }
 
-  update(steps: number, lauf: BelohnungsLauf | null): void {
+  update(steps: number, lauf: BelohnungsLauf | null, eigener: EigenerStand | null = null): void {
+    if (this.eigene?.stand !== eigener) {
+      this.eigene?.ansicht?.destroy();
+      this.eigene = eigener ? { stand: eigener, ansicht: EIGENE_ANSICHTEN[eigener.spiel.id]?.(this.scene, eigener.lauf) ?? null } : null;
+    }
+    this.eigene?.ansicht?.update(steps);
     const puls = Math.floor(steps / 6) % 8;
     const key = lauf ? `${lauf.spiel.id}|${lauf.naechster}|${lauf.station}|${[...lauf.umgefallen].join(',')}|${puls}` : '-';
     if (key === this.schluessel) return;
@@ -40,7 +48,7 @@ export class BelohnungsAnsicht {
     const g = this.boden;
     g.clear();
     if (!lauf) return;
-    const s: Belohnungsspiel = lauf.spiel;
+    const s: BelohnungsLauf['spiel'] = lauf.spiel;
     if (s.art === 'zeitfahren') {
       const n = s.ringe.length;
       for (let i = Math.min(n - 1, lauf.naechster + 1); i >= lauf.naechster; i--) {
@@ -85,6 +93,8 @@ export class BelohnungsAnsicht {
   }
 
   destroy(): void {
+    this.eigene?.ansicht?.destroy();
+    this.eigene = null;
     this.flaggen.destroy();
     this.boden.destroy();
   }

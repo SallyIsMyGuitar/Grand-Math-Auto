@@ -19,7 +19,7 @@ import { SEILBAHN_TERRAIN, SeilbahnSim } from '../leben/seilbahn';
 import { WELT_IDS } from '../world/welten';
 import { flussbett, FlussSim } from '../leben/fluss';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
-import { BELOHNUNGSSPIEL_KATALOG, POSTEN_PREFIX, type Pose } from '../belohnung/katalog';
+import { POSTEN_PREFIX, SPIELE_JE_WELT, type Pose } from '../belohnung/katalog';
 import type { VehicleKind } from '../entities/vehicle';
 import type { Einzelklang, Klangart } from '../ton/klaenge';
 import type { Provider, ProviderKind, Rect, Vec2 } from '../world/types';
@@ -146,7 +146,7 @@ export interface GameCoreOptions {
   begebenheiten?: boolean;
   /** TU-2: Mia am Marktbrunnen (nur Zahlenheim); Standard aus. */
   mia?: boolean;
-  /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, nur auf der Karte Zahlenheim. */
+  /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, auf den Karten der vier Spielwelten. */
   belohnung?: boolean;
 }
 
@@ -217,7 +217,7 @@ export class GameCore {
   readonly begebenheiten: Begebenheiten | null;
   /** TU-2: Mia führt durch die Einführung und gibt danach Tipps; null ohne Option. */
   readonly mia: Mia | null;
-  /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer außerhalb Zahlenheims. */
+  /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer auf Testkarten. */
   readonly belohnungsPosten: readonly Provider[];
   /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
   readonly schrittHoerer = new Set<(dt: number) => void>();
@@ -260,8 +260,8 @@ export class GameCore {
     const bett = flussbett(spec);
     this.fluss = bett ? new FlussSim(bett, this.leben !== null) : null;
     this.interiors = options.interiors === false ? [] : deriveInteriors(spec).interiors;
-    this.belohnungsPosten = options.belohnung !== false && spec?.id === 'zahlenheim'
-      ? BELOHNUNGSSPIEL_KATALOG.map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
+    this.belohnungsPosten = options.belohnung !== false && welt
+      ? SPIELE_JE_WELT[welt].map((b) => ({ id: POSTEN_PREFIX + b.id, kind: 'npc' as const, displayName: b.postenName, x: b.posten.x, y: b.posten.y, greeting: b.einleitung }))
       : [];
   }
 
@@ -289,6 +289,15 @@ export class GameCore {
     this.reverseHold = 0;
     this.touchingObstacle = false;
     return v.id;
+  }
+
+  /** BS-2: stellt die Spielfigur für ein Belohnungsspiel zu Fuß an die Startposition (nur zu Fuß im Freien). */
+  zuFussStellen(pose: Pose): boolean {
+    if (this.mode !== 'onFoot' || this.interiorId !== null || this.faehrtMit) return false;
+    this.player.x = pose.x;
+    this.player.y = pose.y;
+    this.player.facing = pose.heading;
+    return true;
   }
 
   /** TO-4: Spielmechaniken lösen hier einen Klang aus (z. B. `einsammeln`, `countdown`); ohne Ton geschieht nichts. */

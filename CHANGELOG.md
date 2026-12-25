@@ -6,6 +6,15 @@
 - Die Welt klingt nach Ort: Wind, Blätter, Fluss, Wellen, Brunnen, Menschenmenge, Zug, Verkehr, Glocken, Baustellen, Möwen. Quellen werden mit der Entfernung leiser und kommen von links oder rechts; Innenräume haben Nachhall.
 - Die Musik tritt bei großen Erfolgsklängen kurz zurück. Neue Klänge für Belohnungsspiele über `core.klang(name)`. Weiterhin keine Klangdateien.
 
+## Unveröffentlicht – Drei Belohnungsspiele in Achsenburg (BS-2A, 25.12.2026)
+- **Ballonjagd auf dem Jahrmarkt** (zu Fuß, ab 400 XP): eine Minute lang entflogene Luftballons fangen; goldene sind schnell, bald wieder weg und zählen dreifach.
+- **Traubenlese am Weinberg** (Traktor, ab 1 000 XP): zwölf Kisten in selbst gewählter Reihenfolge laden und zur Alten Weinpresse bringen. Eine gute Route spart Zeit.
+- **Hütchenkurs am Baggersee** (Quad, ab 2 200 XP): 16 Tore über Strand, Damm, Insel und Kieswerk; jedes berührte Hütchen kostet 2 Sekunden.
+
+## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
+- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
+- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.

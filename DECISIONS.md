@@ -739,3 +739,10 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
 | KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
 | KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
+
+## Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| BS-A2 | Auftrag des Game Directors vom 25.12.2026: „Baue in den Spielwelten 2, 3 und 4 weiter motivierende Spielmechaniken ein, ähnlich dem Zeitfahren in Spielwelt 1“, offene Entscheidungen an Claude delegiert. | je Welt ein eigenes Paket |
+| BS-E2 | **Von Claude entschieden:** Jede Welt bekommt etwas Eigenes: Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit, Wurzelburg Rennen gegen Computergegner. Regeln wie in BS-E1: freiwillig, keine XP, Medaillen, Freischaltung ab 400, 1 000 und 2 200 XP; Bestleistungen nur für die Sitzung. | `src/belohnung/spielart.ts`, `docs/spiel/BELOHNUNGSSPIELE.md` 7 |
+| BS-E3 | **Von Claude entschieden, Abnahme offen (Achsenburg):** drei Spiele, Platz 4 im Spielstandscode bleibt frei. Ballonjagd zu Fuß, Traubenlese mit freier Route, Hütchenkurs mit Strafsekunden. Medaillengrenzen aus Testfahrten auf der echten Karte ohne Verkehr abgeleitet (Gold etwa ein Viertel über der Testzeit bzw. unter der Testpunktzahl). | `src/belohnung/achsenburg/`, `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
