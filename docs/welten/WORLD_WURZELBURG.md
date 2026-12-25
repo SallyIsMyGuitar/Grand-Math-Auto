@@ -73,8 +73,9 @@ Wie bei Achsenburg erst nach dem iPad-Test zum Grafikspeicher und den Messwerten
 - Die gestrichelten Linien der Stadtplan-Skizze zeigen nur, wo die Gänge unter der Stadt gedacht sind; sie verbinden keine Ausgänge.
 
 ## 6. Fahrzeuge
-- Wiederverwendet: Kleinwagen, Lieferwagen, Bus, Fahrrad (glatter Stil FZ-1).
-- Kein neues Fahrzeugsystem (WB-E1). Ein Ausflugsboot auf dem See als feste Strecke wie die Fähre in Termstadt ist denkbar (**offen**, W4-6).
+- Wiederverwendet: Kleinwagen, Lieferwagen, Bus, Traktor, Fahrrad (glatter Stil FZ-1) und alle Arten aus Termstadt und Achsenburg.
+- **Neu (FZ-2):** Geländewagen und Wohnmobil (fahrbar und im Verkehr), Holztransporter und Postauto (nur Verkehr). 34 fahrbare Fahrzeuge, 48 im Verkehr.
+- Kein neues Fahrzeugsystem (WB-E1); die neuen Arten nutzen Fahrphysik und Verkehr der anderen Welten. Ein Ausflugsboot auf dem See als feste Strecke wie die Fähre in Termstadt ist denkbar (**offen**, W4-6).
 - Wie in den anderen Welten: keine Fahrzeugentwendung, keine Schäden, kein Tanken (N54–N56).
 
 ## 7. Lehrkraftstandorte

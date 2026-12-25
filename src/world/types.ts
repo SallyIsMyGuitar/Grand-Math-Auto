@@ -1,3 +1,5 @@
+import type { FahrbareArt } from '../entities/vehicle';
+
 export interface Vec2 {
   x: number;
   y: number;
@@ -29,7 +31,7 @@ export interface VehicleSpawn {
   id: string;
   type: 'car';
   /** F-1: fahrbare Fahrzeugart; ohne Angabe Kleinwagen. */
-  kind?: 'kleinwagen' | 'traktor' | 'fahrrad';
+  kind?: FahrbareArt;
   x: number;
   y: number;
   /** Blickrichtung in Radiant; 0 = Osten, π/2 = Süden (y wächst nach unten). */

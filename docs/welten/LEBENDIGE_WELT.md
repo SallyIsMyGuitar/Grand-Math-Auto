@@ -35,15 +35,17 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 - **Vereinfachte Vorfahrt (Z17):** Ein Kreuzungsbereich wird jeweils für eine Zufahrt freigegeben; nah beieinanderliegende Knoten bilden einen gemeinsamen Bereich. Wartende Zufahrten: Hauptstraße vor Nebenstraße, dann Wartezeit, dann Kennung. Einfahrt nur, wenn hinter der Kreuzung Platz ist. Reine Kurven brauchen keine Freigabe.
 - **Halten (Z18):** vor anderen Verkehrsfahrzeugen, der Spielfigur, dem gesteuerten und abgestellten Fahrzeugen sowie Lehrkräften. Blockiert die Spielfigur oder ein abgestelltes Fahrzeug die Spur länger als 5 s, wendet das Fahrzeug auf der Strecke.
 - **Kollision (Z20):** Verkehrsfahrzeuge sind für das gesteuerte Fahrzeug weiche Sperren wie die Lehrkräfte (H-1): anhalten ohne Rückprall und ohne Schaden. Die Spielfigur zu Fuß wird aus einem Verkehrsfahrzeug herausgeschoben, nie in ein festes Hindernis. Keine Verletzungen, keine Strafen (Z21).
-- **Sicherheitsventil:** Nur bei echter gegenseitiger Blockade (Kreis in der Blockadekette, länger als 6 s) ignoriert ein Fahrzeug andere Verkehrsfahrzeuge für 1,5 s. In den Tests tritt der Fall nicht auf.
+- **Sicherheitsventil:** Nur bei echter gegenseitiger Blockade (Kreis in der Blockadekette, länger als 6 s) ignoriert ein Fahrzeug andere Verkehrsfahrzeuge für 1,5 s. In den Tests für Zahlenheim tritt der Fall nicht auf; in Termstadt gelegentlich an der Tunnelstraße und an der Ostbrücke, dabei fahren zwei Fahrzeuge kurz ineinander.
 - **Einsteigen:** Verkehrsfahrzeuge sind nicht einsteigbar (entschieden, L-E3; Begründung: gewaltfrei, kein Fahrzeugdiebstahl).
 - **Pause:** Der Verkehr läuft im Simulationsschritt; Dialoge, Menü, Aufgabenoverlay und Weltenauswahl halten ihn mit an.
-- **Darstellung:** vorhandene Kleinwagen-Grafiken (blau, creme) bzw. die Vektorgrafik; keine neuen Assets.
+- **Darstellung:** glatter Stil zur Laufzeit gezeichnet (FZ-1, FZ-2); im Pixel-Stil zeigen die Arten aus FZ-2 das ähnlichste Atlasbild.
 
 ### 3.2 Vorläufige Werte (zur Abnahme, `src/traffic/config.ts`)
 | Größe | Wert |
 |---|---|
 | Fahrzeuge in Zahlenheim | 20 (entschieden, L-E2) |
+| Fahrzeuge in Termstadt, Achsenburg, Wurzelburg | 32, 40, 48 (FZ-E3, `VERKEHR_ANZAHL`) |
+| Arten je Welt | `VERKEHRSMISCHUNG`: fest nach Fahrzeugnummer, je Welt mehr Arten (FZ-2) |
 | Wunschgeschwindigkeit | Hauptring 150, Gewerbe 130, Quartier 110, Altstadt 70 px/s (Spielfigur 120, gesteuertes Auto bis 260) |
 | Abbiegen | rechts 55, links 65, geradeaus durch Kreuzungen 110 px/s |
 | Wenden nach Blockade | 5 s |

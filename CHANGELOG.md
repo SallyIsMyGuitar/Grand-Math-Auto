@@ -10,6 +10,11 @@
 - Startseite: Alle vier Weltkarten zeigen ihre Lehrkräfte, gefundene farbig, noch unbekannte grau, dazu „x von y Lehrkräften gefunden“. Die Tasten „Spielen“ stehen in einer Zeile gleich hoch.
 - Gestalterisch abgenommen am 25.12.2026 (LP-F1).
 
+## Unveröffentlicht – Mehr Fahrzeuge in den Welten 2 bis 4 (FZ-2, 25.12.2026)
+- Zehn neue Fahrzeugarten im glatten Stil. Termstadt: Motorroller, Taxi, Müllwagen. Achsenburg zusätzlich: Cabrio, Quad, Kipplaster. Wurzelburg zusätzlich: Geländewagen, Wohnmobil, Holztransporter, Postauto. Damit gibt es 5, 8, 11 und 15 Arten in den Welten 1 bis 4.
+- Fahrbare Fahrzeuge: Termstadt 26 (bisher 16), Achsenburg 30 (bisher 8), Wurzelburg 34 (bisher 8), über die Stadtteile verteilt. Im Verkehr: 32, 40 und 48 (bisher 25, 29 und 32). Zahlenheim bleibt unverändert.
+- Fahrbare Arten haben eigene Fahrwerte und einen eigenen Motorklang; auf Motorroller, Quad und im Cabrio ist die Spielfigur zu sehen.
+
 ## Unveröffentlicht – Versionen nach Datum (VB-1, 25.12.2026)
 - Startbildschirm und Menü zeigen die Version als Datum der Veröffentlichung, z. B. `2026.12.25`, bei weiteren am selben Tag `2026.12.25-a`, `2026.12.25-b`. Der Pages-Workflow bestimmt sie selbst. Bisher stand dort fest `1.0.0-rc.1`. Spielstandscodes sind nicht betroffen.
 

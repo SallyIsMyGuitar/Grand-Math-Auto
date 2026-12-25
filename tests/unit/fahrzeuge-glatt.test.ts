@@ -4,7 +4,7 @@ import {
   FAHRZEUG_RAND, GLATT_FAHRZEUGE, KLEINWAGEN_LACKE, KLEINWAGEN_LACK_NAMEN, glattLackIndex, rahmenGroesse, zeichneFahrzeug, zeichneSchatten,
   type GlattFahrzeugArt, type Zeichenflaeche,
 } from '../../src/scenes/glatt/fahrzeugGlatt';
-import { VEHICLE_PARAMS } from '../../src/entities/vehicle';
+import { VEHICLE_PARAMS, type VehicleKind } from '../../src/entities/vehicle';
 
 /** Attrappe der Canvas-API: verfolgt die aktuelle Verschiebung und zählt Punkte außerhalb des Rahmens. */
 function attrappe(w: number, h: number): { ctx: Zeichenflaeche; ausserhalb: number; punkte: number } {
@@ -41,7 +41,7 @@ const ARTEN = Object.keys(GLATT_FAHRZEUGE) as GlattFahrzeugArt[];
 describe('FZ-1 Fahrzeuge im glatten Stil', () => {
   it('Grundmaße entsprechen der Kollision der Fahrzeugphysik', () => {
     for (const art of ARTEN) {
-      const p = VEHICLE_PARAMS[art === 'fahrrad-leer' ? 'fahrrad' : art];
+      const p = VEHICLE_PARAMS[art.replace('-leer', '') as VehicleKind];
       expect(GLATT_FAHRZEUGE[art]).toEqual({ l: p.length, b: p.width });
       expect(rahmenGroesse(art)).toEqual({ w: p.length + 2 * FAHRZEUG_RAND, h: p.width + 2 * FAHRZEUG_RAND });
     }
