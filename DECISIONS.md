@@ -812,3 +812,12 @@ Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine 
 | HB-E3 | Die Häuser stehen nicht im Spielstandscode und zählen für kein Abzeichen. | `src/interiors/haeuser.ts` |
 | HB-E4 | Mehrere Häuser dürfen dieselbe Einrichtung mit anderem Farbton nutzen; die Regel „jeder Raum ein eigenes Design“ (IR-1) gilt weiter für die übrigen Räume. | `src/interiors/roomsHaeuser.ts` |
 | HB-E5 | Texte folgen dem Erzählgerüst (EZ-1): höchstens 170 Zeichen, Hinweise passen zur Karte, eine Geschichte je Welt (goldene Null, hölzernes x). Texte und Aufgabenrahmen sind vorläufig bis zur Abnahme durch den Game Director. | `tests/unit/haeuser.test.ts` |
+
+## Symbol für Browser-Tab und Homebildschirm (IC-1, 25.12.2026)
+Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claude übertragen.
+
+| ID | Entscheidung | Grundlage |
+|---|---|---|
+| IC-E1 | Motiv: rotes Auto auf einer Kreuzung zwischen vier gelben Rechentasten, Farben wie der Spieltitel. Rechenzeichen in Schulschreibweise (·, :), eigene Zeichnung ohne Vorlage. | `art/symbol/symbol.svg` |
+| IC-E2 | Im Tab eine vereinfachte Fassung ohne Rechenzeichen, weil sie bei 16 Pixeln nicht lesbar wären. | `art/symbol/favicon.svg` |
+| IC-E3 | Kein Web-App-Manifest: Für das Symbol am iPad ist es nicht nötig, und das Verhalten vom Homebildschirm gestarteter Seiten (Spielstand, Links auf die Rechtsseiten) soll unverändert bleiben. | `scripts/viteSymbole.ts` |

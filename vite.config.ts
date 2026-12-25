@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { buildVersion } from './scripts/spielversion.mjs';
 import { viteLadeanzeige } from './scripts/viteLadeanzeige';
 import { viteRechtsseiten } from './scripts/viteRechtsseiten';
+import { viteSymbole } from './scripts/viteSymbole';
 
 // Relativer Basispfad: funktioniert lokal, im Preview und unter dem
 // GitHub-Pages-Projektpfad (/Grand-Math-Auto/) ohne feste Pfadangabe.
@@ -13,7 +14,7 @@ export default defineConfig(({ mode }) => {
   const e2e = mode === 'e2e';
   return {
     base: './',
-    plugins: [viteRechtsseiten(), viteLadeanzeige()],
+    plugins: [viteRechtsseiten(), viteLadeanzeige(), viteSymbole()],
     define: { __GMA_E2E__: JSON.stringify(e2e), __GMA_VERSION__: JSON.stringify(buildVersion(process.env.GMA_VERSION)) },
     build: {
       target: 'es2022',
