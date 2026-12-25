@@ -31,7 +31,7 @@ describe('LW-6 Fußgänger und Fußballer ansprechbar', () => {
     expect(target?.kind).toBe('provider');
     if (target?.kind !== 'provider') return;
     expect(target.provider.kind).toBe('passant');
-    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'E', label: PROVIDER_ACTION_LABEL.passant, enabled: true }]);
+    expect(core.getContextActions()).toEqual([{ slot: 'action1', key: 'L', label: PROVIDER_ACTION_LABEL.passant, enabled: true }]);
     const angesprochen = sim.people.find((p) => `passant:${p.id}` === target.provider.id)!;
     core.step(DT, frame({ action1Pressed: true }));
     const request = core.takeInteraction()!;

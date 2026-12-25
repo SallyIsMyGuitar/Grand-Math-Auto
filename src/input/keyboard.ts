@@ -1,18 +1,21 @@
 import type { InputState, ResettableSource } from './InputState';
 
-// TB-E1 (Tastenbelegung am PC, Game Director 21.12.2026): moderne Belegung.
-// Zu Fuß: WASD/Pfeile laufen, E interagiert (Sprechen, Einsteigen, Öffnen, Untersuchen).
-// Im Fahrzeug: W/↑ Gas, S/↓ bremsen und nach Stillstand gehalten rückwärts, Leertaste bremsen ohne Rückwärtsgang,
-// A/D bzw. ←/→ lenken, E aussteigen. Menü (Esc), Buch (B) und Karte (M) liegen im HUD.
+// TB-E7 (Tastenbelegung am PC, Game Director 25.12.2026): links bewegen, rechts handeln.
+// Zu Fuß: WASD/Pfeile laufen, L interagiert (Sprechen, Einsteigen, Öffnen, Untersuchen).
+// Im Fahrzeug: W/↑ Gas, S/↓ bremsen und nach Stillstand gehalten rückwärts, K bremsen,
+// A/D bzw. ←/→ lenken, L aussteigen. Karte (O), Buch (P) und Menü (Esc, I) liegen im HUD.
+// Zweittasten für das Spiel mit den Pfeiltasten: E wie L, Leertaste wie K (HUD: M wie O, B wie P).
 const UP = ['KeyW', 'ArrowUp'];
 const DOWN = ['KeyS', 'ArrowDown'];
 const LEFT = ['KeyA', 'ArrowLeft'];
 const RIGHT = ['KeyD', 'ArrowRight'];
-const INTERACT = 'KeyE';
-const HANDBRAKE = 'Space';
+/** Interaktion und Aussteigen; das HUD blättert damit auch Gespräche weiter. */
+export const INTERACT_KEYS: readonly string[] = ['KeyL', 'KeyE'];
+const SPACE = 'Space';
+const BRAKE_KEYS = ['KeyK', SPACE];
 const MOVE_KEYS = [...UP, ...DOWN, ...LEFT, ...RIGHT];
 
-const GAME_KEYS = new Set([...MOVE_KEYS, INTERACT, HANDBRAKE]);
+const GAME_KEYS = new Set([...MOVE_KEYS, ...INTERACT_KEYS, ...BRAKE_KEYS]);
 
 /** Eingabefelder behalten alle Tasten (Spielstandscode, künftige Textfelder): dort löst keine Taste eine Spielaktion aus. */
 export function isEditableTarget(target: EventTarget | null): boolean {
@@ -35,9 +38,9 @@ export class KeyboardSource implements ResettableSource {
     if (!GAME_KEYS.has(code)) return false;
     if (this.input.isLocked) {
       // Pause: Taste gehört dem Spiel, wirkt aber nicht. Die Leertaste bleibt den Schaltflächen in Menü und Dialogen.
-      return code !== HANDBRAKE;
+      return code !== SPACE;
     }
-    if (code === INTERACT) {
+    if (INTERACT_KEYS.includes(code)) {
       // Eine Flanke für beide Zustände: zu Fuß wirkt action1 (Interaktion), im Fahrzeug action3 (Aussteigen).
       if (isDown) {
         this.input.pulse('keyboard', 'action1');
@@ -58,7 +61,7 @@ export class KeyboardSource implements ResettableSource {
     this.input.setSteer('keyboard', x);
     // Gas und Bremse werden ohne Flanke gehalten: zu Fuß ohne Wirkung, im Fahrzeug Pedale.
     this.input.setAction('keyboard', 'action2', any(UP) === 1, false);
-    this.input.setAction('keyboard', 'action1', any(DOWN) === 1 || this.down.has(HANDBRAKE), false);
+    this.input.setAction('keyboard', 'action1', any(DOWN) === 1 || any(BRAKE_KEYS) === 1, false);
     return true;
   }
 
@@ -77,7 +80,7 @@ export class KeyboardSource implements ResettableSource {
       const e = rawEvent as KeyboardEvent;
       if (isEditableTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.repeat) {
-        if (GAME_KEYS.has(e.code) && !(e.code === HANDBRAKE && this.input.isLocked)) e.preventDefault();
+        if (GAME_KEYS.has(e.code) && !(e.code === SPACE && this.input.isLocked)) e.preventDefault();
         return;
       }
       if (this.handleKey(e.code, true)) e.preventDefault();

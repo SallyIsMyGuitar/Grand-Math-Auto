@@ -4,6 +4,7 @@
  * Betreiber (RT-E4) und sind nicht rechtlich geprüft (RT-1).
  */
 import { RECHTSSEITEN, SEITEN, type Rechtsseite } from './links';
+import { SYMBOL_VERWEISE } from './symbolverweise';
 
 /** Dateinamen der mitgelieferten Lizenztexte, relativ zur Startseite. */
 export const LIZENZTEXTE = {
@@ -53,7 +54,7 @@ export function rechtsseiten(): Record<string, string> {
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" href="data:,">
+${SYMBOL_VERWEISE}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${RECHTSSEITEN[s]} – Grand Math Auto</title>
 <style>${STIL}</style>

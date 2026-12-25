@@ -54,8 +54,8 @@ test.describe('Fahrzeug', () => {
       expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y);
     }
 
-    // TB-E1: Tastenbeschriftung am Rechner E/W/S.
-    await expect(page.getByTestId('action3')).toContainText('E');
+    // TB-E1: Tastenbeschriftung am Rechner L/W/S.
+    await expect(page.getByTestId('action3')).toContainText('L');
     await expect(page.getByTestId('action2')).toContainText('W');
     await expect(page.getByTestId('action1')).toContainText('S');
     const start = (await snap(page)).vehicles[0]!;
@@ -173,23 +173,24 @@ test.describe('Fahrzeug', () => {
     await keys.up('KeyS');
   });
 
-  test('TB-E1: zu Fuß wirken F, L, P, S und Leertaste nicht als Interaktion, E steigt ein; das Menü nennt die neue Belegung', async ({ page, keys }) => {
+  test('TB-E7: zu Fuß wirken F, K, S und Leertaste nicht als Interaktion, L steigt ein und aus; das Menü nennt die neue Belegung', async ({ page, keys }) => {
     await openGame(page);
     const car = (await snap(page)).vehicles[0]!;
     await teleport(page, car.x, car.y - 30);
     await expect(page.getByTestId('action1')).toContainText('Einsteigen');
-    await expect(page.getByTestId('action1').locator('.action-key')).toHaveText('E');
-    for (const k of ['KeyF', 'KeyL', 'KeyP', 'Space']) await keys.tap(k);
+    await expect(page.getByTestId('action1').locator('.action-key')).toHaveText('L');
+    for (const k of ['KeyF', 'KeyK', 'KeyS', 'Space']) await keys.tap(k);
     await simWait(page, 0.4);
     expect((await snap(page)).mode).toBe('onFoot');
-    await keys.tap('KeyE');
+    await keys.tap('KeyL');
     await expect.poll(async () => (await snap(page)).mode).toBe('driving');
+    await keys.tap('KeyL');
+    await expect.poll(async () => (await snap(page)).mode).toBe('onFoot');
     await page.keyboard.press('Escape');
     const steuerung = page.getByTestId('menu-controls');
-    await expect(steuerung).toContainText('E: Sprechen, Einsteigen, Aussteigen');
+    await expect(steuerung).toContainText('L: Sprechen, Einsteigen, Aussteigen');
     await expect(steuerung).toContainText('W Gas, S Bremsen');
-    await expect(steuerung).toContainText('M: Karte');
-    await expect(steuerung).not.toContainText('P:');
+    await expect(steuerung).toContainText('O: Karte · P: Buch · Esc oder I: Menü');
     await page.keyboard.press('Escape');
   });
 

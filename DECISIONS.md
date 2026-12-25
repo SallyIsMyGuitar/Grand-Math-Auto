@@ -324,6 +324,7 @@ Auftrag des Game Directors vom 15.12.2026: wiederholbare Mathematikmissionen bei
 | TB-E4 | Kein Sprint auf Shift (LG-E1 bleibt). Tab bleibt Fokuswechsel (Bedienung ohne Maus), das Buch bleibt auf `B`. `M` öffnet das Buch auf dem Kartenreiter, ein zweites `M` schließt es. | `hud.ts` |
 | TB-E5 | Zwischendialog einer Spezialmission: zusätzlich `E` (Enter und Leertaste über die fokussierte Schaltfläche „Weiter“); Esc wie bisher. | `hud.ts` |
 | TB-E6 | Tasten in Eingabefeldern (`input`, `textarea`, `select`, `contenteditable`) und mit Strg/Cmd/Alt lösen keine Spielaktion aus; das Aufgabenfenster fängt weiterhin alle Tasten ab. | `isEditableTarget` (keyboard.ts), Test `spielsystem-tastenbelegung.spec.ts` |
+| TB-E7 | Auftrag des Game Directors vom 25.12.2026: Bewegung mit WASD oder Pfeiltasten, Aktionstasten K, L, O, P; Variante „A“ gewählt, Menü und Buch per Taste. **Ändert TB-E1 bis TB-E5:** `L` = Interaktion und Aussteigen, `K` = Bremse ohne Rückwärtsgang, `O` = Karte, `P` = Buch, `Esc` = Menü; `W`/`S` bleiben Gas und Bremse/rückwärts. `E`, Leertaste, `M` und `B` bleiben Zweittasten, weil K, L, O, P neben der Hand auf den Pfeiltasten schlecht erreichbar sind. **Von Claude ergänzt:** `I` als zweite Menütaste (Esc beendet in manchen Browsern das Vollbild); `L`/`E` schließt Gespräche, in denen nichts zu wählen ist; Tastenkürzel stehen am Menü- und Buchknopf. | `keyboard.ts`, `hud.ts`, `core.ts` (`ContextAction.key`) |
 
 ## Neu beginnen (21.12.2026, Game Director)
 | ID | Entscheidung | Folge |
@@ -687,6 +688,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | TO-3 | Musik neu geschrieben und Klangerzeugung ersetzt, **abgenommen am 25.12.2026** (Game Director: „Passt so“). **Von Claude entschieden:** Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk; Stereo mit 32 kHz; Berechnung in einem Worker. Die Stücke aus TO-2 sind ersetzt, das Verhalten (Schalter, Pause bei Aufgaben) bleibt. | `src/ton/partituren.ts`, `src/ton/klangerzeuger.ts`, `src/ton/mischpult.ts` |
 | TO-E3 | Auftrag des Game Directors vom 25.12.2026: „verbessere die Soundeffekte, die müssen sehr gut sein, streng dich an“. | Offene Entscheidungen trifft Claude („Triff offene Entscheidungen“). |
 | TO-4 | Geräusche neu geschrieben und Ortsgeräusche (Z60) umgesetzt, **zur Abnahme**. **Von Claude entschieden:** weiterhin alles im Browser berechnet, in einem Worker (Z53); mehrere Fassungen je Klang, nie dieselbe zweimal hintereinander; Lautstärke und Seite nach Entfernung und Richtung; Nachhall in Innenräumen; die Musik tritt bei großen Erfolgsklängen kurz zurück; bei mehreren gleichzeitigen Erfolgsmeldungen klingt nur die ranghöchste; Spielmechaniken lösen Klänge über `core.klang` aus. Unverändert: kein Klang für falsche Antworten (K-K), Ruhe bei Aufgaben, Dialogen und Menü (Z66). | `src/ton/`, `WORLD_ZAHLENHEIM.md` 15 |
+| TO-5 | Auftrag des Game Directors vom 25.12.2026: „Der Ton soll standardmäßig aus sein.“ Ersetzt die Vorgabe „an“ aus TO-1 und TO-2. **Von Claude entschieden:** gilt für Musik und Geräusche; eine im Tab bereits gespeicherte Wahl bleibt gültig; ausgeschaltet wird weder ein AudioContext angelegt noch etwas berechnet. | `src/ton/einstellungen.ts` |
 
 ## Effizienz (EF, 24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
@@ -811,3 +813,12 @@ Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine 
 | HB-E3 | Die Häuser stehen nicht im Spielstandscode und zählen für kein Abzeichen. | `src/interiors/haeuser.ts` |
 | HB-E4 | Mehrere Häuser dürfen dieselbe Einrichtung mit anderem Farbton nutzen; die Regel „jeder Raum ein eigenes Design“ (IR-1) gilt weiter für die übrigen Räume. | `src/interiors/roomsHaeuser.ts` |
 | HB-E5 | Texte folgen dem Erzählgerüst (EZ-1): höchstens 170 Zeichen, Hinweise passen zur Karte, eine Geschichte je Welt (goldene Null, hölzernes x). Texte und Aufgabenrahmen sind vorläufig bis zur Abnahme durch den Game Director. | `tests/unit/haeuser.test.ts` |
+
+## Symbol für Browser-Tab und Homebildschirm (IC-1, 25.12.2026)
+Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claude übertragen.
+
+| ID | Entscheidung | Grundlage |
+|---|---|---|
+| IC-E1 | Motiv: Comic-Collage in drei Feldern (Spielfigur, Stadt mit π-Sonne, rotes Auto) mit dicken Konturen und „GMA“ in Blockschrift. Der Game Director hat den ersten Entwurf (Auto zwischen Rechentasten) abgelehnt und eine Anlehnung an die Symbole der GTA-Reihe gewünscht. Übernommen ist nur die Stilrichtung; Figuren, Buchstaben und Bilder sind eigene Zeichnungen, ohne fremde Logos, Schriften oder Vorlagen (GR-08, GR-15). | `art/symbol/symbol.svg` |
+| IC-E2 | Im Tab eine vereinfachte Fassung nur mit dem „M“, weil die Collage bei 16 Pixeln nicht lesbar wäre. | `art/symbol/favicon.svg` |
+| IC-E3 | Kein Web-App-Manifest: Für das Symbol am iPad ist es nicht nötig, und das Verhalten vom Homebildschirm gestarteter Seiten (Spielstand, Links auf die Rechtsseiten) soll unverändert bleiben. | `scripts/viteSymbole.ts` |
