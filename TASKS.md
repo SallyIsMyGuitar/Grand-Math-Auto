@@ -14,6 +14,7 @@ Stand: 24.12.2026
 | Figurenauswahl | Farbpalette und Frisur „Stacheln“ sowie Zubehör, Looks und Bedingungen zum Freispielen (KS-1) abnehmen, auf dem iPad ansehen | `docs/spiel/SPIELSYSTEM.md` 9b, `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
 | Sprechende Figuren in Zahlenheim | Texte der Personen abnehmen (EZ-2) | `docs/welten/ERZAEHLGERUEST.md` |
+| Sprechende Figuren in Termstadt | Texte der Personen abnehmen (EZ-T) | `src/characters/gespraeche/termstadt.ts` |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
 ## Freigabe für den Schuleinsatz

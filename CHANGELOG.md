@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Sprechende Figuren in Termstadt (EZ-T, 25.12.2026)
+- Neue Texte für alle Personen der Stadt: 37 Fußgänger, 185 Personen auf Plätzen, Volksfest, Bahnsteig, Strand, Baustelle, Hafen und Burg, dazu Fußballspiel und Folgesätze für Lehrkräfte, Personen in Gebäuden und Begebenheiten. Die bisherigen Begrüßungen bleiben.
+- Auch die gemalten Leute in Buden, Kiosk, Imbiss, Eiswagen und auf dem Hochsitz sind ansprechbar.
+- Kleine Geschichten über mehrere Personen: die dritte Strophe, die Kiste mit dem x, die Lampions, der linke Stiefel und Haus Nummer x. Spielstandscode und Aufgaben sind unverändert.
+
 ## Unveröffentlicht – Sprechende Figuren in Zahlenheim, Gespräche je Welt (EZ-1, EZ-2, 25.12.2026)
 - Jede Person ist ansprechbar, auch Festbesuch, Marktleute und andere Personen mit festem Platz in den Welten 2 bis 4. Wer jemanden noch einmal anspricht, hört den nächsten Satz.
 - Fußgänger haben eigene Rollen und geben Hinweise auf die nächste noch nicht gefundene Lehrkraft oder den nächsten unentdeckten Ort, erzählen vom Viertel oder erklären eine Spielregel. In den Welten 2 bis 4 spricht niemand mehr über Zahlenheimer Orte.
