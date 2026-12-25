@@ -8,6 +8,7 @@ import type { MissionState } from '../missions/types';
 import type { SpezialMotor } from '../missions/spezial';
 import type { ProgressEvent, ProgressStore } from '../progress';
 import type { KlangName } from './klaenge';
+import type { Musik } from './musik';
 import type { Tonwerk } from './tonwerk';
 
 /** Strecke zwischen zwei Schrittgeräuschen (px); bei 80 px/s knapp drei Schritte je Sekunde. */
@@ -54,7 +55,7 @@ export interface TonQuellen {
 }
 
 /** Liefert die Abmeldefunktion. */
-export function tonAnbinden({ core, missions, progress, spezial, belohnung }: TonQuellen, ton: Pick<Tonwerk, 'spiele' | 'fahren' | 'motorAus'>, zufall: () => number = Math.random): () => void {
+export function tonAnbinden({ core, missions, progress, spezial, belohnung }: TonQuellen, ton: Pick<Tonwerk, 'spiele' | 'fahren' | 'motorAus'>, musik: Pick<Musik, 'pausieren'>, zufall: () => number = Math.random): () => void {
   let x = core.player.x;
   let y = core.player.y;
   let strecke = 0;
@@ -107,6 +108,7 @@ export function tonAnbinden({ core, missions, progress, spezial, belohnung }: To
     () => core.schrittHoerer.delete(schritt),
     () => core.gespraechHoerer.delete(ansprechen),
     missions.onChanged((s) => {
+      musik.pausieren(s.status !== 'idle');
       const n = geloest(s);
       if (n > bisherGeloest) ton.spiele('richtig');
       bisherGeloest = n;
@@ -132,5 +134,6 @@ export function tonAnbinden({ core, missions, progress, spezial, belohnung }: To
   return () => {
     for (const f of ab) f();
     ton.motorAus();
+    musik.pausieren(false);
   };
 }

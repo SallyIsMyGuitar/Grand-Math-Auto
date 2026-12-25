@@ -9,9 +9,7 @@ import { istNeuesSpiel, ProgressStore, sitzungVerbinden, sitzungWiederherstellen
 import { bilderAnteil, Ladebildschirm, nachDemZeichnen, WELT_SCHRITTE } from './ui/ladebildschirm';
 import { FIGUR_EREIGNIS, Figurenauswahl } from './ui/figurenauswahl';
 import { merkerLoeschen, standLesen } from './tutorial/merker';
-import { tonBedienung } from './ton/bedienung';
-import { tonEinstellungen } from './ton/einstellungen';
-import { Tonwerk } from './ton/tonwerk';
+import { tonBedienung, tonErzeugen } from './ton/bedienung';
 import { stilWahl } from './scenes/glatt/stil';
 
 function start(): void {
@@ -46,8 +44,8 @@ function start(): void {
   // Automatischer Verkehr (LW-1): im Spiel immer an. Im E2E-Build nur mit `?verkehr=an`, damit die bestehenden Fahr- und
   // Kollisionstests ohne bewegte Fahrzeuge deterministisch bleiben.
   const verkehr = __GMA_E2E__ ? new URLSearchParams(window.location.search).get('verkehr') === 'an' : true;
-  // TO-1: Geräusche; im E2E-Build nur mit `?ton=an` (kein AudioContext in den übrigen Tests).
-  const ton = !__GMA_E2E__ || new URLSearchParams(window.location.search).get('ton') === 'an' ? new Tonwerk(tonEinstellungen) : null;
+  // TO-1/TO-2: Geräusche und Musik; im E2E-Build nur mit `?ton=an` (kein AudioContext, keine Musikberechnung in den übrigen Tests).
+  const ton = !__GMA_E2E__ || new URLSearchParams(window.location.search).get('ton') === 'an' ? tonErzeugen() : null;
   tonBedienung(ton);
   const neueInstanz = (): AppInstance => (app = createApp(gameRoot, hudRoot, karteVon(aktiveWelt), __GMA_E2E__ ? testMissionCatalog : undefined, verkehr, progress, __GMA_E2E__ ? testSpezialKatalog : undefined, !__GMA_E2E__ || new URLSearchParams(window.location.search).get('tutorial') === 'an', {
     bilder: (anteil) => ladebildschirm.fortschritt(bilderAnteil(anteil)),
@@ -63,6 +61,7 @@ function start(): void {
   const auswahl = new Weltenauswahl(startRoot, (welt) => {
     if (app && !app.zerstoert && welt === aktiveWelt) {
       auswahl.verbergen();
+      ton?.musik.setzen(welt);
       app.weltFortsetzen();
       return;
     }
@@ -86,6 +85,7 @@ function start(): void {
     auswahl.verbergen();
     if (app && !app.zerstoert) app.destroy();
     aktiveWelt = welt;
+    ton?.musik.setzen(welt);
     // Die Schnittstelle der beendeten Welt darf während des Ladens nicht als laufendes Spiel gelten.
     if (__GMA_E2E__) Reflect.deleteProperty(window, '__gma');
     // LB-1: Der Kartenaufbau blockiert den Hauptthread; vorher muss der Ladebildschirm gezeichnet sein.
@@ -96,6 +96,7 @@ function start(): void {
       } catch (e) {
         ladebildschirm.verbergen();
         auswahl.zeigen();
+        ton?.musik.setzen('titel');
         throw e;
       }
     });
@@ -120,9 +121,11 @@ function start(): void {
     if (!app || app.zerstoert) return;
     app.zurWeltenauswahl();
     auswahl.zeigen();
+    ton?.musik.setzen('titel');
   });
   auswahl.zeigen();
   ladebildschirm.verbergen();
+  ton?.musik.setzen('titel');
 }
 
 start();
