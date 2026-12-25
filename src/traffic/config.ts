@@ -2,7 +2,7 @@ import type { RoadClass } from '../world/spec/types';
 
 /**
  * Parameter des automatischen Verkehrs (LW-1). Alle Werte sind **vorläufig** und für die Abnahme durch den Game Director
- * bestimmt (LEBENDIGE_WELT.md, L-E2); sie ändern weder Karte noch Kollision.
+ * bestimmt (docs/welten/LEBENDIGE_WELT.md, L-E2); sie ändern weder Karte noch Kollision.
  */
 
 /** Am Verkehr beteiligte Straßenklassen. Fußgängergassen sind nicht befahrbar, Feldwege bleiben ruhig. */

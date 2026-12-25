@@ -2,11 +2,11 @@
 
 **Stand:** 21.12.2026 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt, was Grand Math Auto ist und werden soll. Für Zahlenheim (Welt 1) ist der größte Teil gebaut; was tatsächlich im Spiel steckt, steht in `README.md`, die Details in den Teildokumenten (`WORLD_ZAHLENHEIM.md`, `MISSIONEN_ZAHLENHEIM.md`, `SPIELSYSTEM.md`, `LEBENDIGE_WELT.md`, `GEBAEUDE_INNENRAEUME.md`, `OPTIK_ZAHLENHEIM.md`), offene Punkte in `TASKS.md`.
+Dieses Dokument beschreibt, was Grand Math Auto ist und werden soll. Für Zahlenheim (Welt 1) ist der größte Teil gebaut; was tatsächlich im Spiel steckt, steht in `README.md`, die Details in den Teildokumenten (`docs/welten/WORLD_ZAHLENHEIM.md`, `docs/mathe/MISSIONEN_ZAHLENHEIM.md`, `docs/spiel/SPIELSYSTEM.md`, `docs/welten/LEBENDIGE_WELT.md`, `docs/welten/GEBAEUDE_INNENRAEUME.md`, `docs/grafik/OPTIK_ZAHLENHEIM.md`), offene Punkte in `TASKS.md`.
 
 Die Verweise in eckigen Klammern (z. B. [N08], [E-01], [Z08], [G-E0]) führen zu den Einzelentscheidungen in `DECISIONS.md`. Bei Widersprüchen entscheidet der Game Director. Als **vorläufig** gekennzeichnete Werte bleiben vorläufig, als **fachlich zu prüfen** gekennzeichnete Inhalte brauchen die fachliche Freigabe durch den Game Director. Spätere Entscheidungen haben Vorrang vor dem ursprünglichen Wortlaut früherer Entscheidungen.
 
-Der Grundwissenskatalog steht in `CURRICULUM.md`, das Qualitäts- und Anforderungsregister in `REQUIREMENTS.md`, die Spielwelt Zahlenheim im Teildokument `WORLD_ZAHLENHEIM.md`.
+Der Grundwissenskatalog steht in `docs/mathe/CURRICULUM.md`, das Qualitäts- und Anforderungsregister in `docs/spiel/REQUIREMENTS.md`, die Spielwelt Zahlenheim im Teildokument `docs/welten/WORLD_ZAHLENHEIM.md`.
 
 ## 1. Spielidentität und Zielgruppe
 - **Spielidentität:** Gewaltfreie, missionsbasierte Open-World-Sandbox. Grand Math Auto ist primär ein Spiel mit integrierter Mathematik, kein klassisches Lernprogramm mit spielerischer Oberfläche [N01].
@@ -48,9 +48,9 @@ Vier eigenständige, vollständig fiktive Städte mit kumulativem Grundwissen [N
 | Welt 3 | Achsenburg | 5 + 6 + 7 + 8 | Jahrgangsstufe 9 |
 | Welt 4 | Wurzelburg | 5 + 6 + 7 + 8 + 9 | Jahrgangsstufe 10 |
 
-**Termstadt (Welt 2):** Konzept in `WORLD_TERMSTADT.md`, Fachkatalog Jahrgangsstufe 7 in `CURRICULUM_TERMSTADT.md` (W-E1 bis W-E10, 21.12.2026); Karte mit zwölf Lehrkräften, 36 Aufträgen, 27 Innenräumen, acht besonderen Orten und zwölf Spezialmissionen (W2-3 bis W2-8); Katalog, Aufträge und Spezialmissionen abgenommen (LA-F1).
+**Termstadt (Welt 2):** Konzept in `docs/welten/WORLD_TERMSTADT.md`, Fachkatalog Jahrgangsstufe 7 in `docs/mathe/CURRICULUM_TERMSTADT.md` (W-E1 bis W-E10, 21.12.2026); Karte mit zwölf Lehrkräften, 36 Aufträgen, 27 Innenräumen, acht besonderen Orten und zwölf Spezialmissionen (W2-3 bis W2-8); Katalog, Aufträge und Spezialmissionen abgenommen (LA-F1).
 
-**Achsenburg (Welt 3) und Wurzelburg (Welt 4):** Konzepte in `WORLD_ACHSENBURG.md` und `WORLD_WURZELBURG.md`, Fachkataloge der Jahrgangsstufen 8 und 9 in `CURRICULUM_ACHSENBURG.md` und `CURRICULUM_WURZELBURG.md` (WK-E1 bis WK-E3, AB-E1 bis AB-E4, WB-E1 bis WB-E4, 21.12.2026); beide Welten sind mit Lehrkräften, Aufträgen, Räumen und Spezialmissionen spielbar (W34-A3), Kataloge, Aufträge und Spezialmissionen sind abgenommen (LA-F1). Die Zuordnung der Inhalte zu den Welten folgt der kumulativen Schnittmenge der Wahlpflichtfächergruppen (WK-E1).
+**Achsenburg (Welt 3) und Wurzelburg (Welt 4):** Konzepte in `docs/welten/WORLD_ACHSENBURG.md` und `docs/welten/WORLD_WURZELBURG.md`, Fachkataloge der Jahrgangsstufen 8 und 9 in `docs/mathe/CURRICULUM_ACHSENBURG.md` und `docs/mathe/CURRICULUM_WURZELBURG.md` (WK-E1 bis WK-E3, AB-E1 bis AB-E4, WB-E1 bis WB-E4, 21.12.2026); beide Welten sind mit Lehrkräften, Aufträgen, Räumen und Spezialmissionen spielbar (W34-A3), Kataloge, Aufträge und Spezialmissionen sind abgenommen (LA-F1). Die Zuordnung der Inhalte zu den Welten folgt der kumulativen Schnittmenge der Wahlpflichtfächergruppen (WK-E1).
 
 
 
@@ -62,19 +62,19 @@ Vier eigenständige, vollständig fiktive Städte mit kumulativem Grundwissen [N
 - Startpunkt auf einem zentralen, gut erreichbaren Platz [N52].
 - Weltgrenzen durch natürliche Hindernisse und gesperrte Verkehrswege; keine unsichtbaren Wände, keine endlose Karte [N35].
 - Keine Schnellreise innerhalb einer Stadt [N58].
-- Spielwelt Zahlenheim: `WORLD_ZAHLENHEIM.md` [Z01–Z67].
+- Spielwelt Zahlenheim: `docs/welten/WORLD_ZAHLENHEIM.md` [Z01–Z67].
 
 ### 4.3 Lebendigkeit
 Reduzierte, aber lebendige Spielwelt: selbstständig fahrender Verkehr, funktionierende Ampeln, einzelne einfache Fußgänger und Umgebungsgeräusche. Dialoge hauptsächlich mit Lehrkräften. Keine komplexen Tagesabläufe, Wettereffekte, Zufallsereignisse oder Tag-Nacht-Wechsel [N19].
 
-Für Zahlenheim präzisiert: automatischer Verkehr mit Ampeln, vereinfachter Vorfahrt und Verkehrsdichte je Viertel [Z15–Z22]; selbstständig umherlaufende Fußgänger mit kurzen, teilweise humorvollen Dialogen und Hinweisen auf besondere Orte, aber ohne Auftraggeberrolle [Z23–Z29]; konstante Tagesbeleuchtung [Z58, Z59]. Einzelheiten: `WORLD_ZAHLENHEIM.md`, Abschnitte 10 und 11.
+Für Zahlenheim präzisiert: automatischer Verkehr mit Ampeln, vereinfachter Vorfahrt und Verkehrsdichte je Viertel [Z15–Z22]; selbstständig umherlaufende Fußgänger mit kurzen, teilweise humorvollen Dialogen und Hinweisen auf besondere Orte, aber ohne Auftraggeberrolle [Z23–Z29]; konstante Tagesbeleuchtung [Z58, Z59]. Einzelheiten: `docs/welten/WORLD_ZAHLENHEIM.md`, Abschnitte 10 und 11.
 
 ### 4.4 Gebäude und Innenräume
 - Nur ausgewählte Gebäude sind betretbar; die übrigen dienen als Kulisse [N17].
 - Betreten bewusst über eine Aktionstaste; Innenräume sind separate Spielräume [N50]. Zahlenheim: Türen öffnen beim Draufgehen, ohne Aktionstaste [T-E1].
 - Beim Verlassen kehrt die Spielfigur zum ursprünglichen Eingang zurück [N51].
 - Innenräume können Lehrkräfte, Missionen und Geheimnisse beherbergen [N17].
-- **Zahlenheim (G-E0, 16.12.2026):** 17 beschriftete Gebäude sind betretbar, jedes mit eigener Einrichtung und einem Aufgaben-NPC (`GEBAEUDE_INNENRAEUME.md`) [IR-E1]; man betritt den Raum in Gehrichtung [IR-E2]. Alte Werkstatt, Eiskeller und Labor sind nach ihrer Entdeckung betretbar, die Spezialmissionen führen in Gebäude [SM-E1]. Lehrkräfte bleiben im Freien.
+- **Zahlenheim (G-E0, 16.12.2026):** 17 beschriftete Gebäude sind betretbar, jedes mit eigener Einrichtung und einem Aufgaben-NPC (`docs/welten/GEBAEUDE_INNENRAEUME.md`) [IR-E1]; man betritt den Raum in Gehrichtung [IR-E2]. Alte Werkstatt, Eiskeller und Labor sind nach ihrer Entdeckung betretbar, die Spezialmissionen führen in Gebäude [SM-E1]. Lehrkräfte bleiben im Freien.
 
 ### 4.5 Besondere Orte
 Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathematische Herausforderung zugänglich [N15]. Nach der Entdeckung erscheinen sie mit Bild, Name und kurzer Beschreibung im Abenteuerbuch [N79].
@@ -100,7 +100,7 @@ Manche Orte werden durch bloßes Auffinden entdeckt, andere durch eine mathemati
 - Abbruch jederzeit möglich, ohne Verlust bereits dauerhaft erworbener Fortschritte [N61].
 - Abschluss mit kurzer Ergebnisübersicht: Leistung, XP und gegebenenfalls neuer Stern [N62].
 - Missionsgegenstände werden automatisch im Hintergrund verwaltet; kein separates Inventar [N64].
-- Missionsziele erscheinen als temporäre Markierungen auf der Entdeckerkarte; keine automatische Routenberechnung, keine permanenten Richtungspfeile [N28]. Ausnahme seit ZW-E1 (19.12.2026): Spezialmissionen haben ein Navi mit Route und Richtungspfeil, solange sie laufen (`SPIELSYSTEM.md` 7.8).
+- Missionsziele erscheinen als temporäre Markierungen auf der Entdeckerkarte; keine automatische Routenberechnung, keine permanenten Richtungspfeile [N28]. Ausnahme seit ZW-E1 (19.12.2026): Spezialmissionen haben ein Navi mit Route und Richtungspfeil, solange sie laufen (`docs/spiel/SPIELSYSTEM.md` 7.8).
 
 ### 6.2 Missionsgrößen
 Drei frei wählbare Größen für die wiederholbaren Mathematikmissionen [N11, D26]:
@@ -137,17 +137,17 @@ Die Kurzbeschreibungen erläutern die Typbezeichnungen; die konkrete Spielmechan
 - Gemeinsame Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III; verbindliche fachliche Prüfung anhand des LehrplanPLUS erforderlich [N23, N75].
 - **Fachlicher Umfang [E-02]:** Die amtlichen Grundwissensdokumente bilden grundsätzlich den verbindlichen fachlichen Mindestumfang. Sinnvolle ergänzende Inhalte des LehrplanPLUS sind zulässig, insbesondere wenn sie einen mathematischen oder didaktischen Mehrwert bieten, bereits durch fachlich geeignete Generatoren abgedeckt werden und keine Inhalte späterer Jahrgangsstufen voraussetzen. Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich.
 - **Bewusst ausgeschlossen [E-05h]:** Primfaktorzerlegung (GW5-11), Teilermengen und ggT (GW5-13), Vielfachenmengen und kgV (GW5-14) – eine bewusste Abweichung vom amtlichen Grundwissen. Primzahlen und Teilbarkeitsregeln bleiben enthalten; interne Hilfsverfahren wie die ggT-Berechnung zum Kürzen sind nicht betroffen.
-- **Zahlenheim:** Der amtliche Quellenkatalog umfasst 105 Referenzkompetenzen der Jahrgangsstufen 5 und 6, der amtliche Zielumfang 102, davon 7 mit bewusst eingeschränktem Prüfumfang. Hinzu kommen 6 zugelassene ergänzende Fachlehrplaninhalte (EZ-01 bis EZ-06, kein amtliches Grundwissen) [K-M]; der gesamte Zielumfang umfasst damit **108** Kompetenzen (`CURRICULUM.md`). Die fachliche Einzelprüfung und Freigabe des Katalogs steht aus.
+- **Zahlenheim:** Der amtliche Quellenkatalog umfasst 105 Referenzkompetenzen der Jahrgangsstufen 5 und 6, der amtliche Zielumfang 102, davon 7 mit bewusst eingeschränktem Prüfumfang. Hinzu kommen 6 zugelassene ergänzende Fachlehrplaninhalte (EZ-01 bis EZ-06, kein amtliches Grundwissen) [K-M]; der gesamte Zielumfang umfasst damit **108** Kompetenzen (`docs/mathe/CURRICULUM.md`). Die fachliche Einzelprüfung und Freigabe des Katalogs steht aus.
 - **Hohlmaße und Zeit [E-04]:** Deziliter und Zentiliter gehören zum Aufgabenbestand, ebenso das Jahr (1 a = 365 d, ohne Schaltjahre) und die Umrechnung zwischen Hohlmaß und Raummaß.
 - **Jahrgangsabgrenzung [E-10]:** Aufgaben, Antwortoptionen und Distraktoren setzen keine Kenntnisse späterer Jahrgangsstufen voraus (z. B. „umgekehrt proportional“ weder als Option noch in Hinweisen oder Musterlösungen in Zahlenheim).
-- **Notation und Aufgabenqualität [E-03, E-09]:** verbindlich nach `MATH_STYLE_GUIDE.md` (Abschnitt D27) und den Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
+- **Notation und Aufgabenqualität [E-03, E-09]:** verbindlich nach `docs/mathe/MATH_STYLE_GUIDE.md` (Abschnitt D27) und den Akzeptanzkriterien AK1–AK8 in `docs/spiel/REQUIREMENTS.md`.
 - Kumulatives Grundwissen je Welt (Abschnitt 4.1) [N08].
 - Dynamisch generierte Aufgaben mit fachlich geprüften Parametern, bei jeder Wiederholung neu erzeugt [N37, N72].
-- Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md`. Quellen: `CURRICULUM_SOURCES.md`.
+- Weiterhin gültige fachliche Regeln zu Notation, Antwortformaten und Validierung: `docs/mathe/MATH_STYLE_GUIDE.md`, `docs/mathe/MATH_VALIDATION.md`, `docs/mathe/TASK_GENERATORS.md`. Quellen: `docs/mathe/CURRICULUM_SOURCES.md`.
 - **Begriff Grundwissen [D26]:** bezeichnet im Projekt die gemeinsamen Inhalte der amtlichen Dokumente „Grundlegende Inhalte“ des LehrplanPLUS. Die genaue fachliche Abgrenzung ist Teil der offenen Grundwissenszuordnung (Abschnitt 16, Punkt 1); für Zahlenheim ist sie durch E-02 und E-05h präzisiert.
 
 ### 7.2 Schwierigkeitsstufen
-Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]. **Begriff [D26]:** „Schwierigkeitsstufe“ (kurz „Stufe“) meint in diesem Dokument immer diese Missionsstufe. Die Stufen 1–3 der Generatorfamilien in `TASK_GENERATORS.md` heißen „Generatorniveau“. Ihre Zuordnung zu den Schwierigkeitsstufen folgt E-01 (K-J) und ist über die Auftragsrezepte der Stufen 1–3 umgesetzt (`MISSIONEN_ZAHLENHEIM.md`).
+Drei aufeinander aufbauende Stufen je Lehrkraft; der mathematische Fortschritt wird je Lehrkraft und Spielwelt geführt [N12, N37]. **Begriff [D26]:** „Schwierigkeitsstufe“ (kurz „Stufe“) meint in diesem Dokument immer diese Missionsstufe. Die Stufen 1–3 der Generatorfamilien in `docs/mathe/TASK_GENERATORS.md` heißen „Generatorniveau“. Ihre Zuordnung zu den Schwierigkeitsstufen folgt E-01 (K-J) und ist über die Auftragsrezepte der Stufen 1–3 umgesetzt (`docs/mathe/MISSIONEN_ZAHLENHEIM.md`).
 
 | Stufe | Aufgabenstruktur |
 |---|---|
@@ -183,7 +183,7 @@ Der Stern einer Stufe schaltet die nächste Stufe frei [N68]. Alle erreichten St
 
 Die pädagogische Eignung dieser Regel ist in praktischen Spieltests zu prüfen (vorläufig).
 
-**Wertung von Lösungsversuchen [D26]:** Die differenzierte Antwortvalidierung (`MATH_VALIDATION.md`) bleibt erhalten.
+**Wertung von Lösungsversuchen [D26]:** Die differenzierte Antwortvalidierung (`docs/mathe/MATH_VALIDATION.md`) bleibt erhalten.
 
 | Ergebnis der Prüfung | Wertung |
 |---|---|
@@ -197,7 +197,7 @@ Selbstständigkeit wird über die XP belohnt (10 statt 5 XP je Aufgabe und Stufe
 ### 7.5 Eingabe
 Das bestehende Aufgabenoverlay und die mathematische Bildschirmtastatur sollen möglichst weiterverwendet werden [N74]. Ob und in welchem Umfang dies technisch möglich ist, wird in der technischen Bestandsaufnahme geklärt.
 
-**Aufgabenformen für schwer automatisierbare Kompetenzen [E-05]** (Zielkonzept, nicht implementiert; Anforderungen AF05–AF20 in `REQUIREMENTS.md`):
+**Aufgabenformen für schwer automatisierbare Kompetenzen [E-05]** (Zielkonzept, nicht implementiert; Anforderungen AF05–AF20 in `docs/spiel/REQUIREMENTS.md`):
 - **Konstruktionen:** erkennen, beurteilen, richtige Konstruktion auswählen, Konstruktionsschritte ordnen, Eigenschaften prüfen; kein interaktiver Zirkel, kein interaktives Lineal [E-05a].
 - **Achsenspiegelung und Koordinatensystem:** Koordinaten in allen vier Quadranten ablesen und eingeben, Punkte durch Antippen im Gitternetz eintragen, Bildfiguren auswählen, Eigenschaften prüfen; eine wiederverwendbare Gitterkomponente, auch für grafische Wertetabellen; kein freies Zeichnen [E-05b, E-05d].
 - **Schrägbilder:** Würfel und Quader erkennen und beurteilen, richtige und fehlerhafte Darstellungen unterscheiden [E-05c].
@@ -292,7 +292,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - Keine Schäden, kein Treibstoff, keine Reparaturen [N55].
 - Gewaltfreie Kollisionen ohne Verletzungen oder Bestrafungen [N56].
 - Kamera: bestehende Top-down-Perspektive mit automatischer Verfolgung der Spielfigur [N57].
-- **Zahlenheim:** vier Fahrzeugtypen (Kleinwagen, Sportwagen, Transporter, Traktor) mit gemeinsamer Fahrzeuglogik und unterschiedlichen Parametern [Z12]; nur abgestellte Fahrzeuge nutzbar, keine Übernahme fahrender Fahrzeuge [Z13]; unbemerkte Rückkehr abgestellter Fahrzeuge an ihren Ursprungsort, ausgeschlossen für Fahrzeuge, die gerade benutzt oder für eine laufende Mission benötigt werden, auch außerhalb des sichtbaren Kartenausschnitts [Z14]. Einzelheiten: `WORLD_ZAHLENHEIM.md`, Abschnitt 9.
+- **Zahlenheim:** vier Fahrzeugtypen (Kleinwagen, Sportwagen, Transporter, Traktor) mit gemeinsamer Fahrzeuglogik und unterschiedlichen Parametern [Z12]; nur abgestellte Fahrzeuge nutzbar, keine Übernahme fahrender Fahrzeuge [Z13]; unbemerkte Rückkehr abgestellter Fahrzeuge an ihren Ursprungsort, ausgeschlossen für Fahrzeuge, die gerade benutzt oder für eine laufende Mission benötigt werden, auch außerhalb des sichtbaren Kartenausschnitts [Z14]. Einzelheiten: `docs/welten/WORLD_ZAHLENHEIM.md`, Abschnitt 9.
 
 ## 11. Benutzeroberfläche und Bedienung
 - **HUD:** minimalistisch und kontextabhängig: Steuerung, Aktionsbuttons und direkter Zugang zum Abenteuerbuch. Missionsinformationen nur während aktiver Missionen [N27].
@@ -314,13 +314,13 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - **Animationen:** wenige funktionale Animationen, keine aufwendigen Zwischensequenzen [N98].
 - **Musik:** dezente instrumentale Hintergrundmusik, abschaltbar [N95].
 - **Geräusche:** Fahrzeuge, Schritte, Interaktionen und kurze Erfolgssignale [N96].
-- **Zahlenheim:** 2D-Retro-Pixel-Art in fester senkrechter Vogelperspektive, konstante Tagesbeleuchtung [Z50–Z59]; Umgebungs-, Fahrzeug-, Schritt- und Naturgeräusche, optionale Retro-Musik, getrennt einstellbar, akustische Zurücknahme während Mathematikaufgaben, keine Sprachausgabe in der ersten Ausbaustufe [Z60–Z67]. Einzelheiten und offene Details: `WORLD_ZAHLENHEIM.md`, Abschnitte 14 und 15.
+- **Zahlenheim:** 2D-Retro-Pixel-Art in fester senkrechter Vogelperspektive, konstante Tagesbeleuchtung [Z50–Z59]; Umgebungs-, Fahrzeug-, Schritt- und Naturgeräusche, optionale Retro-Musik, getrennt einstellbar, akustische Zurücknahme während Mathematikaufgaben, keine Sprachausgabe in der ersten Ausbaustufe [Z60–Z67]. Einzelheiten und offene Details: `docs/welten/WORLD_ZAHLENHEIM.md`, Abschnitte 14 und 15.
 
 ## 14. Konkrete Konzeption von Zahlenheim (Welt 1)
 Zunächst wird ausschließlich Zahlenheim entwickelt und praktisch erprobt. Erst nach erfolgreicher Erprobung wird das Konzept auf weitere Welten übertragen [N33].
 
 ### 14.1 Stadtaufbau
-Die Spielweltgestaltung von Zahlenheim ist in `WORLD_ZAHLENHEIM.md` beschrieben [D28, Z01–Z67]. Zusammenfassung:
+Die Spielweltgestaltung von Zahlenheim ist in `docs/welten/WORLD_ZAHLENHEIM.md` beschrieben [D28, Z01–Z67]. Zusammenfassung:
 - Gewachsene, fiktive bayerische Kleinstadt; kleinste der vier Welten [Z01, Z03].
 - Fünf Stadtbereiche in verbindlicher grober Anordnung [Z02, Z06]:
 
@@ -338,7 +338,7 @@ Die Spielweltgestaltung von Zahlenheim ist in `WORLD_ZAHLENHEIM.md` beschrieben 
 
 
 ### 14.2 Lehrkräfte
-Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverändert [N43, N44, E-08]. Die Spezialgebiete sind durch E-08 verbindlich festgelegt. Jede Kompetenz des Zielumfangs hat genau eine hauptverantwortliche Lehrkraft (Zuordnung in `CURRICULUM.md`); Überschneidungen sind zulässig, besonders bei vernetzenden Aufgaben [E-01c]. Unterschiedliche fachliche Umfänge sind ausdrücklich zulässig. Die Spezialgebiete sind **keine bestätigte vollständige Abdeckung** des Grundwissens 5 + 6: Die fachliche Einzelprüfung des Katalogs steht aus. Die Zuordnung mehrdeutiger Kompetenzen am zentralen mathematischen Lernziel ist vom Game Director bestätigt [K-L]. Im gesamten Zielumfang (108) verteilen sich die Hauptzuständigkeiten auf Herrn Komma 23, Herrn Ziffer 19, Frau Kubik 18, Herrn Winkel 17, Herrn Unbekannt 9, Frau Maß 9, Frau Bruchmann 8 und Frau Zufall 5.
+Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverändert [N43, N44, E-08]. Die Spezialgebiete sind durch E-08 verbindlich festgelegt. Jede Kompetenz des Zielumfangs hat genau eine hauptverantwortliche Lehrkraft (Zuordnung in `docs/mathe/CURRICULUM.md`); Überschneidungen sind zulässig, besonders bei vernetzenden Aufgaben [E-01c]. Unterschiedliche fachliche Umfänge sind ausdrücklich zulässig. Die Spezialgebiete sind **keine bestätigte vollständige Abdeckung** des Grundwissens 5 + 6: Die fachliche Einzelprüfung des Katalogs steht aus. Die Zuordnung mehrdeutiger Kompetenzen am zentralen mathematischen Lernziel ist vom Game Director bestätigt [K-L]. Im gesamten Zielumfang (108) verteilen sich die Hauptzuständigkeiten auf Herrn Komma 23, Herrn Ziffer 19, Frau Kubik 18, Herrn Winkel 17, Herrn Unbekannt 9, Frau Maß 9, Frau Bruchmann 8 und Frau Zufall 5.
 
 | Lehrkraft | Spezialgebiet [E-08] | Standort im Freien [Z08] | Kompetenzen (Hauptzuständigkeit) [D27] | Eigenart [N44, K-R] |
 |---|---|---|---:|---|
@@ -352,11 +352,11 @@ Namen und grundlegende Charakterkonzepte sind beschlossen und bleiben unverände
 | Frau Zufall | Daten und Diagramme; Vierfeldertafeln; kombinatorische Aufgaben und Baumdiagramme | Vereinsheim (Freizeit- und Sportbereich) | 5 | trifft alltägliche Entscheidungen mit einem Würfel |
 | **Summe** | | | **108** | |
 
-**Geltung:** Diese Tabelle ist die einzige aktuelle Lehrkräftetabelle. Spezialgebiete und Kompetenzzahlen folgen D27/E-08 und K-L; die vollständige Zuordnung aller 108 Kompetenzen steht ausschließlich in `CURRICULUM.md`, die Spalte „Spezialgebiet“ ist eine Zusammenfassung. Die Standorte folgen Z08 (D28); Lehrkräfte stehen im Freien [Z09], Stadtbereiche in `WORLD_ZAHLENHEIM.md`, Abschnitt 6. Die Eigenarten nach N44 sind durch K-R vollständig bestätigt; die Schauplätze der Spezialmissionen sind an die Standorte angepasst (Abschnitt 14.3).
+**Geltung:** Diese Tabelle ist die einzige aktuelle Lehrkräftetabelle. Spezialgebiete und Kompetenzzahlen folgen D27/E-08 und K-L; die vollständige Zuordnung aller 108 Kompetenzen steht ausschließlich in `docs/mathe/CURRICULUM.md`, die Spalte „Spezialgebiet“ ist eine Zusammenfassung. Die Standorte folgen Z08 (D28); Lehrkräfte stehen im Freien [Z09], Stadtbereiche in `docs/welten/WORLD_ZAHLENHEIM.md`, Abschnitt 6. Die Eigenarten nach N44 sind durch K-R vollständig bestätigt; die Schauplätze der Spezialmissionen sind an die Standorte angepasst (Abschnitt 14.3).
 
 
 ### 14.3 Spezialmissionen
-Umgesetzt als Wege in der Welt mit Schritten und Zugangsrätseln (`SPIELSYSTEM.md`, Abschnitt 7) [S-E5, S-E6]. Grundsätze nach D28: konkrete Orte der Spielwelt, Mathematik erforderlich, überschaubare Wege, keine Zeitlimits, keine Strafen, kombinierbare Missionstypen, individuelle humorvolle Geschichten [Z43–Z49]. Titel und Persönlichkeiten bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst [K-R]. Der feste Standort der Lehrkraft ist Ausgangspunkt der Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen [K-R]. Abläufe, Dialoge und Finale stehen in `src/missions/spezialKatalog.ts` und `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (SG-E1 bis SG-E5, Entwurf zur Abnahme).
+Umgesetzt als Wege in der Welt mit Schritten und Zugangsrätseln (`docs/spiel/SPIELSYSTEM.md`, Abschnitt 7) [S-E5, S-E6]. Grundsätze nach D28: konkrete Orte der Spielwelt, Mathematik erforderlich, überschaubare Wege, keine Zeitlimits, keine Strafen, kombinierbare Missionstypen, individuelle humorvolle Geschichten [Z43–Z49]. Titel und Persönlichkeiten bleiben unverändert; die Schauplätze sind an die Standorte nach Z08 angepasst [K-R]. Der feste Standort der Lehrkraft ist Ausgangspunkt der Mission, nicht zwingend der einzige Schauplatz; Spezialmissionen dürfen weitere Orte in Zahlenheim einbeziehen [K-R]. Abläufe, Dialoge und Finale stehen in `src/missions/spezialKatalog.ts` und `docs/pruefung/PRUEFVORLAGE_SPEZIALMISSIONEN.md` (SG-E1 bis SG-E5, Entwurf zur Abnahme).
 
 | Lehrkraft | Mission | Handlung | Schauplatz (Ausgangspunkt) [K-R] |
 |---|---|---|---|
@@ -403,13 +403,13 @@ Diese fünf Orte sind die **besonderen Orte** von Zahlenheim; ihre Entdeckung is
 Weiterhin gültige Projektgrenzen (`AGENTS.md`): keine Laufzeit-KI, kein Tracking, keine Werbung, kein Backend, keine neuen Abhängigkeiten ohne begründete Freigabe.
 
 ## 16. Offene konzeptionelle und fachliche Punkte
-Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Sterne, Abenteuerbuch, Spielstandscode, Entdeckerkarte, Spezialmissionen, Minimap mit Zielmarken und betretbare Gebäude (`SPIELSYSTEM.md`, `GEBAEUDE_INNENRAEUME.md`). Offen sind:
-1. Fachliche Einzelprüfung und Freigabe des Grundwissenskatalogs (`CURRICULUM.md`); bisher sind 24 Kompetenzen freigegeben (M-F4, GK-F1).
-2. Inhalte, Lehrkräfte und Gestaltung der Welten 2–4 (Termstadt, Achsenburg, Wurzelburg). Für Termstadt liegen Weltkonzept und Fachkatalog als Entwurf vor (`WORLD_TERMSTADT.md`, `CURRICULUM_TERMSTADT.md`), ebenso für Achsenburg und Wurzelburg (`WORLD_ACHSENBURG.md`, `CURRICULUM_ACHSENBURG.md`, `WORLD_WURZELBURG.md`, `CURRICULUM_WURZELBURG.md`); alle drei Welten sind vorläufig spielbar, Abnahme und fachliche Prüfung stehen aus.
+Entschieden und für Zahlenheim umgesetzt sind unter anderem XP und Ränge, Sterne, Abenteuerbuch, Spielstandscode, Entdeckerkarte, Spezialmissionen, Minimap mit Zielmarken und betretbare Gebäude (`docs/spiel/SPIELSYSTEM.md`, `docs/welten/GEBAEUDE_INNENRAEUME.md`). Offen sind:
+1. Fachliche Einzelprüfung und Freigabe des Grundwissenskatalogs (`docs/mathe/CURRICULUM.md`); bisher sind 24 Kompetenzen freigegeben (M-F4, GK-F1).
+2. Inhalte, Lehrkräfte und Gestaltung der Welten 2–4 (Termstadt, Achsenburg, Wurzelburg). Für Termstadt liegen Weltkonzept und Fachkatalog als Entwurf vor (`docs/welten/WORLD_TERMSTADT.md`, `docs/mathe/CURRICULUM_TERMSTADT.md`), ebenso für Achsenburg und Wurzelburg (`docs/welten/WORLD_ACHSENBURG.md`, `docs/mathe/CURRICULUM_ACHSENBURG.md`, `docs/welten/WORLD_WURZELBURG.md`, `docs/mathe/CURRICULUM_WURZELBURG.md`); alle drei Welten sind vorläufig spielbar, Abnahme und fachliche Prüfung stehen aus.
 3. Praktische Validierung der Sternregel (SR-E1) und des XP-Balancings mit Schülerinnen und Schülern.
-4. Strukturiert ergänzte Begründungen (AF19 c, `REQUIREMENTS.md`); die übrigen neuen Aufgabenformen einschließlich gemischter Zahlen sind mit GK-1 umgesetzt.
+4. Strukturiert ergänzte Begründungen (AF19 c, `docs/spiel/REQUIREMENTS.md`); die übrigen neuen Aufgabenformen einschließlich gemischter Zahlen sind mit GK-1 umgesetzt.
 5. Bedienung der neuen Eingabeformen auf einem echten iPad (GK-1). Aufgaben und Q01–Q18 sind fachlich abgenommen (FF-F3, FF-F4, GK-F1).
-6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `DATENSCHUTZ.md`).
+6. Datenschutzbewertung des Hostings und des Schuleinsatzes nach KDG (K-G, `docs/betrieb/DATENSCHUTZ.md`).
 7. ~~Abenteuerbucheinträge wiederkehrender Lehrkräfte (K-I)~~ – entschieden durch W-E8: ein Eintrag je Person mit Reitern je Welt; Umsetzung in W2-2.
 8. Ortsgeräusche je Viertel (Geräusche und Musik umgesetzt mit TO-1 und TO-2).
 

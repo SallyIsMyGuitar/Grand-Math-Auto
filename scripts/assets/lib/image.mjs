@@ -9,7 +9,7 @@ import { C, SHADOW_ALPHA } from './palette.mjs';
 import { ANGELEGT } from './ausgabe.mjs';
 
 /**
- * ImageMagick-Version, mit der der eingecheckte Bestand erzeugt ist (Ubuntu 24.04, Paketstand in ASSET_PRODUCTION.md 12.6).
+ * ImageMagick-Version, mit der der eingecheckte Bestand erzeugt ist (Ubuntu 24.04, Paketstand in docs/grafik/ASSET_PRODUCTION.md 12.6).
  * Bytegleichheit gilt nur für diese Version; andere 6er-Versionen kodieren GIF anders, bei gleichen Pixeln.
  */
 export const REFERENZ_IMAGEMAGICK = '6.9.12-98';

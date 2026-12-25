@@ -1,5 +1,5 @@
-// Orte der Karten Termstadt, Achsenburg und Wurzelburg: Standorte der Lehrkräfte (WORLD_TERMSTADT.md 6,
-// WORLD_ACHSENBURG.md 6, WORLD_WURZELBURG.md 7) sowie besondere Orte und Entdeckungen aus `progress/orteWelten.ts`.
+// Orte der Karten Termstadt, Achsenburg und Wurzelburg: Standorte der Lehrkräfte (docs/welten/WORLD_TERMSTADT.md 6,
+// docs/welten/WORLD_ACHSENBURG.md 6, docs/welten/WORLD_WURZELBURG.md 7) sowie besondere Orte und Entdeckungen aus `progress/orteWelten.ts`.
 import { ORTE_FOLGEWELTEN, type FolgeWelt } from '../../progress/orteWelten';
 import type { PlaceSpec } from '../spec/types';
 

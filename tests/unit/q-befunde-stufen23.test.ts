@@ -1,4 +1,4 @@
-// MS-3: Qualitätsbefunde der Generatorniveaus 2 und 3 (REQUIREMENTS.md; M-E13). Je Befund die Akzeptanzkriterien,
+// MS-3: Qualitätsbefunde der Generatorniveaus 2 und 3 (docs/spiel/REQUIREMENTS.md; M-E13). Je Befund die Akzeptanzkriterien,
 // beschränkt auf die betroffenen Familien; 300 Seeds je Familie und Niveau.
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators } from '../../src/math/registry';

@@ -1,4 +1,4 @@
-// SP-2: Spielstandscode (S-E2, SPIELSYSTEM.md 4.2).
+// SP-2: Spielstandscode (S-E2, docs/spiel/SPIELSYSTEM.md 4.2).
 import { describe, expect, it } from 'vitest';
 import {
   crc16,

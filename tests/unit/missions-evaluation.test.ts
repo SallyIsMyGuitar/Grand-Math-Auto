@@ -1,4 +1,4 @@
-// MA-3: Auswertung nach XP und Stern (M-E3, MISSIONEN_ZAHLENHEIM.md 2.3).
+// MA-3: Auswertung nach XP und Stern (M-E3, docs/mathe/MISSIONEN_ZAHLENHEIM.md 2.3).
 import { describe, expect, it } from 'vitest';
 import {
   abandonMission,

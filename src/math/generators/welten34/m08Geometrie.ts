@@ -1,4 +1,4 @@
-// Jahrgangsstufe 8, Dreiecke, Vierecke und Schrägbilder (GW8-01 bis GW8-07; CURRICULUM_ACHSENBURG.md).
+// Jahrgangsstufe 8, Dreiecke, Vierecke und Schrägbilder (GW8-01 bis GW8-07; docs/mathe/CURRICULUM_ACHSENBURG.md).
 import { bruchTex, gekuerzt, cm, familie, waehleFormel, waehleText, zahl } from './bau';
 
 const SAETZE = ['SSS', 'SWS', 'WSW', 'SsW'] as const;

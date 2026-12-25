@@ -1,4 +1,4 @@
-// Missionsrezepte (MA-2, MISSIONEN_ZAHLENHEIM.md 2.1): wiederholbare Mathematikmissionen je Anbieter und Stufe.
+// Missionsrezepte (MA-2, docs/mathe/MISSIONEN_ZAHLENHEIM.md 2.1): wiederholbare Mathematikmissionen je Anbieter und Stufe.
 // Die Größe (3, 5 oder 10 Aufgaben) wird erst bei der Annahme gewählt (`missionDefinition`).
 
 import type { DifficultyLevel, GeneratorId } from '../math/types';
@@ -51,7 +51,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
-  // Aufträge der weiteren Lehrkräfte, Stufe 1 (M-E10, MISSIONEN_ZAHLENHEIM.md Abschnitt 5). Titel und Beschreibung sind
+  // Aufträge der weiteren Lehrkräfte, Stufe 1 (M-E10, docs/mathe/MISSIONEN_ZAHLENHEIM.md Abschnitt 5). Titel und Beschreibung sind
   // Weitere Lehrkräfte (MB-1 bis MB-5): vom Game Director am 16.12.2026 freigeschaltet (M-F5).
   {
     id: 'herr-ziffer-s1',
@@ -148,7 +148,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     distinctGenerators: false,
     offered: true,
   },
-  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, GENERATOREN_WINKEL_ZUFALL.md): Prüfvorlage und Dialogtext vom Game Director
+  // Herr Winkel und Frau Zufall (ZW-1 bis ZW-3, docs/mathe/TASK_GENERATORS.md): Prüfvorlage und Dialogtext vom Game Director
   // abgenommen, freigeschaltet (ZW-F1).
   {
     id: 'frau-zufall-s1',

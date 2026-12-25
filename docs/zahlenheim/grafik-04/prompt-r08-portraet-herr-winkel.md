@@ -26,6 +26,6 @@ Ausschlüsse: kein Text, keine Buchstaben oder Zahlen, keine Logos, keine Marken
 
 ## Hinweise
 - Der Prompt enthält keine personenbezogenen Daten und keine Namen realer Personen (KDG, GR-08). „Herr Winkel“ ist eine fiktive Spielfigur.
-- Die Farbliste umfasst 20 der 45 Farben von Palette v2 (Porträtregel: 16–24 Farben, `ASSET_PRODUCTION.md` 2.7). Bildgeneratoren halten Farblisten und Raster meist nur ungefähr ein; die Palettentreue stellt erst die Nachbearbeitung her.
+- Die Farbliste umfasst 20 der 45 Farben von Palette v2 (Porträtregel: 16–24 Farben, `docs/grafik/ASSET_PRODUCTION.md` 2.7). Bildgeneratoren halten Farblisten und Raster meist nur ungefähr ein; die Palettentreue stellt erst die Nachbearbeitung her.
 - Abgleich mit der Weltfigur: Sakko A5 mit Licht A7 und Schatten B1, Hemdkragen N8, Krawatte N1, Haar N5/N6/N4 mit geradem Scheitel, Brille, Haut H4/H3, Geodreieck W4/W3.
 - Der Originalprompt wird mit Datum im Assetregister vermerkt (Spalten `ki_prompt`, `ki_werkzeug_datum`).

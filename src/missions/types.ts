@@ -39,7 +39,7 @@ export interface RecipeEntry {
 }
 
 /**
- * Rezept einer wiederholbaren Mathematikmission (MISSIONEN_ZAHLENHEIM.md 2.1): Lehrkraft bzw. Anbieter, Stufe und
+ * Rezept einer wiederholbaren Mathematikmission (docs/mathe/MISSIONEN_ZAHLENHEIM.md 2.1): Lehrkraft bzw. Anbieter, Stufe und
  * Aufgabenpool. Die Größe ist nicht Teil des Rezepts; sie wird bei der Annahme gewählt (`MissionDefinition`).
  * Variantenfilter und Vernetzungskennzeichnung je Pooleintrag (E-01a, E-01b, MS-1).
  */

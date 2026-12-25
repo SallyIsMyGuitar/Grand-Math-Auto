@@ -1,5 +1,5 @@
 /**
- * Manifest der Serienproduktion GRAFIK-04.2 (Assetliste ASSET_PRODUCTION.md 5.2). Status aller Einträge:
+ * Manifest der Serienproduktion GRAFIK-04.2 (Assetliste docs/grafik/ASSET_PRODUCTION.md 5.2). Status aller Einträge:
  * **nicht freigegeben** (gestalterische Freigabe durch den Game Director ausstehend). Eigener Bestand art/serie/,
  * getrennt von den 22 freigegebenen Referenzassets unter art/src/ (diese bleiben unverändert und werden hier nur
  * referenziert). Prüfung: node scripts/assets/pruefen.mjs --manifest serie [--ziel …]

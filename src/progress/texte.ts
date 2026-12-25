@@ -1,4 +1,4 @@
-// Texte des Abenteuerbuchs (SP-4, SPIELSYSTEM.md 6). ENTWURF zur Abnahme durch den Game Director: Rätselhinweise für
+// Texte des Abenteuerbuchs (SP-4, docs/spiel/SPIELSYSTEM.md 6). ENTWURF zur Abnahme durch den Game Director: Rätselhinweise für
 // unentdeckte Lehrkräfte (N36, N78), Kurzfassungen der Spezialgebiete (E-08, GDD 14.2) und Ortsbeschreibungen (N79).
 // Fiktive Inhalte (N05); keine realen Personen, Marken oder Orte.
 
@@ -78,7 +78,7 @@ export const LEHRKRAFT_SPEZIALGEBIETE: Readonly<Record<TeacherId, string>> = {
   'frau-kubik': 'Umfang, Flächeninhalt, Oberfläche, Volumen',
   'herr-unbekannt': 'Terme, Wertetabellen, Gleichungen',
   'frau-zufall': 'Daten, Diagramme, Kombinatorik',
-  // Termstadt (CURRICULUM_TERMSTADT.md 4)
+  // Termstadt (docs/mathe/CURRICULUM_TERMSTADT.md 4)
   'termstadt-herr-ziffer': 'Potenzen und Potenzgesetze',
   'termstadt-frau-bruchmann': 'Gleichungen mit Brüchen und Dezimalzahlen',
   'termstadt-herr-komma': 'Prozente im Alltag, vermehrter und verminderter Grundwert',

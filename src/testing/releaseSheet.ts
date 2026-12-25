@@ -1,5 +1,5 @@
 // FA-1: Prüfvorlagen für die fachliche Freigabe des gesamten Aufgabenbestands. Je Welt eine Seite mit genau einer Aufgabe
-// je Aufgabenvariante, dazu eine Abnahmevorlage für die Qualitätsbefunde Q01–Q18 (REQUIREMENTS.md, Abschnitt 2).
+// je Aufgabenvariante, dazu eine Abnahmevorlage für die Qualitätsbefunde Q01–Q18 (docs/spiel/REQUIREMENTS.md, Abschnitt 2).
 // Nur Werkzeug für die Abnahme durch den Game Director; nicht Teil des Spiels.
 
 import { generateTask, generators } from '../math/registry';
