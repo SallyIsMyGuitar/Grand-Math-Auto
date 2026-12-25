@@ -26,7 +26,12 @@
 //     `AUSSTATTUNG_FELDER`) und 6 reservierte Bit, zusammen 28 Bit (KS-1, falls angekündigt; nur zusammen mit der Spielfigur)
 //   | je angekündigter Welt ein Block: Lehrkräfte × 5 Bit | besondere Orte | Entdeckungsorte (Längen: `WELT_PLAETZE`)
 //   CRC-16 über die Nutzdaten, Nullbits bis zur nächsten vollen Vierergruppe (20 Bit).
-// Damit sind alle Inhaltsbits vergeben; ein weiterer Block braucht Version 6.
+// Damit sind alle Inhaltsbits der Version 5 vergeben.
+// Aufbau Version 6 (BS-2, sonst wie Version 5): nach den Inhaltsbits stehen
+//   | 8 weitere Inhaltsbits (Bit 1: Medaillen der Welten 2 bis 4, immer gesetzt; 7 reservierte Nullbits)
+//   | Medaillen 3 Welten × 4 Plätze × 2 Bit, zusammen 24 Bit (Reihenfolge `WELT_BELOHNUNGEN`)
+//   Danach folgen die Blöcke der Version 5. Weltblöcke dürfen fehlen.
+// Version 6 entsteht nur mit einer Medaille aus den Welten 2 bis 4.
 // Version 5 entsteht nur bei Fortschritt außerhalb Zahlenheims, mit einer weiteren Geschichte oder mit Ausstattung; sonst bleibt der kürzere Code.
 // Version 4 entsteht nur bei einer eigenen Spielfigur (abweichend von `STANDARD_FIGUR`); ältere Codes laden die Standardfigur.
 // Version 3 entsteht nur, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt der kürzere Code der Version 2.
@@ -35,7 +40,7 @@
 // Die CRC erkennt jeden Fehler in einem einzelnen Zeichen und jede Vertauschung zweier benachbarter Zeichen
 // (Bündelfehler ≤ 16 Bit).
 
-import { BELOHNUNGSSPIELE, type BelohnungsId, type Medaille } from './belohnung';
+import { BELOHNUNG_PLAETZE, BELOHNUNGSSPIELE, WELT_BELOHNUNGEN, type BelohnungsId, type Medaille } from './belohnung';
 import { AUSSTATTUNG_ANZAHL, AUSSTATTUNG_BITS, AUSSTATTUNG_BLOCK, AUSSTATTUNG_FELDER, eigeneFigur, hatAusstattung, normaleFigur, wahlWert, type WahlFeld, FIGUR_ANZAHL, FIGUR_BITS, FIGUR_FELDER, STANDARD_FIGUR, type FigurFeld, type FigurWahl } from './figur';
 import {
   BLOCK_WELTEN,
@@ -57,8 +62,8 @@ import {
 } from './model';
 import { WELT_IDS } from '../world/welten';
 
-/** Höchste Codeversion (W2-2). Ohne Fortschritt in weiteren Welten Version 4, ohne eigene Figur Version 3, ohne Medaille und Begebenheit weiterhin Version 2. */
-export const CODE_VERSION = 5;
+/** Höchste Codeversion (BS-2). Ohne Medaille der Welten 2 bis 4 Version 5, ohne Fortschritt in weiteren Welten Version 4, ohne eigene Figur Version 3, ohne Medaille und Begebenheit weiterhin Version 2. */
+export const CODE_VERSION = 6;
 /** Nutzdatenbits je Version (ohne Prüfsumme). */
 const PAYLOAD_BITS: Readonly<Record<number, number>> = { 1: 80, 2: 84, 3: 100, 4: 122 };
 /** Gesamtbits je Codelänge: 20 Zeichen (Version 1, 2), 24 Zeichen (Version 3) bzw. 28 Zeichen (Version 4). */
@@ -70,6 +75,14 @@ const ZEICHEN_JE_LAENGE = [BITS_KURZ / 5, BITS_LANG / 5, BITS_FIGUR / 5];
 /** Version 5: Vierergruppen zu 20 Bit; Inhaltsbits beginnen bei Bit 84, der Inhalt bei Bit 92. */
 const BITS_GRUPPE = 20;
 const INHALT_AB = 92;
+/** BS-2: Version 6 schiebt weitere Inhaltsbits und die Medaillen der Welten 2 bis 4 vor den Inhalt. */
+const BITS_WELT_MEDAILLEN = BLOCK_WELTEN.length * BELOHNUNG_PLAETZE * 2;
+const BITS_V6 = 8 + BITS_WELT_MEDAILLEN;
+/** Plätze der Medaillen in Codereihenfolge; nicht vergebene Plätze sind `undefined`. */
+const MEDAILLEN_PLAETZE: readonly (BelohnungsId | undefined)[] = BLOCK_WELTEN.flatMap((w) => {
+  const spiele: readonly BelohnungsId[] = WELT_BELOHNUNGEN[w];
+  return Array.from({ length: BELOHNUNG_PLAETZE }, (_x, i) => spiele[i]);
+});
 /** IM-4: Begebenheiten der Welten 2 bis 4 in Codereihenfolge; Inhaltsbit 89. */
 const WELTEN_BEGEBENHEITEN: readonly string[] = BLOCK_WELTEN.flatMap((w) => WELT_BEGEBENHEITEN[w]);
 const BITS_BEGEBENHEITEN = WELTEN_BEGEBENHEITEN.length;
@@ -77,13 +90,13 @@ const BITS_BEGEBENHEITEN = WELTEN_BEGEBENHEITEN.length;
 const BITS_GESCHICHTEN = WELT_IDS.length * GESCHICHTEN_PLAETZE;
 const blockBits = (w: BlockWelt): number => WELT_PLAETZE[w].teachers * 5 + WELT_PLAETZE[w].specialPlaces + WELT_PLAETZE[w].discoveryPlaces;
 const gerundet = (bits: number): number => Math.ceil(bits / BITS_GRUPPE) * BITS_GRUPPE;
-/** Zeichenzahl eines Codes der Version 5 je Kombination der Inhaltsbits. */
-const LAENGEN_V5: ReadonlySet<number> = new Set(
+/** Zeichenzahl eines Codes der Version 5 bzw. 6 je Kombination der Inhaltsbits. */
+const laengen = (v6: boolean): number[] =>
   Array.from({ length: 32 }, (_x, m) => m)
     // mindestens ein Weltblock, weitere Geschichten oder Ausstattung (diese nur mit Spielfigur)
-    .flatMap((m) => [0, BITS_BEGEBENHEITEN].flatMap((beg) => [0, BITS_GESCHICHTEN].flatMap((ges) => (m & 2 ? [0, AUSSTATTUNG_BLOCK] : [0]).filter((aus) => m >= 4 || ges > 0 || aus > 0).map((aus) => gerundet(INHALT_AB + beg + ges + aus + (m & 1 ? 16 : 0) + (m & 2 ? 18 : 0) + BLOCK_WELTEN.reduce((n, w, i) => n + (m & (4 << i) ? blockBits(w) : 0), 0) + 16) / 5)))),
-);
-const laengeMoeglich = (n: number): boolean => ZEICHEN_JE_LAENGE.includes(n) || LAENGEN_V5.has(n);
+    .flatMap((m) => [0, BITS_BEGEBENHEITEN].flatMap((beg) => [0, BITS_GESCHICHTEN].flatMap((ges) => (m & 2 ? [0, AUSSTATTUNG_BLOCK] : [0]).filter((aus) => v6 || m >= 4 || ges > 0 || aus > 0).map((aus) => gerundet(INHALT_AB + (v6 ? BITS_V6 : 0) + beg + ges + aus + (m & 1 ? 16 : 0) + (m & 2 ? 18 : 0) + BLOCK_WELTEN.reduce((n, w, i) => n + (m & (4 << i) ? blockBits(w) : 0), 0) + 16) / 5))));
+const LAENGEN_V5_V6: ReadonlySet<number> = new Set([...laengen(false), ...laengen(true)]);
+const laengeMoeglich = (n: number): boolean => ZEICHEN_JE_LAENGE.includes(n) || LAENGEN_V5_V6.has(n);
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 export type DecodeResult =
@@ -168,14 +181,19 @@ function payloadBits(state: ProgressState): number[] {
   const begebenheiten = WELTEN_BEGEBENHEITEN.some((b) => state.begebenheiten?.includes(b));
   const geschichten = (state.geschichten ?? []).length > 0;
   const ausstattung = hatAusstattung(state.figur);
-  const version = welten.length > 0 || geschichten || ausstattung ? 5 : figur ? 4 : zusatz ? 3 : 2;
+  const weltMedaillen = MEDAILLEN_PLAETZE.some((id) => id !== undefined && (state.medaillen?.[id] ?? 0) > 0);
+  const version = weltMedaillen ? 6 : welten.length > 0 || geschichten || ausstattung ? 5 : figur ? 4 : zusatz ? 3 : 2;
   pushBits(bits, version, 8);
   pushBits(bits, Math.max(0, Math.min(MAX_XP, Math.floor(state.xp))), 20);
   for (const id of ZAHLENHEIM_TEACHERS) pushTeacher(bits, state.teachers[id]);
   for (const p of ZAHLENHEIM_PLACES) bits.push(state.places.includes(p) ? 1 : 0);
   bits.push(state.volltreffer ? 1 : 0, 0, 0, 0);
-  if (version === 5) {
+  if (version >= 5) {
     bits.push(zusatz ? 1 : 0, figur ? 1 : 0, ...BLOCK_WELTEN.map((w) => (welten.includes(w) ? 1 : 0)), begebenheiten ? 1 : 0, geschichten ? 1 : 0, ausstattung ? 1 : 0);
+    if (version === 6) {
+      pushBits(bits, 0x80, 8);
+      for (const id of MEDAILLEN_PLAETZE) pushBits(bits, id === undefined ? 0 : (state.medaillen?.[id] ?? 0), 2);
+    }
     if (zusatz) pushZusatz(bits, state);
     if (figur) pushFigur(bits, state);
     if (begebenheiten) for (const b of WELTEN_BEGEBENHEITEN) bits.push(state.begebenheiten?.includes(b) ? 1 : 0);
@@ -204,7 +222,7 @@ export function encodeProgressRaw(state: ProgressState): string {
   const bits = payloadBits(state);
   pushBits(bits, payloadCrc(bits), 16);
   const version = readBits(bits, 0, 8);
-  const total = version === 5 ? gerundet(bits.length) : bits.length > BITS_LANG ? BITS_FIGUR : bits.length > BITS_KURZ ? BITS_LANG : BITS_KURZ;
+  const total = version >= 5 ? gerundet(bits.length) : bits.length > BITS_LANG ? BITS_FIGUR : bits.length > BITS_KURZ ? BITS_LANG : BITS_KURZ;
   while (bits.length < total) bits.push(0);
   let out = '';
   for (let i = 0; i < total; i += 5) out += ALPHABET[readBits(bits, i, 5)];
@@ -243,7 +261,7 @@ export function decodeProgress(input: string): DecodeResult {
   }
   const checksumError: DecodeResult = { ok: false, reason: 'checksum', message: 'Der Code stimmt nicht. Vergleiche ihn Gruppe für Gruppe mit deiner Notiz. Leicht zu verwechseln sind 8 und B, 5 und S sowie 2 und Z.' };
   const version = readBits(bits, 0, 8);
-  if (version === 5) return decodeVersion5(bits) ?? checksumError;
+  if (version === 5 || version === 6) return decodeVersion5(bits, version === 6) ?? checksumError;
   const passend = VERSIONEN_JE_LAENGE[bits.length] ?? [];
   const payloadLength = passend.includes(version) ? PAYLOAD_BITS[version] : undefined;
   if (payloadLength === undefined) {
@@ -316,9 +334,9 @@ function leseAusstattung(bits: readonly number[], pos: number, figur: FigurWahl)
   return normaleFigur(out);
 }
 
-/** Version 5; null, wenn Länge, Prüfsumme oder reservierte Bits nicht stimmen. */
-function decodeVersion5(bits: readonly number[]): DecodeResult | null {
-  if (readBits(bits, 81, 3) !== 0) return null;
+/** Version 5 und 6; null, wenn Länge, Prüfsumme oder reservierte Bits nicht stimmen. */
+function decodeVersion5(bits: readonly number[], v6: boolean): DecodeResult | null {
+  if (readBits(bits, 81, 3) !== 0 || (v6 && readBits(bits, INHALT_AB, 8) !== 0x80)) return null;
   const mitZusatz = bits[84] === 1;
   const mitFigur = bits[85] === 1;
   const mitBegebenheiten = bits[89] === 1;
@@ -326,12 +344,12 @@ function decodeVersion5(bits: readonly number[]): DecodeResult | null {
   const mitAusstattung = bits[91] === 1;
   if (mitAusstattung && !mitFigur) return null;
   const welten = BLOCK_WELTEN.filter((_w, i) => bits[86 + i] === 1);
-  const laenge = INHALT_AB + (mitZusatz ? 16 : 0) + (mitFigur ? 18 : 0) + (mitBegebenheiten ? BITS_BEGEBENHEITEN : 0) + (mitGeschichten ? BITS_GESCHICHTEN : 0) + (mitAusstattung ? AUSSTATTUNG_BLOCK : 0) + welten.reduce((n, w) => n + blockBits(w), 0);
-  if ((welten.length === 0 && !mitGeschichten && !mitAusstattung) || gerundet(laenge + 16) !== bits.length) return null;
+  const laenge = INHALT_AB + (v6 ? BITS_V6 : 0) + (mitZusatz ? 16 : 0) + (mitFigur ? 18 : 0) + (mitBegebenheiten ? BITS_BEGEBENHEITEN : 0) + (mitGeschichten ? BITS_GESCHICHTEN : 0) + (mitAusstattung ? AUSSTATTUNG_BLOCK : 0) + welten.reduce((n, w) => n + blockBits(w), 0);
+  if ((!v6 && welten.length === 0 && !mitGeschichten && !mitAusstattung) || gerundet(laenge + 16) !== bits.length) return null;
   if (readBits(bits, laenge, 16) !== payloadCrc(bits.slice(0, laenge)) || bits.slice(laenge + 16).some((b) => b !== 0)) return null;
 
   let state = leseZahlenheim(bits, 5);
-  let pos = INHALT_AB;
+  let pos = INHALT_AB + (v6 ? BITS_V6 : 0);
   if (mitZusatz) {
     if (readBits(bits, pos + ZAHLENHEIM_BEGEBENHEITEN.length, 8 - ZAHLENHEIM_BEGEBENHEITEN.length) !== 0) return null;
     state = { ...state, ...leseZusatz(bits, pos) };
@@ -358,6 +376,15 @@ function decodeVersion5(bits: readonly number[]): DecodeResult | null {
   if (mitAusstattung) {
     state = { ...state, figur: leseAusstattung(bits, pos, state.figur!) };
     pos += AUSSTATTUNG_BLOCK;
+  }
+  if (v6) {
+    const medaillen: Partial<Record<BelohnungsId, Medaille>> = { ...state.medaillen };
+    // Nicht vergebene Plätze werden überlesen: Codes neuerer Fassungen bleiben ladbar.
+    MEDAILLEN_PLAETZE.forEach((id, i) => {
+      const m = readBits(bits, INHALT_AB + 8 + i * 2, 2);
+      if (id !== undefined && m > 0) medaillen[id] = m as Medaille;
+    });
+    if (Object.keys(medaillen).length > 0) state = { ...state, medaillen };
   }
   const teachers = { ...state.teachers };
   const places = [...state.places];

@@ -11,6 +11,7 @@ import {
   type RectSpec,
   type Stadtstil,
 } from '../spec/types';
+import { HAEUSER } from '../../interiors/haeuser';
 import { DECORATION_PHYSICS } from './zahlenheim/ausstattung';
 import { MapKit } from './zahlenheim/kit';
 
@@ -165,6 +166,35 @@ export class StadtBau extends MapKit {
     };
     this.lot(`lot-${id}`, area, art, x, y, w, h, label);
     this.buildings.push({ id: `bau-${id}`, lotId: `lot-${id}`, typeId: style.module, rect: { x, y, w, h }, style });
+  }
+
+  /**
+   * GO-1: Gibt Häusern eines Blocks nachträglich Schild und Bauart (betretbarer Betrieb). Grundriss und damit Wege, Ausstattung
+   * und Kollision bleiben gleich. Zeile: Kurzname des Hauses, Beschriftung, Bauart, bei Bedarf eigenes Gebäudemodul.
+   */
+  widme(...zeilen: readonly (readonly [haus: string, label: string, art: Bauart, extra?: Partial<BuildingStyle>])[]): void {
+    for (const [haus, label, art, extra] of zeilen) {
+      const i = this.buildings.findIndex((b) => b.id === `bau-${haus}`);
+      const alt = this.buildings[i];
+      const lot = this.lots.findIndex((l) => l.id === alt?.lotId);
+      if (!alt || lot < 0) throw new Error(`widme: Gebäude ${haus} fehlt`);
+      const { x, y, w, h } = alt.rect;
+      const area = this.lots[lot]!.area;
+      this.haus(haus, area, art, x, y, w, h, label, extra);
+      this.buildings[i] = this.buildings.pop()!;
+      this.lots[lot] = this.lots.pop()!;
+    }
+  }
+
+  /** GO-2: Beschriftet die begehbaren Wohnhäuser (`interiors/haeuser.ts`); Aussehen und Grundriss bleiben unverändert. */
+  beschrifteWohnhaeuser(): void {
+    for (const h of HAEUSER) {
+      if (h.welt !== this.stil) continue;
+      const i = this.buildings.findIndex((b) => b.id === h.bau);
+      if (i < 0) throw new Error(`Wohnhaus ${h.name}: Gebäude ${h.bau} fehlt`);
+      const b = this.buildings[i]!;
+      this.buildings[i] = { ...b, style: { ...b.style!, label: h.label } };
+    }
   }
 
   /** Häuserblock: gleichmäßig geteiltes Rechteck mit Durchgängen; die Häuser stehen an den Außenkanten bündig. */

@@ -38,16 +38,16 @@ const charaktere = (welt: string, begruessungen: Readonly<Record<string, string>
   });
 
 export const ACHSENBURG_TEACHER_CHARACTERS: readonly TeacherCharacter[] = charaktere('achsenburg', {
-  'herr-ziffer': 'Eins, zwei, drei Hochzahlen! Auf diesem Schulhof zähle ich jetzt Faktoren. Kommst du mit?',
+  'herr-ziffer': 'Eins, zwei, drei Hochzahlen! Schön, dich wiederzusehen! Auf diesem Schulhof zähle ich jetzt Faktoren. Kommst du mit?',
   'frau-bruchmann': 'Schon wieder du! Hier steht ein x im Nenner der Speisekarte. Solange es nicht null wird, bleibe ich ruhig.',
   'herr-komma': 'Von fünfzig Kunden haben zwölf ein Schnäppchen gemacht. Als Anteil klingt das gleich viel besser.',
   'frau-mass': 'Kieshaufen sind schrecklich! Bis ich einen vermessen habe, sieht er schon wieder anders aus.',
-  'herr-winkel': 'Eine Burg mit lauter rechten Winkeln! Nur das Dach ist ein Dreieck. Aber welches genau?',
+  'herr-winkel': 'Eine Burg mit lauter rechten Winkeln! Ich bin begeistert. Nur das Dach ist ein Dreieck. Aber welches genau?',
   'frau-kubik': 'Von vorne ein Rechteck, von der Seite auch. Erst schräg gezeichnet sieht man, wie viel wirklich hineinpasst!',
   'herr-unbekannt': 'Ich stehe links und rechts vom Gleichheitszeichen zugleich. Wer bin ich? Richtig. Oder auch nicht.',
-  'frau-zufall': 'Hundert Würfe, sechzehn Sechser. Mein Würfel behauptet, das sei völlig normal.',
+  'frau-zufall': 'Du auch hier? Das kann kein Zufall sein! Hundert Würfe, sechzehn Sechser. Mein Würfel behauptet, das sei völlig normal.',
   'frau-zirkel': 'Drei Seiten, ein Zirkel, ein Dreieck! Von hier oben sehe ich gleich zwölf davon. Halt bitte still.',
-  'herr-pfeil': 'Eins nach rechts, zwei nach oben! In dieser Stadt weiß endlich jeder, wo es langgeht.',
+  'herr-pfeil': 'Eins nach rechts, zwei nach oben! Seit Klara Lot den Achsenstein gesetzt hat, weiß hier endlich jeder, wo es langgeht.',
   'herr-zins': 'Diese Bank steht genau bei minus zwölf. Ein schlechtes Zeichen für ein Konto, wenn du mich fragst.',
   'frau-kehrwert': 'Jedem Samen genau eine Pflanze! Zwei Pflanzen aus einem Samen? Das kommt mir nicht ins Beet.',
   'herr-gerade': 'Tritt zur Seite, ich gehe geradeaus! Kurven sind mir suspekt. Steigungen dagegen liebe ich.',

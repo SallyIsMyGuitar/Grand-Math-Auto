@@ -47,3 +47,57 @@ Version 3 hängt an die 84 Nutzbits der Version 2 einen Block „Begebenheiten�
 ## 6. Offen
 - iPad-Test: Rückwärtseinparken mit Joystick und L-Taste, Zeitmarken mit Verkehr.
 - Abnahme der Texte und Zeitmarken durch den Game Director.
+
+## 7. Spiele der Welten 2 bis 4 (BS-2, 25.12.2026)
+Gemeinsamer Unterbau für eigene Spielarten; die Spiele selbst stehen in den Abschnitten der Welten.
+- **Eigenschaften wie in Zahlenheim:** freiwillig, ohne XP, Bronze/Silber/Gold, beste Medaille im Spielstandscode (Version 6, vier Plätze je Welt), Bestleistung nur für die Sitzung, Start beim Streckenposten, Abbruch im Menü.
+- **Zu Fuß oder mit Fahrzeug:** `fahrzeug: null` ist ein Spiel zu Fuß; Einsteigen oder ein Gebäude betreten bricht es ab.
+- **Schnittstelle:** `src/belohnung/spielart.ts` (`EigenesSpiel`, `EigenerLauf`). Ein Spiel liefert Regelzeilen, Starttext und mit `neuerLauf` den Ablauf: Ziele für Minimap und Entdeckerkarte, Anzeigezeile und Meldungen (Geräusch, Einblendung, Ende).
+- **Ablage:** Daten und Ablauf unter `src/belohnung/<welt>/`, Darstellung unter `src/scenes/belohnung/<welt>.ts`. Eingetragen wird ein Spiel in der Liste seiner Welt (`<WELT>_SPIELE`, `<WELT>_ANSICHTEN`).
+- **Freischaltung:** Eingeblendet werden nur Spiele der Welt, in der man gerade ist. Das Abenteuerbuch führt die Spiele je Welt.
+- **Tests:** `tests/unit/belohnung-eigen.test.ts` prüft Schnittstelle, Posten und Startplätze aller eingetragenen Spiele.
+
+## 8. Achsenburg (BS-2A, 25.12.2026)
+| Spiel | Fortbewegung | Freischaltung | Start (Streckenposten) | Wertung |
+|---|---|---|---|---|
+| Ballonjagd auf dem Jahrmarkt | zu Fuß | 400 XP | Jahrmarkt, westlich des Karussells | Gold ab 22 Punkten, Silber ab 16, Bronze ab 9 |
+| Traubenlese am Weinberg | Traktor | 1 000 XP | Alte Weinpresse in den Weinbergen | Gold ≤ 70 s, Silber ≤ 88 s, Bronze ≤ 120 s |
+| Hütchenkurs am Baggersee | Quad | 2 200 XP | Kiesstrand am Baggersee, bei der Gärtnerei | Gold ≤ 26 s, Silber ≤ 33 s, Bronze ≤ 46 s, mit Strafsekunden |
+
+- **Ballonjagd:** 60 Sekunden. Sieben Ballons treiben über freien Flächen des Jahrmarkts; für jeden gefangenen steigt woanders ein neuer auf. Alle 11 Sekunden kommt ein goldener dazu (3 Punkte, schnell, nach 9 Sekunden weg, blinkt am Ende). Der Verlauf ist bei jedem Versuch anders.
+- **Traubenlese:** Zwölf Kisten an den Terrassen, Reihenfolge frei, danach zur Alten Weinpresse. Die Minimap zeigt die fünf nächsten Kisten. Die Zeit läuft ab der ersten Bewegung.
+- **Hütchenkurs:** 16 Tore der Reihe nach und in Pfeilrichtung; ein verpasstes Tor kann man noch einmal anfahren. Jedes berührte Hütchen fällt um und kostet einmal 2 Sekunden.
+- **Richtwerte:** Ein Testläufer holt im Mittel 28 Punkte (sechs Läufe, 24 bis 34), der Testfahrer braucht rund 57 s (Traubenlese) und rund 20 s (Hütchenkurs), ohne Verkehr und ohne Fehler. Vorläufig bis zum iPad-Test.
+- **Offen:** Medaillengrenzen, Texte und Spielgefühl auf dem iPad abnehmen.
+
+## 9. Termstadt: Kurierfahrten (TK-1, 25.12.2026)
+Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
+
+| Spiel | Fahrzeug | Freischaltung | Start | Lieferungen | Rempler | Gold / Silber / Bronze ab |
+|---|---|---|---|---|---|---|
+| Pizzablitz | Motorroller | 400 XP | Koeffizientengasse, westlich der Torgasse | 6, höchstens 3 an Bord | −1 € | 26 / 20 / 12 € |
+| Blumenkurier | Fahrrad | 1 000 XP | Zweite Zeile, Neubausiedlung | 6, alle an Bord | −2 € | 26 / 20 / 12 € |
+| Paketrunde | Auto | 2 200 XP | Südufer vor der Spedition | 8, höchstens 4 an Bord | −1 € | 35 / 27 / 16 € |
+
+- **Ablauf:** Das Fahrzeug startet beladen am Lager. Alle offenen Adressen sind sichtbar, die Reihenfolge ist frei. Zum Ausliefern in der Zone anhalten (0,4 s). Ist das Fahrzeug leer, wird am Lager nachgeladen; Nachladen geht auch früher.
+- **Fristen:** Jede Adresse hat ihre eigene Uhr, alle laufen ab der ersten Bewegung. Pünktlich 5 €, bis zum 1,5-fachen der Frist 3 €, danach 1 €. Eine Fahrt lässt sich immer zu Ende bringen.
+- **Rempler:** Zählt bei einem neuen Aufprall ab 45 px/s, höchstens einmal in 1,5 s; das Trinkgeld fällt nie unter 0 €.
+- **Anzeige:** Dringlichkeit in Farbe und Form (grün, orange mit „!“, rot mit „!!“); Pfeile am Fahrzeug, Marken auf Minimap und Entdeckerkarte. Das Lager ist blau.
+- **Richtwerte:** Ein Testfahrer ohne Verkehr schafft jede Fahrt in guter Reihenfolge mit mindestens 20 % Zeitreserve vollständig pünktlich (rund 50, 39 und 106 s). Die im Test hinterlegte ungünstige Reihenfolge verfehlt Gold auch mit demselben Fahrer.
+- **Technik:** `src/belohnung/termstadt/kurier.ts` (Regeln), `strecken.ts` (Daten), `src/scenes/belohnung/termstadt.ts` (Darstellung). Tests: `tests/unit/kurier.test.ts` mit Testfahrer `kurier-fahrer.ts`, E2E `cross/spielsystem-kurier.spec.ts`.
+
+## 10. Wurzelburg: Rennen und Gespensterjagd (WR-1, WR-2)
+| Spiel | Fahrzeug | Freischaltung | Start | Wertung |
+|---|---|---|---|---|
+| Rennen: Großer Altstadtring | Cabrio | 400 XP | Buchenweg, nördlich der Altstadt | Platz 1 / 2 / 3 |
+| Rennen: Seerunde (2 Runden) | Motorroller | 1 000 XP | Uferstraße, westlich der Seeallee | Platz 1 / 2 / 3 |
+| Rennen: Windpark-Rallye | Geländewagen | 2 200 XP | Waldstraße, unterhalb der Burg | Platz 1 / 2 / 3 |
+| Fang Frau Schauder! | Motorroller | 1 000 XP | Neustadtring, am Kirmesplatz | Gold ≤ 26 s, Silber ≤ 45 s, Bronze ≤ 80 s |
+
+- **Rennen:** Countdown von drei Sekunden, Start von Platz 4. Orangefarbene Ringe sind Kontrollpunkte in fester Reihenfolge, der letzte ist die Ziellinie; Abkürzen zählt nicht. Platz 4 bleibt ohne Medaille.
+- **Turbofelder** (blaue Pfeile) bringen sofort das 1,45-Fache der Höchstgeschwindigkeit, danach rollt das Fahrzeug normal aus. **Windschatten:** 45 bis 130 px hinter einem Gegner bis zum 1,12-Fachen.
+- **Gegner** folgen dem Rundkurs mit eigenem Tempo, bremsen vor Ecken und weichen aus. Ein mildes Gummiband (höchstens + 4 % bzw. − 5 %) hält das Feld zusammen.
+- **Richtwerte:** Der Testfahrer braucht mit Vollgas 30,9 s, 58,2 s und 36,9 s; der schnellste Gegner ist nach etwa 36 s, 66 s und 40 s im Ziel. Mit höchstens 60 % des Tempos wird der Testfahrer Dritter, Zweiter und Vierter.
+- **Gespensterjagd:** Im Umkreis von 150 px füllt sich die Anzeige (12 s bis voll, ganz dicht dran doppelt so schnell), außerhalb sinkt sie langsam. Das Gespenst biegt bei jedem Versuch anders ab, erschrickt mit einem kurzen Spurt, wartet auf Abgehängte und wird nach 20 s müde.
+- **Verkehr:** `GameCore.verkehrAnhalten` lässt den Verkehr ruhen, solange das Spiel läuft. Fußgänger bleiben und warten am Überweg auf die Gegner.
+- **Technik:** `src/belohnung/wurzelburg/` (`streckenweg.ts`, `rennen.ts`, `gespenst.ts`, `strecken.ts`, `index.ts`), Darstellung `src/scenes/belohnung/wurzelburg.ts`, Tests `tests/unit/belohnung-wurzelburg.test.ts` und `tests/e2e/cross/spielsystem-wurzelburg.spec.ts`.

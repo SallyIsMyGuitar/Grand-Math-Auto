@@ -78,7 +78,7 @@ function maleEnte(c: Ctx, i: number): void {
   kreis(c, -1, -10, 2, 'rgba(0,0,0,0)', [F.A2, F.A4, F.G3][i % 3], 1.3);
 }
 
-function maleGespenst(c: Ctx): void {
+export function maleGespenst(c: Ctx): void {
   c.beginPath();
   c.moveTo(-14, 16);
   c.bezierCurveTo(-16, -22, 16, -22, 14, 16);

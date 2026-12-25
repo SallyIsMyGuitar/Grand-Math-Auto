@@ -104,9 +104,9 @@ export interface Statist {
   readonly look: number;
   /** Kind: etwas kleiner gezeichnet. */
   readonly kind?: true;
+  /** Schon im Bild der Kulisse gemalt (Leute in Buden und Wagen): keine eigene Figur, aber ansprechbar. */
+  readonly gemalt?: true;
   readonly tut?: 'geige' | 'akkordeon' | 'ballons' | 'fahne' | 'helm' | 'ritterhelm';
-  /** EZ-4: Die Person ist schon Teil einer Kulisse oder bewegten Szene; hier zählt nur ihr Platz zum Ansprechen. */
-  readonly gezeichnet?: true;
 }
 
 /** Wimpelkette von Hauswand zu Hauswand. */

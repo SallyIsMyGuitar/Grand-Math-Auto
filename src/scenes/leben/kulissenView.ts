@@ -262,7 +262,7 @@ export class KulissenView {
   constructor(private readonly scene: Phaser.Scene, welt: string, person: KindFactory | null) {
     for (const k of KULISSEN[welt] ?? []) this.kulisse(k);
     for (const w of WIMPEL[welt] ?? []) this.wimpel(w);
-    if (person) for (const [i, s] of (STATISTEN[welt] ?? []).entries()) if (!s.gezeichnet) this.statist(s, i, person);
+    if (person) for (const [i, s] of (STATISTEN[welt] ?? []).entries()) if (!s.gemalt) this.statist(s, i, person);
   }
 
   update(steps: number, sicht: Rect): void {

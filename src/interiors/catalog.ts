@@ -5,7 +5,9 @@
 import { ORTE_WELTEN } from './orteWelten';
 import { ORTE_FOLGEWELTEN } from '../progress/orteWelten';
 import { raumFuer } from './roomsWelten';
-import type { RoomDesign } from './rooms';
+import { HAEUSER } from './haeuser';
+import { RAEUME_HAEUSER } from './roomsHaeuser';
+import { ROOM_DESIGNS, type RoomDesign } from './rooms';
 
 /** Seite des Gebäudegrundrisses, an der die Tür liegt. */
 export type DoorSide = 'N' | 'S' | 'O' | 'W';
@@ -476,5 +478,20 @@ export const ENTERABLE_WELTEN: readonly EnterableBuildingSpec[] = ORTE_WELTEN.ma
     extras: [{ id: o.gast.id, displayName: o.gast.name, greeting: o.gast.text, look: look + 37 }],
     ...(sperrOrt ? { sperrOrt } : {}),
     ...(design ? { design } : {}),
+  };
+});
+
+/** HB-1: Wohnhäuser und kleine Betriebe aller Welten (`haeuser.ts`), von Anfang an offen. */
+export const ENTERABLE_HAEUSER: readonly EnterableBuildingSpec[] = HAEUSER.map((h) => {
+  const design = RAEUME_HAEUSER[h.raum] ?? (h.welt === 'zahlenheim' ? ROOM_DESIGNS[h.raum] : raumFuer(h.welt, h.raum));
+  return {
+    id: h.id,
+    welt: h.welt,
+    label: h.label,
+    template: 'saal' as const,
+    doors: [{ buildingId: h.bau, side: h.tuer, ...(h.versatz === undefined ? {} : { offset: h.versatz }) }],
+    npc: h.personen[0]!,
+    extras: h.personen.slice(1),
+    ...(design ? { design: { ...design, ...h.ton } } : {}),
   };
 });

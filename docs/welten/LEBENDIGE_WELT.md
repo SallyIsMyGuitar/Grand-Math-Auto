@@ -22,7 +22,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | LW-7 | Markt am Marktplatz: Verkäufer an den sechs Ständen mit Aufträgen, zusätzliche Besucher (L-E11) | **gemergt** (#67), freigeschaltet (L-F1), iPad-Test bestanden (QS-F1) |
 | W-1, F-1 | Weltdichte (W-E1), neue Fahrzeuge (F-E1) | **gemergt**, Abschnitte 10 und 11; iPad-Test offen |
 | BE-1 bis BE-4 | Ortsrand, Zug, Reaktionen der Welt, Begebenheiten (BE-A1) | **gemergt** (#102, #103, #105, #109), Abschnitt 12; iPad-Test offen |
-| teilweise | Geräusche der Spielfigur, Fahrzeuge und Vogelrufe (TO-1); Ortsgeräusche offen (Z60) | L-E7, TO-A1 |
+| umgesetzt | Geräusche der Spielfigur, Fahrzeuge und Tiere, Ortsgeräusche (TO-4, Z60) | L-E7, TO-A1 |
 
 ## 3. LW-1 Automatischer Verkehr (umgesetzt)
 ### 3.1 Modell
@@ -323,4 +323,4 @@ Sechs Pakete, je Stadtabschnitt ein eigener PR. Reine Kulisse: keine Aufgaben, k
 - **Gewerbe:** Fliesenhandel mit Würfelmosaik, Paletten und einem Gabelstapler, der seine Last hebt; Baumarkt mit Pflanzentischen, Einkaufswagen und Imbiss; zwölf Paletten an den Lagerhallen.
 
 ## Ansprechbare gemalte Personen in Wurzelburg (EZ-4)
-`src/leben/statistenWurzelburg.ts` nennt den Platz jeder Person, die Teil einer Kulisse oder bewegten Szene ist. Kennzeichen `gezeichnet`: keine weitere Figur, kein Hindernis. Name und Sätze stehen in gleicher Reihenfolge als `feste` in `src/characters/gespraeche/wurzelburg.ts`. Wer Stände verschiebt, passt beide an; `tests/unit/gespraeche-wurzelburg.test.ts` prüft es.
+`src/leben/statistenWurzelburg.ts` nennt den Platz jeder Person, die Teil einer Kulisse oder bewegten Szene ist. Kennzeichen `gemalt`: keine weitere Figur, kein Hindernis. Name und Sätze stehen in gleicher Reihenfolge als `feste` in `src/characters/gespraeche/wurzelburg.ts`. Wer Stände verschiebt, passt beide an; `tests/unit/gespraeche-wurzelburg.test.ts` prüft es.

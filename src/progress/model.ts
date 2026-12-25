@@ -7,7 +7,7 @@
 import { XP_REWARD } from '../missions/balancing';
 import type { MissionStage } from '../missions/types';
 import { rankFor, type Rank } from './ranks';
-import { BELOHNUNGSSPIELE, belohnungFrei, type BelohnungsId, type Medaille } from './belohnung';
+import { ALLE_BELOHNUNGEN, belohnungFrei, type BelohnungsId, type Medaille } from './belohnung';
 import {
   ALLE_BESONDEREN_ORTE,
   ALLE_LEHRKRAEFTE,
@@ -219,7 +219,7 @@ function finish(before: ProgressState, after: ProgressState, events: ProgressEve
   const r0 = rankFor(before.xp);
   const r1 = rankFor(after.xp);
   if (r1.nummer > r0.nummer) out.push({ kind: 'rank', rank: r1 });
-  for (const id of BELOHNUNGSSPIELE) if (!belohnungFrei(before.xp, id) && belohnungFrei(after.xp, id)) out.push({ kind: 'belohnung_frei', spiel: id });
+  for (const id of ALLE_BELOHNUNGEN) if (!belohnungFrei(before.xp, id) && belohnungFrei(after.xp, id)) out.push({ kind: 'belohnung_frei', spiel: id });
   for (const welt of WELT_IDS) if (!hasMasterBadge(before, welt) && hasMasterBadge(after, welt)) out.push({ kind: 'master_badge', welt });
   if (meisterAnzahl(before) < WELT_IDS.length && meisterAnzahl(after) === WELT_IDS.length) out.push({ kind: 'gesamtauszeichnung' });
   return { state: after, events: out };
@@ -352,7 +352,7 @@ export function istNeuesSpiel(state: ProgressState): boolean {
 /** Wurde seit `a` etwas erreicht, das gesichert werden sollte? (Vergleich über den Inhalt.) */
 export function sameProgress(a: ProgressState, b: ProgressState): boolean {
   if (!gleicheFigur(a.figur, b.figur)) return false;
-  if (BELOHNUNGSSPIELE.some((id) => medailleVon(a, id) !== medailleVon(b, id))) return false;
+  if (ALLE_BELOHNUNGEN.some((id) => medailleVon(a, id) !== medailleVon(b, id))) return false;
   const ba = a.begebenheiten ?? [];
   const bb = b.begebenheiten ?? [];
   if (ba.length !== bb.length || ba.some((x, i) => bb[i] !== x)) return false;

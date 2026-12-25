@@ -12,11 +12,13 @@ import {
   PARKEN_ABSTAND,
   PARKEN_HALTEN_S,
   PARKEN_WINKEL,
-  type Belohnungsspiel,
   type Parcours,
   type Punkt,
   type Zeitfahren,
 } from './katalog';
+import { medailleFuer } from './spielart';
+
+export { medailleFuer };
 
 export type ParcoursStation = 'slalom' | 'parken' | 'halten';
 
@@ -27,14 +29,6 @@ export type BelohnungsMeldung =
   | { readonly art: 'huetchen'; readonly fehler: number }
   | { readonly art: 'halt'; readonly abstand: number; readonly fehler: number }
   | { readonly art: 'ziel'; readonly zeit: number | null; readonly fehler: number | null; readonly medaille: Medaille | null };
-
-/** Medaille zu einer Zeit (Zeitfahren) bzw. Fehlerzahl (Parcours); null, wenn auch Bronze verfehlt ist. */
-export function medailleFuer(grenzen: readonly [number, number, number], wert: number): Medaille | null {
-  if (wert <= grenzen[0]) return 3;
-  if (wert <= grenzen[1]) return 2;
-  if (wert <= grenzen[2]) return 1;
-  return null;
-}
 
 /** Kleinster Winkelabstand zweier Richtungen (0 … π). */
 export function winkelAbstand(a: number, b: number): number {
@@ -66,7 +60,7 @@ export class BelohnungsLauf {
   haltFehler = 0;
   private parkenHalt = 0;
 
-  constructor(readonly spiel: Belohnungsspiel) {}
+  constructor(readonly spiel: Zeitfahren | Parcours) {}
 
   get fehler(): number {
     return this.umgefallen.size + this.haltFehler;

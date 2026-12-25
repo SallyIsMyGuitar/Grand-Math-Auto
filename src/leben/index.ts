@@ -40,7 +40,7 @@ export class LebenSim {
     const stimmung = STIMMUNG[spec.id];
     if (stimmung?.acker) this.traktoren.push(new FeldTraktor(`traktor-${spec.id}`, stimmung.acker));
 
-    this.statisten = (STATISTEN[spec.id] ?? []).filter((s) => !s.gezeichnet).map(({ x, y }) => ({ x, y, r: STATIST_RADIUS }));
+    this.statisten = (STATISTEN[spec.id] ?? []).filter((s) => !s.gemalt).map(({ x, y }) => ({ x, y, r: STATIST_RADIUS }));
 
     const herden: HerdenSpec[] = [];
     const huegel = terr('gelaende-huegel');

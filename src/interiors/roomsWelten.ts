@@ -1,6 +1,7 @@
 // Räume der Welten 2 bis 4 (W2-7, W3-6, W4-6) im Normrahmen von `rooms.ts`. Übernommene Raumtypen aus Zahlenheim
 // (`innen-…`) erhalten je Stadt eigene Böden und Wandfarben, damit jede Stadt ihren eigenen Ton behält.
 import { ROOM_DESIGNS, type RoomDesign } from './rooms';
+import { RAEUME_BETRIEBE34 } from './roomsBetriebe34';
 
 const LAEUFER = ['laeufer', 136, 164, 48, 28] as const;
 
@@ -344,7 +345,7 @@ const TON = {
 
 /** Raum eines Orts: eigener Raum der Welten 2 bis 4 oder ein Raumtyp aus Zahlenheim im Ton der Stadt. */
 export function raumFuer(welt: keyof typeof TON, raum: string): RoomDesign | undefined {
-  const eigen = RAEUME_WELTEN[raum];
+  const eigen = RAEUME_WELTEN[raum] ?? RAEUME_BETRIEBE34[raum];
   if (eigen) return eigen;
   const d = ROOM_DESIGNS[raum];
   if (!d) return undefined;

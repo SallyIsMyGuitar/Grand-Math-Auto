@@ -4,7 +4,7 @@ import type { Statist } from './kulissen';
  * EZ-4 – Personen, die in Wurzelburg schon gemalt sind (Kulissen, `src/scenes/leben/wurzelburg/`), zum Ansprechen.
  * Reihenfolge wie `feste` in `src/characters/gespraeche/wurzelburg.ts`: nur gemeinsam ändern.
  */
-const da = (x: number, y: number): Statist => ({ x, y, blick: 's', look: 0, gezeichnet: true });
+const da = (x: number, y: number): Statist => ({ x, y, blick: 's', look: 0, gemalt: true });
 const reihe = (dx: number, dy: number, ...ecken: readonly (readonly [number, number])[]): Statist[] => ecken.map(([x, y]) => da(x + dx, y + dy));
 
 export const STATISTEN_WURZELBURG: readonly Statist[] = [

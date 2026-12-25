@@ -291,7 +291,7 @@ const FESTE: readonly Rolle[] = [
   r('Fischstand Masche', 'Ein Netz ist ein Haufen Löcher mit Schnur drumherum. Der Anleger gleich hier wird nie benutzt. Tagsüber.', 'Nachts höre ich manchmal Ruder. Ich flicke dann einfach lauter.'),
   r('Rettungsschwimmerin am Turm', 'Von hier oben habe ich alle im Blick. Drei Paddler, vier am Netz und eine sehr ehrgeizige Ente.', 'Heute musste ich nur einen Sonnenhut retten. Es geht ihm gut.'),
   r('Eiswagen', 'Die Sorte zum Waldfest heißt „Jahresring“: Schoko, Vanille, Schoko, Vanille. 256 Ringe passen leider in keine Kugel.', 'Frau Schmelz aus der Eisdiele hat sie erfunden. Ich habe sie als Erster gegessen.'),
-  r('Jule am Netz', 'Es steht 12 zu 12. Seit gestern!', 'Aufhören geht nicht. Dann hätte ja niemand gewonnen.'),
+  r('Lotte am Netz', 'Es steht 12 zu 12. Seit gestern!', 'Aufhören geht nicht. Dann hätte ja niemand gewonnen.'),
   r('Sami am Netz', 'Ich habe noch nie eine Angabe verschlagen. Nur Annahmen. Und Zuspiele.', 'Und einmal den Eiswagen getroffen. Das gab Schokosoße aufs Trikot.'),
   r('Bruno am Netz', 'Frau Scheitel sagt, der Ball ist ganz oben am schönsten. Da kommt nur keiner von uns hin.', 'Beim nächsten Schmetterball schicken wir die Möwe.'),
   r('Noa am Netz', 'Wir üben für das Turnier beim Waldfest. Der erste Preis ist ein Kürbis!', 'Der zweite Preis sind zwei Kürbisse. Wir spielen also auf Platz zwei.'),
@@ -314,6 +314,9 @@ const ort = (eintraege: Readonly<Record<string, string>>): Record<string, string
 /** Person im Gebäude und ihr Gast: je ein Folgesatz. */
 const haus = (eintraege: Readonly<Record<string, readonly [person: string, gast: string]>>): Record<string, readonly string[]> =>
   Object.fromEntries(Object.entries(eintraege).flatMap(([id, [person, gast]]) => [[`npc-wb-${id}`, [person]], [`npc-wb-${id}-gast`, [gast]]]));
+/** Bewohnerinnen und Bewohner eines Wohnhauses in der Reihenfolge von `haeuserWurzelburg.ts`. */
+const wohnhaus = (eintraege: Readonly<Record<string, readonly string[]>>): Record<string, readonly string[]> =>
+  Object.fromEntries(Object.entries(eintraege).flatMap(([id, saetze]) => saetze.map((s, i) => [`npc-wb-haus-${id}${i ? `-${i + 1}` : ''}`, [s]])));
 
 const LEHRKRAEFTE = lehrkraft({
   'herr-ziffer': 'Vor der Bibliothek steht Herr Ziffer und zählt Nachkommastellen. Er braucht eine Pause, erlöse ihn!',
@@ -436,7 +439,39 @@ const WEITERE: Record<string, readonly string[]> = {
     supermarkt: ['Eine Kundin hat sich grün angemalt und wollte selbst Rabatt. Guter Versuch. Sie bekam eine Gurke.', 'Man hat mir gesagt, Wände seien vom Umtausch ausgeschlossen. Schade.'],
     postamt: ['Den Brief für die Waldschule hat endlich jemand mitgenommen? Fein! Auf dem Stempel steht „Eilt“, aber der Stempel sagt das zu allen.', 'Dazu lege ich eine Anleitung: Einpflanzen, gießen, warten. Der dritte Punkt dauert etwas länger.'],
     museum: ['Von Klara Lot haben wir ein kleines Stück Schnur. Drei Zentimeter. Der Rest steckt im Baum, sagen die einen. In der Schublade, sagt mein Kollege.', 'Ich habe draußen am Saurier gezählt: 48 Rippen. Eine fehlt. Der Hund von Herrn Anker schaut so unschuldig.'],
+    // Betriebe in den Häuserblöcken (GO-1)
+    geigenbau: ['Zum Waldfest spielt diese Geige zum ersten Mal, direkt unter dem Baum. Vielleicht erkennt er sie ja wieder.', 'Der Organist und ich spielen beim Fest zusammen. Wir müssen uns nur noch einigen, wer angefangen hat.'],
+    holzspielzeug: ['Für das Fest drechsle ich 16 kleine Bäume. Mein Neffe darf zuschauen. Mit den Händen in den Taschen.', 'Mein Kreisel dreht sich so lange wie ein halbes Lied. Frau Kreisel schafft ein ganzes.'],
+    mineralien: ['Mein schönster Kristall kommt aus dem Steinbruch. Frau Granit hat ihn mir geschenkt, weil er nicht in ihre Reihe passte.', 'Im Stollen hängt eine Lampe an einem merkwürdig krummen Haken. Ich schaue ja nur auf Steine. Aber der war aus Eisen.'],
+    pilzzucht: ['Morgen sind es acht. Ich habe schon einmal zurückgerechnet: Vorgestern war es noch ein einziger. Er war sehr einsam.', '„Klein und Fein“ stehen gleich neben „Moos und Matsch“. Herr Binom meint es wirklich gut.'],
+    kletterhalle: ['Ich wollte zum Fest die Alte Wurzel hinaufklettern und Laternen aufhängen. Der Förster sagte drei Worte. Zwei davon waren „Nein“.', 'Ganz oben an der Wand hängt eine Glocke. Wer sie läutet, darf eine Minute lang angeben.'],
+    kraeuter: ['Für das Waldfest mische ich einen Tee aus 16 Kräutern. 15 davon schmecken hervorragend.', 'Der Tee ist wirklich gut. Frau Bruchmann trinkt eine Dreivierteltasse. Den Rest bekommt die Topfpflanze.'],
+    buchbinderei: ['Das alte Wachbuch der Burg habe ich neu gebunden. Eine Seite klebte. Darauf stand etwas von einem Stuhl im Stollen.', 'Ich lese jedes Buch von hinten. Dann weiß ich schon, wie es ausgeht, und kann mich auf den Anfang freuen.'],
+    weberei: ['Das Festtuch für die Alte Wurzel ist fast fertig. Es zeigt eine lange Schnur, die durch vier Städte läuft.', 'Kunst, Teil zwei: ein Schal, der nur aus Loch besteht. Er ist sehr luftig.'],
+    schuhmacher: ['Das Gespenst schwebt doch, wirst du sagen. Eben! Die Sohlen sind wie neu. Meine beste Werbung.', 'Beim Umkehren habe ich gemerkt: Hinunter sind es genauso viele. Das hätte ich mir denken können.'],
+    segel: ['Das Segel für das Festboot „Klara“ ist fertig. Der Bootsbauer sagt, es sei ein Ruderboot. Jetzt haben wir ein sehr schnelles Ruderboot.', 'Scheint die Sonne dann doch, ist Herr Winkel kaum zu halten. Er misst sogar den Schatten der Möwen.'],
+    malschule: ['Ich male die Alte Wurzel in Lebensgröße. Die Leinwand ist da. Jetzt fehlt mir nur noch ein größeres Haus.', 'Einmal lag am Anleger doch ein Boot, nachts und ohne Laterne. Ich habe es gemalt. Man sieht leider nur schwarz.'],
+    fahrradladen: ['Ein Lehrling vom Bootsbauer wollte Räder unter ein Boot. Ich habe Nein gesagt und dann die ganze Nacht darüber nachgedacht.', 'Mit dem Rad kommst du auch durch enge Ecken. Und keiner fragt dich, wo du geparkt hast.'],
+    radio: ['Beim Waldfest senden wir live vom Baum. Ich interviewe ihn. Er gilt als ruhiger Gesprächspartner.', 'Die dritte Strophe habe ich vergessen. Das Echo leider auch.'],
   }),
+  // Wohnhäuser (GO-2)
+  ...wohnhaus({
+    welle: ['Achtundneunzig, neunundneunzig … Oh, jetzt habe ich mit dir geredet. Noch einmal von vorn.', 'Jetzt zeige ich ihm mein Taschengeld nur noch von hinten.'],
+    spuernase: ['Im ersten Fall fehlt mir nur noch, wo dieser Wächter Kunz abends gesessen hat. Jemand sagte etwas von einem Stollen. Verdächtig dunkel dort.', 'Er hat den Fall gelöst! Der Schirm war im Schirmständer. Nun ist der Schirmständer weg.'],
+    lokfuehrer: ['Morgen fahre ich den Sonderzug zum Waldfest. Der hält überall, wo es nach Kuchen riecht. Also lange in Wurzelburg.', 'Zu Hause stellt mein Mann den Wecker nach. Zwei Minuten. Natürlich.'],
+    schausteller: ['Meine Enkelin will das Karussell nur noch rückwärts fahren. Es liegt also in der Familie.', 'Frau Schauder ist meine Chefin. Sie sagt, ich sei zu nett. Möchtest du einen Tee?'],
+    kostueme: ['Der Baggerbaum hat jetzt eine Schaufel aus Blättern. Alle elf Eichen sind neidisch.', 'Pfff. Hihi. Das war der Wind! Birken rascheln manchmal.'],
+    kurbel: ['Nummer zehn passt endlich! Leider an unsere Haustür. Jetzt müssen wir kurbeln, wenn es klingelt.', 'Im alten Wachbuch soll etwas stehen. Das liegt im Bibliothekskeller. Er liest es nicht, weil er keine Anleitung mag.'],
+    baumforscherin: ['Der Förster führt lieber Buch, statt zu bohren. Wir kamen auf dieselbe Zahl. Ich war fast ein bisschen enttäuscht.', 'Im Bohrkern war ein feiner Faden. Frau Borke hat nichts gesagt. Sie hat sich nur ganz langsam hingesetzt.'],
+    kapitaen: ['Die Fußspuren rochen nach frischer Farbe und nach Seebär. Mehr sage ich erst, wenn ich beide gefunden habe.', 'Gestern sagte Pi zum ersten Mal „drei Komma eins vier eins“. Wir haben gefeiert. Es war dann doch nur ein Schluckauf.'],
+    strandwg: ['Falls du schwimmen gehst: nie allein und nie mit vollem Mund. Das zweite gilt vor allem für Kalle.', 'Gestern kam eine! Sie war so hoch wie mein Daumen. Ich habe sie trotzdem genommen.', 'Kalle parkt mit dem Kopf unter dem Handtuch. Auch das gilt hier als angehalten.'],
+    backstube: ['Den Kuchen trägt nachher die ganze Familie. Frau Möhre bringt den mit Karotten. Der Baum kann ja nicht wählen.', 'Es ist erstaunlich, wie viel in so einer Schüssel übrig bleibt. Man muss nur früh genug aufhören zu rühren.', 'Meine kleine Schwester heißt Eiche. Beschwer dich bei meinen Eltern, die finden das lustig.'],
+  }),
+  // Belohnungsspiele: was die Leute an der Strecke noch erzählen
+  'belohnung:wb-rennen-ring': ['Beim Waldfest schmücken wir die Wagen mit Laub. Das macht sie nicht schneller, aber leiser. Zumindest in Gedanken.', 'Auf der Strecke liegen Turbofelder. Fahr mitten darüber und halte das Lenkrad gerade.'],
+  'belohnung:wb-rennen-see': ['Bleib dicht hinter einem Gegner, dann zieht dich sein Windschatten mit. Die Möwen machen das genauso.', 'Der Seebär wollte mit dem Ruderboot antreten. Mit welchem Ruderboot, habe ich gefragt. Da hatte er es plötzlich eilig.'],
+  'belohnung:wb-rennen-burg': ['Herr Gerade hat sich die Strecke angesehen und nach der ersten Kurve die Augen zugemacht.', 'Oben am Windpark ist es schmal. Lieber einmal bremsen als einmal in den Rüben landen.'],
+  'belohnung:wb-gespenst': ['Der Schlüssel klappert, wenn sie schwebt. Hör genau hin. Und erschrick nicht, sie ist sehr empfindlich.', 'Letztes Mal hat sie beim Fangen gewonnen und sich trotzdem entschuldigt. So ist sie.'],
   'beg:wb-laterne': ['Seit heute zähle ich mit Laterne. Jetzt zählen die Rehe auch mich.'],
   'beg:wb-fussel': ['Zum Waldfest bekommt Fussel eine Schwimmweste. Er glaubt, es sei eine Uniform.'],
   'beg:wb-pfote': ['Pfote hat neuerdings Freunde auf der Kirmes. Einer davon ist ein ganzer Kessel Mandeln.'],

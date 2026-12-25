@@ -1,15 +1,63 @@
 # Changelog
 
 ## Unveröffentlicht – Wurzelburg erzählt (EZ-4, 25.12.2026)
-- Alle Leute in Wurzelburg sprechen jetzt über ihre eigene Stadt: 47 Fußgängerrollen, alle Gruppen (Kirmes, Markt, Burghof, Strand, Hafen, Bahnhof, Schulhof …), Kühe und Schafe, dazu Folgesätze aller Lehrkräfte und Personen in Gebäuden.
+- Alle Leute in Wurzelburg sprechen jetzt über ihre eigene Stadt: 47 Fußgängerrollen, alle Gruppen (Kirmes, Markt, Burghof, Strand, Hafen, Bahnhof, Schulhof …), Kühe und Schafe, dazu Folgesätze aller Lehrkräfte, Personen in Gebäuden (auch in den neuen Betrieben und Wohnhäusern) und Leute an den Rennstrecken.
 - 46 Personen und Paare, die bisher nur gemalt waren, sind ansprechbar: Marktstände, Kirmesbuden, Fischstände, Kioske, Eiswagen, Volleyball, Tischtennis, Drachen, Trampoline.
 - Roter Faden ist das Waldfest zum 256. Jahresring der Alten Wurzel. Kleine Geschichten verbinden mehrere Personen: die Kurbel der Zugbrücke, das vierte Ruderboot, die letzte Karotte. Klara Lots Spur endet hier. Kein Auftrag, keine Belohnung; Textabnahme offen.
+
+## Unveröffentlicht – Neue Geräusche und Ortsklänge (TO-4, 25.12.2026)
+- Alle Geräusche neu berechnet, 58 kurze Klänge meist in mehreren Fassungen und 25 Schleifen: Schritte je Untergrund (Stein, Gras, Kies, Holz, Laub), Türen, Anlasser, Hupen, Reifen, 15 Tierstimmen, Erfolgsklänge mit Rangfolge.
+- Sieben Motorarten mit Leerlauf, Last und Gängen; dazu Rollgeräusch, Quietschen und Fahrrad-Freilauf.
+- Die Welt klingt nach Ort: Wind, Blätter, Fluss, Wellen, Brunnen, Menschenmenge, Zug, Verkehr, Glocken, Baustellen, Möwen. Quellen werden mit der Entfernung leiser und kommen von links oder rechts; Innenräume haben Nachhall.
+- Die Musik tritt bei großen Erfolgsklängen kurz zurück. Neue Klänge für Belohnungsspiele über `core.klang(name)`. Weiterhin keine Klangdateien.
+
+## Unveröffentlicht – Drei Belohnungsspiele in Achsenburg (BS-2A, 25.12.2026)
+- **Ballonjagd auf dem Jahrmarkt** (zu Fuß, ab 400 XP): eine Minute lang entflogene Luftballons fangen; goldene sind schnell, bald wieder weg und zählen dreifach.
+- **Traubenlese am Weinberg** (Traktor, ab 1 000 XP): zwölf Kisten in selbst gewählter Reihenfolge laden und zur Alten Weinpresse bringen. Eine gute Route spart Zeit.
+- **Hütchenkurs am Baggersee** (Quad, ab 2 200 XP): 16 Tore über Strand, Damm, Insel und Kieswerk; jedes berührte Hütchen kostet 2 Sekunden.
+
+## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
+- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
+- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
+
+## Unveröffentlicht – Kurierfahrten in Termstadt (TK-1, 25.12.2026)
+- Drei neue Belohnungsspiele: „Pizzablitz“ (Motorroller, Altstadt, ab 400 XP), „Blumenkurier“ (Fahrrad, Neubausiedlung und Sportpark, ab 1 000 XP) und „Paketrunde“ (Auto, ganze Stadt, ab 2 200 XP).
+- Ware laden, Adressen in selbst gewählter Reihenfolge anfahren und dort anhalten. Jede Adresse hat eine eigene Uhr: Pünktliche Lieferungen bringen mehr Trinkgeld, Rempler kosten etwas davon. Das Trinkgeld entscheidet über Bronze, Silber oder Gold.
+- Pfeile am Fahrzeug, Minimap und Entdeckerkarte zeigen alle offenen Adressen. Wie alle Belohnungsspiele ohne XP.
+
+## Unveröffentlicht – Rennen und Gespensterjagd in Wurzelburg (WR-1, WR-2, 25.12.2026)
+- Drei Rennen gegen je drei Computergegner: Großer Altstadtring (Cabrio, ab 400 XP), Seerunde (Motorroller, zwei Runden, ab 1 000 XP) und Windpark-Rallye (Geländewagen, ab 2 200 XP). Platz 1 bis 3 bringt Gold, Silber oder Bronze. Turbofelder und Windschatten helfen beim Überholen.
+- „Fang Frau Schauder!“ (Motorroller, ab 1 000 XP): dem Gespenst der Geisterbahn durch die Neustadt folgen, bis die Anzeige voll ist.
+- Während dieser Spiele macht der Verkehr Pause. Wie in Zahlenheim gibt es Medaillen, aber keine XP.
+
+## Unveröffentlicht – Mehr begehbare Gebäude in Achsenburg und Wurzelburg (GO-1, GO-2, 25.12.2026)
+- 26 neue Betriebe mit eigener Einrichtung, zum Beispiel Kino, Stellwerk, Töpferei und Modellbahnclub in Achsenburg, Geigenbau, Weberei, Pilzzucht und Segelmacherei in Wurzelburg. In jedem gibt es eine Person mit Auftrag (XP, kein Stern) und einen Gast mit einem Hinweis oder einer Spielregel.
+- 19 Wohnhäuser zum Besuchen. Die Leute erzählen vom Achsentag und vom Waldfest.
+- Achsenburg hat damit 62 betretbare Räume (bisher 40), Wurzelburg 67 (bisher 44). Spielstandscodes ändern sich nicht. Texte und Aufträge sind noch nicht abgenommen.
+
+## Unveröffentlicht – Achsenburg erzählt: alle Personen ansprechbar (EZ-3, 25.12.2026)
+- In Achsenburg ist Achsentag. Personen auf Jahrmarkt, Messe, Markt, Burg, Traubenfest, im Park, am See, im Gitterviertel und im Gewerbegebiet haben eigene Namen und Sätze, ebenso 42 Fußgängerinnen und Fußgänger, die Fußballmannschaften und die sechs Burgschafe.
+- Kleine Geschichten verteilen sich über mehrere Personen, vor allem die vom verschwundenen Burgtorschlüssel; die Auflösung kennt die Burgführung.
+- Hinweise auf alle 16 Lehrkräfte und 22 Orte nennen deren Stadtkoordinate. Sie kommt aus der Karte und ist per Test geprüft.
+- Lehrkräfte, Personen in Gebäuden und Personen der Begebenheiten haben weitere Sätze; vier Begrüßungen von Lehrkräften und die Texte vieler Gäste sind überarbeitet. Aufgaben und Spielstandscode sind unverändert.
+
+## Unveröffentlicht – Sprechende Figuren in Termstadt (EZ-T, 25.12.2026)
+- Neue Texte für alle Personen der Stadt: 37 Fußgänger, 185 Personen auf Plätzen, Volksfest, Bahnsteig, Strand, Baustelle, Hafen und Burg, dazu Fußballspiel und Folgesätze für Lehrkräfte, Personen in Gebäuden und Begebenheiten. Die bisherigen Begrüßungen bleiben.
+- Auch die gemalten Leute in Buden, Kiosk, Imbiss, Eiswagen und auf dem Hochsitz sind ansprechbar.
+- Kleine Geschichten über mehrere Personen: die dritte Strophe, die Kiste mit dem x, die Lampions, der linke Stiefel und Haus Nummer x. Spielstandscode und Aufgaben sind unverändert.
 
 ## Unveröffentlicht – Sprechende Figuren in Zahlenheim, Gespräche je Welt (EZ-1, EZ-2, 25.12.2026)
 - Jede Person ist ansprechbar, auch Festbesuch, Marktleute und andere Personen mit festem Platz in den Welten 2 bis 4. Wer jemanden noch einmal anspricht, hört den nächsten Satz.
 - Fußgänger haben eigene Rollen und geben Hinweise auf die nächste noch nicht gefundene Lehrkraft oder den nächsten unentdeckten Ort, erzählen vom Viertel oder erklären eine Spielregel. In den Welten 2 bis 4 spricht niemand mehr über Zahlenheimer Orte.
 - Zahlenheim: neue Texte für alle 35 Fußgänger, Fußballer, Lehrkräfte, Marktstände und Personen in Gebäuden, mit kleinen Geschichten über mehrere Personen. Erzählgerüst für alle vier Welten in `docs/welten/ERZAEHLGERUEST.md`.
 - Spielstandscode und Aufgaben sind unverändert.
+## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
+- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
+- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
+=======
+## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
+- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
+- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
 
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
