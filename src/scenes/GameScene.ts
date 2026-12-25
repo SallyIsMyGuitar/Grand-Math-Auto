@@ -529,7 +529,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.gegenstaendeZeichnen();
     this.spezialMarkenZeichnen();
-    this.belohnungsAnsicht?.update(this.simSteps, this.belohnung?.lauf ?? null);
+    this.belohnungsAnsicht?.update(this.simSteps, this.belohnung?.lauf ?? null, this.belohnung?.eigenerLauf ?? null);
     this.syncGraphics();
     for (const f of this.teacherFigures) f.update(this.simSteps);
     for (const a of this.teacherArrows) a.update(this.simSteps, this.core.discoveredTeacherIds.has(a.id));
