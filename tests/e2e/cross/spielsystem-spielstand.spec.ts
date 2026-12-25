@@ -103,6 +103,7 @@ test('Figur bei offenem Code geändert: Code wird erneuert und gilt wieder als u
   await expect(page.getByTestId('menu-unsaved')).toBeHidden();
   const alt = await page.getByTestId('save-code').textContent();
   await page.getByTestId('menu-figur').click();
+  await page.getByTestId('fa-reiter-oberteil').click();
   await page.getByTestId('fa-oberteil-3').click();
   await page.getByTestId('fa-ok').click();
   await expect(page.getByTestId('save-code')).not.toHaveText(alt!);
