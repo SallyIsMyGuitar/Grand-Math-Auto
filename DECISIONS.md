@@ -771,3 +771,12 @@ Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere moti
 | GO-E1 | Nicht jedes Haus wird begehbar, sondern je Stadt 13 Betriebe und 9 bis 10 Wohnhäuser, verteilt auf alle Stadtteile mit Häuserblöcken. Begehbare Häuser tragen ein Schild, alle anderen bleiben Kulisse. | `orteBetriebe34.ts`, `haeuserAchsenburg.ts`, `haeuserWurzelburg.ts` |
 | GO-E2 | Betriebe haben eine Person mit Auftrag (vorhandene Familien, Niveau 1, kein Stern) und einen Gast, Wohnhäuser nur Gespräche. | `docs/welten/GEBAEUDE_INNENRAEUME.md` GO |
 | GO-E3 | Die neuen Räume sind von Anfang an offen, zählen für kein Abzeichen und stehen nicht im Spielstand. Der Spielstandscode bleibt unverändert. | – |
+
+## Gespräche in Achsenburg (25.12.2026, EZ-3)
+Auftrag des Game Directors vom 25.12.2026: alle gesprochenen Texte überarbeiten, eine stimmige Welt erzählen, jede Person ansprechbar machen; offene Entscheidungen trifft Claude. Grundlage: `docs/welten/ERZAEHLGERUEST.md`. **Textabnahme offen.**
+
+| ID | Entscheidung | Ort |
+|---|---|---|
+| EZ3-E1 | Rahmen: Heute ist „Achsentag“, das Fest um den Achsenstein. Er verbindet Jahrmarkt, Wochenmarkt, Traubenfest, Theaterprobe und Fußballspiel. Klara Lot bleibt Nebenfigur (höchstens jede sechste Person). | `src/characters/gespraeche/achsenburg.ts` |
+| EZ3-E2 | Stadtgeschichte ohne Auftrag und Belohnung: Der Burgtorschlüssel fehlt seit hundertundeinem Jahr. Die Burgvögtin ließ ihn in den Achsenstein mauern und sicherte sechs Türen mit je drei Aufgaben. Das erklärt die Rätselorte. | ebenda |
+| EZ3-E3 | Ortshinweise nennen Stadtkoordinaten. Sie werden aus den Kartendaten eingesetzt, nicht von Hand geschrieben. | `tests/unit/gespraeche-achsenburg.test.ts` |
