@@ -1,6 +1,7 @@
 // BS-2, Achsenburg: Hütchenkurs mit dem Quad am Baggersee. Slalom über den Kiesstrand, über den Damm um den Baum auf der Insel und
 // durch das Kieswerk zurück. Jedes Tor besteht aus zwei Hütchen; jedes berührte Hütchen kostet Strafsekunden.
 import { VEHICLE_PARAMS, type VehicleState } from '../../entities/vehicle';
+import { stufe } from '../../ton/klaenge';
 import { medailleFuer, zeitText, type EigeneMeldung, type EigenerLauf, type EigenesSpiel, type LaufSchritt, type Punkt } from '../spielart';
 
 export const STRAFE_S = 2;
@@ -73,21 +74,21 @@ export class HuetchenLauf implements EigenerLauf {
     if (!this.gestartet) {
       if (v.speed === 0) return out;
       this.gestartet = true;
-      out.push({ art: 'zwischen', klang: 'los' });
+      out.push({ art: 'zwischen', klang: 'startschuss' });
     }
     this.fahrzeit += dt;
     HUETCHEN.forEach((h, i) => {
       if (this.umgefallen.has(i) || !beruehrt(v, h)) return;
       const erstes = this.umgefallen.size === 0;
       this.umgefallen.add(i);
-      out.push({ art: 'zwischen', klang: 'stoss', ...(erstes ? { text: `Hütchen berührt: +${STRAFE_S} Sekunden` } : {}) });
+      out.push({ art: 'zwischen', klang: 'huetchen', ...(erstes ? { text: `Hütchen berührt: +${STRAFE_S} Sekunden` } : {}) });
     });
     const alt = this.vorher ?? { x, y };
     this.vorher = { x, y };
     const t = TORE[this.naechstes];
     if (t && durchfahren(t, alt, { x, y })) {
       this.naechstes++;
-      if (this.naechstes < TORE.length) out.push({ art: 'zwischen', klang: 'punkt' });
+      if (this.naechstes < TORE.length) out.push({ art: 'zwischen', klang: 'punkt', tempo: stufe(this.naechstes - 1) });
       else {
         const n = this.umgefallen.size;
         const zusatz = n === 0 ? 'ohne Fehler' : `mit ${n * STRAFE_S} Strafsekunden`;

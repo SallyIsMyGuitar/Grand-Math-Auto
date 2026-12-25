@@ -59,7 +59,7 @@ describe('Ballonjagd', () => {
     const lauf = new BallonLauf('fang', BALLON_MEDAILLEN);
     const auf = (p: Punkt) => lauf.schritt({ ...attrappe('quad', p.x, p.y), fahrzeug: null });
     const vorher = lauf.ballons.map((b) => b.nr);
-    expect(auf(lauf.ballons[0]!)).toContainEqual({ art: 'zwischen', klang: 'punkt' });
+    expect(auf(lauf.ballons[0]!)).toContainEqual({ art: 'zwischen', klang: 'ballon', tempo: 1 });
     expect(lauf.punkte).toBe(1);
     expect(lauf.ballons.some((b) => !vorher.includes(b.nr))).toBe(true);
     for (let i = 0; i < 12 * 60 && !lauf.ballons.some((b) => b.gold); i++) auf({ x: 0, y: 0 });
@@ -173,7 +173,7 @@ describe('Hütchenkurs', () => {
   it('jedes Hütchen kostet einmal Strafsekunden', () => {
     const lauf = new HuetchenLauf(HUETCHEN_ZEITEN);
     const h = HUETCHEN[0]!;
-    expect(lauf.schritt(attrappe('quad', h.x, h.y, 10))).toMatchObject([{ klang: 'los' }, { klang: 'stoss' }]);
+    expect(lauf.schritt(attrappe('quad', h.x, h.y, 10))).toMatchObject([{ klang: 'startschuss' }, { klang: 'huetchen' }]);
     lauf.schritt(attrappe('quad', h.x, h.y, 10));
     expect(lauf.umgefallen.size).toBe(1);
     expect(lauf.zeit).toBeCloseTo(STRAFE_S + 2 * DT);

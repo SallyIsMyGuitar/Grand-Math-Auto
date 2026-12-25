@@ -1,5 +1,6 @@
 // BS-2, Achsenburg: Traubenlese mit dem Traktor. Zwölf Kisten stehen an den Terrassen; die Reihenfolge ist frei, die Route also selbst
 // zu planen. Sind alle geladen, geht es zur Alten Weinpresse. Die Zeit läuft ab der ersten Bewegung.
+import { stufe } from '../../ton/klaenge';
 import { medailleFuer, zeitText, type EigeneMeldung, type EigenerLauf, type EigenesSpiel, type LaufSchritt, type Punkt } from '../spielart';
 
 /** Abstand der Traktormitte zur Kiste, ab dem sie geladen ist (px). */
@@ -42,7 +43,7 @@ export class TraubenLauf implements EigenerLauf {
     if (!this.gestartet) {
       if (!fahrzeug || fahrzeug.speed === 0) return out;
       this.gestartet = true;
-      out.push({ art: 'zwischen', klang: 'los' });
+      out.push({ art: 'zwischen', klang: 'startschuss' });
     }
     this.zeit += dt;
     if (this.offen.size === 0) {
@@ -53,9 +54,10 @@ export class TraubenLauf implements EigenerLauf {
       const k = KISTEN[i]!;
       if (Math.hypot(x - k.x, y - k.y) > KISTEN_RADIUS) continue;
       this.offen.delete(i);
+      const tempo = stufe(KISTEN.length - this.offen.size - 1);
       out.push(this.offen.size === 0
-        ? { art: 'zwischen', klang: 'punkt', text: 'Alle Kisten geladen!', zusatz: 'Jetzt schnell zur Alten Weinpresse.' }
-        : { art: 'zwischen', klang: 'punkt' });
+        ? { art: 'zwischen', klang: 'einsammeln', tempo, text: 'Alle Kisten geladen!', zusatz: 'Jetzt schnell zur Alten Weinpresse.' }
+        : { art: 'zwischen', klang: 'einsammeln', tempo });
     }
     return out;
   }

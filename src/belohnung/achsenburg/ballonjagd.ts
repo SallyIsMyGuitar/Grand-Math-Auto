@@ -1,6 +1,7 @@
 // BS-2, Achsenburg: Ballonjagd zu Fuß auf dem Jahrmarkt. 60 Sekunden lang so viele entflogene Luftballons wie möglich fangen; für jeden
 // gefangenen steigt sofort ein neuer auf. Goldene zählen dreifach, sind aber schnell und nach kurzer Zeit weg.
 import { createRandom, type RandomSource } from '../../math/random';
+import { stufe } from '../../ton/klaenge';
 import { medailleFuer, zeitText, type EigeneMeldung, type EigenerLauf, type EigenesSpiel, type LaufSchritt, type Punkt } from '../spielart';
 
 export const BALLON_DAUER = 60;
@@ -50,6 +51,8 @@ export interface Fang extends Punkt {
   alter: number;
 }
 export const FANG_DAUER = 0.8;
+/** Höchstens so viele Sekunden zwischen zwei Fängen einer Serie (nur Tonhöhe). */
+const SERIE_S = 3;
 
 export class BallonLauf implements EigenerLauf {
   zeit = 0;
@@ -57,6 +60,8 @@ export class BallonLauf implements EigenerLauf {
   private flug: Flug[] = [];
   private readonly rand: RandomSource;
   private naechsteNr = 0;
+  private serie = 0;
+  private letzterFang = -Infinity;
   private goldUhr = GOLD_ABSTAND / 2;
   readonly faenge: Fang[] = [];
 
@@ -92,7 +97,10 @@ export class BallonLauf implements EigenerLauf {
       this.punkte += punkte;
       this.faenge.push({ x: b.x, y: b.y, punkte, alter: 0 });
       this.flug.splice(this.flug.indexOf(b), 1);
-      out.push({ art: 'zwischen', klang: 'punkt', ...(b.gold ? { text: 'Goldener Ballon!', zusatz: `+${GOLD_PUNKTE} Punkte` } : {}) });
+      // Schnell nacheinander Gefangenes klingt immer höher.
+      this.serie = this.zeit - this.letzterFang < SERIE_S ? this.serie + 1 : 0;
+      this.letzterFang = this.zeit;
+      out.push({ art: 'zwischen', klang: 'ballon', tempo: stufe(this.serie), ...(b.gold ? { text: 'Goldener Ballon!', zusatz: `+${GOLD_PUNKTE} Punkte` } : {}) });
       // Der Nachfolger steigt woanders auf, damit Stehenbleiben nichts bringt.
       if (!b.gold) this.neuerBallon(false, (b.feld + this.rand.int(1, FLUGFELDER.length - 1)) % FLUGFELDER.length);
     }
@@ -101,7 +109,8 @@ export class BallonLauf implements EigenerLauf {
       this.goldUhr += GOLD_ABSTAND;
       this.neuerBallon(true, this.rand.int(0, FLUGFELDER.length - 1));
     }
-    if (vorher < BALLON_DAUER - 10 && this.zeit >= BALLON_DAUER - 10) out.push({ art: 'zwischen', klang: 'los', text: 'Noch 10 Sekunden!' });
+    const rest = Math.ceil(BALLON_DAUER - this.zeit);
+    if (rest > 0 && rest <= 10 && rest < Math.ceil(BALLON_DAUER - vorher)) out.push({ art: 'zwischen', klang: 'zeitKnapp', ...(rest === 10 ? { text: 'Noch 10 Sekunden!' } : {}) });
     if (this.zeit >= BALLON_DAUER) {
       const [g, s, b] = this.medaillen;
       out.push({ art: 'ende', ergebnis: `Zeit um! ${this.punkte} ${this.punkte === 1 ? 'Punkt' : 'Punkte'}`, medaille: medailleFuer([-g, -s, -b], -this.punkte), wert: this.punkte });
