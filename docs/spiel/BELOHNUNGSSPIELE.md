@@ -71,7 +71,7 @@ Gemeinsamer Unterbau für eigene Spielarten; die Spiele selbst stehen in den Abs
 - **Stand:** Medaillengrenzen und Texte abgenommen am 25.12.2026 (AW-F1).
 
 ## 9. Termstadt: Kurierfahrten (TK-1, 25.12.2026)
-Status: umgesetzt; Fristen, Grenzen, Texte und iPad-Eindruck nicht abgenommen.
+Status: umgesetzt; Fristen, Grenzen und Texte abgenommen am 25.12.2026 (AW-F2).
 
 | Spiel | Fahrzeug | Freischaltung | Start | Lieferungen | Rempler | Gold / Silber / Bronze ab |
 |---|---|---|---|---|---|---|

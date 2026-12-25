@@ -13,7 +13,6 @@ Stand: 25.12.2026
 | Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
 | Figurenauswahl | Farbpalette und Frisur „Stacheln“ abnehmen (zum Ankleidezimmer KS-1: „Ist super geworden!“, 25.12.2026) | `docs/spiel/SPIELSYSTEM.md` 9b, `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
-| Kurierfahrten Termstadt (TK-1) | Fristen, Trinkgeldgrenzen und Texte abnehmen, auf dem iPad mit Verkehr fahren | `docs/spiel/BELOHNUNGSSPIELE.md` 9 |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 | Neue Räume (HB-1, GO-1, GO-2) | Räume der 90 neuen Gebäude auf dem iPad ansehen (Texte und Aufträge abgenommen, AW-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitte HB-1 und GO |
 

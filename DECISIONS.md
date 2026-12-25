@@ -752,7 +752,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 ## Kurierfahrten in Termstadt (TK, 25.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
-| TK-A1 | Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere motivierende Spielmechaniken ähnlich dem Zeitfahren; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
+| TK-A1 | Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere motivierende Spielmechaniken ähnlich dem Zeitfahren; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; abgenommen am 25.12.2026 (AW-F2). | – |
 | TK-E1 | Termstadt bekommt Kurierfahrten: laden, Reihenfolge selbst planen, anhalten, ausliefern. Achsenburg und Wurzelburg erhalten andere Spielarten, damit jede Welt etwas Eigenes hat. | `docs/spiel/BELOHNUNGSSPIELE.md` 9 |
 | TK-E2 | Gewertet wird allein das Trinkgeld (5, 3 oder 1 € je nach Pünktlichkeit, Abzug je Rempler). Zu spät heißt weniger Trinkgeld, nie Abbruch. Keine XP, Freischaltung wie in Zahlenheim ab 400, 1 000 und 2 200 XP (BS-E1, SR-E2). | `src/belohnung/termstadt/` |
 
@@ -826,4 +826,5 @@ Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claud
 ## Abnahme des Ausbaus vom 25.12.2026 (AW)
 | ID | Entscheidung | Folge |
 |---|---|---|
-| AW-F1 | Game Director am 25.12.2026, 15:37 UTC: „Alles abgenommen“, als Antwort auf die Liste „Texte und Aufträge: vier Gesprächs- und zwei Gebäude-Threads; am iPad ausprobieren: Soundeffekte, Spiele in Achsenburg und Wurzelburg, Icon“. Abgenommen sind damit die Texte der sprechenden Figuren (EZ-2, EZ-T, EZ-3, EZ-4), Texte und Aufträge der neuen Gebäude (HB-1, GO-1, GO-2), die Geräusche (TO-4), die Belohnungsspiele in Achsenburg (BS-E3) und Wurzelburg (WR) mit ihren Wertungsgrenzen und das Symbol (IC-1). Nicht genannt und weiter offen: Kurierfahrten in Termstadt (TK-1). Der Status der Kompetenzen in `CURRICULUM*.md` ändert sich dadurch nicht. | `TASKS.md` |
+| AW-F1 | Game Director am 25.12.2026, 15:37 UTC: „Alles abgenommen“, als Antwort auf die Liste „Texte und Aufträge: vier Gesprächs- und zwei Gebäude-Threads; am iPad ausprobieren: Soundeffekte, Spiele in Achsenburg und Wurzelburg, Icon“. Abgenommen sind damit die Texte der sprechenden Figuren (EZ-2, EZ-T, EZ-3, EZ-4), Texte und Aufträge der neuen Gebäude (HB-1, GO-1, GO-2), die Geräusche (TO-4), die Belohnungsspiele in Achsenburg (BS-E3) und Wurzelburg (WR) mit ihren Wertungsgrenzen und das Symbol (IC-1). Der Status der Kompetenzen in `CURRICULUM*.md` ändert sich dadurch nicht. | `TASKS.md` |
+| AW-F2 | Game Director am 25.12.2026, 15:39 UTC: „Kurierfahrten passen“. Fristen, Trinkgeldgrenzen und Texte der Kurierfahrten in Termstadt (TK-1) sind damit abgenommen. | `TASKS.md`, `docs/spiel/BELOHNUNGSSPIELE.md` 9 |
