@@ -93,7 +93,8 @@ test('BE-4: Lena bittet um Hilfe, Minka in der Linde, zurück zu Lena: 20 XP und
   await sprechen();
   await expect(page.getByTestId('dialog-greeting')).toContainText('Danke');
   await page.getByTestId('dialog-close').click();
-  await expect(page.getByTestId('einblendung-text')).toHaveText('Begebenheit geschafft: Minka sitzt fest', { timeout: 10_000 });
+  // Davor laufen noch zwei Meldungen (BA-4: rund 6 s für „Du rufst leise …“ und 3,4 s für den neuen Ort), zusammen fast 10 s.
+  await expect(page.getByTestId('einblendung-text')).toHaveText('Begebenheit geschafft: Minka sitzt fest', { timeout: 20_000 });
   const s = await fortschritt(page);
   expect(s.begebenheiten).toEqual(['minka']);
   expect(s.xp).toBe(xp0 + 20);
