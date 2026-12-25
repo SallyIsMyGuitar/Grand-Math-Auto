@@ -105,7 +105,7 @@ Besondere Gebäude und Sehenswürdigkeiten je Stadtbereich [Z07] mit visuellen L
 Grundsätze:
 - Weitere gewöhnliche Gebäude dienen der Atmosphäre und räumlichen Gestaltung [Z07].
 - Nicht jedes Gebäude benötigt eine Spielfunktion; die Existenz eines Gebäudes begründet keinen Anspruch auf einen betretbaren Innenraum [Z07].
-- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; siehe `docs/welten/GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
+- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; seit HB-1 weitere 19 Häuser; siehe `docs/welten/GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
 - Jedes Stadtviertel hat eine erkennbare visuelle Identität [Z30]; Farben unterscheiden Stadtviertel und wichtige Objekte [Z55].
 - Besondere Gebäude erhalten individuelle Grafiken, gewöhnliche Gebäude verwenden wiederverwendbare grafische Bausteine [Z32, Z33, N94].
 - Ausgewählte Gebäude tragen Beschriftungen [Z31]; welche, ist **offen**.

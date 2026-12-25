@@ -737,3 +737,13 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
 | KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
 | KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |
+
+## Weitere begehbare Häuser in Zahlenheim und Termstadt (HB-1, 25.12.2026)
+| ID | Festlegung | Fundstelle |
+|---|---|---|
+| HB-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen“. Die folgenden Festlegungen hat Claude entschieden. | Paket HB-1 |
+| HB-E1 | Ausgebaut werden 19 Häuser in Zahlenheim und 26 in Termstadt, nicht alle. Nur beschriftete Häuser haben eine Tür; die übrigen Wohnhäuser bleiben Kulisse. Ändert GZ-E1 (Wohn- und Bürgerhäuser ohne Innenraum). | `src/interiors/haeuserZahlenheim.ts`, `haeuserTermstadt.ts` |
+| HB-E2 | Betriebe haben eine Person mit Auftrag aus vorhandenen Familien auf Niveau 1, ohne Stern (wie G-E4); in Termstadt je eine Familie der Jgst. 5/6 und der Jgst. 7 (AT-E5). Wohnhäuser haben nur Gespräche. | `src/missions/npcRecipes.ts`, `src/missions/szenen/katalogHaeuser.ts` |
+| HB-E3 | Die Häuser stehen nicht im Spielstandscode und zählen für kein Abzeichen. | `src/interiors/haeuser.ts` |
+| HB-E4 | Mehrere Häuser dürfen dieselbe Einrichtung mit anderem Farbton nutzen; die Regel „jeder Raum ein eigenes Design“ (IR-1) gilt weiter für die übrigen Räume. | `src/interiors/roomsHaeuser.ts` |
+| HB-E5 | Texte folgen dem Erzählgerüst (EZ-1): höchstens 170 Zeichen, Hinweise passen zur Karte, eine Geschichte je Welt (goldene Null, hölzernes x). Texte und Aufgabenrahmen sind vorläufig bis zur Abnahme durch den Game Director. | `tests/unit/haeuser.test.ts` |

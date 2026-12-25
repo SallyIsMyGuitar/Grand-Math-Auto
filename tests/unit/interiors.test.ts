@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER } from '../../src/config';
 import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
-import { ENTERABLE_BUILDINGS, NORM, ROOM_DESIGNS, TUERGANG, deriveInteriors } from '../../src/interiors';
+import { ENTERABLE_BUILDINGS, HAEUSER, NORM, ROOM_DESIGNS, TUERGANG, deriveInteriors } from '../../src/interiors';
 import { PROVIDER_REACH } from '../../src/config';
 import { segmentClear } from '../../src/world/collision';
 import { generateMissionTasks, getMissionDefinition, MissionController, missionRecipes, npcMissionRecipes, npcRecipeId } from '../../src/missions';
@@ -17,6 +17,8 @@ const map = loadWorld(spec, { characters: TEACHERS });
 const press: InputFrame = { ...NO_INPUT, action1Pressed: true };
 /** SM-E1: besondere Räume (Alte Werkstatt, Eiskeller, Labor) ohne Aufträge, verschlossen bis zur Entdeckung. */
 const BESONDERE = ENTERABLE_BUILDINGS.filter((b) => b.sperrOrt).map((b) => b.id);
+/** HB-1: zusätzliche Häuser haben eigene Prüfungen (`haeuser.test.ts`): zwei oder drei Personen, geteilte Einrichtungen. */
+const HAUS_IDS = new Set(HAEUSER.map((h) => h.id));
 const AUFTRAGS_GEBAEUDE = ENTERABLE_BUILDINGS.filter((b) => !b.sperrOrt);
 
 /** Steuerrichtung in das Gebäude hinein (entgegen der Blickrichtung beim Verlassen). */
@@ -98,11 +100,14 @@ function reachableFromStart(): (x: number, y: number) => boolean {
 }
 
 describe('Betretbare Gebäude (GB-1)', () => {
-  const { interiors: alle, errors } = deriveInteriors(spec);
+  const { interiors: gesamt, errors } = deriveInteriors(spec);
+  const alle = gesamt.filter((i) => !HAUS_IDS.has(i.id));
   const interiors = alle.filter((i) => !BESONDERE.includes(i.id));
+  const mitHaeusern = gesamt.filter((i) => !BESONDERE.includes(i.id));
 
   it('leitet 36 Innenräume mit 37 Türen fehlerfrei ab: 33 mit Aufträgen (17 + 16 aus GZ-E1), dazu Alte Werkstatt, Labor, Eiskeller (SM-E1)', () => {
     expect(errors).toEqual([]);
+    expect(gesamt).toHaveLength(36 + HAEUSER.filter((h) => h.welt === 'zahlenheim').length);
     expect(alle).toHaveLength(36);
     expect(alle.flatMap((i) => i.doors)).toHaveLength(37);
     expect(interiors).toHaveLength(33);
@@ -125,26 +130,26 @@ describe('Betretbare Gebäude (GB-1)', () => {
   });
 
   it('deckt jedes beschriftete Gebäude ab', () => {
-    const doorBuildings = new Set(alle.flatMap((i) => i.doors.map((d) => d.buildingId)));
+    const doorBuildings = new Set(gesamt.flatMap((i) => i.doors.map((d) => d.buildingId)));
     const labelled = (spec.buildings ?? []).filter((b) => b.style?.label);
     expect(labelled.map((b) => b.id).sort()).toEqual([...doorBuildings].sort());
-    for (const i of alle) for (const d of i.doors) expect((spec.buildings ?? []).find((b) => b.id === d.buildingId)?.style?.label).toBe(i.label);
+    for (const i of gesamt) for (const d of i.doors) expect((spec.buildings ?? []).find((b) => b.id === d.buildingId)?.style?.label).toBe(i.label);
   });
 
   it('jede Außentür ist frei und vom Startpunkt zu Fuß erreichbar', () => {
     const reach = reachableFromStart();
-    for (const d of interiors.flatMap((i) => i.doors)) {
+    for (const d of mitHaeusern.flatMap((i) => i.doors)) {
       expect(circleOverlapsAny(d.outside.x, d.outside.y, PLAYER.radius, map.playerColliders), d.id).toBe(false);
       expect(reach(d.outside.x, d.outside.y), d.id).toBe(true);
     }
   });
 
   it('Innenräume liegen außerhalb der Karte und überschneiden sich nicht', () => {
-    for (const i of interiors) expect(i.bounds.x).toBeGreaterThan(spec.width);
-    for (let a = 0; a < interiors.length; a++) {
-      for (let b = a + 1; b < interiors.length; b++) {
-        const r = interiors[a]!.bounds;
-        const s = interiors[b]!.bounds;
+    for (const i of gesamt) expect(i.bounds.x).toBeGreaterThan(spec.width);
+    for (let a = 0; a < gesamt.length; a++) {
+      for (let b = a + 1; b < gesamt.length; b++) {
+        const r = gesamt[a]!.bounds;
+        const s = gesamt[b]!.bounds;
         expect(r.x + r.w <= s.x || s.x + s.w <= r.x || r.y + r.h <= s.y || s.y + s.h <= r.y).toBe(true);
       }
     }
@@ -180,7 +185,7 @@ describe('Betretbare Gebäude (GB-1)', () => {
   });
 
   it('IR-2: Innentür auf derselben Seite wie die Außentür; Raum hochkant bei Türen im Osten oder Westen', () => {
-    for (const i of interiors) {
+    for (const i of mitHaeusern) {
       for (const d of i.doors) expect(d.side, d.id).toBe(i.exitSide);
       const upright = i.exitSide === 'O' || i.exitSide === 'W';
       expect(i.floor.w).toBe(upright ? NORM.d : NORM.w);
@@ -199,7 +204,7 @@ describe('Betretbare Gebäude (GB-1)', () => {
   });
 
   it('jede Person ist vom Eingang aus zu Fuß erreichbar und ansprechbar', () => {
-    for (const i of interiors) {
+    for (const i of mitHaeusern) {
       const reach = reachableInRoom(i);
       for (const p of i.people) {
         const ok = reach.some((q) => Math.hypot(q.x - p.provider.x, q.y - p.provider.y) <= PROVIDER_REACH - 4 && segmentClear(q, { x: p.provider.x, y: p.provider.y }, PLAYER.radius, i.colliders));
@@ -404,7 +409,7 @@ describe('Weitere Personen im Innenraum (G-E5)', () => {
   it('alle drei Personen jedes Raums sind ansprechbar; Besuch ohne Angebot', () => {
     const core = new GameCore(map);
     const missions = new MissionController();
-    for (const door of core.doors.filter((d) => !BESONDERE.includes(d.interiorId))) {
+    for (const door of core.doors.filter((d) => !BESONDERE.includes(d.interiorId) && !HAUS_IDS.has(d.interiorId))) {
       if (core.interiorId !== null) core.leaveInterior();
       walkIn(core, door);
       const room = core.currentInterior!;

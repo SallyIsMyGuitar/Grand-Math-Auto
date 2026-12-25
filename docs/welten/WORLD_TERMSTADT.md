@@ -51,7 +51,7 @@ Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.
 - **Neubausiedlung:** Schachbrett mit Wohnblöcken, Schulzentrum, Spielplatz und Bauplatz.
 - **Sportpark und Badesee:** Stadion mit Fußballspiel, Sporthalle, Auwaldpark, See mit Strand, Strandbad, Bootshaus.
 - **Gewerbehafen:** Hafenbecken mit Kai, Containerlager, Spedition, Werft, Fischhalle, Wasserturm.
-- **Innenräume (W2-7):** Alle 24 beschrifteten Gebäude sind betretbar, dazu die Kuppel der Sternwarte und zwei Türme der Stadtmauer (Geheimgang, Brückenkeller). Je Raum eine Person mit Auftrag aus einer Familie der Jahrgangsstufen 5/6 und einer der Jahrgangsstufe 7 (AT-E5, Niveau 1, ohne Stern) und ein Gast. Quelle: `src/interiors/orteTermstadt.ts`, `src/interiors/roomsWelten.ts`.
+- **Innenräume (W2-7):** Alle beschrifteten Gebäude sind betretbar: 24 aus W2-7 und 26 weitere Häuser aus HB-1 (`docs/welten/GEBAEUDE_INNENRAEUME.md`), dazu die Kuppel der Sternwarte und zwei Türme der Stadtmauer (Geheimgang, Brückenkeller). Je Raum eine Person mit Auftrag aus einer Familie der Jahrgangsstufen 5/6 und einer der Jahrgangsstufe 7 (AT-E5, Niveau 1, ohne Stern) und ein Gast. Quelle: `src/interiors/orteTermstadt.ts`, `src/interiors/roomsWelten.ts`.
 - **Noch nicht enthalten:** Unterführung, Funkantenne, eigene Belohnungsspiele.
 
 ## 3. Größenrichtwerte (W-E6)

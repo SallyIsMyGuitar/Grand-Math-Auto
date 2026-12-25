@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – 45 weitere Häuser in Zahlenheim und Termstadt begehbar (HB-1, 25.12.2026)
+- Zahlenheim: 19 neue Häuser, darunter Apotheke, Gasthof, Redaktion, Friseur, Heimatmuseum, Tierarztpraxis, Kindergarten und Musikschule mit je einem Auftrag sowie elf Wohnhäuser mit Gesprächen.
+- Termstadt: 26 neue Häuser, darunter alle neun Hallen im Gewerbehafen und acht Läden mit je einem Auftrag sowie neun Wohnhäuser.
+- 32 neue Raumeinrichtungen mit 14 neuen Möbelarten, 103 neue Figuren. Sie geben Hinweise auf Lehrkräfte und besondere Orte, erklären Spielregeln und erzählen je Welt eine kleine Geschichte über mehrere Häuser.
+- Die 25 neuen Aufträge nutzen vorhandene Aufgabenfamilien mit Sachtexten zum Ort, ohne Stern. Der Spielstandscode ist unverändert.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.
