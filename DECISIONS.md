@@ -438,6 +438,14 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | PP-1 | Umsetzung, abgenommen (PP-F1): zwölf skriptgezeichnete Porträts (128 × 128, Palette v2, Hintergrund S4/S3 wie O-5) nach dem Aussehen der Spielfiguren. Endung `_v0` kennzeichnet Platzhalter; für sie gilt die Mindestzahl von 16 Farben nicht. Endgültige Porträts kommen als `_v1`. Die Porträtreihe der Weltenauswahl zeigt weiter nur die acht Lehrkräfte Zahlenheims. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts` |
 | PP-F1 | Der Game Director hat die zwölf Porträts am 23.12.2026 anhand der Übersicht für Version 1.0 freigegeben („passt“). Endgültige Bilder nach IM-5 können später jederzeit einzeln folgen, sie sind keine Voraussetzung für 1.0. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
 
+## Lehrkraftporträts vereinheitlichen (LP, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LP-A1 | Auftrag des Game Directors vom 25.12.2026: „passe alles bilder der lehrkräfte an. auch in welt 1 sollen sie im stil der anderen welten sein. am startbildschirm sollen die lehrkäfte auch bei den anderen welten zu sehen sein, die gefundenen in farbe die noch unbekannten ausgegraut“. | Ersetzt die Porträts aus O-5 und R-08 im Spiel; ändert die Porträtreihe aus WA-1 |
+| LP-1 | Umsetzung, abgenommen (LP-F1): Die acht Porträts aus Zahlenheim sind im Stil von PP-1 neu gezeichnet (`_v2`). Haar, Brille, Kleidung und Kennzeichen folgen den bisherigen Porträts, damit die Personen erkennbar bleiben. Die zwölf Porträts der Welten 2 bis 4 sind unverändert. Die Fassungen `_v1` bleiben als Quellen im Repository, werden aber nicht mehr ausgeliefert. Damit entfällt der Weg über einzelne ChatGPT-Bilder (IM-5), solange der Game Director nichts anderes entscheidet. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts`, `seiten.ts` |
+| LP-2 | Umsetzung, abgenommen (LP-F1): Jede Weltkarte der Startseite zeigt die Porträts ihrer Lehrkräfte (8, 12, 16, 20) und „x von y Lehrkräften gefunden“. Gefunden heißt wie im Abenteuerbuch: in dieser Welt angesprochen. Wer in mehreren Welten auftritt, wird je Welt einzeln gezählt. Der Stand folgt der Sitzung und einem geladenen Code. | `weltenauswahl.ts`, `styles.css` |
+| LP-F1 | Game Director am 25.12.2026: „ich gebe alles frei. überwache den merge und deploye anschließend“. Die acht Porträts und die Startseite sind damit gestalterisch abgenommen, der Merge von #208 ist freigegeben. | #208 |
+
 ## Spielstandssicherung (22.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|

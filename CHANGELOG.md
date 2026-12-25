@@ -5,6 +5,11 @@
 - Neue Klangerzeugung in Stereo: Synthesizer- und Slap-Bass, Kontrabass, E-Piano, Klavier, Vibraphon, Orgel, Gitarren, Bläser, Streicher und Schlagzeug, dazu Hall, Echo und Summenkompressor.
 - Die Musik wird im Hintergrund berechnet, das Spiel läuft dabei weiter. Weiterhin keine Musikdateien.
 
+## Unveröffentlicht – Einheitliche Lehrkraftporträts, auch auf der Startseite (LP-1, LP-2, 25.12.2026)
+- Die acht Lehrkräfte aus Zahlenheim haben neue Porträts im Zeichenstil der Welten 2 bis 4, in Dialogen, Abenteuerbuch und Weltenauswahl. Gezeichnet per Skript; Bilder aus ChatGPT werden nicht mehr ausgeliefert, die Lizenzseite ist angepasst.
+- Startseite: Alle vier Weltkarten zeigen ihre Lehrkräfte, gefundene farbig, noch unbekannte grau, dazu „x von y Lehrkräften gefunden“. Die Tasten „Spielen“ stehen in einer Zeile gleich hoch.
+- Gestalterisch abgenommen am 25.12.2026 (LP-F1).
+
 ## Unveröffentlicht – Versionen nach Datum (VB-1, 25.12.2026)
 - Startbildschirm und Menü zeigen die Version als Datum der Veröffentlichung, z. B. `2026.12.25`, bei weiteren am selben Tag `2026.12.25-a`, `2026.12.25-b`. Der Pages-Workflow bestimmt sie selbst. Bisher stand dort fest `1.0.0-rc.1`. Spielstandscodes sind nicht betroffen.
 

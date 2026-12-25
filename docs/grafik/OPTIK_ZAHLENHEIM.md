@@ -54,6 +54,7 @@ Die Vorher-nachher-Bilder liegen seit AU-1 nur noch in der Git-Historie.
 - Bilder: `docs/zahlenheim/optik/o4-hud.png`, `o4-dialog.png`, `o4-menu.png`.
 
 ## 5b. O-5 – Porträts
+- **Stand 25.12.2026 (LP-1):** Im Spiel sind diese Porträts durch skriptgezeichnete im Stil der Welten 2 bis 4 ersetzt (`_v2`, `scripts/portraet-platzhalter.mjs`). Die folgenden Punkte beschreiben die Fassung `_v1`.
 - Sieben Porträts (Herr Ziffer, Frau Bruchmann, Herr Komma, Frau Maß, Frau Kubik, Herr Unbekannt, Frau Zufall), vom Game Director nach O-E2 in ChatGPT erzeugt und auf 128 × 128 mit Palette v2 nachbearbeitet (16.12.2026). Agentenprüfung: deckend, 16–19 Farben, keine Farbe außerhalb der Palette v2.
 - Quellen `art/portraet/` (zugeliefert wie `art/schrift/`, nicht von der Pipeline erzeugt; `art/src` bleibt vollständig erzeugt), Auslieferung als Byte-Kopie über die Serienpipeline (`AUSLIEFERUNG_KOPIEN`, Sollbestand 255 Dateien), Assetregister ergänzt. Die KI-Ausgangsbilder liegen beim Game Director und sind nicht im Repository.
 - `src/ui/portraits.ts`: alle acht Lehrkräfte mit Porträt im Dialog.

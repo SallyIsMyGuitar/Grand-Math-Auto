@@ -58,7 +58,6 @@ Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `docs/pruefung/PRUEFVORLAGE_WELTEN34.md` |
-| Porträts der zwölf neuen Lehrkräfte (optional) | Freigegeben (PP-F1); schönere Fassungen nach den Prompts können einzeln folgen | `docs/portraets/im5-portraet-prompts.md` |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |
