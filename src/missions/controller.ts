@@ -72,6 +72,7 @@ export interface MissionControllerDeps {
 export class MissionController {
   private current: MissionState = IDLE;
   private readonly listeners = new Set<(event: MissionAcceptedEvent) => void>();
+  private readonly changedListeners = new Set<(state: MissionState) => void>();
   private readonly completedListeners = new Set<(event: MissionCompletedEvent) => void>();
   /** Anbieter der laufenden Mission (für das Abschlussereignis). */
   private activeProviderId: string | null = null;
@@ -111,6 +112,12 @@ export class MissionController {
   onCompleted(listener: (event: MissionCompletedEvent) => void): () => void {
     this.completedListeners.add(listener);
     return () => this.completedListeners.delete(listener);
+  }
+
+  /** TO-1: wird nach jeder Annahme und jedem übernommenen Zustand aufgerufen. Liefert die Abmeldefunktion. */
+  onChanged(listener: (state: MissionState) => void): () => void {
+    this.changedListeners.add(listener);
+    return () => this.changedListeners.delete(listener);
   }
 
   /**
@@ -170,6 +177,7 @@ export class MissionController {
     this.activeProviderId = providerId;
     const event: MissionAcceptedEvent = { providerId, definition, seed, mission: next.mission };
     for (const listener of [...this.listeners]) listener(event);
+    for (const listener of [...this.changedListeners]) listener(next);
     return { ok: true, event };
   }
 
@@ -183,6 +191,7 @@ export class MissionController {
     }
     const completedNow = this.current.status === 'active' && next.status === 'completed';
     this.current = next;
+    for (const listener of [...this.changedListeners]) listener(next);
     if (completedNow && next.status === 'completed') {
       const event: MissionCompletedEvent = { providerId: this.activeProviderId ?? '', mission: next.mission, evaluation: evaluateMission(next.mission) };
       for (const listener of [...this.completedListeners]) listener(event);

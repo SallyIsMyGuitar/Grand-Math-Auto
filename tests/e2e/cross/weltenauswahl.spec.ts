@@ -44,7 +44,7 @@ const OFFENE_WELTEN = ['welt-1', 'welt-2', 'welt-3', 'welt-4'] as const;
 async function pruefeFokusfalle(page: Page): Promise<void> {
   await expect(page.getByTestId('welt-1')).toBeFocused();
   // Bedienbar sind die wählbaren Welten und „Spielstand laden“ (SP-2) und die Rechtslinks (RT-1); Platzhalter sind deaktiviert. Der Fokus läuft im Kreis.
-  const kreis = [...OFFENE_WELTEN, 'wa-laden-knopf', 'wa-datenschutz', 'wa-lizenzen'];
+  const kreis = [...OFFENE_WELTEN, 'wa-laden-knopf', 'wa-ton-geraeusche', 'wa-datenschutz', 'wa-lizenzen'];
   const folge: [string, string][] = [
     ...[...kreis.slice(1), kreis[0]!].map((ziel): [string, string] => ['Tab', ziel]),
     ...[...kreis].reverse().map((ziel): [string, string] => ['Shift+Tab', ziel]),

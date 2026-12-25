@@ -314,14 +314,14 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 
 | Thema | Geklärt durch Z60–Z67 | Weiterhin offen |
 |---|---|---|
-| Umgebung während Aufgaben | wird akustisch zurückgenommen [Z66] | ob „zurückgenommen“ leiser oder stumm bedeutet; Audio zurückgestellt (L-E7) |
+| Umgebung während Aufgaben | wird akustisch zurückgenommen [Z66] | umgesetzt mit TO-1: Weltgeräusche stumm, nur Bedienung und richtige Lösungen klingen |
 | Einstellungen | Musik und Geräusche getrennt einstellbar [Z65, N91] | Bedienform (Schalter oder Lautstärke); dauerhafte Speicherung der Einstellungen im Browser (K-E) |
 | Fehlersounds | – | keine negativen Fehlersounds (N96) |
 | Erfolgssignale | – (kurze Erfolgssignale nach N96) | Gestaltung |
 | Technik | – | Audioarchitektur, Musikstücke, Geräuschdateien, Verhalten auf iPads (z. B. Audiofreigabe erst nach Nutzerinteraktion) |
 
 ## 16. Offene Punkte
-- Audio und Geräusche (Z60–Z67) sind zurückgestellt (L-E7).
+- Geräusche sind mit TO-1 umgesetzt (`src/ton/`); Musik (Z64) und Ortsgeräusche je Viertel (Z60) fehlen noch.
 - Weltübergänge zu den Welten 2–4 (Z11), sobald diese gebaut werden.
 
 Weitere offene Punkte des Projekts: `TASKS.md`.

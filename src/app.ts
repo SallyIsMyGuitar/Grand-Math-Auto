@@ -12,6 +12,8 @@ import { ALLE_SPEZIALMISSIONEN, spielVerdrahten } from './spielverdrahtung';
 import { GameScene, type LadeMeldung } from './scenes/GameScene';
 import { BelohnungsSteuerung } from './belohnung/steuerung';
 import { stillstandUeberwachen } from './ui/stillstand';
+import { tonAnbinden } from './ton/anbindung';
+import type { Tonwerk } from './ton/tonwerk';
 import { resolveMapSelection, type MapSelection } from './world/maps';
 
 /** Eine laufende Spielinstanz samt aller Ressourcen, die beim Beenden freizugeben sind. */
@@ -46,6 +48,7 @@ export interface AppInstance {
  * `recipes`: nur der E2E-Build übergibt einen erweiterten Katalog (Diedorf-Testmissionen); sonst der produktive.
  * `einfuehrung`: Mia und die Einführung am Spielanfang (TU-2, nur Zahlenheim); im E2E-Build nur auf Anforderung.
  * `laden`: Fortschritt beim Betreten der Welt für den Ladebildschirm (LB-1).
+ * `ton`: Geräusche (TO-1); null = stumm (E2E-Build ohne `?ton=an`).
  * `traffic`: automatischer Verkehr (LW-1, nur Karten mit WorldSpec v2); im Spiel an, im E2E-Build nur auf Anforderung.
  */
 export function createApp(
@@ -58,6 +61,7 @@ export function createApp(
   spezialKatalog: readonly Spezialmission[] = ALLE_SPEZIALMISSIONEN,
   einfuehrung = true,
   laden?: LadeMeldung,
+  ton: Tonwerk | null = null,
 ): AppInstance {
   const core = new GameCore(selection.load(), { traffic, mia: einfuehrung });
   const input = new InputState();
@@ -79,12 +83,13 @@ export function createApp(
     // Eine Textur je Zeichenaufruf: Der Shader für 16 Texturen rechnet je Bildpunkt deutlich länger, das kostet auf Geräten mit
     // schwacher Grafik an vollen Plätzen rund ein Viertel der Bildrate (TB-7).
     render: { antialias: true, roundPixels: true, maxTextures: 1 },
-    // Das Spiel hat keine Audiofunktion: Phasers Tonmanager wird nicht angelegt (kein AudioContext). Vorläufig, bis eine
-    // Audioimplementierung beauftragt ist (ZH-R08); dann ist diese Option bewusst zu ändern.
+    // Phasers Tonmanager wird nicht angelegt (ZH-R08): Geräusche erzeugt `src/ton` mit einem eigenen AudioContext, der erst
+    // nach der ersten Bedienung entsteht und Neustarts der Spielinstanz übersteht.
     audio: { noAudio: true },
     scene,
   });
 
+  const tonLoesen = ton ? tonAnbinden({ core, missions, progress, spezial, belohnung }, ton) : null;
   const ueberwachungBeenden = stillstandUeberwachen(game, progress); // ST-2
 
   let destroyed = false;
@@ -112,6 +117,7 @@ export function createApp(
       if (destroyed) return;
       destroyed = true;
       ueberwachungBeenden();
+      tonLoesen?.();
       detachKeyboard();
       verdrahtungLoesen();
       belohnung.destroy();

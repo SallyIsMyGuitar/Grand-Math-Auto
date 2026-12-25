@@ -1,5 +1,6 @@
 import { getTeacher } from '../characters';
 import { rechtslinks } from '../rechtliches/links';
+import { tonSchalter } from '../ton/bedienung';
 import type { ContextAction, GameCore, InteractionRequest } from '../game/core';
 import { ActionButton, VirtualJoystick, detectTouchDevice } from '../input/touch';
 import { isEditableTarget } from '../input/keyboard';
@@ -223,6 +224,7 @@ export class Hud {
           </section>
           ${progress && stilWahl() === 'glatt' ? '<button type="button" class="menu-resume menu-figur" data-testid="menu-figur">Figur ändern</button>' : ''}
           <button type="button" class="menu-resume menu-worlds" data-testid="menu-worlds">Zur Weltenauswahl</button>
+          ${tonSchalter('menu', 'menu-resume menu-zweit')}
           ${belohnung ? `<section class="menu-spezial" data-testid="menu-belohnung" aria-labelledby="menu-belohnung-titel" hidden>
             <h3 id="menu-belohnung-titel" data-testid="menu-belohnung-titel"></h3>
             <button type="button" class="menu-resume" data-testid="menu-belohnung-abbrechen">Abbrechen</button>
