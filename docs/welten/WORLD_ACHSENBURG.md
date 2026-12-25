@@ -13,7 +13,7 @@ Dieses Dokument beschreibt die geplante Spielwelt Achsenburg. Umgesetzt sind Kar
 - Humor: trocken und mathematisch, **Beispiele:** ein Café „Zum Steigungsdreieck“, ein Wegweiser „Unendlich → nächste Kreuzung rechts“, ein Bürgermeister, der jede Rede mit „Im Ursprung beginnt alles“ eröffnet (konkrete Namen **offen**).
 - Gleiche Spielregeln wie in Zahlenheim und Termstadt: gewaltfrei, keine Zeitlimits, keine Schnellreise (N58), konstante Tagesbeleuchtung (N19), Weltenwechsel über die Weltenauswahl (N22).
 
-### 1.1 Was die Leute erzählen (EZ-3, 25.12.2026, Textabnahme offen)
+### 1.1 Was die Leute erzählen (EZ-3, 25.12.2026, Texte abgenommen, AW-F1)
 - **Achsentag:** Die Stadt feiert den Achsenstein, den Klara Lot vor langer Zeit als Nullpunkt gesetzt hat (`docs/welten/ERZAEHLGERUEST.md`). Deshalb sind Jahrmarkt, Markt, Traubenfest, Theater und Fußballspiel am selben Tag.
 - **Der Burgtorschlüssel** fehlt seit hundertundeinem Jahr. Die Leute am Jahrmarkt streiten darüber, im Park wird ein Stück dazu geprobt, am Achsenstein klappert etwas, in Kirche und Bibliothek gibt es Belege. Die Auflösung erzählt die Führung im Burghof: Die Burgvögtin ließ ihn in den Achsenstein mauern und das Schloss ausbauen.
 - **Sechs Türen mit Aufgaben statt Schlüsseln** (die Rätselorte) stammen ebenfalls von der Burgvögtin.

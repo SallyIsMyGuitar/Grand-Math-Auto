@@ -687,7 +687,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | TO-E2 | Auftrag des Game Directors vom 25.12.2026: „überarbeite die musik, sie soll hochwertiger klingen, streng dich richtig an! sie soll sich an gta san andreas orientieren“. | Gelesen als Stilvorgabe (Autoradio der 90er an der Westküste, je Sender ein eigener Stil). Melodien, Texte und Aufnahmen aus dem Spiel oder anderen Werken werden nicht verwendet (Z53). |
 | TO-3 | Musik neu geschrieben und Klangerzeugung ersetzt, **abgenommen am 25.12.2026** (Game Director: „Passt so“). **Von Claude entschieden:** Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk; Stereo mit 32 kHz; Berechnung in einem Worker. Die Stücke aus TO-2 sind ersetzt, das Verhalten (Schalter, Pause bei Aufgaben) bleibt. | `src/ton/partituren.ts`, `src/ton/klangerzeuger.ts`, `src/ton/mischpult.ts` |
 | TO-E3 | Auftrag des Game Directors vom 25.12.2026: „verbessere die Soundeffekte, die müssen sehr gut sein, streng dich an“. | Offene Entscheidungen trifft Claude („Triff offene Entscheidungen“). |
-| TO-4 | Geräusche neu geschrieben und Ortsgeräusche (Z60) umgesetzt, **zur Abnahme**. **Von Claude entschieden:** weiterhin alles im Browser berechnet, in einem Worker (Z53); mehrere Fassungen je Klang, nie dieselbe zweimal hintereinander; Lautstärke und Seite nach Entfernung und Richtung; Nachhall in Innenräumen; die Musik tritt bei großen Erfolgsklängen kurz zurück; bei mehreren gleichzeitigen Erfolgsmeldungen klingt nur die ranghöchste; Spielmechaniken lösen Klänge über `core.klang` aus. Unverändert: kein Klang für falsche Antworten (K-K), Ruhe bei Aufgaben, Dialogen und Menü (Z66). | `src/ton/`, `WORLD_ZAHLENHEIM.md` 15 |
+| TO-4 | Geräusche neu geschrieben und Ortsgeräusche (Z60) umgesetzt, **abgenommen am 25.12.2026 (AW-F1)**. **Von Claude entschieden:** weiterhin alles im Browser berechnet, in einem Worker (Z53); mehrere Fassungen je Klang, nie dieselbe zweimal hintereinander; Lautstärke und Seite nach Entfernung und Richtung; Nachhall in Innenräumen; die Musik tritt bei großen Erfolgsklängen kurz zurück; bei mehreren gleichzeitigen Erfolgsmeldungen klingt nur die ranghöchste; Spielmechaniken lösen Klänge über `core.klang` aus. Unverändert: kein Klang für falsche Antworten (K-K), Ruhe bei Aufgaben, Dialogen und Menü (Z66). | `src/ton/`, `WORLD_ZAHLENHEIM.md` 15 |
 | TO-5 | Auftrag des Game Directors vom 25.12.2026: „Der Ton soll standardmäßig aus sein.“ Ersetzt die Vorgabe „an“ aus TO-1 und TO-2. **Von Claude entschieden:** gilt für Musik und Geräusche; eine im Tab bereits gespeicherte Wahl bleibt gültig; ausgeschaltet wird weder ein AudioContext angelegt noch etwas berechnet. | `src/ton/einstellungen.ts` |
 
 ## Effizienz (EF, 24.12.2026, Game Director)
@@ -735,7 +735,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 ## Ankleidezimmer (KS, 25.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
-| KS-A1 | Auftrag des Game Directors vom 25.12.2026: das Menü ausbauen, in dem man seine Figur individualisiert; „entscheide alles du, überrasche mich“, optisch passend zum Spiel. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
+| KS-A1 | Auftrag des Game Directors vom 25.12.2026: das Menü ausbauen, in dem man seine Figur individualisiert; „entscheide alles du, überrasche mich“, optisch passend zum Spiel. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Rückmeldung des Game Directors am 25.12.2026 nach der Veröffentlichung: „Ist super geworden!“ | – |
 | KS-E1 | Zubehör über die Grundfigur (FA-E1) hinaus: Kopf, Brille, Muster, Hals, Rücken, Hosenschnitt und eine gemeinsame Zubehörfarbe. Gezeichnet im glatten Stil mit Palette v2; Oberteilfarben bleiben der Spielfigur vorbehalten. | `src/scenes/glatt/figurZubehoer.ts` |
 | KS-E2 | Elf besondere Teile werden durch Fortschritt freigespielt, der Rest ist sofort frei. Reine Zierde, keine Fähigkeiten (N24 gilt weiter). Abgeleitet statt gespeichert; verschlossene Teile kann man kurz anprobieren. | `src/progress/kleidung.ts` |
 | KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
@@ -747,7 +747,7 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 |---|---|---|
 | BS-A2 | Auftrag des Game Directors vom 25.12.2026: „Baue in den Spielwelten 2, 3 und 4 weiter motivierende Spielmechaniken ein, ähnlich dem Zeitfahren in Spielwelt 1“, offene Entscheidungen an Claude delegiert. | je Welt ein eigenes Paket |
 | BS-E2 | **Von Claude entschieden:** Jede Welt bekommt etwas Eigenes: Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit, Wurzelburg Rennen gegen Computergegner. Regeln wie in BS-E1: freiwillig, keine XP, Medaillen, Freischaltung ab 400, 1 000 und 2 200 XP; Bestleistungen nur für die Sitzung. | `src/belohnung/spielart.ts`, `docs/spiel/BELOHNUNGSSPIELE.md` 7 |
-| BS-E3 | **Von Claude entschieden, Abnahme offen (Achsenburg):** drei Spiele, Platz 4 im Spielstandscode bleibt frei. Ballonjagd zu Fuß, Traubenlese mit freier Route, Hütchenkurs mit Strafsekunden. Medaillengrenzen aus Testfahrten auf der echten Karte ohne Verkehr abgeleitet (Gold etwa ein Viertel über der Testzeit bzw. unter der Testpunktzahl). | `src/belohnung/achsenburg/`, `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
+| BS-E3 | **Von Claude entschieden, abgenommen am 25.12.2026 (AW-F1):** drei Spiele, Platz 4 im Spielstandscode bleibt frei. Ballonjagd zu Fuß, Traubenlese mit freier Route, Hütchenkurs mit Strafsekunden. Medaillengrenzen aus Testfahrten auf der echten Karte ohne Verkehr abgeleitet (Gold etwa ein Viertel über der Testzeit bzw. unter der Testpunktzahl). | `src/belohnung/achsenburg/`, `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
 
 ## Kurierfahrten in Termstadt (TK, 25.12.2026, Game Director)
 | ID | Entscheidung | Folge |
@@ -764,18 +764,18 @@ Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 weitere moti
 | WR-A1 | Wurzelburg bekommt Rennen gegen Computergegner (Wertung nach Platz) und eine Verfolgung; Termstadt Kurierfahrten, Achsenburg Sammeln und Geschicklichkeit | umgesetzt |
 | WR-A2 | Gegner stoßen nie mit der Spielfigur zusammen, sie weichen aus; keine Schäden, keine Ranglisten (N89) | umgesetzt |
 | WR-A3 | Der Verkehr ruht und ist unsichtbar, solange ein Rennen oder die Gespensterjagd läuft; er kehrt erst zurück, wenn kein Fahrzeug auf der Spielfigur stünde | umgesetzt |
-| WR-A4 | Freischaltung wie in Zahlenheim bei 400, 1 000 und 2 200 XP; Tempo der Gegner und Zeitmarken vorläufig bis zum iPad-Test | umgesetzt |
+| WR-A4 | Freischaltung wie in Zahlenheim bei 400, 1 000 und 2 200 XP; Tempo der Gegner und Zeitmarken abgenommen am 25.12.2026 (AW-F1) | umgesetzt |
 
 ## Mehr begehbare Gebäude in Achsenburg und Wurzelburg (GO, 25.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
-| GO-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen, Merge dann und deploye“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme der Texte und Aufträge offen. | Pakete GO-1, GO-2 |
+| GO-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen, Merge dann und deploye“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Texte und Aufträge abgenommen am 25.12.2026 (AW-F1). | Pakete GO-1, GO-2 |
 | GO-E1 | Nicht jedes Haus wird begehbar, sondern je Stadt 13 Betriebe und 9 bis 10 Wohnhäuser, verteilt auf alle Stadtteile mit Häuserblöcken. Begehbare Häuser tragen ein Schild, alle anderen bleiben Kulisse. | `orteBetriebe34.ts`, `haeuserAchsenburg.ts`, `haeuserWurzelburg.ts` |
 | GO-E2 | Betriebe haben eine Person mit Auftrag (vorhandene Familien, Niveau 1, kein Stern) und einen Gast, Wohnhäuser nur Gespräche. | `docs/welten/GEBAEUDE_INNENRAEUME.md` GO |
 | GO-E3 | Die neuen Räume sind von Anfang an offen, zählen für kein Abzeichen und stehen nicht im Spielstand. Der Spielstandscode bleibt unverändert. | – |
 
 ## Gespräche in Achsenburg (25.12.2026, EZ-3)
-Auftrag des Game Directors vom 25.12.2026: alle gesprochenen Texte überarbeiten, eine stimmige Welt erzählen, jede Person ansprechbar machen; offene Entscheidungen trifft Claude. Grundlage: `docs/welten/ERZAEHLGERUEST.md`. **Textabnahme offen.**
+Auftrag des Game Directors vom 25.12.2026: alle gesprochenen Texte überarbeiten, eine stimmige Welt erzählen, jede Person ansprechbar machen; offene Entscheidungen trifft Claude. Grundlage: `docs/welten/ERZAEHLGERUEST.md`. **Texte abgenommen am 25.12.2026 (AW-F1).**
 
 | ID | Entscheidung | Ort |
 |---|---|---|
@@ -786,7 +786,7 @@ Auftrag des Game Directors vom 25.12.2026: alle gesprochenen Texte überarbeiten
 ## Sprechende Figuren (EZ, 25.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
-| EZ-A1 | Auftrag des Game Directors vom 25.12.2026: gesprochene Texte aller NPCs überarbeiten, stimmige Welt und Geschichten, jeder NPC ansprechbar, mit Hinweisen zu Lehrkräften und Orten, Spielmechanik und Welt; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Textabnahme offen. | `docs/welten/ERZAEHLGERUEST.md` |
+| EZ-A1 | Auftrag des Game Directors vom 25.12.2026: gesprochene Texte aller NPCs überarbeiten, stimmige Welt und Geschichten, jeder NPC ansprechbar, mit Hinweisen zu Lehrkräften und Orten, Spielmechanik und Welt; „Triff offene Entscheidungen“. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Texte abgenommen am 25.12.2026 (AW-F1). | `docs/welten/ERZAEHLGERUEST.md` |
 | EZ-E1 | Roter Faden aller Welten ist die Stadtsage der erfundenen Landvermesserin Klara Lot. Kein Auftrag, keine Belohnung, keine Pflicht; N07 und N34 gelten weiter. | Erzählgerüst Abschnitt 1 |
 | EZ-E2 | **Ändert IM-3, TB-1 und AL-1:** Personengruppen und Personen mit festem Platz sind ansprechbar. Lehrkräfte, Aufträge und Fahrzeuge haben bei ähnlichem Abstand Vorrang. | `src/game/core.ts` |
 | EZ-E3 | **Ersetzt L-E13** (40 feste Sätze): je Welt eigene Rollen mit mehreren Sätzen. Hinweise nennen nur, was noch nicht gefunden ist; sie werden per Test gegen die Kartendaten geprüft. Der Gesprächsstand gilt nur für die Sitzung. | `src/characters/gespraeche/`, `tests/unit/gespraeche.test.ts` |
@@ -800,7 +800,7 @@ Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine 
 
 | ID | Entscheidung | Folge |
 |---|---|---|
-| EZ-W4-1 | **Von Claude entschieden, Textabnahme offen:** Wurzelburg bereitet das Waldfest vor (schon in der Begebenheit `wb-brief` erwähnt). Die Alte Wurzel bekommt ihren 256. Jahresring; 256 = 16² passt zum Stoff der Welt und zu Klara Lots „jungem Baum“. Das Fest bleibt Vorbereitung und findet im Spiel nicht statt. | `gespraeche/wurzelburg.ts`, `orteWelten.ts` |
+| EZ-W4-1 | **Von Claude entschieden, Texte abgenommen am 25.12.2026 (AW-F1):** Wurzelburg bereitet das Waldfest vor (schon in der Begebenheit `wb-brief` erwähnt). Die Alte Wurzel bekommt ihren 256. Jahresring; 256 = 16² passt zum Stoff der Welt und zu Klara Lots „jungem Baum“. Das Fest bleibt Vorbereitung und findet im Spiel nicht statt. | `gespraeche/wurzelburg.ts`, `orteWelten.ts` |
 | EZ-W4-2 | **Von Claude entschieden:** Geschichten über mehrere Personen (Kurbel, Ruderboot, Festkuchen, Festboot) lösen sich nur im Gespräch, ohne Auftrag und ohne Spielstand. Aufträge, Szenen und Aufgabenfamilien der Personen sind unverändert; geändert sind nur Begrüßungen. | – |
 | EZ-W4-3 | **Von Claude entschieden:** Gemalte Personen werden über ihren Platz ansprechbar (`gemalt` in `STATISTEN`), ohne zusätzliche Figur und ohne zusätzliches Hindernis. Nicht ansprechbar bleiben Personen im Festzelt, auf Booten und in Fahrgeschäften. | `statistenWurzelburg.ts` |
 
@@ -812,7 +812,7 @@ Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine 
 | HB-E2 | Betriebe haben eine Person mit Auftrag aus vorhandenen Familien auf Niveau 1, ohne Stern (wie G-E4); in Termstadt je eine Familie der Jgst. 5/6 und der Jgst. 7 (AT-E5). Wohnhäuser haben nur Gespräche. | `src/missions/npcRecipes.ts`, `src/missions/szenen/katalogHaeuser.ts` |
 | HB-E3 | Die Häuser stehen nicht im Spielstandscode und zählen für kein Abzeichen. | `src/interiors/haeuser.ts` |
 | HB-E4 | Mehrere Häuser dürfen dieselbe Einrichtung mit anderem Farbton nutzen; die Regel „jeder Raum ein eigenes Design“ (IR-1) gilt weiter für die übrigen Räume. | `src/interiors/roomsHaeuser.ts` |
-| HB-E5 | Texte folgen dem Erzählgerüst (EZ-1): höchstens 170 Zeichen, Hinweise passen zur Karte, eine Geschichte je Welt (goldene Null, hölzernes x). Texte und Aufgabenrahmen sind vorläufig bis zur Abnahme durch den Game Director. | `tests/unit/haeuser.test.ts` |
+| HB-E5 | Texte folgen dem Erzählgerüst (EZ-1): höchstens 170 Zeichen, Hinweise passen zur Karte, eine Geschichte je Welt (goldene Null, hölzernes x). Texte und Aufgabenrahmen abgenommen am 25.12.2026 (AW-F1). | `tests/unit/haeuser.test.ts` |
 
 ## Symbol für Browser-Tab und Homebildschirm (IC-1, 25.12.2026)
 Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claude übertragen.
@@ -822,3 +822,8 @@ Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claud
 | IC-E1 | Motiv: Comic-Collage in drei Feldern (Spielfigur, Stadt mit π-Sonne, rotes Auto) mit dicken Konturen und „GMA“ in Blockschrift. Der Game Director hat den ersten Entwurf (Auto zwischen Rechentasten) abgelehnt und eine Anlehnung an die Symbole der GTA-Reihe gewünscht. Übernommen ist nur die Stilrichtung; Figuren, Buchstaben und Bilder sind eigene Zeichnungen, ohne fremde Logos, Schriften oder Vorlagen (GR-08, GR-15). | `art/symbol/symbol.svg` |
 | IC-E2 | Im Tab eine vereinfachte Fassung nur mit dem „M“, weil die Collage bei 16 Pixeln nicht lesbar wäre. | `art/symbol/favicon.svg` |
 | IC-E3 | Kein Web-App-Manifest: Für das Symbol am iPad ist es nicht nötig, und das Verhalten vom Homebildschirm gestarteter Seiten (Spielstand, Links auf die Rechtsseiten) soll unverändert bleiben. | `scripts/viteSymbole.ts` |
+
+## Abnahme des Ausbaus vom 25.12.2026 (AW)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AW-F1 | Game Director am 25.12.2026, 15:37 UTC: „Alles abgenommen“, als Antwort auf die Liste „Texte und Aufträge: vier Gesprächs- und zwei Gebäude-Threads; am iPad ausprobieren: Soundeffekte, Spiele in Achsenburg und Wurzelburg, Icon“. Abgenommen sind damit die Texte der sprechenden Figuren (EZ-2, EZ-T, EZ-3, EZ-4), Texte und Aufträge der neuen Gebäude (HB-1, GO-1, GO-2), die Geräusche (TO-4), die Belohnungsspiele in Achsenburg (BS-E3) und Wurzelburg (WR) mit ihren Wertungsgrenzen und das Symbol (IC-1). Nicht genannt und weiter offen: Kurierfahrten in Termstadt (TK-1). Der Status der Kompetenzen in `CURRICULUM*.md` ändert sich dadurch nicht. | `TASKS.md` |

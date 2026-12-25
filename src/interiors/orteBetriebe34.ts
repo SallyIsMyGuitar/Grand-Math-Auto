@@ -1,7 +1,7 @@
 // Weitere Betriebe in Achsenburg und Wurzelburg (GO-1): Häuser aus den Häuserblöcken, die vorher nur Kulisse waren.
 // Zeilenformat und Regeln wie in `orteWelten.ts`; die Karten geben denselben Häusern mit `widme` Schild und Bauart.
-// Alle Personen und Betriebe sind fiktiv (N05). Texte und Zusammenstellung sind vorläufig bis zur Abnahme durch den Game
-// Director. Die Hauptperson hat einen Auftrag; die Gäste geben Hinweise auf Lehrkräfte und Orte oder erklären eine Spielregel.
+// Alle Personen und Betriebe sind fiktiv (N05). Texte und Zusammenstellung abgenommen (AW-F1). Die Hauptperson hat einen Auftrag;
+// die Gäste geben Hinweise auf Lehrkräfte und Orte oder erklären eine Spielregel.
 //
 // Zeile: Kurzname=Haus | Beschriftung | Raum | Türseite | Person: Begrüßung | Gast: Gesprächstext | Auftragstitel | Szene | Familien
 

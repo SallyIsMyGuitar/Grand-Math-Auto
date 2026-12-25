@@ -2,7 +2,7 @@ import { HAEUSER_WEITERE_ZAHLENHEIM } from './haeuser';
 import type { WeltGespraeche } from './typen';
 
 /**
- * EZ-2 – Gespräche in Zahlenheim (Erzählgerüst: docs/welten/ERZAEHLGERUEST.md, Textabnahme offen). Die Stadt bereitet ihr
+ * EZ-2 – Gespräche in Zahlenheim (Erzählgerüst: docs/welten/ERZAEHLGERUEST.md, Texte abgenommen AW-F1). Die Stadt bereitet ihr
  * Stadtfest vor. Kleine Geschichten über mehrere Personen: das Plakat mit dem Druckfehler, Kater Kasimir mit den vielen
  * Namen, der gestreifte Schal, das nächtliche Klappern am Bahndamm, das Derby gegen Termstadt und Klara Lots Grenzstein.
  */

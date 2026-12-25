@@ -691,7 +691,7 @@ export const weltMissionRecipes: readonly MissionRecipe[] = ORTE_WELTEN.map((o) 
   awardsStar: false,
 }));
 
-/** HB-1: Aufträge der kleinen Betriebe (`interiors/haeuser.ts`), angeboten mit vorläufigen Texten (wie GZ-E4). Kein Stern (G-E4). */
+/** HB-1: Aufträge der kleinen Betriebe (`interiors/haeuser.ts`), angeboten, Texte abgenommen (AW-F1). Kein Stern (G-E4). */
 export const haeuserMissionRecipes: readonly MissionRecipe[] = HAEUSER.flatMap((h) => {
   const a = h.auftrag;
   if (a === undefined) return [];

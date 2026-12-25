@@ -1,6 +1,6 @@
 // GO-2: Wohnhäuser in Wurzelburg zum Besuchen (nur Gespräche). Die Leute bereiten das Waldfest zum 256. Jahresring der Alten
 // Wurzel vor (roter Faden der Welt, `characters/saetze/wurzelburg.ts`), geben Hinweise auf Orte und Lehrkräfte oder erklären
-// eine Spielregel. Texte vorläufig bis zur Abnahme durch den Game Director.
+// eine Spielregel. Texte abgenommen (AW-F1).
 import type { HausSpec } from './haeuser';
 
 export const HAEUSER_WURZELBURG: readonly HausSpec[] = [

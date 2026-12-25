@@ -194,7 +194,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
   // durch den Game Director (G-F1).
   ...npcMissionRecipes,
   ...weltMissionRecipes,
-  // HB-1: kleine Betriebe mit vorläufigen Auftragstexten.
+  // HB-1: kleine Betriebe, Auftragstexte abgenommen (AW-F1).
   ...haeuserMissionRecipes,
   // Lehrkräfte in Achsenburg und Wurzelburg, Stufen 1 bis 3 (W34-E1).
   ...welten34MissionRecipes,
