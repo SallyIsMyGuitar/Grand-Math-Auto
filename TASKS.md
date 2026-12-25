@@ -11,7 +11,7 @@ Stand: 24.12.2026
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `docs/mathe/CURRICULUM_SOURCES.md` |
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `docs/spiel/SPIELSYSTEM.md` |
 | Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
-| Figurenauswahl | Farbpalette und neue Frisur „Stacheln“ abnehmen | `docs/spiel/SPIELSYSTEM.md` 9b, `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` |
+| Figurenauswahl | Farbpalette und Frisur „Stacheln“ sowie Zubehör, Looks und Bedingungen zum Freispielen (KS-1) abnehmen, auf dem iPad ansehen | `docs/spiel/SPIELSYSTEM.md` 9b, `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 
@@ -44,7 +44,7 @@ Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_
 | Abnahme TB-6 | Termstadt: Fischmarkt, Containerhof, Werkhof und Ritterlager ansehen | `docs/welten/LEBENDIGE_WELT.md` 16.6 |
 | Abnahme TB-7 | Termstadt: Bildrate am Volksfest und an der Kirmes auf dem iPad | `docs/welten/LEBENDIGE_WELT.md` 16.7 |
 | iPad-Prüfung TO-1 | Abgenommen am 25.12.2026; noch offen: Geräusche am iPad anhören (Lautstärke, Stummschaltung, Ton nach Bildschirmsperre) | `DECISIONS.md` TO-1 |
-| iPad-Prüfung TO-2 | Abgenommen am 25.12.2026; noch offen: Musik am iPad anhören: Lautstärke im Vergleich zu den Geräuschen, Wechsel zwischen den Welten, Übergang am Stückende | `DECISIONS.md` TO-2 |
+| Abnahme TO-3 | Neue Musik am iPad anhören: Klang der fünf Stücke, Wartezeit bis zum Einsatz, Lautstärke im Vergleich zu den Geräuschen, Wechsel zwischen den Welten, Übergang am Stückende | `DECISIONS.md` TO-3 |
 | Ortsgeräusche | Zug, Traktor, Wasser, Marktplatz und Verkehr haben noch keinen Ton (Z60) | `docs/welten/WORLD_ZAHLENHEIM.md` 15 |
 
 ## Welt 2 Termstadt
@@ -58,7 +58,6 @@ Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Abnahme Achsenburg und Wurzelburg | Rundgang des Game Directors (Karten, Räume, Orte, Begrüßungen; Aufträge und Spezialmissionen sind abgenommen, LA-F1) | `DECISIONS.md` W34-A3, W34-S2, `docs/pruefung/PRUEFVORLAGE_WELTEN34.md` |
-| Porträts der zwölf neuen Lehrkräfte (optional) | Freigegeben (PP-F1); schönere Fassungen nach den Prompts können einzeln folgen | `docs/portraets/im5-portraet-prompts.md` |
 
 ## Organisation und Datenschutz
 | Punkt | Worum es geht | Verweis |

@@ -18,7 +18,8 @@ import {
   type TeacherId,
 } from './welten';
 import { WELT_IDS, type WeltId } from '../world/welten';
-import { gleicheFigur, gueltigeFigur, type FigurWahl } from './figur';
+import { gleicheFigur, gueltigeFigur, normaleFigur, type FigurWahl } from './figur';
+import { figurFrei } from './kleidung';
 
 /**
  * BE-4: die sechs kleinen Begebenheiten in Codereihenfolge (Bits 84–89 der Codeversion 3). IDs aus
@@ -335,10 +336,10 @@ export function recordMedal(state: ProgressState, id: BelohnungsId, medaille: Me
   return finish(state, next, [event]);
 }
 
-/** FA-1: Aussehen der Spielfigur setzen (keine XP, keine Ereignisse). Ungültige Auswahl: nichts. */
+/** FA-1: Aussehen der Spielfigur setzen (keine XP, keine Ereignisse). Ungültige Auswahl oder nicht freigespielte Teile (KS-1): nichts. */
 export function setFigur(state: ProgressState, figur: FigurWahl): ProgressChange {
-  if (!gueltigeFigur(figur) || (state.figur && gleicheFigur(state.figur, figur))) return { state, events: [] };
-  return { state: { ...state, figur: { ...figur } }, events: [] };
+  if (!gueltigeFigur(figur) || !figurFrei(state, figur) || (state.figur && gleicheFigur(state.figur, figur))) return { state, events: [] };
+  return { state: { ...state, figur: normaleFigur(figur) }, events: [] };
 }
 
 /** Fortschritt ohne Figur; „neues Spiel“ (Tutorial, Figurenauswahl) heißt: nichts erreicht, Aussehen egal. */

@@ -1,3 +1,4 @@
+import { ZUSATZFAHRZEUGE } from '../fahrzeuge';
 import type { WorldSpecV2 } from '../../spec/types';
 import { MapKit } from '../zahlenheim/kit';
 import { addAusstattung } from './ausstattung';
@@ -30,6 +31,7 @@ export function buildTermstadtSpec(): WorldSpecV2 {
   k.places.push(...placesFuer('termstadt'));
   // Ausstattung zuletzt: Sie weicht allen übrigen Kartenteilen aus.
   addAusstattung(k, TERMSTADT_WIDTH, TERMSTADT_HEIGHT);
+  k.vehicles.push(...ZUSATZFAHRZEUGE.termstadt);
   return k.toSpec({
     id: 'termstadt',
     displayName: 'Termstadt',

@@ -438,6 +438,14 @@ Umsetzung durch Claude nach eigener Prüfung gegen den LehrplanPLUS Realschule, 
 | PP-1 | Umsetzung, abgenommen (PP-F1): zwölf skriptgezeichnete Porträts (128 × 128, Palette v2, Hintergrund S4/S3 wie O-5) nach dem Aussehen der Spielfiguren. Endung `_v0` kennzeichnet Platzhalter; für sie gilt die Mindestzahl von 16 Farben nicht. Endgültige Porträts kommen als `_v1`. Die Porträtreihe der Weltenauswahl zeigt weiter nur die acht Lehrkräfte Zahlenheims. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts` |
 | PP-F1 | Der Game Director hat die zwölf Porträts am 23.12.2026 anhand der Übersicht für Version 1.0 freigegeben („passt“). Endgültige Bilder nach IM-5 können später jederzeit einzeln folgen, sie sind keine Voraussetzung für 1.0. | `RELEASE_CHECKLISTE.md`, `TASKS.md` |
 
+## Lehrkraftporträts vereinheitlichen (LP, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| LP-A1 | Auftrag des Game Directors vom 25.12.2026: „passe alles bilder der lehrkräfte an. auch in welt 1 sollen sie im stil der anderen welten sein. am startbildschirm sollen die lehrkäfte auch bei den anderen welten zu sehen sein, die gefundenen in farbe die noch unbekannten ausgegraut“. | Ersetzt die Porträts aus O-5 und R-08 im Spiel; ändert die Porträtreihe aus WA-1 |
+| LP-1 | Umsetzung, abgenommen (LP-F1): Die acht Porträts aus Zahlenheim sind im Stil von PP-1 neu gezeichnet (`_v2`). Haar, Brille, Kleidung und Kennzeichen folgen den bisherigen Porträts, damit die Personen erkennbar bleiben. Die zwölf Porträts der Welten 2 bis 4 sind unverändert. Die Fassungen `_v1` bleiben als Quellen im Repository, werden aber nicht mehr ausgeliefert. Damit entfällt der Weg über einzelne ChatGPT-Bilder (IM-5), solange der Game Director nichts anderes entscheidet. | `scripts/portraet-platzhalter.mjs`, `src/ui/portraits.ts`, `seiten.ts` |
+| LP-2 | Umsetzung, abgenommen (LP-F1): Jede Weltkarte der Startseite zeigt die Porträts ihrer Lehrkräfte (8, 12, 16, 20) und „x von y Lehrkräften gefunden“. Gefunden heißt wie im Abenteuerbuch: in dieser Welt angesprochen. Wer in mehreren Welten auftritt, wird je Welt einzeln gezählt. Der Stand folgt der Sitzung und einem geladenen Code. | `weltenauswahl.ts`, `styles.css` |
+| LP-F1 | Game Director am 25.12.2026: „ich gebe alles frei. überwache den merge und deploye anschließend“. Die acht Porträts und die Startseite sind damit gestalterisch abgenommen, der Merge von #208 ist freigegeben. | #208 |
+
 ## Spielstandssicherung (22.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
@@ -675,6 +683,8 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | TO-1 | Geräusche umgesetzt, **abgenommen am 25.12.2026** (Game Director: „alles abgenommen“; Prüfung am iPad noch offen). **Von Claude entschieden:** Alle Geräusche werden im Browser berechnet (keine Klangdateien, keine fremden Aufnahmen, keine Ladezeit). Vorgabe an, Schalter auf dem Startbildschirm und im Menü, Einstellung im `sessionStorage` des Tabs. Kein Klang für falsche Antworten (K-K). Bei offenen Aufgaben, Dialogen und im Menü sind Schritte, Motor und Vögel still (Z66, K-K). Phasers Tonmanager bleibt aus (ZH-R08). | `src/ton/`, `WORLD_ZAHLENHEIM.md` 15 |
 | TO-E1 | Entscheidung des Game Directors vom 25.12.2026 per Karte: „Eigene Musik von Claude“ statt der mit Suno erzeugten Stücke. | Grund: Die Lieder entstanden im kostenlosen Suno-Tarif, der nur persönliche, nicht kommerzielle Nutzung erlaubt; das Spiel ist öffentlich. Kein Suno-Stück liegt im Repository. |
 | TO-2 | Musik umgesetzt, **abgenommen am 25.12.2026** (Game Director: „alles abgenommen“; Prüfung am iPad noch offen): Titelstück auf dem Startbildschirm und ein Stück je Welt, von Claude als Noten geschrieben und im Browser berechnet (keine Dateien, keine Aufnahmen). **Von Claude entschieden:** eigener Schalter „Musik“, Vorgabe an; während der Aufgaben schweigt die Musik (Z66) und läuft danach an derselben Stelle weiter. | `src/ton/partituren.ts`, `src/ton/musik.ts` |
+| TO-E2 | Auftrag des Game Directors vom 25.12.2026: „überarbeite die musik, sie soll hochwertiger klingen, streng dich richtig an! sie soll sich an gta san andreas orientieren“. | Gelesen als Stilvorgabe (Autoradio der 90er an der Westküste, je Sender ein eigener Stil). Melodien, Texte und Aufnahmen aus dem Spiel oder anderen Werken werden nicht verwendet (Z53). |
+| TO-3 | Musik neu geschrieben und Klangerzeugung ersetzt, **zur Abnahme**. **Von Claude entschieden:** Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk; Stereo mit 32 kHz; Berechnung in einem Worker. Die Stücke aus TO-2 sind ersetzt, das Verhalten (Schalter, Pause bei Aufgaben) bleibt. | `src/ton/partituren.ts`, `src/ton/klangerzeuger.ts`, `src/ton/mischpult.ts` |
 
 ## Effizienz (EF, 24.12.2026, Game Director)
 | ID | Entscheidung | Folge |
@@ -705,7 +715,25 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | BU-5 | **Umgesetzt, fachlich abgenommen (BU-F1):** Rückwärts rechnen und Alltag, Familien `M05-RUE-01`, `M05-ALT-01`, `M06-ALT-01` und `M07-RUE-01` mit 16 Varianten. Uhrzeiten werden in zwei Feldern (Stunden, Minuten) eingegeben. Auf Stufe 3 in Zahlenheim gelten `kontostand-am-anfang`, `spaetestens-losgehen` und `rabatt-auf-rabatt` als vernetzend. | `buchabgleich/rueckwaerts.ts`, `stufenRecipes.ts`, `zusatzAufgaben.ts` |
 | BU-F1 | Game Director am 25.12.2026 zu den offenen Vorlagen: „alles abgenommen“. Fachlich abgenommen sind damit die 71 Varianten der 13 neuen Familien aus der Prüfvorlage (BU-1 bis BU-5) und die Korrekturen BU-E2. Der Status der Kompetenzen in den Lehrplandateien ändert sich dadurch nicht. | Prüfvorlage `pruefvorlage-alle-pakete.pdf` |
 
+## Mehr Fahrzeuge in den Welten 2 bis 4 (FZ-2, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| FZ-A2 | Auftrag des Game Directors vom 25.12.2026: in den Welten 2, 3 und 4 noch mehr Fahrzeuge verteilen, weitere Fahrzeugtypen erzeugen, „je höher die Spielwelt, desto mehr Typen“. Skizze vorgelegt, per Entscheidungskarte „Go, wie skizziert“. | Paket FZ-2 |
+| FZ-E3 | Arten je Welt 5, 8, 11, 15; jede Welt behält die Arten der vorigen. Im Verkehr 20, 32, 40, 48 Fahrzeuge, fahrbar 16, 26, 30, 34. Verkehrsfahrzeuge bleiben nicht einsteigbar (L-E3). Kein Feuerwehrauto, weil Rot der Spielfigur vorbehalten bleibt. | `VERKEHR_ANZAHL`, `VERKEHRSMISCHUNG`, `src/world/maps/fahrzeuge.ts` |
+
+**Technische Festlegungen in FZ-2 (keine Konzeptänderung):** Die Zusatzfahrzeuge werden nach der Ausstattung angehängt, dadurch bleiben alle übrigen Kartenteile unverändert. Texturen entstehen nur für Arten, die in der Welt vorkommen. Offene Fahrzeuge (Fahrrad, Motorroller, Cabrio, Quad) fahren nicht im Verkehr, weil auf ihnen nur die Spielfigur gezeichnet wird. Der Pixel-Stil (`?stil=pixel`) erhält keine neuen Atlasbilder. Fahrwerte sind vorläufig.
+
 ## Versionen nach Datum (VB, 25.12.2026, Game Director)
 | ID | Entscheidung | Folge |
 |---|---|---|
 | VB-1 | Auftrag des Game Directors: Versionen heißen `JJJJ.MM.TT`; bei mehreren Veröffentlichungen an einem Tag kommt `-a`, `-b`, `-c` … dazu. **Ersetzt ST-5** (`1.0.0-rc.1`, geplante Version 1.0.0). **Auslegung von Claude:** Die erste Veröffentlichung des Tages hat keinen Buchstaben, die zweite `-a`. Es zählen der Start des Pages-Laufs in deutscher Zeit und nur erfolgreiche Läufe. Builds ohne Veröffentlichung zeigen „Entwicklung“. Die erzeugten Abnahmevorschauen nennen keine Version mehr. | `scripts/spielversion.mjs`, `pages.yml`, `vite.config.ts`, `docs/betrieb/RELEASE_CHECKLISTE.md` |
+
+## Ankleidezimmer (KS, 25.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| KS-A1 | Auftrag des Game Directors vom 25.12.2026: das Menü ausbauen, in dem man seine Figur individualisiert; „entscheide alles du, überrasche mich“, optisch passend zum Spiel. Die folgenden Punkte hat Claude nach dieser Delegation entschieden; Abnahme offen. | – |
+| KS-E1 | Zubehör über die Grundfigur (FA-E1) hinaus: Kopf, Brille, Muster, Hals, Rücken, Hosenschnitt und eine gemeinsame Zubehörfarbe. Gezeichnet im glatten Stil mit Palette v2; Oberteilfarben bleiben der Spielfigur vorbehalten. | `src/scenes/glatt/figurZubehoer.ts` |
+| KS-E2 | Elf besondere Teile werden durch Fortschritt freigespielt, der Rest ist sofort frei. Reine Zierde, keine Fähigkeiten (N24 gilt weiter). Abgeleitet statt gespeichert; verschlossene Teile kann man kurz anprobieren. | `src/progress/kleidung.ts` |
+| KS-E3 | Zubehör steht im Spielstandscode, Version 5, im letzten freien Inhaltsbit (28 Bit). Figuren ohne Zubehör behalten ihren bisherigen Code, alle alten Codes bleiben gültig. Der Code wächst nur mit Zubehör (in Zahlenheim 32 statt 28 Zeichen). | `src/progress/code.ts` |
+| KS-E4 | Die Vorschau dreht sich nicht mehr von selbst; der Spiegel zeigt die Rückseite. Ändert FA-1. | `src/ui/ankleidezimmer.ts` |
+| KS-E5 | Die Spielertextur wächst von rund 0,9 auf 1,4 MB (Rand für Hüte und Flügel); weiterhin lebt genau eine. Ändert FA-E6. | `glattFiguren.ts` |

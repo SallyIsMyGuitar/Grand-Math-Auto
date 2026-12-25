@@ -1,6 +1,7 @@
 // GRAFIK-06 – Startbildschirm mit Weltenauswahl (Chromium und WebKit, Desktop und iPad-Emulation).
 import { expect, openGame, snap, test, waehleWelt1 } from '../helpers';
 import type { Page } from '@playwright/test';
+import { discoverTeacher, emptyProgress, encodeProgress } from '../../../src/progress';
 
 type Zustand = { sichtbar: boolean; schlaeft: boolean; laeuft: boolean; canvasAnzahl: number; hudVerborgen: boolean; szenen: number };
 const zustand = (page: Page): Promise<Zustand> => page.evaluate(() => (window as any).__gma.weltenauswahl() as Zustand);
@@ -96,18 +97,21 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
     }
     await expect(page.getByTestId('welt-1')).toContainText('Zahlenheim');
     await expect(page.getByTestId('welt-1')).toBeFocused();
-    // WA-1: Porträtreihe der acht Lehrkräfte nur auf Welt 1, alle Bilder geladen; Kartenbilder aus dem glatten Stil
-    const reihe = page.getByTestId('welt-1').getByTestId('wa-lehrkraefte');
-    await expect(reihe.locator('img')).toHaveCount(8);
-    await expect(page.getByTestId('wa-lehrkraefte')).toHaveCount(1);
-    await expect.poll(() => reihe.locator('img').evaluateAll((b) => b.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    // LP-2: Jede Karte zeigt die Lehrkräfte ihrer Welt, vor dem ersten Fund alle grau; alle Bilder geladen und innerhalb der Karte
+    for (const [id, anzahl] of [['welt-1', 8], ['welt-2', 12], ['welt-3', 16], ['welt-4', 20]] as const) {
+      const reihe = page.getByTestId(id).getByTestId('wa-lehrkraefte');
+      await expect(reihe.locator('img[data-gefunden="nein"]')).toHaveCount(anzahl);
+      await expect(reihe).toContainText(`0 von ${anzahl} Lehrkräften gefunden`);
+      await expect.poll(() => reihe.locator('img').evaluateAll((b) => b.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+      const rand = (await page.getByTestId(id).boundingBox())!;
+      const zeile = (await reihe.locator('.wa-portraets').boundingBox())!;
+      expect(zeile.x + zeile.width).toBeLessThanOrEqual(rand.x + rand.width);
+      expect(zeile.y + zeile.height).toBeLessThanOrEqual(rand.y + rand.height);
+    }
+    // Kartenbilder aus dem glatten Stil (WA-1)
     for (const n of [1, 2, 3, 4]) {
       expect(await page.locator(`.wa-bild-${n}`).evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/zh_start_welt-\d[^/]*\.webp/);
     }
-    // Ganze Porträtreihe innerhalb der Karte (überlappend, auch auf schmalen Karten)
-    const karte = (await page.getByTestId('welt-1').boundingBox())!;
-    const zeile = (await reihe.locator('.wa-portraets').boundingBox())!;
-    expect(zeile.x + zeile.width).toBeLessThanOrEqual(karte.x + karte.width);
     // Keine Spielinstanz, keine Simulation vor der Wahl
     await echtzeit(page, 400);
     await expect(page.locator('#game canvas')).toHaveCount(0);
@@ -119,6 +123,27 @@ test.describe('Startbildschirm und Weltenauswahl (GRAFIK-06)', () => {
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
     expect(errors).toEqual([]);
+  });
+
+  test('LP-2: gefundene Lehrkräfte sind farbig, unbekannte grau, je Welt getrennt; der Stand folgt dem Spielstand', async ({ page }) => {
+    let stand = emptyProgress();
+    for (const id of ['herr-ziffer', 'frau-zufall', 'termstadt-herr-ziffer', 'wurzelburg-frau-strahl']) stand = discoverTeacher(stand, id).state;
+    await page.goto('/');
+    await page.getByTestId('wa-laden-knopf').click();
+    await page.getByTestId('wa-laden-eingabe').fill(encodeProgress(stand));
+    await page.getByTestId('wa-laden-ok').click();
+    await expect(page.getByTestId('wa-laden-status')).toContainText('Spielstand geladen');
+    const erwartet = { 'welt-1': [2, 8], 'welt-2': [1, 12], 'welt-3': [0, 16], 'welt-4': [1, 20] } as const;
+    for (const [id, [gefunden, gesamt]] of Object.entries(erwartet)) {
+      const k = page.getByTestId(id);
+      await expect(k.locator('img[data-gefunden="ja"]')).toHaveCount(gefunden);
+      await expect(k.locator('img[data-gefunden="nein"]')).toHaveCount(gesamt - gefunden);
+      await expect(k).toContainText(`${gefunden} von ${gesamt} Lehrkräften gefunden`);
+      await expect(k).toHaveAttribute('aria-label', new RegExp(`${gefunden} von ${gesamt} Lehrkräften gefunden$`));
+    }
+    const filter = (id: string): Promise<string> => page.locator(`[data-lehrkraft="${id}"]`).evaluate((e) => getComputedStyle(e).filter);
+    expect(await filter('herr-ziffer')).toBe('none');
+    expect(await filter('achsenburg-herr-ziffer')).toContain('grayscale');
   });
 
   test('Welt 1 startet Karte 1 (Zahlenheim)', async ({ page }) => {

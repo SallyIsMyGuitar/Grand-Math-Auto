@@ -1,4 +1,4 @@
-import { CAR, VEHICLE_PARAMS, type VehicleKind } from '../entities/vehicle';
+import { CAR, VEHICLE_PARAMS } from '../entities/vehicle';
 import { createRandom, type RandomSource } from '../math/random';
 import type { Rect } from '../world/types';
 import {
@@ -6,6 +6,8 @@ import {
   TRAFFIC_ACCEL,
   TRAFFIC_BRAKE,
   TRAFFIC_CAR_COUNT,
+  VERKEHRSMISCHUNG,
+  type TrafficKind,
   TRAFFIC_CLASS_WEIGHT,
   TRAFFIC_DEADLOCK_AFTER,
   TRAFFIC_STOP_LINE_BACK,
@@ -74,11 +76,13 @@ export interface TrafficCar {
   waitingSince: number | null;
 }
 
-/** F-1: Fahrzeugarten im Verkehr. */
-export type TrafficKind = Exclude<VehicleKind, 'fahrrad'>;
-const TRAFFIC_KINDS: readonly TrafficKind[] = ['kleinwagen', 'lieferwagen', 'bus', 'traktor'];
+/** Höchstgeschwindigkeit je Art im Verkehr (px/s; vorläufig). Kleinwagen nur durch die Straßenklasse begrenzt. */
+export const TRAFFIC_KIND_MAX_SPEED: Readonly<Record<TrafficKind, number>> = {
+  kleinwagen: Infinity, lieferwagen: 130, bus: 110, traktor: 70,
+  taxi: Infinity, muellwagen: 90, kipplaster: 100, gelaendewagen: Infinity, wohnmobil: 105, holztransporter: 95, postauto: 125,
+};
 /** Längstes Verkehrsfahrzeug (Bus): Suchradius für Nachbarn. */
-const MAX_HALF = Math.max(...TRAFFIC_KINDS.map((k) => VEHICLE_PARAMS[k].length / 2));
+const MAX_HALF = Math.max(...(Object.keys(TRAFFIC_KIND_MAX_SPEED) as TrafficKind[]).map((k) => VEHICLE_PARAMS[k].length / 2));
 /** Kreise der Fahrzeugform (wie `collisionCircleOffsets`): Mitte und beide Enden. */
 function bodyOffsets(c: { half: number; halfW: number }): number[] {
   return [-(c.half - c.halfW), 0, c.half - c.halfW];
@@ -104,7 +108,7 @@ export class TrafficSim {
   private readonly rng: RandomSource;
   private time = 0;
 
-  constructor(readonly graph: LaneGraph, seed = 'zahlenheim-verkehr', count = TRAFFIC_CAR_COUNT) {
+  constructor(readonly graph: LaneGraph, seed = 'zahlenheim-verkehr', count = TRAFFIC_CAR_COUNT, private readonly mischung: readonly TrafficKind[] = VERKEHRSMISCHUNG.zahlenheim) {
     this.rng = createRandom(seed);
     ({ group: this.nodeGroup, controlled: this.groupControlled } = groupNodes(graph));
     this.groupHolder = this.groupControlled.map(() => null);
@@ -168,7 +172,7 @@ export class TrafficSim {
       attempts++;
       const lane = weightedPick(this.rng, lanes, weightOf);
       if (!lane) break;
-      const kind = trafficKind(this.cars.length);
+      const kind = this.mischung[this.cars.length % this.mischung.length]!;
       const half = VEHICLE_PARAMS[kind].length / 2;
       const s = half + this.rng.int(0, Math.max(0, Math.floor(lane.length - 2 * half)));
       const taken = used.get(lane.index) ?? [];
@@ -598,18 +602,3 @@ export interface ScanResult {
 }
 
 export type { Connector, Lane };
-
-/**
- * F-1 (vorläufig): Fahrzeugart je Verkehrsfahrzeug, deterministisch aus der Reihenfolge. Von 20 Fahrzeugen sind 2 Busse,
- * 3 Lieferwagen und 1 Traktor, die übrigen Kleinwagen.
- */
-export function trafficKind(index: number): TrafficKind {
-  const m = index % 20;
-  if (m === 4 || m === 14) return 'bus';
-  if (m === 2 || m === 9 || m === 17) return 'lieferwagen';
-  if (m === 11) return 'traktor';
-  return 'kleinwagen';
-}
-
-/** Höchstgeschwindigkeit je Art im Verkehr (px/s; vorläufig). Kleinwagen nur durch die Straßenklasse begrenzt. */
-export const TRAFFIC_KIND_MAX_SPEED: Readonly<Record<TrafficKind, number>> = { kleinwagen: Infinity, lieferwagen: 130, bus: 110, traktor: 70 };

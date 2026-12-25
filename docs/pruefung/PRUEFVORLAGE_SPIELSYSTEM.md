@@ -195,14 +195,16 @@ Aufgaben in Zugangsrätseln und Spezialmissionen bringen keine Aufgaben-XP, nur 
 
 - [ ] passt  - [ ] stattdessen Aufgaben-XP zusätzlich
 
-## E. Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026)
+## E. Figurenauswahl (FA-E1 bis FA-E6, KS-1)
 
 Auf einem echten iPad im Querformat prüfen (Welt 1 neu beginnen bzw. Menü → „Figur ändern“).
 
-- **Texte:** Titel „Wer bist du?“ bzw. „Figur ändern“; Hinweis „Stell dir deine Spielfigur zusammen. Du kannst sie später im Menü jederzeit ändern.“; Tasten „männlich“, „weiblich“, „Drehen“, „Laufen“, „Zufall“, „Abbrechen“, „Los geht's“ bzw. „Übernehmen“.
+- **Texte:** Titel „Wer bist du?“ bzw. „Figur ändern“; Hinweis „Du kannst deine Figur später im Menü jederzeit ändern.“; Reiter „Looks“, „Körper“, „Haare“, „Kopf“, „Oberteil“, „Hose“, „Extras“; Tasten „Drehen“, „Laufen“, „Rückgängig“, „Zufall“, „Abbrechen“, „Los geht's“ bzw. „Übernehmen“.
 - **Frisuren:** Schirmmütze, Kurz, Seitenscheitel, Stacheln (neu), Locken, Lang, Zopf, Dutt.
 - **Farben:** Haut dunkel, mittel, hell, sehr hell · Haar Schwarz, Braun, Dunkelbraun, Rot, Blond, Grau · Oberteil Rot, Blau, Grün, Gelb, Orange, Lila, Rosa, Weiß · Hose Dunkelgrau, Jeansblau, Schwarz, Braun, Beige, Grün, Grau, Rot · Schuhe Schwarz, Weiß, Braun, Rot, Blau, Grün, Gelb, Rosa.
+- **Zubehör (KS-1):** alle Teile und Bedingungen stehen in `docs/spiel/SPIELSYSTEM.md` 9b.
 
+- [ ] Zubehör, Looks und Bedingungen zum Freispielen passen  - [ ] ändern: ______
 - [ ] Texte, Frisuren und Farben passen  - [ ] ändern: ______
 - [ ] Vorschau und Farbtasten gut bedienbar, Figur in der Welt erkennbar  - [ ] ändern: ______
-- [ ] Code mit eigener Figur (sieben Vierergruppen) kopieren, Tab schließen, Code laden: Figur stimmt
+- [ ] Code mit eigener Figur (sieben Vierergruppen, mit Zubehör acht oder mehr) kopieren, Tab schließen, Code laden: Figur stimmt

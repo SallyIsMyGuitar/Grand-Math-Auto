@@ -9,8 +9,10 @@ import { KLAENGE, RANG, SAMMELZEIT_MS, type KlangName } from '../../src/ton/klae
 import { Tonwerk } from '../../src/ton/tonwerk';
 import { Ausgabe } from '../../src/ton/ausgabe';
 import { Musik } from '../../src/ton/musik';
+import * as klang from '../../src/ton/klangerzeuger';
+import { mischen } from '../../src/ton/mischpult';
 import { PARTITUREN, type Stueck } from '../../src/ton/partituren';
-import { akkord, frequenz, melodieTakte, setzen } from '../../src/ton/satz';
+import { akkord, frequenz, lage, linieLesen, rasterTakt, taste } from '../../src/ton/satz';
 import { weltSelection } from '../../src/world/maps';
 
 const ablage = (start: Record<string, string> = {}) => {
@@ -166,34 +168,98 @@ describe('Anbindung an das Spiel (TO-1)', () => {
   });
 });
 
-describe('Partituren (TO-2)', () => {
-  it.each(Object.keys(PARTITUREN) as Stueck[])('%s: Takte gehen auf, Betontes passt zum Akkord', (name) => {
-    const p = PARTITUREN[name];
-    for (const muster of [p.bass, p.begleitung, p.schlagzeug]) expect(muster).toHaveLength(p.takt);
-    for (const [teil, { akkorde, melodie }] of Object.entries(p.teile)) {
-      const takte = melodieTakte(melodie);
-      const namen = akkorde.split(' ');
-      expect(takte, teil).toHaveLength(namen.length);
-      takte.forEach((t, i) => {
-        expect(t.reduce((s, x) => s + x.laenge, 0), `${teil} Takt ${i + 1}`).toBe(p.takt);
-        // Der erste Ton jedes Takts gehört zum Akkord (auch Septime, None und Sexte sind erlaubt, kein Halbton daneben).
-        if (t[0]!.name === '-') return;
-        const abstand = (((Math.round(12 * Math.log2(frequenz(t[0]!.name) / frequenz('c4'))) - akkord(namen[i]!)[0]) % 12) + 12) % 12;
-        expect([1, 6, 8, 11], `${teil} Takt ${i + 1}`).not.toContain(abstand);
-      });
+describe('Partituren (TO-3)', () => {
+  it.each(Object.keys(PARTITUREN) as Stueck[])('%s: Takte gehen auf, Bass und Melodie passen zum Akkord', (name) => {
+    for (const [teil, t] of Object.entries(PARTITUREN[name].teile)) {
+      const harmonie = t.harmonie.split(' ').map(akkord);
+      for (const raster of [...Object.values(t.akkorde), ...Object.values(t.schlagzeug)]) harmonie.forEach((_, i) => rasterTakt(raster, i));
+      for (const [linie, noten] of Object.entries(t.linien)) {
+        const takte = linieLesen(noten); // wirft bei falscher Taktlänge
+        expect(takte, `${teil} ${linie}`).toHaveLength(harmonie.length);
+        takte.forEach((takt, i) => {
+          const a = harmonie[i]!;
+          const klassen = a.toene.map((x) => (a.grundton + x) % 12);
+          const ort = `${teil} ${linie} Takt ${i + 1}`;
+          if (/bass/.test(linie) && takt[0]) expect(klassen, ort).toContain(takt[0].taste % 12);
+          // Lange Töne reiben sich nicht mit dem Akkord (kein Halbton über einem Akkordton).
+          for (const n of takt) if (n.laenge >= 4 && !klassen.includes(n.taste % 12)) expect(klassen, ort).not.toContain((n.taste + 11) % 12);
+        });
+      }
     }
-    const satz = setzen(p);
-    expect(satz.dauer).toBeGreaterThan(45);
-    expect(satz.dauer).toBeLessThan(100);
-    expect(Math.max(...satz.toene.map((t) => t.ab + t.dauer))).toBeLessThan(satz.dauer + 1);
-    for (const t of satz.toene) expect(t.hz).toBeGreaterThan(50);
   });
-  it('Töne: Kammerton, Vorzeichen, unbekannte Namen', () => {
-    expect(frequenz('a4')).toBe(440);
-    expect(frequenz('bb4')).toBeCloseTo(466.16, 1);
-    expect(akkord('F#m')).toEqual([6, 9, 13, 18]);
-    expect(() => frequenz('h4')).toThrow();
+  it('Schreibweise: Kammerton, Vorzeichen, Fehler', () => {
+    expect(frequenz(taste('a4'))).toBe(440);
+    expect(taste('bb4')).toBe(70);
+    expect(akkord('Cm9')).toEqual({ grundton: 0, toene: [0, 3, 7, 10, 14] });
+    expect(() => taste('h4')).toThrow();
+    expect(() => akkord('Cxyz')).toThrow();
+    expect(() => linieLesen('c4.4 d4.4')).toThrow('8 statt 16');
   });
+  it('Akkordlagen bleiben in der Mitte und wechseln mit kleinen Schritten', () => {
+    let vorige: number[] | null = null;
+    for (const a of ['Dm9', 'G13', 'Cmaj9', 'A7#9']) {
+      const l = lage(akkord(a), 62, vorige);
+      expect(Math.min(...l)).toBeGreaterThanOrEqual(50);
+      expect(Math.max(...l)).toBeLessThanOrEqual(76);
+      if (vorige) for (const x of l) expect(Math.min(...vorige.map((v) => Math.abs(v - x)))).toBeLessThanOrEqual(4);
+      vorige = l;
+    }
+  });
+});
+
+describe('Klangerzeugung (TO-3)', () => {
+  /** Stärkster Grundton im Umkreis von 40 Cent, in Cent Abweichung. */
+  const verstimmung = (x: Float32Array, f0: number): number => {
+    const ab = Math.round(0.05 * klang.RATE);
+    const n = Math.round(0.4 * klang.RATE);
+    let beste = -1;
+    let ergebnis = 0;
+    for (let c = -40; c <= 40; c += 4) {
+      const w = (2 * Math.PI * f0 * 2 ** (c / 1200)) / klang.RATE;
+      let re = 0;
+      let im = 0;
+      for (let i = 0; i < n; i++) {
+        const h = x[ab + i]! * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n));
+        re += h * Math.cos(w * i);
+        im += h * Math.sin(w * i);
+      }
+      if (re * re + im * im > beste) {
+        beste = re * re + im * im;
+        ergebnis = c;
+      }
+    }
+    return ergebnis;
+  };
+  it.each(['epiano', 'klavier', 'vibraphon', 'orgel', 'westerngitarre', 'slapbass', 'kontrabass'] as const)('%s ist gestimmt', (name) => {
+    for (const nr of name.endsWith('bass') ? [36, 45] : [55, 67, 79]) {
+      const f = frequenz(nr);
+      expect(Math.abs(verstimmung(klang[name](f, Math.round(0.6 * klang.RATE), 0.8, 5), f)), `${nr}`).toBeLessThanOrEqual(4);
+    }
+  });
+  it.each(klang.SCHLAGWERK)('%s beginnt und endet ohne Knacken', (art) => {
+    const x = klang.schlag(art);
+    expect(x.reduce((m, v) => Math.max(m, Math.abs(v)), 0)).toBeCloseTo(1);
+    expect(Math.abs(x[x.length - 1]!)).toBeLessThan(0.05);
+  });
+  it.each(Object.keys(PARTITUREN) as Stueck[])('%s: Abmischung ohne Übersteuern, nahtlos, in beiden Kanälen gleich laut', (name) => {
+    const p = PARTITUREN[name];
+    const { links, rechts } = mischen(p);
+    const n = links.length;
+    expect(n / klang.RATE).toBeGreaterThan(60);
+    expect(n / klang.RATE).toBeLessThan(95);
+    let [ql, qr, spitze, sprung] = [0, 0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      ql += links[i]! ** 2;
+      qr += rechts[i]! ** 2;
+      spitze = Math.max(spitze, Math.abs(links[i]!), Math.abs(rechts[i]!));
+      if (i > 0) sprung = Math.max(sprung, Math.abs(links[i]! - links[i - 1]!));
+    }
+    expect(Math.sqrt((ql + qr) / 2 / n)).toBeCloseTo(p.pegel, 3);
+    expect(spitze).toBeLessThan(0.6);
+    expect(Math.abs(10 * Math.log10(ql / qr))).toBeLessThan(1.5);
+    // Der Übergang vom Ende zum Anfang ist nicht rauer als das Stück selbst.
+    expect(Math.abs(links[0]! - links[n - 1]!)).toBeLessThanOrEqual(sprung);
+  }, 30_000);
 });
 
 describe('Musik (TO-2)', () => {
@@ -258,7 +324,7 @@ describe('Musik (TO-2)', () => {
   });
   it('scheitert die Berechnung, bleibt es still; der nächste Wechsel versucht es erneut', async () => {
     const { musik, rechnen, bedienen } = aufbau();
-    rechnen.mockRejectedValueOnce(new Error('kein OfflineAudioContext'));
+    rechnen.mockRejectedValueOnce(new Error('kein Worker'));
     musik.setzen('titel');
     bedienen();
     await ruhe();

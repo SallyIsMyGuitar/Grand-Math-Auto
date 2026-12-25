@@ -1,3 +1,4 @@
+import { ZUSATZFAHRZEUGE } from '../fahrzeuge';
 import type { DecorationSpec, WorldSpecV2 } from '../../spec/types';
 import { Ausstatter, StadtBau } from '../stadtbau';
 import { placesFuer } from '../orteWelten';
@@ -320,6 +321,7 @@ export function buildWurzelburgSpec(): WorldSpecV2 {
   verkehr(k);
   k.places.push(...placesFuer('wurzelburg'));
   ausstattung(k);
+  k.vehicles.push(...ZUSATZFAHRZEUGE.wurzelburg);
   return k.toSpec({
     id: 'wurzelburg',
     displayName: 'Wurzelburg',

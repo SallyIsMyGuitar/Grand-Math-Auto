@@ -16,7 +16,7 @@ export function istSpielwelt(id: string | undefined): id is WeltId {
 const FLAECHE_ZAHLENHEIM = 5120 * 3840;
 
 /**
- * Faktor für die Zahl der Verkehrsfahrzeuge und Fußgänger einer Karte: Wurzel des Flächenverhältnisses zu Zahlenheim, damit
+ * Faktor für die Zahl der Fußgänger einer Karte: Wurzel des Flächenverhältnisses zu Zahlenheim, damit
  * größere Welten belebter sind, der Rechenaufwand aber langsamer wächst als die Fläche. Zahlenheim: genau 1.
  */
 export function belebungsFaktor(breite: number, hoehe: number): number {

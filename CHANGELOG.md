@@ -4,6 +4,21 @@
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.
 
+## Unveröffentlicht – Neue Musik im Stil der 90er-Westküste (TO-3, 25.12.2026)
+- Alle fünf Stücke neu geschrieben, jede Welt klingt wie ein eigener Radiosender: Startbildschirm G-Funk, Zahlenheim Country, Termstadt Funk, Achsenburg Hip-Hop mit Jazzharmonien, Wurzelburg langsamer G-Funk bei Nacht.
+- Neue Klangerzeugung in Stereo: Synthesizer- und Slap-Bass, Kontrabass, E-Piano, Klavier, Vibraphon, Orgel, Gitarren, Bläser, Streicher und Schlagzeug, dazu Hall, Echo und Summenkompressor.
+- Die Musik wird im Hintergrund berechnet, das Spiel läuft dabei weiter. Weiterhin keine Musikdateien.
+
+## Unveröffentlicht – Einheitliche Lehrkraftporträts, auch auf der Startseite (LP-1, LP-2, 25.12.2026)
+- Die acht Lehrkräfte aus Zahlenheim haben neue Porträts im Zeichenstil der Welten 2 bis 4, in Dialogen, Abenteuerbuch und Weltenauswahl. Gezeichnet per Skript; Bilder aus ChatGPT werden nicht mehr ausgeliefert, die Lizenzseite ist angepasst.
+- Startseite: Alle vier Weltkarten zeigen ihre Lehrkräfte, gefundene farbig, noch unbekannte grau, dazu „x von y Lehrkräften gefunden“. Die Tasten „Spielen“ stehen in einer Zeile gleich hoch.
+- Gestalterisch abgenommen am 25.12.2026 (LP-F1).
+
+## Unveröffentlicht – Mehr Fahrzeuge in den Welten 2 bis 4 (FZ-2, 25.12.2026)
+- Zehn neue Fahrzeugarten im glatten Stil. Termstadt: Motorroller, Taxi, Müllwagen. Achsenburg zusätzlich: Cabrio, Quad, Kipplaster. Wurzelburg zusätzlich: Geländewagen, Wohnmobil, Holztransporter, Postauto. Damit gibt es 5, 8, 11 und 15 Arten in den Welten 1 bis 4.
+- Fahrbare Fahrzeuge: Termstadt 26 (bisher 16), Achsenburg 30 (bisher 8), Wurzelburg 34 (bisher 8), über die Stadtteile verteilt. Im Verkehr: 32, 40 und 48 (bisher 25, 29 und 32). Zahlenheim bleibt unverändert.
+- Fahrbare Arten haben eigene Fahrwerte und einen eigenen Motorklang; auf Motorroller, Quad und im Cabrio ist die Spielfigur zu sehen.
+
 ## Unveröffentlicht – Versionen nach Datum (VB-1, 25.12.2026)
 - Startbildschirm und Menü zeigen die Version als Datum der Veröffentlichung, z. B. `2026.12.25`, bei weiteren am selben Tag `2026.12.25-a`, `2026.12.25-b`. Der Pages-Workflow bestimmt sie selbst. Bisher stand dort fest `1.0.0-rc.1`. Spielstandscodes sind nicht betroffen.
 
@@ -26,6 +41,12 @@
 - `M05-INT-01` und `M05-INT-03`, Niveau 1: keine Null als Zahl, in `M05-INT-03` auch kein Faktor 1 oder −1.
 - `M08-BRG-01` `loesung-ausgeschlossen`: kein Bruch mit dem Zähler 0 mehr.
 - `node scripts/fachfreigabe.mjs <neuer-ordner> --buch` erzeugt die Prüfvorlage dieser Aufgaben.
+
+## Unveröffentlicht – Ankleidezimmer für die Spielfigur (KS-1, 25.12.2026)
+- Die Figurenauswahl ist jetzt ein Ankleidezimmer mit Kleiderschrank und Spiegel. Sieben Reiter zeigen jedes Teil direkt an der eigenen Figur; neu sind Kopfbedeckungen, Brillen, Muster, Schal und Co., Rückenteile, Hosenschnitte, zwölf fertige Looks und „Rückgängig“.
+- Elf besondere Teile lassen sich freispielen, zum Beispiel der Zauberhut mit der ersten Spezialmission. Antippen zeigt sie kurz an der Figur und nennt die Bedingung; im Spiel meldet eine Einblendung neue Teile.
+- Behoben: Beim Neubeginn ließ sich die Figurenauswahl nicht mit der Tastatur bedienen, weil die Weltenauswahl dahinter den Fokus zurückholte.
+- Zubehör ist in der Welt, auf dem Fahrrad und im Spielstandscode dabei. Alte Codes bleiben gültig; mit Zubehör ist der Code mindestens 32 Zeichen lang.
 
 ## Unveröffentlicht – Aufräumen: Dokumentation nach docs/ (AU-3, 25.12.2026)
 - 32 Markdown-Dateien liegen jetzt in thematischen Ordnern unter `docs/`, acht bleiben im Wurzelverzeichnis (Übersicht in `README.md`). Verweise in Doku und Code-Kommentaren sind angepasst; Einträge in Changelog und Entscheidungsregister nennen weiter die Namen ihrer Zeit.

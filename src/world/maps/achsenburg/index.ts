@@ -1,3 +1,4 @@
+import { ZUSATZFAHRZEUGE } from '../fahrzeuge';
 import type { RectSpec, WorldSpecV2 } from '../../spec/types';
 import { Ausstatter, StadtBau } from '../stadtbau';
 import { placesFuer } from '../orteWelten';
@@ -327,6 +328,7 @@ export function buildAchsenburgSpec(): WorldSpecV2 {
   verkehr(k);
   k.places.push(...placesFuer('achsenburg'));
   ausstattung(k);
+  k.vehicles.push(...ZUSATZFAHRZEUGE.achsenburg);
   return k.toSpec({
     id: 'achsenburg',
     displayName: 'Achsenburg',

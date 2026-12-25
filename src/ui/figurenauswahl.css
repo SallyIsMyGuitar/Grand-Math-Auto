@@ -1,4 +1,4 @@
-/* FA-1: Figurenauswahl. Nutzt Overlay, Panel und Tasten des Menüs; Trefferflächen mindestens 44 px (iPad). */
+/* FA-1/KS-1: Figurenauswahl „Ankleidezimmer“. Nutzt Panel und Tasten des Menüs; Trefferflächen mindestens 44 px (iPad). */
 .figurenauswahl {
   /* wie .menu-overlay, aber außerhalb der HUD-Wurzel (eigene Klasse, damit die Overlay-Zählung des HUD gilt) */
   inset: 0;
@@ -13,41 +13,60 @@
   color: var(--ui-fg);
 }
 
+.figurenauswahl [hidden],
 .figurenauswahl[hidden] {
   display: none;
 }
 
+/* Feste Höhe: Nur die Seite mit den Teilen scrollt; Figur, Reiter und Aktionen bleiben stehen. */
 .figurenauswahl .fa-panel {
-  max-width: 760px;
-  width: min(760px, calc(100vw - 2 * var(--gap)));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 1080px;
+  width: min(1080px, 100%);
+  height: min(690px, 100%);
+}
+
+.fa-kopfzeile {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.figurenauswahl .fa-kopfzeile h2,
+.fa-hinweis {
+  margin: 0;
 }
 
 .fa-hinweis {
-  margin: 0 0 12px;
   font-size: 15px;
 }
 
 .fa-inhalt {
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   gap: 20px;
-  align-items: flex-start;
 }
 
 .fa-vorschau-spalte {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 10px;
-  flex: 0 0 auto;
+  flex: 0 0 min(40%, 420px);
 }
 
 .fa-vorschau {
-  width: 160px;
-  height: 240px;
-  /* Rasenstück unter den Füßen wie in der Welt */
-  background: radial-gradient(ellipse 46% 9% at 50% 91%, #4f8a2a 0 96%, transparent 100%), linear-gradient(#3a4250, #2e2c36);
-  border: 2px solid var(--ui-border);
+  display: block;
+  width: 100%;
+  aspect-ratio: 110 / 104;
+  border: 3px solid #2e2c36;
   border-radius: 10px;
+  box-shadow: 0 0 0 2px #d4ae6e;
+  cursor: grab;
+  touch-action: pan-y;
 }
 
 .fa-vorschau-tasten {
@@ -56,12 +75,12 @@
 }
 
 .fa-klein,
-.fa-pfeil,
-.fa-umschalter button {
+.fa-reiter button {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 8px;
   font: inherit;
+  font-size: 15px;
   font-weight: 700;
   color: #fbf3de;
   background: #3a4250;
@@ -69,20 +88,57 @@
   border-radius: 8px;
 }
 
+.fa-klein {
+  flex: 1 1 auto;
+}
+
+.fa-klein:disabled {
+  opacity: 0.45;
+}
+
 .fa-klein[aria-pressed='true'] {
-  background: #556070;
+  color: #23272b;
+  background: var(--ui-accent);
+  border-color: #fbf3de;
 }
 
 .fa-optionen {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+}
+
+.fa-reiter {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 3px solid #d4ae6e;
+}
+
+.fa-reiter button {
+  flex: 1 0 auto;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.fa-reiter button[aria-selected='true'] {
+  color: #23272b;
+  background: #d4ae6e;
+  border-color: #d4ae6e;
+}
+
+.fa-seite {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 4px 4px;
 }
 
 .fa-reihe {
-  margin: 0;
+  margin: 0 0 12px;
   padding: 0;
   border: 0;
   min-width: 0;
@@ -90,42 +146,70 @@
 
 .fa-reihe legend {
   padding: 0;
-  margin-bottom: 4px;
-  font-size: 14px;
+  margin-bottom: 6px;
+  font-size: 15px;
   font-weight: 700;
 }
 
-.fa-umschalter {
-  display: flex;
+.fa-kacheln {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   gap: 8px;
 }
 
-.fa-umschalter button {
-  flex: 1 1 0;
-}
-
-.fa-umschalter button.fa-gewaehlt {
-  color: #23272b;
-  background: var(--ui-accent);
-  border-color: #fbf3de;
-}
-
-.fa-blaettern {
+.fa-kachel {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
+  min-height: 96px;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #2e2c36;
+  background: #f0e1c7;
+  border: 3px solid #a87c4e;
+  border-radius: 10px;
 }
 
-.fa-frisur-name {
-  flex: 1 1 auto;
-  text-align: center;
-  font-weight: 700;
+.fa-kachel canvas {
+  width: 68px;
+  height: 68px;
+}
+
+.fa-kachel.fa-gewaehlt {
+  background: #fbf3de;
+  border-color: #2e2c36;
+  box-shadow: 0 0 0 3px #f8b425;
+}
+
+/* Verschlossen: Teil bleibt erkennbar, Schloss und gedämpfte Farben; Tippen zeigt es kurz an der Figur. */
+.fa-kachel.fa-zu {
+  background: #a69e99;
+  border-color: #5e5e68;
+}
+
+.fa-kachel.fa-zu canvas {
+  opacity: 0.55;
+  filter: grayscale(0.85);
+}
+
+.fa-schloss {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 25px;
 }
 
 .fa-farben {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+  padding: 3px;
 }
 
 .fa-farbe {
@@ -144,7 +228,8 @@
 }
 
 /* Haken zusätzlich zur Farbe (Auswahl nicht nur über Farbe erkennbar) */
-.fa-farbe.fa-gewaehlt::after {
+.fa-farbe.fa-gewaehlt::after,
+.fa-kachel.fa-gewaehlt::after {
   content: '✓';
   position: absolute;
   inset: 0;
@@ -156,25 +241,50 @@
   text-shadow: 0 0 2px #16141b, 0 0 4px #16141b;
 }
 
-.fa-wahl:focus-visible,
+.fa-kachel.fa-gewaehlt::after {
+  inset: 2px 2px auto auto;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  color: #2e2c36;
+  text-shadow: none;
+  background: #f8b425;
+  border: 2px solid #2e2c36;
+  border-radius: 50%;
+}
+
+.fa-info {
+  flex: 0 0 auto;
+  min-height: 34px;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  background: rgba(22, 20, 27, 0.45);
+  border-radius: 8px;
+}
+
+.fa-info-zu {
+  color: #2e2c36;
+  background: #f8b425;
+}
+
+.fa-kachel:focus-visible,
+.fa-farbe:focus-visible,
 .fa-klein:focus-visible,
-.fa-pfeil:focus-visible {
+.fa-reiter button:focus-visible {
   outline: 3px solid #ffffff;
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 
 .fa-aktionen {
+  flex: 0 0 auto;
   display: flex;
   gap: 10px;
-  margin-top: 16px;
 }
 
 .fa-aktionen .menu-resume {
   flex: 1 1 0;
-}
-
-.fa-aktionen .menu-resume[hidden] {
-  display: none;
 }
 
 /* Nebenaktionen wie „Zur Weltenauswahl“ im Panelrahmen, nur die Hauptaktion bleibt gelb. */
@@ -184,38 +294,53 @@
   border-image-source: url('../../art/atlas/shared_ui_panel_v1.png');
 }
 
-/* Flache Bildschirme (Handy quer): Vorschau klein, aber neben den Optionen, damit sie beim Scrollen sichtbar bleibt. */
+/* Flache Bildschirme (Handy quer) */
 @media (max-height: 560px) {
-  .fa-hinweis {
+  .figurenauswahl {
+    padding: calc(var(--safe-top) + 4px) calc(var(--safe-right) + 4px) calc(var(--safe-bottom) + 4px) calc(var(--safe-left) + 4px);
+  }
+  .figurenauswahl .fa-panel {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .fa-kopfzeile {
     display: none;
   }
   .fa-vorschau-spalte {
-    position: sticky;
-    top: 0;
-  }
-  .fa-vorschau {
-    width: 80px;
-    height: 120px;
+    flex-basis: min(32%, 250px);
+    gap: 6px;
   }
   .fa-vorschau-tasten {
-    flex-direction: column;
+    gap: 4px;
+  }
+  .fa-klein {
+    padding: 0 4px;
+    font-size: 13px;
   }
 }
 
+/* Schmale Bildschirme (Handy hoch) */
 @media (max-width: 620px) {
+  .figurenauswahl .fa-panel {
+    padding: 12px;
+  }
   .fa-inhalt {
     flex-direction: column;
-    align-items: stretch;
+    gap: 10px;
   }
   .fa-vorschau-spalte {
+    flex: 0 0 auto;
     flex-direction: row;
     justify-content: center;
   }
   .fa-vorschau {
-    width: 80px;
-    height: 120px;
+    width: 58%;
   }
   .fa-vorschau-tasten {
     flex-direction: column;
+    justify-content: center;
+  }
+  .fa-klein {
+    flex: 0 0 auto;
   }
 }

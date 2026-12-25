@@ -10,6 +10,16 @@ export const VEHICLE_ART_NAME: Readonly<Record<VehicleKind, string>> = {
   bus: 'Bus',
   traktor: 'Traktor',
   fahrrad: 'Fahrrad',
+  motorroller: 'Motorroller',
+  taxi: 'Taxi',
+  muellwagen: 'Müllwagen',
+  cabrio: 'Cabrio',
+  quad: 'Quad',
+  kipplaster: 'Kipplaster',
+  gelaendewagen: 'Geländewagen',
+  wohnmobil: 'Wohnmobil',
+  holztransporter: 'Holztransporter',
+  postauto: 'Postauto',
 };
 
 /** Zeilen zu Medaillengrenzen, bester Medaille und Bestzeit der Sitzung. */

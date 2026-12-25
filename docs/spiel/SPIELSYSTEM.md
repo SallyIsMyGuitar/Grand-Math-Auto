@@ -64,13 +64,13 @@ Abschätzung: alle Sterne Zahlenheims im Standardauftrag und alle einmaligen Bel
 
 ## 4. Spielstandscode (SP-2)
 ### 4.1 Inhalt (N86, N87)
-Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgeschlossen; je Entdeckungsort (5 besondere, 7 freiwillige): entdeckt; Auszeichnung „Volltreffer“ (FB-E1); beste Medaille je Belohnungsspiel (BS-E1, Version 3); Aussehen der Spielfigur (FA-E5, Version 4, nur Auswahlnummern). Nicht enthalten: Position, Fahrzeuge, laufende Mission, Einstellungen, Namen oder sonstige personenbezogene Daten (N89). Meisterabzeichen und Rang werden abgeleitet, nicht gespeichert.
+Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgeschlossen; je Entdeckungsort (5 besondere, 7 freiwillige): entdeckt; Auszeichnung „Volltreffer“ (FB-E1); beste Medaille je Belohnungsspiel (BS-E1, Version 3); Aussehen der Spielfigur (FA-E5, Version 4, und KS-1, Version 5, nur Auswahlnummern). Nicht enthalten: Position, Fahrzeuge, laufende Mission, Einstellungen, Namen oder sonstige personenbezogene Daten (N89). Meisterabzeichen und Rang werden abgeleitet, nicht gespeichert.
 
 ### 4.2 Format (S-E2)
 - Bitfolge Version 2: Version (8 Bit), XP (20 Bit, Obergrenze 1 048 575), Zahlenheim: 8 × (1 + 3 + 1) Bit Lehrkräfte, 12 Bit Orte, 4 Bit Auszeichnungen (Volltreffer, 3 reserviert); Prüfsumme CRC-16 über die Nutzdaten; zusammen 100 Bit = 20 Zeichen. Codes der Version 1 (ohne Auszeichnungsbits, bis 17.12.2026) werden weiter gelesen. Erweiterung für weitere Welten über eine neue Version.
 - Version 3 (BS-E1, `docs/spiel/BELOHNUNGSSPIELE.md` 4): zusätzlich 8 Bit „Begebenheiten“ (BE-4: 6 Bit erledigte Begebenheiten in Katalogreihenfolge, 2 reserviert) und 4 × 2 Bit Medaillen; 120 Bit = 24 Zeichen in sechs Vierergruppen. Wird nur geschrieben, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt Version 2.
 - Version 4 (FA-E5): die 100 Bit der Version 3, dazu 18 Bit Spielfigur (Geschlecht 1, Frisur 3, Haut 2, Haar 3, Oberteil 3, Hose 3, Schuhe 3 Bit; Reihenfolge `FIGUR_FELDER`) und 4 reservierte Bit; 140 Bit = 28 Zeichen in sieben Vierergruppen. Wird nur bei einer eigenen Figur geschrieben; Codes der Versionen 1–3 laden die Standardfigur.
-- Version 5 (W2-E3): die 84 Bit der Version 2, 8 Inhaltsbits (Zusatz, Spielfigur, Termstadt, Achsenburg, Wurzelburg, Begebenheiten der Welten 2 bis 4, weitere Geschichten, 1 reserviert), danach nur die angekündigten Teile: Zusatz 16 Bit wie Version 3, Spielfigur 18 Bit, Begebenheiten der Welten 2 bis 4 18 Bit (IM-4), weitere Geschichten 20 Bit (GE-1, je Welt fünf Plätze), je Welt Lehrkräfte × 5 Bit und Orte mit festen Plätzen (`WELT_PLAETZE`); auf volle Vierergruppen aufgefüllt. Nur bei Fortschritt außerhalb Zahlenheims oder mit einer weiteren Geschichte; mit Termstadt 40 bis 48 Zeichen.
+- Version 5 (W2-E3): die 84 Bit der Version 2, 8 Inhaltsbits (Zusatz, Spielfigur, Termstadt, Achsenburg, Wurzelburg, Begebenheiten der Welten 2 bis 4, weitere Geschichten, Ausstattung der Spielfigur), danach nur die angekündigten Teile: Zusatz 16 Bit wie Version 3, Spielfigur 18 Bit, Begebenheiten der Welten 2 bis 4 18 Bit (IM-4), weitere Geschichten 20 Bit (GE-1, je Welt fünf Plätze), Ausstattung 28 Bit (KS-1: 22 Bit in der Reihenfolge `AUSSTATTUNG_FELDER`, 6 reserviert; unbekannte Teile werden weggelassen), je Welt Lehrkräfte × 5 Bit und Orte mit festen Plätzen (`WELT_PLAETZE`); auf volle Vierergruppen aufgefüllt. Nur bei Fortschritt außerhalb Zahlenheims mit einer weiteren Geschichte oder mit Ausstattung (dann mindestens 32 Zeichen). Alle Inhaltsbits sind vergeben, ein weiterer Block braucht Version 6; mit Termstadt 40 bis 48 Zeichen.
 - Darstellung in Crockford-Base32 (ohne I, L, O, U), Vierergruppen mit Bindestrich, Präfix `GMA`: z. B. `GMA-1A2B-…`. Eingabe toleriert Klein- und Großschreibung, Leerzeichen, fehlende Bindestriche sowie O→0 und I/L→1.
 - Prüfsumme erkennt Tippfehler; kein Manipulationsschutz (ohne Server ohnehin nicht möglich).
 - Unbekannte Version oder falsche Prüfsumme: verständliche Meldung, nichts wird übernommen.
@@ -205,12 +205,27 @@ Stand SP-8 (17.12.2026, vor den Stufen 2 und 3; inzwischen bieten alle Lehrkräf
 - **Ersthinweise** (nur in einem neuen Spiel, einmalig je Tab): erstes Fahrzeug in Reichweite, erster Innenraum; über die vorhandenen Einblendungen.
 - Texte (abgenommen, TU-F1): `docs/pruefung/PRUEFVORLAGE_TUTORIAL.md`. Tests: `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts`.
 
-## 9b. Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026)
+## 9b. Figurenauswahl (FA-E1 bis FA-E6, KS-1)
 - **Wann:** „Wer bist du?“ beim Neubeginn von Welt 1 vor dem Tutorial (kein Fortschritt, keine gewählte Figur, kein Tutorialmerker im Tab); jederzeit im Menü „Figur ändern“ (mit „Abbrechen“, Esc schließt). Nicht nach dem Laden eines Codes. Nur im glatten Stil; im E2E-Build nur mit `?figur=an`.
-- **Auswahl** (`src/progress/figur.ts`, Farben und Namen in `src/scenes/glatt/figurAussehen.ts`): männlich/weiblich (Körperform), 8 Frisuren, 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose, Schuhe; „Zufall“. Vorausgewählt die Standardfigur.
-- **Vorschau** (`src/ui/figurenauswahl.ts`): sechsfach vergrößert mit `zeichneFigur` wie im Spiel, dreht sich durch die vier Richtungen und läuft; „Drehen“ und „Laufen“ (an/aus); ohne Bewegung bei `prefers-reduced-motion`. Farben als runde 44-px-Tasten mit Haken, Gruppen als Radiogruppen.
-- **Wirkung:** Spielertextur je Aussehen (`gma-gl-spieler-<Schlüssel>`), Wechsel sofort; Fahrrad mit Fahrer im gleichen Aussehen. Speicherung im Code (4.2, Version 4) und damit in der Tab-Sicherung. „Neu beginnen“ (Reset) leert auch die Figur.
-- Tests: `tests/unit/figurenauswahl.test.ts`, E2E `spielsystem-figur.spec.ts`.
+- **Grundfigur** (`src/progress/figur.ts`, Farben und Namen in `src/scenes/glatt/figurAussehen.ts`): männlich/weiblich (Körperform), 8 Frisuren, 4 Hauttöne, 6 Haarfarben, je 8 Farben für Oberteil, Hose, Schuhe. Vorausgewählt die Standardfigur.
+- **Ausstattung** (KS-1, `figurZubehoer.ts`): 12 Kopfbedeckungen, 6 Brillen, 9 Muster, 4 Teile für den Hals, 6 für den Rücken, 3 weitere Hosenschnitte und eine gemeinsame Zubehörfarbe (8). Reine Zierde ohne Wirkung auf Tempo, XP oder Aufgaben.
+- **Freispielen** (`src/progress/kleidung.ts`): elf Teile sind anfangs verschlossen. Ob ein Teil frei ist, folgt aus dem Fortschritt und wird nicht gespeichert; eine Einblendung meldet „Neu für deine Figur: …“ (nicht beim Laden eines Codes).
+
+| Teil | Bedingung |
+|---|---|
+| Zauberhut | eine Spezialmission |
+| Zylinder | 12 Sterne |
+| Doktorhut | ein Meisterabzeichen |
+| Goldene Krone | alle vier Meisterabzeichen |
+| Sternenbrille / Flügel | 3 / 6 Begebenheiten |
+| Rennbrille / Goldmedaille | eine Medaille / Gold in einem Belohnungsspiel |
+| Nummer 10 | ein Tor auf dem Fußballplatz |
+| Umhang | 3 Spezialmissionen |
+| Raketen | Rang „Tüftler“ (2200 XP) |
+
+- **Fenster** (`src/ui/figurenauswahl.ts`, Bühne `src/ui/ankleidezimmer.ts`): links die Figur im Ankleidezimmer, der Spiegel zeigt die Rückseite; Wischen oder „Drehen“ dreht, Tippen lässt sie hüpfen, „Laufen“ an/aus, „Rückgängig“ nimmt Änderungen einzeln zurück. Rechts sieben Reiter; jede Kachel zeigt das Teil an der eigenen Figur. Verschlossene Teile tragen ein Schloss; Antippen zeigt sie 2,6 s an der Figur und nennt die Bedingung mit Stand. „Looks“ (`figurLooks.ts`) sind zwölf fertige Zusammenstellungen, die Körper und Haare nicht ändern; „Zufall“ zieht nur freie Teile. Ohne Sprung, Funken und Durchrattern bei `prefers-reduced-motion`. Tasten mindestens 44 px, Radiogruppen und Reiter mit Pfeiltasten.
+- **Wirkung:** Spielertextur je Aussehen (`gma-gl-spieler-<Schlüssel>`), Wechsel sofort. Der Rahmen ist oben 8 und seitlich je 3 Weltpixel größer als bei anderen Figuren (Hüte, Flügel), der Anker bleibt; Grafikspeicher rund 1,4 MB. Fahrrad mit Fahrer im gleichen Aussehen, von oben mit Hut und Rückenteil. Speicherung im Code (4.2, Version 4 bzw. 5) und damit in der Tab-Sicherung. „Neu beginnen“ (Reset) leert auch die Figur.
+- Tests: `tests/unit/figurenauswahl.test.ts`, `tests/unit/kleidung.test.ts`, E2E `spielsystem-figur.spec.ts`.
 
 ## 9. Pakete
 | Paket | Inhalt | Akzeptanzkriterien | Modell |

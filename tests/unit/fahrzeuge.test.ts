@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAR, FAHRRAD, TRAKTOR, VEHICLE_PARAMS, vehicleOverlapsAny } from '../../src/entities/vehicle';
 import { GameCore, NO_INPUT, type InputFrame } from '../../src/game/core';
-import { trafficKind, TRAFFIC_KIND_MAX_SPEED } from '../../src/traffic/simulation';
+import { TRAFFIC_KIND_MAX_SPEED } from '../../src/traffic/simulation';
 import { MAP_REGISTRY } from '../../src/world/maps';
 import { fahrzeugArtBild } from '../../src/scenes/pixelArt/frames';
 import { readFileSync } from 'node:fs';
@@ -17,7 +17,6 @@ describe('F-1 neue Fahrzeuge', () => {
     const count = (k: string) => cars.filter((c) => c.kind === k).length;
     expect([count('bus'), count('lieferwagen'), count('traktor'), count('kleinwagen')]).toEqual([2, 3, 1, 14]);
     for (const c of cars) expect(c.half * 2).toBe(VEHICLE_PARAMS[c.kind].length);
-    expect(trafficKind(24)).toBe(trafficKind(4));
   });
 
   it('Verkehr: langsamere Arten halten ihre Höchstgeschwindigkeit ein, niemand fährt in ein anderes Fahrzeug', () => {

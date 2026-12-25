@@ -21,7 +21,7 @@ Du läufst oder fährst durch eine fiktive Stadt, triffst Lehrkräfte mit eigene
 - **Fahrzeuge:** Autos, Fahrräder und Traktoren stehen frei bereit, ab Termstadt auch Motorroller, ab Achsenburg Cabrio und Quad, in Wurzelburg Geländewagen und Wohnmobil. Zusammenstöße bleiben harmlos.
 - **Fortschritt:** XP, zehn Ränge, ein Meisterabzeichen je Welt. In Zahlenheim werden mit XP Zeitfahren und ein Geschicklichkeitsparcours freigeschaltet.
 - **Eigene Figur:** Aussehen und Kleidung lassen sich im Ankleidezimmer wählen, einige Teile werden durch Fortschritt freigespielt.
-- **Musik und Geräusche:** beide getrennt abschaltbar.
+- **Musik und Geräusche:** Jede Stadt hat ihr eigenes Musikstück. Beides ist getrennt abschaltbar.
 
 ## Die vier Welten
 Alle Welten sind von Anfang an offen. Das Grundwissen wächst von Stadt zu Stadt.
@@ -129,4 +129,4 @@ Browser für die Tests installieren: `npx playwright install chromium`. Ein vorh
 | [`docs/abnahme/`](docs/abnahme), [`docs/assets/`](docs/assets), [`docs/zahlenheim/`](docs/zahlenheim) | von Skripten und Tests genutzt; nicht verschieben |
 
 ## Lizenzen
-Verwendete Bibliotheken und die Herkunft von Musik und Geräuschen nennt die Seite „Lizenzen“ im Spiel. Das Repository selbst enthält keine Lizenz für Code, Grafik und Aufgaben.
+Verwendete Bibliotheken und die Herkunft von Musik, Geräuschen und Porträts nennt die Seite „Lizenzen“ im Spiel. Das Repository selbst enthält keine Lizenz für Code, Grafik und Aufgaben.

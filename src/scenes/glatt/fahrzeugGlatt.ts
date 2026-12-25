@@ -8,19 +8,37 @@
  * Zeichenlage: Front nach Osten (heading 0), Fahrzeugmitte im Rahmenmittelpunkt. Grundmaße = Kollision
  * (`VEHICLE_PARAMS`), damit Bild und Fahrphysik übereinstimmen.
  */
+import { VEHICLE_PARAMS, type FahrzeugAnsicht } from '../../entities/vehicle';
 import { rund, type Zeichenflaeche } from './figurGlatt';
-export type { Zeichenflaeche };
+import { FELGE, GLAS, KONTUR, REIFEN, SCHEINWERFER, flaeche, lichter, quer, rad, scheibe, spiegel, STANDARD_FAHRER, type FahrerAussehen, type Lack } from './fahrzeugFormen';
+import { NEUE_ARTEN } from './fahrzeugGlattNeu';
+export { STANDARD_FAHRER };
+export type { FahrerAussehen, Lack, Zeichenflaeche };
 
-export type GlattFahrzeugArt = 'kleinwagen' | 'lieferwagen' | 'bus' | 'traktor' | 'fahrrad' | 'fahrrad-leer';
+export type GlattFahrzeugArt = FahrzeugAnsicht;
 
 /** Grundmaße (Länge × Breite in Weltpixeln) wie die Kollision; Rahmen mit Rand für Spiegel, Räder und Kontur. */
+const mass = (art: keyof typeof VEHICLE_PARAMS): { l: number; b: number } => ({ l: VEHICLE_PARAMS[art].length, b: VEHICLE_PARAMS[art].width });
 export const GLATT_FAHRZEUGE: Readonly<Record<GlattFahrzeugArt, { l: number; b: number }>> = {
-  kleinwagen: { l: 44, b: 22 },
-  lieferwagen: { l: 48, b: 22 },
-  bus: { l: 72, b: 24 },
-  traktor: { l: 34, b: 20 },
-  fahrrad: { l: 22, b: 12 },
-  'fahrrad-leer': { l: 22, b: 12 },
+  kleinwagen: mass('kleinwagen'),
+  lieferwagen: mass('lieferwagen'),
+  bus: mass('bus'),
+  traktor: mass('traktor'),
+  fahrrad: mass('fahrrad'),
+  'fahrrad-leer': mass('fahrrad'),
+  motorroller: mass('motorroller'),
+  'motorroller-leer': mass('motorroller'),
+  taxi: mass('taxi'),
+  muellwagen: mass('muellwagen'),
+  cabrio: mass('cabrio'),
+  'cabrio-leer': mass('cabrio'),
+  quad: mass('quad'),
+  'quad-leer': mass('quad'),
+  kipplaster: mass('kipplaster'),
+  gelaendewagen: mass('gelaendewagen'),
+  wohnmobil: mass('wohnmobil'),
+  holztransporter: mass('holztransporter'),
+  postauto: mass('postauto'),
 };
 
 /** Rand um das Grundmaß (Weltpixel). */
@@ -31,9 +49,6 @@ export const rahmenGroesse = (art: GlattFahrzeugArt): { w: number; h: number } =
   const m = GLATT_FAHRZEUGE[art];
   return { w: m.l + 2 * FAHRZEUG_RAND, h: m.b + 2 * FAHRZEUG_RAND };
 };
-
-/** Lack: dunkel, mittel, hell (Kante, Fläche, Glanz). */
-export type Lack = readonly [string, string, string];
 
 /** Lackfarben der Kleinwagen (Palette v2). Rot bleibt der Spielfigur vorbehalten. */
 export const KLEINWAGEN_LACKE: readonly Lack[] = [
@@ -49,81 +64,7 @@ export const KLEINWAGEN_LACK_NAMEN = ['blau', 'creme', 'gruen', 'gelb', 'tuerkis
 /** Lack je Fahrzeug, deterministisch aus der Reihenfolge (wie `fahrzeugLack` im Pixel-Stil, mehr Farben). */
 export const glattLackIndex = (index: number): number => ((index % KLEINWAGEN_LACKE.length) + KLEINWAGEN_LACKE.length) % KLEINWAGEN_LACKE.length;
 
-const KONTUR = '#2e2c36';
-const REIFEN = '#2e2c36';
-const FELGE = '#5e5e68';
-const GLAS: Lack = ['#3a4250', '#556070', '#8fb7c7'];
-const SCHEINWERFER = '#fff6c8';
-const RUECKLICHT = '#dc3132';
 const SCHATTEN = 'rgba(22,20,27,';
-
-/** Verlauf quer zur Fahrtrichtung: Kanten dunkler, Mitte hell (wirkt gewölbt und bleibt beim Drehen stimmig). */
-function quer(c: Zeichenflaeche, y0: number, y1: number, lack: Lack): CanvasGradient {
-  const g = c.createLinearGradient(0, y0, 0, y1);
-  g.addColorStop(0, lack[0]);
-  g.addColorStop(0.22, lack[1]);
-  g.addColorStop(0.5, lack[2]);
-  g.addColorStop(0.78, lack[1]);
-  g.addColorStop(1, lack[0]);
-  return g;
-}
-
-function flaeche(c: Zeichenflaeche, farbe: string | CanvasGradient, kontur = true): void {
-  c.fillStyle = farbe;
-  c.fill();
-  if (kontur) c.stroke();
-}
-
-/** Rad als dunkles, rundes Rechteck (seitlich unter der Karosserie hervorstehend). */
-function rad(c: Zeichenflaeche, x: number, y: number, l: number, b: number): void {
-  rund(c, x, y, l, b, Math.min(b, l) / 2);
-  flaeche(c, REIFEN);
-}
-
-function lichter(c: Zeichenflaeche, x0: number, x1: number, y0: number, y1: number, inset: number): void {
-  c.fillStyle = SCHEINWERFER;
-  c.beginPath();
-  c.ellipse(x1 - 1.1, y0 + inset, 1.1, 1.6, 0, 0, Math.PI * 2);
-  c.ellipse(x1 - 1.1, y1 - inset, 1.1, 1.6, 0, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = RUECKLICHT;
-  rund(c, x0 + 0.5, y0 + inset - 1.6, 1.3, 3.2, 0.6);
-  c.fill();
-  rund(c, x0 + 0.5, y1 - inset - 1.6, 1.3, 3.2, 0.6);
-  c.fill();
-}
-
-/** Scheibe als Trapez (breit zur Karosseriemitte hin), Glas mit Lichtreflex. */
-function scheibe(c: Zeichenflaeche, xa: number, xb: number, y0: number, y1: number, schraeg: number): void {
-  const vorn = xb > xa;
-  c.beginPath();
-  c.moveTo(xa, y0);
-  c.lineTo(xb, y0 + schraeg);
-  c.lineTo(xb, y1 - schraeg);
-  c.lineTo(xa, y1);
-  c.closePath();
-  const g = c.createLinearGradient(xa, 0, xb, 0);
-  g.addColorStop(0, GLAS[vorn ? 1 : 2]);
-  g.addColorStop(1, GLAS[vorn ? 2 : 1]);
-  flaeche(c, g);
-  c.globalAlpha = 0.55;
-  c.strokeStyle = '#c9edf0';
-  c.lineWidth = 0.6;
-  c.beginPath();
-  c.moveTo(xa + (xb - xa) * 0.3, y0 + 2);
-  c.lineTo(xa + (xb - xa) * 0.7, y0 + 4);
-  c.stroke();
-  c.globalAlpha = 1;
-  c.strokeStyle = KONTUR;
-  c.lineWidth = 0.8;
-}
-
-function spiegel(c: Zeichenflaeche, x: number, y0: number, y1: number, farbe: string): void {
-  rund(c, x, y0 - 1.6, 2, 2, 0.8);
-  flaeche(c, farbe);
-  rund(c, x, y1 - 0.4, 2, 2, 0.8);
-  flaeche(c, farbe);
-}
 
 function kleinwagen(c: Zeichenflaeche, l: number, b: number, lack: Lack): void {
   const x0 = -l / 2, y0 = -b / 2;
@@ -286,16 +227,6 @@ function traktor(c: Zeichenflaeche, l: number, b: number): void {
   c.fill();
 }
 
-/** FA-1: Aussehen der Fahrerin bzw. des Fahrers (von oben: Jacke, Haare, Schirmmütze ja/nein). */
-export interface FahrerAussehen {
-  readonly jacke: Lack;
-  readonly haare: Lack;
-  readonly muetze: boolean;
-}
-
-/** Standardfigur: rote Jacke, braunes Haar, Schirmmütze. */
-export const STANDARD_FAHRER: FahrerAussehen = { jacke: ['#9a3324', '#dc3132', '#ea6634'], haare: ['#4e3524', '#7a5434', '#a87c4e'], muetze: true };
-
 function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean, fahrer: FahrerAussehen = STANDARD_FAHRER): void {
   const { jacke: JACKE, haare: HAARE } = fahrer;
   const x0 = -l / 2, m = 0;
@@ -353,6 +284,10 @@ function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean, fa
   // Etwas größer als das Fahrrad, damit die Figur neben den stehenden Figuren (Schrägansicht) nicht zu klein wirkt.
   rund(c, x0 + 5.5, m - b / 2 - 1.4, 8, b + 2.8, 4);
   flaeche(c, quer(c, m - b / 2 - 1.4, m + b / 2 + 1.4, JACKE));
+  if (fahrer.ruecken) {
+    rund(c, x0 + 3.6, m - 3.4, 4.2, 6.8, 1.4);
+    flaeche(c, fahrer.ruecken);
+  }
   c.beginPath();
   c.arc(x0 + 10.5, m, 3.9, 0, Math.PI * 2);
   const g = c.createLinearGradient(x0 + 7, m - 4, x0 + 14, m + 4);
@@ -360,6 +295,17 @@ function fahrrad(c: Zeichenflaeche, l: number, b: number, mitFahrer: boolean, fa
   g.addColorStop(0.5, HAARE[1]);
   g.addColorStop(1, HAARE[0]);
   flaeche(c, g);
+  if (fahrer.hut) {
+    const { farbe, krempe } = fahrer.hut;
+    if (krempe > 0) {
+      c.beginPath();
+      c.arc(x0 + 10.5, m, 3.9 + krempe, 0, Math.PI * 2);
+      flaeche(c, farbe[1]);
+    }
+    c.beginPath();
+    c.arc(x0 + 10.5, m, krempe > 0 ? 3.1 : 3.9, 0, Math.PI * 2);
+    flaeche(c, quer(c, m - 3.9, m + 3.9, farbe));
+  }
   if (!fahrer.muetze) return;
   // Schirm der Mütze nach vorn
   c.beginPath();
@@ -384,7 +330,8 @@ export function zeichneFahrzeug(c: Zeichenflaeche, art: GlattFahrzeugArt, lack: 
   else if (art === 'lieferwagen') lieferwagen(c, l, b);
   else if (art === 'bus') bus(c, l, b);
   else if (art === 'traktor') traktor(c, l, b);
-  else fahrrad(c, l, b, art === 'fahrrad', fahrer);
+  else if (art === 'fahrrad' || art === 'fahrrad-leer') fahrrad(c, l, b, art === 'fahrrad', fahrer);
+  else NEUE_ARTEN[art](c, l, b, fahrer);
   c.restore();
 }
 
@@ -398,7 +345,7 @@ export const SCHATTEN_VERSATZ = { x: 1.5, y: 2.5 } as const;
 export function zeichneSchatten(c: Zeichenflaeche, art: GlattFahrzeugArt): void {
   const { l, b } = GLATT_FAHRZEUGE[art];
   const { w, h } = rahmenGroesse(art);
-  const fahrrad = art === 'fahrrad' || art === 'fahrrad-leer';
+  const fahrrad = art.startsWith('fahrrad') || art.startsWith('motorroller');
   c.save();
   c.translate(w / 2, h / 2);
   for (const [aus, a] of [[1.6, 0.06], [0.9, 0.08], [0.2, 0.12]] as const) {
