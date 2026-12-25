@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Neue Geräusche und Ortsklänge (TO-4, 25.12.2026)
+- Alle Geräusche neu berechnet, 58 kurze Klänge meist in mehreren Fassungen und 25 Schleifen: Schritte je Untergrund (Stein, Gras, Kies, Holz, Laub), Türen, Anlasser, Hupen, Reifen, 15 Tierstimmen, Erfolgsklänge mit Rangfolge.
+- Sieben Motorarten mit Leerlauf, Last und Gängen; dazu Rollgeräusch, Quietschen und Fahrrad-Freilauf.
+- Die Welt klingt nach Ort: Wind, Blätter, Fluss, Wellen, Brunnen, Menschenmenge, Zug, Verkehr, Glocken, Baustellen, Möwen. Quellen werden mit der Entfernung leiser und kommen von links oder rechts; Innenräume haben Nachhall.
+- Die Musik tritt bei großen Erfolgsklängen kurz zurück. Neue Klänge für Belohnungsspiele über `core.klang(name)`. Weiterhin keine Klangdateien.
+
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
 - Zahlen und Freigabestand entsprechen dem Code und `DECISIONS.md` vom 25.12.2026 (150 Aufgabenfamilien, Räume, Orte und Lehrkräfte je Welt). Neue Bilder liegen in `docs/readme/`. Am Spiel ändert sich nichts.

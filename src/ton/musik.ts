@@ -3,35 +3,19 @@
 
 import type { Ausgabe } from './ausgabe';
 import type { TonEinstellungen } from './einstellungen';
-import { RATE } from './klangerzeuger';
-import type { Mischung } from './mischpult';
-import MusikWorker from './musikWorker?worker&inline';
 import type { Stueck } from './partituren';
+import { musikRechnen } from './rechenwerk';
 
 const BLENDE_S = 0.25;
 
-/** Der Worker lebt nur für eine Berechnung; danach ist sein Speicher wieder frei. */
-export function berechnen(stueck: Stueck): Promise<AudioBuffer> {
-  return new Promise<AudioBuffer>((fertig, gescheitert) => {
-    const worker = new MusikWorker();
-    worker.onmessage = ({ data }: MessageEvent<Mischung>) => {
-      worker.terminate();
-      const schleife = new AudioBuffer({ length: data.links.length, numberOfChannels: 2, sampleRate: RATE });
-      schleife.copyToChannel(data.links, 0);
-      schleife.copyToChannel(data.rechts, 1);
-      fertig(schleife);
-    };
-    worker.onerror = (e) => {
-      worker.terminate();
-      gescheitert(new Error(e.message));
-    };
-    worker.postMessage(stueck);
-  });
-}
+/** Anteil der Lautstärke, auf den die Musik hinter einem großen Erfolgsklang zurückgeht (TO-4). */
+const ZURUECK = 0.3;
 
 interface Wiedergabe {
   readonly quelle: AudioBufferSourceNode;
   readonly pegel: GainNode;
+  /** Zurücknehmen hinter Erfolgsklängen; getrennt vom Ein- und Ausblenden. */
+  readonly vorrang: GainNode;
   /** Zeitpunkt des Schleifenbeginns auf der Uhr des AudioContext. */
   readonly beginn: number;
 }
@@ -46,7 +30,7 @@ export class Musik {
   constructor(
     private readonly einstellungen: TonEinstellungen,
     private readonly ausgabe: Ausgabe,
-    private readonly rechnen: (stueck: Stueck) => Promise<AudioBuffer> = berechnen,
+    private readonly rechnen: (stueck: Stueck) => Promise<AudioBuffer> = musikRechnen,
   ) {
     einstellungen.onChange(() => this.abgleichen());
   }
@@ -66,6 +50,17 @@ export class Musik {
   pausieren(pausiert: boolean): void {
     this.pausiert = pausiert;
     this.abgleichen();
+  }
+
+  /** TO-4: Tritt für `dauer` Sekunden hinter einen großen Erfolgsklang zurück und kommt weich wieder. */
+  zuruecknehmen(dauer: number): void {
+    const g = this.laeuft?.vorrang.gain;
+    const ctx = this.ausgabe.ctx;
+    if (!g || !ctx) return;
+    const t = ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(ZURUECK, t, 0.05);
+    g.setTargetAtTime(1, t + dauer, 0.5);
   }
 
   /** Nach jeder Bedienung und jeder Änderung: startet, wechselt oder verstummt passend zum Zustand. */
@@ -106,10 +101,11 @@ export class Musik {
     const pegel = ctx.createGain();
     pegel.gain.setValueAtTime(0, ctx.currentTime);
     pegel.gain.linearRampToValueAtTime(1, ctx.currentTime + BLENDE_S);
-    quelle.connect(pegel).connect(ctx.destination);
-    quelle.onended = () => pegel.disconnect();
+    const vorrang = ctx.createGain();
+    quelle.connect(pegel).connect(vorrang).connect(ctx.destination);
+    quelle.onended = () => vorrang.disconnect();
     quelle.start(0, stelle);
-    this.laeuft = { quelle, pegel, beginn: ctx.currentTime - stelle };
+    this.laeuft = { quelle, pegel, vorrang, beginn: ctx.currentTime - stelle };
   }
 
   private anhalten(): void {
