@@ -66,7 +66,7 @@ E2E-Matrix (`tests/e2e/cross/zahlenheim-lehrkraefte.spec.ts`, „E2-Rasterphase�
 - Zusätzlicher Download: Atlas 47 KB, Weltschicht 71 KB, Schrift 118 KB, UI-Grafiken in der CSS eingebettet, Atlas-JSON im Skript (ca. 31 KB).
 
 ## Screenshots
-Je Profil (`chromium-webgl-ipad-quer`, `chromium-canvas-ipad-quer`, `chromium-webgl-desktop`, `webkit-ipad-quer`, `webkit-1080x810-dpr1`; Stand GRAFIK-05.2): `*_start_e1.png`, `*_start_e2.png`, `*_herr-winkel_welt.png`, `*_dialog_portraet.png`, `*_t-v32_r*.png`, `*_t-l4_diagonal.png`, `*_t-l8_diagonal.png`.
+Die Bilder liegen seit AU-1 nur noch in der Git-Historie; `scripts/grafik-05/messen.mjs` erzeugt sie neu. Je Profil (`chromium-webgl-ipad-quer`, `chromium-canvas-ipad-quer`, `chromium-webgl-desktop`, `webkit-ipad-quer`, `webkit-1080x810-dpr1`; Stand GRAFIK-05.2): `*_start_e1.png`, `*_start_e2.png`, `*_herr-winkel_welt.png`, `*_dialog_portraet.png`, `*_t-v32_r*.png`, `*_t-l4_diagonal.png`, `*_t-l8_diagonal.png`.
 
 ## Bekannte Einschränkungen
 - Stilbruch am Rand der Region (z. B. Gebäude südlich des Marktplatzes in der bisherigen Darstellung); flächiger Rollout erst mit GRAFIK-06/07.

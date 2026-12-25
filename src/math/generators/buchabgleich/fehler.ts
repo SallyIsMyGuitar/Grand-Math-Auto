@@ -237,14 +237,15 @@ export const m06feh02 = familie('M06-FEH-02', 'RS-M6-LB3', 6, [
     quaderoberflaeche: (r) => {
       const [x, y, w] = ziehe(r, (t) => [t.int(2, 9), t.int(2, 9), t.int(2, 9)] as const, ([p, q, s]) => new Set([p, q, s]).size === 3);
       const S = x * y + x * w + y * w;
-      const fl = (n: number): string => cm(n, 2);
-      const klammer = `(${fl(x * y)} + ${fl(x * w)} + ${fl(y * w)})`;
+      const fl = (n: number | string): string => cm(n, 2);
+      // Einheit hinter der Klammer: Mit cm² an jedem Summanden wird die Zeile breiter als das Aufgabenfeld am iPad.
+      const klammer = fl(`(${x * y} + ${x * w} + ${y * w})`);
       return rechnungPruefen(r, {
         params: { x, y, w, groesse: 'O', wert: 2 * S, dim: 2 },
         text: `Ein Quader ist ${x} cm lang, ${y} cm breit und ${w} cm hoch. Zoe berechnet den Oberflächeninhalt.`,
         richtig: [`O = 2 \\cdot ${klammer}`, `O = 2 \\cdot ${fl(S)}`, `O = ${fl(2 * S)}`],
         fehlwege: [
-          { zeile: 1, zeilen: [`O = ${fl(x * y)} + ${fl(x * w)} + ${fl(y * w)}`, `O = ${fl(x * y + x * w)} + ${fl(y * w)}`, `O = ${fl(S)}`], warum: 'Jede Fläche kommt am Quader zweimal vor.' },
+          { zeile: 1, zeilen: [`O = ${klammer}`, `O = ${fl(`(${x * y + x * w} + ${y * w})`)}`, `O = ${fl(S)}`], warum: 'Jede Fläche kommt am Quader zweimal vor.' },
           { zeile: 2, zeilen: [`O = 2 \\cdot ${klammer}`, `O = ${fl(2 * x * y)} + ${fl(x * w + y * w)}`, `O = ${fl(2 * x * y + x * w + y * w)}`], warum: 'Der Faktor 2 gilt für die ganze Klammer, nicht nur für die erste Fläche.' },
           { zeile: 3, zeilen: [`O = 2 \\cdot ${klammer}`, `O = 2 \\cdot ${fl(S)}`, `O = ${cm(2 * S, 3)}`], warum: 'Ein Oberflächeninhalt wird in cm² angegeben. Die Einheit cm³ gehört zum Volumen.' },
         ],
