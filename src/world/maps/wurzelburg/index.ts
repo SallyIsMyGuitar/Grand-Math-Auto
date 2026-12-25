@@ -242,6 +242,23 @@ function bebauung(k: StadtBau): void {
   k.block('neu-4', B, 6160, 3920, 6768, 4784, 2, 3, { gaerten: [[1, 0]] });
   k.block('neu-5', B, 6928, 4304, 7840, 4960, 4, 2, { gaerten: [[0, 1], [1, 3]] });
   k.block('neu-6', B, 6048, 4960, 6768, 5632, 3, 2, { gaerten: [[0, 1]] });
+
+  // GO-1: betretbare Betriebe in den Häuserblöcken (Räume und Personen in `interiors/orteBetriebe34.ts`)
+  k.widme(
+    ['nord-2-12', 'Geigenbau', 'laden'],
+    ['nord-4-11', 'Holzspielzeug', 'laden'],
+    ['bruch-s-21', 'Steine und Kristalle', 'laden'],
+    ['bruch-n-22', 'Pilzzucht', 'halle'],
+    ['bruch-n-11', 'Kletterhalle', 'halle'],
+    ['alt-nw2-32', 'Kräuterladen', 'laden'],
+    ['alt-n-22', 'Buchbinderei', 'laden'],
+    ['alt-so1-13', 'Weberei', 'laden'],
+    ['alt-sw1-31', 'Schuhmacher', 'laden'],
+    ['hafen-2-31', 'Segelmacherei', 'scheune'],
+    ['see-3-22', 'Malschule am See', 'vereinsheim'],
+    ['neu-3-12', 'Fahrradladen', 'laden'],
+    ['neu-4-12', 'Radio Wurzelfunk', 'modern'],
+  );
 }
 
 function verkehr(k: StadtBau): void {

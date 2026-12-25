@@ -16,7 +16,7 @@ const raetsel = zugangsRezepte.filter((r) => r.pool.some((e) => jgst(e.generator
 describe('NW-1 Jahrgangsstufen der Aufgaben in Wurzelburg', () => {
   it('Lehrkräfte, Personen und Rätselorte stellen keine Aufgaben aus Jahrgangsstufe 5 oder 6', () => {
     expect(lehrkraefte).toHaveLength(60);
-    expect(personen).toHaveLength(44);
+    expect(personen).toHaveLength(57);
     expect(raetsel).toHaveLength(8);
     for (const r of [...lehrkraefte, ...personen, ...raetsel]) for (const e of r.pool) expect(jgst(e.generatorId), `${r.id}: ${e.generatorId}`).toBeGreaterThanOrEqual(7);
   });
