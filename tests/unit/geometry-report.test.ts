@@ -6,12 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { baueAbnahmebericht, GEO_FAMILIEN, SPEZIALBEISPIELE } from '../../src/geometry/report';
-import pkg from '../../package.json';
 
 const DATEI = resolve(__dirname, '../../docs/abnahme/P2.2.3-geometrie-vorschau.html');
 
 describe('Beispielvorschau P2.2.3', () => {
-  const html = baueAbnahmebericht(pkg.version);
+  const html = baueAbnahmebericht();
 
   it('enthält 27 Beispielaufgaben und alle Spezialbeispiele, ohne Skripte und externe Ressourcen', () => {
     expect(html.match(/class="aufgabe"/g)?.length).toBe(GEO_FAMILIEN.length * 3 + SPEZIALBEISPIELE.length);
