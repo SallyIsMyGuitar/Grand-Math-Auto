@@ -220,6 +220,8 @@ export class GameCore {
   readonly belohnungsPosten: readonly Provider[];
   /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
   readonly schrittHoerer = new Set<(dt: number) => void>();
+  /** TO-1: Hörer beim Ansprechen einer Person oder eines Orts. */
+  readonly gespraechHoerer = new Set<() => void>();
 
   constructor(readonly map: WorldMap, options: GameCoreOptions = {}) {
     this.player = createPlayer(map.data.spawn.x, map.data.spawn.y);
@@ -809,6 +811,7 @@ export class GameCore {
     // TU-2: Mias Tipp erst beim Ansprechen weiterzählen (die Anbieterliste entsteht bei jeder Abfrage neu).
     const wer = provider.id === MIA_ID && this.mia ? { ...provider, greeting: this.mia.naechsterTipp(MIA_TIPPS) } : provider;
     this.pendingInteraction = { provider: wer, firstDiscovery };
+    for (const h of [...this.gespraechHoerer]) h();
   }
 
   /** Steht eine ausgelöste Interaktion an? Solange ja, führt step() nichts aus. */

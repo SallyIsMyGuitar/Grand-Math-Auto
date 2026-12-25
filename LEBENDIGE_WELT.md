@@ -22,7 +22,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | LW-7 | Markt am Marktplatz: Verkäufer an den sechs Ständen mit Aufträgen, zusätzliche Besucher (L-E11) | **gemergt** (#67), freigeschaltet (L-F1), iPad-Test bestanden (QS-F1) |
 | W-1, F-1 | Weltdichte (W-E1), neue Fahrzeuge (F-E1) | **gemergt**, Abschnitte 10 und 11; iPad-Test offen |
 | BE-1 bis BE-4 | Ortsrand, Zug, Reaktionen der Welt, Begebenheiten (BE-A1) | **gemergt** (#102, #103, #105, #109), Abschnitt 12; iPad-Test offen |
-| zurückgestellt | Umgebungsgeräusche (Z60 ff.) | L-E7 |
+| teilweise | Geräusche der Spielfigur, Fahrzeuge und Vogelrufe (TO-1); Ortsgeräusche offen (Z60) | L-E7, TO-A1 |
 
 ## 3. LW-1 Automatischer Verkehr (umgesetzt)
 ### 3.1 Modell
@@ -130,7 +130,7 @@ Auftrag des Game Directors vom 16.12.2026: „Die Spielwelt soll lebendig sein. 
 | L-E4 | Gesteuertes Fahrzeug gegenüber Fußgängern (K-H) | **entschieden (16.12.2026):** Das Auto hält vor Fußgängern weich an; Fußgänger weichen nicht aus |
 | L-E5 | Optik der Verkehrsfahrzeuge und Fußgänger | **entschieden (16.12.2026):** bleibt wie umgesetzt (Farbvarianten der Kleinwagen, umgefärbte Spielfigur) |
 | L-E6 | Fußgängerdialoge | **entschieden:** 40 Sätze freigegeben (L-E13, 16.12.2026), umgesetzt in LW-6 |
-| L-E7 | Umgebungsgeräusche | **entschieden (16.12.2026):** zurückgestellt; später eigene Entscheidung zu Quellen und Lizenz |
+| L-E7 | Umgebungsgeräusche | **entschieden (16.12.2026):** zurückgestellt; mit TO-A1 aufgehoben (24.12.2026) |
 | L-E8 | Ampelstandorte und Phasen | **entschieden (16.12.2026):** bleibt wie umgesetzt (vier Einmündungen der Ausfallstraßen, Phasen wie Abschnitt 4) |
 | L-E9 | Zahl der Fußgänger | **entschieden (16.12.2026):** 54 (24 Gehwege, 10 Plätze, 20 Markt); **abgelöst durch W-E1:** 35 (23/6/6), siehe Abschnitt 10 |
 
