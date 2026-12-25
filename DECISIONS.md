@@ -2100,3 +2100,8 @@ Auftrag des Game Directors vom 24.12.2026: prüfen, ob die Aufgaben der Welten 2
 | EF-1 | Umsetzung: Ein CI-Lauf dauerte 47 bis 51 Minuten, davon 36 Minuten WebKit in einem Job; die drei Chromium-Teile waren ungleich lang (8, 18, 22 Minuten), weil Playwright nach Testzahl und nicht nach Dauer teilt. **Von Claude entschieden:** Spiel- und Overlay-Tests werden getrennt aufgeteilt; die Browser-Tests warten weiterhin auf erfolgreiche Unit-Tests. | `ci.yml`, `ci-gate.test.ts`, `TESTING.md` |
 | EF-2 | Umsetzung: Phaser liegt in einer eigenen Datei, deren Name sich nur mit der Phaser-Version ändert (geprüft: bei geändertem Spielcode bleibt der Name gleich). Der erste Start wird dadurch nicht schneller. | `vite.config.ts` |
 | EF-3 | Umsetzung: Gemeinsame Grundformen in `src/scenes/grundformen.ts`; die Pinsel der drei Welten behalten ihre eigenen Standardwerte und Farben. 18 unbenutzte Szenen aus `katalogWelten.ts` entfernt. **Von Claude entschieden:** Die Kulissensysteme der drei Welten bleiben getrennt; eine Zusammenlegung brächte kein Tempo und viel Risiko für das Aussehen. | `grundformen.ts`, `katalogWelten.ts` |
+
+## Ordnerstruktur und Dateien aufräumen (AU, 24.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AU-A1 | Auftrag des Game Directors vom 24.12.2026: „Räume die Ordnerstruktur/Dateien auf.“ Skizze mit Löschliste vorgelegt, Antwort: „go, arbeite wie du empfiehlst“. Drei Pakete: AU-1 löschen, AU-2 zusammenlegen, AU-3 Dokumentation nach `docs/` verschieben und Einträge bis 14.12.2026 ins Archiv. `src/` bleibt unverändert gegliedert. | `CHANGELOG.md` |

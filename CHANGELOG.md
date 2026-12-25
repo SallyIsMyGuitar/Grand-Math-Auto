@@ -5,6 +5,9 @@
 - Schalter „Musik: an/aus“ neben „Geräusche“. Während der Aufgaben schweigt die Musik.
 - Der Browser berechnet die Musik selbst: keine Musikdateien, keine Ladezeit.
 - Lizenzseite nennt die Herkunft der Musik und der Geräusche.
+## Unveröffentlicht – Aufräumen: alte Bilder, Konzept und Hilfsskripte (AU-1, 24.12.2026)
+- Gelöscht (abrufbar über die Git-Historie, Stand `38014c2`): 104 Zwischenstand-Bilder unter `docs/zahlenheim/` (11,6 MB), das umgesetzte Konzept `INTEGRATION_LEHRKRAEFTE.md` und die Hilfsskripte `overlay-review-screenshots`, `zahlenheim-screenshots` und `zahlenheim-fahrt` samt `scripts/lib/fahrt-statistik.mjs` und dessen Unit-Test. Ältere Einträge nennen diese Dateien weiterhin.
+- Gültige Regeln aus dem Konzept stehen jetzt in `WORLD_ZAHLENHEIM.md` 6. Am Spiel ändert sich nichts.
 
 ## Unveröffentlicht – Geräusche (TO-1, 25.12.2026)
 - Neu: Schritte draußen und drinnen, Türen, Ein- und Aussteigen, Fahrradklingel, Motor nach Fahrzeugart und Tempo, Zusammenstoß, gelegentliche Vogelrufe, Tippen auf Schaltflächen, Ansprechen, richtige Lösung, Fund und Etappe, neuer Ort, Stern, geschaffter Auftrag, Rang und Abzeichen.

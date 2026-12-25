@@ -32,7 +32,7 @@ Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auft
 - **Messung (Container, Software-WebGL, keine Gerätemessung):** sechs Teleports über die Karte, `maxBakeMs`/`totalBakeMs` des Chunk-Renderers: bisher 30 ms / 300 ms, O-1 33–41 ms / 318–332 ms (gesamt +6 bis +11 %, einzelner Chunk bis +37 %). Die Messung auf dem Schüler-iPad steht aus.
 - **Bekannte Grenzen:** Viertel-Tönungen (Z55, 10 % Deckkraft) und der Schatten erzeugen Mischfarben außerhalb der Palette; Beschriftungen, Bäume und Laternen folgen in O-2.
 
-Vorher-nachher: `docs/zahlenheim/optik/` (Screenshots iPad-Querformat, Container).
+Die Vorher-nachher-Bilder liegen seit AU-1 nur noch in der Git-Historie.
 
 ## 4. O-2 – Ausstattung und Schilder
 - **Darstellungshinweis** `RenderItem.deko` (`src/world/renderModel.ts`): Alle Elemente eines Ausstattungsobjekts (`decorationItems`) und der Kartenbäume (`render.ts`) tragen Art, Variante, Objektbox und Teilnummer. Additiv, ohne Wirkung auf Kollision, Spiel oder den Kartenmodell-Auszug der Asset-Pipeline.
@@ -101,7 +101,7 @@ Der einzelne Chunk ist schneller, wegen der kleineren Chunks werden mehr gebacke
 ### 7.5 Tests
 `tests/unit/world/strassen-darstellung.test.ts` (Mittellinien, Knick Sportallee/Parkstraße), `tests/unit/glatt-stil.test.ts` (Stilwahl, Bildnamen, Aussehen aller Lehrkräfte, Zeichnen ohne Fehler, Chunk ohne DOM), `tests/e2e/cross/zahlenheim-stil.spec.ts` (glatter Stil ohne Fehler, 512-px-Chunks, acht Lehrkräfte; Pixel-Stil im E2E-Build). E2E-Profil `chromium-ipad-landscape` vollständig: 395 bestanden.
 
-Bilder: `docs/zahlenheim/optik/ov-*.png`.
+Die Bilder `ov-*.png` liegen seit AU-1 nur noch in der Git-Historie.
 
 ## 8. Fahrzeuge im glatten Stil (FZ-1)
 Auftrag des Game Directors vom 20.12.2026: „Die Fahrzeuge passen optisch nicht zum Rest des Spiels.“ Befund: Im glatten Stil waren die Fahrzeuge weiterhin die Pixel-Sprites aus dem Atlas (V-01, F-1) mit schwarzer Treppenkontur, Rasterschatten und 32 Richtungsstufen, nur weich gefiltert; Gebäude, Stände und Figuren sind dagegen rund, mit Verlauf, dünner dunkler Kontur und weichem Schatten.
@@ -111,4 +111,4 @@ Auftrag des Game Directors vom 20.12.2026: „Die Fahrzeuge passen optisch nicht
 - Gilt für fahrbare Fahrzeuge, Verkehr und den Feldtraktor (BE-1). Position auf Viertelpixel gerundet.
 - Pixel-Stil (`?stil=pixel`, E2E-Standard) und Atlas unverändert; Fahrphysik, Kollision und Verkehr unverändert.
 - Tests: `tests/unit/fahrzeuge-glatt.test.ts` (Maße wie die Kollision, alle Arten und Lacke samt Schatten im Rahmen, Lackwahl), `tests/e2e/cross/zahlenheim-stil.spec.ts` (glatter Stil mit Verkehr ohne Fehler).
-- Bilder: `docs/zahlenheim/optik/fz1-*.png` (aus dem Spiel, Stil `glatt`).
+- Die Bilder `fz1-*.png` (aus dem Spiel, Stil `glatt`) liegen seit AU-1 nur noch in der Git-Historie.
