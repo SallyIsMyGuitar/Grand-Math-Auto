@@ -55,6 +55,8 @@ export interface Tier {
   x: number;
   y: number;
   facing: number;
+  /** Feste Blickrichtung eines Statisten, zu der er nach einem Gespräch zurückkehrt. */
+  readonly blick: number | null;
   moving: boolean;
   walked: number;
   ziel: { x: number; y: number } | null;
@@ -83,7 +85,7 @@ export class TierSim {
         this.tiere.push({
           id: `${h.id}-${i}`, art: h.art, name: h.namen?.[i] ?? null, gebiet: h.gebiet,
           x: p.x, y: p.y, facing: h.blick ?? this.zufall(0, 2 * Math.PI), moving: false, walked: 0, ziel: null,
-          ruhe: this.zufall(0, w.ruhe[1]), talk: 0,
+          ruhe: this.zufall(0, w.ruhe[1]), talk: 0, blick: h.blick ?? null,
         });
       }
     }
@@ -142,7 +144,10 @@ export class TierSim {
 
   step(dt: number, spieler: Kreis | null): void {
     for (const t of this.tiere) {
-      if (t.art === 'statist') continue;
+      if (t.art === 'statist') {
+        if (t.talk > 0 && (t.talk = Math.max(0, t.talk - dt)) === 0 && t.blick !== null) t.facing = t.blick;
+        continue;
+      }
       const w = TIER_WERTE[t.art];
       const x0 = t.x;
       const y0 = t.y;
