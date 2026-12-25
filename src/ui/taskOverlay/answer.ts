@@ -22,7 +22,7 @@ export interface AnswerMeta {
 }
 
 /**
- * Zieleinheit laut Datenvertrag (TASK_GENERATORS.md): erster vorhandener Schlüssel unter `ziel`, `nach`, `einheit`.
+ * Zieleinheit laut Datenvertrag (docs/mathe/TASK_GENERATORS.md): erster vorhandener Schlüssel unter `ziel`, `nach`, `einheit`.
  * Nur Zeichenketten sind Einheiten; `null` (z. B. Zählaufgaben) oder Nicht-Texte bedeuten: keine Einheit.
  * Single-Choice-Aufgaben haben kein Antwortfeld und damit keine Einheit.
  */

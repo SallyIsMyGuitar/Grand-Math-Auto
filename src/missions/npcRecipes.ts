@@ -1,5 +1,5 @@
 // Aufträge der Aufgaben-NPCs in den betretbaren Gebäuden (GB-3, Entscheidungen G-E1 und G-E4,
-// GEBAEUDE_INNENRAEUME.md Abschnitt 4). Vorhandene Generatorfamilien auf Generatorniveau 1, passend zum Gebäude
+// docs/welten/GEBAEUDE_INNENRAEUME.md Abschnitt 4). Vorhandene Generatorfamilien auf Generatorniveau 1, passend zum Gebäude
 // ausgewählt (G-E1); seit NS-1 kleidet die Szene des Gebäudes die Aufgaben passend ein. Kein Stern (G-E4).
 //
 // NS-1: Jeder Auftrag nennt die Szene seines Gebäudes; die Aufgaben werden damit zum Ort passend eingekleidet

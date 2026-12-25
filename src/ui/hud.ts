@@ -34,7 +34,7 @@ import { BELOHNUNG_TITEL, MEDAILLE_NAME, medailleVon } from '../progress';
 import { VEHICLE_ART_NAME, belohnungZeile } from './belohnungTexte';
 import { SYMBOLE, aktionsSymbol, entfernungText, kmh, ortsteilAn, rangStand } from './hudModern';
 
-/** Bezeichnungen der Auftragsgrößen (MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
+/** Bezeichnungen der Auftragsgrößen (docs/mathe/MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
 
 /** TU-2: Vorgaben für den ersten Auftrag im Dialog einer Lehrkraft. */
@@ -1018,7 +1018,7 @@ export class Hud {
   }
 
   /**
-   * Stufenwahl (SP-1, SPIELSYSTEM.md 3.3) als Radiogruppe über der Größenwahl, nur bei mehr als einer angebotenen Stufe.
+   * Stufenwahl (SP-1, docs/spiel/SPIELSYSTEM.md 3.3) als Radiogruppe über der Größenwahl, nur bei mehr als einer angebotenen Stufe.
    * Gesperrte Stufen bleiben sichtbar, sind aber nicht wählbar; Vorauswahl ist die höchste freigeschaltete Stufe.
    */
   private renderStageChoice(providerId: string): void {

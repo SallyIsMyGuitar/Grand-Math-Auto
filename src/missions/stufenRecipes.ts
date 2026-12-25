@@ -1,4 +1,4 @@
-// Lehrkraft-Aufträge der Stufen 2 und 3 (MS-4, M-E11 bis M-E15, MISSIONEN_ZAHLENHEIM.md Abschnitt 6).
+// Lehrkraft-Aufträge der Stufen 2 und 3 (MS-4, M-E11 bis M-E15, docs/mathe/MISSIONEN_ZAHLENHEIM.md Abschnitt 6).
 // Stufe 2: alle Familien mit Hauptbezug auf Generatorniveau 2, alle Varianten. Stufe 3: dieselben Familien auf
 // Generatorniveau 3, aufgeteilt in vernetzende und übrige Varianten (Variantenfilter E-01a); mindestens die Hälfte der
 // Aufgaben ist vernetzend (E-01b). Die Einstufung `VERNETZUNG` ist ein Vorschlag zur Bestätigung durch den Game Director
@@ -14,7 +14,7 @@ export interface Vernetzung {
   readonly uebrige: readonly string[];
 }
 
-/** Einstufung der Niveau-3-Varianten (Vorschlag, M-E15; Begründungen in MISSIONEN_ZAHLENHEIM.md 6.3). */
+/** Einstufung der Niveau-3-Varianten (Vorschlag, M-E15; Begründungen in docs/mathe/MISSIONEN_ZAHLENHEIM.md 6.3). */
 export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M05-INT-01': { vernetzend: [], uebrige: ['kette'] },
   'M05-INT-02': { vernetzend: [], uebrige: ['kette'] },
@@ -41,7 +41,7 @@ export const VERNETZUNG: Readonly<Partial<Record<GeneratorId, Vernetzung>>> = {
   'M06-ALG-03': { vernetzend: ['zahlraetsel', 'sachaufgabe-ticket', 'sachaufgabe-fass', 'sachaufgabe-kiste'], uebrige: [] },
   'M06-PROP-01': { vernetzend: [], uebrige: ['aussage-beurteilen', 'graph-auswahl', 'fehlerhafte-tabelle'] },
   'M06-PROP-02': { vernetzend: ['dreisatz-einheiten', 'verhaeltnisgleichung-sachkontext'], uebrige: ['dreisatz-tabelle'] },
-  // MS-6: Frau Zufall und Herr Winkel (Familien aus ZW-1 bis ZW-3, TASK_GENERATORS.md).
+  // MS-6: Frau Zufall und Herr Winkel (Familien aus ZW-1 bis ZW-3, docs/mathe/TASK_GENERATORS.md).
   'M05-DAT-01': { vernetzend: ['spannweite'], uebrige: ['zwischenwert'] },
   'M05-DAT-02': { vernetzend: ['gesamt-aus-teil', 'unterschied-anzahl'], uebrige: [] },
   'M05-DAT-03': { vernetzend: ['abnahme'], uebrige: ['zwischenwert'] },

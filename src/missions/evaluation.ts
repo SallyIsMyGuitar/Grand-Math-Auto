@@ -50,7 +50,7 @@ export function evaluateMission(mission: ActiveMission): MissionEvaluation {
   const ratings = mission.tasks.map((t) => rateTask(t.progress));
   const firstAttemptCorrect = ratings.filter((r) => r === 'first_attempt').length;
   const starCorrect = mission.tasks.filter(countsForStar).length;
-  // SP-6: Zugangsrätsel und Schritte einer Spezialmission bringen keine Aufgaben-XP (feste Belohnung, SPIELSYSTEM.md 7.3).
+  // SP-6: Zugangsrätsel und Schritte einer Spezialmission bringen keine Aufgaben-XP (feste Belohnung, docs/spiel/SPIELSYSTEM.md 7.3).
   const xp = mission.zweck ? 0 : ratings.reduce((sum, r) => sum + XP_BY_RATING[r] * mission.stage, 0);
   const threshold = starThreshold(mission.tasks.length);
   const starAvailable = mission.awardsStar !== false && !mission.zweck;

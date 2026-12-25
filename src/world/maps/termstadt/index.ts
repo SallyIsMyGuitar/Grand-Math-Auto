@@ -8,7 +8,7 @@ import { addPlaetze } from './plaetze';
 import { addRoads } from './strassen';
 import { addTraffic } from './verkehr';
 
-/** Spielerstart auf dem x-Platz in der Altstadt (WORLD_TERMSTADT.md 7), südlich des Brunnens. */
+/** Spielerstart auf dem x-Platz in der Altstadt (docs/welten/WORLD_TERMSTADT.md 7), südlich des Brunnens. */
 export const PLAYER_START = { x: 2968, y: 1440 } as const;
 
 export const TERMSTADT_WIDTH = 6400;

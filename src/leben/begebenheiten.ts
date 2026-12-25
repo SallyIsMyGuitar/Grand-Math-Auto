@@ -1,4 +1,4 @@
-// BE-4 – Kleine Begebenheiten (Game Director 19.12.2026, Prüfvorlage PRUEFVORLAGE_BEGEBENHEITEN.md): sechs kleine
+// BE-4 – Kleine Begebenheiten (Game Director 19.12.2026, Prüfvorlage docs/pruefung/PRUEFVORLAGE_BEGEBENHEITEN.md): sechs kleine
 // Erlebnisse ohne Mathematik. Eine Person mit gelbem „!“ bittet um Hilfe, das Ziel erscheint in der Welt und auf der
 // Karte, man geht hin und (bei „suchen“) zurück. Jede Begebenheit gibt es einmal; die Belohnung bucht der Fortschritt
 // (20 XP, `completeBegebenheit`). Reine Logik ohne Phaser; Zustand nur für die Sitzung, erledigt kommt aus dem Fortschritt.

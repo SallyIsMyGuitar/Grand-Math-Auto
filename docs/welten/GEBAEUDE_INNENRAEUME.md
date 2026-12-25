@@ -1,6 +1,6 @@
 # Betretbare Gebäude mit Aufgaben-NPCs – Zahlenheim (GB-0 bis GB-4)
 
-Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors vom 16.12.2026 (DECISIONS.md G-E0): „In alle beschrifteten Gebäude soll man hineingehen können. Dort sollen NPC sein, die Aufgaben passend zum Gebäude/der Umgebung stellen.“
+Teildokument zu `GDD.md` und `docs/welten/WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors vom 16.12.2026 (DECISIONS.md G-E0): „In alle beschrifteten Gebäude soll man hineingehen können. Dort sollen NPC sein, die Aufgaben passend zum Gebäude/der Umgebung stellen.“
 
 **Stand:** GB-1 bis GB-4 umgesetzt (Draft-PR), nicht unabhängig geprüft. Texte vom Game Director abgenommen und Aufträge freigeschaltet (G-F1, 16.12.2026).
 
@@ -10,7 +10,7 @@ Teildokument zu `GDD.md` und `WORLD_ZAHLENHEIM.md`. Auftrag des Game Directors v
 | G-E0 | Z34 und K-S (keine betretbaren Innenräume) sind für Zahlenheim aufgehoben; N17 und N50 gelten wieder (Betreten bewusst über die Aktionstaste, separate Innenräume). Lehrkräfte bleiben im Freien (Z09). |
 | G-E1 | Die NPCs nutzen **vorhandene Generatorfamilien**, passend zum Gebäude ausgewählt; nur Titel, Beschreibung und Begrüßung beziehen sich auf das Gebäude. Keine neuen Generatoren. |
 | G-E2 | Innenräume sind **begehbare Raumkarten** (nicht nur ein Dialog). |
-| G-E3 | Abgelöst durch SM-E1 (17.12.2026): Alte Werkstatt, Labor und Eiskeller sind betretbare Räume, offen ab der Entdeckung ihres Orts (`SPIELSYSTEM.md` 7.7); seit GZ-E3 mit je einer zusätzlichen Person mit Auftrag. Seit GZ-E1 36 Innenräume. |
+| G-E3 | Abgelöst durch SM-E1 (17.12.2026): Alte Werkstatt, Labor und Eiskeller sind betretbare Räume, offen ab der Entdeckung ihres Orts (`docs/spiel/SPIELSYSTEM.md` 7.7); seit GZ-E3 mit je einer zusätzlichen Person mit Auftrag. Seit GZ-E1 36 Innenräume. |
 | G-E4 | Aufträge der NPCs geben **vorläufige XP, aber keinen Stern**; die 24 Sterne und das Meisterabzeichen bleiben an die Lehrkräfte gebunden. |
 
 ## 2. Pakete und Akzeptanzkriterien
@@ -84,7 +84,7 @@ Je Raum eine Kollegin oder ein Kollege mit eigenem Auftrag und ein Besuch nur mi
 **Hinweis zur Fachlichkeit:** Die Aufgaben auf Generatorniveau 1 sind überwiegend kontextfrei (G-E1). Titel und Beschreibung stellen den Bezug zum Gebäude her; die Aufgabentexte selbst nennen das Gebäude nicht. Die Familien sind dieselben wie in den vom Game Director freigeschalteten Lehrkraft-Aufträgen (M-F1, M-F5); eine neue fachliche Freigabe einzelner Familien ist damit nicht verbunden.
 
 ## 5. Abgrenzung
-Passanten ansprechbar, Markt mit Verkäufern und Fußballfeld gehören zum Thread „Zahlenheim lebendiger machen“ (`LEBENDIGE_WELT.md`). Die Marktverkäufer sollen denselben Mechanismus nutzen (Anbieterart `npc`, Rezept im Katalog `npcRecipes.ts`); Verkäufer stehen im Freien und haben daher kein `interiorId`.
+Passanten ansprechbar, Markt mit Verkäufern und Fußballfeld gehören zum Thread „Zahlenheim lebendiger machen“ (`docs/welten/LEBENDIGE_WELT.md`). Die Marktverkäufer sollen denselben Mechanismus nutzen (Anbieterart `npc`, Rezept im Katalog `npcRecipes.ts`); Verkäufer stehen im Freien und haben daher kein `interiorId`.
 
 ## 6. Offene Punkte
 - Gestalterische Abnahme der Innenräume (Bilder im Draft-PR); Porträts der NPCs sind nicht vorgesehen.
@@ -257,4 +257,4 @@ Folge zu NS-1: Auch die 35 Aufträge der neuen Gebäude (GZ) und die Aufgabensch
 ## OA-1 Szenen für die Welten 2 bis 4 (OA-E1, OA-E2, 23.12.2026)
 62 Personen in Termstadt, Achsenburg und Wurzelburg stellten neutrale Aufgaben, weil ihr Gebäude keine Szene aus Zahlenheim teilt. Sie haben jetzt eigene Szenen in `src/missions/szenen/katalogWelten.ts`, zugeordnet in der Spalte „Szene“ von `orteTermstadt.ts` und `orteWelten.ts`. Technik und Regeln wie NS-1 und NS-2 (nur Niveau 1, Zahlen und Antworten unverändert). Gleiche Orte teilen sich eine Szene (Bank, Hotel, Losbude, Wasserturm, Bootsbau, Burgverlies, Rittersaal, Sternwarte und Fernrohr). `missions-szenen.test.ts` verlangt für jede Person der Welten 2 bis 4 eine Szene.
 
-Abgenommen am 23.12.2026 (OA-F1); Prüfvorlage: `PRUEFVORLAGE_ORTSAUFGABEN.md`.
+Abgenommen am 23.12.2026 (OA-F1); Prüfvorlage: `docs/pruefung/PRUEFVORLAGE_ORTSAUFGABEN.md`.

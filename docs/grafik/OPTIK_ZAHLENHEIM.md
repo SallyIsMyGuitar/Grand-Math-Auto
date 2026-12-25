@@ -1,6 +1,6 @@
 # Optik Zahlenheim – Aufwertung der Darstellung (O-0 bis O-5)
 
-Teildokument zu `STYLE_GUIDE_ZAHLENHEIM.md` und `ASSET_PRODUCTION.md`. Auftrag des Game Directors vom 16.12.2026: „Überarbeite die Optik. Das soll hochwertiger ausschauen.“ (`DECISIONS.md` O-E0). Mathematikinhalte, Kollision, Spielmechanik und Kartendaten werden nicht geändert. **Gestalterische Abnahme durch den Game Director steht aus; nichts hier gilt als abgenommen.**
+Teildokument zu `docs/grafik/STYLE_GUIDE_ZAHLENHEIM.md` und `docs/grafik/ASSET_PRODUCTION.md`. Auftrag des Game Directors vom 16.12.2026: „Überarbeite die Optik. Das soll hochwertiger ausschauen.“ (`DECISIONS.md` O-E0). Mathematikinhalte, Kollision, Spielmechanik und Kartendaten werden nicht geändert. **Gestalterische Abnahme durch den Game Director steht aus; nichts hier gilt als abgenommen.**
 
 ## 1. Befund (Ist-Stand `main` @ `08be8fe`, iPad-Querformat 1180 × 820)
 - **Stilbruch der Welt:** Pixel-Art (GRAFIK-05) nur in der Region des Vertikalschnitts am Marktplatz (x 2176–2896, y 1520–2256). Außerhalb: programmgesteuerte Muster (ZD-09) mit freien Farben, Wasser als Streifen, Bäume als Vektorkreise, Laternen mit Leuchthof.
@@ -10,7 +10,7 @@ Teildokument zu `STYLE_GUIDE_ZAHLENHEIM.md` und `ASSET_PRODUCTION.md`. Auftrag d
 - **HUD:** Titelplakette „Technischer Prototyp – provisorische Karte“; uneinheitliche Bedienelemente.
 - **Tiefe:** außerhalb des Markts kaum Schatten.
 
-Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auftrag „Lebendige Spielwelt“ (`LEBENDIGE_WELT.md`).
+Abgrenzung: Verkehr, Ampeln, Fußgänger und Bewegungsanimationen liegen im Auftrag „Lebendige Spielwelt“ (`docs/welten/LEBENDIGE_WELT.md`).
 
 ## 2. Pakete
 | ID | Inhalt | Akzeptanzkriterien | Status |

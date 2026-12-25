@@ -12,7 +12,7 @@
  *   ohne Option: nur prüfen, Exit-Code 1 bei Abweichung.
  *   --schreiben: schreibt den aktuellen Auszug ausschließlich als NEUE Datei außerhalb des Repositorys
  *   (lib/ausgabe.mjs neueAusgabedatei(), neueDatei(), nie überschreibend; GR-57). Die eingecheckte kartenmodell.json
- *   wird danach bewusst von Hand ersetzt (ASSET_PRODUCTION.md 13.6).
+ *   wird danach bewusst von Hand ersetzt (docs/grafik/ASSET_PRODUCTION.md 13.6).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

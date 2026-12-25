@@ -1,6 +1,6 @@
 // Frau Zufall in Termstadt: Kenngrößen (M07-DAT-01, GW7-39), Stichproben, Aussagekraft und manipulative Darstellungen
 // (M07-DAT-02, GW7-40, EZ7-03, EZ7-04).
-// Das fehlerhafte amtliche Beispiel zum Zentralwert wird nicht verwendet (CURRICULUM_TERMSTADT.md, Quellenbefund).
+// Das fehlerhafte amtliche Beispiel zum Zentralwert wird nicht verwendet (docs/mathe/CURRICULUM_TERMSTADT.md, Quellenbefund).
 
 import type { TabelleFigure } from '../../types';
 import type { RandomSource } from '../../random';

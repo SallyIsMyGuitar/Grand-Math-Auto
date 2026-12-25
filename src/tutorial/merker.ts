@@ -1,5 +1,5 @@
 // TU-1: Merker des Tutorials im `sessionStorage` des Tabs (wie die Tab-Sicherung SP-2): laufender Schritt bzw. „fertig“ und
-// bereits gezeigte Ersthinweise. Kein `localStorage`, keine Cookies, keine personenbezogenen Daten (N21, DATENSCHUTZ.md).
+// bereits gezeigte Ersthinweise. Kein `localStorage`, keine Cookies, keine personenbezogenen Daten (N21, docs/betrieb/DATENSCHUTZ.md).
 // Ein neues Spiel erkennt das Tutorial am leeren Fortschritt; wer einen Spielstandscode lädt, bekommt es nicht.
 
 import { istSchritt, type TutorialStand } from './ablauf';

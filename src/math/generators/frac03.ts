@@ -1,6 +1,6 @@
 // M06-FRAC-03: Multiplikation und Division von Brüchen (Jahrgangsstufe 6, MS-5, M-E14).
 // LehrplanPLUS Realschule 6, Lernbereich 1 (Rationale Zahlen); Grundwissen GW6-06/GW6-07
-// (Grundlegende Inhalte 6, S. 4). Spezifikation: MISSIONEN_ZAHLENHEIM.md Abschnitt 6.5.
+// (Grundlegende Inhalte 6, S. 4). Spezifikation: docs/mathe/MISSIONEN_ZAHLENHEIM.md Abschnitt 6.5.
 //
 // Generatorgrenzen (für alle Niveaus, Varianten und Fallbacks):
 // - nur positive Brüche und natürliche Zahlen; keine gemischten Zahlen (AF18 offen);

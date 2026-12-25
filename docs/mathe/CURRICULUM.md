@@ -6,9 +6,9 @@
 
 **Abgrenzung Zielkonzept und Ist-Stand:** Spalten zu Zielumfang, Hauptlehrkraft und zulässigen Aufgabenformen beschreiben das **beschlossene Zielkonzept**. Die Spalten „Vorhandene Generatorfamilien“ und „Abdeckung“ beschreiben ausschließlich den **tatsächlich implementierten Stand** (GK, 22.12.2026). „GK“ kennzeichnet die Familien des Grundwissenskatalogs; sie sind seit GK-F1 (22.12.2026) abgenommen und in den Aufträgen der Stufen 1 bis 3 enthalten. Beschlossene, aber nicht implementierte Aufgabenformen erhöhen die Abdeckung nicht.
 
-**Termstadt (Welt 2):** Das neue Grundwissen der Jahrgangsstufe 7 steht in `CURRICULUM_TERMSTADT.md` (GW7-01 bis GW7-40, fachlich freigegeben, LA-F1).
+**Termstadt (Welt 2):** Das neue Grundwissen der Jahrgangsstufe 7 steht in `docs/mathe/CURRICULUM_TERMSTADT.md` (GW7-01 bis GW7-40, fachlich freigegeben, LA-F1).
 
-**Achsenburg (Welt 3) und Wurzelburg (Welt 4):** Das neue Grundwissen der Jahrgangsstufen 8 und 9 steht in `CURRICULUM_ACHSENBURG.md` (GW8-01 bis GW8-28) und `CURRICULUM_WURZELBURG.md` (GW9-01 bis GW9-34); fachlich freigegeben (LA-F1).
+**Achsenburg (Welt 3) und Wurzelburg (Welt 4):** Das neue Grundwissen der Jahrgangsstufen 8 und 9 steht in `docs/mathe/CURRICULUM_ACHSENBURG.md` (GW8-01 bis GW8-28) und `docs/mathe/CURRICULUM_WURZELBURG.md` (GW9-01 bis GW9-34); fachlich freigegeben (LA-F1).
 
 ## 1. Fachlicher Umfang (E-02, E-05h)
 Vier Kategorien werden konsequent unterschieden:
@@ -23,7 +23,7 @@ Vier Kategorien werden konsequent unterschieden:
 
 Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Die ausgeschlossenen Kompetenzen bleiben im Quellenkatalog sichtbar. Die 105 Referenzzeilen sind eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtlich vorgegebene Anzahl einzelner Kompetenzen. Die Spalte „Grundwissenskompetenz“ fasst die amtlichen Inhalte zusammen; ausdrücklich als projektseitig gekennzeichnete Aufgabenhandlungen oder Erweiterungen sind kein amtlicher Wortlaut.
 
-**Quellen** (Einzelheiten und Prüfumfang in `CURRICULUM_SOURCES.md`): GI Mathematik 5, Realschule, Stand 23.04.2025, 19 Seiten; GI Mathematik 6, Realschule, Stand 19.04.2024, 24 Seiten; Zeichenkatalog Mathematik 5–10, Stand 12.07.2022, 5 Seiten. Die Seitenangaben „GI 5 S. x“ und „GI 6 S. x“ entsprechen PDF-Index und aufgedruckter Seitenzahl.
+**Quellen** (Einzelheiten und Prüfumfang in `docs/mathe/CURRICULUM_SOURCES.md`): GI Mathematik 5, Realschule, Stand 23.04.2025, 19 Seiten; GI Mathematik 6, Realschule, Stand 19.04.2024, 24 Seiten; Zeichenkatalog Mathematik 5–10, Stand 12.07.2022, 5 Seiten. Die Seitenangaben „GI 5 S. x“ und „GI 6 S. x“ entsprechen PDF-Index und aufgedruckter Seitenzahl.
 
 ## 2. Legende
 **Referenz-ID:** stabile fachliche Referenz (GW5-nn, GW6-nn) aus dem Analysebericht; keine technische ID. Die Lernbereichsangabe folgt dem Fachlehrplan.
@@ -34,7 +34,7 @@ Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Di
 
 **Dimension 3 – Tatsächliche technische Abdeckung** durch die 73 Generatorfamilien der Jahrgangsstufen 5 und 6 (alle angeboten, 32 davon aus GK), gemessen an der amtlichen Kompetenz: *VOLL* · *TEILWEISE* · *FEHLT* · *PRÜFUNG OFFEN*. Die Werte stammen aus dem Analysebericht; nach dem unabhängigen Review (Befund A01) und dem unabhängigen Nachreview (N01, N04–N06, N10) wurden einzelne Einstufungen am Code und an den amtlichen Quellen nachgeprüft und korrigiert (Abschnitte 3a und 3b). Für eine Kompetenz mit eingeschränktem Prüfumfang darf künftig höchstens „VOLL (eingeschränkter Zielumfang)“ angegeben werden; eine vollständige Abdeckung der ursprünglichen amtlichen Kompetenz wird dadurch nicht behauptet.
 
-**Dimension 4 – Fachliche Freigabe:** *Offen* · *Korrekturbedarf* (mindestens ein Qualitätsbefund aus `REQUIREMENTS.md` betrifft die abdeckende Familie; die Regel gilt gleichermaßen für die Ergänzungen in Abschnitt 8) · *Fachlich freigegeben* (nur bei ausdrücklicher Freigabe des Game Directors; GW6-04 und GW6-05 mit M-F4, 22 Kompetenzen mit GK-F1, die übrigen 84 des Zielumfangs mit LA-F1).
+**Dimension 4 – Fachliche Freigabe:** *Offen* · *Korrekturbedarf* (mindestens ein Qualitätsbefund aus `docs/spiel/REQUIREMENTS.md` betrifft die abdeckende Familie; die Regel gilt gleichermaßen für die Ergänzungen in Abschnitt 8) · *Fachlich freigegeben* (nur bei ausdrücklicher Freigabe des Game Directors; GW6-04 und GW6-05 mit M-F4, 22 Kompetenzen mit GK-F1, die übrigen 84 des Zielumfangs mit LA-F1).
 
 **Dimension 5 – Fachliche Zuständigkeit:** genau eine Hauptlehrkraft je aufgenommener Kompetenz nach den Spezialgebieten aus E-08; ausgeschlossene Kompetenzen haben keine Hauptlehrkraft. Vernetzungen stehen in Abschnitt 7.
 
@@ -52,7 +52,7 @@ Eine vollständige Abdeckung des Fachlehrplans ist nicht erforderlich (E-02). Di
 | E | fehlende Werte oder Einträge in Diagramm oder Baumdiagramm ergänzen | E-05e, E-05f | vorhanden (Zahl oder mehrere Felder, GK-1, AF08/AF10) |
 | M | gemischte Zahl in drei getrennten Feldern (Ganzzahlanteil, Zähler, Nenner) | K-N | vorhanden (GK-1, AF18) |
 
-Die Anforderungen AF01–AF20 und die Qualitätsbefunde Q01–Q18 stehen in `REQUIREMENTS.md`.
+Die Anforderungen AF01–AF20 und die Qualitätsbefunde Q01–Q18 stehen in `docs/spiel/REQUIREMENTS.md`.
 
 ## 3. Zählungen
 Statuszählungen nach Kompetenzen; sie sind ungewichtet und keine Aussage über fachlichen Anteil oder Entwicklungsaufwand. Die Werte wurden aus den Tabellen in Abschnitt 4 maschinell ausgezählt und mit dem Analysebericht (Kapitel 1, 5 und 6.1) abgeglichen.
@@ -146,7 +146,7 @@ Gegenüber dem geprüften Stand `7efb99d` wurden die folgenden Einstufungen einz
 **Geprüft und unverändert** (Stand nach A01; durch das Nachreview für GW5-43, GW5-46, GW6-39, GW6-49 und EZ-06 überholt, siehe Abschnitt 3b) (gleicher Fehlertyp ausgeschlossen): Alle übrigen VOLL-Einträge wurden mit den Variantenlisten der abdeckenden Familien abgeglichen, insbesondere GW5-36/37/39/40 (M05-GRO-01/02), GW5-42 (M05-GRO-04: Verkleinerung „karte“, „wirkliche-laenge“; Vergrößerung „vergroesserung“, „massstab-vergroesserung“), GW6-04 (M06-FRAC-01: „kuerzen“, „erweitern-faktor“, „erweitern-zielnenner“), GW6-46 bis GW6-50 und GW6-52/53 (M06-PROP-01/02/03), EZ-02 (M05-GRO-03), EZ-04 und EZ-05 (M05-GEO-01 Niveau 2: fehlende Seite aus dem Umfang, Umfang von Vielecken; M05-GEO-02 Niveau 2: fehlende Seite aus dem Flächeninhalt), EZ-06 (M06-GEO-05). Kein weiterer VOLL-Eintrag nennt eine fehlende Aufgabenform. Die TEILWEISE-Einträge mit eingebetteter Abdeckung (GW5-18, GW6-17, GW6-18) sind durch Varianten belegt (M05-INT-01; `alg01.ts` 234–262 `termwert-dezimal`; M06-GEO-06 Niveau 2 Quader mit Dezimalmaßen). Die FEHLT-Einträge wurden per Stichwortsuche gegengeprüft (Volumen, Runden, Betrag, Primzahl, Teilbarkeit, gemischte Zahl, Kehrwert, Raumeinheiten); keine Variante prüft diese Handlungen. *Historischer Hinweis, durch N01 entschieden (Abschnitt 3b):* M06-PROP-01 („graph-ablesen“) lässt einen Wertepaaranteil an einem Proportionalitätsgraphen ablesen; dies ist bei GW5-34 als TEILWEISE berücksichtigt, bei GW6-39 (grafische Wertetabelle eines Terms) nicht. Ob diese Variante auch GW6-39 teilweise abdeckt, ist eine fachliche Einordnung für den Game Director (`DECISIONS.md`, D27, „Weiterhin offen nach D27“).
 
 ### 3b. Änderungen nach dem unabhängigen Nachreview (N01–N17, Stand `862a31d`)
-Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews einschließlich der unabhängigen amtlichen Quellenprüfung (`CURRICULUM_SOURCES.md`, Abschnitt „Unabhängige Quellenprüfung (Codex)“). Zeilenangaben beziehen sich auf `main` @ `751052c`; der Anwendungscode ist unverändert. Die Einstufungen GW6-19, GW6-38, GW6-44 und EZ-01 (TEILWEISE, Abschnitt 3a) bleiben erhalten.
+Vom Game Director bestätigte Ergebnisse des unabhängigen Codex-Nachreviews einschließlich der unabhängigen amtlichen Quellenprüfung (`docs/mathe/CURRICULUM_SOURCES.md`, Abschnitt „Unabhängige Quellenprüfung (Codex)“). Zeilenangaben beziehen sich auf `main` @ `751052c`; der Anwendungscode ist unverändert. Die Einstufungen GW6-19, GW6-38, GW6-44 und EZ-01 (TEILWEISE, Abschnitt 3a) bleiben erhalten.
 
 **Abdeckung und fachlicher Status:**
 
@@ -370,7 +370,7 @@ Diese sieben Kompetenzen gehören zum Zielumfang. Ihre eigenständige praktische
 | GW6-24 | Winkelhalbierende konstruieren | wie GW6-22 | wie GW6-22 | E-05a |
 
 Weitere bewusste Teilabdeckungen ohne eigene Katalogzeile:
-- **Mathematische Begründungen (E-05g):** Richtige Begründungen auswählen, Gegenbeispiele selbst bestimmen, Argumente und Rechenschritte ergänzen; keine KI-basierte Freitextbewertung. Die eigenständige sprachliche Formulierung vollständiger Begründungen bleibt nur teilweise abgedeckt. Betrifft vor allem GW6-41 und GW6-46 sowie die Kompetenzerwartung „begründen“ des Fachlehrplans. Prüfbare Anforderungen für alle drei Aufgabenhandlungen – (1) Auswahl einer richtigen mathematischen Begründung, (2) eigenständiges Bestimmen eines Gegenbeispiels mit strukturierter Eingabe, (3) strukturierte Vervollständigung einer Begründung –: AF19 in `REQUIREMENTS.md`. Eine reine Auswahlaufgabe gilt nicht als Umsetzung aller drei Handlungen; die vorhandene Auswahl eines vorgegebenen Gegenbeispiels (M06-ALG-02, M06-PROP-01) ist nicht dessen eigenständige Bestimmung. Rückverweise bei GW6-41 und GW6-46. Handlung (3) ist seit dem 23.12.2026 mit der Antwortform `gaps` umgesetzt (LA-2); die Familien M06-BEG-01, M06-BEG-02, M07-BEG-01, M08-BEG-01 und M09-BEG-01 sind fachlich abgenommen und in den Aufträgen enthalten (LA-F1).
+- **Mathematische Begründungen (E-05g):** Richtige Begründungen auswählen, Gegenbeispiele selbst bestimmen, Argumente und Rechenschritte ergänzen; keine KI-basierte Freitextbewertung. Die eigenständige sprachliche Formulierung vollständiger Begründungen bleibt nur teilweise abgedeckt. Betrifft vor allem GW6-41 und GW6-46 sowie die Kompetenzerwartung „begründen“ des Fachlehrplans. Prüfbare Anforderungen für alle drei Aufgabenhandlungen – (1) Auswahl einer richtigen mathematischen Begründung, (2) eigenständiges Bestimmen eines Gegenbeispiels mit strukturierter Eingabe, (3) strukturierte Vervollständigung einer Begründung –: AF19 in `docs/spiel/REQUIREMENTS.md`. Eine reine Auswahlaufgabe gilt nicht als Umsetzung aller drei Handlungen; die vorhandene Auswahl eines vorgegebenen Gegenbeispiels (M06-ALG-02, M06-PROP-01) ist nicht dessen eigenständige Bestimmung. Rückverweise bei GW6-41 und GW6-46. Handlung (3) ist seit dem 23.12.2026 mit der Antwortform `gaps` umgesetzt (LA-2); die Familien M06-BEG-01, M06-BEG-02, M07-BEG-01, M08-BEG-01 und M09-BEG-01 sind fachlich abgenommen und in den Aufträgen enthalten (LA-F1).
 - **Diagramme allgemein (E-05e):** Auch bei Kreis- und Liniendiagrammen (GW5-48, GW5-49) gibt es keinen Diagrammeditor; diese GI-Kompetenzen verlangen nur Ablesen und Deuten und sind deshalb nicht eingeschränkt.
 - **Baumdiagramme (E-05f):** kein Baumdiagrammeditor; GW5-15 wird über Bestimmen, Auswerten, Auswählen und Ergänzen geprüft und ist als verpflichtend geführt.
 - **Koordinatensystem (E-05d):** keine vollständigen geometrischen Zeichenwerkzeuge; Ablesen und Eintragen (GW5-34, GW6-39) sind vollständig vorgesehen.
@@ -425,4 +425,4 @@ Das eigenständige Schätzen (EZ-01, AF20) deckt M05-GW-10 ab, die selbstständi
 - Jede Familie muss zur amtlichen Quelle oder, bei Ergänzungen, zum Fachlehrplan zurückverfolgbar sein.
 - Keine Inhalte späterer Jahrgangsstufen, auch nicht als Distraktor (E-02, E-10).
 - Alle Aufgaben müssen ohne Taschenrechner sinnvoll lösbar sein (E-07, Projektregel für Zahlenheim).
-- Akzeptanzkriterien für Aufgaben: `REQUIREMENTS.md`, Abschnitt 1.
+- Akzeptanzkriterien für Aufgaben: `docs/spiel/REQUIREMENTS.md`, Abschnitt 1.

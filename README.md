@@ -79,7 +79,7 @@ Der Dev-Server läuft unter `http://localhost:5173`. Für das iPad im selben WLA
 Playwright benötigt installierte Browser: `npx playwright install chromium` (WebKit: `npx playwright install webkit`, Linux zusätzlich `--with-deps`). In Umgebungen mit vorinstalliertem Chromium: `GMA_CHROMIUM_PATH=/Pfad/zu/chrome npm run test:e2e`. Das WebKit-Projekt läuft nur mit `GMA_WEBKIT=1`. Details und Einschränkungen: `TESTING.md`.
 
 ## Continuous Integration
-Die CI klassifiziert Pull Requests (CI-01 bis CI-12, `DECISIONS.md`). Reine Dokumentations-PRs (nur `*.md` im Wurzelverzeichnis) überspringen die technischen Jobs; alles andere durchläuft Typprüfung, Unit-Tests, Build, `npm audit` und die Browser-Tests. Das Ruleset für `main` verlangt den Check `CI-Ergebnis`. Details: `TESTING.md`.
+Die CI klassifiziert Pull Requests (CI-01 bis CI-12, `DECISIONS.md`). Reine Dokumentations-PRs (nur `*.md` im Wurzelverzeichnis oder in `docs/{archiv,betrieb,grafik,mathe,pruefung,spiel,welten}/`) überspringen die technischen Jobs; alles andere durchläuft Typprüfung, Unit-Tests, Build, `npm audit` und die Browser-Tests. Das Ruleset für `main` verlangt den Check `CI-Ergebnis`. Details: `TESTING.md`.
 
 ## Veröffentlichung (GitHub Pages)
 Nur manuell (Actions → „GitHub Pages (manuell)“), nur vom Zweig `main`, nur für einen Commit mit erfolgreicher CI (inkl. E2E). Pflicht sind sechs CI-Jobs, darunter der Ergebnisjob `CI-Ergebnis`. Es wird ausschließlich der reguläre Build veröffentlicht. **Erforderliche Repository-Einstellungen** (Game Director, nicht per Code erzwingbar): siehe `TESTING.md` → „Pages und Deployment-Einstellungen“.
@@ -97,22 +97,28 @@ Touch: virtueller Joystick; untere Taste Sprechen/Einsteigen bzw. Bremsen/Rückw
 - URL-Parameter `?touch=1` erzwingt, `?touch=0` verbirgt den Joystick.
 
 ## Projektdokumentation
+Im Wurzelverzeichnis:
+
 | Dokument | Inhalt |
 |---|---|
 | `GDD.md` | Spielkonzept (Game Design Document) |
-| `WORLD_ZAHLENHEIM.md`, `STYLE_GUIDE_ZAHLENHEIM.md`, `OPTIK_ZAHLENHEIM.md` | Spielwelt und Gestaltung Zahlenheim |
-| `MISSIONEN_ZAHLENHEIM.md` | Lehrkräfte und ihre Aufträge |
-| `SPIELSYSTEM.md`, `PRUEFVORLAGE_SPIELSYSTEM.md`, `PRUEFVORLAGE_SPEZIALMISSIONEN.md` | XP, Ränge, Sterne, Spielstandscode, Abenteuerbuch, Spezialmissionen |
-| `BELOHNUNGSSPIELE.md` | Zeitfahren und Geschicklichkeitsparcours als XP-Belohnung |
-| `LEBENDIGE_WELT.md`, `GEBAEUDE_INNENRAEUME.md` | Verkehr, Fußgänger, Markt, betretbare Gebäude |
-| `DECISIONS.md` | Entscheidungsregister (vollständige Historie) |
-| `TASKS.md` | Offene Punkte |
-| `RELEASE_CHECKLISTE.md` | Schritte bis zur Version 1.0.0 |
 | `ARCHITECTURE.md` | Aufbau des Codes |
-| `TESTING.md`, `PRUEFLISTE_IPAD.md` | Teststrategie, CI, iPad-Prüfliste |
-| `ASSET_PRODUCTION.md` | Grafik-Pipeline und Asset-Standards |
-| `CHANGELOG.md` | Änderungsprotokoll |
+| `TESTING.md` | Teststrategie und CI |
+| `DECISIONS.md` | Entscheidungsregister ab 15.12.2026; ältere Entscheidungen gelten weiter und stehen im Archiv |
+| `TASKS.md` | Offene Punkte |
+| `CHANGELOG.md` | Änderungsprotokoll ab 15.12.2026 |
 | `AGENTS.md` | Arbeitsweise für Entwicklerinnen, Entwickler und KI-Agenten |
-| `CURRICULUM.md`, `CURRICULUM_SOURCES.md`, `MATH_STYLE_GUIDE.md`, `MATH_VALIDATION.md`, `TASK_GENERATORS.md` | Fachliche Grundlagen und Generatorverträge; `CURRICULUM.md` enthält den Grundwissenskatalog |
-| `REQUIREMENTS.md` | Qualitäts- und Anforderungsregister (AK1–AK8, Q01–Q18, AF01–AF20) |
-| `DATENSCHUTZ.md` | Datenschutz und Spielstandscode |
+
+Unter `docs/`:
+
+| Ordner | Inhalt |
+|---|---|
+| `docs/mathe/` | Lehrplankataloge (`CURRICULUM*.md`), Schreibregeln, Prüfregeln, Generatoren (`TASK_GENERATORS.md`), Aufträge der Lehrkräfte |
+| `docs/welten/` | Beschreibung der vier Welten (`WORLD_*.md`), Verkehr, Tiere, Fußgänger und Kulissen (`LEBENDIGE_WELT.md`), betretbare Gebäude |
+| `docs/spiel/` | XP, Ränge, Sterne, Spielstandscode, Spezialmissionen (`SPIELSYSTEM.md`), Belohnungsspiele, Anforderungsregister (AK1–AK8, Q01–Q18, AF01–AF20) |
+| `docs/grafik/` | Stilkonzept, Grafik-Pipeline und Rechteinventar (`ASSET_PRODUCTION.md`), Optik Zahlenheim |
+| `docs/pruefung/` | iPad-Prüfliste und Prüfvorlagen |
+| `docs/betrieb/` | Schritte bis zur Version 1.0.0, Datenschutz |
+| `docs/archiv/` | Entscheidungen und Änderungen bis 14.12.2026 |
+| `docs/abnahme/`, `docs/assets/`, `docs/zahlenheim/` | von Skripten erzeugte oder gelesene Vorschauen, Asset-Register, Referenzbilder; nicht verschieben |
+| `docs/portraets/`, `docs/termstadt/`, `docs/achsenburg/`, `docs/wurzelburg/` | Bilder und Stadtpläne |

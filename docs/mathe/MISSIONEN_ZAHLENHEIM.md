@@ -11,7 +11,7 @@ Dieses Teildokument beschreibt den ersten Vertikalschnitt der wiederholbaren Mat
 - Wiederverwendbar ohne Änderung: Mathematikengine und Validierung, Missionszustand mit Hilfestufen und Versuchszählern, Aufgabenoverlay mit Bildschirmtastatur, Pause- und Fokuslogik des HUD, Anbieterdialog.
 - Nicht vorhanden: Rezepte je Lehrkraft, Größenwahl, Auswertung nach XP und Stern, Fortschritt, Abenteuerbuch, Spielstandscode.
 - Pixel-Art-Figuren gibt es für Herrn Winkel und Frau Bruchmann; ein Porträt nur für Herrn Winkel (B-02 offen).
-- Abdeckung und Qualitätsbefunde je Lehrkraft: `CURRICULUM.md` Abschnitt 3, `REQUIREMENTS.md` Abschnitt 2. Herr Winkel und Frau Zufall haben keine Generatorfamilie.
+- Abdeckung und Qualitätsbefunde je Lehrkraft: `docs/mathe/CURRICULUM.md` Abschnitt 3, `docs/spiel/REQUIREMENTS.md` Abschnitt 2. Herr Winkel und Frau Zufall haben keine Generatorfamilie.
 
 ## 2. Vertikalschnitt: Frau Bruchmann, Stufe 1 (Ziel)
 ### 2.1 Rezept statt Missionsdefinition
@@ -91,12 +91,12 @@ Jedes Paket: eigener Branch, Draft-PR, Review (Regel: unabhängig durch Codex, G
 **Auftrag:** Der Game Director hat am 16.12.2026 beauftragt, nach dem Muster von Frau Bruchmann die Aufträge für alle weiteren Lehrkräfte zu bauen (M-E10). **Status:** in Umsetzung, gestapelte Draft-PRs; kein Rezept ist angeboten oder fachlich freigegeben.
 
 ### 5.1 Muster (übernommen aus MA-1 bis MA-5)
-- Je Lehrkraft genau ein Rezept `<lehrkraft>-s1`, Stufe 1, alle Familien mit Hauptbezug (`CURRICULUM.md` Abschnitt 3) auf **Generatorniveau 1**, alle Varianten (kein Variantenfilter, E-01a). Größen 3/5/10 wie bei Frau Bruchmann.
+- Je Lehrkraft genau ein Rezept `<lehrkraft>-s1`, Stufe 1, alle Familien mit Hauptbezug (`docs/mathe/CURRICULUM.md` Abschnitt 3) auf **Generatorniveau 1**, alle Varianten (kein Variantenfilter, E-01a). Größen 3/5/10 wie bei Frau Bruchmann.
 - Vor dem Rezept werden die Qualitätsbefunde behoben, die im Niveau-1-Pool **tatsächlich auftreten** (gemessen an 300 Seeds je Familie, Volltext aller sichtbaren Bestandteile), so wie Q16 vor `frau-bruchmann-s1`. Befunde, die nur andere Niveaus betreffen, bleiben offen.
 - Rezepte bleiben `offered: false`, bis der Game Director Prüfvorlage und Dialogtext der Lehrkraft freigibt (M-E5, M-E7). Erst danach wird `offered: true` gesetzt; das ist eine eigene, kleine Änderung je Lehrkraft. Stand 16.12.2026: alle fünf Rezepte freigeschaltet (M-F5).
 - Dialogtexte (Titel, Beschreibung) sind **Entwürfe**. Die Größenbezeichnungen sind seit M-F2 freigegeben und werden übernommen.
 - Fachliche Prüfvorlage je Rezept wie in 2.4, jetzt mit 30 Aufgaben je Rezept, gleichmäßig auf die Pooleinträge verteilt (Rest an die ersten Einträge, mindestens eine Aufgabe je Variante), mit Abbildungen wie im Aufgabenoverlay und dem Dialogtext im Kopf.
-- Herr Winkel und Frau Zufall haben keine Generatorfamilie und bleiben ohne Angebot; ein Generatorbau ist nicht Teil dieses Auftrags. *Nachtrag 16.12.2026:* Die Familien und Rezepte beider Lehrkräfte entstehen gesondert (ZW-0 bis ZW-3, `TASK_GENERATORS.md`).
+- Herr Winkel und Frau Zufall haben keine Generatorfamilie und bleiben ohne Angebot; ein Generatorbau ist nicht Teil dieses Auftrags. *Nachtrag 16.12.2026:* Die Familien und Rezepte beider Lehrkräfte entstehen gesondert (ZW-0 bis ZW-3, `docs/mathe/TASK_GENERATORS.md`).
 
 ### 5.2 Rezepte und Befunde je Lehrkraft
 | Paket | Rezept | Pool (Generatorniveau 1) | Varianten auf Niveau 1 | Befunde im Pool, vorher zu beheben | Titel und Beschreibung (Entwurf) |
@@ -115,7 +115,7 @@ Jedes Paket: eigener Branch, Draft-PR, Review (Regel: unabhängig durch Codex, G
 | Paket | Inhalt | Akzeptanzkriterien | Abhängig von |
 |---|---|---|---|
 | MB-0 | diese Spezifikation; Prüfvorlage für beliebige Pools mit Abbildungen | Bruchmann-Prüfvorlage unverändert (15/15, gleiche Seeds); Verteilung 30 je Rezept; Abbildungen aller Figurarten | #47 |
-| MB-1 bis MB-5 | je Lehrkraft: Befundkorrektur im Pool, Rezept `offered: false`, Tests, Prüfvorlage als Datei | Befund-Akzeptanzkriterien aus `REQUIREMENTS.md`, beschränkt auf den Pool; Erzeugung aller Größen über viele Seeds ohne Fehler und ohne Dublette; Rezept nicht angeboten; übrige Tests grün | jeweils das vorige Paket (gestapelt) |
+| MB-1 bis MB-5 | je Lehrkraft: Befundkorrektur im Pool, Rezept `offered: false`, Tests, Prüfvorlage als Datei | Befund-Akzeptanzkriterien aus `docs/spiel/REQUIREMENTS.md`, beschränkt auf den Pool; Erzeugung aller Größen über viele Seeds ohne Fehler und ohne Dublette; Rezept nicht angeboten; übrige Tests grün | jeweils das vorige Paket (gestapelt) |
 | MB-F (später) | je Lehrkraft `offered: true` nach Freigabe von Prüfvorlage und Dialogtext | E2E-Annahme im Dialog wie MA-4 | Freigabe des Game Directors |
 
 Review: laut 3. unabhängig durch Codex (GPT-6.2 Sol, Mittel bis Hoch). Die Ausnahme M-E9 gilt nur für MA-0 und MA-1 und wird ohne Anweisung des Game Directors nicht erweitert.
@@ -162,7 +162,7 @@ interface RecipeEntry {
 **Grundwissensfamilien (GK-F1, 22.12.2026):** Zu den Pools aller Stufen (auch Stufe 1, Abschnitt 5) kommen hinzu: Herr Ziffer M05-GW-01 bis -07; Frau Bruchmann M06-GW-01 bis -04; Herr Komma M06-GW-05 bis -11; Frau Kubik M05-GW-08, -13, M06-GW-12 bis -14; Frau Maß M05-GW-09, -10; Herr Winkel M05-GW-11, M06-GW-15, -16; Frau Zufall M05-GW-12; Herr Unbekannt M06-GW-17 bis -19. Die vernetzenden Varianten stehen in `VERNETZUNG` (`src/missions/stufenRecipes.ts`).
 
 ### 6.4 Qualitätsbefunde in den Stufe-2/3-Pools (M-E13, technisch umgesetzt in MS-3)
-Vor den Rezepten werden die Befunde behoben, die auf Niveau 2 oder 3 in den Pools auftreten, nach den Akzeptanzkriterien in `REQUIREMENTS.md` (gemessen an 300 Seeds je Familie und Niveau): Q01, Q02, Q03, Q04, Q05, Q06, Q07 (Niveau 2/3), Q08 (Stufen 2/3), Q09, Q10, Q12 (übrige Fundstellen), Q13 (Niveau 2/3), Q14, Q17 und Q18, soweit im Pool. Q15 (dℓ, cℓ, Jahr) bleibt offen, weil es neuer Aufgabeninhalt ist. Werte und erwartete Antworten bleiben unverändert, wo der Befund nur die Darstellung betrifft. Q03 wird in der Anzeige umgesetzt (Aufgabenoverlay, Prüfvorlage); die Gliederung gilt damit auch für Stufe-1-Aufgaben mit Zahlen ab fünf Stellen. Q07 (Niveau 1, `termwert-dezimal`-Einsetzung) und Q01 betreffen auch Aufgaben außerhalb der Pools derselben Varianten.
+Vor den Rezepten werden die Befunde behoben, die auf Niveau 2 oder 3 in den Pools auftreten, nach den Akzeptanzkriterien in `docs/spiel/REQUIREMENTS.md` (gemessen an 300 Seeds je Familie und Niveau): Q01, Q02, Q03, Q04, Q05, Q06, Q07 (Niveau 2/3), Q08 (Stufen 2/3), Q09, Q10, Q12 (übrige Fundstellen), Q13 (Niveau 2/3), Q14, Q17 und Q18, soweit im Pool. Q15 (dℓ, cℓ, Jahr) bleibt offen, weil es neuer Aufgabeninhalt ist. Werte und erwartete Antworten bleiben unverändert, wo der Befund nur die Darstellung betrifft. Q03 wird in der Anzeige umgesetzt (Aufgabenoverlay, Prüfvorlage); die Gliederung gilt damit auch für Stufe-1-Aufgaben mit Zahlen ab fünf Stellen. Q07 (Niveau 1, `termwert-dezimal`-Einsetzung) und Q01 betreffen auch Aufgaben außerhalb der Pools derselben Varianten.
 
 ### 6.5 Neue Familie M06-FRAC-03 (M-E14)
 Multiplikation und Division von Brüchen (GW6, Frau Bruchmann, E-08), drei Niveaus, positive Brüche, ohne Taschenrechner lösbar (E-07), Ergebnis vollständig gekürzt. Niveau 1: Bruch mal natürliche Zahl, Bruch mal Bruch. Niveau 2: Division durch einen Bruch bzw. eine natürliche Zahl, Multiplikation mit Vorkürzen, Anteil vom Anteil im Sachkontext. Niveau 3 (vernetzend): Punkt vor Strich und Klammern mit Brüchen. Gemischte Zahlen (AF18) bleiben offen. Eigene Prüfvorlage; Abnahme wie jede neue Familie. *Umsetzung MS-5:* Varianten N1 `bruch-mal-zahl`, `bruch-mal-bruch`; N2 `division-bruch`, `division-zahl`, `vorkuerzen`, `anteil-vom-anteil`; N3 `punkt-vor-strich`, `klammer-produkt`, `klammer-quotient`. Operanden gekürzt, Nenner höchstens 12, Ergebnis höchstens 200 in Zähler und Nenner.

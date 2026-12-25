@@ -1,4 +1,4 @@
-// Zehn feste Ränge (GDD 8.2, N-RANG) mit den Ranggrenzen nach S-E1 (16.12.2026, SPIELSYSTEM.md 3.2).
+// Zehn feste Ränge (GDD 8.2, N-RANG) mit den Ranggrenzen nach S-E1 (16.12.2026, docs/spiel/SPIELSYSTEM.md 3.2).
 
 export interface Rank {
   /** 1 bis 10. */

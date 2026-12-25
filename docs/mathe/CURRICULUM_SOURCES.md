@@ -134,7 +134,7 @@ In dieser Sitzung waren die LehrplanPLUS-Seiten und das PDF der Grundlegenden In
 - Ein Abgleich mit einem Schulbuch hat nicht stattgefunden.
 
 ## Quellenabgleich 09.12.2026 (Grundwissensanalyse Zahlenheim, D27, O14)
-Grundlage ist der fachliche Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (Analysecommit `751052c`). Die Ergebnisse werden durch die Entscheidungen des Game Directors E-01 bis E-10 (DECISIONS.md D27) ergänzt. Der Kompetenzkatalog mit allen 105 Referenzkompetenzen steht in CURRICULUM.md.
+Grundlage ist der fachliche Analysebericht „Zahlenheim-Grundwissensanalyse“ vom 09.12.2026 (Analysecommit `751052c`). Die Ergebnisse werden durch die Entscheidungen des Game Directors E-01 bis E-10 (DECISIONS.md D27) ergänzt. Der Kompetenzkatalog mit allen 105 Referenzkompetenzen steht in docs/mathe/CURRICULUM.md.
 
 ### Geprüfte amtliche Quellen (abgerufen am 09.12.2026)
 | Quelle | URL | Stand laut Dokument | Umfang | Prüfung |
@@ -168,7 +168,7 @@ Seitenangaben: Der PDF-Seitenindex entspricht in allen drei Dokumenten der aufge
 | Zeichenkatalog S. 1 | ℕ, ℕ₀, ℤ, ℚ, ℝ, ℝ⁺; Grundmenge G, Lösungsmenge L, Definitionsmenge D, Wertemenge W; „∅ bzw. { }“ leere Menge; Teiler- und Vielfachenmengen (T₁₂, V₅); „\|“ teilt, „∤“ teilt nicht; Mengenoperationen; geschlossenes Intervall | **visuell geprüft**; bestätigt die Notation für Grund- und Lösungsmengen (E-05k). Teiler- und Vielfachenmengen betreffen die nach E-05h ausgeschlossenen Kompetenzen GW5-13, GW5-14 |
 | Zeichenkatalog S. 5 | Zeichen höherer Jahrgangsstufen, unter anderem ein Beispiel zur Wahrscheinlichkeitsnotation | **visuell geprüft**; für Jahrgangsstufe 5 und 6 nicht relevant. *Korrektur N11:* Die Punktschreibweise mit Koordinaten steht auf **S. 3**, „=“ (ist gleich) auf **S. 2**; die frühere Zuordnung zu S. 5 bzw. S. 3 war falsch |
 
-**Quellenhinweis GI 6 S. 23 (Druckfehler, unabhängig bestätigt):** Im Dreisatzschema zur Prozentwertberechnung (15 % von 380) steht an beiden Pfeilen von 1 % ≙ 3,8 zu 15 % ≙ 57 der Faktor „· 275“; richtig ist „· 15“, denn 3,8 · 15 = 57. Ausgangswerte und Ergebnis sind richtig. Der früher vermutete Druckfehler ist durch die unabhängige Sichtprüfung von Codex bestätigt (N12). Er wird in Aufgaben, Hinweisen und Musterlösungen nicht übernommen (MATH_STYLE_GUIDE.md, Abschnitt D27).
+**Quellenhinweis GI 6 S. 23 (Druckfehler, unabhängig bestätigt):** Im Dreisatzschema zur Prozentwertberechnung (15 % von 380) steht an beiden Pfeilen von 1 % ≙ 3,8 zu 15 % ≙ 57 der Faktor „· 275“; richtig ist „· 15“, denn 3,8 · 15 = 57. Ausgangswerte und Ergebnis sind richtig. Der früher vermutete Druckfehler ist durch die unabhängige Sichtprüfung von Codex bestätigt (N12). Er wird in Aufgaben, Hinweisen und Musterlösungen nicht übernommen (docs/mathe/MATH_STYLE_GUIDE.md, Abschnitt D27).
 
 ### Status O14 nach Prüfkategorien
 | Kategorie | Stand |
@@ -188,9 +188,9 @@ Das unabhängige Codex-Review des Stands `7efb99d` konnte die amtlichen Original
 
 | Quelle | URL | Relevante Seiten bzw. Abschnitte | Prüfgegenstände in D27 |
 |---|---|---|---|
-| Grundlegende Inhalte Mathematik 5, Realschule (Stand 23.04.2025, 19 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf | S. 2–5 (natürliche Zahlen, Rechengesetze, Potenzen, Runden, Primzahlen, Teilbarkeit; GW5-01 bis GW5-15), S. 6–7 (Größen, Einheiten, ℓ, 1 a = 365 d, Tausendergliederung „25 000“, Maßstab 1 : 25 000 und 4 : 1), S. 8–12 (geometrische Grundbegriffe, Winkel, Koordinatensystem, Schrägbild), S. 13–15 (ganze Zahlen), S. 16 (Umfang, Flächeninhalt, zusammengesetzte Figuren), S. 17–19 (Daten, Diagramme, Vierfeldertafel, Baumdiagramm S. 19) | Katalog GW5-01 bis GW5-50 (Wortlaut und Seitenangaben, CURRICULUM.md Abschnitt 4); E-03e/K-P (Tausendergliederung), E-03f/E-04 (ℓ, dℓ, cℓ, Jahr); Ausschlüsse GW5-11, GW5-13, GW5-14 (E-05h) |
+| Grundlegende Inhalte Mathematik 5, Realschule (Stand 23.04.2025, 19 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_05_M_Grundlegende%20Inhalte.pdf | S. 2–5 (natürliche Zahlen, Rechengesetze, Potenzen, Runden, Primzahlen, Teilbarkeit; GW5-01 bis GW5-15), S. 6–7 (Größen, Einheiten, ℓ, 1 a = 365 d, Tausendergliederung „25 000“, Maßstab 1 : 25 000 und 4 : 1), S. 8–12 (geometrische Grundbegriffe, Winkel, Koordinatensystem, Schrägbild), S. 13–15 (ganze Zahlen), S. 16 (Umfang, Flächeninhalt, zusammengesetzte Figuren), S. 17–19 (Daten, Diagramme, Vierfeldertafel, Baumdiagramm S. 19) | Katalog GW5-01 bis GW5-50 (Wortlaut und Seitenangaben, docs/mathe/CURRICULUM.md Abschnitt 4); E-03e/K-P (Tausendergliederung), E-03f/E-04 (ℓ, dℓ, cℓ, Jahr); Ausschlüsse GW5-11, GW5-13, GW5-14 (E-05h) |
 | Grundlegende Inhalte Mathematik 6, Realschule (Stand 19.04.2024, 24 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_06_M_Grundlegende%20Inhalte.pdf | S. 2–4 (Brüche, gemischte Zahlen; K-N, R02–R04), S. 5–9 (Dezimalzahlen, periodische Dezimalzahlen, Runden, Division durch Dezimalzahlen „Komma verschieben“ S. 9; GW6-19), S. 10–12 (Achsenspiegelung, Konstruktionen), S. 13–14 (Flächeninhalt, Oberfläche; O14), S. 15–16 (Raumeinheiten, 1 ℓ = 1 dm³, Volumen; GW6-32 bis GW6-35), S. 17–19 (Terme, Grundmenge, numerische Wertetabelle S. 17 – GW6-38; Äquivalenzumformungen, Lösungsmenge, Probe S. 19 – GW6-44), S. 20–24 (Zuordnungen, direkte Proportionalität „~“ S. 21, Prozentrechnung; Druckfehler S. 23) | Katalog GW6-01 bis GW6-55; Einstufungen nach A01 (GW6-19, GW6-38, GW6-44); MSG-01 (Tilde); Q11/E-10 (Grundwissen 6 ohne „umgekehrt proportional“) |
-| Mathematischer Zeichenkatalog der bayerischen Realschule, Mathematik 5–10 (Stand 12.07.2022, 5 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf (Serviceseite https://www.lehrplanplus.bayern.de/serviceinformation/l100441) | S. 1 (Zahlenmengen, G, L, „∅ bzw. { }“), S. 2 („=“, „~ direkt proportional“, „↦“), S. 3 („≙ entspricht“, Malpunkt, Divisionsdoppelpunkt, waagrechter Bruchstrich, Punktschreibweise mit Koordinaten P(x \| y), Ursprung O, Gerade AB), S. 4 (Strecke mit Überstrich, Streckenlänge in Betragsstrichen, u, A), S. 5 (für Jgst. 5/6 nicht relevant; u. a. Beispiel zur Wahrscheinlichkeitsnotation) | MATH_STYLE_GUIDE.md (MSG-01 bis MSG-04; E-03b; Lösungsmengen E-05k); AF05, AF06 |
+| Mathematischer Zeichenkatalog der bayerischen Realschule, Mathematik 5–10 (Stand 12.07.2022, 5 Seiten) | https://www.lehrplanplus.bayern.de/fm/71/RS_M_5_10_Zeichenkatalog.pdf (Serviceseite https://www.lehrplanplus.bayern.de/serviceinformation/l100441) | S. 1 (Zahlenmengen, G, L, „∅ bzw. { }“), S. 2 („=“, „~ direkt proportional“, „↦“), S. 3 („≙ entspricht“, Malpunkt, Divisionsdoppelpunkt, waagrechter Bruchstrich, Punktschreibweise mit Koordinaten P(x \| y), Ursprung O, Gerade AB), S. 4 (Strecke mit Überstrich, Streckenlänge in Betragsstrichen, u, A), S. 5 (für Jgst. 5/6 nicht relevant; u. a. Beispiel zur Wahrscheinlichkeitsnotation) | docs/mathe/MATH_STYLE_GUIDE.md (MSG-01 bis MSG-04; E-03b; Lösungsmengen E-05k); AF05, AF06 |
 | Fachlehrplan Mathematik 5, Realschule (LehrplanPLUS) | https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/5/mathematik | LB 4 „Größen“ (Maßzahl und Maßeinheit, „nutzen Größenvorstellungen zum Schätzen von Größen“, Rechnen mit Größen, Dreisatz), LB 5 „Umfang und Flächeninhalt“ | Ergänzungen EZ-01 bis EZ-05 (K-M); Präzisierung EZ-01 (AF20) |
 | Fachlehrplan Mathematik 6, Realschule (LehrplanPLUS) | https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/6/mathematik | LB 1 „Rationale Zahlen“ (Rechnen mit Größen), LB 3 „Flächeninhalt“ (zerlegbare Vielecke), LB 6 „Direkte Proportionalität“ (begründen; Dreisatz, Verhältnisgleichungen) | EZ-02, EZ-06; Kompetenzerwartung „begründen“ (E-05g, AF19) |
 
@@ -220,13 +220,13 @@ Seitenangaben zu den Fachlehrplänen (z. B. „M6 LB 3, S. 2“) beziehen sich a
 
 ### Prüfumfang
 - Alle 43 GI-Seiten und alle fünf Seiten des Zeichenkatalogs gerendert und visuell geprüft.
-- Alle 105 Referenzzeilen von CURRICULUM.md (GW5-01 bis GW5-50, GW6-01 bis GW6-55) gegen die amtlichen Grundwissensdokumente abgeglichen. Die 105 Zeilen sind eine projektinterne Gliederung, keine amtlich vorgegebene Anzahl einzelner Kompetenzen.
+- Alle 105 Referenzzeilen von docs/mathe/CURRICULUM.md (GW5-01 bis GW5-50, GW6-01 bis GW6-55) gegen die amtlichen Grundwissensdokumente abgeglichen. Die 105 Zeilen sind eine projektinterne Gliederung, keine amtlich vorgegebene Anzahl einzelner Kompetenzen.
 - Alle sechs Fachlehrplanergänzungen EZ-01 bis EZ-06 gegen die Fachlehrplan-Auszüge geprüft.
 
 ### Festgestellte Quellenabweichungen und Präzisierungen (nachgeführt)
 | ID | Gegenstand | Amtlicher Beleg | Nachführung |
 |---|---|---|---|
-| N08 | Bruchstrich | waagrechter Bruchstrich bei übereinanderstehendem Zähler und Nenner (Zeichenkatalog S. 3; GI 6 S. 2–4) | MATH_STYLE_GUIDE.md, TASK_GENERATORS.md; historischer Wortlaut T52 annotiert |
+| N08 | Bruchstrich | waagrechter Bruchstrich bei übereinanderstehendem Zähler und Nenner (Zeichenkatalog S. 3; GI 6 S. 2–4) | docs/mathe/MATH_STYLE_GUIDE.md, docs/mathe/TASK_GENERATORS.md; historischer Wortlaut T52 annotiert |
 | N11 | Seitenbelege Zeichenkatalog | „=“ S. 2; Punktschreibweise mit Koordinaten S. 3; S. 5 u. a. Wahrscheinlichkeitsnotation | Befundtabelle oben und historische P2.2.2-Angabe korrigiert bzw. annotiert |
 | N12 | Druckfehler GI 6 S. 19 | Probe zu x + 8 = 5, L = {−3}: im Original „−3 + 8 = −5 (wahre Aussage)“, richtig −3 + 8 = 5 | Quellenhinweis hier, im Styleguide und bei GW6-44 |
 | N12 | Druckfehler GI 6 S. 23 | an beiden Pfeilen von 1 % ≙ 3,8 zu 15 % ≙ 57 steht „· 275“, richtig „· 15“ (3,8 · 15 = 57) | vom vermuteten zum bestätigten Druckfehler |
@@ -235,8 +235,8 @@ Seitenangaben zu den Fachlehrplänen (z. B. „M6 LB 3, S. 2“) beziehen sich a
 | N15 | Raute | GI 5 S. 10: Seiten a, b, c, d mit a = b = c = d; GI 6 S. 13: Diagonalen e und f | Seitenbezeichnung a als Projektentscheidung E-03c gekennzeichnet |
 | N16 | GW6-05, GW6-10, GW6-42, GW6-45 | GI 6 S. 3 (gemischte Zahl als Ergebnis); S. 5 bzw. S. 6, 8, 22; S. 19 bzw. GI 5 S. 4, M6 LB 5; S. 20 bzw. S. 21, M6 LB 6 | amtliche Belege und projektseitig abgeleitete Aufgabenhandlungen getrennt |
 | N17 | Lagebeziehungen GW5-24/25 | GI 5 S. 8: Punkt auf bzw. nicht auf einer Geraden (∈, ∉), „nicht senkrecht“ | in den bestehenden Zeilen ergänzt |
-| N01, N04, N05, N06 | Abdeckungsumstufungen | GI 6 S. 17; GI 5 S. 16; GI 6 S. 22; M6 LB 3 (S. 2), GI 5 S. 16 | CURRICULUM.md Abschnitt 3b |
-| N02 | Division durch Dezimalzahlen | GI 6 S. 9: 4,97 : 3,5 = 49,7 : 35 = 1,42 | Q17 (REQUIREMENTS.md) |
+| N01, N04, N05, N06 | Abdeckungsumstufungen | GI 6 S. 17; GI 5 S. 16; GI 6 S. 22; M6 LB 3 (S. 2), GI 5 S. 16 | docs/mathe/CURRICULUM.md Abschnitt 3b |
+| N02 | Division durch Dezimalzahlen | GI 6 S. 9: 4,97 : 3,5 = 49,7 : 35 = 1,42 | Q17 (docs/spiel/REQUIREMENTS.md) |
 
 ### Verifizierte Notationsbelege und Abgrenzung zu Projektentscheidungen
 | Gegenstand | Amtlicher Beleg | Projektregel (keine amtliche Einzelvorgabe) |
@@ -261,7 +261,7 @@ Die amtlichen Druckfehler sind **Quellenhinweise**, keine Generatorbefunde; sie 
 - Keine Kompetenz und keine Generatorfamilie ist durch diese Quellenprüfung fachlich freigegeben.
 
 ## Verifizierte Quellen W2-0 – Termstadt, Jahrgangsstufe 7 (abgerufen am 21.12.2026)
-Für den Fachkatalog `CURRICULUM_TERMSTADT.md` tatsächlich abgerufen:
+Für den Fachkatalog `docs/mathe/CURRICULUM_TERMSTADT.md` tatsächlich abgerufen:
 - **Grundlegende Inhalte Mathematik 7 (II/III)**, Realschule, Stand 15.03.2024, 21 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_07_II_M_Grundlegende%20Inhalte.pdf (über die Serviceseite l311358). Abschnitte: Potenzen S. 2–3, Parallelverschiebung S. 4–8, Geometrische Ortslinien und Ortsbereiche S. 9–12, Terme, Gleichungen und Ungleichungen S. 13–14, Proportionalitäten S. 15–19, Auswertung von Daten S. 20–21.
 - **Grundlegende Inhalte Mathematik 7 (I)**, Realschule, Stand 15.03.2024, 32 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_07_I_M_Grundlegende%20Inhalte.pdf. Abschnitte: Potenzen S. 2–3, Parallelverschiebung S. 4–10, Dreiecke S. 11–13, Raumgeometrie S. 14–18, Ortslinien S. 19–23, Terme S. 24–25, Proportionalitäten S. 26–30, Daten S. 31–32.
 - **Fachlehrpläne Mathematik 7 (I) und 7 (II/III)**, Realschule: https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg1 und https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/mathematik/wpfg2-3 – nur die Lernbereiche und Kompetenzerwartungen in Kurzform ausgewertet (für die Schnittmenge und die Kandidaten EZ7).
@@ -269,7 +269,7 @@ Für den Fachkatalog `CURRICULUM_TERMSTADT.md` tatsächlich abgerufen:
 **Prüfumfang:** Beide PDFs wurden vollständig als Text ausgelesen; die Abschnitte Potenzen, Terme und Gleichungen, Proportionalitäten und Daten wurden maschinell zwischen I und II/III verglichen (wortgleich). Formeln und Abbildungen wurden nur über den ausgelesenen Text geprüft, **nicht visuell** am PDF; die visuelle Sichtprüfung folgte am 23.12.2026 (letzter Abschnitt). Quellenbefund zum Zentralwert-Beispiel: DECISIONS W2-Q1.
 
 ## Verifizierte Quellen W3-0/W4-0 – Achsenburg und Wurzelburg, Jahrgangsstufen 8 und 9 (abgerufen am 21.12.2026)
-Für die Fachkataloge `CURRICULUM_ACHSENBURG.md` und `CURRICULUM_WURZELBURG.md` tatsächlich abgerufen:
+Für die Fachkataloge `docs/mathe/CURRICULUM_ACHSENBURG.md` und `docs/mathe/CURRICULUM_WURZELBURG.md` tatsächlich abgerufen:
 - **Grundlegende Inhalte Mathematik 8 (II/III)**, Stand 08.12.2021, 21 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_08_II_M_Grundlegende%20Inhalte.pdf. Abschnitte: Dreiecke und Vierecke S. 2–7, Raumgeometrie S. 8–9, Terme, Gleichungen und Ungleichungen S. 10–14, Bruchterme S. 15–16, Funktionen S. 17–19, Daten und Zufall S. 20–21.
 - **Grundlegende Inhalte Mathematik 8 (I)**, Stand 08.12.2021, 22 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_08_I_M_Grundlegende%20Inhalte.pdf. Abschnitte: Vierecke S. 2–4, Drehung S. 5–7, Raumgeometrie S. 8–10, Terme S. 11–15, Bruchterme S. 16–17, Funktionen S. 18–20, Daten und Zufall S. 21–22.
 - **Grundlegende Inhalte Mathematik 9 (II/III)**, Stand 28.06.2022, 20 Seiten: https://www.lehrplanplus.bayern.de/fm/71/RS_M_09_II_M_Grundlegende%20Inhalte.pdf. Abschnitte: Reelle Zahlen S. 2–3, Zentrische Streckung S. 4–6, Rechtwinklige Dreiecke S. 7–10, Kreis S. 11, Lineare Funktionen S. 12–13, Gleichungssysteme S. 14–17, Daten und Zufall S. 18–20.

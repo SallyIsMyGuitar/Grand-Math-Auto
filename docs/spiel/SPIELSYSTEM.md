@@ -19,7 +19,7 @@ Ist-Stand, Zielkonzept und offene Punkte sind getrennt. Geplante Funktionen gelt
 | S-E1 | XP und Ranggrenzen endgültig (Abschnitt 3). |
 | S-E2 | Spielstandscode kurz mit Prüfsumme (Abschnitt 4). |
 | S-E3 | K-E: Tab-Sicherung im `sessionStorage` plus Code (Abschnitt 4.4). |
-| S-E4 | K-G: Code wird von den Schülerinnen und Schülern selbst ohne Namen abgelegt (`DATENSCHUTZ.md`). |
+| S-E4 | K-G: Code wird von den Schülerinnen und Schülern selbst ohne Namen abgelegt (`docs/betrieb/DATENSCHUTZ.md`). |
 | S-E5 | K-C: Spezialmissionen als Wege in der Welt (Abschnitt 7). |
 | S-E6 | Spezialmissionen: Abschluss zählt, 100 XP, Aufgaben der Stufe 1 (Abschnitt 7.3). |
 | S-E7 | K-B: Minimap bleibt und zeigt aktive Missionsziele (Abschnitt 6). |
@@ -68,7 +68,7 @@ Version; XP; je Lehrkraft der Welt: entdeckt, drei Sterne, Spezialmission abgesc
 
 ### 4.2 Format (S-E2)
 - Bitfolge Version 2: Version (8 Bit), XP (20 Bit, Obergrenze 1 048 575), Zahlenheim: 8 × (1 + 3 + 1) Bit Lehrkräfte, 12 Bit Orte, 4 Bit Auszeichnungen (Volltreffer, 3 reserviert); Prüfsumme CRC-16 über die Nutzdaten; zusammen 100 Bit = 20 Zeichen. Codes der Version 1 (ohne Auszeichnungsbits, bis 17.12.2026) werden weiter gelesen. Erweiterung für weitere Welten über eine neue Version.
-- Version 3 (BS-E1, `BELOHNUNGSSPIELE.md` 4): zusätzlich 8 Bit „Begebenheiten“ (BE-4: 6 Bit erledigte Begebenheiten in Katalogreihenfolge, 2 reserviert) und 4 × 2 Bit Medaillen; 120 Bit = 24 Zeichen in sechs Vierergruppen. Wird nur geschrieben, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt Version 2.
+- Version 3 (BS-E1, `docs/spiel/BELOHNUNGSSPIELE.md` 4): zusätzlich 8 Bit „Begebenheiten“ (BE-4: 6 Bit erledigte Begebenheiten in Katalogreihenfolge, 2 reserviert) und 4 × 2 Bit Medaillen; 120 Bit = 24 Zeichen in sechs Vierergruppen. Wird nur geschrieben, wenn eine Medaille oder eine erledigte Begebenheit vorliegt; sonst bleibt Version 2.
 - Version 4 (FA-E5): die 100 Bit der Version 3, dazu 18 Bit Spielfigur (Geschlecht 1, Frisur 3, Haut 2, Haar 3, Oberteil 3, Hose 3, Schuhe 3 Bit; Reihenfolge `FIGUR_FELDER`) und 4 reservierte Bit; 140 Bit = 28 Zeichen in sieben Vierergruppen. Wird nur bei einer eigenen Figur geschrieben; Codes der Versionen 1–3 laden die Standardfigur.
 - Version 5 (W2-E3): die 84 Bit der Version 2, 8 Inhaltsbits (Zusatz, Spielfigur, Termstadt, Achsenburg, Wurzelburg, Begebenheiten der Welten 2 bis 4, weitere Geschichten, 1 reserviert), danach nur die angekündigten Teile: Zusatz 16 Bit wie Version 3, Spielfigur 18 Bit, Begebenheiten der Welten 2 bis 4 18 Bit (IM-4), weitere Geschichten 20 Bit (GE-1, je Welt fünf Plätze), je Welt Lehrkräfte × 5 Bit und Orte mit festen Plätzen (`WELT_PLAETZE`); auf volle Vierergruppen aufgefüllt. Nur bei Fortschritt außerhalb Zahlenheims oder mit einer weiteren Geschichte; mit Termstadt 40 bis 48 Zeichen.
 - Darstellung in Crockford-Base32 (ohne I, L, O, U), Vierergruppen mit Bindestrich, Präfix `GMA`: z. B. `GMA-1A2B-…`. Eingabe toleriert Klein- und Großschreibung, Leerzeichen, fehlende Bindestriche sowie O→0 und I/L→1.
@@ -151,14 +151,14 @@ Zugangsrätsel sind keine Missionen mit Stern; abbrechbar, beliebig oft startbar
 ### 7.5 Die acht Spezialmissionen (SP-7, abgenommen S-F1)
 Titel und Handlung nach GDD 14.3. Jede Mission erhält bis zur Abnahme `offered: false` und eine Prüfvorlage. Herr Winkel und Frau Zufall folgen, sobald ihre Generatoren freigegeben sind.
 
-Ist (SP-7, Paket A): sechs Entwürfe in `src/missions/spezialKatalog.ts` (Ziffer, Bruchmann, Komma, Maß, Kubik, Unbekannt), je drei bis vier Schritte und drei bis vier Aufgaben aus den freigegebenen Stufe-1-Familien der Lehrkraft. Alle Ziele im Freien, zu Fuß erreichbar, abseits der Türen. Prüfvorlage: `PRUEFVORLAGE_SPIELSYSTEM.md` (auch Zugangsrätsel und Texte des Abenteuerbuchs).
+Ist (SP-7, Paket A): sechs Entwürfe in `src/missions/spezialKatalog.ts` (Ziffer, Bruchmann, Komma, Maß, Kubik, Unbekannt), je drei bis vier Schritte und drei bis vier Aufgaben aus den freigegebenen Stufe-1-Familien der Lehrkraft. Alle Ziele im Freien, zu Fuß erreichbar, abseits der Türen. Prüfvorlage: `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` (auch Zugangsrätsel und Texte des Abenteuerbuchs).
 
 Ist (SP-7, Paket B): „Alles krumm!“ (Herr Winkel: Rathaus, alte Linde) und „Der verschwundene Würfel“ (Frau Zufall: Sportgelände, Vereinsheim) mit den seit ZW-F1 freigegebenen Stufe-1-Familien, Damit sind alle acht Spezialmissionen angelegt.
 
 Ist (S-F1, 17.12.2026): Prüfvorlage abgenommen, alle acht Spezialmissionen werden angeboten (`offered: true`).
 
 ### 7.7 Ausbau mit Innenräumen (SM-E1 bis SM-E4, abgenommen SM-F1)
-- **Ziele in Gebäuden (SM-E1):** Ortsangabe `{ npc }` = Person aus dem Gebäudekatalog. Der Motor löst sie auf den Standort der Person im Raum auf (`raumZielpunkt`); die Marke auf Minimap und Entdeckerkarte steht vor der ersten Außentür, ohne Suchkreis. Gesuchte Gegenstände liegen neben der Person. Der Schrittmotor läuft auch im Innenraum. Jede der acht Missionen führt in mindestens ein Gebäude; Ablauf und Texte in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`.
+- **Ziele in Gebäuden (SM-E1):** Ortsangabe `{ npc }` = Person aus dem Gebäudekatalog. Der Motor löst sie auf den Standort der Person im Raum auf (`raumZielpunkt`); die Marke auf Minimap und Entdeckerkarte steht vor der ersten Außentür, ohne Suchkreis. Gesuchte Gegenstände liegen neben der Person. Der Schrittmotor läuft auch im Innenraum. Jede der acht Missionen führt in mindestens ein Gebäude; Ablauf und Texte in `docs/pruefung/PRUEFVORLAGE_SPEZIALMISSIONEN.md`.
 - **Besondere Räume (SM-E1):** `innen-alte-werkstatt`, `innen-eiskeller`, `innen-labor` im Gebäudekatalog mit `sperrOrt`; je eine Gesprächsperson ohne Auftrag. `GameCore.gesperrteRaeume` hält die Tür verschlossen, bis der Ort im Fortschritt entdeckt ist; die Anwendung öffnet einen Raum zusätzlich, solange ein Schritt der laufenden Spezialmission hineinführt (`SpezialMotor.zielRaeume`). „Das Geheimlabor“ endet im Labor.
 - **Markierung (SM-E2, SM-E3):** goldener Stern mit Ausrufezeichen über Lehrkräften mit startbarer Spezialmission; orangefarbener Pfeil mit Ring am genauen Zielpunkt des laufenden Schritts (nicht bei Suchzielen). `src/scenes/spezialMarke.ts`.
 - **Zwischendialoge (SM-E4):** `gespraech` (am Ziel, bei Liefern beim Abgeben) und `abholGespraech` je Schritt. Das HUD zeigt sie als eigenes Fenster mit „Weiter“ (auch Esc), die Welt pausiert; danach Abholen, Aufgaben oder nächster Schritt. Nach abgebrochenen Aufgaben erscheint das Gespräch nicht noch einmal.
@@ -174,7 +174,7 @@ Befund (19.12.2026): Der Schrittmotor lief in allen acht Missionen, aber der nä
 - Tests: `tests/unit/navi.test.ts` spielt alle acht Missionen durch, wobei die Spielfigur nur dem Navi-Pfeil folgt (echte Kollision, Türen beim Draufgehen, kein Teleport); E2E `spielsystem-navi.spec.ts` folgt dem Pfeil mit der Tastatur in die Schule.
 
 ### 7.9 Geschichten (SG-E1 bis SG-E6, 20.12.2026, Entwurf)
-- Jede der acht Missionen erzählt eine in sich geschlossene Geschichte: Ausgangsproblem in der Einleitung, Spur über mindestens drei Schauplätze, Wendung, Mathematik als Schlüssel, Auflösung im Finale. Titel und Eigenarten bleiben (N44, N45). Texte und Abläufe: `PRUEFVORLAGE_SPEZIALMISSIONEN.md` (zur Abnahme).
+- Jede der acht Missionen erzählt eine in sich geschlossene Geschichte: Ausgangsproblem in der Einleitung, Spur über mindestens drei Schauplätze, Wendung, Mathematik als Schlüssel, Auflösung im Finale. Titel und Eigenarten bleiben (N44, N45). Texte und Abläufe: `docs/pruefung/PRUEFVORLAGE_SPEZIALMISSIONEN.md` (zur Abnahme).
 - **Szenen (SG-E3):** `gespraech` und `abholGespraech` nehmen eine oder mehrere Zeilen (`Szene`); jede Zeile ist ein eigenes Fenster mit „Weiter“, Porträt, wenn eine Lehrkraft spricht.
 - **Finale (SG-E4):** `finale` erscheint nach dem letzten Schritt, sobald die Welt wieder läuft (nicht über der Ergebnisübersicht). `SpezialMotor.imFinale`: keine Zielmarken, kein Navi-Ziel, Auftragsleiste mit Schlusshinweis. Erst nach der letzten Zeile meldet der Motor `abgeschlossen` (100 XP, Einblendung `abschluss`).
 - **Rückblick (SG-E5):** `rueckblick` steht nach dem Abschluss im Abenteuerbuch beim Eintrag der Lehrkraft.
@@ -203,7 +203,7 @@ Stand SP-8 (17.12.2026, vor den Stufen 2 und 3; inzwischen bieten alle Lehrkräf
 - **Abenteuerbuch:** Knopf, Tasten B und M sowie Minimap öffnen es erst ab dem Geschenk; nach dem Überspringen sofort. Beim Wiederholen bleibt es da.
 - **Anzeige** (`src/ui/tutorial.ts`, `tutorial.css`, Texte `src/tutorial/texte.ts`): Sprechblase im Pixelrahmen der Dialoge (Name in „Press Start 2P“, gelbe Taste) über Mias Kopf, nur in der laufenden Welt, nie über Dialogen. Während der Erfolgsanimation (EA-1) schweigt sie, danach spricht Mia. Ist Mia nicht im Bild (Innenraum, Fahrzeug), steht die Blase oben in der Mitte. „Weiter“ (auch Enter oder Mia ansprechen) nur bei Sätzen ohne Handlung. „Einführung überspringen“ steht unter dem Statusblock; bei offenem Dialog oder Aufgabenfenster ist es wie das übrige HUD gesperrt. Das gebrauchte HUD-Element pulsiert gelb, ohne Bewegung bei `prefers-reduced-motion`.
 - **Ersthinweise** (nur in einem neuen Spiel, einmalig je Tab): erstes Fahrzeug in Reichweite, erster Innenraum; über die vorhandenen Einblendungen.
-- Texte (abgenommen, TU-F1): `PRUEFVORLAGE_TUTORIAL.md`. Tests: `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts`.
+- Texte (abgenommen, TU-F1): `docs/pruefung/PRUEFVORLAGE_TUTORIAL.md`. Tests: `tests/unit/tutorial.test.ts`, E2E `spielsystem-tutorial.spec.ts`.
 
 ## 9b. Figurenauswahl (FA-E1 bis FA-E6, 21.12.2026)
 - **Wann:** „Wer bist du?“ beim Neubeginn von Welt 1 vor dem Tutorial (kein Fortschritt, keine gewählte Figur, kein Tutorialmerker im Tab); jederzeit im Menü „Figur ändern“ (mit „Abbrechen“, Esc schließt). Nicht nach dem Laden eines Codes. Nur im glatten Stil; im E2E-Build nur mit `?figur=an`.
@@ -215,7 +215,7 @@ Stand SP-8 (17.12.2026, vor den Stufen 2 und 3; inzwischen bieten alle Lehrkräf
 ## 9. Pakete
 | Paket | Inhalt | Akzeptanzkriterien | Modell |
 |---|---|---|---|
-| SP-0 | diese Spezifikation, `DATENSCHUTZ.md`, DECISIONS S-E0–S-E7 | Ist/Ziel getrennt, Entscheidungen eingetragen | Opus 5.5, hoch |
+| SP-0 | diese Spezifikation, `docs/betrieb/DATENSCHUTZ.md`, DECISIONS S-E0–S-E7 | Ist/Ziel getrennt, Entscheidungen eingetragen | Opus 5.5, hoch |
 | SP-1 | `src/progress/`: Fortschrittsmodell, XP-Buchung, Ränge, Sterne je Stufe, Freischaltung, Stufenwahl im Dialog | Unit-Tests für XP-Quellen, alle Ranggrenzen, Stern je Stufe, Freischaltung, Abbruch ohne XP | Opus 5.5, hoch |
 | SP-2 | Spielstandscode, Menü „Spielstand sichern“, Start „Spielstand laden“, Tab-Sicherung | Rundweg für beliebige Zustände, Prüfsumme erkennt Einzel- und Vertauschungsfehler, E2E Chromium/WebKit | Opus 5.5, hoch |
 | SP-3 | Entdeckungen, Einblendungen, Markierungen unentdeckter Orte entfernt | E2E je Ortsart, keine Einblendung während eines Overlays | Sonnet 5.5, mittel |
@@ -230,4 +230,4 @@ Review: durch Claude, nicht unabhängig im Sinne von AGENTS.md (wie M-E9, QS-E1)
 ## 10. Offen
 - K-A teilweise: Weltenwechsel bricht eine aktive Mission ab (Vorschlag, ohne eigene Karte); Pausenmenü besteht.
 - K-F (Welten 2–4 in der Auswahl), K-H, K-I, K-K bleiben unberührt.
-- Physischer iPad-Test von Tab-Sicherung und Zwischenablage (`PRUEFLISTE_IPAD.md`).
+- Physischer iPad-Test von Tab-Sicherung und Zwischenablage (`docs/pruefung/PRUEFLISTE_IPAD.md`).

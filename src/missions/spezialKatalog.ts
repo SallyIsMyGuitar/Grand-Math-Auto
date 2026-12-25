@@ -1,10 +1,10 @@
-// Spezialmissionen Zahlenheim (SP-7, GDD 14.3, SPIELSYSTEM.md 7.5): je Lehrkraft eine Mission aus festen Schritten mit
+// Spezialmissionen Zahlenheim (SP-7, GDD 14.3, docs/spiel/SPIELSYSTEM.md 7.5): je Lehrkraft eine Mission aus festen Schritten mit
 // Aufgaben der Stufe 1 aus ihren freigegebenen Familien (S-E6). Grundfassung abgenommen (S-F1), Ausbau mit Innenräumen und
 // Zwischendialogen abgenommen (SM-F1).
 // SG-1 (20.12.2026): Jede Mission erzählt eine in sich geschlossene Geschichte: Ausgangsproblem in der Einleitung, Spur über
 // mehrere Schauplätze mit Hinweisen und einer Wendung, Mathematik als Schlüssel zur Lösung, Auflösung im Finale (`finale`) und
 // Rückblick im Abenteuerbuch (`rueckblick`). Titel bleiben (N45, K-R). Texte und Abläufe sind ENTWURF zur Abnahme durch den
-// Game Director (PRUEFVORLAGE_SPEZIALMISSIONEN.md); Aufgaben weiter nur aus den freigegebenen Familien der Stufe 1.
+// Game Director (docs/pruefung/PRUEFVORLAGE_SPEZIALMISSIONEN.md); Aufgaben weiter nur aus den freigegebenen Familien der Stufe 1.
 // Zahlen in den Dialogen gehören zur Geschichte und sind in sich stimmig; die Aufgaben selbst erzeugen die Generatoren.
 // Ausgangspunkt ist der Standort der Lehrkraft (K-R). Ziele im Freien sind zu Fuß erreichbar und liegen abseits der
 // Gebäudetüren; Ziele in Gebäuden sind Personen des Gebäudekatalogs (Test `spezialmissionen.test.ts`).

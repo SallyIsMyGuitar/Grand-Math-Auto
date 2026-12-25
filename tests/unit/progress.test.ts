@@ -1,4 +1,4 @@
-// SP-1: Fortschrittsmodell, Ränge, Sterne je Stufe, Freischaltungen (S-E1, SPIELSYSTEM.md 3).
+// SP-1: Fortschrittsmodell, Ränge, Sterne je Stufe, Freischaltungen (S-E1, docs/spiel/SPIELSYSTEM.md 3).
 import { describe, expect, it } from 'vitest';
 import { MissionController, abandonMission, type ActiveMission, type MissionState } from '../../src/missions';
 import {

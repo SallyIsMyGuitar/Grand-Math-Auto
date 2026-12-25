@@ -16,7 +16,7 @@
 - [ ] `npm audit` ohne offene Befunde im letzten CI-Lauf
 
 ## 3. Echtes iPad (Game Director)
-Vorabfassung veröffentlichen (Abschnitt 5, Schritt 1), dann `PRUEFLISTE_IPAD.md`:
+Vorabfassung veröffentlichen (Abschnitt 5, Schritt 1), dann `docs/pruefung/PRUEFLISTE_IPAD.md`:
 - [x] Teil A: Speichern und Wiederherstellen
 - [x] Teil B: 45 Minuten durch alle vier Welten
 - [x] Teil C: Bedienung und Lesbarkeit
@@ -26,10 +26,10 @@ Grundlage ist die pauschale Rückmeldung des Game Directors vom 24.12.2026 („i
 ## 4. Datenschutz und Recht
 Offener Stand, keine rechtliche Bewertung:
 - [ ] **Impressum und Verantwortliche:** Es gibt kein Impressum, und die Datenschutzseite nennt auf Wunsch keine persönlichen Angaben (RT-E4). Ob das Angebot so betrieben werden darf, ist rechtlich nicht geprüft. Alternative: Betrieb durch Schule oder Schulträger.
-- [ ] **KDG:** Freigabe des Schuleinsatzes durch die Datenschutzbeauftragte oder den Datenschutzbeauftragten des Schulträgers (`DATENSCHUTZ.md`)
+- [ ] **KDG:** Freigabe des Schuleinsatzes durch die Datenschutzbeauftragte oder den Datenschutzbeauftragten des Schulträgers (`docs/betrieb/DATENSCHUTZ.md`)
 - [ ] **Hosting:** GitHub Pages protokolliert IP-Adressen und liegt außerhalb der EU; Entscheidung über den Anbieter
 - [ ] **Name:** „Grand Math Auto“ bleibt (RT-E2); rechtliche Namensprüfung steht aus
-- [ ] **Bilder und Logo:** Rechteinventar vollständig (`ASSET_PRODUCTION.md`)
+- [ ] **Bilder und Logo:** Rechteinventar vollständig (`docs/grafik/ASSET_PRODUCTION.md`)
 
 ## 5. Veröffentlichen
 1. **Vorabfassung:** nach grüner CI auf `main` den Workflow „GitHub Pages (manuell)“ starten und freigeben. Startbildschirm zeigt `1.0.0-rc.1`. Danach Abschnitt 3.

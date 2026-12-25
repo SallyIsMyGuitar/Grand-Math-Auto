@@ -2,7 +2,7 @@
 
 **Stand:** 22.12.2026 · **Status:** Konzept vom Game Director abgenommen (W2-F1, 21.12.2026); die **Karte ist gebaut und begehbar** (W2-3, W2-A2), die zwölf Lehrkräfte stehen an ihren Standorten; ihre 36 Aufträge sind vorläufig angeboten (W2-E8); 27 Innenräume, 16 Orte und zwölf Spezialmissionen sind gebaut (W2-7, W2-8), ebenfalls vorläufig und nicht abgenommen (W2-E10) · **Grundlage:** `DECISIONS.md` „Welt 2 Termstadt“ (W-E1 bis W-E10), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt sind die Karte (Abschnitt 2.1), die Lehrkraft-Aufträge, Innenräume, Orte (Abschnitt 8) und Spezialmissionen (Texte in `PRUEFVORLAGE_TERMSTADT.md`), alles Übrige ist Planung. Fachliche Inhalte stehen in `CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_ZAHLENHEIM.md`.
+Dieses Dokument beschreibt die Spielwelt Termstadt. Umgesetzt sind die Karte (Abschnitt 2.1), die Lehrkraft-Aufträge, Innenräume, Orte (Abschnitt 8) und Spezialmissionen (Texte in `docs/pruefung/PRUEFVORLAGE_TERMSTADT.md`), alles Übrige ist Planung. Fachliche Inhalte stehen in `docs/mathe/CURRICULUM_TERMSTADT.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `docs/welten/WORLD_ZAHLENHEIM.md`.
 
 **Lesart der Kennzeichen:** ohne Kennzeichen = abgenommene Planung (W2-F1); **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W2-3) oder später entschieden.
 
@@ -40,7 +40,7 @@ Sechs Stadtbereiche, durch den Fluss in Nord- und Südufer geteilt:
                                    Süden
 ```
 
-Der Fluss läuft von West nach Ost. **Richtwert:** zwei Straßenbrücken (West, Ost), eine Fußgängerbrücke an der Altstadt (Steinbrücke) und eine Fähre im Osten. Die Fähre fährt seit IM-2 (`LEBENDIGE_WELT.md` 13.2).
+Der Fluss läuft von West nach Ost. **Richtwert:** zwei Straßenbrücken (West, Ost), eine Fußgängerbrücke an der Altstadt (Steinbrücke) und eine Fähre im Osten. Die Fähre fährt seit IM-2 (`docs/welten/LEBENDIGE_WELT.md` 13.2).
 
 ### 2.1 Gebaute Karte (W2-3)
 Kartenquelle `src/world/maps/termstadt/`, Gesamtplan `docs/termstadt/gesamtplan.png`.
@@ -94,7 +94,7 @@ Größer als dieser Richtwert wird die Karte erst, wenn der offene iPad-Test zum
 | Frau Kehrwert (neu) | Indirekte Proportionalität | Neubau-Baustelle | Neubausiedlung |
 | Frau Zufall | Statistische Kenngrößen | Stadion | Sportpark und Badesee |
 
-Verteilung: Altstadt 3, Burgberg 2, Bahnhofsviertel 2, Neubausiedlung 2, Gewerbehafen 2, Sportpark 1. Die Namen der vier neuen Lehrkräfte sind vorläufig (W-E5). Fachliche Zuordnung: `CURRICULUM_TERMSTADT.md` Abschnitt 4.
+Verteilung: Altstadt 3, Burgberg 2, Bahnhofsviertel 2, Neubausiedlung 2, Gewerbehafen 2, Sportpark 1. Die Namen der vier neuen Lehrkräfte sind vorläufig (W-E5). Fachliche Zuordnung: `docs/mathe/CURRICULUM_TERMSTADT.md` Abschnitt 4.
 
 **Wiederkehrende Lehrkräfte (N39, W-E4):** Aussehen und Eigenart bleiben wie in Zahlenheim; Dialoge greifen das Wiedersehen auf (**Beispiel:** Herr Ziffer zählt jetzt in Zehnerpotenzen). Fortschritt und Spezialmissionen werden je Welt getrennt geführt (N39). Eigenarten der neuen Lehrkräfte (**Beispiele, offen bis W2-6**): Frau Zirkel zieht um alles einen Kreis, Herr Pfeil schiebt Möbel nur geradeaus, Herr Zins rechnet jede Wartezeit in Zinsen um, Frau Kehrwert verteilt jede Arbeit auf möglichst viele Hände.
 
@@ -137,7 +137,7 @@ Dazu acht freiwillige Entdeckungsorte: Brunnen am x-Platz, Nordtor, Mitte der St
 ## 10. Pakete und Reihenfolge (W-E10)
 | Paket | Inhalt | Abnahme |
 |---|---|---|
-| W2-0 | Fachkatalog `CURRICULUM_TERMSTADT.md` | Zuordnung und Kandidaten EZ7 |
+| W2-0 | Fachkatalog `docs/mathe/CURRICULUM_TERMSTADT.md` | Zuordnung und Kandidaten EZ7 |
 | W2-1 | Dieses Weltkonzept, Stadtplan-Skizze | vor dem Kartenbau |
 | W2-2 | Mehrwelten-Technik: Kartenregister, Fortschritt je Welt, Code v4, Buch-Reiter; ausgelegt für alle vier Welten | alte Codes laden weiter |
 | W2-3 | Karte Termstadt ohne Mathematik (Vertikalschnitt: Grundkarte) | Speicherbudget, Durchquerung |
@@ -152,6 +152,6 @@ Termstadt ist über die Weltenauswahl spielbar (W2-E1, ersetzt insoweit W-E10). 
 
 ## 11. Offene Punkte
 - Eigenarten der vier neuen Lehrkräfte (W2-6).
-- Abnahme der Texte und Aufträge aus W2-7 und W2-8 (`PRUEFVORLAGE_TERMSTADT.md`).
+- Abnahme der Texte und Aufträge aus W2-7 und W2-8 (`docs/pruefung/PRUEFVORLAGE_TERMSTADT.md`).
 - Belohnungsspiele für Termstadt.
 - Speicherbudget nach dem iPad-Test.
