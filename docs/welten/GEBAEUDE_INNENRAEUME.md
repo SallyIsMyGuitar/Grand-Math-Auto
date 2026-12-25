@@ -259,6 +259,68 @@ Folge zu NS-1: Auch die 35 Aufträge der neuen Gebäude (GZ) und die Aufgabensch
 
 Abgenommen am 23.12.2026 (OA-F1); Prüfvorlage: `docs/pruefung/PRUEFVORLAGE_ORTSAUFGABEN.md`.
 
+## HB-1 Weitere Häuser in Zahlenheim und Termstadt (HB-A1, HB-E1 bis HB-E5, 25.12.2026)
+**Stand:** umgesetzt; Texte und Aufgabenrahmen vorläufig, Abnahme durch den Game Director offen. Zahlenheim hat damit 55 Innenräume mit 56 Türen.
+
+- **Daten:** je Welt eine Datei (`src/interiors/haeuserZahlenheim.ts`, `haeuserTermstadt.ts`) mit Gebäude, Türseite, Beschriftung, Raum, zwei oder drei Personen und optionalem Auftrag. `haeuser.ts` bildet daraus Kennungen (`innen-zh-haus-…`, `npc-zh-haus-…`) und die Beschriftung der Karte. Ein neues Haus braucht nur eine weitere Zeile.
+- **Räume:** `roomsHaeuser.ts` (Einrichtung), `src/scenes/moebelHaeuser.ts` (Zeichnung). Mit `ton` bekommt derselbe Raum andere Farben.
+- **Aufträge:** Szenen in `src/missions/szenen/katalogHaeuser.ts`.
+- **Prüfung:** `tests/unit/haeuser.test.ts` (Türen frei und erreichbar, Abstand zu Lehrkräften, Personen ansprechbar, Aufträge lösbar), `missions-szenen.test.ts`.
+- **Geschichten:** In Zahlenheim fehlt die goldene Null des Gasthofs (Gasthof, Redaktion, Detektei, Friseur, Kindergarten). In Termstadt wurde das große hölzerne x des Theaters falsch geliefert (Theater, Möbelwerk, Filmstudio).
+
+### Zahlenheim
+| Haus | Personen | Auftrag |
+|---|---|---|
+| Apotheke | Apothekerin Frau Tropfen, Kunde, Kundin | Salben und Säfte (`M05-GRO-01`, `M05-GRO-03`) |
+| Goldene Null | Wirtin Frau Schöpf, Stammgast Herr Prost, Gast | Mittagstisch für alle (`M05-GRO-05`, `M06-FRAC-02`) |
+| Zahlenheimer Anzeiger | Redakteurin Frau Zeile, Reporter Herr Notiz, Praktikantin | Zahlen für die Titelseite (`M05-DAT-01`, `M05-DAT-02`) |
+| Friseur | Friseurmeister Herr Locke, Kundin | Schnittlängen und Rabatte (`M05-GRO-02`, `M06-PROP-03`) |
+| Heimatmuseum | Museumsleiterin Frau Vitrine, Aufseher Herr Leise, Besucherin | Das Stadtmodell (`M05-GRO-04`, `M06-ALG-01`) |
+| Tierarztpraxis | Tierärztin Frau Pfote, Katzenhalter, Mädchen mit Hamster | Sprechstunde für Tiere (`M05-GRO-03`, `M05-GRO-05`) |
+| Kindergarten | Erzieherin Frau Purzel, Emil, Ayla | Formen und Verkleidungen (`M05-KOM-01`, `M05-FIG-04`) |
+| Musikschule | Musiklehrerin Frau Dur, Trommler, Geigenschülerin | Brüche im Takt (`M06-FRAC-01`, `M06-FRAC-02`) |
+| Detektei Spur | Detektivin Frau Spur, Assistent Herr Lupe | nur Gespräche |
+| Torwächterhaus | Nachtwächter Herr Laterne, Eule Huberta | nur Gespräche |
+| Schneiderei | Schneiderin Frau Saum, Schneider Herr Zwirn | nur Gespräche |
+| Zwillingshaus | Pia, Paul, Mutter Frau Doppel | nur Gespräche |
+| Haus Knopf | Sammler Herr Knopf, Frau Knopf | nur Gespräche |
+| Atelier | Malerin Frau Fluchtpunkt, Modell Herr Starr | nur Gespräche |
+| Haus Linde | Oma Rosa, Opa Hans, Enkel Leo | nur Gespräche |
+| Tüftlerhaus | Erfinderin Frau Geistesblitz, Roboter Rechni | nur Gespräche |
+| Fußball-WG | Stürmerin Kim, Torwart Deniz, Mitbewohnerin Jo | nur Gespräche |
+| Haus am Park | Entenfreundin Frau Schnatter, Herr Schilf | nur Gespräche |
+| Haus Vollgas | Rennfahrerin Frau Vollgas, Mechaniker Herr Boxenstopp | nur Gespräche |
+
+### Termstadt
+| Haus | Personen | Auftrag |
+|---|---|---|
+| Fahrradfabrik | Werkmeisterin Frau Felge, Testfahrer | Räder vom Band (`M05-GRO-05`, `M07-IND-01`) |
+| Nudelfabrik | Nudelmeister Herr Spirelli, Verkosterin | Teig für lange Nudeln (`M05-GRO-03`, `M07-ALG-04`) |
+| Recyclinghof | Hofleiterin Frau Tonne, Anlieferer | Alles schön sortiert (`M05-GRO-02`, `M07-ALG-01`) |
+| Möbelwerk | Tischlerin Frau Furnier, Lehrling | Platten und schräge Ecken (`M05-GEO-02`, `M07-WIN-02`) |
+| Eisfabrik | Eismeister Herr Zapfen, Arbeiterin | Kühl gerechnet (`M05-INT-01`, `M07-PRO-01`) |
+| Filmstudio | Regisseurin Frau Klappe, Schauspieler | Szene eins, Aufgabe eins (`M05-GRO-02`, `M07-ALG-02`) |
+| Seilerei | Seilerin Frau Tau, Seemann | Seile auf Länge (`M05-GRO-03`, `M07-WIN-01`) |
+| Schiffsausrüster | Händler Herr Kompass, Matrosin | Alles für große Fahrt (`M05-GRO-05`, `M07-VEK-01`) |
+| Großbäckerei | Backmeister Herr Knusper, Nachtschicht | Bleche in der Nachtschicht (`M06-FRAC-02`, `M07-IND-01`) |
+| Uhrmacher | Uhrmacher Herr Unruh, Kundin | Zeiger und winzige Räder (`M05-WIN-01`, `M07-ZEH-02`) |
+| Blumenladen | Floristin Frau Blatt, Kunde | Sträuße nach Wunsch (`M05-KOM-01`, `M07-PRO-01`) |
+| Apotheke | Apotheker Herr Pille, Kundin | Winzige Mengen (`M05-GRO-01`, `M07-ZEH-02`) |
+| Theater am Kirchhof | Theaterdirektorin Frau Vorhang, Schauspieler, Souffleuse | Kostüme und Kulissen (`M05-KOM-01`, `M07-PAR-01`) |
+| Friseur | Friseurin Frau Scheitel, Kunde | Viele Köpfe, wenig Zeit (`M06-PROP-03`, `M07-IND-01`) |
+| Musikschule | Klavierlehrer Herr Moll, Flötistin | Halbe, Viertel, Achtel (`M06-FRAC-01`, `M07-ALG-04`) |
+| Reisebüro | Reiseberaterin Frau Fernweh, Urlauber | Mit dem Finger auf der Karte (`M05-GRO-04`, `M07-PRO-01`) |
+| Fahrschule | Fahrlehrer Herr Kupplung, Fahrschülerin | Theoriestunde (`M05-GRO-05`, `M07-WIN-01`) |
+| Haus am Nordtor | Frau Rübe, Herr Rübe | nur Gespräche |
+| Haus Kompassrose | Kartografin Frau Legende, Neffe Milo | nur Gespräche |
+| Haus Burgblick | Maler Herr Pinsel, Schülerin Edda | nur Gespräche |
+| Haus Gleisblick | Modellbauer Herr Spur, Tochter Nele | nur Gespräche |
+| Haus Sonnenschein | Frau Sonnenschein, Sohn Jaron, Oma Sonnenschein | nur Gespräche |
+| Wohnblock Mitte | Student Ole, Studentin Rieke, Studentin Mai | nur Gespräche |
+| Fanwohnung | Superfan Herr Schal, Tochter Svea | nur Gespräche |
+| Haus Seerose | Frau Seerose, Taucher Herr Blubb | nur Gespräche |
+| Haus Sandburg | Schriftstellerin Frau Kapitel, Kater Komma | nur Gespräche |
+
 ## GO: weitere Betriebe und Wohnhäuser in Achsenburg und Wurzelburg (GO-1, GO-2, 25.12.2026)
 Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“ (DECISIONS GO-A1). In beiden Städten waren die Häuser der Häuserblöcke nur Kulisse. 45 davon sind jetzt begehbar: Achsenburg hat 62 Innenräume (bisher 40), Wurzelburg 67 (bisher 44). Alle sind von Anfang an offen und stehen nicht im Spielstand.
 

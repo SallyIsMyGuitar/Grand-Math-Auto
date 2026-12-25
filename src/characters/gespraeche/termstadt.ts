@@ -1,3 +1,4 @@
+import { HAEUSER_WEITERE_TERMSTADT } from './haeuser';
 import type { WeltGespraeche } from './typen';
 
 /**
@@ -340,6 +341,7 @@ export const TERMSTADT_GESPRAECHE: WeltGespraeche = {
     { name: 'Badeaufsicht am Hochsitz', saetze: ['Bitte nicht rennen, nicht schubsen und keinen Sand ins Wasser tragen. Na gut, den Sand lasse ich durchgehen.', 'Zwölf Liegen und dreizehn Handtücher! Jeden Tag derselbe Streit. Ich pfeife dann einfach.'] },
   ],
   weitere: {
+    ...HAEUSER_WEITERE_TERMSTADT,
     'termstadt-herr-ziffer': ['Die Kinder zählen beim Seilspringen bis hundert. Ich zähle nur noch die Nullen. Das sind zwei, und ich bin fertig.', 'Frau Maß misst oben den Abstand der Sterne. Sie braucht meine Zehnerpotenzen, sonst passt es nicht aufs Papier.'],
     'termstadt-frau-bruchmann': ['Frau Löffel sagt, ein Viertel sei mehr als zwei Achtel. Ich habe ihr nur einen Blick zugeworfen.', 'Auf dem Volksfest gibt es ein Riesenrad mit vielen gleichen Teilen. Endlich jemand, der sauber schneidet!'],
     'termstadt-herr-komma': ['Auf dem Wochenmarkt sagen sie „ein bisschen mehr“. Wie viel Prozent sind ein bisschen? Niemand konnte es mir sagen.', 'Herr Zins und ich trinken manchmal zusammen Tee. Er zahlt immer später. Und rechnet mir vor, warum.'],

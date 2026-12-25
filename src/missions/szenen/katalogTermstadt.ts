@@ -22,7 +22,7 @@ const nurMit =
     t.difficulty === 1 && t.prompt.includes(teil) ? { prompt: `${einleitung} ${t.prompt.replace(teil, neu)}` } : null;
 
 /** M07-PRO-01: Preisänderung einer Ware des Orts mit plausiblem Preis (Spanne in Euro). */
-const ware =
+export const ware =
   (...waren: readonly (readonly [name: string, min: number, max: number])[]): Einkleider =>
   (t, rand) => {
     const g = t.params['g'];
@@ -33,7 +33,7 @@ const ware =
   };
 
 /** M07-IND-01: Satz zum Ort; in den Auswahltexten Stifte statt Hefte (Wort des neutralen Generatorkontexts). */
-const zuordnungen =
+export const zuordnungen =
   (...saetze: string[]): Einkleider =>
   (t, rand) =>
     t.difficulty === 1 ? { prompt: `${rand.pick(saetze)} ${t.prompt}`, ersetzen: [['Hefte', 'Stifte']] } : null;

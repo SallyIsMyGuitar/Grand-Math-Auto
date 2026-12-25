@@ -801,3 +801,13 @@ Auftrag des Game Directors vom 25.12.2026: Texte aller NPCs überarbeiten, eine 
 | EZ-W4-1 | **Von Claude entschieden, Textabnahme offen:** Wurzelburg bereitet das Waldfest vor (schon in der Begebenheit `wb-brief` erwähnt). Die Alte Wurzel bekommt ihren 256. Jahresring; 256 = 16² passt zum Stoff der Welt und zu Klara Lots „jungem Baum“. Das Fest bleibt Vorbereitung und findet im Spiel nicht statt. | `gespraeche/wurzelburg.ts`, `orteWelten.ts` |
 | EZ-W4-2 | **Von Claude entschieden:** Geschichten über mehrere Personen (Kurbel, Ruderboot, Festkuchen, Festboot) lösen sich nur im Gespräch, ohne Auftrag und ohne Spielstand. Aufträge, Szenen und Aufgabenfamilien der Personen sind unverändert; geändert sind nur Begrüßungen. | – |
 | EZ-W4-3 | **Von Claude entschieden:** Gemalte Personen werden über ihren Platz ansprechbar (`gemalt` in `STATISTEN`), ohne zusätzliche Figur und ohne zusätzliches Hindernis. Nicht ansprechbar bleiben Personen im Festzelt, auf Booten und in Fahrgeschäften. | `statistenWurzelburg.ts` |
+
+## Weitere begehbare Häuser in Zahlenheim und Termstadt (HB-1, 25.12.2026)
+| ID | Festlegung | Fundstelle |
+|---|---|---|
+| HB-A1 | Auftrag des Game Directors vom 25.12.2026: „noch sind viele Gebäude nicht begehbar, baue dass sinnvoll aus“, „Triff offene Entscheidungen“. Die folgenden Festlegungen hat Claude entschieden. | Paket HB-1 |
+| HB-E1 | Ausgebaut werden 19 Häuser in Zahlenheim und 26 in Termstadt, nicht alle. Nur beschriftete Häuser haben eine Tür; die übrigen Wohnhäuser bleiben Kulisse. Ändert GZ-E1 (Wohn- und Bürgerhäuser ohne Innenraum). | `src/interiors/haeuserZahlenheim.ts`, `haeuserTermstadt.ts` |
+| HB-E2 | Betriebe haben eine Person mit Auftrag aus vorhandenen Familien auf Niveau 1, ohne Stern (wie G-E4); in Termstadt je eine Familie der Jgst. 5/6 und der Jgst. 7 (AT-E5). Wohnhäuser haben nur Gespräche. | `src/missions/npcRecipes.ts`, `src/missions/szenen/katalogHaeuser.ts` |
+| HB-E3 | Die Häuser stehen nicht im Spielstandscode und zählen für kein Abzeichen. | `src/interiors/haeuser.ts` |
+| HB-E4 | Mehrere Häuser dürfen dieselbe Einrichtung mit anderem Farbton nutzen; die Regel „jeder Raum ein eigenes Design“ (IR-1) gilt weiter für die übrigen Räume. | `src/interiors/roomsHaeuser.ts` |
+| HB-E5 | Texte folgen dem Erzählgerüst (EZ-1): höchstens 170 Zeichen, Hinweise passen zur Karte, eine Geschichte je Welt (goldene Null, hölzernes x). Texte und Aufgabenrahmen sind vorläufig bis zur Abnahme durch den Game Director. | `tests/unit/haeuser.test.ts` |

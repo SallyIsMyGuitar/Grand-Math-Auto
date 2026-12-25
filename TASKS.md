@@ -14,6 +14,7 @@ Stand: 24.12.2026
 | Figurenauswahl | Farbpalette und Frisur „Stacheln“ sowie Zubehör, Looks und Bedingungen zum Freispielen (KS-1) abnehmen, auf dem iPad ansehen | `docs/spiel/SPIELSYSTEM.md` 9b, `docs/pruefung/PRUEFVORLAGE_SPIELSYSTEM.md` |
 | Gespräche Achsenburg (EZ-3) | Texte zum Achsentag und zum Burgtorschlüssel lesen und abnehmen | `src/characters/gespraeche/achsenburg.ts`, `docs/welten/WORLD_ACHSENBURG.md` 1.1 |
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
+| Weitere Häuser (HB-1) | Texte der 103 neuen Figuren und Sachtexte der 25 neuen Aufträge abnehmen; Räume auf dem iPad ansehen | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt HB-1 |
 | Belohnungsspiele Achsenburg | Medaillengrenzen, Texte und Spielgefühl von Ballonjagd, Traubenlese und Hütchenkurs am iPad abnehmen (BS-E3) | `docs/spiel/BELOHNUNGSSPIELE.md` 8 |
 | Kurierfahrten Termstadt (TK-1) | Fristen, Trinkgeldgrenzen und Texte abnehmen, auf dem iPad mit Verkehr fahren | `docs/spiel/BELOHNUNGSSPIELE.md` 9 |
 | Rennen in Wurzelburg | Tempo der Gegner, Zeitmarken der Gespensterjagd und Texte auf dem iPad prüfen und abnehmen (WR) | `docs/spiel/BELOHNUNGSSPIELE.md` 10 |

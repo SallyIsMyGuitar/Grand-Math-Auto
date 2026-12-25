@@ -56,7 +56,7 @@ describe('Räume der Häuser (HB-1)', () => {
       for (const p of [h.npc, ...h.extras!]) {
         expect(p.displayName.length, p.id).toBeGreaterThan(2);
         expect(p.greeting, p.id).toMatch(/[.!?)“]$/);
-        expect(p.greeting.length, p.id).toBeLessThanOrEqual(190);
+        expect(p.greeting.length, p.id).toBeLessThanOrEqual(170);
       }
     }
   });
@@ -82,6 +82,7 @@ describe.each([...new Set(HAEUSER.map((h) => h.welt))])('Häuser in %s (HB-1)', 
     const fehler: string[] = [];
     for (const d of raeume.flatMap((r) => r!.doors)) {
       if (!pedestrianCanStandAt(reach, d.outside)) fehler.push(`${d.id}: nicht erreichbar`);
+      if (circleOverlapsAny(d.outside.x, d.outside.y, PLAYER.radius, map.playerColliders)) fehler.push(`${d.id}: Platz vor der Tür verstellt`);
       if (!innen(tuerRechteck(d, -FASSADE_HALB, -FASSADE_TIEFE, FASSADE_HALB, 0), gebaeude.get(d.buildingId)!.rect)) fehler.push(`${d.id}: Fassade ragt über`);
       const matte = tuerRechteck(d, MATTE.u0, MATTE.v0, MATTE.u1, MATTE.v1);
       for (const b of spec.buildings!) if (schneidet(matte, b.rect)) fehler.push(`${d.id}: Matte unter ${b.id}`);
@@ -118,6 +119,7 @@ describe.each([...new Set(HAEUSER.map((h) => h.welt))])('Häuser in %s (HB-1)', 
       expect(missionen.getOffer(haupt!.id)?.title, h.id).toBe(h.auftrag.title);
       const def = getMissionDefinition(npcRecipeId(haupt!.id), 10);
       expect(def.awardsStar).toBe(false);
+      expect(def.description, h.id).not.toMatch(/M0\d-/);
       expect(generateMissionTasks(def, `haus-${h.id}`), h.id).toHaveLength(10);
     }
   });

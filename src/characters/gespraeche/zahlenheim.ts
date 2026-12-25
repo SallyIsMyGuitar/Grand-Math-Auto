@@ -1,3 +1,4 @@
+import { HAEUSER_WEITERE_ZAHLENHEIM } from './haeuser';
 import type { WeltGespraeche } from './typen';
 
 /**
@@ -123,6 +124,7 @@ export const ZAHLENHEIM_GESPRAECHE: WeltGespraeche = {
   },
 
   weitere: {
+    ...HAEUSER_WEITERE_ZAHLENHEIM,
     // Lehrkräfte
     'herr-ziffer': [
       'Zweiundzwanzig, dreiundzwanzig … Halt, hinter dem einen Fenster hat jemand gewinkt. Zählt das doppelt?',

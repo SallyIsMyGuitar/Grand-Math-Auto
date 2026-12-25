@@ -7,9 +7,9 @@ test.describe.configure({ timeout: 120_000 });
 test('Bäckerei: hineinlaufen, Frau Krume ansprechen, hinauslaufen', async ({ page }) => {
   const errors = await openGame(page, '', null);
   const { doors, interiors } = await gebaeude(page);
-  // 17 Gebäude mit Aufträgen (18 Türen), 16 Gebäude aus GZ-E1 und drei besondere Räume (SM-E1).
-  expect(doors).toHaveLength(37);
-  expect(interiors).toHaveLength(36);
+  // 17 Gebäude mit Aufträgen (18 Türen), 16 Gebäude aus GZ-E1 und drei besondere Räume (SM-E1), 19 Häuser aus HB-1.
+  expect(doors).toHaveLength(56);
+  expect(interiors).toHaveLength(55);
   const door = doors.find((d) => d.interiorId === 'innen-baeckerei')!;
   const room = interiors.find((i) => i.id === 'innen-baeckerei')!;
 

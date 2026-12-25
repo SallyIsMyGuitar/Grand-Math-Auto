@@ -5,6 +5,12 @@
 - 46 Personen und Paare, die bisher nur gemalt waren, sind ansprechbar: Marktstände, Kirmesbuden, Fischstände, Kioske, Eiswagen, Volleyball, Tischtennis, Drachen, Trampoline.
 - Roter Faden ist das Waldfest zum 256. Jahresring der Alten Wurzel. Kleine Geschichten verbinden mehrere Personen: die Kurbel der Zugbrücke, das vierte Ruderboot, die letzte Karotte. Klara Lots Spur endet hier. Kein Auftrag, keine Belohnung; Textabnahme offen.
 
+## Unveröffentlicht – 45 weitere Häuser in Zahlenheim und Termstadt begehbar (HB-1, 25.12.2026)
+- Zahlenheim: 19 neue Häuser, darunter Apotheke, Gasthof, Redaktion, Friseur, Heimatmuseum, Tierarztpraxis, Kindergarten und Musikschule mit je einem Auftrag sowie elf Wohnhäuser mit Gesprächen.
+- Termstadt: 26 neue Häuser, darunter alle neun Hallen im Gewerbehafen und acht Läden mit je einem Auftrag sowie neun Wohnhäuser.
+- 32 neue Raumeinrichtungen mit 14 neuen Möbelarten, 103 neue Figuren. Sie geben Hinweise auf Lehrkräfte und besondere Orte, erklären Spielregeln und erzählen je Welt eine kleine Geschichte über mehrere Häuser.
+- Die 25 neuen Aufträge nutzen vorhandene Aufgabenfamilien mit Sachtexten zum Ort, ohne Stern. Der Spielstandscode ist unverändert.
+
 ## Unveröffentlicht – Neue Geräusche und Ortsklänge (TO-4, 25.12.2026)
 - Alle Geräusche neu berechnet, 58 kurze Klänge meist in mehreren Fassungen und 25 Schleifen: Schritte je Untergrund (Stein, Gras, Kies, Holz, Laub), Türen, Anlasser, Hupen, Reifen, 15 Tierstimmen, Erfolgsklänge mit Rangfolge.
 - Sieben Motorarten mit Leerlauf, Last und Gängen; dazu Rollgeräusch, Quietschen und Fahrrad-Freilauf.
@@ -51,13 +57,6 @@
 - Fußgänger haben eigene Rollen und geben Hinweise auf die nächste noch nicht gefundene Lehrkraft oder den nächsten unentdeckten Ort, erzählen vom Viertel oder erklären eine Spielregel. In den Welten 2 bis 4 spricht niemand mehr über Zahlenheimer Orte.
 - Zahlenheim: neue Texte für alle 35 Fußgänger, Fußballer, Lehrkräfte, Marktstände und Personen in Gebäuden, mit kleinen Geschichten über mehrere Personen. Erzählgerüst für alle vier Welten in `docs/welten/ERZAEHLGERUEST.md`.
 - Spielstandscode und Aufgaben sind unverändert.
-## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
-- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
-- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
-=======
-## Unveröffentlicht – Unterbau für Belohnungsspiele in den Welten 2 bis 4 (BS-2, 25.12.2026)
-- Belohnungsspiele gibt es jetzt je Welt, mit Fahrzeug oder zu Fuß. Neue Spielarten liegen in eigenen Dateien und melden Ziele, Anzeige, Geräusche und Ergebnis über eine gemeinsame Schnittstelle.
-- Das Abenteuerbuch führt die Belohnungsspiele je Welt; eingeblendet wird eine Freischaltung nur für die Welt, in der man gerade ist.
 
 ## Unveröffentlicht – README neu aufgebaut (RM-1, 25.12.2026)
 - `README.md` beginnt jetzt mit Spiellink und Bildern aus allen vier Welten; danach folgen Spiel, Welten, Mathematik, Unterricht und Datenschutz, Steuerung, Prüfstand, Entwicklung und Dokumentation.
