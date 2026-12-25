@@ -4,10 +4,10 @@
 export const TON_SCHLUESSEL = 'gma.ton';
 
 /** Getrennt schaltbare Tonarten. */
-export const TON_ARTEN = ['geraeusche'] as const;
+export const TON_ARTEN = ['musik', 'geraeusche'] as const;
 export type TonArt = (typeof TON_ARTEN)[number];
 
-export const TON_NAMEN: Readonly<Record<TonArt, string>> = { geraeusche: 'Geräusche' };
+export const TON_NAMEN: Readonly<Record<TonArt, string>> = { musik: 'Musik', geraeusche: 'Geräusche' };
 
 function speicher(): Storage | null {
   try {
