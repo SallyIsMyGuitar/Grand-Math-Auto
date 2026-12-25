@@ -2,7 +2,7 @@
 
 **Stand:** 21.12.2026 · **Status:** Konzept (Paket W4-1), seit 22.12.2026 spielbar (W4-2 bis W4-7, W34-A3), Umsetzung **zur Abnahme**, Mathematik **nicht fachlich freigegeben**; vom Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1) · **Grundlage:** `DECISIONS.md` „Welten 3 und 4 Achsenburg und Wurzelburg“ (WK-E1 bis WK-E3, WB-E1 bis WB-E4), N05–N09, N22, N33, N39, N51, N58 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die geplante Spielwelt Wurzelburg. Umgesetzt sind Karte (`src/world/maps/wurzelburg/`, Gesamtplan `docs/wurzelburg/gesamtplan.png`), Lehrkräfte (`src/characters/welten34.ts`), Aufträge (`src/missions/welten34Recipes.ts`), Spezialmissionen (`src/missions/spezialWelten.ts`), Räume (`src/interiors/orteWelten.ts`) und Orte (`src/progress/orteWelten.ts`). Bei Abweichungen gilt der Code. Fachliche Inhalte stehen in `CURRICULUM_WURZELBURG.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_TERMSTADT.md` und `WORLD_ACHSENBURG.md`.
+Dieses Dokument beschreibt die geplante Spielwelt Wurzelburg. Umgesetzt sind Karte (`src/world/maps/wurzelburg/`, Gesamtplan `docs/wurzelburg/gesamtplan.png`), Lehrkräfte (`src/characters/welten34.ts`), Aufträge (`src/missions/welten34Recipes.ts`), Spezialmissionen (`src/missions/spezialWelten.ts`), Räume (`src/interiors/orteWelten.ts`) und Orte (`src/progress/orteWelten.ts`). Bei Abweichungen gilt der Code. Fachliche Inhalte stehen in `docs/mathe/CURRICULUM_WURZELBURG.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `docs/welten/WORLD_TERMSTADT.md` und `docs/welten/WORLD_ACHSENBURG.md`.
 
 **Lesart der Kennzeichen:** ohne Kennzeichen = Vorschlag zur Abnahme; **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W4-2) oder später entschieden.
 
@@ -101,7 +101,7 @@ Wie bei Achsenburg erst nach dem iPad-Test zum Grafikspeicher und den Messwerten
 | Herr Pfeil | Vektorbetrag, Parallelenscharen | Bahnhof | Neustadt und Bahnhof |
 | Frau Raute | Vertiefung Vierecke | Glaserei | Neustadt und Bahnhof |
 
-Verteilung: Altstadt 3, Neustadt 3, alle übrigen Bereiche je 2. Die Namen der vier neuen Lehrkräfte sind vorläufig (WB-E2). Fachliche Zuordnung: `CURRICULUM_WURZELBURG.md` Abschnitt 4. Eigenarten der neuen Lehrkräfte (**Beispiele, offen bis W4-5**): Frau Wurzel gräbt jeder Frage auf den Grund, Herr Kathete lehnt Leitern immer im rechten Winkel an, Frau Strahl sieht alles durch eine Lupe, Frau Kreisel dreht sich beim Nachdenken im Kreis.
+Verteilung: Altstadt 3, Neustadt 3, alle übrigen Bereiche je 2. Die Namen der vier neuen Lehrkräfte sind vorläufig (WB-E2). Fachliche Zuordnung: `docs/mathe/CURRICULUM_WURZELBURG.md` Abschnitt 4. Eigenarten der neuen Lehrkräfte (**Beispiele, offen bis W4-5**): Frau Wurzel gräbt jeder Frage auf den Grund, Herr Kathete lehnt Leitern immer im rechten Winkel an, Frau Strahl sieht alles durch eine Lupe, Frau Kreisel dreht sich beim Nachdenken im Kreis.
 
 ## 8. Startpunkt, Grenzen und Entdeckungen
 - Start beim ersten Betreten auf dem Wurzelplatz (N52).
@@ -130,7 +130,7 @@ Verteilung: Altstadt 3, Neustadt 3, alle übrigen Bereiche je 2. Die Namen der v
 Dazu etwa zwölf freiwillige Entdeckungsorte (Richtwert, wie K-Q).
 
 ## 9. Was aus den früheren Welten übernommen wird
-Wie bei Achsenburg (`WORLD_ACHSENBURG.md` Abschnitt 9). Zusätzlich:
+Wie bei Achsenburg (`docs/welten/WORLD_ACHSENBURG.md` Abschnitt 9). Zusätzlich:
 
 | Baustein | Wiederverwendung | Anpassung nötig |
 |---|---|---|
@@ -142,7 +142,7 @@ Wie bei Achsenburg (`WORLD_ACHSENBURG.md` Abschnitt 9). Zusätzlich:
 ## 10. Pakete und Reihenfolge (WK-E2)
 | Paket | Inhalt | Abnahme |
 |---|---|---|
-| W4-0 | Fachkatalog `CURRICULUM_WURZELBURG.md` | Zuordnung, Kandidaten EZ9 |
+| W4-0 | Fachkatalog `docs/mathe/CURRICULUM_WURZELBURG.md` | Zuordnung, Kandidaten EZ9 |
 | W4-1 | Dieses Weltkonzept, Stadtplan-Skizze | vor dem Kartenbau |
 | W4-2 | Karte Wurzelburg mit Wurzelgängen ohne Mathematik; nach Welt 3 | Speicherbudget, Durchquerung, nur über `?welt=wurzelburg` |
 | W4-3 | Aufgabenformen: Wurzel (W), Zahlenpaar (P), Rundung (Zr, AF11), Strahlensatzfiguren als Abbildung (AF16) | Touch, Zeichenkatalog |

@@ -1,4 +1,4 @@
-// Spielstandscode (SP-2, S-E2, SPIELSYSTEM.md 4): kurz, versioniert, mit Prüfsumme gegen Tippfehler, ohne
+// Spielstandscode (SP-2, S-E2, docs/spiel/SPIELSYSTEM.md 4): kurz, versioniert, mit Prüfsumme gegen Tippfehler, ohne
 // Manipulationsschutz und ohne personenbezogene Daten (N89). Reine Funktionen, unabhängig von Phaser und DOM.
 //
 // Aufbau Version 2 (100 Bit, 20 Zeichen Crockford-Base32, Darstellung GMA-XXXX-XXXX-XXXX-XXXX-XXXX):

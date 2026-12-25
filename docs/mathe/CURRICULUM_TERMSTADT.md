@@ -1,6 +1,6 @@
 # Grundwissenskatalog Termstadt (Welt 2, Jahrgangsstufe 7)
 
-**Stand 21.12.2026 – Paket W2-0 (DECISIONS.md „Welt 2 Termstadt“, W-E1 bis W-E10).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 7 für Termstadt und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht weiterhin in `CURRICULUM.md`; Termstadt wiederholt es kumulativ (N08, W-E1).
+**Stand 21.12.2026 – Paket W2-0 (DECISIONS.md „Welt 2 Termstadt“, W-E1 bis W-E10).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 7 für Termstadt und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht weiterhin in `docs/mathe/CURRICULUM.md`; Termstadt wiederholt es kumulativ (N08, W-E1).
 
 **Status:** Alle Zeilen sind **fachlich freigegeben** (LA-F1, 23.12.2026). Zerlegung, Zuordnung und Ergänzungen sind vom Game Director als Planungsgrundlage abgenommen (W2-F1, 21.12.2026). Die Aufgaben der 22 Generatorfamilien (Abschnitt 8) sind fachlich freigegeben (FF-F4). Der Abgleich mit den amtlichen Quellen einschließlich Formeln und Abbildungen ist abgeschlossen und ergab keine Abweichung (LA-1).
 
@@ -14,9 +14,9 @@ Termstadt nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächer
 | Zugelassene ergänzende Fachlehrplaninhalte (Abschnitt 6) | 6 Ergänzungen EZ7-01 bis EZ7-06, aufgenommen (W2-F1); **kein amtliches Grundwissen** |
 | **Gesamter Zielumfang Termstadt (neu in Jgst. 7)** | **46** (40 + 6) |
 
-Die 40 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl. Die Spalte „Grundwissenskompetenz“ fasst den amtlichen Inhalt zusammen.
+Die 40 Referenzzeilen sind wie in `docs/mathe/CURRICULUM.md` eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl. Die Spalte „Grundwissenskompetenz“ fasst den amtlichen Inhalt zusammen.
 
-**Quellen** (abgerufen am 21.12.2026, Einzelheiten in `CURRICULUM_SOURCES.md`):
+**Quellen** (abgerufen am 21.12.2026, Einzelheiten in `docs/mathe/CURRICULUM_SOURCES.md`):
 - GI 7 II/III: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 7 (II/III), Stand 15.03.2024, 21 Seiten.
 - GI 7 I: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 7 (I), Stand 15.03.2024, 32 Seiten.
 - FLP 7 II/III und FLP 7 I: Fachlehrpläne Mathematik 7 der Realschule (Lernbereichsnummern nach II/III: 1 Potenzen, 2 Parallelverschiebung, 3 Ortslinien, 4 Terme, 5 Proportionalitäten, 6 Daten).
@@ -25,7 +25,7 @@ Die 40 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederu
 - **Referenz-ID:** GW7-nn, stabile fachliche Referenz; keine technische ID.
 - **Quelle:** „II S. x / I S. y“ = Seite in GI 7 II/III bzw. GI 7 I (PDF-Index entspricht aufgedruckter Seitenzahl).
 - **Hauptlehrkraft:** genau eine je Kompetenz (E-08 sinngemäß, W-E4). Unterschiedliche Umfänge sind zulässig.
-- **Aufgabenformen:** Codes aus `CURRICULUM.md` Abschnitt 2 (Z Zahl, B Bruch, A Auswahl, K Koordinatenpaar, G Antippen im Gitter, L Lösungsmenge) und neu für Termstadt (Paket W2-4):
+- **Aufgabenformen:** Codes aus `docs/mathe/CURRICULUM.md` Abschnitt 2 (Z Zahl, B Bruch, A Auswahl, K Koordinatenpaar, G Antippen im Gitter, L Lösungsmenge) und neu für Termstadt (Paket W2-4):
 
 | Code | Aufgabenform | Technischer Stand |
 |---|---|---|
@@ -159,7 +159,7 @@ Inhalte, die in beiden Fachlehrplänen 7 stehen, aber nicht in den Grundlegenden
 - Keine Inhalte späterer Jahrgangsstufen und keine Inhalte nur der Wahlpflichtfächergruppe I, auch nicht als Distraktor.
 - Alle Aufgaben ohne Taschenrechner lösbar (E-07).
 - Konstruktionen nur als Erkennen, Auswählen und Beurteilen, kein Zeichnen (E-05a, W-E9).
-- Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
+- Notation nach `docs/mathe/MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `docs/spiel/REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W2-5)
 **Geändert mit AT und abgenommen am 24.12.2026 (NG-F1):** einzelne Varianten von `M07-PAR-01`, `M07-ORT-01`, `M07-ERG-01`, `M07-ALG-01`, `M07-ALG-02`, `M07-ZIN-01`, `M07-IND-02`, `M07-DAT-01` und `M07-DAT-02` (`DECISIONS.md`, AT-E1 bis AT-E4).

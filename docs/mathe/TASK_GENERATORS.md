@@ -3,7 +3,7 @@ Status: Generatorvertrag und Beschreibung der Generatorfamilien (129 in allen vi
 
 > **Geltung:** Gültig sind der Generatorvertrag, die Vorlage je Familie, Determinismus, Fingerprint, gestufte Hinweise (zwei Hinweise, dann Musterlösung; D26) und die Familienbeschreibungen als Implementierungsstand. Stufen werden je Lehrkraft durch Sterne freigeschaltet (N12, N68); das Feld `profile` hat immer den Wert „alle“ (N23). **Begriff:** Die Stufen 1–3 einer Generatorfamilie (`level`) heißen „Generatorniveau“; sie sind nicht dasselbe wie die drei Schwierigkeitsstufen einer Lehrkraft nach N37. In den Familienbeschreibungen unten bezeichnen „Stufe“ und „Schwierigkeitsstufe“ das Generatorniveau; der Wortlaut bleibt als Implementierungsnachweis unverändert.
 
-> **Schwierigkeitsstufen (E-01, umgesetzt über die Auftragsrezepte):** Hybridmodell: Generatorniveaus bleiben technische Eigenschaften der Familien, die didaktischen Schwierigkeitsstufen werden durch lehrkraftbezogene Aufgabenpools bzw. Rezeptdaten definiert; eine Mission filtert nach Familie, Generatorniveau und optionaler Variante filtern (E-01a), ohne Filter bleibt das bisherige Verhalten. Vorrang vor den Familienbeschreibungen unten haben außerdem: Rundungsaufgaben mit eindeutiger Rundungsstelle und exakter Prüfung (E-05j, abweichend von T64), Deziliter, Zentiliter, Jahr und das Zeichen ℓ (E-04, E-03f; der Monat bleibt ausgeschlossen), kein sichtbares „umgekehrt proportional“ in Aufgabe, Antwortoptionen, Hinweisen und Musterlösungen (E-10, Q11), Notation nach `MATH_STYLE_GUIDE.md` (Abschnitt D27) und die Qualitätsbefunde Q01–Q18 mit den Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`. Der Implementierungsstand der Familien ist unverändert.
+> **Schwierigkeitsstufen (E-01, umgesetzt über die Auftragsrezepte):** Hybridmodell: Generatorniveaus bleiben technische Eigenschaften der Familien, die didaktischen Schwierigkeitsstufen werden durch lehrkraftbezogene Aufgabenpools bzw. Rezeptdaten definiert; eine Mission filtert nach Familie, Generatorniveau und optionaler Variante filtern (E-01a), ohne Filter bleibt das bisherige Verhalten. Vorrang vor den Familienbeschreibungen unten haben außerdem: Rundungsaufgaben mit eindeutiger Rundungsstelle und exakter Prüfung (E-05j, abweichend von T64), Deziliter, Zentiliter, Jahr und das Zeichen ℓ (E-04, E-03f; der Monat bleibt ausgeschlossen), kein sichtbares „umgekehrt proportional“ in Aufgabe, Antwortoptionen, Hinweisen und Musterlösungen (E-10, Q11), Notation nach `docs/mathe/MATH_STYLE_GUIDE.md` (Abschnitt D27) und die Qualitätsbefunde Q01–Q18 mit den Akzeptanzkriterien AK1–AK8 in `docs/spiel/REQUIREMENTS.md`. Der Implementierungsstand der Familien ist unverändert.
 
 Generatoren sind deterministisch testbare, von Phaser unabhängige Funktionen. Pro Thema Grundlagen, Anwendung, Vernetzung. Kein Laufzeit-KI-Aufruf. Aufgaben innerhalb einer Mission nicht identisch; über Missionen hinweg Wiederholung möglich.
 
@@ -141,7 +141,7 @@ Vier verbindliche Qualitätskriterien für alle künftigen Sachaufgabengenerator
 
 ## Korrekturrunde P2.2.2.2 (04.12.2026, 0.5.2-prototype): Hinweisregeln nach Review 6197936882
 - **Hinweise verraten keine Antwort:** GRO-01-Hinweis 2 listet die Antwortoptionen nicht auf (die richtige Antwort stand dort stets an erster Stelle, unabhängig von der gemischten Anzeigereihenfolge). Hinweise führen nur mit Vergleichsgrößen und Denkstrategien zur Lösung.
-- **Einheitenkorrekte Gleichungen auch in Hinweisen:** Umrechnungen in Hinweistexten führen die Einheit mit, z. B. `350 m = (350 : 1000) km = 0,35 km`; eine Maßzahlrechnung (`350 : 1000 = 0,35`) wird nie einer Größe gleichgesetzt. Siehe MATH_STYLE_GUIDE.md.
+- **Einheitenkorrekte Gleichungen auch in Hinweisen:** Umrechnungen in Hinweistexten führen die Einheit mit, z. B. `350 m = (350 : 1000) km = 0,35 km`; eine Maßzahlrechnung (`350 : 1000 = 0,35`) wird nie einer Größe gleichgesetzt. Siehe docs/mathe/MATH_STYLE_GUIDE.md.
 
 ## Status P2.2.3 (05.12.2026, 0.6.0-prototype; korrigiert in 0.6.1-prototype, P2.2.3.1): neun Familien zu Geometrie mit SVG-Abbildungen
 Implementiert und automatisch geprüft (27 000 Instanzen, unabhängige Referenz aus der Abbildung), **zur unabhängigen technischen Prüfung (GPT-6.2 Sol / Codex) und fachlichen Abnahme (Game Director) bereit – nicht freigegeben.** Profil „alle“, Taschenrechner „Ohne Taschenrechner“, je drei Stufen. Beispielvorschau: `docs/abnahme/P2.2.3-geometrie-vorschau.html` (27 Beispielaufgaben mit Seed `beispiel-<ID>-L<n>` und 11 Spezialbeispiele `spezial-<name>-<i>`).
@@ -175,7 +175,7 @@ u = 2 · (a + b), u = 4 · a; A = a · b, A = a · a; A = ½ · g · h (Dreieck)
 Keine Kreise, Winkelberechnung, Satz des Pythagoras, Volumen, Mantel- oder Teiloberflächen, keine Zeichen-/Konstruktionsaufgaben, keine Prozentrechnung, keine Terme mit Variablen; Netze nur der Familie „Gürtel-4“ (DECISIONS.md T82). Bei Würfel und Quader wird nie das Volumen verlangt.
 
 ### Testergebnisse
-474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und MATH_VALIDATION.md.
+474 Unit-Tests bestanden (55 + 2 neue); 27 Kombinationen (9 Familien × 3 Stufen) × 1 000 Instanzen; Details in TESTING.md und docs/mathe/MATH_VALIDATION.md.
 
 ## Status P2.2.4 Teil A (05.12.2026): zwei Familien zu Termen und Termumformungen (Jahrgangsstufe 6)
 
@@ -201,7 +201,7 @@ Implementiert und automatisch geprüft (6 000 neue Instanzen, unabhängige BigIn
 Keine Gleichungen, keine Lösungsmengen, keine Variablenisolierung (Teil B), keine Bruchterme mit Variablen, keine nichtlinearen Terme, keine freie Termeingabe, keine Inhalte späterer Jahrgangsstufen, keine negativen Ziel-Differenzen beim Gegenbeispiel. Ablenker stammen aus begrenzten Kandidatenlisten mit Normalformfilter (keine äquivalenten Doppelantworten, keine unbegrenzten Zufallsschleifen).
 
 ### Testergebnisse (Teil A)
-514 Unit-Tests bestanden (20 neue in `tests/unit/math-generators-alg.test.ts`, unabhängige Referenz `tests/unit/algReference.ts` mit eigener BigInt-Arithmetik und eigenem Ausdrucksauswerter); 2 × 3 × 1 000 = 6 000 neue Generatorinstanzen (insgesamt 36 000); sieben Gegenproben (Vorzeichenfehler, falsches Ausmultiplizieren, falscher Tabellenwert, äquivalente Doppelantworten, unzulässige Äquivalenzbehauptung, falsche Antwortposition, wahre Schülerbehauptung würde erkannt). `npm ci`, `npm run check`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
+514 Unit-Tests bestanden (20 neue in `tests/unit/math-generators-alg.test.ts`, unabhängige Referenz `tests/unit/algReference.ts` mit eigener BigInt-Arithmetik und eigenem Ausdrucksauswerter); 2 × 3 × 1 000 = 6 000 neue Generatorinstanzen (insgesamt 36 000); sieben Gegenproben (Vorzeichenfehler, falsches Ausmultiplizieren, falscher Tabellenwert, äquivalente Doppelantworten, unzulässige Äquivalenzbehauptung, falsche Antwortposition, wahre Schülerbehauptung würde erkannt). `npm ci`, `npm run check`, `git diff --check` erfolgreich. Details in TESTING.md und docs/mathe/MATH_VALIDATION.md.
 
 ## Status P2.2.4 Teil B (05.12.2026, 0.7.1-prototype nach Review 6204278006): M06-ALG-03 – Gleichungen und Sachaufgaben
 
@@ -220,10 +220,10 @@ Implementiert und automatisch geprüft (3 000 neue Instanzen, unabhängige BigIn
 ### Grundmengen, Lösungsmengen und Antwortvertrag
 - ℕ = {1, 2, 3, …} **ohne** null (ℕ₀ wird nicht verwendet); ℤ enthält die null; ℚ alle rationalen Zahlen. Mitgliedschaft exakt an der kanonischen Rational-Darstellung geprüft (Referenz BigInt). Die Familie enthält sowohl zulässige (alle `loesen-*`, numerische Eingabe) als auch unzulässige rechnerische Lösungen; die Grundmengenprüfungs-Variante `grundmengenpruefung` ist unabhängig vom Ergebnis stets Single Choice (`L = ∅` oder `L = {x}`).
 - Strukturierte Metadaten: `params.grundmenge` ('N'|'Z'|'Q'), `params.loesungsmenge` ('wert': Renderer zeigt „L = { Eingabefeld }“, der Schüler gibt nur den Wert ein; 'leer': Single Choice mit „L = ∅“). Keine neuen Antworttypen, kein Mengenparser, kein Gleichungsparser.
-- Bei eindeutigen Lösungen gelten die bestehenden Antworttypen number (`integer`/`any`) und fraction (`fraction_reduced`); Musterlösungen enthalten Lösungsweg, Probe an der ursprünglichen Gleichung, Grundmengenentscheidung, Lösungsmenge und (bei Sachaufgaben) Antwortsatz. Umformungsstrich und ⇔-Klartextzeichen wie im MATH_STYLE_GUIDE.md beschrieben.
+- Bei eindeutigen Lösungen gelten die bestehenden Antworttypen number (`integer`/`any`) und fraction (`fraction_reduced`); Musterlösungen enthalten Lösungsweg, Probe an der ursprünglichen Gleichung, Grundmengenentscheidung, Lösungsmenge und (bei Sachaufgaben) Antwortsatz. Umformungsstrich und ⇔-Klartextzeichen wie im docs/mathe/MATH_STYLE_GUIDE.md beschrieben.
 
 ### Testergebnisse (Teil B)
-524 Unit-Tests bestanden (10 neue in `tests/unit/math-generators-alg-b.test.ts`); 3 × 1 000 = 3 000 neue Generatorinstanzen (insgesamt 66 000); fünf Gegenproben (Division durch null, Lösung außerhalb der Grundmenge, fälschlich leere Lösungsmenge, falsche Umkehroperation, fehlerhafte Äquivalenzumformung/falsche Probe); Fingerprints von Teil A gegenüber Teil B unverändert (Regressionstest). `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich. Details in TESTING.md und MATH_VALIDATION.md.
+524 Unit-Tests bestanden (10 neue in `tests/unit/math-generators-alg-b.test.ts`); 3 × 1 000 = 3 000 neue Generatorinstanzen (insgesamt 66 000); fünf Gegenproben (Division durch null, Lösung außerhalb der Grundmenge, fälschlich leere Lösungsmenge, falsche Umkehroperation, fehlerhafte Äquivalenzumformung/falsche Probe); Fingerprints von Teil A gegenüber Teil B unverändert (Regressionstest). `npm ci`, `npm run check`, `npm audit`, `git diff --check` erfolgreich. Details in TESTING.md und docs/mathe/MATH_VALIDATION.md.
 
 ## Status P2.2.5 Teil A (06.12.2026): Direkte Proportionalität, 24 Familien
 Implementiert und automatisch geprüft (6000 neue Instanzen, unabhängige Referenz aus den sichtbaren Inhalten),
@@ -339,7 +339,7 @@ Deklarativ in `src/math/types.ts`, gerendert in `src/geometry/svgZusatz.ts` (üb
 Fachliche Leitlinien: Koordinaten −5 … 5 bzw. −6 … 6, Schreibweise P(x | y); Strecke mit Überstrich wie im übrigen Projekt; Winkelbezeichnung gegen den Uhrzeigersinn; keine Winkelsumme im Dreieck (erst Jgst. 7), der 45°-Basiswinkel wird über die Symmetrie des Quadrats begründet; bei der Mittelsenkrechten sind die ersten beiden Schritte vertauschbar, die zweite gültige Reihenfolge steht nie als Ablenker zur Auswahl. Die Schreibweise der Halbgeraden ist im Projekt nicht festgelegt und wird nicht abgefragt.
 
 ## Status W2-5 (21.12.2026): Jahrgangsstufe 7 für Termstadt, 63 Familien
-22 neue Familien `M07-…` in `src/math/generators/termstadt/` mit Generatorniveau 1 bis 3; Übersicht in `CURRICULUM_TERMSTADT.md` Abschnitt 8. Nicht fachlich freigegeben.
+22 neue Familien `M07-…` in `src/math/generators/termstadt/` mit Generatorniveau 1 bis 3; Übersicht in `docs/mathe/CURRICULUM_TERMSTADT.md` Abschnitt 8. Nicht fachlich freigegeben.
 
 Erweiterungen des Aufgabenvertrags (W2-4):
 - `answerType: 'pair'` mit `expectedPair` (Vektor oder Punkt, Koordinaten exakt) und `answerType: 'interval'` mit `expectedInterval` (Ränder, `null` für unendlich, Klammern). Geprüft wird mit `validateTaskAnswer`.
@@ -348,7 +348,7 @@ Erweiterungen des Aufgabenvertrags (W2-4):
 - Zuordnungsgraph: Verbindung `hyperbelast`; Geometrieskizze: `SkizzenLinie.pfeil`.
 
 ## Status GK-1 bis GK-6 (22.12.2026): Grundwissenskatalog Jahrgangsstufen 5 und 6, 129 Familien
-32 neue Familien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` in `src/math/generators/grundwissen/` mit Generatorniveau 1 bis 3 und benannten Varianten (vollständige Liste in `tests/unit/math-generators-gw.test.ts`). Die Zuordnung zu den Kompetenzen steht in `CURRICULUM.md` Abschnitt 4 und 8. Alle Aufgaben sind ohne Taschenrechner lösbar. Fachlich abgenommen und in den Aufträgen s1 bis s3 angeboten (GK-F1).
+32 neue Familien `M05-GW-01` bis `-13` und `M06-GW-01` bis `-19` in `src/math/generators/grundwissen/` mit Generatorniveau 1 bis 3 und benannten Varianten (vollständige Liste in `tests/unit/math-generators-gw.test.ts`). Die Zuordnung zu den Kompetenzen steht in `docs/mathe/CURRICULUM.md` Abschnitt 4 und 8. Alle Aufgaben sind ohne Taschenrechner lösbar. Fachlich abgenommen und in den Aufträgen s1 bis s3 angeboten (GK-F1).
 
 | Datei | Familien | Lehrkraft |
 |---|---|---|
@@ -359,7 +359,7 @@ Erweiterungen des Aufgabenvertrags (W2-4):
 | `winkelZufall.ts` | M05-GW-11, M06-GW-15, 16 / M05-GW-12 | Herr Winkel / Frau Zufall |
 | `m06Terme.ts` | M06-GW-17 bis 19 | Herr Unbekannt |
 
-Erweiterungen des Aufgabenvertrags (GK-1): Antworttypen `mixed`, `solution_set`, `grid`, `fields`, `order`; `MathTask.eingabe` trägt die strukturierte Eingabe oder Akzeptanzregel; `AnswerChoice.figure` für Abbildungen als Antworten; Abbildungen `zahlengerade` und `koerper`. Prüfregeln: `MATH_VALIDATION.md`.
+Erweiterungen des Aufgabenvertrags (GK-1): Antworttypen `mixed`, `solution_set`, `grid`, `fields`, `order`; `MathTask.eingabe` trägt die strukturierte Eingabe oder Akzeptanzregel; `AnswerChoice.figure` für Abbildungen als Antworten; Abbildungen `zahlengerade` und `koerper`. Prüfregeln: `docs/mathe/MATH_VALIDATION.md`.
 
 ## Status LA-2 und LA-3 (23.12.2026): Begründungen und Ergänzungen, 137 Familien
 Acht neue Familien mit 44 Varianten, fachlich abgenommen und in den Aufträgen enthalten (LA-F1). Ab Jahrgangsstufe 7 ordnet `src/missions/zusatzAufgaben.ts` jede Variante der passenden Lehrkraft zu.

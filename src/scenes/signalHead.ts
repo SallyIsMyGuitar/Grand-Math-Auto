@@ -5,7 +5,7 @@ import { nurImAusschnitt, umkreis } from './sichtpruefung';
 /** Tiefe der Signalgeber: über dem Boden, unter Fahrzeugen (5) und Spielfigur. */
 export const SIGNAL_DEPTH = 4;
 
-/** Palette v2 (ASSET_PRODUCTION.md): A2 Signalrot, A1 Gold (Ampel gelb), A3 Signalgrün; Gehäuse und erloschene Lampen dunkel. */
+/** Palette v2 (docs/grafik/ASSET_PRODUCTION.md): A2 Signalrot, A1 Gold (Ampel gelb), A3 Signalgrün; Gehäuse und erloschene Lampen dunkel. */
 const LIT: Record<SignalColor, number> = { red: 0xdc3132, yellow: 0xf8b425, green: 0x3fbf6f };
 const HOUSING = 0x23262b;
 const OFF = 0x4a4f57;

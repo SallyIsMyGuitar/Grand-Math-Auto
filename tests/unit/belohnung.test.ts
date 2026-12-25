@@ -103,7 +103,7 @@ describe('Ablauf', () => {
       }
       expect(lauf.fertig).toBe(true);
       expect(beruehrt).toBe(0);
-      // Gold verlangt etwa 25 % Zuschlag auf den Testfahrer ohne Verkehr (Zeitmarken BELOHNUNGSSPIELE.md).
+      // Gold verlangt etwa 25 % Zuschlag auf den Testfahrer ohne Verkehr (Zeitmarken docs/spiel/BELOHNUNGSSPIELE.md).
       expect(lauf.zeit * 1.15).toBeLessThan(s.zeiten[0]);
       expect(lauf.zeit * 1.4).toBeGreaterThan(s.zeiten[0]);
     });

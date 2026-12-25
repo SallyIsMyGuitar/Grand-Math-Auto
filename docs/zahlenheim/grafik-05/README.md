@@ -14,7 +14,7 @@
 | Shader | GRAFIK-05.2: Auf der Pixel-Art-Karte nutzt die Standard-Pipeline (Multi bzw. auf iOS/Android Mobile) einen aus Phasers eigenem Quelltext mit `highp` übersetzten Vertex-Shader (`src/scenes/pixelArt/shaderPraezision.ts`); kein Patch an Phaser, keine neue Abhängigkeit; übrige Karten unverändert |
 | Unverändert | Karte, Kollision, Physik, Steuerung, Mathematik, Lesekontexte (Pinch), Missionen: `git diff` gegenüber dem Serienstand in `src/world`, `src/entities`, `src/input`, `src/missions`, `src/math`, `src/characters`, `src/game/core.ts`, `src/game/loop.ts`, `src/config.ts` ist leer |
 
-## Erprobungen (ASSET_PRODUCTION.md 5.3)
+## Erprobungen (docs/grafik/ASSET_PRODUCTION.md 5.3)
 Nur im instrumentierten Testbuild über `window.__gma.setErprobung(…)`, kein Umschalter im Spiel. Standard: E1, vier Laufrichtungen.
 
 | Erprobung | Ergebnis im Container | Offen |

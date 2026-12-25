@@ -1,5 +1,5 @@
 // Auswertungswerte der Mathematikmissionen und der übrigen XP-Quellen. Endgültig festgelegt durch den Game Director
-// (S-E1, 16.12.2026, SPIELSYSTEM.md 3.1); ersetzt die vorläufigen Werte aus MA-3. Die Sternregel (SR-E1, 23.12.2026) ist
+// (S-E1, 16.12.2026, docs/spiel/SPIELSYSTEM.md 3.1); ersetzt die vorläufigen Werte aus MA-3. Die Sternregel (SR-E1, 23.12.2026) ist
 // nach GDD 7.4 in Spieltests zu prüfen.
 
 /** XP je Aufgabe als Faktor der Missionsstufe s (XP = Faktor · s). */

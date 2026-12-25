@@ -2,7 +2,7 @@
 
 **Stand:** 21.12.2026 · **Status:** Konzept (Paket W3-1), seit 22.12.2026 spielbar (W3-2 bis W3-7, W34-A3), Umsetzung **zur Abnahme**, Mathematik **nicht fachlich freigegeben**; vom Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1) · **Grundlage:** `DECISIONS.md` „Welten 3 und 4 Achsenburg und Wurzelburg“ (WK-E1 bis WK-E3, AB-E1 bis AB-E4), N05–N09, N22, N33, N39 · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die geplante Spielwelt Achsenburg. Umgesetzt sind Karte (`src/world/maps/achsenburg/`, Gesamtplan `docs/achsenburg/gesamtplan.png`), Lehrkräfte (`src/characters/welten34.ts`), Aufträge (`src/missions/welten34Recipes.ts`), Spezialmissionen (`src/missions/spezialWelten.ts`), Räume (`src/interiors/orteWelten.ts`) und Orte (`src/progress/orteWelten.ts`). Bei Abweichungen gilt der Code. Fachliche Inhalte stehen in `CURRICULUM_ACHSENBURG.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `WORLD_TERMSTADT.md`.
+Dieses Dokument beschreibt die geplante Spielwelt Achsenburg. Umgesetzt sind Karte (`src/world/maps/achsenburg/`, Gesamtplan `docs/achsenburg/gesamtplan.png`), Lehrkräfte (`src/characters/welten34.ts`), Aufträge (`src/missions/welten34Recipes.ts`), Spezialmissionen (`src/missions/spezialWelten.ts`), Räume (`src/interiors/orteWelten.ts`) und Orte (`src/progress/orteWelten.ts`). Bei Abweichungen gilt der Code. Fachliche Inhalte stehen in `docs/mathe/CURRICULUM_ACHSENBURG.md`, weltübergreifende Regeln im `GDD.md`. Der Aufbau folgt `docs/welten/WORLD_TERMSTADT.md`.
 
 **Lesart der Kennzeichen:** ohne Kennzeichen = Vorschlag zur Abnahme; **Richtwert** = Planungsgröße, keine technische Grenze; **Beispiel** = veranschaulichend, legt nichts fest; **offen** = wird beim Kartenentwurf (W3-2) oder später entschieden.
 
@@ -92,7 +92,7 @@ Festgelegt wird die Größe erst nach dem offenen iPad-Test zum Grafikspeicher (
 | Frau Raute (neu) | Vierecke | Fliesenhandel | Gewerbegebiet |
 | Frau Kubik | Schrägbilder von Prismen und Pyramiden | Baumarkt | Gewerbegebiet |
 
-Verteilung: Altstadt 3, Bahnhofsviertel 2, Burgberg 2, Gitterviertel 2, Baggersee 2, Gewerbegebiet 2, Weinberge 1, Jahrmarkt 1, Stadtpark 1. Die Namen der vier neuen Lehrkräfte sind vorläufig (AB-E2), ebenso die der Termstadt-Neuen (W-E5). Fachliche Zuordnung: `CURRICULUM_ACHSENBURG.md` Abschnitt 4.
+Verteilung: Altstadt 3, Bahnhofsviertel 2, Burgberg 2, Gitterviertel 2, Baggersee 2, Gewerbegebiet 2, Weinberge 1, Jahrmarkt 1, Stadtpark 1. Die Namen der vier neuen Lehrkräfte sind vorläufig (AB-E2), ebenso die der Termstadt-Neuen (W-E5). Fachliche Zuordnung: `docs/mathe/CURRICULUM_ACHSENBURG.md` Abschnitt 4.
 
 **Wiederkehrende Lehrkräfte (N39):** Aussehen und Eigenart bleiben; Dialoge greifen das Wiedersehen auf. Fortschritt und Spezialmissionen werden je Welt getrennt geführt. Eigenarten der neuen Lehrkräfte (**Beispiele, offen bis W3-5**): Herr Gerade geht nur geradeaus und biegt im rechten Winkel ab, Herr Binom spricht in Zweierpaaren, Frau Scheitel sucht überall den höchsten oder tiefsten Punkt, Frau Raute sortiert alles nach Ecken.
 
@@ -138,7 +138,7 @@ Dazu etwa zehn freiwillige Entdeckungsorte (Richtwert, wie K-Q). Gleichartige Or
 ## 10. Pakete und Reihenfolge (WK-E2)
 | Paket | Inhalt | Abnahme |
 |---|---|---|
-| W3-0 | Fachkatalog `CURRICULUM_ACHSENBURG.md` | Zuordnung, Kandidaten EZ8 |
+| W3-0 | Fachkatalog `docs/mathe/CURRICULUM_ACHSENBURG.md` | Zuordnung, Kandidaten EZ8 |
 | W3-1 | Dieses Weltkonzept, Stadtplan-Skizze | vor dem Kartenbau |
 | W3-2 | Karte Achsenburg ohne Mathematik; erst, wenn der Termstadt-Vertikalschnitt und W2-2 auf `main` sind | Speicherbudget, Durchquerung, nur über `?welt=achsenburg` |
 | W3-3 | Aufgabenformen: Koordinatengitter (AF06/AF07), Term (T), Definitionsmenge (D), Vierfeldertafel und Baumdiagramm ergänzen (AF08/AF10) | Touch, Zeichenkatalog |

@@ -2,7 +2,7 @@
 
 **Stand:** 17.12.2026 · **Status:** gebaut; Abweichungen durch spätere Entscheidungen sind vermerkt · **Grundlage:** DECISIONS.md D28 (Z01–Z67) und spätere Entscheidungen · **Game Director:** Stefan Späth
 
-Dieses Dokument beschreibt die Spielwelt Zahlenheim. Sie ist als Karte gebaut (`src/world/maps/zahlenheim/`); Verkehr, Fußgänger und Markt stehen in `LEBENDIGE_WELT.md`, betretbare Gebäude in `GEBAEUDE_INNENRAEUME.md`, Grafik in `STYLE_GUIDE_ZAHLENHEIM.md` und `OPTIK_ZAHLENHEIM.md`, der Code in `ARCHITECTURE.md`.
+Dieses Dokument beschreibt die Spielwelt Zahlenheim. Sie ist als Karte gebaut (`src/world/maps/zahlenheim/`); Verkehr, Fußgänger und Markt stehen in `docs/welten/LEBENDIGE_WELT.md`, betretbare Gebäude in `docs/welten/GEBAEUDE_INNENRAEUME.md`, Grafik in `docs/grafik/STYLE_GUIDE_ZAHLENHEIM.md` und `docs/grafik/OPTIK_ZAHLENHEIM.md`, der Code in `ARCHITECTURE.md`.
 
 Verweise in eckigen Klammern führen zu den Einzelentscheidungen in `DECISIONS.md`: [Z..] Abschnitt „Spielwelt Zahlenheim (D28)“, [N..] Abschnitt „Konzeptionelle Neuausrichtung“, [D26] Abschnitt „Bereinigung nach der Konsistenzprüfung“.
 
@@ -10,11 +10,11 @@ Verweise in eckigen Klammern führen zu den Einzelentscheidungen in `DECISIONS.m
 | Dokument | Zuständigkeit |
 |---|---|
 | `DECISIONS.md`, D28 | Normativer Wortlaut der Entscheidungen Z01–Z67, Herkunft, Kennzeichen, Vorrang gegenüber früheren Entscheidungen, Entscheidungen K-Q bis K-S |
-| `WORLD_ZAHLENHEIM.md` (dieses Dokument) | Zusammenhängende Beschreibung der Spielwelt Zahlenheim; Teildokument des `GDD.md` für Abschnitt 14 (Welt 1), soweit es die Spielweltgestaltung betrifft |
+| `docs/welten/WORLD_ZAHLENHEIM.md` (dieses Dokument) | Zusammenhängende Beschreibung der Spielwelt Zahlenheim; Teildokument des `GDD.md` für Abschnitt 14 (Welt 1), soweit es die Spielweltgestaltung betrifft |
 | `GDD.md` | Weltübergreifende Regeln des Zielkonzepts (Spielidentität, Missionen, Didaktik, Fortschritt, Abenteuerbuch, Menüs, Spielstand) sowie Lehrkräfte, Spezialgebiete, Spezialmissionen und besondere Orte von Zahlenheim |
-| `CURRICULUM.md`, `MATH_STYLE_GUIDE.md`, `REQUIREMENTS.md` (sofern vorhanden) | Fachliche Inhalte; nicht Gegenstand dieses Dokuments |
-| `STYLE_GUIDE_ZAHLENHEIM.md` | Verbindliches grafisches Stilkonzept für Zahlenheim (GRAFIK-01, `DECISIONS.md` GR-01 bis GR-17; Zielbild Variante C) |
-| `ASSET_PRODUCTION.md` | Asset-Produktionssystem (GRAFIK-03) und Assetliste des Vertikalschnitts (GRAFIK-04) |
+| `docs/mathe/CURRICULUM.md`, `docs/mathe/MATH_STYLE_GUIDE.md`, `docs/spiel/REQUIREMENTS.md` (sofern vorhanden) | Fachliche Inhalte; nicht Gegenstand dieses Dokuments |
+| `docs/grafik/STYLE_GUIDE_ZAHLENHEIM.md` | Verbindliches grafisches Stilkonzept für Zahlenheim (GRAFIK-01, `DECISIONS.md` GR-01 bis GR-17; Zielbild Variante C) |
+| `docs/grafik/ASSET_PRODUCTION.md` | Asset-Produktionssystem (GRAFIK-03) und Assetliste des Vertikalschnitts (GRAFIK-04) |
 
 **Lesart der Kennzeichen in diesem Dokument:**
 - Ohne Kennzeichen: **verbindliche Festlegung**.
@@ -105,7 +105,7 @@ Besondere Gebäude und Sehenswürdigkeiten je Stadtbereich [Z07] mit visuellen L
 Grundsätze:
 - Weitere gewöhnliche Gebäude dienen der Atmosphäre und räumlichen Gestaltung [Z07].
 - Nicht jedes Gebäude benötigt eine Spielfunktion; die Existenz eines Gebäudes begründet keinen Anspruch auf einen betretbaren Innenraum [Z07].
-- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; siehe `GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
+- 17 beschriftete Gebäude sind betretbar, jeweils mit eigener Einrichtung und einem Aufgaben-NPC [G-E0, IR-E1]; dazu Alte Werkstatt, Eiskeller und Labor nach ihrer Entdeckung [SM-E1]; siehe `docs/welten/GEBAEUDE_INNENRAEUME.md`. Lehrkräfte stehen im Freien [Z09].
 - Jedes Stadtviertel hat eine erkennbare visuelle Identität [Z30]; Farben unterscheiden Stadtviertel und wichtige Objekte [Z55].
 - Besondere Gebäude erhalten individuelle Grafiken, gewöhnliche Gebäude verwenden wiederverwendbare grafische Bausteine [Z32, Z33, N94].
 - Ausgewählte Gebäude tragen Beschriftungen [Z31]; welche, ist **offen**.
@@ -138,7 +138,7 @@ Technische Umsetzung (G1 bis G11, ZD-18 bis ZD-29):
 - Ein gesteuertes Fahrzeug hält vor Lehrkräften ohne Rückprall an: weiche Sperre nur im Fahrzeugkanal (`src/world/softBarrier.ts`, G6). Fußwege und Ansprechen bleiben davon unberührt.
 - Die Idle-Animation hängt nur an der Zahl der Simulationsschritte und steht bei Pause still.
 
-Lehrkräfte sind die Auftraggeber mit Sternen und Stufen; hinzu kommen Aufgaben-NPCs in Gebäuden und der Wochenmarkt (ohne Stern) [N20, G-E4, L-E11]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind die fachliche Konsolidierung `DECISIONS.md` D27/E-08 mit der Kompetenzzuordnung in `CURRICULUM.md` und die gemeinsame Lehrkräftetabelle in `GDD.md` Abschnitt 14.2. Für die Standorte bleibt Z08 maßgeblich; die Aufenthaltsorte nach N43 sind durch Z08 ersetzt, die Eigenarten nach N44 gelten unverändert (bestätigt durch K-R). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
+Lehrkräfte sind die Auftraggeber mit Sternen und Stufen; hinzu kommen Aufgaben-NPCs in Gebäuden und der Wochenmarkt (ohne Stern) [N20, G-E4, L-E11]. **Fachliche Spezialgebiete** sind nicht Gegenstand dieses Dokuments; maßgeblich sind die fachliche Konsolidierung `DECISIONS.md` D27/E-08 mit der Kompetenzzuordnung in `docs/mathe/CURRICULUM.md` und die gemeinsame Lehrkräftetabelle in `GDD.md` Abschnitt 14.2. Für die Standorte bleibt Z08 maßgeblich; die Aufenthaltsorte nach N43 sind durch Z08 ersetzt, die Eigenarten nach N44 gelten unverändert (bestätigt durch K-R). Namen, Charakterkonzepte und Eigenarten bleiben unverändert [N43, N44, K-R]. Z08 ersetzt nur die **Aufenthaltsorte** aus N43/N48. Die Schauplätze der Spezialmissionen sind an die neuen Standorte angepasst (Abschnitt 13) [K-R].
 
 ## 7. Startpunkt
 - Beim **erstmaligen Betreten** von Zahlenheim startet die Spielfigur auf dem **Marktplatz**; von dort ist die Stadt frei erkundbar [Z10, N52].
@@ -193,7 +193,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - Die Verkehrssimulation dient Atmosphäre und Spielgefühl [Z15–Z22, N19].
 - **Nicht vorgesehen:** vollständige Straßenverkehrssimulation, komplexe Überholmanöver, vollständige Umsetzung realer Verkehrsregeln, Fahrzeugschäden oder Verletzungen.
 - K-H (Kollisionen von Fahrzeugen mit Fußgängern und Lehrkräften) ist durch Z18 und Z20 für automatische Fahrzeuge, durch H-1 (G6) für das gesteuerte Fahrzeug gegenüber Lehrkräften und durch L-E4 gegenüber Fußgängern entschieden: Das gesteuerte Fahrzeug hält weich an.
-- **Umsetzungsstand:** automatischer Verkehr mit 20 Fahrzeugen (L-E2), Fahrspurgraph, Routenwahl, Dichte je Straßenklasse, vereinfachter Vorfahrt, Halten und weichen Kollisionen (LW-1); Ampeln (Z16) an den vier Einmündungen der Ausfallstraßen in den Ring (LW-2, L-E8). Geschwindigkeiten vorläufig. Einzelheiten: `LEBENDIGE_WELT.md`.
+- **Umsetzungsstand:** automatischer Verkehr mit 20 Fahrzeugen (L-E2), Fahrspurgraph, Routenwahl, Dichte je Straßenklasse, vereinfachter Vorfahrt, Halten und weichen Kollisionen (LW-1); Ampeln (Z16) an den vier Einmündungen der Ausfallstraßen in den Ring (LW-2, L-E8). Geschwindigkeiten vorläufig. Einzelheiten: `docs/welten/LEBENDIGE_WELT.md`.
 
 ## 11. Fußgänger
 | ID | Festlegung |
@@ -210,7 +210,7 @@ Mögliche spätere Weltübergänge bleiben Teil des offenen Weltwechselkonzepts 
 - Fußgänger sind **keine regulären mathematischen Auftraggeber**; Lehrkräfte bleiben die regulären Auftraggeber [N20, D26].
 - Keine komplexe Lebenssimulation, keine Verletzungen, keine Gewaltmechaniken [N19, N56].
 - Dialoge sind kurze Textdialoge ohne Sprachausgabe [N65, Z67].
-- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar mit 40 freigegebenen Sätzen, darunter Ortshinweise (LW-6, L-E13). Einzelheiten: `LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
+- **Umsetzungsstand:** Z23 bis Z29 umgesetzt: 35 Fußgänger (W-E1) als umgefärbte Spielfigur (L-E5), Laufwege über das Gehwegnetz, Dichte je Viertel (LW-3, W-1); alle ansprechbar mit 40 freigegebenen Sätzen, darunter Ortshinweise (LW-6, L-E13). Einzelheiten: `docs/welten/LEBENDIGE_WELT.md` Abschnitte 5, 7 und 10.
 - Z23–Z29 präzisieren N19 („einzelne einfache Fußgänger“, „Dialoge hauptsächlich mit Lehrkräften“) für Zahlenheim.
 
 ## 12. Entdeckungen
@@ -279,7 +279,7 @@ Die Freischaltvoraussetzung (erster Stern der Lehrkraft) ist durch N38 entschied
 | Herr Unbekannt | spricht in Rätseln, besitzt ein geheimnisvolles Labor | Das Geheimlabor | Ausgangspunkt Stadtbibliothek; Interaktion am Laboreingang mit Missionsdialog [K-S] |
 | Frau Zufall | entscheidet mit einem Würfel | Der verschwundene Würfel | Vereinsheim |
 
-Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsrätseln im Freien (`SPIELSYSTEM.md`, Abschnitt 7) [K-S, R05, S-E5]. Die Kurzhandlungen stehen in `GDD.md` 14.3. Seit SG-E1 (20.12.2026, Entwurf) erzählt jede Mission eine eigene Geschichte mit weiteren Schauplätzen (u. a. Sekretariat, Freibad, Laden, Weiher, Alte Werkstatt, Eiskeller); Ablauf und Texte in `PRUEFVORLAGE_SPEZIALMISSIONEN.md`.
+Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsrätseln im Freien (`docs/spiel/SPIELSYSTEM.md`, Abschnitt 7) [K-S, R05, S-E5]. Die Kurzhandlungen stehen in `GDD.md` 14.3. Seit SG-E1 (20.12.2026, Entwurf) erzählt jede Mission eine eigene Geschichte mit weiteren Schauplätzen (u. a. Sekretariat, Freibad, Laden, Weiher, Alte Werkstatt, Eiskeller); Ablauf und Texte in `docs/pruefung/PRUEFVORLAGE_SPEZIALMISSIONEN.md`.
 
 ## 14. Grafischer Stil
 | ID | Festlegung |
@@ -298,7 +298,7 @@ Alle acht Spezialmissionen sind umgesetzt, als Wege in der Welt mit Zugangsräts
 - **Keine Übernahme** geschützter Grafiken, Karten, Fahrzeugdesigns, Logos oder Audioinhalte [Z53, N93].
 - Z50–Z59 präzisieren N57, N93, N94 und N98. Z59 widerspricht N19 nicht: Wetter und Tag-Nacht-Wechsel bleiben auch für die übrigen Welten ausgeschlossen, solange keine andere Entscheidung vorliegt.
 - Farbe ist nie das einzige Unterscheidungsmerkmal.
-- **Präzisierung GRAFIK-01 (12.12.2026, `DECISIONS.md` GR-01 bis GR-14):** Das verbindliche Stilkonzept steht in `STYLE_GUIDE_ZAHLENHEIM.md`. Eigenständige Identität ohne übernommene Assets aus anderen Spielen (GR-01, präzisiert Z53). Vorläufige Ausgangswerte: 1 Grafikpixel = 1 Weltpixel, 16-px-Kacheln, Figuren 16 × 24 px, Porträts 128 × 128 px (GR-02); Grundpalette 32–48 Farben, endgültig nach den Styleframes (GR-05). Zu erproben: ganzzahlige Skalierung bei weiterhin 360 Weltpixeln sichtbarer Höhe (GR-03), 32 vorgerenderte Fahrzeugrichtungen (GR-04), vier gegen acht Laufrichtungen (GR-11). Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen; Zahlenheim bleibt fiktiv (Z01), Lehrkräfte bleiben vollständig fiktiv (GR-08). Besondere Gebäude dürfen detaillierter sein (GR-09), Akzentfarben sind auch in der Welt zulässig (GR-10). Grafik ändert weder Kollisionsgeometrie noch Spielmechanik (GR-12); fester Zoom der Spielwelt, Zoom in Lesekontexten bleibt (GR-13); Vektorgrafik ist nicht der Endstil (GR-14). Weiter offen: Renderingverfahren und Asset-Pipeline (Erprobung), endgültige Palette. **Nicht implementiert.** **Ergänzung 13.12.2026 (GR-27 bis GR-31):** Palette v2 mit 45 Farben freigegeben; befahrbare Altstadtgassen erhalten Asphalt, „gepflasterte Gassen“ (Abschnitt 4) gilt für Plätze und Fußgängergassen; Referenzassets GRAFIK-04.1 erzeugt (`ASSET_PRODUCTION.md` Abschnitt 8), nicht im Spiel integriert.
+- **Präzisierung GRAFIK-01 (12.12.2026, `DECISIONS.md` GR-01 bis GR-14):** Das verbindliche Stilkonzept steht in `docs/grafik/STYLE_GUIDE_ZAHLENHEIM.md`. Eigenständige Identität ohne übernommene Assets aus anderen Spielen (GR-01, präzisiert Z53). Vorläufige Ausgangswerte: 1 Grafikpixel = 1 Weltpixel, 16-px-Kacheln, Figuren 16 × 24 px, Porträts 128 × 128 px (GR-02); Grundpalette 32–48 Farben, endgültig nach den Styleframes (GR-05). Zu erproben: ganzzahlige Skalierung bei weiterhin 360 Weltpixeln sichtbarer Höhe (GR-03), 32 vorgerenderte Fahrzeugrichtungen (GR-04), vier gegen acht Laufrichtungen (GR-11). Reale Gebäude, Orte und Sehenswürdigkeiten, insbesondere aus Augsburg, dürfen als gestalterische Vorlage dienen; Zahlenheim bleibt fiktiv (Z01), Lehrkräfte bleiben vollständig fiktiv (GR-08). Besondere Gebäude dürfen detaillierter sein (GR-09), Akzentfarben sind auch in der Welt zulässig (GR-10). Grafik ändert weder Kollisionsgeometrie noch Spielmechanik (GR-12); fester Zoom der Spielwelt, Zoom in Lesekontexten bleibt (GR-13); Vektorgrafik ist nicht der Endstil (GR-14). Weiter offen: Renderingverfahren und Asset-Pipeline (Erprobung), endgültige Palette. **Nicht implementiert.** **Ergänzung 13.12.2026 (GR-27 bis GR-31):** Palette v2 mit 45 Farben freigegeben; befahrbare Altstadtgassen erhalten Asphalt, „gepflasterte Gassen“ (Abschnitt 4) gilt für Plätze und Fußgängergassen; Referenzassets GRAFIK-04.1 erzeugt (`docs/grafik/ASSET_PRODUCTION.md` Abschnitt 8), nicht im Spiel integriert.
 
 ## 15. Audio
 | ID | Festlegung |

@@ -1,4 +1,4 @@
-// TU-2: Texte der Einführung mit Mia (Prüfvorlage PRUEFVORLAGE_TUTORIAL.md, Abnahme durch den Game Director). Kurze Sätze in
+// TU-2: Texte der Einführung mit Mia (Prüfvorlage docs/pruefung/PRUEFVORLAGE_TUTORIAL.md, Abnahme durch den Game Director). Kurze Sätze in
 // Du-Ansprache; getrennte Fassungen für Touch (iPad) und Tastatur (Rechner), wo die Bedienung sich unterscheidet.
 import type { MathTask } from '../math/types';
 

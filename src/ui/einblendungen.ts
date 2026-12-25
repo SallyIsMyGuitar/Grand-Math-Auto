@@ -1,5 +1,5 @@
 /**
- * Kurze Einblendungen (SP-3, N82, SPIELSYSTEM.md 5): neue Orte, Sterne, Rangaufstiege, Freischaltungen, Abzeichen,
+ * Kurze Einblendungen (SP-3, N82, docs/spiel/SPIELSYSTEM.md 5): neue Orte, Sterne, Rangaufstiege, Freischaltungen, Abzeichen,
  * Tore der Spielfigur beim Fußballspiel, freigeschaltete Belohnungsspiele (BS-E1).
  * Oben mittig, 3 bis 8 s je nach Textlänge, `role="status"`, ohne Pause und ohne Fokus. Während ein Overlay offen ist (Pause), wird nichts
  * gezeigt; die Meldungen warten und erscheinen danach nacheinander.

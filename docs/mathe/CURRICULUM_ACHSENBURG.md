@@ -1,11 +1,11 @@
 # Grundwissenskatalog Achsenburg (Welt 3, Jahrgangsstufe 8)
 
-**Stand 21.12.2026 – Paket W3-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, AB-E1 bis AB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 8 für Achsenburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht in `CURRICULUM.md`, das der Jahrgangsstufe 7 in `CURRICULUM_TERMSTADT.md`; Achsenburg wiederholt beides kumulativ (N08).
+**Stand 21.12.2026 – Paket W3-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, AB-E1 bis AB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 8 für Achsenburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 und 6 steht in `docs/mathe/CURRICULUM.md`, das der Jahrgangsstufe 7 in `docs/mathe/CURRICULUM_TERMSTADT.md`; Achsenburg wiederholt beides kumulativ (N08).
 
 **Status:** Alle Zeilen sind **fachlich freigegeben** (LA-F1, 23.12.2026). Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und AB-E1 bis AB-E4. Die Aufgaben der 15 Generatorfamilien (Abschnitt 8) sind fachlich freigegeben (FF-F4). Der Abgleich mit den amtlichen Quellen einschließlich Formeln und Abbildungen ist abgeschlossen (LA-1).
 
 ## 1. Fachlicher Umfang (N23, WK-E1)
-Achsenburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23); es gibt keine Auswahl der Wahlpflichtfächergruppe. Maßgeblich ist die **kumulative Schnittmenge (WK-E1):** Ein Inhalt gehört in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt. Deshalb kommen zwei Inhalte aus Jahrgangsstufe 7 (I) hinzu, die die Gruppe II/III erst in Jahrgangsstufe 8 lernt: Dreiecke (Konstruktion, Kongruenz) und Schrägbilder von Prismen und Pyramiden. Umgekehrt rückt die lineare Funktion y = mx + t, die die Gruppe I in 8 und die Gruppe II/III erst in 9 lernt, nach Wurzelburg (`CURRICULUM_WURZELBURG.md`).
+Achsenburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfächergruppen I und II/III** auf (N23); es gibt keine Auswahl der Wahlpflichtfächergruppe. Maßgeblich ist die **kumulative Schnittmenge (WK-E1):** Ein Inhalt gehört in die erste Welt, deren Grundwissen ihn für beide Gruppen abdeckt. Deshalb kommen zwei Inhalte aus Jahrgangsstufe 7 (I) hinzu, die die Gruppe II/III erst in Jahrgangsstufe 8 lernt: Dreiecke (Konstruktion, Kongruenz) und Schrägbilder von Prismen und Pyramiden. Umgekehrt rückt die lineare Funktion y = mx + t, die die Gruppe I in 8 und die Gruppe II/III erst in 9 lernt, nach Wurzelburg (`docs/mathe/CURRICULUM_WURZELBURG.md`).
 
 | Kategorie | Umfang |
 |---|---|
@@ -13,9 +13,9 @@ Achsenburg nimmt nur die **gemeinsamen Grundwissensinhalte der Wahlpflichtfäche
 | Nur Wahlpflichtfächergruppe I oder erst in einer späteren Welt (Abschnitt 5) | nicht im Zielumfang von Achsenburg |
 | Kandidaten für ergänzende Fachlehrplaninhalte (Abschnitt 6) | 3 aufgenommene Ergänzungen EZ8-01 bis EZ8-03 (W34-F1) |
 
-Die 28 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl.
+Die 28 Referenzzeilen sind wie in `docs/mathe/CURRICULUM.md` eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl.
 
-**Quellen** (abgerufen am 21.12.2026, Einzelheiten in `CURRICULUM_SOURCES.md`):
+**Quellen** (abgerufen am 21.12.2026, Einzelheiten in `docs/mathe/CURRICULUM_SOURCES.md`):
 - GI 8 II/III: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 8 (II/III), Stand 08.12.2021, 21 Seiten.
 - GI 8 I: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 8 (I), Stand 08.12.2021, 22 Seiten.
 - GI 7 I: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 7 (I), Stand 15.03.2024, 32 Seiten (nur Dreiecke und Raumgeometrie).
@@ -27,7 +27,7 @@ Die 28 Referenzzeilen sind wie in `CURRICULUM.md` eine **projektinterne Gliederu
 - **Referenz-ID:** GW8-nn, stabile fachliche Referenz; keine technische ID.
 - **Quelle:** „II S. x / I S. y“ = Seite in GI 8 II/III bzw. GI 8 I; „I7 S. z“ = Seite in GI 7 I (PDF-Index entspricht aufgedruckter Seitenzahl).
 - **Hauptlehrkraft:** genau eine je Kompetenz (E-08 sinngemäß, AB-E2). Unterschiedliche Umfänge sind zulässig.
-- **Aufgabenformen:** Codes aus `CURRICULUM.md` Abschnitt 2 (Z Zahl, B Bruch, A Auswahl, K Koordinatenpaar, G Antippen im Gitter, R Konstruktionsschritte ordnen, L Lösungsmenge, E Werte in Diagramm, Tabelle oder Baumdiagramm ergänzen), aus `CURRICULUM_TERMSTADT.md` (H Hochzahl, I Mengen- und Intervallschreibweise) und neu für Achsenburg (Paket W3-3, beide **nicht vorhanden**):
+- **Aufgabenformen:** Codes aus `docs/mathe/CURRICULUM.md` Abschnitt 2 (Z Zahl, B Bruch, A Auswahl, K Koordinatenpaar, G Antippen im Gitter, R Konstruktionsschritte ordnen, L Lösungsmenge, E Werte in Diagramm, Tabelle oder Baumdiagramm ergänzen), aus `docs/mathe/CURRICULUM_TERMSTADT.md` (H Hochzahl, I Mengen- und Intervallschreibweise) und neu für Achsenburg (Paket W3-3, beide **nicht vorhanden**):
 
 | Code | Aufgabenform | Technischer Stand |
 |---|---|---|
@@ -150,7 +150,7 @@ Die Kompetenzerwartungen der Fachlehrpläne 8 einschließlich der Formeln sind s
 - Keine Inhalte späterer Welten und keine Inhalte nur der Wahlpflichtfächergruppe I, auch nicht als Distraktor.
 - Stufe 1 ohne Taschenrechner; ab Stufe 2 Kennzeichnung je Aufgabe (E-07, AF13, WK-E3).
 - Konstruktionen und Schrägbilder nur als Erkennen, Auswählen, Ordnen und Beurteilen, kein Zeichnen (E-05a, E-05c).
-- Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
+- Notation nach `docs/mathe/MATH_STYLE_GUIDE.md` und Zeichenkatalog; Akzeptanzkriterien AK1–AK8 in `docs/spiel/REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
 Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). Mit NA-1 und NA-E6 geänderte Varianten und Auftragstexte (Liste in `DECISIONS.md`, NA-E3 bis NA-E6) sind am 24.12.2026 abgenommen (NG-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung.

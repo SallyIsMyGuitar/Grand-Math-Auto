@@ -1,5 +1,5 @@
 // TO-1: Toneinstellungen (N91, Z65). Sie liegen wie die Tab-Sicherung im `sessionStorage` des Tabs: kein `localStorage`, keine
-// Cookies, keine personenbezogenen Daten (N21, DATENSCHUTZ.md). „Neu beginnen“ ändert sie nicht.
+// Cookies, keine personenbezogenen Daten (N21, docs/betrieb/DATENSCHUTZ.md). „Neu beginnen“ ändert sie nicht.
 
 export const TON_SCHLUESSEL = 'gma.ton';
 

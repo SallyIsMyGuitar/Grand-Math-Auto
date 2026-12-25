@@ -1,6 +1,6 @@
 # Grundwissenskatalog Wurzelburg (Welt 4, Jahrgangsstufe 9)
 
-**Stand 21.12.2026 – Paket W4-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, WB-E1 bis WB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 9 für Wurzelburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 bis 8 steht in `CURRICULUM.md`, `CURRICULUM_TERMSTADT.md` und `CURRICULUM_ACHSENBURG.md`; Wurzelburg wiederholt es kumulativ (N08).
+**Stand 21.12.2026 – Paket W4-0 (DECISIONS.md „Welten 3 und 4 Achsenburg und Wurzelburg“, WK-E1 bis WK-E3, WB-E1 bis WB-E4).** Dieses Dokument enthält den Katalog des neuen Grundwissens der Jahrgangsstufe 9 für Wurzelburg und seine Zuordnung zu den Lehrkräften. Das Grundwissen der Jahrgangsstufen 5 bis 8 steht in `docs/mathe/CURRICULUM.md`, `docs/mathe/CURRICULUM_TERMSTADT.md` und `docs/mathe/CURRICULUM_ACHSENBURG.md`; Wurzelburg wiederholt es kumulativ (N08).
 
 **Status:** Alle Zeilen sind **fachlich freigegeben** (LA-F1, 23.12.2026). Zerlegung, Zuordnung und Aufgabenformen hat der Game Director am 21.12.2026 nach Empfehlung abgenommen (W34-F1); sie folgen den Empfehlungen WK-E1 bis WK-E3 und WB-E1 bis WB-E4. Die Aufgaben der 19 Generatorfamilien (Abschnitt 8) sind fachlich freigegeben (FF-F4). Der Abgleich mit den amtlichen Quellen einschließlich Formeln und Abbildungen ist abgeschlossen (LA-1).
 
@@ -17,7 +17,7 @@ Inhalte, die die Gruppe II/III erst in Jahrgangsstufe 10 lernt, kommen in **kein
 
 Die 34 Referenzzeilen sind eine **projektinterne Gliederung** des amtlichen Grundwissens, keine amtliche Anzahl.
 
-**Quellen** (abgerufen am 21.12.2026, Einzelheiten in `CURRICULUM_SOURCES.md`):
+**Quellen** (abgerufen am 21.12.2026, Einzelheiten in `docs/mathe/CURRICULUM_SOURCES.md`):
 - GI 9 II/III: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 9 (II/III), Stand 28.06.2022, 20 Seiten.
 - GI 9 I: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 9 (I), Stand 28.06.2022, 34 Seiten.
 - GI 8 I: Grundlegende Inhalte Mathematik, Realschule, Jahrgangsstufe 8 (I), Stand 08.12.2021, 22 Seiten (nur lineare Funktionen).
@@ -29,7 +29,7 @@ Die 34 Referenzzeilen sind eine **projektinterne Gliederung** des amtlichen Grun
 - **Referenz-ID:** GW9-nn, stabile fachliche Referenz; keine technische ID.
 - **Quelle:** „II S. x / I S. y“ = Seite in GI 9 II/III bzw. GI 9 I; „I8 S. z“ = Seite in GI 8 I.
 - **Hauptlehrkraft:** genau eine je Kompetenz (E-08 sinngemäß, WB-E2).
-- **Aufgabenformen:** Codes aus `CURRICULUM.md`, `CURRICULUM_TERMSTADT.md` (V Vektor) und `CURRICULUM_ACHSENBURG.md` (T Term) sowie neu für Wurzelburg (Paket W4-3, alle **nicht vorhanden**):
+- **Aufgabenformen:** Codes aus `docs/mathe/CURRICULUM.md`, `docs/mathe/CURRICULUM_TERMSTADT.md` (V Vektor) und `docs/mathe/CURRICULUM_ACHSENBURG.md` (T Term) sowie neu für Wurzelburg (Paket W4-3, alle **nicht vorhanden**):
 
 | Code | Aufgabenform | Technischer Stand |
 |---|---|---|
@@ -162,7 +162,7 @@ Die Kompetenzerwartungen der Fachlehrpläne 9 einschließlich der Formeln sind s
 - Jede Kompetenz des Zielumfangs braucht mindestens eine fachlich abgenommene Generatorfamilie (Paket W4-4).
 - Keine Inhalte nur der Wahlpflichtfächergruppe I und keine Inhalte, die II/III erst in Jahrgangsstufe 10 lernt, auch nicht als Distraktor.
 - Stufe 1 ohne Taschenrechner; ab Stufe 2 Kennzeichnung je Aufgabe (E-07, AF13, WK-E3); gerundete Ergebnisse nur mit angegebener Rundungsstelle (E-05j).
-- Notation nach `MATH_STYLE_GUIDE.md` und Zeichenkatalog (Wurzelzeichen, Ω, Mengenschreibweise); Akzeptanzkriterien AK1–AK8 in `REQUIREMENTS.md`.
+- Notation nach `docs/mathe/MATH_STYLE_GUIDE.md` und Zeichenkatalog (Wurzelzeichen, Ω, Mengenschreibweise); Akzeptanzkriterien AK1–AK8 in `docs/spiel/REQUIREMENTS.md`.
 
 ## 8. Generatorfamilien (W34-A3)
 Die Aufgaben sind fachlich freigegeben (FF-F4), Auftragstexte und Vernetzungseinstufung abgenommen (LA-F1). „Bezug“ nennt die berührten Zeilen, nicht deren vollständige Abdeckung. Abgenommen am 24.12.2026 (NG-F1) sind auch die Änderungen aus NW-1: die Varianten `hypotenuse-als-wurzel`, `raute-diagonalen`, `funktion-waehlen`, `winkel-gesucht`, `flaeche-aus-umfang` und `tarife-vergleichen`, die geänderten Varianten `leiter` und `radius-gesucht` sowie die kleineren Zahlen in `M09-PYT-01` und `M09-RAU-01`.

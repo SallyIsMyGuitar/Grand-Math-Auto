@@ -1,4 +1,4 @@
-// Q15 (REQUIREMENTS.md, E-03f), Teil Literzeichen (MB-2): Liter erscheint als ℓ (mℓ, hℓ), in KaTeX als \ell.
+// Q15 (docs/spiel/REQUIREMENTS.md, E-03f), Teil Literzeichen (MB-2): Liter erscheint als ℓ (mℓ, hℓ), in KaTeX als \ell.
 // Geprüft werden alle sichtbaren Bestandteile (Text, Formel, Hinweise, Musterlösung, Antwortmöglichkeiten,
 // Abbildungsbeschriftungen) über alle Familien und Niveaus. Die Ergänzung um dℓ, cℓ und das Jahr ist nicht Teil davon.
 

@@ -1,4 +1,4 @@
-// Entdeckerkarte (SP-5, GDD 9, SPIELSYSTEM.md 6): große Karte im Abenteuerbuch mit eigener Position, gefundenen
+// Entdeckerkarte (SP-5, GDD 9, docs/spiel/SPIELSYSTEM.md 6): große Karte im Abenteuerbuch mit eigener Position, gefundenen
 // Lehrkräften, entdeckten Orten und den aktuellen Missionszielen (S-E7). Unentdecktes erscheint nicht (N36, N78).
 import { zeichneLehrkraftMarke } from './lehrkraftMarke';
 import { COLORS } from '../config';

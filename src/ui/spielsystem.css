@@ -1,4 +1,4 @@
-/* Spielsystem (SP-1 ff., SPIELSYSTEM.md): Stufenwahl, Spielstandscode, Einblendungen, Abenteuerbuch.
+/* Spielsystem (SP-1 ff., docs/spiel/SPIELSYSTEM.md): Stufenwahl, Spielstandscode, Einblendungen, Abenteuerbuch.
    Eigene Datei, damit die Optik-Überarbeitung in styles.css unabhängig bleibt. Farben aus den UI-Variablen. */
 
 .dialog-stages {
