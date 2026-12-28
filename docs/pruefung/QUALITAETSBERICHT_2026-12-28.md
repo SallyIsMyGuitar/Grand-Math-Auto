@@ -178,7 +178,7 @@ Reviews nach der Umsetzung, jeweils durch einen nicht beteiligten Agenten:
 | `npm run test:e2e:chromium` | in der CI auf dem Draft-PR, in fünf Teilen |
 | `npm run test:e2e:canvas` | in der CI auf dem Draft-PR |
 | `npm run test:e2e:webkit` | in der CI auf dem Draft-PR (Emulation, kein echtes iPad) |
-| `npm run test:dauer` | bestanden, 10 Minuten in einem Tab; Speicher und Texturen stabil |
+| `npm run test:dauer` | bestanden, 10 Minuten in einem Tab; JS-Speicher von 34 auf 40 MB, Texturen gleichbleibend |
 
 Der erste CI-Lauf hatte bei allen Browser-Tests einen einzigen Fehler: Der Test sucht nach der Anzeige „Stufe 5“ und fand das Wort „Jahrgangsstufe 5“ in der geänderten Haustier-Aufgabe `M05-GW-12`. Der Test nimmt dieses Wort jetzt aus. Das Ergebnis des abschließenden Laufs steht im Pull Request.
 
