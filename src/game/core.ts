@@ -339,6 +339,11 @@ export class GameCore {
     return this.currentInterior?.colliders ?? this.map.playerColliders;
   }
 
+  /** Was ein Gespräch verhindert: im Freien alles außer Pollern (über sie hinweg spricht man), im Innenraum alles. */
+  private gespraechsColliders(): Colliders {
+    return this.currentInterior?.colliders ?? this.map.sichtColliders ?? this.map.playerColliders;
+  }
+
   /** Alle NPCs aller Innenräume (GB-2, G-E5). */
   get interiorProviders(): Provider[] {
     return this.interiors.flatMap((i) => i.people.map((p) => p.provider));
@@ -789,14 +794,14 @@ export class GameCore {
     return true;
   }
 
-  /** Anbieter in Reichweite und ohne Hindernis auf der Strecke (nur zu Fuß, nie im Fahrzeug). */
+  /** Anbieter in Reichweite und ohne Hindernis auf der Strecke, Poller ausgenommen (nur zu Fuß, nie im Fahrzeug). */
   canInteractWith(p: Provider): boolean {
     if (this.mode !== 'onFoot') return false;
     // Anbieter im Freien nur im Freien, Aufgaben-NPCs nur in ihrem Innenraum.
     if ((p.interiorId ?? null) !== this.interiorId) return false;
     if (Math.hypot(p.x - this.player.x, p.y - this.player.y) > PROVIDER_REACH) return false;
     const vonDerMenge = p.id.startsWith(GRUPPEN_PREFIX) || p.id.startsWith(FESTE_PREFIX);
-    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, vonDerMenge ? 4 : PLAYER.radius, vonDerMenge ? this.hauswaende : this.footColliders());
+    return segmentClear({ x: this.player.x, y: this.player.y }, { x: p.x, y: p.y }, vonDerMenge ? 4 : PLAYER.radius, vonDerMenge ? this.hauswaende : this.gespraechsColliders());
   }
 
   /**

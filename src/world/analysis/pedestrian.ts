@@ -109,7 +109,7 @@ export function pedestrianCanInteractWith(map: WorldMap, reach: PedestrianReach,
       const cy = tcy + dy;
       if (cx < 0 || cy < 0 || cx >= cols || cy >= rows || !reach.reached[cy * cols + cx]) continue;
       const p = { x: (cx + 0.5) * cell, y: (cy + 0.5) * cell };
-      if (Math.hypot(p.x - target.x, p.y - target.y) <= reachDistance && segmentClear(p, target, PLAYER.radius, map.playerColliders)) return true;
+      if (Math.hypot(p.x - target.x, p.y - target.y) <= reachDistance && segmentClear(p, target, PLAYER.radius, map.sichtColliders ?? map.playerColliders)) return true;
     }
   }
   return false;
