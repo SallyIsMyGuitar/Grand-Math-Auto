@@ -23,7 +23,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Potenzen',
     familien: ['M07-POT-01', 'M07-POT-02'],
     beschreibung: [
-      'Herr Ziffer zählt jetzt mit Hochzahlen: Berechne Potenzwerte und fasse Potenzen mit gleicher Basis zusammen.',
+      'Herr Ziffer zählt jetzt mit Hochzahlen: Berechne Potenzwerte, achte auf das Vorzeichen und fasse Potenzen mit gleicher Basis zusammen.',
       'Herr Ziffer dreht das Vorzeichen um: Rechne mit negativen Exponenten und wende die Potenzgesetze an.',
       'Herr Ziffer kombiniert alles: Rechne geschickt mit mehreren Potenzgesetzen und mit Brüchen als Basis.',
     ],
@@ -46,8 +46,8 @@ const AUFTRAEGE: readonly Auftrag[] = [
     familien: ['M07-PAR-01', 'M07-VEK-01', 'M07-VEK-02'],
     beschreibung: [
       'Herr Pfeil zieht um, immer geradeaus: Verschiebe Punkte, lies Vektoren ab und berechne Mittelpunkte.',
-      'Herr Pfeil packt auch rückwärts: Finde Gegenvektoren und Urpunkte und rechne mit negativen Koordinaten.',
-      'Herr Pfeil plant den großen Umzug: Ergänze Parallelogramme und verschiebe ganze Dreiecke.',
+      'Herr Pfeil packt auch rückwärts: Finde Gegenvektoren und Urpunkte, rechne mit negativen Koordinaten und nutze die Eigenschaften der Verschiebung.',
+      'Herr Pfeil plant den großen Umzug: Ergänze Parallelogramme, verschiebe ganze Dreiecke und kehre Verschiebungen um.',
     ],
   },
   {
@@ -89,9 +89,9 @@ const AUFTRAEGE: readonly Auftrag[] = [
     title: 'Terme, Gleichungen und Ungleichungen',
     familien: ['M07-ALG-01', 'M07-ALG-02', 'M07-ALG-03'],
     beschreibung: [
-      'Herr Unbekannt sucht wieder x: Fasse Terme zusammen, löse Gleichungen und lies Intervalle.',
-      'Herr Unbekannt legt x auf beide Seiten: Löse Gleichungen und Ungleichungen in mehreren Schritten.',
-      'Herr Unbekannt versteckt x im Alltag: Stelle Gleichungen und Ungleichungen auf und löse sie.',
+      'Herr Unbekannt sucht wieder x: Fasse Terme zusammen, stelle Terme auf, löse Gleichungen und lies Intervalle.',
+      'Herr Unbekannt legt x auf beide Seiten: Löse Gleichungen und Ungleichungen in mehreren Schritten. Dazu kommen Plattenmuster und Zahlentricks.',
+      'Herr Unbekannt versteckt x im Alltag: Stelle Gleichungen und Ungleichungen auf und löse sie. Dazu kommen Terme, Plattenmuster und Zahlentricks.',
     ],
   },
   {
@@ -146,7 +146,7 @@ const AUFTRAEGE: readonly Auftrag[] = [
     beschreibung: [
       'Frau Zufall führt Statistik: Bestimme Modalwert und Spannweite und beurteile Stichproben.',
       'Frau Zufall sucht die Mitte: Berechne das arithmetische Mittel, bestimme den Zentralwert und achte auf Ausreißer.',
-      'Frau Zufall traut keinem Diagramm: Werte Häufigkeitstabellen aus und durchschaue täuschende Darstellungen.',
+      'Frau Zufall traut keinem Diagramm: Werte Häufigkeitstabellen aus, bestimme Zentralwerte und durchschaue täuschende Darstellungen.',
     ],
   },
 ];

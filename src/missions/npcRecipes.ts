@@ -398,7 +398,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     freigegeben: true,
     topicId: 'RS-M5-LB4',
     title: 'Die Zustelltour',
-    description: 'Herr Bote plant seine Tour: Rechne Zeiten und Längen um und rechne mit dem Dreisatz.',
+    description: 'Herr Bote plant seine Tour: Rechne Größen um und rechne mit dem Dreisatz.',
     generators: ['M05-GRO-02', 'M05-GRO-05'],
   },
   {
@@ -443,7 +443,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     freigegeben: true,
     topicId: 'RS-M5-LB3',
     title: 'Winkel am Werkstück',
-    description: 'Herr Hobel prüft jede Ecke: Bestimme Winkelarten und berechne Nebenwinkel und Scheitelwinkel.',
+    description: 'Herr Hobel prüft jede Ecke: Benenne Scheitel und Winkelarten und berechne Nebenwinkel und Scheitelwinkel.',
     generators: ['M05-WIN-01', 'M05-WIN-02'],
   },
   {
@@ -461,7 +461,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     freigegeben: true,
     topicId: null,
     title: 'Räder und Speichen',
-    description: 'Frau Speiche misst Räder: Bestimme Radius und Durchmesser und rechne Längen um.',
+    description: 'Frau Speiche misst Räder: Bestimme Radius und Durchmesser und rechne Größen um.',
     generators: ['M05-FIG-03', 'M05-GRO-02'],
   },
   {
@@ -506,7 +506,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     freigegeben: true,
     topicId: null,
     title: 'Schläuche und Leitern',
-    description: 'Frau Leiter bereitet die Übung vor: Rechne Größen um und erkenne parallele und senkrechte Linien.',
+    description: 'Frau Leiter bereitet die Übung vor: Rechne Größen um, erkenne parallele und senkrechte Linien und bestimme Abstände.',
     generators: ['M05-GRO-02', 'M05-FIG-02'],
   },
   {
@@ -551,7 +551,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     freigegeben: true,
     topicId: null,
     title: 'Fahrpläne und Fahrgäste',
-    description: 'Frau Linie plant die Linien: Rechne Zeiten um und lies Entwicklungen im Liniendiagramm ab.',
+    description: 'Frau Linie plant die Linien: Rechne Größen um und lies Entwicklungen im Liniendiagramm ab.',
     generators: ['M05-GRO-02', 'M05-DAT-03'],
   },
   {
@@ -605,7 +605,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     freigegeben: true,
     topicId: null,
     title: 'Futter für alle',
-    description: 'Frau Hafer teilt das Futter auf: Addiere und subtrahiere Brüche und rechne mit Gewichten.',
+    description: 'Frau Hafer teilt das Futter auf: Addiere und subtrahiere Brüche und rechne mit Größen.',
     generators: ['M06-FRAC-02', 'M05-GRO-03'],
   },
   {
@@ -641,7 +641,7 @@ const AUFTRAEGE: readonly NpcAuftrag[] = [
     freigegeben: true,
     topicId: null,
     title: 'Die Wanderkarte',
-    description: 'Frau Fichte zeichnet eine Wanderkarte: Arbeite mit dem Maßstab und erkenne parallele und senkrechte Wege.',
+    description: 'Frau Fichte zeichnet eine Wanderkarte: Arbeite mit dem Maßstab, erkenne parallele und senkrechte Wege und bestimme Abstände.',
     generators: ['M05-GRO-04', 'M05-FIG-02'],
   },
   {
