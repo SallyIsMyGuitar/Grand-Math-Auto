@@ -413,9 +413,9 @@ function sachUngleichung(rand: RandomSource): ZwDraft {
   } else if (art === 1) {
     // Traglast in Schritten von 50 kg, wie sie auf Aufzugschildern steht.
     fest = rand.int(60, 90);
-    const max = 50 * rand.int(7, 20);
-    n = Math.floor((max - fest) / (p * 10));
-    if ((max - fest) % (p * 10) === 0 || n < 3 || n > 15) return sachUngleichung(rand);
+    const kisten = (m: number) => (m - fest) / (p * 10);
+    const max = rand.pick(Array.from({ length: 14 }, (_, i) => 50 * (i + 7)).filter((m) => !Number.isInteger(kisten(m)) && kisten(m) >= 3 && kisten(m) < 16));
+    n = Math.floor(kisten(max));
     text = `Ein Aufzug darf höchstens ${max} kg tragen. Der Hausmeister wiegt ${fest} kg und nimmt Kisten mit je ${p * 10} kg mit. Wie viele Kisten kann er höchstens mitnehmen?`;
     ungl = `${p * 10}x + ${fest} \\leq ${max}`;
     schr = `${p * 10}x \\leq ${max - fest}`;

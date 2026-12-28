@@ -7,7 +7,7 @@
 import type { MathTask } from '../math/types';
 import { mitRueckmeldung } from '../math/rueckmeldung';
 import { validateTaskAnswer, type ValidationResult } from '../math/validation';
-import { entryMatches, minVernetzend } from './pool';
+import { entryMatches, KERN_VARIANTE, minVernetzend } from './pool';
 import type { ActiveMission, HelpLevel, MissionDefinition, MissionState, MissionStatistics, TaskProgress } from './types';
 
 export const IDLE: MissionState = { status: 'idle' };
@@ -41,6 +41,11 @@ export function checkTaskSequence(definition: MissionDefinition, tasks: readonly
     } else if (!definition.pool.some((e) => entryMatches(e, t))) {
       issues.push(`Aufgabe ${t.generatorId} hat Variante ${t.variant}, die der Variantenfilter nicht zulässt`);
     }
+  }
+  // Kernaufgaben (QM-D1): jede genau einmal, in der Reihenfolge der Handlung am Ende der Folge.
+  const kerne = definition.pool.filter((e) => e.kern !== undefined);
+  if (!kerne.every((e, i) => tasks[tasks.length - kerne.length + i]?.variant === `${KERN_VARIANTE}${e.kern}`)) {
+    issues.push('Kernaufgaben fehlen oder stehen nicht am Ende');
   }
   // Vernetzungsquote (E-01b): nur bei Rezepten mit vernetzenden Einträgen.
   if (definition.pool.some((e) => e.vernetzend === true)) {

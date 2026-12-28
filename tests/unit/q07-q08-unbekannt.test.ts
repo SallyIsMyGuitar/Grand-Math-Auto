@@ -29,6 +29,8 @@ describe('Q08: Malpunkt nach Missionsstufe (E-03d)', () => {
     expect(malpunktKatex('T_1(x) = 2 \\cdot x,\; T(4) = 8')).toBe('T_1(x) = 2 \\cdot x,\; T(4) = 8');
     expect(malpunktKatex('x + 4 = 4 + x')).toBe('x + 4 = 4 + x');
     expect(malpunktKatex('\\begin{pmatrix} x_S - x_R \\\\ 1 \\end{pmatrix}')).toBe('\\begin{pmatrix} x_S - x_R \\\\ 1 \\end{pmatrix}');
+    expect(malpunktKatex('T_{\\min} = -4 \\text{ für } x = -4')).toBe('T_{\\min} = -4 \\text{ für } x = -4');
+    expect(malpunktKatex('\\begin{aligned} x + y &= 64 \\end{aligned}')).toBe('\\begin{aligned} x + y &= 64 \\end{aligned}');
     expect(malpunktText('2x − 4')).toBe('2 · x − 4');
     expect(malpunktText('Setze x = 2 ein; das 2-fache von x')).toBe('Setze x = 2 ein; das 2-fache von x');
   });
@@ -41,7 +43,7 @@ describe('Q08: Malpunkt nach Missionsstufe (E-03d)', () => {
           const t = generateTask(g.generatorId, level, `q08/${i}`, 1);
           const ort = `${g.generatorId} Niveau ${level} q08/${i}`;
           for (const f of formeln(t)) {
-            expect(f, ort).not.toMatch(/(?<!matrix)(?:[\d)]|(?<!\{)\})\s*x(?![A-Za-z])/);
+            expect(f, ort).not.toMatch(/(?:[\d)]|(?<!\{|\\(?:begin|end|text)\{[^{}]*)\})\s*x(?![A-Za-z])/);
             expect(() => katex.renderToString(f, { throwOnError: true, strict: 'ignore' }), ort).not.toThrow();
           }
           for (const s of texte(t)) expect(s, ort).not.toMatch(/(?<![A-Za-zÄÖÜäöüß])(\d|\))x(?![A-Za-zÄÖÜäöüß])/);

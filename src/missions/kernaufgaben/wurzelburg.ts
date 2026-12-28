@@ -246,7 +246,7 @@ export const KERN_WURZELBURG: Kernaufgaben = {
         'Sie treffen sich an einem Ende im rechten Winkel.',
       ]),
       tipps: ['Alle vier Seiten müssen gleich lang werden. Zeichne eine Raute mit beiden Diagonalen.', 'Die Diagonalen einer Raute sind ihre Symmetrieachsen. Was folgt daraus für Schnittpunkt und Winkel?'],
-      loesung: ['Beide Diagonalen einer Raute sind Symmetrieachsen. Deshalb halbieren sie sich und stehen senkrecht aufeinander.', 'Wird nur eine Diagonale halbiert, entsteht ein Drachenviereck. Fehlt der rechte Winkel, entsteht ein Parallelogramm.'],
+      loesung: ['Beide Diagonalen einer Raute sind Symmetrieachsen. Deshalb halbieren sie sich und stehen senkrecht aufeinander.', 'Stehen sie senkrecht aufeinander und wird nur eine Diagonale halbiert, entsteht ein Drachenviereck. Fehlt der rechte Winkel, entsteht ein Parallelogramm.'],
     },
   },
   'wb-raute-ecken': {

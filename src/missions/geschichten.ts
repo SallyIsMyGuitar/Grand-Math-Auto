@@ -18,9 +18,9 @@ const ZAHLENHEIM: readonly WeitereGeschichte[] = [
     id: 'zh-huetchen',
     lehrkraft: 'herr-ziffer',
     titel: 'Der Hütchendieb',
-    einleitung: 'Für den Sporttag stehen auf der 100-Meter-Bahn Hütchen, alle 10 Meter eins. Zehn Stück wurden bestellt, und jetzt fehlt eins! In der Sporthalle reden alle von einem Dieb. Zahlen lügen nicht. Gehst du der Sache nach?',
+    einleitung: 'Für den Sporttag stehen auf der 100-Meter-Bahn Hütchen, alle 10 Meter eins. Zehn Stück wurden bestellt, und jetzt reichen sie nicht! In der Sporthalle reden alle von einem Dieb. Zahlen lügen nicht. Gehst du der Sache nach?',
     schritte: [
-      frag('npc-sporthalle-hausmeisterin', 'Frag Hausmeisterin Frau Matte nach den Hütchen.', '100 Meter, alle 10 Meter ein Hütchen: 100 geteilt durch 10 ist 10. Ich habe zehn Hütchen hingestellt, und am Ziel stand keins mehr! Bestimmt war es der Jugendtrainer, der braucht ständig welche.'),
+      frag('npc-sporthalle-hausmeisterin', 'Frag Hausmeisterin Frau Matte nach den Hütchen.', '100 Meter, alle 10 Meter ein Hütchen: 100 geteilt durch 10 ist 10, also habe ich zehn bestellt. Beim Aufstellen haben sie nicht bis ans Ziel gereicht! Bestimmt war es der Jugendtrainer, der braucht ständig welche.'),
       knobel('npc-vereinsheim-jugendtrainer', 'M05-INT-02', 'Sprich im Vereinsheim mit Jugendtrainer Herrn Flanke.', 'Ich, ein Hütchendieb? Meine Hütchen sind blau, die vom Sporttag sind rot! Rechne lieber noch einmal nach. Beim Teilen kann man sich leicht vertun.'),
       rechne('M05-INT-03', 'Rechne mit Herrn Ziffer nach.', 'Der Trainer ist unschuldig, und 100 geteilt durch 10 ist wirklich 10. Aber zehn was? Eine Aufgabe zum Warmwerden, dann nehmen wir uns die Bahn vor. Zeichne sie dir ruhig auf!', ['zh-huetchen-bahn']),
     ],
@@ -77,9 +77,9 @@ const TERMSTADT: readonly WeitereGeschichte[] = [
     id: 'ts-schnitzeljagd',
     lehrkraft: 'termstadt-herr-pfeil',
     titel: 'Die Schnitzeljagd ohne Schatz',
-    einleitung: 'Ein Hotelgast macht eine Schnitzeljagd. Drei Pfeile soll er ablaufen, dann steht er beim Schatz. Er hat an der letzten Stelle ein tiefes Loch gegraben und nichts gefunden. Jetzt glaubt er, jemand habe ihn hereingelegt!',
+    einleitung: 'Ein Hotelgast macht eine Schnitzeljagd. Drei Pfeile soll er ablaufen, dann steht er beim Schatz. Er hat an der letzten Stelle stundenlang gesucht und nur nasse Füße bekommen. Jetzt glaubt er, jemand habe ihn hereingelegt!',
     schritte: [
-      frag('npc-ts-hotel', 'Frag Empfangschefin Frau Kissen nach dem Zettel.', 'Los geht es hier bei mir, im Punkt (1 | 2). Dann kommen drei Vektoren: (3 | 2), (−5 | 1) und (2 | −3). „Folge allen Pfeilen, und du stehst beim Schatz.“ Die Minuszeichen hat er für Suppenflecken gehalten!'),
+      frag('npc-ts-hotel', 'Frag Empfangschefin Frau Kissen nach dem Zettel.', 'Los geht es hier bei mir, im Punkt (1 | 2). Dann kommen drei Vektoren mit den Koordinaten 3 und 2, −5 und 1, 2 und −3. „Folge allen Pfeilen, und du stehst beim Schatz.“ Die Minuszeichen hat er für Suppenflecken gehalten!'),
       knobel('npc-ts-aussichtsturm', 'M07-PAR-01', 'Frag Turmwart Herrn Ausblick, ob der Gast richtig gelaufen ist.', 'Ich habe ihn von hier oben beobachtet. Er ist immer nur nach rechts und nach oben gelaufen, bis zum Punkt (11 | 8). Das ist der Ententeich! Übe mit mir das Verschieben, dann machst du es besser.'),
       rechne('M07-VEK-01 M07-VEK-02', 'Finde mit Herrn Pfeil die Stelle, an der der Schatz liegt.', 'Suppenflecken! Ein Minuszeichen ändert die Richtung, und im Ententeich liegt höchstens eine Ente. Eine Aufgabe zum Üben, dann verschiebst du den Punkt dreimal nacheinander.', ['ts-schatz-pfeile']),
     ],
@@ -94,7 +94,7 @@ const TERMSTADT: readonly WeitereGeschichte[] = [
     einleitung: 'In der Fischhalle sitzt ein Papagei, der Gedanken lesen kann! Man denkt sich eine Zahl, rechnet ein bisschen, und er kräht das Ergebnis. Immer richtig! Ich mag Geheimnisse, aber dieses will ich lüften.',
     schritte: [
       frag('npc-ts-fischhalle', 'Lass dir von Marktfrau Frau Flunder den Trick zeigen.', 'Denk dir eine Zahl. Verdopple sie, addiere 10, halbiere das Ergebnis und subtrahiere deine gedachte Zahl. Und jetzt kräht er dein Ergebnis! Unheimlich, oder? Es stimmt jedes Mal.'),
-      knobel('npc-ts-bootshaus', 'M07-ALG-01', 'Frag Bootswart Herrn Riemen, welche Zahlen er versucht hat.', 'Ich habe es mit 3, mit 8 und mit 100 versucht. Jedes Mal hatte er recht! Alle Zahlen schaffe ich aber nicht bis Feierabend. Fassen wir lieber zwei Terme zusammen, vielleicht hilft das.'),
+      knobel('npc-ts-bootshaus', 'M07-ALG-01', 'Frag Bootswart Herrn Riemen, welche Zahlen er versucht hat.', 'Ich habe es mit 3, mit 8 und mit 100 versucht. Jedes Mal hatte er recht! Mitgeschrieben habe ich leider nichts. Alle Zahlen schaffe ich aber nicht bis Feierabend. Fassen wir lieber zwei Terme zusammen, vielleicht hilft das.'),
       rechne('M07-ALG-01 M07-ALG-02', 'Lüfte mit Herrn Unbekannt das Geheimnis des Papageis.', 'Nicht alle Zahlen probieren, sondern eine Variable nehmen! Eine Aufgabe zum Üben, dann nennen wir die gedachte Zahl x und rechnen den Trick nach.', ['ts-papagei-trick']),
     ],
     finale: ['Verdoppeln und 10 addieren: 2x + 10. Halbieren: x + 5. Jetzt x subtrahieren, und übrig bleibt 5. Das x fällt weg, ganz gleich, welche Zahl es war!', 'Der Papagei kann nur ein einziges Wort, und das heißt „Fünf“. Bitte verrate ihn nicht. Er bekommt dafür jedes Mal eine Nuss.'],

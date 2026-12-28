@@ -53,7 +53,7 @@ const SKIZZE = 'Zeichne eine Skizze und trage alles ein, was du kennst.';
 const KONSTRUKTION = 'Welche Eigenschaft hat diese besondere Linie?';
 const ZAEHLEN = 'Überlege, wie viele Möglichkeiten es bei jedem Schritt gibt.';
 const AUSSAGE_PRUEFEN = 'Prüfe jede Aussage einzeln: Findest du ein Gegenbeispiel?';
-const VEKTOR = 'Wie weit geht der Pfeil waagerecht, wie weit senkrecht? Achte auf die Vorzeichen.';
+const VEKTOR = 'Wie weit geht der Pfeil waagrecht, wie weit senkrecht? Achte auf die Vorzeichen.';
 const LGS = 'Setze deine Lösung in beide Gleichungen ein: Stimmen beide?';
 const BINOM = 'Denk an die binomischen Formeln: Welche drei Glieder entstehen beim Quadrieren?';
 const TRIG = 'Welche Seite liegt dem Winkel gegenüber, welche liegt an, welche ist die Hypotenuse?';
@@ -186,7 +186,7 @@ export const DENKANSTOESSE: Readonly<Record<GeneratorId, Denkanstoesse>> = {
   'M06-PROP-01': {
     alle: 'Was geschieht mit der zweiten Größe, wenn sich die erste verdoppelt?',
     varianten: {
-      'graph-ablesen': 'Geh von der markierten Stelle senkrecht zum Graphen und dann waagerecht zur Achse.',
+      'graph-ablesen': 'Geh von der markierten Stelle senkrecht zum Graphen und dann waagrecht zur Achse.',
       'faktor-bestimmen': 'Bilde den Quotienten y : x für ein Wertepaar.',
       'tabelle-ergaenzen': 'Welcher y-Wert gehört zu x = 1? Damit kannst du weiterrechnen.',
       'tabelle-pruefen': 'Bilde für jedes Wertepaar den Quotienten und vergleiche.',
@@ -210,7 +210,7 @@ export const DENKANSTOESSE: Readonly<Record<GeneratorId, Denkanstoesse>> = {
     varianten: { 'gesamt-aus-teil': 'Welche Anzahl gehört zu einem einzigen Teil des Kreises?', 'unterschied-anzahl': 'Welche Anzahl gehört zu einem einzigen Teil des Kreises?' },
   },
   'M05-DAT-03': {
-    alle: 'Geh vom Zeitpunkt senkrecht zum Punkt und dann waagerecht zur Achse.',
+    alle: 'Geh vom Zeitpunkt senkrecht zum Punkt und dann waagrecht zur Achse.',
     varianten: { 'hoechster-wert': 'Suche den Punkt, der am weitesten oben liegt.', 'groesster-anstieg': 'Wo steigt die Linie am steilsten?', zunahme: 'Lies beide Werte genau ab und vergleiche sie dann.', abnahme: 'Lies beide Werte genau ab und vergleiche sie dann.' },
   },
   'M05-DAT-04': { alle: TAFEL },
@@ -339,7 +339,7 @@ export const DENKANSTOESSE: Readonly<Record<GeneratorId, Denkanstoesse>> = {
   'M07-ALG-04': { alle: PROBE, varianten: { 'sachaufgabe-anteil': 'Prüfe mit deiner Zahl den ganzen Ablauf der Aufgabe noch einmal.' } },
   'M07-PRO-01': { alle: PROZENT },
   'M07-ZIN-01': { alle: 'Welcher Betrag ist das Kapital? Er entspricht 100 %.', varianten: { begriffe: 'Was wird angelegt, was kommt am Jahresende dazu und was steht in Prozent?' } },
-  'M07-IND-01': { alle: 'Bilde für jedes Wertepaar das Produkt x · y. Was fällt dir auf?', varianten: { 'indirekt-erkennen': 'Was geschieht mit der zweiten Größe, wenn sich die erste verdoppelt?', zuordnungsart: 'Was geschieht mit der zweiten Größe, wenn sich die erste verdoppelt?', 'hyperbel-ablesen': 'Geh von der x-Achse senkrecht zum Graphen und dann waagerecht zur y-Achse.' } },
+  'M07-IND-01': { alle: 'Bilde für jedes Wertepaar das Produkt x · y. Was fällt dir auf?', varianten: { 'indirekt-erkennen': 'Was geschieht mit der zweiten Größe, wenn sich die erste verdoppelt?', zuordnungsart: 'Was geschieht mit der zweiten Größe, wenn sich die erste verdoppelt?', 'hyperbel-ablesen': 'Geh von der x-Achse senkrecht zum Graphen und dann waagrecht zur y-Achse.' } },
   'M07-IND-02': { alle: 'Muss das Ergebnis größer oder kleiner werden? Welches Produkt bleibt gleich?' },
   'M07-DAT-01': {
     alle: 'Welche Kenngröße ist gesucht und wie ist sie festgelegt?',
@@ -422,7 +422,7 @@ export const DENKANSTOESSE: Readonly<Record<GeneratorId, Denkanstoesse>> = {
   'M09-RAU-01': { alle: 'Suche im Körper ein rechtwinkliges Dreieck, in dem die gesuchte Strecke liegt.' },
   'M09-VEK-01': {
     alle: SKIZZE,
-    varianten: { 'betrag-eines-vektors': 'Der Vektor ist die Hypotenuse eines rechtwinkligen Dreiecks.', streckenlaenge: 'Wie weit liegen A und B waagerecht und senkrecht auseinander?', 'umfang-im-koordinatensystem': 'Berechne jede Seite einzeln. Hast du alle drei addiert?', parallelenschar: 'Was haben alle Geraden der Schar gemeinsam?', 'gerade-der-schar': 'Setze die Koordinaten von P in die Gleichung ein.' },
+    varianten: { 'betrag-eines-vektors': 'Der Vektor ist die Hypotenuse eines rechtwinkligen Dreiecks.', streckenlaenge: 'Wie weit liegen A und B waagrecht und senkrecht auseinander?', 'umfang-im-koordinatensystem': 'Berechne jede Seite einzeln. Hast du alle drei addiert?', parallelenschar: 'Was haben alle Geraden der Schar gemeinsam?', 'gerade-der-schar': 'Setze die Koordinaten von P in die Gleichung ein.' },
   },
   'M09-TRI-01': { alle: TRIG, varianten: { 'anderes-verhaeltnis': 'Bestimme zuerst die dritte Seite des passenden rechtwinkligen Dreiecks.' } },
   'M09-KRE-01': {
@@ -560,7 +560,7 @@ export const DENKANSTOESSE: Readonly<Record<GeneratorId, Denkanstoesse>> = {
   'M06-GW-16': { alle: KONSTRUKTION, varianten: { 'schritte-ordnen': null, 'schritte-ordnen-lot': null, 'konstruktion-anwenden': 'Wovon soll der gesuchte Ort gleich weit entfernt sein? Oder geht es um einen Winkel?' } },
   'M06-GW-17': {
     alle: EINSETZEN,
-    varianten: { 'zahl-aus-der-grundmenge': 'Welche Zahlen gehören zur Grundmenge?', 'grundmenge-waehlen': 'Können auch null, negative Zahlen oder Kommazahlen vorkommen?', 'wertepaare-eintragen': 'Geh um x nach rechts oder links und um den Termwert nach oben oder unten.', 'wertepaare-ablesen': 'Geh von der x-Achse zum Punkt und dann waagerecht zur y-Achse.', 'term-zur-grafik': 'Setze zwei Werte für x ein und vergleiche mit den Punkten.' },
+    varianten: { 'zahl-aus-der-grundmenge': 'Welche Zahlen gehören zur Grundmenge?', 'grundmenge-waehlen': 'Können auch null, negative Zahlen oder Kommazahlen vorkommen?', 'wertepaare-eintragen': 'Geh um x nach rechts oder links und um den Termwert nach oben oder unten.', 'wertepaare-ablesen': 'Geh von der x-Achse zum Punkt und dann waagrecht zur y-Achse.', 'term-zur-grafik': 'Setze zwei Werte für x ein und vergleiche mit den Punkten.' },
   },
   'M06-GW-18': {
     alle: null,
@@ -634,3 +634,9 @@ export const GESCHICHTE_SICHER: ReadonlySet<GeneratorId> = new Set([
   'M08-HFK-01', // Häufigkeiten
   'M09-PYT-01', 'M09-TRI-01', // rechtwinkliges Dreieck
 ]);
+
+/** Kernaufgaben, bei denen der Familientext in die falsche Richtung lenken würde. */
+export const GESCHICHTE_EIGEN: Readonly<Record<string, string>> = {
+  'ts-chor-auftritt': 'Prüfe Aufbau und Lied einzeln: Was hängt von der Anzahl der Leute ab?',
+  'zh-torte-rest': 'Die Hälfte wovon? Überlege bei jedem Verkauf, was das Ganze ist.',
+};

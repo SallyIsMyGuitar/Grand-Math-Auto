@@ -62,7 +62,7 @@ export const KERN_ACHSENBURG: Kernaufgaben = {
     geheim: ['8', 'acht', '8 Personen', 'acht Personen', 'zu acht', 'Achtel'],
     entwurf: {
       params: { stuecke: 16, jePerson: 2 },
-      text: 'Eine Torte ist in 16 gleich große Stücke geteilt. Alle Personen am Tisch bekommen genau 2 Stücke, dann ist die Torte weg. Die Anzahl der Personen ist x. Wie viele Personen sitzen am Tisch?',
+      text: 'Eine Torte ist in 16 gleich große Stücke geteilt. Jede Person am Tisch bekommt genau 2 Stücke, dann ist die Torte weg. Die Anzahl der Personen ist x. Wie viele Personen sitzen am Tisch?',
       formel: '\\frac{16}{x} = 2',
       antwort: zahl(8),
       tipps: ['Die Anzahl der Stücke geteilt durch die Anzahl der Personen ergibt die Stücke für eine Person. Dabei darf x nicht 0 sein.', ['Multipliziere beide Seiten der Gleichung mit x:', '16 = 2x']],
@@ -119,7 +119,7 @@ export const KERN_ACHSENBURG: Kernaufgaben = {
     geheim: ['80', '80 cm', '80 Zentimeter', 'achtzig Zentimeter', 'doppelt so tief', 'halb so tief'],
     entwurf: {
       params: { q: '1/2', bild: 40 },
-      text: 'Im Schrägbild der Kiste sind die Kanten, die nach hinten verlaufen, 40 cm lang gezeichnet. Die Vorderseite ist in Originalgröße gezeichnet. Wie tief muss die Kiste in Wirklichkeit sein? Gib die Tiefe in Zentimetern an.',
+      text: 'Im Schrägbild der Kiste sind die Kanten, die nach hinten verlaufen, 40 cm lang gezeichnet. Die Vorderseite ist in Originalgröße gezeichnet. Der Verzerrungsmaßstab ist q, der Verzerrungswinkel ω. Wie tief muss die Kiste in Wirklichkeit sein? Gib die Tiefe in Zentimetern an.',
       formel: 'q = \\tfrac{1}{2}, \\quad \\omega = 45^\\circ',
       antwort: zahl(80),
       tipps: ['Im Schrägbild gilt: gezeichnete Länge = q · wahre Länge.', 'Kehre die Rechnung um: Teile die gezeichnete Länge durch q.'],
@@ -240,11 +240,11 @@ export const KERN_ACHSENBURG: Kernaufgaben = {
     geheim: ['25', '25 m²', '25 Quadratmeter', '5 mal 5', 'fünf mal fünf', 'Quadrat'],
     entwurf: {
       params: { umfang: 20 },
-      text: 'Mit genau 20 m Absperrband wird ein rechteckiges Spielfeld eingezäunt. Eine Seite ist x m lang, die andere (10 − x) m. Wie groß kann der Flächeninhalt höchstens werden? Gib ihn in Quadratmetern an.',
+      text: 'Mit genau 20 m Absperrband wird ein rechteckiges Spielfeld abgesteckt. Eine Seite ist x m lang, die andere (10 − x) m. Wie groß kann der Flächeninhalt höchstens werden? Gib ihn in Quadratmetern an.',
       formel: 'A(x) = x \\cdot (10 - x)',
       antwort: zahl(25),
       tipps: ['Setze nacheinander verschiedene Zahlen für x ein und vergleiche die Flächeninhalte.', ['Du kannst den Term auch in die Scheitelform umformen:', 'A(x) = -(x - 5)^2 + 25']],
-      loesung: [['Werte vergleichen:', '7 \\cdot 3 = 21, \\quad 6 \\cdot 4 = 24, \\quad 5 \\cdot 5 = 25, \\quad 4 \\cdot 6 = 24'], ['Quadratische Ergänzung:', 'A(x) = -x^2 + 10x = -(x - 5)^2 + 25'], 'Das Quadrat in der Klammer ist mindestens 0. Der größte Wert wird deshalb für x = 5 angenommen.', 'Der Flächeninhalt beträgt höchstens 25 m².'],
+      loesung: [['Werte vergleichen:', '7 \\cdot 3 = 21, \\quad 6 \\cdot 4 = 24, \\quad 5 \\cdot 5 = 25, \\quad 4 \\cdot 6 = 24'], ['Quadratische Ergänzung:', 'A(x) = -x^2 + 10x = -(x - 5)^2 + 25'], 'Das Quadrat der Klammer ist mindestens 0. Der größte Wert wird deshalb für x = 5 angenommen.', 'Der Flächeninhalt beträgt höchstens 25 m².'],
     },
   },
   'ab-bestellung': {

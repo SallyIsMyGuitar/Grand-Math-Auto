@@ -13,7 +13,7 @@ export function malpunktKatex(formula: string): string {
   return formula
     // `\begin{pmatrix} x_S`, `\text{ für } x`: Hinter dem Kopf einer Umgebung und hinter Text steht kein Koeffizient.
     // `{}x`: Eine leere Gruppe trennt zwei Faktoren und ist kein Koeffizient.
-    .replace(/(\d|\)|(?<!\{|\\(?:begin|text)\{[^{}]*)\})\s*x(?![A-Za-z])/g, '$1 \\cdot x')
+    .replace(/(\d|\)|(?<!\{|\\(?:begin|end|text)\{[^{}]*)\})\s*x(?![A-Za-z])/g, '$1 \\cdot x')
     .replace(/(?<![_\d{,])(\d+(?:\{,\}\d+)?)\s*\((?=\s*[-x\d])/g, (m, zahl: string, offset: number, all: string) =>
       // Funktionsschreibweise wie T(2) oder T_1(x) bleibt unverändert (kein Ziffernkoeffizient davor).
       /[A-Za-z]$/.test(all.slice(0, offset)) ? m : `${zahl} \\cdot (`,

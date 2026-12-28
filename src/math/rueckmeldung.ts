@@ -8,7 +8,7 @@
 // 3. Denkanstoß je Familie und Variante (`rueckmeldungTexte.ts`), sonst null (allgemeine Meldung).
 // Grundlage sind generatorId, variant, params, expected und Abbildungsdaten, nie der Aufgabentext.
 import { add, makeRational, mul, negate, valueEq } from './rational';
-import { DENKANSTOESSE, GESCHICHTE_SICHER, WURZEL_NEGATIV, ZAHLENSTRAHL, ZAHLENSTRAHL_0_1 } from './rueckmeldungTexte';
+import { DENKANSTOESSE, GESCHICHTE_EIGEN, GESCHICHTE_SICHER, WURZEL_NEGATIV, ZAHLENSTRAHL, ZAHLENSTRAHL_0_1 } from './rueckmeldungTexte';
 import type { MathTask, Rational, TaskParams } from './types';
 import { parseInput, type ParsedInput, type ValidationResult } from './validation';
 
@@ -326,7 +326,9 @@ function raenderStimmen(raw: string, task: MathTask): boolean {
 export function denkanstoss(task: MathTask): string | null {
   const familie = DENKANSTOESSE[task.generatorId];
   if (familie === undefined) return null;
-  if (task.variant.startsWith(GESCHICHTE)) return GESCHICHTE_SICHER.has(task.generatorId) ? familie.alle : null;
+  if (task.variant.startsWith(GESCHICHTE)) {
+    return GESCHICHTE_EIGEN[task.variant.slice(GESCHICHTE.length)] ?? (GESCHICHTE_SICHER.has(task.generatorId) ? familie.alle : null);
+  }
   const eigen = familie.varianten?.[task.variant];
   const text = eigen === undefined ? familie.alle : eigen;
   if (text !== ZAHLENSTRAHL || task.figure?.kind !== 'zahlengerade') return text;

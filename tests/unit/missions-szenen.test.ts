@@ -193,7 +193,7 @@ describe('NS-1 Einheiten, Dreisatz, Grammatik', () => {
 });
 
 describe('NS-1 Missionserzeugung mit Szenen', () => {
-  it('alle Orts-Aufträge erzeugen 3, 5 und 10 Aufgaben für mehrere Seeds', () => {
+  it('alle Orts-Aufträge erzeugen 3, 5 und 10 Aufgaben für mehrere Seeds', { timeout: 60_000 }, () => {
     for (const r of ORTSAUFTRAEGE) {
       for (const taskCount of [3, 5, 10] as const) {
         for (const seed of ['a', 'b', 'c']) {

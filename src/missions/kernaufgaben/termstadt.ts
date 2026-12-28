@@ -161,7 +161,7 @@ export const KERN_TERMSTADT: Kernaufgaben = {
     geheim: ['27', '27 Tassen', '3 Tassen', 'drei Tassen', 'siebenundzwanzig'],
     entwurf: {
       params: { teil: 9, nenner: 4, gaeste: 30 },
-      text: 'Neun Tassen stehen bei Herrn Rabatt. Das ist ein Viertel aller Tassen des Cafés. Die übrigen Tassen sind noch im Café. Heute kommen 30 Gäste, und jeder braucht eine Tasse. Berechne, wie viele Tassen für die Gäste fehlen.',
+      text: 'Neun Tassen stehen bei Herrn Rabatt. Das ist ein Viertel aller Tassen des Cafés. Die übrigen Tassen sind noch im Café. Heute kommen 30 Gäste, und jeder braucht eine Tasse. Reichen die Tassen? Berechne den Unterschied zwischen der Anzahl der Gäste und der Anzahl der Tassen im Café.',
       antwort: zahl(3),
       tipps: ['Berechne zuerst, wie viele Tassen noch im Café stehen.', 'Neun Tassen sind ein Viertel. Im Café stehen noch drei Viertel aller Tassen. Vergleiche dann mit der Anzahl der Gäste.'],
       loesung: [['Alle Tassen:', '9 \\cdot 4 = 36'], ['Tassen im Café:', '36 - 9 = 27'], ['Vergleich mit 30 Gästen:', '30 - 27 = 3'], 'Es fehlen 3 Tassen.'],
@@ -172,7 +172,7 @@ export const KERN_TERMSTADT: Kernaufgaben = {
     geheim: ['60 €', '60 Euro', 'sechzig Euro'],
     entwurf: {
       params: { g: 50, p: 20, mehr: true, einheit: '€' },
-      text: 'Ein Rucksack kostet 50 €. Der Preis wird um 20 % erhöht. Berechne den neuen Preis.',
+      text: 'Ein Rucksack kostet 50 €. Der Preis wird um 20 % erhöht. Berechne den neuen Preis in €.',
       antwort: zahl(60),
       tipps: ['Der alte Preis ist der Grundwert, also 100 %. Wie viel Prozent sind es nach der Erhöhung?', 'Der neue Preis entspricht 120 % des alten Preises. Rechne zuerst 1 % aus.'],
       loesung: [['1 % des alten Preises:', '50\\text{ €} : 100 = 0{,}50\\text{ €}'], ['120 % des alten Preises:', '0{,}50\\text{ €} \\cdot 120 = 60\\text{ €}'], 'Nach der Erhöhung kostet der Rucksack 60 €.'],
@@ -183,7 +183,7 @@ export const KERN_TERMSTADT: Kernaufgaben = {
     geheim: ['48', '48 €', '48 Euro', 'achtundvierzig', '2 Euro billiger', 'zwei Euro billiger', '12 Euro'],
     entwurf: {
       params: { g: 50, p1: 20, p2: 20, einheit: '€' },
-      text: 'Der Rucksack hat am Anfang 50 € gekostet. Zuerst wurde der Preis um 20 % erhöht. Danach wurde der erhöhte Preis um 20 % gesenkt. Berechne, wie viel der Rucksack jetzt kostet.',
+      text: 'Der Rucksack hat am Anfang 50 € gekostet. Zuerst wurde der Preis um 20 % erhöht. Danach wurde der erhöhte Preis um 20 % gesenkt. Berechne, wie viel Euro der Rucksack jetzt kostet.',
       antwort: zahl(48),
       tipps: ['Rechne beide Änderungen nacheinander. Welcher Preis ist bei der zweiten Änderung der Grundwert?', 'Nach der Senkung bleiben 80 % des erhöhten Preises.'],
       loesung: [['Nach der Erhöhung (120 % von 50 €):', '50\\text{ €} : 100 \\cdot 120 = 60\\text{ €}'], ['Nach der Senkung (80 % von 60 €):', '60\\text{ €} : 100 \\cdot 80 = 48\\text{ €}'], 'Der Rucksack kostet jetzt 48 €.'],
@@ -194,7 +194,7 @@ export const KERN_TERMSTADT: Kernaufgaben = {
     geheim: ['510', '510 €', '510 Euro', 'fünfhundertzehn', '10 €', '10 Euro', 'zehn Euro', 'Zehn Euro'],
     entwurf: {
       params: { k: 500, p: '2', jahre: 1, einheit: '€' },
-      text: 'Der Gast legt 500 € für ein Jahr zu 2 % an. Welcher Betrag muss nach einem Jahr auf dem Sparbuch stehen?',
+      text: 'Der Gast legt 500 € für ein Jahr zu 2 % an. In diesem Jahr zahlt er nichts ein und hebt nichts ab. Welcher Betrag muss nach einem Jahr auf dem Sparbuch stehen?',
       antwort: zahl(510),
       tipps: ['Nach einem Jahr kommen zum Kapital die Jahreszinsen dazu. Berechne sie zuerst.', 'Rechne zuerst 1 % des Kapitals aus, dann 2 %. Addiere die Zinsen zum Kapital.'],
       loesung: [['1 % des Kapitals:', '500\\text{ €} : 100 = 5\\text{ €}'], ['Jahreszinsen (2 % des Kapitals):', '5\\text{ €} \\cdot 2 = 10\\text{ €}'], ['Kapital und Zinsen zusammen:', '500\\text{ €} + 10\\text{ €} = 510\\text{ €}'], 'Nach einem Jahr müssen 510 € auf dem Sparbuch stehen.'],

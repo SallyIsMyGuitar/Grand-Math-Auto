@@ -183,7 +183,7 @@ export class Spieler {
       return true;
     } catch (e) {
       if (e instanceof Zeitende || this.abgelaufen) {
-        this.hinweis(`„${name}“ endete mit der Spielzeit.`);
+        this.hinweis(`„${name}“ endete mit der Spielzeit.${e instanceof Zeitende ? '' : ` Letzte Meldung: ${String(e).slice(0, 300)}`}`);
         return false;
       }
       this.fehlerInFolge++;
@@ -792,7 +792,7 @@ export class Spieler {
       await this.bild('ende', true);
       await this.page.close();
     }
-    this.protokoll.vollstaendig = true;
+    this.protokoll.vollstaendig = !this.aufgegeben;
     this.schreiben();
   }
 }

@@ -74,7 +74,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
     schritte: [
       {
         id: 'rathaus', art: 'erkunden', auftrag: 'Frag Frau Stempel im Rathaus, wie sie die Pizza verteilt hat.', ziel: { npc: 'npc-rathaus' }, zielName: 'Frau Stempel im Rathaus',
-        gespraech: { sprecher: 'Frau Stempel', text: 'Ach, der Pizzastreit! Laut meinem Plan bekommt der Sportverein drei Achtel der Pizza und die Wasserwacht sechs Sechzehntel. Ich fand das gerecht, aber beide beschweren sich. Hör sie dir an!' },
+        gespraech: { sprecher: 'Frau Stempel', text: 'Ach, der Pizzastreit! Laut meinem Plan bekommt der Sportverein drei Achtel der Pizza und die Wasserwacht sechs Sechzehntel. Ich habe mir das gut überlegt, aber beide beschweren sich. Hör sie dir an!' },
       },
       {
         id: 'vereinsheim', art: 'erkunden', auftrag: 'Hör dir im Vereinsheim an, was Kassier Herr Tor vom Sportverein sagt.', ziel: { npc: 'npc-vereinsheim' }, zielName: 'Vereinsheim',
@@ -321,7 +321,7 @@ export const spezialmissionen: readonly Spezialmission[] = [
           { sprecher: 'Kioskwirtin Frau Pommes', text: 'Oh, der gehört Frau Zufall? Den haben die Kinder hier liegen lassen. Ich habe damit Gratis-Eis ausgewürfelt: Bei einer Sechs gibt es eine Kugel umsonst.' },
           { sprecher: 'Kioskwirtin Frau Pommes', text: 'Und stell dir vor: Dreimal hintereinander kam die Sechs! Der Würfel ist verzaubert, sag ich dir. Bring ihn lieber schnell zurück.' },
         ],
-        gespraech: { sprecher: 'Frau Zufall', text: 'Mein Glückswürfel! Danke! Aber was höre ich da: dreimal hintereinander eine Sechs? Verzaubert? Das prüfen wir! Erst ein Diagramm zum Warmwerden, die habe ich immer dabei. Dann zählen wir, was bei drei Würfen alles herauskommen kann.' },
+        gespraech: { sprecher: 'Frau Zufall', text: 'Mein Glückswürfel! Danke! Aber was höre ich da: dreimal hintereinander eine Sechs? Verzaubert? Das prüfen wir! Erst ein Diagramm zum Warmwerden, davon habe ich immer welche dabei. Dann zählen wir, was bei drei Würfen alles herauskommen kann.' },
       },
       {
         id: 'pruefen', art: 'mathematik', auftrag: 'Prüfe mit Frau Zufall, ob der Würfel verzaubert ist.', ziel: { lehrkraft: true }, zielName: 'Frau Zufall',
