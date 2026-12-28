@@ -235,6 +235,11 @@ export function installE2eApi(initial: AppInstance, create: () => AppInstance, w
         navi: n ? { richtung: n.richtung ? { ...n.richtung } : null, route: n.route.length, weglaenge: n.weglaenge, tueren: n.tueren.map((t) => ({ ...t })) } : null,
       };
     },
+    /** Spieltest: laufende Aufgabenfolge (nur lesend) mit den tatsächlich gestellten Aufgaben. */
+    laufendeAufgaben: (): { missionId: string; stufe: number; index: number; aufgaben: import('../math/types').MathTask[] } | null => {
+      const s = cur().missions.state;
+      return s.status === 'idle' ? null : { missionId: s.mission.missionId, stufe: s.mission.stage, index: s.mission.currentIndex, aufgaben: s.mission.tasks.map((a) => a.task) };
+    },
     orte: (): { id: string; x: number; y: number }[] => (cur().core.map.spec?.places ?? []).map(({ id, x, y }) => ({ id, x, y })),
     markt: (): { verkaeufer: { id: string; x: number; y: number }[] } => ({
       verkaeufer: cur().core.marketVendors.map(({ provider: p }) => ({ id: p.id, x: p.x, y: p.y })),

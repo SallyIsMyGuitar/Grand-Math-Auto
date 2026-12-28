@@ -25,6 +25,8 @@ export interface WorldMap {
   colliders: Rect[];
   /** Kollisionsquelle der Spielfigur (gemeinsame + nur für Fußgänger). */
   playerColliders: Colliders;
+  /** Was ein Gespräch im Freien verhindert: wie `playerColliders`, aber ohne die niedrigen Poller. Fehlt es (v1-Karten), gilt `playerColliders`. */
+  sichtColliders?: Colliders;
   /** Kollisionsquelle der Fahrzeuge (gemeinsame + nur für Fahrzeuge, z. B. unsichtbare Sperrlinien). */
   vehicleColliders: Colliders;
   /**
