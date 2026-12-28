@@ -22,9 +22,9 @@ const ZAHLENHEIM: readonly WeitereGeschichte[] = [
     schritte: [
       frag('npc-sporthalle-hausmeisterin', 'Frag Hausmeisterin Frau Matte nach den Hütchen.', '100 Meter, alle 10 Meter ein Hütchen: 100 geteilt durch 10 ist 10. Ich habe zehn Hütchen hingestellt, und am Ziel stand keins mehr! Bestimmt war es der Jugendtrainer, der braucht ständig welche.'),
       knobel('npc-vereinsheim-jugendtrainer', 'M05-INT-02', 'Sprich im Vereinsheim mit Jugendtrainer Herrn Flanke.', 'Ich, ein Hütchendieb? Meine Hütchen sind blau, die vom Sporttag sind rot! Rechne lieber noch einmal nach. Beim Teilen kann man sich leicht vertun.'),
-      rechne('M05-INT-02 M05-INT-03', 'Rechne mit Herrn Ziffer nach.', 'Der Trainer ist unschuldig, und 100 geteilt durch 10 ist wirklich 10. Aber zehn was? Wir rechnen zwei Aufgaben, dann male ich die Bahn auf.'),
+      rechne('M05-INT-03', 'Rechne mit Herrn Ziffer nach.', 'Der Trainer ist unschuldig, und 100 geteilt durch 10 ist wirklich 10. Aber zehn was? Eine Aufgabe zum Warmwerden, dann nehmen wir uns die Bahn vor. Zeichne sie dir ruhig auf!', ['zh-huetchen-bahn']),
     ],
-    finale: ['100 geteilt durch 10 ist 10: Das sind zehn Abschnitte! Hütchen braucht man aber am Anfang und am Ende jedes Abschnitts, also eins mehr: elf.', 'Es wurde nie eins gestohlen, es war von Anfang an eins zu wenig. Frau Matte hat sich beim Trainer entschuldigt. Und er leiht ihr ein blaues.'],
+    finale: ['100 geteilt durch 10 ist 10: Das sind zehn Abschnitte! Am Ende jedes Abschnitts steht ein Hütchen, und dazu kommt das am Start. Macht elf.', 'Es wurde nie eins gestohlen, es war von Anfang an eins zu wenig. Frau Matte hat sich beim Trainer entschuldigt. Und er leiht ihr ein blaues.'],
     abschluss: 'Der Hütchendieb: Zehn Abschnitte, elf Hütchen!',
     rueckblick: 'Auf der 100-Meter-Bahn schien ein Hütchen gestohlen. Für zehn Abschnitte zu 10 Metern braucht man aber elf Hütchen, es war von Anfang an eins zu wenig.',
   },
@@ -36,7 +36,7 @@ const ZAHLENHEIM: readonly WeitereGeschichte[] = [
     schritte: [
       frag('npc-baeckerei-geselle', 'Frag Gesellen Herrn Teig nach der Kirschtorte.', 'Gestern habe ich die Hälfte der Torte verkauft. Heute habe ich von dem, was noch da war, wieder die Hälfte verkauft. Eine Hälfte und noch eine Hälfte. Der Rest ist mir unheimlich!'),
       knobel('npc-laden', 'M06-FRAC-01', 'Frag Frau Groschen in ihrem Laden, was sie gekauft hat.', 'Gestern habe ich Torte für meine Kundschaft geholt und heute wieder. Das Stück heute war kleiner, ganz bestimmt! Schauen wir uns einmal an, wann zwei Brüche gleich groß sind.'),
-      rechne('M06-FRAC-02', 'Rechne mit Frau Bruchmann die Anteile zusammen.', 'Heute war das Stück kleiner? Dann weiß ich, wo der Haken ist. Zwei Aufgaben zum Aufwärmen, dann teilen wir die Torte auf.'),
+      rechne('M06-FRAC-02', 'Rechne mit Frau Bruchmann die Anteile zusammen.', 'Heute war das Stück kleiner? Dann weiß ich, wo der Haken ist. Eine Aufgabe zum Aufwärmen, dann teilst du die Torte auf.', ['zh-torte-rest']),
     ],
     finale: ['Gestern war es die Hälfte der ganzen Torte. Heute war es nur die Hälfte vom Rest, und die Hälfte von einem Halben ist ein Viertel.', 'Ein Halb plus ein Viertel sind drei Viertel. Ein Viertel ist also übrig, ganz ohne Spuk. Frag bei Brüchen immer: ein Bruchteil wovon? Und jetzt hol zwei Gabeln!'],
     abschluss: 'Zwei Hälften und ein Rest: Ein Viertel ist noch da!',

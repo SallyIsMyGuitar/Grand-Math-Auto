@@ -6,6 +6,7 @@ import type { MathTask } from '../../src/math/types';
 import { generateMissionTasks } from '../../src/missions/generation';
 import { marktMissionRecipes } from '../../src/missions/marktRecipes';
 import { haeuserMissionRecipes, npcMissionRecipes, weltMissionRecipes } from '../../src/missions/npcRecipes';
+import { kernaufgabe } from '../../src/missions/kernaufgaben';
 import { spezialmissionen } from '../../src/missions/spezialKatalog';
 import { missionRecipes } from '../../src/missions/definitions';
 import { einkleiden, SZENEN } from '../../src/missions/szenen';
@@ -15,15 +16,27 @@ import type { MissionDefinition, MissionRecipe } from '../../src/missions/types'
 const ORTSAUFTRAEGE: readonly MissionRecipe[] = [...npcMissionRecipes, ...weltMissionRecipes.filter((r) => r.pool.some((e) => e.szene)), ...marktMissionRecipes, ...haeuserMissionRecipes];
 const SEEDS = 400;
 
-/** NS-2: Aufgabenschritte der Spezialmissionen als Rezepte (Stufe 1). */
+/** NS-2: Aufgabenschritte der Spezialmissionen als Rezepte (Stufe 1), ohne Kernaufgaben (QM-D1, eigener Test `kernaufgaben.test.ts`). */
 const SPEZIALSCHRITTE: readonly MissionRecipe[] = spezialmissionen.flatMap((m) =>
   m.schritte
     .filter((s) => s.aufgaben !== undefined)
-    .map((s) => ({ ...ORTSAUFTRAEGE[0]!, id: `${m.id}:${s.id}`, stage: 1 as const, pool: s.aufgaben!.pool })),
+    .map((s) => ({ ...ORTSAUFTRAEGE[0]!, id: `${m.id}:${s.id}`, stage: 1 as const, pool: s.aufgaben!.pool.filter((e) => e.kern === undefined) }))
+    .filter((r) => r.pool.length > 0),
 );
 
-/** Schritte und Familien, die bewusst ohne Einkleidung bleiben (Dialog passt zur neutralen Aufgabe). */
-const SPEZIAL_OHNE_EINKLEIDUNG = new Set(['spezial-herr-komma:vergleich·M06-PROP-01', 'spezial-frau-zufall:pruefen·M05-DAT-02']);
+/**
+ * Schritte und Familien, die bewusst ohne Einkleidung bleiben: Der Dialog kündigt eine neutrale Übungsaufgabe an, weil die Zahlen
+ * der Szene denen der Geschichte widersprächen (QM-D1: anderer Maßstab im Hofplan, anderer Kreidebestand, andere Lagerfläche).
+ */
+const SPEZIAL_OHNE_EINKLEIDUNG = new Set([
+  'spezial-herr-ziffer:nachrechnen·M05-INT-01',
+  'spezial-herr-ziffer:nachrechnen·M05-INT-03',
+  'spezial-herr-komma:vergleich·M06-PROP-01',
+  'spezial-frau-mass:baumarkt·M05-GRO-02',
+  'spezial-frau-mass:nachmessen·M05-GRO-03',
+  'spezial-frau-kubik:paletten·M05-GEO-01',
+  'spezial-frau-zufall:pruefen·M05-DAT-02',
+]);
 
 /** Alle Paare (Rezept, Eintrag), die eine Szene einkleidet. */
 const EINGEKLEIDET: readonly { recipe: MissionRecipe; idx: number }[] = [...ORTSAUFTRAEGE, ...SPEZIALSCHRITTE].flatMap((recipe) =>
@@ -67,6 +80,13 @@ describe('NS-1 Szenenkatalog', () => {
         expect(SZENEN[e.szene!]?.einkleider[e.generatorId], schluessel).toBeDefined();
       }
     }
+  });
+  it('Die falsche Lieferung: im Hofplan gilt nur der Maßstab 1 : 1000, keine erzeugte Maßstabsaufgabe daneben', () => {
+    const pool = spezialmissionen.find((m) => m.id === 'spezial-frau-mass')!.schritte.flatMap((s) => s.aufgaben?.pool ?? []);
+    expect(pool.filter((e) => e.kern === undefined).map((e) => e.generatorId)).not.toContain('M05-GRO-04');
+    const plan = pool.flatMap((e) => (e.kern === undefined ? [] : [kernaufgabe(e.kern, 'x')])).filter((t) => t.generatorId === 'M05-GRO-04');
+    expect(plan.map((t) => t.expected.n)).toEqual([80, 2]);
+    for (const t of plan) expect(t.prompt.match(/1 : \d+/g)).toEqual(['1 : 1000']);
   });
   it('jeder Orts-Auftrag nennt eine bekannte Szene, die alle seine Familien einkleidet', () => {
     for (const r of ORTSAUFTRAEGE) {
