@@ -7,18 +7,30 @@
 // Generatorniveau; die Missionsstufe ist davon unabhängig (Hybridmodell E-01).
 // Aufgabenseed: `<Missionsseed>#<Rezept-ID>#<Größe>#<Position>#<Versuch>`; bei gleichem Fingerprint wird mit dem
 // nächsten Versuch neu erzeugt (höchstens MAX_ATTEMPTS_PER_TASK Versuche je Aufgabe).
+// Vielfalt (QM-E3, QM-E4): Eine Aufgabe mit demselben Rechenkern wie eine frühere (nur Namen oder Dinge getauscht) wird
+// ebenfalls neu erzeugt. Unter den ersten Versuchen gewinnt die Variante, die in der Mission am seltensten vorkam. Gibt der
+// Generator in den erlaubten Versuchen keine neue Rechnung her, wird eine Aufgabe mit neuem Fingerprint genommen: Die
+// Mission startet immer, es gibt keine offene Schleife.
 
 import { createRandom } from '../math/random';
+import { rechenkern } from '../math/rechenkern';
 import { generateTask } from '../math/registry';
 import type { DifficultyLevel, GeneratorId, MathTask } from '../math/types';
 import { entryMatches, minVernetzend } from './pool';
+import { kernaufgabe } from './kernaufgaben';
 import { einkleiden } from './szenen';
 import { checkTaskSequence } from './state';
 
 export { entryMatches, minVernetzend };
 import type { MissionDefinition, RecipeEntry } from './types';
 
-export const MAX_ATTEMPTS_PER_TASK = 20;
+export const MAX_ATTEMPTS_PER_TASK = 40;
+
+/** QM-E4: So viele Versuche lang wird eine Variante gesucht, die in dieser Mission noch selten vorkam. */
+export const VERSUCHE_FUER_VIELFALT = 12;
+
+/** QM-E3: So viele Versuche lang wird eine neue Rechnung gesucht, bevor eine Aufgabe mit nur neuem Fingerprint gilt. */
+export const VERSUCHE_FUER_NEUE_RECHNUNG = 40;
 
 /** Versuche je Aufgabe, wenn ein Pooleintrag einen Variantenfilter (E-01a) oder eine Szene (NS-1) hat: Neuerzeugung bis zur passenden Aufgabe. */
 export const MAX_ATTEMPTS_WITH_FILTER = 200;
@@ -57,7 +69,7 @@ export function maxMissionSeedLength(definition: MissionDefinition): number {
 }
 
 const entryKey = (e: RecipeEntry): string =>
-  `${e.generatorId}@${e.generatorLevel}${e.variants === undefined ? '' : `[${e.variants.join(',')}]`}`;
+  `${e.generatorId}@${e.generatorLevel}${e.variants === undefined ? '' : `[${e.variants.join(',')}]`}${e.kern === undefined ? '' : `!${e.kern}`}`;
 
 type TaskGenerateFn = (generatorId: GeneratorId, level: DifficultyLevel, seed: string, stage?: 1 | 2 | 3) => MathTask;
 
@@ -71,17 +83,20 @@ export function generateMissionTasks(
   missionSeed: string,
   generate: TaskGenerateFn = generateTask,
 ): MathTask[] {
-  const pool = definition.pool;
+  const kerne = definition.pool.filter((e) => e.kern !== undefined);
+  const pool = definition.pool.filter((e) => e.kern === undefined);
   if (![1, 2, 3].includes(definition.stage)) {
     throw new MissionGenerationError('invalid_definition', `${definition.id}: unzulässige Stufe ${String(definition.stage)}`);
   }
   if (!Number.isInteger(definition.taskCount) || definition.taskCount < 1) {
     throw new MissionGenerationError('invalid_definition', `${definition.id}: unzulässige Aufgabenzahl ${String(definition.taskCount)}`);
   }
-  if (pool.some((e) => ![1, 2, 3].includes(e.generatorLevel)) || new Set(pool.map(entryKey)).size !== pool.length) {
+  if (definition.pool.some((e) => ![1, 2, 3].includes(e.generatorLevel)) || new Set(definition.pool.map(entryKey)).size !== definition.pool.length) {
     throw new MissionGenerationError('invalid_definition', `${definition.id}: ungültiger oder doppelter Pooleintrag`);
   }
-  if (pool.length === 0 || (definition.distinctGenerators && definition.taskCount > pool.length)) {
+  /** Anzahl der erzeugten Aufgaben vor den Kernaufgaben. */
+  const erzeugt = definition.taskCount - kerne.length;
+  if (erzeugt < 0 || (erzeugt > 0 && pool.length === 0) || (definition.distinctGenerators && erzeugt > pool.length)) {
     throw new MissionGenerationError('invalid_definition', `${definition.id}: Aufgabenpool reicht nicht für ${definition.taskCount} Aufgaben`);
   }
 
@@ -112,13 +127,13 @@ export function generateMissionTasks(
   const vernetzt = pool.filter((e) => e.vernetzend === true);
   let plan: RecipeEntry[];
   if (vernetzt.length === 0) {
-    plan = Array.from({ length: definition.taskCount }, () => pickLeastUsed(pool));
+    plan = Array.from({ length: erzeugt }, () => pickLeastUsed(pool));
   } else {
     const rest = pool.filter((e) => e.vernetzend !== true);
-    const k = minVernetzend(definition.taskCount);
+    const k = Math.min(erzeugt, minVernetzend(definition.taskCount));
     plan = [
       ...Array.from({ length: k }, () => pickLeastUsed(vernetzt)),
-      ...Array.from({ length: definition.taskCount - k }, () => pickLeastUsed(rest.length > 0 ? rest : vernetzt)),
+      ...Array.from({ length: erzeugt - k }, () => pickLeastUsed(rest.length > 0 ? rest : vernetzt)),
     ];
     const order = createRandom(`${baseSeed}|reihenfolge`);
     for (let j = plan.length - 1; j > 0; j--) {
@@ -127,7 +142,11 @@ export function generateMissionTasks(
     }
   }
 
+  plan.push(...kerne);
+
   const maxAttempts = maxAttemptsPerTask(definition);
+  const rechnungen = new Set<string>();
+  const varianten = new Map<string, number>();
   const fingerprints = new Set<string>();
   const tasks: MathTask[] = [];
 
@@ -135,8 +154,13 @@ export function generateMissionTasks(
     const entry = plan[i]!;
     const { generatorId, generatorLevel } = entry;
 
-    let task: MathTask | null = null;
+    let task: MathTask | null = entry.kern === undefined ? null : kernaufgabe(entry.kern, `${baseSeed}#${i}#0`);
+    // Beste bisher gefundene Aufgabe mit neuer Rechnung und Ersatz mit nur neuem Fingerprint.
+    let beste: { readonly task: MathTask; readonly genutzt: number } | null = null;
+    let ersatz: MathTask | null = null;
     for (let attempt = 0; attempt < maxAttempts && task === null; attempt++) {
+      if (beste !== null && attempt >= VERSUCHE_FUER_VIELFALT) break;
+      if (ersatz !== null && attempt >= VERSUCHE_FUER_NEUE_RECHNUNG) break;
       let candidate: MathTask;
       try {
         candidate = generate(generatorId, generatorLevel, `${baseSeed}#${i}#${attempt}`, definition.stage);
@@ -147,10 +171,14 @@ export function generateMissionTasks(
       if (!entryMatches(entry, candidate)) continue;
       // Szene (NS-1): Aufgabe für den Ort einkleiden; passt sie nicht, nächster Versuch.
       const eingekleidet = entry.szene === undefined ? candidate : einkleiden(candidate, entry.szene);
-      if (eingekleidet !== null && !fingerprints.has(eingekleidet.fingerprint)) {
-        task = eingekleidet;
-      }
+      if (eingekleidet === null || fingerprints.has(eingekleidet.fingerprint)) continue;
+      ersatz ??= eingekleidet;
+      if (rechnungen.has(rechenkern(eingekleidet))) continue;
+      const genutzt = varianten.get(`${generatorId}|${eingekleidet.variant}`) ?? 0;
+      if (genutzt === 0) task = eingekleidet;
+      else if (beste === null || genutzt < beste.genutzt) beste = { task: eingekleidet, genutzt };
     }
+    task ??= beste?.task ?? ersatz;
     if (task === null) {
       throw new MissionGenerationError(
         'space_exhausted',
@@ -158,6 +186,8 @@ export function generateMissionTasks(
       );
     }
     fingerprints.add(task.fingerprint);
+    rechnungen.add(rechenkern(task));
+    varianten.set(`${generatorId}|${task.variant}`, (varianten.get(`${generatorId}|${task.variant}`) ?? 0) + 1);
     tasks.push(task);
   }
 

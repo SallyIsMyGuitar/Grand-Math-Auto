@@ -292,7 +292,7 @@ export const M05_GW_10 = familie('M05-GW-10', 'RS-M5-LB4', 5, [
       return {
         params: { frage, ziel: u },
         text: `${SCHAETZ_FRAGE} ${frage} Gib den Wert in ${u} an.`,
-        antwort: schaetzung(wert, min, max),
+        antwort: schaetzung(wert, min, max, null),
         tipps: ['Suche etwas zum Vergleichen, dessen Größe du kennst.', tipp],
         loesung: [`Ein typischer Wert ist ${wert} ${u}.`, bereich(min, max, u)],
       };
@@ -311,7 +311,7 @@ export const M05_GW_10 = familie('M05-GW-10', 'RS-M5-LB4', 5, [
       return {
         params: { n, text, ziel: u },
         text: `${SCHAETZ_FRAGE} ${text} Gib den Wert in ${u} an.`,
-        antwort: schaetzung(je * n, minJe * n, maxJe * n),
+        antwort: schaetzung(je * n, minJe * n, maxJe * n, null),
         tipps: ['Schätze zuerst den Wert für ein einziges Stück oder einen einzigen Abschnitt.', tipp],
         loesung: [['Mögliche Rechnung:', `${n} \\cdot ${gr(je, u)} = ${gr(je * n, u)}`], bereich(minJe * n, maxJe * n, u)],
       };
@@ -320,18 +320,19 @@ export const M05_GW_10 = familie('M05-GW-10', 'RS-M5-LB4', 5, [
   {
     'anzahl-schaetzen': (r) => {
       const n = r.int(2, 9);
-      const [text, u, wert, min, max, tipp, rechnung] = r.pick([
-        [`Auf einer Straße mit einer Spur stehen die Autos ${n} km lang im Stau. Wie viele Autos sind es ungefähr?`, null, n * 125, n * 80, n * 200, 'Jedes Auto braucht mit Abstand ungefähr 5 bis 10 m.', `${n * 1000} : 8 = ${n * 125}`],
-        [`Wie viele Schritte machst du, wenn du ${n} km gehst?`, null, n * 2000, n * 1200, n * 2500, 'Ein normaler Schritt ist kürzer als 1 m.', `${gr(n * 1000, 'm')} : ${gr('0{,}5', 'm')} = ${n * 2000}`],
-        [`Wie viele Atemzüge machst du in ${n} Stunden, wenn du ruhig sitzt?`, null, n * 960, n * 600, n * 1500, 'In Ruhe atmet man in einer Minute ungefähr 10 bis 25 Mal.', `${n} \\cdot 60 \\cdot 16 = ${n * 960}`],
-        [`Eine Klasse mit 25 Jugendlichen trinkt an einem Schultag Wasser. Wie viel Liter sind es ungefähr an ${n} Schultagen?`, 'ℓ', n * 25, n * 10, n * 40, 'Eine Trinkflasche fasst oft zwischen einem halben und einem ganzen Liter. Manche füllen nach.', `${n} \\cdot 25 \\cdot 1 = ${n * 25}`],
+      // Der angenommene Bereich folgt aus den Annahmen im zweiten Hinweis (QM-E2): 6 km Stau bei 5 bis 10 m je Auto sind 600 bis 1200 Autos.
+      const [text, u, zaehlt, wert, min, max, tipp, rechnung] = r.pick([
+        [`Auf einer Straße mit einer Spur stehen die Autos ${n} km lang im Stau. Wie viele Autos sind es ungefähr?`, null, 'Autos', n * 125, n * 100, n * 200, 'Jedes Auto braucht mit Abstand ungefähr 5 bis 10 m.', `${n * 1000} : 8 = ${n * 125}`],
+        [`Wie viele Schritte machst du, wenn du ${n} km gehst?`, null, 'Schritte', n * 1500, n * 1250, n * 2000, 'Ein Schritt ist ungefähr 50 bis 80 cm lang. Für 2 m brauchst du also ungefähr 3 Schritte.', `${n * 1000} : 2 \\cdot 3 = ${n * 1500}`],
+        [`Wie viele Atemzüge machst du in ${n} Stunden, wenn du ruhig sitzt?`, null, 'Atemzüge', n * 960, n * 600, n * 1500, 'In Ruhe atmet man in einer Minute ungefähr 10 bis 25 Mal.', `${n} \\cdot 60 \\cdot 16 = ${n * 960}`],
+        [`Eine Klasse mit 20 Jugendlichen trinkt an einem Schultag Wasser. Wie viel Liter sind es ungefähr an ${n} Schultagen?`, 'ℓ', null, n * 20, n * 10, n * 30, 'Eine Person trinkt am Vormittag ungefähr einen halben bis eineinhalb Liter.', `${n} \\cdot 20 \\cdot 1 = ${n * 20}`],
       ] as const);
       return {
         params: { n, text, einheit: u },
         text: `${SCHAETZ_FRAGE} ${text}`,
-        antwort: schaetzung(wert, min, max),
+        antwort: schaetzung(wert, min, max, zaehlt),
         tipps: ['Zerlege die Frage: Welche Größe kennst du, welche musst du schätzen?', tipp],
-        loesung: [['Mögliche Rechnung mit geschätzten Werten:', rechnung], u === null ? `Als richtig gilt jede Anzahl von ${min} bis ${max}.` : bereich(min, max, u)],
+        loesung: [['Mögliche Rechnung mit geschätzten Werten:', rechnung], u === null ? `Als richtig gilt jede ganze Zahl von ${min} bis ${max}.` : bereich(min, max, u)],
       };
     },
   },

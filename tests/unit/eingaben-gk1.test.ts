@@ -123,10 +123,47 @@ describe('Schätzbereich und Gegenbeispiel', () => {
   const mit = (eingabe: Eingabe) => ({ ...generateTask('M05-GW-10', 1, 'regel'), eingabe });
 
   it('Schätzen: beide Grenzen gehören dazu', () => {
-    const t = mit({ art: 'bereich', min: r(20), max: r(40) });
+    const t = mit({ art: 'bereich', min: r(20), max: r(40), groesse: { art: 'kontinuierlich' } });
     for (const raw of ['20', '27,5', '40']) expect(validateTaskAnswer(raw, t).state, raw).toBe('correct');
     for (const raw of ['19,9', '41', '-30']) expect(validateTaskAnswer(raw, t).state, raw).toBe('incorrect');
     expect(validateTaskAnswer('', t).state).toBe('invalid_input');
+  });
+
+  it('Anzahl schätzen (QM-E1): nur ganzzahlige Werte, unabhängig von der Schreibweise, ohne Runden', () => {
+    const t = mit({ art: 'bereich', min: r(20), max: r(40), groesse: { art: 'diskret', zaehlt: 'Autos' } });
+    for (const raw of ['20', '27', '27,0', '27.000', '40']) expect(validateTaskAnswer(raw, t).state, raw).toBe('correct');
+    for (const raw of ['27,5', '20,01', '39,999999']) {
+      expect(validateTaskAnswer(raw, t), raw).toEqual({ state: 'needs_form', message: 'Hier wird eine Anzahl ganzer Autos gesucht. Gib eine ganze Zahl an.' });
+    }
+    for (const raw of ['19', '19,5', '40,5', '41', '-30']) expect(validateTaskAnswer(raw, t).state, raw).toBe('incorrect');
+  });
+
+  it('Stauaufgabe aus dem Spieltest: 6 km bei 5 bis 10 m je Auto sind 600 bis 1200 Autos (QM-E2)', () => {
+    const t = generateTask('M05-GW-10', 3, '3ef897d091d4d77e373f882329011ab5#frau-mass-s3#3#0#0');
+    expect(t.prompt).toContain('6 km lang im Stau');
+    for (const raw of ['600', '750', '750,0', '1200']) expect(validateTaskAnswer(raw, t).state, raw).toBe('correct');
+    expect(validateTaskAnswer('750,5', t).state).toBe('needs_form');
+    for (const raw of ['480', '599', '1201']) expect(validateTaskAnswer(raw, t).state, raw).toBe('incorrect');
+  });
+
+  it('jede Schätzfrage: Annahmen des zweiten Hinweises liegen im angenommenen Bereich, Anzahlen sind als solche gekennzeichnet', () => {
+    // Unabhängig nachgerechnet: kleinster und größter Wert aus den Annahmen des Hinweises, je Kilometer, Stunde bzw. Schultag.
+    const annahmen: readonly (readonly [RegExp, number, number, boolean])[] = [
+      [/Autos sind es ungefähr/, 1000 / 10, 1000 / 5, true],
+      [/Schritte machst du/, 1000 / 0.8, 1000 / 0.5, true],
+      [/Atemzüge/, 60 * 10, 60 * 25, true],
+      [/20 Jugendlichen/, 20 * 0.5, 20 * 1.5, false],
+    ];
+    const gesehen = new Set<number>();
+    for (let s = 0; s < 200; s++) {
+      const t = generateTask('M05-GW-10', 3, `annahme-${s}`);
+      const i = annahmen.findIndex(([muster]) => muster.test(t.prompt));
+      const [, von, bis, anzahl] = annahmen[i]!;
+      const n = t.params['n'] as number;
+      gesehen.add(i);
+      expect(t.eingabe).toMatchObject({ art: 'bereich', min: { n: von * n, d: 1 }, max: { n: bis * n, d: 1 }, groesse: { art: anzahl ? 'diskret' : 'kontinuierlich' } });
+    }
+    expect(gesehen.size).toBe(annahmen.length);
   });
 
   it('Gegenbeispiel: jede passende Zahl der Grundmenge (2x + 3 und 5x sind nur für x = 1 gleich)', () => {

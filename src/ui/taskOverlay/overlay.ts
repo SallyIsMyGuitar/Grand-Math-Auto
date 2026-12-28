@@ -60,6 +60,9 @@ const HELP_NAMES: readonly string[] = ['Hilfe anfordern: Hinweis 1 anzeigen', 'H
 
 /** Zahlfelder nehmen keine Brüche an; die Schreibweise steht deshalb vorab am Antwortfeld (M04). */
 const ZAHLFORM = 'Ganze Zahl oder Dezimalzahl eingeben.';
+/** Eingabehinweis einer Zahlenaufgabe; bei geschätzten Anzahlen nur ganze Zahlen (QM-E1). */
+const zahlform = (task: MathTask): string =>
+  task.eingabe?.art === 'bereich' && task.eingabe.groesse.art === 'diskret' ? `Gesucht ist eine Anzahl (${task.eingabe.groesse.zaehlt}): ganze Zahl eingeben.` : ZAHLFORM;
 
 export class TaskOverlay {
   private readonly parent: HTMLElement;
@@ -469,7 +472,7 @@ export class TaskOverlay {
         setMath(domain, `G = \\mathbb{${m.domain}}`);
         area.append(domain);
       }
-      if (task.answerType === 'number') area.append(el('span', { class: 'gma-ov-answer-hint', text: ZAHLFORM, attrs: { 'data-ov': 'answer-hint' } }));
+      if (task.answerType === 'number') area.append(el('span', { class: 'gma-ov-answer-hint', text: zahlform(task), attrs: { 'data-ov': 'answer-hint' } }));
       if (task.answerType === 'solution_set') area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Gib die Lösung als ganze Zahl oder Dezimalzahl ein. Gibt es keine Lösung in der Grundmenge, wähle die Taste „{ }“.', attrs: { 'data-ov': 'answer-hint' } }));
       return area;
     } else if (m.scaleForm === '1:?') {
@@ -481,7 +484,7 @@ export class TaskOverlay {
     }
     if (m.unit !== null) area.append(el('span', { class: 'gma-ov-unit', text: m.unit, attrs: { 'data-ov': 'unit' } }));
     if (task.answerType === 'number' && m.powerBase === null) {
-      area.append(el('span', { class: 'gma-ov-answer-hint', text: ZAHLFORM, attrs: { 'data-ov': 'answer-hint' } }));
+      area.append(el('span', { class: 'gma-ov-answer-hint', text: zahlform(task), attrs: { 'data-ov': 'answer-hint' } }));
     }
     if (task.answerType === 'fraction') {
       area.append(el('span', { class: 'gma-ov-answer-hint', text: 'Ganze Zahl: einfach tippen. Bruch: Bruchtaste oder „/“.', attrs: { 'data-ov': 'answer-hint' } }));

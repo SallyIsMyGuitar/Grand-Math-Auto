@@ -146,7 +146,7 @@ export function expectedAnswerHtml(t: MathTask): string {
     };
     return e.zulaessig.map(belegung).join('<div class="klein">oder</div>');
   }
-  if (e?.art === 'bereich') return `jeder Wert von ${tex(gliedereKatex(zahlKatex(e.min)))} bis ${tex(gliedereKatex(zahlKatex(e.max)))}`;
+  if (e?.art === 'bereich') return `${e.groesse.art === 'diskret' ? 'jede ganze Zahl' : 'jeder Wert'} von ${tex(gliedereKatex(zahlKatex(e.min)))} bis ${tex(gliedereKatex(zahlKatex(e.max)))}`;
   if (e?.art === 'gegenbeispiel') return `jede Zahl der Grundmenge, ${e.mehrAls === undefined ? 'für die beide Terme verschiedene Werte haben' : `die größer als ${e.mehrAls} ist und die Behauptung widerlegt`}, z. B. ${tex(zahlKatex(t.expected))}`;
   const { n, d } = t.expected;
   let f: string;

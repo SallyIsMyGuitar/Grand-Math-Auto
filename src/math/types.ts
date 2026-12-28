@@ -47,6 +47,12 @@ export interface Baustein {
   readonly formel?: string;
 }
 
+/**
+ * Art der geschätzten Größe (QM-E1): `diskret` ist eine Anzahl (`zaehlt`: was gezählt wird, Mehrzahl, z. B. „Autos“),
+ * `kontinuierlich` eine gemessene Größe (Länge, Masse, Zeitdauer …), bei der auch Dezimalzahlen sinnvoll sind.
+ */
+export type Schaetzgroesse = { readonly art: 'diskret'; readonly zaehlt: string } | { readonly art: 'kontinuierlich' };
+
 /** Strukturierte Eingabe bzw. Akzeptanzregel einer Aufgabe (GK-1). */
 export type Eingabe =
   /** `solution_set`: einziges Element der Lösungsmenge oder null für die leere Menge. */
@@ -62,8 +68,11 @@ export type Eingabe =
    * schlüssigen Belegungen als „B,A,D“ in Lückenreihenfolge.
    */
   | { readonly art: 'luecken'; readonly zeilen: readonly (readonly FeldTeil[])[]; readonly bausteine: readonly Baustein[]; readonly zulaessig: readonly string[] }
-  /** `number`: Schätzaufgabe, richtig ist jeder Wert von min bis max (EZ-01, AF20). */
-  | { readonly art: 'bereich'; readonly min: Rational; readonly max: Rational }
+  /**
+   * `number`: Schätzaufgabe, richtig ist jeder Wert von min bis max (EZ-01, AF20). `groesse` legt fest, ob gezählt oder
+   * gemessen wird: Bei einer Anzahl sind nur ganzzahlige Werte sinnvoll (QM-E1).
+   */
+  | { readonly art: 'bereich'; readonly min: Rational; readonly max: Rational; readonly groesse: Schaetzgroesse }
   /**
    * `number`: Gegenbeispiel (AF19). Richtig ist jede Zahl der Grundmenge, für die beide Terme verschiedene Werte haben.
    * Terme als Koeffizienten nach aufsteigenden Potenzen von x, z. B. 3x + 2 → [2, 3]. `mehrAls`: Die Zahl muss zusätzlich

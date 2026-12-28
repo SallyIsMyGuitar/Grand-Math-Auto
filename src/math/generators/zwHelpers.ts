@@ -1,7 +1,7 @@
 // Gemeinsame Helfer der Familien von Herrn Winkel und Frau Zufall (ZW-1 bis ZW-3).
 // Antwortformen nach Entscheidung Z-E1: nur Zahl, Bruch und Auswahl (keine Koordinatenpaar-, Sortier- oder Gittereingabe).
 
-import type { Eingabe, ExpectedInterval, ExpectedPair, GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Grade, Hint, MathTask, Rational, SolutionStep, TaskFigure, TaskParamValue } from '../types';
+import type { Eingabe, ExpectedInterval, ExpectedPair, GeneratorDefinition, GeneratorRequest, GeoPunkt, GeoSkizzeFigure, Grade, Hint, MathTask, Rational, Schaetzgroesse, SolutionStep, TaskFigure, TaskParamValue } from '../types';
 import type { RandomSource } from '../random';
 import { createRandom } from '../random';
 import { fromInteger, makeRational } from '../rational';
@@ -30,7 +30,7 @@ export type ZwAntwort =
   | { readonly art: 'reihenfolge'; readonly schritte: readonly { readonly text: string; readonly formel?: string }[]; readonly weitere?: readonly (readonly number[])[] }
   /** Begründung mit Lücken: `richtig` belegt die Lücken mit Bausteinnummern, `weitere` nennt andere schlüssige Belegungen. */
   | { readonly art: 'luecken'; readonly zeilen: Extract<Eingabe, { art: 'luecken' }>['zeilen']; readonly bausteine: readonly { readonly text: string; readonly formel?: string }[]; readonly richtig: readonly number[]; readonly weitere?: readonly (readonly number[])[] }
-  | { readonly art: 'schaetzung'; readonly beispiel: Rational; readonly min: Rational; readonly max: Rational }
+  | { readonly art: 'schaetzung'; readonly beispiel: Rational; readonly min: Rational; readonly max: Rational; readonly groesse: Schaetzgroesse }
   | { readonly art: 'gegenbeispiel'; readonly beispiel: number; readonly term1: readonly number[]; readonly term2: readonly number[]; readonly grundmenge: 'N' | 'Z' | 'Q'; readonly mehrAls?: number };
 
 export interface ZwDraft {
@@ -138,7 +138,7 @@ export function zwGenerator(generatorId: string, topicId: string, grade: Grade, 
         });
       }
       case 'schaetzung':
-        return buildTask({ ...frei, answerType: 'number', expected: a.beispiel, eingabe: { art: 'bereich', min: a.min, max: a.max } });
+        return buildTask({ ...frei, answerType: 'number', expected: a.beispiel, eingabe: { art: 'bereich', min: a.min, max: a.max, groesse: a.groesse } });
       case 'gegenbeispiel':
         return buildTask({ ...frei, answerType: 'number', expected: fromInteger(a.beispiel), eingabe: { art: 'gegenbeispiel', term1: a.term1, term2: a.term2, grundmenge: a.grundmenge, ...(a.mehrAls === undefined ? {} : { mehrAls: a.mehrAls }) } });
       default:
