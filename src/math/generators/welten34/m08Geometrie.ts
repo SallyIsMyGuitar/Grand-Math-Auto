@@ -1,16 +1,46 @@
 // Jahrgangsstufe 8, Dreiecke, Vierecke und Schrägbilder (GW8-01 bis GW8-07; docs/mathe/CURRICULUM_ACHSENBURG.md).
-import { bruchTex, gekuerzt, cm, familie, waehleFormel, waehleText, zahl } from './bau';
+import type { RandomSource } from '../../random';
+import { ziehe } from '../grundwissen/bau';
+import type { ZwAntwort } from '../zwHelpers';
+import { bruchTex, gekuerzt, cm, familie, klartext, waehleText, zahl } from './bau';
 
 const SAETZE = ['SSS', 'SWS', 'WSW', 'SsW'] as const;
 type Satz = (typeof SAETZE)[number];
 const satzWahl = (s: Satz) => waehleText(s, SAETZE.filter((x) => x !== s));
-/** Bestimmungsstücke eines Dreiecks mit a > b, passend zum Satz. */
-const STUECKE: Readonly<Record<Satz, readonly string[]>> = {
-  SSS: ['a, b, c'],
-  SWS: ['a, b, \\gamma', 'b, c, \\alpha', 'a, c, \\beta'],
-  WSW: ['c, \\alpha, \\beta', 'a, \\beta, \\gamma', 'b, \\alpha, \\gamma'],
-  SsW: ['a, b, \\alpha'],
-};
+type Seite = 'a' | 'b' | 'c';
+const SEITEN: readonly Seite[] = ['a', 'b', 'c'];
+/** Winkel gegenüber der Seite: Zeichen und KaTeX. */
+const GEGENWINKEL = { a: ['α', '\\alpha'], b: ['β', '\\beta'], c: ['γ', '\\gamma'] } as const;
+interface Stuecke {
+  /** Gegebene Größen ohne Maße, zum Beispiel „a, b, \gamma“. */
+  readonly namen: string;
+  readonly formel: string;
+}
+function stuecke(seiten: readonly (readonly [Seite, number])[], winkel: readonly (readonly [Seite, number])[]): Stuecke {
+  const nach = (x: readonly [Seite, number], y: readonly [Seite, number]): number => x[0].localeCompare(y[0]);
+  const [s, w] = [[...seiten].sort(nach), [...winkel].sort(nach)];
+  return {
+    namen: [...s.map(([n]) => n), ...w.map(([n]) => GEGENWINKEL[n][1])].join(', '),
+    formel: [...s.map(([n, l]) => `${n} = ${cm(l)}`), ...w.map(([n, g]) => `${GEGENWINKEL[n][1]} = ${g}^\\circ`)].join(', \\quad '),
+  };
+}
+/** Auswahl aus Maßangaben; im Klartext steht das Gradzeichen statt des LaTeX-Befehls. */
+const angaben = (richtig: string, falsch: readonly string[]): ZwAntwort =>
+  ({ art: 'auswahl', optionen: [richtig, ...falsch].map((formula, i) => ({ text: klartext(formula).replace(/\s*\^\\circ/g, '°'), formula, correct: i === 0 })) });
+/** Bestimmungsstücke mit Maßen, die genau ein Dreieck festlegen und zu genau einem Kongruenzsatz passen. */
+function eindeutig(r: RandomSource, satz: Satz): Stuecke {
+  const dritte = r.pick(SEITEN);
+  const [u, v] = SEITEN.filter((x) => x !== dritte) as [Seite, Seite];
+  if (satz === 'SSS') {
+    const [a, b, c] = ziehe(r, (q) => [q.int(4, 9), q.int(4, 9), q.int(4, 9)] as const, ([x, y, z]) => x + y > z && x + z > y && y + z > x);
+    return stuecke([['a', a], ['b', b], ['c', c]], []);
+  }
+  if (satz === 'SWS') return stuecke([[u, r.int(3, 9)], [v, r.int(3, 9)]], [[dritte, 5 * r.int(6, 24)]]);
+  if (satz === 'WSW') return stuecke([[dritte, r.int(4, 9)]], [[u, 5 * r.int(6, 16)], [v, 5 * r.int(6, 16)]]);
+  const [lang, kurz] = r.bool() ? [u, v] : [v, u];
+  const l = r.int(5, 10);
+  return stuecke([[lang, l], [kurz, r.int(3, l - 1)]], [[lang, 5 * r.int(6, 24)]]);
+}
 const WARUM: Readonly<Record<Satz, string>> = {
   SSS: 'Alle drei Seitenlängen sind bekannt.',
   SWS: 'Zwei Seiten und der von ihnen eingeschlossene Winkel sind bekannt.',
@@ -35,8 +65,11 @@ export const m08dre01 = familie('M08-DRE-01', 'RS-M8-LB1', 8, [
       };
     },
     'groesster-winkel': (r) => {
-      const a = r.int(5, 9);
-      const [b, c] = r.bool() ? [a + 1, a + 3] : [a + 2, a + 1];
+      const klein = r.int(5, 9);
+      // Die Längen verteilen sich zufällig auf die Seiten.
+      const [p0, p1, p2] = r.pick([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] as const);
+      const laengen = r.bool() ? [klein, klein + 1, klein + 3] : [klein, klein + 1, klein + 2];
+      const [a, b, c] = [laengen[p0]!, laengen[p1]!, laengen[p2]!];
       const s = { a, b, c };
       const gross = r.bool();
       const sort = (['a', 'b', 'c'] as const).slice().sort((p, q) => s[p] - s[q]);
@@ -69,11 +102,11 @@ export const m08dre01 = familie('M08-DRE-01', 'RS-M8-LB1', 8, [
     },
     kongruenzsatz: (r) => {
       const s = r.pick(SAETZE);
-      const st = r.pick(STUECKE[s]);
+      const st = eindeutig(r, s);
       return {
-        params: { satz: s, stuecke: st },
-        text: `Zwei Dreiecke stimmen in den angegebenen Stücken überein.${s === 'SsW' ? ' Dabei ist a länger als b.' : ''} Nach welchem Kongruenzsatz sind sie kongruent?`,
-        formel: st,
+        params: { satz: s, stuecke: st.namen },
+        text: 'Zwei Dreiecke stimmen in den angegebenen Stücken überein. Nach welchem Kongruenzsatz sind sie kongruent?',
+        formel: st.formel,
         antwort: satzWahl(s),
         tipps: ['S steht für Seite, W für Winkel. Achte darauf, wie die Stücke im Dreieck zueinander liegen.', 'Fertige eine Skizze an und markiere die gegebenen Stücke. Der Winkel α liegt der Seite a gegenüber, β der Seite b, γ der Seite c.'],
         loesung: [WARUM[s], `Die Dreiecke sind kongruent nach ${s}.`],
@@ -97,7 +130,7 @@ export const m08dre01 = familie('M08-DRE-01', 'RS-M8-LB1', 8, [
       };
     },
     'laengste-seite-aus-winkeln': (r) => {
-      const [al, be] = r.pick([[40, 60], [50, 60], [70, 65], [35, 80], [45, 50], [80, 60], [30, 55], [75, 45]] as const);
+      const [al, be] = ziehe(r, (q) => [5 * q.int(5, 22), 5 * q.int(5, 22)] as const, ([p, q]) => p + q <= 155 && new Set([p, q, 180 - p - q]).size === 3);
       const ga = 180 - al - be;
       const m = Math.max(al, be, ga);
       const s = m === al ? 'a' : m === be ? 'b' : 'c';
@@ -124,24 +157,39 @@ export const m08dre02 = familie('M08-DRE-02', 'RS-M8-LB1', 8, [
   {
     'satz-zur-konstruktion': (r) => {
       const s = r.pick(SAETZE);
-      const st = r.pick(STUECKE[s]);
+      const st = eindeutig(r, s);
       return {
-        params: { satz: s, stuecke: st },
-        text: `Ein Dreieck soll aus diesen Stücken konstruiert werden.${s === 'SsW' ? ' Dabei ist a länger als b.' : ''} Welcher Satz sichert, dass die Konstruktion eindeutig ist?`,
-        formel: st,
+        params: { satz: s, stuecke: st.namen },
+        text: 'Ein Dreieck soll aus diesen Stücken konstruiert werden. Welcher Satz sichert, dass die Konstruktion eindeutig ist?',
+        formel: st.formel,
         antwort: satzWahl(s),
         tipps: ['Zeichne eine Planfigur und markiere die gegebenen Stücke farbig.', 'Lies die markierten Stücke der Reihe nach entlang des Dreiecks ab: S für Seite, W für Winkel.'],
         loesung: [WARUM[s], `Das Dreieck ist nach ${s} eindeutig konstruierbar.`],
       };
     },
     'stueck-fuer-sws': (r) => {
-      const [s1, s2, w] = r.pick([['a', 'b', 'γ'], ['b', 'c', 'α'], ['a', 'c', 'β']] as const);
+      const dritte = r.pick(SEITEN);
+      const [s1, s2] = SEITEN.filter((x) => x !== dritte) as [Seite, Seite];
+      const w = GEGENWINKEL[dritte][0];
+      const [l1, l2, g] = [r.int(3, 9), r.int(3, 9), 5 * r.int(6, 24)];
+      if (r.bool()) {
+        return {
+          params: { s1, s2, gesucht: 'winkel' },
+          text: `Von einem Dreieck sind die Seiten ${s1} und ${s2} bekannt. Welcher Winkel muss noch gegeben sein, damit du nach SWS konstruieren kannst?`,
+          formel: stuecke([[s1, l1], [s2, l2]], []).formel,
+          antwort: waehleText(w, ['α', 'β', 'γ'].filter((x) => x !== w)),
+          tipps: ['Bei SWS liegt der Winkel zwischen den beiden Seiten.', `Suche die Ecke, in der ${s1} und ${s2} zusammentreffen.`],
+          loesung: [`Die Seiten ${s1} und ${s2} schließen den Winkel ${w} ein.`, `Es muss also ${w} gegeben sein.`],
+        };
+      }
+      const [da, fehlt] = r.bool() ? [s1, s2] : [s2, s1];
       return {
-        params: { s1, s2 },
-        text: `Von einem Dreieck sind die Seiten ${s1} und ${s2} bekannt. Welcher Winkel muss noch gegeben sein, damit du nach SWS konstruieren kannst?`,
-        antwort: waehleText(w, ['α', 'β', 'γ'].filter((x) => x !== w)),
-        tipps: ['Bei SWS liegt der Winkel zwischen den beiden Seiten.', `Suche die Ecke, in der ${s1} und ${s2} zusammentreffen.`],
-        loesung: [`Die Seiten ${s1} und ${s2} schließen den Winkel ${w} ein.`, `Es muss also ${w} gegeben sein.`],
+        params: { s1: da, s2: fehlt, gesucht: 'seite' },
+        text: `Von einem Dreieck sind die Seite ${da} und der Winkel ${w} bekannt. Welches Stück muss noch gegeben sein, damit du nach SWS konstruieren kannst?`,
+        formel: stuecke([[da, l1]], [[dritte, g]]).formel,
+        antwort: waehleText(`die Seite ${fehlt}`, [`die Seite ${dritte}`, `der Winkel ${GEGENWINKEL[da][0]}`, `der Winkel ${GEGENWINKEL[fehlt][0]}`]),
+        tipps: ['Bei SWS liegt der Winkel zwischen den beiden Seiten.', `Welche beiden Seiten schließen den Winkel ${w} ein?`],
+        loesung: [`Der Winkel ${w} wird von den Seiten ${s1} und ${s2} eingeschlossen.`, `Bekannt ist schon ${da}. Es fehlt also die Seite ${fehlt}.`],
       };
     },
   },
@@ -163,13 +211,20 @@ export const m08dre02 = familie('M08-DRE-02', 'RS-M8-LB1', 8, [
       };
     },
     'nicht-eindeutig': (r) => {
-      const gut = [r.pick(STUECKE.SWS), r.pick(STUECKE.WSW), 'a, b, c'];
+      const gut = (['SWS', 'WSW', 'SSS'] as const).map((s) => eindeutig(r, s).formel);
+      const nurWinkel = r.bool();
+      const [al, be] = [5 * r.int(6, 14), 5 * r.int(6, 14)];
+      // Winkel 30° gegenüber der kürzeren Seite a: Für b/2 < a < b gibt es zwei verschiedene Dreiecke.
+      const [a, b] = r.pick([[4, 5], [4, 6], [4, 7], [5, 6], [5, 7], [5, 8], [5, 9], [6, 7], [6, 8], [6, 9], [7, 9]] as const);
+      const richtig = nurWinkel ? `\\alpha = ${al}^\\circ, \\quad \\beta = ${be}^\\circ, \\quad \\gamma = ${180 - al - be}^\\circ` : stuecke([['a', a], ['b', b]], [['a', 30]]).formel;
       return {
-        params: { gut },
+        params: { nurWinkel, ...(nurWinkel ? { al, be } : { a, b }) },
         text: 'Aus welchen Angaben lässt sich ein Dreieck nicht eindeutig konstruieren?',
-        antwort: waehleFormel('\\alpha, \\beta, \\gamma', gut),
-        tipps: ['Prüfe jede Angabe mit den Sätzen SSS, SWS und WSW.', 'Mindestens eine Seite muss bekannt sein, sonst steht die Größe des Dreiecks nicht fest.'],
-        loesung: ['Aus drei Winkeln entstehen beliebig viele verschieden große Dreiecke derselben Form.', 'Nur mit den drei Winkeln ist das Dreieck nicht eindeutig konstruierbar.'],
+        antwort: angaben(richtig, gut),
+        tipps: ['Prüfe jede Angabe mit den Sätzen SSS, SWS, WSW und SsW.', 'Achte darauf, ob eine Seite gegeben ist und wo der Winkel liegt. Bei SsW liegt er der längeren Seite gegenüber.'],
+        loesung: nurWinkel
+          ? ['Aus drei Winkeln entstehen beliebig viele verschieden große Dreiecke derselben Form.', 'Nur mit den drei Winkeln ist das Dreieck nicht eindeutig konstruierbar.']
+          : [`Der Winkel α liegt der Seite a gegenüber. Mit ${a} cm ist sie kürzer als b mit ${b} cm.`, 'Der Satz SsW passt deshalb nicht. Es entstehen zwei verschiedene Dreiecke.'],
       };
     },
   },
@@ -221,10 +276,10 @@ export const m08vie01 = familie('M08-VIE-01', 'RS-M8-LB1', 8, [
       const s = r.int(0, 4);
       return {
         params: { i, s },
-        text: `${VIERECKE[i]!.t} Welches Viereck ist es?`,
+        text: `${VIERECKE[i]!.t} Welcher Name beschreibt das Viereck am genauesten?`,
         antwort: waehleText(VIERECKE[i]!.n, [...andere.slice(s), ...andere.slice(0, s)]),
         tipps: ['Achte auf Seitenlängen, Winkel und parallele Seiten.', 'Skizziere ein Viereck mit diesen Eigenschaften.'],
-        loesung: [`Diese Eigenschaften beschreiben: ${VIERECKE[i]!.n}.`],
+        loesung: [`Der genaueste Name ist: ${VIERECKE[i]!.n}.`],
       };
     },
     'winkel-parallelogramm': (r) => {
@@ -270,6 +325,22 @@ export const m08vie01 = familie('M08-VIE-01', 'RS-M8-LB1', 8, [
       };
     },
     teildreiecke: (r) => {
+      if (r.int(0, 2) === 0) {
+        // Zwei Seiten und die Diagonale legen ein Teildreieck nach SSS fest; die beiden Winkel führen dann zum zweiten.
+        const [p, q, diagonale, dreieck, rest, w1, w2, gegen] = r.pick([
+          ['a', 'b', 'AC', 'ABC', 'ACD', 'α', 'γ', 'ABD'],
+          ['c', 'd', 'AC', 'ACD', 'ABC', 'α', 'γ', 'BCD'],
+          ['a', 'd', 'BD', 'ABD', 'BCD', 'β', 'δ', 'ABC'],
+          ['b', 'c', 'BD', 'BCD', 'ABD', 'β', 'δ', 'ACD'],
+        ] as const);
+        return {
+          params: { dreieck, diagonale },
+          text: `Von einem Viereck ABCD sind die Seiten ${p} und ${q}, die Diagonale ${diagonale} und die Winkel ${w1} und ${w2} bekannt (a = AB, b = BC, c = CD, d = DA). Welches Teildreieck kannst du zuerst konstruieren und nach welchem Satz?`,
+          antwort: waehleText(`Dreieck ${dreieck} nach SSS`, [`Dreieck ${rest} nach SSS`, `Dreieck ${dreieck} nach SWS`, `Dreieck ${gegen} nach SSS`]),
+          tipps: ['Zeichne eine Planfigur und markiere die bekannten Stücke.', 'Die Diagonale gehört zu beiden Teildreiecken. In welchem sind auch die anderen beiden Seiten bekannt?'],
+          loesung: [`Die Seiten ${p} und ${q} und die Diagonale ${diagonale} sind die drei Seiten des Dreiecks ${dreieck}.`, `Zuerst entsteht das Dreieck ${dreieck} nach SSS.`, 'Mit den beiden Winkeln findest du danach den vierten Eckpunkt.'],
+        };
+      }
       // Zwei Seiten mit eingeschlossenem Winkel legen genau ein Teildreieck fest; die übrigen Stücke gehören zum zweiten.
       const [s1, s2, w, dreieck, rest, n1, n2, gegen] = r.pick([
         ['a', 'd', 'α', 'ABD', 'BCD', 'β', 'δ', 'ABC'],
@@ -291,11 +362,10 @@ export const m08vie01 = familie('M08-VIE-01', 'RS-M8-LB1', 8, [
   {
     'seite-aus-umfang': (r) => {
       const art = r.pick(['Drachenviereck', 'Parallelogramm', 'gleichschenkliges Trapez'] as const);
-      const [x, b, mal] = [r.int(3, 12), r.int(3, 11), r.bool()];
-      const f = r.int(2, 4);
-      const d = r.int(2, 9);
-      const lang = mal ? f * x : x + d;
       const trapez = art === 'gleichschenkliges Trapez';
+      // Ein Trapez gibt es nur, wenn die parallelen Seiten sich um weniger als beide Schenkel zusammen unterscheiden.
+      const [x, b, mal, f, d] = ziehe(r, (q) => [q.int(3, 12), q.int(3, 11), q.bool(), q.int(2, 4), q.int(2, 9)] as const, ([k, s, m, g, e]) => !trapez || (m ? (g - 1) * k : e) < 2 * s);
+      const lang = mal ? f * x : x + d;
       const u = trapez ? x + lang + 2 * b : 2 * (x + lang);
       const vergleich = mal ? `${f}-mal so lang wie` : `${d} cm länger als`;
       const zwei = mal ? `${f + 1}x` : `2x + ${d}`;
@@ -347,6 +417,22 @@ export const m08rau01 = familie('M08-RAU-01', 'RS-M8-LB2', 8, [
       };
     },
     'wahre-groesse': (r) => {
+      if (r.int(0, 3) > 0) {
+        const [wahr, verzerrt] = [['AB', 'CD', 'EF', 'GH', 'AE', 'BF', 'CG', 'DH'], ['BC', 'AD', 'FG', 'EH']] as const;
+        const kurz = r.bool();
+        const [ziel, andere] = kurz ? [verzerrt, wahr] : [wahr, verzerrt];
+        const [n, d] = r.pick(Q);
+        const kante = r.pick(ziel);
+        const s = r.int(0, andere.length - 1);
+        return {
+          params: { kante, kurz },
+          text: `Im Schrägbild des Quaders ABCDEFGH liegt die Kante AB auf der Schrägbildachse. ABCD ist die Grundfläche. Die Ecken E, F, G und H liegen über A, B, C und D. Welche Kante wird ${kurz ? 'verkürzt' : 'in wahrer Länge'} gezeichnet?`,
+          formel: `q = ${bruchTex(n, d)}, \\quad \\omega = 45^\\circ`,
+          antwort: waehleText(`Kante ${kante}`, [0, 1, 2].map((i) => `Kante ${andere[(s + i) % andere.length]}`)),
+          tipps: ['Welche Kanten verlaufen parallel zur Schrägbildachse, welche nach oben und welche nach hinten?', 'Verkürzt werden nur die Kanten, die in die Tiefe verlaufen.'],
+          loesung: ['Nach hinten verlaufen die Kanten BC, AD, FG und EH. Nur sie werden verkürzt.', `Richtig ist die Kante ${kante}.`],
+        };
+      }
       const k = r.pick(['Prismas', 'Quaders', 'Würfels'] as const);
       return {
         params: { k },

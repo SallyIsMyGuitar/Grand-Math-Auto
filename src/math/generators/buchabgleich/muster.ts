@@ -1,6 +1,7 @@
 // BU-2: Terme aus Mustern und Texten für Zahlenheim (Jgst. 6) und Termstadt (Jgst. 7). Fachlich abgenommen (BU-F1).
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind noch nicht fachlich freigegeben.
 import type { GeoPunkt, GeoSkizzeFigure, SkizzenPolygon } from '../../types';
-import { familie, summe, waehleFormel, z, zahl, ziehe, punkt, skizze } from '../grundwissen/bau';
+import { familie, summe, waehleFormel, z, waehle, zahl, ziehe, punkt, skizze } from '../grundwissen/bau';
 
 const lin = (a: number, b: number): string => summe([a, 'x'], [b, '']);
 
@@ -164,6 +165,12 @@ const PLATTEN: readonly Plattenfolge[] = [
   { id: 'kreuz', je: 4, fest: 1, satz: 'Um die Platte in der Mitte liegen vier Arme mit je x Platten.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, i + 1), quadrat(0, -i - 1)]).flat()] },
   { id: 't-form', je: 3, fest: 1, satz: 'An die Platte in der Mitte schließen drei Arme mit je x Platten an.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, -i - 1)]).flat()] },
   { id: 'rahmen', je: 4, fest: 4, satz: 'An jeder der vier Seiten liegen x Platten, dazu kommen vier Eckplatten.', bild: (n) => reihe(n + 2, (i) => reihe(n + 2, (j) => [i, j] as const)).flat().filter(([i, j]) => i === 0 || j === 0 || i === n + 1 || j === n + 1).map(([i, j]) => quadrat(i, j)) },
+  { id: 'winkel', je: 2, fest: 1, satz: 'An die Eckplatte schließen zwei Arme mit je x Platten an.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(0, i + 1)]).flat()] },
+  { id: 'u-form', je: 3, fest: 2, satz: 'Zwischen und über den beiden Eckplatten liegen drei Stücke mit je x Platten.', bild: (n) => [quadrat(0, 0), quadrat(n + 1, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(0, i + 1), quadrat(n + 1, i + 1)]).flat()] },
+  { id: 'z-form', je: 3, fest: 2, satz: 'An den beiden Knickstellen liegt je eine Platte. Dazu kommen drei Stücke mit je x Platten.', bild: (n) => [quadrat(0, 0), quadrat(0, n + 1), ...reihe(n, (i) => [quadrat(0, i + 1), quadrat(-i - 1, 0), quadrat(i + 1, n + 1)]).flat()] },
+  { id: 'doppelreihe', je: 2, fest: 3, satz: 'Zwei Reihen mit je x Platten liegen übereinander. Am rechten Ende steht ein Stapel aus drei Platten.', bild: (n) => [...reihe(n, (i) => [quadrat(i, 0), quadrat(i, 1)]).flat(), quadrat(n, 0), quadrat(n, 1), quadrat(n, 2)] },
+  { id: 'h-form', je: 5, fest: 2, satz: 'Zwei Platten sitzen an den Enden des Querbalkens. An ihnen hängen vier Arme mit je x Platten, der Querbalken hat ebenfalls x Platten.', bild: (n) => [quadrat(0, 0), quadrat(n + 1, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(0, i + 1), quadrat(0, -i - 1), quadrat(n + 1, i + 1), quadrat(n + 1, -i - 1)]).flat()] },
+  { id: 'balken', je: 3, fest: 3, satz: 'Drei Reihen mit je x Platten liegen übereinander, dazu kommt am Ende ein Stapel aus drei Platten.', bild: (n) => reihe(n + 1, (i) => reihe(3, (j) => quadrat(i, j))).flat() },
 ];
 
 export const m07mus01 = familie('M07-MUS-01', 'RS-M7-LB4', 7, [
@@ -171,10 +178,11 @@ export const m07mus01 = familie('M07-MUS-01', 'RS-M7-LB4', 7, [
     'ungleichung-zum-text': (r) => {
       const hoechstens = r.bool();
       const [g, k] = ziehe(r, (t) => [t.int(4, 15), t.int(2, 9)] as const, ([p, q]) => p !== q);
-      const b = g + k * r.int(4, 9) + r.int(0, k - 1);
+      // Der Randwert wird von einer ganzen Zahl x genau erreicht: Nur so unterscheiden sich „≤“ und „<“ in den Lösungen.
+      const b = g + k * r.int(4, 9);
       const [rel, um, streng] = hoechstens ? ['\\leq', '\\geq', '<'] : ['\\geq', '\\leq', '>'];
       const text = hoechstens
-        ? `Sara nimmt ${b} € mit auf die Kirmes. Der Eintritt kostet ${g} €, jede Fahrt ${k} €. Sie fährt x-mal und kann dabei nicht mehr ausgeben, als sie mitgenommen hat.`
+        ? `Sara nimmt ${b} € mit auf das Volksfest. Der Eintritt kostet ${g} €, jede Fahrt ${k} €. Sie fährt x-mal und kann dabei nicht mehr ausgeben, als sie mitgenommen hat.`
         : `Die Klasse 7a braucht für einen Ausflug mindestens ${b} €. In der Kasse sind schon ${g} €. Mit jedem verkauften Kuchen kommen ${k} € dazu. Sie verkauft x Kuchen.`;
       return {
         params: { hoechstens, g, k, b },
@@ -200,7 +208,12 @@ export const m07mus01 = familie('M07-MUS-01', 'RS-M7-LB4', 7, [
     'term-zum-plattenmuster': (r) => {
       const p = r.pick(PLATTEN);
       const richtig = p.fest === p.je && r.bool() ? `${p.je}(x + 1)` : lin(p.je, p.fest);
-      const falsch = p.id === 'rahmen' ? [lin(4, 0), lin(4, 8), lin(1, 7)] : r.bool() ? [lin(p.je + 1, 0), lin(1, p.je), lin(p.je, 0)] : [`${p.je}(x + 1)`, lin(p.je + 1, 0), lin(p.je, -1)];
+      // Jede falsche Antwort weicht spätestens in Figur 3 von der richtigen Anzahl ab; umgeformte richtige Terme sind ausgeschlossen.
+      const anzahl = (je: number, fest: number): string => [1, 2, 3].map((x) => je * x + fest).join();
+      const kandidaten: readonly (readonly [string, number, number])[] = [
+        [lin(p.je, 0), p.je, 0], [lin(p.je + 1, 0), p.je + 1, 0], [lin(1, p.je + p.fest - 1), 1, p.je + p.fest - 1], [`${p.je}(x + 1)`, p.je, p.je], [lin(p.je, p.fest + p.je), p.je, p.fest + p.je], [lin(p.je, -1), p.je, -1],
+      ];
+      const falsch = waehle(r, kandidaten.filter(([, a, b]) => anzahl(a, b) !== anzahl(p.je, p.fest)), 3).map(([t]) => t);
       return {
         params: { muster: p.id, je: p.je, fest: p.fest },
         text: 'Du siehst die Figuren 1, 2 und 3 eines Plattenmusters. Welcher Term gibt die Anzahl der Platten in Figur x an?',

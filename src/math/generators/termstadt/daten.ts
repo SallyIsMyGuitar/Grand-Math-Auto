@@ -177,6 +177,12 @@ const STICHPROBEN: readonly { frage: string; gut: string; schlecht: readonly str
   { frage: 'Ein Betrieb will prüfen, wie viele der 10 000 Schrauben eines Tages fehlerhaft sind.', gut: '200 Schrauben, über den ganzen Tag zufällig entnommen', schlecht: ['die ersten 200 Schrauben am Morgen', '200 Schrauben von einer einzigen Maschine', '5 Schrauben, die auffällig glänzen'], grund: 'Die Auswahl ist zufällig, groß genug und über den Tag verteilt.' },
   { frage: 'Eine Zeitung will wissen, welche Sportart in der Region am beliebtesten ist.', gut: '800 zufällig ausgewählte Personen aus der ganzen Region', schlecht: ['800 Personen im Fußballstadion', 'alle Mitglieder des Schwimmvereins', '800 Personen vor der Eissporthalle'], grund: 'Die Befragten sind nicht schon wegen einer Sportart am Ort.' },
   { frage: 'Der Elternbeirat möchte wissen, wie lange der Schulweg an der Schule dauert.', gut: 'aus jeder Jahrgangsstufe gleich viele ausgeloste Jugendliche', schlecht: ['alle, die mit dem Zug kommen', 'die 20, die morgens als Erste da sind', 'alle, die in derselben Straße wohnen'], grund: 'Jugendliche mit kurzen und langen Wegen haben die gleiche Chance.' },
+  { frage: 'Ein Schwimmbad will wissen, wie zufrieden seine Gäste sind.', gut: 'an verschiedenen Tagen und Uhrzeiten jeder 20. Gast', schlecht: ['alle Gäste mit Jahreskarte', '50 Gäste an einem einzigen Vormittag', 'alle, die sich an der Kasse beschweren'], grund: 'Die Auswahl hängt nicht von der Meinung ab und verteilt sich auf viele Zeiten.' },
+  { frage: 'Ein Obsthof will den Anteil fauler Äpfel in 80 vollen Kisten schätzen.', gut: 'aus jeder Kiste 5 zufällig gezogene Äpfel', schlecht: ['alle Äpfel aus der obersten Kiste', 'aus jeder Kiste die 5 schönsten Äpfel', '10 Äpfel, die auf dem Boden liegen'], grund: 'Jede Kiste ist vertreten und der Zufall entscheidet.' },
+  { frage: 'Eine Gemeinde fragt, ob ein neuer Spielplatz gebaut werden soll.', gut: '300 ausgeloste Personen aller Altersgruppen', schlecht: ['300 Eltern vor dem Kindergarten', 'alle Mitglieder des Seniorenclubs', 'die Kinder auf dem alten Spielplatz'], grund: 'Alle Altersgruppen haben die gleiche Chance, befragt zu werden.' },
+  { frage: 'Die Schülerzeitung will wissen, wie viel Zeit Jugendliche der Schule am Handy verbringen.', gut: '100 ausgeloste Jugendliche der ganzen Schule', schlecht: ['alle Mitglieder der Computer-AG', '100 Personen, die auf eine Online-Umfrage antworten', 'nur die Klassen der Jahrgangsstufe 5'], grund: 'Alle Jugendlichen der Schule haben die gleiche Chance, ausgelost zu werden.' },
+  { frage: 'Ein Radiosender will die beliebteste Musikrichtung in Bayern ermitteln.', gut: '1000 zufällig ausgewählte Personen aus ganz Bayern', schlecht: ['1000 Personen auf einem Rockkonzert', 'alle, die beim Sender anrufen', 'alle Mitglieder einer Blaskapelle'], grund: 'Die Befragten wurden nicht wegen einer Musikrichtung ausgewählt.' },
+  { frage: 'Eine Bäckerei will das mittlere Gewicht ihrer 2000 Semmeln prüfen.', gut: '100 Semmeln, zufällig aus allen Blechen entnommen', schlecht: ['alle Semmeln vom ersten Blech', 'die 100 größten Semmeln', '3 Semmeln aus der Auslage'], grund: 'Alle Bleche kommen vor und die Größe spielt bei der Auswahl keine Rolle.' },
 ];
 
 function stichprobe(rand: RandomSource): ZwDraft {
@@ -197,6 +203,13 @@ const STICHPROBE_WAHR: readonly Aussage[] = [
   ['Eine zufällige Auswahl hilft, dass keine Gruppe bevorzugt wird.', 'Jede Person hat die gleiche Chance.'],
   ['Aus einer repräsentativen Stichprobe kann man auf die Gesamtheit schließen.', 'Dafür wird sie erhoben.'],
   ['Eine sehr kleine Stichprobe kann ein falsches Bild ergeben.', 'Einzelne ungewöhnliche Antworten fallen stark ins Gewicht.'],
+  ['Auch eine große Stichprobe kann ein falsches Bild ergeben.', 'Zum Beispiel, wenn nur eine bestimmte Gruppe befragt wird.'],
+  ['Alle Personen der Gesamtheit sollen die gleiche Chance haben, ausgewählt zu werden.', 'Dann wird keine Gruppe bevorzugt.'],
+  ['Wer nur im Stadion fragt, bekommt zum Thema Sport ein verzerrtes Ergebnis.', 'Dort trifft man vor allem Sportfans.'],
+  ['Eine Stichprobe ist ein Teil der Gesamtheit.', 'Es werden nicht alle befragt oder geprüft.'],
+  ['Zwei Stichproben aus derselben Gesamtheit können verschiedene Ergebnisse liefern.', 'Durch den Zufall werden andere Personen ausgewählt.'],
+  ['Das Ergebnis einer Stichprobe ist eine Schätzung für die Gesamtheit.', 'Den genauen Wert kennt man erst, wenn alle befragt sind.'],
+  ['Bei freiwilligen Umfragen im Internet sind oft nicht alle Gruppen passend vertreten.', 'Manche Gruppen nehmen seltener teil.'],
 ];
 const STICHPROBE_FALSCH: readonly Aussage[] = [
   ['Eine Stichprobe ist immer repräsentativ, wenn sie groß genug ist.', 'Auch eine große Stichprobe kann eine Gruppe bevorzugen.'],
@@ -273,6 +286,11 @@ const TRICK_WAHR: readonly Aussage[] = [
   ['Fehlt die Beschriftung der Achsen, kann man die Werte nicht prüfen.', 'Ohne Skala sind keine Werte ablesbar.'],
   ['Werden Bilder in Höhe und Breite verdoppelt, wirkt der Wert viermal so groß.', 'Der Flächeninhalt wird viermal so groß.'],
   ['Zeigt ein Diagramm nur einen kleinen Zeitraum, kann der Eindruck täuschen.', 'Der längere Verlauf kann ganz anders aussehen.'],
+  ['Wird die Hochachse stark gestaucht, wirkt eine Kurve flacher.', 'Große Änderungen sehen dann klein aus.'],
+  ['Auch ein Diagramm mit richtigen Zahlen kann einen falschen Eindruck vermitteln.', 'Entscheidend ist auch die Darstellung.'],
+  ['Zwei Diagramme mit denselben Daten können sehr verschieden wirken.', 'Der Eindruck hängt von der Einteilung der Achsen ab.'],
+  ['Schräg von vorn gezeichnete Kreisdiagramme können Anteile verzerren.', 'Vordere Teile wirken größer als gleich große hintere Teile.'],
+  ['Fehlt die Angabe, wie viele Personen befragt wurden, ist das Diagramm schwer zu beurteilen.', '50 % können 5 von 10 oder 500 von 1000 Personen sein.'],
 ];
 const TRICK_FALSCH: readonly Aussage[] = [
   ['Ein Diagramm mit genauen Zahlen kann nie täuschen.', 'Auch mit richtigen Zahlen kann die Darstellung täuschen.'],

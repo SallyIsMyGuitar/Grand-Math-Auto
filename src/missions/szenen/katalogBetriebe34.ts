@@ -2,6 +2,7 @@
 // der Jahrgangsstufen 5/6 und eine der Jahrgangsstufen 7/8) und `katalogWurzelburg.ts` (NW-E1: nur Jahrgangsstufen 7 bis 9).
 // Zahlen, Antwortform und Rechenweg kommen unverändert aus den Generatorfamilien; nur der Sachtext gehört zum Ort.
 // Texte und Zusammenstellung abgenommen (AW-F1).
+// Die Einheiten der Durchsicht M07 bis M09 (ab-schneiderei) sind noch nicht fachlich freigegeben.
 import { dreisatz, ganzzahl, kombinieren, massstab, rechnen, vz } from './bausteine';
 import type { Szene } from './einkleidung';
 import { arbeitszeit, gewicht, inhalt, preis, satz } from './katalog';
@@ -39,7 +40,7 @@ const ACHSENBURG: Readonly<Record<string, Szene>> = {
     }),
     'M08-FKT-01': satz('Zu jeder Kinokarte gehört genau ein Platz. So erklärt Frau Spule, was eine Funktion ist.', 'In der Vorschau läuft ein Rätsel zu Funktionen.'),
   }),
-  'ab-schneiderei': mit('markt-stoffe', 'Schneiderei', 'M05-GEO-02', { 'M08-DRE-01': satz('Herr Saum schneidet dreieckige Halstücher zu.', 'Auf einem Schnittmuster ist ein Dreieck eingezeichnet.') }),
+  'ab-schneiderei': mit('markt-stoffe', 'Schneiderei', 'M05-GEO-02', { 'M08-DRE-01': inEinheit('dm', 'Herr Saum schneidet dreieckige Halstücher zu.', 'Auf einem Schnittmuster ist ein Dreieck eingezeichnet.') }),
   'ab-toepferei': szene('Töpferei', {
     'M05-GRO-05': dreisatz([
       gewicht('Klumpen Ton', 'Klumpen Ton', 'ein Klumpen Ton', 'einen Klumpen Ton', [1, 12]),

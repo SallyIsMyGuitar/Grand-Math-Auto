@@ -104,15 +104,21 @@ function negativerExponent(rand: RandomSource): ZwDraft {
 
 function nichtDefiniert(rand: RandomSource): ZwDraft {
   const [a, b, c] = waehle(rand, [2, 3, 4, 5, 6, 7, 8, 9], 3) as [number, number, number];
+  // Die Basis null lässt nur positive Exponenten zu: Auch 0 hoch −n ist nicht definiert (Division durch null).
+  const n = rand.int(0, 2) === 0 ? 0 : rand.int(1, 12);
+  const richtig = pot(0, n === 0 ? 0 : -n);
   const falsch = [`0^{${a}}`, pot(-b, 0), pot(c, -rand.int(1, 3))];
   return {
     variant: 'nicht-definiert',
-    params: { falsch },
+    params: { n: n === 0 ? 0 : -n, falsch },
     prompt: 'Wähle aus: Welcher Term ist nicht definiert?',
-    antwort: { art: 'auswahl', optionen: optionen('0^{0}', falsch, { richtig: '0^{0}', falsch }) },
-    hint1: tip('Die Regel „Exponent null ergibt 1“ gilt nur für eine Basis, die nicht null ist.'),
-    hint2: tip('Prüfe bei jedem Term: Sind Basis und Exponent beide null?'),
-    solution: [schritt('Nicht definiert ist:', '0^{0}'), schritt('Die anderen Terme haben einen Wert:', `${falsch[0]} = 0,\\quad ${falsch[1]} = 1,\\quad ${falsch[2]} = \\tfrac{1}{${falsch[2]!.replace('-', '')}}`)],
+    antwort: { art: 'auswahl', optionen: optionen(richtig, falsch, { richtig, falsch }) },
+    hint1: tip('Die Regeln für den Exponenten null und für negative Exponenten gelten nur für eine Basis, die nicht null ist.'),
+    hint2: tip('Suche die Terme mit der Basis 0. Dort muss der Exponent positiv sein.'),
+    solution: [
+      ...(n > 0 ? [satz(`Ein negativer Exponent bedeutet: Kehrwert bilden. Hier müsste man durch 0 dividieren. Das geht nicht.`)] : [satz('Für die Basis 0 ist der Exponent 0 nicht erlaubt.')]),
+      schritt('Nicht definiert ist:', richtig), schritt('Die anderen Terme haben einen Wert:', `${falsch[0]} = 0,\\quad ${falsch[1]} = 1,\\quad ${falsch[2]} = \\tfrac{1}{${falsch[2]!.replace('-', '')}}`),
+    ],
   };
 }
 

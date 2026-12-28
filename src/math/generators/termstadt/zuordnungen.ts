@@ -67,12 +67,25 @@ function grundwert(rand: RandomSource, mehr: boolean): ZwDraft {
   };
 }
 
+/** Waren mit glaubhaften Preisen ohne Mehrwertsteuer in Euro. */
+const WAREN_19: readonly (readonly [string, readonly number[]])[] = [
+  ['Eine Lampe', [20, 30, 40, 50, 60, 80]],
+  ['Ein Spiel', [10, 20, 30, 40]],
+  ['Ein Werkzeugset', [30, 50, 60, 80, 100, 200]],
+  ['Ein Drucker', [70, 80, 90, 100, 200]],
+];
+const WAREN_7: readonly (readonly [string, readonly number[]])[] = [
+  ['Ein Buch', [10, 20, 30]],
+  ['Ein Einkauf mit Lebensmitteln', [20, 30, 40, 50, 60, 70, 80, 90, 100]],
+  ['Ein Blumenstrauß', [10, 20, 30, 40]],
+];
+
 function ohneMwst(rand: RandomSource): ZwDraft {
   const satz19 = rand.bool();
   const p = satz19 ? 19 : 7;
-  const netto = satz19 ? rand.pick([10, 20, 30, 40, 50, 60, 100, 200, 300]) : rand.pick([10, 20, 30, 40, 50, 100, 200]);
+  const [ding, preise] = rand.pick(satz19 ? WAREN_19 : WAREN_7);
+  const netto = rand.pick(preise);
   const brutto = r(netto * (100 + p), 100);
-  const ding = satz19 ? rand.pick(['Eine Lampe', 'Ein Spiel', 'Ein Werkzeugset', 'Ein Ball']) : rand.pick(['Ein Buch', 'Ein Einkauf mit Lebensmitteln', 'Ein Blumenstrauß']);
   return {
     variant: 'ohne-mehrwertsteuer',
     params: { netto, p, ding, einheit: '€' },
@@ -112,11 +125,14 @@ function zweimal(rand: RandomSource): ZwDraft {
 // ---------------------------------------------------------------------------------------------------------------------
 // Herr Zins
 
+/** Übliche Zinssätze für Spareinlagen in Prozent. */
+const ZINSSAETZE: readonly Rational[] = [r(1, 2), r(1), r(3, 2), r(2), r(5, 2), r(3), r(7, 2), r(4)];
+
 /** Kapital in Euro und Zinssatz als Bruch mit ganzzahligen Jahreszinsen. */
 function anlage(rand: RandomSource): { k: number; p: Rational; z: number } {
   for (;;) {
-    const k = rand.pick([200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2400, 3000, 4000, 5000, 8000]);
-    const p = rand.pick([r(1), r(2), r(3), r(4), r(5), r(3, 2), r(5, 2), r(1, 2), r(7, 2)]);
+    const k = 100 * rand.pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30, 32, 35, 36, 40, 45, 50, 60, 70, 80, 90]);
+    const p = rand.pick(ZINSSAETZE);
     const z = (k * p.n) / (100 * p.d);
     if (Number.isInteger(z)) return { k, p, z };
   }
@@ -198,7 +214,9 @@ function endbetrag(rand: RandomSource): ZwDraft {
 function vergleich(rand: RandomSource): ZwDraft {
   for (;;) {
     const a = anlage(rand);
-    const p2 = rand.pick([r(1), r(2), r(3), r(4), r(5), r(3, 2), r(5, 2)]);
+    const p2 = rand.pick(ZINSSAETZE);
+    // Angebote verschiedener Banken liegen höchstens zwei Prozentpunkte auseinander.
+    if (Math.abs(a.p.n / a.p.d - p2.n / p2.d) > 2) continue;
     const z2 = (a.k * p2.n) / (100 * p2.d);
     if (!Number.isInteger(z2) || z2 === a.z) continue;
     const diff = Math.abs(a.z - z2);
@@ -247,16 +265,26 @@ function tabelleErgaenzen(rand: RandomSource): ZwDraft {
 
 const JE_DESTO: readonly { text: string; art: 'direkt' | 'indirekt' | 'keine'; grund: string }[] = [
   { text: 'Anzahl gleich schneller Maler und Zeit für das Streichen einer Wand', art: 'indirekt', grund: 'Doppelt so viele Maler brauchen die Hälfte der Zeit.' },
-  { text: 'Anzahl der Tiere und Anzahl der Tage, für die ein Futtervorrat reicht', art: 'indirekt', grund: 'Bei doppelt so vielen Tieren reicht das Futter halb so lange.' },
+  { text: 'Anzahl der Tiere und Anzahl der Tage, für die ein Futtervorrat bei gleichem Bedarf je Tier reicht', art: 'indirekt', grund: 'Bei doppelt so vielen Tieren reicht das Futter halb so lange.' },
   { text: 'gleichbleibende Geschwindigkeit und Fahrzeit für dieselbe Strecke', art: 'indirekt', grund: 'Bei doppelter Geschwindigkeit halbiert sich die Fahrzeit.' },
   { text: 'Anzahl der Personen und Anteil je Person bei einem festen Gewinn', art: 'indirekt', grund: 'Doppelt so viele Personen bekommen je die Hälfte.' },
   { text: 'Länge und Breite von Rechtecken mit gleichem Flächeninhalt', art: 'indirekt', grund: 'Das Produkt aus Länge und Breite bleibt gleich.' },
   { text: 'Anzahl gleicher Pumpen und Zeit zum Leeren eines Beckens', art: 'indirekt', grund: 'Dreimal so viele Pumpen brauchen ein Drittel der Zeit.' },
+  { text: 'Fassungsvermögen gleicher Kisten und Anzahl der Kisten für dieselbe Menge Äpfel', art: 'indirekt', grund: 'Passt in jede Kiste doppelt so viel, braucht man halb so viele Kisten.' },
+  { text: 'gelesene Seiten je Tag und Anzahl der Tage für dasselbe Buch', art: 'indirekt', grund: 'Wer jeden Tag doppelt so viele Seiten liest, braucht halb so viele Tage.' },
+  { text: 'Länge gleich langer Stücke und Anzahl der Stücke aus einem ganz aufgeteilten Seil', art: 'indirekt', grund: 'Sind die Stücke doppelt so lang, erhält man halb so viele.' },
+  { text: 'Anzahl der Reihen und Anzahl der Stühle je Reihe bei gleich vielen Stühlen insgesamt', art: 'indirekt', grund: 'Bei doppelt so vielen Reihen steht in jeder Reihe die Hälfte der Stühle.' },
+  { text: 'täglicher Verbrauch und Anzahl der Tage, für die eine Tankfüllung Heizöl reicht', art: 'indirekt', grund: 'Bei doppeltem Verbrauch reicht die Füllung halb so lange.' },
+  { text: 'Preis für einen Liter Saft und Saftmenge, die man für 12 € bekommt', art: 'indirekt', grund: 'Beim doppelten Literpreis bekommt man die Hälfte der Menge.' },
+  { text: 'Anzahl gleich schneller Drucker und Zeit für denselben Druckauftrag', art: 'indirekt', grund: 'Doppelt so viele Drucker brauchen die Hälfte der Zeit.' },
+  { text: 'Anzahl der Mitfahrenden und Fahrtkosten je Person bei festem Gesamtpreis', art: 'indirekt', grund: 'Teilen sich doppelt so viele Personen den Preis, zahlt jede die Hälfte.' },
   { text: 'Anzahl gleicher Hefte und Gesamtpreis ohne Rabatt', art: 'direkt', grund: 'Doppelt so viele Hefte kosten doppelt so viel.' },
   { text: 'Fahrzeit und Weg bei gleichbleibender Geschwindigkeit', art: 'direkt', grund: 'In der doppelten Zeit schafft man den doppelten Weg.' },
   { text: 'Masse und Preis bei Äpfeln ohne Mengenrabatt', art: 'direkt', grund: 'Die doppelte Masse kostet doppelt so viel.' },
   { text: 'Seitenlänge und Umfang eines Quadrats', art: 'direkt', grund: 'Bei doppelter Seitenlänge verdoppelt sich der Umfang.' },
   { text: 'Benzinmenge und Reichweite bei gleichem Verbrauch', art: 'direkt', grund: 'Mit der doppelten Menge kommt man doppelt so weit.' },
+  { text: 'Anzahl der Tage und verbrauchtes Futter bei gleichem Tagesbedarf', art: 'direkt', grund: 'In doppelt so vielen Tagen wird doppelt so viel Futter verbraucht.' },
+  { text: 'Radius und Durchmesser eines Kreises', art: 'direkt', grund: 'Beim doppelten Radius verdoppelt sich der Durchmesser.' },
   { text: 'Alter und Körpergröße eines Kindes', art: 'keine', grund: 'Ein doppelt so altes Kind ist nicht doppelt so groß und nicht halb so groß.' },
   { text: 'Fahrstrecke und Taxipreis mit Grundgebühr', art: 'keine', grund: 'Wegen der Grundgebühr kostet die doppelte Strecke nicht doppelt so viel.' },
   { text: 'Uhrzeit und Temperatur an einem Tag', art: 'keine', grund: 'Es gibt keine gleichbleibende Beziehung zwischen den Werten.' },
@@ -370,22 +398,22 @@ interface Sach {
 }
 
 const SACH: readonly Sach[] = [
-  { id: 'pumpen', einheit: 'Stunden', ding: (n) => (n === 1 ? '1 Pumpe' : `${n} Pumpen`), text: (a, b, c) => `${a === 1 ? 'Eine Pumpe braucht' : `${a} gleiche Pumpen brauchen`} ${b} Stunden, um ein Becken zu leeren. Berechne, wie lange ${c} solche Pumpen brauchen.`, antwort: (c, d) => `${c} Pumpen brauchen ${d} Stunden.` },
-  { id: 'futter', einheit: 'Tage', ding: (n) => `${n} Pferde`, text: (a, b, c) => `Ein Heuvorrat reicht für ${a} Pferde ${b} Tage. Berechne, wie viele Tage er für ${c} Pferde reicht.`, antwort: (c, d) => `Für ${c} Pferde reicht der Vorrat ${d} Tage.` },
-  { id: 'fliesen', einheit: 'Stunden', ding: (n) => (n === 1 ? '1 Person' : `${n} Personen`), text: (a, b, c) => `${a} Personen brauchen für das Schmücken der Turnhalle ${b} Stunden. Berechne, wie lange ${c} Personen bei gleichem Tempo brauchen.`, antwort: (c, d) => `${c} Personen brauchen ${d} Stunden.` },
+  { id: 'pumpen', einheit: 'Stunden', ding: (n) => (n === 1 ? '1 Pumpe' : `${n} Pumpen`), text: (a, b, c) => `${a === 1 ? 'Eine Pumpe braucht' : `${a} gleiche Pumpen brauchen`} ${b} Stunden, um ein Becken zu leeren. Berechne, wie viele Stunden ${c} solche Pumpen brauchen.`, antwort: (c, d) => `${c} Pumpen brauchen ${d} Stunden.` },
+  { id: 'futter', einheit: 'Tage', ding: (n) => `${n} Pferde`, text: (a, b, c) => `Ein Heuvorrat reicht für ${a} Pferde ${b} Tage. Jedes Pferd frisst täglich gleich viel. Berechne, wie viele Tage er für ${c} Pferde reicht.`, antwort: (c, d) => `Für ${c} Pferde reicht der Vorrat ${d} Tage.` },
+  { id: 'fliesen', einheit: 'Stunden', ding: (n) => (n === 1 ? '1 Person' : `${n} Personen`), text: (a, b, c) => `${a} Personen brauchen für das Schmücken der Turnhalle ${b} Stunden. Alle arbeiten gleich schnell. Berechne, wie viele Stunden ${c} Personen brauchen.`, antwort: (c, d) => `${c} Personen brauchen ${d} Stunden.` },
   { id: 'reihen', einheit: 'Stühle', ding: (n) => (n === 1 ? '1 Reihe' : `${n} Reihen`), text: (a, b, c) => `Alle Stühle in der Aula stehen in ${a} Reihen mit je ${b} Stühlen. Sie sollen in ${c} gleich lange Reihen umgestellt werden. Berechne die Anzahl der Stühle je Reihe.`, antwort: (c, d) => `In jeder der ${c} Reihen stehen ${d} Stühle.` },
-  { id: 'geschwindigkeit', einheit: 'min', ding: (n) => `${n} km/h`, text: (a, b, c) => `Mit ${a} km/h dauert eine Radstrecke ${b} min. Berechne, wie viele Minuten sie mit ${c} km/h dauert.`, antwort: (c, d) => `Mit ${c} km/h dauert die Strecke ${d} min.` },
+  { id: 'geschwindigkeit', einheit: 'min', ding: (n) => `${n} km/h`, text: (a, b, c) => `Mit gleichbleibend ${a} km/h dauert eine Radstrecke ${b} min. Berechne, wie viele Minuten sie mit gleichbleibend ${c} km/h dauert.`, antwort: (c, d) => `Mit ${c} km/h dauert die Strecke ${d} min.` },
 ];
 
 function sachWerte(rand: RandomSource, s: Sach, vielfach: boolean): [number, number, number, number] {
   for (;;) {
     const a = s.id === 'geschwindigkeit' ? rand.pick([10, 12, 15, 18, 20, 24]) : rand.int(2, 12);
-    const b = s.id === 'geschwindigkeit' ? rand.pick([20, 24, 30, 36, 40, 45, 60]) : rand.int(4, s.id === 'reihen' ? 24 : s.id === 'fliesen' ? 12 : 30);
+    const b = s.id === 'geschwindigkeit' ? rand.pick([20, 24, 30, 36, 40, 45, 60]) : rand.int(4, s.id === 'reihen' ? 24 : s.id === 'fliesen' ? 8 : 30);
     const c = s.id === 'geschwindigkeit' ? rand.pick([10, 12, 15, 18, 20, 24]) : rand.int(2, 15);
     // c = b hieße: Die Antwort a steht schon in der Aufgabe (AT-E2).
     if (a === c || b === c || (a * b) % c !== 0) continue;
     const d = (a * b) / c;
-    if (d < 2 || d > 90 || (s.id === 'pumpen' && d > 40) || (s.id === 'fliesen' && d > 12)) continue;
+    if (d < 2 || d > 90 || (s.id === 'pumpen' && d > 40) || (s.id === 'fliesen' && (d > 8 || a * b > 48))) continue;
     const glatt = c % a === 0 || a % c === 0;
     if (glatt === vielfach) return [a, b, c, d];
   }
@@ -436,7 +464,7 @@ function restaufgabe(rand: RandomSource): ZwDraft {
     return {
       variant: 'rest-des-vorrats',
       params: { a, tage, vorbei, dazu, einheit: 'Tage' },
-      prompt: `Ein Futtervorrat reicht für ${a} Ziegen ${tage} Tage. Nach ${vorbei} Tagen ${dazu > 0 ? (dazu === 1 ? 'kommt eine Ziege dazu' : `kommen ${dazu} Ziegen dazu`) : dazu === -1 ? 'wird eine Ziege verkauft' : `werden ${-dazu} Ziegen verkauft`}. Berechne, wie viele Tage der Rest des Vorrats noch reicht.`,
+      prompt: `Ein Futtervorrat reicht für ${a} Ziegen ${tage} Tage. Jede Ziege frisst täglich gleich viel. Nach ${vorbei} Tagen ${dazu > 0 ? (dazu === 1 ? 'kommt eine Ziege dazu' : `kommen ${dazu} Ziegen dazu`) : dazu === -1 ? 'wird eine Ziege verkauft' : `werden ${-dazu} Ziegen verkauft`}. Berechne, wie viele Tage der Rest des Vorrats noch reicht.`,
       antwort: { art: 'zahl', wert: d },
       hint1: tip(`Überlege zuerst: Wie lange würde der Rest noch für ${a} Ziegen reichen?`),
       hint2: tip(`Für ${a} Ziegen wären es noch ${rest} Tage. Jetzt sind es ${c} Ziegen. Nutze die Produktgleichheit.`),
@@ -448,16 +476,17 @@ function restaufgabe(rand: RandomSource): ZwDraft {
 function kosten(rand: RandomSource): ZwDraft {
   for (;;) {
     const a = rand.pick([20, 24, 25, 30, 32, 36, 40]);
-    const b = rand.int(6, 18);
+    const b = rand.int(8, 24);
     const krank = rand.pick([2, 4, 5, 6, 8, 10]);
     const c = a - krank;
-    if ((a * b) % c !== 0) continue;
+    // Eine Busmiete unter 300 € wäre unrealistisch.
+    if (a * b < 300 || (a * b) % c !== 0) continue;
     const mehr = (a * b) / c - b;
     if (mehr < 1 || mehr > 12) continue;
     return {
       variant: 'busfahrt',
       params: { a, b, krank, einheit: '€' },
-      prompt: `Für einen Ausflug wird ein Bus zum festen Preis gemietet. Bei ${a} Teilnehmenden zahlt jede Person ${b} €. ${krank} Personen sagen ab. Berechne, wie viel Euro jede verbleibende Person mehr zahlen muss.`,
+      prompt: `Für einen Ausflug wird ein Bus zum festen Preis gemietet. Alle zahlen gleich viel: Bei ${a} Teilnehmenden sind es ${b} € je Person. ${krank} Personen sagen ab. Berechne, wie viel Euro jede verbleibende Person mehr zahlen muss.`,
       antwort: { art: 'zahl', wert: mehr },
       hint1: tip('Der Gesamtpreis bleibt gleich. Berechne ihn zuerst.'),
       hint2: tip(`Jetzt teilen sich ${c} Personen den Preis:`, `${a} \\cdot ${b}\\text{ €} = ${a * b}\\text{ €}`),

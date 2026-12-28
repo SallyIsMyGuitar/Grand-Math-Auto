@@ -157,7 +157,8 @@ function grundstueck(rand: RandomSource): ZwDraft {
   const [a, b, c] = dreieck(rand, false);
   const [u, v] = [v2(a, b), v2(a, c)];
   const w = det(u, v);
-  const e = rand.pick([2, 10, 10, 20]);
+  // Glaubhafte Grundstücksgröße: 200 m² bis 3000 m².
+  const e = rand.pick([5, 10, 20].filter((k) => w * k * k >= 400 && w * k * k <= 6000));
   const wert = r(w * e * e, 2);
   return {
     variant: 'grundstueck',
