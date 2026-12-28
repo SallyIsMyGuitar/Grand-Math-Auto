@@ -24,9 +24,9 @@ function vorher(m: Spezialmission, schritt: number, id: string): string[] {
     for (const e of s.aufgaben?.pool ?? []) {
       if (!e.kern) continue;
       const a = kernaufgabe(e.kern, 'x');
-      t.push(a.prompt, a.hints[0]!.text);
+      t.push(a.prompt, a.hint1.text);
       if (e.kern === id) return t;
-      t.push(...a.hints.map((h) => h.text), ...a.solution.map((h) => h.text));
+      t.push(a.hint2.text, ...a.solution.map((h) => h.text));
     }
   }
   return t;
@@ -51,9 +51,9 @@ describe.each(['zahlenheim', 'termstadt', 'achsenburg', 'wurzelburg'])('Kernaufg
   it('vollständig, bewertbar und für jeden Seed gleich', () => {
     for (const { id } of missionen.flatMap(kerneVon)) {
       const t = kernaufgabe(id, 'a');
-      expect(t.hints, id).toHaveLength(2);
+      expect(t.hint1.text.length > 0 && t.hint2.text.length > 0, id).toBe(true);
       expect(t.solution.length, id).toBeGreaterThan(0);
-      expect(validateTaskAnswer(t, 'unsinn').state, id).toBe('invalid_input');
+      expect(validateTaskAnswer('unsinn', t).state, id).toBe('invalid_input');
       expect(kernaufgabe(id, 'b').prompt).toBe(t.prompt);
     }
   });
