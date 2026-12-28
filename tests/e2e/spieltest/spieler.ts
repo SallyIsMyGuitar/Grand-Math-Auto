@@ -384,9 +384,6 @@ export class Spieler {
       this.zeitPruefen();
       await this.teleport(p);
       if (await this.dialogOeffnen(id)) return s;
-      // Ohne Passanten muss es von jedem freien Platz gehen; sonst ist es ein Fehler im Spiel (vgl. lehrkraft-ansprechen.test.ts).
-      const l = await this.lage();
-      if (l.dialog === null) this.hinweis(`${id}: von ${s} öffnete sich kein Dialog.`);
     }
     throw new Error(`${id}: Dialog ließ sich von keiner Seite öffnen`);
   }
@@ -397,17 +394,20 @@ export class Spieler {
     await expect.poll(async () => (await this.lage()).dialog !== null, { timeout: 4000, intervals: [40] }).toBe(true).catch(() => undefined);
     const { dialog } = await this.lage();
     if (dialog === id) return true;
-    if (dialog !== null) await this.t('dialog-close').click();
-    else await this.fahrzeugVerlassen();
+    // Ohne nähere Person oder näheres Fahrzeug muss es von jedem freien Platz gehen (vgl. lehrkraft-ansprechen.test.ts).
+    if (dialog !== null) {
+      this.hinweis(`${id}: Taste L sprach die näher stehende Person ${dialog} an.`);
+      await this.t('dialog-close').click();
+    } else if (!(await this.fahrzeugVerlassen())) this.hinweis(`${id}: Taste L öffnete keinen Dialog.`);
     return false;
   }
   /** Beendet ein versehentlich bestiegenes Fahrzeug (Taste L steigt ein, wenn eines näher steht). */
-  private async fahrzeugVerlassen(): Promise<void> {
-    if ((await this.api<{ mode: string }>('snapshot')).mode === 'driving') {
-      this.hinweis('Taste L stieg in ein näher stehendes Fahrzeug ein; wieder ausgestiegen.');
-      await this.page.keyboard.press('KeyL');
-      await this.schritte(3);
-    }
+  private async fahrzeugVerlassen(): Promise<boolean> {
+    if ((await this.api<{ mode: string }>('snapshot')).mode !== 'driving') return false;
+    this.hinweis('Taste L stieg in ein näher stehendes Fahrzeug ein; wieder ausgestiegen.');
+    await this.page.keyboard.press('KeyL');
+    await this.schritte(3);
+    return true;
   }
 
   private ortVon(id: string): Punkt {
