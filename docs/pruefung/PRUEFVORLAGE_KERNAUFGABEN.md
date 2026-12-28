@@ -2,7 +2,7 @@
 
 **Status:** technisch geprüft, von KI-Agenten unabhängig nachgerechnet, **nicht fachlich freigegeben**. Die Freigabe erteilt der Game Director.
 
-Erzeugt mit `node scripts/geschichtenvorlage.mjs`; maßgeblich ist der Code. 70 Missionen, 96 Kernaufgaben.
+Erzeugt mit `node scripts/geschichtenvorlage.mjs <zieldatei>`; maßgeblich ist der Code. 70 Missionen, 96 Kernaufgaben.
 
 ## Zahlenheim
 

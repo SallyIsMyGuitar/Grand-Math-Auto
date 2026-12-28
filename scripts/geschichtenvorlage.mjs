@@ -1,12 +1,13 @@
 // QM-D1: erzeugt die Prüfvorlage aller Spezialmissionen und Geschichten mit ihren Kernaufgaben aus dem Quelltext.
-// Aufruf: node scripts/geschichtenvorlage.mjs [zieldatei]
+// Aufruf: node scripts/geschichtenvorlage.mjs <zieldatei>
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ziel = resolve(process.argv[2] ?? `${root}/docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md`);
+if (!process.argv[2]) throw new Error('Zieldatei fehlt: node scripts/geschichtenvorlage.mjs <zieldatei>');
+const ziel = resolve(process.argv[2]);
 const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
 
 const zeile = (z) => (z.formula ? `${z.text} $${z.formula}$` : z.text);
@@ -29,7 +30,7 @@ try {
     '',
     '**Status:** technisch geprüft, von KI-Agenten unabhängig nachgerechnet, **nicht fachlich freigegeben**. Die Freigabe erteilt der Game Director.',
     '',
-    `Erzeugt mit \`node scripts/geschichtenvorlage.mjs\`; maßgeblich ist der Code. ${ALLE_SPEZIALMISSIONEN.length} Missionen, ${Object.keys(KERNAUFGABEN).length} Kernaufgaben.`,
+    `Erzeugt mit \`node scripts/geschichtenvorlage.mjs <zieldatei>\`; maßgeblich ist der Code. ${ALLE_SPEZIALMISSIONEN.length} Missionen, ${Object.keys(KERNAUFGABEN).length} Kernaufgaben.`,
     '',
   ];
   let abschnitt = '';

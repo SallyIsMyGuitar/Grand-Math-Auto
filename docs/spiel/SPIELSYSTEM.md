@@ -135,7 +135,7 @@ Ziele erscheinen als temporäre Marken auf Minimap und Entdeckerkarte. Beim Erre
 ### 7.3a Kernaufgaben (QM-D1, 28.12.2026, fachliche Freigabe offen)
 - Jede der 56 Spezialmissionen und 14 Geschichten enthält mindestens eine Kernaufgabe: Die Spielerin oder der Spieler berechnet die Größe, von der die Handlung abhängt, mit den Zahlen aus dem Dialog. Dazu kommen Übungsaufgaben aus den Stufe-1-Familien.
 - Das Ergebnis nennt vorher niemand; Finale und Abenteuerbuch greifen es auf. Hinweise, Musterlösung und Belohnung wie bisher.
-- Quelle: `src/missions/kernaufgaben/`; Prüfvorlage `docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md`, neu erzeugen mit `node scripts/geschichtenvorlage.mjs`.
+- Quelle: `src/missions/kernaufgaben/`; Prüfvorlage `docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md`, neu erzeugen mit `node scripts/geschichtenvorlage.mjs <zieldatei>`.
 
 ### 7.4 Besondere Orte
 | Ort | Zugang |
