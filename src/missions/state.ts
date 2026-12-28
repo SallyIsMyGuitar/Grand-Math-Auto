@@ -5,6 +5,7 @@
 // active → idle (abandonMission, ohne Strafe), completed → idle (returnToWorld).
 
 import type { MathTask } from '../math/types';
+import { mitRueckmeldung } from '../math/rueckmeldung';
 import { validateTaskAnswer, type ValidationResult } from '../math/validation';
 import { entryMatches, minVernetzend } from './pool';
 import type { ActiveMission, HelpLevel, MissionDefinition, MissionState, MissionStatistics, TaskProgress } from './types';
@@ -133,7 +134,8 @@ export function submitAnswer(
     throw new Error('Nach der Musterlösung sind keine Antworten mehr zulässig (nur noch „Weiter“)');
   }
   const task = current.task;
-  const validation = validateTaskAnswer(input, task);
+  // Nur der Text einer falschen Antwort ändert sich (E1); gezählt wird weiterhin allein nach `state`.
+  const validation = mitRueckmeldung(input, task, validateTaskAnswer(input, task));
 
   const p = current.progress;
   const progress: TaskProgress =
