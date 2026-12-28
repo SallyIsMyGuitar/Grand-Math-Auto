@@ -2,11 +2,13 @@
 
 Schlanke Liste dessen, was am tatsächlichen Stand des Spiels noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
 
-Stand: 25.12.2026
+Stand: 28.12.2026
 
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
+| Mathematische Qualitätssicherung (QM-1) | Kernaufgaben und geänderte Texte der 70 Spezialmissionen und Geschichten, sechs neue Missionstitel, Titel und Beschreibungen der Aufträge, Rückmeldungen und geänderte Aufgaben fachlich freigeben | `docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md`, `docs/pruefung/UEBERSICHT_LEHRKRAEFTE.md`, `docs/pruefung/QUALITAETSBERICHT_2026-12-28.md` 9 |
+| Progression einzelner Aufträge (QM-1) | Entscheiden, ob einseitige Stufen (zum Beispiel Achsenburg Bruchmann, Komma, Zins, Pfeil, Zufall auf Stufe 3) weitere Aufgabenfamilien bekommen | `docs/pruefung/QUALITAETSBERICHT_2026-12-28.md` 9 |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `docs/mathe/CURRICULUM_SOURCES.md` |
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `docs/spiel/SPIELSYSTEM.md` |

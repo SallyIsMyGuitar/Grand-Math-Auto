@@ -38,7 +38,7 @@ interface MissionRecipe {
 ```
 
 - Rezept `frau-bruchmann-s1`: M06-FRAC-01 und M06-FRAC-02, jeweils Generatorniveau 1. Am Code gemessen (3000 Seeds): FRAC-01 Niveau 1 liefert 642, FRAC-02 Niveau 1 1781 verschiedene Aufgaben; ausreichend für den Großauftrag.
-- Aufgabenauswahl wie bisher ausgeglichen über die Pooleinträge (3 → 2:1, 5 → 3:2, 10 → 5:5, Reihenfolge zufällig), keine Dubletten über den Fingerprint, höchstens 20 Versuche je Aufgabe, deterministisch je Missionsseed.
+- Aufgabenauswahl wie bisher ausgeglichen über die Pooleinträge (3 → 2:1, 5 → 3:2, 10 → 5:5, Reihenfolge zufällig), keine Dubletten über Fingerprint und Rechenkern (QM-E3), höchstens 40 Versuche je Aufgabe, deterministisch je Missionsseed.
 - Aufgabenseed `<Missionsseed>#<Rezept-ID>#<Größe>#<Position>#<Versuch>`; Seedlimit aus dem kürzesten Generatorlimit neu berechnet.
 - Die Folgeprüfung vergleicht mit dem Rezept (Familie und Generatorniveau), nicht mit der Missionsstufe.
 - `ActiveMission` erhält `stage`; Rezept-ID steckt in `missionId`, Größe in `tasks.length`. MissionController: `getOffers(providerId)`, `accept(providerId, { recipeId?, size? })` (umgesetzt in MA-2, #43; Signatur gegenüber dem ersten Entwurf vereinfacht, damit HUD und P2.3-Tests unverändert bleiben).

@@ -102,18 +102,18 @@ Achsenburg hat 16 Lehrkräfte (N33): die acht aus Zahlenheim, die vier neuen aus
 | Lehrkraft | Herkunft | Spezialgebiet in Achsenburg | Kompetenzen (Hauptzuständigkeit) |
 |---|---|---|---|
 | Herr Winkel | Zahlenheim | Dreiecke: Existenz und Kongruenz | 2 (GW8-01, 03) |
-| Frau Zirkel | Termstadt | Dreieckskonstruktionen | 1 (GW8-02) |
-| Frau Raute | neu | Vierecke | 3 (GW8-04 bis 06) |
-| Frau Kubik | Zahlenheim | Schrägbilder von Prismen und Pyramiden | 1 (GW8-07) |
+| Frau Zirkel | Termstadt | Konstruktionen an Dreieck und Kreis | 1 (GW8-02) |
+| Frau Raute | neu | Vierecke und Winkel | 3 (GW8-04 bis 06) |
+| Frau Kubik | Zahlenheim | Schrägbilder und Oberflächen von Prismen und Pyramiden | 1 (GW8-07) |
 | Herr Ziffer | Zahlenheim | Potenzen in Produkten | 1 (GW8-08) |
 | Herr Unbekannt | Zahlenheim | Terme zusammenfassen, Gleichungen mit Produkten | 3 (GW8-09, 10, 17) |
 | Herr Binom | neu | Ausmultiplizieren, Ausklammern, binomische Formeln | 4 (GW8-11 bis 14) |
-| Frau Scheitel | neu | Extremwerte quadratischer Terme | 2 (GW8-15, 16) |
+| Frau Scheitel | neu | Extremwerte quadratischer Terme, binomische Formeln | 2 (GW8-15, 16) |
 | Frau Bruchmann | Zahlenheim | Bruchterme und Bruchgleichungen | 2 (GW8-18, 19) |
 | Frau Kehrwert | Termstadt | Funktionsbegriff | 1 (GW8-20) |
-| Herr Gerade | neu | Funktionen und Ursprungsgeraden | 4 (GW8-21 bis 24) |
+| Herr Gerade | neu | Funktionen und Geraden | 4 (GW8-21 bis 24) |
 | Frau Zufall | Zahlenheim | Zufallsexperimente, Vierfeldertafel, Baumdiagramm | 3 (GW8-25, 27, 28) |
-| Herr Komma | Zahlenheim | Relative Häufigkeit | 1 (GW8-26) |
+| Herr Komma | Zahlenheim | Relative Häufigkeit und Prozente | 1 (GW8-26) |
 | Frau Maß | Zahlenheim | kein neues Grundwissen 8 | 0 |
 | Herr Pfeil | Termstadt | kein neues Grundwissen 8 | 0 |
 | Herr Zins | Termstadt | kein neues Grundwissen 8 | 0 |
