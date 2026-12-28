@@ -15,18 +15,24 @@ const zehnHoch = (n: number): W => (n >= 0 ? br(10n ** BigInt(n)) : br(1n, 10n *
 /** Exponent e mit x = Faktor · 10^e. */
 const zehnerExponent = (x: W): W => { const e = bis(-30, 30).find((n) => gleich(x, zehnHoch(n))); if (e === undefined) throw new Error('keine Zehnerpotenz'); return br(e); };
 const optGleich: Regel = opt((o, k) => { const v = /[a-z]/.exec(k.f.replace(/\\[a-z]+/g, ''))![0]; return [2, 3, -5].every((x) => gleich(wert(o, { [v]: x }), wert(k.f, { [v]: x }))); });
-const PFEIL_WAHR = /^(?:Alle Verschiebungspfeile sind (?:gleich lang|gleich orientiert|parallel)|Die Menge aller zugehörigen Pfeile heißt Vektor|Ein einziger Verschiebungspfeil legt|Jeder Pfeil zeigt vom Urpunkt zum Bildpunkt)/;
+const PFEIL_WAHR = /^(?:Aus einem Punkt und seinem Bildpunkt erhält|Der Verschiebungspfeil eines Punktes hängt nicht von der Lage|Zu einem Vektor gehören unendlich|Zum Umkehren der Verschiebung braucht man gleich lange, entgegengesetzt|Zwei verschieden lange Pfeile gehören nie|Alle Verschiebungspfeile sind (?:gleich lang|gleich orientiert|parallel)|Die Menge aller zugehörigen Pfeile heißt Vektor|Ein einziger Verschiebungspfeil legt|Jeder Pfeil zeigt vom Urpunkt zum Bildpunkt)/;
 const PFEIL_FALSCH = /^(?:Die Verschiebungspfeile (?:schneiden|stehen immer senkrecht)|Ein Vektor besteht aus genau einem|Jeder Pfeil zeigt vom Bildpunkt|Man braucht drei|Punkte, die weiter weg|Zwei Verschiebungspfeile können entgegen)/;
-const SCHUB_WAHR = /^(?:Das Bild eines Kreises ist ein Kreis mit gleichem|Die Parallelverschiebung lässt sich mit einer zweiten|Ein Winkel und sein Bildwinkel haben das gleiche|Eine Gerade und ihre Bildgerade sind parallel|Eine Strecke und ihre Bildstrecke sind gleich|Es gibt keinen Fixpunkt, wenn|Geraden, die parallel zu den Verschiebungspfeilen|Urfigur und Bildfigur sind kongruent)/;
-const SCHUB_FALSCH = /^(?:Alle Geraden sind Fix|Bildwinkel sind doppelt|Der Umlaufsinn eines Dreiecks ändert|Die Bildfigur ist größer|Die Bildgerade steht senkrecht|Es gibt genau einen Fixpunkt|Parallele Geraden schneiden)/;
-const STICH_WAHR = /^(?:Aus einer repräsentativen|Eine repräsentative Stichprobe ist ein verkleinertes|Eine sehr kleine|Eine zufällige Auswahl)/;
+const SCHUB_WAHR = /^(?:Das Bild eines Kreises ist ein Kreis mit gleichem|Die Parallelverschiebung lässt sich mit einer zweiten|Ein Winkel und sein Bildwinkel haben das gleiche|Eine Gerade und ihre Bildgerade sind parallel|Eine Strecke und ihre Bildstrecke sind gleich|Der Umlaufsinn eines Dreiecks bleibt|Es gibt keinen Fixpunkt\.|Urfigur und Bildfigur haben den gleichen Flächeninhalt|Zueinander senkrechte Geraden sind auch nach|Geraden, die parallel zu den Verschiebungspfeilen|Urfigur und Bildfigur sind kongruent)/;
+const SCHUB_FALSCH = /^(?:Aus einem Rechteck kann ein Parallelogramm ohne|Der Umfang der Bildfigur ist kleiner|Eine Strecke steht nach der Verschiebung immer senkrecht|Verschiedene Punkte können denselben|Alle Geraden sind Fix|Bildwinkel sind doppelt|Der Umlaufsinn eines Dreiecks ändert|Die Bildfigur ist größer|Die Bildgerade steht senkrecht|Es gibt genau einen Fixpunkt|Parallele Geraden schneiden)/;
+/** Nur bei Pfeilen, die nicht die Länge 0 haben, gilt „kein Fixpunkt“ und „Umkehrpfeil verschieden“. */
+const echterSchub = (k: K): true => { if (!/länger als 0 cm/.test(k.p)) throw new Error('Nullverschiebung nicht ausgeschlossen'); return true; };
+const STICH_WAHR = /^(?:Alle Personen der Gesamtheit sollen die gleiche Chance|Auch eine große Stichprobe kann ein falsches|Bei freiwilligen Umfragen im Internet sind oft nicht|Das Ergebnis einer Stichprobe ist eine Schätzung|Eine Stichprobe ist ein Teil|Wer nur im Stadion fragt, bekommt|Zwei Stichproben aus derselben Gesamtheit können verschiedene|Aus einer repräsentativen|Eine repräsentative Stichprobe ist ein verkleinertes|Eine sehr kleine|Eine zufällige Auswahl)/;
 const STICH_FALSCH = /^(?:Am besten befragt|Der Ort der Befragung spielt keine|Eine Stichprobe ist immer|Für eine repräsentative|Wer freiwillig)/;
-const DIAG_WAHR = /^(?:Beginnt die Hochachse nicht|Fehlt die Beschriftung|Ungleiche Abstände|Werden Bilder in Höhe und Breite|Zeigt ein Diagramm nur)/;
+/** Repräsentativ: zufällig aus der ganzen Gesamtheit; verzerrt: nur eine bequeme oder besondere Teilgruppe. */
+const PROBE_WAHR = /über den ganzen Tag zufällig entnommen|zufällig aus allen Blechen|ausgeloste Jugendliche|ausgeloste Personen (?:aller Altersgruppen|aus dem Einwohnerverzeichnis)|zufällig ausgewählte Personen aus (?:der ganzen Region|ganz Bayern)|an verschiedenen Tagen und Uhrzeiten jeder|aus jeder Kiste \d+ zufällig/;
+const PROBE_FALSCH = /^(?:alle(?:,| )|nur |die (?:\d+|ersten|Kinder)|Jugendliche (?:bei einer|in der)|aus jeder Kiste die|\d+ (?:Eltern|Gäste|Personen (?:an der|auf einem|im|vor der)|Personen, die auf eine Online|Schrauben(?: von einer einzigen|, die)|Semmeln aus der Auslage|Äpfel, die auf dem Boden))/;
+const DIAG_WAHR = /^(?:Auch ein Diagramm mit richtigen Zahlen kann|Fehlt die Angabe, wie viele|Schräg von vorn gezeichnete|Wird die Hochachse stark gestaucht, wirkt eine Kurve flacher|Zwei Diagramme mit denselben Daten können|Beginnt die Hochachse nicht|Fehlt die Beschriftung|Ungleiche Abstände|Werden Bilder in Höhe und Breite|Zeigt ein Diagramm nur)/;
 const DIAG_FALSCH = /^(?:Bunte Säulen|Ein Diagramm mit genauen Zahlen kann nie|Eine steile Kurve bedeutet immer|Es ist egal|Je größer das Diagramm)/;
 /** Zuordnungen über ein Rechenmodell mit y(x); „keine“, wenn kein festes Gesetz oder ein anderer Zusammenhang besteht. */
 const MODELL: [RegExp, ((x: number) => number) | null][] = [
-  [/Anteil je Person bei einem festen Gewinn|Futtervorrat reicht|gleich schneller Maler|Pumpen und Zeit zum Leeren|Rechtecken mit gleichem Flächeninhalt|Fahrzeit für dieselbe Strecke/, (x) => 360 / x],
-  [/Hefte und Gesamtpreis ohne Rabatt|Reichweite bei gleichem Verbrauch|Weg bei gleichbleibender|Äpfeln ohne Mengenrabatt/, (x) => 3 * x], [/Umfang eines Quadrats/, (x) => 4 * x], [/Flächeninhalt eines Quadrats/, (x) => x * x], [/Taxipreis mit Grundgebühr/, (x) => 4 + 2 * x], [/Alter und Körpergröße|Uhrzeit und Temperatur/, null],
+  // Gesamtmenge fest: 360 Stück, Kilometer, Seiten, Euro …
+  [/Anteil je Person bei einem festen Gewinn|Futtervorrat bei gleichem Bedarf je Tier reicht|Fahrtkosten je Person bei festem Gesamtpreis|Stühle je Reihe bei gleich vielen Stühlen insgesamt|gleich schneller Drucker und Zeit für denselben|Kisten für dieselbe Menge|aus einem ganz aufgeteilten Seil|Saftmenge, die man für \d+ € bekommt|gelesene Seiten je Tag und Anzahl der Tage für dasselbe|täglicher Verbrauch und Anzahl der Tage|gleich schneller Maler|Pumpen und Zeit zum Leeren|Rechtecken mit gleichem Flächeninhalt|Fahrzeit für dieselbe Strecke/, (x) => 360 / x],
+  [/Hefte und Gesamtpreis ohne Rabatt|Reichweite bei gleichem Verbrauch|Weg bei gleichbleibender|Äpfeln ohne Mengenrabatt|verbrauchtes Futter bei gleichem Tagesbedarf/, (x) => 3 * x], [/Radius und Durchmesser/, (x) => 2 * x], [/Umfang eines Quadrats/, (x) => 4 * x], [/Flächeninhalt eines Quadrats/, (x) => x * x], [/Taxipreis mit Grundgebühr/, (x) => 4 + 2 * x], [/Alter und Körpergröße|Uhrzeit und Temperatur/, null],
 ];
 const zuordnungsArt = (s: string): 'direkt' | 'indirekt' | 'weder' => {
   const m = MODELL.find(([re]) => re.test(s));
@@ -104,7 +110,7 @@ const REGELN7: Regeln = {
     stapel: (k) => { const [n, d] = zahlenAus(k.p) as [W, W]; return mal(mal(n, d), zehnHoch(-4)); },
   },
   'M07-PAR-01': {
-    'aussage-pfeile': opt((o) => urteil(o, PFEIL_WAHR, PFEIL_FALSCH)), 'aussage-abbildung': opt((o) => urteil(o, SCHUB_WAHR, SCHUB_FALSCH)), 'aussage-falsch': opt((o) => !urteil(o, SCHUB_WAHR, SCHUB_FALSCH)),
+    'aussage-pfeile': opt((o, k) => echterSchub(k) && urteil(o, PFEIL_WAHR, PFEIL_FALSCH)), 'aussage-abbildung': opt((o, k) => echterSchub(k) && urteil(o, SCHUB_WAHR, SCHUB_FALSCH)), 'aussage-falsch': opt((o, k) => echterSchub(k) && !urteil(o, SCHUB_WAHR, SCHUB_FALSCH)),
     'punkt-schieben': (k) => { const p = punkte(k)[0]!; const r = (a: string, b: string): W => { const m = new RegExp(`um (\\d+) nach (${a}|${b})`).exec(k.p); return m ? (m[2] === a ? wert(m[1]!) : mal(br(-1), wert(m[1]!))) : br(0); }; return add(p, [r('rechts', 'links'), r('oben', 'unten')]); },
     bildwinkel: '180-a-b', bildrechteck: (k) => { const [a, b] = zahlenAus(k.p) as [W, W]; return /Umfang/.test(k.p) ? mal(br(2), plus(a, b)) : mal(a, b); }, 'parallelogramm-umfang': '2*(a+b)',
   },
@@ -144,7 +150,8 @@ const REGELN7: Regeln = {
     'sachproblem-bereich': opt((o, k) => { const gerade = /geradlinig|geraden Bahnlinie/.test(k.p); const rand = /mindestens|höchstens/.test(k.p); const innenBereich = gerade || /höchstens|weniger als/.test(k.p); return o === (gerade ? `Streifen ${rand ? 'mit den' : 'ohne die'} beiden Parallelen` : `Kreis${innenBereich ? 'inneres' : 'äußeres'} ${rand ? 'mit' : 'ohne'} Kreislinie`); }),
   },
   'M07-ORT-02': {
-    'gerade-und-kreis': opt((o, k) => { const [r, d] = zahlenAus(k.p) as [W, W]; return o === (gleich(r, d) ? 'Tangente' : kleiner(d, r) ? 'Sekante' : 'Passante'); }), 'umkreis-inkreis': opt((o, k) => (/Mittelsenkrechten/.test(o) && /Häusern|drei Eckpunkte|Umkreis/.test(k.p)) || (/Winkelhalbierenden/.test(o) && /möglichst großen Kreis|drei Straßen|Inkreis/.test(k.p))),
+    'gerade-und-kreis': opt((o, k) => { const [r, d] = zahlenAus(k.p) as [W, W]; return o === (gleich(r, d) ? 'Tangente' : kleiner(d, r) ? 'Sekante' : 'Passante'); }), // Gleich weit von drei Punkten: Mittelsenkrechten; gleich weit von drei Seiten: Winkelhalbierende.
+    'umkreis-inkreis': opt((o, k) => { const ecken = /drei Häusern gleich weit|drei Dörfern gleich weit|drei Eckpunkte|drei Punkte auf dem alten Rand|Umkreismittelpunkt/.test(k.p); const seitig = /möglichst groß|drei Straßen, die ein Dreieck|drei Seiten den gleichen Abstand|alle drei Wände berühren|Inkreismittelpunkt/.test(k.p); if (ecken === seitig) throw new Error('Lage nicht beurteilt'); return (ecken ? /Mittelsenkrechten der (?:Seiten|Verbindungsstrecken)$/ : /Winkelhalbierenden (?:der Innenwinkel|an den Kreuzungen)$/).test(o); }),
     'thaleskreis-winkel': [GESUCHT, (k) => minus(br(90), skizzenGrad(k)[0]!)], 'tangente-winkel': [GESUCHT, (k) => minus(br(90), skizzenGrad(k)[0]!)], 'sehne-mittelpunktswinkel': [GESUCHT, '180-2*a'], 'thaleskreis-radius': [GESUCHT, (k) => durch(minus(br(180), gradzahlen(k)[0]!), br(2))],
   },
   'M07-ALG-01': {
@@ -184,7 +191,7 @@ const REGELN7: Regeln = {
     'mittel-haeufigkeitstabelle': (k) => mittel(k.paare.flatMap(([x, h]) => Array.from({ length: num(h!) }, () => x!))),
   },
   'M07-DAT-02': {
-    'stichprobe-waehlen': opt((o) => /zufällig (?:entnommen|ausgewählte)|ausgeloste/.test(o)), 'stichprobe-aussage': opt((o) => urteil(o, STICH_WAHR, STICH_FALSCH)), 'diagramm-aussage': opt((o) => urteil(o, DIAG_WAHR, DIAG_FALSCH)),
+    'stichprobe-waehlen': opt((o) => urteil(o, PROBE_WAHR, PROBE_FALSCH)), 'stichprobe-aussage': opt((o) => urteil(o, STICH_WAHR, STICH_FALSCH)), 'diagramm-aussage': opt((o) => urteil(o, DIAG_WAHR, DIAG_FALSCH)),
     ausreisser: opt((o, k) => { const d = daten(k); const m = median(d); const a = mittel(d); if (!(num(a) > 1.3 * num(m))) throw new Error('kein Ausreißer'); return /^der Zentralwert/.test(o); }), 'gekuerzte-achse': '(b-c)/(a-c)', 'mittel-mit-neuem-wert': '(a*b+c)/(a+1)',
   },
   'M07-BEG-01': {
@@ -196,7 +203,7 @@ const REGELN7: Regeln = {
   },
   'M07-ERG-01': {
     'hyperbelast-erkennen': opt((_, _k, f) => { if (f?.kind !== 'zuordnungsgraph') throw new Error('Graph'); return f.graphen[0]!.verbindung === 'hyperbelast'; }),
-    'ortsbereich-zum-bild': opt((o, k) => { const s = k.skizze; if (s.kreise.some((x) => x.flaeche)) return /weniger weit von M/.test(o); const v = s.polygone[0]!.punkte.map((n) => pkt(s, n)); const xs = v.map((q) => q[0]); if (s.linien.some((l) => l.name === 'm')) { const [a, m] = [pkt(s, 'A'), linie(k, 'm')]; if (!nah(abstandGerade(a, m), abstandGerade(pkt(s, 'B'), m)) || !(a[0] > Math.min(...xs) && a[0] < Math.max(...xs))) throw new Error('falsche Halbebene'); return /näher am Punkt A/.test(o); } return /Geraden g höchstens/.test(o); }),
+    'ortsbereich-zum-bild': opt((o, k) => { const s = k.skizze; if (s.kreise.some((x) => x.flaeche)) return /weniger weit von M/.test(o); const v = s.polygone[0]!.punkte.map((n) => pkt(s, n)); const xs = v.map((q) => q[0]); if (s.linien.some((l) => l.name === 'm')) { const [a, b, m] = [pkt(s, 'A'), pkt(s, 'B'), linie(k, 'm')]; if (!nah(abstandGerade(a, m), abstandGerade(b, m)) || !nah(skalar(diff(a, b), diff(...m)), 0)) throw new Error('m ist nicht die Mittelsenkrechte'); const ys = v.map((q) => q[1]); const drin = (q: P): boolean => q[0] > Math.min(...xs) && q[0] < Math.max(...xs) && q[1] > Math.min(...ys) && q[1] < Math.max(...ys); if (drin(a) === drin(b)) throw new Error('Halbebene'); return o === (drin(a) ? 'Alle Punkte, die näher am Punkt A liegen als am Punkt B' : 'Alle Punkte, die näher am Punkt B liegen als am Punkt A'); } return /Geraden g höchstens/.test(o); }),
     'umkreis-inkreis-abstand': (k) => { const [a, b] = zahlenAus(k.p) as [W, W]; return /Umkreis/.test(k.p) ? plus(mal(br(2), a), b) : durch(mal(a, b), br(2)); },
     'punkt-im-ortsbereich': opt((o, k) => { const m = alsP(punkte(k)[0]!); const r = num(wert(k.m(/weniger als (\d+) cm/)[0]!)); const p = alsP(paar(o)); return (/^Die Gerade/.test(k.p) ? Math.abs(p[1] - m[1]) : abstand(p, m)) < r - 1e-9; }),
   },

@@ -8,8 +8,8 @@ import type { BaumKnoten } from '../../src/math/types';
 /** Seiten a, b, c und Winkel α, β, γ aus „a = 5 cm“ bzw. „α = 40°“ in Text und Formel. */
 const stuecke = (k: K): Record<string, number> => Object.fromEntries([...klar(`${k.p} ${k.f}`.replace(/\\alpha/g, 'α').replace(/\\beta/g, 'β').replace(/\\gamma/g, 'γ')).matchAll(/([abcαβγ]) = (\d+(?:,\d+)?)/g)].map((m) => [m[1]!, num(wert(m[2]!))]));
 const GEGENWINKEL: Record<string, string> = { a: 'α', b: 'β', c: 'γ' };
-/** Kongruenzsatz zu drei Stücken; bei SsW ist bekannt, dass a länger als b ist. */
-function kongruenzsatz(teile: readonly string[], aLaenger = false, seiten0: Record<string, number> = {}): string {
+/** Kongruenzsatz zu drei Stücken; SsW nur, wenn der Winkel der längeren Seite gegenüberliegt. */
+function kongruenzsatz(teile: readonly string[], seiten0: Record<string, number> = {}): string {
   const s = teile.filter((x) => 'abc'.includes(x));
   const w0 = teile.filter((x) => 'αβγ'.includes(x));
   if (s.length === 3) return 'SSS';
@@ -18,11 +18,47 @@ function kongruenzsatz(teile: readonly string[], aLaenger = false, seiten0: Reco
     const gegen = Object.keys(GEGENWINKEL).find((x) => GEGENWINKEL[x] === w0[0])!;
     if (!s.includes(gegen)) return 'SWS';
     const andere = s.find((x) => x !== gegen)!;
-    const laenger = aLaenger ? gegen === 'a' && andere === 'b' : seiten0[gegen] !== undefined && seiten0[gegen]! > seiten0[andere]!;
+    const laenger = seiten0[gegen] !== undefined && seiten0[gegen]! > seiten0[andere]!;
     return laenger ? 'SsW' : 'mehrdeutig';
   }
   return 'keiner';
 }
+/** Anzahl nicht kongruenter Dreiecke zu drei Maßen, durch Rechnung und nicht über den Satz bestimmt. */
+function dreieckszahl(s: Record<string, number>): number {
+  const [sn, wn] = [Object.keys(s).filter((x) => 'abc'.includes(x)), Object.keys(s).filter((x) => 'αβγ'.includes(x))];
+  const sin = (g: number): number => Math.sin((g * Math.PI) / 180);
+  if (sn.length + wn.length !== 3) throw new Error('nicht drei Stücke');
+  if (sn.length === 3) { const [x, y, z] = sn.map((n) => s[n]!).sort((p, q) => p - q) as [number, number, number]; return x + y > z ? 1 : 0; }
+  if (sn.length === 0) return wn.reduce((x, n) => x + s[n]!, 0) === 180 ? Infinity : 0;
+  if (sn.length === 1) return wn.reduce((x, n) => x + s[n]!, 0) < 180 ? 1 : 0;
+  const gegen = sn.find((n) => GEGENWINKEL[n] === wn[0]);
+  if (!gegen) return s[wn[0]!]! < 180 ? 1 : 0;
+  const [p, q, w0] = [s[gegen]!, s[sn.find((n) => n !== gegen)!]!, s[wn[0]!]!]; // Sinussatz: sin(zweiter Winkel) = q · sin(w0) / p
+  const v = (q * sin(w0)) / p;
+  if (v > 1 + 1e-9) return 0;
+  const x = (Math.asin(Math.min(1, v)) * 180) / Math.PI;
+  return new Set([x, 180 - x].filter((g) => w0 + g < 180 - 1e-6).map((g) => g.toFixed(6))).size;
+}
+const messe = (s: string): Record<string, number> => Object.fromEntries([...griechisch(klar(s)).matchAll(/([abcαβγ]) = (\d+(?:,\d+)?)/g)].map((m) => [m[1]!, num(wert(m[2]!))]));
+const satzZu = (k: K): string => { const s = messe(k.f); if (dreieckszahl(s) !== 1) throw new Error(`${dreieckszahl(s)} Dreiecke zu diesen Maßen`); return kongruenzsatz(Object.keys(s), s); };
+/** Ecken des Quaders ABCDEFGH: AB auf der Schrägbildachse, BC nach hinten, E über A. */
+const QUADERECKE: Record<string, readonly [number, number, number]> = { A: [0, 0, 0], B: [1, 0, 0], C: [1, 1, 0], D: [0, 1, 0], E: [0, 0, 1], F: [1, 0, 1], G: [1, 1, 1], H: [0, 1, 1] };
+const nachHinten = (kante: string): boolean => { const [p, q] = [...kante].map((e) => QUADERECKE[e]!) ; const d = p!.map((x, i) => Math.abs(x - q![i]!)); if (d.reduce((x, y) => x + y, 0) !== 1) throw new Error(`${kante} ist keine Kante`); return d[1] === 1; };
+/** Anzahl der günstigen Ergebnisse durch Aufzählen der Ergebnismenge. */
+const guenstige = (k: K): number => {
+  const e = k.m(/„(.+?)“/)[0]!;
+  if (/^Eine Münze wird zweimal/.test(k.p)) { const om = ['KK', 'KZ', 'ZK', 'ZZ']; if (/Mindestens einmal fällt Zahl/.test(e)) return om.filter((x) => x.includes('Z')).length; if (/Zuerst fällt Kopf, dann Zahl/.test(e)) return om.filter((x) => x === 'KZ').length; throw new Error(`Ereignis unbekannt: ${e}`); }
+  if (/^Zwei verschiedenfarbige Würfel/.test(k.p)) { const n = Number(/^Die Augensumme ist (\d+)\.$/.exec(e)![1]); return bis(1, 6).flatMap((x) => bis(1, 6).map((y) => x + y)).filter((x) => x === n).length; }
+  if (/^Aus den Buchstaben/.test(k.p)) { const om = k.m(/Buchstaben (.+?) wird/)[0]!.split(', '); const m = /^Es wird das ([A-Z]) gezogen/.exec(e); if (!m && !/ein Vokal/.test(e)) throw new Error(`Ereignis unbekannt: ${e}`); return om.filter((x) => (m ? x === m[1] : 'AEIOU'.includes(x))).length; }
+  const om = /^Ein Würfel wird einmal/.test(k.p) ? bis(1, 6) : bis(1, Number(k.m(/(?:Karten|Kugeln|Feldern) 1 bis (\d+)/)[0]));
+  const teiler = /ein Teiler von (\d+)/.exec(e);
+  return om.filter(teiler ? (x) => Number(teiler[1]) % x === 0 : ereignis(e)).length;
+};
+const KREISTEIL: [RegExp, string][] = [
+  [/^Alle Punkte, die vom Mittelpunkt genau den Abstand r/, 'Kreislinie'], [/^Der Punkt, der von allen Punkten der Kreislinie gleich weit/, 'Mittelpunkt'], [/^Der Teil der Kreislinie zwischen zwei Punkten/, 'Kreisbogen'], [/^Der Winkel, den zwei Radien/, 'Mittelpunktswinkel'],
+  [/^Die Fläche zwischen einer Sehne und/, 'Kreissegment'], [/^Die Fläche zwischen zwei Radien und/, 'Kreissektor'], [/^Die Fläche zwischen zwei verschieden großen Kreisen mit demselben Mittelpunkt/, 'Kreisring'], [/^Die Strecke vom Mittelpunkt zu/, 'Radius'],
+  [/^Die Strecke zwischen zwei Punkten der Kreislinie/, 'Sehne'], [/^Die längste Strecke zwischen zwei Punkten/, 'Durchmesser'], [/^Eine Gerade, .* in zwei Punkten schneidet/, 'Sekante'], [/^Eine Gerade, .* genau einen Punkt gemeinsam/, 'Tangente'], [/^Eine Gerade, .* keinen Punkt gemeinsam/, 'Passante'],
+];
 const griechisch = (s: string): string => s.replace(/\\alpha/g, 'α').replace(/\\beta/g, 'β').replace(/\\gamma/g, 'γ').replace(/\\delta/g, 'δ');
 const teileAus = (s: string): string[] => griechisch(s).split(',').map((x) => x.trim());
 const KONSTR_SCHRITT = (s: string): string => (/^Zeichne die Strecke AB/.test(s) ? 'AB' : /Kreis um A mit dem Radius b/.test(s) ? 'b' : /Kreis um B mit dem Radius a/.test(s) ? 'a' : /in A den Winkel α/.test(s) ? 'α' : /in B den Winkel β/.test(s) ? 'β' : /Schnittpunkt/.test(s) ? 'C' : '?');
@@ -70,12 +106,14 @@ const REGELN8: Regeln = {
   'M08-DRE-01': {
     'groesster-winkel': opt((o, k) => { const s = stuecke(k); const v = Object.entries(s).sort((x, y) => x[1] - y[1]); return GEGENWINKEL[v.at(/kleinste/.test(k.p) ? 0 : -1)![0]] === o; }),
     existenz: opt((o, k) => { const { a, b, c } = stuecke(k) as { a: number; b: number; c: number }; if (a + c <= b || b + c <= a) throw new Error('Begründung passt nicht'); return /^Ja/.test(o) ? a + b > c : /genauso lang/.test(o) ? a + b === c : a + b < c; }),
-    kongruenzsatz: opt((o, k) => o === kongruenzsatz(teileAus(k.f), /a länger als b/.test(k.p))), 'grenze-dritte-seite': (k) => { const { a, b } = stuecke(k) as { a: number; b: number }; const m = bis(1, 200).filter((c) => a + b > c && a + c > b && b + c > a); return br(/kleinste/.test(k.p) ? m[0]! : m.at(-1)!); },
-    'kongruenz-pruefen': opt((o, k) => { const s = stuecke(k); const satz = kongruenzsatz(Object.keys(s), false, s); return /^Ja/.test(o) ? o.includes(satz) : /gleiche Winkel/.test(o) ? satz === 'keiner' : satz === 'mehrdeutig'; }),
+    kongruenzsatz: opt((o, k) => o === satzZu(k)), 'grenze-dritte-seite': (k) => { const { a, b } = stuecke(k) as { a: number; b: number }; const m = bis(1, 200).filter((c) => a + b > c && a + c > b && b + c > a); return br(/kleinste/.test(k.p) ? m[0]! : m.at(-1)!); },
+    'kongruenz-pruefen': opt((o, k) => { const s = stuecke(k); const satz = kongruenzsatz(Object.keys(s), s); return /^Ja/.test(o) ? o.includes(satz) : /gleiche Winkel/.test(o) ? satz === 'keiner' : satz === 'mehrdeutig'; }),
     'laengste-seite-aus-winkeln': opt((o, k) => { const s = stuecke(k); s['γ'] ??= 180 - s['α']! - s['β']!; s['β'] ??= 180 - s['α']! - s['γ']!; s['α'] ??= 180 - s['β']! - s['γ']!; const m = Math.max(s['α']!, s['β']!, s['γ']!); return s[GEGENWINKEL[o.slice(-1)]!] === m; }),
   },
   'M08-DRE-02': {
-    'satz-zur-konstruktion': opt((o, k) => o === kongruenzsatz(teileAus(k.f), /a länger als b/.test(k.p))), 'stueck-fuer-sws': opt((o, k) => { const s = k.m(/Seiten (\w) und (\w)/); return kongruenzsatz([...s, o]) === 'SWS'; }), 'nicht-eindeutig': opt((o) => ['keiner', 'mehrdeutig'].includes(kongruenzsatz(teileAus(o)))),
+    'satz-zur-konstruktion': opt((o, k) => o === satzZu(k)),
+    'stueck-fuer-sws': opt((o, k) => { const g = Object.keys(messe(k.f)); const text = [...k.m(/Von einem Dreieck sind (.+?) bekannt/)[0]!.replace(/die |der |Seiten?|Winkel|und/g, '')].filter((x) => x.trim()); if (g.length !== 2 || g.join() !== text.join()) throw new Error('Text und Formel nennen verschiedene Stücke'); return !g.includes(o.slice(-1)) && kongruenzsatz([...g, o.slice(-1)]) === 'SWS'; }),
+    'nicht-eindeutig': opt((o) => { const n = dreieckszahl(messe(o)); if (n === 0) throw new Error(`kein Dreieck: ${o}`); return n > 1; }),
     'naechster-schritt': opt((o, k) => { const t = teileAus(k.f); const s = KONSTR_SCHRITT(o); const fertig = k.p.split('Bisher erledigt: ')[1]!.split('. ').map(KONSTR_SCHRITT); if (fertig[0] !== 'AB') throw new Error('Strecke AB fehlt'); return t.includes(s) && s !== 'c' && !fertig.includes(s); }),
     reihenfolge: opt((o, k) => { const s = [...k.p.matchAll(/\((\d)\) (.+?)(?= \(\d\)|$)/g)].map((m) => KONSTR_SCHRITT(m[2]!)); const f = [...o.matchAll(/\((\d)\)/g)].map((m) => s[Number(m[1]) - 1]!); return new Set(f).size === 4 && f[0] === 'AB' && f[3] === 'C'; }),
     'dritter-winkel-zuerst': (k) => { const s = stuecke(k); return br(180 - s['α']! - s['β']!); },
@@ -83,12 +121,14 @@ const REGELN8: Regeln = {
   'M08-VIE-01': {
     'winkel-parallelogramm': (k) => (/Winkel γ in/.test(k.p) ? k.z[0]! : minus(br(180), k.z[0]!)), 'winkel-drachen': (k) => { const s = stuecke(k); return br(360 - s['α']! - 2 * s['β']!); },
     'viereck-erkennen': opt((o, k) => o === (/^Alle Winkel sind rechte Winkel, aber/.test(k.p) ? 'Rechteck' : /^Alle vier Seiten sind gleich lang und/.test(k.p) ? 'Quadrat' : /^Alle vier/.test(k.p) ? 'Raute' : /^Gegenüberliegende Seiten sind parallel/.test(k.p) ? 'Parallelogramm' : /^Genau ein Paar/.test(k.p) ? 'gleichschenkliges Trapez' : 'Drachenviereck')),
-    teildreiecke: opt((o, k) => { const [t, satz] = /^Dreieck (\w{3}) nach (\w+)$/.exec(o)!.slice(1) as [string, string]; const s = /alle vier Seiten/.test(k.p) ? ['a', 'b', 'c', 'd'] : k.m(/die Seiten (\w) und (\w)/); const w0 = [...k.p.split('bekannt')[0]!.matchAll(/[αβγδ]/g)].map((m) => m[0]); const ecke: Record<string, string> = { A: 'α', B: 'β', C: 'γ', D: 'δ' }; const seite: Record<string, string> = { AB: 'a', BC: 'b', CD: 'c', AD: 'd' }; const paareT = [t[0]! + t[1]!, t[0]! + t[2]!, t[1]! + t[2]!]; const bekannt = paareT.filter((x) => seite[x] && s.includes(seite[x]!)); const mitte = [...t].find((e) => bekannt.length === 2 && bekannt.every((x) => x.includes(e)))!; return satz === 'SWS' && bekannt.length === 2 && w0.includes(ecke[mitte]!); }),
+    // Bekannt sind Seiten, eine Diagonale und Innenwinkel des Vierecks. Im Teildreieck ist nur der Winkel an der Ecke zwischen zwei Viereckseiten ganz enthalten.
+    teildreiecke: opt((o, k) => { const [t, satz] = /^Dreieck (\w{3}) nach (\w+)$/.exec(o)!.slice(1) as [string, string]; const kopf = k.p.split('bekannt')[0]!; const n: Record<string, string> = { a: 'AB', b: 'BC', c: 'CD', d: 'AD' }; if (!k.p.includes('(a = AB, b = BC, c = CD, d = DA)')) throw new Error('Bezeichnungen'); const s = (/alle vier Seiten/.test(kopf) ? ['a', 'b', 'c', 'd'] : k.m(/die Seiten (\w) und (\w)/)).map((x) => n[x]!); const diagonale = /Diagonale (\w\w)/.exec(kopf)?.[1]; if (diagonale) s.push(diagonale); const ecke: Record<string, string> = { A: 'α', B: 'β', C: 'γ', D: 'δ' };
+      const mitte = { ABC: 'B', ABD: 'A', ACD: 'D', BCD: 'C' }[t]!; const strecken = [t[0]! + t[1]!, t[0]! + t[2]!, t[1]! + t[2]!]; const bekannt = strecken.filter((x) => s.includes(x)); const anMitte = strecken.filter((x) => x.includes(mitte)); return satz === 'SSS' ? bekannt.length === 3 : satz === 'SWS' && anMitte.every((x) => bekannt.includes(x)) && kopf.includes(ecke[mitte]!); }),
     'winkel-trapez': (k) => (/größer/.test(k.p) ? k.r('(180-a)/2') : k.r('180/(a+1)')), 'wahre-aussage': opt((o) => urteil(o, /^(?:In jedem Parallelogramm halbieren|In jedem Rechteck sind die Diagonalen gleich|In jeder Raute stehen|Jedes Quadrat ist auch eine Raute|Jedes Rechteck ist auch ein Par)/, /^(?:In jedem Parallelogramm sind die Diagonalen gleich|In jedem Rechteck stehen|Jede Raute ist auch ein Quadrat|Jedes Drachenviereck hat vier|Jedes Parallelogramm ist achsen|Jedes Trapez hat zwei)/)),
     'seite-aus-umfang': (k) => { const z = k.z; const u = /Trapez/.test(k.p) ? minus(z[0]!, mal(br(2), z[1]!)) : durch(z[0]!, br(2)); const n = z.at(-1)!; return /-mal so lang/.test(k.p) ? durch(u, plus(n, br(1))) : durch(minus(u, n), br(2)); },
   },
   'M08-RAU-01': {
-    'verzerrte-laenge': (k) => mal(zahlenAus(k.p)[0]!, wert(/q = (\\tfrac\{\d+\}\{\d+\}|[\d{},]+?)(?:,|$)/.exec(k.f)![1]!)), 'wahre-groesse': opt((o) => /parallel zur Schrägbildachse und Kanten senkrecht/.test(o)), 'wahre-laenge': (k) => durch(zahlenAus(k.p)[0]!, wert(k.f.split('=')[1]!)), verzerrungsmassstab: 'a*c/b',
+    'verzerrte-laenge': (k) => mal(zahlenAus(k.p)[0]!, wert(/q = (\\tfrac\{\d+\}\{\d+\}|[\d{},]+?)(?:,|$)/.exec(k.f)![1]!)), 'wahre-groesse': opt((o, k) => { const kante = /^Kante (\w\w)$/.exec(o)?.[1]; if (!kante) return /parallel zur Schrägbildachse und Kanten senkrecht/.test(o); if (!/AB auf der Schrägbildachse\. ABCD ist die Grundfläche\. Die Ecken E, F, G und H liegen über A, B, C und D/.test(k.p) || num(wert(/q = (\\tfrac\{\d+\}\{\d+\})/.exec(k.f)![1]!)) >= 1) throw new Error('Lage'); return nachHinten(kante) === /verkürzt gezeichnet/.test(k.p); }), 'wahre-laenge': (k) => durch(zahlenAus(k.p)[0]!, wert(k.f.split('=')[1]!)), verzerrungsmassstab: 'a*c/b',
     'pyramide-hoehe': opt((o, k) => { const [ab, bc, h] = zahlenAus(k.p) as [W, W, W]; const q = wert(/\\tfrac\{\d+\}\{\d+\}/.exec(k.f)![0]); const z = zahlenAus(o); return gleich(z[0]!, ab) && gleich(z[1]!, mal(bc, q)) && gleich(z[2]!, h); }), 'kanten-im-bild': '4*a+4*b*d+4*c',
   },
   'M08-POT-01': { 'fehlender-faktor': opt((o, k) => { const [l, r] = seiten(k.f); return gleichwertig(l.replace('\\square', `(${o})`), r); }), 'exponent-gesucht': HOCHZAHL, '*': optTerm },
@@ -119,7 +159,7 @@ const REGELN8: Regeln = {
     'fehlende-koordinate': (k) => { const m = [...k.f.matchAll(/[PQ]\((-?[\d{},]+) \\mid (-?[\d{},]+|y)\)/g)]; return durch(mal(wert(m[0]![2]!), wert(m[1]![1]!)), wert(m[0]![1]!)); },
   },
   'M08-DAT-01': {
-    'ergebnis-oder-ereignis': opt((o, k) => { const e = k.m(/„(.+?)“/)[0]!; const n = /zweimal/.test(k.p) ? (/Mindestens einmal/.test(e) ? 3 : /Zuerst/.test(e) ? 1 : NaN) : bis(1, /Würfel/.test(k.p) ? 6 : Number(k.m(/1 bis (\d+)/)[0])).filter(ereignis(e)).length; return /genau einem/.test(o) ? n === 1 : /mehrere/.test(o) ? n > 1 : n === 0; }),
+    'ergebnis-oder-ereignis': opt((o, k) => { const n = guenstige(k); return /genau einem/.test(o) ? n === 1 : /mehrere/.test(o) ? n > 1 : n === 0; }),
     'tafel-ergaenzen': (k) => { const [z, s] = k.m(/Feld „(.+?) und (.+?)“/) as [string, string]; return br(tafelfeld(k, z, s)); }, 'tafel-anteil': (k) => { const [z, s] = k.m(/Zeile „(.+?)“.*Häufigkeit von „(.+?)“/) as [string, string]; return br(100 * tafelfeld(k, z, s), tafelfeld(k, z, 'gesamt')); },
     'baum-mit-haeufigkeiten': (k) => { const n = br(Number(k.m(/für (\d+) /)[0])); const [a, b] = k.m(/Ast von „(.+?)“ zu „(.+?)“/) as [string, string]; const x = ergaenzt(knoten(k), a, n); return durch(ergaenzt(ast(knoten(k), a).kinder, b, x), x); },
     gewinnchance: opt((o, k) => { const [n, a, m, b] = zahlenAus(k.p) as [W, W, W, W]; const [p, q] = [durch(a, n), durch(b, m)]; return gleich(p, q) ? /gleich, denn/.test(o) : /relative Häufigkeit der Gewinne ist dort größer/.test(o) && o.includes(`An Stand ${kleiner(p, q) ? 'B' : 'A'}`); }),
@@ -134,7 +174,7 @@ const REGELN8: Regeln = {
     'funktion-oder-nicht': (k) => { const p = k.paare as [W, W][]; const f = p.every(([x, y]) => p.every(([u, v]) => !gleich(x, u) || gleich(y, v))); const { bausteine } = luecken(k); return f ? ['genau ein y-Wert', bausteine.find((x) => /einmal/.test(x))!, bausteine.find((x) => /^erlaubt/.test(x))!, 'eine Funktion'].join('¦') : 'genau ein y-Wert¦zwei verschiedene y-Werte¦keine Funktion'; },
     'dreieck-existenz': (k) => { const s = [...zahlenAus(k.p).map(num)].sort((a, b) => a - b) as [number, number, number]; if (s[0] + s[1] === s[2]) throw new Error('Grenzfall'); const da = s[0] + s[1] > s[2]; return `${s[0] + s[1]} cm¦${da ? 'mehr' : 'weniger'}¦Dreiecksungleichung¦${da ? 'ein' : 'kein'} Dreieck`; },
     'besondere-loesungsmenge': (k) => { const [l, r] = seiten(k.f); const [m, a, b] = [minus(wert(l, { x: 1 }), wert(l, { x: 0 })), wert(l, { x: 0 }), wert(r, { x: 0 })]; const x = loeseLinear(k.f); if (x !== null && x !== 'alle') throw new Error('kein Sonderfall'); return `${belegung(m)}${/\\cdot x/.test(k.f) ? ' · ' : ''}x¦${belegung(a)} = ${belegung(b)}¦eine ${x === 'alle' ? 'wahre' : 'falsche'} Aussage¦L = ${x === 'alle' ? 'ℚ' : '∅'}`; },
-    'kongruenz-begruenden': (k) => { const satz = kongruenzsatz(Object.keys(stuecke(k)), false, stuecke(k)); const { bausteine } = luecken(k); const w0 = bausteine.find((x) => (satz === 'SWS' ? /eingeschlossenen/ : /anliegenden/).test(x))!; const s = `${satz === 'SWS' ? 'zwei Seiten' : 'einer Seite'}¦${w0}¦${satz}`; return [s, ungeordnet(s)]; },
+    'kongruenz-begruenden': (k) => { const satz = kongruenzsatz(Object.keys(stuecke(k)), stuecke(k)); const { bausteine } = luecken(k); const w0 = bausteine.find((x) => (satz === 'SWS' ? /eingeschlossenen/ : /anliegenden/).test(x))!; const s = `${satz === 'SWS' ? 'zwei Seiten' : 'einer Seite'}¦${w0}¦${satz}`; return [s, ungeordnet(s)]; },
     'kleinster-wert': (k) => { const { x, y } = scheitel(k.f.split('=')[1]!); return belegung('negativ', 0, `x = ${belegung(x)}`, y); },
     'geraden-senkrecht': (k) => { const m = [...k.f.matchAll(/y = ([^h]+?)x/g)].map((x) => wert(`${x[1]}x`, { x: 1 })) as [W, W]; const s = gleich(mal(m[0], m[1]), br(-1)); return belegung(mal(m[0], m[1]), s ? 'erfüllt' : 'nicht erfüllt', `${s ? '' : 'nicht '}aufeinander senkrecht`); },
   },
@@ -224,10 +264,10 @@ const REGELN9: Regeln = {
   'M09-FLA-01': { bildflaeche: (k) => mal(zahlenAus(k.p)[0]!, quadrat(wert(k.f.split('=')[1]!))), 'verkleinerte-flaeche': (k) => mal(zahlenAus(k.p)[0]!, quadrat(wert(k.f.split('=')[1]!))), 'plan-und-wirklichkeit': 'b*b*c/10000', 'faktor-aus-flaechen': (k) => { const g = k.g; return wurzel(durch(g[1]!, g[0]!)); } },
   'M09-PYT-01': {
     hypotenuse: [(k) => { const s = k.skizze.streckenText.map((x) => zahlenAus(x.text)[0]!); return RELSUMME(s[0]!, s[1]!); }, (k) => glatt(abstand(pkt(k.skizze, 'A'), pkt(k.skizze, 'B')))], kathete: (k) => { const t = (n: string): W | undefined => { const x = k.skizze.streckenText.find((q) => q.von + q.bis === n || q.bis + q.von === n); return x && zahlenAus(x.text)[0]!; }; const c = t('AB')!; const [p, q] = k.m(/Seite ([ABC])([ABC]) /); const l = glatt(abstand(pkt(k.skizze, p!), pkt(k.skizze, q!))); const andere = t(p! + q! === 'BC' ? 'AC' : 'BC')!; if (!gleich(plus(quadrat(l), quadrat(andere)), quadrat(c))) throw new Error('Skizze passt nicht zu den Maßen'); return wurzel(minus(quadrat(c), quadrat(andere))); },
-    'hypotenuse-benennen': opt((o, k) => { const e = { α: 'A', β: 'B', γ: 'C' }[k.m(/ABC ist ([αβγ])/)[0]!]!; const s = ['AB', 'AC', 'BC']; const hyp = s.find((x) => !x.includes(e))!; const w0 = o.split(' und '); return /Hypotenuse/.test(k.p) ? o === hyp : w0.length === 2 && !w0.includes(hyp); }),
+    'hypotenuse-benennen': opt((o, k) => { if (/gibt es einen rechten Winkel/.test(k.p)) { const s = messe(k.f); const [x, y, z] = Object.entries(s).sort((p, q) => p[1] - q[1]) as [[string, number], [string, number], [string, number]]; if (x[1] ** 2 + y[1] ** 2 !== z[1] ** 2) throw new Error('nicht rechtwinklig'); return o === `Seite ${z[0]}`; } const e = { α: 'A', β: 'B', γ: 'C' }[k.m(/ABC ist ([αβγ])/)[0]!]!; const s = ['AB', 'AC', 'BC']; const hyp = s.find((x) => !x.includes(e))!; const w0 = o.split(' und '); return /Hypotenuse/.test(k.p) ? o === hyp : w0.length === 2 && !w0.includes(hyp); }),
     'hypotenuse-als-wurzel': opt((o, k) => nah(num(wert(o.split('=')[1]!.replace(/\\ \\text\{cm\}/, ''))), Math.hypot(stuecke(k)['a']!, stuecke(k)['b']!), 1e-9)),
-    'rechtwinklig-pruefen': opt((o, k) => { const [a, b, c] = k.n.sort((x, y) => x - y) as [number, number, number]; const d = a * a + b * b - c * c; return /^Ja/.test(o) ? d === 0 : /weniger/.test(o) ? d < 0 : d > 0; }),
-    'gleichschenkliges-dreieck': (k) => { const [g, s] = zahlenAus(k.p).map(num) as [number, number]; const p = g / 2 + s; return glatt(Math.sqrt(p * (p - g) * (p - s) ** 2)); }, leiter: (k) => { const [l, x] = zahlenAus(k.p) as [W, W]; return /beträgt die Länge\?/.test(k.p) ? RELSUMME(l, x) : wurzel(minus(quadrat(l), quadrat(x))); }, 'raute-diagonalen': (k) => { const [e, f] = zahlenAus(k.p) as [W, W]; const s = RELSUMME(durch(e, br(2)), durch(f, br(2))); return /Umfang/.test(k.p) ? mal(br(4), s) : s; },
+    'rechtwinklig-pruefen': opt((o, k) => { const [a, b, c] = k.n.sort((x, y) => x - y) as [number, number, number]; const d = a * a + b * b - c * c; if (a + b <= c) throw new Error('kein Dreieck'); if (/^Ja/.test(o)) return d === 0; if (!/zusammen (?:kleiner|größer) als das Quadrat der längsten/.test(o)) throw new Error(o); return /zusammen kleiner/.test(o) ? d < 0 : d > 0; }),
+    'gleichschenkliges-dreieck': (k) => { const [g, s] = zahlenAus(k.p).map(num) as [number, number]; const p = g / 2 + s; return glatt(Math.sqrt(p * (p - g) * (p - s) ** 2)); }, leiter: (k) => { const [l, x] = zahlenAus(k.p) as [W, W]; return /Wie lang ist/.test(k.p) ? RELSUMME(l, x) : wurzel(minus(quadrat(l), quadrat(x))); }, 'raute-diagonalen': (k) => { const [e, f] = zahlenAus(k.p) as [W, W]; const s = RELSUMME(durch(e, br(2)), durch(f, br(2))); return /Umfang/.test(k.p) ? mal(br(4), s) : s; },
   },
   'M09-PYT-02': {
     ansatz: opt((o, k) => { const m = [...k.p.matchAll(/((?:\d+ · |\d*)x|\d+) cm/g)].map((x) => x[1]!.replace(' · ', '\\cdot ')); return gleichwertig(o, /ist die Hypotenuse/.test(k.p) ? `(${m[0]})^2-(${m[1]})^2` : `(${m[0]})^2+(${m[1]})^2`); }),
@@ -243,13 +283,16 @@ const REGELN9: Regeln = {
   },
   'M09-TRI-01': {
     'funktion-waehlen': opt((o, k) => { const s = rechtwinklig(k); const [, f, v] = /\\(sin|cos|tan) \\alpha = (.+)$/.exec(o)!; const g = stuecke(k); const bekannt = Object.values(g); return gleich(wert(v!), trig(f!, 'α', s)) && zahlenAus(v!.replace(/\\frac|[{}]/g, ' ')).every((x) => bekannt.includes(num(x))); }),
-    'verhaeltnis-benennen': opt((o, k) => { const [, f, w0] = /\\(sin|cos|tan) \\(alpha|beta)/.exec(k.f)!; const s = { a: br(3), b: br(4), c: br(5) }; const t = Object.fromEntries(k.skizze.streckenText.map((x) => [x.text, [x.von, x.bis].sort().join('')])); if (t['a'] !== 'BC' || t['b'] !== 'AC' || t['c'] !== 'AB') throw new Error('Beschriftung'); return gleich(wert(o, s), trig(f!, w0 === 'alpha' ? 'α' : 'β', s)); }),
+    // Verhältnis aus den Koordinaten gemessen; Buchstaben oder Maße an den Seiten müssen zur Zeichnung passen.
+    'verhaeltnis-benennen': opt((o, k) => { const [, f, w0] = /\\(sin|cos|tan) \\(alpha|beta)/.exec(k.f)!; const [A, B, C] = ['A', 'B', 'C'].map((n) => pkt(k.skizze, n)) as [P, P, P]; if (!nah(winkel(C, A, B) % 180, 90)) throw new Error('kein rechter Winkel bei C'); const s: Record<string, W> = { a: glatt(abstand(B, C)), b: glatt(abstand(A, C)), c: glatt(abstand(A, B)) }; const name: Record<string, string> = { BC: 'a', AC: 'b', AB: 'c' };
+      if (k.skizze.streckenText.length !== 3) throw new Error('Beschriftung'); for (const x of k.skizze.streckenText) { const n = name[[x.von, x.bis].sort().join('')]!; if (x.text !== n && !gleich(wert(x.text.replace(' cm', '')), s[n]!)) throw new Error('Beschriftung passt nicht zur Zeichnung'); }
+      const [z, n] = w0 === 'alpha' ? { sin: ['a', 'c'], cos: ['b', 'c'], tan: ['a', 'b'] }[f!]! : { sin: ['b', 'c'], cos: ['a', 'c'], tan: ['b', 'a'] }[f!]!; return gleich(wert(o, s), durch(s[z!]!, s[n!]!)); }),
     'seite-aus-sinus': (k) => { const [, f, v] = /\\(sin|cos|tan) \\alpha = (\d+(?:\{,\}\d+)?)/.exec(k.f)!; const [, n, l] = /([abc]) = (\d+)\\/.exec(k.f)!; const [q, x] = [wert(v!), wert(l!)]; const [oben, unten] = f === 'sin' ? ['a', 'c'] : f === 'cos' ? ['b', 'c'] : ['a', 'b']; const ziel = k.m(/Seite ([abc]) in/)[0]!; if (ziel === oben && n === unten) return mal(q, x); if (ziel === unten && n === oben) return durch(x, q); throw new Error('Seiten passen nicht'); },
     'verhaeltnis-berechnen': (k) => trig(k.m(/Berechne (sin|cos|tan)/)[0]!, k.m(/Berechne \w+ ([αβ])/)[0]!, rechtwinklig(k)), 'anderes-verhaeltnis': (k) => { const s = wert(k.f.split('=')[1]!); const c = wurzel(minus(br(1), quadrat(s))); if (typeof c === 'number') throw new Error('cos nicht rational'); return /cos α als/.test(k.p) ? c : durch(s, c); },
     steigungswinkel: (k) => { const [g, l] = zahlenAus(k.p).map(num) as [number, number]; const s = Math.sin((g * Math.PI) / 180); if (!nah(s, num(wert(k.f.split('=')[1]!)))) throw new Error('Sinuswert'); return glatt(/überwindet/.test(k.p) ? l / s : l * s); }, 'winkel-gesucht': (k) => { const { a, b } = rechtwinkligNum(k); return glatt((Math.atan2(a, b) * 180) / Math.PI); },
   },
   'M09-KRE-01': {
-    kreisteil: opt((o, k) => o === (/^Die längste/.test(k.p) ? 'Durchmesser' : /^Der Teil der Kreislinie/.test(k.p) ? 'Kreisbogen' : /zwei Radien/.test(k.p) ? 'Kreissektor' : /zwischen einer Sehne/.test(k.p) ? 'Kreissegment' : 'Sehne')),
+    kreisteil: opt((o, k) => { const t = KREISTEIL.filter(([re]) => re.test(k.p)); if (t.length !== 1) throw new Error(`Fachbegriff: ${t.length} Treffer`); return o === t[0]![1]; }),
     'umfang-mit-pi': (k) => pinah(sektor(radius(k), 360).bogen), 'flaeche-mit-pi': (k) => pinah(sektor(radius(k), 360).flaeche), 'naeherung-mit-22-siebteln': (k) => { const r = br(radius(k)); return mal(br(22, 7), /Umfang/.test(k.p) ? mal(br(2), r) : quadrat(r)); },
     'radius-gesucht': (k) => { const f = wert(/= (\d+)\\pi/.exec(k.f)![1]!); return /^A/.test(k.f) ? wurzel(f) : durch(f, br(2)); }, kreisring: '(b-a)*(b+a)', 'flaeche-aus-umfang': (k) => quadrat(durch(wert(/u = (\d+)\\pi/.exec(k.f)![1]!), br(2))),
   },

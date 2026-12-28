@@ -36,7 +36,18 @@ const KOERPER: Record<string, { e: number; k: number; f: number }> = {
 const koerperDerFigur = (f: TaskFigure | null | undefined): string => { if (f?.kind !== 'koerper') throw new Error('kein Körper'); return f.koerper; };
 const KNAME: Record<string, string> = { Würfel: 'wuerfel', Quader: 'quader', Prisma: 'prisma', Pyramide: 'pyramide', Zylinder: 'zylinder', Kegel: 'kegel', Kugel: 'kugel' };
 const GEGENSTAND: [RegExp, string][] = [[/Schuhkarton|Ziegelstein/, 'quader'], [/würfel/, 'wuerfel'], [/ball|Murmel/, 'kugel'], [/Trinkglas|Konservendose/, 'zylinder'], [/Zelt mit dreieckigem|dreieckige Schokoladen/, 'prisma'], [/Turmdach|Königsgrab/, 'pyramide'], [/Eiswaffel|Schultüte/, 'kegel']];
-const STECKBRIEF: [RegExp, string][] = [[/sind Rechtecke\. Gegenüberliegende/, 'Quader'], [/gleich große Quadrate/, 'Würfel'], [/keine Ecken und keine Kanten/, 'Kugel'], [/Kreis\. Die gekrümmte/, 'Kegel'], [/Viereck\. Alle Seitenflächen sind Dreiecke/, 'Pyramide'], [/gleich große Dreiecke/, 'Prisma'], [/gleich große Kreise/, 'Zylinder']];
+const STECKBRIEF: [RegExp, string][] = [
+  [/sind Rechtecke\. Gegenüberliegende|sind Rechtecke, aber nicht alle Kanten sind gleich lang/, 'Quader'], [/gleich große Quadrate|Alle Kanten sind gleich lang/, 'Würfel'], [/keine Ecken und keine Kanten|von allen Seiten wie ein Kreis/, 'Kugel'],
+  [/Kreis\. Die gekrümmte|genau eine Spitze\. Er wird von einer ebenen und einer gekrümmten/, 'Kegel'], [/Viereck\. Alle Seitenflächen sind Dreiecke|Vier der Flächen sind Dreiecke/, 'Pyramide'], [/gleich große Dreiecke|Zwei Flächen sind Dreiecke, drei sind Rechtecke/, 'Prisma'], [/gleich große Kreise|keine Spitze\. Er wird von zwei ebenen Flächen und einer gekrümmten/, 'Zylinder'],
+];
+/** Körper zum Steckbrief; genannte Anzahlen von Ecken, Kanten und Flächen müssen zum Körper passen. */
+const steckbrief = (k: K): string => {
+  const t = STECKBRIEF.filter(([re]) => re.test(k.p)).map(([, n]) => n);
+  if (t.length !== 1) throw new Error(`Steckbrief: ${t.join(', ') || 'unbekannt'}`);
+  const soll = KOERPER[KNAME[t[0]!]!]!;
+  for (const [, n, was] of k.p.matchAll(/(\d+) (Ecken|Kanten|Flächen)/g)) if (Number(n) !== (was === 'Ecken' ? soll.e : was === 'Kanten' ? soll.k : soll.f)) throw new Error(`${t[0]} hat nicht ${n} ${was}`);
+  return t[0]!;
+};
 /** Schrägbild: Vorderfläche wahr, Tiefenkanten auf Kästchendiagonalen und halb so lang (n Kästchen → n/2 Diagonalen). */
 const schraegbild = (f: TaskFigure | null | undefined, [b, h, t]: number[]): { hoehe: boolean; richtung: boolean; laenge: boolean } => {
   if (f?.kind !== 'geo-skizze') throw new Error('keine Skizze');
@@ -155,7 +166,8 @@ const REGELN5: Regeln = {
   'M05-KOM-01': {
     'zaehlprinzip-zwei': 'a*b', 'zaehlprinzip-drei': 'a*b*c', 'baum-zaehlen': BAUM, 'baum-ohne-wiederholung': [BAUM, (k) => br(anordnungen(k.p.split(' kandidieren')[0]!.split(/, | und /), 2).length)],
     'baum-ergaenzen': opt((o, k) => { const f = k.t.figure; if (f?.kind !== 'baumdiagramm') throw new Error('kein Baum'); const voll = f.aeste.find((a) => !a.kinder.some((x) => x.text === '?'))!.kinder.map((x) => x.text); const luecke = f.aeste.find((a) => a.kinder.some((x) => x.text === '?'))!.kinder.map((x) => x.text); return voll.includes(o) && !luecke.includes(o); }),
-    'ziffern-zwei': ZIFFERN(2), 'ziffern-drei': ZIFFERN(3), plaetze: (k) => br(anordnungen(bis(1, k.n[0]!), 3).length),
+    'ziffern-zwei': ZIFFERN(2), 'ziffern-drei': ZIFFERN(3), // Erste Zahl: Kinder; danach stehen die Plätze 1, 2 (und 3) einzeln im Text.
+    plaetze: (k) => { const [n, ...plaetze] = k.n as [number, ...number[]]; if (plaetze.length < 2 || !plaetze.every((x, i) => x === i + 1)) throw new Error('Plätze'); return br(anordnungen(bis(1, n), plaetze.length).length); },
   },
   'M05-FIG-01': {
     zugehoerigkeit: opt(elementAussage), 'gerade-und-strecke': opt(elementAussage), 'art-erkennen': opt((o, k) => o.toLowerCase() === k.skizze.linien[0]!.art),
@@ -232,7 +244,7 @@ const REGELN5: Regeln = {
   'M05-GW-08': {
     'gegenstand-zuordnen': opt((_, k, f) => koerperDerFigur(f) === GEGENSTAND.find(([re]) => re.test(k.p))![1]), 'koerper-benennen': opt((o, k) => KNAME[o] === koerperDerFigur(k.t.figure)),
     'ecken-kanten-flaechen': (k) => { const q = KOERPER[koerperDerFigur(k.t.figure)]!; return br(/Ecken/.test(k.p) ? q.e : /Kanten/.test(k.p) ? q.k : q.f); }, 'tiefe-im-schraegbild': 'c/2',
-    steckbrief: opt((o, k) => o === STECKBRIEF.find(([re]) => re.test(k.p))![1]), 'schraegbild-auswaehlen': opt((_, k, f) => Object.values(schraegbild(f, masse(k))).every(Boolean)),
+    steckbrief: opt((o, k) => o === steckbrief(k)), 'schraegbild-auswaehlen': opt((_, k, f) => Object.values(schraegbild(f, masse(k))).every(Boolean)),
     'fehler-im-schraegbild': opt((o, k) => { const s = schraegbild(k.t.figure, masse(k)); return /Höhe/.test(o) ? !s.hoehe : /Diagonal|diagonal/.test(o) ? !s.richtung : /Hälfte/.test(o) ? !s.laenge : s.hoehe && s.richtung && s.laenge; }),
   },
   'M05-GW-13': Object.fromEntries(['benachbarte-einheiten', 'einheit-uebersprungen', 'in-kleinere-einheit', 'gemischt-addieren', 'in-dezimalzahl'].map((v) => [v, (k: K) => durch(wert(k.f.replace(/\\text\{a\}/g, '\\text{Ar}')), einheit(k.m(/(?:Ergebnis|Dezimalzahl) in (\S+?)(?: an)?\.$/)[0]!.replace(/^a$/, 'Ar')))])),
@@ -356,13 +368,17 @@ const beschriftung = (k: K, zeichen: string): W => zahlenAus(k.skizze.streckenTe
 /** Zählt die verschiedenen Stäbchen je Teilfigur der gezeichneten Folge; liefert Anfangswert und Zuwachs. */
 const folge = (k: K): { erste: number; plus: number } => {
   const s = k.skizze;
+  // „Platten“ zählt die Vielecke, „Stäbchen“ die Strecken (gemeinsame nur einmal).
+  const platten = /Platten/.test(k.p);
+  if (platten === /Stäbchen/.test(k.p)) throw new Error('Platten oder Stäbchen?');
   const gruppen: Set<string>[] = [];
   let ende = -1;
   for (const v of s.polygone) {
     const ps = v.punkte.map((n) => pkt(s, n));
     if (Math.min(...ps.map((q) => q[0])) > ende + 0.1) gruppen.push(new Set());
     ende = Math.max(ende, ...ps.map((q) => q[0]));
-    ps.forEach((q, i) => gruppen.at(-1)!.add([q, ps[(i + 1) % ps.length]!].map((r) => r.map((c) => c.toFixed(3)).join('/')).sort().join('-')));
+    if (platten) gruppen.at(-1)!.add(ps.map((r) => r.map((c) => c.toFixed(3)).join('/')).sort().join('-'));
+    else ps.forEach((q, i) => gruppen.at(-1)!.add([q, ps[(i + 1) % ps.length]!].map((r) => r.map((c) => c.toFixed(3)).join('/')).sort().join('-')));
   }
   const n = gruppen.map((g) => g.size);
   if (n.length !== 3 || n[2]! - n[1]! !== n[1]! - n[0]!) throw new Error(`Folge ${n.join()}`);
@@ -404,6 +420,47 @@ const zahlB = (x: number): W => glatt(x);
 const kehrwertX = (): Regel => (k) => { const kandidat = [...k.f.matchAll(/\\tfrac\{([^{}]+)\}\{([^{}]+)\}/g)].map((m) => [m[1]!, m[2]!]) as [[string, string], [string, string]]; const i = kandidat.findIndex((p) => p.includes('x')); const [f, u] = [kandidat[i]!, kandidat[1 - i]!]; const v = durch(wert(u[0]), wert(u[1])); const x = f[0] === 'x' ? mal(v, wert(f[1])) : durch(wert(f[0]), v); if (!erfuellt(k.f, { x })) throw new Error('Probe'); return x; };
 const BRUCHWORT = (s: string): number => { const x = /ist ein (\S+?)(?:tel|el) /.exec(s)![1]!.toLowerCase(); return x === 'zwölf' ? 12 : wortZahl(x === 'ach' ? 'acht' : x); };
 const STEIGUNGEN = (f: TaskFigure | undefined): number[] => { if (f?.kind !== 'geo-skizze') throw new Error('Skizze'); return f.linien.filter((l) => l.stil === 'markiert').map((l) => { const [a, b] = [pkt(f, l.von), pkt(f, l.bis)]; return (b[1] - a[1]) / (b[0] - a[0]); }); };
+/** Höhe am Anfang und am Ende des Graphen. */
+const ENDEN = (f: TaskFigure | undefined): [number, number] => { if (f?.kind !== 'geo-skizze') throw new Error('Skizze'); const l = f.linien.filter((x) => x.stil === 'markiert'); return [pkt(f, l[0]!.von)[1], pkt(f, l.at(-1)!.bis)[1]]; };
+/** Vorgang im Text: Vorzeichen der Änderung je Abschnitt; Vergleich der Steigungen; leer oder am Boden zu Beginn und am Ende. */
+const VERLAUF: [RegExp, { vz: string; passt?: (s: number[]) => boolean; beginnNull?: boolean; endeNull?: boolean }][] = [
+  [/vollen .*läuft das Wasser gleichmäßig ab/, { vz: '-1', beginnNull: false }], [/^Eine Kerze brennt gleichmäßig ganz ab/, { vz: '-1', beginnNull: false, endeNull: true }],
+  [/wird gleichmäßig mit Wasser gefüllt/, { vz: '1' }], [/^Eine Drohne startet am Boden und steigt immer gleich schnell/, { vz: '1', beginnNull: true }],
+  [/Zwischendurch wird das Wasser eine Zeit lang abgestellt/, { vz: '1,0,1' }], [/^Ein Aufzug .*nach oben, hält eine Zeit lang an und fährt dann weiter nach oben/, { vz: '1,0,1' }],
+  [/Eine Zeit lang bleibt das Wasser stehen, dann läuft es ab/, { vz: '1,0,-1' }], [/^Ein Heißluftballon steigt vom Boden auf, bleibt eine Zeit lang gleich hoch und sinkt dann wieder bis zum Boden/, { vz: '1,0,-1', beginnNull: true, endeNull: true }],
+  [/zuerst mit einem dünnen und dann mit einem kräftigen/, { vz: '1,1', passt: (s) => s[0]! < s[1]! }], [/zuerst mit einem kräftigen und dann mit einem dünnen/, { vz: '1,1', passt: (s) => s[0]! > s[1]! }],
+];
+const verlaufPasst = (text: string, f: TaskFigure | undefined): boolean => {
+  const v = VERLAUF.filter(([re]) => re.test(text));
+  if (v.length !== 1) throw new Error(`Vorgang: ${v.length} Treffer`);
+  const { vz, passt, beginnNull, endeNull } = v[0]![1];
+  const s = STEIGUNGEN(f);
+  const [a, b] = ENDEN(f);
+  return s.map((x) => Math.sign(x)).join() === vz && (passt?.(s) ?? true) && (beginnNull === undefined || beginnNull === nah(a, 0)) && (endeNull === undefined || endeNull === nah(b, 0));
+};
+/** Je breiter das Gefäß, desto langsamer steigt das Wasser: Steigungen und Breiten (von unten nach oben) laufen gegensinnig. */
+const gefaessPasst = (text: string, f: TaskFigure | undefined): boolean => {
+  const eine = (re: RegExp): number => { const m = re.exec(text); if (!m) throw new Error(`Gefäß unbekannt: ${text}`); return m[1] === 'breit' ? 2 : 1; };
+  const breiten = /überall gleich breit/.test(text) ? [1] : /unten und oben/.test(text) ? [eine(/unten und oben (breit|schmal)/), eine(/in der Mitte (breit|schmal)/), eine(/unten und oben (breit|schmal)/)] : [eine(/unten (breit|schmal)/), eine(/oben (breit|schmal)/)];
+  if (breiten.slice(1).some((x, i) => x === breiten[i])) throw new Error(`Gefäß widersprüchlich: ${text}`);
+  const s = STEIGUNGEN(f);
+  return s.length === breiten.length && s.every((x) => x > 0) && s.slice(1).every((x, i) => Math.sign(x - s[i]!) === Math.sign(breiten[i]! - breiten[i + 1]!));
+};
+/** Lage der gesuchten Linie nach den Eigenschaften im Text. */
+const LINIE: [RegExp, string][] = [
+  [/(?:zwei Häusern A und B|beiden Fahnen|beiden Dörfern) gleich weit entfernt/, 'auf der Mittelsenkrechten zur Strecke [AB]'],
+  [/Punkt P eines geraden Zauns g .*im rechten Winkel|Punkt P einer geraden Leiste g .*rechte Winkel/, 'auf der Senkrechten zu g im Punkt P'],
+  [/kürzesten? Weg zu(?:m geraden Ufer| einer geraden Straße) g/, 'auf dem Lot von P auf g'],
+  [/zwei Wänden, die in einer Ecke zusammentreffen, gleich weit/, 'auf der Winkelhalbierenden des Winkels zwischen den Wänden'], [/von beiden Wegen gleich weit/, 'auf der Winkelhalbierenden des Winkels zwischen den Wegen'],
+  [/beiden Kanten an dieser Ecke genau aufeinanderliegen/, 'auf der Winkelhalbierenden des Winkels zwischen den Kanten'],
+];
+/** Kleinste passende Grundmenge: Können Bruchteile vorkommen? Können negative Werte vorkommen? */
+const grundmengeZu = (text: string): string => {
+  if (/Zehntel|Hundertstel|Centbeträge/.test(text)) return 'Q';
+  if (/negativ|geschossene Tore minus Gegentore/.test(text)) return 'Z';
+  if (/^x ist die Anzahl .*mindestens ein/.test(text)) return 'N';
+  throw new Error('Grundmenge nicht beurteilt');
+};
 const QUER = (k: K): [W, W][] => k.tabelle.spalten.slice(1).map((x, i) => [ohneEinheit(x), ohneEinheit(k.tabelle.zeilen[0]![i + 1]!)]);
 
 const REGELN6: Regeln = {
@@ -482,7 +539,7 @@ const REGELN6: Regeln = {
   'M06-KON-01': {
     erkennen: opt((o, k) => konstrName(o) === konstruktion(k.t.figure)), eigenschaft: opt((o) => urteil(o, KON_WAHR, KON_FALSCH)),
     'naechster-schritt': opt((o, k) => { const letzter = k.tabelle.zeilen.at(-1)![1]!; return NAECHSTER[konstrName(k.p)]!.find(([v]) => v.test(letzter))![1].test(o); }),
-    'anwenden-abstand': 'a', 'anwenden-winkelhalbierende': 'a/2', 'anwenden-lot': '90', 'anwenden-mittelsenkrechte': 'a',
+    'anwenden-abstand': 'a', 'anwenden-winkelhalbierende': 'a/2', 'anwenden-lot': (k) => { if (!/Teilwinkel zwischen dem Lot und h ist .* zwischen h und g\?/.test(k.p)) throw new Error('Text'); return minus(br(90), k.z[0]!); }, 'anwenden-mittelsenkrechte': 'a',
     reihenfolge: opt((o, k) => o === sortiert(k.tabelle.zeilen, (z) => br(rang(z[1]!))).map((z) => z[0]).join(', ')),
   },
   'M06-GW-01': {
@@ -523,8 +580,8 @@ const REGELN6: Regeln = {
     'gesucht-bestimmen': (k) => { const v = (n: string): W => wert(new RegExp(`${n} \\}\\s*(?:p\\s*=\\s*)?(\\d+(?:\\{,\\}\\d+)?)`).exec(k.f)![1]!); return /Grundwert/.test(k.p) ? durch(mal(v('Prozentwert'), br(100)), v('Prozentsatz')) : /Prozentsatz/.test(k.p) ? durch(mal(v('Prozentwert'), br(100)), v('Grundwert')) : durch(mal(v('Grundwert'), v('Prozentsatz')), br(100)); },
   },
   'M06-GW-11': {
-    'fuellgraph-einfach': opt((_, k, f) => STEIGUNGEN(f).map((x) => Math.sign(x)).join() === (/läuft das Wasser gleichmäßig ab/.test(k.p) ? '-1' : /gleichmäßig mit Wasser gefüllt/.test(k.p) ? '1' : /abgestellt/.test(k.p) ? '1,0,1' : '1,0,-1')),
-    'fuellgraph-gefaess': opt((_, k, f) => { const s = STEIGUNGEN(f); return s.length === 2 && s.every((x) => x > 0) && s[0]! > s[1]! === /unten schmal/.test(k.p); }),
+    'fuellgraph-einfach': opt((_, k, f) => verlaufPasst(k.p, f)),
+    'fuellgraph-gefaess': opt((o, k, f) => (f ? gefaessPasst(k.p, f) : gefaessPasst(o, k.t.figure ?? undefined))),
     preisstaffel: (k) => durch(mal(k.z[0]!, euroStueck(k.tabelle.zeilen as string[][], k.n[0]!)), einheit('€')), 'preisstaffel-vergleich': (k) => { const [a, b] = k.n.map((n) => mal(br(n), euroStueck(k.tabelle.zeilen as string[][], n))) as [W, W]; const d = durch(minus(a, b), einheit('ct')); return num(d) < 0 ? mal(br(-1), d) : d; },
     'tabelle-deuten': (k) => { const v = (t: string): W => ohneEinheit(k.tabelle.zeilen.find((z) => z[0] === t)![1]!); const [a, b] = k.m(/am (\S+) mehr verkauft als am (\S+)\?/) as [string, string]; return minus(v(a), v(b)); },
     'verhaeltnisgleichung-aufstellen': (k) => { const [a, b, m] = k.z as [W, W, W]; return [m, a, b, durch(mal(m, a), b)]; }, 'mischung-gesamtmenge': 'c*a/(a+b)', 'verhaeltnisgleichung-dezimal': (k) => { const [l, r] = seiten(k.f); const w0 = wert(r); if (/^\s*x\s*:/.test(l)) return mal(wert(l.split(':')[1]!), w0); return durch(wert(l.split(':')[0]!), w0); },
@@ -544,11 +601,11 @@ const REGELN6: Regeln = {
   },
   'M06-GW-16': {
     'konstruktion-waehlen': opt((_, k, f) => konstruktion(f) === konstrName(k.p.replace(/Konstruktion: (?:das|die)/, '').replace(/^Welche.*?: /, ''))), 'schritte-ordnen': (k) => sortiert(schritte(k), (s) => br(rang(s))), 'schritte-ordnen-lot': (k) => sortiert(schritte(k), (s) => br(rang(s))),
-    'konstruktion-anwenden': opt((o, k) => (/^auf (?:der|dem) /.test(o) && !/zu einer der Wände|Geraden AB|eines rechten Winkels/.test(o)) && (/Lampe/.test(k.p) ? /Winkelhalbierenden/ : /Brunnen/.test(k.p) ? /Mittelsenkrechten zur Strecke/ : /rechten Winkel beginnen/.test(k.p) ? /Senkrechten zu g im Punkt P/ : /Lot von P auf g/).test(o)),
+    'konstruktion-anwenden': opt((o, k) => { const l = LINIE.filter(([re]) => re.test(k.p)); if (l.length !== 1) throw new Error(`Lage: ${l.length} Treffer`); return o === l[0]![1]; }),
   },
   'M06-GW-17': {
     'zahl-aus-der-grundmenge': opt((o, k) => grundmengeHat(k.m(/G\s=\s([ℕℤℚ])/)[0]!, wert(o))), ...NEHMEN(['wertetabelle-natuerlich', 'wertetabelle-ganze-zahlen', 'wertetabelle-rational'], WERTETABELLE),
-    'grundmenge-waehlen': opt((o, k) => /\\mathbb\{(\w)\}/.exec(o)![1] === (/Anzahl der .*(?:mindestens ein|mindestens eine)/.test(k.p) ? 'N' : /Stockwerks/.test(k.p) ? 'Z' : /Zehntel|Centbeträge/.test(k.p) ? 'Q' : '?')),
+    'grundmenge-waehlen': opt((o, k) => /\\mathbb\{(\w)\}/.exec(o)![1] === grundmengeZu(k.p)),
     'wertepaare-eintragen': (k) => ({ menge: menge(/G = (.*)$/.exec(k.f)![1]!)!.map((x) => [num(x), num(wert(termRechts(k.f), { x }))] as P) }),
     'term-zur-grafik': opt((o, k) => k.skizze.punkte.every((q) => nah(num(wert(o.split('=')[1]!, { x: q.x })), q.y))),
     'wertepaare-ablesen': (k) => [...felder(k).join(' ').matchAll(/T\((-?\d+)\)/g)].map((m) => { const q = k.skizze.punkte.filter((p) => p.x === Number(m[1])); if (q.length !== 1) throw new Error('kein eindeutiger Punkt'); return br(q[0]!.y); }),

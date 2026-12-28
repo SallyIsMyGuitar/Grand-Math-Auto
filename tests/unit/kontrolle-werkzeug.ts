@@ -72,7 +72,7 @@ const E: Record<string, W> = {};
   E['Ar'] = mal(br(100), E['m²']!);
   E['ha'] = mal(br(10000), E['m²']!);
   for (const [v, k] of [['m', -3], ['c', -2], ['d', -1], ['', 0], ['h', 2]] as const) E[`${v}ℓ`] = mal(zehn(k), E['dm³']!);
-  E['Liter'] = E['ℓ']!;
+  E['Liter'] = E['Litern'] = E['ℓ']!;
   E['t'] = E['Mg']!;
   E['min'] = mal(br(60), E['s']!);
   E['h'] = mal(br(60), E['min']!);
