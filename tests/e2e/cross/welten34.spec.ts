@@ -4,7 +4,7 @@ import { generateMissionTasks, getMissionDefinition } from '../../../src/mission
 import { typedRaw } from '../../unit/overlayTyping';
 
 for (const [karte, id, name, titel, spezial] of [
-  ['welt-3', 'achsenburg-herr-binom', 'Achsenburg', 'Binomische Formeln', 'Zwölf Fliesen fehlen'],
+  ['welt-3', 'achsenburg-herr-binom', 'Achsenburg', 'Binomische Formeln', 'Die Lücke im Hof'],
   ['welt-4', 'wurzelburg-frau-wurzel', 'Wurzelburg', 'Quadratwurzeln', 'Der quadratische Schatz'],
 ] as const) {
   test(`${name}: Auftrag annehmen, drei Aufgaben lösen, Stern und Spezialmission im Abenteuerbuch`, async ({ page }) => {

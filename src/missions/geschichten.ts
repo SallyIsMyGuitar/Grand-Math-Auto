@@ -112,7 +112,7 @@ const ACHSENBURG: readonly WeitereGeschichte[] = [
     schritte: [
       frag('npc-ab-schiessbude', 'Frag Budenbesitzer Herrn Scheppert nach den Würfen.', 'Ida hat 12-mal getroffen, Ben nur 9-mal. Zwölf ist mehr als neun, also bekommt Ida den Teddy! Gut, sie hat 20-mal geworfen und Ben 12-mal. Aber was spielt das für eine Rolle?'),
       knobel('npc-ab-zuckerwatte', 'M08-HFK-01', 'Sprich mit Frau Fluff an der Zuckerwatte.', 'Ben hat mir gerade sein Leid geklagt. Wer öfter wirft, trifft auch öfter, das ist doch keine Kunst! Wie vergleicht man das gerecht? Rechnest du mit mir?'),
-      rechne('M08-HFK-01', 'Bestimme mit Herrn Komma Anteile.', 'Treffer allein sagen wenig. Treffer von wie vielen Würfen? Das ist die Frage! Zwei Aufgaben, dann vergleichen wir Ida und Ben.'),
+      rechne('M08-HFK-01', 'Bestimme mit Herrn Komma Anteile.', 'Treffer allein sagen wenig. Treffer von wie vielen Würfen? Das ist die Frage! Eine Aufgabe zum Aufwärmen, dann vergleichen wir Ida und Ben.', ['ab-teddy']),
     ],
     finale: ['Ida: 12 von 20, das sind 60 Prozent. Ben: 9 von 12, das sind 75 Prozent. Bens relative Häufigkeit ist größer, also hat er besser getroffen!', 'Ben hat den Teddy, und Ida hat Zuckerwatte. Herr Scheppert schreibt jetzt immer dazu, wie oft geworfen wurde. In sehr kleiner Schrift.'],
     abschluss: 'Wer bekommt den Teddy? Ben, mit 75 Prozent!',
@@ -126,7 +126,7 @@ const ACHSENBURG: readonly WeitereGeschichte[] = [
     schritte: [
       frag('npc-ab-parkcafe', 'Frag Kellner Herrn Tablett nach seinem Block.', '25 Gäste hatten Suppe und 21 hatten Nachspeise, das sind 46. Es waren aber nur 40 da! Gut, 10 hatten beides. Aber das hat doch damit nichts zu tun, oder?'),
       knobel('npc-ab-buehne', 'M08-DAT-01', 'Ordne mit Regisseurin Frau Vorhang Beobachtungen.', 'Bei mir singen manche, manche tanzen, und manche machen beides. Wer die Listen einfach addiert, bestellt zu viele Kostüme! Schau genau hin, was zusammengehört.'),
-      rechne('M08-DAT-01', 'Werte mit Frau Zufall Beobachtungen aus.', 'Suppe oder keine, Nachspeise oder keine: Das sind vier Felder! Zwei Aufgaben, dann füllen wir die Tafel für Herrn Tablett.'),
+      rechne('M08-DAT-01', 'Werte mit Frau Zufall Beobachtungen aus.', 'Suppe oder keine, Nachspeise oder keine: Das sind vier Felder! Eine Aufgabe zum Aufwärmen, dann füllen wir die Tafel für Herrn Tablett.', ['ab-gaeste']),
     ],
     finale: ['10 Gäste hatten beides und wurden doppelt gezählt. Nur Suppe hatten 25 minus 10, also 15. Nur Nachspeise hatten 21 minus 10, also 11.', '15 plus 11 plus 10 sind 36 Gäste. Die übrigen 4 hatten weder Suppe noch Nachspeise. Kein Spuk, nur Kaffee! Herr Tablett ist fast ein bisschen enttäuscht.'],
     abschluss: 'Sechs Gäste zu viel: Kein Spuk, nur doppelt gezählt!',
@@ -140,7 +140,7 @@ const ACHSENBURG: readonly WeitereGeschichte[] = [
     schritte: [
       frag('npc-ab-baeckerei', 'Frag Bäcker Herrn Laib nach seinen Brezen.', '19 Bleche, und auf jedem liegen 21 Brezen. Ich nehme einfach 20 mal 20, das sind 400. Eins weniger, eins mehr, das gleicht sich aus! Oder etwa nicht?'),
       knobel('npc-ab-apotheke', 'M08-BIN-01', 'Übe mit Apothekerin Frau Milli das Rechnen mit Klammern.', 'Bei mir muss jede Tablette stimmen, ungefähr gibt es hier nicht! Beim Ausmultiplizieren darf man keinen Summanden vergessen. Üben wir das, bevor die Schlange noch länger wird?'),
-      rechne('M08-BIN-02', 'Rechne mit Herrn Binom mit den binomischen Formeln.', '19 ist 20 minus 1, und 21 ist 20 plus 1. Siehst du es, siehst du es? Zwei Aufgaben zum Aufwärmen, dann sind wir schneller als jede Kasse.'),
+      rechne('M08-BIN-02', 'Rechne mit Herrn Binom mit den binomischen Formeln.', '19 ist 20 minus 1, und 21 ist 20 plus 1. Siehst du es, siehst du es? Eine Aufgabe zum Aufwärmen, dann sind wir schneller als jede Kasse.', ['ab-brezen']),
     ],
     finale: ['(20 − 1) mal (20 + 1) ist 20 zum Quadrat minus 1 zum Quadrat, also 400 minus 1. Das sind 399 Brezen und nicht 400!', 'Eins weniger, eins mehr gleicht sich also nicht ganz aus. Die Kasse geht wieder, aber Herr Laib fragt jetzt lieber mich. Bezahlt werde ich in Brezen, in Brezen!'],
     abschluss: 'Schneller als die Kasse: 19 mal 21 sind 399!',
@@ -154,7 +154,7 @@ const ACHSENBURG: readonly WeitereGeschichte[] = [
     schritte: [
       frag('npc-ab-weinkeller', 'Lass dir von Kellermeister Herrn Fass das Rätsel sagen.', 'In 12 Jahren bin ich genau doppelt so alt, wie ich vor 18 Jahren war. Mehr verrate ich nicht! Frau Kerz aus der Kirche hat 36 geraten. Sehr nett von ihr.'),
       knobel('npc-ab-kirche', 'M08-ALG-01', 'Frag Mesnerin Frau Kerz, wie sie auf 36 kommt.', 'Zweimal 18 sind 36, so habe ich es gerechnet. Die 12 blieb übrig, die habe ich weggelassen. War das falsch? Zeig mir lieber, wie man mit Klammern und Variablen umgeht.'),
-      rechne('M08-GLE-01', 'Löse mit Herrn Unbekannt Gleichungen.', 'Eine Zahl weglassen, das geht natürlich nicht! Nennen wir sein Alter x. Zwei Gleichungen zum Üben, dann zünden wir die Kerzen an.'),
+      rechne('M08-GLE-01', 'Löse mit Herrn Unbekannt Gleichungen.', 'Eine Zahl weglassen, das geht natürlich nicht! Nennen wir sein Alter x. Eine Gleichung zum Üben, dann lösen wir das Rätsel und zünden die Kerzen an.', ['ab-kerzen']),
     ],
     finale: ['In 12 Jahren ist er x + 12. Vor 18 Jahren war er x − 18, das Doppelte davon ist 2x − 36. Aus x + 12 = 2x − 36 folgt x = 48.', 'Probe: In 12 Jahren ist er 60, vor 18 Jahren war er 30. Stimmt! 48 Kerzen brennen auf der Torte. So hell war es im Weinkeller noch nie.'],
     abschluss: 'Kerzen für den Kellermeister: Es sind 48!',
